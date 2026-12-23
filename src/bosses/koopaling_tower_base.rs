@@ -1,18 +1,229 @@
-//! `dEnTorideKokoopa_c`: 33 functions.
+//! `dEnTorideKokoopa_c`, the shared base of the tower Koopalings (33 functions,
+//! `0x800A9440..0x800B0780`).
 //!
-//! Moved from `src/game/stage.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! It adds to `dEnBoss_c` what every tower fight needs: how a Koopaling takes fireballs, shell
+//! hits and quakes, the sliding-shell attack, the wand's collision, the effects when it lands, and
+//! small queries the per-Koopaling classes call. Start with [`fn_800adb00`] (the shell slide) and
+//! [`fn_800a9440`] (a fireball hit). The fields are in
+//! `layouts/bosses/dEnTorideKokoopa_c.json`.
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActorMultiState};
+use crate::bosses::boss::actor_method;
+use crate::game::layouts::{DActor, DBaseActor, DEn, DEnBoss, DEnTorideKokoopa};
 use crate::game::stage::*;
 
+/// `fBase_c`'s profile ID (`+0x8`), which tells the tower bosses apart.
+const PROFILE_ID: usize = 0x8;
+/// Table of per-facing x signs (`+1`, `-1`).
+const SIDE_SIGN_TABLE: usize = W69_SIDE_TABLE;
+const ZERO: usize = W224D_F_ZERO;
+const ONE: usize = W224D_F_ONE;
+const MINUS_ONE: usize = W224D_F_MONE;
+/// z of every effect and joint position (5500.0).
+const EFFECT_Z: usize = W224B_F_5500;
+/// Frames stored in `+0x84C` by the damage sequences.
+const DAMAGE_FRAMES: u32 = 60;
+/// Largest look angle (`+0x792`).
+const LOOK_ANGLE_MAX: i16 = 0x1800;
+/// The largest player slot that scores for a hit.
+const LAST_PLAYER: u32 = 3;
+const GRAVITY_HIT: usize = W225E_F_M0275;
+const HIT_LAUNCH_SPEED_Y: usize = W225E_F_65;
+
+/// Engine functions this class calls.
+mod call {
+    use super::*;
+    /// `nw4r::g3d::ResFile::GetResAnmChr`.
+    pub(super) const GET_RES_ANM_CHR: usize = FN_8023A0B0_A223;
+    /// `m3d::anmChr_c::setAnm`.
+    pub(super) const ANM_CHR_SET_ANM: usize = FN_801651F0_A223;
+    /// `m3d::mdl_c::setAnm`.
+    pub(super) const MDL_SET_ANM: usize = FN_80169F80_A223;
+    /// `m3d::fanm_c::setRate`.
+    pub(super) const SET_RATE: usize = FN_801680E0_A223;
+    /// `m3d::fanm_c::checkFrame`.
+    pub(super) const CHECK_FRAME: usize = FN_801690E0_C;
+    /// `m3d::bmdl_c::getNodeWorldMtxMultVecZero`.
+    pub(super) const NODE_WORLD_POS: usize = W224B_FN_80168230;
+    /// `m3d::anmMatClr_c::setFrame`.
+    pub(super) const MAT_CLR_SET_FRAME: usize = W224B_FN_801662F0;
+    /// `mEf::createEffect`.
+    pub(super) const CREATE_EFFECT: usize = W29_EFFECT_PATH;
+    /// `dCc_c::release`.
+    pub(super) const COLLISION_RELEASE: usize = COLLISION_AREA_UNREGISTER;
+    /// `daPyMng_c::getPlayer`.
+    pub(super) const GET_PLAYER: usize = W224_PLAYER_LOOKUP_E;
+    /// `fManager_c::searchBaseByID`.
+    pub(super) const SEARCH_BASE_BY_ID: usize = 0x8016_2D00;
+    /// `fBase_c::deleteRequest`.
+    pub(super) const DELETE_REQUEST: usize = 0x8016_2510;
+    /// `dScoreMng_c::ScoreSet`.
+    pub(super) const SCORE_SET: usize = 0x800E_20A0;
+    /// The score call of the quake hit (`0x800E23C0`).
+    pub(super) const QUAKE_SCORE_SET: usize = FN_800E23C0_F;
+    /// `sLib::chaseAngle`.
+    pub(super) const CHASE_ANGLE: usize = FN_8015F4F0_F;
+    /// `cM::atan2s`.
+    pub(super) const ATAN2: usize = W38_ANGLE_CONV;
+    /// `dBc_c::getUnitType`.
+    pub(super) const GET_UNIT_TYPE: usize = W61_CALL_80070BA0;
+    /// `dBc_c::checkFootEnm`.
+    pub(super) const CHECK_FOOT: usize = 0x8007_2BC0;
+}
+
+/// Slots of the actor vtable at `+0x60` that this class calls; a suffix is the slot offset where
+/// what the override does is not known.
+mod slot {
+    /// Called by every damage sequence before the collision is released.
+    pub(super) const SLOT_98: usize = 0x98;
+    /// Changes the actor's state; takes the state ID.
+    pub(super) const CHANGE_STATE: usize = 0xD4;
+    /// On the actor that hit: returns a pointer to the byte naming its player.
+    pub(super) const PLAYER_NO: usize = 0x6C;
+    pub(super) const WAND_CHECK_3F0: usize = 0x3F0;
+    pub(super) const WAND_HIT_3F4: usize = 0x3F4;
+    pub(super) const BLITZ_PREPARE_484: usize = 0x484;
+    pub(super) const BLITZ_HAND_POS: usize = 0x4E4;
+    pub(super) const BECOME_KOKOOPA: usize = 0x4D8;
+    pub(super) const BECOME_SHELL: usize = 0x4DC;
+    pub(super) const SHELL_540: usize = 0x540;
+    /// Returns the horizontal reach of a jump.
+    pub(super) const JUMP_REACH: usize = 0x4E0;
+    /// Animation frame at which the blitz appears.
+    pub(super) const BLITZ_CREATE_FRAME: usize = 0x510;
+    /// Animation frame at which the blitz is shot.
+    pub(super) const BLITZ_SHOOT_FRAME: usize = 0x514;
+    /// Returns the angle, per facing, that the Koopaling turns to.
+    pub(super) const FACING_ANGLE: usize = 0x520;
+    pub(super) const LAND_ON_EFFECT: usize = 0x530;
+    pub(super) const SHELL_544: usize = 0x544;
+    pub(super) const SHELL_548: usize = 0x548;
+    pub(super) const AFTER_LAND_560: usize = 0x560;
+    pub(super) const SHELL_570: usize = 0x570;
+}
+
+/// State descriptors (in BSS, so their names cannot be read from the image).
+mod state {
+    use super::*;
+    /// Entered after a fireball.
+    pub(super) const AFTER_FIRE: u32 = W224B_DAT_80358404 as u32;
+    /// Entered after a quake.
+    pub(super) const AFTER_QUAKE: u32 = W224D_DAT_803584C4 as u32;
+    /// Entered when the shell slide ends.
+    pub(super) const AFTER_SHELL: u32 = W225F_DAT_803585C4_F as u32;
+    /// The state in which the blitz is created.
+    pub(super) const BLITZ_CREATE: u32 = W225_DESC_80358304_C as u32;
+    /// The state in which the blitz is shot.
+    pub(super) const BLITZ_SHOOT: u32 = W225_DESC_80358344_C as u32;
+}
+
+/// The byte naming the player who controls `actor`.
+///
+/// # Safety
+/// `actor` must be a live actor.
+unsafe fn player_no(actor: usize) -> u8 {
+    read_u8(platform::call1(actor_method(actor, slot::PLAYER_NO), actor as u32) as usize)
+}
+
+/// Rewinds the material-colour animation when the `+0x6A4` record asks for it.
+///
+/// # Safety
+/// `this` must be a live tower Koopaling.
+unsafe fn rewind_mat_clr(this: usize) {
+    let tower = DEnTorideKokoopa::at(this);
+    if read_u32(tower.unk_6a4() as usize + 0x3C) != 0 {
+        call1_f64_ptr2(call::MAT_CLR_SET_FRAME, read_f32(ZERO) as f64, tower.mat_clr_anim_addr(), 1);
+    }
+}
+
+/// Deletes the base whose ID is at `+0x770`, if it still exists.
+///
+/// # Safety
+/// `this` must be a live tower Koopaling.
+unsafe fn delete_linked_base(this: usize) {
+    let id = DEnTorideKokoopa::at(this).base_id();
+    let found = if id == 0 { 0 } else { platform::call1(call::SEARCH_BASE_BY_ID, id) };
+    if found != 0 {
+        platform::call1(call::DELETE_REQUEST, found);
+    }
+}
+
+/// Starts the animation `name` of the resource file: looks it up, gives it to the animation and
+/// the model, and sets its play rate to the float at `rate_at`.
+///
+/// # Safety
+/// `this` must be a live tower Koopaling and `name` a readable resource name.
+unsafe fn start_anim(this: usize, name: u32, mode: u32, rate_at: usize) {
+    let tower = DEnTorideKokoopa::at(this);
+    // The looked-up animation is the first word of a five-word stack record.
+    let mut record = crate::platform::GuestLocal::new([0u32; 5]);
+    record[0] = platform::call2(call::GET_RES_ANM_CHR, tower.res_file_addr(), name);
+    platform::call4(
+        call::ANM_CHR_SET_ANM,
+        tower.anim_addr(),
+        tower.model_addr(),
+        record.as_mut_ptr() as u32,
+        mode,
+    );
+    call1_f64_ptr2(call::MDL_SET_ANM, read_f32(ZERO) as f64, tower.model_addr(), tower.anim_addr());
+    call1_f64_ptr(call::SET_RATE, read_f32(rate_at) as f64, tower.anim_addr());
+}
+
+/// What both "knocked off" states do: play the hit animation, drop the collision and throw the
+/// Koopaling straight up.
+///
+/// # Safety
+/// `this` must be a live tower Koopaling.
+unsafe fn start_knock_off(this: usize) {
+    let tower = DEnTorideKokoopa::at(this);
+    let base = DBaseActor::at(this);
+    let hit_anim = tower.unk_75c() as usize;
+    if read_u32(hit_anim + 4) != 0 {
+        start_anim(this, read_u32(hit_anim), 0, ONE);
+    }
+    platform::call1(actor_method(this, slot::SLOT_98), this as u32);
+    platform::call1(call::COLLISION_RELEASE, tower.collision().addr);
+    base.set_gravity(read_f32(GRAVITY_HIT));
+    base.speed().set_x(read_f32(ZERO));
+    base.speed().set_y(read_f32(HIT_LAUNCH_SPEED_Y));
+    base.speed().set_z(read_f32(ZERO));
+    base.set_flags_120(base.flags_120() & !0x8);
+}
+
+/// Adds the Koopaling's effect at its own position, `z` forced to [`EFFECT_Z`].
+///
+/// # Safety
+/// `this` must be a live tower Koopaling.
+unsafe fn create_jump_effect(this: usize) {
+    let base = DBaseActor::at(this);
+    let names = DEnTorideKokoopa::at(this).effect_names() as usize;
+    let effect = read_u32(names + 0x04);
+    if effect != 0 {
+        let position = crate::platform::GuestLocal::new([base.pos().x(), base.pos().y(), read_f32(EFFECT_Z)]);
+        platform::call5(call::CREATE_EFFECT, effect, 0, position.as_ptr() as u32, 0, 0);
+    }
+}
+
+/// Starts the 60-frame `+0x84C` timer.
+///
+/// # Safety
+/// `this` must be a live tower Koopaling.
+unsafe fn tower_timer(this: usize) {
+    write_u32(this + DEnTorideKokoopa::OFFSET_UNK_84C, DAMAGE_FRAMES);
+}
+
+/// Address of the x bound for `facing` in `move_limit` (`+0x840`).
+fn move_limit_at(this: usize, facing: usize) -> usize {
+    this + DEnTorideKokoopa::OFFSET_MOVE_LIMIT + facing * 4
+}
 
 // ---------------------------------------------------------------------------
 // 0x800B0440
 // ---------------------------------------------------------------------------
 
-/// Destroys one object and optionally frees it.
+/// `sFStateVirtualID_c` destructor: destroys the state ID and frees it when `release` is positive.
 ///
 /// Shared teardown used by the fukidashi family: the object is first released
 /// through `0x8015F800`, then `0x802B9280` frees it when `release` is positive.
@@ -51,8 +262,8 @@ pub unsafe fn fn_800b0440(this: usize, release: i32) -> usize {
 // 0x800B05B0
 // ---------------------------------------------------------------------------
 
-/// Walks at most five `+0x30` parent links and returns the first node whose
-/// virtual query reports non-zero, else recurses once more.
+/// `sFStateVirtualID_c::superID`: climbs the `+0x30` chain of state IDs to the first one whose
+/// next link answers yes to vtable slot `+0x0C`.
 ///
 /// Each link's query is vtable slot `+0x0C`. The export prints the call with no
 /// visible argument; the receiver in `r3` is restored from the vtable owner, as
@@ -70,7 +281,7 @@ pub unsafe fn fn_800b0440(this: usize, release: i32) -> usize {
 ///
 /// # Returns
 /// The first node (`this` included) whose query is non-zero, or the recursive
-/// result one link past the fifth.
+/// result from the fifth.
 ///
 /// # Side effects
 /// Calls up to six virtual query methods; no direct writes.
@@ -94,14 +305,15 @@ pub unsafe fn fn_800b05b0(this: usize) -> usize {
         node = next;
         link += 1;
     }
-    platform::in_frame(0x800B_05B0u32, || fn_800b05b0(read_u32(node + 0x30) as usize))
+    platform::in_frame(0x800B_05B0u32, || fn_800b05b0(node))
 }
 
 // ---------------------------------------------------------------------------
 // 0x800B0690
 // ---------------------------------------------------------------------------
 
-/// Compares the tail of one path with the tail of the object's path.
+/// `sFStateID_c::isSameName`: whether this state's name and `path` end in the same text after
+/// their last `:`.
 ///
 /// Both strings are truncated after their last `:` (`0x3A`) and compared with
 /// `0x802E1AB4`; equal tails yield `true`.
@@ -145,8 +357,7 @@ pub unsafe fn fn_800b0690(this: usize, path: usize) -> bool {
 // 0x800B0750
 // ---------------------------------------------------------------------------
 
-/// Forwards two arguments to `0x802DCBFC`, duplicating the second in the
-/// third position.
+/// `sFStateID_c::executeState`: calls the state ID's execute member (`+0x18`) on `second`.
 ///
 /// # Original
 /// - Ghidra: `FUN_800b0750` at `0x800B0750` (48 bytes)
@@ -176,7 +387,7 @@ pub unsafe fn fn_800b0750(first: u32, second: u32) {
 // 0x800B0780
 // ---------------------------------------------------------------------------
 
-/// Identical sibling of [`fn_800b0750`].
+/// `sFStateID_c::finalizeState`: calls the state ID's finalize member (`+0x24`) on `second`.
 ///
 /// # Original
 /// - Ghidra: `FUN_800b0780` at `0x800B0780` (48 bytes)
@@ -206,11 +417,12 @@ pub unsafe fn fn_800b0780(first: u32, second: u32) {
 // 0x800A9550
 // ---------------------------------------------------------------------------
 
-/// Arms the reaction block of `this` from the actor `other`.
+/// `setFireDead`: the last fireball. Drops the collision, scores it for the player, rewinds the
+/// colour animation and records the death motion (fall and spin) for `dEn_c` to play.
 ///
 /// The sequence is:
 /// 1. `r30 = !(f32[this+0xAC] < f32[other+0xAC])`, computed with the
-///    `fcmpu`/`mfcr`/`rlwinm 1,31,31`/`cntlzw`/`rlwinm 27,24,31` idiom, i.e.
+///    `fcmpo`/`mfcr`/`rlwinm 1,31,31`/`cntlzw`/`rlwinm 27,24,31` idiom, i.e.
 ///    "not less" including the unordered case;
 /// 2. the virtual `+0x98` of `this`;
 /// 3. [`COLLISION_AREA_UNREGISTER`] on `this + 0x79C`;
@@ -225,15 +437,15 @@ pub unsafe fn fn_800b0780(first: u32, second: u32) {
 ///    0.0f)` is called;
 /// 8. the `+0x84C` timer is armed with `60` and bit `0x8` of `+0x120` is
 ///    cleared;
-/// 9. the eight-word record at [`W224_REACTION_PARAMS_A224`] is copied into
-///    `this + 0x414..+0x42C` (the first float store reuses the `+0x18` word),
+/// 9. words `+0x00..+0x18` of the record at [`W224_REACTION_PARAMS_A224`] are
+///    copied in order into `this + 0x414..+0x42C`,
 ///    then `+0x430 = r30`, `+0x431 = kind byte of other's virtual +0x6C` and
 ///    `+0x432 = 1`.
 ///
 /// # Original
 /// - Ghidra: `FUN_800a9550` at `0x800A9550` (452 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/800a9550_FUN_800a9550.c`
-/// - observed: `fc010040` `fcmpu` at `0x800A9578`, then `mfcr r0` /
+/// - observed: `fc010040` `fcmpo` at `0x800A9578`, then `mfcr r0` /
 ///   `rlwinm r0,r0,1,31,31` / `cntlzw r0,r0` / `rlwinm r30,r0,27,24,31`
 /// - observed: `lwz r12,0x60(r3); lwz r12,0x98(r12)` for step 2 and
 ///   `lwz r12,0x60(r4); lwz r12,0x6c(r12)` for the kind byte
@@ -269,86 +481,63 @@ pub unsafe fn fn_800b0780(first: u32, second: u32) {
 /// passes `0` there), and the record layout, which the `fn_800a16a0` family
 /// also consumes.
 pub unsafe fn fn_800a9550(this: usize, other: usize) {
-    // observed: `fcmpu cr0,f1,f0` + `mfcr`/`rlwinm`/`cntlzw` -> 1 when
-    // `this[0xAC] >= other[0xAC]` (and also for unordered, like `!(a < b)`).
-    let not_less = u8::from(!(crate::game::layouts::DBaseActor::at(this as usize).pos().x() < read_f32(other + 0xAC)));
+    // Which side of the attacker this is on (1 also when the x positions are unordered).
+    let other_side = u8::from(!(DBaseActor::at(this).pos().x() < DBaseActor::at(other).pos().x()));
+    let tower = DEnTorideKokoopa::at(this);
 
-    let this_vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-    platform::call1(read_u32(this_vtable + 0x98) as usize, this as u32);
+    platform::call1(actor_method(this, slot::SLOT_98), this as u32);
+    platform::call1(call::COLLISION_RELEASE, tower.collision().addr);
+    tower.set_look_angle(0);
+    tower.set_unk_790(0);
 
-    platform::call1(COLLISION_AREA_UNREGISTER, (this + 0x79C) as u32);
-
-    write_u16(this + 0x792, 0);
-    write_u16(this + 0x790, 0);
-
-    let other_vtable = read_u32(other + 0x60) as usize;
-    let kind_ptr = platform::call1(read_u32(other_vtable + 0x6C) as usize, other as u32) as usize;
-    let kind = read_u8(kind_ptr);
-    if (kind as u32) <= 3 {
-        // observed 0x800A95C4..0x800A95E8: r6 is still the `extsb`'d byte.
+    let killer = player_no(other);
+    if u32::from(killer) <= LAST_PLAYER {
         call2_f64_u32x3_A224(
-            FN_800E20A0_F,
+            call::SCORE_SET,
             read_f32(W92_F_SAMPLE_X) as f64,
             read_f32(W69_F_SAMPLE_Y) as f64,
             read_u32(W69_G_NOTICE_OWNER),
             this as u32,
             6,
-            kind as i8 as i32 as u32,
+            killer as i8 as i32 as u32,
         );
     }
+    delete_linked_base(this);
+    rewind_mat_clr(this);
 
-    let holder = read_u32(this + 0x770);
-    let resolved = if holder == 0 {
-        0
-    } else {
-        platform::call1(FN_80162D00_F, holder)
-    };
-    if resolved != 0 {
-        platform::call1(FN_80162510_A224, resolved);
-    }
+    tower_timer(this);
+    let base = DBaseActor::at(this);
+    base.set_flags_120(base.flags_120() & !0x8);
 
-    let motion = read_u32(this + 0x6A4) as usize;
-    if read_u32(motion + 0x3C) != 0 {
-        call1_f64_ptr2(
-            FN_801662F0_A223,
-            read_f32(W224_F_ZERO_6C6C_A224) as f64,
-            (this + 0x67C) as u32,
-            1,
-        );
-    }
+    // The death motion record: speed x and y, fall limit, gravity, state and two more words.
+    let speed_x = read_u32(W224_REACTION_PARAMS_A224);
+    let speed_y = read_u32(W224_REACTION_PARAMS_A224 + 0x04);
+    let fall_limit = read_u32(W224_REACTION_PARAMS_A224 + 0x08);
+    let accel = read_u32(W224_REACTION_PARAMS_A224 + 0x0C);
+    let death_state = read_u32(W224_REACTION_PARAMS_A224 + 0x10);
+    let word_428 = read_u32(W224_REACTION_PARAMS_A224 + 0x14);
+    let word_42c = read_u32(W224_REACTION_PARAMS_A224 + 0x18);
 
-    write_u32(this + 0x84C, 0x3C);
-    crate::game::layouts::DBaseActor::at(this as usize).set_flags_120(crate::game::layouts::DBaseActor::at(this as usize).flags_120() & !0x8);
+    let killer_slot = player_no(other);
 
-    // observed: the eight words are loaded before the second virtual call and
-    // stored afterwards; `w1C` is copied but never consumed.
-    let w04 = read_u32(W224_REACTION_PARAMS_A224 + 0x04);
-    let w08 = read_u32(W224_REACTION_PARAMS_A224 + 0x08);
-    let w0C = read_u32(W224_REACTION_PARAMS_A224 + 0x0C);
-    let w10 = read_u32(W224_REACTION_PARAMS_A224 + 0x10);
-    let w14 = read_u32(W224_REACTION_PARAMS_A224 + 0x14);
-    let w18 = read_u32(W224_REACTION_PARAMS_A224 + 0x18);
-
-    let kind_ptr_2 = platform::call1(read_u32(other_vtable + 0x6C) as usize, other as u32) as usize;
-    let kind_byte = read_u8(kind_ptr_2);
-
-    crate::game::layouts::DEn::at(this as usize).set_death_speed_x(f32::from_bits(w18));
-    crate::game::layouts::DEn::at(this as usize).set_death_speed_y(f32::from_bits(w04));
-    crate::game::layouts::DEn::at(this as usize).set_death_fall_limit(f32::from_bits(w08));
-    crate::game::layouts::DEn::at(this as usize).set_death_accel(f32::from_bits(w0C));
-    crate::game::layouts::DEn::at(this as usize).set_death_state(w10);
-    crate::game::layouts::DEn::at(this as usize).set_death_unk_428(w14);
-    crate::game::layouts::DEn::at(this as usize).set_death_unk_42c(w18);
-    crate::game::layouts::DEn::at(this as usize).set_death_variant(not_less);
-    crate::game::layouts::DEn::at(this as usize).set_death_killer_slot(kind_byte);
-    crate::game::layouts::DEn::at(this as usize).set_death_pending(1);
+    let enemy = DEn::at(this);
+    enemy.set_death_speed_x(f32::from_bits(speed_x));
+    enemy.set_death_speed_y(f32::from_bits(speed_y));
+    enemy.set_death_fall_limit(f32::from_bits(fall_limit));
+    enemy.set_death_accel(f32::from_bits(accel));
+    enemy.set_death_state(death_state);
+    enemy.set_death_unk_428(word_428);
+    enemy.set_death_unk_42c(word_42c);
+    enemy.set_death_variant(other_side);
+    enemy.set_death_killer_slot(killer_slot);
+    enemy.set_death_pending(1);
 }
 
 // ---------------------------------------------------------------------------
 // 0x800AA400
 // ---------------------------------------------------------------------------
 
-/// Recomputes the aim angle `+0x792` from the tracked actor's position.
+/// `calcLookAngle`: the tilt towards the watched player, kept within `0..0x1800`.
 ///
 /// The tracked actor is `0x8005F900([this+0x764])`; its `+0xB0` and `+0xAC`
 /// floats are compared against the actor's own `+0x788`/`+0x784` and the pair
@@ -383,15 +572,17 @@ pub unsafe fn fn_800a9550(this: usize, other: usize) {
 /// # Confidence
 /// high - every load, the `fabs` operand and both clamp bounds are literal.
 pub unsafe fn fn_800aa400(this: usize) {
-    let target = platform::call1(FN_8005F900_A224, read_u32(this + 0x764)) as usize;
-    let vertical = read_f32(target + 0xB0) - read_f32(this + 0x788);
-    let horizontal = (read_f32(target + 0xAC) - read_f32(this + 0x784)).abs();
-    let angle = call2_f64_i16(W38_ANGLE_CONV, vertical as f64, horizontal as f64);
-    write_u16(this + 0x792, angle as u16);
+    let tower = DEnTorideKokoopa::at(this);
+    let target = platform::call1(call::GET_PLAYER, tower.look_player_no()) as usize;
+    let origin = tower.look_origin();
+    let dy = DBaseActor::at(target).pos().y() - origin.y();
+    let dx = (DBaseActor::at(target).pos().x() - origin.x()).abs();
+    let angle = call2_f64_i16(call::ATAN2, dy as f64, dx as f64);
+    tower.set_look_angle(angle);
     if angle < 0 {
-        write_u16(this + 0x792, 0);
-    } else if angle > 0x1800 {
-        write_u16(this + 0x792, 0x1800);
+        tower.set_look_angle(0);
+    } else if angle > LOOK_ANGLE_MAX {
+        tower.set_look_angle(LOOK_ANGLE_MAX);
     }
 }
 
@@ -399,7 +590,7 @@ pub unsafe fn fn_800aa400(this: usize) {
 // 0x800AA6A0
 // ---------------------------------------------------------------------------
 
-/// Copies the actor's resolved placement into `target` and caches it.
+/// `blitzMove`: moves the blitz (`target`) to the Koopaling's hand.
 ///
 /// When `target` is non-null the body runs `this`'s virtual `+0x484`, fills a
 /// twelve-byte scratch triple through `this`'s virtual `+0x4E4` (scratch in
@@ -433,20 +624,22 @@ pub unsafe fn fn_800aa400(this: usize) {
 /// literal.
 pub unsafe fn fn_800aa6a0(this: usize, target: usize) {
     if target != 0 {
-        let vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-        platform::call1(read_u32(vtable + 0x484) as usize, this as u32);
-        let mut scratch = crate::platform::GuestLocal::new( [0f32; 3]);
+        let tower = DEnTorideKokoopa::at(this);
+        platform::call1(actor_method(this, slot::BLITZ_PREPARE_484), this as u32);
+        let mut hand = crate::platform::GuestLocal::new([0f32; 3]);
         platform::call2(
-            read_u32(vtable + 0x4E4) as usize,
-            scratch.as_mut_ptr() as u32,
+            actor_method(this, slot::BLITZ_HAND_POS),
+            hand.as_mut_ptr() as u32,
             this as u32,
         );
-        write_f32(this + 0x774, scratch[0]);
-        write_f32(this + 0x778, scratch[1]);
-        write_f32(this + 0x77C, scratch[2]);
-        write_f32(target + 0xAC, scratch[0]);
-        write_f32(target + 0xB0, read_f32(this + 0x778));
-        write_f32(target + 0xB4, read_f32(this + 0x77C));
+        let cache = tower.blitz_pos();
+        cache.set_x(hand[0]);
+        cache.set_y(hand[1]);
+        cache.set_z(hand[2]);
+        let target_pos = DBaseActor::at(target).pos();
+        target_pos.set_x(hand[0]);
+        target_pos.set_y(cache.y());
+        target_pos.set_z(cache.z());
     }
 }
 
@@ -454,7 +647,7 @@ pub unsafe fn fn_800aa6a0(this: usize, target: usize) {
 // 0x800AA7B0
 // ---------------------------------------------------------------------------
 
-/// Rebinds the actor's motion node and resets its motion timer.
+/// `calcShellJntPos`: the world position of the shell joint, with `z` forced to 5500.
 ///
 /// `0x80168230(this + 0x6D8, [this+0xAD4], this + 0xAE4)` runs first, then the
 /// float at `+0xAEC` is set from `r2 - 0x6C44` ([`W224B_F_5500`], `5500.0f`).
@@ -486,21 +679,18 @@ pub unsafe fn fn_800aa6a0(this: usize, target: usize) {
 /// # Confidence
 /// high - three argument registers, one callee and one constant are literal.
 pub unsafe fn fn_800aa7b0(this: usize) {
-    platform::call3(
-        FN_80168230_A224,
-        (this + 0x6D8) as u32,
-        read_u32(this + 0xAD4),
-        (this + 0xAE4) as u32,
-    );
-    write_f32(this + 0xAEC, read_f32(W224B_F_5500));
+    let tower = DEnTorideKokoopa::at(this);
+    let out = tower.shell_joint_pos();
+    platform::call3(call::NODE_WORLD_POS, tower.shell_model_addr(), tower.shell_node(), out.addr);
+    out.set_z(read_f32(EFFECT_Z));
 }
 
 // ---------------------------------------------------------------------------
 // 0x800A9440
 // ---------------------------------------------------------------------------
 
-/// Ends a stage-actor sequence: resets the `+0x84C` timer, unregisters the
-/// `+0x79C` collision area and reports through the `+0xD4` slot.
+/// `setFireDamage`: a fireball that does not finish the fight: scores it and changes to the
+/// hurt state.
 ///
 /// Order, all literal:
 ///
@@ -535,9 +725,8 @@ pub unsafe fn fn_800aa7b0(this: usize) {
 ///   `(**(code **)(*(int *)(param_1 + 0x60) + 0xd4))(param_1,&DAT_80358404);`.
 /// - extent: `stwu r1,-0x10` at `0x800A9440` through `bclr` at `0x800A954C` =
 ///   272 bytes, exactly the `functions.tsv` size.
-/// - correction: the export prints `*pbVar2 < 4` as an unsigned test, but the
-///   code is `lbz` / `extsb` / `cmpi 0,3` (`0x800A94D0`-`0x800A94D8`), so the
-///   comparison is signed; both forms agree for the values the table holds.
+/// - observed: `lbz` / `extsb` / `cmpli r6,3` (`0x800A94D0..0x800A94D8`): the
+///   sign-extended byte is compared unsigned.
 ///
 /// # Arguments
 /// - `this`: stage actor being ended.
@@ -558,62 +747,38 @@ pub unsafe fn fn_800aa7b0(this: usize) {
 /// medium - every call, slot and offset is literal; the field roles and the
 /// meaning of `DAT_80358404` are inferred.
 pub unsafe fn fn_800a9440(this: usize, other: usize) {
-    write_u32(this + 0x84C, 0x3C);
-    let owner = read_u32(this + 0x5F8) as usize;
-    let vtable = read_u32(owner) as usize;
-    let ready = platform::call1(read_u32(vtable + 0x18) as usize, owner as u32);
-    if ready == 0 {
+    tower_timer(this);
+    let record = DEnBoss::at(this).hit_points() as usize;
+    let vtable = read_u32(record) as usize;
+    if platform::call1(read_u32(vtable + 0x18) as usize, record as u32) == 0 {
         return;
     }
-    if read_u32(read_u32(this + 0x6A4) as usize + 0x3C) != 0 {
-        w223b_call_f32_ptr2(
-            W224B_FN_801662F0,
-            read_f32(W224B_F_ZERO_6C6C),
-            (this + 0x67C) as u32,
-            1,
-        );
-    }
-    let vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-    platform::call1(read_u32(vtable + 0x98) as usize, this as u32);
-    platform::call1(COLLISION_AREA_UNREGISTER, (this + 0x79C) as u32);
-    let vtable = read_u32(other + 0x60) as usize;
-    let kind_ptr = platform::call1(read_u32(vtable + 0x6C) as usize, other as u32) as usize;
-    // observed: `extsb r6` then an unsigned `cmpli r6,3`, and r6 (the kind)
-    // is left as the fourth argument of 0x800E20A0.
-    let kind = read_u8(kind_ptr) as i8 as i32 as u32;
-    if kind <= 3 {
-        let notice = crate::platform::guest_fn!(0x800E_20A0, fn(u32, u32, u32, u32, f64, f64));
-        notice(
+    rewind_mat_clr(this);
+    platform::call1(actor_method(this, slot::SLOT_98), this as u32);
+    platform::call1(call::COLLISION_RELEASE, DEnTorideKokoopa::at(this).collision().addr);
+    // The byte is sign-extended, then compared unsigned.
+    let killer = player_no(other) as i8 as i32 as u32;
+    if killer <= LAST_PLAYER {
+        let score_set = crate::platform::guest_fn!(0x800E_20A0, fn(u32, u32, u32, u32, f64, f64));
+        score_set(
             read_u32(W69_G_NOTICE_OWNER),
             this as u32,
             5,
-            kind,
+            killer,
             read_f32(W92_F_SAMPLE_X) as f64,
             read_f32(W69_F_SAMPLE_Y) as f64,
         );
     }
-    let active = if read_u32(this + 0x770) == 0 {
-        0
-    } else {
-        platform::call1(0x8016_2D00, read_u32(this + 0x770))
-    };
-    if active != 0 {
-        // observed: `r3` still holds the `0x80162D00` result.
-        platform::call1(0x8016_2510, active);
-    }
-    let vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-    platform::call2(
-        read_u32(vtable + 0xD4) as usize,
-        this as u32,
-        W224B_DAT_80358404 as u32,
-    );
+    delete_linked_base(this);
+    platform::call2(actor_method(this, slot::CHANGE_STATE), this as u32, state::AFTER_FIRE);
 }
 
 // ---------------------------------------------------------------------------
 // 0x800AA090
 // ---------------------------------------------------------------------------
 
-/// Tests whether an actor's scaled position reached a camera-relative limit.
+/// `movelimitCheck`: whether a point `scale` ahead of the Koopaling is beyond the move limit on
+/// the side it faces.
 ///
 /// The variant byte at `+0x348` indexes the signed direction table
 /// `0x8042C1A0`; that signed byte is converted to `f32` with the
@@ -626,10 +791,10 @@ pub unsafe fn fn_800a9440(this: usize, other: usize) {
 /// the `0x800B30C0` helper's float. The comparison direction depends on the
 /// variant:
 ///
-/// * `variant == 0`: `1` when `sample <= limit` (`cror 2,0,2` at
-///   `0x800AA110` folds LT into EQ).
-/// * otherwise: `1` when `limit <= sample` (`cror 2,1,2` at
-///   `0x800AA124` folds GT into EQ).
+/// * `variant == 0`: `1` when `sample >= limit` (`cror 2,1,2` at
+///   `0x800AA110` folds GT into EQ).
+/// * otherwise: `1` when `sample <= limit` (`cror 2,0,2` at
+///   `0x800AA124` folds LT into EQ).
 ///
 /// # Original
 /// - Ghidra: `FUN_800aa090` at `0x800AA090` (188 bytes)
@@ -637,8 +802,7 @@ pub unsafe fn fn_800a9440(this: usize, other: usize) {
 /// - observed: `dVar3 = (double)(*(float *)(param_2 + 0xac) + (float)((double)
 ///   (float)((double)CONCAT44(0x43300000,...) - *...-0x6c50) * param_1));`,
 ///   `dVar2 = (double)(float)((double)*(float *)(param_2 + (uint)*(byte *)
-///   (param_2 + 0x348) * 4 + 0x840) + dVar2);`, the `+0x348 == 0` split and the
-///   two `<=` returns.
+///   (param_2 + 0x348) * 4 + 0x840) + dVar2);` and the `+0x348 == 0` split.
 /// - extent: `stwu r1,-0x30` at `0x800AA090` through `bclr` at `0x800AA148` =
 ///   188 bytes, exactly the `functions.tsv` size.
 /// - observed constants: `0x8042C430 = 4503601774854144.0` (`2^52 + 2^31`) and
@@ -662,16 +826,17 @@ pub unsafe fn fn_800a9440(this: usize, other: usize) {
 /// high - the conversion idiom, the table, the per-variant limit and both
 /// comparison directions are literal.
 pub unsafe fn fn_800aa090(scale: f32, this: usize) -> u32 {
-    let variant = crate::game::layouts::DActor::at(this as usize).facing() as usize;
-    let side = read_u8(W69_SIDE_TABLE + variant) as i8;
-    let biased = 0x4330_0000u64 << 32 | ((side as i32 as u32) ^ 0x8000_0000) as u64;
-    let side_f = (f64::from_bits(biased) - read_f64(W224B_D_2P52_2P31)) as f32;
-    let sample = crate::game::layouts::DBaseActor::at(this as usize).pos().x() + side_f * scale;
-    let limit = read_f32(this + variant * 4 + 0x840) + fn_800b30c0() as f32;
-    if variant == 0 {
-        (sample <= limit) as u32
+    let facing = DActor::at(this).facing() as usize;
+    let sign = read_u8(SIDE_SIGN_TABLE + facing) as i8;
+    // `(double)sign`, built the way the original converts a signed integer.
+    let biased = 0x4330_0000u64 << 32 | ((sign as i32 as u32) ^ 0x8000_0000) as u64;
+    let sign = (f64::from_bits(biased) - read_f64(W224B_D_2P52_2P31)) as f32;
+    let sample = DBaseActor::at(this).pos().x() + sign * scale;
+    let limit = read_f32(move_limit_at(this, facing)) + fn_800b30c0() as f32;
+    if facing == 0 {
+        (sample >= limit) as u32
     } else {
-        (limit <= sample) as u32
+        (sample <= limit) as u32
     }
 }
 
@@ -679,7 +844,7 @@ pub unsafe fn fn_800aa090(scale: f32, this: usize) -> u32 {
 // 0x800AA770
 // ---------------------------------------------------------------------------
 
-/// Refreshes the `+0x604` sub-object and resets the `+0xAE0` float.
+/// `calcRootJntPos`: the world position of the root joint, with `z` forced to 5500.
 ///
 /// `0x80168230` receives `this + 0x604`, the `+0xAD0` word and `this + 0xAD8`;
 /// the `+0xAE0` float is then set to the constant `5500.0f`
@@ -707,21 +872,18 @@ pub unsafe fn fn_800aa090(scale: f32, this: usize) -> u32 {
 /// high - both statements are literal, including the `5500.0f` image word
 /// `0x45ABE000`.
 pub unsafe fn fn_800aa770(this: usize) {
-    platform::call3(
-        W224B_FN_80168230,
-        (this + 0x604) as u32,
-        read_u32(this + 0xAD0),
-        (this + 0xAD8) as u32,
-    );
-    write_f32(this + 0xAE0, read_f32(W224B_F_5500));
+    let tower = DEnTorideKokoopa::at(this);
+    let out = tower.root_joint_pos();
+    platform::call3(call::NODE_WORLD_POS, tower.model_addr(), tower.root_node(), out.addr);
+    out.set_z(read_f32(EFFECT_Z));
 }
 
 // ---------------------------------------------------------------------------
 // 0x800A9FC0
 // ---------------------------------------------------------------------------
 
-/// Returns the gap ratio between the actor's per-player field and its `+0xAC`
-/// reference, or the `1.0f` / `-1.0f` sentinels.
+/// `calcJumpRate`: how far to scale a jump so it stays inside the move limit (1.0 when it already
+/// does).
 ///
 /// The vtable slot `+0x4E0` yields the scale kept in `f31`. The 0x800AA090
 /// height test is run with `4.0f + scale`; when it fails the function returns
@@ -770,43 +932,33 @@ pub unsafe fn fn_800aa770(this: usize) {
 /// `-1.0f`); the only inferred part is the `f32` return, which the `fmr f1,f30`
 /// tail and the single-precision arithmetic settle.
 pub unsafe fn fn_800a9fc0(this: usize) -> f32 {
-    // observed: `lwz r12,0x60(r3)` / `lwz r12,0x4e0(r12)` / `bcctr`
-    // (`0x800A9FE4..0x800A9FF0`), result in `f1`.
-    let vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-    let scale = call1_f32(read_u32(vtable + 0x4E0) as usize, this as u32);
-    let mut result = read_f32(W224_F_RESULT_DEFAULT_C);
-
-    // observed: `lfs r0,0xffff93a0(r2)` / `fadds f1,f0,f1` / `mr r3,r31` /
-    // `bl 0x800aa090` / `cmpi cr0,3,r3,0` / `bc 12,2,0x800aa054`.
-    let probe = w224c_call_f32_u32(
+    let reach = call1_f32(actor_method(this, slot::JUMP_REACH), this as u32);
+    let mut rate = read_f32(W224_F_RESULT_DEFAULT_C);
+    let beyond = w224c_call_f32_u32(
         FN_800AA090_C,
         this as u32,
-        read_f32(W224_F_PROBE_BIAS_C) + scale,
+        read_f32(W224_F_PROBE_BIAS_C) + reach,
     );
-    if probe != 0 {
-        // observed: `bl 0x800b30c0`, `lbz r0,0x348(r31)`,
-        // `lfs r2,0xac(r31)`, `rlwinm r0,r0,2,0,29`, `add r3,r31,r0`,
-        // `lfs r3,0x840(r3)`, `fadds`, `fsubs`, `fabs`, `frsp`
-        // (`0x800AA014..0x800AA03C`).
-        let clock = call0_f32(FN_800B30C0_C);
-        let index = crate::game::layouts::DActor::at(this as usize).facing() as usize;
-        let gap = (read_f32(this + 0x840 + index * 4) + clock - crate::game::layouts::DBaseActor::at(this as usize).pos().x()).abs();
-        // observed: `fcmpu cr0,f1,f0` + `bc 4,0,0x800AA050` - the divide runs
-        // when the gap is *not* less than the 16.0f threshold.
+    if beyond != 0 {
+        let centre = call0_f32(FN_800B30C0_C);
+        let facing = DActor::at(this).facing() as usize;
+        let gap = (read_f32(move_limit_at(this, facing)) + centre - DBaseActor::at(this).pos().x()).abs();
+        // The division runs unless the gap is under 16.0 (unordered counts as not under).
         if !(gap < read_f32(W224_F_RESULT_LIMIT_C)) {
-            result = gap / scale;
+            rate = gap / reach;
         } else {
-            result = read_f32(W224_F_RESULT_FALLBACK_C);
+            rate = read_f32(W224_F_RESULT_FALLBACK_C);
         }
     }
-    result
+    rate
 }
 
 // ---------------------------------------------------------------------------
 // 0x800AA220
 // ---------------------------------------------------------------------------
 
-/// Lets an actor accept the record's source, when it is in the accepting state.
+/// `wandCcCallback`: what the wand does when it touches a player: asks the player whether it can
+/// be hit and hits it if so.
 ///
 /// `record + 4` is the actor. Only when the actor's `+0x38C` byte is exactly
 /// `1` and vtable slot `+0x3F0` answers `0` does the function call vtable slot
@@ -838,18 +990,17 @@ pub unsafe fn fn_800a9fc0(this: usize) -> f32 {
 /// high - the `lbz`/`cmpli`/`bc` guard, the two slot offsets and the argument
 /// list are literal in the raw listing.
 pub unsafe fn fn_800aa220(this: usize, record: usize) {
-    let actor = read_u32(record + 4) as usize;
-    if read_u8(actor + 0x38C) == 1 {
-        let vtable = read_u32(actor + 0x60) as usize;
-        if platform::call1(read_u32(vtable + 0x3F0) as usize, actor as u32) == 0 {
-            let vtable = read_u32(actor + 0x60) as usize;
-            platform::call3(
-                read_u32(vtable + 0x3F4) as usize,
-                actor as u32,
-                read_u32(this + 4),
-                0,
-            );
-        }
+    let other = read_u32(record + 4) as usize;
+    // Kind 1 is a player.
+    if DActor::at(other).kind() == 1
+        && platform::call1(actor_method(other, slot::WAND_CHECK_3F0), other as u32) == 0
+    {
+        platform::call3(
+            actor_method(other, slot::WAND_HIT_3F4),
+            other as u32,
+            read_u32(this + 4),
+            0,
+        );
     }
 }
 
@@ -857,7 +1008,7 @@ pub unsafe fn fn_800aa220(this: usize, record: usize) {
 // 0x800AA4F0
 // ---------------------------------------------------------------------------
 
-/// Releases the record through vtable slot `+0x4D8`, then clears `+0x100`.
+/// `changeKokoopa`: leaves the shell.
 ///
 /// The `+0x100` store is a `sth` of zero, so the field is a 16-bit id/flags word
 /// and not the byte a naive read of the export's `*(undefined2 *)` might
@@ -887,17 +1038,15 @@ pub unsafe fn fn_800aa220(this: usize, record: usize) {
 /// high - the `lwz r12,0x60(r3)` / `lwz r12,0x4d8(r12)` / `bcctr` chain keeps
 /// `r3 = this`, and the `li r0,0` / `sth r0,0x100(r31)` pair is literal.
 pub unsafe fn fn_800aa4f0(this: usize) {
-    let vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-    platform::call1(read_u32(vtable + 0x4D8) as usize, this as u32);
-    crate::game::layouts::DBaseActor::at(this as usize).angle().set_x((0) as i16);
+    platform::call1(actor_method(this, slot::BECOME_KOKOOPA), this as u32);
+    DBaseActor::at(this).angle().set_x(0);
 }
 
 // ---------------------------------------------------------------------------
 // 0x800A99D0
 // ---------------------------------------------------------------------------
 
-/// Frame exit: stop the `+0x67C` sample track, close the collision area, submit
-/// the notice and run the final vtable slot.
+/// `setQuakeDamage`: hurt by a quake: scores it and changes to the hurt state.
 ///
 /// Order of operations, all of it guarded only where the original guards:
 ///
@@ -952,47 +1101,26 @@ pub unsafe fn fn_800aa4f0(this: usize) {
 /// high - every branch, slot, offset and argument is literal; the two argument
 /// corrections come straight from the `lwz r3` / `bl` pairs.
 pub unsafe fn fn_800a99d0(this: usize) {
-    if read_u32(read_u32(this + 0x6A4) as usize + 0x3C) != 0 {
-        call1_f64_ptr2(
-            FN_801662F0_A223,
-            read_f32(W224D_F_ZERO) as f64,
-            (this + 0x67C) as u32,
-            1,
-        );
-    }
-    let vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-    platform::call1(read_u32(vtable + 0x98) as usize, this as u32);
-    platform::call1(COLLISION_AREA_UNREGISTER, (this + 0x79C) as u32);
+    rewind_mat_clr(this);
+    platform::call1(actor_method(this, slot::SLOT_98), this as u32);
+    platform::call1(call::COLLISION_RELEASE, DEnTorideKokoopa::at(this).collision().addr);
     w224d_call2_f64_ptr3_D(
-        FN_800E23C0_F,
-        read_f32(W224D_F_ZERO) as f64,
+        call::QUAKE_SCORE_SET,
+        read_f32(ZERO) as f64,
         read_f32(W224D_F_24) as f64,
         read_u32(W69_G_NOTICE_OWNER),
         this as u32,
         5,
     );
-    let handle = read_u32(this + 0x770);
-    let found = if handle == 0 {
-        0
-    } else {
-        platform::call1(FN_80162D00_F, handle)
-    };
-    if found != 0 {
-        platform::call1(FN_80162510_D, found);
-    }
-    let vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-    platform::call2(
-        read_u32(vtable + 0xD4) as usize,
-        this as u32,
-        W224D_DAT_803584C4 as u32,
-    );
+    delete_linked_base(this);
+    platform::call2(actor_method(this, slot::CHANGE_STATE), this as u32, state::AFTER_QUAKE);
 }
 
 // ---------------------------------------------------------------------------
 // 0x800AA150
 // ---------------------------------------------------------------------------
 
-/// Steers the `+0xAC` vertical offset along the selected coefficient.
+/// `moveRevise`: puts the Koopaling back inside its move limit after it has crossed it.
 ///
 /// The height at `+0xE8` selects a sign (`+1.0f` when it is above `0.0f`,
 /// `-1.0f` at or below) and, through `0.9f - sign`, a truncation index: the
@@ -1046,29 +1174,29 @@ pub unsafe fn fn_800a99d0(this: usize) {
 /// slots and both comparisons are literal; `fctiwz` truncation is reproduced
 /// with `as i32` (the only reachable inputs are `-0.1` and `1.9`).
 pub unsafe fn fn_800aa150(this: usize) {
-    let level = crate::game::layouts::DBaseActor::at(this as usize).speed().x();
-    let sign = if level <= read_f32(W224D_F_ZERO) {
-        read_f32(W224D_F_MONE)
+    let base = DBaseActor::at(this);
+    let speed_x = base.speed().x();
+    let sign = if speed_x <= read_f32(ZERO) {
+        read_f32(MINUS_ONE)
     } else {
-        read_f32(W224D_F_ONE)
+        read_f32(ONE)
     };
-    let scaled = read_f32(W224D_F_09) - sign;
-    let mut index = scaled as i32;
-    if level == read_f32(W224D_F_ZERO) {
-        index = 0;
+    // 0 moving right, 1 moving left (0.9 - sign, truncated), and 0 when still.
+    let mut side = (read_f32(W224D_F_09) - sign) as i32;
+    if speed_x == read_f32(ZERO) {
+        side = 0;
     }
-    let addend = fn_800b30c0() as f32;
-    let slot = this + 0x840 + ((index as u32) & 0xFF) as usize * 4;
-    let candidate = read_f32(slot) + addend;
-    if crate::game::layouts::DBaseActor::at(this as usize).speed().x() < read_f32(W224D_F_ZERO) {
-        let raised = read_f32(W224D_F_ONE) + candidate;
-        if crate::game::layouts::DBaseActor::at(this as usize).pos().x() < raised {
-            crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(raised);
+    let centre = fn_800b30c0() as f32;
+    let bound = read_f32(move_limit_at(this, (side as u32 & 0xFF) as usize)) + centre;
+    if base.speed().x() < read_f32(ZERO) {
+        let left = read_f32(ONE) + bound;
+        if base.pos().x() < left {
+            base.pos().set_x(left);
         }
     } else {
-        let lowered = candidate - read_f32(W224D_F_ONE);
-        if lowered < crate::game::layouts::DBaseActor::at(this as usize).pos().x() {
-            crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(lowered);
+        let right = bound - read_f32(ONE);
+        if right < base.pos().x() {
+            base.pos().set_x(right);
         }
     }
 }
@@ -1077,7 +1205,7 @@ pub unsafe fn fn_800aa150(this: usize) {
 // 0x800AA620
 // ---------------------------------------------------------------------------
 
-/// Steers the `+0x102` angle by the variant-scaled virtual speed.
+/// `calcDirAngle`: turns `angle.y` towards the facing side at the rate `step`.
 ///
 /// Virtual slot `0x520` of the `+0x60` vtable supplies the speed. The
 /// `+0x348` variant byte indexes the signed direction table at
@@ -1115,13 +1243,12 @@ pub unsafe fn fn_800aa150(this: usize) {
 /// # Confidence
 /// high - slot, table, sign extensions and the helper call are literal.
 pub unsafe fn fn_800aa620(this: usize, step: u32) -> u32 {
-    let vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-    let speed = platform::call1(read_u32(vtable + 0x520) as usize, this as u32) as i32;
-    let direction = read_u8(W69_SIDE_TABLE + crate::game::layouts::DActor::at(this as usize).facing() as usize) as i8 as i32;
-    let target = (direction * speed) as i16 as i32;
+    let turn = platform::call1(actor_method(this, slot::FACING_ANGLE), this as u32) as i32;
+    let sign = read_u8(SIDE_SIGN_TABLE + DActor::at(this).facing() as usize) as i8 as i32;
+    let target = (sign * turn) as i16 as i32;
     platform::call3(
-        FN_8015F4F0_F,
-        (this + 0x102) as u32,
+        call::CHASE_ANGLE,
+        (this + DBaseActor::OFFSET_ANGLE + 2) as u32,
         target as u32,
         step,
     )
@@ -1131,7 +1258,7 @@ pub unsafe fn fn_800aa620(this: usize, step: u32) -> u32 {
 // 0x800AA2A0
 // ---------------------------------------------------------------------------
 
-/// Picks the active player closest to `this` along x.
+/// `calcAttackTarget`: the active player slot nearest in x (slot 0 unless one of 1..3 beats it).
 ///
 /// The body walks slots `1..3` against a running best (seeded with slot `0`).
 /// For each slot the actor pointer is resolved twice through `0x8005F900`
@@ -1175,28 +1302,26 @@ pub unsafe fn fn_800aa620(this: usize, step: u32) -> u32 {
 /// differences and the strict `<` are all literal in the disassembly.
 pub unsafe fn fn_800aa2a0(this: usize) -> u32 {
     let mut best = 0u32;
-    let mut slot = 1u32;
-    while slot < 4 {
-        let best_player = platform::call1(W224_PLAYER_LOOKUP_E, best) as usize;
-        let candidate = platform::call1(W224_PLAYER_LOOKUP_E, slot) as usize;
-        if candidate != 0 {
-            let active = read_u8(W105_G_ACTIVE_PLAYERS);
-            if (active & ((1u64 << ((slot & 0xFF) & 63)) as u8)) != 0 {
-                let best_clear = best_player == 0
-                    || (active & ((1u64 << ((best & 0xFF) & 63)) as u8)) == 0;
-                if best_clear {
-                    best = slot;
-                } else {
-                    let here = crate::game::layouts::DBaseActor::at(this as usize).pos().x();
-                    let best_distance = (here - read_f32(best_player + 0xAC)).abs();
-                    let slot_distance = (here - read_f32(candidate + 0xAC)).abs();
-                    if slot_distance < best_distance {
-                        best = slot;
-                    }
-                }
+    for slot_no in 1..4u32 {
+        let best_player = platform::call1(call::GET_PLAYER, best) as usize;
+        let candidate = platform::call1(call::GET_PLAYER, slot_no) as usize;
+        if candidate == 0 {
+            continue;
+        }
+        let active = read_u8(W105_G_ACTIVE_PLAYERS);
+        if active & (1u64 << (slot_no & 63)) as u8 == 0 {
+            continue;
+        }
+        if best_player == 0 || active & (1u64 << (best & 63)) as u8 == 0 {
+            best = slot_no;
+        } else {
+            let here = DBaseActor::at(this).pos().x();
+            let best_distance = (here - DBaseActor::at(best_player).pos().x()).abs();
+            let distance = (here - DBaseActor::at(candidate).pos().x()).abs();
+            if distance < best_distance {
+                best = slot_no;
             }
         }
-        slot += 1;
     }
     best
 }
@@ -1205,7 +1330,7 @@ pub unsafe fn fn_800aa2a0(this: usize) -> u32 {
 // 0x800AA480
 // ---------------------------------------------------------------------------
 
-/// Runs the two release slots of an object and clears its `+0x100` word.
+/// `changeShell`: retreats into the shell.
 ///
 /// The vtable is fetched from `this + 0x60` twice (once per call, exactly as
 /// the original reloads `r12`); slot `+0x4DC` is called with `this` still in
@@ -1234,20 +1359,16 @@ pub unsafe fn fn_800aa2a0(this: usize) -> u32 {
 /// # Confidence
 /// high - two indirections and one store, all literal.
 pub unsafe fn fn_800aa480(this: usize) {
-    let release_vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-    let release = read_u32(release_vtable + 0x4DC) as usize;
-    platform::call1(release, this as u32);
-    let finish_vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-    let finish = read_u32(finish_vtable + 0x540) as usize;
-    platform::call1(finish, this as u32);
-    crate::game::layouts::DBaseActor::at(this as usize).angle().set_x((0) as i16);
+    platform::call1(actor_method(this, slot::BECOME_SHELL), this as u32);
+    platform::call1(actor_method(this, slot::SHELL_540), this as u32);
+    DBaseActor::at(this).angle().set_x(0);
 }
 
 // ---------------------------------------------------------------------------
 // 0x800AA7F0
 // ---------------------------------------------------------------------------
 
-/// Classifies a 16-bit kind word read from `this + 8`.
+/// `isTorideBoss`: whether the profile ID is one of the tower bosses (`0xF1..0xF7`, `0xC3`).
 ///
 /// Only two ranges answer `1`: the single value `0x00C3` (taken from the
 /// `u < 0xF1` arm) and `0x00F1..=0x00F7` (the `u >= 0xF1` arm, which rejects
@@ -1280,20 +1401,11 @@ pub unsafe fn fn_800aa480(this: usize) {
 /// high - a 26-instruction leaf with no memory writes; every branch target was
 /// resolved against the raw words.
 pub unsafe fn fn_800aa7f0(this: usize) -> u32 {
-    let kind = read_u16(this + 8);
-    if kind == 0x00FC {
-        return 0;
+    let profile = read_u16(this + PROFILE_ID);
+    match profile {
+        0x00F1..=0x00F7 | 0x00C3 => 1,
+        _ => 0,
     }
-    if kind < 0x00FC {
-        if kind >= 0x00F1 {
-            // 0x00F1..=0x00FB reaches here; 0x00F8 and above answer 0.
-            return u32::from(kind <= 0x00F7);
-        }
-        // Below 0x00F1 only 0x00C3 answers 1.
-        return u32::from(kind == 0x00C3);
-    }
-    // 0x00FD..=0x00FF, 0x0100 and every larger value answer 0.
-    0
 }
 
 // ===========================================================================
@@ -1316,8 +1428,7 @@ pub unsafe fn fn_800aa7f0(this: usize) -> u32 {
 // 0x800AA850
 // ---------------------------------------------------------------------------
 
-/// Submits the `+0x04` effect handle of the actor's `+0xAF0` handle set at the
-/// actor position, with the fixed third component `5500.0f`.
+/// `jumpEffect`: the effect of leaving the ground.
 ///
 /// The handle set is the pointer at `+0xAF0`; only its `+0x04` slot is read
 /// here (the sibling body `0x800AA8B0` uses `+0x1C`, and `0x800AADE0` the
@@ -1363,31 +1474,14 @@ pub unsafe fn fn_800aa7f0(this: usize) -> u32 {
 /// `5500.0f` constant are literal in the disassembly; no register is
 /// reconstructed.
 pub unsafe fn fn_800aa850(this: usize) {
-    let handles = read_u32(this + 0xAF0) as usize;
-    let effect = read_u32(handles + 0x04);
-    if effect != 0 {
-        let position = crate::platform::GuestLocal::new( [
-            crate::game::layouts::DBaseActor::at(this as usize).pos().x(),
-            crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
-            read_f32(W224B_F_5500),
-        ]);
-        platform::call5(
-            0x8016_C890,
-            effect,
-            0,
-            position.as_ptr() as u32,
-            0,
-            0,
-        );
-    }
+    create_jump_effect(this);
 }
 
 // ---------------------------------------------------------------------------
 // 0x800AA920
 // ---------------------------------------------------------------------------
 
-/// Byte-identical twin of [`fn_800aa850`]: same `+0xAF0` `+0x04` handle, same
-/// `{+0xAC, +0xB0, 5500.0f}` record, same five-argument `0x8016C890` submit.
+/// `landonEffect`: the effect of landing.
 ///
 /// The two entries sit two vtable slots apart (21 and 23) in the
 /// `0x80314534` table, with the `+0xAF4` virtual variant `0x800AA8B0` between
@@ -1428,30 +1522,14 @@ pub unsafe fn fn_800aa850(this: usize) {
 /// high - identical instruction sequence to [`fn_800aa850`], re-read from
 /// `main.elf` at `0x800AA920..0x800AA978`.
 pub unsafe fn fn_800aa920(this: usize) {
-    let handles = read_u32(this + 0xAF0) as usize;
-    let effect = read_u32(handles + 0x04);
-    if effect != 0 {
-        let position = crate::platform::GuestLocal::new( [
-            crate::game::layouts::DBaseActor::at(this as usize).pos().x(),
-            crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
-            read_f32(W224B_F_5500),
-        ]);
-        platform::call5(
-            0x8016_C890,
-            effect,
-            0,
-            position.as_ptr() as u32,
-            0,
-            0,
-        );
-    }
+    create_jump_effect(this);
 }
 
 // ---------------------------------------------------------------------------
 // 0x800AADE0
 // ---------------------------------------------------------------------------
 
-/// Submits the same effect through both of the actor's `+0x20`/`+0x24` handles.
+/// `downLandOnEffect`: the two effects of a heavy landing, scaled by `factor`.
 ///
 /// The actor's backing object at `+0xAF0` carries two effect-resource handles.
 /// For each non-null handle the function submits one five-argument effect
@@ -1501,41 +1579,21 @@ pub unsafe fn fn_800aa920(this: usize) {
 /// `stfs f1` stores are literal; only the gameplay meaning of the factor
 /// block is inferred.
 pub unsafe fn fn_800aade0(this: usize, factor: f32) {
-    let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
-    let mut scale = crate::platform::GuestLocal::new( [0u32; 3]);
-
-    position[0] = crate::game::layouts::DBaseActor::at(this as usize).pos().x().to_bits();
-    position[1] = crate::game::layouts::DBaseActor::at(this as usize).pos().y().to_bits();
-    position[2] = read_u32(W224B_F_5500);
-
+    let base = DBaseActor::at(this);
+    let mut position = crate::platform::GuestLocal::new([0u32; 3]);
+    let mut scale = crate::platform::GuestLocal::new([0u32; 3]);
+    position[0] = base.pos().x().to_bits();
+    position[1] = base.pos().y().to_bits();
+    position[2] = read_u32(EFFECT_Z);
     scale[0] = factor.to_bits();
     scale[1] = factor.to_bits();
     scale[2] = factor.to_bits();
-
-    let holder = read_u32(this + 0xAF0) as usize;
-
-    let first = read_u32(holder + 0x20);
-    if first != 0 {
-        platform::call5(
-            W29_EFFECT_PATH,
-            first,
-            0,
-            position.as_ptr() as u32,
-            0,
-            scale.as_ptr() as u32,
-        );
-    }
-
-    let second = read_u32(holder + 0x24);
-    if second != 0 {
-        platform::call5(
-            W29_EFFECT_PATH,
-            second,
-            0,
-            position.as_ptr() as u32,
-            0,
-            scale.as_ptr() as u32,
-        );
+    let names = DEnTorideKokoopa::at(this).effect_names() as usize;
+    for offset in [0x20, 0x24] {
+        let effect = read_u32(names + offset);
+        if effect != 0 {
+            platform::call5(call::CREATE_EFFECT, effect, 0, position.as_ptr() as u32, 0, scale.as_ptr() as u32);
+        }
     }
 }
 
@@ -1543,7 +1601,7 @@ pub unsafe fn fn_800aade0(this: usize, factor: f32) {
 // 0x800AB590
 // ---------------------------------------------------------------------------
 
-/// Probes the stage map at two depths above the actor and reports a tile hit.
+/// `checkDownJump`: whether there is floor at the two tiles under the Koopaling to jump down to.
 ///
 /// The actor's `+0xAC` is the probe `x`; the probe `z` starts at
 /// `+0xB0 - 8.0f` and is stepped by `+16.0f` per iteration, so the two samples
@@ -1591,32 +1649,28 @@ pub unsafe fn fn_800aade0(this: usize, factor: f32) {
 /// attribute codes and of the `+0x38F` selector is not recoverable from this
 /// body.
 pub unsafe fn fn_800ab590(this: usize) -> u32 {
-    let x = crate::game::layouts::DBaseActor::at(this as usize).pos().x();
-    let mut z = crate::game::layouts::DBaseActor::at(this as usize).pos().y() - read_f32(W225_F_PROBE_GAP_B);
+    let base = DBaseActor::at(this);
+    let x = base.pos().x();
+    let mut y = base.pos().y() - read_f32(W225_F_PROBE_GAP_B);
     let step = read_f32(W224_F_RESULT_LIMIT_C);
-    let selector = crate::game::layouts::DActor::at(this as usize).layer() as u32;
-
-    let mut probes = 0u32;
-    loop {
-        let attribute = call_f32x2_u32x2(W61_CALL_80070BA0, x, z, selector, 0);
-        if attribute == 1 || attribute == 0x8000 {
+    let layer = DActor::at(this).layer() as u32;
+    // Two probes, 16 units apart.
+    for _ in 0..2 {
+        let unit = call_f32x2_u32x2(call::GET_UNIT_TYPE, x, y, layer, 0);
+        if unit == 1 || unit == 0x8000 {
             return 1;
         }
-        probes += 1;
-        z -= step;
-        if probes >= 2 {
-            return 0;
-        }
+        y -= step;
     }
+    0
 }
 
 // ---------------------------------------------------------------------------
 // 0x800AB650
 // ---------------------------------------------------------------------------
 
-/// Runs the `+0x510` callback and tests its result against the `+0x644`
-/// animation range, but only when the interface reports descriptor
-/// `0x80358304`.
+/// `isCreateBlitz`: whether the blitz-creating animation has reached the frame at which the blitz
+/// appears.
 ///
 /// The interface lookup is the one this file already uses for the actor's
 /// `+0x394` sub-object: vtable slot `+0x28` yields the state object, and that
@@ -1672,37 +1726,28 @@ pub unsafe fn fn_800ab590(this: usize) -> u32 {
 /// are literal in the listing; `medium` only for the *role* of the `f1` scalar
 /// and the two opaque descriptors, whose meaning lives in the callees.
 pub unsafe fn fn_800ab650(this: usize) -> u32 {
-    let interface = this + 0x394;
-    let interface_vtable = read_u32(interface) as usize;
-    let state = platform::call1(
-        read_u32(interface_vtable + 0x28) as usize,
-        interface as u32,
-    ) as usize;
-    let state_vtable = read_u32(state) as usize;
-    let supported = platform::call2(
-        read_u32(state_vtable + 0x14) as usize,
-        state as u32,
-        W225_DESC_80358304_C as u32,
+    let state_manager = this + DActorMultiState::OFFSET_STATE_MGR;
+    let vtable = read_u32(state_manager) as usize;
+    let current = platform::call1(read_u32(vtable + 0x28) as usize, state_manager as u32) as usize;
+    let current_vtable = read_u32(current) as usize;
+    let matches = platform::call2(
+        read_u32(current_vtable + 0x14) as usize,
+        current as u32,
+        state::BLITZ_CREATE,
     );
-    if supported == 0 {
+    if matches == 0 {
         return 0;
     }
-    // The callback's `f1` result is the value the range test receives.
-    let vtable = read_u32(this + 0x60) as usize;
-    let value = call1_f32(read_u32(vtable + 0x510) as usize, this as u32);
-    if call_f32_u32_C(FN_801690E0_C, value, (this + 0x644) as u32) != 0 {
-        return 1;
-    }
-    0
+    let frame = call1_f32(actor_method(this, slot::BLITZ_CREATE_FRAME), this as u32);
+    let anim = DEnTorideKokoopa::at(this).anim_addr();
+    u32::from(call_f32_u32_C(call::CHECK_FRAME, frame, anim) != 0)
 }
 
 // ---------------------------------------------------------------------------
 // 0x800AB700
 // ---------------------------------------------------------------------------
 
-/// Queries the `+0x514` callback, clamps its result with the `+0x66C` float and
-/// tests it against the `+0x644` animation range, gated on descriptor
-/// `0x80358344`.
+/// `isShootBlitz`: whether the blitz-shooting animation has reached the release frame.
 ///
 /// The interface lookup is byte-for-byte the shape of [`fn_800ab650`]; only the
 /// descriptor, the vtable slot (`+0x514` instead of `+0x510`) and the clamp
@@ -1756,30 +1801,24 @@ pub unsafe fn fn_800ab650(this: usize) -> u32 {
 /// `min` clamp are literal; `medium` only for the *role* of the clamped scalar
 /// and the `+0x66C` bound, which the surrounding band does not name.
 pub unsafe fn fn_800ab700(this: usize) -> u32 {
-    let interface = this + 0x394;
-    let interface_vtable = read_u32(interface) as usize;
-    let state = platform::call1(
-        read_u32(interface_vtable + 0x28) as usize,
-        interface as u32,
-    ) as usize;
-    let state_vtable = read_u32(state) as usize;
-    let supported = platform::call2(
-        read_u32(state_vtable + 0x14) as usize,
-        state as u32,
-        W225_DESC_80358344_C as u32,
+    let state_manager = this + DActorMultiState::OFFSET_STATE_MGR;
+    let vtable = read_u32(state_manager) as usize;
+    let current = platform::call1(read_u32(vtable + 0x28) as usize, state_manager as u32) as usize;
+    let current_vtable = read_u32(current) as usize;
+    let matches = platform::call2(
+        read_u32(current_vtable + 0x14) as usize,
+        current as u32,
+        state::BLITZ_SHOOT,
     );
-    if supported == 0 {
+    if matches == 0 {
         return 0;
     }
-    let vtable = read_u32(this + 0x60) as usize;
-    let callback = call1_f32(read_u32(vtable + 0x514) as usize, this as u32);
-    let bound = read_f32(this + 0x66C);
-    // observed: only a strictly smaller bound replaces the callback's value.
-    let value = if bound < callback { bound } else { callback };
-    if call_f32_u32_C(FN_801690E0_C, value, (this + 0x644) as u32) != 0 {
-        return 1;
-    }
-    0
+    let tower = DEnTorideKokoopa::at(this);
+    let shoot_frame = call1_f32(actor_method(this, slot::BLITZ_SHOOT_FRAME), this as u32);
+    // The `+0x66C` value caps the frame, and only when strictly smaller.
+    let cap = tower.unk_66c();
+    let frame = if cap < shoot_frame { cap } else { shoot_frame };
+    u32::from(call_f32_u32_C(call::CHECK_FRAME, frame, tower.anim_addr()) != 0)
 }
 
 // ===========================================================================
@@ -1798,7 +1837,7 @@ pub unsafe fn fn_800ab700(this: usize) -> u32 {
 // 0x800ABC30
 // ---------------------------------------------------------------------------
 
-/// Re-binds the `/body-model/` animation and resets the actor's position tail.
+/// `initializeState_BigJump_St`: starts the big-jump animation, stops, and faces the player.
 ///
 /// `this + 0x754` points at a two-handle model table: its `+8` word is the
 /// first model handle. When that handle is non-zero the actor's `+0x600`
@@ -1862,44 +1901,27 @@ pub unsafe fn fn_800ab700(this: usize) -> u32 {
 /// `+0x754` table (body model vs. face model) is inferred from the `+8` /
 /// `+0x10` split between this body and [`fn_800abfd0`].
 pub unsafe fn fn_800abc30(this: usize) {
-    let model = read_u32(this + 0x754) as usize;
-    let handle = read_u32(model + 8);
-    if handle != 0 {
-        // observed: the original's `local_18` is five words; only word 0 is written.
-        let mut entry = crate::platform::GuestLocal::new( [0u32; 5]);
-        entry[0] = platform::call2(FN_8023A0B0_A223, (this + 0x600) as u32, handle);
-        platform::call4(
-            FN_801651F0_A223,
-            (this + 0x644) as u32,
-            (this + 0x604) as u32,
-            entry.as_mut_ptr() as u32,
-            1,
-        );
-        w223b_call_f32_ptr2(
-            FN_80169F80_A223,
-            read_f32(W224D_F_ZERO),
-            (this + 0x604) as u32,
-            (this + 0x644) as u32,
-        );
-        w223b_call_f32_ptr(
-            FN_801680E0_A223,
-            read_f32(this + 0xACC),
-            (this + 0x644) as u32,
-        );
+    let names = DEnTorideKokoopa::at(this).unk_754() as usize;
+    let name = read_u32(names + 8);
+    if name != 0 {
+        start_anim(this, name, 1, this + DEnTorideKokoopa::OFFSET_ANIM_RATE);
     }
-    let zero = read_f32(W224D_F_ZERO);
-    crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(zero);
-    crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(zero);
-    crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(zero);
-    crate::game::layouts::DActor::at(this as usize).set_facing(u8::from(platform::in_frame(0x8009_6240u32, || fn_80096240(this as u32, this + 0xAC))));
+    let zero = read_f32(ZERO);
+    let speed = DBaseActor::at(this).speed();
+    speed.set_x(zero);
+    speed.set_y(zero);
+    speed.set_z(zero);
+    let facing = platform::in_frame(0x8009_6240u32, || {
+        fn_80096240(this as u32, this + DBaseActor::OFFSET_POS)
+    });
+    DActor::at(this).set_facing(u8::from(facing));
 }
 
 // ---------------------------------------------------------------------------
 // 0x800ABFD0
 // ---------------------------------------------------------------------------
 
-/// Re-binds the `/face-model/` animation, resets the position tail and runs the
-/// two post-update virtual slots.
+/// `initializeState_LandOn`: starts the landing animation, stops, and makes the landing effects.
 ///
 /// Structurally the twin of [`fn_800abc30`]: the guard reads the `+0x10` word of
 /// the `this + 0x754` table instead of `+8`, the same four animation calls
@@ -1959,47 +1981,25 @@ pub unsafe fn fn_800abc30(this: usize) {
 /// the two virtual dispatches are literal; only the body/face split between this
 /// body and [`fn_800abc30`] is inferred.
 pub unsafe fn fn_800abfd0(this: usize) {
-    let model = read_u32(this + 0x754) as usize;
-    let handle = read_u32(model + 0x10);
-    if handle != 0 {
-        // observed: the original's `local_18` is five words; only word 0 is written.
-        let mut entry = crate::platform::GuestLocal::new( [0u32; 5]);
-        entry[0] = platform::call2(FN_8023A0B0_A223, (this + 0x600) as u32, handle);
-        platform::call4(
-            FN_801651F0_A223,
-            (this + 0x644) as u32,
-            (this + 0x604) as u32,
-            entry.as_mut_ptr() as u32,
-            1,
-        );
-        w223b_call_f32_ptr2(
-            FN_80169F80_A223,
-            read_f32(W224D_F_ZERO),
-            (this + 0x604) as u32,
-            (this + 0x644) as u32,
-        );
-        w223b_call_f32_ptr(
-            FN_801680E0_A223,
-            read_f32(this + 0xACC),
-            (this + 0x644) as u32,
-        );
+    let names = DEnTorideKokoopa::at(this).unk_754() as usize;
+    let name = read_u32(names + 0x10);
+    if name != 0 {
+        start_anim(this, name, 1, this + DEnTorideKokoopa::OFFSET_ANIM_RATE);
     }
-    let zero = read_f32(W224D_F_ZERO);
-    crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(zero);
-    crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(zero);
-    crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(zero);
-    let vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-    platform::call1(read_u32(vtable + 0x530) as usize, this as u32);
-    let vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-    platform::call1(read_u32(vtable + 0x560) as usize, this as u32);
+    let zero = read_f32(ZERO);
+    let speed = DBaseActor::at(this).speed();
+    speed.set_x(zero);
+    speed.set_y(zero);
+    speed.set_z(zero);
+    platform::call1(actor_method(this, slot::LAND_ON_EFFECT), this as u32);
+    platform::call1(actor_method(this, slot::AFTER_LAND_560), this as u32);
 }
 
 // ---------------------------------------------------------------------------
 // 0x800AC310
 // ---------------------------------------------------------------------------
 
-/// Binds the entry held by the `+0x758` animation record into the `+0x644`
-/// node and starts it at the actor's `+0xACC` rate.
+/// `initializeState_AttackBegin`: starts the attack wind-up animation.
 ///
 /// `0x8023A0B0` is asked for the handle of `[this + 0x600]` under the key
 /// `[[this + 0x758]]` - the key is the same word the guard reads, and the
@@ -2050,29 +2050,9 @@ pub unsafe fn fn_800abfd0(this: usize) {
 /// part is the `r4` key restoration described above, which follows from the
 /// two-argument callee.
 pub unsafe fn fn_800ac310(this: usize) {
-    let record = read_u32(this + 0x758) as usize;
-    let key = read_u32(record);
-    if key != 0 {
-        let mut entry = crate::platform::GuestLocal::new( [0u32; 5]);
-        entry[0] = platform::call2(FN_8023A0B0_A223, (this + 0x600) as u32, key);
-        platform::call4(
-            FN_801651F0_A223,
-            (this + 0x644) as u32,
-            (this + 0x604) as u32,
-            entry.as_mut_ptr() as u32,
-            1,
-        );
-        call1_f64_ptr2(
-            FN_80169F80_A223,
-            read_f32(W224D_F_ZERO) as f64,
-            (this + 0x604) as u32,
-            (this + 0x644) as u32,
-        );
-        call1_f64_ptr(
-            FN_801680E0_A223,
-            read_f32(this + 0xACC) as f64,
-            (this + 0x644) as u32,
-        );
+    let name = read_u32(DEnTorideKokoopa::at(this).unk_758() as usize);
+    if name != 0 {
+        start_anim(this, name, 1, this + DEnTorideKokoopa::OFFSET_ANIM_RATE);
     }
 }
 
@@ -2080,8 +2060,7 @@ pub unsafe fn fn_800ac310(this: usize) {
 // 0x800ACF20
 // ---------------------------------------------------------------------------
 
-/// Frame exit: rebinds the `+0x75C` animation entry, runs the `+0x98` vtable
-/// slot, unlinks the collision area and resets the vertical state block.
+/// `initializeState_FireHit`: knocked off by a fireball: hit animation, no collision, thrown up.
 ///
 /// The guarded block is the sibling of [`fn_800ac310`] with three
 /// differences: the record is `+0x75C` and its validity word is at `+0x04`
@@ -2141,48 +2120,15 @@ pub unsafe fn fn_800ac310(this: usize) {
 /// high - every call, branch, offset and literal is printed, and both float
 /// constants were read from the image at their `r2` displacements.
 pub unsafe fn fn_800acf20(this: usize) {
-    let record = read_u32(this + 0x75C) as usize;
-    if read_u32(record + 4) != 0 {
-        let key = read_u32(record);
-        let mut entry = crate::platform::GuestLocal::new( [0u32; 5]);
-        entry[0] = platform::call2(FN_8023A0B0_A223, (this + 0x600) as u32, key);
-        platform::call4(
-            FN_801651F0_A223,
-            (this + 0x644) as u32,
-            (this + 0x604) as u32,
-            entry.as_mut_ptr() as u32,
-            0,
-        );
-        call1_f64_ptr2(
-            FN_80169F80_A223,
-            read_f32(W224D_F_ZERO) as f64,
-            (this + 0x604) as u32,
-            (this + 0x644) as u32,
-        );
-        call1_f64_ptr(
-            FN_801680E0_A223,
-            read_f32(W224D_F_ONE) as f64,
-            (this + 0x644) as u32,
-        );
-    }
-    let vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-    platform::call1(read_u32(vtable + 0x98) as usize, this as u32);
-    platform::call1(COLLISION_AREA_UNREGISTER, (this + 0x79C) as u32);
-    crate::game::layouts::DBaseActor::at(this as usize).set_gravity(read_f32(W225E_F_M0275));
-    crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(read_f32(W224D_F_ZERO));
-    crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(W225E_F_65));
-    crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(read_f32(W224D_F_ZERO));
-    crate::game::layouts::DBaseActor::at(this as usize).set_flags_120(crate::game::layouts::DBaseActor::at(this as usize).flags_120() & 0xFFFF_FFF7);
-    crate::game::layouts::DBaseActor::at(this as usize).angle().set_x((0) as i16);
+    start_knock_off(this);
+    DBaseActor::at(this).angle().set_x(0);
 }
 
 // ---------------------------------------------------------------------------
 // 0x800AD090
 // ---------------------------------------------------------------------------
 
-/// Tears the actor's vertical state down: releases the animation track bound to
-/// the `+0x75C` slot `1`, unlinks the collision area and resets the motion
-/// fields.
+/// `initializeState_StarHit`: as [`fn_800acf20`], for a star.
 ///
 /// Order of operations, guarded exactly where the original guards:
 ///
@@ -2236,50 +2182,15 @@ pub unsafe fn fn_800acf20(this: usize) {
 /// high - every branch, slot, offset and constant is literal; the four float
 /// literals and both table entries were read out of the image.
 pub unsafe fn fn_800ad090(this: usize) {
-    let holder = read_u32(this + 0x75C) as usize;
-    if read_u32(holder + 0x04) != 0 {
-        let mut handle = crate::platform::GuestLocal::new( [0u32; 1]);
-        handle[0] = platform::call2(
-            FN_8023A0B0_A223,
-            (this + 0x600) as u32,
-            read_u32(holder) as u32,
-        );
-        let _ = call4(
-            FN_801651F0_A223,
-            (this + 0x644) as u32,
-            (this + 0x604) as u32,
-            handle.as_mut_ptr() as u32,
-            0,
-        );
-        let _ = w91_call_f64_u32_u32(
-            FN_80169F80_A223,
-            read_f32(W224D_F_ZERO) as f64,
-            (this + 0x604) as u32,
-            (this + 0x644) as u32,
-        );
-        w59_call_f64_u32(
-            FN_801680E0_A223,
-            read_f32(W224D_F_ONE) as f64,
-            (this + 0x644) as u32,
-        );
-    }
-    let vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-    let _ = platform::call1(read_u32(vtable + 0x98) as usize, this as u32);
-    let _ = platform::call1(COLLISION_AREA_UNREGISTER, (this + 0x79C) as u32);
-    crate::game::layouts::DBaseActor::at(this as usize).set_gravity(read_f32(W225F_F_M0275_F));
-    crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(read_f32(W224D_F_ZERO));
-    crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(W225F_F_6P5_F));
-    crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(read_f32(W224D_F_ZERO));
-    crate::game::layouts::DBaseActor::at(this as usize).set_flags_120(crate::game::layouts::DBaseActor::at(this as usize).flags_120() & 0xFFFF_FFF7);
+    start_knock_off(this);
 }
 
 // ---------------------------------------------------------------------------
 // 0x800ADB00
 // ---------------------------------------------------------------------------
 
-/// Per-frame vertical-motion update: tick height and descent, refresh the
-/// direction flag, advance the 16-bit phase, run the three virtual motion slots
-/// and detect a crossing of the `+0xAC4` threshold.
+/// `executeState_ShellAtk`: one frame of the sliding shell: moves, spins, and counts turns at
+/// `shell_turn_x`; when none are left it stops, faces the player and leaves the state.
 ///
 /// In order:
 ///
@@ -2364,56 +2275,48 @@ pub unsafe fn fn_800ad090(this: usize) {
 /// literals were read out of the image, and the "crossing"/"counter" labels are
 /// the only inferred names.
 pub unsafe fn fn_800adb00(this: usize) {
-    let _ = platform::call1(FN_8006CD90_F, this as u32);
-    let _ = platform::call1(FN_8006CDE0_A223, this as u32);
-    let previous = crate::game::layouts::DBaseActor::at(this as usize).pos().x();
+    let tower = DEnTorideKokoopa::at(this);
+    let base = DBaseActor::at(this);
+    let actor = DActor::at(this);
+    // `calcSpeedX`, `calcSpeedY`, then `posMove`.
+    platform::call1(FN_8006CD90_F, this as u32);
+    platform::call1(FN_8006CDE0_A223, this as u32);
+    let previous_x = base.pos().x();
     platform::in_frame(0x8009_55F0u32, || fn_800955f0(this));
-    if platform::call1(0x8007_2BC0, (this + 0x1EC) as u32) != 0 {
-        crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(W224D_F_ZERO));
+    if platform::call1(call::CHECK_FOOT, (this + DActor::OFFSET_BC) as u32) != 0 {
+        base.speed().set_y(read_f32(ZERO));
     }
-    let rising = !(crate::game::layouts::DBaseActor::at(this as usize).speed().x() >= read_f32(W224D_F_ZERO));
-    crate::game::layouts::DActor::at(this as usize).set_facing(rising as u8);
-    let count = read_u32(this + 0xAC8);
-    crate::game::layouts::DBaseActor::at(this as usize).angle().set_y(((crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16).wrapping_add(read_u16(this + 0xAC0))) as i16);
-    let mut step = 0u32;
-    // observed: `cmpwi r0,1` / `ble` (signed).
-    if count as i32 > 1 {
-        let index = crate::game::layouts::DActor::at(this as usize).facing() as usize;
-        let signed = read_u16(W225F_SIGN_STEP_F + index * 2) as i16 as i32;
-        step = (signed.wrapping_neg() as i16 as i32) as u32;
+    let moving_left = !(base.speed().x() >= read_f32(ZERO));
+    actor.set_facing(moving_left as u8);
+    let turns = tower.shell_turns_left();
+    base.angle().set_y(base.angle().y().wrapping_add(tower.shell_spin()));
+    let mut tilt = 0u32;
+    if turns as i32 > 1 {
+        let facing = actor.facing() as usize;
+        let amount = read_u16(W225F_SIGN_STEP_F + facing * 2) as i16 as i32;
+        tilt = (amount.wrapping_neg() as i16 as i32) as u32;
     }
-    let _ = platform::call3(FN_8015F4F0_F, (this + 0x104) as u32, step, 0x80);
-    let vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-    let _ = platform::call1(read_u32(vtable + 0x570) as usize, this as u32);
-    let vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-    let _ = platform::call1(read_u32(vtable + 0x544) as usize, this as u32);
-    let vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-    let _ = platform::call1(read_u32(vtable + 0x548) as usize, this as u32);
-    let threshold = read_f32(this + 0xAC4);
-    let current = crate::game::layouts::DBaseActor::at(this as usize).pos().x();
-    if (previous < threshold && threshold <= current)
-        || (threshold < previous && current <= threshold)
-    {
-        let next = read_u32(this + 0xAC8).wrapping_sub(1);
-        write_u32(this + 0xAC8, next);
-        if next as i32 > 0 {
-            crate::game::layouts::DBaseActor::at(this as usize).speed_target().set_x(-crate::game::layouts::DBaseActor::at(this as usize).speed_target().x());
+    platform::call3(call::CHASE_ANGLE, (this + DBaseActor::OFFSET_ANGLE + 4) as u32, tilt, 0x80);
+    platform::call1(actor_method(this, slot::SHELL_570), this as u32);
+    platform::call1(actor_method(this, slot::SHELL_544), this as u32);
+    platform::call1(actor_method(this, slot::SHELL_548), this as u32);
+
+    let turn_x = tower.shell_turn_x();
+    let x = base.pos().x();
+    if (previous_x < turn_x && turn_x <= x) || (turn_x < previous_x && x <= turn_x) {
+        let left = tower.shell_turns_left().wrapping_sub(1);
+        write_u32(this + DEnTorideKokoopa::OFFSET_SHELL_TURNS_LEFT, left);
+        if left as i32 > 0 {
+            base.speed_target().set_x(-base.speed_target().x());
         } else {
-            crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(read_f32(W224D_F_ZERO));
-            let probe = platform::call2(FN_80096240_F, this as u32, (this + 0xAC) as u32);
-            crate::game::layouts::DActor::at(this as usize).set_facing(probe as u8);
-            let vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-            let speed = platform::call1(read_u32(vtable + 0x520) as usize, this as u32) as i32;
-            let direction =
-                read_u8(W69_SIDE_TABLE + crate::game::layouts::DActor::at(this as usize).facing() as usize) as i8 as i32;
-            crate::game::layouts::DBaseActor::at(this as usize).angle().set_z((0) as i16);
-            crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((direction.wrapping_mul(speed) as i16 as u16) as i16);
-            let vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-            let _ = platform::call2(
-                read_u32(vtable + 0xD4) as usize,
-                this as u32,
-                W225F_DAT_803585C4_F as u32,
-            );
+            base.speed().set_x(read_f32(ZERO));
+            let facing = platform::call2(FN_80096240_F, this as u32, (this + DBaseActor::OFFSET_POS) as u32);
+            actor.set_facing(facing as u8);
+            let turn = platform::call1(actor_method(this, slot::FACING_ANGLE), this as u32) as i32;
+            let sign = read_u8(SIDE_SIGN_TABLE + actor.facing() as usize) as i8 as i32;
+            base.angle().set_z(0);
+            base.angle().set_y(sign.wrapping_mul(turn) as i16);
+            platform::call2(actor_method(this, slot::CHANGE_STATE), this as u32, state::AFTER_SHELL);
         }
     }
 }

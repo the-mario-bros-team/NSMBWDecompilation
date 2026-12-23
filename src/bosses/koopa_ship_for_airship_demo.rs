@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActor, DBaseActor, DaKoopaShipForAirshipDemo};
 use crate::game::bases::*;
 
 
@@ -41,80 +42,80 @@ use crate::game::bases::*;
 pub unsafe fn fn_806beb60(actor: usize) {
     // observed: 0x802DCD60 supplies `this`; omitted.
     abi_call1!(0x8006_4110, actor);
-    platform::write_u32(actor + 0x394, crate::platform::rel(0x807E_DFE8));
-    platform::write_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR, 0x8030_EBB8);
-    platform::write_u32(actor + 0x398, crate::platform::rel(0x807E_E058));
-    platform::write_u32(actor + 0x39C, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + 0x3A0, crate::platform::rel(0x807E_E088));
-    platform::write_u32(actor + 0x3A4, crate::platform::rel(0x807E_E0A0));
-    platform::write_u32(actor + 0x3A8, actor as u32);
-    platform::write_u32(actor + 0x3AC, 0);
+    DaKoopaShipForAirshipDemo::at(actor).set_unk_394(crate::platform::rel(0x807E_DFE8));
+    platform::write_u32(actor + DActor::OFFSET_VPTR, 0x8030_EBB8);
+    DaKoopaShipForAirshipDemo::at(actor).set_unk_398(crate::platform::rel(0x807E_E058));
+    DaKoopaShipForAirshipDemo::at(actor).set_unk_39c(crate::platform::rel(0x807D_1018));
+    DaKoopaShipForAirshipDemo::at(actor).set_unk_3a0(crate::platform::rel(0x807E_E088));
+    DaKoopaShipForAirshipDemo::at(actor).set_unk_3a4(crate::platform::rel(0x807E_E0A0));
+    DaKoopaShipForAirshipDemo::at(actor).set_self_ref_a(actor as u32);
+    DaKoopaShipForAirshipDemo::at(actor).set_unk_3ac(0);
     abi_call4!(
         0x8015_FC90,
-        actor + 0x3B0,
-        actor + 0x39C,
-        actor + 0x3A0,
+        actor + DaKoopaShipForAirshipDemo::OFFSET_UNK_3B0,
+        actor + DaKoopaShipForAirshipDemo::OFFSET_UNK_39C,
+        actor + DaKoopaShipForAirshipDemo::OFFSET_UNK_3A0,
         0x8037_7A04
     );
 
-    platform::write_u32(actor + 0x3D4, crate::platform::rel(0x807E_E058));
-    platform::write_u32(actor + 0x398, crate::platform::rel(0x807E_E028));
-    platform::write_u32(actor + 0x3D8, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + 0x3DC, crate::platform::rel(0x807E_E088));
-    platform::write_u32(actor + 0x3E0, crate::platform::rel(0x807E_E0A0));
-    platform::write_u32(actor + 0x3E4, actor as u32);
-    platform::write_u32(actor + 0x3E8, 0);
+    DaKoopaShipForAirshipDemo::at(actor).set_unk_3d4(crate::platform::rel(0x807E_E058));
+    DaKoopaShipForAirshipDemo::at(actor).set_unk_398(crate::platform::rel(0x807E_E028));
+    DaKoopaShipForAirshipDemo::at(actor).set_unk_3d8(crate::platform::rel(0x807D_1018));
+    DaKoopaShipForAirshipDemo::at(actor).set_unk_3dc(crate::platform::rel(0x807E_E088));
+    DaKoopaShipForAirshipDemo::at(actor).set_unk_3e0(crate::platform::rel(0x807E_E0A0));
+    DaKoopaShipForAirshipDemo::at(actor).set_self_ref_b(actor as u32);
+    DaKoopaShipForAirshipDemo::at(actor).set_unk_3e8(0);
     abi_call4!(
         0x8015_FC90,
-        actor + 0x3EC,
-        actor + 0x3D8,
-        actor + 0x3DC,
+        actor + DaKoopaShipForAirshipDemo::OFFSET_UNK_3EC,
+        actor + DaKoopaShipForAirshipDemo::OFFSET_UNK_3D8,
+        actor + DaKoopaShipForAirshipDemo::OFFSET_UNK_3DC,
         0x8037_7A04
     );
 
-    platform::write_u32(actor + 0x3D4, crate::platform::rel(0x807E_E028));
-    platform::write_u32(actor + 0x410, (actor + 0x398) as u32);
-    platform::write_u32(actor + 0x394, crate::platform::rel(0x807E_DFA8));
-    platform::write_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR, crate::platform::rel(0x807F_711C));
-    abi_call1!(0x8016_A740, actor + 0x414);
-    platform::write_u32(actor + 0x430, 0);
-    abi_call1!(0x8016_9CD0, actor + 0x434);
-    abi_call1!(0x8007_F7A0, actor + 0x480);
+    DaKoopaShipForAirshipDemo::at(actor).set_unk_3d4(crate::platform::rel(0x807E_E028));
+    DaKoopaShipForAirshipDemo::at(actor).set_unk_410((actor + DaKoopaShipForAirshipDemo::OFFSET_UNK_398) as u32);
+    DaKoopaShipForAirshipDemo::at(actor).set_unk_394(crate::platform::rel(0x807E_DFA8));
+    platform::write_u32(actor + DActor::OFFSET_VPTR, crate::platform::rel(0x807F_711C));
+    abi_call1!(0x8016_A740, actor + DaKoopaShipForAirshipDemo::OFFSET_UNK_414);
+    DaKoopaShipForAirshipDemo::at(actor).set_unk_430(0);
+    abi_call1!(0x8016_9CD0, actor + DaKoopaShipForAirshipDemo::OFFSET_MODEL);
+    abi_call1!(0x8007_F7A0, actor + DaKoopaShipForAirshipDemo::OFFSET_BG_COLLISION);
 
-    platform::write_u32(actor + 0x570, 0x8035_0068);
-    platform::write_u32(actor + 0x56C, (actor + 0x570) as u32);
-    platform::write_u32(actor + 0x568, 0);
-    platform::write_u32(actor + 0x574, (actor + 0x564) as u32);
-    platform::write_u32(actor + 0x578, 0);
-    platform::write_u32(actor + 0x57C, 0);
-    platform::write_u32(actor + 0x564, crate::platform::rel(0x807E_DF98));
+    DaKoopaShipForAirshipDemo::at(actor).set_unk_570(0x8035_0068);
+    DaKoopaShipForAirshipDemo::at(actor).set_unk_56c((actor + DaKoopaShipForAirshipDemo::OFFSET_UNK_570) as u32);
+    DaKoopaShipForAirshipDemo::at(actor).set_unk_568(0);
+    DaKoopaShipForAirshipDemo::at(actor).set_unk_574((actor + DaKoopaShipForAirshipDemo::OFFSET_UNK_564) as u32);
+    DaKoopaShipForAirshipDemo::at(actor).set_unk_578(0);
+    DaKoopaShipForAirshipDemo::at(actor).set_entry_count_a(0);
+    DaKoopaShipForAirshipDemo::at(actor).set_unk_564(crate::platform::rel(0x807E_DF98));
     // unknown: 0x802DC9A0 builds a callback table (stride 0x18, 2 entries).
     abi_call5!(
         0x802D_C9A0,
-        actor + 0x580,
+        actor + DaKoopaShipForAirshipDemo::OFFSET_UNK_580,
         crate::platform::rel(0x8068_5B50u32),
         crate::platform::rel(0x8068_5BA0u32),
         0x18,
         2
     );
-    abi_call1!(0x800E_8130, actor + 0x5B0);
+    abi_call1!(0x800E_8130, actor + DaKoopaShipForAirshipDemo::OFFSET_UNK_5B0);
 
-    platform::write_u32(actor + 0x5D4, 0x8035_0068);
-    platform::write_u32(actor + 0x5D0, (actor + 0x5D4) as u32);
-    platform::write_u32(actor + 0x5CC, 0);
-    platform::write_u32(actor + 0x5D8, (actor + 0x5C8) as u32);
-    platform::write_u32(actor + 0x5DC, 0);
-    platform::write_u32(actor + 0x5E0, 0);
-    platform::write_u32(actor + 0x5C8, crate::platform::rel(0x807E_63F4));
+    DaKoopaShipForAirshipDemo::at(actor).set_unk_5d4(0x8035_0068);
+    DaKoopaShipForAirshipDemo::at(actor).set_unk_5d0((actor + DaKoopaShipForAirshipDemo::OFFSET_UNK_5D4) as u32);
+    DaKoopaShipForAirshipDemo::at(actor).set_unk_5cc(0);
+    DaKoopaShipForAirshipDemo::at(actor).set_unk_5d8((actor + DaKoopaShipForAirshipDemo::OFFSET_UNK_5C8) as u32);
+    DaKoopaShipForAirshipDemo::at(actor).set_unk_5dc(0);
+    DaKoopaShipForAirshipDemo::at(actor).set_entry_count_b(0);
+    DaKoopaShipForAirshipDemo::at(actor).set_unk_5c8(crate::platform::rel(0x807E_63F4));
     abi_call5!(
         0x802D_C9A0,
-        actor + 0x5E4,
+        actor + DaKoopaShipForAirshipDemo::OFFSET_UNK_5E4,
         crate::platform::rel(0x8065_7150u32),
         crate::platform::rel(0x8065_71A0u32),
         0x18,
         2
     );
-    abi_call1!(0x800E_8130, actor + 0x614);
+    abi_call1!(0x800E_8130, actor + DaKoopaShipForAirshipDemo::OFFSET_UNK_614);
     // observed: 0x802DCDAC is a compiler save/restore thunk; omitted.
 }
 
@@ -145,10 +146,10 @@ pub unsafe fn fn_806beb60(actor: usize) {
 /// `// unknown:` the element width of `0x800E81C0` is not recovered.
 pub unsafe fn fn_806bf2c0(actor: usize) {
     let value = platform::read_f32(crate::platform::rel(0x807C_AE2C));
-    crate::game::layouts::DBaseActor::at(actor as usize).angle().set_y((0) as i16);
-    call_f32_u32x2(0x800E_81C0, value, (actor + 0x5B0) as u32, 2);
-    call_f32_u32x2(0x800E_81C0, value, (actor + 0x614) as u32, 2);
-    crate::game::layouts::DaKoopaShipForAirshipDemo::at(actor as usize).set_unk_614(platform::read_u32(crate::platform::rel(0x807C_AE4C)));
+    DBaseActor::at(actor as usize).angle().set_y((0) as i16);
+    call_f32_u32x2(0x800E_81C0, value, (actor + DaKoopaShipForAirshipDemo::OFFSET_UNK_5B0) as u32, 2);
+    call_f32_u32x2(0x800E_81C0, value, (actor + DaKoopaShipForAirshipDemo::OFFSET_UNK_614) as u32, 2);
+    DaKoopaShipForAirshipDemo::at(actor as usize).set_unk_614(platform::read_u32(crate::platform::rel(0x807C_AE4C)));
 }
 
 /// Advances the `KoopaShip` transform and applies its vertical offset.
@@ -177,15 +178,15 @@ pub unsafe fn fn_806bf2c0(actor: usize) {
 /// # Confidence
 /// high - every call target, field and arithmetic step is explicit.
 pub unsafe fn fn_806bf340(actor: usize) {
-    let nested = actor + 0x434;
+    let nested = actor + DaKoopaShipForAirshipDemo::OFFSET_MODEL;
     vmethod0(nested, 0x1C);
-    abi_call1!(0x800E_81E0, actor + 0x5B0);
+    abi_call1!(0x800E_81E0, actor + DaKoopaShipForAirshipDemo::OFFSET_UNK_5B0);
     let offset = call_f64_u32(
         0x800E_85A0,
-        crate::game::layouts::DaKoopaShipForAirshipDemo::at(actor as usize).unk_5b0() as f64,
-        (actor + 0x564) as u32,
+        DaKoopaShipForAirshipDemo::at(actor as usize).unk_5b0() as f64,
+        (actor + DaKoopaShipForAirshipDemo::OFFSET_UNK_564) as u32,
     );
-    crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y((crate::game::layouts::DaKoopaShipForAirshipDemo::at(actor as usize).unk_478() as f64 + offset) as f32);
+    DBaseActor::at(actor as usize).pos().set_y((DaKoopaShipForAirshipDemo::at(actor as usize).saved_pos_y() as f64 + offset) as f32);
 }
 
 /// Drops the ring's resources, switches the effect block off and leaves the
@@ -218,7 +219,7 @@ pub unsafe fn fn_806bf340(actor: usize) {
 /// call is printed with no arguments, so passing the actor as its receiver is
 /// inferred from the ABI.
 pub unsafe fn fn_806beeb0(actor: usize) -> u32 {
-    let vtable = platform::read_u32(actor + 0x60) as usize;
+    let vtable = platform::read_u32(actor + DaKoopaShipForAirshipDemo::OFFSET_VPTR) as usize;
     // inferred: a virtual call always receives its receiver in `r3`; the export
     // simply lacks the prototype and prints an empty argument list.
     abi_call1!(platform::read_u32(vtable + 0xE4) as usize, actor);
@@ -228,10 +229,10 @@ pub unsafe fn fn_806beeb0(actor: usize) -> u32 {
         actor,
         crate::platform::rel(0x8082_CA48u32)
     );
-    let interface = platform::read_u32(actor + 0x394) as usize;
+    let interface = DaKoopaShipForAirshipDemo::at(actor).unk_394() as usize;
     abi_call1!(
         platform::read_u32(interface + 0x1C) as usize,
-        actor + 0x394
+        actor + DaKoopaShipForAirshipDemo::OFFSET_UNK_394
     );
     1
 }
@@ -270,26 +271,26 @@ pub unsafe fn fn_806bef30(actor: usize) {
     // unknown: 0x801C0BD0 builds an NW4R transform from the position floats.
     call_f32x3_u32(
         0x801C_0BD0,
-        platform::read_f32(actor + 0xAC),
-        platform::read_f32(actor + 0xB0),
-        platform::read_f32(actor + 0xB4),
-        (actor + 0x7C) as u32,
+        DBaseActor::at(actor).pos().x(),
+        DBaseActor::at(actor).pos().y(),
+        DBaseActor::at(actor).pos().z(),
+        (actor + DBaseActor::OFFSET_MATRIX) as u32,
     );
 
     // unknown: 0x8016EEF0 sets the z angle, 0x8016ECB0 the x angle and
     // 0x8016EDD0 the y angle.
-    let mut angle = crate::platform::GuestLocal::new( platform::read_u16(actor + 0x104));
-    abi_call2!(0x8016_EEF0, actor + 0x7C, (angle.as_mut_ptr() as *mut u16) as u32);
-    let mut angle = crate::platform::GuestLocal::new( platform::read_u16(actor + 0x100));
-    abi_call2!(0x8016_ECB0, actor + 0x7C, (angle.as_mut_ptr() as *mut u16) as u32);
-    let mut angle = crate::platform::GuestLocal::new( platform::read_u16(actor + 0x102));
-    abi_call2!(0x8016_EDD0, actor + 0x7C, (angle.as_mut_ptr() as *mut u16) as u32);
+    let mut angle = crate::platform::GuestLocal::new( DBaseActor::at(actor).angle().z() as u16);
+    abi_call2!(0x8016_EEF0, actor + DBaseActor::OFFSET_MATRIX, (angle.as_mut_ptr() as *mut u16) as u32);
+    let mut angle = crate::platform::GuestLocal::new( DBaseActor::at(actor).angle().x() as u16);
+    abi_call2!(0x8016_ECB0, actor + DBaseActor::OFFSET_MATRIX, (angle.as_mut_ptr() as *mut u16) as u32);
+    let mut angle = crate::platform::GuestLocal::new( DBaseActor::at(actor).angle().y() as u16);
+    abi_call2!(0x8016_EDD0, actor + DBaseActor::OFFSET_MATRIX, (angle.as_mut_ptr() as *mut u16) as u32);
 
     // unknown: 0x8016A170/0x8016A150 copy transforms and 0x8016A1A0 enables
     // the draw adapter.
-    abi_call2!(0x8016_A170, actor + 0x434, actor + 0x7C);
-    abi_call2!(0x8016_A150, actor + 0x434, actor + 0xDC);
-    abi_call2!(0x8016_A1A0, actor + 0x434, 0);
+    abi_call2!(0x8016_A170, actor + DaKoopaShipForAirshipDemo::OFFSET_MODEL, actor + DBaseActor::OFFSET_MATRIX);
+    abi_call2!(0x8016_A150, actor + DaKoopaShipForAirshipDemo::OFFSET_MODEL, actor + DBaseActor::OFFSET_SCALE);
+    abi_call2!(0x8016_A1A0, actor + DaKoopaShipForAirshipDemo::OFFSET_MODEL, 0);
 }
 
 /// Seeds the two `0x18`-stride callback arrays and the two sealed vectors of
@@ -323,42 +324,42 @@ pub unsafe fn fn_806bef30(actor: usize) {
 /// store width (`stfs` vs `stw`) was re-read from the raw words.
 pub unsafe fn fn_806bf1c0(this: usize) {
     // observed: 0x802DCD74/0x802DCDC0 are compiler save/restore fragments.
-    crate::game::layouts::DaKoopaShipForAirshipDemo::at(this as usize).set_unk_594(platform::read_f32(crate::platform::rel(0x807C_AE3C))); // 0.0
-    crate::game::layouts::DaKoopaShipForAirshipDemo::at(this as usize).set_unk_5ac(platform::read_f32(crate::platform::rel(0x807C_AE44))); // 120.0
-    crate::game::layouts::DaKoopaShipForAirshipDemo::at(this as usize).set_unk_58c(platform::read_f32(crate::platform::rel(0x807C_AE3C))); // 0.0
-    crate::game::layouts::DaKoopaShipForAirshipDemo::at(this as usize).set_unk_5a4(platform::read_f32(crate::platform::rel(0x807C_AE48))); // 4.0
+    DaKoopaShipForAirshipDemo::at(this as usize).set_unk_594(platform::read_f32(crate::platform::rel(0x807C_AE3C))); // 0.0
+    DaKoopaShipForAirshipDemo::at(this as usize).set_unk_5ac(platform::read_f32(crate::platform::rel(0x807C_AE44))); // 120.0
+    DaKoopaShipForAirshipDemo::at(this as usize).set_unk_58c(platform::read_f32(crate::platform::rel(0x807C_AE3C))); // 0.0
+    DaKoopaShipForAirshipDemo::at(this as usize).set_unk_5a4(platform::read_f32(crate::platform::rel(0x807C_AE48))); // 4.0
 
     // observed: the first argument is the fixed block base, the second walks
     // the 0x18-stride entries.
-    let mut entry = this + 0x580;
+    let mut entry = this + DaKoopaShipForAirshipDemo::OFFSET_UNK_580;
     for _ in 0..2 {
-        abi_call2!(0x802B_E800, this + 0x570, entry);
+        abi_call2!(0x802B_E800, this + DaKoopaShipForAirshipDemo::OFFSET_UNK_570, entry);
         entry += 0x18;
-        crate::game::layouts::DaKoopaShipForAirshipDemo::at(this as usize).set_unk_57c(crate::game::layouts::DaKoopaShipForAirshipDemo::at(this as usize).unk_57c() + 1);
+        DaKoopaShipForAirshipDemo::at(this as usize).set_entry_count_a(DaKoopaShipForAirshipDemo::at(this as usize).entry_count_a() + 1);
     }
     call_f32x2_u32(
         0x800E_81A0,
-        crate::game::layouts::DaKoopaShipForAirshipDemo::at(this as usize).unk_594(),
-        crate::game::layouts::DaKoopaShipForAirshipDemo::at(this as usize).unk_5ac(),
-        (this + 0x5B0) as u32,
+        DaKoopaShipForAirshipDemo::at(this as usize).unk_594(),
+        DaKoopaShipForAirshipDemo::at(this as usize).unk_5ac(),
+        (this + DaKoopaShipForAirshipDemo::OFFSET_UNK_5B0) as u32,
     );
 
-    crate::game::layouts::DaKoopaShipForAirshipDemo::at(this as usize).set_unk_5f8(platform::read_f32(crate::platform::rel(0x807C_AE3C))); // 0.0
-    crate::game::layouts::DaKoopaShipForAirshipDemo::at(this as usize).set_unk_610(platform::read_f32(crate::platform::rel(0x807C_AE44))); // 120.0
-    crate::game::layouts::DaKoopaShipForAirshipDemo::at(this as usize).set_unk_5f0(0x60);
-    crate::game::layouts::DaKoopaShipForAirshipDemo::at(this as usize).set_unk_608(0xFFFF_FFA0);
+    DaKoopaShipForAirshipDemo::at(this as usize).set_unk_5f8(platform::read_f32(crate::platform::rel(0x807C_AE3C))); // 0.0
+    DaKoopaShipForAirshipDemo::at(this as usize).set_unk_610(platform::read_f32(crate::platform::rel(0x807C_AE44))); // 120.0
+    DaKoopaShipForAirshipDemo::at(this as usize).set_unk_5f0(0x60);
+    DaKoopaShipForAirshipDemo::at(this as usize).set_unk_608(0xFFFF_FFA0);
 
-    let mut entry = this + 0x5E4;
+    let mut entry = this + DaKoopaShipForAirshipDemo::OFFSET_UNK_5E4;
     for _ in 0..2 {
-        abi_call2!(0x802B_E800, this + 0x5D4, entry);
+        abi_call2!(0x802B_E800, this + DaKoopaShipForAirshipDemo::OFFSET_UNK_5D4, entry);
         entry += 0x18;
-        crate::game::layouts::DaKoopaShipForAirshipDemo::at(this as usize).set_unk_5e0(crate::game::layouts::DaKoopaShipForAirshipDemo::at(this as usize).unk_5e0() + 1);
+        DaKoopaShipForAirshipDemo::at(this as usize).set_entry_count_b(DaKoopaShipForAirshipDemo::at(this as usize).entry_count_b() + 1);
     }
     call_f32x2_u32(
         0x800E_81A0,
-        crate::game::layouts::DaKoopaShipForAirshipDemo::at(this as usize).unk_5f8(),
-        crate::game::layouts::DaKoopaShipForAirshipDemo::at(this as usize).unk_610(),
-        (this + 0x614) as u32,
+        DaKoopaShipForAirshipDemo::at(this as usize).unk_5f8(),
+        DaKoopaShipForAirshipDemo::at(this as usize).unk_610(),
+        (this + DaKoopaShipForAirshipDemo::OFFSET_UNK_614) as u32,
     );
 }
 
@@ -413,23 +414,23 @@ pub unsafe fn fn_806bf080(this: usize) -> u32 {
         0.0,
     ]);
 
-    crate::game::layouts::DaKoopaShipForAirshipDemo::at(this as usize).set_unk_474(crate::game::layouts::DBaseActor::at(this as usize).pos().x());
-    crate::game::layouts::DaKoopaShipForAirshipDemo::at(this as usize).set_unk_478(crate::game::layouts::DBaseActor::at(this as usize).pos().y());
-    crate::game::layouts::DaKoopaShipForAirshipDemo::at(this as usize).set_unk_47c(crate::game::layouts::DBaseActor::at(this as usize).pos().z());
-    crate::game::layouts::DBaseActor::at(this as usize).scale().set_x(one);
-    crate::game::layouts::DBaseActor::at(this as usize).scale().set_y(one);
-    crate::game::layouts::DBaseActor::at(this as usize).scale().set_z(one);
+    DaKoopaShipForAirshipDemo::at(this as usize).set_saved_pos_x(DBaseActor::at(this as usize).pos().x());
+    DaKoopaShipForAirshipDemo::at(this as usize).set_saved_pos_y(DBaseActor::at(this as usize).pos().y());
+    DaKoopaShipForAirshipDemo::at(this as usize).set_saved_pos_z(DBaseActor::at(this as usize).pos().z());
+    DBaseActor::at(this as usize).scale().set_x(one);
+    DBaseActor::at(this as usize).scale().set_y(one);
+    DBaseActor::at(this as usize).scale().set_z(one);
 
     abi_call6!(
         0x8007_FB10,
-        this + 0x480,
+        this + DaKoopaShipForAirshipDemo::OFFSET_BG_COLLISION,
         this,
         block.as_mut_ptr().add(3) as u32,
         3u32,
-        crate::game::layouts::DActor::at(this as usize).layer(),
+        DActor::at(this as usize).layer(),
         block.as_mut_ptr() as u32
     );
-    abi_call1!(0x8007_F900, this + 0x480);
+    abi_call1!(0x8007_F900, this + DaKoopaShipForAirshipDemo::OFFSET_BG_COLLISION);
     abi_call1!(crate::platform::rel(0x806B_F1C0), this);
     1
 }

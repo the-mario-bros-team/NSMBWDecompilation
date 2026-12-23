@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DCamera, DMaskMng, SMaskMngObjS, SStageInfoS, SStageObjectS};
 use crate::game::stage::*;
 
 
@@ -71,7 +72,7 @@ pub unsafe fn camera_mode_is_mid() -> u32 {
     if camera_mode_flag() != 0 {
         return 0;
     }
-    let mode = read_u8(owner + 0x20);
+    let mode = DCamera::at(owner as usize).mode();
     if mode > 0x1f && mode < 0x30 {
         return 1;
     }
@@ -105,7 +106,7 @@ pub unsafe fn camera_mode_is_low() -> u32 {
     if camera_mode_flag() != 0 {
         return 0;
     }
-    let mode = read_u8(owner + 0x20);
+    let mode = DCamera::at(owner as usize).mode();
     if mode > 0x0f && mode < 0x20 {
         return 1;
     }
@@ -235,8 +236,8 @@ pub unsafe fn camera_word_c0() -> u32 {
 /// high - the vtable, the subobject constructor and the global store are
 /// explicit.
 pub unsafe fn camera_manager_construct(this: usize) -> usize {
-    write_u32(this, CAMERA_VTABLE as u32);
-    platform::call1(CAMERA_BASE_CONSTRUCT, (this + 4) as u32);
+    DMaskMng::at(this).set_unk_0(CAMERA_VTABLE as u32);
+    platform::call1(CAMERA_BASE_CONSTRUCT, (this + DMaskMng::OFFSET_UNK_4) as u32);
     write_u32(G_CAMERA_MANAGER, this as u32);
     this
 }
@@ -268,13 +269,13 @@ pub unsafe fn camera_manager_construct(this: usize) -> usize {
 /// [`stage_object_delete`].
 pub unsafe fn camera_manager_destroy(this: usize, size: i32) -> usize {
     if this != 0 {
-        write_u32(this, CAMERA_VTABLE as u32);
+        DMaskMng::at(this).set_unk_0(CAMERA_VTABLE as u32);
         let current = call0_ret(CAMERA_CURRENT_QUERY);
-        if read_u32(this + 0x18) != current {
-            platform::call1(CAMERA_CHILD_RELEASE, (this + 4) as u32);
+        if DMaskMng::at(this).unk_18() != current {
+            platform::call1(CAMERA_CHILD_RELEASE, (this + DMaskMng::OFFSET_UNK_4) as u32);
         }
         write_u32(G_CAMERA_MANAGER, 0);
-        platform::call2(CAMERA_BASE_DESTROY, (this + 4) as u32, 0xffff_ffff);
+        platform::call2(CAMERA_BASE_DESTROY, (this + DMaskMng::OFFSET_UNK_4) as u32, 0xffff_ffff);
         if size > 0 {
             platform::call2(DELETE_ONE, this as u32, size as u32);
         }
@@ -309,8 +310,8 @@ pub unsafe fn camera_manager_destroy(this: usize, size: i32) -> usize {
 pub unsafe fn stage_point_section_code(this: usize) {
     let info = read_u32(G_STAGE_INFO) as usize;
     let mut stage = read_u32(G_STAGE_OBJECTS) as usize
-        + read_u8(info + 0x120e) as usize * 0x3b0;
-    if read_u32(stage + 0x2c) == 0 {
+        + SStageInfoS::at(info as usize).stage_index() as usize * 0x3b0;
+    if SStageObjectS::at(stage as usize).valid() == 0 {
         stage = 0;
     }
     let camera = read_u32(G_CAMERA_OWNER) as usize;
@@ -324,7 +325,7 @@ pub unsafe fn stage_point_section_code(this: usize) {
     );
     // observed 0x800CD4EC: `rlwinm r4,r0,0,24,31` masks the section id to 8 bits.
     let code = section4b_byte_11(stage, (id as u32) & 0xFF);
-    write_u8(this + 0x20, code);
+    DMaskMng::at(this).set_unk_20(code);
 }
 
 // ---------------------------------------------------------------------------
@@ -403,17 +404,18 @@ pub unsafe fn fn_800cd520(manager: usize) {
 /// medium - the sizes, slots and ids are literal; the constructors are printed
 /// without a parameter list, so the allocation is inferred as their `r3`.
 pub unsafe fn fn_800cd580(manager: usize) -> u32 {
+    let mask_mng = DMaskMng::at(manager);
     let storage_a = platform::call1(W71_ALLOC_SMALL, 0x14);
     let mut object_a = 0u32;
     if storage_a != 0 {
         // inferred: the 0x14-byte allocation is the constructor's argument.
         object_a = platform::call1(W71_MASK_A_CTOR, storage_a);
     }
-    write_u32(manager + 0x24, object_a);
+    mask_mng.set_unk_24(object_a);
     let _ = platform::call4(
         W71_MASK_A_INIT,
         object_a,
-        (manager + 4) as u32,
+        (manager + DMaskMng::OFFSET_UNK_4) as u32,
         0xffff_ffff,
         0x8a,
     );
@@ -422,11 +424,11 @@ pub unsafe fn fn_800cd580(manager: usize) -> u32 {
     if storage_b != 0 {
         object_b = platform::call1(W71_MASK_B_CTOR, storage_b);
     }
-    write_u32(manager + 0x28, object_b);
+    mask_mng.set_unk_28(object_b);
     let _ = platform::call4(
         W71_MASK_B_INIT,
         object_b,
-        (manager + 4) as u32,
+        (manager + DMaskMng::OFFSET_UNK_4) as u32,
         0xffff_ffff,
         0x87,
     );
@@ -468,24 +470,25 @@ pub unsafe fn fn_800cd580(manager: usize) -> u32 {
 /// without arguments, so the receiver is restored from `r3` as the object
 /// pointer.
 pub unsafe fn fn_800cd610(this: usize) {
+    let mask_mng = DMaskMng::at(this);
     let ready = crate::game::actor::call0_r(W85_MASK_REFRESH_TEST);
     if ready == 0 {
         return;
     }
     let zero = read_u32(W85_F_66F0);
     let far = read_u32(W85_F_66EC);
-    let first = read_u32(this + 0x24) as usize;
-    write_u32(first + 8, zero);
-    write_u32(first + 0xc, zero);
-    write_u32(first + 0x10, far);
+    let first = mask_mng.unk_24() as usize;
+    SMaskMngObjS::at(first as usize).set_far_a(zero);
+    SMaskMngObjS::at(first as usize).set_far_b(zero);
+    SMaskMngObjS::at(first as usize).set_far(far);
     let vtable = read_u32(first) as usize;
     platform::call1(read_u32(vtable + 0x14) as usize, first as u32);
     let byte = crate::game::actor::call0_r(W85_MASK_CELL_BYTE) as u8;
-    let second = read_u32(this + 0x28) as usize;
-    write_u8(second + 0x14, byte);
-    write_u32(second + 8, zero);
-    write_u32(second + 0xc, zero);
-    write_u32(second + 0x10, far);
+    let second = mask_mng.unk_28() as usize;
+    SMaskMngObjS::at(second as usize).set_mode(byte);
+    SMaskMngObjS::at(second as usize).set_far_a(zero);
+    SMaskMngObjS::at(second as usize).set_far_b(zero);
+    SMaskMngObjS::at(second as usize).set_far(far);
     let vtable = read_u32(second) as usize;
     platform::call1(read_u32(vtable + 0x14) as usize, second as u32);
 }

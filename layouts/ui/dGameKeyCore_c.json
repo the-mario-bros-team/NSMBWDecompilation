@@ -1,0 +1,218 @@
+{
+  "name": "dGameKeyCore_c",
+  "base": null,
+  "size": 148,
+  "vptr": 0,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "vptr",
+      "name": "vtable",
+      "evidence": "ctor 0x800B5B00 stores 0x80315610"
+    },
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "channel",
+      "evidence": "ctor's second argument (mPad::CH_e); indexes the per-pad tables"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "i32",
+      "name": "remote_mode",
+      "evidence": "read 0x800B5C60: 0 from the pad manager's kind 0, 1 from kind 1; setConfigKey remaps only in modes 1 and 2"
+    },
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "u32",
+      "name": "raw_down",
+      "evidence": "read: pad record +0x18 & 0x7FFFFFFF"
+    },
+    {
+      "offset": 16,
+      "size": 4,
+      "type": "u32",
+      "name": "prev_raw_down",
+      "evidence": "read: copy of raw_down"
+    },
+    {
+      "offset": 20,
+      "size": 4,
+      "type": "u32",
+      "name": "down",
+      "evidence": "read: setConfigKey(raw_down)"
+    },
+    {
+      "offset": 24,
+      "size": 4,
+      "type": "u32",
+      "name": "prev_down",
+      "evidence": "read: setConfigKey(prev_raw_down)"
+    },
+    {
+      "offset": 28,
+      "size": 4,
+      "type": "u32",
+      "name": "trigger",
+      "evidence": "read: down & (down ^ prev_down), plus forced_trigger"
+    },
+    {
+      "offset": 32,
+      "size": 4,
+      "type": "u32",
+      "name": "repeat",
+      "evidence": "read: bits that fire this frame with auto-repeat"
+    },
+    {
+      "offset": 36,
+      "size": 4,
+      "type": "i32",
+      "name": "repeat_timer",
+      "evidence": "read: countdown to the next repeat"
+    },
+    {
+      "offset": 40,
+      "size": 4,
+      "type": "u32",
+      "name": "repeat_delay",
+      "evidence": "allclear 0x800B5B90 sets 16"
+    },
+    {
+      "offset": 44,
+      "size": 4,
+      "type": "u32",
+      "name": "repeat_interval",
+      "evidence": "allclear sets 8"
+    },
+    {
+      "offset": 48,
+      "size": 4,
+      "type": "u32",
+      "name": "forced_trigger",
+      "evidence": "read ORs it into trigger once, then clears it"
+    },
+    {
+      "offset": 52,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "accel",
+      "evidence": "read: pad record +0x24; its length goes to accel_length"
+    },
+    {
+      "offset": 64,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "prev_accel",
+      "evidence": "read: copy of accel"
+    },
+    {
+      "offset": 76,
+      "size": 8,
+      "type": "mVec2_c",
+      "name": "accel_vertical",
+      "evidence": "read: pad record +0x6C; y drives getAccVerticalAngleX"
+    },
+    {
+      "offset": 84,
+      "size": 8,
+      "type": "mVec2_c",
+      "name": "prev_accel_vertical",
+      "evidence": "read: copy"
+    },
+    {
+      "offset": 92,
+      "size": 8,
+      "type": "mVec2_c",
+      "name": "unk_5c",
+      "evidence": "read: table 0x80377CA8 row +8"
+    },
+    {
+      "offset": 100,
+      "size": 8,
+      "type": "mVec2_c",
+      "name": "unk_64",
+      "evidence": "read: copy of unk_5c"
+    },
+    {
+      "offset": 108,
+      "size": 8,
+      "type": "mVec2_c",
+      "name": "unk_6c",
+      "evidence": "read: table 0x80377CA8 row +0x10"
+    },
+    {
+      "offset": 116,
+      "size": 8,
+      "type": "mVec2_c",
+      "name": "unk_74",
+      "evidence": "read: pad record +0x4C"
+    },
+    {
+      "offset": 124,
+      "size": 8,
+      "type": "mVec2_c",
+      "name": "unk_7c",
+      "evidence": "read: copy of unk_74"
+    },
+    {
+      "offset": 132,
+      "size": 4,
+      "type": "f32",
+      "name": "accel_length",
+      "evidence": "read: sqrt(accel squared), floored by a constant"
+    },
+    {
+      "offset": 136,
+      "size": 4,
+      "type": "f32",
+      "name": "prev_accel_length",
+      "evidence": "read: copy"
+    },
+    {
+      "offset": 140,
+      "size": 1,
+      "type": "u8",
+      "name": "shake",
+      "evidence": "setShakeY 0x800B6250"
+    },
+    {
+      "offset": 141,
+      "size": 1,
+      "type": "u8",
+      "name": "forced_shake",
+      "evidence": "read moves a non-zero value into shake and clears it"
+    },
+    {
+      "offset": 142,
+      "size": 2,
+      "type": "i16",
+      "name": "acc_vertical_angle",
+      "evidence": "getAccVerticalAngleX 0x800B5C50; written by 0x800B61A0"
+    },
+    {
+      "offset": 144,
+      "size": 1,
+      "type": "u8",
+      "name": "shake_count",
+      "evidence": "setShakeY: consecutive samples that moved"
+    },
+    {
+      "offset": 145,
+      "size": 1,
+      "type": "u8",
+      "name": "still_count",
+      "evidence": "setShakeY: still samples after movement"
+    },
+    {
+      "offset": 146,
+      "size": 1,
+      "type": "u8",
+      "name": "shake_cooldown",
+      "evidence": "setShakeY: frames until the next shake can fire"
+    }
+  ]
+}

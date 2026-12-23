@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{Da2DPlayer, FBase};
 use crate::game::bases::*;
 
 
@@ -37,16 +38,18 @@ use crate::game::bases::*;
 /// # Confidence
 /// high - every call and store is explicit; the class identity is
 /// `// unknown:`.
+///
+/// Symbol: `da2DPlayer_c::da2DPlayer_c()`
 pub unsafe fn fn_80757ab0(actor: usize) -> usize {
     // observed: Ghidra drops the `this` argument of 0x8006C6D0.
     abi_call1!(0x8006_C6D0, actor);
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x8081_3C60));
-    platform::write_u32(actor + 0x12C, crate::platform::rel(0x8081_3CF0));
-    platform::write_u32(actor + 0x130, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + 0x134, crate::platform::rel(0x8081_3D20));
-    platform::write_u32(actor + 0x138, crate::platform::rel(0x8081_3D38));
-    platform::write_u32(actor + 0x13C, actor as u32);
-    platform::write_u32(actor + 0x140, 0);
+    platform::write_u32(actor + Da2DPlayer::OFFSET_VPTR, crate::platform::rel(0x8081_3C60));
+    Da2DPlayer::at(actor).set_unk_12c(crate::platform::rel(0x8081_3CF0));
+    Da2DPlayer::at(actor).set_unk_130(crate::platform::rel(0x807D_1018));
+    Da2DPlayer::at(actor).set_unk_134(crate::platform::rel(0x8081_3D20));
+    Da2DPlayer::at(actor).set_unk_138(crate::platform::rel(0x8081_3D38));
+    Da2DPlayer::at(actor).set_unk_13c(actor as u32);
+    Da2DPlayer::at(actor).set_unk_140(0);
     abi_call4!(
         0x8015_FC90,
         actor + 0x144,
@@ -54,7 +57,7 @@ pub unsafe fn fn_80757ab0(actor: usize) -> usize {
         actor + 0x134,
         crate::platform::rel(0x8083_22C0u32)
     );
-    platform::write_u32(actor + 0x12C, crate::platform::rel(0x8081_3CC0));
+    Da2DPlayer::at(actor).set_unk_12c(crate::platform::rel(0x8081_3CC0));
 
     // observed: 0x8042A488 is a main.dol pointer whose +0x5BC word feeds
     // 0x80197300; the exact owner of that field is `// unknown:`.
@@ -67,11 +70,11 @@ pub unsafe fn fn_80757ab0(actor: usize) -> usize {
     );
     let first = platform::read_u32(crate::platform::rel(0x807C_EA58));
     let second = platform::read_u32(crate::platform::rel(0x807C_EA5C));
-    platform::write_u32(actor + 0x168, crate::platform::rel(0x807F_4308));
-    platform::write_u32(actor + 0x1CC, first);
-    platform::write_u32(actor + 0x1D0, 0);
-    platform::write_u32(actor + 0x1D4, first);
-    platform::write_u32(actor + 0x1D8, second);
+    Da2DPlayer::at(actor).set_unk_168(crate::platform::rel(0x807F_4308));
+    Da2DPlayer::at(actor).set_unk_1cc(first);
+    Da2DPlayer::at(actor).set_unk_1d0(0);
+    Da2DPlayer::at(actor).set_unk_1d4(first);
+    Da2DPlayer::at(actor).set_unk_1d8(second);
     abi_call5!(
         0x802D_C9A0,
         actor + 0x1DC,
@@ -81,15 +84,15 @@ pub unsafe fn fn_80757ab0(actor: usize) -> usize {
         6
     );
     abi_call3!(0x8027_5570, actor + 0x168, 0, 4);
-    platform::write_u32(actor + 0x1BC, 6);
-    platform::write_u32(actor + 0x1C0, 1);
-    platform::write_u32(actor + 0x214, 5);
-    platform::write_u32(actor + 0x218, 6);
-    platform::write_u8(actor + 0x21C, 0);
-    platform::write_u32(actor + 0x168, crate::platform::rel(0x8081_3D50));
+    Da2DPlayer::at(actor).set_unk_1bc(6);
+    Da2DPlayer::at(actor).set_unk_1c0(1);
+    Da2DPlayer::at(actor).set_unk_214(5);
+    Da2DPlayer::at(actor).set_unk_218(6);
+    Da2DPlayer::at(actor).set_unk_21c(0);
+    Da2DPlayer::at(actor).set_unk_168(crate::platform::rel(0x8081_3D50));
     abi_call1!(0x802D_7AA0, actor + 0x26C);
-    platform::write_u8(actor + 0x260, 0);
-    platform::write_u32(actor + 0x26C, crate::platform::rel(0x807E_2740));
+    Da2DPlayer::at(actor).set_unk_260(0);
+    Da2DPlayer::at(actor).set_unk_26c(crate::platform::rel(0x807E_2740));
     actor
 }
 
@@ -113,6 +116,7 @@ pub unsafe fn fn_80757ab0(actor: usize) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_80758a70` at `0x80758A70` (192 bytes)
+/// - Symbol: `da2DPlayer_c::executeState_TargetPlaceMove()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80758a70_FUN_80758a70.c`
 ///
@@ -170,6 +174,7 @@ pub unsafe fn fn_80758a70(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80758c60` at `0x80758C60` (280 bytes)
+/// - Symbol: `da2DPlayer_c::initializeState_SpinJump()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80758c60_FUN_80758c60.c`
 ///
@@ -232,6 +237,7 @@ pub unsafe fn fn_80758c60(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80758d80` at `0x80758D80` (116 bytes)
+/// - Symbol: `da2DPlayer_c::executeState_SpinJump()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80758d80_FUN_80758d80.c`
 ///
@@ -267,6 +273,7 @@ pub unsafe fn fn_80758d80(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80758e00` at `0x80758E00` (96 bytes)
+/// - Symbol: `da2DPlayer_c::finalizeState_SpinJump()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80758e00_FUN_80758e00.c`
 ///
@@ -307,6 +314,7 @@ pub unsafe fn fn_80758e00(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80758e70` at `0x80758E70` (676 bytes)
+/// - Symbol: `da2DPlayer_c::executeState_LandingAnimeEndWait()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80758e70_FUN_80758e70.c`
 ///
@@ -416,6 +424,7 @@ pub unsafe fn fn_80758e70(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80759180` at `0x80759180` (668 bytes)
+/// - Symbol: `da2DPlayer_c::executeState_MuKiChangeAnime()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80759180_FUN_80759180.c`
 ///
@@ -547,6 +556,7 @@ pub unsafe fn fn_80759180(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80759430` at `0x80759430` (284 bytes)
+/// - Symbol: `da2DPlayer_c::initializeState_JumpUp()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80759430_FUN_80759430.c`
 ///
@@ -608,6 +618,7 @@ pub unsafe fn fn_80759430(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80759550` at `0x80759550` (104 bytes)
+/// - Symbol: `da2DPlayer_c::executeState_JumpUp()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80759550_FUN_80759550.c`
 ///
@@ -641,6 +652,7 @@ pub unsafe fn fn_80759550(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80759600` at `0x80759600` (104 bytes)
+/// - Symbol: `da2DPlayer_c::executeState_JumpDown()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80759600_FUN_80759600.c`
 ///
@@ -672,6 +684,7 @@ pub unsafe fn fn_80759600(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_807596b0` at `0x807596B0` (168 bytes)
+/// - Symbol: `da2DPlayer_c::executeState_EndSetup()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/807596b0_FUN_807596b0.c`
 ///
@@ -816,6 +829,7 @@ pub unsafe fn fn_80759790(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80759860` at `0x80759860` (444 bytes)
+/// - Symbol: `da2DPlayer_c::FUN_808C6EE0(int)`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80759860_FUN_80759860.c`
 ///
@@ -863,7 +877,7 @@ pub unsafe fn fn_80759860(this: usize, first: u32) {
         crate::game::layouts::DBaseActor::at(this as usize).pos().z(),
     ]);
 
-    let player = platform::read_u32(this + 4) & 0xF;
+    let player = FBase::at(this).params() & 0xF;
     let weight = if player < 2 || player > 3 {
         platform::read_f32(crate::platform::rel(0x807C_EB08) + state * 4)
     } else {
@@ -1000,6 +1014,7 @@ pub unsafe fn fn_80757db0(this: usize, count: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_80758010` at `0x80758010` (316 bytes)
+/// - Symbol: `da2DPlayer_c::calcPlayer()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80758010_FUN_80758010.c`
 ///
@@ -1072,6 +1087,7 @@ pub unsafe fn fn_80758010(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_807586d0` at `0x807586D0` (400 bytes)
+/// - Symbol: `da2DPlayer_c::executeState_StandbyWait()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/807586d0_FUN_807586d0.c`
 ///
@@ -1253,6 +1269,7 @@ pub unsafe fn fn_807583d0(this: usize, table: usize, id: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80758880` at `0x80758880` (464 bytes)
+/// - Symbol: `da2DPlayer_c::executeState_MuKiChange()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80758880_FUN_80758880.c`
 ///
@@ -1342,7 +1359,7 @@ pub unsafe fn fn_80758880(this: usize) {
     crate::game::layouts::Da2DPlayer::at(this as usize).set_unk_263(0);
     crate::game::layouts::Da2DPlayer::at(this as usize).set_unk_262(1);
     // observed: `rlwinm r0,r0,2,26,29` = `(word & 0xF) * 4`, then `lfsx`.
-    let index = (platform::read_u32(this + 4) & 0xF) as usize;
+    let index = (FBase::at(this).params() & 0xF) as usize;
     crate::game::layouts::Da2DPlayer::at(this as usize).set_unk_24c(platform::read_f32(crate::platform::rel(0x807C_EAB0) + index * 4));
     vmethod1(this + 0x12C, 0x18, crate::platform::rel(0x8083_2380));
 }
@@ -1395,6 +1412,7 @@ pub unsafe fn fn_80757e10(this: usize, free: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_80758310` at `0x80758310` (184 bytes)
+/// - Symbol: `da2DPlayer_c::loadPlayer()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80758310_FUN_80758310.c`
 ///
@@ -1418,7 +1436,7 @@ pub unsafe fn fn_80757e10(this: usize, free: i32) -> usize {
 /// read from the words; `0x80354E70` lies outside the REL and stays a literal
 /// runtime address.
 pub unsafe fn fn_80758310(this: usize) {
-    let mode = platform::read_u32(this + 4);
+    let mode = FBase::at(this).params();
     let selector = ((mode & 0xF) * 4) as usize;
 
     let slot = platform::read_u32(crate::platform::rel(0x807C_EA80) + selector) as usize;
@@ -1464,6 +1482,7 @@ pub unsafe fn fn_80758310(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80757a80` at `0x80757A80` (48 bytes)
+/// - Symbol: `da2DPlayer_c_classInit()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80757a80_FUN_80757a80.c`
 ///

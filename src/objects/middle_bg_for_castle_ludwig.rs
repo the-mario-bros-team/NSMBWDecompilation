@@ -6,6 +6,9 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
+use crate::game::layouts::{DaMiddleBGForCastleLudwig};
+use crate::game::layouts::{DaMiddleBGForCastleLudwigCurrent};
 
 
 /// Allocates the `0x768`-byte screen and constructs its base part.
@@ -99,7 +102,7 @@ pub unsafe fn fn_806f6040(this: usize) -> usize {
     let mut current = this;
     let mut step = 0;
     while step < 5 {
-        let next = platform::read_u32(current + 0x30) as usize;
+        let next = DaMiddleBGForCastleLudwigCurrent::at(current as usize).unk_30() as usize;
         if vmethod0(next, 0x0C) != 0 {
             return current;
         }
@@ -234,9 +237,9 @@ pub unsafe fn fn_806f6210(interface: usize, object: u32) -> u32 {
 /// are literal.
 pub unsafe fn fn_806f52b0(this: usize) -> usize {
     platform::call1(0x8009_4E80, this as u32);
-    platform::write_u32(this + 0x60, crate::platform::rel(0x8080_183C));
+    platform::write_u32(this + DBase::OFFSET_VPTR, crate::platform::rel(0x8080_183C));
     abi_call1!(0x8006_9020, this + 0x524);
-    platform::write_u32(this + 0x540, 0);
+    DaMiddleBGForCastleLudwig::at(this).set_unk_540(0);
     abi_call1!(0x8016_9CD0, this + 0x544);
     abi_call5!(0x802D_C9A0, this + 0x584, 0x8007_F7A0, 0x8007_F810, 0xE4, 2);
     this
@@ -290,9 +293,9 @@ pub unsafe fn fn_806f5640(this: usize) {
         crate::platform::rel(0x8080_1554u32),
         crate::platform::rel(0x8080_1538u32)
     );
-    platform::write_u32(this + 0x540, resource);
+    DaMiddleBGForCastleLudwig::at(this).set_unk_540(resource);
 
-    let mut binding = crate::platform::GuestLocal::new( [abi_call2!(0x8023_9E30, this + 0x540, crate::platform::rel(0x8080_1554u32))]);
+    let mut binding = crate::platform::GuestLocal::new( [abi_call2!(0x8023_9E30, this + DaMiddleBGForCastleLudwig::OFFSET_UNK_540, crate::platform::rel(0x8080_1554u32))]);
     abi_call6!(
         0x8016_9D90,
         this + 0x544,
@@ -303,7 +306,7 @@ pub unsafe fn fn_806f5640(this: usize) {
         0
     );
 
-    let object = platform::read_u32(this + 0x548) as usize;
+    let object = DaMiddleBGForCastleLudwig::at(this).unk_548() as usize;
     let mut verified = false;
     if object != 0 {
         let mut token = crate::platform::GuestLocal::new( [0x802F_8FF0u32]);

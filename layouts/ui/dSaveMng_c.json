@@ -1,0 +1,29 @@
+{
+  "name": "dSaveMng_c",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 32,
+      "size": 1696,
+      "type": "dMj2dHeader_c",
+      "name": "header",
+      "evidence": "initLoadGame 0x800E1840 passes this+0x20 to setSelectFileNo"
+    },
+    {
+      "offset": 1728,
+      "size": 7296,
+      "type": "dMj2dGame_c[3]",
+      "name": "save_games",
+      "evidence": "getSaveGame 0x800E0380: stride 0x980"
+    },
+    {
+      "offset": 9024,
+      "size": 7296,
+      "type": "dMj2dGame_c[3]",
+      "name": "temp_games",
+      "evidence": "getTempGame 0x800E03B0: the quick-save copies"
+    }
+  ]
+}

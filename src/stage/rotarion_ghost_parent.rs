@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActor, DActorState, DaRotarionGhostParent};
 use crate::game::bases::*;
 
 
@@ -31,8 +32,8 @@ use crate::game::bases::*;
 /// # Confidence
 /// high - the latch, the descriptor and the tail call are literal.
 pub unsafe fn fn_80732c80(actor: usize) {
-    if platform::read_i32(actor + 0x440) == 0 {
-        vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8083_0D60));
+    if DaRotarionGhostParent::at(actor).unk_440() == 0 {
+        vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8083_0D60));
     }
     fn_80732c00(actor);
 }
@@ -62,12 +63,13 @@ pub unsafe fn fn_80732c80(actor: usize) {
 /// # Confidence
 /// high - the table, the clamp and the descriptor are literal.
 pub unsafe fn fn_80732d00(actor: usize) {
-    let step = platform::read_f32(crate::platform::rel(0x807C_D7B8) + platform::read_i32(actor + 0x438) as usize * 4);
-    let value = platform::read_f32(actor + 0x454) + step;
-    platform::write_f32(actor + 0x454, value);
-    if platform::read_f32(actor + 0x450) <= value {
-        platform::write_f32(actor + 0x454, platform::read_f32(actor + 0x450));
-        vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8083_0DA0));
+    let rotarion_ghost_parent = DaRotarionGhostParent::at(actor);
+    let step = platform::read_f32(crate::platform::rel(0x807C_D7B8) + rotarion_ghost_parent.unk_438() as usize * 4);
+    let value = rotarion_ghost_parent.unk_454() + step;
+    rotarion_ghost_parent.set_unk_454(value);
+    if rotarion_ghost_parent.unk_450() <= value {
+        rotarion_ghost_parent.set_unk_454(rotarion_ghost_parent.unk_450());
+        vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8083_0DA0));
     }
     fn_80732c00(actor);
 }
@@ -95,8 +97,8 @@ pub unsafe fn fn_80732d00(actor: usize) {
 /// # Confidence
 /// high - the latch, the descriptor and the tail call are literal.
 pub unsafe fn fn_80732da0(actor: usize) {
-    if platform::read_i32(actor + 0x440) == 0 {
-        vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8083_0DE0));
+    if DaRotarionGhostParent::at(actor).unk_440() == 0 {
+        vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8083_0DE0));
     }
     fn_80732c00(actor);
 }
@@ -126,12 +128,13 @@ pub unsafe fn fn_80732da0(actor: usize) {
 /// # Confidence
 /// high - the table, the clamp and the descriptor are literal.
 pub unsafe fn fn_80732e20(actor: usize) {
-    let step = platform::read_f32(crate::platform::rel(0x807C_D7B8) + platform::read_i32(actor + 0x438) as usize * 4);
-    let value = platform::read_f32(actor + 0x454) - step;
-    platform::write_f32(actor + 0x454, value);
-    if value <= platform::read_f32(actor + 0x44C) {
-        platform::write_f32(actor + 0x454, platform::read_f32(actor + 0x44C));
-        vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8083_0D20));
+    let rotarion_ghost_parent = DaRotarionGhostParent::at(actor);
+    let step = platform::read_f32(crate::platform::rel(0x807C_D7B8) + rotarion_ghost_parent.unk_438() as usize * 4);
+    let value = rotarion_ghost_parent.unk_454() - step;
+    rotarion_ghost_parent.set_unk_454(value);
+    if value <= rotarion_ghost_parent.unk_44c() {
+        rotarion_ghost_parent.set_unk_454(rotarion_ghost_parent.unk_44c());
+        vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8083_0D20));
     }
     fn_80732c00(actor);
 }
@@ -167,7 +170,7 @@ pub unsafe fn fn_807327d0() -> usize {
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
         abi_call1!(0x8006_6FC0, actor);
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x8080_D340));
+        platform::write_u32(actor + DActorState::OFFSET_VPTR, crate::platform::rel(0x8080_D340));
     }
     actor
 }
@@ -219,11 +222,11 @@ pub unsafe fn fn_80732b90(actor: usize, param: u32, slot: i32) {
         slot,
         param,
         0,
-        platform::read_u8(actor + 0x38F) as u32,
+        DActor::at(actor).layer() as u32,
     );
     if record != 0 {
         platform::write_u32(
-            actor + slot as usize * 4 + 0x3D0,
+            actor + slot as usize * 4 + DaRotarionGhostParent::OFFSET_UNK_3D0,
             platform::read_u32(record as usize),
         );
     }
@@ -255,14 +258,15 @@ pub unsafe fn fn_80732b90(actor: usize, param: u32, slot: i32) {
 /// high - the flag, the index, the table and the wrapping add/subtract are
 /// literal.
 pub unsafe fn fn_80732c00(actor: usize) {
-    let step = platform::read_u16(crate::platform::rel(0x807C_D7B0) + platform::read_i32(actor + 0x434) as usize * 2) as i16;
-    let angle = platform::read_u16(actor + 0x448) as i16;
-    let next = if platform::read_i32(actor + 0x430) != 0 {
+    let rotarion_ghost_parent = DaRotarionGhostParent::at(actor);
+    let step = platform::read_u16(crate::platform::rel(0x807C_D7B0) + rotarion_ghost_parent.unk_434() as usize * 2) as i16;
+    let angle = rotarion_ghost_parent.unk_448() as i16;
+    let next = if rotarion_ghost_parent.unk_430() != 0 {
         angle.wrapping_add(step)
     } else {
         angle.wrapping_sub(step)
     };
-    platform::write_u16(actor + 0x448, next as u16);
+    rotarion_ghost_parent.set_unk_448(next as u16);
 }
 
 /// Destroys one instance of the unnamed `0x460`-byte actor.

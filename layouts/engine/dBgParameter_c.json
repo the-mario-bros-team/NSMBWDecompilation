@@ -1,0 +1,39 @@
+{
+  "name": "dBgParameter_c",
+  "base": null,
+  "size": 76,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 56,
+      "size": 4,
+      "type": "f32",
+      "name": "x",
+      "note": "screen rectangle in world units"
+    },
+    {
+      "offset": 60,
+      "size": 4,
+      "type": "f32",
+      "name": "y"
+    },
+    {
+      "offset": 64,
+      "size": 4,
+      "type": "f32",
+      "name": "width"
+    },
+    {
+      "offset": 68,
+      "size": 4,
+      "type": "f32",
+      "name": "height"
+    },
+    {
+      "offset": 72,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_48"
+    }
+  ]
+}

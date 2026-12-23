@@ -6,6 +6,9 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
+use crate::game::layouts::{DaJrFloorFireMgr};
+use crate::game::layouts::{DaJrFloorFireMgrExisting, DaJrFloorFireMgrSpawned, FBase};
 
 
 /// Constructs the actor whose class vtable is `0x807F3508`.
@@ -39,41 +42,41 @@ use crate::game::bases::*;
 pub unsafe fn fn_806a8640(actor: usize) {
     // observed: 0x802DCD60 supplies `this`; omitted.
     abi_call1!(0x8006_4110, actor);
-    platform::write_u32(actor + 0x394, crate::platform::rel(0x807E_DFE8));
-    platform::write_u32(actor + 0x60, 0x8030_EBB8);
-    platform::write_u32(actor + 0x398, crate::platform::rel(0x807E_E058));
-    platform::write_u32(actor + 0x39C, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + 0x3A0, crate::platform::rel(0x807E_E088));
-    platform::write_u32(actor + 0x3A4, crate::platform::rel(0x807E_E0A0));
-    platform::write_u32(actor + 0x3A8, actor as u32);
-    platform::write_u32(actor + 0x3AC, 0);
+    DaJrFloorFireMgr::at(actor).set_unk_394(crate::platform::rel(0x807E_DFE8));
+    platform::write_u32(actor + DBase::OFFSET_VPTR, 0x8030_EBB8);
+    DaJrFloorFireMgr::at(actor).set_unk_398(crate::platform::rel(0x807E_E058));
+    DaJrFloorFireMgr::at(actor).set_unk_39c(crate::platform::rel(0x807D_1018));
+    DaJrFloorFireMgr::at(actor).set_unk_3a0(crate::platform::rel(0x807E_E088));
+    DaJrFloorFireMgr::at(actor).set_unk_3a4(crate::platform::rel(0x807E_E0A0));
+    DaJrFloorFireMgr::at(actor).set_unk_3a8(actor as u32);
+    DaJrFloorFireMgr::at(actor).set_unk_3ac(0);
     abi_call4!(
         0x8015_FC90,
         actor + 0x3B0,
-        actor + 0x39C,
-        actor + 0x3A0,
+        actor + DaJrFloorFireMgr::OFFSET_UNK_39C,
+        actor + DaJrFloorFireMgr::OFFSET_UNK_3A0,
         0x8037_7A04
     );
 
-    platform::write_u32(actor + 0x3D4, crate::platform::rel(0x807E_E058));
-    platform::write_u32(actor + 0x398, crate::platform::rel(0x807E_E028));
-    platform::write_u32(actor + 0x3D8, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + 0x3DC, crate::platform::rel(0x807E_E088));
-    platform::write_u32(actor + 0x3E0, crate::platform::rel(0x807E_E0A0));
-    platform::write_u32(actor + 0x3E4, actor as u32);
-    platform::write_u32(actor + 0x3E8, 0);
+    DaJrFloorFireMgr::at(actor).set_unk_3d4(crate::platform::rel(0x807E_E058));
+    DaJrFloorFireMgr::at(actor).set_unk_398(crate::platform::rel(0x807E_E028));
+    DaJrFloorFireMgr::at(actor).set_unk_3d8(crate::platform::rel(0x807D_1018));
+    DaJrFloorFireMgr::at(actor).set_unk_3dc(crate::platform::rel(0x807E_E088));
+    DaJrFloorFireMgr::at(actor).set_unk_3e0(crate::platform::rel(0x807E_E0A0));
+    DaJrFloorFireMgr::at(actor).set_unk_3e4(actor as u32);
+    DaJrFloorFireMgr::at(actor).set_unk_3e8(0);
     abi_call4!(
         0x8015_FC90,
         actor + 0x3EC,
-        actor + 0x3D8,
-        actor + 0x3DC,
+        actor + DaJrFloorFireMgr::OFFSET_UNK_3D8,
+        actor + DaJrFloorFireMgr::OFFSET_UNK_3DC,
         0x8037_7A04
     );
 
-    platform::write_u32(actor + 0x3D4, crate::platform::rel(0x807E_E028));
-    platform::write_u32(actor + 0x410, (actor + 0x398) as u32);
-    platform::write_u32(actor + 0x394, crate::platform::rel(0x807E_DFA8));
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x807F_3508));
+    DaJrFloorFireMgr::at(actor).set_unk_3d4(crate::platform::rel(0x807E_E028));
+    DaJrFloorFireMgr::at(actor).set_unk_410((actor + DaJrFloorFireMgr::OFFSET_UNK_398) as u32);
+    DaJrFloorFireMgr::at(actor).set_unk_394(crate::platform::rel(0x807E_DFA8));
+    platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(0x807F_3508));
     // observed: 0x802DCDAC is a compiler save/restore thunk; omitted.
 }
 
@@ -167,17 +170,17 @@ pub unsafe fn fn_806a8980(owner: usize, source: usize, slot: u32) -> u32 {
             let spawned = abi_call5!(
                 0x8006_4610,
                 0x135,
-                platform::read_u32(owner + 4) & 1,
+                FBase::at(owner).params() & 1,
                 record.as_mut_ptr() as u32,
                 0,
                 0
             ) as usize;
-            platform::write_u32(spawned + 0x77C, slot);
-            platform::write_u32(spawned + 0x774, slot);
+            DaJrFloorFireMgrSpawned::at(spawned).set_unk_77c(slot);
+            DaJrFloorFireMgrSpawned::at(spawned).set_unk_774(slot);
             handle = platform::read_u32(spawned);
             platform::write_u32(entry, handle);
         } else {
-            platform::write_u32(existing + 0x774, platform::read_u32(existing + 0x77C));
+            platform::write_u32(existing + DaJrFloorFireMgrExisting::OFFSET_UNK_774, DaJrFloorFireMgrExisting::at(existing).unk_77c());
             handle = current;
         }
     }
@@ -212,9 +215,9 @@ pub unsafe fn fn_806a8980(owner: usize, source: usize, slot: u32) -> u32 {
 /// high - the arithmetic, the `0x37` bound and the `-1` sentinel are literal;
 /// only the two `DAT_807CA4Cx` offsets stay `// unknown:`.
 pub unsafe fn fn_806a8a40(owner: usize, position: usize) -> i32 {
-    let scale = platform::read_f32(owner + 0x424);
+    let scale = DaJrFloorFireMgr::at(owner).unk_424();
     let base = scale * platform::read_f32(crate::platform::rel(0x807C_A4D0))
-        + (platform::read_f32(owner + 0x414) - platform::read_f32(crate::platform::rel(0x807C_A4D4)));
+        + (DaJrFloorFireMgr::at(owner).unk_414() - platform::read_f32(crate::platform::rel(0x807C_A4D4)));
     let index = ((platform::read_f32(position) - base) / scale) as i32;
     if index < 0 || index > 0x37 {
         -1
@@ -253,9 +256,9 @@ pub unsafe fn fn_806a8a40(owner: usize, position: usize) -> i32 {
 /// multiply by the integer count, which is the only reading under which the
 /// `0x43300000` ladder has a consumer (see the note at the site).
 pub unsafe fn fn_806a8aa0(out: usize, owner: usize, position: usize) {
-    let forward = platform::read_f32(owner + 0x424);
+    let forward = DaJrFloorFireMgr::at(owner).unk_424();
     // observed: f2 = 0.5 * f3, f0 = f1 - 224.0, f31 = f2 + f0.
-    let base = forward * 0.5 + (platform::read_f32(owner + 0x414) - 224.0);
+    let base = forward * 0.5 + (DaJrFloorFireMgr::at(owner).unk_414() - 224.0);
 
     let count = fn_806a8a40(owner, position);
     // observed: `xoris`/`lis 0x4330`/`lfd`/`fsubs` - count -> f32.
@@ -265,7 +268,7 @@ pub unsafe fn fn_806a8aa0(out: usize, owner: usize, position: usize) {
     // inferred: `fmuls f1,f1,f2` multiplies the forward scalar by the integer
     // count; the register-class mismatch is inherited from the export.
     platform::write_f32(out, base + forward * converted as f32);
-    platform::write_f32(out + 4, platform::read_f32(owner + 0x420));
+    platform::write_f32(out + 4, DaJrFloorFireMgr::at(owner).unk_420());
     platform::write_f32(out + 8, 5500.0); // observed: 0x807CA4D8
 }
 

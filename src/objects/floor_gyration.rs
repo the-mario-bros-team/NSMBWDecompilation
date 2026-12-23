@@ -6,6 +6,9 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
+use crate::game::layouts::{DActor};
+use crate::game::layouts::{DaFloorGyration};
 
 
 /// Loads the `circle_ground` model selected by the actor's variant index.
@@ -43,7 +46,7 @@ pub unsafe fn fn_80681b90(actor: usize) {
         0x20
     );
 
-    let variant = platform::read_i32(actor + 0x4C4) as usize;
+    let variant = DaFloorGyration::at(actor).unk_4c4() as usize;
     // unknown: 0x800DF180 is the main.dol BRRES loader.
     let resource = abi_call3!(
         0x800D_F180,
@@ -51,10 +54,10 @@ pub unsafe fn fn_80681b90(actor: usize) {
         platform::read_u32(crate::platform::rel(0x807E_CE80) + variant * 4),
         platform::read_u32(crate::platform::rel(0x807E_CEF8) + variant * 4)
     );
-    platform::write_u32(actor + 0x474, resource);
+    DaFloorGyration::at(actor).set_unk_474(resource);
 
     let pane = platform::read_u32(crate::platform::rel(0x807E_CFA8) + variant * 4);
-    let model = abi_call2!(0x8023_9E30, actor + 0x474, pane);
+    let model = abi_call2!(0x8023_9E30, actor + DaFloorGyration::OFFSET_UNK_474, pane);
     let mut binding = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
         0x8016_9D90,
@@ -106,11 +109,11 @@ pub unsafe fn fn_80681600() -> usize {
 
     // observed: the lost `this` argument of the shared base constructor.
     abi_call1!(0x8006_6FC0, object);
-    platform::write_u32(object + 0x60, crate::platform::rel(0x807E_CFC8));
+    platform::write_u32(object + DBase::OFFSET_VPTR, crate::platform::rel(0x807E_CFC8));
 
     abi_call1!(0x800D_B6F0, object + 0x3E4);
     abi_call1!(0x8006_9020, object + 0x458);
-    platform::write_u32(object + 0x474, 0);
+    DaFloorGyration::at(object).set_unk_474(0);
     abi_call1!(0x8016_9CD0, object + 0x478);
 
     object
@@ -200,18 +203,18 @@ pub unsafe fn fn_80681c50(this: usize) {
     // observed: the save helper 0x802DCD74 at the head preserves r3, so `this`
     // is the entry argument.
     let zero = platform::read_f32(crate::platform::rel(0x807C_96FC));
-    platform::write_u32(this + 0x4CC, 0);
+    DaFloorGyration::at(this).set_unk_4cc(0);
     for slot in 0..4usize {
-        platform::write_f32(this + 0x4DC + slot * 4, zero);
-        platform::write_u8(this + 0x4EC + slot, 0);
+        platform::write_f32(this + DaFloorGyration::OFFSET_UNK_4DC + slot * 4, zero);
+        platform::write_u8(this + DaFloorGyration::OFFSET_UNK_4EC + slot, 0);
     }
 
     // observed: the node walk reads `next` at +0x00 and the child at +0x04.
-    let mut node = platform::read_u32(this + 0x3F4) as usize;
+    let mut node = DaFloorGyration::at(this).unk_3f4() as usize;
     while node != 0 {
         let child = platform::read_u32(node + 4) as usize;
         if child != 0 {
-            let kind = platform::read_u8(child + 0x38C);
+            let kind = DActor::at(child).kind();
             if kind == 1 || kind == 2 {
                 // inferred: the virtual returns a pointer to a one-byte slot
                 // index; -1 means "no slot".
@@ -219,7 +222,7 @@ pub unsafe fn fn_80681c50(this: usize) {
                     abi_call1!(ptr_at(ptr_at(child + 0x60) + 0x6C), child as u32) as usize;
                 let index = platform::read_u8(slot_ptr) as i8;
                 if index != -1 {
-                    platform::write_u8(this + 0x4EC + index as usize, 1);
+                    platform::write_u8(this + DaFloorGyration::OFFSET_UNK_4EC + index as usize, 1);
                 }
             }
         }
@@ -229,26 +232,26 @@ pub unsafe fn fn_80681c50(this: usize) {
     let inverse256 = platform::read_f32(crate::platform::rel(0x807C_970C));
     let half = platform::read_f32(crate::platform::rel(0x807C_9710));
     for slot in 0..4usize {
-        if platform::read_u8(this + 0x4F0 + slot) == 1
-            && platform::read_u8(this + 0x4EC + slot) == 0
+        if platform::read_u8(this + DaFloorGyration::OFFSET_UNK_4F0 + slot) == 1
+            && platform::read_u8(this + DaFloorGyration::OFFSET_UNK_4EC + slot) == 0
         {
             // observed: `lha 0x4D0` -> `sth` -> `psq_l ...,qr3`.
-            let angle = platform::read_u16(this + 0x4D0);
+            let angle = DaFloorGyration::at(this).unk_4d0();
             let sine = f32_of_f32(0x8023_7BD0, angle as f32 * inverse256);
-            let mut value = platform::read_f32(this + 0x4D4) * sine;
-            if platform::read_u8(this + 0x348) == 0 {
+            let mut value = DaFloorGyration::at(this).unk_4d4() * sine;
+            if DActor::at(this).facing() == 0 {
                 value = -value;
             }
-            platform::write_f32(this + 0x4DC + slot * 4, half * value);
-            platform::write_u32(this + 0x4CC, 1);
+            platform::write_f32(this + DaFloorGyration::OFFSET_UNK_4DC + slot * 4, half * value);
+            DaFloorGyration::at(this).set_unk_4cc(1);
         }
     }
 
     // observed: four byte copies, no clear of the source array.
     for slot in 0..4usize {
         platform::write_u8(
-            this + 0x4F0 + slot,
-            platform::read_u8(this + 0x4EC + slot),
+            this + DaFloorGyration::OFFSET_UNK_4F0 + slot,
+            platform::read_u8(this + DaFloorGyration::OFFSET_UNK_4EC + slot),
         );
     }
 }
@@ -277,59 +280,9 @@ pub unsafe fn fn_80681c50(this: usize) {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x18`.
-///
-/// # Original
-/// - Ghidra: `FUN_806820c0` at `0x806820C0` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/806820c0_FUN_806820c0.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0x18` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0x18` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
-/// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_806820c0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
-
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x24`.
-///
-/// # Original
-/// - Ghidra: `FUN_806820f0` at `0x806820F0` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/806820f0_FUN_806820f0.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0x24` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0x24` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
-/// body; the callee is the shipped `0x802DCBFC` dispatcher.
 
 /// Forwards both register arguments to the interface embedded at
 /// `interface + 0x24`.

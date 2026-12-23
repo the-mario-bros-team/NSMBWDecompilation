@@ -1,0 +1,1529 @@
+address	new_name	evidence
+0x8007f7a0	d_bg_ctr_construct	symbol dBg_ctr_c::__ct( void ) (phase1-name-table.tsv)
+0x8007f810	d_bg_ctr_destruct	symbol dBg_ctr_c::__dt( void ) (phase1-name-table.tsv)
+0x8007f8a0	d_bg_ctr_init	symbol dBg_ctr_c::init( void ) (phase1-name-table.tsv)
+0x8007f900	d_bg_ctr_entry	symbol dBg_ctr_c::entry( void ) (phase1-name-table.tsv)
+0x8007f950	d_bg_ctr_release	symbol dBg_ctr_c::release( void ) (phase1-name-table.tsv)
+0x8007f9b0	d_bg_ctr_set_common	symbol dBg_ctr_c::set_common( dActor_c*, void (*)( dActor_c*, dActor_c* ), void (*)( dActor_c*, dActor_c* ), void (*)( dActor_c*, dActor_c*, unsigned char ), unsigned char, unsigned char ) (phase1-name-table.tsv)
+0x8007fa40	d_bg_ctr_set_rect	symbol dBg_ctr_c::set( dActor_c*, float, float, float, float, void (*)( dActor_c*, dActor_c* ), void (*)( dActor_c*, dActor_c* ), void (*)( dActor_c*, dActor_c*, unsigned char ), unsigned char, unsigned char, mVec3_c* ) (phase1-name-table.tsv)
+0x8007fad0	d_bg_ctr_set_vec2	symbol dBg_ctr_c::set( dActor_c*, mVec2_c, mVec2_c, void (*)( dActor_c*, dActor_c* ), void (*)( dActor_c*, dActor_c* ), void (*)( dActor_c*, dActor_c*, unsigned char ), unsigned char, unsigned char, mVec3_c* ) (phase1-name-table.tsv)
+0x8007fb10	d_bg_ctr_set_info	symbol dBg_ctr_c::set( dActor_c*, const sBgSetInfo*, unsigned char, unsigned char, mVec3_c* ) (phase1-name-table.tsv)
+0x8007fbf0	d_bg_ctr_set_ofs	symbol dBg_ctr_c::setOfs( float, float, float, float, mVec3_c* ) (phase1-name-table.tsv)
+0x8007fce0	d_bg_ctr_set_ofs_x1	symbol dBg_ctr_c::setOfsX1( float ) (phase1-name-table.tsv)
+0x8007fd10	d_bg_ctr_set_ofs_y1	symbol dBg_ctr_c::setOfsY1( float ) (phase1-name-table.tsv)
+0x8007fd40	d_bg_ctr_set_ofs_x2	symbol dBg_ctr_c::setOfsX2( float ) (phase1-name-table.tsv)
+0x8007fd60	d_bg_ctr_set_ofs_y2	symbol dBg_ctr_c::setOfsY2( float ) (phase1-name-table.tsv)
+0x8007fd80	d_bg_ctr_set_angle_y3	symbol dBg_ctr_c::setAngleY3( short* ) (phase1-name-table.tsv)
+0x8007fda0	d_bg_ctr_calc	symbol dBg_ctr_c::calc( void ) (phase1-name-table.tsv)
+0x80080170	d_bg_ctr_revise_pos	symbol dBg_ctr_c::revisePos( void ) (phase1-name-table.tsv)
+0x80080290	d_bg_ctr_add_dokan_move_diff	symbol dBg_ctr_c::addDokanMoveDiff( mVec3_c* ) (phase1-name-table.tsv)
+0x800803f0	d_bg_ctr_set_link_net_player	symbol dBg_ctr_c::setLinkNetPlayer( dBc_c* ) (phase1-name-table.tsv)
+0x80080530	d_bg_ctr_set_link_wall_slid_player	symbol dBg_ctr_c::setLinkWallSlidPlayer( dBc_c* ) (phase1-name-table.tsv)
+0x800805d0	d_bg_ctr_update	symbol dBg_ctr_c::update( void ) (phase1-name-table.tsv)
+0x80080d00	d_bg_ctr_upper_rev_check	symbol dBg_ctr_c::upperRevCheck( dActor_c* ) (phase1-name-table.tsv)
+0x80080d40	d_bg_ctr_under_rev_check	symbol dBg_ctr_c::underRevCheck( dActor_c* ) (phase1-name-table.tsv)
+0x80080d80	d_bg_ctr_side_rev_check	symbol dBg_ctr_c::sideRevCheck( dActor_c*, unsigned char ) (phase1-name-table.tsv)
+0x80081030	d_bg_ctr_check_revision_state	symbol dBg_ctr_c::checkRevisionState( unsigned long ) (phase1-name-table.tsv)
+0x80083560	d_bg_unit_create	symbol dBgUnit_c::create( dBgUnit_c*, EGG::Heap*, int, int ) (phase1-name-table.tsv)
+0x80083660	d_bg_unit_init_bg_buffer	symbol dBgUnit_c::InitBgBuffer( void ) (phase1-name-table.tsv)
+0x800837d0	d_bg_unit_create_bg_buffer	symbol dBgUnit_c::CreateBgBuffer( int ) (phase1-name-table.tsv)
+0x80083870	d_bg_unit_initialize	symbol dBgUnit_c::initialize( void ) (phase1-name-table.tsv)
+0x80083ad0	d_bg_unit_set_current_heap	symbol dBgUnit_c::setCurrentHeap( EGG::FrmHeap* ) (phase1-name-table.tsv)
+0x80083b30	d_bg_unit_restore_current_heap	symbol dBgUnit_c::restoreCurrentHeap( void ) (phase1-name-table.tsv)
+0x80083b40	d_bg_unit_get_buff_pos	symbol dBgUnit_c::GetBuffPos( unsigned short, unsigned short, int*, bool ) (phase1-name-table.tsv)
+0x80083bd0	d_bg_unit_init_environment	symbol dBgUnit_c::initEnvironment( void ) (phase1-name-table.tsv)
+0x80083d00	d_bg_unit_unit_develop_buff	symbol dBgUnit_c::UnitDevelopBuff( unsigned short* ) (phase1-name-table.tsv)
+0x80083f90	d_bg_unit_get_bg_buf_index	symbol dBgUnit_c::GetBgBufIndex( unsigned short, unsigned short, bool ) (phase1-name-table.tsv)
+0x80084690	d_bg_unit_c_expand_directional_object_section	symbol dBgUnit_c::expandDirectionalObjectSection (phase1-name-table.tsv)
+0x80076fd0	d_bg_bg_create_heap	symbol dBg_c::bg_createHeap( void ) (phase1-name-table.tsv)
+0x80077020	d_bg_bg_destroy_heap	symbol dBg_c::bg_destroyHeap( void ) (phase1-name-table.tsv)
+0x80077060	d_bg_construct	symbol dBg_c::__ct( void ) (phase1-name-table.tsv)
+0x800773a0	d_bg_d_bg_auto_scroll_destruct	symbol dBg_c::dBg_autoScroll_c::__dt( void ) (phase1-name-table.tsv)
+0x800773e0	d_bg_destruct	symbol dBg_c::__dt( void ) (phase1-name-table.tsv)
+0x80077470	d_bg_get_bg_check_buff	symbol dBg_c::getBgCheckBuff( unsigned short ) (phase1-name-table.tsv)
+0x80077490	d_bg_getp_bg_check_buff	symbol dBg_c::getpBgCheckBuff( unsigned short ) (phase1-name-table.tsv)
+0x800774a0	d_bg_cvt_bg_check_from_unit_no	symbol dBg_c::CvtBgCheckFromUnitNo( unsigned short ) (phase1-name-table.tsv)
+0x80077520	d_bg__get_unit_pointer	symbol dBg_c::__GetUnitPointer( unsigned short, unsigned short, unsigned char, int*, bool ) (phase1-name-table.tsv)
+0x800775a0	d_bg_get_unit_number	symbol dBg_c::GetUnitNumber( unsigned short, unsigned short, unsigned char, bool ) (phase1-name-table.tsv)
+0x80077610	d_bg_get_masked_unit_number	symbol dBg_c::GetMaskedUnitNumber( unsigned short, unsigned short, unsigned char ) (phase1-name-table.tsv)
+0x80077650	d_bg_get_bg_check_data	symbol dBg_c::GetBgCheckData( unsigned short, unsigned short, unsigned char ) (phase1-name-table.tsv)
+0x800776f0	d_bg_get_unit_type_info	symbol dBg_c::GetUnitTypeInfo( unsigned short, unsigned short, unsigned char ) (phase1-name-table.tsv)
+0x80077700	d_bg_get_unit_kind_info	symbol dBg_c::GetUnitKindInfo( unsigned short, unsigned short, unsigned char ) (phase1-name-table.tsv)
+0x80077730	d_bg_coin_get_common	symbol dBg_c::CoinGetCommon( unsigned short, unsigned short, int, unsigned short*, unsigned short*, unsigned short* ) (phase1-name-table.tsv)
+0x800777b0	d_bg_coin_get_bit_set	symbol dBg_c::CoinGetBitSet( unsigned short, unsigned short, int ) (phase1-name-table.tsv)
+0x80077810	d_bg_coin_get_bit_check	symbol dBg_c::CoinGetBitCheck( unsigned short, unsigned short, int ) (phase1-name-table.tsv)
+0x80077860	d_bg_bg_unit_change	symbol dBg_c::BgUnitChange( unsigned short, unsigned short, int, unsigned short ) (phase1-name-table.tsv)
+0x80077980	d_bg_check_exist_layer	symbol dBg_c::CheckExistLayer( unsigned char ) (phase1-name-table.tsv)
+0x80077a00	d_bg_create_bg_check_buffer	symbol dBg_c::CreateBgCheckBuffer( void ) (phase1-name-table.tsv)
+0x80077b00	d_bg_disp_scale_calc	symbol dBg_c::DispScaleCalc( void ) (phase1-name-table.tsv)
+0x80077b40	d_bg_create_bg_tex	symbol dBg_c::CreateBgTex( void ) (phase1-name-table.tsv)
+0x80077d80	d_bg_remove_bg_tex	symbol dBg_c::RemoveBgTex( void ) (phase1-name-table.tsv)
+0x80077eb0	d_bg__create_bg_tex	symbol dBg_c::__createBgTex( int, unsigned short, unsigned short, unsigned short, unsigned short, int, int ) (phase1-name-table.tsv)
+0x80078250	d_bg_entry_waku_coin	symbol dBg_c::EntryWakuCoin( unsigned long, unsigned short, unsigned short, int ) (phase1-name-table.tsv)
+0x80078300	d_bg_set_waku_coin	symbol dBg_c::SetWakuCoin( void ) (phase1-name-table.tsv)
+0x80078410	d_bg_set_water_in_wave	symbol dBg_c::setWaterInWave( float, float, unsigned char ) (phase1-name-table.tsv)
+0x800784d0	d_bg_init_wm_switch_pushed	symbol dBg_c::InitWmSwitchPushed( void ) (phase1-name-table.tsv)
+0x80078510	d_bg_is_wm_switch_pushed	symbol dBg_c::IsWmSwitchPushed( void ) (phase1-name-table.tsv)
+0x80078520	d_bg_get_panel_obj_mgr	symbol dBg_c::getPanelObjMgr( int ) (phase1-name-table.tsv)
+0x80078540	d_bg_d_bg_is_fly_player	symbol dBg_c::dBg_isFlyPlayer( void ) (phase1-name-table.tsv)
+0x800785e0	d_bg_d_bg_is_cloud_fly_player	symbol dBg_c::dBg_isCloudFlyPlayer( void ) (phase1-name-table.tsv)
+0x80078670	d_bg_d_bg_is_cloud_fly_player_multi	symbol dBg_c::dBg_isCloudFlyPlayerMulti( void ) (phase1-name-table.tsv)
+0x80078780	d_bg_d_bg_get_up_limit_scroll	symbol dBg_c::dBg_getUpLimitScroll( unsigned char ) (phase1-name-table.tsv)
+0x80078800	d_bg_d_bg_get_scrl_area_data_size	symbol dBg_c::dBg_getScrlAreaDataSize( unsigned char ) (phase1-name-table.tsv)
+0x80078830	d_bg_d_bg_get_scrl_area_data_p	symbol dBg_c::dBg_getScrlAreaDataP( unsigned char, unsigned char ) (phase1-name-table.tsv)
+0x800789a0	d_bg_get_max_left_pos	symbol dBg_c::getMaxLeftPos( void ) (phase1-name-table.tsv)
+0x80078a70	d_bg_get_left_limit	symbol dBg_c::getLeftLimit( void ) (phase1-name-table.tsv)
+0x80078b40	d_bg_get_max_right_pos	symbol dBg_c::getMaxRightPos( void ) (phase1-name-table.tsv)
+0x80078c10	d_bg_get_right_limit	symbol dBg_c::getRightLimit( void ) (phase1-name-table.tsv)
+0x80078ce0	d_bg_get_left_limit_single	symbol dBg_c::getLeftLimitSingle( void ) (phase1-name-table.tsv)
+0x80078cf0	d_bg_get_left_limit_multi	symbol dBg_c::getLeftLimitMulti( void ) (phase1-name-table.tsv)
+0x80078d00	d_bg_get_zoom_target_min_common	symbol dBg_c::getZoomTargetMin_Common( void ) (phase1-name-table.tsv)
+0x80078eb0	d_bg_get_zoom_target_min	symbol dBg_c::getZoomTargetMin( void ) (phase1-name-table.tsv)
+0x80078ef0	d_bg_get_zoom_target_mid_common	symbol dBg_c::getZoomTargetMid_Common( void ) (phase1-name-table.tsv)
+0x80079020	d_bg_get_zoom_target_mid	symbol dBg_c::getZoomTargetMid( void ) (phase1-name-table.tsv)
+0x80079060	d_bg_get_zoom_target_max_common	symbol dBg_c::getZoomTargetMax_Common( void ) (phase1-name-table.tsv)
+0x800791d0	d_bg_get_zoom_target_max	symbol dBg_c::getZoomTargetMax( void ) (phase1-name-table.tsv)
+0x80079250	d_bg_get_zoom_spread_line	symbol dBg_c::getZoomSpreadLine( void ) (phase1-name-table.tsv)
+0x80079380	d_bg_get_zoom_spread_line2	symbol dBg_c::getZoomSpreadLine2( void ) (phase1-name-table.tsv)
+0x800794b0	d_bg_get_zoom_shrink_line	symbol dBg_c::getZoomShrinkLine( void ) (phase1-name-table.tsv)
+0x800795e0	d_bg_get_zoom_shrink_line2	symbol dBg_c::getZoomShrinkLine2( void ) (phase1-name-table.tsv)
+0x80079710	d_bg_calc_lookat_offs	symbol dBg_c::calcLookatOffs( void ) (phase1-name-table.tsv)
+0x80079780	d_bg_calc_lookat_offs_limit	symbol dBg_c::calcLookatOffsLimit( void ) (phase1-name-table.tsv)
+0x800799e0	d_bg_calc_lookat_offs_x	symbol dBg_c::calcLookatOffsX( dActor_c* ) (phase1-name-table.tsv)
+0x80079aa0	d_bg_calc_lookat_offs_y	symbol dBg_c::calcLookatOffsY( dActor_c* ) (phase1-name-table.tsv)
+0x80079b60	d_bg_init_auto_scroll	symbol dBg_c::initAutoScroll( void ) (phase1-name-table.tsv)
+0x80079bf0	d_bg_calc_loop_auto_scroll	symbol dBg_c::calcLoopAutoScroll( void ) (phase1-name-table.tsv)
+0x80079e80	d_bg_calc_auto_scroll	symbol dBg_c::calcAutoScroll( void ) (phase1-name-table.tsv)
+0x8007a6b0	d_bg_auto_scroll_stop	symbol dBg_c::AutoScroll_stop( void ) (phase1-name-table.tsv)
+0x8007a6c0	d_bg_calc_scroll	symbol dBg_c::calcScroll( const mVec3_c&, int ) (phase1-name-table.tsv)
+0x8007ab70	d_bg_calc_multi_scroll	symbol dBg_c::calcMultiScroll( int ) (phase1-name-table.tsv)
+0x8007ac40	d_bg_c_update_multi_scroll_camera	symbol dBg_c::updateMultiScrollCamera (phase1-name-table.tsv)
+0x8007bef0	d_bg_init_scroll	symbol dBg_c::initScroll( void ) (phase1-name-table.tsv)
+0x8007ca90	d_bg_c_update_player_scroll_extents	symbol dBg_c::updatePlayerScrollExtents (phase1-name-table.tsv)
+0x8007cd70	d_bg_c_smooth_scroll_bounds	symbol dBg_c::smoothScrollBounds (phase1-name-table.tsv)
+0x8007e0e0	d_bg_get_area_up_limit_scroll	symbol dBg_c::getAreaUpLimitScroll( void ) (phase1-name-table.tsv)
+0x800690f0	d_attention_construct	symbol dAttention_c::__ct( void ) (phase1-name-table.tsv)
+0x80069110	d_attention_destruct	symbol dAttention_c::__dt( void ) (phase1-name-table.tsv)
+0x80069240	d_attention_entry	symbol dAttention_c::entry( fBaseID_e ) (phase1-name-table.tsv)
+0x80069270	d_attention_search	symbol dAttention_c::search( mVec3_c ) (phase1-name-table.tsv)
+0x800693e0	d_attention_search_player	symbol dAttention_c::searchPlayer( const dActor_c*, mVec3_c ) (phase1-name-table.tsv)
+0x8064a150	da_auto_scrool_swich_c_class_init	symbol daAutoScroolSwich_c_classInit() (phase1-name-table.tsv)
+0x8064ac90	da_auto_scrool_swich_execute_state_hit_wait	symbol daAutoScroolSwich_c::executeState_HitWait() (phase1-name-table.tsv)
+0x806488e0	da_b_gpolygon_execute_state_auto_scroll	symbol daBGpolygon_c::executeState_AutoScroll() (phase1-name-table.tsv)
+0x80648aa0	da_b_gpolygon_execute_state_switch	symbol daBGpolygon_c::executeState_Switch() (phase1-name-table.tsv)
+0x80648cb0	da_b_gpolygon_execute_state_wait_auto_scroll	symbol daBGpolygon_c::executeState_WaitAutoScroll() (phase1-name-table.tsv)
+0x80649010	da_b_gpolygon_initialize_state_switch_auto_scr_down_wait	symbol daBGpolygon_c::initializeState_SwitchAutoScrDownWait() (phase1-name-table.tsv)
+0x80649090	da_b_gpolygon_execute_state_switch_auto_scr_down_wait	symbol daBGpolygon_c::executeState_SwitchAutoScrDownWait() (phase1-name-table.tsv)
+0x80649190	da_b_gpolygon_execute_state_switch_auto_scr_reserve_up	symbol daBGpolygon_c::executeState_SwitchAutoScrReserveUp() (phase1-name-table.tsv)
+0x80649280	da_b_gpolygon_execute_state_switch_auto_scr_up_move	symbol daBGpolygon_c::executeState_SwitchAutoScrUpMove() (phase1-name-table.tsv)
+0x80649380	da_b_gpolygon_execute_state_switch_auto_scr_up_wait	symbol daBGpolygon_c::executeState_SwitchAutoScrUpWait() (phase1-name-table.tsv)
+0x80649460	da_b_gpolygon_execute_state_switch_auto_scr_reserve_down	symbol daBGpolygon_c::executeState_SwitchAutoScrReserveDown() (phase1-name-table.tsv)
+0x80649560	da_b_gpolygon_execute_state_switch_auto_scr_down_move	symbol daBGpolygon_c::executeState_SwitchAutoScrDownMove() (phase1-name-table.tsv)
+0x8006c0e0	d_balloon_mng_set_item_id	symbol dBalloonMng_c::setItemId( fBaseID_e ) (phase1-name-table.tsv)
+0x8006c120	d_balloon_mng_item_max_check	symbol dBalloonMng_c::item_max_check( void ) (phase1-name-table.tsv)
+0x8064bcd0	da_battle_game_execute_state_demo_start_wait	symbol daBattleGame_c::executeState_DemoStart_Wait() (phase1-name-table.tsv)
+0x8064bd80	da_battle_game_execute_state_demo_start_sound_start_wait	symbol daBattleGame_c::executeState_DemoStart_SoundStartWait() (phase1-name-table.tsv)
+0x8064d0a0	da_battle_item_execute_state_up_move	symbol daBattleItem_c::executeState_UpMove() (phase1-name-table.tsv)
+0x8064d150	da_battle_item_execute_state_wait	symbol daBattleItem_c::executeState_Wait() (phase1-name-table.tsv)
+0x8064c3a0	da_battle_kinopio_c_class_init	symbol daBattleKinopio_c_classInit() (phase1-name-table.tsv)
+0x8064d5e0	da_belt_needle_c_class_init	symbol daBeltNeedle_c_classInit() (phase1-name-table.tsv)
+0x8064e1d0	da_belt_needle_execute_state_move_attach	symbol daBeltNeedle_c::executeState_MoveAttach() (phase1-name-table.tsv)
+0x8007e180	d_bg_actor_manager_construct	symbol dBgActorManager_c::__ct( void ) (phase1-name-table.tsv)
+0x8007e1d0	d_bg_actor_manager_destruct	symbol dBgActorManager_c::__dt( void ) (phase1-name-table.tsv)
+0x8007e2c0	d_bg_actor_manager_initialize	symbol dBgActorManager_c::initialize( void ) (phase1-name-table.tsv)
+0x8007e3d0	d_bg_actor_manager_create	symbol dBgActorManager_c::create( void ) (phase1-name-table.tsv)
+0x8007e430	d_bg_actor_manager_create_heap	symbol dBgActorManager_c::CreateHeap( void ) (phase1-name-table.tsv)
+0x8007e4e0	d_bg_actor_manager_execute	symbol dBgActorManager_c::execute( void ) (phase1-name-table.tsv)
+0x8007e7f0	d_bg_actor_manager_add_obj	symbol dBgActorManager_c::addObj( unsigned short, unsigned short, unsigned short, unsigned char ) (phase1-name-table.tsv)
+0x8007e860	d_bg_actor_manager_create_obj_list	symbol dBgActorManager_c::createObjList( bool ) (phase1-name-table.tsv)
+0x8007ea30	d_bg_actor_manager_bg_obj_init	symbol dBgActorManager_c::BgObj_c::init( void ) (phase1-name-table.tsv)
+0x8007ea50	d_bg_actor_manager_bg_obj_clear	symbol dBgActorManager_c::BgObj_c::clear( void ) (phase1-name-table.tsv)
+0x8007ea60	d_bg_actor_manager_bg_obj_set	symbol dBgActorManager_c::BgObj_c::set( unsigned short, unsigned short, unsigned short, unsigned char ) (phase1-name-table.tsv)
+0x8007ea80	d_bg_actor_manager_bg_obj_create_actor	symbol dBgActorManager_c::BgObj_c::createActor( unsigned long, mVec3_c& ) (phase1-name-table.tsv)
+0x8007eb70	d_bg_actor_manager_bg_obj_delete_actor	symbol dBgActorManager_c::BgObj_c::deleteActor( void ) (phase1-name-table.tsv)
+0x8007ebc0	d_bg_actor_manager_bg_obj_get_offset	symbol dBgActorManager_c::BgObj_c::getOffset( void ) (phase1-name-table.tsv)
+0x8007ebf0	d_bg_actor_manager_bg_obj_get_size	symbol dBgActorManager_c::BgObj_c::getSize( void ) (phase1-name-table.tsv)
+0x8007f700	d_bg_actor_manager_bg_obj_name_t_destruct	symbol dBgActorManager_c::BgObjName_t::__dt( void ) (phase1-name-table.tsv)
+0x80081070	d_bg_global_construct	symbol dBgGlobal_c::__ct( void ) (phase1-name-table.tsv)
+0x800813f0	d_bg_global_get_environment	symbol dBgGlobal_c::getEnvironment( int, int ) (phase1-name-table.tsv)
+0x80081410	d_bg_global_set_environment	symbol dBgGlobal_c::setEnvironment( void ) (phase1-name-table.tsv)
+0x800814d0	d_bg_global_load_course_data	symbol dBgGlobal_c::loadCourseData( void ) (phase1-name-table.tsv)
+0x800816a0	d_bg_global_expand_unit	symbol dBgGlobal_c::expandUnit( void ) (phase1-name-table.tsv)
+0x80081780	d_bg_global_reexpand_unit	symbol dBgGlobal_c::reexpandUnit( int ) (phase1-name-table.tsv)
+0x80081800	d_bg_global_create	symbol dBgGlobal_c::create( EGG::FrmHeap* ) (phase1-name-table.tsv)
+0x80081850	d_bg_global_get_bg_unit_p	symbol dBgGlobal_c::GetBgUnitP( int, int ) (phase1-name-table.tsv)
+0x80081870	d_bg_global_get_unit_head_data	symbol dBgGlobal_c::getUnitHeadData( int, int, unsigned short ) (phase1-name-table.tsv)
+0x80081890	d_bg_global_get_unit_p	symbol dBgGlobal_c::getUnitP( int, int, unsigned short ) (phase1-name-table.tsv)
+0x80081d20	d_bg_parameter_construct	symbol dBgParameter_c::__ct( void ) (phase1-name-table.tsv)
+0x80081f40	d_bg_parameter_only_one_set_up	symbol dBgParameter_c::OnlyOneSetUp( void ) (phase1-name-table.tsv)
+0x80082050	d_bg_parameter_only_one_destroy	symbol dBgParameter_c::OnlyOneDestroy( void ) (phase1-name-table.tsv)
+0x800820d0	d_bg_parameter_free_one_get_buff	symbol dBgParameter_c::freeOneGetBuff( unsigned short, int ) (phase1-name-table.tsv)
+0x80082160	d_bg_parameter_clr_sw_data	symbol dBgParameter_c::clrSwData( void ) (phase1-name-table.tsv)
+0x80082180	d_bg_parameter_set_now_scroll_dir_x	symbol dBgParameter_c::setNowScrollDir_X( void ) (phase1-name-table.tsv)
+0x800821e0	d_bg_parameter_set_now_scroll_dir_y	symbol dBgParameter_c::setNowScrollDir_Y( void ) (phase1-name-table.tsv)
+0x80082240	d_bg_parameter_get_loop_scroll_disp_pos_x	symbol dBgParameter_c::getLoopScrollDispPosX( float ) (phase1-name-table.tsv)
+0x80082310	bg_tex_construct	symbol bgTex_c::__ct( void ) (phase1-name-table.tsv)
+0x80082410	bg_tex_create	symbol bgTex_c::create( unsigned short, unsigned short, unsigned short, unsigned short, int, int, EGG::Heap*, unsigned short ) (phase1-name-table.tsv)
+0x80082560	bg_tex_remove	symbol bgTex_c::remove( void ) (phase1-name-table.tsv)
+0x800826c0	bg_tex_set_opa_buffer	symbol bgTex_c::setOpaBuffer( unsigned short, unsigned short, unsigned short ) (phase1-name-table.tsv)
+0x800826e0	bg_tex_get_buffer_offset	symbol bgTex_c::GetBufferOffset( void ) (phase1-name-table.tsv)
+0x80082740	bg_tex_draw_buffer	symbol bgTex_c::drawBuffer( const unsigned short* ) (phase1-name-table.tsv)
+0x80083380	bg_tex_set_unit_change	symbol bgTex_c::setUnitChange( unsigned short, unsigned short, unsigned short ) (phase1-name-table.tsv)
+0x80083490	d_bg_tex_mng_get_hit_block_type	symbol dBgTexMng_c::getHitBlockType( u16 tile ) (phase1-name-table.tsv)
+0x800872e0	d_bg_tex_mng_get_layer0_pos_z	symbol dBgTexMng::GetLayer0PosZ( void ) (phase1-name-table.tsv)
+0x80087340	d_bg_tex_mng_get_layer1_pos_z	symbol dBgTexMng::GetLayer1PosZ( void ) (phase1-name-table.tsv)
+0x80087360	d_bg_tex_mng_get_layer2_pos_z	symbol dBgTexMng::GetLayer2PosZ( void ) (phase1-name-table.tsv)
+0x80087380	d_bg_tex_mng_construct	symbol dBgTexMng_c::__ct( void ) (phase1-name-table.tsv)
+0x80087410	d_bg_tex_mng_destruct	symbol dBgTexMng_c::__dt( void ) (phase1-name-table.tsv)
+0x80087510	d_bg_tex_mng_create	symbol dBgTexMng_c::create( EGG::Heap* ) (phase1-name-table.tsv)
+0x80087890	d_bg_tex_mng_execute	symbol dBgTexMng_c::execute( void ) (phase1-name-table.tsv)
+0x800878d0	d_bg_tex_mng_draw	symbol dBgTexMng_c::draw( void ) (phase1-name-table.tsv)
+0x800878e0	d_bg_tex_mng_draw_opa	symbol dBgTexMng_c::drawOpa( void ) (phase1-name-table.tsv)
+0x800879a0	d_bg_tex_mng_panel_anime_obj_execute	symbol dBgTexMng_c::PanelAnimeObj_c::execute( void ) (phase1-name-table.tsv)
+0x80087a40	d_bg_tex_mng_panel_anime_obj_update_texture	symbol dBgTexMng_c::PanelAnimeObj_c::updateTexture( void* ) (phase1-name-table.tsv)
+0x80087c30	d_bg_tex_mng_delete_all_panel_anime	symbol dBgTexMng_c::deleteAllPanelAnime( void ) (phase1-name-table.tsv)
+0x80087ca0	d_bg_tex_mng_get_dokan_tex_buffer_size	symbol dBgTexMng_c::GetDokanTexBufferSize( void ) (phase1-name-table.tsv)
+0x80087cf0	d_bg_tex_mng_copy_dokan_texture	symbol dBgTexMng_c::CopyDokanTexture( unsigned short* ) (phase1-name-table.tsv)
+0x80087d70	d_bg_tex_mng_copy_panel_texture	symbol dBgTexMng_c::CopyPanelTexture( unsigned short*, unsigned short*, int, int, int ) (phase1-name-table.tsv)
+0x80087ed0	d_bg_tex_mng_set_koopa_stage_flag	symbol dBgTexMng_c::SetKoopaStageFlag( void ) (phase1-name-table.tsv)
+0x80651390	da_big_hana_mgr_c_class_init	symbol daBigHanaMgr_c_classInit() (phase1-name-table.tsv)
+0x80651910	da_big_hana_mgr_execute_state_wait	symbol daBigHanaMgr_c::executeState_Wait() (phase1-name-table.tsv)
+0x80651990	da_big_hana_mgr_initialize_state_waki	symbol daBigHanaMgr_c::initializeState_Waki() (phase1-name-table.tsv)
+0x80651a60	da_big_hana_mgr_execute_state_waki	symbol daBigHanaMgr_c::executeState_Waki() (phase1-name-table.tsv)
+0x8001f6c0	big_pile_mng_entry	symbol BigPileMng_c::entry( daEnBigPile_c* ) (phase1-name-table.tsv)
+0x8001f740	big_pile_mng_remove	symbol BigPileMng_c::remove( daEnBigPile_c* ) (phase1-name-table.tsv)
+0x8001f800	big_pile_mng_wait	symbol BigPileMng_c::wait( void ) (phase1-name-table.tsv)
+0x8001f8a0	big_pile_mng_move	symbol BigPileMng_c::move( void ) (phase1-name-table.tsv)
+0x80020850	big_pile_mng_destruct	symbol BigPileMng_c::__dt( void ) (phase1-name-table.tsv)
+0x80655f20	da_block_wind_tag_c_class_init	symbol daBlockWindTag_c_classInit() (phase1-name-table.tsv)
+0x80656570	da_block_wind_tag_execute_state_search_id	symbol daBlockWindTag_c::executeState_SearchID() (phase1-name-table.tsv)
+0x80656610	da_block_wind_tag_execute_state_move	symbol daBlockWindTag_c::executeState_Move() (phase1-name-table.tsv)
+0x806566f0	da_block_wind_tag_execute_state_timing_move	symbol daBlockWindTag_c::executeState_TimingMove() (phase1-name-table.tsv)
+0x80088d90	d_boat_log_calc_shake	symbol dBoatLog_c::calcShake( void ) (phase1-name-table.tsv)
+0x80088e80	d_boat_log_move	symbol dBoatLog_c::move( void ) (phase1-name-table.tsv)
+0x8008a230	d_cam_data_save	symbol dCamData_c::save( void ) (phase1-name-table.tsv)
+0x8008a280	d_cam_data_load	symbol dCamData_c::load( void ) (phase1-name-table.tsv)
+0x800cca70	d_cave_mask_set_texture	symbol dCaveMask_c::SetTexture( dMask::TexName_e ) (phase1-name-table.tsv)
+0x800cd110	d_cave_mask_destruct	symbol dCaveMask_c::__dt( void ) (phase1-name-table.tsv)
+0x806749c0	da_chukan_point_c_class_init	symbol daChukanPoint_c_classInit() (phase1-name-table.tsv)
+0x80675090	da_chukan_point_set_cyuukan_data	symbol daChukanPoint_c::setCyuukanData() (phase1-name-table.tsv)
+0x80675790	da_chukan_point_initialize_state_wait	symbol daChukanPoint_c::initializeState_Wait() (phase1-name-table.tsv)
+0x80675820	da_chukan_point_execute_state_wait	symbol daChukanPoint_c::executeState_Wait() (phase1-name-table.tsv)
+0x806758b0	da_chukan_point_initialize_state_swing	symbol daChukanPoint_c::initializeState_Swing() (phase1-name-table.tsv)
+0x80675960	da_chukan_point_execute_state_swing	symbol daChukanPoint_c::executeState_Swing() (phase1-name-table.tsv)
+0x80675a60	da_chukan_point_initialize_state_sea_wait	symbol daChukanPoint_c::initializeState_SeaWait() (phase1-name-table.tsv)
+0x80675af0	da_chukan_point_execute_state_sea_wait	symbol daChukanPoint_c::executeState_SeaWait() (phase1-name-table.tsv)
+0x80675b60	da_chukan_point_initialize_state_sea_swing	symbol daChukanPoint_c::initializeState_SeaSwing() (phase1-name-table.tsv)
+0x80675c10	da_chukan_point_execute_state_sea_swing	symbol daChukanPoint_c::executeState_SeaSwing() (phase1-name-table.tsv)
+0x800414a0	d_circle_light_mask_destruct	symbol dCircleLightMask_c::__dt( void ) (phase1-name-table.tsv)
+0x8008ed70	d_cyuukan_construct	symbol dCyuukan_c::__ct( void ) (phase1-name-table.tsv)
+0x8008edb0	d_cyuukan_clear	symbol dCyuukan_c::clear( void ) (phase1-name-table.tsv)
+0x8008ee00	d_cyuukan_course_in	symbol dCyuukan_c::courseIN( void ) (phase1-name-table.tsv)
+0x8008eec0	d_cyuukan_check_entry	symbol dCyuukan_c::checkEntry( void ) (phase1-name-table.tsv)
+0x8008f000	d_cyuukan_is_cyuukan_start	symbol dCyuukan_c::isCyuukanStart( int, unsigned char, unsigned char ) (phase1-name-table.tsv)
+0x800cab10	d_mask_get_mask_tex	symbol dMask::GetMaskTex( dMask::TexName_e ) (phase1-name-table.tsv)
+0x800cb470	d_mask_construct	symbol dMask_c::__ct( void ) (phase1-name-table.tsv)
+0x800cb5b0	d_mask_execute	symbol dMask_c::execute( void ) (phase1-name-table.tsv)
+0x800cb5d0	d_mask_draw	symbol dMask_c::draw( void ) (phase1-name-table.tsv)
+0x800cb630	d_mask_set_texture	symbol dMask_c::SetTexture( dMask::TexName_e ) (phase1-name-table.tsv)
+0x800cc650	d_mask_destruct	symbol dMask_c::__dt( void ) (phase1-name-table.tsv)
+0x801250d0	da_mask_draw_cave_mask	symbol daMask_c::drawCaveMask( void ) (phase1-name-table.tsv)
+0x80125140	da_mask_draw_dark_mask	symbol daMask_c::drawDarkMask( void ) (phase1-name-table.tsv)
+0x80125210	da_mask_calc_cave_circle	symbol daMask_c::calcCaveCircle( float ) (phase1-name-table.tsv)
+0x80125240	da_mask_calc_dark_circle	symbol daMask_c::calcDarkCircle( float ) (phase1-name-table.tsv)
+0x80125270	da_mask_calc_dark_circle_for_star	symbol daMask_c::calcDarkCircleForStar( float ) (phase1-name-table.tsv)
+0x801252a0	da_mask_calc_dark_spline	symbol daMask_c::calcDarkSpline( float, float ) (phase1-name-table.tsv)
+0x801252d0	da_mask_calc_dark_hand_light	symbol daMask_c::calcDarkHandLight( void ) (phase1-name-table.tsv)
+0x80125450	da_mask_calculate	symbol daMask_c::calculate( void ) (phase1-name-table.tsv)
+0x80125670	da_mask_calc_cave_size	symbol daMask_c::calcCaveSize( void ) (phase1-name-table.tsv)
+0x80125830	da_mask_calc_dark_size	symbol daMask_c::calcDarkSize( void ) (phase1-name-table.tsv)
+0x80125a30	da_mask_calc_cave_mask	symbol daMask_c::calcCaveMask( void ) (phase1-name-table.tsv)
+0x80125a90	da_mask_calc_dark_mask	symbol daMask_c::calcDarkMask( void ) (phase1-name-table.tsv)
+0x80125b80	da_mask_is_calc_cave_mask_size	symbol daMask_c::isCalcCaveMaskSize( void ) (phase1-name-table.tsv)
+0x80125cc0	da_mask_is_calc_dark_mask_size	symbol daMask_c::isCalcDarkMaskSize( void ) (phase1-name-table.tsv)
+0x80125d20	da_mask_is_draw_mask	symbol daMask_c::isDrawMask( void ) (phase1-name-table.tsv)
+0x80125f10	da_mask_get_player_p	symbol daMask_c::GetPlayerP( void ) (phase1-name-table.tsv)
+0x80125f70	da_mask_is_yoshi	symbol daMask_c::isYoshi( void ) (phase1-name-table.tsv)
+0x80125fa0	da_mask_is_item_kinopio	symbol daMask_c::isItemKinopio( void ) (phase1-name-table.tsv)
+0x80125ff0	da_mask_check_wall_sub	symbol daMask_c::checkWallSub( const mVec3_c*, const mVec3_c* ) (phase1-name-table.tsv)
+0x801260e0	da_mask_check_ground_sub	symbol daMask_c::checkGroundSub( const mVec3_c*, const mVec3_c* ) (phase1-name-table.tsv)
+0x801260f0	da_mask_check_cave_sub	symbol daMask_c::checkCaveSub( const mVec3_c*, const mVec3_c* ) (phase1-name-table.tsv)
+0x80126310	da_mask_calc_player_dark_mask	symbol daMask_c::calcPlayerDarkMask( float&, float&, float& ) (phase1-name-table.tsv)
+0x800cbf60	d_dark_mask_construct	symbol dDarkMask_c::__ct( void ) (phase1-name-table.tsv)
+0x800cbfa0	d_dark_mask_create	symbol dDarkMask_c::create( mAllocator_c*, int, int ) (phase1-name-table.tsv)
+0x800cc090	d_dark_mask_load_material	symbol dDarkMask_c::loadMaterial( void ) (phase1-name-table.tsv)
+0x800cc250	d_dark_setting_mask_construct	symbol dDarkSettingMask_c::__ct( void ) (phase1-name-table.tsv)
+0x800cc2a0	d_dark_setting_mask_create	symbol dDarkSettingMask_c::create( mAllocator_c*, int, int ) (phase1-name-table.tsv)
+0x800cc390	d_dark_setting_mask_load_material	symbol dDarkSettingMask_c::loadMaterial( void ) (phase1-name-table.tsv)
+0x8008be60	d_draw_shadow_model_create	symbol dDrawShadowModel_c::create( mAllocator_c*, int ) (phase1-name-table.tsv)
+0x8008bed0	d_draw_shadow_model_draw_opa	symbol dDrawShadowModel_c::drawOpa( void ) (phase1-name-table.tsv)
+0x8008b500	d_draw_shadow_proj_map_create	symbol dDrawShadowProjMap_c::create( mAllocator_c*, dCapture_c*, int, int ) (phase1-name-table.tsv)
+0x80046410	d_ef_follow_effect_destruct	symbol dEf::followEffect_c::__dt( void ) (phase1-name-table.tsv)
+0x8008f920	d_ef_name_change_proc	symbol dEf::nameChangeProc( const char*, char* ) (phase1-name-table.tsv)
+0x8008f9f0	d_ef_create_effect_change	symbol dEf::createEffect_change( const char*, unsigned long, const mVec3_c*, const mAng3_c*, const mVec3_c* ) (phase1-name-table.tsv)
+0x8008fa60	d_ef_create_effect_level_change	symbol dEf::createEffect_level_change( mEf::levelEffect_c*, const char*, unsigned long, const mVec3_c*, const mAng3_c*, const mVec3_c* ) (phase1-name-table.tsv)
+0x8008fae0	d_ef_create_effect_follow_change	symbol dEf::createEffect_follow_change( dEf::followEffect_c*, const char*, unsigned long, const mVec3_c*, const mAng3_c*, const mVec3_c* ) (phase1-name-table.tsv)
+0x8008fb60	d_ef_create_player_effect	symbol dEf::createPlayerEffect( int, const char*, unsigned long, const mVec3_c*, const mAng3_c*, const mVec3_c* ) (phase1-name-table.tsv)
+0x8008fba0	d_ef_create_player_effect_fba0	symbol dEf::createPlayerEffect( int, mEf::levelEffect_c*, const char*, unsigned long, const mVec3_c*, const mAng3_c*, const mVec3_c* ) (phase1-name-table.tsv)
+0x8008fbf0	d_ef_create_player_effect_fbf0	symbol dEf::createPlayerEffect( int, dEf::followEffect_c*, const char*, unsigned long, const mVec3_c*, const mAng3_c*, const mVec3_c* ) (phase1-name-table.tsv)
+0x8008fc40	d_ef_create_player_effect_change	symbol dEf::createPlayerEffect_change( int, const char*, unsigned long, const mVec3_c*, const mAng3_c*, const mVec3_c* ) (phase1-name-table.tsv)
+0x8008fc80	d_ef_create_player_effect_change_fc80	symbol dEf::createPlayerEffect_change( int, mEf::levelEffect_c*, const char*, unsigned long, const mVec3_c*, const mAng3_c*, const mVec3_c* ) (phase1-name-table.tsv)
+0x8008fcd0	d_ef_create_player_effect_change_fcd0	symbol dEf::createPlayerEffect_change( int, dEf::followEffect_c*, const char*, unsigned long, const mVec3_c*, const mAng3_c*, const mVec3_c* ) (phase1-name-table.tsv)
+0x8009aec0	d_ef_follow_effect_construct	symbol dEf::followEffect_c::__ct( void ) (phase1-name-table.tsv)
+0x800908f0	d_eff_actor_destruct	symbol dEffActor_c::__dt( void ) (phase1-name-table.tsv)
+0x80092290	d_eff_actor_pos_move	symbol dEffActor_c::posMove( mVec3_c ) (phase1-name-table.tsv)
+0x800922d0	d_eff_actor_calc_speed_y	symbol dEffActor_c::calcSpeedY( void ) (phase1-name-table.tsv)
+0x80092310	d_eff_actor_mng_destruct	symbol dEffActorMng_c::__dt( void ) (phase1-name-table.tsv)
+0x80092480	d_eff_actor_mng_draw	symbol dEffActorMng_c::draw( void ) (phase1-name-table.tsv)
+0x800924e0	d_eff_actor_mng_delete_check	symbol dEffActorMng_c::DeleteCheck( void ) (phase1-name-table.tsv)
+0x80092570	d_eff_actor_mng_all_do_delete	symbol dEffActorMng_c::allDoDelete( void ) (phase1-name-table.tsv)
+0x800925f0	d_eff_actor_mng_create_block_frag_eff	symbol dEffActorMng_c::createBlockFragEff( mVec3_c&, unsigned long, signed char ) (phase1-name-table.tsv)
+0x80092720	d_eff_actor_mng_create_ice_frag_eff	symbol dEffActorMng_c::createIceFragEff( mVec3_c&, unsigned long, signed char ) (phase1-name-table.tsv)
+0x80092830	d_eff_actor_mng_create_big_block_frag_eff	symbol dEffActorMng_c::createBigBlockFragEff( mVec3_c&, unsigned long, signed char ) (phase1-name-table.tsv)
+0x800929f0	d_eff_actor_mng_create_water_splash_eff	symbol dEffActorMng_c::createWaterSplashEff( mVec3_c&, unsigned long, signed char, mVec3_c ) (phase1-name-table.tsv)
+0x80092ad0	d_eff_actor_mng_create_wan_chain_eff	symbol dEffActorMng_c::createWanChainEff( mVec3_c&, unsigned long, signed char ) (phase1-name-table.tsv)
+0x80090230	d_eff_big_block_frag_execute	symbol dEffBigBlockFrag_c::execute( void ) (phase1-name-table.tsv)
+0x80090440	d_eff_big_block_frag_draw_calc	symbol dEffBigBlockFrag_c::draw_calc( void ) (phase1-name-table.tsv)
+0x80090590	d_eff_big_block_frag_kazan_effect_set	symbol dEffBigBlockFrag_c::kazan_effect_set( void ) (phase1-name-table.tsv)
+0x80090600	d_eff_big_block_frag_model_set	symbol dEffBigBlockFrag_c::model_set( void ) (phase1-name-table.tsv)
+0x800907d0	d_eff_big_block_frag_destruct	symbol dEffBigBlockFrag_c::__dt( void ) (phase1-name-table.tsv)
+0x800908b0	d_eff_big_block_frag_hahen_data_s_destruct	symbol dEffBigBlockFrag_c::HahenData_s::__dt( void ) (phase1-name-table.tsv)
+0x800910c0	d_eff_block_frag_hahen_data_s_destruct	symbol dEffBlockFrag_c::HahenData_s::__dt( void ) (phase1-name-table.tsv)
+0x80091100	d_eff_ice_frag_create	symbol dEffIceFrag_c::create( void ) (phase1-name-table.tsv)
+0x800912a0	d_eff_ice_frag_create_mdl	symbol dEffIceFrag_c::createMdl( void ) (phase1-name-table.tsv)
+0x800913a0	d_eff_ice_frag_calc_mdl	symbol dEffIceFrag_c::calcMdl( void ) (phase1-name-table.tsv)
+0x800914c0	d_eff_ice_frag_init_pos	symbol dEffIceFrag_c::initPos( void ) (phase1-name-table.tsv)
+0x80091520	d_eff_ice_frag_init_speed	symbol dEffIceFrag_c::initSpeed( void ) (phase1-name-table.tsv)
+0x80091620	d_eff_ice_frag_init_angle	symbol dEffIceFrag_c::initAngle( void ) (phase1-name-table.tsv)
+0x80091660	d_eff_ice_frag_move_proc	symbol dEffIceFrag_c::moveProc( void ) (phase1-name-table.tsv)
+0x800919a0	d_eff_wan_chain_create_mdl	symbol dEffWanChain_c::createMdl( void ) (phase1-name-table.tsv)
+0x80091a80	d_eff_wan_chain_calc_mdl	symbol dEffWanChain_c::calcMdl( void ) (phase1-name-table.tsv)
+0x80091ba0	d_eff_wan_chain_init_pos	symbol dEffWanChain_c::initPos( void ) (phase1-name-table.tsv)
+0x80091c10	d_eff_wan_chain_init_speed	symbol dEffWanChain_c::initSpeed( void ) (phase1-name-table.tsv)
+0x80091d10	d_eff_wan_chain_init_angle	symbol dEffWanChain_c::initAngle( void ) (phase1-name-table.tsv)
+0x80091d60	d_eff_wan_chain_move_proc	symbol dEffWanChain_c::moveProc( void ) (phase1-name-table.tsv)
+0x80091fb0	d_eff_water_splash_execute	symbol dEffWaterSplash_c::execute( void ) (phase1-name-table.tsv)
+0x80092030	d_eff_water_splash_create_eff	symbol dEffWaterSplash_c::createEff( void ) (phase1-name-table.tsv)
+0x80092150	d_eff_water_splash_update_pos	symbol dEffWaterSplash_c::updatePos( void ) (phase1-name-table.tsv)
+0x80092200	d_eff_water_splash_destruct	symbol dEffWaterSplash_c::__dt( void ) (phase1-name-table.tsv)
+0x80092c00	d_effect_proc_base_create	symbol dEffectProcBase_c::create( mAllocator_c*, int, int, int ) (phase1-name-table.tsv)
+0x800b0a20	d_fader_start_fade_in	symbol dFader_c::startFadeIn( unsigned short ) (phase1-name-table.tsv)
+0x800b0a90	d_fader_start_fade_out	symbol dFader_c::startFadeOut( unsigned short ) (phase1-name-table.tsv)
+0x800b0b00	d_fader_calc	symbol dFader_c::calc( void ) (phase1-name-table.tsv)
+0x800b0b20	d_fader_draw	symbol dFader_c::draw( void ) (phase1-name-table.tsv)
+0x800b0b50	d_fader_create_fader	symbol dFader_c::createFader( EGG::Heap* ) (phase1-name-table.tsv)
+0x800b0db0	d_fader_set_fader	symbol dFader_c::setFader( dFader_c::fader_type_e ) (phase1-name-table.tsv)
+0x80115d10	da_far_bg_create	symbol daFarBG_c::create( void ) (phase1-name-table.tsv)
+0x80116050	da_far_bg_entry_model	symbol daFarBG_c::entryModel( daFarBG_c::mdlData_t* ) (phase1-name-table.tsv)
+0x80116110	da_far_bg_initialize	symbol daFarBG_c::initialize( void ) (phase1-name-table.tsv)
+0x80116340	da_far_bg_get_res	symbol daFarBG_c::GetRes( unsigned short, char*, char*, char* ) (phase1-name-table.tsv)
+0x80116430	da_far_bg_create_model	symbol daFarBG_c::CreateModel( unsigned short, daFarBG_c::mdlData_t*, bool ) (phase1-name-table.tsv)
+0x80116930	da_far_bg_get_repeat_type	symbol daFarBG_c::GetRepeatType( unsigned short, unsigned short, unsigned short ) (phase1-name-table.tsv)
+0x80116a30	da_far_bg_set_bg_data_p	symbol daFarBG_c::SetBgDataP( void ) (phase1-name-table.tsv)
+0x80116a70	da_far_bg_get_h_scroll_spd_ratio	symbol daFarBG_c::GetHScrollSpdRatio( int ) (phase1-name-table.tsv)
+0x80116ac0	da_far_bg_get_v_scroll_spd_ratio	symbol daFarBG_c::GetVScrollSpdRatio( int ) (phase1-name-table.tsv)
+0x80116b10	da_far_bg_get_scroll_base_y	symbol daFarBG_c::GetScrollBaseY( void ) (phase1-name-table.tsv)
+0x80116bb0	da_far_bg_get_scroll_base_type	symbol daFarBG_c::GetScrollBaseType( void ) (phase1-name-table.tsv)
+0x80116c00	da_far_bg_get_model_base_pos_x	symbol daFarBG_c::GetModelBasePosX( int, int, float ) (phase1-name-table.tsv)
+0x80117a10	da_far_bg_get_model_num_xy	symbol daFarBG_c::GetModelNumXY( int&, int& ) (phase1-name-table.tsv)
+0x80117ac0	da_far_bg_init_bg_data	symbol daFarBG_c::InitBgData( void ) (phase1-name-table.tsv)
+0x80117c10	da_far_bg_bg_data_t_destruct	symbol daFarBG_c::bgData_t::__dt( void ) (phase1-name-table.tsv)
+0x80117c50	da_far_bg_set_scroll_flag	symbol daFarBG_c::SetScrollFlag( int, nw4r::g3d::ResMdl ) (phase1-name-table.tsv)
+0x80117dc0	da_far_bg_create_heap	symbol daFarBG_c::CreateHeap( void ) (phase1-name-table.tsv)
+0x801183b0	da_far_bg_calc_scale	symbol daFarBG_c::CalcScale( void ) (phase1-name-table.tsv)
+0x80118450	da_far_bg_calc_scroll_bg	symbol daFarBG_c::CalcScrollBG( void ) (phase1-name-table.tsv)
+0x80118760	da_far_bg_init_frustum	symbol daFarBG_c::InitFrustum( void ) (phase1-name-table.tsv)
+0x80118860	da_far_bg_set_culling_info	symbol daFarBG_c::SetCullingInfo( m3d::smdl_c& ) (phase1-name-table.tsv)
+0x801189e0	da_far_bg_get_scroll_diff	symbol daFarBG_c::GetScrollDiff( int ) (phase1-name-table.tsv)
+0x80118d80	da_far_bg_get_my_bg_data_p	symbol daFarBG_c::GetMyBgDataP( void ) (phase1-name-table.tsv)
+0x80118da0	da_far_bg_get_other_bg_data_p	symbol daFarBG_c::GetOtherBgDataP( void ) (phase1-name-table.tsv)
+0x80118dc0	da_far_bg_update_anim	symbol daFarBG_c::UpdateAnim( void ) (phase1-name-table.tsv)
+0x80119060	da_far_bg_check_resource	symbol daFarBG_c::checkResource( void ) (phase1-name-table.tsv)
+0x80119140	da_far_bg_get_screen_center_pos	symbol daFarBG_c::GetScreenCenterPos( void ) (phase1-name-table.tsv)
+0x80119180	da_far_bg_mdl_data_t_create_kazan_effect	symbol daFarBG_c::mdlData_t::createKazanEffect( mVec3_c, int ) (phase1-name-table.tsv)
+0x801191e0	da_far_bg_mdl_data_t_update_kazan_effect	symbol daFarBG_c::mdlData_t::updateKazanEffect( mVec3_c, int ) (phase1-name-table.tsv)
+0x80119240	da_far_bg_effect_execute	symbol daFarBG_c::effectExecute( void ) (phase1-name-table.tsv)
+0x801194a0	da_far_bg_calc_base_pos_and_mtx	symbol daFarBG_c::CalcBasePosAndMtx( void ) (phase1-name-table.tsv)
+0x80119c50	da_far_bg_reserve_model	symbol daFarBG_c::ReserveModel( void ) (phase1-name-table.tsv)
+0x8011a100	da_far_bg_get_camera_pos	symbol daFarBG_c::GetCameraPos( void ) (phase1-name-table.tsv)
+0x8011a1a0	da_far_bg_get_zoom_magnif	symbol daFarBG_c::GetZoomMagnif( void ) (phase1-name-table.tsv)
+0x8011a1e0	da_far_bg_calc_model_base_pos	symbol daFarBG_c::CalcModelBasePos( void ) (phase1-name-table.tsv)
+0x80115a90	da_far_bg_hio_construct	symbol daFarBG_HIO_c::__ct( void ) (phase1-name-table.tsv)
+0x8011a410	da_far_bg_hio_destruct	symbol daFarBG_HIO_c::__dt( void ) (phase1-name-table.tsv)
+0x800b0fd0	d_flag_ctrl_get_flag_data	symbol dFlagCtrl_c::getFlagData( unsigned short, float, float ) (phase1-name-table.tsv)
+0x8067de40	da_flag_obj_execute_state_swich4and_move	symbol daFlagObj_c::executeState_Swich4andMove() (phase1-name-table.tsv)
+0x8067dfd0	da_flag_obj_execute_state_swich4or_move	symbol daFlagObj_c::executeState_Swich4orMove() (phase1-name-table.tsv)
+0x8067e160	da_flag_obj_execute_state_rand_swich_move	symbol daFlagObj_c::executeState_RandSwichMove() (phase1-name-table.tsv)
+0x8067e320	da_flag_obj_execute_state_chnge_swich_move	symbol daFlagObj_c::executeState_ChngeSwichMove() (phase1-name-table.tsv)
+0x8067e640	da_flag_obj_execute_state_if_swich_move	symbol daFlagObj_c::executeState_IfSwichMove() (phase1-name-table.tsv)
+0x8067eaf0	da_flag_obj_execute_state_renzoku_on_move	symbol daFlagObj_c::executeState_RenzokuOnMove() (phase1-name-table.tsv)
+0x80688990	da_foo_ball_execute_state_ready	symbol daFooBall_c::executeState_Ready() (phase1-name-table.tsv)
+0x80688a40	da_foo_ball_execute_state_rise	symbol daFooBall_c::executeState_Rise() (phase1-name-table.tsv)
+0x80688ba0	da_foo_ball_execute_state_rise_wait	symbol daFooBall_c::executeState_Rise_Wait() (phase1-name-table.tsv)
+0x80688d50	da_foo_ball_execute_state_fall	symbol daFooBall_c::executeState_Fall() (phase1-name-table.tsv)
+0x80688e10	da_foo_ball_execute_state_fall_wait	symbol daFooBall_c::executeState_Fall_Wait() (phase1-name-table.tsv)
+0x80688f80	da_foo_ball_initialize_state_drop	symbol daFooBall_c::initializeState_Drop() (phase1-name-table.tsv)
+0x80689000	da_foo_ball_execute_state_drop	symbol daFooBall_c::executeState_Drop() (phase1-name-table.tsv)
+0x80689110	da_foo_ball_initialize_state_break	symbol daFooBall_c::initializeState_Break() (phase1-name-table.tsv)
+0x8068a410	da_freezer_c_class_init	symbol daFreezer_c_classInit() (phase1-name-table.tsv)
+0x8068ab60	da_freezer_initialize_state_melt	symbol daFreezer_c::initializeState_Melt() (phase1-name-table.tsv)
+0x8068de20	da_gear_gyration_c_class_init	symbol daGearGyration_c_classInit() (phase1-name-table.tsv)
+0x8068eb80	da_gear_gyration_execute_state_search_id	symbol daGearGyration_c::executeState_SearchID() (phase1-name-table.tsv)
+0x800ccd90	d_hand_light_mask_construct	symbol dHandLightMask_c::__ct( void ) (phase1-name-table.tsv)
+0x800cce00	d_hand_light_mask_create	symbol dHandLightMask_c::create( mHeapAllocator_c*, dMask::TexName_e ) (phase1-name-table.tsv)
+0x8011b770	da_ice_create	symbol daIce_c::create( void ) (phase1-name-table.tsv)
+0x8011b9f0	da_ice_create_mdl	symbol daIce_c::createMdl( void ) (phase1-name-table.tsv)
+0x8011bda0	da_ice_delete_ready	symbol daIce_c::deleteReady( void ) (phase1-name-table.tsv)
+0x8011be70	da_ice_calc_mdl	symbol daIce_c::calcMdl( void ) (phase1-name-table.tsv)
+0x8011c040	da_ice_set_info	symbol daIce_c::setInfo( mVec3_c, dIceEfScale_c ) (phase1-name-table.tsv)
+0x8011c100	da_ice_init_size	symbol daIce_c::initSize( const mVec3_c& ) (phase1-name-table.tsv)
+0x8011c190	da_ice_init_pos	symbol daIce_c::initPos( void ) (phase1-name-table.tsv)
+0x8011c2b0	da_ice_init_weight	symbol daIce_c::initWeight( void ) (phase1-name-table.tsv)
+0x8011c310	da_ice_init_collision	symbol daIce_c::initCollision( void ) (phase1-name-table.tsv)
+0x8011c630	da_ice_init_effect	symbol daIce_c::initEffect( dIceEfScale_c ) (phase1-name-table.tsv)
+0x8011c6e0	da_ice_check_instant_break	symbol daIce_c::checkInstantBreak( int ) (phase1-name-table.tsv)
+0x8011c750	da_ice_check_player_in	symbol daIce_c::checkPlayerIn( void ) (phase1-name-table.tsv)
+0x8011c8b0	da_ice_check_bg_in	symbol daIce_c::checkBgIn( void ) (phase1-name-table.tsv)
+0x8011ca90	da_ice_calc_land_line	symbol daIce_c::calcLandLine( float& ) (phase1-name-table.tsv)
+0x8011ceb0	da_ice_is_quake_damage	symbol daIce_c::isQuakeDamage( void ) (phase1-name-table.tsv)
+0x8011d050	da_ice_quake_damage	symbol daIce_c::quakeDamage( void ) (phase1-name-table.tsv)
+0x8011d100	da_ice_combobreak_req	symbol daIce_c::combobreakReq( int, dActor_c* ) (phase1-name-table.tsv)
+0x8011d1e0	da_ice_plcombobreak_req	symbol daIce_c::plcombobreakReq( int, dActor_c* ) (phase1-name-table.tsv)
+0x8011d2b0	da_ice_treadcombobreak_req	symbol daIce_c::treadcombobreakReq( int, dActor_c* ) (phase1-name-table.tsv)
+0x8011d380	da_ice_starbreak_req	symbol daIce_c::starbreakReq( int, dActor_c* ) (phase1-name-table.tsv)
+0x8011d450	da_ice_set_bc	symbol daIce_c::setBc( void ) (phase1-name-table.tsv)
+0x8011d590	da_ice_set_carry_bc	symbol daIce_c::setCarryBc( void ) (phase1-name-table.tsv)
+0x8011d6e0	da_ice_enlarge_bgc	symbol daIce_c::enlargeBgc( void ) (phase1-name-table.tsv)
+0x8011d8c0	da_ice_enemy_attach	symbol daIce_c::enemyAttach( void ) (phase1-name-table.tsv)
+0x8011d930	da_ice_shake	symbol daIce_c::shake( void ) (phase1-name-table.tsv)
+0x8011da30	da_ice_calc_float_angle	symbol daIce_c::calcFloatAngle( void ) (phase1-name-table.tsv)
+0x8011dab0	da_ice_calc_float_speed	symbol daIce_c::calcFloatSpeed( void ) (phase1-name-table.tsv)
+0x8011dbb0	da_ice_check_push_sink	symbol daIce_c::checkPushSink( dActor_c* ) (phase1-name-table.tsv)
+0x8011dce0	da_ice_get_manager	symbol daIce_c::getManager( void ) (phase1-name-table.tsv)
+0x8011dcf0	da_ice_check_under_break	symbol daIce_c::checkUnderBreak( dActor_c* ) (phase1-name-table.tsv)
+0x8011de40	da_ice_check_upper_break	symbol daIce_c::checkUpperBreak( dActor_c* ) (phase1-name-table.tsv)
+0x8011de50	da_ice_check_side_break	symbol daIce_c::checkSideBreak( dActor_c*, int ) (phase1-name-table.tsv)
+0x8011df00	da_ice_break_effect	symbol daIce_c::breakEffect( void ) (phase1-name-table.tsv)
+0x8011df90	da_ice_melt_effect	symbol daIce_c::meltEffect( void ) (phase1-name-table.tsv)
+0x8011e020	da_ice_call_back_head	symbol daIce_c::callBackHead( dActor_c*, dActor_c* ) (phase1-name-table.tsv)
+0x8011e1a0	da_ice_call_back_foot	symbol daIce_c::callBackFoot( dActor_c*, dActor_c* ) (phase1-name-table.tsv)
+0x8011e420	da_ice_call_back_wall	symbol daIce_c::callBackWall( dActor_c*, dActor_c*, unsigned char ) (phase1-name-table.tsv)
+0x8011ea00	da_ice_cc_call_back_water	symbol daIce_c::ccCallBack_Water( dCc_c*, dCc_c* ) (phase1-name-table.tsv)
+0x8011eb00	da_ice_break_req	symbol daIce_c::breakReq( int, int ) (phase1-name-table.tsv)
+0x8011ebb0	da_ice_floatbreak_req	symbol daIce_c::floatbreakReq( void ) (phase1-name-table.tsv)
+0x8011ec10	da_ice_check_net_in	symbol daIce_c::checkNetIn( void ) (phase1-name-table.tsv)
+0x8011eda0	da_ice_check_pl_hasami	symbol daIce_c::checkPlHasami( int* ) (phase1-name-table.tsv)
+0x8011ee80	da_ice_check_pl_attach_head	symbol daIce_c::checkPlAttach_Head( int* ) (phase1-name-table.tsv)
+0x8011eef0	da_ice_check_pl_attach_foot	symbol daIce_c::checkPlAttach_Foot( int*, int* ) (phase1-name-table.tsv)
+0x8011efe0	da_ice_check_pl_attach_wall	symbol daIce_c::checkPlAttach_Wall( int, int* ) (phase1-name-table.tsv)
+0x8011f130	da_ice_check_pl_hasami_wall	symbol daIce_c::checkPlHasami_Wall( dActor_c*, int ) (phase1-name-table.tsv)
+0x8011f1d0	da_ice_calc_carry_pos	symbol daIce_c::calcCarryPos( void ) (phase1-name-table.tsv)
+0x8011f2e0	da_ice_can_carry	symbol daIce_c::canCarry( void ) const (phase1-name-table.tsv)
+0x8011f3f0	da_ice_get_parent_id	symbol daIce_c::getParentID( void ) (phase1-name-table.tsv)
+0x8011f430	da_ice_yogan_effect	symbol daIce_c::yoganEffect( void ) (phase1-name-table.tsv)
+0x8011f520	da_ice_poison_effect	symbol daIce_c::poisonEffect( void ) (phase1-name-table.tsv)
+0x8011f5d0	da_ice_execute_state_freeze	symbol daIce_c::executeState_Freeze( void ) (phase1-name-table.tsv)
+0x8011f630	da_ice_initialize_state_hop	symbol daIce_c::initializeState_Hop( void ) (phase1-name-table.tsv)
+0x8011f700	da_ice_execute_state_hop	symbol daIce_c::executeState_Hop( void ) (phase1-name-table.tsv)
+0x8011f8d0	da_ice_execute_state_land	symbol daIce_c::executeState_Land( void ) (phase1-name-table.tsv)
+0x8011fc00	da_ice_execute_state_cover	symbol daIce_c::executeState_Cover( void ) (phase1-name-table.tsv)
+0x8011fcf0	da_ice_execute_state_sink	symbol daIce_c::executeState_Sink( void ) (phase1-name-table.tsv)
+0x8011fed0	da_ice_execute_state_float	symbol daIce_c::executeState_Float( void ) (phase1-name-table.tsv)
+0x801200c0	da_ice_execute_state_small_float	symbol daIce_c::executeState_SmallFloat( void ) (phase1-name-table.tsv)
+0x801202a0	da_ice_initialize_state_float_wait	symbol daIce_c::initializeState_FloatWait( void ) (phase1-name-table.tsv)
+0x80120310	da_ice_execute_state_float_wait	symbol daIce_c::executeState_FloatWait( void ) (phase1-name-table.tsv)
+0x80120520	da_ice_execute_state_push_sink	symbol daIce_c::executeState_PushSink( void ) (phase1-name-table.tsv)
+0x80120720	da_ice_initialize_state_toge_float	symbol daIce_c::initializeState_TogeFloat( void ) (phase1-name-table.tsv)
+0x80120780	da_ice_execute_state_toge_float	symbol daIce_c::executeState_TogeFloat( void ) (phase1-name-table.tsv)
+0x80120950	da_ice_execute_state_shake_float	symbol daIce_c::executeState_ShakeFloat( void ) (phase1-name-table.tsv)
+0x80120ac0	da_ice_initialize_state_air	symbol daIce_c::initializeState_Air( void ) (phase1-name-table.tsv)
+0x80120b40	da_ice_execute_state_air	symbol daIce_c::executeState_Air( void ) (phase1-name-table.tsv)
+0x80120c70	da_ice_initialize_state_fall	symbol daIce_c::initializeState_Fall( void ) (phase1-name-table.tsv)
+0x80120cf0	da_ice_finalize_state_fall	symbol daIce_c::finalizeState_Fall( void ) (phase1-name-table.tsv)
+0x80120d30	da_ice_execute_state_fall	symbol daIce_c::executeState_Fall( void ) (phase1-name-table.tsv)
+0x80120fd0	da_ice_initialize_state_dive	symbol daIce_c::initializeState_Dive( void ) (phase1-name-table.tsv)
+0x80121090	da_ice_execute_state_dive	symbol daIce_c::executeState_Dive( void ) (phase1-name-table.tsv)
+0x801211e0	da_ice_initialize_state_yogan_dive	symbol daIce_c::initializeState_YoganDive( void ) (phase1-name-table.tsv)
+0x80121280	da_ice_execute_state_yogan_dive	symbol daIce_c::executeState_YoganDive( void ) (phase1-name-table.tsv)
+0x80121390	da_ice_initialize_state_carry	symbol daIce_c::initializeState_Carry( void ) (phase1-name-table.tsv)
+0x80121440	da_ice_finalize_state_carry	symbol daIce_c::finalizeState_Carry( void ) (phase1-name-table.tsv)
+0x801214a0	da_ice_execute_state_carry	symbol daIce_c::executeState_Carry( void ) (phase1-name-table.tsv)
+0x80121760	da_ice_finalize_state_drop	symbol daIce_c::finalizeState_Drop( void ) (phase1-name-table.tsv)
+0x801217c0	da_ice_execute_state_drop	symbol daIce_c::executeState_Drop( void ) (phase1-name-table.tsv)
+0x80121990	da_ice_initialize_state_throw	symbol daIce_c::initializeState_Throw( void ) (phase1-name-table.tsv)
+0x80121b00	da_ice_execute_state_throw	symbol daIce_c::executeState_Throw( void ) (phase1-name-table.tsv)
+0x80121d50	da_ice_initialize_state_melt_normal	symbol daIce_c::initializeState_Melt_Normal( void ) (phase1-name-table.tsv)
+0x80123130	s_f_state_id_c_da_ice_c_dt	symbol sFStateID_c<daIce_c>::__dt( void ) (phase1-name-table.tsv)
+0x80123250	s_f_state_id_c_da_ice_c_execute_state	symbol sFStateID_c<daIce_c>::executeState( daIce_c& ) const (phase1-name-table.tsv)
+0x80123280	s_f_state_id_c_da_ice_c_finalize_state	symbol sFStateID_c<daIce_c>::finalizeState( daIce_c& ) const (phase1-name-table.tsv)
+0x80692920	da_ice_cube_c_class_init	symbol daIceCube_c_classInit() (phase1-name-table.tsv)
+0x80693080	da_ice_cube_initialize_state_wait	symbol daIceCube_c::initializeState_Wait() (phase1-name-table.tsv)
+0x806930f0	da_ice_cube_initialize_state_melt	symbol daIceCube_c::initializeState_Melt() (phase1-name-table.tsv)
+0x80694640	da_intermittent_c_class_init	symbol daIntermittent_c_classInit() (phase1-name-table.tsv)
+0x80695830	da_intermittent_initialize_state_appear	symbol daIntermittent_c::initializeState_Appear() (phase1-name-table.tsv)
+0x80695990	da_intermittent_finalize_state_wait	symbol daIntermittent_c::finalizeState_Wait() (phase1-name-table.tsv)
+0x80695a20	da_intermittent_execute_state_wait	symbol daIntermittent_c::executeState_Wait() (phase1-name-table.tsv)
+0x80695b20	da_intermittent_initialize_state_splush_begin	symbol daIntermittent_c::initializeState_SplushBegin() (phase1-name-table.tsv)
+0x80695c20	da_intermittent_execute_state_splush_begin	symbol daIntermittent_c::executeState_SplushBegin() (phase1-name-table.tsv)
+0x80695e00	da_intermittent_execute_state_splush	symbol daIntermittent_c::executeState_Splush() (phase1-name-table.tsv)
+0x80696050	da_intermittent_initialize_state_splush_end	symbol daIntermittent_c::initializeState_SplushEnd() (phase1-name-table.tsv)
+0x806960f0	da_intermittent_execute_state_splush_end	symbol daIntermittent_c::executeState_SplushEnd() (phase1-name-table.tsv)
+0x800bbd30	d_ka_dr_create_mdl	symbol dKADr_c::createMdl( void ) (phase1-name-table.tsv)
+0x800bbe10	d_ka_dr_calc_vtx_pos	symbol dKADr_c::calc_vtx_pos( void ) (phase1-name-table.tsv)
+0x800bbf00	d_ka_dr_top_point_set	symbol dKADr_c::top_point_set( void ) (phase1-name-table.tsv)
+0x800bc140	d_ka_dr_node_callback_timing_b	symbol dKADr_c::nodeCallback_c::timingB( unsigned long, nw4r::g3d::WorldMtxManip*, nw4r::g3d::ResMdl ) (phase1-name-table.tsv)
+0x800bc460	d_kinoko_kasa_color_draw_set_frame	symbol dKinokoKasaColorDraw_c::setFrame( float ) (phase1-name-table.tsv)
+0x800bc4c0	d_kinoko_kasa_draw_middle_repeat_set	symbol dKinokoKasaDraw_c::middle_repeat_set( float ) (phase1-name-table.tsv)
+0x800bc5a0	d_kinoko_kasa_draw_calc_mid_half_width	symbol dKinokoKasaDraw_c::calc_mid_half_width( float, float ) (phase1-name-table.tsv)
+0x800bc6b0	d_kinoko_kasa_draw_draw	symbol dKinokoKasaDraw_c::draw( const mMtx_c&, float ) (phase1-name-table.tsv)
+0x800c0ae0	d_light_init	symbol dLight::Init( void ) (phase1-name-table.tsv)
+0x800c0bf0	d_light_set_far_light	symbol dLight::setFarLight( int, mColor&, mVec3_c& ) (phase1-name-table.tsv)
+0x800c0cf0	d_light_set_amb	symbol dLight::setAmb( int, mColor& ) (phase1-name-table.tsv)
+0x80061540	da_light_base_search_parent	symbol daLightBase_c::searchParent( unsigned int, unsigned int ) (phase1-name-table.tsv)
+0x80061590	da_light_base_set_parent_info	symbol daLightBase_c::setParentInfo( dActor_c* ) (phase1-name-table.tsv)
+0x800616a0	da_light_base_rotation_move	symbol daLightBase_c::rotation_move( dActor_c* ) (phase1-name-table.tsv)
+0x800618b0	da_light_base_draw	symbol daLightBase_c::draw( void ) (phase1-name-table.tsv)
+0x80061950	da_light_base_set_parent_info_1950	symbol daLightBase_c::setParentInfo( void ) (phase1-name-table.tsv)
+0x80061a80	da_light_base_execute_state_search_id	symbol daLightBase_c::executeState_SearchID( void ) (phase1-name-table.tsv)
+0x80061d50	s_f_state_id_c_da_light_base_c_dt	symbol sFStateID_c<daLightBase_c>::__dt( void ) (phase1-name-table.tsv)
+0x80061db0	s_f_state_virtual_id_c_da_light_base_c_dt	symbol sFStateVirtualID_c<daLightBase_c>::__dt( void ) (phase1-name-table.tsv)
+0x80061ef0	s_f_state_virtual_id_c_da_light_base_c_super_id	symbol sFStateVirtualID_c<daLightBase_c>::superID( void ) const (phase1-name-table.tsv)
+0x80061fd0	s_f_state_id_c_da_light_base_c_is_same_name	symbol sFStateID_c<daLightBase_c>::isSameName( const char* ) const (phase1-name-table.tsv)
+0x80062090	s_f_state_id_c_da_light_base_c_execute_state	symbol sFStateID_c<daLightBase_c>::executeState( daLightBase_c& ) const (phase1-name-table.tsv)
+0x800620c0	s_f_state_id_c_da_light_base_c_finalize_state	symbol sFStateID_c<daLightBase_c>::finalizeState( daLightBase_c& ) const (phase1-name-table.tsv)
+0x8073b240	da_light_water_execute_state_wait	symbol daLightWater_c::executeState_Wait() (phase1-name-table.tsv)
+0x800c0d70	d_line_mng_construct	symbol dLineMng_c::__ct( void ) (phase1-name-table.tsv)
+0x800c1070	s_f_state_fct_c_d_line_mng_c_dt	symbol sFStateFct_c<dLineMng_c>::__dt( void ) (phase1-name-table.tsv)
+0x800c10b0	s_f_state_c_d_line_mng_c_dt	symbol sFState_c<dLineMng_c>::__dt( void ) (phase1-name-table.tsv)
+0x800c10f0	d_line_mng_init	symbol dLineMng_c::init( const mVec2_c&, float, int, unsigned char ) (phase1-name-table.tsv)
+0x800c1230	d_line_mng_move	symbol dLineMng_c::move( void ) (phase1-name-table.tsv)
+0x800c12b0	d_line_mng_get_pos	symbol dLineMng_c::GetPos( void ) const (phase1-name-table.tsv)
+0x800c1510	d_line_mng_set_base_speed	symbol dLineMng_c::SetBaseSpeed( float ) (phase1-name-table.tsv)
+0x800c1700	d_line_mng_is_unit_circle2x2	symbol dLineMng_c::is_unit_circle2x2( unsigned long ) (phase1-name-table.tsv)
+0x800c1740	d_line_mng_is_unit_circle4x4	symbol dLineMng_c::is_unit_circle4x4( unsigned long ) (phase1-name-table.tsv)
+0x800c1780	d_line_mng_change_dir	symbol dLineMng_c::change_dir( void ) (phase1-name-table.tsv)
+0x800c17a0	d_line_mng_get_line_unit_no	symbol dLineMng_c::getLineUnitNo( float, float ) (phase1-name-table.tsv)
+0x800c1810	d_line_mng_init_term_ck_pos	symbol dLineMng_c::init_term_ck_pos( void ) (phase1-name-table.tsv)
+0x800c18b0	d_line_mng_check_term	symbol dLineMng_c::check_term( void ) (phase1-name-table.tsv)
+0x800c19e0	d_line_mng_line_cross_slope_check	symbol dLineMng_c::line_cross_slope_check( const mVec2_c&, const mVec2_c&, float&, float& ) (phase1-name-table.tsv)
+0x800c1a40	d_line_mng_line_cross_range_check	symbol dLineMng_c::line_cross_range_check( float, float, float ) (phase1-name-table.tsv)
+0x800c1a90	d_line_mng_line_cross_chk1	symbol dLineMng_c::line_cross_chk1( float, float, const mVec2_c&, mVec2_c, mVec2_c, mVec2_c& ) (phase1-name-table.tsv)
+0x800c1c80	d_line_mng_line_cross_chk2	symbol dLineMng_c::line_cross_chk2( float, const mVec2_c&, mVec2_c, mVec2_c, float& ) (phase1-name-table.tsv)
+0x800c1e10	d_line_mng_line_cross_chk3	symbol dLineMng_c::line_cross_chk3( float, const mVec2_c&, const mVec2_c& ) (phase1-name-table.tsv)
+0x800c1f20	d_line_mng_height_cross_chk	symbol dLineMng_c::height_cross_chk( const mVec2_c&, const mVec2_c&, const mVec2_c& ) (phase1-name-table.tsv)
+0x800c2030	d_line_mng_width_cross_chk	symbol dLineMng_c::width_cross_chk( const mVec2_c&, const mVec2_c&, const mVec2_c& ) (phase1-name-table.tsv)
+0x800c2070	d_line_mng_line0_cross_chk	symbol dLineMng_c::line0_cross_chk( const mVec2_c&, const mVec2_c&, const mVec2_c& ) (phase1-name-table.tsv)
+0x800c20f0	d_line_mng_line1_cross_chk	symbol dLineMng_c::line1_cross_chk( const mVec2_c&, const mVec2_c&, const mVec2_c& ) (phase1-name-table.tsv)
+0x800c2160	d_line_mng_line3h_cross_chk	symbol dLineMng_c::line3h_cross_chk( const mVec2_c&, const mVec2_c&, const mVec2_c& ) (phase1-name-table.tsv)
+0x800c21c0	d_line_mng_line3v_cross_chk	symbol dLineMng_c::line3v_cross_chk( const mVec2_c&, const mVec2_c&, const mVec2_c& ) (phase1-name-table.tsv)
+0x800c2220	d_line_mng_line4_cross_chk	symbol dLineMng_c::line4_cross_chk( const mVec2_c&, const mVec2_c&, const mVec2_c& ) (phase1-name-table.tsv)
+0x800c2280	d_line_mng_line5_cross_chk	symbol dLineMng_c::line5_cross_chk( const mVec2_c&, const mVec2_c&, const mVec2_c& ) (phase1-name-table.tsv)
+0x800c22e0	d_line_mng_line7_cross_chk	symbol dLineMng_c::line7_cross_chk( const mVec2_c&, const mVec2_c&, const mVec2_c& ) (phase1-name-table.tsv)
+0x800c2360	d_line_mng_line8_cross_chk	symbol dLineMng_c::line8_cross_chk( const mVec2_c&, const mVec2_c&, const mVec2_c& ) (phase1-name-table.tsv)
+0x800c23f0	d_line_mng_line9_cross_chk	symbol dLineMng_c::line9_cross_chk( const mVec2_c&, const mVec2_c&, const mVec2_c& ) (phase1-name-table.tsv)
+0x800c2460	d_line_mng_line_a_cross_chk	symbol dLineMng_c::lineA_cross_chk( const mVec2_c&, const mVec2_c&, const mVec2_c& ) (phase1-name-table.tsv)
+0x800c24f0	d_line_mng_line_b_cross_chk	symbol dLineMng_c::lineB_cross_chk( const mVec2_c&, const mVec2_c&, const mVec2_c& ) (phase1-name-table.tsv)
+0x800c2580	d_line_mng_line_c_cross_chk	symbol dLineMng_c::lineC_cross_chk( const mVec2_c&, const mVec2_c&, const mVec2_c& ) (phase1-name-table.tsv)
+0x800c2610	d_line_mng_line_d_cross_chk	symbol dLineMng_c::lineD_cross_chk( const mVec2_c&, const mVec2_c&, const mVec2_c& ) (phase1-name-table.tsv)
+0x800c2690	d_line_mng_line_e_cross_chk	symbol dLineMng_c::lineE_cross_chk( const mVec2_c&, const mVec2_c&, const mVec2_c& ) (phase1-name-table.tsv)
+0x800c2700	d_line_mng_line_f_cross_chk	symbol dLineMng_c::lineF_cross_chk( const mVec2_c&, mVec2_c, mVec2_c ) (phase1-name-table.tsv)
+0x800c27f0	d_line_mng_circle_ul2_cross_chk	symbol dLineMng_c::circle_ul2_cross_chk( const mVec2_c&, mVec2_c, mVec2_c ) (phase1-name-table.tsv)
+0x800c2930	d_line_mng_circle_ur2_cross_chk	symbol dLineMng_c::circle_ur2_cross_chk( const mVec2_c&, mVec2_c, mVec2_c ) (phase1-name-table.tsv)
+0x800c2a60	d_line_mng_circle_dl2_cross_chk	symbol dLineMng_c::circle_dl2_cross_chk( const mVec2_c&, mVec2_c, mVec2_c ) (phase1-name-table.tsv)
+0x800c2b90	d_line_mng_circle_dr2_cross_chk	symbol dLineMng_c::circle_dr2_cross_chk( const mVec2_c&, mVec2_c, mVec2_c ) (phase1-name-table.tsv)
+0x800c2cb0	d_line_mng_line_rhur_cross_chk	symbol dLineMng_c::lineRHUR_cross_chk( const mVec2_c&, mVec2_c, mVec2_c ) (phase1-name-table.tsv)
+0x800c2de0	d_line_mng_line_rhul_cross_chk	symbol dLineMng_c::lineRHUL_cross_chk( const mVec2_c&, mVec2_c, mVec2_c ) (phase1-name-table.tsv)
+0x800c2f20	d_line_mng_line_rhll_cross_chk	symbol dLineMng_c::lineRHLL_cross_chk( const mVec2_c&, mVec2_c, mVec2_c ) (phase1-name-table.tsv)
+0x800c3050	d_line_mng_line_rhlr_cross_chk	symbol dLineMng_c::lineRHLR_cross_chk( const mVec2_c&, mVec2_c, mVec2_c ) (phase1-name-table.tsv)
+0x800c3a10	d_line_mng_circle_nextpos_set	symbol dLineMng_c::circle_nextpos_set( const mVec2_c&, float ) (phase1-name-table.tsv)
+0x800c3bc0	d_line_mng_calc_rotate_to_circle_rev	symbol dLineMng_c::calc_rotate_to_circle_rev( unsigned short, bool ) (phase1-name-table.tsv)
+0x800c3c30	d_line_mng_calc_rotate_to_circle_prev	symbol dLineMng_c::calc_rotate_to_circle_prev( unsigned short, bool ) (phase1-name-table.tsv)
+0x800c3ca0	d_line_mng_mov_to_rightupper	symbol dLineMng_c::mov_to_rightupper( unsigned long, const mVec2_c&, bool ) (phase1-name-table.tsv)
+0x800c4060	d_line_mng_mov_to_rightlower	symbol dLineMng_c::mov_to_rightlower( unsigned long, const mVec2_c&, bool ) (phase1-name-table.tsv)
+0x800c43a0	d_line_mng_mov_to_leftupper	symbol dLineMng_c::mov_to_leftupper( unsigned long, const mVec2_c&, bool ) (phase1-name-table.tsv)
+0x800c4780	d_line_mng_mov_to_leftlower	symbol dLineMng_c::mov_to_leftlower( unsigned long, const mVec2_c&, bool ) (phase1-name-table.tsv)
+0x800c4b50	d_line_mng_mov_frm_rightupper	symbol dLineMng_c::mov_frm_rightupper( const mVec2_c&, bool ) (phase1-name-table.tsv)
+0x800c4c50	d_line_mng_mov_frm_leftlower	symbol dLineMng_c::mov_frm_leftlower( const mVec2_c&, bool ) (phase1-name-table.tsv)
+0x800c4d50	d_line_mng_mov_frm_rightlower	symbol dLineMng_c::mov_frm_rightlower( const mVec2_c&, bool ) (phase1-name-table.tsv)
+0x800c4e50	d_line_mng_mov_frm_leftupper	symbol dLineMng_c::mov_frm_leftupper( const mVec2_c&, bool ) (phase1-name-table.tsv)
+0x800c4f50	d_line_mng_move_on_circle_speedset	symbol dLineMng_c::move_on_circle_speedset( float, float ) (phase1-name-table.tsv)
+0x800c51a0	d_line_mng_move_on_circle2	symbol dLineMng_c::move_on_circle2( float, float ) (phase1-name-table.tsv)
+0x800c55e0	d_line_mng_initialize_state_left45	symbol dLineMng_c::initializeState_Left45( void ) (phase1-name-table.tsv)
+0x800c5650	d_line_mng_execute_state_left45	symbol dLineMng_c::executeState_Left45( void ) (phase1-name-table.tsv)
+0x800c5740	d_line_mng_initialize_state_right45	symbol dLineMng_c::initializeState_Right45( void ) (phase1-name-table.tsv)
+0x800c57a0	d_line_mng_execute_state_right45	symbol dLineMng_c::executeState_Right45( void ) (phase1-name-table.tsv)
+0x800c5890	d_line_mng_initialize_state_side	symbol dLineMng_c::initializeState_Side( void ) (phase1-name-table.tsv)
+0x800c58f0	d_line_mng_execute_state_side	symbol dLineMng_c::executeState_Side( void ) (phase1-name-table.tsv)
+0x800c59c0	d_line_mng_initialize_state_height	symbol dLineMng_c::initializeState_Height( void ) (phase1-name-table.tsv)
+0x800c5a20	d_line_mng_execute_state_height	symbol dLineMng_c::executeState_Height( void ) (phase1-name-table.tsv)
+0x800c5af0	d_line_mng_initialize_state_corner_height_line	symbol dLineMng_c::initializeState_CornerHeightLine( void ) (phase1-name-table.tsv)
+0x800c5b50	d_line_mng_execute_state_corner_height_line	symbol dLineMng_c::executeState_CornerHeightLine( void ) (phase1-name-table.tsv)
+0x800c5c30	d_line_mng_initialize_state_corner_side_line	symbol dLineMng_c::initializeState_CornerSideLine( void ) (phase1-name-table.tsv)
+0x800c5c90	d_line_mng_execute_state_corner_side_line	symbol dLineMng_c::executeState_CornerSideLine( void ) (phase1-name-table.tsv)
+0x800c5d70	d_line_mng_initialize_state_left30_left	symbol dLineMng_c::initializeState_Left30Left( void ) (phase1-name-table.tsv)
+0x800c5df0	d_line_mng_execute_state_left30_left	symbol dLineMng_c::executeState_Left30Left( void ) (phase1-name-table.tsv)
+0x800c5f80	d_line_mng_initialize_state_left30_right	symbol dLineMng_c::initializeState_Left30Right( void ) (phase1-name-table.tsv)
+0x800c6000	d_line_mng_execute_state_left30_right	symbol dLineMng_c::executeState_Left30Right( void ) (phase1-name-table.tsv)
+0x800c6190	d_line_mng_initialize_state_right30_left	symbol dLineMng_c::initializeState_Right30Left( void ) (phase1-name-table.tsv)
+0x800c6200	d_line_mng_execute_state_right30_left	symbol dLineMng_c::executeState_Right30Left( void ) (phase1-name-table.tsv)
+0x800c63a0	d_line_mng_initialize_state_right30_right	symbol dLineMng_c::initializeState_Right30Right( void ) (phase1-name-table.tsv)
+0x800c6410	d_line_mng_execute_state_right30_right	symbol dLineMng_c::executeState_Right30Right( void ) (phase1-name-table.tsv)
+0x800c65b0	d_line_mng_initialize_state_left60_up	symbol dLineMng_c::initializeState_Left60Up( void ) (phase1-name-table.tsv)
+0x800c6630	d_line_mng_execute_state_left60_up	symbol dLineMng_c::executeState_Left60Up( void ) (phase1-name-table.tsv)
+0x800c67d0	d_line_mng_initialize_state_left60_down	symbol dLineMng_c::initializeState_Left60Down( void ) (phase1-name-table.tsv)
+0x800c6850	d_line_mng_execute_state_left60_down	symbol dLineMng_c::executeState_Left60Down( void ) (phase1-name-table.tsv)
+0x800c69f0	d_line_mng_initialize_state_right60_down	symbol dLineMng_c::initializeState_Right60Down( void ) (phase1-name-table.tsv)
+0x800c6a70	d_line_mng_execute_state_right60_down	symbol dLineMng_c::executeState_Right60Down( void ) (phase1-name-table.tsv)
+0x800c6c10	d_line_mng_initialize_state_right60_up	symbol dLineMng_c::initializeState_Right60Up( void ) (phase1-name-table.tsv)
+0x800c6c80	d_line_mng_execute_state_right60_up	symbol dLineMng_c::executeState_Right60Up( void ) (phase1-name-table.tsv)
+0x800c6e20	d_line_mng_initialize_state_circle	symbol dLineMng_c::initializeState_Circle( void ) (phase1-name-table.tsv)
+0x800c6e70	d_line_mng_execute_state_circle	symbol dLineMng_c::executeState_Circle( void ) (phase1-name-table.tsv)
+0x800c6f00	d_line_mng_initialize_state_circle2x2_leftup	symbol dLineMng_c::initializeState_Circle2x2Leftup( void ) (phase1-name-table.tsv)
+0x800c6f60	d_line_mng_initialize_state_circle2x2_rightup	symbol dLineMng_c::initializeState_Circle2x2Rightup( void ) (phase1-name-table.tsv)
+0x800c6fc0	d_line_mng_initialize_state_circle2x2_left_down	symbol dLineMng_c::initializeState_Circle2x2LeftDown( void ) (phase1-name-table.tsv)
+0x800c7020	d_line_mng_initialize_state_circle2x2_right_down	symbol dLineMng_c::initializeState_Circle2x2RightDown( void ) (phase1-name-table.tsv)
+0x800c7080	d_line_mng_initialize_state_circle4x4_rightup	symbol dLineMng_c::initializeState_Circle4x4Rightup( void ) (phase1-name-table.tsv)
+0x800c70e0	d_line_mng_initialize_state_circle4x4_left_up	symbol dLineMng_c::initializeState_Circle4x4LeftUp( void ) (phase1-name-table.tsv)
+0x800c7140	d_line_mng_initialize_state_circle4x4_left_down	symbol dLineMng_c::initializeState_Circle4x4LeftDown( void ) (phase1-name-table.tsv)
+0x800c71a0	d_line_mng_initialize_state_circle4x4_right_down	symbol dLineMng_c::initializeState_Circle4x4RightDown( void ) (phase1-name-table.tsv)
+0x800c7550	s_f_state_id_c_d_line_mng_c_execute_state	symbol sFStateID_c<dLineMng_c>::executeState( dLineMng_c& ) const (phase1-name-table.tsv)
+0x800c7580	s_f_state_id_c_d_line_mng_c_initialize_state	symbol sFStateID_c<dLineMng_c>::initializeState( dLineMng_c& ) const (phase1-name-table.tsv)
+0x800c8860	s_f_state_id_c_d_line_mng_c_dt	symbol sFStateID_c<dLineMng_c>::__dt( void ) (phase1-name-table.tsv)
+0x8008b2e0	d_make_shadow_tex_create	symbol dMakeShadowTex_c::create( mAllocator_c*, dCapture_c*, int, int ) (phase1-name-table.tsv)
+0x806ef6a0	da_manhole_c_class_init	symbol daManhole_c_classInit() (phase1-name-table.tsv)
+0x806ef9e0	da_manhole_initialize_state_move	symbol daManhole_c::initializeState_Move() (phase1-name-table.tsv)
+0x806efa90	da_manhole_execute_state_move	symbol daManhole_c::executeState_Move() (phase1-name-table.tsv)
+0x800cd220	d_mask_mng_get_cave_radius	symbol dMaskMng::GetCaveRadius( void ) (phase1-name-table.tsv)
+0x800cd230	d_mask_mng_get_dark_radius	symbol dMaskMng::GetDarkRadius( void ) (phase1-name-table.tsv)
+0x800cd240	d_mask_mng_get_mask_type	symbol dMaskMng::GetMaskType( void ) (phase1-name-table.tsv)
+0x800cd250	d_mask_mng_is_dark_mask	symbol dMaskMng::isDarkMask( void ) (phase1-name-table.tsv)
+0x800cd2c0	d_mask_mng_is_cave_mask	symbol dMaskMng::isCaveMask( void ) (phase1-name-table.tsv)
+0x800cd330	d_mask_mng_get_cave_mask_color	symbol dMaskMng::GetCaveMaskColor( void ) (phase1-name-table.tsv)
+0x800cd350	d_mask_mng_get_alpha	symbol dMaskMng::GetAlpha( void ) (phase1-name-table.tsv)
+0x800cd360	d_mask_mng_get_walk_dark_mask_scale	symbol dMaskMng::GetWalkDarkMaskScale( void ) (phase1-name-table.tsv)
+0x800cd370	d_mask_mng_get_dash_dark_mask_scale	symbol dMaskMng::GetDashDarkMaskScale( void ) (phase1-name-table.tsv)
+0x800cd380	d_mask_mng_get_dark_mask_scale_reset_time	symbol dMaskMng::GetDarkMaskScaleResetTime( void ) (phase1-name-table.tsv)
+0x800cd390	d_mask_mng_construct	symbol dMaskMng_c::__ct( void ) (phase1-name-table.tsv)
+0x800cd3e0	d_mask_mng_destruct	symbol dMaskMng_c::__dt( void ) (phase1-name-table.tsv)
+0x800cd470	d_mask_mng_initialize	symbol dMaskMng_c::initialize( void ) (phase1-name-table.tsv)
+0x800cd520	d_mask_mng_create	symbol dMaskMng_c::create( void ) (phase1-name-table.tsv)
+0x800cd580	d_mask_mng_create_heap	symbol dMaskMng_c::CreateHeap( void ) (phase1-name-table.tsv)
+0x800cd600	d_mask_mng_execute	symbol dMaskMng_c::execute( void ) (phase1-name-table.tsv)
+0x800cd610	d_mask_mng_draw	symbol dMaskMng_c::draw( void ) (phase1-name-table.tsv)
+0x800ce800	d_multi_mng_construct	symbol dMultiMng_c::__ct( void ) (phase1-name-table.tsv)
+0x800ce820	d_multi_mng_destruct	symbol dMultiMng_c::__dt( void ) (phase1-name-table.tsv)
+0x800ce860	d_multi_mng_init_stage	symbol dMultiMng_c::initStage( void ) (phase1-name-table.tsv)
+0x800ce8c0	d_multi_mng_set_clap_se	symbol dMultiMng_c::setClapSE( void ) (phase1-name-table.tsv)
+0x800ce940	d_multi_mng_set_rest	symbol dMultiMng_c::setRest( int, int ) (phase1-name-table.tsv)
+0x800ce950	d_multi_mng_add_score	symbol dMultiMng_c::addScore( int, int ) (phase1-name-table.tsv)
+0x800ce9d0	d_multi_mng_inc_coin	symbol dMultiMng_c::incCoin( int ) (phase1-name-table.tsv)
+0x800cea20	d_multi_mng_inc_enemy_down	symbol dMultiMng_c::incEnemyDown( int ) (phase1-name-table.tsv)
+0x800cea70	d_multi_mng_set_battle_coin	symbol dMultiMng_c::setBattleCoin( int, int ) (phase1-name-table.tsv)
+0x800ceb80	d_multi_mng_set_collection_coin	symbol dMultiMng_c::setCollectionCoin( void ) (phase1-name-table.tsv)
+0x80701820	da_nice_boat_c_class_init	symbol daNiceBoat_c_classInit() (phase1-name-table.tsv)
+0x80703a40	da_nice_boat_calc_lamp_angle	symbol daNiceBoat_c::calcLampAngle() (phase1-name-table.tsv)
+0x80703dc0	da_nice_boat_calc_player_on_ride	symbol daNiceBoat_c::calcPlayerOnRide() (phase1-name-table.tsv)
+0x80704630	da_nice_boat_execute_state_wait	symbol daNiceBoat_c::executeState_Wait() (phase1-name-table.tsv)
+0x807046b0	da_nice_boat_execute_state_move	symbol daNiceBoat_c::executeState_Move() (phase1-name-table.tsv)
+0x80704710	da_nice_boat_execute_state_rail_wait	symbol daNiceBoat_c::executeState_RailWait() (phase1-name-table.tsv)
+0x80704790	da_nice_boat_execute_state_rail	symbol daNiceBoat_c::executeState_Rail() (phase1-name-table.tsv)
+0x807074b0	da_obj_center2_execute_state_return_home	symbol daObjCenter2_c::executeState_ReturnHome() (phase1-name-table.tsv)
+0x80707620	da_obj_center2_execute_state_go_aim	symbol daObjCenter2_c::executeState_GoAim() (phase1-name-table.tsv)
+0x80707800	da_obj_center2_execute_state_move	symbol daObjCenter2_c::executeState_Move() (phase1-name-table.tsv)
+0x80045ef0	da_obj_spin_child_base_do_delete	symbol daObjSpinChildBase_c::doDelete( void ) (phase1-name-table.tsv)
+0x800145f0	d_panel_obj_list_destruct	symbol dPanelObjList_c::__dt( void ) (phase1-name-table.tsv)
+0x80014640	d_panel_obj_list_is_change	symbol dPanelObjList_c::isChange( void ) const (phase1-name-table.tsv)
+0x800146b0	d_panel_obj_list_set_pos	symbol dPanelObjList_c::setPos( float, float, float ) (phase1-name-table.tsv)
+0x800146f0	d_panel_obj_list_set_scale_angle	symbol dPanelObjList_c::setScaleAngle( float, short ) (phase1-name-table.tsv)
+0x80014710	d_panel_obj_list_get_scale	symbol dPanelObjList_c::getScale( void ) const (phase1-name-table.tsv)
+0x80014750	d_panel_obj_list_get_angle_f	symbol dPanelObjList_c::getAngleF( void ) const (phase1-name-table.tsv)
+0x800147a0	d_panel_obj_list_get_angle_s	symbol dPanelObjList_c::getAngleS( void ) const (phase1-name-table.tsv)
+0x800147e0	d_panel_obj_list_get_parts	symbol dPanelObjList_c::getParts( void ) const (phase1-name-table.tsv)
+0x80014630	d_panel_obj_list_get_value	symbol dPanelObjList_c::getValue( void ) const (phase1-name-table.tsv)
+0x80014670	d_panel_obj_list_get_pos_x	symbol dPanelObjList_c::getPosX( void ) const (phase1-name-table.tsv)
+0x80014680	d_panel_obj_list_get_pos_y	symbol dPanelObjList_c::getPosY( void ) const (phase1-name-table.tsv)
+0x80014690	d_panel_obj_list_get_pos_z	symbol dPanelObjList_c::getPosZ( void ) const (phase1-name-table.tsv)
+0x800146c0	d_panel_obj_list_get_type	symbol dPanelObjList_c::getType( void ) const (phase1-name-table.tsv)
+0x80014820	d_panel_obj_mgr_add_panel_obj_list	symbol dPanelObjMgr_c::addPanelObjList( dPanelObjList_c* ) (phase1-name-table.tsv)
+0x80014860	d_panel_obj_mgr_remove_panel_obj_list	symbol dPanelObjMgr_c::removePanelObjList( dPanelObjList_c* ) (phase1-name-table.tsv)
+0x800148b0	d_panel_obj_mgr_remove_all_panel_obj_list	symbol dPanelObjMgr_c::removeAllPanelObjList( void ) (phase1-name-table.tsv)
+0x80014910	d_panel_obj_mgr_destruct	symbol dPanelObjMgr_c::__dt( void ) (phase1-name-table.tsv)
+0x800148f0	d_panel_obj_mgr_construct	symbol dPanelObjMgr_c::__ct( void ) (phase1-name-table.tsv)
+0x807205d0	da_peach_castle_sequence_mgr_c_class_init	symbol daPeachCastleSequenceMgr_c_classInit() (phase1-name-table.tsv)
+0x80720600	da_peach_castle_sequence_mgr_obj_c_class_init	symbol daPeachCastleSequenceMgrObj_c_classInit() (phase1-name-table.tsv)
+0x80720720	da_peach_castle_sequence_mgr_obj_construct	symbol daPeachCastleSequenceMgrObj_c::daPeachCastleSequenceMgrObj_c() (phase1-name-table.tsv)
+0x80720a90	da_peach_castle_sequence_mgr_obj_execute_state_wait	symbol daPeachCastleSequenceMgrObj_c::executeState_Wait() (phase1-name-table.tsv)
+0x800d90c0	d_rail_get_rail_info_p	symbol dRail_c::getRailInfoP( unsigned char ) (phase1-name-table.tsv)
+0x8000f460	d_rail_scn_group_construct	symbol dRailScnGroup_c::__ct( mAllocator_c*, nw4r::g3d::ScnObj**, unsigned long ) (phase1-name-table.tsv)
+0x8000f4b0	d_rail_scn_group_construct_f4b0	symbol dRailScnGroup_c::Construct( mAllocator_c*, unsigned long*, unsigned long, int ) (phase1-name-table.tsv)
+0x8000f570	d_rail_scn_group_g3d_proc	symbol dRailScnGroup_c::G3dProc( unsigned long, unsigned long, void* ) (phase1-name-table.tsv)
+0x80728260	da_remo_door_c_class_init	symbol daRemoDoor_c_classInit() (phase1-name-table.tsv)
+0x80728550	da_remo_door_execute_state_open_ready	symbol daRemoDoor_c::executeState_OpenReady() (phase1-name-table.tsv)
+0x807285d0	da_remo_door_initialize_state_open	symbol daRemoDoor_c::initializeState_Open() (phase1-name-table.tsv)
+0x80728630	da_remo_door_execute_state_open	symbol daRemoDoor_c::executeState_Open() (phase1-name-table.tsv)
+0x807286e0	da_remo_door_finalize_state_close	symbol daRemoDoor_c::finalizeState_Close() (phase1-name-table.tsv)
+0x80729fb0	da_remo_slide_door_c_class_init	symbol daRemoSlideDoor_c_classInit() (phase1-name-table.tsv)
+0x8072a270	da_remo_slide_door_execute_state_open_ready	symbol daRemoSlideDoor_c::executeState_OpenReady() (phase1-name-table.tsv)
+0x8072a310	da_remo_slide_door_execute_state_open	symbol daRemoSlideDoor_c::executeState_Open() (phase1-name-table.tsv)
+0x8072a3e0	da_remo_slide_door_execute_state_close	symbol daRemoSlideDoor_c::executeState_Close() (phase1-name-table.tsv)
+0x8072c330	da_rot_barnar_execute_state_move	symbol daRotBarnar_c::executeState_Move() (phase1-name-table.tsv)
+0x8072dc00	da_rot_cannon_c_class_init	symbol daRotCannon_c_classInit() (phase1-name-table.tsv)
+0x8072ebc0	da_rot_cannon_execute_state_rotation_wait	symbol daRotCannon_c::executeState_RotationWait() (phase1-name-table.tsv)
+0x8072ec80	da_rot_cannon_execute_state_rotation_move	symbol daRotCannon_c::executeState_RotationMove() (phase1-name-table.tsv)
+0x8072ed30	da_rot_cannon_execute_state_return_rotation_move	symbol daRotCannon_c::executeState_ReturnRotationMove() (phase1-name-table.tsv)
+0x80062260	da_rot_objs_base_obj_bg_data_t_destruct	symbol daRotObjsBase_c::obj_bg_data_t::__dt( void ) (phase1-name-table.tsv)
+0x800622a0	da_rot_objs_base_destruct	symbol daRotObjsBase_c::__dt( void ) (phase1-name-table.tsv)
+0x80062320	da_rot_objs_base_search_parent_center_a	symbol daRotObjsBase_c::searchParent_centerA( unsigned int ) (phase1-name-table.tsv)
+0x80062380	da_rot_objs_base_search_parent_center_b	symbol daRotObjsBase_c::searchParent_centerB( unsigned int ) (phase1-name-table.tsv)
+0x800623e0	da_rot_objs_base_search_parent	symbol daRotObjsBase_c::searchParent( unsigned int ) (phase1-name-table.tsv)
+0x80062420	da_rot_objs_base_set_parent_info	symbol daRotObjsBase_c::setParentInfo( const dActor_c* ) (phase1-name-table.tsv)
+0x80062450	da_rot_objs_base_rotation_move	symbol daRotObjsBase_c::rotation_move( const dActor_c* ) (phase1-name-table.tsv)
+0x80062520	da_rot_objs_base_set_parent_info_2520	symbol daRotObjsBase_c::setParentInfo( unsigned int ) (phase1-name-table.tsv)
+0x800625a0	da_rot_objs_base_rotation_move_25a0	symbol daRotObjsBase_c::rotation_move( void ) (phase1-name-table.tsv)
+0x80062610	da_rot_objs_base_create	symbol daRotObjsBase_c::create( void ) (phase1-name-table.tsv)
+0x80062b60	s_f_state_id_c_da_rot_objs_base_c_dt	symbol sFStateID_c<daRotObjsBase_c>::__dt( void ) (phase1-name-table.tsv)
+0x80062bc0	s_f_state_virtual_id_c_da_rot_objs_base_c_dt	symbol sFStateVirtualID_c<daRotObjsBase_c>::__dt( void ) (phase1-name-table.tsv)
+0x80062d00	s_f_state_virtual_id_c_da_rot_objs_base_c_super_id	symbol sFStateVirtualID_c<daRotObjsBase_c>::superID( void ) const (phase1-name-table.tsv)
+0x80062de0	s_f_state_id_c_da_rot_objs_base_c_is_same_name	symbol sFStateID_c<daRotObjsBase_c>::isSameName( const char* ) const (phase1-name-table.tsv)
+0x80062ea0	s_f_state_id_c_da_rot_objs_base_c_execute_state	symbol sFStateID_c<daRotObjsBase_c>::executeState( daRotObjsBase_c& ) const (phase1-name-table.tsv)
+0x80062ed0	s_f_state_id_c_da_rot_objs_base_c_finalize_state	symbol sFStateID_c<daRotObjsBase_c>::finalizeState( daRotObjsBase_c& ) const (phase1-name-table.tsv)
+0x807327d0	da_rotarion_ghost_parent_c_class_init	symbol daRotarionGhostParent_c_classInit() (phase1-name-table.tsv)
+0x80732c80	da_rotarion_ghost_parent_execute_state_rotetion_small_wait	symbol daRotarionGhostParent_c::executeState_RotetionSmallWait() (phase1-name-table.tsv)
+0x80732d00	da_rotarion_ghost_parent_execute_state_rotetion_big_zoom	symbol daRotarionGhostParent_c::executeState_RotetionBigZoom() (phase1-name-table.tsv)
+0x80732da0	da_rotarion_ghost_parent_execute_state_rotetion_big_wait	symbol daRotarionGhostParent_c::executeState_RotetionBigWait() (phase1-name-table.tsv)
+0x80732e20	da_rotarion_ghost_parent_execute_state_rotetion_small_zoom	symbol daRotarionGhostParent_c::executeState_RotetionSmallZoom() (phase1-name-table.tsv)
+0x807333c0	da_ship_cannon_c_class_init	symbol daShipCannon_c_classInit() (phase1-name-table.tsv)
+0x80734170	da_ship_cannon_execute_state_rotation_wait	symbol daShipCannon_c::executeState_RotationWait() (phase1-name-table.tsv)
+0x80734240	da_ship_cannon_execute_state_rotation_move	symbol daShipCannon_c::executeState_RotationMove() (phase1-name-table.tsv)
+0x80734340	da_ship_cannon_execute_state_return_rotation_move	symbol daShipCannon_c::executeState_ReturnRotationMove() (phase1-name-table.tsv)
+0x80734950	da_ship_gear_c_class_init	symbol daShipGear_c_classInit() (phase1-name-table.tsv)
+0x80734d00	da_ship_gear_set_ride_on	symbol daShipGear_c::setRideOn( dActor_c* actor ) (phase1-name-table.tsv)
+0x80734e30	da_ship_gear_execute_ride	symbol daShipGear_c::executeRide() (phase1-name-table.tsv)
+0x807352c0	da_ship_window_c_class_init	symbol daShipWindow_c_classInit() (phase1-name-table.tsv)
+0x80046070	da_spin_child_base_destruct	symbol daSpinChildBase_c::__dt( void ) (phase1-name-table.tsv)
+0x80063820	da_spin_child_base_search_parent	symbol daSpinChildBase_c::searchParent( unsigned int ) (phase1-name-table.tsv)
+0x80063880	da_spin_child_base_set_parent_info	symbol daSpinChildBase_c::setParentInfo( dActor_c* ) (phase1-name-table.tsv)
+0x80063890	da_spin_child_base_move_with_parent	symbol daSpinChildBase_c::move_with_parent( dActor_c* ) (phase1-name-table.tsv)
+0x80063900	da_spin_child_base_move_with_parent_3900	symbol daSpinChildBase_c::move_with_parent( void ) (phase1-name-table.tsv)
+0x80063960	da_spin_child_base_set_parent_info_3960	symbol daSpinChildBase_c::setParentInfo( unsigned int ) (phase1-name-table.tsv)
+0x80063ac0	da_spin_child_base_execute	symbol daSpinChildBase_c::execute( void ) (phase1-name-table.tsv)
+0x80063e00	s_f_state_id_c_da_spin_child_base_c_dt	symbol sFStateID_c<daSpinChildBase_c>::__dt( void ) (phase1-name-table.tsv)
+0x80063f20	s_f_state_id_c_da_spin_child_base_c_execute_state	symbol sFStateID_c<daSpinChildBase_c>::executeState( daSpinChildBase_c& ) const (phase1-name-table.tsv)
+0x80063f50	s_f_state_id_c_da_spin_child_base_c_finalize_state	symbol sFStateID_c<daSpinChildBase_c>::finalizeState( daSpinChildBase_c& ) const (phase1-name-table.tsv)
+0x8073cc40	da_strong_box_c_class_init	symbol daStrongBox_c_classInit() (phase1-name-table.tsv)
+0x8073db80	da_strong_box_execute_state_coin_wait	symbol daStrongBox_c::executeState_CoinWait() (phase1-name-table.tsv)
+0x8073dc50	da_strong_box_execute_state_appear_wait	symbol daStrongBox_c::executeState_AppearWait() (phase1-name-table.tsv)
+0x8073de60	da_strong_box_initialize_state_open	symbol daStrongBox_c::initializeState_Open() (phase1-name-table.tsv)
+0x8073ded0	da_strong_box_execute_state_open	symbol daStrongBox_c::executeState_Open() (phase1-name-table.tsv)
+0x8073dfe0	da_strong_box_initialize_state_kinopio_appear	symbol daStrongBox_c::initializeState_KinopioAppear() (phase1-name-table.tsv)
+0x8073e080	da_strong_box_execute_state_kinopio_appear	symbol daStrongBox_c::executeState_KinopioAppear() (phase1-name-table.tsv)
+0x8073e130	da_strong_box_execute_state_item_appear	symbol daStrongBox_c::executeState_ItemAppear() (phase1-name-table.tsv)
+0x8073e280	da_strong_box_execute_state_item_up	symbol daStrongBox_c::executeState_ItemUp() (phase1-name-table.tsv)
+0x8073e360	da_strong_box_execute_state_stop_wait	symbol daStrongBox_c::executeState_StopWait() (phase1-name-table.tsv)
+0x800cd0d0	d_swing_light_mask_destruct	symbol dSwingLightMask_c::__dt( void ) (phase1-name-table.tsv)
+0x80740a60	da_tarzan_ivy_node_callback_timing_b	symbol daTarzanIvy_c::nodeCallback_c::timingB(u32, nw4r::g3d::WorldMtxManip*, nw4r::g3d::ResMdl) (phase1-name-table.tsv)
+0x80740c70	da_tarzan_ivy_init_plr_info2	symbol daTarzanIvy_c::initPlrInfo2( plrInfo2_s* pi2 ) (phase1-name-table.tsv)
+0x80740c90	da_tarzan_ivy_execute_plr_info	symbol daTarzanIvy_c::executePlrInfo( plrInfo2_s* pi2 ) (phase1-name-table.tsv)
+0x80740f20	da_tarzan_ivy_get_high_flt	symbol daTarzanIvy_c::getHighFlt() (phase1-name-table.tsv)
+0x80741010	da_tarzan_ivy_fun_808_ae690	symbol daTarzanIvy_c::FUN_808AE690() (phase1-name-table.tsv)
+0x80741910	da_tarzan_ivy_fun_808_aef90	symbol daTarzanIvy_c::FUN_808AEF90() (phase1-name-table.tsv)
+0x800cb8a0	tex_mask_cave_load_material	symbol texMaskCave_c::loadMaterial( void ) (phase1-name-table.tsv)
+0x800cbae0	tex_mask_cave_color_load_material	symbol texMaskCaveColor_c::loadMaterial( void ) (phase1-name-table.tsv)
+0x800cbd20	tex_mask_dark_load_material	symbol texMaskDark_c::loadMaterial( void ) (phase1-name-table.tsv)
+0x807435a0	da_torchi_light_c_class_init	symbol daTorchiLight_c_classInit() (phase1-name-table.tsv)
+0x80743ba0	da_torchi_light_execute_state_still	symbol daTorchiLight_c::executeState_Still() (phase1-name-table.tsv)
+0x807540e0	da_water_all_rail_c_class_init	symbol daWaterAllRail_c_classInit() (phase1-name-table.tsv)
+0x80754740	da_water_all_rail_execute_state_search_nice_boat	symbol daWaterAllRail_c::executeState_SearchNiceBoat() (phase1-name-table.tsv)
+0x807547d0	da_water_all_rail_execute_state_rail_move	symbol daWaterAllRail_c::executeState_RailMove() (phase1-name-table.tsv)
+0x80754870	da_water_all_rail_execute_state_rail_end	symbol daWaterAllRail_c::executeState_RailEnd() (phase1-name-table.tsv)
+0x80750bf0	da_water_bubble_cannon_c_class_init	symbol daWaterBubbleCannon_c_classInit() (phase1-name-table.tsv)
+0x80750ea0	da_water_bubble_cannon_execute_state_search_id	symbol daWaterBubbleCannon_c::executeState_SearchID() (phase1-name-table.tsv)
+0x80750f20	da_water_bubble_cannon_execute_state_parent_move	symbol daWaterBubbleCannon_c::executeState_ParentMove() (phase1-name-table.tsv)
+0x80751460	da_water_bubble_parent_c_class_init	symbol daWaterBubbleParent_c_classInit() (phase1-name-table.tsv)
+0x80752100	da_water_move_c_class_init	symbol daWaterMove_c_classInit() (phase1-name-table.tsv)
+0x80752ca0	da_water_move_execute_state_udmove	symbol daWaterMove_c::executeState_Udmove() (phase1-name-table.tsv)
+0x80752d10	da_water_move_execute_state_lrmove	symbol daWaterMove_c::executeState_Lrmove() (phase1-name-table.tsv)
+0x807531d0	da_water_xinfinit_move_c_class_init	symbol daWaterXinfinitMove_c_classInit() (phase1-name-table.tsv)
+0x807538e0	da_water_xinfinit_move_execute_state_switch_wait	symbol daWaterXinfinitMove_c::executeState_SwitchWait() (phase1-name-table.tsv)
+0x807539e0	da_water_xinfinit_move_execute_state_switch_move	symbol daWaterXinfinitMove_c::executeState_SwitchMove() (phase1-name-table.tsv)
+0x80753b20	da_water_xinfinit_move_execute_state_move	symbol daWaterXinfinitMove_c::executeState_Move() (phase1-name-table.tsv)
+0x8001b3a0	d_wipe_circle_construct	symbol dWipeCircle_c::__ct( nw4r::ut::Color, mFaderBase_c::EStatus ) (phase1-name-table.tsv)
+0x8001b470	d_wipe_circle_create_layout	symbol dWipeCircle_c::createLayout( void ) (phase1-name-table.tsv)
+0x8001b580	d_wipe_circle_calc	symbol dWipeCircle_c::calc( void ) (phase1-name-table.tsv)
+0x8001b620	d_wipe_circle_center_pos_set	symbol dWipeCircle_c::CenterPosSet( void ) (phase1-name-table.tsv)
+0x8001b920	d_wipe_circle_anime_end_check	symbol dWipeCircle_c::AnimeEndCheck( void ) (phase1-name-table.tsv)
+0x8001ba20	d_wipe_circle_set_status	symbol dWipeCircle_c::setStatus( mFaderBase_c::EStatus ) (phase1-name-table.tsv)
+0x8001bb90	d_wipe_dokan_construct	symbol dWipeDokan_c::__ct( nw4r::ut::Color, mFaderBase_c::EStatus ) (phase1-name-table.tsv)
+0x8001bc60	d_wipe_dokan_create_layout	symbol dWipeDokan_c::createLayout( void ) (phase1-name-table.tsv)
+0x8001bf20	d_wipe_dokan_mu_ki_decision	symbol dWipeDokan_c::MuKiDecision( void ) (phase1-name-table.tsv)
+0x8001c170	d_wipe_kuppa_construct	symbol dWipeKuppa_c::__ct( nw4r::ut::Color, mFaderBase_c::EStatus ) (phase1-name-table.tsv)
+0x8001c240	d_wipe_kuppa_create_layout	symbol dWipeKuppa_c::createLayout( void ) (phase1-name-table.tsv)
+0x8001c690	d_wipe_mario_construct	symbol dWipeMario_c::__ct( nw4r::ut::Color, mFaderBase_c::EStatus ) (phase1-name-table.tsv)
+0x8001c760	d_wipe_mario_create_layout	symbol dWipeMario_c::createLayout( void ) (phase1-name-table.tsv)
+0x80754e30	da_wire_circle_c_class_init	symbol daWireCircle_c_classInit() (phase1-name-table.tsv)
+0x80755520	da_wire_foothold_c_class_init	symbol daWireFoothold_c_classInit() (phase1-name-table.tsv)
+0x80755950	da_wire_move_c_class_init	symbol daWireMove_c_classInit() (phase1-name-table.tsv)
+0x807560d0	da_wire_move_execute_state_udmove	symbol daWireMove_c::executeState_Udmove() (phase1-name-table.tsv)
+0x80756160	da_wire_move_execute_state_lrmove	symbol daWireMove_c::executeState_Lrmove() (phase1-name-table.tsv)
+0x80756700	da_wire_remocon_c_class_init	symbol daWireRemocon_c_classInit() (phase1-name-table.tsv)
+0x80757320	da_wire_remocon_execute_state_move	symbol daWireRemocon_c::executeState_Move() (phase1-name-table.tsv)
+0x807a2530	da_yogan_intermittent_initialize_state_appear	symbol daYoganIntermittent_c::initializeState_Appear() (phase1-name-table.tsv)
+0x807a25a0	da_yogan_intermittent_execute_state_appear	symbol daYoganIntermittent_c::executeState_Appear() (phase1-name-table.tsv)
+0x807a2630	da_yogan_intermittent_initialize_state_wait	symbol daYoganIntermittent_c::initializeState_Wait() (phase1-name-table.tsv)
+0x807a26a0	da_yogan_intermittent_execute_state_wait	symbol daYoganIntermittent_c::executeState_Wait() (phase1-name-table.tsv)
+0x807a2730	da_yogan_intermittent_initialize_state_splush_begin	symbol daYoganIntermittent_c::initializeState_SplushBegin() (phase1-name-table.tsv)
+0x807a27d0	da_yogan_intermittent_execute_state_splush_begin	symbol daYoganIntermittent_c::executeState_SplushBegin() (phase1-name-table.tsv)
+0x807a28b0	da_yogan_intermittent_execute_state_splush_ready	symbol daYoganIntermittent_c::executeState_SplushReady() (phase1-name-table.tsv)
+0x807a2ac0	da_yogan_intermittent_execute_state_splush_mid	symbol daYoganIntermittent_c::executeState_SplushMid() (phase1-name-table.tsv)
+0x807a2ca0	da_yogan_intermittent_execute_state_splush	symbol daYoganIntermittent_c::executeState_Splush() (phase1-name-table.tsv)
+0x807a2ee0	da_yogan_intermittent_execute_state_splush_end	symbol daYoganIntermittent_c::executeState_SplushEnd() (phase1-name-table.tsv)
+0x8007bd40	calculate_scroll_bounds_fit_scales	symbol calculateScrollBoundsFitScales (phase1-name-table.tsv)
+0x80085e80	randomise_normal_terrain	symbol randomiseNormalTerrain( TilemapClass*, BGRender*, int ) (phase1-name-table.tsv)
+0x80085ff0	randomise_sub_terrain	symbol randomiseSubTerrain( TilemapClass*, BGRender*, int ) (phase1-name-table.tsv)
+0x80086a60	randomise_pa2_kori	symbol randomisePa2Kori( TilemapClass*, BGRender*, int ) (phase1-name-table.tsv)
+0x80089ed0	_sinit_d_capture_mng_cpp	symbol __sinit_\d_capture_mng_cpp (phase1-name-table.tsv)
+0x8008bbd0	draw_shadow_mdl	symbol drawShadowMdl( nw4r::g3d::ScnObj*, void* ) (phase1-name-table.tsv)
+0x80097170	do_stuff_and_mark_dead	symbol DoStuffAndMarkDead (phase1-name-table.tsv)
+0x800980b0	s_state_state_mgr_c_d_actor_multi_state_c_s_f_state_mgr_c_s_state_method_usr_fi_c_s_state_method_usr_fi_c_finalize_state	symbol sStateStateMgr_c<dActorMultiState_c, sFStateMgr_c, sStateMethodUsr_FI_c, sStateMethodUsr_FI_c>::finalizeState( void ) (phase1-name-table.tsv)
+0x80098350	const_s_state_id_if_c_base_id_demo_wait_s_state_id_c_	symbol const sStateIDIf_c& baseID_DemoWait<sStateID_c>( void ) (phase1-name-table.tsv)
+0x80098360	const_s_state_id_if_c_base_id_die_fumi_s_state_id_c_	symbol const sStateIDIf_c& baseID_DieFumi<sStateID_c>( void ) (phase1-name-table.tsv)
+0x80098370	const_s_state_id_if_c_base_id_die_fire_s_state_id_c_	symbol const sStateIDIf_c& baseID_DieFire<sStateID_c>( void ) (phase1-name-table.tsv)
+0x80098380	const_s_state_id_if_c_base_id_die_slide_s_state_id_c_	symbol const sStateIDIf_c& baseID_DieSlide<sStateID_c>( void ) (phase1-name-table.tsv)
+0x80098390	const_s_state_id_if_c_base_id_die_shell_s_state_id_c_	symbol const sStateIDIf_c& baseID_DieShell<sStateID_c>( void ) (phase1-name-table.tsv)
+0x800983a0	const_s_state_id_if_c_base_id_die_star_s_state_id_c_	symbol const sStateIDIf_c& baseID_DieStar<sStateID_c>( void ) (phase1-name-table.tsv)
+0x800983b0	const_s_state_id_if_c_base_id_die_quake_s_state_id_c_	symbol const sStateIDIf_c& baseID_DieQuake<sStateID_c>( void ) (phase1-name-table.tsv)
+0x8009a320	_sinit_d_enemy_boss_cpp	symbol __sinit_\d_enemy_boss_cpp (phase1-name-table.tsv)
+0x8009aca0	const_s_state_id_if_c_base_id_demo_awake_s_state_id_c_	symbol const sStateIDIf_c& baseID_DemoAwake<sStateID_c>( void ) (phase1-name-table.tsv)
+0x8009acb0	const_s_state_id_if_c_base_id_move_s_state_id_c_	symbol const sStateIDIf_c& baseID_Move<sStateID_c>( void ) (phase1-name-table.tsv)
+0x8009acc0	const_s_state_id_if_c_base_id_default_hit_rot_s_state_id_c_	symbol const sStateIDIf_c& baseID_DefaultHitRot<sStateID_c>( void ) (phase1-name-table.tsv)
+0x8009acd0	const_s_state_id_if_c_base_id_fumi_hit_rot_s_state_id_c_	symbol const sStateIDIf_c& baseID_FumiHitRot<sStateID_c>( void ) (phase1-name-table.tsv)
+0x8009ace0	const_s_state_id_if_c_base_id_fumi_hit_rot_damp_s_state_id_c_	symbol const sStateIDIf_c& baseID_FumiHitRotDamp<sStateID_c>( void ) (phase1-name-table.tsv)
+0x8009acf0	const_s_state_id_if_c_base_id_fumi_hit_rot_end_s_state_id_c_	symbol const sStateIDIf_c& baseID_FumiHitRotEnd<sStateID_c>( void ) (phase1-name-table.tsv)
+0x8009ad00	const_s_state_id_if_c_base_id_fire_s_state_id_c_	symbol const sStateIDIf_c& baseID_Fire<sStateID_c>( void ) (phase1-name-table.tsv)
+0x8009ad10	const_s_state_id_if_c_base_id_stoop_s_state_id_c_	symbol const sStateIDIf_c& baseID_Stoop<sStateID_c>( void ) (phase1-name-table.tsv)
+0x8009ad20	const_s_state_id_if_c_base_id_die_fall_s_state_id_c_	symbol const sStateIDIf_c& baseID_DieFall<sStateID_c>( void ) (phase1-name-table.tsv)
+0x8009dd60	_sinit_d_enemy_boss_koopa_jr_base_cpp	symbol __sinit_\d_enemy_boss_koopa_jr_base_cpp (phase1-name-table.tsv)
+0x8009e730	const_s_state_id_if_c_base_id_die_fumi_d_en_boss_c_	symbol const sStateIDIf_c& baseID_DieFumi<dEnBoss_c>( void ) (phase1-name-table.tsv)
+0x8009e740	const_s_state_id_if_c_base_id_demo_wait_d_en_boss_c_	symbol const sStateIDIf_c& baseID_DemoWait<dEnBoss_c>( void ) (phase1-name-table.tsv)
+0x8009eaf0	const_s_state_id_if_c_base_id_carry_s_state_id_c_	symbol const sStateIDIf_c& baseID_Carry<sStateID_c>( void ) (phase1-name-table.tsv)
+0x8009eb00	const_s_state_id_if_c_base_id_throw_s_state_id_c_	symbol const sStateIDIf_c& baseID_Throw<sStateID_c>( void ) (phase1-name-table.tsv)
+0x8009f7c0	const_s_state_id_if_c_base_id_die_fumi_s_state_id_c__f7c0	symbol const sStateIDIf_c& baseID_DieFumi<sStateID_c>( void ) (phase1-name-table.tsv)
+0x8009f7d0	const_s_state_id_if_c_base_id_die_fall_s_state_id_c__f7d0	symbol const sStateIDIf_c& baseID_DieFall<sStateID_c>( void ) (phase1-name-table.tsv)
+0x8009f7e0	const_s_state_id_if_c_base_id_die_big_fall_s_state_id_c_	symbol const sStateIDIf_c& baseID_DieBigFall<sStateID_c>( void ) (phase1-name-table.tsv)
+0x8009f7f0	const_s_state_id_if_c_base_id_die_smoke_s_state_id_c_	symbol const sStateIDIf_c& baseID_DieSmoke<sStateID_c>( void ) (phase1-name-table.tsv)
+0x8009f800	const_s_state_id_if_c_base_id_die_ice_vanish_s_state_id_c_	symbol const sStateIDIf_c& baseID_DieIceVanish<sStateID_c>( void ) (phase1-name-table.tsv)
+0x8009f810	const_s_state_id_if_c_base_id_die_yoshi_fumi_s_state_id_c_	symbol const sStateIDIf_c& baseID_DieYoshiFumi<sStateID_c>( void ) (phase1-name-table.tsv)
+0x8009f820	const_s_state_id_if_c_base_id_die_goal_s_state_id_c_	symbol const sStateIDIf_c& baseID_DieGoal<sStateID_c>( void ) (phase1-name-table.tsv)
+0x8009f830	const_s_state_id_if_c_base_id_die_other_s_state_id_c_	symbol const sStateIDIf_c& baseID_DieOther<sStateID_c>( void ) (phase1-name-table.tsv)
+0x800a2b70	const_s_state_id_if_c_base_id_demo_wait_s_state_id_c__2b70	symbol const sStateIDIf_c& baseID_DemoWait<sStateID_c>( void ) (phase1-name-table.tsv)
+0x800a2b80	const_s_state_id_if_c_base_id_demo_awake_s_state_id_c__2b80	symbol const sStateIDIf_c& baseID_DemoAwake<sStateID_c>( void ) (phase1-name-table.tsv)
+0x800a2b90	const_s_state_id_if_c_base_id_move_s_state_id_c__2b90	symbol const sStateIDIf_c& baseID_Move<sStateID_c>( void ) (phase1-name-table.tsv)
+0x800a2ba0	const_s_state_id_if_c_base_id_damaged_s_state_id_c_	symbol const sStateIDIf_c& baseID_Damaged<sStateID_c>( void ) (phase1-name-table.tsv)
+0x800a2bb0	const_s_state_id_if_c_base_id_fumi_hit_s_state_id_c_	symbol const sStateIDIf_c& baseID_FumiHit<sStateID_c>( void ) (phase1-name-table.tsv)
+0x800a2bc0	const_s_state_id_if_c_base_id_fire_ready_s_state_id_c_	symbol const sStateIDIf_c& baseID_FireReady<sStateID_c>( void ) (phase1-name-table.tsv)
+0x800a2bd0	const_s_state_id_if_c_base_id_fire_s_state_id_c__2bd0	symbol const sStateIDIf_c& baseID_Fire<sStateID_c>( void ) (phase1-name-table.tsv)
+0x800a2be0	const_s_state_id_if_c_base_id_die_fall_s_state_id_c__2be0	symbol const sStateIDIf_c& baseID_DieFall<sStateID_c>( void ) (phase1-name-table.tsv)
+0x800a7da0	const_s_state_id_if_c_base_id_ice_s_state_id_c_	symbol const sStateIDIf_c& baseID_Ice<sStateID_c>( void ) (phase1-name-table.tsv)
+0x800a7db0	const_s_state_id_if_c_base_id_hit_spin_s_state_id_c_	symbol const sStateIDIf_c& baseID_HitSpin<sStateID_c>( void ) (phase1-name-table.tsv)
+0x800a7dc0	const_s_state_id_if_c_base_id_eat_in_s_state_id_c_	symbol const sStateIDIf_c& baseID_EatIn<sStateID_c>( void ) (phase1-name-table.tsv)
+0x800a7dd0	const_s_state_id_if_c_base_id_eat_now_s_state_id_c_	symbol const sStateIDIf_c& baseID_EatNow<sStateID_c>( void ) (phase1-name-table.tsv)
+0x800a7de0	const_s_state_id_if_c_base_id_eat_out_s_state_id_c_	symbol const sStateIDIf_c& baseID_EatOut<sStateID_c>( void ) (phase1-name-table.tsv)
+0x800a8710	const_s_state_id_if_c_base_id_jump_st_s_state_id_c_	symbol const sStateIDIf_c& baseID_Jump_St<sStateID_c>( void ) (phase1-name-table.tsv)
+0x800a8720	const_s_state_id_if_c_base_id_jump_s_state_id_c_	symbol const sStateIDIf_c& baseID_Jump<sStateID_c>( void ) (phase1-name-table.tsv)
+0x800a8730	const_s_state_id_if_c_base_id_big_jump_st_s_state_id_c_	symbol const sStateIDIf_c& baseID_BigJump_St<sStateID_c>( void ) (phase1-name-table.tsv)
+0x800a8740	const_s_state_id_if_c_base_id_big_jump_s_state_id_c_	symbol const sStateIDIf_c& baseID_BigJump<sStateID_c>( void ) (phase1-name-table.tsv)
+0x800a8750	const_s_state_id_if_c_base_id_land_on_s_state_id_c_	symbol const sStateIDIf_c& baseID_LandOn<sStateID_c>( void ) (phase1-name-table.tsv)
+0x800a8760	const_s_state_id_if_c_base_id_attack_ready_s_state_id_c_	symbol const sStateIDIf_c& baseID_AttackReady<sStateID_c>( void ) (phase1-name-table.tsv)
+0x800a8770	const_s_state_id_if_c_base_id_attack_begin_s_state_id_c_	symbol const sStateIDIf_c& baseID_AttackBegin<sStateID_c>( void ) (phase1-name-table.tsv)
+0x800a8780	const_s_state_id_if_c_base_id_attack_search_s_state_id_c_	symbol const sStateIDIf_c& baseID_AttackSearch<sStateID_c>( void ) (phase1-name-table.tsv)
+0x800a8790	const_s_state_id_if_c_base_id_attack_s_state_id_c_	symbol const sStateIDIf_c& baseID_Attack<sStateID_c>( void ) (phase1-name-table.tsv)
+0x800a87a0	const_s_state_id_if_c_base_id_attack_end_s_state_id_c_	symbol const sStateIDIf_c& baseID_AttackEnd<sStateID_c>( void ) (phase1-name-table.tsv)
+0x800a87b0	const_s_state_id_if_c_base_id_fumi_hit_s_state_id_c__87b0	symbol const sStateIDIf_c& baseID_FumiHit<sStateID_c>( void ) (phase1-name-table.tsv)
+0x800a87c0	const_s_state_id_if_c_base_id_fire_hit_s_state_id_c_	symbol const sStateIDIf_c& baseID_FireHit<sStateID_c>( void ) (phase1-name-table.tsv)
+0x800a87d0	const_s_state_id_if_c_base_id_star_hit_s_state_id_c_	symbol const sStateIDIf_c& baseID_StarHit<sStateID_c>( void ) (phase1-name-table.tsv)
+0x800a87e0	const_s_state_id_if_c_base_id_slide_hit_s_state_id_c_	symbol const sStateIDIf_c& baseID_SlideHit<sStateID_c>( void ) (phase1-name-table.tsv)
+0x800a87f0	const_s_state_id_if_c_base_id_quake_hit_s_state_id_c_	symbol const sStateIDIf_c& baseID_QuakeHit<sStateID_c>( void ) (phase1-name-table.tsv)
+0x800a8800	const_s_state_id_if_c_base_id_shell_hit_s_state_id_c_	symbol const sStateIDIf_c& baseID_ShellHit<sStateID_c>( void ) (phase1-name-table.tsv)
+0x800a8810	const_s_state_id_if_c_base_id_shell_atk_st_s_state_id_c_	symbol const sStateIDIf_c& baseID_ShellAtk_St<sStateID_c>( void ) (phase1-name-table.tsv)
+0x800a8820	const_s_state_id_if_c_base_id_shell_atk_s_state_id_c_	symbol const sStateIDIf_c& baseID_ShellAtk<sStateID_c>( void ) (phase1-name-table.tsv)
+0x800a8830	const_s_state_id_if_c_base_id_shell_out_s_state_id_c_	symbol const sStateIDIf_c& baseID_ShellOut<sStateID_c>( void ) (phase1-name-table.tsv)
+0x800a8840	const_s_state_id_if_c_base_id_die_fumi_st_s_state_id_c_	symbol const sStateIDIf_c& baseID_DieFumi_St<sStateID_c>( void ) (phase1-name-table.tsv)
+0x800a8850	const_s_state_id_if_c_base_id_demo_awake_s_state_id_c__8850	symbol const sStateIDIf_c& baseID_DemoAwake<sStateID_c>( void ) (phase1-name-table.tsv)
+0x800a8860	const_s_state_id_if_c_base_id_demo_awake_wait_s_state_id_c_	symbol const sStateIDIf_c& baseID_DemoAwake_Wait<sStateID_c>( void ) (phase1-name-table.tsv)
+0x800a8870	const_s_state_id_if_c_base_id_demo_ikaku_s_state_id_c_	symbol const sStateIDIf_c& baseID_DemoIkaku<sStateID_c>( void ) (phase1-name-table.tsv)
+0x800a8880	const_s_state_id_if_c_base_id_demo_ikaku_wait_s_state_id_c_	symbol const sStateIDIf_c& baseID_DemoIkaku_Wait<sStateID_c>( void ) (phase1-name-table.tsv)
+0x800a8890	const_s_state_id_if_c_base_id_demo_escape_st_s_state_id_c_	symbol const sStateIDIf_c& baseID_DemoEscape_St<sStateID_c>( void ) (phase1-name-table.tsv)
+0x800b04a0	const_s_state_id_if_c_base_id_demo_wait_d_en_boss_c__04a0	symbol const sStateIDIf_c& baseID_DemoWait<dEnBoss_c>( void ) (phase1-name-table.tsv)
+0x800b04b0	const_s_state_id_if_c_base_id_die_shell_d_en_boss_c_	symbol const sStateIDIf_c& baseID_DieShell<dEnBoss_c>( void ) (phase1-name-table.tsv)
+0x800b04c0	const_s_state_id_if_c_base_id_die_fire_d_en_boss_c_	symbol const sStateIDIf_c& baseID_DieFire<dEnBoss_c>( void ) (phase1-name-table.tsv)
+0x800b1610	s_state_mgr_c_dfukidashi_info_c_s_state_method_usr_fi_c_s_f_state_fct_c_s_state_id_chk_c_dt	symbol sStateMgr_c<dfukidashiInfo_c, sStateMethodUsr_FI_c, sFStateFct_c, sStateIDChk_c>::__dt( void ) (phase1-name-table.tsv)
+0x800b1670	s_f_state_mgr_c_dfukidashi_info_c_s_state_method_usr_fi_c_dt	symbol sFStateMgr_c<dfukidashiInfo_c, sStateMethodUsr_FI_c>::__dt( void ) (phase1-name-table.tsv)
+0x800b28f0	_sinit_d_fukidashi_info_cpp	symbol __sinit_\d_fukidashiInfo_cpp (phase1-name-table.tsv)
+0x800ba5e0	_sinit_d_iggy_wan_kusari_cpp	symbol __sinit_\d_iggy_wan_kusari_cpp (phase1-name-table.tsv)
+0x800bbc90	_sinit_d_info_cpp	symbol __sinit_\d_info_cpp (phase1-name-table.tsv)
+0x800c75b0	_sinit_d_line_mng_cpp	symbol __sinit_\d_line_mng_cpp (phase1-name-table.tsv)
+0x8008e6e0	section4b_entry_u16_0a_get	behaviour: Getter: returns the halfword at +0xA of the section-4B entry found by section4b_entry_by_id.
+0x8008c9e0	collision_area_test_all_pairs	behaviour: Nested walk of the collision-area list calling collision_area_overlap on each later pair.
+0x8008cba0	collision_area_pair_00_fwd	behaviour: alias of shape-0/shape-0 pair resolver; body is one call; table 0x80310DB0 slot 0.
+0x8008cda0	collision_area_pair_11_fwd	behaviour: alias of shape-1/shape-1 pair resolver; body is one call; table 0x80310DB0 slot 5.
+0x8008cf80	collision_area_pair_01_fwd	behaviour: alias of shape-0/shape-1 box-against-circle resolver; one call; table slots 1 and 4.
+0x8008d450	collision_area_pair_swap_x_fwd	behaviour: argument-swap thunk before x-ordered resolver; body is stage_area_overlap_x(b, a).
+0x8008d8a0	collision_area_pair_swap_y_fwd	behaviour: argument-swap thunk before y-ordered resolver; body is stage_area_overlap_y(b, a).
+0x8008d460	collision_area_pair_x_fwd	behaviour: alias of x-ordered overlap resolver; one call; table slots 2 and 6.
+0x8008d8b0	collision_area_pair_y_fwd	behaviour: alias of y-ordered overlap resolver; one call; table slots 3 and 7.
+0x8008f380	ddyl_slot_release	behaviour: releases a dDyl slot result via virtual slot +0x18 of its holder; body matches.
+0x800944f0	fireball_register_hit_effects	behaviour: is fireball vtable slot 71 (0x80323D40) and registers the two fireball hit effects.
+0x800cd7d0	dbase_is_active	behaviour: slot 1 of base vtable 0x80317918 (dBase_c); normalised getter of the active callee.
+0x800cd800	dbase_set_stage	behaviour: slot 2 of base vtable 0x80317918; tail branch to the base stage setter.
+0x800cd810	dbase_is_finished	behaviour: slot 4 of base vtable 0x80317918; normalised finished getter.
+0x800cd840	dbase_set_mode	behaviour: slot 5 of base vtable 0x80317918; tail branch to the base mode setter.
+0x800cd8e0	dbase_latch_stage	behaviour: slot 8 of base vtable 0x80317918; tail branch to the base stage latch.
+0x800cd9b0	dbase_noop	behaviour: slot 11 of base vtable 0x80317918; empty body.
+0x800cd9d0	dbase_capability_zero	behaviour: slot 20 of base vtable 0x80317918; constant-0 capability getter.
+0x800bbf10	strip_model_reinit	behaviour: is the +0x10 re-init vtable entry of the strip model (kanaami wire mesh); clears blend floats and rebinds the model.
+0x800818d0	bg_unit_heap_size	behaviour: Constant getter returning 0x20F2C; doc says it is the per-BG-unit heap size.
+0x800a8fa0	actor_position_copy_out	behaviour: slot 7 of actor vtable 0x80314534; three stores copy the +0xAC position triple to out.
+0x800a8fc0	actor_noop_vs8	behaviour: empty virtual method at slot 8 of actor vtable 0x80314534 (bare blr).
+0x800a9070	actor_const_anchor_out	behaviour: slot 0 of actor vtable 0x80314534; writes constant anchor {0,0,18} to out.
+0x800aa080	actor_const_64f_get	behaviour: slot 3 of actor vtable 0x80314534; returns constant 64.0f.
+0x800aa4e0	actor_noop_vs2	behaviour: empty virtual method at slot 2 of actor vtable 0x80314534.
+0x800aa530	actor_noop_vs1	behaviour: empty virtual method at slot 1 of actor vtable 0x80314534.
+0x800aa690	actor_const_8192_get	behaviour: slot 19 of actor vtable 0x80314534; returns constant 8192.
+0x800aab70	actor_const_10f_get	behaviour: slot 20 of actor vtable 0x80314534; returns constant 10.0f.
+0x800ab6f0	actor_const_0f_vs15	behaviour: slot 15 of actor vtable 0x80314534; returns constant 0.0f.
+0x800ab7b0	actor_const_0f_vs16	behaviour: slot 16 of actor vtable 0x80314534; returns constant 0.0f.
+0x800adfe0	actor_const_0_vs14	behaviour: slot 14 of actor vtable 0x80314534; returns integer 0.
+0x800ae000	actor_const_0f_vs12	behaviour: slot 12 of actor vtable 0x80314534; returns constant 0.0f.
+0x800ae010	actor_const_0f_vs13	behaviour: slot 13 of actor vtable 0x80314534; returns constant 0.0f.
+0x800aecd0	actor_const_0f_vs11	behaviour: slot 11 of actor vtable 0x80314534; returns constant 0.0f.
+0x800aece0	actor_const_0f_vs10	behaviour: slot 10 of actor vtable 0x80314534; returns constant 0.0f.
+0x800aca30	actor_noop_vs5	behaviour: empty virtual method at slot 5 of actor vtable 0x80314534 (bare blr).
+0x800aca20	actor_noop_vs6	behaviour: empty virtual method at slot 6 of actor vtable 0x80314534 (bare blr).
+0x800aca10	actor_noop_vs9	behaviour: empty virtual method at slot 9 of actor vtable 0x80314534 (bare blr).
+0x800ac760	actor_noop_vs41	behaviour: empty virtual method at slot 41 of actor vtable 0x80314534 (bare blr).
+0x800adff0	actor_noop_vs40	behaviour: empty virtual method at slot 40 of actor vtable 0x80314534 (bare blr).
+0x800ae410	actor_noop_vs32	behaviour: empty virtual method at slot 32 of actor vtable 0x80314534 (bare blr).
+0x800aea90	actor_noop_vs33	behaviour: empty virtual method at slot 33 of actor vtable 0x80314534 (bare blr).
+0x800ae660	actor_noop_vs53	behaviour: empty virtual method at slot 53 of actor vtable 0x80314534 (bare blr).
+0x800ae820	actor_noop_vs56	behaviour: empty virtual method at slot 56 of actor vtable 0x80314534 (bare blr).
+0x800ae990	actor_noop_vs59	behaviour: empty virtual method at slot 59 of actor vtable 0x80314534 (bare blr).
+0x800ae740	actor_noop_vs66	behaviour: empty virtual method at slot 66 of actor vtable 0x80314534 (bare blr).
+0x800aea80	actor_noop_vs67	behaviour: empty virtual method at slot 67 of actor vtable 0x80314534 (bare blr).
+0x800aeb70	actor_noop_vs62	behaviour: empty virtual method at slot 62 of actor vtable 0x80314534 (bare blr).
+0x800aec00	actor_noop_vs63	behaviour: empty virtual method at slot 63 of actor vtable 0x80314534 (bare blr).
+0x800aec10	actor_noop_vs65	behaviour: empty virtual method at slot 65 of actor vtable 0x80314534 (bare blr).
+0x800aec20	actor_noop_vs64	behaviour: empty virtual method at slot 64 of actor vtable 0x80314534 (bare blr).
+0x800acd30	actor_const_scale_out	behaviour: writes constant bound scale {1.8, 1.0, 1.2} to out; body is three stores.
+0x800acd50	actor_const_20_get	behaviour: slot 18 of actor vtable 0x80314534; returns integer 20.
+0x800a55b0	den_const_16f_get	behaviour: the +0x30C slot of dEn_c vtable 0x80313760 is this constant 16.0f getter; body returns it.
+0x800a68e0	den_part_mode2_select	behaviour: tail-branch selecting part mode 2 on this+0x544 and forwarding the value; body is one call.
+0x800a68d0	den_part_mode3_select	behaviour: tail-branch selecting part mode 3 on this+0x544 and forwarding the value; body is one call.
+0x800a4460	den_clear_motion_accum	behaviour: slot 208 of dEn_c vtable 0x80313760; body writes zero to +0xEC, +0xE8 and +0x11C.
+0x800a5430	den_const_512_vs219	behaviour: slot 219 of dEn_c vtable 0x80313760; leaf constant answer 512.
+0x800a6800	den_const_2048_vs224	behaviour: slot 224 of dEn_c vtable 0x80313760; leaf constant answer 2048.
+0x800a4d60	den_anim_channel_reset_vs227	behaviour: slot 227 of dEn_c vtable 0x80313760; tail-branch resets the +0x5BC animation channel.
+0x800a68b0	den_const_0_15f_vs228	behaviour: Doc of the neighbouring slot places slot 228 here; leaf constant getter returning 0.15f.
+0x800a6880	den_get_d28_byte_vs230	behaviour: slot 230 of dEn_c vtable 0x80313760; leaf getter of the unsigned +0xD28 byte.
+0x800a4a90	den_rand_15_minus_vs232	behaviour: slot 232 of dEn_c vtable 0x80313760; returns 15 minus a timer roll in 0..2.
+0x800950b0	wm_subobject_destruct	behaviour: deleting destructor of the Wm sub-object; reinstalls its vtable 0x80311E60 and releases the holder.
+0x800bcc40	kinopio_panel_destruct	behaviour: deleting destructor of the Kinopio panel object (vtable 0x80315EE8 slot 0).
+0x800bd790	kinopio_panel_name_index_get	behaviour: slot 1 of Kinopio panel vtable 0x80315EE8; returns the +0x77C name/index word.
+0x800bccc0	kinopio_panel_display_update	behaviour: slot 3 of Kinopio panel vtable 0x80315EE8; forwards the receiver to the display updater.
+0x800bd0f0	kinopio_panel_interface_block_get	behaviour: slot 8 of Kinopio panel vtable 0x80315EE8; returns the +0x468 interface block of the variant.
+0x800bd780	kinopio_panel_name_bank_get	behaviour: slot 9 of Kinopio panel vtable 0x80315EE8; returns this+0x210 name bank.
+0x800bd700	kinopio_panel_noop_vs13	behaviour: empty no-op slot 13 of Kinopio panel vtable 0x80315EE8.
+0x800bd770	kinopio_panel_set_field_782	behaviour: slot 35 of Kinopio panel vtable 0x80315EE8; stores a halfword into +0x782.
+0x800bd760	kinopio_panel_get_field_782	behaviour: slot 36 of Kinopio panel vtable 0x80315EE8; returns the signed halfword at +0x782.
+0x800bd750	kinopio_panel_set_field_780	behaviour: slot 37 of Kinopio panel vtable 0x80315EE8; stores a halfword into +0x780.
+0x800bd740	kinopio_panel_get_field_780	behaviour: slot 38 of Kinopio panel vtable 0x80315EE8; returns the signed halfword at +0x780.
+0x800bd730	kinopio_panel_set_field_784f	behaviour: slot 39 of Kinopio panel vtable 0x80315EE8; stores a float into +0x784.
+0x80093170	ddyl_poll_array_a	behaviour: polls dDyl slot id of the first array; body is slot address plus the poll call.
+0x800931b0	ddyl_poll_array_b	behaviour: polls dDyl slot id of the second array; body is slot address plus the poll call.
+0x80080630	bg_scroll_layer_clear_all	behaviour: clears every BG scroll layer; body loops the r13-0x58A0 list calling bg_scene_layer_clear.
+0x8008f0d0	stage_slot_destruct	behaviour: deleting destructor of the stage-slot record (vtable 0x80310E30 slot 0).
+0x800bb0e0	course_manager_destruct	behaviour: deleting destructor of the course manager; clears the stage-slot owner then frees.
+0x800b7f00	wm_burst_big_head_destruct	behaviour: destroys the Wm_en_burst_big head element and optionally frees it.
+0x800b8000	hanachan_burst_big_destruct	behaviour: the inherited base-class deleting destructor of the big-hanachan burst element.
+0x800b7b70	hanachan_anim_speed_zero	behaviour: sets the +0x240 node animation speed to 0.0; body is one call with 0.0.
+0x800b7b60	hanachan_anim_speed_one	behaviour: sets the +0x240 node animation speed to 1.0; body is one call with 1.0.
+0x800b7c00	hanachan_node278_frame_zero	behaviour: slot 3 of the hanachan tables 0x803157D8/0x8031588C; sets the +0x278 node frame to 0.0 through one call.
+0x800b7bf0	hanachan_node278_frame_one	behaviour: slot 4 of the hanachan tables 0x803157D8/0x8031588C; sets the +0x278 node frame to 1.0 through one call.
+0x800b7bc0	hanachan_node48_frame_zero	behaviour: slot 6 of the hanachan tables 0x803157D8/0x8031588C; sets the +0x48 node frame to 0.0 through one call.
+0x800b7bd0	hanachan_node48_frame_zero_alt	behaviour: is instruction-identical to slot 6 (the +0x48 zero-frame setter); one call with 0.0.
+0x80089e50	capture_object_destruct	behaviour: deleting destructor of the 0x90-byte capture object (primary vtable 0x80310B80 slot 0).
+0x800ce740	bmg_message_destruct	behaviour: deleting destructor of the 2d.bmg message object (vtable 0x803179A0 slot 0).
+0x80090f80	stage_effect_set_destruct	behaviour: deleting destructor of the stage effect/animation set (vtable 0x8031133C slot 0).
+0x80090ed0	stage_effect_set_noop	behaviour: empty virtual hook of the stage effect/animation set, reached through slot 3 of vtable 0x80311370.
+0x80091e90	water_wave_block_destruct	behaviour: deleting destructor of the six-segment water-wave block (vtable 0x8031133C).
+0x80091990	water_wave_block_noop_vs4	behaviour: empty virtual hook of the six-segment water-wave block, reached through slot 4 of vtable 0x8031151C.
+0x80720050	da_peach_castle_block_register_states	behaviour: registers the two daPeachCastleBlock_c states.
+0x80720290	da_peach_castle_block_state_destruct	behaviour: destroys a registered daPeachCastleBlock_c state; body is the generic destructor shape.
+0x80720df0	da_peach_castle_sequence_mgr_obj_register_states	behaviour: registers the single daPeachCastleSequenceMgrObj_c state.
+0x80720f00	da_peach_castle_sequence_mgr_obj_state_destruct	behaviour: destroys a registered daPeachCastleSequenceMgrObj_c state object.
+0x80735030	da_ship_gear_register_states	behaviour: registers the single daShipGear_c state descriptor.
+0x80735140	da_ship_gear_state_destruct	behaviour: destroys the registered daShipGear_c state descriptor, and the body is the generic destructor.
+0x8073e560	da_strong_box_register_states	behaviour: registers the eight daStrongBox_c states, and its destructor is 0x8073EB90.
+0x8073eb90	da_strong_box_state_destruct	behaviour: destroys one registered daStrongBox_c state object; the registration names this address as the destructor.
+0x80743cc0	da_torchi_light_register_states	behaviour: registers the single daTorchiLight_c state.
+0x80743dd0	da_torchi_light_state_destruct	behaviour: destroys one registered daTorchiLight_c state object.
+0x80743bf0	da_torchi_light_destruct	behaviour: destroys the daTorchiLight_c actor and its sub-object, then runs the base destructor.
+0x807436c0	da_torchi_light_construct_finish	behaviour: finishes the daTorchiLight_c constructor.
+0x80754a30	da_water_all_rail_register_states	behaviour: registers the three daWaterAllRail_c states.
+0x80754cb0	da_water_all_rail_state_destruct	behaviour: destroys one registered daWaterAllRail_c state object; the registration names this address as the destructor.
+0x80751060	da_water_bubble_cannon_register_states	behaviour: registers the three daWaterBubbleCannon_c states.
+0x807512e0	da_water_bubble_cannon_state_destruct	behaviour: destroys one registered daWaterBubbleCannon_c state object.
+0x80752dd0	da_water_move_register_states	behaviour: registers the three daWaterMove_c states.
+0x80753050	da_water_move_state_destruct	behaviour: destroys one registered daWaterMove_c state object.
+0x80753b80	da_water_move_destruct	behaviour: destroys a daWaterMove_c actor and optionally frees it, with the generic teardown order.
+0x80753ce0	da_water_xinfinit_move_register_states	behaviour: registers the three daWaterXinfinitMove_c states.
+0x80753f60	da_water_xinfinit_move_state_destruct	behaviour: destroys one registered daWaterXinfinitMove_c state object.
+0x80755290	da_wire_circle_register_states	behaviour: registers the single daWireCircle_c state.
+0x807553a0	da_wire_circle_state_destruct	behaviour: destroys one registered daWireCircle_c state object.
+0x80756240	da_wire_move_register_states	behaviour: registers the three daWireMove_c states.
+0x80756580	da_wire_move_state_destruct	behaviour: destroys one registered daWireMove_c state object.
+0x80728a70	remo_lift_soroban_destruct	behaviour: releases the remo_lift_soroban actor, and the body is the generic destructor plus optional free.
+0x80756970	remo_kanaami_release	behaviour: releases the remo_kanaami actor and returns 1; the body tears down state, sub-objects and returns 1.
+0x8008dc90	spatial_owner_release	behaviour: Releases the registered spatial object and clears its global slot.
+0x800bb880	course_install_neutral_record	behaviour: Installs the neutral course record with state pair 0x29 and reloads.
+0x800c3ad0	line_clamp_x_to_target_span	behaviour: Clamps the line's stored x against its target span.
+0x800c3b10	line_clamp_y_to_target_span	behaviour: Clamps the line's stored y against its target span.
+0x800c3ba0	line_angle_normalise_plus_c000_thunk	behaviour: Tail-branch thunk for [fn_800c3bac] (the 0xC000 angle normaliser).
+0x800c3bac	line_angle_normalise_plus_c000	behaviour: Normalises an angle halfword by adding 0xC000 steps.
+0x800b2550	fukidashi_start_on_subject	behaviour: Starts the balloon on a subject and selects its kind.
+0x800b3be0	count_decimal_digits_and_dispatch	behaviour: Counts the decimal digits of *value and hands them to [fn_800b3b60].
+0x80094420	killersmoke_effect_register_and_start	behaviour: Registers the "Wm_en_killersmoke" effect and starts its +0x2C slot.
+0x800962a0	probe_second_float_is_negative	behaviour: Reports whether the probe's second output float is negative.
+0x8007ca70	swap_two_words_by_pointer	behaviour: Swaps the two words behind the given pointers.
+0x800cd850	pose_copy_allowed_base_predicate	behaviour: Base "the object may copy its pose" predicate, without the derived type gate.
+0x800cd8f0	pose_copy_validate_angle_base	behaviour: Base "copy the pose and validate the angle record" predicate.
+0x800b9050	node_list_owner_construct	behaviour: Constructs the node-list owner with two extra nodes.
+0x80073ac0	scene_record_offset_from_owner_if_flagged	behaviour: Records the offset of a world point from an owner, but only for a flagged record.
+0x8007d5b0	bg_cell_table_insert_sorted	behaviour: Finds the cell whose first threshold is not below the probe and shifts the list to make room for it.
+0x8007d770	bg_cell_table_insert_sorted_vertical	behaviour: Vertical twin of [fn_8007d5b0]: same cell table, second column triple.
+0x800cacb0	cave_strip_draw	behaviour: Draws one cave strip with the current count and size.
+0x800b6ef0	anim_channel_retarget_to_kind_sound	behaviour: Re-targets the +0x8E animation channel to the sound of the current kind.
+0x800bbdd0	point_project_onto_z0_plane	behaviour: Projects a three-float point onto the plane at z = 0 of a target.
+0x800be7b0	effect_node_submit_translated	behaviour: Submits one effect node with a translation matrix to the draw list.
+0x800be880	sprite_rebuild_transform_from_origin	behaviour: Rebuilds the transform of one sprite from its +0x78 origin.
+0x800be910	grid_cell_count_round_up_third	behaviour: Returns the number of grid cells in value + 1 rounded up to a third.
+0x800be930	row_length_halve_reject_ten_plus	behaviour: Halves a row length and rejects values of ten or more.
+0x80078860	scene_fit_ratio_interpolate	behaviour: Interpolates the scene's fit ratio between two table values.
+0x8007bba0	trigger_height_clamp_to_scene_ceiling	behaviour: Returns a trigger height clamped to the scene's +0x90038 ceiling.
+0x8007bbf0	trigger_height_clamp_to_scene_z_extent	behaviour: Returns a trigger height clamped to the global scene's z extent.
+0x8007fb80	scroll_layer_construct	behaviour: Constructs a scroll layer with three fixed corner offsets.
+0x800cad20	gx_point_size_program_and_push	behaviour: Programs one GX point size and pushes its value into the FIFO.
+0x8007ba70	trigger_height_snap_to_camera_z_window	behaviour: Snaps a trigger height into the camera's z window and stores it at +0x8FE90.
+0x8007bc40	rect_inside_camera_z_window	behaviour: Tests whether a rectangle lies inside the camera's z window.
+0x8007c7d0	camera_depth_nudge_outside_x_window	behaviour: Nudges a camera depth by one step when it leaves the scene's x window.
+0x800c1e90	line_segment_test_write_contact	behaviour: Tests a segment against the line and writes the resulting contact point.
+0x800b38d0	count_above_threshold_scale_signed	behaviour: Scales the remaining count above a threshold and returns it with a sign.
+0x800bec00	lift_fill_cell_matrix_blocks_by_pitch	behaviour: Fills the lift's per-cell matrix blocks with the two row/column pitches.
+0x800bf6e0	lift_copy_matrix_template_to_all_cells	behaviour: Copies a matrix template into every cell of the grid.
+0x800bf7d0	lift_refresh_3x3_cell_block_prune_corners	behaviour: Refreshes the three-by-three cell block around the centre, with corner pruning.
+0x800bf970	lift_copy_matrix_template_masked_cells	behaviour: Copies one matrix template into every cell selected by a bit mask.
+0x800bfa40	lift_rerun_two_passes	behaviour: Re-runs the two lift passes for one object.
+0x800bfaa0	lift_rerun_placement_and_mask_writer	behaviour: Re-runs the lift placement and the bit-mask writer.
+0x800bfb10	lift_build_rotated_matrix_to_cell_writers	behaviour: Builds one rotated matrix and feeds it to the two cell writers.
+0x800c01a0	model_subobject_construct_bind_layout	behaviour: Constructs the model sub-object and binds its layout node.
+0x800722c0	scroll_layer_sweep_snap_first_hit_to_grid	behaviour: Walks the scroll-layer list and snaps the first swept hit to the grid.
+0x80072790	scroll_layer_hit_snap_point_to_grid	behaviour: Walks the scroll-layer list for a hit and snaps the point to the grid.
+0x800766f0	scroll_layer_find_entry_word	behaviour: Walks the scroll-layer list and returns the matching entry's word.
+0x800c9680	viewport_record_from_source_spans_and_frame	behaviour: Projects the source's +0x64..+0x78 spans and the frame's +0x4C..+0xB0 rectangle into the five-float viewport record.
+0x800cab30	ribbon_emit_gx_strip_sine_offset	behaviour: Emits the GX vertex strip with the sine offset of one ribbon.
+0x80073290	scroll_layer_entry_probe_contact_normal	behaviour: Tests one scroll-layer entry against a probe point and builds the contact normal.
+0x80073bc0	scroll_layer_edge_probe_keep_highest_contact	behaviour: Steps a probe along a scroll-layer edge and keeps the highest contact.
+0x800b39c0	sample_s16_scale_with_sign	behaviour: Scales one sampled s16 by the caller's scale and sign.
+0x800be690	lift_draw_node_from_model_word	behaviour: Builds one lift draw node from one model word and, optionally, a clip.
+0x800be950	lift_fill_cells_grid_same_model	behaviour: Fills a columns � rows block of lift cells with the same model.
+0x800bea00	lift_build_3x3_sprite_block	behaviour: Builds the 3�3 sprite block of one lift variant.
+0x800beb50	lift_draw_toge_sprites_masked	behaviour: Draws the lift_toge sprites selected by a bit mask.
+0x800bf3f0	lift_write_up_to_four_travel_cells	behaviour: Writes the up-to-four travel cells of a lift variant.
+0x800963b0	actor_push_collision_side_and_position_to_probe	behaviour: Pushes the actor's collision side and its world position to the layer probe.
+0x800c0750	object_set_position_and_heading	behaviour: Stores a source triple at +0xE0..+0xE8, writes heading at +0x128, and rebuilds the models when +0x124 is not 4.0f.
+0x800cb670	render_object_create_bind_texture_alpha_size	behaviour: Creates a render object and binds its id, texture, alpha and size.
+0x800cb740	render_object_init_alpha_flavour_1	behaviour: First alpha flavour of the shared render-object initialiser.
+0x800cb760	render_object_init_alpha_flavour_2	behaviour: Second alpha flavour of the shared render-object initialiser.
+0x800cb780	render_object_init_alpha_flavour_3_flip	behaviour: Third alpha flavour, which also marks the record as flipped on success.
+0x80074470	scroll_layer_segment_height_under_actor	behaviour: Finds the height of one scroll-layer segment under a moving actor.
+0x8007ffa0	actor_step_ground_relative_along_facing	behaviour: Advances an actor by one ground-relative step along its facing.
+0x80081960	actor_state_pair_rescore_collision_camera	behaviour: Re-scores the actor state pair (status, handle) against the collision manager and the camera owner.
+0x80082be0	bg_scene_layer_draw_tile_window	behaviour: Draws the tile window of one BG scene layer, one cell at a time.
+0x80082ed0	scene_effect_list_draw_into_layer_matrix	behaviour: Draws every effect node of the scene's +0x3C list into the layer matrix.
+0x80083fc0	bgdat_cell_run_extend_or_trim	behaviour: Extends or trims one cell run of a bgdat layer in place.
+0x800883e0	tile_actor_spawn_move_or_replace	behaviour: Spawns, moves or replaces the tile actor described by a 4-word record.
+0x8008a090	stage_object_build_draw_record_project	behaviour: Builds the stage-object draw record and projects it into dest.
+0x800bc2e0	lift_build_three_animated_draw_nodes	behaviour: Builds the lift's three animated draw nodes and their animation pairs.
+0x800bc5d0	lift_build_three_plain_draw_nodes	behaviour: Builds the lift's three plain draw nodes and stores the half-extent.
+0x800bef00	lift_fill_3x3_cells_around_corner	behaviour: Fills one 3x3 block of lift cells around a strip corner.
+0x800cb490	overlay_object_arm_record_mask	behaviour: Arms the overlay-object record behind a mask helper.
+0x800a3060	record_clear_five_flag_bytes	behaviour: Clears the five flag bytes at the start of a record.
+0x800a4c40	report_size_class_store_mode_and_sizes	behaviour: Reports a size class: stores the mode word and two derived sizes.
+0x800a8fe0	anim_source_transform_position	behaviour: Builds a transformed position for out from source: resets the source animation node, samples its frame count, converts it to a matrix and multiplies ...
+0x800aa980	actor_effect_submit_slots_20_24	behaviour: Submits the +0x20 and +0x24 effect handles of the +0xAF0 set at {+0xAC, +0xB0, 5500.0f}.
+0x800aabf0	actor_vertical_motion_effect_trigger	behaviour: Runs the four-branch effect trigger of the vertical-motion state.
+0x800ab0c0	actor_cue_entry_00_trigger	behaviour: Triggers +0xE6C entry 0 when the +0x760 +0x04 handle exists and the entry's frame has been reached.
+0x800ab150	actor_cue_entries_01_02_trigger	behaviour: Triggers +0xE6C entries 1 and 2, in order, when the +0x760 +0x0C handle exists.
+0x800ab210	actor_cue_entries_03_04_trigger	behaviour: Triggers +0xE6C entries 3 and 4 when the entry table exists.
+0x800ab340	actor_cue_entry_07_trigger	behaviour: Triggers +0xE6C entry 7 when its frame has been reached.
+0x800ab4e0	actor_cue_entries_12_14_trigger	behaviour: Triggers +0xE6C entries 12, 13 and 14 while the entry table exists.
+0x800ae580	actor_bind_resource_04_scale_run_callback	behaviour: Binds the +0x760 +0x04 resource into both animation nodes, scales the model block by 5.0f, then runs the +0x57C callback.
+0x800ae750	actor_bind_resource_08_both_anim_nodes	behaviour: Binds the +0x760 +0x08 resource into both animation nodes.
+0x800ae8b0	actor_bind_resource_0c_run_callback	behaviour: Binds the +0x760 +0x0C resource into both animation nodes, then runs the +0x580 callback.
+0x800aeaa0	actor_bind_resource_10_both_anim_nodes	behaviour: Binds the +0x760 +0x10 resource into both animation nodes.
+0x800ae830	actor_release_anim_nodes_motion_tick	behaviour: Releases both animation nodes and runs the shared motion tick.
+0x800aeb80	actor_release_anim_nodes_motion_tick_twin	behaviour: Releases both animation nodes and runs the shared motion tick; the twin of [fn_800ae830].
+0x800ae670	actor_full_teardown_step	behaviour: Full teardown step: releases both animation nodes, runs the +0x5DC and +0x57C callbacks, ticks the motion and, when the +0x644 animation has ...
+0x800ae9a0	actor_full_teardown_step_extra_callbacks	behaviour: Full teardown step with the two extra +0x5E0/+0x558 callbacks and the 0x803587C4 descriptor.
+0x800a3080	actor_die_state_entry	behaviour: Die-state entry: clears both model lanes, sends the 0x80357DDC descriptor and ticks the +0x394 sub-object.
+0x800a3c80	actor_refresh_three_subobjects_if_stale	behaviour: Refreshes the three +0x5EC/+0x61C/+0x544 sub-objects unless the actor's +0x538 word already matches the current scene-graph singleton.
+0x800a3600	actor_defeat_step	behaviour: Defeat step: latches +0x794, runs both model lanes and the optional 0x80357F9C probe, then decrements the two +0x748/+0x74C counters.
+0x800a3d00	actor_defeat_step_tick_motion_subobject	behaviour: Defeat step: ticks the +0x544 sub-object through its +0x14 slot.
+0x8009f840	side_height_record_fill_default	behaviour: Side/height record fill: submits the 0x800954D0 effect at target's +0x90/+0x94 point, stages the +0x3E8 cue of the contacted actor and writes the ...
+0x8009fb50	side_height_record_fill_pair_callback_160	behaviour: Side/height record fill with the +0x160 pair callback and the 0x8009F690 index. The record is the same nine-field shape as [fn_8009f840], but the ...
+0x8009ffd0	contact_record_fill_from_contacted_position	behaviour: Contact record fill using the contacted actor's own +0xAC/+0xB0 position: runs the +0x164 pair callback, then the +0x20C position dispatch with a ...
+0x8009fce0	contact_record_fill_event_17b	behaviour: Contact record fill that submits event 0x17B and builds the record from 0x802F05C0; the +0x414 word is this.+0xD0 * 0.75f, the only record in this ...
+0x800a0150	contact_record_fill_pair_callback_158	behaviour: Contact record fill identical to [fn_8009ffd0] but through the +0x158 pair callback; the template is 0x802F0620.
+0x800a08d0	contact_state_record_fill_and_notice	behaviour: Contact/state record fill: stages the 0x802F06A0 record and submits the 0x80066630 notice at the actor's summed translation.
+0x800a1470	actor_shared_frame_step_bind_player_slot	behaviour: Shared per-frame step: binds the actor to its player slot, runs virtual +0x98, resets the motion fields from +0x414..+0x42C, reseeds the +0x102 angle ...
+0x800a1600	actor_heading_step_768_freezable	behaviour: Steps the +0x100 heading by 768 units, halved to 384 while the +0x45D freeze flag is set, then ticks the actor and runs the 0x80097170 notice probe.
+0x800a6730	actor_per_frame_step_advance_angle_no_hit	behaviour: Per-frame step: ticks the +0x544 and +0x60 sub-objects, rebuilds the transform, and when the 0x80064F50 hit test reports no hit, advances the +0x104 ...
+0x800a55c0	actor_set_state_3_drop_b4	behaviour: Sets state 3 through the +0x378 slot of the actor's +0x60 vtable and drops +0xB4 to -32.0f.
+0x800a5620	actor_contact_probe_clear_ec_on_contact	behaviour: Rebase/tick pair with the +0x1EC contact probe: when the probe reports a contact, +0xEC is cleared to 0.0f.
+0x800a5670	actor_play_cue1_select_state0	behaviour: Plays cue 1 on the global sound manager, then selects state 0 through the actor's +0x378 slot.
+0x800a56d0	actor_full_per_frame_step	behaviour: Full per-frame step: ticks both sub-objects and the motion pair, drives the two +0x114/+0x11C float steerers from the +0x34C..+0x358 virtuals, runs ...
+0x800a5890	actor_store_steer_11c_zero	behaviour: Leaf store: writes 0.0f to +0x11C, the vertical steerer of slot 162.
+0x800a58b0	actor_short_frame_step_no_contact	behaviour: Short per-frame step: the slot-162 prefix without the +0x1EC contact block.
+0x800a5a00	actor_enter_state2_reset_motion	behaviour: Enters state 2 through +0x378, resets the motion and steerer fields, derives the +0x348 side byte from +0xAC < +0x750, and rebinds the mode's record ...
+0x800a5bb0	actor_die_four_state_stepper	behaviour: Four-state die stepper selected by +0x360: it ticks the +0x544 motion object and then runs the fall, land, bounce or smoke arm.
+0x800a6030	actor_land_state_entry	behaviour: Land-state entry: clears the +0x11C steerer, mirrors the owner record's +0x14 state into +0x378, clears +0x744 and stores the ground-probe byte in ...
+0x800a60f0	actor_air_state_step_bounce	behaviour: Air-state step: mirrors the owner record's two state queries into +0x380, applies a 0.2f bounce impulse when +0xEC < 0.0f and the +0xB0 ceiling ...
+0x800a63e0	actor_bounce_step_variant	behaviour: Bounce-step variant: mirrors the owner record into +0x380, refreshes the +0x348 variant and +0x374 step while owner + 0x7B7 is clear, then runs the ...
+0x800a6940	actor_part_two_probe_query	behaviour: Two-probe query on the +0x394 part: returns 1 unless the child's +0x14 query answers zero for both 0x80357E9C and 0x80357EDC.
+0x800a3f70	actor_get_word_738	behaviour: Leaf getter: returns the +0x738 word.
+0x800a3f60	actor_get_word_738_alt	behaviour: Leaf getter: returns the +0x738 word; byte-identical to slot 180.
+0x800a3f80	actor_die_steer_step_gated	behaviour: Die-steer step gated on +0x74C: stores heading into +0x114, adds |heading| * 200.0f * <signed +0x348 side> to +0x740, and clamps +0x740 to +/-30.0f.
+0x800a4040	actor_die_steer_indexed_step	behaviour: Indexed die-steer step gated on +0x74C and a non-zero heading: stores <signed side table[index]> * |rate| into +0xF4, min(|heading|, 2.0f) into ...
+0x800a6930	actor_set_ec	behaviour: Leaf setter: writes value to +0xEC.
+0x800a6920	actor_set_ec_alt	behaviour: Leaf setter: writes value to +0xEC; byte-identical to slot 184.
+0x800a4200	actor_timer_entry_divide_store_e8	behaviour: Timer-style entry: divides value by the +0x35C virtual and stores the quotient into +0xE8, calls the +0x37C virtual, then sets the +0xD28 byte to 1.
+0x800a4820	actor_die_delay_select_random_frames	behaviour: Die-delay selector: asks the +0x2DC virtual for an owner, probes the two virtuals of owner+0x5F8, and returns a random delay of 180 + [0,120) or 60 + ...
+0x800a6900	actor_is_788_nonzero	behaviour: Leaf predicate: reports whether +0x788 is nonzero.
+0x800a3430	actor_reset_death_motion_block	behaviour: Resets the death-motion block: mirrors the position into +0x75C..+0x764, clears the +0x348/+0x740/+0x744/+0x748/+0x74C and +0x750..+0x790 fields, ...
+0x800a3710	actor_rebuild_matrix_bind_draw_node	behaviour: Rebuilds the actor's +0x7C matrix from its position and its +0x100/+0x102/+0x104 angles, then binds it to the +0x544 draw node.
+0x800a37f0	actor_death_spin_submit_draws	behaviour: Submits the two draw sub-objects during the death spin.
+0x800a3eb0	actor_clamp_swing_angle_and_step	behaviour: Clamps the signed +0x744 swing angle to [-8192, 8192], stores the truncated result back, and hands it to the +0x104 angle stepper.
+0x800a44e0	actor_face_channels_rebuild_scaled	behaviour: Rebuilds the two face animation channels (+0x5EC and +0x61C) with a caller-supplied scale.
+0x800a45b0	actor_start_wink_clip	behaviour: Starts the "wink" clip on the +0x5EC channel and raises the +0x784 flag that slot 222 consumes.
+0x800a4650	actor_wink_countdown_tick	behaviour: Pairs with slot 221: ticks the +0x780 countdown and drives the two +0x37C/+0x378 virtuals while the +0x784 wink flag is set.
+0x800a4ce0	actor_rebind_damage_clip	behaviour: Rebinds the "damage" clip on the +0x5BC channel and commits weight 1.0f.
+0x800a51c0	actor_submit_positional_sound_5b6	behaviour: Submits positional sound 0x5B6 at the actor's +0xAC position.
+0x800923d0	stage_block_list_restart_and_notify	behaviour: Restarts the global stage-block list when the scene/controller gates allow it, then notifies every list object through virtual slot +0x10.
+0x80092dc0	scene_temp_node_submit_effect	behaviour: Builds a temporary scene node on the stack and submits one effect into it.
+0x80093e50	effect_table_dispatch_mode	behaviour: Dispatches one mode through the 0x80286630 effect table.
+0x800975f0	actor_landing_check_spawn_effect	behaviour: Checks the landing point and spawns the landing effect through slot +0xCC.
+0x80097b90	actor_select_action_timer_from_state	behaviour: Selects one of the actor's five action timers from another actor's state byte and sets it to 3.
+0x800bcee0	variant_start_head_body_anim_pairs	behaviour: Starts the two head/body animation pairs of the current variant (slot 11).
+0x800bd210	kinopio_variant_resolve_anim_id	behaviour: Resolves one Kinopio animation id for the current variant (slot 22).
+0x800ca500	character_record_release	behaviour: Releases the base interfaces and the current character record (slot 4).
+0x800ca3f0	character_mode_layout_rebuild_resubmit	behaviour: Rebuilds the mode layout and resubmits the active record (slot 5).
+0x800ca550	character_active_record_refresh_register	behaviour: Refreshes the active record and re-registers it (slot 7).
+0x800ca5c0	character_apply_part_variant_anims	behaviour: Applies a character-part variant to the three animation records (slot 11).
+0x800ca7a0	luigi_anim_id_to_lb_name	behaviour: Maps a Luigi animation id to an LB_* name (slot 22).
+0x800bd580	kinopio_resolve_and_play_anim	behaviour: Resolves and plays one Kinopio animation id (slot 29).
+0x800bd110	kinopio_switch_goal_cap_state	behaviour: Switches the Kinopio goal-cap state (slot 30).
+0x800bccd0	panel_build_six_model_switch_pairs	behaviour: Builds the six model/switch interface pairs of the panel (slot 45).
+0x800ca790	forward_state_change_to_water_actor_setter	behaviour: Forwards the state change to the shared water-actor setter (slot 30).
+0x800ca9c0	record_change_mode_reseed_active_index	behaviour: Changes the record's mode and re-seeds the active-record index (slot 42).
+0x800ca1e0	record_build_all_model_parts	behaviour: Builds every model part of the record and the two +0x828 entries (slot 45).
+0x800bd710	record_sub_record_address_by_index_mode	behaviour: Forms the +0x7A4 sub-record address selected by index and mode (slot 40).
+0x800caa70	record_float_param_for_mode	behaviour: Returns the record's float parameter for the current mode and flags (slot 44).
+0x800cab00	lift_set_state_zero_cave_aware	behaviour: Forwards to the cave-aware lift state setter with state 0 (slot 41).
+0x800bd620	variant_select_tuning_float	behaviour: Selects the variant tuning float from the 0x802F0D80 record (slot 44).
+0x800b3980	degree_angle_to_sample_count_query	behaviour: Converts a degree angle to the 16-bit sample count and queries a slot.
+0x800b09a0	deleting_destructor_class_table_entry	behaviour: Deleting destructor recorded in the 0x80314F98 class table.
+0x800b5b50	deleting_destructor_state_child	behaviour: Deleting destructor of the 0x94-byte state child.
+0x800a7d30	event_slot_counter_reset_stop_sound	behaviour: Resets the event-slot counter, stopping the pending sound first.
+0x800b2f60	scale_by_random_unit_signed	behaviour: Scales a value by a uniform random factor in [-1, 1).
+0x800b7760	hanachan_big_body_load_bind_assets	behaviour: Loads the big-hanachan body assets and binds the model, clip and two leg matrices onto the element.
+0x800b7ac0	element_anim_frame_from_counter_270	behaviour: Sets the +0x48 animation frame from the +0x270 counter.
+0x800b7910	element_spawn_burst_big_effect	behaviour: Spawns the "Wm_en_burst_big" effect 40.0 above the element.
+0x800b6a80	vertical_bounce_step_report_contact	behaviour: Integrates one vertical bounce step and reports a contact.
+0x800b6b50	vertical_bounce_step_no_ceiling	behaviour: Integrates one vertical bounce step without a ceiling test.
+0x800b70f0	element_ease_position_reprobe_ground	behaviour: Eases the element's +0xB8 position towards a source position and re-probes the ground below it.
+0x800b7290	element_apply_placement_record_rederive_ground	behaviour: Applies one placement record and re-derives the ground state.
+0x800b7a20	bounce_state_seed_velocity_35	behaviour: Seeds the bounce state: velocity {0.0, 3.5, 0.0} and previous position.
+0x800b7a50	bounce_state_seed_velocity_35_copy	behaviour: Second copy of the bounce seed at [fn_800b7a20].
+0x800b6690	element_spawn_burst_small_effect	behaviour: Spawns the "Wm_en_burst_s" effect 8.0 above the element.
+0x800b6f50	hanachan_small_body_load_bind_assets	behaviour: Loads the small hanachan_body assets and binds the model, clip and +0x240 node onto the element.
+0x800b5a60	state_children_reset_four	behaviour: Resets the four state children embedded at +0x04..+0x10.
+0x800bb2e0	short_message_republish_byte_clamped	behaviour: Re-publishes one short-message entry byte, clamped to 0x63.
+0x800b7530	hanachan_big_head_bind_assets	behaviour: Binds the "hanachan_big_head" model, the "walk_normal" clip and the second head resource to the head element.
+0x800b7680	head_element_spawn_burst_big_effect	behaviour: Spawns the "Wm_en_burst_big" effect 40.0 above the head element.
+0x800b6d50	bake_flower2_skl_root_translations	behaviour: Bakes the model-space translations of the "flower_2" and "skl_root" nodes into +0x23C and +0x248.
+0x800bb330	short_message_republish_byte_clamped_twin	behaviour: Re-publishes one short-message entry byte, clamped to 0x63 (twin body).
+0x800bc020	strip_model_rebind_if_stream_changed	behaviour: Rebinds a strip model when its cached stream word no longer matches.
+0x800c0210	strip_submit_five_slots_start_anim	behaviour: Submits the five strip slots and starts animation element 0 at a rate.
+0x8008eb20	stage_objects_build_four_publish	behaviour: Builds the four 0x3B0-byte stage objects and publishes the array.
+0x8008ec40	stage_objects_parse_four_course_files	behaviour: Parses the four course files into the four 0x3B0-byte stage objects.
+0x800b6c20	burst_head_bind_small_head_model	behaviour: Binds the small "hanachan_head" model to one burst-head element.
+0x800a7640	actor_replace_cached_ref_168	behaviour: Replaces the cached actor reference at +0x168.
+0x80086160	bg_unit_apply_tile_pickers	behaviour: Applies both tile-style pickers to one BG-unit model.
+0x8008f070	stage_slot_read_state_or_idle	behaviour: Reads one stage-slot state as a signed byte, or -1 when the slot is idle.
+0x800a4d70	actor_store_nearest_player_slot	behaviour: Probes the nearest player from the actor's (x, y) pair and stores that player's signed slot index at +0xD10.
+0x800b69f0	element_bind_named_anim_entry	behaviour: Binds one named animation entry into node +0x48 from block +8.
+0x800909a0	stage_effect_set_build_fragments	behaviour: Builds the fragment layout of one stage effect/animation set.
+0x80090cf0	stage_effect_set_advance_frame	behaviour: Advances the stage effect/animation set by one frame.
+0x80090ee0	stage_effect_set_release_fragments	behaviour: Releases every fragment child of the stage effect/animation set.
+0x80091860	water_wave_block_init	behaviour: Initialises the six-segment water-wave block.
+0x800918d0	water_wave_block_advance	behaviour: Advances the six-segment water-wave block by one frame.
+0x80091930	water_wave_block_release	behaviour: Releases the six segment objects of the water-wave block.
+0x800cd1a0	course_markers_spawn_eight_at_camera_left	behaviour: Spawns the eight course-bound markers at the camera's left edge.
+0x8064b040	auto_scrool_swich_destroy_owner	behaviour: Destroys a resource owner, then releases it when the count is positive.
+0x8064a4f0	auto_scrool_swich_reset_member	behaviour: Resets the `+0x534` member and reports success.
+0x8064a210	auto_scrool_swich_destructor_a	behaviour: A-type destructor: releases `this` through `0x802B9280` when both `this` and `count` are non-zero, then returns `this`.
+0x8064a250	auto_scrool_swich_destructor_a_2	behaviour: A-type destructor: releases `this` through `0x802B9280` when both `this` and `count` are non-zero, then returns `this`.
+0x8064a820	auto_scrool_swich_claim_shared_slot	behaviour: Claims the shared `[0x80429D40] + 0x20` slot for this object when it is free or still held by an idle owner.
+0x8064a9e0	auto_scrool_swich_rotate_two_phase	behaviour: Runs the two-phase halfword rotation used by a rotating prop.
+0x8064aac0	auto_scrool_swich_reset_motion_state	behaviour: Resets the lift/cart motion state and re-enters the action descriptor.
+0x8064c220	battle_game_destroy_owner	behaviour: Destroys a resource owner, then releases it when the count is positive.
+0x8064bc60	battle_game_mark_water_bubbles_released	behaviour: Marks every water-bubble actor in the `0x19A` class as released.
+0x8064d460	battle_item_destroy_owner	behaviour: Destroys a resource owner, then releases it when the count is positive.
+0x8064cc00	battle_item_release_kinopio_model	behaviour: Releases the `MG_kinopio` model interface.
+0x8064cc30	battle_item_copy_transform_to_pane	behaviour: Copies the actor transform into the `+0x3F0` pane and applies its colour.
+0x8064cd60	battle_item_load_kinoko_model	behaviour: Loads one of the three `I_kinoko` variant models and its animation clips.
+0x8064cf50	battle_item_emit_treasurebox_effects	behaviour: Emits the two `treasurebox` effects above the actor.
+0x8064c460	battle_kinopio_load_model	behaviour: Loads the `MG_kinopio` BRRES, two panes and their animation clips.
+0x8064c620	battle_kinopio_copy_transform_to_panes	behaviour: Copies the `MG_kinopio` actor transform and the `face_1` bone into its panes.
+0x8064c700	battle_kinopio_select_trs_clip	behaviour: Selects one of the two `KB_trs` clips and attaches it to both models.
+0x8064c8d0	battle_kinopio_release_animations	behaviour: Releases both `MG_kinopio` animation objects.
+0x8064d790	belt_needle_load_lift_zen_model	behaviour: Loads the `lift_zen` BRRES and binds its single model pane.
+0x8064e180	belt_needle_wrap_index	behaviour: Wraps an index into the `+0x40C` span.
+0x8064de60	belt_needle_recompute_grid_extents	behaviour: Recomputes the grid extents of a cursor record.
+0x8064e470	belt_needle_destroy_owner	behaviour: Destroys a resource owner, then releases it when the count is positive.
+0x8064def0	belt_needle_build_grid_outline	behaviour: Builds the closed outline of the cursor grid into a freshly allocated array.
+0x8064dcc0	belt_needle_find_surface_span_endpoints	behaviour: Finds the quantised 16-unit endpoints of a surface span through two probes.
+0x8064db70	belt_needle_probe_cardinal_offsets	behaviour: Probes the four cardinal offsets around `+0xAC` and, on a `kind` 4/5 hit, fills `out` and runs the floor scan through `fn_8064dcc0`.
+0x8064da10	belt_needle_recompute_rotation_components	behaviour: Recomputes the two `+0x164`/`+0x168` rotation components from the 16-bit angle at `+0x104`.
+0x8064d650	belt_needle_init_path_actor	behaviour: Initialises the path-following actor and loads its terrain record.
+0x8064e060	belt_needle_surface_to_path_index	behaviour: Turns a surface record into the actor's initial path index.
+0x806513f0	big_hana_mgr_advance_state_on_clock	behaviour: Advances the object's state when the scene clock reaches a threshold.
+0x80651470	big_hana_mgr_call_iface_virtual10	behaviour: Calls the object's interface virtual `+0x10` and returns the constant 1.
+0x806514d0	big_hana_mgr_create_actor_from_sprite	behaviour: Creates a stage actor from a sprite record and returns its first word.
+0x806515b0	big_hana_mgr_probe_vertical_extent	behaviour: Probes the object's vertical extent against the current scene clock.
+0x806517c0	big_hana_mgr_any_player_above	behaviour: Returns whether any of the four players is above `actor` on the `+0xAC` axis.
+0x80651830	big_hana_mgr_compute_scaled_float	behaviour: Computes a scaled float from the current sprite record and stores it at `+0x3D4`.
+0x80651f60	big_hana_mgr_destroy_registered_object	behaviour: Destroys one registered object and optionally frees it.
+0x80651590	big_hana_mgr_dispatch_if_set	behaviour: Returns `0` when `+0x3D8` is null, otherwise dispatches it.
+0x80651640	big_hana_mgr_scan_spawn_grid	behaviour: Scans a `3 x 20` probe grid for a free spawn cell and reports the hit.
+0x80656040	block_wind_tag_notify_iface_394	behaviour: Notifies the `+0x394` interface through slot `+0x10` and reports success.
+0x806561b0	block_wind_tag_accumulate_timer_sample	behaviour: Accumulates an unknown timer sample into the `+0x3E4` cache, subtracting one tick when the new sample equals the stored value.
+0x80656310	block_wind_tag_play_cue_sound	behaviour: Plays one of two sample sounds for the current mini-game cue.
+0x80656260	block_wind_tag_height_error	behaviour: Returns the residual height error at a 16-unit quantised sample.
+0x80656080	block_wind_tag_player_in_camera_window	behaviour: Tests whether any active player actor lies inside a stored camera window.
+0x80656210	block_wind_tag_scene_edge	behaviour: Returns the scene edge on the side selected by `flag`, padded by `32.0`.
+0x806564a0	block_wind_tag_submit_probe_payload	behaviour: Submits a three-float payload built from the two scene probes.
+0x80656500	block_wind_tag_capture_profile_word	behaviour: Captures the leading word of the profile `0x79` actor into `+0x3D0`.
+0x80656b70	block_wind_tag_destroy_callback_state	behaviour: Destroys a callback state object and optionally frees it.
+0x80649fd0	b_gpolygon_destroy_owner	behaviour: Destroys a resource owner, then releases it when the count is positive.
+0x80647b50	b_gpolygon_local_player_can_join	behaviour: Reports whether the local player may still take part in the event.
+0x80648260	b_gpolygon_move_pitch_toward_table	behaviour: Moves the actor's pitch between the table value and zero.
+0x80648300	b_gpolygon_arm_upward_pitch	behaviour: Arms the upward pitch and schedules the follow-up phase.
+0x806483b0	b_gpolygon_arm_downward_pitch	behaviour: Arms the downward pitch and schedules the follow-up phase.
+0x80648440	b_gpolygon_publish_height_both_slots	behaviour: Publishes one height value to both slots of the shared screen base.
+0x80648550	b_gpolygon_classify_pad_byte	behaviour: Classifies the actor's `+0x1A4F7` byte against the two pad masks.
+0x806485c0	b_gpolygon_ramp_pitch	behaviour: Ramps the pitch toward its limit and ticks the height sound.
+0x80647e60	b_gpolygon_spawn_packed_actor	behaviour: Spawns the packed-descriptor actor and unpacks its word.
+0x80648770	b_gpolygon_shift_scan_mask	behaviour: Shifts a 64-bit accumulator one bit toward a two-word input scan mask.
+0x80648060	b_gpolygon_project_marker_to_screen	behaviour: Projects the unnamed UI actor's marker position and publishes its screen pair.
+0x80648710	b_gpolygon_advance_sine_sample	behaviour: Advances a wrapped halfword sample and returns its scaled sine.
+0x80648470	b_gpolygon_publish_bob_height	behaviour: Publishes a bob height to the shared screen base and the `+0x504` panel.
+0x80646cd0	b_gpolygon_destroy_screen_object	behaviour: Destroys a screen object that owns a large inline array at `+0x48`.
+0x80646c90	b_gpolygon_destructor_a	behaviour: A-type destructor: releases `this` through `0x802B9280` when both `this` and `count` are non-zero, then returns `this`.
+0x807a6780	camera_install_class_table	behaviour: Installs the class table at `0x8081D290` in an object's first word.
+0x807a6790	camera_release_object	behaviour: Releases an object through `0x802B9280` when a positive free flag is given.
+0x807a67d0	camera_allocate_two_body_actor	behaviour: Allocates `0x384` bytes and constructs a two-body actor.
+0x807a6800	camera_construct_two_body_actor	behaviour: Constructs the two-body actor allocated by `fn_807a67d0`.
+0x807a6b20	camera_write_info_positions	behaviour: Writes the two projected position triples of the info screen.
+0x807a6be0	camera_write_cutscene_layers	behaviour: Writes the cut-scene sequence manager's two 3D layer screens and fade rects.
+0x807a6e90	camera_bind_info_animations	behaviour: Binds the three animation holders of the info screen from resource ids.
+0x807a6f50	camera_detach_and_free	behaviour: Detaches an object (`0x8006C490`) and then frees it when asked.
+0x806751f0	chukan_point_select_anim_set	behaviour: Selects the flag-pole actor's animation set from the interface tag.
+0x806752a0	chukan_point_begin_capture_anim	behaviour: Begins the flag-capture animation for one player.
+0x806753b0	chukan_point_run_capture_sequence	behaviour: Runs the flag-capture sequence when a player touches the flag pole.
+0x80675620	chukan_point_switch_player_pose	behaviour: Switches the touched player onto the flag-pole capture pose.
+0x806756b0	chukan_point_bind_clip	behaviour: Binds one named clip into the flag-pole actor's first animation block.
+0x80675720	chukan_point_bind_pane	behaviour: Binds one named pane into the flag-pole actor's second animation block.
+0x80674c00	chukan_point_load_middle_flag	behaviour: Loads the `middle_flag` BRRES and binds its model, tag and panes.
+0x80674e00	chukan_point_advance_model_iface	behaviour: Advances the actor's `+0x3F0` model interface and returns `1`.
+0x80674e50	chukan_point_rebuild_transform	behaviour: Rebuilds the actor's NW4R transform from its position and rotation fields.
+0x80674f40	chukan_point_sample_frame4	behaviour: Samples animation frame `4` and copies it into the `+0x4C8` clip state.
+0x80674f90	chukan_point_scale_from_speed	behaviour: Recomputes the `+0x4D8` scale from the current player speed.
+0x80674ff0	chukan_point_player_forward_speed	behaviour: Returns the absolute forward speed of player `0x79`, or a fallback constant.
+0x806760a0	chukan_point_release_actor	behaviour: Releases a `0x420`-byte actor and optionally frees its storage.
+0x80675040	chukan_point_countdown_emit_effect	behaviour: Runs the `+0x4D4` countdown and, on reaching zero, emits the `0x800E20A0` effect.
+0x8067e500	flag_obj_any_actor_overlaps_rect	behaviour: Tests whether any live actor of the given kind overlaps a stage rectangle.
+0x8067f350	flag_obj_release_actor	behaviour: Releases an actor object through `0x8015F800` and, when asked, `0x802B9280`.
+0x8067ecc0	flag_obj_kill_if_no_matching_player	behaviour: Kills the actor when no player carries the same variant byte.
+0x8067dc50	flag_obj_find_player_by_mask	behaviour: Finds the first player whose character bit is set in the global mask.
+0x8067dd60	flag_obj_query_mode_1ec	behaviour: Answers a three-way mode query about an actor's `+0x1EC` sub-object.
+0x8067dcf0	flag_obj_point_in_box	behaviour: Tests whether an actor's `(x, y)` lies inside an axis-aligned box.
+0x806898c0	foo_ball_release_teardown	behaviour: Release helper that runs the interface teardown, then optionally frees.
+0x80688290	foo_ball_load_pakkun_water_model	behaviour: Loads the `pakkun_water` model and its `ball` pane.
+0x80688610	foo_ball_rebuild_model_transform	behaviour: Rebuilds the `+0x544` model transform from the actor position and angles.
+0x80688820	foo_ball_release_heap_object	behaviour: Releases a heap object, freeing it only when asked.
+0x80688860	foo_ball_forward_unless_mode	behaviour: Forwards three arguments to `0x80095C80` unless the mode test is non-zero.
+0x806888c0	foo_ball_step_field_to_target	behaviour: Steps one field toward its target and clamps on arrival.
+0x80688920	foo_ball_copy_position_x	behaviour: Copies the first position component of the object behind `+0x570`.
+0x8068a860	freezer_load_block_ice_model	behaviour: Loads the `block_ice` model and its one-key clip.
+0x8068a790	freezer_teardown_interface	behaviour: Tears down the interface, the transform slot and the first helper block.
+0x8068a980	freezer_rebuild_model_matrix	behaviour: Rebuilds the actor's model matrix from its position and three angles.
+0x8068aa60	freezer_start_hit_reaction	behaviour: Starts the hit reaction when the incoming event is a contact of kind 3.
+0x8068ab10	freezer_clear_flag_bit2	behaviour: Clears bit `0x2` at `+0x55C` and refreshes the field.
+0x8068b260	freezer_deleting_destructor	behaviour: Deleting destructor for a `0x8015F800`-based state object.
+0x8068e820	gear_gyration_load_gear_model	behaviour: Loads the `obj_gear` model variant selected by the actor's gear index.
+0x8068e6a0	gear_gyration_mark_rider_slot	behaviour: Marks the rider slot named by a class-1 or class-2 child.
+0x8068e8e0	gear_gyration_find_matching_actor	behaviour: Finds a live actor of type `0x1A3` or `0x1A4` with a matching slot byte.
+0x8068e970	gear_gyration_latch_target	behaviour: Latches the matched target's word and angle into the owner.
+0x8068e0b0	gear_gyration_unpack_spawn_word	behaviour: Unpacks the spawn word of the `0x9A10`-sized object and builds its panes.
+0x8068e440	gear_gyration_reset_panes_regroup	behaviour: Resets the pane records, regroups the players and probes the landing state.
+0x8068ea10	gear_gyration_recompute_pivot_offsets	behaviour: Recomputes the four gated pivot offsets at `+0xC50` from `+0xC48`.
+0x8068ef50	gear_gyration_deleting_destructor	behaviour: Deleting destructor for a `0x8015F800`-based state object.
+0x80692c90	ice_cube_load_lift_icebox_model	behaviour: Loads the `lift_icebox` model and its clip.
+0x80692e80	ice_cube_write_model_transform	behaviour: Writes the actor's rotation-adjusted transform into the `+0x3F0` model.
+0x80693530	ice_cube_release_stage_object	behaviour: Releases a destroyed stage object.
+0x80693060	ice_cube_clear_flag_bit2	behaviour: Clears bit `0x2` at `+0x554` and refreshes the field.
+0x80694a70	sand_pillar_load_model	behaviour: Loads the `sandpillar` model, its clip and the `sandpillar_end` animation.
+0x80694860	sand_pillar_teardown_sub_object	behaviour: Tears down the sub-object at `+0x1C` and optionally frees the owner.
+0x806948f0	sand_pillar_destroy_object	behaviour: Destroys an object through `0x800DAE00` and optionally frees it.
+0x80694dc0	sand_pillar_rebuild_model_transform	behaviour: Rebuilds the model transform from the actor position and rotation.
+0x80694eb0	sand_pillar_snapshot_transform_height	behaviour: Snapshots the model transform into the sand-burst alias and derives the actor height above it.
+0x806950f0	sand_pillar_notify_targets_hit	behaviour: Notifies every recorded target that its sand pillar was hit.
+0x80695170	sand_pillar_target_not_recorded	behaviour: Tests whether a target is not already recorded in the ten-entry ring.
+0x80695260	sand_pillar_record_target	behaviour: Records a target in the first free ring slot.
+0x806955d0	sand_pillar_retire_target	behaviour: Retires one target depending on its state.
+0x80695700	sand_pillar_init_sign_scales	behaviour: Initialises the two scale records used by the sign effect.
+0x80695760	sand_pillar_step_sign_size	behaviour: Steps the sign-effect size toward its target and clamps it.
+0x806957b0	sand_pillar_publish_scale_values	behaviour: Publishes the four scale values of the `+0x12E8` effect block.
+0x80696830	sand_pillar_release_object	behaviour: Releases a destroyed sand-pillar object.
+0x80695580	sand_pillar_retire_target_by_state	behaviour: Retires one target depending on its `+0x38C` state byte.
+0x806956b0	sand_pillar_retire_target_copy	behaviour: Second copy of `fn_80695580`.
+0x80694f30	sand_pillar_register_target_in_range	behaviour: Distance-gated target registration for the sand-pillar collision handler.
+0x806952d0	sand_pillar_age_smoke_records	behaviour: Ages, ground-checks and retires the ten smoke records of the sand pillar.
+0x806947c0	sand_pillar_construct_element	behaviour: In-place constructor of one `0x154`-byte array element.
+0x806954c0	sand_pillar_release_targets	behaviour: Releases the ten tracked targets of the `+0x548` array.
+0x8073b440	light_water_destroy_name_state	behaviour: Runs the generic name/state destructor and optionally releases the object.
+0x8073b290	light_water_destroy_inline_subobjects	behaviour: Destroys an object with five inline sub-objects and optionally frees it.
+0x8073b020	light_water_load_torch_model	behaviour: Loads `g3d/shinkai_light.brres` with model, torch clip and effect pane.
+0x8073b1b0	light_water_copy_position_notify	behaviour: Copies the actor position into a `+0x4A8` vector and notifies the `+0x4A4` sub-object.
+0x8073af20	light_water_rebuild_raised_transform	behaviour: Rebuilds the actor transform raised by `8.0` and refreshes the `+0x4A4` interface.
+0x806efd70	manhole_destroy_state	behaviour: Sixth `0x806511D0`-shape state destructor.
+0x807a8110	md_camera_allocate_two_body_actor	behaviour: Allocates `0x29C` bytes and constructs a smaller two-body actor.
+0x807a8140	md_camera_construct_two_body_actor	behaviour: Constructs the two-body actor allocated by `fn_807a8110`.
+0x807a8440	md_camera_seed_info_panes	behaviour: Seeds the two information panes from a player position and a fixed depth.
+0x807a84b0	md_camera_rebuild_help_backdrop	behaviour: Rebuilds the `otasukeInfo` help-screen backdrop: samples the two BG colours and the camera depth, snaps the texel counts to a multiple of four in "wide" mode, republis....
+0x807a8920	md_camera_bind_layout_and_anims	behaviour: Binds the layout, the two model holders and the textbox animation.
+0x807a89b0	md_camera_release_info_subobject	behaviour: Releases one `otasukeInfo` sub-object with `0x80162920`.
+0x807a80c0	md_camera_install_class_table	behaviour: Installs the class table at `0x8081D3C8` in an object's first word.
+0x807a80d0	md_camera_release_object	behaviour: Releases an object through `0x802B9280` when a positive free flag is given.
+0x80703b40	nice_boat_place_beams	behaviour: Places both beams from the bone-3 position, with a half-turn yaw split.
+0x80703c00	nice_boat_release_beams	behaviour: Releases the two beam objects.
+0x80703c50	nice_boat_reset_player_sound_records	behaviour: Resets the four two-byte player sound records.
+0x80703ca0	nice_boat_update_player_sound_records	behaviour: Updates the four per-player switch sound records from the player mask.
+0x80703d70	nice_boat_prepare_player_sound_records	behaviour: Prepares the four two-byte player sound records.
+0x80704130	nice_boat_copy_bone3_to_effect_slot	behaviour: Copies bone 3's translation into the `+0x55C` effect slot and applies it.
+0x807045b0	nice_boat_reset_frame_counters	behaviour: Resets the actor's four frame counters and its `0x5C`-stride records.
+0x807040c0	nice_boat_quantise_phase_to_sine	behaviour: Same phase-to-sine quantiser as `fn_806d65a0`, on the `+0xE02` phase.
+0x80704050	nice_boat_oscillate_base_height	behaviour: Oscillates the base height around `+0xDFC` with amplitude `2.0`.
+0x807041b0	nice_boat_create_boat_light	behaviour: Creates the `boat_light_wood` light actor.
+0x80701f80	nice_boat_load_flashlight_mask	behaviour: Loads `g3d/Mask_flashlight.brres` and its `flashlight` pane.
+0x80702750	nice_boat_load_boat_light_model	behaviour: Loads `g3d/boat_light_wood.brres` and its three light parts.
+0x80701a00	nice_boat_construct_light_element_e8	behaviour: Constructs one `0xE8`-byte element of the boat-light `+0x574` array.
+0x80701a90	nice_boat_destroy_light_element_e8	behaviour: Destroys one `0xE8`-byte element of the boat-light `+0x574` array.
+0x80701b10	nice_boat_construct_light_element_90	behaviour: Constructs one `0x90`-byte element of the boat-light `+0x744` array.
+0x80701b70	nice_boat_destroy_light_element_90	behaviour: Destroys one `0x90`-byte element of the boat-light `+0x744` array.
+0x80701c10	nice_boat_rebind_interface_74	behaviour: Rebinds the `+0x74` interface to the `+0x58` member.
+0x80701c90	nice_boat_init_palette	behaviour: Initialises the palette block to its four default colour words.
+0x80701cd0	nice_boat_clear_palette	behaviour: Clears the palette block back to black and forgets both indices.
+0x80701d10	nice_boat_switch_palette_index	behaviour: Switches the palette to another index and advances its fade.
+0x80701e10	nice_boat_spawn_burst_effect	behaviour: Spawns the `Wm_en_burst_m` burst effect at a recorded position.
+0x80701e60	nice_boat_play_current_palette_sound	behaviour: Plays sound `0x2A6` for the palette's current index.
+0x80701ef0	nice_boat_play_previous_palette_sound	behaviour: Plays sound `0x2A7` for the palette's previous index.
+0x807020c0	nice_boat_rebind_interface_1c	behaviour: Rebinds the `+0x1C` interface and then runs the orbit update.
+0x80702110	nice_boat_place_beam	behaviour: Places one boat-light beam: copies the transform and builds its matrix.
+0x807022d0	nice_boat_release_beam_members	behaviour: Releases the beam's two NW4R members.
+0x80702330	nice_boat_set_colour_record_indices	behaviour: Sets both indices of a three-byte light colour record.
+0x80702350	nice_boat_colour_record_in_range	behaviour: Tests whether either index of a light colour record is still in range.
+0x80702380	nice_boat_advance_colour_record	behaviour: Advances one light colour record by one frame.
+0x80702470	nice_boat_start_switch_sound	behaviour: Starts the switch sound for one player record.
+0x807024c0	nice_boat_stop_switch_sound	behaviour: Stops the switch sound for one player record.
+0x80702510	nice_boat_clear_switch_record	behaviour: Clears both bytes of a player switch record.
+0x80702520	nice_boat_debounce_switch_record	behaviour: Debounces one player switch record against the current selection.
+0x80701c60	nice_boat_set_light_position	behaviour: Sets one light object's position and applies it through its vtable.
+0x80702320	nice_boat_clear_colour_record_indices	behaviour: Clears both index bytes of a three-byte light colour record.
+0x80702970	nice_boat_build_beam_matrix	behaviour: Builds the boat's beam matrix from its position and three Euler angles.
+0x80702a30	nice_boat_emit_boat_effect_right	behaviour: Emits the `Wm_ob_boat` effect at a point 105 units to the boat's right.
+0x80702d90	nice_boat_release_light_members	behaviour: Releases the NW4R member of each of the five light objects.
+0x80702df0	nice_boat_clear_all_colour_records	behaviour: Clears all sixteen three-byte light colour records.
+0x80702e40	nice_boat_push_colour_records	behaviour: Pushes every colour record towards its light object.
+0x80702ea0	nice_boat_claim_colour_record	behaviour: Claims a free colour record for a player and emits event `0x2AA`.
+0x80702f40	nice_boat_init_switch_records	behaviour: Initialises the six player-switch records to their default audio state.
+0x807031e0	nice_boat_setup_switch_records	behaviour: Runs the per-record setup helper on the six switch records.
+0x80703230	nice_boat_call_switch_record_virtual	behaviour: Runs the `+0x0C` virtual of the six switch records.
+0x80703290	nice_boat_release_switch_members	behaviour: Releases the embedded member of the six switch records.
+0x807032e0	nice_boat_set_light_fade_rate	behaviour: Sets the current light's fade rate from the selected player's counter.
+0x80703390	nice_boat_copy_bones_to_palette_slots	behaviour: Copies up to three bone positions into the palette effect slots.
+0x80703460	nice_boat_create_fog_pair	behaviour: Creates the `light_fog_st` fog pair if it is not already present.
+0x80703540	nice_boat_release_fog_pair	behaviour: Releases the `light_fog_st` fog pair and clears the player index.
+0x80703640	nice_boat_advance_fog_pair	behaviour: Advances the released fog pair and switches to the `light_fog_wait` idle.
+0x80703750	nice_boat_apply_player_mode	behaviour: Applies a new player-driven mode and resets both beams.
+0x80703840	nice_boat_run_player_mode_machine	behaviour: Runs the player-mode machine and returns the selected player, or `-1`.
+0x80704860	nice_boat_destroy_inline_arrays	behaviour: Destroys the boat-light actor's inline arrays and embedded members.
+0x80704ce0	nice_boat_destroy_actor	behaviour: Destroys one boat-light actor and optionally frees it.
+0x80702aa0	nice_boat_init_five_display_entries	behaviour: Initialises the five 144-byte display entries through `0x80701C10`.
+0x80702bc0	nice_boat_init_five_display_entries_alt	behaviour: Initialises the same five display entries through `0x80088E80`.
+0x80702ce0	nice_boat_rebuild_five_light_records	behaviour: Rebuilds five `0x90`-byte light records from five fixed ids.
+0x80703940	nice_boat_build_player_mask	behaviour: Builds the four-player mask of nearby state-1/state-2 actors and writes the mapped byte through `out`.
+0x80702fd0	nice_boat_layout_switch_segments	behaviour: Lays out the six player-switch segments from the boat-light scene panes.
+0x807078e0	obj_center2_free_object	behaviour: Frees one object through `0x800671B0` and optionally releases its memory.
+0x80707bc0	obj_center2_free_object_alt	behaviour: Frees one object through `0x8015F800` and optionally releases its memory.
+0x80707040	obj_center2_emit_sound_on_flag9	behaviour: Emits sound `0x23B` when bit 9 of the actor's flag word is set.
+0x80707400	obj_center2_latch_byte_fire_once	behaviour: Latches the `+0x3DF` byte and fires `fn_80707040` exactly once.
+0x807073d0	obj_center2_scale_signed_byte	behaviour: Scales the signed byte at `0x8042C1A0[index]` by a nibble of `this + 4`.
+0x8071faa0	peach_castle_block_run_frame_resets	behaviour: Runs the four per-frame resets of the tall actor.
+0x8071fb40	peach_castle_block_reset_534	behaviour: Runs the `+0x534` reset and reports success.
+0x8071fb70	peach_castle_block_rebuild_transform	behaviour: Rebuilds the `+0x7C` transform from the `+0xAC` position and three signed `i16` angles, then attaches it to the `+0x6B8` interface.
+0x8071fc40	peach_castle_block_load_model	behaviour: Loads `g3d/block_otehon.brres` and its single pane.
+0x80720230	peach_castle_block_release_object	behaviour: Releases a Peach-castle block-family object when the caller asks for it.
+0x807203d0	peach_castle_block_walk_child_chain	behaviour: Walks the `+0x30` child chain until a child answers vtable slot `+0xC`.
+0x807204b0	peach_castle_block_compare_name_suffix	behaviour: Compares the part of a name after its `:` separator with this object's own class name.
+0x8071f940	peach_castle_block_get_shared_object	behaviour: Returns the shared object at `0x8037_7A04`.
+0x80720630	peach_castle_sequence_mgr_finish_construct	behaviour: Finishes the in-place constructor and publishes the helper object.
+0x80720890	peach_castle_sequence_mgr_obj_free_object	behaviour: Frees a Peach-castle block-family object without the destructor pass.
+0x80720980	peach_castle_sequence_mgr_obj_dispatch_by_flag	behaviour: Dispatches one of two `0x8005Cxxx` calls by the `flag`.
+0x807208d0	peach_castle_sequence_mgr_obj_destructor_a	behaviour: A-type destructor: releases `this` through `0x802B9280` when both `this` and `count` are non-zero, then returns `this`.
+0x807209b0	peach_castle_sequence_mgr_obj_apply_boss_defeat	behaviour: Applies the boss-defeat state to the actor and the global effect pool.
+0x807282d0	remo_door_load_model	behaviour: Loads the `obj_door` model for a `daPropBlock_c` actor.
+0x8072a020	remo_slide_door_load_model	behaviour: Loads `g3d/obj_door.brres` and binds its `obj_doorA` pane.
+0x8072a180	remo_slide_door_leave_play_field	behaviour: Returns `1` and re-enters the base state when the actor left the play field.
+0x8072a760	remo_slide_door_release_actor	behaviour: Releases the `0x5A8`-byte actor.
+0x80732b90	rotarion_ghost_parent_spawn_child	behaviour: Spawns one child actor of kind `0x171` and stores its handle in a slot.
+0x80732c00	rotarion_ghost_parent_step_angle	behaviour: Adds or subtracts one step of the halfword rate table from the angle.
+0x80733240	rotarion_ghost_parent_destroy_instance	behaviour: Destroys one instance of the unnamed `0x460`-byte actor.
+0x8072c500	rot_barnar_run_refreshes	behaviour: Runs the `0x8072BC40` and `0x8072C200` refreshes in order.
+0x8072c830	rot_barnar_destroy_bases_object	behaviour: Destroys a `game::bases` object and optionally frees it.
+0x8072b8d0	rot_barnar_load_fire_cannon_model	behaviour: Loads `g3d/fire_rot_cannon.brres` with its gun pane, flame pane and clip.
+0x8072c180	rot_barnar_copy_gun_pane_transform	behaviour: Copies the `fire_rot_cannon_gun` pane transform into the actor's gun matrix at `+0x4A8`.
+0x8072c200	rot_barnar_position_fireburner_panes	behaviour: Positions the two `Wm_en_fireburner*` effect panes on the fire cannon.
+0x8072ba10	rot_barnar_end_frame_retire_records	behaviour: Ends the fire-cannon frame and retires both collision records.
+0x8072bad0	rot_barnar_release_collision_records	behaviour: Releases every collision record of the fire cannon when the delete reason is 2.
+0x8072bb50	rot_barnar_run_model_release_hooks	behaviour: Runs the two model release hooks of the fire cannon.
+0x8072bea0	rot_barnar_read_clip_matrix	behaviour: Reads the clip model's matrix into `+0x4B4`.
+0x8072bf60	rot_barnar_rebuild_collision_array	behaviour: Rebuilds the fire cannon's `0xA4`-stride collision array.
+0x8072bc40	rot_barnar_rebuild_mount_transforms	behaviour: Rebuilds the two mount transforms from the position and the signed angle.
+0x8072c000	rot_barnar_rebuild_radial_offsets	behaviour: Rebuilds the per-record radial motion offsets for the current angle.
+0x8072b670	rot_barnar_start_cannon	behaviour: Starts the rotating fire cannon: decodes the variant/flip bits, sizes the two motion records and dispatches the initial state.
+0x8072c1f0	rot_barnar_noop	behaviour: Empty 4-byte body (`blr`).
+0x8072e460	rot_cannon_load_model	behaviour: Loads `g3d/houdai_rot.brres` and parents the model to the actor.
+0x8072e7b0	rot_cannon_reset_timer_scale	behaviour: Resets the rotating-pedestal timer and scale fields.
+0x8072eaa0	rot_cannon_pedestal_in_camera_window	behaviour: Tests whether the pedestal position lies inside the camera/screen window.
+0x8072eb20	rot_cannon_recompute_aim_angles	behaviour: Recomputes the five mirrored aim angles from the current rotation.
+0x8072dd00	rot_cannon_start_overshoot	behaviour: Starts the pedestal's five-effect overshoot state.
+0x8072df90	rot_cannon_reset_effect_records	behaviour: Resets the pedestal's five effect records.
+0x8072dfe0	rot_cannon_rebuild_transform_cache_bones	behaviour: Rebuilds the pedestal model transform and caches five bone positions.
+0x8072e800	rot_cannon_step_arm_value	behaviour: Steps one arm value toward its limit.
+0x8072e860	rot_cannon_run_arm_tween	behaviour: Runs the pedestal's arm-tween state machine.
+0x8072f0d0	rot_cannon_destroy_pedestal	behaviour: Destroys a registered pedestal object.
+0x8072e520	rot_cannon_emit_arm_burst	behaviour: Emits the four-arm burst effect and the four trailing particle records.
+0x80733a40	ship_cannon_load_model	behaviour: Loads `g3d/houdai_slope.brres` and parents the model to the actor.
+0x80733790	ship_cannon_release_model_holders	behaviour: Releases the two model holders of the `+0x438`/`+0x51C` actor.
+0x80734400	ship_cannon_teardown_actor	behaviour: Tears down the `+0x438`/`+0x51C` actor and optionally frees it.
+0x807347d0	ship_cannon_destroy_state_object	behaviour: Destroys one registered state object and optionally frees it.
+0x80733490	ship_cannon_start_sloped_pedestal	behaviour: Starts the sloped rotating pedestal: decodes the parameter nibbles, builds the two element ranges and dispatches the tilt state.
+0x807337d0	ship_cannon_spawn_effect	behaviour: Spawns the actor's effect through the `0x8031D39C` table.
+0x80733c30	ship_cannon_spawn_burst_entry	behaviour: Spawns the `Wm_en_burst_ss` effect for one entry of the three-column burst table.
+0x80733f70	ship_cannon_run_highlight_fade	behaviour: Runs the three-phase highlight fade of one animated object.
+0x80733ec0	ship_cannon_clear_pow_launch_state	behaviour: Clears the POW block's launch state and re-arms its timers.
+0x80733f10	ship_cannon_step_float_bounce	behaviour: Steps a float toward a bound, flipping direction with the `+0x65C` flag.
+0x80733d90	ship_cannon_in_camera_window	behaviour: Tests whether the object lies inside the camera's planar window.
+0x80733b00	ship_cannon_spawn_muzzle_burst	behaviour: Spawns the `Wm_en_burst_ss` muzzle burst and re-arms the cannon.
+0x80733900	ship_cannon_rewrite_gun_joints	behaviour: Rewrites the `houdai_slope_gun` joints from the controller's angle.
+0x80734d70	ship_gear_load_model	behaviour: Loads `g3d/obj_Hgear.brres` and the pane selected by the variant word.
+0x80734b00	ship_gear_run_audio_emitter	behaviour: Runs one frame of the rotating audio emitter and returns `1`.
+0x8073d340	strong_box_load_model	behaviour: Loads `g3d/treasure_box.brres` and either its `shake` or plain clip.
+0x8073d4d0	strong_box_build_item_actor	behaviour: Builds the model, clip and switch sub-object of the current item actor.
+0x8073d6b0	strong_box_rebind_open_clip	behaviour: Rebinds the `open` clip to the actor's two animation blocks.
+0x8073d730	strong_box_start_treasurebox_effect	behaviour: Starts the `Wm_ob_treasurebox` effect from the box position.
+0x8073d760	strong_box_start_itemteil_effect	behaviour: Starts the `Wm_ob_itemteil` effect above the box.
+0x8073d7f0	strong_box_start_treasureboxwait_effect	behaviour: Starts the `Wm_ob_treasureboxwait` effect above the box.
+0x8073d880	strong_box_accumulate_open_speed	behaviour: Accumulates the box's opening speed down to zero.
+0x8073d8d0	strong_box_play_coin_cue	behaviour: Plays the coin-collect cue and the `0x25` effect at the box mouth.
+0x8073d9a0	strong_box_drop_anim_weight	behaviour: Drops the model's animation weight to zero and plays cue `0x254`.
+0x8073da50	strong_box_advance_open_flicker	behaviour: Advances the four-step open flicker and re-emits cue `0x254` on each step.
+0x8073da10	strong_box_decrement_sound_counter	behaviour: Decrements the `+0x8F4` counter and requests sound action `2` at one.
+0x80740e20	tarzan_ivy_init_effect_records	behaviour: Initialises the sixteen `+0x514` effect records.
+0x80740ed0	tarzan_ivy_drop_stale_records	behaviour: Drops effect records whose slot index no longer matches the slot table.
+0x80741280	tarzan_ivy_copy_previous_timer	behaviour: Copies the previous frame's timer into the current one.
+0x807412a0	tarzan_ivy_step_record_timers	behaviour: Steps every live effect record's timer toward zero.
+0x80741380	tarzan_ivy_retire_covered_records	behaviour: Retires effect records that another live record already covers.
+0x80741510	tarzan_ivy_advance_point_token	behaviour: Advances the first active point-token effect record of the marker actor.
+0x807419c0	tarzan_ivy_run_effect_pipeline	behaviour: Runs one frame of the marker actor's effect pipeline.
+0x80741a30	tarzan_ivy_collect_active_records	behaviour: Collects the active `+0x514` records into a pointer array.
+0x80742010	tarzan_ivy_write_world_transform	behaviour: Writes the actor's world transform from its position and three angles.
+0x80741a70	tarzan_ivy_advance_angle_tape	behaviour: Advances the marker actor's 16-slot angle tape and its 64-entry history ring.
+0x80743790	torchi_light_build_model	behaviour: Builds the `daTorchiLight_c` centre-fire model, torch clip and pane.
+0x80743af0	torchi_light_rebuild_model_transform	behaviour: Rebuilds the model transform at `+0x3F0` from the position at `+0xAC`.
+0x80743a20	torchi_light_step_flame_circle	behaviour: Steps the torch flame: advances the counter and repositions the `+0x5D0` pane on a `900`-step circle.
+0x80754370	water_all_rail_shut_down	behaviour: Shuts the water-rail actor down: interface virtual, list release, holder release.
+0x807543c0	water_all_rail_restart_motion	behaviour: Restarts the rail motion and rewinds its animation.
+0x80754400	water_all_rail_stop_motion	behaviour: Stops the rail motion.
+0x807545a0	water_all_rail_publish_height	behaviour: Publishes a value into the two world rail-height words.
+0x807545c0	water_all_rail_advance_height	behaviour: Advances the rail height record and publishes the new value.
+0x80754670	water_all_rail_find_owner	behaviour: Finds the actor of type `0x1DC` that owns the rail.
+0x807546b0	water_all_rail_store_owner_handle	behaviour: Stores the owner handle at `+0x1A484`.
+0x807546c0	water_all_rail_resolve_owner_height	behaviour: Resolves the stored owner handle and caches its height.
+0x80754570	water_all_rail_set_global_byte_dispatch	behaviour: Sets a global byte and dispatches slot `+0x20` of the `+0x60` vtable.
+0x80754620	water_all_rail_sine_offset	behaviour: Returns `3.0 * sin(0.00390625 * ((this[+0x1A4B8] & 0x7F) << 9))`.
+0x80754430	water_all_rail_reseat_lift	behaviour: Re-seats the "lift" actor and re-arms its two collision boxes.
+0x80750d20	water_bubble_cannon_advance_and_release	behaviour: Advances one frame, then releases the object and returns `1`.
+0x80750db0	water_bubble_cannon_spawn_actor	behaviour: Spawns actor type `0x17B` at the object position.
+0x80750e20	water_bubble_cannon_find_matching_actor	behaviour: Finds the type-`0x22A` actor whose `+0x3D8` handle matches the object.
+0x80750e10	water_bubble_cannon_store_handle	behaviour: Stores a handle word into the actor's `+0x520` slot.
+0x80750da0	water_bubble_cannon_noop	behaviour: Empty 4-byte body (`blr`).
+0x80751740	water_bubble_parent_release_object	behaviour: Releases one object and optionally frees it.
+0x807525a0	water_move_notify_field_4a4	behaviour: Notifies `0x800EBB30` with the actor field `+0x4A4` and returns `1`.
+0x807525e0	water_move_load_model	behaviour: Loads `g3d/obj_waterfloat.brres` and binds its pane and animation.
+0x80752730	water_move_update_model_transform	behaviour: Per-frame model transform of the `obj_waterfloat` actor.
+0x80752b90	water_move_recompute_wobble	behaviour: Recomputes the two wobble offsets at `+0x498`/`+0x49C` and advances the angle.
+0x80752ac0	water_move_step_bounce_window	behaviour: Steps one axis of the `+0x47C` bounce window by `1/16` of the distance to the opposite edge, clamped to `0.5`.
+0x807529b0	water_move_reevaluate_player_mask	behaviour: Re-evaluates a `+0x4B8` bitmask from the live player actors and resets the scene state when it changes.
+0x80753780	water_xinfinit_move_refresh_effect	behaviour: Refreshes the `+0x514` effect and re-binds the `+0x1A4B8` handle.
+0x807537d0	water_xinfinit_move_step_window_latch	behaviour: Steps the `+0x1A4A8` window exactly like `fn_80752ac0` and latches the matching `+0x1A490`/`+0x1A494` word into `+0x1A498`.
+0x807550e0	wire_circle_load_model	behaviour: Loads `g3d/kanaami_enkei.brres` and binds the `kanaami_enkei` pane.
+0x80755690	wire_foothold_release_actor	behaviour: Releases the `0x4D8`-byte wire-fence actor and returns `1`.
+0x80755710	wire_foothold_reset_model	behaviour: Resets the `0x4D8`-byte wire-fence model and returns `1`.
+0x80755740	wire_foothold_copy_transform_to_model	behaviour: Copies the `0x4D8`-byte wire-fence transform into its model.
+0x80755820	wire_foothold_load_model	behaviour: Loads `g3d/kanaami_urakabe.brres` and binds the `kanaami_urakabe` pane.
+0x80755d00	wire_move_reset_model	behaviour: Resets the `0x568`-byte `kanaami2` model and returns `1`.
+0x80755d30	wire_move_load_model	behaviour: Loads `g3d/kanaami2.brres` and binds its variant pane.
+0x80755df0	wire_move_copy_transform_to_model	behaviour: Copies the `0x568`-byte `kanaami2` transform into its model.
+0x80755ed0	wire_move_countdown_reached	behaviour: Decrements the `+0x548` countdown and reports whether it reached zero.
+0x80755f00	wire_move_next_float_step	behaviour: Returns the next value from the five-step float sequence at `+0x554`.
+0x80755f70	wire_move_advance_sweep_axis	behaviour: Advances one axis through the clamped wire-fence sweep.
+0x80756830	wire_remocon_init_actor	behaviour: Initialises the `0x640`-byte `remo_kanaami` actor and returns `1`.
+0x80756c70	wire_remocon_load_model	behaviour: Loads `g3d/remo_kanaami.brres` and binds its panes, clip and animation.
+0x80756e30	wire_remocon_spawn_burst_effect	behaviour: Spawns the `Wm_en_burst_s` effect at the actor position.
+0x80756e90	wire_remocon_update_rider_anim	behaviour: Updates the `remo_kanaami` rider animation and returns nothing.
+0x80757060	wire_remocon_start_interaction	behaviour: Starts the `remo_kanaami` player interaction and reports whether it began.
+0x80757140	wire_remocon_play_rider_sound	behaviour: Plays sound `0x2A6` at the rider position.
+0x80757220	wire_remocon_advance_interaction_timer	behaviour: Advances the `+0x608` interaction timer and stops the rider sound.
+0x80757900	wire_remocon_release_optional_object	behaviour: Releases an optional object and frees it when the caller owns it.
+0x807571c0	wire_remocon_scale_signed_byte	behaviour: Scales the signed byte at `+0x63D` through `0x800B3980`.
+0x807571e0	wire_remocon_clamp_scaled_byte	behaviour: Clamps `fn_807571c0` to `[-0x1A2C, 0x1A2C]`.
+0x80757280	wire_remocon_clear_ride_slot	behaviour: Clears the ride slot and reports the player slot through `0x800B_3600` when the current slot's record is gone.
+0x80756fd0	wire_remocon_build_availability_mask	behaviour: Builds the four-bit availability mask and stores the resolved byte.
+0x807a3700	yogan_intermittent_destroy_state_descriptor	behaviour: Destroys one registered state descriptor of the egg actor.
+0x807a1fc0	yogan_intermittent_build_firepillar_model	behaviour: Builds the firepillar model, its loop clip and its two effect bindings.
+0x807a2320	yogan_intermittent_rebuild_firepillar_transform	behaviour: Rebuilds the firepillar transform and updates its effect anchor.
+0x807a2410	yogan_intermittent_write_firepillar_scale	behaviour: Writes the firepillar's vertical scale and two rate words.
+0x807a2450	yogan_intermittent_sample_burst_node	behaviour: Samples the `ef_firepillar` model node and records the burst vector.
+0x807a24e0	yogan_intermittent_step_toward_target	behaviour: Steps `+0x4A0` toward `+0x4A8` by the increment at `+0x4A4`.

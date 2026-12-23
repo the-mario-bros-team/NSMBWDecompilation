@@ -6,6 +6,10 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::DBase;
+use crate::game::layouts::{DBaseActor};
+use crate::game::layouts::{DaEnCoinFloor};
+use crate::game::layouts::{DaEnCoinFloorBase, DaEnCoinFloorFound, DaEnCoinFloorOther, DaEnCoinFloorSub};
 
 
 /// Finds a target, validates it and switches to the tracked state.
@@ -88,8 +92,8 @@ pub unsafe fn fn_80a43a40(actor: usize) {
         call4(
             0x8007_77B0,
             platform::read_u32(0x8042_9DD0),
-            ((read_f32(actor + 0x908) as i32) & 0xFFFF) as u32,
-            (((-read_f32(actor + 0x90C)) as i32) & 0xFFFF) as u32,
+            ((DaEnCoinFloor::at(actor).unk_908() as i32) & 0xFFFF) as u32,
+            (((-DaEnCoinFloor::at(actor).unk_90c()) as i32) & 0xFFFF) as u32,
             crate::game::layouts::DActor::at(actor as usize).layer() as u32,
         );
     }
@@ -167,30 +171,30 @@ pub unsafe fn fn_80a432d0() -> usize {
     let base = call1(FN_801628C0, 0x918) as usize;
     if base != 0 {
         call1(FN_80094E80, base as u32);
-        platform::write_u32(base + 0x60, 0x8030_1EA8);
+        platform::write_u32(base + DBase::OFFSET_VPTR, 0x8030_1EA8);
         call1(FN_8007F7A0, (base + 0x534) as u32);
-        platform::write_u32(base + 0x60, crate::platform::rel(0x80B3_A828));
+        platform::write_u32(base + DBase::OFFSET_VPTR, crate::platform::rel(0x80B3_A828));
         call1(FN_800145B0, (base + 0x698) as u32);
-        platform::write_u32(base + 0x60, 0x8030_2D78);
+        platform::write_u32(base + DBase::OFFSET_VPTR, 0x8030_2D78);
         call1(FN_80069020, (base + 0x74C) as u32);
-        platform::write_u32(base + 0x768, 0);
+        DaEnCoinFloorBase::at(base).set_unk_768(0);
         call1(FN_80169CD0, (base + 0x76C) as u32);
         call1(FN_80169CD0, (base + 0x7AC) as u32);
         call1(FN_80169CD0, (base + 0x7EC) as u32);
-        call1(FN_80168D10, (base + 0x82C) as u32);
-        platform::write_u32(base + 0x82C, crate::platform::rel(0x80B3_30E0));
-        call1(FN_80168D10, (base + 0x864) as u32);
-        platform::write_u32(base + 0x864, crate::platform::rel(0x80B3_30E0));
-        platform::write_u32(base + 0x89C, 0x8032_95D8);
-        platform::write_u32(base + 0x8A0, 0);
-        platform::write_u32(base + 0x8A4, 0);
+        call1(FN_80168D10, (base + DaEnCoinFloorBase::OFFSET_UNK_82C) as u32);
+        DaEnCoinFloorBase::at(base).set_unk_82c(crate::platform::rel(0x80B3_30E0));
+        call1(FN_80168D10, (base + DaEnCoinFloorBase::OFFSET_UNK_864) as u32);
+        DaEnCoinFloorBase::at(base).set_unk_864(crate::platform::rel(0x80B3_30E0));
+        DaEnCoinFloorBase::at(base).set_unk_89c(0x8032_95D8);
+        DaEnCoinFloorBase::at(base).set_unk_8a0(0);
+        DaEnCoinFloorBase::at(base).set_unk_8a4(0);
         call1(FN_8016A5E0, (base + 0x8A8) as u32);
-        platform::write_u32(base + 0x89C, 0x8032_9578);
-        platform::write_u32(base + 0x8C4, 0);
-        platform::write_u32(base + 0x60, crate::platform::rel(0x80B4_0034));
+        DaEnCoinFloorBase::at(base).set_unk_89c(0x8032_9578);
+        DaEnCoinFloorBase::at(base).set_unk_8c4(0);
+        platform::write_u32(base + DBase::OFFSET_VPTR, crate::platform::rel(0x80B4_0034));
         call1(FN_800145B0, (base + 0x8D0) as u32);
-        platform::write_u32(base + 0x8F4, 0);
-        platform::write_u32(base + 0x8F8, 0);
+        DaEnCoinFloorBase::at(base).set_unk_8f4(0);
+        DaEnCoinFloorBase::at(base).set_unk_8f8(0);
     }
     base // r3: the new actor, or 0 (`mr r3,r29`)
 }
@@ -221,15 +225,15 @@ pub unsafe fn fn_80a432d0() -> usize {
 pub unsafe fn fn_80a43910(actor: usize) {
     call4_f64x3(
         0x8001_46B0,
-        (read_f32(actor + 0xAC) - read_f32(crate::platform::rel(0x80B2_C70C))) as f64,
-        -(read_f32(crate::platform::rel(0x80B2_C70C)) + read_f32(actor + 0xB0)) as f64,
-        read_f32(actor + 0xB4) as f64,
+        (DBaseActor::at(actor).pos().x() - read_f32(crate::platform::rel(0x80B2_C70C))) as f64,
+        -(read_f32(crate::platform::rel(0x80B2_C70C)) + DBaseActor::at(actor).pos().y()) as f64,
+        DBaseActor::at(actor).pos().z() as f64,
         (actor + 0x8D0) as u32,
     );
-    let yaw = -(platform::read_u16(actor + 0x104) as i16) as i32;
+    let yaw = -(DBaseActor::at(actor).angle().z()) as i32;
     call3_f64(
         0x8001_46F0,
-        read_f32(actor + 0xDC) as f64,
+        DBaseActor::at(actor).scale().x() as f64,
         (actor + 0x8D0) as u32,
         yaw as u32,
     );
@@ -301,7 +305,7 @@ pub unsafe fn fn_80a43660(actor: usize) -> usize {
         if found == 0 {
             return 0;
         }
-        if platform::read_u8(actor + 0x912) == platform::read_u8(found as usize + 0x4F4) {
+        if DaEnCoinFloor::at(actor).unk_912() == DaEnCoinFloorFound::at(found as usize).unk_4f4() {
             return found as usize;
         }
         index = found;
@@ -379,18 +383,18 @@ pub unsafe fn fn_80a43dc0(this: usize, free_count: i32) -> usize {
 /// `fneg` of the y term and the inverted return are literal.
 pub unsafe fn fn_80a436c0(this: usize, other: usize) -> u32 {
     // observed: `subfic r0,r0,0x4000` then `extsh`.
-    let angle = 0x4000u16.wrapping_sub(read_i16(this + 0x910) as u16);
-    platform::write_u32(this + 0x900, platform::read_u32(other));
+    let angle = 0x4000u16.wrapping_sub(DaEnCoinFloor::at(this).unk_910() as u16);
+    DaEnCoinFloor::at(this).set_unk_900(platform::read_u32(other));
     // observed: `fadds f1,+0x8FC,other+0x4D4` first, then `8.0 +`.
-    let radius = 8.0 + (read_f32(this + 0x8FC) + read_f32(other + 0x4D4));
-    write_f32(this + 0x904, radius);
+    let radius = 8.0 + (DaEnCoinFloor::at(this).unk_8fc() + DaEnCoinFloorOther::at(other).unk_4d4());
+    DaEnCoinFloor::at(this).set_unk_904(radius);
 
     let cos = w141_cos16(angle as f32 * (1.0 / 256.0));
     let sin = w141_sin16(angle as f32 * (1.0 / 256.0));
-    let x = read_f32(other + 0x4B8) + radius * cos;
-    let y = read_f32(other + 0x4BC) + radius * sin;
-    write_f32(this + 0x908, x);
-    write_f32(this + 0x90C, y);
+    let x = DaEnCoinFloorOther::at(other).unk_4b8() + radius * cos;
+    let y = DaEnCoinFloorOther::at(other).unk_4bc() + radius * sin;
+    DaEnCoinFloor::at(this).set_unk_908(x);
+    DaEnCoinFloor::at(this).set_unk_90c(y);
 
     let manager = platform::read_u32(W141_PTR_80429DD0);
     let layer = platform::read_u8(W141_DAT_80429D28) as u32;
@@ -440,28 +444,28 @@ pub unsafe fn fn_80a436c0(this: usize, other: usize) -> u32 {
 /// high - the id test, the `+0x4000` arithmetic and both trig calls are literal
 /// in the export; the z copy is a raw 32-bit store.
 pub unsafe fn fn_80a43810(this: usize) {
-    let sub = call1(W141_FN_80162D00, platform::read_u32(this + 0x900)) as usize;
+    let sub = call1(W141_FN_80162D00, DaEnCoinFloor::at(this).unk_900()) as usize;
     if sub == 0 {
         let _ = call2(W140_FN_80064D10, this as u32, 0);
         return;
     }
 
-    let angle16 = read_i16(sub + 0x104)
+    let angle16 = DaEnCoinFloorSub::at(sub).unk_104()
         .wrapping_add(0x4000)
-        .wrapping_sub(read_i16(this + 0x910));
-    let radius = read_f32(this + 0x904);
+        .wrapping_sub(DaEnCoinFloor::at(this).unk_910());
+    let radius = DaEnCoinFloor::at(this).unk_904();
     let angle = (angle16 as u16) as f32 * read_f32(crate::platform::rel(W143_F32_80B2C718));
 
     write_f32(
-        this + 0xAC,
-        read_f32(sub + 0x4B8) + radius * w141_cos16(angle),
+        this + DBaseActor::OFFSET_POS,
+        DaEnCoinFloorSub::at(sub).unk_4b8() + radius * w141_cos16(angle),
     );
     write_f32(
-        this + 0xB0,
-        read_f32(sub + 0x4BC) + radius * w141_sin16(angle),
+        this + DBaseActor::OFFSET_POS + 4,
+        DaEnCoinFloorSub::at(sub).unk_4bc() + radius * w141_sin16(angle),
     );
-    write_f32(this + 0xB4, read_f32(sub + 0x4C0));
-    platform::write_u16(this + 0x104, angle16.wrapping_sub(0x4000) as u16);
+    write_f32(this + DBaseActor::OFFSET_POS + 8, DaEnCoinFloorSub::at(sub).unk_4c0());
+    DBaseActor::at(this).angle().set_z((angle16.wrapping_sub(0x4000) as u16) as i16);
 }
 
 // --- 137e.4 `0x80A43EE0` `Wm_ob_coin` destructor thunk, `+0x18` ------------

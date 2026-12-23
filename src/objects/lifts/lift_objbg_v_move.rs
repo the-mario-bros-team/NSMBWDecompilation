@@ -6,6 +6,9 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
+use crate::game::layouts::{DActor, DBaseActor};
+use crate::game::layouts::{DaLiftObjbgVMove};
 
 
 /// Resets the `remo_lift_up` activation flag and colour words.
@@ -32,7 +35,7 @@ use crate::game::bases::*;
 /// # Confidence
 /// high - every store and call is explicit.
 pub unsafe fn fn_806ce430(actor: usize) {
-    platform::write_u8(actor + 0x9B14, 0);
+    DaLiftObjbgVMove::at(actor).set_unk_9b14(0);
     abi_call1!(0x8007_F900, actor + 0x9A10);
     let colour = platform::read_u32(crate::platform::rel(0x807C_B3A0));
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(colour));
@@ -65,32 +68,32 @@ pub unsafe fn fn_806ce430(actor: usize) {
 /// # Confidence
 /// high - the table arithmetic, the copy and the input test are explicit.
 pub unsafe fn fn_806ce4b0(actor: usize) {
-    let index = platform::read_u8(actor + 0x9B15) & 1;
+    let index = DaLiftObjbgVMove::at(actor).unk_9b15() & 1;
     let next = index as u32 + 1;
     let mut selection = crate::platform::GuestLocal::new( [
         index as u32,
-        platform::read_u32(actor + 0x9B00),
-        platform::read_u32(actor + 0x9AF4 + index as usize * 4),
-        platform::read_u32(actor + 0x9AF4 + ((next as usize * 4) & 4)),
+        DaLiftObjbgVMove::at(actor).unk_9b00(),
+        platform::read_u32(actor + DaLiftObjbgVMove::OFFSET_UNK_9AF4 + index as usize * 4),
+        platform::read_u32(actor + DaLiftObjbgVMove::OFFSET_UNK_9AF4 + ((next as usize * 4) & 4)),
     ]);
     if abi_call3!(
         0x800C_0260,
-        actor + 0x9A0C,
+        actor + DaLiftObjbgVMove::OFFSET_UNK_9A0C,
         selection.as_mut_ptr() as u32,
-        actor + 0xB0
+        actor + DBaseActor::OFFSET_POS + 4
     ) != 0
     {
-        platform::write_u8(actor + 0x9B15, (next & 1) as u8);
+        DaLiftObjbgVMove::at(actor).set_unk_9b15((next & 1) as u8);
     }
-    platform::write_u32(actor + 0xEC, platform::read_u32(actor + 0x9A0C));
-    if platform::read_u32(actor + 0x9B08) != 0 {
+    platform::write_u32(actor + DBaseActor::OFFSET_SPEED + 4, DaLiftObjbgVMove::at(actor).unk_9a0c());
+    if DaLiftObjbgVMove::at(actor).unk_9b08() != 0 {
         let masks = platform::read_u32(0x8042_A078) as usize;
         let input_a = platform::read_u32(masks + 4);
         let input_b = platform::read_u32(masks);
-        if (input_a & platform::read_u32(actor + 0x35C)) == 0
-            && (input_b & platform::read_u32(actor + 0x358)) == 0
+        if (input_a & DaLiftObjbgVMove::at(actor).unk_35c()) == 0
+            && (input_b & platform::read_u32(actor + DActor::OFFSET_UNK_358)) == 0
         {
-            vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_D450));
+            vmethod1(actor + DaLiftObjbgVMove::OFFSET_UNK_394, 0x18, crate::platform::rel(0x8082_D450));
         }
     }
 }
@@ -200,8 +203,8 @@ pub unsafe fn fn_806cde60() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x9B18) as usize;
     if object != 0 {
         abi_call1!(0x8006_6FC0, object);
-        platform::write_u8(object + 0x3D0, 0);
-        platform::write_u32(object + 0x60, crate::platform::rel(0x807F_A3C4));
+        DaLiftObjbgVMove::at(object).set_unk_3d0(0);
+        platform::write_u32(object + DBase::OFFSET_VPTR, crate::platform::rel(0x807F_A3C4));
         abi_call1!(0x8006_9020, object + 0x3D4);
         abi_call5!(
             0x802D_C9A0,
@@ -211,7 +214,7 @@ pub unsafe fn fn_806cde60() -> usize {
             0x60,
             0x100
         );
-        platform::write_u32(object + 0x63F0, 0);
+        DaLiftObjbgVMove::at(object).set_unk_63f0(0);
         abi_call5!(
             0x802D_C9A0,
             object + 0x63F4,
@@ -247,7 +250,7 @@ pub unsafe fn fn_806cde60() -> usize {
 /// # Confidence
 /// high - the one branch and the constant return are explicit.
 pub unsafe fn fn_806ce290(actor: usize) -> u32 {
-    if platform::read_u8(actor + 0x9B14) == 0 {
+    if DaLiftObjbgVMove::at(actor).unk_9b14() == 0 {
         abi_call1!(0x800B_E550, actor + 0x3D4);
     }
     1
@@ -346,59 +349,9 @@ pub unsafe fn fn_806ce5a0(object: usize, mode: i32) -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x18`.
-///
-/// # Original
-/// - Ghidra: `FUN_806ce940` at `0x806CE940` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/806ce940_FUN_806ce940.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0x18` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0x18` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
-/// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_806ce940(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
-
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x24`.
-///
-/// # Original
-/// - Ghidra: `FUN_806ce970` at `0x806CE970` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/806ce970_FUN_806ce970.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0x24` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0x24` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
-/// body; the callee is the shipped `0x802DCBFC` dispatcher.
 
 /// Forwards both register arguments to the interface embedded at
 /// `interface + 0x24`.

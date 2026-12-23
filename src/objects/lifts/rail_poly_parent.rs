@@ -6,6 +6,9 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::DBase;
+use crate::game::layouts::{DActorMultiState, DBaseActor};
+use crate::game::layouts::{DaEnRailPolyParent, FBase};
 
 
 // --- 123a. `docs/SPEC_WAVE140_ENEMIES.md` ready ranks 2-12 -------------------
@@ -48,7 +51,7 @@ use crate::game::enemies::*;
 /// export line for line. The export's `in_f31`/`unaff_GQR*` names are the
 /// prologue spill and the pinned `GQR3`.
 pub unsafe fn fn_80aedd40(this: usize) {
-    let flags = platform::read_u32(this + 4);
+    let flags = FBase::at(this).params();
     let obj = w141_object_by_index((flags >> 20) & 0xF);
 
     // observed: 944-byte (`0x3B0`) per-player record; a zero `+0x2C` word
@@ -64,7 +67,7 @@ pub unsafe fn fn_80aedd40(this: usize) {
         rec_tbl as usize
     };
     let count = platform::read_u16(obj + 2) as u32;
-    let index = platform::read_u32(this + 0x3D4);
+    let index = DaEnRailPolyParent::at(this).waypoint_index();
     let rec = platform::read_u32(rec_tbl + 0x3C)
         .wrapping_add(16u32.wrapping_mul(count.wrapping_add(index))) as usize;
 
@@ -80,13 +83,13 @@ pub unsafe fn fn_80aedd40(this: usize) {
     // observed: the four `fcmpo` guards - write the cache unless |dx| and |dy|
     // are both below 0.01 (`0x80B3121C` / `0x80B31220`).
     if dx <= -0.01 || dx >= 0.01 || dy <= -0.01 || dy >= 0.01 {
-        write_f32(this + 0x3F8, dx);
-        write_f32(this + 0x3FC, dy);
-        write_f32(this + 0x400, 0.0);
+        DaEnRailPolyParent::at(this).cached_dir().set_x(dx);
+        DaEnRailPolyParent::at(this).cached_dir().set_y(dy);
+        DaEnRailPolyParent::at(this).cached_dir().set_z(0.0);
     } else {
-        v[0] = read_f32(this + 0x3F8);
-        v[1] = read_f32(this + 0x3FC);
-        v[2] = read_f32(this + 0x400);
+        v[0] = DaEnRailPolyParent::at(this).cached_dir().x();
+        v[1] = DaEnRailPolyParent::at(this).cached_dir().y();
+        v[2] = DaEnRailPolyParent::at(this).cached_dir().z();
     }
     w141_normalize3(v.as_mut_ptr());
 
@@ -95,25 +98,25 @@ pub unsafe fn fn_80aedd40(this: usize) {
     let yaw = w141_angle16(v[0] as f64, v[2] as f64);
 
     if (flags >> 19) & 1 == 1 {
-        platform::write_u16(this + 0x3E4, pitch as u16);
-        platform::write_u16(this + 0x3E6, yaw as u16);
-        platform::write_u16(this + 0x3E8, 0);
+        DaEnRailPolyParent::at(this).set_smoothed_pitch((pitch as u16) as i16);
+        DaEnRailPolyParent::at(this).set_smoothed_yaw((yaw as u16) as i16);
+        DaEnRailPolyParent::at(this).set_unk_3e8(0);
     } else {
-        let _ = w141_step_angle((this + 0x3E4) as u32, pitch as i32, 1, 100, 100);
-        let _ = w141_step_angle((this + 0x3E6) as u32, yaw as i32, 1, 100, 100);
+        let _ = w141_step_angle((this + DaEnRailPolyParent::OFFSET_SMOOTHED_PITCH) as u32, pitch as i32, 1, 100, 100);
+        let _ = w141_step_angle((this + DaEnRailPolyParent::OFFSET_SMOOTHED_YAW) as u32, yaw as i32, 1, 100, 100);
     }
 
     // observed: the sinusoidal step is rebuilt from the smoothed angles; the
     // 1/256 (`0x80B31224`) scale is applied before each `sin`/`cos`.
-    let cos_pitch = w141_cos16(read_i16(this + 0x3E4) as u16 as f32 * (1.0 / 256.0));
-    let sin_yaw = w141_sin16(read_i16(this + 0x3E6) as u16 as f32 * (1.0 / 256.0));
-    let sin_pitch = w141_sin16(read_i16(this + 0x3E4) as u16 as f32 * (1.0 / 256.0));
+    let cos_pitch = w141_cos16(DaEnRailPolyParent::at(this).smoothed_pitch() as u16 as f32 * (1.0 / 256.0));
+    let sin_yaw = w141_sin16(DaEnRailPolyParent::at(this).smoothed_yaw() as u16 as f32 * (1.0 / 256.0));
+    let sin_pitch = w141_sin16(DaEnRailPolyParent::at(this).smoothed_pitch() as u16 as f32 * (1.0 / 256.0));
 
     // observed: `0x8015F140(this+0xE8, rec+4, 1.0, rec+8, 1.0e-4)`.
     let speed_target = read_f32(rec + 4);
     let speed_deadband = read_f32(rec + 8);
     let _ = w141_step_f32(
-        (this + 0xE8) as u32,
+        (this + DBaseActor::OFFSET_SPEED) as u32,
         speed_target,
         1.0,
         speed_deadband,
@@ -142,27 +145,27 @@ pub unsafe fn fn_80aedd40(this: usize) {
     let inside_x = (v[0] >= 0.0 && way_x <= cx) || (v[0] <= 0.0 && cx <= way_x);
     let inside_y = (v[1] >= 0.0 && way_y <= cy) || (v[1] <= 0.0 && cy <= way_y);
     if inside_x && inside_y {
-        if platform::read_u32(this + 0x3E0) != 0 {
+        if DaEnRailPolyParent::at(this).arrived_once() != 0 {
             let word = read_i16(rec + 0xC);
-            platform::write_u16(this + 0x3D8, word as u16);
+            DaEnRailPolyParent::at(this).set_last_arrival_word(word as u16);
             if word != 0 {
-                w141_vcall((this + 0x394) as u32, 0x18, crate::platform::rel(W141_MSG_80B77650));
+                w141_vcall((this + DActorMultiState::OFFSET_STATE_MGR) as u32, 0x18, crate::platform::rel(W141_MSG_80B77650));
             }
         }
-        platform::write_u32(this + 0x3E0, 1);
+        DaEnRailPolyParent::at(this).set_arrived_once(1);
 
-        let mut next = platform::read_u32(this + 0x3D4)
-            .wrapping_add(platform::read_u32(this + 0x3D0));
+        let mut next = DaEnRailPolyParent::at(this).waypoint_index()
+            .wrapping_add(DaEnRailPolyParent::at(this).waypoint_advance());
         if (platform::read_u16(obj + 4) as i32) <= next as i32 {
             // observed: `rlwinm r0,0x04,16,30,31` keeps `(flags >> 16) & 3`.
             match (flags >> 16) & 3 {
-                0 => w141_vcall((this + 0x394) as u32, 0x18, crate::platform::rel(W141_MSG_80B776D0)),
+                0 => w141_vcall((this + DActorMultiState::OFFSET_STATE_MGR) as u32, 0x18, crate::platform::rel(W141_MSG_80B776D0)),
                 1 => next = (flags >> 8) & 0xF,
-                2 => w141_vcall((this + 0x394) as u32, 0x18, crate::platform::rel(W141_MSG_80B77710)),
+                2 => w141_vcall((this + DActorMultiState::OFFSET_STATE_MGR) as u32, 0x18, crate::platform::rel(W141_MSG_80B77710)),
                 _ => {}
             }
         }
-        platform::write_u32(this + 0x3D4, next);
+        DaEnRailPolyParent::at(this).set_waypoint_index(next);
     }
 }
 
@@ -225,7 +228,7 @@ pub unsafe fn fn_80aee6d0(this: usize, free_count: i32) -> usize {
 /// literal, but slot `+0x10`'s argument list is not established: the port
 /// passes only the receiver and cannot model the original's live `r4..r10`.
 pub unsafe fn fn_80aedc90(this: usize) -> u32 {
-    let sub = this + 0x394;
+    let sub = this + DActorMultiState::OFFSET_STATE_MGR;
     // observed: `lwzu r12,0x394(r3)` loads the pointer and leaves r3 = this+0x394.
     let object = platform::read_u32(sub) as usize;
     let slot = platform::read_u32(object + 0x10) as usize;
@@ -262,7 +265,7 @@ pub unsafe fn fn_80aedb90() -> usize {
     let object = call1(FN_801628C0, 0x408) as usize;
     if object != 0 {
         call1(FN_80066FC0, object as u32);
-        platform::write_u32(object + 0x60, crate::platform::rel(W154_VT_80B61BA8));
+        platform::write_u32(object + DBase::OFFSET_VPTR, crate::platform::rel(W154_VT_80B61BA8));
     }
     object
 }

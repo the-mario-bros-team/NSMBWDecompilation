@@ -6,6 +6,10 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
+use crate::game::layouts::{DBaseActor};
+use crate::game::layouts::{DActorState, DaLiftZenShiro};
+use crate::game::layouts::{DaLiftZenShiroCaptured, DaLiftZenShiroFound, DaLiftZenShiroSource};
 
 
 /// Follows the captured actor and switches to the `Vanish` descriptor when it
@@ -47,13 +51,13 @@ pub unsafe fn fn_806e6530(this: usize) {
     if platform::read_u32(crate::game::layouts::DaLiftZenShiro::at(this as usize).unk_580() as usize + 0x0C) != 0 {
         vmethod0(this + 0x3F0, 0x1C);
     }
-    let lift = platform::read_f32(captured + 0x524);
+    let lift = DaLiftZenShiroCaptured::at(captured).unk_524();
     if crate::game::layouts::DaLiftZenShiro::at(this as usize).unk_593() == 0 {
         crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(crate::game::layouts::DaLiftZenShiro::at(this as usize).unk_560() + lift);
     } else {
         crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(crate::game::layouts::DaLiftZenShiro::at(this as usize).unk_564() + lift);
     }
-    crate::game::layouts::DaLiftZenShiro::at(this as usize).set_unk_57c(platform::read_u32(captured + 0x528));
+    crate::game::layouts::DaLiftZenShiro::at(this as usize).set_unk_57c(DaLiftZenShiroCaptured::at(captured).unk_528());
 
     if actor_state_is(captured, crate::platform::rel(0x80B7_6B68)) {
         set_actor_state(this, crate::platform::rel(0x8082_E2D0));
@@ -125,13 +129,13 @@ pub unsafe fn fn_806e66a0(this: usize) {
         return;
     }
 
-    let lift = platform::read_f32(captured + 0x524);
+    let lift = DaLiftZenShiroCaptured::at(captured).unk_524();
     if crate::game::layouts::DaLiftZenShiro::at(this as usize).unk_593() == 0 {
         crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(crate::game::layouts::DaLiftZenShiro::at(this as usize).unk_560() + lift);
     } else {
         crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(crate::game::layouts::DaLiftZenShiro::at(this as usize).unk_564() + lift);
     }
-    crate::game::layouts::DaLiftZenShiro::at(this as usize).set_unk_57c(platform::read_u32(captured + 0x528));
+    crate::game::layouts::DaLiftZenShiro::at(this as usize).set_unk_57c(DaLiftZenShiroCaptured::at(captured).unk_528());
 
     if !actor_state_is(captured, crate::platform::rel(0x80B7_6B68)) {
         set_actor_state(this, crate::platform::rel(0x8082_E290));
@@ -187,10 +191,10 @@ pub unsafe fn fn_806e6450(this: usize) {
         );
 
         // unknown: 0x8082E290 is a zero-fill cell passed to the interface.
-        let vtable = platform::read_u32(this + 0x394) as usize;
+        let vtable = platform::read_u32(this + DActorState::OFFSET_STATE_MGR) as usize;
         abi_call2!(
             platform::read_u32(vtable + 0x18) as usize,
-            this + 0x394,
+            this + DActorState::OFFSET_STATE_MGR,
             crate::platform::rel(0x8082_E290u32)
         );
 
@@ -339,9 +343,9 @@ pub unsafe fn fn_806e5df0(actor: usize, pane: u32, animation_name: u32) {
         crate::platform::rel(0x807F_D548u32),
         crate::platform::rel(0x807F_D52Cu32)
     );
-    platform::write_u32(actor + 0x3EC, resource);
+    DaLiftZenShiro::at(actor).set_brres_resource(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + 0x3EC, pane);
+    let model = abi_call2!(0x8023_9E30, actor + DaLiftZenShiro::OFFSET_BRRES_RESOURCE, pane);
     let mut model_slot = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
         0x8016_9D90,
@@ -355,14 +359,14 @@ pub unsafe fn fn_806e5df0(actor: usize, pane: u32, animation_name: u32) {
     abi_call1!(0x8006_4BF0, actor + 0x3F0);
 
     if animation_name != 0 {
-        let animation = abi_call2!(0x8023_A0B0, actor + 0x3EC, animation_name);
+        let animation = abi_call2!(0x8023_A0B0, actor + DaLiftZenShiro::OFFSET_BRRES_RESOURCE, animation_name);
         // observed: `&local_24` and `&local_28` expose [model, model] and
         // [animation, model].
         let mut model_source = crate::platform::GuestLocal::new( [model, model]);
         let mut animation_source = crate::platform::GuestLocal::new( [animation, model]);
         abi_call5!(
             0x8016_50D0,
-            actor + 0x430,
+            actor + DaLiftZenShiro::OFFSET_ANIM_MOVER,
             model_source.as_mut_ptr() as u32,
             animation_source.as_mut_ptr() as u32,
             actor + 0x3D0,
@@ -371,7 +375,7 @@ pub unsafe fn fn_806e5df0(actor: usize, pane: u32, animation_name: u32) {
         let mut animation_slot = crate::platform::GuestLocal::new( [animation]);
         abi_call4!(
             0x8016_51F0,
-            actor + 0x430,
+            actor + DaLiftZenShiro::OFFSET_ANIM_MOVER,
             actor + 0x3F0,
             animation_slot.as_mut_ptr() as u32,
             0
@@ -380,12 +384,12 @@ pub unsafe fn fn_806e5df0(actor: usize, pane: u32, animation_name: u32) {
             0x8016_9F80,
             platform::read_f32(crate::platform::rel(0x807C_BD20)),
             (actor + 0x3F0) as u32,
-            (actor + 0x430) as u32,
+            (actor + DaLiftZenShiro::OFFSET_ANIM_MOVER) as u32,
         );
         call_f32_u32(
             0x8016_80E0,
             platform::read_f32(crate::platform::rel(0x807C_BD24)),
-            (actor + 0x430) as u32,
+            (actor + DaLiftZenShiro::OFFSET_ANIM_MOVER) as u32,
         );
     }
     abi_call1!(0x8006_90E0, actor + 0x3D0);
@@ -422,7 +426,7 @@ pub unsafe fn fn_806e5d60(actor: usize) -> usize {
         if found == 0 {
             return 0;
         }
-        if platform::read_u8(actor + 0x592) == (platform::read_u32(found + 4) >> 24) as u8 {
+        if DaLiftZenShiro::at(actor).wanted_kind() == (DaLiftZenShiroFound::at(found as usize).unk_4() >> 24) as u8 {
             return found;
         }
     }
@@ -455,12 +459,12 @@ pub unsafe fn fn_806e5d60(actor: usize) -> usize {
 /// # Confidence
 /// high - every load, store and the mask are literal.
 pub unsafe fn fn_806e5dc0(actor: usize, source: usize, kind_out: usize) {
-    let record = platform::read_u32(source + 0x528);
-    let flag = platform::read_u8(source + 0x5A1);
-    let flags = platform::read_u32(source + 4);
-    platform::write_u32(actor + 0x468, platform::read_u32(source));
-    platform::write_u32(actor + 0x57C, record);
-    platform::write_u8(actor + 0x593, flag);
+    let record = DaLiftZenShiroSource::at(source).unk_528();
+    let flag = DaLiftZenShiroSource::at(source).unk_5a1();
+    let flags = DaLiftZenShiroSource::at(source).unk_4();
+    DaLiftZenShiro::at(actor).set_unk_468(platform::read_u32(source));
+    DaLiftZenShiro::at(actor).set_unk_57c(record);
+    DaLiftZenShiro::at(actor).set_unk_593(flag);
     platform::write_u32(kind_out, (flags >> 4) & 0xF);
 }
 
@@ -496,12 +500,12 @@ pub unsafe fn fn_806e5ac0() -> usize {
         // observed: the C prints `func_0x80066fc0()`; the base constructor takes
         // the new object in r3.
         abi_call1!(0x8006_6FC0, actor);
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x807F_D580));
+        platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(0x807F_D580));
         abi_call1!(0x8006_9020, actor + 0x3D0);
-        platform::write_u32(actor + 0x3EC, 0);
+        DaLiftZenShiro::at(actor).set_brres_resource(0);
         abi_call1!(0x8016_9CD0, actor + 0x3F0);
-        abi_call1!(0x8016_8D10, actor + 0x430);
-        platform::write_u32(actor + 0x430, crate::platform::rel(0x807E_3E98));
+        abi_call1!(0x8016_8D10, actor + DaLiftZenShiro::OFFSET_ANIM_MOVER);
+        DaLiftZenShiro::at(actor).set_anim_mover(crate::platform::rel(0x807E_3E98));
         abi_call1!(0x8007_F7A0, actor + 0x46C);
     }
     actor
@@ -542,12 +546,12 @@ pub unsafe fn fn_806e5f30(this: usize) {
         position[0],
         position[1],
         position[2],
-        (this + 0x7C) as u32,
+        (this + DBaseActor::OFFSET_MATRIX) as u32,
     );
     let mut angle = crate::platform::GuestLocal::new( [crate::game::layouts::DaLiftZenShiro::at(this as usize).unk_590()]);
-    abi_call2!(0x8016_EEF0, this + 0x7C, angle.as_mut_ptr() as u32);
-    abi_call2!(0x8016_A170, this + 0x3F0, this + 0x7C);
-    abi_call2!(0x8016_A150, this + 0x3F0, this + 0xDC);
+    abi_call2!(0x8016_EEF0, this + DBaseActor::OFFSET_MATRIX, angle.as_mut_ptr() as u32);
+    abi_call2!(0x8016_A170, this + 0x3F0, this + DBaseActor::OFFSET_MATRIX);
+    abi_call2!(0x8016_A150, this + 0x3F0, this + DBaseActor::OFFSET_SCALE);
     vmethod0(this + 0x3F0, 0x14);
 }
 
@@ -614,10 +618,10 @@ pub unsafe fn fn_806e5fc0(forward: f32, lateral: f32, this: usize) {
 /// high - all six constants, the side test and both store blocks are literal.
 pub unsafe fn fn_806e5fe0(forward: f32, lateral: f32, this: usize, index: u32) {
     let scale = platform::read_f32(crate::platform::rel(0x807C_BD28));
-    platform::write_f32(this + 0x550, scale * forward);
-    platform::write_f32(this + 0x554, scale * -lateral);
-    platform::write_f32(this + 0x558, scale * forward);
-    platform::write_f32(this + 0x55C, scale * lateral);
+    DaLiftZenShiro::at(this).set_corner_0(scale * forward);
+    DaLiftZenShiro::at(this).set_corner_1(scale * -lateral);
+    DaLiftZenShiro::at(this).set_corner_2(scale * forward);
+    DaLiftZenShiro::at(this).set_corner_3(scale * lateral);
 
     // observed: the C's `(double)CONCAT44(0x43300000, index) - 0x807CBD40` is
     // the unsigned-int-to-double trick, i.e. the index itself.
@@ -749,59 +753,9 @@ pub unsafe fn fn_806e6a90(state: usize, free: i32) -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x18`.
-///
-/// # Original
-/// - Ghidra: `FUN_806e6bb0` at `0x806E6BB0` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/806e6bb0_FUN_806e6bb0.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0x18` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0x18` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
-/// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_806e6bb0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
-
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x24`.
-///
-/// # Original
-/// - Ghidra: `FUN_806e6be0` at `0x806E6BE0` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/806e6be0_FUN_806e6be0.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0x24` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0x24` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
-/// body; the callee is the shipped `0x802DCBFC` dispatcher.
 
 /// Forwards both register arguments to the interface embedded at
 /// `interface + 0x24`.

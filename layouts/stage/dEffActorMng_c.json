@@ -1,0 +1,140 @@
+{
+  "name": "dEffActorMng_c",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_0",
+      "evidence": "accessed as u32 in eff_actor_mng.rs"
+    },
+    {
+      "offset": 40,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_28",
+      "evidence": "accessed as u32 in eff_actor_mng.rs"
+    },
+    {
+      "offset": 44,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2c",
+      "evidence": "accessed as u32 in eff_actor_mng.rs"
+    },
+    {
+      "offset": 48,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_30",
+      "evidence": "accessed as u32 in eff_actor_mng.rs"
+    },
+    {
+      "offset": 80,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_50",
+      "evidence": "accessed as u32 in eff_actor_mng.rs"
+    },
+    {
+      "offset": 84,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_54",
+      "evidence": "accessed as u32 in eff_actor_mng.rs"
+    },
+    {
+      "offset": 88,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_58",
+      "evidence": "accessed as u32 in eff_actor_mng.rs"
+    },
+    {
+      "offset": 92,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5c",
+      "evidence": "accessed as u32 in eff_actor_mng.rs"
+    },
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_60",
+      "evidence": "address taken in eff_actor_mng.rs (sub-object)"
+    },
+    {
+      "offset": 104,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_68",
+      "evidence": "accessed as u32 in eff_actor_mng.rs"
+    },
+    {
+      "offset": 124,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_7c",
+      "evidence": "accessed as u32 in eff_actor_mng.rs"
+    },
+    {
+      "offset": 128,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_80",
+      "evidence": "address taken in eff_actor_mng.rs (sub-object)"
+    },
+    {
+      "offset": 176,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_b0",
+      "evidence": "address taken in eff_actor_mng.rs (sub-object)"
+    },
+    {
+      "offset": 200,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_c8",
+      "evidence": "address taken in eff_actor_mng.rs (sub-object)"
+    },
+    {
+      "offset": 224,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_e0",
+      "evidence": "address taken in eff_actor_mng.rs (sub-object)"
+    },
+    {
+      "offset": 272,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_110",
+      "evidence": "address taken in eff_actor_mng.rs (sub-object)"
+    },
+    {
+      "offset": 384,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_180",
+      "evidence": "address taken in eff_actor_mng.rs (sub-object)"
+    },
+    {
+      "offset": 560,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_230",
+      "evidence": "address taken in eff_actor_mng.rs (sub-object)"
+    },
+    {
+      "offset": 672,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2a0",
+      "evidence": "address taken in eff_actor_mng.rs (sub-object)"
+    }
+  ]
+}

@@ -1525,7 +1525,7 @@ pub unsafe fn fn_800579c0(player: usize, param_2: u32, param_3: u32) -> u32 {
         return 0;
     }
 
-    let sub = crate::game::layouts::DaPlBase::at(player as usize).terrain_query_ptr() as usize;
+    let sub = crate::game::layouts::DaPlBase::at(player as usize).model_mng() as usize;
     let actor_object = platform::read_u32(sub + 4) as usize;
     if (platform::read_u32(actor_object + 0x160) & 1) != 0
         && platform::call1(0x8004_7EE0, player as u32) != 0
@@ -1674,6 +1674,8 @@ pub unsafe fn fn_80601ef0(object: usize, delete_flag: i32) -> usize {
 ///
 /// # Confidence
 /// high.
+///
+/// Symbol: `int sLib::calcTimer<int>(int*)`
 pub unsafe fn fn_80052ed0(counter: *mut u32) -> u32 {
     if platform::read_u32(counter as usize) != 0 {
         platform::write_u32(counter as usize, platform::read_u32(counter as usize).wrapping_sub(1));
@@ -1728,6 +1730,8 @@ pub unsafe fn fn_80052ed0(counter: *mut u32) -> u32 {
 ///
 /// # Confidence
 /// high - the two gates, the pointer chain and the equality result are literal.
+///
+/// Symbol: `daPlBase_c::isControlDemoAnm(int)`
 pub unsafe fn fn_80052220(player: usize, value: u32) -> u32 {
     if fn_80056cf0(player, 0x72) == 0 {
         return 0;
@@ -1735,7 +1739,7 @@ pub unsafe fn fn_80052220(player: usize, value: u32) -> u32 {
     if crate::game::layouts::DaPlBase::at(player as usize).unk_3f4() != 2 {
         return 0;
     }
-    let sub = crate::game::layouts::DaPlBase::at(player as usize).terrain_query_ptr() as usize;
+    let sub = crate::game::layouts::DaPlBase::at(player as usize).model_mng() as usize;
     let inner = platform::read_u32(sub + 4) as usize;
     u32::from(platform::read_u32(inner + 0x154) == value)
 }
@@ -2300,7 +2304,7 @@ pub(crate) const W22_EFFECT_SLOT_4: usize = 0x1350;
 /// Every effect call in this section uses that object and its virtual `+0x5C`
 /// three-float method.
 pub(crate) unsafe fn w22_effect_interface(player: usize) -> usize {
-    platform::read_u32(DaPlBase::at(player as usize).terrain_query_ptr() as usize + 4) as usize
+    platform::read_u32(DaPlBase::at(player as usize).model_mng() as usize + 4) as usize
 }
 
 /// Calls `0x800728C0`, the ground query used by [`fn_80049c70`].
@@ -2375,6 +2379,8 @@ pub(crate) const W289_IFACE_NAME_803544DC: u32 = 0x8035_44DC;
 /// # Confidence
 /// high - every gate, the two literal names and both arms are visible in the
 /// byte stream.
+///
+/// Symbol: `daPlBase_c::HipAction_Ground()`
 pub unsafe fn fn_800494d0(player: usize) {
     let moving = fn_8005e500((player + ACTOR_MOVE_STATE) as usize) != 0;
     if moving || (crate::game::layouts::DaPlBase::at(player as usize).flags_10d4() & 1) != 0 {
@@ -2429,6 +2435,8 @@ pub unsafe fn fn_800494d0(player: usize) {
 ///
 /// # Confidence
 /// high - the flag id, the mask and the return values are literal.
+///
+/// Symbol: `daPlBase_c::setJumpDaiRide()`
 pub unsafe fn fn_80049a40(player: usize) -> u32 {
     if fn_80056cf0(player, 0x45) != 0 {
         return 0;
@@ -2776,6 +2784,7 @@ pub(crate) const W72_ANIM_NAME_803542DC: usize = 0x8035_42DC;
 ///
 /// # Original
 /// - Ghidra: `FUN_800466F0` at `0x800466F0` (96 bytes)
+/// - Symbol: `sStateMgr_c<daPlBase_c, sStateMethodUsr_FI_c, sFStateFct_c, sStateIDChk_c>::__dt()`
 /// - Evidence: `work/ghidra/main-gb/export/800466f0_FUN_800466f0.c`
 ///
 /// # Arguments
@@ -2814,6 +2823,7 @@ pub unsafe fn fn_800466f0(this: usize, destroy: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_80046750` at `0x80046750` (100 bytes)
+/// - Symbol: `sFStateMgr_c<daPlBase_c, sStateMethodUsr_FI_c>::__dt()`
 /// - Evidence: `work/ghidra/main-gb/export/80046750_FUN_80046750.c`
 ///
 /// # Arguments
@@ -2960,6 +2970,8 @@ pub(crate) const W74_TICK_8005C6D0: usize = 0x8005_C6D0;
 ///
 /// # Confidence
 /// high - the loop bound, the `-1` test and the flag id are literal.
+///
+/// Symbol: `daPyDemoMng_c::setGoalDemoKimeAll()`
 pub unsafe fn fn_8005c130(this: usize) {
     let mut index = 0usize;
     while index < 4 {
@@ -3076,6 +3088,7 @@ pub(crate) const W87_ZERO_8042B878: f32 = 0.0;
 ///
 /// # Original
 /// - Ghidra: `FUN_80040600` at `0x80040600` (12 bytes)
+/// - Symbol: `const sStateIDIf_c& baseID_WakeupReverse<daEnShell_c>()`
 /// - Evidence: `work/ghidra/main-gb/export/80040600_FUN_80040600.c`
 ///
 /// # Arguments
@@ -3101,6 +3114,7 @@ pub unsafe fn fn_80040600() -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_80040610` at `0x80040610` (12 bytes)
+/// - Symbol: `const sStateIDIf_c& baseID_WakeupTurn<daEnShell_c>()`
 /// - Evidence: `work/ghidra/main-gb/export/80040610_FUN_80040610.c`
 ///
 /// # Arguments
@@ -3125,6 +3139,7 @@ pub unsafe fn fn_80040610() -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_80040620` at `0x80040620` (12 bytes)
+/// - Symbol: `const sStateIDIf_c& baseID_Wakeup<daEnShell_c>()`
 /// - Evidence: `work/ghidra/main-gb/export/80040620_FUN_80040620.c`
 ///
 /// # Arguments
@@ -3149,6 +3164,7 @@ pub unsafe fn fn_80040620() -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_80040630` at `0x80040630` (12 bytes)
+/// - Symbol: `const sStateIDIf_c& baseID_DieFall<daEnShell_c>()`
 /// - Evidence: `work/ghidra/main-gb/export/80040630_FUN_80040630.c`
 ///
 /// # Arguments
@@ -3173,6 +3189,7 @@ pub unsafe fn fn_80040630() -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_80040920` at `0x80040920` (12 bytes)
+/// - Symbol: `const sStateIDIf_c& baseID_Move<sStateID_c>()`
 /// - Evidence: `work/ghidra/main-gb/export/80040920_FUN_80040920.c`
 ///
 /// # Arguments
@@ -3197,6 +3214,7 @@ pub unsafe fn fn_80040920() -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_80040930` at `0x80040930` (12 bytes)
+/// - Symbol: `const sStateIDIf_c& baseID_Kill<sStateID_c>()`
 /// - Evidence: `work/ghidra/main-gb/export/80040930_FUN_80040930.c`
 ///
 /// # Arguments
@@ -3221,6 +3239,7 @@ pub unsafe fn fn_80040930() -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_80040940` at `0x80040940` (12 bytes)
+/// - Symbol: `const sStateIDIf_c& baseID_EatIn<sStateID_c>()`
 /// - Evidence: `work/ghidra/main-gb/export/80040940_FUN_80040940.c`
 ///
 /// # Arguments
@@ -3245,6 +3264,7 @@ pub unsafe fn fn_80040940() -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_80040950` at `0x80040950` (12 bytes)
+/// - Symbol: `const sStateIDIf_c& baseID_EatNow<sStateID_c>()`
 /// - Evidence: `work/ghidra/main-gb/export/80040950_FUN_80040950.c`
 ///
 /// # Arguments
@@ -3269,6 +3289,7 @@ pub unsafe fn fn_80040950() -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_80042AE0` at `0x80042AE0` (12 bytes)
+/// - Symbol: `const sStateIDIf_c& baseID_Wait<sStateID_c>()`
 /// - Evidence: `work/ghidra/main-gb/export/80042ae0_FUN_80042ae0.c`
 ///
 /// # Arguments
@@ -3293,6 +3314,7 @@ pub unsafe fn fn_80042ae0() -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_80042AF0` at `0x80042AF0` (12 bytes)
+/// - Symbol: `const sStateIDIf_c& baseID_Go<sStateID_c>()`
 /// - Evidence: `work/ghidra/main-gb/export/80042af0_FUN_80042af0.c`
 ///
 /// # Arguments
@@ -3317,6 +3339,7 @@ pub unsafe fn fn_80042af0() -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_80042B00` at `0x80042B00` (12 bytes)
+/// - Symbol: `const sStateIDIf_c& baseID_Return<sStateID_c>()`
 /// - Evidence: `work/ghidra/main-gb/export/80042b00_FUN_80042b00.c`
 ///
 /// # Arguments
@@ -3341,6 +3364,7 @@ pub unsafe fn fn_80042b00() -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_80042B10` at `0x80042B10` (12 bytes)
+/// - Symbol: `const sStateIDIf_c& baseID_WaitMoveForever<sStateID_c>()`
 /// - Evidence: `work/ghidra/main-gb/export/80042b10_FUN_80042b10.c`
 ///
 /// # Arguments
@@ -3365,6 +3389,7 @@ pub unsafe fn fn_80042b10() -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_80042B20` at `0x80042B20` (12 bytes)
+/// - Symbol: `const sStateIDIf_c& baseID_MoveForever<sStateID_c>()`
 /// - Evidence: `work/ghidra/main-gb/export/80042b20_FUN_80042b20.c`
 ///
 /// # Arguments
@@ -3389,6 +3414,7 @@ pub unsafe fn fn_80042b20() -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_80042B30` at `0x80042B30` (12 bytes)
+/// - Symbol: `const sStateIDIf_c& baseID_StillForever<sStateID_c>()`
 /// - Evidence: `work/ghidra/main-gb/export/80042b30_FUN_80042b30.c`
 ///
 /// # Arguments
@@ -4165,6 +4191,7 @@ pub(crate) unsafe fn w92_read_f64(addr: usize) -> f64 {
 ///
 /// # Original
 /// - Ghidra: `FUN_800414E0` at `0x800414E0` (888 bytes)
+/// - Symbol: `__sinit_\d_a_fireball_base_cpp`
 /// - Evidence: `work/ghidra/main-gb/export/800414e0_FUN_800414e0.c`
 ///
 /// # Arguments
@@ -4322,6 +4349,7 @@ pub unsafe fn fn_800439b0(_unused: u32, players: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80044940` at `0x80044940` (12 bytes)
+/// - Symbol: `const sStateIDIf_c& baseID_NetWait<sStateID_c>()`
 /// - Evidence: `work/ghidra/main-gb/export/80044940_FUN_80044940.c`
 ///
 /// # Arguments
@@ -4394,6 +4422,7 @@ pub unsafe fn fn_80045590(this: usize, a: u32, c: u32, d: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80046490` at `0x80046490` (88 bytes)
+/// - Symbol: `NMSndObject<4>::SoundHandlePrm::__dt()`
 /// - Evidence: `work/ghidra/main-gb/export/80046490_FUN_80046490.c`
 ///
 /// # Arguments
@@ -4434,6 +4463,7 @@ pub unsafe fn fn_80046490(this: usize, destroy: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_80047270` at `0x80047270` (12 bytes)
+/// - Symbol: `const sStateIDIf_c& baseID_None<sStateID_c>()`
 /// - Evidence: `work/ghidra/main-gb/export/80047270_FUN_80047270.c`
 ///
 /// # Arguments
@@ -4461,6 +4491,7 @@ pub unsafe fn fn_80047270() -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_80047380` at `0x80047380` (12 bytes)
+/// - Symbol: `const sStateIDIf_c& baseID_WaitJump<sStateID_c>()`
 /// - Evidence: `work/ghidra/main-gb/export/80047380_FUN_80047380.c`
 ///
 /// # Arguments
@@ -4492,6 +4523,7 @@ pub unsafe fn fn_80047380() -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_8004D6F0` at `0x8004D6F0` (12 bytes)
+/// - Symbol: `const sStateIDIf_c& baseID_DemoNone<sStateID_c>()`
 /// - Evidence: `work/ghidra/main-gb/export/8004d6f0_FUN_8004d6f0.c`
 ///
 /// # Arguments
@@ -4637,6 +4669,7 @@ pub(crate) unsafe fn w97_call_f64_f64_u32_u32(addr: usize, a: f64, b: f64, c: u3
 ///
 /// # Original
 /// - Ghidra: `FUN_80044950` at `0x80044950` (12 bytes)
+/// - Symbol: `const sStateIDIf_c& baseID_NetMove<sStateID_c>()`
 /// - Evidence: `work/ghidra/main-gb/export/80044950_FUN_80044950.c`
 ///
 /// # Arguments
@@ -4758,6 +4791,7 @@ pub unsafe fn fn_80045a10(
 ///
 /// # Original
 /// - Ghidra: `FUN_80047280` at `0x80047280` (12 bytes)
+/// - Symbol: `const sStateIDIf_c& baseID_Walk<sStateID_c>()`
 /// - Evidence: `work/ghidra/main-gb/export/80047280_FUN_80047280.c`
 ///
 /// # Arguments
@@ -4788,6 +4822,7 @@ pub unsafe fn fn_80047280() -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_80047290` at `0x80047290` (12 bytes)
+/// - Symbol: `const sStateIDIf_c& baseID_Jump<sStateID_c>()`
 /// - Evidence: `work/ghidra/main-gb/export/80047290_FUN_80047290.c`
 ///
 /// # Arguments
@@ -4818,6 +4853,7 @@ pub unsafe fn fn_80047290() -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_800472A0` at `0x800472A0` (12 bytes)
+/// - Symbol: `const sStateIDIf_c& baseID_SitJump<sStateID_c>()`
 /// - Evidence: `work/ghidra/main-gb/export/800472a0_FUN_800472a0.c`
 ///
 /// # Arguments
@@ -4848,6 +4884,7 @@ pub unsafe fn fn_800472a0() -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_800472B0` at `0x800472B0` (12 bytes)
+/// - Symbol: `const sStateIDIf_c& baseID_Fall<sStateID_c>()`
 /// - Evidence: `work/ghidra/main-gb/export/800472b0_FUN_800472b0.c`
 ///
 /// # Arguments
@@ -4878,6 +4915,7 @@ pub unsafe fn fn_800472b0() -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_800472C0` at `0x800472C0` (12 bytes)
+/// - Symbol: `const sStateIDIf_c& baseID_Land<sStateID_c>()`
 /// - Evidence: `work/ghidra/main-gb/export/800472c0_FUN_800472c0.c`
 ///
 /// # Arguments
@@ -4908,6 +4946,7 @@ pub unsafe fn fn_800472c0() -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_800472D0` at `0x800472D0` (12 bytes)
+/// - Symbol: `const sStateIDIf_c& baseID_Crouch<sStateID_c>()`
 /// - Evidence: `work/ghidra/main-gb/export/800472d0_FUN_800472d0.c`
 ///
 /// # Arguments
@@ -4938,6 +4977,7 @@ pub unsafe fn fn_800472d0() -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_800472E0` at `0x800472E0` (12 bytes)
+/// - Symbol: `const sStateIDIf_c& baseID_Slip<sStateID_c>()`
 /// - Evidence: `work/ghidra/main-gb/export/800472e0_FUN_800472e0.c`
 ///
 /// # Arguments
@@ -4968,6 +5008,7 @@ pub unsafe fn fn_800472e0() -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_800472F0` at `0x800472F0` (12 bytes)
+/// - Symbol: `const sStateIDIf_c& baseID_Turn<sStateID_c>()`
 /// - Evidence: `work/ghidra/main-gb/export/800472f0_FUN_800472f0.c`
 ///
 /// # Arguments
@@ -4998,6 +5039,7 @@ pub unsafe fn fn_800472f0() -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_80047300` at `0x80047300` (12 bytes)
+/// - Symbol: `const sStateIDIf_c& baseID_HipAttack<sStateID_c>()`
 /// - Evidence: `work/ghidra/main-gb/export/80047300_FUN_80047300.c`
 ///
 /// # Arguments
@@ -5028,6 +5070,7 @@ pub unsafe fn fn_80047300() -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_80047310` at `0x80047310` (12 bytes)
+/// - Symbol: `const sStateIDIf_c& baseID_Swim<sStateID_c>()`
 /// - Evidence: `work/ghidra/main-gb/export/80047310_FUN_80047310.c`
 ///
 /// # Arguments
@@ -5058,6 +5101,7 @@ pub unsafe fn fn_80047310() -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_80047320` at `0x80047320` (12 bytes)
+/// - Symbol: `const sStateIDIf_c& baseID_JumpDai<sStateID_c>()`
 /// - Evidence: `work/ghidra/main-gb/export/80047320_FUN_80047320.c`
 ///
 /// # Arguments
@@ -5088,6 +5132,7 @@ pub unsafe fn fn_80047320() -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_80047330` at `0x80047330` (12 bytes)
+/// - Symbol: `const sStateIDIf_c& baseID_PlayerJumpDai<sStateID_c>()`
 /// - Evidence: `work/ghidra/main-gb/export/80047330_FUN_80047330.c`
 ///
 /// # Arguments
@@ -5118,6 +5163,7 @@ pub unsafe fn fn_80047330() -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_80047340` at `0x80047340` (12 bytes)
+/// - Symbol: `const sStateIDIf_c& baseID_Funsui<sStateID_c>()`
 /// - Evidence: `work/ghidra/main-gb/export/80047340_FUN_80047340.c`
 ///
 /// # Arguments
@@ -5148,6 +5194,7 @@ pub unsafe fn fn_80047340() -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_80047350` at `0x80047350` (12 bytes)
+/// - Symbol: `const sStateIDIf_c& baseID_Kani<sStateID_c>()`
 /// - Evidence: `work/ghidra/main-gb/export/80047350_FUN_80047350.c`
 ///
 /// # Arguments
@@ -5178,6 +5225,7 @@ pub unsafe fn fn_80047350() -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_80047360` at `0x80047360` (12 bytes)
+/// - Symbol: `const sStateIDIf_c& baseID_Cloud<sStateID_c>()`
 /// - Evidence: `work/ghidra/main-gb/export/80047360_FUN_80047360.c`
 ///
 /// # Arguments
@@ -5208,6 +5256,7 @@ pub unsafe fn fn_80047360() -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_80047370` at `0x80047370` (12 bytes)
+/// - Symbol: `const sStateIDIf_c& baseID_AnimePlay<sStateID_c>()`
 /// - Evidence: `work/ghidra/main-gb/export/80047370_FUN_80047370.c`
 ///
 /// # Arguments
@@ -5239,6 +5288,7 @@ pub unsafe fn fn_80047370() -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_8004D700` at `0x8004D700` (12 bytes)
+/// - Symbol: `const sStateIDIf_c& baseID_DemoStartWait<sStateID_c>()`
 /// - Evidence: `work/ghidra/main-gb/export/8004d700_FUN_8004d700.c`
 ///
 /// # Arguments
@@ -5269,6 +5319,7 @@ pub unsafe fn fn_8004d700() -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_8004D710` at `0x8004D710` (12 bytes)
+/// - Symbol: `const sStateIDIf_c& baseID_DemoWait<sStateID_c>()`
 /// - Evidence: `work/ghidra/main-gb/export/8004d710_FUN_8004d710.c`
 ///
 /// # Arguments
@@ -5299,6 +5350,7 @@ pub unsafe fn fn_8004d710() -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_8004D720` at `0x8004D720` (12 bytes)
+/// - Symbol: `const sStateIDIf_c& baseID_DemoInDokanU<sStateID_c>()`
 /// - Evidence: `work/ghidra/main-gb/export/8004d720_FUN_8004d720.c`
 ///
 /// # Arguments
@@ -5329,6 +5381,7 @@ pub unsafe fn fn_8004d720() -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_8004D730` at `0x8004D730` (12 bytes)
+/// - Symbol: `const sStateIDIf_c& baseID_DemoInDokanD<sStateID_c>()`
 /// - Evidence: `work/ghidra/main-gb/export/8004d730_FUN_8004d730.c`
 ///
 /// # Arguments
@@ -5359,6 +5412,7 @@ pub unsafe fn fn_8004d730() -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_8004D740` at `0x8004D740` (12 bytes)
+/// - Symbol: `const sStateIDIf_c& baseID_DemoInDokanR<sStateID_c>()`
 /// - Evidence: `work/ghidra/main-gb/export/8004d740_FUN_8004d740.c`
 ///
 /// # Arguments
@@ -5389,6 +5443,7 @@ pub unsafe fn fn_8004d740() -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_8004D750` at `0x8004D750` (12 bytes)
+/// - Symbol: `const sStateIDIf_c& baseID_DemoInDokanL<sStateID_c>()`
 /// - Evidence: `work/ghidra/main-gb/export/8004d750_FUN_8004d750.c`
 ///
 /// # Arguments
@@ -5419,6 +5474,7 @@ pub unsafe fn fn_8004d750() -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_8004D760` at `0x8004D760` (12 bytes)
+/// - Symbol: `const sStateIDIf_c& baseID_DemoOutDokanU<sStateID_c>()`
 /// - Evidence: `work/ghidra/main-gb/export/8004d760_FUN_8004d760.c`
 ///
 /// # Arguments
@@ -5449,6 +5505,7 @@ pub unsafe fn fn_8004d760() -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_8004D770` at `0x8004D770` (12 bytes)
+/// - Symbol: `const sStateIDIf_c& baseID_DemoOutDokanD<sStateID_c>()`
 /// - Evidence: `work/ghidra/main-gb/export/8004d770_FUN_8004d770.c`
 ///
 /// # Arguments
@@ -5479,6 +5536,7 @@ pub unsafe fn fn_8004d770() -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_8004D780` at `0x8004D780` (12 bytes)
+/// - Symbol: `const sStateIDIf_c& baseID_DemoOutDokanR<sStateID_c>()`
 /// - Evidence: `work/ghidra/main-gb/export/8004d780_FUN_8004d780.c`
 ///
 /// # Arguments
@@ -5509,6 +5567,7 @@ pub unsafe fn fn_8004d780() -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_8004D790` at `0x8004D790` (12 bytes)
+/// - Symbol: `const sStateIDIf_c& baseID_DemoOutDokanL<sStateID_c>()`
 /// - Evidence: `work/ghidra/main-gb/export/8004d790_FUN_8004d790.c`
 ///
 /// # Arguments
@@ -5539,6 +5598,7 @@ pub unsafe fn fn_8004d790() -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_8004D7A0` at `0x8004D7A0` (12 bytes)
+/// - Symbol: `const sStateIDIf_c& baseID_DemoOutDokanRoll<sStateID_c>()`
 /// - Evidence: `work/ghidra/main-gb/export/8004d7a0_FUN_8004d7a0.c`
 ///
 /// # Arguments
@@ -5569,6 +5629,7 @@ pub unsafe fn fn_8004d7a0() -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_8004D7B0` at `0x8004D7B0` (12 bytes)
+/// - Symbol: `const sStateIDIf_c& baseID_DemoInWaterTank<sStateID_c>()`
 /// - Evidence: `work/ghidra/main-gb/export/8004d7b0_FUN_8004d7b0.c`
 ///
 /// # Arguments
@@ -5599,6 +5660,7 @@ pub unsafe fn fn_8004d7b0() -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_8004D7C0` at `0x8004D7C0` (12 bytes)
+/// - Symbol: `const sStateIDIf_c& baseID_DemoOutWaterTank<sStateID_c>()`
 /// - Evidence: `work/ghidra/main-gb/export/8004d7c0_FUN_8004d7c0.c`
 ///
 /// # Arguments
@@ -5629,6 +5691,7 @@ pub unsafe fn fn_8004d7c0() -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_8004D7D0` at `0x8004D7D0` (12 bytes)
+/// - Symbol: `const sStateIDIf_c& baseID_DemoRailDokan<sStateID_c>()`
 /// - Evidence: `work/ghidra/main-gb/export/8004d7d0_FUN_8004d7d0.c`
 ///
 /// # Arguments
@@ -5659,6 +5722,7 @@ pub unsafe fn fn_8004d7d0() -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_8004D7E0` at `0x8004D7E0` (12 bytes)
+/// - Symbol: `const sStateIDIf_c& baseID_DemoDown<sStateID_c>()`
 /// - Evidence: `work/ghidra/main-gb/export/8004d7e0_FUN_8004d7e0.c`
 ///
 /// # Arguments
@@ -5689,6 +5753,7 @@ pub unsafe fn fn_8004d7e0() -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_8004D7F0` at `0x8004D7F0` (12 bytes)
+/// - Symbol: `const sStateIDIf_c& baseID_DemoNextGotoBlock<sStateID_c>()`
 /// - Evidence: `work/ghidra/main-gb/export/8004d7f0_FUN_8004d7f0.c`
 ///
 /// # Arguments
@@ -5719,6 +5784,7 @@ pub unsafe fn fn_8004d7f0() -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_8004D800` at `0x8004D800` (12 bytes)
+/// - Symbol: `const sStateIDIf_c& baseID_DemoGoal<sStateID_c>()`
 /// - Evidence: `work/ghidra/main-gb/export/8004d800_FUN_8004d800.c`
 ///
 /// # Arguments
@@ -5750,6 +5816,7 @@ pub unsafe fn fn_8004d800() -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_8004D810` at `0x8004D810` (12 bytes)
+/// - Symbol: `const sStateIDIf_c& baseID_DemoControl<sStateID_c>()`
 /// - Evidence: `work/ghidra/main-gb/export/8004d810_FUN_8004d810.c`
 ///
 /// # Arguments
@@ -6310,6 +6377,7 @@ pub(crate) unsafe fn w103_sin_cos_f1(addr: usize, angle_256: f32) -> f64 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80058B20` at `0x80058B20` (236 bytes)
+/// - Symbol: `NMSndObject<4>::startSound(unsigned long, const nw4r::math::VEC2&, unsigned long)`
 /// - Evidence: `work/ghidra/main-gb/export/80058b20_FUN_80058b20.c`
 ///
 /// # Arguments
@@ -6390,6 +6458,7 @@ pub unsafe fn fn_80058b20(key: u32, owner: usize, cue: u32, argument: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80058EE0` at `0x80058EE0` (332 bytes)
+/// - Symbol: `NMSndObject<4>::holdSound(unsigned long, const nw4r::math::VEC2&, unsigned long)`
 /// - Evidence: `work/ghidra/main-gb/export/80058ee0_FUN_80058ee0.c`
 ///
 /// # Arguments
@@ -6827,6 +6896,7 @@ pub(crate) unsafe fn w109_state_descriptor(base: usize, name: usize, data: usize
 ///
 /// # Original
 /// - Ghidra: `FUN_800592C0` at `0x800592C0` (7620 bytes)
+/// - Symbol: `__sinit_\d_a_player_base_cpp`
 /// - Evidence: `work/ghidra/main-gb/export/800592c0_FUN_800592c0.c`
 ///
 /// # Arguments
@@ -7132,6 +7202,7 @@ pub(crate) const F32_ANGLE_UNIT_8042BAA0_C: usize = 0x8042_BAA0;
 ///
 /// # Original
 /// - Ghidra: `FUN_800613B0` at `0x800613B0` (12 bytes)
+/// - Symbol: `const sStateIDIf_c& baseID_Move<sStateID_c>()`
 /// - Evidence: `work/ghidra/main-gb/export/800613b0_FUN_800613b0.c`
 ///
 /// # Arguments
@@ -7309,6 +7380,7 @@ pub(crate) unsafe fn call_f64_E(addr: usize, value: f64) -> f64 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80062300` at `0x80062300` (12 bytes)
+/// - Symbol: `const sStateIDIf_c& baseID_Search<sStateID_c>()`
 /// - Evidence: `work/ghidra/main-gb/export/80062300_FUN_80062300.c`
 ///
 /// # Arguments
@@ -7334,6 +7406,7 @@ pub unsafe fn fn_80062300() -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_80062310` at `0x80062310` (12 bytes)
+/// - Symbol: `const sStateIDIf_c& baseID_Move<sStateID_c>()`
 /// - Evidence: `work/ghidra/main-gb/export/80062310_FUN_80062310.c`
 ///
 /// # Arguments
@@ -7536,7 +7609,7 @@ pub(crate) const FN_80064AF0_A: usize = 0x8006_4AF0;
 /// `0x801C0BD0(out, x, y, z)`: writes the translation matrix `out` (r3 from the
 /// first argument, `x`/`y`/`z` in `f1`/`f2`/`f3`), used by every pose builder
 /// in this module.
-pub(crate) const FN_801C0BD0_A: usize = 0x801C_0BD0;
+pub(crate) const FN_PSMTX_TRANS: usize = 0x801C_0BD0;
 
 /// `0x8016EEF0(matrix, angle)` - post-multiplies the Z rotation of `matrix`
 /// with the `u16` at `angle`.
@@ -7684,7 +7757,7 @@ pub(crate) unsafe fn w211a_bind_part(
     );
 
     w211a_call_3f_1u(
-        FN_801C0BD0_A,
+        FN_PSMTX_TRANS,
         position[0],
         position[1],
         position[2],
@@ -7923,9 +7996,9 @@ pub(crate) const COMPARE_POLICY_TABLE_802EF334: usize = 0x802E_F334;
 /// `f32` at `0x8042BB38` (`r2 - 0x7548`; the 16-bit offset 0x8AB8 is signed): read once by
 /// [`fn_800647a0`] as the seed for its nearest-actor search.
 ///
-/// A `.sdata2` constant; the finder only ever lowers its copy.
-/// `// inferred:` a search radius.
-pub(crate) const SEARCH_RADIUS_8042A5C8: usize = 0x8042_BB38;
+/// A `.sdata2` constant, 1.0e9: the best squared distance before any player
+/// has been looked at.
+pub(crate) const SEARCH_START_DISTANCE_8042BB38: usize = 0x8042_BB38;
 
 /// `0x8006CA80(arg1..arg4) -> actor` - the four-argument spawn. Its export is
 /// `0x8006CA70(arg3, arg4)`, `0x8006C500(sda u16, 0)`, then
@@ -8151,7 +8224,7 @@ pub(crate) const ALLOC_802B9210_F: usize = 0x802B_9210;
 /// `0x80160FE0` - list push: `(head_address, node)`. `// inferred:` the callee
 /// links `node` into the singly-linked list whose head word lives at
 /// `head_address`; [`fn_800661c0`] walks exactly that list.
-pub(crate) const LIST_PUSH_80160FE0_F: usize = 0x8016_0FE0;
+pub(crate) const FN_ADD_LAST_LINE_NODE: usize = 0x8016_0FE0;
 
 /// `0x80066820` - part of the reset sequence of [`fn_80066490`]. `// unknown:`
 /// not translated in this pass.
@@ -8254,7 +8327,7 @@ pub unsafe fn fn_800660c0() {
         node = platform::read_u32(node + 0x04) as usize;
         if payload != 0 {
             platform::call2(
-                W213F_FN_8016_0F60,
+                FN_REMOVE_LINE_NODE,
                 RECORD_LIST_80429D38_F as u32,
                 payload as u32,
             );
@@ -8322,7 +8395,7 @@ pub unsafe fn fn_80066120(owner: u32, block: usize, id: u32, mode: u32, extra: u
     platform::write_u32(node + 0x04, 0);
     platform::write_u32(node + 0x08, node as u32);
     platform::call2(
-        LIST_PUSH_80160FE0_F,
+        FN_ADD_LAST_LINE_NODE,
         RECORD_LIST_80429D38_F as u32,
         node as u32,
     );
@@ -8626,6 +8699,7 @@ pub(crate) const VTABLE_8030ED80_B: u32 = 0x8030_ED80;
 ///
 /// # Original
 /// - Ghidra: `FUN_80066FB0` at `0x80066FB0` (12 bytes)
+/// - Symbol: `const sStateIDIf_c& baseID_Gegneric<sStateID_c>()`
 /// - Evidence: `work/ghidra/main-gb/export/80066fb0_FUN_80066fb0.c`
 ///
 /// # Arguments
@@ -8664,6 +8738,7 @@ pub unsafe fn fn_80066fb0() -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_800670E0` at `0x800670E0` (96 bytes)
+/// - Symbol: `sStateMgr_c<dActorState_c, sStateMethodUsr_FI_c, sFStateFct_c, sStateIDChk_c>::__dt()`
 /// - Evidence: `work/ghidra/main-gb/export/800670e0_FUN_800670e0.c`
 ///
 /// # Arguments
@@ -8709,6 +8784,7 @@ pub unsafe fn fn_800670e0(this: usize, count: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_80067140` at `0x80067140` (100 bytes)
+/// - Symbol: `sFStateMgr_c<dActorState_c, sStateMethodUsr_FI_c>::__dt()`
 /// - Evidence: `work/ghidra/main-gb/export/80067140_FUN_80067140.c`
 ///
 /// # Arguments
@@ -8750,6 +8826,7 @@ pub unsafe fn fn_80067140(this: usize, count: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_80067260` at `0x80067260` (12 bytes)
+/// - Symbol: `const sStateIDIf_c& baseID_GegnericMulti<sStateID_c>()`
 /// - Evidence: `work/ghidra/main-gb/export/80067260_FUN_80067260.c`
 ///
 /// # Arguments
@@ -8827,6 +8904,7 @@ pub(crate) const W212C_CALLBACK_80067B40: usize = 0x8006_7B40;
 ///
 /// # Original
 /// - Ghidra: `FUN_80067830` at `0x80067830` (492 bytes)
+/// - Symbol: `__sinit_\d_actor_state_cpp`
 /// - Evidence: `work/ghidra/main-gb/export/80067830_FUN_80067830.c`
 /// - Prologue 0x78 bytes (`stwu r1,-0x70` plus the `0x802DCD74` save stub),
 ///   `blr` at `0x80067A18`; real extent 0x1EC = 492 bytes.
@@ -10131,6 +10209,7 @@ pub(crate) const W213B_TABLE_803741D0: usize = 0x8037_41D0;
 ///
 /// # Original
 /// - Ghidra: `FUN_80069A00` at `0x80069A00` (88 bytes)
+/// - Symbol: `NMSndObjectCmn<12>::SoundHandlePrm::~SoundHandlePrm`
 /// - Evidence: `work/ghidra/main-gb/export/80069a00_FUN_80069a00.c`
 /// - Prologue 32 bytes, `blr` at `0x80069A54`; real extent `0x58` = 88 bytes.
 ///
@@ -10165,6 +10244,7 @@ pub unsafe fn fn_80069a00(object: usize, flag: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_80069B70` at `0x80069B70` (88 bytes)
+/// - Symbol: `NMNonPosSndObject<2>::SoundHandlePrm::__dt()`
 /// - Evidence: `work/ghidra/main-gb/export/80069b70_FUN_80069b70.c`
 /// - Prologue 32 bytes, `blr` at `0x80069BC4`; real extent `0x58` = 88 bytes.
 ///
@@ -10198,6 +10278,7 @@ pub unsafe fn fn_80069b70(object: usize, flag: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_80069F30` at `0x80069F30` (88 bytes)
+/// - Symbol: `NMNonPosSndObject<1>::SoundHandlePrm::__dt()`
 /// - Evidence: `work/ghidra/main-gb/export/80069f30_FUN_80069f30.c`
 /// - Prologue 32 bytes, `blr` at `0x80069F84`; real extent `0x58` = 88 bytes.
 ///
@@ -11499,7 +11580,7 @@ pub(crate) unsafe fn w213d_call0_f32(addr: usize) -> f32 {
 /// and slot `+0x0C` is this lane's first predicate. The same vtable's `+0x48`
 /// is the destructor [`fn_8006c490`] and `+0x4C` is `0x8006C660`, which returns
 /// the class-name string at `0x8030F1B8`.
-pub(crate) const DAT_8030F1D8_E: usize = 0x8030_F1D8;
+pub(crate) const VTABLE_D_BASE: usize = 0x8030_F1D8;
 
 // ===========================================================================
 // Wave 213 lane F - the 0x8006C5C0..0x8006C894 object-family cluster
@@ -11530,7 +11611,7 @@ pub(crate) const DAT_8030F1D8_E: usize = 0x8030_F1D8;
 // boundary (60/56 real bytes against the tsv's 64/56), and the three 4-byte
 // `b` thunks are the tsv's 4. New constants are prefixed `W213F_` (lane F);
 // existing module constants (`W72_HEAP_FREE_80162920`,
-// `LIST_PUSH_80160FE0_F`, `call0_u32`, `read_f32`, `write_f32`) are reused
+// `FN_ADD_LAST_LINE_NODE`, `call0_u32`, `read_f32`, `write_f32`) are reused
 // rather than redeclared.
 
 // ---------------------------------------------------------------------------
@@ -11539,87 +11620,87 @@ pub(crate) const DAT_8030F1D8_E: usize = 0x8030_F1D8;
 
 /// `0x8030F228` (`DAT_8030f228`) - the derived class vtable written at `+0x60`
 /// by the constructor and restored by the destructor.
-pub(crate) const W213F_VTABLE_8030F228: u32 = 0x8030_F228;
+pub(crate) const VTABLE_D_BASE_ACTOR: u32 = 0x8030_F228;
 
 /// `0x8030F1B8` (`DAT_8030f1b8`) - static class descriptor returned by
 /// [`fn_8006c660`]; `+0xA` holds the ASCII name `Base_c`.
-pub(crate) const W213F_DESCRIPTOR_8030F1B8: usize = 0x8030_F1B8;
+pub(crate) const KIND_STRING_D_BASE: usize = 0x8030_F1B8;
 
 /// `0x80429DA0` (`r13 - 0x58E0`, `DAT_80429da0`) - head/tail pair of the
 /// intrusive list every instance is pushed onto at `+0x70`.
-pub(crate) const W213F_SDA_LIST_80429DA0: usize = 0x8042_9DA0;
+pub(crate) const SDA_ACTOR_LIST: usize = 0x8042_9DA0;
 
 /// `0x80429D90` (`r13 - 0x58F0`) - SDA word that receives the shared
 /// `0x800B2EC0` scale word in [`fn_8006c610`].
-pub(crate) const W213F_SDA_SCALE_80429D90: usize = 0x8042_9D90;
+pub(crate) const SDA_SAVED_RANDOM_SEED: usize = 0x8042_9D90;
 
 /// `0x80429D98` (`r13 - 0x58E8`) - SDA pointer to the `float[3]` copied into
 /// `+0xAC..+0xB4` and `+0xB8..+0xC0` by the constructor.
-pub(crate) const W213F_SDA_POS_80429D98: usize = 0x8042_9D98;
+pub(crate) const SDA_CONSTRUCT_POS_PTR: usize = 0x8042_9D98;
 
 /// `0x80429D9C` (`r13 - 0x58E4`) - SDA pointer to the three `int16` values
 /// copied into `+0x100..+0x104` and `+0x106..+0x10A`.
-pub(crate) const W213F_SDA_ANGLE_80429D9C: usize = 0x8042_9D9C;
+pub(crate) const SDA_CONSTRUCT_ANGLE_PTR: usize = 0x8042_9D9C;
 
 /// `0x8042A3B8` (`r13 - 0x52C8`) - module descriptor table published by
 /// `game::profile`; entry `<u16 id>` supplies the word stored at `+0x120`.
-pub(crate) const W213F_DESC_TABLE_8042A3B8: usize = 0x8042_A3B8;
+pub(crate) const SDA_PROFILE_TABLE_PTR: usize = 0x8042_A3B8;
 
 /// `0x8042BC30` (`r2 - 0x7450`) - the constant `0.0f` stored three times at
 /// `+0xD0`.
-pub(crate) const W213F_F32_ZERO_8042BC30: usize = 0x8042_BC30;
+pub(crate) const BASE_ACTOR_ZERO_8042BC30: usize = 0x8042_BC30;
 
 /// `0x8042BC34` (`r2 - 0x744C`) - the constant `1.0f` stored three times at
 /// `+0xDC`.
-pub(crate) const W213F_F32_ONE_8042BC34: usize = 0x8042_BC34;
+pub(crate) const BASE_ACTOR_ONE_8042BC34: usize = 0x8042_BC34;
 
 /// `0x8042A3A8` (`r13 - 0x52D8`) - first of the two SDA callback words
 /// written by [`fn_8006c690`].
-pub(crate) const W213F_SDA_VTBL_A_8042A3A8: usize = 0x8042_A3A8;
+pub(crate) const SDA_LOADER_CALLBACK_A: usize = 0x8042_A3A8;
 
 /// `0x8042A3AC` (`r13 - 0x52D4`) - second of the two SDA callback words
 /// written by [`fn_8006c690`].
-pub(crate) const W213F_SDA_VTBL_B_8042A3AC: usize = 0x8042_A3AC;
+pub(crate) const SDA_LOADER_CALLBACK_B: usize = 0x8042_A3AC;
 
 /// `0x8006C670` - the 8-byte stub `li r3,2; blr` (Ghidra `LAB_8006c670`)
 /// installed in SDA by [`fn_8006c690`].
-pub(crate) const W213F_FN_8006_C670: usize = 0x8006_C670;
+pub(crate) const FN_LOADER_RETURN_TWO: usize = 0x8006_C670;
 
 /// `0x8006C680` - the empty leaf (Ghidra `DAT_8006c680`, but it is a `blr`)
-/// installed next to [`W213F_FN_8006_C670`].
-pub(crate) const W213F_FN_8006_C680: usize = 0x8006_C680;
+/// installed next to [`FN_LOADER_RETURN_TWO`].
+pub(crate) const FN_LOADER_NOTHING: usize = 0x8006_C680;
 
 /// `0x8006C420` - the base-class constructor of this family; installs the
 /// `0x8030F1D8` vtable and fills `+0x64..+0x6C`.
-pub(crate) const W213F_FN_8006_C420: usize = 0x8006_C420;
+pub(crate) const FN_D_BASE_CTOR: usize = 0x8006_C420;
 
 /// `0x8006C490` - base-class teardown helper `(object, mode)`; it unlinks the
 /// `0x801618C0`-registered resource, calls `0x80161C40(object, 0)` and, when
 /// `mode > 0`, frees the object through `0x80162920`.
-pub(crate) const W213F_FN_8006_C490: usize = 0x8006_C490;
+pub(crate) const FN_D_BASE_DTOR: usize = 0x8006_C490;
 
 /// `0x8006C540` - the base class's "is active" slot (`vtable + 0xC`): the
 /// sign bit of `0x80161D90()`.
-pub(crate) const W213F_FN_8006_C540: usize = 0x8006_C540;
+pub(crate) const FN_D_BASE_PRE_CREATE: usize = 0x8006_C540;
 
 /// `0x800B2EC0` - `() -> u32`, reads the shared effect/scale word in SDA.
-pub(crate) const W213F_FN_800B_2EC0: usize = 0x800B_2EC0;
+pub(crate) const FN_GET_RANDOM_SEED: usize = 0x800B_2EC0;
 
 /// `0x80160F60` - list unlink: `(head_address, node)`; the exact inverse of
-/// [`LIST_PUSH_80160FE0_F`].
-pub(crate) const W213F_FN_8016_0F60: usize = 0x8016_0F60;
+/// [`FN_ADD_LAST_LINE_NODE`].
+pub(crate) const FN_REMOVE_LINE_NODE: usize = 0x8016_0F60;
 
 /// `0x801620E0` - `(this) -> u32`, `1` when `+0xB` is zero and bit 1 of `+0xF`
 /// is clear (already translated in `crate::resource::registry`).
-pub(crate) const W213F_FN_8016_20E0: usize = 0x8016_20E0;
+pub(crate) const FN_F_BASE_PRE_EXECUTE: usize = 0x8016_20E0;
 
 /// `0x801621E0` - `(this) -> u32`, the same shape as
-/// [`W213F_FN_8016_20E0`] but testing bit 3 of `+0xF`.
-pub(crate) const W213F_FN_8016_21E0: usize = 0x8016_21E0;
+/// [`FN_F_BASE_PRE_EXECUTE`] but testing bit 3 of `+0xF`.
+pub(crate) const FN_F_BASE_PRE_DRAW: usize = 0x8016_21E0;
 
 /// `0x80162110` - empty leaf (`blr` only); the tail-branch target of
 /// [`fn_8006c600`], which is base-vtable slot `+0x28`.
-pub(crate) const W213F_FN_8016_2110: usize = 0x8016_2110;
+pub(crate) const FN_F_BASE_POST_EXECUTE: usize = 0x8016_2110;
 
 /// `0x80162B00` - `(id, owner) -> u32`, register/create a resource object;
 /// returns `0` when `owner` is `0`.
@@ -11679,7 +11760,7 @@ pub(crate) const W213F_FN_8016_2B20: usize = 0x8016_2B20;
 /// `game::actor` (`SDA_VIBRATION_LOCK`) and as "game mode" by
 /// `game::bases`; this lane only needs the fact that it is a `u16` key for the
 /// `0x80377A10` node list, which is what the `lhz` / `0x8006C500` pair does.
-pub(crate) const W214A_MODE_80428732_A: usize = 0x8042_8732;
+pub(crate) const SDA_ACTOR_PARENT_PROFILE: usize = 0x8042_8732;
 
 // ===========================================================================
 // Wave 214 lane B - the 0x8006CC00..0x8006CE70 "falling actor" motion leaves
@@ -11717,7 +11798,7 @@ pub(crate) const W214A_MODE_80428732_A: usize = 0x8042_8732;
 //
 // New constants are suffixed `_B`. Existing module constants are reused:
 // `W103_SIN_80237BD0`, `W103_COS_80237C40` and `w103_sin_cos` (the two
-// table-driven trig wrappers), `FN_801C0BD0_A` (the translation-matrix
+// table-driven trig wrappers), `FN_PSMTX_TRANS` (the translation-matrix
 // constructor) and `w211a_call_3f_1u` (the `f32, f32, f32, u32` call form).
 
 /// `0x8042BC38` (`r2 - 0x7448`): the `f32` angle unit `0.00390625` (`1/256`).
@@ -11726,7 +11807,7 @@ pub(crate) const W214A_MODE_80428732_A: usize = 0x8042_8732;
 /// signed 16-bit heading at `+0x108` into the 256-units-per-turn argument of
 /// [`W103_SIN_80237BD0`] / [`W103_COS_80237C40`], exactly like the sibling
 /// scales at `0x8042B8C0`, `0x8042BAA0` and `0x8042BAD8`.
-pub(crate) const F32_ANGLE_UNIT_8042BC38_B: usize = 0x8042_BC38;
+pub(crate) const F32_FIDX_PER_ANGLE_UNIT: usize = 0x8042_BC38;
 
 /// `0x8016EDD0(matrix, &u16)`: submits the halfword as an angle packet for the
 /// matrix handle.
@@ -11734,7 +11815,7 @@ pub(crate) const F32_ANGLE_UNIT_8042BC38_B: usize = 0x8042_BC38;
 /// observed: `0x8006CCB0` passes `this + 0x7C` as the handle and the address of
 /// the `+0x102` halfword as the packet id; the callee is the translated
 /// `resource::registry::fn_8016edd0`, which ignores a zero id.
-pub(crate) const FN_8016EDD0_B: usize = 0x8016_EDD0;
+pub(crate) const FN_MTX_ROTATE_Y: usize = 0x8016_EDD0;
 
 // ===========================================================================
 // Wave 214, lane C - the `0x8006CED0..0x8006D3B0` records
@@ -12944,6 +13025,8 @@ pub(crate) const SDA_PLAYER_STATS_80429FB0_B232: usize = 0x8042_9FB0;
 ///
 /// # Confidence
 /// high - the two words are literal.
+///
+/// Symbol: `daPlBase_c::draw()`
 pub unsafe fn fn_80047260() -> u32 {
     1
 }
@@ -13871,6 +13954,8 @@ pub unsafe fn fn_80065ec0(this: usize, point: usize, scale: f32) {
 ///
 /// # Confidence
 /// high - the single word is literal and returns immediately.
+///
+/// Symbol: `daPlBase_c::executeMain()`
 pub unsafe fn fn_80046df0() {}
 
 // ---------------------------------------------------------------------------
@@ -13900,6 +13985,8 @@ pub unsafe fn fn_80046df0() {}
 ///
 /// # Confidence
 /// high - the single word is literal and returns immediately.
+///
+/// Symbol: `daPlBase_c::executeLastPlayer()`
 pub unsafe fn fn_800588f0() {}
 
 // ---------------------------------------------------------------------------
@@ -13932,6 +14019,8 @@ pub unsafe fn fn_800588f0() {}
 ///
 /// # Confidence
 /// high - the single word is literal and returns immediately.
+///
+/// Symbol: `daPlBase_c::executeLastAll()`
 pub unsafe fn fn_800588e0() {}
 
 // ---------------------------------------------------------------------------
@@ -13962,6 +14051,8 @@ pub unsafe fn fn_800588e0() {}
 ///
 /// # Confidence
 /// high - the two words are literal.
+///
+/// Symbol: `daPlBase_c::isItemKinopio()`
 pub unsafe fn fn_80020be0() -> u32 {
     0
 }
@@ -13999,7 +14090,7 @@ pub unsafe fn fn_80020be0() -> u32 {
 /// # Confidence
 /// high - load/store and the offset are literal.
 pub unsafe fn fn_80056bc0(this: usize, value: u32) {
-    DaPlBase::at(this as usize).set_terrain_kind(value);
+    DaPlBase::at(this as usize).set_powerup(value);
 }
 
 // ---------------------------------------------------------------------------
@@ -14030,6 +14121,8 @@ pub unsafe fn fn_80056bc0(this: usize, value: u32) {
 ///
 /// # Confidence
 /// high - the two words are literal.
+///
+/// Symbol: `daPlBase_c::getTallType(signed char)`
 pub unsafe fn fn_80056d40() -> u32 {
     2
 }
@@ -14113,6 +14206,8 @@ pub unsafe fn fn_80056d40() -> u32 {
 ///
 /// # Confidence
 /// high - the two words are literal (`0x38600000`, `0x4E800020`).
+///
+/// Symbol: `daPlBase_c::getHeadBgPointData()`
 pub unsafe fn fn_80048080() -> u32 {
     0
 }
@@ -14149,6 +14244,8 @@ pub unsafe fn fn_80048080() -> u32 {
 ///
 /// # Confidence
 /// high - the two words are literal.
+///
+/// Symbol: `daPlBase_c::getWallBgPointData()`
 pub unsafe fn fn_80054ee0() -> u32 {
     0
 }
@@ -14184,6 +14281,8 @@ pub unsafe fn fn_80054ee0() -> u32 {
 ///
 /// # Confidence
 /// high - the two words are literal.
+///
+/// Symbol: `daPlBase_c::getFootBgPointData()`
 pub unsafe fn fn_80056bb0() -> u32 {
     0
 }
@@ -14219,6 +14318,8 @@ pub unsafe fn fn_80056bb0() -> u32 {
 ///
 /// # Confidence
 /// high - the load target `0x8042B878` reads `0x00000000`, i.e. `0.0f`.
+///
+/// Symbol: `daPlBase_c::getStandHeadBgPointY()`
 pub unsafe fn fn_80048090() -> f32 {
     W87_ZERO_8042B878
 }
@@ -14255,6 +14356,8 @@ pub unsafe fn fn_80048090() -> f32 {
 ///
 /// # Confidence
 /// high - the load target is the same `0x8042B878` zero word as slot 60.
+///
+/// Symbol: `daPlBase_c::getSandSinkRate()`
 pub unsafe fn fn_800552c0() -> f32 {
     W87_ZERO_8042B878
 }
@@ -14290,6 +14393,8 @@ pub unsafe fn fn_800552c0() -> f32 {
 ///
 /// # Confidence
 /// high - the two words are literal.
+///
+/// Symbol: `daPlBase_c::setBalloonInDispOut(int)`
 pub unsafe fn fn_80056360() -> u32 {
     0
 }
@@ -14325,6 +14430,8 @@ pub unsafe fn fn_80056360() -> u32 {
 ///
 /// # Confidence
 /// high - the two words are literal.
+///
+/// Symbol: `daPlBase_c::isChange()`
 pub unsafe fn fn_8004dcf0() -> u32 {
     0
 }
@@ -14360,6 +14467,8 @@ pub unsafe fn fn_8004dcf0() -> u32 {
 ///
 /// # Confidence
 /// high - the two words are literal.
+///
+/// Symbol: `daPlBase_c::setTimeOverDemo()`
 pub unsafe fn fn_8004e280() -> u32 {
     0
 }
@@ -14395,6 +14504,8 @@ pub unsafe fn fn_8004e280() -> u32 {
 ///
 /// # Confidence
 /// high - the single word is literal and returns immediately.
+///
+/// Symbol: `daPlBase_c::setFallDownDemo()`
 pub unsafe fn fn_80055ee0() {}
 
 // ---------------------------------------------------------------------------
@@ -14428,6 +14539,8 @@ pub unsafe fn fn_80055ee0() {}
 ///
 /// # Confidence
 /// high - the two words are literal.
+///
+/// Symbol: `daPlBase_c::updateDemoKimePose(daPlBase_c::ClearType_e)`
 pub unsafe fn fn_80051cf0() -> u32 {
     0
 }
@@ -14462,6 +14575,8 @@ pub unsafe fn fn_80051cf0() -> u32 {
 ///
 /// # Confidence
 /// high - the single word is literal and returns immediately.
+///
+/// Symbol: `daPlBase_c::executeDemoGoal_Run()`
 pub unsafe fn fn_80051a90() {}
 
 // ---------------------------------------------------------------------------
@@ -14498,6 +14613,8 @@ pub unsafe fn fn_80051a90() {}
 ///
 /// # Confidence
 /// high - the single word is literal and returns immediately.
+///
+/// Symbol: `daPlBase_c::initializeDemoControl()`
 pub unsafe fn fn_80052870() {}
 
 // ===========================================================================
@@ -14586,6 +14703,8 @@ pub(crate) const E241_ANGLE_APPROACH_8015F200: usize = 0x8015_F200;
 ///
 /// # Confidence
 /// high - the single word is literal and returns immediately.
+///
+/// Symbol: `daPlBase_c::initializeState_Walk()`
 pub unsafe fn fn_80047790() {}
 
 // ---------------------------------------------------------------------------
@@ -14620,6 +14739,8 @@ pub unsafe fn fn_80047790() {}
 ///
 /// # Confidence
 /// high - the single word is literal and returns immediately.
+///
+/// Symbol: `daPlBase_c::initializeState_SitJump()`
 pub unsafe fn fn_80047be0() {}
 
 // ---------------------------------------------------------------------------
@@ -14652,6 +14773,8 @@ pub unsafe fn fn_80047be0() {}
 ///
 /// # Confidence
 /// high - the single word is literal and returns immediately.
+///
+/// Symbol: `daPlBase_c::finalizeState_SitJump()`
 pub unsafe fn fn_80047bf0() {}
 
 // ---------------------------------------------------------------------------
@@ -14684,6 +14807,8 @@ pub unsafe fn fn_80047bf0() {}
 ///
 /// # Confidence
 /// high - the single word is literal and returns immediately.
+///
+/// Symbol: `daPlBase_c::executeState_SitJump()`
 pub unsafe fn fn_80047c00() {}
 
 // ---------------------------------------------------------------------------
@@ -14717,6 +14842,8 @@ pub unsafe fn fn_80047c00() {}
 ///
 /// # Confidence
 /// high - the single word is literal and returns immediately.
+///
+/// Symbol: `daPlBase_c::initializeState_Land()`
 pub unsafe fn fn_80047d80() {}
 
 // ---------------------------------------------------------------------------
@@ -14749,6 +14876,8 @@ pub unsafe fn fn_80047d80() {}
 ///
 /// # Confidence
 /// high - the single word is literal and returns immediately.
+///
+/// Symbol: `daPlBase_c::executeState_Land()`
 pub unsafe fn fn_80047da0() {}
 
 // ---------------------------------------------------------------------------
@@ -14781,6 +14910,8 @@ pub unsafe fn fn_80047da0() {}
 ///
 /// # Confidence
 /// high - the single word is literal and returns immediately.
+///
+/// Symbol: `daPlBase_c::finalizeState_Land()`
 pub unsafe fn fn_80047d90() {}
 
 // ---------------------------------------------------------------------------
@@ -14814,6 +14945,8 @@ pub unsafe fn fn_80047d90() {}
 ///
 /// # Confidence
 /// high - the single word is literal and returns immediately.
+///
+/// Symbol: `daPlBase_c::initializeState_Crouch()`
 pub unsafe fn fn_800480a0() {}
 
 // ---------------------------------------------------------------------------
@@ -14846,6 +14979,8 @@ pub unsafe fn fn_800480a0() {}
 ///
 /// # Confidence
 /// high - the single word is literal and returns immediately.
+///
+/// Symbol: `daPlBase_c::executeState_Crouch()`
 pub unsafe fn fn_800480c0() {}
 
 // ---------------------------------------------------------------------------
@@ -14878,6 +15013,8 @@ pub unsafe fn fn_800480c0() {}
 ///
 /// # Confidence
 /// high - the single word is literal and returns immediately.
+///
+/// Symbol: `daPlBase_c::finalizeState_Crouch()`
 pub unsafe fn fn_800480b0() {}
 
 // ---------------------------------------------------------------------------
@@ -14954,6 +15091,8 @@ pub unsafe fn fn_800480b0() {}
 /// high - every load, store, call argument and branch target was read from the
 /// raw words; the gameplay names of `0x8035431C`/`0x8035439C` and of the
 /// `+0x14A4` poses are inferred from the neighbouring handlers.
+///
+/// Symbol: `daPlBase_c::executeState_Slip()`
 pub unsafe fn fn_800481c0(player: usize) {
     // Each Rust callee with a stack frame runs in its own original frame
     // (`platform::in_frame`), so stack addresses its guest calls leave behind
@@ -15021,7 +15160,7 @@ pub unsafe fn fn_800481c0(player: usize) {
         1 => {
             DBaseActor::at(player as usize).set_forward_speed_target(ACTOR_ZERO);
             let interface =
-                platform::read_u32(crate::game::layouts::DaPlBase::at(player as usize).terrain_query_ptr() as usize + 4)
+                platform::read_u32(crate::game::layouts::DaPlBase::at(player as usize).model_mng() as usize + 4)
                     as usize;
             if platform::in_frame(0x8016_9020, || crate::resource::registry::fn_80169020(interface + 0x28)) {
                 call_actor_slot3(player, 0x294, W22_ANIM_NAME_8035439C as u32, 1);
@@ -15030,7 +15169,7 @@ pub unsafe fn fn_800481c0(player: usize) {
         // observed 0x800483B4..0x800483D4
         2 => {
             let interface =
-                platform::read_u32(crate::game::layouts::DaPlBase::at(player as usize).terrain_query_ptr() as usize + 4)
+                platform::read_u32(crate::game::layouts::DaPlBase::at(player as usize).model_mng() as usize + 4)
                     as usize;
             if platform::in_frame(0x8016_9020, || crate::resource::registry::fn_80169020(interface + 0x28)) {
                 platform::in_frame(0x8004_88F0, || fn_800488f0(player, 1));
@@ -15071,6 +15210,8 @@ pub unsafe fn fn_800481c0(player: usize) {
 ///
 /// # Confidence
 /// high - the single word is literal and returns immediately.
+///
+/// Symbol: `daPlBase_c::initializeState_Turn()`
 pub unsafe fn fn_80048c00() {}
 
 // ===========================================================================
@@ -15229,6 +15370,8 @@ pub(crate) unsafe fn e242_call_effect_3fc(
 ///
 /// # Confidence
 /// high - the single word is literal and returns immediately.
+///
+/// Symbol: `daPlBase_c::executeState_Turn()`
 pub unsafe fn fn_80048c20() {}
 
 // ---------------------------------------------------------------------------
@@ -15261,6 +15404,8 @@ pub unsafe fn fn_80048c20() {}
 ///
 /// # Confidence
 /// high - the single word is literal and returns immediately.
+///
+/// Symbol: `daPlBase_c::finalizeState_Turn()`
 pub unsafe fn fn_80048c10() {}
 
 // ---------------------------------------------------------------------------
@@ -15293,6 +15438,8 @@ pub unsafe fn fn_80048c10() {}
 ///
 /// # Confidence
 /// high - the single word is literal and returns immediately.
+///
+/// Symbol: `daPlBase_c::initializeState_Swim()`
 pub unsafe fn fn_80049a10() {}
 
 // ---------------------------------------------------------------------------
@@ -15325,6 +15472,8 @@ pub unsafe fn fn_80049a10() {}
 ///
 /// # Confidence
 /// high - the single word is literal and returns immediately.
+///
+/// Symbol: `daPlBase_c::executeState_Swim()`
 pub unsafe fn fn_80049a30() {}
 
 // ---------------------------------------------------------------------------
@@ -15357,6 +15506,8 @@ pub unsafe fn fn_80049a30() {}
 ///
 /// # Confidence
 /// high - the single word is literal and returns immediately.
+///
+/// Symbol: `daPlBase_c::finalizeState_Swim()`
 pub unsafe fn fn_80049a20() {}
 
 // ---------------------------------------------------------------------------
@@ -15398,6 +15549,8 @@ pub unsafe fn fn_80049a20() {}
 /// # Confidence
 /// high - the flag id, the pose guard and both slot ids were read from the raw
 /// words; the animation name is [`IFACE_NAME_8035431C`].
+///
+/// Symbol: `daPlBase_c::executeState_JumpDai()`
 pub unsafe fn fn_80049bb0(player: usize) {
     if fn_80056cf0(player, 0x86) == 0 {
         let _ = call_actor_slot3(player, 0x294, IFACE_NAME_8035431C, 0);
@@ -15450,6 +15603,8 @@ pub unsafe fn fn_80049bb0(player: usize) {
 ///
 /// # Confidence
 /// high - all three callees and their ids are explicit.
+///
+/// Symbol: `daPlBase_c::finalizeState_JumpDai()`
 pub unsafe fn fn_80049b60(player: usize) {
     fn_80056cb0(player, 0x14);
     fn_80056cb0(player, 0x15);
@@ -15504,6 +15659,8 @@ pub unsafe fn fn_80049b60(player: usize) {
 /// # Confidence
 /// high - every load, store, call argument and branch was read from the raw
 /// words; only the gameplay name of the linked actor is unknown.
+///
+/// Symbol: `daPlBase_c::initializeState_PlayerJumpDai()`
 pub unsafe fn fn_80049e10(player: usize) {
     fn_80056c70(player, 0x16);
     fn_80056c70(player, 0x14);
@@ -15605,6 +15762,8 @@ pub unsafe fn fn_80049e10(player: usize) {
 /// high - every branch displacement, constant load and argument register was
 /// read from the raw words. Note the deliberate boundary asymmetry: pose `0`
 /// enters its effect block at `>= 5`, pose `1` at `> 5`.
+///
+/// Symbol: `daPlBase_c::executeState_PlayerJumpDai()`
 pub unsafe fn fn_80049fa0(player: usize) {
     let target =
         crate::resource::registry::fn_80162d00(crate::game::layouts::DaPlBase::at(player as usize).unk_1008()) as usize;
@@ -15725,6 +15884,8 @@ pub unsafe fn fn_80049fa0(player: usize) {
 ///
 /// # Confidence
 /// high - both flag ids and the store are explicit.
+///
+/// Symbol: `daPlBase_c::finalizeState_PlayerJumpDai()`
 pub unsafe fn fn_80049f50(player: usize) {
     fn_80056cb0(player, 0x16);
     fn_80056cb0(player, 0x14);
@@ -15783,6 +15944,8 @@ pub unsafe fn fn_80049f50(player: usize) {
 /// high - the object load (`lwz r3, r13-0x5678`), the string address
 /// `0x80307CA8`, every float and both boundary tests were read from the raw
 /// words.
+///
+/// Symbol: `daPlBase_c::executeState_Funsui()`
 pub unsafe fn fn_8004a510(player: usize) {
     let owner = DActor::at(player as usize).owner_player();
     if owner >= 0 {
@@ -15880,6 +16043,8 @@ pub unsafe fn fn_8004a510(player: usize) {
 ///
 /// # Confidence
 /// high - the single word is literal and returns immediately.
+///
+/// Symbol: `daPlBase_c::initializeState_Kani()`
 pub unsafe fn fn_8004a670() {}
 
 // ===========================================================================
@@ -15977,6 +16142,8 @@ pub(crate) const E243_STATE_TABLE_802EEA78: usize = 0x802E_EA78;
 ///
 /// # Confidence
 /// high - the single word is literal and returns immediately.
+///
+/// Symbol: `daPlBase_c::executeState_Kani()`
 pub unsafe fn fn_8004a690() {}
 
 // ---------------------------------------------------------------------------
@@ -16010,6 +16177,8 @@ pub unsafe fn fn_8004a690() {}
 ///
 /// # Confidence
 /// high - the single word is literal and returns immediately.
+///
+/// Symbol: `daPlBase_c::finalizeState_Kani()`
 pub unsafe fn fn_8004a680() {}
 
 // ---------------------------------------------------------------------------
@@ -16043,6 +16212,8 @@ pub unsafe fn fn_8004a680() {}
 ///
 /// # Confidence
 /// high - the single word is literal and returns immediately.
+///
+/// Symbol: `daPlBase_c::executeState_Cloud()`
 pub unsafe fn fn_8004aa50() {}
 
 // ---------------------------------------------------------------------------
@@ -16089,6 +16260,8 @@ pub unsafe fn fn_8004aa50() {}
 /// # Confidence
 /// high - both offsets, the zero test and the tail branch were read from the
 /// raw words.
+///
+/// Symbol: `daPlBase_c::initializeState_AnimePlay()`
 pub unsafe fn fn_8004aa60(player: usize) {
     let state = crate::game::layouts::DaPlBase::at(player as usize).unk_14a0();
     crate::game::layouts::DaPlBase::at(player as usize).set_unk_6f0(state);
@@ -16146,6 +16319,8 @@ pub unsafe fn fn_8004aa60(player: usize) {
 /// builds `r12 = 0x802EEA78 + 12 * (+0x6F0)` and forwards the table base in
 /// `r4` through [`interface_call2`]. The base is `0x802EEA78`, not
 /// `0x802FEA78`: `addi r4,r4,-5512` is the signed immediate -0x1588.
+///
+/// Symbol: `daPlBase_c::executeState_AnimePlay()`
 pub unsafe fn fn_8004aac0(player: usize) {
     let model = call_actor_slot1(player, 0x3C4) as usize;
     DBaseActor::at(player as usize).set_gravity(read_f32(model));
@@ -16207,6 +16382,8 @@ pub unsafe fn fn_8004aac0(player: usize) {
 /// # Confidence
 /// high - both ids are literal `li r4` immediates before the
 /// `0x80056CB0` calls.
+///
+/// Symbol: `daPlBase_c::finalizeState_AnimePlay()`
 pub unsafe fn fn_8004aa80(player: usize) {
     fn_80056cb0(player, 3);
     fn_80056cb0(player, 0x24);
@@ -16261,6 +16438,8 @@ pub unsafe fn fn_8004aa80(player: usize) {
 /// # Confidence
 /// high - every constant, slot id and the `sth` width were read from the raw
 /// words.
+///
+/// Symbol: `daPlBase_c::initializeState_WaitJump()`
 pub unsafe fn fn_8004afe0(player: usize) {
     let _ = call_actor_slot(player, 0x43C, 5);
     fn_80056c70(player, 0x12);
@@ -16320,6 +16499,8 @@ pub unsafe fn fn_8004afe0(player: usize) {
 /// # Confidence
 /// high - the flag id `0x12`, the record offset and the bit index `4` are
 /// literal.
+///
+/// Symbol: `daPlBase_c::finalizeState_WaitJump()`
 pub unsafe fn fn_8004b090(player: usize) {
     fn_80056cb0(player, 0x12);
     fn_8005e460(player + ACTOR_MOVE_STATE, 4);
@@ -16370,6 +16551,8 @@ pub unsafe fn fn_8004b090(player: usize) {
 /// # Confidence
 /// high - the comparison idiom, the animation name and the slot ids were read
 /// from the raw words.
+///
+/// Symbol: `daPlBase_c::executeState_WaitJump()`
 pub unsafe fn fn_8004b0d0(player: usize) {
     fn_8004c480(player);
     let _ = call_actor_slot1(player, 0x44C);
@@ -16414,6 +16597,8 @@ pub unsafe fn fn_8004b0d0(player: usize) {
 ///
 /// # Confidence
 /// high - the two words are literal.
+///
+/// Symbol: `daPlBase_c::checkWalkNextAction()`
 pub unsafe fn fn_8004ab80() -> u32 {
     0
 }
@@ -16452,6 +16637,8 @@ pub unsafe fn fn_8004ab80() -> u32 {
 ///
 /// # Confidence
 /// high - the two words are literal.
+///
+/// Symbol: `daPlBase_c::isWaitFrameCountMax()`
 pub unsafe fn fn_800588c0() -> u32 {
     0
 }
@@ -16489,6 +16676,8 @@ pub unsafe fn fn_800588c0() -> u32 {
 ///
 /// # Confidence
 /// high - the single word is literal and returns immediately.
+///
+/// Symbol: `daPlBase_c::setWaitActionAnm(daPlBase_c::AnmBlend_e)`
 pub unsafe fn fn_800475e0() {}
 
 // ===========================================================================
@@ -16585,6 +16774,8 @@ pub(crate) const E244_STATE_SLIP_803543DC: u32 = 0x8035_43DC;
 ///
 /// # Confidence
 /// high - the single word is literal and returns immediately.
+///
+/// Symbol: `daPlBase_c::setWalkActionAnm(daPlBase_c::AnmBlend_e)`
 pub unsafe fn fn_800475f0() {}
 
 // ---------------------------------------------------------------------------
@@ -16618,6 +16809,8 @@ pub unsafe fn fn_800475f0() {}
 ///
 /// # Confidence
 /// high - the single word is literal and returns immediately.
+///
+/// Symbol: `daPlBase_c::walkActionInit_Wait(daPlBase_c::AnmBlend_e)`
 pub unsafe fn fn_80047600() {}
 
 // ---------------------------------------------------------------------------
@@ -16650,6 +16843,8 @@ pub unsafe fn fn_80047600() {}
 ///
 /// # Confidence
 /// high - the single word is literal and returns immediately.
+///
+/// Symbol: `daPlBase_c::walkAction_Wait()`
 pub unsafe fn fn_80047610() {}
 
 // ---------------------------------------------------------------------------
@@ -16683,6 +16878,8 @@ pub unsafe fn fn_80047610() {}
 ///
 /// # Confidence
 /// high - the single word is literal and returns immediately.
+///
+/// Symbol: `daPlBase_c::walkActionInit_Move(daPlBase_c::AnmBlend_e)`
 pub unsafe fn fn_80047620() {}
 
 // ---------------------------------------------------------------------------
@@ -16718,6 +16915,8 @@ pub unsafe fn fn_80047620() {}
 ///
 /// # Confidence
 /// high - the two words are literal.
+///
+/// Symbol: `daPlBase_c::checkCrouch()`
 pub unsafe fn fn_80047db0() -> u32 {
     0
 }
@@ -16773,6 +16972,8 @@ pub unsafe fn fn_80047db0() -> u32 {
 /// # Confidence
 /// high - the conversion sequence, both offsets and the name table were read
 /// from the raw words.
+///
+/// Symbol: `daPlBase_c::setSlipAction()`
 pub unsafe fn fn_8004b220(player: usize) {
     // observed 0x8004B234..0x8004B248: `lfs f0,0x10c(r3)`;
     // `addi r3,r3,0x1ec`; `fctiwz f0,f0`; `stfd`; `lwz r4,0xc(r1)`;
@@ -16827,6 +17028,8 @@ pub unsafe fn fn_8004b220(player: usize) {
 /// # Confidence
 /// high - the mask, the branch and the name argument were read from the raw
 /// words.
+///
+/// Symbol: `daPlBase_c::setFallAction()`
 pub unsafe fn fn_80047c10(player: usize) {
     // observed 0x80047C10..0x80047C18: `lwz r0,0x10d4(r3)`;
     // `rlwinm. r0,r0,0,31,31`; `bclr 4,2`.
@@ -16874,6 +17077,8 @@ pub unsafe fn fn_80047c10(player: usize) {
 ///
 /// # Confidence
 /// high - the name argument and slot id are literal.
+///
+/// Symbol: `daPlBase_c::releaseFunsuiAction()`
 pub unsafe fn fn_8004a3e0(player: usize) {
     // observed 0x8004A3E0..0x8004A3F8: r4 = 0x8035431C, r5 = 0,
     // `lwz r12,0x60(r3)`; `lwz r12,0x294(r12)`; `bcctr`.
@@ -16914,6 +17119,8 @@ pub unsafe fn fn_8004a3e0(player: usize) {
 ///
 /// # Confidence
 /// high - the SDA displacement resolves to the module's known zero constant.
+///
+/// Symbol: `daPlBase_c::getCloudOffsetY()`
 pub unsafe fn fn_8004a7a0() -> f32 {
     W87_ZERO_8042B878
 }
@@ -16951,6 +17158,8 @@ pub unsafe fn fn_8004a7a0() -> f32 {
 ///
 /// # Confidence
 /// high - the two words are literal.
+///
+/// Symbol: `daPlBase_c::setRideJrCrown(const dActor_c*)`
 pub unsafe fn fn_800588b0() -> u32 {
     0
 }
@@ -16986,6 +17195,8 @@ pub unsafe fn fn_800588b0() -> u32 {
 ///
 /// # Confidence
 /// high - the two words are literal.
+///
+/// Symbol: `daPlBase_c::isRideJrCrownOwn(const dActor_c*)`
 pub unsafe fn fn_800588a0() -> u32 {
     0
 }
@@ -17023,6 +17234,8 @@ pub unsafe fn fn_800588a0() -> u32 {
 ///
 /// # Confidence
 /// high - the single word is literal and returns immediately.
+///
+/// Symbol: `daPlBase_c::setRideJrCrownMtx(const mMtx_c*)`
 pub unsafe fn fn_80058890() {}
 
 // ===========================================================================
@@ -17116,6 +17329,8 @@ pub unsafe fn fn_80058890() {}
 ///
 /// # Confidence
 /// high - the single word is literal and returns immediately.
+///
+/// Symbol: `daPlBase_c::setRideJrCrownAnm(int)`
 pub unsafe fn fn_80058880() {}
 
 // ---------------------------------------------------------------------------
@@ -17150,6 +17365,8 @@ pub unsafe fn fn_80058880() {}
 ///
 /// # Confidence
 /// high - the two words are literal.
+///
+/// Symbol: `daPlBase_c::getHeadTopPosP()`
 pub unsafe fn fn_80049d60() -> u32 {
     0
 }
@@ -17187,6 +17404,8 @@ pub unsafe fn fn_80049d60() -> u32 {
 ///
 /// # Confidence
 /// high - the load and its literal offset are explicit.
+///
+/// Symbol: `daPlBase_c::getGravityData()`
 pub unsafe fn fn_80049040(player: usize) -> u32 {
     crate::game::layouts::DaPlBase::at(player as usize).unk_1068()
 }
@@ -17259,6 +17478,8 @@ pub unsafe fn fn_80048b90() -> u32 {
 ///
 /// # Confidence
 /// high - the two words are literal.
+///
+/// Symbol: `daPlBase_c::isLiftUp()`
 pub unsafe fn fn_80053de0() -> u32 {
     0
 }
@@ -17295,6 +17516,8 @@ pub unsafe fn fn_80053de0() -> u32 {
 ///
 /// # Confidence
 /// high - the two words are literal.
+///
+/// Symbol: `daPlBase_c::isLiftUpExceptMame()`
 pub unsafe fn fn_80056c20() -> u32 {
     0
 }
@@ -17368,6 +17591,8 @@ pub unsafe fn fn_80022170(player: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the single word is literal and returns immediately.
+///
+/// Symbol: `daPlBase_c::setStar(daPlBase_c::StarSet_e, int)`
 pub unsafe fn fn_80058190() {}
 
 // ---------------------------------------------------------------------------
@@ -17401,6 +17626,8 @@ pub unsafe fn fn_80058190() {}
 ///
 /// # Confidence
 /// high - the single word is literal and returns immediately.
+///
+/// Symbol: `daPlBase_c::endStar()`
 pub unsafe fn fn_80051360() {}
 
 // ---------------------------------------------------------------------------
@@ -17436,6 +17663,8 @@ pub unsafe fn fn_80051360() {}
 ///
 /// # Confidence
 /// high - the single word is literal and returns immediately.
+///
+/// Symbol: `daPlBase_c::setVirusStar(daPlBase_c*)`
 pub unsafe fn fn_80058870() {}
 
 // ---------------------------------------------------------------------------
@@ -17472,6 +17701,8 @@ pub unsafe fn fn_80058870() {}
 ///
 /// # Confidence
 /// high - a single byte store at a literal offset.
+///
+/// Symbol: `daPlBase_c::clearStarCount()`
 pub unsafe fn fn_800581d0(player: usize) {
     crate::game::layouts::DaPlBase::at(player as usize).set_unk_1081(0);
 }
@@ -17627,6 +17858,8 @@ pub(crate) const E246_ACTION_EFFECTS: [u32; 13] = [
 ///
 /// # Confidence
 /// high - the two words are literal.
+///
+/// Symbol: `daPlBase_c::isNoDamage()`
 pub unsafe fn fn_80057b30() -> u32 {
     0
 }
@@ -17662,6 +17895,8 @@ pub unsafe fn fn_80057b30() -> u32 {
 ///
 /// # Confidence
 /// high - the two words are literal.
+///
+/// Symbol: `daPlBase_c::setDamage(dActor_c*, daPlBase_c::DamageType_e)`
 pub unsafe fn fn_80057b40() -> u32 {
     0
 }
@@ -17696,6 +17931,8 @@ pub unsafe fn fn_80057b40() -> u32 {
 ///
 /// # Confidence
 /// high - the two words are literal.
+///
+/// Symbol: `daPlBase_c::setForcedDamage(dActor_c*, daPlBase_c::DamageType_e)`
 pub unsafe fn fn_80057b50() -> u32 {
     0
 }
@@ -17822,6 +18059,8 @@ pub unsafe fn fn_80057b80() -> u32 {
 /// # Confidence
 /// high - both gates, both stores, the descriptor address and the
 /// `li r3,1` return are literal in the disassembly.
+///
+/// Symbol: `daPlBase_c::setWaitJump(float)`
 pub unsafe fn fn_80057b90(player: usize, speed: f32) -> u32 {
     if fn_8004dd00(player) != 0 {
         return 0;
@@ -17873,6 +18112,8 @@ pub unsafe fn fn_80057b90(player: usize, speed: f32) -> u32 {
 ///
 /// # Confidence
 /// high - the two words are literal.
+///
+/// Symbol: `daPlBase_c::setHipAttackOnEnemy(mVec3_c*)`
 pub unsafe fn fn_80048c30() -> u32 {
     0
 }
@@ -17910,6 +18151,8 @@ pub unsafe fn fn_80048c30() -> u32 {
 ///
 /// # Confidence
 /// high - the single word is literal and returns immediately.
+///
+/// Symbol: `daPlBase_c::clearJumpActionInfo(int)`
 pub unsafe fn fn_80051350() {}
 
 // ---------------------------------------------------------------------------
@@ -17951,6 +18194,8 @@ pub unsafe fn fn_80051350() {}
 /// # Confidence
 /// high - the flag id, the `+0x1084` read/modify/write and the sibling
 /// [`fn_80057c80`] are all literal.
+///
+/// Symbol: `daPlBase_c::onFollowMameKuribo()`
 pub unsafe fn fn_80057c40(player: usize) {
     fn_80056c70(player, 0xAC);
     let count = crate::game::layouts::DaPlBase::at(player as usize).unk_1084();
@@ -17974,6 +18219,8 @@ pub unsafe fn fn_80057c40(player: usize) {
 ///
 /// # Confidence
 /// high - two literal instructions.
+///
+/// Symbol: `daPlBase_c::setSwimSpeed(float, float)`
 pub unsafe fn fn_80057c30() -> u32 {
     0
 }
@@ -18028,8 +18275,10 @@ pub unsafe fn fn_80057c30() -> u32 {
 /// high - both branches, all thirteen stored ids, the guard byte address and
 /// the final `lwzx` index computation are literal; the id meanings are
 /// `// unknown:`.
+///
+/// Symbol: `daPlBase_c::setLandSE()`
 pub unsafe fn fn_8004c990(player: usize) {
-    if crate::game::layouts::DaPlBase::at(player as usize).terrain_kind() == 5 {
+    if crate::game::layouts::DaPlBase::at(player as usize).powerup() == 5 {
         fn_80058110(player, 0x102);
         return;
     }
@@ -18078,6 +18327,8 @@ pub unsafe fn fn_8004c990(player: usize) {
 ///
 /// # Confidence
 /// high - the single word is literal and returns immediately.
+///
+/// Symbol: `daPlBase_c::set1UpKinokoEffect()`
 pub unsafe fn fn_80058860() {}
 
 // ---------------------------------------------------------------------------
@@ -18113,6 +18364,8 @@ pub unsafe fn fn_80058860() {}
 ///
 /// # Confidence
 /// high - the single word is literal and returns immediately.
+///
+/// Symbol: `daPlBase_c::setFlagGetEffect()`
 pub unsafe fn fn_80058850() {}
 
 // ===========================================================================
@@ -18316,6 +18569,8 @@ pub unsafe fn fn_800580b0(player: usize, param_2: u32, mode: u32) {
 /// # Confidence
 /// high - the mask, stride, base (`r2 = 0x80433080`) and signed load are
 /// literal; the element type follows from the `* 2` stride and `lhax`.
+///
+/// Symbol: `daPlBase_c::getMukiAngle(unsigned char)`
 pub unsafe fn fn_80047480(_this: usize, index: u32) -> i32 {
     let addr = E247_ANGLE_TABLE_8042B880 + (index & 0xFF) as usize * 2;
     platform::read_u16(addr) as i16 as i32
@@ -18355,6 +18610,8 @@ pub unsafe fn fn_80047480(_this: usize, index: u32) -> i32 {
 /// # Confidence
 /// high - the constant is `-4.0f` per the image word `0xC0800000`, already
 /// named [`W18_NEG_FOUR`] in this file, and both instructions are literal.
+///
+/// Symbol: `daPlBase_c::maxFallSpeedSet()`
 pub unsafe fn fn_8004c470(player: usize) {
     DBaseActor::at(player as usize).set_fall_speed_limit(W18_NEG_FOUR);
 }
@@ -18392,6 +18649,8 @@ pub unsafe fn fn_8004c470(player: usize) {
 ///
 /// # Confidence
 /// high - the two words are literal.
+///
+/// Symbol: `daPlBase_c::setDamage2(dActor_c*, daPlBase_c::DamageType_e)`
 pub unsafe fn fn_80057b60() -> u32 {
     0
 }
@@ -18519,9 +18778,9 @@ pub unsafe fn fn_80040960(this: usize) -> u32 {
     }
 
     // observed: `lbz` at `+0x120E`, `mulli 944`, `add` onto the table base.
-    let player = platform::read_u32(E268_SDA_54B8_PLAYER) as usize;
+    let stage = platform::read_u32(E268_SDA_54B8_PLAYER) as usize;
     let table = platform::read_u32(E268_SDA_57E8_TABLE) as usize;
-    let entry = table + DaPlBase::at(player as usize).unk_120e() as usize * 0x3B0;
+    let entry = table + crate::game::layouts::DScStage::at(stage).unk_120e() as usize * 0x3B0;
     let owner_source = if platform::read_u32(entry + 0x2C) != 0 {
         entry
     } else {
@@ -20574,6 +20833,8 @@ pub(crate) const E275_PLACEMENT_FLAG: usize = 0x8042_9C2C;
 /// # Confidence
 /// high - the call order and the SDA store are literal; the flag has no other
 /// meaning in the tree, hence the neutral name.
+///
+/// Symbol: `daPyMng_c::courseIn()`
 pub unsafe fn fn_8005ecb0() {
     fn_8005ef50();
     platform::write_u32(E275_PLACEMENT_FLAG, 0);
@@ -20679,6 +20940,8 @@ pub unsafe fn fn_80057980(this: usize, release: i32) -> usize {
 /// # Confidence
 /// high - the flag id, the `fmr` copy across the call and the `stfs` are
 /// literal.
+///
+/// Symbol: `daPlBase_c::setRideNat(float)`
 pub unsafe fn fn_80057d30(player: usize, height: f32) {
     fn_80056c70(player, 0x59);
     crate::game::layouts::DaPlBase::at(player as usize).set_unk_1160(height);
@@ -20734,6 +20997,8 @@ pub unsafe fn fn_80057d30(player: usize, height: f32) {
 ///
 /// # Confidence
 /// high - the flag id, the state compare and both constant returns are literal.
+///
+/// Symbol: `daPlBase_c::isControlDemoWalk()`
 pub unsafe fn fn_80052120(player: usize) -> u32 {
     if fn_80056cf0(player, 0x72) == 0 {
         return 0;
@@ -20860,8 +21125,10 @@ pub unsafe fn fn_80066380(this: usize) -> usize {
 /// # Confidence
 /// medium - the query, the polarity and the slot are literal; the "attack pose
 /// branch" reading is `// inferred:` from the surrounding pose bodies.
+///
+/// Symbol: `daPlBase_c::HipAction_Ready()`
 pub unsafe fn fn_800491f0(player: usize) {
-    let sub = crate::game::layouts::DaPlBase::at(player as usize).terrain_query_ptr() as usize;
+    let sub = crate::game::layouts::DaPlBase::at(player as usize).model_mng() as usize;
     let inner = platform::read_u32(sub + 4) as usize;
     if platform::call1(0x8016_9020, (inner + 0x28) as u32) == 0 {
         return;
@@ -20907,6 +21174,8 @@ pub unsafe fn fn_800491f0(player: usize) {
 ///
 /// # Confidence
 /// high - every instruction is a literal store, load or flag clear.
+///
+/// Symbol: `daPlBase_c::endDemoInDokan()`
 pub unsafe fn fn_8004ea20(player: usize) {
     crate::game::layouts::DaPlBase::at(player as usize).set_unk_1074(0);
     crate::game::layouts::DaPlBase::at(player as usize).set_unk_1078(0);
@@ -21227,6 +21496,8 @@ pub unsafe fn fn_800614e0(selector: u32) -> usize {
 /// high - the loop, the cursor update order and the two-step vtable load are
 /// literal; the target address is already translated as
 /// `crate::resource::registry::fn_80162db0`.
+///
+/// Symbol: `dBaseActor_c::draw2DActorOnLyt2()`
 pub unsafe fn fn_8006cb40() {
     let mut cursor = 0u32;
     loop {
@@ -22061,6 +22332,8 @@ pub unsafe fn fn_80064b50(this: usize) -> u32 {
 /// # Confidence
 /// high - the three source offsets, the virtual slot and the three stores are
 /// literal; the slot's default answer is [`fn_8004a7a0`]'s constant `0.0f`.
+///
+/// Symbol: `daPlBase_c::getCloudPos()`
 pub unsafe fn fn_8004a7b0(dst: usize, actor: usize) {
     let height = DBaseActor::at(actor as usize).pos().z();
     let correction = call_actor_slot_f32_ret(actor, 0x3AC);
@@ -22115,6 +22388,8 @@ pub unsafe fn fn_8004a7b0(dst: usize, actor: usize) {
 /// # Confidence
 /// high - the loop counter, both guards, the early return and the increment
 /// are literal; the callee and slot are the same pair as [`fn_80060010`].
+///
+/// Symbol: `daPyMng_c::getItemKinopio()`
 pub unsafe fn fn_80060090() -> usize {
     for index in 0..4u32 {
         let player = fn_8005f900(index as usize) as usize;

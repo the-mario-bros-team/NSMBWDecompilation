@@ -6,6 +6,10 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
+use crate::game::layouts::{DActor, DBaseActor};
+use crate::game::layouts::{DaIceAshibaWater};
+use crate::game::layouts::{DBg};
 
 
 /// Clears the per-frame record and switches to the reach state when it is hit.
@@ -32,7 +36,7 @@ use crate::game::bases::*;
 /// medium - the call, gate and state address are literal, but the descriptor
 /// at `0x8082AFD0` is filled at runtime, so its state name is unknown.
 pub unsafe fn fn_80692030(actor: usize) {
-    abi_call2!(0x8006_FA40, actor + 0x1EC, 0);
+    abi_call2!(0x8006_FA40, actor + DActor::OFFSET_BC, 0);
     if fn_80691c30(actor) {
         // unknown: state descriptor; `0x8082AFD0` holds the name at runtime.
         vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_AFD0));
@@ -64,15 +68,15 @@ pub unsafe fn fn_80692030(actor: usize) {
 /// `this` argument of `0x80691CA0` and the descriptor names are unknown.
 pub unsafe fn fn_806920b0(actor: usize) {
     platform::write_f32(
-        actor + 0xAC,
-        platform::read_f32(actor + 0xAC) + platform::read_f32(actor + 0xE8),
+        actor + DBaseActor::OFFSET_POS,
+        DBaseActor::at(actor).pos().x() + DBaseActor::at(actor).speed().x(),
     );
     // inferred: Ghidra prints `0x80691CA0()` with no arguments.
     if fn_80691ca0(actor) {
         vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_B010));
     }
-    abi_call2!(0x8006_FA40, actor + 0x1EC, 0);
-    if platform::read_f32(actor + 0xAC) <= platform::read_f32(actor + 0x4F8) {
+    abi_call2!(0x8006_FA40, actor + DActor::OFFSET_BC, 0);
+    if DBaseActor::at(actor).pos().x() <= DaIceAshibaWater::at(actor).unk_4f8() {
         vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_B050));
     }
 }
@@ -102,15 +106,15 @@ pub unsafe fn fn_806920b0(actor: usize) {
 /// argument of `0x80691C30` is dropped by Ghidra.
 pub unsafe fn fn_80692170(actor: usize) {
     platform::write_f32(
-        actor + 0xAC,
-        platform::read_f32(actor + 0xAC) + platform::read_f32(actor + 0xE8),
+        actor + DBaseActor::OFFSET_POS,
+        DBaseActor::at(actor).pos().x() + DBaseActor::at(actor).speed().x(),
     );
     // inferred: Ghidra prints `0x80691C30()` with no arguments.
     if fn_80691c30(actor) {
         vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_AFD0));
     }
-    abi_call2!(0x8006_FA40, actor + 0x1EC, 0);
-    if platform::read_f32(actor + 0xAC) <= platform::read_f32(actor + 0x4F8) {
+    abi_call2!(0x8006_FA40, actor + DActor::OFFSET_BC, 0);
+    if DBaseActor::at(actor).pos().x() <= DaIceAshibaWater::at(actor).unk_4f8() {
         vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_B050));
     }
 }
@@ -142,12 +146,12 @@ pub unsafe fn fn_80692170(actor: usize) {
 /// `0x80691CA0` and of `0x80162510` are dropped by Ghidra and are inferred.
 pub unsafe fn fn_80692230(actor: usize) {
     fn_80691ca0(actor);
-    abi_call2!(0x8006_FA40, actor + 0x1EC, 0);
+    abi_call2!(0x8006_FA40, actor + DActor::OFFSET_BC, 0);
     let world = platform::read_u32(0x8042_9DD0) as usize;
-    if platform::read_f32(actor + 0xB0) + platform::read_f32(actor + 0x4FC)
-        <= platform::read_f32(world + 0x9003C)
+    if DBaseActor::at(actor).pos().y() + DaIceAshibaWater::at(actor).unk_4fc()
+        <= DBg::at(world).unk_9003c()
     {
-        if platform::read_u8(actor + 0x506) == 0 {
+        if DaIceAshibaWater::at(actor).unk_506() == 0 {
             abi_call1!(0x8016_2510, actor);
         } else {
             vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_B090));
@@ -216,59 +220,9 @@ pub unsafe fn fn_806927a0(owner: usize, free: i32) -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x18`.
-///
-/// # Original
-/// - Ghidra: `FUN_806928c0` at `0x806928C0` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/806928c0_FUN_806928c0.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0x18` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0x18` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
-/// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_806928c0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
-
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x24`.
-///
-/// # Original
-/// - Ghidra: `FUN_806928f0` at `0x806928F0` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/806928f0_FUN_806928f0.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0x24` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0x24` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
-/// body; the callee is the shipped `0x802DCBFC` dispatcher.
 
 /// Forwards both register arguments to the interface embedded at
 /// `interface + 0x24`.
@@ -322,18 +276,18 @@ pub unsafe fn fn_806928f0(interface: usize, object: u32) -> u32 {
 /// high - the clamp, both stores and the comparison are literal; the constants
 /// are `0.0125` (`0x807C9DE4`), `+/-0.5` (`0x807C9DE8`, `0x807C9DEC`).
 pub unsafe fn fn_80691c30(actor: usize) -> bool {
-    let mut step = platform::read_f32(actor + 0xEC) + 0.0125;
+    let mut step = DBaseActor::at(actor).speed().y() + 0.0125;
     if step > 0.5 {
         step = 0.5;
     } else if step < -0.5 {
         step = -0.5;
     }
-    platform::write_f32(actor + 0xEC, step);
+    DBaseActor::at(actor).speed().set_y(step);
 
-    let height = platform::read_f32(actor + 0xB0) + step;
-    platform::write_f32(actor + 0xB0, height);
+    let height = DBaseActor::at(actor).pos().y() + step;
+    DBaseActor::at(actor).pos().set_y(height);
     let world = platform::read_u32(0x8042_9DD0) as usize;
-    platform::read_f32(world + 0x8FEC4) < height + platform::read_f32(actor + 0x4F4)
+    DBg::at(world).unk_8fec4() < height + DaIceAshibaWater::at(actor).unk_4f4()
 }
 
 /// Steps the hand light down by one clamped `0.0125` unit and tests the floor.
@@ -358,18 +312,18 @@ pub unsafe fn fn_80691c30(actor: usize) -> bool {
 /// # Confidence
 /// high - mirror of [`fn_80691c30`] with a negated step and a `<=` test.
 pub unsafe fn fn_80691ca0(actor: usize) -> bool {
-    let mut step = platform::read_f32(actor + 0xEC) - 0.0125;
+    let mut step = DBaseActor::at(actor).speed().y() - 0.0125;
     if step > 0.5 {
         step = 0.5;
     } else if step < -0.5 {
         step = -0.5;
     }
-    platform::write_f32(actor + 0xEC, step);
+    DBaseActor::at(actor).speed().set_y(step);
 
-    let height = platform::read_f32(actor + 0xB0) + step;
-    platform::write_f32(actor + 0xB0, height);
+    let height = DBaseActor::at(actor).pos().y() + step;
+    DBaseActor::at(actor).pos().set_y(height);
     let world = platform::read_u32(0x8042_9DD0) as usize;
-    height + platform::read_f32(actor + 0x4F4) <= platform::read_f32(world + 0x8FEC4)
+    height + DaIceAshibaWater::at(actor).unk_4f4() <= DBg::at(world).unk_8fec4()
 }
 
 /// Refreshes the state interface and then rewrites the hand angle.
@@ -424,15 +378,15 @@ pub unsafe fn fn_80691f30(actor: usize) {
 /// high - the flag, the loop and the slot offset are literal; caller
 /// `0x807481B0` confirms the "fast-forward N frames" role.
 pub unsafe fn fn_80691f90(actor: usize, frames: i32) {
-    platform::write_u8(actor + 0x506, 1);
-    let vtable = platform::read_u32(actor + 0x60) as usize;
+    DaIceAshibaWater::at(actor).set_unk_506(1);
+    let vtable = platform::read_u32(actor + DBase::OFFSET_VPTR) as usize;
     let update = platform::read_u32(vtable + 0xE4) as usize;
     let mut remaining = frames;
     while remaining != 0 {
         remaining -= 1;
         abi_call1!(update, actor);
     }
-    platform::write_u8(actor + 0x506, 0);
+    DaIceAshibaWater::at(actor).set_unk_506(0);
 }
 
 /// Advances the three `i16` rotation phases at `+0x500..+0x504` and stores the
@@ -470,27 +424,18 @@ pub unsafe fn fn_80691f90(actor: usize, frames: i32) {
 pub unsafe fn fn_80691d20(this: usize) {
     let scale = platform::read_f32(crate::platform::rel(0x807C_9DF0));
 
-    let phase_x = (platform::read_u16(this + 0x500) as i16).wrapping_add(0x200);
-    platform::write_u16(this + 0x500, phase_x as u16);
+    let phase_x = (DaIceAshibaWater::at(this).unk_500()).wrapping_add(0x200);
+    DaIceAshibaWater::at(this).set_unk_500((phase_x as u16) as i16);
     let sine = f32_of_f32(0x8023_7BD0, (phase_x as u16) as f32 * scale);
-    platform::write_u16(
-        this + 0x100,
-        (sine * platform::read_f32(crate::platform::rel(0x807C_9DD0))) as i32 as u16,
-    );
+    DBaseActor::at(this).angle().set_x(((sine * platform::read_f32(crate::platform::rel(0x807C_9DD0))) as i32 as u16) as i16);
 
-    let phase_y = (platform::read_u16(this + 0x502) as i16).wrapping_add(0x400);
-    platform::write_u16(this + 0x502, phase_y as u16);
+    let phase_y = (DaIceAshibaWater::at(this).unk_502()).wrapping_add(0x400);
+    DaIceAshibaWater::at(this).set_unk_502((phase_y as u16) as i16);
     let sine = f32_of_f32(0x8023_7BD0, (phase_y as u16) as f32 * scale);
-    platform::write_u16(
-        this + 0x102,
-        (sine * platform::read_f32(crate::platform::rel(0x807C_9DD4))) as i32 as u16,
-    );
+    DBaseActor::at(this).angle().set_y(((sine * platform::read_f32(crate::platform::rel(0x807C_9DD4))) as i32 as u16) as i16);
 
-    let phase_z = (platform::read_u16(this + 0x504) as i16).wrapping_add(0x200);
-    platform::write_u16(this + 0x504, phase_z as u16);
+    let phase_z = (DaIceAshibaWater::at(this).unk_504()).wrapping_add(0x200);
+    DaIceAshibaWater::at(this).set_unk_504((phase_z as u16) as i16);
     let sine = f32_of_f32(0x8023_7BD0, (phase_z as u16) as f32 * scale);
-    platform::write_u16(
-        this + 0x104,
-        (sine * platform::read_f32(crate::platform::rel(0x807C_9DD8))) as i32 as u16,
-    );
+    DBaseActor::at(this).angle().set_z(((sine * platform::read_f32(crate::platform::rel(0x807C_9DD8))) as i32 as u16) as i16);
 }

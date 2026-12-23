@@ -1,0 +1,280 @@
+{
+  "name": "daEnJellyFish_c",
+  "base": "dEn_c",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1316,
+      "size": 28,
+      "type": "mHeapAllocator_c",
+      "name": "allocator",
+      "evidence": "passed to 0x800690C0 / 0x800690E0 around model setup (0x80A8C550)"
+    },
+    {
+      "offset": 1344,
+      "size": 4,
+      "type": "g3d::ResFile",
+      "name": "res_file",
+      "evidence": "result of loading g3d/kurage.brres (0x80A8C550); its address is the archive argument of every clip lookup"
+    },
+    {
+      "offset": 1348,
+      "size": 64,
+      "type": "m3d::smdl_c",
+      "name": "model",
+      "evidence": "bound at 0x80A8C550; target of every animation attach; released through vtable +0x14 (0x80A8CA50)"
+    },
+    {
+      "offset": 1352,
+      "size": 4,
+      "type": "u32",
+      "name": "model_scn_obj",
+      "evidence": "scene object of the model, cast and given the eye material (0x80A8E0A0)"
+    },
+    {
+      "offset": 1412,
+      "size": 40,
+      "type": "m3d::anmChr_c",
+      "name": "body_anim",
+      "evidence": "holder of the wait/swim_up/swim_down clips"
+    },
+    {
+      "offset": 1452,
+      "size": 4,
+      "type": "f32",
+      "name": "body_anim_end",
+      "evidence": "compared with the current frame (0x80168080) minus 1.0 to tell the clip has ended (0x80A8CCD0)"
+    },
+    {
+      "offset": 1468,
+      "size": 44,
+      "type": "m3d::anmTexSrt_c",
+      "name": "bgm_anim",
+      "evidence": "holder bound with the BGM_anim clip (0x80A8C550)"
+    },
+    {
+      "offset": 1512,
+      "size": 4,
+      "type": "u32",
+      "name": "eye_anim_res",
+      "evidence": "handle of the eye_anim clip (0x80A8C550)"
+    },
+    {
+      "offset": 1516,
+      "size": 44,
+      "type": "m3d::anmTexPat_c",
+      "name": "eye_anim",
+      "evidence": "holder of the eye clips (0x80A8DE20, 0x80A8E190)"
+    },
+    {
+      "offset": 1560,
+      "size": 4,
+      "type": "f32",
+      "name": "eye_timer",
+      "evidence": "counted down by 1.0 per frame, reseeded at random once the eye clip ends (0x80A8E190)"
+    },
+    {
+      "offset": 1564,
+      "size": 4,
+      "type": "u32",
+      "name": "body_texture_res",
+      "evidence": "handle of the second clip, kurage (0x80A8C550)"
+    },
+    {
+      "offset": 1568,
+      "size": 44,
+      "type": "m3d::anm_c",
+      "name": "body_texture_anim",
+      "evidence": "holder of the kurage clip (0x80A8C550)"
+    },
+    {
+      "offset": 1668,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "home_pos",
+      "evidence": "copy of the spawn position (0x80A8C3C0); y is the depth the dive returns to"
+    },
+    {
+      "offset": 1680,
+      "size": 1,
+      "type": "bool",
+      "name": "bob_up",
+      "evidence": "direction of the bob at the bottom of a dive (0x80A8D430)"
+    },
+    {
+      "offset": 1684,
+      "size": 4,
+      "type": "f32",
+      "name": "bob_step",
+      "evidence": "step of that bob, reset to 0.2 (0x80A8D370, 0x80A8D430)"
+    },
+    {
+      "offset": 1688,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "dive_origin",
+      "evidence": "copy of the position when a dive ends (0x80A8D370); y is the centre of the bob"
+    },
+    {
+      "offset": 1704,
+      "size": 408,
+      "type": "daEnJellyFishLight_c",
+      "name": "light",
+      "evidence": "built by 0x80A8BD20 (light models kurage_light_*)"
+    },
+    {
+      "offset": 2112,
+      "size": 28,
+      "type": "unk",
+      "name": "unk_840",
+      "evidence": "passed to 0x8016A8E0 (0x80A8C550)"
+    },
+    {
+      "offset": 2140,
+      "size": 28,
+      "type": "unk",
+      "name": "unk_85c",
+      "evidence": "object released through vtable +0x10 (0x80A8CA50)"
+    },
+    {
+      "offset": 2168,
+      "size": 4,
+      "type": "f32",
+      "name": "glow_value",
+      "evidence": "ramps between 50.0 and 70.0 in steps of 2.0 (0x80A8E240)"
+    },
+    {
+      "offset": 2172,
+      "size": 1,
+      "type": "bool",
+      "name": "glow_falling",
+      "evidence": "direction of that ramp (0x80A8E240)"
+    },
+    {
+      "offset": 2176,
+      "size": 4,
+      "type": "f32",
+      "name": "dive_depth",
+      "evidence": "16.0 times 6/8/10/12, chosen by the low two bits of the spawn settings (0x80A8C3C0)"
+    },
+    {
+      "offset": 2180,
+      "size": 4,
+      "type": "f32",
+      "name": "stroke_speed",
+      "evidence": "vertical speed when the braking phase starts (0x80A8CCD0, 0x80A8D020)"
+    },
+    {
+      "offset": 2184,
+      "size": 4,
+      "type": "f32",
+      "name": "brake_speed",
+      "evidence": "speed below which the braking phase ends (0x80A8CCD0, 0x80A8D020)"
+    },
+    {
+      "offset": 2188,
+      "size": 4,
+      "type": "f32",
+      "name": "brake_accel",
+      "evidence": "added to the vertical speed each braking frame (0x80A8CCD0, 0x80A8D020)"
+    },
+    {
+      "offset": 2192,
+      "size": 4,
+      "type": "u32",
+      "name": "wait_timer",
+      "evidence": "frames left before the next move (0x80A8D370, 0x80A8D430)"
+    },
+    {
+      "offset": 2196,
+      "size": 1,
+      "type": "bool",
+      "name": "stroke_clip_bound",
+      "evidence": "set once the swim_up / swim_down follow-up clip is bound (0x80A8CCD0, 0x80A8D020)"
+    },
+    {
+      "offset": 2200,
+      "size": 4,
+      "type": "f32",
+      "name": "light_step",
+      "evidence": "added to the light blend value each frame and scaled by 1.05 (0x80A8CCD0)"
+    },
+    {
+      "offset": 2204,
+      "size": 1,
+      "type": "bool",
+      "name": "has_target",
+      "evidence": "set when a player below is found (0x80A8D970)"
+    },
+    {
+      "offset": 2205,
+      "size": 1,
+      "type": "bool",
+      "name": "chasing",
+      "evidence": "selects the faster dive (0x80A8CF60, 0x80A8D020)"
+    },
+    {
+      "offset": 2206,
+      "size": 1,
+      "type": "bool",
+      "name": "glow_enabled",
+      "evidence": "gates the glow ramp (0x80A8E240)"
+    },
+    {
+      "offset": 2208,
+      "size": 4,
+      "type": "u32",
+      "name": "eye_mode",
+      "evidence": "0 idle, 1 tracking, 2 just initialised (0x80A8C3C0, 0x80A8D970, 0x80A8DE20)"
+    },
+    {
+      "offset": 2216,
+      "size": 4,
+      "type": "i32",
+      "name": "target_slot",
+      "evidence": "player number of the followed player, negative for none (0x80A8DB70, 0x80A8DD20)"
+    },
+    {
+      "offset": 2220,
+      "size": 4,
+      "type": "f32",
+      "name": "eye_yaw",
+      "evidence": "eye texture rotation toward the target (0x80A8DD80, 0x80A8E0A0)"
+    },
+    {
+      "offset": 2224,
+      "size": 4,
+      "type": "f32",
+      "name": "eye_pitch",
+      "evidence": "eye texture rotation toward the target (0x80A8DD80, 0x80A8E0A0)"
+    },
+    {
+      "offset": 2232,
+      "size": 1,
+      "type": "bool",
+      "name": "target_locked",
+      "evidence": "set while target_slot holds a found player (0x80A8DB70)"
+    },
+    {
+      "offset": 2236,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_8bc",
+      "evidence": "random 0..200 drawn at init (0x80A8C3C0)"
+    },
+    {
+      "offset": 2240,
+      "size": 1,
+      "type": "bool",
+      "name": "unk_8c0",
+      "evidence": "1 at init, 0 when surfacing (0x80A8C3C0, 0x80A8D580)"
+    },
+    {
+      "offset": 2244,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_8c4",
+      "evidence": "rises 0.2 per frame up to 15.0, falls during a dive (0x80A8CCD0, 0x80A8D020)"
+    }
+  ]
+}

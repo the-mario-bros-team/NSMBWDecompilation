@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DAttention, MVec3};
 use crate::game::player::*;
 
 
@@ -43,7 +44,7 @@ use crate::game::player::*;
 /// # Confidence
 /// high - two constant-producing instructions and two stores.
 pub unsafe fn fn_800690f0(this: usize) {
-    platform::write_u32(this, VTABLE_8030F010_F);
+    DAttention::at(this).set_unk_0(VTABLE_8030F010_F);
     platform::write_u32(SINGLETON_80429D50_F, this as u32);
 }
 
@@ -123,13 +124,14 @@ pub unsafe fn fn_80069110(this: usize, count: i32) -> usize {
 /// # Confidence
 /// high - six instructions, all literal.
 pub unsafe fn fn_80069240(this: usize, value: u32) {
-    let count = platform::read_u32(this + 4);
+    let attention = DAttention::at(this);
+    let count = attention.unk_4();
     if count >= 10 {
         return;
     }
     platform::write_u32(this + (count as usize) * 4 + 8, value);
-    let current = platform::read_u32(this + 4);
-    platform::write_u32(this + 4, current.wrapping_add(1));
+    let current = attention.unk_4();
+    attention.set_unk_4(current.wrapping_add(1));
 }
 
 // ---------------------------------------------------------------------------
@@ -198,10 +200,10 @@ pub unsafe fn fn_80069270(this: usize, origin: usize, _near: f32) -> usize {
 
     let mut index = 0u32;
     while index < 10 {
-        let id = platform::read_u32(this + 0x30 + (index as usize) * 4);
+        let id = platform::read_u32(this + DAttention::OFFSET_UNK_30 + (index as usize) * 4);
         let actor = platform::call1(FN_80162D00_F, id) as usize;
-        if actor != 0 && (platform::read_u32(actor + 0x120) & 8) != 0 {
-            let slot = platform::read_u32(actor + 0x380) as usize;
+        if actor != 0 && (DAttention::at(actor as usize).unk_120() & 8) != 0 {
+            let slot = DAttention::at(actor as usize).unk_380() as usize;
             let bias = platform::read_f32(OFFSET_TABLE_802EF398_F + slot * 4);
 
             let mut first = crate::platform::GuestLocal::new( [0f32; 2]);
@@ -213,8 +215,8 @@ pub unsafe fn fn_80069270(this: usize, origin: usize, _near: f32) -> usize {
             // origin (`lfs f0,0(r26)`, `lfs f2,4(r26)`); `f30` is the table
             // value (`lfsx f30,r31,r0` at 0x800692F4), the first candidate's
             // limit.
-            let dx = first[0] - platform::read_f32(origin);
-            let dy = second[1] - platform::read_f32(origin + 0x04);
+            let dx = first[0] - MVec3::at(origin).x();
+            let dy = second[1] - MVec3::at(origin).y();
             let distance = dx * dx + dy * dy;
 
             if best_distance < pivot {
@@ -310,8 +312,8 @@ pub unsafe fn fn_800693e0(_unused: u32, exclude: usize, origin: usize) -> usize 
             call_actor_pos_F(actor, first.as_mut_ptr());
             call_actor_pos_F(actor, second.as_mut_ptr());
 
-            let dx = first[0] - read_f32(origin);
-            let dy = second[1] - read_f32(origin + 4);
+            let dx = first[0] - MVec3::at(origin).x();
+            let dy = second[1] - MVec3::at(origin).y();
 
             if fn_80056cf0(actor, 0x53) == 0 {
                 let distance = dx * dx + dy * dy;

@@ -1,10 +1,12 @@
-//! `dMarioMdl_c`: 4 functions.
+//! `dMarioMdl_c`, the player model for Mario and Luigi.
 //!
-//! Moved from `src/game/stage.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! It builds on the common player model (`dPlayerMdl_c`, constructed by
+//! `0x800D2DD0`) and adds the choice of head. Start at [`fn_800ca060`], the
+//! constructor; [`fn_800caa10`] picks the head.
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DMarioMdl};
 use crate::game::stage::*;
 
 
@@ -12,15 +14,13 @@ use crate::game::stage::*;
 // 0x800CAA10
 // ---------------------------------------------------------------------------
 
-/// Sets the lift state word and its flag bit, honouring the cave override.
-///
-/// While the cave overlay is active (`r13-0x5998` non-null) and the `+0x151`
-/// byte is clear, the state is pinned to `1` and bit `0` of `+0x17C` cleared.
-/// Otherwise `+0x86C` receives the requested state and the same bit is set for
-/// state `1` and cleared for everything else.
+/// `setHeadID`: selects the head model (`+0x86C`); head 1 also sets bit 0 of
+/// `+0x17C`. While the global at `0x80429CE8` is set, character 0 is forced to
+/// head 1 with that bit clear.
 ///
 /// # Original
 /// - Ghidra: `FUN_800caa10` at `0x800CAA10` (92 bytes)
+/// - Symbol: `dMarioMdl_c::setHeadID(dMarioMdl_c::HeadType_e)`
 /// - Evidence: `work/ghidra/main-gb/export/800caa10_FUN_800caa10.c`
 /// - observed: the `*(int *)(unaff_r13 + -0x5998) != 0` guard with
 ///   `*(char *)(param_1 + 0x151) == '\0'`, the `+0x86C = 1` and
@@ -44,16 +44,16 @@ use crate::game::stage::*;
 /// high - the guard, the two fields and the bit operations are literal.
 pub unsafe fn fn_800caa10(this: usize, state: i32) {
     let cave = read_u32(W85_G_CAVE_ACTIVE);
-    if cave != 0 && read_u8(this + 0x151) == 0 {
-        write_u32(this + 0x86c, 1);
-        write_u32(this + 0x17c, read_u32(this + 0x17c) & 0xffff_fffe);
+    if cave != 0 && DMarioMdl::at(this).character() == 0 {
+        DMarioMdl::at(this).set_head_id(1);
+        DMarioMdl::at(this).set_unk_17c(DMarioMdl::at(this).unk_17c() & 0xffff_fffe);
         return;
     }
-    write_u32(this + 0x86c, state as u32);
+    DMarioMdl::at(this).set_head_id(state as u32);
     if state == 1 {
-        write_u32(this + 0x17c, read_u32(this + 0x17c) | 1);
+        DMarioMdl::at(this).set_unk_17c(DMarioMdl::at(this).unk_17c() | 1);
     } else {
-        write_u32(this + 0x17c, read_u32(this + 0x17c) & 0xffff_fffe);
+        DMarioMdl::at(this).set_unk_17c(DMarioMdl::at(this).unk_17c() & 0xffff_fffe);
     }
 }
 
@@ -61,16 +61,11 @@ pub unsafe fn fn_800caa10(this: usize, state: i32) {
 // 0x800CA060
 // ---------------------------------------------------------------------------
 
-/// Constructs the `0x874`-byte character model record.
-///
-/// Installs the `0x803175E0` vtable, builds the `0x18`-byte entry array at
-/// `+0x828` with `0x802DC9A0`, resets the `+0x840`/`+0x844`/`+0x848` block,
-/// binds the two `0x803295xx` pivot tables, clears the `+0x868..+0x874` tail
-/// and points `+0x778` at the `"Mario"` name row selected by the byte at
-/// `+0x151`.
+/// Constructs a `dMarioMdl_c` for player `player` and returns it.
 ///
 /// # Original
 /// - Ghidra: `FUN_800ca060` at `0x800CA060` (192 bytes)
+/// - Symbol: `dMarioMdl_c::__ct(unsigned char)`
 /// - Evidence: `work/ghidra/main-gb/export/800ca060_FUN_800ca060.c`
 /// - observed: `*param_1 = &DAT_803175e0;`, `param_1[0x209] = 0;`,
 ///   `FUN_802dc9a0(param_1 + 0x20a,FUN_8016a2f0,FUN_8016a340,0xc,2);`,
@@ -97,7 +92,7 @@ pub unsafe fn fn_800caa10(this: usize, state: i32) {
 pub unsafe fn fn_800ca060(this: usize, player: u32) -> usize {
     platform::call2(0x800D_2DD0, this as u32, player);
     write_u32(this, 0x8031_75E0);
-    write_u32(this + 0x824, 0);
+    DMarioMdl::at(this).set_unk_824(0);
     platform::call5(
         0x802D_C9A0,
         (this + 0x828) as u32,
@@ -106,19 +101,19 @@ pub unsafe fn fn_800ca060(this: usize, player: u32) -> usize {
         0xc,
         2,
     );
-    write_u32(this + 0x844, 0);
-    write_u32(this + 0x840, 0x8032_95D8);
-    write_u32(this + 0x848, 0);
+    DMarioMdl::at(this).set_unk_844(0);
+    DMarioMdl::at(this).set_unk_840(0x8032_95D8);
+    DMarioMdl::at(this).set_unk_848(0);
     platform::call1(0x8016_A5E0, (this + 0x84C) as u32);
-    write_u32(this + 0x840, 0x8032_9548);
-    write_u32(this + 0x868, 0);
-    write_u32(this + 0x86c, 0);
-    write_u32(this + 0x870, 0);
+    DMarioMdl::at(this).set_unk_840(0x8032_9548);
+    DMarioMdl::at(this).set_unk_868(0);
+    DMarioMdl::at(this).set_head_id(0);
+    DMarioMdl::at(this).set_unk_870(0);
     // observed: `&PTR_s_Mario_802f1080 + byte * 0xe` in Ghidra's `int *`
     // arithmetic, i.e. `0x38` bytes per row.
-    let row = W93_CHARACTER_ROWS + read_u8(this + 0x151) as usize * 0x38;
-    write_u32(this + 0x778, row as u32);
-    write_u32(this + 0x77c, 0x10);
+    let row = W93_CHARACTER_ROWS + DMarioMdl::at(this).character() as usize * 0x38;
+    DMarioMdl::at(this).set_character_name(row as u32);
+    DMarioMdl::at(this).set_unk_77c(0x10);
     this
 }
 
@@ -126,13 +121,11 @@ pub unsafe fn fn_800ca060(this: usize, player: u32) -> usize {
 // 0x800CA120
 // ---------------------------------------------------------------------------
 
-/// Releases a character model record and optionally frees it.
-///
-/// Runs the two teardown calls on `+0x840` and `+0x828`, forwards to
-/// `0x800D30E0(this, 0)` and, when `size > 0`, frees `this` with `0x802B9280`.
+/// Destructs a `dMarioMdl_c`, freeing it when `size` is positive.
 ///
 /// # Original
 /// - Ghidra: `FUN_800ca120` at `0x800CA120` (128 bytes)
+/// - Symbol: `dMarioMdl_c::__dt()`
 /// - Evidence: `work/ghidra/main-gb/export/800ca120_FUN_800ca120.c`
 /// - observed: `if (param_1 != 0) { FUN_80166a70(param_1 + 0x840,0xffffffff);
 ///   FUN_802dca98(param_1 + 0x828,FUN_8016a340,0xc,2); FUN_800d30e0(param_1,0);
@@ -170,10 +163,11 @@ pub unsafe fn fn_800ca120(this: usize, size: i32) -> usize {
 // 0x800CA1A0
 // ---------------------------------------------------------------------------
 
-/// Resets the cave overlay and hands the lift object to its state setter.
+/// `initialize`: initializes the common player model, then selects head 0.
 ///
 /// # Original
 /// - Ghidra: `FUN_800ca1a0` at `0x800CA1A0` (56 bytes)
+/// - Symbol: `dMarioMdl_c::initialize()`
 /// - Evidence: `work/ghidra/main-gb/export/800ca1a0_FUN_800ca1a0.c`
 /// - observed: `FUN_800d3280();` and `FUN_800caa10(param_1,0);`.
 ///

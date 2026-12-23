@@ -6,6 +6,10 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::DBase;
+use crate::game::layouts::{DBaseActor};
+use crate::game::layouts::{DaEnFruit, FBase};
+use crate::game::layouts::{DaEnFruitActor, DaEnFruitReference, Unk8042A008};
 
 
 /// Advances the four-step blink timer at `+0x674`/`+0x67C` and re-seeds the
@@ -40,14 +44,14 @@ use crate::game::enemies::*;
 /// high - the branch, table mask and both stores are explicit.
 pub unsafe fn fn_80a5c4b0(actor: usize) {
     let reference = platform::read_u32(DAT_8042A008) as usize;
-    if platform::read_u8(reference + 0x38) == 0 {
-        platform::write_u8(actor + 0x67C, 0);
-        platform::write_u32(actor + 0x674, platform::read_u32(crate::platform::rel(DAT_80B2D0C8)));
+    if Unk8042A008::at(reference).unk_38() == 0 {
+        DaEnFruit::at(actor).set_unk_67c(0);
+        DaEnFruit::at(actor).set_unk_674(platform::read_u32(crate::platform::rel(DAT_80B2D0C8)));
     } else {
-        let step = platform::read_u8(actor + 0x67C) as i32 + 1;
-        platform::write_u8(actor + 0x67C, step as u8);
+        let step = DaEnFruit::at(actor).unk_67c() as i32 + 1;
+        DaEnFruit::at(actor).set_unk_67c(step as u8);
         let index = ((step * 4) & 0xC) as usize;
-        platform::write_u32(actor + 0x674, platform::read_u32(crate::platform::rel(DAT_80B2D128) + index));
+        DaEnFruit::at(actor).set_unk_674(platform::read_u32(crate::platform::rel(DAT_80B2D128) + index));
     }
 
     let random = call0_ret_u32(FN_8006A230) & 0xFFFF;
@@ -56,10 +60,10 @@ pub unsafe fn fn_80a5c4b0(actor: usize) {
         ((biased - read_f64(crate::platform::rel(DAT_80B2D0F8))) as f32) / platform::read_f32(crate::platform::rel(DAT_80B2D0F0));
     call2_f64(FN_801680E0, frame as f64, (actor + 0x584) as u32);
 
-    let holder_vtable = platform::read_u32(actor + 0x544) as usize;
+    let holder_vtable = DaEnFruit::at(actor).unk_544() as usize;
     call1(
         platform::read_u32(holder_vtable + 0x1C) as usize,
-        (actor + 0x544) as u32,
+        (actor + DaEnFruit::OFFSET_UNK_544) as u32,
     );
 }
 
@@ -94,23 +98,23 @@ pub unsafe fn alloc_fixation_icicle_actor() -> usize {
     let actor = call1(FN_801628C0, 0x680) as usize;
     if actor != 0 {
         call1(FN_80094E80, actor as u32);
-        platform::write_u32(actor + 0x60, crate::platform::rel(DAT_80B474A0) as u32);
+        platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(DAT_80B474A0) as u32);
         call1(FN_80069020, (actor + 0x524) as u32);
-        platform::write_u32(actor + 0x540, 0);
+        DaEnFruitActor::at(actor).set_unk_540(0);
         call1(FN_80169CD0, (actor + 0x544) as u32);
-        call1(FN_80168D10, (actor + 0x584) as u32);
-        platform::write_u32(actor + 0x584, crate::platform::rel(DAT_80B330E0) as u32);
+        call1(FN_80168D10, (actor + DaEnFruitActor::OFFSET_UNK_584) as u32);
+        DaEnFruitActor::at(actor).set_unk_584(crate::platform::rel(DAT_80B330E0) as u32);
         call3(
             FN_80197300,
-            (actor + 0x5BC) as u32,
+            (actor + DaEnFruitActor::OFFSET_UNK_5BC) as u32,
             0,
             platform::read_u32(platform::read_u32(DAT_8042A488) as usize + 0x5BC),
         );
-        platform::write_u32(actor + 0x5BC, crate::platform::rel(DAT_80B47760) as u32);
-        platform::write_u32(actor + 0x620, platform::read_u32(crate::platform::rel(DAT_80B2D0C4)));
-        platform::write_u32(actor + 0x624, 0);
-        platform::write_u32(actor + 0x628, platform::read_u32(crate::platform::rel(DAT_80B2D0C4)));
-        platform::write_u32(actor + 0x62C, platform::read_u32(crate::platform::rel(DAT_80B2D0C8)));
+        DaEnFruitActor::at(actor).set_unk_5bc(crate::platform::rel(DAT_80B47760) as u32);
+        DaEnFruitActor::at(actor).set_unk_620(platform::read_u32(crate::platform::rel(DAT_80B2D0C4)));
+        DaEnFruitActor::at(actor).set_unk_624(0);
+        DaEnFruitActor::at(actor).set_unk_628(platform::read_u32(crate::platform::rel(DAT_80B2D0C4)));
+        DaEnFruitActor::at(actor).set_unk_62c(platform::read_u32(crate::platform::rel(DAT_80B2D0C8)));
         call5(
             FN_802DC9A0,
             (actor + 0x630) as u32,
@@ -119,10 +123,10 @@ pub unsafe fn alloc_fixation_icicle_actor() -> usize {
             8,
             6,
         );
-        call3(FN_80275570, (actor + 0x5BC) as u32, 0, 4);
-        platform::write_u32(actor + 0x610, 6);
-        platform::write_u32(actor + 0x614, 1);
-        platform::write_u32(actor + 0x5BC, crate::platform::rel(DAT_80B47720) as u32);
+        call3(FN_80275570, (actor + DaEnFruitActor::OFFSET_UNK_5BC) as u32, 0, 4);
+        DaEnFruitActor::at(actor).set_unk_610(6);
+        DaEnFruitActor::at(actor).set_unk_614(1);
+        DaEnFruitActor::at(actor).set_unk_5bc(crate::platform::rel(DAT_80B47720) as u32);
     }
     actor
 }
@@ -207,35 +211,35 @@ pub unsafe fn fn_80a5c0c0(actor: usize) {
     let model = call3(
         FN_800DF180,
         platform::read_u32(DAT_8042A038) + 4,
-        platform::read_u32(crate::platform::rel(PTR_FRUIT_80B47440) + platform::read_u32(actor + 0x678) as usize * 4),
-        platform::read_u32(crate::platform::rel(PTR_G3D_FRUIT_80B47470) + platform::read_u32(actor + 0x678) as usize * 4),
+        platform::read_u32(crate::platform::rel(PTR_FRUIT_80B47440) + DaEnFruit::at(actor).unk_678() as usize * 4),
+        platform::read_u32(crate::platform::rel(PTR_G3D_FRUIT_80B47470) + DaEnFruit::at(actor).unk_678() as usize * 4),
     );
-    platform::write_u32(actor + 0x540, model);
+    DaEnFruit::at(actor).set_unk_540(model);
 
     let body_clip = call2(
         FN_80239E30,
-        (actor + 0x540) as u32,
+        (actor + DaEnFruit::OFFSET_UNK_540) as u32,
         platform::read_u32(
-            crate::platform::rel(PTR_FRUIT_MODEL_80B47478) + platform::read_u32(actor + 0x678) as usize * 4,
+            crate::platform::rel(PTR_FRUIT_MODEL_80B47478) + DaEnFruit::at(actor).unk_678() as usize * 4,
         ),
     ) as usize;
     let mut body_slot = crate::platform::GuestLocal::new( [body_clip as u32]);
     call6(
         FN_80169D90,
-        (actor + 0x544) as u32,
+        (actor + DaEnFruit::OFFSET_UNK_544) as u32,
         body_slot.as_mut_ptr() as u32,
         (actor + 0x524) as u32,
         0x20,
         1,
         0,
     );
-    call1(FN_80064BF0, (actor + 0x544) as u32);
+    call1(FN_80064BF0, (actor + DaEnFruit::OFFSET_UNK_544) as u32);
 
     let second_clip = call2(
         FN_8023A0B0,
-        (actor + 0x540) as u32,
+        (actor + DaEnFruit::OFFSET_UNK_540) as u32,
         platform::read_u32(
-            crate::platform::rel(PTR_FRUIT_ANIM_80B47488) + platform::read_u32(actor + 0x678) as usize * 4,
+            crate::platform::rel(PTR_FRUIT_ANIM_80B47488) + DaEnFruit::at(actor).unk_678() as usize * 4,
         ),
     );
     let mut first_slot = crate::platform::GuestLocal::new( [body_clip as u32]);
@@ -252,14 +256,14 @@ pub unsafe fn fn_80a5c0c0(actor: usize) {
     call4(
         FN_801651F0,
         (actor + 0x584) as u32,
-        (actor + 0x544) as u32,
+        (actor + DaEnFruit::OFFSET_UNK_544) as u32,
         clip_slot.as_mut_ptr() as u32,
         0,
     );
     call3_f64(
         FN_80169F80,
         platform::read_f32(crate::platform::rel(DAT_80B2D0C4)) as f64,
-        (actor + 0x544) as u32,
+        (actor + DaEnFruit::OFFSET_UNK_544) as u32,
         (actor + 0x584) as u32,
     );
     crate::platform::in_frame(crate::platform::rel(0x80A5_C210u32), || fn_80a5c210(actor));
@@ -294,7 +298,7 @@ pub unsafe fn fn_80a5c0c0(actor: usize) {
 /// medium - the arithmetic and both calls are explicit, but the two integer
 /// helpers are named only by address.
 pub unsafe fn fn_80a5c210(actor: usize) {
-    let period = call1_f64_ret_u32(FN_802DCC4C, platform::read_f32(actor + 0x5AC) as f64);
+    let period = call1_f64_ret_u32(FN_802DCC4C, DaEnFruit::at(actor).unk_5ac() as f64);
     // observed: `divwu`/`mullw`/`subf` with no zero guard; `divwu` by zero
     // gives 0 (no trap), so a zero period leaves the counter itself.
     let counter = platform::read_u32(DAT_8042A200);
@@ -432,8 +436,8 @@ pub unsafe fn fn_80a5d300(param_1: u32, param_2: u32) {
 /// three explicit `lfs` operands (`+0x64`, `+0x70`) are literal, so the export's
 /// `extraout_f1` is not a missing argument.
 pub unsafe fn fn_80a5c660(this: usize, position: usize) {
-    platform::write_u32(this + 0xA4, platform::read_u32(position));
-    platform::write_u32(this + 0xA8, platform::read_u32(position + 4));
+    DaEnFruit::at(this).set_unk_a4(platform::read_u32(position));
+    platform::write_u32(this + DaEnFruit::OFFSET_UNK_A8, platform::read_u32(position + 4));
 
     let mut slot = 0usize;
     while call2(0x8027_5560, this as u32, slot as u32) < 1 {
@@ -445,22 +449,22 @@ pub unsafe fn fn_80a5c660(this: usize, position: usize) {
 
     call4(
         0x8019_ECE0,
-        platform::read_u32(this + 0x5C),
-        (this + 0x64) as u32,
-        (this + 0xA4) as u32,
+        FBase::at(this).heap(),
+        (this + DBase::OFFSET_OWNER_SET) as u32,
+        (this + DaEnFruit::OFFSET_UNK_A4) as u32,
         0,
     );
 
-    let count = platform::read_u32(this + 0x54) as usize;
+    let count = platform::read_u32(this + FBase::OFFSET_MANAGER + 68) as usize;
     for index in 0..count {
-        let reference = platform::read_u32(this + 0x74 + index * 8) as usize;
+        let reference = platform::read_u32(this + DBaseActor::OFFSET_ACTOR_LINK_NEXT + index * 8) as usize;
         if reference == 0 {
             continue;
         }
         let mask = !call2(
             0x8019_6660,
             platform::read_u32(0x8042_A488),
-            platform::read_u32(reference + 0x9C),
+            DaEnFruitReference::at(reference).unk_9c(),
         );
 
         let mut hit = (mask & 1) != 0;
@@ -472,11 +476,11 @@ pub unsafe fn fn_80a5c660(this: usize, position: usize) {
                     && platform::read_u32(mode + 0x10) == 3);
         }
         if hit {
-            call3_f64(0x8026_7420, read_f32(this + 0x64) as f64, reference as u32, 0);
+            call3_f64(0x8026_7420, read_f32(this + DBase::OFFSET_OWNER_SET) as f64, reference as u32, 0);
         }
 
         if (mask & 8) != 0 {
-            let id = platform::read_u32(reference + 0x9C);
+            let id = DaEnFruitReference::at(reference).unk_9c();
             let mut record = crate::platform::GuestLocal::new( [0u32; 4]);
             call3(
                 0x8027_5780,
@@ -486,13 +490,13 @@ pub unsafe fn fn_80a5c660(this: usize, position: usize) {
             );
             // observed: the value is read back at `r1+0x14`, i.e. `out+0x0C`.
             let value = platform::read_i32(record.as_ptr() as usize + 0x0C);
-            let delta = platform::read_i32(this + 0x68);
+            let delta = platform::read_i32(this + DBase::OFFSET_KIND_STRING);
             let target = if delta < 0 { value + delta } else { value };
             call2(0x8026_7390, reference as u32, target as u32);
         }
 
         if (mask & 2) != 0 {
-            call2_f64(0x8026_74C0, read_f32(this + 0x70) as f64, reference as u32);
+            call2_f64(0x8026_74C0, read_f32(this + DBaseActor::OFFSET_ACTOR_LINK_PREV) as f64, reference as u32);
         }
     }
 }

@@ -1,11 +1,20 @@
-//! `daWmDokan_c`: 1 function.
+//! `daWmDokan_c`: a pipe on the world map, 1 function.
 //!
-//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! Start at [`fn_807623d0`] (the constructor). The fields are typed by the
+//! [`DaWmDokan`] view of guest memory (`layouts/worldmap/daWmDokan_c.json`);
+//! engine calls are named in [`super::engine`].
+//!
+//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); helpers shared with it are
+//! `use`d below.
 
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use super::engine::*;
+use crate::game::layouts::{DaWmDokan};
+
+/// `daWmDokan_c`'s vtable.
+const VTABLE: u32 = 0x8081_53A8;
 
 
 /// Constructs the minimal variant of the course actor.
@@ -32,10 +41,11 @@ use crate::game::bases::*;
 /// # Confidence
 /// high - four calls/stores, all literal.
 pub unsafe fn fn_807623d0(actor: usize) -> usize {
-    abi_call1!(0x800F_5FD0, actor);
-    platform::write_u32(actor + 0x184, 0xFFFF_FFFF);
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x8081_53A8));
-    abi_call1!(0x8006_9020, actor + 0x188);
-    abi_call1!(0x8016_A2F0, actor + 0x1A4);
+    let dokan = DaWmDokan::at(actor);
+    abi_call1!(D_WM_DEMO_ACTOR_CT, actor);
+    dokan.set_unk_184(0xFFFF_FFFF);
+    platform::write_u32(actor + DaWmDokan::OFFSET_VPTR, crate::platform::rel(VTABLE));
+    abi_call1!(D_HEAP_ALLOCATOR_CT, dokan.heap_allocator_addr());
+    abi_call1!(SMDL_CT, dokan.model_addr());
     actor
 }

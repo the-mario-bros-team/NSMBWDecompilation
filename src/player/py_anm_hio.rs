@@ -17,6 +17,7 @@ use crate::game::player::*;
 ///
 /// # Original
 /// - Ghidra: `FUN_8005DCA0` at `0x8005DCA0` (40 bytes)
+/// - Symbol: `dPyAnm_HIO_c::resetParam(int)`
 /// - Evidence: `work/ghidra/main-gb/export/8005dca0_FUN_8005dca0.c`
 ///
 /// # Arguments
@@ -51,6 +52,7 @@ pub unsafe fn fn_8005dca0(entry: usize, index: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005DC80` at `0x8005DC80` (24 bytes)
+/// - Symbol: `dPyAnm_HIO_c::__ct()`
 /// - Evidence: `work/ghidra/main-gb/export/8005dc80_FUN_8005dc80.c`
 ///
 /// # Arguments

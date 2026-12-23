@@ -1,0 +1,47 @@
+{
+  "name": "daEnBlockCloud_c",
+  "base": "daEnBlockMain_c",
+  "size": 1968,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1564,
+      "size": 4,
+      "type": "f32",
+      "name": "y_offset",
+      "note": "fn_80a1f760 adds it to base_y to set the y position"
+    },
+    {
+      "offset": 1716,
+      "size": 4,
+      "type": "u32",
+      "name": "resource",
+      "note": "fn_80a1f950 stores the 0x800DF180 loader result here and looks up the wait clip in it"
+    },
+    {
+      "offset": 1784,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6f8"
+    },
+    {
+      "offset": 1932,
+      "size": 4,
+      "type": "f32",
+      "name": "base_y",
+      "note": "fn_80a1f760 adds it to y_offset to set the y position"
+    },
+    {
+      "offset": 1960,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_7a8"
+    },
+    {
+      "offset": 1964,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_7ac"
+    }
+  ]
+}

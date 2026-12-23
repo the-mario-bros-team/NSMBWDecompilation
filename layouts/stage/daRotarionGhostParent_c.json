@@ -1,0 +1,70 @@
+{
+  "name": "daRotarionGhostParent_c",
+  "base": "dActorState_c",
+  "size": null,
+  "fields": [
+    {
+      "offset": 976,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3d0",
+      "evidence": "indexed u32 array in rotarion_ghost_parent.rs"
+    },
+    {
+      "offset": 1072,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_430",
+      "evidence": "accessed as i32 in rotarion_ghost_parent.rs"
+    },
+    {
+      "offset": 1076,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_434",
+      "evidence": "accessed as i32 in rotarion_ghost_parent.rs"
+    },
+    {
+      "offset": 1080,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_438",
+      "evidence": "accessed as i32 in rotarion_ghost_parent.rs"
+    },
+    {
+      "offset": 1088,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_440",
+      "evidence": "accessed as i32 in rotarion_ghost_parent.rs"
+    },
+    {
+      "offset": 1096,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_448",
+      "evidence": "accessed as u16 in rotarion_ghost_parent.rs"
+    },
+    {
+      "offset": 1100,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_44c",
+      "evidence": "accessed as f32 in rotarion_ghost_parent.rs"
+    },
+    {
+      "offset": 1104,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_450",
+      "evidence": "accessed as f32 in rotarion_ghost_parent.rs"
+    },
+    {
+      "offset": 1108,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_454",
+      "evidence": "accessed as f32 in rotarion_ghost_parent.rs"
+    }
+  ]
+}

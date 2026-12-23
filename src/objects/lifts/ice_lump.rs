@@ -6,6 +6,10 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
+use crate::game::layouts::{DBaseActor};
+use crate::game::layouts::{DActorState, DaIceLump, FBase};
+use crate::game::layouts::{DaIceLumpParam1, DaIceLumpTarget};
 
 
 /// Rebinds the model and latches the owner record for the current state.
@@ -34,11 +38,11 @@ use crate::game::bases::*;
 /// reconstructed and its return record layout is inferred from the single
 /// word load.
 pub unsafe fn fn_80694110(actor: usize) {
-    platform::write_i32(actor + 0x590, -1);
-    if platform::read_u32(actor + 4) & 0xF != 0 {
-        let record = platform::call2(crate::platform::rel(0x8069_3F00), actor as u32, platform::read_u32(actor + 4) & 0xF) as usize;
+    DaIceLump::at(actor).set_unk_590(-1);
+    if FBase::at(actor).params() & 0xF != 0 {
+        let record = platform::call2(crate::platform::rel(0x8069_3F00), actor as u32, FBase::at(actor).params() & 0xF) as usize;
         if record != 0 {
-            platform::write_u32(actor + 0x594, platform::read_u32(record));
+            DaIceLump::at(actor).set_unk_594(platform::read_u32(record));
         }
     }
     abi_call3!(0x8016_7B60, actor + 0x474, 0, 0);
@@ -74,7 +78,7 @@ pub unsafe fn fn_80694110(actor: usize) {
 /// high - the slot, the mask and the conditional call are literal.
 pub unsafe fn fn_806941a0(actor: usize) {
     vmethod0(actor + 0x474, 0x14);
-    if platform::read_u32(actor + 0x584) & 4 != 0 {
+    if DaIceLump::at(actor).unk_584() & 4 != 0 {
         abi_call1!(crate::platform::rel(0x8069_3BE0), actor);
     }
 }
@@ -121,9 +125,9 @@ pub unsafe fn fn_806938b0(actor: usize) {
         crate::platform::rel(0x807F_0564u32),
         crate::platform::rel(0x807F_054Cu32)
     );
-    platform::write_u32(actor + 0x3EC, resource);
+    DaIceLump::at(actor).set_unk_3ec(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + 0x3EC, crate::platform::rel(0x807F_0564u32));
+    let model = abi_call2!(0x8023_9E30, actor + DaIceLump::OFFSET_UNK_3EC, crate::platform::rel(0x807F_0564u32));
     let mut model_binding = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
         0x8016_9D90,
@@ -136,8 +140,8 @@ pub unsafe fn fn_806938b0(actor: usize) {
     );
     abi_call1!(0x8006_4BF0, actor + 0x3F0);
 
-    let clip = abi_call2!(0x8023_A270, actor + 0x3EC, crate::platform::rel(0x807F_0564u32));
-    platform::write_u32(actor + 0x470, clip);
+    let clip = abi_call2!(0x8023_A270, actor + DaIceLump::OFFSET_UNK_3EC, crate::platform::rel(0x807F_0564u32));
+    DaIceLump::at(actor).set_unk_470(clip);
     let mut clip_binding = crate::platform::GuestLocal::new( [model]);
     let mut clip_source = crate::platform::GuestLocal::new( [clip]);
     abi_call6!(
@@ -149,7 +153,7 @@ pub unsafe fn fn_806938b0(actor: usize) {
         0,
         1
     );
-    let mut clip_slot = crate::platform::GuestLocal::new( [platform::read_u32(actor + 0x470)]);
+    let mut clip_slot = crate::platform::GuestLocal::new( [DaIceLump::at(actor).unk_470()]);
     abi_call5!(
         0x8016_7800,
         actor + 0x474,
@@ -159,7 +163,7 @@ pub unsafe fn fn_806938b0(actor: usize) {
         0
     );
 
-    let crack = abi_call2!(0x8023_9E30, actor + 0x3EC, crate::platform::rel(0x807F_0570u32));
+    let crack = abi_call2!(0x8023_9E30, actor + DaIceLump::OFFSET_UNK_3EC, crate::platform::rel(0x807F_0570u32));
     let mut crack_binding = crate::platform::GuestLocal::new( [crack]);
     abi_call6!(
         0x8016_9D90,
@@ -205,9 +209,9 @@ pub unsafe fn fn_806936b0() -> usize {
     if object != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
         abi_call1!(0x8006_6FC0, object);
-        platform::write_u32(object + 0x60, crate::platform::rel(0x807F_0588));
+        platform::write_u32(object + DBase::OFFSET_VPTR, crate::platform::rel(0x807F_0588));
         abi_call1!(0x8006_9020, object + 0x3D0);
-        platform::write_u32(object + 0x3EC, 0);
+        DaIceLump::at(object).set_unk_3ec(0);
         abi_call5!(
             0x802D_C9A0,
             object + 0x3F0,
@@ -216,16 +220,16 @@ pub unsafe fn fn_806936b0() -> usize {
             0x40,
             2
         );
-        platform::write_u32(object + 0x470, 0);
-        platform::write_u32(object + 0x474, 0x8032_95D8);
-        platform::write_u32(object + 0x478, 0);
-        platform::write_u32(object + 0x47C, 0);
+        DaIceLump::at(object).set_unk_470(0);
+        DaIceLump::at(object).set_unk_474(0x8032_95D8);
+        DaIceLump::at(object).set_unk_478(0);
+        DaIceLump::at(object).set_unk_47c(0);
         abi_call1!(0x8016_A5E0, object + 0x480);
-        platform::write_u32(object + 0x474, 0x8032_9578);
-        platform::write_u32(object + 0x49C, 0);
-        platform::write_u32(object + 0x4A0, 0);
+        DaIceLump::at(object).set_unk_474(0x8032_9578);
+        DaIceLump::at(object).set_unk_49c(0);
+        DaIceLump::at(object).set_unk_4a0(0);
         abi_call1!(0x8007_F7A0, object + 0x4AC);
-        platform::write_u32(object + 0x594, 0);
+        DaIceLump::at(object).set_unk_594(0);
     }
     object
 }
@@ -254,9 +258,9 @@ pub unsafe fn fn_806936b0() -> usize {
 /// # Confidence
 /// high - the slot, the release and the flag mask are literal.
 pub unsafe fn fn_806939f0(actor: usize) -> u32 {
-    vmethod0(actor + 0x394, 0x10);
+    vmethod0(actor + DActorState::OFFSET_STATE_MGR, 0x10);
     abi_call1!(0x8007_FDA0, actor + 0x4AC);
-    if platform::read_u32(actor + 4) & 0xF == 0 {
+    if FBase::at(actor).params() & 0xF == 0 {
         abi_call2!(0x8006_4F50, actor, 0);
     }
     1
@@ -286,7 +290,7 @@ pub unsafe fn fn_806939f0(actor: usize) -> u32 {
 /// medium - the index, stride and call are literal, but the argument list of
 /// the slot is dropped by Ghidra and `this` is inferred to be the slot.
 pub unsafe fn fn_80693b50(actor: usize) -> u32 {
-    let slot = platform::read_i32(actor + 0x4A0) as usize;
+    let slot = DaIceLump::at(actor).unk_4a0() as usize;
     let object = actor + 0x3F0 + slot * 0x40;
     let step = platform::read_u32(platform::read_u32(object) as usize + 0x14) as usize;
     abi_call1!(step, object);
@@ -318,7 +322,7 @@ pub unsafe fn fn_80693b50(actor: usize) -> u32 {
 /// state name is filled at runtime, so the role is unknown.
 pub unsafe fn fn_80693ee0(actor: usize) {
     // unknown: state descriptor; `0x8082B190` holds the name at runtime.
-    vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_B190));
+    vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_B190));
 }
 
 /// Plays the `Wm_en_explosion` / `Wm_en_bombheibreak` death sequence and the
@@ -355,16 +359,16 @@ pub unsafe fn fn_80693ee0(actor: usize) {
 /// `+32.0`/`400.0` constants at `0x807C_9E6C`/`0x807C_9E70`, the `0x20` flag
 /// and every call argument were read from the raw words.
 pub unsafe fn fn_80693be0(this: usize) {
-    let state = platform::read_u32(this + 4) & 0xF;
+    let state = FBase::at(this).params() & 0xF;
 
     if state == 1 {
-        let target = abi_call1!(0x8016_2D00, platform::read_u32(this + 0x594)) as usize;
+        let target = abi_call1!(0x8016_2D00, DaIceLump::at(this).unk_594()) as usize;
         if target != 0 {
             abi_call5!(0x8016_C890, crate::platform::rel(0x807F_0730u32), 0, target + 0x62C, 0, 0);
             abi_call5!(0x8016_C890, crate::platform::rel(0x807F_071Cu32), 0, target + 0x62C, 0, 0);
 
             let mut sample = crate::platform::GuestLocal::new( [0u32; 2]);
-            abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, target + 0xAC);
+            abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, target + DBaseActor::OFFSET_POS);
             abi_call4!(
                 0x8019_7F00,
                 platform::read_u32(0x8042_9D5C),
@@ -375,14 +379,14 @@ pub unsafe fn fn_80693be0(this: usize) {
             abi_call2!(crate::platform::rel(0x8069_3D50), this, 0);
         }
     } else if state == 2 {
-        let target = abi_call1!(0x8016_2D00, platform::read_u32(this + 0x594)) as usize;
+        let target = abi_call1!(0x8016_2D00, DaIceLump::at(this).unk_594()) as usize;
         if target != 0 {
-            platform::write_u8(target + 0x556, 1);
+            DaIceLumpTarget::at(target).set_unk_556(1);
         }
     }
 
     let mut sample = crate::platform::GuestLocal::new( [0u32; 2]);
-    abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, this + 0xAC);
+    abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, this + DBaseActor::OFFSET_POS);
     abi_call4!(
         0x8019_8C30,
         platform::read_u32(0x8042_9D60),
@@ -392,8 +396,8 @@ pub unsafe fn fn_80693be0(this: usize) {
     );
 
     let mut position = crate::platform::GuestLocal::new( [
-        platform::read_f32(this + 0xAC),
-        platform::read_f32(crate::platform::rel(0x807C_9E6C)) + platform::read_f32(this + 0xB0),
+        DBaseActor::at(this).pos().x(),
+        platform::read_f32(crate::platform::rel(0x807C_9E6C)) + DBaseActor::at(this).pos().y(),
         platform::read_f32(crate::platform::rel(0x807C_9E70)),
     ]);
     let variant = abi_call1!(0x800B_2EE0, 2) | 0x20;
@@ -481,7 +485,7 @@ pub unsafe fn fn_80693f00(param_1: usize, kind: u32) -> u32 {
     } else if kind == 2 {
         position[0] += platform::read_f32(crate::platform::rel(0x8082_B1C8) + jitter * 8);
         position[1] += platform::read_f32(crate::platform::rel(0x8082_B1CC) + jitter * 8) - 20.0f32;
-        let flags = platform::read_u32(param_1 + 4);
+        let flags = DaIceLumpParam1::at(param_1).unk_4();
         let spawn_flags = 0x2000_0000u32 | ((flags >> 4) & 0x13);
         abi_call5!(
             0x8006_4610,
@@ -573,16 +577,16 @@ pub unsafe fn fn_80693d50(this: usize, cursor: u32) {
 /// no parameters in the export but `r3` still holds the resolved target at both
 /// call sites, so it is passed explicitly (same reading as `fn_807a5410`).
 pub unsafe fn fn_806940a0(this: usize) {
-    let state = platform::read_u32(this + 4) & 0xF;
+    let state = FBase::at(this).params() & 0xF;
 
     if state == 1 {
-        let target = abi_call1!(0x8016_2D00, platform::read_u32(this + 0x594)) as usize;
+        let target = abi_call1!(0x8016_2D00, DaIceLump::at(this).unk_594()) as usize;
         if target != 0 {
             abi_call1!(0x8016_2510, target);
         }
     } else if state == 2 {
-        let target = abi_call1!(0x8016_2D00, platform::read_u32(this + 0x594)) as usize;
-        if target != 0 && platform::read_u8(target + 0x556) == 0 {
+        let target = abi_call1!(0x8016_2D00, DaIceLump::at(this).unk_594()) as usize;
+        if target != 0 && DaIceLumpTarget::at(target).unk_556() == 0 {
             abi_call1!(0x8016_2510, target);
         }
     }
@@ -660,14 +664,14 @@ pub unsafe fn fn_806944c0(this: usize, free: i32) -> usize {
 /// loads immediately before the call.
 pub unsafe fn fn_80693a50(this: usize) {
     let mut position = crate::platform::GuestLocal::new( [
-        platform::read_f32(this + 0xAC),
-        platform::read_f32(this + 0xB0),
-        platform::read_f32(this + 0xB4),
+        DBaseActor::at(this).pos().x(),
+        DBaseActor::at(this).pos().y(),
+        DBaseActor::at(this).pos().z(),
     ]);
     let mut angles = crate::platform::GuestLocal::new( [
-        platform::read_u16(this + 0x100),
-        platform::read_u16(this + 0x102),
-        platform::read_u16(this + 0x104),
+        DBaseActor::at(this).angle().x() as u16,
+        DBaseActor::at(this).angle().y() as u16,
+        DBaseActor::at(this).angle().z() as u16,
     ]);
 
     // unknown: 0x80064AF0(position, angles, 1) adjusts the pair in place; both
@@ -684,19 +688,19 @@ pub unsafe fn fn_80693a50(this: usize) {
         position[0],
         position[1],
         position[2],
-        (this + 0x7C) as u32,
+        (this + DBaseActor::OFFSET_MATRIX) as u32,
     );
 
     let mut value = crate::platform::GuestLocal::new( angles[0]);
-    abi_call2!(0x8016_ECB0, this + 0x7C, (value.as_mut_ptr() as *mut u16) as u32);
+    abi_call2!(0x8016_ECB0, this + DBaseActor::OFFSET_MATRIX, (value.as_mut_ptr() as *mut u16) as u32);
     *value = angles[1];
-    abi_call2!(0x8016_EDD0, this + 0x7C, (value.as_mut_ptr() as *mut u16) as u32);
+    abi_call2!(0x8016_EDD0, this + DBaseActor::OFFSET_MATRIX, (value.as_mut_ptr() as *mut u16) as u32);
     *value = angles[2];
-    abi_call2!(0x8016_EEF0, this + 0x7C, (value.as_mut_ptr() as *mut u16) as u32);
+    abi_call2!(0x8016_EEF0, this + DBaseActor::OFFSET_MATRIX, (value.as_mut_ptr() as *mut u16) as u32);
 
-    let part = this + platform::read_u32(this + 0x4A0) as usize * 0x40 + 0x3F0;
-    abi_call2!(0x8016_A170, part as u32, (this + 0x7C) as u32);
-    abi_call2!(0x8016_A150, part as u32, (this + 0xDC) as u32);
+    let part = this + DaIceLump::at(this).unk_4a0() as u32 as usize * 0x40 + 0x3F0;
+    abi_call2!(0x8016_A170, part as u32, (this + DBaseActor::OFFSET_MATRIX) as u32);
+    abi_call2!(0x8016_A150, part as u32, (this + DBaseActor::OFFSET_SCALE) as u32);
     abi_call2!(0x8016_A1A0, part as u32, 0);
 }
 
@@ -739,8 +743,8 @@ pub unsafe fn fn_80693dd0(this: usize, other: usize) -> u32 {
 
     let dx = (theirs[0] - mine[0]).abs();
     let dy = (theirs[1] - mine[1]).abs();
-    let radius_x = platform::read_f32(this + 0x4A4);
-    let radius_y = platform::read_f32(this + 0x4A8);
+    let radius_x = DaIceLump::at(this).unk_4a4();
+    let radius_y = DaIceLump::at(this).unk_4a8();
 
     if dx < platform::read_f32(crate::platform::rel(0x807C_9E74)) + radius_x
         && dy < platform::read_f32(crate::platform::rel(0x807C_9E74)) + radius_y
@@ -778,59 +782,9 @@ pub unsafe fn fn_80693dd0(this: usize, other: usize) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x18`.
-///
-/// # Original
-/// - Ghidra: `FUN_806945e0` at `0x806945E0` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/806945e0_FUN_806945e0.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0x18` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0x18` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
-/// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_806945e0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
-
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x24`.
-///
-/// # Original
-/// - Ghidra: `FUN_80694610` at `0x80694610` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/80694610_FUN_80694610.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0x24` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0x24` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
-/// body; the callee is the shipped `0x802DCBFC` dispatcher.
 
 /// Forwards both register arguments to the interface embedded at
 /// `interface + 0x24`.

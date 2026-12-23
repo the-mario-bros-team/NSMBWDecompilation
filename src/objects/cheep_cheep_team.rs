@@ -6,6 +6,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DActor, DBaseActor};
+use crate::game::layouts::{DaTeamPukuPuku};
 
 
 /// Kills the owner once none of the four spawned handles resolves.
@@ -35,7 +37,7 @@ use crate::game::bases::*;
 pub unsafe fn fn_80742600(actor: usize) {
     let mut dead = 0;
     for slot in 0..4 {
-        let handle = platform::read_u32(actor + 0x3D0 + slot * 4);
+        let handle = platform::read_u32(actor + DaTeamPukuPuku::OFFSET_UNK_3D0 + slot * 4);
         if handle != 0 && abi_call1!(0x8016_2D00, handle) == 0 {
             dead += 1;
         }
@@ -130,31 +132,6 @@ pub unsafe fn fn_80742920(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x24`.
-///
-/// # Original
-/// - Ghidra: `FUN_80742950` at `0x80742950` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/80742950_FUN_80742950.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0x24` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0x24` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
-/// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_80742950(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }
@@ -185,7 +162,7 @@ pub unsafe fn fn_80742950(interface: usize, object: u32) -> u32 {
 pub unsafe fn fn_807422f0(actor: usize) -> u32 {
     // unknown: 0x800B2EE0 takes a literal bound and returns an index.
     let query = abi_call1!(0x800B_2EE0, 2) as i32;
-    let index = platform::read_i32(actor + 0x3E4) * 2 + query;
+    let index = DaTeamPukuPuku::at(actor).unk_3e4() * 2 + query;
     platform::read_u32(crate::platform::rel(0x807C_E100) + index as usize * 4)
 }
 
@@ -220,7 +197,7 @@ pub unsafe fn fn_807422f0(actor: usize) -> u32 {
 /// described in the module header, and the range of `0x800B2EE0(4)` is
 /// `// inferred:` to stay below 4.
 pub unsafe fn fn_80742340(actor: usize) -> u32 {
-    let count = platform::read_u32(actor + 0x3F0);
+    let count = DaTeamPukuPuku::at(actor).unk_3f0();
     let mut mask = 0u32;
     if count != 0 {
         if count == 4 {
@@ -286,7 +263,7 @@ pub unsafe fn fn_807423e0(actor: usize, position: usize, flags: u32, variant: i3
         flags,
         position,
         0,
-        platform::read_u8(actor + 0x38F)
+        DActor::at(actor).layer()
     );
     if spawned != 0 {
         platform::write_u32(actor + slot * 4 + 0x3D0, platform::read_u32(spawned as usize));
@@ -316,7 +293,7 @@ pub unsafe fn fn_807423e0(actor: usize, position: usize, flags: u32, variant: i3
 /// high - `cmpi`/`bclr 4,2` returns on non-zero, and the fall-through is
 /// `li r3,4` plus a tail branch to `0x800B2EE0`.
 pub unsafe fn fn_807422d0(this: usize) -> u32 {
-    let value = platform::read_u32(this + 0x3E8);
+    let value = DaTeamPukuPuku::at(this).unk_3e8();
     if value != 0 {
         value
     } else {
@@ -378,9 +355,9 @@ pub unsafe fn fn_80742470(this: usize, mode: u32) {
 
     for slot in 0..4usize {
         let word = crate::platform::in_frame(crate::platform::rel(0x8074_22F0u32), || fn_807422f0(this));
-        let mut x = platform::read_f32(this + 0xAC);
-        let mut y = platform::read_f32(this + 0xB0);
-        let z = platform::read_f32(this + 0xB4);
+        let mut x = DBaseActor::at(this).pos().x();
+        let mut y = DBaseActor::at(this).pos().y();
+        let z = DBaseActor::at(this).pos().z();
 
         if mode == 0 {
             x += platform::read_f32(base + 0x10 + slot * 4);
@@ -397,7 +374,7 @@ pub unsafe fn fn_80742470(this: usize, mode: u32) {
         position[1] = y;
         position[2] = z;
 
-        let flags = ((platform::read_u8(this + 0x348) as u32 & 1) << 31)
+        let flags = ((DActor::at(this).facing() as u32 & 1) << 31)
             | 0x4000_0000
             | ((slot as u32) << 4)
             | ((word & 0xFFF) << 12);

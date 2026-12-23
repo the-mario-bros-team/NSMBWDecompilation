@@ -1,0 +1,21 @@
+{
+  "name": "sCourseLaneMgr_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 340,
+      "size": 4,
+      "type": "u32",
+      "name": "index",
+      "evidence": "fn_8011d050 reads it as a signed index and tests it against 0 and 7"
+    },
+    {
+      "offset": 360,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_168",
+      "evidence": "accessed as u32 in big_hana_mgr.rs"
+    }
+  ]
+}

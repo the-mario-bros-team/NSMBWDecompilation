@@ -1,0 +1,42 @@
+{
+  "name": "sRenderObject_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_0",
+      "evidence": "accessed as u32 in stage.rs"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "texture",
+      "evidence": "fn_800cb670 stores the texture word here"
+    },
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "u32",
+      "name": "id",
+      "evidence": "fn_800cb670 stores the id word here"
+    },
+    {
+      "offset": 16,
+      "size": 4,
+      "type": "f32",
+      "name": "alpha",
+      "evidence": "fn_800cb670 stores the alpha f32 here"
+    },
+    {
+      "offset": 20,
+      "size": 1,
+      "type": "u8",
+      "name": "flipped",
+      "evidence": "fn_800cb670 clears this byte; fn_800cb780 sets it to 1 on success"
+    }
+  ]
+}

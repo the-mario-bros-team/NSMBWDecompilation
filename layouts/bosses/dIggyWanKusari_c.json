@@ -1,0 +1,43 @@
+{
+  "name": "dIggyWanKusari_c",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 20,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_14",
+      "note": "fn_800b9230 frees the chain unless it equals the value of 0x8016A5D0."
+    },
+    {
+      "offset": 28,
+      "size": 4,
+      "type": "i32",
+      "name": "piece_count",
+      "note": "Number of pieces walked in every list loop."
+    },
+    {
+      "offset": 32,
+      "size": 4,
+      "type": "u32",
+      "name": "head_piece",
+      "note": "First dIggyWanKusariPiece_c."
+    },
+    {
+      "offset": 36,
+      "size": 4,
+      "type": "u32",
+      "name": "source",
+      "note": "Object the chain hangs from: its points at +0x62c and +0x638 place the links."
+    },
+    {
+      "offset": 40,
+      "size": 4,
+      "type": "u32",
+      "name": "state_mgr_vtable",
+      "note": "Vtable of the sub-object here; slot +0x18 changes state."
+    }
+  ]
+}

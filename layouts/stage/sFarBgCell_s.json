@@ -1,0 +1,35 @@
+{
+  "name": "sFarBgCell_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_0",
+      "evidence": "accessed as f32 in far_bg.rs"
+    },
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "f32",
+      "name": "y",
+      "evidence": "fn_801194a0 adds the object y offset to it"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "f32",
+      "name": "extent",
+      "evidence": "fn_80119c50 reads it as matrix element 11"
+    },
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "u32",
+      "name": "class",
+      "evidence": "9 marks an empty cell; otherwise the group index"
+    }
+  ]
+}

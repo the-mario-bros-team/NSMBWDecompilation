@@ -1,0 +1,13 @@
+{
+  "name": "daEnBossKoopaDemoCage_c",
+  "base": "dEn_c",
+  "size": null,
+  "vptr": 96,
+  "fields": [
+    {"offset":1316,"size":null,"type":"object","name":"allocator","note":"passed to dHeapAllocator_c::__ct"},
+    {"offset":1348,"size":4,"type":"u32","name":"unk_544"},
+    {"offset":1352,"size":null,"type":"object","name":"model","note":"passed to m3d::mdl_c::__ct, m3d::scnLeaf_c::setScale, m3d::scnLeaf_c::setLocalMtx"},
+    {"offset":1416,"size":4,"type":"u32","name":"anim","note":"passed to m3d::fanm_c::__ct"},
+    {"offset":1476,"size":null,"type":"object","name":"bg_collision","note":"passed to dBg_ctr_c::__ct"}
+  ]
+}

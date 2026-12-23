@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DBg, DCamera, SStageOriginS};
 use crate::game::bases::*;
 
 
@@ -30,7 +31,7 @@ use crate::game::bases::*;
 /// # Confidence
 /// high - a single store, literal in the export.
 pub unsafe fn fn_807a6780(object: usize) {
-    platform::write_u32(object, crate::platform::rel(0x8081_D290));
+    DCamera::at(object).set_unk_0(crate::platform::rel(0x8081_D290));
 }
 
 /// Releases an object through `0x802B9280` when a positive free flag is given.
@@ -132,66 +133,67 @@ pub unsafe fn fn_807a67d0() -> usize {
 /// high - every call and store is explicit; the class identity is
 /// `// unknown:`.
 pub unsafe fn fn_807a6800(actor: usize) -> usize {
+    let camera = DCamera::at(actor);
     // observed: Ghidra drops the `this` argument of the base constructor.
     abi_call1!(0x8006_C420, actor);
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x8081_D2A0));
-    abi_call1!(0x802D_0CC0, actor + 0x70);
+    camera.set_unk_60(crate::platform::rel(0x8081_D2A0));
+    abi_call1!(0x802D_0CC0, actor + DCamera::OFFSET_UNK_70);
 
     // observed: shared frame defaults at 0x807D0580..0x807D0588.
     let first = platform::read_u32(crate::platform::rel(0x807D_0580));
     let second = platform::read_u32(crate::platform::rel(0x807D_0584));
     let third = platform::read_u32(crate::platform::rel(0x807D_0588));
-    platform::write_u32(actor + 0xF8, 0x8035_0078);
-    platform::write_u32(actor + 0x15C, first);
-    platform::write_u32(actor + 0x160, second);
-    platform::write_u32(actor + 0x164, first);
-    platform::write_u32(actor + 0x168, first);
-    platform::write_u32(actor + 0x16C, first);
-    platform::write_u32(actor + 0x170, first);
-    platform::write_u32(actor + 0x174, first);
-    platform::write_u32(actor + 0x178, third);
-    platform::write_u32(actor + 0x17C, first);
-    abi_call1!(0x802B_F3D0, actor + 0x180);
+    camera.set_unk_f8(0x8035_0078);
+    camera.set_unk_15c(first);
+    camera.set_unk_160(second);
+    camera.set_unk_164(first);
+    camera.set_unk_168(first);
+    camera.set_unk_16c(first);
+    camera.set_unk_170(first);
+    camera.set_unk_174(first);
+    camera.set_unk_178(third);
+    camera.set_unk_17c(first);
+    abi_call1!(0x802B_F3D0, actor + DCamera::OFFSET_UNK_180);
 
     let first = platform::read_u32(crate::platform::rel(0x807D_0580));
     let second = platform::read_u32(crate::platform::rel(0x807D_0584));
     let third = platform::read_u32(crate::platform::rel(0x807D_0588));
-    platform::write_u32(actor + 0x1E0, 0x8035_0078);
-    platform::write_u32(actor + 0x244, first);
-    platform::write_u32(actor + 0x248, second);
-    platform::write_u32(actor + 0x24C, first);
-    platform::write_u32(actor + 0x250, first);
-    platform::write_u32(actor + 0x254, first);
-    platform::write_u32(actor + 0x258, first);
-    platform::write_u32(actor + 0x25C, first);
-    platform::write_u32(actor + 0x260, third);
-    platform::write_u32(actor + 0x264, first);
-    abi_call1!(0x802B_F3D0, actor + 0x268);
+    camera.set_unk_1e0(0x8035_0078);
+    camera.set_unk_244(first);
+    camera.set_unk_248(second);
+    camera.set_unk_24c(first);
+    camera.set_unk_250(first);
+    camera.set_unk_254(first);
+    camera.set_unk_258(first);
+    camera.set_unk_25c(first);
+    camera.set_unk_260(third);
+    camera.set_unk_264(first);
+    abi_call1!(0x802B_F3D0, actor + DCamera::OFFSET_UNK_268);
 
     let first = platform::read_u32(crate::platform::rel(0x807D_0580));
     let second = platform::read_u32(crate::platform::rel(0x807D_0584));
     let third = platform::read_u32(crate::platform::rel(0x807D_0588));
     let fourth = platform::read_u32(crate::platform::rel(0x807D_058C));
-    platform::write_u32(actor + 0x2C8, 0x8035_0078);
-    platform::write_u32(actor + 0x32C, first);
-    platform::write_u32(actor + 0x330, second);
-    platform::write_u32(actor + 0x334, first);
-    platform::write_u32(actor + 0x338, first);
-    platform::write_u32(actor + 0x33C, first);
-    platform::write_u32(actor + 0x340, first);
-    platform::write_u32(actor + 0x344, first);
-    platform::write_u32(actor + 0x348, third);
-    platform::write_u32(actor + 0x34C, first);
-    platform::write_u32(actor + 0x354, first);
-    platform::write_u32(actor + 0x358, first);
-    platform::write_u32(actor + 0x35C, third);
-    platform::write_u32(actor + 0x36C, first);
-    platform::write_u32(actor + 0x370, third);
-    platform::write_u32(actor + 0x374, first);
-    platform::write_u32(actor + 0x1C8, third);
-    platform::write_u32(actor + 0x1CC, fourth);
-    platform::write_u32(actor + 0x2B0, third);
-    platform::write_u32(actor + 0x2B4, fourth);
+    camera.set_unk_2c8(0x8035_0078);
+    camera.set_unk_32c(first);
+    camera.set_unk_330(second);
+    camera.set_unk_334(first);
+    camera.set_unk_338(first);
+    camera.set_unk_33c(first);
+    camera.set_unk_340(first);
+    camera.set_unk_344(first);
+    camera.set_unk_348(third);
+    camera.set_unk_34c(first);
+    camera.set_unk_354(first);
+    camera.set_unk_358(first);
+    camera.set_unk_35c(third);
+    platform::write_u32(actor + DCamera::OFFSET_UNK_36C, first);
+    platform::write_u32(actor + DCamera::OFFSET_UNK_370, third);
+    platform::write_u32(actor + DCamera::OFFSET_UNK_374, first);
+    camera.set_unk_1c8(third);
+    camera.set_unk_1cc(fourth);
+    camera.set_unk_2b0(third);
+    camera.set_unk_2b4(fourth);
     actor
 }
 
@@ -252,6 +254,7 @@ pub unsafe fn fn_807a6800(actor: usize) -> usize {
 /// globals and of `0x807D05A0`/`0x807D0580` are `// inferred:` from the
 /// camera/world arithmetic used by [`fn_80728ed0`] and [`fn_807a8440`].
 pub unsafe fn fn_807a6b20(offset: f32, object: usize) {
+    let camera_view = DCamera::at(object);
     // inferred: 0x80429E00 holds the camera view record (left edge +0x38,
     // width +0x40, near/far pair +0x3C/+0x44) and 0x8042A008 the stage origin
     // (+0x28/+0x2C).
@@ -260,31 +263,26 @@ pub unsafe fn fn_807a6b20(offset: f32, object: usize) {
     let scale = platform::read_f32(crate::platform::rel(0x807D_05A0));
     let base = platform::read_f32(crate::platform::rel(0x807D_0580)) as f64;
 
-    let x = platform::read_f32(camera + 0x38)
-        + platform::read_f32(stage + 0x28)
-        + scale * platform::read_f32(camera + 0x40);
-    let y = platform::read_f32(stage + 0x2C)
-        + (platform::read_f32(camera + 0x3C) - platform::read_f32(camera + 0x44))
-        + scale * platform::read_f32(camera + 0x44);
+    let x = DBg::at(camera as usize).unk_38()
+        + SStageOriginS::at(stage as usize).origin_x()
+        + scale * DBg::at(camera as usize).unk_40();
+    let y = SStageOriginS::at(stage as usize).origin_y()
+        + (DBg::at(camera as usize).unk_3c() - DBg::at(camera as usize).unk_44())
+        + scale * DBg::at(camera as usize).unk_44();
     let lifted = (base + offset as f64) as f32;
 
-    platform::write_f32(object + 0x368, base as f32);
-    platform::write_f32(object + 0x364, y);
-    platform::write_f32(object + 0x358, y);
-    platform::write_f32(object + 0x360, x);
-    platform::write_f32(object + 0x354, x);
-    platform::write_f32(object + 0x35C, lifted);
-    platform::write_f32(
-        object + 0x378,
-        // observed 0x807A6B9C..0x807A6BAC: f4 is reloaded as `camera+0x38`
+    camera_view.set_unk_368(base as f32);
+    camera_view.set_unk_364(y);
+    platform::write_f32(object + DCamera::OFFSET_UNK_358, y);
+    camera_view.set_unk_360(x);
+    platform::write_f32(object + DCamera::OFFSET_UNK_354, x);
+    platform::write_f32(object + DCamera::OFFSET_UNK_35C, lifted);
+    camera_view.set_unk_378(// observed 0x807A6B9C..0x807A6BAC: f4 is reloaded as `camera+0x38`
         // before `fadds f0,f4,f0`.
-        platform::read_f32(camera + 0x38) + scale * platform::read_f32(camera + 0x40),
+        DBg::at(camera as usize).unk_38() + scale * DBg::at(camera as usize).unk_40(),
     );
-    platform::write_f32(object + 0x380, lifted);
-    platform::write_f32(
-        object + 0x37C,
-        platform::read_f32(camera + 0x3C) - scale * platform::read_f32(camera + 0x44),
-    );
+    camera_view.set_unk_380(lifted);
+    camera_view.set_unk_37c(DBg::at(camera as usize).unk_3c() - scale * DBg::at(camera as usize).unk_44());
 }
 
 /// Writes the cut-scene sequence manager's two 3D layer screens and fade rects.
@@ -327,6 +325,7 @@ pub unsafe fn fn_807a6b20(offset: f32, object: usize) {
 /// returns are kept as floats because `0x800E26F0` re-reads them, but their
 /// dSys meaning is `// unknown:`.
 pub unsafe fn fn_807a6be0(this: usize) {
+    let camera_view = DCamera::at(this);
     /// `dCsSeqMng_c` resource/literal block: `+0x00` 0.0, `+0x20` 0.5,
     /// `+0x24` 100.0, `+0x28` 512.0, `+0x2C` -640.0.
     const SEQ_BLOCK: usize = 0x807D_0580;
@@ -338,18 +337,18 @@ pub unsafe fn fn_807a6be0(this: usize) {
     // 1. Publish the nine-float source pose.
     for i in 0..9 {
         platform::write_f32(
-            this + 0x15C + i * 4,
-            platform::read_f32(this + 0x354 + i * 4),
+            this + DCamera::OFFSET_UNK_15C + i * 4,
+            platform::read_f32(this + DCamera::OFFSET_UNK_354 + i * 4),
         );
     }
 
     // 2. Update the first screen node (the `lwzu` hidden-`this` form).
-    vmethod0(this + 0xF8, 0x14);
+    vmethod0(this + DCamera::OFFSET_UNK_F8, 0x14);
 
     // 3. Camera-relative quad: 0.5 * (cy, -cx) and its negations.
     let half = platform::read_f32(crate::platform::rel(SEQ_BLOCK) + 0x20); // 0.5
-    let cx = platform::read_f32(camera + 0x40);
-    let cy = platform::read_f32(camera + 0x44);
+    let cx = DBg::at(camera as usize).unk_40();
+    let cy = DBg::at(camera as usize).unk_44();
     let f31 = half * cy;
     let f29 = half * -cx;
     let f30 = -f31;
@@ -362,7 +361,7 @@ pub unsafe fn fn_807a6be0(this: usize) {
         f28,
         platform::read_f32(crate::platform::rel(SEQ_BLOCK) + 0x08),
         platform::read_f32(crate::platform::rel(SEQ_BLOCK) + 0x0C),
-        (this + 0x70) as u32,
+        (this + DCamera::OFFSET_UNK_70) as u32,
     );
 
     // 4. dSys matrix stack: push, transform, pop. `0x800E2580` returns two
@@ -384,27 +383,27 @@ pub unsafe fn fn_807a6be0(this: usize) {
 
     // 5. Layer translation, dirty flag and the fade-rect constants.
     let zero = platform::read_f32(crate::platform::rel(SEQ_BLOCK)); // 0.0
-    platform::write_f32(this + 0xB4, camera_y);
-    platform::write_f32(this + 0x78, pair_r3);
-    platform::write_f32(this + 0x7C, pair_r4);
-    platform::write_f32(this + 0x98, quad[0]);
-    platform::write_f32(this + 0x9C, quad[1]);
-    platform::write_f32(this + 0xA0, quad[2]);
-    platform::write_u16(this + 0xA4, platform::read_u16(this + 0xA4) | 1);
+    camera_view.set_unk_b4(camera_y);
+    camera_view.set_unk_78(pair_r3);
+    camera_view.set_unk_7c(pair_r4);
+    camera_view.set_unk_98(quad[0]);
+    camera_view.set_unk_9c(quad[1]);
+    camera_view.set_unk_a0(quad[2]);
+    camera_view.set_unk_a4(camera_view.unk_a4() | 1);
     let offset = platform::read_f32(crate::platform::rel(SEQ_BLOCK) + 0x24); // 100.0
-    let plane_z = platform::read_f32(this + 0x36C);
-    let plane_y = platform::read_f32(this + 0x370);
-    let plane_x = platform::read_f32(this + 0x374);
+    let plane_z = camera_view.unk_36c();
+    let plane_y = camera_view.unk_370();
+    let plane_x = camera_view.unk_374();
     for i in 0..5 {
-        platform::write_f32(this + 0x244 + i * 4, zero);
+        platform::write_f32(this + DCamera::OFFSET_UNK_244 + i * 4, zero);
     }
-    platform::write_f32(this + 0x258, zero - offset); // -100.0
-    platform::write_f32(this + 0x25C, plane_z);
-    platform::write_f32(this + 0x260, plane_y);
-    platform::write_f32(this + 0x264, plane_x);
+    platform::write_f32(this + DCamera::OFFSET_UNK_258, zero - offset); // -100.0
+    platform::write_f32(this + DCamera::OFFSET_UNK_25C, plane_z);
+    platform::write_f32(this + DCamera::OFFSET_UNK_260, plane_y);
+    platform::write_f32(this + DCamera::OFFSET_UNK_264, plane_x);
 
     // 6. Update the matrix node and push screen A.
-    vmethod0(this + 0x1E0, 0x14);
+    vmethod0(this + DCamera::OFFSET_UNK_1E0, 0x14);
     let fade = platform::read_f32(0x8042_A0F0);
     call_f32x4_u32(
         0x802B_F420,
@@ -412,7 +411,7 @@ pub unsafe fn fn_807a6be0(this: usize) {
         0.0,
         0.0,
         fade,
-        (this + 0x180) as u32,
+        (this + DCamera::OFFSET_UNK_180) as u32,
     );
 
     // 7. One-time global layer cache.
@@ -428,18 +427,18 @@ pub unsafe fn fn_807a6be0(this: usize) {
     let b = platform::read_f32(crate::platform::rel(LAYER_CACHE) + 8);
     let c = platform::read_f32(crate::platform::rel(LAYER_CACHE) + 0x0C);
     for i in 0..3 {
-        platform::write_f32(this + 0x32C + i * 4, [a, b, c][i]);
+        platform::write_f32(this + DCamera::OFFSET_UNK_32C + i * 4, [a, b, c][i]);
     }
-    platform::write_f32(this + 0x338, a);
-    platform::write_f32(this + 0x33C, b);
+    platform::write_f32(this + DCamera::OFFSET_UNK_338, a);
+    platform::write_f32(this + DCamera::OFFSET_UNK_33C, b);
     platform::write_f32(
-        this + 0x340,
+        this + DCamera::OFFSET_UNK_340,
         c - platform::read_f32(crate::platform::rel(SEQ_BLOCK) + 0x24),
     );
-    platform::write_f32(this + 0x344, platform::read_f32(this + 0x36C));
-    platform::write_f32(this + 0x348, platform::read_f32(this + 0x370));
-    platform::write_f32(this + 0x34C, platform::read_f32(this + 0x374));
-    vmethod0(this + 0x2C8, 0x14);
+    platform::write_f32(this + DCamera::OFFSET_UNK_344, camera_view.unk_36c());
+    platform::write_f32(this + DCamera::OFFSET_UNK_348, camera_view.unk_370());
+    platform::write_f32(this + DCamera::OFFSET_UNK_34C, camera_view.unk_374());
+    vmethod0(this + DCamera::OFFSET_UNK_2C8, 0x14);
     let fade = platform::read_f32(0x8042_A0F0);
     call_f32x4_u32(
         0x802B_F420,
@@ -447,7 +446,7 @@ pub unsafe fn fn_807a6be0(this: usize) {
         0.0,
         0.0,
         fade,
-        (this + 0x268) as u32,
+        (this + DCamera::OFFSET_UNK_268) as u32,
     );
 }
 
@@ -479,23 +478,24 @@ pub unsafe fn fn_807a6be0(this: usize) {
 /// medium - every call, slot and store is literal; the role of `0x80164B20`
 /// (resource id to animation handle) is `// inferred:` from the call shape.
 pub unsafe fn fn_807a6e90(actor: usize) {
+    let camera = DCamera::at(actor);
     // unknown: 0x80164B20 maps a resource id to an animation handle.
-    let first = crate::platform::GuestLocal::new( abi_call1!(0x8016_4B20, platform::read_u32(actor + 0x350)));
-    abi_call2!(0x802B_E880, actor + 0xF8, (first.as_ptr() as *const u32) as u32);
+    let first = crate::platform::GuestLocal::new( abi_call1!(0x8016_4B20, camera.unk_350()));
+    abi_call2!(0x802B_E880, actor + DCamera::OFFSET_UNK_F8, (first.as_ptr() as *const u32) as u32);
 
     // observed: the layout object starts at +0x70 but its vtable word is at
     // +0xA8, so the slot is read from there while `this` stays +0x70.
-    let layout_vtable = platform::read_u32(actor + 0xA8) as usize;
+    let layout_vtable = camera.unk_a8() as usize;
     let set_animation = platform::read_u32(layout_vtable + 0x10) as usize;
-    abi_call2!(set_animation, actor + 0x70, (first.as_ptr() as *const u32) as u32);
+    abi_call2!(set_animation, actor + DCamera::OFFSET_UNK_70, (first.as_ptr() as *const u32) as u32);
 
     let second = crate::platform::GuestLocal::new( abi_call1!(0x8016_4B20, 1));
-    vmethod1(actor + 0x180, 0x28, (second.as_ptr() as *const u32) as u32);
-    abi_call2!(0x802B_E880, actor + 0x1E0, (second.as_ptr() as *const u32) as u32);
+    vmethod1(actor + DCamera::OFFSET_UNK_180, 0x28, (second.as_ptr() as *const u32) as u32);
+    abi_call2!(0x802B_E880, actor + DCamera::OFFSET_UNK_1E0, (second.as_ptr() as *const u32) as u32);
 
     let third = crate::platform::GuestLocal::new( abi_call1!(0x8016_4B20, 2));
-    vmethod1(actor + 0x268, 0x28, (third.as_ptr() as *const u32) as u32);
-    abi_call2!(0x802B_E880, actor + 0x2C8, (third.as_ptr() as *const u32) as u32);
+    vmethod1(actor + DCamera::OFFSET_UNK_268, 0x28, (third.as_ptr() as *const u32) as u32);
+    abi_call2!(0x802B_E880, actor + DCamera::OFFSET_UNK_2C8, (third.as_ptr() as *const u32) as u32);
 }
 
 /// Detaches an object (`0x8006C490`) and then frees it when asked.

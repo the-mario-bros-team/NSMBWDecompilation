@@ -6,6 +6,9 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
+use crate::game::layouts::{DBaseActor};
+use crate::game::layouts::{DActorState, DaObjClearBlock};
 
 
 /// Counts down the ambient effect timer and posts a `2/0/1` effect record.
@@ -36,13 +39,13 @@ use crate::game::bases::*;
 /// `lfs` values plus `r3 = 0` and `0x8070_7F40` has no translated body, so the
 /// `+0x3E8`/`+0x3E4` gate roles are `// inferred:` from their placement.
 pub unsafe fn fn_80708070(this: usize) {
-    if platform::read_u16(this + 0x3E6) != 0 {
-        platform::write_u16(this + 0x3E6, platform::read_u16(this + 0x3E6) - 1);
+    if DaObjClearBlock::at(this).effect_cooldown() != 0 {
+        platform::write_u16(this + DaObjClearBlock::OFFSET_EFFECT_COOLDOWN, DaObjClearBlock::at(this).effect_cooldown() - 1);
     }
-    platform::write_u8(this + 0x3E8, 0);
+    DaObjClearBlock::at(this).set_unk_3e8(0);
 
     if abi_call1!(crate::platform::rel(0x8070_7F40), this as u32) == 0 {
-        platform::write_u8(this + 0x3E8, 1);
+        DaObjClearBlock::at(this).set_unk_3e8(1);
     }
 
     let radius = platform::read_f32(crate::platform::rel(0x807C_C778)); // 8.0
@@ -53,9 +56,9 @@ pub unsafe fn fn_80708070(this: usize) {
         0,
     );
     if blocked != 0
-        || platform::read_u16(this + 0x3E6) != 0
-        || platform::read_u16(this + 0x3E4) == 0
-        || platform::read_u8(this + 0x3E8) != 0
+        || DaObjClearBlock::at(this).effect_cooldown() != 0
+        || DaObjClearBlock::at(this).effect_enable() == 0
+        || DaObjClearBlock::at(this).unk_3e8() != 0
     {
         return;
     }
@@ -70,7 +73,7 @@ pub unsafe fn fn_80708070(this: usize) {
     platform::write_u8(base + 0x11, 0);
     platform::write_u8(base + 0x12, 1);
     abi_call2!(0x8008_82E0, platform::read_u32(0x8042_9E18), base as u32);
-    platform::write_u16(this + 0x3E6, 0x10);
+    DaObjClearBlock::at(this).set_effect_cooldown(0x10);
 }
 
 
@@ -100,7 +103,7 @@ pub unsafe fn fn_80707d40() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x3F0) as usize;
     if object != 0 {
         abi_call1!(0x8006_6FC0, object);
-        platform::write_u32(object + 0x60, crate::platform::rel(0x8080_4AF8));
+        platform::write_u32(object + DBase::OFFSET_VPTR, crate::platform::rel(0x8080_4AF8));
     }
     object
 }
@@ -128,9 +131,9 @@ pub unsafe fn fn_80707d40() -> usize {
 /// # Confidence
 /// high - the virtual slot, the two-argument call and the store are literal.
 pub unsafe fn fn_80707e20(owner: usize) -> u32 {
-    vmethod0(owner + 0x394, 0x10);
+    vmethod0(owner + DActorState::OFFSET_STATE_MGR, 0x10);
     abi_call2!(0x8006_4F50, owner, 0);
-    platform::write_u16(owner + 0x3E4, 0);
+    DaObjClearBlock::at(owner).set_effect_enable(0);
     1
 }
 
@@ -229,14 +232,14 @@ pub unsafe fn fn_807082d0(this: usize, free: i32) -> usize {
 /// stack locals that the raw body never reloads (the final loads are
 /// `lfs f1,0xAC(r3)`/`lfs f2,0xB0(r3)`), so that dead block is omitted.
 pub unsafe fn fn_80707f40(this: usize) -> u32 {
-    if platform::read_u32(this + 0x3D4) == 0 && platform::read_u32(this + 0x3DC) == 0 {
+    if DaObjClearBlock::at(this).unk_3d4() == 0 && DaObjClearBlock::at(this).unk_3dc() == 0 {
         return 1;
     }
 
     let result = call_f32x2_u32(
         0x8007_0BA0,
-        platform::read_f32(this + 0xAC),
-        platform::read_f32(this + 0xB0),
+        DBaseActor::at(this).pos().x(),
+        DBaseActor::at(this).pos().y(),
         0,
     );
     result.leading_zeros() >> 5
@@ -266,59 +269,9 @@ pub unsafe fn fn_80707f40(this: usize) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x18`.
-///
-/// # Original
-/// - Ghidra: `FUN_807083f0` at `0x807083F0` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/807083f0_FUN_807083f0.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0x18` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0x18` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
-/// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_807083f0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
-
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x24`.
-///
-/// # Original
-/// - Ghidra: `FUN_80708420` at `0x80708420` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/80708420_FUN_80708420.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0x24` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0x24` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
-/// body; the callee is the shipped `0x802DCBFC` dispatcher.
 
 /// Forwards both register arguments to the interface embedded at
 /// `interface + 0x24`.

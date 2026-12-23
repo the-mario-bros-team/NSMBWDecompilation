@@ -6,6 +6,9 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::DBase;
+use crate::game::layouts::{DActorMultiState, DBaseActor};
+use crate::game::layouts::{DaEnBlockHelp, DaEnBlockMain};
 
 
 /// Registers the single `daEnBlockHelp_c` state `Wait`, with vtable
@@ -66,23 +69,23 @@ pub unsafe fn fn_80b209e0() -> usize {
     let actor = call1(W94_FN_801628C0, 0x790) as usize;
     if actor != 0 {
         call1(W94_FN_80094E80, actor as u32);
-        platform::write_u32(actor + 0x60, W94_VT_80301EA8 as u32);
+        platform::write_u32(actor + DBase::OFFSET_VPTR, W94_VT_80301EA8 as u32);
         call1(W94_FN_8007F7A0, (actor + 0x534) as u32);
-        platform::write_u32(actor + 0x60, crate::platform::rel(W94_VT_80B6BFC0) as u32);
+        platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(W94_VT_80B6BFC0) as u32);
         call1(W94_FN_80069020, (actor + 0x698) as u32);
-        platform::write_u32(actor + 0x6B4, 0);
-        call1(W94_FN_80169CD0, (actor + 0x6B8) as u32);
-        platform::write_u32(actor + 0x6F8, W94_VT_803295D8 as u32);
-        platform::write_u32(actor + 0x6FC, 0);
-        platform::write_u32(actor + 0x700, 0);
+        DaEnBlockHelp::at(actor).set_model_handle(0);
+        call1(W94_FN_80169CD0, (actor + DaEnBlockHelp::OFFSET_MODEL_NODE) as u32);
+        DaEnBlockHelp::at(actor).set_unk_6f8(W94_VT_803295D8 as u32);
+        DaEnBlockHelp::at(actor).set_unk_6fc(0);
+        DaEnBlockHelp::at(actor).set_unk_700(0);
         call1(W94_FN_8016A5E0, (actor + 0x704) as u32);
-        platform::write_u32(actor + 0x6F8, W94_VT_80329518 as u32);
-        platform::write_u32(actor + 0x720, 0);
+        DaEnBlockHelp::at(actor).set_unk_6f8(W94_VT_80329518 as u32);
+        DaEnBlockHelp::at(actor).set_unk_720(0);
         call1(W94_FN_8016A740, (actor + 0x758) as u32);
-        platform::write_u32(actor + 0x774, W94_VT_80317860 as u32);
-        platform::write_u32(actor + 0x784, platform::read_u32(crate::platform::rel(W94_F32_80B32780)));
-        platform::write_u32(actor + 0x788, 0);
-        platform::write_u32(actor + 0x78C, 0);
+        DaEnBlockHelp::at(actor).set_pose_sub(W94_VT_80317860 as u32);
+        DaEnBlockHelp::at(actor).set_unk_784(platform::read_u32(crate::platform::rel(W94_F32_80B32780)));
+        DaEnBlockHelp::at(actor).set_unk_788(0);
+        DaEnBlockHelp::at(actor).set_unk_78c(0);
     }
     actor
 }
@@ -176,13 +179,13 @@ pub unsafe fn fn_80b20e60(actor: usize) -> u32 {
 /// axis setters and the `+0x10` slot are addressed but not named.
 pub unsafe fn fn_80b20e90(actor: usize) {
     let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
-    position[0] = platform::read_u32(actor + 0xAC);
-    position[1] = platform::read_u32(actor + 0xB0);
-    position[2] = platform::read_u32(actor + 0xB4);
+    position[0] = DBaseActor::at(actor).pos().x().to_bits();
+    position[1] = DBaseActor::at(actor).pos().y().to_bits();
+    position[2] = DBaseActor::at(actor).pos().z().to_bits();
     let angles = crate::platform::GuestLocal::new( [
-        platform::read_u16(actor + 0x100),
-        platform::read_u16(actor + 0x102),
-        platform::read_u16(actor + 0x104),
+        DBaseActor::at(actor).angle().x() as u16,
+        DBaseActor::at(actor).angle().y() as u16,
+        DBaseActor::at(actor).angle().z() as u16,
     ]);
     call3(
         W94_FN_80064AF0,
@@ -195,36 +198,36 @@ pub unsafe fn fn_80b20e90(actor: usize) {
         f32::from_bits(position[0]) as f64,
         f32::from_bits(position[1]) as f64,
         f32::from_bits(position[2]) as f64,
-        (actor + 0x7C) as u32,
+        (actor + DBaseActor::OFFSET_MATRIX) as u32,
     );
 
     let mut angle_y = crate::platform::GuestLocal::new( [angles[1]]);
     call2(
         W94_FN_8016EDD0,
-        (actor + 0x7C) as u32,
+        (actor + DBaseActor::OFFSET_MATRIX) as u32,
         angle_y.as_mut_ptr() as u32,
     );
     let mut angle_x = crate::platform::GuestLocal::new( [angles[0]]);
     call2(
         W94_FN_8016ECB0,
-        (actor + 0x7C) as u32,
+        (actor + DBaseActor::OFFSET_MATRIX) as u32,
         angle_x.as_mut_ptr() as u32,
     );
     let mut angle_z = crate::platform::GuestLocal::new( [angles[2]]);
     call2(
         W94_FN_8016EEF0,
-        (actor + 0x7C) as u32,
+        (actor + DBaseActor::OFFSET_MATRIX) as u32,
         angle_z.as_mut_ptr() as u32,
     );
 
-    call2(W94_FN_8016A170, (actor + 0x6B8) as u32, (actor + 0x7C) as u32);
-    call2(W94_FN_8016A150, (actor + 0x6B8) as u32, (actor + 0xDC) as u32);
-    call2(W94_FN_8016A1A0, (actor + 0x6B8) as u32, 0);
+    call2(W94_FN_8016A170, (actor + DaEnBlockHelp::OFFSET_MODEL_NODE) as u32, (actor + DBaseActor::OFFSET_MATRIX) as u32);
+    call2(W94_FN_8016A150, (actor + DaEnBlockHelp::OFFSET_MODEL_NODE) as u32, (actor + DBaseActor::OFFSET_SCALE) as u32);
+    call2(W94_FN_8016A1A0, (actor + DaEnBlockHelp::OFFSET_MODEL_NODE) as u32, 0);
 
-    let vtable = platform::read_u32(actor + 0x774) as usize;
+    let vtable = DaEnBlockHelp::at(actor).pose_sub() as usize;
     call1(
         platform::read_u32(vtable + 0x10) as usize,
-        (actor + 0x774) as u32,
+        (actor + DaEnBlockHelp::OFFSET_POSE_SUB) as u32,
     );
 }
 
@@ -269,22 +272,22 @@ pub unsafe fn fn_80b20f80(actor: usize) {
         crate::platform::rel(W94_STR_BLOCK_HELP),
         crate::platform::rel(W94_STR_G3D_BLOCK_HELP_BRRES),
     );
-    platform::write_u32(actor + 0x6B4, model);
+    DaEnBlockHelp::at(actor).set_model_handle(model);
 
-    let clip = call2(W94_FN_80239E30, (actor + 0x6B4) as u32, crate::platform::rel(W94_STR_BLOCK_HELP));
+    let clip = call2(W94_FN_80239E30, (actor + DaEnBlockHelp::OFFSET_MODEL_HANDLE) as u32, crate::platform::rel(W94_STR_BLOCK_HELP));
     let mut body_ref = crate::platform::GuestLocal::new( [clip]);
     call6(
         W94_FN_80169D90,
-        (actor + 0x6B8) as u32,
+        (actor + DaEnBlockHelp::OFFSET_MODEL_NODE) as u32,
         body_ref.as_mut_ptr() as u32,
         (actor + 0x698) as u32,
         0x128,
         1,
         0,
     );
-    call1(W94_FN_80064BF0, (actor + 0x6B8) as u32);
+    call1(W94_FN_80064BF0, (actor + DaEnBlockHelp::OFFSET_MODEL_NODE) as u32);
 
-    let damage = call2(W94_FN_8023A190, (actor + 0x6B4) as u32, crate::platform::rel(W94_STR_BLOCK_HELP));
+    let damage = call2(W94_FN_8023A190, (actor + DaEnBlockHelp::OFFSET_MODEL_HANDLE) as u32, crate::platform::rel(W94_STR_BLOCK_HELP));
     let mut damage_ref = crate::platform::GuestLocal::new( [damage]);
     let mut clip_ref = crate::platform::GuestLocal::new( [clip]);
     call6(
@@ -297,10 +300,10 @@ pub unsafe fn fn_80b20f80(actor: usize) {
         1,
     );
 
-    let holder_vtable = platform::read_u32(actor + 0x6B8) as usize;
+    let holder_vtable = DaEnBlockHelp::at(actor).model_node() as usize;
     call2(
         platform::read_u32(holder_vtable + 0x18) as usize,
-        (actor + 0x6B8) as u32,
+        (actor + DaEnBlockHelp::OFFSET_MODEL_NODE) as u32,
         (actor + 0x6F8) as u32,
     );
     call3(W94_FN_80166340, (actor + 0x6F8) as u32, 0, 0);
@@ -336,14 +339,14 @@ pub unsafe fn fn_80b20f80(actor: usize) {
 /// medium - both modes and every store are literal; `0x800212C0`'s return
 /// meaning and `0x8005FB90`'s object role are `// inferred:` from the branch.
 pub unsafe fn fn_80b210d0(actor: usize) {
-    let embedded = actor + 0x394;
+    let embedded = actor + DActorMultiState::OFFSET_STATE_MGR;
     let getter = platform::read_u32(platform::read_u32(embedded) as usize + 0x28) as usize;
     let object = call1(getter, embedded as u32) as usize;
     let test = platform::read_u32(platform::read_u32(object) as usize + 0x14) as usize;
     if call2(test, object as u32, crate::platform::rel(W94_STATE_80B79538) as u32) == 0 {
         return;
     }
-    if platform::read_u32(actor + 0x750) != 0 {
+    if DaEnBlockHelp::at(actor).one_shot_latch() != 0 {
         return;
     }
 
@@ -351,23 +354,23 @@ pub unsafe fn fn_80b210d0(actor: usize) {
     if mode == 0 {
         return;
     }
-    platform::write_u32(actor + 0x754, 0);
+    DaEnBlockHelp::at(actor).set_carried_match(0);
     if mode == 1 {
-        let port = platform::read_u8(actor + 0x694) as i8 as i32 as u32;
+        let port = DaEnBlockMain::at(actor).hit_player() as i8 as i32 as u32;
         let carried = call1(W94_FN_8005FB90, port) as usize;
         if carried != 0
             && (call2(W94_FN_80056CF0, carried as u32, 0x27) != 0
                 || call2(W94_FN_80056CF0, carried as u32, 0x26) != 0)
         {
-            platform::write_u32(actor + 0x754, 1);
+            DaEnBlockHelp::at(actor).set_carried_match(1);
         }
         switch_state(actor, W94_DESC_80352A34);
-        platform::write_u8(actor + 0x68A, 2);
-        platform::write_u8(actor + 0x689, 0);
+        DaEnBlockMain::at(actor).set_foot_flags(2);
+        DaEnBlockMain::at(actor).set_unk_689(0);
     } else {
         switch_state(actor, W94_DESC_80352A74);
-        platform::write_u8(actor + 0x68A, 1);
-        platform::write_u8(actor + 0x689, 1);
+        DaEnBlockMain::at(actor).set_foot_flags(1);
+        DaEnBlockMain::at(actor).set_unk_689(1);
     }
 }
 

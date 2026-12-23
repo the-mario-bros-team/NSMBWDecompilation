@@ -6,6 +6,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DStockItemShadow};
+use crate::game::layouts::{DStockItemShadowBase, LytPane};
 
 
 /// Constructs a `dStockItem_c` object in place.
@@ -40,7 +42,7 @@ pub unsafe fn fn_806449e0(actor: usize) -> usize {
     abi_call1!(0x8006_C420, actor);
     platform::write_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR, crate::platform::rel(0x807E_2D58));
     abi_call1!(0x800C_8950, actor + 0x70);
-    platform::write_u8(actor + 0x260, 0);
+    DStockItemShadow::at(actor).set_unk_260(0);
     actor
 }
 
@@ -78,11 +80,11 @@ pub unsafe fn fn_80644b30(actor: usize) -> bool {
     let loaded = abi_call3!(0x800C_8CB0, actor + 0x70, crate::platform::rel(0x807E_2D14u32), 0);
     if loaded != 0 {
         // observed: vtable word is at +0x78 for the layout object at +0x70.
-        let vtable = platform::read_u32(actor + 0x78) as usize;
+        let vtable = DStockItemShadow::at(actor).unk_78() as usize;
         let load_layout = platform::read_u32(vtable + 0x14) as usize;
         abi_call3!(load_layout, actor + 0x70, crate::platform::rel(0x807E_2D38u32), 0);
         let handle = abi_call1!(0x8000_7220, actor + 0x70);
-        platform::write_u32(actor + 0x208, handle);
+        DStockItemShadow::at(actor).set_unk_208(handle);
         // unknown: 0x800C8EB0/0x800C8F20/0x800C8E40 are NW4R layout binders.
         abi_call4!(
             0x800C_8EB0,
@@ -141,9 +143,9 @@ pub unsafe fn fn_80644b30(actor: usize) -> bool {
 /// # Confidence
 /// high - the two guards, the call and the virtual dispatch are literal.
 pub unsafe fn fn_80644c40(this: usize) -> u32 {
-    if platform::read_u8(this + 0x260) != 0 && platform::read_u8(this + 0x261) != 0 {
+    if DStockItemShadow::at(this).unk_260() != 0 && DStockItemShadow::at(this).unk_261() != 0 {
         crate::platform::in_frame(crate::platform::rel(0x8064_4CF0u32), || fn_80644cf0(this));
-        let vtable = platform::read_u32(this + 0x78) as usize;
+        let vtable = DStockItemShadow::at(this).unk_78() as usize;
         let draw = platform::read_u32(vtable + 0x10) as usize;
         abi_call1!(draw, this + 0x70);
     }
@@ -183,8 +185,8 @@ pub unsafe fn fn_80644c40(this: usize) -> u32 {
 /// the record layout are `// inferred:` from their use as
 /// selected/unselected variants.
 pub unsafe fn fn_80644cf0(owner: usize) {
-    if platform::read_u8(owner + 0x262) != 0 {
-        platform::write_u8(owner + 0x262, 0);
+    if DStockItemShadow::at(owner).unk_262() != 0 {
+        DStockItemShadow::at(owner).set_unk_262(0);
         if platform::read_u8(crate::platform::rel(0x8082_7AE0)) == 0 {
             platform::write_u32(crate::platform::rel(0x8082_7AE8), 0xFFFF_FFFF);
             platform::write_u32(crate::platform::rel(0x8082_7AEC), 0xFFFF_FFFF);
@@ -203,10 +205,10 @@ pub unsafe fn fn_80644cf0(owner: usize) {
         }
         for slot in 0..7usize {
             let base = owner + slot * 4;
-            let empty = platform::read_i32(base + 0x264) == 0;
-            let art = platform::read_u32(base + 0x244) as usize;
-            let flags = platform::read_u8(art + 0xBB) & 0xFE;
-            platform::write_u8(art + 0xBB, flags | if empty { 1 } else { 0 });
+            let empty = DStockItemShadowBase::at(base as usize).unk_264() == 0;
+            let art = DStockItemShadowBase::at(base as usize).unk_244() as usize;
+            let flags = LytPane::at(art).flags_bb() & 0xFE;
+            LytPane::at(art).set_flags_bb(flags | if empty { 1 } else { 0 });
             let variant = if empty { 0usize } else { 1 };
             let colour = platform::read_u32(crate::platform::rel(0x8082_7AE8) + variant * 4);
             let secondary = platform::read_u32(crate::platform::rel(0x8082_7AF8) + variant * 4);
@@ -226,9 +228,9 @@ pub unsafe fn fn_80644cf0(owner: usize) {
             }
             abi_call4!(
                 0x800B_3B60,
-                base + 0x264,
+                base + DStockItemShadowBase::OFFSET_UNK_264,
                 crate::platform::rel(0x807E_2D54u32),
-                platform::read_u32(base + 0x20C),
+                DStockItemShadowBase::at(base as usize).unk_20c(),
                 1
             );
         }

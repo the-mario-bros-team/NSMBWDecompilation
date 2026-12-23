@@ -1,0 +1,24 @@
+{
+  "name": "daEnHatenaBalloon_other",
+  "fields": [
+    {
+      "offset": 911,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_38f"
+    },
+    {
+      "offset": 2048,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_800"
+    },
+    {
+      "offset": 2081,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_821"
+    }
+  ],
+  "note": "Record reached through a pointer in src/objects/blocks/question_balloon.rs."
+}

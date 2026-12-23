@@ -1,0 +1,49 @@
+{
+  "name": "dHanaBody_c",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "archive_handle",
+      "evidence": "archive handle stored by the small body bind (fn_800b6f50)"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "node",
+      "evidence": "animation node bound with 0x80169D90 (fn_800b6f50)"
+    },
+    {
+      "offset": 72,
+      "size": 4,
+      "type": "u32",
+      "name": "anim_node_48",
+      "evidence": "clip node bound with 0x801650D0 (fn_800b6f50)"
+    },
+    {
+      "offset": 572,
+      "size": 4,
+      "type": "u32",
+      "name": "clip2_handle",
+      "evidence": "second clip handle stored by the body bind (fn_800b6f50)"
+    },
+    {
+      "offset": 576,
+      "size": 4,
+      "type": "u32",
+      "name": "body_node",
+      "evidence": "body animation node bound with 0x80166830 (fn_800b6f50)"
+    },
+    {
+      "offset": 624,
+      "size": 4,
+      "type": "u32",
+      "name": "variant_selector",
+      "evidence": "word whose bit 0 selects the small model and clip names (fn_800b6f50)"
+    }
+  ]
+}

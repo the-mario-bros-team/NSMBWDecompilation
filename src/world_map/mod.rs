@@ -23,6 +23,7 @@ pub mod director;
 pub mod dokan;
 pub mod dokan_route;
 pub mod effect_manager;
+pub mod engine;
 pub mod ghost;
 pub mod grid;
 pub mod hanachan;

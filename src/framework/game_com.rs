@@ -5,6 +5,10 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{
+    Bmdl, DBgParameter, DHbmManage, DInfo, DProfile2b9, DRemoconMng, DRemoconMngDConnect, DSaveMng,
+    DfukidashiInfo, DfukidashiManager, GXRenderModeObj, LytMaterial,
+};
 use crate::game::stage::*;
 
 
@@ -157,7 +161,7 @@ pub unsafe fn fn_800b3100(
 /// idiom are literal; `leading_zeros` is the same 32-bit count.
 pub unsafe fn fn_800b4710(index: u32) -> u32 {
     let owner = read_u32(G_STAGE_SLOT_OWNER) as usize;
-    let word = read_u32(owner + index as usize * 4 + 0x384);
+    let word = read_u32(owner + DInfo::OFFSET_UNK_384 + index as usize * 4);
     word.wrapping_sub(3).leading_zeros() >> 5
 }
 
@@ -216,15 +220,15 @@ pub unsafe fn fn_800b4fb0(value: i32) {
     let idx = b + a * 10;
     let entry = manager + idx as usize * 8;
     if read_u32(G_COURSE_MODE) & 0x40 != 0 {
-        if value <= read_i32(entry + 0x404) {
+        if value <= read_i32(entry + DInfo::OFFSET_UNK_404) {
             return;
         }
-        write_u32(entry + 0x404, value as u32);
+        write_u32(entry + DInfo::OFFSET_UNK_404, value as u32);
     } else {
-        if value <= read_i32(entry + 0x774) {
+        if value <= read_i32(entry + DInfo::OFFSET_UNK_774) {
             return;
         }
-        write_u32(entry + 0x774, value as u32);
+        write_u32(entry + DInfo::OFFSET_UNK_774, value as u32);
     }
 }
 
@@ -277,17 +281,17 @@ pub unsafe fn fn_800b5040() {
     let idx = b + a * 10;
     let entry = manager + idx as usize * 8;
     if read_u32(G_COURSE_MODE) & 0x40 != 0 {
-        let current = read_i32(entry + 0x404);
+        let current = read_i32(entry + DInfo::OFFSET_UNK_404);
         if current != 1 && current != 3 {
             return;
         }
-        write_u32(entry + 0x404, current.wrapping_sub(1) as u32);
+        write_u32(entry + DInfo::OFFSET_UNK_404, current.wrapping_sub(1) as u32);
     } else {
-        let current = read_i32(entry + 0x774);
+        let current = read_i32(entry + DInfo::OFFSET_UNK_774);
         if current != 1 && current != 3 {
             return;
         }
-        write_u32(entry + 0x774, current.wrapping_sub(1) as u32);
+        write_u32(entry + DInfo::OFFSET_UNK_774, current.wrapping_sub(1) as u32);
     }
 }
 
@@ -423,9 +427,9 @@ pub unsafe fn fn_800b2fb0() {
 /// # Confidence
 /// high - the two loads, the multiply and the add are literal.
 pub unsafe fn fn_800b30c0() -> f64 {
-    let camera = read_u32(W50_G_CAMERA) as usize;
+    let camera = DBgParameter::at(read_u32(W50_G_CAMERA) as usize);
     let step = read_f32(W50_F_CAMERA_STEP);
-    (read_f32(camera + 0x38) + read_f32(camera + 0x40) * step) as f64
+    (camera.x() + camera.width() * step) as f64
 }
 
 // ---------------------------------------------------------------------------
@@ -455,9 +459,9 @@ pub unsafe fn fn_800b30c0() -> f64 {
 /// # Confidence
 /// high - the two loads, the multiply and the subtract are literal.
 pub unsafe fn fn_800b30e0() -> f64 {
-    let camera = read_u32(W50_G_CAMERA) as usize;
+    let camera = DBgParameter::at(read_u32(W50_G_CAMERA) as usize);
     let step = read_f32(W50_F_CAMERA_STEP);
-    (read_f32(camera + 0x3C) - read_f32(camera + 0x44) * step) as f64
+    (camera.y() - camera.height() * step) as f64
 }
 
 // ---------------------------------------------------------------------------
@@ -575,8 +579,8 @@ pub unsafe fn fn_800b35b0(text: u32) {
 /// Nothing.
 ///
 /// # Side effects
-/// May start an actor through `0x801571A0`, or rewrite `+0x36C`/`+0x37C` of
-/// the matching scene record.
+/// May start an actor through `0x801571A0`, or rewrite `+0x224`/`+0x234` of
+/// the matching bubble record.
 ///
 /// # Safety
 /// The scene pointer and the actor-status base must be readable; `slot` and
@@ -590,41 +594,46 @@ pub unsafe fn fn_800b3600(slot: i32, kind: i32) {
         return;
     }
     let scene = read_u32(W62_SCENE_OBJECT) as usize;
+    // One speech bubble record per player.
+    let slot_info = |i: usize| {
+        let infos = DfukidashiManager::at(scene).infos_addr() as usize;
+        DfukidashiInfo::at(infos + i * DfukidashiInfo::SIZE)
+    };
     if read_u8(W62_ACTOR_KIND_TABLE + kind as usize) != 0 {
         // observed: four active-slot records, one per scene record.
-        if read_u8(scene + 0x381) != 0 && kind == read_i32(scene + 0x368) {
+        if slot_info(0).active() != 0 && kind == slot_info(0).kind() {
             return;
         }
-        if read_u8(scene + 0x5BD) != 0 && kind == read_i32(scene + 0x5A4) {
+        if slot_info(1).active() != 0 && kind == slot_info(1).kind() {
             return;
         }
-        if read_u8(scene + 0x7F9) != 0 && kind == read_i32(scene + 0x7E0) {
+        if slot_info(2).active() != 0 && kind == slot_info(2).kind() {
             return;
         }
-        if read_u8(scene + 0xA35) != 0 && kind == read_i32(scene + 0xA1C) {
+        if slot_info(3).active() != 0 && kind == slot_info(3).kind() {
             return;
         }
     }
     let actor_base = read_u32(W62_ACTOR_TABLE) as usize;
-    if kind == 1 && read_u8(actor_base + slot as usize + 0xB56) != 0 {
+    if kind == 1 && read_u8(actor_base + DInfo::OFFSET_UNK_B56 + slot as usize) != 0 {
         return;
     }
     if scene == 0 {
         return;
     }
-    if read_u8(actor_base + slot as usize * 0x16 + kind as usize + 0xAFE) != 0 {
+    if read_u8(actor_base + DInfo::OFFSET_UNK_AFE + slot as usize * 0x16 + kind as usize) != 0 {
         return;
     }
-    let record = scene + slot as usize * 0x23C;
-    if read_u8(record + 0x381) == 0 {
+    let record = slot_info(slot as usize);
+    if record.active() == 0 {
         platform::call3(0x8015_71A0, scene as u32, slot as u32, kind as u32);
         return;
     }
-    if kind != read_i32(record + 0x368) {
+    if kind != record.kind() {
         return;
     }
-    write_u32(record + 0x36C, read_u32(record + 0x370));
-    write_u32(record + 0x37C, 0);
+    record.set_unk_224(record.unk_228());
+    record.set_unk_234(0);
 }
 
 // ---------------------------------------------------------------------------
@@ -786,7 +795,7 @@ pub unsafe fn fn_800b3a30() {
         }
     }
     let state = platform::call1(0x8010_9340, 0) as usize;
-    if read_i32(state + 0x1D0) == 2 {
+    if DHbmManage::at(state).state() == 2 {
         flags |= 8;
     }
     // observed: the export re-reads the word after 0x8006A830, which may
@@ -929,7 +938,7 @@ pub unsafe fn fn_800b3e50(param_1: u32, param_2: u32) {
         if index >= limit {
             break;
         }
-        let mut object = read_u32(owner as usize + 4);
+        let mut object = Bmdl::at(owner as usize).scn_obj();
         let mut matched = false;
         if object != 0 {
             write_u32(base, W62_EFFECT_TYPE as u32);
@@ -997,7 +1006,7 @@ pub unsafe fn fn_800b3f50(param_1: u32, param_2: u32) {
         if index >= limit {
             break;
         }
-        let mut object = read_u32(owner as usize + 4);
+        let mut object = Bmdl::at(owner as usize).scn_obj();
         let mut matched = false;
         if object != 0 {
             write_u32(base, W62_EFFECT_TYPE as u32);
@@ -1067,7 +1076,7 @@ pub unsafe fn fn_800b4050(param_1: u32, param_2: u32) {
         if index >= limit {
             break;
         }
-        let mut object = read_u32(owner as usize + 4);
+        let mut object = Bmdl::at(owner as usize).scn_obj();
         let mut matched = false;
         if object != 0 {
             write_u32(base, W62_EFFECT_TYPE as u32);
@@ -1139,7 +1148,7 @@ pub unsafe fn fn_800b4170(param_1: u32, param_2: u32) {
         if index >= limit {
             break;
         }
-        let mut object = read_u32(owner as usize + 4);
+        let mut object = Bmdl::at(owner as usize).scn_obj();
         let mut matched = false;
         if object != 0 {
             write_u32(base, W62_EFFECT_TYPE as u32);
@@ -1209,7 +1218,7 @@ pub unsafe fn fn_800b42b0(param_1: u32, param_2: u32) {
         if index >= limit {
             break;
         }
-        let mut object = read_u32(owner as usize + 4);
+        let mut object = Bmdl::at(owner as usize).scn_obj();
         let mut matched = false;
         if object != 0 {
             write_u32(base, W62_EFFECT_TYPE as u32);
@@ -1297,12 +1306,12 @@ pub unsafe fn fn_800b4540() {
     if event == 0 {
         return;
     }
-    let event = event as usize;
-    if read_u8(event + 0x279) == 0 || read_u8(event + 0x27A) == 0 {
+    let actor = DProfile2b9::at(event as usize);
+    if actor.unk_279() == 0 || actor.armed() == 0 {
         return;
     }
     platform::call0(0x801F_38F0);
-    write_u8(event + 0x27A, 0);
+    actor.set_armed(0);
 }
 
 // ---------------------------------------------------------------------------
@@ -1339,11 +1348,11 @@ pub unsafe fn fn_800b45a0() {
     if event == 0 {
         return;
     }
-    let event = event as usize;
-    if read_u8(event + 0x279) == 0 || read_u8(event + 0x27A) == 0 {
+    let actor = DProfile2b9::at(event as usize);
+    if actor.unk_279() == 0 || actor.armed() == 0 {
         return;
     }
-    write_u8(event + 0x27B, 1);
+    actor.set_completed(1);
 }
 
 // ---------------------------------------------------------------------------
@@ -1629,14 +1638,17 @@ pub unsafe fn fn_800b3c50(this: usize, index: u32) {
     let getter = read_u32(vtable + 0x78) as usize;
     let record = platform::call2(getter, this as u32, 0) as usize;
     let base = index as usize * 4;
-    write_u16(record + 0x10, read_u8(W75_COLOR_TABLE_A + base) as u16);
-    write_u16(record + 0x12, read_u8(W75_COLOR_TABLE_A + base + 1) as u16);
-    write_u16(record + 0x14, read_u8(W75_COLOR_TABLE_A + base + 2) as u16);
-    write_u16(record + 0x16, read_u8(W75_COLOR_TABLE_A + base + 3) as u16);
-    write_u16(record + 0x18, read_u8(W75_COLOR_TABLE_B + base) as u16);
-    write_u16(record + 0x1a, read_u8(W75_COLOR_TABLE_B + base + 1) as u16);
-    write_u16(record + 0x1c, read_u8(W75_COLOR_TABLE_B + base + 2) as u16);
-    write_u16(record + 0x1e, read_u8(W75_COLOR_TABLE_B + base + 3) as u16);
+    let material = LytMaterial::at(record);
+    let color_0 = material.tev_color_0_addr() as usize;
+    let color_1 = material.tev_color_1_addr() as usize;
+    write_u16(color_0, read_u8(W75_COLOR_TABLE_A + base) as u16);
+    write_u16(color_0 + 2, read_u8(W75_COLOR_TABLE_A + base + 1) as u16);
+    write_u16(color_0 + 4, read_u8(W75_COLOR_TABLE_A + base + 2) as u16);
+    write_u16(color_0 + 6, read_u8(W75_COLOR_TABLE_A + base + 3) as u16);
+    write_u16(color_1, read_u8(W75_COLOR_TABLE_B + base) as u16);
+    write_u16(color_1 + 2, read_u8(W75_COLOR_TABLE_B + base + 1) as u16);
+    write_u16(color_1 + 4, read_u8(W75_COLOR_TABLE_B + base + 2) as u16);
+    write_u16(color_1 + 6, read_u8(W75_COLOR_TABLE_B + base + 3) as u16);
 }
 
 // ---------------------------------------------------------------------------
@@ -1821,7 +1833,7 @@ pub unsafe fn fn_800b50f0(out: usize) {
 /// # Confidence
 /// high - both loops, the base and the two calls are literal.
 pub unsafe fn fn_800b5400() {
-    let flags = read_u32(G_WORLD_STATE) as usize + 0x20;
+    let flags = DSaveMng::at(read_u32(G_WORLD_STATE) as usize).header().addr as usize;
     let mut all = true;
     let mut index = 0u32;
     while index < 8 {
@@ -1974,19 +1986,20 @@ pub unsafe fn fn_800b54c0(bytes: usize, len: i32) {
 /// the float argument of `0x80082240`, so the sum is passed there by inference.
 pub unsafe fn fn_800b55f0(point: usize, rect: usize) -> u32 {
     let scene = read_u32(G_BG_SCENE) as usize;
+    let camera = DBgParameter::at(scene);
     let sum_x = (read_f32(point) + read_f32(rect)) - read_f32(rect + 8);
     // observed: `0x80082240` receives the raw point x (`f1` is still the
     // `lfs` of `point`), not the summed coordinate.
     let x = sum_x - bg_scene_wrap_x(read_f32(point), scene);
     let z = (read_f32(rect + 0xc) + (read_f32(point + 4) + read_f32(rect + 4)))
-        - read_f32(scene + 0x3c);
+        - camera.y();
     if x + read_f32(W94_F_SPRITE_MARGIN) * read_f32(rect + 8) < read_f32(W94_F_SCREEN_X)
-        || read_f32(scene + 0x40) < x
+        || camera.width() < x
     {
         return 1;
     }
     if read_f32(W94_F_SCREEN_X) < z - read_f32(W94_F_SPRITE_MARGIN) * read_f32(rect + 0xc)
-        || z < -read_f32(scene + 0x44)
+        || z < -camera.height()
     {
         return 1;
     }
@@ -2032,15 +2045,17 @@ pub unsafe fn fn_800b37e0(point: usize, mode: i32) {
     let wide = call0_ret(0x801D_D1D0) as u8;
     let (scale_x, scale_y) = if wide == 0 {
         let y = if mode == 0 {
-            let display = read_u32(W94_G_DISPLAY_INFO) as usize;
-            read_u16(display + 6) as f32 / read_f32(W94_F_ASPECT_B)
+            // The render mode is one level down: `lwz r3,-0x5200(r13); lwz r3,0(r3)`.
+            let display = read_u32(read_u32(W94_G_DISPLAY_INFO) as usize) as usize;
+            GXRenderModeObj::at(display).efb_height() as f32 / read_f32(W94_F_ASPECT_B)
         } else {
             read_f32(W94_F_6AF0) / read_f32(W94_F_ASPECT_B)
         };
         (read_f32(W94_F_6AF8) / read_f32(W94_F_ASPECT_A), y)
     } else {
-        let display = read_u32(W94_G_DISPLAY_INFO) as usize;
-        let y = read_u16(display + 6) as f32 / read_f32(W94_F_ASPECT_D);
+        // The render mode is one level down: `lwz r3,-0x5200(r13); lwz r3,0(r3)`.
+        let display = read_u32(read_u32(W94_G_DISPLAY_INFO) as usize) as usize;
+        let y = GXRenderModeObj::at(display).efb_height() as f32 / read_f32(W94_F_ASPECT_D);
         (read_f32(W94_F_6AF8) / read_f32(W94_F_ASPECT_C), y)
     };
     write_f32(point, read_f32(point) / scale_x);
@@ -2277,10 +2292,11 @@ pub unsafe fn fn_800b2f00() {
 /// inferred from the `+0x10` loaded flag and the two constants.
 pub unsafe fn fn_800b53a0(index: i32) -> u32 {
     let manager = read_u32(W100_G_SLOT_TABLE) as usize;
-    let slot = read_u32(manager + index as usize * 4 + 4) as usize;
+    let slot =
+        read_u32(manager + DRemoconMng::OFFSET_CONNECTS + index as usize * 4) as usize;
     let record = read_u32(W100_SLOT_RECORDS + index as usize * 4) as usize;
     let vtable = read_u32(record) as usize;
-    let priority = if read_u32(slot + 0x10) == 0 { 0x200 } else { 0x600 };
+    let priority = if DRemoconMngDConnect::at(slot).unk_10() == 0 { 0x200 } else { 0x600 };
     platform::call2(read_u32(vtable + 0x20) as usize, record as u32, priority)
 }
 
@@ -2367,15 +2383,17 @@ pub unsafe fn fn_800b3000(first: f64, second: f64, out: usize, angle: i16) {
 /// the role of `0x801DD1D0` are the same as in [`fn_800b37e0`].
 pub unsafe fn fn_800b33d0(point: usize) {
     let owner = read_u32(W104_G_SCREEN_OWNER) as usize;
-    let scale_x = read_f32(owner + 0x40) / read_f32(W94_F_6AF8);
+    let camera = DBgParameter::at(owner);
+    let scale_x = camera.width() / read_f32(W94_F_6AF8);
     write_f32(point, (read_f32(point) as f64 - fn_800b30c0()) as f32);
     write_f32(point + 4, (read_f32(point + 4) as f64 - fn_800b30e0()) as f32);
     let wide = call0_ret(0x801D_D1D0) as u8;
-    let display = read_u32(W94_G_DISPLAY_INFO) as usize;
+    // The render mode is one level down: `lwz r3,-0x5200(r13); lwz r3,0(r3)`.
+    let display = read_u32(read_u32(W94_G_DISPLAY_INFO) as usize) as usize;
     let scale_y = if wide == 0 {
-        read_f32(owner + 0x44) / (read_f32(W104_F_6AF4) * read_u16(display + 4) as f32)
+        camera.height() / (read_f32(W104_F_6AF4) * GXRenderModeObj::at(display).fb_width() as f32)
     } else {
-        read_f32(owner + 0x44) / read_u16(display + 6) as f32
+        camera.height() / GXRenderModeObj::at(display).efb_height() as f32
     };
     write_f32(point, read_f32(point) / scale_x);
     write_f32(point + 4, read_f32(point + 4) / scale_y);

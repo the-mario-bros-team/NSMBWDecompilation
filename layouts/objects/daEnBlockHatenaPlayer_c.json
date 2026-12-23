@@ -1,0 +1,90 @@
+{
+  "name": "daEnBlockHatenaPlayer_c",
+  "base": "daEnBlockMain_c",
+  "size": 1800,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1396,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_574"
+    },
+    {
+      "offset": 1400,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_578"
+    },
+    {
+      "offset": 1404,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_57c"
+    },
+    {
+      "offset": 1540,
+      "size": 4,
+      "type": "u32",
+      "name": "flags",
+      "note": "fn_80a20d60 tests bit 0x200 and clears bit 0x100 or 0x200 of the word at this+0x604"
+    },
+    {
+      "offset": 1696,
+      "size": 2,
+      "type": "u16",
+      "name": "state_timer",
+      "note": "fn_80a20d60 stores 0x32 at this+0x6A0 on entry into state 3"
+    },
+    {
+      "offset": 1724,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6bc"
+    },
+    {
+      "offset": 1728,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6c0"
+    },
+    {
+      "offset": 1748,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6d4"
+    },
+    {
+      "offset": 1752,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6d8"
+    },
+    {
+      "offset": 1756,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6dc"
+    },
+    {
+      "offset": 1784,
+      "size": 4,
+      "type": "u32",
+      "name": "carrier",
+      "note": "fn_80a20bd0 spawns when it is 0 and otherwise follows it through 0x80022080; fn_80a20e70 calls 0x80A20900 when it is non-zero"
+    },
+    {
+      "offset": 1788,
+      "size": 4,
+      "type": "u32",
+      "name": "state",
+      "note": "fn_80a20e70 skips its body when it equals 3; fn_80a20d60 checks it against 2 and writes 3 on entry"
+    },
+    {
+      "offset": 1792,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_700"
+    }
+  ]
+}

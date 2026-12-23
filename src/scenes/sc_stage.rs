@@ -10,6 +10,7 @@ pub use from_bases::*;
 /// The functions that came from `src/game/bases.rs`.
 mod from_bases {
     use crate::game::bases::*;
+    use crate::game::layouts::{DCdFile, DInfo, DScStage, DScene, FBase, GXRenderModeObj};
 
 
 /// Releases an element array when it is non-empty.
@@ -207,12 +208,12 @@ pub unsafe fn fn_807b77e0(this: usize) -> u32 {
 /// the image, so they are modelled as `call0`.
 pub unsafe fn fn_807b7f30(this: usize) {
     let world = platform::read_u32(0x8042_A1C8) as usize;
-    let x = platform::read_u8(world + 0x120C);
-    let y = platform::read_u8(world + 0x120D);
+    let x = DScStage::at(world).unk_120c();
+    let y = DScStage::at(world).unk_120d();
 
     if platform::read_u32(0x8031_5B98) == 0 {
         let screen = platform::read_u32(0x8042_9F7C) as usize;
-        platform::write_u32(screen + 0x60, 1);
+        DInfo::at(screen).set_unk_60(1);
 
         let count = call0_ret(0x8005_FFB0);
         let one_lane = count.wrapping_sub(1).leading_zeros() >> 5 != 0;
@@ -309,20 +310,20 @@ pub unsafe fn fn_807b7d60() {
     // observed: field-by-field template copy; the five bytes at `+0x18..+0x1C`
     // are stored as bytes, so `+0x25..+0x27` of the screen object are left
     // untouched and this is not a plain 0x30-byte block move.
-    platform::write_u32(screen + 0x0C, platform::read_u32(src + 0x04));
-    platform::write_u32(screen + 0x10, platform::read_u32(src + 0x08));
-    platform::write_u32(screen + 0x14, platform::read_u32(src + 0x0C));
-    platform::write_u32(screen + 0x18, platform::read_u32(src + 0x10));
-    platform::write_u32(screen + 0x1C, platform::read_u32(src + 0x14));
+    DInfo::at(screen).set_unk_c(platform::read_u32(src + 0x04));
+    DInfo::at(screen).set_unk_10(platform::read_u32(src + 0x08));
+    DInfo::at(screen).set_unk_14(platform::read_u32(src + 0x0C));
+    DInfo::at(screen).set_unk_18(platform::read_u32(src + 0x10));
+    DInfo::at(screen).set_unk_1c(platform::read_u32(src + 0x14));
     for i in 0..5usize {
         platform::write_u8(screen + 0x20 + i, platform::read_u8(src + 0x18 + i));
     }
-    platform::write_u32(screen + 0x28, platform::read_u32(src + 0x20));
-    platform::write_u32(screen + 0x2C, platform::read_u32(src + 0x24));
-    platform::write_u32(screen + 0x30, platform::read_u32(src + 0x28));
-    platform::write_u32(screen + 0x34, platform::read_u32(src + 0x2C));
-    platform::write_u32(screen + 0x38, platform::read_u32(src + 0x30));
-    platform::write_u8(screen + 0x380, platform::read_u8(src + 0x34));
+    DInfo::at(screen).set_unk_28(platform::read_u32(src + 0x20));
+    DInfo::at(screen).set_unk_2c(platform::read_u32(src + 0x24));
+    DInfo::at(screen).set_unk_30(platform::read_u32(src + 0x28));
+    DInfo::at(screen).set_unk_34(platform::read_u32(src + 0x2C));
+    DInfo::at(screen).set_unk_38(platform::read_u32(src + 0x30));
+    DInfo::at(screen).set_unk_380(platform::read_u8(src + 0x34));
 
     // observed: slot permutation tables, both indexed by the four words at
     // template `+0x48` and carrying either the running index or the matching
@@ -346,7 +347,7 @@ pub unsafe fn fn_807b7d60() {
     platform::write_u32(0x8042_9CC0, platform::read_u32(src + 0x44));
     platform::write_u8(0x8042_A178, platform::read_u8(0x8042_A179));
     platform::write_u8(0x8042_A180, platform::read_u8(0x8042_A181));
-    platform::write_u8(screen + 0x6C, 0);
+    DInfo::at(screen).set_unk_6c(0);
 }
 
 /// Selects the world-map screen state word from the player's bookmark and row.
@@ -387,6 +388,7 @@ pub unsafe fn fn_807b7d60() {
 /// literal in the raw words and match the already-translated
 /// [`fn_807b84c0`]/[`fn_807b23b0`] usage of the same globals.
 pub unsafe fn fn_807b7540(this: usize) {
+    let stage_view = DScStage::at(this);
     let state = platform::read_i32(0x8042_9010);
     if state != 6 {
         // unknown: 0x800B0DB0 settles/releases the previous scene-screen state.
@@ -401,7 +403,7 @@ pub unsafe fn fn_807b7540(this: usize) {
         return;
     }
 
-    let bookmark = platform::read_u8(this + 0x120D);
+    let bookmark = stage_view.unk_120d();
     let special = bookmark.wrapping_sub(0x15) < 4 || bookmark == 0x25;
 
     if platform::read_u8(0x8042_A21C) != 0 {
@@ -417,7 +419,7 @@ pub unsafe fn fn_807b7540(this: usize) {
     }
 
     let record = platform::read_u32(0x8042_9E98) as usize
-        + platform::read_u8(this + 0x120E) as usize * 0x3B0;
+        + stage_view.unk_120e() as usize * 0x3B0;
     let stage = if platform::read_u32(record + 0x2C) != 0 {
         record
     } else {
@@ -428,7 +430,7 @@ pub unsafe fn fn_807b7540(this: usize) {
         let node = abi_call3!(
             0x8008_E410,
             stage,
-            platform::read_u8(this + 0x120F) as u32,
+            stage_view.unk_120f() as u32,
             0
         ) as usize;
         if node != 0 {
@@ -448,7 +450,7 @@ pub unsafe fn fn_807b7540(this: usize) {
     let node = abi_call2!(
         0x8008_E3D0,
         stage,
-        platform::read_u8(this + 0x1211) as u32
+        stage_view.unk_1211() as u32
     ) as usize;
     let kind = platform::read_u8(node + 0xB);
     // observed: the raw words are `kind < 2 || 6 < kind`, `kind < 0xE ||
@@ -499,15 +501,17 @@ pub unsafe fn fn_807b7540(this: usize) {
 /// `0x80429EA0`, `0x8042A1C8`, `0x8042A1F0`). `0x807B74F0` is the shipped
 /// `bclr` stub and `0x807B7500` the translated callback.
 pub unsafe fn fn_807b73d0(this: usize) -> usize {
+    let stage = DScStage::at(this);
+    let scene_base = DScene::at(this);
     abi_call1!(0x800E_19B0, this);
-    platform::write_u32(this + 0x60, crate::platform::rel(0x8082_05C8));
+    platform::write_u32(this + DScene::OFFSET_VPTR, crate::platform::rel(0x8082_05C8));
 
     abi_call3!(0x8015_F600, this + 0x78, crate::platform::rel(0x8081_FEA8u32), 8);
     platform::write_u32(0x8042_A008, (this + 0x80) as u32);
 
     abi_call1!(0x800D_09A0, this + 0xC4);
     abi_call1!(0x8006_6380, this + 0xE4);
-    platform::write_u32(this + 0x494, 0);
+    stage.set_unk_494(0);
     platform::write_u32(0x8042_9F10, (this + 0x32C) as u32);
     platform::write_u32(0x8042_9DC0, (this + 0x4A4) as u32);
 
@@ -525,11 +529,11 @@ pub unsafe fn fn_807b73d0(this: usize) -> usize {
     abi_call1!(0x800E_74C0, this + 0xF6A);
     platform::write_u32(0x8042_9E18, (this + 0xF6C) as u32);
     platform::write_u32(0x8042_A050, (this + 0xF70) as u32);
-    platform::write_u32(this + 0xF6C, 0);
+    stage.set_unk_f6c(0);
     platform::write_u32(0x8042_9EA0, (this + 0xF74) as u32);
-    platform::write_u32(this + 0x70, (this + 0x78) as u32);
+    scene_base.set_unk_70((this + 0x78) as u32);
     platform::write_u32(0x8042_A1C8, this as u32);
-    platform::write_u32(this + 0x11E4, 0);
+    stage.set_unk_11e4(0);
     platform::write_u32(0x8042_A1F0, 0);
 
     this
@@ -597,8 +601,8 @@ pub unsafe fn fn_807b7b40(this: usize) {
         // observed: `_savegpr` returns the incoming r3 unchanged, so `this` is only
         // needed for the tail calls above.
         let world = platform::read_u32(0x8042_A1C8) as usize;
-        let x = platform::read_u8(world + 0x120C);
-        let y = platform::read_u8(world + 0x120D);
+        let x = DScStage::at(world).unk_120c();
+        let y = DScStage::at(world).unk_120d();
         if x >= 10 || y >= 0x2A {
             return;
         }
@@ -757,9 +761,10 @@ pub unsafe fn fn_807b83b0(this: u32) -> u32 {
 /// address. The `base + 300` test is bit 30 of the `cntlzw`-free expression
 /// (`rlwinm r0,r0,1,31,31`), not the sign bit the wave-147 prose printed.
 pub unsafe fn fn_807b84c0(this: usize) {
-    let stage_index = platform::read_u8(this + 0x120E) as usize;
+    let stage_view = DScStage::at(this);
+    let stage_index = stage_view.unk_120e() as usize;
     let record = platform::read_u32(0x8042_9E98) as usize + stage_index * 0x3B0;
-    let stage = if platform::read_u32(record + 0x2C) != 0 {
+    let stage = if DCdFile::at(record).areas() != 0 {
         record
     } else {
         0
@@ -798,7 +803,7 @@ pub unsafe fn fn_807b84c0(this: usize) {
 
     // observed: `lha` of the stage record's `+0xC` block, `+10`.
     let base = platform::read_u16(platform::read_u32(stage + 0xC) as usize + 10) as i16 as i32;
-    let bookmark = platform::read_u8(this + 0x120D);
+    let bookmark = stage_view.unk_120d();
     let mut frame = base;
     if platform::read_i32(platform::read_u32(0x8042_9F7C) as usize + 0xAF4) < 0
         && (bookmark < 0x20 || bookmark > 0x23)
@@ -934,6 +939,7 @@ pub unsafe fn fn_807b84c0(this: usize) {
 /// `0x80162B00(id, this, 0, 0)` calls issue in the order listed, and id `716` is
 /// stored into the `+0xB0` word of the handler created by id `715`.
 pub unsafe fn fn_807b87f0(this: usize) {
+    let stage = DScStage::at(this);
     let display_mode = platform::read_u32(0x8042_9FC0) as usize;
     abi_call1!(crate::platform::rel(0x807B_8C50), this);
 
@@ -953,7 +959,7 @@ pub unsafe fn fn_807b87f0(this: usize) {
 
     abi_call4!(0x8016_2B00, 17, this, 0, 0);
     let handle_706 = abi_call4!(0x8016_2B00, 706, this, 0, 0);
-    platform::write_u32(this + 0x11E0, handle_706);
+    stage.set_unk_11e0(handle_706);
     platform::call0(0x8005_ECB0);
     platform::call0(0x800C_D1A0);
     abi_call4!(0x8016_2B00, 18, this, 0, 0);
@@ -964,18 +970,18 @@ pub unsafe fn fn_807b87f0(this: usize) {
     abi_call4!(0x8016_2B00, 710, this, 0, 0);
     abi_call4!(0x8016_2B00, 719, this, 0, 0);
     let handle_708 = abi_call4!(0x8016_2B00, 708, this, 0, 0);
-    platform::write_u32(this + 0x11D4, handle_708);
+    stage.set_unk_11d4(handle_708);
     let handle_707 = abi_call4!(0x8016_2B00, 707, this, 0, 0);
-    platform::write_u32(this + 0x11DC, handle_707);
+    stage.set_unk_11dc(handle_707);
     let handle_715 = abi_call4!(0x8016_2B00, 715, this, 0, 0);
-    platform::write_u32(this + 0x11D8, handle_715);
-    let handler = platform::read_u32(this + 0x11D8) as usize;
+    stage.set_unk_11d8(handle_715);
+    let handler = stage.unk_11d8() as usize;
     let member = abi_call4!(0x8016_2B00, 716, this, 0, 0);
     platform::write_u32(handler + 0xB0, member);
     let handle_709 = abi_call4!(0x8016_2B00, 709, this, 0, 0);
     platform::write_u32(0x8042_9FDC, handle_709);
     let handle_703 = abi_call4!(0x8016_2B00, 703, this, 0, 0);
-    platform::write_u32(this + 0x11E4, handle_703);
+    stage.set_unk_11e4(handle_703);
 
     abi_call1!(0x8006_9150, platform::read_u32(0x8042_9D50));
     abi_call1!(0x800E_4830, 1);
@@ -1083,8 +1089,8 @@ pub unsafe fn fn_807b8b90() {
     );
 
     let screen = platform::read_u32(platform::read_u32(0x8042_A480) as usize) as usize;
-    let dim_a = platform::read_u16(screen + 4) as f32;
-    let dim_b = platform::read_u16(screen + 6) as f32;
+    let dim_a = GXRenderModeObj::at(screen).fb_width() as f32;
+    let dim_b = GXRenderModeObj::at(screen).efb_height() as f32;
     let zero = platform::read_f32(crate::platform::rel(0x807D_0808));
 
     call_f32x6_u32(
@@ -1144,25 +1150,27 @@ pub unsafe fn fn_807b8b90() {
 /// the two node bytes are literal; only the dropped `r4` of `0x8008E3D0` had to
 /// be recovered from the register still live at the `bl`.
 pub unsafe fn fn_807b8a90(this: usize) {
+    let stage_view = DScStage::at(this);
+    let fbase = FBase::at(this);
     let bookmark = platform::read_u8(0x8031_5B9D);
-    platform::write_u8(this + 0x120C, platform::read_u8(0x8031_5B9C));
-    platform::write_u8(this + 0x120D, bookmark);
+    stage_view.set_unk_120c(platform::read_u8(0x8031_5B9C));
+    stage_view.set_unk_120d(bookmark);
 
-    let packed = platform::read_u32(this + 4);
+    let packed = fbase.params();
     let mut stage = (packed >> 8) & 0xF;
     let mut row = packed & 0xFF;
     let mut selection = row;
 
     if platform::read_u8(0x8042_A21C) != 0 {
         let save = platform::read_u32(0x8042_9F7C) as usize;
-        if platform::read_i32(save + 0xAF4) >= 0 {
-            stage = platform::read_u8(save + 0x22) as u32;
-            row = platform::read_u8(save + 0x23) as u32;
+        if (DInfo::at(save).unk_af4() as i32) >= 0 {
+            stage = DInfo::at(save).unk_22() as u32;
+            row = DInfo::at(save).unk_23() as u32;
         }
         selection = row;
         if row == 0xFF {
             let record = platform::read_u32(0x8042_9E98) as usize + stage as usize * 0x3B0;
-            let stage_obj = if platform::read_u32(record + 0x2C) != 0 {
+            let stage_obj = if DCdFile::at(record).areas() != 0 {
                 record
             } else {
                 0
@@ -1172,18 +1180,18 @@ pub unsafe fn fn_807b8a90(this: usize) {
         }
     }
 
-    platform::write_u8(this + 0x120E, stage as u8);
-    platform::write_u8(this + 0x1211, selection as u8);
+    stage_view.set_unk_120e(stage as u8);
+    stage_view.set_unk_1211(selection as u8);
 
     let record = platform::read_u32(0x8042_9E98) as usize + stage as usize * 0x3B0;
-    let stage_obj = if platform::read_u32(record + 0x2C) != 0 {
+    let stage_obj = if DCdFile::at(record).areas() != 0 {
         record
     } else {
         0
     };
     let node = abi_call2!(0x8008_E3D0, stage_obj as u32, selection) as usize;
-    platform::write_u8(this + 0x120F, platform::read_u8(node + 0xD));
-    platform::write_u8(this + 0x1210, platform::read_u8(node + 0xE));
+    stage_view.set_unk_120f(platform::read_u8(node + 0xD));
+    stage_view.set_unk_1210(platform::read_u8(node + 0xE));
 }
 
 /// Loads the three scene BRRES name tables for the current course, mounts the
@@ -1235,8 +1243,8 @@ pub unsafe fn fn_807b8cb0(_screen: usize, parent: usize) {
 
     // observed: `lbz 0x120E` selects the 0x3B0-byte stage record, `lbz 0x120F` is
     // the per-stage variant byte.
-    let stage_index = platform::read_u8(course + 0x120E) as usize;
-    let variant = platform::read_u8(course + 0x120F) as u32;
+    let stage_index = DScStage::at(course).unk_120e() as usize;
+    let variant = DScStage::at(course).unk_120f() as u32;
 
     let mut scene = stage_table + stage_index * 0x3B0;
     if platform::read_i32(scene + 0x2C) == 0 {
@@ -1429,6 +1437,7 @@ pub unsafe fn fn_807b6d60(name: usize) {
 /// medium - every record id, store offset and global is literal; `0x807B87F0`
 /// is unclaimed and is called by address.
 pub unsafe fn fn_807b7080(this: usize) -> u32 {
+    let stage = DScStage::at(this);
     platform::call1(crate::platform::rel(0x807B_87F0), this as u32);
 
     let mode = platform::read_u32(0x8042_A204);
@@ -1439,25 +1448,25 @@ pub unsafe fn fn_807b7080(this: usize) -> u32 {
     let primary = abi_call4!(0x8016_2B00, 0x2CD, this, 0, 0);
     platform::write_u32(0x8042_A1F0, primary);
     let handle = abi_call4!(0x8016_2B00, 0x2C0, this, 0, 0);
-    platform::write_u32(this + 0x1204, handle);
+    stage.set_unk_1204(handle);
     platform::write_u32(primary as usize + 0xAC, handle);
-    platform::write_u32(this + 0x11F4, 0);
+    stage.set_unk_11f4(0);
 
     if platform::read_u32(0x8042_A220) == 0 {
-        platform::write_u32(this + 0x11E8, 0);
-        platform::write_u32(this + 0x11EC, 0);
+        stage.set_unk_11e8(0);
+        stage.set_unk_11ec(0);
     } else {
         let value = abi_call4!(0x8016_2B00, 0x2D7, this, 0, 0);
-        platform::write_u32(this + 0x11E8, value);
+        stage.set_unk_11e8(value);
         let value = abi_call4!(0x8016_2B00, 0x2D8, this, 0, 0);
-        platform::write_u32(this + 0x11EC, value);
+        stage.set_unk_11ec(value);
         let value = abi_call4!(0x8016_2B00, 0x2DE, this, 0, 0);
-        platform::write_u32(this + 0x11F4, value);
+        stage.set_unk_11f4(value);
     }
 
     if platform::read_u8(0x8031_5B9D) == 0x28 {
         let record = abi_call4!(0x8016_2B00, 0x2D9, this, 0, 0) as usize;
-        platform::write_u32(this + 0x11F0, record as u32);
+        stage.set_unk_11f0(record as u32);
         let value = abi_call4!(0x8016_2B00, 0x2DA, this, 0, 0);
         platform::write_u32(record + 0xB0, value);
         for index in 0..10usize {
@@ -1468,26 +1477,26 @@ pub unsafe fn fn_807b7080(this: usize) -> u32 {
         platform::write_u32(record + 0xDC, value);
         platform::write_u32(record + 0xE0, handle);
         let value = abi_call4!(0x8016_2B00, 0x2DE, this, 0, 0);
-        platform::write_u32(this + 0x11F4, value);
+        stage.set_unk_11f4(value);
     } else {
-        platform::write_u32(this + 0x11F0, 0);
+        stage.set_unk_11f0(0);
     }
 
     if mode == 4 {
         let value = abi_call4!(0x8016_2B00, 0x2DD, this, 0, 0);
-        platform::write_u32(this + 0x11F8, value);
+        stage.set_unk_11f8(value);
     } else {
-        platform::write_u32(this + 0x11F8, 0);
+        stage.set_unk_11f8(0);
     }
 
     if platform::read_u8(0x8042_A21F) == 0 {
-        platform::write_u32(this + 0x11FC, 0);
-        platform::write_u32(this + 0x1200, 0);
+        stage.set_unk_11fc(0);
+        stage.set_unk_1200(0);
     } else {
         let value = abi_call4!(0x8016_2B00, 0x2E7, this, 0, 0);
-        platform::write_u32(this + 0x11FC, value);
+        stage.set_unk_11fc(value);
         let value = abi_call4!(0x8016_2B00, 0x2E8, this, 0, 0);
-        platform::write_u32(this + 0x1200, value);
+        stage.set_unk_1200(value);
     }
     1
 }

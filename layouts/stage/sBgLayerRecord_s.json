@@ -1,0 +1,49 @@
+{
+  "name": "sBgLayerRecord_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4",
+      "evidence": "address taken in bg_global.rs (sub-object)"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_8",
+      "evidence": "accessed as u32 in bg.rs"
+    },
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_c",
+      "evidence": "accessed as u32 in bg.rs"
+    },
+    {
+      "offset": 52,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_34",
+      "evidence": "address taken in bg_global.rs (sub-object)"
+    },
+    {
+      "offset": 56,
+      "size": 4,
+      "type": "u32",
+      "name": "list_head",
+      "evidence": "u32 tested non-zero in fn_80082ed0 before the node walk"
+    },
+    {
+      "offset": 60,
+      "size": 4,
+      "type": "u32",
+      "name": "first_node",
+      "evidence": "u32 first node of the walk in fn_80082ed0"
+    }
+  ]
+}

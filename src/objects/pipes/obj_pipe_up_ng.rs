@@ -1,102 +1,104 @@
-//! `daObjPipeUpNg_c`: 2 functions.
+//! `daObjPipeUpNg_c : daObjPipeUp_c` - an upward pipe that pulls in the
+//! player who stands on it.
 //!
-//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! [`fn_80718960`] notes the player on the pipe's collision;
+//! [`fn_807189d0`] then moves that player in. REL `d_basesNP`, synthetic base
+//! `0x80600000` (not a runtime address).
 
-#![allow(unused_imports)]
+use crate::game::bases::actor_method0;
+use crate::game::layouts::{DActor, DBaseActor, DaObjPipeBase};
+use crate::platform::{self, GuestLocal};
 
-use crate::game::bases::*;
+/// `dActor_c::kind` values that may use the pipe.
+const KIND_PLAYER: u8 = 1;
+const KIND_YOSHI: u8 = 2;
+/// Offset of the flag word inside the pipe's `dBg_ctr_c` collision.
+const BG_CTR_FLAGS: usize = 0xD8;
+/// Bit of [`BG_CTR_FLAGS`] that must be set before a player is noted.
+const BG_CTR_ON_TOP: u32 = 0x10;
+/// Virtual slot returning a pointer to an actor's player number.
+const ACTOR_VTABLE_PLAYER_NO: usize = 0x6C;
+/// `daPyMng_c::getPlayer(int)`.
+const GET_PLAYER: usize = 0x8005_F900;
+/// `daPlBase_c::setObjDokanIn(dBg_ctr_c*, mVec3_c&, int)`.
+const SET_OBJ_DOKAN_IN: usize = 0x8005_0D40;
+/// REL constant: height above the pipe of its mouth.
+const MOUTH_HEIGHT: usize = 0x807C_CDE0;
+/// Number of players.
+const PLAYER_COUNT: u8 = 4;
 
-
-/// Copies the other actor's "kind" byte into this actor's cached slot.
+/// Collision callback: remembers which player or Yoshi rider is standing on
+/// the pipe.
 ///
 /// # Original
-/// - Ghidra: `FUN_80718960` at `0x8071_8960` (100 bytes; the export truncates
-///   the `bclr` epilogue at 88)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - `0x80718960` (100 bytes), `d_basesNP`
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80718960_FUN_80718960.c`
 ///
 /// # Arguments
-/// * `this` - receiving actor; flag word `+0x5BC`, cached byte `+0x5CD`.
-/// * `other` - source actor; kind byte `+0x38C`, vtable `+0x60`.
-///
-/// # Returns
-/// Nothing.
+/// - `this`: the pipe.
+/// - `other`: the actor on the collision.
 ///
 /// # Side effects
-/// When `other + 0x38C` is 1 or 2 and `this + 0x5BC` has bit `0x10` set, calls
-/// `other`'s virtual slot `0x6C` and stores the first byte of its result at
-/// `this + 0x5CD`.
+/// If `other` is a player or Yoshi and the collision flag is set, calls its
+/// player-number slot and stores the number.
 ///
 /// # Safety
-/// Both objects must be live and `other`'s slot `0x6C` must return a readable
-/// pointer.
+/// Both actors must be live.
 ///
 /// # Confidence
-/// high - the two `cmpli` constants (1, 2), the `rlwinm` mask `27..27`
-/// (`0x10`), slot `0x6C`, and both byte offsets were read from the raw words;
-/// `actor_method0` already models the `+0x60` vtable.
+/// high - the constants, the mask and the offsets are read from the listing.
 pub unsafe fn fn_80718960(this: usize, other: usize) {
-    let kind = platform::read_u8(other + 0x38C);
-    if (kind == 1 || kind == 2) && (platform::read_u32(this + 0x5BC) & 0x10) != 0 {
-        let source = actor_method0(other, 0x6C) as usize;
-        platform::write_u8(this + 0x5CD, platform::read_u8(source));
+    let kind = DActor::at(other).kind();
+    let pipe = DaObjPipeBase::at(this);
+    if (kind == KIND_PLAYER || kind == KIND_YOSHI)
+        && (platform::read_u32(pipe.bg_ctr().addr as usize + BG_CTR_FLAGS) & BG_CTR_ON_TOP) != 0
+    {
+        let player_no = actor_method0(other, ACTOR_VTABLE_PLAYER_NO) as usize;
+        pipe.set_player_no(platform::read_u8(player_no));
     }
 }
 
-/// Attaches one rider slot's position to the object at `+0x4E4`.
-///
-/// When the model's character index (`+0x5CD`) is below `4`, the function
-/// resolves that player through `0x8005F900` and, if a player exists, hands the
-/// player, the receiver at `+0x4E4`, a position triple and the byte at `+0x5CC`
-/// to `0x80050D40`. The position is the actor's `+0xAC/+0xB0/+0xB4` triple with
-/// `+0xB0` raised by `16.0` (`0x807CCDE0`) plus the `+0x5C8` offset.
+/// Moves the noted player into the pipe.
 ///
 /// # Original
-/// - Ghidra: `FUN_807189d0` at `0x807189D0` (136 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - `0x807189D0` (136 bytes), `d_basesNP`
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/807189d0_FUN_807189d0.c`
 ///
 /// # Arguments
-/// * `this` - actor that owns the rider index `+0x5CD`, the attach byte
-///   `+0x5CC`, the height offset `+0x5C8` and the receiver `+0x4E4`.
-///
-/// # Returns
-/// Nothing.
+/// - `this`: the pipe.
 ///
 /// # Side effects
-/// Resolves a player actor and may call `0x80050D40` with a temporary copy of
-/// the raised position; no field of `this` is written.
+/// If a player was noted and still exists, calls
+/// `daPlBase_c::setObjDokanIn` with the pipe's collision, the mouth position
+/// (a temporary in guest memory) and the pipe's direction.
 ///
 /// # Safety
-/// `this` must be live and at least `0x5CE` bytes; the player resolver and
-/// `0x80050D40` must accept the arguments.
+/// `this` must be a live pipe.
 ///
 /// # Confidence
-/// high - the `< 4` guard, both field bytes, the `16.0` constant and the two
-/// calls are read from the raw words. `observed:` the `mr r3,r0` before the
-/// call reloads the zero-extended `+0x5CD` byte from GPR `r0`, which the `lfs`
-/// into `f0` does not clobber; the local triple is forwarded at `r1 + 8`.
+/// high - the guard, the constant and both calls are read from the listing.
 pub unsafe fn fn_807189d0(this: usize) {
-    let character = platform::read_u8(this + 0x5CD);
-    if (character as i32) >= 4 {
+    let pipe = DaObjPipeBase::at(this);
+    let player_no = pipe.player_no();
+    if player_no >= PLAYER_COUNT {
         return;
     }
 
-    let mut position = crate::platform::GuestLocal::new( [
-        platform::read_f32(this + 0xAC),
-        platform::read_f32(this + 0xB0) + platform::read_f32(crate::platform::rel(0x807C_CDE0)) + platform::read_f32(this + 0x5C8),
-        platform::read_f32(this + 0xB4),
+    let pos = DBaseActor::at(this).pos();
+    let mut mouth = GuestLocal::new([
+        pos.x(),
+        pos.y() + platform::read_f32(platform::rel(MOUTH_HEIGHT)) + pipe.length(),
+        pos.z(),
     ]);
 
-    let player = abi_call1!(0x8005_F900, character as u32);
+    let player = platform::call1(GET_PLAYER, player_no as u32);
     if player != 0 {
-        abi_call4!(
-            0x8005_0D40,
+        platform::call4(
+            SET_OBJ_DOKAN_IN,
             player,
-            this + 0x4E4,
-            position.as_mut_ptr() as u32,
-            platform::read_u8(this + 0x5CC) as u32
+            pipe.bg_ctr().addr,
+            mouth.as_mut_ptr() as u32,
+            pipe.dokan_dir() as u32,
         );
     }
 }

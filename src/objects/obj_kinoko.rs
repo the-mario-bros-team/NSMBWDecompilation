@@ -6,6 +6,10 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
+use crate::game::layouts::{DBaseActor};
+use crate::game::layouts::{DaObjKinoko};
+use crate::game::layouts::{DActor, DaObjKinokoSlot};
 
 
 /// Allocates `0x650` bytes and constructs the actor whose vtable is
@@ -38,9 +42,9 @@ pub unsafe fn fn_80711e90() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x650) as usize;
     if object != 0 {
         abi_call1!(0x8006_4110, object);
-        platform::write_u32(object + 0x60, crate::platform::rel(0x8080_6B9C));
+        platform::write_u32(object + DBase::OFFSET_VPTR, crate::platform::rel(0x8080_6B9C));
         abi_call1!(0x8006_9020, object + 0x394);
-        platform::write_u32(object + 0x3B0, 0);
+        DaObjKinoko::at(object).set_unk_3b0(0);
         // unknown: 0x802DC9A0 builds callback tables (stride 0x40 / 0x2C / 0x60).
         abi_call5!(
             0x802D_C9A0,
@@ -201,21 +205,21 @@ pub unsafe fn fn_80712130(owner: usize) -> u32 {
     let mut mask = 0u32;
     let mut slot = owner + 0x504;
     while slot < owner + 0x624 {
-        let mut node = platform::read_u32(slot + 0x10) as usize;
+        let mut node = DaObjKinokoSlot::at(slot as usize).unk_10() as usize;
         while node != 0 {
             let object = platform::read_u32(node + 4) as usize;
-            let kind = platform::read_u8(object + 0x38C);
+            let kind = DActor::at(object).kind();
             if kind == 1 {
                 // observed: the class vtable is read from +0x60 but the receiver
                 // passed to slot +0x6C is the object itself.
-                let vtable = platform::read_u32(object + 0x60) as usize;
+                let vtable = platform::read_u32(object + DBase::OFFSET_VPTR) as usize;
                 let name = abi_call1!(platform::read_u32(vtable + 0x6C) as usize, object) as usize;
                 let index = platform::read_u8(name) as i8 as i32;
                 if (index as u32) < 4 && abi_call1!(0x8013_AAA0, object) == 0 {
                     mask |= 1u32 << index;
                     let rider = abi_call1!(0x8012_DBE0, object) as usize;
                     if rider != 0 {
-                        let vtable = platform::read_u32(rider + 0x60) as usize;
+                        let vtable = platform::read_u32(rider + DBase::OFFSET_VPTR) as usize;
                         let name =
                             abi_call1!(platform::read_u32(vtable + 0x6C) as usize, rider) as usize;
                         let index = platform::read_u8(name) as i8 as i32;
@@ -225,7 +229,7 @@ pub unsafe fn fn_80712130(owner: usize) -> u32 {
                     }
                 }
             } else if kind == 2 {
-                let vtable = platform::read_u32(object + 0x60) as usize;
+                let vtable = platform::read_u32(object + DBase::OFFSET_VPTR) as usize;
                 let name = abi_call1!(platform::read_u32(vtable + 0x6C) as usize, object) as usize;
                 let index = platform::read_u8(name) as i8 as i32;
                 if (index as u32) < 4 {
@@ -266,20 +270,20 @@ pub unsafe fn fn_80712130(owner: usize) -> u32 {
 pub unsafe fn fn_80712610(actor: usize) -> u32 {
     call_f32x3_u32(
         0x801C_0BD0,
-        platform::read_f32(actor + 0xAC),
-        platform::read_f32(actor + 0xB0),
-        platform::read_f32(actor + 0xB4),
-        (actor + 0x7C) as u32,
+        DBaseActor::at(actor).pos().x(),
+        DBaseActor::at(actor).pos().y(),
+        DBaseActor::at(actor).pos().z(),
+        (actor + DBaseActor::OFFSET_MATRIX) as u32,
     );
-    let mut angle = crate::platform::GuestLocal::new( [platform::read_u16(actor + 0x626)]);
-    abi_call2!(0x8016_ECB0, actor + 0x7C, angle.as_mut_ptr() as u32);
-    let mut angle = crate::platform::GuestLocal::new( [platform::read_u16(actor + 0x63A)]);
-    abi_call2!(0x8016_EEF0, actor + 0x7C, angle.as_mut_ptr() as u32);
+    let mut angle = crate::platform::GuestLocal::new( [DaObjKinoko::at(actor).unk_626()]);
+    abi_call2!(0x8016_ECB0, actor + DBaseActor::OFFSET_MATRIX, angle.as_mut_ptr() as u32);
+    let mut angle = crate::platform::GuestLocal::new( [DaObjKinoko::at(actor).unk_63a()]);
+    abi_call2!(0x8016_EEF0, actor + DBaseActor::OFFSET_MATRIX, angle.as_mut_ptr() as u32);
     call_f32_u32x2(
         0x800B_C6B0,
         platform::read_f32(crate::platform::rel(0x807C_CB64)),
         (actor + 0x3B4) as u32,
-        (actor + 0x7C) as u32,
+        (actor + DBaseActor::OFFSET_MATRIX) as u32,
     );
     1
 }
@@ -329,7 +333,7 @@ pub unsafe fn fn_80711f60(this: usize, variant: u32, f1: f32, f2: f32, f3: f32) 
         crate::platform::rel(0x8080_6B90u32),
         crate::platform::rel(0x8080_6B78u32)
     );
-    platform::write_u32(this + 0x3B0, resource);
+    DaObjKinoko::at(this).set_unk_3b0(resource);
 
     let clips = crate::platform::rel(0x807C_CB00usize).wrapping_add(variant as usize * 24);
     call_f32x3_u32x4(
@@ -339,7 +343,7 @@ pub unsafe fn fn_80711f60(this: usize, variant: u32, f1: f32, f2: f32, f3: f32) 
         f3,
         (this + 0x3B4) as u32,
         (this + 0x394) as u32,
-        (this + 0x3B0) as u32,
+        (this + DaObjKinoko::OFFSET_UNK_3B0) as u32,
         clips as u32,
     );
 

@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DaPlBase};
+use crate::game::layouts::{DAcPy, DActorMultiState, FBase};
 use crate::game::stage::*;
 use crate::game::layouts::{DActor, DBaseActor, DEn};
 
@@ -23,6 +25,7 @@ use crate::game::layouts::{DActor, DBaseActor, DEn};
 ///
 /// # Original
 /// - Ghidra: `FUN_80094e80` at `0x80094E80` (556 bytes)
+/// - Symbol: `dEn_c::__ct()`
 /// - Evidence: `work/ghidra/main-gb/export/80094e80_FUN_80094e80.c`
 /// - Removed: the modelled `0x802DCD60`/`0x802DCDAC` calls. They are the
 ///   `_savegpr_22`/`_restgpr_22` compiler helpers (register spill/restore
@@ -50,14 +53,14 @@ pub unsafe fn fn_80094e80(param_1: usize) {
     let this = param_1;
     platform::call1(0x8006_4110, this as u32);
     // First interface sub-object at +0x394.
-    write_u32(this + 0x394, 0x8031_1EB8);
-    write_u32(this + 0x60, 0x8030_EBB8);
-    write_u32(this + 0x398, 0x8031_1F28);
-    write_u32(this + 0x39C, 0x802F_EAF8);
-    write_u32(this + 0x3A0, 0x8031_1F58);
-    write_u32(this + 0x3A4, 0x8031_1F70);
-    write_u32(this + 0x3A8, this as u32);
-    write_u32(this + 0x3AC, 0);
+    write_u32(this + DActorMultiState::OFFSET_STATE_MGR, 0x8031_1EB8);
+    write_u32(this + DEn::OFFSET_VPTR, 0x8030_EBB8);
+    write_u32(this + DActorMultiState::OFFSET_STATE_MGR + 0x4, 0x8031_1F28);
+    write_u32(this + DActorMultiState::OFFSET_STATE_MGR + 0x8, 0x802F_EAF8);
+    write_u32(this + DActorMultiState::OFFSET_STATE_MGR + 0xC, 0x8031_1F58);
+    write_u32(this + DActorMultiState::OFFSET_STATE_MGR + 0x10, 0x8031_1F70);
+    write_u32(this + DActorMultiState::OFFSET_STATE_MGR + 0x14, this as u32);
+    write_u32(this + DActorMultiState::OFFSET_STATE_MGR + 0x18, 0);
     platform::call4(
         0x8015_FC90,
         (this + 0x3B0) as u32,
@@ -66,13 +69,13 @@ pub unsafe fn fn_80094e80(param_1: usize) {
         0x8037_7A04,
     );
     // Second interface sub-object at +0x3D4.
-    write_u32(this + 0x3D4, 0x8031_1F28);
-    write_u32(this + 0x398, 0x8031_1EF8);
-    write_u32(this + 0x3D8, 0x802F_EAF8);
-    write_u32(this + 0x3DC, 0x8031_1F58);
-    write_u32(this + 0x3E0, 0x8031_1F70);
-    write_u32(this + 0x3E4, this as u32);
-    write_u32(this + 0x3E8, 0);
+    write_u32(this + DActorMultiState::OFFSET_STATE_MGR + 0x40, 0x8031_1F28);
+    write_u32(this + DActorMultiState::OFFSET_STATE_MGR + 0x4, 0x8031_1EF8);
+    write_u32(this + DActorMultiState::OFFSET_STATE_MGR + 0x44, 0x802F_EAF8);
+    write_u32(this + DActorMultiState::OFFSET_STATE_MGR + 0x48, 0x8031_1F58);
+    write_u32(this + DActorMultiState::OFFSET_STATE_MGR + 0x4C, 0x8031_1F70);
+    write_u32(this + DActorMultiState::OFFSET_STATE_MGR + 0x50, this as u32);
+    write_u32(this + DActorMultiState::OFFSET_STATE_MGR + 0x54, 0);
     platform::call4(
         0x8015_FC90,
         (this + 0x3EC) as u32,
@@ -83,10 +86,10 @@ pub unsafe fn fn_80094e80(param_1: usize) {
     let scale = read_u32(W69_F_SCALE);
     let zero = read_u32(W69_F_ZERO);
     // Final interface word set and the actor vtable.
-    write_u32(this + 0x3D4, 0x8031_1EF8);
-    write_u32(this + 0x410, (this + 0x398) as u32);
-    write_u32(this + 0x394, 0x8031_1E78);
-    write_u32(this + 0x60, 0x8031_1BE0);
+    write_u32(this + DActorMultiState::OFFSET_STATE_MGR + 0x40, 0x8031_1EF8);
+    write_u32(this + DActorMultiState::OFFSET_STATE_MGR + 0x7C, (this + 0x398) as u32);
+    write_u32(this + DActorMultiState::OFFSET_STATE_MGR, 0x8031_1E78);
+    write_u32(this + DEn::OFFSET_VPTR, 0x8031_1BE0);
     DEn::at(this as usize).set_death_pending(0);
     DEn::at(this as usize).set_unk_438(0);
     DEn::at(this as usize).move_offset().set_x(f32::from_bits(zero));
@@ -104,17 +107,17 @@ pub unsafe fn fn_80094e80(param_1: usize) {
     fn_800b8440(this + 0x484, this as u32);
     DEn::at(this as usize).set_timer_0(0);
     DEn::at(this as usize).set_timer_1(0);
-    write_u32(this + 0x510, 1);
-    write_u32(this + 0x514, 0x8031_1E60);
-    write_u32(this + 0x518, 0);
-    write_u32(this + 0x51C, 0);
-    write_u32(this + 0x520, this as u32);
+    DEn::at(this).set_unk_510(1);
+    DEn::at(this).set_unk_514(0x8031_1E60);
+    DEn::at(this).set_unk_518(0);
+    DEn::at(this).set_unk_51c(0);
+    DEn::at(this).set_unk_520(this as u32);
     // 4-byte holder; the vtable at +0 is the ordinary single-word allocator.
     let holder = platform::call1(0x802B_9210, 4);
     if holder != 0 {
         write_u32(holder as usize, 0x8030_5C50);
     }
-    let previous = read_u32(this + 0x51C) as usize;
+    let previous = DEn::at(this).unk_51c() as usize;
     if previous != 0 {
         let vtable = read_u32(previous) as usize;
         platform::call2(read_u32(vtable + 8) as usize, previous as u32, 1);
@@ -122,7 +125,7 @@ pub unsafe fn fn_80094e80(param_1: usize) {
     let slot_114 = read_u32(W69_W_114);
     let slot_f8 = read_u32(W69_W_F8);
     let zero_alt = read_u32(W69_F_ZERO);
-    write_u32(this + 0x51C, holder);
+    DEn::at(this).set_unk_51c(holder);
     DBaseActor::at(this as usize).set_gravity(f32::from_bits(slot_114));
     DBaseActor::at(this as usize).speed_target().set_x(f32::from_bits(zero_alt));
     DBaseActor::at(this as usize).speed_target().set_y(f32::from_bits(slot_f8));
@@ -132,7 +135,7 @@ pub unsafe fn fn_80094e80(param_1: usize) {
     DEn::at(this as usize).set_saved_fall_speed_limit(f32::from_bits(slot_f8));
     platform::call2(0x8006_46E0, this as u32, 3);
     DActor::at(this as usize).set_exec_stop_mask(8);
-    write_u32(this + 0x4FC, 0);
+    DEn::at(this).set_unk_4fc(0);
     DEn::at(this as usize).set_timer_2(0);
     DEn::at(this as usize).set_timer_3(0);
     DEn::at(this as usize).set_timer_4(0);
@@ -147,6 +150,7 @@ pub unsafe fn fn_80094e80(param_1: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80095130` at `0x80095130` (160 bytes)
+/// - Symbol: `dEn_c::__dt()`
 /// - Evidence: `work/ghidra/main-gb/export/80095130_FUN_80095130.c`
 /// - observed: the `+0x514` vtable store to `&DAT_80311e60`, the release of the
 ///   `+0x51C` holder through vtable slot `+8` with argument `1`, then
@@ -174,8 +178,8 @@ pub unsafe fn fn_80094e80(param_1: usize) {
 /// always-taken path.
 pub unsafe fn fn_80095130(this: usize, size: i32) -> usize {
     if this != 0 {
-        let holder = read_u32(this + 0x51C) as usize;
-        write_u32(this + 0x514, 0x8031_1E60);
+        let holder = DEn::at(this).unk_51c() as usize;
+        DEn::at(this).set_unk_514(0x8031_1E60);
         if holder != 0 {
             let vtable = read_u32(holder) as usize;
             platform::call2(read_u32(vtable + 8) as usize, holder as u32, 1);
@@ -197,6 +201,7 @@ pub unsafe fn fn_80095130(this: usize, size: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_800951d0` at `0x800951D0` (104 bytes)
+/// - Symbol: `dEn_c::postCreate(fBase_c::MAIN_STATE_e)`
 /// - Evidence: `work/ghidra/main-gb/export/800951d0_FUN_800951d0.c`
 /// - observed: `FUN_80097f40();`, then
 ///   `FUN_80075270((double)*(float *)(param_1 + 0xac), (double)*(float *)(param_1 + 0xb0),
@@ -242,6 +247,7 @@ pub unsafe fn fn_800951d0(this: usize, mode: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80095240` at `0x80095240` (572 bytes)
+/// - Symbol: `dEn_c::preExecute()`
 /// - Evidence: `work/ghidra/main-gb/export/80095240_FUN_80095240.c`
 /// - observed: the `0x800643f0` early-out, the `+0x394` interface lookup through
 ///   vtable slot `+0x28` and `+0x14` with descriptor `&DAT_80358004`, the
@@ -271,10 +277,10 @@ pub unsafe fn fn_80095240(this: usize) -> u32 {
     if platform::call1(0x8006_43F0, this as u32) == 0 {
         return 0;
     }
-    if read_u8(this + 0x390) == 0 {
+    if read_u8(this + DActor::OFFSET_UNK_390) == 0 {
         // Interface sub-object at +0x394: vtable slot +0x28 returns the state
         // owner, whose slot +0x14 is looked up with the 0x80358004 descriptor.
-        let interface_vtable = read_u32(this + 0x394) as usize;
+        let interface_vtable = read_u32(this + DActorMultiState::OFFSET_STATE_MGR) as usize;
         let owner = platform::call1(read_u32(interface_vtable + 0x28) as usize, (this + 0x394) as u32);
         let owner_vtable = read_u32(owner as usize) as usize;
         let status = platform::call2(read_u32(owner_vtable + 0x14) as usize, owner, 0x8035_8004);
@@ -299,8 +305,8 @@ pub unsafe fn fn_80095240(this: usize) -> u32 {
         }
     }
     if DEn::at(this as usize).death_pending() == 0 {
-        if read_u8(this + 0x50C) != 0 {
-            write_u8(this + 0x50C, read_u8(this + 0x50C) - 1);
+        if DEn::at(this).unk_50c() != 0 {
+            DEn::at(this).set_unk_50c(DEn::at(this).unk_50c() - 1);
         }
         for offset in [0x500usize, 0x502, 0x504, 0x506, 0x508, 0x50A] {
             let timer = read_u16(this + offset);
@@ -309,7 +315,7 @@ pub unsafe fn fn_80095240(this: usize) -> u32 {
             }
         }
     } else {
-        if read_u8(this + 0x390) == 0 {
+        if read_u8(this + DActor::OFFSET_UNK_390) == 0 {
             DActor::at(this as usize).set_unk_390(true);
             fn_80097e30(this);
             let vtable = read_u32(this + crate::game::layouts::FBase::OFFSET_VPTR) as usize;
@@ -323,7 +329,7 @@ pub unsafe fn fn_80095240(this: usize) -> u32 {
     }
     let vtable = read_u32(this + crate::game::layouts::FBase::OFFSET_VPTR) as usize;
     platform::call1(read_u32(vtable + 0x228) as usize, this as u32);
-    u32::from(read_u8(this + 0xB) == 0)
+    u32::from(read_u8(this + FBase::OFFSET_DELETE_REQUEST) == 0)
 }
 
 // ---------------------------------------------------------------------------
@@ -336,6 +342,7 @@ pub unsafe fn fn_80095240(this: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80095480` at `0x80095480` (32 bytes)
+/// - Symbol: `dEn_c::postExecute(fBase_c::MAIN_STATE_e)`
 /// - Evidence: `work/ghidra/main-gb/export/80095480_FUN_80095480.c`
 /// - observed: `if ((param_2 == 2) && ((*(byte *)(unaff_r13 + -0x5986) & 8) == 0))
 ///   { *(undefined1 *)(param_1 + 0x34a) = 0; }` followed by `FUN_80064490();`.
@@ -371,6 +378,7 @@ pub unsafe fn fn_80095480(this: usize, mode: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_800954a0` at `0x800954A0` (44 bytes)
+/// - Symbol: `dEn_c::preDraw()`
 /// - Evidence: `work/ghidra/main-gb/export/800954a0_FUN_800954a0.c`
 /// - observed: `uVar1 = FUN_80064540(); return (-uVar1 | uVar1) >> 0x1f;`
 ///
@@ -403,6 +411,7 @@ pub unsafe fn fn_800954a0(this: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_800954d0` at `0x800954D0` (80 bytes)
+/// - Symbol: `dEn_c::hitdamageEffect(const mVec3_c&)`
 /// - Evidence: `work/ghidra/main-gb/export/800954d0_FUN_800954d0.c`
 /// - observed: `local_14 = param_2[1]; local_18 = *param_2;
 ///   local_10 = *(undefined4 *)(unaff_r2 + -0x6ea8);` then
@@ -446,6 +455,7 @@ pub unsafe fn fn_800954d0(_arg: u32, point: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80095c20` at `0x80095C20` (92 bytes)
+/// - Symbol: `dEn_c::Normal_VsPlHitCheck(dCc_c*, dCc_c*)`
 /// - Evidence: `work/ghidra/main-gb/export/80095c20_FUN_80095c20.c`
 /// - observed: `uVar2 = *(undefined4 *)(param_3 + 4);` then
 ///   `iVar1 = FUN_800971f0(param_1,uVar2);` and, when it is zero, the virtual
@@ -482,6 +492,7 @@ pub unsafe fn fn_80095c20(this: usize, _mode: u32, event: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80095c80` at `0x80095C80` (92 bytes)
+/// - Symbol: `dEn_c::Normal_VsYoshiHitCheck(dCc_c*, dCc_c*)`
 /// - Evidence: `work/ghidra/main-gb/export/80095c80_FUN_80095c80.c`
 /// - observed: the same `param_3 + 4` load, `FUN_800971f0` guard and
 ///   `+0x220` virtual call as `0x80095C20`.
@@ -516,6 +527,7 @@ pub unsafe fn fn_80095c80(this: usize, _mode: u32, event: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80096240` at `0x80096240` (92 bytes)
+/// - Symbol: `dEn_c::getPl_LRflag(const mVec3_c&)`
 /// - Evidence: `work/ghidra/main-gb/export/80096240_FUN_80096240.c`
 /// - observed: `local_18 = *param_2; local_14 = param_2[1];` then
 ///   `iVar1 = FUN_80064790(local_10,&local_18);` and
@@ -559,6 +571,7 @@ pub unsafe fn fn_80096240(_this: u32, point: usize) -> bool {
 ///
 /// # Original
 /// - Ghidra: `FUN_80096300` at `0x80096300` (40 bytes)
+/// - Symbol: `dEn_c::CeilCheck(float, dCc_c*)`
 /// - Evidence: `work/ghidra/main-gb/export/80096300_FUN_80096300.c`
 /// - observed: `return *(float *)(*(int *)(unaff_r13 + -0x5880) + 0x3c) <
 ///   (float)(param_1 + (double)*(float *)(param_2 + 0x20)) -
@@ -584,7 +597,7 @@ pub unsafe fn fn_80096240(_this: u32, point: usize) -> bool {
 /// emitted in `f32`.
 pub unsafe fn fn_80096300(angle: f32, owner: usize) -> bool {
     let scene = read_u32(G_BG_SCENE) as usize;
-    read_f32(scene + 0x3C) < (angle + read_f32(owner + 0x20)) - read_f32(owner + 0x28)
+    read_f32(scene + 0x3C) < (angle + f32::from_bits(FBase::at(owner).manager().connect_owner())) - f32::from_bits(FBase::at(owner).manager().execute_node().next())
 }
 
 // ---------------------------------------------------------------------------
@@ -595,6 +608,7 @@ pub unsafe fn fn_80096300(angle: f32, owner: usize) -> bool {
 ///
 /// # Original
 /// - Ghidra: `FUN_80096330` at `0x80096330` (116 bytes)
+/// - Symbol: `dEn_c::carry_check(dActor_c*)`
 /// - Evidence: `work/ghidra/main-gb/export/80096330_FUN_80096330.c`
 /// - observed: `iVar1 = FUN_8012e400(param_2,param_1,1);` and, when non-zero,
 ///   `puVar2 = (**(code **)(*(int *)(param_2 + 0x60) + 0x6c))(param_2);`
@@ -619,7 +633,7 @@ pub unsafe fn fn_80096300(angle: f32, owner: usize) -> bool {
 pub unsafe fn fn_80096330(this: usize, other: usize) -> bool {
     let found = platform::call3(0x8012_E400, other as u32, this as u32, 1);
     if found != 0 {
-        let vtable = read_u32(other + 0x60) as usize;
+        let vtable = read_u32(other + DActor::OFFSET_VPTR) as usize;
         let name = platform::call1(read_u32(vtable + 0x6C) as usize, other as u32) as usize;
         DActor::at(this as usize).set_owner_player((read_u8(name)) as i8);
     }
@@ -634,6 +648,7 @@ pub unsafe fn fn_80096330(this: usize, other: usize) -> bool {
 ///
 /// # Original
 /// - Ghidra: `FUN_800967a0` at `0x800967A0` (76 bytes)
+/// - Symbol: `dEn_c::PlayerFumiJump(dActor_c*, float)`
 /// - Evidence: `work/ghidra/main-gb/export/800967a0_FUN_800967a0.c`
 /// - observed: `stwu r1,-0x10` / `mflr r0` / `mr r3,r4` / `li r5,0` /
 ///   `li r6,2` / `lwz r12,r3+0x60` / `lfs f2,r4+0x10C` / `li r4,1` /
@@ -663,10 +678,10 @@ pub unsafe fn fn_80096330(this: usize, other: usize) -> bool {
 /// `_this` is the incoming `r3`, overwritten at once (`mr r3,r4`); it is a
 /// parameter so the adapter takes `other` from `r4`.
 pub unsafe fn fn_800967a0(_this: usize, other: usize, value: f32) {
-    let vtable = read_u32(other + 0x60) as usize;
+    let vtable = read_u32(other + DActor::OFFSET_VPTR) as usize;
     let slot = read_u32(vtable + 0x3FC) as usize;
     let call = crate::platform::guest_fn!(slot, fn(u32, u32, u32, u32, f32, f32) -> u32);
-    call(other as u32, 1, 0, 2, value, read_f32(other + 0x10C));
+    call(other as u32, 1, 0, 2, value, DBaseActor::at(other).forward_speed());
     let state = read_u32(W69_G_EVENT_STATE) as usize;
     write_u32(state + 0x138, 1);
 }
@@ -705,6 +720,8 @@ pub unsafe fn fn_800967a0(_this: usize, other: usize, value: f32) {
 /// # Confidence
 /// high - the 4-byte `b 0x800967F0` is verified in the ELF and the export is
 /// the target body verbatim.
+///
+/// Symbol: `dEn_c::FumiScoreSet(dActor_c*)`
 pub unsafe fn fn_80096700(this: usize, other: usize) {
     fn_800967f0(this, other);
 }
@@ -717,6 +734,7 @@ pub unsafe fn fn_80096700(this: usize, other: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_800967f0` at `0x800967F0` (236 bytes)
+/// - Symbol: `dEn_c::setFumiComboScore(dActor_c*)`
 /// - Evidence: `work/ghidra/main-gb/export/800967f0_FUN_800967f0.c`
 /// - observed: `iVar1 = FUN_8009f5f0(param_2);` guarded by `-1 < iVar1`, then
 ///   `FUN_8006ced0(auStack_28,param_1)`, the `+0xb0` y override with the
@@ -750,12 +768,12 @@ pub unsafe fn fn_800967f0(this: usize, other: usize) {
     let y = DBaseActor::at(this as usize).pos().y() + read_f32(W69_F_SAMPLE_Y);
     point[1] = y.to_bits();
     let owner = read_u32(W69_G_NOTICE_OWNER);
-    let vtable = read_u32(other + 0x60) as usize;
+    let vtable = read_u32(other + DActor::OFFSET_VPTR) as usize;
     let kind = platform::call1(read_u32(vtable + 0x6C) as usize, other as u32) as usize;
     // `0x80096880` / `0x800968B8` load the byte with `lwz`+`extsb`, so the
     // argument is a sign-extended `s8`.
     let kind = read_u8(kind) as i8 as i32 as u32;
-    match read_u32(this + 0x510) {
+    match DEn::at(this).unk_510() {
         1 => {
             platform::call5(
                 0x800E_1F80,
@@ -787,6 +805,7 @@ pub unsafe fn fn_800967f0(this: usize, other: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80096ca0` at `0x80096CA0` (84 bytes)
+/// - Symbol: `dEn_c::fumistepSE(dActor_c*)`
 /// - Evidence: `work/ghidra/main-gb/export/80096ca0_FUN_80096ca0.c`
 /// - observed: `FUN_8006ced0(auStack_20,param_1);`,
 ///   `uVar1 = *(undefined4 *)(unaff_r13 + -0x5924);`,
@@ -830,6 +849,7 @@ pub unsafe fn fn_80096ca0(source: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80096d00` at `0x80096D00` (84 bytes)
+/// - Symbol: `dEn_c::yoshifumistepSE(dActor_c*)`
 /// - Evidence: `work/ghidra/main-gb/export/80096d00_FUN_80096d00.c`
 /// - observed: byte-identical to `0x80096CA0` except for the event id `0x161`.
 ///
@@ -868,6 +888,7 @@ pub unsafe fn fn_80096d00(source: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80096e60` at `0x80096E60` (248 bytes)
+/// - Symbol: `dEn_c::EnBgCheck()`
 /// - Evidence: `work/ghidra/main-gb/export/80096e60_FUN_80096e60.c`
 /// - observed: `uVar1 = FUN_80096f60();`, the `+0xEC` zero store when it is
 ///   non-zero, `FUN_8006ef40(param_1 + 0x1ec,uVar1)` for bit `2`,
@@ -905,17 +926,17 @@ pub unsafe fn fn_80096e60(this: usize) -> u8 {
     if side != 0 {
         flags |= 4;
     }
-    let status = read_u32(this + 0x274);
-    if status & 0x8000 != 0 && status & 3 != 0 && read_u32(this + 0x23C) != 0 {
+    let status = DActor::at(this).bc().unk_88();
+    if status & 0x8000 != 0 && status & 3 != 0 && DActor::at(this).bc().unk_50() != 0 {
         let hit = platform::call4(
             0x800D_9A30,
-            read_u32(this + 0x23C),
+            DActor::at(this).bc().unk_50(),
             (near | side | ground) & 0x001F_6000,
             u32::from(read_f32(W69_F_ZERO) < DBaseActor::at(this as usize).speed().y()),
             0,
         );
         if hit == 0 {
-            write_u32(this + 0x274, read_u32(this + 0x274) & 0xFFFF_7FFF);
+            DActor::at(this).bc().set_unk_88(DActor::at(this).bc().unk_88() & 0xFFFF_7FFF);
         }
     }
     flags
@@ -929,6 +950,7 @@ pub unsafe fn fn_80096e60(this: usize) -> u8 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80096f60` at `0x80096F60` (236 bytes)
+/// - Symbol: `dEn_c::EnBgCheckFoot()`
 /// - Evidence: `work/ghidra/main-gb/export/80096f60_FUN_80096f60.c`
 /// - observed: the `+0x1F4` null test that clears `+0x44C..+0x454`, the
 ///   `FUN_80072bc0(+0x1EC)` return value, the two `+0x45C`/`+0x45E` clears, the
@@ -951,7 +973,7 @@ pub unsafe fn fn_80096e60(this: usize) -> u8 {
 /// # Confidence
 /// high - every branch, offset and store is literal.
 pub unsafe fn fn_80096f60(this: usize) -> u32 {
-    if read_u32(this + 0x1F4) == 0 {
+    if DActor::at(this).bc().unk_8() == 0 {
         let zero = read_u32(W69_F_ZERO);
         DEn::at(this as usize).unk_44c().set_x(f32::from_bits(zero));
         DEn::at(this as usize).unk_44c().set_y(f32::from_bits(zero));
@@ -974,9 +996,9 @@ pub unsafe fn fn_80096f60(this: usize) -> u32 {
         if state == 1 {
             DEn::at(this as usize).set_unk_45e(true);
         }
-        DEn::at(this as usize).move_offset().set_x(f32::from_bits(read_u32(this + 0x20C)));
-        DEn::at(this as usize).move_offset().set_y(f32::from_bits(read_u32(this + 0x210)));
-        DEn::at(this as usize).move_offset().set_z(f32::from_bits(read_u32(this + 0x214)));
+        DEn::at(this as usize).move_offset().set_x(DActor::at(this).bc().unk_20());
+        DEn::at(this as usize).move_offset().set_y(DActor::at(this).bc().unk_24());
+        DEn::at(this as usize).move_offset().set_z(DActor::at(this).bc().unk_28());
         let zero = read_u32(W69_F_ZERO);
         DEn::at(this as usize).unk_44c().set_x(f32::from_bits(zero));
         DEn::at(this as usize).unk_44c().set_y(f32::from_bits(zero));
@@ -993,6 +1015,7 @@ pub unsafe fn fn_80096f60(this: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80097050` at `0x80097050` (276 bytes)
+/// - Symbol: `dEn_c::EnBgCheckWall()`
 /// - Evidence: `work/ghidra/main-gb/export/80097050_FUN_80097050.c`
 /// - observed: the `+0x1FC` null test, the `+0xAC - +0x238 < 0.0f` side pick,
 ///   the two `CONCAT44(0x43300000, ...) - *(double *)(r2 - 0x6e90)` conversions of
@@ -1017,11 +1040,11 @@ pub unsafe fn fn_80096f60(this: usize) -> u32 {
 /// `CONCAT44`/`0x43300000` integer→float idiom and from the `0x8042C1A0`
 /// direction table used elsewhere.
 pub unsafe fn fn_80097050(this: usize) -> u32 {
-    if read_u32(this + 0x1FC) == 0 {
+    if DActor::at(this).bc().unk_10() == 0 {
         return 0;
     }
     let mut probe = crate::platform::GuestLocal::new( [0.0f32]);
-    let mut side = (DBaseActor::at(this as usize).pos().x() - read_f32(this + 0x238) < read_f32(W69_F_ZERO))
+    let mut side = (DBaseActor::at(this as usize).pos().x() - DActor::at(this).bc().unk_4c() < read_f32(W69_F_ZERO))
         as usize;
     probe[0] = (read_u8(W69_SIDE_TABLE + side) as i8) as f32;
     let first = platform::call2(
@@ -1045,7 +1068,7 @@ pub unsafe fn fn_80097050(this: usize) -> u32 {
             probe.as_mut_ptr() as u32,
         );
     }
-    write_u32(this + 0x274, read_u32(this + 0x274) | first | second);
+    DActor::at(this).bc().set_unk_88(DActor::at(this).bc().unk_88() | first | second);
     first
 }
 
@@ -1057,6 +1080,7 @@ pub unsafe fn fn_80097050(this: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_800971f0` at `0x800971F0` (92 bytes)
+/// - Symbol: `dEn_c::LineBoundaryCheck(dActor_c*)`
 /// - Evidence: `work/ghidra/main-gb/export/800971f0_FUN_800971f0.c`
 /// - observed: `(*(float *)(param_2 + 0xb4) <= 0.0f) ||
 ///   (*(char *)(param_1 + 0x391) != '\x01')`, then the two `return 0` re-tests,
@@ -1080,8 +1104,8 @@ pub unsafe fn fn_80097050(this: usize) -> u32 {
 /// inferred from the surrounding update.
 pub unsafe fn fn_800971f0(this: usize, other: usize) -> u32 {
     let zero = read_f32(W69_F_ZERO);
-    let height = read_f32(other + 0xB4);
-    let mode = read_u8(this + 0x391);
+    let height = DBaseActor::at(other).pos().z();
+    let mode = read_u8(this + DActor::OFFSET_UNK_391);
     if height <= zero || mode != 1 {
         if zero <= height {
             return 0;
@@ -1090,7 +1114,7 @@ pub unsafe fn fn_800971f0(this: usize, other: usize) -> u32 {
             return 0;
         }
     }
-    let flags = read_u32(other + 0x10D8);
+    let flags = DaPlBase::at(other).flags_10d8();
     if flags & 0x0008_0000 == 0 && flags & 0x0010_0000 == 0 {
         return 0;
     }
@@ -1105,6 +1129,7 @@ pub unsafe fn fn_800971f0(this: usize, other: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80097df0` at `0x80097DF0` (52 bytes)
+/// - Symbol: `dEn_c::calcEatInScale(dActor_c*)`
 /// - Evidence: `work/ghidra/main-gb/export/80097df0_FUN_80097df0.c`
 /// - observed: `FUN_80065a40();` then `*(undefined4 *)(param_1 + 0x478) = 0;`
 ///
@@ -1134,6 +1159,7 @@ pub unsafe fn fn_80097df0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80097e30` at `0x80097E30` (24 bytes)
+/// - Symbol: `dEn_c::setNicePoint_Death()`
 /// - Evidence: `work/ghidra/main-gb/export/80097e30_FUN_80097e30.c`
 /// - observed: `if (3 < *(byte *)(param_1 + 0x431)) { return; }` then
 ///   `FUN_800cea20(*(undefined4 *)(unaff_r13 + -0x56d0),
@@ -1168,6 +1194,7 @@ pub unsafe fn fn_80097e30(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80097e50` at `0x80097E50` (76 bytes)
+/// - Symbol: `dEn_c::fireballInvalid(dCc_c*, dCc_c*)`
 /// - Evidence: `work/ghidra/main-gb/export/80097e50_FUN_80097e50.c`
 /// - observed: `uVar1 = *(undefined4 *)(unaff_r13 + -0x5920);`,
 ///   `FUN_8006a4b0(auStack_18,*(int *)(param_3 + 4) + 0xac);` and
@@ -1205,6 +1232,7 @@ pub unsafe fn fn_80097e50(_a: u32, _b: u32, event: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80097f40` at `0x80097F40` (32 bytes)
+/// - Symbol: `dEn_c::boyonInit()`
 /// - Evidence: `work/ghidra/main-gb/export/80097f40_FUN_80097f40.c`
 /// - observed: `iVar1 = *(int *)(param_1 + 0x47c);` followed by the three
 ///   copies `param_1 + 0x464/0x468/0x46C = iVar1 + 0xdc/0xe0/0xe4`.
@@ -1222,9 +1250,9 @@ pub unsafe fn fn_80097e50(_a: u32, _b: u32, event: usize) {
 /// high - the offset pair list is literal.
 pub unsafe fn fn_80097f40(this: usize) {
     let owner = DEn::at(this as usize).ice_mng_owner() as usize;
-    DEn::at(this as usize).boyo_scale().set_x(f32::from_bits(read_u32(owner + 0xDC)));
-    DEn::at(this as usize).boyo_scale().set_y(f32::from_bits(read_u32(owner + 0xE0)));
-    DEn::at(this as usize).boyo_scale().set_z(f32::from_bits(read_u32(owner + 0xE4)));
+    DEn::at(this as usize).boyo_scale().set_x(DBaseActor::at(owner).scale().x());
+    DEn::at(this as usize).boyo_scale().set_y(DBaseActor::at(owner).scale().y());
+    DEn::at(this as usize).boyo_scale().set_z(DBaseActor::at(owner).scale().z());
 }
 
 // ---------------------------------------------------------------------------
@@ -1235,6 +1263,7 @@ pub unsafe fn fn_80097f40(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80097700` at `0x80097700` (104 bytes)
+/// - Symbol: `dEn_c::EnWaterFlagCheck(const mVec3_c&)`
 /// - Evidence: `work/ghidra/main-gb/export/80097700_FUN_80097700.c`
 /// - observed: `FUN_80075270((double)*param_2,(double)param_2[1],
 ///   *(undefined1 *)(param_1 + 0x38f),0)`; then
@@ -1284,6 +1313,7 @@ pub unsafe fn fn_80097700(this: usize, point: usize) -> bool {
 ///
 /// # Original
 /// - Ghidra: `FUN_800979b0` at `0x800979B0` (108 bytes)
+/// - Symbol: `dEn_c::PlayerCarryCheck(dActor_c*)`
 /// - Evidence: `work/ghidra/main-gb/export/800979b0_FUN_800979b0.c`
 /// - observed: `iVar2 = 0;` then a `while` over `FUN_8005f900(iVar2)` /
 ///   `FUN_80162d00(*(undefined4 *)(iVar1 + 0x2a78)) != param_1`, the
@@ -1311,7 +1341,7 @@ pub unsafe fn fn_800979b0(owner: usize) -> u32 {
     for index in 0..4u32 {
         let player = platform::call1(0x8005_F900, index);
         if player != 0
-            && platform::call1(0x8016_2D00, read_u32(player as usize + 0x2A78)) == owner as u32
+            && platform::call1(0x8016_2D00, DAcPy::at(player as usize).unk_2a78()) == owner as u32
         {
             return 1;
         }
@@ -1327,6 +1357,7 @@ pub unsafe fn fn_800979b0(owner: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80097c40` at `0x80097C40` (108 bytes)
+/// - Symbol: `dEn_c::setEatTongue(dActor_c*)`
 /// - Evidence: `work/ghidra/main-gb/export/80097c40_FUN_80097c40.c`
 /// - observed: the virtual call at `*(param_1 + 0x60) + 0x98`, the three copies
 ///   `+0xDC/+0xE0/+0xE4` → `+0x370/+0x374/+0x378`, then the virtual call at
@@ -1364,6 +1395,7 @@ pub unsafe fn fn_80097c40(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80097ea0` at `0x80097EA0` (116 bytes)
+/// - Symbol: `dEn_c::iceballInvalid(dCc_c*, dCc_c*)`
 /// - Evidence: `work/ghidra/main-gb/export/80097ea0_FUN_80097ea0.c`
 /// - observed: `iVar1 = *(int *)(param_3 + 4);` (the actor), the manager load
 ///   from `r13 - 0x5920`, `FUN_8006a4b0(auStack_28,iVar1 + 0xac);`,
@@ -1397,8 +1429,8 @@ pub unsafe fn fn_80097ea0(_first: u32, _second: u32, event: usize) {
     platform::call4(0x8019_8C30, manager, 0x269, position.as_mut_ptr() as u32, 0);
     let mut point = crate::platform::GuestLocal::new( [0u32;
  3]);
-    point[0] = read_u32(actor + 0xAC);
-    point[1] = read_u32(actor + 0xB0);
+    point[0] = DBaseActor::at(actor).pos().x().to_bits();
+    point[1] = DBaseActor::at(actor).pos().y().to_bits();
     point[2] = read_u32(W69_W_POINT_Z);
     platform::call1(0x8009_43B0, point.as_mut_ptr() as u32);
 }
@@ -1411,6 +1443,7 @@ pub unsafe fn fn_80097ea0(_first: u32, _second: u32, event: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80097f70` at `0x80097F70` (320 bytes)
+/// - Symbol: `dEn_c::block_hit_init()`
 /// - Evidence: `work/ghidra/main-gb/export/80097f70_FUN_80097f70.c`
 /// - observed: the variant byte `+0x458`, the `+0x6C` virtual call whose result
 ///   is dereferenced for `+0x431`, the three-word point `(+0xAC, +0xB0,
@@ -1484,6 +1517,7 @@ pub unsafe fn fn_80097f70(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_800964a0` at `0x800964A0` (604 bytes)
+/// - Symbol: `dEn_c::Enfumi_check(dCc_c*, dCc_c*, int)`
 /// - Evidence: `work/ghidra/main-gb/export/800964a0_FUN_800964a0.c`
 /// - observed: `iVar1 = FUN_800a29c0(param_1 + 0x514,&local_28,1);`,
 ///   `iVar2 = *(int *)(param_3 + 4);`, `if (iVar1 == 1)` /
@@ -1523,9 +1557,9 @@ pub unsafe fn fn_800964a0(this: usize, request: u32, target: usize, mode: i32) -
         query.as_mut_ptr() as u32,
         1,
     ) as i32;
-    let candidate = read_u32(target + 4);
+    let candidate = FBase::at(target).params();
     if answer == 1 {
-        if read_u8(candidate as usize + 0x38C) == 1 {
+        if DActor::at(candidate as usize).kind() == 1 {
             if mode == 0 {
                 w99_state_slot(this, 0x260, candidate);
                 w99_state_slot(this, 0x264, candidate);
@@ -1570,6 +1604,7 @@ pub unsafe fn fn_800964a0(this: usize, request: u32, target: usize, mode: i32) -
 ///
 /// # Original
 /// - Ghidra: `FUN_80096780` at `0x80096780` (16 bytes)
+/// - Symbol: `dEn_c::SpinFumiJumpSet(dActor_c*)`
 /// - Evidence: `work/ghidra/main-gb/export/80096780_FUN_80096780.c`
 /// - observed: `(**(code **)(*(int *)(param_1 + 0x60) + 0x24c))();` with the
 ///   decompiler note "Treating indirect jump as call".
@@ -1605,6 +1640,7 @@ pub unsafe fn fn_80096780(this: usize, other: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80096790` at `0x80096790` (16 bytes)
+/// - Symbol: `dEn_c::SpinFumiScoreSet(dActor_c*)`
 /// - Evidence: `work/ghidra/main-gb/export/80096790_FUN_80096790.c`
 /// - observed: `(**(code **)(*(int *)(param_1 + 0x60) + 0x250))();` with the
 ///   "Treating indirect jump as call" note.
@@ -1649,6 +1685,7 @@ pub unsafe fn fn_80096790(this: usize, other: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_800955f0` at `0x800955F0` (444 bytes)
+/// - Symbol: `dEn_c::posMove()`
 /// - Evidence: `work/ghidra/main-gb/export/800955f0_FUN_800955f0.c`
 /// - observed: `FUN_80070920(param_1 + 0x1ec, ...)`, the `+0x45C` guard, the two
 ///   `ABS`/trig pairs, the `+0x45D` freeze block with the three `+0x44C..+0x454`
@@ -1728,6 +1765,7 @@ pub unsafe fn fn_800955f0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_800957b0` at `0x800957B0` (212 bytes)
+/// - Symbol: `dEn_c::Bound(float, float, float)`
 /// - Evidence: `work/ghidra/main-gb/export/800957b0_FUN_800957b0.c`
 /// - observed: `iVar4 = FUN_80070cb0(param_4 + 0x1ec);`, the
 ///   `param_2 < *(float *)(r2 - 0x6eb4)` and `ABS(fVar1) < *(float *)(r2 - 0x6e98)`
@@ -1784,6 +1822,7 @@ pub unsafe fn fn_800957b0(min_offset: f64, speed_scale: f64, offset_scale: f64, 
 ///
 /// # Original
 /// - Ghidra: `FUN_800976b0` at `0x800976B0` (76 bytes)
+/// - Symbol: `dEn_c::EnWaterCheck(const mVec3_c&)`
 /// - Evidence: `work/ghidra/main-gb/export/800976b0_FUN_800976b0.c`
 /// - observed: `iVar2 = FUN_80097700();`, the `iVar2 == 0` guard and the two
 ///   `*(undefined4 *)(param_1 + 0xf8)` / `+0x118` stores of the `r2-0x6eac`
@@ -1833,6 +1872,7 @@ pub unsafe fn fn_800976b0(this: usize, point: usize) -> bool {
 ///
 /// # Original
 /// - Ghidra: `FUN_800978c0` at `0x800978C0` (236 bytes)
+/// - Symbol: `dEn_c::Area_XY_check(float, float)`
 /// - Evidence: `work/ghidra/main-gb/export/800978c0_FUN_800978c0.c`
 /// - observed: the `while` over `FUN_8005f900(uVar4)`, the
 ///   `(*(uint *)(r13 + -23000) & 1 << (uVar4 & 0xff)) == 0` test, the
@@ -1862,8 +1902,8 @@ pub unsafe fn fn_800978c0(range_x: f64, range_y: f64, this: usize) -> u32 {
         let active = read_u8(W105_G_ACTIVE_PLAYERS) & (1u8 << (slot & 0xFF)) != 0;
         if player != 0
             && active
-            && range_x > (read_f32(player + 0xAC) - DBaseActor::at(this as usize).pos().x()).abs() as f64
-            && range_y > (read_f32(player + 0xB0) - DBaseActor::at(this as usize).pos().y()).abs() as f64
+            && range_x > (DBaseActor::at(player).pos().x() - DBaseActor::at(this as usize).pos().x()).abs() as f64
+            && range_y > (DBaseActor::at(player).pos().y() - DBaseActor::at(this as usize).pos().y()).abs() as f64
         {
             return 1;
         }
@@ -1888,6 +1928,7 @@ pub unsafe fn fn_800978c0(range_x: f64, range_y: f64, this: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80097a20` at `0x80097A20` (264 bytes)
+/// - Symbol: `dEn_c::calcCarryPos(const mVec3_c&)`
 /// - Evidence: `work/ghidra/main-gb/export/80097a20_FUN_80097a20.c`
 /// - observed: `FUN_8005f900((int)*(char *)(param_2 + 0x38d))`,
 ///   `FUN_80056cf0(uVar2,4)`, `FUN_8012de80(&local_88,uVar2)`,
@@ -1988,6 +2029,7 @@ pub unsafe fn fn_80097a20(out: usize, this: usize, point: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80097250` at `0x80097250` (404 bytes)
+/// - Symbol: `dEn_c::WaterLineProc(const mVec3_c&, float)`
 /// - Evidence: `work/ghidra/main-gb/export/80097250_FUN_80097250.c`
 /// - observed: `local_28 = *(undefined4 *)(r2-0x6eb8);`,
 ///   `iVar1 = FUN_80075270((double)*param_3,(double)param_3[1],
@@ -2082,6 +2124,7 @@ pub unsafe fn fn_80097250(scale: f64, this: usize, point: usize) -> i32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_800a1190` at `0x800A1190` (272 bytes)
+/// - Symbol: `dEn_c::setDeathInfo_SpinFumi(dActor_c*, int)`
 /// - Evidence: `work/ghidra/main-gb/export/800a1190_FUN_800a1190.c`
 /// - observed: `bVar10 = FUN_80064a30((double)(*(float *)(param_1 + 0xac) +
 ///   *(float *)(param_1 + 0xd0)), (double)(*(float *)(param_2 + 0xac) +
@@ -2113,9 +2156,9 @@ pub unsafe fn fn_800a1190(this: usize, other: usize) {
     let variant = call2_f32_u8_A223(
         FN_80064A30_A223,
         DBaseActor::at(this as usize).pos().x() + DBaseActor::at(this as usize).center_offset().x(),
-        read_f32(other + 0xac) + read_f32(other + 0xd0),
+        DBaseActor::at(other).pos().x() + DBaseActor::at(other).center_offset().x(),
     ) as usize;
-    let vtable = read_u32(other + 0x60) as usize;
+    let vtable = read_u32(other + DActor::OFFSET_VPTR) as usize;
     let name = platform::call1(read_u32(vtable + 0x6C) as usize, other as u32) as usize;
     let slot = read_u8(name);
     DEn::at(this as usize).set_death_pending(1);
@@ -2148,6 +2191,7 @@ pub unsafe fn fn_800a1190(this: usize, other: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_800a1830` at `0x800A1830` (216 bytes)
+/// - Symbol: `dEn_c::executeState_DieFall()`
 /// - Evidence: `work/ghidra/main-gb/export/800a1830_FUN_800a1830.c`
 /// - observed: `uVar2 = (uint)*(byte *)(param_1 + 0x459); if (*(byte *)
 ///   (param_1 + 0x348) == uVar2) { uVar3 = 0xc00; sVar1 = -*(short *)
@@ -2183,7 +2227,7 @@ pub unsafe fn fn_800a1830(this: usize) {
     } else {
         (-0xC00i32, entry)
     };
-    if read_u8(this + 0x45d) != 0 {
+    if read_u8(this + DEn::OFFSET_IN_WATER) != 0 {
         step = (step as f64 * read_f32(F_HALF_A223) as f64) as i32;
     }
     DBaseActor::at(this as usize).angle().set_x(((DBaseActor::at(this as usize).angle().x() as u16).wrapping_add(step as i16 as u16)) as i16);
@@ -2206,6 +2250,7 @@ pub unsafe fn fn_800a1830(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_800a1980` at `0x800A1980` (100 bytes)
+/// - Symbol: `dEn_c::initializeState_DieSmoke()`
 /// - Evidence: `work/ghidra/main-gb/export/800a1980_FUN_800a1980.c`
 /// - observed: `FUN_8006ced0(auStack_18,param_1);
 ///   FUN_8016c890(s_Wm_en_burst_m_80313488,0,auStack_18,0,0);
@@ -2260,6 +2305,7 @@ pub unsafe fn fn_800a1980(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_800a0ea0` at `0x800A0EA0` (260 bytes)
+/// - Symbol: `dEn_c::setDeathInfo_Fumi(dActor_c*, mVec2_c, const sStateIDIf_c&, int)`
 /// - Evidence: `work/ghidra/main-gb/export/800a0ea0_FUN_800a0ea0.c`
 /// - observed: the prologue `bl 0x802dcd74` is `__savegprlr_27`, so the
 ///   export's `iVar8` (the `u64` high half) is the incoming `r3` and `iVar11`
@@ -2305,10 +2351,10 @@ pub unsafe fn fn_800a0ea0(this: usize, source: usize, position: usize, arg4: u32
     let height_flag = w223b_call_f32x2(
         0x8006_4A30,
         DBaseActor::at(this as usize).pos().x() + DBaseActor::at(this as usize).center_offset().x(),
-        read_f32(source + 0xAC) + read_f32(source + 0xD0),
+        DBaseActor::at(source).pos().x() + DBaseActor::at(source).center_offset().x(),
     ) as u8;
 
-    let vtable = read_u32(source + 0x60) as usize;
+    let vtable = read_u32(source + DActor::OFFSET_VPTR) as usize;
     let recorder = platform::call1(read_u32(vtable + 0x6C) as usize, source as u32) as usize;
     let recorder_byte = read_u8(recorder);
 
@@ -2338,6 +2384,7 @@ pub unsafe fn fn_800a0ea0(this: usize, source: usize, position: usize, arg4: u32
 ///
 /// # Original
 /// - Ghidra: `FUN_800a2670` at `0x800A2670` (224 bytes)
+/// - Symbol: `sFStateVirtualID_c<dEn_c>::superID() const`
 /// - Evidence: `work/ghidra/main-gb/export/800a2670_FUN_800a2670.c`
 /// - observed: five identical
 ///   `lwz r3,0x30(rX) / lwz r12,0x0(r3) / lwz r12,0xC(r12) / bcctr` groups at
@@ -2389,6 +2436,7 @@ pub unsafe fn fn_800a2670(this: usize) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_800a2840` at `0x800A2840` (48 bytes)
+/// - Symbol: `sFStateID_c<dEn_c>::finalizeState(dEn_c&) const`
 /// - Evidence: `work/ghidra/main-gb/export/800a2840_FUN_800a2840.c`
 /// - observed: `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` /
 ///   `bl 0x802dcbfc` at `0x800A2848..0x800A2858`, matching
@@ -2435,6 +2483,7 @@ pub unsafe fn fn_800a2840(first: u32, second: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_800a0700` at `0x800A0700` (452 bytes)
+/// - Symbol: `dEn_c::hitCallback_Shell(dCc_c*, dCc_c*)`
 /// - Evidence: `work/ghidra/main-gb/export/800a0700_FUN_800a0700.c`
 /// - observed: `lwz r28,0x4(r5)`, the two `fadds` on `+0xAC`/`+0xD0`, the
 ///   `rlwinm r31,r3,0,24,31` byte mask, `bcctr` through `vtable+0x6C`, the
@@ -2471,31 +2520,31 @@ pub unsafe fn fn_800a2840(first: u32, second: u32) {
 /// high - every load, store, branch and constant is literal; only the role of
 /// the two floats (`// inferred:` forward positions) is named.
 pub unsafe fn fn_800a0700(this: usize, target: usize, source: usize) -> u32 {
-    let other = read_u32(source + 4) as usize;
+    let other = FBase::at(source).params() as usize;
     let forward_this = DBaseActor::at(this as usize).pos().x() + DBaseActor::at(this as usize).center_offset().x();
-    let forward_other = read_f32(other + 0xac) + read_f32(other + 0xd0);
+    let forward_other = DBaseActor::at(other).pos().x() + DBaseActor::at(other).center_offset().x();
     let sector_of = crate::platform::guest_fn!(W223C_SECTOR_INDEX, fn(f32, f32) -> u32);
     let sector = sector_of(forward_this, forward_other) as u8;
 
-    let vtable = read_u32(other + 0x60) as usize;
+    let vtable = read_u32(other + DActor::OFFSET_VPTR) as usize;
     let kind_ptr = platform::call1(read_u32(vtable + 0x6c) as usize, other as u32) as usize;
     let kind = read_u8(kind_ptr);
 
     let mut point = crate::platform::GuestLocal::new( [0u32; 2]);
-    point[0] = read_u32(target + 0x90);
-    point[1] = read_u32(target + 0x94);
+    point[0] = read_u32(target + DBaseActor::OFFSET_MATRIX + 0x14);
+    point[1] = read_u32(target + DBaseActor::OFFSET_MATRIX + 0x18);
     platform::call2(0x8009_54D0, this as u32, point.as_mut_ptr() as u32);
 
     let mut pending = 0xFFFF_FFFFu32;
     if kind <= 3 {
         let bump = if read_u32(this + 0x510) == 2 { 1 } else { 0 };
-        let counter = read_u32(other + 0x134);
+        let counter = DActor::at(other).unk_134();
         platform::call3(W223C_UPDATE_SPIN_COUNTER, other as u32, counter, bump);
         let mut next = counter.wrapping_add(1);
         if next > 8 {
             next = 8;
         }
-        write_u32(other + 0x134, next);
+        DActor::at(other).set_unk_134(next);
         pending = platform::call2(W223C_RESOLVE_VARIANT_WORD, (this + 0x510) as u32, next);
     } else {
         let manager = read_u32(W69_G_EVENT_MANAGER);
@@ -2526,6 +2575,7 @@ pub unsafe fn fn_800a0700(this: usize, target: usize, source: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_800a0dc0` at `0x800A0DC0` (212 bytes)
+/// - Symbol: `dEn_c::setDeathInfo_Smoke(dActor_c*)`
 /// - Evidence: `work/ghidra/main-gb/export/800a0dc0_FUN_800a0dc0.c`
 /// - observed: `lbz r11,0x38d(r3)`, the `if (param_2 != 0)` guard around
 ///   `(**(code **)(*(int *)(param_2 + 0x60) + 0x6c))(param_2)` and the
@@ -2557,7 +2607,7 @@ pub unsafe fn fn_800a0700(this: usize, target: usize, source: usize) -> u32 {
 pub unsafe fn fn_800a0dc0(this: usize, other: usize) {
     let mut variant = (DActor::at(this as usize).owner_player() as u8);
     if other != 0 {
-        let vtable = read_u32(other + 0x60) as usize;
+        let vtable = read_u32(other + DActor::OFFSET_VPTR) as usize;
         let kind_ptr = platform::call1(read_u32(vtable + 0x6c) as usize, other as u32) as usize;
         variant = read_u8(kind_ptr);
     }
@@ -2591,6 +2641,7 @@ pub unsafe fn fn_800a0dc0(this: usize, other: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_800a1c80` at `0x800A1C80` (260 bytes)
+/// - Symbol: `dEn_c::setDeathSound_Slip(dActor_c*)`
 /// - Evidence: `work/ghidra/main-gb/export/800a1c80_FUN_800a1c80.c`
 /// - observed: `if (*(char *)(unaff_r13 + -0x5778) == '\0')` and the nine
 ///   `DAT_80357da8..DAT_80357dc8 = 0x17c..0x182` stores plus the seed byte.
@@ -2636,7 +2687,7 @@ pub unsafe fn fn_800a1c80(this: usize, other: usize) {
         write_u8(W223C_LABEL_SEEDED, 1);
     }
 
-    let raw = read_u8(other + 0x1082) as i8 as i32 as u32;
+    let raw = DaPlBase::at(other).unk_1082() as i8 as i32 as u32;
     let index = if raw > 8 { 8 } else { raw };
     let vtable = read_u32(this + crate::game::layouts::FBase::OFFSET_VPTR) as usize;
     let selected = platform::call2(read_u32(vtable + 0x248) as usize, this as u32, index);
@@ -2670,6 +2721,7 @@ pub unsafe fn fn_800a1c80(this: usize, other: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_800a2530` at `0x800A2530` (92 bytes)
+/// - Symbol: `sFStateVirtualID_c<dEn_c>::__dt()`
 /// - Evidence: `work/ghidra/main-gb/export/800a2530_FUN_800a2530.c`
 /// - observed: `if ((param_1 != 0) && (FUN_8015f800(param_1,0), 0 < param_2))`
 ///   then `FUN_802b9280(param_1);` and `return param_1;`.
@@ -2709,6 +2761,7 @@ pub unsafe fn fn_800a2530(this: usize, size: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_800a2810` at `0x800A2810` (48 bytes)
+/// - Symbol: `sFStateID_c<dEn_c>::executeState(dEn_c&) const`
 /// - Evidence: `work/ghidra/main-gb/export/800a2810_FUN_800a2810.c`
 /// - observed: `FUN_802dcbfc(param_2,param_2,param_1);`.
 /// - observed: `mr r5,r3; mr r3,r4; addi r12,r5,0x18; bl 0x802dcbfc`, so the
@@ -2744,6 +2797,7 @@ pub unsafe fn fn_800a2810(first: usize, second: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_800a02d0` at `0x800A02D0` (228 bytes)
+/// - Symbol: `dEn_c::hitCallback_YoshiHipAttk(dCc_c*, dCc_c*)`
 /// - Evidence: `work/ghidra/main-gb/export/800a02d0_FUN_800a02d0.c`
 /// - observed: the two `fadds` pairs `(+0xAC + +0xD0)` for `this` and the event
 ///   actor, the `0x80064A30` dispatch, the `+0x6C` virtual call whose result is
@@ -2776,9 +2830,9 @@ pub unsafe fn fn_800a02d0(this: usize, _arg: u32, event: usize) -> u32 {
     call_f32x2_D(
         0x8006_4A30,
         DBaseActor::at(this as usize).pos().x() + DBaseActor::at(this as usize).center_offset().x(),
-        read_f32(actor + 0xAC) + read_f32(actor + 0xD0),
+        DBaseActor::at(actor).pos().x() + DBaseActor::at(actor).center_offset().x(),
     );
-    let vtable = read_u32(actor + 0x60) as usize;
+    let vtable = read_u32(actor + DActor::OFFSET_VPTR) as usize;
     let name = platform::call1(read_u32(vtable + 0x6C) as usize, actor as u32) as usize;
     let slot = read_u8(name);
     let frame = platform::call1(0x8009_F5F0, actor as u32);
@@ -2814,6 +2868,7 @@ pub unsafe fn fn_800a02d0(this: usize, _arg: u32, event: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_800a0550` at `0x800A0550` (432 bytes)
+/// - Symbol: `dEn_c::hitCallback_YoshiFire(dCc_c*, dCc_c*)`
 /// - Evidence: `work/ghidra/main-gb/export/800a0550_FUN_800a0550.c`
 /// - observed: `countLeadingZeros((uint)(X <= *(float *)(actor + 0xe8)))`
 ///   folded to the two-valued selection, the `0x8006CED0` position build,
@@ -2856,7 +2911,7 @@ pub unsafe fn fn_800a02d0(this: usize, _arg: u32, event: usize) -> u32 {
 /// verbatim even when `0x8009F710` returns `-1`.
 pub unsafe fn fn_800a0550(this: usize, other: usize, event: usize) {
     let actor = read_u32(event + 4) as usize;
-    let flag = (!(read_f32(actor + 0xE8) >= read_f32(F_HEIGHT_6D88_D))) as u32;
+    let flag = (!(DBaseActor::at(actor).speed().x() >= read_f32(F_HEIGHT_6D88_D))) as u32;
     let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
     platform::call2(
         0x8006_CED0,
@@ -2871,26 +2926,26 @@ pub unsafe fn fn_800a0550(this: usize, other: usize, event: usize) {
         1,
         0,
     );
-    let vtable = read_u32(actor + 0x60) as usize;
+    let vtable = read_u32(actor + DActor::OFFSET_VPTR) as usize;
     let name = platform::call1(read_u32(vtable + 0x6C) as usize, actor as u32) as usize;
     let slot = read_u8(name);
     let mut point = crate::platform::GuestLocal::new( [0u32; 3]);
-    point[0] = read_u32(other + 0x90);
-    point[1] = read_u32(other + 0x94);
+    point[0] = read_u32(other + DBaseActor::OFFSET_MATRIX + 0x14);
+    point[1] = read_u32(other + DBaseActor::OFFSET_MATRIX + 0x18);
     point[2] = read_u32(F_POINT_Z_6DA0_D);
     platform::call2(0x8009_54D0, this as u32, point.as_mut_ptr() as u32);
     let mode = (read_u32(this + 0x510) == 2) as u32;
     platform::call3(
         0x8006_5B80,
         actor as u32,
-        read_u32(actor + 0x134),
+        DActor::at(actor).unk_134(),
         mode,
     );
-    let mut counter = read_u32(actor + 0x134) + 1;
+    let mut counter = DActor::at(actor).unk_134() + 1;
     if counter > 7 {
         counter = 8;
     }
-    write_u32(actor + 0x134, counter);
+    DActor::at(actor).set_unk_134(counter);
     let frame = platform::call2(0x8009_F710, (this + 0x510) as u32, counter);
     DEn::at(this as usize).set_death_pending(1);
     DEn::at(this as usize).set_death_speed_x(read_f32(W84_VARIANT_TABLE + flag as usize * 4));
@@ -2912,6 +2967,7 @@ pub unsafe fn fn_800a0550(this: usize, other: usize, event: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_800a0a30` at `0x800A0A30` (252 bytes)
+/// - Symbol: `dEn_c::hitCallback_Ice(dCc_c*, dCc_c*)`
 /// - Evidence: `work/ghidra/main-gb/export/800a0a30_FUN_800a0a30.c`
 /// - observed: the `+0x490` guard, the height test stored at `+0x480` (see
 ///   [`F_HEIGHT_6D88_D`]), the four-slot `0x8005F900` walk matching
@@ -2943,18 +2999,18 @@ pub unsafe fn fn_800a0550(this: usize, other: usize, event: usize) {
 pub unsafe fn fn_800a0a30(this: usize, _arg: u32, event: usize) -> u32 {
     if read_u32(this + 0x490) == 0 {
         let actor = read_u32(event + 4) as usize;
-        let high = read_f32(actor + 0xE8) < read_f32(F_HEIGHT_6D88_D);
+        let high = DBaseActor::at(actor).speed().x() < read_f32(F_HEIGHT_6D88_D);
         write_u8(this + 0x480, high as u8);
         for slot in 0..4u32 {
             let player = platform::call1(0x8005_F900, slot) as usize;
             if player != 0
-                && platform::call1(0x8016_2D00, read_u32(player + 0x2A78)) == this as u32
+                && platform::call1(0x8016_2D00, DAcPy::at(player).unk_2a78()) == this as u32
             {
                 platform::call2(0x8012_E510, player as u32, this as u32);
                 break;
             }
         }
-        let vtable = read_u32(actor + 0x60) as usize;
+        let vtable = read_u32(actor + DActor::OFFSET_VPTR) as usize;
         let name = platform::call1(read_u32(vtable + 0x6C) as usize, actor as u32) as usize;
         write_u32(this + 0x4B4, (read_u8(name) as i8 as i32) as u32);
         let slot_vtable = read_u32(this + 0x394) as usize;
@@ -2976,6 +3032,7 @@ pub unsafe fn fn_800a0a30(this: usize, _arg: u32, event: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_800a0c70` at `0x800A0C70` (328 bytes)
+/// - Symbol: `dEn_c::setDeathInfo_Quake(int)`
 /// - Evidence: `work/ghidra/main-gb/export/800a0c70_FUN_800a0c70.c`
 /// - observed: the two `fadds` pairs `(+0xAC + +0xD0)` / `(+0xB0 + +0xD4)`, the
 ///   mode-`0`/`1` branches around `0x800943D0` that pick `r2-0x6D78` or
@@ -3026,11 +3083,11 @@ pub unsafe fn fn_800a0c70(this: usize, mode: u32) {
     platform::call3(
         0x800A_7C60,
         owner as u32,
-        read_u32(owner + 0x154),
+        DActor::at(owner).cc().unk_c(),
         (this + 0xAC) as u32,
     );
     platform::call2(0x800A_7C00, owner as u32, 0);
-    let frame = platform::call2(0x8009_F6F0, (this + 0x510) as u32, read_u32(owner + 0x154));
+    let frame = platform::call2(0x8009_F6F0, (this + 0x510) as u32, DActor::at(owner).cc().unk_c());
     DEn::at(this as usize).set_death_pending(1);
     DEn::at(this as usize).set_death_speed_x(read_f32(REC_B_802F06C0_D));
     DEn::at(this as usize).set_death_speed_y(scale);
@@ -3051,6 +3108,7 @@ pub unsafe fn fn_800a0c70(this: usize, mode: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_800a12a0` at `0x800A12A0` (208 bytes)
+/// - Symbol: `dEn_c::setDeathInfo_IceBreak()`
 /// - Evidence: `work/ghidra/main-gb/export/800a12a0_FUN_800a12a0.c`
 /// - observed: `FUN_800a8170(param_1)` (whose body is
 ///   `0x800B8850(param_1 + 0x484)`), the `+0x459` variant byte, the
@@ -3103,6 +3161,7 @@ pub unsafe fn fn_800a12a0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_800a0fb0` at `0x800A0FB0` (252 bytes)
+/// - Symbol: `dEn_c::setDeathInfo_YoshiFumi(dActor_c*)`
 /// - Evidence: `work/ghidra/main-gb/export/800a0fb0_FUN_800a0fb0.c`
 /// - observed: `FUN_80064a30(this.ac + this.d0, other.ac + other.d0)`, the
 ///   `(**(code **)(*(int *)(param_2 + 0x60) + 0x6c))(param_2)` call whose
@@ -3131,9 +3190,9 @@ pub unsafe fn fn_800a12a0(this: usize) {
 pub unsafe fn fn_800a0fb0(this: usize, other: usize) {
     let nearer = fcmp_less_e(
         DBaseActor::at(this as usize).pos().x() + DBaseActor::at(this as usize).center_offset().x(),
-        read_f32(other + 0xac) + read_f32(other + 0xd0),
+        DBaseActor::at(other).pos().x() + DBaseActor::at(other).center_offset().x(),
     ) as u8;
-    let vtable = read_u32(other + 0x60) as usize;
+    let vtable = read_u32(other + DActor::OFFSET_VPTR) as usize;
     let name = platform::call1(read_u32(vtable + 0x6c) as usize, other as u32) as usize;
     let slot = read_u8(name);
     DEn::at(this as usize).set_death_pending(1);
@@ -3167,6 +3226,7 @@ pub unsafe fn fn_800a0fb0(this: usize, other: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_800a1370` at `0x800A1370` (244 bytes)
+/// - Symbol: `dEn_c::setDeathInfo_IceVanish()`
 /// - Evidence: `work/ghidra/main-gb/export/800a1370_FUN_800a1370.c`
 /// - observed: `FUN_800a8170();`, `uVar8 = FUN_800b2ee0(2);`,
 ///   `FUN_8006ced0(auStack_38,param_1);`,
@@ -3247,6 +3307,7 @@ pub unsafe fn fn_800a1370(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_800a16a0` at `0x800A16A0` (380 bytes)
+/// - Symbol: `dEn_c::initializeState_DieFall()`
 /// - Evidence: `work/ghidra/main-gb/export/800a16a0_FUN_800a16a0.c`
 /// - observed: `iVar2 = FUN_8005f900(iVar4)`,
 ///   `iVar3 = FUN_80162d00(*(undefined4 *)(iVar2 + 0x2a78))`, `iVar3 != param_1`,
@@ -3279,7 +3340,7 @@ pub unsafe fn fn_800a16a0(this: usize) {
     for slot in 0..4u32 {
         let player = platform::call1(W101_PLAYER_AT, slot);
         if player != 0 {
-            let owner = platform::call1(FN_80162D00_F, read_u32(player as usize + 0x2A78));
+            let owner = platform::call1(FN_80162D00_F, DAcPy::at(player as usize).unk_2a78());
             if owner == this as u32 {
                 platform::call2(FN_8012E510_F, player, this as u32);
                 break;
@@ -3288,7 +3349,7 @@ pub unsafe fn fn_800a16a0(this: usize) {
     }
     let vtable = read_u32(this + crate::game::layouts::FBase::OFFSET_VPTR) as usize;
     platform::call1(read_u32(vtable + 0x98) as usize, this as u32);
-    write_u32(this + 0x274, 0);
+    DActor::at(this).bc().set_unk_88(0);
     DBaseActor::at(this as usize).speed().set_x(DEn::at(this as usize).death_speed_x());
     DBaseActor::at(this as usize).speed().set_y(DEn::at(this as usize).death_speed_y());
     let zero = read_f32(W223_F_ZERO_B);
@@ -3336,7 +3397,7 @@ pub unsafe fn fn_800a16a0(this: usize) {
             );
         }
     }
-    if read_u8(this + 0x391) == 1 {
+    if read_u8(this + DActor::OFFSET_UNK_391) == 1 {
         DBaseActor::at(this as usize).pos().set_z(read_f32(W223_F_M384));
     } else {
         DBaseActor::at(this as usize).pos().set_z(read_f32(W223_F_4500));
@@ -3359,6 +3420,7 @@ pub unsafe fn fn_800a16a0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_800a2750` at `0x800A2750` (136 bytes)
+/// - Symbol: `sFStateID_c<dEn_c>::isSameName(const char*) const`
 /// - Evidence: `work/ghidra/main-gb/export/800a2750_FUN_800a2750.c`
 /// - observed: `iVar1 = FUN_802e1c40(param_2,0x3a);` / `param_2 = iVar1 + 1;`,
 ///   `uVar2 = (**(code **)(*param_1 + 0x20))(param_1);`,
@@ -3405,6 +3467,7 @@ pub unsafe fn fn_800a2750(this: usize, name: usize) -> bool {
 ///
 /// # Original
 /// - Ghidra: `FUN_800a8170` at `0x800A8170` (8 bytes)
+/// - Symbol: `dEn_c::killIce()`
 /// - Evidence: `work/ghidra/main-gb/export/800a8170_FUN_800a8170.c`
 /// - observed: `addi r3,r3,1156; b 0x800b8850` (`1156` = `0x484`)
 ///

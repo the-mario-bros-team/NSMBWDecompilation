@@ -1,0 +1,13 @@
+{
+  "name": "daPeachForCastleDemo_c",
+  "base": "dEn_c",
+  "size": null,
+  "vptr": 96,
+  "fields": [
+    {"offset":1316,"size":null,"type":"object","name":"allocator","note":"passed to dHeapAllocator_c::__ct, dHeapAllocator_c::createFrmHeap, dHeapAllocator_c::adjustFrmHeap"},
+    {"offset":1344,"size":4,"type":"u32","name":"res_file","note":"passed to nw4r::g3d::ResFile::GetResMdl, nw4r::g3d::ResFile::GetResAnmChr"},
+    {"offset":1348,"size":null,"type":"object","name":"model","note":"passed to m3d::mdl_c::__ct, m3d::mdl_c::create, m3d::mdl_c::setAnm"},
+    {"offset":1412,"size":4,"type":"u32","name":"chr_anim","note":"passed to m3d::anmChr_c::create, m3d::anmChr_c::setAnm"},
+    {"offset":1480,"size":1,"type":"u8","name":"unk_5c8"}
+  ]
+}

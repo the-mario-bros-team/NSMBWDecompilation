@@ -1,0 +1,21 @@
+{
+  "name": "sBgTableEntry_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_0",
+      "evidence": "accessed as u32 in bg_actor_manager.rs"
+    },
+    {
+      "offset": 4,
+      "size": 2,
+      "type": "u16",
+      "name": "terminator",
+      "evidence": "table ends when this halfword is 0x2EB"
+    }
+  ]
+}

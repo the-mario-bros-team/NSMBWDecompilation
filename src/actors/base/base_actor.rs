@@ -1,21 +1,43 @@
-//! `dBaseActor_c`: 25 functions.
+//! `dBaseActor_c`, a game object with a position and a velocity.
 //!
-//! Moved from `src/game/player.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! It adds to `dBase_c` (`d_base.rs`) the position, scale, angles, speed and
+//! matrix every actor moves with, and the basic physics that changes them.
+//! `dActor_c` (`actor.rs`) builds on it.
+//!
+//! Start at [`fn_8006c6d0`], the constructor, then [`fn_8006cc00`] (turning a
+//! heading and speed into a velocity) and [`fn_8006cd00`] (moving). Original
+//! address range `0x8006C6D0..0x8006CF40`; the fields are in
+//! `layouts/actor/dBaseActor_c.json`.
 
 #![allow(unused_imports)]
 
 use crate::game::player::*;
+use crate::game::player::{
+    W103_COS_80237C40 as FN_COS_FIDX, W103_SIN_80237BD0 as FN_SIN_FIDX,
+    W213A_FN_80107F10_A as FN_RESET_MANAGER, W72_HEAP_FREE_80162920 as FN_F_BASE_DELETE,
+};
+
+/// The group type of actors, for creating and listing them (`inferred:` from
+/// its use by both `construct` overloads and the actor draw walk).
+const GROUP_ACTOR: u32 = 2;
+/// Vtable slot of `draw2D`.
+const SLOT_DRAW_2D: usize = 0x50;
+/// Counts the list's objects with a given profile id.
+const FN_COUNT_PROFILE_IN_LIST: usize = 0x8016_2C60;
 
 
 // ---------------------------------------------------------------------------
 // 0x8006C6D0 - the derived-class constructor
 // ---------------------------------------------------------------------------
 
-/// Constructs the derived class in place and returns `this`.
+/// Constructs a `dBaseActor_c`: the `dBase_c` part, a link in the list of all
+/// actors, then position and angles copied from what `setTmpCtData` stored
+/// (when given), scale 1, no centre offset, drawing enabled, and the profile's
+/// flags (`+0x120`).
 ///
 /// # Original
 /// - Ghidra: `FUN_8006c6d0` at `0x8006C6D0` (280 bytes)
+/// - Symbol: `dBaseActor_c::__ct()`
 /// - Evidence: `work/ghidra/main-gb/export/8006c6d0_FUN_8006c6d0.c`
 /// - Prologue 20 bytes at `0x8006C6D0`, `blr` at `0x8006C7E4`; real extent
 ///   `0x118` = 280 bytes, matching the tsv.
@@ -51,47 +73,47 @@ use crate::game::player::*;
 /// from the way the later `0x8006C8F0`/`0x8006C980` slab reads them.
 pub unsafe fn fn_8006c6d0(this: usize) -> usize {
     let actor = DBaseActor { addr: this as u32 };
-    platform::call1(W213F_FN_8006_C420, this as u32);
-    platform::write_u32(this + DBaseActor::OFFSET_VPTR, W213F_VTABLE_8030F228);
+    platform::call1(FN_D_BASE_CTOR, this as u32);
+    platform::write_u32(this + DBaseActor::OFFSET_VPTR, VTABLE_D_BASE_ACTOR);
     // The actor-list node: empty links, owned by this actor.
     actor.set_actor_link_prev(0);
     actor.set_actor_link_next(0);
     actor.set_actor_link_owner(this as u32);
     platform::call2(
-        LIST_PUSH_80160FE0_F,
-        W213F_SDA_LIST_80429DA0 as u32,
+        FN_ADD_LAST_LINE_NODE,
+        SDA_ACTOR_LIST as u32,
         actor.addr + DBaseActor::OFFSET_ACTOR_LINK_PREV as u32,
     );
 
     // The spawn position (`pos` and `prev_pos`) and angles (`angle` and
     // `move_angle`) come from the SDA pointers the spawner sets.
-    let position = platform::read_u32(W213F_SDA_POS_80429D98) as usize;
+    let position = platform::read_u32(SDA_CONSTRUCT_POS_PTR) as usize;
     if position != 0 {
         actor.pos().set_x(read_f32(position));
         actor.pos().set_y(read_f32(position + 4));
         actor.pos().set_z(read_f32(position + 8));
         // observed: the SDA pointer is reloaded before the second triplet.
-        let position = platform::read_u32(W213F_SDA_POS_80429D98) as usize;
+        let position = platform::read_u32(SDA_CONSTRUCT_POS_PTR) as usize;
         actor.prev_pos().set_x(read_f32(position));
         actor.prev_pos().set_y(read_f32(position + 4));
         actor.prev_pos().set_z(read_f32(position + 8));
     }
 
-    let angles = platform::read_u32(W213F_SDA_ANGLE_80429D9C) as usize;
+    let angles = platform::read_u32(SDA_CONSTRUCT_ANGLE_PTR) as usize;
     if angles != 0 {
         // observed: `lha` sign-extends into `r0` and `sth` truncates it again,
         // so the raw halfword is what lands in the object.
         actor.angle().set_x(platform::read_u16(angles) as i16);
         actor.angle().set_y(platform::read_u16(angles + 2) as i16);
         actor.angle().set_z(platform::read_u16(angles + 4) as i16);
-        let angles = platform::read_u32(W213F_SDA_ANGLE_80429D9C) as usize;
+        let angles = platform::read_u32(SDA_CONSTRUCT_ANGLE_PTR) as usize;
         actor.move_angle().set_x(platform::read_u16(angles) as i16);
         actor.move_angle().set_y(platform::read_u16(angles + 2) as i16);
         actor.move_angle().set_z(platform::read_u16(angles + 4) as i16);
     }
 
-    let zero = read_f32(W213F_F32_ZERO_8042BC30);
-    let one = read_f32(W213F_F32_ONE_8042BC34);
+    let zero = read_f32(BASE_ACTOR_ZERO_8042BC30);
+    let one = read_f32(BASE_ACTOR_ONE_8042BC34);
     actor.set_draw_enabled(true);
     actor.center_offset().set_x(zero);
     actor.center_offset().set_y(zero);
@@ -102,7 +124,7 @@ pub unsafe fn fn_8006c6d0(this: usize) -> usize {
 
     // `flags_120` is word `+0x08` of the profile's descriptor.
     let profile = actor.as_d_base().as_f_base().profile_name() as usize;
-    let table = platform::read_u32(W213F_DESC_TABLE_8042A3B8) as usize;
+    let table = platform::read_u32(SDA_PROFILE_TABLE_PTR) as usize;
     let entry = platform::read_u32(table + profile * 4) as usize;
     actor.set_flags_120(platform::read_u32(entry + 0x08));
 
@@ -113,10 +135,13 @@ pub unsafe fn fn_8006c6d0(this: usize) -> usize {
 // 0x8006C7F0 - the derived-class destructor (vtable slot +0x48)
 // ---------------------------------------------------------------------------
 
-/// Tears the object down and returns it, freeing it when `mode > 0`.
+/// Destructs a `dBaseActor_c`: unlinks it from the actor list, destructs the
+/// `dBase_c` part and, when `mode` is positive, frees the memory. Returns
+/// `this`.
 ///
 /// # Original
 /// - Ghidra: `FUN_8006c7f0` at `0x8006C7F0` (116 bytes)
+/// - Symbol: `dBaseActor_c::__dt()`
 /// - Evidence: `work/ghidra/main-gb/export/8006c7f0_FUN_8006c7f0.c`
 /// - Prologue 20 bytes at `0x8006C7F0`, `blr` at `0x8006C860`; real extent
 ///   `0x74` = 116 bytes, matching the tsv. It is `vtable + 0x48` of
@@ -144,15 +169,15 @@ pub unsafe fn fn_8006c6d0(this: usize) -> usize {
 /// is conventional (the usual `(this, flags)` deleting destructor shape).
 pub unsafe fn fn_8006c7f0(this: usize, mode: i32) -> usize {
     if this != 0 {
-        platform::write_u32(this + DBaseActor::OFFSET_VPTR, W213F_VTABLE_8030F228);
+        platform::write_u32(this + DBaseActor::OFFSET_VPTR, VTABLE_D_BASE_ACTOR);
         platform::call2(
-            W213F_FN_8016_0F60,
-            W213F_SDA_LIST_80429DA0 as u32,
-            (this + 0x70) as u32,
+            FN_REMOVE_LINE_NODE,
+            SDA_ACTOR_LIST as u32,
+            (this + DBaseActor::OFFSET_ACTOR_LINK_PREV) as u32,
         );
-        platform::call2(W213F_FN_8006_C490, this as u32, 0);
+        platform::call2(FN_D_BASE_DTOR, this as u32, 0);
         if mode > 0 {
-            platform::call1(W72_HEAP_FREE_80162920, this as u32);
+            platform::call1(FN_F_BASE_DELETE, this as u32);
         }
     }
     this
@@ -162,10 +187,11 @@ pub unsafe fn fn_8006c7f0(this: usize, mode: i32) -> usize {
 // 0x8006C870 - derived override of the base "is active" slot (+0xC)
 // ---------------------------------------------------------------------------
 
-/// Returns `1` when `0x8006C540()` is non-zero, `0` otherwise.
+/// Whether creation may go ahead (`dBase_c::preCreate` as 0 or 1).
 ///
 /// # Original
 /// - Ghidra: `FUN_8006c870` at `0x8006C870` (44 bytes)
+/// - Symbol: `dBaseActor_c::preCreate()`
 /// - Evidence: `work/ghidra/main-gb/export/8006c870_FUN_8006c870.c`
 /// - Prologue 12 bytes at `0x8006C870`, `blr` at `0x8006C898`; real extent
 ///   `0x2C` = 44 bytes, matching the tsv. The word at `0x8006C880` decodes as
@@ -189,7 +215,7 @@ pub unsafe fn fn_8006c7f0(this: usize, mode: i32) -> usize {
 /// high - the negation/extract idiom is the standard boolean fold and the
 /// constant-folded operand order is literal.
 pub unsafe fn fn_8006c870() -> u32 {
-    let value = call0_u32(W213F_FN_8006_C540);
+    let value = call0_u32(FN_D_BASE_PRE_CREATE);
     (value.wrapping_neg() | value) >> 31
 }
 
@@ -197,8 +223,7 @@ pub unsafe fn fn_8006c870() -> u32 {
 // 0x8006C8A0 - derived vtable slot +0x10
 // ---------------------------------------------------------------------------
 
-/// Four-byte branch to `0x8006C570`, which is itself a four-byte branch to
-/// `0x80161DA0`. Both argument registers pass through unchanged.
+/// Forwards to `dBase_c::postCreate`.
 ///
 /// # Original
 /// - Ghidra: thunk_FUN_80161da0 at 0x8006C8A0 (4 bytes)
@@ -230,6 +255,8 @@ pub unsafe fn fn_8006c870() -> u32 {
 /// # Confidence
 /// high - 4 bytes is exactly one `b`, the target was recomputed from the word,
 /// and the target is already translated as [`fn_8006c570`].
+///
+/// Symbol: `dBaseActor_c::postCreate(fBase_c::MAIN_STATE_e)`
 pub unsafe fn fn_8006c8a0(this: usize, stage: u32) {
     fn_8006c570(this, stage);
 }
@@ -238,8 +265,7 @@ pub unsafe fn fn_8006c8a0(this: usize, stage: u32) {
 // 0x8006C8B0 - derived vtable slot +0x18
 // ---------------------------------------------------------------------------
 
-/// Returns the boolean form of `0x8006C580(this)`, i.e. `1` when the base
-/// "object is finished" predicate is non-zero.
+/// Whether deletion may go ahead (`dBase_c::preDelete` as 0 or 1).
 ///
 /// # Original
 /// - Ghidra: FUN_8006c8b0 at 0x8006C8B0 (44 bytes)
@@ -268,6 +294,8 @@ pub unsafe fn fn_8006c8a0(this: usize, stage: u32) {
 /// # Confidence
 /// high - the pass-through of `r3`, the call and the three-instruction fold are
 /// literal.
+///
+/// Symbol: `dBaseActor_c::preDelete()`
 pub unsafe fn fn_8006c8b0(this: usize) -> u32 {
     let value = fn_8006c580(this);
     (value.wrapping_neg() | value) >> 31
@@ -277,8 +305,7 @@ pub unsafe fn fn_8006c8b0(this: usize) -> u32 {
 // 0x8006C8E0 - postDelete: forwards to the dBase_c one
 // ---------------------------------------------------------------------------
 
-/// `dBaseActor_c::postDelete`: the class adds nothing; it is
-/// `dBase_c::postDelete` ([`fn_8006c5b0`]) with the same `this` and state.
+/// Forwards to `dBase_c::postDelete`.
 ///
 /// # Original
 /// - `0x8006C8E0`, one word: `4BFFFCD0` = `b 0x8006C5B0` (r3/r4 untouched).
@@ -298,6 +325,8 @@ pub unsafe fn fn_8006c8b0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - a single tail branch with both argument registers unchanged.
+///
+/// Symbol: `dBaseActor_c::postDelete(fBase_c::MAIN_STATE_e)`
 pub unsafe fn fn_8006c8e0(this: usize, mode: u32) {
     crate::actors::base::d_base::fn_8006c5b0(this, mode);
 }
@@ -306,8 +335,8 @@ pub unsafe fn fn_8006c8e0(this: usize, mode: u32) {
 // 0x8006C8F0 - derived vtable slot +0x24
 // ---------------------------------------------------------------------------
 
-/// "The base predicate holds and the layout object's two state words are
-/// neither `1` nor `5`".
+/// Whether this frame's update may run: `dBase_c::preExecute` allows it, and
+/// neither of the reset manager's state words is 1 or 5.
 ///
 /// # Original
 /// - Ghidra: FUN_8006c8f0 at 0x8006C8F0 (144 bytes)
@@ -346,6 +375,8 @@ pub unsafe fn fn_8006c8e0(this: usize, mode: u32) {
 /// # Confidence
 /// high - every load offset, immediate, branch and the `cntlzw`/`rlwinm` fold
 /// are literal.
+///
+/// Symbol: `dBaseActor_c::preExecute()`
 pub unsafe fn fn_8006c8f0(this: usize) -> u32 {
     // `0x8006C5C0`'s own body; its result stays in `r3` for the gate below.
     let gate = fn_8006c5c0(this);
@@ -353,29 +384,20 @@ pub unsafe fn fn_8006c8f0(this: usize) -> u32 {
         return 0;
     }
 
-    let layout = call0_r_A(W213A_FN_80107F10_A) as usize;
-    let second = platform::read_u32(layout + 0x0C) as i32;
-    let first = platform::read_u32(layout + 0x08) as i32;
-
-    // `r5` starts at 1 and is cleared only when `first` and `second` match
-    // neither `1` nor `5`.
-    let mut flag: u32 = 1;
-    if first != 1 && second != 1 {
-        flag = 0;
-        if first == 5 || second == 5 {
-            flag = 1;
-        }
-    }
-    flag.leading_zeros() >> 5
+    let reset = call0_r_A(FN_RESET_MANAGER) as usize;
+    let second = platform::read_u32(reset + 0x0C) as i32;
+    let first = platform::read_u32(reset + 0x08) as i32;
+    // Actors stand still while either state word is 1 or 5.
+    let frozen = first == 1 || second == 1 || first == 5 || second == 5;
+    u32::from(!frozen)
 }
 
 // ---------------------------------------------------------------------------
 // 0x8006C980 - derived vtable slot +0x28
 // ---------------------------------------------------------------------------
 
-/// Latches the position delta into `+0xC4..+0xCC` and the position into
-/// `+0xB8..+0xC0` for stage `2`, then runs the empty
-/// `0x80162110` hook.
+/// After a successful update, records how far the actor moved this frame
+/// (`pos_change = pos - prev_pos`) and remembers the position for next frame.
 ///
 /// # Original
 /// - Ghidra: FUN_8006c980 at 0x8006C980 (112 bytes)
@@ -411,8 +433,10 @@ pub unsafe fn fn_8006c8f0(this: usize) -> u32 {
 /// high - all six loads, the three `fsubs` and the six stores are literal, and
 /// the `(this, stage)` shape matches the base slot it replaces: the base table's
 /// `+0x28` is the empty hook [`fn_8006c600`], which this override still runs.
+///
+/// Symbol: `dBaseActor_c::postExecute(fBase_c::MAIN_STATE_e)`
 pub unsafe fn fn_8006c980(this: usize, stage: u32) {
-    if stage == 2 {
+    if stage == MAIN_STATE_SUCCESS {
         let actor = DBaseActor { addr: this as u32 };
         let (pos, prev, change) = (actor.pos(), actor.prev_pos(), actor.pos_change());
         let (x, y, z) = (pos.x(), pos.y(), pos.z());
@@ -432,8 +456,8 @@ pub unsafe fn fn_8006c980(this: usize, stage: u32) {
 // 0x8006C9F0 - derived vtable slot +0x30
 // ---------------------------------------------------------------------------
 
-/// Returns "the `+0x124` flag byte is non-zero", gated on the `0x801621E0`
-/// predicate that [`fn_8006c610`] leaves in `r3`.
+/// Whether the actor may draw: `dBase_c::preDraw` allows it and `draw_enabled`
+/// is set.
 ///
 /// # Original
 /// - Ghidra: FUN_8006c9f0 at 0x8006C9F0 (76 bytes)
@@ -469,6 +493,8 @@ pub unsafe fn fn_8006c980(this: usize, stage: u32) {
 /// high - the call, the gate, the byte load and the three-instruction fold are
 /// literal, and `0x8006C610`'s body was re-read from the image to confirm the
 /// predicate is its last call.
+///
+/// Symbol: `dBaseActor_c::preDraw()`
 pub unsafe fn fn_8006c9f0(this: usize) -> u32 {
     let gate = fn_8006c610(this);
     if gate == 0 {
@@ -483,9 +509,7 @@ pub unsafe fn fn_8006c9f0(this: usize) -> u32 {
 // 0x8006CA40 - postDraw: forwards to the dBase_c one
 // ---------------------------------------------------------------------------
 
-/// `dBaseActor_c::postDraw`: tail-branches to `dBase_c::postDraw`
-/// ([`fn_8006c650`]), which tail-branches to `fBase_c::postDraw`
-/// (`0x80162210`), a bare `blr`. Nothing is read or written.
+/// Forwards to `dBase_c::postDraw`, which does nothing.
 ///
 /// # Original
 /// - `0x8006CA40`, one word: `4BFFFC10` = `b 0x8006C650`;
@@ -505,6 +529,8 @@ pub unsafe fn fn_8006c9f0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - three words, all re-read from the image.
+///
+/// Symbol: `dBaseActor_c::postDraw(fBase_c::MAIN_STATE_e)`
 pub unsafe fn fn_8006ca40(_this: usize, _mode: u32) {
     fn_8006c650();
 }
@@ -513,7 +539,7 @@ pub unsafe fn fn_8006ca40(_this: usize, _mode: u32) {
 // 0x8006CA70 - publish the two placement pointers
 // ---------------------------------------------------------------------------
 
-/// Stores the two words in the SDA pair `0x80429D98` / `0x80429D9C`.
+/// Stores the position and angles the next constructed actor will start with.
 ///
 /// # Original
 /// - Ghidra: FUN_8006ca70 at 0x8006CA70 (12 bytes)
@@ -542,17 +568,19 @@ pub unsafe fn fn_8006ca40(_this: usize, _mode: u32) {
 ///
 /// # Confidence
 /// high - two literal stores at the offsets the constructor reads.
+///
+/// Symbol: `dBaseActor_c::setTmpCtData(const mVec3_c*, const mAng3_c*)`
 pub unsafe fn fn_8006ca70(position: u32, angles: u32) {
-    platform::write_u32(W213F_SDA_POS_80429D98, position);
-    platform::write_u32(W213F_SDA_ANGLE_80429D9C, angles);
+    platform::write_u32(SDA_CONSTRUCT_POS_PTR, position);
+    platform::write_u32(SDA_CONSTRUCT_ANGLE_PTR, angles);
 }
 
 // ---------------------------------------------------------------------------
 // 0x8006CA80 - bank constructor for a mode-keyed owner
 // ---------------------------------------------------------------------------
 
-/// Publishes the placement pair, resolves the owner from the global mode word,
-/// and enters the bank factory with selector `2`.
+/// Creates an actor of profile `id` at `position` and `angles`, as a child of
+/// the object with the profile in `SDA_ACTOR_PARENT_PROFILE`.
 ///
 /// # Original
 /// - Ghidra: FUN_8006ca80 at 0x8006CA80 (96 bytes)
@@ -590,19 +618,20 @@ pub unsafe fn fn_8006ca70(position: u32, angles: u32) {
 /// high - the argument permutation, the `lhz` source and the `li r6,2` are
 /// literal, and `0x8007EA80` confirms both the return value and the second
 /// argument's shape.
+///
+/// Symbol: `dBaseActor_c::construct(unsigned short, unsigned long, const mVec3_c*, const mAng3_c*)`
 pub unsafe fn fn_8006ca80(id: u32, arg_c: u32, position: u32, angles: u32) -> u32 {
     fn_8006ca70(position, angles);
-    let key = platform::read_u16(W214A_MODE_80428732_A) as u32;
-    let owner = fn_8006c500(key, 0);
-    fn_8006c6b0(id, owner, arg_c, 2)
+    let parent_profile = platform::read_u16(SDA_ACTOR_PARENT_PROFILE) as u32;
+    let owner = fn_8006c500(parent_profile, 0);
+    fn_8006c6b0(id, owner, arg_c, GROUP_ACTOR)
 }
 
 // ---------------------------------------------------------------------------
 // 0x8006CAE0 - walk every registry node of type 2
 // ---------------------------------------------------------------------------
 
-/// Calls vtable slot `+0x50` on every type-`2` node of the registry, using the
-/// previous node as the search cursor.
+/// Calls `draw2D` on every actor. In this class `draw2D` is empty.
 ///
 /// # Original
 /// - Ghidra: FUN_8006cae0 at 0x8006CAE0 (88 bytes)
@@ -637,16 +666,18 @@ pub unsafe fn fn_8006ca80(id: u32, arg_c: u32, position: u32, angles: u32) -> u3
 /// high - the loop, the cursor update order and the two-step vtable load are
 /// literal; the `0x80377A10` walker is already translated as
 /// `crate::resource::registry::fn_80162db0`.
+///
+/// Symbol: `dBaseActor_c::draw2DActorOnLyt1()`
 pub unsafe fn fn_8006cae0() {
     let mut cursor = 0u32;
     loop {
-        let object = crate::resource::registry::fn_80162db0(2, cursor);
+        let object = crate::resource::registry::fn_80162db0(GROUP_ACTOR, cursor);
         if object == 0 {
             break;
         }
         cursor = object;
         let vtable = platform::read_u32(object as usize + DBaseActor::OFFSET_VPTR) as usize;
-        let method = platform::read_u32(vtable + 0x50) as usize;
+        let method = platform::read_u32(vtable + SLOT_DRAW_2D) as usize;
         platform::call1(method, object);
     }
 }
@@ -655,8 +686,8 @@ pub unsafe fn fn_8006cae0() {
 // 0x8006CBA0 - bank constructor variant with an explicit owner
 // ---------------------------------------------------------------------------
 
-/// Publishes the placement pair and enters the bank factory with the caller's
-/// owner and selector `2`.
+/// Creates an actor of profile `id` at `position` and `angles` as a child of
+/// `owner`.
 ///
 /// # Original
 /// - Ghidra: FUN_8006cba0 at 0x8006CBA0 (96 bytes)
@@ -692,30 +723,20 @@ pub unsafe fn fn_8006cae0() {
 /// # Confidence
 /// high - the full register permutation is visible in the disassembly and the
 /// tail call is unchanged from [`fn_8006ca80`].
+///
+/// Symbol: `dBaseActor_c::construct(unsigned short, dBase_c*, unsigned long, const mVec3_c*, const mAng3_c*)`
 pub unsafe fn fn_8006cba0(id: u32, owner: u32, arg_c: u32, position: u32, angles: u32) -> u32 {
     fn_8006ca70(position, angles);
-    fn_8006c6b0(id, owner, arg_c, 2)
+    fn_8006c6b0(id, owner, arg_c, GROUP_ACTOR)
 }
 
 // ---------------------------------------------------------------------------
 // 0x8006CC00 - velocity from heading and speed
 // ---------------------------------------------------------------------------
 
-/// Rebuilds the velocity triple from the stored heading and speed.
-///
-/// The signed heading at `+0x108` is converted to the 256-per-turn angle space
-/// (`* 1/256`) and evaluated twice - once by the sine wrapper and once by the
-/// cosine wrapper. Then:
-///
-/// ```text
-/// +0xEC = max(+0xEC + +0x114, +0x118)   // vertical ramp, clamped to the floor
-/// +0xF0 = +0x10C * cos(heading)         // z
-/// +0xE8 = +0x10C * sin(heading)         // x
-/// ```
-///
-/// The original loads `+0x108` twice (once per trig call) and `+0x10C` twice
-/// (once per horizontal store); no store in between touches either word, so
-/// the single reads here are equivalent.
+/// Turns the movement heading and forward speed into a velocity: X and Z from
+/// the sine and cosine of `move_angle.y`, Y from gravity, limited by the fall
+/// speed limit.
 ///
 /// # Original
 /// - Ghidra: FUN_8006CC00 at 0x8006CC00 (176 bytes)
@@ -740,16 +761,18 @@ pub unsafe fn fn_8006cba0(id: u32, owner: u32, arg_c: u32, position: u32, angles
 /// and the `psq_l`-with-`s16`-quantisation sequence around the `+0x108` load
 /// is read as the plain `(s16) -> f32` conversion that Ghidra's quantised
 /// decomposition describes. All offsets, constants and stores are literal.
+///
+/// Symbol: `dBaseActor_c::calcSpeed()`
 pub unsafe fn fn_8006cc00(object: usize) {
     let actor = DBaseActor { addr: object as u32 };
     // observed: `psq_l` through GQR3, which the game sets to 0x00050005 (u16,
     // as OSInitFastCast does): the angle is read unsigned, so 0x80BC is
     // 32956.0, not -32580.0. The table lookup rounds differently for the two.
-    let heading = actor.move_angle().y() as u16 as f32 * read_f32(F32_ANGLE_UNIT_8042BC38_B);
+    let heading = actor.move_angle().y() as u16 as f32 * read_f32(F32_FIDX_PER_ANGLE_UNIT);
     // observed: sine and cosine stay double in f31/f1; each product is one
     // `fmuls` (forward speed times the 25-bit multiplier), rounded once.
-    let sine = w103_sin_cos_f1(W103_SIN_80237BD0, heading);
-    let cosine = w103_sin_cos_f1(W103_COS_80237C40, heading);
+    let sine = w103_sin_cos_f1(FN_SIN_FIDX, heading);
+    let cosine = w103_sin_cos_f1(FN_COS_FIDX, heading);
 
     let mut vertical = platform::fadds(actor.speed().y().into(), actor.gravity().into());
     let floor = actor.fall_speed_limit();
@@ -767,12 +790,7 @@ pub unsafe fn fn_8006cc00(object: usize) {
 // 0x8006CCB0 - re-place the pose matrix
 // ---------------------------------------------------------------------------
 
-/// Rebuilds the `+0x7C` pose matrix from the world position and re-applies the
-/// `+0x102` angle to it.
-///
-/// The position `+0xAC..+0xB4` becomes the translation of the matrix at
-/// `+0x7C` (`0x801C0BD0`), and the `u16` at `+0x102` is handed to
-/// `0x8016EDD0` together with that matrix.
+/// Rebuilds the model matrix from the position and the yaw.
 ///
 /// # Original
 /// - Ghidra: FUN_8006CCB0 at 0x8006CCB0 (80 bytes)
@@ -797,21 +815,23 @@ pub unsafe fn fn_8006cc00(object: usize) {
 /// documented roles of the two callees in `runtime::dvd` and
 /// `resource::registry`, and the `+0x102` field is the second of the
 /// `+0x100..+0x104` angle triple recorded for this actor family.
+///
+/// Symbol: `dBaseActor_c::makeMtx()`
 pub unsafe fn fn_8006ccb0(object: usize) {
     let actor = DBaseActor { addr: object as u32 };
     let pos = actor.pos();
-    w211a_call_3f_1u(FN_801C0BD0_A, pos.x(), pos.y(), pos.z(), actor.matrix_addr());
+    w211a_call_3f_1u(FN_PSMTX_TRANS, pos.x(), pos.y(), pos.z(), actor.matrix_addr());
 
     // The yaw (`angle.y`) goes through a stack halfword, as in the original.
     let yaw = crate::platform::GuestLocal::new(actor.angle().y() as u16);
-    platform::call2(FN_8016EDD0_B, actor.matrix_addr(), yaw.as_ptr() as u32);
+    platform::call2(FN_MTX_ROTATE_Y, actor.matrix_addr(), yaw.as_ptr() as u32);
 }
 
 // ---------------------------------------------------------------------------
 // 0x8006CD00 - position += vector
 // ---------------------------------------------------------------------------
 
-/// Adds the three-float vector at `delta` to the world position.
+/// Moves the actor by `delta`.
 ///
 /// # Original
 /// - Ghidra: FUN_8006CD00 at 0x8006CD00 (52 bytes)
@@ -833,6 +853,8 @@ pub unsafe fn fn_8006ccb0(object: usize) {
 ///
 /// # Confidence
 /// high - three load/add/store sequences, every offset literal.
+///
+/// Symbol: `dBaseActor_c::posMove(mVec3_c&)`
 pub unsafe fn fn_8006cd00(object: usize, delta: usize) {
     let pos = DBaseActor { addr: object as u32 }.pos();
     let delta = Vec3 { addr: delta as u32 };
@@ -845,10 +867,7 @@ pub unsafe fn fn_8006cd00(object: usize, delta: usize) {
 // 0x8006CD40 - integrate the velocity into the position
 // ---------------------------------------------------------------------------
 
-/// Advances the world position by the velocity triple `+0xE8..+0xF0`.
-///
-/// The shipped body is a single `addi r4,r3,0xE8` followed by a tail branch to
-/// `0x8006CD00`, i.e. [`fn_8006cd00`]`(object, object + 0xE8)`.
+/// Moves the actor by its own velocity.
 ///
 /// # Original
 /// - Ghidra: FUN_8006CD40 at 0x8006CD40 (8 bytes)
@@ -868,6 +887,8 @@ pub unsafe fn fn_8006cd00(object: usize, delta: usize) {
 ///
 /// # Confidence
 /// high - the tail call and its argument are literal.
+///
+/// Symbol: `dBaseActor_c::posMove()`
 pub unsafe fn fn_8006cd40(object: usize) {
     fn_8006cd00(object, DBaseActor { addr: object as u32 }.speed().addr as usize);
 }
@@ -876,17 +897,8 @@ pub unsafe fn fn_8006cd40(object: usize) {
 // 0x8006CD50 - speed ramp, then re-seat the horizontal velocity
 // ---------------------------------------------------------------------------
 
-/// Runs the speed ramp, copies the speed into the horizontal velocity and runs
-/// the vertical ramp.
-///
-/// ```text
-/// 0x8006CE10(object);        // +0x10C toward +0x110
-/// +0xE8 = +0x10C;
-/// 0x8006CE70(object);        // +0xEC against +0x118
-/// ```
-///
-/// The first call is emitted with `r3` untouched, so the implicit argument is
-/// the same `object`.
+/// Applies acceleration to the forward speed, copies it to the X velocity and
+/// applies gravity.
 ///
 /// # Original
 /// - Ghidra: FUN_8006CD50 at 0x8006CD50 (60 bytes)
@@ -906,6 +918,8 @@ pub unsafe fn fn_8006cd40(object: usize) {
 ///
 /// # Confidence
 /// high - the call order, the copied word and the one store are literal.
+///
+/// Symbol: `dBaseActor_c::calcSpeedXY()`
 pub unsafe fn fn_8006cd50(object: usize) {
     let actor = DBaseActor { addr: object as u32 };
     fn_8006ce10(object);
@@ -917,11 +931,7 @@ pub unsafe fn fn_8006cd50(object: usize) {
 // 0x8006CD90 - step the horizontal velocity toward +0xF4
 // ---------------------------------------------------------------------------
 
-/// Moves the horizontal velocity `+0xE8` toward the reference `+0xF4` by one
-/// step `+0x11C`, clamped so it never passes the reference.
-///
-/// Both directions store unconditionally, so unlike [`fn_8006ce10`] the value
-/// is rewritten even when it already equals the reference.
+/// Moves the X velocity towards its target by one acceleration step.
 ///
 /// # Original
 /// - Ghidra: FUN_8006CD90 at 0x8006CD90 (72 bytes)
@@ -942,6 +952,8 @@ pub unsafe fn fn_8006cd50(object: usize) {
 /// # Confidence
 /// high - the two comparison/branch pairs and the `fadds`/`fsubs` halves are
 /// literal in `main.elf`; only the field's plain-English name is inferred.
+///
+/// Symbol: `dBaseActor_c::calcSpeedX()`
 pub unsafe fn fn_8006cd90(object: usize) {
     let actor = DBaseActor { addr: object as u32 };
     let step = actor.accel();
@@ -967,14 +979,7 @@ pub unsafe fn fn_8006cd90(object: usize) {
 // 0x8006CDE0 - vertical ramp with a floor
 // ---------------------------------------------------------------------------
 
-/// Advances the vertical velocity `+0xEC` by `+0x114` and clamps it to the
-/// floor `+0xF8`.
-///
-/// ```text
-/// +0xEC = max(+0xEC + +0x114, +0xF8)
-/// ```
-///
-/// This is the vertical half of [`fn_8006cc00`] without the velocity rebuild.
+/// Applies gravity to the Y velocity, not going below the Y target speed.
 ///
 /// # Original
 /// - Ghidra: FUN_8006CDE0 at 0x8006CDE0 (36 bytes)
@@ -994,6 +999,8 @@ pub unsafe fn fn_8006cd90(object: usize) {
 ///
 /// # Confidence
 /// high - `fadds`, one `fcmpu` and one conditional `fmr`, all literal.
+///
+/// Symbol: `dBaseActor_c::calcSpeedY()`
 pub unsafe fn fn_8006cde0(object: usize) {
     let actor = DBaseActor { addr: object as u32 };
     let mut value = actor.speed().y() + actor.gravity();
@@ -1008,11 +1015,7 @@ pub unsafe fn fn_8006cde0(object: usize) {
 // 0x8006CE10 - step the speed toward +0x110
 // ---------------------------------------------------------------------------
 
-/// Moves the speed `+0x10C` toward its target `+0x110` by one step `+0x11C`,
-/// clamped at the target.
-///
-/// The store only happens on the two paths that change the value: when the
-/// speed already equals the target the body returns without writing.
+/// Moves the forward speed towards its target by one acceleration step.
 ///
 /// # Original
 /// - Ghidra: FUN_8006CE10 at 0x8006CE10 (84 bytes)
@@ -1033,6 +1036,8 @@ pub unsafe fn fn_8006cde0(object: usize) {
 /// # Confidence
 /// high - the mirror-image `fadds`/`fsubs` halves, the redundant `bclr 4,1`
 /// guard at `0x8006CE40` and the two clamps are literal.
+///
+/// Symbol: `dBaseActor_c::calcSpeedF()`
 pub unsafe fn fn_8006ce10(object: usize) {
     let actor = DBaseActor { addr: object as u32 };
     let step = actor.accel();
@@ -1060,15 +1065,7 @@ pub unsafe fn fn_8006ce10(object: usize) {
 // 0x8006CE70 - step the vertical velocity away from +0x118
 // ---------------------------------------------------------------------------
 
-/// Moves the vertical velocity `+0xEC` by the step `+0x114` away from the
-/// reference `+0x118`, stopping at the reference.
-///
-/// This is the counterpart of [`fn_8006ce10`] with the sense of the two
-/// branches swapped: below the reference the body subtracts the step, above it
-/// the body adds the step, and each half clamps on the reference so the value
-/// never crosses it. The store only happens on the two paths that change the
-/// value. With the step stored as the (negative) vertical acceleration seen in
-/// [`fn_8006cde0`] this becomes a ramp *toward* the reference.
+/// Moves the Y velocity towards the fall speed limit by one gravity step.
 ///
 /// # Original
 /// - Ghidra: FUN_8006CE70 at 0x8006CE70 (84 bytes)
@@ -1090,6 +1087,8 @@ pub unsafe fn fn_8006ce10(object: usize) {
 /// high - both halves and both clamps were read instruction by instruction in
 /// `main.elf` (`fsubs` at `0x8006CE84`, `fadds` at `0x8006CEA8`) and agree
 /// with the Ghidra C; only the field name is inferred.
+///
+/// Symbol: `dBaseActor_c::calcFallSpeed()`
 pub unsafe fn fn_8006ce70(object: usize) {
     let actor = DBaseActor { addr: object as u32 };
     let step = actor.gravity();
@@ -1117,10 +1116,11 @@ pub unsafe fn fn_8006ce70(object: usize) {
 // 0x8006CED0 - position + offset
 // ---------------------------------------------------------------------------
 
-/// Writes `out = (src + 0xAC) + (src + 0xD0)` as one `float[3]`.
+/// Writes the actor's centre (`pos + center_offset`) to `out`.
 ///
 /// # Original
 /// - Ghidra: `FUN_8006ced0` at `0x8006CED0` (52 bytes)
+/// - Symbol: `dBaseActor_c::getCenterPos() const`
 /// - Evidence: `work/ghidra/main-gb/export/8006ced0_FUN_8006ced0.c`
 /// - observed: no prologue at all; three `lfs` pairs and three `fadds`, `blr`
 ///   at `0x8006CF00`; real extent `0x34` = 52 bytes, matching the tsv.
@@ -1157,9 +1157,7 @@ pub unsafe fn fn_8006ced0(out: usize, src: usize) {
 // 0x8006CF10 - GetProfNameActorNum: count live actors with a profile name
 // ---------------------------------------------------------------------------
 
-/// `dBaseActor_c::GetProfNameActorNum`: how many actors on the actor list
-/// (`0x80429DA0`, the SDA list every `dBaseActor_c` joins in its
-/// constructor) have the profile name `prof_name`.
+/// Counts the live actors with profile `prof_name`.
 ///
 /// # Original
 /// - `0x8006CF10`: `addi r3,r13,-0x58E0` (`0x80429DA0`) then
@@ -1185,6 +1183,8 @@ pub unsafe fn fn_8006ced0(out: usize, src: usize) {
 ///
 /// # Confidence
 /// high - two words; the list address is `r13 = 0x8042F680` minus `0x58E0`.
+///
+/// Symbol: `dBaseActor_c::GetProfNameActorNum(unsigned short)`
 pub unsafe fn fn_8006cf10(_this: usize, prof_name: u32) -> u32 {
-    platform::call2(0x8016_2C60, 0x8042_9DA0, prof_name)
+    platform::call2(FN_COUNT_PROFILE_IN_LIST, SDA_ACTOR_LIST as u32, prof_name)
 }

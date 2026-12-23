@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DaObjIggySled};
 use crate::game::bases::*;
 
 
@@ -34,7 +35,7 @@ use crate::game::bases::*;
 pub unsafe fn fn_80709fc0(actor: usize) {
     abi_call5!(
         0x8006_90C0,
-        actor + 0x524,
+        actor + DaObjIggySled::OFFSET_ALLOCATOR,
         0xFFFF_FFFF,
         platform::read_u32(0x8037_7C48),
         0,
@@ -48,33 +49,33 @@ pub unsafe fn fn_80709fc0(actor: usize) {
         crate::platform::rel(0x8080_51C8u32),
         crate::platform::rel(0x8080_51ACu32)
     );
-    platform::write_u32(actor + 0x540, resource);
+    DaObjIggySled::at(actor).set_res_file(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + 0x540, crate::platform::rel(0x8080_51C8u32));
+    let model = abi_call2!(0x8023_9E30, actor + DaObjIggySled::OFFSET_RES_FILE, crate::platform::rel(0x8080_51C8u32));
     let mut model_binding = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
         0x8016_9D90,
-        actor + 0x544,
+        actor + DaObjIggySled::OFFSET_MODEL,
         model_binding.as_mut_ptr() as u32,
-        actor + 0x524,
+        actor + DaObjIggySled::OFFSET_ALLOCATOR,
         0x20,
         1,
         0
     );
-    abi_call1!(0x8006_4BF0, actor + 0x544);
+    abi_call1!(0x8006_4BF0, actor + DaObjIggySled::OFFSET_MODEL);
 
-    let clip = abi_call2!(0x8023_A0B0, actor + 0x540, crate::platform::rel(0x8080_51D8u32));
+    let clip = abi_call2!(0x8023_A0B0, actor + DaObjIggySled::OFFSET_RES_FILE, crate::platform::rel(0x8080_51D8u32));
     let mut clip_model = crate::platform::GuestLocal::new( [model]);
     let mut clip_source = crate::platform::GuestLocal::new( [clip]);
     abi_call5!(
         0x8016_50D0,
-        actor + 0x584,
+        actor + DaObjIggySled::OFFSET_CHR_ANIM,
         clip_model.as_mut_ptr() as u32,
         clip_source.as_mut_ptr() as u32,
-        actor + 0x524,
+        actor + DaObjIggySled::OFFSET_ALLOCATOR,
         0
     );
-    abi_call1!(0x8006_90E0, actor + 0x524);
+    abi_call1!(0x8006_90E0, actor + DaObjIggySled::OFFSET_ALLOCATOR);
 }
 
 // ---------------------------------------------------------------------------
@@ -117,12 +118,12 @@ pub unsafe fn fn_80709fc0(actor: usize) {
 /// # Confidence
 /// high - the guard, the decrement, the virtual slot and both calls are literal.
 pub unsafe fn fn_8070a220(owner: usize) -> u32 {
-    if platform::read_u16(owner + 0x820) != 0 {
-        platform::write_u16(owner + 0x820, platform::read_u16(owner + 0x820) - 1);
+    if DaObjIggySled::at(owner).unk_820() != 0 {
+        DaObjIggySled::at(owner).set_unk_820(DaObjIggySled::at(owner).unk_820() - 1);
     }
-    vmethod0(owner + 0x394, 0x10);
-    abi_call2!(0x8007_FD80, owner + 0x5BC, owner + 0x6FA);
-    abi_call1!(0x8007_FDA0, owner + 0x5BC);
+    vmethod0(owner + DActorMultiState::OFFSET_STATE_MGR, 0x10);
+    abi_call2!(0x8007_FD80, owner + DaObjIggySled::OFFSET_BG_COLLISION, owner + DaObjIggySled::OFFSET_UNK_6FA);
+    abi_call1!(0x8007_FDA0, owner + DaObjIggySled::OFFSET_BG_COLLISION);
     1
 }
 
@@ -157,23 +158,23 @@ pub unsafe fn fn_8070a220(owner: usize) -> u32 {
 pub unsafe fn fn_8070a3b0(owner: usize) {
     call_f32x3_u32(
         0x801C_0BD0,
-        crate::game::layouts::DBaseActor::at(owner as usize).pos().x(),
-        crate::game::layouts::DBaseActor::at(owner as usize).pos().y(),
-        crate::game::layouts::DBaseActor::at(owner as usize).pos().z(),
-        (owner + 0x7C) as u32,
+        DBaseActor::at(owner as usize).pos().x(),
+        DBaseActor::at(owner as usize).pos().y(),
+        DBaseActor::at(owner as usize).pos().z(),
+        (owner + DBaseActor::OFFSET_MATRIX) as u32,
     );
 
     // observed: each setter receives a pointer to one halfword copy.
-    let mut angle_z = crate::platform::GuestLocal::new( [(crate::game::layouts::DBaseActor::at(owner as usize).angle().z() as u16)]);
-    abi_call2!(0x8016_EEF0, owner + 0x7C, angle_z.as_mut_ptr() as u32);
-    let mut angle_y = crate::platform::GuestLocal::new( [(crate::game::layouts::DBaseActor::at(owner as usize).angle().y() as u16)]);
-    abi_call2!(0x8016_EDD0, owner + 0x7C, angle_y.as_mut_ptr() as u32);
-    let mut angle_x = crate::platform::GuestLocal::new( [(crate::game::layouts::DBaseActor::at(owner as usize).angle().x() as u16)]);
-    abi_call2!(0x8016_ECB0, owner + 0x7C, angle_x.as_mut_ptr() as u32);
+    let mut angle_z = crate::platform::GuestLocal::new( [(DBaseActor::at(owner as usize).angle().z() as u16)]);
+    abi_call2!(0x8016_EEF0, owner + DBaseActor::OFFSET_MATRIX, angle_z.as_mut_ptr() as u32);
+    let mut angle_y = crate::platform::GuestLocal::new( [(DBaseActor::at(owner as usize).angle().y() as u16)]);
+    abi_call2!(0x8016_EDD0, owner + DBaseActor::OFFSET_MATRIX, angle_y.as_mut_ptr() as u32);
+    let mut angle_x = crate::platform::GuestLocal::new( [(DBaseActor::at(owner as usize).angle().x() as u16)]);
+    abi_call2!(0x8016_ECB0, owner + DBaseActor::OFFSET_MATRIX, angle_x.as_mut_ptr() as u32);
 
-    abi_call2!(0x8016_A170, owner + 0x544, owner + 0x7C);
-    abi_call2!(0x8016_A150, owner + 0x544, owner + 0xDC);
-    abi_call2!(0x8016_A1A0, owner + 0x544, 0);
+    abi_call2!(0x8016_A170, owner + DaObjIggySled::OFFSET_MODEL, owner + DBaseActor::OFFSET_MATRIX);
+    abi_call2!(0x8016_A150, owner + DaObjIggySled::OFFSET_MODEL, owner + DBaseActor::OFFSET_SCALE);
+    abi_call2!(0x8016_A1A0, owner + DaObjIggySled::OFFSET_MODEL, 0);
 }
 
 /// Releases the sled animation block and returns `1`.
@@ -198,7 +199,7 @@ pub unsafe fn fn_8070a3b0(owner: usize) {
 /// # Confidence
 /// high - the single call and the constant return are literal.
 pub unsafe fn fn_8070a480(owner: usize) -> u32 {
-    abi_call1!(0x8007_F950, owner + 0x5BC);
+    abi_call1!(0x8007_F950, owner + DaObjIggySled::OFFSET_BG_COLLISION);
     1
 }
 
@@ -238,34 +239,34 @@ pub unsafe fn fn_8070a4b0(owner: usize) {
     let top_margin = platform::read_f32(crate::platform::rel(0x807C_C8C0));
     let bottom_margin = platform::read_f32(crate::platform::rel(0x807C_C8C4));
 
-    platform::write_u32(owner + 0x6D8, 0);
-    platform::write_u32(owner + 0x6EC, zero);
-    platform::write_u32(owner + 0x6E8, zero);
-    platform::write_u32(owner + 0x6E4, zero);
+    DaObjIggySled::at(owner).set_unk_6d8(0);
+    DaObjIggySled::at(owner).set_unk_6ec(zero);
+    DaObjIggySled::at(owner).set_unk_6e8(zero);
+    DaObjIggySled::at(owner).set_unk_6e4(zero);
 
-    let centre_x = platform::read_f32(owner + 0x6A0);
-    let centre_y = platform::read_f32(owner + 0x6A4);
-    let method = ptr_at(ptr_at(owner + 0x6AC) + 0x0C);
+    let centre_x = DaObjIggySled::at(owner).unk_6a0();
+    let centre_y = DaObjIggySled::at(owner).unk_6a4();
+    let method = ptr_at((DaObjIggySled::at(owner).unk_6ac() as usize) + 0x0C);
     let set_bounds = crate::platform::guest_fn!(method, fn(u32, f32, f32, f32, f32));
     // observed: the four arguments are a min/max rectangle in the interface's
     // own plane; the margins come from three `.sdata` floats. r3 is the
     // embedded interface itself (`lwzu r12,0x6ac(r3)`).
     set_bounds(
-        (owner + 0x6AC) as u32,
+        (owner + DaObjIggySled::OFFSET_UNK_6AC) as u32,
         half_width + centre_x,
         centre_y - top_margin,
         centre_x - half_width,
         bottom_margin + centre_y,
     );
 
-    platform::write_u32(owner + 0x6DC, platform::read_u32(owner + 0x6C4));
-    platform::write_u32(owner + 0x6E0, zero);
-    platform::write_u32(owner + 0x6F0, 2);
-    platform::write_u32(owner + 0x6F4, 0);
-    platform::write_u8(owner + 0x6FC, 0);
-    platform::write_u8(owner + 0x6F8, 0);
-    platform::write_u16(owner + 0x6FA, 0);
-    platform::write_u32(owner + 0x700, zero);
+    DaObjIggySled::at(owner).set_unk_6dc(f32::from_bits(DaObjIggySled::at(owner).unk_6c4().to_bits()));
+    DaObjIggySled::at(owner).set_unk_6e0(f32::from_bits(zero));
+    DaObjIggySled::at(owner).set_unk_6f0(2);
+    DaObjIggySled::at(owner).set_unk_6f4(0);
+    DaObjIggySled::at(owner).set_unk_6fc(0);
+    DaObjIggySled::at(owner).set_unk_6f8(0);
+    DaObjIggySled::at(owner).set_unk_6fa(0);
+    DaObjIggySled::at(owner).set_unk_700(f32::from_bits(zero));
 }
 
 /// Binds the sled model selected by the current direction and rebinds the brake.
@@ -304,24 +305,24 @@ pub unsafe fn fn_8070a570(owner: usize) {
     // is indexed by the 0/1 result of the phase test.
     let name = platform::read_u32(names[direction]) as usize;
 
-    let mut clip = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, owner + 0x540, name)]);
+    let mut clip = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, owner + DaObjIggySled::OFFSET_RES_FILE, name)]);
     abi_call4!(
         0x8016_51F0,
-        owner + 0x584,
-        owner + 0x544,
+        owner + DaObjIggySled::OFFSET_CHR_ANIM,
+        owner + DaObjIggySled::OFFSET_MODEL,
         clip.as_mut_ptr() as u32,
         1
     );
     call_f32_u32x2(
         0x8016_9F80,
         platform::read_f32(crate::platform::rel(0x807C_C89C)),
-        (owner + 0x544) as u32,
-        (owner + 0x584) as u32,
+        (owner + DaObjIggySled::OFFSET_MODEL) as u32,
+        (owner + DaObjIggySled::OFFSET_CHR_ANIM) as u32,
     );
     call_f32_u32(
         0x8016_80E0,
         platform::read_f32(crate::platform::rel(0x807C_C898)),
-        (owner + 0x584) as u32,
+        (owner + DaObjIggySled::OFFSET_CHR_ANIM) as u32,
     );
     platform::in_frame(crate::platform::rel(0x8070_A610u32), || fn_8070a610(owner));
 }
@@ -356,13 +357,13 @@ pub unsafe fn fn_8070a570(owner: usize) {
 pub unsafe fn fn_8070a610(owner: usize) {
     // observed: the C declares 8 bytes of frame data followed by the id word.
     let mut parameters = crate::platform::GuestLocal::new( [0u32; 3]);
-    abi_call3!(0x8016_8230, owner + 0x544, 1, parameters.as_mut_ptr() as u32);
+    abi_call3!(0x8016_8230, owner + DaObjIggySled::OFFSET_MODEL, 1, parameters.as_mut_ptr() as u32);
     parameters[2] = platform::read_u32(crate::platform::rel(0x807C_C8D0));
 
-    let method = ptr_at(ptr_at(owner + 0x70C) + 0xA0);
+    let method = ptr_at((DaObjIggySled::at(owner).effect() as usize) + 0xA0);
     abi_call6!(
         method,
-        owner + 0x70C,
+        owner + DaObjIggySled::OFFSET_EFFECT,
         crate::platform::rel(0x8080_5200u32), // observed: "Wm_ig_liftbrake"
         0,
         parameters.as_mut_ptr() as u32,
@@ -395,12 +396,12 @@ pub unsafe fn fn_8070a610(owner: usize) {
 /// high - the three calls and the 20-byte scratch block are literal.
 pub unsafe fn fn_8070a680(owner: usize) {
     let mut parameters = crate::platform::GuestLocal::new( [0u8; 20]);
-    abi_call3!(0x8016_8230, owner + 0x544, 1, parameters.as_mut_ptr() as u32);
+    abi_call3!(0x8016_8230, owner + DaObjIggySled::OFFSET_MODEL, 1, parameters.as_mut_ptr() as u32);
 
-    let method = ptr_at(ptr_at(owner + 0x70C) + 0xB0);
+    let method = ptr_at((DaObjIggySled::at(owner).effect() as usize) + 0xB0);
     abi_call4!(
         method,
-        owner + 0x70C,
+        owner + DaObjIggySled::OFFSET_EFFECT,
         parameters.as_mut_ptr() as u32,
         0,
         0
@@ -432,7 +433,7 @@ pub unsafe fn fn_8070a680(owner: usize) {
 /// # Confidence
 /// high - both unsigned range tests and the mode comparison are literal.
 pub unsafe fn fn_8070a6e0(owner: usize) -> u32 {
-    let source = crate::game::layouts::DaObjIggySled::at(owner as usize).unk_6d8() as usize;
+    let source = DaObjIggySled::at(owner as usize).unk_6d8() as usize;
     let mode = platform::read_i32(source + 0x6DC);
     let phase = platform::read_u32(source + 0x6E0);
 
@@ -475,16 +476,16 @@ pub unsafe fn fn_8070a6e0(owner: usize) -> u32 {
 pub unsafe fn fn_8070a740(owner: usize) {
     let mut point = crate::platform::GuestLocal::new( [0u32; 3]);
     call_f32x2_u32x2(
-        ptr_at(ptr_at(owner + 0x6AC) + 0x18),
-        crate::game::layouts::DaObjIggySled::at(owner as usize).unk_6dc(),
+        ptr_at((DaObjIggySled::at(owner).unk_6ac() as usize) + 0x18),
+        DaObjIggySled::at(owner as usize).unk_6dc(),
         platform::read_f32(crate::platform::rel(0x807C_C8D4)),
         point.as_mut_ptr() as u32,
-        (owner + 0x6AC) as u32,
+        (owner + DaObjIggySled::OFFSET_UNK_6AC) as u32,
     );
 
-    crate::game::layouts::DaObjIggySled::at(owner as usize).set_unk_6e4(point[0]);
-    crate::game::layouts::DaObjIggySled::at(owner as usize).set_unk_6e8(point[1]);
-    crate::game::layouts::DaObjIggySled::at(owner as usize).set_unk_6ec(point[2]);
+    DaObjIggySled::at(owner as usize).set_unk_6e4(point[0]);
+    DaObjIggySled::at(owner as usize).set_unk_6e8(point[1]);
+    DaObjIggySled::at(owner as usize).set_unk_6ec(point[2]);
 }
 
 /// Steps the sled along its rail while the brake lever is held.
@@ -522,12 +523,12 @@ pub unsafe fn fn_8070a740(owner: usize) {
 /// index arithmetic, and the `CONCAT44(0x43300000, x ^ 0x80000000)` block is
 /// documented as the compiler's signed-integer conversion.
 pub unsafe fn fn_8070a7c0(owner: usize) {
-    vmethod0(owner + 0x544, 0x1C);
+    vmethod0(owner + DaObjIggySled::OFFSET_MODEL, 0x1C);
 
-    let source = crate::game::layouts::DaObjIggySled::at(owner as usize).unk_6d8() as usize;
+    let source = DaObjIggySled::at(owner as usize).unk_6d8() as usize;
     let engaged = platform::read_u8(source + 0x790);
     if engaged == 0 {
-        crate::game::layouts::DaObjIggySled::at(owner as usize).set_unk_6fc(0);
+        DaObjIggySled::at(owner as usize).set_unk_6fc(0);
         return;
     }
 
@@ -540,44 +541,44 @@ pub unsafe fn fn_8070a7c0(owner: usize) {
     // observed: they sit at `r1+0x30` and `lfsx f1,r5,r0` reads
     // `r1 + 0x30 + (+0x6F0) * 4` with no bounds check.
     let mut samples = crate::platform::GuestLocal::at_frame(0x30, [0f32; 6]);
-    samples[0] = crate::game::layouts::DaObjIggySled::at(owner as usize).unk_6c0();
+    samples[0] = DaObjIggySled::at(owner as usize).unk_6c0();
     samples[1] =
-        (crate::game::layouts::DaObjIggySled::at(owner as usize).unk_6c0() + crate::game::layouts::DaObjIggySled::at(owner as usize).unk_6c4()) * sample_scale;
-    samples[2] = crate::game::layouts::DaObjIggySled::at(owner as usize).unk_6c4();
-    samples[3] = crate::game::layouts::DaObjIggySled::at(owner as usize).unk_6c8();
+        (DaObjIggySled::at(owner as usize).unk_6c0() + DaObjIggySled::at(owner as usize).unk_6c4()) * sample_scale;
+    samples[2] = DaObjIggySled::at(owner as usize).unk_6c4();
+    samples[3] = DaObjIggySled::at(owner as usize).unk_6c8();
     samples[4] =
-        (crate::game::layouts::DaObjIggySled::at(owner as usize).unk_6c8() + crate::game::layouts::DaObjIggySled::at(owner as usize).unk_6cc()) * sample_scale;
-    samples[5] = crate::game::layouts::DaObjIggySled::at(owner as usize).unk_6cc();
+        (DaObjIggySled::at(owner as usize).unk_6c8() + DaObjIggySled::at(owner as usize).unk_6cc()) * sample_scale;
+    samples[5] = DaObjIggySled::at(owner as usize).unk_6cc();
 
     let slot = (platform::read_i32(source + 0x6E0) - (mode * -2 + -5)) % 6;
     let mut switched = false;
-    let current_slot = crate::game::layouts::DaObjIggySled::at(owner as usize).unk_6f0() as i32;
+    let current_slot = DaObjIggySled::at(owner as usize).unk_6f0() as i32;
 
     if mode == 0 && (slot == current_slot + 1 || slot == current_slot - 5) {
-        crate::game::layouts::DaObjIggySled::at(owner as usize).set_unk_6f0((slot) as u32);
+        DaObjIggySled::at(owner as usize).set_unk_6f0((slot) as u32);
         switched = true;
-        crate::game::layouts::DaObjIggySled::at(owner as usize).set_unk_6f4(0);
+        DaObjIggySled::at(owner as usize).set_unk_6f4(0);
     } else if mode == 1 && (slot == current_slot - 1 || slot == current_slot + 5) {
-        crate::game::layouts::DaObjIggySled::at(owner as usize).set_unk_6f0((slot) as u32);
+        DaObjIggySled::at(owner as usize).set_unk_6f0((slot) as u32);
         switched = true;
-        crate::game::layouts::DaObjIggySled::at(owner as usize).set_unk_6f4(1);
+        DaObjIggySled::at(owner as usize).set_unk_6f4(1);
     }
 
-    let index = crate::game::layouts::DaObjIggySled::at(owner as usize).unk_6f0();
+    let index = DaObjIggySled::at(owner as usize).unk_6f0();
     let sample = platform::read_f32((samples.as_ptr() as u32).wrapping_add(index << 2) as usize);
     let mut target = crate::platform::GuestLocal::new( [0f32; 3]);
     call_f32x2_u32x2(
-        ptr_at(ptr_at(owner + 0x6AC) + 0x18),
+        ptr_at((DaObjIggySled::at(owner).unk_6ac() as usize) + 0x18),
         sample,
-        crate::game::layouts::DBaseActor::at(owner as usize).pos().z(),
+        DBaseActor::at(owner as usize).pos().z(),
         target.as_mut_ptr() as u32,
-        (owner + 0x6AC) as u32,
+        (owner + DaObjIggySled::OFFSET_UNK_6AC) as u32,
     );
 
     let difference = crate::platform::GuestLocal::new( [
-        target[0] - crate::game::layouts::DBaseActor::at(owner as usize).pos().x(),
-        target[1] - crate::game::layouts::DBaseActor::at(owner as usize).pos().y(),
-        target[2] - crate::game::layouts::DBaseActor::at(owner as usize).pos().z(),
+        target[0] - DBaseActor::at(owner as usize).pos().x(),
+        target[1] - DBaseActor::at(owner as usize).pos().y(),
+        target[2] - DBaseActor::at(owner as usize).pos().z(),
     ]);
     let mut length = call_f32_1(0x801C_14C0, difference.as_ptr() as u32);
     length = (length / platform::read_f32(crate::platform::rel(0x807C_C8DC))) * platform::read_f32(crate::platform::rel(0x807C_C874));
@@ -590,49 +591,49 @@ pub unsafe fn fn_8070a7c0(owner: usize) {
     // `0x807CC8F0` is the compiler's signed-integer-to-float conversion.
     let converted = f64::from_bits(
         0x4330_0000_0000_0000
-            | ((crate::game::layouts::DaObjIggySled::at(owner as usize).unk_6f4() ^ 0x8000_0000) as u64),
+            | ((DaObjIggySled::at(owner as usize).unk_6f4() ^ 0x8000_0000) as u64),
     ) - read_f64(crate::platform::rel(0x807C_C8F0));
     let bias = read_f64(crate::platform::rel(0x807C_C8E0))
         - (platform::read_f32(crate::platform::rel(0x807C_C8E8)) * (converted as f32)) as f64;
 
     let step = (length as f64 * bias) as f32;
-    crate::game::layouts::DaObjIggySled::at(owner as usize).set_unk_6e0(step);
-    crate::game::layouts::DaObjIggySled::at(owner as usize).set_unk_6dc(crate::game::layouts::DaObjIggySled::at(owner as usize).unk_6dc() + step);
+    DaObjIggySled::at(owner as usize).set_unk_6e0(step);
+    DaObjIggySled::at(owner as usize).set_unk_6dc(DaObjIggySled::at(owner as usize).unk_6dc() + step);
 
     // observed: slot `+0x1C` (`0x800E35C0`) wraps its `f1` argument into
     // `[0, *(this + 0x24))` and returns it, so the advanced angle is an
     // argument as well as the result.
     let normalise = crate::platform::guest_fn!(
-        ptr_at(ptr_at(owner + 0x6AC) + 0x1C),
+        ptr_at((DaObjIggySled::at(owner).unk_6ac() as usize) + 0x1C),
         fn(f32) -> f32
     );
-    let angle = normalise(crate::game::layouts::DaObjIggySled::at(owner as usize).unk_6dc());
-    crate::game::layouts::DaObjIggySled::at(owner as usize).set_unk_6dc(angle);
+    let angle = normalise(DaObjIggySled::at(owner as usize).unk_6dc());
+    DaObjIggySled::at(owner as usize).set_unk_6dc(angle);
 
     let mut anchor = crate::platform::GuestLocal::new( [0f32; 3]);
     call_f32x2_u32x2(
-        ptr_at(ptr_at(owner + 0x6AC) + 0x18),
+        ptr_at((DaObjIggySled::at(owner).unk_6ac() as usize) + 0x18),
         angle,
         platform::read_f32(crate::platform::rel(0x807C_C8D4)),
         anchor.as_mut_ptr() as u32,
-        (owner + 0x6AC) as u32,
+        (owner + DaObjIggySled::OFFSET_UNK_6AC) as u32,
     );
-    crate::game::layouts::DaObjIggySled::at(owner as usize).set_unk_6e4(anchor[0].to_bits());
-    crate::game::layouts::DaObjIggySled::at(owner as usize).set_unk_6e8(anchor[1].to_bits());
-    crate::game::layouts::DaObjIggySled::at(owner as usize).set_unk_6ec(anchor[2].to_bits());
+    DaObjIggySled::at(owner as usize).set_unk_6e4(anchor[0].to_bits());
+    DaObjIggySled::at(owner as usize).set_unk_6e8(anchor[1].to_bits());
+    DaObjIggySled::at(owner as usize).set_unk_6ec(anchor[2].to_bits());
 
     let just_engaged =
-        crate::game::layouts::DaObjIggySled::at(owner as usize).unk_6fc() == 0 && engaged != 0 && switched;
-    crate::game::layouts::DaObjIggySled::at(owner as usize).set_unk_6f8(just_engaged as u8);
+        DaObjIggySled::at(owner as usize).unk_6fc() == 0 && engaged != 0 && switched;
+    DaObjIggySled::at(owner as usize).set_unk_6f8(just_engaged as u8);
     if just_engaged {
         platform::in_frame(crate::platform::rel(0x8070_A570u32), || fn_8070a570(owner));
     }
 
     let signed_limit = platform::read_f32(crate::platform::rel(0x807C_C88C));
     let scale = platform::read_f32(crate::platform::rel(0x807C_C888));
-    crate::game::layouts::DaObjIggySled::at(owner as usize).set_unk_6fc(engaged);
+    DaObjIggySled::at(owner as usize).set_unk_6fc(engaged);
 
-    let slope = -crate::game::layouts::DaObjIggySled::at(owner as usize).unk_6e0() * scale;
+    let slope = -DaObjIggySled::at(owner as usize).unk_6e0() * scale;
     let mut delta = -signed_limit;
     if -signed_limit <= slope {
         delta = slope;
@@ -640,7 +641,7 @@ pub unsafe fn fn_8070a7c0(owner: usize) {
             delta = signed_limit;
         }
     }
-    crate::game::layouts::DaObjIggySled::at(owner as usize).set_unk_700(crate::game::layouts::DaObjIggySled::at(owner as usize).unk_700() + delta);
+    DaObjIggySled::at(owner as usize).set_unk_700(DaObjIggySled::at(owner as usize).unk_700() + delta);
 }
 
 /// Releases the sled animation and clears the transient state words.
@@ -667,16 +668,16 @@ pub unsafe fn fn_8070a7c0(owner: usize) {
 /// # Confidence
 /// high - the call and all five stores are literal.
 pub unsafe fn fn_8070aab0(owner: usize) {
-    abi_call1!(0x8007_F950, owner + 0x5BC);
+    abi_call1!(0x8007_F950, owner + DaObjIggySled::OFFSET_BG_COLLISION);
     let zero = platform::read_u32(crate::platform::rel(0x807C_C89C));
     let value = platform::read_u32(crate::platform::rel(0x807C_C890));
     let limit = platform::read_u32(crate::platform::rel(0x807C_C8B4));
 
-    crate::game::layouts::DBaseActor::at(owner as usize).set_gravity(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_C8F8))));
-    crate::game::layouts::DBaseActor::at(owner as usize).speed().set_x(f32::from_bits(zero));
-    crate::game::layouts::DBaseActor::at(owner as usize).speed().set_y(f32::from_bits(value));
-    crate::game::layouts::DBaseActor::at(owner as usize).speed().set_z(f32::from_bits(zero));
-    crate::game::layouts::DBaseActor::at(owner as usize).speed_target().set_y(f32::from_bits(limit));
+    DBaseActor::at(owner as usize).set_gravity(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_C8F8))));
+    DBaseActor::at(owner as usize).speed().set_x(f32::from_bits(zero));
+    DBaseActor::at(owner as usize).speed().set_y(f32::from_bits(value));
+    DBaseActor::at(owner as usize).speed().set_z(f32::from_bits(zero));
+    DBaseActor::at(owner as usize).speed_target().set_y(f32::from_bits(limit));
 }
 
 /// Constructs the large actor: vtable, six embedded members, tail record.
@@ -707,19 +708,19 @@ pub unsafe fn fn_80709ec0(this: usize) -> usize {
     // observed: `0x80094E80` is the shared actor base constructor; Ghidra
     // loses its `this` argument, so it is passed explicitly.
     abi_call1!(0x8009_4E80, this);
-    platform::write_u32(this + crate::game::layouts::DActor::OFFSET_VPTR, crate::platform::rel(0x8080_5210));
-    abi_call1!(0x8006_9020, this + 0x524);
-    crate::game::layouts::DaObjIggySled::at(this as usize).set_unk_540(0);
-    abi_call1!(0x8016_9CD0, this + 0x544);
-    abi_call1!(0x8016_8D10, this + 0x584);
-    crate::game::layouts::DaObjIggySled::at(this as usize).set_unk_584(crate::platform::rel(0x807E_3E98));
-    abi_call1!(0x8007_F7A0, this + 0x5BC);
-    abi_call1!(0x800E_3280, this + 0x6AC);
-    crate::game::layouts::DaObjIggySled::at(this as usize).set_unk_704(crate::platform::rel(0x8080_5490));
-    crate::game::layouts::DaObjIggySled::at(this as usize).set_unk_708(this as u32);
-    abi_call1!(0x802D_7AA0, this + 0x70C);
-    crate::game::layouts::DaObjIggySled::at(this as usize).set_unk_820(0);
-    crate::game::layouts::DaObjIggySled::at(this as usize).set_unk_70c(crate::platform::rel(0x807E_2740));
+    platform::write_u32(this + DActor::OFFSET_VPTR, crate::platform::rel(0x8080_5210));
+    abi_call1!(0x8006_9020, this + DaObjIggySled::OFFSET_ALLOCATOR);
+    DaObjIggySled::at(this as usize).set_res_file(0);
+    abi_call1!(0x8016_9CD0, this + DaObjIggySled::OFFSET_MODEL);
+    abi_call1!(0x8016_8D10, this + DaObjIggySled::OFFSET_CHR_ANIM);
+    DaObjIggySled::at(this as usize).set_chr_anim(crate::platform::rel(0x807E_3E98));
+    abi_call1!(0x8007_F7A0, this + DaObjIggySled::OFFSET_BG_COLLISION);
+    abi_call1!(0x800E_3280, this + DaObjIggySled::OFFSET_UNK_6AC);
+    DaObjIggySled::at(this as usize).set_unk_704(crate::platform::rel(0x8080_5490));
+    DaObjIggySled::at(this as usize).set_unk_708(this as u32);
+    abi_call1!(0x802D_7AA0, this + DaObjIggySled::OFFSET_EFFECT);
+    DaObjIggySled::at(this as usize).set_unk_820(0);
+    DaObjIggySled::at(this as usize).set_effect(crate::platform::rel(0x807E_2740));
     this
 }
 
@@ -753,15 +754,15 @@ pub unsafe fn fn_80709ec0(this: usize) -> usize {
 /// tests are address tests the C keeps and are preserved.
 pub unsafe fn fn_8070ac80(owner: usize, free: i32) -> usize {
     if owner != 0 {
-        if owner + 0x70C != 0 {
-            abi_call2!(0x802D_7B20, owner + 0x70C, 0);
+        if owner + DaObjIggySled::OFFSET_EFFECT != 0 {
+            abi_call2!(0x802D_7B20, owner + DaObjIggySled::OFFSET_EFFECT, 0);
         }
-        abi_call2!(0x8007_F810, owner + 0x5BC, 0xFFFF_FFFF);
-        if owner + 0x584 != 0 {
-            abi_call2!(0x8016_8D80, owner + 0x584, 0);
+        abi_call2!(0x8007_F810, owner + DaObjIggySled::OFFSET_BG_COLLISION, 0xFFFF_FFFF);
+        if owner + DaObjIggySled::OFFSET_CHR_ANIM != 0 {
+            abi_call2!(0x8016_8D80, owner + DaObjIggySled::OFFSET_CHR_ANIM, 0);
         }
-        abi_call2!(0x8016_9D20, owner + 0x544, 0xFFFF_FFFF);
-        abi_call2!(0x8006_9060, owner + 0x524, 0xFFFF_FFFF);
+        abi_call2!(0x8016_9D20, owner + DaObjIggySled::OFFSET_MODEL, 0xFFFF_FFFF);
+        abi_call2!(0x8006_9060, owner + DaObjIggySled::OFFSET_ALLOCATOR, 0xFFFF_FFFF);
         abi_call2!(0x8009_5130, owner, 0);
         if 0 < free {
             abi_call1!(0x8016_2920, owner);

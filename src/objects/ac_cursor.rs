@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::worldmap::*;
+use crate::game::layouts::{DAcCursor};
 
 
 /// Stores the address of one `0x98`-byte slot into `+0x604`.
@@ -31,10 +32,7 @@ use crate::game::worldmap::*;
 /// # Confidence
 /// high - one multiply, one add and one store, all literal.
 pub unsafe fn fn_8010f7a0(object: usize, index: u32) {
-    platform::write_u32(
-        object + 0x604,
-        (object + index as usize * 0x98 + 0x144) as u32,
-    );
+    DAcCursor::at(object).set_unk_604((object + index as usize * 0x98 + 0x144) as u32);
 }
 
 /// Tracks whether the pad position stays inside the warning window.

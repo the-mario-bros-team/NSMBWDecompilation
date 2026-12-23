@@ -11,6 +11,20 @@
       "name": "vtable"
     },
     {
+      "offset": 1004,
+      "size": 4,
+      "type": "u32",
+      "name": "brres_resource",
+      "note": "fn_806e5df0 stores the 0x800DF180 BRRES result here; fn_806e5ac0 clears it"
+    },
+    {
+      "offset": 1072,
+      "size": 4,
+      "type": "u32",
+      "name": "anim_mover",
+      "note": "fn_806e5ac0 constructs it and stores vtable 0x807E3E98; fn_806e5df0 binds the animation into it"
+    },
+    {
       "offset": 1128,
       "size": 4,
       "type": "u32",
@@ -39,6 +53,34 @@
       "size": 4,
       "type": "u32",
       "name": "unk_53c"
+    },
+    {
+      "offset": 1360,
+      "size": 4,
+      "type": "f32",
+      "name": "corner_0",
+      "note": "fn_806e5fe0 writes scale times forward into it"
+    },
+    {
+      "offset": 1364,
+      "size": 4,
+      "type": "f32",
+      "name": "corner_1",
+      "note": "fn_806e5fe0 writes scale times negated lateral into it"
+    },
+    {
+      "offset": 1368,
+      "size": 4,
+      "type": "f32",
+      "name": "corner_2",
+      "note": "fn_806e5fe0 writes scale times forward into it"
+    },
+    {
+      "offset": 1372,
+      "size": 4,
+      "type": "f32",
+      "name": "corner_3",
+      "note": "fn_806e5fe0 writes scale times lateral into it"
     },
     {
       "offset": 1376,
@@ -111,6 +153,13 @@
       "size": 2,
       "type": "u16",
       "name": "unk_590"
+    },
+    {
+      "offset": 1426,
+      "size": 1,
+      "type": "u8",
+      "name": "wanted_kind",
+      "note": "fn_806e5d60 compares it with the high byte of each found actor's +0x04 word"
     },
     {
       "offset": 1427,

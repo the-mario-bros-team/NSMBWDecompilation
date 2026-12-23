@@ -1,0 +1,12 @@
+{
+  "name": "dCaptureCoin_screen",
+  "fields": [
+    {
+      "offset": 6,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_6"
+    }
+  ],
+  "note": "Record reached through a pointer in src/objects/coins/capture_coin.rs."
+}

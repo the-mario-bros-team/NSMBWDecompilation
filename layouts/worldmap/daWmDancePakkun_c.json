@@ -1,0 +1,86 @@
+{
+  "name": "daWmDancePakkun_c",
+  "base": "dWmDemoActor_c",
+  "size": 736,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 388,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_184"
+    },
+    {
+      "offset": 424,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1a8"
+    },
+    {
+      "offset": 596,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_254"
+    },
+    {
+      "offset": 608,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_260"
+    },
+    {
+      "offset": 612,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_264"
+    },
+    {
+      "offset": 616,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_268"
+    },
+    {
+      "offset": 620,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_26c"
+    },
+    {
+      "offset": 652,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_28c"
+    },
+    {
+      "offset": 656,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_290"
+    },
+    {
+      "offset": 660,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_294"
+    },
+    {
+      "offset": 692,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2b4"
+    },
+    {
+      "offset": 700,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2bc"
+    },
+    {
+      "offset": 732,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2dc"
+    }
+  ]
+}

@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
 
 
 /// Constructs a `daStrongBox_c` treasure box (`0x548` bytes).
@@ -39,7 +40,7 @@ pub unsafe fn fn_8073ed10() -> usize {
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80094E80.
         abi_call1!(0x8009_4E80, actor);
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x8080_F348));
+        platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(0x8080_F348));
         abi_call1!(0x8006_9020, actor + 0x524);
     }
     actor

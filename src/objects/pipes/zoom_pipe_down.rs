@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DActor};
 
 
 /// Switches the actor to motion set `3` and loads the mirrored motion record.
@@ -36,9 +37,9 @@ pub unsafe fn fn_807a6640(actor: usize) -> u32 {
     abi_call2!(0x8006_3F80, actor, 3);
     // observed: 0x807D0570 = 0.0f, 0x807D0574 = -136.0f, 0x807D0578 = 32.0f,
     // 0x807D057C = 272.0f.
-    platform::write_u32(actor + 0x320, 0x0000_0000);
-    platform::write_u32(actor + 0x324, 0xC308_0000);
-    platform::write_u32(actor + 0x318, 0x4200_0000);
-    platform::write_u32(actor + 0x31C, 0x4388_0000);
+    DActor::at(actor).visible_offset().set_x(f32::from_bits(0x0000_0000));
+    DActor::at(actor).visible_offset().set_y(f32::from_bits(0xC308_0000));
+    DActor::at(actor).visible_size().set_x(f32::from_bits(0x4200_0000));
+    DActor::at(actor).visible_size().set_y(f32::from_bits(0x4388_0000));
     1
 }

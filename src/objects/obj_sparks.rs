@@ -6,6 +6,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DaObjSparks};
+use crate::game::layouts::{FBase};
 
 
 /// Loads `g3d/obj_magmadeco.brres` and its spark-fire effect.
@@ -35,11 +37,11 @@ use crate::game::bases::*;
 /// # Confidence
 /// high - the three-way branch and all data reads are explicit.
 pub unsafe fn fn_8071aff0(actor: usize) -> u32 {
-    platform::write_u32(actor + 0x12F8, platform::read_u32(actor + 4) & 0xF);
+    platform::write_u32(actor + DaObjSparks::OFFSET_UNK_12F8, platform::read_u32(actor + FBase::OFFSET_PARAMS) & 0xF);
 
     abi_call5!(
         0x8006_90C0,
-        actor + 0x524,
+        actor + DaObjSparks::OFFSET_UNK_524,
         0x244,
         platform::read_u32(0x8037_7C48),
         0,
@@ -53,36 +55,36 @@ pub unsafe fn fn_8071aff0(actor: usize) -> u32 {
         crate::platform::rel(0x8080_8EE0u32),
         crate::platform::rel(0x8080_8EC8u32)
     );
-    platform::write_u32(actor + 0x540, resource);
+    DaObjSparks::at(actor).set_unk_540(resource);
 
-    let model = abi_call2!(0x8023_9F20, actor + 0x540, crate::platform::rel(0x8080_8EF0u32));
+    let model = abi_call2!(0x8023_9F20, actor + DaObjSparks::OFFSET_UNK_540, crate::platform::rel(0x8080_8EF0u32));
     let mut model_binding = crate::platform::GuestLocal::new( [model]);
     abi_call5!(
         0x8000_8440,
-        actor + 0x544,
+        actor + DaObjSparks::OFFSET_UNK_544,
         model_binding.as_mut_ptr() as u32,
         0xFFFF_FFFF,
         0x7F,
-        actor + 0x524
+        actor + DaObjSparks::OFFSET_UNK_524
     );
-    abi_call1!(0x8006_90E0, actor + 0x524);
+    abi_call1!(0x8006_90E0, actor + DaObjSparks::OFFSET_UNK_524);
 
     let third = platform::read_u32(crate::platform::rel(0x807C_CF00));
     let second = platform::read_u32(crate::platform::rel(0x807C_CF04));
     let first = platform::read_u32(crate::platform::rel(0x807C_CF08));
-    let variant = platform::read_i32(actor + 0x12F8);
+    let variant = DaObjSparks::at(actor).unk_12f8();
     if variant == 1 {
-        platform::write_u16(actor + 0x12FC, 0x50);
-        platform::write_u32(actor + 0x1300, second);
-        platform::write_u32(actor + 0x1304, second);
+        DaObjSparks::at(actor).set_unk_12fc(0x50);
+        DaObjSparks::at(actor).set_unk_1300(second);
+        DaObjSparks::at(actor).set_unk_1304(second);
     } else if variant == 2 {
-        platform::write_u16(actor + 0x12FC, 0x14);
-        platform::write_u32(actor + 0x1300, second);
-        platform::write_u32(actor + 0x1304, first);
+        DaObjSparks::at(actor).set_unk_12fc(0x14);
+        DaObjSparks::at(actor).set_unk_1300(second);
+        DaObjSparks::at(actor).set_unk_1304(first);
     } else {
-        platform::write_u16(actor + 0x12FC, 0x96);
-        platform::write_u32(actor + 0x1300, third);
-        platform::write_u32(actor + 0x1304, second);
+        DaObjSparks::at(actor).set_unk_12fc(0x96);
+        DaObjSparks::at(actor).set_unk_1300(third);
+        DaObjSparks::at(actor).set_unk_1304(second);
     }
     actor_method0(actor, 0x20);
     1
@@ -143,7 +145,7 @@ pub unsafe fn fn_8071b730(this: usize) -> u32 {
     // observed: 0x8016A5D0 takes no arguments; it reads a main.dol cell through
     // r13 and returns the current frame id.
     let current = call0_ret(0x8016_A5D0);
-    if platform::read_u32(this + 0x538) != current {
+    if DaObjSparks::at(this).unk_538() != current {
         vmethod0(this + 0x544, 0x10);
     }
     1

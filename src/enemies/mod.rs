@@ -1,6 +1,7 @@
 //! Enemies, one file per enemy (`daEn*` classes).
 
 pub mod amp;
+pub mod common_ag;
 pub mod amp_line;
 pub mod banzai_bill;
 pub mod barrel;

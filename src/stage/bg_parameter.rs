@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DBg, FBase, STileBufferSlotS};
 use crate::game::stage::*;
 
 
@@ -45,12 +46,13 @@ use crate::game::stage::*;
 /// (`0x80081070`, `0x80082160`) are called by address and their internals are
 /// not reproduced here; every field store is observed.
 pub unsafe fn create_bg_scene(scene: usize) -> usize {
+    let bg = DBg::at(scene);
     let zero = read_f32(F_ZERO);
     let half = read_f32(F_HALF);
     let no_limit = read_u32(F_NO_LIMIT_BITS);
     let col_a = read_f32(G_BG_COL_A);
     let col_b = read_f32(G_BG_COL_B);
-    write_u32(scene, BG_SCENE_VTABLE as u32);
+    FBase::at(scene).set_id(BG_SCENE_VTABLE as u32);
     write_u32(G_BG_SCENE, scene as u32);
     // observed: dwords 1..=0xC zeroed (emitted interleaved in the evidence).
     for index in 1..=0x0cusize {
@@ -60,37 +62,37 @@ pub unsafe fn create_bg_scene(scene: usize) -> usize {
     for index in 0x0d..=0x0fusize {
         write_u32(scene + index * 4, zero.to_bits());
     }
-    write_u32(scene + 0x40, col_a.to_bits());
+    write_u32(scene + DBg::OFFSET_UNK_40, col_a.to_bits());
  // [0x10]
-    write_u32(scene + 0x44, col_b.to_bits());
+    write_u32(scene + DBg::OFFSET_UNK_44, col_b.to_bits());
  // [0x11]
     let half_a = zero + half * col_a;
  // [0x12]
     let half_b = zero + half * col_b;
  // [0x13]
-    write_u32(scene + 0x48, half_a.to_bits());
-    write_u32(scene + 0x4c, half_b.to_bits());
-    write_u32(scene + 0x50, half_a.to_bits());
+    write_u32(scene + DBg::OFFSET_UNK_48, half_a.to_bits());
+    write_u32(scene + DBg::OFFSET_UNK_4C, half_b.to_bits());
+    bg.set_unk_50(half_a.to_bits());
  // [0x14]
-    write_u32(scene + 0x54, half_b.to_bits());
+    bg.set_unk_54(half_b.to_bits());
  // [0x15]
-    write_u32(scene + 0x58, no_limit);
+    bg.set_unk_58(no_limit);
  // [0x16]
-    write_u32(scene + 0x5c, no_limit);
+    FBase::at(scene).set_heap(no_limit);
  // [0x17]
     for index in 0x18..=0x1busize {
         write_u32(scene + index * 4, zero.to_bits());
     }
-    write_u32(scene + 0x70, col_a.to_bits());
+    bg.set_cell_table(col_a.to_bits());
  // [0x1C]
-    write_u32(scene + 0x74, col_b.to_bits());
+    write_u32(scene + DBg::OFFSET_WAKU_COIN_COUNT, col_b.to_bits());
  // [0x1D]
-    write_u32(scene + 0x78, zero.to_bits());
+    bg.set_waku_coins(zero.to_bits());
  // [0x1E]
-    write_u32(scene + 0x7c, zero.to_bits());
+    bg.set_unk_7c(zero.to_bits());
  // [0x1F]
-    write_u8(scene + 0x80, 2);
-    write_u8(scene + 0x81, 0);
+    bg.set_unk_80(2);
+    bg.set_unk_81(0);
     platform::call1(BG_SCENE_ALLOC_TILES, scene as u32);
     platform::call1(BG_SCENE_CLEAR, scene as u32);
     if read_u8(G_BG_HEAP_INIT) == 0 {
@@ -107,7 +109,7 @@ pub unsafe fn create_bg_scene(scene: usize) -> usize {
         0x20,
         0,
     );
-    write_u32(scene + 0x94, resource);
+    bg.set_unk_94(resource);
  // [0x25]
     let allocated = platform::call3(NEW, 0x328, resource, 4) as usize;
     let manager = if allocated != 0 {
@@ -161,7 +163,7 @@ pub unsafe fn alloc_tile_buffers(scene: usize) {
                 }
                 cursor += 0x40;
             }
-            write_u32(slot + 4, buffer as u32);
+            STileBufferSlotS::at(slot as usize).set_buffer(buffer as u32);
             slot += 0xc;
         }
     }
@@ -252,10 +254,11 @@ pub unsafe fn free_tile_buffer(scene: usize, unit: u32, group: u32) {
 /// # Confidence
 /// high - four observed stores.
 pub unsafe fn bg_scene_clear(scene: usize) {
-    write_u32(scene + 0x84, 0);
-    write_u32(scene + 0x88, 0);
-    write_u32(scene + 0x8c, 0);
-    write_u32(scene + 0x90, 0);
+    let bg = DBg::at(scene);
+    bg.set_unk_84(0);
+    bg.set_unk_88(0);
+    bg.set_unk_8c(0);
+    bg.set_unk_90(0);
 }
 
 /// Classifies the scene's x origin against the camera's `+0x8FEA8` value.
@@ -283,17 +286,18 @@ pub unsafe fn bg_scene_clear(scene: usize) {
 /// high - every branch and constant is observed; the meaning "x direction"
 /// is inferred from the `+0x38` field used by [`bg_scene_wrap_x`].
 pub unsafe fn bg_scene_update_x_direction(scene: usize) {
+    let bg = DBg::at(scene);
     let camera = read_u32(G_CAMERA_OWNER) as usize;
     // inferred: +0x38 is the scene's x origin (the same field is adjusted by
     // bg_scene_wrap_x), +0x8FEA8 the camera-side comparison value.
-    let camera_x = read_f32(camera + 0x8fea8);
-    let origin_x = read_f32(scene + 0x38);
+    let camera_x = read_f32(camera + DBg::OFFSET_UNK_8FEA8);
+    let origin_x = bg.unk_38();
     if (origin_x - camera_x).abs() < read_f32(F_DIR_EPSILON) {
-        write_u8(scene + 0x80, 0);
+        bg.set_unk_80(0);
     } else if camera_x < origin_x {
-        write_u8(scene + 0x80, 2);
+        bg.set_unk_80(2);
     } else {
-        write_u8(scene + 0x80, 1);
+        bg.set_unk_80(1);
     }
 }
 
@@ -323,16 +327,17 @@ pub unsafe fn bg_scene_update_x_direction(scene: usize) {
 /// high - every branch and constant is observed; the meaning "z direction"
 /// is inferred from the `+0x3C` field and the paired x update.
 pub unsafe fn bg_scene_update_z_direction(scene: usize) {
+    let bg = DBg::at(scene);
     let camera = read_u32(G_CAMERA_OWNER) as usize;
     // inferred: +0x3C is the scene's z origin, +0x8FEAC the camera-side value.
-    let camera_z = read_f32(camera + 0x8feac);
-    let origin_z = read_f32(scene + 0x3c);
+    let camera_z = read_f32(camera + DBg::OFFSET_UNK_8FEAC);
+    let origin_z = bg.unk_3c();
     if (origin_z - camera_z).abs() < read_f32(F_DIR_EPSILON) {
-        write_u8(scene + 0x81, 0);
+        bg.set_unk_81(0);
     } else if origin_z < camera_z {
-        write_u8(scene + 0x81, 1);
+        bg.set_unk_81(1);
     } else {
-        write_u8(scene + 0x81, 2);
+        bg.set_unk_81(2);
     }
 }
 
@@ -378,7 +383,7 @@ pub unsafe fn bg_scene_update_z_direction(scene: usize) {
 pub unsafe fn bg_scene_wrap_x(x: f32, scene: usize) -> f32 {
     // observed: +0x38 is the scene edge; the returned value is that edge, not
     // the input. The `psq_st`/`psq_l` pairs only save and restore f29..f31.
-    let mut edge = read_f32(scene + 0x38);
+    let mut edge = DBg::at(scene).unk_38();
     if read_u32(G_GAME_MODE) == 2 {
         let camera = read_u32(G_CAMERA_OWNER);
         let left = call1_f32(CAMERA_LEFT, camera);

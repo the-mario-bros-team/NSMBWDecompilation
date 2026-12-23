@@ -17,6 +17,7 @@ use crate::game::player::*;
 ///
 /// # Original
 /// - Ghidra: `FUN_8005D7E0` at `0x8005D7E0` (72 bytes)
+/// - Symbol: `dAcPy_HIO_Speed_c::__ct()`
 /// - Evidence: `work/ghidra/main-gb/export/8005d7e0_FUN_8005d7e0.c`
 ///
 /// # Arguments
@@ -56,6 +57,7 @@ pub unsafe fn fn_8005d7e0(value: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005D830` at `0x8005D830` (76 bytes)
+/// - Symbol: `dAcPy_HIO_Speed_c::__dt()`
 /// - Evidence: `work/ghidra/main-gb/export/8005d830_FUN_8005d830.c`
 ///
 /// # Arguments
@@ -96,6 +98,7 @@ pub unsafe fn fn_8005d830(value: u32, release: i32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005D880` at `0x8005D880` (628 bytes)
+/// - Symbol: `dAcPy_HIO_Speed_c::init(int)`
 /// - Evidence: `work/ghidra/main-gb/export/8005d880_FUN_8005d880.c`
 ///
 /// # Arguments

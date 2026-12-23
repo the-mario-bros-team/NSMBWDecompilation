@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActor, DBaseActor, DaBattleKinopio};
 use crate::game::bases::*;
 
 
@@ -37,20 +38,20 @@ pub unsafe fn fn_8064c3a0() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x4A0) as usize;
     if object != 0 {
         abi_call1!(0x8006_4110, object);
-        platform::write_u32(object + 0x60, crate::platform::rel(0x807E_426C));
-        abi_call1!(0x8006_9020, object + 0x394);
-        platform::write_u32(object + 0x3B0, 0);
-        abi_call1!(0x8016_9CD0, object + 0x3B4);
-        abi_call1!(0x8016_9CD0, object + 0x3F4);
-        abi_call1!(0x8016_8D10, object + 0x434);
-        platform::write_u32(object + 0x434, crate::platform::rel(0x807E_3E98));
+        platform::write_u32(object + DActor::OFFSET_VPTR, crate::platform::rel(0x807E_426C));
+        abi_call1!(0x8006_9020, object + DaBattleKinopio::OFFSET_UNK_394);
+        DaBattleKinopio::at(object as usize).set_unk_3b0(0);
+        abi_call1!(0x8016_9CD0, object + DaBattleKinopio::OFFSET_UNK_3B4);
+        abi_call1!(0x8016_9CD0, object + DaBattleKinopio::OFFSET_UNK_3F4);
+        abi_call1!(0x8016_8D10, object + DaBattleKinopio::OFFSET_UNK_434);
+        DaBattleKinopio::at(object as usize).set_unk_434(crate::platform::rel(0x807E_3E98));
         // observed: two interface vtable halves are stored over +0x46C.
-        platform::write_u32(object + 0x46C, 0x8032_95D8);
-        platform::write_u32(object + 0x470, 0);
-        platform::write_u32(object + 0x474, 0);
-        abi_call1!(0x8016_A5E0, object + 0x478);
-        platform::write_u32(object + 0x46C, 0x8032_9548);
-        platform::write_u32(object + 0x494, 0);
+        DaBattleKinopio::at(object as usize).set_unk_46c(0x8032_95D8);
+        DaBattleKinopio::at(object as usize).set_unk_470(0);
+        DaBattleKinopio::at(object as usize).set_unk_474(0);
+        abi_call1!(0x8016_A5E0, object + DaBattleKinopio::OFFSET_UNK_478);
+        DaBattleKinopio::at(object as usize).set_unk_46c(0x8032_9548);
+        DaBattleKinopio::at(object as usize).set_unk_494(0);
     }
     object
 }
@@ -84,7 +85,7 @@ pub unsafe fn fn_8064c3a0() -> usize {
 pub unsafe fn fn_8064c460(actor: usize) {
     abi_call5!(
         0x8006_90C0,
-        actor + 0x394,
+        actor + DaBattleKinopio::OFFSET_UNK_394,
         0x0000_C000,
         platform::read_u32(0x8037_7C48),
         0,
@@ -98,87 +99,87 @@ pub unsafe fn fn_8064c460(actor: usize) {
         crate::platform::rel(0x807E_421Cu32),
         crate::platform::rel(0x807E_4204u32)
     );
-    platform::write_u32(actor + 0x3B0, resource);
+    DaBattleKinopio::at(actor).set_unk_3b0(resource);
 
-    let model_kdh = abi_call2!(0x8023_9E30, actor + 0x3B0, crate::platform::rel(0x807E_4228u32));
+    let model_kdh = abi_call2!(0x8023_9E30, actor + DaBattleKinopio::OFFSET_UNK_3B0, crate::platform::rel(0x807E_4228u32));
     let mut kdh = crate::platform::GuestLocal::new( [0u32; 4]);
     kdh[0] = model_kdh;
     abi_call6!(
         0x8016_9D90,
-        actor + 0x3B4,
+        actor + DaBattleKinopio::OFFSET_UNK_3B4,
         kdh.as_mut_ptr() as u32,
-        actor + 0x394,
+        actor + DaBattleKinopio::OFFSET_UNK_394,
         0x23,
         1,
         0
     );
-    abi_call1!(0x8006_4BC0, actor + 0x3B4);
+    abi_call1!(0x8006_4BC0, actor + DaBattleKinopio::OFFSET_UNK_3B4);
 
-    let animation = abi_call2!(0x8023_A200, actor + 0x3B0, crate::platform::rel(0x807E_4234u32));
+    let animation = abi_call2!(0x8023_A200, actor + DaBattleKinopio::OFFSET_UNK_3B0, crate::platform::rel(0x807E_4234u32));
     // observed: two adjacent stack words are passed by address.
     let mut first_model = crate::platform::GuestLocal::new( model_kdh);
     let mut first_animation = crate::platform::GuestLocal::new( animation);
     abi_call6!(
         0x8016_6830,
-        actor + 0x46C,
+        actor + DaBattleKinopio::OFFSET_UNK_46C,
         (first_model.as_mut_ptr() as *mut u32) as u32,
         (first_animation.as_mut_ptr() as *mut u32) as u32,
-        actor + 0x394,
+        actor + DaBattleKinopio::OFFSET_UNK_394,
         0,
         1
     );
     let mut clip = crate::platform::GuestLocal::new( [animation]);
     abi_call5!(
         0x8016_6BD0,
-        actor + 0x46C,
-        actor + 0x3B4,
+        actor + DaBattleKinopio::OFFSET_UNK_46C,
+        actor + DaBattleKinopio::OFFSET_UNK_3B4,
         clip.as_mut_ptr() as u32,
         0,
         4
     );
     // observed: the C calls the vtable slot at +0x18 with (model, animation).
-    vmethod1(actor + 0x3B4, 0x18, (actor + 0x46C) as u32);
+    vmethod1(actor + DaBattleKinopio::OFFSET_UNK_3B4, 0x18, (actor + DaBattleKinopio::OFFSET_UNK_46C) as u32);
 
-    let model_kdb = abi_call2!(0x8023_9E30, actor + 0x3B0, crate::platform::rel(0x807E_4240u32));
+    let model_kdb = abi_call2!(0x8023_9E30, actor + DaBattleKinopio::OFFSET_UNK_3B0, crate::platform::rel(0x807E_4240u32));
     let mut kdb = crate::platform::GuestLocal::new( [0u32; 4]);
     kdb[0] = model_kdb;
     abi_call6!(
         0x8016_9D90,
-        actor + 0x3F4,
+        actor + DaBattleKinopio::OFFSET_UNK_3F4,
         kdb.as_mut_ptr() as u32,
-        actor + 0x394,
+        actor + DaBattleKinopio::OFFSET_UNK_394,
         0x23,
         1,
         0
     );
-    abi_call1!(0x8006_4BC0, actor + 0x3F4);
+    abi_call1!(0x8006_4BC0, actor + DaBattleKinopio::OFFSET_UNK_3F4);
 
-    let animation2 = abi_call2!(0x8023_A0B0, actor + 0x3B0, crate::platform::rel(0x807E_4234u32));
+    let animation2 = abi_call2!(0x8023_A0B0, actor + DaBattleKinopio::OFFSET_UNK_3B0, crate::platform::rel(0x807E_4234u32));
     let mut second_model = crate::platform::GuestLocal::new( model_kdb);
     let mut second_animation = crate::platform::GuestLocal::new( animation2);
     abi_call5!(
         0x8016_50D0,
-        actor + 0x434,
+        actor + DaBattleKinopio::OFFSET_UNK_434,
         (second_model.as_mut_ptr() as *mut u32) as u32,
         (second_animation.as_mut_ptr() as *mut u32) as u32,
-        actor + 0x394,
+        actor + DaBattleKinopio::OFFSET_UNK_394,
         0
     );
     let mut second_clip = crate::platform::GuestLocal::new( [animation2]);
     abi_call4!(
         0x8016_51F0,
-        actor + 0x434,
-        actor + 0x3F4,
+        actor + DaBattleKinopio::OFFSET_UNK_434,
+        actor + DaBattleKinopio::OFFSET_UNK_3F4,
         second_clip.as_mut_ptr() as u32,
         0
     );
     call_f32_u32x2(
         0x8016_9F80,
         platform::read_f32(crate::platform::rel(0x807C_85E8)),
-        (actor + 0x3F4) as u32,
-        (actor + 0x434) as u32,
+        (actor + DaBattleKinopio::OFFSET_UNK_3F4) as u32,
+        (actor + DaBattleKinopio::OFFSET_UNK_434) as u32,
     );
-    abi_call1!(0x8006_90E0, actor + 0x394);
+    abi_call1!(0x8006_90E0, actor + DaBattleKinopio::OFFSET_UNK_394);
 }
 
 /// Copies the `MG_kinopio` actor transform and the `face_1` bone into its panes.
@@ -206,17 +207,18 @@ pub unsafe fn fn_8064c460(actor: usize) {
 /// medium - the offsets, the bone name and every call are literal; the two
 /// stack matrices are 48 bytes each, so `[u32; 12]` mirrors the C frames.
 pub unsafe fn fn_8064c620(this: usize) {
+    let base_actor = DBaseActor::at(this);
     let mut matrix = crate::platform::GuestLocal::new( [0u32; 12]);
     call_f32x3_u32(
         0x801C_0BD0,
-        platform::read_f32(this + 0xAC),
-        platform::read_f32(this + 0xB0),
-        platform::read_f32(this + 0xB4),
+        base_actor.pos().x(),
+        base_actor.pos().y(),
+        base_actor.pos().z(),
         matrix.as_mut_ptr() as u32,
     );
-    let mut rot_x = crate::platform::GuestLocal::new( platform::read_u16(this + 0x100));
-    let mut rot_y = crate::platform::GuestLocal::new( platform::read_u16(this + 0x102));
-    let mut rot_z = crate::platform::GuestLocal::new( platform::read_u16(this + 0x104));
+    let mut rot_x = crate::platform::GuestLocal::new( (base_actor.angle().x() as u16));
+    let mut rot_y = crate::platform::GuestLocal::new( (base_actor.angle().y() as u16));
+    let mut rot_z = crate::platform::GuestLocal::new( (base_actor.angle().z() as u16));
     abi_call4!(
         0x8016_EF50,
         matrix.as_mut_ptr() as u32,
@@ -224,10 +226,10 @@ pub unsafe fn fn_8064c620(this: usize) {
         (rot_y.as_mut_ptr() as *mut u16) as u32,
         (rot_z.as_mut_ptr() as *mut u16) as u32
     );
-    abi_call2!(0x8016_A170, this + 0x3F4, matrix.as_mut_ptr() as u32);
-    abi_call2!(0x8016_A1A0, this + 0x3F4, 0);
+    abi_call2!(0x8016_A170, this + DaBattleKinopio::OFFSET_UNK_3F4, matrix.as_mut_ptr() as u32);
+    abi_call2!(0x8016_A1A0, this + DaBattleKinopio::OFFSET_UNK_3F4, 0);
 
-    let mut node = crate::platform::GuestLocal::new( abi_call1!(0x8016_8400, this + 0x3F4));
+    let mut node = crate::platform::GuestLocal::new( abi_call1!(0x8016_8400, this + DaBattleKinopio::OFFSET_UNK_3F4));
     let found = abi_call2!(0x8023_B200, (node.as_mut_ptr() as *mut u32) as u32, crate::platform::rel(0x807E_424Cu32));
     let bone = if found == 0 {
         0
@@ -237,12 +239,12 @@ pub unsafe fn fn_8064c620(this: usize) {
     let mut sampled = crate::platform::GuestLocal::new( [0u32; 12]);
     abi_call3!(
         0x8016_8180,
-        this + 0x3F4,
+        this + DaBattleKinopio::OFFSET_UNK_3F4,
         bone,
         sampled.as_mut_ptr() as u32
     );
-    abi_call2!(0x8016_A170, this + 0x3B4, sampled.as_mut_ptr() as u32);
-    abi_call2!(0x8016_A1A0, this + 0x3B4, 0);
+    abi_call2!(0x8016_A170, this + DaBattleKinopio::OFFSET_UNK_3B4, sampled.as_mut_ptr() as u32);
+    abi_call2!(0x8016_A1A0, this + DaBattleKinopio::OFFSET_UNK_3B4, 0);
 }
 
 /// Selects one of the two `KB_trs` clips and attaches it to both models.
@@ -276,31 +278,31 @@ pub unsafe fn fn_8064c620(this: usize) {
 pub unsafe fn fn_8064c700(this: usize, choice: usize) {
     let name = platform::read_u32(crate::platform::rel(0x807C_85F0) + choice * 8) as usize;
     let companion = platform::read_u32(crate::platform::rel(0x807C_85F4) + choice * 8);
-    let mut model = crate::platform::GuestLocal::new( abi_call2!(0x8023_A0B0, this + 0x3B0, name));
+    let mut model = crate::platform::GuestLocal::new( abi_call2!(0x8023_A0B0, this + DaBattleKinopio::OFFSET_UNK_3B0, name));
     abi_call4!(
         0x8016_51F0,
-        this + 0x434,
-        this + 0x3F4,
+        this + DaBattleKinopio::OFFSET_UNK_434,
+        this + DaBattleKinopio::OFFSET_UNK_3F4,
         (model.as_mut_ptr() as *mut u32) as u32,
         companion
     );
     call_f32_u32x2(
         0x8016_9F80,
         platform::read_f32(crate::platform::rel(0x807C_8600)),
-        (this + 0x3F4) as u32,
-        (this + 0x434) as u32,
+        (this + DaBattleKinopio::OFFSET_UNK_3F4) as u32,
+        (this + DaBattleKinopio::OFFSET_UNK_434) as u32,
     );
-    let mut animation = crate::platform::GuestLocal::new( abi_call2!(0x8023_A200, this + 0x3B0, name));
+    let mut animation = crate::platform::GuestLocal::new( abi_call2!(0x8023_A200, this + DaBattleKinopio::OFFSET_UNK_3B0, name));
     abi_call5!(
         0x8016_6BD0,
-        this + 0x46C,
-        this + 0x3B4,
+        this + DaBattleKinopio::OFFSET_UNK_46C,
+        this + DaBattleKinopio::OFFSET_UNK_3B4,
         (animation.as_mut_ptr() as *mut u32) as u32,
         0,
         companion
     );
     // observed: the C calls the model vtable slot at +0x18 with the clip.
-    vmethod1(this + 0x3B4, 0x18, (this + 0x46C) as u32);
+    vmethod1(this + DaBattleKinopio::OFFSET_UNK_3B4, 0x18, (this + DaBattleKinopio::OFFSET_UNK_46C) as u32);
 }
 
 /// Releases both `MG_kinopio` animation objects.
@@ -325,7 +327,7 @@ pub unsafe fn fn_8064c700(this: usize, choice: usize) {
 /// # Confidence
 /// high - both slots and the constant return are literal.
 pub unsafe fn fn_8064c8d0(this: usize) -> u32 {
-    vmethod0(this + 0x3F4, 0x14);
-    vmethod0(this + 0x3B4, 0x14);
+    vmethod0(this + DaBattleKinopio::OFFSET_UNK_3F4, 0x14);
+    vmethod0(this + DaBattleKinopio::OFFSET_UNK_3B4, 0x14);
     1
 }

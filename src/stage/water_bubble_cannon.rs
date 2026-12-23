@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActorStageFieldsS, DActorState, DBaseActor, DaWaterBubbleCannon, FBase, FBaseStageFieldsS};
 use crate::game::bases::*;
 
 
@@ -31,10 +32,10 @@ use crate::game::bases::*;
 /// # Confidence
 /// high - the null guard, resolve call and state comparison are explicit.
 pub unsafe fn fn_80750f20(actor: usize) {
-    let handle = platform::read_u32(actor + 0x520);
+    let handle = DaWaterBubbleCannon::at(actor).unk_520();
     if handle != 0 {
         let target = abi_call1!(0x8016_2D00, handle) as usize;
-        if target != 0 && platform::read_u8(target + 0x3DC) == 1 {
+        if target != 0 && DActorStageFieldsS::at(target).unk_3dc() == 1 {
             crate::platform::in_frame(crate::platform::rel(0x8075_0DB0u32), || fn_80750db0(actor));
         }
     }
@@ -68,7 +69,7 @@ pub unsafe fn fn_80750ea0(actor: usize) {
     let partner = crate::platform::in_frame(crate::platform::rel(0x8075_0E20u32), || fn_80750e20(actor));
     if partner != 0 {
         fn_80750e10(actor, partner);
-        vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8083_1D90));
+        vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8083_1D90));
     }
 }
 
@@ -210,11 +211,11 @@ pub unsafe fn fn_80750bf0() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x528) as usize;
     if object != 0 {
         abi_call1!(0x8006_6FC0, object);
-        platform::write_u32(object + 0x60, crate::platform::rel(0x8081_2810));
-        abi_call1!(0x8006_9020, object + 0x3D0);
-        platform::write_u32(object + 0x3EC, 0);
-        abi_call1!(0x8016_9CD0, object + 0x3F0);
-        abi_call1!(0x8007_F7A0, object + 0x430);
+        platform::write_u32(object + DActorState::OFFSET_VPTR, crate::platform::rel(0x8081_2810));
+        abi_call1!(0x8006_9020, object + DaWaterBubbleCannon::OFFSET_UNK_3D0);
+        DaWaterBubbleCannon::at(object as usize).set_unk_3ec(0);
+        abi_call1!(0x8016_9CD0, object + DaWaterBubbleCannon::OFFSET_UNK_3F0);
+        abi_call1!(0x8007_F7A0, object + DaWaterBubbleCannon::OFFSET_UNK_430);
     }
     object
 }
@@ -244,9 +245,9 @@ pub unsafe fn fn_80750bf0() -> usize {
 /// high - the virtual slot, helper and release call are explicit; the
 /// 4-byte helper has no recoverable body and is called by address.
 pub unsafe fn fn_80750d20(actor: usize) -> u32 {
-    let state = platform::read_u32(actor + 0x394);
+    let state = platform::read_u32(actor + DActorState::OFFSET_STATE_MGR);
     let slot = platform::read_u32(state as usize + 0x10);
-    abi_call1!(slot as usize, actor + 0x394);
+    abi_call1!(slot as usize, actor + DActorState::OFFSET_STATE_MGR);
     abi_call1!(crate::platform::rel(0x8075_0DA0), actor);
     abi_call2!(0x8006_4F50, actor, 0);
     1
@@ -279,8 +280,8 @@ pub unsafe fn fn_80750db0(actor: usize) {
     abi_call5!(
         0x8006_4610,
         0x17B,
-        platform::read_u32(actor + 4),
-        actor + 0xAC,
+        FBase::at(actor).params(),
+        actor + DBaseActor::OFFSET_POS,
         0,
         0
     );
@@ -315,7 +316,7 @@ pub unsafe fn fn_80750e20(actor: usize) -> usize {
         if found == 0 {
             return 0;
         }
-        if platform::read_u32(actor + 0x518) == platform::read_u32(found + 0x3D8) {
+        if DaWaterBubbleCannon::at(actor).unk_518() == FBaseStageFieldsS::at(found).unk_3d8() {
             return found;
         }
         cursor = found as u32;
@@ -345,7 +346,7 @@ pub unsafe fn fn_80750e20(actor: usize) -> usize {
 /// # Confidence
 /// high - single load and single store.
 pub unsafe fn fn_80750e10(actor: usize, source: usize) {
-    platform::write_u32(actor + 0x520, platform::read_u32(source));
+    DaWaterBubbleCannon::at(actor).set_unk_520(platform::read_u32(source));
 }
 
 /// Empty 4-byte body (`blr`).

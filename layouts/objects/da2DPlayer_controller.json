@@ -1,0 +1,24 @@
+{
+  "name": "da2DPlayer_controller",
+  "fields": [
+    {
+      "offset": 508,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1fc"
+    },
+    {
+      "offset": 512,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_200"
+    },
+    {
+      "offset": 516,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_204"
+    }
+  ],
+  "note": "Record reached through a pointer in src/game/bases.rs."
+}

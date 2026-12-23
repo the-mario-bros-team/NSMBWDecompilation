@@ -1,0 +1,30 @@
+{
+  "name": "daEnItem_owner",
+  "fields": [
+    {
+      "offset": 2272,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_8e0"
+    },
+    {
+      "offset": 2276,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_8e4"
+    },
+    {
+      "offset": 2280,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_8e8"
+    },
+    {
+      "offset": 2296,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_8f8"
+    }
+  ],
+  "note": "Record reached through a pointer in src/objects/items/item.rs."
+}

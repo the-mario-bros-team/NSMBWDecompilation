@@ -6,6 +6,35 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use super::common_ag::*;
+use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEn, DaEnGuraYuka, FBase, GuraYukaLink, GuraYukaRiderList};
+
+/// daEnGuraYuka_c::StateID_Wait (states.txt).
+const STATE_GURA_YUKA_WAIT: usize = 0x80B7_28D0;
+/// Vertical pos_change threshold (-0.125) at or below which the lift plays sound 0x2C6 (fn_80a6e080).
+const SOUND_FALL_SPEED: usize = 0x80B2_D9C8;
+/// Float added to the lift offset for each accepted neighbour (-0.1, fn_80a6d780).
+const LIFT_STEP: usize = 0x80B2_D974;
+/// The float 0.0: the lift offset seed (fn_80a6d950) and the spring zero (fn_80a6dae0).
+const ZERO: usize = 0x80B2_D978;
+/// Lower clamp (-2.0) for the spring speed, the spring term and the height offset.
+const CLAMP_LOW: usize = 0x80B2_D97C;
+/// Upper clamp (+2.0) for the spring speed, the spring term and the height offset.
+const CLAMP_HIGH: usize = 0x80B2_D980;
+/// Fraction (0.05) removed from the spring speed each frame (fn_80a6dae0).
+const SPEED_DAMP: usize = 0x80B2_D984;
+/// Lower speed threshold (-0.0625) below which the spring offset is not stepped (fn_80a6dae0).
+const SPEED_LOW: usize = 0x80B2_D988;
+/// The 0.0625 threshold and step: the offset steps by it toward zero (fn_80a6dae0).
+const SPEED_STEP: usize = 0x80B2_D98C;
+/// Lower clamp (-64.0) for the spring offset (fn_80a6db60).
+const OFFSET_LOW: usize = 0x80B2_D990;
+/// Upper clamp (+64.0) for the spring offset (fn_80a6db60).
+const OFFSET_HIGH: usize = 0x80B2_D994;
+/// Gain (-0.0024) turning the spring offset into the spring term (fn_80a6db60).
+const SPRING_GAIN: usize = 0x80B2_D998;
+/// The 4.0 subtracted from the world Y for the second holder matrix (fn_80a6de90).
+const MATRIX_Y_OFFSET: usize = 0x80B2_D9C4;
 
 
 /// Main per-frame update of the lift actor.
@@ -41,15 +70,17 @@ use crate::game::enemies::*;
 /// medium - the flow and every store are explicit; the sound trigger and the
 /// bitmask meaning are inferred from the fields around them.
 pub unsafe fn fn_80a6e080(actor: usize) {
-    if crate::game::layouts::DBaseActor::at(actor as usize).pos_change().y() <= read_f32(crate::platform::rel(0x80B2_D9C8)) {
+    let body = DBaseActor::at(actor);
+    let lift = DaEnGuraYuka::at(actor);
+    if crate::game::layouts::DBaseActor::at(actor as usize).pos_change().y() <= read_f32(crate::platform::rel(SOUND_FALL_SPEED)) {
         let mut position = crate::platform::GuestLocal::new( [0u8; 16]);
         call2(
-            0x8006_A4B0,
+            D_AUDIO_CVT_SND_OBJCT_POS,
             position.as_mut_ptr() as u32,
-            (actor + 0xAC) as u32,
+            body.pos().addr,
         );
         call5(
-            0x8019_9390,
+            SND_OBJCT_CMN_MAP_HOLD_SOUND,
             platform::read_u32(DAT_80429D60),
             0x2C6,
             platform::read_u32(actor),
@@ -58,36 +89,36 @@ pub unsafe fn fn_80a6e080(actor: usize) {
         );
     }
 
-    let mut wobble = read_i16(actor + 0x496).wrapping_add(read_i16(actor + 0x494));
-    platform::write_u16(actor + 0x496, wobble as u16);
+    let mut wobble = lift.wobble().wrapping_add(lift.roll_feedback());
+    lift.set_wobble((wobble) as i16);
     if wobble < -0x7F {
         wobble = -0x7F;
-        platform::write_u16(actor + 0x496, wobble as u16);
+        lift.set_wobble((wobble) as i16);
     } else if wobble > 0x7F {
         wobble = 0x7F;
-        platform::write_u16(actor + 0x496, wobble as u16);
+        lift.set_wobble((wobble) as i16);
     }
 
     fn_80a6da70(actor);
 
-    let limit = platform::read_u16(actor + 0x492) as i32;
-    let mut tilt = read_i16(actor + 0x490).wrapping_add(read_i16(actor + 0x496));
-    platform::write_u16(actor + 0x490, tilt as u16);
+    let limit = lift.tilt_limit() as i32;
+    let mut tilt = lift.tilt().wrapping_add(lift.wobble());
+    lift.set_tilt((tilt) as i16);
     if limit < tilt as i32 {
-        platform::write_u16(actor + 0x490, limit as u16);
+        lift.set_tilt((limit) as i16);
     } else if (tilt as i32) < -limit {
-        platform::write_u16(actor + 0x490, (-limit) as u16);
+        lift.set_tilt(((-limit)) as i16);
     }
 
     fn_80a6d6e0(actor);
-    crate::game::layouts::DBaseActor::at(actor as usize).angle().set_z((platform::read_u16(actor + 0x490)) as i16);
+    crate::game::layouts::DBaseActor::at(actor as usize).angle().set_z(((lift.tilt() as u16)) as i16);
     platform::in_frame(crate::platform::rel(0x80A6_DB60u32), || fn_80a6db60(actor));
 
     let flags = platform::in_frame(crate::platform::rel(0x80A6_D950u32), || fn_80a6d950(actor));
-    if flags != platform::read_u8(actor + 0x498) as u32 {
-        platform::write_u16(actor + 0x46C, platform::read_u16(actor + 0x47A));
+    if flags != lift.neighbour_mask() as u32 {
+        platform::write_u16(actor + DEn::OFFSET_BOYO_SCALE + 8, platform::read_u16(actor + DEn::OFFSET_BOYO_UNK_14 + 2));
     }
-    platform::write_u8(actor + 0x498, flags as u8);
+    lift.set_neighbour_mask(flags as u8);
 }
 
 
@@ -112,7 +143,7 @@ pub unsafe fn fn_80a6e080(actor: usize) {
 pub unsafe fn register_gura_yuka_states() {
     register_state(
         crate::platform::rel(0x80B7_28C0),
-        crate::platform::rel(0x80B7_28D0),
+        crate::platform::rel(STATE_GURA_YUKA_WAIT),
         crate::platform::rel(0x80B4_A7EC),
         crate::platform::rel(0x80B4_A80C),
         crate::platform::rel(0x80B4_A7C8),
@@ -148,15 +179,15 @@ pub unsafe fn register_gura_yuka_states() {
 /// # Confidence
 /// high - allocation size, vtable and every sub-object call are explicit.
 pub unsafe fn fn_80a6d580() -> usize {
-    let base = call1(FN_801628C0, 0x4A0) as usize;
+    let base = call1(F_BASE_NW, 0x4A0) as usize;
     if base != 0 {
-        call1(FN_80066FC0, base as u32);
-        platform::write_u32(base + 0x60, crate::platform::rel(VTABLE_GURA_YUKA));
-        call1(FN_80069020, (base + 0x3D4) as u32);
-        platform::write_u32(base + 0x3F0, 0);
-        call1(FN_8016A2F0, (base + 0x3F4) as u32);
-        call1(FN_8016A2F0, (base + 0x400) as u32);
-        call1(FN_800DB130, (base + 0x40C) as u32);
+        call1(D_ACTOR_STATE_CT, base as u32);
+        platform::write_u32(base + VPTR, crate::platform::rel(VTABLE_GURA_YUKA));
+        call1(D_HEAP_ALLOCATOR_CT, (base + DActorMultiState::OFFSET_STATE_MGR + 64) as u32);
+        platform::write_u32(base + DActorMultiState::OFFSET_STATE_MGR + 92, 0);
+        call1(SMDL_CT, (base + DActorMultiState::OFFSET_STATE_MGR + 96) as u32);
+        call1(SMDL_CT, (base + DActorMultiState::OFFSET_STATE_MGR + 108) as u32);
+        call1(FN_800DB130, (base + DActorMultiState::OFFSET_STATE_MGR + 120) as u32);
     }
     base
 }
@@ -187,8 +218,8 @@ pub unsafe fn fn_80a6d580() -> usize {
 pub unsafe fn fn_80a6d600(actor: usize) {
     // observed: reset the model holder at +0x3D4.
     call5(
-        FN_800690C0,
-        (actor + 0x3D4) as u32,
+        D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
+        (actor + DActorMultiState::OFFSET_STATE_MGR + 64) as u32,
         0xFFFF_FFFF,
         platform::read_u32(DAT_80377C48),
         0,
@@ -196,48 +227,48 @@ pub unsafe fn fn_80a6d600(actor: usize) {
     );
 
     let model = call3(
-        FN_800DF180,
+        D_RES_GET_RES,
         platform::read_u32(DAT_8042A038) + 4,
         crate::platform::rel(STR_LIFT_GURA_YUKA) as u32,
         crate::platform::rel(STR_G3D_LIFT_GURA_YUKA) as u32,
     );
-    platform::write_u32(actor + 0x3F0, model);
+    platform::write_u32(actor + DActorMultiState::OFFSET_STATE_MGR + 92, model);
 
     let clip_a = call2(
-        FN_80239E30,
-        (actor + 0x3F0) as u32,
+        RES_FILE_GET_RES_MDL,
+        (actor + DActorMultiState::OFFSET_STATE_MGR + 92) as u32,
         crate::platform::rel(STR_LIFT_GURA_YUKA_A) as u32,
     );
     let mut clip_a_slot = crate::platform::GuestLocal::new( [clip_a, 0, 0, 0]);
     call6(
-        FN_8016A3A0,
-        (actor + 0x3F4) as u32,
+        SMDL_CREATE,
+        (actor + DActorMultiState::OFFSET_STATE_MGR + 96) as u32,
         clip_a_slot.as_mut_ptr() as u32,
-        (actor + 0x3D4) as u32,
+        (actor + DActorMultiState::OFFSET_STATE_MGR + 64) as u32,
         0x20,
         1,
         0,
     );
-    call1(FN_80064BF0, (actor + 0x3F4) as u32);
+    call1(D_ACTOR_SET_SOFT_LIGHT_MAP_OBJ, (actor + DActorMultiState::OFFSET_STATE_MGR + 96) as u32);
 
     let clip_b = call2(
-        FN_80239E30,
-        (actor + 0x3F0) as u32,
+        RES_FILE_GET_RES_MDL,
+        (actor + DActorMultiState::OFFSET_STATE_MGR + 92) as u32,
         crate::platform::rel(STR_LIFT_GURA_YUKA_B) as u32,
     );
     let mut clip_b_slot = crate::platform::GuestLocal::new( [clip_b, 0, 0, 0]);
     call6(
-        FN_8016A3A0,
-        (actor + 0x400) as u32,
+        SMDL_CREATE,
+        (actor + DActorMultiState::OFFSET_STATE_MGR + 108) as u32,
         clip_b_slot.as_mut_ptr() as u32,
-        (actor + 0x3D4) as u32,
+        (actor + DActorMultiState::OFFSET_STATE_MGR + 64) as u32,
         0x20,
         1,
         0,
     );
-    call1(FN_80064BF0, (actor + 0x400) as u32);
+    call1(D_ACTOR_SET_SOFT_LIGHT_MAP_OBJ, (actor + DActorMultiState::OFFSET_STATE_MGR + 108) as u32);
 
-    call1(FN_800690E0, (actor + 0x3D4) as u32);
+    call1(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, (actor + DActorMultiState::OFFSET_STATE_MGR + 64) as u32);
 }
 
 /// Converts the tilt angle at `+0x490` into the roll feedback at `+0x494`.
@@ -261,13 +292,14 @@ pub unsafe fn fn_80a6d600(actor: usize) {
 /// # Confidence
 /// high - negation, shift and both clamps are explicit.
 pub unsafe fn fn_80a6d6e0(actor: usize) {
-    let mut roll = (-(read_i16(actor + 0x490) as i32)) >> 8;
+    let lift = DaEnGuraYuka::at(actor);
+    let mut roll = (-(lift.tilt() as i32)) >> 8;
     if roll < -0x40 {
         roll = -0x40;
     } else if roll > 0x40 {
         roll = 0x40;
     }
-    platform::write_u16(actor + 0x494, roll as u16);
+    lift.set_roll_feedback((roll) as i16);
 }
 
 /// Tests whether `item` already appears in a caller-owned word array.
@@ -368,12 +400,16 @@ pub unsafe fn fn_80a6d780(
     ids: usize,
     count: u32,
 ) -> u32 {
+    let body = DBaseActor::at(actor);
+    let node_body = DBaseActor::at(node);
+    let node_fbase = FBase::at(node);
+    let node_neighbour = DActor::at(node);
     // observed: 0x802DCD64 saves r23-r31; the live values are `actor` (r3) and
     // `node` (r4), so Ghidra's split return is replaced by the parameters.
     let mut count = count;
     if node != 0 {
         let mut rider_list = 0usize;
-        let node_type = platform::read_u16(node + 8);
+        let node_type = node_fbase.profile_name();
 
         if node_type == 0x19B || node_type == 0x1A1 {
             if fn_80a6d710(platform::read_u32(node), ids, count) == 0 {
@@ -388,10 +424,9 @@ pub unsafe fn fn_80a6d780(
         }
 
         if rider_list == 0 {
-            if platform::read_u8(node + 0x38C) == 1 {
-                let vtable = platform::read_u32(node + 0x60) as usize;
+            if node_neighbour.kind() == 1 {
                 let type_ptr = call1(
-                    platform::read_u32(vtable + 0x6C) as usize,
+                    vmethod(node, VPTR, 0x6C),
                     node as u32,
                 ) as usize;
                 let type_index = platform::read_u8(type_ptr);
@@ -399,17 +434,17 @@ pub unsafe fn fn_80a6d780(
                     let bit = 1u32 << type_index;
                     if platform::read_u32(seen) & bit == 0 {
                         platform::write_u32(seen, platform::read_u32(seen) | bit);
-                        let delta = ((read_f32(actor + 0xAC) - read_f32(node + 0xAC)) as i32)
+                        let delta = ((body.pos().x() - node_body.pos().x()) as i32)
                             .wrapping_mul(0xC0)
                             >> 8;
                         let yaw = platform::read_u32(yaw_offset) as i32;
                         platform::write_u32(yaw_offset, yaw.wrapping_add(delta) as u32);
                         write_f32(
                             lift_offset,
-                            read_f32(lift_offset) + read_f32(crate::platform::rel(0x80B2_D974)),
+                            read_f32(lift_offset) + read_f32(crate::platform::rel(LIFT_STEP)),
                         );
 
-                        let linked = call1(FN_80162D00, platform::read_u32(node + 0x2A78)) as usize;
+                        let linked = call1(F_MANAGER_SEARCH_BASE_BY_ID, platform::read_u32(node + 0x2A78)) as usize;
                         count = platform::in_frame(crate::platform::rel(0x80A6_D780u32), || fn_80a6d780(
                             actor,
                             linked,
@@ -423,9 +458,9 @@ pub unsafe fn fn_80a6d780(
                 }
             }
         } else {
-            let mut link = platform::read_u32(rider_list + 0xC) as usize;
+            let mut link = GuraYukaRiderList::at(rider_list as usize).head() as usize;
             while link != 0 {
-                let child = platform::read_u32(link + 4) as usize;
+                let child = GuraYukaLink::at(link as usize).item() as usize;
                 count = platform::in_frame(crate::platform::rel(0x80A6_D780u32), || fn_80a6d780(
                     actor,
                     child,
@@ -435,7 +470,7 @@ pub unsafe fn fn_80a6d780(
                     ids,
                     count,
                 ));
-                link = platform::read_u32(link + 0x6C) as usize;
+                link = GuraYukaLink::at(link as usize).unk_6c() as usize;
             }
         }
     }
@@ -472,18 +507,21 @@ pub unsafe fn fn_80a6d780(
 /// medium - the flow is complete; the bitmask return and the list roles are
 /// inferred from the only caller at `0x80A6E080`.
 pub unsafe fn fn_80a6d950(actor: usize) -> u32 {
+    let en = DEn::at(actor);
+    let lift = DaEnGuraYuka::at(actor);
     // observed: 0x802DCD74 is the prologue save; the actor is live in r3.
     let mut seen = crate::platform::GuestLocal::<u32>::new( 0u32);
-    let mut lift_offset = crate::platform::GuestLocal::new( read_f32(crate::platform::rel(0x80B2_D978)));
+    let mut lift_offset = crate::platform::GuestLocal::new( read_f32(crate::platform::rel(ZERO)));
     let mut yaw_offset = crate::platform::GuestLocal::<i32>::new( 0i32);
     let mut count = 0u32;
     let mut ids = crate::platform::GuestLocal::new( [0u32; 134]);
 
-    let mut link = platform::read_u32(actor + 0x41C) as usize;
+    let mut link = en.death_fall_limit().to_bits() as usize;
     while link != 0 {
-        let other = platform::read_u32(link + 4) as usize;
-        let ignored = platform::read_u8(other + 0x38C) == 1
-            && call1(FN_8013AAA0, other as u32) != 0;
+        let other = GuraYukaLink::at(link as usize).item() as usize;
+        let other_neighbour = DActor::at(other as usize);
+        let ignored = other_neighbour.kind() == 1
+            && call1(D_AC_PY_GET_RIDE_PLAYER, other as u32) != 0;
         if !ignored {
             count = platform::in_frame(crate::platform::rel(0x80A6_D780u32), || fn_80a6d780(
                 actor,
@@ -495,27 +533,27 @@ pub unsafe fn fn_80a6d950(actor: usize) -> u32 {
                 count,
             ));
         }
-        link = platform::read_u32(link + 0xC) as usize;
+        link = GuraYukaLink::at(link as usize).next() as usize;
     }
 
-    let mut roll = read_i16(actor + 0x494).wrapping_add(*yaw_offset as i16);
-    platform::write_u16(actor + 0x494, roll as u16);
+    let mut roll = lift.roll_feedback().wrapping_add(*yaw_offset as i16);
+    lift.set_roll_feedback((roll) as i16);
     if roll < -0x40 {
         roll = -0x40;
-        platform::write_u16(actor + 0x494, roll as u16);
+        lift.set_roll_feedback((roll) as i16);
     } else if roll > 0x40 {
         roll = 0x40;
-        platform::write_u16(actor + 0x494, roll as u16);
+        lift.set_roll_feedback((roll) as i16);
     }
 
-    let mut height = read_f32(actor + 0x48C) + *lift_offset;
-    platform::write_f32(actor + 0x48C, height);
-    if height < read_f32(crate::platform::rel(0x80B2_D97C)) {
-        height = read_f32(crate::platform::rel(0x80B2_D97C));
-        platform::write_f32(actor + 0x48C, height);
-    } else if height > read_f32(crate::platform::rel(0x80B2_D980)) {
-        height = read_f32(crate::platform::rel(0x80B2_D980));
-        platform::write_f32(actor + 0x48C, height);
+    let mut height = lift.spring_term() + *lift_offset;
+    lift.set_spring_term(height);
+    if height < read_f32(crate::platform::rel(CLAMP_LOW)) {
+        height = read_f32(crate::platform::rel(CLAMP_LOW));
+        lift.set_spring_term(height);
+    } else if height > read_f32(crate::platform::rel(CLAMP_HIGH)) {
+        height = read_f32(crate::platform::rel(CLAMP_HIGH));
+        lift.set_spring_term(height);
     }
 
     *seen
@@ -544,33 +582,34 @@ pub unsafe fn fn_80a6d950(actor: usize) -> u32 {
 /// # Confidence
 /// high - the decay, the range test and both step directions are explicit.
 pub unsafe fn fn_80a6da70(actor: usize) {
-    let mut wobble = read_i16(actor + 0x496) as i32;
+    let lift = DaEnGuraYuka::at(actor);
+    let mut wobble = lift.wobble() as i32;
     wobble -= wobble >> 5;
-    platform::write_u16(actor + 0x496, wobble as u16);
+    lift.set_wobble((wobble) as i16);
 
     if (wobble as i16 as u16).wrapping_add(7) > 0xE {
         return;
     }
 
-    let mut tilt = read_i16(actor + 0x490) as i32;
+    let mut tilt = lift.tilt() as i32;
     if tilt < 0 {
         tilt += 8;
-        platform::write_u16(actor + 0x490, tilt as u16);
+        lift.set_tilt((tilt) as i16);
         if (tilt as i16) < 1 {
             return;
         }
-        platform::write_u16(actor + 0x490, 0);
+        lift.set_tilt(0);
         return;
     }
     if tilt < 1 {
         return;
     }
     tilt -= 8;
-    platform::write_u16(actor + 0x490, tilt as u16);
+    lift.set_tilt((tilt) as i16);
     if (tilt as i16) >= 0 {
         return;
     }
-    platform::write_u16(actor + 0x490, 0);
+    lift.set_tilt(0);
 }
 
 /// Damps the vertical speed and walks the spring offset back to zero.
@@ -596,38 +635,39 @@ pub unsafe fn fn_80a6da70(actor: usize) {
 /// # Confidence
 /// high - the damping factor, threshold and both step directions are explicit.
 pub unsafe fn fn_80a6dae0(actor: usize) {
-    let mut speed = read_f32(actor + 0x488);
-    speed -= read_f32(crate::platform::rel(0x80B2_D984)) * speed;
-    platform::write_f32(actor + 0x488, speed);
+    let lift = DaEnGuraYuka::at(actor);
+    let mut speed = lift.spring_speed();
+    speed -= read_f32(crate::platform::rel(SPEED_DAMP)) * speed;
+    lift.set_spring_speed(speed);
 
-    if speed <= read_f32(crate::platform::rel(0x80B2_D988)) {
+    if speed <= read_f32(crate::platform::rel(SPEED_LOW)) {
         return;
     }
-    if speed >= read_f32(crate::platform::rel(0x80B2_D98C)) {
+    if speed >= read_f32(crate::platform::rel(SPEED_STEP)) {
         return;
     }
 
-    let zero = read_f32(crate::platform::rel(0x80B2_D978));
-    let step = read_f32(crate::platform::rel(0x80B2_D98C));
-    let mut offset = read_f32(actor + 0x484);
+    let zero = read_f32(crate::platform::rel(ZERO));
+    let step = read_f32(crate::platform::rel(SPEED_STEP));
+    let mut offset = lift.spring_offset();
     if offset < zero {
         offset += step;
-        platform::write_f32(actor + 0x484, offset);
+        lift.set_spring_offset(offset);
         if offset <= zero {
             return;
         }
-        platform::write_f32(actor + 0x484, zero);
+        lift.set_spring_offset(zero);
         return;
     }
     if offset <= zero {
         return;
     }
     offset -= step;
-    platform::write_f32(actor + 0x484, offset);
+    lift.set_spring_offset(offset);
     if zero <= offset {
         return;
     }
-    platform::write_f32(actor + 0x484, zero);
+    lift.set_spring_offset(zero);
 }
 
 /// Integrates the vertical spring and writes the resulting world Y.
@@ -656,36 +696,38 @@ pub unsafe fn fn_80a6dae0(actor: usize) {
 /// # Confidence
 /// high - every add, clamp and store is explicit.
 pub unsafe fn fn_80a6db60(actor: usize) {
-    let low = read_f32(crate::platform::rel(0x80B2_D97C));
-    let high = read_f32(crate::platform::rel(0x80B2_D980));
+    let body = DBaseActor::at(actor);
+    let lift = DaEnGuraYuka::at(actor);
+    let low = read_f32(crate::platform::rel(CLAMP_LOW));
+    let high = read_f32(crate::platform::rel(CLAMP_HIGH));
 
-    let mut speed = read_f32(actor + 0x488) + read_f32(actor + 0x48C);
-    platform::write_f32(actor + 0x488, speed);
+    let mut speed = lift.spring_speed() + lift.spring_term();
+    lift.set_spring_speed(speed);
     if speed < low {
-        platform::write_f32(actor + 0x488, low);
+        lift.set_spring_speed(low);
     } else if speed > high {
-        platform::write_f32(actor + 0x488, high);
+        lift.set_spring_speed(high);
     }
 
     fn_80a6dae0(actor);
 
-    let low_offset = read_f32(crate::platform::rel(0x80B2_D990));
-    let high_offset = read_f32(crate::platform::rel(0x80B2_D994));
-    let mut offset = read_f32(actor + 0x484) + read_f32(actor + 0x488);
-    platform::write_f32(actor + 0x484, offset);
+    let low_offset = read_f32(crate::platform::rel(OFFSET_LOW));
+    let high_offset = read_f32(crate::platform::rel(OFFSET_HIGH));
+    let mut offset = lift.spring_offset() + lift.spring_speed();
+    lift.set_spring_offset(offset);
     if offset < low_offset {
-        platform::write_f32(actor + 0x484, low_offset);
+        lift.set_spring_offset(low_offset);
     } else if offset > high_offset {
-        platform::write_f32(actor + 0x484, high_offset);
+        lift.set_spring_offset(high_offset);
     }
 
-    let mut accel = read_f32(crate::platform::rel(0x80B2_D998)) * read_f32(actor + 0x484);
-    platform::write_f32(actor + 0x48C, accel);
-    platform::write_f32(actor + 0xB0, read_f32(actor + 0x480) + read_f32(actor + 0x484));
+    let mut accel = read_f32(crate::platform::rel(SPRING_GAIN)) * lift.spring_offset();
+    lift.set_spring_term(accel);
+    body.pos().set_y(lift.base_height() + lift.spring_offset());
     if accel < low {
-        platform::write_f32(actor + 0x48C, low);
+        lift.set_spring_term(low);
     } else if accel > high {
-        platform::write_f32(actor + 0x48C, high);
+        lift.set_spring_term(high);
     }
 }
 
@@ -719,68 +761,69 @@ pub unsafe fn fn_80a6db60(actor: usize) {
 /// # Confidence
 /// high - every position, angle and matrix call is explicit.
 pub unsafe fn fn_80a6de90(actor: usize) -> u32 {
+    let body = DBaseActor::at(actor);
     let mut position = crate::platform::GuestLocal::new( [
-        read_f32(actor + 0xAC),
-        read_f32(actor + 0xB0),
-        read_f32(actor + 0xB4),
+        body.pos().x(),
+        body.pos().y(),
+        body.pos().z(),
     ]);
     let mut rotation = crate::platform::GuestLocal::new( [
-        platform::read_u16(actor + 0x100),
-        platform::read_u16(actor + 0x102),
-        platform::read_u16(actor + 0x104),
+        (body.angle().x() as u16),
+        (body.angle().y() as u16),
+        (body.angle().z() as u16),
     ]);
     call3(
-        0x8006_4AF0,
+        D_ACTOR_CHANGE_POS_ANGLE,
         position.as_mut_ptr() as u32,
         rotation.as_mut_ptr() as u32,
         1,
     );
     call4_f64x3(
-        0x801C_0BD0,
+        PSMTX_TRANS,
         position[0] as f64,
         position[1] as f64,
         position[2] as f64,
-        (actor + 0x7C) as u32,
+        body.matrix_addr(),
     );
 
-    let mut yaw = crate::platform::GuestLocal::new( platform::read_u16(actor + 0x46E));
-    call2(0x8016_ECB0, (actor + 0x7C) as u32, (yaw.as_mut_ptr() as *mut u16) as u32);
+    let mut yaw = crate::platform::GuestLocal::new( platform::read_u16(actor + DEn::OFFSET_BOYO_SCALE + 10));
+    call2(M_MTX_XROT_M, body.matrix_addr(), (yaw.as_mut_ptr() as *mut u16) as u32);
     let mut roll = crate::platform::GuestLocal::new( rotation[2]);
-    call2(0x8016_EEF0, (actor + 0x7C) as u32, (roll.as_mut_ptr() as *mut u16) as u32);
-    call2(0x8016_A170, (actor + 0x3F4) as u32, (actor + 0x7C) as u32);
-    call2(0x8016_A150, (actor + 0x3F4) as u32, (actor + 0xDC) as u32);
-    let vtable = platform::read_u32(actor + 0x3F4) as usize;
+    call2(M_MTX_ZROT_M, body.matrix_addr(), (roll.as_mut_ptr() as *mut u16) as u32);
+    call2(SCN_LEAF_SET_LOCAL_MTX, (actor + DActorMultiState::OFFSET_STATE_MGR + 96) as u32, body.matrix_addr());
+    call2(SCN_LEAF_SET_SCALE, (actor + DActorMultiState::OFFSET_STATE_MGR + 96) as u32, body.scale().addr);
+    let vtable = platform::read_u32(actor + DActorMultiState::OFFSET_STATE_MGR + 96) as usize;
     call1(
         platform::read_u32(vtable + 0x14) as usize,
-        (actor + 0x3F4) as u32,
+        (actor + DActorMultiState::OFFSET_STATE_MGR + 96) as u32,
     );
 
-    position[0] = read_f32(actor + 0xAC);
-    position[1] = read_f32(actor + 0xB0) - read_f32(crate::platform::rel(0x80B2_D9C4));
-    position[2] = read_f32(actor + 0xB4);
-    rotation[0] = platform::read_u16(actor + 0x100);
-    rotation[1] = platform::read_u16(actor + 0x102);
-    rotation[2] = platform::read_u16(actor + 0x104);
+    position[0] = body.pos().x();
+    position[1] = body.pos().y() - read_f32(crate::platform::rel(MATRIX_Y_OFFSET));
+    position[2] = body.pos().z();
+    rotation[0] = body.angle().x() as u16;
+    rotation[1] = body.angle().y() as u16;
+    rotation[2] = body.angle().z() as u16;
     call3(
-        0x8006_4AF0,
+        D_ACTOR_CHANGE_POS_ANGLE,
         position.as_mut_ptr() as u32,
         rotation.as_mut_ptr() as u32,
         1,
     );
     call4_f64x3(
-        0x801C_0BD0,
+        PSMTX_TRANS,
         position[0] as f64,
         position[1] as f64,
         position[2] as f64,
-        (actor + 0x7C) as u32,
+        body.matrix_addr(),
     );
-    call2(0x8016_A170, (actor + 0x400) as u32, (actor + 0x7C) as u32);
-    call2(0x8016_A150, (actor + 0x400) as u32, (actor + 0xDC) as u32);
-    call2(0x8016_A1A0, (actor + 0x400) as u32, 0);
-    let vtable = platform::read_u32(actor + 0x400) as usize;
+    call2(SCN_LEAF_SET_LOCAL_MTX, (actor + DActorMultiState::OFFSET_STATE_MGR + 108) as u32, body.matrix_addr());
+    call2(SCN_LEAF_SET_SCALE, (actor + DActorMultiState::OFFSET_STATE_MGR + 108) as u32, body.scale().addr);
+    call2(SCN_LEAF_CALC, (actor + DActorMultiState::OFFSET_STATE_MGR + 108) as u32, 0);
+    let vtable = platform::read_u32(actor + DActorMultiState::OFFSET_STATE_MGR + 108) as usize;
     call1(
         platform::read_u32(vtable + 0x14) as usize,
-        (actor + 0x400) as u32,
+        (actor + DActorMultiState::OFFSET_STATE_MGR + 108) as u32,
     );
 
     1
@@ -815,15 +858,15 @@ pub unsafe fn fn_80a6de90(actor: usize) -> u32 {
 /// high - every release call and the free guard are explicit.
 pub unsafe fn fn_80a6e1b0(actor: usize, free_flag: i32) -> usize {
     if actor != 0 {
-        if actor + 0x40C != 0 {
-            call2(FN_800DAE00, (actor + 0x40C) as u32, 0);
+        if actor + DActorMultiState::OFFSET_STATE_MGR + 120 != 0 {
+            call2(D_RIDE_CTR_DT, (actor + DActorMultiState::OFFSET_STATE_MGR + 120) as u32, 0);
         }
-        call2(FN_8016A340, (actor + 0x400) as u32, 0xFFFF_FFFF);
-        call2(FN_8016A340, (actor + 0x3F4) as u32, 0xFFFF_FFFF);
-        call2(FN_80069060, (actor + 0x3D4) as u32, 0xFFFF_FFFF);
-        call2(FN_800671B0, actor as u32, 0);
+        call2(SMDL_DT, (actor + DActorMultiState::OFFSET_STATE_MGR + 108) as u32, 0xFFFF_FFFF);
+        call2(SMDL_DT, (actor + DActorMultiState::OFFSET_STATE_MGR + 96) as u32, 0xFFFF_FFFF);
+        call2(D_HEAP_ALLOCATOR_DT, (actor + DActorMultiState::OFFSET_STATE_MGR + 64) as u32, 0xFFFF_FFFF);
+        call2(D_ACTOR_STATE_DT, actor as u32, 0);
         if free_flag > 0 {
-            call1(FN_80162920, actor as u32);
+            call1(F_BASE_DL, actor as u32);
         }
     }
     actor
@@ -856,9 +899,9 @@ pub unsafe fn fn_80a6e1b0(actor: usize, free_flag: i32) -> usize {
 /// state-callback shape.
 pub unsafe fn fn_80a6e350(state: usize, mode: i32) -> usize {
     if state != 0 {
-        call2(FN_8015F800, state as u32, 0);
+        call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
-            call1(FN_802B9280, state as u32);
+            call1(DL, state as u32);
         }
     }
     state

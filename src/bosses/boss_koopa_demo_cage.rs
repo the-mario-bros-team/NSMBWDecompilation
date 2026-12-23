@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DBaseActor, DaEnBossKoopaDemoCage};
 use crate::game::bosses::*;
 
 
@@ -94,7 +95,7 @@ pub unsafe fn fn_80c297a0(this: usize) {
         crate::platform::rel(0x80C6_28B0),
         crate::platform::rel(0x80C6_2894),
     );
-    platform::write_u32(this + 0x544, handle);
+    DaEnBossKoopaDemoCage::at(this).set_unk_544(handle);
 
     let model = platform::call2(0x8023_9E30, a + 0x544, crate::platform::rel(0x80C6_28B0));
     let mut params = crate::platform::GuestLocal::new( [0u32; 5]);
@@ -179,13 +180,13 @@ pub unsafe fn fn_80c295c0() -> usize {
     let this = platform::call1(0x8016_28C0, 0x6B0) as usize;
     if this != 0 {
         platform::call1(0x8009_4E80, this as u32);
-        platform::write_u32(this + 0x60, crate::platform::rel(0x80C6_2900));
-        platform::call1(0x8006_9020, (this + 0x524) as u32);
-        platform::write_u32(this + 0x544, 0);
-        platform::call1(0x8016_9CD0, (this + 0x548) as u32);
-        platform::call1(0x8016_8D10, (this + 0x588) as u32);
-        platform::write_u32(this + 0x588, crate::platform::rel(0x80C6_0960));
-        platform::call1(0x8007_F7A0, (this + 0x5C4) as u32);
+        platform::write_u32(this + DaEnBossKoopaDemoCage::OFFSET_VPTR, crate::platform::rel(0x80C6_2900));
+        platform::call1(0x8006_9020, (this + DaEnBossKoopaDemoCage::OFFSET_ALLOCATOR) as u32);
+        DaEnBossKoopaDemoCage::at(this).set_unk_544(0);
+        platform::call1(0x8016_9CD0, (this + DaEnBossKoopaDemoCage::OFFSET_MODEL) as u32);
+        platform::call1(0x8016_8D10, (this + DaEnBossKoopaDemoCage::OFFSET_ANIM) as u32);
+        DaEnBossKoopaDemoCage::at(this).set_anim(crate::platform::rel(0x80C6_0960));
+        platform::call1(0x8007_F7A0, (this + DaEnBossKoopaDemoCage::OFFSET_BG_COLLISION) as u32);
     }
     this
 }
@@ -216,17 +217,17 @@ pub unsafe fn fn_80c295c0() -> usize {
 /// medium - the field copies, the angle order and the call order are literal;
 /// the helper roles are inferred from the matrix/transform names.
 pub unsafe fn fn_80c298f0(actor: usize) {
-    platform::call2(0x8016_A150, (actor + 0x548) as u32, (actor + 0xDC) as u32);
+    platform::call2(0x8016_A150, (actor + DaEnBossKoopaDemoCage::OFFSET_MODEL) as u32, (actor + DBaseActor::OFFSET_SCALE) as u32);
 
     let mut position = crate::platform::GuestLocal::new( [
-        platform::read_f32(actor + 0xAC),
-        platform::read_f32(actor + 0xB0),
-        platform::read_f32(actor + 0xB4),
+        DBaseActor::at(actor).pos().x(),
+        DBaseActor::at(actor).pos().y(),
+        DBaseActor::at(actor).pos().z(),
     ]);
     let mut angles = crate::platform::GuestLocal::new( [0u16; 4]);
-    angles[0] = platform::read_u16(actor + 0x100);
-    angles[1] = platform::read_u16(actor + 0x102);
-    angles[2] = platform::read_u16(actor + 0x104);
+    angles[0] = DBaseActor::at(actor).angle().x() as u16;
+    angles[1] = DBaseActor::at(actor).angle().y() as u16;
+    angles[2] = DBaseActor::at(actor).angle().z() as u16;
 
     platform::call3(
         0x8006_4AF0,
@@ -239,23 +240,23 @@ pub unsafe fn fn_80c298f0(actor: usize) {
         position[0] as f64,
         position[1] as f64,
         position[2] as f64,
-        (actor + 0x7C) as u32,
+        (actor + DBaseActor::OFFSET_MATRIX) as u32,
     );
 
     let mut angle_b = crate::platform::GuestLocal::new( [0u16; 2]);
     angle_b[0] = angles[1];
-    platform::call2(0x8016_EDD0, (actor + 0x7C) as u32, angle_b.as_ptr() as u32);
+    platform::call2(0x8016_EDD0, (actor + DBaseActor::OFFSET_MATRIX) as u32, angle_b.as_ptr() as u32);
 
     let mut angle_a = crate::platform::GuestLocal::new( [0u16; 2]);
     angle_a[0] = angles[0];
-    platform::call2(0x8016_ECB0, (actor + 0x7C) as u32, angle_a.as_ptr() as u32);
+    platform::call2(0x8016_ECB0, (actor + DBaseActor::OFFSET_MATRIX) as u32, angle_a.as_ptr() as u32);
 
     let mut angle_c = crate::platform::GuestLocal::new( [0u16; 2]);
     angle_c[0] = angles[2];
-    platform::call2(0x8016_EEF0, (actor + 0x7C) as u32, angle_c.as_ptr() as u32);
+    platform::call2(0x8016_EEF0, (actor + DBaseActor::OFFSET_MATRIX) as u32, angle_c.as_ptr() as u32);
 
-    platform::call2(0x8016_A170, (actor + 0x548) as u32, (actor + 0x7C) as u32);
-    platform::call2(0x8016_A1A0, (actor + 0x548) as u32, 0);
+    platform::call2(0x8016_A170, (actor + DaEnBossKoopaDemoCage::OFFSET_MODEL) as u32, (actor + DBaseActor::OFFSET_MATRIX) as u32);
+    platform::call2(0x8016_A1A0, (actor + DaEnBossKoopaDemoCage::OFFSET_MODEL) as u32, 0);
 }
 
 /// Resolves five `+0x30` links and recurses on the next one.

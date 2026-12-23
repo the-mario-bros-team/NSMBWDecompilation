@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
 
 
 /// Allocates and constructs the `0x3D8`-byte `lift_zen_kaiten` elevator.
@@ -36,7 +37,7 @@ pub unsafe fn fn_80668480() -> usize {
     if actor != 0 {
         // observed: Ghidra drops 0x80066FC0's `this`.
         abi_call1!(0x8006_6FC0, actor);
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x807E_85E0));
+        platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(0x807E_85E0));
     }
     actor
 }

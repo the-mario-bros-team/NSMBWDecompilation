@@ -1,0 +1,219 @@
+{
+  "name": "daLiftRemoconSeesaw_c",
+  "base": "",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 916,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_394"
+    },
+    {
+      "offset": 976,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_3d0"
+    },
+    {
+      "offset": 1042,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_412"
+    },
+    {
+      "offset": 1050,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_41a"
+    },
+    {
+      "offset": 1072,
+      "size": 1,
+      "type": "i8",
+      "name": "rider_slot",
+      "note": "fn_806d1d30, fn_806d2390 and fn_806d1ef0 read it as the rider slot (-1 = none); fn_806d16b0 and fn_806d2390 set it to -1 when the rider leaves"
+    },
+    {
+      "offset": 1076,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_434"
+    },
+    {
+      "offset": 1080,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_438"
+    },
+    {
+      "offset": 1084,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_43c"
+    },
+    {
+      "offset": 1108,
+      "size": 4,
+      "type": "u32",
+      "name": "shared_table",
+      "note": "fn_806d15a0 stores the 0x807FAAF8 table word here; fn_806d1b10 passes its address to 0x8016A000 for the model binding"
+    },
+    {
+      "offset": 1112,
+      "size": 4,
+      "type": "u32",
+      "name": "self_pointer",
+      "note": "fn_806d15a0 stores the actor's own address here"
+    },
+    {
+      "offset": 1148,
+      "size": 4,
+      "type": "u32",
+      "name": "brres_resource",
+      "note": "fn_806d15a0 clears it; fn_806d1b10 stores the 0x800DF180 BRRES loader result here"
+    },
+    {
+      "offset": 1216,
+      "size": 4,
+      "type": "u32",
+      "name": "clip",
+      "note": "fn_806d15a0 initialises it (0x80168D10) and stores a vtable word at its start; fn_806d1b10 binds the clip to the model"
+    },
+    {
+      "offset": 1268,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_4f4"
+    },
+    {
+      "offset": 1272,
+      "size": 4,
+      "type": "u32",
+      "name": "anim_handle",
+      "note": "fn_806d15a0 clears it; fn_806d1b10 stores the 0x8023A200 animation handle and passes it to 0x80166830/0x80166BD0"
+    },
+    {
+      "offset": 1276,
+      "size": 4,
+      "type": "u32",
+      "name": "animation",
+      "note": "fn_806d15a0 stores a vtable word at its start; fn_806d1b10 passes its address to 0x80166830, 0x80166BD0 and 0x80166EF0 and vmethod slot 0x18"
+    },
+    {
+      "offset": 1280,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_500"
+    },
+    {
+      "offset": 1284,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_504"
+    },
+    {
+      "offset": 1316,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_524"
+    },
+    {
+      "offset": 1324,
+      "size": 2,
+      "type": "u16",
+      "name": "lift_timer",
+      "note": "fn_806d21d0 clears it when the 0x80043A30 gate passes; fn_806d2390 sets it to 1 when the rider settles"
+    },
+    {
+      "offset": 1328,
+      "size": 4,
+      "type": "u32",
+      "name": "move_active",
+      "note": "fn_806d1ef0 sets it to 1 when a move starts and clears it when the step finishes; fn_806d2330 clears it"
+    },
+    {
+      "offset": 1332,
+      "size": 4,
+      "type": "u32",
+      "name": "tick_counter",
+      "note": "fn_806d1ef0 increments it while the target is stalled and clamps it to 8; fn_806d21d0 clears it"
+    },
+    {
+      "offset": 1336,
+      "size": 4,
+      "type": "u32",
+      "name": "transition",
+      "note": "fn_806d1d30 sets it to 1 on mount and 2 on dismount, and clears it when the clip finishes"
+    },
+    {
+      "offset": 1340,
+      "size": 4,
+      "type": "u32",
+      "name": "release_flag",
+      "note": "fn_806d2390 sets it to 1 on re-seat; fn_806d21d0 and fn_806d22b0 clear it; fn_806d22b0 reads it before releasing the slot"
+    },
+    {
+      "offset": 1354,
+      "size": 2,
+      "type": "i16",
+      "name": "beam_angle",
+      "note": "fn_806d1ef0 steps it toward the clamped target in 0x600 quanta and mirrors its negation into the yaw at +0x104; fn_806d2330 clears it"
+    },
+    {
+      "offset": 1356,
+      "size": 2,
+      "type": "i16",
+      "name": "beam_centre",
+      "note": "fn_806d2390 stores the centre probe result here; fn_806d1ef0 uses it as the centre of the +/-910 band"
+    },
+    {
+      "offset": 1358,
+      "size": 2,
+      "type": "i16",
+      "name": "move_target",
+      "note": "fn_806d1ef0 stores the next quantum angle (index * 1536) here when it starts a move"
+    },
+    {
+      "offset": 1360,
+      "size": 2,
+      "type": "i16",
+      "name": "target_quantum",
+      "note": "fn_806d1ef0 stores the latched quantum index here each tick and compares it against the new target index"
+    },
+    {
+      "offset": 1362,
+      "size": 2,
+      "type": "u16",
+      "name": "debounce",
+      "note": "fn_806d1ef0 counts it down and returns early while non-zero; a completed move sets it to 3"
+    },
+    {
+      "offset": 1364,
+      "size": 1,
+      "type": "i8",
+      "name": "previous_rider_count",
+      "note": "fn_806d1d30 compares the derived rider count against it and stores the new count each frame"
+    },
+    {
+      "offset": 1365,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_555"
+    },
+    {
+      "offset": 1366,
+      "size": 1,
+      "type": "u8",
+      "name": "move_wanted",
+      "note": "fn_806d1ef0 sets it when the centre is off-band or the target is out of band and reads it on the next tick; fn_806d2390 and fn_806d2330 clear it"
+    },
+    {
+      "offset": 1368,
+      "size": 1,
+      "type": "u8",
+      "name": "rumble_cooldown",
+      "note": "fn_806d1ef0 sets it to 4 after rumbling the players on a completed move and decrements it each tick while non-zero"
+    }
+  ]
+}

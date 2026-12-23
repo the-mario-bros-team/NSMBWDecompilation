@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActor, DBaseActor, DaPlyIce};
 use crate::game::worldmap::*;
 
 
@@ -21,6 +22,7 @@ use crate::game::worldmap::*;
 ///
 /// # Original
 /// - Ghidra: `FUN_8014B060` at `0x8014B060` (204 bytes)
+/// - Symbol: `daPlyIce_c::draw()`
 /// - Evidence: `work/ghidra/main-gb/export/8014b060_FUN_8014b060.c`
 ///
 /// # Arguments
@@ -49,19 +51,19 @@ pub unsafe fn wm_player_update_transform(player: usize) -> u32 {
     );
     call_f64_f64_f64_u32(
         FUN_801C0BD0,
-        read_f32(player + 0xAC) as f64,
-        (read_f32(R2_567C_NEG4) + read_f32(player + 0xB0)) as f64,
-        read_f32(player + 0xB4) as f64,
+        DBaseActor::at(player).pos().x() as f64,
+        (read_f32(R2_567C_NEG4) + DBaseActor::at(player).pos().y()) as f64,
+        DBaseActor::at(player).pos().z() as f64,
         (player + 0x7C) as u32,
     );
     // observed: each halfword is copied to a stack slot and passed by address;
     // the big-endian bytes are built explicitly so the host layout does not
     // leak into the callee read.
-    let angle_z = crate::platform::GuestLocal::new( platform::read_u16(player + 0x102).to_be_bytes());
+    let angle_z = crate::platform::GuestLocal::new( ((DBaseActor::at(player).angle().y()) as u16).to_be_bytes());
     platform::call2(FUN_8016EDD0, (player + 0x7C) as u32, angle_z.as_ptr() as u32);
-    let angle_x = crate::platform::GuestLocal::new( platform::read_u16(player + 0x100).to_be_bytes());
+    let angle_x = crate::platform::GuestLocal::new( ((DBaseActor::at(player).angle().x()) as u16).to_be_bytes());
     platform::call2(FUN_8016ECB0, (player + 0x7C) as u32, angle_x.as_ptr() as u32);
-    let angle_y = crate::platform::GuestLocal::new( platform::read_u16(player + 0x104).to_be_bytes());
+    let angle_y = crate::platform::GuestLocal::new( ((DBaseActor::at(player).angle().z()) as u16).to_be_bytes());
     platform::call2(FUN_8016EEF0, (player + 0x7C) as u32, angle_y.as_ptr() as u32);
     platform::call2(FUN_8016A170, (player + 0x3B4) as u32, (player + 0x7C) as u32);
     platform::call2(FUN_8016A150, (player + 0x3B4) as u32, (player + 0x508) as u32);
@@ -80,6 +82,7 @@ pub unsafe fn wm_player_update_transform(player: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014A960` at `0x8014A960` (396 bytes)
+/// - Symbol: `daPlyIce_c::create()`
 /// - Evidence: `work/ghidra/main-gb/export/8014a960_FUN_8014a960.c`
 ///
 /// # Arguments
@@ -107,9 +110,9 @@ pub unsafe fn wm_map_object_refresh(object: usize) -> u32 {
         return 1;
     }
     let one = read_f32(R2_5688_1_1);
-    write_f32(object + 0x508, one);
-    write_f32(object + 0x50C, one);
-    write_f32(object + 0x510, one);
+    DaPlyIce::at(object).set_unk_508(one);
+    DaPlyIce::at(object).set_unk_50c(one);
+    DaPlyIce::at(object).set_unk_510(one);
     let half = read_f32(R2_5684_HALF);
     let g0 = read_f32(G_80358B6C);
     let g1 = read_f32(G_80358B70);
@@ -130,9 +133,9 @@ pub unsafe fn wm_map_object_refresh(object: usize) -> u32 {
     values[7] = values[3];
                                 // local_24
     let zero = platform::read_u32(R2_5680_ZERO);
-    platform::write_u32(object + 0xD0, zero);
-    platform::write_u32(object + 0xD8, zero);
-    write_f32(object + 0xD4, values[1]);
+    DBaseActor::at(object).center_offset().set_x(f32::from_bits(zero));
+    DBaseActor::at(object).center_offset().set_z(f32::from_bits(zero));
+    DBaseActor::at(object).center_offset().set_y(values[1]);
     // 0x8007FAD0 reads param_3[0..1] and param_4[0..1]; the original passes
     // &local_38 (values[2]) and &local_40 (values[0]).
     let bind = crate::platform::guest_fn!(FUN_8007FAD0, fn(usize, usize, usize, usize, usize, usize, usize, u32, u8, u32));
@@ -145,10 +148,10 @@ pub unsafe fn wm_map_object_refresh(object: usize) -> u32 {
         FUN_8014B020,
         FUN_8014B040,
         1,
-        platform::read_u8(object + 0x38F),
+        DActor::at(object).layer(),
         0,
     );
-    platform::write_u32(object + 0x4F4, 0x568);
+    DaPlyIce::at(object).set_unk_4f4(0x568);
     platform::call1(FUN_8007F900, (object + 0x424) as u32);
     platform::call3(FUN_80167B60, (object + 0x3F8) as u32, 0, 0);
     let model = crate::platform::guest_fn!(FUN_80169F80, fn(f64, usize, usize));
@@ -160,10 +163,7 @@ pub unsafe fn wm_map_object_refresh(object: usize) -> u32 {
     platform::call3(FUN_800B80E0, (object + 0x520) as u32, 1, 0);
     platform::call2(FUN_800B8250, (object + 0x520) as u32, 0);
     platform::call2(FUN_800B8250, (object + 0x520) as u32, 1);
-    platform::write_i32(
-        object + 0x514,
-        read_f32(R2_5698_180) as i32,
-    );
+    DaPlyIce::at(object).set_unk_514(read_f32(R2_5698_180) as u32);
     1
 }
 
@@ -176,6 +176,7 @@ pub unsafe fn wm_map_object_refresh(object: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014AE30` at `0x8014AE30` (188 bytes)
+/// - Symbol: `daPlyIce_c::setDamageBreakIce()`
 /// - Evidence: `work/ghidra/main-gb/export/8014ae30_FUN_8014ae30.c`
 ///
 /// # Arguments
@@ -220,10 +221,7 @@ pub unsafe fn wm_map_object_exit_effect(object: usize) {
         record.as_ptr() as u32,
         0,
     );
-    platform::write_u32(
-        object + 0x520,
-        platform::read_u32(object + 0x520) & 0xFFFF_FFFD,
-    );
+    DaPlyIce::at(object).set_unk_520(DaPlyIce::at(object).unk_520() & 0xFFFF_FFFD);
     platform::call2(FUN_800B8250, (object + 0x520) as u32, 2);
     platform::call1(FUN_800B82D0, (object + 0x520) as u32);
     platform::call1(FUN_80162510, object as u32);
@@ -233,6 +231,7 @@ pub unsafe fn wm_map_object_exit_effect(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014AEF0` at `0x8014AEF0` (200 bytes)
+/// - Symbol: `daPlyIce_c::setRevivalBreakIce()`
 /// - Evidence: `work/ghidra/main-gb/export/8014aef0_FUN_8014aef0.c`
 ///
 /// # Arguments
@@ -277,10 +276,7 @@ pub unsafe fn wm_map_object_exit_effect_b(object: usize) {
         record.as_ptr() as u32,
         0,
     );
-    platform::write_u32(
-        object + 0x520,
-        platform::read_u32(object + 0x520) & 0xFFFF_FFFD,
-    );
+    DaPlyIce::at(object).set_unk_520(DaPlyIce::at(object).unk_520() & 0xFFFF_FFFD);
     platform::call2(FUN_800B8250, (object + 0x520) as u32, 2);
     platform::call1(FUN_800B82D0, (object + 0x520) as u32);
     platform::call1(FUN_80162510, object as u32);
@@ -291,6 +287,7 @@ pub unsafe fn wm_map_object_exit_effect_b(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014AFC0` at `0x8014AFC0` (56 bytes)
+/// - Symbol: `daPlyIce_c::callBackCommon(dActor_c*)`
 /// - Evidence: `work/ghidra/main-gb/export/8014afc0_FUN_8014afc0.c`
 ///
 /// # Arguments
@@ -320,6 +317,7 @@ pub unsafe fn wm_map_object_exit_if_flagged(object: usize) -> bool {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014AAF0` at `0x8014AAF0` (252 bytes)
+/// - Symbol: `daPlyIce_c::createModel()`
 /// - Evidence: `work/ghidra/main-gb/export/8014aaf0_FUN_8014aaf0.c`
 ///
 /// # Arguments
@@ -358,7 +356,7 @@ pub unsafe fn fn_8014aaf0(object: usize) {
         W101_SDA_62E0 as u32,
         W101_STR_80326624 as u32,
     );
-    platform::write_u32(object + 0x3B0, archive);
+    DaPlyIce::at(object).set_unk_3b0(archive);
     let model = platform::call2(
         W94_FUN_80239E30,
         (object + 0x3B0) as u32,
@@ -380,7 +378,7 @@ pub unsafe fn fn_8014aaf0(object: usize) {
         (object + 0x3B0) as u32,
         platform::read_u32(W101_SDA_62E4),
     );
-    platform::write_u32(object + 0x3F4, layout);
+    DaPlyIce::at(object).set_unk_3f4(layout);
     let mut layout_word = crate::platform::GuestLocal::new( layout);
     platform::call6(
         W94_FUN_80167420,
@@ -391,7 +389,7 @@ pub unsafe fn fn_8014aaf0(object: usize) {
         0,
         1,
     );
-    let mut layout_copy = crate::platform::GuestLocal::new( platform::read_u32(object + 0x3F4));
+    let mut layout_copy = crate::platform::GuestLocal::new( DaPlyIce::at(object).unk_3f4());
     platform::call5(
         W94_FUN_80167800,
         (object + 0x3F8) as u32,
@@ -407,6 +405,7 @@ pub unsafe fn fn_8014aaf0(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014B000` at `0x8014B000` (32 bytes)
+/// - Symbol: `daPlyIce_c::callBackFoot(dActor_c*, dActor_c*)`
 /// - Evidence: `work/ghidra/main-gb/export/8014b000_FUN_8014b000.c`
 ///
 /// # Arguments
@@ -432,6 +431,7 @@ pub unsafe fn fn_8014b000(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014B020` at `0x8014B020` (32 bytes)
+/// - Symbol: `daPlyIce_c::callBackHead(dActor_c*, dActor_c*)`
 /// - Evidence: `work/ghidra/main-gb/export/8014b020_FUN_8014b020.c`
 ///
 /// # Arguments
@@ -456,6 +456,7 @@ pub unsafe fn fn_8014b020(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014B040` at `0x8014B040` (32 bytes)
+/// - Symbol: `daPlyIce_c::callBackWall(dActor_c*, dActor_c*, unsigned char)`
 /// - Evidence: `work/ghidra/main-gb/export/8014b040_FUN_8014b040.c`
 ///
 /// # Arguments
@@ -488,6 +489,7 @@ pub unsafe fn fn_8014b040(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014AC10` at `0x8014AC10` (412 bytes)
+/// - Symbol: `daPlyIce_c::executeAction()`
 /// - Evidence: `work/ghidra/main-gb/export/8014ac10_FUN_8014ac10.c`
 ///
 /// # Arguments
@@ -515,7 +517,7 @@ pub unsafe fn fn_8014ac10(object: usize) {
         return;
     }
     let owner = owner as usize;
-    let flags = platform::read_u32(object + 0x514);
+    let flags = DaPlyIce::at(object).unk_514();
     let elapsed = signed_to_double(flags as i32, W107_R2_5670_BIAS) as f32;
     let mut step = read_f32(R2_5680_ZERO);
     if read_f32(W107_R2_5690_30) <= elapsed {
@@ -532,7 +534,7 @@ pub unsafe fn fn_8014ac10(object: usize) {
     }
 
     if platform::call1(FUN_8005E780, (owner + 0xEA4) as u32) != 0 {
-        if platform::read_u32(object + 0x51C) == 0 {
+        if DaPlyIce::at(object).unk_51c() == 0 {
             let name = vcall60_0(owner, 0x6C) as usize;
             platform::call5(
                 FUN_800D8BB0,
@@ -543,15 +545,15 @@ pub unsafe fn fn_8014ac10(object: usize) {
                 0,
             );
         }
-        platform::write_u32(object + 0x51C, 10);
-        let count = platform::read_u32(object + 0x518) + 1;
-        platform::write_u32(object + 0x518, count);
+        DaPlyIce::at(object).set_unk_51c(10);
+        let count = DaPlyIce::at(object).unk_518() + 1;
+        DaPlyIce::at(object).set_unk_518(count);
         if count > 2 {
             platform::call1(W93_FUN_8014AEF0, object as u32);
             return;
         }
     }
-    if platform::read_u32(object + 0x51C) != 0 {
+    if DaPlyIce::at(object).unk_51c() != 0 {
         step = read_f32(W107_R2_5678_1_5);
     }
     if flags & 2 != 0 {
@@ -564,7 +566,7 @@ pub unsafe fn fn_8014ac10(object: usize) {
         position.as_mut_ptr() as u32,
         owner as u32,
     );
-    write_f32(object + 0xAC, position[0]);
-    write_f32(object + 0xB0, position[1]);
-    write_f32(object + 0xB4, position[2]);
+    DBaseActor::at(object).pos().set_x(position[0]);
+    DBaseActor::at(object).pos().set_y(position[1]);
+    DBaseActor::at(object).pos().set_z(position[2]);
 }

@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActor};
+use crate::game::layouts::{DBaseActor, DaCastleLemmyThrowBall};
 use crate::game::bases::*;
 
 
@@ -164,17 +166,17 @@ pub unsafe fn fn_80673020() -> usize {
     if object != 0 {
         // observed: Ghidra drops the `this` argument of 0x80094E80.
         abi_call1!(0x8009_4E80, object);
-        platform::write_u32(object + 0x60, crate::platform::rel(0x807F_5880));
-        abi_call1!(0x8006_9020, object + 0x524);
-        platform::write_u32(object + 0x540, 0);
-        abi_call1!(0x8016_9CD0, object + 0x544);
-        abi_call1!(0x8016_8D10, object + 0x584);
-        platform::write_u32(object + 0x584, crate::platform::rel(0x807E_3E98));
-        abi_call1!(0x8007_F7A0, object + 0x5E0);
-        platform::write_u32(object + 0x6CC, 0);
-        platform::write_u32(object + 0x6D0, 0);
-        abi_call1!(0x800E_8130, object + 0x6DC);
-        platform::write_u32(object + 0x60, crate::platform::rel(0x807E_A610));
+        platform::write_u32(object + DaCastleLemmyThrowBall::OFFSET_VPTR, crate::platform::rel(0x807F_5880));
+        abi_call1!(0x8006_9020, object + DaCastleLemmyThrowBall::OFFSET_ALLOCATOR);
+        DaCastleLemmyThrowBall::at(object).set_unk_540(0);
+        abi_call1!(0x8016_9CD0, object + DaCastleLemmyThrowBall::OFFSET_MODEL);
+        abi_call1!(0x8016_8D10, object + DaCastleLemmyThrowBall::OFFSET_ANIM);
+        DaCastleLemmyThrowBall::at(object).set_anim(crate::platform::rel(0x807E_3E98));
+        abi_call1!(0x8007_F7A0, object + DaCastleLemmyThrowBall::OFFSET_BG_COLLISION);
+        DaCastleLemmyThrowBall::at(object).set_unk_6cc(0);
+        DaCastleLemmyThrowBall::at(object).set_unk_6d0(0);
+        abi_call1!(0x800E_8130, object + DaCastleLemmyThrowBall::OFFSET_UNK_6DC);
+        platform::write_u32(object + DaCastleLemmyThrowBall::OFFSET_VPTR, crate::platform::rel(0x807E_A610));
     }
     object
 }
@@ -207,7 +209,7 @@ pub unsafe fn fn_80673020() -> usize {
 /// medium - the state switch and tag lookup are literal; the `0x806B4A10`
 /// signature comes from its own export, and the vtable arguments are inferred.
 pub unsafe fn fn_806730d0(this: usize, player: usize) {
-    let state = platform::read_u8(player + 0x38C);
+    let state = DActor::at(player).kind();
     if state == 1 {
         abi_call2!(crate::platform::rel(0x806B_4A10), this, player);
     } else if state == 3 {
@@ -223,7 +225,7 @@ pub unsafe fn fn_806730d0(this: usize, player: usize) {
             0x8035_8584
         ) != 0
         {
-            let vtable = platform::read_u32(this + 0x60) as usize;
+            let vtable = platform::read_u32(this + DaCastleLemmyThrowBall::OFFSET_VPTR) as usize;
             abi_call2!(
                 platform::read_u32(vtable + 0xD4) as usize,
                 this,
@@ -259,7 +261,7 @@ pub unsafe fn fn_806730d0(this: usize, player: usize) {
 /// medium - the state switch and tag lookup are literal; the vtable arguments
 /// are inferred.
 pub unsafe fn fn_80673170(this: usize, player: usize) {
-    let state = platform::read_u8(player + 0x38C);
+    let state = DActor::at(player).kind();
     if state == 1 {
         abi_call2!(crate::platform::rel(0x806B_4B20), this, player);
     } else if state == 3 {
@@ -275,7 +277,7 @@ pub unsafe fn fn_80673170(this: usize, player: usize) {
             0x8035_8584
         ) != 0
         {
-            let vtable = platform::read_u32(this + 0x60) as usize;
+            let vtable = platform::read_u32(this + DaCastleLemmyThrowBall::OFFSET_VPTR) as usize;
             abi_call2!(
                 platform::read_u32(vtable + 0xD4) as usize,
                 this,
@@ -311,7 +313,7 @@ pub unsafe fn fn_80673170(this: usize, player: usize) {
 /// medium - the state switch and tag lookup are literal; the vtable arguments
 /// are inferred.
 pub unsafe fn fn_80673210(this: usize, player: usize) {
-    let state = platform::read_u8(player + 0x38C);
+    let state = DActor::at(player).kind();
     if state == 1 {
         abi_call2!(crate::platform::rel(0x806B_4BA0), this, player);
     } else if state == 3 {
@@ -327,7 +329,7 @@ pub unsafe fn fn_80673210(this: usize, player: usize) {
             0x8035_8584
         ) != 0
         {
-            let vtable = platform::read_u32(this + 0x60) as usize;
+            let vtable = platform::read_u32(this + DaCastleLemmyThrowBall::OFFSET_VPTR) as usize;
             abi_call2!(
                 platform::read_u32(vtable + 0xD4) as usize,
                 this,
@@ -363,7 +365,7 @@ pub unsafe fn fn_80673210(this: usize, player: usize) {
 /// 2304. `fmuls f0,f0,f1`, `fctiwz`, the `lwz` low word, `neg r0,r0` and
 /// `extsh r3,r0` give the negation and the 16-bit truncation.
 pub unsafe fn fn_80673600(this: usize) -> i32 {
-    let value = platform::read_f32(this + 0xE8);
+    let value = DBaseActor::at(this).speed().x();
     // observed: `stw r0,8(r1)` stores the GPR r0 = 0x4330_0000 (`lis r0,0x4330`;
     // the `lfs` before it loads f0), and `li r4,2304` / `xoris` the low word, so
     // `lfd` / `fsubs` against the double 2^52 + 2^31 at 0x807C_91C8 is 2304.0.

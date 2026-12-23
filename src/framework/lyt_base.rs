@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{LytBase, LytPane, LytTextBox, M2dAnmGroup, M2dFrameCtrl};
 use crate::game::stage::*;
 
 
@@ -42,11 +43,12 @@ use crate::game::stage::*;
 /// # Confidence
 /// high - both calls, the vtable store and the two clears are literal.
 pub unsafe fn fn_800c8950(this: usize) -> usize {
+    let lyt = LytBase::at(this);
     platform::call1(W59_BASE_CTOR, this as u32);
-    write_u32(this + 8, W59_MANAGER_SUB_VTABLE as u32);
-    platform::call1(W59_ACCESSOR_INIT, (this + 0xAC) as u32);
-    write_u32(this + 0x18C, 0);
-    write_u32(this + 0x190, 0);
+    lyt.set_sub_vtable(W59_MANAGER_SUB_VTABLE as u32);
+    platform::call1(W59_ACCESSOR_INIT, lyt.accessor_addr());
+    lyt.set_anim_count(0);
+    lyt.set_group_count(0);
     this
 }
 
@@ -84,7 +86,7 @@ pub unsafe fn fn_800c8950(this: usize) -> usize {
 /// high - the guard, both destructors and the free are literal.
 pub unsafe fn fn_800c89a0(this: usize, free_count: i32) -> usize {
     if this != 0 {
-        platform::call2(W59_ACCESSOR_RELEASE, (this + 0xAC) as u32, 0xFFFF_FFFF);
+        platform::call2(W59_ACCESSOR_RELEASE, LytBase::at(this).accessor_addr(), 0xFFFF_FFFF);
         platform::call2(W59_BASE_DTOR, this as u32, 0);
         if free_count > 0 {
             platform::call1(W59_FREE, this as u32);
@@ -191,7 +193,7 @@ pub unsafe fn fn_800c8aa0(_this: usize, node: usize) {
             cursor = read_u32(cursor) as usize;
         }
         if member {
-            let state = read_u32(node + 0xD8) as usize;
+            let state = LytTextBox::at(node).text_buffer() as usize;
             let vtable = read_u32(node) as usize;
             platform::call2(read_u32(vtable + 0x74) as usize, node as u32, 0x1FF);
             if state != 0 {
@@ -205,8 +207,8 @@ pub unsafe fn fn_800c8aa0(_this: usize, node: usize) {
             }
         }
     }
-    let head = node + 0x14;
-    let mut link = read_u32(head) as usize;
+    let head = node + LytPane::OFFSET_FIRST_CHILD;
+    let mut link = LytPane::at(node).first_child() as usize;
     while link != head {
         crate::platform::in_frame(0x800C_8AA0, || fn_800c8aa0(_this, link.wrapping_sub(4)));
         link = read_u32(link) as usize;
@@ -256,6 +258,7 @@ pub unsafe fn fn_800c8aa0(_this: usize, node: usize) {
 /// template copy with the neighbouring local, so one 100-byte buffer is used
 /// for both.
 pub unsafe fn fn_800c8bb0(this: usize, name: u32, mode: u32, alternate: i32) -> u32 {
+    let lyt = LytBase::at(this);
     let mut leaf = crate::platform::GuestLocal::new( [0u8;
  100]);
     let mut path = crate::platform::GuestLocal::new( [0u8;
@@ -275,9 +278,9 @@ pub unsafe fn fn_800c8bb0(this: usize, name: u32, mode: u32, alternate: i32) -> 
         platform::call3(W59_STRNCAT, leaf_ptr as u32, name, 99);
         platform::call2(W59_PATH_BUILD, leaf_ptr as u32, path_ptr as u32);
     }
-    let ok = platform::call3(W59_ACCESSOR_LOAD, (this + 0xAC) as u32, path_ptr as u32, mode);
+    let ok = platform::call3(W59_ACCESSOR_LOAD, lyt.accessor_addr(), path_ptr as u32, mode);
     if ok != 0 {
-        write_u32(this + 0x84, (this + 0xAC) as u32);
+        lyt.set_resource_accessor(lyt.accessor_addr());
     }
     if ok != 0 {
         1
@@ -558,7 +561,8 @@ pub unsafe fn fn_800c8f20(owner: usize, ids: usize, indices: usize, mode: u32, c
 /// high - the allocation, the array constructor, the stride and the loop are
 /// all literal.
 pub unsafe fn fn_800c8fb0(this: usize, ids: usize, count: i32) {
-    let accessor = read_u32(this + 0x84);
+    let lyt = LytBase::at(this);
+    let accessor = lyt.resource_accessor();
     let size = count.wrapping_mul(0x1C).wrapping_add(0x10) as u32;
     let cookie = platform::call1(W59_ALLOC, size);
     let table = platform::call5(
@@ -569,8 +573,8 @@ pub unsafe fn fn_800c8fb0(this: usize, ids: usize, count: i32) {
         0x1C,
         count as u32,
     );
-    write_u32(this + 0x180, table);
-    write_u32(this + 0x18C, count as u32);
+    lyt.set_anims(table);
+    lyt.set_anim_count(count);
     let mut i = 0i32;
     let mut offset = 0usize;
     while i < count {
@@ -579,7 +583,7 @@ pub unsafe fn fn_800c8fb0(this: usize, ids: usize, count: i32) {
             table.wrapping_add(offset as u32),
             read_u32(ids + i as usize * 4),
             accessor,
-            (this + 0x10) as u32,
+            lyt.layout_addr(),
             1,
         );
         offset += 0x1C;
@@ -626,6 +630,7 @@ pub unsafe fn fn_800c8fb0(this: usize, ids: usize, count: i32) {
 /// medium - the allocation, stride and count are literal; the constructor is
 /// an address inside this very function, so only its address is provable.
 pub unsafe fn fn_800c90f0(this: usize, ids: usize, indices: usize, count: i32) {
+    let lyt = LytBase::at(this);
     let size = count.wrapping_mul(0x28).wrapping_add(0x10) as u32;
     let cookie = platform::call1(W59_ALLOC, size);
     let table = platform::call5(
@@ -636,11 +641,11 @@ pub unsafe fn fn_800c90f0(this: usize, ids: usize, indices: usize, count: i32) {
         0x28,
         count as u32,
     );
-    write_u32(this + 0x184, table);
+    lyt.set_groups(table);
     let flags = platform::call1(W59_ALLOC, count as u32);
-    write_u32(this + 0x188, flags);
-    write_u32(this + 0x190, count as u32);
-    let channels = read_u32(this + 0x180);
+    lyt.set_group_active(flags);
+    lyt.set_group_count(count);
+    let channels = lyt.anims();
     let mut i = 0i32;
     let mut offset = 0usize;
     while i < count {
@@ -694,14 +699,15 @@ pub unsafe fn fn_800c90f0(this: usize, ids: usize, indices: usize, count: i32) {
 /// medium - the record arithmetic and all four calls are literal; the value
 /// constant is data, and the flag byte role is inferred from its writers.
 pub unsafe fn fn_800c9270(this: usize, index: i32) {
-    let table = read_u32(this + 0x184) as usize;
+    let lyt = LytBase::at(this);
+    let table = lyt.groups() as usize;
     let record = table.wrapping_add(index.wrapping_mul(0x28) as usize);
     platform::call2(W59_CHANNEL_ACTIVE, record as u32, 1);
-    let channel = read_u32(record) as usize;
+    let channel = M2dAnmGroup::at(record).frame_ctrl() as usize;
     w59_call_f64_u32(W59_CHANNEL_SET, read_f32(W59_F_6788) as f64, channel as u32);
     platform::call1(W59_DESCRIPTOR_APPLY, record as u32);
-    write_u8(read_u32(this + 0x188) as usize + index as usize, 1);
-    write_u32(this + 0x194, index as u32);
+    write_u8(lyt.group_active() as usize + index as usize, 1);
+    lyt.set_current_group(index);
 }
 
 // ---------------------------------------------------------------------------
@@ -742,16 +748,17 @@ pub unsafe fn fn_800c9270(this: usize, index: i32) {
 /// channel argument of the second `0x801637D0` call, which is taken from the
 /// record's first word as in the sibling branch.
 pub unsafe fn fn_800c92f0(this: usize, index: i32, offset: i32) {
+    let lyt = LytBase::at(this);
     crate::platform::in_frame(0x800C_9270, || fn_800c9270(this, index));
-    let table = read_u32(this + 0x184) as usize;
+    let table = lyt.groups() as usize;
     let record = table.wrapping_add(index.wrapping_mul(0x28) as usize);
-    let channel = read_u32(record) as usize;
+    let channel = M2dAnmGroup::at(record).frame_ctrl() as usize;
     if offset != 0 {
-        let value = read_f32(channel + 4) - read_f32(W59_F_677C);
+        let value = M2dFrameCtrl::at(channel).end_frame() - read_f32(W59_F_677C);
         w59_call_f64_u32(W59_CHANNEL_SET, value as f64, channel as u32);
         platform::call1(W59_DESCRIPTOR_APPLY, record as u32);
     }
-    write_u8(channel + 0x14, 1);
+    M2dFrameCtrl::at(channel).set_flags(1);
 }
 
 // ---------------------------------------------------------------------------
@@ -782,11 +789,12 @@ pub unsafe fn fn_800c92f0(this: usize, index: i32, offset: i32) {
 /// # Confidence
 /// high - one call and one store.
 pub unsafe fn fn_800c9380(this: usize, index: i32) {
+    let lyt = LytBase::at(this);
     crate::platform::in_frame(0x800C_9270, || fn_800c9270(this, index));
-    let table = read_u32(this + 0x184) as usize;
+    let table = lyt.groups() as usize;
     let record = table.wrapping_add(index.wrapping_mul(0x28) as usize);
-    let channel = read_u32(record) as usize;
-    write_u8(channel + 0x14, 0);
+    let channel = M2dAnmGroup::at(record).frame_ctrl() as usize;
+    M2dFrameCtrl::at(channel).set_flags(0);
 }
 
 // ---------------------------------------------------------------------------
@@ -828,20 +836,21 @@ pub unsafe fn fn_800c9380(this: usize, index: i32) {
 /// channel argument of the second `0x801637D0` call, which is taken from the
 /// record's first word.
 pub unsafe fn fn_800c93d0(this: usize, index: i32, offset: i32) {
+    let lyt = LytBase::at(this);
     crate::platform::in_frame(0x800C_9270, || fn_800c9270(this, index));
-    let table = read_u32(this + 0x184) as usize;
+    let table = lyt.groups() as usize;
     let record = table.wrapping_add(index.wrapping_mul(0x28) as usize);
-    let channel = read_u32(record) as usize;
+    let channel = M2dAnmGroup::at(record).frame_ctrl() as usize;
     if offset == 0 {
         w59_call_f64_u32(W59_CHANNEL_SET, read_f32(W59_F_6784) as f64, channel as u32);
         platform::call1(W59_DESCRIPTOR_APPLY, record as u32);
     } else {
-        write_u8(channel + 0x14, 1);
-        let value = read_f32(channel + 4) - read_f32(W59_F_6784);
+        M2dFrameCtrl::at(channel).set_flags(1);
+        let value = M2dFrameCtrl::at(channel).end_frame() - read_f32(W59_F_6784);
         w59_call_f64_u32(W59_CHANNEL_SET, value as f64, channel as u32);
         platform::call1(W59_DESCRIPTOR_APPLY, record as u32);
     }
-    write_u8(channel + 0x14, 3);
+    M2dFrameCtrl::at(channel).set_flags(3);
 }
 
 // ---------------------------------------------------------------------------
@@ -873,9 +882,10 @@ pub unsafe fn fn_800c93d0(this: usize, index: i32, offset: i32) {
 /// # Confidence
 /// high - the guard, the call and the two stores are literal.
 pub unsafe fn fn_800c9490(this: usize, index: i32) {
-    let flags = read_u32(this + 0x188) as usize;
+    let lyt = LytBase::at(this);
+    let flags = lyt.group_active() as usize;
     if read_u8(flags + index as usize) != 0 {
-        let table = read_u32(this + 0x184) as usize;
+        let table = lyt.groups() as usize;
         let record = table.wrapping_add(index.wrapping_mul(0x28) as usize);
         platform::call2(W59_CHANNEL_ACTIVE, record as u32, 0);
         write_u8(flags + index as usize, 0);
@@ -911,13 +921,14 @@ pub unsafe fn fn_800c9490(this: usize, index: i32) {
 /// high - the loop bound, the call and the cursor store are literal
 /// (`400` is `0x190`).
 pub unsafe fn fn_800c9500(this: usize) {
-    let count = read_i32(this + 0x190);
+    let lyt = LytBase::at(this);
+    let count = lyt.group_count();
     let mut index = 0i32;
     while index < count {
         crate::platform::in_frame(0x800C_9490, || fn_800c9490(this, index));
         index += 1;
     }
-    write_u32(this + 0x194, read_u32(this + 0x190));
+    lyt.set_current_group(lyt.group_count());
 }
 
 // ---------------------------------------------------------------------------
@@ -957,15 +968,16 @@ pub unsafe fn fn_800c9500(this: usize) {
 /// medium - the loop and all three calls are literal; the channel object is
 /// the record's first word, inferred from the sibling routines.
 pub unsafe fn fn_800c9560(this: usize) {
-    let count = read_i32(this + 0x190);
+    let lyt = LytBase::at(this);
+    let count = lyt.group_count();
     let mut index = 0i32;
     let mut offset = 0usize;
     while index < count {
-        let flags = read_u32(this + 0x188) as usize;
+        let flags = lyt.group_active() as usize;
         if read_u8(flags + index as usize) != 0 {
-            let table = read_u32(this + 0x184) as usize;
+            let table = lyt.groups() as usize;
             let record = table.wrapping_add(offset);
-            let channel = read_u32(record) as usize;
+            let channel = M2dAnmGroup::at(record).frame_ctrl() as usize;
             if platform::call1(W59_CHANNEL_AT_LIMIT, channel as u32) == 0 {
                 platform::call1(W59_CHANNEL_STEP, channel as u32);
                 platform::call1(W59_DESCRIPTOR_APPLY, record as u32);
@@ -1008,9 +1020,10 @@ pub unsafe fn fn_800c9560(this: usize) {
 /// # Confidence
 /// high - both branches are one load each.
 pub unsafe fn fn_800c9610(this: usize, index: i32) -> u8 {
-    let flags = read_u32(this + 0x188) as usize;
+    let lyt = LytBase::at(this);
+    let flags = lyt.group_active() as usize;
     if index < 0 {
-        read_u8(flags + read_u32(this + 0x194) as usize)
+        read_u8(flags + lyt.current_group() as u32 as usize)
     } else {
         read_u8(flags + index as usize)
     }
@@ -1044,10 +1057,11 @@ pub unsafe fn fn_800c9610(this: usize, index: i32) -> u8 {
 /// # Confidence
 /// high - the countdown loop and the early return are literal.
 pub unsafe fn fn_800c9640(this: usize) -> u32 {
-    let mut remaining = read_i32(this + 0x190);
+    let lyt = LytBase::at(this);
+    let mut remaining = lyt.group_count();
     let mut index = 0i32;
     while remaining > 0 {
-        if read_u8(read_u32(this + 0x188) as usize + index as usize) != 0 {
+        if read_u8(lyt.group_active() as usize + index as usize) != 0 {
             return 1;
         }
         index += 1;
@@ -1100,9 +1114,10 @@ pub unsafe fn fn_800c9640(this: usize) -> u32 {
 /// returns 1 in this image, so the documented early exit is dead in practice
 /// and is kept as printed.
 pub unsafe fn fn_800c9930(this: usize) -> u32 {
-    let count = read_i32(this + 0x18C);
+    let lyt = LytBase::at(this);
+    let count = lyt.anim_count();
     if count != 0 {
-        let table = read_u32(this + 0x180) as usize;
+        let table = lyt.anims() as usize;
         let mut index = 0i32;
         let mut offset = 0usize;
         while index < count {
@@ -1113,18 +1128,18 @@ pub unsafe fn fn_800c9930(this: usize) -> u32 {
             index += 1;
         }
         platform::call2(W59_ARRAY_DELETE, table as u32, W59_CHANNEL_DTOR as u32);
-        write_u32(this + 0x18C, 0);
+        lyt.set_anim_count(0);
     }
-    if read_u32(this + 0x190) != 0 {
+    if lyt.group_count() != 0 {
         platform::call2(
             W59_ARRAY_DELETE,
-            read_u32(this + 0x184),
+            lyt.groups(),
             W59_DESCRIPTOR_DTOR as u32,
         );
-        platform::call1(W59_FREE_ALT, read_u32(this + 0x188));
-        write_u32(this + 0x190, 0);
+        platform::call1(W59_FREE_ALT, lyt.group_active());
+        lyt.set_group_count(0);
     }
-    if platform::call1(W59_ACCESSOR_DONE, (this + 0xAC) as u32) != 0 {
+    if platform::call1(W59_ACCESSOR_DONE, lyt.accessor_addr()) != 0 {
         1
     } else {
         0

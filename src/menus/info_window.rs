@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DInfoWindow};
 
 
 /// Constructs a `dGameOver_c` screen object in place.
@@ -36,9 +37,9 @@ use crate::game::bases::*;
 pub unsafe fn fn_8061c1c0(actor: usize) -> usize {
     // observed: Ghidra drops the `this` argument of 0x8006C420.
     abi_call1!(0x8006_C420, actor);
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x807D_7E90));
-    abi_call1!(0x800C_8950, actor + 0x70);
-    platform::write_u8(actor + 0x220, 0);
+    platform::write_u32(actor + DInfoWindow::OFFSET_VPTR, crate::platform::rel(0x807D_7E90));
+    abi_call1!(0x800C_8950, actor + DInfoWindow::OFFSET_LAYOUT);
+    platform::write_u8(actor + DInfoWindow::OFFSET_STATE_MGR + 0x18, 0);
     actor
 }
 
@@ -80,20 +81,21 @@ pub unsafe fn fn_8061c1c0(actor: usize) -> usize {
 /// medium - every call and offset is literal; the class identity is
 /// `// unknown:` because only this one body references the info-window archive.
 pub unsafe fn fn_8061c310(screen: usize) -> bool {
-    let loaded = abi_call3!(0x800C_8CB0, screen + 0x70, crate::platform::rel(0x807D_7E60u32), 0);
+    let info_window = DInfoWindow::at(screen);
+    let loaded = abi_call3!(0x800C_8CB0, screen + DInfoWindow::OFFSET_LAYOUT, crate::platform::rel(0x807D_7E60u32), 0);
     if loaded != 0 {
         // observed: the layout vtable word lives at +0x08 of the layout object.
-        let function = ptr_at(ptr_at(screen + 0x78) + 0x14);
-        abi_call3!(function, screen + 0x70, crate::platform::rel(0x807D_7E7Cu32), 0);
+        let function = ptr_at(ptr_at(screen + DInfoWindow::OFFSET_LAYOUT + 0x8) + 0x14);
+        abi_call3!(function, screen + DInfoWindow::OFFSET_LAYOUT, crate::platform::rel(0x807D_7E7Cu32), 0);
         // unknown: 0x800C8FB0 binds the four-clip brlan block.
-        abi_call3!(0x800C_8FB0, screen + 0x70, crate::platform::rel(0x807D_7DE8u32), 2);
+        abi_call3!(0x800C_8FB0, screen + DInfoWindow::OFFSET_LAYOUT, crate::platform::rel(0x807D_7DE8u32), 2);
         // unknown: 0x800C90F0 binds a pane animation; 0x807C6C70 is its table.
-        abi_call4!(0x800C_90F0, screen + 0x70, crate::platform::rel(0x807D_7E10u32), crate::platform::rel(0x807C_6C70u32), 4);
-        let animation = abi_call1!(0x8000_7220, screen + 0x70);
-        platform::write_u32(screen + 0x208, animation);
+        abi_call4!(0x800C_90F0, screen + DInfoWindow::OFFSET_LAYOUT, crate::platform::rel(0x807D_7E10u32), crate::platform::rel(0x807C_6C70u32), 4);
+        let animation = abi_call1!(0x8000_7220, screen + DInfoWindow::OFFSET_LAYOUT);
+        platform::write_u32(info_window.state_mgr_addr() as usize, animation);
         // unknown: 0x800C8DD0 / 0x800C8EB0 resolve and store pane handles.
-        abi_call4!(0x800C_8DD0, screen + 0x70, crate::platform::rel(0x807D_7E30u32), screen + 0x20C, 1);
-        abi_call4!(0x800C_8EB0, screen + 0x70, crate::platform::rel(0x807D_7E58u32), screen + 0x210, 2);
+        abi_call4!(0x800C_8DD0, screen + DInfoWindow::OFFSET_LAYOUT, crate::platform::rel(0x807D_7E30u32), screen + DInfoWindow::OFFSET_STATE_MGR + 0x4, 1);
+        abi_call4!(0x800C_8EB0, screen + DInfoWindow::OFFSET_LAYOUT, crate::platform::rel(0x807D_7E58u32), screen + DInfoWindow::OFFSET_STATE_MGR + 0x8, 2);
     }
     loaded != 0
 }

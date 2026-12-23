@@ -1,0 +1,371 @@
+{
+  "name": "daRotDokanCannon_c",
+  "base": "dActorState_c",
+  "size": 2568,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 976,
+      "size": 4,
+      "type": "u32",
+      "name": "iface_vtable",
+      "note": "fn_80730af0 writes interface vtable 0x8080D1D8 here; fn_80731550 and fn_80731610 pass +0x3D0 as the parent object (0x8016A000)."
+    },
+    {
+      "offset": 980,
+      "size": 4,
+      "type": "u32",
+      "name": "iface_self",
+      "note": "fn_80730af0 stores the actor pointer here (self pointer of the interface)."
+    },
+    {
+      "offset": 984,
+      "size": 28,
+      "type": "u32[7]",
+      "name": "res_accessor_a",
+      "note": "Only passed as the address (actor+0x3D8) to 0x800690C0, 0x80169D90 and 0x800690E0 in fn_80731550. Size 28 is the gap to 0x3F4, not proven."
+    },
+    {
+      "offset": 1012,
+      "size": 28,
+      "type": "u32[7]",
+      "name": "res_accessor_b",
+      "note": "Only passed as the address (actor+0x3F4) to 0x800690C0, 0x80169D90 and 0x800690E0 in fn_80731610."
+    },
+    {
+      "offset": 1040,
+      "size": 4,
+      "type": "u32",
+      "name": "rot_large_brres",
+      "note": "fn_80731550 stores the BRRES loaded from houdai_rot_large here and passes its address to 0x8023 9E30; zeroed in fn_80730af0."
+    },
+    {
+      "offset": 1044,
+      "size": 4,
+      "type": "u32",
+      "name": "obj_dokan_brres",
+      "note": "fn_80731610 stores the BRRES loaded from obj_dokan here; zeroed in fn_80730af0."
+    },
+    {
+      "offset": 1048,
+      "size": 64,
+      "type": "u32[16]",
+      "name": "rot_large_model",
+      "note": "Holder passed as the object to 0x80169D90, 0x80064BF0 and 0x8016A000 in fn_80731550; constructed by 0x80169CD0 in fn_80730af0. Size 64 is the gap to 0x458."
+    },
+    {
+      "offset": 1112,
+      "size": 64,
+      "type": "u32[16]",
+      "name": "obj_dokan_model_a",
+      "note": "First model holder, bound in fn_80731610 (doc: 'first model'); a motion holder in fn_807310c0."
+    },
+    {
+      "offset": 1176,
+      "size": 64,
+      "type": "u32[16]",
+      "name": "obj_dokan_model_b",
+      "note": "Second model holder, bound in fn_80731610; a motion holder in fn_807310c0."
+    },
+    {
+      "offset": 1240,
+      "size": 1140,
+      "type": "u8[1140]",
+      "name": "arm_records",
+      "note": "Five 0xE4-byte records built by 0x802DC9A0 in fn_80730af0; bound at +0x4D8 + k*0xE4 (fn_80730be0, fn_80731330, fn_80731780). Per record: +0xCC is a u32 frame budget (fn_80730be0 writes 10 at 0x688, 0x76C, 0x850, 0x934 for arms 1-4); +0xD8 is the row flag word that fn_807316f0 reads at row*0xE4 + 0x5B0."
+    },
+    {
+      "offset": 2380,
+      "size": 4,
+      "type": "f32",
+      "name": "arm_scale_published",
+      "note": "fn_80731d10 copies arm_scale_a into it every tick; fn_80730be0 and the shutdown of fn_80731d10 set it to 1.0."
+    },
+    {
+      "offset": 2384,
+      "size": 4,
+      "type": "f32",
+      "name": "arm_scale_previous",
+      "note": "Oldest ring entry read back by fn_80731d10; copied into the gun pair output."
+    },
+    {
+      "offset": 2388,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_954",
+      "note": "Written 1.0 by fn_80730be0 and by the shutdown of fn_80731d10; never read in this file."
+    },
+    {
+      "offset": 2392,
+      "size": 4,
+      "type": "f32",
+      "name": "gun_upper_x",
+      "note": "Translation x of the gun_upper part: fn_80731380 reads it for the name probe at 0x8080D05C; fn_80731d10 copies arm_scale_published into it when part_mask bit 8 is set."
+    },
+    {
+      "offset": 2396,
+      "size": 4,
+      "type": "f32",
+      "name": "gun_upper_y",
+      "note": "Translation y of gun_upper (fn_80731380); copied from arm_scale_previous with 0x958."
+    },
+    {
+      "offset": 2408,
+      "size": 4,
+      "type": "f32",
+      "name": "gun_left_x",
+      "note": "Translation x of gun_left (fn_80731380, name probe 0x8080D068); fn_80731d10 writes it when part_mask bit 2 is set."
+    },
+    {
+      "offset": 2412,
+      "size": 4,
+      "type": "f32",
+      "name": "gun_left_y",
+      "note": "Translation y of gun_left (fn_80731380); fn_80731d10 writes it with 0x968."
+    },
+    {
+      "offset": 2416,
+      "size": 4,
+      "type": "f32",
+      "name": "gun_right_x",
+      "note": "Translation x of gun_right (fn_80731380, name probe 0x8080D074); fn_80731d10 writes it when part_mask bit 1 is set."
+    },
+    {
+      "offset": 2420,
+      "size": 4,
+      "type": "f32",
+      "name": "gun_right_y",
+      "note": "Translation y of gun_right (fn_80731380); fn_80731d10 writes it with 0x970."
+    },
+    {
+      "offset": 2424,
+      "size": 4,
+      "type": "f32",
+      "name": "anchor_x",
+      "note": "Anchor origin x read by fn_807310c0, fn_807318f0 and fn_80731780."
+    },
+    {
+      "offset": 2428,
+      "size": 4,
+      "type": "f32",
+      "name": "anchor_y",
+      "note": "Anchor origin y read by fn_807310c0, fn_807318f0 and fn_80731780."
+    },
+    {
+      "offset": 2432,
+      "size": 4,
+      "type": "f32",
+      "name": "anchor_z",
+      "note": "Anchor origin z read by fn_807310c0 and fn_80731780."
+    },
+    {
+      "offset": 2436,
+      "size": 4,
+      "type": "f32",
+      "name": "burst_a_x",
+      "note": "Extra burst point A x, used by fn_807318f0 when part_mask bit 8 is set (z = 5500.0)."
+    },
+    {
+      "offset": 2440,
+      "size": 4,
+      "type": "f32",
+      "name": "burst_a_y",
+      "note": "Extra burst point A y (fn_807318f0)."
+    },
+    {
+      "offset": 2448,
+      "size": 4,
+      "type": "f32",
+      "name": "burst_b_x",
+      "note": "Extra burst point B x, used when part_mask bit 2 is set (fn_807318f0)."
+    },
+    {
+      "offset": 2452,
+      "size": 4,
+      "type": "f32",
+      "name": "burst_b_y",
+      "note": "Extra burst point B y (fn_807318f0)."
+    },
+    {
+      "offset": 2460,
+      "size": 4,
+      "type": "f32",
+      "name": "burst_c_x",
+      "note": "Extra burst point C x, used when part_mask bit 1 is set (fn_807318f0)."
+    },
+    {
+      "offset": 2464,
+      "size": 4,
+      "type": "f32",
+      "name": "burst_c_y",
+      "note": "Extra burst point C y (fn_807318f0)."
+    },
+    {
+      "offset": 2472,
+      "size": 4,
+      "type": "f32",
+      "name": "arm_scale_a",
+      "note": "Arm track stepped by fn_80731cb0 with limit 0.75 and step 0.04 in fn_80731d10; phase 2 writes 1.075 here. Published into 0x94C each tick."
+    },
+    {
+      "offset": 2476,
+      "size": 4,
+      "type": "f32",
+      "name": "arm_scale_b",
+      "note": "Arm track stepped with limit 1.5 and step 0.08 in fn_80731d10; phase 2 writes 1.15 here; entry written into the ring."
+    },
+    {
+      "offset": 2488,
+      "size": 16,
+      "type": "f32[4]",
+      "name": "scale_ring",
+      "note": "Four-entry ring indexed by ring_index (+0xA07): fn_80731d10 writes arm_scale_b into it and reads the entry two steps back into 0x950."
+    },
+    {
+      "offset": 2508,
+      "size": 4,
+      "type": "u32",
+      "name": "armed",
+      "note": "0 or 1 from flags bit 4 (fn_80730be0); fn_807318f0 and fn_80731780 test it as the armed mode."
+    },
+    {
+      "offset": 2512,
+      "size": 4,
+      "type": "i32",
+      "name": "countdown",
+      "note": "Decremented by fn_80732010 and fn_807320f0; fn_80732010 calls fn_80731c60 at 3 and runs the burst at 0."
+    },
+    {
+      "offset": 2516,
+      "size": 2,
+      "type": "i16",
+      "name": "yaw",
+      "note": "Angle set by fn_80730be0 from the eight-halfword table; read as a signed value by fn_807310c0, fn_807318f0 and fn_80731380 (folded to 0x4000 - yaw)."
+    },
+    {
+      "offset": 2518,
+      "size": 2,
+      "type": "i16",
+      "name": "base_angle",
+      "note": "Read as a signed halfword by fn_807320f0 and fn_80732230 as the base of the arm angle."
+    },
+    {
+      "offset": 2520,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_9d8"
+    },
+    {
+      "offset": 2522,
+      "size": 2,
+      "type": "u16",
+      "name": "arm_angle_1",
+      "note": "Arm angle 1 = -angle (fn_80730be0, fn_807320f0, fn_80732230); fn_80731780 reads it as index 1 (+0x9D8 + 2*1)."
+    },
+    {
+      "offset": 2524,
+      "size": 2,
+      "type": "u16",
+      "name": "arm_angle_2",
+      "note": "Arm angle 2 = -(angle + 0x4000) (fn_807320f0, fn_80732230 write it; fn_80730be0 writes index 2)."
+    },
+    {
+      "offset": 2526,
+      "size": 2,
+      "type": "u16",
+      "name": "arm_angle_3",
+      "note": "Arm angle 3 = -(angle + 0x8000) (fn_807320f0, fn_80732230); fn_80731780 reads index 3 (selected arm 3)."
+    },
+    {
+      "offset": 2528,
+      "size": 2,
+      "type": "u16",
+      "name": "arm_angle_4",
+      "note": "Arm angle 4 = -(angle - 0x4000) (fn_807320f0, fn_80732230)."
+    },
+    {
+      "offset": 2530,
+      "size": 2,
+      "type": "i16",
+      "name": "arm_sweep",
+      "note": "Sweep value: fn_807320f0 adds 0x200 (capped at 0x2600); fn_80732230 subtracts 0x200 (pinned at 0x2000)."
+    },
+    {
+      "offset": 2532,
+      "size": 4,
+      "type": "i32",
+      "name": "phase",
+      "note": "0 is idle; 1 steps the arm tracks; 2 seeds or counts the cycle (fn_80731d10). fn_80731c60 sets 1; fn_80731d10 sets 0 at shutdown."
+    },
+    {
+      "offset": 2536,
+      "size": 4,
+      "type": "i32",
+      "name": "level",
+      "note": "Cycle counter in phase 2 of fn_80731d10 (incremented; shutdown when above 2)."
+    },
+    {
+      "offset": 2540,
+      "size": 4,
+      "type": "i32",
+      "name": "selected_arm",
+      "note": "Set to 1 or 3 from armed (fn_80730be0). Read as i32 by fn_807316f0 (row) and as u32 by fn_80731780; the value is never negative."
+    },
+    {
+      "offset": 2544,
+      "size": 4,
+      "type": "u32",
+      "name": "arm_a_done",
+      "note": "Latch for the arm_scale_a track in fn_80731d10 (set when that track reaches its limit)."
+    },
+    {
+      "offset": 2548,
+      "size": 4,
+      "type": "u32",
+      "name": "arm_b_done",
+      "note": "Latch for the arm_scale_b track in fn_80731d10."
+    },
+    {
+      "offset": 2552,
+      "size": 1,
+      "type": "u8",
+      "name": "direction",
+      "note": "Toggled 0/1 by fn_80731d10 each cycle; fn_80731cb0 reads it to choose the step sign."
+    },
+    {
+      "offset": 2556,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_9fc",
+      "note": "Written 1.0 by fn_80730be0; never read in this file."
+    },
+    {
+      "offset": 2564,
+      "size": 1,
+      "type": "i8",
+      "name": "mode",
+      "note": "Written u8 by fn_807316f0 from the rider character byte; fn_80731780 reads it as i8 and returns when it is -1 (not armed); fn_80730be0 writes 0xFF."
+    },
+    {
+      "offset": 2565,
+      "size": 1,
+      "type": "u8",
+      "name": "part_mask",
+      "note": "Set from MASK_BYTES in fn_807318f0; fn_80731d10 tests bits 8, 2 and 1 to copy the gun part offsets."
+    },
+    {
+      "offset": 2566,
+      "size": 1,
+      "type": "u8",
+      "name": "style",
+      "note": "Copied from flags bits 12-15 by fn_80730be0; passed as the last argument to 0x80050D40 in fn_80731780."
+    },
+    {
+      "offset": 2567,
+      "size": 1,
+      "type": "u8",
+      "name": "ring_index",
+      "note": "Ring cursor (mod 4) advanced by fn_80731d10; reset to 0 by fn_80731c60."
+    }
+  ]
+}

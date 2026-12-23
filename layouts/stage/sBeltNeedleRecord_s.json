@@ -1,0 +1,56 @@
+{
+  "name": "sBeltNeedleRecord_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_0",
+      "evidence": "accessed as u32 in belt_needle.rs"
+    },
+    {
+      "offset": 3,
+      "size": 1,
+      "type": "u8",
+      "name": "facing",
+      "evidence": "fn_8064d650 reads it with the actor facing byte"
+    },
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "index",
+      "evidence": "u32 index; fn_8064e060 uses it to pick a table entry"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "f32",
+      "name": "point_a_x",
+      "evidence": "fn_8064e060 and fn_8064de60 read it as the first point x"
+    },
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "f32",
+      "name": "point_a_y",
+      "evidence": "fn_8064e060 and fn_8064de60 read it as the first point y"
+    },
+    {
+      "offset": 16,
+      "size": 4,
+      "type": "f32",
+      "name": "point_b_x",
+      "evidence": "second point x (out_b in fn_8064db70 starts at +0x10)"
+    },
+    {
+      "offset": 20,
+      "size": 4,
+      "type": "f32",
+      "name": "point_b_y",
+      "evidence": "second point y"
+    }
+  ]
+}

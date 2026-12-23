@@ -6,6 +6,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DActor, DBaseActor};
+use crate::game::layouts::{DaDummyDoor};
 
 
 /// Loads the `obj_door_obake` BRRES and binds its door pane.
@@ -49,9 +51,9 @@ pub unsafe fn fn_80677870(actor: usize) {
         crate::platform::rel(0x807E_B500u32),
         crate::platform::rel(0x807E_B4E4u32)
     );
-    platform::write_u32(actor + 0x3B0, resource);
+    DaDummyDoor::at(actor).set_unk_3b0(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + 0x3B0, crate::platform::rel(0x807E_B510u32));
+    let model = abi_call2!(0x8023_9E30, actor + DaDummyDoor::OFFSET_UNK_3B0, crate::platform::rel(0x807E_B510u32));
     let mut binding = crate::platform::GuestLocal::new( [0u32; 4]);
     binding[0] = model;
     abi_call6!(
@@ -96,19 +98,19 @@ pub unsafe fn fn_80677870(actor: usize) {
 /// always appear as a pair around `+0x148`.
 pub unsafe fn fn_80677970(actor: usize) -> u32 {
     // observed: the four constants decode to 0.0, 24.0, 32.0 and 48.0.
-    platform::write_f32(actor + 0xDC, 1.0);
-    platform::write_f32(actor + 0xE0, 1.0);
-    platform::write_f32(actor + 0xE4, 1.0);
-    platform::write_f32(actor + 0x320, 0.0);
-    platform::write_f32(actor + 0x324, 24.0);
-    platform::write_f32(actor + 0x318, 32.0);
-    platform::write_f32(actor + 0x31C, 48.0);
-    platform::write_f32(actor + 0xD0, 0.0);
-    platform::write_f32(actor + 0xD4, 24.0);
-    platform::write_f32(actor + 0xD8, 0.0);
+    DBaseActor::at(actor).scale().set_x(1.0);
+    DBaseActor::at(actor).scale().set_y(1.0);
+    DBaseActor::at(actor).scale().set_z(1.0);
+    DActor::at(actor).visible_offset().set_x(0.0);
+    DActor::at(actor).visible_offset().set_y(24.0);
+    DActor::at(actor).visible_size().set_x(32.0);
+    DActor::at(actor).visible_size().set_y(48.0);
+    DBaseActor::at(actor).center_offset().set_x(0.0);
+    DBaseActor::at(actor).center_offset().set_y(24.0);
+    DBaseActor::at(actor).center_offset().set_z(0.0);
 
-    abi_call3!(0x8008_C3E0, actor + 0x148, actor, crate::platform::rel(0x807C_9350u32));
-    abi_call1!(0x8008_C330, actor + 0x148);
+    abi_call3!(0x8008_C3E0, actor + DActor::OFFSET_CC, actor, crate::platform::rel(0x807C_9350u32));
+    abi_call1!(0x8008_C330, actor + DActor::OFFSET_CC);
     crate::platform::in_frame(crate::platform::rel(0x8067_7870u32), || fn_80677870(actor));
     1
 }
@@ -143,12 +145,12 @@ pub unsafe fn fn_80677970(actor: usize) -> u32 {
 /// vector builders are `// inferred:` from their argument shapes.
 pub unsafe fn fn_80677a00(actor: usize) -> u32 {
     let state = abi_call2!(0x8006_4F50, actor, 0);
-    if state == 0 && platform::read_u8(actor + 0x3F4) != 0 {
+    if state == 0 && DaDummyDoor::at(actor).unk_3f4() != 0 {
         let mut position = crate::platform::GuestLocal::new( [0f32; 3]);
         abi_call2!(
             0x8006_A4B0,
             position.as_mut_ptr() as u32,
-            (actor + 0xAC) as u32
+            (actor + DBaseActor::OFFSET_POS) as u32
         );
         abi_call4!(
             0x8019_8C30,

@@ -11,10 +11,23 @@
       "name": "vtable"
     },
     {
+      "offset": 1008,
+      "size": 4,
+      "type": "u32",
+      "name": "brres_resource",
+      "note": "fn_806dd650 stores the 0x800DF180 BRRES result here; fn_806dce40 clears it"
+    },
+    {
       "offset": 1016,
       "size": 4,
       "type": "u32",
       "name": "unk_3f8"
+    },
+    {
+      "offset": 1168,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_490"
     },
     {
       "offset": 1424,
@@ -39,6 +52,13 @@
       "size": 4,
       "type": "f32",
       "name": "unk_598"
+    },
+    {
+      "offset": 1448,
+      "size": 2,
+      "type": "u16",
+      "name": "lane_state",
+      "note": "fn_806ddd40 copies the +0x5B6 halfword here when a presence lane changes; fn_806dd1a0 passes its address to 0x800DF890"
     },
     {
       "offset": 1452,
@@ -71,10 +91,59 @@
       "name": "unk_5b6"
     },
     {
+      "offset": 1484,
+      "size": 4,
+      "type": "u32",
+      "name": "rider_list_head",
+      "note": "fn_806ddba0 and fn_806ddd40 walk the child list starting from this word"
+    },
+    {
+      "offset": 1640,
+      "size": 4,
+      "type": "f32",
+      "name": "mirror_half_a",
+      "note": "fn_806ddaf0 stores the half height here"
+    },
+    {
+      "offset": 1644,
+      "size": 4,
+      "type": "u32",
+      "name": "mirror_extent_a",
+      "note": "fn_806ddaf0 copies the +0x71C word here"
+    },
+    {
+      "offset": 1736,
+      "size": 4,
+      "type": "f32",
+      "name": "mirror_half_b",
+      "note": "fn_806ddaf0 stores the negated half height here"
+    },
+    {
+      "offset": 1740,
+      "size": 4,
+      "type": "u32",
+      "name": "mirror_extent_b",
+      "note": "fn_806ddaf0 copies the +0x71C word here"
+    },
+    {
+      "offset": 1760,
+      "size": 4,
+      "type": "f32",
+      "name": "plane_a_height",
+      "note": "fn_806dd510 stores pos.y plus a phase term here"
+    },
+    {
       "offset": 1772,
       "size": 4,
       "type": "f32",
       "name": "unk_6ec"
+    },
+    {
+      "offset": 1796,
+      "size": 4,
+      "type": "f32",
+      "name": "cycle_phase",
+      "note": "fn_806dd510 reads it as the phase and scales it into the two plane heights"
     },
     {
       "offset": 1804,
@@ -87,6 +156,20 @@
       "size": 4,
       "type": "f32",
       "name": "unk_710"
+    },
+    {
+      "offset": 1812,
+      "size": 4,
+      "type": "f32",
+      "name": "total_height",
+      "note": "fn_806ddba0 stores its total here and divides by it when rescaling node heights"
+    },
+    {
+      "offset": 1820,
+      "size": 4,
+      "type": "u32",
+      "name": "extent",
+      "note": "fn_806ddaf0 copies this word into +0x66C and +0x6CC"
     },
     {
       "offset": 1824,

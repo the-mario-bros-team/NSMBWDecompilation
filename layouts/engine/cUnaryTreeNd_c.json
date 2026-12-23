@@ -1,0 +1,10 @@
+{
+  "name": "cUnaryTreeNd_c",
+  "base": null,
+  "size": 8,
+  "vptr": null,
+  "fields": [
+    { "offset": 0, "size": 4, "type": "u32", "name": "owner", "note": "cUnaryTreeMg_c::add 0x80161750 stores its third argument here" },
+    { "offset": 4, "size": 4, "type": "u32", "name": "next", "note": "pointer: cUnaryTreeNd_c *; 0x801617c8" }
+  ]
+}

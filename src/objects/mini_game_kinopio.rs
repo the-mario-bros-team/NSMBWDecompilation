@@ -6,6 +6,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DActor, DBaseActor};
+use crate::game::layouts::{DaMiniGameKinopio};
 
 
 /// Finishes the mini-game gun battery setup after the model is bound.
@@ -37,9 +39,9 @@ use crate::game::bases::*;
 /// from the adjacent state table.
 pub unsafe fn fn_806fa270(actor: usize) {
     let motion_time = platform::read_f32(crate::platform::rel(0x807C_C360));
-    platform::write_u32(actor + 0x63C, platform::read_u32(actor + 0xAC));
-    platform::write_u32(actor + 0x640, platform::read_u32(actor + 0xB0));
-    platform::write_u32(actor + 0x644, platform::read_u32(actor + 0xB4));
+    DaMiniGameKinopio::at(actor).set_unk_63c(DBaseActor::at(actor).pos().x().to_bits());
+    DaMiniGameKinopio::at(actor).set_unk_640(DBaseActor::at(actor).pos().y().to_bits());
+    DaMiniGameKinopio::at(actor).set_unk_644(DBaseActor::at(actor).pos().z().to_bits());
 
     // observed: the C prints `(double)` for these f32 constants; 0x80166EF0
     // and 0x80166F10 load single-precision values.
@@ -154,9 +156,9 @@ pub unsafe fn fn_806fa310(actor: usize) {
 /// medium - the branches and constants are literal; the role of the mode word
 /// and of `0x800B4D70` is `// unknown:`.
 pub unsafe fn fn_806fa3d0(actor: usize) {
-    platform::write_u32(actor + 0x63C, platform::read_u32(actor + 0xAC));
-    platform::write_u32(actor + 0x640, platform::read_u32(actor + 0xB0));
-    platform::write_u32(actor + 0x644, platform::read_u32(actor + 0xB4));
+    DaMiniGameKinopio::at(actor).set_unk_63c(DBaseActor::at(actor).pos().x().to_bits());
+    DaMiniGameKinopio::at(actor).set_unk_640(DBaseActor::at(actor).pos().y().to_bits());
+    DaMiniGameKinopio::at(actor).set_unk_644(DBaseActor::at(actor).pos().z().to_bits());
 
     let mut layout = 0xFFFF_FFFFu32;
     let mode = platform::read_u32(0x8042_A220);
@@ -229,13 +231,13 @@ pub unsafe fn fn_806fa3d0(actor: usize) {
 /// two-argument `0x80166F10` call is not printed by Ghidra, so it reuses the
 /// `0x807CC358` speed of the same branch (marked `// inferred:`).
 pub unsafe fn fn_806fa500(actor: usize) {
-    let variant = abi_call2!(0x8009_6240, actor, actor + 0xAC) as u8;
-    platform::write_u8(actor + 0x348, variant);
+    let variant = abi_call2!(0x8009_6240, actor, actor + DBaseActor::OFFSET_POS) as u8;
+    DActor::at(actor).set_facing(variant);
     let limit = platform::read_u16(0x8042_C1A4 + variant as usize * 2) as i16 as i32 as u32;
-    abi_call3!(0x8015_F4F0, actor + 0x102, limit, 0x400);
+    abi_call3!(0x8015_F4F0, actor + DBaseActor::OFFSET_ANGLE + 2, limit, 0x400);
 
     let speed = platform::read_f32(crate::platform::rel(0x807C_C358));
-    if platform::read_f32(actor + 0x638) < speed {
+    if DaMiniGameKinopio::at(actor).unk_638() < speed {
         // inferred: the export prints this call as `0x80166F10(anim, 0)`; the
         // instruction stream loads f1 from 0x807CC358 like the else branch.
         call_f32_u32x2(0x8016_6F10, speed, (actor + 0x60C) as u32, 0);
@@ -247,7 +249,7 @@ pub unsafe fn fn_806fa500(actor: usize) {
         );
         if started != 0 {
             let reload = f32_of_f32(0x800B_2F10, platform::read_f32(crate::platform::rel(0x807C_C368)));
-            platform::write_f32(actor + 0x638, reload);
+            DaMiniGameKinopio::at(actor).set_unk_638(reload);
         }
     } else {
         call_f32_u32x2(
@@ -257,8 +259,8 @@ pub unsafe fn fn_806fa500(actor: usize) {
             0,
         );
         platform::write_f32(
-            actor + 0x638,
-            platform::read_f32(actor + 0x638) - platform::read_f32(crate::platform::rel(0x807C_C358)),
+            actor + DaMiniGameKinopio::OFFSET_UNK_638,
+            DaMiniGameKinopio::at(actor).unk_638() - platform::read_f32(crate::platform::rel(0x807C_C358)),
         );
     }
 
@@ -299,31 +301,6 @@ pub unsafe fn fn_806fa9b0(object: usize, free: i32) -> usize {
     }
     object
 }
-
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x18`.
-///
-/// # Original
-/// - Ghidra: `FUN_806faad0` at `0x806FAAD0` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/806faad0_FUN_806faad0.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0x18` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0x18` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
-/// body; the callee is the shipped `0x802DCBFC` dispatcher.
 
 /// Forwards both register arguments to the interface embedded at
 /// `interface + 0x18`.
@@ -416,24 +393,24 @@ pub unsafe fn fn_806f9d50(actor: usize) -> u32 {
     crate::platform::in_frame(crate::platform::rel(0x806F_9E20u32), || fn_806f9e20(actor));
 
     let speed = platform::read_u32(crate::platform::rel(0x807C_C358));
-    platform::write_u32(actor + 0xDC, speed);
-    platform::write_u32(actor + 0xE0, speed);
-    platform::write_u32(actor + 0xE4, speed);
+    DBaseActor::at(actor).scale().set_x(f32::from_bits(speed));
+    DBaseActor::at(actor).scale().set_y(f32::from_bits(speed));
+    DBaseActor::at(actor).scale().set_z(f32::from_bits(speed));
 
-    let index = abi_call2!(0x8009_6240, actor, actor + 0xAC) as u8;
+    let index = abi_call2!(0x8009_6240, actor, actor + DBaseActor::OFFSET_POS) as u8;
     let limit = platform::read_u16(0x8042_C1A4 + index as usize * 2);
-    platform::write_u8(actor + 0x348, index);
-    platform::write_u32(actor + 0xB4, platform::read_u32(crate::platform::rel(0x807C_C35C)));
-    platform::write_u16(actor + 0x102, limit);
+    DActor::at(actor).set_facing(index);
+    DBaseActor::at(actor).pos().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_C35C))));
+    DBaseActor::at(actor).angle().set_y((limit) as i16);
 
     let forward = platform::read_u32(crate::platform::rel(0x807C_C360));
-    platform::write_u32(actor + 0xD0, forward);
-    platform::write_u32(actor + 0xD4, platform::read_u32(crate::platform::rel(0x807C_C364)));
-    platform::write_u32(actor + 0xD8, forward);
-    platform::write_u8(actor + 0x36D, 2);
-    platform::write_u32(actor + 0x63C, platform::read_u32(actor + 0xAC));
-    platform::write_u32(actor + 0x640, platform::read_u32(actor + 0xB0));
-    platform::write_u32(actor + 0x644, platform::read_u32(crate::platform::rel(0x807C_C35C)));
+    DBaseActor::at(actor).center_offset().set_x(f32::from_bits(forward));
+    DBaseActor::at(actor).center_offset().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_C364))));
+    DBaseActor::at(actor).center_offset().set_z(f32::from_bits(forward));
+    DActor::at(actor).set_unk_36d(2);
+    DaMiniGameKinopio::at(actor).set_unk_63c(DBaseActor::at(actor).pos().x().to_bits());
+    DaMiniGameKinopio::at(actor).set_unk_640(DBaseActor::at(actor).pos().y().to_bits());
+    DaMiniGameKinopio::at(actor).set_unk_644(platform::read_u32(crate::platform::rel(0x807C_C35C)));
 
     // observed: the C dispatches through the class vtable stored at actor +0x60
     // (not the object's first word), slot +0xD4, with (actor, 0x8082ED88).
@@ -496,9 +473,9 @@ pub unsafe fn fn_806f9e20(actor: usize) {
         crate::platform::rel(0x8080_28F0u32),
         crate::platform::rel(0x8080_28D8u32),
     );
-    platform::write_u32(actor + 0x548, kdb_holder);
+    DaMiniGameKinopio::at(actor).set_unk_548(kdb_holder);
 
-    let kdb_model = abi_call2!(0x8023_9E30, actor + 0x548, crate::platform::rel(0x8080_28FCu32));
+    let kdb_model = abi_call2!(0x8023_9E30, actor + DaMiniGameKinopio::OFFSET_UNK_548, crate::platform::rel(0x8080_28FCu32));
     // observed: the C declares `local_20[8]` and initialises only element 0.
     let mut kdb_binding = crate::platform::GuestLocal::new( [0u32; 8]);
     kdb_binding[0] = kdb_model;
@@ -515,7 +492,7 @@ pub unsafe fn fn_806f9e20(actor: usize) {
     abi_call1!(0x8006_4BC0, actor + 0x550);
     abi_call2!(0x8016_A000, actor + 0x550, actor + 0x524);
 
-    let kdh_model = abi_call2!(0x8023_9E30, actor + 0x548, crate::platform::rel(0x8080_2908u32));
+    let kdh_model = abi_call2!(0x8023_9E30, actor + DaMiniGameKinopio::OFFSET_UNK_548, crate::platform::rel(0x8080_2908u32));
     let mut kdh_binding = crate::platform::GuestLocal::new( [kdh_model]);
     abi_call6!(
         0x8016_9D90,
@@ -534,8 +511,8 @@ pub unsafe fn fn_806f9e20(actor: usize) {
         crate::platform::rel(0x8080_2928u32),
         crate::platform::rel(0x8080_2918u32),
     );
-    platform::write_u32(actor + 0x54C, rcha_holder);
-    let rcha_model = abi_call2!(0x8023_A0B0, actor + 0x54C, crate::platform::rel(0x8080_2930u32));
+    DaMiniGameKinopio::at(actor).set_unk_54c(rcha_holder);
+    let rcha_model = abi_call2!(0x8023_A0B0, actor + DaMiniGameKinopio::OFFSET_UNK_54C, crate::platform::rel(0x8080_2930u32));
 
     // observed: the C passes &local_28 and &local_2c, which are overlapping
     // two-word views of the same local block [rcha, kdb, kdh].
@@ -569,8 +546,8 @@ pub unsafe fn fn_806f9e20(actor: usize) {
         (actor + 0x5D0) as u32,
     );
 
-    let ph_wait = abi_call2!(0x8023_A200, actor + 0x548, crate::platform::rel(0x8080_2938u32));
-    platform::write_u32(actor + 0x608, ph_wait);
+    let ph_wait = abi_call2!(0x8023_A200, actor + DaMiniGameKinopio::OFFSET_UNK_548, crate::platform::rel(0x8080_2938u32));
+    DaMiniGameKinopio::at(actor).set_unk_608(ph_wait);
 
     // observed: the C passes &local_34 and &local_38, two overlapping two-word
     // views of the same block [ph_wait, kdh, rcha].
@@ -585,6 +562,6 @@ pub unsafe fn fn_806f9e20(actor: usize) {
         1,
     );
 
-    platform::write_u32(actor + 0x638, platform::read_u32(crate::platform::rel(0x807C_C360)));
+    DaMiniGameKinopio::at(actor).set_unk_638(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_C360))));
     abi_call1!(0x8006_90E0, actor + 0x52C);
 }

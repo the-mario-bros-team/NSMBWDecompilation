@@ -6,6 +6,10 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
+use crate::game::layouts::{DActor, DBaseActor};
+use crate::game::layouts::{DaMiniGameWireMeshMgrObj, FBase};
+use crate::game::layouts::{DBg, DaMiniGameWireMeshMgrObjRecord, DaMiniGameWireMeshMgrObjSlot, DaPlBase, Unk80429C94, Unk80429FD8};
 
 
 /// Recolours the `uWm_mg_cursor_2d` pane for the panel's character colour.
@@ -40,12 +44,12 @@ use crate::game::bases::*;
 /// medium - every colour, slot and string is literal; the character-colour
 /// mapping is `// inferred:` from the four-way test on `+0x14D4`.
 pub unsafe fn fn_806fd510(manager: usize) {
-    let player = abi_call1!(0x8005_F900, platform::read_u32(manager + 0x208)) as usize;
+    let player = abi_call1!(0x8005_F900, DaMiniGameWireMeshMgrObj::at(manager).unk_208()) as usize;
     if player == 0 {
         return;
     }
 
-    let character = platform::read_i32(player + 0x14D4);
+    let character = DaPlBase::at(player).unk_14d4() as i32;
     let (inner, outer) = match character {
         0 => (0xFF1B_00FFu32, 0xFFAB_00FFu32),
         1 => (0x00FF_15FF, 0x66FF_00FF),
@@ -58,7 +62,7 @@ pub unsafe fn fn_806fd510(manager: usize) {
     abi_call1!(0x800B_4CA0, pane_colour.as_mut_ptr() as u32);
     pane_colour[2] = platform::read_u32(crate::platform::rel(0x807C_C408));
 
-    let cursor = manager + 0x58C;
+    let cursor = manager + DaMiniGameWireMeshMgrObj::OFFSET_UNK_58C;
     let set_picture = ptr_at(ptr_at(cursor) + 0xA0);
     abi_call6!(
         set_picture,
@@ -129,35 +133,35 @@ pub unsafe fn fn_806fd510(manager: usize) {
 /// high - the guard, the `0x19` step, the `6` threshold and the final alpha
 /// write are literal.
 pub unsafe fn fn_806fd6e0(manager: usize) {
-    if platform::read_i32(manager + 0x210) <= 1
-        || platform::read_u8(manager + 0x1D5) != 0
-        || platform::read_u8(manager + 0x1D6) != 0
-        || platform::read_u8(manager + 0x220) == 0
-        || platform::read_u8(manager + 0x6A1) == 0
+    if DaMiniGameWireMeshMgrObj::at(manager).unk_210() <= 1
+        || DaMiniGameWireMeshMgrObj::at(manager).unk_1d5() != 0
+        || DaMiniGameWireMeshMgrObj::at(manager).unk_1d6() != 0
+        || DaMiniGameWireMeshMgrObj::at(manager).unk_220() == 0
+        || DaMiniGameWireMeshMgrObj::at(manager).unk_6a1() == 0
     {
         return;
     }
 
-    let alpha = platform::read_u8(manager + 0x6A2).wrapping_sub(0x19);
-    platform::write_u8(manager + 0x6A2, alpha);
+    let alpha = DaMiniGameWireMeshMgrObj::at(manager).unk_6a2().wrapping_sub(0x19);
+    DaMiniGameWireMeshMgrObj::at(manager).set_unk_6a2(alpha);
     if alpha < 6 {
-        platform::write_u8(manager + 0x6A2, 0);
-        platform::write_u8(manager + 0x6A1, 0);
-        platform::write_u8(manager + 0x220, 0);
-        platform::write_u8(manager + 0x460, 0);
+        DaMiniGameWireMeshMgrObj::at(manager).set_unk_6a2(0);
+        DaMiniGameWireMeshMgrObj::at(manager).set_unk_6a1(0);
+        DaMiniGameWireMeshMgrObj::at(manager).set_unk_220(0);
+        DaMiniGameWireMeshMgrObj::at(manager).set_unk_460(0);
     }
 
-    let dispatch = ptr_at(ptr_at(manager + 0x224) + 0x58);
+    let dispatch = ptr_at(ptr_at(manager + DaMiniGameWireMeshMgrObj::OFFSET_UNK_224) + 0x58);
     abi_call6!(
         dispatch,
-        (manager + 0x224) as u32,
+        (manager + DaMiniGameWireMeshMgrObj::OFFSET_UNK_224) as u32,
         0xFF,
         0xFF,
         0xFF,
-        platform::read_u8(manager + 0x6A2) as u32,
+        DaMiniGameWireMeshMgrObj::at(manager).unk_6a2() as u32,
         3
     );
-    abi_call1!(0x8016_CFD0, manager + 0x224);
+    abi_call1!(0x8016_CFD0, manager + DaMiniGameWireMeshMgrObj::OFFSET_UNK_224);
 }
 
 /// Draws the player-cursor quad and its standby copy.
@@ -206,7 +210,7 @@ pub unsafe fn fn_806fd820(this: usize) {
 
     let mut primary = crate::platform::GuestLocal::<u32>::new( 0xFFFF_FFFFu32);
     let mut secondary = crate::platform::GuestLocal::<u32>::new( 0xFFFF_FFFFu32);
-    match platform::read_u32(player + 0x14D4) {
+    match DaPlBase::at(player).unk_14d4() {
         0 => {
             *primary = 0xFFAB_00FF;
             *secondary = 0xFF1B_00FF;
@@ -239,7 +243,7 @@ pub unsafe fn fn_806fd820(this: usize) {
         screen.as_mut_ptr() as u32
     );
 
-    let index = platform::read_u32(player + 0x14D4);
+    let index = DaPlBase::at(player).unk_14d4();
     // unknown: out-of-range player indices keep whatever f31/f30 held; zero is
     // the only value the shipped callers can observe.
     let mut height_bias = 0.0f32;
@@ -255,7 +259,7 @@ pub unsafe fn fn_806fd820(this: usize) {
     }
     // observed: `*(player + 0x1090)` is re-read into the same register the
     // export reuses for the index, so it is a separate field.
-    let state = platform::read_u32(player + 0x1090);
+    let state = DaPlBase::at(player).powerup();
     if state == 3 {
         height_bias -= platform::read_f32(crate::platform::rel(0x807C_C41C)); // 2.0
     }
@@ -279,7 +283,7 @@ pub unsafe fn fn_806fd820(this: usize) {
     block[4] = colour.to_bits();
     block[5] = colour.to_bits();
 
-    let draw = this + 0x224;
+    let draw = this + DaMiniGameWireMeshMgrObj::OFFSET_UNK_224;
     let place = ptr_at(ptr_at(draw) + 0xA0);
     abi_call6!(
         place,
@@ -303,7 +307,7 @@ pub unsafe fn fn_806fd820(this: usize) {
     abi_call5!(channel, draw, *primary & 0xFF, *secondary & 0xFF, 0, 3);
 
     if crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).unk_460() == 0 {
-        let standby = this + 0x34C;
+        let standby = this + DActor::OFFSET_SPAWN_FLAGS_PTR;
         let place = ptr_at(ptr_at(standby) + 0xA0);
         abi_call6!(
             place,
@@ -385,10 +389,10 @@ pub unsafe fn fn_806fe480(this: usize) {
                         let record = this + index * 0x10;
                         // observed: `addi r0,r3,-7` / `cmplwi r0,2` / `ble`, so
                         // the test is the unsigned `(row - 7) > 2`.
-                        if platform::read_u8(record + 0x7D) != 0
-                            && platform::read_u32(record + 0x78).wrapping_sub(7) > 2
+                        if DaMiniGameWireMeshMgrObjRecord::at(record as usize).unk_7d() != 0
+                            && (DaMiniGameWireMeshMgrObjRecord::at(record as usize).unk_78()).wrapping_sub(7) > 2
                         {
-                            abi_call1!(crate::platform::rel(0x806F_BEB0), platform::read_u32(record + 0x80));
+                            abi_call1!(crate::platform::rel(0x806F_BEB0), DaMiniGameWireMeshMgrObjRecord::at(record as usize).unk_80());
                         }
                         index += 1;
                     }
@@ -427,8 +431,8 @@ pub unsafe fn fn_806fe480(this: usize) {
                 let mut index = 0usize;
                 while index < 0x12 {
                     let record = this + index * 0x10;
-                    if platform::read_u8(record + 0x7D) == 0 {
-                        abi_call1!(crate::platform::rel(0x806F_BDA0), platform::read_u32(record + 0x80));
+                    if DaMiniGameWireMeshMgrObjRecord::at(record as usize).unk_7d() == 0 {
+                        abi_call1!(crate::platform::rel(0x806F_BDA0), DaMiniGameWireMeshMgrObjRecord::at(record as usize).unk_80());
                     }
                     index += 1;
                 }
@@ -448,7 +452,7 @@ pub unsafe fn fn_806fe480(this: usize) {
                     let base = this + block * 0x90;
                     let mut lane = 0usize;
                     while lane < 9 {
-                        if platform::read_u8(base + 0x7D + lane * 0x10) != 0 {
+                        if platform::read_u8(base + DaMiniGameWireMeshMgrObj::OFFSET_UNK_7D + lane * 0x10) != 0 {
                             filled += 1;
                         }
                         lane += 1;
@@ -467,7 +471,7 @@ pub unsafe fn fn_806fe480(this: usize) {
             crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_214(remaining);
             if remaining < 1 {
                 crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_214(0);
-                vmethod1(this + 0x194, 0x18, crate::platform::rel(0x8082_F008));
+                vmethod1(this + DaMiniGameWireMeshMgrObj::OFFSET_UNK_194, 0x18, crate::platform::rel(0x8082_F008));
             }
         }
         _ => {}
@@ -562,7 +566,7 @@ pub unsafe fn fn_806fdd50(this: usize) {
                     if found != 0 {
                         abi_call1!(
                             0x800B_4C30,
-                            platform::read_u32(found as usize + 0x14D4)
+                            DaPlBase::at(found as usize).unk_14d4()
                         );
                     }
                 }
@@ -570,7 +574,7 @@ pub unsafe fn fn_806fdd50(this: usize) {
             }
         }
         5 => {
-            vmethod1(this + 0x194, 0x18, crate::platform::rel(0x8082_EF88));
+            vmethod1(this + DaMiniGameWireMeshMgrObj::OFFSET_UNK_194, 0x18, crate::platform::rel(0x8082_EF88));
             crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_21c((6) as u32);
         }
         _ => {}
@@ -660,7 +664,7 @@ pub unsafe fn fn_806fdcb0(this: usize) {
     crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_1d4(0);
     abi_call1!(0x8005_C930, platform::read_u32(0x8042_9C94));
     let target = platform::read_u32(0x8042_9FD8) as usize;
-    platform::write_u8(target + 0x1D, 1);
+    Unk80429FD8::at(target).set_unk_1d(1);
 }
 
 /// Lerps the shared `0x80429DD0 + 0x90110` value, then runs the four
@@ -690,7 +694,7 @@ pub unsafe fn fn_806fdcb0(this: usize) {
 /// a real register input; the value is the in/out buffer at `+0x90110`.
 pub unsafe fn fn_806fe020(this: usize) {
     let context = platform::read_u32(0x8042_9DD0) as usize;
-    let mut current = crate::platform::GuestLocal::new( platform::read_f32(context + 0x90110));
+    let mut current = crate::platform::GuestLocal::new( platform::read_f32(context + DBg::OFFSET_UNK_90110));
     // observed: f4 = `fmr f4,f3` (0x806FE040), the same 0.02 as f3; the
     // callee clamps against both.
     crate::platform::guest_fn!(0x8015_F140usize, fn(u32, f32, f32, f32, f32) -> u32)(
@@ -700,14 +704,14 @@ pub unsafe fn fn_806fe020(this: usize) {
         0.02,
         0.02,
     );
-    platform::write_f32(context + 0x90110, *current);
+    platform::write_f32(context + DBg::OFFSET_UNK_90110, *current);
 
     crate::platform::in_frame(crate::platform::rel(0x806F_D820u32), || fn_806fd820(this));
     crate::platform::in_frame(crate::platform::rel(0x806F_D6E0u32), || fn_806fd6e0(this));
     abi_call1!(crate::platform::rel(0x806F_D7A0), this);
     abi_call1!(crate::platform::rel(0x806F_E310), this);
     if crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).unk_1d5() != 0 || crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).unk_1d6() != 0 {
-        vmethod1(this + 0x194, 0x18, crate::platform::rel(0x8082_EFC8));
+        vmethod1(this + DaMiniGameWireMeshMgrObj::OFFSET_UNK_194, 0x18, crate::platform::rel(0x8082_EFC8));
     }
 
     let sound = platform::read_u32(0x8042_9D60);
@@ -715,7 +719,7 @@ pub unsafe fn fn_806fe020(this: usize) {
         let actor = abi_call1!(0x8005_F900, index) as usize;
         if actor != 0 && abi_call2!(0x8005_6CF0, actor, 0x49) != 0 {
             let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
-            abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, (actor + 0xAC) as u32);
+            abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, (actor + DBaseActor::OFFSET_POS) as u32);
             abi_call4!(0x8019_8C30, sound, 0x5E9, position.as_ptr() as u32, 0);
         }
     }
@@ -768,7 +772,7 @@ pub unsafe fn fn_806fe860(this: usize) {
                     slot += 1;
                 }
             }
-            abi_call1!(0x800B_4AD0, this + 0x1EC);
+            abi_call1!(0x800B_4AD0, this + DActor::OFFSET_BC);
             if crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).unk_1e8() < 1 {
                 abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x5F3, 1);
                 abi_call2!(0x8019_BED0, platform::read_u32(0x8042_A4A8), 9);
@@ -840,10 +844,10 @@ pub unsafe fn fn_806fd7a0(this: usize) {
     params[1] = call_f32_0(0x800B_30E0);
     params[2] = platform::read_f32(crate::platform::rel(0x807C_C40C));
 
-    let dispatch = ptr_at(ptr_at(this + 0x464) + 0xA0);
+    let dispatch = ptr_at(ptr_at(this + DaMiniGameWireMeshMgrObj::OFFSET_UNK_464) + 0xA0);
     abi_call6!(
         dispatch,
-        (this + 0x464) as u32,
+        (this + DaMiniGameWireMeshMgrObj::OFFSET_UNK_464) as u32,
         crate::platform::rel(0x8080_32F8u32),
         0,
         params.as_mut_ptr() as u32,
@@ -895,7 +899,7 @@ pub unsafe fn fn_806fe210(this: usize, player: u32) {
 
     let resolved = abi_call1!(0x8005_F900, crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).unk_208()) as usize;
     if resolved != 0 {
-        abi_call1!(0x800B_4C70, platform::read_u32(resolved + 0x14D4));
+        abi_call1!(0x800B_4C70, DaPlBase::at(resolved).unk_14d4());
         crate::platform::in_frame(crate::platform::rel(0x806F_D510u32), || fn_806fd510(this));
     }
 }
@@ -1007,7 +1011,7 @@ pub unsafe fn fn_806fdbb0(this: usize) {
         return;
     }
     for row in 0..7usize {
-        let bound = platform::read_i32(this + 0x1EC + row * 4);
+        let bound = platform::read_i32(this + DActor::OFFSET_BC + row * 4);
         let mut column = 0i32;
         while column < bound {
             let next = platform::read_u8(handle as usize + row + 9).wrapping_add(1);
@@ -1056,8 +1060,8 @@ pub unsafe fn fn_806fdbb0(this: usize) {
 /// `0x807CC408` reads as `0.0`.
 pub unsafe fn fn_806fdf80(this: usize) {
     let context = platform::read_u32(0x8042_9DD0) as usize;
-    platform::write_u8(context + 0x90114, 0x0B);
-    platform::write_f32(context + 0x90110, platform::read_f32(crate::platform::rel(0x807C_C408)));
+    DBg::at(context).set_unk_90114(0x0B);
+    platform::write_f32(context + DBg::OFFSET_UNK_90110, platform::read_f32(crate::platform::rel(0x807C_C408)));
 
     abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x5DD, 1);
     crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_1d4(1);
@@ -1170,7 +1174,7 @@ pub unsafe fn fn_806fe3f0(this: usize) {
 
     abi_call1!(0x8005_C930, platform::read_u32(0x8042_9C94));
     let state = platform::read_u32(0x8042_9C94) as usize;
-    platform::write_u32(state + 0x94, 1);
+    Unk80429C94::at(state).set_unk_94(1);
 }
 
 /// Selects the matching character's player panel when four slots are scanned.
@@ -1402,51 +1406,51 @@ pub unsafe fn fn_806fcae0(actor: usize) {
     // observed: 0x802DCD70 is a save/restore helper that returns the object
     // pointer; it has no Rust-visible effect beyond supplying `actor`.
     abi_call1!(0x8006_C420, actor);
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x8080_3408));
+    platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(0x8080_3408));
     abi_call5!(
         0x802D_C9A0,
-        actor + 0x74,
+        actor + DBaseActor::OFFSET_ACTOR_LINK_NEXT,
         crate::platform::rel(0x806F_CC30u32),
         crate::platform::rel(0x806F_CC60u32),
         0x10,
         0x12
     );
-    platform::write_u32(actor + 0x194, crate::platform::rel(0x8080_3488));
-    platform::write_u32(actor + 0x198, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + 0x19C, crate::platform::rel(0x8080_34B8));
-    platform::write_u32(actor + 0x1A0, crate::platform::rel(0x8080_34D0));
-    platform::write_u32(actor + 0x1A4, actor as u32);
-    platform::write_u32(actor + 0x1A8, 0);
+    DaMiniGameWireMeshMgrObj::at(actor).set_unk_194(crate::platform::rel(0x8080_3488));
+    DaMiniGameWireMeshMgrObj::at(actor).set_unk_198(crate::platform::rel(0x807D_1018));
+    DaMiniGameWireMeshMgrObj::at(actor).set_unk_19c(crate::platform::rel(0x8080_34B8));
+    DaMiniGameWireMeshMgrObj::at(actor).set_unk_1a0(crate::platform::rel(0x8080_34D0));
+    DaMiniGameWireMeshMgrObj::at(actor).set_unk_1a4(actor as u32);
+    DaMiniGameWireMeshMgrObj::at(actor).set_unk_1a8(0);
     // unknown: 0x8015FC90 builds the NW4R interface wrapper.
     abi_call4!(
         0x8015_FC90,
         actor + 0x1AC,
-        actor + 0x198,
-        actor + 0x19C,
+        actor + DaMiniGameWireMeshMgrObj::OFFSET_UNK_198,
+        actor + DaMiniGameWireMeshMgrObj::OFFSET_UNK_19C,
         crate::platform::rel(0x8082_F048u32)
     );
-    platform::write_u32(actor + 0x194, crate::platform::rel(0x8080_3458));
+    DaMiniGameWireMeshMgrObj::at(actor).set_unk_194(crate::platform::rel(0x8080_3458));
     // unknown: 0x802D7AA0 initialises a small tag/vector helper.
-    abi_call1!(0x802D_7AA0, actor + 0x224);
-    platform::write_u32(actor + 0x338, 0);
-    platform::write_u32(actor + 0x33C, 0);
-    platform::write_u8(actor + 0x340, 0);
-    platform::write_u8(actor + 0x341, 0);
-    platform::write_u32(actor + 0x344, 0);
-    platform::write_u32(actor + 0x348, 0);
-    platform::write_u32(actor + 0x224, 0x8031_0ED8);
-    abi_call1!(0x802D_7AA0, actor + 0x34C);
-    platform::write_u32(actor + 0x34C, 0x8032_9A20);
-    abi_call1!(0x802D_7AA0, actor + 0x464);
-    platform::write_u32(actor + 0x578, 0);
-    platform::write_u32(actor + 0x57C, 0);
-    platform::write_u8(actor + 0x580, 0);
-    platform::write_u8(actor + 0x581, 0);
-    platform::write_u32(actor + 0x584, 0);
-    platform::write_u32(actor + 0x588, 0);
-    platform::write_u32(actor + 0x464, 0x8031_0ED8);
-    abi_call1!(0x802D_7AA0, actor + 0x58C);
-    platform::write_u32(actor + 0x58C, 0x8032_9A20);
+    abi_call1!(0x802D_7AA0, actor + DaMiniGameWireMeshMgrObj::OFFSET_UNK_224);
+    DActor::at(actor).set_unk_338(f32::from_bits(0));
+    DActor::at(actor).set_unk_33c(f32::from_bits(0));
+    platform::write_u8(actor + DActor::OFFSET_UNK_340, 0);
+    DaMiniGameWireMeshMgrObj::at(actor).set_unk_341(0);
+    DActor::at(actor).set_unk_344(f32::from_bits(0));
+    platform::write_u32(actor + DActor::OFFSET_FACING, 0);
+    DaMiniGameWireMeshMgrObj::at(actor).set_unk_224(0x8031_0ED8);
+    abi_call1!(0x802D_7AA0, actor + DActor::OFFSET_SPAWN_FLAGS_PTR);
+    DActor::at(actor).set_spawn_flags_ptr(0x8032_9A20);
+    abi_call1!(0x802D_7AA0, actor + DaMiniGameWireMeshMgrObj::OFFSET_UNK_464);
+    DaMiniGameWireMeshMgrObj::at(actor).set_unk_578(0);
+    DaMiniGameWireMeshMgrObj::at(actor).set_unk_57c(0);
+    DaMiniGameWireMeshMgrObj::at(actor).set_unk_580(0);
+    DaMiniGameWireMeshMgrObj::at(actor).set_unk_581(0);
+    DaMiniGameWireMeshMgrObj::at(actor).set_unk_584(0);
+    DaMiniGameWireMeshMgrObj::at(actor).set_unk_588(0);
+    DaMiniGameWireMeshMgrObj::at(actor).set_unk_464(0x8031_0ED8);
+    abi_call1!(0x802D_7AA0, actor + DaMiniGameWireMeshMgrObj::OFFSET_UNK_58C);
+    DaMiniGameWireMeshMgrObj::at(actor).set_unk_58c(0x8032_9A20);
     // observed: 0x802DCDBC is a compiler save/restore thunk; omitted.
 }
 
@@ -1472,7 +1476,7 @@ pub unsafe fn fn_806fcae0(actor: usize) {
 /// # Confidence
 /// high - a single load.
 pub unsafe fn fn_806fcf80(manager: usize) -> u32 {
-    platform::read_u32(manager + 0x1D0)
+    DaMiniGameWireMeshMgrObj::at(manager).unk_1d0()
 }
 
 /// Publishes one player's panel record into the manager slot array.
@@ -1507,19 +1511,19 @@ pub unsafe fn fn_806fcf80(manager: usize) -> u32 {
 /// high - every store and the two counter updates are literal.
 pub unsafe fn fn_806fcf90(manager: usize, panel: usize, index: u32, variant: u32) {
     let slot = manager + index as usize * 0x10;
-    platform::write_u32(slot + 0x74, index);
-    platform::write_u32(slot + 0x78, variant);
+    DaMiniGameWireMeshMgrObjSlot::at(slot as usize).set_unk_74((index) as i32);
+    DaMiniGameWireMeshMgrObjSlot::at(slot as usize).set_unk_78((variant) as i32);
     if panel != 0 {
-        platform::write_u32(slot + 0x80, panel as u32);
+        DaMiniGameWireMeshMgrObjSlot::at(slot as usize).set_unk_80(panel as u32);
     }
 
-    if (7..9).contains(&platform::read_u32(slot + 0x78)) {
-        platform::write_u32(manager + 0x70, platform::read_u32(manager + 0x70) + 1);
-        if platform::read_u32(slot + 0x78) == 8 {
-            platform::write_u8(manager + 0x704, 1);
+    if (7..9).contains(&(DaMiniGameWireMeshMgrObjSlot::at(slot as usize).unk_78() as u32)) {
+        platform::write_u32(manager + DaMiniGameWireMeshMgrObj::OFFSET_UNK_70, DaMiniGameWireMeshMgrObj::at(manager).unk_70() + 1);
+        if DaMiniGameWireMeshMgrObjSlot::at(slot as usize).unk_78() as u32 == 8 {
+            DaMiniGameWireMeshMgrObj::at(manager).set_unk_704(1);
         }
     }
-    platform::write_u32(manager + 0x700, platform::read_u32(manager + 0x700) + 1);
+    platform::write_u32(manager + DaMiniGameWireMeshMgrObj::OFFSET_UNK_700, DaMiniGameWireMeshMgrObj::at(manager).unk_700() + 1);
 }
 
 /// Resolves a player's panel slot and plays the match effect.
@@ -1562,30 +1566,30 @@ pub unsafe fn fn_806fcff0(manager: usize, player: usize) -> u32 {
     // observed 0x806FD008: `rlwinm r30,r4,4,0,27` is `(player << 4) & ~0xF` -
     // a byte stride with no nibble mask.
     let slot = manager + (((player as u32) << 4) & 0xFFFF_FFF0) as usize;
-    platform::write_u32(manager + 0x1D8, platform::read_u32(manager + 0x1D8) + 1);
+    platform::write_u32(manager + DaMiniGameWireMeshMgrObj::OFFSET_UNK_1D8, DaMiniGameWireMeshMgrObj::at(manager).unk_1d8() + 1);
 
-    let kind = platform::read_i32(slot + 0x78);
+    let kind = DaMiniGameWireMeshMgrObjSlot::at(slot).unk_78();
     if kind == 7 {
-        platform::write_u32(manager + 0x1E0, platform::read_u32(manager + 0x1E0) + 1);
+        platform::write_u32(manager + DaMiniGameWireMeshMgrObj::OFFSET_UNK_1E0, DaMiniGameWireMeshMgrObj::at(manager).unk_1e0() + 1);
     } else if kind == 8 {
-        platform::write_u32(manager + 0x1E4, platform::read_u32(manager + 0x1E4) + 1);
+        platform::write_u32(manager + DaMiniGameWireMeshMgrObj::OFFSET_UNK_1E4, DaMiniGameWireMeshMgrObj::at(manager).unk_1e4() + 1);
     } else {
-        platform::write_u32(manager + 0x1DC, platform::read_u32(manager + 0x1DC) + 1);
+        platform::write_u32(manager + DaMiniGameWireMeshMgrObj::OFFSET_UNK_1DC, DaMiniGameWireMeshMgrObj::at(manager).unk_1dc() + 1);
     }
 
     let mut candidate = manager;
     let mut remaining = 0x13i32;
-    while platform::read_i32(candidate + 0x74) == -1
-        || platform::read_i32(candidate + 0x74) == platform::read_i32(slot + 0x74)
-        || platform::read_u8(candidate + 0x7C) != 0
-        || platform::read_u8(candidate + 0x7D) == 0
-        || platform::read_i32(slot + 0x78) != platform::read_i32(candidate + 0x78)
+    while DBaseActor::at(candidate as usize).actor_link_next() as i32 == -1
+        || DBaseActor::at(candidate as usize).actor_link_next() as i32 == DaMiniGameWireMeshMgrObjSlot::at(slot).unk_74()
+        || platform::read_u8(candidate + DBaseActor::OFFSET_MATRIX) != 0
+        || platform::read_u8(candidate + DBaseActor::OFFSET_MATRIX + 1) == 0
+        || DaMiniGameWireMeshMgrObjSlot::at(slot).unk_78() != DBaseActor::at(candidate as usize).actor_link_owner() as i32
     {
         candidate += 0x10;
         remaining -= 1;
         if remaining == 0 {
-            let owner = platform::read_u32(slot + 0x80) as usize;
-            let kind = platform::read_i32(slot + 0x78);
+            let owner = DaMiniGameWireMeshMgrObjSlot::at(slot).unk_80() as usize;
+            let kind = DaMiniGameWireMeshMgrObjSlot::at(slot).unk_78();
             let mut sample = crate::platform::GuestLocal::new( [0u32; 2]);
             abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, (owner + 0xAC) as u32);
 
@@ -1599,8 +1603,8 @@ pub unsafe fn fn_806fcff0(manager: usize, player: usize) -> u32 {
                 );
                 crate::platform::in_frame(crate::platform::rel(0x806F_BF90u32), || fn_806fbf90(owner, kind as u32));
 
-                let misses7 = platform::read_u32(manager + 0x1E0);
-                let misses8 = platform::read_u32(manager + 0x1E4);
+                let misses7 = DaMiniGameWireMeshMgrObj::at(manager).unk_1e0();
+                let misses8 = DaMiniGameWireMeshMgrObj::at(manager).unk_1e4();
                 if (misses7 == 0 && misses8 == 1) || (misses7 == 1 && misses8 == 0) {
                     abi_call2!(0x8019_BED0, platform::read_u32(0x8042_A4A8), 4);
                 } else if misses7 == 1 && misses8 == 1 {
@@ -1616,23 +1620,23 @@ pub unsafe fn fn_806fcff0(manager: usize, player: usize) -> u32 {
                 );
             }
 
-            if 0x12 - platform::read_i32(manager + 0x70)
-                <= platform::read_i32(manager + 0x1DC)
+            if 0x12 - DaMiniGameWireMeshMgrObj::at(manager).unk_70() as i32
+                <= DaMiniGameWireMeshMgrObj::at(manager).unk_1dc() as i32
             {
-                platform::write_u8(manager + 0x1D5, 1);
+                DaMiniGameWireMeshMgrObj::at(manager).set_unk_1d5(1);
             }
             return 0;
         }
     }
 
-    platform::write_u8(candidate + 0x7C, 1);
-    platform::write_u8(slot + 0x7C, 1);
-    crate::platform::in_frame(crate::platform::rel(0x806F_BDC0u32), || fn_806fbdc0(platform::read_u32(candidate + 0x80) as usize));
-    crate::platform::in_frame(crate::platform::rel(0x806F_BDC0u32), || fn_806fbdc0(platform::read_u32(slot + 0x80) as usize));
+    platform::write_u8(candidate + DBaseActor::OFFSET_MATRIX, 1);
+    DaMiniGameWireMeshMgrObjSlot::at(slot).set_unk_7c(1);
+    crate::platform::in_frame(crate::platform::rel(0x806F_BDC0u32), || fn_806fbdc0(platform::read_u32(candidate + DBaseActor::OFFSET_MATRIX + 4) as usize));
+    crate::platform::in_frame(crate::platform::rel(0x806F_BDC0u32), || fn_806fbdc0(DaMiniGameWireMeshMgrObjSlot::at(slot).unk_80() as usize));
 
-    let kind = platform::read_i32(slot + 0x78);
-    let candidate_kind = platform::read_i32(candidate + 0x78);
-    let owner = platform::read_u32(slot + 0x80) as usize;
+    let kind = DaMiniGameWireMeshMgrObjSlot::at(slot).unk_78();
+    let candidate_kind = DBaseActor::at(candidate as usize).actor_link_owner() as i32;
+    let owner = DaMiniGameWireMeshMgrObjSlot::at(slot).unk_80() as usize;
     let mut sample = crate::platform::GuestLocal::new( [0u32; 2]);
     abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, (owner + 0xAC) as u32);
 
@@ -1644,7 +1648,7 @@ pub unsafe fn fn_806fcff0(manager: usize, player: usize) -> u32 {
             sample.as_ptr() as u32,
             0
         );
-        platform::write_u8(manager + 0x1D6, 1);
+        DaMiniGameWireMeshMgrObj::at(manager).set_unk_1d6(1);
     } else if kind == 8 && candidate_kind == 8 {
         abi_call4!(
             0x8019_8C30,
@@ -1653,7 +1657,7 @@ pub unsafe fn fn_806fcff0(manager: usize, player: usize) -> u32 {
             sample.as_ptr() as u32,
             0
         );
-        platform::write_u8(manager + 0x1D6, 1);
+        DaMiniGameWireMeshMgrObj::at(manager).set_unk_1d6(1);
     } else {
         abi_call4!(
             0x8019_8C30,
@@ -1665,8 +1669,8 @@ pub unsafe fn fn_806fcff0(manager: usize, player: usize) -> u32 {
         fn_806fd310(manager, kind as u32);
     }
 
-    if 0x12 - platform::read_i32(manager + 0x70) <= platform::read_i32(manager + 0x1DC) {
-        platform::write_u8(manager + 0x1D5, 1);
+    if 0x12 - DaMiniGameWireMeshMgrObj::at(manager).unk_70() as i32 <= DaMiniGameWireMeshMgrObj::at(manager).unk_1dc() as i32 {
+        DaMiniGameWireMeshMgrObj::at(manager).set_unk_1d5(1);
     }
     1
 }
@@ -1699,15 +1703,15 @@ pub unsafe fn fn_806fcff0(manager: usize, player: usize) -> u32 {
 /// # Confidence
 /// high - every counter and comparison is literal.
 pub unsafe fn fn_806fd310(manager: usize, variant: u32) {
-    platform::write_u32(manager + 0x1E8, platform::read_u32(manager + 0x1E8) + 1);
+    platform::write_u32(manager + DaMiniGameWireMeshMgrObj::OFFSET_UNK_1E8, DaMiniGameWireMeshMgrObj::at(manager).unk_1e8() as u32 + 1);
     match variant {
-        0 => platform::write_u32(manager + 0x1EC, platform::read_u32(manager + 0x1EC) + 1),
-        2 => platform::write_u32(manager + 0x1F0, platform::read_u32(manager + 0x1F0) + 1),
-        5 => platform::write_u32(manager + 0x1F4, platform::read_u32(manager + 0x1F4) + 1),
-        6 => platform::write_u32(manager + 0x204, platform::read_u32(manager + 0x204) + 1),
-        4 => platform::write_u32(manager + 0x1FC, platform::read_u32(manager + 0x1FC) + 1),
-        1 => platform::write_u32(manager + 0x200, platform::read_u32(manager + 0x200) + 1),
-        3 => platform::write_u32(manager + 0x1F8, platform::read_u32(manager + 0x1F8) + 1),
+        0 => platform::write_u32(manager + DaMiniGameWireMeshMgrObj::OFFSET_UNK_1EC, DaMiniGameWireMeshMgrObj::at(manager).unk_1ec() as u32 + 1),
+        2 => platform::write_u32(manager + DaMiniGameWireMeshMgrObj::OFFSET_UNK_1F0, DaMiniGameWireMeshMgrObj::at(manager).unk_1f0() + 1),
+        5 => platform::write_u32(manager + DaMiniGameWireMeshMgrObj::OFFSET_UNK_1F4, DaMiniGameWireMeshMgrObj::at(manager).unk_1f4() + 1),
+        6 => platform::write_u32(manager + DaMiniGameWireMeshMgrObj::OFFSET_UNK_204, DaMiniGameWireMeshMgrObj::at(manager).unk_204() + 1),
+        4 => platform::write_u32(manager + DaMiniGameWireMeshMgrObj::OFFSET_UNK_1FC, DaMiniGameWireMeshMgrObj::at(manager).unk_1fc() + 1),
+        1 => platform::write_u32(manager + DaMiniGameWireMeshMgrObj::OFFSET_UNK_200, DaMiniGameWireMeshMgrObj::at(manager).unk_200() + 1),
+        3 => platform::write_u32(manager + DaMiniGameWireMeshMgrObj::OFFSET_UNK_1F8, DaMiniGameWireMeshMgrObj::at(manager).unk_1f8() + 1),
         _ => {}
     }
 }
@@ -1736,7 +1740,7 @@ pub unsafe fn fn_806fd310(manager: usize, variant: u32) {
 /// # Confidence
 /// high - the lookup, the two calls and both command ids are literal.
 pub unsafe fn fn_806fd3d0(manager: usize) {
-    let player = abi_call1!(0x8005_F900, platform::read_u32(manager + 0x208)) as usize;
+    let player = abi_call1!(0x8005_F900, DaMiniGameWireMeshMgrObj::at(manager).unk_208()) as usize;
     if player != 0 {
         let dispatch = ptr_at(ptr_at(player + 0x60) + 0x434);
         abi_call3!(dispatch, player as u32, 0x45, 0);
@@ -1780,38 +1784,38 @@ pub unsafe fn fn_806fd3d0(manager: usize) {
 /// `+0x6A1`/`+0x6A2` is `// inferred:` from [`fn_806fd6e0`], which consumes the
 /// same two bytes.
 pub unsafe fn fn_806fd440(manager: usize, mode: u32) {
-    if platform::read_i32(manager + 0x210) <= 1
-        || platform::read_u8(manager + 0x1D5) != 0
-        || platform::read_u8(manager + 0x1D6) != 0
+    if DaMiniGameWireMeshMgrObj::at(manager).unk_210() <= 1
+        || DaMiniGameWireMeshMgrObj::at(manager).unk_1d5() != 0
+        || DaMiniGameWireMeshMgrObj::at(manager).unk_1d6() != 0
     {
         return;
     }
 
     if mode == 0 {
-        platform::write_u8(manager + 0x6A1, 1);
+        DaMiniGameWireMeshMgrObj::at(manager).set_unk_6a1(1);
         return;
     }
 
-    platform::write_u8(manager + 0x220, 1);
-    platform::write_u8(manager + 0x6A2, 0xFF);
+    DaMiniGameWireMeshMgrObj::at(manager).set_unk_220(1);
+    DaMiniGameWireMeshMgrObj::at(manager).set_unk_6a2(0xFF);
 
-    let dispatch = ptr_at(ptr_at(manager + 0x224) + 0x58);
+    let dispatch = ptr_at(ptr_at(manager + DaMiniGameWireMeshMgrObj::OFFSET_UNK_224) + 0x58);
     abi_call6!(
         dispatch,
-        (manager + 0x224) as u32,
+        (manager + DaMiniGameWireMeshMgrObj::OFFSET_UNK_224) as u32,
         0xFF,
         0xFF,
         0xFF,
         0xFF,
         3
     );
-    abi_call1!(0x8016_CFD0, manager + 0x224);
+    abi_call1!(0x8016_CFD0, manager + DaMiniGameWireMeshMgrObj::OFFSET_UNK_224);
     crate::platform::in_frame(crate::platform::rel(0x806F_D3D0u32), || fn_806fd3d0(manager));
 
-    let player = abi_call1!(0x8005_F900, platform::read_u32(manager + 0x208)) as usize;
+    let player = abi_call1!(0x8005_F900, DaMiniGameWireMeshMgrObj::at(manager).unk_208()) as usize;
     if player != 0 {
         // unknown: 0x800B4C70 releases the player's cursor handle.
-        abi_call1!(0x800B_4C70, platform::read_u32(player + 0x14D4));
+        abi_call1!(0x800B_4C70, DaPlBase::at(player).unk_14d4());
         crate::platform::in_frame(crate::platform::rel(0x806F_D510u32), || fn_806fd510(manager));
     }
 }
@@ -1935,8 +1939,8 @@ pub unsafe fn fn_806fcca0(this: usize, free: i32) -> usize {
     if this != 0 {
         // observed: `addic. r3,r3,24` at 0x806FCCC8 folds the sub-object into
         // the same null test; the guard is kept as the twin writes it.
-        if this + 0x18 != 0 {
-            abi_call2!(0x8015_F9F0, this + 0x18, 0);
+        if this + FBase::OFFSET_MANAGER + 8 != 0 {
+            abi_call2!(0x8015_F9F0, this + FBase::OFFSET_MANAGER + 8, 0);
         }
         if free > 0 {
             abi_call1!(0x802B_9280, this);
@@ -2067,34 +2071,9 @@ pub unsafe fn fn_806febb0(this: usize, object: usize) -> usize {
     if vmethod0(object, 0x0C) != 0 {
         return 0;
     }
-    platform::write_u32(this + 0x0C, object as u32);
+    platform::write_u32(this + FBase::OFFSET_UPDATE_REQUEST, object as u32);
     this + 4
 }
-
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x18`.
-///
-/// # Original
-/// - Ghidra: `FUN_806fed20` at `0x806FED20` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/806fed20_FUN_806fed20.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0x18` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0x18` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
-/// body; the callee is the shipped `0x802DCBFC` dispatcher.
 
 /// Forwards both register arguments to the interface embedded at
 /// `interface + 0x18`.
@@ -2123,31 +2102,6 @@ pub unsafe fn fn_806febb0(this: usize, object: usize) -> usize {
 pub unsafe fn fn_806fed20(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
-
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0xC`.
-///
-/// # Original
-/// - Ghidra: `FUN_806fed50` at `0x806FED50` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/806fed50_FUN_806fed50.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0xC` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0xC` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
-/// body; the callee is the shipped `0x802DCBFC` dispatcher.
 
 /// Forwards both register arguments to the interface embedded at
 /// `interface + 0xC`.

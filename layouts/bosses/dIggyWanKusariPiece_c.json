@@ -1,0 +1,32 @@
+{
+  "name": "dIggyWanKusariPiece_c",
+  "base": null,
+  "size": 140,
+  "vptr": null,
+  "fields": [
+    {"offset":0,"size":4,"type":"u32","name":"archive","note":"Archive handle fn_800babb0 loads wanwan_iggy.brres into."},
+    {"offset":4,"size":12,"type":"object","name":"model","note":"Model sub-object; fn_800bacd0 sets its matrix and scale."},
+    {"offset":16,"size":4,"type":"u32","name":"chain_res","note":"Result of the magic_chain_AB resource lookup."},
+    {"offset":20,"size":40,"type":"object","name":"anim","note":"Animation sub-object created and bound to the model by fn_800babb0."},
+    {"offset":64,"size":1,"type":"u8","name":"alpha","note":"Byte written into the colour passed to 0x80168880."},
+    {"offset":68,"size":4,"type":"f32","name":"pos_x","note":"Position fn_800bacd0 builds the model matrix at."},
+    {"offset":72,"size":4,"type":"f32","name":"pos_y","note":"Position fn_800bacd0 builds the model matrix at."},
+    {"offset":76,"size":4,"type":"f32","name":"pos_z","note":"Position fn_800bacd0 builds the model matrix at."},
+    {"offset":80,"size":4,"type":"f32","name":"speed_x","note":"Added to the position each frame of the collapse."},
+    {"offset":84,"size":4,"type":"f32","name":"speed_y","note":"Added to the position each frame of the collapse."},
+    {"offset":88,"size":4,"type":"f32","name":"speed_z","note":"Added to the position each frame of the collapse."},
+    {"offset":92,"size":2,"type":"s16","name":"angle_x","note":"Rotation fn_800bacd0 applies to the model. Signed: the listing reads it with lha."},
+    {"offset":94,"size":2,"type":"s16","name":"angle_y","note":"Rotation fn_800bacd0 applies to the model. Signed: the listing reads it with lha."},
+    {"offset":96,"size":2,"type":"s16","name":"angle_z","note":"Rotation fn_800bacd0 applies to the model. Signed: the listing reads it with lha."},
+    {"offset":100,"size":4,"type":"u32","name":"index","note":"Position in the chain, stored by the constructor."},
+    {"offset":104,"size":4,"type":"f32","name":"start_x","note":"First end of the link segment."},
+    {"offset":108,"size":4,"type":"f32","name":"start_y","note":"First end of the link segment."},
+    {"offset":112,"size":4,"type":"f32","name":"start_z","note":"First end of the link segment."},
+    {"offset":116,"size":4,"type":"f32","name":"end_x","note":"Second end of the link segment."},
+    {"offset":120,"size":4,"type":"f32","name":"end_y","note":"Second end of the link segment."},
+    {"offset":124,"size":4,"type":"f32","name":"end_z","note":"Second end of the link segment."},
+    {"offset":128,"size":4,"type":"u32","name":"fallen","note":"Set once the piece drops below the screen; the per-frame functions then skip it."},
+    {"offset":132,"size":4,"type":"u32","name":"prev_piece","note":"Previous piece in the chain."},
+    {"offset":136,"size":4,"type":"u32","name":"next_piece","note":"Next piece in the chain."}
+  ]
+}

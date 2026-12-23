@@ -1,0 +1,68 @@
+{
+  "name": "daLadder_c",
+  "base": "dActor_c",
+  "size": 1320,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 916,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_394"
+    },
+    {
+      "offset": 920,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_398"
+    },
+    {
+      "offset": 952,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3b8"
+    },
+    {
+      "offset": 1020,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3fc"
+    },
+    {
+      "offset": 1036,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_40c"
+    },
+    {
+      "offset": 1220,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_4c4"
+    },
+    {
+      "offset": 1252,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_4e4"
+    },
+    {
+      "offset": 1316,
+      "size": 2,
+      "type": "i16",
+      "name": "unk_524"
+    },
+    {
+      "offset": 1318,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_526"
+    },
+    {
+      "offset": 1319,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_527"
+    }
+  ]
+}

@@ -1,1043 +1,990 @@
-//! `daWmIsland_c`: 15 functions.
+//! `daWmIsland_c`: the floating island that carries a world's map (models
+//! `WS_W1` to `WS_W9`), 15 functions.
 //!
-//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! Start at [`fn_807665a0`] (resource loading) and [`fn_80766f20`] (the
+//! placement pass); the layout is [`DaWmIsland`]
+//! (`layouts/worldmap/daWmIsland_c.json`). The actor derives from
+//! `dBaseActor_c` directly. Its `create` (`0x80765F40`), `execute`
+//! (`0x807660C0`), draw (`0x807661E0`), `doDelete` (`0x80766240`) and
+//! destructor (`0x80765E90`), all in vtable `0x80815BB8`, have no Rust body
+//! yet.
+//!
+//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); helpers shared with it are
+//! `use`d below. Engine callees are named from the symbol map.
 
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DaWmIsland;
 
+/// `daWmIsland_c`'s vtable.
+const VTABLE: u32 = 0x8081_5BB8;
+/// `"WS_W%X"`: the model name, formatted with `island_index + 1`.
+const NAME_FORMAT: usize = 0x8081_5B1C;
+/// `"g3d/model.brres"`.
+const ARCHIVE_PATH: usize = 0x8081_5B28;
+/// The resource archive holding the clips.
+const CLIP_ARCHIVE_NAME: usize = 0x8081_5B38;
+/// `"WS_Select"`, the clip loaded at start.
+const CLIP_SELECT_NAME: usize = 0x8081_5B40;
+/// Table of clip names (`WS_Select`, `WS_Disappear`, `WS_Decide`, `WS_Open9`).
+const CLIP_NAMES: usize = 0x8081_5BA4;
+/// Table of play modes, indexed by `anim_id`.
+const CLIP_PLAY_MODES: usize = 0x807C_EF60;
 
-/// Initialises the `WS` actor: base object, vtable and three animation slots.
+/// `0.0f`.
+const FLOAT_ZERO: usize = 0x807C_EF50;
+/// `1.0f`.
+const FLOAT_ONE: usize = 0x807C_EF54;
+/// `1 / 256`: turns a 16-bit angle into the 256-step unit of `SinFIdx`.
+const FLOAT_ANGLE_TO_FIDX: usize = 0x807C_EF74;
+/// `-1.0f`.
+const FLOAT_MINUS_ONE: usize = 0x807C_EF78;
+/// `2.0f`.
+const FLOAT_TWO: usize = 0x807C_EF7C;
+/// `1000.0f`: the depth added when `draw_in_front` is set.
+const FLOAT_FRONT_Z: usize = 0x807C_EF80;
+
+/// The island that hovers (`WS_W9`, the ninth world) places itself without the
+/// depth ratio.
+const ISLAND_WORLD9: i32 = 8;
+
+/// `yaw_mode` values.
+const YAW_STILL: i32 = 0;
+const YAW_SPIN: i32 = 1;
+const YAW_PLAN_RETURN: i32 = 2;
+const YAW_RETURN: i32 = 3;
+
+/// Formats the island's model name into `name`.
+macro_rules! format_name {
+    ($name:ident, $island:expr) => {
+        abi_call4!(
+            0x802E_16E8, // snprintf
+            $name.as_mut_ptr() as u32,
+            6,
+            crate::platform::rel(NAME_FORMAT),
+            $island + 1
+        );
+    };
+}
+
+/// Opens the model archive named after the island.
+macro_rules! model_archive {
+    ($name:ident) => {
+        crate::platform::GuestLocal::new([abi_call3!(
+            0x800D_F180, // dRes_c::getRes
+            platform::read_u32(0x8042_A038) + 4,
+            $name.as_mut_ptr() as u32,
+            crate::platform::rel(ARCHIVE_PATH)
+        )])
+    };
+}
+
+/// Constructs a world-map island: the engine members.
+///
+/// The three texture and colour animations have their constructors inlined.
 ///
 /// # Original
-/// - Ghidra: `FUN_80765d90` at `0x80765D90` (252 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/80765d90_FUN_80765d90.c`
+/// - `daWmIsland_c::daWmIsland_c` at `0x80765D90` (252 bytes), `d_basesNP`.
 ///
 /// # Arguments
-/// * `actor` - storage for the new actor.
+/// * `actor` - storage for the `0x2D4`-byte actor.
 ///
 /// # Returns
 /// `actor`.
 ///
 /// # Side effects
-/// Calls the `0x8006C6D0` base constructor, installs vtable `0x80815BB8`,
-/// initialises the manager `+0x128`, the animation manager `+0x144`, the
-/// animation object `+0x184` (vtable `0x807E3E98`) and the three `0x34`-byte
-/// animation slots `+0x1BC`, `+0x1E8` and `+0x214`, and clears the bytes
-/// `+0x1C0`, `+0x1C4`, `+0x1E4`, `+0x1EC`, `+0x1F0`, `+0x210`, `+0x218`,
-/// `+0x21C`, `+0x23C`, `+0x240` and `+0x274`.
+/// Calls the `dBaseActor_c` constructor, installs the vtable and constructs the
+/// heap allocator, model and animation members.
 ///
 /// # Safety
 /// `actor` must be writable storage for the object.
 ///
 /// # Confidence
-/// high - every vtable, offset and callee address is literal; only the class
-/// name is `// unknown:`.
+/// high - every vtable, offset and callee address is literal.
 pub unsafe fn fn_80765d90(actor: usize) -> usize {
-    abi_call1!(0x8006_C6D0, actor);
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x8081_5BB8));
-    abi_call1!(0x8006_9020, actor + 0x128);
-    abi_call1!(0x8016_9CD0, actor + 0x144);
-    abi_call1!(0x8016_8D10, actor + 0x184);
+    let island = DaWmIsland::at(actor);
+    abi_call1!(0x8006_C6D0, actor); // dBaseActor_c::dBaseActor_c
+    platform::write_u32(actor + DaWmIsland::OFFSET_VPTR, crate::platform::rel(VTABLE));
+    abi_call1!(0x8006_9020, island.heap_allocator_addr()); // dHeapAllocator_c ctor
+    abi_call1!(0x8016_9CD0, island.model_addr()); // m3d::mdl_c ctor
+    abi_call1!(0x8016_8D10, island.chr_anim_addr()); // m3d::fanm_c ctor
     platform::write_u32(actor + 0x1C0, 0);
-    platform::write_u32(actor + 0x184, crate::platform::rel(0x807E_3E98));
-    platform::write_u32(actor + 0x1BC, 0x8032_95D8);
-    platform::write_u32(actor + 0x1C4, 0);
-    abi_call1!(0x8016_A5E0, actor + 0x1C8);
-    platform::write_u32(actor + 0x1E4, 0);
-    platform::write_u32(actor + 0x1BC, 0x8032_9578);
-    platform::write_u32(actor + 0x1E8, 0x8032_95D8);
-    platform::write_u32(actor + 0x1EC, 0);
-    platform::write_u32(actor + 0x1F0, 0);
-    abi_call1!(0x8016_A5E0, actor + 0x1F4);
-    platform::write_u32(actor + 0x210, 0);
-    platform::write_u32(actor + 0x1E8, 0x8032_9518);
-    platform::write_u32(actor + 0x214, 0x8032_95D8);
-    platform::write_u32(actor + 0x218, 0);
-    platform::write_u32(actor + 0x21C, 0);
-    abi_call1!(0x8016_A5E0, actor + 0x220);
-    platform::write_u32(actor + 0x23C, 0);
-    platform::write_u32(actor + 0x214, 0x8032_9548);
-    platform::write_u32(actor + 0x240, 0);
-    platform::write_u8(actor + 0x274, 0);
+    platform::write_u32(island.chr_anim_addr() as usize, crate::platform::rel(0x807E_3E98));
+    // Each animation: base vtable, cleared members, its mAllocator_c at +0x0C,
+    // then the derived vtable.
+    let tex_srt = island.tex_srt_anim_addr() as usize;
+    platform::write_u32(tex_srt, 0x8032_95D8);
+    platform::write_u32(tex_srt + 0x08, 0);
+    abi_call1!(0x8016_A5E0, tex_srt + 0x0C); // mAllocator_c ctor
+    platform::write_u32(tex_srt + 0x28, 0);
+    platform::write_u32(tex_srt, 0x8032_9578);
+    let mat_clr = island.mat_clr_anim_addr() as usize;
+    platform::write_u32(mat_clr, 0x8032_95D8);
+    platform::write_u32(mat_clr + 0x04, 0);
+    platform::write_u32(mat_clr + 0x08, 0);
+    abi_call1!(0x8016_A5E0, mat_clr + 0x0C);
+    platform::write_u32(mat_clr + 0x28, 0);
+    platform::write_u32(mat_clr, 0x8032_9518);
+    let tex_pat = island.tex_pat_anim_addr() as usize;
+    platform::write_u32(tex_pat, 0x8032_95D8);
+    platform::write_u32(tex_pat + 0x04, 0);
+    platform::write_u32(tex_pat + 0x08, 0);
+    abi_call1!(0x8016_A5E0, tex_pat + 0x0C);
+    platform::write_u32(tex_pat + 0x28, 0);
+    platform::write_u32(tex_pat, 0x8032_9548);
+    island.set_anim_res(0);
+    island.set_unk_274(0);
     actor
 }
 
 
-/// Loads one `WS_W_X` variant into the second animation slot `+0x1BC`.
-///
-/// The pane name is built by formatting `WS_W_X` with `variant + 1`; the file
-/// is opened through `0x800DF180` and the model created with `0x8023A270`
-/// (the three-slot variant used by this class).
+/// Loads the island's texture-scroll (SRT) animation and binds it to the model.
 ///
 /// # Original
-/// - Ghidra: `FUN_80766250` at `0x80766250` (236 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/80766250_FUN_80766250.c`
+/// - `0x80766250` (240 bytes), `d_basesNP`; no community name.
 ///
 /// # Arguments
-/// * `actor` - the `WS` actor; variant word `+0x27C`, spawn copy `+0x128`.
+/// * `actor` - the island actor with its model created.
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Side effects
-/// Stores the file handle in `+0x1BC`, binds the model through `0x80167420`
-/// and `0x80167800`, then sets the frame through `0x80169F80`/`0x80167B40`.
+/// Creates and starts `tex_srt_anim` and attaches it to the model at rate 1.
 ///
 /// # Safety
-/// The `g3d/model.brres` resource must exist and `actor` must be live.
+/// The island's archive must be loaded and `actor` live.
 ///
 /// # Confidence
-/// high - the format string, the two pane tables and the call chain are
-/// literal; the class name is `// unknown:`.
+/// high - the calls are literal and named by the symbol map.
 pub unsafe fn fn_80766250(actor: usize) {
-    let variant = platform::read_i32(actor + 0x27C) as u32;
-    let mut name = crate::platform::GuestLocal::new( [0u8; 16]);
-    abi_call4!(
-        0x802E_16E8,
-        name.as_mut_ptr() as u32,
-        6,
-        crate::platform::rel(0x8081_5B1Cu32),
-        variant + 1
-    );
-    let mut file = crate::platform::GuestLocal::new( [abi_call3!(
-        0x800D_F180,
-        platform::read_u32(0x8042_A038) + 4,
-        name.as_mut_ptr() as u32,
-        crate::platform::rel(0x8081_5B28u32)
-    )]);
-    let model = abi_call2!(
-        0x8023_A270,
+    let island = DaWmIsland::at(actor);
+    let world = island.island_index() as u32;
+    let mut name = crate::platform::GuestLocal::new([0u8; 16]);
+    format_name!(name, world);
+    let mut file = model_archive!(name);
+    let res_anim = abi_call2!(
+        0x8023_A270, // ResFile::GetResAnmTexSrt
         file.as_mut_ptr() as u32,
         name.as_mut_ptr() as u32
     );
-    let mut node = crate::platform::GuestLocal::new( [abi_call1!(0x8016_8400, actor + 0x144)]);
-    let mut slot = crate::platform::GuestLocal::new( [model]);
+    let mut res_mdl = crate::platform::GuestLocal::new([abi_call1!(0x8016_8400, island.model_addr())]);
+    let mut res_holder = crate::platform::GuestLocal::new([res_anim]);
     abi_call6!(
-        0x8016_7420,
-        actor + 0x1BC,
-        node.as_mut_ptr() as u32,
-        slot.as_mut_ptr() as u32,
-        actor + 0x128,
+        0x8016_7420, // m3d::anmTexSrt_c::create
+        island.tex_srt_anim_addr(),
+        res_mdl.as_mut_ptr() as u32,
+        res_holder.as_mut_ptr() as u32,
+        island.heap_allocator_addr(),
         0,
         1
     );
     abi_call5!(
-        0x8016_7800,
-        actor + 0x1BC,
-        actor + 0x144,
-        slot.as_mut_ptr() as u32,
+        0x8016_7800, // m3d::anmTexSrt_c::setAnm
+        island.tex_srt_anim_addr(),
+        island.model_addr(),
+        res_holder.as_mut_ptr() as u32,
         0,
         4
     );
     call_f32_u32x2(
-        0x8016_9F80,
-        platform::read_f32(crate::platform::rel(0x807C_EF54)),
-        (actor + 0x144) as u32,
-        (actor + 0x1BC) as u32,
+        0x8016_9F80, // m3d::mdl_c::setAnm
+        platform::read_f32(crate::platform::rel(FLOAT_ONE)),
+        island.model_addr(),
+        island.tex_srt_anim_addr(),
     );
     call_f32_u32x2(
-        0x8016_7B40,
-        platform::read_f32(crate::platform::rel(0x807C_EF54)),
-        (actor + 0x1BC) as u32,
+        0x8016_7B40, // m3d::anmTexSrt_c::setRate
+        platform::read_f32(crate::platform::rel(FLOAT_ONE)),
+        island.tex_srt_anim_addr(),
         0,
     );
 }
 
-/// Loads one `WS_W_X` variant into the third animation slot `+0x1E8`.
-///
-/// Same recipe as [`fn_80766250`] with the `0x8023A190` model creator and the
-/// `0x80165C30`/`0x80165FD0`/`0x80166310` animation group.
+/// Loads the island's material-colour animation and binds it to the model.
 ///
 /// # Original
-/// - Ghidra: `FUN_80766340` at `0x80766340` (236 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/80766340_FUN_80766340.c`
+/// - `0x80766340` (240 bytes), `d_basesNP`; no community name.
 ///
 /// # Arguments
-/// * `actor` - the `WS` actor.
+/// * `actor` - the island actor with its model created.
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Side effects
-/// Stores the file handle in `+0x1E8` and binds the model and frame.
+/// Creates and starts `mat_clr_anim` and attaches it to the model at rate 1.
 ///
 /// # Safety
-/// The `g3d/model.brres` resource must exist and `actor` must be live.
+/// The island's archive must be loaded and `actor` live.
 ///
 /// # Confidence
-/// high - every callee and both stores are literal.
+/// high - the calls are literal and named by the symbol map.
 pub unsafe fn fn_80766340(actor: usize) {
-    let variant = platform::read_i32(actor + 0x27C) as u32;
-    let mut name = crate::platform::GuestLocal::new( [0u8; 16]);
-    abi_call4!(
-        0x802E_16E8,
-        name.as_mut_ptr() as u32,
-        6,
-        crate::platform::rel(0x8081_5B1Cu32),
-        variant + 1
-    );
-    let mut file = crate::platform::GuestLocal::new( [abi_call3!(
-        0x800D_F180,
-        platform::read_u32(0x8042_A038) + 4,
-        name.as_mut_ptr() as u32,
-        crate::platform::rel(0x8081_5B28u32)
-    )]);
-    let model = abi_call2!(
-        0x8023_A190,
+    let island = DaWmIsland::at(actor);
+    let world = island.island_index() as u32;
+    let mut name = crate::platform::GuestLocal::new([0u8; 16]);
+    format_name!(name, world);
+    let mut file = model_archive!(name);
+    let res_anim = abi_call2!(
+        0x8023_A190, // ResFile::GetResAnmClr
         file.as_mut_ptr() as u32,
         name.as_mut_ptr() as u32
     );
-    let mut node = crate::platform::GuestLocal::new( [abi_call1!(0x8016_8400, actor + 0x144)]);
-    let mut slot = crate::platform::GuestLocal::new( [model]);
+    let mut res_mdl = crate::platform::GuestLocal::new([abi_call1!(0x8016_8400, island.model_addr())]);
+    let mut res_holder = crate::platform::GuestLocal::new([res_anim]);
     abi_call6!(
-        0x8016_5C30,
-        actor + 0x1E8,
-        node.as_mut_ptr() as u32,
-        slot.as_mut_ptr() as u32,
-        actor + 0x128,
+        0x8016_5C30, // m3d::anmMatClr_c::create
+        island.mat_clr_anim_addr(),
+        res_mdl.as_mut_ptr() as u32,
+        res_holder.as_mut_ptr() as u32,
+        island.heap_allocator_addr(),
         0,
         1
     );
     abi_call5!(
-        0x8016_5FD0,
-        actor + 0x1E8,
-        actor + 0x144,
-        slot.as_mut_ptr() as u32,
+        0x8016_5FD0, // m3d::anmMatClr_c::setAnm
+        island.mat_clr_anim_addr(),
+        island.model_addr(),
+        res_holder.as_mut_ptr() as u32,
         0,
         4
     );
     call_f32_u32x2(
-        0x8016_9F80,
-        platform::read_f32(crate::platform::rel(0x807C_EF54)),
-        (actor + 0x144) as u32,
-        (actor + 0x1E8) as u32,
+        0x8016_9F80, // m3d::mdl_c::setAnm
+        platform::read_f32(crate::platform::rel(FLOAT_ONE)),
+        island.model_addr(),
+        island.mat_clr_anim_addr(),
     );
     call_f32_u32x2(
-        0x8016_6310,
-        platform::read_f32(crate::platform::rel(0x807C_EF54)),
-        (actor + 0x1E8) as u32,
+        0x8016_6310, // m3d::anmMatClr_c::setRate
+        platform::read_f32(crate::platform::rel(FLOAT_ONE)),
+        island.mat_clr_anim_addr(),
         0,
     );
 }
 
-/// Loads the fourth `WS_W_X` variant and sets its playback rate.
-///
-/// The model goes into `+0x214` through the `0x80166830` animation group. The
-/// rate is then selected from the current character id (`0x800B4600`), which
-/// the export reconstructs as an integer-to-double conversion.
+/// Loads the island's texture-pattern animation, stopped at the frame for the
+/// console language.
 ///
 /// # Original
-/// - Ghidra: `FUN_80766430` at `0x80766430` (360 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/80766430_FUN_80766430.c`
+/// - `0x80766430` (368 bytes), `d_basesNP`; no community name.
 ///
 /// # Arguments
-/// * `actor` - the `WS` actor.
+/// * `actor` - the island actor with its model created.
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Side effects
-/// Binds the fourth model, stores `+0x214`, and calls `0x80166F10` with
-/// `0x807CEF50`, then `0x80166EF0` with the character rate.
+/// Creates `tex_pat_anim`, attaches it with rate 0 and picks its frame from
+/// `dGameCom::GetLanguage6` (so the pattern holds language-specific art).
 ///
 /// # Safety
-/// The `g3d/model.brres` resource must exist and `actor` must be live.
+/// The island's archive must be loaded and `actor` live.
 ///
 /// # Confidence
-/// medium - the model chain is literal; the character-to-rate table is an
-/// inference from the five compare/branch pairs, and `0x807CEF58` is the
-/// `2^52` bias of the int-to-double sequence.
+/// high - the calls and the language-to-frame table are literal.
 pub unsafe fn fn_80766430(actor: usize) {
-    let variant = platform::read_i32(actor + 0x27C) as u32;
-    let mut name = crate::platform::GuestLocal::new( [0u8; 16]);
-    abi_call4!(
-        0x802E_16E8,
-        name.as_mut_ptr() as u32,
-        6,
-        crate::platform::rel(0x8081_5B1Cu32),
-        variant + 1
-    );
-    let mut file = crate::platform::GuestLocal::new( [abi_call3!(
-        0x800D_F180,
-        platform::read_u32(0x8042_A038) + 4,
-        name.as_mut_ptr() as u32,
-        crate::platform::rel(0x8081_5B28u32)
-    )]);
-    let model = abi_call2!(
-        0x8023_A200,
+    let island = DaWmIsland::at(actor);
+    let world = island.island_index() as u32;
+    let mut name = crate::platform::GuestLocal::new([0u8; 16]);
+    format_name!(name, world);
+    let mut file = model_archive!(name);
+    let res_anim = abi_call2!(
+        0x8023_A200, // ResFile::GetResAnmTexPat
         file.as_mut_ptr() as u32,
         name.as_mut_ptr() as u32
     );
-    let mut node = crate::platform::GuestLocal::new( [abi_call1!(0x8016_8400, actor + 0x144)]);
-    let mut slot = crate::platform::GuestLocal::new( [model]);
+    let mut res_mdl = crate::platform::GuestLocal::new([abi_call1!(0x8016_8400, island.model_addr())]);
+    let mut res_holder = crate::platform::GuestLocal::new([res_anim]);
     abi_call6!(
-        0x8016_6830,
-        actor + 0x214,
-        node.as_mut_ptr() as u32,
-        slot.as_mut_ptr() as u32,
-        actor + 0x128,
+        0x8016_6830, // m3d::anmTexPat_c::create
+        island.tex_pat_anim_addr(),
+        res_mdl.as_mut_ptr() as u32,
+        res_holder.as_mut_ptr() as u32,
+        island.heap_allocator_addr(),
         0,
         1
     );
     abi_call5!(
-        0x8016_6BD0,
-        actor + 0x214,
-        actor + 0x144,
-        slot.as_mut_ptr() as u32,
+        0x8016_6BD0, // m3d::anmTexPat_c::setAnm
+        island.tex_pat_anim_addr(),
+        island.model_addr(),
+        res_holder.as_mut_ptr() as u32,
         0,
         4
     );
     call_f32_u32x2(
-        0x8016_9F80,
-        platform::read_f32(crate::platform::rel(0x807C_EF54)),
-        (actor + 0x144) as u32,
-        (actor + 0x214) as u32,
+        0x8016_9F80, // m3d::mdl_c::setAnm
+        platform::read_f32(crate::platform::rel(FLOAT_ONE)),
+        island.model_addr(),
+        island.tex_pat_anim_addr(),
     );
     call_f32_u32x2(
-        0x8016_6F10,
-        platform::read_f32(crate::platform::rel(0x807C_EF50)),
-        (actor + 0x214) as u32,
+        0x8016_6F10, // m3d::anmTexPat_c::setRate
+        platform::read_f32(crate::platform::rel(FLOAT_ZERO)),
+        island.tex_pat_anim_addr(),
         0,
     );
 
-    // inferred: 0x800B4600 returns the active character id; the five compares
-    // map it onto the animation rate 1x..8x.
-    let character = call0_ret(0x800B_4600) as u8;
-    let rate = match character {
+    let language = call0_ret(0x800B_4600) as u8; // dGameCom::GetLanguage6
+    let frame = match language {
         3 => 2f32,
         2 => 7f32,
         5 => 8f32,
         4 => 3f32,
         _ => 1f32,
     };
-    call_f32_u32x2(0x8016_6EF0, rate, (actor + 0x214) as u32, 0);
+    call_f32_u32x2(0x8016_6EF0, frame, island.tex_pat_anim_addr(), 0); // setFrame
 }
 
-/// Loads the `WS_Select` base model and dispatches the variant models.
+/// Loads the island's model, its select clip and the animations that world has.
 ///
 /// # Original
-/// - Ghidra: `FUN_807665a0` at `0x807665A0` (532 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/807665a0_FUN_807665a0.c`
+/// - `0x807665A0` (536 bytes), `d_basesNP`; no community name.
 ///
 /// # Arguments
-/// * `actor` - the `WS` actor; variant word `+0x27C`, spawn copy `+0x128`.
+/// * `actor` - the island actor, with `island_index` set.
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Side effects
-/// Resets the spawn copy, loads `WS_W_X`, binds it plus the `WS_Select` pane at
-/// `+0x240` into the animation object `+0x184`, then runs the variant loaders
-/// [`fn_80766250`], [`fn_80766340`] and [`fn_80766430`], enables
-/// `0x800B3F50` and releases the manager `+0x128`.
+/// Creates the frame heap, the model and `chr_anim`, then the texture-pattern
+/// animation (every world), the SRT animation (worlds 2, 6, 7 and 9) and the
+/// colour animation (world 8), and shrinks the heap.
 ///
 /// # Safety
-/// Both resources must exist and `actor` must be live.
+/// `actor` must be live and the resources must exist.
 ///
 /// # Confidence
-/// high - the switch over `+0x27C` and every callee are literal.
+/// high - the calls and the dispatch are literal.
 pub unsafe fn fn_807665a0(actor: usize) {
+    let island = DaWmIsland::at(actor);
+    let allocator = island.heap_allocator_addr();
+    // dHeapAllocator_c::createFrmHeap(-1, game heap, 0, 0x20)
     abi_call5!(
         0x8006_90C0,
-        actor + 0x128,
+        allocator,
         0xFFFF_FFFF,
         platform::read_u32(0x8037_7C48),
         0,
         0x20
     );
-    let variant = platform::read_i32(actor + 0x27C) as u32;
-    let mut name = crate::platform::GuestLocal::new( [0u8; 24]);
-    abi_call4!(
-        0x802E_16E8,
-        name.as_mut_ptr() as u32,
-        6,
-        crate::platform::rel(0x8081_5B1Cu32),
-        variant + 1
-    );
-    let mut file = crate::platform::GuestLocal::new( [abi_call3!(
-        0x800D_F180,
-        platform::read_u32(0x8042_A038) + 4,
-        name.as_mut_ptr() as u32,
-        crate::platform::rel(0x8081_5B28u32)
-    )]);
-    let model = abi_call2!(
-        0x8023_9E30,
+    let world = island.island_index() as u32;
+    let mut name = crate::platform::GuestLocal::new([0u8; 24]);
+    format_name!(name, world);
+    let mut file = model_archive!(name);
+    let res_mdl = abi_call2!(
+        0x8023_9E30, // ResFile::GetResMdl
         file.as_mut_ptr() as u32,
         name.as_mut_ptr() as u32
     );
-    let mut model_slot = crate::platform::GuestLocal::new( [model]);
+    let mut model_slot = crate::platform::GuestLocal::new([res_mdl]);
     abi_call6!(
-        0x8016_9D90,
-        actor + 0x144,
+        0x8016_9D90, // m3d::mdl_c::create
+        island.model_addr(),
         model_slot.as_mut_ptr() as u32,
-        actor + 0x128,
+        allocator,
         0x32F,
         1,
         0
     );
 
-    let pane_file = abi_call3!(
-        0x800D_F180,
+    let clip_file = abi_call3!(
+        0x800D_F180, // dRes_c::getRes
         platform::read_u32(0x8042_A038) + 4,
-        crate::platform::rel(0x8081_5B38u32),
-        crate::platform::rel(0x8081_5B28u32)
+        crate::platform::rel(CLIP_ARCHIVE_NAME),
+        crate::platform::rel(ARCHIVE_PATH)
     );
-    platform::write_u32(actor + 0x240, pane_file);
-    let pane = abi_call2!(0x8023_A0B0, actor + 0x240, crate::platform::rel(0x8081_5B40u32));
-    let mut model_holder = crate::platform::GuestLocal::new( [model]);
-    let mut pane_holder = crate::platform::GuestLocal::new( [pane]);
+    island.set_anim_res(clip_file);
+    let clip = abi_call2!(
+        0x8023_A0B0, // ResFile::GetResAnmChr
+        actor + DaWmIsland::OFFSET_ANIM_RES,
+        crate::platform::rel(CLIP_SELECT_NAME)
+    );
+    let mut model_holder = crate::platform::GuestLocal::new([res_mdl]);
+    let mut clip_holder = crate::platform::GuestLocal::new([clip]);
     abi_call5!(
-        0x8016_50D0,
-        actor + 0x184,
+        0x8016_50D0, // m3d::anmChr_c::create
+        island.chr_anim_addr(),
         model_holder.as_mut_ptr() as u32,
-        pane_holder.as_mut_ptr() as u32,
-        actor + 0x128,
+        clip_holder.as_mut_ptr() as u32,
+        allocator,
         0
     );
     abi_call4!(
-        0x8016_51F0,
-        actor + 0x184,
-        actor + 0x144,
-        pane_holder.as_mut_ptr() as u32,
+        0x8016_51F0, // m3d::anmChr_c::setAnm
+        island.chr_anim_addr(),
+        island.model_addr(),
+        clip_holder.as_mut_ptr() as u32,
         0
     );
     call_f32_u32x2(
-        0x8016_9F80,
-        platform::read_f32(crate::platform::rel(0x807C_EF54)),
-        (actor + 0x144) as u32,
-        (actor + 0x184) as u32,
+        0x8016_9F80, // m3d::mdl_c::setAnm
+        platform::read_f32(crate::platform::rel(FLOAT_ONE)),
+        island.model_addr(),
+        island.chr_anim_addr(),
     );
     call_f32_u32x2(
-        0x8016_80E0,
-        platform::read_f32(crate::platform::rel(0x807C_EF54)),
-        (actor + 0x184) as u32,
+        0x8016_80E0, // m3d::banm_c::setRate
+        platform::read_f32(crate::platform::rel(FLOAT_ONE)),
+        island.chr_anim_addr(),
         0,
     );
 
-    match variant {
-        0 => crate::platform::in_frame(crate::platform::rel(0x8076_6430u32), || fn_80766430(actor)),
-        1 => {
-            crate::platform::in_frame(crate::platform::rel(0x8076_6250u32), || fn_80766250(actor));
-            crate::platform::in_frame(crate::platform::rel(0x8076_6430u32), || fn_80766430(actor));
-        }
-        2 | 3 | 4 => crate::platform::in_frame(crate::platform::rel(0x8076_6430u32), || fn_80766430(actor)),
-        5 | 6 => {
-            crate::platform::in_frame(crate::platform::rel(0x8076_6250u32), || fn_80766250(actor));
-            crate::platform::in_frame(crate::platform::rel(0x8076_6430u32), || fn_80766430(actor));
+    let tex_pat = || crate::platform::in_frame(crate::platform::rel(0x8076_6430u32), || fn_80766430(actor));
+    let tex_srt = || crate::platform::in_frame(crate::platform::rel(0x8076_6250u32), || fn_80766250(actor));
+    let mat_clr = || crate::platform::in_frame(crate::platform::rel(0x8076_6340u32), || fn_80766340(actor));
+    match world {
+        0 | 2 | 3 | 4 => tex_pat(),
+        1 | 5 | 6 | 8 => {
+            tex_srt();
+            tex_pat();
         }
         7 => {
-            crate::platform::in_frame(crate::platform::rel(0x8076_6340u32), || fn_80766340(actor));
-            crate::platform::in_frame(crate::platform::rel(0x8076_6430u32), || fn_80766430(actor));
-        }
-        8 => {
-            crate::platform::in_frame(crate::platform::rel(0x8076_6250u32), || fn_80766250(actor));
-            crate::platform::in_frame(crate::platform::rel(0x8076_6430u32), || fn_80766430(actor));
+            mat_clr();
+            tex_pat();
         }
         _ => {}
     }
 
-    abi_call2!(0x800B_3F50, actor + 0x144, 1);
-    abi_call1!(0x8006_90E0, actor + 0x128);
+    abi_call2!(0x800B_3F50, island.model_addr(), 1); // dGameCom::SetSoftLight_Map
+    abi_call1!(0x8006_90E0, allocator); // adjustFrmHeap
 }
 
-/// Selects the `WS_Select` pane for the pending variant index.
-///
-/// When `+0x26C` differs from the latched `+0x268`, the pane table
-/// `0x80815BA4` is indexed and the clip table `0x807CEF60` selects the frame
-/// set. Index `0` stops the pane instead and selects state `2`.
+/// Switches to the requested clip if it is not already playing, and sets how
+/// the island turns while it plays.
 ///
 /// # Original
-/// - Ghidra: `FUN_807667c0` at `0x807667C0` (240 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/807667c0_FUN_807667c0.c`
+/// - `0x807667C0` (240 bytes), `d_basesNP`; no community name.
 ///
 /// # Arguments
-/// * `actor` - the `WS` actor.
+/// * `actor` - the island actor.
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Side effects
-/// Writes `+0x268`, `+0x270` and rebinds the `+0x184` animation object.
+/// Copies `anim_request` into `anim_id`. Clip 0 only rewinds the current clip
+/// and starts turning the island back (`yaw_mode` 2). Other clips are loaded
+/// and played; clip 4 stops the turning and freezes the clip, the rest spin.
 ///
 /// # Safety
-/// `actor` and the `+0x240` model must be live.
+/// `actor` must be live with its resources loaded.
 ///
 /// # Confidence
-/// medium - the tables and stores are literal; the meaning of `+0x270` is
-/// inferred from its use in [`fn_80766df0`].
+/// high - every load, store and call is literal.
 pub unsafe fn fn_807667c0(actor: usize) {
-    let target = platform::read_i32(actor + 0x26C);
-    if platform::read_i32(actor + 0x268) == target {
+    let island = DaWmIsland::at(actor);
+    let request = island.anim_request();
+    if island.anim_id() == request {
         return;
     }
-    platform::write_i32(actor + 0x268, target);
-    if target == 0 {
-        call_f32_u32(0x8016_8FE0, platform::read_f32(crate::platform::rel(0x807C_EF50)), (actor + 0x184) as u32);
-        platform::write_u32(actor + 0x270, 2);
+    island.set_anim_id(request);
+    if request == 0 {
+        call_f32_u32(
+            0x8016_8FE0, // m3d::fanm_c::setFrame
+            platform::read_f32(crate::platform::rel(FLOAT_ZERO)),
+            island.chr_anim_addr(),
+        );
+        island.set_yaw_mode(YAW_PLAN_RETURN);
         return;
     }
 
-    let pane = abi_call2!(
-        0x8023_A0B0,
-        actor + 0x240,
-        platform::read_u32(crate::platform::rel(0x8081_5BA4) + (target as usize) * 4)
+    let clip = abi_call2!(
+        0x8023_A0B0, // ResFile::GetResAnmChr
+        actor + DaWmIsland::OFFSET_ANIM_RES,
+        platform::read_u32(crate::platform::rel(CLIP_NAMES) + (request as usize) * 4)
     );
-    let mut pane_slot = crate::platform::GuestLocal::new( [pane]);
+    let mut clip_slot = crate::platform::GuestLocal::new([clip]);
     abi_call4!(
-        0x8016_51F0,
-        actor + 0x184,
-        actor + 0x144,
-        pane_slot.as_mut_ptr() as u32,
-        platform::read_u32(crate::platform::rel(0x807C_EF60) + platform::read_i32(actor + 0x268) as usize * 4)
+        0x8016_51F0, // m3d::anmChr_c::setAnm
+        island.chr_anim_addr(),
+        island.model_addr(),
+        clip_slot.as_mut_ptr() as u32,
+        platform::read_u32(crate::platform::rel(CLIP_PLAY_MODES) + island.anim_id() as usize * 4)
     );
     call_f32_u32x2(
-        0x8016_9F80,
-        platform::read_f32(crate::platform::rel(0x807C_EF54)),
-        (actor + 0x144) as u32,
-        (actor + 0x184) as u32,
+        0x8016_9F80, // m3d::mdl_c::setAnm
+        platform::read_f32(crate::platform::rel(FLOAT_ONE)),
+        island.model_addr(),
+        island.chr_anim_addr(),
     );
-    if platform::read_i32(actor + 0x268) == 4 {
-        call_f32_u32(0x8016_80E0, platform::read_f32(crate::platform::rel(0x807C_EF50)), (actor + 0x184) as u32);
-        platform::write_u32(actor + 0x270, 0);
+    if island.anim_id() == 4 {
+        call_f32_u32(
+            0x8016_80E0, // m3d::banm_c::setRate
+            platform::read_f32(crate::platform::rel(FLOAT_ZERO)),
+            island.chr_anim_addr(),
+        );
+        island.set_yaw_mode(YAW_STILL);
     } else {
-        call_f32_u32(0x8016_80E0, platform::read_f32(crate::platform::rel(0x807C_EF54)), (actor + 0x184) as u32);
-        platform::write_u32(actor + 0x270, 1);
+        call_f32_u32(
+            0x8016_80E0,
+            platform::read_f32(crate::platform::rel(FLOAT_ONE)),
+            island.chr_anim_addr(),
+        );
+        island.set_yaw_mode(YAW_SPIN);
     }
 }
 
-/// Re-applies the pending colour record to every material of the `WS` model.
-///
-/// The body runs only when `+0x284` differs from the latched `+0x280`; it then
-/// walks the `0x8023B8C0` material count and, for each entry, matches the
-/// `0x802F8FF0` type token before handing the handle to `0x8023D170`.
+/// Applies a newly requested fog index to every material of the island model.
 ///
 /// # Original
-/// - Ghidra: `FUN_807668b0` at `0x807668B0` (256 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/807668b0_FUN_807668b0.c`
-/// - Removed: the modelled `_savegpr_27` prologue call (`0x802DCD74`) and the
-///   `_restgpr_27` epilogue call (`0x802DCDC0`). The prologue `bl` returns no
-///   value; `mr r27,r3` right after it is the actor, and the epilogue `bl`
-///   passes nothing (`void` routine).
+/// - `0x807668B0` (256 bytes), `d_basesNP`; no community name.
 ///
 /// # Arguments
-/// - `actor`: the `WS` model owner, incoming `r3`.
+/// * `actor` - the island actor.
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Side effects
-/// Writes `+0x280` and calls the material-handle setters.
+/// When `fog_index_request` differs from `fog_index`, stores it and writes it
+/// into each material's `ResMatMisc` through a `CopiedMatAccess`.
 ///
 /// # Safety
-/// `actor` must be live with a `+0x144` model.
+/// `actor` must be live with its model created.
 ///
 /// # Confidence
-/// medium - the loop, the type token and the calls are literal; the roles of
-/// `+0x280`/`+0x284` are inferred from the latch pattern.
+/// medium - `0x8023D170` is unnamed; it is taken to be `SetFogIdx` because
+/// the guard above it calls `GetFogIdx`.
 pub unsafe fn fn_807668b0(actor: usize) {
-    if platform::read_i32(actor + 0x280) != platform::read_i32(actor + 0x284) {
-        platform::write_i32(actor + 0x280, platform::read_i32(actor + 0x284));
-        let mut holder = crate::platform::GuestLocal::new( [abi_call1!(0x8016_8400, actor + 0x144)]);
-        let count = abi_call1!(0x8023_B8C0, holder.as_mut_ptr() as u32);
-        let mut index = 0u32;
-        while index < count {
-            let node = platform::read_u32(actor + 0x148) as usize;
-            let mut material = 0usize;
-            if node != 0 {
-                let mut token = crate::platform::GuestLocal::new( [0x802F_8FF0u32]);
-                if vmethod1(node, 8, token.as_mut_ptr() as u32) != 0 {
-                    material = node;
-                }
+    let island = DaWmIsland::at(actor);
+    if island.fog_index() == island.fog_index_request() {
+        return;
+    }
+    island.set_fog_index(island.fog_index_request());
+    let mut res_mdl = crate::platform::GuestLocal::new([abi_call1!(0x8016_8400, island.model_addr())]);
+    let count = abi_call1!(0x8023_B8C0, res_mdl.as_mut_ptr() as u32); // GetResMatNumEntries
+    let mut index = 0u32;
+    while index < count {
+        // The model's scene object (`mdl_c + 4`), used only if it is a ScnMdl.
+        let scene_object = platform::read_u32(island.model_addr() as usize + 4) as usize;
+        let mut scene_model = 0usize;
+        if scene_object != 0 {
+            // ScnMdl's type object; vtable +8 is `IsDerivedFrom`.
+            let mut type_object = crate::platform::GuestLocal::new([0x802F_8FF0u32]);
+            if vmethod1(scene_object, 8, type_object.as_mut_ptr() as u32) != 0 {
+                scene_model = scene_object;
             }
-            // 0x8025C660 fills a 76-byte iterator over the bound object.
-            let mut iterator = crate::platform::GuestLocal::new( [0u32; 19]);
-            abi_call3!(
-                0x8025_C660,
-                iterator.as_mut_ptr() as u32,
-                material as u32,
-                index
-            );
-            let mut handle = crate::platform::GuestLocal::new( [abi_call2!(
-                0x8025_C510,
-                iterator.as_mut_ptr() as u32,
-                0
-            )]);
-            if handle[0] != 0 && abi_call1!(0x8023_D190, handle.as_mut_ptr() as u32) != 0xFFFF_FFFF {
-                abi_call2!(
-                    0x8023_D170,
-                    handle.as_mut_ptr() as u32,
-                    platform::read_i32(actor + 0x280) as u32
-                );
-            }
-            index += 1;
         }
+        // 0x8025C660 fills a 76-byte CopiedMatAccess for material `index`.
+        let mut access = crate::platform::GuestLocal::new([0u32; 19]);
+        abi_call3!(0x8025_C660, access.as_mut_ptr() as u32, scene_model as u32, index);
+        let mut misc = crate::platform::GuestLocal::new([abi_call2!(
+            0x8025_C510, // CopiedMatAccess::GetResMatMisc
+            access.as_mut_ptr() as u32,
+            0
+        )]);
+        if misc[0] != 0 && abi_call1!(0x8023_D190, misc.as_mut_ptr() as u32) != 0xFFFF_FFFF {
+            // ResMatMisc::GetFogIdx returned a set index: replace it.
+            abi_call2!(0x8023_D170, misc.as_mut_ptr() as u32, island.fog_index() as u32);
+        }
+        index += 1;
     }
 }
 
-/// Builds the rotated horizontal offset vector `(scale*a, 0, scale*b)`.
-///
-/// The two helpers `0x80237BD0` and `0x80237C40` are the sine/cosine pair used
-/// throughout this actor family; the angle is a degree halfword scaled by
-/// `0x807CEF74` (the degree-to-radian constant).
+/// The horizontal circle offset: `(scale * sin, 0, scale * cos)`.
 ///
 /// # Original
-/// - Ghidra: `FUN_807669b0` at `0x807669B0` (180 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/807669b0_FUN_807669b0.c`
+/// - `0x807669B0` (192 bytes), `d_basesNP`; no community name.
 ///
 /// # Arguments
-/// * `scale` - radius in world units.
-/// * `out` - receives three `f32` words.
-/// * `angle` - degree halfword; see [`fn_80766f20`] for the two call sites.
+/// * `scale` - the radius.
+/// * `_actor` - unused.
+/// * `out` - three `f32`s to write.
+/// * `angle` - 16-bit angle; the listing converts it unsigned.
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Side effects
-/// Writes `out[0..3]`; the middle word is the constant at `0x807CEF50` (zero).
+/// Writes `out[0..3]`.
 ///
 /// # Safety
-/// `out` must hold three floats.
+/// `out` must hold 12 writable bytes.
 ///
 /// # Confidence
-/// medium - the stores and the degree constant are literal; which of
-/// `0x80237BD0`/`0x80237C40` is sine is `// inferred:` from the axis they feed.
+/// high - the two math calls and three stores are literal.
 pub unsafe fn fn_807669b0(scale: f32, _actor: usize, out: usize, angle: i16) {
-    // `sth` then `psq_l ..,1,3`: the angle is widened unsigned.
-    let radians = platform::read_f32(crate::platform::rel(0x807C_EF74)) * angle as u16 as f32;
-    // inferred: 0x80237BD0 is the sine helper (it feeds the x axis here).
-    let a = f32_of_f32(0x8023_7BD0, radians);
-    // inferred: 0x80237C40 is the cosine helper (it feeds the z axis here).
-    let b = f32_of_f32(0x8023_7C40, radians);
-    platform::write_f32(out, scale * a);
-    platform::write_f32(out + 4, platform::read_f32(crate::platform::rel(0x807C_EF50)));
-    platform::write_f32(out + 8, scale * b);
+    let angle_index = platform::read_f32(crate::platform::rel(FLOAT_ANGLE_TO_FIDX)) * angle as u16 as f32;
+    let sine = f32_of_f32(0x8023_7BD0, angle_index); // SinFIdx
+    let cosine = f32_of_f32(0x8023_7C40, angle_index); // CosFIdx
+    platform::write_f32(out, scale * sine);
+    platform::write_f32(out + 4, platform::read_f32(crate::platform::rel(FLOAT_ZERO)));
+    platform::write_f32(out + 8, scale * cosine);
 }
 
-/// Builds the rotated vertical offset vector `(0, k*scale*a, scale*b)`.
-///
-/// Same helpers as [`fn_807669b0`], but the first component is zero and the
-/// vertical component is additionally weighted by `0x807CEF78`.
+/// The vertical circle offset: `(0, -scale * sin, scale * cos)`.
 ///
 /// # Original
-/// - Ghidra: `FUN_80766a70` at `0x80766A70` (188 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/80766a70_FUN_80766a70.c`
+/// - `0x80766A70` (192 bytes), `d_basesNP`; no community name.
 ///
 /// # Arguments
-/// * `scale` - radius in world units.
-/// * `out` - receives three `f32` words.
-/// * `angle` - degree halfword.
+/// As [`fn_807669b0`].
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Side effects
-/// Writes `out[0..3]`; the first word is the constant at `0x807CEF50` (zero).
+/// Writes `out[0..3]`.
 ///
 /// # Safety
-/// `out` must hold three floats.
+/// `out` must hold 12 writable bytes.
 ///
 /// # Confidence
-/// medium - as [`fn_807669b0`]; the vertical weight `0x807CEF78` is literal.
+/// high - the two math calls and three stores are literal.
 pub unsafe fn fn_80766a70(scale: f32, _actor: usize, out: usize, angle: i16) {
-    // `sth` then `psq_l ..,1,3`: the angle is widened unsigned.
-    let radians = platform::read_f32(crate::platform::rel(0x807C_EF74)) * angle as u16 as f32;
-    let a = f32_of_f32(0x8023_7BD0, radians);
-    let b = f32_of_f32(0x8023_7C40, radians);
-    platform::write_f32(out, platform::read_f32(crate::platform::rel(0x807C_EF50)));
-    platform::write_f32(out + 4, platform::read_f32(crate::platform::rel(0x807C_EF78)) * (scale * a));
-    platform::write_f32(out + 8, scale * b);
+    let angle_index = platform::read_f32(crate::platform::rel(FLOAT_ANGLE_TO_FIDX)) * angle as u16 as f32;
+    let sine = f32_of_f32(0x8023_7BD0, angle_index); // SinFIdx
+    let cosine = f32_of_f32(0x8023_7C40, angle_index); // CosFIdx
+    platform::write_f32(out, platform::read_f32(crate::platform::rel(FLOAT_ZERO)));
+    platform::write_f32(out + 4, platform::read_f32(crate::platform::rel(FLOAT_MINUS_ONE)) * (scale * sine));
+    platform::write_f32(out + 8, scale * cosine);
 }
 
-/// Blends the `+0x28C` target into the `+0x290`/`+0x294`/`+0x298` corner.
-///
-/// This is a plain linear interpolation: the fraction
-/// `(target - anchor) / (0x807CEF7C * span)` scales the `anchor + span` corner.
+/// The model's scale factor from its depth: a line through `unk_290` with
+/// slope set by `unk_28c`, `unk_294` and `unk_298`.
 ///
 /// # Original
-/// - Ghidra: `FUN_80766b30` at `0x80766B30` (52 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/80766b30_FUN_80766b30.c`
+/// - `0x80766B30` (64 bytes), `d_basesNP`; no community name.
 ///
 /// # Arguments
-/// * `actor` - the `WS` actor.
+/// * `actor` - the island actor.
 ///
 /// # Returns
-/// The blended height value.
+/// `unk_290 + (unk_298 + unk_294) * (unk_28c - unk_290) / (2.0 * unk_298)`.
+///
+/// # Side effects
+/// None.
 ///
 /// # Safety
 /// `actor` must be live.
 ///
 /// # Confidence
-/// high - the four loads, the divide and the two adds are literal; the return
-/// is single precision even though Ghidra prints `double`.
+/// high - five loads and the arithmetic are literal.
 pub unsafe fn fn_80766b30(actor: usize) -> f32 {
-    let anchor = platform::read_f32(actor + 0x290);
-    let span = platform::read_f32(actor + 0x298);
-    let corner = platform::read_f32(actor + 0x294);
-    let target = platform::read_f32(actor + 0x28C);
-    anchor + (span + corner) * ((target - anchor) / (platform::read_f32(crate::platform::rel(0x807C_EF7C)) * span))
+    let island = DaWmIsland::at(actor);
+    let at_start = island.unk_290();
+    let half_span = island.unk_298();
+    let depth = island.unk_294();
+    let at_end = island.unk_28c();
+    at_start + (half_span + depth) * ((at_end - at_start) / (platform::read_f32(crate::platform::rel(FLOAT_TWO)) * half_span))
 }
 
-/// Returns the normalised height for the current run angle.
-///
-/// `(height - scale*sin(angle)) / height`, with the angle taken from the
-/// `+0x2C8` halfword.
+/// How much to shrink the x offset for the current bob angle:
+/// `(unk_29c - scale * sin(bob_angle)) / unk_29c`.
 ///
 /// # Original
-/// - Ghidra: `FUN_80766b70` at `0x80766B70` (108 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/80766b70_FUN_80766b70.c`
+/// - `0x80766B70` (112 bytes), `d_basesNP`; no community name.
 ///
 /// # Arguments
-/// * `scale` - the offset magnitude handed in by [`fn_80766f20`].
-/// * `actor` - the `WS` actor.
+/// * `scale` - the height being bobbed.
+/// * `actor` - the island actor.
 ///
 /// # Returns
-/// The ratio used to place the model along its run.
+/// The ratio.
+///
+/// # Side effects
+/// None.
 ///
 /// # Safety
-/// `actor` must be live and `+0x29C` must be non-zero.
+/// `actor` must be live.
 ///
 /// # Confidence
-/// medium - the arithmetic is literal; the sine identity of `0x80237BD0` and
-/// the `+0x29C` role as the travelled distance are `// inferred:`.
+/// high - the loads, the call and the arithmetic are literal.
 pub unsafe fn fn_80766b70(scale: f32, actor: usize) -> f32 {
-    let angle = platform::read_u16(actor + 0x2C8) as i16;
-    // `sth` then `psq_l ..,1,3`: the angle is widened unsigned.
-    let radians = platform::read_f32(crate::platform::rel(0x807C_EF74)) * angle as u16 as f32;
-    let lift = f32_of_f32(0x8023_7BD0, radians);
-    let height = platform::read_f32(actor + 0x29C);
-    (height - scale * lift) / height
+    let island = DaWmIsland::at(actor);
+    let angle = island.bob_angle();
+    let angle_index = platform::read_f32(crate::platform::rel(FLOAT_ANGLE_TO_FIDX)) * angle as u16 as f32;
+    let sine = f32_of_f32(0x8023_7BD0, angle_index); // SinFIdx
+    let height = island.unk_29c();
+    (height - scale * sine) / height
 }
 
-/// Saves the currently playing animation frames.
-///
-/// Variants `1`, `5`, `6` and `8` park the `+0x1BC` clip frame in `+0x2B8`,
-/// variant `7` parks the `+0x1E8` clip frame in `+0x2BC`, and the `+0x184`
-/// pane frame is always parked in `+0x2B4`.
+/// Freezes the island's animations, remembering their rates.
 ///
 /// # Original
-/// - Ghidra: `FUN_80766be0` at `0x80766BE0` (312 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/80766be0_FUN_80766be0.c`
+/// - `0x80766BE0` (320 bytes), `d_basesNP`; no community name.
 ///
 /// # Arguments
-/// * `actor` - the `WS` actor.
+/// * `actor` - the island actor.
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Side effects
-/// Writes `+0x2B8`, `+0x2BC` and `+0x2B4` and rewinds each clip to frame zero.
+/// Saves and zeroes the rate of the SRT animation (worlds 2, 6, 7, 9) or the
+/// colour animation (world 8), and of `chr_anim`.
 ///
 /// # Safety
-/// `actor` and its animation objects must be live.
+/// `actor` must be live with those animations created.
 ///
 /// # Confidence
-/// medium - every branch is literal; the frame getters are identified by their
-/// matching setters in [`fn_80766d20`].
+/// high - the dispatch and the calls are literal.
 pub unsafe fn fn_80766be0(actor: usize) {
-    let variant = platform::read_i32(actor + 0x27C);
-    match variant {
+    let island = DaWmIsland::at(actor);
+    match island.island_index() {
         1 | 5 | 6 | 8 => {
-            let frame = call_u32x2_f32(0x8016_7B30, (actor + 0x1BC) as u32, 0);
-            platform::write_f32(actor + 0x2B8, frame);
+            let rate = call_u32x2_f32(0x8016_7B30, island.tex_srt_anim_addr(), 0); // getRate
+            island.set_saved_tex_srt_rate(rate);
             call_f32_u32x2(
-                0x8016_7B40,
-                platform::read_f32(crate::platform::rel(0x807C_EF50)),
-                (actor + 0x1BC) as u32,
+                0x8016_7B40, // setRate
+                platform::read_f32(crate::platform::rel(FLOAT_ZERO)),
+                island.tex_srt_anim_addr(),
                 0,
             );
         }
         7 => {
-            let frame = call_u32x2_f32(0x8016_6300, (actor + 0x1E8) as u32, 0);
-            platform::write_f32(actor + 0x2BC, frame);
+            let rate = call_u32x2_f32(0x8016_6300, island.mat_clr_anim_addr(), 0); // getRate
+            island.set_saved_mat_clr_rate(rate);
             call_f32_u32x2(
-                0x8016_6310,
-                platform::read_f32(crate::platform::rel(0x807C_EF50)),
-                (actor + 0x1E8) as u32,
+                0x8016_6310, // setRate
+                platform::read_f32(crate::platform::rel(FLOAT_ZERO)),
+                island.mat_clr_anim_addr(),
                 0,
             );
         }
         _ => {}
     }
-    let frame = call_f32_1(0x8016_80C0, (actor + 0x184) as u32);
-    platform::write_f32(actor + 0x2B4, frame);
+    let rate = call_f32_1(0x8016_80C0, island.chr_anim_addr()); // banm_c::getRate
+    island.set_saved_chr_rate(rate);
     call_f32_u32x2(
-        0x8016_80E0,
-        platform::read_f32(crate::platform::rel(0x807C_EF50)),
-        (actor + 0x184) as u32,
+        0x8016_80E0, // banm_c::setRate
+        platform::read_f32(crate::platform::rel(FLOAT_ZERO)),
+        island.chr_anim_addr(),
         0,
     );
 }
 
-/// Restores the animation frames saved by [`fn_80766be0`].
+/// Restores the animation rates saved by [`fn_80766be0`].
 ///
 /// # Original
-/// - Ghidra: `FUN_80766d20` at `0x80766D20` (196 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/80766d20_FUN_80766d20.c`
+/// - `0x80766D20` (208 bytes), `d_basesNP`; no community name.
 ///
 /// # Arguments
-/// * `actor` - the `WS` actor.
+/// * `actor` - the island actor.
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Side effects
-/// Re-seeks the `+0x1BC`/`+0x1E8` clip and the `+0x184` pane to the parked
-/// frames.
+/// Sets the rate of the same animations as [`fn_80766be0`] stopped.
 ///
 /// # Safety
-/// `actor` and its animation objects must be live.
+/// `actor` must be live with those animations created.
 ///
 /// # Confidence
-/// high - the four setters and their frame sources are literal.
+/// high - the dispatch and the calls are literal.
 pub unsafe fn fn_80766d20(actor: usize) {
-    let variant = platform::read_i32(actor + 0x27C);
-    match variant {
+    let island = DaWmIsland::at(actor);
+    match island.island_index() {
         1 | 5 | 6 | 8 => {
-            call_f32_u32x2(
-                0x8016_7B40,
-                platform::read_f32(actor + 0x2B8),
-                (actor + 0x1BC) as u32,
-                0,
-            );
+            call_f32_u32x2(0x8016_7B40, island.saved_tex_srt_rate(), island.tex_srt_anim_addr(), 0);
         }
         7 => {
-            call_f32_u32x2(
-                0x8016_6310,
-                platform::read_f32(actor + 0x2BC),
-                (actor + 0x1E8) as u32,
-                0,
-            );
+            call_f32_u32x2(0x8016_6310, island.saved_mat_clr_rate(), island.mat_clr_anim_addr(), 0);
         }
         _ => {}
     }
-    call_f32_u32x2(
-        0x8016_80E0,
-        platform::read_f32(actor + 0x2B4),
-        (actor + 0x184) as u32,
-        0,
-    );
+    call_f32_u32x2(0x8016_80E0, island.saved_chr_rate(), island.chr_anim_addr(), 0);
 }
 
-/// Per-frame driver: freezes the animation while the global gate is set and
-/// otherwise steps the `+0x270` rotation state.
-///
-/// `0x80600510` returns `1` when both `0x8042A2DC` and `0x8042A2DD` are
-/// non-zero. While it is set the frames are parked once; when it clears they
-/// are restored once. In the running branch the state drives the `+0x102`
-/// yaw: state `1` adds `+0x2CA`, state `2` computes the per-frame step
-/// `-(yaw / +0x2D0)` and switches to state `3`, and state `3` walks that step
-/// back to zero.
+/// Once per frame: freezes or thaws the animations with the global gate, and
+/// turns the island according to `yaw_mode`.
 ///
 /// # Original
-/// - Ghidra: `FUN_80766df0` at `0x80766DF0` (300 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/80766df0_FUN_80766df0.c`
+/// - `0x80766DF0` (304 bytes), `d_basesNP`; no community name.
 ///
 /// # Arguments
-/// * `actor` - the `WS` actor.
+/// * `actor` - the island actor.
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Side effects
-/// Writes `+0x270`, `+0x2CC`, `+0x278` and the yaw halfword `+0x102`.
+/// While `0x80600510` (role unknown) returns non-zero the animations stay
+/// frozen. Otherwise updates `yaw_mode`, `yaw_return_step` and the yaw.
 ///
 /// # Safety
-/// `actor` must be live and `+0x2D0` must be non-zero in state `2`.
+/// `actor` must be live.
 ///
 /// # Confidence
-/// high - the gate, the three states and every offset are literal.
+/// high - the gate, the modes and the stores are literal.
 pub unsafe fn fn_80766df0(actor: usize) {
+    let island = DaWmIsland::at(actor);
     if call0_ret(crate::platform::rel(0x8060_0510)) == 0 {
-        if platform::read_u8(actor + 0x278) != 0 {
-            platform::write_u8(actor + 0x278, 0);
+        if island.anims_frozen() {
+            island.set_anims_frozen(false);
             crate::platform::in_frame(crate::platform::rel(0x8076_6D20u32), || fn_80766d20(actor));
         }
-        let state = platform::read_i32(actor + 0x270);
-        if state != 0 {
-            let mut yaw = platform::read_u16(actor + 0x102) as i16 as i32;
-            match state {
-                1 => {
-                    yaw += platform::read_u16(actor + 0x2CA) as i16 as i32;
+        let mode = island.yaw_mode();
+        if mode != YAW_STILL {
+            let angle = island.as_d_base_actor().angle();
+            let mut yaw = angle.y() as i32;
+            match mode {
+                YAW_SPIN => {
+                    yaw += island.yaw_speed() as i32;
                 }
-                2 => {
-                    platform::write_u32(actor + 0x270, 3);
+                YAW_PLAN_RETURN => {
+                    island.set_yaw_mode(YAW_RETURN);
                     // `divw` by zero gives -1 for a negative dividend, 0 otherwise.
                     let step = yaw
-                        .checked_div(platform::read_i32(actor + 0x2D0))
+                        .checked_div(island.yaw_return_frames())
                         .unwrap_or(if yaw < 0 { -1 } else { 0 }) as i16;
-                    platform::write_u16(actor + 0x2CC, (-step) as u16);
+                    island.set_yaw_return_step((-step) as i16);
                 }
-                3 => {
-                    let step = platform::read_u16(actor + 0x2CC) as i16 as i32;
+                YAW_RETURN => {
+                    let step = island.yaw_return_step() as i32;
                     if yaw < 0 {
                         yaw += step;
                         if yaw >= 0 {
                             yaw = 0;
-                            platform::write_u32(actor + 0x270, 0);
+                            island.set_yaw_mode(YAW_STILL);
                         }
                     } else {
                         yaw += step;
                         if yaw < 1 {
                             yaw = 0;
-                            platform::write_u32(actor + 0x270, 0);
+                            island.set_yaw_mode(YAW_STILL);
                         }
                     }
                 }
                 _ => {}
             }
-            // observed: the export rewrites the two neighbouring yaw halfwords
-            // with their own values; they are kept for fidelity.
-            platform::write_u16(actor + 0x100, platform::read_u16(actor + 0x100));
-            platform::write_u16(actor + 0x102, yaw as u16);
-            platform::write_u16(actor + 0x104, platform::read_u16(actor + 0x104));
+            // The original stores all three angle halfwords, x and z unchanged.
+            angle.set_x(angle.x());
+            angle.set_y(yaw as i16);
+            angle.set_z(angle.z());
         }
-    } else if platform::read_u8(actor + 0x278) == 0 {
-        platform::write_u8(actor + 0x278, 1);
+    } else if !island.anims_frozen() {
+        island.set_anims_frozen(true);
         crate::platform::in_frame(crate::platform::rel(0x8076_6BE0u32), || fn_80766be0(actor));
     }
 }
 
-/// Rebuilds the `WS` actor transform from its ladder geometry.
+/// Places and draws the island for this frame.
 ///
-/// The body composes two rotated offsets ([`fn_807669b0`], [`fn_80766a70`])
-/// onto the `+0x244..+0x24C` pivot, scales the model by the blended factor of
-/// [`fn_80766b30`], applies the [`fn_80766b70`] height ratio along the run
-/// axis, adds the two vertical trims `+0x2AC` and `+0x2C0`, and finally writes
-/// the matrix and the three yaw halfwords.
+/// Two circle offsets (the horizontal sway and the vertical bob) are added to
+/// the actor position, the model is scaled by its depth, the lift accumulates
+/// toward its limit, and the model matrix is rebuilt with the actor's angles.
 ///
 /// # Original
-/// - Ghidra: `FUN_80766f20` at `0x80766F20` (752 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/80766f20_FUN_80766f20.c`
+/// - `0x80766F20` (888 bytes), `d_basesNP`; no community name.
 ///
 /// # Arguments
-/// * `actor` - the `WS` actor.
+/// * `actor` - the island actor.
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Side effects
-/// Writes `+0x294`, `+0x25C..+0x264`, `+0x250..+0x258`, `+0x2AC` and the
-/// matrix `+0x7C`, then rebinds the animation object `+0x144`.
+/// Writes `unk_294`, `draw_scale`, `draw_pos`, `lift`, the actor matrix and
+/// the model's scale and matrix.
 ///
 /// # Safety
-/// `actor` and every referenced model object must be live.
+/// `actor` must be live with its model created.
 ///
 /// # Confidence
-/// medium - the arithmetic and the stores are literal, but the meaning of the
-/// `+0x244` pivot, the `+0x2A8..+0x2C0` trims and the variant-`8` special case
-/// are `// inferred:` from this body alone.
+/// medium - stores and calls are literal; the field roles come from this use.
 pub unsafe fn fn_80766f20(actor: usize) {
-    let angle_x = platform::read_u16(actor + 0x100);
-    let angle_y = platform::read_u16(actor + 0x102);
-    let angle_z = platform::read_u16(actor + 0x104);
+    let island = DaWmIsland::at(actor);
+    let base = island.as_d_base_actor();
+    let offset = island.offset();
+    let angle = base.angle();
+    let angle_x = angle.x() as u16;
+    let angle_y = angle.y() as u16;
+    let angle_z = angle.z() as u16;
 
-    let mut offset_a = crate::platform::GuestLocal::new( [0f32; 3]);
+    let mut sway = crate::platform::GuestLocal::new([0f32; 3]);
     crate::platform::in_frame(crate::platform::rel(0x8076_69B0u32), || fn_807669b0(
-        platform::read_f32(actor + 0x288),
+        island.sway_radius(),
         actor,
-        offset_a.as_mut_ptr() as usize,
-        ((platform::read_u16(actor + 0x2C4) as i16 as i32)
-            + (platform::read_u16(actor + 0x2C6) as i16 as i32)) as i16,
+        sway.as_mut_ptr() as usize,
+        (island.sway_angle() as i32 + island.sway_angle_offset() as i32) as i16,
     ));
 
-    let mut offset_b = crate::platform::GuestLocal::new( [0f32; 3]);
+    let mut bob = crate::platform::GuestLocal::new([0f32; 3]);
     crate::platform::in_frame(crate::platform::rel(0x8076_6A70u32), || fn_80766a70(
-        offset_a[2],
+        sway[2],
         actor,
-        offset_b.as_mut_ptr() as usize,
-        platform::read_u16(actor + 0x2C8) as i16,
+        bob.as_mut_ptr() as usize,
+        island.bob_angle(),
     ));
 
-    let base_y = platform::read_f32(actor + 0x248) + platform::read_f32(actor + 0xB0);
-    let base_z = platform::read_f32(actor + 0x24C) + platform::read_f32(actor + 0xB4);
+    let base_y = offset.y() + base.pos().y();
+    let base_z = offset.z() + base.pos().z();
 
-    // observed: the export first computes x = (+0x244 + +0xAC) + offset_b[0] +
-    // offset_a[0] and then overwrites it in both branches below, so that dead
-    // candidate is not reproduced.
     let mut x;
-    let mut y = base_y + offset_b[1];
-    let mut z = base_z + offset_b[2];
+    let mut y = base_y + bob[1];
+    let mut z = base_z + bob[2];
 
-    platform::write_f32(actor + 0x294, z);
-    if platform::read_i32(actor + 0x27C) == 8 {
-        platform::write_f32(actor + 0x294, platform::read_f32(crate::platform::rel(0x807C_EF50)));
+    island.set_unk_294(z);
+    if island.island_index() == ISLAND_WORLD9 {
+        island.set_unk_294(platform::read_f32(crate::platform::rel(FLOAT_ZERO)));
     }
 
-    let blend = fn_80766b30(actor);
-    let width = platform::read_f32(actor + 0x2A0);
-    let mut scale = crate::platform::GuestLocal::new( [
-        platform::read_f32(actor + 0xDC) * blend * width,
-        platform::read_f32(actor + 0xE0) * blend * width,
-        platform::read_f32(actor + 0xE4) * blend * width,
+    let depth_scale = fn_80766b30(actor);
+    let factor = island.scale_factor();
+    let actor_scale = base.scale();
+    let mut scale = crate::platform::GuestLocal::new([
+        actor_scale.x() * depth_scale * factor,
+        actor_scale.y() * depth_scale * factor,
+        actor_scale.z() * depth_scale * factor,
     ]);
-    abi_call2!(0x8016_A150, actor + 0x144, scale.as_mut_ptr() as u32);
-    platform::write_f32(actor + 0x25C, scale[0]);
-    platform::write_f32(actor + 0x260, scale[1]);
-    platform::write_f32(actor + 0x264, scale[2]);
+    abi_call2!(0x8016_A150, island.model_addr(), scale.as_mut_ptr() as u32); // scnLeaf_c::setScale
+    let draw_scale = island.draw_scale();
+    draw_scale.set_x(scale[0]);
+    draw_scale.set_y(scale[1]);
+    draw_scale.set_z(scale[2]);
 
     let ratio = crate::platform::in_frame(crate::platform::rel(0x8076_6B70u32), || fn_80766b70(
-        // observed 0x80767070/0x80767074: `fadds f1,f2,f1` (0x248 + b[1]) then
-        // `fadds f1,f0,f1` (a[1] + that).
-        offset_a[1] + (platform::read_f32(actor + 0x248) + offset_b[1]),
+        // `fadds f1,f2,f1` (offset.y + bob) then `fadds f1,f0,f1` (sway.y + that).
+        sway[1] + (offset.y() + bob[1]),
         actor,
     ));
-    if platform::read_i32(actor + 0x27C) == 8 {
-        x = platform::read_f32(actor + 0x244) + platform::read_f32(actor + 0xAC);
-        z = platform::read_f32(actor + 0x24C) + platform::read_f32(actor + 0xB4);
-        y = platform::read_f32(actor + 0x248)
-            + platform::read_f32(actor + 0xB0)
-            + platform::read_f32(actor + 0x2A4);
+    if island.island_index() == ISLAND_WORLD9 {
+        x = offset.x() + base.pos().x();
+        z = offset.z() + base.pos().z();
+        y = offset.y() + base.pos().y() + island.unk_2a4();
     } else {
-        x = platform::read_f32(actor + 0xAC)
-            + ratio * (offset_a[0] + (platform::read_f32(actor + 0x244) + offset_b[0]));
+        x = base.pos().x() + ratio * (sway[0] + (offset.x() + bob[0]));
     }
 
-    let limit = platform::read_f32(actor + 0x2B0);
-    if limit != platform::read_f32(crate::platform::rel(0x807C_EF50)) {
-        let step = platform::read_f32(actor + 0x2AC) + platform::read_f32(actor + 0x2A8);
-        platform::write_f32(actor + 0x2AC, step);
-        if platform::read_f32(crate::platform::rel(0x807C_EF50)) <= limit {
-            if step > limit {
-                platform::write_f32(actor + 0x2AC, limit);
+    let limit = island.lift_limit();
+    if limit != platform::read_f32(crate::platform::rel(FLOAT_ZERO)) {
+        let lift = island.lift() + island.lift_speed();
+        island.set_lift(lift);
+        if platform::read_f32(crate::platform::rel(FLOAT_ZERO)) <= limit {
+            if lift > limit {
+                island.set_lift(limit);
             }
-        } else if step < limit {
-            platform::write_f32(actor + 0x2AC, limit);
+        } else if lift < limit {
+            island.set_lift(limit);
         }
-        y += platform::read_f32(actor + 0x2AC);
+        y += island.lift();
     }
-    y += platform::read_f32(actor + 0x2C0);
-    if platform::read_u8(actor + 0x277) != 0 {
-        z += platform::read_f32(crate::platform::rel(0x807C_EF80));
+    y += island.unk_2c0();
+    if island.draw_in_front() {
+        z += platform::read_f32(crate::platform::rel(FLOAT_FRONT_Z));
     }
 
-    call_f32x3_u32(0x801C_0BD0, x, y, z, (actor + 0x7C) as u32);
-    platform::write_f32(actor + 0x250, x);
-    platform::write_f32(actor + 0x254, y);
-    platform::write_f32(actor + 0x258, z);
+    let matrix = base.matrix_addr();
+    call_f32x3_u32(0x801C_0BD0, x, y, z, matrix); // PSMTXTrans
+    let draw_pos = island.draw_pos();
+    draw_pos.set_x(x);
+    draw_pos.set_y(y);
+    draw_pos.set_z(z);
 
-    let mut yaw = crate::platform::GuestLocal::new( [angle_x]);
-    abi_call2!(0x8016_ECB0, actor + 0x7C, yaw.as_mut_ptr() as u32);
-    *yaw = [angle_y];
-    abi_call2!(0x8016_EDD0, actor + 0x7C, yaw.as_mut_ptr() as u32);
-    *yaw = [angle_z];
-    abi_call2!(0x8016_EEF0, actor + 0x7C, yaw.as_mut_ptr() as u32);
-    abi_call2!(0x8016_A170, actor + 0x144, actor + 0x7C);
-    abi_call2!(0x8016_A1A0, actor + 0x144, 0);
+    let mut angle_slot = crate::platform::GuestLocal::new([angle_x]);
+    abi_call2!(0x8016_ECB0, matrix, angle_slot.as_mut_ptr() as u32); // mMtx_c::XrotM
+    *angle_slot = [angle_y];
+    abi_call2!(0x8016_EDD0, matrix, angle_slot.as_mut_ptr() as u32); // mMtx_c::YrotM
+    *angle_slot = [angle_z];
+    abi_call2!(0x8016_EEF0, matrix, angle_slot.as_mut_ptr() as u32); // mMtx_c::ZrotM
+    abi_call2!(0x8016_A170, island.model_addr(), matrix); // scnLeaf_c::setLocalMtx
+    abi_call2!(0x8016_A1A0, island.model_addr(), 0); // scnLeaf_c::calc
 }

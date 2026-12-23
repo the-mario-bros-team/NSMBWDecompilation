@@ -1,0 +1,12 @@
+{
+  "name": "dLiftAllhitDraw2_camera",
+  "fields": [
+    {
+      "offset": 589472,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_8fea0"
+    }
+  ],
+  "note": "Record reached through a pointer in src/objects/lifts/lift_allhit_draw2.rs."
+}

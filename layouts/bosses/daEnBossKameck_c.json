@@ -1,0 +1,20 @@
+{
+  "name": "daEnBossKameck_c",
+  "base": "dEnTorideKokoopa_c",
+  "size": null,
+  "vptr": 96,
+  "fields": [
+    {"offset":3700,"size":4,"type":"i32","name":"ramp_level","note":"fn_80c1dbc0 steps it down to a floor and fn_80c1e420 steps it up to a ceiling each frame."},
+    {"offset":3704,"size":4,"type":"u32","name":"unk_e78"},
+    {"offset":3708,"size":4,"type":"u32","name":"self_ptr","note":"fn_80c1c740 (ctor) stores this into it."},
+    {"offset":3712,"size":null,"type":"object","name":"unk_e80"},
+    {"offset":4224,"size":4,"type":"i32","name":"cooldown","note":"fn_80c1e420 spawns only while it is below 1, sets it on success, and decrements it on failure."},
+    {"offset":4228,"size":4,"type":"i32","name":"phase","note":"fn_80c1cc80 increments it each call, and fn_80c1dbc0 compares it with fixed constants to pick branches."},
+    {"offset":4240,"size":null,"type":"object","name":"model_1090","note":"passed to m3d::mdl_c::__ct"},
+    {"offset":4304,"size":4,"type":"u32","name":"anim_10d0","note":"passed to m3d::fanm_c::__ct"},
+    {"offset":4372,"size":null,"type":"object","name":"unk_1114"},
+    {"offset":4648,"size":4,"type":"f32","name":"origin_x","note":"fn_80c1c740 (ctor) stores pos.x, and fn_80c1d2d0 reads it as the origin."},
+    {"offset":4652,"size":4,"type":"f32","name":"origin_y","note":"fn_80c1c740 (ctor) stores pos.y, and fn_80c1d2d0 reads it as the origin."},
+    {"offset":4656,"size":4,"type":"u32","name":"unk_1230"}
+  ]
+}

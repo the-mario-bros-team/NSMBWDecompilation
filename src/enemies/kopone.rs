@@ -1,14 +1,106 @@
-//! `daEnKopone_c`: 38 functions.
+//! `daEnKopone_c`, the fish bone (38 functions).
 //!
-//! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! It swims a span around its spawn point (`Swim`, `Turn`), lunges at a player ahead of it
+//! (`Attack_wait`, `Attack_swim`, `AttackRevivalWait`) and breaks into four pieces when it hits a
+//! wall (`Die`). Start at [`fn_80ab0570`] (create), then the state handlers; [`fn_80ab1b10`]
+//! picks the target and [`fn_80ab1510`] builds the models.
+//!
+//! Fields: `layouts/enemies-hz/daEnKopone_c.json`.
 
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::{
+    Ang3, DActor, DActorMultiState, DBaseActor, DaEnKopone, FBase, Vec3,
+};
+use crate::platform::rel;
+
+// Constants the code reads from the module's data (values in the comments), and the addresses of
+// its strings, tables and state ID objects.
+const ZERO: usize = EN86_FLOAT_80B2FAE4; // 0.0
+const ONE: usize = EN86_FLOAT_80B2FAF0; // 1.0
+const CEILING_MARGIN: usize = EN86_FLOAT_80B2FADC; // 16.0
+const HALF: usize = EN86_FLOAT_80B2FB4C; // 0.5
+const TWO: usize = EN86_FLOAT_80B54BA4; // 2.0
+const ATTACK_RANGE: usize = EN86_FLOAT_80B54BAC; // 128.0
+const QUARTER_TURN_HALF: usize = EN86_HALF_80B54BB8; // 0x4000 (halfword)
+const F32_80B2FA74: usize = EN86_F32_80B2FA74; // the halfword pair 0x4000, 0xC000 (passed by address)
+const PROBE_BLOCK: usize = EN86_DAT_80B2FA78; // block passed by address to the contact probe
+const STATE_TURN: usize = EN86_DAT_80B75010; // daEnKopone_c::StateID_Turn
+const STATE_ATTACK_WAIT: usize = EN86_DAT_80B75050; // daEnKopone_c::StateID_Attack_wait
+const STATE_DIE: usize = EN86_DAT_80B75110; // daEnKopone_c::StateID_Die
+const EFFECT_BURST_1: usize = EN86_STR_80B54C9C; // "Wm_en_burst_water01"
+const EFFECT_BURST_2: usize = EN86_STR_80B54CB0; // "Wm_en_burst_water02"
+const MODEL_NAME: u32 = W129_STR_FISHBONE; // "fishbone"
+const PATH_ARCHIVE: u32 = W129_STR_FISHBONE_BRRES; // "g3d/fishbone.brres"
+const CLIP_SWIM: u32 = W129_STR_SWIM; // "swim"
+const CLIP_ATTACK_START: u32 = W129_STR_ATTACK_ST; // "attack_st"
+const MODEL_EYE_LIGHT: u32 = W129_STR_FISH_BONE_EYE_LIGHT; // "fish_bone_eye_light"
+const MODEL_EYE_LIGHT_MASK: u32 = W129_STR_FISH_BONE_EYE_LIGHT_MASK; // "fish_bone_eye_light_mask"
+const CALLBACK_BLOCK: u32 = W131_DAT_80A0B5A0; // code bytes passed as the callback block
+const EMITTER_Y_OFFSET: usize = W131_DAT_80B2FB00; // 10.5
+const F0_9: usize = W131_DAT_80B2FB04; // 0.9
+const F32_32: usize = W131_DAT_80B2FB0C; // 32.0
+const MIN_SPEED_SCALE: usize = W131_DAT_80B54BA8; // 1.2
+const SPEED_SCALE_DECAY: usize = W131_DAT_80B54BB0; // 0.025
+const STATE_REVIVAL_WAIT: u32 = W131_TOKEN_80B750D0; // daEnKopone_c::StateID_AttackRevivalWait
+const EIGHT: usize = W132_DAT_80B2FAE8; // 8.0
+const PIECE_DRAG: usize = W132_DAT_80B2FB88; // 0.015
+const TABLE_PIECE_SPEED_X: usize = W132_TABLE_80B2FB5C; // f32[4] = -0.25, 0.1, 0.5, -0.3
+const TABLE_PIECE_SPEED_Y: usize = W132_TABLE_80B2FB74; // f32[4] = 1.0, 1.5, 1.0, 1.5
+const AIM_STEP: usize = W133_DAT_80B54BBA; // 128 (halfword)
+const STATE_ATTACK_SWIM: u32 = W133_TOKEN_80B75090; // daEnKopone_c::StateID_Attack_swim
+const NEG_1_4096: usize = W137_DAT_80B2FB38; // -1/4096
+const F3_4096: usize = W137_DAT_80B2FB3C; // 3/4096
+const INT_TO_F64_BIAS: usize = W137_DAT_80B2FB40; // 2^52 + 2^31 (double)
+const TABLE_EFFECT_OFFSET: usize = W139_TABLE_80B2FB30; // f32[2] = 6.0, -6.0
+const NEG_4: usize = W143_F32_80B2FAE0; // -4.0
+const TWELVE: usize = W143_F32_80B2FAEC; // 12.0
+const ANGLE_SCALE: usize = W143_F32_80B2FB48; // 1/256
+const STATE_SWIM: usize = W144_DAT_80B74FD0; // daEnKopone_c::StateID_Swim
+const SWIM_SPEED: usize = W144_F32_80B54BA0; // 0.3
+const TABLE_CLIP_FLAGS: usize = W153_U32_80B2FB20; // u32[3] = 0, 0, 0 (loop flags)
+const TABLE_CLIP_NAMES: usize = W153_U32_80B54C90; // u32[3] = "swim", "attack_st", "attack"
+const TABLE_DIRECTION: usize = 0x80B2_FB50; // f32[2] = 1.0, -1.0, by facing
+const ROW_ORIGIN_Y: usize = 0x80B2_FAD8; // 1532.0
+const MODEL_SCALE: usize = 0x80B5_4B9C; // 1.0
+const LIGHT_FADE_STEP: usize = 0x80B5_4BB4; // 5.0
+const CC_DATA: usize = 0x80B2_FA90; // zero block passed to the collision setup
+const BC_DATA_1: usize = 0x80B2_FAB4; // zero block passed to the block-collision setup
+const BC_DATA_2: usize = 0x80B2_FAC0; // second block
+const BC_DATA_3: usize = 0x80B2_FACC; // third block
+const VISIBLE_OFFSET_X: usize = 0x80B2_FA80; // 0.0
+const VISIBLE_OFFSET_Y: usize = 0x80B2_FA84; // 0.0
+const VISIBLE_WIDTH: usize = 0x80B2_FA88; // 32.0
+const VISIBLE_HEIGHT: usize = 0x80B2_FA8C; // 16.0
+const ACCEL: usize = 0x80B2_FAF4; // 0.03125
+
+impl DaEnKopone {
+    /// Position of broken piece `i` (0..4).
+    fn piece_position(&self, i: usize) -> Vec3 {
+        Vec3 { addr: self.piece_pos_addr() + i as u32 * 0xC }
+    }
+
+    /// Velocity of broken piece `i` (0..4).
+    fn piece_velocity(&self, i: usize) -> Vec3 {
+        Vec3 { addr: self.piece_speed_addr() + i as u32 * 0xC }
+    }
+
+    /// Rotation of broken piece `i` (0..4).
+    fn piece_rotation(&self, i: usize) -> Ang3 {
+        Ang3 { addr: self.piece_angle_addr() + i as u32 * 6 }
+    }
+
+    /// Address of the x speed target of broken piece `i` (0..4).
+    fn piece_target_addr(&self, i: usize) -> usize {
+        self.piece_target_speed_addr() as usize + i * 4
+    }
+}
 
 
-/// Main per-frame handler of the `Wm_en_burst_water` actor.
+
+/// `StateID_Swim` execute: swim along, straightening up, turn around at the end of the span and
+/// start an attack when a player is in the aim window.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ab2050` at `0x80AB2050` (328 bytes)
@@ -34,37 +126,30 @@ use crate::game::enemies::*;
 /// export's `(-result | result) >> 31 == 0`, and the roles of the two
 /// dispatched state records come from their use as virtual-call arguments.
 pub unsafe fn fn_80ab2050(this: usize) {
+    let pos = DBaseActor::at(this).pos();
+    let kopone = DaEnKopone::at(this);
     call1(FN_800955F0, this as u32);
-    if platform::in_frame(crate::platform::rel(0x80AB_1EC0u32), || fn_80ab1ec0(this)) != 0 {
+    if platform::in_frame(rel(0x80AB_1EC0u32), || fn_80ab1ec0(this)) != 0 {
         return;
     }
-    let mut heading = crate::platform::GuestLocal::new( (crate::game::layouts::DBaseActor::at(this as usize).angle().x() as u16) as i16);
-    call3(FN_8015F4F0, ((heading.as_mut_ptr() as *mut i16)) as u32, 0, 0x200);
-    crate::game::layouts::DBaseActor::at(this as usize).angle().set_x((*heading as u16) as i16);
-    let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-    let dispatch = platform::read_u32(vtable + 0xD4) as usize;
-    if crate::game::layouts::DActor::at(this as usize).facing() == 0 {
-        if read_f32(this + 0x890) + read_f32(this + 0x980) < crate::game::layouts::DBaseActor::at(this as usize).pos().x() {
-            call2(dispatch, this as u32, crate::platform::rel(EN86_DAT_80B75010) as u32);
+    let mut heading = GuestLocal::new(DBaseActor::at(this).angle().x());
+    call3(FN_8015F4F0, heading.as_mut_ptr() as u32, 0, 0x200);
+    DBaseActor::at(this).angle().set_x(*heading);
+    if DActor::at(this).facing() == 0 {
+        if kopone.anchor_pos().x() + kopone.span_right() < pos.x() {
+            change_actor_state(this, STATE_TURN);
         }
-    } else if crate::game::layouts::DBaseActor::at(this as usize).pos().x() < read_f32(this + 0x890) + read_f32(this + 0x97C) {
-        call2(dispatch, this as u32, crate::platform::rel(EN86_DAT_80B75010) as u32);
+    } else if pos.x() < kopone.anchor_pos().x() + kopone.span_left() {
+        change_actor_state(this, STATE_TURN);
     }
-    let outer = this + 0x394;
-    let outer_vtable = platform::read_u32(outer) as usize;
-    let getter = platform::read_u32(outer_vtable + 0x28) as usize;
-    let owner = call1(getter, outer as u32) as usize;
-    let owner_vtable = platform::read_u32(owner) as usize;
-    let query = platform::read_u32(owner_vtable + 0x14) as usize;
-    let result = call2(query, owner as u32, crate::platform::rel(EN86_DAT_80B75010) as u32);
-    if result == 0 && platform::in_frame(crate::platform::rel(0x80AB_1B10u32), || fn_80ab1b10(this)) != 0 {
-        call2(dispatch, this as u32, crate::platform::rel(EN86_DAT_80B75050) as u32);
+    if actor_state_is(this, STATE_TURN) == 0 && platform::in_frame(rel(0x80AB_1B10u32), || fn_80ab1b10(this)) != 0 {
+        change_actor_state(this, STATE_ATTACK_WAIT);
     }
     fn_80ab1df0(this);
-    call1(crate::platform::rel(EN86_FN_80AB1830), this as u32);
+    call1(rel(EN86_FN_80AB1830), this as u32);
 }
 
-/// Variant-1 entry point of the `Wm_en_burst_water` actor.
+/// `StateID_Attack_wait` initialize: play `swim` and wait 40 frames.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ab2280` at `0x80AB2280` (64 bytes)
@@ -85,16 +170,17 @@ pub unsafe fn fn_80ab2050(this: usize) {
 /// medium - the variant index, the blend rate and the timer are literal; the
 /// callee itself is not translated (its export carries GQR artefacts).
 pub unsafe fn fn_80ab2280(this: usize) {
+    let kopone = DaEnKopone::at(this);
     call3_f64(
-        crate::platform::rel(EN86_FN_80AB1780),
-        read_f32(crate::platform::rel(EN86_FLOAT_80B2FAF0)) as f64,
+        rel(EN86_FN_80AB1780),
+        ro_f32(ONE) as f64,
         this as u32,
         1,
     );
-    platform::write_u16(this + 0x998, 0x28);
+    kopone.set_frame_timer(0x28);
 }
 
-/// Variant-2 entry point of the `Wm_en_burst_water` actor.
+/// `StateID_Attack_swim` initialize: play `attack` and set the lunge speed to 2.0 for 10 frames.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ab23f0` at `0x80AB23F0` (84 bytes)
@@ -116,19 +202,20 @@ pub unsafe fn fn_80ab2280(this: usize) {
 /// medium - the three stores and the variant index are literal; the `+0x958`
 /// and `+0x994` roles are inferred from [`fn_80ab3e00`]'s consumers.
 pub unsafe fn fn_80ab23f0(this: usize) {
+    let kopone = DaEnKopone::at(this);
     call3_f64(
-        crate::platform::rel(EN86_FN_80AB1780),
-        read_f32(crate::platform::rel(EN86_FLOAT_80B2FAF0)) as f64,
+        rel(EN86_FN_80AB1780),
+        ro_f32(ONE) as f64,
         this as u32,
         2,
     );
-    write_f32(this + 0x958, read_f32(crate::platform::rel(EN86_FLOAT_80B54BA4)));
-    platform::write_u32(this + 0x994, 1);
-    platform::write_u16(this + 0x998, 10);
+    kopone.set_speed_scale(ro_f32(TWO));
+    kopone.set_unk_994(1);
+    kopone.set_frame_timer(10);
 }
 
-/// Per-frame step of `Wm_en_burst_water`: timer, rate ramp, sound and holder
-/// updates.
+/// `StateID_Attack_swim` execute: swim along the aim direction, slowing to 1.2; once off screen,
+/// hide and go to `StateID_AttackRevivalWait`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ab2460` at `0x80AB2460` (444 bytes)
@@ -156,88 +243,90 @@ pub unsafe fn fn_80ab23f0(this: usize) {
 /// high - every field, constant and call is literal in the export; the `f1`
 /// operand of `0x8006CD40` is the literal `0.0` (not `v[2]*rate`).
 pub unsafe fn fn_80ab2460(this: usize) {
+    let speed = DBaseActor::at(this).speed();
+    let kopone = DaEnKopone::at(this);
     // 0x80AB247C: tick the `u16` frame timer.
-    if platform::read_u16(this + 0x998) != 0 {
-        platform::write_u16(this + 0x998, platform::read_u16(this + 0x998) - 1);
+    if kopone.frame_timer() != 0 {
+        kopone.set_frame_timer(kopone.frame_timer() - 1);
     }
 
     // 0x80AB2498: the expired timer gates the hidden-state path.
-    if platform::read_u16(this + 0x998) == 0 && call1(crate::platform::rel(W131_FN_80AB1CE0), this as u32) == 0 {
-        w130_state_call(this, crate::platform::rel(W131_TOKEN_80B750D0));
+    if kopone.frame_timer() == 0 && call1(rel(W131_FN_80AB1CE0), this as u32) == 0 {
+        change_actor_state(this, STATE_REVIVAL_WAIT);
         return;
     }
 
     // 0x80AB24CC: three-float direction from the two cached displacements.
-    let mut direction = crate::platform::GuestLocal::new( [
-        platform::read_u32(this + 0x8B4),
-        platform::read_u32(this + 0x8B8),
-        platform::read_u32(crate::platform::rel(W131_DAT_80B2FAE4)),
+    let mut direction = GuestLocal::new([
+        kopone.aim_dir().x().to_bits(),
+        kopone.aim_dir().y().to_bits(),
+        ro_u32(ZERO),
     ]);
     call1(W131_FN_80170A00, direction.as_mut_ptr() as u32);
 
     // 0x80AB24F0: decrement the rate and clamp it to the floor.
-    let mut rate = read_f32(this + 0x958) - read_f32(crate::platform::rel(W131_DAT_80B54BB0));
-    write_f32(this + 0x958, rate);
-    if rate <= read_f32(crate::platform::rel(W131_DAT_80B54BA8)) {
-        rate = read_f32(crate::platform::rel(W131_DAT_80B54BA8));
-        write_f32(this + 0x958, rate);
+    let mut rate = kopone.speed_scale() - ro_f32(SPEED_SCALE_DECAY);
+    kopone.set_speed_scale(rate);
+    if rate <= ro_f32(MIN_SPEED_SCALE) {
+        rate = ro_f32(MIN_SPEED_SCALE);
+        kopone.set_speed_scale(rate);
     }
 
     // 0x80AB251C: scale the unit vector; the z slot is a literal zero.
     let vx = f32::from_bits(direction[0]) * rate;
     let vy = f32::from_bits(direction[1]) * rate;
-    crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(vx);
-    crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(vy);
-    crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(read_f32(crate::platform::rel(W131_DAT_80B2FAE4)));
+    speed.set_x(vx);
+    speed.set_y(vy);
+    speed.set_z(ro_f32(ZERO));
 
     // 0x80AB255C: note the argument order - `f1` is the zero z slot.
     call4_f64_f64_f64(
         W131_FN_8006CD40,
-        read_f32(crate::platform::rel(W131_DAT_80B2FAE4)) as f64,
+        ro_f32(ZERO) as f64,
         vy as f64,
         vx as f64,
         this as u32,
     );
 
-    if call1(crate::platform::rel(W131_FN_80AB1EC0), this as u32) != 0 {
+    if call1(rel(W131_FN_80AB1EC0), this as u32) != 0 {
         return;
     }
 
     // 0x80AB2580: height clamp only while the timer still runs.
-    if platform::read_u16(this + 0x998) != 0 {
-        call1(crate::platform::rel(W131_FN_80AB1CA0), this as u32);
+    if kopone.frame_timer() != 0 {
+        call1(rel(W131_FN_80AB1CA0), this as u32);
     }
 
     // 0x80AB2598: sound position record and cue `0x208`.
-    let mut position = crate::platform::GuestLocal::new( [0u32; 4]);
+    let mut position = GuestLocal::new([0u32; 4]);
     call2(
         W131_FN_8006A4B0,
         position.as_mut_ptr() as u32,
-        (this + 0xAC) as u32,
+        DBaseActor::at(this).pos().addr,
     );
     call5(
         W131_FN_80198660,
         platform::read_u32(W131_PTR_80429D5C),
         0x208,
-        platform::read_u32(this),
+        FBase::at(this).id(),
         position.as_ptr() as u32,
         0,
     );
 
-    call1(crate::platform::rel(W131_FN_80AB1FA0), this as u32);
+    call1(rel(W131_FN_80AB1FA0), this as u32);
 
     // 0x80AB25CC: refresh both effect holders.
-    w131_vt(this + 0x73C, 0x14);
-    if platform::read_u32(this + 0x988) == 1 {
-        w131_vt(this + 0x794, 0x14);
+    w131_vt(kopone.light_anim_addr() as usize, 0x14);
+    if kopone.has_eye_light() == 1 {
+        w131_vt(kopone.light_mask_anim_addr() as usize, 0x14);
     }
 
-    call1(crate::platform::rel(W131_FN_80AB1DF0), this as u32);
-    call1(crate::platform::rel(W131_FN_80AB1830), this as u32);
+    call1(rel(W131_FN_80AB1DF0), this as u32);
+    call1(rel(W131_FN_80AB1830), this as u32);
 }
 
-/// Initialises the four-sample motion trail: four 12-byte position samples, two
-/// `u`/`v`/`w` triplets and a four-word copy of the `u` values.
+/// `StateID_Die` initialize: the fish breaks into four pieces; sets their positions, speeds, spins
+/// and the fall.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ab2840` at `0x80AB2840` (356 bytes)
@@ -265,51 +354,49 @@ pub unsafe fn fn_80ab2460(this: usize) {
 /// literal; only the `u`/`v`/`w` field *names* are inferred from the sibling
 /// four-sample writers.
 pub unsafe fn fn_80ab2840(this: usize) {
-    let eight = read_f32(crate::platform::rel(W132_DAT_80B2FAE8));
-    let zero = read_f32(crate::platform::rel(W132_DAT_80B2FAE4));
+    let pos = DBaseActor::at(this).pos();
+    let kopone = DaEnKopone::at(this);
+    let eight = ro_f32(EIGHT);
+    let zero = ro_f32(ZERO);
 
     for k in 0..4 {
-        let mut sample = this + 0x8CC + k * 0x0C;
-        let x = crate::game::layouts::DBaseActor::at(this as usize).pos().x().to_bits();
-        let y = crate::game::layouts::DBaseActor::at(this as usize).pos().y();
-        let z = crate::game::layouts::DBaseActor::at(this as usize).pos().z().to_bits();
-
-        platform::write_u32(sample, x);
+        let position = kopone.piece_position(k);
+        let (x, y, z) = (pos.x(), pos.y(), pos.z());
+        position.set_x(x);
         // observed: the raw y is stored first, then overwritten by `y + 8.0`.
-        write_f32(sample + 4, y);
-        platform::write_u32(sample + 8, z);
-        write_f32(sample + 4, y + eight);
-
-        let u = read_f32(crate::platform::rel(W132_TABLE_80B2FB5C) + k * 4);
-        let v = read_f32(crate::platform::rel(W132_TABLE_80B2FB74) + k * 4);
-        sample = this + 0x908 + k * 0x0C;
-        write_f32(sample, u);
-        write_f32(this + 0x968 + k * 4, u);
-        write_f32(sample + 4, v);
-        write_f32(sample + 8, zero);
-
-        platform::write_u16(this + 0x93E + k * 6, 0);
-        platform::write_u16(this + 0x93E + k * 6 + 2, 0x4000);
-        platform::write_u16(this + 0x93E + k * 6 + 4, 0);
+        position.set_y(y);
+        position.set_z(z);
+        position.set_y(y + eight);
+        let speed_x = read_f32(rel(TABLE_PIECE_SPEED_X) + k * 4);
+        let speed_y = read_f32(rel(TABLE_PIECE_SPEED_Y) + k * 4);
+        let velocity = kopone.piece_velocity(k);
+        velocity.set_x(speed_x);
+        write_f32(kopone.piece_target_addr(k), speed_x);
+        velocity.set_y(speed_y);
+        velocity.set_z(zero);
+        let rotation = kopone.piece_rotation(k);
+        rotation.set_x(0);
+        rotation.set_y(0x4000);
+        rotation.set_z(0);
     }
 
     // 0x80AB2940: the six scalar seeds, in the original store order.
-    crate::game::layouts::DBaseActor::at(this as usize).speed_target().set_y(read_f32(W132_DAT_8042C1C0));
-    crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(W132_DAT_8042C1BC));
-    crate::game::layouts::DBaseActor::at(this as usize).set_gravity(read_f32(W132_DAT_8042C1B8));
-    write_f32(this + 0x978, read_f32(W132_DAT_8042C1C0));
-    write_f32(this + 0x960, read_f32(W132_DAT_8042C1B8));
-    write_f32(this + 0x95C, read_f32(crate::platform::rel(W132_DAT_80B2FB88)));
+    DBaseActor::at(this).speed_target().set_y(read_f32(W132_DAT_8042C1C0));
+    DBaseActor::at(this).speed().set_y(read_f32(W132_DAT_8042C1BC));
+    DBaseActor::at(this).set_gravity(read_f32(W132_DAT_8042C1B8));
+    kopone.set_piece_fall_limit(read_f32(W132_DAT_8042C1C0));
+    kopone.set_piece_gravity(read_f32(W132_DAT_8042C1B8));
+    kopone.set_piece_drag(ro_f32(PIECE_DRAG));
 
-    call1(W132_FN_8008C380, (this + 0x148) as u32);
-    call1(crate::platform::rel(W132_FN_80AB1A00), this as u32);
-    if platform::read_u32(this + 0x988) == 1 {
-        call3(W132_FN_80166340, (this + 0x794) as u32, 3, 0);
+    call1(W132_FN_8008C380, DActor::at(this).cc().addr);
+    call1(rel(W132_FN_80AB1A00), this as u32);
+    if kopone.has_eye_light() == 1 {
+        call3(W132_FN_80166340, kopone.light_mask_anim_addr(), 3, 0);
     }
 }
 
-/// Per-frame step of the `fishbone` actor: sound, aim test, two pad dispatches
-/// and the chain tail.
+/// `StateID_Attack_wait` execute: once the wait is over and the fish points at the player, start
+/// the lunge (`StateID_Attack_swim`).
 ///
 /// # Original
 /// - Ghidra: `FUN_80ab22d0` at `0x80AB22D0` (276 bytes)
@@ -334,18 +421,19 @@ pub unsafe fn fn_80ab2840(this: usize) {
 /// medium - every store, branch and call site is literal; the roles of the aim
 /// block and the two pad sub-objects are inferred from the sibling chain steps.
 pub unsafe fn fn_80ab22d0(this: usize) {
+    let kopone = DaEnKopone::at(this);
     // observed: a load/compare/store triple, not `addic.`.
-    let timer = platform::read_u16(this + 0x998);
+    let timer = kopone.frame_timer();
     if timer != 0 {
-        platform::write_u16(this + 0x998, timer - 1);
+        kopone.set_frame_timer(timer - 1);
     }
 
-    call1(crate::platform::rel(W133_FN_80AB1B10), this as u32);
+    call1(rel(W133_FN_80AB1B10), this as u32);
 
-    let id = platform::read_u32(this);
+    let id = FBase::at(this).id();
     let system = platform::read_u32(W132_PTR_80429D5C);
-    let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
-    call2(W132_FN_8006A4B0, position.as_mut_ptr() as u32, (this + 0xAC) as u32);
+    let mut position = GuestLocal::new([0u32; 3]);
+    call2(W132_FN_8006A4B0, position.as_mut_ptr() as u32, DBaseActor::at(this).pos().addr);
     call5(
         W133_FN_80198660,
         system,
@@ -355,22 +443,22 @@ pub unsafe fn fn_80ab22d0(this: usize) {
         0,
     );
 
-    let angle = (platform::read_u16(crate::platform::rel(W133_DAT_80B54BBA)) as i16) as i32 as u32;
-    let aimed = call3(crate::platform::rel(W133_FN_80AB1D60), this as u32, (this + 0x8B4) as u32, angle);
-    if aimed != 0 && platform::read_u16(this + 0x998) == 0 {
-        w130_state_call(this, crate::platform::rel(W133_TOKEN_80B75090));
+    let angle = (platform::read_u16(rel(AIM_STEP)) as i16) as i32 as u32;
+    let aimed = call3(rel(W133_FN_80AB1D60), this as u32, kopone.aim_dir().addr, angle);
+    if aimed != 0 && kopone.frame_timer() == 0 {
+        change_actor_state(this, STATE_ATTACK_SWIM);
     }
 
-    call1(crate::platform::rel(W133_FN_80AB1900), this as u32);
-    w131_vt(this + 0x73C, 0x14);
-    if platform::read_u32(this + 0x988) == 1 {
-        w131_vt(this + 0x794, 0x14);
+    call1(rel(W133_FN_80AB1900), this as u32);
+    w131_vt(kopone.light_anim_addr() as usize, 0x14);
+    if kopone.has_eye_light() == 1 {
+        w131_vt(kopone.light_mask_anim_addr() as usize, 0x14);
     }
-    call1(crate::platform::rel(W133_FN_80AB1DF0), this as u32);
-    call1(crate::platform::rel(W133_FN_80AB1830), this as u32);
+    call1(rel(W133_FN_80AB1DF0), this as u32);
+    call1(rel(W133_FN_80AB1830), this as u32);
 }
 
-/// Resets two pad sub-objects and rebinds the `+0x704` model matrix.
+/// `StateID_AttackRevivalWait` initialize: restart the eye light animations and play `attack_st`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ab2620` at `0x80AB2620` (112 bytes)
@@ -390,30 +478,24 @@ pub unsafe fn fn_80ab22d0(this: usize) {
 /// # Confidence
 /// high - the `0x988` guard, both calls and both stores are literal.
 pub unsafe fn fn_80ab2620(this: usize) {
-    let _ = call3(W137_FN_80166340, (this + 0x73C) as u32, 3, 0);
-    if platform::read_u32(this + 0x988) == 1 {
-        let _ = call3(W137_FN_80166340, (this + 0x794) as u32, 3, 0);
+    let kopone = DaEnKopone::at(this);
+    let _ = call3(W137_FN_80166340, kopone.light_anim_addr(), 3, 0);
+    if kopone.has_eye_light() == 1 {
+        let _ = call3(W137_FN_80166340, kopone.light_mask_anim_addr(), 3, 0);
     }
     let _ = call3_f64(
-        crate::platform::rel(W137_FN_80AB1780),
-        read_f32(crate::platform::rel(W137_DAT_80B2FAF0)) as f64,
+        rel(W137_FN_80AB1780),
+        ro_f32(ONE) as f64,
         this as u32,
         1,
     );
-    crate::game::layouts::DBaseActor::at(this as usize).angle().set_z((0) as i16);
+    DBaseActor::at(this).angle().set_z(0);
 }
 
 // --- 126b.5 `0x80AB21D0` `daEnKopone_c` state step ---------------------------
 
-/// Sends the contact message, republishes the yaw speed and runs the three
-/// visible-actor sub-steps.
-///
-/// `fn_80ab1a10` probes the contact first; a non-zero answer dispatches the
-/// `+0xD4` vtable slot with the `main.dol` record at `0x80B74FD0`. The yaw
-/// speed `+0xE8` is then `0.3 * sin(heading)`, the orbit update
-/// `0x800955F0` runs, and when the visibility query `fn_80ab1ec0` reports the
-/// actor is on screen the three sub-steps `fn_80ab1890`, `fn_80ab1df0` and
-/// `fn_80ab1830` follow.
+/// `StateID_Turn` execute: keep swimming with the new heading until it has turned, then go back to
+/// `StateID_Swim`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ab21d0` at `0x80AB21D0` (176 bytes)
@@ -436,16 +518,16 @@ pub unsafe fn fn_80ab2620(this: usize) {
 /// high - the probe gate, the `0.3` gain, the `0x80B74FD0` argument and the
 /// three-way sub-step branch are literal; the `qr3` load is the pinned widen.
 pub unsafe fn fn_80ab21d0(this: usize) {
-    if platform::in_frame(crate::platform::rel(0x80AB_1A10u32), || fn_80ab1a10(this)) != 0 {
-        let _ = w144_actor_vcall1(this as u32, 0xD4, crate::platform::rel(W144_DAT_80B74FD0) as u32);
+    if platform::in_frame(rel(0x80AB_1A10u32), || fn_80ab1a10(this)) != 0 {
+        change_actor_state(this, STATE_SWIM);
     }
 
-    let yaw = crate::game::layouts::DBaseActor::at(this as usize).angle().y();
-    crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(read_f32(crate::platform::rel(W144_F32_80B54BA0))
-            * w141_sin16((yaw as u16) as f32 * read_f32(crate::platform::rel(W143_F32_80B2FB48))));
+    let yaw = DBaseActor::at(this).angle().y();
+    DBaseActor::at(this).speed().set_x(ro_f32(SWIM_SPEED)
+            * w141_sin16((yaw as u16) as f32 * ro_f32(ANGLE_SCALE)));
 
-    let _ = call1(0x8009_55F0, this as u32);
-    if platform::in_frame(crate::platform::rel(0x80AB_1EC0u32), || fn_80ab1ec0(this)) == 0 {
+    let _ = call1(FN_800955F0, this as u32);
+    if platform::in_frame(rel(0x80AB_1EC0u32), || fn_80ab1ec0(this)) == 0 {
         fn_80ab1890(this);
         fn_80ab1df0(this);
         fn_80ab1830(this);
@@ -454,16 +536,8 @@ pub unsafe fn fn_80ab21d0(this: usize) {
 
 // --- 131b.7 `0x80AB26A0` two-clause arrival gate into the dash state --------
 
-/// Latches the dash state when the `+0x73C` element is in range *and* the
-/// heading has arrived.
-///
-/// `+0x73C` (and `+0x794` when `+0x988 == 1`) is finalised, the `+0x73C`
-/// element range test `0x80166320(..., 0)` contributes the first clause, and
-/// [`w149_aim`] on the `+0x348`-selected direction word contributes the second.
-/// With both clauses, `+0xE8` is latched to `+-0.3`, `+0xF4` copies it, `+0xEC`
-/// is zeroed, the position is snapshotted into `+0x890..+0x898`, both holders
-/// are committed, animation index `0` is rebound through `0x80AB1780` at rate
-/// `8.0` and the state switches to `0x80B74FD0`.
+/// `StateID_AttackRevivalWait` execute: when the player is back in range and the fish points at it,
+/// set off at 0.3 and return to `StateID_Swim`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ab26a0` at `0x80AB26A0` (408 bytes)
@@ -486,70 +560,64 @@ pub unsafe fn fn_80ab21d0(this: usize) {
 /// `8.0` rebind are literal; `fn_80ab1d60`'s dropped return is recovered by
 /// [`w149_aim`].
 pub unsafe fn fn_80ab26a0(this: usize) {
-    if platform::read_u32(this + 0x988) == 1 {
-        let vtable = platform::read_u32(this + 0x794) as usize;
-        call1(platform::read_u32(vtable + 0x14) as usize, (this + 0x794) as u32);
+    let pos = DBaseActor::at(this).pos();
+    let speed = DBaseActor::at(this).speed();
+    let kopone = DaEnKopone::at(this);
+    if kopone.has_eye_light() == 1 {
+        let vtable = platform::read_u32(kopone.light_mask_anim_addr() as usize) as usize;
+        call1(platform::read_u32(vtable + 0x14) as usize, kopone.light_mask_anim_addr());
     }
-    let vtable = platform::read_u32(this + 0x73C) as usize;
-    call1(platform::read_u32(vtable + 0x14) as usize, (this + 0x73C) as u32);
+    let vtable = platform::read_u32(kopone.light_anim_addr() as usize) as usize;
+    call1(platform::read_u32(vtable + 0x14) as usize, kopone.light_anim_addr());
 
-    let mut arrived: i32 = if call2(0x8016_6320, (this + 0x73C) as u32, 0) != 0 {
+    let mut arrived: i32 = if call2(0x8016_6320, kopone.light_anim_addr(), 0) != 0 {
         1
     } else {
         0
     };
     fn_80ab1df0(this);
 
-    let mut direction = crate::platform::GuestLocal::new( [0u32; 3]);
+    let mut direction = GuestLocal::new([0u32; 3]);
     let base = direction.as_mut_ptr() as usize;
     platform::write_u32(
         base,
-        platform::read_u32(crate::platform::rel(0x80B2_FB50) + crate::game::layouts::DActor::at(this as usize).facing() as usize * 4),
+        platform::read_u32(rel(TABLE_DIRECTION) + DActor::at(this).facing() as usize * 4),
     );
-    platform::write_u32(base + 4, platform::read_u32(crate::platform::rel(0x80B2_FAE4)));
-    platform::write_u32(base + 8, platform::read_u32(crate::platform::rel(0x80B2_FAE4)));
+    platform::write_u32(base + 4, platform::read_u32(rel(ZERO)));
+    platform::write_u32(base + 8, platform::read_u32(rel(ZERO)));
 
     // observed: `bl 0x80AB1D60`; `w149_aim` is its body, so its calls run in
     // that function's frame.
-    let rate = read_i16(crate::platform::rel(0x80B5_4BBA)) as i32;
-    if crate::platform::in_frame(crate::platform::rel(0x80AB_1D60u32), || w149_aim(this, base, rate)) != 0 {
+    let rate = read_i16(rel(AIM_STEP)) as i32;
+    if crate::platform::in_frame(rel(0x80AB_1D60u32), || w149_aim(this, base, rate)) != 0 {
         arrived += 1;
     }
-    platform::in_frame(crate::platform::rel(0x80AB_1900u32), || fn_80ab1900(this));
+    platform::in_frame(rel(0x80AB_1900u32), || fn_80ab1900(this));
 
     if arrived == 2 {
-        if crate::game::layouts::DActor::at(this as usize).facing() == 0 {
-            crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(read_f32(crate::platform::rel(0x80B5_4BA0)));
+        if DActor::at(this).facing() == 0 {
+            speed.set_x(read_f32(rel(SWIM_SPEED)));
         } else {
-            crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(-read_f32(crate::platform::rel(0x80B5_4BA0)));
+            speed.set_x(-read_f32(rel(SWIM_SPEED)));
         }
-        crate::game::layouts::DBaseActor::at(this as usize).speed_target().set_x(f32::from_bits(crate::game::layouts::DBaseActor::at(this as usize).speed().x().to_bits()));
-        crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x80B2_FAE4))));
-        platform::write_u32(this + 0x890, crate::game::layouts::DBaseActor::at(this as usize).pos().x().to_bits());
-        platform::write_u32(this + 0x894, crate::game::layouts::DBaseActor::at(this as usize).pos().y().to_bits());
-        platform::write_u32(this + 0x898, crate::game::layouts::DBaseActor::at(this as usize).pos().z().to_bits());
-        call3(0x8016_6340, (this + 0x73C) as u32, 1, 0);
-        if platform::read_u32(this + 0x988) == 1 {
-            call3(0x8016_6340, (this + 0x794) as u32, 1, 0);
+        DBaseActor::at(this).speed_target().set_x(speed.x());
+        speed.set_y(f32::from_bits(platform::read_u32(rel(ZERO))));
+        kopone.anchor_pos().set_x(pos.x());
+        kopone.anchor_pos().set_y(pos.y());
+        kopone.anchor_pos().set_z(pos.z());
+        call3(FN_80166340, kopone.light_anim_addr(), 1, 0);
+        if kopone.has_eye_light() == 1 {
+            call3(FN_80166340, kopone.light_mask_anim_addr(), 1, 0);
         }
-        call3_f64(crate::platform::rel(0x80AB_1780), read_f32(crate::platform::rel(0x80B2_FAE8)) as f64, this as u32, 0);
-        let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-        call2(platform::read_u32(vtable + 0xD4) as usize, this as u32, crate::platform::rel(0x80B7_4FD0));
+        call3_f64(rel(EN86_FN_80AB1780), read_f32(rel(EIGHT)) as f64, this as u32, 0);
+        change_actor_state(this, STATE_SWIM);
     }
     fn_80ab1830(this);
 }
 
 // --- 131b.10 `0x80AB29C0` 5-link chain integrator ---------------------------
 
-/// Integrates the four moving links of the world-map chain.
-///
-/// For links `1..4` the link's yaw halfword at `+0x93E + (i-1)*6` advances by
-/// `0x400` and its roll at `+0x940 + (i-1)*6` by `0x200`, then
-/// [`fn_80ab1f70`] and [`fn_80ab1f10`] step the axis; a negative vertical
-/// velocity clamps that link's target to `0.0` and the three position words at
-/// `+0x8CC/+0x8D0/+0x8D4` integrate the `+0x908..+0x910` velocities. `+0x768`
-/// is finalised next, and when `+0x988 == 1` so is `+0x794` and the `+0x9A0`
-/// frame timer is decremented by `5.0` and clamped to `0`.
+/// `StateID_Die` execute: move and spin the four pieces and fade the eye light.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ab29c0` at `0x80AB29C0` (376 bytes)
@@ -573,51 +641,51 @@ pub unsafe fn fn_80ab26a0(this: usize) {
 /// `+0x968`, only the second and third halfword of each triple move, and the
 /// timer is an exact `-5` with a `0` floor.
 pub unsafe fn fn_80ab29c0(this: usize) {
+    let kopone = DaEnKopone::at(this);
     call1(0x8006_CDE0, this as u32);
     call1(0x8006_CD40, this as u32);
 
-    let zero = read_f32(crate::platform::rel(0x80B2_FAE4));
+    let zero = read_f32(rel(ZERO));
     for axis in 1..5usize {
-        let link = axis - 1;
-        let yaw = read_i16(this + 0x93E + link * 6);
-        platform::write_u16(this + 0x93E + link * 6, yaw.wrapping_add(0x400) as u16);
-        let roll = read_i16(this + 0x940 + link * 6);
-        platform::write_u16(this + 0x940 + link * 6, roll.wrapping_add(0x200) as u16);
-
+        let piece = axis - 1;
+        let rotation = kopone.piece_rotation(piece);
+        let spin_x = rotation.x();
+        rotation.set_x(spin_x.wrapping_add(0x400));
+        let spin_y = rotation.y();
+        rotation.set_y(spin_y.wrapping_add(0x200));
         fn_80ab1f70(this, axis);
         fn_80ab1f10(this, axis);
-
-        if read_f32(this + 0x90C + link * 0xC) < zero {
-            write_f32(this + 0x968 + link * 4, zero);
+        if kopone.piece_velocity(piece).y() < zero {
+            write_f32(kopone.piece_target_addr(piece), zero);
         }
         for lane in 0..3usize {
-            let target = this + 0x8CC + link * 0xC + lane * 4;
-            write_f32(target, read_f32(target) + read_f32(this + 0x908 + link * 0xC + lane * 4));
+            let target = kopone.piece_position(piece).addr as usize + lane * 4;
+            let velocity = kopone.piece_velocity(piece).addr as usize + lane * 4;
+            write_f32(target, read_f32(target) + read_f32(velocity));
         }
     }
 
-    let vtable = platform::read_u32(this + 0x768) as usize;
-    call1(platform::read_u32(vtable + 0x14) as usize, (this + 0x768) as u32);
+    let vtable = platform::read_u32(kopone.pieces_anim_addr() as usize) as usize;
+    call1(platform::read_u32(vtable + 0x14) as usize, kopone.pieces_anim_addr());
 
-    if platform::read_u32(this + 0x988) == 1 {
-        let vtable = platform::read_u32(this + 0x794) as usize;
-        call1(platform::read_u32(vtable + 0x14) as usize, (this + 0x794) as u32);
-        let timer = platform::read_u32(this + 0x9A0);
+    if kopone.has_eye_light() == 1 {
+        let vtable = platform::read_u32(kopone.light_mask_anim_addr() as usize) as usize;
+        call1(platform::read_u32(vtable + 0x14) as usize, kopone.light_mask_anim_addr());
+        let timer = kopone.light_level();
         if timer != 0 {
             // observed: the `2^52+2^31` fold then `fctiw`; the value is integral
             // so the truncating cast is exact.
-            let next = (timer as f32 - read_f32(crate::platform::rel(0x80B5_4BB4))) as i32;
-            platform::write_i32(this + 0x9A0, next);
+            let next = (timer as f32 - read_f32(rel(LIGHT_FADE_STEP))) as i32;
+            kopone.set_light_level(next as u32);
             if next < 1 {
-                platform::write_u32(this + 0x9A0, 0);
+                kopone.set_light_level(0);
             }
         }
     }
 }
 
 
-/// Releases the actor: finalises the state object and, for a positive flag,
-/// frees the allocation.
+/// Destructor: frees the object when the flag asks for it.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ab3100` at `0x80AB3100` (88 bytes)
@@ -650,7 +718,7 @@ pub unsafe fn fn_80ab3100(this: usize, free_flag: i32) -> usize {
     this
 }
 
-/// First `0x802DCBFC` deleting-destructor forwarder of the run.
+/// Destructor thunk for the second base class.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ab3220` at `0x80AB3220` (48 bytes)
@@ -674,7 +742,7 @@ pub unsafe fn fn_80ab3220(object: u32, state: u32) {
     crate::game::bases::interface_call_thunk::<u32>(object as usize, state, 0x18);
 }
 
-/// Second `0x802DCBFC` deleting-destructor forwarder of the run.
+/// Destructor thunk for the third base class.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ab3250` at `0x80AB3250` (48 bytes)
@@ -699,14 +767,8 @@ pub unsafe fn fn_80ab3250(object: u32, state: u32) {
 }
 
 
-/// Caches the actor's initial facing angle from the player's displacement.
-///
-/// The player returned by the spatial query `0x80064740` is accepted only when
-/// `0x80056CF0` reports state `0x3A`. The displacement produced by
-/// [`fn_80ab1a80`] must then point away from the actor (side `0`) or toward it
-/// (side `1`), stay within `128.0` units and within `+-0x2000` of the
-/// `0x801611C0` aim angle. On success the three displacement words are stored
-/// at `+0x8B4..+0x8BC` and the player's character byte is copied into `+0x99C`.
+/// Looks for an attack target: a player in the right state, within 128 units and ahead of the fish;
+/// stores the direction and the player.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ab1b10` at `0x80AB1B10` (400 bytes)
@@ -733,7 +795,8 @@ pub unsafe fn fn_80ab3250(object: u32, state: u32) {
 /// subtraction, i.e. the signed-int-to-double idiom, so the limit is
 /// `16384 * 0.5 = 8192`. The field roles are inferred from the callers.
 pub unsafe fn fn_80ab1b10(this: usize) -> u32 {
-    let mut scratch = crate::platform::GuestLocal::new( [0u32; 2]);
+    let kopone = DaEnKopone::at(this);
+    let mut scratch = GuestLocal::new([0u32; 2]);
     let player = call2(FN_80064740, this as u32, scratch.as_mut_ptr() as u32) as usize;
     if player == 0 {
         return 0;
@@ -741,37 +804,37 @@ pub unsafe fn fn_80ab1b10(this: usize) -> u32 {
     if call2(FN_80056CF0, player as u32, 0x3A) == 0 {
         return 0;
     }
-    let mut delta = crate::platform::GuestLocal::new( [0f32; 3]);
+    let mut delta = GuestLocal::new([0f32; 3]);
     fn_80ab1a80(this, player, delta.as_mut_ptr() as usize);
     let mut aim = call2_f64_f64(FN_801611C0, delta[0].abs() as f64, -(delta[1] as f64)) as i16;
     aim = (aim as i32 - 0x4000) as i16;
     // observed: signed halfword 0x4000 scaled by 0.5 -> 8192 (45 degrees).
-    let limit = (platform::read_u16(crate::platform::rel(EN86_HALF_80B54BB8)) as i16 as f64
-        * read_f32(crate::platform::rel(EN86_FLOAT_80B2FB4C)) as f64) as i32;
+    let limit = (platform::read_u16(rel(QUARTER_TURN_HALF)) as i16 as f64
+        * ro_f32(HALF) as f64) as i32;
     let limit = limit as i16 as i32;
     let dx = delta[0];
-    let zero = read_f32(crate::platform::rel(EN86_FLOAT_80B2FAE4));
-    if platform::read_u8(this + 0x348) == 0 {
+    let zero = ro_f32(ZERO);
+    if DActor::at(this).facing() == 0 {
         if dx < zero {
             return 0;
         }
     } else if zero < dx {
         return 0;
     }
-    if dx.abs() > read_f32(crate::platform::rel(EN86_FLOAT_80B54BAC)) || (aim as i32) < -limit || limit < (aim as i32) {
+    if dx.abs() > ro_f32(ATTACK_RANGE) || (aim as i32) < -limit || limit < (aim as i32) {
         return 0;
     }
-    write_f32(this + 0x8B4, delta[0]);
-    write_f32(this + 0x8B8, delta[1]);
-    write_f32(this + 0x8BC, delta[2]);
+    kopone.aim_dir().set_x(delta[0]);
+    kopone.aim_dir().set_y(delta[1]);
+    kopone.aim_dir().set_z(delta[2]);
     let vtable = platform::read_u32(player + 0x60) as usize;
     let getter = platform::read_u32(vtable + 0x6C) as usize;
     let kind = call1(getter, player as u32) as usize;
-    platform::write_u8(this + 0x99C, platform::read_u8(kind));
+    kopone.set_target_player(platform::read_u8(kind));
     1
 }
 
-/// Stores the displacement from `this` to `other`'s probe point.
+/// Writes the vector from the fish to a player (with the player's probe offset) into `out`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ab1a80` at `0x80AB1A80` (132 bytes)
@@ -796,15 +859,16 @@ pub unsafe fn fn_80ab1b10(this: usize) -> u32 {
 /// high - the twelve loads, six subtractions and three stores are literal; the
 /// `+0xD0` block is the player's probe offset, inferred from the callers.
 pub unsafe fn fn_80ab1a80(this: usize, other: usize, out: usize) {
-    let x = (read_f32(other + 0xAC) + read_f32(other + 0xD0)) - read_f32(this + 0xAC);
-    let y = (read_f32(other + 0xB0) + read_f32(other + 0xD4)) - read_f32(this + 0xB0);
-    let z = (read_f32(other + 0xB4) + read_f32(other + 0xD8)) - read_f32(this + 0xB4);
+    let pos = DBaseActor::at(this).pos();
+    let x = (read_f32(other + 0xAC) + read_f32(other + 0xD0)) - pos.x();
+    let y = (read_f32(other + 0xB0) + read_f32(other + 0xD4)) - pos.y();
+    let z = (read_f32(other + 0xB4) + read_f32(other + 0xD8)) - pos.z();
     write_f32(out, x);
     write_f32(out + 4, y);
     write_f32(out + 8, z);
 }
 
-/// Clears `+0x99A` when the actor reports contact with its probe.
+/// Returns 1 once when an armed contact probe hits.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ab1a10` at `0x80AB1A10` (100 bytes)
@@ -828,23 +892,24 @@ pub unsafe fn fn_80ab1a80(this: usize, other: usize, out: usize) {
 /// high - the guard order, the three-argument probe and the flag clear are
 /// literal.
 pub unsafe fn fn_80ab1a10(this: usize) -> u32 {
-    if platform::read_u8(this + 0x99A) == 0 {
+    let kopone = DaEnKopone::at(this);
+    if !kopone.contact_armed() {
         return 0;
     }
     let contact = call3(
         FN_80097B30,
         this as u32,
-        crate::platform::rel(EN86_F32_80B2FA74) as u32,
-        crate::platform::rel(EN86_DAT_80B2FA78) as u32,
+        rel(F32_80B2FA74) as u32,
+        rel(PROBE_BLOCK) as u32,
     );
     if contact == 0 {
         return 0;
     }
-    platform::write_u8(this + 0x99A, 0);
+    kopone.set_contact_armed(false);
     1
 }
 
-/// Clamps the actor's height to the stage ceiling minus `16.0`.
+/// Keeps the fish 16 units under the water surface limit; returns 1 when it had to.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ab1ca0` at `0x80AB1CA0` (64 bytes)
@@ -868,17 +933,17 @@ pub unsafe fn fn_80ab1a10(this: usize) -> u32 {
 /// high - the compare, the store and the `16.0` subtraction are literal; the
 /// `+0x8FEC4` stage field is the one already recorded by waves 51 and 84.
 pub unsafe fn fn_80ab1ca0(this: usize) -> u32 {
+    let pos = DBaseActor::at(this).pos();
     let stage = platform::read_u32(DAT_80429DD0) as usize;
-    let ceiling = read_f32(stage + 0x8FEC4) - read_f32(crate::platform::rel(EN86_FLOAT_80B2FADC));
-    if ceiling <= read_f32(this + 0xB0) {
-        write_f32(this + 0xB0, ceiling);
+    let ceiling = read_f32(stage + 0x8FEC4) - ro_f32(CEILING_MARGIN);
+    if ceiling <= pos.y() {
+        pos.set_y(ceiling);
         return 1;
     }
     0
 }
 
-/// Keeps the cached player valid: replays the contact test and the character
-/// byte, and invalidates `+0x99C` as soon as either fails.
+/// Returns 1 while the remembered target player is still attackable; forgets it otherwise.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ab1ce0` at `0x80AB1CE0` (124 bytes)
@@ -903,23 +968,23 @@ pub unsafe fn fn_80ab1ca0(this: usize) -> u32 {
 /// `0x8005F900` without an argument; the preceding `lbz`/`extsb` of `+0x99C`
 /// leaves that index in `r3`, so the index is passed explicitly here.
 pub unsafe fn fn_80ab1ce0(this: usize) -> u32 {
+    let kopone = DaEnKopone::at(this);
     if fn_80ab1ca0(this) != 0 {
-        platform::write_u8(this + 0x99C, 0xFF);
+        kopone.set_target_player(0xFF);
         return 0;
     }
-    if platform::read_u8(this + 0x99C) != 0xFF {
-        let index = platform::read_u8(this + 0x99C) as i8 as i32;
+    if kopone.target_player() != 0xFF {
+        let index = kopone.target_player() as i8 as i32;
         let player = call1(FN_8005F900, index as u32);
         if call2(FN_80056CF0, player, 0x3A) != 0 {
             return 1;
         }
-        platform::write_u8(this + 0x99C, 0xFF);
+        kopone.set_target_player(0xFF);
     }
     0
 }
 
-/// Turns the actor toward a direction vector, mirroring the test when the
-/// actor faces left.
+/// Turns the body's pitch one step toward `direction`; returns non-zero once it points there.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ab1d60` at `0x80AB1D60` (140 bytes)
@@ -929,10 +994,12 @@ pub unsafe fn fn_80ab1ce0(this: usize) -> u32 {
 /// # Arguments
 /// - `this`: the world-map enemy (`+0x100` heading, `+0x348` side byte).
 /// - `direction`: two `f32` words, `x` then `y`.
-/// - `rate`: step handed to the angle interpolator, `128` at the one call site.
+/// - `rate`: step handed to the angle interpolator, `128` at both call sites.
 ///
 /// # Returns
-/// Nothing.
+/// What `0x8015F4F0` returns: non-zero once the heading has arrived. The original leaves it in
+/// `r3` (`bl 0x8015f4f0` at `0x80AB1DC8`, then an epilogue that does not write `r3`) and both
+/// callers test it (`cmpi cr0,3,r3,0` at `0x80AB234C` and `0x80AB2748`).
 ///
 /// # Side effects
 /// Advances the halfword at `+0x100` through `0x8015F4F0`.
@@ -943,26 +1010,27 @@ pub unsafe fn fn_80ab1ce0(this: usize) -> u32 {
 /// # Confidence
 /// medium - the aim call, the `0x4000` quarter-turn offset and the
 /// interpolator call are literal; `rate` is the caller's constant.
-pub unsafe fn fn_80ab1d60(this: usize, direction: usize, rate: i32) {
+pub unsafe fn fn_80ab1d60(this: usize, direction: usize, rate: i32) -> u32 {
     let dx = read_f32(direction) as f64;
     let dy = read_f32(direction + 4) as f64;
-    let aim = if platform::read_u8(this + 0x348) == 0 {
+    let aim = if DActor::at(this).facing() == 0 {
         call2_f64_f64(FN_801611C0, dx, dy) as i16 as i32 - 0x4000
     } else {
         call2_f64_f64(FN_801611C0, dx, -dy) as i16 as i32 + 0x4000
     };
-    let mut heading = crate::platform::GuestLocal::new( platform::read_u16(this + 0x100) as i16);
+    let mut heading = GuestLocal::new(DBaseActor::at(this).angle().x());
     let target = aim as i16 as i32;
-    call3(
+    let arrived = call3(
         FN_8015F4F0,
-        ((heading.as_mut_ptr() as *mut i16)) as u32,
+        heading.as_mut_ptr() as u32,
         target as u32,
         rate as u32,
     );
-    platform::write_u16(this + 0x100, *heading as u16);
+    DBaseActor::at(this).angle().set_x(*heading);
+    arrived
 }
 
-/// Tail-calls vtable slot `+0x1C` of the holder embedded at `+0x544`.
+/// Draws the whole fish model.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ab1df0` at `0x80AB1DF0` (16 bytes)
@@ -986,14 +1054,14 @@ pub unsafe fn fn_80ab1d60(this: usize, direction: usize, rate: i32) {
 /// so the slot is exact, but Ghidra could not recover the callee's body and
 /// types the call with no arguments.
 pub unsafe fn fn_80ab1df0(this: usize) {
-    let holder = platform::read_u32(this + 0x544) as usize;
+    let kopone = DaEnKopone::at(this);
+    let holder = platform::read_u32(kopone.model_addr() as usize) as usize;
     let slot = platform::read_u32(holder + 0x1C) as usize;
-    // observed: `lwzu r12,0x544(r3)`: r3 = this + 0x544 at the `bctr`.
-    call1(slot, (this + 0x544) as u32);
+    // observed: `lwzu r12,0x544(r3)`: r3 = kopone.model_addr() as usize at the `bctr`.
+    call1(slot, kopone.model_addr());
 }
 
-/// Makes the actor visible: one splash sound, the two named water effects and
-/// a state dispatch.
+/// Breaks the fish: water burst effects, sound and `StateID_Die`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ab1e00` at `0x80AB1E00` (180 bytes)
@@ -1015,33 +1083,32 @@ pub unsafe fn fn_80ab1df0(this: usize) {
 /// high - the sound id, both effect names and the dispatch argument are
 /// literal; `+0x8A8` is the effect origin record filled by the two spawns.
 pub unsafe fn fn_80ab1e00(this: usize) {
-    platform::write_u8(this + 0x99B, 1);
-    let mut position = crate::platform::GuestLocal::new( [0u8; 16]);
+    let kopone = DaEnKopone::at(this);
+    kopone.set_broken(true);
+    let mut position = GuestLocal::new([0u8; 16]);
     let sound = platform::read_u32(DAT_80429D5C);
-    call2(FN_8006A4B0, position.as_mut_ptr() as u32, (this + 0xAC) as u32);
+    call2(FN_8006A4B0, position.as_mut_ptr() as u32, DBaseActor::at(this).pos().addr);
     call4(FN_80197F00, sound, 0x209, position.as_mut_ptr() as u32, 0);
     call5(
         FN_8016C890,
-        crate::platform::rel(EN86_STR_80B54C9C) as u32,
+        rel(EFFECT_BURST_1) as u32,
         0,
-        (this + 0x8A8) as u32,
+        kopone.splash_pos().addr,
         0,
         0,
     );
     call5(
         FN_8016C890,
-        crate::platform::rel(EN86_STR_80B54CB0) as u32,
+        rel(EFFECT_BURST_2) as u32,
         0,
-        (this + 0x8A8) as u32,
+        kopone.splash_pos().addr,
         0,
         0,
     );
-    let vtable = platform::read_u32(this + 0x60) as usize;
-    let dispatch = platform::read_u32(vtable + 0xD4) as usize;
-    call2(dispatch, this as u32, crate::platform::rel(EN86_DAT_80B75110) as u32);
+    change_actor_state(this, STATE_DIE);
 }
 
-/// Shows the actor when its visibility query turns positive.
+/// Breaks the fish if the block or water test at `0x80096E60` says so; returns that answer.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ab1ec0` at `0x80AB1EC0` (72 bytes)
@@ -1066,12 +1133,12 @@ pub unsafe fn fn_80ab1e00(this: usize) {
 pub unsafe fn fn_80ab1ec0(this: usize) -> u32 {
     let visible = call1(FN_80096E60, this as u32);
     if visible != 0 {
-        platform::in_frame(crate::platform::rel(0x80AB_1E00u32), || fn_80ab1e00(this));
+        platform::in_frame(rel(0x80AB_1E00u32), || fn_80ab1e00(this));
     }
     (visible != 0) as u32
 }
 
-/// Steps one of the actor's three speed axes toward its target.
+/// Moves one piece's x speed toward its target by `piece_drag`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ab1f10` at `0x80AB1F10` (88 bytes)
@@ -1093,10 +1160,11 @@ pub unsafe fn fn_80ab1ec0(this: usize) -> u32 {
 /// # Confidence
 /// high - the two branches, the step word and the clamp are literal.
 pub unsafe fn fn_80ab1f10(this: usize, axis: usize) {
-    let element = this + axis * 0xC;
-    let target = read_f32(this + axis * 4 + 0x964);
-    let step = read_f32(this + 0x95C);
-    let mut current = read_f32(element + 0x8FC);
+    let kopone = DaEnKopone::at(this);
+    let velocity = kopone.piece_velocity(axis - 1);
+    let target = read_f32(kopone.piece_target_addr(axis - 1));
+    let step = kopone.piece_drag();
+    let mut current = velocity.x();
     if target <= current {
         if target < current {
             current -= step;
@@ -1110,10 +1178,10 @@ pub unsafe fn fn_80ab1f10(this: usize, axis: usize) {
             current = target;
         }
     }
-    write_f32(element + 0x8FC, current);
+    velocity.set_x(current);
 }
 
-/// Integrates one velocity axis and clamps it to a lower bound.
+/// Adds gravity to one piece's y speed, down to `piece_fall_limit`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ab1f70` at `0x80AB1F70` (44 bytes)
@@ -1134,17 +1202,17 @@ pub unsafe fn fn_80ab1f10(this: usize, axis: usize) {
 /// # Confidence
 /// high - the add, the floor compare and the store are literal.
 pub unsafe fn fn_80ab1f70(this: usize, axis: usize) {
-    let element = this + axis * 0xC;
-    let mut value = read_f32(this + 0x960) + read_f32(element + 0x900);
-    let floor = read_f32(this + 0x978);
+    let kopone = DaEnKopone::at(this);
+    let velocity = kopone.piece_velocity(axis - 1);
+    let mut value = kopone.piece_gravity() + velocity.y();
+    let floor = kopone.piece_fall_limit();
     if value < floor {
         value = floor;
     }
-    write_f32(element + 0x900, value);
+    velocity.set_y(value);
 }
 
-/// Sweeps the actor's `+0x104` angle back and forth between `+-0x18E1` and
-/// advances the four-value variant byte at each end.
+/// Rocks the fish about its z axis, reversing at about 35 degrees.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ab1fa0` at `0x80AB1FA0` (136 bytes)
@@ -1165,33 +1233,35 @@ pub unsafe fn fn_80ab1f70(this: usize, axis: usize) {
 /// high - both directions, the two clamps (`0x18E2` and `0xE71E`, the
 /// two's-complement form of `-0x18E2`) and the masked increment are literal.
 pub unsafe fn fn_80ab1fa0(this: usize) {
+    let kopone = DaEnKopone::at(this);
     let mut reversed = false;
-    let mut angle = platform::read_u16(this + 0x104) as i16;
-    if platform::read_i32(this + 0x990) == 0 {
+    let mut angle = DBaseActor::at(this).angle().z();
+    if kopone.sweep_reversed() == 0 {
         angle = angle.wrapping_add(0xD4);
-        platform::write_u16(this + 0x104, angle as u16);
+        DBaseActor::at(this).angle().set_z(angle);
         if angle > 0x18E1 {
-            platform::write_u16(this + 0x104, 0x18E2);
+            DBaseActor::at(this).angle().set_z(0x18E2);
             reversed = true;
-            platform::write_u32(this + 0x990, 1);
+            kopone.set_sweep_reversed(1);
         }
     } else {
         angle = angle.wrapping_sub(0xD4);
-        platform::write_u16(this + 0x104, angle as u16);
+        DBaseActor::at(this).angle().set_z(angle);
         if angle < -0x18E1 {
-            platform::write_u16(this + 0x104, 0xE71E);
+            DBaseActor::at(this).angle().set_z(0xE71Eu16 as i16);
             reversed = true;
-            platform::write_u32(this + 0x990, 0);
+            kopone.set_sweep_reversed(0);
         }
     }
     if !reversed {
         return;
     }
-    let variant = platform::read_u8(this + 0x99D).wrapping_add(1) & 3;
-    platform::write_u8(this + 0x99D, variant);
+    let variant = kopone.sweep_count().wrapping_add(1) & 3;
+    kopone.set_sweep_count(variant);
 }
 
-/// `fishbone` actor constructor.
+/// Loads `g3d/fishbone.brres` and builds the models and animations (the eye light only when
+/// `has_eye_light`).
 ///
 /// # Original
 /// - Ghidra: `FUN_80ab1510` at `0x80AB1510` (624 bytes)
@@ -1215,9 +1285,10 @@ pub unsafe fn fn_80ab1fa0(this: usize) {
 /// high - every name is an in-REL string and each call's register order is
 /// literal; `0x80377C48` is the only external operand.
 pub unsafe fn fn_80ab1510(this: usize) {
+    let kopone = DaEnKopone::at(this);
     call5(
         W129_FN_800690C0,
-        (this + 0x524) as u32,
+        kopone.allocator_addr(),
         0xFFFF_FFFF,
         platform::read_u32(W129_PTR_80377C48),
         0,
@@ -1228,135 +1299,135 @@ pub unsafe fn fn_80ab1510(this: usize) {
     let model = call3(
         W129_FN_800DF180,
         archive + 4,
-        crate::platform::rel(W129_STR_FISHBONE),
-        crate::platform::rel(W129_STR_FISHBONE_BRRES),
+        rel(MODEL_NAME),
+        rel(PATH_ARCHIVE),
     );
-    platform::write_u32(this + 0x540, model);
+    platform::write_u32(kopone.res_file_addr() as usize, model);
 
-    let mut node = crate::platform::GuestLocal::new(call2(W129_FN_80239E30, (this + 0x540) as u32, crate::platform::rel(W129_STR_FISHBONE)));
+    let mut node = GuestLocal::new(call2(W129_FN_80239E30, kopone.res_file_addr(), rel(MODEL_NAME)));
     call6(
         W129_FN_80169D90,
-        (this + 0x544) as u32,
+        kopone.model_addr(),
         node.as_mut_ptr() as u32,
-        (this + 0x524) as u32,
+        kopone.allocator_addr(),
         0x128,
         1,
         0,
     );
-    call1(W129_FN_80064BD0, (this + 0x544) as u32);
-    call1(crate::platform::rel(W129_FN_80AB13E0), this as u32);
+    call1(W129_FN_80064BD0, kopone.model_addr());
+    call1(rel(W129_FN_80AB13E0), this as u32);
 
-    let mut anim = crate::platform::GuestLocal::new(call2(W129_FN_8023A0B0, (this + 0x540) as u32, crate::platform::rel(W129_STR_SWIM)));
+    let mut anim = GuestLocal::new(call2(W129_FN_8023A0B0, kopone.res_file_addr(), rel(CLIP_SWIM)));
     call5(
         W129_FN_801650D0,
-        (this + 0x704) as u32,
+        kopone.body_anim_addr(),
         node.as_ptr() as u32,
         anim.as_mut_ptr() as u32,
-        (this + 0x524) as u32,
+        kopone.allocator_addr(),
         0,
     );
     call4(
         W129_FN_801651F0,
-        (this + 0x704) as u32,
-        (this + 0x544) as u32,
+        kopone.body_anim_addr(),
+        kopone.model_addr(),
         anim.as_ptr() as u32,
         0,
     );
     call3_f64(
         W129_FN_80169F80,
-        read_f32(crate::platform::rel(W129_DAT_80B2FAF0)) as f64,
-        (this + 0x544) as u32,
-        (this + 0x704) as u32,
+        ro_f32(ONE) as f64,
+        kopone.model_addr(),
+        kopone.body_anim_addr(),
     );
 
-    let mut clip = crate::platform::GuestLocal::new(call2(W129_FN_8023A190, (this + 0x540) as u32, crate::platform::rel(W129_STR_ATTACK_ST)));
+    let mut clip = GuestLocal::new(call2(W129_FN_8023A190, kopone.res_file_addr(), rel(CLIP_ATTACK_START)));
     call6(
         W129_FN_80165C30,
-        (this + 0x73C) as u32,
+        kopone.light_anim_addr(),
         node.as_ptr() as u32,
         clip.as_mut_ptr() as u32,
-        (this + 0x524) as u32,
+        kopone.allocator_addr(),
         0,
         1,
     );
-    let vtable = platform::read_u32(this + 0x544) as usize;
+    let vtable = platform::read_u32(kopone.model_addr() as usize) as usize;
     let _ = call2(
         platform::read_u32(vtable + 0x18) as usize,
-        (this + 0x544) as u32,
-        (this + 0x73C) as u32,
+        kopone.model_addr(),
+        kopone.light_anim_addr(),
     );
-    call3(W129_FN_80166340, (this + 0x73C) as u32, 1, 0);
+    call3(W129_FN_80166340, kopone.light_anim_addr(), 1, 0);
     call3_f64(
         W129_FN_801662F0,
-        read_f32(crate::platform::rel(W129_DAT_80B2FAE4)) as f64,
-        (this + 0x73C) as u32,
+        ro_f32(ZERO) as f64,
+        kopone.light_anim_addr(),
         0,
     );
 
-    if platform::read_u32(this + 0x988) == 1 {
-        let mut eye = crate::platform::GuestLocal::new(call2(
+    if kopone.has_eye_light() == 1 {
+        let mut eye = GuestLocal::new(call2(
             W129_FN_80239E30,
-            (this + 0x540) as u32,
-            crate::platform::rel(W129_STR_FISH_BONE_EYE_LIGHT),
+            kopone.res_file_addr(),
+            rel(MODEL_EYE_LIGHT),
         ));
         call6(
             W129_FN_80169D90,
-            (this + 0x6C4) as u32,
+            kopone.light_model_addr(),
             eye.as_mut_ptr() as u32,
-            (this + 0x524) as u32,
+            kopone.allocator_addr(),
             0x128,
             1,
             0,
         );
-        let mut eye_clip = crate::platform::GuestLocal::new(call2(
+        let mut eye_clip = GuestLocal::new(call2(
             W129_FN_8023A190,
-            (this + 0x540) as u32,
-            crate::platform::rel(W129_STR_FISH_BONE_EYE_LIGHT),
+            kopone.res_file_addr(),
+            rel(MODEL_EYE_LIGHT),
         ));
         call6(
             W129_FN_80165C30,
-            (this + 0x794) as u32,
+            kopone.light_mask_anim_addr(),
             eye.as_ptr() as u32,
             eye_clip.as_mut_ptr() as u32,
-            (this + 0x524) as u32,
+            kopone.allocator_addr(),
             0,
             1,
         );
-        let vtable = platform::read_u32(this + 0x6C4) as usize;
+        let vtable = platform::read_u32(kopone.light_model_addr() as usize) as usize;
         let _ = call2(
             platform::read_u32(vtable + 0x18) as usize,
-            (this + 0x6C4) as u32,
-            (this + 0x794) as u32,
+            kopone.light_model_addr(),
+            kopone.light_mask_anim_addr(),
         );
-        call3(W129_FN_80166340, (this + 0x794) as u32, 1, 0);
+        call3(W129_FN_80166340, kopone.light_mask_anim_addr(), 1, 0);
         call3_f64(
             W129_FN_801662F0,
-            read_f32(crate::platform::rel(W129_DAT_80B2FAE4)) as f64,
-            (this + 0x794) as u32,
+            ro_f32(ZERO) as f64,
+            kopone.light_mask_anim_addr(),
             0,
         );
 
-        let mut mask = crate::platform::GuestLocal::new(call2(
+        let mut mask = GuestLocal::new(call2(
             W129_FN_80239E30,
-            (this + 0x540) as u32,
-            crate::platform::rel(W129_STR_FISH_BONE_EYE_LIGHT_MASK),
+            kopone.res_file_addr(),
+            rel(MODEL_EYE_LIGHT_MASK),
         ));
         call6(
             W129_FN_80169D90,
-            (this + 0x684) as u32,
+            kopone.light_mask_model_addr(),
             mask.as_mut_ptr() as u32,
-            (this + 0x524) as u32,
+            kopone.allocator_addr(),
             0x120,
             1,
             0,
         );
-        call3(W129_FN_8016A2A0, (this + 0x684) as u32, 0xFFFF_FFFF, 0x88);
+        call3(W129_FN_8016A2A0, kopone.light_mask_model_addr(), 0xFFFF_FFFF, 0x88);
     }
 
-    call1(W129_FN_800690E0, (this + 0x524) as u32);
+    call1(W129_FN_800690E0, kopone.allocator_addr());
 }
 
-/// Builds the 60-byte particle record of the state-selected effect arm.
+/// Registers the fish with the effect emitter at `+0x484`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ab0c00` at `0x80AB0C00` (440 bytes)
@@ -1382,22 +1453,24 @@ pub unsafe fn fn_80ab1510(this: usize) {
 /// high - all three state arms are byte-identical (verified word for word), so
 /// the empty guard is exact; every store and both calls are literal.
 pub unsafe fn fn_80ab0c00(this: usize) -> u32 {
+    let pos = DBaseActor::at(this).pos();
+    let kopone = DaEnKopone::at(this);
     // 0x80AB0C18: every arm (`+0x98C` 0, 1 or anything else) executes the same
     // 13 stores, so the switch only contributes its read.
-    let _state = platform::read_u32(this + 0x98C);
+    let _state = kopone.anim_index();
 
-    let mut record = crate::platform::GuestLocal::new( [0u32; 15]);
+    let mut record = GuestLocal::new([0u32; 15]);
     record[0] = 2; // record type/count
-    record[1] = platform::read_u32(this + 0xAC);
-    record[2] = (read_f32(this + 0xB0) - read_f32(crate::platform::rel(W131_DAT_80B2FB00))).to_bits();
-    record[3] = platform::read_u32(this + 0xB4);
-    record[4] = platform::read_u32(crate::platform::rel(W131_DAT_80B2FAF0));
-    record[5] = platform::read_u32(crate::platform::rel(W131_DAT_80B2FB04));
-    record[6] = platform::read_u32(crate::platform::rel(W131_DAT_80B2FAF0));
+    record[1] = pos.x().to_bits();
+    record[2] = (pos.y() - ro_f32(EMITTER_Y_OFFSET)).to_bits();
+    record[3] = pos.z().to_bits();
+    record[4] = ro_u32(ONE);
+    record[5] = ro_u32(F0_9);
+    record[6] = ro_u32(ONE);
     // 0x80AB0D60: the eight trailing words are zeroed in a loop; in the
     // original they are written before the type and position words.
     for word in record.iter_mut().skip(7) {
-        *word = platform::read_u32(crate::platform::rel(W131_DAT_80B2FAE4));
+        *word = ro_u32(ZERO);
     }
 
     let result = call3(
@@ -1409,14 +1482,14 @@ pub unsafe fn fn_80ab0c00(this: usize) -> u32 {
     call4(
         W131_FN_802DCA98,
         record.as_ptr() as u32,
-        crate::platform::rel(W131_DAT_80A0B5A0),
+        rel(CALLBACK_BLOCK),
         0x3C,
         1,
     );
     result
 }
 
-/// Builds the two mirrored render matrices at `z + 32` and `z + 64`.
+/// Places the two eye light models and writes their brightness.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ab1160` at `0x80AB1160` (384 bytes)
@@ -1439,12 +1512,13 @@ pub unsafe fn fn_80ab0c00(this: usize) -> u32 {
 /// high - the `+32.0` operand is the third component only and all nine rotation
 /// arguments are literal zeros.
 pub unsafe fn fn_80ab1160(this: usize) {
-    let mut position = crate::platform::GuestLocal::new( [
-        platform::read_u32(this + 0x89C),
-        platform::read_u32(this + 0x8A0),
-        (read_f32(this + 0x8A4) + read_f32(crate::platform::rel(W131_DAT_80B2FB0C))).to_bits(),
+    let kopone = DaEnKopone::at(this);
+    let mut position = GuestLocal::new([
+        kopone.node_pos().x().to_bits(),
+        kopone.node_pos().y().to_bits(),
+        (kopone.node_pos().z() + ro_f32(F32_32)).to_bits(),
     ]);
-    let mut angles = crate::platform::GuestLocal::new( [0u16; 3]);
+    let mut angles = GuestLocal::new([0u16; 3]);
     call3(
         W131_FN_80064AF0,
         position.as_mut_ptr() as u32,
@@ -1458,44 +1532,44 @@ pub unsafe fn fn_80ab1160(this: usize) {
         f32::from_bits(position[0]) as f64,
         f32::from_bits(position[1]) as f64,
         f32::from_bits(position[2]) as f64,
-        (this + 0x7C) as u32,
+        DBaseActor::at(this).matrix_addr(),
     );
-    w130_rotate(this + 0x7C, W131_FN_8016EDD0, angles[1]);
-    w130_rotate(this + 0x7C, W131_FN_8016ECB0, angles[0]);
-    w130_rotate(this + 0x7C, W131_FN_8016EEF0, angles[2]);
-    call2(W131_FN_8016A170, (this + 0x6C4) as u32, (this + 0x7C) as u32);
-    call2(W131_FN_8016A150, (this + 0x6C4) as u32, (this + 0xDC) as u32);
-    call2(W131_FN_8016A1A0, (this + 0x6C4) as u32, 0);
+    w130_rotate(DBaseActor::at(this).matrix_addr() as usize, W131_FN_8016EDD0, angles[1]);
+    w130_rotate(DBaseActor::at(this).matrix_addr() as usize, W131_FN_8016ECB0, angles[0]);
+    w130_rotate(DBaseActor::at(this).matrix_addr() as usize, W131_FN_8016EEF0, angles[2]);
+    call2(W131_FN_8016A170, kopone.light_model_addr(), DBaseActor::at(this).matrix_addr());
+    call2(W131_FN_8016A150, kopone.light_model_addr(), DBaseActor::at(this).scale().addr);
+    call2(W131_FN_8016A1A0, kopone.light_model_addr(), 0);
 
     // --- second holder: `+0x684`, at z + 64.
-    position[2] = (f32::from_bits(position[2]) + read_f32(crate::platform::rel(W131_DAT_80B2FB0C))).to_bits();
+    position[2] = (f32::from_bits(position[2]) + ro_f32(F32_32)).to_bits();
     call4_f64_f64_f64(
         W131_FN_801C0BD0,
         f32::from_bits(position[0]) as f64,
         f32::from_bits(position[1]) as f64,
         f32::from_bits(position[2]) as f64,
-        (this + 0x7C) as u32,
+        DBaseActor::at(this).matrix_addr(),
     );
     // observed: the second pass re-reads the angle words from fresh zero slots
     // (`r1+0x10/0x0C/0x08`); the values are the same three zeros.
-    w130_rotate(this + 0x7C, W131_FN_8016EDD0, angles[1]);
-    w130_rotate(this + 0x7C, W131_FN_8016ECB0, angles[0]);
-    w130_rotate(this + 0x7C, W131_FN_8016EEF0, angles[2]);
-    call2(W131_FN_8016A170, (this + 0x684) as u32, (this + 0x7C) as u32);
-    call2(W131_FN_8016A150, (this + 0x684) as u32, (this + 0xDC) as u32);
-    call2(W131_FN_8016A1A0, (this + 0x684) as u32, 0);
+    w130_rotate(DBaseActor::at(this).matrix_addr() as usize, W131_FN_8016EDD0, angles[1]);
+    w130_rotate(DBaseActor::at(this).matrix_addr() as usize, W131_FN_8016ECB0, angles[0]);
+    w130_rotate(DBaseActor::at(this).matrix_addr() as usize, W131_FN_8016EEF0, angles[2]);
+    call2(W131_FN_8016A170, kopone.light_mask_model_addr(), DBaseActor::at(this).matrix_addr());
+    call2(W131_FN_8016A150, kopone.light_mask_model_addr(), DBaseActor::at(this).scale().addr);
+    call2(W131_FN_8016A1A0, kopone.light_mask_model_addr(), 0);
 
     call4(
-        crate::platform::rel(W131_FN_80AB12E0),
+        rel(W131_FN_80AB12E0),
         this as u32,
         1,
         0,
         // observed: `lwz r0,0x9A0` / `clrlwi r6,r0,24`: the word's low byte.
-        platform::read_u32(this + 0x9A0) & 0xFF,
+        kopone.light_level() & 0xFF,
     );
 }
 
-/// Converts the `s16` angle at `+0x102` into the two speed fields.
+/// Sets the collision offsets from the yaw.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ab1890` at `0x80AB1890` (104 bytes)
@@ -1516,23 +1590,20 @@ pub unsafe fn fn_80ab1160(this: usize) {
 /// high - the `xoris` bias pair, both `lfs` constants and both stores are
 /// literal; the `s16` conversion is exact, so the two products round only once.
 pub unsafe fn fn_80ab1890(this: usize) {
-    let value = platform::read_u16(this + 0x102) as i16 as i32;
+    let kopone = DaEnKopone::at(this);
+    let value = DBaseActor::at(this).angle().y() as i32;
     // observed: `lis 0x4330` + `xoris` + the stacked word form the exact
     // integer-to-double conversion `2^52 + (v ^ 0x80000000) - (2^52 + 2^31)`.
     let biased = (0x4330_0000u64 << 32) | (((value as u32) ^ 0x8000_0000) as u64);
-    let converted = (f64::from_bits(biased) - read_f64(crate::platform::rel(W137_DAT_80B2FB40))) as f32;
+    let converted = (f64::from_bits(biased) - read_f64(rel(INT_TO_F64_BIAS))) as f32;
 
-    write_f32(this + 0x164, -(read_f32(crate::platform::rel(W137_DAT_80B2FB38)) * converted));
-    write_f32(this + 0x7DC, -(read_f32(crate::platform::rel(W137_DAT_80B2FB3C)) * converted));
+    DActor::at(this).cc().set_unk_1c(-(ro_f32(NEG_1_4096) * converted));
+    kopone.cc_2().set_unk_1c(-(ro_f32(F3_4096) * converted));
 }
 
 // --- 121a. `docs/SPEC_WAVE138_ENEMIES.md` ranks 1-12 ------------------------
 
-/// Fishbone 64-frame effect timer.
-///
-/// Decrements the `+0x984` counter; when the stored value has just reached
-/// zero it is reloaded with `64` and a stage effect is requested at
-/// `(+0x884 + side-table[side], +0x888)` with layer `1` and count `1`.
+/// Spawns the eye light effect every 64 frames, 6 units in front of the eyes.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ab1830` at `0x80AB1830` (92 bytes)
@@ -1557,26 +1628,27 @@ pub unsafe fn fn_80ab1890(this: usize) {
 /// high - the countdown, the `li r6,64` reload and the tail call are literal in
 /// the ELF (the Ghidra export truncates at the tail with `halt_baddata`).
 pub unsafe fn fn_80ab1830(this: usize) {
-    let timer = platform::read_u32(this + 0x984);
+    let kopone = DaEnKopone::at(this);
+    let timer = kopone.light_effect_timer();
     if timer != 0 {
-        platform::write_u32(this + 0x984, timer - 1);
+        kopone.set_light_effect_timer(timer - 1);
     }
     // observed: the second test reads the *new* value, so the effect fires on the
     // call that finds the field at zero and reloads it.
-    if platform::read_u32(this + 0x984) != 0 {
+    if kopone.light_effect_timer() != 0 {
         return;
     }
 
-    let side = platform::read_u8(this + 0x348) as usize;
-    platform::write_u32(this + 0x984, 64);
-    let x = read_f32(this + 0x884) + read_f32(crate::platform::rel(W139_TABLE_80B2FB30) + side * 4);
-    let y = read_f32(this + 0x888);
+    let side = DActor::at(this).facing() as usize;
+    kopone.set_light_effect_timer(64);
+    let x = kopone.light_effect_pos().x() + read_f32(rel(TABLE_EFFECT_OFFSET) + side * 4);
+    let y = kopone.light_effect_pos().y();
     let manager = platform::read_u32(W139_PTR_80429DD0);
     // observed: `li r4,1` / `li r5,1` are literals, not field-derived.
     let _ = w139_call5_f32x2(W139_FN_80078470, x, y, manager, 1, 1);
 }
 
-/// Unregisters the `+0x7C0` collision area.
+/// Unregisters the second collision record.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ab1a00` at `0x80AB1A00` (8 bytes)
@@ -1596,17 +1668,13 @@ pub unsafe fn fn_80ab1830(this: usize) {
 /// high - the offset and the import addend `0x8008C380` are literal, and
 /// `0x8008C380` is the ledgered unregister in `game::stage`.
 pub unsafe fn fn_80ab1a00(this: usize) {
-    let _ = call1(W140_FN_8008C380, (this + 0x7C0) as u32);
+    let kopone = DaEnKopone::at(this);
+    let _ = call1(W140_FN_8008C380, kopone.cc_2().addr);
 }
 
 // --- 125c. `0x80AB1900` mirrored direction pair ------------------------------
 
-/// Publishes the `-4` and `+12` direction pairs from one mirrored base angle.
-///
-/// The angle is the `s16` heading `+0x100` minus a quarter turn, negated when
-/// the `+0x348` side byte is set. Both pairs use `(sin, cos)` of that one angle;
-/// the `-4` pair is the backwards fast direction (`+0x164`/`+0x168`) and the
-/// `+12` pair the slow one (`+0x7DC`/`+0x7E0`).
+/// Places both collision records along the body's tilt.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ab1900` at `0x80AB1900` (256 bytes)
@@ -1627,31 +1695,26 @@ pub unsafe fn fn_80ab1a00(this: usize) {
 /// high - the `-0x4000` and the `-4.0`/`12.0` amplitudes are literal, and the
 /// export's four `qr3` loads all widen the same re-staged halfword.
 pub unsafe fn fn_80ab1900(this: usize) {
-    let mut angle16 = read_i16(this + 0x100).wrapping_sub(0x4000);
-    if platform::read_u8(this + 0x348) != 0 {
+    let kopone = DaEnKopone::at(this);
+    let mut angle16 = DBaseActor::at(this).angle().x().wrapping_sub(0x4000);
+    if DActor::at(this).facing() != 0 {
         angle16 = angle16.wrapping_neg();
     }
 
-    let angle = (angle16 as u16) as f32 * read_f32(crate::platform::rel(W143_F32_80B2FB48));
+    let angle = (angle16 as u16) as f32 * ro_f32(ANGLE_SCALE);
     let sin = w141_sin16(angle);
     let cos = w141_cos16(angle);
 
-    write_f32(this + 0x164, read_f32(crate::platform::rel(W143_F32_80B2FAE0)) * sin);
-    write_f32(this + 0x168, read_f32(crate::platform::rel(W143_F32_80B2FAE0)) * cos);
-    write_f32(this + 0x7DC, read_f32(crate::platform::rel(W143_F32_80B2FAEC)) * sin);
-    write_f32(this + 0x7E0, read_f32(crate::platform::rel(W143_F32_80B2FAEC)) * cos);
+    DActor::at(this).cc().set_unk_1c(ro_f32(NEG_4) * sin);
+    DActor::at(this).cc().set_unk_20(ro_f32(NEG_4) * cos);
+    kopone.cc_2().set_unk_1c(ro_f32(TWELVE) * sin);
+    kopone.cc_2().set_unk_20(ro_f32(TWELVE) * cos);
 }
 
 // --- 129b.4 `0x80AB0570` lane-ladder actor initialiser ----------------------
 
-/// Initialises the `0x80AB0000` actor's side, lane and two animation holders.
-///
-/// The `+4` descriptor supplies three nibbles: `side = (w >> 4) & 0xF`,
-/// `lane = (w >> 8) & 0xF` and `n = (w & 0xF) + 1`. The body places the actor
-/// on the `1532.0 - 16.0*lane` lane, seeds the two `16.0*n` spans, copies the
-/// position to `+0x890`, builds the `-4.0/0.0/8.0/8.0` and
-/// `12.0/0.0/8.0/8.0` holder blocks, sets the lateral tilt to `+/-0.3`, and
-/// enters the initial state through the class vtable slot `+0xD4`.
+/// `create`: reads the spawn settings (side, row, swim span), places the fish, loads its models and
+/// enters `StateID_Swim`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ab0570` at `0x80AB0570` (664 bytes)
@@ -1677,126 +1740,122 @@ pub unsafe fn fn_80ab1900(this: usize) {
 /// high - every store, nibble, table and local callee is literal;
 /// `0x80B74FD0` is a BSS state descriptor passed by address.
 pub unsafe fn fn_80ab0570(this: usize) -> u32 {
-    platform::write_u32(this + 0x988, 0);
+    let pos = DBaseActor::at(this).pos();
+    let speed = DBaseActor::at(this).speed();
+    let kopone = DaEnKopone::at(this);
+    kopone.set_has_eye_light(0);
     if call0_ret_u32(0x800C_D250) != 0 {
-        platform::write_u32(this + 0x988, 1);
-        platform::write_u32(this + 0x9A0, 0xFF);
+        kopone.set_has_eye_light(1);
+        kopone.set_light_level(0xFF);
     }
 
-    let word = platform::read_u32(this + 4);
+    let word = FBase::at(this).params();
     let lane = (word >> 8) & 0xF;
     let count = (word & 0xF) + 1;
-    let origin = read_f32(crate::platform::rel(0x80B2_FAD8));
-    let spacing = read_f32(crate::platform::rel(0x80B2_FADC));
+    let origin = read_f32(rel(ROW_ORIGIN_Y));
+    let spacing = read_f32(rel(CEILING_MARGIN));
     let y = origin - spacing * lane as f32;
-    write_f32(this + 0xB4, y);
-    platform::write_u8(this + 0x348, ((word >> 4) & 0xF) as u8);
-    write_f32(this + 0x97C, spacing * -(count as f32));
-    write_f32(this + 0x980, spacing * count as f32);
-    platform::write_u32(this + 0x890, platform::read_u32(this + 0xAC));
-    platform::write_u32(this + 0x894, platform::read_u32(this + 0xB0));
-    write_f32(this + 0x898, y);
-    platform::write_u8(this + 0x99C, 0xFF);
+    pos.set_z(y);
+    DActor::at(this).set_facing(((word >> 4) & 0xF) as u8);
+    kopone.set_span_left(spacing * -(count as f32));
+    kopone.set_span_right(spacing * count as f32);
+    kopone.anchor_pos().set_x(pos.x());
+    kopone.anchor_pos().set_y(pos.y());
+    kopone.anchor_pos().set_z(y);
+    kopone.set_target_player(0xFF);
 
-    platform::in_frame(crate::platform::rel(0x80AB_1510u32), || fn_80ab1510(this));
-    platform::write_u16(
-        this + 0x102,
-        platform::read_u16(crate::platform::rel(0x80B2_FA74) + platform::read_u8(this + 0x348) as usize * 2),
+    platform::in_frame(rel(0x80AB_1510u32), || fn_80ab1510(this));
+    DBaseActor::at(this).angle().set_y(
+        platform::read_u16(rel(F32_80B2FA74) + DActor::at(this).facing() as usize * 2) as i16,
     );
 
-    let colour = read_f32(crate::platform::rel(0x80B5_4B9C));
-    write_f32(this + 0xDC, colour);
-    write_f32(this + 0xE0, colour);
-    write_f32(this + 0xE4, colour);
+    let colour = read_f32(rel(MODEL_SCALE));
+    DBaseActor::at(this).scale().set_x(colour);
+    DBaseActor::at(this).scale().set_y(colour);
+    DBaseActor::at(this).scale().set_z(colour);
 
     call3(
         0x8008_C3E0,
-        (this + 0x148) as u32,
+        DActor::at(this).cc().addr,
         this as u32,
-        crate::platform::rel(0x80B2_FA90),
+        rel(CC_DATA) as u32,
     );
-    let minus_four = read_f32(crate::platform::rel(0x80B2_FAE0));
-    let zero = read_f32(crate::platform::rel(0x80B2_FAE4));
-    let eight = read_f32(crate::platform::rel(0x80B2_FAE8));
-    write_f32(this + 0x864, minus_four);
-    write_f32(this + 0x868, zero);
-    write_f32(this + 0x86C, eight);
-    write_f32(this + 0x870, eight);
-    write_f32(this + 0x164, minus_four);
-    write_f32(this + 0x168, zero);
-    write_f32(this + 0x16C, eight);
-    write_f32(this + 0x170, eight);
-    platform::write_u8(this + 0x1E6, 1);
-    call1(0x8008_C330, (this + 0x148) as u32);
+    let minus_four = read_f32(rel(NEG_4));
+    let zero = read_f32(rel(ZERO));
+    let eight = read_f32(rel(EIGHT));
+    write_f32(kopone.unk_864_addr() as usize, minus_four);
+    write_f32(kopone.unk_864_addr() as usize + 4, zero);
+    write_f32(kopone.unk_864_addr() as usize + 8, eight);
+    write_f32(kopone.unk_864_addr() as usize + 12, eight);
+    DActor::at(this).cc().set_unk_1c(minus_four);
+    DActor::at(this).cc().set_unk_20(zero);
+    DActor::at(this).cc().set_unk_24(eight);
+    DActor::at(this).cc().set_unk_28(eight);
+    DActor::at(this).cc().set_unk_9e(1);
+    call1(0x8008_C330, DActor::at(this).cc().addr);
 
     call3(
         0x8008_C3E0,
-        (this + 0x7C0) as u32,
+        kopone.cc_2().addr,
         this as u32,
-        crate::platform::rel(0x80B2_FA90),
+        rel(CC_DATA) as u32,
     );
-    let twelve = read_f32(crate::platform::rel(0x80B2_FAEC));
-    write_f32(this + 0x874, twelve);
-    write_f32(this + 0x878, zero);
-    write_f32(this + 0x87C, eight);
-    write_f32(this + 0x880, eight);
-    write_f32(this + 0x7DC, twelve);
-    write_f32(this + 0x7E0, zero);
-    write_f32(this + 0x7E4, eight);
-    write_f32(this + 0x7E8, eight);
-    platform::write_u8(this + 0x85E, 1);
-    platform::write_u8(this + 0x860, platform::read_u8(0x8042_9D28));
-    call1(0x8008_C330, (this + 0x7C0) as u32);
+    let twelve = read_f32(rel(TWELVE));
+    write_f32(kopone.unk_874_addr() as usize, twelve);
+    write_f32(kopone.unk_874_addr() as usize + 4, zero);
+    write_f32(kopone.unk_874_addr() as usize + 8, eight);
+    write_f32(kopone.unk_874_addr() as usize + 12, eight);
+    kopone.cc_2().set_unk_1c(twelve);
+    kopone.cc_2().set_unk_20(zero);
+    kopone.cc_2().set_unk_24(eight);
+    kopone.cc_2().set_unk_28(eight);
+    kopone.cc_2().set_unk_9e(1);
+    kopone.cc_2().set_unk_a0(platform::read_u8(0x8042_9D28));
+    call1(0x8008_C330, kopone.cc_2().addr);
 
     fn_80ab1890(this);
-    platform::write_u8(this + 0x36D, 0);
+    DActor::at(this).set_unk_36d(0);
     call5(
         0x8006_D090,
-        (this + 0x1EC) as u32,
+        DActor::at(this).bc().addr,
         this as u32,
-        crate::platform::rel(0x80B2_FAB4),
-        crate::platform::rel(0x80B2_FAC0),
-        crate::platform::rel(0x80B2_FACC),
+        rel(BC_DATA_1) as u32,
+        rel(BC_DATA_2) as u32,
+        rel(BC_DATA_3) as u32,
     );
 
-    write_f32(this + 0x320, read_f32(crate::platform::rel(0x80B2_FA80)));
-    write_f32(this + 0x324, read_f32(crate::platform::rel(0x80B2_FA84)));
-    write_f32(this + 0x318, read_f32(crate::platform::rel(0x80B2_FA88)));
-    write_f32(this + 0x31C, read_f32(crate::platform::rel(0x80B2_FA8C)));
+    DActor::at(this).visible_offset().set_x(read_f32(rel(VISIBLE_OFFSET_X)));
+    DActor::at(this).visible_offset().set_y(read_f32(rel(VISIBLE_OFFSET_Y)));
+    DActor::at(this).visible_size().set_x(read_f32(rel(VISIBLE_WIDTH)));
+    DActor::at(this).visible_size().set_y(read_f32(rel(VISIBLE_HEIGHT)));
     call3_f64(
-        crate::platform::rel(0x80AB_1780),
-        read_f32(crate::platform::rel(0x80B2_FAF0)) as f64,
+        rel(EN86_FN_80AB1780),
+        read_f32(rel(ONE)) as f64,
         this as u32,
         0,
     );
 
-    let tilt = read_f32(crate::platform::rel(0x80B5_4BA0));
-    if platform::read_u8(this + 0x348) == 0 {
-        write_f32(this + 0xE8, tilt);
-        write_f32(this + 0xEC, zero);
-        write_f32(this + 0xF0, zero);
+    let tilt = read_f32(rel(SWIM_SPEED));
+    if DActor::at(this).facing() == 0 {
+        speed.set_x(tilt);
+        speed.set_y(zero);
+        speed.set_z(zero);
     } else {
-        write_f32(this + 0xE8, -tilt);
-        write_f32(this + 0xEC, zero);
-        write_f32(this + 0xF0, zero);
+        speed.set_x(-tilt);
+        speed.set_y(zero);
+        speed.set_z(zero);
     }
 
-    write_f32(this + 0xF4, read_f32(this + 0xE8));
-    write_f32(this + 0x11C, read_f32(crate::platform::rel(0x80B2_FAF4)));
-    switch_state(this, crate::platform::rel(0x80B7_4FD0));
+    DBaseActor::at(this).speed_target().set_x(speed.x());
+    DBaseActor::at(this).set_accel(read_f32(rel(ACCEL)));
+    switch_state(this, rel(STATE_SWIM));
     1
 }
 
 // --- 129b.5 `0x80AB0EE0` five-slot world-matrix refresh ---------------------
 
-/// Rebuilds the actor's world matrix and publishes it to one or five holders.
-///
-/// With `+0x99B == 0` the body composes the `+0x7C` matrix from the position
-/// `+0xAC..+0xB4` and rotation `+0x100/0x102/0x104`, publishes it to the
-/// `+0x544` holder and copies three bone translations into `+0x884..0x8B0`.
-/// Otherwise it repeats the same composition for four 12-byte records at
-/// `+0x8CC` and angle triples at `+0x93E` into the five `+0x584` holders
-/// (stride `0x40`); only the first slot publishes a bone.
+/// Builds the model matrix from the position and rotation and gives it to the fish model, or to the
+/// four piece models once broken.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ab0ee0` at `0x80AB0EE0` (640 bytes)
@@ -1820,107 +1879,103 @@ pub unsafe fn fn_80ab0570(this: usize) -> u32 {
 /// Ghidra artefact: the raw stream passes `r1+0x78` (mode A) and `r1+0x48`
 /// (mode B) and reads the translation column at `+0xC/+0x1C/+0x2C`.
 pub unsafe fn fn_80ab0ee0(this: usize) {
-    let mut bone = crate::platform::GuestLocal::new( [0u32; 12]);
+    let pos = DBaseActor::at(this).pos();
+    let kopone = DaEnKopone::at(this);
+    let mut bone = GuestLocal::new([0u32; 12]);
 
-    if platform::read_u8(this + 0x99B) == 0 {
-        let mut pos = crate::platform::GuestLocal::new( [
-            platform::read_u32(this + 0xAC),
-            platform::read_u32(this + 0xB0),
-            platform::read_u32(this + 0xB4),
+    if !kopone.broken() {
+        let mut origin = GuestLocal::new([
+            pos.x().to_bits(),
+            pos.y().to_bits(),
+            pos.z().to_bits(),
         ]);
-        let mut rot = crate::platform::GuestLocal::new( [
-            platform::read_u16(this + 0x100),
-            platform::read_u16(this + 0x102),
-            platform::read_u16(this + 0x104),
+        let mut rot = GuestLocal::new([
+            DBaseActor::at(this).angle().x() as u16,
+            DBaseActor::at(this).angle().y() as u16,
+            DBaseActor::at(this).angle().z() as u16,
         ]);
         call3(
             0x8006_4AF0,
-            pos.as_mut_ptr() as u32,
+            origin.as_mut_ptr() as u32,
             rot.as_mut_ptr() as u32,
             1,
         );
         call4_f64x3(
             0x801C_0BD0,
-            f32::from_bits(pos[0]) as f64,
-            f32::from_bits(pos[1]) as f64,
-            f32::from_bits(pos[2]) as f64,
-            (this + 0x7C) as u32,
+            f32::from_bits(origin[0]) as f64,
+            f32::from_bits(origin[1]) as f64,
+            f32::from_bits(origin[2]) as f64,
+            DBaseActor::at(this).matrix_addr(),
         );
-        let mut ry = crate::platform::GuestLocal::new( rot[1]);
-        call2(0x8016_EDD0, (this + 0x7C) as u32, ((ry.as_mut_ptr() as *mut u16)) as u32);
-        let mut rx = crate::platform::GuestLocal::new( rot[0]);
-        call2(0x8016_ECB0, (this + 0x7C) as u32, ((rx.as_mut_ptr() as *mut u16)) as u32);
-        let mut rz = crate::platform::GuestLocal::new( rot[2]);
-        call2(0x8016_EEF0, (this + 0x7C) as u32, ((rz.as_mut_ptr() as *mut u16)) as u32);
+        w130_rotate(DBaseActor::at(this).matrix_addr() as usize, 0x8016_EDD0, rot[1]);
+        w130_rotate(DBaseActor::at(this).matrix_addr() as usize, 0x8016_ECB0, rot[0]);
+        w130_rotate(DBaseActor::at(this).matrix_addr() as usize, 0x8016_EEF0, rot[2]);
 
-        call2(0x8016_A170, (this + 0x544) as u32, (this + 0x7C) as u32);
-        call2(0x8016_A150, (this + 0x544) as u32, (this + 0xDC) as u32);
-        call2(0x8016_A1A0, (this + 0x544) as u32, 0);
+        call2(0x8016_A170, kopone.model_addr(), DBaseActor::at(this).matrix_addr());
+        call2(0x8016_A150, kopone.model_addr(), DBaseActor::at(this).scale().addr);
+        call2(0x8016_A1A0, kopone.model_addr(), 0);
 
         call3(
             0x8016_8180,
-            (this + 0x544) as u32,
+            kopone.model_addr(),
             4,
             bone.as_mut_ptr() as u32,
         );
-        platform::write_u32(this + 0x89C, bone[3]);
-        platform::write_u32(this + 0x8A0, bone[7]);
-        platform::write_u32(this + 0x8A4, bone[11]);
+        kopone.node_pos().set_x(f32::from_bits(bone[3]));
+        kopone.node_pos().set_y(f32::from_bits(bone[7]));
+        kopone.node_pos().set_z(f32::from_bits(bone[11]));
         call3(
             0x8016_8180,
-            (this + 0x544) as u32,
+            kopone.model_addr(),
             0,
             bone.as_mut_ptr() as u32,
         );
-        platform::write_u32(this + 0x8A8, bone[3]);
-        platform::write_u32(this + 0x8AC, bone[7]);
-        platform::write_u32(this + 0x8B0, bone[11]);
+        kopone.splash_pos().set_x(f32::from_bits(bone[3]));
+        kopone.splash_pos().set_y(f32::from_bits(bone[7]));
+        kopone.splash_pos().set_z(f32::from_bits(bone[11]));
         call3(
             0x8016_8180,
-            (this + 0x544) as u32,
+            kopone.model_addr(),
             5,
             bone.as_mut_ptr() as u32,
         );
-        platform::write_u32(this + 0x884, bone[3]);
-        platform::write_u32(this + 0x888, bone[7]);
-        platform::write_u32(this + 0x88C, bone[11]);
+        kopone.light_effect_pos().set_x(f32::from_bits(bone[3]));
+        kopone.light_effect_pos().set_y(f32::from_bits(bone[7]));
+        kopone.light_effect_pos().set_z(f32::from_bits(bone[11]));
     } else {
         for i in 1..5 {
-            let record = this + 0x8CC + (i - 1) * 0xC;
-            let angles = this + 0x93E + (i - 1) * 6;
-            let mut pos = crate::platform::GuestLocal::new( [
+            let record = kopone.piece_position(i - 1).addr as usize;
+            let angles = kopone.piece_rotation(i - 1).addr as usize;
+            let mut origin = GuestLocal::new([
                 platform::read_u32(record),
                 platform::read_u32(record + 4),
                 platform::read_u32(record + 8),
             ]);
-            let mut rot = crate::platform::GuestLocal::new( [
+            let mut rot = GuestLocal::new([
                 platform::read_u16(angles),
                 platform::read_u16(angles + 2),
                 platform::read_u16(angles + 4),
             ]);
             call3(
                 0x8006_4AF0,
-                pos.as_mut_ptr() as u32,
+                origin.as_mut_ptr() as u32,
                 rot.as_mut_ptr() as u32,
                 1,
             );
             call4_f64x3(
                 0x801C_0BD0,
-                f32::from_bits(pos[0]) as f64,
-                f32::from_bits(pos[1]) as f64,
-                f32::from_bits(pos[2]) as f64,
-                (this + 0x7C) as u32,
+                f32::from_bits(origin[0]) as f64,
+                f32::from_bits(origin[1]) as f64,
+                f32::from_bits(origin[2]) as f64,
+                DBaseActor::at(this).matrix_addr(),
             );
-            let mut ry = crate::platform::GuestLocal::new( rot[1]);
-            call2(0x8016_EDD0, (this + 0x7C) as u32, ((ry.as_mut_ptr() as *mut u16)) as u32);
-            let mut rx = crate::platform::GuestLocal::new( rot[0]);
-            call2(0x8016_ECB0, (this + 0x7C) as u32, ((rx.as_mut_ptr() as *mut u16)) as u32);
-            let mut rz = crate::platform::GuestLocal::new( rot[2]);
-            call2(0x8016_EEF0, (this + 0x7C) as u32, ((rz.as_mut_ptr() as *mut u16)) as u32);
+            w130_rotate(DBaseActor::at(this).matrix_addr() as usize, 0x8016_EDD0, rot[1]);
+            w130_rotate(DBaseActor::at(this).matrix_addr() as usize, 0x8016_ECB0, rot[0]);
+            w130_rotate(DBaseActor::at(this).matrix_addr() as usize, 0x8016_EEF0, rot[2]);
 
-            let holder = this + 0x584 + (i - 1) * 0x40;
-            call2(0x8016_A170, holder as u32, (this + 0x7C) as u32);
-            call2(0x8016_A150, holder as u32, (this + 0xDC) as u32);
+            let holder = kopone.piece_models_addr() as usize + (i - 1) * 0x40;
+            call2(0x8016_A170, holder as u32, DBaseActor::at(this).matrix_addr());
+            call2(0x8016_A150, holder as u32, DBaseActor::at(this).scale().addr);
             call2(0x8016_A1A0, holder as u32, 0);
 
             if i == 1 {
@@ -1930,9 +1985,9 @@ pub unsafe fn fn_80ab0ee0(this: usize) {
                     1,
                     bone.as_mut_ptr() as u32,
                 );
-                platform::write_u32(this + 0x89C, bone[3]);
-                platform::write_u32(this + 0x8A0, bone[7]);
-                platform::write_u32(this + 0x8A4, bone[11]);
+                kopone.node_pos().set_x(f32::from_bits(bone[3]));
+                kopone.node_pos().set_y(f32::from_bits(bone[7]));
+                kopone.node_pos().set_z(f32::from_bits(bone[11]));
             }
         }
     }
@@ -1940,15 +1995,7 @@ pub unsafe fn fn_80ab0ee0(this: usize) {
 
 // --- 133b.12 `0x80AB13E0` `fishbone` four-node binder ------------------------
 
-/// Binds the four `fishbone_break` nodes and starts the `attack_st` animation.
-///
-/// For each of the four name pointers at `0x80B54C00` the body resolves the node
-/// under `+0x540`, initialises the matrix node at `+0x584 + 0x40*i` with the
-/// descriptor word from `0x80B2FB10 + 4*i` and commits it. On the first
-/// iteration only, `attack_st` is resolved, the animation group at `+0x768` is
-/// built from the two node words, that group is attached through the matrix
-/// node's `+0x18` virtual, and the four-call animation sequence
-/// `0x80166340/60/F0/10` runs with `3`, `0`, `0` and `1.0`.
+/// Binds the four `fishbone_break` models and starts `attack_st` on the first.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ab13e0` at `0x80AB13E0` (304 bytes)
@@ -1970,62 +2017,55 @@ pub unsafe fn fn_80ab0ee0(this: usize) {
 /// high - the loop, the two constant tables, the descriptor words and the five
 /// animation calls are literal in the export.
 pub unsafe fn fn_80ab13e0(this: usize) {
+    let kopone = DaEnKopone::at(this);
     for index in 0..4usize {
         let node = call2(
             FN_80239E30,
-            (this + 0x540) as u32,
-            platform::read_u32(crate::platform::rel(0x80B5_4C00) + index * 4),
+            kopone.res_file_addr(),
+            platform::read_u32(rel(0x80B5_4C00) + index * 4),
         );
-        let mut node_word = crate::platform::GuestLocal::new( [node]);
+        let mut node_word = GuestLocal::new([node]);
         call6(
             FN_80169D90,
-            (this + 0x584 + 0x40 * index) as u32,
+            (kopone.piece_models_addr() as usize + 0x40 * index) as u32,
             node_word.as_mut_ptr() as u32,
-            (this + 0x524) as u32,
-            platform::read_u32(crate::platform::rel(0x80B2_FB10) + index * 4),
+            kopone.allocator_addr(),
+            platform::read_u32(rel(0x80B2_FB10) + index * 4),
             1,
             0,
         );
-        call1(FN_80064BD0, (this + 0x584 + 0x40 * index) as u32);
+        call1(FN_80064BD0, (kopone.piece_models_addr() as usize + 0x40 * index) as u32);
 
         if index == 0 {
-            let attack = call2(FN_8023A190, (this + 0x540) as u32, crate::platform::rel(0x80B5_4C10));
-            let mut attack_word = crate::platform::GuestLocal::new( [attack]);
+            let attack = call2(FN_8023A190, kopone.res_file_addr(), rel(0x80B5_4C10));
+            let mut attack_word = GuestLocal::new([attack]);
             call6(
                 FN_80165C30,
-                (this + 0x768) as u32,
+                kopone.pieces_anim_addr(),
                 node_word.as_mut_ptr() as u32,
                 attack_word.as_mut_ptr() as u32,
-                (this + 0x524) as u32,
+                kopone.allocator_addr(),
                 0,
                 1,
             );
-            let vtable = platform::read_u32(this + 0x584) as usize;
+            let vtable = platform::read_u32(kopone.piece_models_addr() as usize) as usize;
             call2(
                 platform::read_u32(vtable + 0x18) as usize,
-                (this + 0x584) as u32,
-                (this + 0x768) as u32,
+                kopone.piece_models_addr(),
+                kopone.pieces_anim_addr(),
             );
-            call3(FN_80166340, (this + 0x768) as u32, 3, 0);
+            call3(FN_80166340, kopone.pieces_anim_addr(), 3, 0);
             // observed: 0x80166360 returns a frame in f1 and 0x801662F0 takes it.
-            let end = crate::platform::guest_fn!(W150_FN_80166360, fn(u32, u32) -> f32)((this + 0x768) as u32, 0);
-            crate::platform::guest_fn!(FN_801662F0, fn(u32, u32, f32) -> u32)((this + 0x768) as u32, 0, end);
-            call3_f64(FN_80166310, read_f32(crate::platform::rel(0x80B2_FAF0)) as f64, (this + 0x768) as u32, 0);
+            let end = crate::platform::guest_fn!(W150_FN_80166360, fn(u32, u32) -> f32)(kopone.pieces_anim_addr(), 0);
+            crate::platform::guest_fn!(FN_801662F0, fn(u32, u32, f32) -> u32)(kopone.pieces_anim_addr(), 0, end);
+            call3_f64(FN_80166310, read_f32(rel(ONE)) as f64, kopone.pieces_anim_addr(), 0);
         }
     }
 }
 
 // --- 135b.12 `0x80AB12E0` per-section texcoord/colour override ---------------
 
-/// Patches the low byte of every section's texcoord word with `mode` and
-/// submits both the texcoord and the colour.
-///
-/// The section dictionary is `+0x684`. For each section the body reads the
-/// self-relative payload offset at `+0x3C` (a zero offset collapses the base to
-/// `0`, so the attribute pointer becomes `0x20`, exactly like the original),
-/// adds `0x20` and fetches the texcoord through `0x8023D300`. The fetched
-/// word's least significant byte is replaced by `mode` before `0x801685E0`;
-/// the colour goes through `0x8023D460` and `0x80168880` unchanged.
+/// Writes `mode` into the low byte of every texture coordinate of the light mask material.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ab12e0` at `0x80AB12E0` (244 bytes)
@@ -2048,10 +2088,11 @@ pub unsafe fn fn_80ab13e0(this: usize) {
 /// high - nine direct calls, the `+0x3C`/`+0x20` pair and the byte patch
 /// (`stb r30,19(r1)` over the word at `16(r1)`) are literal.
 pub unsafe fn fn_80ab12e0(this: usize, tex_res: u32, color_res: u32, mode: u8) {
-    let mut dictionary = crate::platform::GuestLocal::new( [call1(FN_80168400, (this + 0x684) as u32)]);
+    let kopone = DaEnKopone::at(this);
+    let mut dictionary = GuestLocal::new([call1(FN_80168400, kopone.light_mask_model_addr())]);
     let mut index = 0u32;
     while index < call1(EN58_FN_8023B8C0, dictionary.as_mut_ptr() as u32) {
-        let section = call2(EN58_FN_80168480, (this + 0x684) as u32, index) as usize;
+        let section = call2(EN58_FN_80168480, kopone.light_mask_model_addr(), index) as usize;
         let payload = platform::read_u32(section + 0x3C);
         // observed: a zero offset writes `0` and then adds `0x20`, so the
         // attribute pointer is `0x20` rather than a null.
@@ -2060,9 +2101,9 @@ pub unsafe fn fn_80ab12e0(this: usize, tex_res: u32, color_res: u32, mode: u8) {
         } else {
             0
         };
-        let mut attribute = crate::platform::GuestLocal::new( (base + 0x20) as u32);
+        let mut attribute = GuestLocal::new((base + 0x20) as u32);
 
-        let mut texcoord = crate::platform::GuestLocal::new( [0u32; 1]);
+        let mut texcoord = GuestLocal::new([0u32; 1]);
         call3(
             EN58_FN_8023D300,
             (attribute.as_mut_ptr() as *mut u32) as u32,
@@ -2070,17 +2111,17 @@ pub unsafe fn fn_80ab12e0(this: usize, tex_res: u32, color_res: u32, mode: u8) {
             texcoord.as_mut_ptr() as u32,
         );
         // observed: `stw r0,16(r1)`, `stb r30,19(r1)`, `lwz r0,16(r1)`.
-        let patched = crate::platform::GuestLocal::new( (texcoord[0] & 0xFFFF_FF00) | mode as u32);
+        let patched = GuestLocal::new((texcoord[0] & 0xFFFF_FF00) | mode as u32);
         call5(
             FN_801685E0,
-            (this + 0x684) as u32,
+            kopone.light_mask_model_addr(),
             index,
             tex_res,
             (patched.as_ptr() as *const u32) as u32,
             0,
         );
 
-        let mut color = crate::platform::GuestLocal::new( [0u32; 1]);
+        let mut color = GuestLocal::new([0u32; 1]);
         call3(
             W153_FN_8023D460,
             (attribute.as_mut_ptr() as *mut u32) as u32,
@@ -2089,7 +2130,7 @@ pub unsafe fn fn_80ab12e0(this: usize, tex_res: u32, color_res: u32, mode: u8) {
         );
         call5(
             W153_FN_80168880,
-            (this + 0x684) as u32,
+            kopone.light_mask_model_addr(),
             index,
             color_res,
             color.as_ptr() as u32,
@@ -2101,13 +2142,8 @@ pub unsafe fn fn_80ab12e0(this: usize, tex_res: u32, color_res: u32, mode: u8) {
 
 // --- 135c.1 `0x80AB0870` per-mode holder release -----------------------------
 
-/// Runs the actor's frame update and releases the holders of the active mode.
-///
-/// [`fn_80ab0ee0`] composes the matrices first. With `+0x99B == 0` the single
-/// `+0x544` holder is released through slot `+0x14`; otherwise four holders
-/// starting at `+0x584` (stride `0x40`) are released. When `+0x988 == 1` the
-/// two render matrices are rebuilt by [`fn_80ab1160`] and the `+0x6C4` and
-/// `+0x684` holders are released as well. The body always answers `1`.
+/// Updates the model matrices, draws the whole fish or its four pieces, and the eye light; returns
+/// 1.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ab0870` at `0x80AB0870` (204 bytes)
@@ -2132,22 +2168,23 @@ pub unsafe fn fn_80ab12e0(this: usize, tex_res: u32, color_res: u32, mode: u8) {
 /// `+0x14` dispatches are literal; the role of each holder comes from the
 /// sibling [`fn_80ab0ee0`] / [`fn_80ab1160`] translations.
 pub unsafe fn fn_80ab0870(this: usize) -> u32 {
-    platform::in_frame(crate::platform::rel(0x80AB_0EE0u32), || fn_80ab0ee0(this));
+    let kopone = DaEnKopone::at(this);
+    platform::in_frame(rel(0x80AB_0EE0u32), || fn_80ab0ee0(this));
 
-    if platform::read_u8(this + 0x99B) == 0 {
-        w131_vt(this + 0x544, 0x14);
+    if !kopone.broken() {
+        w131_vt(kopone.model_addr() as usize, 0x14);
     } else {
-        let mut holder = this + 0x584;
+        let mut holder = kopone.piece_models_addr() as usize;
         for _ in 1..5 {
             w131_vt(holder, 0x14);
             holder += 0x40;
         }
     }
 
-    if platform::read_u32(this + 0x988) == 1 {
-        platform::in_frame(crate::platform::rel(0x80AB_1160u32), || fn_80ab1160(this));
-        w131_vt(this + 0x6C4, 0x14);
-        w131_vt(this + 0x684, 0x14);
+    if kopone.has_eye_light() == 1 {
+        platform::in_frame(rel(0x80AB_1160u32), || fn_80ab1160(this));
+        w131_vt(kopone.light_model_addr() as usize, 0x14);
+        w131_vt(kopone.light_mask_model_addr() as usize, 0x14);
     }
 
     1
@@ -2155,14 +2192,7 @@ pub unsafe fn fn_80ab0870(this: usize) -> u32 {
 
 // --- 135c.2 `0x80AB1780` three-clip binder -----------------------------------
 
-/// Binds one of the three clip names into the `+0x704` holder.
-///
-/// `index` selects one of `swim`, `attack_st` and `attack` from the table at
-/// `0x80B54C90`, with the matching loop flag from `0x80B2FB20` (all three are
-/// `0`). `0x8023A0B0` resolves the name in the `+0x540` bank, `0x801651F0`
-/// binds it into `+0x704` over the shared `+0x544` holder, `0x80169F80`
-/// applies `rate` and `0x801680E0` sets the frame to the `1.0f` at
-/// `0x80B2FAF0`. The selected index is stored at `+0x98C`.
+/// Starts body clip 0 (`swim`), 1 (`attack_st`) or 2 (`attack`) at `rate` and remembers which.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ab1780` at `0x80AB1780` (172 bytes)
@@ -2186,22 +2216,23 @@ pub unsafe fn fn_80ab0870(this: usize) -> u32 {
 /// `+0x98C` store are literal; the clip roles are inferred from the actor
 /// family that [`fn_80ab2620`] belongs to.
 pub unsafe fn fn_80ab1780(this: usize, index: u32, rate: f32) {
-    let name = platform::read_u32(crate::platform::rel(W153_U32_80B54C90) + index as usize * 4);
-    let mut animation = crate::platform::GuestLocal::new( [call2(FN_8023A0B0, (this + 0x540) as u32, name)]);
-    let loop_flag = platform::read_u32(crate::platform::rel(W153_U32_80B2FB20) + index as usize * 4);
+    let kopone = DaEnKopone::at(this);
+    let name = platform::read_u32(rel(TABLE_CLIP_NAMES) + index as usize * 4);
+    let mut animation = GuestLocal::new([call2(FN_8023A0B0, kopone.res_file_addr(), name)]);
+    let loop_flag = platform::read_u32(rel(TABLE_CLIP_FLAGS) + index as usize * 4);
     call4(
         FN_801651F0,
-        (this + 0x704) as u32,
-        (this + 0x544) as u32,
+        kopone.body_anim_addr(),
+        kopone.model_addr(),
         animation.as_mut_ptr() as u32,
         loop_flag,
     );
     call3_f64(
         FN_80169F80,
         rate as f64,
-        (this + 0x544) as u32,
-        (this + 0x704) as u32,
+        kopone.model_addr(),
+        kopone.body_anim_addr(),
     );
-    w142_set_anim_rate((this + 0x704) as u32, read_f32(crate::platform::rel(EN86_FLOAT_80B2FAF0)));
-    platform::write_u32(this + 0x98C, index);
+    w142_set_anim_rate(kopone.body_anim_addr(), ro_f32(ONE));
+    kopone.set_anim_index(index);
 }

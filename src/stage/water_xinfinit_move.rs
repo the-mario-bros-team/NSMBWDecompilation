@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActor, DActorState, DBaseActor, DaWaterXinfinitMove, SFStateMgr, SSelectionRecordS};
 use crate::game::bases::*;
 
 
@@ -34,13 +35,14 @@ use crate::game::bases::*;
 /// # Confidence
 /// high - the counter, the guard and the call are literal.
 pub unsafe fn fn_80753b20(this: usize) {
-    let timer = platform::read_i32(this + 0x1A498);
+    let base_actor = DBaseActor::at(this);
+    let timer = platform::read_i32(this + DaWaterXinfinitMove::OFFSET_UNK_1A498);
     if timer != 0 {
-        platform::write_i32(this + 0x1A498, timer - 1);
+        platform::write_i32(this + DaWaterXinfinitMove::OFFSET_UNK_1A498, timer - 1);
     }
-    if platform::read_i32(this + 0x1A498) == 0 {
-        let value = platform::read_f32(this + 0xB0);
-        platform::write_f32(this + 0xB0, call_f32_ret_u32(crate::platform::rel(0x8075_37D0), value, this as u32));
+    if platform::read_i32(this + DaWaterXinfinitMove::OFFSET_UNK_1A498) == 0 {
+        let value = base_actor.pos().y();
+        base_actor.pos().set_y(call_f32_ret_u32(crate::platform::rel(0x8075_37D0), value, this as u32));
     }
 }
 
@@ -75,27 +77,29 @@ pub unsafe fn fn_80753b20(this: usize) {
 /// the object code does. Everything else - the `+0x1A4A4`/`+0x348` settled
 /// pairs and the `0x80831FD0` slot argument - is literal.
 pub unsafe fn fn_807538e0(this: usize) {
+    let water_xinfinit_move = DaWaterXinfinitMove::at(this);
+    let base_actor = DBaseActor::at(this);
     // observed 0x807538F8..0x80753914: both words are ANDed with the pair at
     // `[0x8042A078]` before the OR - `and r0,r5,r0` / `and r4,r6,r4`.
     let table = platform::read_u32(0x8042_A078) as usize;
-    let masks = (platform::read_u32(this + 0x358) & platform::read_u32(table))
-        | (platform::read_u32(this + 0x35C) & platform::read_u32(table + 4));
+    let masks = (platform::read_u32(this + DActor::OFFSET_UNK_358) & SSelectionRecordS::at(table).unk_0())
+        | (water_xinfinit_move.unk_35c() & SSelectionRecordS::at(table as usize).hi());
     if masks != 0 {
-        let interface = platform::read_u32(this + 0x394) as usize;
+        let interface = platform::read_u32(this + DActorState::OFFSET_STATE_MGR) as usize;
         abi_call2!(
-            platform::read_u32(interface + 0x18) as usize,
-            this + 0x394,
+            SFStateMgr::at(interface as usize).unk_18() as usize,
+            this + DActorState::OFFSET_STATE_MGR,
             crate::platform::rel(0x8083_1FD0u32)
         );
         return;
     }
 
-    let side = platform::read_u32(this + 0x1A4A4);
-    let direction = platform::read_u8(this + 0x348);
+    let side = water_xinfinit_move.unk_1a4a4();
+    let direction = DActor::at(this).facing();
     let settled = (side == 0 && direction == 0) || (side == 1 && direction == 1);
     if !settled {
-        let moved = fn_807537d0(platform::read_f32(this + 0xB0), this);
-        platform::write_f32(this + 0xB0, moved);
+        let moved = fn_807537d0(base_actor.pos().y(), this);
+        base_actor.pos().set_y(moved);
     }
 }
 
@@ -126,33 +130,36 @@ pub unsafe fn fn_807538e0(this: usize) {
 /// the `+0x394` vtable is called through the slot address as the brief
 /// requires.
 pub unsafe fn fn_807539e0(this: usize) {
-    let mut timer = platform::read_u32(this + 0x1A498);
+    let water_xinfinit_move = DaWaterXinfinitMove::at(this);
+    let base_actor = DBaseActor::at(this);
+    let actor = DActor::at(this);
+    let mut timer = water_xinfinit_move.unk_1a498();
     if timer != 0 {
         timer -= 1;
-        platform::write_u32(this + 0x1A498, timer);
+        water_xinfinit_move.set_unk_1a498(timer);
     }
-    if platform::read_u32(this + 0x1A498) == 0 {
-        let y = call_f32_ret_u32(crate::platform::rel(0x8075_37D0), platform::read_f32(this + 0xB0), this as u32);
-        platform::write_f32(this + 0xB0, y);
+    if water_xinfinit_move.unk_1a498() == 0 {
+        let y = call_f32_ret_u32(crate::platform::rel(0x8075_37D0), base_actor.pos().y(), this as u32);
+        base_actor.pos().set_y(y);
     }
 
     let pad = platform::read_u32(0x8042_A078) as usize;
-    let pressed = platform::read_u32(pad + 4) & platform::read_u32(this + 0x35C);
-    let held = platform::read_u32(pad) & platform::read_u32(this + 0x358);
+    let pressed = SSelectionRecordS::at(pad as usize).hi() & water_xinfinit_move.unk_35c();
+    let held = SSelectionRecordS::at(pad).unk_0() & platform::read_u32(this + DActor::OFFSET_UNK_358);
     if (pressed | held) == 0 {
-        let mode = platform::read_u32(this + 0x1A4A4);
+        let mode = water_xinfinit_move.unk_1a4a4();
         if mode == 0 {
-            platform::write_u8(this + 0x348, 1);
+            actor.set_facing(1);
         } else if mode == 1 {
-            platform::write_u8(this + 0x348, 0);
+            actor.set_facing(0);
         }
-        let vtable = platform::read_u32(this + 0x394) as usize;
+        let vtable = platform::read_u32(this + DActorState::OFFSET_STATE_MGR) as usize;
         let function = platform::read_u32(vtable + 0x18) as usize;
-        abi_call2!(function, this + 0x394, crate::platform::rel(0x8083_1F90u32));
-    } else if platform::read_u32(this + 0x1A4A4) == 0 && platform::read_u8(this + 0x348) == 1 {
-        platform::write_u32(this + 0x1A498, 3);
-    } else if platform::read_u32(this + 0x1A4A4) == 1 && platform::read_u8(this + 0x348) == 0 {
-        platform::write_u32(this + 0x1A498, 3);
+        abi_call2!(function, this + DActorState::OFFSET_STATE_MGR, crate::platform::rel(0x8083_1F90u32));
+    } else if water_xinfinit_move.unk_1a4a4() == 0 && actor.facing() == 1 {
+        water_xinfinit_move.set_unk_1a498(3);
+    } else if water_xinfinit_move.unk_1a4a4() == 1 && actor.facing() == 0 {
+        water_xinfinit_move.set_unk_1a498(3);
     }
 }
 
@@ -191,46 +198,46 @@ pub unsafe fn fn_807531d0() -> usize {
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
         abi_call1!(0x8006_6FC0, actor);
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x8081_2FB0));
-        abi_call1!(0x8006_9020, actor + 0x3D0);
-        platform::write_u32(actor + 0x3EC, 0);
-        abi_call1!(0x8016_9CD0, actor + 0x3F0);
-        abi_call1!(0x8016_9CD0, actor + 0x430);
-        platform::write_u32(actor + 0x470, 0x8032_95D8);
-        platform::write_u32(actor + 0x474, 0);
-        platform::write_u32(actor + 0x478, 0);
-        abi_call1!(0x8016_A5E0, actor + 0x47C);
-        platform::write_u32(actor + 0x470, 0x8032_9578);
-        platform::write_u32(actor + 0x498, 0);
-        platform::write_u32(actor + 0x49C, 0x8032_95D8);
-        platform::write_u32(actor + 0x4A0, 0);
-        platform::write_u32(actor + 0x4A4, 0);
-        abi_call1!(0x8016_A5E0, actor + 0x4A8);
-        platform::write_u32(actor + 0x49C, 0x8032_9578);
-        platform::write_u32(actor + 0x4C4, 0);
-        abi_call1!(0x8006_9020, actor + 0x514);
-        abi_call1!(0x8006_9020, actor + 0x530);
-        platform::write_u32(actor + 0x54C, 0);
-        platform::write_u32(actor + 0x550, 0);
-        abi_call1!(0x8016_A010, actor + 0x554);
-        platform::write_u32(actor + 0x554, crate::platform::rel(0x807E_35A8));
+        platform::write_u32(actor + DActorState::OFFSET_VPTR, crate::platform::rel(0x8081_2FB0));
+        abi_call1!(0x8006_9020, actor + DaWaterXinfinitMove::OFFSET_UNK_3D0);
+        DaWaterXinfinitMove::at(actor as usize).set_unk_3ec(0);
+        abi_call1!(0x8016_9CD0, actor + DaWaterXinfinitMove::OFFSET_UNK_3F0);
+        abi_call1!(0x8016_9CD0, actor + DaWaterXinfinitMove::OFFSET_UNK_430);
+        DaWaterXinfinitMove::at(actor as usize).set_unk_470(0x8032_95D8);
+        DaWaterXinfinitMove::at(actor as usize).set_unk_474(0);
+        DaWaterXinfinitMove::at(actor as usize).set_unk_478(0);
+        abi_call1!(0x8016_A5E0, actor + DaWaterXinfinitMove::OFFSET_UNK_47C);
+        DaWaterXinfinitMove::at(actor as usize).set_unk_470(0x8032_9578);
+        DaWaterXinfinitMove::at(actor as usize).set_unk_498(0);
+        DaWaterXinfinitMove::at(actor as usize).set_unk_49c(0x8032_95D8);
+        DaWaterXinfinitMove::at(actor as usize).set_unk_4a0(0);
+        DaWaterXinfinitMove::at(actor as usize).set_unk_4a4(0);
+        abi_call1!(0x8016_A5E0, actor + DaWaterXinfinitMove::OFFSET_UNK_4A8);
+        DaWaterXinfinitMove::at(actor as usize).set_unk_49c(0x8032_9578);
+        DaWaterXinfinitMove::at(actor as usize).set_unk_4c4(0);
+        abi_call1!(0x8006_9020, actor + DaWaterXinfinitMove::OFFSET_UNK_514);
+        abi_call1!(0x8006_9020, actor + DaWaterXinfinitMove::OFFSET_UNK_530);
+        DaWaterXinfinitMove::at(actor as usize).set_unk_54c(0);
+        DaWaterXinfinitMove::at(actor as usize).set_unk_550(0);
+        abi_call1!(0x8016_A010, actor + DaWaterXinfinitMove::OFFSET_UNK_554);
+        DaWaterXinfinitMove::at(actor as usize).set_unk_554(crate::platform::rel(0x807E_35A8));
         // unknown: 0x80601CD0 is the element constructor used by the array
         // builder 0x802DC9A0; the counts/sizes are explicit.
         abi_call5!(
             0x802D_C9A0,
-            actor + 0x59C,
+            actor + DaWaterXinfinitMove::OFFSET_UNK_59C,
             crate::platform::rel(0x8060_1E60u32),
             crate::platform::rel(0x8060_1CD0u32),
             0x0C,
             0x1130
         );
-        platform::write_u32(actor + 0xD3DC, 0xFFFF_FFFF);
-        platform::write_u32(actor + 0xD3E0, 0xFF);
-        abi_call1!(0x8016_A010, actor + 0xD3F0);
-        platform::write_u32(actor + 0xD3F0, crate::platform::rel(0x807E_35C8));
+        DaWaterXinfinitMove::at(actor as usize).set_unk_d3dc(0xFFFF_FFFF);
+        DaWaterXinfinitMove::at(actor as usize).set_unk_d3e0(0xFF);
+        abi_call1!(0x8016_A010, actor + DaWaterXinfinitMove::OFFSET_UNK_D3F0);
+        DaWaterXinfinitMove::at(actor as usize).set_unk_d3f0(crate::platform::rel(0x807E_35C8));
         abi_call5!(
             0x802D_C9A0,
-            actor + 0xD578,
+            actor + DaWaterXinfinitMove::OFFSET_UNK_D578,
             crate::platform::rel(0x8060_1E60u32),
             crate::platform::rel(0x8060_1CD0u32),
             0x0C,
@@ -238,7 +245,7 @@ pub unsafe fn fn_807531d0() -> usize {
         );
         abi_call5!(
             0x802D_C9A0,
-            actor + 0xD6E0,
+            actor + DaWaterXinfinitMove::OFFSET_UNK_D6E0,
             crate::platform::rel(0x8064_6D50u32),
             crate::platform::rel(0x8064_6C90u32),
             4,
@@ -246,14 +253,14 @@ pub unsafe fn fn_807531d0() -> usize {
         );
         abi_call5!(
             0x802D_C9A0,
-            actor + 0xD730,
+            actor + DaWaterXinfinitMove::OFFSET_UNK_D730,
             crate::platform::rel(0x8064_6D50u32),
             crate::platform::rel(0x8064_6C90u32),
             4,
             0x14
         );
-        platform::write_u32(actor + 0xD814, 0);
-        platform::write_u32(actor + 0xD818, 0);
+        DaWaterXinfinitMove::at(actor as usize).set_unk_d814(0);
+        DaWaterXinfinitMove::at(actor as usize).set_unk_d818(0);
     }
     actor // r3: the new actor, or 0 (`mr r3,r28`)
 }
@@ -366,11 +373,11 @@ pub unsafe fn fn_80753f60(state: usize, free: i32) -> usize {
 /// medium - both calls and both offsets are literal; `0x800EDEB0` and
 /// `0x800EBB30` are unclaimed and are named by address only.
 pub unsafe fn fn_80753780(this: usize) -> u32 {
-    abi_call1!(0x800E_DEB0, this + 0x514);
+    abi_call1!(0x800E_DEB0, this + DaWaterXinfinitMove::OFFSET_UNK_514);
     abi_call2!(
         0x800E_BB30,
         platform::read_u32(0x8042_A100),
-        platform::read_u32(this + 0x1A4B8)
+        DaWaterXinfinitMove::at(this).unk_1a4b8()
     );
     1
 }
@@ -418,22 +425,22 @@ pub unsafe fn fn_80753b80(this: usize, free: i32) -> usize {
         // observed: the `this + 0x514`, `this + 0xD3F0` and `this + 0x554`
         // `addic.` guards can only fail when `this` is negative, so they are
         // unconditional for a real object.
-        abi_call4!(0x802D_CA98, this + 0xD730, crate::platform::rel(0x8064_6C90u32), 4, 0x14);
-        abi_call4!(0x802D_CA98, this + 0xD6E0, crate::platform::rel(0x8064_6C90u32), 4, 0x14);
-        abi_call4!(0x802D_CA98, this + 0xD578, crate::platform::rel(0x8060_1CD0u32), 0x0C, 0x14);
-        abi_call2!(0x8016_A030, this + 0xD3F0, 0);
+        abi_call4!(0x802D_CA98, this + DaWaterXinfinitMove::OFFSET_UNK_D730, crate::platform::rel(0x8064_6C90u32), 4, 0x14);
+        abi_call4!(0x802D_CA98, this + DaWaterXinfinitMove::OFFSET_UNK_D6E0, crate::platform::rel(0x8064_6C90u32), 4, 0x14);
+        abi_call4!(0x802D_CA98, this + DaWaterXinfinitMove::OFFSET_UNK_D578, crate::platform::rel(0x8060_1CD0u32), 0x0C, 0x14);
+        abi_call2!(0x8016_A030, this + DaWaterXinfinitMove::OFFSET_UNK_D3F0, 0);
 
-        abi_call4!(0x802D_CA98, this + 0x59C, crate::platform::rel(0x8060_1CD0u32), 0x0C, 0x1130);
-        abi_call2!(0x8016_A030, this + 0x554, 0);
+        abi_call4!(0x802D_CA98, this + DaWaterXinfinitMove::OFFSET_UNK_59C, crate::platform::rel(0x8060_1CD0u32), 0x0C, 0x1130);
+        abi_call2!(0x8016_A030, this + DaWaterXinfinitMove::OFFSET_UNK_554, 0);
 
-        abi_call2!(0x8006_9060, this + 0x530, 0xFFFF_FFFF);
-        abi_call2!(0x8006_9060, this + 0x514, 0xFFFF_FFFF);
+        abi_call2!(0x8006_9060, this + DaWaterXinfinitMove::OFFSET_UNK_530, 0xFFFF_FFFF);
+        abi_call2!(0x8006_9060, this + DaWaterXinfinitMove::OFFSET_UNK_514, 0xFFFF_FFFF);
 
-        abi_call2!(0x8016_76A0, this + 0x49C, 0xFFFF_FFFF);
-        abi_call2!(0x8016_76A0, this + 0x470, 0xFFFF_FFFF);
-        abi_call2!(0x8016_9D20, this + 0x430, 0xFFFF_FFFF);
-        abi_call2!(0x8016_9D20, this + 0x3F0, 0xFFFF_FFFF);
-        abi_call2!(0x8006_9060, this + 0x3D0, 0xFFFF_FFFF);
+        abi_call2!(0x8016_76A0, this + DaWaterXinfinitMove::OFFSET_UNK_49C, 0xFFFF_FFFF);
+        abi_call2!(0x8016_76A0, this + DaWaterXinfinitMove::OFFSET_UNK_470, 0xFFFF_FFFF);
+        abi_call2!(0x8016_9D20, this + DaWaterXinfinitMove::OFFSET_UNK_430, 0xFFFF_FFFF);
+        abi_call2!(0x8016_9D20, this + DaWaterXinfinitMove::OFFSET_UNK_3F0, 0xFFFF_FFFF);
+        abi_call2!(0x8006_9060, this + DaWaterXinfinitMove::OFFSET_UNK_3D0, 0xFFFF_FFFF);
 
         abi_call2!(0x8006_71B0, this, 0);
         if free > 0 {
@@ -469,16 +476,18 @@ pub unsafe fn fn_80753b80(this: usize, free: i32) -> usize {
 /// negation to the exact direction value `1`, unlike [`fn_80752ac0`]'s
 /// `cmpli 1` on a plain byte.
 pub unsafe fn fn_807537d0(x: f32, this: usize) -> f32 {
-    let direction = platform::read_u8(this + 0x348);
+    let actor = DActor::at(this);
+    let water_xinfinit_move = DaWaterXinfinitMove::at(this);
+    let direction = actor.facing();
     let (delta, edge_index) = if direction != 0 {
-        (x - platform::read_f32(this + 0x1A4AC), 1usize)
+        (x - water_xinfinit_move.unk_1a4ac(), 1usize)
     } else {
-        (platform::read_f32(this + 0x1A4A8) - x, 0usize)
+        (water_xinfinit_move.unk_1a4a8() - x, 0usize)
     };
 
     let mut step = delta * platform::read_f32(crate::platform::rel(0x807C_E8A0))
         + platform::read_f32(crate::platform::rel(0x807C_E8A4));
-    let ceiling = platform::read_f32(this + 0x1A4B0);
+    let ceiling = water_xinfinit_move.unk_1a4b0();
     if step >= ceiling {
         step = ceiling;
     }
@@ -488,20 +497,20 @@ pub unsafe fn fn_807537d0(x: f32, this: usize) -> f32 {
     let moved = x + step;
 
     if edge_index == 0 {
-        let edge = platform::read_f32(this + 0x1A4A8);
+        let edge = water_xinfinit_move.unk_1a4a8();
         if moved < edge {
             return moved;
         }
-        platform::write_u8(this + 0x348, 1);
-        platform::write_u32(this + 0x1A498, platform::read_u32(this + 0x1A490));
+        actor.set_facing(1);
+        water_xinfinit_move.set_unk_1a498(water_xinfinit_move.unk_1a490());
         edge
     } else {
-        let edge = platform::read_f32(this + 0x1A4A8 + edge_index * 4);
+        let edge = platform::read_f32(this + DaWaterXinfinitMove::OFFSET_UNK_1A4A8 + edge_index * 4);
         if edge < moved {
             return moved;
         }
-        platform::write_u8(this + 0x348, 0);
-        platform::write_u32(this + 0x1A498, platform::read_u32(this + 0x1A494));
+        actor.set_facing(0);
+        water_xinfinit_move.set_unk_1a498(water_xinfinit_move.unk_1a494());
         edge
     }
 }

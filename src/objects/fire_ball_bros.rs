@@ -6,6 +6,10 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
+use crate::game::layouts::{DActor, DBaseActor};
+use crate::game::layouts::{DaFireBallBase, DaFireBallBros};
+use crate::game::layouts::{DaFireBallBrosNode};
 
 
 /// Constructs a `daFireBlitz_c` actor (`0x558` bytes).
@@ -43,26 +47,26 @@ pub unsafe fn fn_8067ba70() -> usize {
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
         abi_call1!(0x8006_6FC0, actor);
-        platform::write_u32(actor + 0x60, 0x8030_6A20);
+        platform::write_u32(actor + DBase::OFFSET_VPTR, 0x8030_6A20);
         abi_call1!(0x8006_9020, actor + 0x3D0);
-        platform::write_u32(actor + 0x3EC, 0x8031_7860);
-        platform::write_u32(actor + 0x3FC, platform::read_u32(crate::platform::rel(0x807C_94D8)));
-        platform::write_u32(actor + 0x400, 0);
-        platform::write_u32(actor + 0x404, 0);
-        platform::write_u32(actor + 0x408, 0);
-        platform::write_u32(actor + 0x410, 0);
-        platform::write_u32(actor + 0x414, 1);
-        platform::write_u32(actor + 0x428, 0);
+        DaFireBallBros::at(actor).set_unk_3ec(0x8031_7860);
+        DaFireBallBase::at(actor).set_unk_3fc(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_94D8))));
+        DaFireBallBros::at(actor).set_unk_400(0);
+        DaFireBallBros::at(actor).set_unk_404(0);
+        DaFireBallBase::at(actor).set_unk_408(0);
+        DaFireBallBros::at(actor).set_unk_410(0);
+        DaFireBallBros::at(actor).set_unk_414(1);
+        DaFireBallBros::at(actor).set_unk_428(0);
         // unknown: 0x802D7AA0 initialises a fixed four-word sub-object.
-        abi_call1!(0x802D_7AA0, actor + 0x42C);
-        platform::write_u32(actor + 0x42C, 0x8032_9958);
-        platform::write_u32(actor + 0x540, 0);
-        platform::write_u32(actor + 0x544, 0);
-        platform::write_u8(actor + 0x548, 0);
-        platform::write_u8(actor + 0x549, 0);
-        platform::write_u32(actor + 0x54C, 0);
-        platform::write_u32(actor + 0x550, 0);
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x807E_C3B0));
+        abi_call1!(0x802D_7AA0, actor + DaFireBallBros::OFFSET_UNK_42C);
+        DaFireBallBros::at(actor).set_unk_42c(0x8032_9958);
+        DaFireBallBros::at(actor).set_unk_540(0);
+        DaFireBallBros::at(actor).set_unk_544(0);
+        DaFireBallBros::at(actor).set_unk_548(0);
+        DaFireBallBros::at(actor).set_unk_549(0);
+        DaFireBallBros::at(actor).set_unk_54c(0);
+        DaFireBallBros::at(actor).set_unk_550(0);
+        platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(0x807E_C3B0));
     }
     actor
 }
@@ -130,16 +134,16 @@ pub unsafe fn fn_8067c3a0() -> u32 {
 /// high - the four calls, the `0x8000` bit and the offset set are explicit in
 /// the raw words, and the shape matches the already-translated [`fn_80667d00`].
 pub unsafe fn fn_8067bc30(actor: usize) -> u32 {
-    let probe = abi_call1!(0x8006_DB30, actor + 0x1EC);
-    let hit = abi_call4!(0x800D_9940, actor + 0x2DC, probe, 0, 0);
+    let probe = abi_call1!(0x8006_DB30, actor + DActor::OFFSET_BC);
+    let hit = abi_call4!(0x800D_9940, actor + DActor::OFFSET_RC, probe, 0, 0);
     if hit != 0 {
-        let flags = platform::read_u32(actor + 0x274);
-        platform::write_u32(actor + 0x274, flags | 0x8000);
+        let flags = DaFireBallBros::at(actor).unk_274();
+        DaFireBallBros::at(actor).set_unk_274(flags | 0x8000);
     }
-    abi_call2!(0x8006_FA40, actor + 0x1EC, 0);
-    abi_call2!(0x8006_EF40, actor + 0x1EC, 0);
+    abi_call2!(0x8006_FA40, actor + DActor::OFFSET_BC, 0);
+    abi_call2!(0x8006_EF40, actor + DActor::OFFSET_BC, 0);
 
-    platform::read_u32(actor + 0x274)
+    DaFireBallBros::at(actor).unk_274()
 }
 
 /// Releases an actor object through `0x8015F800` and, when asked, `0x802B9280`.
@@ -205,7 +209,7 @@ pub unsafe fn fn_8067c340(actor: usize, free: i32) -> usize {
 /// literal; the signed-byte conversion is the same `2^52 + 2^31` idiom already
 /// decoded in [`fn_806b5a80`].
 pub unsafe fn fn_8067bd00(this: usize, row: u32, variant: u32) {
-    let index = platform::read_u8(this + 0x348);
+    let index = DActor::at(this).facing();
     // observed: `rlwinm r4,r4,3,21,28` keeps eight bits, and the equality
     // result contributes the low 4-byte half of the row.
     let half = if index as u32 == variant { 4usize } else { 0 };
@@ -214,12 +218,9 @@ pub unsafe fn fn_8067bd00(this: usize, row: u32, variant: u32) {
     // observed: `(&DAT_8042c1a0)[+0x348]` is a signed byte converted through
     // the `0x43300000` magic and the `2^52 + 2^31` double at `0x807C9560`.
     let character = platform::read_u8(0x8042_C1A0 + index as usize) as i8;
-    platform::write_f32(
-        this + 0xE8,
-        (character as f32) * platform::read_f32(crate::platform::rel(0x807C_9510) + offset),
-    );
-    platform::write_f32(this + 0xEC, platform::read_f32(crate::platform::rel(0x807C_9538) + offset));
-    platform::write_f32(this + 0xF0, platform::read_f32(crate::platform::rel(0x807C_94D8)));
+    DBaseActor::at(this).speed().set_x((character as f32) * platform::read_f32(crate::platform::rel(0x807C_9510) + offset));
+    DBaseActor::at(this).speed().set_y(platform::read_f32(crate::platform::rel(0x807C_9538) + offset));
+    DBaseActor::at(this).speed().set_z(platform::read_f32(crate::platform::rel(0x807C_94D8)));
 }
 
 /// Second copy of [`fn_80673c80`].
@@ -288,7 +289,7 @@ pub unsafe fn fn_8067c570(object: usize, name: usize) -> bool {
 pub unsafe fn fn_8067c490(this: usize) -> usize {
     let mut node = this;
     loop {
-        let child = platform::read_u32(node + 0x30) as usize;
+        let child = DaFireBallBrosNode::at(node as usize).unk_30() as usize;
         if vmethod0(child, 0xC) != 0 {
             return node;
         }
@@ -320,59 +321,9 @@ pub unsafe fn fn_8067c490(this: usize) -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x18`.
-///
-/// # Original
-/// - Ghidra: `FUN_8067c630` at `0x8067C630` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/8067c630_FUN_8067c630.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0x18` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0x18` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
-/// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_8067c630(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
-
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x24`.
-///
-/// # Original
-/// - Ghidra: `FUN_8067c660` at `0x8067C660` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/8067c660_FUN_8067c660.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0x24` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0x24` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
-/// body; the callee is the shipped `0x802DCBFC` dispatcher.
 
 /// Forwards both register arguments to the interface embedded at
 /// `interface + 0x24`.

@@ -1,0 +1,70 @@
+{
+  "name": "sBgScrollBounds_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_0",
+      "evidence": "accessed as f32 in bg.rs"
+    },
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "f32",
+      "name": "z0",
+      "evidence": "f32 bound, copied with the rest in smoothScrollBounds"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "f32",
+      "name": "x1",
+      "evidence": "f32 bound, copied with the rest in smoothScrollBounds"
+    },
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "f32",
+      "name": "z1",
+      "evidence": "f32 bound, copied with the rest in smoothScrollBounds"
+    },
+    {
+      "offset": 32,
+      "size": 4,
+      "type": "u32",
+      "name": "key_a",
+      "evidence": "key word compared between dst and src"
+    },
+    {
+      "offset": 36,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_24",
+      "evidence": "accessed as u32 in bg.rs"
+    },
+    {
+      "offset": 40,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_28",
+      "evidence": "accessed as u32 in bg.rs"
+    },
+    {
+      "offset": 44,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2c",
+      "evidence": "accessed as u32 in bg.rs"
+    },
+    {
+      "offset": 48,
+      "size": 4,
+      "type": "u32",
+      "name": "key_mode",
+      "evidence": "key word compared between dst and src"
+    }
+  ]
+}

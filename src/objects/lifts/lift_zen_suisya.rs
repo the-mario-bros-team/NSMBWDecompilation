@@ -6,6 +6,9 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
+use crate::game::layouts::{DActor, DBaseActor};
+use crate::game::layouts::{DaLiftZenSuisya};
 
 
 /// Constructs a `daLiftZenShiroYogan_c` lift actor (`0x890` bytes).
@@ -42,9 +45,9 @@ pub unsafe fn fn_806e7870() -> usize {
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
         abi_call1!(0x8006_6FC0, actor);
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x807F_DAC8));
+        platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(0x807F_DAC8));
         abi_call1!(0x8006_9020, actor + 0x3EC);
-        platform::write_u32(actor + 0x408, 0);
+        DaLiftZenSuisya::at(actor).set_unk_408(0);
         // unknown: 0x8016A2F0 initialises an embedded animation sub-object.
         abi_call1!(0x8016_A2F0, actor + 0x40C);
         // unknown: 0x8007F7A0/0x8007F810 are the element constructor and
@@ -102,9 +105,9 @@ pub unsafe fn fn_806e7900(actor: usize) {
         crate::platform::rel(0x807F_DAB8u32),
         crate::platform::rel(0x807F_DA9Cu32)
     );
-    platform::write_u32(actor + 0x408, resource);
+    DaLiftZenSuisya::at(actor).set_unk_408(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + 0x408, crate::platform::rel(0x807F_DAB8u32));
+    let model = abi_call2!(0x8023_9E30, actor + DaLiftZenSuisya::OFFSET_UNK_408, crate::platform::rel(0x807F_DAB8u32));
     let mut model_slot = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
         0x8016_A3A0,
@@ -152,11 +155,11 @@ pub unsafe fn fn_806e7a30(this: usize) -> u32 {
     let b = platform::read_f32(crate::platform::rel(0x807C_BD90));
     let c = platform::read_f32(crate::platform::rel(0x807C_BD94));
 
-    platform::write_f32(this + 0xB4, a);
-    platform::write_f32(this + 0x320, b);
-    platform::write_f32(this + 0x324, b);
-    platform::write_f32(this + 0x318, c);
-    platform::write_f32(this + 0x31C, c);
+    DBaseActor::at(this).pos().set_z(a);
+    DActor::at(this).visible_offset().set_x(b);
+    DActor::at(this).visible_offset().set_y(b);
+    DActor::at(this).visible_size().set_x(c);
+    DActor::at(this).visible_size().set_y(c);
 
     // unknown: 0x806E7900 resets the sub-object state; r3 still holds `this`.
     abi_call1!(crate::platform::rel(0x806E_7900), this);

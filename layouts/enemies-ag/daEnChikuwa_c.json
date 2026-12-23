@@ -1,0 +1,127 @@
+{
+  "name": "daEnChikuwa_c",
+  "base": "dEn_c",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1316,
+      "size": 1,
+      "type": "sub",
+      "name": "model_loader"
+    },
+    {
+      "offset": 1344,
+      "size": 4,
+      "type": "u32",
+      "name": "model"
+    },
+    {
+      "offset": 1348,
+      "size": 1,
+      "type": "sub",
+      "name": "anim_holder"
+    },
+    {
+      "offset": 1412,
+      "size": 1,
+      "type": "sub",
+      "name": "prop_holder"
+    },
+    {
+      "offset": 1456,
+      "size": 4,
+      "type": "u32",
+      "name": "found_handle"
+    },
+    {
+      "offset": 1460,
+      "size": 1,
+      "type": "sub",
+      "name": "collision"
+    },
+    {
+      "offset": 1668,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_684"
+    },
+    {
+      "offset": 1688,
+      "size": 4,
+      "type": "f32",
+      "name": "spawn_x"
+    },
+    {
+      "offset": 1692,
+      "size": 4,
+      "type": "f32",
+      "name": "spawn_y"
+    },
+    {
+      "offset": 1696,
+      "size": 4,
+      "type": "f32",
+      "name": "spawn_z"
+    },
+    {
+      "offset": 1700,
+      "size": 4,
+      "type": "u32",
+      "name": "palette_index"
+    },
+    {
+      "offset": 1708,
+      "size": 4,
+      "type": "i32",
+      "name": "countdown"
+    },
+    {
+      "offset": 1712,
+      "size": 2,
+      "type": "u16",
+      "name": "palette_value"
+    },
+    {
+      "offset": 1714,
+      "size": 2,
+      "type": "u16",
+      "name": "phase"
+    },
+    {
+      "offset": 1716,
+      "size": 2,
+      "type": "u16",
+      "name": "guard"
+    },
+    {
+      "offset": 1720,
+      "size": 4,
+      "type": "f32",
+      "name": "timer"
+    },
+    {
+      "offset": 1724,
+      "size": 1,
+      "type": "u8",
+      "name": "colour_0"
+    },
+    {
+      "offset": 1725,
+      "size": 1,
+      "type": "u8",
+      "name": "colour_1"
+    },
+    {
+      "offset": 1726,
+      "size": 1,
+      "type": "u8",
+      "name": "colour_2"
+    },
+    {
+      "offset": 1727,
+      "size": 1,
+      "type": "u8",
+      "name": "colour_3"
+    }
+  ]
+}

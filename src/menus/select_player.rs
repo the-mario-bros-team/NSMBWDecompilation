@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DSelectPlayer};
 
 
 // ---------------------------------------------------------------------------
@@ -47,7 +48,8 @@ use crate::game::bases::*;
 /// medium - flow and all addresses are explicit; the input-bit and `0x900`
 /// meanings follow the shared select-screen pattern.
 pub unsafe fn fn_8063f300(handler: usize) {
-    let current = platform::read_i32(handler + 0x26C);
+    let select_player = DSelectPlayer::at(handler);
+    let current = select_player.unk_26c() as i32;
     let frame_array = platform::read_u32(0x8042_9F50) as usize;
     let player_index = platform::read_u32(0x8042_A464) as usize;
     let record =
@@ -66,23 +68,23 @@ pub unsafe fn fn_8063f300(handler: usize) {
     if selected == current {
         let view = platform::read_u32(0x8042_A468) as usize;
         if vmethod1(view, 0x20, 0x900) != 0 {
-            platform::write_u32(handler + 0x270, 1);
-            vmethod1(handler + 0x70, 0x18, crate::platform::rel(0x8082_7620));
+            select_player.set_unk_270(1);
+            vmethod1(handler + DSelectPlayer::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_7620));
         }
 
         if abi_call1!(0x800B_53A0, 0) != 0 {
-            platform::write_u32(handler + 0x270, 0xFFFF_FFFF);
+            select_player.set_unk_270(0xFFFF_FFFF);
             abi_call3!(
                 0x8019_5380,
                 platform::read_u32(0x8042_A488),
                 0x7A,
                 1
             );
-            vmethod1(handler + 0x70, 0x18, crate::platform::rel(0x8082_7660));
+            vmethod1(handler + DSelectPlayer::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_7660));
         }
     } else {
-        platform::write_u32(handler + 0x26C, selected as u32);
-        vmethod1(handler + 0x70, 0x18, crate::platform::rel(0x8082_7560));
+        select_player.set_unk_26c(selected as u32);
+        vmethod1(handler + DSelectPlayer::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_7560));
     }
 }
 
@@ -112,11 +114,12 @@ pub unsafe fn fn_8063f300(handler: usize) {
 /// # Confidence
 /// high - the three animation ids and the `+0x270` test are explicit.
 pub unsafe fn fn_8063f550(handler: usize) {
-    abi_call3!(0x800C_92F0, handler + 0xAC, 0x17, 0);
-    if platform::read_i32(handler + 0x270) == 1 {
-        abi_call3!(0x800C_92F0, handler + 0xAC, 0x18, 0);
+    let select_player = DSelectPlayer::at(handler);
+    abi_call3!(0x800C_92F0, handler + DSelectPlayer::OFFSET_LAYOUT, 0x17, 0);
+    if (select_player.unk_270() as i32) == 1 {
+        abi_call3!(0x800C_92F0, handler + DSelectPlayer::OFFSET_LAYOUT, 0x18, 0);
     } else {
-        abi_call3!(0x800C_92F0, handler + 0xAC, 0x19, 0);
+        abi_call3!(0x800C_92F0, handler + DSelectPlayer::OFFSET_LAYOUT, 0x19, 0);
     }
 }
 
@@ -149,11 +152,11 @@ pub unsafe fn fn_8063f550(handler: usize) {
 /// # Confidence
 /// high - all three ids and the all-idle condition are explicit.
 pub unsafe fn fn_8063f5c0(handler: usize) {
-    if abi_call2!(0x800C_9610, handler + 0xAC, 0x17) == 0
-        && abi_call2!(0x800C_9610, handler + 0xAC, 0x18) == 0
-        && abi_call2!(0x800C_9610, handler + 0xAC, 0x19) == 0
+    if abi_call2!(0x800C_9610, handler + DSelectPlayer::OFFSET_LAYOUT, 0x17) == 0
+        && abi_call2!(0x800C_9610, handler + DSelectPlayer::OFFSET_LAYOUT, 0x18) == 0
+        && abi_call2!(0x800C_9610, handler + DSelectPlayer::OFFSET_LAYOUT, 0x19) == 0
     {
-        vmethod1(handler + 0x70, 0x18, crate::platform::rel(0x8082_74A0));
+        vmethod1(handler + DSelectPlayer::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_74A0));
     }
 }
 
@@ -187,26 +190,27 @@ pub unsafe fn fn_8063f5c0(handler: usize) {
 /// medium - the body is explicit; the class attribution is `// inferred:`
 /// from the adjacent `dPointResultMulti_c` table and vtable family.
 pub unsafe fn fn_8063e7c0(actor: usize) -> usize {
+    let select_player = DSelectPlayer::at(actor);
     // observed: Ghidra drops the `this` argument of the base constructor.
     abi_call1!(0x8006_C420, actor);
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x807E_1198));
-    platform::write_u32(actor + 0x70, crate::platform::rel(0x807E_1218));
-    platform::write_u32(actor + 0x74, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + 0x78, crate::platform::rel(0x807E_1248));
-    platform::write_u32(actor + 0x7C, crate::platform::rel(0x807E_1260));
-    platform::write_u32(actor + 0x80, actor as u32);
-    platform::write_u32(actor + 0x84, 0);
+    platform::write_u32(actor + DSelectPlayer::OFFSET_VPTR, crate::platform::rel(0x807E_1198));
+    platform::write_u32(select_player.state_mgr_addr() as usize, crate::platform::rel(0x807E_1218));
+    platform::write_u32(actor + DSelectPlayer::OFFSET_STATE_MGR + 0x4, crate::platform::rel(0x807D_1018));
+    platform::write_u32(actor + DSelectPlayer::OFFSET_STATE_MGR + 0x8, crate::platform::rel(0x807E_1248));
+    platform::write_u32(actor + DSelectPlayer::OFFSET_STATE_MGR + 0xC, crate::platform::rel(0x807E_1260));
+    platform::write_u32(actor + DSelectPlayer::OFFSET_STATE_MGR + 0x10, actor as u32);
+    platform::write_u32(actor + DSelectPlayer::OFFSET_STATE_MGR + 0x14, 0);
     // unknown: 0x8015FC90 builds the NW4R interface wrapper.
     abi_call4!(
         0x8015_FC90,
-        actor + 0x88,
-        actor + 0x74,
-        actor + 0x78,
+        actor + DSelectPlayer::OFFSET_STATE_MGR + 0x18,
+        actor + DSelectPlayer::OFFSET_STATE_MGR + 0x4,
+        actor + DSelectPlayer::OFFSET_STATE_MGR + 0x8,
         crate::platform::rel(0x8082_74A0u32)
     );
-    platform::write_u32(actor + 0x70, crate::platform::rel(0x807E_11E8));
-    abi_call1!(0x800C_8950, actor + 0xAC);
-    platform::write_u8(actor + 0x268, 0);
+    platform::write_u32(select_player.state_mgr_addr() as usize, crate::platform::rel(0x807E_11E8));
+    abi_call1!(0x800C_8950, actor + DSelectPlayer::OFFSET_LAYOUT);
+    select_player.set_unk_268(0);
     actor
 }
 
@@ -365,11 +369,11 @@ pub unsafe fn fn_8063e950(this: usize, free: i32) -> usize {
 /// arguments are literal.
 pub unsafe fn fn_8063ee20(this: usize) {
     // observed: 0x807E133C holds this address.
-    abi_call1!(0x800C_9500, this + 0xAC);
+    abi_call1!(0x800C_9500, this + DSelectPlayer::OFFSET_LAYOUT);
     for slot in 1..9u32 {
-        abi_call3!(0x800C_93D0, this + 0xAC, slot, 0);
+        abi_call3!(0x800C_93D0, this + DSelectPlayer::OFFSET_LAYOUT, slot, 0);
     }
-    abi_call3!(0x800C_92F0, this + 0xAC, 0, 0);
+    abi_call3!(0x800C_92F0, this + DSelectPlayer::OFFSET_LAYOUT, 0, 0);
 }
 
 /// Notifies the `+0x70` interface when the `+0xAC` animation has finished.
@@ -398,9 +402,9 @@ pub unsafe fn fn_8063ee20(this: usize) {
 /// descriptor; the comparison helper's meaning is inferred.
 pub unsafe fn fn_8063ee90(this: usize) {
     // observed: 0x807E1330 holds this address.
-    let state = abi_call2!(0x800C_9610, this + 0xAC, 0xFFFF_FFFFu32);
+    let state = abi_call2!(0x800C_9610, this + DSelectPlayer::OFFSET_LAYOUT, 0xFFFF_FFFFu32);
     if state == 0 {
-        vmethod1(this + 0x70, 0x18, crate::platform::rel(0x8082_7520));
+        vmethod1(this + DSelectPlayer::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_7520));
     }
 }
 
@@ -430,9 +434,9 @@ pub unsafe fn fn_8063ee90(this: usize) {
 /// tag (`1` instead of `-1`) and the descriptor.
 pub unsafe fn fn_8063ef10(this: usize) {
     // observed: 0x807E1354 holds this address.
-    let state = abi_call2!(0x800C_9610, this + 0xAC, 1);
+    let state = abi_call2!(0x800C_9610, this + DSelectPlayer::OFFSET_LAYOUT, 1);
     if state == 0 {
-        vmethod1(this + 0x70, 0x18, crate::platform::rel(0x8082_7560));
+        vmethod1(this + DSelectPlayer::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_7560));
     }
 }
 
@@ -461,9 +465,9 @@ pub unsafe fn fn_8063ef10(this: usize) {
 /// medium - identical shape to [`fn_8063ee90`]; only the descriptor differs.
 pub unsafe fn fn_8063f4e0(this: usize) {
     // observed: 0x807E13E4 holds this address.
-    let state = abi_call2!(0x800C_9610, this + 0xAC, 0xFFFF_FFFFu32);
+    let state = abi_call2!(0x800C_9610, this + DSelectPlayer::OFFSET_LAYOUT, 0xFFFF_FFFFu32);
     if state == 0 {
-        vmethod1(this + 0x70, 0x18, crate::platform::rel(0x8082_7660));
+        vmethod1(this + DSelectPlayer::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_7660));
     }
 }
 
@@ -491,22 +495,23 @@ pub unsafe fn fn_8063f4e0(this: usize) {
 /// high - the archive name, the `0x1A`/`0x6B`/`0x6C`/`2` row ids and the
 /// `+0x244`/`+0x260` handle destinations are literal.
 pub unsafe fn fn_8063eaf0(this: usize) -> u32 {
-    if platform::read_u8(this + 0x268) != 0 {
+    let select_player = DSelectPlayer::at(this);
+    if select_player.unk_268() != 0 {
         return 1;
     }
-    if abi_call3!(0x800C_8CB0, (this + 0xAC) as u32, crate::platform::rel(0x807E_1154u32), 0) == 0 {
+    if abi_call3!(0x800C_8CB0, select_player.layout().addr, crate::platform::rel(0x807E_1154u32), 0) == 0 {
         return 0;
     }
-    let vtable = platform::read_u32(this + 0xB4) as usize;
+    let vtable = select_player.layout().sub_vtable() as usize;
     let function = platform::read_u32(vtable + 0x14) as usize;
-    abi_call3!(function, (this + 0xAC) as u32, crate::platform::rel(0x807E_117Cu32), 0);
-    abi_call3!(0x800C_8FB0, (this + 0xAC) as u32, crate::platform::rel(0x807E_0EE8u32), 8);
-    abi_call4!(0x800C_90F0, (this + 0xAC) as u32, crate::platform::rel(0x807E_0F88u32), crate::platform::rel(0x807C_8088u32), 0x1A);
-    abi_call4!(0x800C_8E40, (this + 0xAC) as u32, crate::platform::rel(0x807E_1028u32), (this + 0x244) as u32, 7);
-    abi_call4!(0x800C_8D60, (this + 0xAC) as u32, crate::platform::rel(0x807E_1068u32), (this + 0x260) as u32, 2);
+    abi_call3!(function, select_player.layout().addr, crate::platform::rel(0x807E_117Cu32), 0);
+    abi_call3!(0x800C_8FB0, select_player.layout().addr, crate::platform::rel(0x807E_0EE8u32), 8);
+    abi_call4!(0x800C_90F0, select_player.layout().addr, crate::platform::rel(0x807E_0F88u32), crate::platform::rel(0x807C_8088u32), 0x1A);
+    abi_call4!(0x800C_8E40, select_player.layout().addr, crate::platform::rel(0x807E_1028u32), (this + 0x244) as u32, 7);
+    abi_call4!(0x800C_8D60, select_player.layout().addr, crate::platform::rel(0x807E_1068u32), (this + 0x260) as u32, 2);
     abi_call5!(
         0x800C_8F20,
-        (this + 0xAC) as u32,
+        select_player.layout().addr,
         crate::platform::rel(0x807E_10C8u32),
         crate::platform::rel(0x807C_80F0u32),
         0x6B,
@@ -514,14 +519,14 @@ pub unsafe fn fn_8063eaf0(this: usize) -> u32 {
     );
     abi_call5!(
         0x800C_8F20,
-        (this + 0xAC) as u32,
+        select_player.layout().addr,
         crate::platform::rel(0x807E_112Cu32),
         crate::platform::rel(0x807C_8118u32),
         0x6C,
         7
     );
-    abi_call5!(0x800C_8F20, (this + 0xAC) as u32, crate::platform::rel(0x807E_1150u32), crate::platform::rel(0x807C_8134u32), 2, 1);
-    platform::write_u8(this + 0xB8, 8);
+    abi_call5!(0x800C_8F20, select_player.layout().addr, crate::platform::rel(0x807E_1150u32), crate::platform::rel(0x807C_8134u32), 2, 1);
+    platform::write_u8(this + DSelectPlayer::OFFSET_LAYOUT + 0xC, 8);
     1
 }
 
@@ -566,7 +571,8 @@ pub unsafe fn fn_8063eaf0(this: usize) -> u32 {
 /// `cmpi cr1,6,r6,0` at `0x8063_F14C` (`r6` is nonzero there), so the
 /// `+0x27C` latch is unconditional exactly as the export prints it.
 pub unsafe fn fn_8063f120(handler: usize) {
-    let current = platform::read_i32(handler + 0x26C);
+    let select_player = DSelectPlayer::at(handler);
+    let current = select_player.unk_26c() as i32;
     let frame_array = platform::read_u32(0x8042_9F50) as usize;
     let player_index = platform::read_u32(0x8042_A464) as usize;
     let record =
@@ -578,10 +584,10 @@ pub unsafe fn fn_8063f120(handler: usize) {
         // observed: the zero-index branch only consults flag bit 0 and the
         // remembered index; bits 2/4/8 are ignored here.
         if flags & 1 != 0 {
-            selected = platform::read_i32(handler + 0x27C);
+            selected = select_player.unk_27c() as i32;
         }
     } else if flags & 2 != 0 {
-        platform::write_i32(handler + 0x27C, current);
+        select_player.set_unk_27c((current) as u32);
         selected = 0;
     } else if flags & 8 != 0 {
         selected = current - 1;
@@ -596,17 +602,17 @@ pub unsafe fn fn_8063f120(handler: usize) {
     }
 
     if selected != current {
-        platform::write_i32(handler + 0x26C, selected);
-        vmethod1(handler + 0x70, 0x18, crate::platform::rel(0x8082_7560));
+        select_player.set_unk_26c((selected) as u32);
+        vmethod1(handler + DSelectPlayer::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_7560));
         return;
     }
 
     let view = platform::read_u32(0x8042_A468) as usize;
     if vmethod1(view, 0x20, 0x900) != 0 {
-        platform::write_u32(handler + 0x270, 1);
-        vmethod1(handler + 0x70, 0x18, crate::platform::rel(0x8082_7620));
+        select_player.set_unk_270(1);
+        vmethod1(handler + DSelectPlayer::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_7620));
         // observed: the confirm sound is queued only from index 0.
-        if platform::read_i32(handler + 0x26C) == 0 {
+        if (select_player.unk_26c() as i32) == 0 {
             abi_call3!(
                 0x8019_5380,
                 platform::read_u32(0x8042_A488),
@@ -615,14 +621,14 @@ pub unsafe fn fn_8063f120(handler: usize) {
             );
         }
     } else if abi_call1!(0x800B_53A0, 0) != 0 {
-        platform::write_u32(handler + 0x270, 0xFFFF_FFFF);
+        select_player.set_unk_270(0xFFFF_FFFF);
         abi_call3!(
             0x8019_5380,
             platform::read_u32(0x8042_A488),
             0x7A,
             1
         );
-        vmethod1(handler + 0x70, 0x18, crate::platform::rel(0x8082_7660));
+        vmethod1(handler + DSelectPlayer::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_7660));
     }
 }
 
@@ -656,13 +662,14 @@ pub unsafe fn fn_8063f120(handler: usize) {
 /// descriptors (`0x75A0` on the clear path, `0x75E0` on the set path) are
 /// literal and match Ghidra's branch sense.
 pub unsafe fn fn_8063f060(this: usize) {
-    if abi_call2!(0x800C_9610, this + 0xAC, platform::read_u32(this + 0x274)) != 0 {
+    let select_player = DSelectPlayer::at(this);
+    if abi_call2!(0x800C_9610, this + DSelectPlayer::OFFSET_LAYOUT, select_player.unk_274()) != 0 {
         return;
     }
     if platform::read_u32(0x8042_9F80) & 0x10 == 0 {
-        vmethod1(this + 0x70, 0x18, crate::platform::rel(0x8082_75A0));
+        vmethod1(this + DSelectPlayer::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_75A0));
     } else {
-        vmethod1(this + 0x70, 0x18, crate::platform::rel(0x8082_75E0));
+        vmethod1(this + DSelectPlayer::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_75E0));
     }
 }
 
@@ -695,16 +702,17 @@ pub unsafe fn fn_8063f060(this: usize) {
 /// high - all three call sites are literal; the raw `bc 12,2` at `0x8063F494`
 /// jumps to the `+9` arm when bit `0x10` is clear, matching Ghidra's ordering.
 pub unsafe fn fn_8063f450(this: usize) {
+    let select_player = DSelectPlayer::at(this);
     abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x79, 1);
     abi_call2!(0x8010_C780, platform::read_u32(0x8042_A2C8), 0);
 
-    let index = platform::read_u32(this + 0x26C);
+    let index = select_player.unk_26c();
     let pane = if platform::read_u32(0x8042_9F80) & 0x10 == 0 {
         index + 9
     } else {
         index + 0x0C
     };
-    abi_call3!(0x800C_92F0, this + 0xAC, pane, 0);
+    abi_call3!(0x800C_92F0, this + DSelectPlayer::OFFSET_LAYOUT, pane, 0);
 }
 
 /// Retargets the `+0xAC` pane animation to the next result frame.
@@ -742,20 +750,21 @@ pub unsafe fn fn_8063f450(this: usize) {
 /// the raw words at `0x8063EFCC` and `0x8063EFE4` are identical, so the first
 /// `+0x274 + 0xE` apply is unconditional.
 pub unsafe fn fn_8063ef90(this: usize) {
-    abi_call1!(0x800C_9500, this + 0xAC);
-    let frame = platform::read_i32(this + 0x274);
-    platform::write_u32(this + 0x278, frame as u32);
+    let select_player = DSelectPlayer::at(this);
+    abi_call1!(0x800C_9500, this + DSelectPlayer::OFFSET_LAYOUT);
+    let frame = select_player.unk_274() as i32;
+    select_player.set_unk_278(frame as u32);
     if frame >= 0 {
         let advanced = frame + 0xE;
-        platform::write_u32(this + 0x278, advanced as u32);
-        abi_call3!(0x800C_92F0, this + 0xAC, advanced as u32, 0);
+        select_player.set_unk_278(advanced as u32);
+        abi_call3!(0x800C_92F0, this + DSelectPlayer::OFFSET_LAYOUT, advanced as u32, 0);
         abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x78, 1);
     }
     let flags = platform::read_u32(0x8042_9F80);
-    let next = platform::read_i32(this + 0x26C)
+    let next = (select_player.unk_26c() as i32)
         + if flags & 0x10 != 0 { 5 } else { 2 };
-    platform::write_u32(this + 0x274, next as u32);
-    abi_call3!(0x800C_92F0, this + 0xAC, next as u32, 0);
+    select_player.set_unk_274(next as u32);
+    abi_call3!(0x800C_92F0, this + DSelectPlayer::OFFSET_LAYOUT, next as u32, 0);
 }
 
 

@@ -11,6 +11,27 @@
       "name": "vtable"
     },
     {
+      "offset": 644,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_284",
+      "note": "Inherited field, not yet in the base layout."
+    },
+    {
+      "offset": 1004,
+      "size": 4,
+      "type": "u32",
+      "name": "brres_resource",
+      "note": "fn_80723c30 zeroes it; fn_80723e00 stores the 0x800DF180 loader result there"
+    },
+    {
+      "offset": 1072,
+      "size": 4,
+      "type": "u32",
+      "name": "model_clip",
+      "note": "fn_807255d0 and fn_80725830 bind the clip at actor+0x430 via 0x8016 51F0 / 0x8016 9F80; fn_80723e00 binds it"
+    },
+    {
       "offset": 1128,
       "size": 4,
       "type": "f32",
@@ -117,6 +138,13 @@
       "size": 4,
       "type": "u32",
       "name": "unk_4c4"
+    },
+    {
+      "offset": 1240,
+      "size": 4,
+      "type": "u32",
+      "name": "child_list",
+      "note": "fn_80724580 reads owner+0x4D8 as a list head and walks node+4 (child) and node+0x6C (next)"
     },
     {
       "offset": 1436,

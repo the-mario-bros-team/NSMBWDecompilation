@@ -1,0 +1,60 @@
+{
+  "name": "daEnItemIvy_base",
+  "fields": [
+    {
+      "offset": 1316,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_524"
+    },
+    {
+      "offset": 1320,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_528"
+    },
+    {
+      "offset": 1352,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_548"
+    },
+    {
+      "offset": 1420,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_58c"
+    },
+    {
+      "offset": 1476,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5c4"
+    },
+    {
+      "offset": 1480,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5c8"
+    },
+    {
+      "offset": 1484,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5cc"
+    },
+    {
+      "offset": 1488,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5d0"
+    },
+    {
+      "offset": 1520,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5f0"
+    }
+  ],
+  "note": "Record reached through a pointer in src/objects/items/item_ivy.rs."
+}

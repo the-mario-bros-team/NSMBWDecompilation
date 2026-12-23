@@ -6,6 +6,10 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
+use crate::game::layouts::{DActor, DBaseActor};
+use crate::game::layouts::{DaPalmTree, FBase};
+use crate::game::layouts::{DaPalmTreeBlock, DaPalmTreeRecord};
 
 /// Allocates `0x560` bytes and constructs the `obj_yashi` actor whose vtable
 /// is `0x80809A04`.
@@ -36,14 +40,14 @@ pub unsafe fn fn_8071ec20() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x560) as usize;
     if object != 0 {
         abi_call1!(0x8006_4110, object);
-        platform::write_u32(object + 0x60, crate::platform::rel(0x8080_9A04));
+        platform::write_u32(object + DBase::OFFSET_VPTR, crate::platform::rel(0x8080_9A04));
         abi_call1!(0x8006_9020, object + 0x394);
-        platform::write_u32(object + 0x3B0, 0);
+        DaPalmTree::at(object).set_unk_3b0(0);
         abi_call1!(0x8016_9CD0, object + 0x3B4);
-        abi_call1!(0x8016_8D10, object + 0x3F4);
-        platform::write_u32(object + 0x3F4, crate::platform::rel(0x807E_3E98));
-        platform::write_u32(object + 0x42C, crate::platform::rel(0x8080_9AD8));
-        platform::write_u32(object + 0x430, object as u32);
+        abi_call1!(0x8016_8D10, object + DaPalmTree::OFFSET_UNK_3F4);
+        DaPalmTree::at(object).set_unk_3f4(crate::platform::rel(0x807E_3E98));
+        DaPalmTree::at(object).set_unk_42c(crate::platform::rel(0x8080_9AD8));
+        DaPalmTree::at(object).set_unk_430(object as u32);
         // unknown: 0x802DC9A0 builds a callback table (stride 0x60, 3 entries).
         abi_call5!(
             0x802D_C9A0,
@@ -99,9 +103,9 @@ pub unsafe fn fn_8071edb0(actor: usize) {
         crate::platform::rel(0x8080_99F8u32),
         crate::platform::rel(0x8080_99E4u32)
     );
-    platform::write_u32(actor + 0x3B0, resource);
+    DaPalmTree::at(actor).set_unk_3b0(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + 0x3B0, crate::platform::rel(0x8080_99F8u32));
+    let model = abi_call2!(0x8023_9E30, actor + DaPalmTree::OFFSET_UNK_3B0, crate::platform::rel(0x8080_99F8u32));
     let mut binding = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
         0x8016_9D90,
@@ -116,7 +120,7 @@ pub unsafe fn fn_8071edb0(actor: usize) {
 
     // observed: the C passes the pane-name pointer stored at 0x807CD064.
     let pane = platform::read_u32(crate::platform::rel(0x807C_D064));
-    let animation = abi_call2!(0x8023_A0B0, actor + 0x3B0, pane);
+    let animation = abi_call2!(0x8023_A0B0, actor + DaPalmTree::OFFSET_UNK_3B0, pane);
     let mut pair_model = crate::platform::GuestLocal::new( model);
     let mut pair_animation = crate::platform::GuestLocal::new( animation);
     abi_call5!(
@@ -263,13 +267,13 @@ pub unsafe fn fn_8071f340(this: usize) {
 pub unsafe fn fn_8071f050(this: usize) {
     call_f32x3_u32(
         0x801C_0BD0,
-        platform::read_f32(this + 0xAC),
-        platform::read_f32(this + 0xB0),
-        platform::read_f32(this + 0xB4),
-        (this + 0x7C) as u32,
+        DBaseActor::at(this).pos().x(),
+        DBaseActor::at(this).pos().y(),
+        DBaseActor::at(this).pos().z(),
+        (this + DBaseActor::OFFSET_MATRIX) as u32,
     );
-    abi_call2!(0x8016_A170, this + 0x3B4, this + 0x7C);
-    abi_call2!(0x8016_A150, this + 0x3B4, this + 0xDC);
+    abi_call2!(0x8016_A170, this + 0x3B4, this + DBaseActor::OFFSET_MATRIX);
+    abi_call2!(0x8016_A150, this + 0x3B4, this + DBaseActor::OFFSET_SCALE);
     abi_call2!(0x8016_A1A0, this + 0x3B4, 0);
 }
 
@@ -388,8 +392,8 @@ pub unsafe fn fn_8071f120(this: usize, value: f32) {
         1,
         0,
     );
-    platform::write_u8(record + 0x47, 10);
-    platform::write_u32(record + 0x3C, 0x20D80);
+    DaPalmTreeRecord::at(record as usize).set_unk_47(10);
+    DaPalmTreeRecord::at(record as usize).set_unk_3c(0x20D80);
 
     // observed: `fadds f2,f0,f29` is `-96.0 + value`; f3/f5 are `0.0` and f4
     // is the `4.0 + 16.0 / cos` kept in f30.
@@ -406,8 +410,8 @@ pub unsafe fn fn_8071f120(this: usize, value: f32) {
         1,
         0,
     );
-    platform::write_u8(record + 0xA7, 10);
-    platform::write_u32(record + 0x9C, 0x20900);
+    DaPalmTreeRecord::at(record as usize).set_unk_a7(10);
+    DaPalmTreeRecord::at(record as usize).set_unk_9c(0x20900);
 
     call_f32x5_u32x5(
         0x800D_B180,
@@ -422,8 +426,8 @@ pub unsafe fn fn_8071f120(this: usize, value: f32) {
         1,
         0,
     );
-    platform::write_u8(record + 0x107, 10);
-    platform::write_u32(record + 0xFC, 0x20480);
+    DaPalmTreeRecord::at(record as usize).set_unk_107(10);
+    DaPalmTreeRecord::at(record as usize).set_unk_fc(0x20480);
 }
 
 /// Ticks the four per-player cooldowns and returns the mask of the actors that
@@ -476,12 +480,12 @@ pub unsafe fn fn_8071f390(this: usize, out: usize) -> u32 {
     let mut mask = 0u32;
     let mut block = this + 0x434;
     while block < this + 0x554 {
-        let mut node = platform::read_u32(block + 0x10) as usize;
+        let mut node = DaPalmTreeBlock::at(block as usize).unk_10() as usize;
         while node != 0 {
             let actor = platform::read_u32(node + 4) as usize;
             let mut index = 0i32;
             let mut selected = 0usize;
-            let kind = platform::read_u8(actor + 0x38C);
+            let kind = DActor::at(actor).kind();
             if kind == 1 {
                 index = platform::read_u8(actor_method0(actor, 0x6C) as usize) as i8 as i32;
                 if (index as u32) < 4 && abi_call1!(0x8013_AAA0, actor as u32) == 0 {
@@ -613,7 +617,7 @@ pub unsafe fn fn_8071ed20(this: usize, event: u32, out: usize) {
 
     abi_call2!(0x801C_0500, target, scratch.as_mut_ptr() as u32);
 
-    let source = platform::read_u32(this + 4) as usize;
+    let source = FBase::at(this).params() as usize;
     // observed: `f3` is `fmr f3,f2`, i.e. the same `0.0` from 0x807CD050.
     let zero = platform::read_f32(crate::platform::rel(0x807C_D050));
     call_f32x3_u32(
@@ -670,7 +674,7 @@ pub unsafe fn fn_8071efb0(
     rate: f32,
 ) {
     let pane = platform::read_u32(crate::platform::rel(0x807C_D064) + (pane_index as usize) * 4);
-    let animation = abi_call2!(0x8023_A0B0, this + 0x3B0, pane);
+    let animation = abi_call2!(0x8023_A0B0, this + DaPalmTree::OFFSET_UNK_3B0, pane);
     let mut clip = crate::platform::GuestLocal::new( [animation]);
 
     abi_call4!(
@@ -728,7 +732,7 @@ pub unsafe fn fn_8071efb0(
 /// translated [`fn_806d9870`], and the overlapping C locals are reconstructed
 /// as separate buffers (`adapter` is Ghidra's 68-byte `auStack_50`).
 pub unsafe fn fn_8071eee0(this: usize, position: usize) {
-    let mut model = platform::read_u32(this + 0x3B8) as usize;
+    let mut model = DaPalmTree::at(this).unk_3b8() as usize;
 
     let mut accepted = false;
     if model != 0 {

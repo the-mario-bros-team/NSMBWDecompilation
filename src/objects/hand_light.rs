@@ -6,6 +6,10 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DBaseActor};
+use crate::game::layouts::{DaHandLight};
+use crate::game::layouts::{DaHandLightCurrent};
+use crate::game::layouts::{FBase};
 
 
 /// Event hook that rebuilds a caller-owned matrix for a quarter-turn pose.
@@ -55,7 +59,7 @@ pub unsafe fn fn_806907d0(this: usize, event: u32, out: usize) {
     }
 
     let source = platform::read_u32(this + 4) as usize;
-    let angle = crate::platform::GuestLocal::<u16>::new( 0x4000u16.wrapping_sub(platform::read_u16(source + 0x104)));
+    let angle = crate::platform::GuestLocal::<u16>::new( 0x4000u16.wrapping_sub(DBaseActor::at(source).angle().z() as u16));
     let target = platform::read_u32(out) as usize;
     let mut matrix = crate::platform::GuestLocal::new( [0f32; 14]);
 
@@ -112,9 +116,9 @@ pub unsafe fn fn_80690850(actor: usize) {
         crate::platform::rel(0x807E_FAECu32),
         crate::platform::rel(0x807E_FAD4u32)
     );
-    platform::write_u32(actor + 0x408, resource);
+    DaHandLight::at(actor).set_unk_408(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + 0x408, crate::platform::rel(0x807E_FAECu32));
+    let model = abi_call2!(0x8023_9E30, actor + DaHandLight::OFFSET_UNK_408, crate::platform::rel(0x807E_FAECu32));
     let mut model_binding = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
         0x8016_9D90,
@@ -127,7 +131,7 @@ pub unsafe fn fn_80690850(actor: usize) {
     );
     abi_call1!(0x8006_4BF0, actor + 0x40C);
 
-    let fog_clip = abi_call2!(0x8023_A270, actor + 0x408, crate::platform::rel(0x807E_FAFCu32));
+    let fog_clip = abi_call2!(0x8023_A270, actor + DaHandLight::OFFSET_UNK_408, crate::platform::rel(0x807E_FAFCu32));
     let mut fog_clip_binding = crate::platform::GuestLocal::new( [model]);
     let mut fog_clip_source = crate::platform::GuestLocal::new( [fog_clip]);
     abi_call6!(
@@ -150,7 +154,7 @@ pub unsafe fn fn_80690850(actor: usize) {
     );
     vmethod1(actor + 0x40C, 0x18, (actor + 0x44C) as u32);
 
-    let fog_anim = abi_call2!(0x8023_A190, actor + 0x408, crate::platform::rel(0x807E_FAFCu32));
+    let fog_anim = abi_call2!(0x8023_A190, actor + DaHandLight::OFFSET_UNK_408, crate::platform::rel(0x807E_FAFCu32));
     let mut fog_anim_binding = crate::platform::GuestLocal::new( [model]);
     let mut fog_anim_source = crate::platform::GuestLocal::new( [fog_anim]);
     abi_call6!(
@@ -201,19 +205,19 @@ pub unsafe fn fn_80690850(actor: usize) {
 /// high - every store and the tail call are literal; the three constants were
 /// re-read from the pool (`0x807C9D28`, `0x807C9D2C`, `0x807C9D30`).
 pub unsafe fn fn_806909e0(actor: usize) {
-    platform::write_f32(actor + 0x4C4, platform::read_f32(actor + 0xAC));
-    platform::write_f32(actor + 0x4C8, platform::read_f32(actor + 0xB0));
-    platform::write_f32(actor + 0x4CC, platform::read_f32(actor + 0xB4));
-    platform::write_f32(actor + 0x4D0, 80.0);
+    DaHandLight::at(actor).set_unk_4c4(DBaseActor::at(actor).pos().x());
+    DaHandLight::at(actor).set_unk_4c8(DBaseActor::at(actor).pos().y());
+    DaHandLight::at(actor).set_unk_4cc(DBaseActor::at(actor).pos().z());
+    DaHandLight::at(actor).set_unk_4d0(80.0);
     vmethod0(actor + 0x4C0, 0xC);
 
-    platform::write_f32(actor + 0x5BC, 0.0);
-    platform::write_f32(actor + 0x5C0, 163.0);
-    platform::write_u8(actor + 0x5C4, 0x28);
+    DaHandLight::at(actor).set_unk_5bc(0.0);
+    DaHandLight::at(actor).set_unk_5c0(163.0);
+    DaHandLight::at(actor).set_unk_5c4(0x28);
     crate::platform::in_frame(crate::platform::rel(0x8069_05C0u32), || fn_806905c0(
         actor + 0x4DC,
-        actor + 0xAC,
-        platform::read_u16(actor + 0x104) as i16,
+        actor + DBaseActor::OFFSET_POS,
+        DBaseActor::at(actor).angle().z(),
     ));
 }
 
@@ -245,18 +249,18 @@ pub unsafe fn fn_806909e0(actor: usize) {
 /// # Confidence
 /// high - the guard, the four calls and the final base update are literal.
 pub unsafe fn fn_80690c50(actor: usize) -> u32 {
-    if platform::read_u32(actor + 0x3D0) == 0 {
+    if DaHandLight::at(actor).unk_3d0() == 0 {
         return 1;
     }
     call_f32x3_u32(
         0x801C_0BD0,
-        platform::read_f32(actor + 0xAC),
-        platform::read_f32(actor + 0xB0),
-        platform::read_f32(actor + 0xB4),
-        (actor + 0x7C) as u32,
+        DBaseActor::at(actor).pos().x(),
+        DBaseActor::at(actor).pos().y(),
+        DBaseActor::at(actor).pos().z(),
+        (actor + DBaseActor::OFFSET_MATRIX) as u32,
     );
-    abi_call2!(0x8016_A170, actor + 0x40C, actor + 0x7C);
-    abi_call2!(0x8016_A150, actor + 0x40C, actor + 0xDC);
+    abi_call2!(0x8016_A170, actor + 0x40C, actor + DBaseActor::OFFSET_MATRIX);
+    abi_call2!(0x8016_A150, actor + 0x40C, actor + DBaseActor::OFFSET_SCALE);
     vmethod0(actor + 0x40C, 0x14);
     abi_call1!(0x8006_18B0, actor)
 }
@@ -465,7 +469,7 @@ pub unsafe fn fn_80691250(actor: usize) -> usize {
     let mut current = actor;
     // observed: the C unrolls five steps before recursing on the same chain.
     for _ in 0..5 {
-        let child = platform::read_u32(current + 0x30) as usize;
+        let child = DaHandLightCurrent::at(current as usize).unk_30() as usize;
         if vmethod0(child, 0xC) != 0 {
             return current;
         }
@@ -535,59 +539,9 @@ pub unsafe fn fn_80691330(actor: usize, name: usize) -> bool {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x18`.
-///
-/// # Original
-/// - Ghidra: `FUN_806913f0` at `0x806913F0` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/806913f0_FUN_806913f0.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0x18` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0x18` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
-/// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_806913f0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
-
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x24`.
-///
-/// # Original
-/// - Ghidra: `FUN_80691420` at `0x80691420` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/80691420_FUN_80691420.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0x24` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0x24` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
-/// body; the callee is the shipped `0x802DCBFC` dispatcher.
 
 /// Forwards both register arguments to the interface embedded at
 /// `interface + 0x24`.
@@ -678,23 +632,23 @@ pub unsafe fn fn_80690570(actor: usize) {
 /// purpose of the second matrix (an X offset of `+0xE0 + +0xE4`) and of the
 /// shared three-float block are inferred.
 pub unsafe fn fn_806905c0(actor: usize, position: usize, angle: i16) {
-    let scale = platform::read_f32(actor + 0xE0);
-    platform::write_f32(actor + 0x20, platform::read_f32(position));
-    platform::write_f32(actor + 0x24, platform::read_f32(position + 4));
-    platform::write_f32(actor + 0x28, platform::read_f32(position + 8));
-    platform::write_f32(actor + 0x2C, scale);
-    platform::write_f32(actor + 0x30, 0.0);
-    platform::write_f32(actor + 0x34, 0.0);
-    platform::write_u16(actor + 0x38, 0);
-    platform::write_u16(actor + 0x3A, angle as u16);
-    platform::write_f32(actor + 0x3C, 1.0);
-    platform::write_f32(actor + 0x40, 1.0);
+    let scale = DBaseActor::at(actor).scale().y();
+    platform::write_f32(actor + FBase::OFFSET_MANAGER + 16, platform::read_f32(position));
+    platform::write_f32(actor + FBase::OFFSET_MANAGER + 20, platform::read_f32(position + 4));
+    platform::write_f32(actor + FBase::OFFSET_MANAGER + 24, platform::read_f32(position + 8));
+    platform::write_f32(actor + FBase::OFFSET_MANAGER + 28, scale);
+    platform::write_f32(actor + FBase::OFFSET_MANAGER + 32, 0.0);
+    platform::write_f32(actor + FBase::OFFSET_MANAGER + 36, 0.0);
+    platform::write_u16(actor + FBase::OFFSET_MANAGER + 40, 0);
+    platform::write_u16(actor + FBase::OFFSET_MANAGER + 42, angle as u16);
+    platform::write_f32(actor + FBase::OFFSET_MANAGER + 44, 1.0);
+    platform::write_f32(actor + FBase::OFFSET_MANAGER + 48, 1.0);
 
     // observed: Ghidra prints the interface call without an argument list;
     // `+0x1C` is the same object the vtable is read from, so `this` is enough.
-    let update = platform::read_u32(ptr_at(actor + 0x1C) + 0xC) as usize;
-    abi_call1!(update, actor + 0x1C);
-    vmethod0(actor + 0xB4, 0x14);
+    let update = platform::read_u32(ptr_at(actor + FBase::OFFSET_MANAGER + 12) + 0xC) as usize;
+    abi_call1!(update, actor + FBase::OFFSET_MANAGER + 12);
+    vmethod0(actor + DBaseActor::OFFSET_POS + 8, 0x14);
 
     // Lazily initialised scale triple shared by every effect of this class.
     if platform::read_u8(crate::platform::rel(0x8082_AF20)) == 0 {
@@ -724,7 +678,7 @@ pub unsafe fn fn_806905c0(actor: usize, position: usize, angle: i16) {
     // Second matrix: pure translation along local X.
     call_f32x3_u32(
         0x801C_0BD0,
-        scale + platform::read_f32(actor + 0xE4),
+        scale + DBaseActor::at(actor).scale().z(),
         0.0,
         0.0,
         offset.as_mut_ptr() as u32,
@@ -735,8 +689,8 @@ pub unsafe fn fn_806905c0(actor: usize, position: usize, angle: i16) {
         offset.as_mut_ptr() as u32,
         matrix.as_mut_ptr() as u32
     );
-    abi_call2!(0x8016_A170, actor + 0x74, matrix.as_mut_ptr() as u32);
-    abi_call2!(0x8016_A150, actor + 0x74, crate::platform::rel(0x8082_AF24u32));
+    abi_call2!(0x8016_A170, actor + DBaseActor::OFFSET_ACTOR_LINK_NEXT, matrix.as_mut_ptr() as u32);
+    abi_call2!(0x8016_A150, actor + DBaseActor::OFFSET_ACTOR_LINK_NEXT, crate::platform::rel(0x8082_AF24u32));
 
     // observed: `0x8000D500` fills two node words; only the low byte of the
     // first word is replaced before it is published.
@@ -744,14 +698,14 @@ pub unsafe fn fn_806905c0(actor: usize, position: usize, angle: i16) {
     abi_call4!(
         0x8000_D500,
         node.as_mut_ptr() as u32,
-        actor + 0x74,
+        actor + DBaseActor::OFFSET_ACTOR_LINK_NEXT,
         0,
         2
     );
-    let mut payload = crate::platform::GuestLocal::new( [(node[0] & 0xFFFF_FF00) | platform::read_u8(actor + 0xE8) as u32]);
+    let mut payload = crate::platform::GuestLocal::new( [(node[0] & 0xFFFF_FF00) | platform::read_u8(actor + DBaseActor::OFFSET_SPEED) as u32]);
     abi_call5!(
         0x8016_85E0,
-        actor + 0x74,
+        actor + DBaseActor::OFFSET_ACTOR_LINK_NEXT,
         0,
         2,
         payload.as_mut_ptr() as u32,
@@ -782,7 +736,7 @@ pub unsafe fn fn_806905c0(actor: usize, position: usize, angle: i16) {
 /// high - the two vtable offsets are literal.
 pub unsafe fn fn_80690780(actor: usize) {
     vmethod0(actor + 0x1C, 0x10);
-    vmethod0(actor + 0x74, 0x14);
+    vmethod0(actor + DBaseActor::OFFSET_ACTOR_LINK_NEXT, 0x14);
 }
 
 /// Loads the `Mask_flashlight_obake` BRRES and binds its flashlight pane.
@@ -828,28 +782,28 @@ pub unsafe fn fn_80690430(actor: usize) {
         crate::platform::rel(0x807E_FAA8u32),
         crate::platform::rel(0x807E_FA88u32)
     );
-    platform::write_u32(actor + 0x70, resource);
+    DBaseActor::at(actor).set_actor_link_prev(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + 0x70, crate::platform::rel(0x807E_FAC0u32));
+    let model = abi_call2!(0x8023_9E30, actor + DBaseActor::OFFSET_ACTOR_LINK_PREV, crate::platform::rel(0x807E_FAC0u32));
     let mut binding = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
         0x8016_9D90,
-        actor + 0x74,
+        actor + DBaseActor::OFFSET_ACTOR_LINK_NEXT,
         binding.as_mut_ptr() as u32,
         actor + 0x54,
         0x324,
         1,
         0
     );
-    abi_call1!(0x8006_4BF0, actor + 0x74);
-    abi_call3!(0x8016_A2A0, actor + 0x74, 0x7F, 0x86);
+    abi_call1!(0x8006_4BF0, actor + DBaseActor::OFFSET_ACTOR_LINK_NEXT);
+    abi_call3!(0x8016_A2A0, actor + DBaseActor::OFFSET_ACTOR_LINK_NEXT, 0x7F, 0x86);
 
-    let pane = abi_call2!(0x8023_A270, actor + 0x70, crate::platform::rel(0x807E_FAC0u32));
+    let pane = abi_call2!(0x8023_A270, actor + DBaseActor::OFFSET_ACTOR_LINK_PREV, crate::platform::rel(0x807E_FAC0u32));
     let mut pane_model = crate::platform::GuestLocal::new( model);
     let mut pane_value = crate::platform::GuestLocal::new( pane);
     abi_call6!(
         0x8016_7420,
-        actor + 0xB4,
+        actor + DBaseActor::OFFSET_POS + 8,
         (pane_model.as_mut_ptr() as *mut u32) as u32,
         (pane_value.as_mut_ptr() as *mut u32) as u32,
         actor + 0x54,
@@ -859,13 +813,13 @@ pub unsafe fn fn_80690430(actor: usize) {
     let mut pane_clip = crate::platform::GuestLocal::new( [pane]);
     abi_call5!(
         0x8016_7800,
-        actor + 0xB4,
-        actor + 0x74,
+        actor + DBaseActor::OFFSET_POS + 8,
+        actor + DBaseActor::OFFSET_ACTOR_LINK_NEXT,
         pane_clip.as_mut_ptr() as u32,
         0,
         0
     );
     // observed: the C calls the vtable slot at +0x18 with (model, clip).
-    vmethod1(actor + 0x74, 0x18, (actor + 0xB4) as u32);
+    vmethod1(actor + DBaseActor::OFFSET_ACTOR_LINK_NEXT, 0x18, (actor + DBaseActor::OFFSET_POS + 8) as u32);
     abi_call1!(0x8016_A8E0, actor + 0x54);
 }

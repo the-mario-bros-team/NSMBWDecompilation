@@ -1,0 +1,40 @@
+{
+  "name": "CarriedObj_c",
+  "fields": [
+    {
+      "offset": 172,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "position",
+      "note": "three words copied into the effect position block in fn_80a94d10"
+    },
+    {
+      "offset": 232,
+      "size": 4,
+      "type": "f32",
+      "name": "lean",
+      "note": "written with the lean value in fn_80a94d10"
+    },
+    {
+      "offset": 236,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_ec",
+      "note": "set to 3.0 in fn_80a94d10"
+    },
+    {
+      "offset": 240,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_f0",
+      "note": "set to 0.0 in fn_80a94d10"
+    },
+    {
+      "offset": 840,
+      "size": 1,
+      "type": "u8",
+      "name": "lean_negative",
+      "note": "written from the sign of the lean value in fn_80a94d10"
+    }
+  ]
+}

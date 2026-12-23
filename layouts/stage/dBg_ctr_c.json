@@ -1,0 +1,315 @@
+{
+  "name": "dBg_ctr_c",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "owner",
+      "evidence": "set_common (0x8007F9B0) stores the dActor_c argument of dBg_ctr_c::set"
+    },
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "next",
+      "evidence": "entry (0x8007F900) / release (0x8007F950) link the global collision list"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "prev",
+      "evidence": "entry / release, the other direction of the list"
+    },
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "u32",
+      "name": "first_rider",
+      "evidence": "revisePos (0x80080170) walks this list through +0x6C of each dBc_c"
+    },
+    {
+      "offset": 16,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_10",
+      "evidence": "cleared by init and update"
+    },
+    {
+      "offset": 20,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_14",
+      "evidence": "cleared by init and update"
+    },
+    {
+      "offset": 24,
+      "size": 4,
+      "type": "u32",
+      "name": "net_players",
+      "evidence": "setLinkNetPlayer (0x800803F0): first of four dBc_c pointers, 0x18..0x24"
+    },
+    {
+      "offset": 40,
+      "size": 4,
+      "type": "u32",
+      "name": "wall_slide_players",
+      "evidence": "setLinkWallSlidPlayer (0x80080530): first of four dBc_c pointers, 0x28..0x34"
+    },
+    {
+      "offset": 56,
+      "size": 4,
+      "type": "u32",
+      "name": "parent",
+      "evidence": "compared with object+4 in bg_scene_object_filter"
+    },
+    {
+      "offset": 60,
+      "size": 4,
+      "type": "u32",
+      "name": "calculated",
+      "evidence": "calc (0x8007FDA0) sets 1; update (0x800805D0) tests and clears it"
+    },
+    {
+      "offset": 64,
+      "size": 4,
+      "type": "u32",
+      "name": "contact_callback_0",
+      "evidence": "set_common stores the first callback argument of dBg_ctr_c::set"
+    },
+    {
+      "offset": 68,
+      "size": 4,
+      "type": "u32",
+      "name": "contact_callback_1",
+      "evidence": "second callback argument of set"
+    },
+    {
+      "offset": 72,
+      "size": 4,
+      "type": "u32",
+      "name": "contact_callback_2",
+      "evidence": "third callback argument of set (takes an extra u8)"
+    },
+    {
+      "offset": 76,
+      "size": 4,
+      "type": "u32",
+      "name": "upper_rev_check",
+      "evidence": "set_common stores 0x80080DC0; upperRevCheck (0x80080D00) calls it"
+    },
+    {
+      "offset": 80,
+      "size": 4,
+      "type": "u32",
+      "name": "under_rev_check",
+      "evidence": "set_common stores 0x80080DE0; underRevCheck (0x80080D40) calls it"
+    },
+    {
+      "offset": 84,
+      "size": 4,
+      "type": "u32",
+      "name": "side_rev_check",
+      "evidence": "set_common stores 0x80080E00; sideRevCheck (0x80080D80) calls it"
+    },
+    {
+      "offset": 88,
+      "size": 8,
+      "type": "mVec2_c",
+      "name": "center",
+      "evidence": "calc writes it from the owner position"
+    },
+    {
+      "offset": 96,
+      "size": 8,
+      "type": "mVec2_c",
+      "name": "corner_0",
+      "evidence": "calc writes four rotated corners, 0x60..0x7C; the ctor builds an array of four 8-byte elements"
+    },
+    {
+      "offset": 104,
+      "size": 8,
+      "type": "mVec2_c",
+      "name": "corner_1",
+      "evidence": "calc"
+    },
+    {
+      "offset": 112,
+      "size": 8,
+      "type": "mVec2_c",
+      "name": "corner_2",
+      "evidence": "calc"
+    },
+    {
+      "offset": 120,
+      "size": 8,
+      "type": "mVec2_c",
+      "name": "corner_3",
+      "evidence": "calc"
+    },
+    {
+      "offset": 128,
+      "size": 4,
+      "type": "f32",
+      "name": "ofs_x1",
+      "evidence": "setOfsX1 (0x8007FCE0)"
+    },
+    {
+      "offset": 132,
+      "size": 4,
+      "type": "f32",
+      "name": "ofs_y1",
+      "evidence": "setOfsY1 (0x8007FD10)"
+    },
+    {
+      "offset": 136,
+      "size": 4,
+      "type": "f32",
+      "name": "ofs_x2",
+      "evidence": "setOfsX2 (0x8007FD40)"
+    },
+    {
+      "offset": 140,
+      "size": 4,
+      "type": "f32",
+      "name": "ofs_y2",
+      "evidence": "setOfsY2 (0x8007FD60)"
+    },
+    {
+      "offset": 144,
+      "size": 4,
+      "type": "f32",
+      "name": "radius",
+      "evidence": "f32 circle radius in bg_unit_contains_point; edge_snap passes it as 4th anchor word"
+    },
+    {
+      "offset": 148,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "last_owner_pos",
+      "evidence": "calc copies the owner position (actor +0xAC) after revisePos"
+    },
+    {
+      "offset": 160,
+      "size": 8,
+      "type": "mVec2_c",
+      "name": "mid",
+      "evidence": "calc writes the middle of corners 0 and 2 (the body's own middle)"
+    },
+    {
+      "offset": 168,
+      "size": 8,
+      "type": "mVec2_c",
+      "name": "prev_mid",
+      "evidence": "calc copies mid before updating it"
+    },
+    {
+      "offset": 176,
+      "size": 4,
+      "type": "f32",
+      "name": "move_x",
+      "evidence": "setOfsX1 and init; added to riders in revisePos"
+    },
+    {
+      "offset": 180,
+      "size": 4,
+      "type": "f32",
+      "name": "move_y",
+      "evidence": "setOfsY1 and init; added to riders in revisePos"
+    },
+    {
+      "offset": 188,
+      "size": 4,
+      "type": "u32",
+      "name": "angle_ptr",
+      "evidence": "setAngleY3 (0x8007FD80) takes a short pointer; set_common points it at owner +0x104"
+    },
+    {
+      "offset": 192,
+      "size": 2,
+      "type": "u16",
+      "name": "prev_angle",
+      "evidence": "calc: the angle value of the last frame"
+    },
+    {
+      "offset": 194,
+      "size": 2,
+      "type": "u16",
+      "name": "angle_delta",
+      "evidence": "calc: angle - prev_angle"
+    },
+    {
+      "offset": 196,
+      "size": 2,
+      "type": "u16",
+      "name": "rider_angle_delta",
+      "evidence": "calc writes the same delta; addDokanMoveDiff (0x80080290) reads it, update clears it"
+    },
+    {
+      "offset": 200,
+      "size": 4,
+      "type": "i32",
+      "name": "shape",
+      "evidence": "set (0x8007FA40) stores 0; calc takes a second, unrotated path for 1"
+    },
+    {
+      "offset": 204,
+      "size": 4,
+      "type": "i32",
+      "name": "mode",
+      "evidence": "u32 read in bg_scene_object_filter; values 1..4 pick a flag test"
+    },
+    {
+      "offset": 208,
+      "size": 4,
+      "type": "u32",
+      "name": "flags",
+      "evidence": "bit 0: offsets move riders; 0x800, 0x80000, 0x100000, 0x200000 gate the revision checks"
+    },
+    {
+      "offset": 212,
+      "size": 4,
+      "type": "u32",
+      "name": "blocker",
+      "evidence": "u32; nonzero rejects the object in bg_scene_object_filter"
+    },
+    {
+      "offset": 216,
+      "size": 4,
+      "type": "u32",
+      "name": "rev_state",
+      "evidence": "update keeps only bit 0"
+    },
+    {
+      "offset": 220,
+      "size": 1,
+      "type": "u8",
+      "name": "is_entered",
+      "evidence": "entry sets 1, release tests it"
+    },
+    {
+      "offset": 221,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_dd",
+      "evidence": "first u8 argument of set"
+    },
+    {
+      "offset": 222,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_de",
+      "evidence": "second u8 argument of set"
+    },
+    {
+      "offset": 224,
+      "size": 4,
+      "type": "u32",
+      "name": "owner_serial",
+      "evidence": "set_common copies the global counter that bumps whenever the owner changes"
+    }
+  ]
+}

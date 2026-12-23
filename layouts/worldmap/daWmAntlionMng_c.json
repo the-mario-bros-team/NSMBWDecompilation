@@ -1,0 +1,26 @@
+{
+  "name": "daWmAntlionMng_c",
+  "base": "dWmDemoActor_c",
+  "size": 432,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 420,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1a4"
+    },
+    {
+      "offset": 424,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1a8"
+    },
+    {
+      "offset": 428,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1ac"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "name": "daEnBlock_base",
+  "fields": [
+    {
+      "offset": 1724,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6bc"
+    },
+    {
+      "offset": 1728,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6c0"
+    }
+  ],
+  "note": "Record reached through a pointer in src/objects/blocks/block.rs."
+}

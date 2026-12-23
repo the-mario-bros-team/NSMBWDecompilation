@@ -1,0 +1,12 @@
+{
+  "name": "daEnStarCoin_collectible",
+  "fields": [
+    {
+      "offset": 1730,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_6c2"
+    }
+  ],
+  "note": "Record reached through a pointer in src/objects/coins/star_coin.rs."
+}

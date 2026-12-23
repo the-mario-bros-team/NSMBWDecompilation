@@ -1,7 +1,15 @@
-//! `dActor_c`: 38 functions.
+//! `dActor_c`, the base of everything that is placed in a level.
 //!
-//! Moved from `src/game/stage.rs`, `src/game/player.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! It adds to `dBaseActor_c` (`base_actor.rs`) the three collision sub-objects
+//! (`dCc_c` hits, `dBc_c` background, `dRc_c` riding), the on-screen and
+//! out-of-area checks, block hits, the carry bubble and the "eaten by Yoshi"
+//! helpers. Position is at `+0xAC`, the vtable at `+0x60`.
+//!
+//! Start at [`fn_80064110`], the constructor, then [`fn_800643f0`]
+//! (`preExecute`) and [`fn_80064f50`] (the leave-the-screen check).
+//!
+//! The functions came from `src/game/stage.rs` and `src/game/player.rs`
+//! (docs/LAYOUT.md); constants they share are still there.
 
 #![allow(unused_imports)]
 
@@ -16,15 +24,12 @@ mod from_stage {
 // 0x800B56E0
 // ---------------------------------------------------------------------------
 
-/// Tests a scrolling point sprite against a moving background rectangle.
-///
-/// Same idea as [`fn_800b55f0`] but the window comes from `window` and is
-/// advanced by the per-frame scroll step: `0x6AE8 / camera[+0x90028]` scaled by
-/// the two `r13-0x5594`/`r13-0x5590` offsets, blended with the `0x6B08` factor
-/// against the scene bounds.
+/// `screenCullCheck`: returns 1 when the rectangle at `point` is outside the
+/// window of the moving background given by the caller, 0 when visible.
 ///
 /// # Original
 /// - Ghidra: `FUN_800b56e0` at `0x800B56E0` (348 bytes)
+/// - Symbol: `dActor_c::screenCullCheck(const mVec3_c&, const sRangeDataF&, sRangeDataF, unsigned char)`
 /// - Evidence: `work/ghidra/main-gb/export/800b56e0_FUN_800b56e0.c`
 /// - observed: `fVar6 = *(float *)(unaff_r2 + -0x6ae8) / *(float *)(*(int *)
 ///   (unaff_r13 + -0x58b0) + 0x90028);`, the `fVar5 * fVar7` / `fVar5 * fVar6`
@@ -47,7 +52,8 @@ mod from_stage {
 /// `r13-0x5590`/`r13-0x5594` offsets and of `camera+0x90028` are inferred.
 pub unsafe fn fn_800b56e0(point: usize, rect: usize, window: usize) -> u32 {
     let scene = read_u32(G_BG_SCENE) as usize;
-    let sum_x = (read_f32(point) + read_f32(rect)) - read_f32(rect + 8);
+    let right_x = read_f32(point) + read_f32(rect);
+    let sum_x = right_x - read_f32(rect + 8);
     let z = read_f32(point + 4) + read_f32(rect + 4) + read_f32(rect + 0xc);
 
     let camera = read_u32(G_CAMERA_OWNER) as usize;
@@ -60,7 +66,10 @@ pub unsafe fn fn_800b56e0(point: usize, rect: usize, window: usize) -> u32 {
     let origin_z = read_f32(scene + 0x3c);
     let limit_z = read_f32(scene + 0x44);
     // observed: `dVar10` (the wrap result) is used exactly once, in this sum.
-    let wrap = bg_scene_wrap_x(sum_x, scene);
+    // The wrap test gets `point.x + rect.x`, before the width is subtracted
+    // (`0x800B5720 bl 0x80082240` with `f1 = f1 + f0`; the `fsubs` is at
+    // `0x800B577C`).
+    let wrap = bg_scene_wrap_x(right_x, scene);
     let x = sum_x - ((wrap + blend * origin_x) - blend * scroll_x);
     let z = z - ((origin_z - blend * limit_z) + blend * scroll_z);
 
@@ -83,24 +92,24 @@ pub use from_player::*;
 
 /// The functions that came from `src/game/player.rs`.
 mod from_player {
+    use crate::game::layouts::{DaYoshi};
+    use crate::game::layouts::{DAcPy, FBase};
     use crate::game::player::*;
+    use crate::game::layouts::{DActor, DBaseActor};
 
 
 // ---------------------------------------------------------------------------
 // 0x80064110 - construct the player actor
 // ---------------------------------------------------------------------------
 
-/// Builds the `daPlBase_c`-shaped player actor in place and returns it.
-///
-/// The body walks the object from front to back: the base-class hook, the
-/// vtable word at `+0x60`, five scalar clears, the effect record at `+0x148`,
-/// the animation object at `+0x1EC`, the display context at `+0x2DC`, the
-/// eight-float size block at `+0x318`, eight more scalar clears, the `0x3B0`
-/// record lookup whose `+0x2C` word selects the attach model, and finally the
-/// four per-body type bytes copied from `0x80429D10`.
+/// Constructs a `dActor_c`: the base class, the collision sub-objects (`dCc_c`
+/// at `+0x148`, `dBc_c` at `+0x1EC`, `dRc_c` at `+0x2DC`), the visible and
+/// spawn boxes, the link to its stage spawn record and its area number
+/// (`+0x349`).
 ///
 /// # Original
 /// - Ghidra: `FUN_80064110` at `0x80064110` (412 bytes)
+/// - Symbol: `dActor_c::__ct()`
 /// - Evidence: `work/ghidra/main-gb/export/80064110_FUN_80064110.c`
 ///
 /// # Arguments
@@ -192,11 +201,11 @@ pub unsafe fn fn_80064110(this: usize) -> usize {
         record = 0;
     }
 
-    let attach = platform::call2(FN_8008E770_B, record as u32, (this + 0xAC) as u32);
+    let attach = platform::call2(FN_8008E770_B, record as u32, (this + crate::game::layouts::DBaseActor::OFFSET_POS) as u32);
     crate::game::layouts::DActor::at(this as usize).set_unk_349(attach as u8);
-    platform::write_u32(this + 0x23C, (this + 0x2DC) as u32);
-    crate::engine::display::fn_800d98c0(this + 0x2DC, this, 1);
-    platform::write_u32(this + 0x2F4, (this + 0x1EC) as u32);
+    DActor::at(this).bc().set_unk_50((this + crate::game::layouts::DActor::OFFSET_RC) as u32);
+    crate::engine::display::fn_800d98c0(this + crate::game::layouts::DActor::OFFSET_RC, this, 1);
+    crate::game::layouts::DActor::at(this).rc().set_unk_18((this + crate::game::layouts::DActor::OFFSET_BC) as u32);
     crate::game::layouts::DActor::at(this as usize).set_unk_34a(0);
     crate::game::layouts::DActor::at(this as usize).set_unk_134(0);
 
@@ -218,10 +227,12 @@ pub unsafe fn fn_80064110(this: usize) -> usize {
 // 0x800642B0 - tear the actor down and optionally free it
 // ---------------------------------------------------------------------------
 
-/// Tears down the player actor and, when `count > 0`, releases the allocation.
+/// Destructs a `dActor_c`: releases the collision sub-objects and the base
+/// class, freeing it when `count` is positive. Returns `this`.
 ///
 /// # Original
 /// - Ghidra: `FUN_800642B0` at `0x800642B0` (148 bytes)
+/// - Symbol: `dActor_c::__dt()`
 /// - Evidence: `work/ghidra/main-gb/export/800642b0_FUN_800642b0.c`
 ///
 /// # Arguments
@@ -249,10 +260,10 @@ pub unsafe fn fn_80064110(this: usize) -> usize {
 pub unsafe fn fn_800642b0(this: usize, count: i32) -> usize {
     if this != 0 {
         platform::write_u32(this + DActor::OFFSET_VPTR, DAT_80309F6C_B as u32);
-        platform::call1(FN_8008C380_B, (this + 0x148) as u32);
-        let _ = crate::engine::display::fn_800d9880(this + 0x2DC, -1);
-        platform::call2(FN_8006CFA0_B, (this + 0x1EC) as u32, 0xFFFF_FFFF);
-        platform::call2(FN_8008C260_B, (this + 0x148) as u32, 0xFFFF_FFFF);
+        platform::call1(FN_8008C380_B, (this + crate::game::layouts::DActor::OFFSET_CC) as u32);
+        let _ = crate::engine::display::fn_800d9880(this + crate::game::layouts::DActor::OFFSET_RC, -1);
+        platform::call2(FN_8006CFA0_B, (this + crate::game::layouts::DActor::OFFSET_BC) as u32, 0xFFFF_FFFF);
+        platform::call2(FN_8008C260_B, (this + crate::game::layouts::DActor::OFFSET_CC) as u32, 0xFFFF_FFFF);
         platform::call2(FN_8006C7F0_B, this as u32, 0);
         if count > 0 {
             crate::resource::registry::fn_80162920(this as u32);
@@ -265,12 +276,7 @@ pub unsafe fn fn_800642b0(this: usize, count: i32) -> usize {
 // 0x80064380 - three-hop branch thunk
 // ---------------------------------------------------------------------------
 
-/// `b 0x8006C8A0`, which is `b 0x8006C570`, which is `b 0x80161DA0`.
-///
-/// All three bodies are a single unconditional branch, so the arguments in
-/// `r3`/`r4` reach `0x80161DA0` untouched and the callee's `r3` is the
-/// caller's result. The callee is the mode-2/mode-1 handler declared by its own
-/// Ghidra export as `void(int, int)`.
+/// `dActor_c::postCreate`: goes straight to the base class.
 ///
 /// # Original
 /// - Ghidra: `thunk_FUN_80161DA0` at `0x80064380` (4 bytes)
@@ -298,6 +304,8 @@ pub unsafe fn fn_800642b0(this: usize, count: i32) -> usize {
 /// are inherited from Ghidra's typing of the ultimate target. Real extent is
 /// the full 4 bytes of `functions.tsv`; the three bytes of pad that follow
 /// belong to the next entry at `0x80064390`.
+///
+/// Symbol: `dActor_c::postCreate(fBase_c::MAIN_STATE_e)`
 pub unsafe fn fn_80064380(param_1: u32, param_2: u32) {
     platform::call2(FN_80161DA0_B, param_1, param_2);
 }
@@ -306,11 +314,15 @@ pub unsafe fn fn_80064380(param_1: u32, param_2: u32) {
 // 0x800643F0 - one-shot `+0x366` teardown gate
 // ---------------------------------------------------------------------------
 
-/// Runs the one-shot `+0x366` teardown when the actor is live, unblocked and
-/// participating.
+/// `preExecute`: returns 0 when the actor must not run this frame (the base
+/// class says no, the game is stopped, or its exec-stop mask matches).
+/// Otherwise clears the ride collision's link and, when a block hit is pending
+/// (`+0x366` is 1), calls the block-hit handler (virtual slot `+0x64`) and
+/// returns 1.
 ///
 /// # Original
 /// - Ghidra: `FUN_800643F0` at `0x800643F0` (160 bytes)
+/// - Symbol: `dActor_c::preExecute()`
 /// - Evidence: `work/ghidra/main-gb/export/800643f0_FUN_800643f0.c`
 ///
 /// # Arguments
@@ -349,7 +361,8 @@ pub unsafe fn fn_800643f0(this: usize) -> u32 {
 
     crate::engine::display::fn_800d9ac0(actor.rc().addr as usize);
 
-    if actor.block_hit_pending() {
+    // Exactly 1, not merely non-zero (`0x80064454 cmpli r0,1` / `bc 4,2`).
+    if platform::read_u8(this + DActor::OFFSET_BLOCK_HIT_PENDING) == 1 {
         actor.set_block_hit_pending(false);
         let vtable = platform::read_u32(this + DActor::OFFSET_VPTR) as usize;
         let method = platform::read_u32(vtable + 0x64) as usize;
@@ -363,17 +376,13 @@ pub unsafe fn fn_800643f0(this: usize) -> u32 {
 // 0x80064490 - mode-2 per-frame hook
 // ---------------------------------------------------------------------------
 
-/// `dActor_c::postExecute(fBase_c::MAIN_STATE_e)`: on `SUCCESS`, the actor's
-/// per-frame tail, then `dBaseActor_c::postExecute`.
-///
-/// On `SUCCESS` it wraps `pos.x` through `dScStage_c::getLoopPosX` unless bit
-/// `0x400` of `flags_120` is set, clears the collider (`dCc_c::clear` on
-/// `cc`), relinks `bc` and `rc` (`dBc_c::checkLink`, `dRc_c::chkLink`) unless
-/// a delete is requested, enters the actor's id in `dAttention_c` when bit `8`
-/// of `flags_120` is set, and zeroes the `+0x310` pair.
+/// `postExecute`: after a successful execute, wraps the x position in looping
+/// levels and updates the collision sub-objects, then runs
+/// `dBaseActor_c::postExecute`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80064490` at `0x80064490` (168 bytes)
+/// - Symbol: `dActor_c::postExecute(fBase_c::MAIN_STATE_e)`
 /// - Evidence: `work/ghidra/main-gb/export/80064490_FUN_80064490.c`
 ///
 /// # Arguments
@@ -434,15 +443,11 @@ pub unsafe fn fn_80064490(this: usize, mode: u32) {
 // 0x80064540 - "may step" predicate
 // ---------------------------------------------------------------------------
 
-/// Reports whether the actor may advance this frame.
-///
-/// Four gates reject the step: the `0x8006C9F0` liveness predicate, the
-/// per-player mask `(1 << +0x38C) & 0xFF & 0x80429CFB`, the `+0x36C == 2`
-/// state, and - in the surrounding condition - bit 1 (`0x2`) of the `+0x120`
-/// flag word combined with a zero result from the `+0x60` vtable slot.
+/// `preDraw`: returns 1 when the actor should go on to draw this frame.
 ///
 /// # Original
 /// - Ghidra: `FUN_80064540` at `0x80064540` (160 bytes)
+/// - Symbol: `dActor_c::preDraw()`
 /// - Evidence: `work/ghidra/main-gb/export/80064540_FUN_80064540.c`
 ///
 /// # Arguments
@@ -498,10 +503,12 @@ pub unsafe fn fn_80064540(this: usize) -> u32 {
 // 0x80064600 - store the spawn tag byte
 // ---------------------------------------------------------------------------
 
-/// Writes [`SPAWN_TAG_BYTE_80429D10`].
+/// `setTmpCtData`: stores the layer byte that the next actor's constructor
+/// copies into its layer fields.
 ///
 /// # Original
 /// - Ghidra: `FUN_80064600` at `0x80064600` (8 bytes)
+/// - Symbol: `dActor_c::setTmpCtData(unsigned char)`
 /// - Evidence: `work/ghidra/main-gb/export/80064600_FUN_80064600.c`
 ///
 /// The whole body is `stb r3,0xffffa690(r13)` followed by `blr`; the 8 bytes
@@ -530,14 +537,12 @@ pub unsafe fn fn_80064600(tag: u8) {
 // 0x80064610 - latch the tag, then run the four-argument spawn
 // ---------------------------------------------------------------------------
 
-/// Latches the spawn tag byte and spawns through `0x8006CA80`.
-///
-/// This is the entry point every spawner in the image uses (48 `bl` sites);
-/// [`fn_8005e9a0`] calls it with a type id in the first argument and an owner
-/// object in the third.
+/// Spawns an actor: `construct(profile, param, position, angle, layer)`. This
+/// is the usual way actors are created.
 ///
 /// # Original
 /// - Ghidra: `FUN_80064610` at `0x80064610` (104 bytes)
+/// - Symbol: `dActor_c::construct(unsigned short, unsigned long, const mVec3_c*, const mAng3_c*, unsigned char)`
 /// - Evidence: `work/ghidra/main-gb/export/80064610_FUN_80064610.c`
 ///
 /// The prologue saves `r28..r31` (`stwu`/`mfspr`/`stw` + four `stw`), the fifth
@@ -572,13 +577,12 @@ pub unsafe fn fn_80064610(arg1: u32, arg2: u32, arg3: u32, arg4: u32, tag: u32) 
 // 0x80064680 - latch the tag, then run the five-argument spawn
 // ---------------------------------------------------------------------------
 
-/// Latches the spawn tag byte and spawns through `0x8006CBA0`.
-///
-/// Same shape as [`fn_80064610`] with one more forwarded argument; the sixth
-/// argument is the tag. Only two call sites exist (`0x800B8700`, `0x801394A0`).
+/// Spawns an actor with a parent: `construct(profile, parent, param, position,
+/// angle, layer)`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80064680` at `0x80064680` (96 bytes)
+/// - Symbol: `dActor_c::construct(unsigned short, dBase_c*, unsigned long, const mVec3_c*, const mAng3_c*, unsigned char)`
 /// - Evidence: `work/ghidra/main-gb/export/80064680_FUN_80064680.c`
 ///
 /// Ghidra prints the prologue as `FUN_802dcd74()` returning a pair; that call is
@@ -613,17 +617,12 @@ pub unsafe fn fn_80064680(arg1: u32, arg2: u32, arg3: u32, arg4: u32, arg5: u32,
 // 0x800646E0 - set the object kind byte and refresh the derived index
 // ---------------------------------------------------------------------------
 
-/// Writes an object's `+0x38C` kind byte and re-reads its derived index into
-/// `+0x68`.
-///
-/// `+0x38C` is the object's kind tag: the sibling code in this module treats
-/// `1` as "player view" and `3` as the `dsys` object, so the setter switches an
-/// object between those roles. The value stored at `+0x68` comes from the
-/// object's own `+0x4C` virtual slot, called with the object as its only
-/// argument.
+/// `setKind`: sets the actor's kind byte (`+0x38C`) and stores the kind string
+/// for it (virtual slot `+0x4C`) in `+0x68`.
 ///
 /// # Original
 /// - Ghidra: `FUN_800646E0` at `0x800646E0` (64 bytes)
+/// - Symbol: `dActor_c::setKind(unsigned char)`
 /// - Evidence: `work/ghidra/main-gb/export/800646e0_FUN_800646e0.c`
 ///
 /// `stb r4,0x38c(r3)`; `lwz r12,0x60(r3)`; `lwz r12,0x4c(r12)`;
@@ -659,19 +658,17 @@ pub unsafe fn fn_800646e0(object: usize, kind: u8) {
 // 0x80064720 - install the find policy for a mode
 // ---------------------------------------------------------------------------
 
-/// Installs `0x802EF328[mode]` as [`FIND_POLICY_80429CFC`].
-///
-/// Mode `0` selects the nearest-actor search ([`fn_800647a0`]); modes `1` and
-/// `2` both select `0x80064880`, the alternative finder.
+/// `setSearchNearPlayerFunc`: chooses how [`fn_80064740`] finds the nearest
+/// player.
 ///
 /// # Original
 /// - Ghidra: `FUN_80064720` at `0x80064720` (24 bytes)
+/// - Symbol: `dActor_c::setSearchNearPlayerFunc(int)`
 /// - Evidence: `work/ghidra/main-gb/export/80064720_FUN_80064720.c`
 ///
 /// `lis r4,0x802f`; `rlwinm r0,r3,2,0,29`; `addi r4,r4,-3288`;
-/// `lwzx r0,r4,r0`; `stw r0,0xffffa67c(r13)`; `blr` at `0x80064734`. Eight
-/// instructions plus two padding words: the 24-byte `functions.tsv` size is the
-/// real extent. Ghidra prints `r13` as `unaff_r13`, hence the `&PTR_FUN` name.
+/// `lwzx r0,r4,r0`; `stw r0,0xffffa67c(r13)`; `blr` at `0x80064734`. Six
+/// instructions, 24 bytes. Ghidra prints `r13` as `unaff_r13`, hence the `&PTR_FUN` name.
 ///
 /// # Arguments
 /// - `mode`: table index; the `rlwinm` keeps its low 30 bits
@@ -700,16 +697,13 @@ pub unsafe fn fn_80064720(mode: u32) {
 // 0x80064740 - probe an object and run the find policy on it
 // ---------------------------------------------------------------------------
 
-/// Probes `object`'s centre and runs the installed find policy with the probe's
-/// X/Y as the origin.
-///
-/// The three-float probe is [`FN_8006CED0_C`], which yields
-/// `object[+0xAC..+0xB4] + object[+0xD0..+0xD8]`. Only X and Y survive: the
-/// disassembly reloads the two words through `lfs`/`stfs` into an 8-byte block
-/// (a compiler float copy) and passes that block, not Z.
+/// `searchNearPlayer`: finds the player nearest to the centre of `object` with
+/// the chosen method, writes the offset to it into `out` and returns that
+/// player.
 ///
 /// # Original
 /// - Ghidra: `FUN_80064740` at `0x80064740` (80 bytes)
+/// - Symbol: `dActor_c::searchNearPlayer(mVec2_c&)`
 /// - Evidence: `work/ghidra/main-gb/export/80064740_FUN_80064740.c`
 ///
 /// `stwu`; save `r31`; `mr r4,r3`; `addi r3,r1,16`; `bl 0x8006CED0`; two
@@ -747,17 +741,12 @@ pub unsafe fn fn_80064740(object: usize, out: *mut f32) -> u32 {
 // 0x80064790 - tail jump through the find policy
 // ---------------------------------------------------------------------------
 
-/// Forwards `(out, origin)` to the installed find policy and returns its result.
-///
-/// The 12-byte body is `lwz r12,0xffffa67c(r13)`; `mtspr CTR,r12`;
-/// `bcctr 20,0` - a pure tail jump, so both argument registers and all float
-/// registers pass through untouched. The two callers (`0x80096240`,
-/// `0x800A4D80`) pass `r3` = two-float output block, `r4` = two-float origin,
-/// and both test the returned actor pointer, so the signature below is read
-/// from them rather than from the export (which types the callee `void`).
+/// `searchNearPlayer_Main`: calls the chosen nearest-player method with a
+/// starting position.
 ///
 /// # Original
 /// - Ghidra: `FUN_80064790` at `0x80064790` (12 bytes)
+/// - Symbol: `dActor_c::searchNearPlayer_Main(mVec2_c&, const mVec2_c&)`
 /// - Evidence: `work/ghidra/main-gb/export/80064790_FUN_80064790.c`
 ///
 /// Three words: the load, the `mtspr` and the `bcctr`. The `functions.tsv`
@@ -790,20 +779,12 @@ pub unsafe fn fn_80064790(out: *mut f32, origin: *const f32) -> u32 {
 // 0x800647A0 - nearest present player to an origin
 // ---------------------------------------------------------------------------
 
-/// Finds the present player actor nearest to `origin` in the X/Y plane and
-/// returns it, writing the offset to the winner.
-///
-/// For each slot `0..4` that is both resolvable ([`fn_8005f900`]) and set in the
-/// per-slot presence mask [`SDA_SLOT_MASK_80429CA8`], the body forms the actor
-/// centre `(x + 0xAC = 0xAC + 0xD0)`, `(y = 0xB0 + 0xD4)`, subtracts `origin`,
-/// and keeps the winner when `dx*dx + dy*dy` is strictly below the running best.
-/// The running best starts from [`SEARCH_RADIUS_8042A5C8`], so the search can
-/// also fail (returning `0`) when nothing is closer than the armed radius.
-/// Only X and Y participate, in `f32` (the `fadds`/`fmuls` sequence is single
-/// precision; Ghidra's `double` locals are a decompiler artefact).
+/// The normal nearest-player method: the present player closest to `origin` in
+/// X and Y. Writes the offset to that player into `out` and returns it.
 ///
 /// # Original
 /// - Ghidra: `FUN_800647A0` at `0x800647A0` (212 bytes)
+/// - Symbol: `dActor_c::searchNearPlayerNormal(mVec2_c&, const mVec2_c&)`
 /// - Evidence: `work/ghidra/main-gb/export/800647a0_FUN_800647a0.c`
 ///
 /// Ghidra prints the prologue as `FUN_802dcd74()` plus two bogus `ldexpf`
@@ -830,11 +811,10 @@ pub unsafe fn fn_80064790(out: *mut f32, origin: *const f32) -> u32 {
 /// two reads and `out` two writes.
 ///
 /// # Confidence
-/// medium - the loop, both guards, the strict comparison and the two stores are
-/// literal; the seed float's role ("armed search radius") is inferred from the
-/// fact that it is BSS-zero and only ever lowered here.
+/// high - the loop, both guards, the strict comparison and the two stores are
+/// literal. The starting best distance is the constant 1.0e9 at `0x8042BB38`.
 pub unsafe fn fn_800647a0(out: *mut f32, origin: *const f32) -> u32 {
-    let mut best = platform::read_f32(SEARCH_RADIUS_8042A5C8);
+    let mut best = platform::read_f32(SEARCH_START_DISTANCE_8042BB38);
     let mut winner = 0u32;
     let mut index = 0u32;
     while index < 4 {
@@ -864,19 +844,16 @@ pub unsafe fn fn_800647a0(out: *mut f32, origin: *const f32) -> u32 {
 // 0x80064A10 - install the compare policy for a mode
 // ---------------------------------------------------------------------------
 
-/// Installs `0x802EF334[mode]` as [`COMPARE_POLICY_80429D00`].
-///
-/// Mode `0` selects `0x80064A40`, which returns `f1 < f2`; modes `1` and `2`
-/// both select the out-of-lane `0x80064A50`. [`fn_80064a30`] is the only
-/// consumer of the installed word.
+/// `setGetTrgToSrcDirFunc`: chooses how [`fn_80064a30`] compares two x
+/// positions.
 ///
 /// # Original
 /// - Ghidra: `FUN_80064A10` at `0x80064A10` (24 bytes)
+/// - Symbol: `dActor_c::setGetTrgToSrcDirFunc(int)`
 /// - Evidence: `work/ghidra/main-gb/export/80064a10_FUN_80064a10.c`
 ///
 /// Byte-for-byte the twin of [`fn_80064720`] with `addi r4,r4,-3276` (`0x802EF334`)
-/// and `stw r0,0xffffa680(r13)`; `blr` at `0x80064A24`. Eight instructions plus
-/// two padding words: the 24-byte size is the real extent.
+/// and `stw r0,0xffffa680(r13)`; `blr` at `0x80064A24`. Six instructions, 24 bytes.
 ///
 /// # Arguments
 /// - `mode`: table index, masked by the same `rlwinm` to its low 30 bits.
@@ -902,16 +879,12 @@ pub unsafe fn fn_80064a10(mode: u32) {
 // 0x80064A30 - tail jump through the compare policy
 // ---------------------------------------------------------------------------
 
-/// Forwards two `f32` operands to the installed compare policy.
-///
-/// The body never touches `f1`/`f2`, so the policy receives them exactly as the
-/// caller left them; the 12-byte length rules out any spill. Callers pass two
-/// distances or angles computed with `fadds`/`fsubs` (for example `0x8009F878`
-/// adds two centre coordinates into `f1`/`f2`) and mask the `0`/`1` result, so
-/// the signature below is read from them.
+/// `getTrgToSrcDir_Main`: which side of the target the source is on, by the
+/// chosen method. The plain method answers `a < b`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80064A30` at `0x80064A30` (12 bytes)
+/// - Symbol: `dActor_c::getTrgToSrcDir_Main(float, float)`
 /// - Evidence: `work/ghidra/main-gb/export/80064a30_FUN_80064a30.c`
 ///
 /// `lwz r12,0xffffa680(r13)`; `mtspr CTR,r12`; `bcctr 20,0`; one padding word.
@@ -946,20 +919,9 @@ pub unsafe fn fn_80064a30(a: f32, b: f32) -> u32 {
 // 0x80064A50 - signed wrapped-angle difference gate
 // ---------------------------------------------------------------------------
 
-/// Compares two angles after both have been wrapped by `0x80101AA0`.
-///
-/// The two sampled values are differenced, then compared against the tolerance
-/// `*(f32 *)(*(u32 *)0x80429DD0 + 0x8FEA0) * 0.5`. The original splits the test
-/// on the sign of the difference and the two halves are **not** symmetric:
-///
-/// * `diff >= 0.0`: returns `diff > tolerance`;
-/// * `diff < 0.0`: returns `diff >= -tolerance`.
-///
-/// `// observed:` the split is `fcmpo cr0,f3,f0` against `0.0` followed by
-/// `bc 4,0` (branch when the difference is not negative) to the `0x80064AC0`
-/// half, which extracts `CR0[GT]` with `mfcr` + `rlwinm r3,r3,2,31,31`. The
-/// negative half negates the tolerance, extracts `CR0[LT]` with
-/// `rlwinm r0,r0,1,31,31` and turns it into `!LT` with `cntlzw` + `>>5`.
+/// `getTrgToSrcDirLoop`, the method for looping levels: wraps both x positions
+/// and, when they are more than half a level apart, takes the shorter way
+/// round.
 ///
 /// # Original
 /// - Ghidra: FUN_80064a50 at 0x80064A50 (156 bytes)
@@ -991,6 +953,8 @@ pub unsafe fn fn_80064a30(a: f32, b: f32) -> u32 {
 /// `mfcr` / `rlwinm` / `cntlzw` idiom encodes, not a simplification of a
 /// symmetric `|diff| <= tolerance` test. The `0x80101AA0` argument order
 /// (`r3` plus `f1`) is confirmed by the `fmr f1,f30` before the second call.
+///
+/// Symbol: `dActor_c::getTrgToSrcDirLoop(float, float)`
 pub unsafe fn fn_80064a50(object: usize, from: f32, to: f32) -> u32 {
     let wrap = crate::platform::guest_fn!(FN_80101AA0_D, fn(u32, f32) -> f32);
     let first = wrap(object as u32, from);
@@ -1010,12 +974,8 @@ pub unsafe fn fn_80064a50(object: usize, from: f32, to: f32) -> u32 {
 // 0x80064AF0 - tail jump through the installed collision backend
 // ---------------------------------------------------------------------------
 
-/// Jumps through the function pointer installed at `0x8042A228`.
-///
-/// The three instructions are `lwz r12,-0x5458(r13)` / `mtspr CTR,r12` /
-/// `bcctr`; the jump is a tail call, so every argument register reaches the
-/// backend unchanged. All eleven call sites in the image pass three arguments
-/// `(out, in, mode)`, which is the shape modelled here.
+/// `changePosAngle`: applies the position and angle transform chosen with
+/// [`fn_80064b00`].
 ///
 /// # Original
 /// - Ghidra: FUN_80064af0 at 0x80064AF0 (12 bytes)
@@ -1040,6 +1000,8 @@ pub unsafe fn fn_80064a50(object: usize, from: f32, to: f32) -> u32 {
 ///
 /// # Confidence
 /// high - three instructions, no computation, and the installer target is known.
+///
+/// Symbol: `dActor_c::changePosAngle(mVec3_c*, mAng3_c*, int)`
 pub unsafe fn fn_80064af0(out: usize, input: usize, mode: u32) -> u32 {
     let backend = platform::read_u32(FN_BACKEND_8042A228_D) as usize;
     platform::call3(backend, out as u32, input as u32, mode)
@@ -1049,14 +1011,7 @@ pub unsafe fn fn_80064af0(out: usize, input: usize, mode: u32) -> u32 {
 // 0x80064B00 - install one of the three collision backends
 // ---------------------------------------------------------------------------
 
-/// Selects the collision backend: `*(u32 *)0x8042A228 = table[index]`.
-///
-/// The body is a single `b 0x80101BC0`; the four-byte thunk there does
-/// `lis r4,0x802F` / `rlwinm r0,r3,2,0,29` / `addi r4,r4,0x4A18` /
-/// `lwzx r0,r4,r0` / `stw r0,-0x5458(r13)` / `blr`. `table[0]` and `table[1]`
-/// are both `0x80101BE0` (a bare `blr`, i.e. collisions disabled) and
-/// `table[2]` is `0x80101BF0`, which clamps a point against `*(f32 *)(r4 + 0x38)`
-/// and stores the result through `r3`.
+/// `setChangePosAngleFunc`: chooses the transform that [`fn_80064af0`] applies.
 ///
 /// # Original
 /// - Ghidra: thunk_FUN_80101bc0 at 0x80064B00 (4 bytes)
@@ -1078,6 +1033,8 @@ pub unsafe fn fn_80064af0(out: usize, input: usize, mode: u32) -> u32 {
 /// # Confidence
 /// high - the tail call and the whole callee body are visible, and the table
 /// contents were read from the image.
+///
+/// Symbol: `dActor_c::setChangePosAngleFunc(int)`
 pub unsafe fn fn_80064b00(index: u32) {
     // `b 0x80101BC0` - the thunk stores `FN_BACKEND_TABLE_802F4A18_D[index]`
     // into `FN_BACKEND_8042A228_D`.
@@ -1089,7 +1046,7 @@ pub unsafe fn fn_80064b00(index: u32) {
 // 0x80064BD0..0x80064C00 - handle broadcast tail jumps
 // ---------------------------------------------------------------------------
 
-/// Broadcasts `(handle, 0)` to the `0x800B4170` list group.
+/// `setSoftLight_Enemy`: passes the model to the soft light list for enemies.
 ///
 /// # Original
 /// - Ghidra: FUN_80064bd0 at 0x80064BD0 (8 bytes)
@@ -1110,11 +1067,13 @@ pub unsafe fn fn_80064b00(index: u32) {
 ///
 /// # Confidence
 /// high - eight bytes: `li r4,0` plus one `b`.
+///
+/// Symbol: `dActor_c::setSoftLight_Enemy(m3d::bmdl_c&)`
 pub unsafe fn fn_80064bd0(handle: u32) -> u32 {
     platform::call2(FN_HANDLE_WALK_A_800B4170_D, handle, 0)
 }
 
-/// Broadcasts `(handle, 0)` to the `0x800B3F50` list group.
+/// `setSoftLight_Map`: passes the model to the soft light list for the map.
 ///
 /// # Original
 /// - Ghidra: FUN_80064be0 at 0x80064BE0 (8 bytes)
@@ -1135,11 +1094,14 @@ pub unsafe fn fn_80064bd0(handle: u32) -> u32 {
 ///
 /// # Confidence
 /// high - eight bytes: `li r4,0` plus one `b`.
+///
+/// Symbol: `dActor_c::setSoftLight_Map(m3d::bmdl_c&)`
 pub unsafe fn fn_80064be0(handle: u32) -> u32 {
     platform::call2(FN_HANDLE_WALK_B_800B3F50_D, handle, 0)
 }
 
-/// Broadcasts `(handle, 0)` to the `0x800B42B0` list group.
+/// `setSoftLight_MapObj`: passes the model to the soft light list for map
+/// objects.
 ///
 /// # Original
 /// - Ghidra: FUN_80064bf0 at 0x80064BF0 (8 bytes)
@@ -1160,11 +1122,13 @@ pub unsafe fn fn_80064be0(handle: u32) -> u32 {
 ///
 /// # Confidence
 /// high - eight bytes: `li r4,0` plus one `b`.
+///
+/// Symbol: `dActor_c::setSoftLight_MapObj(m3d::bmdl_c&)`
 pub unsafe fn fn_80064bf0(handle: u32) -> u32 {
     platform::call2(FN_HANDLE_WALK_C_800B42B0_D, handle, 0)
 }
 
-/// Broadcasts `(handle, 0)` to the `0x800B4050` list group.
+/// `setSoftLight_Boss`: passes the model to the soft light list for bosses.
 ///
 /// # Original
 /// - Ghidra: FUN_80064c00 at 0x80064C00 (8 bytes)
@@ -1185,6 +1149,8 @@ pub unsafe fn fn_80064bf0(handle: u32) -> u32 {
 ///
 /// # Confidence
 /// high - eight bytes: `li r4,0` plus one `b`.
+///
+/// Symbol: `dActor_c::setSoftLight_Boss(m3d::bmdl_c&)`
 pub unsafe fn fn_80064c00(handle: u32) -> u32 {
     platform::call2(FN_HANDLE_WALK_D_800B4050_D, handle, 0)
 }
@@ -1193,15 +1159,10 @@ pub unsafe fn fn_80064c00(handle: u32) -> u32 {
 // 0x80064D10 - arm or disarm the "just got hit" pair
 // ---------------------------------------------------------------------------
 
-/// Updates the byte at `+0x34C` and the halfword at `+0x350`.
-///
-/// After `FUN_80162510(object)` (an object refresh that also raises its `+0x0B`
-/// "touched" byte), the routine loads both pointers and returns immediately if
-/// either is null. With `flag == 0` it clears bit `0` of the byte; otherwise it
-/// sets bit `0x08` and stores `300` into the halfword. The `+0x34C` pointer is
-/// re-tested before each byte write in the original (dead checks, since the
-/// outer guard already proved it non-null); the halfword is only written when
-/// its pointer is non-null.
+/// `deleteActor`: requests deletion (`fBase_c::deleteRequest`) and updates the
+/// stage spawn record so the actor can return: with `flag` 0 it clears bit 0 of
+/// the spawn flags, otherwise it sets bit 3 and starts a 300-frame respawn
+/// timer.
 ///
 /// # Original
 /// - Ghidra: FUN_80064d10 at 0x80064D10 (144 bytes)
@@ -1225,6 +1186,8 @@ pub unsafe fn fn_80064c00(handle: u32) -> u32 {
 /// # Confidence
 /// high - every branch of the disassembly is a plain null test plus a bit
 /// operation; the `300` constant is literal (`li r0,0x12C`).
+///
+/// Symbol: `dActor_c::deleteActor(unsigned char)`
 pub unsafe fn fn_80064d10(object: usize, flag: u32) {
     let _ = platform::call1(FN_80162510_B, object as u32);
     let flags = crate::game::layouts::DActor::at(object as usize).spawn_flags_ptr() as usize;
@@ -1246,23 +1209,9 @@ pub unsafe fn fn_80064d10(object: usize, flag: u32) {
 // 0x80064F50 - combined hit test and hit-flag update
 // ---------------------------------------------------------------------------
 
-/// Runs the two-box hit test for one actor and arms the hit pair on a hit.
-///
-/// Order of operations (`// observed:` all offsets from the disassembly):
-///
-/// 1. `*(u8 *)(object + 0x36C) == 2` returns `0` (mode 2 actor immune);
-/// 2. when bit `0x08` of `flags` is clear and
-///    `*(u32 *)(*(u32 *)(object + 0x1EC) + 0x88) & 0x18000` is non-zero (through
-///    `0x80070CA0`), returns `0`;
-/// 3. `region = { *(u32 *)(object + 0x320), *(u32 *)(object + 0x324),
-///    0.5f * *(f32 *)(object + 0x318), 0.5f * *(f32 *)(object + 0x31C) }`
-///    and a hit is recorded when [`fn_80064da0`] returns non-zero;
-/// 4. otherwise, when bit `0x04` of `flags` is clear, the second box
-///    `{ +0x338, +0x33C, +0x340, +0x344 }` is tested with
-///    `0x800B56E0(object + 0xAC, region, second, *(u8 *)(object + 0x349))` and a
-///    non-zero result records the hit;
-/// 5. when a hit was recorded and bit `0x02` of `flags` is clear,
-///    [`fn_80064d10`] is called with `*(u8 *)(object + 0x390)`.
+/// `ActorScrOutCheck`: returns 1 when the actor has left its area or screen,
+/// and then deletes it. `flags`: 2 keeps the actor, 4 skips the second box
+/// test, 8 also checks actors that are riding something.
 ///
 /// # Original
 /// - Ghidra: FUN_80064f50 at 0x80064F50 (300 bytes)
@@ -1274,8 +1223,8 @@ pub unsafe fn fn_80064d10(object: usize, flag: u32) {
 ///
 /// # Arguments
 /// - `object`: gameplay actor.
-/// - `flags`: bit `0x08` skips the animation gate, bit `0x04` skips the second
-///   box, bit `0x02` skips the hit-flag update.
+/// - `flags`: bit `0x08` skips the riding test, bit `0x04` skips the second
+///   box, bit `0x02` skips the deletion.
 ///
 /// # Returns
 /// `1` when either box test recorded a hit, `0` otherwise.
@@ -1290,13 +1239,15 @@ pub unsafe fn fn_80064d10(object: usize, flag: u32) {
 /// # Confidence
 /// high - the flag bits, the two box layouts and the call order all come from
 /// the disassembly; the only inference is the role name of the return value.
+///
+/// Symbol: `dActor_c::ActorScrOutCheck(unsigned short)`
 pub unsafe fn fn_80064f50(object: usize, flags: u32) -> u32 {
     if crate::game::layouts::DActor::at(object as usize).unk_36c() == 2 {
         return 0;
     }
     if (flags & 0x08) == 0 {
         let animation_flags = crate::platform::guest_fn!(FN_ANIM_FLAGS_80070CA0_D, fn(u32) -> u32);
-        if animation_flags((object + 0x1EC) as u32) != 0 {
+        if animation_flags((object + crate::game::layouts::DActor::OFFSET_BC) as u32) != 0 {
             return 0;
         }
     }
@@ -1309,7 +1260,7 @@ pub unsafe fn fn_80064f50(object: usize, flags: u32) -> u32 {
     region[3] = (W211_HALF_8042BB3C_D * actor.visible_size().y()).to_bits();
     let owner = crate::game::layouts::DActor::at(object as usize).unk_349() as u32;
     let mut hit = 0u32;
-    if fn_80064da0(object, object + 0xAC, region.as_ptr() as usize, owner) != 0 {
+    if fn_80064da0(object, object + crate::game::layouts::DBaseActor::OFFSET_POS, region.as_ptr() as usize, owner) != 0 {
         hit = 1;
     } else if (flags & 0x04) == 0 {
         let mut second = crate::platform::GuestLocal::new( [0u32; 4]);
@@ -1319,7 +1270,7 @@ pub unsafe fn fn_80064f50(object: usize, flags: u32) -> u32 {
         second[3] = crate::game::layouts::DActor::at(object as usize).unk_344().to_bits();
         if platform::call4(
             W92_HIT_TEST_800B56E0,
-            (object + 0xAC) as u32,
+            (object + crate::game::layouts::DBaseActor::OFFSET_POS) as u32,
             region.as_ptr() as u32,
             second.as_ptr() as u32,
             owner,
@@ -1329,7 +1280,7 @@ pub unsafe fn fn_80064f50(object: usize, flags: u32) -> u32 {
         }
     }
     if hit != 0 && (flags & 0x02) == 0 {
-        fn_80064d10(object, platform::read_u8(object + 0x390) as u32);
+        fn_80064d10(object, platform::read_u8(object + crate::game::layouts::DActor::OFFSET_UNK_390) as u32);
     }
     hit
 }
@@ -1338,17 +1289,12 @@ pub unsafe fn fn_80064f50(object: usize, flags: u32) -> u32 {
 // 0x80065080 - place the player's marker sprite and cull-test it
 // ---------------------------------------------------------------------------
 
-/// Builds a three-float sprite position from `+0xAC/+0xB0/+0xB4`, a four-float
-/// sprite rectangle from `+0x318..+0x324`, and runs the point-sprite cull test.
-///
-/// `0x80064AF0(position, 0, 1)` rotates the position with a null angle triple
-/// (the shared "position + Euler to vector" helper), then `0x800B55F0` tests
-/// that sprite against the visible x/z window. Its result is left in `r3`
-/// through the epilogue, so this body returns it even though the Ghidra export
-/// types `FUN_80065080` as `void`.
+/// `ActorDrawCullCheck`: returns 1 when the actor's visible box is off screen,
+/// so it need not be drawn.
 ///
 /// # Original
 /// - Ghidra: `FUN_80065080` at `0x80065080` (132 bytes)
+/// - Symbol: `dActor_c::ActorDrawCullCheck()`
 /// - Evidence: `work/ghidra/main-gb/export/80065080_FUN_80065080.c`
 /// - Extent: prologue `stwu r1,-0x30` at `0x80065080`, epilogue
 ///   `addi r1,r1,0x30` / `bclr` at `0x800650FC`, so the real extent is
@@ -1373,18 +1319,20 @@ pub unsafe fn fn_80064f50(object: usize, flags: u32) -> u32 {
 /// `0x80065080..0x80065100`; only the sprites' gameplay meaning is inferred.
 pub unsafe fn fn_80065080(player: usize) -> u32 {
     let mut position = crate::platform::GuestLocal::new( [0f32; 3]);
-    position[0] = read_f32(player + 0xAC);
-    position[1] = read_f32(player + 0xB0);
-    position[2] = read_f32(player + 0xB4);
+    let actor = DActor::at(player);
+    let pos = actor.as_d_base_actor().pos();
+    position[0] = pos.x();
+    position[1] = pos.y();
+    position[2] = pos.z();
 
     // observed: r1+0x18 keeps `(x, y, width, height)`; Ghidra types the first
     // two words `undefined4` because they are copied verbatim, but they land in
     // the same `f32[4]` block the cull test reads as the sprite rectangle.
     let mut rect = crate::platform::GuestLocal::new( [
-        read_f32(player + 0x320),
-        read_f32(player + 0x324),
-        0.5 * read_f32(player + 0x318),
-        16.0 + 0.5 * read_f32(player + 0x31C),
+        actor.visible_offset().x(),
+        actor.visible_offset().y(),
+        0.5 * actor.visible_size().x(),
+        16.0 + 0.5 * actor.visible_size().y(),
     ]);
 
     // observed: `bl 0x80064AF0` with `r4 = 0` (no angle triple) and `r5 = 1`.
@@ -1402,15 +1350,12 @@ pub unsafe fn fn_80065080(player: usize) -> u32 {
 // 0x80065110 - four-way "attachment is occupied" predicate
 // ---------------------------------------------------------------------------
 
-/// Tests the `+0x34A` flag byte against the `+0x274` state word.
-///
-/// Bit `0x01` matches state bits `0x15`, bit `0x02` matches `0x2A`, bit `0x08`
-/// defers to the `+0x1EC` sub-object probe `0x80070CB0`, and bit `0x04`
-/// matches the high state bits `0x3C000000`. The last test re-reads `+0x34A`
-/// from memory instead of reusing the local, exactly like the original.
+/// `HasamareBgCheck` ("squeezed by the background"): whether collision presses
+/// on the sides selected by the `+0x34A` flags.
 ///
 /// # Original
 /// - Ghidra: `FUN_80065110` at `0x80065110` (176 bytes)
+/// - Symbol: `dActor_c::HasamareBgCheck()`
 /// - Evidence: `work/ghidra/main-gb/export/80065110_FUN_80065110.c`
 /// - Extent: prologue `stwu r1,-0x10` at `0x80065110`, `bclr` at
 ///   `0x800651BC`, so the real extent is `0x80065110..0x800651C0` = 176 bytes,
@@ -1433,24 +1378,25 @@ pub unsafe fn fn_80065080(player: usize) -> u32 {
 /// high - all four masks, the short-circuit order and the second `+0x34A` load
 /// were checked in `0x80065110..0x800651BC`.
 pub unsafe fn fn_80065110(player: usize) -> u32 {
-    let flags = platform::read_u8(player + 0x34A);
+    let actor = DActor::at(player);
+    let flags = actor.unk_34a();
     if flags == 0 {
         return 0;
     }
 
-    if (flags & 0x01) != 0 && (platform::read_u32(player + 0x274) & 0x15) != 0 {
+    if (flags & 0x01) != 0 && (actor.bc().unk_88() & 0x15) != 0 {
         return 1;
     }
-    if (flags & 0x02) != 0 && (platform::read_u32(player + 0x274) & 0x2A) != 0 {
+    if (flags & 0x02) != 0 && (actor.bc().unk_88() & 0x2A) != 0 {
         return 1;
     }
     if (flags & 0x08) != 0
-        && platform::call1(0x8007_0CB0, (player + 0x1EC) as u32) != 0
+        && platform::call1(0x8007_0CB0, actor.bc().addr()) != 0
     {
         return 1;
     }
-    if (platform::read_u8(player + 0x34A) & 0x04) != 0
-        && (platform::read_u32(player + 0x274) & 0x3C00_0000) != 0
+    if (actor.unk_34a() & 0x04) != 0
+        && (actor.bc().unk_88() & 0x3C00_0000) != 0
     {
         return 1;
     }
@@ -1462,29 +1408,14 @@ pub unsafe fn fn_80065110(player: usize) -> u32 {
 // 0x800651C0 - resolve/keep the carried slot by box overlap
 // ---------------------------------------------------------------------------
 
-/// Tracks the player's carried/held slot in `+0x128` through two overlap tests.
-///
-/// The body first builds the player's own box: `0x8006CED0` fills the
-/// `(x, y)` centre, `extent[0]`/`extent[1]` are the half extents and
-/// `+0xB4` supplies `z`. It then validates the current slot id:
-///
-/// * a live id (`< 4`) is nulled (`-1`) when the `0x80429F7C` record's
-///   `[id * 0x16 + index + 0xAFE]` byte is set;
-/// * an id `< 4` takes the "tracked actor" path: `0x8005F900(id)`, the actor's
-///   rectangle through `0x80141F70`, its centre folded by the absolute-value
-///   routine `0x80101AA0`, a `Â±2.0` enlarged x box, `0x800B3600` when the
-///   `0x8042A320` record's `+0x381` byte is clear, then the overlap test;
-/// * an id `>= 4` (including the `-1` sentinel) asks `0x80065520(this, index)`
-///   for a candidate actor, tests the same box shape *without* the `2.0`
-///   margin and, on a hit with a live `0x80147B60` root, stores the candidate's
-///   id byte from interface slot `+0x6C` into `+0x128`.
-///
-/// The slot is cleared through `0x800B3750(id, index, 0)` and `+0x128 = -1`
-/// whenever the root is missing or the boxes miss.
+/// `carryFukidashiCheck`: decides which player sees the carry bubble over this
+/// object (`+0x128`, -1 when none). Keeps the current player while the boxes
+/// overlap, otherwise picks the nearest player in range.
 ///
 /// # Original
 /// - Ghidra: `FUN_800651c0` at `0x800651c0` (700 bytes in
 ///   `work/ghidra/main-gb/export/functions.tsv`)
+/// - Symbol: `dActor_c::carryFukidashiCheck(int, mVec2_c)`
 /// - Evidence: `work/ghidra/main-gb/export/800651c0_FUN_800651c0.c`
 /// - Extent: prologue `stwu r1,-0xD0` at `0x800651C0`, epilogue
 ///   `addi r1,r1,0xD0` / `bclr` at `0x80065478`, so the real extent is
@@ -1512,7 +1443,7 @@ pub unsafe fn fn_80065110(player: usize) -> u32 {
 /// `0x80065520` must have a `+0x60` vtable.
 ///
 /// # Confidence
-/// high - the two paths, both box constructions (the `Â±2.0` x margin is only
+/// high - the two paths, both box constructions (the `+/-2.0` x margin is only
 /// in the tracked-actor path), the record byte offsets and every call argument
 /// were verified in `0x800651C0..0x8006547C`. The original also copies the
 /// candidate's centre into stack slots `r1+0x58..0x60`, which nothing reads;
@@ -1524,21 +1455,22 @@ pub unsafe fn fn_800651c0(player: usize, index: u32, extent: usize) -> u32 {
 
     let half_x = read_f32(extent);
     let half_y = read_f32(extent + 4);
-    let z = read_f32(player + 0xB4);
+    let actor = DActor::at(player);
+    let z = actor.as_d_base_actor().pos().z();
     let mut player_min = crate::platform::GuestLocal::new( [centre[0] - half_x, centre[1] - half_y, z]);
     let mut player_max = crate::platform::GuestLocal::new( [centre[0] + half_x, centre[1] + half_y, z]);
 
     // observed: the `0x80429F7C` record byte (stride 0x16, byte `+0xAFE+index`)
     // invalidates a live slot.
-    if platform::read_u32(player + 0x128) < 4 {
+    if (actor.unk_128() as u32) < 4 {
         let table = platform::read_u32(W98_NOTICE_80429F7C) as usize;
-        let slot = platform::read_u32(player + 0x128) as usize;
+        let slot = actor.unk_128() as u32 as usize;
         if platform::read_u8(table + slot * 0x16 + index as usize + 0xAFE) != 0 {
-            platform::write_u32(player + 0x128, 0xFFFF_FFFF);
+            actor.set_unk_128(-1);
         }
     }
 
-    let slot = platform::read_u32(player + 0x128);
+    let slot = actor.unk_128() as u32;
     if slot < 4 {
         // observed: `bl 0x8005F900` with `r3 = [player+0x128]`.
         let other = platform::call1(0x8005_F900, slot) as usize;
@@ -1548,9 +1480,9 @@ pub unsafe fn fn_800651c0(player: usize, index: u32, extent: usize) -> u32 {
             let mut rect = crate::platform::GuestLocal::new( [0f32; 4]);
             platform::call2(0x8014_1F70, other as u32, rect.as_mut_ptr() as u32);
 
-            let x = f32_of_f32_E(0x8010_1AA0, rect[0] + read_f32(other + 0xAC));
-            let y = rect[1] + read_f32(other + 0xB0);
-            let other_z = read_f32(other + 0xB4);
+            let x = f32_of_f32_E(0x8010_1AA0, rect[0] + DBaseActor::at(other).pos().x());
+            let y = rect[1] + DBaseActor::at(other).pos().y();
+            let other_z = DBaseActor::at(other).pos().z();
             // observed: `fsubs` twice (x), then `- 2.0`; `+ 2.0` on the max side.
             let mut other_min = crate::platform::GuestLocal::new( [x - rect[2] - 2.0, y - rect[3], other_z]);
             let mut other_max = crate::platform::GuestLocal::new( [2.0 + (x + rect[2]), y + rect[3], other_z]);
@@ -1568,7 +1500,7 @@ pub unsafe fn fn_800651c0(player: usize, index: u32, extent: usize) -> u32 {
             );
             if root == 0 || hit == 0 {
                 platform::call3(0x800B_3750, slot, index, 0);
-                platform::write_u32(player + 0x128, 0xFFFF_FFFF);
+                actor.set_unk_128(-1);
             }
         }
     } else {
@@ -1580,9 +1512,9 @@ pub unsafe fn fn_800651c0(player: usize, index: u32, extent: usize) -> u32 {
             let mut rect = crate::platform::GuestLocal::new( [0f32; 4]);
             platform::call2(0x8014_1F70, other as u32, rect.as_mut_ptr() as u32);
 
-            let x = f32_of_f32_E(0x8010_1AA0, rect[0] + read_f32(other + 0xAC));
-            let y = rect[1] + read_f32(other + 0xB0);
-            let other_z = read_f32(other + 0xB4);
+            let x = f32_of_f32_E(0x8010_1AA0, rect[0] + DBaseActor::at(other).pos().x());
+            let y = rect[1] + DBaseActor::at(other).pos().y();
+            let other_z = DBaseActor::at(other).pos().z();
             let mut other_min = crate::platform::GuestLocal::new( [x - rect[2], y - rect[3], other_z]);
             let mut other_max = crate::platform::GuestLocal::new( [x + rect[2], y + rect[3], other_z]);
 
@@ -1596,7 +1528,7 @@ pub unsafe fn fn_800651c0(player: usize, index: u32, extent: usize) -> u32 {
                 // observed: interface slot `+0x6C` returns the id string; its
                 // first byte is sign-extended (`extsb`) into `+0x128`.
                 let text = call_actor_slot1(other, 0x6C) as usize;
-                platform::write_u32(player + 0x128, (read_i8(text) as i32) as u32);
+                actor.set_unk_128(read_i8(text) as i32);
             }
         }
     }
@@ -1608,15 +1540,13 @@ pub unsafe fn fn_800651c0(player: usize, index: u32, extent: usize) -> u32 {
 // 0x80065480 - release or promote one index over all four slots
 // ---------------------------------------------------------------------------
 
-/// Walks slots `0..4`, promoting `chosen` and clearing the others, then drops
-/// the tracked id.
-///
-/// For `i == chosen` the body calls `0x800B3720(i, arg, 0)` and
-/// `0x800B3780(i, arg)`; every other slot gets `0x800B3750(i, arg, 0)`.
-/// Afterwards `+0x128` is set to `-1`.
+/// `carryFukidashiCancel`: ends the carry bubble after a pick-up. It is hidden
+/// for the rest of the level and session for player `chosen` and only
+/// temporarily for the others; `+0x128` becomes -1.
 ///
 /// # Original
 /// - Ghidra: `FUN_80065480` at `0x80065480` (152 bytes)
+/// - Symbol: `dActor_c::carryFukidashiCancel(int, int)`
 /// - Evidence: `work/ghidra/main-gb/export/80065480_FUN_80065480.c`
 /// - Extent: prologue `stwu r1,-0x20` at `0x80065480`, `bclr` at
 ///   `0x80065514`, so the real extent is `0x80065480..0x80065518` = 152 bytes,
@@ -1650,20 +1580,19 @@ pub unsafe fn fn_80065480(player: usize, arg: u32, chosen: i32) {
         }
         i += 1;
     }
-    platform::write_u32(player + 0x128, 0xFFFF_FFFF);
+    DActor::at(player).set_unk_128(-1);
 }
 
 // ---------------------------------------------------------------------------
 // 0x80065A00 - three-step ramp from the `+0x1530` counter
 // ---------------------------------------------------------------------------
 
-/// Maps the counter at `+0x1530` to `0.0`, `0.8` or `1.0`.
-///
-/// Counter `0` and `1` are converted to `f32` and divided by `1.25`
-/// (`1 / 1.25 = 0.8`); any value `>= 2` returns the `1.0` at `0x8042BB28`.
+/// `calcEatScaleRate`: how large an actor Yoshi is eating should be, from
+/// Yoshi's counter at `+0x1530`: 0, then 0.8, then 1.
 ///
 /// # Original
 /// - Ghidra: `FUN_80065a00` at `0x80065a00` (64 bytes)
+/// - Symbol: `dActor_c::calcEatScaleRate(dActor_c*)`
 /// - Evidence: `work/ghidra/main-gb/export/80065a00_FUN_80065a00.c`
 /// - Extent: `stwu r1,-0x10` at `0x80065A00`, `bclr` at `0x80065A3C`, so the
 ///   real extent is `0x80065A00..0x80065A40` = 64 bytes, the `functions.tsv`
@@ -1696,7 +1625,7 @@ pub unsafe fn fn_80065480(player: usize, arg: u32, chosen: i32) {
 /// degenerate. `cmpwi` + `bgt` is a signed test, so the `1.0f`
 /// (`0x3F800000`) at `0x8042BB28` is returned only for `state as i32 >= 2`.
 pub unsafe fn fn_80065a00(_unused: u32, player: usize) -> f32 {
-    let state = platform::read_u32(player + 0x1530);
+    let state = DaYoshi::at(player).unk_1530();
     if (state as i32) < 2 {
         // observed: `(double)CONCAT44(0x43300000, state ^ 0x80000000)` minus
         // the double at `0x8042BB78`, divided by the `1.25f` at `0x8042BB74`.
@@ -1711,11 +1640,12 @@ pub unsafe fn fn_80065a00(_unused: u32, player: usize) -> f32 {
 // 0x80065A40 - seed the effect vector from +0x370 and scale it down
 // ---------------------------------------------------------------------------
 
-/// Copies `+0x370/+0x374/+0x378` into `+0xDC/+0xE0/+0xE4` and scales the copy
-/// by interface slot `+0xA8` when that returns less than `1.0`.
+/// `calcEatInScale`: sets the eaten actor's scale from its saved scale
+/// (`+0x370`), shrunk by the virtual rate (slot `+0xA8`) while that is below 1.
 ///
 /// # Original
 /// - Ghidra: `FUN_80065a40` at `0x80065a40` (128 bytes)
+/// - Symbol: `dActor_c::calcEatInScale(dActor_c*)`
 /// - Evidence: `work/ghidra/main-gb/export/80065a40_FUN_80065a40.c`
 /// - Extent: prologue `stwu r1,-0x10` at `0x80065A40`, `bclr` at
 ///   `0x80065ABC`, so the real extent is `0x80065A40..0x80065AC0` = 128 bytes,
@@ -1742,15 +1672,17 @@ pub unsafe fn fn_80065a00(_unused: u32, player: usize) -> f32 {
 /// `call_actor_slot_f32_ret`, matching the single-precision `fmuls` that
 /// consume it.
 pub unsafe fn fn_80065a40(player: usize) {
-    write_f32(player + 0xDC, read_f32(player + 0x370));
-    write_f32(player + 0xE0, read_f32(player + 0x374));
-    write_f32(player + 0xE4, read_f32(player + 0x378));
+    let actor = DActor::at(player);
+    let scale_out = actor.as_d_base_actor().scale();
+    scale_out.set_x(actor.unk_370().x());
+    scale_out.set_y(actor.unk_370().y());
+    scale_out.set_z(actor.unk_370().z());
 
     let scale = call_actor_slot_f32_ret(player, 0xA8);
     if scale < 1.0 {
-        write_f32(player + 0xDC, read_f32(player + 0xDC) * scale);
-        write_f32(player + 0xE0, read_f32(player + 0xE0) * scale);
-        write_f32(player + 0xE4, read_f32(player + 0xE4) * scale);
+        scale_out.set_x(scale_out.x() * scale);
+        scale_out.set_y(scale_out.y() * scale);
+        scale_out.set_z(scale_out.z() * scale);
     }
 }
 
@@ -1758,15 +1690,12 @@ pub unsafe fn fn_80065a40(player: usize) {
 // 0x80065AC0 - copy a matrix translation into +0xAC/+0xB0
 // ---------------------------------------------------------------------------
 
-/// Fills a stack `Mtx` from `+0xAC`-style source and stores its translation.
-///
-/// `0x80152480(source, &matrix)` writes one `4x4` float matrix; the body then
-/// takes element `[3]` (x) into `+0xAC` and element `[7]` (y) minus the
-/// `+0xD4` offset into `+0xB0`. Element `[11]` (z) is copied into a dead stack
-/// slot in the original and is not written back.
+/// `eatMove`: moves the eaten actor to the tip of Yoshi's tongue, allowing for
+/// the actor's centre offset.
 ///
 /// # Original
 /// - Ghidra: `FUN_80065ac0` at `0x80065ac0` (116 bytes)
+/// - Symbol: `dActor_c::eatMove(dActor_c*)`
 /// - Evidence: `work/ghidra/main-gb/export/80065ac0_FUN_80065ac0.c`
 /// - Extent: prologue `stwu r1,-0x60` at `0x80065AC0`, `bclr` at
 ///   `0x80065B30`, so the real extent is `0x80065AC0..0x80065B34` = 116 bytes,
@@ -1796,27 +1725,22 @@ pub unsafe fn fn_80065ac0(player: usize, source: u32) {
     let mut matrix = crate::platform::GuestLocal::new( [0f32; 16]);
     platform::call2(0x8015_2480, source, matrix.as_mut_ptr() as u32);
 
-    write_f32(player + 0xAC, matrix[3]);
-    write_f32(player + 0xB0, matrix[7] - read_f32(player + 0xD4));
+    let actor = DBaseActor::at(player);
+    actor.pos().set_x(matrix[3]);
+    actor.pos().set_y(matrix[7] - actor.center_offset().y());
 }
 
 // ---------------------------------------------------------------------------
 // 0x80065B80 - play one of the nine character cue ids
 // ---------------------------------------------------------------------------
 
-/// Plays cue id `0x196 + index` (clamped to the nine-entry table) at the
-/// player's position.
-///
-/// The nine-word table at `0x80355E40` is seeded once
-/// (`0x196..0x19C, 0x19C, 0x19C`) and guarded by the `0x80429D29` byte. The
-/// body does nothing unless the character byte `+0x38D` is below `4`. The cue
-/// index is clamped to `8`; when it reaches the threshold (`4` when the caller's
-/// flag is non-zero, else `7`) the sound manager at `0x80429FB0` is notified
-/// through `0x800CE8C0`. The id is then posted through `0x80197F00` with a
-/// two-word position copy and the per-character mask from `0x80069530`.
+/// `slideComboSE`: plays the combo sound for step `cue` of a slide chain at the
+/// player's position; from a certain step on, also plays the other players'
+/// clap sound.
 ///
 /// # Original
 /// - Ghidra: `FUN_80065b80` at `0x80065b80` (292 bytes)
+/// - Symbol: `dActor_c::slideComboSE(int, bool)`
 /// - Evidence: `work/ghidra/main-gb/export/80065b80_FUN_80065b80.c`
 /// - Extent: prologue `stwu r1,-0x30` at `0x80065B80`, `bclr` at
 ///   `0x80065CA0`, so the real extent is `0x80065B80..0x80065CA4` = 292 bytes,
@@ -1852,7 +1776,7 @@ pub unsafe fn fn_80065b80(player: usize, cue: u32, flag: i32) {
         platform::write_u8(CUE_READY_80429D29_E, 1);
     }
 
-    let kind = platform::read_u8(player + 0x38D);
+    let kind = DActor::at(player).owner_player() as u8;
     if kind >= 4 {
         return;
     }
@@ -1899,10 +1823,11 @@ pub unsafe fn fn_80065b80(player: usize, cue: u32, flag: i32) {
 // 0x80065CB0 - clear the +0x134 timer
 // ---------------------------------------------------------------------------
 
-/// Clears the word at `+0x134`.
+/// `clrComboCnt`: resets the combo counter at `+0x134`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80065cb0` at `0x80065cb0` (12 bytes)
+/// - Symbol: `dActor_c::clrComboCnt()`
 /// - Evidence: `work/ghidra/main-gb/export/80065cb0_FUN_80065cb0.c`
 /// - Extent: `li r0,0` / `stw r0,0x134(r3)` / `bclr` at
 ///   `0x80065CB0..0x80065CBC` = 12 bytes, the `functions.tsv` size. There is no
@@ -1923,22 +1848,19 @@ pub unsafe fn fn_80065b80(player: usize, cue: u32, flag: i32) {
 /// # Confidence
 /// high - three instructions.
 pub unsafe fn fn_80065cb0(player: usize) {
-    platform::write_u32(player + 0x134, 0);
+    DActor::at(player).set_unk_134(0);
 }
 
 // ---------------------------------------------------------------------------
 // 0x80065FC0 - resolve a player index by slot id
 // ---------------------------------------------------------------------------
 
-/// Searches the four slots for the one whose `+0x2A78` lookup equals `id`.
-///
-/// Each slot is probed through `0x8005F900(i)`; the winner is the slot whose
-/// `0x80162D00([slot + 0x2A78])` compares equal to `id`. When `out` is
-/// non-null it receives the slot's id byte from interface slot `+0x6C`
-/// (sign-extended) on a hit, or `-1` when no slot matches.
+/// `checkCarried`: whether any player is carrying the actor with this ID.
+/// Writes that player's number to `out`, or -1.
 ///
 /// # Original
 /// - Ghidra: `FUN_80065fc0` at `0x80065fc0` (188 bytes)
+/// - Symbol: `dActor_c::checkCarried(int*)`
 /// - Evidence: `work/ghidra/main-gb/export/80065fc0_FUN_80065fc0.c`
 /// - Extent: prologue `stwu r1,-0x20` at `0x80065FC0`, `bclr` at
 ///   `0x80066078`, so the real extent is `0x80065FC0..0x8006607C` = 188 bytes,
@@ -1966,7 +1888,7 @@ pub unsafe fn fn_80065fc0(id: u32, out: usize) -> u32 {
     loop {
         let slot = platform::call1(0x8005_F900, index) as usize;
         if slot != 0
-            && platform::call1(0x8016_2D00, platform::read_u32(slot + 0x2A78)) == id
+            && platform::call1(0x8016_2D00, DAcPy::at(slot).unk_2a78()) == id
         {
             if out != 0 {
                 let text = call_actor_slot1(slot, 0x6C) as usize;
@@ -1989,25 +1911,12 @@ pub unsafe fn fn_80065fc0(id: u32, out: usize) -> u32 {
 // 0x80064C10 - rebuild one list group and post a message per entry
 // ---------------------------------------------------------------------------
 
-/// Rebuilds the two SDA list groups for `object`'s handle, then walks the
-/// resulting group and posts message `6` on every entry that carries a live
-/// sub-object.
-///
-/// Sequence (observed):
-/// 1. `handle = 0x80168400(object)` - the object reached through `object + 4`'s
-///    class vtable slot `+8`, field `+0xE8`;
-/// 2. `0x80164C50(0x80427910, handle, 0)` and
-///    `0x80164C50(0x80427918, handle, 0)` rebuild the two groups;
-/// 3. the loop runs `0x8023B8C0(&handle)` times - re-evaluated every iteration;
-/// 4. per iteration it takes the word at `object + 4`, type-tests it through its
-///    own vtable slot `+8` against the descriptor `0x80308FF0`, and passes the
-///    word only when the test succeeds (`0` otherwise);
-/// 5. `0x8025C660(&view, word, index)` fills a 13-word view, and
-///    `0x8025C510(&view, 0)` returns its `+0x1C` word; when that word is
-///    non-zero it is posted with `0x8023D120(&word, 6)`.
+/// `setSoftLight_Item`: rebuilds the two soft light lists for a model and sends
+/// message 6 to each entry.
 ///
 /// # Original
 /// - Ghidra: `FUN_80064C10` at `0x80064C10` (248 bytes)
+/// - Symbol: `dActor_c::setSoftLight_Item(m3d::bmdl_c&)`
 /// - Evidence: `work/ghidra/main-gb/export/80064c10_FUN_80064c10.c`
 /// - observed: `stwu`/save stub at `0x802DCD74`, epilogue at `0x802DCDC0`, the
 ///   `blr` at `0x80064D04`; 248 bytes exact.
@@ -2020,7 +1929,7 @@ pub unsafe fn fn_80065fc0(id: u32, out: usize) -> u32 {
 /// Nothing.
 ///
 /// # Side effects
-/// Rewrites both SDA groups, fills a 20-byte stack view per entry, and posts
+/// Rewrites both SDA groups, fills a 13-word stack view per entry, and posts
 /// message `6` through `0x8023D120` for each entry with a non-zero word.
 ///
 /// # Safety
@@ -2043,7 +1952,7 @@ pub unsafe fn fn_80064c10(object: usize) {
             break;
         }
 
-        let entry = platform::read_u32(object + 0x04) as usize;
+        let entry = FBase::at(object).params() as usize;
         let mut accepted: u32 = 0;
         if entry != 0 {
             let descriptor_slot = crate::platform::GuestLocal::<u32>::new( DAT_80308FF0_A as u32);
@@ -2076,25 +1985,12 @@ pub unsafe fn fn_80064c10(object: usize) {
 // 0x80065520 - nearest unsuppressed player to a position
 // ---------------------------------------------------------------------------
 
-/// Returns the player nearest to `object`'s world position among the present,
-/// unsuppressed slots.
-///
-/// The suppression byte is the `0x80429F7C` table's
-/// `[offset + index*0x16 + 0xAFE]` - the same byte `0x80064F50` uses to
-/// invalidate a spawn slot - so `offset` is the stage record's bias into that
-/// table.
-///
-/// Sequence (observed):
-/// 1. `0x8006CED0(&position, object)` - the query position;
-/// 2. `best = 1.0e9` (`0x8042BB38`), `best_player = 0`;
-/// 3. per slot `0..=3`: skip unless the presence bit is set, the suppression
-///    byte is `0` and `0x8005F900(index)` returns a player;
-/// 4. the squared distance between the player's `(+0xAC + +0xD0,
-///    +0xB0 + +0xD4)` point and the query position replaces `best` when it is
-///    strictly smaller.
+/// `searchCarryFukidashiPlayer`: the nearest present player who may be shown
+/// this carry bubble, or 0.
 ///
 /// # Original
 /// - Ghidra: `FUN_80065520` at `0x80065520` (244 bytes)
+/// - Symbol: `dActor_c::searchCarryFukidashiPlayer(int)`
 /// - Evidence: `work/ghidra/main-gb/export/80065520_FUN_80065520.c`
 /// - observed: prologue through the `psq_st`/`stfd` saves of `f31`, the `blr`
 ///   at `0x80065610`; 244 bytes exact. The `GQR0`/`ldexpf` prologue Ghidra
@@ -2141,8 +2037,9 @@ pub unsafe fn fn_80065520(object: usize, offset: u32) -> usize {
             if !suppressed {
                 let player = fn_8005f900(index as usize) as usize;
                 if player != 0 {
-                    let dx = (read_f32(player + 0xAC) + read_f32(player + 0xD0)) - position[0];
-                    let dy = (read_f32(player + 0xB0) + read_f32(player + 0xD4)) - position[1];
+                    let actor = DBaseActor::at(player);
+                    let dx = (actor.pos().x() + actor.center_offset().x()) - position[0];
+                    let dy = (actor.pos().y() + actor.center_offset().y()) - position[1];
                     let distance = dx * dx + dy * dy;
                     if distance < best {
                         best_player = player;

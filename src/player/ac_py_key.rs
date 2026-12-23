@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DAcPyKey};
 use crate::game::player::*;
 
 
@@ -16,6 +17,7 @@ use crate::game::player::*;
 ///
 /// # Original
 /// - Ghidra: `FUN_8005E4C0` at `0x8005E4C0` (12 bytes)
+/// - Symbol: `dAcPyKey_c::triggerA() const`
 /// - Evidence: `work/ghidra/main-gb/export/8005e4c0_FUN_8005e4c0.c`
 ///
 /// # Arguments
@@ -33,13 +35,14 @@ use crate::game::player::*;
 /// # Confidence
 /// high - the offset and the mask are exact.
 pub unsafe fn fn_8005e4c0(object: usize) -> u32 {
-    platform::read_u16(object + 6) as u32 & 0x800
+    DAcPyKey::at(object).unk_6() as u32 & 0x800
 }
 
 /// Tests the low nibble of the halfword at `object + 0x04`.
 ///
 /// # Original
 /// - Ghidra: `FUN_8005E4D0` at `0x8005E4D0` (12 bytes)
+/// - Symbol: `dAcPyKey_c::buttonCross() const`
 /// - Evidence: `work/ghidra/main-gb/export/8005e4d0_FUN_8005e4d0.c`
 ///
 /// # Arguments
@@ -57,13 +60,14 @@ pub unsafe fn fn_8005e4c0(object: usize) -> u32 {
 /// # Confidence
 /// high - the offset and the mask are exact.
 pub unsafe fn fn_8005e4d0(object: usize) -> u32 {
-    platform::read_u16(object + 4) as u32 & 0xF
+    DAcPyKey::at(object).unk_4() as u32 & 0xF
 }
 
 /// Tests bit `0x2` of the halfword at `object + 0x04`.
 ///
 /// # Original
 /// - Ghidra: `FUN_8005E4F0` at `0x8005E4F0` (12 bytes)
+/// - Symbol: `dAcPyKey_c::buttonUp() const`
 /// - Evidence: `work/ghidra/main-gb/export/8005e4f0_FUN_8005e4f0.c`
 ///
 /// # Arguments
@@ -81,7 +85,7 @@ pub unsafe fn fn_8005e4d0(object: usize) -> u32 {
 /// # Confidence
 /// high - the offset and the mask are exact.
 pub unsafe fn fn_8005e4f0(object: usize) -> u32 {
-    platform::read_u16(object + 4) as u32 & 2
+    DAcPyKey::at(object).unk_4() as u32 & 2
 }
 
 /// Tests bit `0x1` of the halfword at `object + 0x04`; also reached through
@@ -90,6 +94,7 @@ pub unsafe fn fn_8005e4f0(object: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005E500` at `0x8005E500` (12 bytes)
+/// - Symbol: `dAcPyKey_c::buttonDown() const`
 /// - Evidence: `work/ghidra/main-gb/export/8005e500_FUN_8005e500.c`
 ///
 /// # Arguments
@@ -107,13 +112,14 @@ pub unsafe fn fn_8005e4f0(object: usize) -> u32 {
 /// # Confidence
 /// high - the offset and the mask are exact.
 pub unsafe fn fn_8005e500(object: usize) -> u32 {
-    platform::read_u16(object + 4) as u32 & 1
+    DAcPyKey::at(object).unk_4() as u32 & 1
 }
 
 /// Tests bit `0x8` of the halfword at `object + 0x04`.
 ///
 /// # Original
 /// - Ghidra: `FUN_8005E510` at `0x8005E510` (12 bytes)
+/// - Symbol: `dAcPyKey_c::buttonLeft() const`
 /// - Evidence: `work/ghidra/main-gb/export/8005e510_FUN_8005e510.c`
 ///
 /// # Arguments
@@ -131,13 +137,14 @@ pub unsafe fn fn_8005e500(object: usize) -> u32 {
 /// # Confidence
 /// high - the offset and the mask are exact.
 pub unsafe fn fn_8005e510(object: usize) -> u32 {
-    platform::read_u16(object + 4) as u32 & 8
+    DAcPyKey::at(object).unk_4() as u32 & 8
 }
 
 /// Tests bit `0x4` of the halfword at `object + 0x04`.
 ///
 /// # Original
 /// - Ghidra: `FUN_8005E520` at `0x8005E520` (12 bytes)
+/// - Symbol: `dAcPyKey_c::buttonRight() const`
 /// - Evidence: `work/ghidra/main-gb/export/8005e520_FUN_8005e520.c`
 ///
 /// # Arguments
@@ -155,13 +162,14 @@ pub unsafe fn fn_8005e510(object: usize) -> u32 {
 /// # Confidence
 /// high - the offset and the mask are exact.
 pub unsafe fn fn_8005e520(object: usize) -> u32 {
-    platform::read_u16(object + 4) as u32 & 4
+    DAcPyKey::at(object).unk_4() as u32 & 4
 }
 
 /// Tests bit `0x1` of the halfword at `object + 0x06`.
 ///
 /// # Original
 /// - Ghidra: `FUN_8005E540` at `0x8005E540` (12 bytes)
+/// - Symbol: `dAcPyKey_c::triggerDown() const`
 /// - Evidence: `work/ghidra/main-gb/export/8005e540_FUN_8005e540.c`
 ///
 /// # Arguments
@@ -179,13 +187,14 @@ pub unsafe fn fn_8005e520(object: usize) -> u32 {
 /// # Confidence
 /// high - the offset and the mask are exact.
 pub unsafe fn fn_8005e540(object: usize) -> u32 {
-    platform::read_u16(object + 6) as u32 & 1
+    DAcPyKey::at(object).unk_6() as u32 & 1
 }
 
 /// Tests bit `0x8` of the halfword at `object + 0x06`.
 ///
 /// # Original
 /// - Ghidra: `FUN_8005E550` at `0x8005E550` (12 bytes)
+/// - Symbol: `dAcPyKey_c::triggerLeft() const`
 /// - Evidence: `work/ghidra/main-gb/export/8005e550_FUN_8005e550.c`
 ///
 /// # Arguments
@@ -203,7 +212,7 @@ pub unsafe fn fn_8005e540(object: usize) -> u32 {
 /// # Confidence
 /// high - the offset and the mask are exact.
 pub unsafe fn fn_8005e550(object: usize) -> u32 {
-    platform::read_u16(object + 6) as u32 & 8
+    DAcPyKey::at(object).unk_6() as u32 & 8
 }
 
 // ---------------------------------------------------------------------------
@@ -214,6 +223,7 @@ pub unsafe fn fn_8005e550(object: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005E460` at `0x8005E460` (32 bytes)
+/// - Symbol: `dAcPyKey_c::offStatus(unsigned short)`
 /// - Evidence: `work/ghidra/main-gb/export/8005e460_FUN_8005e460.c`
 ///
 /// # Arguments
@@ -233,7 +243,7 @@ pub unsafe fn fn_8005e550(object: usize) -> u32 {
 /// high - the offset, the mask complement and the shift are exact.
 pub unsafe fn fn_8005e460(object: usize, bit: u32) {
     let mask = !(1u32.checked_shl(bit).unwrap_or(0) as u16);
-    platform::write_u16(object + 0x12, platform::read_u16(object + 0x12) & mask);
+    DAcPyKey::at(object).set_unk_12(DAcPyKey::at(object).unk_12() & mask);
 }
 
 // ---------------------------------------------------------------------------
@@ -245,6 +255,7 @@ pub unsafe fn fn_8005e460(object: usize, bit: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005E480` at `0x8005E480` (32 bytes)
+/// - Symbol: `dAcPyKey_c::clearAllKey()`
 /// - Evidence: `work/ghidra/main-gb/export/8005e480_FUN_8005e480.c`
 ///
 /// # Arguments
@@ -263,12 +274,12 @@ pub unsafe fn fn_8005e460(object: usize, bit: u32) {
 /// high - every store is literal; the two byte stores appear in the export
 /// order `+0x18` then `+0x17`.
 pub unsafe fn fn_8005e480(object: usize) {
-    platform::write_u16(object + 4, 0);
-    platform::write_u16(object + 6, 0);
-    platform::write_u16(object + 0xC, 0);
-    platform::write_u16(object + 0xE, 0);
-    platform::write_u8(object + 0x18, 0);
-    platform::write_u8(object + 0x17, 0);
+    DAcPyKey::at(object).set_unk_4(0);
+    DAcPyKey::at(object).set_unk_6(0);
+    DAcPyKey::at(object).set_unk_c(0);
+    DAcPyKey::at(object).set_unk_e(0);
+    DAcPyKey::at(object).set_unk_18(0);
+    DAcPyKey::at(object).set_unk_17(0);
 }
 
 // ---------------------------------------------------------------------------
@@ -280,6 +291,7 @@ pub unsafe fn fn_8005e480(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005E4A0` at `0x8005E4A0` (28 bytes)
+/// - Symbol: `dAcPyKey_c::clearCrossKey()`
 /// - Evidence: `work/ghidra/main-gb/export/8005e4a0_FUN_8005e4a0.c`
 ///
 /// # Arguments
@@ -297,8 +309,8 @@ pub unsafe fn fn_8005e480(object: usize) {
 /// # Confidence
 /// high - both masks are literal.
 pub unsafe fn fn_8005e4a0(object: usize) {
-    platform::write_u16(object + 4, platform::read_u16(object + 4) & 0xFFF3);
-    platform::write_u16(object + 6, platform::read_u16(object + 6) & 0xFFF3);
+    DAcPyKey::at(object).set_unk_4(DAcPyKey::at(object).unk_4() & 0xFFF3);
+    DAcPyKey::at(object).set_unk_6(DAcPyKey::at(object).unk_6() & 0xFFF3);
 }
 
 // ---------------------------------------------------------------------------
@@ -309,6 +321,7 @@ pub unsafe fn fn_8005e4a0(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005E560` at `0x8005E560` (12 bytes)
+/// - Symbol: `dAcPyKey_c::triggerRight() const`
 /// - Evidence: `work/ghidra/main-gb/export/8005e560_FUN_8005e560.c`
 ///
 /// # Arguments
@@ -326,7 +339,7 @@ pub unsafe fn fn_8005e4a0(object: usize) {
 /// # Confidence
 /// high - the offset and mask are exact.
 pub unsafe fn fn_8005e560(object: usize) -> u32 {
-    platform::read_u16(object + 6) as u32 & 4
+    DAcPyKey::at(object).unk_6() as u32 & 4
 }
 
 // ---------------------------------------------------------------------------
@@ -337,6 +350,7 @@ pub unsafe fn fn_8005e560(object: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005E570` at `0x8005E570` (12 bytes)
+/// - Symbol: `dAcPyKey_c::triggerTwo() const`
 /// - Evidence: `work/ghidra/main-gb/export/8005e570_FUN_8005e570.c`
 ///
 /// # Arguments
@@ -354,7 +368,7 @@ pub unsafe fn fn_8005e560(object: usize) -> u32 {
 /// # Confidence
 /// high - the offset and mask are exact.
 pub unsafe fn fn_8005e570(object: usize) -> u32 {
-    platform::read_u16(object + 6) as u32 & 0x100
+    DAcPyKey::at(object).unk_6() as u32 & 0x100
 }
 
 // ---------------------------------------------------------------------------
@@ -365,6 +379,7 @@ pub unsafe fn fn_8005e570(object: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005E580` at `0x8005E580` (12 bytes)
+/// - Symbol: `dAcPyKey_c::buttonTwo() const`
 /// - Evidence: `work/ghidra/main-gb/export/8005e580_FUN_8005e580.c`
 ///
 /// # Arguments
@@ -382,7 +397,7 @@ pub unsafe fn fn_8005e570(object: usize) -> u32 {
 /// # Confidence
 /// high - the offset and mask are exact.
 pub unsafe fn fn_8005e580(object: usize) -> u32 {
-    platform::read_u16(object + 4) as u32 & 0x100
+    DAcPyKey::at(object).unk_4() as u32 & 0x100
 }
 
 // ---------------------------------------------------------------------------
@@ -393,6 +408,7 @@ pub unsafe fn fn_8005e580(object: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005E610` at `0x8005E610` (12 bytes)
+/// - Symbol: `dAcPyKey_c::buttonDush() const`
 /// - Evidence: `work/ghidra/main-gb/export/8005e610_FUN_8005e610.c`
 ///
 /// # Arguments
@@ -410,7 +426,7 @@ pub unsafe fn fn_8005e580(object: usize) -> u32 {
 /// # Confidence
 /// high - the offset and mask are exact.
 pub unsafe fn fn_8005e610(object: usize) -> u32 {
-    platform::read_u16(object + 4) as u32 & 0x200
+    DAcPyKey::at(object).unk_4() as u32 & 0x200
 }
 
 // ---------------------------------------------------------------------------
@@ -438,6 +454,8 @@ pub unsafe fn fn_8005e610(object: usize) -> u32 {
 /// # Confidence
 /// high - 4 bytes is exactly one `b` instruction, so the body is the tail call
 /// the export shows.
+///
+/// Symbol: `dAcPyKey_c::triggerJumpBase() const`
 pub unsafe fn fn_8005e6e0(object: usize) -> u32 {
     fn_8005e570(object)
 }
@@ -450,6 +468,7 @@ pub unsafe fn fn_8005e6e0(object: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005E6F0` at `0x8005E6F0` (72 bytes)
+/// - Symbol: `dAcPyKey_c::triggerJump()`
 /// - Evidence: `work/ghidra/main-gb/export/8005e6f0_FUN_8005e6f0.c`
 ///
 /// # Arguments
@@ -469,7 +488,7 @@ pub unsafe fn fn_8005e6e0(object: usize) -> u32 {
 pub unsafe fn fn_8005e6f0(object: usize) -> bool {
     let hit = fn_8005e6e0(object) != 0;
     if hit {
-        platform::write_u8(object + 0x19, 1);
+        DAcPyKey::at(object).set_unk_19(1);
     }
     hit
 }
@@ -483,6 +502,7 @@ pub unsafe fn fn_8005e6f0(object: usize) -> bool {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005E740` at `0x8005E740` (40 bytes)
+/// - Symbol: `dAcPyKey_c::buttonJump()`
 /// - Evidence: `work/ghidra/main-gb/export/8005e740_FUN_8005e740.c`
 ///
 /// # Arguments
@@ -501,7 +521,7 @@ pub unsafe fn fn_8005e6f0(object: usize) -> bool {
 /// medium - the two mask tests are exact; `0x8005E580` is shown without its
 /// argument, restored here as `object`.
 pub unsafe fn fn_8005e740(object: usize) -> u32 {
-    let flags = platform::read_u16(object + 0x12);
+    let flags = DAcPyKey::at(object).unk_12();
     if flags & 8 != 0 {
         return 1;
     }
@@ -535,6 +555,8 @@ pub unsafe fn fn_8005e740(object: usize) -> u32 {
 ///
 /// # Confidence
 /// high - one `b` instruction.
+///
+/// Symbol: `dAcPyKey_c::buttonYoshiJump() const`
 pub unsafe fn fn_8005e770(object: usize) -> u32 {
     fn_8005e580(object)
 }
@@ -547,6 +569,7 @@ pub unsafe fn fn_8005e770(object: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005E780` at `0x8005E780` (8 bytes)
+/// - Symbol: `dAcPyKey_c::triggerShakeJump() const`
 /// - Evidence: `work/ghidra/main-gb/export/8005e780_FUN_8005e780.c`
 ///
 /// # Arguments
@@ -564,7 +587,7 @@ pub unsafe fn fn_8005e770(object: usize) -> u32 {
 /// # Confidence
 /// high - single byte load.
 pub unsafe fn fn_8005e780(object: usize) -> u8 {
-    platform::read_u8(object + 0x17)
+    DAcPyKey::at(object).unk_17()
 }
 
 // ---------------------------------------------------------------------------
@@ -575,6 +598,7 @@ pub unsafe fn fn_8005e780(object: usize) -> u8 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005E790` at `0x8005E790` (16 bytes)
+/// - Symbol: `dAcPyKey_c::clearShakeJump()`
 /// - Evidence: `work/ghidra/main-gb/export/8005e790_FUN_8005e790.c`
 ///
 /// # Arguments
@@ -592,8 +616,8 @@ pub unsafe fn fn_8005e780(object: usize) -> u8 {
 /// # Confidence
 /// high - both stores are literal.
 pub unsafe fn fn_8005e790(object: usize) {
-    platform::write_u8(object + 0x17, 0);
-    platform::write_u8(object + 0x18, 0);
+    DAcPyKey::at(object).set_unk_17(0);
+    DAcPyKey::at(object).set_unk_18(0);
 }
 
 // ---------------------------------------------------------------------------
@@ -608,6 +632,7 @@ pub unsafe fn fn_8005e790(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005E7A0` at `0x8005E7A0` (132 bytes)
+/// - Symbol: `dAcPyKey_c::buttonWalk(int*) const`
 /// - Evidence: `work/ghidra/main-gb/export/8005e7a0_FUN_8005e7a0.c`
 ///
 /// # Arguments
@@ -666,6 +691,8 @@ pub unsafe fn fn_8005e7a0(object: usize, out: usize) -> u32 {
 ///
 /// # Confidence
 /// high - one `b` instruction.
+///
+/// Symbol: `dAcPyKey_c::buttonCrouch() const`
 pub unsafe fn fn_8005e830(object: usize) -> u32 {
     fn_8005e500(object)
 }
@@ -679,6 +706,7 @@ pub unsafe fn fn_8005e830(object: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005E840` at `0x8005E840` (68 bytes)
+/// - Symbol: `dAcPyKey_c::buttonHipAttack() const`
 /// - Evidence: `work/ghidra/main-gb/export/8005e840_FUN_8005e840.c`
 ///
 /// # Arguments
@@ -713,6 +741,7 @@ pub unsafe fn fn_8005e840(object: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005E890` at `0x8005E890` (24 bytes)
+/// - Symbol: `dAcPyKey_c::buttonDoor() const`
 /// - Evidence: `work/ghidra/main-gb/export/8005e890_FUN_8005e890.c`
 ///
 /// # Arguments
@@ -731,7 +760,7 @@ pub unsafe fn fn_8005e840(object: usize) -> u32 {
 /// medium - the `0xC` mask test is exact; `0x8005E4F0` is shown without its
 /// argument, restored here as `object`.
 pub unsafe fn fn_8005e890(object: usize) -> u32 {
-    if platform::read_u16(object + 4) & 0xC != 0 {
+    if DAcPyKey::at(object).unk_4() & 0xC != 0 {
         return 0;
     }
     fn_8005e4f0(object)
@@ -751,6 +780,7 @@ pub unsafe fn fn_8005e890(object: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005E8B0` at `0x8005E8B0` (92 bytes)
+/// - Symbol: `dAcPyKey_c::triggerJumpBuf(int)`
 /// - Evidence: `work/ghidra/main-gb/export/8005e8b0_FUN_8005e8b0.c`
 ///
 /// # Arguments
@@ -795,6 +825,7 @@ pub unsafe fn fn_8005e8b0(base: usize, count: i32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005E910` at `0x8005E910` (32 bytes)
+/// - Symbol: `dAcPyKey_c::onDemoButton(int)`
 /// - Evidence: `work/ghidra/main-gb/export/8005e910_FUN_8005e910.c`
 ///
 /// # Arguments
@@ -813,11 +844,11 @@ pub unsafe fn fn_8005e8b0(base: usize, count: i32) -> u32 {
 /// # Confidence
 /// high - guard, offset and OR are literal.
 pub unsafe fn fn_8005e910(object: usize, bits: u16) {
-    if platform::read_u16(object + 0x12) & 0x80 == 0 {
+    if DAcPyKey::at(object).unk_12() & 0x80 == 0 {
         return;
     }
-    let value = platform::read_u16(object + 0xC) | bits;
-    platform::write_u16(object + 0xC, value);
+    let value = DAcPyKey::at(object).unk_c() | bits;
+    DAcPyKey::at(object).set_unk_c(value);
 }
 
 // ---------------------------------------------------------------------------
@@ -829,6 +860,7 @@ pub unsafe fn fn_8005e910(object: usize, bits: u16) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005E930` at `0x8005E930` (36 bytes)
+/// - Symbol: `dAcPyKey_c::offDemoButton(int)`
 /// - Evidence: `work/ghidra/main-gb/export/8005e930_FUN_8005e930.c`
 ///
 /// # Arguments
@@ -847,11 +879,11 @@ pub unsafe fn fn_8005e910(object: usize, bits: u16) {
 /// # Confidence
 /// high - guard, offset and complement-mask are literal.
 pub unsafe fn fn_8005e930(object: usize, bits: u16) {
-    if platform::read_u16(object + 0x12) & 0x80 == 0 {
+    if DAcPyKey::at(object).unk_12() & 0x80 == 0 {
         return;
     }
-    let value = platform::read_u16(object + 0xC) & !bits;
-    platform::write_u16(object + 0xC, value);
+    let value = DAcPyKey::at(object).unk_c() & !bits;
+    DAcPyKey::at(object).set_unk_c(value);
 }
 
 // ---------------------------------------------------------------------------
@@ -863,6 +895,7 @@ pub unsafe fn fn_8005e930(object: usize, bits: u16) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005E960` at `0x8005E960` (32 bytes)
+/// - Symbol: `dAcPyKey_c::onDemoTrigger(int)`
 /// - Evidence: `work/ghidra/main-gb/export/8005e960_FUN_8005e960.c`
 ///
 /// # Arguments
@@ -881,11 +914,11 @@ pub unsafe fn fn_8005e930(object: usize, bits: u16) {
 /// # Confidence
 /// high - guard, offset and OR are literal.
 pub unsafe fn fn_8005e960(object: usize, bits: u16) {
-    if platform::read_u16(object + 0x12) & 0x80 == 0 {
+    if DAcPyKey::at(object).unk_12() & 0x80 == 0 {
         return;
     }
-    let value = platform::read_u16(object + 0xE) | bits;
-    platform::write_u16(object + 0xE, value);
+    let value = DAcPyKey::at(object).unk_e() | bits;
+    DAcPyKey::at(object).set_unk_e(value);
 }
 
 // ---------------------------------------------------------------------------
@@ -897,6 +930,7 @@ pub unsafe fn fn_8005e960(object: usize, bits: u16) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005E980` at `0x8005E980` (24 bytes)
+/// - Symbol: `dAcPyKey_c::onDemoShake()`
 /// - Evidence: `work/ghidra/main-gb/export/8005e980_FUN_8005e980.c`
 ///
 /// # Arguments
@@ -914,10 +948,10 @@ pub unsafe fn fn_8005e960(object: usize, bits: u16) {
 /// # Confidence
 /// high - guard, offset and constant are literal.
 pub unsafe fn fn_8005e980(object: usize) {
-    if platform::read_u16(object + 0x12) & 0x80 == 0 {
+    if DAcPyKey::at(object).unk_12() & 0x80 == 0 {
         return;
     }
-    platform::write_u16(object + 0x10, 1);
+    DAcPyKey::at(object).set_unk_10(1);
 }
 
 // ---------------------------------------------------------------------------
@@ -929,6 +963,7 @@ pub unsafe fn fn_8005e980(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005E2B0` at `0x8005E2B0` (80 bytes)
+/// - Symbol: `dAcPyKey_c::updateEnd()`
 /// - Evidence: `work/ghidra/main-gb/export/8005e2b0_FUN_8005e2b0.c`
 ///
 /// # Arguments
@@ -962,8 +997,8 @@ pub unsafe fn fn_8005e2b0(this: usize) {
 
     let frame_array = platform::read_u32(W22_FRAME_ARRAY_80429F50) as usize;
     let entry = platform::read_u32(frame_array + 4 + slot as usize * 4) as usize;
-    platform::write_u16(this + 4, platform::read_u32(entry + 0x14) as u16);
-    platform::write_u16(this + 6, platform::read_u32(entry + 0x1C) as u16);
+    DAcPyKey::at(this).set_unk_4(platform::read_u32(entry + 0x14) as u16);
+    DAcPyKey::at(this).set_unk_6(platform::read_u32(entry + 0x1C) as u16);
 }
 
 // ---------------------------------------------------------------------------
@@ -974,6 +1009,7 @@ pub unsafe fn fn_8005e2b0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005E300` at `0x8005E300` (168 bytes)
+/// - Symbol: `dAcPyKey_c::checkHipAttack()`
 /// - Evidence: `work/ghidra/main-gb/export/8005e300_FUN_8005e300.c`
 ///
 /// # Arguments
@@ -997,7 +1033,7 @@ pub unsafe fn fn_8005e2b0(this: usize) {
 /// callees with no argument, and the record is passed through in `r3` because
 /// each callee's own export declares `int param_1`.
 pub unsafe fn fn_8005e300(this: usize) -> u32 {
-    platform::write_u8(this + 0x15, 1);
+    DAcPyKey::at(this).set_unk_15(1);
 
     if platform::read_u8(this + W88_ARC_FLAG) == 0 {
         // Starting an arc: the `+0x06` bit 1 must be set before latching.
@@ -1027,6 +1063,7 @@ pub unsafe fn fn_8005e300(this: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005E3B0` at `0x8005E3B0` (164 bytes)
+/// - Symbol: `dAcPyKey_c::onStatus(unsigned short)`
 /// - Evidence: `work/ghidra/main-gb/export/8005e3b0_FUN_8005e3b0.c`
 ///
 /// # Arguments
@@ -1079,6 +1116,7 @@ pub unsafe fn fn_8005e3b0(this: usize, mode: i32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005E4E0` at `0x8005E4E0` (12 bytes)
+/// - Symbol: `dAcPyKey_c::triggerCross() const`
 /// - Evidence: `work/ghidra/main-gb/export/8005e4e0_FUN_8005e4e0.c`
 ///
 /// # Arguments
@@ -1096,7 +1134,7 @@ pub unsafe fn fn_8005e3b0(this: usize, mode: i32) {
 /// # Confidence
 /// high - the offset and the mask are the whole body.
 pub unsafe fn fn_8005e4e0(this: usize) -> u32 {
-    platform::read_u16(this + 6) as u32 & 0xF
+    DAcPyKey::at(this).unk_6() as u32 & 0xF
 }
 
 // ---------------------------------------------------------------------------
@@ -1108,6 +1146,7 @@ pub unsafe fn fn_8005e4e0(this: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005E590` at `0x8005E590` (56 bytes)
+/// - Symbol: `dAcPyKey_c::triggerOne() const`
 /// - Evidence: `work/ghidra/main-gb/export/8005e590_FUN_8005e590.c`
 ///
 /// # Arguments
@@ -1133,9 +1172,9 @@ pub unsafe fn fn_8005e590(this: usize) -> u32 {
     let entry = platform::read_u32(link) as usize;
 
     if platform::read_u32(entry + 8) == 1 {
-        platform::read_u16(this + 6) as u32 & 0x400
+        DAcPyKey::at(this).unk_6() as u32 & 0x400
     } else {
-        platform::read_u16(this + 6) as u32 & 0x200
+        DAcPyKey::at(this).unk_6() as u32 & 0x200
     }
 }
 
@@ -1148,6 +1187,7 @@ pub unsafe fn fn_8005e590(this: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005E5D0` at `0x8005E5D0` (56 bytes)
+/// - Symbol: `dAcPyKey_c::buttonOne() const`
 /// - Evidence: `work/ghidra/main-gb/export/8005e5d0_FUN_8005e5d0.c`
 ///
 /// # Arguments
@@ -1172,9 +1212,9 @@ pub unsafe fn fn_8005e5d0(this: usize) -> u32 {
     let entry = platform::read_u32(link) as usize;
 
     if platform::read_u32(entry + 8) == 1 {
-        platform::read_u16(this + 4) as u32 & 0x400
+        DAcPyKey::at(this).unk_4() as u32 & 0x400
     } else {
-        platform::read_u16(this + 4) as u32 & 0x200
+        DAcPyKey::at(this).unk_4() as u32 & 0x200
     }
 }
 
@@ -1187,6 +1227,7 @@ pub unsafe fn fn_8005e5d0(this: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005E630` at `0x8005E630` (72 bytes)
+/// - Symbol: `dAcPyKey_c::triggerEat()`
 /// - Evidence: `work/ghidra/main-gb/export/8005e630_FUN_8005e630.c`
 ///
 /// # Arguments
@@ -1220,6 +1261,7 @@ pub unsafe fn fn_8005e630(this: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005E690` at `0x8005E690` (72 bytes)
+/// - Symbol: `dAcPyKey_c::triggerFire()`
 /// - Evidence: `work/ghidra/main-gb/export/8005e690_FUN_8005e690.c`
 ///
 /// # Arguments
@@ -1258,6 +1300,7 @@ pub unsafe fn fn_8005e690(this: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005DFD0` at `0x8005DFD0` (32 bytes)
+/// - Symbol: `dAcPyKey_c::__ct()`
 /// - Evidence: `work/ghidra/main-gb/export/8005dfd0_FUN_8005dfd0.c`
 ///
 /// # Arguments
@@ -1291,6 +1334,7 @@ pub unsafe fn fn_8005dfd0(record: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005DFF0` at `0x8005DFF0` (64 bytes)
+/// - Symbol: `dAcPyKey_c::__dt()`
 /// - Evidence: `work/ghidra/main-gb/export/8005dff0_FUN_8005dff0.c`
 ///
 /// # Arguments
@@ -1324,6 +1368,7 @@ pub unsafe fn fn_8005dff0(value: u32, release: i32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005E030` at `0x8005E030` (12 bytes)
+/// - Symbol: `dAcPyKey_c::init()`
 /// - Evidence: `work/ghidra/main-gb/export/8005e030_FUN_8005e030.c`
 ///
 /// # Arguments
@@ -1370,6 +1415,8 @@ pub unsafe fn fn_8005e030(record: usize) {
 ///
 /// # Confidence
 /// high - the export names the target and reproduces the same two masks.
+///
+/// Symbol: `dAcPyKey_c::triggerAttack() const`
 pub unsafe fn fn_8005e620(this: usize) -> u32 {
     let frame_array = platform::read_u32(W22_FRAME_ARRAY_80429F50) as usize;
     let slot = platform::read_i32(this) as isize;
@@ -1377,9 +1424,9 @@ pub unsafe fn fn_8005e620(this: usize) -> u32 {
     let entry = platform::read_u32(link) as usize;
 
     if platform::read_u32(entry + 8) == 1 {
-        platform::read_u16(this + 6) as u32 & 0x400
+        DAcPyKey::at(this).unk_6() as u32 & 0x400
     } else {
-        platform::read_u16(this + 6) as u32 & 0x200
+        DAcPyKey::at(this).unk_6() as u32 & 0x200
     }
 }
 
@@ -1409,6 +1456,8 @@ pub unsafe fn fn_8005e620(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the export names the target and reproduces the same two masks.
+///
+/// Symbol: `dAcPyKey_c::buttonCarry() const`
 pub unsafe fn fn_8005e680(this: usize) -> u32 {
     let frame_array = platform::read_u32(W22_FRAME_ARRAY_80429F50) as usize;
     let slot = platform::read_i32(this) as isize;
@@ -1416,9 +1465,9 @@ pub unsafe fn fn_8005e680(this: usize) -> u32 {
     let entry = platform::read_u32(link) as usize;
 
     if platform::read_u32(entry + 8) == 1 {
-        platform::read_u16(this + 4) as u32 & 0x400
+        DAcPyKey::at(this).unk_4() as u32 & 0x400
     } else {
-        platform::read_u16(this + 4) as u32 & 0x200
+        DAcPyKey::at(this).unk_4() as u32 & 0x200
     }
 }
 
@@ -1442,6 +1491,7 @@ pub unsafe fn fn_8005e680(this: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005E040` at `0x8005E040` (624 bytes)
+/// - Symbol: `dAcPyKey_c::update()`
 /// - Evidence: `work/ghidra/main-gb/export/8005e040_FUN_8005e040.c`
 ///
 /// # Arguments

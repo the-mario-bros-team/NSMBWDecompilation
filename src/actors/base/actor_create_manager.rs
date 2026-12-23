@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActorCreateMng};
 use crate::game::player::*;
 
 
@@ -43,6 +44,8 @@ use crate::game::player::*;
 /// relations exactly. The `li r3,0` at `0x8006807C` is the shared false arm.
 /// No prologue; three `blr` exits at `0x80068080`, `0x80068088`,
 /// `0x80068090` (real body 40 bytes; 44 in `functions.tsv` with the pad).
+///
+/// Symbol: `dActorCreateMng_c::ScroolAreaInCheck(int, int, int, int, int, int)`
 pub unsafe fn fn_80068070(
     _context: u32,
     a: i32,
@@ -87,6 +90,8 @@ pub unsafe fn fn_80068070(
 /// # Confidence
 /// high - the single 4-byte branch is literal and the target is the
 /// immediately preceding predicate; there is no other code in the 4-byte body.
+///
+/// Symbol: `dActorCreateMng_c::ScroolAreaInLoopCheck(int, int, int, int, int, int)`
 pub unsafe fn fn_800680a0(
     context: u32,
     a: i32,
@@ -125,6 +130,8 @@ pub unsafe fn fn_800680a0(
 /// high - the three-instruction sequence is literal; `leading_zeros()` is the
 /// `cntlzw` and `>> 5` is the `rlwinm 27,5,31` mask. No prologue; `blr` at
 /// `0x8006831C` (real body 12 bytes; 16 in `functions.tsv` with the pad).
+///
+/// Symbol: `dActorCreateMng_c::GroupIdCheck(unsigned long)`
 pub unsafe fn fn_80068310(_context: u32, value: u32) -> u32 {
     (value >> 24).leading_zeros() >> 5
 }
@@ -148,6 +155,7 @@ pub unsafe fn fn_80068310(_context: u32, value: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80068620` at `0x80068620` (552 bytes)
+/// - Symbol: `dActorCreateMng_c::MapActorScroolCreateCheck()`
 /// - Evidence: `work/ghidra/main-gb/export/80068620_FUN_80068620.c`
 /// - observed: prologue at `0x80068620`, `blr` at `0x80068844`; the three
 ///   padding words at `0x80068848..0x8006884C` precede `0x80068850`, so the
@@ -178,7 +186,7 @@ pub unsafe fn fn_80068620(player: usize) {
     if platform::read_u32(W18_FLAGS_80429F80) & 1 != 0 {
         return;
     }
-    if platform::read_u8(player + 0xBCB) == 1 {
+    if DActorCreateMng::at(player).unk_bcb() == 1 {
         return;
     }
     let scene = platform::read_u32(W22_SCENE_80429E00) as usize;
@@ -201,7 +209,7 @@ pub unsafe fn fn_80068620(player: usize) {
         // observed 0x80068778: both direction bytes are the scene's (`r7`).
         let face_x = platform::read_u8(scene + 0x80);
         let (dir_x, pin_x) = if face_x == 0 {
-            (1, platform::read_i32(player + 0xBD8))
+            (1, DActorCreateMng::at(player).unk_bd8())
         } else if face_x == 2 {
             (-1, x_max)
         } else {
@@ -209,7 +217,7 @@ pub unsafe fn fn_80068620(player: usize) {
         };
         let face_y = platform::read_u8(scene + 0x81);
         let (dir_y, pin_y) = if face_y == 0 {
-            (1, platform::read_i32(player + 0xBD8))
+            (1, DActorCreateMng::at(player).unk_bd8())
         } else if face_y == 1 {
             (-1, y_max)
         } else {
@@ -217,8 +225,8 @@ pub unsafe fn fn_80068620(player: usize) {
         };
         last_x = pin_x;
         last_y = pin_y;
-        if platform::read_i32(player + 0xBD4) != pin_x
-            || platform::read_i32(player + 0xBD8) != pin_y
+        if DActorCreateMng::at(player).unk_bd4() != pin_x
+            || DActorCreateMng::at(player).unk_bd8() != pin_y
         {
             let block = crate::platform::GuestLocal::new( [pin_x, pin_y, x_min, x_max, y_min, y_max, dir_x, dir_y]);
             platform::call3(
@@ -234,8 +242,8 @@ pub unsafe fn fn_80068620(player: usize) {
         platform::call3(FN_80068850_E, player as u32, block.as_ptr() as u32, 0);
         *block = [x_max, y_max, x_min, x_max, y_min, y_max, -1, -1];
         platform::call3(FN_80068850_E, player as u32, block.as_ptr() as u32, 0);
-        platform::write_i32(player + 0xBCC, x0);
-        platform::write_i32(player + 0xBD0, y0);
+        DActorCreateMng::at(player).set_unk_bcc(x0);
+        DActorCreateMng::at(player).set_unk_bd0(y0);
         // observed: only [0], [1], [6] and [7] are re-stored at
         // 0x80068760..0x8006876C; [2..=5] keep the previous sweep's values.
         block[0] = x_max;
@@ -247,10 +255,10 @@ pub unsafe fn fn_80068620(player: usize) {
         last_y = y_min;
     }
 
-    platform::write_i32(player + 0xBCC, x0);
-    platform::write_i32(player + 0xBD0, y0);
-    platform::write_i32(player + 0xBD4, last_x);
-    platform::write_i32(player + 0xBD8, last_y);
+    DActorCreateMng::at(player).set_unk_bcc(x0);
+    DActorCreateMng::at(player).set_unk_bd0(y0);
+    DActorCreateMng::at(player).set_unk_bd4(last_x);
+    DActorCreateMng::at(player).set_unk_bd8(last_y);
 }
 
 // ---------------------------------------------------------------------------
@@ -261,6 +269,7 @@ pub unsafe fn fn_80068620(player: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80068BA0` at `0x80068BA0` (32 bytes)
+/// - Symbol: `dActorCreateMng_c::incZposCount()`
 /// - Evidence: `work/ghidra/main-gb/export/80068ba0_FUN_80068ba0.c`
 /// - observed: `lwz`/`addi`/`stw`/`cmpi ...,30`/`bclr 12,0`/`stw 0`/`bclr`
 ///   at `0x80068BA0..0x80068BBC`; the 32-byte size is the real extent.
@@ -298,6 +307,7 @@ pub unsafe fn fn_80068ba0(counter: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80068BC0` at `0x80068BC0` (100 bytes)
+/// - Symbol: `dActorCreateMng_c::addZposCount()`
 /// - Evidence: `work/ghidra/main-gb/export/80068bc0_FUN_80068bc0.c`
 /// - observed: prologue at `0x80068BC0`, `blr` at `0x80068C20`; the padding
 ///   words at `0x80068C24..0x80068C2C` precede `0x80068C30`, so the 100-byte
@@ -335,6 +345,7 @@ pub unsafe fn fn_80068bc0(counter: usize) -> f32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80068C30` at `0x80068C30` (32 bytes)
+/// - Symbol: `dActorCreateMng_c::incZposCount_layer2()`
 /// - Evidence: `work/ghidra/main-gb/export/80068c30_FUN_80068c30.c`
 /// - observed: the byte-for-byte twin of [`fn_80068ba0`] with `0x4(r3)`;
 ///   `blr` at `0x80068C4C`, next entry `0x80068C50`.
@@ -351,10 +362,10 @@ pub unsafe fn fn_80068bc0(counter: usize) -> f32 {
 /// # Confidence
 /// high - five instructions, no other effects.
 pub unsafe fn fn_80068c30(counter: usize) {
-    let value = platform::read_i32(counter + 0x04).wrapping_add(1);
-    platform::write_i32(counter + 0x04, value);
+    let value = DActorCreateMng::at(counter).unk_4().wrapping_add(1);
+    DActorCreateMng::at(counter).set_unk_4(value);
     if value >= 30 {
-        platform::write_i32(counter + 0x04, 0);
+        DActorCreateMng::at(counter).set_unk_4(0);
     }
 }
 
@@ -366,6 +377,7 @@ pub unsafe fn fn_80068c30(counter: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80068C50` at `0x80068C50` (100 bytes)
+/// - Symbol: `dActorCreateMng_c::addZposCount_layer2()`
 /// - Evidence: `work/ghidra/main-gb/export/80068c50_FUN_80068c50.c`
 /// - observed: prologue at `0x80068C50`, `blr` at `0x80068CB0`; padding at
 ///   `0x80068CB4..0x80068CBC` precedes `0x80068CC0`, so 100 bytes is exact.
@@ -389,7 +401,7 @@ pub unsafe fn fn_80068c30(counter: usize) {
 pub unsafe fn fn_80068c50(counter: usize) -> f32 {
     let base = platform::read_f32(F32_NEG2500_8042BBD0_E);
     let step = platform::read_f32(F32_16_8042BBC4_E);
-    let value = base + step * (platform::read_i32(counter + 0x04) as f32);
+    let value = base + step * (DActorCreateMng::at(counter).unk_4() as f32);
     fn_80068c30(counter);
     value
 }
@@ -402,6 +414,7 @@ pub unsafe fn fn_80068c50(counter: usize) -> f32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80068CC0` at `0x80068CC0` (32 bytes)
+/// - Symbol: `dActorCreateMng_c::incMapObjZposCount()`
 /// - Evidence: `work/ghidra/main-gb/export/80068cc0_FUN_80068cc0.c`
 /// - observed: the same five instructions with `0x8(r3)`; `blr` at
 ///   `0x80068CDC`, next entry `0x80068CE0`.
@@ -418,10 +431,10 @@ pub unsafe fn fn_80068c50(counter: usize) -> f32 {
 /// # Confidence
 /// high - five instructions, no other effects.
 pub unsafe fn fn_80068cc0(counter: usize) {
-    let value = platform::read_i32(counter + 0x08).wrapping_add(1);
-    platform::write_i32(counter + 0x08, value);
+    let value = DActorCreateMng::at(counter).unk_8().wrapping_add(1);
+    DActorCreateMng::at(counter).set_unk_8(value);
     if value >= 30 {
-        platform::write_i32(counter + 0x08, 0);
+        DActorCreateMng::at(counter).set_unk_8(0);
     }
 }
 
@@ -433,6 +446,7 @@ pub unsafe fn fn_80068cc0(counter: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80068CE0` at `0x80068CE0` (100 bytes)
+/// - Symbol: `dActorCreateMng_c::addMapObjZposCount()`
 /// - Evidence: `work/ghidra/main-gb/export/80068ce0_FUN_80068ce0.c`
 /// - observed: prologue at `0x80068CE0`, `blr` at `0x80068D40`; padding at
 ///   `0x80068D44..0x80068D4C` precedes `0x80068D50`, so 100 bytes is exact.
@@ -456,7 +470,7 @@ pub unsafe fn fn_80068cc0(counter: usize) {
 pub unsafe fn fn_80068ce0(counter: usize) -> f32 {
     let base = platform::read_f32(F32_400_8042BBD4_E);
     let step = platform::read_f32(F32_8_8042BBD8_E);
-    let value = base - step * (platform::read_i32(counter + 0x08) as f32);
+    let value = base - step * (DActorCreateMng::at(counter).unk_8() as f32);
     fn_80068cc0(counter);
     value
 }
@@ -472,6 +486,7 @@ pub unsafe fn fn_80068ce0(counter: usize) -> f32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80068D50` at `0x80068D50` (32 bytes)
+/// - Symbol: `dActorCreateMng_c::incMapObjZposCount_layer2()`
 /// - Evidence: `work/ghidra/main-gb/export/80068d50_FUN_80068d50.c`
 /// - observed: `lwz 0xc(r3)` / `addi` / `stw` / `cmpi ...,30` / `bclr` /
 ///   `stw 0` / `blr` at `0x80068D50..0x80068D6C`; 32 bytes is exact.
@@ -488,10 +503,10 @@ pub unsafe fn fn_80068ce0(counter: usize) -> f32 {
 /// # Confidence
 /// high - five instructions, no other effects.
 pub unsafe fn fn_80068d50(counter: usize) {
-    let value = platform::read_i32(counter + 0x0C).wrapping_add(1);
-    platform::write_i32(counter + 0x0C, value);
+    let value = ((DActorCreateMng::at(counter).unk_c()) as i32).wrapping_add(1);
+    DActorCreateMng::at(counter).set_unk_c(value as u32);
     if value >= 30 {
-        platform::write_i32(counter + 0x0C, 0);
+        DActorCreateMng::at(counter).set_unk_c(0);
     }
 }
 
@@ -514,6 +529,7 @@ pub unsafe fn fn_80068d50(counter: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80068d70` at `0x80068D70` (100 bytes)
+/// - Symbol: `dActorCreateMng_c::addMapObjZposCount_layer2()`
 /// - Evidence: `work/ghidra/main-gb/export/80068d70_FUN_80068d70.c`
 /// - observed: `bclr 20,0` at `0x80068DD0`, so the 100-byte `functions.tsv` size
 ///   is the real extent.
@@ -545,7 +561,7 @@ pub unsafe fn fn_80068d50(counter: usize) {
 /// `xoris` flips bit 31 and the subtracted double is `2^52 + 2^31`, so the word
 /// is read as **signed** (`counter as i32 as f32`), not as unsigned.
 pub unsafe fn fn_80068d70(this: usize) -> f32 {
-    let counter = platform::read_u32(this + 0x0C);
+    let counter = DActorCreateMng::at(this).unk_c();
     let step = platform::read_f32(F_8042BBD8_F);
     let base = platform::read_f32(F_8042BBDC_F);
     let leg = base - step * ((counter as i32) as f32);

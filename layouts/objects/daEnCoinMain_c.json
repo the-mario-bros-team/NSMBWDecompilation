@@ -1,0 +1,25 @@
+{
+  "name": "daEnCoinMain_c",
+  "base": "",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1832,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_728"
+    },
+    {
+      "offset": 1844,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_734"
+    },
+    {
+      "offset": 1866,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_74a"
+    }
+  ]
+}

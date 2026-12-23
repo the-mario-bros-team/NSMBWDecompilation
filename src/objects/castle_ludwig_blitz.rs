@@ -6,6 +6,9 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
+use crate::game::layouts::{DActor};
+use crate::game::layouts::{DaCastleLudwigBlitz};
 
 
 /// Constructs a `daLineTrain_c` train actor (`0x6F8` bytes).
@@ -43,37 +46,37 @@ pub unsafe fn fn_806ee630() -> usize {
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
         abi_call1!(0x8006_6FC0, actor);
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x807F_7D88));
+        platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(0x807F_7D88));
         abi_call1!(0x8006_9020, actor + 0x3D0);
-        platform::write_u32(actor + 0x3EC, 0);
+        DaCastleLudwigBlitz::at(actor).set_unk_3ec(0);
         // unknown: 0x80169CD0 initialises an embedded motion sub-object.
         abi_call1!(0x8016_9CD0, actor + 0x3F0);
-        platform::write_u32(actor + 0x430, 0);
-        platform::write_u32(actor + 0x434, 0x8032_95D8);
-        platform::write_u32(actor + 0x438, 0);
-        platform::write_u32(actor + 0x43C, 0);
+        DaCastleLudwigBlitz::at(actor).set_unk_430(0);
+        DaCastleLudwigBlitz::at(actor).set_unk_434(0x8032_95D8);
+        DaCastleLudwigBlitz::at(actor).set_unk_438(0);
+        DaCastleLudwigBlitz::at(actor).set_unk_43c(0);
         abi_call1!(0x8016_A5E0, actor + 0x440);
-        platform::write_u32(actor + 0x434, 0x8032_9578);
-        platform::write_u32(actor + 0x45C, 0);
-        platform::write_u32(actor + 0x460, 0);
+        DaCastleLudwigBlitz::at(actor).set_unk_434(0x8032_9578);
+        DaCastleLudwigBlitz::at(actor).set_unk_45c(0);
+        DaCastleLudwigBlitz::at(actor).set_unk_460(0);
         // unknown: 0x802D7AA0 initialises a fixed four-word sub-object.
-        abi_call1!(0x802D_7AA0, actor + 0x488);
-        platform::write_u32(actor + 0x488, 0x8032_9958);
-        platform::write_u32(actor + 0x59C, 0);
-        platform::write_u32(actor + 0x5A0, 0);
-        platform::write_u8(actor + 0x5A4, 0);
-        platform::write_u8(actor + 0x5A5, 0);
-        platform::write_u32(actor + 0x5A8, 0);
-        platform::write_u32(actor + 0x5AC, 0);
-        abi_call1!(0x802D_7AA0, actor + 0x5B0);
-        platform::write_u32(actor + 0x5B0, 0x8032_9958);
-        platform::write_u32(actor + 0x6C4, 0);
-        platform::write_u32(actor + 0x6C8, 0);
-        platform::write_u8(actor + 0x6CC, 0);
-        platform::write_u8(actor + 0x6CD, 0);
-        platform::write_u32(actor + 0x6D0, 0);
-        platform::write_u32(actor + 0x6D4, 0);
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x8080_E8B8));
+        abi_call1!(0x802D_7AA0, actor + DaCastleLudwigBlitz::OFFSET_UNK_488);
+        DaCastleLudwigBlitz::at(actor).set_unk_488(0x8032_9958);
+        DaCastleLudwigBlitz::at(actor).set_unk_59c(0);
+        DaCastleLudwigBlitz::at(actor).set_unk_5a0(0);
+        DaCastleLudwigBlitz::at(actor).set_unk_5a4(0);
+        DaCastleLudwigBlitz::at(actor).set_unk_5a5(0);
+        DaCastleLudwigBlitz::at(actor).set_unk_5a8(0);
+        DaCastleLudwigBlitz::at(actor).set_unk_5ac(0);
+        abi_call1!(0x802D_7AA0, actor + DaCastleLudwigBlitz::OFFSET_UNK_5B0);
+        DaCastleLudwigBlitz::at(actor).set_unk_5b0(0x8032_9958);
+        DaCastleLudwigBlitz::at(actor).set_unk_6c4(0);
+        DaCastleLudwigBlitz::at(actor).set_unk_6c8(0);
+        DaCastleLudwigBlitz::at(actor).set_unk_6cc(0);
+        DaCastleLudwigBlitz::at(actor).set_unk_6cd(0);
+        DaCastleLudwigBlitz::at(actor).set_unk_6d0(0);
+        DaCastleLudwigBlitz::at(actor).set_unk_6d4(0);
+        platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(0x8080_E8B8));
     }
     actor
 }
@@ -100,10 +103,10 @@ pub unsafe fn fn_806ee630() -> usize {
 /// # Confidence
 /// high - the three loads and three stores are literal.
 pub unsafe fn fn_806ee8d0(this: usize) {
-    let source = platform::read_u32(this + 0x6DC) as usize;
-    platform::write_u32(this + 0x468, platform::read_u32(source));
-    platform::write_u32(this + 0x46C, platform::read_u32(source + 4));
-    platform::write_u32(this + 0x470, platform::read_u32(source + 8));
+    let source = DaCastleLudwigBlitz::at(this).unk_6dc() as usize;
+    DaCastleLudwigBlitz::at(this).set_unk_468(platform::read_u32(source));
+    platform::write_u32(this + DaCastleLudwigBlitz::OFFSET_UNK_46C, platform::read_u32(source + 4));
+    platform::write_u32(this + DaCastleLudwigBlitz::OFFSET_UNK_470, platform::read_u32(source + 8));
 }
 
 /// Copies a 0x20-byte spawn/part record into the `+0x6D8` block.
@@ -139,14 +142,14 @@ pub unsafe fn fn_806ee8f0(this: usize, record: usize) {
     let sixth = platform::read_u16(record + 0x16);
     let seventh = platform::read_u32(record + 0x18);
 
-    platform::write_u32(this + 0x6D8, platform::read_u32(record));
-    platform::write_u8(this + 0x348, first as u8);
-    platform::write_u32(this + 0x6DC, second);
-    platform::write_u16(this + 0x6E0, third);
-    platform::write_u32(this + 0x6E4, fourth);
-    platform::write_u16(this + 0x6EA, fifth);
-    platform::write_u16(this + 0x6EC, sixth);
-    platform::write_u32(this + 0x6F0, seventh);
-    platform::write_u32(this + 0x16C, last);
-    platform::write_u32(this + 0x170, last);
+    DaCastleLudwigBlitz::at(this).set_unk_6d8(platform::read_u32(record));
+    DActor::at(this).set_facing(first as u8);
+    DaCastleLudwigBlitz::at(this).set_unk_6dc(second);
+    DaCastleLudwigBlitz::at(this).set_unk_6e0(third);
+    DaCastleLudwigBlitz::at(this).set_unk_6e4(fourth);
+    DaCastleLudwigBlitz::at(this).set_unk_6ea(fifth);
+    DaCastleLudwigBlitz::at(this).set_unk_6ec(sixth);
+    DaCastleLudwigBlitz::at(this).set_unk_6f0(seventh);
+    DaCastleLudwigBlitz::at(this).set_unk_16c(last);
+    DaCastleLudwigBlitz::at(this).set_unk_170(last);
 }

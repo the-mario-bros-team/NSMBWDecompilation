@@ -1,0 +1,55 @@
+{
+  "name": "daTagWind_c",
+  "base": "",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 916,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_394"
+    },
+    {
+      "offset": 920,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_398"
+    },
+    {
+      "offset": 924,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_39c"
+    },
+    {
+      "offset": 928,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_3a0"
+    },
+    {
+      "offset": 936,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_3a8"
+    },
+    {
+      "offset": 940,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_3ac"
+    },
+    {
+      "offset": 944,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_3b0"
+    },
+    {
+      "offset": 948,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_3b4"
+    }
+  ]
+}

@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{SFaderLayoutS};
 use crate::game::stage::*;
 
 
@@ -353,7 +354,7 @@ pub unsafe fn fn_800b0db0(state: i32) -> u32 {
     } else {
         if state == 5 {
             let layout = read_u32(W50_G_LAYOUT) as usize;
-            write_u8(layout + 0x1C1, 1);
+            SFaderLayoutS::at(layout as usize).set_unk_1c1(1);
         } else if state != 1 {
             if state == 2 {
                 return u32::from(platform::call1(0x8016_DAE0, read_u32(W50_G_HANDLE_0)) != 0);

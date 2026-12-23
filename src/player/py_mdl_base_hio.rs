@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DPyMdlBaseHIO};
 use crate::game::player::*;
 
 
@@ -17,6 +18,7 @@ use crate::game::player::*;
 ///
 /// # Original
 /// - Ghidra: `FUN_8005DBE0` at `0x8005DBE0` (64 bytes)
+/// - Symbol: `dPyMdlBase_HIO_c::__dt()`
 /// - Evidence: `work/ghidra/main-gb/export/8005dbe0_FUN_8005dbe0.c`
 ///
 /// # Arguments
@@ -53,6 +55,7 @@ pub unsafe fn fn_8005dbe0(this: usize, destroy: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005DC40` at `0x8005DC40` (60 bytes)
+/// - Symbol: `dPyMdlBase_HIO_c::getValue(dPyModelData_s, unsigned char)`
 /// - Evidence: `work/ghidra/main-gb/export/8005dc40_FUN_8005dc40.c`
 ///
 /// # Arguments
@@ -90,6 +93,7 @@ pub unsafe fn fn_8005dc40(context: usize, values: usize, index: i32) -> f32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005DC20` at `0x8005DC20` (20 bytes)
+/// - Symbol: `dPyMdlBase_HIO_c::changeHioType(unsigned char)`
 /// - Evidence: `work/ghidra/main-gb/export/8005dc20_FUN_8005dc20.c`
 ///
 /// # Arguments
@@ -126,6 +130,7 @@ pub unsafe fn fn_8005dc20(_unused: u32, index: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005DB00` at `0x8005DB00` (220 bytes)
+/// - Symbol: `dPyMdlBase_HIO_c::__ct()`
 /// - Evidence: `work/ghidra/main-gb/export/8005db00_FUN_8005db00.c`
 ///
 /// # Arguments
@@ -155,16 +160,16 @@ pub unsafe fn fn_8005db00(this: usize) -> usize {
     fn_8005dea0((this + 0x940) as u32);
 
     platform::write_u8(this, 1);
-    platform::write_u8(this + 1, 1);
-    write_f32(this + 0x04, W98_SEED_MINUS_ONE_8042BA48);
-    write_f32(this + 0x08, W98_SEED_ONE_8042BA4C);
-    write_f32(this + 0x0C, W98_SEED_ONE_8042BA4C);
-    write_f32(this + 0x10, W98_SEED_ONE_8042BA4C);
-    write_f32(this + 0x14, W98_SEED_RATIO_8042BA50);
-    write_f32(this + 0x18, W98_SEED_ONE_8042BA4C);
-    write_f32(this + 0x1C, W98_SEED_ONE_8042BA4C);
-    write_f32(this + 0x20, W98_SEED_ONE_8042BA4C);
-    platform::write_u8(this + 0x24, 0xFF);
+    DPyMdlBaseHIO::at(this).set_unk_1(1);
+    DPyMdlBaseHIO::at(this).set_unk_4(W98_SEED_MINUS_ONE_8042BA48);
+    DPyMdlBaseHIO::at(this).set_unk_8(W98_SEED_ONE_8042BA4C);
+    DPyMdlBaseHIO::at(this).set_unk_c(W98_SEED_ONE_8042BA4C);
+    DPyMdlBaseHIO::at(this).set_unk_10(W98_SEED_ONE_8042BA4C);
+    DPyMdlBaseHIO::at(this).set_unk_14(W98_SEED_RATIO_8042BA50);
+    DPyMdlBaseHIO::at(this).set_unk_18(W98_SEED_ONE_8042BA4C);
+    DPyMdlBaseHIO::at(this).set_unk_1c(W98_SEED_ONE_8042BA4C);
+    DPyMdlBaseHIO::at(this).set_unk_20(W98_SEED_ONE_8042BA4C);
+    DPyMdlBaseHIO::at(this).set_unk_24(0xFF);
 
     fn_8005dd30(this + 0x28);
     let mut index = 0usize;

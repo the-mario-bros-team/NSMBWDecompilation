@@ -1,0 +1,24 @@
+{
+  "name": "daWarpCannon_part",
+  "fields": [
+    {
+      "offset": 1692,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_69c"
+    },
+    {
+      "offset": 1696,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_6a0"
+    },
+    {
+      "offset": 1698,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_6a2"
+    }
+  ],
+  "note": "Record reached through a pointer in src/objects/pipes/warp_cannon.rs."
+}

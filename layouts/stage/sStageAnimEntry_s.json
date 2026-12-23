@@ -1,0 +1,63 @@
+{
+  "name": "sStageAnimEntry_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_0",
+      "evidence": "accessed as u32 in bg_tex_mng.rs"
+    },
+    {
+      "offset": 4,
+      "size": 2,
+      "type": "u16",
+      "name": "id",
+      "evidence": "signed halfword passed to the texture apply call"
+    },
+    {
+      "offset": 6,
+      "size": 1,
+      "type": "u8",
+      "name": "frame_index",
+      "evidence": "stage_anim_entry_step indexes the frames table with it"
+    },
+    {
+      "offset": 7,
+      "size": 1,
+      "type": "u8",
+      "name": "value_b",
+      "evidence": "returned by stage_anim_entry_step and copied to 0x6 later"
+    },
+    {
+      "offset": 8,
+      "size": 1,
+      "type": "u8",
+      "name": "frame_counter",
+      "evidence": "incremented each step; compared with the frame count"
+    },
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "u32",
+      "name": "word_c",
+      "evidence": "passed to the apply call from stage_tex_anim_apply_entry"
+    },
+    {
+      "offset": 16,
+      "size": 4,
+      "type": "u32",
+      "name": "frames",
+      "evidence": "pointer to the byte frame-count table"
+    },
+    {
+      "offset": 20,
+      "size": 1,
+      "type": "u8",
+      "name": "paused",
+      "evidence": "byte flag; step returns early when zero"
+    }
+  ]
+}

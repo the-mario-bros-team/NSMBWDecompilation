@@ -1,0 +1,24 @@
+{
+  "name": "daFloorDokanEight_record",
+  "fields": [
+    {
+      "offset": 128,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_80"
+    },
+    {
+      "offset": 130,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_82"
+    },
+    {
+      "offset": 132,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_84"
+    }
+  ],
+  "note": "Record reached through a pointer in src/objects/pipes/floor_dokan_eight.rs."
+}

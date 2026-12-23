@@ -1,0 +1,14 @@
+{
+  "name": "daLiftHurikoCenter_c",
+  "base": "dActor_c",
+  "size": 1016,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 944,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3b0"
+    }
+  ]
+}

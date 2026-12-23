@@ -1,0 +1,11 @@
+{
+  "name": "daBossKoopaBGEffect_c",
+  "base": "dActorState_c",
+  "size": null,
+  "vptr": 96,
+  "fields": [
+    {"offset":976,"size":null,"type":"object","name":"allocator","note":"passed to dHeapAllocator_c::createFrmHeap, dHeapAllocator_c::adjustFrmHeap, dHeapAllocator_c::__ct"},
+    {"offset":1004,"size":4,"type":"u32","name":"res_file","note":"passed to nw4r::g3d::ResFile::GetResMdl"},
+    {"offset":1008,"size":null,"type":"object","name":"model","note":"passed to m3d::smdl_c::create, m3d::smdl_c::__ct, m3d::scnLeaf_c::setLocalMtx"}
+  ]
+}

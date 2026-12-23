@@ -1,0 +1,55 @@
+{
+  "name": "daObjSparks_c",
+  "base": "dActor_c",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1316,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_524"
+    },
+    {
+      "offset": 1336,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_538"
+    },
+    {
+      "offset": 1344,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_540"
+    },
+    {
+      "offset": 1348,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_544"
+    },
+    {
+      "offset": 4856,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_12f8"
+    },
+    {
+      "offset": 4860,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_12fc"
+    },
+    {
+      "offset": 4864,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1300"
+    },
+    {
+      "offset": 4868,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1304"
+    }
+  ]
+}

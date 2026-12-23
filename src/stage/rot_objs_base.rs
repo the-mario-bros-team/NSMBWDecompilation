@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActor, DBaseActor, DaRotObjsBase, FBase, SFStateVirtualID};
 use crate::game::player::*;
 
 
@@ -112,7 +113,7 @@ pub unsafe fn fn_80062320(tag: u32) -> usize {
         if object == 0 {
             return 0;
         }
-        if tag == platform::read_u8(object as usize + 0x39C) as u32 {
+        if tag == DaRotObjsBase::at(object as usize).unk_39c() as u32 {
             return object as usize;
         }
     }
@@ -151,7 +152,7 @@ pub unsafe fn fn_80062380(tag: u32) -> usize {
         if object == 0 {
             return 0;
         }
-        if tag == platform::read_u8(object as usize + 0x3E2) as u32 {
+        if tag == DaRotObjsBase::at(object as usize).unk_3e2() as u32 {
             return object as usize;
         }
     }
@@ -224,12 +225,15 @@ pub unsafe fn fn_800623e0(tag: u32) -> usize {
 /// words (`param_2[0x2b]`, `param_2[0x2c]`), which is only its `f32`/`u32`
 /// typing choice.
 pub unsafe fn fn_80062420(this: usize, source: usize) {
-    let offset_x = read_f32(this + 0xAC) - read_f32(source + 0xAC);
-    let offset_y = read_f32(this + 0xB0) - read_f32(source + 0xB0);
-    let id = platform::read_u32(source);
-    write_f32(this + 0x3D0, offset_x);
-    write_f32(this + 0x3D4, offset_y);
-    platform::write_u32(this + 0x3D8, id);
+    let base_actor_view = DBaseActor::at(source);
+    let base_actor = DBaseActor::at(this);
+    let rot_objs_base = DaRotObjsBase::at(this);
+    let offset_x = base_actor.pos().x() - base_actor_view.pos().x();
+    let offset_y = base_actor.pos().y() - base_actor_view.pos().y();
+    let id = FBase::at(source).id();
+    rot_objs_base.set_unk_3d0(offset_x);
+    rot_objs_base.set_unk_3d4(offset_y);
+    rot_objs_base.set_unk_3d8(id);
 }
 
 // ---------------------------------------------------------------------------
@@ -271,8 +275,11 @@ pub unsafe fn fn_80062420(this: usize, source: usize) {
 /// `1/256` factor is the `lfs` from `r2 - 0x75C8`, whose word in the image is
 /// `0x3B800000`.
 pub unsafe fn fn_80062450(this: usize, source: usize) {
-    let angle = (platform::read_u16(source + 0x104) as i16).wrapping_add(0x4000);
-    platform::write_u16(this + 0x104, angle as u16);
+    let base_actor_view = DBaseActor::at(source);
+    let rot_objs_base = DaRotObjsBase::at(this);
+    let base_actor = DBaseActor::at(this);
+    let angle = ((base_actor_view.angle().z() as u16) as i16).wrapping_add(0x4000);
+    platform::write_u16(this + DBaseActor::OFFSET_ANGLE + 4, angle as u16);
 
     let unit = platform::read_f32(F32_ANGLE_UNIT_8042BAB8_E);
     // `sth` then `psq_l ..,1,3`: the angle is widened unsigned.
@@ -280,13 +287,13 @@ pub unsafe fn fn_80062450(this: usize, source: usize) {
     let cosine = call_f64_E(FN_COS_80237C40_E, theta as f64) as f32;
     let sine = call_f64_E(FN_SIN_80237BD0_E, theta as f64) as f32;
 
-    let offset_x = read_f32(this + 0x3D0);
-    let offset_y = read_f32(this + 0x3D4);
-    let source_x = read_f32(source + 0xAC);
-    let source_y = read_f32(source + 0xB0);
+    let offset_x = rot_objs_base.unk_3d0();
+    let offset_y = rot_objs_base.unk_3d4();
+    let source_x = base_actor_view.pos().x();
+    let source_y = base_actor_view.pos().y();
 
-    write_f32(this + 0xAC, source_x + (offset_x * cosine - offset_y * sine));
-    write_f32(this + 0xB0, source_y + (offset_x * sine + offset_y * cosine));
+    base_actor.pos().set_x(source_x + (offset_x * cosine - offset_y * sine));
+    base_actor.pos().set_y(source_y + (offset_x * sine + offset_y * cosine));
 }
 
 // ---------------------------------------------------------------------------
@@ -325,7 +332,7 @@ pub unsafe fn fn_80062520(this: usize, tag: u32) -> usize {
     if source != 0 {
         fn_80062420(this, source);
         crate::platform::in_frame(0x8006_2450, || fn_80062450(this, source));
-        call_interface_slot(this + 0x394, 0x18, S_INTERFACE_ARG_80355D8C_E as u32);
+        call_interface_slot(this + DaRotObjsBase::OFFSET_UNK_394, 0x18, S_INTERFACE_ARG_80355D8C_E as u32);
     }
     source
 }
@@ -357,7 +364,7 @@ pub unsafe fn fn_80062520(this: usize, tag: u32) -> usize {
 /// high - one `lwz` of `+0x3D8`, one lookup, one guarded tail call; the return
 /// value is the callee's `r3`, which Ghidra already types as the result.
 pub unsafe fn fn_800625a0(this: usize) -> usize {
-    let source = platform::call1(FN_80162D00_E, platform::read_u32(this + 0x3D8)) as usize;
+    let source = platform::call1(FN_80162D00_E, DaRotObjsBase::at(this).unk_3d8()) as usize;
     if source != 0 {
         crate::platform::in_frame(0x8006_2450, || fn_80062450(this, source));
     }
@@ -405,18 +412,19 @@ pub unsafe fn fn_800625a0(this: usize) -> usize {
 /// high - the gate, the two stores and the fallback call are all explicit in
 /// the instruction stream (`bcctr` on `+0xE0`, `stb` of `params & 0xFF`).
 pub unsafe fn fn_80062610(this: usize) -> u32 {
-    let vtable = platform::read_u32(this + 0x60) as usize;
+    let rot_objs_base = DaRotObjsBase::at(this);
+    let vtable = platform::read_u32(this + DActor::OFFSET_VPTR) as usize;
     let gate = platform::read_u32(vtable + 0xE0) as usize;
     if platform::call1(gate, this as u32) == 0 {
         return 0;
     }
 
-    let params = platform::read_u32(this + 4);
-    platform::write_u32(this + 0x3D8, 0);
-    platform::write_u8(this + 0x3E8, params as u8);
+    let params = FBase::at(this).params();
+    rot_objs_base.set_unk_3d8(0);
+    rot_objs_base.set_unk_3e8(params as u8);
 
     if platform::call2(FN_80062520_F, this as u32, params & 0xFF) == 0 {
-        let context = this + 0x394;
+        let context = this + DaRotObjsBase::OFFSET_UNK_394;
         let context_vtable = platform::read_u32(context) as usize;
         let bind = platform::read_u32(context_vtable + 0x18) as usize;
         platform::call2(bind, context as u32, DAT_80355D4C_F as u32);
@@ -533,7 +541,7 @@ pub unsafe fn fn_80062d00(this: usize) -> usize {
     let mut probe = 0;
     // observed: five unrolled probes, each advancing to the child it tested.
     while probe < 5 {
-        let child = platform::read_u32(node + 0x30) as usize;
+        let child = SFStateVirtualID::at(node as usize).unk_30() as usize;
         let vtable = platform::read_u32(child) as usize;
         let method = platform::read_u32(vtable + 0xC) as usize;
         if platform::call1(method, child as u32) != 0 {

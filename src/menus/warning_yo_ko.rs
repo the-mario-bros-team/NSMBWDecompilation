@@ -6,6 +6,8 @@
 #![allow(unused_imports)]
 
 use crate::ui::hud::*;
+use crate::game::layouts::{DWarningYoKo};
+use crate::game::layouts::LytPane;
 
 
 /// Constructs the `extensionControllerYokomochi` warning scene.
@@ -36,27 +38,28 @@ use crate::ui::hud::*;
 /// medium - every store and call is observed; the vtable identities are
 /// unknown and named by address.
 pub unsafe fn fn_8001a6b0(this: usize) -> usize {
+    let warning = DWarningYoKo::at(this);
     platform::write_u32(this, VT_YOKO_SCENE);
     platform::call1(FN_800C8950, p32(this + 4));
 
-    platform::write_u32(this + 0x19C, VT_YOKO_MEMBER_19C_FIRST);
-    platform::write_u32(this + 0x1A0, VT_SHARED_MEMBER_1A4);
-    platform::write_u32(this + 0x1A4, VT_YOKO_MEMBER_A4);
-    platform::write_u32(this + 0x1A8, VT_YOKO_MEMBER_A8);
-    platform::write_u32(this + 0x1AC, p32(this));
-    platform::write_u32(this + 0x1B0, 0);
+    platform::write_u32(warning.state_mgr_addr() as usize, VT_YOKO_MEMBER_19C_FIRST);
+    platform::write_u32(this + DWarningYoKo::OFFSET_STATE_MGR + 0x4, VT_SHARED_MEMBER_1A4);
+    platform::write_u32(this + DWarningYoKo::OFFSET_STATE_MGR + 0x8, VT_YOKO_MEMBER_A4);
+    platform::write_u32(this + DWarningYoKo::OFFSET_STATE_MGR + 0xC, VT_YOKO_MEMBER_A8);
+    platform::write_u32(this + DWarningYoKo::OFFSET_STATE_MGR + 0x10, p32(this));
+    platform::write_u32(this + DWarningYoKo::OFFSET_STATE_MGR + 0x14, 0);
 
     call4(
         FN_8015FC90,
-        p32(this + 0x1B4),
-        p32(this + 0x1A0),
-        p32(this + 0x1A4),
+        p32(this + DWarningYoKo::OFFSET_STATE_MGR + 0x18),
+        p32(this + DWarningYoKo::OFFSET_STATE_MGR + 0x4),
+        p32(this + DWarningYoKo::OFFSET_STATE_MGR + 0x8),
         p32(STATE_YOKO_START),
     );
 
-    platform::write_u8(this + 0x1E4, 0);
-    platform::write_u32(this + 0x19C, VT_YOKO_MEMBER_19C);
-    platform::write_u32(this + 0x1E8, 0);
+    warning.set_unk_1e4(0);
+    platform::write_u32(warning.state_mgr_addr() as usize, VT_YOKO_MEMBER_19C);
+    warning.set_unk_1e8(0);
 
     this
 }
@@ -146,8 +149,8 @@ pub unsafe fn fn_8001a7a0(this: usize, flag: i32) -> usize {
 /// high - both guards and all three calls are literal.
 pub unsafe fn fn_8001a8b0(this: usize, flag: i32) -> usize {
     if this != 0 {
-        if this != 0xFFFF_FE64 && this + 0x1B4 != 0 {
-            platform::call2(FN_8015F9F0, p32(this + 0x1B4), 0);
+        if this != 0xFFFF_FE64 && this + DWarningYoKo::OFFSET_STATE_MGR + 0x18 != 0 {
+            platform::call2(FN_8015F9F0, p32(this + DWarningYoKo::OFFSET_STATE_MGR + 0x18), 0);
         }
         platform::call2(FN_800C89A0, p32(this + 4), 0xFFFF_FFFF);
         if flag > 0 {
@@ -185,7 +188,8 @@ pub unsafe fn fn_8001a8b0(this: usize, flag: i32) -> usize {
 /// medium - the flow and every call argument are observed; the string
 /// constants are truncated in the export and used by address.
 pub unsafe fn fn_8001a930(this: usize) -> u32 {
-    if platform::read_u8(this + 0x1E4) != 0 {
+    let warning = DWarningYoKo::at(this);
+    if warning.unk_1e4() != 0 {
         return 1;
     }
 
@@ -211,10 +215,10 @@ pub unsafe fn fn_8001a930(this: usize) -> u32 {
     );
 
     let animation = platform::call1(FN_80007220, p32(this + 4));
-    platform::write_u32(this + 0x1D8, animation);
+    warning.set_unk_1d8(animation);
 
     let player = platform::call2(THUNK_80007320, p32(this + 4), p32(S_YOKO_T_PLAYER));
-    platform::write_u32(this + 0x1DC, player);
+    warning.set_unk_1dc(player);
 
     call5(
         FN_800C8F20,
@@ -239,12 +243,12 @@ pub unsafe fn fn_8001a930(this: usize) -> u32 {
     platform::call1(detach, p32(this + 4));
     platform::call1(FN_800C9500, p32(this + 4));
 
-    platform::write_u8(this + 0x10, 0x97);
-    let pane = platform::read_u32(this + 0x1D8) as usize;
-    platform::write_u8(pane + 0xBB, platform::read_u8(pane + 0xBB) & 0xFE);
-    platform::write_u8(this + 0x1E5, 0);
-    platform::write_u8(this + 0x1E7, 0);
-    platform::write_u8(this + 0x1E4, 1);
+    platform::write_u8(this + DWarningYoKo::OFFSET_LAYOUT + 0xC, 0x97);
+    let pane = warning.unk_1d8() as usize;
+    LytPane::at(pane as usize).set_flags_bb(LytPane::at(pane as usize).flags_bb() & 0xFE);
+    warning.set_unk_1e5(0);
+    warning.set_unk_1e7(0);
+    warning.set_unk_1e4(1);
 
     1
 }
@@ -272,15 +276,16 @@ pub unsafe fn fn_8001a930(this: usize) -> u32 {
 /// medium - the dropped first operand is reconstructed from `r3` and the twin
 /// body; the other calls are literal.
 pub unsafe fn fn_8001aa90(this: usize) {
-    if platform::read_u8(this + 0x1E5) != 0 {
-        let scene_vtable = platform::read_u32(this + 0x19C) as usize;
+    let warning = DWarningYoKo::at(this);
+    if warning.unk_1e5() != 0 {
+        let scene_vtable = platform::read_u32(warning.state_mgr_addr() as usize) as usize;
         let detach_scene = platform::read_u32(scene_vtable + 0x10) as usize;
         // observed: `lwzu r12,0x19c(r3)`: r3 = this + 0x19C at the `bctrl`.
-        platform::call1(detach_scene, p32(this + 0x19C));
+        platform::call1(detach_scene, p32(this + DWarningYoKo::OFFSET_STATE_MGR));
 
         platform::call1(FN_800C9560, p32(this + 4));
 
-        let pane_vtable = platform::read_u32(this + 0x0C) as usize;
+        let pane_vtable = warning.layout().sub_vtable() as usize;
         let detach_pane = platform::read_u32(pane_vtable + 0x10) as usize;
         platform::call1(detach_pane, p32(this + 4));
     }
@@ -308,7 +313,8 @@ pub unsafe fn fn_8001aa90(this: usize) {
 /// # Confidence
 /// high - the guard, thunk and operand are literal.
 pub unsafe fn fn_8001ab00(this: usize) {
-    if platform::read_u8(this + 0x1E5) == 0 {
+    let warning = DWarningYoKo::at(this);
+    if warning.unk_1e5() == 0 {
         return;
     }
     platform::call1(THUNK_80163850, p32(this + 4));
@@ -337,19 +343,20 @@ pub unsafe fn fn_8001ab00(this: usize) {
 /// # Confidence
 /// high - the call order and all operands are literal.
 pub unsafe fn fn_8001ab50(this: usize) {
+    let warning = DWarningYoKo::at(this);
     let frame = call0_r(FN_800CDC60);
     call5(
         FN_800C9A60,
-        platform::read_u32(this + 0x1DC),
+        warning.unk_1dc(),
         frame,
         0x68,
-        platform::read_i32(this + 0x1E8) as u32 + 4,
+        (warning.unk_1e8() as i32) as u32 + 4,
         0,
     );
     let notify = vtable_method(this, 0x19C, 0x18);
     // observed 0x8001AB98: the open notification passes the open state
     // descriptor itself (`&DAT_80352538`), not the `-0x10` event object.
-    platform::call2(notify, p32(this + 0x19C), p32(STATE_YOKO_OPEN));
+    platform::call2(notify, p32(this + DWarningYoKo::OFFSET_STATE_MGR), p32(STATE_YOKO_OPEN));
 }
 
 /// Notifies the member object when the Yokomochi open animation ends.
@@ -374,7 +381,7 @@ pub unsafe fn fn_8001ac10(this: usize) {
     let finished = platform::call2(FN_800C9610, p32(this + 4), 0xFFFF_FFFF);
     if finished == 0 {
         let notify = vtable_method(this, 0x19C, 0x18);
-        platform::call2(notify, p32(this + 0x19C), p32(EVENT_YOKO_OPEN_DONE));
+        platform::call2(notify, p32(this + DWarningYoKo::OFFSET_STATE_MGR), p32(EVENT_YOKO_OPEN_DONE));
     }
 }
 
@@ -400,7 +407,7 @@ pub unsafe fn fn_8001ad00(this: usize) {
     let finished = platform::call2(FN_800C9610, p32(this + 4), 0xFFFF_FFFF);
     if finished == 0 {
         let notify = vtable_method(this, 0x19C, 0x18);
-        platform::call2(notify, p32(this + 0x19C), p32(EVENT_YOKO_EXIT_DONE));
+        platform::call2(notify, p32(this + DWarningYoKo::OFFSET_STATE_MGR), p32(EVENT_YOKO_EXIT_DONE));
     }
 }
 
@@ -423,9 +430,10 @@ pub unsafe fn fn_8001ad00(this: usize) {
 /// # Confidence
 /// high - one word store and two literal byte stores.
 pub unsafe fn fn_8001ad70(this: usize, value: u32) {
-    platform::write_u32(this + 0x1E8, value);
-    platform::write_u8(this + 0x1E5, 1);
-    platform::write_u8(this + 0x1E6, 1);
+    let warning = DWarningYoKo::at(this);
+    warning.set_unk_1e8(value);
+    warning.set_unk_1e5(1);
+    warning.set_unk_1e6(1);
 }
 
 /// Sets the Yokomochi start markers.
@@ -446,8 +454,9 @@ pub unsafe fn fn_8001ad70(this: usize, value: u32) {
 /// # Confidence
 /// high - two literal byte stores.
 pub unsafe fn fn_8001ad90(this: usize) {
-    platform::write_u8(this + 0x1E6, 1);
-    platform::write_u8(this + 0x1E7, 1);
+    let warning = DWarningYoKo::at(this);
+    warning.set_unk_1e6(1);
+    warning.set_unk_1e7(1);
 }
 
 /// Attaches an object to the Yokomochi scene when it accepts the binding.

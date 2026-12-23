@@ -1,0 +1,75 @@
+{
+  "name": "daLiftRemoconMain_c",
+  "base": "dActorState_c",
+  "size": 1108,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 976,
+      "size": 4,
+      "type": "dRide_ctr_c",
+      "name": "ride_ctr",
+      "note": "destroyed by 0x800DAE00 in the destructor"
+    },
+    {
+      "offset": 992,
+      "size": 4,
+      "type": "u32",
+      "name": "rider_list_head",
+      "note": "list walked by rideCheck: node +4 actor, +0xC next"
+    },
+    {
+      "offset": 1050,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_41a",
+      "note": "written by daRemoconBalance_c at init from the byte at 0x80429D28"
+    },
+    {
+      "offset": 1072,
+      "size": 1,
+      "type": "i8",
+      "name": "rider_slot",
+      "note": "player slot, -1 for none"
+    },
+    {
+      "offset": 1076,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_434"
+    },
+    {
+      "offset": 1080,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_438"
+    },
+    {
+      "offset": 1084,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_43c"
+    },
+    {
+      "offset": 1088,
+      "size": 1,
+      "type": "u8",
+      "name": "ride_mask",
+      "note": "presence bits of player slots 0..3"
+    },
+    {
+      "offset": 1090,
+      "size": 8,
+      "type": "u8[8]",
+      "name": "ride_entries",
+      "note": "player ids in boarding order, 0xFF = empty (PlayerNoRideEntry/Sort/Delete)"
+    },
+    {
+      "offset": 1104,
+      "size": 4,
+      "type": "i8[4]",
+      "name": "ride_timers",
+      "note": "per-slot countdown armed to 0x28 by rideCheck"
+    }
+  ]
+}

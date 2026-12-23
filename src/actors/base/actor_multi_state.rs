@@ -1,7 +1,10 @@
-//! `dActorMultiState_c`: 9 functions.
+//! `dActorMultiState_c`, an actor with two state machines.
 //!
-//! Moved from `src/game/player.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! Like `dActorState_c` (`actor_state.rs`) with a second manager, so two states
+//! can run side by side. The functions here are the destructors, the calls into
+//! a state's methods and the state ID helpers for this class.
+//!
+//! Start at [`fn_80067270`] and [`fn_800677d0`].
 
 #![allow(unused_imports)]
 
@@ -31,17 +34,12 @@ use crate::game::player::*;
 // 0x80067270 - deleting destructor with two sub-object members
 // ---------------------------------------------------------------------------
 
-/// Destroys the actor's two `+0x394`-relative members and the base model, then
-/// frees the block when the delete flag is positive.
-///
-/// The `addic.` chain at `0x80067298` is the compiler's null test on the
-/// adjusted pointer, so the three tests are
-/// `this + 0x394 != 0`, `(this + 0x3D4) != 0` and `(this + 0x3EC) != 0`; the
-/// same shape repeats for the second member at `+0x3B0`. The two member calls
-/// are `0x8015F9F0(member, 0)`, the family release helper with a zero flag.
+/// Destructs a `dActorMultiState_c`: releases its two state machines, then the
+/// `dActor_c` part, freeing it when `delete_flag` is positive.
 ///
 /// # Original
 /// - Ghidra: `FUN_80067270` at `0x80067270` (168 bytes)
+/// - Symbol: `dActorMultiState_c::__dt()`
 /// - Evidence: `work/ghidra/main-gb/export/80067270_FUN_80067270.c`
 /// - Prologue 32 bytes at `0x80067270`, `blr` at `0x80067314`; real extent
 ///   0xA8 = 168 bytes, matching `functions.tsv`.
@@ -102,11 +100,11 @@ pub unsafe fn fn_80067270(this: usize, delete_flag: i32) -> usize {
 // 0x80067510 / 0x80067550 - identical one-line delete helpers
 // ---------------------------------------------------------------------------
 
-/// Frees the object through the shared deallocator when the delete flag is
-/// positive; no member cleanup of its own.
+/// Destructs the state factory, freeing it when `delete_flag` is positive.
 ///
 /// # Original
 /// - Ghidra: `FUN_80067510` at `0x80067510` (64 bytes)
+/// - Symbol: `sFStateFct_c<dActorMultiState_c>::__dt()`
 /// - Evidence: `work/ghidra/main-gb/export/80067510_FUN_80067510.c`
 /// - Prologue 16 bytes, `blr` at `0x8006754C`; real extent 0x40 = 64 bytes.
 ///
@@ -133,10 +131,11 @@ pub unsafe fn fn_80067510(this: usize, delete_flag: i32) -> usize {
     this
 }
 
-/// Second copy of [`fn_80067510`]; the two bodies are byte-identical.
+/// Destructs a state (`sFState_c`), freeing it when `delete_flag` is positive.
 ///
 /// # Original
 /// - Ghidra: `FUN_80067550` at `0x80067550` (64 bytes)
+/// - Symbol: `sFState_c<dActorMultiState_c>::__dt()`
 /// - Evidence: `work/ghidra/main-gb/export/80067550_FUN_80067550.c`
 /// - Prologue 16 bytes, `blr` at `0x8006758C`; real extent 0x40 = 64 bytes.
 ///
@@ -161,10 +160,11 @@ pub unsafe fn fn_80067550(this: usize, delete_flag: i32) -> usize {
     this
 }
 
-/// Pointer-to-member forwarder with the descriptor at `first + 0x24`.
+/// Runs a state's finalize method on an actor (`sFStateID_c::finalizeState`).
 ///
 /// # Original
 /// - Ghidra: `FUN_800677A0` at `0x800677A0` (48 bytes)
+/// - Symbol: `sFStateID_c<dActorMultiState_c>::finalizeState(dActorMultiState_c&) const`
 /// - Evidence: `work/ghidra/main-gb/export/800677a0_FUN_800677a0.c`
 /// - Prologue 16 bytes, `blr` at `0x800677CC`; real extent 0x30 = 48 bytes.
 ///
@@ -187,11 +187,11 @@ pub unsafe fn fn_800677a0(first: u32, second: u32) {
     interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }
 
-/// Pointer-to-member forwarder with the descriptor at `first + 0x18`; second
-/// copy of [`fn_80067740`].
+/// Runs a state's execute method on an actor (`sFStateID_c::executeState`).
 ///
 /// # Original
 /// - Ghidra: `FUN_800677D0` at `0x800677D0` (48 bytes)
+/// - Symbol: `sFStateID_c<dActorMultiState_c>::executeState(dActorMultiState_c&) const`
 /// - Evidence: `work/ghidra/main-gb/export/800677d0_FUN_800677d0.c`
 /// - Prologue 16 bytes, `blr` at `0x800677FC`; real extent 0x30 = 48 bytes.
 ///
@@ -213,11 +213,12 @@ pub unsafe fn fn_800677d0(first: u32, second: u32) {
     interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
-/// Pointer-to-member forwarder with the descriptor at `first + 0x0C`; second
-/// copy of [`fn_80067770`].
+/// Runs a state's initialize method on an actor
+/// (`sFStateID_c::initializeState`).
 ///
 /// # Original
 /// - Ghidra: `FUN_80067800` at `0x80067800` (48 bytes)
+/// - Symbol: `sFStateID_c<dActorMultiState_c>::initializeState(dActorMultiState_c&) const`
 /// - Evidence: `work/ghidra/main-gb/export/80067800_FUN_80067800.c`
 /// - Prologue 16 bytes, `blr` at `0x8006782C`; real extent 0x30 = 48 bytes.
 ///
@@ -243,13 +244,7 @@ pub unsafe fn fn_80067800(first: u32, second: u32) {
 // 0x80067B40 - null- and count-guarded handle release
 // ---------------------------------------------------------------------------
 
-/// Releases `handle` when it is non-null and `count` is positive, and returns
-/// `handle` either way.
-///
-/// `FUN_8015F800(handle, 0)` is the same null/count-guarded unlink used by
-/// [`fn_80061d50`]; the image emits a second, dead `cmpi cr0,3,r3,0` at
-/// `0x80067B64` (the register is unchanged since the first test at
-/// `0x80067B48`), which is reproduced as the nested `if`.
+/// Destructs a virtual state ID, freeing it when `count` is positive.
 ///
 /// # Original
 /// - Ghidra: FUN_80067b40 at 0x80067B40 (92 bytes)
@@ -264,8 +259,9 @@ pub unsafe fn fn_80067800(first: u32, second: u32) {
 ///
 /// # Confidence
 /// high - both guards, the `li r4,0` second argument and both absolute calls
-/// are literal. Prologue 16 bytes, `blr` at `0x80067B98` (real body 88 bytes;
-/// 92 in `functions.tsv` with the 4-byte alignment pad).
+/// are literal. Prologue 16 bytes, `blr` at `0x80067B98` (92 bytes).
+///
+/// Symbol: `sFStateVirtualID_c<dActorMultiState_c>::__dt()`
 pub unsafe fn fn_80067b40(handle: usize, count: i32) -> usize {
     if handle != 0 {
         // observed: the dead duplicate test at 0x80067B64.
@@ -283,18 +279,8 @@ pub unsafe fn fn_80067b40(handle: usize, count: i32) -> usize {
 // 0x80067C80 - five-deep `+0x30` chain walker (self-recursive)
 // ---------------------------------------------------------------------------
 
-/// Walks up to five `+0x30` links looking for a node whose `vtable[3]`
-/// predicate is false, then recurses once on the next link.
-///
-/// Each stage loads `child = *(parent + 0x30)`, then calls
-/// `(*(u32 *)child)[0xC](child)`.
-///
-/// * any non-zero result returns that stage's parent node;
-/// * after five zero results the walker recurses on the sixth link and returns
-///   the recursive result (the original uses a real `bl` at `0x80067D38`).
-///
-/// This is the self-recursive twin of [`fn_80061ef0`]; only the recursion
-/// target differs (`0x80067E40` there is reached by [`fn_80067d60`]).
+/// The root of a virtual state ID's chain of base IDs (`superID`): follows
+/// `+0x30` until the next link is the null ID.
 ///
 /// # Original
 /// - Ghidra: FUN_80067c80 at 0x80067C80 (224 bytes)
@@ -305,12 +291,14 @@ pub unsafe fn fn_80067b40(handle: usize, count: i32) -> usize {
 ///
 /// # Returns
 /// The first parent whose child's `vtable[3]` predicate is non-zero, or the
-/// result of the recursive walk from the sixth link.
+/// result of the recursive walk from the fifth child.
 ///
 /// # Confidence
 /// high - five identical stages with distinct branch targets are literal; the
 /// vtable is the object's first word at slot `+0xC`. Prologue 16 bytes, `blr`
-/// at `0x80067D5C` (real body 220 bytes; 224 in `functions.tsv` with the pad).
+/// at `0x80067D5C` (224 bytes).
+///
+/// Symbol: `sFStateVirtualID_c<dActorMultiState_c>::superID() const`
 pub unsafe fn fn_80067c80(object: usize) -> usize {
     let mut parent = object;
     let mut stage = 0u32;
@@ -331,13 +319,8 @@ pub unsafe fn fn_80067c80(object: usize) -> usize {
 // 0x80067F20 - compare the name suffix after the last ':'
 // ---------------------------------------------------------------------------
 
-/// Reports whether the object's `vtable[8]` name has the same text after its
-/// last `':'` as `name` does after its last `':'`.
-///
-/// Both sides go through `strrchr(s, ':')` and add one. When the reference
-/// string contains no colon the whole string is kept; when the object's own
-/// name contains no colon the original passes `0 + 1` to `strcmp` without a
-/// guard, and that path is preserved. This is the twin of [`fn_80061fd0`].
+/// Whether `name` names this state, ignoring any `Class::` prefix on both
+/// (`sFStateID_c::isSameName`).
 ///
 /// # Original
 /// - Ghidra: FUN_80067f20 at 0x80067F20 (136 bytes)
@@ -359,6 +342,8 @@ pub unsafe fn fn_80067c80(object: usize) -> usize {
 /// `+1` adjustments and the `strcmp(...) == 0` result are literal. Prologue
 /// 16 bytes, `blr` at `0x80067FA4` (real body 132 bytes; 136 in
 /// `functions.tsv` with the pad).
+///
+/// Symbol: `sFStateID_c<dActorMultiState_c>::isSameName(const char*) const`
 pub unsafe fn fn_80067f20(object: usize, name: usize) -> bool {
     let mut reference = name;
     let colon = platform::call2(FN_802E1C40_D, name as u32, 0x3A) as usize;

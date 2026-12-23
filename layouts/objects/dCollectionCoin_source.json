@@ -1,0 +1,24 @@
+{
+  "name": "dCollectionCoin_source",
+  "fields": [
+    {
+      "offset": 1148,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_47c"
+    },
+    {
+      "offset": 1152,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_480"
+    },
+    {
+      "offset": 1156,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_484"
+    }
+  ],
+  "note": "Record reached through a pointer in src/objects/coins/collection_coin.rs."
+}

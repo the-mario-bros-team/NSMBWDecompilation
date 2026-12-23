@@ -6,6 +6,10 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DActor, DBase, DBaseActor};
+use crate::game::layouts::{DaLiftWaterWheel};
+use crate::game::layouts::{DaLiftWaterWheelBlock, DaLiftWaterWheelNode, DaLiftWaterWheelPlank};
+use crate::game::layouts::{FBase};
 
 
 /// Restores the `lift_suisha` spawn position, clears the tilt and re-binds the
@@ -39,16 +43,16 @@ use crate::game::bases::*;
 /// medium - all stores are literal; the `0x800C10F0` and `0x807FCBF8` roles
 /// are `// inferred:` from the surrounding animation handle.
 pub unsafe fn fn_806e2fd0(actor: usize) {
-    crate::game::layouts::DBaseActor::at(actor as usize).pos().set_x(f32::from_bits(platform::read_u32(actor + 0x8A8)));
-    crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(f32::from_bits(platform::read_u32(actor + 0x8AC)));
-    crate::game::layouts::DBaseActor::at(actor as usize).pos().set_z(f32::from_bits(platform::read_u32(actor + 0x8B0)));
-    platform::write_u16(actor + 0x8C4, 0xF000);
-    platform::write_u16(actor + 0x8C6, 0);
+    crate::game::layouts::DBaseActor::at(actor as usize).pos().set_x(f32::from_bits(DaLiftWaterWheel::at(actor).spawn_x().to_bits()));
+    crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(f32::from_bits(DaLiftWaterWheel::at(actor).spawn_y().to_bits()));
+    crate::game::layouts::DBaseActor::at(actor as usize).pos().set_z(f32::from_bits(DaLiftWaterWheel::at(actor).spawn_z().to_bits()));
+    DaLiftWaterWheel::at(actor).set_base_angle((0xF000 as u16) as i16);
+    DaLiftWaterWheel::at(actor).set_tilt_delta(0);
 
-    if platform::read_u8(actor + 0x8C8) != 0 {
+    if DaLiftWaterWheel::at(actor).uses_geometry() {
         let position = crate::platform::GuestLocal::new( [
-            platform::read_u32(actor + 0x8A8),
-            platform::read_u32(actor + 0x8AC),
+            DaLiftWaterWheel::at(actor).spawn_x().to_bits(),
+            DaLiftWaterWheel::at(actor).spawn_y().to_bits(),
         ]);
         // unknown: 0x800C10F0 sets a frame/rate on the animation object from a
         // float and an eight-byte position pair.
@@ -68,9 +72,9 @@ pub unsafe fn fn_806e2fd0(actor: usize) {
     // unknown: the three words installed at +0x7B0..+0x7B8 form the animation
     // handle record; the export only names the source addresses.
     let first = platform::read_u32(crate::platform::rel(0x807F_CBF8));
-    platform::write_u32(actor + 0x7B4, platform::read_u32(crate::platform::rel(0x807F_CBFC)));
-    platform::write_u32(actor + 0x7B0, first);
-    platform::write_u32(actor + 0x7B8, platform::read_u32(crate::platform::rel(0x807F_CC00)));
+    DaLiftWaterWheel::at(actor).set_unk_7b4(platform::read_u32(crate::platform::rel(0x807F_CBFC)));
+    DaLiftWaterWheel::at(actor).set_unk_7b0(first);
+    DaLiftWaterWheel::at(actor).set_unk_7b8(platform::read_u32(crate::platform::rel(0x807F_CC00)));
 }
 
 /// Drives one frame of the `daLiftWaterWheel_c` water-wheel lift.
@@ -108,11 +112,11 @@ pub unsafe fn fn_806e2fd0(actor: usize) {
 /// the `16` cooldown and both cue ids are literal; the `0x800Cxxxx` geometry
 /// helpers are named by address only.
 pub unsafe fn fn_806e3090(this: usize) {
-    if platform::read_u32(this + 0x8BC) != 0 {
+    if DaLiftWaterWheel::at(this).rider_gate() != 0 {
         let mask = platform::read_u32(0x8042_A078) as usize;
         // observed: the upper mask word is tested against `+0x35C` first.
-        let hit = (platform::read_u32(mask + 4) & platform::read_u32(this + 0x35C)) != 0
-            || (platform::read_u32(mask) & platform::read_u32(this + 0x358)) != 0;
+        let hit = (platform::read_u32(mask + 4) & DaLiftWaterWheel::at(this).unk_35c()) != 0
+            || (platform::read_u32(mask) & platform::read_u32(this + DActor::OFFSET_UNK_358)) != 0;
         if !hit {
             vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8082_E0B0));
             return;
@@ -124,22 +128,22 @@ pub unsafe fn fn_806e3090(this: usize) {
         crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
         crate::game::layouts::DBaseActor::at(this as usize).pos().z(),
     ];
-    let angle0 = platform::read_u16(this + 0x8C4) as i16;
-    let geo = platform::read_u8(this + 0x8C8);
+    let angle0 = DaLiftWaterWheel::at(this).base_angle();
+    let geo = platform::read_u8(this + DaLiftWaterWheel::OFFSET_USES_GEOMETRY);
 
     abi_call1!(crate::platform::rel(0x806E_2E40), this);
 
-    let mut delta = platform::read_u16(this + 0x8C6) as i16;
+    let mut delta = DaLiftWaterWheel::at(this).tilt_delta();
     if delta < -256 {
-        platform::write_u16(this + 0x8C6, 0xFF00);
+        DaLiftWaterWheel::at(this).set_tilt_delta((0xFF00 as u16) as i16);
         delta = -256;
     } else if delta > 256 {
-        platform::write_u16(this + 0x8C6, 0x0100);
+        DaLiftWaterWheel::at(this).set_tilt_delta(0x0100);
         delta = 256;
     }
 
-    let angle = (platform::read_u16(this + 0x8C4) as i16).wrapping_add(delta);
-    platform::write_u16(this + 0x8C4, angle as u16);
+    let angle = (DaLiftWaterWheel::at(this).base_angle()).wrapping_add(delta);
+    DaLiftWaterWheel::at(this).set_base_angle((angle as u16) as i16);
 
     // observed: `fmuls f2,f2,f3` (0x807CBBD4 * -delta) first, then
     // `fmuls f1,f1,f2` (0x807CBBF4 * that), then `fdivs`.
@@ -161,15 +165,15 @@ pub unsafe fn fn_806e3090(this: usize) {
         crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(crate::game::layouts::DBaseActor::at(this as usize).pos().x() + step);
     }
 
-    if platform::read_u32(this + 0x8C0) != 0 {
-        platform::write_u32(this + 0x8C0, platform::read_u32(this + 0x8C0) - 1);
+    if DaLiftWaterWheel::at(this).cooldown() != 0 {
+        platform::write_u32(this + DaLiftWaterWheel::OFFSET_COOLDOWN, DaLiftWaterWheel::at(this).cooldown() - 1);
     }
     abi_call1!(crate::platform::rel(0x806E_26B0), this);
     let blocked = abi_call1!(crate::platform::rel(0x806E_2B10), this) != 0;
 
     if blocked {
-        platform::write_u16(this + 0x8C4, angle0 as u16);
-        platform::write_u16(this + 0x8C6, 0);
+        DaLiftWaterWheel::at(this).set_base_angle((angle0 as u16) as i16);
+        DaLiftWaterWheel::at(this).set_tilt_delta(0);
         crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(saved[0]);
         crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(saved[1]);
         crate::game::layouts::DBaseActor::at(this as usize).pos().set_z(saved[2]);
@@ -178,14 +182,14 @@ pub unsafe fn fn_806e3090(this: usize) {
             let back = crate::platform::GuestLocal::at_frame(0x18, [saved[0], saved[1]]);
             abi_call2!(0x800C_12D0, this + 0x7BC, back.as_ptr());
         }
-        if platform::read_u32(this + 0x8C0) == 0
-            && platform::read_u32(this + 0x8B8) == 0
-            && platform::read_f32(this + 0x8B4) != platform::read_f32(crate::platform::rel(0x807C_BBD0))
+        if DaLiftWaterWheel::at(this).cooldown() == 0
+            && DaLiftWaterWheel::at(this).blocked_latch() == 0
+            && DaLiftWaterWheel::at(this).previous_delta() != platform::read_f32(crate::platform::rel(0x807C_BBD0))
         {
-            platform::write_u32(this + 0x8C0, 16);
+            DaLiftWaterWheel::at(this).set_cooldown(16);
             // observed: `r1 + 0x10`, two floats written by 0x8006A4B0.
             let mut out = crate::platform::GuestLocal::at_frame(0x10, [0u8; 8]);
-            abi_call2!(0x8006_A4B0, out.as_mut_ptr(), this + 0xAC);
+            abi_call2!(0x8006_A4B0, out.as_mut_ptr(), this + DBaseActor::OFFSET_POS);
             abi_call4!(
                 0x8019_8C30,
                 platform::read_u32(0x8042_9D60),
@@ -194,17 +198,17 @@ pub unsafe fn fn_806e3090(this: usize) {
                 0u32
             );
         }
-        platform::write_u32(this + 0x8B8, 1);
+        DaLiftWaterWheel::at(this).set_blocked_latch(1);
     } else {
-        platform::write_u32(this + 0x8B8, 0);
+        DaLiftWaterWheel::at(this).set_blocked_latch(0);
     }
 
-    let delta = platform::read_u16(this + 0x8C6) as i16;
-    platform::write_f32(this + 0x8B4, delta as f32);
-    if delta != 0 && platform::read_u32(this + 0x8B8) == 0 {
+    let delta = DaLiftWaterWheel::at(this).tilt_delta();
+    DaLiftWaterWheel::at(this).set_previous_delta(delta as f32);
+    if delta != 0 && DaLiftWaterWheel::at(this).blocked_latch() == 0 {
         // observed: `r1 + 8`.
         let mut out = crate::platform::GuestLocal::at_frame(8, [0u8; 8]);
-        abi_call2!(0x8006_A4B0, out.as_mut_ptr(), this + 0xAC);
+        abi_call2!(0x8006_A4B0, out.as_mut_ptr(), this + DBaseActor::OFFSET_POS);
         abi_call6!(
             0x8019_95A0,
             platform::read_u32(0x8042_9D60),
@@ -339,9 +343,9 @@ pub unsafe fn fn_806e3480(block: usize) {
         crate::platform::rel(0x807F_CBCCu32),
         crate::platform::rel(0x807F_CBB4u32)
     );
-    platform::write_u32(block + 0x1C, resource);
+    DaLiftWaterWheelBlock::at(block).set_unk_1c(resource);
 
-    let model = abi_call2!(0x8023_9E30, block + 0x1C, crate::platform::rel(0x807F_CC04u32));
+    let model = abi_call2!(0x8023_9E30, block + DaLiftWaterWheelBlock::OFFSET_UNK_1C, crate::platform::rel(0x807F_CC04u32));
     let mut model_slot = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
         0x8016_9D90,
@@ -384,9 +388,9 @@ pub unsafe fn fn_806e3480(block: usize) {
 /// high - three `lfs`/`stfs` pairs; Ghidra prints the operands as `undefined4`,
 /// but the raw words are float loads and stores.
 pub unsafe fn fn_806e3380(this: usize, src: usize) {
-    platform::write_f32(this + 0x60, platform::read_f32(src));
-    platform::write_f32(this + 0x64, platform::read_f32(src + 4));
-    platform::write_f32(this + 0x68, platform::read_f32(src + 8));
+    DaLiftWaterWheelPlank::at(this).set_unk_60(platform::read_f32(src));
+    platform::write_f32(this + DBase::OFFSET_OWNER_SET, platform::read_f32(src + 4));
+    platform::write_f32(this + DBase::OFFSET_KIND_STRING, platform::read_f32(src + 8));
 }
 
 /// Tail-branches to [`fn_806e3480`].
@@ -446,9 +450,9 @@ pub unsafe fn fn_806e33a0(this: usize) {
     let mut transform = crate::platform::GuestLocal::new( [0u32; 15]);
     call_f32x3_u32(
         0x801C_0BD0,
-        platform::read_f32(this + 0x60),
-        platform::read_f32(this + 0x64),
-        platform::read_f32(this + 0x68),
+        DaLiftWaterWheelPlank::at(this).unk_60(),
+        platform::read_f32(this + DBase::OFFSET_OWNER_SET),
+        platform::read_f32(this + DBase::OFFSET_KIND_STRING),
         transform.as_mut_ptr() as u32,
     );
 
@@ -504,59 +508,9 @@ pub unsafe fn fn_806e33a0(this: usize) {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x18`.
-///
-/// # Original
-/// - Ghidra: `FUN_806e3910` at `0x806E3910` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/806e3910_FUN_806e3910.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0x18` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0x18` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
-/// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_806e3910(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
-
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x24`.
-///
-/// # Original
-/// - Ghidra: `FUN_806e3940` at `0x806E3940` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/806e3940_FUN_806e3940.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0x24` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0x24` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
-/// body; the callee is the shipped `0x802DCBFC` dispatcher.
 
 /// Forwards both register arguments to the interface embedded at
 /// `interface + 0x24`.
@@ -628,9 +582,9 @@ pub unsafe fn fn_806e2320(actor: usize) {
         crate::platform::rel(0x807F_CBCCu32),
         crate::platform::rel(0x807F_CBB4u32)
     );
-    platform::write_u32(actor + 0x3EC, resource);
+    DaLiftWaterWheel::at(actor).set_brres_resource(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + 0x3EC, crate::platform::rel(0x807F_CBD8u32));
+    let model = abi_call2!(0x8023_9E30, actor + DaLiftWaterWheel::OFFSET_BRRES_RESOURCE, crate::platform::rel(0x807F_CBD8u32));
     let mut model_slot = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
         0x8016_9D90,
@@ -673,7 +627,7 @@ pub unsafe fn fn_806e23e0(actor: usize) {
     loop {
         crate::platform::in_frame(crate::platform::rel(0x806E_3480u32), || fn_806e3480(block));
         block += 0xE0;
-        if block >= actor + 0x7B0 {
+        if block >= actor + DaLiftWaterWheel::OFFSET_UNK_7B0 {
             break;
         }
     }
@@ -721,7 +675,7 @@ pub unsafe fn fn_806e20b0(plank: usize) -> usize {
     // observed: `func_0x80069020();` loses its `this`; every other call to that
     // address in this file passes the object pointer.
     abi_call1!(0x8006_9020, plank);
-    platform::write_u32(plank + 0x1C, 0);
+    DaLiftWaterWheelPlank::at(plank).set_unk_1c(0);
     abi_call1!(0x8016_9CD0, plank + 0x20);
     abi_call1!(0x800D_B130, plank + 0x6C);
     plank
@@ -807,12 +761,12 @@ pub unsafe fn fn_806e2180(actor: usize) -> u32 {
     // 0x80068CE0 returns a double in f1, rounded by `frsp` for the height.
     let query = crate::platform::guest_fn!(0x8006_8CE0usize, fn(u32) -> f64);
     let height = query(platform::read_u32(0x8042_9D48)) as f32;
-    platform::write_f32(actor + 0xB4, height);
-    platform::write_u32(actor + 0x8A8, platform::read_u32(actor + 0xAC));
-    platform::write_u32(actor + 0x8AC, platform::read_u32(actor + 0xB0));
-    platform::write_f32(actor + 0x8B0, height);
-    platform::write_u16(actor + 0x8C4, 0xF000);
-    platform::write_u16(actor + 0x8C6, 0);
+    DBaseActor::at(actor).pos().set_z(height);
+    DaLiftWaterWheel::at(actor).set_spawn_x(DBaseActor::at(actor).pos().x());
+    DaLiftWaterWheel::at(actor).set_spawn_y(DBaseActor::at(actor).pos().y());
+    DaLiftWaterWheel::at(actor).set_spawn_z(height);
+    DaLiftWaterWheel::at(actor).set_base_angle((0xF000 as u16) as i16);
+    DaLiftWaterWheel::at(actor).set_tilt_delta(0);
 
     // observed: the export prints `FUN_806e2460(param_1)` and the callee takes
     // that word in `r3` (`mr r26,r3` after its prologue `bl`).
@@ -822,20 +776,20 @@ pub unsafe fn fn_806e2180(actor: usize) -> u32 {
     abi_call1!(crate::platform::rel(0x806E_26B0), actor);
     fn_806e27a0(actor);
 
-    let flags = platform::read_u32(actor + 4);
+    let flags = platform::read_u32(actor + FBase::OFFSET_PARAMS);
     let variant = (flags >> 0x1C) & 1;
-    platform::write_u8(actor + 0x8C8, ((flags >> 0x14) & 1) as u8);
-    platform::write_u32(actor + 0x8BC, variant);
+    platform::write_u8(actor + DaLiftWaterWheel::OFFSET_USES_GEOMETRY, ((flags >> 0x14) & 1) as u8);
+    DaLiftWaterWheel::at(actor).set_rider_gate(variant);
     if variant == 0 {
-        vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_E0F0));
+        vmethod1(actor + DaLiftWaterWheel::OFFSET_UNK_394, 0x18, crate::platform::rel(0x8082_E0F0));
     } else {
-        vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_E0B0));
+        vmethod1(actor + DaLiftWaterWheel::OFFSET_UNK_394, 0x18, crate::platform::rel(0x8082_E0B0));
     }
 
     crate::platform::in_frame(crate::platform::rel(0x806E_2560u32), || fn_806e2560(actor));
     let idle = platform::read_u32(crate::platform::rel(0x807C_BBD0));
-    platform::write_u32(actor + 0x320, idle);
-    platform::write_u32(actor + 0x324, idle);
+    DActor::at(actor).visible_offset().set_x(f32::from_bits(idle));
+    DActor::at(actor).visible_offset().set_y(f32::from_bits(idle));
     1
 }
 
@@ -905,7 +859,7 @@ pub unsafe fn fn_806e2430(_actor: usize, point: usize) -> u32 {
 pub unsafe fn fn_806e2460(actor: usize) {
     let mut plank = actor + 0x430;
     loop {
-        platform::write_u8(plank + 0xB6, platform::read_u8(0x8042_9D28));
+        DaLiftWaterWheelPlank::at(plank as usize).set_unk_b6(platform::read_u8(0x8042_9D28));
         // unknown: 0x800DB180 installs a collision box from five floats and
         // five words; the export does not name the operation.
         call_f64x5_u32x5(
@@ -922,16 +876,16 @@ pub unsafe fn fn_806e2460(actor: usize) {
             0,
         );
 
-        let y = platform::read_u32(actor + 0xB0);
-        let x = platform::read_u32(actor + 0xAC);
-        platform::write_u32(plank + 0xCC, x);
-        platform::write_u32(plank + 0xD0, y);
-        platform::write_u32(plank + 0xD4, x);
-        platform::write_u32(plank + 0xD8, y);
-        platform::write_u16(plank + 0xDC, 0);
+        let y = DBaseActor::at(actor).pos().y().to_bits();
+        let x = DBaseActor::at(actor).pos().x().to_bits();
+        DaLiftWaterWheelPlank::at(plank as usize).set_unk_cc(f32::from_bits(x));
+        DaLiftWaterWheelPlank::at(plank as usize).set_unk_d0(f32::from_bits(y));
+        DaLiftWaterWheelPlank::at(plank as usize).set_unk_d4(x);
+        DaLiftWaterWheelPlank::at(plank as usize).set_unk_d8(y);
+        DaLiftWaterWheelPlank::at(plank as usize).set_unk_dc(0);
 
         plank += 0xE0;
-        if plank >= actor + 0x7B0 {
+        if plank >= actor + DaLiftWaterWheel::OFFSET_UNK_7B0 {
             break;
         }
     }
@@ -964,7 +918,7 @@ pub unsafe fn fn_806e2510(actor: usize) {
     loop {
         abi_call1!(0x800D_AED0, plank + 0x6C);
         plank += 0xE0;
-        if plank >= actor + 0x7B0 {
+        if plank >= actor + DaLiftWaterWheel::OFFSET_UNK_7B0 {
             break;
         }
     }
@@ -997,13 +951,13 @@ pub unsafe fn fn_806e2560(actor: usize) {
     let mut plank = actor + 0x430;
     loop {
         let mut offset = crate::platform::GuestLocal::new( [
-            platform::read_u32(plank + 0xCC),
-            platform::read_u32(plank + 0xD0),
-            platform::read_u32(actor + 0xB4),
+            DaLiftWaterWheelPlank::at(plank as usize).unk_cc().to_bits(),
+            DaLiftWaterWheelPlank::at(plank as usize).unk_d0().to_bits(),
+            DBaseActor::at(actor).pos().z().to_bits(),
         ]);
         abi_call2!(crate::platform::rel(0x806E_3380), plank, offset.as_mut_ptr());
         plank += 0xE0;
-        if plank >= actor + 0x7B0 {
+        if plank >= actor + DaLiftWaterWheel::OFFSET_UNK_7B0 {
             break;
         }
     }
@@ -1036,13 +990,13 @@ pub unsafe fn fn_806e25d0(actor: usize) {
     loop {
         vmethod0(plank + 0x6C, 0x0C);
         let mut offset = crate::platform::GuestLocal::new( [
-            platform::read_u32(plank + 0xCC),
-            platform::read_u32(plank + 0xD0),
-            platform::read_u32(actor + 0xB4),
+            DaLiftWaterWheelPlank::at(plank as usize).unk_cc().to_bits(),
+            DaLiftWaterWheelPlank::at(plank as usize).unk_d0().to_bits(),
+            DBaseActor::at(actor).pos().z().to_bits(),
         ]);
         abi_call2!(crate::platform::rel(0x806E_3380), plank, offset.as_mut_ptr());
         plank += 0xE0;
-        if plank >= actor + 0x7B0 {
+        if plank >= actor + DaLiftWaterWheel::OFFSET_UNK_7B0 {
             break;
         }
     }
@@ -1074,7 +1028,7 @@ pub unsafe fn fn_806e2660(actor: usize) {
     loop {
         abi_call1!(crate::platform::rel(0x806E_33A0), plank);
         plank += 0xE0;
-        if plank >= actor + 0x7B0 {
+        if plank >= actor + DaLiftWaterWheel::OFFSET_UNK_7B0 {
             break;
         }
     }
@@ -1104,10 +1058,10 @@ pub unsafe fn fn_806e2660(actor: usize) {
 pub unsafe fn fn_806e27a0(actor: usize) {
     let mut plank = actor + 0x430;
     loop {
-        platform::write_u32(plank + 0xD4, platform::read_u32(plank + 0xCC));
-        platform::write_u32(plank + 0xD8, platform::read_u32(plank + 0xD0));
+        platform::write_u32(plank + DaLiftWaterWheelPlank::OFFSET_UNK_D4, DaLiftWaterWheelPlank::at(plank as usize).unk_cc().to_bits());
+        platform::write_u32(plank + DaLiftWaterWheelPlank::OFFSET_UNK_D8, DaLiftWaterWheelPlank::at(plank as usize).unk_d0().to_bits());
         plank += 0xE0;
-        if plank >= actor + 0x7B0 {
+        if plank >= actor + DaLiftWaterWheel::OFFSET_UNK_7B0 {
             break;
         }
     }
@@ -1263,8 +1217,8 @@ pub unsafe fn fn_806e2b10(actor: usize) -> u32 {
     let mut plank = actor + 0x430;
     loop {
         let mut probe = crate::platform::GuestLocal::new( [
-            platform::read_f32(plank + 0xCC) - low,
-            platform::read_f32(plank + 0xD0),
+            DaLiftWaterWheelPlank::at(plank as usize).unk_cc() - low,
+            DaLiftWaterWheelPlank::at(plank as usize).unk_d0(),
         ]);
         if crate::platform::in_frame(crate::platform::rel(0x806E_2430u32), || fn_806e2430(actor, probe.as_mut_ptr() as usize)) != 0 {
             return 1;
@@ -1274,7 +1228,7 @@ pub unsafe fn fn_806e2b10(actor: usize) -> u32 {
             return 1;
         }
         plank += 0xE0;
-        if plank >= actor + 0x7B0 {
+        if plank >= actor + DaLiftWaterWheel::OFFSET_UNK_7B0 {
             return 0;
         }
     }
@@ -1308,7 +1262,7 @@ pub unsafe fn fn_806e2c50(actor: usize) {
     loop {
         abi_call1!(0x800D_AED0, plank + 0x6C);
         plank += 0xE0;
-        if plank >= actor + 0x7B0 {
+        if plank >= actor + DaLiftWaterWheel::OFFSET_UNK_7B0 {
             break;
         }
     }
@@ -1341,7 +1295,7 @@ pub unsafe fn fn_806e2ca0(actor: usize) {
     loop {
         abi_call1!(0x800D_AE80, plank + 0x6C);
         plank += 0xE0;
-        if plank >= actor + 0x7B0 {
+        if plank >= actor + DaLiftWaterWheel::OFFSET_UNK_7B0 {
             break;
         }
     }
@@ -1378,23 +1332,23 @@ pub unsafe fn fn_806e2ca0(actor: usize) {
 pub unsafe fn fn_806e2d00(actor: usize) {
     crate::platform::in_frame(crate::platform::rel(0x806E_2660u32), || fn_806e2660(actor));
 
-    let x = platform::read_f32(actor + 0xAC);
-    let y = platform::read_f32(actor + 0xB0);
-    let z = platform::read_f32(actor + 0xB4)
+    let x = DBaseActor::at(actor).pos().x();
+    let y = DBaseActor::at(actor).pos().y();
+    let z = DBaseActor::at(actor).pos().z()
         - platform::read_f32(0x8042_BB90) * platform::read_f32(crate::platform::rel(0x807C_BBEC));
     // observed: the C prints `func_0x801c0bd0(param_1 + 0x7c)`; the three
     // position floats are stored to the stack immediately before the call.
-    call_f32x3_u32(0x801C_0BD0, x, y, z, (actor + 0x7C) as u32);
+    call_f32x3_u32(0x801C_0BD0, x, y, z, (actor + DBaseActor::OFFSET_MATRIX) as u32);
 
     // observed: each angle setter receives a pointer to one halfword copy.
-    let mut angle_x = crate::platform::GuestLocal::new( [platform::read_u16(actor + 0x100)]);
-    abi_call2!(0x8016_ECB0, actor + 0x7C, angle_x.as_mut_ptr());
-    let mut angle_y = crate::platform::GuestLocal::new( [platform::read_u16(actor + 0x102)]);
-    abi_call2!(0x8016_EDD0, actor + 0x7C, angle_y.as_mut_ptr());
-    let mut angle_z = crate::platform::GuestLocal::new( [platform::read_u16(actor + 0x8C4)]);
-    abi_call2!(0x8016_EEF0, actor + 0x7C, angle_z.as_mut_ptr());
+    let mut angle_x = crate::platform::GuestLocal::new( [DBaseActor::at(actor).angle().x() as u16]);
+    abi_call2!(0x8016_ECB0, actor + DBaseActor::OFFSET_MATRIX, angle_x.as_mut_ptr());
+    let mut angle_y = crate::platform::GuestLocal::new( [DBaseActor::at(actor).angle().y() as u16]);
+    abi_call2!(0x8016_EDD0, actor + DBaseActor::OFFSET_MATRIX, angle_y.as_mut_ptr());
+    let mut angle_z = crate::platform::GuestLocal::new( [DaLiftWaterWheel::at(actor).base_angle() as u16]);
+    abi_call2!(0x8016_EEF0, actor + DBaseActor::OFFSET_MATRIX, angle_z.as_mut_ptr());
 
-    abi_call2!(0x8016_A170, actor + 0x3F0, actor + 0x7C);
+    abi_call2!(0x8016_A170, actor + 0x3F0, actor + DBaseActor::OFFSET_MATRIX);
     if platform::read_u8(crate::platform::rel(0x8082_E120)) == 0 {
         let one = platform::read_u32(crate::platform::rel(0x807C_BBF0));
         platform::write_u32(crate::platform::rel(0x8082_E124), one);
@@ -1430,7 +1384,7 @@ pub unsafe fn fn_806e2d00(actor: usize) {
 /// # Confidence
 /// high - both branches and both clamps are literal.
 pub unsafe fn fn_806e2e10(actor: usize) {
-    let mut tilt = platform::read_u16(actor + 0x8C6) as i16 as i32;
+    let mut tilt = DaLiftWaterWheel::at(actor).tilt_delta() as i32;
     if tilt < 0 {
         tilt += 4;
         if tilt > 0 {
@@ -1442,7 +1396,7 @@ pub unsafe fn fn_806e2e10(actor: usize) {
             tilt = 0;
         }
     }
-    platform::write_u16(actor + 0x8C6, tilt as u16);
+    DaLiftWaterWheel::at(actor).set_tilt_delta((tilt as u16) as i16);
 }
 
 /// Picks the angle of the plank a `lift_suisha` rider should stand on.
@@ -1486,12 +1440,12 @@ pub unsafe fn fn_806e2950(actor: usize, out: usize) -> u32 {
     let mut slot = 0usize;
     while slot < 4 {
         let plank = actor + 0x430 + slot * 0xE0;
-        let mut node = platform::read_u32(plank + 0x7C) as usize;
+        let mut node = DaLiftWaterWheelPlank::at(plank as usize).unk_7c() as usize;
         while node != 0 {
             let owner = platform::read_u32(node + 4) as usize;
-            let kind = platform::read_u8(owner + 0x38C);
+            let kind = DActor::at(owner).kind();
             if kind == 1 || kind == 2 {
-                angles[slot] = platform::read_u16(plank + 0xDC);
+                angles[slot] = DaLiftWaterWheelPlank::at(plank as usize).unk_dc();
                 occupied[slot] = 1;
                 signs[slot] = fn_806e27d0(actor, angles[slot] as u32) as u8;
             }
@@ -1568,23 +1522,23 @@ pub unsafe fn fn_806e2950(actor: usize, out: usize) -> u32 {
 /// decode: `value as u16 as f32`, and the register helpers `0x802DCD70`/
 /// `0x802DCDBC` are omitted.
 pub unsafe fn fn_806e26b0(this: usize) {
-    let mut angle = platform::read_u16(this + 0x8C4);
+    let mut angle = DaLiftWaterWheel::at(this).base_angle() as u16;
     let mut node = this + 0x430;
-    let end = this + 0x7B0;
+    let end = this + DaLiftWaterWheel::OFFSET_UNK_7B0;
     while node < end {
         let radians = angle as f32 * 0.00390625;
         let cosine = f32_of_f32(0x8023_7C40, radians) * 48.0;
-        platform::write_f32(node + 0xCC, cosine);
+        DaLiftWaterWheelNode::at(node as usize).set_unk_cc(cosine);
         let sine = f32_of_f32(0x8023_7BD0, radians) * 48.0;
-        platform::write_f32(node + 0xD0, sine);
-        platform::write_f32(node + 0xB8, platform::read_f32(node + 0xCC));
-        platform::write_f32(node + 0xBC, sine);
+        DaLiftWaterWheelNode::at(node as usize).set_unk_d0(sine);
+        platform::write_f32(node + DaLiftWaterWheelNode::OFFSET_UNK_B8, DaLiftWaterWheelNode::at(node as usize).unk_cc());
+        DaLiftWaterWheelNode::at(node as usize).set_unk_bc(sine);
         platform::write_f32(
-            node + 0xCC,
-            platform::read_f32(node + 0xCC) + platform::read_f32(this + 0xAC),
+            node + DaLiftWaterWheelNode::OFFSET_UNK_CC,
+            DaLiftWaterWheelNode::at(node as usize).unk_cc() + DBaseActor::at(this).pos().x(),
         );
-        platform::write_f32(node + 0xD0, sine + platform::read_f32(this + 0xB0));
-        platform::write_u16(node + 0xDC, angle);
+        DaLiftWaterWheelNode::at(node as usize).set_unk_d0(sine + DBaseActor::at(this).pos().y());
+        DaLiftWaterWheelNode::at(node as usize).set_unk_dc(angle);
         node += 0xE0;
         angle = angle.wrapping_add(0x4000);
     }
@@ -1633,17 +1587,17 @@ pub unsafe fn fn_806e2e40(actor: usize) {
     probe[0] = shifted as u16;
 
     if ((angle + 0x7DFF) as u32 & 0xFFFF) < 0x7BFF {
-        let tilt = platform::read_u16(actor + 0x8C6) as i16 as i32;
-        platform::write_u16(actor + 0x8C6, (tilt + 0xC) as u16);
+        let tilt = DaLiftWaterWheel::at(actor).tilt_delta() as i32;
+        DaLiftWaterWheel::at(actor).set_tilt_delta(((tilt + 0xC) as u16) as i16);
         fn_806e2e10(actor);
     } else if ((angle - 0x201) as u32 & 0xFFFF) < 0x7BFF {
-        let tilt = platform::read_u16(actor + 0x8C6) as i16 as i32;
-        platform::write_u16(actor + 0x8C6, (tilt - 0xC) as u16);
+        let tilt = DaLiftWaterWheel::at(actor).tilt_delta() as i32;
+        DaLiftWaterWheel::at(actor).set_tilt_delta(((tilt - 0xC) as u16) as i16);
         fn_806e2e10(actor);
     } else if ((angle - 0x7E00) as u32 & 0xFFFF) < 0x401 {
         fn_806e2e10(actor);
     } else {
-        let tilt = platform::read_u16(actor + 0x8C6) as i16 as i32;
+        let tilt = DaLiftWaterWheel::at(actor).tilt_delta() as i32;
         if ((tilt + 0x48) as u32 & 0xFFFF) < 0x91 {
             let next = if angle < 0 {
                 let test = angle + 0x48;
@@ -1660,7 +1614,7 @@ pub unsafe fn fn_806e2e40(actor: usize) {
                     -0x48
                 }
             };
-            platform::write_u16(actor + 0x8C6, next as u16);
+            DaLiftWaterWheel::at(actor).set_tilt_delta((next as u16) as i16);
         }
     }
 }

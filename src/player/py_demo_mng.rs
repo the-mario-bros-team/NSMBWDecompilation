@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActor, DBaseActor, DaPlBase, DaPyDemoMng};
 use crate::game::player::*;
 
 
@@ -17,6 +18,7 @@ use crate::game::player::*;
 ///
 /// # Original
 /// - Ghidra: `FUN_8005D050` at `0x8005D050` (64 bytes)
+/// - Symbol: `daPyDemoMng_c::setCourseOutList(signed char)`
 /// - Evidence: `work/ghidra/main-gb/export/8005d050_FUN_8005d050.c`
 ///
 /// # Arguments
@@ -57,6 +59,7 @@ pub unsafe fn fn_8005d050(object: usize, value: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005D090` at `0x8005D090` (40 bytes)
+/// - Symbol: `daPyDemoMng_c::checkDemoNo(signed char)`
 /// - Evidence: `work/ghidra/main-gb/export/8005d090_FUN_8005d090.c`
 ///
 /// # Arguments
@@ -75,7 +78,7 @@ pub unsafe fn fn_8005d050(object: usize, value: u32) {
 /// # Confidence
 /// high - the double-compare and the sentinel are exact.
 pub unsafe fn fn_8005d090(object: usize, value: u32) -> u32 {
-    let current = platform::read_u32(object + 0x60);
+    let current = DaPyDemoMng::at(object).unk_60();
     if current != 0xFFFF_FFFF && current != value {
         0
     } else {
@@ -92,6 +95,7 @@ pub unsafe fn fn_8005d090(object: usize, value: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005C930` at `0x8005C930` (160 bytes)
+/// - Symbol: `daPyDemoMng_c::startControlDemoAll()`
 /// - Evidence: `work/ghidra/main-gb/export/8005c930_FUN_8005c930.c`
 ///
 /// # Arguments
@@ -141,6 +145,7 @@ pub unsafe fn fn_8005c930() -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005CA50` at `0x8005CA50` (120 bytes)
+/// - Symbol: `daPyDemoMng_c::endControlDemoAll(int)`
 /// - Evidence: `work/ghidra/main-gb/export/8005ca50_FUN_8005ca50.c`
 ///
 /// # Arguments
@@ -187,6 +192,7 @@ pub unsafe fn fn_8005ca50(_manager: usize, _value: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005CAD0` at `0x8005CAD0` (136 bytes)
+/// - Symbol: `daPyDemoMng_c::getControlDemoPlayerNum() const`
 /// - Evidence: `work/ghidra/main-gb/export/8005cad0_FUN_8005cad0.c`
 ///
 /// # Arguments
@@ -230,6 +236,7 @@ pub unsafe fn fn_8005cad0() -> i32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005CB60` at `0x8005CB60` (12 bytes)
+/// - Symbol: `daPyDemoMng_c::setBossDownPlayerNo(int)`
 /// - Evidence: `work/ghidra/main-gb/export/8005cb60_FUN_8005cb60.c`
 ///
 /// # Arguments
@@ -248,8 +255,8 @@ pub unsafe fn fn_8005cad0() -> i32 {
 /// # Confidence
 /// high - both offsets and the store order are literal.
 pub unsafe fn fn_8005cb60(manager: usize, value: u32) {
-    platform::write_u32(manager + 0x90, value);
-    platform::write_u32(manager + 0x80, value);
+    DaPyDemoMng::at(manager).set_unk_90(value);
+    DaPyDemoMng::at(manager).set_unk_80(value);
 }
 
 // ---------------------------------------------------------------------------
@@ -260,6 +267,7 @@ pub unsafe fn fn_8005cb60(manager: usize, value: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005CB70` at `0x8005CB70` (140 bytes)
+/// - Symbol: `daPyDemoMng_c::onLandStopReq()`
 /// - Evidence: `work/ghidra/main-gb/export/8005cb70_FUN_8005cb70.c`
 ///
 /// # Arguments
@@ -305,6 +313,7 @@ pub unsafe fn fn_8005cb70() {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005CC00` at `0x8005CC00` (208 bytes)
+/// - Symbol: `daPyDemoMng_c::startControlDemoLandPlayer()`
 /// - Evidence: `work/ghidra/main-gb/export/8005cc00_FUN_8005cc00.c`
 ///
 /// # Arguments
@@ -360,6 +369,7 @@ pub unsafe fn fn_8005cc00() -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005CDD0` at `0x8005CDD0` (124 bytes)
+/// - Symbol: `daPyDemoMng_c::isLandAll()`
 /// - Evidence: `work/ghidra/main-gb/export/8005cdd0_FUN_8005cdd0.c`
 ///
 /// # Arguments
@@ -406,6 +416,7 @@ pub unsafe fn fn_8005cdd0() -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005CE50` at `0x8005CE50` (120 bytes)
+/// - Symbol: `daPyDemoMng_c::UNDEF_8005CE50(s32 param)`
 /// - Evidence: `work/ghidra/main-gb/export/8005ce50_FUN_8005ce50.c`
 ///
 /// # Arguments
@@ -453,6 +464,7 @@ pub unsafe fn fn_8005ce50(_manager: usize, selector: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005CED0` at `0x8005CED0` (216 bytes)
+/// - Symbol: `daPyDemoMng_c::executeStartToride()`
 /// - Evidence: `work/ghidra/main-gb/export/8005ced0_FUN_8005ced0.c`
 ///
 /// # Arguments
@@ -472,18 +484,18 @@ pub unsafe fn fn_8005ce50(_manager: usize, selector: u32) {
 /// medium - states, cache word and `-1` sentinel are literal; `0x80052470` is
 /// shown without its slot argument, restored here.
 pub unsafe fn fn_8005ced0(manager: usize) {
-    let state = platform::read_u32(manager + 8);
+    let state = DaPyDemoMng::at(manager).unk_8();
     if state == 0 {
-        platform::write_u32(manager + 0x8C, 0xFFFF_FFFF);
+        DaPyDemoMng::at(manager).set_unk_8c(0xFFFF_FFFF);
     } else if state == 1 {
-        if platform::read_u32(manager + 0x8C) == 0xFFFF_FFFF {
+        if DaPyDemoMng::at(manager).unk_8c() == 0xFFFF_FFFF {
             let mut index = 0u32;
             loop {
                 let bit = 1u32.checked_shl(index).unwrap_or(0);
                 if u32::from(platform::read_u8(SDA_SLOT_MASK_80429CA8)) & bit != 0 {
                     let object = platform::call1(SLOT_LOOKUP_8005FB90, index) as usize;
                     if object != 0 && fn_80052470(object) != 0 {
-                        platform::write_u32(manager + 0x8C, index);
+                        DaPyDemoMng::at(manager).set_unk_8c(index);
                         break;
                     }
                 }
@@ -495,7 +507,7 @@ pub unsafe fn fn_8005ced0(manager: usize) {
         }
         if fn_8005cdd0() != 0 {
             fn_8005ce50(manager, 1);
-            platform::write_u32(manager + 8, 2);
+            DaPyDemoMng::at(manager).set_unk_8(2);
         }
     }
 }
@@ -515,6 +527,7 @@ pub unsafe fn fn_8005ced0(manager: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005CFB0` at `0x8005CFB0` (160 bytes)
+/// - Symbol: `daPyDemoMng_c::executeEndToride()`
 /// - Evidence: `work/ghidra/main-gb/export/8005cfb0_FUN_8005cfb0.c`
 ///
 /// # Arguments
@@ -533,21 +546,21 @@ pub unsafe fn fn_8005ced0(manager: usize) {
 /// # Confidence
 /// high - the four handled states and their new values are literal.
 pub unsafe fn fn_8005cfb0(manager: usize) {
-    let state = platform::read_u32(manager + 8);
+    let state = DaPyDemoMng::at(manager).unk_8();
     if state == 0 {
         fn_8005cb70();
-        platform::write_u32(manager + 8, 1);
+        DaPyDemoMng::at(manager).set_unk_8(1);
     } else if state == 1 {
         if fn_8005cc00() != 0 {
             crate::engine::globals::fn_80102220();
-            platform::write_u32(manager + 8, 2);
+            DaPyDemoMng::at(manager).set_unk_8(2);
         }
     } else if state == 3 {
         fn_8005ce50(manager, 2);
-        platform::write_u32(manager + 8, 4);
+        DaPyDemoMng::at(manager).set_unk_8(4);
     } else if state == 5 {
         fn_8005ce50(manager, 3);
-        platform::write_u32(manager + 8, 6);
+        DaPyDemoMng::at(manager).set_unk_8(6);
     }
 }
 
@@ -559,6 +572,7 @@ pub unsafe fn fn_8005cfb0(manager: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005D0C0` at `0x8005D0C0` (8 bytes)
+/// - Symbol: `daPyDemoMng_c::getNextDemoNo()`
 /// - Evidence: `work/ghidra/main-gb/export/8005d0c0_FUN_8005d0c0.c`
 ///
 /// # Arguments
@@ -576,7 +590,7 @@ pub unsafe fn fn_8005cfb0(manager: usize) {
 /// # Confidence
 /// high - single load.
 pub unsafe fn fn_8005d0c0(manager: usize) -> u32 {
-    platform::read_u32(manager + 100)
+    DaPyDemoMng::at(manager).unk_64()
 }
 
 // ---------------------------------------------------------------------------
@@ -588,6 +602,7 @@ pub unsafe fn fn_8005d0c0(manager: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005D0D0` at `0x8005D0D0` (36 bytes)
+/// - Symbol: `daPyDemoMng_c::turnNextDemoNo()`
 /// - Evidence: `work/ghidra/main-gb/export/8005d0d0_FUN_8005d0d0.c`
 ///
 /// # Arguments
@@ -606,10 +621,10 @@ pub unsafe fn fn_8005d0c0(manager: usize) -> u32 {
 /// # Confidence
 /// high - the four stores and the sentinel are literal.
 pub unsafe fn fn_8005d0d0(manager: usize) {
-    platform::write_u32(manager + 0x60, platform::read_u32(manager + 100));
-    platform::write_u32(manager + 100, platform::read_u32(manager + 0x68));
-    platform::write_u32(manager + 0x68, platform::read_u32(manager + 0x6C));
-    platform::write_u32(manager + 0x6C, 0xFFFF_FFFF);
+    DaPyDemoMng::at(manager).set_unk_60(DaPyDemoMng::at(manager).unk_64());
+    DaPyDemoMng::at(manager).set_unk_64(DaPyDemoMng::at(manager).unk_68());
+    DaPyDemoMng::at(manager).set_unk_68(DaPyDemoMng::at(manager).unk_6c());
+    DaPyDemoMng::at(manager).set_unk_6c(0xFFFF_FFFF);
 }
 
 // ---------------------------------------------------------------------------
@@ -621,6 +636,7 @@ pub unsafe fn fn_8005d0d0(manager: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005B3A0` at `0x8005B3A0` (64 bytes)
+/// - Symbol: `daPyDemoMng_c::__ct()`
 /// - Evidence: `work/ghidra/main-gb/export/8005b3a0_FUN_8005b3a0.c`
 ///
 /// # Arguments
@@ -656,6 +672,7 @@ pub unsafe fn fn_8005b3a0(this: usize) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005B3E0` at `0x8005B3E0` (72 bytes)
+/// - Symbol: `daPyDemoMng_c::__dt()`
 /// - Evidence: `work/ghidra/main-gb/export/8005b3e0_FUN_8005b3e0.c`
 ///
 /// # Arguments
@@ -692,6 +709,7 @@ pub unsafe fn fn_8005b3e0(this: usize, destroy: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005B430` at `0x8005B430` (52 bytes)
+/// - Symbol: `daPyDemoMng_c::initStage()`
 /// - Evidence: `work/ghidra/main-gb/export/8005b430_FUN_8005b430.c`
 ///
 /// # Arguments
@@ -710,7 +728,7 @@ pub unsafe fn fn_8005b3e0(this: usize, destroy: i32) -> usize {
 /// high - one call plus one store; the call's receiver is the still-live `r3`.
 pub unsafe fn fn_8005b430(this: usize) {
     fn_8005b4a0(this);
-    platform::write_u32(this + 0x80, 0xFFFF_FFFF);
+    DaPyDemoMng::at(this).set_unk_80(0xFFFF_FFFF);
 }
 
 // ---------------------------------------------------------------------------
@@ -722,6 +740,7 @@ pub unsafe fn fn_8005b430(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005B470` at `0x8005B470` (36 bytes)
+/// - Symbol: `daPyDemoMng_c::initCourseIn()`
 /// - Evidence: `work/ghidra/main-gb/export/8005b470_FUN_8005b470.c`
 ///
 /// # Arguments
@@ -739,12 +758,12 @@ pub unsafe fn fn_8005b430(this: usize) {
 /// # Confidence
 /// high - every offset and the `-1` sentinel are literal.
 pub unsafe fn fn_8005b470(this: usize) {
-    platform::write_u8(this + 0x42, 0);
-    platform::write_u32(this + 0x88, 0);
-    platform::write_u32(this + 0x20, 0xFFFF_FFFF);
-    platform::write_u32(this + 0x24, 0xFFFF_FFFF);
-    platform::write_u32(this + 0x28, 0xFFFF_FFFF);
-    platform::write_u32(this + 0x2C, 0xFFFF_FFFF);
+    DaPyDemoMng::at(this).set_unk_42(0);
+    DaPyDemoMng::at(this).set_unk_88(0);
+    DaPyDemoMng::at(this).set_unk_20(0xFFFF_FFFF);
+    DaPyDemoMng::at(this).set_unk_24(0xFFFF_FFFF);
+    DaPyDemoMng::at(this).set_unk_28(0xFFFF_FFFF);
+    DaPyDemoMng::at(this).set_unk_2c(0xFFFF_FFFF);
 }
 
 // ---------------------------------------------------------------------------
@@ -760,6 +779,7 @@ pub unsafe fn fn_8005b470(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005B4A0` at `0x8005B4A0` (176 bytes)
+/// - Symbol: `daPyDemoMng_c::init()`
 /// - Evidence: `work/ghidra/main-gb/export/8005b4a0_FUN_8005b4a0.c`
 ///
 /// # Arguments
@@ -780,53 +800,53 @@ pub unsafe fn fn_8005b470(this: usize) {
 pub unsafe fn fn_8005b4a0(this: usize) {
     let default = platform::read_u32(W74_DEFAULT_8042BA18);
     // observed: seven zeroed words at +0x04..+0x1C.
-    platform::write_u32(this + 0x04, 0);
-    platform::write_u32(this + 0x08, 0);
-    platform::write_u32(this + 0x0C, 0);
-    platform::write_u32(this + 0x10, 0);
-    platform::write_u32(this + 0x14, 0);
-    platform::write_u32(this + 0x18, 0);
-    platform::write_u32(this + 0x1C, 0);
+    DaPyDemoMng::at(this).set_unk_4(0);
+    DaPyDemoMng::at(this).set_unk_8(0);
+    DaPyDemoMng::at(this).set_unk_c(0);
+    DaPyDemoMng::at(this).set_unk_10(0);
+    DaPyDemoMng::at(this).set_unk_14(0);
+    DaPyDemoMng::at(this).set_unk_18(0);
+    DaPyDemoMng::at(this).set_unk_1c(0);
     // observed: the four slot ids start empty.
-    platform::write_u32(this + 0x20, 0xFFFF_FFFF);
-    platform::write_u32(this + 0x24, 0xFFFF_FFFF);
-    platform::write_u32(this + 0x28, 0xFFFF_FFFF);
-    platform::write_u32(this + 0x2C, 0xFFFF_FFFF);
+    DaPyDemoMng::at(this).set_unk_20(0xFFFF_FFFF);
+    DaPyDemoMng::at(this).set_unk_24(0xFFFF_FFFF);
+    DaPyDemoMng::at(this).set_unk_28(0xFFFF_FFFF);
+    DaPyDemoMng::at(this).set_unk_2c(0xFFFF_FFFF);
     // observed: first three-float block, seeded from the SDA default.
-    platform::write_u32(this + 0x30, default);
-    platform::write_u32(this + 0x34, default);
-    platform::write_u32(this + 0x38, default);
-    platform::write_u32(this + 0x3C, 0);
+    DaPyDemoMng::at(this).set_unk_30(f32::from_bits(default));
+    DaPyDemoMng::at(this).set_unk_34(f32::from_bits(default));
+    DaPyDemoMng::at(this).set_unk_38(f32::from_bits(default));
+    DaPyDemoMng::at(this).set_unk_3c(0);
     // observed: six flag bytes +0x40..+0x45.
-    platform::write_u8(this + 0x40, 0);
-    platform::write_u8(this + 0x41, 0);
-    platform::write_u8(this + 0x42, 0);
-    platform::write_u8(this + 0x43, 0);
-    platform::write_u8(this + 0x44, 0);
-    platform::write_u8(this + 0x45, 0);
+    DaPyDemoMng::at(this).set_unk_40(0);
+    DaPyDemoMng::at(this).set_unk_41(0);
+    DaPyDemoMng::at(this).set_unk_42(0);
+    DaPyDemoMng::at(this).set_unk_43(0);
+    DaPyDemoMng::at(this).set_unk_44(0);
+    DaPyDemoMng::at(this).set_unk_45(0);
     // observed: second three-float block.
-    platform::write_u32(this + 0x48, default);
-    platform::write_u32(this + 0x4C, default);
-    platform::write_u32(this + 0x50, default);
-    platform::write_u32(this + 0x54, 0);
+    DaPyDemoMng::at(this).set_unk_48(f32::from_bits(default));
+    DaPyDemoMng::at(this).set_unk_4c(f32::from_bits(default));
+    DaPyDemoMng::at(this).set_unk_50(default);
+    DaPyDemoMng::at(this).set_unk_54(0);
     // observed: the export writes +0x84/+0x88 first...
-    platform::write_u32(this + 0x84, 0xFFFF_FFFF);
-    platform::write_u32(this + 0x88, 0);
+    DaPyDemoMng::at(this).set_unk_84(0xFFFF_FFFF);
+    DaPyDemoMng::at(this).set_unk_88(0);
     // ...then the +0x58..+0x7C block...
-    platform::write_u32(this + 0x58, 0);
-    platform::write_u32(this + 0x5C, 0);
-    platform::write_u32(this + 0x60, 0xFFFF_FFFF);
-    platform::write_u32(this + 0x70, 0xFFFF_FFFF);
-    platform::write_u32(this + 0x64, 0xFFFF_FFFF);
-    platform::write_u32(this + 0x74, 0xFFFF_FFFF);
-    platform::write_u32(this + 0x68, 0xFFFF_FFFF);
-    platform::write_u32(this + 0x78, 0xFFFF_FFFF);
-    platform::write_u32(this + 0x6C, 0xFFFF_FFFF);
-    platform::write_u32(this + 0x7C, 0xFFFF_FFFF);
+    DaPyDemoMng::at(this).set_unk_58(0);
+    DaPyDemoMng::at(this).set_unk_5c(0);
+    DaPyDemoMng::at(this).set_unk_60(0xFFFF_FFFF);
+    DaPyDemoMng::at(this).set_unk_70(0xFFFF_FFFF);
+    DaPyDemoMng::at(this).set_unk_64(0xFFFF_FFFF);
+    DaPyDemoMng::at(this).set_unk_74(0xFFFF_FFFF);
+    DaPyDemoMng::at(this).set_unk_68(0xFFFF_FFFF);
+    DaPyDemoMng::at(this).set_unk_78(0xFFFF_FFFF);
+    DaPyDemoMng::at(this).set_unk_6c(0xFFFF_FFFF);
+    DaPyDemoMng::at(this).set_unk_7c(0xFFFF_FFFF);
     // ...and the trailing results.
-    platform::write_u32(this + 0x8C, 0xFFFF_FFFF);
-    platform::write_u32(this + 0x90, 0xFFFF_FFFF);
-    platform::write_u32(this + 0x94, 0);
+    DaPyDemoMng::at(this).set_unk_8c(0xFFFF_FFFF);
+    DaPyDemoMng::at(this).set_unk_90(0xFFFF_FFFF);
+    DaPyDemoMng::at(this).set_unk_94(0);
 }
 
 // ---------------------------------------------------------------------------
@@ -841,6 +861,7 @@ pub unsafe fn fn_8005b4a0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005B550` at `0x8005B550` (96 bytes)
+/// - Symbol: `daPyDemoMng_c::update()`
 /// - Evidence: `work/ghidra/main-gb/export/8005b550_FUN_8005b550.c`
 ///
 /// # Arguments
@@ -861,15 +882,15 @@ pub unsafe fn fn_8005b4a0(this: usize) {
 /// literal; `0x8005C410` stays an address call because its 692-byte body is not
 /// part of this pass.
 pub unsafe fn fn_8005b550(this: usize) {
-    if platform::read_u32(this + 0x54) != 0 {
-        let hold = platform::read_u32(this + 0x54).wrapping_add(1);
-        platform::write_u32(this + 0x54, hold);
+    if DaPyDemoMng::at(this).unk_54() != 0 {
+        let hold = DaPyDemoMng::at(this).unk_54().wrapping_add(1);
+        DaPyDemoMng::at(this).set_unk_54(hold);
     }
-    if platform::read_u32(this + 0x0C) != 0 {
-        let countdown = platform::read_u32(this + 0x0C).wrapping_sub(1);
-        platform::write_u32(this + 0x0C, countdown);
+    if DaPyDemoMng::at(this).unk_c() != 0 {
+        let countdown = DaPyDemoMng::at(this).unk_c().wrapping_sub(1);
+        DaPyDemoMng::at(this).set_unk_c(countdown);
     }
-    match platform::read_u32(this + 0x04) {
+    match DaPyDemoMng::at(this).unk_4() {
         1 => fn_8005c090(this),
         2 => {
             platform::call1(W74_STATE_2_8005C410, this as u32);
@@ -888,6 +909,7 @@ pub unsafe fn fn_8005b550(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005B5C0` at `0x8005B5C0` (12 bytes)
+/// - Symbol: `daPyDemoMng_c::setDemoMode(daPyDemoMng_c::Mode_e, int)`
 /// - Evidence: `work/ghidra/main-gb/export/8005b5c0_FUN_8005b5c0.c`
 ///
 /// # Arguments
@@ -907,8 +929,8 @@ pub unsafe fn fn_8005b550(this: usize) {
 /// # Confidence
 /// high - the body is two stores, no branches.
 pub unsafe fn fn_8005b5c0(this: usize, state: u32, phase: u32) {
-    platform::write_u32(this + 0x04, state);
-    platform::write_u32(this + 0x08, phase);
+    DaPyDemoMng::at(this).set_unk_4(state);
+    DaPyDemoMng::at(this).set_unk_8(phase);
 }
 
 // ---------------------------------------------------------------------------
@@ -919,6 +941,7 @@ pub unsafe fn fn_8005b5c0(this: usize, state: u32, phase: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005B5D0` at `0x8005B5D0` (52 bytes)
+/// - Symbol: `daPyDemoMng_c::releaseDemoMode(int)`
 /// - Evidence: `work/ghidra/main-gb/export/8005b5d0_FUN_8005b5d0.c`
 ///
 /// # Arguments
@@ -938,7 +961,7 @@ pub unsafe fn fn_8005b5c0(this: usize, state: u32, phase: u32) {
 /// second argument, which is passed as `0` here.
 pub unsafe fn fn_8005b5d0(this: usize) {
     fn_8005ca50(this, 0);
-    platform::write_u32(this + 0x04, 0);
+    DaPyDemoMng::at(this).set_unk_4(0);
 }
 
 // ---------------------------------------------------------------------------
@@ -952,6 +975,7 @@ pub unsafe fn fn_8005b5d0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005B610` at `0x8005B610` (20 bytes)
+/// - Symbol: `daPyDemoMng_c::isDemoMode(daPyDemoMng_c::Mode_e) const`
 /// - Evidence: `work/ghidra/main-gb/export/8005b610_FUN_8005b610.c`
 ///
 /// # Arguments
@@ -971,7 +995,7 @@ pub unsafe fn fn_8005b5d0(this: usize) {
 /// high - the `clz(diff) >> 5` idiom is an equality test and the offset is
 /// literal.
 pub unsafe fn fn_8005b610(this: usize, state: i32) -> u32 {
-    (state == platform::read_i32(this + 0x04)) as u32
+    (state == (DaPyDemoMng::at(this).unk_4()) as i32) as u32
 }
 
 // ---------------------------------------------------------------------------
@@ -983,6 +1007,7 @@ pub unsafe fn fn_8005b610(this: usize, state: i32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005B630` at `0x8005B630` (88 bytes)
+/// - Symbol: `daPyDemoMng_c::isDemoMode(daPyDemoMng_c::Mode_e, int) const`
 /// - Evidence: `work/ghidra/main-gb/export/8005b630_FUN_8005b630.c`
 ///
 /// # Arguments
@@ -1003,7 +1028,7 @@ pub unsafe fn fn_8005b610(this: usize, state: i32) -> u32 {
 /// high - the two tests and the short-circuit order are literal; the unprinted
 /// arguments of `0x8005B610` are restored from the still-live `r3`/`r4`.
 pub unsafe fn fn_8005b630(this: usize, state: i32, phase: i32) -> u32 {
-    if fn_8005b610(this, state) == 0 || phase != platform::read_i32(this + 0x08) {
+    if fn_8005b610(this, state) == 0 || phase != (DaPyDemoMng::at(this).unk_8()) as i32 {
         return 0;
     }
     1
@@ -1017,6 +1042,7 @@ pub unsafe fn fn_8005b630(this: usize, state: i32, phase: i32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005B690` at `0x8005B690` (12 bytes)
+/// - Symbol: `daPyDemoMng_c::deleteNotGoalPlayer()`
 /// - Evidence: `work/ghidra/main-gb/export/8005b690_FUN_8005b690.c`
 ///
 /// # Arguments
@@ -1034,7 +1060,7 @@ pub unsafe fn fn_8005b630(this: usize, state: i32, phase: i32) -> u32 {
 /// # Confidence
 /// high - literal constant and offset.
 pub unsafe fn fn_8005b690(this: usize) {
-    platform::write_u32(this + 0x3C, 0x50);
+    DaPyDemoMng::at(this).set_unk_3c(0x50);
 }
 
 // ---------------------------------------------------------------------------
@@ -1051,6 +1077,7 @@ pub unsafe fn fn_8005b690(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005B6A0` at `0x8005B6A0` (216 bytes)
+/// - Symbol: `daPyDemoMng_c::calcNotGoalPlayer()`
 /// - Evidence: `work/ghidra/main-gb/export/8005b6a0_FUN_8005b6a0.c`
 ///
 /// # Arguments
@@ -1072,11 +1099,11 @@ pub unsafe fn fn_8005b690(this: usize) {
 /// resolver addresses and the meaning of slots `+0x6C`/`+0x12C` are inferred
 /// from their use.
 pub unsafe fn fn_8005b6a0(this: usize) {
-    if platform::read_u32(this + 0x3C) == 0 {
+    if DaPyDemoMng::at(this).unk_3c() == 0 {
         return;
     }
-    let timer = platform::read_u32(this + 0x3C).wrapping_sub(1);
-    platform::write_u32(this + 0x3C, timer);
+    let timer = DaPyDemoMng::at(this).unk_3c().wrapping_sub(1);
+    DaPyDemoMng::at(this).set_unk_3c(timer);
     if timer != 0 {
         return;
     }
@@ -1115,6 +1142,7 @@ pub unsafe fn fn_8005b6a0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005B780` at `0x8005B780` (68 bytes)
+/// - Symbol: `daPyDemoMng_c::setGoalDemoList(int)`
 /// - Evidence: `work/ghidra/main-gb/export/8005b780_FUN_8005b780.c`
 ///
 /// # Arguments
@@ -1152,6 +1180,7 @@ pub unsafe fn fn_8005b780(this: usize, id: i32) -> i32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005B7D0` at `0x8005B7D0` (60 bytes)
+/// - Symbol: `daPyDemoMng_c::isGoalAllEntryPlayer()`
 /// - Evidence: `work/ghidra/main-gb/export/8005b7d0_FUN_8005b7d0.c`
 ///
 /// # Arguments
@@ -1171,7 +1200,7 @@ pub unsafe fn fn_8005b780(this: usize, id: i32) -> i32 {
 /// medium - the equality idiom and the offset are literal; `0x8005FFB0` is not
 /// translated here and is called with no arguments, as the export shows.
 pub unsafe fn fn_8005b7d0(this: usize) -> u32 {
-    (call0_u32(W74_SLOT_COUNT_8005FFB0) == platform::read_u32(this + 0x1C)) as u32
+    (call0_u32(W74_SLOT_COUNT_8005FFB0) == DaPyDemoMng::at(this).unk_1c()) as u32
 }
 
 // ---------------------------------------------------------------------------
@@ -1183,6 +1212,7 @@ pub unsafe fn fn_8005b7d0(this: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005B810` at `0x8005B810` (32 bytes)
+/// - Symbol: `daPyDemoMng_c::stopBgmGoalDemo()`
 /// - Evidence: `work/ghidra/main-gb/export/8005b810_FUN_8005b810.c`
 ///
 /// # Arguments
@@ -1201,10 +1231,10 @@ pub unsafe fn fn_8005b7d0(this: usize) -> u32 {
 /// # Confidence
 /// high - the guard, the byte store, the SDA base and the cue id are literal.
 pub unsafe fn fn_8005b810(this: usize) {
-    if platform::read_u8(this + 0x43) != 0 {
+    if DaPyDemoMng::at(this).unk_43() != 0 {
         return;
     }
-    platform::write_u8(this + 0x43, 1);
+    DaPyDemoMng::at(this).set_unk_43(1);
     crate::audio::ax::fn_8019bd20(platform::read_u32(W74_SOUND_8042A4A8), 1);
 }
 
@@ -1217,6 +1247,7 @@ pub unsafe fn fn_8005b810(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005B840` at `0x8005B840` (84 bytes)
+/// - Symbol: `daPyDemoMng_c::getPoleBelowPlayer(int)`
 /// - Evidence: `work/ghidra/main-gb/export/8005b840_FUN_8005b840.c`
 ///
 /// # Arguments
@@ -1235,7 +1266,7 @@ pub unsafe fn fn_8005b810(this: usize) {
 /// # Confidence
 /// high - the `index != 0` guard and the `index - 1` fetch are literal.
 pub unsafe fn fn_8005b840(this: usize, id: i32) -> i32 {
-    let count = platform::read_i32(this + 0x1C);
+    let count = (DaPyDemoMng::at(this).unk_1c()) as i32;
     let mut index = 0i32;
     let mut remaining = count;
     while remaining > 0 {
@@ -1257,6 +1288,7 @@ pub unsafe fn fn_8005b840(this: usize, id: i32) -> i32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005BCF0` at `0x8005BCF0` (108 bytes)
+/// - Symbol: `daPyDemoMng_c::executeGoalDemo_PoleDown()`
 /// - Evidence: `work/ghidra/main-gb/export/8005bcf0_FUN_8005bcf0.c`
 ///
 /// # Arguments
@@ -1275,7 +1307,7 @@ pub unsafe fn fn_8005b840(this: usize, id: i32) -> i32 {
 /// high - the phase store, the `-1` test and the flag id are literal; the
 /// resolver's argument is the slot id loaded just before the call.
 pub unsafe fn fn_8005bcf0(this: usize) {
-    platform::write_u32(this + 0x08, 2);
+    DaPyDemoMng::at(this).set_unk_8(2);
     let mut index = 0usize;
     while index < 4 {
         let id = platform::read_i32(this + 0x20 + index * 4);
@@ -1302,6 +1334,7 @@ pub unsafe fn fn_8005bcf0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005BD60` at `0x8005BD60` (208 bytes)
+/// - Symbol: `daPyDemoMng_c::executeGoalDemo_JumpCheck()`
 /// - Evidence: `work/ghidra/main-gb/export/8005bd60_FUN_8005bd60.c`
 ///
 /// # Arguments
@@ -1320,7 +1353,7 @@ pub unsafe fn fn_8005bcf0(this: usize) {
 /// high - the flag test, the presence-bit scan, the two event-flag ids and the
 /// four stores are literal.
 pub unsafe fn fn_8005bd60(this: usize) {
-    if platform::read_u32(this + 0x10) & 2 == 0 {
+    if DaPyDemoMng::at(this).unk_10() & 2 == 0 {
         return;
     }
     let mut slot = 0u32;
@@ -1334,11 +1367,11 @@ pub unsafe fn fn_8005bd60(this: usize) {
         }
         slot += 1;
     }
-    platform::write_u32(this + 0x54, 0);
-    platform::write_u32(this + 0x08, 3);
-    let count = platform::read_i32(this + 0x1C);
-    platform::write_i32(this + 0x18, count - 1);
-    platform::write_u32(this + 0x0C, 10);
+    DaPyDemoMng::at(this).set_unk_54(0);
+    DaPyDemoMng::at(this).set_unk_8(3);
+    let count = (DaPyDemoMng::at(this).unk_1c()) as i32;
+    DaPyDemoMng::at(this).set_unk_18((count - 1) as u32);
+    DaPyDemoMng::at(this).set_unk_c(10);
 }
 
 // ---------------------------------------------------------------------------
@@ -1353,6 +1386,7 @@ pub unsafe fn fn_8005bd60(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005BE30` at `0x8005BE30` (216 bytes)
+/// - Symbol: `daPyDemoMng_c::executeGoalDemo_Jump()`
 /// - Evidence: `work/ghidra/main-gb/export/8005be30_FUN_8005be30.c`
 ///
 /// # Arguments
@@ -1373,28 +1407,28 @@ pub unsafe fn fn_8005bd60(this: usize) {
 /// high - the cursor arithmetic, the two sound variants and the `10`-tick
 /// reload are literal.
 pub unsafe fn fn_8005be30(this: usize) {
-    let cursor = platform::read_i32(this + 0x18);
+    let cursor = (DaPyDemoMng::at(this).unk_18()) as i32;
     if cursor < 0 {
-        platform::write_u32(this + 0x08, 4);
+        DaPyDemoMng::at(this).set_unk_8(4);
         return;
     }
-    if cursor == 0 && platform::read_u32(this + 0x54) == 0 {
-        let variant = if platform::read_u8(this + 0x40) == 0 { 0 } else { 1 };
+    if cursor == 0 && DaPyDemoMng::at(this).unk_54() == 0 {
+        let variant = if DaPyDemoMng::at(this).unk_40() == 0 { 0 } else { 1 };
         crate::audio::ax::fn_8019c1e0(platform::read_u32(W74_SOUND_8042A4A8), variant);
-        let hold = platform::read_u32(this + 0x54).wrapping_add(1);
-        platform::write_u32(this + 0x54, hold);
+        let hold = DaPyDemoMng::at(this).unk_54().wrapping_add(1);
+        DaPyDemoMng::at(this).set_unk_54(hold);
     }
-    if platform::read_u32(this + 0x0C) == 0 {
+    if DaPyDemoMng::at(this).unk_c() == 0 {
         let id = platform::read_i32(this + cursor as usize * 4 + 0x20);
         let actor = platform::call1(SLOT_LOOKUP_8005FB90, id as u32) as usize;
         // observed: the cursor is re-read after the resolver call.
-        let previous = platform::read_i32(this + 0x18);
-        platform::write_i32(this + 0x18, previous - 1);
+        let previous = (DaPyDemoMng::at(this).unk_18()) as i32;
+        DaPyDemoMng::at(this).set_unk_18((previous - 1) as u32);
         if actor != 0 {
-            let count = platform::read_i32(this + 0x1C);
-            platform::write_i32(actor + 0x434, count - (previous + 1));
+            let count = (DaPyDemoMng::at(this).unk_1c()) as i32;
+            DaPlBase::at(actor).set_unk_434((count - (previous + 1)) as u32);
             fn_80056c70(actor, 0x69);
-            platform::write_u32(this + 0x0C, 10);
+            DaPyDemoMng::at(this).set_unk_c(10);
         }
     }
 }
@@ -1408,6 +1442,7 @@ pub unsafe fn fn_8005be30(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005BF10` at `0x8005BF10` (180 bytes)
+/// - Symbol: `daPyDemoMng_c::executeGoalDemo_Land()`
 /// - Evidence: `work/ghidra/main-gb/export/8005bf10_FUN_8005bf10.c`
 ///
 /// # Arguments
@@ -1437,9 +1472,9 @@ pub unsafe fn fn_8005bf10(this: usize) {
         }
         slot += 1;
     }
-    platform::write_u32(this + 0x08, 5);
-    let flags = platform::read_u32(this + 0x10) | 8;
-    platform::write_u32(this + 0x10, flags);
+    DaPyDemoMng::at(this).set_unk_8(5);
+    let flags = DaPyDemoMng::at(this).unk_10() | 8;
+    DaPyDemoMng::at(this).set_unk_10(flags);
 }
 
 // ---------------------------------------------------------------------------
@@ -1451,6 +1486,7 @@ pub unsafe fn fn_8005bf10(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005C090` at `0x8005C090` (156 bytes)
+/// - Symbol: `daPyDemoMng_c::executeGoalDemo()`
 /// - Evidence: `work/ghidra/main-gb/export/8005c090_FUN_8005c090.c`
 ///
 /// # Arguments
@@ -1470,7 +1506,7 @@ pub unsafe fn fn_8005bf10(this: usize) {
 /// medium - the six-way dispatch and the two tail calls are literal; phases `0`
 /// and `5` remain address calls because their bodies are not part of this pass.
 pub unsafe fn fn_8005c090(this: usize) {
-    match platform::read_i32(this + 0x08) {
+    match (DaPyDemoMng::at(this).unk_8()) as i32 {
         0 => {
             platform::call1(W74_PHASE_0_8005B8A0, this as u32);
         }
@@ -1496,6 +1532,7 @@ pub unsafe fn fn_8005c090(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005C1A0` at `0x8005C1A0` (112 bytes)
+/// - Symbol: `daPyDemoMng_c::setGoalDemoRunCastle()`
 /// - Evidence: `work/ghidra/main-gb/export/8005c1a0_FUN_8005c1a0.c`
 ///
 /// # Arguments
@@ -1536,6 +1573,7 @@ pub unsafe fn fn_8005c1a0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005C210` at `0x8005C210` (160 bytes)
+/// - Symbol: `daPyDemoMng_c::isAllPlayerGoalIn()`
 /// - Evidence: `work/ghidra/main-gb/export/8005c210_FUN_8005c210.c`
 ///
 /// # Arguments
@@ -1579,6 +1617,7 @@ pub unsafe fn fn_8005c210() -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005C9D0` at `0x8005C9D0` (128 bytes)
+/// - Symbol: `daPyDemoMng_c::isAllPlayerControlDemo()`
 /// - Evidence: `work/ghidra/main-gb/export/8005c9d0_FUN_8005c9d0.c`
 ///
 /// # Arguments
@@ -1625,6 +1664,7 @@ pub unsafe fn fn_8005c9d0() -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005C2B0` at `0x8005C2B0` (348 bytes)
+/// - Symbol: `daPyDemoMng_c::setHanabiEffect()`
 /// - Evidence: `work/ghidra/main-gb/export/8005c2b0_FUN_8005c2b0.c`
 ///
 /// # Arguments
@@ -1647,11 +1687,11 @@ pub unsafe fn fn_8005c9d0() -> u32 {
 /// high - every table, index and call is literal; only the semantic naming of
 /// the two cues is inferred from the string table.
 pub unsafe fn fn_8005c2b0(this: usize) {
-    if platform::read_u8(this + 0x40) == 0 {
+    if DaPyDemoMng::at(this).unk_40() == 0 {
         return;
     }
-    let count = u32::from(platform::read_u8(this + 0x41));
-    let index = u32::from(platform::read_u8(this + 0x44));
+    let count = u32::from(DaPyDemoMng::at(this).unk_41());
+    let index = u32::from(DaPyDemoMng::at(this).unk_44());
     if index >= count {
         return;
     }
@@ -1662,12 +1702,12 @@ pub unsafe fn fn_8005c2b0(this: usize) {
     let offset = ring_table + index as usize * 0x0C;
     let mut position = crate::platform::GuestLocal::new( [0u32; 4]);
     let position_addr = position.as_mut_ptr() as usize;
-    write_f32(position_addr, read_f32(this + 0x48) + read_f32(offset));
+    write_f32(position_addr, DaPyDemoMng::at(this).unk_48() + read_f32(offset));
     write_f32(
         position_addr + 4,
-        read_f32(this + 0x4C) + read_f32(offset + 4),
+        DaPyDemoMng::at(this).unk_4c() + read_f32(offset + 4),
     );
-    platform::write_u32(position_addr + 8, platform::read_u32(this + 0x50));
+    platform::write_u32(position_addr + 8, DaPyDemoMng::at(this).unk_50());
 
     let (name, cue) = if index == 0 {
         if count < 10 {
@@ -1681,8 +1721,8 @@ pub unsafe fn fn_8005c2b0(this: usize) {
     } else {
         // observed: the four-model rotation is `(byte + random + 1) & 3`.
         let random = platform::call1(0x800B_2EE0, 6);
-        let next = (random + u32::from(platform::read_u8(this + 0x45)) + 1) & 3;
-        platform::write_u8(this + 0x45, next as u8);
+        let next = (random + u32::from(DaPyDemoMng::at(this).unk_45()) + 1) & 3;
+        DaPyDemoMng::at(this).set_unk_45(next as u8);
         (
             platform::read_u32(W98_FIREWORK_NAMES_803096A0 + (next as usize & 3) * 4),
             0x250u32,
@@ -1721,6 +1761,7 @@ pub unsafe fn fn_8005c2b0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005C410` at `0x8005C410` (692 bytes)
+/// - Symbol: `daPyDemoMng_c::executeGoalCastle()`
 /// - Evidence: `work/ghidra/main-gb/export/8005c410_FUN_8005c410.c`
 ///
 /// # Arguments
@@ -1745,44 +1786,44 @@ pub unsafe fn fn_8005c2b0(this: usize) {
 /// globals at `0x80429F7C`, `0x8042A040`, `0x8042A1F0` and `0x80315B98` are
 /// known only by address, so their roles stay inferred.
 pub unsafe fn fn_8005c410(this: usize) {
-    match platform::read_i32(this + 0x08) {
+    match (DaPyDemoMng::at(this).unk_8()) as i32 {
         0 => {
-            if platform::read_u8(this + 0x40) == 0 {
+            if DaPyDemoMng::at(this).unk_40() == 0 {
                 if fn_8005c210() != 0 {
-                    platform::write_u32(this + 0x08, 2);
-                    platform::write_u32(this + 0x0C, 0x1C);
+                    DaPyDemoMng::at(this).set_unk_8(2);
+                    DaPyDemoMng::at(this).set_unk_c(0x1C);
                 }
-            } else if platform::read_i32(this + 0x54) > 0x167 {
-                platform::write_u8(this + 0x44, platform::read_u8(this + 0x41));
-                platform::write_u32(this + 0x0C, 10);
-                platform::write_u32(this + 0x08, 1);
+            } else if (DaPyDemoMng::at(this).unk_54()) as i32 > 0x167 {
+                DaPyDemoMng::at(this).set_unk_44(DaPyDemoMng::at(this).unk_41());
+                DaPyDemoMng::at(this).set_unk_c(10);
+                DaPyDemoMng::at(this).set_unk_8(1);
             }
         }
         1 => {
-            if platform::read_i32(this + 0x0C) == 0 {
-                let rings = platform::read_u8(this + 0x44).wrapping_sub(1);
-                platform::write_u8(this + 0x44, rings);
+            if (DaPyDemoMng::at(this).unk_c()) as i32 == 0 {
+                let rings = DaPyDemoMng::at(this).unk_44().wrapping_sub(1);
+                DaPyDemoMng::at(this).set_unk_44(rings);
                 fn_8005c2b0(this);
-                platform::write_u32(this + 0x0C, 0x1C);
+                DaPyDemoMng::at(this).set_unk_c(0x1C);
                 if rings == 0 {
-                    platform::write_u32(this + 0x08, 2);
-                    platform::write_u32(this + 0x0C, 0x3C);
+                    DaPyDemoMng::at(this).set_unk_8(2);
+                    DaPyDemoMng::at(this).set_unk_c(0x3C);
                 }
             }
         }
         2 => {
-            if platform::read_i32(this + 0x0C) == 0 {
+            if (DaPyDemoMng::at(this).unk_c()) as i32 == 0 {
                 let notice = platform::read_u32(W98_NOTICE_80429F7C) as usize;
                 platform::write_u32(notice + 0x68, 0);
-                if platform::read_u8(this + 0x42) != 0 {
+                if DaPyDemoMng::at(this).unk_42() != 0 {
                     platform::write_u32(notice + 0x68, 1);
                 }
-                platform::write_u32(notice + 0x64, u32::from(platform::read_u8(this + 0x41)));
+                platform::write_u32(notice + 0x64, u32::from(DaPyDemoMng::at(this).unk_41()));
 
                 let mode = platform::read_u32(W98_BONUS_MODE_80315B98);
                 // observed 0x8005C53C..0x8005C54C: `neg r3,r5` / `or r3,r3,r5` /
                 // `rlwinm r0,r3,1,31,31` - the MWCC `!= 0` idiom, not a sign test.
-                let second = platform::read_u32(this + 0x14);
+                let second = DaPyDemoMng::at(this).unk_14();
                 platform::write_u32(W98_SIGN_8042A1FC, (second.wrapping_neg() | second) >> 31);
 
                 let high = platform::read_u32(W98_BONUS_HIGH_80315B9C);
@@ -1795,7 +1836,7 @@ pub unsafe fn fn_8005c410(this: usize) {
                             platform::read_u32(W98_CUE_OWNER_8042A040),
                             0xFFFF_FFFF,
                         );
-                        if platform::read_u32(this + 0x14) == 0 {
+                        if DaPyDemoMng::at(this).unk_14() == 0 {
                             platform::call4(0x800C_E3C0, handle, 2, 3, 0x90) == 0
                         } else {
                             platform::call4(0x800C_E3C0, handle, 2, 3, 0x120) == 0
@@ -1808,13 +1849,13 @@ pub unsafe fn fn_8005c410(this: usize) {
                         platform::write_u8(ui + 0xB9, 0);
                         platform::write_u8(ui + 0xB8, 1);
                         platform::write_u8(ui + 0xB5, 1);
-                        platform::write_u32(this + 0x08, 3);
+                        DaPyDemoMng::at(this).set_unk_8(3);
                         awarded = true;
                     }
                 }
                 if !awarded {
                     platform::call4(0x8010_2260, 3, 0, 0, 5);
-                    platform::write_u32(this + 0x04, 0);
+                    DaPyDemoMng::at(this).set_unk_4(0);
                 }
             }
         }
@@ -1844,6 +1885,7 @@ pub unsafe fn fn_8005c410(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005C6D0` at `0x8005C6D0` (344 bytes)
+/// - Symbol: `daPyDemoMng_c::calcGoalCenterPos()`
 /// - Evidence: `work/ghidra/main-gb/export/8005c6d0_FUN_8005c6d0.c`
 ///
 /// # Arguments
@@ -1878,7 +1920,7 @@ pub unsafe fn fn_8005c6d0(this: usize) {
                 let mut axis = 0usize;
                 while axis < 3 {
                     let current = f32::from_bits(sum[axis]);
-                    let value = read_f32(player + 0xAC + axis * 4);
+                    let value = read_f32(player + DBaseActor::OFFSET_POS + axis * 4);
                     sum[axis] = (current + value).to_bits();
                     axis += 1;
                 }
@@ -1894,14 +1936,14 @@ pub unsafe fn fn_8005c6d0(this: usize) {
     let y = f32::from_bits(sum[1]);
     let z = f32::from_bits(sum[2]);
     let divisor = count as f32;
-    if platform::read_i32(this + 4) == 1 {
+    if (DaPyDemoMng::at(this).unk_4()) as i32 == 1 {
         let scale = 1.0f32 / divisor; // observed: 0x8042BA2C is 1.0f
-        write_f32(this + 0x30, x * scale);
-        write_f32(this + 0x34, y * scale);
-        write_f32(this + 0x38, z * scale);
+        DaPyDemoMng::at(this).set_unk_30(x * scale);
+        DaPyDemoMng::at(this).set_unk_34(y * scale);
+        DaPyDemoMng::at(this).set_unk_38(z * scale);
     } else {
         // observed: the unscaled branch divides X only; Y and Z keep the sums.
-        write_f32(this + 0x30, x / divisor);
+        DaPyDemoMng::at(this).set_unk_30(x / divisor);
     }
 }
 
@@ -1917,6 +1959,7 @@ pub unsafe fn fn_8005c6d0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005D100` at `0x8005D100` (380 bytes)
+/// - Symbol: `daPyDemoMng_c::clearDemoNo(signed char)`
 /// - Evidence: `work/ghidra/main-gb/export/8005d100_FUN_8005d100.c`
 ///
 /// # Arguments
@@ -1968,6 +2011,7 @@ pub unsafe fn fn_8005d100(this: usize, removed: i8) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005BFD0` at `0x8005BFD0` (192 bytes)
+/// - Symbol: `daPyDemoMng_c::executeGoalDemo_KimeWait()`
 /// - Evidence: `work/ghidra/main-gb/export/8005bfd0_FUN_8005bfd0.c`
 ///
 /// # Arguments
@@ -2006,11 +2050,11 @@ pub unsafe fn fn_8005bfd0(this: usize) {
         slot += 1;
     }
 
-    let word = platform::read_u32(this + 0x10);
+    let word = DaPyDemoMng::at(this).unk_10();
     if active {
-        platform::write_u32(this + 0x10, word | 0x10);
+        DaPyDemoMng::at(this).set_unk_10(word | 0x10);
     } else {
-        platform::write_u32(this + 0x10, word & !0x10);
+        DaPyDemoMng::at(this).set_unk_10(word & !0x10);
     }
 }
 
@@ -2029,6 +2073,7 @@ pub unsafe fn fn_8005bfd0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005C830` at `0x8005C830` (256 bytes)
+/// - Symbol: `daPyDemoMng_c::setZoromeGoal()`
 /// - Evidence: `work/ghidra/main-gb/export/8005c830_FUN_8005c830.c`
 ///
 /// # Arguments
@@ -2094,6 +2139,7 @@ pub unsafe fn fn_8005c830(record: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005D280` at `0x8005D280` (1064 bytes)
+/// - Symbol: `daPyDemoMng_c::genCourseInList()`
 /// - Evidence: `work/ghidra/main-gb/export/8005d280_FUN_8005d280.c`
 ///
 /// # Arguments
@@ -2120,24 +2166,24 @@ pub unsafe fn fn_8005c830(record: usize) {
 pub unsafe fn fn_8005d280(manager: usize) {
     let mut count = 0u32;
     let mut mask = 0u32;
-    let mut slot = platform::read_i32(manager + 0x70);
+    let mut slot = (DaPyDemoMng::at(manager).unk_70()) as i32;
     if slot != -1 {
-        platform::write_i32(manager + 0x60, slot);
+        DaPyDemoMng::at(manager).set_unk_60(slot as u32);
         mask = 1u32 << (slot as u32);
         count = 1;
-        slot = platform::read_i32(manager + 0x74);
+        slot = (DaPyDemoMng::at(manager).unk_74()) as i32;
         if slot != -1 {
-            platform::write_i32(manager + 0x64, slot);
+            DaPyDemoMng::at(manager).set_unk_64(slot as u32);
             mask |= 1u32 << (slot as u32);
             count = 2;
-            slot = platform::read_i32(manager + 0x78);
+            slot = (DaPyDemoMng::at(manager).unk_78()) as i32;
             if slot != -1 {
-                platform::write_i32(manager + 0x68, slot);
+                DaPyDemoMng::at(manager).set_unk_68(slot as u32);
                 mask |= 1u32 << (slot as u32);
                 count = 3;
-                slot = platform::read_i32(manager + 0x7C);
+                slot = (DaPyDemoMng::at(manager).unk_7c()) as i32;
                 if slot != -1 {
-                    platform::write_i32(manager + 0x6C, slot);
+                    DaPyDemoMng::at(manager).set_unk_6c(slot as u32);
                     mask |= 1u32 << (slot as u32);
                     count = 4;
                 }
@@ -2186,24 +2232,24 @@ pub unsafe fn fn_8005d280(manager: usize) {
 
     platform::write_u32(
         W103_SLOT_ORDER_80354E30,
-        platform::read_u32(manager + 0x60),
+        DaPyDemoMng::at(manager).unk_60(),
     );
     platform::write_u32(
         W103_SLOT_ORDER_80354E30 + 4,
-        platform::read_u32(manager + 0x64),
+        DaPyDemoMng::at(manager).unk_64(),
     );
     platform::write_u32(
         W103_SLOT_ORDER_80354E30 + 8,
-        platform::read_u32(manager + 0x68),
+        DaPyDemoMng::at(manager).unk_68(),
     );
     platform::write_u32(
         W103_SLOT_ORDER_80354E30 + 0xC,
-        platform::read_u32(manager + 0x6C),
+        DaPyDemoMng::at(manager).unk_6c(),
     );
-    platform::write_i32(manager + 0x70, -1);
-    platform::write_i32(manager + 0x74, -1);
-    platform::write_i32(manager + 0x78, -1);
-    platform::write_i32(manager + 0x7C, -1);
+    DaPyDemoMng::at(manager).set_unk_70(0xFFFFFFFF);
+    DaPyDemoMng::at(manager).set_unk_74(0xFFFFFFFF);
+    DaPyDemoMng::at(manager).set_unk_78(0xFFFFFFFF);
+    DaPyDemoMng::at(manager).set_unk_7c(0xFFFFFFFF);
 }
 
 // ---------------------------------------------------------------------------
@@ -2228,6 +2274,7 @@ pub unsafe fn fn_8005d280(manager: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005B8A0` at `0x8005B8A0` (1100 bytes)
+/// - Symbol: `daPyDemoMng_c::executeGoalDemo_Pole()`
 /// - Evidence: `work/ghidra/main-gb/export/8005b8a0_FUN_8005b8a0.c`
 /// - observed: the `FUN_802DCD68()` prologue is the `__savegprlr_24` save stub;
 ///   the manager arrives in `r3`, and the four flag words it stores are the
@@ -2263,7 +2310,7 @@ pub unsafe fn fn_8005b8a0(manager: usize) {
         if u32::from(platform::read_u8(SDA_SLOT_MASK_80429CA8)) & (1 << slot) != 0 {
             let actor = fn_8005fb90(slot as usize);
             if actor != 0 {
-                if platform::read_u32(manager + 0x10) & 4 == 0 {
+                if DaPyDemoMng::at(manager).unk_10() & 4 == 0 {
                     if fn_80056cf0(actor, 0x66) == 0 {
                         return;
                     }
@@ -2271,7 +2318,7 @@ pub unsafe fn fn_8005b8a0(manager: usize) {
                     return;
                 }
                 if fn_80056cf0(actor, 0x66) != 0 {
-                    let index = platform::read_i32(actor + 0x430);
+                    let index = (DaPlBase::at(actor as usize).unk_430()) as i32;
                     // observed: the export writes past this four-entry array
                     // for any other value; only 0..3 are meaningful.
                     if (0..4).contains(&index) {
@@ -2295,14 +2342,14 @@ pub unsafe fn fn_8005b8a0(manager: usize) {
         if actor == 0 {
             continue;
         }
-        let height = read_f32(actor + 0xB0);
+        let height = DBaseActor::at(actor as usize).pos().y();
         let mut at = 0usize;
         while at < 4 {
             if order[at] == -1 {
                 break;
             }
             let other = fn_8005fb90(order[at] as usize);
-            if read_f32(other + 0xB0) < height {
+            if DBaseActor::at(other as usize).pos().y() < height {
                 at += 1;
                 continue;
             }
@@ -2318,7 +2365,7 @@ pub unsafe fn fn_8005b8a0(manager: usize) {
         }
     }
 
-    platform::write_u32(manager + 0x1C, 0);
+    DaPyDemoMng::at(manager).set_unk_1c(0);
     let mut baseline = crate::platform::GuestLocal::new( W109_BASELINE_8042BA18);
     if order[0] != -1 {
         let actor = fn_8005fb90(order[0] as usize);
@@ -2328,11 +2375,11 @@ pub unsafe fn fn_8005b8a0(manager: usize) {
                 W109_PROBE_800757B0,
                 (actor + ACTOR_POS) as u32,
                 (baseline.as_mut_ptr() as *mut f32) as u32,
-                platform::read_u8(actor + 0x38F) as u32,
+                DActor::at(actor as usize).layer() as u32,
                 1,
                 0xFF,
             );
-            if read_i8(actor + 0x38C) == 2 {
+            if (DActor::at(actor as usize).kind()) as i8 == 2 {
                 *baseline -= W109_DROP_FACING_8042BA1C;
             } else if platform::read_i32(actor + ACTOR_STAGE) != 3
                 && platform::read_i32(actor + ACTOR_STAGE) != 0
@@ -2348,17 +2395,17 @@ pub unsafe fn fn_8005b8a0(manager: usize) {
             let id = order[i];
             platform::write_u32(manager + 0x20 + i * 4, id as u32);
             if id != -1 {
-                platform::write_u32(manager + 0x1C, platform::read_u32(manager + 0x1C) + 1);
+                DaPyDemoMng::at(manager).set_unk_1c(DaPyDemoMng::at(manager).unk_1c() + 1);
                 let actor = fn_8005fb90(id as usize);
                 if actor != 0 {
-                    let height = (gap + read_f32(actor + 0xB0) as f64) as f32;
+                    let height = (gap + DBaseActor::at(actor as usize).pos().y() as f64) as f32;
                     if height < *baseline {
                         *baseline = height;
                     }
-                    write_f32(actor + 0x438, *baseline);
+                    DaPlBase::at(actor as usize).set_unk_438(*baseline);
                     // observed: the product is rounded to `f32` before the
                     // `f32` addition.
-                    *baseline += (growth * read_f32(actor + 0x1030) as f64) as f32;
+                    *baseline += (growth * DaPlBase::at(actor as usize).unk_1030() as f64) as f32;
                 }
             }
             i += 1;
@@ -2367,9 +2414,9 @@ pub unsafe fn fn_8005b8a0(manager: usize) {
 
     crate::engine::globals::fn_80102220();
     fn_8005b810(platform::read_u32(MANAGER_80429C94) as usize);
-    platform::write_u32(manager + 8, 1);
-    platform::write_u32(manager + 0xC, 10);
-    platform::write_u32(manager + 0x18, 0);
+    DaPyDemoMng::at(manager).set_unk_8(1);
+    DaPyDemoMng::at(manager).set_unk_c(10);
+    DaPyDemoMng::at(manager).set_unk_18(0);
     fn_8005b690(manager);
     fn_8005c830(manager);
 }

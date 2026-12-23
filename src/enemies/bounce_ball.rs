@@ -6,6 +6,35 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use super::common_ag::*;
+use crate::game::layouts::{AgOwnerChainNode, BounceBallDeadPos, BounceBallDelta, BounceBallOther, BounceBallSupport, DActor, DBaseActor, DaEnBounceBall};
+
+/// The float 1.0: the base of the per-side weight and the dead-copy height offset.
+const ONE: usize = 0x80B2_BB7C;
+/// The float 2.0: the per-side step of the weight.
+const TWO: usize = 0x80B2_BBC0;
+/// The float 0.8: the contact-weight scale of the Carry entry.
+const WEIGHT_SCALE: usize = 0x80B2_BB48;
+/// The float 1.0 written to the speed y word.
+const SPEED_Y: usize = 0x80B2_BB4C;
+/// The float -6.0 written to the speed target y word.
+const SPEED_TARGET_Y: usize = 0x80B2_BBC4;
+/// The float 0.15, negated into the gravity word.
+const GRAVITY_MAGNITUDE: usize = 0x80B2_BB5C;
+/// The float 0.0: the in-front compare threshold and the minimum dy in the push.
+const ZERO: usize = 0x80B2_BB78;
+/// The six-word support object registered by register_bounce_ball_states.
+const SUPPORT_OBJECT: usize = 0x80B6_FEA4;
+/// Vtable installed in the support object at 0x80B6FEA4.
+const SUPPORT_VTABLE: usize = 0x80B3_BD48;
+/// Descriptor word installed at +0x00 of the 0x76-byte support element.
+const SUPPORT_DESCRIPTOR: usize = 0x80B3_BD54;
+/// Fixed-capacity container of six support elements (element size 0x28).
+const SUPPORT_CONTAINER: usize = 0x80B6_FED0;
+/// Module data at `0x8082_C47C`.
+const WORD_8082C47C: u32 = 0x8082_C47C;
+/// Module data at `0x8042_9D5C`.
+const DATA_80429D5C: usize = 0x8042_9D5C;
 
 
 /// Enters the `Carry` state: seeds the side-dependent weight and the speeds.
@@ -36,28 +65,28 @@ use crate::game::enemies::*;
 /// medium - every store is literal; the `+0x2A4`/`+0x28C` roles and the
 /// `0x8042C1A0` sign table are inferred from their use.
 pub unsafe fn fn_80a2c300(this: usize) {
+    let ball = DaEnBounceBall::at(this);
     let spawn = crate::game::layouts::FBase::at(this as usize).params();
     let side = (spawn >> 0x1C) & 1;
     crate::game::layouts::DActor::at(this as usize).set_facing(side as u8);
 
     // observed: the export folds the u32 side into `f32` before the product.
-    let weight = (read_f32(crate::platform::rel(W92_DAT_80B2BB7C)) - read_f32(crate::platform::rel(W92_DAT_80B2BBC0)) * side as f32)
-        * read_f32(crate::platform::rel(W92_DAT_80B2BB48));
+    let weight = (read_f32(crate::platform::rel(ONE)) - read_f32(crate::platform::rel(TWO)) * side as f32)
+        * read_f32(crate::platform::rel(WEIGHT_SCALE));
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(weight);
-    crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(W92_DAT_80B2BB4C))));
-    crate::game::layouts::DBaseActor::at(this as usize).speed_target().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(W92_DAT_80B2BBC4))));
-    crate::game::layouts::DBaseActor::at(this as usize).set_gravity(-read_f32(crate::platform::rel(W92_DAT_80B2BB5C)));
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(SPEED_Y))));
+    crate::game::layouts::DBaseActor::at(this as usize).speed_target().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(SPEED_TARGET_Y))));
+    crate::game::layouts::DBaseActor::at(this as usize).set_gravity(-read_f32(crate::platform::rel(GRAVITY_MAGNITUDE)));
 
-    let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-    let id = call1(platform::read_u32(vtable + 0x2A4) as usize, this as u32);
-    platform::write_u16(this + 0x6D4, id as u16);
+    let id = call1(vmethod(this, VPTR, 0x2A4), this as u32);
+    ball.set_unk_6d4(id as u16);
 
     let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     // observed: `mr r3,r31` - the slot takes `this`.
     let height = call1_ret_f64(platform::read_u32(vtable + 0x28C) as usize, this as u32) as f32;
     let sign = platform::read_u8(DAT_8042C1A0 + side as usize) as i8 as i32;
-    platform::write_f32(this + 0x6D8, height);
-    platform::write_u32(this + 0x6B4, 0);
+    ball.set_unk_6d8(height);
+    ball.set_unk_6b4(0);
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_y(((sign * -0x1000) as i16 as u16) as i16);
     crate::game::layouts::DActor::at(this as usize).set_action_state(0);
 }
@@ -103,20 +132,20 @@ pub unsafe fn register_bounce_ball_states() {
     platform::write_u32(crate::platform::rel(0x80B6_FEB0), 0x8035_0068);
     platform::write_u32(crate::platform::rel(0x80B6_FEAC), crate::platform::rel(0x80B6_FEB0));
     platform::write_u32(crate::platform::rel(0x80B6_FEA8), 0);
-    platform::write_u32(crate::platform::rel(0x80B6_FEB4), crate::platform::rel(0x80B6_FEA4));
+    platform::write_u32(crate::platform::rel(0x80B6_FEB4), crate::platform::rel(SUPPORT_OBJECT as u32));
     platform::write_u32(crate::platform::rel(0x80B6_FEB8), 0);
     platform::write_u32(crate::platform::rel(0x80B6_FEBC), 0);
-    platform::write_u32(crate::platform::rel(0x80B6_FEA4), crate::platform::rel(0x80B3_BD48));
+    platform::write_u32(crate::platform::rel(SUPPORT_OBJECT), crate::platform::rel(SUPPORT_VTABLE as u32));
     call3(
         crate::platform::rel(STATE_PUSH),
-        crate::platform::rel(0x80B6_FEA4),
+        crate::platform::rel(SUPPORT_OBJECT as u32),
         crate::platform::rel(CB_BOUNCE_BALL) as u32,
         crate::platform::rel(0x80B6_FE98),
     );
 
     call5(
-        FN_802DC9A0,
-        crate::platform::rel(0x80B6_FED0),
+        CONSTRUCT_ARRAY,
+        crate::platform::rel(SUPPORT_CONTAINER as u32),
         crate::platform::rel(0x80A2_CE50), // observed: element constructor
         crate::platform::rel(0x80A2_CEA0), // observed: element destructor
         0x28,
@@ -162,11 +191,12 @@ pub unsafe fn register_bounce_ball_states() {
 /// # Confidence
 /// high - the guard and all three calls are literal.
 pub unsafe fn fn_80a2cde0(object: usize, mode: i32) -> usize {
+    let support = BounceBallSupport::at(object);
     if object != 0 {
-        call2(W123_FN_802BE7C0, (object + 0x0C) as u32, 0xFFFF_FFFF);
+        call2(W123_FN_802BE7C0, support.member_sub_addr(), 0xFFFF_FFFF);
         call2(W123_FN_802BE7C0, object as u32, 0);
         if mode > 0 {
-            call1(W123_FN_802B9280, object as u32);
+            call1(DL, object as u32);
         }
     }
     object
@@ -196,10 +226,11 @@ pub unsafe fn fn_80a2cde0(object: usize, mode: i32) -> usize {
 /// # Confidence
 /// high - the three stores and the one call are literal.
 pub unsafe fn fn_80a2ce50(object: usize) -> usize {
-    platform::write_u32(object + 4, 0);
-    platform::write_u32(object + 8, 0);
-    platform::write_u32(object, crate::platform::rel(W123_WORD_80B3BD54));
-    call1(W123_FN_800E8340, (object + 0x0C) as u32);
+    let support = BounceBallSupport::at(object);
+    support.set_unk_4(0);
+    support.set_unk_8(0);
+    platform::write_u32(object, crate::platform::rel(SUPPORT_DESCRIPTOR as u32));
+    call1(W123_FN_800E8340, support.member_sub_addr());
     object
 }
 
@@ -230,7 +261,7 @@ pub unsafe fn fn_80a2cea0(object: usize, mode: i32) -> usize {
     if object != 0 {
         call2(W123_FN_802BE7C0, object as u32, 0);
         if mode > 0 {
-            call1(W123_FN_802B9280, object as u32);
+            call1(DL, object as u32);
         }
     }
     object
@@ -261,9 +292,9 @@ pub unsafe fn fn_80a2cea0(object: usize, mode: i32) -> usize {
 /// high - the comma expression and the release guard are literal.
 pub unsafe fn fn_80a2cf80(object: usize, mode: i32) -> usize {
     if object != 0 {
-        call2(W123_FN_8015F800, object as u32, 0);
+        call2(S_STATE_ID_DT, object as u32, 0);
         if mode > 0 {
-            call1(W123_FN_802B9280, object as u32);
+            call1(DL, object as u32);
         }
     }
     object
@@ -285,7 +316,7 @@ pub unsafe fn fn_80a2cf80(object: usize, mode: i32) -> usize {
 /// # Confidence
 /// high - the return value is the whole body.
 pub unsafe fn fn_80a2cfe0() -> u32 {
-    crate::platform::rel(W123_WORD_8082C47C)
+    crate::platform::rel(WORD_8082C47C)
 }
 
 /// Walks the `+0x30` owner chain of the support object.
@@ -318,7 +349,7 @@ pub unsafe fn fn_80a2d0d0(object: usize) -> usize {
     let mut current = object;
     let mut step = 0;
     while step < 5 {
-        let owner = platform::read_u32(current + 0x30) as usize;
+        let owner = AgOwnerChainNode::at(current as usize).owner() as usize;
         let vtable = platform::read_u32(owner) as usize;
         // inferred: the +0xC slot takes the owner in r3.
         if call1(platform::read_u32(vtable + 0xC) as usize, owner as u32) != 0 {
@@ -362,15 +393,15 @@ pub unsafe fn fn_80a2d0d0(object: usize) -> usize {
 /// high - the two trims, the slot and the compare are literal.
 pub unsafe fn fn_80a2d1b0(object: usize, name: usize) -> u32 {
     let mut candidate = name;
-    let found = call2(W123_FN_802E1C40, name as u32, 0x3A) as usize;
+    let found = call2(STRRCHR, name as u32, 0x3A) as usize;
     if found != 0 {
         candidate = found + 1;
     }
     let vtable = platform::read_u32(object) as usize;
     let own_name = call1(platform::read_u32(vtable + 0x20) as usize, object as u32) as usize;
-    let own_suffix = call2(W123_FN_802E1C40, own_name as u32, 0x3A) as usize;
+    let own_suffix = call2(STRRCHR, own_name as u32, 0x3A) as usize;
     // observed: the export adds 1 unconditionally, even when the search failed.
-    let result = call2(W123_FN_802E1AB4, (own_suffix + 1) as u32, candidate as u32);
+    let result = call2(STRCMP, (own_suffix + 1) as u32, candidate as u32);
     (result == 0) as u32
 }
 
@@ -460,23 +491,26 @@ pub unsafe fn fn_80a2d2a0(param_1: u32, param_2: u32) {
 /// medium - every call, slot and store is literal; the role of the two `0x298`
 /// / `0x29C` getters and of `0x806B4ED0`/`0x806B4F40` is inferred.
 pub unsafe fn fn_80a2bae0(this: usize, other: usize) {
-    if platform::read_u8(other + 0x38C) != 1 {
+    let other_act = DActor::at(other);
+    let other_body = DBaseActor::at(other);
+    let other_obj = BounceBallOther::at(other);
+    if other_act.kind() != 1 {
         return;
     }
     call2(crate::platform::rel(W92_FN_806B4ED0), this as u32, 1);
 
-    let vtable = platform::read_u32(this + 0x60) as usize;
-    let slot = if platform::read_u32(other + 0x1090) == 3 {
+    let vtable = platform::read_u32(this + VPTR) as usize;
+    let slot = if other_obj.variant() == 3 {
         0x29C
     } else {
         0x298
     };
     // observed: `mr r3,r31` - the slot takes `this`.
     let value = call1_ret_f64(platform::read_u32(vtable + slot) as usize, this as u32) as f32;
-    let weight = platform::read_f32(other + 0xE8);
+    let weight = other_body.speed().x();
     let tag = call1(crate::platform::rel(W92_FN_806B4F40), this as u32);
 
-    let report = platform::read_u32(other + 0x60) as usize;
+    let report = platform::read_u32(other + VPTR) as usize;
     w90_call6_f64x2(
         platform::read_u32(report + 0x3FC) as usize,
         value as f64,
@@ -487,8 +521,7 @@ pub unsafe fn fn_80a2bae0(this: usize, other: usize) {
         0,
     );
 
-    let vtable = platform::read_u32(this + 0x60) as usize;
-    call1(platform::read_u32(vtable + 0x2B8) as usize, this as u32);
+    call1(vmethod(this, VPTR, 0x2B8), this as u32);
 }
 
 /// Contact dispatcher for the two modes the actor reacts to.
@@ -519,11 +552,14 @@ pub unsafe fn fn_80a2bae0(this: usize, other: usize) {
 /// medium - the two branches and the derived flag are literal; the walker
 /// `0x80A2BC50` is untranslated (damaged export) and its role is inferred.
 pub unsafe fn fn_80a2bbc0(this: usize, other: usize) {
-    let mode = platform::read_u8(other + 0x38C);
+    let body = DBaseActor::at(this);
+    let other_act = DActor::at(other);
+    let other_body = DBaseActor::at(other);
+    let mode = other_act.kind();
     if mode == 1 {
         call2(crate::platform::rel(W92_FN_806B4ED0), this as u32, 1);
-        let forward = platform::read_f32(this + 0xAC) - platform::read_f32(other + 0xAC);
-        let behind = if read_f32(crate::platform::rel(W92_DAT_80B2BB78)) < forward {
+        let forward = body.pos().x() - other_body.pos().x();
+        let behind = if read_f32(crate::platform::rel(ZERO)) < forward {
             0
         } else {
             1
@@ -556,11 +592,12 @@ pub unsafe fn fn_80a2bbc0(this: usize, other: usize) {
 /// # Confidence
 /// high - the id, the position copy and the four-argument call are literal.
 pub unsafe fn fn_80a2c100(this: usize) {
+    let body = DBaseActor::at(this);
     let mut point = crate::platform::GuestLocal::new( [0u32; 4]);
-    call2(FN_8006A4B0, point.as_mut_ptr() as u32, (this + 0xAC) as u32);
+    call2(D_AUDIO_CVT_SND_OBJCT_POS, point.as_mut_ptr() as u32, body.pos().addr);
     call4(
-        FN_80198C30,
-        platform::read_u32(W92_DAT_80429D5C),
+        SND_OBJCT_CMN_MAP_START_SOUND,
+        platform::read_u32(DATA_80429D5C),
         0x537,
         point.as_ptr() as u32,
         0,
@@ -588,11 +625,12 @@ pub unsafe fn fn_80a2c100(this: usize) {
 /// # Confidence
 /// high - same literal sequence as [`fn_80a2c100`], id `0x538`.
 pub unsafe fn fn_80a2c150(this: usize) {
+    let body = DBaseActor::at(this);
     let mut point = crate::platform::GuestLocal::new( [0u32; 4]);
-    call2(FN_8006A4B0, point.as_mut_ptr() as u32, (this + 0xAC) as u32);
+    call2(D_AUDIO_CVT_SND_OBJCT_POS, point.as_mut_ptr() as u32, body.pos().addr);
     call4(
-        FN_80198C30,
-        platform::read_u32(W92_DAT_80429D5C),
+        SND_OBJCT_CMN_MAP_START_SOUND,
+        platform::read_u32(DATA_80429D5C),
         0x538,
         point.as_ptr() as u32,
         0,
@@ -621,11 +659,12 @@ pub unsafe fn fn_80a2c150(this: usize) {
 /// # Confidence
 /// high - between this body and [`fn_80a2c150`] only the call site differs.
 pub unsafe fn fn_80a2c1a0(this: usize) {
+    let body = DBaseActor::at(this);
     let mut point = crate::platform::GuestLocal::new( [0u32; 4]);
-    call2(FN_8006A4B0, point.as_mut_ptr() as u32, (this + 0xAC) as u32);
+    call2(D_AUDIO_CVT_SND_OBJCT_POS, point.as_mut_ptr() as u32, body.pos().addr);
     call4(
-        FN_80198C30,
-        platform::read_u32(W92_DAT_80429D5C),
+        SND_OBJCT_CMN_MAP_START_SOUND,
+        platform::read_u32(DATA_80429D5C),
         0x538,
         point.as_ptr() as u32,
         0,
@@ -649,8 +688,9 @@ pub unsafe fn fn_80a2c1a0(this: usize) {
 /// # Confidence
 /// high - both stores are the whole body.
 pub unsafe fn fn_80a2c210(this: usize, value: u32) {
-    platform::write_u8(this + 0x6F7, 1);
-    platform::write_u32(this + 0x6F8, value);
+    let ball = DaEnBounceBall::at(this);
+    ball.set_one_shot(1);
+    ball.set_one_shot_value(value);
 }
 
 /// Two-actor push/bounce effect.
@@ -681,62 +721,59 @@ pub unsafe fn fn_80a2c210(this: usize, value: u32) {
 /// high - both constants are in-REL, every call argument is literal, and the
 /// two dead `Vector3` copies are reproduced because they are part of the body.
 pub unsafe fn fn_80a2bc50(this: usize, other: usize) {
-    if platform::read_u8(other + 0x38C) != 1 {
+    let ball = DaEnBounceBall::at(this);
+    let body = DBaseActor::at(this);
+    let other_act = DActor::at(other);
+    let other_body = DBaseActor::at(other);
+    let other_obj = BounceBallOther::at(other);
+    if other_act.kind() != 1 {
         return;
     }
 
     call2(crate::platform::rel(W130_FN_806B4ED0), this as u32, 0);
 
-    let dx = read_f32(other + 0xAC) - read_f32(this + 0xAC);
-    let dy = read_f32(other + 0xB0) - read_f32(this + 0xB0);
+    let dx = other_body.pos().x() - body.pos().x();
+    let dy = other_body.pos().y() - body.pos().y();
     let mut delta = crate::platform::GuestLocal::new( [0u32; 3]);
     let base = delta.as_mut_ptr() as usize;
+    let delta_v = BounceBallDelta::at(base as usize);
     write_f32(base, dx);
-    let zero = read_f32(crate::platform::rel(W130_DAT_80B2BB78));
-    write_f32(base + 4, if dy > zero { dy } else { zero });
-    write_f32(base + 8, zero);
-    call1(W130_FN_80170980, base as u32);
+    let zero = read_f32(crate::platform::rel(ZERO));
+    delta_v.set_y(if dy > zero { dy } else { zero });
+    delta_v.set_z(zero);
+    call1(M_VEC3_NORMALIZE, base as u32);
 
     // 0x80A2BCE0: the height term uses the `+0x2A0` scale and the floor.
-    let floor = read_f32(this + 0x6C4);
-    let vtable = platform::read_u32(this + 0x60) as usize;
+    let floor = ball.floor_y();
     let height_scale = call1_ret_f32(
-        platform::read_u32(vtable + 0x2A0) as usize,
+        vmethod(this, VPTR, 0x2A0),
         this as u32,
     );
-    write_f32(
-        base + 4,
-        read_f32(base + 4) + height_scale * (read_f32(other + 0xB0) - floor),
-    );
+    delta_v.set_y(delta_v.y() + height_scale * (other_body.pos().y() - floor));
 
     // 0x80A2BD0C: the `+0x294` scale applies to all three words.
     let speed = call1_ret_f32(
-        platform::read_u32(platform::read_u32(this + 0x60) as usize + 0x294) as usize,
+        platform::read_u32(platform::read_u32(this + VPTR) as usize + 0x294) as usize,
         this as u32,
     );
     write_f32(base, read_f32(base) * speed);
-    write_f32(base + 4, read_f32(base + 4) * speed);
-    write_f32(base + 8, read_f32(base + 8) * speed);
+    delta_v.set_y(delta_v.y() * speed);
+    delta_v.set_z(delta_v.z() * speed);
 
     // 0x80A2BD3C: two dead copies of the contacted actor's position.
     let mut dead = crate::platform::GuestLocal::new( [0u32; 6]);
     let dead_base = dead.as_mut_ptr() as usize;
-    write_f32(dead_base + 0x0C, read_f32(other + 0xAC));
-    write_f32(dead_base + 0x14, read_f32(other + 0xB4));
-    write_f32(
-        dead_base + 0x10,
-        read_f32(other + 0xB0) + read_f32(crate::platform::rel(W130_DAT_80B2BB7C)),
-    );
-    write_f32(
-        dead_base + 0x04,
-        read_f32(other + 0xB0) + read_f32(crate::platform::rel(W130_DAT_80B2BB7C)),
-    );
-    write_f32(dead_base + 0x08, read_f32(other + 0xB4));
-    write_f32(dead_base, read_f32(other + 0xAC) + read_f32(base));
+    let dead_v = BounceBallDeadPos::at(dead_base as usize);
+    dead_v.set_b_x(other_body.pos().x());
+    dead_v.set_b_z(other_body.pos().z());
+    dead_v.set_b_y(other_body.pos().y() + read_f32(crate::platform::rel(ONE)));
+    dead_v.set_a_y(other_body.pos().y() + read_f32(crate::platform::rel(ONE)));
+    dead_v.set_a_z(other_body.pos().z());
+    write_f32(dead_base, other_body.pos().x() + read_f32(base));
 
     // 0x80A2BD70: the height limit depends on the contacted variant.
-    let vtable = platform::read_u32(this + 0x60) as usize;
-    let limit = if platform::read_u32(other + 0x1090) == 3 {
+    let vtable = platform::read_u32(this + VPTR) as usize;
+    let limit = if other_obj.variant() == 3 {
         call1_ret_f32(
             platform::read_u32(vtable + 0x29C) as usize,
             this as u32,
@@ -747,21 +784,20 @@ pub unsafe fn fn_80a2bc50(this: usize, other: usize) {
             this as u32,
         )
     };
-    let mut height = read_f32(base + 4);
+    let mut height = delta_v.y();
     if height > limit {
         height = limit;
     }
-    write_f32(base + 4, height);
+    delta_v.set_y(height);
 
     // 0x80A2BDC4: report the push to the contacted actor.
     let _ = call1(
-        platform::read_u32(platform::read_u32(this + 0x60) as usize + 0x2B8) as usize,
+        platform::read_u32(platform::read_u32(this + VPTR) as usize + 0x2B8) as usize,
         this as u32,
     );
     let value = call1(crate::platform::rel(W130_FN_806B4F40), this as u32);
-    let vtable = platform::read_u32(other + 0x60) as usize;
     let _ = call6_f64x2(
-        platform::read_u32(vtable + 0x3FC) as usize,
+        vmethod(other, VPTR, 0x3FC),
         height as f64,
         read_f32(base) as f64,
         other as u32,
@@ -796,7 +832,8 @@ pub unsafe fn fn_80a2bc50(this: usize, other: usize) {
 /// and nothing reads it (Ghidra folds it into the `4.5e15 - DAT_80b2bbb8`
 /// factor, which is why waves 92/123 thought the yaw scale was unrecoverable).
 pub unsafe fn fn_80a2c2a0(this: usize) -> i32 {
-    let x = read_f32(this + 0xE8);
+    let body = DBaseActor::at(this);
+    let x = body.speed().x();
     let product = x * x;
     // observed: `fctiwz` truncates toward zero and returns 0x8000_0000 for NaN
     // and for anything outside the signed 32-bit range.

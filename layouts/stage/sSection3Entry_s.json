@@ -1,0 +1,21 @@
+{
+  "name": "sSection3Entry_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 8,
+      "size": 1,
+      "type": "u8",
+      "name": "match_key",
+      "evidence": "u8 compared with the record's match_key"
+    },
+    {
+      "offset": 9,
+      "size": 1,
+      "type": "u8",
+      "name": "stage_slot",
+      "evidence": "u8 remapped by subtracting 1; 0xff maps to stage_index"
+    }
+  ]
+}

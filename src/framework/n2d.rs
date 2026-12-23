@@ -9,6 +9,7 @@ pub use from_stage::*;
 
 /// The functions that came from `src/game/stage.rs`.
 mod from_stage {
+    use crate::game::layouts::M2dAnmResV2;
     use crate::game::stage::*;
 
 
@@ -42,10 +43,11 @@ mod from_stage {
 /// # Confidence
 /// high - every store and the four-word clear are literal.
 pub unsafe fn fn_800c9060(this: usize) -> usize {
+    let anm = M2dAnmResV2::at(this);
     write_u32(this, W59_CHANNEL_VTABLE as u32);
-    platform::call1(W59_ZERO_BLOCK, (this + 4) as u32);
-    write_u32(this + 0x14, 0);
-    write_u32(this + 0x18, 0);
+    platform::call1(W59_ZERO_BLOCK, anm.res_block_addr());
+    anm.set_unk_14(0);
+    anm.set_unk_18(0);
     this
 }
 

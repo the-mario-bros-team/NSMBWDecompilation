@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DBaseActor, DaBattleItem};
 use crate::game::bases::*;
 
 
@@ -43,10 +44,10 @@ pub unsafe fn fn_8064d0a0(this: usize) {
     abi_call1!(0x8006_CD40, this);
 
     // observed: `0x807C8630` is 0.0f.
-    if platform::read_f32(this + 0xEC) <= platform::read_f32(crate::platform::rel(0x807C_8630)) {
-        vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8082_8150));
+    if DBaseActor::at(this).speed().y() <= platform::read_f32(crate::platform::rel(0x807C_8630)) {
+        vmethod1(this + DaBattleItem::OFFSET_UNK_394, 0x18, crate::platform::rel(0x8082_8150));
     }
-    vmethod0(this + 0x3F0, 0x1C);
+    vmethod0(this + DaBattleItem::OFFSET_UNK_3F0, 0x1C);
     crate::platform::in_frame(crate::platform::rel(0x8064_CF50u32), || fn_8064cf50(this, 0));
 }
 
@@ -72,7 +73,7 @@ pub unsafe fn fn_8064d0a0(this: usize) {
 /// # Confidence
 /// high - both calls and the slot are literal.
 pub unsafe fn fn_8064d150(this: usize) {
-    vmethod0(this + 0x3F0, 0x1C);
+    vmethod0(this + DaBattleItem::OFFSET_UNK_3F0, 0x1C);
     crate::platform::in_frame(crate::platform::rel(0x8064_CF50u32), || fn_8064cf50(this, 1));
 }
 
@@ -215,7 +216,7 @@ pub unsafe fn fn_8064d5b0(interface: usize, object: u32) -> u32 {
 /// argument, which is restored to `this + 0x394` here.
 pub unsafe fn fn_8064cc00(this: usize) -> u32 {
     // observed: the C spells the call with no argument list.
-    vmethod0(this + 0x394, 0x10);
+    vmethod0(this + DaBattleItem::OFFSET_UNK_394, 0x10);
     1
 }
 
@@ -245,30 +246,31 @@ pub unsafe fn fn_8064cc00(this: usize) -> u32 {
 /// calls are `// inferred:` as rotation writers from the neighbouring
 /// [`fn_8064b5e0`] body.
 pub unsafe fn fn_8064cc30(this: usize) -> u32 {
-    let x = platform::read_f32(this + 0xAC);
-    let y = platform::read_f32(this + 0xB0);
-    let z = platform::read_f32(this + 0xB4);
-    let mut rot_x = crate::platform::GuestLocal::new( platform::read_u16(this + 0x100));
-    let mut rot_y = crate::platform::GuestLocal::new( platform::read_u16(this + 0x102));
-    let mut rot_z = crate::platform::GuestLocal::new( platform::read_u16(this + 0x104));
-    let mut colour = if platform::read_i32(this + 0x6E4) == 4 {
+    let base_actor = DBaseActor::at(this);
+    let x = base_actor.pos().x();
+    let y = base_actor.pos().y();
+    let z = base_actor.pos().z();
+    let mut rot_x = crate::platform::GuestLocal::new( (base_actor.angle().x() as u16));
+    let mut rot_y = crate::platform::GuestLocal::new( (base_actor.angle().y() as u16));
+    let mut rot_z = crate::platform::GuestLocal::new( (base_actor.angle().z() as u16));
+    let mut colour = if DaBattleItem::at(this).unk_6e4() == 4 {
         platform::read_u32(crate::platform::rel(0x807C_860C))
     } else {
         platform::read_u32(crate::platform::rel(0x807C_8610))
     };
     let mut triple = crate::platform::GuestLocal::new( [colour; 3]);
-    call_f32x3_u32(0x801C_0BD0, x, y, z, (this + 0x7C) as u32);
-    abi_call2!(0x8016_ECB0, this + 0x7C, (rot_x.as_mut_ptr() as *mut u16) as u32);
-    abi_call2!(0x8016_EDD0, this + 0x7C, (rot_y.as_mut_ptr() as *mut u16) as u32);
-    abi_call2!(0x8016_EEF0, this + 0x7C, (rot_z.as_mut_ptr() as *mut u16) as u32);
-    abi_call2!(0x8016_A170, this + 0x3F0, this + 0x7C);
+    call_f32x3_u32(0x801C_0BD0, x, y, z, (this + DBaseActor::OFFSET_MATRIX) as u32);
+    abi_call2!(0x8016_ECB0, this + DBaseActor::OFFSET_MATRIX, (rot_x.as_mut_ptr() as *mut u16) as u32);
+    abi_call2!(0x8016_EDD0, this + DBaseActor::OFFSET_MATRIX, (rot_y.as_mut_ptr() as *mut u16) as u32);
+    abi_call2!(0x8016_EEF0, this + DBaseActor::OFFSET_MATRIX, (rot_z.as_mut_ptr() as *mut u16) as u32);
+    abi_call2!(0x8016_A170, this + DaBattleItem::OFFSET_UNK_3F0, this + DBaseActor::OFFSET_MATRIX);
     abi_call2!(
         0x8016_A150,
-        this + 0x3F0,
+        this + DaBattleItem::OFFSET_UNK_3F0,
         (triple.as_mut_ptr() as *mut [u32; 3]) as *mut u32 as u32
     );
-    abi_call2!(0x8016_A1A0, this + 0x3F0, 0);
-    vmethod0(this + 0x3F0, 0x14);
+    abi_call2!(0x8016_A1A0, this + DaBattleItem::OFFSET_UNK_3F0, 0);
+    vmethod0(this + DaBattleItem::OFFSET_UNK_3F0, 0x14);
     1
 }
 
@@ -306,12 +308,12 @@ pub unsafe fn fn_8064cc30(this: usize) -> u32 {
 /// three tables, and `0x80166830`/`0x80166BD0`/`0x80166EF0` are named by address
 /// only.
 pub unsafe fn fn_8064cd60(this: usize) {
-    let variant = platform::read_u32(this + 0x6E4) as usize;
+    let variant = platform::read_u32(this + DaBattleItem::OFFSET_UNK_6E4) as usize;
 
     // Render block; the fourth argument is the *value* at 0x80377C48.
     abi_call6!(
         0x8016_A7F0,
-        this + 0x3D0,
+        this + DaBattleItem::OFFSET_UNK_3D0,
         0xFFFF_FFFF,
         platform::read_u32(0x8037_7C48),
         0,
@@ -328,74 +330,74 @@ pub unsafe fn fn_8064cd60(this: usize) {
         pane,
         archive,
     );
-    platform::write_u32(this + 0x3EC, handle);
+    DaBattleItem::at(this).set_unk_3ec(handle);
 
     let mut model = crate::platform::GuestLocal::new( abi_call2!(
         0x8023_9E30,
-        this + 0x3EC,
+        this + DaBattleItem::OFFSET_UNK_3EC,
         platform::read_u32(crate::platform::rel(0x807E_447C) + variant * 4),
     ));
     abi_call6!(
         0x8016_9D90,
-        this + 0x3F0,
+        this + DaBattleItem::OFFSET_UNK_3F0,
         (model.as_mut_ptr() as *mut u32) as u32,
-        this + 0x3D0,
+        this + DaBattleItem::OFFSET_UNK_3D0,
         platform::read_u32(crate::platform::rel(0x807C_8614) + variant * 4),
         1,
         0,
     );
-    abi_call1!(0x8006_4C10, this + 0x3F0);
+    abi_call1!(0x8006_4C10, this + DaBattleItem::OFFSET_UNK_3F0);
 
     // The shared "wait2" clip at +0x430.
-    let mut wait_clip = crate::platform::GuestLocal::new( abi_call2!(0x8023_A0B0, this + 0x3EC, crate::platform::rel(0x807E_4498u32)));
+    let mut wait_clip = crate::platform::GuestLocal::new( abi_call2!(0x8023_A0B0, this + DaBattleItem::OFFSET_UNK_3EC, crate::platform::rel(0x807E_4498u32)));
     let mut wait_model = crate::platform::GuestLocal::new( *model);
     abi_call5!(
         0x8016_50D0,
-        this + 0x430,
+        this + DaBattleItem::OFFSET_UNK_430,
         (wait_model.as_mut_ptr() as *mut u32) as u32,
         (wait_clip.as_mut_ptr() as *mut u32) as u32,
-        this + 0x3D0,
+        this + DaBattleItem::OFFSET_UNK_3D0,
         0,
     );
     abi_call4!(
         0x8016_51F0,
-        this + 0x430,
-        this + 0x3F0,
+        this + DaBattleItem::OFFSET_UNK_430,
+        this + DaBattleItem::OFFSET_UNK_3F0,
         (wait_clip.as_mut_ptr() as *mut u32) as u32,
         0,
     );
-    call_f32_u32x2(0x8016_9F80, 1.0, (this + 0x3F0) as u32, (this + 0x430) as u32);
+    call_f32_u32x2(0x8016_9F80, 1.0, (this + DaBattleItem::OFFSET_UNK_3F0) as u32, (this + DaBattleItem::OFFSET_UNK_430) as u32);
 
     // Variants 0 and 4 also carry the switch animation at +0x468.
     if variant == 0 || variant == 4 {
-        let mut switch_anim = crate::platform::GuestLocal::new( abi_call2!(0x8023_A200, this + 0x3EC, crate::platform::rel(0x807E_44A0u32)));
+        let mut switch_anim = crate::platform::GuestLocal::new( abi_call2!(0x8023_A200, this + DaBattleItem::OFFSET_UNK_3EC, crate::platform::rel(0x807E_44A0u32)));
         let mut switch_model = crate::platform::GuestLocal::new( *model);
         abi_call6!(
             0x8016_6830,
-            this + 0x468,
+            this + DaBattleItem::OFFSET_UNK_468,
             (switch_model.as_mut_ptr() as *mut u32) as u32,
             (switch_anim.as_mut_ptr() as *mut u32) as u32,
-            this + 0x3D0,
+            this + DaBattleItem::OFFSET_UNK_3D0,
             0,
             1,
         );
         abi_call5!(
             0x8016_6BD0,
-            this + 0x468,
-            this + 0x3F0,
+            this + DaBattleItem::OFFSET_UNK_468,
+            this + DaBattleItem::OFFSET_UNK_3F0,
             (switch_anim.as_mut_ptr() as *mut u32) as u32,
             0,
             1,
         );
         // observed 0x8064CEE4/0x8064CEE8: `r3 = this+0x3F0`, `r4 = this+0x468`, and
         // `r5` is the leftover `&switch_anim` stack slot from 0x80166BD0.
-        vmethod2(this + 0x3F0, 0x18, (this + 0x468) as u32, (switch_anim.as_mut_ptr() as *mut u32) as u32);
+        vmethod2(this + DaBattleItem::OFFSET_UNK_3F0, 0x18, (this + DaBattleItem::OFFSET_UNK_468) as u32, (switch_anim.as_mut_ptr() as *mut u32) as u32);
         let frame = if variant == 4 { 2.0 } else { 0.0 };
-        call_f32_u32x2(0x8016_6EF0, frame, (this + 0x468) as u32, 0);
-        call_f32_u32x2(0x8016_6F10, 0.0, (this + 0x468) as u32, 0);
+        call_f32_u32x2(0x8016_6EF0, frame, (this + DaBattleItem::OFFSET_UNK_468) as u32, 0);
+        call_f32_u32x2(0x8016_6F10, 0.0, (this + DaBattleItem::OFFSET_UNK_468) as u32, 0);
     }
 
-    abi_call1!(0x8016_A8E0, this + 0x3D0);
+    abi_call1!(0x8016_A8E0, this + DaBattleItem::OFFSET_UNK_3D0);
 }
 
 // ---------------------------------------------------------------------------
@@ -433,19 +435,19 @@ pub unsafe fn fn_8064cd60(this: usize) {
 /// high - the guards, the two offsets and both string addresses are literal.
 pub unsafe fn fn_8064cf50(this: usize, tail: u32) {
     // observed: `0x807C863C` is 8.0f; `0x807C8638` is 4.0f.
-    let lift = if platform::read_i32(this + 0x6E4) == 4 {
+    let lift = if DaBattleItem::at(this).unk_6e4() == 4 {
         platform::read_f32(crate::platform::rel(0x807C_8638))
     } else {
         platform::read_f32(crate::platform::rel(0x807C_863C))
     };
 
     let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
-    position[0] = platform::read_u32(this + 0xAC);
-    position[1] = (platform::read_f32(this + 0xB0) + lift).to_bits();
-    position[2] = platform::read_u32(this + 0xB4);
+    position[0] = platform::read_u32(this + DBaseActor::OFFSET_POS);
+    position[1] = (DBaseActor::at(this).pos().y() + lift).to_bits();
+    position[2] = platform::read_u32(this + DBaseActor::OFFSET_POS + 8);
 
     vmethod5(
-        this + 0x494,
+        this + DaBattleItem::OFFSET_UNK_494,
         0xA0,
         crate::platform::rel(0x807E_44B0),
         0,
@@ -455,7 +457,7 @@ pub unsafe fn fn_8064cf50(this: usize, tail: u32) {
     );
     if tail == 0 {
         vmethod5(
-            this + 0x5BC,
+            this + DaBattleItem::OFFSET_UNK_5BC,
             0xA0,
             crate::platform::rel(0x807E_44C8),
             0,

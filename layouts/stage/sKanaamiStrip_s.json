@@ -1,0 +1,49 @@
+{
+  "name": "sKanaamiStrip_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 28,
+      "size": 4,
+      "type": "u32",
+      "name": "cached_stream",
+      "evidence": "word compared with the HF-stream singleton (fn_800bc020)"
+    },
+    {
+      "offset": 40,
+      "size": 4,
+      "type": "u32",
+      "name": "model_handle",
+      "evidence": "fn_800bbf10 re-registers the model handle at this + 0x28"
+    },
+    {
+      "offset": 104,
+      "size": 4,
+      "type": "f32",
+      "name": "blend_a",
+      "evidence": "fn_800bbf10 zeroes this f32"
+    },
+    {
+      "offset": 108,
+      "size": 4,
+      "type": "f32",
+      "name": "blend_b",
+      "evidence": "fn_800bbf10 zeroes this f32"
+    },
+    {
+      "offset": 112,
+      "size": 4,
+      "type": "f32",
+      "name": "blend_c",
+      "evidence": "fn_800bbf10 zeroes this f32"
+    },
+    {
+      "offset": 284,
+      "size": 2,
+      "type": "u16",
+      "name": "angle",
+      "evidence": "fn_800bbf10 stores the low halfword of its angle argument here"
+    }
+  ]
+}

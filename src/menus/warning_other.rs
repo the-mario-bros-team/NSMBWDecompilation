@@ -10,6 +10,7 @@ pub use from_actor::*;
 /// The functions that came from `src/game/actor.rs`.
 mod from_actor {
     use crate::game::actor::*;
+    use crate::game::layouts::{DWarningOther, LytPane};
 
 
 // ===========================================================================
@@ -44,31 +45,32 @@ mod from_actor {
 /// # Confidence
 /// high for the stores; medium for the class identity (no RTTI name).
 pub unsafe fn fn_80019990(this: usize) -> usize {
+    let warning = DWarningOther::at(this);
     // observed 0x800199B0..0x800199B8.
     platform::write_u32(this, VT_80300B30);
-    let _ = call1(FN_800C8950, (this + 4) as u32);
+    let _ = call1(FN_800C8950, warning.layout().addr);
 
     // observed 0x800199E4..0x80019A08: four vtable/pointer words, self and 0.
-    platform::write_u32(this + 0x19C, VT_80300B70);
-    platform::write_u32(this + 0x1A0, VT_802FEAF8);
-    platform::write_u32(this + 0x1A4, VT_80300BA0);
-    platform::write_u32(this + 0x1A8, VT_80300BB8);
-    platform::write_u32(this + 0x1AC, this as u32);
-    platform::write_u32(this + 0x1B0, 0);
+    platform::write_u32(warning.state_mgr_addr() as usize, VT_80300B70);
+    platform::write_u32(this + DWarningOther::OFFSET_STATE_MGR + 0x4, VT_802FEAF8);
+    platform::write_u32(this + DWarningOther::OFFSET_STATE_MGR + 0x8, VT_80300BA0);
+    platform::write_u32(this + DWarningOther::OFFSET_STATE_MGR + 0xC, VT_80300BB8);
+    platform::write_u32(this + DWarningOther::OFFSET_STATE_MGR + 0x10, this as u32);
+    platform::write_u32(this + DWarningOther::OFFSET_STATE_MGR + 0x14, 0);
 
     // observed 0x80019A0C: four arguments, the last is the BSS event object.
     let _ = call4(
         FN_8015FC90,
-        (this + 0x1B4) as u32,
-        (this + 0x1A0) as u32,
-        (this + 0x1A4) as u32,
+        (this + DWarningOther::OFFSET_STATE_MGR + 0x18) as u32,
+        (this + DWarningOther::OFFSET_STATE_MGR + 0x4) as u32,
+        (this + DWarningOther::OFFSET_STATE_MGR + 0x8) as u32,
         EVENT_803523F8,
     );
 
     // observed 0x80019A10..0x80019A24.
-    platform::write_u8(this + 0x1E4, 0);
-    platform::write_u32(this + 0x19C, VT_80300B40);
-    platform::write_u32(this + 0x1E8, 0);
+    warning.set_unk_1e4(0);
+    platform::write_u32(warning.state_mgr_addr() as usize, VT_80300B40);
+    warning.set_unk_1e8(0);
     this
 }
 
@@ -106,15 +108,16 @@ pub unsafe fn fn_80019990(this: usize) -> usize {
 /// high for the call sequence and string tables; medium for the meaning of
 /// the `0x68`/`0x97` constants and the pane tables.
 pub unsafe fn fn_80019c10(this: usize) -> u32 {
+    let warning = DWarningOther::at(this);
     // observed 0x80019C30: `lbz +0x1E4; beq` → return 1 when already loaded.
-    if platform::read_u8(this + 0x1E4) != 0 {
+    if warning.unk_1e4() != 0 {
         return 1;
     }
 
     // observed 0x80019C44..0x80019C50: (group, arc path, 0).
     let archive = call3(
         FN_800C8CB0,
-        (this + 4) as u32,
+        warning.layout().addr,
         ARC_CLASSIC_CONTROLLER,
         0,
     );
@@ -123,35 +126,35 @@ pub unsafe fn fn_80019c10(this: usize) -> u32 {
     }
 
     // observed 0x80019C64..0x80019C7C: pane vtable slot +0x14, brlyt + 0.
-    let layout_vtable = platform::read_u32(this + 0x0C) as usize;
+    let layout_vtable = warning.layout().sub_vtable() as usize;
     let bind_layout = platform::read_u32(layout_vtable + 0x14) as usize;
     let _ = call3(
         bind_layout,
-        (this + 4) as u32,
+        warning.layout().addr,
         BRLYT_CLASSIC_CONTROLLER,
         0,
     );
 
     // observed 0x80019C80..0x80019CA4: two pane tables and the data table.
-    let _ = call3(FN_800C8FB0, (this + 4) as u32, PANES_CLASSIC_3, 3);
+    let _ = call3(FN_800C8FB0, warning.layout().addr, PANES_CLASSIC_3, 3);
     let _ = call4(
         FN_800C90F0,
-        (this + 4) as u32,
+        warning.layout().addr,
         PANES_CLASSIC_3B,
         DATA_802EE018,
         3,
     );
 
     // observed 0x80019CA8..0x80019CC0: root pane and T_player lookup.
-    let root = call1(FN_80007220, (this + 4) as u32);
-    platform::write_u32(this + 0x1D8, root);
-    let player = call2(FN_800C8A90, (this + 4) as u32, NAME_T_PLAYER);
-    platform::write_u32(this + 0x1DC, player);
+    let root = call1(FN_80007220, warning.layout().addr);
+    warning.set_unk_1d8(root);
+    let player = call2(FN_800C8A90, warning.layout().addr, NAME_T_PLAYER);
+    warning.set_unk_1dc(player);
 
     // observed 0x80019CC4..0x80019CEC.
     let _ = call5(
         FN_800C8F20,
-        (this + 4) as u32,
+        warning.layout().addr,
         TABLE_80427790,
         TABLE_8042B1D8,
         0x68,
@@ -159,30 +162,27 @@ pub unsafe fn fn_80019c10(this: usize) -> u32 {
     );
     let _ = call4(
         FN_800C8DD0,
-        (this + 4) as u32,
+        warning.layout().addr,
         TABLE_80427798,
         (this + 0x1E0) as u32,
         1,
     );
 
     // observed 0x80019CF0..0x80019D20.
-    let _ = call3(FN_800C93D0, (this + 4) as u32, 0, 0);
-    let _ = call1(FN_800C9560, (this + 4) as u32);
-    let commit_vtable = platform::read_u32(this + 0x0C) as usize;
+    let _ = call3(FN_800C93D0, warning.layout().addr, 0, 0);
+    let _ = call1(FN_800C9560, warning.layout().addr);
+    let commit_vtable = warning.layout().sub_vtable() as usize;
     let commit = platform::read_u32(commit_vtable + 0x10) as usize;
-    let _ = call1(commit, (this + 4) as u32);
-    let _ = call1(FN_800C9500, (this + 4) as u32);
+    let _ = call1(commit, warning.layout().addr);
+    let _ = call1(FN_800C9500, warning.layout().addr);
 
     // observed 0x80019D24..0x80019D50.
-    platform::write_u8(this + 0x10, 0x97);
-    let root_pane = platform::read_u32(this + 0x1D8) as usize;
-    platform::write_u8(
-        root_pane + 0xBB,
-        platform::read_u8(root_pane + 0xBB) & 0xFE,
-    );
-    platform::write_u8(this + 0x1E5, 0);
-    platform::write_u8(this + 0x1E7, 0);
-    platform::write_u8(this + 0x1E4, 1);
+    platform::write_u8(this + DWarningOther::OFFSET_LAYOUT + 0xC, 0x97);
+    let root_pane = warning.unk_1d8() as usize;
+    LytPane::at(root_pane as usize).set_flags_bb(LytPane::at(root_pane as usize).flags_bb() & 0xFE);
+    warning.set_unk_1e5(0);
+    warning.set_unk_1e7(0);
+    warning.set_unk_1e4(1);
     1
 }
 }
@@ -192,6 +192,7 @@ pub use from_hud::*;
 /// The functions that came from `src/ui/hud.rs`.
 mod from_hud {
     use crate::ui::hud::*;
+    use crate::game::layouts::{DWarningOther};
 
 
 /// Releases the `+0x1B4` sub-object, destroys the layout at `+4` and optionally
@@ -220,8 +221,8 @@ mod from_hud {
 /// high - both guards and all three calls are literal.
 pub unsafe fn fn_80019b90(this: usize, flag: i32) -> usize {
     if this != 0 {
-        if this != 0xFFFF_FE64 && this + 0x1B4 != 0 {
-            platform::call2(FN_8015F9F0, p32(this + 0x1B4), 0);
+        if this != 0xFFFF_FE64 && this + DWarningOther::OFFSET_STATE_MGR + 0x18 != 0 {
+            platform::call2(FN_8015F9F0, p32(this + DWarningOther::OFFSET_STATE_MGR + 0x18), 0);
         }
         platform::call2(FN_800C89A0, p32(this + 4), 0xFFFF_FFFF);
         if flag > 0 {
@@ -254,17 +255,18 @@ pub unsafe fn fn_80019b90(this: usize, flag: i32) -> usize {
 /// # Confidence
 /// high - the call order and all operands are literal.
 pub unsafe fn fn_80019e30(this: usize) {
+    let warning = DWarningOther::at(this);
     let frame = call0_r(FN_800CDC60);
     call5(
         FN_800C9A60,
-        platform::read_u32(this + 0x1DC),
+        warning.unk_1dc(),
         frame,
         0x68,
-        platform::read_i32(this + 0x1E8) as u32 + 4,
+        (warning.unk_1e8() as i32) as u32 + 4,
         0,
     );
     let notify = vtable_method(this, 0x19C, 0x18);
-    platform::call2(notify, p32(this + 0x19C), p32(DAT_80352438));
+    platform::call2(notify, p32(this + DWarningOther::OFFSET_STATE_MGR), p32(DAT_80352438));
 }
 
 /// Notifies the member object once the nunchuk animation has finished.
@@ -289,7 +291,7 @@ pub unsafe fn fn_80019ef0(this: usize) {
     let finished = platform::call2(FN_800C9610, p32(this + 4), 0xFFFF_FFFF);
     if finished == 0 {
         let notify = vtable_method(this, 0x19C, 0x18);
-        platform::call2(notify, p32(this + 0x19C), p32(DAT_80352478));
+        platform::call2(notify, p32(this + DWarningOther::OFFSET_STATE_MGR), p32(DAT_80352478));
     }
 }
 
@@ -398,10 +400,11 @@ pub unsafe fn fn_80019a80(this: usize, flag: i32) -> usize {
 /// virtual call has no operand in the export, so it is translated as a
 /// zero-argument call exactly as printed.
 pub unsafe fn fn_80019d70(this: usize) {
-    if platform::read_u8(this + 0x1E5) != 0 {
+    let warning = DWarningOther::at(this);
+    if warning.unk_1e5() != 0 {
         let first = vtable_method(this, 0x19C, 0x10);
         // observed: `lwzu r12,0x19c(r3)`: r3 = this + 0x19C at the `bctrl`.
-        platform::call1(first, p32(this + 0x19C));
+        platform::call1(first, p32(this + DWarningOther::OFFSET_STATE_MGR));
         platform::call1(FN_800C9560, p32(this + 4));
         let second = vtable_method(this, 0xC, 0x10);
         platform::call1(second, p32(this + 4));
@@ -426,7 +429,8 @@ pub unsafe fn fn_80019d70(this: usize) {
 /// # Confidence
 /// high - the guard and both offsets are literal.
 pub unsafe fn fn_80019de0(this: usize) {
-    if platform::read_u8(this + 0x1E5) == 0 {
+    let warning = DWarningOther::at(this);
+    if warning.unk_1e5() == 0 {
         return;
     }
     platform::call1(THUNK_80163850, p32(this + 4));
@@ -475,7 +479,8 @@ pub unsafe fn fn_80019e00(this: usize) -> u32 {
 /// # Confidence
 /// high - every store, the sound id and the flag are literal.
 pub unsafe fn fn_80019fc0(this: usize) {
-    platform::write_u8(this + 0x1E6, 1);
+    let warning = DWarningOther::at(this);
+    warning.set_unk_1e6(1);
     platform::call3(FN_800C92F0, p32(this + 4), 2, 0);
     platform::call3(
         FN_80195380,
@@ -516,7 +521,7 @@ pub unsafe fn fn_8001a010(this: usize) {
     let finished = platform::call2(FN_800C9610, p32(this + 4), 0xFFFF_FFFF);
     if finished == 0 {
         let notify = vtable_method(this, 0x19C, 0x18);
-        platform::call2(notify, p32(this + 0x19C), p32(DAT_803523F8));
+        platform::call2(notify, p32(this + DWarningOther::OFFSET_STATE_MGR), p32(DAT_803523F8));
     }
 }
 
@@ -545,9 +550,10 @@ pub unsafe fn fn_8001a010(this: usize) {
 /// # Confidence
 /// high - three literal stores.
 pub unsafe fn fn_8001a080(this: usize, value: u32) {
-    platform::write_u32(this + 0x1E8, value);
-    platform::write_u8(this + 0x1E5, 1);
-    platform::write_u8(this + 0x1E6, 1);
+    let warning = DWarningOther::at(this);
+    warning.set_unk_1e8(value);
+    warning.set_unk_1e5(1);
+    warning.set_unk_1e6(1);
 }
 
 /// Sets the nunchuk scene's two start markers.
@@ -571,8 +577,9 @@ pub unsafe fn fn_8001a080(this: usize, value: u32) {
 /// # Confidence
 /// high - two literal byte stores.
 pub unsafe fn fn_8001a0a0(this: usize) {
-    platform::write_u8(this + 0x1E6, 1);
-    platform::write_u8(this + 0x1E7, 1);
+    let warning = DWarningOther::at(this);
+    warning.set_unk_1e6(1);
+    warning.set_unk_1e7(1);
 }
 
 /// Attaches an object to the scene when the object accepts the binding.

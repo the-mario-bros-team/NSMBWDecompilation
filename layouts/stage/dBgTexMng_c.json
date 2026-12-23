@@ -1,0 +1,119 @@
+{
+  "name": "dBgTexMng_c",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_0",
+      "evidence": "accessed as u32 in bg_tex_mng.rs"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_8",
+      "evidence": "address taken in bg_tex_mng.rs (sub-object)"
+    },
+    {
+      "offset": 28,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1c",
+      "evidence": "accessed as u32 in bg_tex_mng.rs"
+    },
+    {
+      "offset": 36,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_24",
+      "evidence": "accessed as u32 in bg_tex_mng.rs"
+    },
+    {
+      "offset": 40,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_28",
+      "evidence": "accessed as u32 in bg_tex_mng.rs"
+    },
+    {
+      "offset": 44,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2c",
+      "evidence": "accessed as u32 in bg_tex_mng.rs"
+    },
+    {
+      "offset": 48,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_30",
+      "evidence": "accessed as u8 in bg_tex_mng.rs"
+    },
+    {
+      "offset": 49,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_31",
+      "evidence": "accessed as u8 in bg_tex_mng.rs"
+    },
+    {
+      "offset": 50,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_32",
+      "evidence": "accessed as u8 in bg_tex_mng.rs"
+    },
+    {
+      "offset": 51,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_33",
+      "evidence": "accessed as u8 in bg_tex_mng.rs"
+    },
+    {
+      "offset": 52,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_34",
+      "evidence": "accessed as u32 in bg_tex_mng.rs"
+    },
+    {
+      "offset": 56,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_38",
+      "evidence": "accessed as u32 in bg_tex_mng.rs"
+    },
+    {
+      "offset": 60,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3c",
+      "evidence": "accessed as u32 in bg_tex_mng.rs"
+    },
+    {
+      "offset": 64,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_40",
+      "evidence": "accessed as u32 in bg_tex_mng.rs"
+    },
+    {
+      "offset": 80,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_50",
+      "evidence": "accessed as u32 in bg_tex_mng.rs"
+    },
+    {
+      "offset": 84,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_54",
+      "evidence": "accessed as u8 in bg_tex_mng.rs"
+    }
+  ]
+}

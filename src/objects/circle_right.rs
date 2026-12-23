@@ -6,6 +6,9 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
+use crate::game::layouts::{DBaseActor};
+use crate::game::layouts::{DaCircleRight};
 
 
 /// Allocates `0x420` bytes and constructs the small effect-tracker actor.
@@ -39,12 +42,12 @@ pub unsafe fn fn_80676220() -> usize {
     if object != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
         abi_call1!(0x8006_6FC0, object);
-        platform::write_u32(object + 0x60, crate::platform::rel(0x807E_B0F4));
+        platform::write_u32(object + DBase::OFFSET_VPTR, crate::platform::rel(0x807E_B0F4));
         abi_call1!(0x8016_A740, object + 0x3E8);
-        platform::write_u32(object + 0x404, 0x8031_7860);
-        platform::write_u32(object + 0x414, platform::read_u32(crate::platform::rel(0x807C_9288)));
-        platform::write_u32(object + 0x418, 0);
-        platform::write_u32(object + 0x41C, 0);
+        DaCircleRight::at(object).set_unk_404(0x8031_7860);
+        DaCircleRight::at(object).set_unk_414(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_9288))));
+        DaCircleRight::at(object).set_unk_418(0);
+        DaCircleRight::at(object).set_unk_41c(0);
     }
     object
 }
@@ -79,9 +82,9 @@ pub unsafe fn fn_80676220() -> usize {
 pub unsafe fn fn_806762a0(this: usize) {
     // An actor: its vtable is at `+0x60` (`lwz r12,0x60(r3)`).
     let value = actor_method0_f32(this, 0xF0);
-    platform::write_u32(this + 0x408, platform::read_u32(this + 0xAC));
-    platform::write_u32(this + 0x40C, platform::read_u32(this + 0xB0));
-    platform::write_u32(this + 0x410, platform::read_u32(this + 0xB4));
-    platform::write_f32(this + 0x414, value);
+    DaCircleRight::at(this).set_unk_408(DBaseActor::at(this).pos().x().to_bits());
+    DaCircleRight::at(this).set_unk_40c(DBaseActor::at(this).pos().y().to_bits());
+    DaCircleRight::at(this).set_unk_410(DBaseActor::at(this).pos().z().to_bits());
+    DaCircleRight::at(this).set_unk_414(value);
     vmethod0(this + 0x404, 0x0C);
 }

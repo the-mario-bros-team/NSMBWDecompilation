@@ -617,6 +617,8 @@
 //!
 //! No lib.rs, mod.rs, Cargo.toml or platform.rs edits are part of this module.
 
+use crate::game::layouts::{DActor, DBaseActor};
+
 pub(crate) use crate::game::bases::interface_call;
 pub(crate) use crate::platform;
 
@@ -2105,16 +2107,16 @@ pub unsafe fn fn_8009d880(this: usize) {
     );
 
     // observed: bl 0x8008C380 releases the collision area at +0x148.
-    platform::call1(0x8008_C380, (this + 0x148) as u32);
+    platform::call1(0x8008_C380, (this + DActor::OFFSET_CC) as u32);
 
-    platform::write_f32(this + 0xE8, platform::read_f32(D256_F32_ZERO));
-    platform::write_f32(this + 0xEC, platform::read_f32(D256_F32_THREE));
-    platform::write_f32(this + 0xF0, platform::read_f32(D256_F32_ZERO));
-    platform::write_f32(this + 0x114, platform::read_f32(D256_F32_NEG_0_15));
-    platform::write_u16(this + 0x100, 0);
-    platform::write_u16(this + 0x102, 0);
+    DBaseActor::at(this).speed().set_x(platform::read_f32(D256_F32_ZERO));
+    DBaseActor::at(this).speed().set_y(platform::read_f32(D256_F32_THREE));
+    DBaseActor::at(this).speed().set_z(platform::read_f32(D256_F32_ZERO));
+    DBaseActor::at(this).set_gravity(platform::read_f32(D256_F32_NEG_0_15));
+    DBaseActor::at(this).angle().set_x(0);
+    DBaseActor::at(this).angle().set_y(0);
     platform::write_u32(this + 0x7AC, 0);
-    platform::write_u32(this + 0x360, 1);
+    DActor::at(this).set_action_state(1);
 }
 
 /// `dEnBoss_c` slot 93 (`0x803128C4`): one clown frame plus the two-arm
@@ -2168,24 +2170,24 @@ pub unsafe fn fn_8009d880(this: usize) {
 /// neighbouring clown state entries.
 pub unsafe fn fn_8009d980(this: usize) {
     vcall1(this + 0x604, 0x1C, (this + 0x604) as u32);
-    vcall1(this + 0x60, 0x2DC, this as u32);
+    vcall1(this + DActor::OFFSET_VPTR, 0x2DC, this as u32);
 
     platform::in_frame(0x8009_CA30u32, || crate::game::stage::fn_8009ca30(this));
     platform::in_frame(0x8009_C710u32, || crate::game::stage::fn_8009c710(this));
 
-    match platform::read_u32(this + 0x360) {
+    match DActor::at(this).action_state() {
         1 => {
-            if platform::read_f32(this + 0xB0) < platform::read_f32(this + 0x7A0) {
+            if DBaseActor::at(this).pos().y() < platform::read_f32(this + 0x7A0) {
                 platform::write_u16(this + 0x500, 30);
-                vcall1(this + 0x60, 0x428, this as u32);
-                let state = platform::read_u32(this + 0x360);
-                platform::write_u32(this + 0x360, state.wrapping_add(1));
+                vcall1(this + DActor::OFFSET_VPTR, 0x428, this as u32);
+                let state = DActor::at(this).action_state();
+                DActor::at(this).set_action_state(state.wrapping_add(1));
             }
         }
         2 => {
             if platform::in_frame(0x8006_5080u32, || crate::game::player::fn_80065080(this)) != 0 {
-                let flags = platform::read_u32(this + 0x120);
-                platform::write_u32(this + 0x120, flags & !0x8);
+                let flags = DBaseActor::at(this).flags_120();
+                DBaseActor::at(this).set_flags_120(flags & !0x8);
             }
         }
         _ => {}
@@ -2327,15 +2329,15 @@ pub unsafe fn fn_8009cb40(this: usize) {
     crate::game::player::fn_8006cde0(this);
     platform::in_frame(0x8009_55F0u32, || crate::game::stage::fn_800955f0(this));
 
-    if platform::in_frame(0x8007_2BC0u32, || crate::game::stage::fn_80072bc0(this + 0x1EC)) != 0 {
-        platform::write_f32(this + 0xEC, platform::read_f32(D256_F32_ZERO));
+    if platform::in_frame(0x8007_2BC0u32, || crate::game::stage::fn_80072bc0(this + DActor::OFFSET_BC)) != 0 {
+        DBaseActor::at(this).speed().set_y(platform::read_f32(D256_F32_ZERO));
     }
 
     // observed: the shipped probe takes the actor in r3 and the point in r4.
-    let side = platform::call2(D256_FN_80096240, this as u32, (this + 0xAC) as u32) as u8;
-    platform::write_u8(this + 0x348, side);
+    let side = platform::call2(D256_FN_80096240, this as u32, (this + DBaseActor::OFFSET_POS) as u32) as u8;
+    DActor::at(this).set_facing(side);
 
-    let value = vcall1(this + 0x60, 0x40C, this as u32);
+    let value = vcall1(this + DActor::OFFSET_VPTR, 0x40C, this as u32);
     platform::in_frame(0x8009_B980u32, || crate::game::stage::fn_8009b980(this, (value as u16 as i16 as i32) as u32));
 }
 
@@ -2634,16 +2636,16 @@ pub(crate) const D257_FN_800A4C40: usize = 0x800A_4C40;
 /// `+0x380` and of the `+0x7B4..+0x7B6` flags are left as `// unknown:`.
 pub unsafe fn fn_8009b400(this: usize) -> u32 {
     let zero = platform::read_f32(D257_F32_ZERO);
-    let flags = platform::read_u32(this + 0x120);
-    let x = platform::read_f32(this + 0xAC);
-    let y = platform::read_f32(this + 0xB0);
-    let z = platform::read_f32(this + 0xB4);
+    let flags = DBaseActor::at(this).flags_120();
+    let x = DBaseActor::at(this).pos().x();
+    let y = DBaseActor::at(this).pos().y();
+    let z = DBaseActor::at(this).pos().z();
 
     platform::write_f32(this + 0x77C, x);
     platform::write_f32(this + 0x780, y);
     platform::write_f32(this + 0x784, z);
     // observed: TABLE_ANGLE_LIMITS[1] = 0xE000 (-8192).
-    platform::write_u16(this + 0x102, read_i16(D257_TABLE_ANGLE_LIMITS + 2) as u16);
+    DBaseActor::at(this).angle().set_y((read_i16(D257_TABLE_ANGLE_LIMITS + 2) as u16) as i16);
 
     platform::write_u16(this + 0x758, 0);
     platform::write_u16(this + 0x75A, 0);
@@ -2670,15 +2672,15 @@ pub unsafe fn fn_8009b400(this: usize) -> u32 {
     platform::write_u32(this + 0x7B0, 0);
     platform::write_u8(this + 0x7B7, 0);
 
-    platform::write_u32(this + 0x120, flags | 0x08);
+    DBaseActor::at(this).set_flags_120(flags | 0x08);
     // unknown: the role of the +0x380 word; the stored value 2 is literal.
-    platform::write_u32(this + 0x380, 2);
+    DActor::at(this).set_unk_380(2);
     // unknown: the three +0x7B4..+0x7B6 bytes are armed together.
     platform::write_u8(this + 0x7B4, 1);
     platform::write_u8(this + 0x7B5, 1);
     platform::write_u8(this + 0x7B6, 1);
 
-    vcall1(this + 0x60, 0x3F8, this as u32);
+    vcall1(this + DActor::OFFSET_VPTR, 0x3F8, this as u32);
     1
 }
 
@@ -2874,7 +2876,7 @@ pub unsafe fn fn_80098f90() -> u32 {
 /// high - every call, guard and offset is literal; the two `r2` floats are the
 /// `0.0`/`24.0` pair already named in `game::stage`.
 pub unsafe fn fn_8009c450(this: usize, other: usize) {
-    platform::call1(D257_FN_COLLISION_UNREGISTER, (this + 0x148) as u32);
+    platform::call1(D257_FN_COLLISION_UNREGISTER, (this + DActor::OFFSET_CC) as u32);
 
     let vtable = platform::read_u32(other + 0x60) as usize;
     let kind_ptr = platform::call1(platform::read_u32(vtable + 0x6C) as usize, other as u32);
@@ -2903,9 +2905,9 @@ pub unsafe fn fn_8009c450(this: usize, other: usize) {
     }
 
     // observed: `fcmpo f1,f0` + `bc 4,0` is `!(delta < 0.0)`, 1 also when unordered.
-    let delta = platform::read_f32(this + 0xAC) - platform::read_f32(this + 0x788);
+    let delta = DBaseActor::at(this).pos().x() - platform::read_f32(this + 0x788);
     let flag = u32::from(!(delta < platform::read_f32(D257_F32_ZERO)));
-    let target = vcall1(this + 0x60, 0x3F4, this as u32);
+    let target = vcall1(this + DActor::OFFSET_VPTR, 0x3F4, this as u32);
     platform::call3(D257_FN_800A4C40, target, flag, 0);
 }
 
@@ -2953,7 +2955,7 @@ pub unsafe fn fn_8009c060(this: usize, other: usize) {
         return;
     }
 
-    platform::call1(D257_FN_COLLISION_UNREGISTER, (this + 0x148) as u32);
+    platform::call1(D257_FN_COLLISION_UNREGISTER, (this + DActor::OFFSET_CC) as u32);
 
     let vtable = platform::read_u32(other + 0x60) as usize;
     let kind_ptr = platform::call1(platform::read_u32(vtable + 0x6C) as usize, other as u32);
@@ -2980,9 +2982,9 @@ pub unsafe fn fn_8009c060(this: usize, other: usize) {
         platform::call1(D257_FN_80162510, resolved);
     }
 
-    let delta = platform::read_f32(this + 0xAC) - platform::read_f32(this + 0x788);
+    let delta = DBaseActor::at(this).pos().x() - platform::read_f32(this + 0x788);
     let flag = u32::from(!(delta < platform::read_f32(D257_F32_ZERO)));
-    let target = vcall1(this + 0x60, 0x3F4, this as u32);
+    let target = vcall1(this + DActor::OFFSET_VPTR, 0x3F4, this as u32);
     platform::call3(D257_FN_800A4C40, target, flag, 1);
 }
 
@@ -3027,7 +3029,7 @@ pub unsafe fn fn_8009c060(this: usize, other: usize) {
 /// high - every call, guard and store is literal; the body is `fn_8009c350`'s
 /// shape with mode `1`.
 pub unsafe fn fn_8009c170(this: usize, other: usize) {
-    platform::call1(D257_FN_COLLISION_UNREGISTER, (this + 0x148) as u32);
+    platform::call1(D257_FN_COLLISION_UNREGISTER, (this + DActor::OFFSET_CC) as u32);
 
     let vtable = platform::read_u32(other + 0x60) as usize;
     let kind_ptr = platform::call1(platform::read_u32(vtable + 0x6C) as usize, other as u32);
@@ -3055,10 +3057,10 @@ pub unsafe fn fn_8009c170(this: usize, other: usize) {
         platform::call1(D257_FN_80162510, resolved);
     }
 
-    let delta = platform::read_f32(this + 0xAC) - platform::read_f32(this + 0x788);
-    platform::write_u32(this + 0x120, platform::read_u32(this + 0x120) & !0x08);
+    let delta = DBaseActor::at(this).pos().x() - platform::read_f32(this + 0x788);
+    DBaseActor::at(this).set_flags_120(DBaseActor::at(this).flags_120() & !0x08);
     let flag = u32::from(!(delta < platform::read_f32(D257_F32_ZERO)));
-    let target = vcall1(this + 0x60, 0x3F4, this as u32);
+    let target = vcall1(this + DActor::OFFSET_VPTR, 0x3F4, this as u32);
     platform::call3(D257_FN_800A4C40, target, flag, 1);
 }
 
@@ -3096,7 +3098,7 @@ pub unsafe fn fn_8009c170(this: usize, other: usize) {
 /// high - the body has the same instruction sequence as `0x8009C450` apart from
 /// the relocated branch displacements and the final mode literal.
 pub unsafe fn fn_8009c270(this: usize, other: usize) {
-    platform::call1(D257_FN_COLLISION_UNREGISTER, (this + 0x148) as u32);
+    platform::call1(D257_FN_COLLISION_UNREGISTER, (this + DActor::OFFSET_CC) as u32);
 
     let vtable = platform::read_u32(other + 0x60) as usize;
     let kind_ptr = platform::call1(platform::read_u32(vtable + 0x6C) as usize, other as u32);
@@ -3123,9 +3125,9 @@ pub unsafe fn fn_8009c270(this: usize, other: usize) {
         platform::call1(D257_FN_80162510, resolved);
     }
 
-    let delta = platform::read_f32(this + 0xAC) - platform::read_f32(this + 0x788);
+    let delta = DBaseActor::at(this).pos().x() - platform::read_f32(this + 0x788);
     let flag = u32::from(!(delta < platform::read_f32(D257_F32_ZERO)));
-    let target = vcall1(this + 0x60, 0x3F4, this as u32);
+    let target = vcall1(this + DActor::OFFSET_VPTR, 0x3F4, this as u32);
     platform::call3(D257_FN_800A4C40, target, flag, 2);
 }
 
@@ -4246,7 +4248,7 @@ pub unsafe fn fn_8009d780(this: usize) {
         (this + 0x644) as u32,
     );
 
-    platform::write_f32(this + 0xB4, platform::read_f32(B259_F32_1500));
+    DBaseActor::at(this).pos().set_z(platform::read_f32(B259_F32_1500));
     platform::write_u32(this + 0x7AC, 1);
 }
 
@@ -4419,14 +4421,14 @@ pub unsafe fn fn_8009d2b0(this: usize) {
         0,
     );
 
-    platform::call1(B259_FN_COLLISION_UNREGISTER, (this + 0x148) as u32);
-    platform::write_u16(this + 0x102, 0);
+    platform::call1(B259_FN_COLLISION_UNREGISTER, (this + DActor::OFFSET_CC) as u32);
+    DBaseActor::at(this).angle().set_y(0);
 
-    let timer = vcall1(this + 0x60, 0x420, this as u32);
+    let timer = vcall1(this + DActor::OFFSET_VPTR, 0x420, this as u32);
     platform::write_u16(this + 0x500, timer as u16);
 
     crate::game::stage::fn_8009ba50(this);
-    platform::write_u32(this + 0x360, 1);
+    DActor::at(this).set_action_state(1);
 }
 
 /// `dEnBoss_c` slot 233 (`0x80312AF4`): two-arm `+0x360` state machine.
@@ -4471,13 +4473,13 @@ pub unsafe fn fn_8009d2b0(this: usize) {
 /// literal.
 pub unsafe fn fn_8009d3c0(this: usize) {
     vcall1(this + 0x604, 0x1C, (this + 0x604) as u32);
-    vcall1(this + 0x60, 0x2DC, this as u32);
+    vcall1(this + DActor::OFFSET_VPTR, 0x2DC, this as u32);
 
-    match platform::read_u32(this + 0x360) {
+    match DActor::at(this).action_state() {
         1 => {
             if platform::read_u16(this + 0x500) == 0 {
-                let state = platform::read_u32(this + 0x360);
-                platform::write_u32(this + 0x360, state.wrapping_add(1));
+                let state = DActor::at(this).action_state();
+                DActor::at(this).set_action_state(state.wrapping_add(1));
                 platform::in_frame(0x8009_C650u32, || crate::game::stage::fn_8009c650(this));
             }
         }
@@ -4668,25 +4670,25 @@ pub unsafe fn fn_8009cc20(this: usize) {
         0,
     );
 
-    platform::call1(B259_FN_COLLISION_UNREGISTER, (this + 0x148) as u32);
-    platform::write_u16(this + 0x102, 0);
+    platform::call1(B259_FN_COLLISION_UNREGISTER, (this + DActor::OFFSET_CC) as u32);
+    DBaseActor::at(this).angle().set_y(0);
 
     // observed: the +0x41C getter fills the three-float sample block.
     let mut current = crate::platform::GuestLocal::new( [0f32; 3]);
     vcall2(
-        this + 0x60,
+        this + DActor::OFFSET_VPTR,
         0x41C,
         current.as_mut_ptr() as u32,
         this as u32,
     );
-    platform::write_f32(this + 0xDC, current[0]);
-    platform::write_f32(this + 0xE0, current[1]);
-    platform::write_f32(this + 0xE4, current[2]);
+    DBaseActor::at(this).scale().set_x(current[0]);
+    DBaseActor::at(this).scale().set_y(current[1]);
+    DBaseActor::at(this).scale().set_z(current[2]);
 
-    let timer = vcall1(this + 0x60, 0x420, this as u32);
+    let timer = vcall1(this + DActor::OFFSET_VPTR, 0x420, this as u32);
     platform::write_u16(this + 0x500, timer as u16);
 
-    let frames = vcall1(this + 0x60, 0x424, this as u32);
+    let frames = vcall1(this + DActor::OFFSET_VPTR, 0x424, this as u32);
     let divisor = b259_count_to_f32(frames);
 
     // observed: one sample/target pair per axis; the sample index matches the
@@ -4694,17 +4696,17 @@ pub unsafe fn fn_8009cc20(this: usize) {
     for axis in 0..3usize {
         let mut sample = crate::platform::GuestLocal::new( [0f32; 3]);
         vcall2(
-            this + 0x60,
+            this + DActor::OFFSET_VPTR,
             0x41C,
             sample.as_mut_ptr() as u32,
             this as u32,
         );
-        let target = vcall_f32_arg1(this + 0x60, 0x418, this as u32);
+        let target = vcall_f32_arg1(this + DActor::OFFSET_VPTR, 0x418, this as u32);
         platform::write_f32(this + 0x770 + axis * 4, (target - sample[axis]) / divisor);
     }
 
     crate::game::stage::fn_8009ba50(this);
-    platform::write_u32(this + 0x360, 1);
+    DActor::at(this).set_action_state(1);
 }
 
 /// `dEnBoss_c` slot 236 (`0x80312B00`): three-arm `+0x360` state machine that
@@ -4755,36 +4757,27 @@ pub unsafe fn fn_8009cc20(this: usize) {
 /// the two callees are literal.
 pub unsafe fn fn_8009ced0(this: usize) {
     vcall1(this + 0x604, 0x1C, (this + 0x604) as u32);
-    vcall1(this + 0x60, 0x2DC, this as u32);
+    vcall1(this + DActor::OFFSET_VPTR, 0x2DC, this as u32);
 
-    let state = platform::read_u32(this + 0x360);
+    let state = DActor::at(this).action_state();
     match state {
         1 => {
             if platform::read_u16(this + 0x500) == 0 {
-                platform::write_u32(this + 0x360, state.wrapping_add(1));
+                DActor::at(this).set_action_state(state.wrapping_add(1));
             }
         }
         2 => {
-            platform::write_f32(
-                this + 0xDC,
-                platform::read_f32(this + 0xDC) + platform::read_f32(this + 0x770),
-            );
-            platform::write_f32(
-                this + 0xE0,
-                platform::read_f32(this + 0xE0) + platform::read_f32(this + 0x774),
-            );
-            platform::write_f32(
-                this + 0xE4,
-                platform::read_f32(this + 0xE4) + platform::read_f32(this + 0x778),
-            );
+            DBaseActor::at(this).scale().set_x(DBaseActor::at(this).scale().x() + platform::read_f32(this + 0x770));
+            DBaseActor::at(this).scale().set_y(DBaseActor::at(this).scale().y() + platform::read_f32(this + 0x774));
+            DBaseActor::at(this).scale().set_z(DBaseActor::at(this).scale().z() + platform::read_f32(this + 0x778));
 
-            let limit = vcall_f32_arg1(this + 0x60, 0x418, this as u32);
-            if platform::read_f32(this + 0xE0) >= limit {
-                platform::write_f32(this + 0xDC, limit);
-                platform::write_f32(this + 0xE0, limit);
-                platform::write_f32(this + 0xE4, limit);
+            let limit = vcall_f32_arg1(this + DActor::OFFSET_VPTR, 0x418, this as u32);
+            if DBaseActor::at(this).scale().y() >= limit {
+                DBaseActor::at(this).scale().set_x(limit);
+                DBaseActor::at(this).scale().set_y(limit);
+                DBaseActor::at(this).scale().set_z(limit);
                 platform::in_frame(0x8009_C650u32, || crate::game::stage::fn_8009c650(this));
-                platform::write_u32(this + 0x360, state.wrapping_add(1));
+                DActor::at(this).set_action_state(state.wrapping_add(1));
             }
         }
         3 => platform::in_frame(0x8009_C710u32, || crate::game::stage::fn_8009c710(this)),
@@ -4970,9 +4963,9 @@ pub unsafe fn fn_8009cec0(this: usize) {
 /// high - both states, every call, the timer and the descriptor are literal.
 pub unsafe fn fn_8009d0a0(this: usize) {
     vcall1(this + 0x604, 0x1C, (this + 0x604) as u32);
-    vcall1(this + 0x60, 0x2DC, this as u32);
+    vcall1(this + DActor::OFFSET_VPTR, 0x2DC, this as u32);
 
-    let state = platform::read_u32(this + 0x360);
+    let state = DActor::at(this).action_state();
     if state == 1 {
         if platform::call1(A260_FN_80169020, (this + 0x644) as u32) != 0 {
             platform::call1(A260_FN_800A47B0, platform::read_u32(this + 0x7A8));
@@ -4980,11 +4973,11 @@ pub unsafe fn fn_8009d0a0(this: usize) {
             crate::game::stage::fn_8009bfe0(this, 0);
 
             platform::write_u16(this + 0x500, 30);
-            platform::write_u32(this + 0x360, state.wrapping_add(1));
+            DActor::at(this).set_action_state(state.wrapping_add(1));
         }
     } else if state == 2 && platform::read_u16(this + 0x500) == 0 {
         vcall2(
-            this + 0x60,
+            this + DActor::OFFSET_VPTR,
             0xD4,
             this as u32,
             A260_DESC_803579F4 as u32,
@@ -5219,11 +5212,11 @@ pub unsafe fn fn_8009d220() {}
 /// literal.
 pub unsafe fn fn_8009d600(this: usize) {
     vcall1(this + 0x604, 0x1C, (this + 0x604) as u32);
-    platform::write_u8(this + 0x348, platform::in_frame(0x8009_BD10u32, || crate::game::stage::fn_8009bd10(this)) as u8);
+    DActor::at(this).set_facing(platform::in_frame(0x8009_BD10u32, || crate::game::stage::fn_8009bd10(this)) as u8);
 
-    let state = platform::read_u32(this + 0x360);
+    let state = DActor::at(this).action_state();
     if state == 1 {
-        let selector = vcall1(this + 0x60, 0x40C, this as u32);
+        let selector = vcall1(this + DActor::OFFSET_VPTR, 0x40C, this as u32);
         platform::in_frame(0x8009_B980u32, || crate::game::stage::fn_8009b980(this, (selector as u16 as i16 as i32) as u32));
         platform::in_frame(0x8009_BAD0u32, || crate::game::stage::fn_8009bad0(this));
 
@@ -5233,22 +5226,22 @@ pub unsafe fn fn_8009d600(this: usize) {
             (this + 0x644) as u32,
         ) != 0
         {
-            vcall1(this + 0x60, 0x414, this as u32);
+            vcall1(this + DActor::OFFSET_VPTR, 0x414, this as u32);
             vcall3(this + 0x544, 0x24, (this + 0x544) as u32, 0x5B0, 0);
             platform::write_u8(this + 0x7B7, 1);
             platform::write_u32(this + 0x7B0, 0);
-            platform::write_u32(this + 0x360, state.wrapping_add(1));
+            DActor::at(this).set_action_state(state.wrapping_add(1));
         }
     } else if state == 2 {
         if platform::call1(A260_FN_80169020, (this + 0x644) as u32) != 0 {
             platform::write_u16(this + 0x500, 60);
-            platform::write_u32(this + 0x360, state.wrapping_add(1));
+            DActor::at(this).set_action_state(state.wrapping_add(1));
         }
     } else if state == 3 && platform::read_u16(this + 0x500) == 0 {
-        let object = vcall1(this + 0x60, 0x3F4, this as u32);
+        let object = vcall1(this + DActor::OFFSET_VPTR, 0x3F4, this as u32);
         vcall1(object as usize + 0x60, 0x310, object);
         vcall2(
-            this + 0x60,
+            this + DActor::OFFSET_VPTR,
             0xD4,
             this as u32,
             A260_DESC_803578F4 as u32,
@@ -5467,17 +5460,17 @@ pub unsafe fn fn_8009c160(this: usize) -> u32 {
 pub unsafe fn fn_8009b5a0(this: usize) {
     call_fff_u(
         A260_FN_801C0BD0,
-        platform::read_f32(this + 0xAC) as f64,
-        platform::read_f32(this + 0xB0) as f64,
-        platform::read_f32(this + 0xB4) as f64,
-        (this + 0x7C) as u32,
+        DBaseActor::at(this).pos().x() as f64,
+        DBaseActor::at(this).pos().y() as f64,
+        DBaseActor::at(this).pos().z() as f64,
+        (this + DBaseActor::OFFSET_MATRIX) as u32,
     );
 
     let mut yaw = crate::platform::GuestLocal::new( [0u16; 2]);
-    yaw[0] = platform::read_u16(this + 0x102);
+    yaw[0] = DBaseActor::at(this).angle().y() as u16;
     platform::call2(
         A260_FN_8016EDD0,
-        (this + 0x7C) as u32,
+        (this + DBaseActor::OFFSET_MATRIX) as u32,
         yaw.as_mut_ptr() as u32,
     );
 
@@ -5491,16 +5484,16 @@ pub unsafe fn fn_8009b5a0(this: usize) {
     );
     platform::call3(
         A260_FN_801C0540,
-        (this + 0x7C) as u32,
+        (this + DBaseActor::OFFSET_MATRIX) as u32,
         offset.as_ptr() as u32,
-        (this + 0x7C) as u32,
+        (this + DBaseActor::OFFSET_MATRIX) as u32,
     );
 
     let mut pitch = crate::platform::GuestLocal::new( [0u16; 2]);
-    pitch[0] = platform::read_u16(this + 0x100);
+    pitch[0] = DBaseActor::at(this).angle().x() as u16;
     platform::call2(
         A260_FN_8016ECB0,
-        (this + 0x7C) as u32,
+        (this + DBaseActor::OFFSET_MATRIX) as u32,
         pitch.as_mut_ptr() as u32,
     );
 
@@ -5514,21 +5507,21 @@ pub unsafe fn fn_8009b5a0(this: usize) {
     );
     platform::call3(
         A260_FN_801C0540,
-        (this + 0x7C) as u32,
+        (this + DBaseActor::OFFSET_MATRIX) as u32,
         offset2.as_ptr() as u32,
-        (this + 0x7C) as u32,
+        (this + DBaseActor::OFFSET_MATRIX) as u32,
     );
 
     let mut roll = crate::platform::GuestLocal::new( [0u16; 2]);
-    roll[0] = platform::read_u16(this + 0x104);
+    roll[0] = DBaseActor::at(this).angle().z() as u16;
     platform::call2(
         A260_FN_8016EEF0,
-        (this + 0x7C) as u32,
+        (this + DBaseActor::OFFSET_MATRIX) as u32,
         roll.as_mut_ptr() as u32,
     );
 
-    platform::call2(A260_FN_8016A170, (this + 0x604) as u32, (this + 0x7C) as u32);
-    platform::call2(A260_FN_8016A150, (this + 0x604) as u32, (this + 0xDC) as u32);
+    platform::call2(A260_FN_8016A170, (this + 0x604) as u32, (this + DBaseActor::OFFSET_MATRIX) as u32);
+    platform::call2(A260_FN_8016A150, (this + 0x604) as u32, (this + DBaseActor::OFFSET_SCALE) as u32);
     platform::call2(A260_FN_8016A1A0, (this + 0x604) as u32, 0);
 
     if crate::game::stage::fn_8009bce0(this) != 0 {
@@ -5670,16 +5663,16 @@ pub unsafe fn fn_8009b850(this: usize) {
     );
 
     platform::write_f32(
-        this + 0x164,
-        translation[0] - platform::read_f32(this + 0xAC),
+        this + DActor::OFFSET_CC + 0x1c,
+        translation[0] - DBaseActor::at(this).pos().x(),
     );
     platform::write_f32(
-        this + 0x168,
-        translation[1] - platform::read_f32(this + 0xB0),
+        this + DActor::OFFSET_CC + 0x20,
+        translation[1] - DBaseActor::at(this).pos().y(),
     );
     // observed: the z difference is computed into the scratch frame at
     // r1+0x10/r1+0x1C and never read.
-    let _z = translation[2] - platform::read_f32(this + 0xB4);
+    let _z = translation[2] - DBaseActor::at(this).pos().z();
 }
 
 /// `dEnBoss_c` slot 254 (`0x80312B48`, `+0x3F8`): state-clip range gate.

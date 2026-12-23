@@ -1,11 +1,25 @@
-//! `daWmCloud_c`: 7 functions.
+//! `daWmCloud_c`: the cloud that carries the cloud world (`CS_W7_Cloud` model),
+//! 7 functions.
 //!
-//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! Start at [`fn_8075fd00`] (the constructor). The fields are typed by the
+//! [`DaWmCloud`] view of guest memory (`layouts/worldmap/daWmCloud_c.json`);
+//! engine calls are named in [`super::engine`].
+//!
+//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); helpers shared with it are
+//! `use`d below.
 
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use super::engine::*;
+use crate::game::layouts::{DBaseActor, DaWmCloud};
+
+/// `"g3d/model.brres"`
+const STR_G3D_MODEL_BRRES: usize = 0x8081_4ED0;
+/// `"CS_W7_Cloud"`
+const STR_CS_W7_CLOUD: usize = 0x8081_4EE8;
+/// `daWmCloud_c`'s vtable.
+const VTABLE: u32 = 0x8081_4EF8;
 
 
 /// In-place constructor for the `0x80814EF8` actor.
@@ -32,14 +46,15 @@ use crate::game::bases::*;
 /// # Confidence
 /// high - the vtable, the constant and all five initialisers are literal.
 pub unsafe fn fn_8075fd00(actor: usize) -> usize {
+    let cloud = DaWmCloud::at(actor);
     // observed: Ghidra drops the `this` argument of 0x800F5FD0.
-    abi_call1!(0x800F_5FD0, actor);
-    platform::write_u32(actor + 0x184, 0xFFFF_FFFF);
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x8081_4EF8));
-    abi_call1!(0x8006_9020, actor + 0x18C);
-    platform::write_u32(actor + 0x1A8, 0);
-    abi_call1!(0x8016_A2F0, actor + 0x1AC);
-    abi_call5!(0x802D_C9A0, actor + 0x1B8, crate::platform::rel(0x806F_0060u32), crate::platform::rel(0x8064_B270u32), 0x38, 1);
+    abi_call1!(D_WM_DEMO_ACTOR_CT, actor);
+    cloud.set_unk_184(0xFFFF_FFFF);
+    platform::write_u32(actor + DaWmCloud::OFFSET_VPTR, crate::platform::rel(VTABLE));
+    abi_call1!(D_HEAP_ALLOCATOR_CT, cloud.heap_allocator_addr());
+    cloud.set_unk_1a8(0);
+    abi_call1!(SMDL_CT, cloud.model_addr());
+    abi_call5!(CONSTRUCT_ARRAY, actor + 0x1B8, crate::platform::rel(0x806F_0060u32), crate::platform::rel(0x8064_B270u32), 0x38, 1);
     actor
 }
 
@@ -91,13 +106,14 @@ pub unsafe fn fn_8075fd00(actor: usize) -> usize {
 /// from `0x802DCD74` and `0x8016A3A0`'s vtable slot `+0x18` is dispatched
 /// through the part's own table, so the part identity is inferred.
 pub unsafe fn fn_80760070(lift: usize) {
+    let cloud = DaWmCloud::at(lift);
     // observed: the two calls below hide `this` in r3; `lift` is recovered
     // from the 0x802DCD74/0x802DCDC0 save/restore pair.
     abi_call5!(
-        0x8006_90C0,
-        lift + 0x18C,
+        D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
+        cloud.heap_allocator_addr(),
         0xFFFF_FFFF,
-        platform::read_u32(0x8037_7C48),
+        platform::read_u32(G_GAME_HEAP),
         0,
         0x20
     );
@@ -105,21 +121,21 @@ pub unsafe fn fn_80760070(lift: usize) {
     // observed: 0x800DF180 mounts an archive; the names are "CS_W7" and
     // "g3d/model.brres" (0x80814EE0 / 0x80814ED0).
     let holder = abi_call3!(
-        0x800D_F180,
-        platform::read_u32(0x8042_A038) + 4,
+        D_RES_GET_RES,
+        platform::read_u32(G_RES_MNG) + 4,
         crate::platform::rel(0x8081_4EE0u32),
-        crate::platform::rel(0x8081_4ED0u32)
+        crate::platform::rel(STR_G3D_MODEL_BRRES)
     );
-    platform::write_u32(lift + 0x1A8, holder);
+    cloud.set_unk_1a8(holder);
 
     // observed: 0x80239E30 fetches the model named by 0x80814EE8
     // ("CS_W7_Cloud").
-    let mut model = crate::platform::GuestLocal::new( [abi_call2!(0x8023_9E30, lift + 0x1A8, crate::platform::rel(0x8081_4EE8u32))]);
+    let mut model = crate::platform::GuestLocal::new( [abi_call2!(RES_FILE_GET_RES_MDL, lift + 0x1A8, crate::platform::rel(STR_CS_W7_CLOUD))]);
     abi_call6!(
-        0x8016_A3A0,
-        lift + 0x1AC,
+        SMDL_CREATE,
+        cloud.model_addr(),
         model.as_mut_ptr() as u32,
-        lift + 0x18C,
+        cloud.heap_allocator_addr(),
         0x20,
         1,
         0
@@ -128,34 +144,34 @@ pub unsafe fn fn_80760070(lift: usize) {
     // observed: the clip name is reached through the pointer word at
     // 0x80814EC8.
     let mut clip = crate::platform::GuestLocal::new( [abi_call2!(
-        0x8023_A0B0,
+        RES_FILE_GET_RES_ANM_CHR,
         lift + 0x1A8,
         platform::read_u32(crate::platform::rel(0x8081_4EC8))
     )]);
     let mut model_copy = crate::platform::GuestLocal::new( [model[0]]);
     abi_call5!(
-        0x8016_50D0,
+        ANM_CHR_CREATE,
         lift + 0x1B8,
         model_copy.as_mut_ptr() as u32,
         clip.as_mut_ptr() as u32,
-        lift + 0x18C,
+        cloud.heap_allocator_addr(),
         0
     );
 
-    platform::write_u8(lift + 0x1EC, platform::read_u8(crate::platform::rel(0x807C_ED98)));
+    cloud.set_unk_1ec(platform::read_u8(crate::platform::rel(0x807C_ED98)));
     call_f32_u32(
-        0x8016_80E0,
+        BANM_SET_RATE,
         platform::read_f32(crate::platform::rel(0x807C_ED9C)),
         (lift + 0x1B8) as u32,
     );
     call_f32_u32(
-        0x8016_8FE0,
+        FANM_SET_FRAME,
         platform::read_f32(crate::platform::rel(0x807C_ED9C)),
         (lift + 0x1B8) as u32,
     );
     vmethod1(lift + 0x1AC, 0x18, (lift + 0x1B8) as u32);
-    abi_call1!(0x800F_2A10, lift + 0x1AC);
-    abi_call1!(0x8006_90E0, lift + 0x18C);
+    abi_call1!(0x800F_2A10, cloud.model_addr());
+    abi_call1!(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, cloud.heap_allocator_addr());
 }
 
 /// Writes the cloud lift's transform into its own animated part.
@@ -184,27 +200,29 @@ pub unsafe fn fn_80760070(lift: usize) {
 /// high - the transform pipeline is byte-for-byte the same as the neighbouring
 /// writers, and every call argument is literal.
 pub unsafe fn fn_807601a0(lift: usize) {
-    let x = platform::read_f32(lift + 0xAC);
-    let y = platform::read_f32(lift + 0xB0);
-    let z = platform::read_f32(lift + 0xB4);
-    let mut angle_x = crate::platform::GuestLocal::new( platform::read_u16(lift + 0x100));
-    let mut angle_y = crate::platform::GuestLocal::new( platform::read_u16(lift + 0x102));
-    let mut angle_z = crate::platform::GuestLocal::new( platform::read_u16(lift + 0x104));
+    let cloud = DaWmCloud::at(lift);
+    let body = DBaseActor::at(lift);
+    let x = body.pos().x();
+    let y = body.pos().y();
+    let z = body.pos().z();
+    let mut angle_x = crate::platform::GuestLocal::new(body.angle().x() as u16);
+    let mut angle_y = crate::platform::GuestLocal::new(body.angle().y() as u16);
+    let mut angle_z = crate::platform::GuestLocal::new(body.angle().z() as u16);
 
     // observed: 0x801C0BD0 takes the position in f1..f3 and the matrix in r4;
     // Ghidra prints only the matrix argument.
-    call_f32x3_u32(0x801C_0BD0, x, y, z, (lift + 0x7C) as u32);
+    call_f32x3_u32(PSMTX_TRANS, x, y, z, body.matrix_addr());
     abi_call4!(
-        0x8016_EF50,
-        (lift + 0x7C) as u32,
+        M_MTX_ZX_YROT_M,
+        body.matrix_addr(),
         (angle_x.as_mut_ptr() as *mut u16) as u32,
         (angle_y.as_mut_ptr() as *mut u16) as u32,
         (angle_z.as_mut_ptr() as *mut u16) as u32
     );
 
-    abi_call2!(0x8016_A170, lift + 0x1AC, lift + 0x7C);
-    abi_call2!(0x8016_A150, lift + 0x1AC, lift + 0xDC);
-    abi_call2!(0x8016_A1A0, lift + 0x1AC, 0);
+    abi_call2!(SCN_LEAF_SET_LOCAL_MTX, cloud.model_addr(), body.matrix_addr());
+    abi_call2!(SCN_LEAF_SET_SCALE, cloud.model_addr(), body.scale().addr);
+    abi_call2!(SCN_LEAF_CALC, cloud.model_addr(), 0);
 }
 
 /// Resets the cloud lift to the origin and rebinds its animation.
@@ -232,21 +250,23 @@ pub unsafe fn fn_807601a0(lift: usize) {
 /// # Confidence
 /// high - the three stores, two constant loads and the tail call are literal.
 pub unsafe fn fn_80760250(lift: usize) {
-    platform::write_f32(lift + 0xAC, platform::read_f32(0x8037_7DC8));
-    platform::write_f32(lift + 0xB0, platform::read_f32(0x8037_7DCC));
-    platform::write_f32(lift + 0xB4, platform::read_f32(0x8037_7DD0));
+    let cloud = DaWmCloud::at(lift);
+    let body = DBaseActor::at(lift);
+    body.pos().set_x(platform::read_f32(0x8037_7DC8));
+    body.pos().set_y(platform::read_f32(0x8037_7DCC));
+    body.pos().set_z(platform::read_f32(0x8037_7DD0));
 
     call_f32_u32(
-        0x8016_80E0,
+        BANM_SET_RATE,
         platform::read_f32(crate::platform::rel(0x807C_EDA0)),
         (lift + 0x1B8) as u32,
     );
     call_f32_u32(
-        0x8016_8FE0,
+        FANM_SET_FRAME,
         platform::read_f32(crate::platform::rel(0x807C_ED9C)),
         (lift + 0x1B8) as u32,
     );
-    abi_call3!(0x8016_A2A0, lift + 0x1AC, 0, 0);
+    abi_call3!(SCN_LEAF_SET_PRIORITY_DRAW, cloud.model_addr(), 0, 0);
     fn_807602d0(lift);
 }
 
@@ -272,7 +292,8 @@ pub unsafe fn fn_80760250(lift: usize) {
 /// # Confidence
 /// high - one store, literal offset.
 pub unsafe fn fn_807602d0(lift: usize) {
-    platform::write_u32(lift + 0x1F4, 0);
+    let cloud = DaWmCloud::at(lift);
+    cloud.set_unk_1f4(0);
 }
 
 /// Resolves the twenty `group01..` clip names into the lift's slot array.
@@ -302,6 +323,7 @@ pub unsafe fn fn_807602d0(lift: usize) {
 /// of `0x80164F00` (clip lookup by name) is inferred from the pair with
 /// `0x80168400`.
 pub unsafe fn fn_80760340(lift: usize) {
+    let cloud = DaWmCloud::at(lift);
     for index in 0..20usize {
         let name = platform::read_u32(crate::platform::rel(0x8081_4E60) + index * 4);
         if name == 0 {
@@ -309,8 +331,8 @@ pub unsafe fn fn_80760340(lift: usize) {
         } else {
             // unknown: 0x80168400 returns the animation handle of the part and
             // 0x80164F00 resolves one clip name against it.
-            let mut part = crate::platform::GuestLocal::new( [abi_call1!(0x8016_8400, lift + 0x1AC)]);
-            let clip = abi_call2!(0x8016_4F00, part.as_mut_ptr() as u32, name);
+            let mut part = crate::platform::GuestLocal::new( [abi_call1!(BMDL_GET_RES_MDL, cloud.model_addr())]);
+            let clip = abi_call2!(M3D_GET_NODE_ID, part.as_mut_ptr() as u32, name);
             platform::write_u32(lift + 0x1F8 + index * 4, clip);
         }
     }
@@ -345,6 +367,7 @@ pub unsafe fn fn_80760340(lift: usize) {
 /// identity of `0x800FE040` (sphere overlap test) and of the `0x807CED30` walk
 /// constants is inferred from the collision call.
 pub unsafe fn fn_807603d0(lift: usize) {
+    let cloud = DaWmCloud::at(lift);
     let collision = platform::read_u32(0x8042_A284) as usize;
     for index in 0..20usize {
         let clip_id = platform::read_i32(lift + 0x1F8 + index * 4);
@@ -358,20 +381,20 @@ pub unsafe fn fn_807603d0(lift: usize) {
         abi_call3!(
             0x800F_C560,
             position.as_mut_ptr() as u32,
-            (lift + 0x1AC) as u32,
+            cloud.model_addr(),
             clip_id as u32
         );
-        platform::write_u32(lift + 0x248, position[0]);
-        platform::write_u32(lift + 0x24C, position[1]);
-        platform::write_u32(lift + 0x250, position[2]);
+        cloud.set_unk_248(position[0]);
+        cloud.set_unk_24c(position[1]);
+        cloud.set_unk_250(position[2]);
         // observed: the fourth word comes from the walk table at 0x807CED30,
         // one entry per slot, starting at +4.
-        platform::write_u32(lift + 0x254, platform::read_u32(crate::platform::rel(0x807C_ED30) + index * 4 + 4));
+        cloud.set_unk_254(platform::read_u32(crate::platform::rel(0x807C_ED30) + index * 4 + 4));
 
-        let mut part = crate::platform::GuestLocal::new( [abi_call1!(0x8016_8400, lift + 0x1AC)]);
-        let clip_object = abi_call2!(0x8023_B2A0, part.as_mut_ptr() as u32, clip_id as u32) as usize;
+        let mut part = crate::platform::GuestLocal::new( [abi_call1!(BMDL_GET_RES_MDL, cloud.model_addr())]);
+        let clip_object = abi_call2!(RES_MDL_GET_RES_NODE_8023B2A0, part.as_mut_ptr() as u32, clip_id as u32) as usize;
         let overlap =
-            abi_call2!(0x800F_E040, (collision + 0x4F8) as u32, (lift + 0x248) as u32) != 0;
+            abi_call2!(D_WM_VIEW_CLIP_CHECK_CLIP_SPHERE, (collision + 0x4F8) as u32, (lift + 0x248) as u32) != 0;
         if clip_object != 0 {
             let flags = platform::read_u32(clip_object + 0x14);
             platform::write_u32(

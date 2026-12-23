@@ -1,41 +1,28 @@
-//! `daObjPipeDown_c`: 1 function.
+//! `daObjPipeDown_c : daObjPipeBase_c` - the warp pipe that faces down.
 //!
-//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! Start at [`fn_80718120`]; the shared pipe code is
+//! [`crate::objects::pipes::obj_pipe_base`]. REL `d_basesNP`, synthetic base
+//! `0x80600000` (not a runtime address).
 
-#![allow(unused_imports)]
+use crate::objects::pipes::obj_pipe_base::{create_pipe_facing, PIPE_DIR_DOWN};
 
-use crate::game::bases::*;
-
-
-/// Installs one of the four environment modes and its float block.
+/// The `create` of the down-facing pipe.
 ///
 /// # Original
-/// - Ghidra: `FUN_80718120` at `0x80718120` (108 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - `0x80718120` (108 bytes), `d_basesNP`
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80718120_FUN_80718120.c`
 ///
-/// # Arguments
-/// * `this` - object receiving the mode and the four floats.
-///
 /// # Returns
-/// `1`, unconditionally.
+/// `1`.
 ///
 /// # Side effects
-/// Calls `0x80045590(this, 3, 0, 0)` and writes `0x807CCDA0..0x807CCDAC` to
-/// `+0x320`, `+0x324`, `+0x318` and `+0x31C`.
+/// Builds the pipe (direction `PIPE_DIR_DOWN`) and stores its visible rectangle.
 ///
 /// # Safety
-/// `this` must be writable over `+0x318..+0x324`.
+/// `this` must be a live pipe actor.
 ///
 /// # Confidence
-/// high - the mode argument, the four `lfs`/`stfs` pairs and the constant return
-/// are literal.
+/// high - one call with literal arguments and four float copies.
 pub unsafe fn fn_80718120(this: usize) -> u32 {
-    abi_call4!(0x8004_5590, this, 3, 0, 0);
-    platform::write_f32(this + 0x320, platform::read_f32(crate::platform::rel(0x807C_CDA0)));
-    platform::write_f32(this + 0x324, platform::read_f32(crate::platform::rel(0x807C_CDA4)));
-    platform::write_f32(this + 0x318, platform::read_f32(crate::platform::rel(0x807C_CDA8)));
-    platform::write_f32(this + 0x31C, platform::read_f32(crate::platform::rel(0x807C_CDAC)));
-    1
+    create_pipe_facing(this, PIPE_DIR_DOWN, 0x807C_CDA0)
 }

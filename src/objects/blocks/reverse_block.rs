@@ -6,6 +6,10 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
+use crate::game::layouts::{DActor};
+use crate::game::layouts::{DaReverseBlock};
+use crate::game::layouts::{DaReverseBlockBase};
 
 
 // ---------------------------------------------------------------------------
@@ -37,7 +41,7 @@ use crate::game::bases::*;
 /// the constructor size.
 pub unsafe fn fn_8072ac00(this: usize) {
     for index in 0..8usize {
-        platform::write_u32(this + 0x584 + index * 4, 0);
+        platform::write_u32(this + DaReverseBlock::OFFSET_UNK_584 + index * 4, 0);
     }
 }
 
@@ -70,9 +74,9 @@ pub unsafe fn fn_8072ac00(this: usize) {
 /// and the asymmetry of the two branches are `// unknown:`.
 pub unsafe fn fn_8072ad60(actor: usize, rider: usize, slot: u32) {
     let base = actor + slot as usize * 8;
-    let first = platform::read_u32(base + 0x584);
-    let second = platform::read_u32(base + 0x588);
-    let flag = platform::read_u8(rider + 0x38F) as i8;
+    let first = DaReverseBlockBase::at(base as usize).unk_584();
+    let second = DaReverseBlockBase::at(base as usize).unk_588();
+    let flag = DActor::at(rider).layer() as i8;
 
     let mut write = false;
     let mut value = 0u8;
@@ -87,7 +91,7 @@ pub unsafe fn fn_8072ad60(actor: usize, rider: usize, slot: u32) {
     }
 
     if write {
-        platform::write_u8(rider + 0x38F, value);
+        DActor::at(rider).set_layer(value);
     }
 }
 
@@ -121,7 +125,7 @@ pub unsafe fn fn_8072a8e0() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x5A8) as usize;
     if object != 0 {
         abi_call1!(0x8006_4110, object);
-        platform::write_u32(object + 0x60, crate::platform::rel(0x8080_BA44));
+        platform::write_u32(object + DBase::OFFSET_VPTR, crate::platform::rel(0x8080_BA44));
         abi_call1!(0x8008_C200, object + 0x394);
         abi_call1!(0x8008_C200, object + 0x438);
         abi_call1!(0x8008_C200, object + 0x4DC);

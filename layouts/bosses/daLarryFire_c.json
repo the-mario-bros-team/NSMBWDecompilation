@@ -1,0 +1,16 @@
+{
+  "name": "daLarryFire_c",
+  "base": "dActor_c",
+  "size": null,
+  "vptr": 96,
+  "fields": [
+    {"offset":916,"size":null,"type":"object","name":"unk_394"},
+    {"offset":1008,"size":null,"type":"object","name":"model","note":"passed to m3d::bmdl_c::getResMdl, m3d::bmdl_c::getNodeWorldMtx"},
+    {"offset":1128,"size":4,"type":"u32","name":"unk_468"},
+    {"offset":1132,"size":4,"type":"u32","name":"unk_46c"},
+    {"offset":1136,"size":4,"type":"u32","name":"unk_470"},
+    {"offset":1140,"size":null,"type":"object","name":"unk_474"},
+    {"offset":1152,"size":4,"type":"u32","name":"unk_480"},
+    {"offset":1156,"size":4,"type":"u32","name":"unk_484"}
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "name": "daEnEatCoin_c",
+  "base": "dEn_c",
+  "size": 1464,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1344,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_540"
+    },
+    {
+      "offset": 1460,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_5b4"
+    }
+  ]
+}

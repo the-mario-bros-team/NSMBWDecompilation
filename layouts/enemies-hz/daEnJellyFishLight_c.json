@@ -1,0 +1,118 @@
+{
+  "name": "daEnJellyFishLight_c",
+  "size": 408,
+  "fields": [
+    {
+      "offset": 28,
+      "size": 4,
+      "type": "g3d::ResFile",
+      "name": "res_file",
+      "evidence": "archive the kurage_light_* models come from (0x80A8BD20)"
+    },
+    {
+      "offset": 32,
+      "size": 64,
+      "type": "m3d::smdl_c",
+      "name": "mask_model",
+      "evidence": "model kurage_light_mask (0x80A8BD20)"
+    },
+    {
+      "offset": 96,
+      "size": 64,
+      "type": "m3d::smdl_c",
+      "name": "display_model",
+      "evidence": "model kurage_light_display (0x80A8BD20)"
+    },
+    {
+      "offset": 160,
+      "size": 64,
+      "type": "m3d::smdl_c",
+      "name": "fog_model",
+      "evidence": "model kurage_light_fog (0x80A8BD20)"
+    },
+    {
+      "offset": 224,
+      "size": 4,
+      "type": "u32",
+      "name": "mask_anim_res",
+      "evidence": "handle of the kurage_light_mask clip (0x80A8BD20)"
+    },
+    {
+      "offset": 228,
+      "size": 44,
+      "type": "m3d::anmChr_c",
+      "name": "mask_anim",
+      "evidence": "first light animation (0x80A8BD20, 0x80A8C1C0)"
+    },
+    {
+      "offset": 272,
+      "size": 44,
+      "type": "m3d::anm_c",
+      "name": "display_anim",
+      "evidence": "second light animation (0x80A8BD20, 0x80A8C1C0)"
+    },
+    {
+      "offset": 316,
+      "size": 44,
+      "type": "m3d::anm_c",
+      "name": "fog_anim",
+      "evidence": "third light animation (0x80A8BD20)"
+    },
+    {
+      "offset": 360,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "mask_pos",
+      "evidence": "position given to the mask and display models (0x80A8C030)"
+    },
+    {
+      "offset": 372,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "fog_pos",
+      "evidence": "position given to the fog model (0x80A8C030)"
+    },
+    {
+      "offset": 384,
+      "size": 4,
+      "type": "f32",
+      "name": "blend_value",
+      "evidence": "frame applied to the light animations (0x80A8C1C0, 0x80A8C310)"
+    },
+    {
+      "offset": 388,
+      "size": 4,
+      "type": "f32",
+      "name": "blend_target",
+      "evidence": "where the blend stops (0x80A8C310, 0x80A8C3B0)"
+    },
+    {
+      "offset": 392,
+      "size": 4,
+      "type": "f32",
+      "name": "blend_rate",
+      "evidence": "change of the blend per frame (0x80A8C310)"
+    },
+    {
+      "offset": 396,
+      "size": 4,
+      "type": "f32",
+      "name": "blend_damping",
+      "evidence": "the rate is multiplied by this each frame (0x80A8C310)"
+    },
+    {
+      "offset": 400,
+      "size": 4,
+      "type": "i32",
+      "name": "alpha",
+      "evidence": "alpha of the mask model, 0..255 (0x80A8C210, 0x80A8C290)"
+    },
+    {
+      "offset": 404,
+      "size": 1,
+      "type": "bool",
+      "name": "visible",
+      "evidence": "cleared when the mask has faded out (0x80A8C210, 0x80A8C150)"
+    }
+  ]
+}

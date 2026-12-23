@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DModelPlayGuide};
 
 
 /// Constructs a `dModelPlayDate_c` object in place.
@@ -37,11 +38,12 @@ use crate::game::bases::*;
 /// medium - the body is explicit; the class attribution is `// inferred:` from
 /// the adjacent `dModelPlayDate_c` table and vtable family.
 pub unsafe fn fn_80627940(actor: usize) -> usize {
+    let model_play_guide = DModelPlayGuide::at(actor);
     // observed: Ghidra drops the `this` argument of 0x8006C420.
     abi_call1!(0x8006_C420, actor);
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x807D_B4F0));
-    abi_call1!(0x800C_8950, actor + 0x70);
-    platform::write_u8(actor + 0x20C, 0);
+    platform::write_u32(actor + DModelPlayGuide::OFFSET_VPTR, crate::platform::rel(0x807D_B4F0));
+    abi_call1!(0x800C_8950, actor + DModelPlayGuide::OFFSET_LAYOUT);
+    model_play_guide.set_unk_20c(0);
     actor
 }
 
@@ -68,8 +70,9 @@ pub unsafe fn fn_80627940(actor: usize) -> usize {
 /// # Confidence
 /// high - one guard, one call and the constant return are the whole body.
 pub unsafe fn fn_80627bc0(this: usize) -> u32 {
-    if platform::read_u8(this + 0x20C) != 0 {
-        abi_call1!(0x8000_6EA0, this + 0x70);
+    let model_play_guide = DModelPlayGuide::at(this);
+    if model_play_guide.unk_20c() != 0 {
+        abi_call1!(0x8000_6EA0, this + DModelPlayGuide::OFFSET_LAYOUT);
     }
     1
 }
@@ -104,7 +107,8 @@ pub unsafe fn fn_80627bc0(this: usize) -> u32 {
 /// helper is called with no prepared argument (`r3` still holds the archive
 /// result), so it is emitted as `call0_ret` and the leftover `r3` is not passed.
 pub unsafe fn fn_80627a80(this: usize) -> u32 {
-    let loaded = abi_call3!(0x800C_8CB0, this + 0x70, crate::platform::rel(0x807D_B498u32), 0);
+    let model_play_guide = DModelPlayGuide::at(this);
+    let loaded = abi_call3!(0x800C_8CB0, this + DModelPlayGuide::OFFSET_LAYOUT, crate::platform::rel(0x807D_B498u32), 0);
     if loaded == 0 {
         return 0;
     }
@@ -116,10 +120,10 @@ pub unsafe fn fn_80627a80(this: usize) -> u32 {
     } else {
         crate::platform::rel(0x807D_B4D8) // "modelPlayGuide_43.brlyt"
     };
-    let vtable = platform::read_u32(this + 0x78) as usize;
+    let vtable = model_play_guide.layout().sub_vtable() as usize;
     let bind_layout = platform::read_u32(vtable + 0x14) as usize;
-    abi_call3!(bind_layout, this + 0x70, layout, 0);
-    let handle = abi_call1!(0x8000_7220, this + 0x70);
-    platform::write_u32(this + 0x208, handle);
+    abi_call3!(bind_layout, this + DModelPlayGuide::OFFSET_LAYOUT, layout, 0);
+    let handle = abi_call1!(0x8000_7220, this + DModelPlayGuide::OFFSET_LAYOUT);
+    model_play_guide.set_unk_208(handle);
     1
 }

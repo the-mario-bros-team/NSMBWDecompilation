@@ -6,49 +6,28 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
+use crate::game::layouts::{DActor, DBaseActor};
+use crate::game::layouts::{DaUnitChikuwa};
 
 
-/// Dispatches the interface embedded at `interface + 0x18` for `object`.
-///
-/// # Original
-/// - Ghidra: `FUN_806F51C0` at `0x806F51C0` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/806f51c0_FUN_806f51c0.c`
-///
-/// # Arguments
-/// * `interface` - object carrying the `{self_adjust, index, table}` descriptor
-///   at `+0x18`.
-/// * `object` - receiver forwarded to the dispatched method in `r3`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0x18` must hold a live descriptor and the receiver's vtable
-/// chain must be valid.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` / `bl 0x802DCBFC` is the
-/// whole body.
 
+/// Allocates `0x18C` bytes, constructs the actor in them and returns it, or 0.
 pub unsafe fn fn_80744b10() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x18C) as usize;
     if actor != 0 {
         // unknown: Ghidra prints no `this` argument for 0x8006C6D0; the call
         // is the base constructor of this object.
         abi_call1!(0x8006_C6D0, actor);
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x8081_0758));
-        abi_call1!(0x8006_9020, actor + 0x128);
-        abi_call1!(0x8016_A2F0, actor + 0x144);
-        platform::write_u32(actor + 0x150, 0x8032_95D8);
-        platform::write_u32(actor + 0x154, 0);
-        platform::write_u32(actor + 0x158, 0);
+        platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(0x8081_0758));
+        abi_call1!(0x8006_9020, actor + DActor::OFFSET_UNK_128);
+        abi_call1!(0x8016_A2F0, actor + DActor::OFFSET_UNK_144);
+        DaUnitChikuwa::at(actor).set_unk_150(0x8032_95D8);
+        DaUnitChikuwa::at(actor).set_unk_154(0);
+        DaUnitChikuwa::at(actor).set_unk_158(0);
         abi_call1!(0x8016_A5E0, actor + 0x15C);
-        platform::write_u32(actor + 0x150, 0x8032_9548);
-        platform::write_u32(actor + 0x178, 0);
+        DaUnitChikuwa::at(actor).set_unk_150(0x8032_9548);
+        DaUnitChikuwa::at(actor).set_unk_178(0);
     }
     actor
 }
@@ -81,12 +60,12 @@ pub unsafe fn fn_80744b10() -> usize {
 /// identity of `0x8016A5D0` is inferred.
 pub unsafe fn fn_80744c50(actor: usize) -> u32 {
     let current = call0_ret(0x8016_A5D0);
-    if platform::read_u32(actor + 0x13C) != current {
-        let animation = platform::read_u32(actor + 0x150) as usize;
-        abi_call1!(platform::read_u32(animation + 0x10) as usize, actor + 0x150);
-        let model = platform::read_u32(actor + 0x144) as usize;
-        abi_call1!(platform::read_u32(model + 0x10) as usize, actor + 0x144);
-        abi_call1!(0x8016_A880, actor + 0x128);
+    if DActor::at(actor).unk_13c() != current {
+        let animation = DaUnitChikuwa::at(actor).unk_150() as usize;
+        abi_call1!(platform::read_u32(animation + 0x10) as usize, actor + DaUnitChikuwa::OFFSET_UNK_150);
+        let model = DActor::at(actor).unk_144() as usize;
+        abi_call1!(platform::read_u32(model + 0x10) as usize, actor + DActor::OFFSET_UNK_144);
+        abi_call1!(0x8016_A880, actor + DActor::OFFSET_UNK_128);
     }
     1
 }
@@ -147,24 +126,24 @@ pub unsafe fn fn_80744cc0(actor: usize) -> u32 {
 /// three-float argument list of `0x801C0BD0` is restored from its local
 /// layout (Ghidra printed only the matrix).
 pub unsafe fn fn_80744cf0(actor: usize) {
-    let x = platform::read_f32(actor + 0x17C) + platform::read_f32(crate::platform::rel(0x8083_15FC));
-    let y = platform::read_f32(actor + 0x180) + platform::read_f32(crate::platform::rel(0x8083_1600));
-    let z = f32::from_bits(platform::read_u32(actor + 0x184));
-    call_f32x3_u32(0x801C_0BD0, x, y, z, (actor + 0x7C) as u32);
+    let x = DaUnitChikuwa::at(actor).unk_17c() + platform::read_f32(crate::platform::rel(0x8083_15FC));
+    let y = DaUnitChikuwa::at(actor).unk_180() + platform::read_f32(crate::platform::rel(0x8083_1600));
+    let z = f32::from_bits(DaUnitChikuwa::at(actor).unk_184());
+    call_f32x3_u32(0x801C_0BD0, x, y, z, (actor + DBaseActor::OFFSET_MATRIX) as u32);
 
-    let angle_x = crate::platform::GuestLocal::new( [platform::read_u16(actor + 0x100)]);
-    let angle_y = crate::platform::GuestLocal::new( [platform::read_u16(actor + 0x102)]);
-    let angle_z = crate::platform::GuestLocal::new( [platform::read_u16(actor + 0x104)]);
+    let angle_x = crate::platform::GuestLocal::new( [DBaseActor::at(actor).angle().x() as u16]);
+    let angle_y = crate::platform::GuestLocal::new( [DBaseActor::at(actor).angle().y() as u16]);
+    let angle_z = crate::platform::GuestLocal::new( [DBaseActor::at(actor).angle().z() as u16]);
     abi_call4!(
         0x8016_EF50,
-        actor + 0x7C,
+        actor + DBaseActor::OFFSET_MATRIX,
         angle_x.as_ptr() as u32,
         angle_y.as_ptr() as u32,
         angle_z.as_ptr() as u32
     );
-    abi_call2!(0x8016_A170, actor + 0x144, actor + 0x7C);
-    abi_call2!(0x8016_A150, actor + 0x144, actor + 0xDC);
-    abi_call2!(0x8016_A1A0, actor + 0x144, 0);
+    abi_call2!(0x8016_A170, actor + DActor::OFFSET_UNK_144, actor + DBaseActor::OFFSET_MATRIX);
+    abi_call2!(0x8016_A150, actor + DActor::OFFSET_UNK_144, actor + DBaseActor::OFFSET_SCALE);
+    abi_call2!(0x8016_A1A0, actor + DActor::OFFSET_UNK_144, 0);
 }
 
 /// Loads `g3d/obj_chikuwa_block.brres` and binds its animation.
@@ -212,9 +191,9 @@ pub unsafe fn fn_80744dc0(actor: usize) -> u32 {
     )]);
     abi_call6!(
         0x8016_A3A0,
-        actor + 0x144,
+        actor + DActor::OFFSET_UNK_144,
         model.as_mut_ptr() as u32,
-        actor + 0x128,
+        actor + DActor::OFFSET_UNK_128,
         0x23,
         1,
         0
@@ -229,37 +208,37 @@ pub unsafe fn fn_80744dc0(actor: usize) -> u32 {
     let mut animation = crate::platform::GuestLocal::new( [clip[0]]);
     abi_call6!(
         0x8016_6830,
-        actor + 0x150,
+        actor + DaUnitChikuwa::OFFSET_UNK_150,
         binding.as_mut_ptr() as u32,
         animation.as_mut_ptr() as u32,
-        actor + 0x128,
+        actor + DActor::OFFSET_UNK_128,
         0,
         1
     );
-    abi_call3!(0x8016_6F40, actor + 0x150, 1, 0);
+    abi_call3!(0x8016_6F40, actor + DaUnitChikuwa::OFFSET_UNK_150, 1, 0);
     let speed = platform::read_f32(crate::platform::rel(0x807C_E328));
-    call_f32_u32x2(0x8016_6EF0, speed, (actor + 0x150) as u32, 0);
-    call_f32_u32x2(0x8016_6F10, speed, (actor + 0x150) as u32, 0);
+    call_f32_u32x2(0x8016_6EF0, speed, (actor + DaUnitChikuwa::OFFSET_UNK_150) as u32, 0);
+    call_f32_u32x2(0x8016_6F10, speed, (actor + DaUnitChikuwa::OFFSET_UNK_150) as u32, 0);
 
-    let vtable = platform::read_u32(actor + 0x144) as usize;
+    let vtable = DActor::at(actor).unk_144() as usize;
     abi_call2!(
         platform::read_u32(vtable + 0x18) as usize,
-        actor + 0x144,
-        actor + 0x150
+        actor + DActor::OFFSET_UNK_144,
+        actor + DaUnitChikuwa::OFFSET_UNK_150
     );
-    abi_call2!(0x800B_42B0, actor + 0x144, 0);
+    abi_call2!(0x800B_42B0, actor + DActor::OFFSET_UNK_144, 0);
 
     let offset = platform::read_f32(crate::platform::rel(0x807C_E32C));
-    let x = platform::read_f32(actor + 0xAC) - offset;
-    let y = platform::read_f32(actor + 0xB0) + offset;
-    platform::write_u32(actor + 0x17C, platform::read_u32(actor + 0xAC));
-    platform::write_u32(actor + 0x180, platform::read_u32(actor + 0xB0));
-    platform::write_u32(actor + 0x184, platform::read_u32(actor + 0xB4));
-    platform::write_f32(actor + 0xAC, x);
-    platform::write_f32(actor + 0xB0, y);
-    platform::write_f32(actor + 0xB8, x);
-    platform::write_f32(actor + 0xBC, y);
-    platform::write_u32(actor + 0xC0, platform::read_u32(actor + 0xB4));
+    let x = DBaseActor::at(actor).pos().x() - offset;
+    let y = DBaseActor::at(actor).pos().y() + offset;
+    DaUnitChikuwa::at(actor).set_unk_17c(DBaseActor::at(actor).pos().x());
+    DaUnitChikuwa::at(actor).set_unk_180(DBaseActor::at(actor).pos().y());
+    DaUnitChikuwa::at(actor).set_unk_184(DBaseActor::at(actor).pos().z().to_bits());
+    DBaseActor::at(actor).pos().set_x(x);
+    DBaseActor::at(actor).pos().set_y(y);
+    DBaseActor::at(actor).prev_pos().set_x(x);
+    DBaseActor::at(actor).prev_pos().set_y(y);
+    platform::write_u32(actor + DBaseActor::OFFSET_PREV_POS + 8, DBaseActor::at(actor).pos().z().to_bits());
 
     crate::platform::in_frame(crate::platform::rel(0x8074_4CF0u32), || fn_80744cf0(actor));
     1

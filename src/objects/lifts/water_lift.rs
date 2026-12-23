@@ -6,6 +6,9 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
+use crate::game::layouts::{DActorState, DaWaterLift};
+use crate::game::layouts::{DBg};
 
 
 /// Clamps the actor's height to the water reference and switches state when it
@@ -38,7 +41,7 @@ pub unsafe fn fn_80751bd0(actor: usize) {
     let surface = platform::read_f32(platform::read_u32(0x8042_9DD0) as usize + 0x8FEC4);
     if crate::game::layouts::DBaseActor::at(actor as usize).pos().y() <= surface {
         crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(surface);
-        vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8083_1E90));
+        vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8083_1E90));
     }
 }
 
@@ -81,7 +84,7 @@ pub unsafe fn fn_80751c90(this: usize) {
     let sine = f32_of_f32(0x8023_7BD0, radians);
 
     let camera = platform::read_u32(0x8042_9DD0) as usize;
-    crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(platform::read_f32(camera + 0x8FEC4) + platform::read_f32(crate::platform::rel(0x807C_E7A4)) * sine);
+    crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(DBg::at(camera).unk_8fec4() + platform::read_f32(crate::platform::rel(0x807C_E7A4)) * sine);
 }
 
 
@@ -117,10 +120,10 @@ pub unsafe fn fn_807518c0() -> usize {
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
         abi_call1!(0x8006_6FC0, actor);
-        platform::write_u8(actor + 0x3D0, 0);
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x8081_2B8C));
+        DaWaterLift::at(actor).set_unk_3d0(0);
+        platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(0x8081_2B8C));
         abi_call1!(0x8006_9020, actor + 0x3D4);
-        platform::write_u32(actor + 0x3F0, 0);
+        DaWaterLift::at(actor).set_unk_3f0(0);
         abi_call5!(0x802D_C9A0, actor + 0x3F4, 0x8016_9CD0, 0x8016_9D20, 0x40, 3);
         abi_call1!(0x800D_B130, actor + 0x508);
     }
@@ -210,59 +213,9 @@ pub unsafe fn fn_80751f80(object: usize, free_count: i32) -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x18`.
-///
-/// # Original
-/// - Ghidra: `FUN_807520a0` at `0x807520A0` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/807520a0_FUN_807520a0.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0x18` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0x18` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
-/// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_807520a0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
-
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x24`.
-///
-/// # Original
-/// - Ghidra: `FUN_807520d0` at `0x807520D0` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/807520d0_FUN_807520d0.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0x24` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0x24` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
-/// body; the callee is the shipped `0x802DCBFC` dispatcher.
 
 /// Forwards both register arguments to the interface embedded at
 /// `interface + 0x24`.

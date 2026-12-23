@@ -1868,6 +1868,69 @@ pub(crate) use crate::game::bases::interface_call2;
 pub(crate) use crate::platform;
 pub(crate) use crate::platform::{call0, call1, call2, call3, call4, call5, call6};
 
+pub(crate) use crate::platform::GuestLocal;
+
+// ---------------------------------------------------------------------------
+// Helpers shared by the per-enemy files.
+// ---------------------------------------------------------------------------
+
+/// Reads a float constant from a module's constant pool, where the original
+/// loads it (`addr` is an analysis address; see `platform::rel`).
+pub(crate) unsafe fn ro_f32(addr: usize) -> f32 {
+    platform::read_f32(platform::rel(addr))
+}
+
+/// The word form of [`ro_f32`], for constants the original moves as integers.
+pub(crate) unsafe fn ro_u32(addr: usize) -> u32 {
+    platform::read_u32(platform::rel(addr))
+}
+
+/// Asks the actor to switch to the state whose state ID object is at
+/// `state_id` (the actor's virtual at vtable `+0xD4`).
+pub(crate) unsafe fn change_actor_state(actor: usize, state_id: impl platform::RelWord) {
+    let vtable = platform::read_u32(actor + 0x60) as usize;
+    call2(
+        platform::read_u32(vtable + 0xD4) as usize,
+        actor as u32,
+        platform::rel(state_id).to_u32(),
+    );
+}
+
+/// Whether the actor is in the state whose ID object is at `state_id`: asks its state manager
+/// for the current state ID (manager at `+0x394`, virtual `+0x28`) and compares it (virtual
+/// `+0x14` of the ID). Returns what the comparison returns.
+pub(crate) unsafe fn actor_state_is(actor: usize, state_id: impl platform::RelWord) -> u32 {
+    let manager = actor + 0x394;
+    let manager_vtable = platform::read_u32(manager) as usize;
+    let current = call1(platform::read_u32(manager_vtable + 0x28) as usize, manager as u32) as usize;
+    let current_vtable = platform::read_u32(current) as usize;
+    call2(
+        platform::read_u32(current_vtable + 0x14) as usize,
+        current as u32,
+        platform::rel(state_id).to_u32(),
+    )
+}
+
+/// Looks the character clip `name` up in a resource file, attaches it to the
+/// animation holder `anim` of `model` with play mode `mode`, and starts it
+/// with the frame blend read from the constant at `blend`.
+///
+/// Calls `0x8023A0B0` (look up by name), `0x801651F0` (attach) and
+/// `0x80169F80` (apply with blend), in that order.
+pub(crate) unsafe fn play_body_clip(
+    res_file: u32,
+    model: u32,
+    anim: u32,
+    name: usize,
+    mode: u32,
+    blend: usize,
+) {
+    let clip = call2(0x8023_A0B0, res_file, platform::rel(name) as u32);
+    let mut clip_word = platform::GuestLocal::new(clip);
+    call4(0x8016_51F0, anim, model, clip_word.as_mut_ptr() as u32, mode);
+    call3_f64(0x8016_9F80, ro_f32(blend) as f64, model, anim);
+}
+
 // ---------------------------------------------------------------------------
 // Module-wide addresses.
 //
@@ -8167,6 +8230,9 @@ pub(crate) unsafe fn call1_ret_f64(addr: usize, arg: u32) -> f64 {
 /// # Original
 /// Helper extracted from three call sites in this block
 /// (`0x80AA4300`, `0x80AA44A0`); no binary address of its own.
+///
+/// Slot `+0x14` answers non-zero when the child's current state is `name`, so
+/// this is true when the child is in some other state.
 ///
 /// # Safety
 /// `actor` must own a live `+0x394` sub-object.

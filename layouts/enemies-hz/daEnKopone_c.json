@@ -1,0 +1,287 @@
+{
+  "name": "daEnKopone_c",
+  "base": "dEn_c",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1316,
+      "size": 28,
+      "type": "mHeapAllocator_c",
+      "name": "allocator",
+      "evidence": "passed to 0x800690C0 / 0x800690E0 around model setup (0x80AB1510)"
+    },
+    {
+      "offset": 1344,
+      "size": 4,
+      "type": "g3d::ResFile",
+      "name": "res_file",
+      "evidence": "result of loading g3d/fishbone.brres (0x80AB1510)"
+    },
+    {
+      "offset": 1348,
+      "size": 64,
+      "type": "m3d::smdl_c",
+      "name": "model",
+      "evidence": "the whole fish model (0x80AB1510, 0x80AB0EE0)"
+    },
+    {
+      "offset": 1412,
+      "size": 256,
+      "type": "m3d::smdl_c[4]",
+      "name": "piece_models",
+      "evidence": "the four fishbone_breakA..D models shown once broken (0x80AB13E0)"
+    },
+    {
+      "offset": 1668,
+      "size": 64,
+      "type": "m3d::smdl_c",
+      "name": "light_mask_model",
+      "evidence": "fish_bone_eye_light_mask model (0x80AB1510, 0x80AB12E0)"
+    },
+    {
+      "offset": 1732,
+      "size": 64,
+      "type": "m3d::smdl_c",
+      "name": "light_model",
+      "evidence": "fish_bone_eye_light model (0x80AB1160, 0x80AB1510)"
+    },
+    {
+      "offset": 1796,
+      "size": 56,
+      "type": "m3d::anmChr_c",
+      "name": "body_anim",
+      "evidence": "holder of the swim / attack_st / attack clips (0x80AB1780)"
+    },
+    {
+      "offset": 1852,
+      "size": 44,
+      "type": "m3d::anm_c",
+      "name": "light_anim",
+      "evidence": "eye light animation, restarted with each attack (0x80AB2620)"
+    },
+    {
+      "offset": 1896,
+      "size": 44,
+      "type": "m3d::anm_c",
+      "name": "pieces_anim",
+      "evidence": "attack_st clip of the broken pieces (0x80AB13E0)"
+    },
+    {
+      "offset": 1940,
+      "size": 44,
+      "type": "m3d::anm_c",
+      "name": "light_mask_anim",
+      "evidence": "second eye light animation (0x80AB1510, 0x80AB2620)"
+    },
+    {
+      "offset": 1984,
+      "size": 164,
+      "type": "dCc_c",
+      "name": "cc_2",
+      "evidence": "second collision record (0x80AB0570, 0x80AB1A00)"
+    },
+    {
+      "offset": 2148,
+      "size": 16,
+      "type": "f32[4]",
+      "name": "unk_864",
+      "evidence": "-4, 0, 8, 8 stored at create (0x80AB0570)"
+    },
+    {
+      "offset": 2164,
+      "size": 16,
+      "type": "f32[4]",
+      "name": "unk_874",
+      "evidence": "12, 0, 8, 8 stored at create (0x80AB0570)"
+    },
+    {
+      "offset": 2180,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "light_effect_pos",
+      "evidence": "origin of the periodic eye light effect (0x80AB0EE0, 0x80AB1830)"
+    },
+    {
+      "offset": 2192,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "anchor_pos",
+      "evidence": "where the swim span is centred (0x80AB0570, 0x80AB26A0)"
+    },
+    {
+      "offset": 2204,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "node_pos",
+      "evidence": "model node position used by the light matrices (0x80AB0EE0, 0x80AB1160)"
+    },
+    {
+      "offset": 2216,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "splash_pos",
+      "evidence": "where the water burst effects appear (0x80AB0EE0, 0x80AB1E00)"
+    },
+    {
+      "offset": 2228,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "aim_dir",
+      "evidence": "direction to the player being attacked (0x80AB1B10, 0x80AB2460)"
+    },
+    {
+      "offset": 2252,
+      "size": 48,
+      "type": "mVec3_c[4]",
+      "name": "piece_pos",
+      "evidence": "positions of the four pieces (0x80AB2840, 0x80AB29C0)"
+    },
+    {
+      "offset": 2312,
+      "size": 48,
+      "type": "mVec3_c[4]",
+      "name": "piece_speed",
+      "evidence": "velocities of the four pieces (0x80AB2840, 0x80AB29C0)"
+    },
+    {
+      "offset": 2366,
+      "size": 24,
+      "type": "mAng3_c[4]",
+      "name": "piece_angle",
+      "evidence": "rotations of the four pieces (0x80AB2840, 0x80AB29C0)"
+    },
+    {
+      "offset": 2392,
+      "size": 4,
+      "type": "f32",
+      "name": "speed_scale",
+      "evidence": "chase speed multiplier, decays from 2.0 to 1.2 (0x80AB23F0, 0x80AB2460)"
+    },
+    {
+      "offset": 2396,
+      "size": 4,
+      "type": "f32",
+      "name": "piece_drag",
+      "evidence": "per-frame step of the piece x speed toward its target (0x80AB1F10)"
+    },
+    {
+      "offset": 2400,
+      "size": 4,
+      "type": "f32",
+      "name": "piece_gravity",
+      "evidence": "added to the piece y speed (0x80AB1F70)"
+    },
+    {
+      "offset": 2404,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_964",
+      "evidence": "never read by this class"
+    },
+    {
+      "offset": 2408,
+      "size": 16,
+      "type": "f32[4]",
+      "name": "piece_target_speed",
+      "evidence": "x speed targets of the four pieces (0x80AB2840)"
+    },
+    {
+      "offset": 2424,
+      "size": 4,
+      "type": "f32",
+      "name": "piece_fall_limit",
+      "evidence": "lowest piece y speed (0x80AB1F70)"
+    },
+    {
+      "offset": 2428,
+      "size": 4,
+      "type": "f32",
+      "name": "span_left",
+      "evidence": "how far left of the anchor it swims (0x80AB0570, 0x80AB2050)"
+    },
+    {
+      "offset": 2432,
+      "size": 4,
+      "type": "f32",
+      "name": "span_right",
+      "evidence": "how far right of the anchor it swims (0x80AB0570, 0x80AB2050)"
+    },
+    {
+      "offset": 2436,
+      "size": 4,
+      "type": "u32",
+      "name": "light_effect_timer",
+      "evidence": "counts down to the next eye light effect (0x80AB1830)"
+    },
+    {
+      "offset": 2440,
+      "size": 4,
+      "type": "u32",
+      "name": "has_eye_light",
+      "evidence": "1 when 0x800CD250 returns true at create (0x80AB0570)"
+    },
+    {
+      "offset": 2444,
+      "size": 4,
+      "type": "u32",
+      "name": "anim_index",
+      "evidence": "0 swim, 1 attack_st, 2 attack (0x80AB1780)"
+    },
+    {
+      "offset": 2448,
+      "size": 4,
+      "type": "u32",
+      "name": "sweep_reversed",
+      "evidence": "direction of the z rotation sweep (0x80AB1FA0)"
+    },
+    {
+      "offset": 2452,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_994",
+      "evidence": "set to 1 when an attack starts (0x80AB23F0)"
+    },
+    {
+      "offset": 2456,
+      "size": 2,
+      "type": "u16",
+      "name": "frame_timer",
+      "evidence": "state countdown (0x80AB2280, 0x80AB2460, 0x80AB22D0)"
+    },
+    {
+      "offset": 2458,
+      "size": 1,
+      "type": "bool",
+      "name": "contact_armed",
+      "evidence": "gates the contact probe (0x80AB1A10)"
+    },
+    {
+      "offset": 2459,
+      "size": 1,
+      "type": "bool",
+      "name": "broken",
+      "evidence": "set when the fish shatters; selects the four piece models (0x80AB1E00, 0x80AB0EE0)"
+    },
+    {
+      "offset": 2460,
+      "size": 1,
+      "type": "u8",
+      "name": "target_player",
+      "evidence": "player byte of the attack target, 0xFF for none (0x80AB1B10, 0x80AB1CE0)"
+    },
+    {
+      "offset": 2461,
+      "size": 1,
+      "type": "u8",
+      "name": "sweep_count",
+      "evidence": "advanced modulo 4 at each reversal (0x80AB1FA0)"
+    },
+    {
+      "offset": 2464,
+      "size": 4,
+      "type": "u32",
+      "name": "light_level",
+      "evidence": "255 counting down by 5; low byte goes to the light texture coordinate (0x80AB29C0, 0x80AB12E0)"
+    }
+  ]
+}

@@ -1,11 +1,46 @@
-//! `daEnBirikyu_c`: 18 functions.
+//! `daEnBirikyu_c`, the Amp: an electric ball that bobs in place and stops
+//! for a moment after it hits the player.
 //!
-//! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! Start at [`fn_80a19a70`] (builds the model) and [`fn_80a19bd0`] (the
+//! per-frame execute). The states play a clip on entry
+//! ([`fn_80a1a200`] waits, [`fn_80a1a300`] stops) and step it each frame.
+//! The class layout is `layouts/enemies-ag/daEnBirikyu_c.json`.
+//!
+//! The rest of the file is a second, `0x630`-byte actor's small helpers that
+//! the module keeps between them.
 
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use super::common_ag::*;
+use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DaEnBirikyu};
+
+/// "bilikyu": the resource and model name.
+const MODEL_NAME: usize = 0x80B3_78F8;
+/// "g3d/bilikyu.brres".
+const MODEL_PATH: usize = 0x80B3_78E4;
+/// "body_wait" clip name.
+const CLIP_BODY_WAIT: usize = 0x80B3_7900;
+/// "body_stop" clip name.
+const CLIP_BODY_STOP: usize = 0x80B3_790C;
+/// The class vtable, stored at +0x60.
+const VTABLE: usize = 0x80B3_7918;
+/// Vtables the constructor stores into the embedded members.
+const ANM_CHR_VTABLE: usize = 0x80B3_30E0;
+const ANM_MAT_CLR_VTABLE: usize = 0x8032_9518;
+const EFFECT_VTABLE: usize = 0x8032_9958;
+/// State ID the amp waits in; the contact callback only reacts in it.
+const STATE_WAIT: usize = 0x80B6_F558;
+/// State ID entered after a hit; [`fn_80a1a300`] is its entry.
+const STATE_STOP: usize = 0x80B6_F598;
+/// `f32` 1.0: blend weight and frame rate of the clips.
+const ANIM_RATE: usize = 0x80B2_B4F8;
+/// `f32` 0.0.
+const ANIM_FIRST_FRAME: usize = 0x80B2_B4C0;
+/// `f32` 0.125: how far the amp bobs per frame.
+const BOB_STEP: usize = 0x80B2_B500;
+/// "Wm_en_birikyu" effect name.
+const SOUND_BIRIKYU: usize = 0x80B3_7CE8;
 
 
 /// Replays the `body_wait` clip on the `+0x584` holder and snaps its first
@@ -28,25 +63,26 @@ use crate::game::enemies::*;
 /// # Confidence
 /// high - the clip name, the weight and the two commits are literal.
 pub unsafe fn fn_80a1a200(this: usize) {
-    let mut clip = call2(FN_8023A0B0, (this + 0x540) as u32, crate::platform::rel(EN116_STR_80B37900) as u32);
+    let amp = DaEnBirikyu::at(this);
+    let mut clip = call2(RES_FILE_GET_RES_ANM_CHR, amp.res_file_addr(), crate::platform::rel(CLIP_BODY_WAIT) as u32);
     let mut clip_word = crate::platform::GuestLocal::new( [clip]);
     call4(
-        FN_801651F0,
-        (this + 0x584) as u32,
-        (this + 0x544) as u32,
+        ANM_CHR_SET_ANM,
+        amp.anm_chr_addr(),
+        amp.model_addr(),
         clip_word.as_mut_ptr() as u32,
         0,
     );
     call3_f64(
-        FN_80169F80,
-        read_f32(crate::platform::rel(EN116_DAT_80B2B4F8)) as f64,
-        (this + 0x544) as u32,
-        (this + 0x584) as u32,
+        MDL_SET_ANM,
+        read_f32(crate::platform::rel(ANIM_RATE)) as f64,
+        amp.model_addr(),
+        amp.anm_chr_addr(),
     );
     call2_f64(
-        FN_801680E0,
-        read_f32(crate::platform::rel(EN116_DAT_80B2B4F8)) as f64,
-        (this + 0x584) as u32,
+        BANM_SET_RATE,
+        read_f32(crate::platform::rel(ANIM_RATE)) as f64,
+        amp.anm_chr_addr(),
     );
 }
 
@@ -71,16 +107,16 @@ pub unsafe fn fn_80a1a200(this: usize) {
 /// # Confidence
 /// high - the effect name, the slot and the matrix argument are literal.
 pub unsafe fn fn_80a1a290(this: usize) {
-    let clip_vtable = crate::game::layouts::DaEnBirikyu::at(this as usize).unk_544() as usize;
-    call1(platform::read_u32(clip_vtable + 0x1C) as usize, (this + 0x544) as u32);
+    let amp = DaEnBirikyu::at(this);
+    // vtable +0x1C of the model advances its bound animation.
+    call1(vmethod(amp.model_addr() as usize, 0, 0x1C), amp.model_addr());
     fn_80a19ee0(this);
-    let effect_vtable = crate::game::layouts::DaEnBirikyu::at(this as usize).unk_5f4() as usize;
     call6(
-        platform::read_u32(effect_vtable + 0xA0) as usize,
-        (this + 0x5F4) as u32,
-        crate::platform::rel(EN116_STR_80B37CE8) as u32,
+        vmethod(amp.effect_addr() as usize, 0, 0xA0),
+        amp.effect_addr(),
+        crate::platform::rel(SOUND_BIRIKYU) as u32,
         0,
-        (this + 0x5E8) as u32,
+        amp.sound_pos().addr,
         0,
         0,
     );
@@ -106,28 +142,30 @@ pub unsafe fn fn_80a1a290(this: usize) {
 /// # Confidence
 /// high - the clip name, the weight, the countdown and the mask are literal.
 pub unsafe fn fn_80a1a300(this: usize) {
-    let mut clip = call2(FN_8023A0B0, (this + 0x540) as u32, crate::platform::rel(EN116_STR_80B3790C) as u32);
+    let amp = DaEnBirikyu::at(this);
+    let act = DActor::at(this);
+    let mut clip = call2(RES_FILE_GET_RES_ANM_CHR, amp.res_file_addr(), crate::platform::rel(CLIP_BODY_STOP) as u32);
     let mut clip_word = crate::platform::GuestLocal::new( [clip]);
     call4(
-        FN_801651F0,
-        (this + 0x584) as u32,
-        (this + 0x544) as u32,
+        ANM_CHR_SET_ANM,
+        amp.anm_chr_addr(),
+        amp.model_addr(),
         clip_word.as_mut_ptr() as u32,
         1,
     );
     call3_f64(
-        FN_80169F80,
-        read_f32(crate::platform::rel(EN116_DAT_80B2B4F8)) as f64,
-        (this + 0x544) as u32,
-        (this + 0x584) as u32,
+        MDL_SET_ANM,
+        read_f32(crate::platform::rel(ANIM_RATE)) as f64,
+        amp.model_addr(),
+        amp.anm_chr_addr(),
     );
     call2_f64(
-        FN_801680E0,
-        read_f32(crate::platform::rel(EN116_DAT_80B2B4F8)) as f64,
-        (this + 0x584) as u32,
+        BANM_SET_RATE,
+        read_f32(crate::platform::rel(ANIM_RATE)) as f64,
+        amp.anm_chr_addr(),
     );
-    crate::game::layouts::DaEnBirikyu::at(this as usize).set_unk_71c(0x78);
-    crate::game::layouts::DActor::at(this as usize).set_exec_stop_mask(crate::game::layouts::DActor::at(this as usize).exec_stop_mask() & 0xF7);
+    amp.set_stop_timer(0x78);
+    act.set_exec_stop_mask(act.exec_stop_mask() & 0xF7);
 }
 
 /// Per-frame step of the `0x1E` state: counts down `+0x71C` and leaves the
@@ -152,32 +190,24 @@ pub unsafe fn fn_80a1a300(this: usize) {
 /// medium - the export prints the [`fn_80a19ee0`] call without its receiver;
 /// the register still holds `this`, so it is passed explicitly.
 pub unsafe fn fn_80a1a3a0(this: usize) {
+    let amp = DaEnBirikyu::at(this);
+    let multi = DActorMultiState::at(this);
     // inferred: the export drops the argument of FUN_80a19ee0; r3 holds `this`.
     fn_80a19ee0(this);
-    let clip_vtable = crate::game::layouts::DaEnBirikyu::at(this as usize).unk_544() as usize;
-    call1(platform::read_u32(clip_vtable + 0x1C) as usize, (this + 0x544) as u32);
-    if call1(FN_80169020, (this + 0x584) as u32) != 0 {
-        let remaining = (crate::game::layouts::DaEnBirikyu::at(this as usize).unk_71c() as i32) - 1;
-        crate::game::layouts::DaEnBirikyu::at(this as usize).set_unk_71c((remaining) as u32);
+    // vtable +0x1C of the model advances its bound animation.
+    call1(vmethod(amp.model_addr() as usize, 0, 0x1C), amp.model_addr());
+    if call1(FANM_IS_STOP, amp.anm_chr_addr()) != 0 {
+        let remaining = (amp.stop_timer() as i32) - 1;
+        amp.set_stop_timer(remaining as u32);
         if remaining == 0 {
-            let node_vtable = platform::read_u32(this + 0x394) as usize;
-            let state = call1(
-                platform::read_u32(node_vtable + 0x2C) as usize,
-                (this + 0x394) as u32,
-            );
-            let own = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-            call2(platform::read_u32(own + 0xD4) as usize, this as u32, state);
+            switch_state(this, previous_state_id(this) as usize);
         }
     }
 }
 
 
-/// Allocating constructor of the `0x730`-byte actor that follows the
-/// `daikonbou` binder's actor family.
-///
-/// The body builds the same four holder layers as [`fn_80a18280`] consumes
-/// (`+0x524` parameters, `+0x544` animation, `+0x584` second animation,
-/// `+0x5C8`/`+0x5F4` owner interfaces) and zeroes its `+0x708` state block.
+/// `classInit`: allocates a `daEnBirikyu_c` and constructs its members (heap
+/// allocator, model, animations, effect), then clears its counters.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a19850` at `0x80A19850` (248 bytes)
@@ -198,31 +228,32 @@ pub unsafe fn fn_80a1a3a0(this: usize) {
 /// medium - the size, the vtables, the holder offsets and every zero store are
 /// literal; the holder roles are inherited from the binder that consumes them.
 pub unsafe fn fn_80a19850() -> usize {
-    let base = call1(FN_801628C0, 0x730) as usize;
+    let base = call1(F_BASE_NW, DaEnBirikyu::SIZE as u32) as usize;
+    let amp = DaEnBirikyu::at(base);
     if base != 0 {
-        call1(FN_80094E80, base as u32);
-        platform::write_u32(base + 0x60, crate::platform::rel(EN85_VT_80B37918) as u32);
-        call1(FN_80069020, (base + 0x524) as u32);
-        platform::write_u32(base + 0x540, 0);
-        call1(FN_80169CD0, (base + 0x544) as u32);
-        call1(FN_80168D10, (base + 0x584) as u32);
-        platform::write_u32(base + 0x584, crate::platform::rel(EN85_VT_80B330E0) as u32);
-        platform::write_u32(base + 0x5BC, EN85_WORD_803295D8 as u32);
-        platform::write_u32(base + 0x5C0, 0);
-        platform::write_u32(base + 0x5C4, 0);
-        call1(FN_8016A5E0, (base + 0x5C8) as u32);
-        platform::write_u32(base + 0x5BC, EN85_WORD_80329518 as u32);
-        platform::write_u32(base + 0x5E4, 0);
-        call1(FN_802D7AA0, (base + 0x5F4) as u32);
-        platform::write_u32(base + 0x5F4, EN85_WORD_80329958 as u32);
-        platform::write_u32(base + 0x708, 0);
-        platform::write_u32(base + 0x70C, 0);
-        platform::write_u8(base + 0x710, 0);
-        platform::write_u8(base + 0x711, 0);
-        platform::write_u32(base + 0x714, 0);
-        platform::write_u32(base + 0x718, 0);
-        platform::write_u32(base + 0x720, 0);
-        platform::write_u32(base + 0x724, platform::read_u32(crate::platform::rel(EN85_WORD_80B2B4C0)));
+        call1(D_EN_CT, base as u32);
+        platform::write_u32(base + 0x60, crate::platform::rel(VTABLE) as u32);
+        call1(D_HEAP_ALLOCATOR_CT, amp.heap_allocator_addr());
+        platform::write_u32(amp.res_file_addr() as usize, 0);
+        call1(MDL_CT, amp.model_addr());
+        call1(FANM_CT, amp.anm_chr_addr());
+        platform::write_u32(amp.anm_chr_addr() as usize, crate::platform::rel(ANM_CHR_VTABLE) as u32);
+        platform::write_u32(amp.anm_clr_addr() as usize, ANM_BASE_VTABLE as u32);
+        amp.set_unk_5c0(0);
+        amp.set_unk_5c4(0);
+        call1(M_ALLOCATOR_CT, amp.anm_allocator().addr);
+        platform::write_u32(amp.anm_clr_addr() as usize, ANM_MAT_CLR_VTABLE as u32);
+        amp.set_unk_5e4(0);
+        call1(EFFECT_CT, amp.effect_addr());
+        platform::write_u32(amp.effect_addr() as usize, EFFECT_VTABLE as u32);
+        amp.set_unk_708(0);
+        amp.set_unk_70c(0);
+        amp.set_unk_710(0);
+        amp.set_unk_711(0);
+        amp.set_unk_714(0);
+        amp.set_unk_718(0);
+        amp.set_bob_frame(0);
+        amp.set_bob_offset(f32::from_bits(platform::read_u32(crate::platform::rel(ANIM_FIRST_FRAME))));
     }
     base
 }
@@ -255,7 +286,7 @@ pub unsafe fn fn_80a19850() -> usize {
 /// high - the guard, both calls and the argument order are literal.
 pub unsafe fn fn_80a1a9f0(descriptor: usize, mode: i32) -> u32 {
     if descriptor != 0 {
-        call2(FN_8015F800, descriptor as u32, 0);
+        call2(S_STATE_ID_DT, descriptor as u32, 0);
         if mode > 0 {
             call1(FN_802B9280, descriptor as u32);
         }
@@ -287,7 +318,7 @@ pub unsafe fn fn_80a1a9f0(descriptor: usize, mode: i32) -> u32 {
 /// high - the instruction sequence is identical to [`fn_80a1a9f0`].
 pub unsafe fn fn_80a1aa50(descriptor: usize, mode: i32) -> u32 {
     if descriptor != 0 {
-        call2(FN_8015F800, descriptor as u32, 0);
+        call2(S_STATE_ID_DT, descriptor as u32, 0);
         if mode > 0 {
             call1(FN_802B9280, descriptor as u32);
         }
@@ -474,79 +505,80 @@ pub unsafe fn fn_80a1ad70(state: u32, object: u32) {
 /// high - the loader, both node names, the clip names and every holder call are
 /// literal in the export.
 pub unsafe fn fn_80a19a70(this: usize) {
+    let amp = DaEnBirikyu::at(this);
     call5(
-        FN_800690C0,
-        (this + 0x524) as u32,
+        D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
+        amp.heap_allocator_addr(),
         0xFFFF_FFFF,
-        platform::read_u32(DAT_80377C48),
+        platform::read_u32(GAME_HEAP),
         0,
         0x20,
     );
     let model = call3(
-        FN_800DF180,
-        platform::read_u32(DAT_8042A038) + 4,
-        crate::platform::rel(EN116_STR_80B378F8) as u32,
-        crate::platform::rel(EN116_STR_80B378E4) as u32,
+        D_RES_GET_RES,
+        platform::read_u32(RES_MANAGER) + 4,
+        crate::platform::rel(MODEL_NAME) as u32,
+        crate::platform::rel(MODEL_PATH) as u32,
     );
-    crate::game::layouts::DaEnBirikyu::at(this as usize).set_unk_540(model);
-    let node = call2(FN_80239E30, (this + 0x540) as u32, crate::platform::rel(EN116_STR_80B378F8) as u32);
+    platform::write_u32(amp.res_file_addr() as usize, model);
+    let node = call2(RES_FILE_GET_RES_MDL, amp.res_file_addr(), crate::platform::rel(MODEL_NAME) as u32);
     let mut node_word = crate::platform::GuestLocal::new( [node]);
     call6(
-        FN_80169D90,
-        (this + 0x544) as u32,
+        MDL_CREATE,
+        amp.model_addr(),
         node_word.as_mut_ptr() as u32,
-        (this + 0x524) as u32,
+        amp.heap_allocator_addr(),
         0x128,
         1,
         0,
     );
-    call1(FN_80064BD0, (this + 0x544) as u32);
+    call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, amp.model_addr());
 
-    let mut clip = call2(FN_8023A0B0, (this + 0x540) as u32, crate::platform::rel(EN116_STR_80B37900) as u32);
+    let mut clip = call2(RES_FILE_GET_RES_ANM_CHR, amp.res_file_addr(), crate::platform::rel(CLIP_BODY_WAIT) as u32);
     let mut pair = crate::platform::GuestLocal::new( [node, clip]);
     let mut clip_word = crate::platform::GuestLocal::new( [clip]);
     call5(
-        FN_801650D0,
-        (this + 0x584) as u32,
+        ANM_CHR_CREATE,
+        amp.anm_chr_addr(),
         pair.as_mut_ptr() as u32,
         clip_word.as_mut_ptr() as u32,
-        (this + 0x524) as u32,
+        amp.heap_allocator_addr(),
         0,
     );
-    let anim = call2(FN_8023A190, (this + 0x540) as u32, crate::platform::rel(EN116_STR_80B378F8) as u32);
+    let anim = call2(RES_FILE_GET_RES_ANM_CLR, amp.res_file_addr(), crate::platform::rel(MODEL_NAME) as u32);
     let mut anim_pair = crate::platform::GuestLocal::new( [node, anim]);
     let mut anim_word = crate::platform::GuestLocal::new( [anim]);
     call6(
-        FN_80165C30,
-        (this + 0x5BC) as u32,
+        ANM_MAT_CLR_CREATE,
+        amp.anm_clr_addr(),
         anim_pair.as_mut_ptr() as u32,
         anim_word.as_mut_ptr() as u32,
-        (this + 0x524) as u32,
+        amp.heap_allocator_addr(),
         0,
         1,
     );
-    let hold_vtable = crate::game::layouts::DaEnBirikyu::at(this as usize).unk_544() as usize;
+    // vtable +0x18 of the model binds the colour animation to it.
     call2(
-        platform::read_u32(hold_vtable + 0x18) as usize,
-        (this + 0x544) as u32,
-        (this + 0x5BC) as u32,
+        vmethod(amp.model_addr() as usize, 0, 0x18),
+        amp.model_addr(),
+        amp.anm_clr_addr(),
     );
     let mut single = crate::platform::GuestLocal::new( [anim]);
     call5(
-        FN_80165FD0,
-        (this + 0x5BC) as u32,
-        (this + 0x544) as u32,
+        ANM_MAT_CLR_SET_ANM,
+        amp.anm_clr_addr(),
+        amp.model_addr(),
         single.as_mut_ptr() as u32,
         0,
         0,
     );
     call3_f64(
-        FN_80166310,
-        read_f32(crate::platform::rel(EN116_DAT_80B2B4F8)) as f64,
-        (this + 0x5BC) as u32,
+        ANM_MAT_CLR_SET_RATE,
+        read_f32(crate::platform::rel(ANIM_RATE)) as f64,
+        amp.anm_clr_addr(),
         0,
     );
-    call1(FN_800690E0, (this + 0x524) as u32);
+    call1(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, amp.heap_allocator_addr());
 }
 
 /// Retires the actor: refreshes the matrix, releases the clip holder and either
@@ -579,48 +611,45 @@ pub unsafe fn fn_80a19a70(this: usize) {
 /// high - the `(int)(-x | x)` test is Ghidra's `x == 0` idiom, and every other
 /// call and store is literal.
 pub unsafe fn fn_80a19bd0(this: usize) -> u32 {
-    let node_offset = this + 0x394;
-    let vtable = platform::read_u32(node_offset) as usize;
-    call1(platform::read_u32(vtable + 0x10) as usize, node_offset as u32);
+    let amp = DaEnBirikyu::at(this);
+    let act = DActor::at(this);
+    let body = DBaseActor::at(this);
+    let state_mgr = this + STATE_MGR;
+    // observed: the vtable pointer is loaded once and reused below.
+    let vtable = platform::read_u32(state_mgr) as usize;
+    call1(platform::read_u32(vtable + 0x10) as usize, state_mgr as u32);
     platform::in_frame(crate::platform::rel(0x80A1_9DF0u32), || fn_80a19df0(this));
     let mut released = false;
-    if platform::read_u8(this + 0x390) == 0 {
-        let node = call1(platform::read_u32(vtable + 0x28) as usize, node_offset as u32);
-        let node_vtable = platform::read_u32(node as usize) as usize;
-        let state = call2(
-            platform::read_u32(node_vtable + 0x14) as usize,
-            node,
-            STATE_80358004 as u32,
-        );
-        if state == 0 {
+    if !act.unk_390() {
+        let state = call1(platform::read_u32(vtable + 0x28) as usize, state_mgr as u32);
+        if !is_same_state(state, STATE_80358004 as u32) {
             let id = platform::read_u32(this);
             let mut point = crate::platform::GuestLocal::new( [0u32; 4]);
-            call2(FN_8006A4B0, point.as_mut_ptr() as u32, (this + 0xAC) as u32);
+            call2(D_AUDIO_CVT_SND_OBJCT_POS, point.as_mut_ptr() as u32, body.pos().addr);
             call5(
-                EN116_FN_80198660,
-                platform::read_u32(DAT_80429D5C),
+                SND_OBJCT_CMN_EMY_HOLD_SOUND,
+                platform::read_u32(ENEMY_SOUND),
                 0x1CE,
                 id,
                 point.as_ptr() as u32,
                 0,
             );
-            let hold_vtable = crate::game::layouts::DaEnBirikyu::at(this as usize).unk_5bc() as usize;
             call1(
-                platform::read_u32(hold_vtable + 0x14) as usize,
-                (this + 0x5BC) as u32,
+                vmethod(amp.anm_clr_addr() as usize, 0, 0x14),
+                amp.anm_clr_addr(),
             );
             released = true;
         }
     }
     if !released {
         call3_f64(
-            FN_801662F0,
-            read_f32(crate::platform::rel(EN116_DAT_80B2B4C0)) as f64,
-            (this + 0x5BC) as u32,
+            ANM_MAT_CLR_SET_FRAME,
+            read_f32(crate::platform::rel(ANIM_FIRST_FRAME)) as f64,
+            amp.anm_clr_addr(),
             0,
         );
     }
-    call2(FN_80064F50, this as u32, 0);
+    call2(D_ACTOR_ACTOR_SCR_OUT_CHECK, this as u32, 0);
     1
 }
 
@@ -647,20 +676,22 @@ pub unsafe fn fn_80a19bd0(this: usize) -> u32 {
 /// calls are literal; `0x80064AF0` is the same rotation helper used by
 /// [`fn_80a00940`].
 pub unsafe fn fn_80a19df0(this: usize) {
-    let y = crate::game::layouts::DBaseActor::at(this as usize).pos().y() + crate::game::layouts::DaEnBirikyu::at(this as usize).unk_724();
+    let amp = DaEnBirikyu::at(this);
+    let body = DBaseActor::at(this);
+    let y = body.pos().y() + amp.bob_offset();
     let mut position = crate::platform::GuestLocal::new( [
-        crate::game::layouts::DBaseActor::at(this as usize).pos().x().to_bits(),
+        body.pos().x().to_bits(),
         y.to_bits(),
-        crate::game::layouts::DBaseActor::at(this as usize).pos().z().to_bits(),
+        body.pos().z().to_bits(),
     ]);
     let angles = [
-        (crate::game::layouts::DBaseActor::at(this as usize).angle().x() as u16),
-        (crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16),
-        (crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16),
+        (body.angle().x() as u16),
+        (body.angle().y() as u16),
+        (body.angle().z() as u16),
     ];
     let mut rotated = crate::platform::GuestLocal::new( angles);
     call3(
-        FN_80064AF0,
+        D_ACTOR_CHANGE_POS_ANGLE,
         position.as_mut_ptr() as u32,
         rotated.as_mut_ptr() as u32,
         1,
@@ -674,33 +705,33 @@ pub unsafe fn fn_80a19df0(this: usize) {
         x as f64,
         y as f64,
         z as f64,
-        (this + 0x7C) as u32,
+        body.matrix_addr(),
     );
 
     // observed: 0x8016EDD0 receives the middle angle, 0x8016ECB0 the first and
     // 0x8016EEF0 the third, exactly as in fn_80a00940.
     let mut middle_angle = crate::platform::GuestLocal::new( [angles[1]]);
     call2(
-        FN_8016EDD0,
-        (this + 0x7C) as u32,
+        M_MTX_YROT_M,
+        body.matrix_addr(),
         middle_angle.as_mut_ptr() as u32,
     );
     let mut first_angle = crate::platform::GuestLocal::new( [angles[0]]);
     call2(
-        FN_8016ECB0,
-        (this + 0x7C) as u32,
+        M_MTX_XROT_M,
+        body.matrix_addr(),
         first_angle.as_mut_ptr() as u32,
     );
     let mut third_angle = crate::platform::GuestLocal::new( [angles[2]]);
     call2(
-        FN_8016EEF0,
-        (this + 0x7C) as u32,
+        M_MTX_ZROT_M,
+        body.matrix_addr(),
         third_angle.as_mut_ptr() as u32,
     );
 
-    call2(FN_8016A170, (this + 0x544) as u32, (this + 0x7C) as u32);
-    call2(FN_8016A150, (this + 0x544) as u32, (this + 0xDC) as u32);
-    call2(FN_8016A1A0, (this + 0x544) as u32, 0);
+    call2(SCN_LEAF_SET_LOCAL_MTX, amp.model_addr(), body.matrix_addr());
+    call2(SCN_LEAF_SET_SCALE, amp.model_addr(), body.scale().addr);
+    call2(SCN_LEAF_CALC, amp.model_addr(), 0);
     platform::in_frame(crate::platform::rel(0x80A1_9F30u32), || fn_80a19f30(this));
 }
 
@@ -726,14 +757,15 @@ pub unsafe fn fn_80a19df0(this: usize) {
 /// # Confidence
 /// high - the counter, the `0x20` mask and both branches are literal.
 pub unsafe fn fn_80a19ee0(this: usize) {
-    let count = crate::game::layouts::DaEnBirikyu::at(this as usize).unk_720().wrapping_add(1);
-    crate::game::layouts::DaEnBirikyu::at(this as usize).set_unk_720(count);
-    let step = read_f32(crate::platform::rel(EN116_DAT_80B2B500));
-    let offset = crate::game::layouts::DaEnBirikyu::at(this as usize).unk_724();
+    let amp = DaEnBirikyu::at(this);
+    let count = amp.bob_frame().wrapping_add(1);
+    amp.set_bob_frame(count);
+    let step = read_f32(crate::platform::rel(BOB_STEP));
+    let offset = amp.bob_offset();
     if count & 0x20 != 0 {
-        crate::game::layouts::DaEnBirikyu::at(this as usize).set_unk_724(offset - step);
+        amp.set_bob_offset(offset - step);
     } else {
-        crate::game::layouts::DaEnBirikyu::at(this as usize).set_unk_724(offset + step);
+        amp.set_bob_offset(offset + step);
     }
 }
 
@@ -756,18 +788,19 @@ pub unsafe fn fn_80a19ee0(this: usize) {
 /// # Confidence
 /// high - the slot index, the holder and the destination are literal.
 pub unsafe fn fn_80a19f30(this: usize) {
-    call1(FN_80168400, (this + 0x544) as u32);
+    let amp = DaEnBirikyu::at(this);
+    call1(BMDL_GET_RES_MDL, amp.model_addr());
     let mut matrix = crate::platform::GuestLocal::new( [0u32; 13]);
     call3(
-        FN_80168180,
-        (this + 0x544) as u32,
+        BMDL_GET_NODE_WORLD_MTX,
+        amp.model_addr(),
         0,
         matrix.as_mut_ptr() as u32,
     );
     call2(
-        FN_8016F130,
+        M_MTX_MULT_VEC_ZERO,
         matrix.as_mut_ptr() as u32,
-        (this + 0x5E8) as u32,
+        amp.sound_pos().addr,
     );
 }
 
@@ -795,18 +828,9 @@ pub unsafe fn fn_80a19f30(this: usize) {
 /// # Confidence
 /// high - the name test, the `9` contact id and the state store are literal.
 pub unsafe fn fn_80a1a150(this: usize, _value: u32, record: usize) {
-    let vtable = platform::read_u32(this + 0x394) as usize;
-    let node = call1(
-        platform::read_u32(vtable + 0x28) as usize,
-        (this + 0x394) as u32,
-    );
-    let node_vtable = platform::read_u32(node as usize) as usize;
-    let name = call2(
-        platform::read_u32(node_vtable + 0x14) as usize,
-        node,
-        crate::platform::rel(EN116_DAT_80B6F558) as u32,
-    );
-    if name != 0 {
+    let multi = DActorMultiState::at(this);
+    let state = state_id(this);
+    if is_same_state(state, crate::platform::rel(STATE_WAIT) as u32) {
         let attacker = platform::read_u32(record + 4) as usize;
         let interface = platform::read_u32(attacker + 0x60) as usize;
         let hit = call3(
@@ -816,12 +840,7 @@ pub unsafe fn fn_80a1a150(this: usize, _value: u32, record: usize) {
             9,
         );
         if hit != 0 {
-            let own = platform::read_u32(this + crate::game::layouts::DaEnBirikyu::OFFSET_VPTR) as usize;
-            call2(
-                platform::read_u32(own + 0xD4) as usize,
-                this as u32,
-                crate::platform::rel(EN116_STATE_80B6F598) as u32,
-            );
+            switch_state(this, crate::platform::rel(STATE_STOP));
         }
     }
 }

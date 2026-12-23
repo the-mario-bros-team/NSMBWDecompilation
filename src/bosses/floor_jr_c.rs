@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DaFloorJrC};
 use crate::game::bases::*;
 
 
@@ -35,7 +36,7 @@ use crate::game::bases::*;
 pub unsafe fn fn_80684b90(actor: usize) {
     abi_call5!(
         0x8006_90C0,
-        actor + 0x524,
+        actor + DaFloorJrC::OFFSET_ALLOCATOR,
         0xFFFF_FFFF,
         platform::read_u32(0x8037_7C48),
         0,
@@ -49,21 +50,21 @@ pub unsafe fn fn_80684b90(actor: usize) {
         crate::platform::rel(0x807E_DAF8u32),
         crate::platform::rel(0x807E_DAD4u32)
     );
-    platform::write_u32(actor + 0x540, resource);
+    DaFloorJrC::at(actor).set_res_file(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + 0x540, crate::platform::rel(0x807E_DAF8u32));
+    let model = abi_call2!(0x8023_9E30, actor + DaFloorJrC::OFFSET_RES_FILE, crate::platform::rel(0x807E_DAF8u32));
     let mut binding = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
         0x8016_9D90,
-        actor + 0x544,
+        actor + DaFloorJrC::OFFSET_MODEL,
         binding.as_mut_ptr() as u32,
-        actor + 0x524,
+        actor + DaFloorJrC::OFFSET_ALLOCATOR,
         0x120,
         1,
         0
     );
-    abi_call1!(0x8006_4BF0, actor + 0x544);
-    abi_call1!(0x8006_90E0, actor + 0x524);
+    abi_call1!(0x8006_4BF0, actor + DaFloorJrC::OFFSET_MODEL);
+    abi_call1!(0x8006_90E0, actor + DaFloorJrC::OFFSET_ALLOCATOR);
 }
 
 /// Initialises the `0x8A8`-byte board actor in place with vtable `0x807EDB10`.
@@ -97,11 +98,11 @@ pub unsafe fn fn_80684b90(actor: usize) {
 pub unsafe fn fn_80684a30(actor: usize) -> usize {
     // observed: Ghidra drops the `this` argument of 0x80094E80.
     abi_call1!(0x8009_4E80, actor);
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x807E_DB10));
-    abi_call1!(0x8006_9020, actor + 0x524);
-    platform::write_u32(actor + 0x540, 0);
-    abi_call1!(0x8016_9CD0, actor + 0x544);
-    abi_call1!(0x8007_F7A0, actor + 0x584);
+    platform::write_u32(actor + DaFloorJrC::OFFSET_VPTR, crate::platform::rel(0x807E_DB10));
+    abi_call1!(0x8006_9020, actor + DaFloorJrC::OFFSET_ALLOCATOR);
+    DaFloorJrC::at(actor).set_res_file(0);
+    abi_call1!(0x8016_9CD0, actor + DaFloorJrC::OFFSET_MODEL);
+    abi_call1!(0x8007_F7A0, actor + DaFloorJrC::OFFSET_BG_COLLISION);
     actor
 }
 
@@ -133,9 +134,9 @@ pub unsafe fn fn_80684a30(actor: usize) -> usize {
 pub unsafe fn fn_80684d90(actor: usize) {
     // observed: DAT_807c9878 is 1.0f; it resets the model scale.
     let mut scale = crate::platform::GuestLocal::new( [1.0f32, 1.0f32, 1.0f32]);
-    crate::game::layouts::DBaseActor::at(actor as usize).scale().set_x(scale[0]);
-    crate::game::layouts::DBaseActor::at(actor as usize).scale().set_y(scale[0]);
-    crate::game::layouts::DBaseActor::at(actor as usize).scale().set_z(scale[0]);
+    DBaseActor::at(actor as usize).scale().set_x(scale[0]);
+    DBaseActor::at(actor as usize).scale().set_y(scale[0]);
+    DBaseActor::at(actor as usize).scale().set_z(scale[0]);
 
     // observed: -16, 8, 16, -64 (DAT_807c987c/9880/9884/9888), then the
     // 0x80684680 callback and two zero words.
@@ -151,15 +152,15 @@ pub unsafe fn fn_80684d90(actor: usize) {
     // unknown: 0x8007FB10 registers the probe for the animation block.
     abi_call6!(
         0x8007_FB10,
-        actor + 0x584,
+        actor + DaFloorJrC::OFFSET_BG_COLLISION,
         actor,
         probe.as_mut_ptr() as u32,
         3,
-        crate::game::layouts::DActor::at(actor as usize).layer() as u32,
+        DActor::at(actor as usize).layer() as u32,
         scale.as_mut_ptr() as u32
     );
-    platform::write_u32(actor + 0x654, 1);
-    abi_call1!(0x8007_F900, actor + 0x584);
+    DaFloorJrC::at(actor).set_unk_654(1);
+    abi_call1!(0x8007_F900, actor + DaFloorJrC::OFFSET_BG_COLLISION);
 }
 
 /// Rebuilds the actor matrix from its position, three angles and two offsets.
@@ -189,36 +190,36 @@ pub unsafe fn fn_80684d90(actor: usize) {
 /// medium - every call, offset and constant is explicit; the rotation slot
 /// order is read from the three distinct setters.
 pub unsafe fn fn_80684e40(actor: usize) {
-    let matrix = actor + 0x7C;
+    let matrix = actor + DBaseActor::OFFSET_MATRIX;
     // observed: 0x801C0BD0 builds a translation matrix from three floats.
     call_f32x3_u32(
         0x801C_0BD0,
-        crate::game::layouts::DBaseActor::at(actor as usize).pos().x(),
-        crate::game::layouts::DBaseActor::at(actor as usize).pos().y(),
-        crate::game::layouts::DBaseActor::at(actor as usize).pos().z(),
+        DBaseActor::at(actor as usize).pos().x(),
+        DBaseActor::at(actor as usize).pos().y(),
+        DBaseActor::at(actor as usize).pos().z(),
         matrix as u32,
     );
 
     // observed: the setters receive a pointer to a copied halfword angle.
-    let mut angle_y = crate::platform::GuestLocal::new( [(crate::game::layouts::DBaseActor::at(actor as usize).angle().y() as u16)]);
+    let mut angle_y = crate::platform::GuestLocal::new( [(DBaseActor::at(actor as usize).angle().y() as u16)]);
     abi_call2!(0x8016_EDD0, matrix, angle_y.as_mut_ptr() as u32);
 
     let mut offset_y = crate::platform::GuestLocal::new( [0u32; 12]);
     call_f32x3_u32(0x801C_0BD0, 0.0, 16.0, 0.0, offset_y.as_mut_ptr() as u32);
     abi_call3!(0x801C_0540, matrix, offset_y.as_mut_ptr() as u32, matrix);
 
-    let mut angle_x = crate::platform::GuestLocal::new( [(crate::game::layouts::DBaseActor::at(actor as usize).angle().x() as u16)]);
+    let mut angle_x = crate::platform::GuestLocal::new( [(DBaseActor::at(actor as usize).angle().x() as u16)]);
     abi_call2!(0x8016_ECB0, matrix, angle_x.as_mut_ptr() as u32);
 
     let mut offset_x = crate::platform::GuestLocal::new( [0u32; 12]);
     call_f32x3_u32(0x801C_0BD0, 0.0, -16.0, 0.0, offset_x.as_mut_ptr() as u32);
     abi_call3!(0x801C_0540, matrix, offset_x.as_mut_ptr() as u32, matrix);
 
-    let mut angle_z = crate::platform::GuestLocal::new( [(crate::game::layouts::DBaseActor::at(actor as usize).angle().z() as u16)]);
+    let mut angle_z = crate::platform::GuestLocal::new( [(DBaseActor::at(actor as usize).angle().z() as u16)]);
     abi_call2!(0x8016_EEF0, matrix, angle_z.as_mut_ptr() as u32);
 
-    abi_call2!(0x8016_A170, actor + 0x544, matrix);
-    abi_call2!(0x8016_A150, actor + 0x544, actor + 0xDC);
+    abi_call2!(0x8016_A170, actor + DaFloorJrC::OFFSET_MODEL, matrix);
+    abi_call2!(0x8016_A150, actor + DaFloorJrC::OFFSET_MODEL, actor + DBaseActor::OFFSET_SCALE);
 }
 
 /// Stops and resets the actor's interface and animation blocks.
@@ -244,8 +245,8 @@ pub unsafe fn fn_80684e40(actor: usize) {
 /// # Confidence
 /// high - both calls and the literal return value are explicit.
 pub unsafe fn fn_80684f60(actor: usize) -> u32 {
-    abi_call1!(0x8008_C380, actor + 0x148);
-    abi_call1!(0x8007_F950, actor + 0x584);
+    abi_call1!(0x8008_C380, actor + DActor::OFFSET_CC);
+    abi_call1!(0x8007_F950, actor + DaFloorJrC::OFFSET_BG_COLLISION);
     1
 }
 
@@ -273,11 +274,11 @@ pub unsafe fn fn_80684f60(actor: usize) -> u32 {
 /// # Confidence
 /// high - the guard and all three stores are literal.
 pub unsafe fn fn_80684fa0(actor: usize, kind: u8) {
-    if platform::read_i32(actor + 0x680) == 0 {
-        platform::write_u8(actor + 0x684, 1);
-        platform::write_u8(actor + 0x68F, kind);
+    if DaFloorJrC::at(actor).unk_680() == 0 {
+        DaFloorJrC::at(actor).set_unk_684(1);
+        DaFloorJrC::at(actor).set_unk_68f(kind);
         // observed: DAT_807c9824 is 4.0f and the C stores `(int)fVar1`.
-        platform::write_u32(actor + 0x680, 4);
+        DaFloorJrC::at(actor).set_unk_680(4);
     }
 }
 
@@ -307,10 +308,7 @@ pub unsafe fn fn_80684fa0(actor: usize, kind: u8) {
 /// high - the clamp and the single store are literal.
 pub unsafe fn fn_80684fe0(delta: f32, actor: usize) {
     let clamped = if delta > 64.0 { 64.0 } else { delta };
-    platform::write_f32(
-        actor + 0xB0,
-        platform::read_f32(actor + 0x66C) + clamped,
-    );
+    DBaseActor::at(actor).pos().set_y(DaFloorJrC::at(actor).unk_66c() + clamped);
 }
 
 /// Applies one animation frame value to the actor's model.
@@ -340,7 +338,7 @@ pub unsafe fn fn_80685010(actor: usize, source: usize) {
     let mut value = crate::platform::GuestLocal::new( [platform::read_u32(source), 0u32]);
     abi_call5!(
         0x8016_8880,
-        actor + 0x544,
+        actor + DaFloorJrC::OFFSET_MODEL,
         0,
         3,
         value.as_mut_ptr() as u32,
@@ -372,8 +370,8 @@ pub unsafe fn fn_80685010(actor: usize, source: usize) {
 /// # Confidence
 /// high - the two stores and the clamp bounds are literal.
 pub unsafe fn fn_80685050(delta: f32, actor: usize) {
-    let value = platform::read_f32(actor + 0x678) + delta;
-    platform::write_f32(actor + 0x678, value);
+    let value = DaFloorJrC::at(actor).unk_678() + delta;
+    DaFloorJrC::at(actor).set_unk_678(value);
     // observed: the C keeps `-0.7` when the sum is below it and clamps to
     // `0.7` when the sum is above it.
     let clamped = if value < -0.7 {
@@ -383,7 +381,7 @@ pub unsafe fn fn_80685050(delta: f32, actor: usize) {
     } else {
         value
     };
-    platform::write_f32(actor + 0x678, clamped);
+    DaFloorJrC::at(actor).set_unk_678(clamped);
 }
 
 /// Spawns the partner effect for every free rider slot on the board.
@@ -412,7 +410,7 @@ pub unsafe fn fn_80685050(delta: f32, actor: usize) {
 /// medium - the loop, both guards and the five arguments are explicit; the
 /// `0x12F` query id is `// unknown:`.
 pub unsafe fn fn_80685090(actor: usize) {
-    if platform::read_u8(actor + 0x684) == 0 {
+    if DaFloorJrC::at(actor).unk_684() == 0 {
         return;
     }
     // unknown: 0x80162D50 is a main.dol query keyed by 0x12F.
@@ -422,7 +420,7 @@ pub unsafe fn fn_80685090(actor: usize) {
     }
 
     for slot in 0..2usize {
-        let child = platform::read_u32(actor + 0x69C + slot * 4) as usize;
+        let child = platform::read_u32(actor + DaFloorJrC::OFFSET_UNK_69C + slot * 4) as usize;
         if child != 0 && platform::read_u8(child + 0x684) == 0 {
             call_f32_u32x4(
                 crate::platform::rel(0x8068_6350),
@@ -430,7 +428,7 @@ pub unsafe fn fn_80685090(actor: usize) {
                 query,
                 actor as u32,
                 slot as u32,
-                platform::read_u8(actor + 0x68F) as u32,
+                DaFloorJrC::at(actor).unk_68f() as u32,
             );
         }
     }
@@ -458,7 +456,7 @@ pub unsafe fn fn_80685090(actor: usize) {
 /// # Confidence
 /// high - a single byte store.
 pub unsafe fn fn_80685140(actor: usize) {
-    platform::write_u8(actor + 0x68E, 0);
+    DaFloorJrC::at(actor).set_unk_68e(0);
 }
 
 /// Rolls the actor's per-slot edge history forward by one frame.
@@ -486,20 +484,20 @@ pub unsafe fn fn_80685140(actor: usize) {
 /// # Confidence
 /// high - every copy and clear is literal.
 pub unsafe fn fn_80685260(actor: usize) {
-    platform::write_u32(actor + 0x674, platform::read_u32(actor + 0x670));
-    platform::write_u32(actor + 0x670, platform::read_u32(actor + 0x66C));
+    DaFloorJrC::at(actor).set_unk_674(DaFloorJrC::at(actor).unk_670().to_bits());
+    DaFloorJrC::at(actor).set_unk_670(f32::from_bits(DaFloorJrC::at(actor).unk_66c().to_bits()));
 
     for index in 0..4 {
         platform::write_u8(
-            actor + 0x68A + index,
-            platform::read_u8(actor + 0x686 + index),
+            actor + DaFloorJrC::OFFSET_UNK_68A + index,
+            platform::read_u8(actor + DaFloorJrC::OFFSET_UNK_686 + index),
         );
-        platform::write_u8(actor + 0x686 + index, 0);
+        platform::write_u8(actor + DaFloorJrC::OFFSET_UNK_686 + index, 0);
     }
 
-    platform::write_u8(actor + 0x685, platform::read_u8(actor + 0x684));
-    if platform::read_u8(actor + 0x684) != 0 {
-        platform::write_u8(actor + 0x684, 0);
+    DaFloorJrC::at(actor).set_unk_685(DaFloorJrC::at(actor).unk_684());
+    if DaFloorJrC::at(actor).unk_684() != 0 {
+        DaFloorJrC::at(actor).set_unk_684(0);
     }
 }
 
@@ -575,7 +573,7 @@ pub unsafe fn fn_80684b10(this: usize) -> u32 {
 
     // observed: the interface vtable pointer is stored at `this + 0x394`
     // itself, so `vmethod0`'s `*(obj)` load matches `lwz r12,0x394(r31)`.
-    vmethod0(this + 0x394, 0x1C);
+    vmethod0(this + DActorMultiState::OFFSET_STATE_MGR, 0x1C);
 
     1
 }
@@ -617,34 +615,34 @@ pub unsafe fn fn_80684b10(this: usize) -> u32 {
 /// `cmpi`/`bc 4,1` pair folds to `timer > 0`, and `bc 4,0`/`bc 4,1` fold to the
 /// two clamp bounds.
 pub unsafe fn fn_80685150(this: usize) {
-    if platform::read_i32(this + 0x680) > 0 {
-        platform::write_i32(this + 0x680, platform::read_i32(this + 0x680) - 1);
+    if DaFloorJrC::at(this).unk_680() > 0 {
+        DaFloorJrC::at(this).set_unk_680(DaFloorJrC::at(this).unk_680() - 1);
     }
 
-    let base = platform::read_f32(this + 0x670);
-    let target = platform::read_f32(this + 0x694);
+    let base = DaFloorJrC::at(this).unk_670();
+    let target = DaFloorJrC::at(this).unk_694();
 
-    let first_link = platform::read_u32(this + 0x69C) as usize;
+    let first_link = DaFloorJrC::at(this).unk_69c() as usize;
     let first = if first_link == 0 {
         target
     } else {
         platform::read_f32(first_link + 0x670)
     } - base;
 
-    let second_link = platform::read_u32(this + 0x6A0) as usize;
+    let second_link = DaFloorJrC::at(this).unk_6a0() as usize;
     let second = if second_link == 0 {
         target
     } else {
         platform::read_f32(second_link + 0x670)
     } - base;
 
-    let velocity = (crate::game::layouts::DBaseActor::at(this as usize).speed().y()
-        + platform::read_f32(this + 0x678)
-        + (target - platform::read_f32(this + 0x66C)) * platform::read_f32(crate::platform::rel(0x807C_9810))
+    let velocity = (DBaseActor::at(this as usize).speed().y()
+        + DaFloorJrC::at(this).unk_678()
+        + (target - DaFloorJrC::at(this).unk_66c()) * platform::read_f32(crate::platform::rel(0x807C_9810))
         + (platform::read_f32(crate::platform::rel(0x807C_9860)) + first + second)
             * platform::read_f32(crate::platform::rel(0x807C_9814)))
         * platform::read_f32(crate::platform::rel(0x807C_9818));
-    crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(velocity);
+    DBaseActor::at(this as usize).speed().set_y(velocity);
 
     let mut next = base + velocity;
     let low = target + platform::read_f32(crate::platform::rel(0x807C_9828));
@@ -654,13 +652,13 @@ pub unsafe fn fn_80685150(this: usize) {
     } else if high < next {
         next = high;
     }
-    platform::write_f32(this + 0x66C, next);
+    DaFloorJrC::at(this).set_unk_66c(next);
 
     call_f32x2_u32(
         0x8015_F470,
         platform::read_f32(crate::platform::rel(0x807C_9860)),
-        platform::read_f32(this + 0x67C),
-        (this + 0x678) as u32,
+        DaFloorJrC::at(this).unk_67c(),
+        (this + DaFloorJrC::OFFSET_UNK_678) as u32,
     );
 }
 
@@ -687,7 +685,7 @@ pub unsafe fn fn_80685150(this: usize) {
 /// # Confidence
 /// high - a single byte load.
 pub unsafe fn fn_806852f0(actor: usize) -> u8 {
-    platform::read_u8(actor + 0x68E)
+    DaFloorJrC::at(actor).unk_68e()
 }
 
 /// Releases one crumbling-board variant and optionally frees it.
@@ -855,22 +853,22 @@ pub unsafe fn fn_806843b0(this: usize, other: usize, lane: i32) -> bool {
     let mut local = crate::platform::GuestLocal::new( [0.0f32; 2]);
     call_u32x2_f32_arg(
         0x8007_2DB0,
-        (this + 0x1EC) as u32,
+        (this + DActor::OFFSET_BC) as u32,
         local.as_mut_ptr() as u32,
         offset,
     );
 
-    let other_height = platform::read_f32(other + 0xAC);
+    let other_height = DBaseActor::at(other).pos().x();
     let target = offset + other_height;
-    let mut height = platform::read_f32(this + 0xAC);
+    let mut height = DBaseActor::at(this).pos().x();
     if lane == 0 {
-        if platform::read_u8(this + 0x348) == 0 {
+        if DActor::at(this).facing() == 0 {
             height += local[1];
         } else {
             // observed: `fneg` of the first output then `fadds`.
             height -= local[0];
         }
-    } else if platform::read_u8(this + 0x348) == 0 {
+    } else if DActor::at(this).facing() == 0 {
         height -= local[1];
     } else {
         height += local[0];
@@ -985,16 +983,13 @@ pub unsafe fn fn_80684500(owner: usize, trigger: usize) {
 pub unsafe fn fn_80684680(this: usize, other: usize) {
     if platform::read_u8(other + 0x38C) != 1 {
         let id = platform::read_u16(other + 8);
-        let slot = platform::read_u32(this + 0x668) as usize;
+        let slot = DaFloorJrC::at(this).unk_668() as usize;
         if id == 0x130 {
             platform::write_u8(other + slot + 0x5FA, 1);
             if abi_call1!(crate::platform::rel(0x8068_52F0), this) != 0 {
                 let method = ptr_at(ptr_at(other + 0x60) + 0xD4);
                 abi_call2!(method, other, crate::platform::rel(0x8082_8A60u32));
-                platform::write_u8(
-                    this + 0x38D,
-                    platform::read_u8(actor_method0(other, 0x6C) as usize),
-                );
+                DActor::at(this).set_owner_player(platform::read_u8(actor_method0(other, 0x6C) as usize) as i8);
             } else if platform::read_u8(other + slot + 0x5FA) != 0
                 && platform::read_u8(other + slot + 0x608) == 0
                 && platform::read_f32(other + 0xEC) <= platform::read_f32(crate::platform::rel(0x807C_9860))
@@ -1045,7 +1040,7 @@ pub unsafe fn fn_80684680(this: usize, other: usize) {
         while index < 2 {
             if abi_call3!(crate::platform::rel(0x8068_43B0), other, this, index) == 0 {
                 let entry = ptr_at(this + index * 4 + 0x69C);
-                let delta = platform::read_f32(this + 0xB0) - platform::read_f32(entry + 0xB0);
+                let delta = DBaseActor::at(this).pos().y() - platform::read_f32(entry + 0xB0);
                 if zero <= delta && delta <= twelve {
                     hit = entry;
                     break;

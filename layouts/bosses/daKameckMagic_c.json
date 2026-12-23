@@ -1,0 +1,33 @@
+{
+  "name": "daKameckMagic_c",
+  "base": "dActorState_c",
+  "size": null,
+  "vptr": 96,
+  "fields": [
+    {"offset":976,"size":null,"type":"object","name":"allocator_3d0","note":"passed to dHeapAllocator_c::__ct, dHeapAllocator_c::createFrmHeap, dHeapAllocator_c::adjustFrmHeap"},
+    {"offset":1004,"size":4,"type":"u32","name":"res_file","note":"passed to nw4r::g3d::ResFile::GetResMdl"},
+    {"offset":1008,"size":null,"type":"object","name":"model","note":"passed to m3d::mdl_c::__ct, m3d::mdl_c::create"},
+    {"offset":1072,"size":4,"type":"u32","name":"unk_430"},
+    {"offset":1076,"size":4,"type":"u32","name":"unk_434"},
+    {"offset":1080,"size":4,"type":"u32","name":"unk_438"},
+    {"offset":1084,"size":4,"type":"u32","name":"unk_43c"},
+    {"offset":1088,"size":null,"type":"object","name":"allocator_440","note":"passed to mAllocator_c::__ct"},
+    {"offset":1116,"size":4,"type":"u32","name":"unk_45c"},
+    {"offset":1120,"size":4,"type":"u32","name":"unk_460"},
+    {"offset":1152,"size":4,"type":"i32","name":"unk_480"},
+    {"offset":1160,"size":4,"type":"u32","name":"effect_488","note":"passed to EGG::Effect::__ct"},
+    {"offset":1436,"size":4,"type":"u32","name":"unk_59c"},
+    {"offset":1440,"size":4,"type":"u32","name":"unk_5a0"},
+    {"offset":1444,"size":1,"type":"u8","name":"unk_5a4"},
+    {"offset":1445,"size":1,"type":"u8","name":"unk_5a5"},
+    {"offset":1448,"size":4,"type":"u32","name":"unk_5a8"},
+    {"offset":1452,"size":4,"type":"u32","name":"unk_5ac"},
+    {"offset":1456,"size":4,"type":"u32","name":"effect_5b0","note":"passed to EGG::Effect::__ct"},
+    {"offset":1732,"size":4,"type":"u32","name":"unk_6c4"},
+    {"offset":1736,"size":4,"type":"u32","name":"unk_6c8"},
+    {"offset":1740,"size":1,"type":"u8","name":"unk_6cc"},
+    {"offset":1741,"size":1,"type":"u8","name":"unk_6cd"},
+    {"offset":1744,"size":4,"type":"u32","name":"unk_6d0"},
+    {"offset":1748,"size":4,"type":"u32","name":"unk_6d4"}
+  ]
+}

@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActor, DBaseActor, DBg, DaFooBall};
 use crate::game::bases::*;
 
 
@@ -34,9 +35,9 @@ use crate::game::bases::*;
 /// medium - the slots, the guard and the descriptor are literal; the descriptor
 /// is a state name whose text was not recovered.
 pub unsafe fn fn_80688990(actor: usize) {
-    if platform::read_u32(actor + 0x570) != 0 {
+    if DaFooBall::at(actor).unk_570() != 0 {
         actor_method1(actor, 0xD4, crate::platform::rel(0x8082_A9B0));
-        vmethod0(actor + 0x394, 0x1C);
+        vmethod0(actor + DaFooBall::OFFSET_UNK_394, 0x1C);
     }
 }
 
@@ -69,29 +70,31 @@ pub unsafe fn fn_80688990(actor: usize) {
 /// `0x807C99D0` = `0.1`, `0x807C99D4` = `80`, `0x807C99D8` = `48`,
 /// `0x807C99DC` = `1.5`, `0x807C99E0` = `64`, `0x807C99E4` = `0.5`).
 pub unsafe fn fn_80688a40(actor: usize) {
+    let foo_ball = DaFooBall::at(actor);
+    let base_actor = DBaseActor::at(actor);
     let limit = platform::read_f32(crate::platform::rel(0x807C_99D0));
-    let speed = platform::read_f32(actor + 0x560) + platform::read_f32(crate::platform::rel(0x807C_99CC));
-    platform::write_f32(actor + 0x560, speed);
+    let speed = foo_ball.unk_560() + platform::read_f32(crate::platform::rel(0x807C_99CC));
+    foo_ball.set_unk_560(speed);
     if limit <= speed {
-        platform::write_f32(actor + 0x560, limit);
+        foo_ball.set_unk_560(limit);
     }
 
     fn_806888c0(actor);
     abi_call1!(0x8009_55F0, actor);
     crate::platform::in_frame(crate::platform::rel(0x8068_8920u32), || fn_80688920(actor));
 
-    let base = platform::read_f32(actor + 0x578);
-    let level = platform::read_f32(actor + 0xB0);
-    platform::write_u16(actor + 0x102, platform::read_u16(actor + 0x102).wrapping_add(0x400));
-    platform::write_u16(actor + 0x104, platform::read_u16(actor + 0x104).wrapping_add(0x400));
+    let base = foo_ball.unk_578();
+    let level = base_actor.pos().y();
+    platform::write_u16(actor + DBaseActor::OFFSET_ANGLE + 2, (base_actor.angle().y() as u16).wrapping_add(0x400));
+    platform::write_u16(actor + DBaseActor::OFFSET_ANGLE + 4, (base_actor.angle().z() as u16).wrapping_add(0x400));
 
     if level < platform::read_f32(crate::platform::rel(0x807C_99D4)) + base {
         if level < platform::read_f32(crate::platform::rel(0x807C_99D8)) + base {
             if platform::read_f32(crate::platform::rel(0x807C_99E0)) + base <= level {
-                platform::write_u32(actor + 0xF8, platform::read_u32(crate::platform::rel(0x807C_99E4)));
+                platform::write_u32(actor + DBaseActor::OFFSET_SPEED_TARGET + 4, platform::read_u32(crate::platform::rel(0x807C_99E4)));
             }
         } else {
-            platform::write_u32(actor + 0xF8, platform::read_u32(crate::platform::rel(0x807C_99DC)));
+            platform::write_u32(actor + DBaseActor::OFFSET_SPEED_TARGET + 4, platform::read_u32(crate::platform::rel(0x807C_99DC)));
         }
     } else {
         actor_method1(actor, 0xD4, crate::platform::rel(0x8082_A9F0));
@@ -124,14 +127,15 @@ pub unsafe fn fn_80688a40(actor: usize) {
 /// medium - the export prints [`fn_806888c0`] without its argument; the
 /// receiver is the same `param_1` the two neighbouring calls use.
 pub unsafe fn fn_80688d50(actor: usize) {
+    let base_actor = DBaseActor::at(actor);
     fn_806888c0(actor);
     abi_call1!(0x8009_55F0, actor);
     crate::platform::in_frame(crate::platform::rel(0x8068_8920u32), || fn_80688920(actor));
 
-    platform::write_u16(actor + 0x102, platform::read_u16(actor + 0x102).wrapping_add(0x400));
-    platform::write_u16(actor + 0x104, platform::read_u16(actor + 0x104).wrapping_add(0x400));
+    platform::write_u16(actor + DBaseActor::OFFSET_ANGLE + 2, (base_actor.angle().y() as u16).wrapping_add(0x400));
+    platform::write_u16(actor + DBaseActor::OFFSET_ANGLE + 4, (base_actor.angle().z() as u16).wrapping_add(0x400));
 
-    if platform::read_f32(actor + 0xB0) <= platform::read_f32(actor + 0x578) {
+    if base_actor.pos().y() <= DaFooBall::at(actor).unk_578() {
         actor_method1(actor, 0xD4, crate::platform::rel(0x8082_AA70));
     }
 }
@@ -164,11 +168,11 @@ pub unsafe fn fn_80688d50(actor: usize) {
 pub unsafe fn fn_80688f80(actor: usize) {
     actor_method0(actor, 0x98);
 
-    platform::write_u32(actor + 0xF4, platform::read_u32(crate::platform::rel(0x807C_9998)));
-    platform::write_u32(actor + 0xF8, platform::read_u32(crate::platform::rel(0x807C_99FC)));
-    platform::write_u32(actor + 0xFC, platform::read_u32(crate::platform::rel(0x807C_9998)));
-    platform::write_u32(actor + 0x560, platform::read_u32(crate::platform::rel(0x807C_9A00)));
-    platform::write_u32(actor + 0xB4, platform::read_u32(crate::platform::rel(0x807C_9A04)));
+    platform::write_u32(actor + DBaseActor::OFFSET_SPEED_TARGET, platform::read_u32(crate::platform::rel(0x807C_9998)));
+    platform::write_u32(actor + DBaseActor::OFFSET_SPEED_TARGET + 4, platform::read_u32(crate::platform::rel(0x807C_99FC)));
+    platform::write_u32(actor + DBaseActor::OFFSET_SPEED_TARGET + 8, platform::read_u32(crate::platform::rel(0x807C_9998)));
+    platform::write_u32(actor + DaFooBall::OFFSET_UNK_560, platform::read_u32(crate::platform::rel(0x807C_9A00)));
+    platform::write_u32(actor + DBaseActor::OFFSET_POS + 8, platform::read_u32(crate::platform::rel(0x807C_9A04)));
 }
 
 /// Per-frame ground probe: turns toward the player and latches the drop.
@@ -201,38 +205,37 @@ pub unsafe fn fn_80688f80(actor: usize) {
 /// high - the two angle steps, the probe, the ground expression and the latch
 /// write are literal; only the callee identities are unresolved.
 pub unsafe fn fn_80689000(actor: usize) {
+    let foo_ball = DaFooBall::at(actor);
+    let base_actor = DBaseActor::at(actor);
     fn_806888c0(actor);
     abi_call1!(0x8009_55F0, actor);
 
-    let step = if platform::read_u32(actor + 0x56C) == 0 { 0x400 } else { 0x280 };
-    platform::write_u16(actor + 0x102, platform::read_u16(actor + 0x102).wrapping_add(step));
-    platform::write_u16(actor + 0x104, platform::read_u16(actor + 0x104).wrapping_add(step));
+    let step = if foo_ball.unk_56c() == 0 { 0x400 } else { 0x280 };
+    platform::write_u16(actor + DBaseActor::OFFSET_ANGLE + 2, (base_actor.angle().y() as u16).wrapping_add(step));
+    platform::write_u16(actor + DBaseActor::OFFSET_ANGLE + 4, (base_actor.angle().z() as u16).wrapping_add(step));
 
     call_f32_u32x2(
         0x8009_7170,
         platform::read_f32(crate::platform::rel(0x807C_9A08)),
         actor as u32,
-        (actor + 0xAC) as u32,
+        (actor + DBaseActor::OFFSET_POS) as u32,
     );
 
     let ground = platform::read_u32(0x8042_9E00) as usize;
-    let surface = platform::read_f32(ground + 0x3C) - platform::read_f32(ground + 0x44);
-    if surface - platform::read_f32(crate::platform::rel(0x807C_9A0C)) <= platform::read_f32(actor + 0xB0) {
-        if platform::read_u32(actor + 0x56C) == 0 {
+    let surface = DBg::at(ground as usize).unk_3c() - DBg::at(ground as usize).unk_44();
+    if surface - platform::read_f32(crate::platform::rel(0x807C_9A0C)) <= base_actor.pos().y() {
+        if foo_ball.unk_56c() == 0 {
             // observed: f2 still holds `+0xB0` (y) from the compare, and
             // 0x80075270 reads it.
             let player = crate::platform::guest_fn!(0x8007_5270usize, fn(f32, f32, u32, u32) -> u32)(
-                platform::read_f32(actor + 0xAC),
-                platform::read_f32(actor + 0xB0),
-                platform::read_u8(actor + 0x38F) as u32,
+                base_actor.pos().x(),
+                base_actor.pos().y(),
+                DActor::at(actor).layer() as u32,
                 0,
             );
             if player != 0 {
-                platform::write_u32(actor + 0x56C, 1);
-                platform::write_f32(
-                    actor + 0xF8,
-                    platform::read_f32(actor + 0xF8) * platform::read_f32(crate::platform::rel(0x807C_99E4)),
-                );
+                foo_ball.set_unk_56c(1);
+                base_actor.speed_target().set_y(base_actor.speed_target().y() * platform::read_f32(crate::platform::rel(0x807C_99E4)));
             }
         }
     } else {
@@ -266,9 +269,9 @@ pub unsafe fn fn_80689000(actor: usize) {
 /// the meaning of `2` and `3` stays `// unknown:`.
 pub unsafe fn fn_80689110(actor: usize) {
     let mut point = crate::platform::GuestLocal::new( [
-        platform::read_u32(actor + 0xAC),
-        platform::read_u32(actor + 0xB0),
-        platform::read_u32(actor + 0xB4),
+        platform::read_u32(actor + DBaseActor::OFFSET_POS),
+        platform::read_u32(actor + DBaseActor::OFFSET_POS + 4),
+        platform::read_u32(actor + DBaseActor::OFFSET_POS + 8),
     ]);
     abi_call4!(
         0x8009_25F0,
@@ -312,36 +315,38 @@ pub unsafe fn fn_80689110(actor: usize) {
 /// high - every operand and call is literal; all four `qr3` loads are u16
 /// (GQR3 = 0x00050005).
 pub unsafe fn fn_80688ba0(this: usize) {
+    let foo_ball = DaFooBall::at(this);
+    let base_actor = DBaseActor::at(this);
     let inverse256 = platform::read_f32(crate::platform::rel(0x807C_99E8));
     let eight = platform::read_f32(crate::platform::rel(0x807C_99EC));
     let one_and_quarter = platform::read_f32(crate::platform::rel(0x807C_99F0));
     let zero = platform::read_f32(crate::platform::rel(0x807C_9998));
 
-    let old_angle = platform::read_u16(this + 0x564);
-    let old_vertical = platform::read_f32(this + 0xB0);
+    let old_angle = foo_ball.unk_564();
+    let old_vertical = base_actor.pos().y();
     let new_angle = old_angle.wrapping_add(0x200);
-    platform::write_u16(this + 0x564, new_angle);
+    foo_ball.set_unk_564(new_angle);
     let vertical_sine = f32_of_f32(0x8023_7BD0, new_angle as f32 * inverse256);
-    let vertical = platform::read_f32(this + 0x55C) + eight * vertical_sine;
-    platform::write_f32(this + 0xB0, vertical);
-    platform::write_f32(this + 0xEC, vertical - old_vertical);
+    let vertical = foo_ball.unk_55c() + eight * vertical_sine;
+    base_actor.pos().set_y(vertical);
+    base_actor.speed().set_y(vertical - old_vertical);
     crate::platform::in_frame(crate::platform::rel(0x8068_8920u32), || fn_80688920(this));
 
-    let lateral_angle = platform::read_u16(this + 0x566).wrapping_add(0x1800);
-    platform::write_u16(this + 0x566, lateral_angle);
+    let lateral_angle = foo_ball.unk_566().wrapping_add(0x1800);
+    foo_ball.set_unk_566(lateral_angle);
     let lateral_sine = f32_of_f32(0x8023_7BD0, lateral_angle as f32 * inverse256);
-    let lateral = platform::read_f32(this + 0xAC) + one_and_quarter * lateral_sine;
-    platform::write_f32(this + 0xAC, lateral);
+    let lateral = base_actor.pos().x() + one_and_quarter * lateral_sine;
+    base_actor.pos().set_x(lateral);
     platform::write_u16(
-        this + 0x102,
-        platform::read_u16(this + 0x102).wrapping_add(0x400),
+        this + DBaseActor::OFFSET_ANGLE + 2,
+        (base_actor.angle().y() as u16).wrapping_add(0x400),
     );
     platform::write_u16(
-        this + 0x104,
-        platform::read_u16(this + 0x104).wrapping_add(0x400),
+        this + DBaseActor::OFFSET_ANGLE + 4,
+        (base_actor.angle().z() as u16).wrapping_add(0x400),
     );
 
-    if platform::read_u32(this + 0x554) != 0 {
+    if foo_ball.unk_554() != 0 {
         // observed: the crossing test is `cos(new) <= 0.0 && 0.0 < cos(old)`.
         let cosine_old = f32_of_f32(0x8023_7C40, old_angle as f32 * inverse256);
         let cosine_new = f32_of_f32(0x8023_7C40, new_angle as f32 * inverse256);
@@ -379,36 +384,38 @@ pub unsafe fn fn_80688ba0(this: usize) {
 /// high - the only differences from [`fn_80688ba0`] are the step direction, the
 /// flag offset and the descriptor; all four `qr3` loads are u16.
 pub unsafe fn fn_80688e10(this: usize) {
+    let foo_ball = DaFooBall::at(this);
+    let base_actor = DBaseActor::at(this);
     let inverse256 = platform::read_f32(crate::platform::rel(0x807C_99E8));
     let eight = platform::read_f32(crate::platform::rel(0x807C_99EC));
     let one_and_quarter = platform::read_f32(crate::platform::rel(0x807C_99F0));
     let zero = platform::read_f32(crate::platform::rel(0x807C_9998));
 
-    let old_angle = platform::read_u16(this + 0x564);
-    let old_vertical = platform::read_f32(this + 0xB0);
+    let old_angle = foo_ball.unk_564();
+    let old_vertical = base_actor.pos().y();
     let new_angle = old_angle.wrapping_sub(0x200);
-    platform::write_u16(this + 0x564, new_angle);
+    foo_ball.set_unk_564(new_angle);
     let vertical_sine = f32_of_f32(0x8023_7BD0, new_angle as f32 * inverse256);
-    let vertical = platform::read_f32(this + 0x55C) + eight * vertical_sine;
-    platform::write_f32(this + 0xB0, vertical);
-    platform::write_f32(this + 0xEC, vertical - old_vertical);
+    let vertical = foo_ball.unk_55c() + eight * vertical_sine;
+    base_actor.pos().set_y(vertical);
+    base_actor.speed().set_y(vertical - old_vertical);
     crate::platform::in_frame(crate::platform::rel(0x8068_8920u32), || fn_80688920(this));
 
-    let lateral_angle = platform::read_u16(this + 0x566).wrapping_add(0x1800);
-    platform::write_u16(this + 0x566, lateral_angle);
+    let lateral_angle = foo_ball.unk_566().wrapping_add(0x1800);
+    foo_ball.set_unk_566(lateral_angle);
     let lateral_sine = f32_of_f32(0x8023_7BD0, lateral_angle as f32 * inverse256);
-    let lateral = platform::read_f32(this + 0xAC) + one_and_quarter * lateral_sine;
-    platform::write_f32(this + 0xAC, lateral);
+    let lateral = base_actor.pos().x() + one_and_quarter * lateral_sine;
+    base_actor.pos().set_x(lateral);
     platform::write_u16(
-        this + 0x102,
-        platform::read_u16(this + 0x102).wrapping_add(0x400),
+        this + DBaseActor::OFFSET_ANGLE + 2,
+        (base_actor.angle().y() as u16).wrapping_add(0x400),
     );
     platform::write_u16(
-        this + 0x104,
-        platform::read_u16(this + 0x104).wrapping_add(0x400),
+        this + DBaseActor::OFFSET_ANGLE + 4,
+        (base_actor.angle().z() as u16).wrapping_add(0x400),
     );
 
-    if platform::read_u32(this + 0x550) != 0 {
+    if foo_ball.unk_550() != 0 {
         let cosine_old = f32_of_f32(0x8023_7C40, old_angle as f32 * inverse256);
         let cosine_new = f32_of_f32(0x8023_7C40, new_angle as f32 * inverse256);
         if cosine_new <= zero && zero < cosine_old {
@@ -587,7 +594,7 @@ pub unsafe fn fn_80689a10(interface: usize, object: u32) -> u32 {
 pub unsafe fn fn_80688290(actor: usize) {
     abi_call5!(
         0x8006_90C0,
-        actor + 0x524,
+        actor + DaFooBall::OFFSET_UNK_524,
         0xFFFF_FFFF,
         platform::read_u32(0x8037_7C48),
         0,
@@ -601,21 +608,21 @@ pub unsafe fn fn_80688290(actor: usize) {
         crate::platform::rel(0x807E_E5BCu32),
         crate::platform::rel(0x807E_E5A4u32)
     );
-    platform::write_u32(actor + 0x540, resource);
+    DaFooBall::at(actor).set_unk_540(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + 0x540, crate::platform::rel(0x807E_E5CCu32));
+    let model = abi_call2!(0x8023_9E30, actor + DaFooBall::OFFSET_UNK_540, crate::platform::rel(0x807E_E5CCu32));
     let mut binding = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
         0x8016_A3A0,
-        actor + 0x544,
+        actor + DaFooBall::OFFSET_UNK_544,
         binding.as_mut_ptr() as u32,
-        actor + 0x524,
+        actor + DaFooBall::OFFSET_UNK_524,
         0x20,
         1,
         0
     );
-    abi_call1!(0x8006_4BD0, actor + 0x544);
-    abi_call1!(0x8006_90E0, actor + 0x524);
+    abi_call1!(0x8006_4BD0, actor + DaFooBall::OFFSET_UNK_544);
+    abi_call1!(0x8006_90E0, actor + DaFooBall::OFFSET_UNK_524);
 }
 
 /// Rebuilds the `+0x544` model transform from the actor position and angles.
@@ -645,15 +652,16 @@ pub unsafe fn fn_80688290(actor: usize) {
 /// high - every call, offset and constant is literal; the `(double)` casts are
 /// Ghidra's rendering of single-precision arguments.
 pub unsafe fn fn_80688610(actor: usize) {
+    let base_actor = DBaseActor::at(actor);
     let mut position = crate::platform::GuestLocal::new( [
-        platform::read_f32(actor + 0xAC),
-        platform::read_f32(actor + 0xB0),
-        platform::read_f32(actor + 0xB4),
+        base_actor.pos().x(),
+        base_actor.pos().y(),
+        base_actor.pos().z(),
     ]);
     let mut angles = crate::platform::GuestLocal::new( [
-        platform::read_u16(actor + 0x100),
-        platform::read_u16(actor + 0x102),
-        platform::read_u16(actor + 0x104),
+        (base_actor.angle().x() as u16),
+        (base_actor.angle().y() as u16),
+        (base_actor.angle().z() as u16),
     ]);
 
     abi_call3!(
@@ -667,20 +675,20 @@ pub unsafe fn fn_80688610(actor: usize) {
         position[0],
         position[1],
         position[2],
-        (actor + 0x7C) as u32,
+        (actor + DBaseActor::OFFSET_MATRIX) as u32,
     );
 
     // observed: each setter receives a pointer to one halfword copy.
     let mut angle_b = crate::platform::GuestLocal::new( [angles[1]]);
-    abi_call2!(0x8016_EDD0, actor + 0x7C, angle_b.as_mut_ptr() as u32);
+    abi_call2!(0x8016_EDD0, actor + DBaseActor::OFFSET_MATRIX, angle_b.as_mut_ptr() as u32);
     let mut angle_a = crate::platform::GuestLocal::new( [angles[0]]);
-    abi_call2!(0x8016_ECB0, actor + 0x7C, angle_a.as_mut_ptr() as u32);
+    abi_call2!(0x8016_ECB0, actor + DBaseActor::OFFSET_MATRIX, angle_a.as_mut_ptr() as u32);
     let mut angle_c = crate::platform::GuestLocal::new( [angles[2]]);
-    abi_call2!(0x8016_EEF0, actor + 0x7C, angle_c.as_mut_ptr() as u32);
+    abi_call2!(0x8016_EEF0, actor + DBaseActor::OFFSET_MATRIX, angle_c.as_mut_ptr() as u32);
 
-    abi_call2!(0x8016_A170, actor + 0x544, actor + 0x7C);
-    abi_call2!(0x8016_A150, actor + 0x544, actor + 0xDC);
-    abi_call2!(0x8016_A1A0, actor + 0x544, 0);
+    abi_call2!(0x8016_A170, actor + DaFooBall::OFFSET_UNK_544, actor + DBaseActor::OFFSET_MATRIX);
+    abi_call2!(0x8016_A150, actor + DaFooBall::OFFSET_UNK_544, actor + DBaseActor::OFFSET_SCALE);
+    abi_call2!(0x8016_A1A0, actor + DaFooBall::OFFSET_UNK_544, 0);
 }
 
 /// Releases a heap object, freeing it only when asked.
@@ -767,28 +775,29 @@ pub unsafe fn fn_80688860(a: u32, b: u32, c: u32) {
 /// # Confidence
 /// high - the two branches and the three stores are literal.
 pub unsafe fn fn_806888c0(actor: usize) {
-    let mut current = platform::read_f32(actor + 0xEC);
-    let target = platform::read_f32(actor + 0xF8);
-    let step = platform::read_f32(actor + 0x560);
+    let base_actor = DBaseActor::at(actor);
+    let mut current = base_actor.speed().y();
+    let target = base_actor.speed_target().y();
+    let step = DaFooBall::at(actor).unk_560();
 
     if target < current {
         current -= step;
-        platform::write_f32(actor + 0xEC, current);
+        base_actor.speed().set_y(current);
         if target < current {
             return;
         }
-        platform::write_f32(actor + 0xEC, target);
+        base_actor.speed().set_y(target);
         return;
     }
     if target <= current {
         return;
     }
     current += step;
-    platform::write_f32(actor + 0xEC, current);
+    base_actor.speed().set_y(current);
     if current < target {
         return;
     }
-    platform::write_f32(actor + 0xEC, target);
+    base_actor.speed().set_y(target);
 }
 
 /// Copies the first position component of the object behind `+0x570`.
@@ -814,8 +823,8 @@ pub unsafe fn fn_806888c0(actor: usize) {
 /// # Confidence
 /// high - the guard, the resolution and the single-word copy are literal.
 pub unsafe fn fn_80688920(actor: usize) {
-    let target = abi_call1!(0x8016_2D00, platform::read_u32(actor + 0x570)) as usize;
-    if target != 0 && platform::read_u8(target + 0x390) == 0 {
-        platform::write_u32(actor + 0xAC, platform::read_u32(target + 0xAC));
+    let target = abi_call1!(0x8016_2D00, DaFooBall::at(actor).unk_570()) as usize;
+    if target != 0 && platform::read_u8(target + DActor::OFFSET_UNK_390) == 0 {
+        platform::write_u32(actor + DBaseActor::OFFSET_POS, platform::read_u32(target + DBaseActor::OFFSET_POS));
     }
 }

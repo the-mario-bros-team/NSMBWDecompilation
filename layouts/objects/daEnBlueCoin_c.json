@@ -1,0 +1,104 @@
+{
+  "name": "daEnBlueCoin_c",
+  "base": "daEnCoinMain_c",
+  "size": 2368,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1696,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_6a0"
+    },
+    {
+      "offset": 1768,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_6e8"
+    },
+    {
+      "offset": 1772,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_6ec"
+    },
+    {
+      "offset": 1896,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_768"
+    },
+    {
+      "offset": 2092,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_82c"
+    },
+    {
+      "offset": 2148,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_864"
+    },
+    {
+      "offset": 2204,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_89c"
+    },
+    {
+      "offset": 2208,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_8a0"
+    },
+    {
+      "offset": 2212,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_8a4"
+    },
+    {
+      "offset": 2244,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_8c4"
+    },
+    {
+      "offset": 2284,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_8ec"
+    },
+    {
+      "offset": 2352,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_930"
+    },
+    {
+      "offset": 2356,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_934"
+    },
+    {
+      "offset": 2360,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_938"
+    },
+    {
+      "offset": 2364,
+      "size": 2,
+      "type": "i16",
+      "name": "unk_93c"
+    },
+    {
+      "offset": 2366,
+      "size": 1,
+      "type": "i8",
+      "name": "unk_93e"
+    }
+  ]
+}

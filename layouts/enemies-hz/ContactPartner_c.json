@@ -1,0 +1,33 @@
+{
+  "name": "ContactPartner_c",
+  "fields": [
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "u32",
+      "name": "vtable",
+      "note": "read in fn_80a94100 to call slot +0x6C and read the class byte"
+    },
+    {
+      "offset": 172,
+      "size": 4,
+      "type": "f32",
+      "name": "pos_x",
+      "note": "read in fn_80a94100 for the side value"
+    },
+    {
+      "offset": 208,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_d0",
+      "note": "read in fn_80a94100 for the side value"
+    },
+    {
+      "offset": 308,
+      "size": 4,
+      "type": "i32",
+      "name": "slot_counter",
+      "note": "advanced and clamped to 8 in fn_80a94100"
+    }
+  ]
+}

@@ -9,6 +9,7 @@ pub use from_worldmap::*;
 
 /// The functions that came from `src/game/worldmap.rs`.
 mod from_worldmap {
+    use crate::game::layouts::{DaYoshi};
     use crate::game::layouts::{DAcPy, DActor, DBaseActor, DaPlBase};
     use crate::game::worldmap::*;
 
@@ -17,6 +18,7 @@ mod from_worldmap {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014F3D0` at `0x8014F3D0` (12 bytes)
+/// - Symbol: `daYoshi_c::setEatAction_StartTurnWait()`
 /// - Evidence: `work/ghidra/main-gb/export/8014f3d0_FUN_8014f3d0.c`
 ///
 /// # Arguments
@@ -45,6 +47,7 @@ pub unsafe fn wm_clear_target_state(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014F540` at `0x8014F540` (72 bytes)
+/// - Symbol: `daYoshi_c::EatAction_Start()`
 /// - Evidence: `work/ghidra/main-gb/export/8014f540_FUN_8014f540.c`
 ///
 /// # Arguments
@@ -77,6 +80,7 @@ pub unsafe fn wm_update_target_state(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014FD60` at `0x8014FD60` (76 bytes)
+/// - Symbol: `daYoshi_c::executeState_Eat()`
 /// - Evidence: `work/ghidra/main-gb/export/8014fd60_FUN_8014fd60.c`
 ///
 /// # Arguments
@@ -126,6 +130,7 @@ pub unsafe fn wm_reset_facing_and_notify(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014B2F0` at `0x8014B2F0` (312 bytes)
+/// - Symbol: `daYoshi_c::__ct()`
 /// - Evidence: `work/ghidra/main-gb/export/8014b2f0_FUN_8014b2f0.c`
 ///
 /// # Arguments
@@ -185,7 +190,7 @@ pub unsafe fn wm_player_init(this: usize) -> usize {
     platform::call2(FUN_800646E0, this as u32, 2);
     crate::game::layouts::DActor::at(this as usize).set_exec_stop_mask(4);
     crate::game::layouts::DActor::at(this as usize).set_unk_36d(0);
-    crate::game::layouts::DaPlBase::at(this as usize).set_terrain_query_ptr((this + 0x14D4) as u32);
+    crate::game::layouts::DaPlBase::at(this as usize).set_model_mng((this + 0x14D4) as u32);
     let target = crate::game::layouts::DaYoshi::at(this as usize).unk_14d8() as usize;
     platform::write_u32(target + 0x20, this as u32);
     platform::call1(FUN_80060F20, this as u32);
@@ -201,6 +206,7 @@ pub unsafe fn wm_player_init(this: usize) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014B470` at `0x8014B470` (64 bytes)
+/// - Symbol: `sFStateFct_c<daYoshi_c>::__dt()`
 /// - Evidence: `work/ghidra/main-gb/export/8014b470_FUN_8014b470.c`
 ///
 /// # Arguments
@@ -237,6 +243,7 @@ pub unsafe fn wm_player_free(object: usize, free_flag: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014B850` at `0x8014B850` (112 bytes)
+/// - Symbol: `daYoshi_c::doDelete()`
 /// - Evidence: `work/ghidra/main-gb/export/8014b850_FUN_8014b850.c`
 ///
 /// # Arguments
@@ -276,6 +283,7 @@ pub unsafe fn wm_player_release_secondary_target(player: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014B8C0` at `0x8014B8C0` (92 bytes)
+/// - Symbol: `daYoshi_c::preExecute()`
 /// - Evidence: `work/ghidra/main-gb/export/8014b8c0_FUN_8014b8c0.c`
 ///
 /// # Arguments
@@ -314,6 +322,7 @@ pub unsafe fn wm_player_wait_counter(player: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014BA20` at `0x8014BA20` (180 bytes)
+/// - Symbol: `daYoshi_c::turnAngle()`
 /// - Evidence: `work/ghidra/main-gb/export/8014ba20_FUN_8014ba20.c`
 ///
 /// # Arguments
@@ -361,6 +370,7 @@ pub unsafe fn wm_player_update_facing_angle(player: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014BAE0` at `0x8014BAE0` (248 bytes)
+/// - Symbol: `daYoshi_c::initializeState_AloneWait()`
 /// - Evidence: `work/ghidra/main-gb/export/8014bae0_FUN_8014bae0.c`
 ///
 /// # Arguments
@@ -439,6 +449,7 @@ pub unsafe fn wm_player_state_ready(player: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014BBF0` at `0x8014BBF0` (596 bytes)
+/// - Symbol: `daYoshi_c::executeState_AloneWait()`
 /// - Evidence: `work/ghidra/main-gb/export/8014bbf0_FUN_8014bbf0.c`
 ///
 /// # Arguments
@@ -562,6 +573,7 @@ pub unsafe fn wm_player_state_move(player: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014BE50` at `0x8014BE50` (340 bytes)
+/// - Symbol: `daYoshi_c::initializeState_BlockOut()`
 /// - Evidence: `work/ghidra/main-gb/export/8014be50_FUN_8014be50.c`
 ///
 /// # Arguments
@@ -628,6 +640,7 @@ pub unsafe fn wm_player_state_land(player: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014BFB0` at `0x8014BFB0` (108 bytes)
+/// - Symbol: `daYoshi_c::finalizeState_BlockOut()`
 /// - Evidence: `work/ghidra/main-gb/export/8014bfb0_FUN_8014bfb0.c`
 ///
 /// # Arguments
@@ -663,6 +676,7 @@ pub unsafe fn wm_player_clear_move_flags(player: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014C020` at `0x8014C020` (336 bytes)
+/// - Symbol: `daYoshi_c::executeState_BlockOut()`
 /// - Evidence: `work/ghidra/main-gb/export/8014c020_FUN_8014c020.c`
 ///
 /// # Arguments
@@ -730,6 +744,7 @@ pub unsafe fn wm_player_state_approach(player: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014C170` at `0x8014C170` (136 bytes)
+/// - Symbol: `daYoshi_c::initializeState_DamageRun()`
 /// - Evidence: `work/ghidra/main-gb/export/8014c170_FUN_8014c170.c`
 ///
 /// # Arguments
@@ -768,6 +783,7 @@ pub unsafe fn wm_player_state_attached(player: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014C200` at `0x8014C200` (56 bytes)
+/// - Symbol: `daYoshi_c::finalizeState_DamageRun()`
 /// - Evidence: `work/ghidra/main-gb/export/8014c200_FUN_8014c200.c`
 ///
 /// # Arguments
@@ -799,6 +815,7 @@ pub unsafe fn wm_player_clear_flag_84(player: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014C240` at `0x8014C240` (240 bytes)
+/// - Symbol: `daYoshi_c::executeState_DamageRun()`
 /// - Evidence: `work/ghidra/main-gb/export/8014c240_FUN_8014c240.c`
 ///
 /// # Arguments
@@ -853,6 +870,7 @@ pub unsafe fn wm_player_turn(player: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014C330` at `0x8014C330` (100 bytes)
+/// - Symbol: `daYoshi_c::setDamageRunEffect()`
 /// - Evidence: `work/ghidra/main-gb/export/8014c330_FUN_8014c330.c`
 ///
 /// # Arguments
@@ -899,6 +917,7 @@ pub unsafe fn wm_player_sweat_effect(player: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014C3A0` at `0x8014C3A0` (92 bytes)
+/// - Symbol: `daYoshi_c::initializeState_StartRideOn()`
 /// - Evidence: `work/ghidra/main-gb/export/8014c3a0_FUN_8014c3a0.c`
 ///
 /// # Arguments
@@ -939,6 +958,7 @@ pub unsafe fn wm_player_idle_sound(player: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014C410` at `0x8014C410` (228 bytes)
+/// - Symbol: `daYoshi_c::executeState_StartRideOn()`
 /// - Evidence: `work/ghidra/main-gb/export/8014c410_FUN_8014c410.c`
 ///
 /// # Arguments
@@ -989,6 +1009,7 @@ pub unsafe fn wm_player_update(player: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014C500` at `0x8014C500` (108 bytes)
+/// - Symbol: `daYoshi_c::changeWalkAction()`
 /// - Evidence: `work/ghidra/main-gb/export/8014c500_FUN_8014c500.c`
 ///
 /// # Arguments
@@ -1021,6 +1042,7 @@ pub unsafe fn wm_player_maybe_dismount(player: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014C690` at `0x8014C690` (148 bytes)
+/// - Symbol: `daYoshi_c::initializeState_Walk()`
 /// - Evidence: `work/ghidra/main-gb/export/8014c690_FUN_8014c690.c`
 ///
 /// # Arguments
@@ -1059,6 +1081,7 @@ pub unsafe fn wm_player_state_exit(player: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014E4E0` at `0x8014E4E0` (140 bytes)
+/// - Symbol: `daYoshi_c::setHipAttackAction()`
 /// - Evidence: `work/ghidra/main-gb/export/8014e4e0_FUN_8014e4e0.c`
 ///
 /// # Arguments
@@ -1165,6 +1188,7 @@ pub unsafe fn wm_attach_complete(object: usize, source: usize, flag: u32) -> u32
 ///
 /// # Original
 /// - Ghidra: `FUN_8014EB80` at `0x8014EB80` (188 bytes)
+/// - Symbol: `daYoshi_c::setRideOffPlayer()`
 /// - Evidence: `work/ghidra/main-gb/export/8014eb80_FUN_8014eb80.c`
 ///
 /// # Arguments
@@ -1195,7 +1219,7 @@ pub unsafe fn wm_attach_cancel(object: usize) {
     platform::call2(FUN_8014EC40, object as u32, 0xFF);
     platform::call1(FUN_80060FE0, object as u32);
     platform::call2(FUN_80056CB0, object as u32, 0x4C);
-    platform::write_u32(object + 0x1524, 0);
+    DaYoshi::at(object).set_unk_1524(0);
 }
 
 /// Stores the attach variant byte and its mirror in the target.
@@ -1207,6 +1231,7 @@ pub unsafe fn wm_attach_cancel(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014EC40` at `0x8014EC40` (160 bytes)
+/// - Symbol: `daYoshi_c::changePlrNo(unsigned char)`
 /// - Evidence: `work/ghidra/main-gb/export/8014ec40_FUN_8014ec40.c`
 ///
 /// # Arguments
@@ -1232,14 +1257,14 @@ pub unsafe fn wm_set_attach_variant(object: usize, variant: u8) {
     let current = (DActor::at(object as usize).owner_player() as u8) as i8;
     if current == -1 {
         platform::write_u32(object + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4, 0xFFFF_FFFF);
-        platform::write_u8(object + 0x284, 0);
+        DActor::at(object).bc().set_unk_98(0);
         DaPlBase::at(object as usize).set_unk_e44(platform::call1(FUN_80069530, 0));
         if platform::call2(FUN_80056CF0, object as u32, 0x65) == 0 {
             DActor::at(object as usize).set_exec_stop_mask(4);
         }
     } else {
         platform::write_u32(object + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4, current as i32 as u32);
-        platform::write_u8(object + 0x284, current as u8);
+        DActor::at(object).bc().set_unk_98(current as u8);
         DaPlBase::at(object as usize).set_unk_e44(platform::call1(FUN_80069530, current as i32 as u32));
         DActor::at(object as usize).set_exec_stop_mask(2);
     }
@@ -1254,6 +1279,7 @@ pub unsafe fn wm_set_attach_variant(object: usize, variant: u8) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014EE10` at `0x8014EE10` (212 bytes)
+/// - Symbol: `daYoshi_c::setEatAction()`
 /// - Evidence: `work/ghidra/main-gb/export/8014ee10_FUN_8014ee10.c`
 ///
 /// # Arguments
@@ -1305,6 +1331,7 @@ pub unsafe fn wm_attach_confirm(object: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014F0C0` at `0x8014F0C0` (160 bytes)
+/// - Symbol: `daYoshi_c::initializeState_Eat()`
 /// - Evidence: `work/ghidra/main-gb/export/8014f0c0_FUN_8014f0c0.c`
 ///
 /// # Arguments
@@ -1323,14 +1350,14 @@ pub unsafe fn wm_attach_confirm(object: usize) -> u32 {
 /// # Confidence
 /// high - the comparison and both branches are explicit.
 pub unsafe fn wm_attach_choose_result(object: usize) {
-    platform::write_u8(object + 0x1541, (DActor::at(object as usize).owner_player() as u8));
+    DaYoshi::at(object).set_unk_1541((DActor::at(object as usize).owner_player() as u8));
     platform::call2(FUN_80056C70, object as u32, 0xB0);
-    platform::write_u8(object + 0x1540, DActor::at(object as usize).facing());
+    DaYoshi::at(object).set_unk_1540(DActor::at(object as usize).facing());
     let saved = platform::call1(
         FUN_802DE514,
         DBaseActor::at(object as usize).angle().y() as i32 as u32,
     ) as i32;
-    let current = vcall60_1(object, 0x444, platform::read_u8(object + 0x1540) as u32) as u16 as i16;
+    let current = vcall60_1(object, 0x444, DaYoshi::at(object).unk_1540() as u32) as u16 as i16;
     let converted = platform::call1(FUN_802DE514, current as i32 as u32) as i32;
     if saved < converted {
         platform::call1(FUN_8014F3D0, object as u32);
@@ -1338,13 +1365,14 @@ pub unsafe fn wm_attach_choose_result(object: usize) {
         platform::call1(FUN_8014F470, object as u32);
     }
     DAcPy::at(object as usize).set_unk_1530(10);
-    platform::write_u32(object + 0x17BC, 0);
+    DaYoshi::at(object).set_unk_17bc(0);
 }
 
 /// Clears four attach action bits and releases the target's lift flag.
 ///
 /// # Original
 /// - Ghidra: `FUN_8014F200` at `0x8014F200` (132 bytes)
+/// - Symbol: `daYoshi_c::finalizeState_Eat()`
 /// - Evidence: `work/ghidra/main-gb/export/8014f200_FUN_8014f200.c`
 ///
 /// # Arguments
@@ -1386,6 +1414,7 @@ pub unsafe fn wm_attach_clear_flags(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014F290` at `0x8014F290` (308 bytes)
+/// - Symbol: `daYoshi_c::calcOpenMouth()`
 /// - Evidence: `work/ghidra/main-gb/export/8014f290_FUN_8014f290.c`
 ///
 /// # Arguments
@@ -1415,7 +1444,7 @@ pub unsafe fn wm_attach_target_lift(object: usize) -> u32 {
         {
             DAcPy::at(object as usize).set_unk_1550(2);
             let height = call_u32_f32(FUN_801680C0, (target + 0x60) as u32);
-            write_f32(object + 0x1554, height);
+            DaYoshi::at(object).set_unk_1554(height);
             if platform::call1(FUN_800D5BE0, target as u32) == 0 {
                 vcall_f64(target, 0x8C, 0.0);
             } else {
@@ -1428,7 +1457,7 @@ pub unsafe fn wm_attach_target_lift(object: usize) -> u32 {
         }
         if DAcPy::at(object as usize).unk_154c() == 0 {
             DAcPy::at(object as usize).set_unk_1550(0);
-            let height = read_f32(object + 0x1554) as f64;
+            let height = DaYoshi::at(object).unk_1554() as f64;
             if platform::call1(FUN_800D5BE0, target as u32) == 0 {
                 vcall_f64(target, 0x8C, height);
             } else {
@@ -1449,6 +1478,7 @@ pub unsafe fn wm_attach_target_lift(object: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014F470` at `0x8014F470` (208 bytes)
+/// - Symbol: `daYoshi_c::setEatAction_Start()`
 /// - Evidence: `work/ghidra/main-gb/export/8014f470_FUN_8014f470.c`
 ///
 /// # Arguments
@@ -1491,7 +1521,7 @@ pub unsafe fn wm_attach_committed(object: usize) {
     }
     platform::write_u32(target + 0x294, 1);
     platform::write_u32(target + 0x298, platform::read_u32(R2_6028_70));
-    platform::write_u32(object + 0x151C, 1);
+    DaYoshi::at(object).set_unk_151c(1);
     platform::call3(FUN_80057E70, object as u32, 0x15A, 0);
 }
 
@@ -1504,6 +1534,7 @@ pub unsafe fn wm_attach_committed(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014F590` at `0x8014F590` (160 bytes)
+/// - Symbol: `daYoshi_c::setEatActorMouthIn()`
 /// - Evidence: `work/ghidra/main-gb/export/8014f590_FUN_8014f590.c`
 ///
 /// # Arguments
@@ -1524,7 +1555,7 @@ pub unsafe fn wm_attach_settle(object: usize) {
     platform::call2(FUN_80056CB0, object as u32, 0xB0);
     let handle = platform::call1(FUN_80162D00, platform::read_u32(object + crate::game::layouts::DAcPy::OFFSET_UNK_1520));
     if handle != 0 {
-        platform::write_u8(handle as usize + 0x36C, 2);
+        DActor::at(handle as usize).set_unk_36c(2);
         platform::call2(FUN_80150760, object as u32, handle);
     }
     let target = platform::read_u32(object + crate::game::layouts::DAcPy::OFFSET_UNK_14D8) as usize;
@@ -1547,6 +1578,7 @@ pub unsafe fn wm_attach_settle(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014F840` at `0x8014F840` (356 bytes)
+/// - Symbol: `daYoshi_c::EatAction_SuccessEat()`
 /// - Evidence: `work/ghidra/main-gb/export/8014f840_FUN_8014f840.c`
 ///
 /// # Arguments
@@ -1592,7 +1624,7 @@ pub unsafe fn wm_attach_follow(object: usize) {
     if platform::call1(FUN_80169020, (target + 0x60) as u32) == 0 {
         return;
     }
-    let kind = platform::read_u8(handle as usize + 0x36D) as i8;
+    let kind = DActor::at(handle as usize).unk_36d() as i8;
     if kind == 4 {
         platform::call1(FUN_80162510, handle);
         platform::write_u32(object + crate::game::layouts::DAcPy::OFFSET_UNK_1520, 0);
@@ -1631,6 +1663,7 @@ pub unsafe fn wm_attach_follow(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014FAD0` at `0x8014FAD0` (228 bytes)
+/// - Symbol: `daYoshi_c::eatDrinkBigCommonAction()`
 /// - Evidence: `work/ghidra/main-gb/export/8014fad0_FUN_8014fad0.c`
 ///
 /// # Arguments
@@ -1683,6 +1716,7 @@ pub unsafe fn wm_attach_range_check(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014FDB0` at `0x8014FDB0` (168 bytes)
+/// - Symbol: `daYoshi_c::initializeState_EatMouth()`
 /// - Evidence: `work/ghidra/main-gb/export/8014fdb0_FUN_8014fdb0.c`
 ///
 /// # Arguments
@@ -1702,12 +1736,12 @@ pub unsafe fn wm_attach_range_check(object: usize) {
 /// fields used by the other attach helpers; every store is explicit.
 pub unsafe fn wm_attach_begin(object: usize) {
     platform::call2(FUN_80056C70, object as u32, 0xB4);
-    platform::write_u8(object + 0x1541, (DActor::at(object as usize).owner_player() as u8));
-    platform::write_u8(object + 0x1540, platform::read_u8(object + 0xD2));
+    DaYoshi::at(object).set_unk_1541((DActor::at(object as usize).owner_player() as u8));
+    DaYoshi::at(object).set_unk_1540(platform::read_u8(object + DBaseActor::OFFSET_CENTER_OFFSET + 0x2));
     DAcPy::at(object as usize).set_unk_1530(0);
     let handle = platform::call1(FUN_80162D00, platform::read_u32(object + crate::game::layouts::DAcPy::OFFSET_UNK_1520));
     if handle != 0 {
-        platform::write_u32(handle as usize + 0x368, platform::read_u32(object));
+        DActor::at(handle as usize).set_unk_368(platform::read_u32(object));
         platform::call2(FUN_801506A0, object as u32, handle);
     }
     wm_attach_settle(object);
@@ -1727,6 +1761,7 @@ pub unsafe fn wm_attach_begin(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014FF80` at `0x8014FF80` (148 bytes)
+/// - Symbol: `daYoshi_c::finalizeState_EatOut()`
 /// - Evidence: `work/ghidra/main-gb/export/8014ff80_FUN_8014ff80.c`
 ///
 /// # Arguments
@@ -1750,7 +1785,7 @@ pub unsafe fn wm_attach_release(object: usize) {
         platform::read_u32(target + 0x17C) & 0xFFFF_FFEF,
     );
     vcall_f64(target, 0x68, platform::read_f32(R2_5668_ZERO) as f64);
-    if platform::read_u32(object + 0x1534) == 0
+    if DaYoshi::at(object).unk_1534() == 0
         && platform::call1(FUN_80162D00, platform::read_u32(object + crate::game::layouts::DAcPy::OFFSET_UNK_1520)) != 0
     {
         platform::call2(FUN_8014EFB0, object as u32, 0);
@@ -1769,6 +1804,7 @@ pub unsafe fn wm_attach_release(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80150090` at `0x80150090` (184 bytes)
+/// - Symbol: `daYoshi_c::executeState_EatOut()`
 /// - Evidence: `work/ghidra/main-gb/export/80150090_FUN_80150090.c`
 ///
 /// # Arguments
@@ -1794,10 +1830,10 @@ pub unsafe fn wm_attach_finish(object: usize) {
         (target + 0x60) as u32,
     ) != 0
     {
-        platform::write_u32(object + 0x1534, 1);
+        DaYoshi::at(object).set_unk_1534(1);
         let handle = platform::call1(FUN_80162D00, platform::read_u32(object + crate::game::layouts::DAcPy::OFFSET_UNK_1520));
         if handle != 0 {
-            platform::write_u8(handle as usize + 0x36C, 4);
+            DActor::at(handle as usize).set_unk_36c(4);
             if platform::call2(FUN_801507C0, object as u32, handle) != 0 {
                 platform::call1(FUN_80150020, object as u32);
                 platform::call1(FUN_80150150, object as u32);
@@ -1818,6 +1854,7 @@ pub unsafe fn wm_attach_finish(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80150AB0` at `0x80150AB0` (196 bytes)
+/// - Symbol: `daYoshi_c::selectAction()`
 /// - Evidence: `work/ghidra/main-gb/export/80150ab0_FUN_80150ab0.c`
 ///
 /// # Arguments
@@ -1836,7 +1873,7 @@ pub unsafe fn wm_attach_finish(object: usize) {
 /// # Confidence
 /// high - the nested status tests and both virtual calls are explicit.
 pub unsafe fn wm_attach_secondary_update(object: usize) {
-    if platform::read_u32(object + 0x1524) == 0 {
+    if DaYoshi::at(object).unk_1524() == 0 {
         return;
     }
     if platform::call2(FUN_80056CF0, object as u32, 0x8B) == 0 {
@@ -1861,6 +1898,7 @@ pub unsafe fn wm_attach_secondary_update(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014CD70` at `0x8014CD70` (84 bytes)
+/// - Symbol: `daYoshi_c::setJumpCommonBase()`
 /// - Evidence: `work/ghidra/main-gb/export/8014cd70_FUN_8014cd70.c`
 ///
 /// # Arguments
@@ -1892,6 +1930,7 @@ pub unsafe fn fn_8014cd70(param_1: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014CEB0` at `0x8014CEB0` (284 bytes)
+/// - Symbol: `daYoshi_c::setJumpAnm()`
 /// - Evidence: `work/ghidra/main-gb/export/8014ceb0_FUN_8014ceb0.c`
 ///
 /// # Arguments
@@ -1964,6 +2003,7 @@ pub unsafe fn fn_8014ceb0(param_1: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014CFD0` at `0x8014CFD0` (148 bytes)
+/// - Symbol: `daYoshi_c::setFunbariJumpEffect()`
 /// - Evidence: `work/ghidra/main-gb/export/8014cfd0_FUN_8014cfd0.c`
 ///
 /// # Arguments
@@ -2017,6 +2057,7 @@ pub unsafe fn fn_8014cfd0(param_1: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014D070` at `0x8014D070` (596 bytes)
+/// - Symbol: `daYoshi_c::calcYoshiJump()`
 /// - Evidence: `work/ghidra/main-gb/export/8014d070_FUN_8014d070.c`
 ///
 /// # Arguments
@@ -2137,6 +2178,7 @@ pub unsafe fn fn_8014d070(param_1: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014D2D0` at `0x8014D2D0` (460 bytes)
+/// - Symbol: `daYoshi_c::updateJumpAction()`
 /// - Evidence: `work/ghidra/main-gb/export/8014d2d0_FUN_8014d2d0.c`
 ///
 /// # Arguments
@@ -2213,6 +2255,7 @@ pub unsafe fn fn_8014d2d0(param_1: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014D720` at `0x8014D720` (56 bytes)
+/// - Symbol: `daYoshi_c::finalizeState_Fall()`
 /// - Evidence: `work/ghidra/main-gb/export/8014d720_FUN_8014d720.c`
 ///
 /// # Arguments
@@ -2243,6 +2286,7 @@ pub unsafe fn fn_8014d720(param_1: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014DAB0` at `0x8014DAB0` (244 bytes)
+/// - Symbol: `daYoshi_c::executeState_SitJump()`
 /// - Evidence: `work/ghidra/main-gb/export/8014dab0_FUN_8014dab0.c`
 ///
 /// # Arguments
@@ -2294,6 +2338,7 @@ pub unsafe fn fn_8014dab0(param_1: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014DEF0` at `0x8014DEF0` (104 bytes)
+/// - Symbol: `daYoshi_c::setCrouchSmokeEffect()`
 /// - Evidence: `work/ghidra/main-gb/export/8014def0_FUN_8014def0.c`
 ///
 /// # Arguments
@@ -2336,6 +2381,7 @@ pub unsafe fn fn_8014def0(param_1: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014DF60` at `0x8014DF60` (216 bytes)
+/// - Symbol: `daYoshi_c::CrouchAction_Ground()`
 /// - Evidence: `work/ghidra/main-gb/export/8014df60_FUN_8014df60.c`
 ///
 /// # Arguments
@@ -2379,6 +2425,7 @@ pub unsafe fn fn_8014df60(param_1: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014E0E0` at `0x8014E0E0` (76 bytes)
+/// - Symbol: `daYoshi_c::setTurnSmokeEffect()`
 /// - Evidence: `work/ghidra/main-gb/export/8014e0e0_FUN_8014e0e0.c`
 ///
 /// # Arguments
@@ -2418,6 +2465,7 @@ pub unsafe fn fn_8014e0e0(param_1: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014E130` at `0x8014E130` (312 bytes)
+/// - Symbol: `daYoshi_c::setTurnMoveSpeed()`
 /// - Evidence: `work/ghidra/main-gb/export/8014e130_FUN_8014e130.c`
 ///
 /// # Arguments
@@ -2497,6 +2545,7 @@ pub unsafe fn fn_8014e130(param_1: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014E7B0` at `0x8014E7B0` (100 bytes)
+/// - Symbol: `daYoshi_c::setCloudStateCrouch()`
 /// - Evidence: `work/ghidra/main-gb/export/8014e7b0_FUN_8014e7b0.c`
 ///
 /// # Arguments
@@ -2531,6 +2580,7 @@ pub unsafe fn fn_8014e7b0(param_1: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014E910` at `0x8014E910` (56 bytes)
+/// - Symbol: `daYoshi_c::initializeState_Funsui()`
 /// - Evidence: `work/ghidra/main-gb/export/8014e910_FUN_8014e910.c`
 ///
 /// # Arguments
@@ -2559,6 +2609,7 @@ pub unsafe fn fn_8014e910(param_1: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014ECE0` at `0x8014ECE0` (16 bytes)
+/// - Symbol: `daYoshi_c::executeEatState()`
 /// - Evidence: `work/ghidra/main-gb/export/8014ece0_FUN_8014ece0.c`
 ///
 /// # Arguments
@@ -2584,6 +2635,7 @@ pub unsafe fn fn_8014ece0(param_1: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014FC50` at `0x8014FC50` (108 bytes)
+/// - Symbol: `daYoshi_c::setEatAction_Fail()`
 /// - Evidence: `work/ghidra/main-gb/export/8014fc50_FUN_8014fc50.c`
 ///
 /// # Arguments
@@ -2621,6 +2673,7 @@ pub unsafe fn fn_8014fc50(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014FE60` at `0x8014FE60` (116 bytes)
+/// - Symbol: `daYoshi_c::finalizeState_EatMouth()`
 /// - Evidence: `work/ghidra/main-gb/export/8014fe60_FUN_8014fe60.c`
 ///
 /// # Arguments
@@ -2654,6 +2707,7 @@ pub unsafe fn fn_8014fe60(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014FF00` at `0x8014FF00` (116 bytes)
+/// - Symbol: `daYoshi_c::initializeState_EatOut()`
 /// - Evidence: `work/ghidra/main-gb/export/8014ff00_FUN_8014ff00.c`
 ///
 /// # Arguments
@@ -2691,6 +2745,7 @@ pub unsafe fn fn_8014ff00(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014CDD0` at `0x8014CDD0` (216 bytes)
+/// - Symbol: `daYoshi_c::setJumpSpeed()`
 /// - Evidence: `work/ghidra/main-gb/export/8014cdd0_FUN_8014cdd0.c`
 ///
 /// # Arguments
@@ -2748,6 +2803,7 @@ pub unsafe fn fn_8014cdd0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014F630` at `0x8014F630` (528 bytes)
+/// - Symbol: `daYoshi_c::setEatAction_Success(int)`
 /// - Evidence: `work/ghidra/main-gb/export/8014f630_FUN_8014f630.c`
 ///
 /// # Arguments
@@ -2786,7 +2842,7 @@ pub unsafe fn fn_8014f630(this: usize, mode: u32) {
     let state = platform::call1(FUN_80162D00, crate::game::layouts::DaYoshi::at(this as usize).unk_1520()) as usize;
     if state != 0 {
         let target = crate::game::layouts::DaYoshi::at(this as usize).unk_14d8() as usize;
-        let kind = platform::read_u8(state + 0x36D) as i8;
+        let kind = DActor::at(state).unk_36d() as i8;
         if kind == 3 || mode == 1 {
             if platform::call1(FUN_80150650, this as u32) == 0 {
                 w107_vcall_f64x3_ptr_u32(
@@ -2862,6 +2918,7 @@ mod from_interaction {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014ed00` at `0x8014ed00` (24 bytes)
+/// - Symbol: `daYoshi_c::changeEatState(const sStateIDIf_c&)`
 /// - Evidence: `work/ghidra/main-gb/export/8014ed00_FUN_8014ed00.c`
 ///
 /// # Arguments
@@ -2894,6 +2951,7 @@ pub unsafe fn wm_reset_attachment_phase(wm: usize, event: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014ed90` at `0x8014ed90` (128 bytes)
+/// - Symbol: `daYoshi_c::setHitTongueActor(dActor_c*)`
 /// - Evidence: `work/ghidra/main-gb/export/8014ed90_FUN_8014ed90.c`
 ///
 /// # Arguments
@@ -2980,6 +3038,7 @@ pub unsafe fn wm_confirm_if_target(wm: usize, actor: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014efb0` at `0x8014efb0` (264 bytes)
+/// - Symbol: `daYoshi_c::setDamageSpitOut(bool)`
 /// - Evidence: `work/ghidra/main-gb/export/8014efb0_FUN_8014efb0.c`
 ///
 /// # Arguments
@@ -3040,6 +3099,7 @@ pub unsafe fn wm_commit_target(wm: usize, force: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014f160` at `0x8014f160` (152 bytes)
+/// - Symbol: `daYoshi_c::finalizeEatCommon()`
 /// - Evidence: `work/ghidra/main-gb/export/8014f160_FUN_8014f160.c`
 ///
 /// # Arguments
@@ -3085,6 +3145,7 @@ pub unsafe fn wm_settle_after_attach(wm: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80150150` at `0x80150150` (92 bytes)
+/// - Symbol: `daYoshi_c::releaseEatActor()`
 /// - Evidence: `work/ghidra/main-gb/export/80150150_FUN_80150150.c`
 ///
 /// # Arguments
@@ -3119,6 +3180,7 @@ pub unsafe fn wm_detach_target(wm: usize) -> bool {
 ///
 /// # Original
 /// - Ghidra: `FUN_801501d0` at `0x801501d0` (272 bytes)
+/// - Symbol: `daYoshi_c::checkHitTongueReserve(dCc_c*)`
 /// - Evidence: `work/ghidra/main-gb/export/801501d0_FUN_801501d0.c`
 ///
 /// # Arguments
@@ -3181,6 +3243,7 @@ pub unsafe fn wm_consider_candidate(wm: usize, candidate: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_801503e0` at `0x801503e0` (240 bytes)
+/// - Symbol: `daYoshi_c::checkHitMouth(dActor_c*)`
 /// - Evidence: `work/ghidra/main-gb/export/801503e0_FUN_801503e0.c`
 ///
 /// # Arguments
@@ -3231,6 +3294,7 @@ pub unsafe fn wm_select_candidate(wm: usize, candidate: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80150650` at `0x80150650` (40 bytes)
+/// - Symbol: `daYoshi_c::isEnableCreateEgg()`
 /// - Evidence: `work/ghidra/main-gb/export/80150650_FUN_80150650.c`
 ///
 /// # Arguments
@@ -3262,6 +3326,7 @@ pub unsafe fn wm_retry_exhausted(wm: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_801506a0` at `0x801506a0` (88 bytes)
+/// - Symbol: `daYoshi_c::setEatTongueCall(dActor_c*)`
 /// - Evidence: `work/ghidra/main-gb/export/801506a0_FUN_801506a0.c`
 ///
 /// # Arguments
@@ -3308,6 +3373,7 @@ pub unsafe fn wm_notify_attached(wm: usize, target: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014E700` at `0x8014E700` (80 bytes)
+/// - Symbol: `daYoshi_c::finalizeState_Cloud()`
 /// - Evidence: `work/ghidra/main-gb/export/8014e700_FUN_8014e700.c`
 ///
 /// # Arguments
@@ -3342,6 +3408,7 @@ pub unsafe fn fn_8014e700(wm: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014E760` at `0x8014E760` (68 bytes)
+/// - Symbol: `daYoshi_c::setCloudStateMove()`
 /// - Evidence: `work/ghidra/main-gb/export/8014e760_FUN_8014e760.c`
 ///
 /// # Arguments
@@ -3372,6 +3439,7 @@ pub unsafe fn fn_8014e760(wm: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014E9B0` at `0x8014E9B0` (24 bytes)
+/// - Symbol: `daYoshi_c::getPlayerRideOn() const`
 /// - Evidence: `work/ghidra/main-gb/export/8014e9b0_FUN_8014e9b0.c`
 ///
 /// # Arguments
@@ -3405,6 +3473,7 @@ pub unsafe fn wm_secondary_target(wm: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014E9D0` at `0x8014E9D0` (96 bytes)
+/// - Symbol: `daYoshi_c::checkRideOffAble()`
 /// - Evidence: `work/ghidra/main-gb/export/8014e9d0_FUN_8014e9d0.c`
 ///
 /// # Arguments
@@ -3438,6 +3507,7 @@ pub unsafe fn fn_8014e9d0(wm: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014ED50` at `0x8014ED50` (64 bytes)
+/// - Symbol: `daYoshi_c::executeState_EatNone()`
 /// - Evidence: `work/ghidra/main-gb/export/8014ed50_FUN_8014ed50.c`
 ///
 /// # Arguments
@@ -3467,6 +3537,7 @@ pub unsafe fn fn_8014ed50(wm: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80150020` at `0x80150020` (104 bytes)
+/// - Symbol: `daYoshi_c::setEatOutSE()`
 /// - Evidence: `work/ghidra/main-gb/export/80150020_FUN_80150020.c`
 ///
 /// # Arguments
@@ -3506,6 +3577,7 @@ pub unsafe fn wm_play_select_sound(wm: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_801507C0` at `0x801507C0` (108 bytes)
+/// - Symbol: `daYoshi_c::setEatSpitOutCall(dActor_c*)`
 /// - Evidence: `work/ghidra/main-gb/export/801507c0_FUN_801507c0.c`
 ///
 /// # Arguments
@@ -3542,6 +3614,7 @@ pub use from_yoshi::*;
 
 /// The functions that came from `src/game/yoshi.rs`.
 mod from_yoshi {
+    use crate::game::layouts::{DActor, DaYoshi};
     use crate::game::yoshi::*;
 
 
@@ -3556,6 +3629,7 @@ mod from_yoshi {
 ///
 /// # Original
 /// - Ghidra: `FUN_80152480` at `0x80152480` (152 bytes)
+/// - Symbol: `daYoshi_c::getTongueTipMtx(mMtx_c*)`
 /// - Evidence: `work/ghidra/main-gb/export/80152480_FUN_80152480.c`
 ///
 /// # Arguments
@@ -3577,7 +3651,7 @@ mod from_yoshi {
 pub unsafe fn fn_80152480(this: usize, out: usize) -> u32 {
     // observed: the local block is 12 words (0x30 bytes).
     let mut block = crate::platform::GuestLocal::new( [0u8; 48]);
-    let owner = read_word(this, 0x14D8);
+    let owner = DaYoshi::at(this).unk_14d8();
     let _ = call2(FN_800FF680, block.as_mut_ptr() as u32, owner);
 
     let mut i = 0;
@@ -3594,6 +3668,7 @@ pub unsafe fn fn_80152480(this: usize, out: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80152520` at `0x80152520` (56 bytes)
+/// - Symbol: `daYoshi_c::getMouthMtx(mMtx_c*)`
 /// - Evidence: `work/ghidra/main-gb/export/80152520_FUN_80152520.c`
 ///
 /// # Arguments
@@ -3613,7 +3688,7 @@ pub unsafe fn fn_80152480(this: usize, out: usize) -> u32 {
 /// # Confidence
 /// high - the slot, selector and return value are explicit.
 pub unsafe fn fn_80152520(this: usize, param_2: u32) -> u32 {
-    let owner = read_word(this, 0x14D8) as usize;
+    let owner = DaYoshi::at(this).unk_14d8() as usize;
     let vtable = read_word(owner, 0) as usize;
     let entry = read_word(vtable, 0x50) as usize;
     let _ = call3(entry, owner as u32, param_2, 0x10);
@@ -3633,6 +3708,7 @@ pub unsafe fn fn_80152520(this: usize, param_2: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_801525A0` at `0x801525A0` (148 bytes)
+/// - Symbol: `daYoshi_c::setStar(daPlBase_c::StarSet_e, int)`
 /// - Evidence: `work/ghidra/main-gb/export/801525a0_FUN_801525a0.c`
 ///
 /// # Arguments
@@ -3663,7 +3739,7 @@ pub unsafe fn fn_801525a0(this: usize, param_2: u32, param_3: u32) {
         return;
     }
 
-    let primary = call1(ACTOR_LOOKUP, read_word(this, 0x1520)) as usize;
+    let primary = call1(ACTOR_LOOKUP, DaYoshi::at(this).unk_1520()) as usize;
     if primary == 0 {
         return;
     }
@@ -3679,6 +3755,7 @@ pub unsafe fn fn_801525a0(this: usize, param_2: u32, param_3: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80152750` at `0x80152750` (80 bytes)
+/// - Symbol: `daYoshi_c::calcStarCount(int)`
 /// - Evidence: `work/ghidra/main-gb/export/80152750_FUN_80152750.c`
 ///
 /// # Arguments
@@ -3717,6 +3794,7 @@ pub unsafe fn fn_80152750(this: usize, param_2: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80152880` at `0x80152880` (152 bytes)
+/// - Symbol: `daYoshi_c::setTongueHitEffect(mVec3_c&)`
 /// - Evidence: `work/ghidra/main-gb/export/80152880_FUN_80152880.c`
 ///
 /// # Arguments
@@ -3737,16 +3815,16 @@ pub unsafe fn fn_80152750(this: usize, param_2: u32) -> u32 {
 /// high - the string address, latch and sound id are explicit; the three
 /// halfwords are copied as observed.
 pub unsafe fn fn_80152880(this: usize, param_2: u32) {
-    if read_word(this, 0x17BC) != 0 {
+    if DaYoshi::at(this).unk_17bc() != 0 {
         return;
     }
-    write_word(this, 0x17BC, 1);
+    DaYoshi::at(this).set_unk_17bc(1);
 
     // observed: three `u16` on the stack, all zero except the middle one.
     // The original passes big-endian halfwords; keep byte-level stores so the
     // host endianness cannot change the payload.
     let mut position = crate::platform::GuestLocal::new( [0u8; 6]);
-    if read_byte(this, 0x348) == 1 {
+    if DActor::at(this).facing() == 1 {
         platform::write_u16(position.as_mut_ptr() as usize + 2, 0x8000);
     }
 
@@ -3776,6 +3854,7 @@ pub unsafe fn fn_80152880(this: usize, param_2: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80154550` at `0x80154550` (224 bytes)
+/// - Symbol: `sFStateVirtualID_c<daYoshi_c>::superID() const`
 /// - Evidence: `work/ghidra/main-gb/export/80154550_FUN_80154550.c`
 ///
 /// # Arguments
@@ -3826,6 +3905,7 @@ pub unsafe fn fn_80154550(this: usize) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_80154630` at `0x80154630` (136 bytes)
+/// - Symbol: `sFStateID_c<daYoshi_c>::isSameName(const char*) const`
 /// - Evidence: `work/ghidra/main-gb/export/80154630_FUN_80154630.c`
 ///
 /// # Arguments

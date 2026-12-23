@@ -1,0 +1,12 @@
+{
+  "name": "daEnLiftHammerBros_owner",
+  "fields": [
+    {
+      "offset": 1056,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_420"
+    }
+  ],
+  "note": "Record reached through a pointer in src/objects/lifts/hammer_bro_lift.rs."
+}

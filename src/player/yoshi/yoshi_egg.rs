@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActor, DBaseActor, DaYoshiEgg};
 use crate::game::bases::*;
 
 
@@ -12,6 +13,7 @@ use crate::game::bases::*;
 ///
 /// # Original
 /// - Ghidra: `FUN_807a3ec0` at `0x807A3EC0` (152 bytes)
+/// - Symbol: `daYoshiEgg_c::playAnimation(int)`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/807a3ec0_FUN_807a3ec0.c`
 ///
@@ -54,7 +56,7 @@ pub unsafe fn fn_807a3ec0(actor: usize, index: u32) {
         platform::read_f32(crate::platform::rel(0x807D_0420)),
         (actor + 0x584) as u32,
     );
-    platform::write_u32(actor + 0x5EC, index);
+    DaYoshiEgg::at(actor).set_unk_5ec(index);
 }
 
 /// Returns the egg actor's drop height for its current colour.
@@ -91,6 +93,7 @@ pub unsafe fn fn_807a3f60(actor: usize) -> f32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_807a3f90` at `0x807A3F90` (104 bytes)
+/// - Symbol: `daYoshiEgg_c::spawnEggBreakEffect()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/807a3f90_FUN_807a3f90.c`
 ///
@@ -111,12 +114,12 @@ pub unsafe fn fn_807a3f60(actor: usize) -> f32 {
 /// high - the pointer table, the offset and the call shape are literal.
 pub unsafe fn fn_807a3f90(actor: usize) {
     let position = crate::platform::GuestLocal::new( [
-        platform::read_f32(actor + 0xAC),
-        platform::read_f32(actor + 0xB0) + platform::read_f32(crate::platform::rel(0x807D_041C)),
-        platform::read_f32(actor + 0xB4),
+        DBaseActor::at(actor).pos().x(),
+        DBaseActor::at(actor).pos().y() + platform::read_f32(crate::platform::rel(0x807D_041C)),
+        DBaseActor::at(actor).pos().z(),
     ]);
     let name = platform::read_u32(
-        crate::platform::rel(0x8081_C730) + platform::read_i32(actor + 0x5F8) as usize * 4,
+        crate::platform::rel(0x8081_C730) + (DaYoshiEgg::at(actor).unk_5f8()) as i32 as usize * 4,
     );
     abi_call5!(
         0x8016_C890,
@@ -132,6 +135,7 @@ pub unsafe fn fn_807a3f90(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_807a4000` at `0x807A4000` (108 bytes)
+/// - Symbol: `daYoshiEgg_c::hatchYoshi()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/807a4000_FUN_807a4000.c`
 ///
@@ -154,15 +158,15 @@ pub unsafe fn fn_807a4000(actor: usize) {
     fn_807a3f90(actor);
     // observed 0x807A402C `addi r3,r1,8`: the original's `r1+8` slot.
     let position = crate::platform::GuestLocal::at_frame(8, [
-        platform::read_f32(actor + 0xAC),
-        platform::read_f32(actor + 0xB0),
-        platform::read_f32(actor + 0xB4),
+        DBaseActor::at(actor).pos().x(),
+        DBaseActor::at(actor).pos().y(),
+        DBaseActor::at(actor).pos().z(),
     ]);
     abi_call3!(
         0x8005_E9A0,
         position.as_ptr() as u32,
         platform::read_u32(
-            crate::platform::rel(0x807D_0458) + platform::read_i32(actor + 0x5F8) as usize * 4
+            crate::platform::rel(0x807D_0458) + (DaYoshiEgg::at(actor).unk_5f8()) as i32 as usize * 4
         ),
         0
     );
@@ -186,14 +190,14 @@ pub unsafe fn fn_807a4000(actor: usize) {
 ///
 /// # Side effects
 /// Writes `+0x600` (reaction id) and sometimes `+0x604`. For a fresh hit it
-/// maps the attacker's character byte at `+0x1090` through `0x807D0468`; for a
+/// maps the attacker's power-up mode (`+0x1090`) through `0x807D0468`; for a
 /// repeated hit it uses the stage at `0x807D047C`.
 ///
 /// # Safety
 /// `attacker` must be a live actor or null; `0x8005F900` resolves it.
 ///
 /// # Confidence
-/// high - both tables, the character mapping and the flags are literal.
+/// high - both tables, the mode mapping and the flags are literal.
 pub unsafe fn fn_807a4070(actor: usize, attacker: u32) {
     if attacker == 0xF {
         platform::write_u32(actor + 0x600, 8);
@@ -206,7 +210,8 @@ pub unsafe fn fn_807a4070(actor: usize, attacker: u32) {
             platform::write_u32(actor + 0x600, 8);
             return;
         }
-        let character = platform::read_u8(other as usize + 0x1090) as i8 as i32;
+        // The low byte of the word (`0x807A40B4 lwz`, `0x807A40BC extsb`).
+        let character = crate::game::layouts::DaPlBase::at(other as usize).powerup() as u8 as i8 as i32;
         let index = match character {
             1 => 1,
             2 => 2,
@@ -343,6 +348,7 @@ pub unsafe fn fn_807a4230(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_807a42b0` at `0x807A42B0` (128 bytes)
+/// - Symbol: `daYoshiEgg_c::executeState_UpMove()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/807a42b0_FUN_807a42b0.c`
 ///
@@ -376,6 +382,7 @@ pub unsafe fn fn_807a42b0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_807a4360` at `0x807A4360` (240 bytes)
+/// - Symbol: `daYoshiEgg_c::executeState_DownMove()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/807a4360_FUN_807a4360.c`
 ///
@@ -401,10 +408,10 @@ pub unsafe fn fn_807a4360(actor: usize) {
     abi_call1!(0x8006_CDE0, actor);
     abi_call1!(0x8006_CD40, actor);
 
-    let mut timer = platform::read_u16(actor + 0x60C);
+    let mut timer = DaYoshiEgg::at(actor).unk_60c();
     if timer != 0 {
         timer = timer.wrapping_sub(1);
-        platform::write_u16(actor + 0x60C, timer);
+        DaYoshiEgg::at(actor).set_unk_60c(timer);
     }
     if timer == 0 {
         crate::game::layouts::DBaseActor::at(actor as usize).pos().set_z(fn_807a3f60(actor));
@@ -426,6 +433,7 @@ pub unsafe fn fn_807a4360(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_807a4550` at `0x807A4550` (188 bytes)
+/// - Symbol: `daYoshiEgg_c::initializeState_MultiJumpDown()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/807a4550_FUN_807a4550.c`
 ///
@@ -449,7 +457,7 @@ pub unsafe fn fn_807a4360(actor: usize) {
 /// `0x800B2F10`'s single-precision trigonometric role is inferred from the
 /// surrounding arithmetic.
 pub unsafe fn fn_807a4550(actor: usize) {
-    if platform::read_u32(actor + 0x5F4) == 0 {
+    if DaYoshiEgg::at(actor).unk_5f4() == 0 {
         let mut x = platform::read_f32(crate::platform::rel(0x807D_0498))
             + call_f64_f32(0x800B_2F10, platform::read_f32(crate::platform::rel(0x807D_049C)) as f64);
         if crate::game::layouts::DActor::at(actor as usize).facing() != 0 {
@@ -465,8 +473,8 @@ pub unsafe fn fn_807a4550(actor: usize) {
         crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x807D_04B8))));
         crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(0x807D_0418))));
     }
-    platform::write_u8(actor + 0x60E, 1);
-    platform::write_u16(actor + 0x60C, 0xD);
+    DaYoshiEgg::at(actor).set_unk_60e(1);
+    DaYoshiEgg::at(actor).set_unk_60c(0xD);
     fn_807a3ec0(actor, 1);
 }
 
@@ -474,6 +482,7 @@ pub unsafe fn fn_807a4550(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_807a4680` at `0x807A4680` (184 bytes)
+/// - Symbol: `daYoshiEgg_c::executeState_ItemMove()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/807a4680_FUN_807a4680.c`
 ///
@@ -500,9 +509,9 @@ pub unsafe fn fn_807a4680(actor: usize) {
     abi_call1!(0x8006_CD40, actor);
     let inputs = abi_call1!(0x8009_6E60, actor);
     if inputs & 1 != 0 {
-        if platform::read_u8(actor + 0x60F) == 0 {
+        if DaYoshiEgg::at(actor).unk_60f() == 0 {
             crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x807D_04C8))));
-            platform::write_u8(actor + 0x60F, 1);
+            DaYoshiEgg::at(actor).set_unk_60f(1);
         } else {
             crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x807D_0418))));
             crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(0x807D_0418))));
@@ -517,6 +526,7 @@ pub unsafe fn fn_807a4680(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_807a4740` at `0x807A4740` (80 bytes)
+/// - Symbol: `daYoshiEgg_c::initializeState_ItemCreate()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/807a4740_FUN_807a4740.c`
 ///
@@ -551,6 +561,7 @@ pub unsafe fn fn_807a4740(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_807a47a0` at `0x807A47A0` (216 bytes)
+/// - Symbol: `daYoshiEgg_c::executeState_ItemCreate()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/807a47a0_FUN_807a47a0.c`
 ///
@@ -577,18 +588,18 @@ pub unsafe fn fn_807a47a0(actor: usize) {
     abi_call1!(0x8006_CD40, actor);
     let inputs = abi_call1!(0x8009_6E60, actor);
     if inputs & 1 != 0 {
-        if platform::read_u8(actor + 0x60F) == 0 {
+        if DaYoshiEgg::at(actor).unk_60f() == 0 {
             crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x807D_04C8))));
-            platform::write_u8(actor + 0x60F, 1);
+            DaYoshiEgg::at(actor).set_unk_60f(1);
         } else {
             crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x807D_0418))));
             crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(0x807D_0418))));
         }
     }
     if abi_call1!(0x8016_9020, actor + 0x584) != 0 {
-        if platform::read_u32(actor + 0x5FC) == 0 {
+        if DaYoshiEgg::at(actor).unk_5fc() == 0 {
             fn_807a4000(actor);
-        } else if platform::read_u32(actor + 0x604) == 0 {
+        } else if DaYoshiEgg::at(actor).unk_604() == 0 {
             fn_807a41f0(actor);
         } else {
             fn_807a4230(actor);
@@ -600,6 +611,7 @@ pub unsafe fn fn_807a47a0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_807a3d00` at `0x807A3D00` (444 bytes)
+/// - Symbol: `daYoshiEgg_c::loadModel()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/807a3d00_FUN_807a3d00.c`
 ///
@@ -643,7 +655,7 @@ pub unsafe fn fn_807a3d00(actor: usize) {
         crate::platform::rel(0x8081_C6ACu32), // observed: "I_yoshi_egg"
         crate::platform::rel(0x8081_C694u32), // observed: "g3d/I_yoshi_egg.brres"
     );
-    platform::write_u32(actor + 0x540, holder);
+    DaYoshiEgg::at(actor).set_unk_540(holder);
 
     let model = abi_call2!(0x8023_9E30, actor + 0x540, crate::platform::rel(0x8081_C6ACu32));
     // observed: the C's r1+0x08..r1+0x24 locals are adjacent words that the
@@ -688,7 +700,7 @@ pub unsafe fn fn_807a3d00(actor: usize) {
     );
 
     let animation = abi_call2!(0x8023_A200, actor + 0x540, crate::platform::rel(0x8081_C6ACu32));
-    platform::write_u32(actor + 0x5BC, animation);
+    DaYoshiEgg::at(actor).set_unk_5bc(animation);
     scratch[0] = animation;
     scratch[1] = model;
     abi_call6!(
@@ -703,9 +715,9 @@ pub unsafe fn fn_807a3d00(actor: usize) {
     abi_call1!(0x8006_90E0, actor + 0x524);
 
     let blend = platform::read_f32(
-        crate::platform::rel(0x807D_0430) + platform::read_u32(actor + 0x5F8) as usize * 4,
+        crate::platform::rel(0x807D_0430) + DaYoshiEgg::at(actor).unk_5f8() as usize * 4,
     );
-    scratch[5] = platform::read_u32(actor + 0x5BC);
+    scratch[5] = DaYoshiEgg::at(actor).unk_5bc();
     abi_call5!(
         0x8016_6BD0,
         actor + 0x5C0,
@@ -729,6 +741,7 @@ pub unsafe fn fn_807a3d00(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_807a4450` at `0x807A4450` (216 bytes)
+/// - Symbol: `daYoshiEgg_c::initializeState_MultiJumpUp()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/807a4450_FUN_807a4450.c`
 /// - Raw words: `lwz r0,0x5F4(r3)`; `lfs f1,0xDC(0x807D)` + `bl 0x800B2F10`,
@@ -758,7 +771,7 @@ pub unsafe fn fn_807a3d00(actor: usize) {
 /// `f64` spelling used by the twin [`fn_807a4550`]); only `0x800B2F10`'s
 /// trigonometric role is `// inferred:` from the surrounding arithmetic.
 pub unsafe fn fn_807a4450(actor: usize) {
-    if platform::read_u32(actor + 0x5F4) == 0 {
+    if DaYoshiEgg::at(actor).unk_5f4() == 0 {
         let mut x = platform::read_f32(crate::platform::rel(0x807D_0498))
             + call_f32_f32(0x800B_2F10, platform::read_f32(crate::platform::rel(0x807D_049C)));
         if crate::game::layouts::DActor::at(actor as usize).facing() != 0 {
@@ -773,8 +786,8 @@ pub unsafe fn fn_807a4450(actor: usize) {
         crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x807D_04A8))));
         crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(0x807D_0418))));
     }
-    platform::write_u8(actor + 0x60E, 1);
-    platform::write_u16(actor + 0x60C, 0xD);
+    DaYoshiEgg::at(actor).set_unk_60e(1);
+    DaYoshiEgg::at(actor).set_unk_60c(0xD);
     fn_807a3ec0(actor, 1);
 }
 
@@ -782,6 +795,7 @@ pub unsafe fn fn_807a4450(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_807a3880` at `0x807A3880` (188 bytes)
+/// - Symbol: `daYoshiEgg_c_classInit()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/807a3880_FUN_807a3880.c`
 ///
@@ -808,19 +822,19 @@ pub unsafe fn fn_807a3880() -> usize {
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80094E80.
         abi_call1!(0x8009_4E80, actor);
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x8081_C740));
+        platform::write_u32(actor + DActor::OFFSET_VPTR, crate::platform::rel(0x8081_C740));
         abi_call1!(0x8006_9020, actor + 0x524);
-        platform::write_u32(actor + 0x540, 0);
+        DaYoshiEgg::at(actor).set_unk_540(0);
         abi_call1!(0x8016_9CD0, actor + 0x544);
         abi_call1!(0x8016_8D10, actor + 0x584);
-        platform::write_u32(actor + 0x584, crate::platform::rel(0x807E_3E98));
-        platform::write_u32(actor + 0x5BC, 0);
-        platform::write_u32(actor + 0x5C0, 0x8032_95D8);
-        platform::write_u32(actor + 0x5C4, 0);
-        platform::write_u32(actor + 0x5C8, 0);
+        DaYoshiEgg::at(actor).set_unk_584(crate::platform::rel(0x807E_3E98));
+        DaYoshiEgg::at(actor).set_unk_5bc(0);
+        DaYoshiEgg::at(actor).set_unk_5c0(0x8032_95D8);
+        DaYoshiEgg::at(actor).set_unk_5c4(0);
+        DaYoshiEgg::at(actor).set_unk_5c8(0);
         abi_call1!(0x8016_A5E0, actor + 0x5CC);
-        platform::write_u32(actor + 0x5C0, 0x8032_9548);
-        platform::write_u32(actor + 0x5E8, 0);
+        DaYoshiEgg::at(actor).set_unk_5c0(0x8032_9548);
+        DaYoshiEgg::at(actor).set_unk_5e8(0);
     }
     actor
 }

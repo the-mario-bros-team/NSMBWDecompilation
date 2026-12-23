@@ -6,6 +6,9 @@
 #![allow(unused_imports)]
 
 use crate::game::player::*;
+use crate::game::layouts::{DBaseActor};
+use crate::game::layouts::{DaSinkDokan};
+use crate::game::layouts::{FBase};
 
 
 // ---------------------------------------------------------------------------
@@ -60,10 +63,10 @@ use crate::game::player::*;
 /// four float constants are literal; the meanings of `mode`, `kind` and the
 /// three scale slots are `// inferred:` from their use.
 pub unsafe fn fn_80062f00(this: usize) -> u32 {
-    let params = platform::read_u32(this + 4);
+    let params = platform::read_u32(this + FBase::OFFSET_PARAMS);
     let mode = (params >> 4) & 3;
-    platform::write_u32(this + 0x640, mode);
-    platform::write_u32(this + 0x63C, (params >> 8) & 3);
+    DaSinkDokan::at(this).set_unk_640(mode);
+    DaSinkDokan::at(this).set_unk_63c((params >> 8) & 3);
 
     crate::platform::in_frame(0x8006_30B0, || fn_800630b0(this));
 
@@ -73,7 +76,7 @@ pub unsafe fn fn_80062f00(this: usize) -> u32 {
     crate::game::layouts::DBaseActor::at(this as usize).scale().set_z(1.0);
     // observed: 16.0f (0x8042BAC8) times the converted kind byte.
     let kind = (params >> 16) & 0xFF;
-    write_f32(this + 0x644, 16.0 * kind as f32);
+    DaSinkDokan::at(this).set_unk_644(16.0 * kind as f32);
     // observed: the owning-player byte is `params & 3` in this copy (the
     // neighbouring dokan spawn uses `(params >> 12) & 3` instead).
     crate::game::layouts::DActor::at(this as usize).set_owner_player(((params & 3) as u8) as i8);
@@ -85,23 +88,23 @@ pub unsafe fn fn_80062f00(this: usize) -> u32 {
         platform::call1(method, this as u32);
     }
 
-    platform::call1(W97_TRACK_RESET_8007F900, (this + 0x558) as u32);
+    platform::call1(W97_TRACK_RESET_8007F900, (this + DaSinkDokan::OFFSET_UNK_558) as u32);
 
     let angle = (crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16) as i16;
-    platform::write_u16(this + 0x650, angle as u16);
+    DaSinkDokan::at(this).set_unk_650(angle as u16);
     if mode == 2 {
         // observed: `addis +1` then `addi -0x8000`, i.e. `+0x8000` before the
         // 16-bit store; the two spellings are the same angle.
-        platform::write_u16(this + 0x652, (angle as u16).wrapping_add(0x8000));
+        DaSinkDokan::at(this).set_unk_652((angle as u16).wrapping_add(0x8000));
     } else {
-        platform::write_u16(this + 0x652, angle as u16);
+        DaSinkDokan::at(this).set_unk_652(angle as u16);
     }
 
     let mut screen = crate::platform::GuestLocal::new( [0.0f32; 4]);
     platform::call2(
         W97_POSITION_COPY_8006A4B0,
         screen.as_mut_ptr() as u32,
-        (this + 0xAC) as u32,
+        (this + DBaseActor::OFFSET_POS) as u32,
     );
     platform::call4(
         W97_DESCRIPTOR_BIND_80198C30,
@@ -115,9 +118,9 @@ pub unsafe fn fn_80062f00(this: usize) -> u32 {
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(0.0);
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(0.0);
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(0.0);
-    write_f32(this + 0x54C, crate::game::layouts::DBaseActor::at(this as usize).pos().x());
-    write_f32(this + 0x550, crate::game::layouts::DBaseActor::at(this as usize).pos().y());
-    write_f32(this + 0x554, crate::game::layouts::DBaseActor::at(this as usize).pos().z());
+    DaSinkDokan::at(this).set_unk_54c(crate::game::layouts::DBaseActor::at(this as usize).pos().x());
+    DaSinkDokan::at(this).set_unk_550(crate::game::layouts::DBaseActor::at(this as usize).pos().y());
+    DaSinkDokan::at(this).set_unk_554(crate::game::layouts::DBaseActor::at(this as usize).pos().z());
 
     1
 }
@@ -185,14 +188,14 @@ pub unsafe fn fn_800630b0(this: usize) {
         DOKAN_MAIN_NAME_80309C8C_F as u32,
         DOKAN_BRRES_80309C78_F as u32,
     );
-    platform::write_u32(this + 0x3B0, brres);
+    DaSinkDokan::at(this).set_unk_3b0(brres);
 
-    let mode = platform::read_u32(this + 0x640) as usize;
+    let mode = DaSinkDokan::at(this).unk_640() as usize;
 
     // observed: main model from table[0x80309C54 + mode * 4].
     let mut main_name = crate::platform::GuestLocal::new( platform::call2(
         W92_ANIM_RESOLVE_80239E30,
-        (this + 0x3B0) as u32,
+        (this + DaSinkDokan::OFFSET_UNK_3B0) as u32,
         platform::read_u32(DOKAN_A_TABLE_80309C54_F + mode * 4),
     ));
     platform::call6(
@@ -212,7 +215,7 @@ pub unsafe fn fn_800630b0(this: usize) {
     while index < 0x20 {
         let mut part_name = crate::platform::GuestLocal::new( platform::call2(
             W92_ANIM_RESOLVE_80239E30,
-            (this + 0x3B0) as u32,
+            (this + DaSinkDokan::OFFSET_UNK_3B0) as u32,
             DOKAN_B_NAME_80309C60_F as u32,
         ));
         platform::call6(
@@ -233,7 +236,7 @@ pub unsafe fn fn_800630b0(this: usize) {
     // observed: cap model from table[0x80309C6C + mode * 4].
     let mut cap_name = crate::platform::GuestLocal::new( platform::call2(
         W92_ANIM_RESOLVE_80239E30,
-        (this + 0x3B0) as u32,
+        (this + DaSinkDokan::OFFSET_UNK_3B0) as u32,
         platform::read_u32(DOKAN_CAP_TABLE_80309C6C_F + mode * 4),
     ));
     platform::call6(
@@ -291,7 +294,7 @@ pub unsafe fn fn_800630b0(this: usize) {
 /// comes from that callee's body (`+0x0B` flag plus the recursive `+0x14`
 /// walk), not from this call site.
 pub unsafe fn fn_80063200(this: usize) -> u32 {
-    if platform::read_f32(this + 0x648) == 0.0 || w211a_class_slot(this, 0xD4) != 0 {
+    if DaSinkDokan::at(this).unk_648() == 0.0 || w211a_class_slot(this, 0xD4) != 0 {
         fn_800636e0(this);
         platform::call1(FN_80162510_B, this as u32);
     } else {
@@ -365,7 +368,7 @@ pub unsafe fn fn_80063200(this: usize) -> u32 {
 /// because `length = 16.0 * count` matches `+0x644` and the 32-part loop bound,
 /// and the model role names come from wave 210 lane F.
 pub unsafe fn fn_80063270(this: usize) -> u32 {
-    let params = platform::read_u32(this + 4);
+    let params = platform::read_u32(this + FBase::OFFSET_PARAMS);
     let count = ((params >> 16) & 0xFF) as i32;
     let length = 16.0f32 * count as f32;
 
@@ -388,7 +391,7 @@ pub unsafe fn fn_80063270(this: usize) -> u32 {
         pivot_x + cos * (first - half),
         pivot_y + sin * (first - half),
         z,
-        platform::read_u16(this + 0x650),
+        DaSinkDokan::at(this).unk_650(),
     );
 
     // 2. parts: `offset = length - 24.0 - 16.0*i`, `i < count - 2` (signed).
@@ -411,7 +414,7 @@ pub unsafe fn fn_80063270(this: usize) -> u32 {
     }
 
     // 3. cap: `offset = table[mode]`.
-    let mode = platform::read_u32(this + 0x640) as usize;
+    let mode = DaSinkDokan::at(this).unk_640() as usize;
     let cap_offset = platform::read_f32(W211A_CAP_OFFSET_TABLE_802EF318_A + mode * 4);
     w211a_bind_part(
         this,
@@ -419,7 +422,7 @@ pub unsafe fn fn_80063270(this: usize) -> u32 {
         pivot_x + cos * (cap_offset - half),
         pivot_y + sin * (cap_offset - half),
         z,
-        platform::read_u16(this + 0x652),
+        DaSinkDokan::at(this).unk_652(),
     );
 
     1
@@ -457,7 +460,7 @@ pub unsafe fn fn_80063270(this: usize) -> u32 {
 /// high - the three compares and three `lwz r12,0x60(r3)` /
 /// `lwz r12,slot(r12)` / `bcctr` sequences are literal.
 pub unsafe fn fn_800636e0(this: usize) {
-    match platform::read_u32(this + 0x640) {
+    match DaSinkDokan::at(this).unk_640() {
         0 => {
             w211a_class_slot(this, 0xEC);
         }

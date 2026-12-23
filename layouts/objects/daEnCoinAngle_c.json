@@ -1,0 +1,128 @@
+{
+  "name": "daEnCoinAngle_c",
+  "base": "dEn_c",
+  "size": 2808,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1680,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_690"
+    },
+    {
+      "offset": 1688,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_698"
+    },
+    {
+      "offset": 1696,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_6a0"
+    },
+    {
+      "offset": 1768,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6e8"
+    },
+    {
+      "offset": 1772,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6ec"
+    },
+    {
+      "offset": 1776,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6f0"
+    },
+    {
+      "offset": 1808,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_710"
+    },
+    {
+      "offset": 1856,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_740"
+    },
+    {
+      "offset": 1864,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_748"
+    },
+    {
+      "offset": 2756,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_ac4"
+    },
+    {
+      "offset": 2764,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_acc"
+    },
+    {
+      "offset": 2768,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_ad0"
+    },
+    {
+      "offset": 2776,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_ad8"
+    },
+    {
+      "offset": 2782,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_ade"
+    },
+    {
+      "offset": 2784,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_ae0"
+    },
+    {
+      "offset": 2788,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_ae4"
+    },
+    {
+      "offset": 2792,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_ae8"
+    },
+    {
+      "offset": 2800,
+      "size": 2,
+      "type": "i16",
+      "name": "unk_af0"
+    },
+    {
+      "offset": 2802,
+      "size": 2,
+      "type": "i16",
+      "name": "unk_af2"
+    },
+    {
+      "offset": 2804,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_af4"
+    }
+  ]
+}

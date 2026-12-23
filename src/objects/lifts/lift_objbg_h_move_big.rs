@@ -6,6 +6,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
+use crate::game::layouts::{DaLiftObjbgHMoveBig};
 
 
 /// Allocates the second unnamed `0x9B38`-byte manager (the twin of
@@ -38,8 +40,8 @@ pub unsafe fn fn_806cd210() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x9B38) as usize;
     if object != 0 {
         abi_call1!(0x8006_6FC0, object);
-        platform::write_u8(object + 0x3D0, 0);
-        platform::write_u32(object + 0x60, crate::platform::rel(0x807F_A1A8));
+        DaLiftObjbgHMoveBig::at(object).set_unk_3d0(0);
+        platform::write_u32(object + DBase::OFFSET_VPTR, crate::platform::rel(0x807F_A1A8));
         abi_call1!(0x8006_9020, object + 0x3D4);
         abi_call5!(
             0x802D_C9A0,
@@ -49,7 +51,7 @@ pub unsafe fn fn_806cd210() -> usize {
             0x60,
             0x100
         );
-        platform::write_u32(object + 0x63F0, 0);
+        DaLiftObjbgHMoveBig::at(object).set_unk_63f0(0);
         abi_call5!(
             0x802D_C9A0,
             object + 0x63F4,

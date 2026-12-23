@@ -1,0 +1,79 @@
+{
+  "name": "daCannonPipe_c",
+  "base": "",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 916,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_394"
+    },
+    {
+      "offset": 920,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_398"
+    },
+    {
+      "offset": 924,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_39c"
+    },
+    {
+      "offset": 928,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_3a0"
+    },
+    {
+      "offset": 932,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_3a4"
+    },
+    {
+      "offset": 1100,
+      "size": 2,
+      "type": "i16",
+      "name": "unk_44c"
+    },
+    {
+      "offset": 1102,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_44e"
+    },
+    {
+      "offset": 1888,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_760"
+    },
+    {
+      "offset": 1892,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_764"
+    },
+    {
+      "offset": 1893,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_765"
+    },
+    {
+      "offset": 1894,
+      "size": 1,
+      "type": "i8",
+      "name": "unk_766"
+    },
+    {
+      "offset": 1896,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_768"
+    }
+  ]
+}

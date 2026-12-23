@@ -1,0 +1,77 @@
+{
+  "name": "dWmDemoActor_c",
+  "base": "dWmActor_c",
+  "size": 388,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 172,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_ac"
+    },
+    {
+      "offset": 176,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_b0"
+    },
+    {
+      "offset": 180,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_b4"
+    },
+    {
+      "offset": 188,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_bc"
+    },
+    {
+      "offset": 258,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_102"
+    },
+    {
+      "offset": 313,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_139",
+      "note": "no base constructor writes it; many classes set it to 1; accessed by vtable 0x8031BF68 slots 22 to 25"
+    },
+    {
+      "offset": 316,
+      "size": 28,
+      "type": "mHeapAllocator_c",
+      "name": "heap_view",
+      "note": "constructed by 0x8016A740 in the constructor 0x800F5FD0"
+    },
+    {
+      "offset": 344,
+      "size": 12,
+      "type": "m3d::smdl_c",
+      "name": "model_smdl",
+      "note": "constructed by 0x8016A2F0 (m3d::smdl_c) in the constructor 0x800F5FD0"
+    },
+    {
+      "offset": 360,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_168"
+    },
+    {
+      "offset": 364,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_16c"
+    },
+    {
+      "offset": 368,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_170"
+    }
+  ]
+}

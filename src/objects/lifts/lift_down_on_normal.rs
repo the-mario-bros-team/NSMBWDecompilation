@@ -6,6 +6,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DActor, DActorState, DBaseActor, DaLiftDownOnNormal, FBase};
+use crate::game::layouts::{DaLiftDownOnNormalGroup, DaLiftDownOnNormalPart, DaLiftDownOnNormalThis};
 
 
 /// Allocates and constructs the `0x628`-byte lift actor.
@@ -23,9 +25,9 @@ use crate::game::bases::*;
 ///
 /// # Side effects
 /// Runs the base constructor `0x80066FC0`, installs vtable `0x807F9838`,
-/// builds the model accessor `+0x3DC`, the animation `+0x3F8`, two 3-entry
-/// arrays (`+0x3FC` with `0x40`-byte entries, `+0x4C8` with `0x2C`-byte
-/// entries), the transform pair `+0x54C`/`+0x598`, and the helper at `+0x5C4`.
+/// builds the heap allocator, clears the model handle, constructs two 3-entry
+/// arrays (`0x40`-byte models and `0x2C`-byte animation entries), one more
+/// model, an allocator at `+0x598` and a ride-roll controller at `+0x5C4`.
 ///
 /// # Safety
 /// The heap allocator and the main.dol constructors must be available.
@@ -37,18 +39,19 @@ pub unsafe fn fn_806c94a0() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x628) as usize;
     if object != 0 {
         abi_call1!(0x8006_6FC0, object);
-        platform::write_u32(object + 0x60, crate::platform::rel(0x807F_9838));
-        abi_call1!(0x8006_9020, object + 0x3DC);
-        platform::write_u32(object + 0x3F8, 0);
-        abi_call5!(0x802D_C9A0, object + 0x3FC, 0x8016_9CD0, 0x8016_9D20, 0x40, 3);
-        abi_call5!(0x802D_C9A0, object + 0x4C8, crate::platform::rel(0x806C_9590u32), 0x8016_6A70, 0x2C, 3);
-        abi_call1!(0x8016_9CD0, object + 0x54C);
-        platform::write_u32(object + 0x58C, 0x8032_95D8);
-        platform::write_u32(object + 0x590, 0);
-        platform::write_u32(object + 0x594, 0);
+        let lift = DaLiftDownOnNormal::at(object);
+        platform::write_u32(object + DaLiftDownOnNormal::OFFSET_VPTR, crate::platform::rel(0x807F_9838));
+        abi_call1!(0x8006_9020, lift.heap_allocator_addr());
+        lift.set_model_handle(0);
+        abi_call5!(0x802D_C9A0, lift.models_addr(), 0x8016_9CD0, 0x8016_9D20, 0x40, 3);
+        abi_call5!(0x802D_C9A0, lift.anim_entries_addr(), crate::platform::rel(0x806C_9590u32), 0x8016_6A70, 0x2C, 3);
+        abi_call1!(0x8016_9CD0, lift.model_54c_addr());
+        DaLiftDownOnNormal::at(object).set_unk_58c(0x8032_95D8);
+        DaLiftDownOnNormal::at(object).set_unk_590(0);
+        DaLiftDownOnNormal::at(object).set_unk_594(0);
         abi_call1!(0x8016_A5E0, object + 0x598);
-        platform::write_u32(object + 0x58C, 0x8032_9548);
-        platform::write_u32(object + 0x5B4, 0);
+        DaLiftDownOnNormal::at(object).set_unk_58c(0x8032_9548);
+        DaLiftDownOnNormal::at(object).set_unk_5b4(0);
         abi_call1!(0x800D_B130, object + 0x5C4);
     }
     object
@@ -78,10 +81,10 @@ pub unsafe fn fn_806c94a0() -> usize {
 /// high - every store and the single constructor call are explicit.
 pub unsafe fn fn_806c9590(part: usize) -> usize {
     platform::write_u32(part, 0x8032_95D8);
-    platform::write_u32(part + 4, 0);
-    platform::write_u32(part + 8, 0);
+    DaLiftDownOnNormalPart::at(part).set_unk_4(0);
+    DaLiftDownOnNormalPart::at(part).set_unk_8(0);
     abi_call1!(0x8016_A5E0, part + 0x0C);
-    platform::write_u32(part + 0x28, 0);
+    DaLiftDownOnNormalPart::at(part).set_unk_28(0);
     platform::write_u32(part, 0x8032_9548);
     part
 }
@@ -94,13 +97,13 @@ pub unsafe fn fn_806c9590(part: usize) -> usize {
 /// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
 ///
 /// # Arguments
-/// * `actor` - live lift actor; interface `+0x394`, model `+0x3F8`.
+/// * `actor` - live lift actor (state manager and model).
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Side effects
-/// Asks the interface `+0x394` for its view (`virtual +0x28`), tests the view
+/// Asks the state manager for its state view (`virtual +0x28`), tests the view
 /// for the panes at `0x8035404C` and `0x8035408C` (`virtual +0x14`), and writes
 /// `1.0`, `2.0` or `0.0` through `0x800C0210`.
 ///
@@ -111,18 +114,19 @@ pub unsafe fn fn_806c9590(part: usize) -> usize {
 /// high - the two compares and the three constants are explicit; the role of
 /// `0x800C0210` is `// unknown:`.
 pub unsafe fn fn_806c9690(actor: usize) {
-    let view = vmethod0(actor + 0x394, 0x28) as usize;
+    let state_mgr = DActorState::at(actor).state_mgr_addr() as usize;
+    let view = vmethod0(state_mgr, 0x28) as usize;
     let rate = if vmethod1(view, 0x14, 0x8035_404C) != 0 {
         1.0
     } else {
-        let view = vmethod0(actor + 0x394, 0x28) as usize;
+        let view = vmethod0(state_mgr, 0x28) as usize;
         if vmethod1(view, 0x14, 0x8035_408C) != 0 {
             2.0
         } else {
             0.0
         }
     };
-    call_f32_u32(0x800C_0210, rate, (actor + 0x3F8) as u32);
+    call_f32_u32(0x800C_0210, rate, (actor + DaLiftDownOnNormal::OFFSET_MODEL_HANDLE) as u32);
 }
 
 /// Tests whether a word is already present in a short array.
@@ -175,7 +179,7 @@ pub unsafe fn fn_806c9760(needle: usize, entries: usize, count: u32) -> u32 {
 /// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
 ///
 /// # Arguments
-/// * `actor` - live lift actor; model `+0x3F8`, matrix `+0x7C`.
+/// * `actor` - live lift actor (model and matrix).
 ///
 /// # Returns
 /// `1`.
@@ -198,9 +202,13 @@ pub unsafe fn fn_806c9b70(actor: usize) -> u32 {
         position[0],
         position[1],
         position[2],
-        (actor + 0x7C) as u32,
+        DBaseActor::at(actor).matrix_addr(),
     );
-    abi_call2!(0x800C_01A0, actor + 0x3F8, actor + 0x7C);
+    abi_call2!(
+        0x800C_01A0,
+        actor + DaLiftDownOnNormal::OFFSET_MODEL_HANDLE,
+        DBaseActor::at(actor).matrix_addr()
+    );
     1
 }
 
@@ -217,7 +225,7 @@ pub unsafe fn fn_806c9b70(actor: usize) -> u32 {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806c9940_FUN_806c9940.c`
 ///
 /// # Arguments
-/// * `this` - owner of the list head at `+0x5D4`.
+/// * `this` - the lift that owns the element list.
 ///
 /// # Returns
 /// The accumulator after the last element.
@@ -235,12 +243,14 @@ pub unsafe fn fn_806c9b70(actor: usize) -> u32 {
 /// accumulator's meaning is inferred.
 pub unsafe fn fn_806c9940(this: usize) -> u32 {
     let mut result = 0u32;
-    let mut node = platform::read_u32(this + 0x5D4) as usize;
+    let mut node = DaLiftDownOnNormal::at(this).element_list() as usize;
+    // observed: one 76-byte stack record at `r1+8` for every element, so the
+    // ids collected from earlier elements are still there for the next one.
+    let mut buffer = crate::platform::GuestLocal::new([0u8; 76]);
     while node != 0 {
         let element = platform::read_u32(node + 4) as usize;
-        let state = platform::read_u8(element + 0x38C);
+        let state = DActor::at(element).kind();
         if state != 1 || abi_call1!(0x8013_AAA0, element) == 0 {
-            let mut buffer = crate::platform::GuestLocal::new( [0u8; 76]); // observed: 76-byte stack record
             result = abi_call3!(
                 crate::platform::rel(0x806C_97D0),
                 element,
@@ -293,39 +303,39 @@ pub unsafe fn fn_806c97d0(this: usize, entries: usize, count: u32) -> u32 {
 
     let mut count = count;
     let mut group = 0usize;
-    match platform::read_u16(this + 8) {
+    match FBase::at(this).profile_name() {
         0x19B => group = this + 0x460,
         0x1A1 => group = this + 0x4CC,
         _ => {}
     }
 
     if group != 0 {
-        let needle = platform::read_u32(this);
+        let needle = FBase::at(this).id();
         if fn_806c9760(needle as usize, entries, count) == 0 {
             platform::write_u32(entries + count as usize * 4, needle);
             count += 1;
 
-            let mut node = platform::read_u32(group + 0xC) as usize;
+            let mut node = DaLiftDownOnNormalGroup::at(group as usize).unk_c() as usize;
             while node != 0 {
                 count = crate::platform::in_frame(crate::platform::rel(0x806C_97D0u32), || fn_806c97d0(platform::read_u32(node + 4) as usize, entries, count));
                 node = platform::read_u32(node + 0x6C) as usize;
             }
         }
-    } else if platform::read_u8(this + 0x38C) == 1 {
+    } else if DActor::at(this).kind() == 1 {
         // observed: `lbz`/`extsb` then an unsigned `< 4` test on the name byte.
         let name = actor_method0(this, 0x6C) as usize;
         if platform::read_u8(name) < 4 {
-            let needle = platform::read_u32(this);
+            let needle = FBase::at(this).id();
             if fn_806c9760(needle as usize, entries, count) == 0 {
                 platform::write_u32(entries + count as usize * 4, needle);
                 count += 1;
                 let child =
-                    abi_call1!(0x8016_2D00, platform::read_u32(this + 0x2A78)) as usize;
+                    abi_call1!(0x8016_2D00, DaLiftDownOnNormalThis::at(this).unk_2a78()) as usize;
                 count = crate::platform::in_frame(crate::platform::rel(0x806C_97D0u32), || fn_806c97d0(child, entries, count));
             }
         }
-    } else if platform::read_u8(this + 0x38C) == 3 {
-        let needle = platform::read_u32(this);
+    } else if DActor::at(this).kind() == 3 {
+        let needle = FBase::at(this).id();
         if fn_806c9760(needle as usize, entries, count) == 0 {
             platform::write_u32(entries + count as usize * 4, needle);
             count += 1;
@@ -337,9 +347,10 @@ pub unsafe fn fn_806c97d0(this: usize, entries: usize, count: u32) -> u32 {
 
 /// Builds a model matrix from three floats under a mutex guard.
 ///
-/// Takes the spin-lock at `+0x3DC` with `0x800690C0`, composes the matrix at
-/// `+0x3F8` from the three incoming floats with `0x800C0010`, then releases the
-/// lock with `0x800690E0`.
+/// Opens a frame heap on the lift's heap allocator
+/// (`dHeapAllocator_c::createFrmHeap`, `0x800690C0`), hands the three floats
+/// and the model handle to `0x800C0010`, then trims the heap
+/// (`adjustFrmHeap`, `0x800690E0`).
 ///
 /// # Original
 /// - Ghidra: `FUN_806c9600` at 0x806C9600 (136 bytes)
@@ -347,27 +358,27 @@ pub unsafe fn fn_806c97d0(this: usize, entries: usize, count: u32) -> u32 {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806c9600_FUN_806c9600.c`
 ///
 /// # Arguments
-/// * `this` - object; lock word `+0x3DC`, matrix `+0x3F8`.
+/// * `this` - the lift.
 /// * `x`, `y`, `z` - the three floats passed through `f1`-`f3`.
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Side effects
-/// Locks/unlocks `+0x3DC` and overwrites the matrix at `+0x3F8`.
+/// Allocates from the heap allocator; `0x800C0010` writes the model handle.
 ///
 /// # Safety
-/// `this` must be live and the lock object initialised.
+/// `this` must be live and its heap allocator constructed.
 ///
 /// # Confidence
-/// medium - the lock/call/unlock order, the two destination offsets and the
-/// `f1`-`f3` pass-through are literal; the lock helper's contract is
-/// `// unknown:` (it only matches the established `0x800690C0`/`0x800690E0`
-/// pairing used by [`fn_806f9e20`]).
+/// medium - the call order, the two destination offsets and the `f1`-`f3`
+/// pass-through are literal; what `0x800C0010` does with them is
+/// `// unknown:`.
 pub unsafe fn fn_806c9600(this: usize, x: f32, y: f32, z: f32) {
+    let lift = DaLiftDownOnNormal::at(this);
     abi_call5!(
         0x8006_90C0,
-        this + 0x3DC,
+        lift.heap_allocator_addr(),
         0xFFFF_FFFF,
         platform::read_u32(0x8037_7C48),
         0,
@@ -378,8 +389,8 @@ pub unsafe fn fn_806c9600(this: usize, x: f32, y: f32, z: f32) {
         x,
         y,
         z,
-        (this + 0x3F8) as u32,
-        (this + 0x3DC) as u32,
+        (this + DaLiftDownOnNormal::OFFSET_MODEL_HANDLE) as u32,
+        lift.heap_allocator_addr(),
     );
-    abi_call1!(0x8006_90E0, this + 0x3DC);
+    abi_call1!(0x8006_90E0, lift.heap_allocator_addr());
 }

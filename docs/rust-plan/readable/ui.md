@@ -1,0 +1,96 @@
+# Readable Rust: UI, menus, HUD, scenes and save data (`ui`)
+
+State after the fourth batch. Layouts are in `layouts/ui/`, suggested names in
+`docs/rust-plan/renames/ui.tsv`. Everything here is type-checked only; the gate
+and the game have not been run.
+
+**Not done.** `src/ui/` is untouched, and `src/menus/` and `src/scenes/` still
+have raw accesses through pointers to other objects.
+
+## Done
+
+- `src/game_data/`: every class.
+- `src/scenes/`, `src/game/boot_scene.rs`, `src/game/scene.rs`: the scene
+  objects' own fields and accesses through the singletons.
+- `src/hud/`: every class.
+- `src/menus/`: every file's own object fields, and pane visibility and global
+  position.
+- Every function in these folders has a doc comment (most are still the long
+  ones, not one sentence).
+
+Most fields are still `unk_<offset>`.
+
+## Rename table
+
+One row for each function that `docs/rust-plan/phase1-name-table.tsv` names.
+1,379 functions in these folders have no entry there; the raw symbol maps have
+not been matched against them.
+
+## Views shared with other systems
+
+Fields were added to views other folders own, rather than defining a second one:
+
+- `layouts/engine/lytPane.json`: `translate` (+0x2C), `scale` (+0x44), the
+  global matrix (+0x84..+0xB0).
+- `layouts/engine/dfukidashiInfo_c.json`: the object's own fields. The fields it
+  already had (+0x368 and up, used by `framework/game_com.rs`) are past the end
+  of the 0x23C-byte object, so that caller views it from a different base.
+- `layouts/actor/dWarningManager_c.json`, `dLogoScreen_c.json`,
+  `dSelectCursor_c.json`: the words the menu functions use.
+
+`dInfo_c` now has +0x3D0, +0x3D4, +0x3DA (`lyt_text_box.rs`) and signed +0x3E4,
++0x3E8 (`game_com.rs`); those callers still use raw offsets.
+
+`sFStateMgr_c` is left as bytes here (`state_mgr`); the stage system has a view
+for it that can replace these.
+
+## Raw accesses left
+
+Counted outside comments, excluding array elements addressed through a view.
+"Global" is a fixed address (not an object). "Pointer" is through a pointer:
+vtable slots, constructor vtable words, tables, stack locals, file data, and
+objects still to be typed.
+
+| Folder | Global | Pointer |
+|---|---|---|
+| `src/game_data/` | 77 | 180 |
+| `src/scenes/` | 462 | 200 |
+| `src/game/` (boot_scene, scene) | 11 | 20 |
+| `src/hud/` | 202 | 215 |
+| `src/menus/` | 470 | 1459 |
+| `src/ui/` | 910 | 4978 |
+
+Known gaps with no view yet: the scissor words inside `LytBase_c`
+(+0x90..+0xA0), the point-result and player records, and remote-control state.
+
+## Next
+
+1. `src/ui/` (1,267 functions, four files).
+2. `src/menus/`: records and objects reached through other objects.
+3. `src/scenes/`: goto/area records, state managers at `+0xB0`, vtable calls.
+
+## Tools
+
+In the shared scratch folder, `readable/ui/`:
+
+- `typify_ui.js <spec>`: receiver fields from a per-class spec (`extend: true`
+  adds to another folder's view). A view name must not be a Rust keyword.
+- `typify_locals.js <spec>`: accesses through a pointer named by its source.
+- `name_offsets.js <spec...>`: constructor and call offsets as `OFFSET_` names.
+- `panes.js`, `mod_imports.js`, `deparen.js`: pane fields, imports for files
+  with modules, redundant parentheses.
+- `gen_hud.js`, `gen_menu_specs.js`, `gen_menu2.js`, `gen_renames.js`, and the
+  specs under `spec/`.
+
+Run `node tools/gen-layout-views.mjs` after any of the typing tools.
+
+## Open questions
+
+- `dInfo_c::startGame` (`0x800BB780`) reads and stores record fields one at a
+  time where the original reads them first; only differs on overlap.
+- `dReset` `ExecProcPre` (`0x801083D0`) calls `0x801AC6E0` directly; the
+  original goes through the branch at `0x80108CF0`.
+- `dScStage_c`: the method at `0x807B7740` (stores 0 at `+0x1214`) has no Rust
+  body in `sc_stage.rs`.
+- `dScWorld9DeMo_c`: `+0x11C`/`+0x120` may sit inside the sub-object at `+0xD4`.
+- Several float fields of the scene objects are copied as integer bit patterns.

@@ -1,0 +1,19 @@
+{
+  "name": "daCageBlock_c",
+  "base": "",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1032,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_408"
+    },
+    {
+      "offset": 1048,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_418"
+    }
+  ]
+}

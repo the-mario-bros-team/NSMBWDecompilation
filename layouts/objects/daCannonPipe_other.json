@@ -1,0 +1,12 @@
+{
+  "name": "daCannonPipe_other",
+  "fields": [
+    {
+      "offset": 4240,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_1090"
+    }
+  ],
+  "note": "Record reached through a pointer in src/objects/pipes/cannon_pipe.rs."
+}

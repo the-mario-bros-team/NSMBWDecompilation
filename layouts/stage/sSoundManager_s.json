@@ -1,0 +1,21 @@
+{
+  "name": "sSoundManager_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 16,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_10",
+      "evidence": "accessed as u32 in bg.rs"
+    },
+    {
+      "offset": 128,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_80",
+      "evidence": "accessed as i32 in wipe_circle.rs"
+    }
+  ]
+}

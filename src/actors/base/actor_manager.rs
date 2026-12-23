@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActor, DActorMng, DBaseActor, DaPlBase, FBase};
 use crate::game::player::*;
 
 
@@ -20,6 +21,7 @@ use crate::game::player::*;
 ///
 /// # Original
 /// - Ghidra: `FUN_800663e0` at `0x800663E0` (64 bytes)
+/// - Symbol: `dActorMng_c::FloorEntryInfo::__dt()`
 /// - Evidence: `work/ghidra/main-gb/export/800663e0_FUN_800663e0.c`
 /// - observed: `blr` at `0x8006641C`, so the 64-byte size is the real extent.
 ///
@@ -64,6 +66,7 @@ pub unsafe fn fn_800663e0(object: u32, count: i32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80066420` at `0x80066420` (112 bytes)
+/// - Symbol: `dActorMng_c::__dt()`
 /// - Evidence: `work/ghidra/main-gb/export/80066420_FUN_80066420.c`
 /// - observed: `blr` at `0x8006648C`, so the 112-byte size is the real extent.
 /// - observed: `stw r0,-0x5940(r13)` at `0x8006644C` is `0x80429D40`, the
@@ -118,6 +121,7 @@ pub unsafe fn fn_80066420(this: u32, count: i32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80066490` at `0x80066490` (96 bytes)
+/// - Symbol: `dActorMng_c::ActorInfoAllClear()`
 /// - Evidence: `work/ghidra/main-gb/export/80066490_FUN_80066490.c`
 /// - observed: `blr` at `0x800664EC`, so the 96-byte size is the real extent.
 /// - observed: `lfs r0,r2-0x74EC` resolves to `0x8042BB94` = `-8000.0f` with
@@ -140,15 +144,15 @@ pub unsafe fn fn_80066420(this: u32, count: i32) -> u32 {
 /// and their role is only known as "part of the reset sequence".
 pub unsafe fn fn_80066490(this: usize) {
     let sentinel = platform::read_f32(INIT_8042BB94_F);
-    platform::write_u32(this + 0x18, 0);
-    platform::write_u32(this + 0x1C, 0);
-    write_f32(this + 0x44, sentinel);
-    platform::write_u32(this + 0x30, 0);
-    platform::write_u32(this + 0x20, 0);
-    platform::write_u32(this + 0x3C, 0);
-    platform::write_u32(this + 0x38, 0);
-    platform::write_u32(this + 0x14, 0);
-    platform::write_u32(this + 0x28, 0);
+    DActorMng::at(this).set_unk_18(0);
+    DActorMng::at(this).set_unk_1c(0);
+    DActorMng::at(this).set_unk_44(sentinel);
+    DActorMng::at(this).set_unk_30(0);
+    DActorMng::at(this).set_unk_20(0);
+    DActorMng::at(this).set_unk_3c(0);
+    DActorMng::at(this).set_unk_38(0);
+    DActorMng::at(this).set_unk_14(0);
+    DActorMng::at(this).set_unk_28(0);
     platform::call1(FN_80066820_F, this as u32);
     platform::call1(FN_800DBE30_F, this as u32);
 }
@@ -169,6 +173,7 @@ pub unsafe fn fn_80066490(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_800664f0` at `0x800664F0` (80 bytes)
+/// - Symbol: `dActorMng_c::getEnvLightNo()`
 /// - Evidence: `work/ghidra/main-gb/export/800664f0_FUN_800664f0.c`
 /// - observed: `blr` at `0x8006653C`, so the 80-byte size is the real extent.
 ///
@@ -211,6 +216,7 @@ pub unsafe fn fn_800664f0() -> u16 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80066540` at `0x80066540` (44 bytes)
+/// - Symbol: `dActorMng_c::envAllWaterCheck()`
 /// - Evidence: `work/ghidra/main-gb/export/80066540_FUN_80066540.c`
 /// - observed: `blr` at `0x80066568`, so the 44-byte size is the real extent.
 ///
@@ -243,6 +249,7 @@ pub unsafe fn fn_80066540() -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80066570` at `0x80066570` (44 bytes)
+/// - Symbol: `dActorMng_c::envObakeCheck()`
 /// - Evidence: `work/ghidra/main-gb/export/80066570_FUN_80066570.c`
 /// - observed: `blr` at `0x80066598`, so the 44-byte size is the real extent.
 ///
@@ -283,6 +290,7 @@ pub unsafe fn fn_80066570() -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_800665d0` at `0x800665D0` (84 bytes)
+/// - Symbol: `dActorMng_c::getObjBgZpos(unsigned char)`
 /// - Evidence: `work/ghidra/main-gb/export/800665d0_FUN_800665d0.c`
 /// - observed: `blr` at `0x80066620`, so the 84-byte size is the real extent.
 /// - observed: `0x8042BB98` = `400.0f`, `0x8042BB9C` = `-3100.0f`,
@@ -341,6 +349,7 @@ pub unsafe fn fn_800665d0(source: usize, mode: u32) -> f32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80066630` at `0x80066630` (272 bytes)
+/// - Symbol: `dActorMng_c::createUpCoin(const mVec3_c&, unsigned char, unsigned char, unsigned char)`
 /// - Evidence: `work/ghidra/main-gb/export/80066630_FUN_80066630.c`
 /// - observed: `blr` at `0x8006673C`, and the next entry starts at `0x80066740`,
 ///   so the real extent is 272 bytes. The older
@@ -407,12 +416,12 @@ pub unsafe fn fn_80066630(owner: u32, pos: usize, selector: u32, count: i32, kin
             kind,
         ) as usize;
         if spawned != 0 {
-            block[0] = read_f32(spawned + 0xAC) - step;
-            block[1] = read_f32(spawned + 0xB0);
-            block[2] = read_f32(spawned + 0xB4);
-            write_f32(spawned + 0xAC, block[0]);
-            write_f32(spawned + 0xB0, block[1]);
-            write_f32(spawned + 0xB4, block[2]);
+            block[0] = DBaseActor::at(spawned).pos().x() - step;
+            block[1] = DBaseActor::at(spawned).pos().y();
+            block[2] = DBaseActor::at(spawned).pos().z();
+            DBaseActor::at(spawned).pos().set_x(block[0]);
+            DBaseActor::at(spawned).pos().set_y(block[1]);
+            DBaseActor::at(spawned).pos().set_z(block[2]);
         }
         // observed 0x80066704: `cntlzw` + `rlwinm r31,r0,27,24,31`, which keeps
         // the selector alive for the first iteration only.
@@ -434,6 +443,7 @@ pub unsafe fn fn_80066630(owner: u32, pos: usize, selector: u32, count: i32, kin
 ///
 /// # Original
 /// - Ghidra: `FUN_80066740` at `0x80066740` (108 bytes)
+/// - Symbol: `dActorMng_c::createJumpCoin(const mVec3_c&, unsigned char, unsigned char)`
 /// - Evidence: `work/ghidra/main-gb/export/80066740_FUN_80066740.c`
 /// - observed: save stub at `0x802DCD74`, the `blr` at `0x800667A8`;
 ///   108 bytes exact.
@@ -476,6 +486,7 @@ pub unsafe fn fn_80066740(_unused: u32, owner: u32, count: i32, tag: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_800667B0` at `0x800667B0` (108 bytes)
+/// - Symbol: `dActorMng_c::createBlockDownCoin(const mVec3_c&, unsigned char, unsigned char)`
 /// - Evidence: `work/ghidra/main-gb/export/800667b0_FUN_800667b0.c`
 /// - observed: save stub at `0x802DCD74`, the `blr` at `0x80066818`;
 ///   108 bytes exact.
@@ -518,6 +529,7 @@ pub unsafe fn fn_800667b0(_unused: u32, owner: u32, count: i32, tag: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80066820` at `0x80066820` (56 bytes)
+/// - Symbol: `dActorMng_c::floorEntryBufferAllClear()`
 /// - Evidence: `work/ghidra/main-gb/export/80066820_FUN_80066820.c`
 /// - observed: no prologue at all, the `blr` at `0x80066854`; 56 bytes exact.
 ///
@@ -538,7 +550,7 @@ pub unsafe fn fn_800667b0(_unused: u32, owner: u32, count: i32, tag: u32) {
 /// cleared float is `0x8042BBB8` (`0.0f`), not the `-8000.0f` sentinel at
 /// `0x8042BB94` that the sibling `0x80066C60` uses.
 pub unsafe fn fn_80066820(object: usize) {
-    platform::write_u32(object + 0x10, 0);
+    DActorMng::at(object).set_unk_10(0);
     let fill = read_f32(F32_ZERO_8042BBB8_A);
     let mut cursor = object + 0x48;
     while cursor < object + 0x248 {
@@ -565,6 +577,7 @@ pub unsafe fn fn_80066820(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_800668F0` at `0x800668F0` (188 bytes)
+/// - Symbol: `dActorMng_c::floorEntryBufferCheck(mVec2_c*)`
 /// - Evidence: `work/ghidra/main-gb/export/800668f0_FUN_800668f0.c`
 /// - observed: prologue through the three `stw` saves, the `blr` at
 ///   `0x800669A8`; 188 bytes exact.
@@ -635,6 +648,7 @@ pub unsafe fn fn_800668f0(mut record: usize, point: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80066A40` at `0x80066A40` (540 bytes)
+/// - Symbol: `dActorMng_c::allEnemyDeath(int)`
 /// - Evidence: `work/ghidra/main-gb/export/80066a40_FUN_80066a40.c`
 /// - observed: save stub at `0x802DCD68`, epilogue at `0x802DCDB4`, the `blr`
 ///   at `0x80066C58`; 540 bytes exact.
@@ -678,31 +692,31 @@ pub unsafe fn fn_80066a40(arg1: u32, mode: u32) -> u32 {
         }
         cursor = object as u32;
 
-        let flags = platform::read_u32(object + 0x120);
+        let flags = DBaseActor::at(object).flags_120();
         if flags & 0x10 == 0 && flags & 0x20 == 0 {
             continue;
         }
 
-        let id = platform::read_u16(object + 0x08);
+        let id = FBase::at(object).profile_name();
         if mode == 2 || id != 0x1F1 {
             call_actor_slot(object, 0xB0, 0);
             platform::call1(FN_80162510_B, object as u32);
         }
 
         let mut eligible = false;
-        if platform::read_u8(object + 0x38C) == 3 {
+        if DActor::at(object).kind() == 3 {
             let blocked = platform::read_u8(object + 0x432) != 0
-                || platform::read_u8(object + 0x390) != 0;
+                || platform::read_u8(object + DActor::OFFSET_UNK_390) != 0;
             if !blocked {
                 eligible = true;
             }
-        } else if platform::read_u8(object + 0x390) == 0 {
+        } else if platform::read_u8(object + DActor::OFFSET_UNK_390) == 0 {
             eligible = true;
         }
 
         // observed: the flag word is re-loaded here (`lwz r0,0x120(r28)` at
         // `0x80066B34`), after the retire calls above.
-        if platform::read_u32(object + 0x120) & 0x20 != 0 {
+        if DBaseActor::at(object).flags_120() & 0x20 != 0 {
             eligible = false;
         }
         if fn_800669b0(arg1, object) != 0 {
@@ -784,6 +798,7 @@ pub unsafe fn fn_80066a40(arg1: u32, mode: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80066C60` at `0x80066C60` (572 bytes)
+/// - Symbol: `dActorMng_c::soroban_playercheck()`
 /// - Evidence: `work/ghidra/main-gb/export/80066c60_FUN_80066c60.c`
 /// - observed: save stub at `0x802DCD70`, epilogue at `0x802DCDBC`, the `blr`
 ///   at `0x80066E98`; 572 bytes exact.
@@ -818,8 +833,8 @@ pub unsafe fn fn_80066c60(manager: usize) {
     let masked = inverted & occupied as i32;
 
     if half.wrapping_sub(masked) < 0 {
-        if read_i8(manager + 0x0D) != 0 {
-            let current = fn_8005f900(read_i8(manager + 0x0E) as usize) as usize;
+        if (DActorMng::at(manager).unk_d()) as i8 != 0 {
+            let current = fn_8005f900((DActorMng::at(manager).unk_e()) as i8 as usize) as usize;
             let mut dropped = current == 0;
             if current != 0 {
                 if fn_80056cf0(current, 4) != 0 {
@@ -856,21 +871,21 @@ pub unsafe fn fn_80066c60(manager: usize) {
                         platform::write_u8(record + 0x0F, 1);
                     }
                     let player = fn_8005f900(chosen as usize) as usize;
-                    let delay = (platform::read_u32(player + 0x14D4) as u8).wrapping_add(1);
-                    platform::write_u8(manager + 0x0D, delay);
+                    let delay = (DaPlBase::at(player).unk_14d4() as u8).wrapping_add(1);
+                    DActorMng::at(manager).set_unk_d(delay);
                     platform::write_u8(record + 0x0E, chosen as u8);
-                    platform::write_u32(manager + 0x34, 3);
-                    platform::write_u8(manager + 0x40, chosen as u8);
+                    DActorMng::at(manager).set_unk_34(3);
+                    DActorMng::at(manager).set_unk_40(chosen as u8);
                 }
             }
         }
 
-        let remaining = platform::read_u32(manager + 0x34);
+        let remaining = DActorMng::at(manager).unk_34();
         if remaining != 0 {
-            platform::write_u32(manager + 0x34, remaining - 1);
+            DActorMng::at(manager).set_unk_34(remaining - 1);
         }
 
-        if platform::read_u32(manager + 0x34) == 1 {
+        if DActorMng::at(manager).unk_34() == 1 {
             let scene = platform::read_u32(W22_SCENE_80429E00) as usize;
             let mut corner = crate::platform::GuestLocal::new( [0f32; 3]);
             corner[0] = read_f32(scene + 0x48);
@@ -879,7 +894,7 @@ pub unsafe fn fn_80066c60(manager: usize) {
 
             let mask = platform::call1(
                 W210_SLOT_MASK_80069530_A,
-                read_i8(manager + 0x40) as i32 as u32,
+                (DActorMng::at(manager).unk_40()) as i8 as i32 as u32,
             );
             let mut first = crate::platform::GuestLocal::new( [0f32; 3]);
             platform::call2(
@@ -897,7 +912,7 @@ pub unsafe fn fn_80066c60(manager: usize) {
 
             let mask_b = platform::call1(
                 W210_SLOT_MASK_80069530_A,
-                read_i8(manager + 0x40) as i32 as u32,
+                (DActorMng::at(manager).unk_40()) as i8 as i32 as u32,
             );
             let mut second = crate::platform::GuestLocal::new( [0f32; 3]);
             platform::call2(
@@ -933,6 +948,7 @@ pub unsafe fn fn_80066c60(manager: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80066EA0` at `0x80066EA0` (32 bytes)
+/// - Symbol: `dActorMng_c::soroban_fuki_execute()`
 /// - Evidence: `work/ghidra/main-gb/export/80066ea0_FUN_80066ea0.c`
 ///
 /// # Arguments
@@ -955,10 +971,10 @@ pub unsafe fn fn_80066c60(manager: usize) {
 /// sentinel and the tail branch were all verified in
 /// `0x80066EA0..0x80066EBC`.
 pub unsafe fn fn_80066ea0(this: usize) {
-    let slot: u32 = if platform::read_u8(this + 0x0D) == 0 {
+    let slot: u32 = if DActorMng::at(this).unk_d() == 0 {
         0xFFFF_FFFF
     } else {
-        read_i8(this + 0x0E) as i32 as u32
+        (DActorMng::at(this).unk_e()) as i8 as i32 as u32
     };
     platform::call2(FN_800DBE80_B, this as u32, slot);
 }
@@ -981,6 +997,7 @@ pub unsafe fn fn_80066ea0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80066EC0` at `0x80066EC0` (176 bytes)
+/// - Symbol: `dActorMng_c::finalUpdate()`
 /// - Evidence: `work/ghidra/main-gb/export/80066ec0_FUN_80066ec0.c`
 ///
 /// # Arguments
@@ -1010,8 +1027,8 @@ pub unsafe fn fn_80066ec0() {
         if object == 0 {
             break;
         }
-        if platform::read_u8(object + 0x0B) == 0 {
-            let vtable = platform::read_u32(object + 0x60) as usize;
+        if platform::read_u8(object as usize + FBase::OFFSET_DELETE_REQUEST) == 0 {
+            let vtable = platform::read_u32(object as usize + DActor::OFFSET_VPTR) as usize;
             let destroy = platform::read_u32(vtable + 0x5C) as usize;
             platform::call1(destroy, object as u32);
         }
@@ -1023,10 +1040,10 @@ pub unsafe fn fn_80066ec0() {
         if object == 0 {
             break;
         }
-        if platform::read_u16(object + 0x08) != 0x019B
-            && platform::read_u8(object + 0x0B) == 0
+        if FBase::at(object as usize).profile_name() != 0x019B
+            && platform::read_u8(object as usize + FBase::OFFSET_DELETE_REQUEST) == 0
         {
-            let vtable = platform::read_u32(object + 0x60) as usize;
+            let vtable = platform::read_u32(object as usize + DActor::OFFSET_VPTR) as usize;
             let destroy = platform::read_u32(vtable + 0x5C) as usize;
             platform::call1(destroy, object as u32);
         }
@@ -1045,6 +1062,7 @@ pub unsafe fn fn_80066ec0() {
 ///
 /// # Original
 /// - Ghidra: `FUN_80066F70` at `0x80066F70` (52 bytes)
+/// - Symbol: `dActorMng_c::execute()`
 /// - Evidence: `work/ghidra/main-gb/export/80066f70_FUN_80066f70.c`
 ///
 /// # Arguments

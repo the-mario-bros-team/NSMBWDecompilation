@@ -6,6 +6,8 @@
 #![allow(unused_imports)]
 
 use crate::game::player::*;
+use crate::game::layouts::{DaMovePipe};
+use crate::game::layouts::{DaMovePipeCursor};
 
 
 // ---------------------------------------------------------------------------
@@ -113,15 +115,15 @@ pub unsafe fn fn_80044460(this: usize) {
     let mut first = crate::platform::GuestLocal::new( [0u8; 4]);
     let mut second = crate::platform::GuestLocal::new( [0u8; 4]);
     platform::call1(W92_ID_FIRST_8010A2C0, first.as_mut_ptr() as u32);
-    platform::write_u8(this + 0x3F0, first[0]);
-    platform::write_u8(this + 0x3F1, first[1]);
-    platform::write_u8(this + 0x3F2, first[2]);
-    platform::write_u8(this + 0x3F3, first[3]);
+    DaMovePipe::at(this).set_unk_3f0(first[0]);
+    DaMovePipe::at(this).set_unk_3f1(first[1]);
+    DaMovePipe::at(this).set_unk_3f2(first[2]);
+    DaMovePipe::at(this).set_unk_3f3(first[3]);
     platform::call1(W92_ID_SECOND_8010A350, second.as_mut_ptr() as u32);
-    platform::write_u8(this + 0x3F4, second[0]);
-    platform::write_u8(this + 0x3F5, second[1]);
-    platform::write_u8(this + 0x3F6, second[2]);
-    platform::write_u8(this + 0x3F7, second[3]);
+    DaMovePipe::at(this).set_unk_3f4(second[0]);
+    DaMovePipe::at(this).set_unk_3f5(second[1]);
+    DaMovePipe::at(this).set_unk_3f6(second[2]);
+    DaMovePipe::at(this).set_unk_3f7(second[3]);
 
     platform::call1(W92_SCENE_CLOSE_8016A9B0, (this + 0x3A8) as u32);
 }
@@ -174,27 +176,27 @@ pub unsafe fn fn_80044460(this: usize) {
 /// the radius global's role is inferred.
 pub unsafe fn fn_80044550(owner: usize) {
     // observed: `lha` + `addi -0x4000` + `extsh` re-truncates the delta to s16.
-    let delta = (platform::read_u16(owner + 0x44E) as i16).wrapping_sub(0x4000);
+    let delta = (DaMovePipe::at(owner).unk_44e()).wrapping_sub(0x4000);
     let step = delta as f32 * W106_STEP_SCALE_8042B7DC;
 
     let radius = read_f32(W106_RING_RADIUS_80429C78);
-    write_f32(owner + 0x394, W106_ZERO_8042B7E4);
-    write_f32(owner + 0x398, W106_ZERO_8042B7E4);
-    write_f32(owner + 0x39C, W106_ZERO_8042B7E4);
+    DaMovePipe::at(owner).set_unk_394(W106_ZERO_8042B7E4);
+    DaMovePipe::at(owner).set_unk_398(W106_ZERO_8042B7E4);
+    DaMovePipe::at(owner).set_unk_39c(W106_ZERO_8042B7E4);
 
     let mut angle = W106_FIRST_ANGLE_8042B7E0;
     let mut cursor = owner + W106_RING_FIRST;
     while cursor < owner + W106_RING_END {
         let quantised = angle as i32 as i16;
         write_f32(cursor, radius);
-        platform::write_u16(cursor + 4, quantised as u16);
+        DaMovePipeCursor::at(cursor as usize).set_unk_4(quantised as u16);
 
         // `sth r27` then `psq_l ..,1,3`: widened unsigned.
         let argument = quantised as u16 as f32 * W103_ANGLE_SCALE_8042B8C0;
         let cosine = w103_sin_cos(W103_COS_80237C40, argument);
-        write_f32(owner + 0x394, read_f32(owner + 0x394) + radius * cosine);
+        write_f32(owner + DaMovePipe::OFFSET_UNK_394, DaMovePipe::at(owner).unk_394() + radius * cosine);
         let sine = w103_sin_cos(W103_SIN_80237BD0, argument);
-        write_f32(owner + 0x398, read_f32(owner + 0x398) + radius * sine);
+        write_f32(owner + DaMovePipe::OFFSET_UNK_398, DaMovePipe::at(owner).unk_398() + radius * sine);
 
         cursor += 8;
         angle += step;
@@ -203,20 +205,20 @@ pub unsafe fn fn_80044550(owner: usize) {
     // observed: the closing record uses the fixed x of 16.0, not the radius.
     let quantised = angle as i32 as i16;
     write_f32(cursor, W106_RING_X_8042B7EC);
-    platform::write_u16(cursor + 4, quantised as u16);
+    DaMovePipeCursor::at(cursor as usize).set_unk_4(quantised as u16);
 
-    let sum_x = read_f32(owner + 0x394);
-    let sum_y = read_f32(owner + 0x398);
-    write_f32(owner + 0x3A0, sum_x);
-    write_f32(owner + 0x3A4, sum_y);
+    let sum_x = DaMovePipe::at(owner).unk_394();
+    let sum_y = DaMovePipe::at(owner).unk_398();
+    DaMovePipe::at(owner).set_unk_3a0(sum_x);
+    DaMovePipe::at(owner).set_unk_3a4(sum_y);
 
     let argument = quantised as u16 as f32 * W103_ANGLE_SCALE_8042B8C0;
     let cosine = w103_sin_cos(W103_COS_80237C40, argument);
-    write_f32(owner + 0x3A0, sum_x + W106_RING_TAIL_A_8042B7F0 * cosine);
+    DaMovePipe::at(owner).set_unk_3a0(sum_x + W106_RING_TAIL_A_8042B7F0 * cosine);
     let sine = w103_sin_cos(W103_SIN_80237BD0, argument);
-    write_f32(owner + 0x3A4, sum_y + W106_RING_TAIL_A_8042B7F0 * sine);
+    DaMovePipe::at(owner).set_unk_3a4(sum_y + W106_RING_TAIL_A_8042B7F0 * sine);
     let cosine = w103_sin_cos(W103_COS_80237C40, argument);
-    write_f32(owner + 0x394, sum_x + W106_RING_TAIL_B_8042B7F4 * cosine);
+    DaMovePipe::at(owner).set_unk_394(sum_x + W106_RING_TAIL_B_8042B7F4 * cosine);
     let sine = w103_sin_cos(W103_SIN_80237BD0, argument);
-    write_f32(owner + 0x398, sum_y + W106_RING_TAIL_B_8042B7F4 * sine);
+    DaMovePipe::at(owner).set_unk_398(sum_y + W106_RING_TAIL_B_8042B7F4 * sine);
 }

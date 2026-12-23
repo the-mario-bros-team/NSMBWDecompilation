@@ -1,15 +1,76 @@
-//! `daEnBigHanachan_c`: 24 functions.
-//!
-//! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! Big Wiggler (file wiggler_big): a long segmented enemy whose head moves through the level and whose body follows it.
+//! Class: daEnBigHanachan_c, derived from dEn_c, 0x938 bytes.
+//! State: Dush (initializeState_Dush is fn_80a107b0, executeState_Dush is fn_80a10880); the other functions are helpers and setup.
+//! Start at fn_80a0f220 (constructor: allocates the actor and its holders) and fn_80a0f490 (spawn-time setup).
+//! The body is a chain of 0x288-byte segments starting at the head, and the head's path is recorded in a 400-entry trail ring.
+//! Per frame: fn_80a10880 runs the Dush update; fn_80a10220 and fn_80a10410 fill the ring.
 
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::{
+    DActor, DActorMultiState, DBaseActor, DHanaBodyBase, DaEnBigHanachan, DaEnBigHanachanBody, FBase, HanaTrailRecord,
+};
+
+/// `dBc_c::getSakaUpDown( unsigned char )`.
+const D_BC_GET_SAKA_UP_DOWN: usize = 0x8007_0820;
+/// `dBc_c::checkWaterFace( float, float, unsigned char, float* )`.
+const D_BC_CHECK_WATER_FACE: usize = 0x8007_5560;
+/// `dBc_c::checkGround( const mVec3_c*, float*, unsigned char, unsigned char, signed char )`.
+const D_BC_CHECK_GROUND: usize = 0x8007_57B0;
+/// `dBg_c::setWaterInWave( float, float, unsigned char )`.
+const D_BG_SET_WATER_IN_WAVE: usize = 0x8007_8410;
+/// `dEffActorMng_c::createWaterSplashEff( mVec3_c&, unsigned long, signed char, mVec3_c )`.
+const D_EFF_ACTOR_MNG_CREATE_WATER_SPLASH_EFF: usize = 0x8009_29F0;
+/// `dHanaBodyBase_c::setPosAngle( const mVec3_c&, const mAng3_c&, float )`.
+const D_HANA_BODY_BASE_SET_POS_ANGLE: usize = 0x800B_6830;
+/// `m3d::fanm_c::setFrame( float )`.
+const FANM_SET_FRAME: usize = 0x8016_8FE0;
+/// `mHeapAllocator_c::createFrmHeapToCurrent( unsigned long, EGG::Heap*, const char*, unsigned long, mHeap::AllocOptBit_t )`.
+const M_HEAP_ALLOCATOR_CREATE_FRM_HEAP_TO_CURRENT: usize = 0x8016_A960;
+/// `mHeapAllocator_c::adjustFrmHeapRestoreCurrent( void )`.
+const M_HEAP_ALLOCATOR_ADJUST_FRM_HEAP_RESTORE_CURRENT: usize = 0x8016_A9B0;
+/// `PSVECMag`.
+const PSVEC_MAG: usize = 0x801C_14C0;
+/// `__nw( unsigned long )`.
+const NW: usize = 0x802B_9210;
+/// `__nwa( unsigned long )`.
+const NWA: usize = 0x802B_9250;
+/// `__construct_new_array`.
+const CONSTRUCT_NEW_ARRAY: usize = 0x802D_C7E0;
+use super::common_ag::*;
+use crate::platform::rel;
+
+// Module data the code reads, and the addresses of its strings and state IDs.
+const F_0: usize = EN85_FLOAT_80B2AD90;
+const F_0_2: usize = EN85_FLOAT_80B2ADA0;
+const F_0_3: usize = EN85_FLOAT_80B2ADA4;
+const F_4: usize = EN85_FLOAT_80B2ADA8;
+const F_8: usize = EN85_FLOAT_80B2ADAC;
+const F_12: usize = EN85_WORD_80B2ADB0;
+const F_1_5: usize = W156_F32_80B35230;
+const F_0_5: usize = W156_F32_80B2AE58;
+const F_20: usize = W156_F32_80B2AE5C;
+const F_6500: usize = W156_F32_80B2AE60;
+const F_1: usize = W156_F32_80B2AE64;
+const F_29: usize = W156_F32_80B2AD9C;
+const STR_WALK_NORMAL: usize = EN85_STR_80B35600;
+const F_1_5_2: usize = W132_DAT_80B2AD98;
+const F_1_2: usize = W132_DAT_80B2AD94;
+const F_NEG_0_06562: usize = W132_DAT_80B2AE1C;
+const F_NEG_3_5: usize = W132_DAT_80B2AE20;
+const F_40: usize = W132_DAT_80B2AE2C;
+const F_224: usize = W132_DAT_80B2AE30;
+const STATE_DUSH: u32 = W132_TOKEN_80B6EF18;
+const F_0_4: usize = 0x80B2_AD90;
+const F_1_5_3: usize = 0x80B3_5230;
+const F_10: usize = W155_F32_80B2AE34;
+const F_NEG_1: usize = W155_F32_80B2AE38;
+const F_5: usize = W155_F32_80B2ADB4;
 
 
-/// Clears the actor's three speed words, restarts the walk clips and seeds the
-/// five per-segment angles from the table at `0x80B2ADA0`.
+/// Sets the actor's speed to zero, restarts the walk clip on every chain segment, and gives each
+/// segment an angle from a five-entry table.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a107b0` at `0x80A107B0` (192 bytes)
@@ -31,21 +92,23 @@ use crate::game::enemies::*;
 /// medium - the clears, the table reads and the loop are literal; the angle
 /// table's per-segment meaning is inferred from its use.
 pub unsafe fn fn_80a107b0(this: usize) {
-    let zero = platform::read_u32(crate::platform::rel(EN85_FLOAT_80B2AD90));
-    crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(f32::from_bits(zero));
-    crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(f32::from_bits(zero));
-    crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(f32::from_bits(zero));
+    let wiggler = DaEnBigHanachan::at(this);
+    let body = DBaseActor::at(this);
+    let zero = ro_u32(F_0);
+    body.speed().set_x(f32::from_bits(zero));
+    body.speed().set_y(f32::from_bits(zero));
+    body.speed().set_z(f32::from_bits(zero));
 
-    platform::in_frame(crate::platform::rel(0x80A1_0730u32), || fn_80a10730(this));
+    platform::in_frame(rel(0x80A1_0730u32), || fn_80a10730(this));
 
     let angles = [
-        read_f32(crate::platform::rel(EN85_FLOAT_80B2ADA0)),
-        read_f32(crate::platform::rel(EN85_FLOAT_80B2ADA4)),
-        read_f32(crate::platform::rel(EN85_FLOAT_80B2ADA8)),
-        read_f32(crate::platform::rel(EN85_FLOAT_80B2ADAC)),
-        read_f32(crate::platform::rel(EN85_WORD_80B2ADB0)),
+        ro_f32(F_0_2),
+        ro_f32(F_0_3),
+        ro_f32(F_4),
+        ro_f32(F_8),
+        ro_f32(F_12),
     ];
-    let count = (crate::game::layouts::DaEnBigHanachan::at(this as usize).unk_540() as i32) + 1;
+    let count = ((wiggler.segment_count() as u32) as i32) + 1;
     let mut segment = this + 0x544;
     let mut index = 0i32;
     while index < count {
@@ -53,31 +116,15 @@ pub unsafe fn fn_80a107b0(this: usize) {
         // would read past it, so the model substitutes `0.0` there.
         let angle = angles.get(index as usize).copied().unwrap_or(0.0);
         call2_f64(EN85_FN_800B6A70, angle as f64, segment as u32);
-        segment = platform::read_u32(segment + 0x238) as usize;
+        segment = DHanaBodyBase::at(segment).next() as usize;
         index += 1;
     }
 }
 
-/// Advances one frame of a multi-segment trail actor: side speed, ground probe,
-/// angle, landing effect and the per-segment point emitters.
-///
-/// The step is the module's standard trail shape. The `+0x544` sub-object is
-/// asked for a slot-`+0x2C` result; zero halves the lateral speed. The facing
-/// byte `+0x348` selects `+/-1.5` from `0x80B35230` for `+0xE8`, gates the
-/// `-0x8000 - ang` mirror and is toggled when `0x8006FA40(this + 0x1EC, 0)`
-/// reports a wall. The angle itself is `0x801611C0(dy, dx)` of the trail ring's
-/// first and last records and reaches the `+0x544` object through
-/// `0x800B7510`.
-///
-/// The landing block compares the previous frame's ground flag `+0x934` with
-/// the new `+0x935`, fires only when the probe result is negative, and emits
-/// one motion block, one `0x283` sound and one `0x80078410` puff.
-///
-/// The tail walks `+0x540` chain nodes (`+0x238` link) and, for each, emits the
-/// point at `29.0 * (i + 1)` along the `+0x928`-entry ring of `0x1C`-byte
-/// records. The interpolation reads the record *before* the block when `k == 0`
-/// (`prev = ring - 0x1C`); the shipped code does that unconditionally, so the
-/// port keeps the pointer arithmetic and documents it.
+/// Runs one frame of the Dush state: moves the actor, flips facing at walls, copies the position
+/// into head_pos, updates water_prev and water_now, plays the splash and sound when water is first
+/// touched, records the head path in the trail ring, and emits one point per chain segment from
+/// that ring.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a10880` at `0x80A10880` (940 bytes)
@@ -106,91 +153,94 @@ pub unsafe fn fn_80a107b0(this: usize) {
 /// are unnamed, so the two `+0x2C` vtable slots and the effect arguments are
 /// described from their use only.
 pub unsafe fn fn_80a10880(this: usize) {
+    let wiggler = DaEnBigHanachan::at(this);
+    let act = DActor::at(this);
+    let body = DBaseActor::at(this);
     // observed: `lwz r12,0x544(r3)` / `lwz r12,0x2C(r12)` / `mtspr CTR` /
     // `bctrl` with r3 = this+0x544 and r4 = 0.
-    let trail = crate::game::layouts::DaEnBigHanachan::at(this as usize).unk_544() as usize;
+    let trail = wiggler.head() as usize;
     let slot = platform::read_u32(trail + 0x2C) as usize;
     let slot_result = call2(slot, (this + 0x544) as u32, 0);
 
     // observed: `lbz r0,0x348` / `lfsx f1,r4,r0` on 0x80B35230 / `stfs f1,0xE8`
     // then, on a zero slot result, `lfs f0,0xC8(r31)` (0.5) / `fmuls` / `stfs`.
-    let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
-    let speed = read_f32(crate::platform::rel(W156_F32_80B35230) + side * 4);
-    crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(speed);
+    let side = act.facing() as usize;
+    let speed = read_f32(rel(F_1_5) + side * 4);
+    body.speed().set_x(speed);
     if slot_result == 0 {
-        crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(speed * read_f32(crate::platform::rel(W156_F32_80B2AE58)));
+        body.speed().set_x(speed * ro_f32(F_0_5));
     }
 
-    let _ = call1(FN_8006CDE0, this as u32);
-    let _ = call1(FN_800955F0, this as u32);
+    let _ = call1(D_BASE_ACTOR_CALC_SPEED_Y, this as u32);
+    let _ = call1(D_EN_POS_MOVE, this as u32);
     // observed: `bl 0x80072BC0` / `cmpwi r3,0` / `beq` skip.
-    if call1(FN_80072BC0, (this + 0x1EC) as u32) != 0 {
-        crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(crate::platform::rel(W156_F32_80B2AD90)));
+    if call1(D_BC_CHECK_FOOT_ENM, act.bc().addr) != 0 {
+        body.speed().set_y(ro_f32(F_0));
     }
     // observed: `bl 0x8006FA40` / `cmpwi r3,0` / `beq` skip; then
     // `xori r0,r0,1` / `stb`.
-    if call2(FN_8006FA40, (this + 0x1EC) as u32, 0) != 0 {
-        let flipped = crate::game::layouts::DActor::at(this as usize).facing() ^ 1;
-        crate::game::layouts::DActor::at(this as usize).set_facing(flipped);
+    if call2(D_BC_CHECK_WALL, act.bc().addr, 0) != 0 {
+        let flipped = act.facing() ^ 1;
+        act.set_facing(flipped);
     }
 
     // observed: three `lfs`/`stfs` pairs copying +0xAC/B0/B4 to +0x5C4/5C8/5CC.
-    crate::game::layouts::DaEnBigHanachan::at(this as usize).set_unk_5c4(crate::game::layouts::DBaseActor::at(this as usize).pos().x().to_bits());
-    crate::game::layouts::DaEnBigHanachan::at(this as usize).set_unk_5c8(crate::game::layouts::DBaseActor::at(this as usize).pos().y().to_bits());
-    crate::game::layouts::DaEnBigHanachan::at(this as usize).set_unk_5cc(crate::game::layouts::DBaseActor::at(this as usize).pos().z().to_bits());
-    let _ = call1(crate::platform::rel(W156_FN_80A10410), this as u32);
+    wiggler.head_pos().set_x(body.pos().x());
+    wiggler.head_pos().set_y(body.pos().y());
+    wiggler.head_pos().set_z(body.pos().z());
+    let _ = call1(rel(W156_FN_80A10410), this as u32);
 
     // observed: `lwz r3,0x92C` then `lfs f3,0(r3)` / `lfs f2,0x1C(r3)` /
     // `lfs f1,4(r3)` / `lfs f0,0x20(r3)` / two `fsubs` / `bl 0x801611C0`.
-    let ring = crate::game::layouts::DaEnBigHanachan::at(this as usize).unk_92c() as usize;
-    let dy = read_f32(ring + 4) - read_f32(ring + 0x20);
-    let dx = read_f32(ring) - read_f32(ring + 0x1C);
-    let mut angle = w156_call_ff(FN_801611C0, dy, dx) as u16 as i16;
+    let ring = wiggler.trail_ring() as usize;
+    let dy = HanaTrailRecord::at(ring).y() - HanaTrailRecord::at(ring).unk_20();
+    let dx = HanaTrailRecord::at(ring).x() - HanaTrailRecord::at(ring).unk_1c();
+    let mut angle = w156_call_ff(C_M_ATAN2S, dy, dx) as u16 as i16;
     // observed: `lbz r0,0x348` / `cmpli r0,1` / `bne` skip / `subfic r0,r4,-0x8000`
     // / `extsh r4,r0`.
-    if crate::game::layouts::DActor::at(this as usize).facing() == 1 {
+    if act.facing() == 1 {
         angle = (angle as i32).wrapping_neg().wrapping_sub(0x8000) as i16;
     }
     let _ = call2(W156_FN_800B7510, (this + 0x544) as u32, angle as i32 as u32);
 
     // observed: `lbz r0,0x935` / `stb r0,0x934`; `lfs f1,0(r31)` = 0.0f stored
     // as the probe output seed.
-    crate::game::layouts::DaEnBigHanachan::at(this as usize).set_unk_934(crate::game::layouts::DaEnBigHanachan::at(this as usize).unk_935());
-    let mut probe = crate::platform::GuestLocal::new( read_f32(crate::platform::rel(W156_F32_80B2AD90)));
-    let x = crate::game::layouts::DBaseActor::at(this as usize).pos().x();
-    let y = crate::game::layouts::DBaseActor::at(this as usize).pos().y() + read_f32(crate::platform::rel(W156_F32_80B2AE5C));
-    let layer = crate::game::layouts::DActor::at(this as usize).layer() as u32;
+    wiggler.set_water_prev(wiggler.water_now());
+    let mut probe = GuestLocal::new(ro_f32(F_0));
+    let x = body.pos().x();
+    let y = body.pos().y() + ro_f32(F_20);
+    let layer = act.layer() as u32;
     // observed: `bl 0x80075270` / `cmpwi r3,0` / `beq`.
-    if w156_call_ffuu(FN_80075270, x, y, layer, ((probe.as_mut_ptr() as *mut f32)) as u32) == 0 {
-        crate::game::layouts::DaEnBigHanachan::at(this as usize).set_unk_935(0);
+    if w156_call_ffuu(D_BC_CHECK_WATER, x, y, layer, ((probe.as_mut_ptr() as *mut f32)) as u32) == 0 {
+        wiggler.set_water_now(0);
         let _ = w156_call_ffuu(
-            W156_FN_80075560,
+            D_BC_CHECK_WATER_FACE,
             x,
             y,
             layer,
             ((probe.as_mut_ptr() as *mut f32)) as u32,
         );
     } else {
-        crate::game::layouts::DaEnBigHanachan::at(this as usize).set_unk_935(1);
+        wiggler.set_water_now(1);
     }
 
     // observed: `lbz r3,0x935` / `lbz r0,0x934` / `cmp` / `beq` skip, then
     // `lfs f2,8(r1)` / `fcmpo cr0,f2,f0` against 0.0f / `bge` skip.
-    if crate::game::layouts::DaEnBigHanachan::at(this as usize).unk_935() != crate::game::layouts::DaEnBigHanachan::at(this as usize).unk_934()
-        && *probe < read_f32(crate::platform::rel(W156_F32_80B2AD90))
+    if wiggler.water_now() != wiggler.water_prev()
+        && *probe < ro_f32(F_0)
     {
-        let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
+        let mut position = GuestLocal::new([0u32; 3]);
         position[0] = x.to_bits();
         position[1] = probe.to_bits();
-        position[2] = read_f32(crate::platform::rel(W156_F32_80B2AE60)).to_bits();
-        let one = read_f32(crate::platform::rel(W156_F32_80B2AE64)).to_bits();
-        let mut scale = crate::platform::GuestLocal::new( [one; 3]);
+        position[2] = ro_f32(F_6500).to_bits();
+        let one = ro_f32(F_1).to_bits();
+        let mut scale = GuestLocal::new([one; 3]);
         // observed: `lwz r3,-0x6118(r3=0x80430000)` / `addi r4,r1,0x3C` /
         // `rlwinm r0,r0,16,0,15` / `ori r5,r0,6` / `li r6,-1` / `addi r7,r1,0x30`.
         let scene = platform::read_u32(W156_PTR_80429EE8);
-        let packed = ((crate::game::layouts::DActor::at(this as usize).layer() as u32) << 16) | 6;
+        let packed = ((act.layer() as u32) << 16) | 6;
         let _ = call5(
-            W156_FN_800929F0,
+            D_EFF_ACTOR_MNG_CREATE_WATER_SPLASH_EFF,
             scene,
             position.as_mut_ptr() as u32,
             packed,
@@ -200,17 +250,17 @@ pub unsafe fn fn_80a10880(this: usize) {
         // observed: `lwz r27,-0x62A0(r4=0x80430000)` / `addi r3,r1,0x10` /
         // `addi r4,r28,0xAC` / `bl 0x8006A4B0`.
         let sound = platform::read_u32(W156_PTR_80429D60);
-        let mut vector = crate::platform::GuestLocal::new( [0u32; 3]);
-        let _ = call2(FN_8006A4B0, vector.as_mut_ptr() as u32, (this + 0xAC) as u32);
+        let mut vector = GuestLocal::new([0u32; 3]);
+        let _ = call2(D_AUDIO_CVT_SND_OBJCT_POS, vector.as_mut_ptr() as u32, body.pos().addr);
         let _ = call4(
-            FN_80198C30,
+            SND_OBJCT_CMN_MAP_START_SOUND,
             sound,
             0x283,
             vector.as_mut_ptr() as u32,
             0,
         );
         let _ = w156_call_ffuu(
-            W156_FN_80078410,
+            D_BG_SET_WATER_IN_WAVE,
             x,
             *probe,
             platform::read_u32(W155_PTR_80429DD0),
@@ -218,48 +268,48 @@ pub unsafe fn fn_80a10880(this: usize) {
         );
     }
 
-    let _ = call1(W156_FN_801C14C0, (this + 0xE8) as u32);
+    let _ = call1(PSVEC_MAG, body.speed().addr);
 
     // observed: `lwz r30,0x77C(r28)` / `li r29,0` / loop test
     // `cmp r29,*(0x540)` / `blt`.
-    let per_node = read_f32(crate::platform::rel(W156_F32_80B2AD9C));
-    let mut node = crate::game::layouts::DaEnBigHanachan::at(this as usize).unk_77c() as usize;
-    let node_count = crate::game::layouts::DaEnBigHanachan::at(this as usize).unk_540() as i32;
+    let per_node = ro_f32(F_29);
+    let mut node = wiggler.first_node() as usize;
+    let node_count = (wiggler.segment_count() as u32) as i32;
     let mut index = 0i32;
     while index < node_count {
         // observed: `lwz r3,0x928` / `addi r0,r29,1` / `xoris r0,r0,0x8000` /
         // `lfd f0,0x68` / `fsubs f0,f0,f30` / `fmuls f0,f31,f0`.
-        let ring_count = crate::game::layouts::DaEnBigHanachan::at(this as usize).unk_928();
-        let ring = crate::game::layouts::DaEnBigHanachan::at(this as usize).unk_92c() as usize;
+        let ring_count = wiggler.trail_count();
+        let ring = wiggler.trail_ring() as usize;
         let target = per_node * ((index + 1) as f32);
         let mut accumulated = 0.0f32;
         let mut record = ring;
         let mut k = 0i32;
         while k < ring_count {
             // observed: `lfs f0,0x10(r4)` / `fadds f1,f1,f0`.
-            let segment = accumulated + read_f32(record + 0x10);
+            let segment = accumulated + HanaTrailRecord::at(record).length();
             // observed: `fcmpo cr0,f0,f1` / `bge` skip.
             if target < segment {
                 // observed: `addi r0,r7,-1` / `mulli r0,r0,0x1C` for `prev`.
                 let previous = (record as isize - 0x1C) as usize;
                 let t = (target - accumulated) / (segment - accumulated);
-                let px = read_f32(previous);
-                let py = read_f32(previous + 4);
-                let cx = read_f32(record);
-                let cy = read_f32(record + 4);
+                let px = HanaTrailRecord::at(previous).x();
+                let py = HanaTrailRecord::at(previous).y();
+                let cx = HanaTrailRecord::at(record).x();
+                let cy = HanaTrailRecord::at(record).y();
                 let point_x = px + (cx - px) * t;
                 let point_y = py + (cy - py) * t;
-                let mut rec = crate::platform::GuestLocal::new( [0u32; 8]);
+                let mut rec = GuestLocal::new([0u32; 8]);
                 let rec_addr = rec.as_mut_ptr() as usize;
-                write_f32(rec_addr, point_x);
-                write_f32(rec_addr + 4, point_y);
-                platform::write_u16(rec_addr + 8, platform::read_u16(previous + 8));
-                platform::write_u16(rec_addr + 0xA, platform::read_u16(previous + 0xA));
-                platform::write_u16(rec_addr + 0xC, platform::read_u16(previous + 0xC));
+                HanaTrailRecord::at(rec_addr).set_x(point_x);
+                HanaTrailRecord::at(rec_addr).set_y(point_y);
+                HanaTrailRecord::at(rec_addr).set_angle_x(HanaTrailRecord::at(previous).angle_x());
+                HanaTrailRecord::at(rec_addr).set_angle_y(HanaTrailRecord::at(previous).angle_y());
+                HanaTrailRecord::at(rec_addr).set_angle_z(HanaTrailRecord::at(previous).angle_z());
                 // observed: `lwz r0,-8(r5)` / `stw r0,0x5C(r1)` and
                 // `lha r0,-4(r5)` / `sth r0,0x60(r1)`.
-                platform::write_u32(rec_addr + 0x14, platform::read_u32(record - 8));
-                platform::write_u16(rec_addr + 0x18, platform::read_u16(record - 4));
+                HanaTrailRecord::at(rec_addr).set_unk_14(platform::read_u32(record - 8));
+                HanaTrailRecord::at(rec_addr).set_unk_18(platform::read_u16(record - 4));
                 // observed: `lwz r12,0(r30)` / `lwz r12,0x2C(r12)` / `bctrl`
                 // with r3 = node, r4 = &rec.
                 let vtable = platform::read_u32(node) as usize;
@@ -278,8 +328,8 @@ pub unsafe fn fn_80a10880(this: usize) {
 }
 
 
-/// Normalises a state/name descriptor: builds its name object and, for a
-/// positive mode, hands it to the engine's second callback.
+/// Resets a state-name object and, for a positive mode, runs its follow-up call; returns the same
+/// object.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a111b0` at `0x80A111B0` (88 bytes)
@@ -304,16 +354,15 @@ pub unsafe fn fn_80a10880(this: usize) {
 /// high - the guard, both calls and the argument order are literal.
 pub unsafe fn fn_80a111b0(descriptor: usize, mode: i32) -> u32 {
     if descriptor != 0 {
-        call2(FN_8015F800, descriptor as u32, 0);
+        call2(S_STATE_ID_DT, descriptor as u32, 0);
         if mode > 0 {
-            call1(FN_802B9280, descriptor as u32);
+            call1(DL, descriptor as u32);
         }
     }
     descriptor as u32
 }
 
-/// Second, byte-identical copy of [`fn_80a111b0`]; the export contains the
-/// same five instructions at both addresses.
+/// Duplicate of fn_80a111b0 with the same behaviour.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a11210` at `0x80A11210` (92 bytes)
@@ -338,16 +387,15 @@ pub unsafe fn fn_80a111b0(descriptor: usize, mode: i32) -> u32 {
 /// high - the instruction sequence is identical to [`fn_80a111b0`].
 pub unsafe fn fn_80a11210(descriptor: usize, mode: i32) -> u32 {
     if descriptor != 0 {
-        call2(FN_8015F800, descriptor as u32, 0);
+        call2(S_STATE_ID_DT, descriptor as u32, 0);
         if mode > 0 {
-            call1(FN_802B9280, descriptor as u32);
+            call1(DL, descriptor as u32);
         }
     }
     descriptor as u32
 }
 
-/// Returns the fixed descriptor pointer `0x80357BF4` in the `main.dol` data
-/// section. The constant producer of this actor block.
+/// Returns a fixed descriptor pointer in the main data section.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a11270` at `0x80A11270` (12 bytes)
@@ -369,12 +417,7 @@ pub unsafe fn fn_80a11270() -> u32 {
     0x8035_7BF4
 }
 
-/// Walks the `+0x30` child chain while the child's vtable slot `+0xC` reports
-/// "not ready" and returns the parent of the first ready child.
-///
-/// The export shows five unrolled checks followed by a self-recursion; that is
-/// the compiler's form of the plain loop below. The last node with a ready
-/// child is returned, so the caller gets the owner of the live sub-object.
+/// Walks a chain of child objects from a node and returns the last node whose child reports ready.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a11360` at `0x80A11360` (224 bytes)
@@ -410,11 +453,8 @@ pub unsafe fn fn_80a11360(node: usize) -> usize {
     }
 }
 
-/// Tests whether this actor's type name equals `other` after both have been
-/// reduced to the part after their last `:`.
-///
-/// The engine stores names as `Class::StateID_<Name>`; comparing the tail
-/// after the final colon makes the predicate independent of the class prefix.
+/// Returns true when the object's type name equals the given name, comparing only the text after
+/// the last colon.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a11440` at `0x80A11440` (136 bytes)
@@ -440,7 +480,7 @@ pub unsafe fn fn_80a11360(node: usize) -> usize {
 /// `strcmp`, but the `+0x20` name accessor is inferred from the call shape.
 pub unsafe fn fn_80a11440(name_object: usize, other: usize) -> bool {
     let mut tail = other as u32;
-    let colon = call2(FN_802E1C40, other as u32, 0x3A);
+    let colon = call2(STRRCHR, other as u32, 0x3A);
     if colon != 0 {
         tail = colon + 1;
     }
@@ -448,11 +488,11 @@ pub unsafe fn fn_80a11440(name_object: usize, other: usize) -> bool {
     let vtable = platform::read_u32(name_object) as usize;
     let get_name = platform::read_u32(vtable + 0x20) as usize;
     let own_name = call1(get_name, name_object as u32);
-    let own_colon = call2(FN_802E1C40, own_name, 0x3A);
-    call2(FN_802E1AB4, own_colon + 1, tail) == 0
+    let own_colon = call2(STRRCHR, own_name, 0x3A);
+    call2(STRCMP, own_colon + 1, tail) == 0
 }
 
-/// Deleting-destructor forwarder; one of the block's two 48-byte thunks.
+/// Forwards a deleting-destructor call through one interface slot of the object.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a11500` at `0x80A11500` (48 bytes)
@@ -478,7 +518,7 @@ pub unsafe fn fn_80a11500(param_1: u32, param_2: u32) {
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
 
-/// Second copy of the deleting-destructor forwarder [`fn_80a11500`].
+/// Forwards a deleting-destructor call through a second interface slot of the object.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a11530` at `0x80A11530` (48 bytes)
@@ -504,34 +544,9 @@ pub unsafe fn fn_80a11530(param_1: u32, param_2: u32) {
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }
 
-/// Allocates and initialises the `0x938`-byte actor whose class vtable is
-/// `0x80B35238`.
-///
-/// The constructor is bracketed by the `_savegpr_27`/`_restgpr_27` pair, which
-/// the export prints as calls to `0x802DCD74`/`0x802DCDC0`; the exit appears
-/// *outside* the allocation guard, so a failed allocation still reaches it with
-/// a null `r3`.
-///
-/// Inside the guard the object is built in five layers:
-///
-/// 1. `+0x524` transform object (`0x80069020`) and the model handle at
-///    `+0x540`;
-/// 2. the `+0x544` holder: vtable `0x803158D8`, zero `+0x548`, matrix at
-///    `+0x54C` and animation holder at `+0x58C` with vtable `0x80B330E0`;
-/// 3. a copy of the current spawn position `+0xAC..+0xB4` into
-///    `+0x5C4..+0x5CC`, three zero halfwords at `+0x5D0..+0x5D4`, and the two
-///    `0x8008C200` sub-objects at `+0x608` and `+0x6AC`;
-/// 4. the self-link `+0x768`, the word `1` at `+0x76C`, a zero halfword at
-///    `+0x774`, the data word from `0x80B2AD90` at `+0x778`, then the rig call
-///    `0x800B6830(<float at 0x8042C5C8>, &holder, &+0x5C4, &+0x5D0)`;
-/// 5. the final vtable `0x8031588C`, the `+0x7BC` holder (`0x80168D10`,
-///    vtable `0x80B354B8`), the `+0x7F4` transform object (`0x802D7AA0`,
-///    vtable `0x80329958`), the zero block `+0x908..+0x918`, and the last
-///    vtable `0x803157D8` with `+0x91C`, `+0x920` (self) and the zero block
-///    `+0x924..+0x935`.
-///
-/// The float argument reaches `0x800B6830` as an `f64` because the callee
-/// takes a promoted single-precision value; the body re-reads it as `f32`.
+/// Allocates and builds the big Wiggler actor: base actor, heap, head segment, model and animation
+/// holders, the two collision objects and the effect; copies the spawn position into head_pos and
+/// returns the actor, or zero if allocation fails.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a0f220` at `0x80A0F220` (460 bytes)
@@ -559,81 +574,77 @@ pub unsafe fn fn_80a11530(param_1: u32, param_2: u32) {
 /// medium - every store and call is literal, but the float argument is
 /// reconstructed from its promoted form.
 pub unsafe fn fn_80a0f220() -> usize {
-    let object = call1(EN83_FN_801628C0, 0x938) as usize;
+    let object = call1(F_BASE_NW, 0x938) as usize;
     if object != 0 {
-        call1(EN83_FN_80094E80, object as u32);
-        platform::write_u32(object + 0x60, crate::platform::rel(EN83_VT_80B35238));
-        call1(EN83_FN_80069020, (object + 0x524) as u32);
+        call1(D_EN_CT, object as u32);
+        platform::write_u32(object + DActor::OFFSET_VPTR, rel(EN83_VT_80B35238));
+        call1(D_HEAP_ALLOCATOR_CT, DaEnBigHanachan::at(object).heap_addr());
 
         // observed: the spawn position is read before the holder overwrites it.
-        let x = platform::read_u32(object + 0xAC);
-        let y = platform::read_u32(object + 0xB0);
-        let z = platform::read_u32(object + 0xB4);
+        let x = DBaseActor::at(object).pos().x().to_bits();
+        let y = DBaseActor::at(object).pos().y().to_bits();
+        let z = DBaseActor::at(object).pos().z().to_bits();
         let holder = object + 0x544;
 
         platform::write_u32(holder, EN83_VT_803158D8);
-        platform::write_u32(object + 0x548, 0);
-        call1(EN83_FN_80169CD0, (object + 0x54C) as u32);
-        call1(EN83_FN_80168D10, (object + 0x58C) as u32);
-        platform::write_u32(object + 0x58C, crate::platform::rel(EN83_VT_80B330E0));
-        platform::write_u32(object + 0x5C4, x);
-        platform::write_u32(object + 0x5C8, y);
-        platform::write_u32(object + 0x5CC, z);
-        platform::write_u16(object + 0x5D0, 0);
-        platform::write_u16(object + 0x5D2, 0);
-        platform::write_u16(object + 0x5D4, 0);
+        DaEnBigHanachan::at(object).set_unk_548(0);
+        call1(MDL_CT, DaEnBigHanachan::at(object).model_addr());
+        call1(FANM_CT, DaEnBigHanachan::at(object).anim_addr());
+        platform::write_u32(DaEnBigHanachan::at(object).anim_addr() as usize, rel(EN83_VT_80B330E0));
+        DaEnBigHanachan::at(object).head_pos().set_x(f32::from_bits(x));
+        DaEnBigHanachan::at(object).head_pos().set_y(f32::from_bits(y));
+        DaEnBigHanachan::at(object).head_pos().set_z(f32::from_bits(z));
+        DaEnBigHanachan::at(object).head_ang().set_x(0);
+        DaEnBigHanachan::at(object).head_ang().set_y(0);
+        DaEnBigHanachan::at(object).head_ang().set_z(0);
 
-        call1(EN83_FN_8008C200, (object + 0x608) as u32);
-        call1(EN83_FN_8008C200, (object + 0x6AC) as u32);
-        platform::write_u32(object + 0x768, object as u32);
-        platform::write_u32(object + 0x76C, 1);
+        call1(D_CC_CT, DaEnBigHanachan::at(object).cc_a_addr());
+        call1(D_CC_CT, DaEnBigHanachan::at(object).cc_b_addr());
+        DaEnBigHanachan::at(object).set_head_parent(object as u32);
+        DaEnBigHanachan::at(object).set_unk_76c(1);
 
-        platform::write_u16(object + 0x774, 0);
-        let word = platform::read_u32(crate::platform::rel(EN83_DAT_80B2AD90));
-        platform::write_u32(object + 0x778, word);
-        platform::write_u32(object + 0x77C, 0);
+        DaEnBigHanachan::at(object).set_unk_774(0);
+        let word = platform::read_u32(rel(EN83_DAT_80B2AD90));
+        DaEnBigHanachan::at(object).set_unk_778(word);
+        DaEnBigHanachan::at(object).set_first_node(0);
         // observed: Ghidra prints the first argument as a double because the
         // callee takes a promoted float; the value itself is a 32-bit float.
         let scale = platform::read_f32(EN83_FLOAT_8042C5C8) as f64;
         call4_f64(
-            EN83_FN_800B6830,
+            D_HANA_BODY_BASE_SET_POS_ANGLE,
             scale,
             holder as u32,
-            (object + 0x5C4) as u32,
-            (object + 0x5D0) as u32,
+            DaEnBigHanachan::at(object).head_pos().addr,
+            DaEnBigHanachan::at(object).head_ang().addr,
         );
 
         platform::write_u32(holder, EN83_VT_8031588C);
-        call1(EN83_FN_80168D10, (object + 0x7BC) as u32);
-        platform::write_u32(object + 0x7BC, crate::platform::rel(EN83_VT_80B354B8));
-        call1(EN83_FN_802D7AA0, (object + 0x7F4) as u32);
-        platform::write_u32(object + 0x7F4, EN83_VT_80329958);
+        call1(FANM_CT, DaEnBigHanachan::at(object).anim_b_addr());
+        platform::write_u32(DaEnBigHanachan::at(object).anim_b_addr() as usize, rel(EN83_VT_80B354B8));
+        call1(EFFECT_CT, DaEnBigHanachan::at(object).effect_addr());
+        platform::write_u32(DaEnBigHanachan::at(object).effect_addr() as usize, EN83_VT_80329958);
 
-        platform::write_u32(object + 0x908, 0);
-        platform::write_u32(object + 0x90C, 0);
-        platform::write_u8(object + 0x910, 0);
-        platform::write_u8(object + 0x911, 0);
-        platform::write_u32(object + 0x914, 0);
-        platform::write_u32(object + 0x918, 0);
+        DaEnBigHanachan::at(object).set_unk_908(0);
+        DaEnBigHanachan::at(object).set_unk_90c(0);
+        DaEnBigHanachan::at(object).set_unk_910(0);
+        DaEnBigHanachan::at(object).set_unk_911(0);
+        DaEnBigHanachan::at(object).set_unk_914(0);
+        DaEnBigHanachan::at(object).set_unk_918(0);
 
         platform::write_u32(holder, EN83_VT_803157D8);
-        platform::write_u32(object + 0x91C, EN83_VT_80315828);
-        platform::write_u32(object + 0x920, holder as u32);
-        platform::write_u32(object + 0x924, 0);
-        platform::write_u32(object + 0x92C, 0);
-        platform::write_u32(object + 0x930, 0);
-        platform::write_u8(object + 0x934, 0);
-        platform::write_u8(object + 0x935, 0);
+        DaEnBigHanachan::at(object).set_unk_91c(EN83_VT_80315828);
+        DaEnBigHanachan::at(object).set_head_ref(holder as u32);
+        DaEnBigHanachan::at(object).set_unk_924(0);
+        DaEnBigHanachan::at(object).set_trail_ring(0);
+        DaEnBigHanachan::at(object).set_unk_930(0);
+        DaEnBigHanachan::at(object).set_water_prev(0);
+        DaEnBigHanachan::at(object).set_water_now(0);
     }
     object
 }
 
-/// Registers the segmented actor's 400-entry trail history.
-///
-/// The record count `400` goes to `+0x928`; `0x802B9250` allocates `0x2BD0`
-/// bytes (`400 * 0x1C`) and `0x802DC7E0` registers them as a record array with
-/// element size `0x1C`, element callback [`fn_80a101e0`] and the element table
-/// at `0x80A101D0`. The registered block is stored at `+0x92C`.
+/// Allocates the 400-record trail ring, registers it as a record array, and stores the ring and
+/// trail_count on the actor.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a10170` at `0x80A10170` (92 bytes)
@@ -655,20 +666,21 @@ pub unsafe fn fn_80a0f220() -> usize {
 /// literal; the record layout itself is only known from its consumers
 /// (`fn_80a10410`, `fn_80a10220`).
 pub unsafe fn fn_80a10170(this: usize) {
-    crate::game::layouts::DaEnBigHanachan::at(this as usize).set_unk_928((400) as i32);
-    let block = call1(EN85_FN_802B9250, 0x2BD0);
+    let wiggler = DaEnBigHanachan::at(this);
+    wiggler.set_trail_count(400 as i32);
+    let block = call1(NWA, 0x2BD0);
     let registered = call5(
-        EN85_FN_802DC7E0,
+        CONSTRUCT_NEW_ARRAY,
         block,
-        crate::platform::rel(EN85_DAT_80A101D0) as u32,
-        crate::platform::rel(EN85_FN_80A101E0) as u32,
+        rel(EN85_DAT_80A101D0) as u32,
+        rel(EN85_FN_80A101E0) as u32,
         0x1C,
         400,
     );
-    crate::game::layouts::DaEnBigHanachan::at(this as usize).set_unk_92c(registered);
+    wiggler.set_trail_ring(registered);
 }
 
-/// Releases the trail block created by [`fn_80a10170`].
+/// Frees a trail ring block when it is non-null and the count is positive; returns the block.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a101e0` at `0x80A101E0` (64 bytes)
@@ -694,20 +706,14 @@ pub unsafe fn fn_80a10170(this: usize) {
 pub unsafe fn fn_80a101e0(block: usize, count: i32) -> u32 {
     if block != 0 && count > 0 {
         // observed: the export drops the argument; `r3` still holds `block`.
-        call1(EN85_FN_802B9280, block as u32);
+        call1(DL, block as u32);
     }
     block as u32
 }
 
-/// Shifts the trail ring one record toward the tail and seeds the head record
-/// from the actor's `+0x5C4`/`+0x5C8` position.
-///
-/// The two pointer walks start at records `count-1` and `count-2` and move
-/// backwards one record per step, so record `i` receives record `i-1`. The
-/// head record then gets the current X/Y, the three angle halfwords
-/// `+0x5D0..+0x5D4`, the segment length from `0x802BE470` and the per-segment
-/// angle pair from `0x800708C0`/`0x80070820`. When the side byte `+0x348` is
-/// zero the stored halfword angle is negated.
+/// Shifts the trail ring one record toward the tail, then writes the head's position, its three
+/// angles, the segment length and two angle values into the new head record, negating the stored
+/// angle when facing is zero.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a10410` at `0x80A10410` (380 bytes)
@@ -729,8 +735,10 @@ pub unsafe fn fn_80a101e0(block: usize, count: i32) -> u32 {
 /// negation are literal; the record field roles are inferred from the two
 /// functions that consume them (`fn_80a10220`, `fn_80a10880`).
 pub unsafe fn fn_80a10410(this: usize) {
-    let count = crate::game::layouts::DaEnBigHanachan::at(this as usize).unk_928();
-    let ring = crate::game::layouts::DaEnBigHanachan::at(this as usize).unk_92c() as usize;
+    let wiggler = DaEnBigHanachan::at(this);
+    let act = DActor::at(this);
+    let count = wiggler.trail_count();
+    let ring = wiggler.trail_ring() as usize;
     let stride = 0x1Cisize;
 
     // observed: the two pointers are seeded from `count - 1` and `count - 2`
@@ -739,64 +747,64 @@ pub unsafe fn fn_80a10410(this: usize) {
     let mut src = (ring as isize + (count as isize - 2) * stride) as usize;
     let mut index = 0i32;
     while index < count - 1 {
-        platform::write_u32(dst, platform::read_u32(src));
-        platform::write_u32(dst + 4, platform::read_u32(src + 4));
-        platform::write_u16(dst + 8, platform::read_u16(src + 8));
-        platform::write_u16(dst + 10, platform::read_u16(src + 10));
-        platform::write_u16(dst + 12, platform::read_u16(src + 12));
-        platform::write_u32(dst + 16, platform::read_u32(src + 16));
-        platform::write_u32(dst + 20, platform::read_u32(src + 20));
-        platform::write_u16(dst + 24, platform::read_u16(src + 24));
+        HanaTrailRecord::at(dst).set_x(HanaTrailRecord::at(src).x());
+        HanaTrailRecord::at(dst).set_y(HanaTrailRecord::at(src).y());
+        HanaTrailRecord::at(dst).set_angle_x(HanaTrailRecord::at(src).angle_x());
+        HanaTrailRecord::at(dst).set_angle_y(HanaTrailRecord::at(src).angle_y());
+        HanaTrailRecord::at(dst).set_angle_z(HanaTrailRecord::at(src).angle_z());
+        HanaTrailRecord::at(dst).set_length(HanaTrailRecord::at(src).length());
+        HanaTrailRecord::at(dst).set_unk_14(HanaTrailRecord::at(src).unk_14());
+        HanaTrailRecord::at(dst).set_unk_18(HanaTrailRecord::at(src).unk_18());
         dst = (dst as isize - stride) as usize;
         src = (src as isize - stride) as usize;
         index += 1;
     }
 
     let record = ring;
-    let y = read_f32(this + 0x5C8);
+    let y = wiggler.head_pos().y();
     // observed: the export subtracts `+0x5CC` from itself, so this term is
     // always zero and is kept only to mirror the distance expression.
-    let cancelled = read_f32(this + 0x5CC) - read_f32(this + 0x5CC);
-    let previous_x = read_f32(record + 0x1C);
-    let previous_y = read_f32(record + 0x20);
-    let dx = read_f32(this + 0x5C4) - previous_x;
+    let cancelled = wiggler.head_pos().z() - wiggler.head_pos().z();
+    let previous_x = HanaTrailRecord::at(record).unk_1c();
+    let previous_y = HanaTrailRecord::at(record).unk_20();
+    let dx = wiggler.head_pos().x() - previous_x;
     let dy = y - previous_y;
 
-    write_f32(record, read_f32(this + 0x5C4));
-    write_f32(record + 4, y);
-    platform::write_u16(record + 8, crate::game::layouts::DaEnBigHanachan::at(this as usize).unk_5d0());
-    platform::write_u16(record + 10, crate::game::layouts::DaEnBigHanachan::at(this as usize).unk_5d2());
-    platform::write_u16(record + 12, crate::game::layouts::DaEnBigHanachan::at(this as usize).unk_5d4());
+    HanaTrailRecord::at(record).set_x(wiggler.head_pos().x());
+    HanaTrailRecord::at(record).set_y(y);
+    HanaTrailRecord::at(record).set_angle_x((wiggler.head_ang().x() as u16));
+    HanaTrailRecord::at(record).set_angle_y((wiggler.head_ang().y() as u16));
+    HanaTrailRecord::at(record).set_angle_z((wiggler.head_ang().z() as u16));
 
     let length = call1_f64_ret_f32(
-        EN85_FN_802BE470,
+        MATH_SQRT,
         (cancelled * cancelled + dx * dx + dy * dy) as f64,
     );
-    write_f32(record + 16, length);
+    HanaTrailRecord::at(record).set_length(length);
 
     let angle = call2(
-        EN85_FN_800708C0,
-        (this + 0x1EC) as u32,
+        D_BC_GET_SAKA_ANGLE,
+        act.bc().addr,
         0,
     ) as u16;
-    platform::write_u16(record + 24, angle);
+    HanaTrailRecord::at(record).set_unk_18(angle);
     // observed 0x80A10550: `getSakaUpDown` returns in r3, stored with `stw`.
     let rate = call2(
-        EN85_FN_80070820,
-        (this + 0x1EC) as u32,
-        crate::game::layouts::DActor::at(this as usize).facing() as u32,
+        D_BC_GET_SAKA_UP_DOWN,
+        act.bc().addr,
+        act.facing() as u32,
     );
-    platform::write_u32(record + 20, rate);
+    HanaTrailRecord::at(record).set_unk_14(rate);
 
     // observed: the head record's halfword angle is stored negated on side 0.
-    if crate::game::layouts::DActor::at(this as usize).facing() == 0 {
-        let stored = platform::read_u16(record + 24);
-        platform::write_u16(record + 24, 0u16.wrapping_sub(stored));
+    if act.facing() == 0 {
+        let stored = HanaTrailRecord::at(record).unk_18();
+        HanaTrailRecord::at(record).set_unk_18(0u16.wrapping_sub(stored));
     }
 }
 
-/// Binds both collision descriptors and both walk clips on every segment of
-/// the trail actor.
+/// Binds the actor's body collision descriptors, then binds the two collision callbacks on every
+/// chain segment.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a10590` at `0x80A10590` (156 bytes)
@@ -817,31 +825,30 @@ pub unsafe fn fn_80a10410(this: usize) {
 /// medium - the loop, the two descriptors and both binder calls are literal;
 /// what the two descriptors select is not printed in the export.
 pub unsafe fn fn_80a10590(this: usize) {
+    let wiggler = DaEnBigHanachan::at(this);
+    let act = DActor::at(this);
     call5(
-        FN_8006D090,
-        (this + 0x1EC) as u32,
+        D_BC_SET,
+        act.bc().addr,
         this as u32,
-        crate::platform::rel(EN85_DAT_80B2ADBC) as u32,
+        rel(EN85_DAT_80B2ADBC) as u32,
         0,
-        crate::platform::rel(EN85_DAT_80B2ADC8) as u32,
+        rel(EN85_DAT_80B2ADC8) as u32,
     );
 
-    let count = (crate::game::layouts::DaEnBigHanachan::at(this as usize).unk_540() as i32) + 1;
+    let count = ((wiggler.segment_count() as u32) as i32) + 1;
     let mut segment = this + 0x544;
     let mut index = 0i32;
     while index < count {
-        call2(FN_800B66F0, segment as u32, crate::platform::rel(EN85_DAT_80B2ADD4) as u32);
-        call2(FN_800B6790, segment as u32, crate::platform::rel(EN85_DAT_80B2ADF8) as u32);
-        segment = platform::read_u32(segment + 0x238) as usize;
+        call2(FN_800B66F0, segment as u32, rel(EN85_DAT_80B2ADD4) as u32);
+        call2(FN_800B6790, segment as u32, rel(EN85_DAT_80B2ADF8) as u32);
+        segment = DHanaBodyBase::at(segment).next() as usize;
         index += 1;
     }
 }
 
-/// Recomputes the two offset pairs of every segment from its target object.
-///
-/// Segment `+0xE0`/`+0xE4` and `+0x184`/`+0x188` become
-/// `(base + offset) - target`, where the base pair is `+0x80`/`+0x84`, the
-/// offsets are `+0x214..+0x220` and the target is the object at `+0x224`.
+/// For each chain segment, recomputes two pairs of offsets from the segment's base position and its
+/// target's position.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a10630` at `0x80A10630` (144 bytes)
@@ -861,35 +868,24 @@ pub unsafe fn fn_80a10590(this: usize) {
 /// medium - both pairs and all eight offsets are literal; the pair roles
 /// (segment-local versus world offsets) are inferred from the two consumers.
 pub unsafe fn fn_80a10630(this: usize) {
-    let count = (crate::game::layouts::DaEnBigHanachan::at(this as usize).unk_540() as i32) + 1;
+    let wiggler = DaEnBigHanachan::at(this);
+    let count = ((wiggler.segment_count() as u32) as i32) + 1;
     let mut segment = this + 0x544;
     let mut index = 0i32;
     while index < count {
-        let target = platform::read_u32(segment + 0x224) as usize;
-        write_f32(
-            segment + 0xE0,
-            (read_f32(segment + 0x80) + read_f32(segment + 0x214)) - read_f32(target + 0xAC),
-        );
-        write_f32(
-            segment + 0xE4,
-            (read_f32(segment + 0x84) + read_f32(segment + 0x218)) - read_f32(target + 0xB0),
-        );
+        let target = DHanaBodyBase::at(segment).owner() as usize;
+        DHanaBodyBase::at(segment).set_unk_e0((DHanaBodyBase::at(segment).pos().x() + DHanaBodyBase::at(segment).unk_214()) - DBaseActor::at(target).pos().x());
+        DHanaBodyBase::at(segment).set_unk_e4((DHanaBodyBase::at(segment).pos().y() + DHanaBodyBase::at(segment).unk_218()) - DBaseActor::at(target).pos().y());
         // observed: the export reloads the target height here; it cannot
         // change between the two pairs because nothing in between writes it.
-        write_f32(
-            segment + 0x184,
-            (read_f32(segment + 0x80) + read_f32(segment + 0x21C)) - read_f32(target + 0xAC),
-        );
-        write_f32(
-            segment + 0x188,
-            (read_f32(segment + 0x84) + read_f32(segment + 0x220)) - read_f32(target + 0xB0),
-        );
-        segment = platform::read_u32(segment + 0x238) as usize;
+        DHanaBodyBase::at(segment).set_unk_184((DHanaBodyBase::at(segment).pos().x() + DHanaBodyBase::at(segment).unk_21c()) - DBaseActor::at(target).pos().x());
+        DHanaBodyBase::at(segment).set_unk_188((DHanaBodyBase::at(segment).pos().y() + DHanaBodyBase::at(segment).unk_220()) - DBaseActor::at(target).pos().y());
+        segment = DHanaBodyBase::at(segment).next() as usize;
         index += 1;
     }
 }
 
-/// Resets the two matrix blocks of every segment.
+/// Releases the two collision objects of every chain segment.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a106c0` at `0x80A106C0` (108 bytes)
@@ -908,22 +904,19 @@ pub unsafe fn fn_80a10630(this: usize) {
 /// # Confidence
 /// high - the loop bound, both offsets and the callee are literal.
 pub unsafe fn fn_80a106c0(this: usize) {
-    let count = (crate::game::layouts::DaEnBigHanachan::at(this as usize).unk_540() as i32) + 1;
+    let wiggler = DaEnBigHanachan::at(this);
+    let count = ((wiggler.segment_count() as u32) as i32) + 1;
     let mut segment = this + 0x544;
     let mut index = 0i32;
     while index < count {
-        call1(FN_8008C380, (segment + 0xC4) as u32);
-        call1(FN_8008C380, (segment + 0x168) as u32);
-        segment = platform::read_u32(segment + 0x238) as usize;
+        call1(D_CC_RELEASE, (segment + 0xC4) as u32);
+        call1(D_CC_RELEASE, (segment + 0x168) as u32);
+        segment = DHanaBodyBase::at(segment).next() as usize;
         index += 1;
     }
 }
 
-/// Starts the `walk_normal` clip and the `+0x48` animation on every segment.
-///
-/// The actor pointer is the incoming `r3` (`mr r27,r3` right after the
-/// `0x802DCD74` `_savegpr_27` prologue); the matching `0x802DCDC0` exit is
-/// `_restgpr_27`.
+/// Starts the walk clip and a zero-frame animation on every chain segment.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a10730` at `0x80A10730` (120 bytes)
@@ -946,27 +939,28 @@ pub unsafe fn fn_80a106c0(this: usize) {
 /// medium - the frame pair, the loop and both callees are literal; the
 /// `walk_normal` string is named by the export.
 pub unsafe fn fn_80a10730(this: usize) {
-    let count = (crate::game::layouts::DaEnBigHanachan::at(this as usize).unk_540() as i32) + 1;
+    let wiggler = DaEnBigHanachan::at(this);
+    let count = ((wiggler.segment_count() as u32) as i32) + 1;
     let mut segment = this as usize + 0x544;
     let mut index = 0i32;
     while index < count {
         call3_f64(
             EN85_FN_800B69F0,
-            read_f32(crate::platform::rel(EN85_FLOAT_80B2AD90)) as f64,
+            ro_f32(F_0) as f64,
             segment as u32,
-            crate::platform::rel(EN85_STR_80B35600) as u32,
+            rel(STR_WALK_NORMAL) as u32,
         );
         call2_f64(
-            FN_80168FE0,
-            read_f32(crate::platform::rel(EN85_FLOAT_80B2AD90)) as f64,
+            FANM_SET_FRAME,
+            ro_f32(F_0) as f64,
             (segment + 0x48) as u32,
         );
-        segment = platform::read_u32(segment + 0x238) as usize;
+        segment = DHanaBodyBase::at(segment).next() as usize;
         index += 1;
     }
 }
 
-/// Runs the `+0x24` vtable step over the `+0x544` holder chain.
+/// Calls the per-segment update on every chain segment, in chain order.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a0ffd0` at `0x80A0FFD0` (112 bytes)
@@ -987,16 +981,16 @@ pub unsafe fn fn_80a10730(this: usize) {
 /// medium - the loop bound `+0x540 + 1`, the link word and the slot are
 /// literal; the slot's role is inferred.
 pub unsafe fn fn_80a0ffd0(this: usize) {
-    let count = crate::game::layouts::DaEnBigHanachan::at(this as usize).unk_540() as i32 + 1;
+    let wiggler = DaEnBigHanachan::at(this);
+    let count = (wiggler.segment_count() as u32) as i32 + 1;
     let mut holder = this + 0x544;
     for _ in 0..count {
-        let vtable = platform::read_u32(holder) as usize;
-        call1(platform::read_u32(vtable + 0x24) as usize, holder as u32);
-        holder = platform::read_u32(holder + 0x238) as usize;
+        call1(vmethod(holder, 0, 0x24), holder as u32);
+        holder = DHanaBodyBase::at(holder).next() as usize;
     }
 }
 
-/// Applies the five per-holder scales to the `+0x544` holder chain.
+/// Sets each chain segment's scale from a five-entry table and then runs its per-segment update.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a0f8b0` at `0x80A0F8B0` (192 bytes)
@@ -1017,14 +1011,15 @@ pub unsafe fn fn_80a0ffd0(this: usize) {
 /// medium - the five constant scales, the slot call, the `f1` scale store and
 /// the `+0x238` link are literal; the chain slot roles are inferred.
 pub unsafe fn fn_80a0f8b0(this: usize) {
+    let wiggler = DaEnBigHanachan::at(this);
     // observed: five stack floats; the loop indexes past them when the chain is
     // longer, exactly as the original does.
     let scales = [
-        read_f32(crate::platform::rel(W132_DAT_80B2ADA0)),
-        read_f32(crate::platform::rel(W132_DAT_80B2ADA4)),
-        read_f32(crate::platform::rel(W132_DAT_80B2ADA8)),
-        read_f32(crate::platform::rel(W132_DAT_80B2ADAC)),
-        read_f32(crate::platform::rel(W132_DAT_80B2ADB0)),
+        ro_f32(F_0_2),
+        ro_f32(F_0_3),
+        ro_f32(F_4),
+        ro_f32(F_8),
+        ro_f32(F_12),
     ];
     // observed 0x80A0F8F0..0x80A0F938: the five seeds live at `r1+8` and `r31`
     // walks that slot by four bytes per holder, so a longer chain reads the
@@ -1032,23 +1027,22 @@ pub unsafe fn fn_80a0f8b0(this: usize) {
     // than a Rust slice, which would panic past five.
     let mut scales = crate::platform::GuestLocal::at_frame(8, scales);
     let scales_base = scales.as_mut_ptr() as usize;
-    let count = crate::game::layouts::DaEnBigHanachan::at(this as usize).unk_540() as i32 + 1;
+    let count = (wiggler.segment_count() as u32) as i32 + 1;
     let mut holder = this + 0x544;
     for index in 0..count {
-        let vtable = platform::read_u32(holder) as usize;
         call2(
-            platform::read_u32(vtable + 0x0C) as usize,
+            vmethod(holder, 0, 0x0C),
             holder as u32,
-            (this + 0x524) as u32,
+            wiggler.heap_addr(),
         );
         let scale = read_f32(scales_base + index as usize * 4);
         w132_call_fu(W132_FN_800B6A70, scale, holder as u32);
-        holder = platform::read_u32(holder + 0x238) as usize;
+        holder = DHanaBodyBase::at(holder).next() as usize;
     }
 }
 
-/// Selects the low or high speed from bit 0 of `+4` and publishes it to the two
-/// in-REL globals before the spawn step.
+/// Selects a speed of plus or minus 1.5 from the low bit of its parameter word, notifies the
+/// attached object, rebuilds the segment offsets and runs the scroll-out check; returns 1.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a0f970` at `0x80A0F970` (156 bytes)
@@ -1070,22 +1064,24 @@ pub unsafe fn fn_80a0f8b0(this: usize) {
 /// medium - the selector, both constants, both global stores and all three
 /// calls are literal; the globals' consumers are outside this body.
 pub unsafe fn fn_80a0f970(this: usize) -> u32 {
-    let selected = if platform::read_u32(this + 4) & 1 != 0 {
-        read_f32(crate::platform::rel(W132_DAT_80B2AD98))
+    let multi = DActorMultiState::at(this);
+    let fbase = FBase::at(this);
+    let selected = if fbase.params() & 1 != 0 {
+        ro_f32(F_1_5_2)
     } else {
-        read_f32(crate::platform::rel(W132_DAT_80B2AD94))
+        ro_f32(F_1_2)
     };
-    write_f32(crate::platform::rel(W132_DAT_80B35230), selected);
-    write_f32(crate::platform::rel(W132_DAT_80B35234), -selected);
+    write_f32(rel(W132_DAT_80B35230), selected);
+    write_f32(rel(W132_DAT_80B35234), -selected);
 
-    w131_vt(this + 0x394, 0x10);
-    call1(crate::platform::rel(W132_FN_80A10630), this as u32);
-    call2(W132_FN_80064F50, this as u32, 0);
+    w131_vt(multi.state_mgr_addr() as usize, 0x10);
+    call1(rel(W132_FN_80A10630), this as u32);
+    call2(D_ACTOR_ACTOR_SCR_OUT_CHECK, this as u32, 0);
     1
 }
 
-/// Resets the `0x8016A960` holder, runs the three binders and finishes the
-/// holder.
+/// Resets the heap, builds the chain segments, sets their scales, creates the trail ring, and
+/// finishes the heap.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a0f5a0` at `0x80A0F5A0` (104 bytes)
@@ -1106,23 +1102,24 @@ pub unsafe fn fn_80a0f970(this: usize) -> u32 {
 /// high - the six push registers, the three binder calls and the holder finish
 /// are literal.
 pub unsafe fn fn_80a0f5a0(this: usize) {
+    let wiggler = DaEnBigHanachan::at(this);
     call6(
-        W132_FN_8016A960,
-        (this + 0x524) as u32,
+        M_HEAP_ALLOCATOR_CREATE_FRM_HEAP_TO_CURRENT,
+        wiggler.heap_addr(),
         0xFFFF_FFFF,
-        platform::read_u32(W132_WORD_80377C48),
+        platform::read_u32(GAME_HEAP),
         0,
         0x20,
         0,
     );
-    call1(crate::platform::rel(W132_FN_80A0F610), this as u32);
-    call1(crate::platform::rel(W132_FN_80A0F8B0), this as u32);
-    call1(crate::platform::rel(W132_FN_80A10170), this as u32);
-    call1(W132_FN_8016A9B0, (this + 0x524) as u32);
+    call1(rel(W132_FN_80A0F610), this as u32);
+    call1(rel(W132_FN_80A0F8B0), this as u32);
+    call1(rel(W132_FN_80A10170), this as u32);
+    call1(M_HEAP_ALLOCATOR_ADJUST_FRM_HEAP_RESTORE_CURRENT, wiggler.heap_addr());
 }
 
-/// Spawn-time store block of the `0x80A0F490` actor: extents, scale pairs and
-/// the state token dispatch.
+/// Spawn-time setup: sets facing, segment_count, gravity, speed target, visible and collision
+/// extents, and the head's offsets, then runs the three setup calls and sets the Dush state.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a0f490` at `0x80A0F490` (264 bytes)
@@ -1146,53 +1143,44 @@ pub unsafe fn fn_80a0f5a0(this: usize) {
 /// high - every constant, addend and store order is literal; the two `main.dol`
 /// float addends are read at run time.
 pub unsafe fn fn_80a0f490(this: usize) -> u32 {
-    let page = crate::platform::rel(W132_DAT_80B2AD90);
+    let wiggler = DaEnBigHanachan::at(this);
+    let act = DActor::at(this);
+    let body = DBaseActor::at(this);
+    let page = rel(W132_DAT_80B2AD90);
     let first_z = read_f32(page + 0x94) + read_f32(W132_DAT_8042BB0C);
     let second_z = read_f32(page + 0x98) + read_f32(W132_DAT_8042BB08);
 
-    crate::game::layouts::DActor::at(this as usize).set_facing(1);
-    crate::game::layouts::DaEnBigHanachan::at(this as usize).set_unk_540(4);
-    crate::game::layouts::DBaseActor::at(this as usize).set_gravity(read_f32(crate::platform::rel(W132_DAT_80B2AE1C)));
-    crate::game::layouts::DBaseActor::at(this as usize).speed_target().set_y(read_f32(crate::platform::rel(W132_DAT_80B2AE20)));
+    act.set_facing(1);
+    wiggler.set_segment_count(4 as i32);
+    body.set_gravity(ro_f32(F_NEG_0_06562));
+    body.speed_target().set_y(ro_f32(F_NEG_3_5));
     // 0x80A0F4EC `oris r0,r0,0x100` -> bit 24.
     platform::write_u32(this + 0x4FC, platform::read_u32(this + 0x4FC) | 0x0100_0000);
-    crate::game::layouts::DActor::at(this as usize).visible_offset().set_x(read_f32(page));
-    crate::game::layouts::DActor::at(this as usize).visible_offset().set_y(read_f32(crate::platform::rel(W132_DAT_80B2AE2C)));
-    crate::game::layouts::DActor::at(this as usize).visible_size().set_x(read_f32(crate::platform::rel(W132_DAT_80B2AE30)));
-    crate::game::layouts::DActor::at(this as usize).visible_size().set_y(read_f32(crate::platform::rel(W132_DAT_80B2AE30)));
-    crate::game::layouts::DActor::at(this as usize).set_unk_338(first_z);
-    crate::game::layouts::DActor::at(this as usize).set_unk_33c(first_z);
-    crate::game::layouts::DActor::at(this as usize).set_unk_340(second_z);
-    crate::game::layouts::DActor::at(this as usize).set_unk_344(second_z);
+    act.visible_offset().set_x(read_f32(page));
+    act.visible_offset().set_y(ro_f32(F_40));
+    act.visible_size().set_x(ro_f32(F_224));
+    act.visible_size().set_y(ro_f32(F_224));
+    act.set_unk_338(first_z);
+    act.set_unk_33c(first_z);
+    act.set_unk_340(second_z);
+    act.set_unk_344(second_z);
 
-    call1(crate::platform::rel(W132_FN_80A0F5A0), this as u32);
-    call1(crate::platform::rel(W132_FN_80A10590), this as u32);
-    call1(crate::platform::rel(W132_FN_80A10220), this as u32);
+    call1(rel(W132_FN_80A0F5A0), this as u32);
+    call1(rel(W132_FN_80A10590), this as u32);
+    call1(rel(W132_FN_80A10220), this as u32);
 
-    crate::game::layouts::DBaseActor::at(this as usize).center_offset().set_x(read_f32(page));
-    crate::game::layouts::DBaseActor::at(this as usize).center_offset().set_y(read_f32(crate::platform::rel(W132_DAT_80B2AE2C)));
-    crate::game::layouts::DBaseActor::at(this as usize).center_offset().set_z(read_f32(page));
-    w130_state_call(this, crate::platform::rel(W132_TOKEN_80B6EF18));
+    body.center_offset().set_x(read_f32(page));
+    body.center_offset().set_y(ro_f32(F_40));
+    body.center_offset().set_z(read_f32(page));
+    w130_state_call(this, rel(STATE_DUSH));
     1
 }
 
 // --- 133b.3 `0x80A10220` trail-record step -----------------------------------
 
-/// Samples the actor's position into the trail record ring.
-///
-/// The body seeds both speed words from the shared zero constant, probes the
-/// ground under `+0xAC` through `0x800757B0(x, &out, kind, 1, -1)` and adopts
-/// the reported height into `+0xB0` when the probe hits. The speed selector
-/// then takes `+0xE8` from the `1.5`/`-1.5` pair at `0x80B35230`, indexed by
-/// `+0x348 ^ 1`, with a literal `0.0` `+0xEC`.
-///
-/// The record ring at `+0x92C` holds `+0x928` records of `0x1C` bytes. Each
-/// iteration writes the current `(x, y)`, the three `s16` angles from
-/// `+0x5D0..0x5D4`, the planar distance from the previous record, the value of
-/// `0x80070820(this+0x1EC, side)` and the `u16` of
-/// `0x800708C0(this+0x1EC, side)`. When the animation query `0x80072BC0`
-/// reports a finished clip, `+0xEC` is reset to `0.0`. The actor's position is
-/// restored from the snapshot taken before the loop.
+/// Samples the head into the trail ring: sets the side speed, probes the ground under the head,
+/// then fills every ring record with the current position, angles and distance, advancing the
+/// animation at each sample, and restores the position at the end.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a10220` at `0x80A10220` (484 bytes)
@@ -1218,101 +1206,85 @@ pub unsafe fn fn_80a0f490(this: usize) -> u32 {
 /// animation calls are literal in the export; the record layout is `//
 /// inferred:` from the stride and the three writes.
 pub unsafe fn fn_80a10220(this: usize) {
-    let zero = read_f32(crate::platform::rel(0x80B2_AD90));
-    crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(zero);
-    crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(zero);
+    let wiggler = DaEnBigHanachan::at(this);
+    let act = DActor::at(this);
+    let body = DBaseActor::at(this);
+    let zero = ro_f32(F_0_4);
+    body.speed().set_x(zero);
+    body.speed().set_y(zero);
 
     // observed: `lha` of `+0x5D0/+0x5D2/+0x5D4` into `sp+0x20..0x24` before
     // `0x800757B0`; the loop stores those copies (`lha r29..r31,0x20(r1)`).
     let angles = [
-        crate::game::layouts::DaEnBigHanachan::at(this as usize).unk_5d0(),
-        crate::game::layouts::DaEnBigHanachan::at(this as usize).unk_5d2(),
-        crate::game::layouts::DaEnBigHanachan::at(this as usize).unk_5d4(),
+        (wiggler.head_ang().x() as u16),
+        (wiggler.head_ang().y() as u16),
+        (wiggler.head_ang().z() as u16),
     ];
 
-    let mut ground = crate::platform::GuestLocal::new( [zero.to_bits(), 0u32]);
+    let mut ground = GuestLocal::new([zero.to_bits(), 0u32]);
     let hit = call5(
-        FN_800757B0,
-        (this + 0xAC) as u32,
+        D_BC_CHECK_GROUND,
+        body.pos().addr,
         ground.as_mut_ptr() as u32,
-        crate::game::layouts::DActor::at(this as usize).layer() as u32,
+        act.layer() as u32,
         1,
         0xFFFF_FFFF,
     );
     if hit != 0 {
-        crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(f32::from_bits(ground[0]));
+        body.pos().set_y(f32::from_bits(ground[0]));
     }
 
     // observed: the snapshot restores the position after the loop.
-    let saved_x = crate::game::layouts::DBaseActor::at(this as usize).pos().x();
-    let saved_y = crate::game::layouts::DBaseActor::at(this as usize).pos().y();
-    let saved_z = crate::game::layouts::DBaseActor::at(this as usize).pos().z();
+    let saved_x = body.pos().x();
+    let saved_y = body.pos().y();
+    let saved_z = body.pos().z();
 
-    let side = crate::game::layouts::DActor::at(this as usize).facing();
+    let side = act.facing();
     // observed: `xori 1` selects the opposite lane of the 1.5 / -1.5 pair.
-    crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(read_f32(crate::platform::rel(0x80B3_5230) + ((side ^ 1) as usize) * 4));
-    crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(zero);
+    body.speed().set_x(read_f32(rel(F_1_5_3) + ((side ^ 1) as usize) * 4));
+    body.speed().set_y(zero);
 
-    let mut record = crate::game::layouts::DaEnBigHanachan::at(this as usize).unk_92c() as usize;
+    let mut record = wiggler.trail_ring() as usize;
     let mut previous_x = saved_x;
     let mut previous_y = saved_y;
     let mut index = 0u32;
-    while index < (crate::game::layouts::DaEnBigHanachan::at(this as usize).unk_928() as u32) {
-        let x = crate::game::layouts::DBaseActor::at(this as usize).pos().x();
-        let y = crate::game::layouts::DBaseActor::at(this as usize).pos().y();
-        write_f32(record, x);
-        write_f32(record + 4, y);
-        platform::write_u16(record + 8, angles[0]);
-        platform::write_u16(record + 10, angles[1]);
-        platform::write_u16(record + 12, angles[2]);
+    while index < (wiggler.trail_count() as u32) {
+        let x = body.pos().x();
+        let y = body.pos().y();
+        HanaTrailRecord::at(record).set_x(x);
+        HanaTrailRecord::at(record).set_y(y);
+        HanaTrailRecord::at(record).set_angle_x(angles[0]);
+        HanaTrailRecord::at(record).set_angle_y(angles[1]);
+        HanaTrailRecord::at(record).set_angle_z(angles[2]);
 
         let dx = previous_x - x;
         let dy = previous_y - y;
-        write_f32(record + 16, w141_sqrtf(dx * dx + dy * dy));
-        previous_x = read_f32(record);
-        previous_y = read_f32(record + 4);
+        HanaTrailRecord::at(record).set_length(w141_sqrtf(dx * dx + dy * dy));
+        previous_x = HanaTrailRecord::at(record).x();
+        previous_y = HanaTrailRecord::at(record).y();
 
-        call1(FN_8006CDE0, this as u32);
-        call1(FN_800955F0, this as u32);
-        if call1(FN_80072BC0, (this + 0x1EC) as u32) != 0 {
-            crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(zero);
+        call1(D_BASE_ACTOR_CALC_SPEED_Y, this as u32);
+        call1(D_EN_POS_MOVE, this as u32);
+        if call1(D_BC_CHECK_FOOT_ENM, act.bc().addr) != 0 {
+            body.speed().set_y(zero);
         }
-        platform::write_u16(
-            record + 24,
-            call2(EN85_FN_800708C0, (this + 0x1EC) as u32, side as u32) as u16,
-        );
+        HanaTrailRecord::at(record).set_unk_18(call2(D_BC_GET_SAKA_ANGLE, act.bc().addr, side as u32) as u16);
         // observed 0x80A103B0: `getSakaUpDown` returns in r3, stored with `stw`.
-        platform::write_u32(
-            record + 20,
-            call2(EN85_FN_80070820, (this + 0x1EC) as u32, side as u32),
-        );
+        HanaTrailRecord::at(record).set_unk_14(call2(D_BC_GET_SAKA_UP_DOWN, act.bc().addr, side as u32));
 
         record += 0x1C;
         index += 1;
     }
 
-    crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(saved_x);
-    crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(saved_y);
-    crate::game::layouts::DBaseActor::at(this as usize).pos().set_z(saved_z);
+    body.pos().set_x(saved_x);
+    body.pos().set_y(saved_y);
+    body.pos().set_z(saved_z);
 }
 
 // --- 137h.1 `0x80A0F610` `0x288`-byte chain-segment builder -------------------
 
-/// Appends one `0x288`-byte chain segment per `+0x540` slot and links them
-/// through `+0x238`.
-///
-/// This is the wider sibling of [`fn_80a707e0`] (652 bytes, `0x278`-byte
-/// segments) and is called by [`fn_80a0f5a0`] after the `0x8016A960` holder
-/// reset. It reads the per-side halfword table at `0x80B6EF08` (BSS), doubles
-/// it into the segment y angle, stages `(0, angle, 0)` on the actor's
-/// `+0x5D0..+0x5D4` triple and then consumes `+0x540` slots: `z` starts at
-/// `+0x5CC` and drops by `10.0` per segment, `x`/`y` stay at `+0x5C4`/`+0x5C8`.
-///
-/// Each segment gets the temporary vtable `0x803158D8`, the holder pair
-/// `+8`/`+0x48` (vtable `0x80B330E0`), position `+0x80`, angles `+0x8C`, the
-/// parent at `+0x224`, the `0x800B6830` attach with the `lfs` angle at
-/// `0x8042C5C8`, the `+0x24C` sub-object, weight `-1.0` at `+0x26C`, its slot
-/// index at `+0x270` and the final vtables `0x80315770` / `0x803157C0`.
+/// Builds the chain: allocates one segment per segment_count step, links them, places each one
+/// lower than the last with its own angle, and gives each its collision objects.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a0f610` at `0x80A0F610` (660 bytes)
@@ -1335,80 +1307,82 @@ pub unsafe fn fn_80a10220(this: usize) {
 /// state filled elsewhere, the `0x8042C5C8` angle is a runtime word, and the
 /// `0x8008C200`/`0x8016A5E0` sub-object layouts are only shaped by this stream.
 pub unsafe fn fn_80a0f610(this: usize) {
+    let wiggler = DaEnBigHanachan::at(this);
+    let act = DActor::at(this);
     // observed: `lbz r0,0x348(r3)` / `rlwinm r0,r0,1,0,30` /
     // `lhax r5,r4,r0` with r4 = 0x80B6EF08.
-    let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
-    let angle = platform::read_u16(crate::platform::rel(W155_TABLE_80B6EF08) + side * 2) as i16;
+    let side = act.facing() as usize;
+    let angle = platform::read_u16(rel(W155_TABLE_80B6EF08) + side * 2) as i16;
     // observed: `rlwinm r0,r5,1,0,30` and `sth r5,0x5D2(r3)`.
     let doubled = angle.wrapping_mul(2);
-    crate::game::layouts::DaEnBigHanachan::at(this as usize).set_unk_5d0(0);
-    crate::game::layouts::DaEnBigHanachan::at(this as usize).set_unk_5d2(angle as u16);
-    crate::game::layouts::DaEnBigHanachan::at(this as usize).set_unk_5d4(0);
+    wiggler.head_ang().set_x(0);
+    wiggler.head_ang().set_y((angle as u16) as i16);
+    wiggler.head_ang().set_z(0);
 
-    let x = read_f32(this + 0x5C4);
-    let y = read_f32(this + 0x5C8);
-    let mut z = read_f32(this + 0x5CC);
-    let step = read_f32(crate::platform::rel(W155_F32_80B2AE34));
-    let count = crate::game::layouts::DaEnBigHanachan::at(this as usize).unk_540() as i32;
+    let x = wiggler.head_pos().x();
+    let y = wiggler.head_pos().y();
+    let mut z = wiggler.head_pos().z();
+    let step = ro_f32(F_10);
+    let count = (wiggler.segment_count() as u32) as i32;
     let mut link = this + 0x544;
 
     for index in 0..count {
         // observed: `lfs f0,84(r1)` / `fsubs f0,f0,f29` / `stfs f0,84(r1)`.
         z -= step;
-        let object = call1(W155_FN_802B9210, 0x288) as usize;
+        let object = call1(NW, 0x288) as usize;
         if object != 0 {
-            platform::write_u32(object, W155_VT_803158D8);
-            platform::write_u32(object + 4, 0);
-            call1(FN_80169CD0, (object + 8) as u32);
-            call1(FN_80168D10, (object + 0x48) as u32);
-            platform::write_u32(object + 0x48, crate::platform::rel(W155_VT_80B330E0));
-            write_f32(object + 0x80, x);
-            write_f32(object + 0x84, y);
-            write_f32(object + 0x88, z);
+            DHanaBodyBase::at(object).set_vtable(W155_VT_803158D8);
+            DHanaBodyBase::at(object).set_unk_4(0);
+            call1(MDL_CT, (object + 8) as u32);
+            call1(FANM_CT, (object + 0x48) as u32);
+            DHanaBodyBase::at(object).set_anim_vtable(rel(W155_VT_80B330E0));
+            DHanaBodyBase::at(object).pos().set_x(x);
+            DHanaBodyBase::at(object).pos().set_y(y);
+            DHanaBodyBase::at(object).pos().set_z(z);
             // observed: `sth r0,0x8C` (zero), `sth r5,0x8E` (doubled) and
             // `sth r0,0x90` (zero) from the three staged halfwords.
-            platform::write_u16(object + 0x8C, 0);
-            platform::write_u16(object + 0x8E, doubled as u16);
-            platform::write_u16(object + 0x90, 0);
-            call1(FN_8008C200, (object + 0xC4) as u32);
-            call1(FN_8008C200, (object + 0x168) as u32);
-            platform::write_u32(object + 0x224, this as u32);
-            platform::write_u32(object + 0x228, 1);
-            platform::write_u16(object + 0x230, 0);
-            write_f32(object + 0x234, read_f32(crate::platform::rel(W155_F32_80B2AD90)));
-            platform::write_u32(object + 0x238, 0);
+            DHanaBodyBase::at(object).angle().set_x(0);
+            DHanaBodyBase::at(object).angle().set_y(doubled as i16);
+            DHanaBodyBase::at(object).angle().set_z(0);
+            call1(D_CC_CT, (object + 0xC4) as u32);
+            call1(D_CC_CT, (object + 0x168) as u32);
+            DHanaBodyBase::at(object).set_owner(this as u32);
+            DHanaBodyBase::at(object).set_unk_228(1);
+            DHanaBodyBase::at(object).set_unk_230(0);
+            DHanaBodyBase::at(object).set_unk_234(ro_f32(F_0));
+            DHanaBodyBase::at(object).set_next(0);
             // observed: `lfs f1,-14904(r19)` is a **single**; the sibling
             // fn_80a707e0 loads a double at the same call.
             let _ = w155_call_fuuu(
-                W155_FN_800B6830,
+                D_HANA_BODY_BASE_SET_POS_ANGLE,
                 read_f32(W155_PTR_8042C5C8),
                 object as u32,
-                (object + 0x80) as u32,
-                (object + 0x8C) as u32,
+                DHanaBodyBase::at(object).pos().addr,
+                DHanaBodyBase::at(object).angle().addr,
             );
-            platform::write_u32(object, W155_VT_80315840);
-            platform::write_u32(object + 0x23C, 0);
-            platform::write_u32(object + 0x240, W155_VT_803295D8);
-            platform::write_u32(object + 0x244, 0);
-            platform::write_u32(object + 0x248, 0);
-            call1(FN_8016A5E0, (object + 0x24C) as u32);
-            platform::write_u32(object + 0x240, W155_VT_80329548);
-            platform::write_u32(object + 0x268, 0);
-            write_f32(object + 0x26C, read_f32(crate::platform::rel(W155_F32_80B2AE38)));
-            platform::write_u32(object + 0x270, index as u32);
-            platform::write_u8(object + 0x274, 0);
-            platform::write_u8(object + 0x275, 0);
-            platform::write_u16(object + 0x276, 0);
-            platform::write_u32(object, W155_VT_80315770);
-            platform::write_u32(object + 0x278, W155_VT_803157C0);
-            platform::write_u32(object + 0x27C, object as u32);
-            platform::write_u32(object + 0x280, 0);
-            platform::write_u32(object + 0x284, 0);
+            DHanaBodyBase::at(object).set_vtable(W155_VT_80315840);
+            DHanaBodyBase::at(object).set_unk_23c(0);
+            DHanaBodyBase::at(object).set_unk_240(W155_VT_803295D8);
+            DHanaBodyBase::at(object).set_unk_244(0);
+            DHanaBodyBase::at(object).set_unk_248(0);
+            call1(M_ALLOCATOR_CT, (object + 0x24C) as u32);
+            DHanaBodyBase::at(object).set_unk_240(W155_VT_80329548);
+            DHanaBodyBase::at(object).set_unk_268(0);
+            DHanaBodyBase::at(object).set_unk_26c(ro_f32(F_NEG_1));
+            DHanaBodyBase::at(object).set_unk_270(index as u32);
+            DHanaBodyBase::at(object).set_unk_274(0);
+            DHanaBodyBase::at(object).set_unk_275(0);
+            DHanaBodyBase::at(object).set_unk_276(0);
+            DHanaBodyBase::at(object).set_vtable(W155_VT_80315770);
+            DaEnBigHanachanBody::at(object).set_unk_278(W155_VT_803157C0);
+            DaEnBigHanachanBody::at(object).set_unk_27c(object as u32);
+            DaEnBigHanachanBody::at(object).set_unk_280(0);
+            DaEnBigHanachanBody::at(object).set_unk_284(0);
         }
         // observed: `stfs f28,0x234(r28)` sits *outside* the null guard, so the
         // shipped code writes address 0x234 when the allocator fails. Preserved.
-        write_f32(object + 0x234, read_f32(crate::platform::rel(W155_F32_80B2ADB4)));
-        platform::write_u32(link + 0x238, object as u32);
+        DHanaBodyBase::at(object).set_unk_234(ro_f32(F_5));
+        DHanaBodyBase::at(link).set_next(object as u32);
         link = object;
     }
 }

@@ -6,6 +6,10 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::DBase;
+use crate::game::layouts::{DBaseActor};
+use crate::game::layouts::{DaEnBlueCoin};
+use crate::game::layouts::{DaEnBlueCoinPlayer};
 
 
 /// Arms the blue coin's collect response in the ending scene.
@@ -37,11 +41,11 @@ use crate::game::enemies::*;
 /// consumer is in this run.
 pub unsafe fn fn_80a258a0(actor: usize) {
     if call0_ret_u32(W76_FN_80081BA0) == 0 {
-        platform::write_u16(actor + 0x6A0, 0);
+        DaEnBlueCoin::at(actor).set_unk_6a0(0);
         return;
     }
 
-    platform::write_u16(actor + 0x6A0, 0x2F);
+    DaEnBlueCoin::at(actor).set_unk_6a0(0x2F);
     if call1(W76_FN_80036A70, actor as u32) == 0 {
         return;
     }
@@ -49,11 +53,11 @@ pub unsafe fn fn_80a258a0(actor: usize) {
     call4(
         W76_FN_800777B0,
         platform::read_u32(W76_DAT_80429DD0),
-        ((read_f32(actor + 0x6E8) as i32) & 0xFFFF) as u32,
-        (((-read_f32(actor + 0x6EC)) as i32) & 0xFFFF) as u32,
+        ((DaEnBlueCoin::at(actor).unk_6e8() as i32) & 0xFFFF) as u32,
+        (((-DaEnBlueCoin::at(actor).unk_6ec()) as i32) & 0xFFFF) as u32,
         crate::game::layouts::DActor::at(actor as usize).layer() as u32,
     );
-    if platform::read_u32(actor + 0x938) != 0 {
+    if DaEnBlueCoin::at(actor).unk_938() != 0 {
         crate::platform::in_frame(crate::platform::rel(0x80A2_57E0u32), || fn_80a257e0(actor));
     }
 }
@@ -83,14 +87,14 @@ pub unsafe fn fn_80a258a0(actor: usize) {
 /// # Confidence
 /// high - all five constants, the timer value and the sound id are literal.
 pub unsafe fn fn_80a25950(actor: usize) {
-    platform::write_u16(actor + 0x93C, 0x1C);
+    DaEnBlueCoin::at(actor).set_unk_93c(0x1C);
     crate::game::layouts::DBaseActor::at(actor as usize).speed_target().set_x(read_f32(crate::platform::rel(W76_DAT_80B2E428)));
     crate::game::layouts::DBaseActor::at(actor as usize).speed_target().set_y(read_f32(crate::platform::rel(W76_DAT_80B2E42C)));
     crate::game::layouts::DBaseActor::at(actor as usize).speed_target().set_z(read_f32(crate::platform::rel(W76_DAT_80B2B85C)));
     crate::game::layouts::DBaseActor::at(actor as usize).set_gravity(read_f32(crate::platform::rel(W76_DAT_80B2E430)));
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(read_f32(crate::platform::rel(W76_DAT_80B2E440)));
 
-    let player = platform::read_u8(actor + 0x93E) as i8 as i32;
+    let player = DaEnBlueCoin::at(actor).unk_93e() as i32;
     let variant = call1(W76_FN_80069530, player as u32);
 
     let sound_manager = platform::read_u32(W76_DAT_80429D60);
@@ -98,7 +102,7 @@ pub unsafe fn fn_80a25950(actor: usize) {
     call2(
         FN_8006A4B0,
         position.as_mut_ptr() as u32,
-        (actor + 0xAC) as u32,
+        (actor + DBaseActor::OFFSET_POS) as u32,
     );
     call4(
         FN_80198C30,
@@ -143,8 +147,8 @@ pub unsafe fn fn_80a25a20(actor: usize) {
     let yaw = crate::game::layouts::DBaseActor::at(actor as usize).angle().y().wrapping_add(0x800);
     crate::game::layouts::DBaseActor::at(actor as usize).angle().set_y((yaw as u16) as i16);
 
-    if read_i16(actor + 0x93C) == 0 {
-        let player = platform::read_u8(actor + 0x93E) as i8 as i32;
+    if DaEnBlueCoin::at(actor).unk_93c() == 0 {
+        let player = DaEnBlueCoin::at(actor).unk_93e() as i32;
         call1(FN_80060250, player as u32);
         call6_f64x2(
             FN_800E20A0,
@@ -157,8 +161,8 @@ pub unsafe fn fn_80a25a20(actor: usize) {
         );
         call1(FN_80162510, actor as u32);
     } else {
-        let timer = read_i16(actor + 0x93C).wrapping_sub(1);
-        platform::write_u16(actor + 0x93C, timer as u16);
+        let timer = DaEnBlueCoin::at(actor).unk_93c().wrapping_sub(1);
+        DaEnBlueCoin::at(actor).set_unk_93c((timer as u16) as i16);
     }
 }
 
@@ -207,35 +211,35 @@ pub unsafe fn fn_80a250a0() -> usize {
     let actor = call1(FN_801628C0, 0x940) as usize;
     if actor != 0 {
         call1(FN_80094E80, actor as u32);
-        platform::write_u32(actor + 0x60, W76_VT_CLASS_BASE);
+        platform::write_u32(actor + DBase::OFFSET_VPTR, W76_VT_CLASS_BASE);
         call1(FN_8007F7A0, (actor + 0x534) as u32);
-        platform::write_u32(actor + 0x60, crate::platform::rel(W76_VT_COIN));
+        platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(W76_VT_COIN));
         call1(FN_800145B0, (actor + 0x698) as u32);
-        platform::write_u32(actor + 0x60, W76_VT_COIN_BASE);
+        platform::write_u32(actor + DBase::OFFSET_VPTR, W76_VT_COIN_BASE);
         call1(FN_80069020, (actor + 0x74C) as u32);
-        platform::write_u32(actor + 0x768, 0);
+        DaEnBlueCoin::at(actor).set_unk_768(0);
         call1(FN_80169CD0, (actor + 0x76C) as u32);
         call1(FN_80169CD0, (actor + 0x7AC) as u32);
         call1(FN_80169CD0, (actor + 0x7EC) as u32);
 
-        call1(FN_80168D10, (actor + 0x82C) as u32);
-        platform::write_u32(actor + 0x82C, crate::platform::rel(W76_VT_ANIM_BASE));
-        call1(FN_80168D10, (actor + 0x864) as u32);
-        platform::write_u32(actor + 0x864, crate::platform::rel(W76_VT_ANIM_BASE));
+        call1(FN_80168D10, (actor + DaEnBlueCoin::OFFSET_UNK_82C) as u32);
+        DaEnBlueCoin::at(actor).set_unk_82c(crate::platform::rel(W76_VT_ANIM_BASE));
+        call1(FN_80168D10, (actor + DaEnBlueCoin::OFFSET_UNK_864) as u32);
+        DaEnBlueCoin::at(actor).set_unk_864(crate::platform::rel(W76_VT_ANIM_BASE));
 
-        platform::write_u32(actor + 0x89C, W76_VT_SUB_TEMP);
-        platform::write_u32(actor + 0x8A0, 0);
-        platform::write_u32(actor + 0x8A4, 0);
+        DaEnBlueCoin::at(actor).set_unk_89c(W76_VT_SUB_TEMP);
+        DaEnBlueCoin::at(actor).set_unk_8a0(0);
+        DaEnBlueCoin::at(actor).set_unk_8a4(0);
         call1(FN_8016A5E0, (actor + 0x8A8) as u32);
-        platform::write_u32(actor + 0x89C, W76_VT_SUB_SECOND);
-        platform::write_u32(actor + 0x8C4, 0);
+        DaEnBlueCoin::at(actor).set_unk_89c(W76_VT_SUB_SECOND);
+        DaEnBlueCoin::at(actor).set_unk_8c4(0);
 
-        platform::write_u32(actor + 0x60, crate::platform::rel(W76_VT_BLUE_COIN));
+        platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(W76_VT_BLUE_COIN));
         call1(FN_80069020, (actor + 0x8D0) as u32);
-        platform::write_u32(actor + 0x8EC, 0);
+        DaEnBlueCoin::at(actor).set_unk_8ec(0);
         call1(FN_80169CD0, (actor + 0x8F0) as u32);
-        platform::write_u32(actor + 0x930, 0);
-        platform::write_u32(actor + 0x934, 0);
+        DaEnBlueCoin::at(actor).set_unk_930(0);
+        DaEnBlueCoin::at(actor).set_unk_934(0);
     }
     actor
 }
@@ -310,7 +314,7 @@ pub unsafe fn fn_80a251c0(actor: usize, free_flag: i32) -> usize {
 /// medium - the calls and offsets are literal; the pop semantics come from the
 /// `0x80014860` export, as in [`fn_80a23850`].
 pub unsafe fn fn_80a256d0(actor: usize) -> u32 {
-    let owner = platform::read_u32(actor + 0x930);
+    let owner = DaEnBlueCoin::at(actor).unk_930();
     if owner != 0 {
         let request = call2(W76_FN_80078520, owner, 0) as usize;
         call2(W76_FN_80014860, request as u32, (actor + 0x698) as u32);
@@ -363,9 +367,9 @@ pub unsafe fn fn_80a25730(actor: usize) {
         crate::platform::rel(W76_STR_OBJ_COIN),
         crate::platform::rel(W76_STR_G3D_OBJ_COIN),
     );
-    platform::write_u32(actor + 0x8EC, model);
+    DaEnBlueCoin::at(actor).set_unk_8ec(model);
 
-    let mut nodes = crate::platform::GuestLocal::new( [call2(FN_80239E30, (actor + 0x8EC) as u32, crate::platform::rel(W76_STR_OBJ_COIN_BLUE))]);
+    let mut nodes = crate::platform::GuestLocal::new( [call2(FN_80239E30, (actor + DaEnBlueCoin::OFFSET_UNK_8EC) as u32, crate::platform::rel(W76_STR_OBJ_COIN_BLUE))]);
     call6(
         FN_80169D90,
         (actor + 0x8F0) as u32,
@@ -406,7 +410,7 @@ pub unsafe fn fn_80a25730(actor: usize) {
 /// literal; that `+0x3E8` is the coin counter is inferred from the increment
 /// and from the `0x80060250` score call in [`fn_80a25a20`].
 pub unsafe fn fn_80a257e0(actor: usize) {
-    let owner = platform::read_u32(actor + 0x938);
+    let owner = DaEnBlueCoin::at(actor).unk_938();
 
     let mut current = 0u32;
     loop {
@@ -415,9 +419,9 @@ pub unsafe fn fn_80a257e0(actor: usize) {
             break;
         }
         let player = current as usize;
-        if platform::read_u32(player + 0x3D0) == owner {
-            let count = platform::read_u32(player + 0x3E8).wrapping_add(1);
-            platform::write_u32(player + 0x3E8, count);
+        if DaEnBlueCoinPlayer::at(player).unk_3d0() == owner {
+            let count = DaEnBlueCoinPlayer::at(player).unk_3e8().wrapping_add(1);
+            DaEnBlueCoinPlayer::at(player).set_unk_3e8(count);
             return;
         }
     }
@@ -429,9 +433,9 @@ pub unsafe fn fn_80a257e0(actor: usize) {
             return;
         }
         let player = current as usize;
-        if platform::read_u32(player + 0x3D0) == owner {
-            let count = platform::read_u32(player + 0x3E8).wrapping_add(1);
-            platform::write_u32(player + 0x3E8, count);
+        if DaEnBlueCoinPlayer::at(player).unk_3d0() == owner {
+            let count = DaEnBlueCoinPlayer::at(player).unk_3e8().wrapping_add(1);
+            DaEnBlueCoinPlayer::at(player).set_unk_3e8(count);
             return;
         }
     }

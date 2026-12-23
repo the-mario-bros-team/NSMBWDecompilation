@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DaFloorJrB};
 use crate::game::bases::*;
 
 /// Allocates and constructs the `0x8A8`-byte derived board actor.
@@ -38,7 +39,7 @@ pub unsafe fn fn_806842d0() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x8A8) as usize;
     if object != 0 {
         platform::in_frame(crate::platform::rel(0x8068_3750u32), || fn_80683750(object));
-        platform::write_u32(object + 0x60, crate::platform::rel(0x807E_D83C));
+        platform::write_u32(object + DaFloorJrB::OFFSET_VPTR, crate::platform::rel(0x807E_D83C));
     }
     object
 }

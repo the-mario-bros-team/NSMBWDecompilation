@@ -1,0 +1,62 @@
+{
+  "name": "daEnGuraYuka_c",
+  "base": "dEn_c",
+  "size": 1184,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1152,
+      "size": 4,
+      "type": "f32",
+      "name": "base_height"
+    },
+    {
+      "offset": 1156,
+      "size": 4,
+      "type": "f32",
+      "name": "spring_offset"
+    },
+    {
+      "offset": 1160,
+      "size": 4,
+      "type": "f32",
+      "name": "spring_speed"
+    },
+    {
+      "offset": 1164,
+      "size": 4,
+      "type": "f32",
+      "name": "spring_term"
+    },
+    {
+      "offset": 1168,
+      "size": 2,
+      "type": "i16",
+      "name": "tilt"
+    },
+    {
+      "offset": 1170,
+      "size": 2,
+      "type": "u16",
+      "name": "tilt_limit"
+    },
+    {
+      "offset": 1172,
+      "size": 2,
+      "type": "i16",
+      "name": "roll_feedback"
+    },
+    {
+      "offset": 1174,
+      "size": 2,
+      "type": "i16",
+      "name": "wobble"
+    },
+    {
+      "offset": 1176,
+      "size": 1,
+      "type": "u8",
+      "name": "neighbour_mask"
+    }
+  ]
+}

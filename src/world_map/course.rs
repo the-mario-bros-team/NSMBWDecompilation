@@ -1,11 +1,23 @@
-//! `daWmCourse_c`: 17 functions.
+//! `daWmCourse_c`: a course node's model on the world map (`cobCourse`), 17
+//! functions.
 //!
-//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! Start at [`fn_807605c0`] (the constructor). The fields are typed by the
+//! [`DaWmCourse`] view of guest memory (`layouts/worldmap/daWmCourse_c.json`);
+//! engine calls are named in [`super::engine`].
+//!
+//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); helpers shared with it are
+//! `use`d below.
 
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use super::engine::*;
+use crate::game::layouts::{DBaseActor, DWmActor, DWmDemoActor, DaWmCourse, FBase};
+
+/// `"cobCourse"`
+const STR_COBCOURSE: usize = 0x8081_5090;
+/// `"g3d/model.brres"`
+const STR_G3D_MODEL_BRRES: usize = 0x8081_5080;
 
 
 /// Constructs the `cobCourse` door object.
@@ -33,23 +45,24 @@ use crate::game::bases::*;
 /// # Confidence
 /// high - the vtable, both sizes and every store are literal.
 pub unsafe fn fn_807605c0(door: usize) -> usize {
-    abi_call1!(0x800F_5FD0, door);
-    platform::write_u32(door + 0x184, 0xFFFF_FFFF);
-    platform::write_u32(door + 0x60, crate::platform::rel(0x8081_50A0));
-    abi_call1!(0x8006_9020, door + 0x188);
-    platform::write_u32(door + 0x1A4, 0);
-    abi_call1!(0x8016_A2F0, door + 0x1A8);
+    let course = DaWmCourse::at(door);
+    abi_call1!(D_WM_DEMO_ACTOR_CT, door);
+    course.set_unk_184(0xFFFF_FFFF);
+    platform::write_u32(door + DaWmCourse::OFFSET_VPTR, crate::platform::rel(0x8081_50A0));
+    abi_call1!(D_HEAP_ALLOCATOR_CT, door + 0x188);
+    course.set_unk_1a4(0);
+    abi_call1!(SMDL_CT, door + 0x1A8);
     // unknown: 0x802DC9A0 builds an inline array of three 0x2C-byte animation
     // slots at +0x1B4 with the constructor/destructor pair given.
     abi_call5!(
-        0x802D_C9A0,
+        CONSTRUCT_ARRAY,
         door + 0x1B4,
         crate::platform::rel(0x806F_3080u32),
         0x8016_5E70,
         0x2C,
         3
     );
-    platform::write_u32(door + 0x244, 0);
+    course.set_unk_244(0);
     door
 }
 
@@ -81,9 +94,12 @@ pub unsafe fn fn_807605c0(door: usize) -> usize {
 /// medium - the calls are literal, but two of them (`0x801015E0`,
 /// `0x801006C0`) have hidden receivers and `0x80761880` stays an address call.
 pub unsafe fn fn_80760a80(door: usize) -> u32 {
+    let course = DaWmCourse::at(door);
+    let body = DBaseActor::at(door);
+    let fbase = FBase::at(door);
     let players = platform::read_u32(0x8042_A1AC) as usize;
-    let current = abi_call1!(0x8010_15E0, players as u32);
-    let dispatch = ptr_at(ptr_at(door + 0x60) + 0x60);
+    let current = abi_call1!(D_CS_SEQ_MNG_GET_CUT_NAME, players as u32);
+    let dispatch = ptr_at(ptr_at(door + DaWmCourse::OFFSET_VPTR) + 0x60);
     abi_call3!(
         dispatch,
         door as u32,
@@ -92,21 +108,21 @@ pub unsafe fn fn_80760a80(door: usize) -> u32 {
     );
 
     fn_80760ff0(door);
-    if platform::read_u32(0x8042_CF84) != platform::read_u32(door + 4) {
+    if platform::read_u32(0x8042_CF84) != fbase.params() {
         // unknown: 0x801006C0 pushes the object's position into the scene
         // collision manager at 0x8042A18C.
         abi_call3!(
             0x8010_06C0,
             platform::read_u32(0x8042_A18C),
-            platform::read_u32(door + 0x184),
-            (door + 0xAC) as u32
+            course.unk_184(),
+            body.pos().addr
         );
     }
     crate::platform::in_frame(crate::platform::rel(0x8076_0F40u32), || fn_80760f40(door));
     // observed: 0x80761880 is a paired-single body; it is called by address.
     abi_call1!(crate::platform::rel(0x8076_1880), door);
 
-    let slot = platform::read_i32(door + 0x238);
+    let slot = course.unk_238() as i32;
     vmethod0(door + slot as usize * 0x2C + 0x1B4, 0x14);
     vmethod0(door + 0x1A8, 0x1C);
     1
@@ -169,26 +185,28 @@ pub unsafe fn fn_80760b50(door: usize) -> u32 {
 /// `0x800FC370`, `0x800FB1A0`) have hidden receivers and their roles are
 /// inferred from the branch structure.
 pub unsafe fn fn_80760b90(door: usize) {
+    let course = DaWmCourse::at(door);
+    let fbase = FBase::at(door);
     abi_call5!(
-        0x8006_90C0,
+        D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
         door + 0x188,
         0xFFFF_FFFF,
-        platform::read_u32(0x8037_7C48),
+        platform::read_u32(G_GAME_HEAP),
         0,
         0x20
     );
 
     let holder = abi_call3!(
-        0x800D_F180,
-        platform::read_u32(0x8042_A038) + 4,
-        crate::platform::rel(0x8081_5090u32),
-        crate::platform::rel(0x8081_5080u32)
+        D_RES_GET_RES,
+        platform::read_u32(G_RES_MNG) + 4,
+        crate::platform::rel(STR_COBCOURSE),
+        crate::platform::rel(STR_G3D_MODEL_BRRES)
     );
-    platform::write_u32(door + 0x1A4, holder);
+    course.set_unk_1a4(holder);
 
-    let mut model = crate::platform::GuestLocal::new( [abi_call2!(0x8023_9E30, door + 0x1A4, crate::platform::rel(0x8081_5090u32))]);
+    let mut model = crate::platform::GuestLocal::new( [abi_call2!(RES_FILE_GET_RES_MDL, door + 0x1A4, crate::platform::rel(STR_COBCOURSE))]);
     abi_call6!(
-        0x8016_A3A0,
+        SMDL_CREATE,
         door + 0x1A8,
         model.as_mut_ptr() as u32,
         door + 0x188,
@@ -197,19 +215,19 @@ pub unsafe fn fn_80760b90(door: usize) {
         0
     );
 
-    let part = abi_call1!(0x8016_8400, door + 0x1A8);
+    let part = abi_call1!(BMDL_GET_RES_MDL, door + 0x1A8);
     for index in 0..3usize {
         let slot = door + index * 0x2C + 0x1B4;
         // observed: the three clip names are reached through the pointer table
         // at 0x80815070.
         let mut clip = crate::platform::GuestLocal::new( [abi_call2!(
-            0x8023_A190,
+            RES_FILE_GET_RES_ANM_CLR,
             door + 0x1A4,
             platform::read_u32(crate::platform::rel(0x8081_5070) + index * 4)
         )]);
         let mut part_copy = crate::platform::GuestLocal::new( [part]);
         abi_call6!(
-            0x8016_5C30,
+            ANM_MAT_CLR_CREATE,
             slot as u32,
             part_copy.as_mut_ptr() as u32,
             clip.as_mut_ptr() as u32,
@@ -218,19 +236,19 @@ pub unsafe fn fn_80760b90(door: usize) {
             1
         );
         call_f32_u32x2(
-            0x8016_6310,
+            ANM_MAT_CLR_SET_RATE,
             platform::read_f32(crate::platform::rel(0x807C_EDD0)),
             slot as u32,
             0,
         );
         call_f32_u32x2(
-            0x8016_62F0,
+            ANM_MAT_CLR_SET_FRAME,
             platform::read_f32(crate::platform::rel(0x807C_EDD0)),
             slot as u32,
             0,
         );
         abi_call3!(
-            0x8016_6340,
+            ANM_MAT_CLR_SET_PLAY_MODE,
             slot as u32,
             platform::read_u32(crate::platform::rel(0x807C_EDC4) + index * 4),
             0
@@ -239,10 +257,10 @@ pub unsafe fn fn_80760b90(door: usize) {
 
     // inferred: 0x800F9840 maps the character byte to the player class id; 4 is
     // the Yoshi/Luigi-class group used by the variant choices below.
-    let character_class = abi_call1!(0x800F_9840, platform::read_u32(door + 4) & 0xFF);
-    platform::write_u32(door + 0x238, 0xFF);
+    let character_class = abi_call1!(D_WM_LIB_GET_COURSE_TYPE_FROM_COURSE_NO, fbase.params() & 0xFF);
+    course.set_unk_238(0xFF);
 
-    if platform::read_u32(crate::platform::rel(0x8083_267C)) == platform::read_u32(door + 4) {
+    if platform::read_u32(crate::platform::rel(0x8083_267C)) == fbase.params() {
         if abi_call1!(0x800F_D8A0, door) == 0 {
             crate::platform::in_frame(crate::platform::rel(0x8076_1260u32), || fn_80761260(
                 platform::read_f32(crate::platform::rel(0x807C_EDB4)),
@@ -288,9 +306,9 @@ pub unsafe fn fn_80760b90(door: usize) {
                     2,
                 ));
                 let same = abi_call2!(
-                    0x800F_B1A0,
+                    D_WM_LIB_IS_COURSE_URA_OTASUKE_CLEAR_SIMPLE,
                     platform::read_u8(0x8042_A24D) as u32,
-                    platform::read_u32(door + 4) & 0xFF
+                    fbase.params() & 0xFF
                 );
                 if same != 0 {
                     crate::platform::in_frame(crate::platform::rel(0x8076_1260u32), || fn_80761260(
@@ -309,9 +327,9 @@ pub unsafe fn fn_80760b90(door: usize) {
                 ));
             } else {
                 let same = abi_call2!(
-                    0x800F_B1A0,
+                    D_WM_LIB_IS_COURSE_URA_OTASUKE_CLEAR_SIMPLE,
                     platform::read_u8(0x8042_A24D) as u32,
-                    platform::read_u32(door + 4) & 0xFF
+                    fbase.params() & 0xFF
                 );
                 if same != 0 {
                     crate::platform::in_frame(crate::platform::rel(0x8076_1260u32), || fn_80761260(
@@ -343,7 +361,7 @@ pub unsafe fn fn_80760b90(door: usize) {
             0,
         ));
     }
-    if platform::read_u8(0x8042_A24D) == 0 && (platform::read_u32(door + 4) & 0xFF) == 0x28 {
+    if platform::read_u8(0x8042_A24D) == 0 && (fbase.params() & 0xFF) == 0x28 {
         crate::platform::in_frame(crate::platform::rel(0x8076_1260u32), || fn_80761260(
             platform::read_f32(crate::platform::rel(0x807C_EDD0)),
             platform::read_f32(crate::platform::rel(0x807C_EDD4)),
@@ -359,7 +377,7 @@ pub unsafe fn fn_80760b90(door: usize) {
     abi_call2!(crate::platform::rel(0x8076_16E0), door, 0);
 
     abi_call1!(0x800F_2A20, door + 0x1A8);
-    abi_call1!(0x8006_90E0, door + 0x188);
+    abi_call1!(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, door + 0x188);
 }
 
 /// Writes the `cobCourse` door transform into its animated part.
@@ -386,25 +404,26 @@ pub unsafe fn fn_80760b90(door: usize) {
 /// # Confidence
 /// high - the three calls and the angle/position reads are literal.
 pub unsafe fn fn_80760f40(door: usize) {
-    let x = platform::read_f32(door + 0xAC);
-    let y = platform::read_f32(door + 0xB0);
-    let z = platform::read_f32(door + 0xB4);
-    let mut angle_x = crate::platform::GuestLocal::new( platform::read_u16(door + 0x100));
-    let mut angle_y = crate::platform::GuestLocal::new( platform::read_u16(door + 0x102));
-    let mut angle_z = crate::platform::GuestLocal::new( platform::read_u16(door + 0x104));
+    let body = DBaseActor::at(door);
+    let x = body.pos().x();
+    let y = body.pos().y();
+    let z = body.pos().z();
+    let mut angle_x = crate::platform::GuestLocal::new(body.angle().x() as u16);
+    let mut angle_y = crate::platform::GuestLocal::new(body.angle().y() as u16);
+    let mut angle_z = crate::platform::GuestLocal::new(body.angle().z() as u16);
 
-    call_f32x3_u32(0x801C_0BD0, x, y, z, (door + 0x7C) as u32);
+    call_f32x3_u32(PSMTX_TRANS, x, y, z, body.matrix_addr());
     abi_call4!(
-        0x8016_EF50,
-        (door + 0x7C) as u32,
+        M_MTX_ZX_YROT_M,
+        body.matrix_addr(),
         (angle_x.as_mut_ptr() as *mut u16) as u32,
         (angle_y.as_mut_ptr() as *mut u16) as u32,
         (angle_z.as_mut_ptr() as *mut u16) as u32
     );
 
-    abi_call2!(0x8016_A170, door + 0x1A8, door + 0x7C);
-    abi_call2!(0x8016_A150, door + 0x1A8, door + 0xDC);
-    abi_call2!(0x8016_A1A0, door + 0x1A8, 0);
+    abi_call2!(SCN_LEAF_SET_LOCAL_MTX, door + 0x1A8, body.matrix_addr());
+    abi_call2!(SCN_LEAF_SET_SCALE, door + 0x1A8, body.scale().addr);
+    abi_call2!(SCN_LEAF_CALC, door + 0x1A8, 0);
 }
 
 /// Advances the door's three-state open counter.
@@ -430,15 +449,16 @@ pub unsafe fn fn_80760f40(door: usize) {
 /// # Confidence
 /// high - the four branches and three stores are literal.
 pub unsafe fn fn_80760ff0(door: usize) {
-    match platform::read_i32(door + 0x240) {
+    let course = DaWmCourse::at(door);
+    match course.unk_240() as i32 {
         0 => {
-            if platform::read_u8(door + 0x23C) == 0 {
+            if course.unk_23c() == 0 {
                 return;
             }
-            platform::write_u32(door + 0x240, 1);
+            course.set_unk_240(1);
         }
-        1 => platform::write_u32(door + 0x240, 2),
-        2 => platform::write_u32(door + 0x240, 3),
+        1 => course.set_unk_240(2),
+        2 => course.set_unk_240(3),
         _ => {}
     }
 }
@@ -474,55 +494,58 @@ pub unsafe fn fn_80760ff0(door: usize) {
 /// # Confidence
 /// high - every comparison, delay value, effect id and store is literal.
 pub unsafe fn fn_80761040(door: usize, event: i32, flag: i32) {
+    let course = DaWmCourse::at(door);
+    let demo = DWmDemoActor::at(door);
+    let body = DBaseActor::at(door);
     if event == -1 {
         return;
     }
 
     if flag != 0 {
         if event == 0x5E {
-            platform::write_u32(door + 0x248, 0);
+            course.set_unk_248(0);
             if fn_80761930(door)
                 && (platform::read_u8(platform::read_u32(0x8042_9F7C) as usize + 0x380) == 0
                     || abi_call1!(0x800F_D840, door) != 0)
             {
-                platform::write_u32(door + 0x248, 10);
+                course.set_unk_248(10);
             }
         } else if event == 0x93 {
-            platform::write_u32(door + 0x248, 0);
+            course.set_unk_248(0);
             if fn_80761930(door) {
-                platform::write_u32(door + 0x248, 0x1F);
+                course.set_unk_248(0x1F);
             }
             if platform::read_u8(platform::read_u32(0x8042_9F7C) as usize + 0x380) == 0 {
-                platform::write_u32(door + 0x248, 0);
+                course.set_unk_248(0);
             }
             if abi_call1!(0x800F_D840, door) != 0 {
-                platform::write_u32(door + 0x248, 0);
+                course.set_unk_248(0);
             }
         }
     }
 
     if event == 3 {
         if crate::platform::in_frame(crate::platform::rel(0x8076_1310u32), || fn_80761310(door)) != 0 {
-            let dispatch = ptr_at(ptr_at(door + 0x60) + 0x68);
+            let dispatch = ptr_at(ptr_at(door + DaWmCourse::OFFSET_VPTR) + 0x68);
             abi_call1!(dispatch, door as u32);
         }
     } else if event == 0x5E {
-        if platform::read_i32(door + 0x248) < 1 {
-            let dispatch = ptr_at(ptr_at(door + 0x60) + 0x68);
+        if (course.unk_248() as i32) < 1 {
+            let dispatch = ptr_at(ptr_at(door + DaWmCourse::OFFSET_VPTR) + 0x68);
             abi_call1!(dispatch, door as u32);
         } else {
-            if platform::read_i32(door + 0x248) == 1 {
+            if (course.unk_248() as i32) == 1 {
                 // observed: 0x807616E0 is a paired-single body; address call.
                 abi_call2!(crate::platform::rel(0x8076_16E0), door, 1);
             }
-            platform::write_i32(door + 0x248, platform::read_i32(door + 0x248) - 1);
+            course.set_unk_248(((course.unk_248() as i32) - 1) as u32);
         }
     } else if event == 0x93 {
-        if platform::read_i32(door + 0x248) < 1 {
-            let dispatch = ptr_at(ptr_at(door + 0x60) + 0x68);
+        if (course.unk_248() as i32) < 1 {
+            let dispatch = ptr_at(ptr_at(door + DaWmCourse::OFFSET_VPTR) + 0x68);
             abi_call1!(dispatch, door as u32);
         } else {
-            if platform::read_i32(door + 0x248) == 1
+            if (course.unk_248() as i32) == 1
                 && platform::read_u8(platform::read_u32(0x8042_9F7C) as usize + 0x380) != 0
             {
                 abi_call2!(crate::platform::rel(0x8076_16E0), door, 1);
@@ -533,23 +556,23 @@ pub unsafe fn fn_80761040(door: usize, event: i32, flag: i32) {
                     platform::read_u32(0x8042_A26C),
                     0x21,
                     (door + 0x1A8) as u32,
-                    crate::platform::rel(0x8081_5090u32),
+                    crate::platform::rel(STR_COBCOURSE),
                     0,
                     0
                 );
                 abi_call4!(
-                    0x8010_5240,
+                    D_WM_SE_MANAGER_PLAY_SOUND,
                     platform::read_u32(0x8042_A27C),
                     0x1F,
-                    (door + 0xAC) as u32,
+                    body.pos().addr,
                     1
                 );
-                platform::write_u8(door + 0x250, 1);
+                course.set_unk_250(1);
             }
-            platform::write_i32(door + 0x248, platform::read_i32(door + 0x248) - 1);
+            course.set_unk_248(((course.unk_248() as i32) - 1) as u32);
         }
     } else {
-        platform::write_u8(door + 0x139, 1);
+        demo.set_unk_139(1);
     }
 }
 
@@ -585,11 +608,11 @@ pub unsafe fn fn_80761040(door: usize, event: i32, flag: i32) {
 pub unsafe fn fn_80761260(rate: f32, start: f32, door: usize, slot: i32) {
     // unknown: 0x80168520 selects the part's loop mode; 2 is the value the
     // loader path uses.
-    abi_call2!(0x8016_8520, door + 0x1A8, 2);
+    abi_call2!(BMDL_REMOVE_ANM, door + 0x1A8, 2);
     let entry = door + slot as usize * 0x2C + 0x1B4;
     vmethod1(door + 0x1A8, 0x18, entry as u32);
-    call_f32_u32x2(0x8016_6310, rate, entry as u32, 0);
-    call_f32_u32x2(0x8016_62F0, start, entry as u32, 0);
+    call_f32_u32x2(ANM_MAT_CLR_SET_RATE, rate, entry as u32, 0);
+    call_f32_u32x2(ANM_MAT_CLR_SET_FRAME, start, entry as u32, 0);
     platform::write_i32(door + 0x238, slot);
 }
 
@@ -622,28 +645,31 @@ pub unsafe fn fn_80761260(rate: f32, start: f32, door: usize, slot: i32) {
 /// the decompiler's folded `2^52` integer-to-float sequence, so it is
 /// reproduced with an explicit note instead of a symbolic value.
 pub unsafe fn fn_80761310(door: usize) -> u32 {
+    let course = DaWmCourse::at(door);
+    let body = DBaseActor::at(door);
+    let fbase = FBase::at(door);
     if abi_call1!(0x800F_D7E0, door) == 1
         || (platform::read_u8(0x8042_A24D) == 7
-            && (platform::read_u32(door + 4) & 0xFF) == 0x17
+            && (fbase.params() & 0xFF) == 0x17
             && call0_ret(crate::platform::rel(0x8079_1CE0)) != 0)
     {
-        match platform::read_i32(door + 0x244) {
-            0 => platform::write_u32(door + 0x244, 1),
+        match course.unk_244() as i32 {
+            0 => course.set_unk_244(1),
             1 => {
                 abi_call6!(
                     0x8010_3310,
                     platform::read_u32(0x8042_A26C),
                     0x21,
                     (door + 0x1A8) as u32,
-                    crate::platform::rel(0x8081_5090u32),
+                    crate::platform::rel(STR_COBCOURSE),
                     0,
                     0
                 );
                 abi_call4!(
-                    0x8010_5240,
+                    D_WM_SE_MANAGER_PLAY_SOUND,
                     platform::read_u32(0x8042_A27C),
                     0x1F,
-                    (door + 0xAC) as u32,
+                    body.pos().addr,
                     1
                 );
                 crate::platform::in_frame(crate::platform::rel(0x8076_1260u32), || fn_80761260(
@@ -652,7 +678,7 @@ pub unsafe fn fn_80761310(door: usize) -> u32 {
                     door,
                     2,
                 ));
-                platform::write_u32(door + 0x244, 3);
+                course.set_unk_244(3);
             }
             3 => {
                 // unknown: Ghidra folds the tick-rate conversion of the word at
@@ -664,7 +690,7 @@ pub unsafe fn fn_80761310(door: usize) -> u32 {
                     // observed: the C prints a stray `1` although 0x80761510 is
                     // declared `void (void)`.
                     abi_call1!(crate::platform::rel(0x8076_1510), 1);
-                    platform::write_u32(door + 0x244, 4);
+                    course.set_unk_244(4);
                 }
             }
             4 => return 1,
@@ -745,9 +771,10 @@ pub unsafe fn fn_80761480() -> usize {
 /// medium - the guard and the call are literal; `0x800FC470` takes no visible
 /// argument and its predicate is inferred.
 pub unsafe fn fn_80761680(door: usize) {
+    let fbase = FBase::at(door);
     // r3 = the low byte of +4 (0x80761698).
-    if (platform::read_u32(door + 4) & 0xFF) < 10
-        && platform::call1(0x800F_C470, platform::read_u32(door + 4) & 0xFF) == 0
+    if (fbase.params() & 0xFF) < 10
+        && platform::call1(D_WM_LIB_IS_SPECIAL_WORLD_COURSE_OPEN, fbase.params() & 0xFF) == 0
     {
         crate::platform::in_frame(crate::platform::rel(0x8076_1260u32), || fn_80761260(
             platform::read_f32(crate::platform::rel(0x807C_EDD0)),
@@ -780,7 +807,8 @@ pub unsafe fn fn_80761680(door: usize) {
 /// # Confidence
 /// high - both comparisons and both return values are literal.
 pub unsafe fn fn_80761930(door: usize) -> bool {
-    if (platform::read_u32(door + 4) & 0xFF) != 3 {
+    let fbase = FBase::at(door);
+    if (fbase.params() & 0xFF) != 3 {
         return false;
     }
     platform::read_u8(0x8042_A24D) == 2
@@ -816,11 +844,12 @@ pub unsafe fn fn_80761930(door: usize) -> bool {
 /// from the unsigned widen ladder (`0x4330000080000000 - 2^52`), so it is
 /// written as an explicit computation rather than a cast.
 pub unsafe fn fn_807616e0(this: usize, mirrored: u32) {
+    let fbase = FBase::at(this);
     let zero = platform::read_f32(crate::platform::rel(0x807C_EDD0)); // 0.0
     let one = platform::read_f32(crate::platform::rel(0x807C_EDD4)); // 1.0
     let rate = if mirrored != 0 { zero } else { one };
 
-    if platform::read_u32(this + 4) & 0xFF != 3 || platform::read_u8(0x8042_A24D) != 2 {
+    if fbase.params() & 0xFF != 3 || platform::read_u8(0x8042_A24D) != 2 {
         return;
     }
 
@@ -902,16 +931,16 @@ pub unsafe fn fn_80761510(this: usize) {
     }
 
     // unknown: 0x80162D50(type, previous) walks the node list of resource 638.
-    let mut node = abi_call2!(0x8016_2D50, 638, 0) as usize;
+    let mut node = abi_call2!(F_MANAGER_SEARCH_BASE_BY_PROF_NAME, 638, 0) as usize;
     while node != 0 {
         if this == 0 {
             // unknown: the two pane-scale setters on `node + 0x20C`.
-            call_f32_u32x2(0x8016_6310, 0.0, (node + 0x20C) as u32, 0);
-            call_f32_u32x2(0x8016_62F0, 0.0, (node + 0x20C) as u32, 0);
+            call_f32_u32x2(ANM_MAT_CLR_SET_RATE, 0.0, (node + 0x20C) as u32, 0);
+            call_f32_u32x2(ANM_MAT_CLR_SET_FRAME, 0.0, (node + 0x20C) as u32, 0);
         } else {
-            call_f32_u32x2(0x8016_6310, 1.0, (node + 0x20C) as u32, 0);
+            call_f32_u32x2(ANM_MAT_CLR_SET_RATE, 1.0, (node + 0x20C) as u32, 0);
         }
-        node = abi_call2!(0x8016_2D50, 638, node) as usize;
+        node = abi_call2!(F_MANAGER_SEARCH_BASE_BY_PROF_NAME, 638, node) as usize;
     }
 }
 
@@ -945,25 +974,26 @@ pub unsafe fn fn_80761510(this: usize) {
 /// body compares it, and `0x80761670` was decoded from the REL as
 /// `li r4,0; addi r3,r3,0x20C; b 0x801662E0`.
 pub unsafe fn fn_80761880(this: usize) {
-    if platform::read_u8(this + 0x250) == 0 {
+    let course = DaWmCourse::at(this);
+    if course.unk_250() == 0 {
         return;
     }
 
     let peer = crate::platform::in_frame(crate::platform::rel(0x8076_1480u32), || fn_80761480());
     if peer == 0 {
         // observed: f1 = 1.0 (0x807CEDB4), r3 = this+0x20C, r4 = 0.
-        call_f32_u32x2(0x8016_6310, 1.0, (this + 0x20C) as u32, 0);
-        platform::write_u8(this + 0x250, 0);
+        call_f32_u32x2(ANM_MAT_CLR_SET_RATE, 1.0, (this + 0x20C) as u32, 0);
+        course.set_unk_250(0);
         return;
     }
 
     // observed: 0x80761670 forwards `peer` (the value left in r3 by the call
     // above), not `this`; the raw stream does not reload r3 from r31.
-    let peer_timer = call_u32x2_f32(0x8016_62E0, (peer + 0x20C) as u32, 0);
-    let own_timer = call_u32x2_f32(0x8016_62E0, (this + 0x20C) as u32, 0);
+    let peer_timer = call_u32x2_f32(ANM_MAT_CLR_GET_FRAME, (peer + 0x20C) as u32, 0);
+    let own_timer = call_u32x2_f32(ANM_MAT_CLR_GET_FRAME, (this + 0x20C) as u32, 0);
     if own_timer == peer_timer {
-        call_f32_u32x2(0x8016_6310, 1.0, (this + 0x20C) as u32, 0);
-        platform::write_u8(this + 0x250, 0);
+        call_f32_u32x2(ANM_MAT_CLR_SET_RATE, 1.0, (this + 0x20C) as u32, 0);
+        course.set_unk_250(0);
     }
 }
 
@@ -1001,17 +1031,21 @@ pub unsafe fn fn_80761880(this: usize) {
 /// indirection is through the two BSS pointers, which are dereferenced but never
 /// branched on.
 pub unsafe fn fn_80760700(this: usize) -> u32 {
+    let course = DaWmCourse::at(this);
+    let wm = DWmActor::at(this);
+    let body = DBaseActor::at(this);
+    let fbase = FBase::at(this);
     platform::call1(crate::platform::rel(0x8076_0B90), this as u32);
     abi_call1!(crate::platform::rel(0x8076_0F40), this);
-    platform::write_u8(this + 0x250, 0);
-    platform::write_f32(this + 0x128, platform::read_f32(this + 0xAC));
-    platform::write_f32(this + 0x12C, platform::read_f32(this + 0xB0));
-    platform::write_f32(this + 0x130, platform::read_f32(this + 0xB4));
+    course.set_unk_250(0);
+    wm.saved_pos().set_x(body.pos().x());
+    wm.saved_pos().set_y(body.pos().y());
+    wm.saved_pos().set_z(body.pos().z());
     // observed: 0x807CEDC0 = f32 80.0, the rest-pose height.
-    platform::write_f32(this + 0x134, platform::read_f32(crate::platform::rel(0x807C_EDC0)));
+    wm.set_unk_134(platform::read_f32(crate::platform::rel(0x807C_EDC0)));
 
     if call0_ret(0x800F_C370) == 0
-        && abi_call1!(0x800F_9840, platform::read_u32(this + 4) & 0xFF) == 8
+        && abi_call1!(D_WM_LIB_GET_COURSE_TYPE_FROM_COURSE_NO, fbase.params() & 0xFF) == 8
     {
         // observed: 0x8042A24D is the world byte; it is compared with 7.
         let world = platform::read_u8(0x8042_A24D);
@@ -1053,7 +1087,7 @@ pub unsafe fn fn_80760700(this: usize) -> u32 {
                 if world == 7 {
                     door_spawn_800f2a00(0x284, this, 3, 0x20);
                     let save = platform::read_u32(0x8042_9F7C) as usize;
-                    if (platform::read_u32(this + 4) & 0xFF) == 0x25
+                    if (fbase.params() & 0xFF) == 0x25
                         && platform::read_u32(save + 0x54) == 0x25
                         && platform::read_u32(save + 0x60).wrapping_sub(2) < 4
                     {
@@ -1073,7 +1107,7 @@ pub unsafe fn fn_80760700(this: usize) -> u32 {
         }
     }
 
-    abi_call3!(0x8016_A2A0, this + 0x1A8, 0u32, 0u32);
+    abi_call3!(SCN_LEAF_SET_PRIORITY_DRAW, this + 0x1A8, 0u32, 0u32);
     1
 }
 
@@ -1099,5 +1133,5 @@ pub unsafe fn fn_80760700(this: usize) -> u32 {
 /// # Confidence
 /// high - `li r4,0`, `addi r3,r3,0x20C` and the tail `b` are literal.
 pub unsafe fn fn_80761670(this: usize) -> f32 {
-    call_u32x2_f32(0x8016_62E0, (this + 0x20C) as u32, 0)
+    call_u32x2_f32(ANM_MAT_CLR_GET_FRAME, (this + 0x20C) as u32, 0)
 }

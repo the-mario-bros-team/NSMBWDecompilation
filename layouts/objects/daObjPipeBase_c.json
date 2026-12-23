@@ -1,0 +1,95 @@
+{
+  "name": "daObjPipeBase_c",
+  "base": "dActor_c",
+  "size": null,
+  "vptr": 96,
+  "note": "Offsets come from createMdl (0x80045710), the create helper 0x80045A10 and the execute/collision functions; names from the callees' symbols.",
+  "fields": [
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "vptr",
+      "name": "vtable"
+    },
+    {
+      "offset": 916,
+      "size": 28,
+      "type": "mHeapAllocator_c",
+      "name": "allocator",
+      "note": "createFrmHeap'd for the model (createMdl)"
+    },
+    {
+      "offset": 944,
+      "size": 4,
+      "type": "u32",
+      "name": "res_file",
+      "note": "nw4r::g3d::ResFile of obj_dokan"
+    },
+    {
+      "offset": 948,
+      "size": 64,
+      "type": "m3d::smdl_c",
+      "name": "model_a",
+      "note": "m3d model for the _A resource"
+    },
+    {
+      "offset": 1012,
+      "size": 64,
+      "type": "m3d::smdl_c",
+      "name": "model_b",
+      "note": "m3d model for the _B resource"
+    },
+    {
+      "offset": 1076,
+      "size": 44,
+      "type": "m3d::anmTexPat_c",
+      "name": "tex_pat_a"
+    },
+    {
+      "offset": 1120,
+      "size": 44,
+      "type": "m3d::anmTexPat_c",
+      "name": "tex_pat_b"
+    },
+    {
+      "offset": 1164,
+      "size": 44,
+      "type": "m3d::anmTexSrt_c",
+      "name": "tex_srt_a"
+    },
+    {
+      "offset": 1208,
+      "size": 44,
+      "type": "m3d::anmTexSrt_c",
+      "name": "tex_srt_b"
+    },
+    {
+      "offset": 1252,
+      "size": 228,
+      "type": "dBg_ctr_c",
+      "name": "bg_ctr",
+      "note": "collision controller (dBg_ctr_c::calc in execute)"
+    },
+    {
+      "offset": 1480,
+      "size": 4,
+      "type": "f32",
+      "name": "length",
+      "note": "pipe length: calc_scale derives scale.y from it, calcDownLength stores it"
+    },
+    {
+      "offset": 1484,
+      "size": 1,
+      "type": "u8",
+      "name": "dokan_dir",
+      "note": "passed to daPlBase_c::setObjDokanIn as the direction"
+    },
+    {
+      "offset": 1485,
+      "size": 1,
+      "type": "u8",
+      "name": "player_no",
+      "note": "player about to enter (daPipeUpNg_c collision), 0..3"
+    }
+  ]
+}

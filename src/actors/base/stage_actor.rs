@@ -1,7 +1,7 @@
-//! `dStageActor_c`: 1 function.
+//! `dStageActor_c`, an actor that belongs to an area of the stage.
 //!
-//! Moved from `src/game/player.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! Its one function here, [`fn_80064da0`], is the test that says a box has left
+//! the actor's area; [`super::actor::fn_80064f50`] uses it.
 
 #![allow(unused_imports)]
 
@@ -12,27 +12,8 @@ use crate::game::player::*;
 // 0x80064DA0 - hit-region probe
 // ---------------------------------------------------------------------------
 
-/// Tests a position plus a four-float region against the owner's hit shape.
-///
-/// The stage record is `0x80429E98 + (*(u8 *)(*(u32 *)0x8042A1C8 + 0x120E)) *
-/// 0x3B0`; it is replaced by `0` when its `+0x2C` word is zero, and
-/// `0x8008E410(record, owner)` then resolves the shape. `// inferred:` the shape
-/// holds four `u16`s - `+0x00`/`+0x02` as the origin and `+0x04`/`+0x06` as the
-/// extents.
-///
-/// With `P = *(f32 *)position`, `B = *(f32 *)region` (`B[0]` x, `B[1]` y,
-/// `B[2]` width, `B[3]` height) and `H = *(f32 *)(object + 0x330/0x334)` as the
-/// half-extents, the two probes are
-///
-/// * `x = P[0] + B[0] - B[2] - shape[0]`
-/// * `y = B[3] + P[1] + B[1] + shape[1]`
-///
-/// and the routine returns `1` (the caller's "hit" value) as soon as one of the
-/// four reject conditions fires:
-///
-/// * the record's `+0x0C` sub-object has bit `0` set at `+0x08`;
-/// * `x + 2*B[2] < -H[0]` or `x > shape[2] + H[0]`;
-/// * `y - 2*B[3] > H[1]` or `y < -(shape[3] + H[1])`.
+/// `outOfZone`: returns 1 when the box `region` at `position` is outside the
+/// area numbered `owner` (the actor's area number).
 ///
 /// # Original
 /// - Ghidra: FUN_80064da0 at 0x80064DA0 (432 bytes)
@@ -57,6 +38,8 @@ use crate::game::player::*;
 /// `0x43300000` double conversion); medium for the *meaning* of `1`, which the
 /// caller [`fn_80064f50`] treats as a hit while the flags are literally
 /// "outside the band".
+///
+/// Symbol: `dStageActor_c::outOfZone(Point3d, float*, unsigned char)`
 pub unsafe fn fn_80064da0(object: usize, position: usize, region: usize, owner: u32) -> u32 {
     let local = platform::read_u32(PLAYER_ARRAY_8042A1C8) as usize;
     let index = platform::read_u8(local + 0x120E) as usize;
@@ -69,7 +52,9 @@ pub unsafe fn fn_80064da0(object: usize, position: usize, region: usize, owner: 
         return 1;
     }
     let shape = shape as usize;
-    let skip_x = platform::read_u16(platform::read_u32(record + 0x0C) as usize + 0x08) & 1 != 0;
+    // Bit 0 skips only the left/right test below (`0x80064EB0 bc 4,2,0x80064EE8`).
+    let skip_x_test =
+        platform::read_u16(platform::read_u32(record + 0x0C) as usize + 0x08) & 1 != 0;
     let origin_x = platform::read_u16(shape) as f32;
     let origin_y = platform::read_u16(shape + 0x02) as f32;
     let extent_x = platform::read_u16(shape + 0x04) as f32;
@@ -77,14 +62,15 @@ pub unsafe fn fn_80064da0(object: usize, position: usize, region: usize, owner: 
     let x = platform::read_f32(position) + platform::read_f32(region)
         - platform::read_f32(region + 0x08)
         - origin_x;
+    // `region[3] + (position.y + region[1])`, then the origin (`0x80064E44`,
+    // `0x80064E6C`, `0x80064E90`): single precision, so the grouping matters.
     let y = platform::read_f32(region + 0x0C)
-        + platform::read_f32(position + 0x04)
-        + platform::read_f32(region + 0x04)
+        + (platform::read_f32(position + 0x04) + platform::read_f32(region + 0x04))
         + origin_y;
-    let half_x = platform::read_f32(object + 0x330);
-    let half_y = platform::read_f32(object + 0x334);
+    let half_x = crate::game::layouts::DActor::at(object).unk_330().x();
+    let half_y = crate::game::layouts::DActor::at(object).unk_330().y();
     let scale = W211_TWO_8042BB40_D;
-    if !skip_x
+    if !skip_x_test
         && (x + scale * platform::read_f32(region + 0x08) < -half_x || extent_x + half_x < x)
     {
         return 1;

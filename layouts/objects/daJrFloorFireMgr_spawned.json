@@ -1,0 +1,18 @@
+{
+  "name": "daJrFloorFireMgr_spawned",
+  "fields": [
+    {
+      "offset": 1908,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_774"
+    },
+    {
+      "offset": 1916,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_77c"
+    }
+  ],
+  "note": "Record reached through a pointer in src/objects/jr_floor_fire_mgr.rs."
+}

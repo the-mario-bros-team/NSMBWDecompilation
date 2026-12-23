@@ -6,6 +6,10 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::{DBaseActor};
+use crate::game::layouts::{DActorMultiState};
+use crate::game::layouts::{DaEnObjRotationBlock};
+use crate::game::layouts::{DaEnObjRotationBlockCurrent, DaEnObjRotationBlockInner};
 
 
 /// Retargets the actor and re-enters the follow state.
@@ -165,24 +169,24 @@ pub unsafe fn fn_80ad8fe0(first: u32, second: u32) {
 /// medium - the flow, the offsets and the mask use are literal; the two
 /// virtual slots and `0x80AD8900`'s identity are `// inferred:`.
 pub unsafe fn fn_80ad83a0(this: usize) -> u32 {
-    if platform::read_u32(this + 0x6F0) != 0 {
-        let left = platform::read_u32(this + 0x6F0).wrapping_sub(1);
-        platform::write_u32(this + 0x6F0, left);
+    if DaEnObjRotationBlock::at(this).countdown() != 0 {
+        let left = DaEnObjRotationBlock::at(this).countdown().wrapping_sub(1);
+        DaEnObjRotationBlock::at(this).set_countdown(left);
     }
 
-    if platform::read_u32(this + 0x6FC) != 0 {
+    if DaEnObjRotationBlock::at(this).target_id() != 0 {
         call1(crate::platform::rel(EN80_FN_80AD8900), this as u32);
     }
 
-    let sub = (this + 0x394) as u32;
+    let sub = (this + DActorMultiState::OFFSET_STATE_MGR) as u32;
     let sub_vtable = platform::read_u32(sub as usize) as usize;
     call1(platform::read_u32(sub_vtable + 0x10) as usize, sub);
 
-    if platform::read_u32(this + 0x6F0) == 1 {
+    if DaEnObjRotationBlock::at(this).countdown() == 1 {
         call7_u32(
             EN80_FN_800E41C0,
             platform::read_u32(EN80_DAT_8042A078),
-            (platform::read_u16(this + 0x6F8) & 0xFF) as u32,
+            (DaEnObjRotationBlock::at(this).mask() & 0xFF) as u32,
             0,
             0,
             0,
@@ -194,13 +198,13 @@ pub unsafe fn fn_80ad83a0(this: usize) -> u32 {
     call1(EN80_FN_8007FDA0, (this + 0x534) as u32);
     call1(EN80_FN_800217B0, this as u32);
 
-    if platform::read_u32(this + 0x6FC) != 0 {
-        platform::write_u16(this + 0x6F4, platform::read_u16(this + 0x6F6));
+    if DaEnObjRotationBlock::at(this).target_id() != 0 {
+        platform::write_u16(this + DaEnObjRotationBlock::OFFSET_TARGET_ANGLE, DaEnObjRotationBlock::at(this).cached_target_angle());
     }
 
     platform::in_frame(crate::platform::rel(0x80AD_8720u32), || fn_80ad8720(this));
 
-    let sub = (this + 0x394) as u32;
+    let sub = (this + DActorMultiState::OFFSET_STATE_MGR) as u32;
     let sub_vtable = platform::read_u32(sub as usize) as usize;
     let child = call1(platform::read_u32(sub_vtable + 0x28) as usize, sub) as usize;
     let child_vtable = platform::read_u32(child) as usize;
@@ -242,15 +246,15 @@ pub unsafe fn fn_80ad83a0(this: usize) -> u32 {
 pub unsafe fn fn_80ad8720(this: usize) {
     call4_f64x3(
         EN80_FN_800146B0,
-        (read_f32(this + 0xAC) - read_f32(crate::platform::rel(EN80_DAT_80B309F0))) as f64,
-        -(read_f32(crate::platform::rel(EN80_DAT_80B309F8)) + read_f32(this + 0xB0)) as f64,
-        read_f32(this + 0xB4) as f64,
+        (DBaseActor::at(this).pos().x() - read_f32(crate::platform::rel(EN80_DAT_80B309F0))) as f64,
+        -(read_f32(crate::platform::rel(EN80_DAT_80B309F8)) + DBaseActor::at(this).pos().y()) as f64,
+        DBaseActor::at(this).pos().z() as f64,
         (this + 0x698) as u32,
     );
-    let pitch = -(read_i16(this + 0x104) as i32);
+    let pitch = -(read_i16(this + DBaseActor::OFFSET_ANGLE + 4) as i32);
     call3_f64(
         EN80_FN_800146F0,
-        read_f32(this + 0xDC) as f64,
+        DBaseActor::at(this).scale().x() as f64,
         (this + 0x698) as u32,
         pitch as u32,
     );
@@ -293,14 +297,14 @@ pub unsafe fn fn_80ad8790(this: usize) -> usize {
                 if inner == 0 {
                     return 0;
                 }
-                if platform::read_u8(this + 0x708)
-                    == platform::read_u8(inner as usize + 0x3E2)
+                if DaEnObjRotationBlock::at(this).wanted_player()
+                    == DaEnObjRotationBlockInner::at(inner as usize).unk_3e2()
                 {
                     return inner as usize;
                 }
             }
         }
-        if platform::read_u8(this + 0x708) == platform::read_u8(current as usize + 0x39C) {
+        if DaEnObjRotationBlock::at(this).wanted_player() == DaEnObjRotationBlockCurrent::at(current as usize).unk_39c() {
             return current as usize;
         }
     }
@@ -335,10 +339,10 @@ pub unsafe fn fn_80ad8790(this: usize) -> usize {
 /// `0x80237ED0` and `0x807073D0` are `// inferred:` from their shapes, as in
 /// the identical coin step `0x80A428B0`.
 pub unsafe fn fn_80ad8820(this: usize, target: usize) {
-    platform::write_u32(this + 0x6FC, platform::read_u32(target));
+    DaEnObjRotationBlock::at(this).set_target_id(platform::read_u32(target));
 
-    let target_x = read_f32(target + 0xAC);
-    let target_z = read_f32(target + 0xB0);
+    let target_x = DBaseActor::at(target).pos().x();
+    let target_z = DBaseActor::at(target).pos().y();
 
     // observed 0x8006CED0: it stores three floats at `+0/+4/+8`, and the call sites
     // put the target triple 12 bytes past the destination.
@@ -349,21 +353,21 @@ pub unsafe fn fn_80ad8820(this: usize, target: usize) {
     let dx = target_x - world[0];
 
     let distance = call1_f64_ret_f32(EN80_FN_802BE470, (dx * dx + dz * dz) as f64);
-    write_f32(this + 0x700, distance);
+    DaEnObjRotationBlock::at(this).set_radius(distance);
 
     // observed: the first argument is -dz and the second is -dx.
     let yaw = call2_f64_f64(EN80_FN_80237ED0, -(dz as f64), -(dx as f64)) as u16;
-    platform::write_u16(this + 0x706, yaw);
+    DaEnObjRotationBlock::at(this).set_phase_offset((yaw) as i16);
 
     let first = call1(crate::platform::rel(EN80_FN_807073D0), target as u32) as u16;
-    let corrected = platform::read_u16(this + 0x706).wrapping_sub(first);
-    platform::write_u16(this + 0x706, corrected);
+    let corrected = (DaEnObjRotationBlock::at(this).phase_offset() as u16).wrapping_sub(first);
+    DaEnObjRotationBlock::at(this).set_phase_offset((corrected) as i16);
 
     let second = call1(crate::platform::rel(EN80_FN_807073D0), target as u32) as u16;
-    let pitch = platform::read_u16(this + 0x104).wrapping_sub(second);
-    platform::write_u16(this + 0x704, pitch);
+    let pitch = (DBaseActor::at(this).angle().z() as u16).wrapping_sub(second);
+    DaEnObjRotationBlock::at(this).set_heading_offset((pitch) as i16);
 
-    platform::write_u16(this + 0x6F4, platform::read_u16(target + 0x104));
+    DaEnObjRotationBlock::at(this).set_target_angle(DBaseActor::at(target).angle().z() as u16);
 }
 
 // --- 125a. `0x80AD8900` orbit offset around a resolved sub-actor -------------
@@ -397,34 +401,31 @@ pub unsafe fn fn_80ad8820(this: usize, target: usize) {
 /// high - the three bias chains and both `qr3` u16 widenings are literal in the
 /// export; the two trig calls are `0x80237C40` (x) and `0x80237BD0` (y).
 pub unsafe fn fn_80ad8900(this: usize) {
-    let sub = call1(W141_FN_80162D00, platform::read_u32(this + 0x6FC)) as usize;
-    let sub_x = read_f32(sub + 0xAC);
-    let sub_y = read_f32(sub + 0xB0);
-    let sub_z = read_f32(sub + 0xB4);
-    let base = read_i16(sub + 0x104);
+    let sub = call1(W141_FN_80162D00, DaEnObjRotationBlock::at(this).target_id()) as usize;
+    let sub_x = DBaseActor::at(sub).pos().x();
+    let sub_y = DBaseActor::at(sub).pos().y();
+    let sub_z = DBaseActor::at(sub).pos().z();
+    let base = DBaseActor::at(sub).angle().z();
 
-    platform::write_u16(this + 0x6F6, base as u16);
-    platform::write_u16(
-        this + 0x104,
-        base.wrapping_add(read_i16(this + 0x704)) as u16,
-    );
+    DaEnObjRotationBlock::at(this).set_cached_target_angle(base as u16);
+    DBaseActor::at(this).angle().set_z((base.wrapping_add(DaEnObjRotationBlock::at(this).heading_offset()) as u16) as i16);
 
-    let phase = base.wrapping_add(read_i16(this + 0x706));
-    let radius = read_f32(this + 0x700);
+    let phase = base.wrapping_add(DaEnObjRotationBlock::at(this).phase_offset());
+    let radius = DaEnObjRotationBlock::at(this).radius();
     let angle = (phase as u16) as f32 * read_f32(crate::platform::rel(W143_F32_80B309FC));
     let x = sub_x + radius * w141_cos16(angle);
     let y = sub_y + radius * w141_sin16(angle);
 
     write_f32(
-        this + 0xAC,
-        (x - read_f32(this + 0xD0)) + read_f32(this + 0x618),
+        this + DBaseActor::OFFSET_POS,
+        (x - DBaseActor::at(this).center_offset().x()) + DaEnObjRotationBlock::at(this).orbit_bias().x(),
     );
     write_f32(
-        this + 0xB0,
-        (y - read_f32(this + 0xD4)) + read_f32(this + 0x61C),
+        this + DBaseActor::OFFSET_POS + 4,
+        (y - DBaseActor::at(this).center_offset().y()) + DaEnObjRotationBlock::at(this).orbit_bias().y(),
     );
     write_f32(
-        this + 0xB4,
-        (sub_z - read_f32(this + 0xD8)) + read_f32(this + 0x620),
+        this + DBaseActor::OFFSET_POS + 8,
+        (sub_z - DBaseActor::at(this).center_offset().z()) + DaEnObjRotationBlock::at(this).orbit_bias().z(),
     );
 }

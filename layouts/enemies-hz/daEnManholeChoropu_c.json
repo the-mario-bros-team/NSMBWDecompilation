@@ -1,0 +1,130 @@
+{
+  "name": "daEnManholeChoropu_c",
+  "base": "dEn_c",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1316,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_524"
+    },
+    {
+      "offset": 1320,
+      "size": 20,
+      "type": "dHeapAllocator_c",
+      "name": "heap",
+      "note": "__ct on actor+0x528 in fn_80abd750; createFrmHeap and adjustFrmHeap in fn_80abd950"
+    },
+    {
+      "offset": 1340,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_53c"
+    },
+    {
+      "offset": 1348,
+      "size": 4,
+      "type": "u32",
+      "name": "res_file",
+      "note": "stw of the dRes_c::getRes result in fn_80abd950; then passed as this to ResFile::GetResMdl and GetResAnmChr"
+    },
+    {
+      "offset": 1352,
+      "size": 64,
+      "type": "mdl_c",
+      "name": "body",
+      "note": "m3d::mdl_c::__ct in fn_80abd750; mdl_c::create and setSoftLight in fn_80abd950; scnLeaf setLocalMtx/setScale/calc in fn_80abdb70"
+    },
+    {
+      "offset": 1416,
+      "size": 56,
+      "type": "fanm_c",
+      "name": "anim",
+      "note": "fanm_c::__ct in fn_80abd750 with own vtable 0x80B330E0 stored there; anmChr create in fn_80abd950, setAnm in fn_80abe8b0"
+    },
+    {
+      "offset": 1472,
+      "size": 48,
+      "type": "Mtx34",
+      "name": "hand_mtx",
+      "note": "node world matrix of arm_spanner_left/right written in fn_80abdcc0; its translation read in fn_80abe0b0, fn_80abe3c0, fn_80abe4a0, fn_80abe130"
+    },
+    {
+      "offset": 1520,
+      "size": 4,
+      "type": "u32",
+      "name": "spawned_id",
+      "note": "id (first word) of the object built in fn_80abe3c0; passed to fManager_c::searchBaseByID in fn_80abe450, fn_80abe4a0, fn_80abe630"
+    },
+    {
+      "offset": 1524,
+      "size": 4,
+      "type": "i32",
+      "name": "target_player",
+      "note": "player slot from fn_80abdf80 (-1 when none); stored in fn_80abeeb0; tested <0 and used in fn_80abe630"
+    },
+    {
+      "offset": 1528,
+      "size": 4,
+      "type": "i32",
+      "name": "timer",
+      "note": "set in fn_80abe790 (1 or 90), fn_80abe990 (20), fn_80abeb90 (75), fn_80abed70 (15), fn_80abef90 (10); counted down in the matching step functions"
+    },
+    {
+      "offset": 1532,
+      "size": 4,
+      "type": "f32",
+      "name": "smoke_origin_x",
+      "note": "x of the Wm_en_landsmoke origin built in fn_80abf1a0"
+    },
+    {
+      "offset": 1536,
+      "size": 4,
+      "type": "f32",
+      "name": "ground_y",
+      "note": "base height: limits in fn_80abe990, fn_80abed70 and fn_80abf1a0 are measured from it; fn_80abf1a0 snaps pos.y to it"
+    },
+    {
+      "offset": 1544,
+      "size": 4,
+      "type": "dBg_ctr_c:0xE4",
+      "name": "bg_ctr",
+      "note": "dBg_ctr_c::__ct in fn_80abd750; entry, release and calc called on its address in the state functions"
+    },
+    {
+      "offset": 1772,
+      "size": 1,
+      "type": "u8",
+      "name": "landed",
+      "note": "set to 1 when the actor reaches its landing height in fn_80abed70 and fn_80abf1a0; cleared when a throw is bound"
+    },
+    {
+      "offset": 1776,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "spawn_pos",
+      "note": "written from the manhole node frame in fn_80abdc50; spawn position of the child in fn_80abe0b0; base for child positions in fn_80abe130"
+    },
+    {
+      "offset": 1788,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_6fc"
+    },
+    {
+      "offset": 1792,
+      "size": 4,
+      "type": "u32",
+      "name": "child_id",
+      "note": "fBaseID key for fManager_c::searchBaseByID in fn_80abe130; never written in this file"
+    },
+    {
+      "offset": 1796,
+      "size": 1,
+      "type": "u8",
+      "name": "follow_child",
+      "note": "set to 1 in fn_80abeeb0 and fn_80abef90, cleared in fn_80abef90; fn_80abf650 re-seats the child each frame while it is set"
+    }
+  ]
+}

@@ -1,0 +1,290 @@
+{
+  "name": "daEnPuku_c",
+  "base": "dEn_c",
+  "size": 3784,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1156,
+      "size": 1,
+      "type": "sub",
+      "name": "unk_484"
+    },
+    {
+      "offset": 1316,
+      "size": 28,
+      "type": "dHeapAllocator_c",
+      "name": "heap_allocator"
+    },
+    {
+      "offset": 1344,
+      "size": 4,
+      "type": "nw4r::g3d::ResFile",
+      "name": "res_file",
+      "note": "dRes_c::getRes result; the GetResMdl/GetResAnm* receiver"
+    },
+    {
+      "offset": 1348,
+      "size": 64,
+      "type": "m3d::mdl_c",
+      "name": "model",
+      "note": "ctor 80169CD0 = m3d::mdl_c::__ct"
+    },
+    {
+      "offset": 1412,
+      "size": 56,
+      "type": "m3d::anmChr_c",
+      "name": "anm_chr"
+    },
+    {
+      "offset": 1468,
+      "size": 4,
+      "type": "u32",
+      "name": "anm_res"
+    },
+    {
+      "offset": 1472,
+      "size": 4,
+      "type": "m3d::anmTexPat_c",
+      "name": "anm_tex_pat"
+    },
+    {
+      "offset": 1476,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5c4",
+      "note": "ctor 0x80AE5A00 stores 0 inside the 0x5C0 block"
+    },
+    {
+      "offset": 1480,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5c8",
+      "note": "ctor 0x80AE5A04 stores 0 inside the 0x5C0 block"
+    },
+    {
+      "offset": 1484,
+      "size": 28,
+      "type": "mAllocator_c",
+      "name": "anm_allocator",
+      "note": "ctor 8016A5E0 = mAllocator_c::__ct"
+    },
+    {
+      "offset": 1512,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5e8",
+      "note": "ctor 0x80AE5A18 stores 0"
+    },
+    {
+      "offset": 1548,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "effect_pos",
+      "note": "model matrix translation (80AE63D0); position of the stage effect (80AE6560)"
+    },
+    {
+      "offset": 1560,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_618",
+      "note": "0x80AE8D18 lfs; window term used by 0x80AE8CF0 on side 1"
+    },
+    {
+      "offset": 1564,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_61c",
+      "note": "0x80AE8D20 lfs; window term used by 0x80AE8CF0 on side 0"
+    },
+    {
+      "offset": 1568,
+      "size": 4,
+      "type": "f32",
+      "name": "anchor_x",
+      "note": "0x80AE8718 stfs stores the current x (0x80AE8610, state turnaround); 0x80AE8D14 lfs reads it as the window origin in 0x80AE8CF0"
+    },
+    {
+      "offset": 1580,
+      "size": 1024,
+      "type": "f32[256]",
+      "name": "trail_x",
+      "note": "x position samples, index trail_cursor (80AE7620)"
+    },
+    {
+      "offset": 2604,
+      "size": 1024,
+      "type": "f32[256]",
+      "name": "trail_y",
+      "note": "y position samples"
+    },
+    {
+      "offset": 3668,
+      "size": 4,
+      "type": "f32",
+      "name": "vertical_scale",
+      "note": "0x80AE6F08 stfs zeroes it (0x80AE6F00); 0x80AE6454 lfs reads it as the scale in the matrix refresh (0x80AE63D0)"
+    },
+    {
+      "offset": 3676,
+      "size": 4,
+      "type": "u32",
+      "name": "cooldown",
+      "note": "0x80AE8338 and 0x80AE87F0 store 8; 0x80AE78D4 decrements; 0x80AE78C4 reads it in 0x80AE78A0 (band test gate)"
+    },
+    {
+      "offset": 3680,
+      "size": 4,
+      "type": "u32",
+      "name": "effect_timer",
+      "note": "0x80AE6560 lwz at 0x80AE6560 and stw at 0x80AE6574/0x80AE658C; decremented, reloaded to 0x40 at zero"
+    },
+    {
+      "offset": 3688,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_e68",
+      "note": "0x80AE7650 lwz in trail sampler, states 4 and 5 gate the sample; 0x80AE86AC lwz in 0x80AE8610, value 1 selects SrcSwim"
+    },
+    {
+      "offset": 3692,
+      "size": 4,
+      "type": "u32",
+      "name": "speed_mode",
+      "note": "0x80AE71A0 lwz selects the speed table (0..3); 0x80AE7FBC lwz selects the tilt table (1 or 3); 0x80AE86D0 stw clears it in 0x80AE8610"
+    },
+    {
+      "offset": 3700,
+      "size": 4,
+      "type": "u32",
+      "name": "spin_acc",
+      "note": "0x80AE7704 stw clears (0x80AE76C0); 0x80AE77B4..0x80AE77E8 read/write it in 0x80AE7720"
+    },
+    {
+      "offset": 3704,
+      "size": 4,
+      "type": "u32",
+      "name": "spin_step",
+      "note": "0x80AE7708 stw stores 0x800 (0x80AE76C0); 0x80AE7794..0x80AE77B0 ramp it by 0x200 in 0x80AE7720"
+    },
+    {
+      "offset": 3708,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_e7c",
+      "note": "0x80AE809C lwz in 0x80AE7F10; non-zero pair with 0xE80 gates the height-table snap"
+    },
+    {
+      "offset": 3712,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_e80",
+      "note": "0x80AE80A8 lwz in 0x80AE7F10; second half of the 0xE7C gate"
+    },
+    {
+      "offset": 3716,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_e84",
+      "note": "0x80AE6584 lwz (0x80AE6560, kind 2 when 1); 0x80AE6F28 lwz (0x80AE6F10, mode 2); 0x80AE8D54 lwz (0x80AE8CF0, mode 2)"
+    },
+    {
+      "offset": 3724,
+      "size": 1,
+      "type": "u8",
+      "name": "height_index",
+      "note": "0x80AE80CC lbz in 0x80AE7F10; index into the 0x7D0 height table"
+    },
+    {
+      "offset": 3726,
+      "size": 2,
+      "type": "u16",
+      "name": "trail_cursor",
+      "note": "0x80AE7660 lhz, 0x80AE7690 sth wrap; 0x80AE7620 uses it as the sample index and wraps at 0x100"
+    },
+    {
+      "offset": 3738,
+      "size": 2,
+      "type": "u16",
+      "name": "clip_pending",
+      "note": "0x80AE7254 lhz and 0x80AE7280 sth clear it in the clip latch 0x80AE7240; 0x80AE85C4 sth sets 1 (0x80AE85A0); 0x80AE7D90 sth sets 1 (0x80AE7CA0); 0x80AE8CC0 sth clears (0x80AE8CA0)"
+    },
+    {
+      "offset": 3742,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_e9e",
+      "note": "0x80AE8038 lhz in 0x80AE7F10; tested against 0 together with 0xEA7"
+    },
+    {
+      "offset": 3746,
+      "size": 2,
+      "type": "u16",
+      "name": "spin_pending",
+      "note": "0x80AE6FDC sth clears (0x80AE6F10); 0x80AE76E8..0x80AE7708 test and set it (0x80AE76C0); 0x80AE7774..0x80AE77EC clear it (0x80AE7720)"
+    },
+    {
+      "offset": 3751,
+      "size": 1,
+      "type": "u8",
+      "name": "ramp_free",
+      "note": "0x80AE7F40 and 0x80AE8044 lbz in 0x80AE7F10; 0 selects the free ramp, non-zero the clamped ramp"
+    },
+    {
+      "offset": 3757,
+      "size": 1,
+      "type": "u8",
+      "name": "trail_countdown",
+      "note": "0x80AE7624 lbz and 0x80AE764C stb in 0x80AE7620; decremented while non-zero"
+    },
+    {
+      "offset": 3758,
+      "size": 1,
+      "type": "u8",
+      "name": "steer_phase",
+      "note": "0x80AE8180 lbz, 0x80AE81C0..0x80AE8398 stb in 0x80AE8140; 0x80AE87C0..0x80AE8988 in 0x80AE8780; values 0 idle, 1 contact, 2 return"
+    },
+    {
+      "offset": 3759,
+      "size": 1,
+      "type": "u8",
+      "name": "tilt_phase",
+      "note": "0x80AE7F44 lbz, 0x80AE7F90..0x80AE8034 stb in 0x80AE7F10; 0x80AE8BAC lbz and 0x80AE8BEC stb in 0x80AE8B80; 0x80AE81B8/0x80AE83CC in 0x80AE8140"
+    },
+    {
+      "offset": 3761,
+      "size": 1,
+      "type": "u8",
+      "name": "saved_side",
+      "note": "0x80AE85C0 lbz in 0x80AE85A0 (copied to facing +0x348); 0x80AE864C lbz in 0x80AE8610"
+    },
+    {
+      "offset": 3764,
+      "size": 4,
+      "type": "u32",
+      "name": "squash_active",
+      "note": "0x80AE7B00 lwz gate; 0x80AE7BA4 stw clears it when the ramp ends"
+    },
+    {
+      "offset": 3768,
+      "size": 4,
+      "type": "u32",
+      "name": "squash_phase",
+      "note": "0x80AE7B14 lwz, 0x80AE7B48/0x80AE7B78 stw advance it; 0x80AE7B7C lwz; signed compare with 5 ends the ramp"
+    },
+    {
+      "offset": 3776,
+      "size": 4,
+      "type": "u32",
+      "name": "attack_latch",
+      "note": "0x80AE8460 lwz, 0x80AE8470 stw, 0x80AE8488 lwz in 0x80AE8440; decremented to zero, gates the attack branch"
+    },
+    {
+      "offset": 3780,
+      "size": 4,
+      "type": "u32",
+      "name": "escape_cooldown",
+      "note": "0x80AE8F18 stw sets 0xB4 (0x80AE8EF0); 0x80AE8474/0x80AE8484 decrement in 0x80AE8440; 0x80AE8F54/0x80AE8F64 in 0x80AE8F40 decrement; read as zero gate in both"
+    }
+  ]
+}

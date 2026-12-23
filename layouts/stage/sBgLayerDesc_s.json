@@ -1,0 +1,21 @@
+{
+  "name": "sBgLayerDesc_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 48,
+      "size": 2,
+      "type": "u16",
+      "name": "row_length",
+      "evidence": "fn_80082be0 reads this u16 as the cell width"
+    },
+    {
+      "offset": 52,
+      "size": 2,
+      "type": "u16",
+      "name": "shape",
+      "evidence": "fn_80082be0 reads this u16 and picks the radius (0, 1, 2)"
+    }
+  ]
+}

@@ -1,0 +1,456 @@
+{
+  "name": "dInfo_c",
+  "base": null,
+  "size": 2908,
+  "vptr": 0,
+  "fields": [
+    {
+      "offset": 8,
+      "size": 52,
+      "type": "u8[0x34]",
+      "name": "slot",
+      "evidence": "ctor 0x800BB090 runs 0x8008ED70 on this+8; reset and load hand it to 0x8008EDB0 / 0x8008EE00"
+    },
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_c",
+      "evidence": "accessed through the pointer"
+    },
+    {
+      "offset": 16,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_10",
+      "evidence": "accessed through the pointer"
+    },
+    {
+      "offset": 20,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_14",
+      "evidence": "accessed through the pointer"
+    },
+    {
+      "offset": 24,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_18",
+      "evidence": "accessed through the pointer"
+    },
+    {
+      "offset": 28,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1c",
+      "evidence": "accessed through the pointer"
+    },
+    {
+      "offset": 34,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_22",
+      "evidence": "accessed through the pointer"
+    },
+    {
+      "offset": 35,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_23",
+      "evidence": "accessed through the pointer"
+    },
+    {
+      "offset": 40,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_28",
+      "evidence": "accessed through the pointer"
+    },
+    {
+      "offset": 44,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2c",
+      "evidence": "accessed through the pointer"
+    },
+    {
+      "offset": 48,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_30",
+      "evidence": "accessed through the pointer"
+    },
+    {
+      "offset": 52,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_34",
+      "evidence": "accessed through the pointer"
+    },
+    {
+      "offset": 56,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_38",
+      "evidence": "accessed through the pointer"
+    },
+    {
+      "offset": 64,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_40",
+      "evidence": "clear_entries 0x800BB170"
+    },
+    {
+      "offset": 68,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_44",
+      "evidence": "clear_entries 0x800BB170"
+    },
+    {
+      "offset": 72,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_48",
+      "evidence": "clear_entries 0x800BB170"
+    },
+    {
+      "offset": 76,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4c",
+      "evidence": "clear_entries 0x800BB170"
+    },
+    {
+      "offset": 80,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_50",
+      "evidence": "clear_entries 0x800BB170"
+    },
+    {
+      "offset": 84,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_54",
+      "evidence": "clear_entries 0x800BB170"
+    },
+    {
+      "offset": 88,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_58",
+      "evidence": "clear_entries 0x800BB170"
+    },
+    {
+      "offset": 92,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5c",
+      "evidence": "clear_entries 0x800BB170"
+    },
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_60",
+      "evidence": "clear_entries 0x800BB170"
+    },
+    {
+      "offset": 100,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_64",
+      "evidence": "clear_entries 0x800BB170"
+    },
+    {
+      "offset": 104,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_68",
+      "evidence": "clear_entries 0x800BB170"
+    },
+    {
+      "offset": 108,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_6c",
+      "evidence": "load_course 0x800BB8F0 clears it"
+    },
+    {
+      "offset": 112,
+      "size": 48,
+      "type": "u32[12]",
+      "name": "unk_70",
+      "evidence": "clear_entries 0x800BB170 sets all 12 to -1"
+    },
+    {
+      "offset": 156,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_9c",
+      "evidence": "clear_entries 0x800BB170"
+    },
+    {
+      "offset": 160,
+      "size": 768,
+      "type": "u8[0x300]",
+      "name": "map_enemy",
+      "evidence": "SetWorldMapEnemy 0x800BBB70: 12 x 4 cells of 0x10 bytes at this+0xA0+x*0x40+y*0x10"
+    },
+    {
+      "offset": 800,
+      "size": 48,
+      "type": "u32[12]",
+      "name": "ibara_now",
+      "evidence": "SetIbaraNow 0x800BBC50 / GetIbaraNow 0x800BBC70"
+    },
+    {
+      "offset": 840,
+      "size": 48,
+      "type": "u32[12]",
+      "name": "ibara_old",
+      "evidence": "SetIbaraOld 0x800BBC60"
+    },
+    {
+      "offset": 880,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_370",
+      "evidence": "clear_entries 0x800BB170; inside the map_enemy grid"
+    },
+    {
+      "offset": 884,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_374",
+      "evidence": "clear_entries 0x800BB170; inside the map_enemy grid"
+    },
+    {
+      "offset": 888,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_378",
+      "evidence": "clear_entries 0x800BB170; inside the map_enemy grid"
+    },
+    {
+      "offset": 892,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_37c",
+      "evidence": "clear_entries 0x800BB170; inside the map_enemy grid"
+    },
+    {
+      "offset": 896,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_380",
+      "evidence": "startGame 0x800BB780 sets it when course mode has bit 0x10; load_course copies it out"
+    },
+    {
+      "offset": 900,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_384",
+      "evidence": "0x800BB130 sets 3"
+    },
+    {
+      "offset": 904,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_388",
+      "evidence": "0x800BB130 clears it"
+    },
+    {
+      "offset": 908,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_38c",
+      "evidence": "0x800BB130 clears it"
+    },
+    {
+      "offset": 912,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_390",
+      "evidence": "0x800BB130 clears it"
+    },
+    {
+      "offset": 916,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_394",
+      "evidence": "clear_entries 0x800BB170"
+    },
+    {
+      "offset": 917,
+      "size": 12,
+      "type": "u8[12]",
+      "name": "unk_395",
+      "evidence": "clear_entries 0x800BB170 sets each to 0x2A"
+    },
+    {
+      "offset": 937,
+      "size": 12,
+      "type": "u8[12]",
+      "name": "unk_3a9",
+      "evidence": "clear_entries 0x800BB170 clears each"
+    },
+    {
+      "offset": 976,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3d0",
+      "evidence": "stw at 0x800C9AD0 and 0x800C9BF4"
+    },
+    {
+      "offset": 980,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3d4",
+      "evidence": "stw at 0x800C9AD4 and 0x800C9C04"
+    },
+    {
+      "offset": 986,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_3da",
+      "evidence": "stb at 0x800C9BDC"
+    },
+    {
+      "offset": 996,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_3e4",
+      "evidence": "lwz at 0x800B5050, compared with cmpwi at 0x800B5058"
+    },
+    {
+      "offset": 1000,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_3e8",
+      "evidence": "lwz at 0x800B5054, compared with cmpwi"
+    },
+    {
+      "offset": 1004,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3ec",
+      "evidence": "0x800BB560 clears it"
+    },
+    {
+      "offset": 1008,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3f0",
+      "evidence": "0x800BB560 clears it"
+    },
+    {
+      "offset": 1012,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3f4",
+      "evidence": "0x800BB560 clears it"
+    },
+    {
+      "offset": 1016,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3f8",
+      "evidence": "0x800BB560 clears it"
+    },
+    {
+      "offset": 1028,
+      "size": 880,
+      "type": "u8[0x370]",
+      "name": "unk_404",
+      "evidence": "0x800BB560: first of two tile tables (words, then 10 records at +0x31C)"
+    },
+    {
+      "offset": 1908,
+      "size": 880,
+      "type": "u8[0x370]",
+      "name": "unk_774",
+      "evidence": "0x800BB560: second tile table, same shape"
+    },
+    {
+      "offset": 2784,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_ae0",
+      "evidence": "accessed through the pointer"
+    },
+    {
+      "offset": 2794,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_aea",
+      "evidence": "accessed through the pointer"
+    },
+    {
+      "offset": 2796,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_aec",
+      "evidence": "0x800BB400 clears it"
+    },
+    {
+      "offset": 2800,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_af0",
+      "evidence": "0x800BB400 clears it"
+    },
+    {
+      "offset": 2804,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_af4",
+      "evidence": "load_course: unk_0C of the slot for ordinary courses, else -1"
+    },
+    {
+      "offset": 2808,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_af8",
+      "evidence": "0x800BB400 clears it"
+    },
+    {
+      "offset": 2812,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_afc",
+      "evidence": "0x800BB400 clears it"
+    },
+    {
+      "offset": 2813,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_afd",
+      "evidence": "accessed through the pointer"
+    },
+    {
+      "offset": 2814,
+      "size": 88,
+      "type": "u8[0x58]",
+      "name": "unk_afe",
+      "evidence": "0x800BB400 clears two 44-byte blocks"
+    },
+    {
+      "offset": 2902,
+      "size": 4,
+      "type": "u8[4]",
+      "name": "unk_b56",
+      "evidence": "0x800BB400 clears two byte pairs"
+    },
+    {
+      "offset": 2907,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_b5b",
+      "evidence": "0x800BB400 clears it"
+    }
+  ]
+}

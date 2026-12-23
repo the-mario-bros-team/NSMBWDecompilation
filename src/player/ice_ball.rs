@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActor, DBaseActor, DaIceBall};
 use crate::game::worldmap::*;
 
 
@@ -12,6 +13,7 @@ use crate::game::worldmap::*;
 ///
 /// # Original
 /// - Ghidra: `FUN_80123740` at `0x80123740` (176 bytes)
+/// - Symbol: `daIceBall_c::checkInitVanish()`
 /// - Evidence: `work/ghidra/main-gb/export/80123740_FUN_80123740.c`
 ///
 /// # Arguments
@@ -37,26 +39,26 @@ pub unsafe fn fn_80123740(object: usize) -> u32 {
     }
     let player = platform::call1(
         FUN_8005F900,
-        platform::read_u8(object + 0x38D) as i8 as i32 as u32,
+        DActor::at(object).owner_player() as i32 as u32,
     ) as usize;
     // observed: ring[0] is 0.0f; ring[1..4] hold the actor position. The probe
     // receives `ring` as its 16-byte record and `ring + 4` as a 3-float point.
     let mut ring = crate::platform::GuestLocal::new( [0u32; 4]);
     ring[0] = platform::read_u32(R2_5A10_ZERO);
-    ring[1] = platform::read_u32(object + 0xAC);
-    ring[2] = platform::read_u32(object + 0xB0);
-    ring[3] = platform::read_u32(object + 0xB4);
+    ring[1] = DBaseActor::at(object).pos().x().to_bits();
+    ring[2] = DBaseActor::at(object).pos().y().to_bits();
+    ring[3] = DBaseActor::at(object).pos().z().to_bits();
     // observed: the sink triple is (player+0xAC, object+0xB0, object+0xB4).
     let mut sink = crate::platform::GuestLocal::new( [0u32; 3]);
-    sink[0] = platform::read_u32(player + 0xAC);
-    sink[1] = platform::read_u32(object + 0xB0);
-    sink[2] = platform::read_u32(object + 0xB4);
+    sink[0] = DBaseActor::at(player).pos().x().to_bits();
+    sink[1] = DBaseActor::at(object).pos().y().to_bits();
+    sink[2] = DBaseActor::at(object).pos().z().to_bits();
     let hit = platform::call6(
         FUN_80075FD0,
         sink.as_ptr() as u32,
         ring.as_ptr().add(1) as u32,
         ring.as_ptr() as u32,
-        platform::read_u8(object + 0x38F) as u32,
+        DActor::at(object).layer() as u32,
         1,
         0,
     );
@@ -67,6 +69,7 @@ pub unsafe fn fn_80123740(object: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_801237f0` at `0x801237F0` (180 bytes)
+/// - Symbol: `daIceBall_c::checkInitLine(float&)`
 /// - Evidence: `work/ghidra/main-gb/export/801237f0_FUN_801237f0.c`
 ///
 /// # Arguments
@@ -88,22 +91,22 @@ pub unsafe fn fn_80123740(object: usize) -> u32 {
 /// are literal.
 pub unsafe fn fn_801237f0(object: usize, out: usize) -> u32 {
     let mut probe = crate::platform::GuestLocal::new( [0u32; 3]);
-    probe[0] = platform::read_u32(object + 0xAC);
-    probe[1] = (read_f32(object + 0xB0) + read_f32(R2_5A04_TEN)).to_bits();
-    probe[2] = platform::read_u32(object + 0xB4);
+    probe[0] = DBaseActor::at(object).pos().x().to_bits();
+    probe[1] = (DBaseActor::at(object).pos().y() + read_f32(R2_5A04_TEN)).to_bits();
+    probe[2] = DBaseActor::at(object).pos().z().to_bits();
     let mut surface = crate::platform::GuestLocal::<u32>::new( 0u32);
     let hit = platform::call5(
         FUN_800757B0,
         probe.as_ptr() as u32,
         ((surface.as_mut_ptr() as *mut u32)) as u32,
-        platform::read_u8(object + 0x38F) as u32,
+        DActor::at(object).layer() as u32,
         1,
         0xFFFF_FFFF,
     );
     let surface_f = f32::from_bits(*surface);
     if hit == 0
         || f32::from_bits(probe[1]) <= surface_f
-        || surface_f < read_f32(object + 0xB0) - read_f32(R2_5A00_THREE)
+        || surface_f < DBaseActor::at(object).pos().y() - read_f32(R2_5A00_THREE)
     {
         0
     } else {
@@ -116,6 +119,7 @@ pub unsafe fn fn_801237f0(object: usize, out: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_801238b0` at `0x801238B0` (96 bytes)
+/// - Symbol: `daIceBall_c::lightProc()`
 /// - Evidence: `work/ghidra/main-gb/export/801238b0_FUN_801238b0.c`
 ///
 /// # Arguments
@@ -134,10 +138,10 @@ pub unsafe fn fn_801237f0(object: usize, out: usize) -> u32 {
 /// # Confidence
 /// high - the four stores and the virtual call are literal.
 pub unsafe fn fn_801238b0(object: usize) {
-    platform::write_u32(object + 0x410, platform::read_u32(object + 0xAC));
-    platform::write_u32(object + 0x414, platform::read_u32(object + 0xB0));
-    platform::write_u32(object + 0x418, platform::read_u32(object + 0xB4));
-    platform::write_u32(object + 0x41C, platform::read_u32(G_802F4D0C));
+    DaIceBall::at(object).set_unk_410(DBaseActor::at(object).pos().x().to_bits());
+    DaIceBall::at(object).set_unk_414(DBaseActor::at(object).pos().y().to_bits());
+    DaIceBall::at(object).set_unk_418(DBaseActor::at(object).pos().z().to_bits());
+    DaIceBall::at(object).set_unk_41c(platform::read_u32(G_802F4D0C));
     vcall0(object + 0x40C, 0x0C);
 }
 
@@ -145,6 +149,7 @@ pub unsafe fn fn_801238b0(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80123910` at `0x80123910` (84 bytes)
+/// - Symbol: `daIceBall_c::setEatTongue(dActor_c*)`
 /// - Evidence: `work/ghidra/main-gb/export/80123910_FUN_80123910.c`
 ///
 /// # Arguments
@@ -171,6 +176,7 @@ pub unsafe fn fn_80123910(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80123970` at `0x80123970` (144 bytes)
+/// - Symbol: `daIceBall_c::bgCheck()`
 /// - Evidence: `work/ghidra/main-gb/export/80123970_FUN_80123970.c`
 ///
 /// # Arguments
@@ -192,20 +198,18 @@ pub unsafe fn fn_80123910(object: usize) {
 pub unsafe fn fn_80123970(object: usize) -> bool {
     let value = platform::call1(FUN_8006DB30, (object + 0x1EC) as u32);
     if platform::call4(FUN_800D9940, (object + 0x2DC) as u32, value, 0, 0) != 0 {
-        platform::write_u32(
-            object + 0x274,
-            platform::read_u32(object + 0x274) | 0x8000,
-        );
+        DActor::at(object).bc().set_unk_88(DActor::at(object).bc().unk_88() | 0x8000);
     }
     platform::call2(FUN_8006FA40, (object + 0x1EC) as u32, 0);
     platform::call2(FUN_8006EF40, (object + 0x1EC) as u32, 0);
-    (platform::read_u32(object + 0x274) & 0x3C1F_E03F) != 0
+    (DActor::at(object).bc().unk_88() & 0x3C1F_E03F) != 0
 }
 
 /// Spawns the iceball trail effect at the actor position.
 ///
 /// # Original
 /// - Ghidra: `FUN_80123a00` at `0x80123A00` (8 bytes)
+/// - Symbol: `daIceBall_c::setDeleteEffect()`
 /// - Evidence: `work/ghidra/main-gb/export/80123a00_FUN_80123a00.c`
 ///
 /// # Arguments
@@ -230,6 +234,7 @@ pub unsafe fn fn_80123a00(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80123b70` at `0x80123B70` (144 bytes)
+/// - Symbol: `daIceBall_c::chgZpos()`
 /// - Evidence: `work/ghidra/main-gb/export/80123b70_FUN_80123b70.c`
 ///
 /// # Arguments
@@ -250,24 +255,24 @@ pub unsafe fn fn_80123a00(object: usize) {
 /// # Confidence
 /// high - the three height constants and the layer comparisons are literal.
 pub unsafe fn fn_80123b70(object: usize) {
-    let layer = platform::read_u8(object + 0x38F);
+    let layer = DActor::at(object).layer();
     if layer == 0 {
         // observed: Ghidra prints a void call; the caller consumes r3.
         let ground = crate::platform::guest_fn!(FUN_800767F0, fn(f64, f64, u32) -> u32);
         let hit = ground(
-            read_f32(object + 0xAC) as f64,
-            read_f32(object + 0xB0) as f64,
+            DBaseActor::at(object).pos().x() as f64,
+            DBaseActor::at(object).pos().y() as f64,
             0,
         );
         if hit == 0 {
-            write_f32(object + 0xB4, read_f32(R2_59FC_2000));
-        } else if read_f32(object + 0x3EC) < read_f32(R2_5A10_ZERO) {
-            write_f32(object + 0xB4, read_f32(object + 0x3EC));
+            DBaseActor::at(object).pos().set_z(read_f32(R2_59FC_2000));
+        } else if DaIceBall::at(object).unk_3ec() < read_f32(R2_5A10_ZERO) {
+            DBaseActor::at(object).pos().set_z(DaIceBall::at(object).unk_3ec());
         } else {
-            write_f32(object + 0xB4, read_f32(R2_59FC_2000));
+            DBaseActor::at(object).pos().set_z(read_f32(R2_59FC_2000));
         }
     } else if layer == 1 {
-        write_f32(object + 0xB4, read_f32(R2_59F8_NEG1800));
+        DBaseActor::at(object).pos().set_z(read_f32(R2_59F8_NEG1800));
     }
 }
 
@@ -275,6 +280,7 @@ pub unsafe fn fn_80123b70(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80123c00` at `0x80123C00` (88 bytes)
+/// - Symbol: `daIceBall_c::cullCheck()`
 /// - Evidence: `work/ghidra/main-gb/export/80123c00_FUN_80123c00.c`
 ///
 /// # Arguments
@@ -302,7 +308,7 @@ pub unsafe fn fn_80123c00(object: usize) -> u32 {
         (object + 0xAC) as u32,
         G_802F4D58 as u32,
         record.as_ptr() as u32,
-        platform::read_u8(object + 0x349) as u32,
+        DActor::at(object).unk_349() as u32,
     );
     (hit != 0) as u32
 }
@@ -312,6 +318,7 @@ pub unsafe fn fn_80123c00(object: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80123ca0` at `0x80123CA0` (208 bytes)
+/// - Symbol: `daIceBall_c::checkDeleteBg()`
 /// - Evidence: `work/ghidra/main-gb/export/80123ca0_FUN_80123ca0.c`
 ///
 /// # Arguments
@@ -332,7 +339,7 @@ pub unsafe fn fn_80123c00(object: usize) -> u32 {
 /// high - the mask tests and the branch tree are literal; the index roles are
 /// inferred from the getter names.
 pub unsafe fn fn_80123ca0(object: usize) -> u32 {
-    let flags = platform::read_u32(object + 0x274);
+    let flags = DActor::at(object).bc().unk_88();
     if flags & 0x3F != 0 || flags & 0x3C00_0000 != 0 {
         return 1;
     }
@@ -349,7 +356,7 @@ pub unsafe fn fn_80123ca0(object: usize) -> u32 {
     let index = platform::call2(
         FUN_800708C0,
         (object + 0x1EC) as u32,
-        platform::read_u8(object + 0x348) as u32,
+        DActor::at(object).facing() as u32,
     ) as u16 as i16;
     if index >= 0x2D16 {
         return 1;
@@ -366,6 +373,7 @@ pub unsafe fn fn_80123ca0(object: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80123d70` at `0x80123D70` (228 bytes)
+/// - Symbol: `daIceBall_c::waterlineCheck()`
 /// - Evidence: `work/ghidra/main-gb/export/80123d70_FUN_80123d70.c`
 ///
 /// # Arguments
@@ -386,33 +394,33 @@ pub unsafe fn fn_80123ca0(object: usize) -> u32 {
 /// high - the result ladder, the `+0x3DC` edge detection and the calls are
 /// literal.
 pub unsafe fn fn_80123d70(object: usize) -> u32 {
-    let previous = platform::read_u32(object + 0x3DC);
+    let previous = DaIceBall::at(object).unk_3dc();
     let ground = call_f64_f64_u32_u32_ret(
         FUN_80075270,
-        read_f32(object + 0xAC) as f64,
-        read_f32(object + 0xB0) as f64,
-        platform::read_u8(object + 0x38F) as u32,
+        DBaseActor::at(object).pos().x() as f64,
+        DBaseActor::at(object).pos().y() as f64,
+        DActor::at(object).layer() as u32,
         (object + 0x3E0) as u32,
     );
-    platform::write_u32(object + 0x3DC, ground);
+    DaIceBall::at(object).set_unk_3dc(ground);
     if ground == 1 {
         if previous == 0 {
-            fn_80123e60(read_f32(object + 0x3E0) as f64, object);
+            fn_80123e60(DaIceBall::at(object).unk_3e0() as f64, object);
         }
         0
     } else if ground == 2 {
         if previous == 0 {
-            fn_80123e60(read_f32(object + 0xB0) as f64, object);
+            fn_80123e60(DBaseActor::at(object).pos().y() as f64, object);
         }
         0
     } else if ground == 3 {
         if previous == 0 {
-            fn_80123f30(read_f32(object + 0x3E0) as f64, object);
+            fn_80123f30(DaIceBall::at(object).unk_3e0() as f64, object);
         }
         1
     } else if ground == 4 {
         if previous == 0 {
-            fn_80123ff0(read_f32(object + 0x3E0) as f64, object);
+            fn_80123ff0(DaIceBall::at(object).unk_3e0() as f64, object);
         }
         1
     } else {
@@ -424,6 +432,7 @@ pub unsafe fn fn_80123d70(object: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80123e60` at `0x80123E60` (204 bytes)
+/// - Symbol: `daIceBall_c::waterSplash(float)`
 /// - Evidence: `work/ghidra/main-gb/export/80123e60_FUN_80123e60.c`
 ///
 /// # Arguments
@@ -451,7 +460,7 @@ pub unsafe fn fn_80123e60(height: f64, object: usize) {
     // observed: the source is three floats, z = 6500.0 (`lfs f0,-0x59E8(r2)`);
     // 0x800929F0 reads all three.
     let mut source = crate::platform::GuestLocal::new( [0u32; 3]);
-    source[0] = platform::read_u32(object + 0xAC);
+    source[0] = DBaseActor::at(object).pos().x().to_bits();
     source[1] = height_f.to_bits();
     source[2] = platform::read_u32(SDA2_BASE - 0x59E8);
     let mut record = crate::platform::GuestLocal::new( [0u32; 2]);
@@ -467,8 +476,8 @@ pub unsafe fn fn_80123e60(height: f64, object: usize) {
         record.as_ptr() as u32,
         0,
     );
-    let layer = platform::read_u8(object + 0x38F) as u32;
-    let mode = if height_f == read_f32(object + 0xB0) {
+    let layer = DActor::at(object).layer() as u32;
+    let mode = if height_f == DBaseActor::at(object).pos().y() {
         layer << 16 | 1
     } else {
         layer << 16 | 2
@@ -496,6 +505,7 @@ pub unsafe fn fn_80123e60(height: f64, object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80123f30` at `0x80123F30` (184 bytes)
+/// - Symbol: `daIceBall_c::yoganSplash(float)`
 /// - Evidence: `work/ghidra/main-gb/export/80123f30_FUN_80123f30.c`
 ///
 /// # Arguments
@@ -520,7 +530,7 @@ pub unsafe fn fn_80123f30(height: f64, object: usize) {
     // observed: the source is three floats, z = 6500.0 (`lfs f0,-0x59E8(r2)`);
     // 0x800929F0 reads all three.
     let mut source = crate::platform::GuestLocal::new( [0u32; 3]);
-    source[0] = platform::read_u32(object + 0xAC);
+    source[0] = DBaseActor::at(object).pos().x().to_bits();
     source[1] = height_f.to_bits();
     source[2] = platform::read_u32(SDA2_BASE - 0x59E8);
     let mut record = crate::platform::GuestLocal::new( [0u32; 2]);
@@ -543,7 +553,7 @@ pub unsafe fn fn_80123f30(height: f64, object: usize) {
         FUN_800929F0,
         platform::read_u32(SDA_5798_PTR),
         source.as_ptr() as u32,
-        (platform::read_u8(object + 0x38F) as u32) << 16 | 4,
+        (DActor::at(object).layer() as u32) << 16 | 4,
         0xFFFF_FFFF,
         tint.as_mut_ptr() as u32,
     );
@@ -560,6 +570,7 @@ pub unsafe fn fn_80123f30(height: f64, object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80123ff0` at `0x80123FF0` (184 bytes)
+/// - Symbol: `daIceBall_c::poisonSplash(float)`
 /// - Evidence: `work/ghidra/main-gb/export/80123ff0_FUN_80123ff0.c`
 ///
 /// # Arguments
@@ -584,7 +595,7 @@ pub unsafe fn fn_80123ff0(height: f64, object: usize) {
     // observed: the source is three floats, z = 6500.0 (`lfs f0,-0x59E8(r2)`);
     // 0x800929F0 reads all three.
     let mut source = crate::platform::GuestLocal::new( [0u32; 3]);
-    source[0] = platform::read_u32(object + 0xAC);
+    source[0] = DBaseActor::at(object).pos().x().to_bits();
     source[1] = height_f.to_bits();
     source[2] = platform::read_u32(SDA2_BASE - 0x59E8);
     let mut record = crate::platform::GuestLocal::new( [0u32; 2]);
@@ -607,7 +618,7 @@ pub unsafe fn fn_80123ff0(height: f64, object: usize) {
         FUN_800929F0,
         platform::read_u32(SDA_5798_PTR),
         source.as_ptr() as u32,
-        (platform::read_u8(object + 0x38F) as u32) << 16 | 6,
+        (DActor::at(object).layer() as u32) << 16 | 6,
         0xFFFF_FFFF,
         tint.as_mut_ptr() as u32,
     );
@@ -625,6 +636,7 @@ pub unsafe fn fn_80123ff0(height: f64, object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80124100` at `0x80124100` (328 bytes)
+/// - Symbol: `daIceBall_c::executeState_FireMove()`
 /// - Evidence: `work/ghidra/main-gb/export/80124100_FUN_80124100.c`
 ///
 /// # Arguments
@@ -647,10 +659,10 @@ pub unsafe fn fn_80123ff0(height: f64, object: usize) {
 /// literal.
 pub unsafe fn fn_80124100(object: usize) {
     platform::call1(FUN_80094560, (object + 0xAC) as u32);
-    let timer = platform::read_u32(object + 0x3D0);
+    let timer = DaIceBall::at(object).unk_3d0();
     if timer != 0 {
         let left = timer - 1;
-        platform::write_u32(object + 0x3D0, left);
+        DaIceBall::at(object).set_unk_3d0(left);
         if left == 0 {
             decrement_player_counter(object);
         }
@@ -659,7 +671,7 @@ pub unsafe fn fn_80124100(object: usize) {
     platform::call1(FUN_8006CD40, object as u32);
     fn_80123b70(object);
     fn_80123970(object);
-    if platform::read_u32(object + 0x274) & 0x1F_E000 == 0 {
+    if DActor::at(object).bc().unk_88() & 0x1F_E000 == 0 {
         if fn_80123d70(object) != 0 {
             fn_80123a00(object);
             platform::call1(FUN_80162510, object as u32);
@@ -680,6 +692,7 @@ pub unsafe fn fn_80124100(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80124250` at `0x80124250` (224 bytes)
+/// - Symbol: `daIceBall_c::initializeState_Move()`
 /// - Evidence: `work/ghidra/main-gb/export/80124250_FUN_80124250.c`
 ///
 /// # Arguments
@@ -702,12 +715,12 @@ pub unsafe fn fn_80124100(object: usize) {
 pub unsafe fn fn_80124250(object: usize) {
     let player = platform::call1(
         FUN_8005F900,
-        platform::read_u8(object + 0x38D) as i8 as i32 as u32,
+        DActor::at(object).owner_player() as i32 as u32,
     ) as usize;
     let flat = read_f32(G_802F4D00);
     let inner = read_f32(G_802F4D04);
     let outer = read_f32(G_802F4D08);
-    let mut value = read_f32(player + 0xE8);
+    let mut value = DBaseActor::at(player).speed().x();
     if value <= flat {
         if -flat <= value {
             value = inner * value;
@@ -717,14 +730,14 @@ pub unsafe fn fn_80124250(object: usize) {
     } else {
         value = inner * flat + (value - flat) * outer;
     }
-    let index = (platform::read_u8(object + 0x348) as usize) * 4;
-    write_f32(object + 0xE8, value + read_f32(R2_59C0_TABLE + index));
-    platform::write_u32(object + 0xEC, platform::read_u32(R2_59B0_3_7));
-    platform::write_u32(object + 0xF0, platform::read_u32(R2_5A10_ZERO));
-    platform::write_u32(object + 0x114, platform::read_u32(R2_59AC_NEG0_15));
-    platform::write_u32(object + 0xF4, platform::read_u32(R2_59B8_TABLE + index));
-    platform::write_u32(object + 0x118, platform::read_u32(R2_59C8_NEG3));
-    platform::write_u32(object + 0x11C, platform::read_u32(R2_59A8_0_04));
+    let index = (DActor::at(object).facing() as usize) * 4;
+    DBaseActor::at(object).speed().set_x(value + read_f32(R2_59C0_TABLE + index));
+    DBaseActor::at(object).speed().set_y(f32::from_bits(platform::read_u32(R2_59B0_3_7)));
+    DBaseActor::at(object).speed().set_z(f32::from_bits(platform::read_u32(R2_5A10_ZERO)));
+    DBaseActor::at(object).set_gravity(f32::from_bits(platform::read_u32(R2_59AC_NEG0_15)));
+    DBaseActor::at(object).speed_target().set_x(f32::from_bits(platform::read_u32(R2_59B8_TABLE + index)));
+    DBaseActor::at(object).set_fall_speed_limit(f32::from_bits(platform::read_u32(R2_59C8_NEG3)));
+    DBaseActor::at(object).set_accel(f32::from_bits(platform::read_u32(R2_59A8_0_04)));
 }
 
 /// Second per-frame update variant: same timer and contact ladder as
@@ -732,6 +745,7 @@ pub unsafe fn fn_80124250(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80124340` at `0x80124340` (356 bytes)
+/// - Symbol: `daIceBall_c::executeState_Move()`
 /// - Evidence: `work/ghidra/main-gb/export/80124340_FUN_80124340.c`
 ///
 /// # Arguments
@@ -752,10 +766,10 @@ pub unsafe fn fn_80124250(object: usize) {
 /// high - the timer, the three transform calls and the branch tree are literal.
 pub unsafe fn fn_80124340(object: usize) {
     platform::call1(FUN_80094560, (object + 0xAC) as u32);
-    let timer = platform::read_u32(object + 0x3D0);
+    let timer = DaIceBall::at(object).unk_3d0();
     if timer != 0 {
         let left = timer - 1;
-        platform::write_u32(object + 0x3D0, left);
+        DaIceBall::at(object).set_unk_3d0(left);
         if left == 0 {
             decrement_player_counter(object);
         }
@@ -784,6 +798,7 @@ pub unsafe fn fn_80124340(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_801244d0` at `0x801244D0` (88 bytes)
+/// - Symbol: `daIceBall_c::executeState_EatIn()`
 /// - Evidence: `work/ghidra/main-gb/export/801244d0_FUN_801244d0.c`
 ///
 /// # Arguments
@@ -803,7 +818,7 @@ pub unsafe fn fn_80124340(object: usize) {
 /// high - the state compare, the effect call and the event are literal.
 pub unsafe fn fn_801244d0(object: usize) {
     platform::call1(FUN_80094560, (object + 0xAC) as u32);
-    if platform::read_u8(object + 0x36C) == 2 {
+    if DActor::at(object).unk_36c() == 2 {
         vcall1(object + 0x394, 0x18, WM_EVENT_80375B98 as u32);
     }
 }
@@ -812,6 +827,7 @@ pub unsafe fn fn_801244d0(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80124560` at `0x80124560` (64 bytes)
+/// - Symbol: `daIceBall_c::initializeState_Kill()`
 /// - Evidence: `work/ghidra/main-gb/export/80124560_FUN_80124560.c`
 ///
 /// # Arguments
@@ -837,6 +853,7 @@ pub unsafe fn fn_80124560(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_801245c0` at `0x801245C0` (76 bytes)
+/// - Symbol: `daIceBall_c::isIceBallEnable(int, daIceBall_c::CreateKind_e)`
 /// - Evidence: `work/ghidra/main-gb/export/801245c0_FUN_801245c0.c`
 ///
 /// # Arguments
@@ -874,6 +891,7 @@ pub unsafe fn fn_801245c0(player: i32, kind: i32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80124a80` at `0x80124A80` (88 bytes)
+/// - Symbol: `sFStateID_c<daIceBall_c>::__dt()`
 /// - Evidence: `work/ghidra/main-gb/export/80124a80_FUN_80124a80.c`
 ///
 /// # Arguments
@@ -906,6 +924,7 @@ pub unsafe fn fn_80124a80(actor: usize, count: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_80124ba0` at `0x80124BA0` (48 bytes)
+/// - Symbol: `sFStateID_c<daIceBall_c>::executeState(daIceBall_c&) const`
 /// - Evidence: `work/ghidra/main-gb/export/80124ba0_FUN_80124ba0.c`
 ///
 /// # Arguments
@@ -931,6 +950,7 @@ pub unsafe fn fn_80124ba0(first: u32, second: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80124bd0` at `0x80124BD0` (48 bytes)
+/// - Symbol: `sFStateID_c<daIceBall_c>::finalizeState(daIceBall_c&) const`
 /// - Evidence: `work/ghidra/main-gb/export/80124bd0_FUN_80124bd0.c`
 ///
 /// # Arguments

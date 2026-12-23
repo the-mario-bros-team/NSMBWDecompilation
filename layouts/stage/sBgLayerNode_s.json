@@ -1,0 +1,14 @@
+{
+  "name": "sBgLayerNode_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "next",
+      "evidence": "u32 next node, read at the end of each fn_80082ed0 iteration"
+    }
+  ]
+}

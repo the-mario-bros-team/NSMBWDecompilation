@@ -1,0 +1,43 @@
+{
+  "name": "dMj2dHeader_c",
+  "base": null,
+  "size": 1696,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u8[4]",
+      "name": "magic",
+      "evidence": "initialize 0x800CE580 copies \"SMNE\""
+    },
+    {
+      "offset": 4,
+      "size": 1,
+      "type": "u8",
+      "name": "version",
+      "evidence": "versionUpdate 0x800CE6C0: re-initialises unless 0x0E"
+    },
+    {
+      "offset": 5,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_05",
+      "evidence": "initialize clears it"
+    },
+    {
+      "offset": 6,
+      "size": 1,
+      "type": "s8",
+      "name": "select_file_no",
+      "evidence": "setSelectFileNo 0x800CE5F0; dSaveMng_c reads it as the current save file"
+    },
+    {
+      "offset": 1688,
+      "size": 2,
+      "type": "u16",
+      "name": "multi_world_open_flag",
+      "evidence": "onMultiWorldOpenFlag 0x800CE680, one bit per world"
+    }
+  ]
+}

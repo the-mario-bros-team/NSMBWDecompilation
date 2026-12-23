@@ -1,0 +1,10 @@
+{
+  "name": "cLineNd_c",
+  "base": null,
+  "size": 8,
+  "vptr": null,
+  "fields": [
+    { "offset": 0, "size": 4, "type": "u32", "name": "prev", "note": "pointer: cLineNd_c *; cLineMg_c::removeLineNode 0x80160f60" },
+    { "offset": 4, "size": 4, "type": "u32", "name": "next", "note": "pointer: cLineNd_c *; cLineMg_c::removeLineNode 0x80160f60" }
+  ]
+}

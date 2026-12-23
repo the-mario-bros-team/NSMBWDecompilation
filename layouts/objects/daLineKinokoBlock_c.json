@@ -1,0 +1,56 @@
+{
+  "name": "daLineKinokoBlock_c",
+  "base": "dActorState_c",
+  "size": 1496,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1004,
+      "size": 4,
+      "type": "u32",
+      "name": "resource",
+      "note": "fn_806e9e90 stores the 0x800DF180 loader result here and passes it to the node lookup 0x8023 9E30; fn_806e9e10 clears it"
+    },
+    {
+      "offset": 1032,
+      "size": 4,
+      "type": "u32",
+      "name": "collision_list_a",
+      "note": "fn_806ea030 walks this list through the entry link at +0x6C"
+    },
+    {
+      "offset": 1036,
+      "size": 4,
+      "type": "u32",
+      "name": "collision_list_b",
+      "note": "fn_806ea030 walks this list through the entry link at +0x70"
+    },
+    {
+      "offset": 1040,
+      "size": 4,
+      "type": "u32",
+      "name": "collision_list_c",
+      "note": "fn_806ea030 walks this list through 0x80075230 with this+0x3FC"
+    },
+    {
+      "offset": 1228,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4cc"
+    },
+    {
+      "offset": 1484,
+      "size": 4,
+      "type": "f32",
+      "name": "mover_speed",
+      "note": "fn_806ea550 passes it as the speed to 0x800C1510 on the mover at +0x4E0"
+    },
+    {
+      "offset": 1488,
+      "size": 2,
+      "type": "u16",
+      "name": "size",
+      "note": "fn_806ea110 stores the signed size product here"
+    }
+  ]
+}

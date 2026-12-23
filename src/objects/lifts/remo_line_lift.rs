@@ -6,6 +6,10 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
+use crate::game::layouts::{DActor, DBaseActor};
+use crate::game::layouts::{DActorState, DaRemoLineLift};
+use crate::game::layouts::{DBgParameter, DaRemoLineLiftActor, DaRemoLineLiftChildren};
 
 
 /// Refreshes the actor position from the `+0x4F4` driver and re-checks the owner.
@@ -44,7 +48,7 @@ pub unsafe fn fn_807293f0(actor: usize) {
     let owner = vmethod0(actor + 0x560, 0x28);
     let found = vmethod1(owner as usize, 0x10, 0x8035_8E50);
     if found == 0 {
-        vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8083_07D8));
+        vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8083_07D8));
     }
 }
 
@@ -76,56 +80,56 @@ pub unsafe fn fn_807293f0(actor: usize) {
 /// `CONCAT44(0x43300000, ...)` block is the compiler's signed-byte-to-double
 /// conversion and is modelled as the player index as `f32`.
 pub unsafe fn fn_80729490(actor: usize) {
-    let player = platform::read_u8(actor + 0x5EE) as i8;
+    let player = DaRemoLineLift::at(actor).player();
 
     if player == 0 {
         // observed: 0x807CD31C holds the `change_mark_A` pane-name pointer.
         let animation = abi_call2!(
             0x8023_A0B0,
-            actor + 0x3EC,
+            actor + DaRemoLineLift::OFFSET_BRRES_RESOURCE,
             platform::read_u32(crate::platform::rel(0x807C_D31C))
         );
         let mut clip = crate::platform::GuestLocal::new( [animation]);
-        abi_call4!(0x8016_51F0, actor + 0x430, actor + 0x3F0, clip.as_mut_ptr() as u32, 1);
+        abi_call4!(0x8016_51F0, actor + DaRemoLineLift::OFFSET_CHANGE_MARK_ANIM, actor + 0x3F0, clip.as_mut_ptr() as u32, 1);
         call_f32_u32x2(
             0x8016_9F80,
             platform::read_f32(crate::platform::rel(0x807C_D338)),
             (actor + 0x3F0) as u32,
-            (actor + 0x430) as u32,
+            (actor + DaRemoLineLift::OFFSET_CHANGE_MARK_ANIM) as u32,
         );
         call_f32_u32(
             0x8016_80E0,
             platform::read_f32(crate::platform::rel(0x807C_D33C)),
-            (actor + 0x430) as u32,
+            (actor + DaRemoLineLift::OFFSET_CHANGE_MARK_ANIM) as u32,
         );
-        platform::write_u8(actor + 0x5EC, 0);
-    } else if (platform::read_u8(actor + 0x5EF) as i8) < 0 {
+        DaRemoLineLift::at(actor).set_mark_flag_a(0);
+    } else if (DaRemoLineLift::at(actor).prev_player()) < 0 {
         let animation = abi_call2!(
             0x8023_A0B0,
-            actor + 0x3EC,
+            actor + DaRemoLineLift::OFFSET_BRRES_RESOURCE,
             platform::read_u32(crate::platform::rel(0x807C_D31C))
         );
         let mut clip = crate::platform::GuestLocal::new( [animation]);
-        abi_call4!(0x8016_51F0, actor + 0x430, actor + 0x3F0, clip.as_mut_ptr() as u32, 1);
+        abi_call4!(0x8016_51F0, actor + DaRemoLineLift::OFFSET_CHANGE_MARK_ANIM, actor + 0x3F0, clip.as_mut_ptr() as u32, 1);
         call_f32_u32x2(
             0x8016_9F80,
             platform::read_f32(crate::platform::rel(0x807C_D338)),
             (actor + 0x3F0) as u32,
-            (actor + 0x430) as u32,
+            (actor + DaRemoLineLift::OFFSET_CHANGE_MARK_ANIM) as u32,
         );
         call_f32_u32(
             0x8016_80E0,
             platform::read_f32(crate::platform::rel(0x807C_D33C)),
-            (actor + 0x430) as u32,
+            (actor + DaRemoLineLift::OFFSET_CHANGE_MARK_ANIM) as u32,
         );
-        platform::write_u8(actor + 0x5EC, 1);
-        platform::write_u8(actor + 0x5ED, 1);
+        DaRemoLineLift::at(actor).set_mark_flag_a(1);
+        DaRemoLineLift::at(actor).set_mark_flag_b(1);
     }
 
     // observed: the C converts the signed player byte to double with the
     // `^ 0x80000000` / `0x43300000` idiom, so the argument is the index as f32.
-    call_f32_u32x2(0x8016_6EF0, player as f32, (actor + 0x468) as u32, 0);
-    platform::write_u8(actor + 0x5F1, 0x10);
+    call_f32_u32x2(0x8016_6EF0, player as f32, (actor + DaRemoLineLift::OFFSET_FOLLOW_ANIM) as u32, 0);
+    DaRemoLineLift::at(actor).set_countdown(0x10);
 }
 
 /// Runs the `+0x5F1` countdown and re-enters descriptor `0x808307D8` at zero.
@@ -154,10 +158,10 @@ pub unsafe fn fn_807295c0(actor: usize) {
     let mut player = crate::platform::GuestLocal::<u32>::new( 0u32);
     let changed = crate::platform::in_frame(crate::platform::rel(0x8072_8F50u32), || fn_80728f50(actor, (player.as_mut_ptr() as *mut u32) as usize));
     if changed == 0 {
-        let next = (platform::read_u8(actor + 0x5F1) as i8).wrapping_sub(1);
-        platform::write_u8(actor + 0x5F1, next as u8);
+        let next = (DaRemoLineLift::at(actor).countdown()).wrapping_sub(1);
+        DaRemoLineLift::at(actor).set_countdown((next as u8) as i8);
         if next == 0 {
-            vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8083_07D8));
+            vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8083_07D8));
         }
     }
 }
@@ -203,7 +207,7 @@ pub unsafe fn fn_80729650(actor: usize) {
     // observed: 0x800B5C50 returns its halfword in the high half (`rlwinm r3,r0,16,0,15`);
     // the caller takes it back with `rlwinm r0,r3,16,16,31; extsh`.
     let value = (abi_call1!(0x800B_5C50, pad) >> 16) as i16;
-    let mask = platform::read_u8(actor + 0x5F0);
+    let mask = DaRemoLineLift::at(actor).rider_mask();
     // `lwz r5,-0x62C0(0x8043)`: `0x80429D40` holds a pointer to the switch block.
     let player_slot = platform::read_u32(0x8042_9D40) as usize + *player as usize * 3 + 1;
 
@@ -211,12 +215,12 @@ pub unsafe fn fn_80729650(actor: usize) {
         if value < -0x1FFF && mask & 2 == 0 {
             platform::write_u8(player_slot, 1);
             crate::game::layouts::DActor::at(actor as usize).set_facing(1);
-            vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8083_0818));
+            vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8083_0818));
         }
     } else if mask & 1 == 0 {
         platform::write_u8(player_slot, 1);
         crate::game::layouts::DActor::at(actor as usize).set_facing(0);
-        vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8083_0818));
+        vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8083_0818));
     }
 }
 
@@ -245,15 +249,15 @@ pub unsafe fn fn_80729650(actor: usize) {
 /// high - the four stores, the table index and the cue id are literal.
 pub unsafe fn fn_80729770(actor: usize) {
     let variant = crate::game::layouts::DActor::at(actor as usize).facing() as usize;
-    platform::write_f32(actor + 0x5E4, platform::read_f32(crate::platform::rel(0x807C_D338)));
-    platform::write_f32(actor + 0x5E0, platform::read_f32(crate::platform::rel(0x807C_D368) + variant * 4));
-    platform::write_f32(actor + 0x5E8, platform::read_f32(crate::platform::rel(0x807C_D338)));
-    platform::write_u8(actor + 0x5F0, 0);
+    DaRemoLineLift::at(actor).set_speed_accumulator(platform::read_f32(crate::platform::rel(0x807C_D338)));
+    DaRemoLineLift::at(actor).set_speed_step(platform::read_f32(crate::platform::rel(0x807C_D368) + variant * 4));
+    DaRemoLineLift::at(actor).set_height_accumulator(platform::read_f32(crate::platform::rel(0x807C_D338)));
+    DaRemoLineLift::at(actor).set_rider_mask(0);
 
     // observed: the export prints `FUN_80728ed0()` without the `this` argument.
     if fn_80728ed0(actor) != 0 {
         let mut position = crate::platform::GuestLocal::new( [0u32; 4]);
-        abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + 0xAC);
+        abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
         abi_call4!(
             0x8019_8C30,
             platform::read_u32(0x8042_9D60),
@@ -302,7 +306,7 @@ pub unsafe fn fn_80729820(actor: usize) {
 
     // clamp(+0x5E4 + step, 0x807CD370, 0x807CD340)
     let upper = platform::read_f32(crate::platform::rel(0x807C_D340));
-    let candidate = platform::read_f32(actor + 0x5E4) + platform::read_f32(actor + 0x5E0);
+    let candidate = DaRemoLineLift::at(actor).speed_accumulator() + DaRemoLineLift::at(actor).speed_step();
     let mut step = upper;
     if candidate < upper {
         step = candidate;
@@ -314,8 +318,8 @@ pub unsafe fn fn_80729820(actor: usize) {
 
     // clamp(+0x5E8 + step, 0x807CD378, 0x807CD374)
     let height_cap = platform::read_f32(crate::platform::rel(0x807C_D374));
-    let combined = platform::read_f32(actor + 0x5E8) + step;
-    platform::write_f32(actor + 0x5E4, step);
+    let combined = DaRemoLineLift::at(actor).height_accumulator() + step;
+    DaRemoLineLift::at(actor).set_speed_accumulator(step);
     let mut height = height_cap;
     if combined < height_cap {
         height = combined;
@@ -324,7 +328,7 @@ pub unsafe fn fn_80729820(actor: usize) {
             height = floor;
         }
     }
-    platform::write_f32(actor + 0x5E8, height);
+    DaRemoLineLift::at(actor).set_height_accumulator(height);
 
     crate::platform::guest_fn!(0x800C_1510usize, fn(u32, f32) -> u32)((actor + 0x4F4) as u32, height);
     abi_call1!(0x800C_1230, actor + 0x4F4);
@@ -333,13 +337,13 @@ pub unsafe fn fn_80729820(actor: usize) {
     crate::game::layouts::DBaseActor::at(actor as usize).pos().set_x(f32::from_bits(scratch[0]));
     crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(f32::from_bits(scratch[1]));
 
-    if platform::read_u8(actor + 0x55E) != 0 {
-        platform::write_u8(actor + 0x55E, 0);
+    if DaRemoLineLift::at(actor).ride_latch() != 0 {
+        DaRemoLineLift::at(actor).set_ride_latch(0);
 
-        let mut riding = platform::read_u8(actor + 0x5F2) as u32;
+        let mut riding = DaRemoLineLift::at(actor).riding_players() as u32;
         // observed: the mask is 1 << variant, not 1 << player.
         let variant = crate::game::layouts::DActor::at(actor as usize).facing();
-        platform::write_u8(actor + 0x5F0, (1u32 << variant) as u8);
+        DaRemoLineLift::at(actor).set_rider_mask((1u32 << variant) as u8);
 
         let mut index = 0;
         while index < 4 {
@@ -361,7 +365,7 @@ pub unsafe fn fn_80729820(actor: usize) {
         // observed: `FUN_80728ed0(param_1)` here keeps its argument.
         if fn_80728ed0(actor) != 0 {
             let mut position = crate::platform::GuestLocal::new( [0u32; 4]);
-            abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + 0xAC);
+            abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
             abi_call4!(
                 0x8019_8C30,
                 platform::read_u32(0x8042_9D60),
@@ -371,7 +375,7 @@ pub unsafe fn fn_80729820(actor: usize) {
             );
         }
 
-        vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8083_07D8));
+        vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8083_07D8));
     }
 }
 
@@ -412,20 +416,20 @@ pub unsafe fn fn_80728bf0() -> usize {
         // observed: Ghidra prints `func_0x80066fc0()` with no argument; the
         // sibling constructors pass the new object as `this`.
         abi_call1!(0x8006_6FC0, object);
-        platform::write_u32(object + 0x60, crate::platform::rel(0x8080_B5C8));
+        platform::write_u32(object + DBase::OFFSET_VPTR, crate::platform::rel(0x8080_B5C8));
         abi_call1!(0x8006_9020, object + 0x3D0);
-        platform::write_u32(object + 0x3EC, 0);
+        DaRemoLineLift::at(object).set_brres_resource(0);
         abi_call1!(0x8016_9CD0, object + 0x3F0);
-        abi_call1!(0x8016_8D10, object + 0x430);
+        abi_call1!(0x8016_8D10, object + DaRemoLineLift::OFFSET_CHANGE_MARK_ANIM);
         // unknown: 0x807E3E98 is the vtable installed over the fresh +0x430.
-        platform::write_u32(object + 0x430, crate::platform::rel(0x807E_3E98));
-        platform::write_u32(object + 0x468, 0x8032_95D8);
-        platform::write_u32(object + 0x46C, 0);
-        platform::write_u32(object + 0x470, 0);
+        DaRemoLineLift::at(object).set_change_mark_anim(crate::platform::rel(0x807E_3E98));
+        DaRemoLineLift::at(object).set_follow_anim(0x8032_95D8);
+        DaRemoLineLift::at(object).set_unk_46c(0);
+        DaRemoLineLift::at(object).set_unk_470(0);
         abi_call1!(0x8016_A5E0, object + 0x474);
         // observed: the second store replaces the table written above.
-        platform::write_u32(object + 0x468, 0x8032_9548);
-        platform::write_u32(object + 0x490, 0);
+        DaRemoLineLift::at(object).set_follow_anim(0x8032_9548);
+        DaRemoLineLift::at(object).set_unk_490(0);
         abi_call1!(0x800D_B130, object + 0x494);
         abi_call1!(0x800C_0D70, object + 0x4F4);
     }
@@ -457,13 +461,13 @@ pub unsafe fn fn_80728bf0() -> usize {
 pub unsafe fn fn_80728e70(actor: usize) {
     call_f32x3_u32(
         0x801C_0BD0,
-        platform::read_f32(actor + 0xAC),
-        platform::read_f32(actor + 0xB0),
-        platform::read_f32(actor + 0xB4),
-        (actor + 0x7C) as u32,
+        DBaseActor::at(actor).pos().x(),
+        DBaseActor::at(actor).pos().y(),
+        DBaseActor::at(actor).pos().z(),
+        (actor + DBaseActor::OFFSET_MATRIX) as u32,
     );
-    abi_call2!(0x8016_A170, actor + 0x3F0, actor + 0x7C);
-    abi_call2!(0x8016_A150, actor + 0x3F0, actor + 0xDC);
+    abi_call2!(0x8016_A170, actor + 0x3F0, actor + DBaseActor::OFFSET_MATRIX);
+    abi_call2!(0x8016_A150, actor + 0x3F0, actor + DBaseActor::OFFSET_SCALE);
     abi_call2!(0x8016_A1A0, actor + 0x3F0, 0);
 }
 
@@ -496,15 +500,15 @@ pub unsafe fn fn_80728ed0(actor: usize) -> u32 {
     // +0x40 its width.
     let camera = platform::read_u32(0x8042_9E00) as usize;
     let margin = platform::read_f32(crate::platform::rel(0x807C_D340));
-    let x = platform::read_f32(actor + 0xAC);
+    let x = DBaseActor::at(actor).pos().x();
 
-    if x < platform::read_f32(camera + 0x38) - margin {
+    if x < DBgParameter::at(camera).x() - margin {
         return 0;
     }
 
     let beyond_right = margin
-        + platform::read_f32(camera + 0x38)
-        + platform::read_f32(camera + 0x40)
+        + DBgParameter::at(camera).x()
+        + DBgParameter::at(camera).width()
         < x;
     if beyond_right {
         0
@@ -540,7 +544,7 @@ pub unsafe fn fn_80728f20(actor: usize) -> i32 {
     // `lwz r4,-0x62C0(r5)`: `0x80429D40` holds a pointer; the bytes are at
     // `+0xD`/`+0xE` of what it points to (re-read for the second).
     let active = platform::read_u8(platform::read_u32(0x8042_9D40) as usize + 0xD) as i8;
-    platform::write_u8(actor + 0x5EE, active as u8);
+    DaRemoLineLift::at(actor).set_player((active as u8) as i8);
     if active != 0 {
         platform::read_u8(platform::read_u32(0x8042_9D40) as usize + 0xE) as i8 as i32
     } else {
@@ -577,12 +581,12 @@ pub unsafe fn fn_80728f50(actor: usize, out: usize) -> i32 {
     let current = fn_80728f20(actor);
     platform::write_i32(out, current);
 
-    let previous = platform::read_u8(actor + 0x5EF) as i8 as i32;
+    let previous = DaRemoLineLift::at(actor).prev_player() as i32;
     let changed = if previous != current { 1 } else { 0 };
     if changed != 0 {
-        vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8083_0798));
+        vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8083_0798));
     }
-    platform::write_u8(actor + 0x5EF, current as u8);
+    DaRemoLineLift::at(actor).set_prev_player((current as u8) as i8);
     changed
 }
 
@@ -622,7 +626,7 @@ pub unsafe fn fn_80728fe0(actor: usize, mask: u32) -> u32 {
     }
 
     let mut children = 0usize;
-    let kind = platform::read_u16(actor + 8);
+    let kind = DaRemoLineLiftActor::at(actor).unk_8();
     if kind == 0x19B {
         children = actor + 0x460;
     } else if kind == 0x1A1 {
@@ -630,20 +634,20 @@ pub unsafe fn fn_80728fe0(actor: usize, mask: u32) -> u32 {
     }
 
     if children == 0 {
-        if platform::read_u8(actor + 0x38C) as i8 == 1 {
+        if DActor::at(actor).kind() as i8 == 1 {
             // observed: the vtable slot returns a pointer whose first byte is
             // the player index.
             let player = platform::read_u8(actor_method0(actor, 0x6C) as usize) as i8 as i32;
             if (player as u32) < 4 {
                 let bit = 1u32 << (player as u32);
                 if mask & bit == 0 {
-                    let owner = abi_call1!(0x8016_2D00, platform::read_u32(actor + 0x2A78));
+                    let owner = abi_call1!(0x8016_2D00, DaRemoLineLiftActor::at(actor).unk_2a78());
                     return crate::platform::in_frame(crate::platform::rel(0x8072_8FE0u32), || fn_80728fe0(owner as usize, mask | bit));
                 }
             }
         }
     } else {
-        let mut link = platform::read_u32(children + 0xC) as usize;
+        let mut link = DaRemoLineLiftChildren::at(children as usize).unk_c() as usize;
         while link != 0 {
             mask = crate::platform::in_frame(crate::platform::rel(0x8072_8FE0u32), || fn_80728fe0(platform::read_u32(link + 4) as usize, mask));
             link = platform::read_u32(link + 0x6C) as usize;
@@ -678,7 +682,7 @@ pub unsafe fn fn_80728fe0(actor: usize, mask: u32) -> u32 {
 /// parameter.
 pub unsafe fn fn_807290d0(actor: usize) -> u32 {
     let mut mask = 0u32;
-    let mut link = platform::read_u32(actor + 0x4A4) as usize;
+    let mut link = DaRemoLineLift::at(actor).child_list_head() as usize;
     while link != 0 {
         mask = crate::platform::in_frame(crate::platform::rel(0x8072_8FE0u32), || fn_80728fe0(platform::read_u32(link + 4) as usize, mask));
         link = platform::read_u32(link + 0xC) as usize;
@@ -802,9 +806,9 @@ pub unsafe fn fn_80728cc0(actor: usize, value: f32) {
         crate::platform::rel(0x8080_B598u32),
         crate::platform::rel(0x8080_B57Cu32)
     );
-    platform::write_u32(actor + 0x3EC, resource);
+    DaRemoLineLift::at(actor).set_brres_resource(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + 0x3EC, crate::platform::rel(0x8080_B598u32));
+    let model = abi_call2!(0x8023_9E30, actor + DaRemoLineLift::OFFSET_BRRES_RESOURCE, crate::platform::rel(0x8080_B598u32));
     let mut binding = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
         0x8016_9D90,
@@ -820,14 +824,14 @@ pub unsafe fn fn_80728cc0(actor: usize, value: f32) {
     // observed: 0x807CD31C holds the `change_mark_A` pane-name pointer.
     let pane = abi_call2!(
         0x8023_A0B0,
-        actor + 0x3EC,
+        actor + DaRemoLineLift::OFFSET_BRRES_RESOURCE,
         platform::read_u32(crate::platform::rel(0x807C_D31C))
     );
     let mut model_word = crate::platform::GuestLocal::new( [model]);
     let mut pane_word = crate::platform::GuestLocal::new( [pane]);
     abi_call5!(
         0x8016_50D0,
-        actor + 0x430,
+        actor + DaRemoLineLift::OFFSET_CHANGE_MARK_ANIM,
         model_word.as_mut_ptr() as u32,
         pane_word.as_mut_ptr() as u32,
         actor + 0x3D0,
@@ -837,7 +841,7 @@ pub unsafe fn fn_80728cc0(actor: usize, value: f32) {
     let mut clip = crate::platform::GuestLocal::new( [pane]);
     abi_call4!(
         0x8016_51F0,
-        actor + 0x430,
+        actor + DaRemoLineLift::OFFSET_CHANGE_MARK_ANIM,
         actor + 0x3F0,
         clip.as_mut_ptr() as u32,
         1
@@ -846,20 +850,20 @@ pub unsafe fn fn_80728cc0(actor: usize, value: f32) {
         0x8016_9F80,
         platform::read_f32(crate::platform::rel(0x807C_D338)),
         (actor + 0x3F0) as u32,
-        (actor + 0x430) as u32,
+        (actor + DaRemoLineLift::OFFSET_CHANGE_MARK_ANIM) as u32,
     );
     call_f32_u32(
         0x8016_80E0,
         platform::read_f32(crate::platform::rel(0x807C_D33C)),
-        (actor + 0x430) as u32,
+        (actor + DaRemoLineLift::OFFSET_CHANGE_MARK_ANIM) as u32,
     );
 
-    let mark = abi_call2!(0x8023_A200, actor + 0x3EC, crate::platform::rel(0x8080_B5ACu32));
+    let mark = abi_call2!(0x8023_A200, actor + DaRemoLineLift::OFFSET_BRRES_RESOURCE, crate::platform::rel(0x8080_B5ACu32));
     let mut model_word2 = crate::platform::GuestLocal::new( [model]);
     let mut mark_word = crate::platform::GuestLocal::new( [mark]);
     abi_call6!(
         0x8016_6830,
-        actor + 0x468,
+        actor + DaRemoLineLift::OFFSET_FOLLOW_ANIM,
         model_word2.as_mut_ptr() as u32,
         mark_word.as_mut_ptr() as u32,
         actor + 0x3D0,
@@ -869,42 +873,17 @@ pub unsafe fn fn_80728cc0(actor: usize, value: f32) {
     let mut mark_clip = crate::platform::GuestLocal::new( [mark]);
     abi_call5!(
         0x8016_6BD0,
-        actor + 0x468,
+        actor + DaRemoLineLift::OFFSET_FOLLOW_ANIM,
         actor + 0x3F0,
         mark_clip.as_mut_ptr() as u32,
         0,
         1
     );
 
-    vmethod1(actor + 0x3F0, 0x18, (actor + 0x468) as u32);
-    call_f32_u32x2(0x8016_6EF0, value, (actor + 0x468) as u32, 0);
+    vmethod1(actor + 0x3F0, 0x18, (actor + DaRemoLineLift::OFFSET_FOLLOW_ANIM) as u32);
+    call_f32_u32x2(0x8016_6EF0, value, (actor + DaRemoLineLift::OFFSET_FOLLOW_ANIM) as u32, 0);
     abi_call1!(0x8006_90E0, actor + 0x3D0);
 }
-
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x18`.
-///
-/// # Original
-/// - Ghidra: `FUN_80729f50` at `0x80729F50` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/80729f50_FUN_80729f50.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0x18` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0x18` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
-/// body; the callee is the shipped `0x802DCBFC` dispatcher.
 
 /// Forwards both register arguments to the interface embedded at
 /// `interface + 0x18`.
@@ -933,31 +912,6 @@ pub unsafe fn fn_80728cc0(actor: usize, value: f32) {
 pub unsafe fn fn_80729f50(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
-
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x24`.
-///
-/// # Original
-/// - Ghidra: `FUN_80729f80` at `0x80729F80` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/80729f80_FUN_80729f80.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0x24` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0x24` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
-/// body; the callee is the shipped `0x802DCBFC` dispatcher.
 
 /// Forwards both register arguments to the interface embedded at
 /// `interface + 0x24`.

@@ -6,6 +6,10 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DActor};
+use crate::game::layouts::{DBaseActor};
+use crate::game::layouts::{DaElasticKinoko};
+use crate::game::layouts::{DaElasticKinokoObject, DaElasticKinokoOther, DaElasticKinokoPartner};
 
 
 /// Steps the left-hand pane towards its target while the actor is low enough.
@@ -37,10 +41,10 @@ use crate::game::bases::*;
 pub unsafe fn fn_80678a10(actor: usize) {
     // observed: Ghidra drops the `this` argument of 0x8006CD40.
     abi_call1!(0x8006_CD40, actor);
-    if platform::read_f32(actor + 0xB0) < platform::read_f32(actor + 0x4B4) {
-        let mut current = platform::read_f32(actor + 0xDC);
-        let limit = platform::read_f32(actor + 0x4AC);
-        let step = platform::read_f32(actor + 0x4BC);
+    if DBaseActor::at(actor).pos().y() < DaElasticKinoko::at(actor).unk_4b4() {
+        let mut current = DBaseActor::at(actor).scale().x();
+        let limit = DaElasticKinoko::at(actor).unk_4ac();
+        let step = DaElasticKinoko::at(actor).unk_4bc();
         if current <= limit {
             if current < limit {
                 current += step;
@@ -54,7 +58,7 @@ pub unsafe fn fn_80678a10(actor: usize) {
                 current = limit;
             }
         }
-        platform::write_f32(actor + 0xDC, current);
+        DBaseActor::at(actor).scale().set_x(current);
     } else {
         set_actor_state(actor, crate::platform::rel(0x8082_A018));
     }
@@ -88,13 +92,13 @@ pub unsafe fn fn_80678a10(actor: usize) {
 /// the `(0, -1, 0)` reading of `+0xE8..+0xF0` is `// inferred:`.
 pub unsafe fn fn_80678b20(actor: usize) {
     // observed: DAT_807C93CC decodes to 0.0 and DAT_807C93A0 to 1.0.
-    platform::write_f32(actor + 0xE8, 0.0);
-    platform::write_f32(actor + 0xEC, -1.0);
-    platform::write_f32(actor + 0xF0, 0.0);
+    DBaseActor::at(actor).speed().set_x(0.0);
+    DBaseActor::at(actor).speed().set_y(-1.0);
+    DBaseActor::at(actor).speed().set_z(0.0);
 
-    let frames = platform::read_f32(actor + 0x4C0) as i32;
-    let span = (platform::read_f32(actor + 0x4AC) - platform::read_f32(actor + 0x4B0)).abs();
-    platform::write_f32(actor + 0x4BC, span / frames as f32);
+    let frames = DaElasticKinoko::at(actor).unk_4c0() as i32;
+    let span = (DaElasticKinoko::at(actor).unk_4ac() - DaElasticKinoko::at(actor).unk_4b0()).abs();
+    DaElasticKinoko::at(actor).set_unk_4bc(span / frames as f32);
 }
 
 /// Steps the right-hand pane towards its target while the actor is high enough.
@@ -124,10 +128,10 @@ pub unsafe fn fn_80678b20(actor: usize) {
 pub unsafe fn fn_80678bb0(actor: usize) {
     // observed: Ghidra drops the `this` argument of 0x8006CD40.
     abi_call1!(0x8006_CD40, actor);
-    if platform::read_f32(actor + 0x4B8) < platform::read_f32(actor + 0xB0) {
-        let mut current = platform::read_f32(actor + 0xDC);
-        let limit = platform::read_f32(actor + 0x4B0);
-        let step = platform::read_f32(actor + 0x4BC);
+    if DaElasticKinoko::at(actor).unk_4b8() < DBaseActor::at(actor).pos().y() {
+        let mut current = DBaseActor::at(actor).scale().x();
+        let limit = DaElasticKinoko::at(actor).unk_4b0();
+        let step = DaElasticKinoko::at(actor).unk_4bc();
         if current <= limit {
             if current < limit {
                 current += step;
@@ -141,7 +145,7 @@ pub unsafe fn fn_80678bb0(actor: usize) {
                 current = limit;
             }
         }
-        platform::write_f32(actor + 0xDC, current);
+        DBaseActor::at(actor).scale().set_x(current);
     } else {
         set_actor_state(actor, crate::platform::rel(0x8082_A098));
     }
@@ -170,9 +174,9 @@ pub unsafe fn fn_80678bb0(actor: usize) {
 /// # Confidence
 /// high - the resolve, the flag and the call are literal.
 pub unsafe fn fn_80678cf0(actor: usize) {
-    let partner = abi_call1!(0x8016_2D00, platform::read_u32(actor + 0x4A4)) as usize;
+    let partner = abi_call1!(0x8016_2D00, DaElasticKinoko::at(actor).unk_4a4()) as usize;
     if partner == 0 {
-        platform::write_u8(actor + 0x52D, 1);
+        DaElasticKinoko::at(actor).set_unk_52d(1);
     } else {
         fn_806780c0(actor, partner);
     }
@@ -202,9 +206,9 @@ pub unsafe fn fn_80678cf0(actor: usize) {
 /// medium - the branch order and the id are literal; the id's name is unknown
 /// (no exported table registers `0x8082A258`).
 pub unsafe fn fn_80678d50(actor: usize) {
-    let partner = abi_call1!(0x8016_2D00, platform::read_u32(actor + 0x4A4)) as usize;
+    let partner = abi_call1!(0x8016_2D00, DaElasticKinoko::at(actor).unk_4a4()) as usize;
     if partner == 0 {
-        platform::write_u8(actor + 0x52D, 1);
+        DaElasticKinoko::at(actor).set_unk_52d(1);
     } else if actor_state_is(partner, crate::platform::rel(0x8082_A258)) {
         set_actor_state(actor, crate::platform::rel(0x8082_A158));
     } else {
@@ -235,16 +239,16 @@ pub unsafe fn fn_80678d50(actor: usize) {
 /// # Confidence
 /// high - four loads and at most four stores; no inference beyond the handle.
 pub unsafe fn fn_80678e10(actor: usize) {
-    let partner = abi_call1!(0x8016_2D00, platform::read_u32(actor + 0x4A4)) as usize;
+    let partner = abi_call1!(0x8016_2D00, DaElasticKinoko::at(actor).unk_4a4()) as usize;
     if partner == 0 {
-        platform::write_u8(actor + 0x52D, 1);
+        DaElasticKinoko::at(actor).set_unk_52d(1);
     } else {
-        platform::write_f32(actor + 0xDC, platform::read_f32(actor + 0x4AC));
-        let mut y = platform::read_f32(actor + 0x4C4);
-        if platform::read_u8(actor + 0x52E) == 0 {
-            y += platform::read_f32(partner + 0x3D0);
+        platform::write_f32(actor + DBaseActor::OFFSET_SCALE, DaElasticKinoko::at(actor).unk_4ac());
+        let mut y = DaElasticKinoko::at(actor).unk_4c4();
+        if DaElasticKinoko::at(actor).unk_52e() == 0 {
+            y += DaElasticKinokoPartner::at(partner).unk_3d0();
         }
-        platform::write_f32(actor + 0xB0, y);
+        DBaseActor::at(actor).pos().set_y(y);
     }
 }
 
@@ -270,9 +274,9 @@ pub unsafe fn fn_80678e10(actor: usize) {
 /// # Confidence
 /// high - the single branch and both ids are literal; the id names are unknown.
 pub unsafe fn fn_80678e90(actor: usize) {
-    let partner = abi_call1!(0x8016_2D00, platform::read_u32(actor + 0x4A4)) as usize;
+    let partner = abi_call1!(0x8016_2D00, DaElasticKinoko::at(actor).unk_4a4()) as usize;
     if partner == 0 {
-        platform::write_u8(actor + 0x52D, 1);
+        DaElasticKinoko::at(actor).set_unk_52d(1);
     } else if actor_state_is(partner, crate::platform::rel(0x8082_A218)) {
         set_actor_state(actor, crate::platform::rel(0x8082_A198));
     }
@@ -300,9 +304,9 @@ pub unsafe fn fn_80678e90(actor: usize) {
 /// # Confidence
 /// high - the resolve, the flag and the call are literal.
 pub unsafe fn fn_80678f30(actor: usize) {
-    let partner = abi_call1!(0x8016_2D00, platform::read_u32(actor + 0x4A4)) as usize;
+    let partner = abi_call1!(0x8016_2D00, DaElasticKinoko::at(actor).unk_4a4()) as usize;
     if partner == 0 {
-        platform::write_u8(actor + 0x52D, 1);
+        DaElasticKinoko::at(actor).set_unk_52d(1);
     } else {
         fn_806781a0(actor, partner);
     }
@@ -333,9 +337,9 @@ pub unsafe fn fn_80678f30(actor: usize) {
 /// `daElasticKinoko_c` descriptor registered by [`fn_80679200`], so the state
 /// machine is shared with that table even though the actor layout is larger.
 pub unsafe fn fn_80678f90(actor: usize) {
-    let partner = abi_call1!(0x8016_2D00, platform::read_u32(actor + 0x4A4)) as usize;
+    let partner = abi_call1!(0x8016_2D00, DaElasticKinoko::at(actor).unk_4a4()) as usize;
     if partner == 0 {
-        platform::write_u8(actor + 0x52D, 1);
+        DaElasticKinoko::at(actor).set_unk_52d(1);
     } else if actor_state_is(partner, crate::platform::rel(0x8082_A258)) {
         set_actor_state(actor, crate::platform::rel(0x8082_A1D8));
     } else {
@@ -366,16 +370,16 @@ pub unsafe fn fn_80678f90(actor: usize) {
 /// # Confidence
 /// high - the mirror image of [`fn_80678e10`] with literal stores only.
 pub unsafe fn fn_80679050(actor: usize) {
-    let partner = abi_call1!(0x8016_2D00, platform::read_u32(actor + 0x4A4)) as usize;
+    let partner = abi_call1!(0x8016_2D00, DaElasticKinoko::at(actor).unk_4a4()) as usize;
     if partner == 0 {
-        platform::write_u8(actor + 0x52D, 1);
+        DaElasticKinoko::at(actor).set_unk_52d(1);
     } else {
-        platform::write_f32(actor + 0xDC, platform::read_f32(actor + 0x4B0));
-        let mut y = platform::read_f32(actor + 0x4C4);
-        if platform::read_u8(actor + 0x52E) != 0 {
-            y -= platform::read_f32(partner + 0x3D0);
+        platform::write_f32(actor + DBaseActor::OFFSET_SCALE, DaElasticKinoko::at(actor).unk_4b0());
+        let mut y = DaElasticKinoko::at(actor).unk_4c4();
+        if DaElasticKinoko::at(actor).unk_52e() != 0 {
+            y -= DaElasticKinokoPartner::at(partner).unk_3d0();
         }
-        platform::write_f32(actor + 0xB0, y);
+        DBaseActor::at(actor).pos().set_y(y);
     }
 }
 
@@ -402,9 +406,9 @@ pub unsafe fn fn_80679050(actor: usize) {
 /// high - the single branch and both ids are literal; `0x8082A118` is the
 /// sixth `daElasticKinoko_c` descriptor registered by [`fn_80679200`].
 pub unsafe fn fn_806790d0(actor: usize) {
-    let partner = abi_call1!(0x8016_2D00, platform::read_u32(actor + 0x4A4)) as usize;
+    let partner = abi_call1!(0x8016_2D00, DaElasticKinoko::at(actor).unk_4a4()) as usize;
     if partner == 0 {
-        platform::write_u8(actor + 0x52D, 1);
+        DaElasticKinoko::at(actor).set_unk_52d(1);
     } else if actor_state_is(partner, crate::platform::rel(0x8082_A218)) {
         set_actor_state(actor, crate::platform::rel(0x8082_A118));
     }
@@ -574,59 +578,9 @@ pub unsafe fn fn_806798f0(state: usize, free: i32) -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x18`.
-///
-/// # Original
-/// - Ghidra: `FUN_80679a10` at `0x80679A10` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/80679a10_FUN_80679a10.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0x18` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0x18` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
-/// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_80679a10(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
-
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x24`.
-///
-/// # Original
-/// - Ghidra: `FUN_80679a40` at `0x80679A40` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/80679a40_FUN_80679a40.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0x24` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0x24` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
-/// body; the callee is the shipped `0x802DCBFC` dispatcher.
 
 /// Forwards both register arguments to the interface embedded at
 /// `interface + 0x24`.
@@ -685,7 +639,7 @@ pub unsafe fn fn_80679a40(interface: usize, object: u32) -> u32 {
 /// high - the BRRES string, the count store and the do/while loop are
 /// explicit.
 pub unsafe fn fn_80677dd0(actor: usize, count: u32) {
-    platform::write_u8(actor + 0x530, count as u8);
+    DaElasticKinoko::at(actor).set_unk_530(count as u8);
 
     abi_call5!(
         0x8006_90C0,
@@ -703,12 +657,12 @@ pub unsafe fn fn_80677dd0(actor: usize, count: u32) {
         crate::platform::rel(0x807E_B7ECu32),
         crate::platform::rel(0x807E_B7D4u32)
     );
-    platform::write_u32(actor + 0x3EC, resource);
+    DaElasticKinoko::at(actor).set_unk_3ec(resource);
 
     // observed: the C uses `do { ... } while (cursor < actor + count*0xC + 0x3F0)`.
     let mut cursor = actor + 0x3F0;
     loop {
-        let model = abi_call2!(0x8023_9E30, actor + 0x3EC, crate::platform::rel(0x807E_B7ECu32));
+        let model = abi_call2!(0x8023_9E30, actor + DaElasticKinoko::OFFSET_UNK_3EC, crate::platform::rel(0x807E_B7ECu32));
         let mut binding = crate::platform::GuestLocal::new( [model]);
         abi_call6!(
             0x8016_A3A0,
@@ -761,7 +715,7 @@ pub unsafe fn fn_80677eb0(id: u32) -> usize {
         if object == 0 {
             return 0;
         }
-        if platform::read_u8(object + 0x3DC) as u32 == id {
+        if DaElasticKinokoObject::at(object).unk_3dc() as u32 == id {
             return object;
         }
         previous = object;
@@ -799,13 +753,13 @@ pub unsafe fn fn_80677eb0(id: u32) -> usize {
 /// by `0x80162D00`), and `0x8082A218`/`0x8082A258` are not registered by any
 /// exported table, so their state names are unknown.
 pub unsafe fn fn_80677f10(actor: usize, partner: usize) {
-    platform::write_u32(actor + 0x4A4, platform::read_u32(partner));
+    DaElasticKinoko::at(actor).set_unk_4a4(platform::read_u32(partner));
 
-    let span = (platform::read_f32(actor + 0x4AC) - platform::read_f32(actor + 0x4B0)).abs();
-    let frames = platform::read_u16(partner + 0x3D8) as f32;
-    platform::write_f32(actor + 0x4BC, span / frames);
+    let span = (DaElasticKinoko::at(actor).unk_4ac() - DaElasticKinoko::at(actor).unk_4b0()).abs();
+    let frames = DaElasticKinokoPartner::at(partner).unk_3d8() as f32;
+    DaElasticKinoko::at(actor).set_unk_4bc(span / frames);
 
-    let flag = platform::read_u8(actor + 0x52E) ^ 1 ^ platform::read_u8(partner + 0x3DD);
+    let flag = DaElasticKinoko::at(actor).unk_52e() ^ 1 ^ DaElasticKinokoPartner::at(partner).unk_3dd();
     if actor_state_is(partner, crate::platform::rel(0x8082_A258)) {
         if flag == 0 {
             set_actor_state(actor, crate::platform::rel(0x8082_A1D8));
@@ -841,7 +795,7 @@ pub unsafe fn fn_80677f10(actor: usize, partner: usize) {
 /// # Confidence
 /// high - the three steps are literal.
 pub unsafe fn fn_80678060(actor: usize) -> usize {
-    let partner = crate::platform::in_frame(crate::platform::rel(0x8067_7EB0u32), || fn_80677eb0(platform::read_u8(actor + 0x52F) as u32));
+    let partner = crate::platform::in_frame(crate::platform::rel(0x8067_7EB0u32), || fn_80677eb0(DaElasticKinoko::at(actor).unk_52f() as u32));
     if partner != 0 {
         crate::platform::in_frame(crate::platform::rel(0x8067_7F10u32), || fn_80677f10(actor, partner));
     }
@@ -877,15 +831,15 @@ pub unsafe fn fn_80678060(actor: usize) -> usize {
 /// are given roles only as `// inferred:` world offset, vertical offset and
 /// frame count.
 pub unsafe fn fn_806780c0(actor: usize, partner: usize) {
-    let mut y = platform::read_f32(actor + 0x4C4);
-    if platform::read_u8(actor + 0x52E) != 0 {
-        y -= platform::read_f32(partner + 0x3D0);
+    let mut y = DaElasticKinoko::at(actor).unk_4c4();
+    if DaElasticKinoko::at(actor).unk_52e() != 0 {
+        y -= DaElasticKinokoPartner::at(partner).unk_3d0();
     }
-    y += platform::read_f32(partner + 0x3D4);
+    y += DaElasticKinokoPartner::at(partner).unk_3d4();
 
-    let target = platform::read_f32(actor + 0x4B0);
-    let limit = platform::read_f32(actor + 0x4AC);
-    let step = platform::read_f32(actor + 0x4BC) * platform::read_u16(partner + 0x3DA) as f32;
+    let target = DaElasticKinoko::at(actor).unk_4b0();
+    let limit = DaElasticKinoko::at(actor).unk_4ac();
+    let step = DaElasticKinoko::at(actor).unk_4bc() * DaElasticKinokoPartner::at(partner).unk_3da() as f32;
     let mut current = target;
     if target <= limit {
         if target < limit {
@@ -901,8 +855,8 @@ pub unsafe fn fn_806780c0(actor: usize, partner: usize) {
         }
     }
 
-    platform::write_f32(actor + 0xB0, y);
-    platform::write_f32(actor + 0xDC, current);
+    DBaseActor::at(actor).pos().set_y(y);
+    DBaseActor::at(actor).scale().set_x(current);
 }
 
 /// Mirror of [`fn_806780c0`]: approaches the right-hand side of the partner.
@@ -931,15 +885,15 @@ pub unsafe fn fn_806780c0(actor: usize, partner: usize) {
 /// # Confidence
 /// medium - same reasoning as [`fn_806780c0`]; only the two signs are swapped.
 pub unsafe fn fn_806781a0(actor: usize, partner: usize) {
-    let mut y = platform::read_f32(actor + 0x4C4);
-    if platform::read_u8(actor + 0x52E) == 0 {
-        y += platform::read_f32(partner + 0x3D0);
+    let mut y = DaElasticKinoko::at(actor).unk_4c4();
+    if DaElasticKinoko::at(actor).unk_52e() == 0 {
+        y += DaElasticKinokoPartner::at(partner).unk_3d0();
     }
-    y -= platform::read_f32(partner + 0x3D4);
+    y -= DaElasticKinokoPartner::at(partner).unk_3d4();
 
-    let mut current = platform::read_f32(actor + 0x4AC);
-    let limit = platform::read_f32(actor + 0x4B0);
-    let step = platform::read_f32(actor + 0x4BC) * platform::read_u16(partner + 0x3DA) as f32;
+    let mut current = DaElasticKinoko::at(actor).unk_4ac();
+    let limit = DaElasticKinoko::at(actor).unk_4b0();
+    let step = DaElasticKinoko::at(actor).unk_4bc() * DaElasticKinokoPartner::at(partner).unk_3da() as f32;
     if current <= limit {
         if current < limit {
             current += step;
@@ -954,8 +908,8 @@ pub unsafe fn fn_806781a0(actor: usize, partner: usize) {
         }
     }
 
-    platform::write_f32(actor + 0xB0, y);
-    platform::write_f32(actor + 0xDC, current);
+    DBaseActor::at(actor).pos().set_y(y);
+    DBaseActor::at(actor).scale().set_x(current);
 }
 
 /// Tests whether the owner is a grounded player in the `0x80353A64` state.
@@ -983,8 +937,8 @@ pub unsafe fn fn_806781a0(actor: usize, partner: usize) {
 /// is `// inferred:` to be the grounded player state.
 pub unsafe fn fn_80678280(actor: usize) -> u32 {
     let other = platform::read_u32(actor + 4) as usize;
-    if platform::read_u8(other + 0x38C) == 3
-        && platform::read_u32(other + 0x4FC) & 1 != 0
+    if DActor::at(other).kind() == 3
+        && DaElasticKinokoOther::at(other).unk_4fc() & 1 != 0
         && actor_state_is(other, 0x8035_3A64)
     {
         return 1;
@@ -1032,14 +986,14 @@ pub unsafe fn fn_80678280(actor: usize) -> u32 {
 pub unsafe fn fn_806787c0(this: usize) -> u32 {
     // observed: 0x807C93D8 is 0.5 and 0x807C93DC is 1.0.
     let offset = platform::read_f32(crate::platform::rel(0x807C_93D8));
-    let limit = if platform::read_f32(this + 0x4B0) > platform::read_f32(this + 0x4AC) {
-        platform::read_f32(this + 0x4B0)
+    let limit = if DaElasticKinoko::at(this).unk_4b0() > DaElasticKinoko::at(this).unk_4ac() {
+        DaElasticKinoko::at(this).unk_4b0()
     } else {
-        platform::read_f32(this + 0x4AC)
+        DaElasticKinoko::at(this).unk_4ac()
     };
     // observed: 0x807C93E0 is 0.25 and 0x807C93CC is 0.0.
     let span = limit - offset;
-    let travel = platform::read_f32(this + 0xDC) - offset;
+    let travel = DBaseActor::at(this).scale().x() - offset;
     let unit = platform::read_f32(crate::platform::rel(0x807C_93C0)); // 16.0
     let mut step = platform::read_f32(crate::platform::rel(0x807C_93CC));
     if span >= platform::read_f32(crate::platform::rel(0x807C_93E0)) {
@@ -1047,9 +1001,9 @@ pub unsafe fn fn_806787c0(this: usize) -> u32 {
     }
     let wide = unit * travel;
 
-    let count = platform::read_u8(this + 0x530) as u32;
+    let count = DaElasticKinoko::at(this).unk_530() as u32;
     let mut pane = this + 0x3F0;
-    let mut z = platform::read_f32(this + 0xB4);
+    let mut z = DBaseActor::at(this).pos().z();
     let mut index = 0u32;
 
     // observed: body-first do/while; the bottom `cmpl`/`bc` tests `index < count`.
@@ -1057,20 +1011,20 @@ pub unsafe fn fn_806787c0(this: usize) -> u32 {
         // observed: stw/lfd/fsubs of the `2^52` magic = `index >> 1` as f32.
         let slide = (index >> 1) as f32 * step;
         let x = if index & 1 == 0 {
-            (platform::read_f32(this + 0xAC) + wide) - slide
+            (DBaseActor::at(this).pos().x() + wide) - slide
         } else {
-            (platform::read_f32(this + 0xAC) - wide) + slide
+            (DBaseActor::at(this).pos().x() - wide) + slide
         };
 
         call_f32x3_u32(
             0x801C_0BD0,
             x,
-            platform::read_f32(this + 0xB0),
+            DBaseActor::at(this).pos().y(),
             z,
-            (this + 0x7C) as u32,
+            (this + DBaseActor::OFFSET_MATRIX) as u32,
         );
         // observed: 0x8016A170 copies the transform into the pane adapter.
-        abi_call2!(0x8016_A170, pane, this + 0x7C);
+        abi_call2!(0x8016_A170, pane, this + DBaseActor::OFFSET_MATRIX);
         let scale = platform::read_f32(crate::platform::rel(0x807C_93DC)); // 1.0
         call_f32x3_u32(0x8016_A130, scale, scale, scale, pane as u32);
         vmethod0(pane, 0x14);
@@ -1116,7 +1070,7 @@ pub unsafe fn fn_80678400(this: usize) {
     // observed: the callee is not translated in this module; call by address.
     abi_call1!(crate::platform::rel(0x8067_8300), this);
 
-    let scale = platform::read_f32(this + 0xDC);
+    let scale = DBaseActor::at(this).scale().x();
     let low = platform::read_f32(crate::platform::rel(0x807C_93B8)) * scale - platform::read_f32(crate::platform::rel(0x807C_93BC));
     let high = platform::read_f32(crate::platform::rel(0x807C_93BC)) + platform::read_f32(crate::platform::rel(0x807C_93C0)) * scale;
     call_f32x2_u32(0x800D_B2B0, low, high, (this + 0x4CC) as u32);
@@ -1152,10 +1106,10 @@ pub unsafe fn fn_80678400(this: usize) {
 /// high - the `32.0`/`8.0` constants, the `0x3F`/`0xF7` masks, the branch order
 /// and the ratio arithmetic are all read from the raw words.
 pub unsafe fn fn_80678300(this: usize) {
-    let scaled = platform::read_f32(crate::platform::rel(0x807C_93B0)) * platform::read_f32(this + 0xDC)
+    let scaled = platform::read_f32(crate::platform::rel(0x807C_93B0)) * DBaseActor::at(this).scale().x()
         + platform::read_f32(crate::platform::rel(0x807C_93B4));
 
-    let mut node = platform::read_u32(this + 0x4DC) as usize;
+    let mut node = DaElasticKinoko::at(this).unk_4dc() as usize;
     while node != 0 {
         if crate::platform::in_frame(crate::platform::rel(0x8067_8280u32), || fn_80678280(node)) != 0 {
             // observed: a grounded player always stops the entry from scaling.
@@ -1163,9 +1117,9 @@ pub unsafe fn fn_80678300(this: usize) {
         } else {
             let actor = platform::read_u32(node + 4) as usize;
             let mut apply = true;
-            let state = platform::read_u8(actor + 0x38C);
+            let state = DActor::at(actor).kind();
             if state == 3 || state == 0 {
-                if platform::read_u32(actor + 0x274) & 0x3F != 0 {
+                if platform::read_u32(actor + DActor::OFFSET_BC + 136) & 0x3F != 0 {
                     apply = false;
                     platform::write_u8(node + 0x30, platform::read_u8(node + 0x30) | 8);
                 } else {
@@ -1173,7 +1127,7 @@ pub unsafe fn fn_80678300(this: usize) {
                 }
             }
             if apply {
-                let previous = platform::read_f32(this + 0x4C8);
+                let previous = DaElasticKinoko::at(this).unk_4c8();
                 platform::write_f32(
                     node + 0x24,
                     scaled / previous * platform::read_f32(node + 0x24),
@@ -1182,5 +1136,5 @@ pub unsafe fn fn_80678300(this: usize) {
         }
         node = platform::read_u32(node + 0xC) as usize;
     }
-    platform::write_f32(this + 0x4C8, scaled);
+    DaElasticKinoko::at(this).set_unk_4c8(scaled);
 }

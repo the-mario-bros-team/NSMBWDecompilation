@@ -1,0 +1,80 @@
+{
+  "name": "daEnMet_c",
+  "base": "dEn_c",
+  "size": 2176,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1156,
+      "size": 1,
+      "type": "sub",
+      "name": "unk_484"
+    },
+    {
+      "offset": 1556,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_614"
+    },
+    {
+      "offset": 1568,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_620"
+    },
+    {
+      "offset": 1584,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_630"
+    },
+    {
+      "offset": 1600,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_640"
+    },
+    {
+      "offset": 1916,
+      "size": 4,
+      "type": "u32",
+      "name": "record_index"
+    },
+    {
+      "offset": 1988,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_7c4"
+    },
+    {
+      "offset": 2012,
+      "size": 1,
+      "type": "sub",
+      "name": "model_holder"
+    },
+    {
+      "offset": 2040,
+      "size": 4,
+      "type": "u32",
+      "name": "model_ptr"
+    },
+    {
+      "offset": 2044,
+      "size": 1,
+      "type": "sub",
+      "name": "anim_holder"
+    },
+    {
+      "offset": 2108,
+      "size": 1,
+      "type": "sub",
+      "name": "clip_holder"
+    },
+    {
+      "offset": 2164,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_874"
+    }
+  ]
+}

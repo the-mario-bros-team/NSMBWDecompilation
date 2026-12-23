@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::DIggyWanKusariPiece;
 use crate::game::stage::*;
 
 
@@ -45,7 +46,7 @@ use crate::game::stage::*;
 /// medium - every offset and call is literal; the colour-byte role of `+0x40`
 /// and the "draw list" role of `0x80168880` are inferred.
 pub unsafe fn fn_800badc0(this: usize) {
-    if read_i32(this + 0x80) != 0 {
+    if (DIggyWanKusariPiece::at(this).fallen() as i32) != 0 {
         return;
     }
     let mut value = crate::platform::GuestLocal::new( [0u8;
@@ -53,16 +54,16 @@ pub unsafe fn fn_800badc0(this: usize) {
     platform::call4(
         0x8000_D5B0,
         value.as_mut_ptr() as u32,
-        (this + 4) as u32,
+        DIggyWanKusariPiece::at(this).model_addr(),
         0,
         2,
     );
     // observed: `CONCAT31(local_14._0_3_, byte)` keeps the top three bytes
     // and replaces the least significant one.
-    value[3] = read_u8(this + 0x40);
+    value[3] = DIggyWanKusariPiece::at(this).alpha();
     platform::call5(
         0x8016_8880,
-        (this + 4) as u32,
+        DIggyWanKusariPiece::at(this).model_addr(),
         0,
         2,
         value.as_ptr() as u32,
@@ -70,7 +71,7 @@ pub unsafe fn fn_800badc0(this: usize) {
     );
     let vtable = read_u32(this + 4) as usize;
     let update = read_u32(vtable + 0x14) as usize;
-    platform::call1(update, (this + 4) as u32);
+    platform::call1(update, DIggyWanKusariPiece::at(this).model_addr());
 }
 
 // ---------------------------------------------------------------------------
@@ -108,26 +109,26 @@ pub unsafe fn fn_800badc0(this: usize) {
 /// # Confidence
 /// high - every field, step and bound is literal.
 pub unsafe fn fn_800baf50(this: usize) -> u32 {
-    if read_u32(this + 0x80) != 0 {
+    if DIggyWanKusariPiece::at(this).fallen() != 0 {
         return 1;
     }
     let floor = read_f32(W88_F_69A0);
-    let stepped = read_f32(this + 0x54) - read_f32(W88_F_69A4);
-    write_f32(this + 0x54, stepped);
+    let stepped = DIggyWanKusariPiece::at(this).speed_y() - read_f32(W88_F_69A4);
+    DIggyWanKusariPiece::at(this).set_speed_y(stepped);
     if stepped < floor {
-        write_f32(this + 0x54, floor);
+        DIggyWanKusariPiece::at(this).set_speed_y(floor);
     }
-    let y = read_f32(this + 0x48) + read_f32(this + 0x54);
-    write_f32(this + 0x44, read_f32(this + 0x44) + read_f32(this + 0x50));
+    let y = DIggyWanKusariPiece::at(this).pos_y() + DIggyWanKusariPiece::at(this).speed_y();
+    DIggyWanKusariPiece::at(this).set_pos_x(DIggyWanKusariPiece::at(this).pos_x() + DIggyWanKusariPiece::at(this).speed_x());
     let margin = read_f32(W88_F_699C);
-    write_f32(this + 0x48, y);
-    write_f32(this + 0x4c, read_f32(this + 0x4c) + read_f32(this + 0x58));
-    write_u16(this + 0x5c, read_u16(this + 0x5c).wrapping_add(0x800));
-    write_u16(this + 0x60, read_u16(this + 0x60).wrapping_add(0x400));
+    DIggyWanKusariPiece::at(this).set_pos_y(y);
+    DIggyWanKusariPiece::at(this).set_pos_z(DIggyWanKusariPiece::at(this).pos_z() + DIggyWanKusariPiece::at(this).speed_z());
+    DIggyWanKusariPiece::at(this).set_angle_x(((DIggyWanKusariPiece::at(this).angle_x() as u16).wrapping_add(0x800)) as i16);
+    DIggyWanKusariPiece::at(this).set_angle_z(((DIggyWanKusariPiece::at(this).angle_z() as u16).wrapping_add(0x400)) as i16);
     let scene = read_u32(G_BG_SCENE) as usize;
     let bottom = (read_f32(scene + 0x3c) - read_f32(scene + 0x44)) - margin;
     if y < bottom {
-        write_u32(this + 0x80, 1);
+        DIggyWanKusariPiece::at(this).set_fallen(1);
         return 1;
     }
     0
@@ -172,10 +173,10 @@ pub unsafe fn fn_800bb010(this: usize, side: u32) {
     let angle = call1_f64(W88_TRIG, read_f32(W88_F_69B4) as f64);
     let second = read_f32(W88_F_6988);
     let radius = read_f32(W88_F_RADIUS_TABLE + side as usize * 4);
-    write_f32(this + 0x50, radius * (read_f32(W88_F_6990) as f64 + angle) as f32);
+    DIggyWanKusariPiece::at(this).set_speed_x(radius * (read_f32(W88_F_6990) as f64 + angle) as f32);
     let offset = call1_f64(W88_TRIG, second as f64);
-    write_u32(this + 0x58, read_u32(W88_W_69B0));
-    write_f32(this + 0x54, (read_f32(W88_F_698C) as f64 + offset) as f32);
+    write_u32(this + DIggyWanKusariPiece::OFFSET_SPEED_Z, read_u32(W88_W_69B0));
+    DIggyWanKusariPiece::at(this).set_speed_y((read_f32(W88_F_698C) as f64 + offset) as f32);
 }
 
 // ---------------------------------------------------------------------------
@@ -219,9 +220,9 @@ pub unsafe fn fn_800babb0(this: usize, animation: u32) {
         W94_S_WANWAN_IGGY as u32,
         W94_S_G3D_WANWAN_IGGY as u32,
     );
-    write_u32(this, archive);
+    DIggyWanKusariPiece::at(this).set_archive(archive);
 
-    let selector = ((read_u32(this + 0x64).wrapping_add(1) * 4) & 4) as usize;
+    let selector = ((DIggyWanKusariPiece::at(this).index().wrapping_add(1) * 4) & 4) as usize;
     let descriptor = read_u32(W94_T_IGGY_ANIM + selector);
     // observed: `bl 0x80239E30` looks the model up by that name in the
     // archive (`this`); its result, not the name, is handed on (`r1 + 0x14`,
@@ -230,7 +231,7 @@ pub unsafe fn fn_800babb0(this: usize, animation: u32) {
     let mut model = crate::platform::GuestLocal::new( [resource]);
     platform::call6(
         0x8016_A3A0,
-        (this + 4) as u32,
+        DIggyWanKusariPiece::at(this).model_addr(),
         model.as_mut_ptr() as u32,
         animation,
         0x120,
@@ -239,29 +240,29 @@ pub unsafe fn fn_800babb0(this: usize, animation: u32) {
     );
 
     let name = platform::call2(0x8023_A270, this as u32, W94_S_MAGIC_CHAIN_AB as u32);
-    write_u32(this + 0x10, name);
+    DIggyWanKusariPiece::at(this).set_chain_res(name);
     let mut animation_id = crate::platform::GuestLocal::new( [resource]);
     let mut animation_name = crate::platform::GuestLocal::new( [name]);
     platform::call6(
         0x8016_7420,
-        (this + 0x14) as u32,
+        DIggyWanKusariPiece::at(this).anim_addr(),
         animation_id.as_mut_ptr() as u32,
         animation_name.as_mut_ptr() as u32,
         animation,
         0,
         1,
     );
-    let mut stored = crate::platform::GuestLocal::new( [read_u32(this + 0x10)]);
+    let mut stored = crate::platform::GuestLocal::new( [DIggyWanKusariPiece::at(this).chain_res()]);
     platform::call5(
         0x8016_7800,
-        (this + 0x14) as u32,
-        (this + 4) as u32,
+        DIggyWanKusariPiece::at(this).anim_addr(),
+        DIggyWanKusariPiece::at(this).model_addr(),
         stored.as_mut_ptr() as u32,
         0,
         0,
     );
-    call_vtable_slot2(this + 4, 0x18, (this + 0x14) as u32);
-    platform::call1(0x8006_4BD0, (this + 4) as u32);
+    call_vtable_slot2(this + 4, 0x18, DIggyWanKusariPiece::at(this).anim_addr());
+    platform::call1(0x8006_4BD0, DIggyWanKusariPiece::at(this).model_addr());
 }
 
 // ---------------------------------------------------------------------------
@@ -304,17 +305,17 @@ pub unsafe fn fn_800babb0(this: usize, animation: u32) {
 /// model calls are literal; only the axis order is inferred from the call
 /// order.
 pub unsafe fn fn_800bacd0(this: usize) {
-    if read_i32(this + 0x80) != 0 {
+    if (DIggyWanKusariPiece::at(this).fallen() as i32) != 0 {
         return;
     }
     let mut point = crate::platform::GuestLocal::new( [0u32; 3]);
-    point[0] = read_u32(this + 0x44);
-    point[1] = read_u32(this + 0x48);
-    point[2] = read_u32(this + 0x4c);
+    point[0] = read_u32(this + DIggyWanKusariPiece::OFFSET_POS_X);
+    point[1] = read_u32(this + DIggyWanKusariPiece::OFFSET_POS_Y);
+    point[2] = read_u32(this + DIggyWanKusariPiece::OFFSET_POS_Z);
     let mut angles = crate::platform::GuestLocal::new( [0u16; 3]);
-    angles[0] = read_u16(this + 0x5c);
-    angles[1] = read_u16(this + 0x5e);
-    angles[2] = read_u16(this + 0x60);
+    angles[0] = DIggyWanKusariPiece::at(this).angle_x() as u16;
+    angles[1] = DIggyWanKusariPiece::at(this).angle_y() as u16;
+    angles[2] = DIggyWanKusariPiece::at(this).angle_z() as u16;
 
     platform::call3(
         0x8006_4AF0,
@@ -339,12 +340,12 @@ pub unsafe fn fn_800bacd0(this: usize) {
     *angle = [angles[0]];
     platform::call2(0x8016_ECB0, matrix.as_mut_ptr() as u32, angle.as_mut_ptr() as u32);
 
-    platform::call2(0x8016_A170, (this + 4) as u32, matrix.as_mut_ptr() as u32);
+    platform::call2(0x8016_A170, DIggyWanKusariPiece::at(this).model_addr(), matrix.as_mut_ptr() as u32);
     let scale = read_u32(W94_F_UNIFORM_SCALE);
     let mut uniform = crate::platform::GuestLocal::new( [scale, scale, scale]);
     platform::call2(
         0x8016_A150,
-        (this + 4) as u32,
+        DIggyWanKusariPiece::at(this).model_addr(),
         uniform.as_mut_ptr() as u32,
     );
 }
@@ -379,7 +380,7 @@ pub unsafe fn fn_800bacd0(this: usize) {
 pub unsafe fn fn_800bae50(this: usize) {
     let interface = read_u32(this + 0x14) as usize;
     // observed: `lwzu r12,0x14(r3)`: r3 = this + 0x14 at the `bctr`.
-    platform::call1(read_u32(interface + 0x14) as usize, (this + 0x14) as u32);
+    platform::call1(read_u32(interface + 0x14) as usize, DIggyWanKusariPiece::at(this).anim_addr());
 }
 
 // ---------------------------------------------------------------------------
@@ -420,14 +421,14 @@ pub unsafe fn fn_800bae50(this: usize) {
 /// call is printed without arguments, so its result is taken from `r3` the way
 /// [`fn_800b6930`] already does for the same helper.
 pub unsafe fn fn_800bae60(this: usize) {
-    let dz = read_f32(this + 0x7c) - read_f32(this + 0x70);
-    let end_y = read_f32(this + 0x78);
-    let dx = read_f32(this + 0x74) - read_f32(this + 0x68);
-    let start_y = read_f32(this + 0x6c);
+    let dz = DIggyWanKusariPiece::at(this).end_z() - DIggyWanKusariPiece::at(this).start_z();
+    let end_y = DIggyWanKusariPiece::at(this).end_y();
+    let dx = DIggyWanKusariPiece::at(this).end_x() - DIggyWanKusariPiece::at(this).start_x();
+    let start_y = DIggyWanKusariPiece::at(this).start_y();
     // observed: f1 = dx (`+0x74 - +0x68`), f2 = dz (`+0x7C - +0x70`).
     let angle = crate::platform::guest_fn!(W100_ANGLE_CONV, fn(f32, f32) -> u32);
     let heading = angle(dx, dz) as u16;
-    write_u16(this + 0x5e, heading);
+    DIggyWanKusariPiece::at(this).set_angle_y(heading as i16);
     let square = dz * dz + dx * dx;
     let mut length = read_f32(W88_W_69B0);
     if length < square {
@@ -437,15 +438,9 @@ pub unsafe fn fn_800bae60(this: usize) {
     let bearing = call2_f64_i16(W100_ANGLE_CONV, -(end_y - start_y) as f64, length as f64);
     let scale = read_f32(SDA2_BASE - 0x69AC);
     let tail = read_u32(SDA2_BASE - 0x69A8);
-    write_u16(this + 0x5c, bearing as u16);
-    write_u16(this + 0x60, 0);
-    write_f32(
-        this + 0x44,
-        scale * (read_f32(this + 0x68) + read_f32(this + 0x74)),
-    );
-    write_f32(
-        this + 0x48,
-        scale * (read_f32(this + 0x6c) + read_f32(this + 0x78)),
-    );
-    write_u32(this + 0x4c, tail);
+    DIggyWanKusariPiece::at(this).set_angle_x(bearing as i16);
+    DIggyWanKusariPiece::at(this).set_angle_z(0);
+    DIggyWanKusariPiece::at(this).set_pos_x(scale * (DIggyWanKusariPiece::at(this).start_x() + DIggyWanKusariPiece::at(this).end_x()));
+    DIggyWanKusariPiece::at(this).set_pos_y(scale * (DIggyWanKusariPiece::at(this).start_y() + DIggyWanKusariPiece::at(this).end_y()));
+    write_u32(this + DIggyWanKusariPiece::OFFSET_POS_Z, tail);
 }

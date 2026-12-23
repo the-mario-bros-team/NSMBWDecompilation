@@ -6,6 +6,11 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::DBase;
+use crate::game::layouts::{DBaseActor};
+use crate::game::layouts::{DActor, DActorMultiState};
+use crate::game::layouts::{DaEnRedcoin};
+use crate::game::layouts::{DBgParameter, DaPlBase, FBase};
 
 
 /// Scans the four players and selects the red-coin item they should receive.
@@ -42,7 +47,7 @@ use crate::game::enemies::*;
 /// are literal; the meaning of the item ids is inferred from the drop path.
 pub unsafe fn fn_80af15b0(owner: usize) {
     for index in 0..4usize {
-        platform::write_u32(owner + 0x67C + index * 4, 0);
+        platform::write_u32(owner + DaEnRedcoin::OFFSET_UNK_67C + index * 4, 0);
 
         let player = call1(FN_8005F900, index as u32);
         if player == 0 {
@@ -54,21 +59,21 @@ pub unsafe fn fn_80af15b0(owner: usize) {
         if call2(FN_80056CF0, player, 0x53) != 0 {
             continue;
         }
-        let player_vtable = platform::read_u32(player as usize + 0x60) as usize;
+        let player_vtable = platform::read_u32(player as usize + DBase::OFFSET_VPTR) as usize;
         if call1(platform::read_u32(player_vtable + 0xE0) as usize, player) != 0 {
             continue;
         }
 
-        platform::write_u32(owner + 0x67C + index * 4, 1);
-        let stage = platform::read_u32(player as usize + 0x1090);
+        platform::write_u32(owner + DaEnRedcoin::OFFSET_UNK_67C + index * 4, 1);
+        let stage = DaPlBase::at(player as usize).powerup();
         let item = if stage.wrapping_sub(2) < 5 {
             7
         } else {
             platform::read_u32(
-                crate::platform::rel(0x80B3_1328) + platform::read_u32(owner + 0x66C) as usize * 4,
+                crate::platform::rel(0x80B3_1328) + DaEnRedcoin::at(owner).unk_66c() as usize * 4,
             )
         };
-        platform::write_u32(owner + 0x68C + index * 4, item);
+        platform::write_u32(owner + DaEnRedcoin::OFFSET_UNK_68C + index * 4, item);
     }
 }
 
@@ -101,8 +106,8 @@ pub unsafe fn fn_80af15b0(owner: usize) {
 pub unsafe fn fn_80af18b0(actor: usize) {
     if crate::platform::in_frame(crate::platform::rel(0x80AF_1200u32), || fn_80af1200(actor)) == 0 {
         let mask_table = platform::read_u32(DAT_8042A078) as usize;
-        if (platform::read_u32(mask_table + 4) & platform::read_u32(actor + 0x35C)) == 0
-            && (platform::read_u32(mask_table) & platform::read_u32(actor + 0x358)) == 0
+        if (platform::read_u32(mask_table + 4) & DaEnRedcoin::at(actor).unk_35c()) == 0
+            && (platform::read_u32(mask_table) & platform::read_u32(actor + DActor::OFFSET_UNK_358)) == 0
         {
             crate::game::layouts::DaEnRedcoin::at(actor as usize).set_unk_69c(4);
             crate::game::layouts::DaEnRedcoin::at(actor as usize).set_unk_674(0);
@@ -167,16 +172,16 @@ pub unsafe fn fn_80af19b0(actor: usize) {
         if countdown == 0 {
             if crate::game::layouts::DaEnRedcoin::at(actor as usize).unk_676() == 8 {
                 let mask_table = platform::read_u32(DAT_8042A078) as usize;
-                if (platform::read_u32(mask_table + 4) & platform::read_u32(actor + 0x35C)) != 0
-                    || (platform::read_u32(mask_table) & platform::read_u32(actor + 0x358)) != 0
+                if (platform::read_u32(mask_table + 4) & DaEnRedcoin::at(actor).unk_35c()) != 0
+                    || (platform::read_u32(mask_table) & platform::read_u32(actor + DActor::OFFSET_UNK_358)) != 0
                 {
                     // observed: r4 = mask[0], r5 = mask[0] & +0x358, r6 = mask[1] & +0x35C.
                     let slot = call4(
                         W73_FN_800E4470,
                         mask_table as u32,
                         platform::read_u32(mask_table),
-                        platform::read_u32(mask_table) & platform::read_u32(actor + 0x358),
-                        platform::read_u32(mask_table + 4) & platform::read_u32(actor + 0x35C),
+                        platform::read_u32(mask_table) & platform::read_u32(actor + DActor::OFFSET_UNK_358),
+                        platform::read_u32(mask_table + 4) & DaEnRedcoin::at(actor).unk_35c(),
                     );
                     if slot != 0xFF {
                         // observed: `1 << (slot & 0xFF)` through the 64-bit shift helper (r5 = count).
@@ -263,7 +268,7 @@ pub unsafe fn fn_80af16a0(this: usize) {
         if call2(FN_80056CF0, player as u32, 83) != 0 {
             continue;
         }
-        let player_vtable = platform::read_u32(player + 0x60) as usize;
+        let player_vtable = platform::read_u32(player + DBase::OFFSET_VPTR) as usize;
         if call1(
             platform::read_u32(player_vtable + 0xE0) as usize,
             player as u32,
@@ -275,13 +280,13 @@ pub unsafe fn fn_80af16a0(this: usize) {
         let scene = platform::read_u32(0x8042_9E00) as usize;
         // observed: `r1 + 8`, whose address 0x80064610 keeps in `0x80429D98`.
         let mut record = crate::platform::GuestLocal::at_frame(8, [0f32; 6]);
-        record[0] = read_f32(player + 0xAC);
+        record[0] = DBaseActor::at(player).pos().x();
         // observed: `fadds f3,f30,f3` - a single-precision add.
-        record[1] = lift + read_f32(scene + 0x3C);
+        record[1] = lift + DBgParameter::at(scene).y();
         record[2] = zero;
-        record[3] = read_f32(player + 0xAC);
-        record[4] = read_f32(player + 0xB0);
-        record[5] = read_f32(player + 0xB4);
+        record[3] = DBaseActor::at(player).pos().x();
+        record[4] = DBaseActor::at(player).pos().y();
+        record[5] = DBaseActor::at(player).pos().z();
 
         call5(
             FN_80064610,
@@ -391,9 +396,9 @@ pub unsafe fn fn_80af0cf0() -> usize {
     let object = call1(FN_801628C0, 0x6A8) as usize;
     if object != 0 {
         call1(FN_80094E80, object as u32);
-        platform::write_u32(object + 0x60, crate::platform::rel(0x80B6_27A8)); // class vtable
+        platform::write_u32(object + DBase::OFFSET_VPTR, crate::platform::rel(0x80B6_27A8)); // class vtable
         call1(FN_80069020, (object + 0x524) as u32);
-        platform::write_u32(object + 0x540, 0);
+        DaEnRedcoin::at(object).set_unk_540(0);
         call1(FN_80169CD0, (object + 0x544) as u32);
         call1(FN_8007F7A0, (object + 0x584) as u32);
     }
@@ -428,7 +433,7 @@ pub unsafe fn fn_80af0cf0() -> usize {
 /// high - every call and the count test are literal.
 pub unsafe fn fn_80af0ef0(actor: usize) -> u32 {
     call1(FN_8007F950, (actor + 0x584) as u32);
-    invoke_slot(actor + 0x394, 0x10);
+    invoke_slot(actor + DActorMultiState::OFFSET_STATE_MGR, 0x10);
     call2(FN_80064F50, actor as u32, 0);
     if crate::game::layouts::DaEnRedcoin::at(actor as usize).unk_674() != 0 {
         call1(FN_8007FDA0, (actor + 0x584) as u32);
@@ -478,7 +483,7 @@ pub unsafe fn fn_80af0ef0(actor: usize) -> u32 {
 /// `0x80060250`, `0x80060690` and `0x80162D50`'s `0x1EF` class id are inferred
 /// from their position in the flow.
 pub unsafe fn fn_80af1200(actor: usize) -> u32 {
-    let player_byte = platform::read_u8(actor + 0x678);
+    let player_byte = DaEnRedcoin::at(actor).unk_678();
     if player_byte == 0xFF {
         call1(FN_8007F900, (actor + 0x584) as u32);
         return 0;
@@ -488,14 +493,14 @@ pub unsafe fn fn_80af1200(actor: usize) -> u32 {
 
     // observed: the per-player event record is four bytes wide.
     let event_record = platform::read_u32(DAT_80429F10) as usize
-        + platform::read_u32(actor + 0x668) as usize * 4;
+        + DaEnRedcoin::at(actor).unk_668() as usize * 4;
     let counter = platform::read_u32(event_record + 0x114).wrapping_add(1);
     platform::write_u32(event_record + 0x114, counter);
 
     // 0x80B312FC = 8.0, 0x80B31320 = 5500.0: the effect column.
     let mut sparkle = crate::platform::GuestLocal::new( [0f32; 3]);
-    sparkle[0] = read_f32(actor + 0xAC);
-    sparkle[1] = read_f32(crate::platform::rel(0x80B3_12FC)) + read_f32(actor + 0xB0);
+    sparkle[0] = DBaseActor::at(actor).pos().x();
+    sparkle[1] = read_f32(crate::platform::rel(0x80B3_12FC)) + DBaseActor::at(actor).pos().y();
     sparkle[2] = read_f32(crate::platform::rel(0x80B3_1320));
     call5(
         FN_8016C890,
@@ -510,13 +515,13 @@ pub unsafe fn fn_80af1200(actor: usize) -> u32 {
     if (counter & 0xFFFF) > 7 {
         count = 8;
     }
-    platform::write_u16(actor + 0x676, count);
+    DaEnRedcoin::at(actor).set_unk_676(count);
 
     // 0x80B31324 = 32.0: the drop position sits above the actor.
     let mut drop = crate::platform::GuestLocal::new( [0f32; 3]);
-    drop[0] = read_f32(actor + 0xAC);
-    drop[1] = read_f32(actor + 0xB0) + read_f32(crate::platform::rel(0x80B3_1324));
-    drop[2] = read_f32(actor + 0xB4);
+    drop[0] = DBaseActor::at(actor).pos().x();
+    drop[1] = DBaseActor::at(actor).pos().y() + read_f32(crate::platform::rel(0x80B3_1324));
+    drop[2] = DBaseActor::at(actor).pos().z();
 
     if count == 8 {
         call2(FN_800B3510, drop.as_mut_ptr() as u32, player);
@@ -539,7 +544,7 @@ pub unsafe fn fn_80af1200(actor: usize) -> u32 {
 
     let mut sound_manager = platform::read_u32(DAT_80429D60);
     if count == 8 {
-        platform::write_u32(actor + 0x66C, 0);
+        DaEnRedcoin::at(actor).set_unk_66c(0);
         let mut cursor = 0u32;
         loop {
             cursor = call2(FN_80162D50, 0x1EF, cursor);
@@ -547,10 +552,10 @@ pub unsafe fn fn_80af1200(actor: usize) -> u32 {
                 break;
             }
             let candidate = cursor as usize;
-            if platform::read_u8(candidate + 0x355) == platform::read_u8(actor + 0x355) {
+            if platform::read_u8(candidate + DActor::OFFSET_UNK_354 + 1) == platform::read_u8(actor + DActor::OFFSET_UNK_354 + 1) {
                 platform::write_u32(
-                    actor + 0x66C,
-                    (platform::read_u32(candidate + 4) >> 4) & 3,
+                    actor + DaEnRedcoin::OFFSET_UNK_66C,
+                    (FBase::at(candidate).params() >> 4) & 3,
                 );
                 break;
             }
@@ -562,7 +567,7 @@ pub unsafe fn fn_80af1200(actor: usize) -> u32 {
         call2(
             FN_8006A4B0,
             position.as_mut_ptr() as u32,
-            (actor + 0xAC) as u32,
+            (actor + DBaseActor::OFFSET_POS) as u32,
         );
         call4(
             FN_80198C30,
@@ -572,7 +577,7 @@ pub unsafe fn fn_80af1200(actor: usize) -> u32 {
             0,
         );
 
-        let found = if platform::read_u32(actor + 0x6A0) == 0 {
+        let found = if DaEnRedcoin::at(actor).unk_6a0() == 0 {
             call1(FN_8005F900, player)
         } else {
             call1(FN_8005FA60, player)
@@ -595,7 +600,7 @@ pub unsafe fn fn_80af1200(actor: usize) -> u32 {
         call2(
             FN_8006A4B0,
             position.as_mut_ptr() as u32,
-            (actor + 0xAC) as u32,
+            (actor + DBaseActor::OFFSET_POS) as u32,
         );
         call4(
             FN_80198C30,
@@ -606,7 +611,7 @@ pub unsafe fn fn_80af1200(actor: usize) -> u32 {
         );
     }
 
-    let class_vtable = platform::read_u32(actor + 0x60) as usize;
+    let class_vtable = platform::read_u32(actor + DBase::OFFSET_VPTR) as usize;
     call2(
         platform::read_u32(class_vtable + 0xD4) as usize,
         actor as u32,
@@ -657,10 +662,10 @@ pub unsafe fn fn_80af1500(actor: usize) {
         crate::platform::rel(0x80B6_2788), // "obj_coin"
         crate::platform::rel(0x80B6_2774), // "g3d/obj_coin.brres"
     );
-    platform::write_u32(actor + 0x540, model);
+    DaEnRedcoin::at(actor).set_unk_540(model);
 
     let mut node = crate::platform::GuestLocal::new( [0u32; 1]);
-    node[0] = call2(FN_80239E30, (actor + 0x540) as u32, crate::platform::rel(0x80B6_2794)); // "obj_coin_red"
+    node[0] = call2(FN_80239E30, (actor + DaEnRedcoin::OFFSET_UNK_540) as u32, crate::platform::rel(0x80B6_2794)); // "obj_coin_red"
     call6(
         FN_80169D90,
         (actor + 0x544) as u32,

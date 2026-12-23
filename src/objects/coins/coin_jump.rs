@@ -6,6 +6,9 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::DBase;
+use crate::game::layouts::{DActorMultiState, DEn};
+use crate::game::layouts::{DaEnCoinJump, DaEnCoinMain};
 
 
 /// State entry: decodes the `+0x8DC` mode word into three tables, probes the
@@ -37,15 +40,15 @@ use crate::game::enemies::*;
 /// medium - every table offset and store is literal, but which physical
 /// quantity `+0xE8`/`+0xEC`/`+0x8D0` feed is inferred from the table shapes.
 pub unsafe fn fn_80a44ba0(this: usize) {
-    let mode = platform::read_u32(this + 0x8DC);
+    let mode = DaEnCoinJump::at(this).unk_8dc();
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(EN59_TBL_80B2C768) + ((mode >> 1) & 0xC) as usize)));
-    let index = ((mode & 6) as i32 + platform::read_i32(this + 0x8E0)) as usize;
+    let index = ((mode & 6) as i32 + DaEnCoinJump::at(this).unk_8e0()) as usize;
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(EN59_TBL_80B2C748) + index * 4)));
     let speed = platform::read_u32(
-        crate::platform::rel(EN59_TBL_80B2C778) + platform::read_i32(this + 0x8E0) as usize * 4,
+        crate::platform::rel(EN59_TBL_80B2C778) + DaEnCoinJump::at(this).unk_8e0() as usize * 4,
     );
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(EN59_DAT_80B2C734))));
-    platform::write_u32(this + 0x8D0, speed);
+    DaEnCoinJump::at(this).set_unk_8d0(f32::from_bits(speed));
     call2(EN59_FN_80027510, this as u32, 0);
 
     let mut probe = crate::platform::GuestLocal::new( [0u32; 4]);
@@ -58,14 +61,14 @@ pub unsafe fn fn_80a44ba0(this: usize) {
         probe.as_mut_ptr() as u32,
     );
     if status.wrapping_sub(1) < 2 {
-        platform::write_u8(this + 0x45D, 1);
-        platform::write_u32(this + 0x4F0, crate::game::layouts::DBaseActor::at(this as usize).gravity().to_bits());
-        platform::write_u32(this + 0x4F4, crate::game::layouts::DBaseActor::at(this as usize).speed_target().y().to_bits());
+        DEn::at(this).set_in_water(true);
+        DEn::at(this).set_saved_gravity(crate::game::layouts::DBaseActor::at(this as usize).gravity());
+        DEn::at(this).set_saved_speed_target_y(crate::game::layouts::DBaseActor::at(this as usize).speed_target().y());
         call1(EN59_FN_80027710, this as u32);
     } else {
-        platform::write_u8(this + 0x45D, 0);
+        DEn::at(this).set_in_water(false);
     }
-    platform::write_u8(this + 0x74A, 0);
+    DaEnCoinMain::at(this).set_unk_74a(0);
     call1(EN59_FN_80027A70, this as u32);
 }
 
@@ -100,13 +103,13 @@ pub unsafe fn fn_80a44ca0(this: usize) {
     if call1(EN59_FN_80027A70, this as u32) == 0 {
         let flags = call4_f64(
             EN59_FN_80027B00,
-            read_f32(this + 0x8D0) as f64,
+            DaEnCoinJump::at(this).unk_8d0() as f64,
             this as u32,
             1,
             0,
         );
         if (flags & 8) != 0 && (flags & 4) != 0 {
-            write_f32(this + 0x8D0, -read_f32(this + 0x8D0));
+            write_f32(this + DaEnCoinJump::OFFSET_UNK_8D0, -DaEnCoinJump::at(this).unk_8d0());
         }
         if call1(EN59_FN_80065110, this as u32) != 0 {
             call1(EN59_FN_80027D00, this as u32);
@@ -153,27 +156,27 @@ pub unsafe fn fn_80a44830() -> usize {
     let actor = call1(EN59_FN_801628C0, 0x8E8) as usize;
     if actor != 0 {
         call1(EN59_FN_80094E80, actor as u32);
-        platform::write_u32(actor + 0x60, EN59_VT_80301EA8);
+        platform::write_u32(actor + DBase::OFFSET_VPTR, EN59_VT_80301EA8);
         call1(EN59_FN_8007F7A0, (actor + 0x534) as u32);
-        platform::write_u32(actor + 0x60, crate::platform::rel(EN59_VT_80B3A828));
+        platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(EN59_VT_80B3A828));
         call1(EN59_FN_800145B0, (actor + 0x698) as u32);
-        platform::write_u32(actor + 0x60, EN59_VT_80302D78);
+        platform::write_u32(actor + DBase::OFFSET_VPTR, EN59_VT_80302D78);
         call1(EN59_FN_80069020, (actor + 0x74C) as u32);
-        platform::write_u32(actor + 0x768, 0);
+        DaEnCoinJump::at(actor).set_unk_768(0);
         call1(EN59_FN_80169CD0, (actor + 0x76C) as u32);
         call1(EN59_FN_80169CD0, (actor + 0x7AC) as u32);
         call1(EN59_FN_80169CD0, (actor + 0x7EC) as u32);
-        call1(EN59_FN_80168D10, (actor + 0x82C) as u32);
-        platform::write_u32(actor + 0x82C, crate::platform::rel(EN59_VT_80B330E0));
-        call1(EN59_FN_80168D10, (actor + 0x864) as u32);
-        platform::write_u32(actor + 0x864, crate::platform::rel(EN59_VT_80B330E0));
-        platform::write_u32(actor + 0x89C, EN59_VT_803295D8);
-        platform::write_u32(actor + 0x8A0, 0);
-        platform::write_u32(actor + 0x8A4, 0);
+        call1(EN59_FN_80168D10, (actor + DaEnCoinJump::OFFSET_UNK_82C) as u32);
+        DaEnCoinJump::at(actor).set_unk_82c(crate::platform::rel(EN59_VT_80B330E0));
+        call1(EN59_FN_80168D10, (actor + DaEnCoinJump::OFFSET_UNK_864) as u32);
+        DaEnCoinJump::at(actor).set_unk_864(crate::platform::rel(EN59_VT_80B330E0));
+        DaEnCoinJump::at(actor).set_unk_89c(EN59_VT_803295D8);
+        DaEnCoinJump::at(actor).set_unk_8a0(0);
+        DaEnCoinJump::at(actor).set_unk_8a4(0);
         call1(EN59_FN_8016A5E0, (actor + 0x8A8) as u32);
-        platform::write_u32(actor + 0x89C, EN59_VT_80329578);
-        platform::write_u32(actor + 0x8C4, 0);
-        platform::write_u32(actor + 0x60, crate::platform::rel(EN59_VT_80B40DCC));
+        DaEnCoinJump::at(actor).set_unk_89c(EN59_VT_80329578);
+        DaEnCoinJump::at(actor).set_unk_8c4(0);
+        platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(EN59_VT_80B40DCC));
     }
     actor
 }
@@ -203,16 +206,16 @@ pub unsafe fn fn_80a44830() -> usize {
 /// medium - the guard, the decrement and the two calls are literal; the owner
 /// method's identity is not established, so the argument is inferred.
 pub unsafe fn fn_80a44a40(this: usize) -> u32 {
-    if platform::read_u32(this + 0x8D8) != 0 {
+    if DaEnCoinJump::at(this).unk_8d8() != 0 {
         platform::write_u32(
-            this + 0x8D8,
-            platform::read_u32(this + 0x8D8).wrapping_sub(1),
+            this + DaEnCoinJump::OFFSET_UNK_8D8,
+            DaEnCoinJump::at(this).unk_8d8().wrapping_sub(1),
         );
     }
-    let owner = platform::read_u32(this + 0x394) as usize;
+    let owner = platform::read_u32(this + DActorMultiState::OFFSET_STATE_MGR) as usize;
     call1(
         platform::read_u32(owner + 0x10) as usize,
-        (this + 0x394) as u32,
+        (this + DActorMultiState::OFFSET_STATE_MGR) as u32,
     );
     call2(EN59_FN_80064F50, this as u32, 0);
     1

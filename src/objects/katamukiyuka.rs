@@ -6,6 +6,10 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
+use crate::game::layouts::{DBaseActor};
+use crate::game::layouts::{DActorState, DaKatamukiyuka};
+use crate::game::layouts::{DaKatamukiyukaActor};
 
 
 /// Allocates `0x498` bytes and constructs an actor with a model holder and a
@@ -39,9 +43,9 @@ pub unsafe fn fn_806af8c0() -> usize {
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
         abi_call1!(0x8006_6FC0, actor);
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x807F_4AD8));
+        platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(0x807F_4AD8));
         abi_call1!(0x8006_9020, actor + 0x3D0);
-        platform::write_u32(actor + 0x3EC, 0);
+        DaKatamukiyuka::at(actor).set_unk_3ec(0);
         abi_call1!(0x8016_9CD0, actor + 0x3F0);
         abi_call1!(0x800D_B130, actor + 0x434);
     }
@@ -93,10 +97,10 @@ pub unsafe fn fn_806af930(actor: usize, variant: usize) {
         crate::platform::rel(0x807F_4AC0u32),
         crate::platform::rel(0x807F_4AA4u32)
     );
-    platform::write_u32(actor + 0x3EC, resource);
+    DaKatamukiyuka::at(actor).set_unk_3ec(resource);
 
     let pane = platform::read_u32(crate::platform::rel(0x807C_A648) + variant * 4);
-    let model = abi_call2!(0x8023_9E30, actor + 0x3EC, pane);
+    let model = abi_call2!(0x8023_9E30, actor + DaKatamukiyuka::OFFSET_UNK_3EC, pane);
     let mut model_binding = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
         0x8016_9D90,
@@ -140,7 +144,7 @@ pub unsafe fn fn_806af9f0(tag: u32) -> usize {
         if actor == 0 {
             return 0;
         }
-        if tag == platform::read_u8(actor + 0x39C) as u32 {
+        if tag == DaKatamukiyukaActor::at(actor as usize).unk_39c() as u32 {
             return actor;
         }
     }
@@ -175,7 +179,7 @@ pub unsafe fn fn_806afa50(tag: u32) -> usize {
         if actor == 0 {
             return 0;
         }
-        if tag == platform::read_u8(actor + 0x3E2) as u32 {
+        if tag == DaKatamukiyukaActor::at(actor as usize).unk_3e2() as u32 {
             return actor;
         }
     }
@@ -236,7 +240,7 @@ pub unsafe fn fn_806afab0(tag: u32) -> usize {
 /// # Confidence
 /// high - the single load and store are literal.
 pub unsafe fn fn_806afaf0(this: usize, source: usize) {
-    platform::write_u32(this + 0x430, platform::read_u32(source));
+    DaKatamukiyuka::at(this).set_unk_430(platform::read_u32(source));
 }
 
 /// Copies a heading with a half-turn offset.
@@ -262,10 +266,7 @@ pub unsafe fn fn_806afaf0(this: usize, source: usize) {
 /// # Confidence
 /// high - the offset and the single store are literal.
 pub unsafe fn fn_806afb00(this: usize, other: usize) {
-    platform::write_u16(
-        this + 0x104,
-        platform::read_u16(other + 0x104).wrapping_add(0x4000),
-    );
+    DBaseActor::at(this).angle().set_z(((DBaseActor::at(other).angle().z() as u16).wrapping_add(0x4000)) as i16);
 }
 
 /// Re-reads the stored target pointer and refreshes the heading.
@@ -290,7 +291,7 @@ pub unsafe fn fn_806afb00(this: usize, other: usize) {
 /// # Confidence
 /// high - the lookup, the guard and the heading copy are literal.
 pub unsafe fn fn_806afb10(this: usize) -> usize {
-    let target = abi_call1!(0x8016_2D00, platform::read_u32(this + 0x430)) as usize;
+    let target = abi_call1!(0x8016_2D00, DaKatamukiyuka::at(this).unk_430()) as usize;
     if target != 0 {
         fn_806afb00(this, target);
     }
@@ -325,7 +326,7 @@ pub unsafe fn fn_806afb70(this: usize, tag: u32) -> usize {
     if target != 0 {
         fn_806afaf0(this, target);
         fn_806afb00(this, target);
-        vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8082_BEC8));
+        vmethod1(this + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_BEC8));
     }
     target
 }
@@ -356,10 +357,10 @@ pub unsafe fn fn_806afb70(this: usize, tag: u32) -> usize {
 /// medium - both branches are literal; the two virtual slots and
 /// `0x80064D10` are `// inferred:` release/advance hooks.
 pub unsafe fn fn_806afd00(this: usize) -> u32 {
-    let target = platform::read_u32(this + 0x430);
+    let target = DaKatamukiyuka::at(this).unk_430();
     if target == 0 || crate::platform::in_frame(crate::platform::rel(0x806A_FB10u32), || fn_806afb10(this)) != 0 {
-        vmethod0(this + 0x394, 0x10);
-        platform::write_u16(this + 0x474, platform::read_u16(this + 0x104));
+        vmethod0(this + DActorState::OFFSET_STATE_MGR, 0x10);
+        DaKatamukiyuka::at(this).set_unk_474(DBaseActor::at(this).angle().z() as u16);
         vmethod0(this + 0x434, 0xC);
     } else {
         abi_call2!(0x8006_4D10, this, 1);
@@ -462,59 +463,9 @@ pub unsafe fn fn_806b00f0(object: usize, free_flag: i32) -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x18`.
-///
-/// # Original
-/// - Ghidra: `FUN_806b0210` at `0x806B0210` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/806b0210_FUN_806b0210.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0x18` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0x18` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
-/// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_806b0210(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
-
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x24`.
-///
-/// # Original
-/// - Ghidra: `FUN_806b0240` at `0x806B0240` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/806b0240_FUN_806b0240.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0x24` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0x24` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
-/// body; the callee is the shipped `0x802DCBFC` dispatcher.
 
 /// Forwards both register arguments to the interface embedded at
 /// `interface + 0x24`.

@@ -1,0 +1,62 @@
+{
+  "name": "daMiniGameBalloon_c",
+  "base": "dEn_c",
+  "size": 2136,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1316,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_524"
+    },
+    {
+      "offset": 1324,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_52c"
+    },
+    {
+      "offset": 1328,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_530"
+    },
+    {
+      "offset": 1332,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_534"
+    },
+    {
+      "offset": 1336,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_538"
+    },
+    {
+      "offset": 1368,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_558"
+    },
+    {
+      "offset": 1404,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_57c"
+    },
+    {
+      "offset": 1472,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5c0"
+    },
+    {
+      "offset": 1828,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_724"
+    }
+  ]
+}

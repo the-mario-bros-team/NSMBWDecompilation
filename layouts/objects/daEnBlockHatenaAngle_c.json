@@ -1,0 +1,20 @@
+{
+  "name": "daEnBlockHatenaAngle_c",
+  "base": "daEnBlockMain_c",
+  "size": 1840,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1724,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6bc"
+    },
+    {
+      "offset": 1728,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6c0"
+    }
+  ]
+}

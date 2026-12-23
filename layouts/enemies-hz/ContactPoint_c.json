@@ -1,0 +1,19 @@
+{
+  "name": "ContactPoint_c",
+  "fields": [
+    {
+      "offset": 144,
+      "size": 4,
+      "type": "f32",
+      "name": "point_x",
+      "note": "copied into the position block passed to 0x800954D0 in fn_80a94100"
+    },
+    {
+      "offset": 148,
+      "size": 4,
+      "type": "f32",
+      "name": "point_y",
+      "note": "copied into the position block passed to 0x800954D0 in fn_80a94100"
+    }
+  ]
+}

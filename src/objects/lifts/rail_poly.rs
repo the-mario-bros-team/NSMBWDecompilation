@@ -6,6 +6,10 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::DBase;
+use crate::game::layouts::{DBaseActor};
+use crate::game::layouts::{DaEnRailPoly, FBase};
+use crate::game::layouts::{DaEnRailPolyRec};
 
 
 /// Rank-3 sibling of [`fn_80aedd40`]: the same waypoint chase over the `+0x670`
@@ -39,7 +43,7 @@ use crate::game::enemies::*;
 /// high - the body decodes end-to-end and every delta from rank 2 is confirmed
 /// in the words (the arrival compares use `fcmpo`, the position test does not).
 pub unsafe fn fn_80aef130(this: usize) {
-    let flags = platform::read_u32(this + 4);
+    let flags = FBase::at(this).params();
     let obj = w141_object_by_index((flags >> 20) & 0xF);
 
     let player_table = platform::read_u32(0x8042_A1C8);
@@ -51,7 +55,7 @@ pub unsafe fn fn_80aef130(this: usize) {
         rec_tbl as usize
     };
     let count = platform::read_u16(obj + 2) as u32;
-    let index = platform::read_u32(this + 0x670);
+    let index = DaEnRailPoly::at(this).waypoint_index();
     let rec = platform::read_u32(rec_tbl + 0x3C)
         .wrapping_add(16u32.wrapping_mul(count.wrapping_add(index))) as usize;
 
@@ -64,13 +68,13 @@ pub unsafe fn fn_80aef130(this: usize) {
     // observed: `0x80B31258` is a `0.0` slot used as the third component.
     let mut v = crate::platform::GuestLocal::new( [dx, dy, 0.0f32]);
     if dx <= -0.01 || dx >= 0.01 || dy <= -0.01 || dy >= 0.01 {
-        write_f32(this + 0x688, dx);
-        write_f32(this + 0x68C, dy);
-        write_f32(this + 0x690, 0.0);
+        DaEnRailPoly::at(this).cached_dir().set_x(dx);
+        DaEnRailPoly::at(this).cached_dir().set_y(dy);
+        DaEnRailPoly::at(this).cached_dir().set_z(0.0);
     } else {
-        v[0] = read_f32(this + 0x688);
-        v[1] = read_f32(this + 0x68C);
-        v[2] = read_f32(this + 0x690);
+        v[0] = DaEnRailPoly::at(this).cached_dir().x();
+        v[1] = DaEnRailPoly::at(this).cached_dir().y();
+        v[2] = DaEnRailPoly::at(this).cached_dir().z();
     }
     w141_normalize3(v.as_mut_ptr());
 
@@ -79,22 +83,22 @@ pub unsafe fn fn_80aef130(this: usize) {
     let yaw = w141_angle16(v[0] as f64, v[2] as f64);
 
     if (flags >> 19) & 1 == 1 {
-        platform::write_u16(this + 0x674, pitch as u16);
-        platform::write_u16(this + 0x676, yaw as u16);
-        platform::write_u16(this + 0x678, 0);
+        DaEnRailPoly::at(this).set_smoothed_pitch((pitch as u16) as i16);
+        DaEnRailPoly::at(this).set_smoothed_yaw((yaw as u16) as i16);
+        DaEnRailPoly::at(this).set_unk_678(0);
     } else {
-        let _ = w141_step_angle((this + 0x674) as u32, pitch as i32, 1, 100, 100);
-        let _ = w141_step_angle((this + 0x676) as u32, yaw as i32, 1, 100, 100);
+        let _ = w141_step_angle((this + DaEnRailPoly::OFFSET_SMOOTHED_PITCH) as u32, pitch as i32, 1, 100, 100);
+        let _ = w141_step_angle((this + DaEnRailPoly::OFFSET_SMOOTHED_YAW) as u32, yaw as i32, 1, 100, 100);
     }
 
-    let cos_pitch = w141_cos16(read_i16(this + 0x674) as u16 as f32 * (1.0 / 256.0));
-    let sin_yaw = w141_sin16(read_i16(this + 0x676) as u16 as f32 * (1.0 / 256.0));
-    let sin_pitch = w141_sin16(read_i16(this + 0x674) as u16 as f32 * (1.0 / 256.0));
+    let cos_pitch = w141_cos16(DaEnRailPoly::at(this).smoothed_pitch() as u16 as f32 * (1.0 / 256.0));
+    let sin_yaw = w141_sin16(DaEnRailPoly::at(this).smoothed_yaw() as u16 as f32 * (1.0 / 256.0));
+    let sin_pitch = w141_sin16(DaEnRailPoly::at(this).smoothed_pitch() as u16 as f32 * (1.0 / 256.0));
 
     let speed_target = read_f32(rec + 4);
     let speed_deadband = read_f32(rec + 8);
     let _ = w141_step_f32(
-        (this + 0xE8) as u32,
+        (this + DBaseActor::OFFSET_SPEED) as u32,
         speed_target,
         1.0,
         speed_deadband,
@@ -122,8 +126,8 @@ pub unsafe fn fn_80aef130(this: usize) {
     let inside_x = (v[0] >= 0.0 && way_x <= cx) || (v[0] <= 0.0 && cx <= way_x);
     let inside_y = (v[1] >= 0.0 && way_y <= cy) || (v[1] <= 0.0 && cy <= way_y);
     if inside_x && inside_y {
-        let mut next = platform::read_u32(this + 0x670)
-            .wrapping_add(platform::read_u32(this + 0x66C));
+        let mut next = DaEnRailPoly::at(this).waypoint_index()
+            .wrapping_add(DaEnRailPoly::at(this).waypoint_advance());
         if (platform::read_u16(obj + 4) as i32) <= next as i32 {
             // observed: unlike rank 2 there is no `+0x3E0` latch and no
             // `rec + 0xC` test; the `0x80B77790` payload belongs to variant 0.
@@ -134,7 +138,7 @@ pub unsafe fn fn_80aef130(this: usize) {
                 _ => {}
             }
         }
-        platform::write_u32(this + 0x670, next);
+        DaEnRailPoly::at(this).set_waypoint_index(next);
     }
 }
 
@@ -168,8 +172,8 @@ pub unsafe fn fn_80aeea30(this: usize) {
     // read from the original's own slot.
     let leftover = crate::platform::GuestLocal::at_frame_unwritten(0x10, 0u32);
     let leftover_at = leftover.as_ptr() as usize;
-    platform::write_u32(this + 0xE4, platform::read_u32(leftover_at));
-    let word = platform::read_u32(this + 4);
+    DBaseActor::at(this).scale().set_z(f32::from_bits(platform::read_u32(leftover_at)));
+    let word = FBase::at(this).params();
     let low = (word & 0xF) as f32;
     let high = ((word >> 4) & 0xF) as f32;
     let half = read_f32(crate::platform::rel(W136_DAT_80B31244));
@@ -177,8 +181,8 @@ pub unsafe fn fn_80aeea30(this: usize) {
 
     // observed: the conversion is exact for both nibbles, so the stored values
     // are `0.5 * (1.0 + nibble)`.
-    write_f32(this + 0xDC, half * (one + low));
-    write_f32(this + 0xE0, half * (one + high));
+    DBaseActor::at(this).scale().set_x(half * (one + low));
+    DBaseActor::at(this).scale().set_y(half * (one + high));
 }
 
 // --- 126c.2 `0x80AEEFA0` `+0x544` record list rebuild ------------------------
@@ -214,7 +218,7 @@ pub unsafe fn fn_80aeefa0(rec: usize) {
     let mut index: u32 = 0;
 
     while index < call1(0x8023_B8C0, (iterator.as_mut_ptr() as *mut u32) as u32) {
-        let object = platform::read_u32(rec + 4) as usize;
+        let object = DaEnRailPolyRec::at(rec).unk_4() as usize;
         let mut accepted = false;
         if object != 0 {
             let mut functor = crate::platform::GuestLocal::new( W144_FUNCTOR_802F8FF0 as u32);
@@ -297,46 +301,46 @@ pub unsafe fn fn_80aee850() -> usize {
         return 0;
     }
     call1(FN_80094E80, actor as u32);
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x80B6_1E1C));
+    platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(0x80B6_1E1C));
     call1(FN_80069020, (actor + 0x524) as u32);
-    platform::write_u32(actor + 0x540, 0);
+    DaEnRailPoly::at(actor).set_unk_540(0);
     call1(FN_80169CD0, (actor + 0x544) as u32);
     call1(FN_8007F7A0, (actor + 0x584) as u32);
 
     // inferred: the two five-word records are animator/controller bindings.
-    platform::write_u32(actor + 0x694, crate::platform::rel(0x80B6_1A48));
-    platform::write_u32(actor + 0x698, crate::platform::rel(0x80B6_1AB8));
-    platform::write_u32(actor + 0x69C, crate::platform::rel(0x80B5_6E48));
-    platform::write_u32(actor + 0x6A0, crate::platform::rel(0x80B6_1AE8));
-    platform::write_u32(actor + 0x6A4, crate::platform::rel(0x80B6_1B00));
-    platform::write_u32(actor + 0x6A8, actor as u32);
-    platform::write_u32(actor + 0x6AC, 0);
+    DaEnRailPoly::at(actor).set_unk_694(crate::platform::rel(0x80B6_1A48));
+    DaEnRailPoly::at(actor).set_unk_698(crate::platform::rel(0x80B6_1AB8));
+    DaEnRailPoly::at(actor).set_unk_69c(crate::platform::rel(0x80B5_6E48));
+    DaEnRailPoly::at(actor).set_unk_6a0(crate::platform::rel(0x80B6_1AE8));
+    DaEnRailPoly::at(actor).set_unk_6a4(crate::platform::rel(0x80B6_1B00));
+    DaEnRailPoly::at(actor).set_unk_6a8(actor as u32);
+    DaEnRailPoly::at(actor).set_unk_6ac(0);
     call4(
         W95_FN_8015FC90,
         (actor + 0x6B0) as u32,
-        (actor + 0x69C) as u32,
-        (actor + 0x6A0) as u32,
+        (actor + DaEnRailPoly::OFFSET_UNK_69C) as u32,
+        (actor + DaEnRailPoly::OFFSET_UNK_6A0) as u32,
         0x8037_7A04,
     );
 
-    platform::write_u32(actor + 0x698, crate::platform::rel(0x80B6_1A88));
-    platform::write_u32(actor + 0x6D4, crate::platform::rel(0x80B6_1AB8));
-    platform::write_u32(actor + 0x6D8, crate::platform::rel(0x80B5_6E48));
-    platform::write_u32(actor + 0x6DC, crate::platform::rel(0x80B6_1AE8));
-    platform::write_u32(actor + 0x6E0, crate::platform::rel(0x80B6_1B00));
-    platform::write_u32(actor + 0x6E4, actor as u32);
-    platform::write_u32(actor + 0x6E8, 0);
+    DaEnRailPoly::at(actor).set_unk_698(crate::platform::rel(0x80B6_1A88));
+    DaEnRailPoly::at(actor).set_unk_6d4(crate::platform::rel(0x80B6_1AB8));
+    DaEnRailPoly::at(actor).set_unk_6d8(crate::platform::rel(0x80B5_6E48));
+    DaEnRailPoly::at(actor).set_unk_6dc(crate::platform::rel(0x80B6_1AE8));
+    DaEnRailPoly::at(actor).set_unk_6e0(crate::platform::rel(0x80B6_1B00));
+    DaEnRailPoly::at(actor).set_unk_6e4(actor as u32);
+    DaEnRailPoly::at(actor).set_unk_6e8(0);
     call4(
         W95_FN_8015FC90,
         (actor + 0x6EC) as u32,
-        (actor + 0x6D8) as u32,
-        (actor + 0x6DC) as u32,
+        (actor + DaEnRailPoly::OFFSET_UNK_6D8) as u32,
+        (actor + DaEnRailPoly::OFFSET_UNK_6DC) as u32,
         0x8037_7A04,
     );
 
-    platform::write_u32(actor + 0x6D4, crate::platform::rel(0x80B6_1A88));
-    platform::write_u32(actor + 0x710, (actor + 0x698) as u32);
-    platform::write_u32(actor + 0x694, crate::platform::rel(0x80B6_1A08));
+    DaEnRailPoly::at(actor).set_unk_6d4(crate::platform::rel(0x80B6_1A88));
+    DaEnRailPoly::at(actor).set_unk_710((actor + DaEnRailPoly::OFFSET_UNK_698) as u32);
+    DaEnRailPoly::at(actor).set_unk_694(crate::platform::rel(0x80B6_1A08));
     actor
 }
 

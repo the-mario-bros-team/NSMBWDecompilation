@@ -9,6 +9,7 @@ pub use from_stage::*;
 
 /// The functions that came from `src/game/stage.rs`.
 mod from_stage {
+    use crate::game::layouts::{M3dAnmMatClr, M3dBanm};
     use crate::game::stage::*;
 
 
@@ -76,11 +77,13 @@ pub unsafe fn stage_aux_object_destroy(this: usize, size: i32) -> usize {
 /// # Confidence
 /// high - the two vtables and four field writes are literal.
 pub unsafe fn stage_block_element_construct(this: usize) -> usize {
+    let anm = M3dAnmMatClr::at(this);
+    let banm = M3dBanm::at(this);
     write_u32(this, W29_VTABLE_ELEMENT_A as u32);
-    write_u32(this + 4, 0);
-    write_u32(this + 8, 0);
-    platform::call1(BUFFER_OWNER_CTOR, (this + 0x0C) as u32);
-    write_u32(this + 0x28, 0);
+    banm.set_anm_obj(0);
+    banm.set_heap_buffer(0);
+    platform::call1(BUFFER_OWNER_CTOR, banm.allocator_addr());
+    anm.set_children(0);
     write_u32(this, W29_VTABLE_ELEMENT_B as u32);
     this
 }

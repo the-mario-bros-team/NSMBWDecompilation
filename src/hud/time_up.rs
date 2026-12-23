@@ -6,6 +6,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DTimeUp};
+use crate::game::layouts::LytPane;
 
 
 /// Constructs a `dTimeUp_c` object in place.
@@ -37,26 +39,27 @@ use crate::game::bases::*;
 /// medium - the body is explicit; the class attribution is `// inferred:` from
 /// the adjacent `dTimeUp_c` table and vtable family.
 pub unsafe fn fn_80645c80(actor: usize) -> usize {
+    let time_up = DTimeUp::at(actor);
     // observed: Ghidra drops the `this` argument of 0x8006C420.
     abi_call1!(0x8006_C420, actor);
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x807E_31D8));
-    abi_call1!(0x800C_8950, actor + 0x70);
-    platform::write_u32(actor + 0x208, crate::platform::rel(0x807E_3258));
-    platform::write_u32(actor + 0x20C, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + 0x210, crate::platform::rel(0x807E_3288));
-    platform::write_u32(actor + 0x214, crate::platform::rel(0x807E_32A0));
-    platform::write_u32(actor + 0x218, actor as u32);
-    platform::write_u32(actor + 0x21C, 0);
+    platform::write_u32(actor + DTimeUp::OFFSET_VPTR, crate::platform::rel(0x807E_31D8));
+    abi_call1!(0x800C_8950, actor + DTimeUp::OFFSET_LAYOUT);
+    platform::write_u32(time_up.state_mgr_addr() as usize, crate::platform::rel(0x807E_3258));
+    platform::write_u32(actor + DTimeUp::OFFSET_STATE_MGR + 0x4, crate::platform::rel(0x807D_1018));
+    platform::write_u32(actor + DTimeUp::OFFSET_STATE_MGR + 0x8, crate::platform::rel(0x807E_3288));
+    platform::write_u32(actor + DTimeUp::OFFSET_STATE_MGR + 0xC, crate::platform::rel(0x807E_32A0));
+    platform::write_u32(actor + DTimeUp::OFFSET_STATE_MGR + 0x10, actor as u32);
+    platform::write_u32(actor + DTimeUp::OFFSET_STATE_MGR + 0x14, 0);
     // unknown: 0x8015FC90 builds the NW4R interface wrapper.
     abi_call4!(
         0x8015_FC90,
-        actor + 0x220,
-        actor + 0x20C,
-        actor + 0x210,
+        actor + DTimeUp::OFFSET_STATE_MGR + 0x18,
+        actor + DTimeUp::OFFSET_STATE_MGR + 0x4,
+        actor + DTimeUp::OFFSET_STATE_MGR + 0x8,
         crate::platform::rel(0x8082_7C10u32)
     );
-    platform::write_u8(actor + 0x258, 0);
-    platform::write_u32(actor + 0x208, crate::platform::rel(0x807E_3228));
+    time_up.set_unk_258(0);
+    platform::write_u32(time_up.state_mgr_addr() as usize, crate::platform::rel(0x807E_3228));
     actor
 }
 
@@ -92,17 +95,18 @@ pub unsafe fn fn_80645c80(actor: usize) -> usize {
 /// medium - every string, count and store is literal; the layout-call roles are
 /// `// inferred:` from the other loaders in this file.
 pub unsafe fn fn_80645f90(this: usize) -> bool {
+    let time_up = DTimeUp::at(this);
     // unknown: 0x800C8CB0 mounts an archive; the first argument is the layout
     // context, the second the archive name, the third a load-mode word.
-    let loaded = abi_call3!(0x800C_8CB0, this + 0x70, crate::platform::rel(0x807E_31B0u32), 0);
+    let loaded = abi_call3!(0x800C_8CB0, this + DTimeUp::OFFSET_LAYOUT, crate::platform::rel(0x807E_31B0u32), 0);
     if loaded != 0 {
-        let vtable = platform::read_u32(this + 0x78) as usize;
+        let vtable = time_up.layout().sub_vtable() as usize;
         let load_layout = platform::read_u32(vtable + 0x14) as usize;
-        abi_call3!(load_layout, this + 0x70, crate::platform::rel(0x807E_31C8u32), 0);
-        abi_call3!(0x800C_8FB0, this + 0x70, crate::platform::rel(0x807E_3144u32), 3);
-        abi_call4!(0x800C_90F0, this + 0x70, crate::platform::rel(0x807E_315Cu32), crate::platform::rel(0x807C_8428u32), 3);
-        platform::write_u32(this + 0x244, abi_call1!(0x8000_7220, this + 0x70));
-        abi_call4!(0x800C_8EB0, this + 0x70, crate::platform::rel(0x807E_31A0u32), this + 0x248, 4);
+        abi_call3!(load_layout, this + DTimeUp::OFFSET_LAYOUT, crate::platform::rel(0x807E_31C8u32), 0);
+        abi_call3!(0x800C_8FB0, this + DTimeUp::OFFSET_LAYOUT, crate::platform::rel(0x807E_3144u32), 3);
+        abi_call4!(0x800C_90F0, this + DTimeUp::OFFSET_LAYOUT, crate::platform::rel(0x807E_315Cu32), crate::platform::rel(0x807C_8428u32), 3);
+        time_up.set_root_pane(abi_call1!(0x8000_7220, this + DTimeUp::OFFSET_LAYOUT));
+        abi_call4!(0x800C_8EB0, this + DTimeUp::OFFSET_LAYOUT, crate::platform::rel(0x807E_31A0u32), this + 0x248, 4);
     }
     loaded != 0
 }
@@ -207,10 +211,11 @@ pub unsafe fn fn_80646180(screen: usize) {
 /// # Confidence
 /// high - the call order and the bit set are literal.
 pub unsafe fn fn_80646240(this: usize) {
-    abi_call1!(0x800C_9500, this + 0x70);
-    abi_call3!(0x800C_92F0, this + 0x70, 0, 0);
-    let root = platform::read_u32(this + 0x244) as usize;
-    platform::write_u8(root + 0xBB, platform::read_u8(root + 0xBB) & 0xFE | 1);
+    let time_up = DTimeUp::at(this);
+    abi_call1!(0x800C_9500, this + DTimeUp::OFFSET_LAYOUT);
+    abi_call3!(0x800C_92F0, this + DTimeUp::OFFSET_LAYOUT, 0, 0);
+    let root = time_up.root_pane() as usize;
+    LytPane::at(root).set_flags_bb(LytPane::at(root).flags_bb() & 0xFE | 1);
 }
 
 /// Raises the "open animation finished" transition.
@@ -235,8 +240,8 @@ pub unsafe fn fn_80646240(this: usize) {
 /// # Confidence
 /// high - the gate, the slot and the descriptor pointer are literal.
 pub unsafe fn fn_806462a0(this: usize) {
-    if abi_call2!(0x800C_9610, this + 0x70, 0xFFFF_FFFF) == 0 {
-        vmethod1(this + 0x208, 0x18, crate::platform::rel(0x8082_7C90));
+    if abi_call2!(0x800C_9610, this + DTimeUp::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
+        vmethod1(this + DTimeUp::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_7C90));
     }
 }
 
@@ -265,10 +270,11 @@ pub unsafe fn fn_806462a0(this: usize) {
 /// # Confidence
 /// high - the cue id, the animation index and the store are literal.
 pub unsafe fn fn_80646310(this: usize) {
+    let time_up = DTimeUp::at(this);
     // unknown: 0x80195380 plays a sound cue through the owner at 0x8042A488.
     abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x364, 1);
-    abi_call2!(0x800C_9380, this + 0x70, 1);
-    platform::write_u32(this + 0x25C, 0);
+    abi_call2!(0x800C_9380, this + DTimeUp::OFFSET_LAYOUT, 1);
+    time_up.set_unk_25c(0);
 }
 
 /// Raises the time-up display transition once its animation has finished.
@@ -295,9 +301,10 @@ pub unsafe fn fn_80646310(this: usize) {
 /// # Confidence
 /// high - the gate, the byte store and the descriptor pointer are literal.
 pub unsafe fn fn_806463b0(this: usize) {
-    if abi_call2!(0x800C_9610, this + 0x70, 0xFFFF_FFFF) == 0 {
-        platform::write_u8(this + 0x25A, 1);
-        vmethod1(this + 0x208, 0x18, crate::platform::rel(0x8082_7C10));
+    let time_up = DTimeUp::at(this);
+    if abi_call2!(0x800C_9610, this + DTimeUp::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
+        time_up.set_unk_25a(1);
+        vmethod1(this + DTimeUp::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_7C10));
     }
 }
 

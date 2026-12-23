@@ -1,0 +1,63 @@
+{
+  "name": "sScrollAreaRecord_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_0",
+      "evidence": "accessed as i32 in bg.rs"
+    },
+    {
+      "offset": 2,
+      "size": 2,
+      "type": "u16",
+      "name": "tile_index",
+      "evidence": "halfword multiplied by 0x10 into the stage tile table"
+    },
+    {
+      "offset": 4,
+      "size": 2,
+      "type": "u16",
+      "name": "count",
+      "evidence": "halfword compared against the step counter"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "i32",
+      "name": "left_limit",
+      "evidence": "i32 added to the upper limit (calcLookatOffsLimit)"
+    },
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "i32",
+      "name": "right_limit",
+      "evidence": "i32 subtracted from the lower limit"
+    },
+    {
+      "offset": 18,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_12",
+      "evidence": "accessed as u16 in bg.rs"
+    },
+    {
+      "offset": 20,
+      "size": 2,
+      "type": "u16",
+      "name": "upper_pad",
+      "evidence": "u16 added to the upper limit"
+    },
+    {
+      "offset": 22,
+      "size": 2,
+      "type": "u16",
+      "name": "lower_pad",
+      "evidence": "u16 subtracted from the lower limit"
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "name": "daLiftDownOnNormal_c",
+  "base": "dActorState_c",
+  "size": 1576,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 988,
+      "size": 4,
+      "type": "dHeapAllocator_c",
+      "name": "heap_allocator",
+      "note": "constructed by 0x80069020"
+    },
+    {
+      "offset": 1016,
+      "size": 4,
+      "type": "u32",
+      "name": "model_handle",
+      "note": "cleared by the constructor; passed to 0x800C0010 / 0x800C01A0 / 0x800C0210"
+    },
+    {
+      "offset": 1020,
+      "size": 192,
+      "type": "mdl_c[3]",
+      "name": "models",
+      "note": "__construct_array of 3 x 0x40 m3d::mdl_c"
+    },
+    {
+      "offset": 1224,
+      "size": 132,
+      "type": "entry[3]",
+      "name": "anim_entries",
+      "note": "__construct_array of 3 x 0x2C"
+    },
+    {
+      "offset": 1356,
+      "size": 64,
+      "type": "m3d::mdl_c",
+      "name": "model_54c",
+      "note": "constructed by the constructor"
+    },
+    {
+      "offset": 1420,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_58c"
+    },
+    {
+      "offset": 1424,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_590"
+    },
+    {
+      "offset": 1428,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_594"
+    },
+    {
+      "offset": 1460,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5b4"
+    },
+    {
+      "offset": 1492,
+      "size": 4,
+      "type": "u32",
+      "name": "element_list",
+      "note": "list head walked by 0x806C9940; node +4 element, +0xC next"
+    }
+  ]
+}

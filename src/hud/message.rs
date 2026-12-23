@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::stage::*;
+use crate::game::layouts::{DMessageRecordS};
 
 
 // ---------------------------------------------------------------------------
@@ -36,11 +37,12 @@ use crate::game::stage::*;
 /// medium - the two clears and the return are literal; the constructor call is
 /// printed without an argument list, so `record` is inferred as its `r3`.
 pub unsafe fn fn_800cda70(record: usize) -> usize {
+    let mask = DMessageRecordS::at(record);
     // inferred: `FUN_8008f140` is the dDyl slot constructor, translated in this
     // file as `ddyl_slot_construct`; its argument is `record`.
     ddyl_slot_construct(record);
-    write_u32(record + 0x14, 0);
-    write_u32(record + 0x18, 0);
+    mask.set_unk_14(0);
+    mask.set_unk_18(0);
     record
 }
 
@@ -77,8 +79,9 @@ pub unsafe fn fn_800cda70(record: usize) -> usize {
 /// medium - the vtable slot, the `-1` and the size test are literal; the free
 /// call is printed without arguments, so `(record, size)` is inferred.
 pub unsafe fn fn_800cdab0(record: usize, size: i32) -> usize {
+    let mask = DMessageRecordS::at(record);
     if record != 0 {
-        let child = read_u32(record + 0x18) as usize;
+        let child = mask.unk_18() as usize;
         if child != 0 {
             let vtable = read_u32(child + 0x1c) as usize;
             let destroy = crate::platform::guest_fn!(read_u32(vtable + 8) as usize, fn(u32, u32));
@@ -122,17 +125,18 @@ pub unsafe fn fn_800cdab0(record: usize, size: i32) -> usize {
 /// medium - size, align and slots are literal; the allocator's middle argument
 /// is only known as `param_2`.
 pub unsafe fn fn_800cdbf0(record: usize, parent: u32) {
+    let mask = DMessageRecordS::at(record);
     let storage = platform::call3(W71_ALLOC_CHILD, 0x20, parent, 4);
     let mut cell = 0u32;
     if storage != 0 {
         cell = platform::call3(
             W71_MASK_CELL_CTOR,
             storage,
-            read_u32(record + 0x14),
+            mask.unk_14(),
             0,
         );
     }
-    write_u32(record + 0x18, cell);
+    mask.set_unk_18(cell);
 }
 
 // ---------------------------------------------------------------------------

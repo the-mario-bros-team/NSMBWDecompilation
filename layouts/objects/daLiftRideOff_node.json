@@ -1,0 +1,24 @@
+{
+  "name": "daLiftRideOff_node",
+  "fields": [
+    {
+      "offset": 8,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_8"
+    },
+    {
+      "offset": 908,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_38c"
+    },
+    {
+      "offset": 10872,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2a78"
+    }
+  ],
+  "note": "Record reached through a pointer in src/objects/lifts/lift_ride_off.rs."
+}

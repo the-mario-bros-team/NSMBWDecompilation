@@ -1,0 +1,23 @@
+{
+  "name": "daWmItem_c",
+  "base": "dBaseActor_c",
+  "size": 528,
+  "vptr": 96,
+  "fields": [
+    { "offset": 296, "size": 28, "type": "dHeapAllocator_c", "name": "heap_allocator", "note": "constructed by __ct__16dHeapAllocator_cFv at 0x80767264; frame heap for the model resources" },
+    { "offset": 324, "size": 64, "type": "m3d::mdl_c", "name": "model", "note": "constructed by __ct__Q23m3d5mdl_cFv at 0x8076726C" },
+    { "offset": 388, "size": 56, "type": "m3d::anmChr_c", "name": "chr_anim", "note": "constructed by __ct__Q23m3d6fanm_cFv at 0x8076727C, then given the vtable 0x807E3E98" },
+    { "offset": 444, "size": 4, "type": "u32", "name": "model_res", "note": "nw4r::g3d::ResFile of the model archive, from dRes_c::getRes at 0x807675A0" },
+    { "offset": 448, "size": 4, "type": "u32", "name": "anim_res", "note": "nw4r::g3d::ResFile of the animation archive (g3d/model.brres)" },
+    { "offset": 452, "size": 4, "type": "u32", "name": "tex_pat_res", "note": "ResAnmTexPat I_kinoko_switch, item types 0 and 5 only" },
+    { "offset": 456, "size": 44, "type": "m3d::anmTexPat_c", "name": "tex_pat_anim", "note": "constructed inline at 0x80767294..0x807672B8" },
+    { "offset": 500, "size": 12, "type": "mVec3_c", "name": "scale_rate", "note": "per-axis factor applied to the model scale by updateVisiblity (0x80767908..0x8076795C); 1.0 at create" },
+    { "offset": 512, "size": 4, "type": "i32", "name": "anim_id", "note": "clip now playing; update at 0x80767840 compares it with anim_request" },
+    { "offset": 516, "size": 4, "type": "i32", "name": "anim_request", "note": "clip to play next (index into the names at 0x80815DB0)" },
+    { "offset": 520, "size": 1, "type": "bool", "name": "unk_208", "note": "set to 1 at create; execute (0x80767440) and both draws need it" },
+    { "offset": 521, "size": 1, "type": "bool", "name": "unk_209", "note": "0 at create; execute (0x80767440) needs it" },
+    { "offset": 522, "size": 1, "type": "bool", "name": "draw_pending", "note": "execute sets it, a draw (0x807674B0 or 0x80767520) clears it" },
+    { "offset": 523, "size": 1, "type": "bool", "name": "draw_in_front", "note": "0x807674B0 draws when clear, 0x80767520 when set; also fixes the draw depth at 200.0 (0x8076798C)" },
+    { "offset": 524, "size": 4, "type": "i32", "name": "item_type", "note": "low nibble of the spawn parameter (0x807672D4); indexes the resource name tables; 5 is tinted" }
+  ]
+}

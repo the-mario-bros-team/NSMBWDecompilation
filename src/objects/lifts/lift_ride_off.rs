@@ -6,6 +6,10 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
+use crate::game::layouts::{DActor, DBaseActor};
+use crate::game::layouts::{DActorState, DaLiftRideOff};
+use crate::game::layouts::{DaLiftRideOffChain, DaLiftRideOffNode, DaLiftRideOffPanel, DaLiftRideOffRecord, DaLiftRideOffSlot};
 
 
 /// Switches state when a rider joins the chain.
@@ -33,7 +37,7 @@ use crate::game::bases::*;
 pub unsafe fn fn_806d6e90(actor: usize) {
     platform::call1(0x8006_CD40, actor as u32);
     if fn_806d6890(actor) != 0 {
-        vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_D7D0));
+        vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_D7D0));
     }
 }
 
@@ -66,12 +70,12 @@ pub unsafe fn fn_806d6e90(actor: usize) {
 pub unsafe fn fn_806d6f20(actor: usize) {
     platform::call1(0x8006_CD40, actor as u32);
     let count = crate::platform::in_frame(crate::platform::rel(0x806D_6B70u32), || fn_806d6b70(actor));
-    let previous = platform::read_u8(actor + 0xF0A);
+    let previous = DaLiftRideOff::at(actor).previous_count();
     abi_call2!(crate::platform::rel(0x806D_6680), actor, count);
     if (previous as u32) < count {
-        vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_D810));
+        vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_D810));
     }
-    platform::write_u8(actor + 0xF0B, count as u8);
+    DaLiftRideOff::at(actor).set_cached_count(count as u8);
 }
 
 /// Falling-count state: redraws the panel and switches when the count drops.
@@ -102,12 +106,12 @@ pub unsafe fn fn_806d6f20(actor: usize) {
 pub unsafe fn fn_806d6fd0(actor: usize) {
     platform::call1(0x8006_CD40, actor as u32);
     let count = crate::platform::in_frame(crate::platform::rel(0x806D_6B70u32), || fn_806d6b70(actor));
-    let previous = platform::read_u8(actor + 0xF0A);
+    let previous = DaLiftRideOff::at(actor).previous_count();
     abi_call2!(crate::platform::rel(0x806D_6680), actor, count);
     if count <= previous as u32 {
-        vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_D7D0));
+        vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_D7D0));
     }
-    platform::write_u8(actor + 0xF0B, count as u8);
+    DaLiftRideOff::at(actor).set_cached_count(count as u8);
 }
 
 
@@ -155,9 +159,9 @@ pub unsafe fn fn_806d5680(actor: usize) {
         crate::platform::rel(0x807F_B0BCu32),
         crate::platform::rel(0x807F_B0A0u32)
     );
-    platform::write_u32(actor + 0x3F0, resource);
+    DaLiftRideOff::at(actor).set_resource(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + 0x3F0, crate::platform::rel(0x807F_B0BCu32));
+    let model = abi_call2!(0x8023_9E30, actor + DaLiftRideOff::OFFSET_RESOURCE, crate::platform::rel(0x807F_B0BCu32));
     let mut model_slot = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
         0x8016_9D90,
@@ -172,21 +176,21 @@ pub unsafe fn fn_806d5680(actor: usize) {
 
     let mark = abi_call2!(
         0x8023_A0B0,
-        actor + 0x3F0,
+        actor + DaLiftRideOff::OFFSET_RESOURCE,
         platform::read_u32(crate::platform::rel(0x807C_B6A8))
     );
     let mut model_source = crate::platform::GuestLocal::new( [model, model]);
     let mut mark_source = crate::platform::GuestLocal::new( [mark, model]);
     abi_call5!(
         0x8016_50D0,
-        actor + 0x434,
+        actor + DaLiftRideOff::OFFSET_CLIP_BLOCK,
         model_source.as_mut_ptr() as u32,
         mark_source.as_mut_ptr() as u32,
         actor + 0x3D4,
         0
     );
 
-    let number = abi_call2!(0x8023_A200, actor + 0x3F0, crate::platform::rel(0x807F_B0D0u32));
+    let number = abi_call2!(0x8023_A200, actor + DaLiftRideOff::OFFSET_RESOURCE, crate::platform::rel(0x807F_B0D0u32));
     // observed: `local_30 = number`, `local_2c = model`, `local_28 = mark`;
     // the overlapping pointers therefore expose [model, mark] and
     // [number, model, mark].
@@ -194,7 +198,7 @@ pub unsafe fn fn_806d5680(actor: usize) {
     let mut number_record = crate::platform::GuestLocal::new( [number, model, mark]);
     abi_call6!(
         0x8016_6830,
-        actor + 0x46C,
+        actor + DaLiftRideOff::OFFSET_NUMBER_ANIMATION,
         number_source.as_mut_ptr() as u32,
         number_record.as_mut_ptr() as u32,
         actor + 0x3D4,
@@ -204,20 +208,20 @@ pub unsafe fn fn_806d5680(actor: usize) {
     let mut number_slot = crate::platform::GuestLocal::new( [number]);
     abi_call5!(
         0x8016_6BD0,
-        actor + 0x46C,
+        actor + DaLiftRideOff::OFFSET_NUMBER_ANIMATION,
         actor + 0x3F4,
         number_slot.as_mut_ptr() as u32,
         0,
         1
     );
-    vmethod1(actor + 0x3F4, 0x18, (actor + 0x46C) as u32);
+    vmethod1(actor + 0x3F4, 0x18, (actor + DaLiftRideOff::OFFSET_NUMBER_ANIMATION) as u32);
 
-    let warning = abi_call2!(0x8023_A190, actor + 0x3F0, crate::platform::rel(0x807F_B0E0u32));
+    let warning = abi_call2!(0x8023_A190, actor + DaLiftRideOff::OFFSET_RESOURCE, crate::platform::rel(0x807F_B0E0u32));
     let mut warning_binding = crate::platform::GuestLocal::new( [model]);
     let mut warning_source = crate::platform::GuestLocal::new( [warning]);
     abi_call6!(
         0x8016_5C30,
-        actor + 0x498,
+        actor + DaLiftRideOff::OFFSET_WARNING_CLIP,
         warning_binding.as_mut_ptr() as u32,
         warning_source.as_mut_ptr() as u32,
         actor + 0x3D4,
@@ -262,24 +266,24 @@ pub unsafe fn fn_806d5290() -> usize {
         // r3 still holds the new object, which is what the sibling
         // constructors in this file pass.
         abi_call1!(0x8006_6FC0, actor);
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x807F_B0E8));
+        platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(0x807F_B0E8));
         abi_call1!(0x8006_9020, actor + 0x3D4);
-        platform::write_u32(actor + 0x3F0, 0);
+        DaLiftRideOff::at(actor).set_resource(0);
         abi_call1!(0x8016_9CD0, actor + 0x3F4);
-        abi_call1!(0x8016_8D10, actor + 0x434);
-        platform::write_u32(actor + 0x434, crate::platform::rel(0x807E_3E98));
-        platform::write_u32(actor + 0x46C, 0x8032_95D8);
-        platform::write_u32(actor + 0x470, 0);
-        platform::write_u32(actor + 0x474, 0);
+        abi_call1!(0x8016_8D10, actor + DaLiftRideOff::OFFSET_CLIP_BLOCK);
+        DaLiftRideOff::at(actor).set_clip_block(crate::platform::rel(0x807E_3E98));
+        DaLiftRideOff::at(actor).set_number_animation(0x8032_95D8);
+        DaLiftRideOff::at(actor).set_unk_470(0);
+        DaLiftRideOff::at(actor).set_unk_474(0);
         abi_call1!(0x8016_A5E0, actor + 0x478);
-        platform::write_u32(actor + 0x46C, 0x8032_9548);
-        platform::write_u32(actor + 0x494, 0);
-        platform::write_u32(actor + 0x498, 0x8032_95D8);
-        platform::write_u32(actor + 0x49C, 0);
-        platform::write_u32(actor + 0x4A0, 0);
+        DaLiftRideOff::at(actor).set_number_animation(0x8032_9548);
+        DaLiftRideOff::at(actor).set_unk_494(0);
+        DaLiftRideOff::at(actor).set_warning_clip(0x8032_95D8);
+        DaLiftRideOff::at(actor).set_unk_49c(0);
+        DaLiftRideOff::at(actor).set_unk_4a0(0);
         abi_call1!(0x8016_A5E0, actor + 0x4A4);
-        platform::write_u32(actor + 0x498, 0x8032_9518);
-        platform::write_u32(actor + 0x4C0, 0);
+        DaLiftRideOff::at(actor).set_warning_clip(0x8032_9518);
+        DaLiftRideOff::at(actor).set_unk_4c0(0);
         // observed: nine 0x5C-byte records built by the main.dol array helper.
         abi_call5!(
             0x802D_C9A0,
@@ -289,8 +293,8 @@ pub unsafe fn fn_806d5290() -> usize {
             0x5C,
             9
         );
-        platform::write_u32(actor + 0xEF0, crate::platform::rel(0x807F_B1C8));
-        platform::write_u32(actor + 0xEF4, actor as u32);
+        DaLiftRideOff::at(actor).set_unk_ef0(crate::platform::rel(0x807F_B1C8));
+        DaLiftRideOff::at(actor).set_self_pointer(actor as u32);
     }
     actor
 }
@@ -457,7 +461,7 @@ pub unsafe fn fn_806d5450(record: usize, panels: usize) {
 /// high - the two literal stores are explicit.
 pub unsafe fn fn_806d5540(slot: usize) {
     platform::write_u32(slot, 0);
-    platform::write_u8(slot + 4, 0);
+    DaLiftRideOffSlot::at(slot).set_unk_4(0);
 }
 
 /// Ages one ridden slot by one frame.
@@ -482,8 +486,8 @@ pub unsafe fn fn_806d5540(slot: usize) {
 /// # Confidence
 /// high - the guard and the single decrement are literal.
 pub unsafe fn fn_806d5550(slot: usize) {
-    if platform::read_u8(slot + 4) != 0 {
-        platform::write_u8(slot + 4, platform::read_u8(slot + 4) - 1);
+    if DaLiftRideOffSlot::at(slot).unk_4() != 0 {
+        DaLiftRideOffSlot::at(slot).set_unk_4(DaLiftRideOffSlot::at(slot).unk_4() - 1);
     }
 }
 
@@ -511,7 +515,7 @@ pub unsafe fn fn_806d5550(slot: usize) {
 /// high - the two stores are literal.
 pub unsafe fn fn_806d5570(slot: usize, id: u32) {
     platform::write_u32(slot, id);
-    platform::write_u8(slot + 4, 0x1E);
+    DaLiftRideOffSlot::at(slot).set_unk_4(0x1E);
 }
 
 /// Reports whether a ridden slot has expired.
@@ -536,7 +540,7 @@ pub unsafe fn fn_806d5570(slot: usize, id: u32) {
 /// # Confidence
 /// high - the negate-and-shift is the compiler's `byte == 0` test.
 pub unsafe fn fn_806d5580(slot: usize) -> u32 {
-    let counter = platform::read_u8(slot + 4) as u32;
+    let counter = DaLiftRideOffSlot::at(slot).unk_4() as u32;
     // observed: `-(uint)b >> 31`, i.e. the sign bit of `-b`.
     (0u32.wrapping_sub(counter)) >> 31
 }
@@ -567,14 +571,14 @@ pub unsafe fn fn_806d5580(slot: usize) -> u32 {
 /// this file; the float arguments are single precision.
 pub unsafe fn fn_806d58b0(actor: usize) {
     let mut position = crate::platform::GuestLocal::new( [
-        platform::read_f32(actor + 0xAC),
-        platform::read_f32(actor + 0xB0),
-        platform::read_f32(actor + 0xB4),
+        DBaseActor::at(actor).pos().x(),
+        DBaseActor::at(actor).pos().y(),
+        DBaseActor::at(actor).pos().z(),
     ]);
     let mut angles = crate::platform::GuestLocal::new( [
-        platform::read_u16(actor + 0x100),
-        platform::read_u16(actor + 0x102),
-        platform::read_u16(actor + 0x104),
+        DBaseActor::at(actor).angle().x() as u16,
+        DBaseActor::at(actor).angle().y() as u16,
+        DBaseActor::at(actor).angle().z() as u16,
     ]);
 
     abi_call3!(
@@ -588,14 +592,14 @@ pub unsafe fn fn_806d58b0(actor: usize) {
         position[0],
         position[1],
         position[2],
-        (actor + 0x7C) as u32,
+        (actor + DBaseActor::OFFSET_MATRIX) as u32,
     );
 
     // observed: only the third angle halfword is copied to the local.
     let mut angle_z = crate::platform::GuestLocal::new( [angles[2]]);
-    abi_call2!(0x8016_EEF0, actor + 0x7C, angle_z.as_mut_ptr() as u32);
-    abi_call2!(0x8016_A170, actor + 0x3F4, actor + 0x7C);
-    abi_call2!(0x8016_A150, actor + 0x3F4, actor + 0xDC);
+    abi_call2!(0x8016_EEF0, actor + DBaseActor::OFFSET_MATRIX, angle_z.as_mut_ptr() as u32);
+    abi_call2!(0x8016_A170, actor + 0x3F4, actor + DBaseActor::OFFSET_MATRIX);
+    abi_call2!(0x8016_A150, actor + 0x3F4, actor + DBaseActor::OFFSET_SCALE);
     abi_call2!(0x8016_A1A0, actor + 0x3F4, 0);
 }
 
@@ -637,13 +641,13 @@ pub unsafe fn fn_806d5810(first: f32, second: f32, actor: usize, index: usize, b
     let mut animation = crate::platform::GuestLocal::new( [0u32; 4]);
     animation[0] = abi_call2!(
         0x8023_A0B0,
-        actor + 0x3F0,
+        actor + DaLiftRideOff::OFFSET_RESOURCE,
         platform::read_u32(crate::platform::rel(0x807C_B6A8) + index * 4)
     );
     // observed: only element 0 of the 16-byte stack block is written.
     abi_call4!(
         0x8016_51F0,
-        actor + 0x434,
+        actor + DaLiftRideOff::OFFSET_CLIP_BLOCK,
         actor + 0x3F4,
         animation.as_mut_ptr() as u32,
         blend
@@ -652,9 +656,9 @@ pub unsafe fn fn_806d5810(first: f32, second: f32, actor: usize, index: usize, b
         0x8016_9F80,
         first,
         (actor + 0x3F4) as u32,
-        (actor + 0x434) as u32,
+        (actor + DaLiftRideOff::OFFSET_CLIP_BLOCK) as u32,
     );
-    call_f32_u32(0x8016_80E0, second, (actor + 0x434) as u32);
+    call_f32_u32(0x8016_80E0, second, (actor + DaLiftRideOff::OFFSET_CLIP_BLOCK) as u32);
 }
 
 /// Clears all sixteen digit records.
@@ -761,7 +765,7 @@ pub unsafe fn fn_806d5c60(actor: usize, index: u8) {
 
     let sound = platform::read_u32(0x8042_9D60);
     let mut position = crate::platform::GuestLocal::new( [0u32; 2]);
-    abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + 0xAC);
+    abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
     abi_call4!(0x8019_8C30, sound, 0x2AA, position.as_ptr() as u32, 0);
 }
 
@@ -856,7 +860,7 @@ pub unsafe fn fn_806d5da0(actor: usize, id: u32) -> u32 {
         let mut slot = actor + 0x7B4;
         loop {
             if fn_806d5580(slot) != 0 && id == platform::read_u32(slot) {
-                platform::write_u8(slot + 4, 0x1E);
+                DaLiftRideOffSlot::at(slot as usize).set_unk_4(0x1E);
                 return 1;
             }
             slot += 8;
@@ -975,8 +979,8 @@ pub unsafe fn fn_806d5f20(actor: usize) {
     let mut record = actor + 0xBB4;
     loop {
         let unit = platform::read_f32(crate::platform::rel(0x807C_B688));
-        platform::write_u8(record + 0x4A, platform::read_u8(0x8042_9D28));
-        platform::write_u8(record + 0x45, 3);
+        platform::write_u8(record + DaLiftRideOffRecord::OFFSET_UNK_4A, platform::read_u8(0x8042_9D28));
+        platform::write_u8(record + DaLiftRideOffRecord::OFFSET_UNK_45, 3);
         call_f32x4_u32x2(
             0x800D_B530,
             unit,
@@ -986,10 +990,10 @@ pub unsafe fn fn_806d5f20(actor: usize) {
             record as u32,
             actor as u32,
         );
-        platform::write_u8(record + 0x47, 10);
-        platform::write_u32(record + 0x3C, 4);
+        platform::write_u8(record + DaLiftRideOffRecord::OFFSET_UNK_47, 10);
+        DaLiftRideOffRecord::at(record as usize).set_unk_3c(f32::from_bits(4));
         record += 0x5C;
-        if record >= actor + 0xEF0 {
+        if record >= actor + DaLiftRideOff::OFFSET_UNK_EF0 {
             break;
         }
     }
@@ -1021,7 +1025,7 @@ pub unsafe fn fn_806d61c0(actor: usize) {
     loop {
         abi_call1!(0x800D_AE80, record);
         record += 0x5C;
-        if record >= actor + 0xEF0 {
+        if record >= actor + DaLiftRideOff::OFFSET_UNK_EF0 {
             break;
         }
     }
@@ -1054,7 +1058,7 @@ pub unsafe fn fn_806d6210(actor: usize) {
     loop {
         vmethod0(record, 0xC);
         record += 0x5C;
-        if record >= actor + 0xEF0 {
+        if record >= actor + DaLiftRideOff::OFFSET_UNK_EF0 {
             break;
         }
     }
@@ -1086,7 +1090,7 @@ pub unsafe fn fn_806d6270(actor: usize) {
     loop {
         abi_call1!(0x800D_AED0, record);
         record += 0x5C;
-        if record >= actor + 0xEF0 {
+        if record >= actor + DaLiftRideOff::OFFSET_UNK_EF0 {
             break;
         }
     }
@@ -1115,8 +1119,8 @@ pub unsafe fn fn_806d6270(actor: usize) {
 /// # Confidence
 /// high - the four comparisons and the two bound constants are literal.
 pub unsafe fn fn_806d64d0(actor: usize) -> bool {
-    let x = platform::read_f32(actor + 0xAC);
-    let y = platform::read_f32(actor + 0xB0);
+    let x = DBaseActor::at(actor).pos().x();
+    let y = DBaseActor::at(actor).pos().y();
     if x < platform::read_f32(crate::platform::rel(0x807C_B6FC)) {
         return true;
     }
@@ -1154,11 +1158,11 @@ pub unsafe fn fn_806d64d0(actor: usize) -> bool {
 /// medium - the flags and both slots are literal; the first indirect call is
 /// printed without arguments and r3 is assumed to still hold `actor`.
 pub unsafe fn fn_806d6610(actor: usize) {
-    if platform::read_u8(actor + 0xF04) != 0 {
+    if DaLiftRideOff::at(actor).model_redraw_flag() != 0 {
         vmethod0(actor + 0x3F4, 0x1C);
     }
-    if platform::read_u8(actor + 0xF05) != 0 {
-        vmethod0(actor + 0x498, 0x14);
+    if DaLiftRideOff::at(actor).warning_flag() != 0 {
+        vmethod0(actor + DaLiftRideOff::OFFSET_WARNING_CLIP, 0x14);
     }
 }
 
@@ -1187,7 +1191,7 @@ pub unsafe fn fn_806d6610(actor: usize) {
 pub unsafe fn fn_806d6890(actor: usize) -> u32 {
     let mut record = actor + 0xBB4;
     loop {
-        let mut node = platform::read_u32(record + 0x10) as usize;
+        let mut node = DaLiftRideOffRecord::at(record as usize).unk_10() as usize;
         while node != 0 {
             if platform::read_u32(node + 4) != 0 {
                 return 1;
@@ -1195,7 +1199,7 @@ pub unsafe fn fn_806d6890(actor: usize) -> u32 {
             node = platform::read_u32(node + 0xC) as usize;
         }
         record += 0x5C;
-        if record >= actor + 0xEF0 {
+        if record >= actor + DaLiftRideOff::OFFSET_UNK_EF0 {
             break;
         }
     }
@@ -1277,7 +1281,7 @@ pub unsafe fn fn_806d6d50(actor: usize) -> u32 {
     // `bl`s did, so their guest callees see the same stack.
     platform::in_frame(crate::platform::rel(0x806D_6610u32), || fn_806d6610(actor));
     abi_call1!(crate::platform::rel(0x806D_62C0), actor);
-    vmethod0(actor + 0x394, 0x10);
+    vmethod0(actor + DActorState::OFFSET_STATE_MGR, 0x10);
 
     if !platform::in_frame(crate::platform::rel(0x806D_64D0u32), || fn_806d64d0(actor)) {
         abi_call1!(crate::platform::rel(0x806D_6530), actor);
@@ -1350,14 +1354,14 @@ pub unsafe fn fn_806d6e00(actor: usize) -> u32 {
 pub unsafe fn fn_806d6b70(actor: usize) -> u32 {
     let mut weight = crate::platform::GuestLocal::new( [0u32; 2]);
     let mut ids = crate::platform::GuestLocal::new( [0u8; 512]);
-    let end = actor + 0xEF0;
+    let end = actor + DaLiftRideOff::OFFSET_UNK_EF0;
     let mut record = actor + 0xBB4;
     // The id count travels in `r7` (`mr r7,r3` after each call); the weight
     // word at `r1+8` is written only by the callee.
     let mut count = 0u32;
 
     loop {
-        let mut node = platform::read_u32(record + 0x10) as usize;
+        let mut node = DaLiftRideOffRecord::at(record as usize).unk_10() as usize;
         while node != 0 {
             count = abi_call5!(
                 crate::platform::rel(0x806D_6950),
@@ -1407,9 +1411,9 @@ pub unsafe fn fn_806d6b70(actor: usize) -> u32 {
 pub unsafe fn fn_806d7050(actor: usize, free: i32) -> usize {
     if actor != 0 {
         abi_call4!(0x802D_CA98, actor + 0xBB4, crate::platform::rel(0x8069_48F0u32), 0x5C, 9);
-        abi_call2!(0x8016_5E70, actor + 0x498, 0xFFFF_FFFF);
-        abi_call2!(0x8016_6A70, actor + 0x46C, 0xFFFF_FFFF);
-        abi_call2!(0x8016_8D80, actor + 0x434, 0);
+        abi_call2!(0x8016_5E70, actor + DaLiftRideOff::OFFSET_WARNING_CLIP, 0xFFFF_FFFF);
+        abi_call2!(0x8016_6A70, actor + DaLiftRideOff::OFFSET_NUMBER_ANIMATION, 0xFFFF_FFFF);
+        abi_call2!(0x8016_8D80, actor + DaLiftRideOff::OFFSET_CLIP_BLOCK, 0);
         abi_call2!(0x8016_9D20, actor + 0x3F4, 0xFFFF_FFFF);
         abi_call2!(0x8006_9060, actor + 0x3D4, 0xFFFF_FFFF);
         abi_call2!(0x8006_71B0, actor, 0);
@@ -1484,19 +1488,19 @@ pub unsafe fn fn_806d73f0(actor: usize, free: i32) -> usize {
 pub unsafe fn fn_806d5970(actor: usize) {
     let mut record = actor + 0x4C4;
     while record < actor + 0x784 {
-        platform::write_f32(record + 0x3C, platform::read_f32(crate::platform::rel(0x807C_B6C0)));
-        platform::write_f32(record + 0x40, platform::read_f32(crate::platform::rel(0x807C_B6C4)));
-        platform::write_f32(record + 0x44, platform::read_f32(crate::platform::rel(0x807C_B6C8)));
-        platform::write_f32(record + 0x48, platform::read_f32(crate::platform::rel(0x807C_B6CC)));
-        platform::write_f32(record + 0x4C, platform::read_f32(crate::platform::rel(0x807C_B6D0)));
-        platform::write_f32(record + 0x50, platform::read_f32(crate::platform::rel(0x807C_B6D4)));
-        platform::write_u16(record + 0x54, 0x80);
-        platform::write_u16(record + 0x56, 0x300);
-        platform::write_u16(record + 0x26, 0x40);
-        platform::write_u16(record + 0x1C, 0x20);
-        platform::write_u16(record + 0x1E, 2);
-        platform::write_u16(record + 0x22, 8);
-        platform::write_u16(record + 0x24, 0x80);
+        DaLiftRideOffRecord::at(record as usize).set_unk_3c(platform::read_f32(crate::platform::rel(0x807C_B6C0)));
+        DaLiftRideOffRecord::at(record as usize).set_unk_40(platform::read_f32(crate::platform::rel(0x807C_B6C4)));
+        DaLiftRideOffRecord::at(record as usize).set_unk_44(platform::read_f32(crate::platform::rel(0x807C_B6C8)));
+        DaLiftRideOffRecord::at(record as usize).set_unk_48(platform::read_f32(crate::platform::rel(0x807C_B6CC)));
+        DaLiftRideOffRecord::at(record as usize).set_unk_4c(platform::read_f32(crate::platform::rel(0x807C_B6D0)));
+        DaLiftRideOffRecord::at(record as usize).set_unk_50(platform::read_f32(crate::platform::rel(0x807C_B6D4)));
+        DaLiftRideOffRecord::at(record as usize).set_unk_54(0x80);
+        DaLiftRideOffRecord::at(record as usize).set_unk_56(0x300);
+        DaLiftRideOffRecord::at(record as usize).set_unk_26(0x40);
+        DaLiftRideOffRecord::at(record as usize).set_unk_1c(0x20);
+        DaLiftRideOffRecord::at(record as usize).set_unk_1e(2);
+        DaLiftRideOffRecord::at(record as usize).set_unk_22(8);
+        DaLiftRideOffRecord::at(record as usize).set_unk_24(0x80);
         abi_call1!(0x8008_8DD0, record);
         record += 0x58;
     }
@@ -1532,19 +1536,19 @@ pub unsafe fn fn_806d5970(actor: usize) {
 pub unsafe fn fn_806d5a90(actor: usize) {
     let mut record = actor + 0x4C4;
     while record < actor + 0x784 {
-        platform::write_f32(record + 0x3C, platform::read_f32(crate::platform::rel(0x807C_B6C0)));
-        platform::write_f32(record + 0x40, platform::read_f32(crate::platform::rel(0x807C_B6C4)));
-        platform::write_f32(record + 0x44, platform::read_f32(crate::platform::rel(0x807C_B6C8)));
-        platform::write_f32(record + 0x48, platform::read_f32(crate::platform::rel(0x807C_B6CC)));
-        platform::write_f32(record + 0x4C, platform::read_f32(crate::platform::rel(0x807C_B6D0)));
-        platform::write_f32(record + 0x50, platform::read_f32(crate::platform::rel(0x807C_B6D4)));
-        platform::write_u16(record + 0x54, 0x80);
-        platform::write_u16(record + 0x56, 0x300);
-        platform::write_u16(record + 0x26, 0x40);
-        platform::write_u16(record + 0x1C, 0x20);
-        platform::write_u16(record + 0x1E, 2);
-        platform::write_u16(record + 0x22, 8);
-        platform::write_u16(record + 0x24, 0x80);
+        DaLiftRideOffRecord::at(record as usize).set_unk_3c(platform::read_f32(crate::platform::rel(0x807C_B6C0)));
+        DaLiftRideOffRecord::at(record as usize).set_unk_40(platform::read_f32(crate::platform::rel(0x807C_B6C4)));
+        DaLiftRideOffRecord::at(record as usize).set_unk_44(platform::read_f32(crate::platform::rel(0x807C_B6C8)));
+        DaLiftRideOffRecord::at(record as usize).set_unk_48(platform::read_f32(crate::platform::rel(0x807C_B6CC)));
+        DaLiftRideOffRecord::at(record as usize).set_unk_4c(platform::read_f32(crate::platform::rel(0x807C_B6D0)));
+        DaLiftRideOffRecord::at(record as usize).set_unk_50(platform::read_f32(crate::platform::rel(0x807C_B6D4)));
+        DaLiftRideOffRecord::at(record as usize).set_unk_54(0x80);
+        DaLiftRideOffRecord::at(record as usize).set_unk_56(0x300);
+        DaLiftRideOffRecord::at(record as usize).set_unk_26(0x40);
+        DaLiftRideOffRecord::at(record as usize).set_unk_1c(0x20);
+        DaLiftRideOffRecord::at(record as usize).set_unk_1e(2);
+        DaLiftRideOffRecord::at(record as usize).set_unk_22(8);
+        DaLiftRideOffRecord::at(record as usize).set_unk_24(0x80);
         abi_call1!(0x8008_8E80, record);
         record += 0x58;
     }
@@ -1574,18 +1578,15 @@ pub unsafe fn fn_806d5a90(actor: usize) {
 /// high - straight-line arithmetic with one sin call; the `fctiwz` truncation
 /// is written as an `as i32` cast.
 pub unsafe fn fn_806d65a0(this: usize) {
-    let phase = platform::read_u16(this + 0xF02).wrapping_add(0x200);
-    platform::write_u16(this + 0xF02, phase);
+    let phase = DaLiftRideOff::at(this).tilt_phase().wrapping_add(0x200);
+    DaLiftRideOff::at(this).set_tilt_phase(phase);
 
     let sine = f32_of_f32(
         0x8023_7BD0,
         phase as f32 * platform::read_f32(crate::platform::rel(0x807C_B704)),
     );
     // observed: `fmuls` by 128.0, `fctiwz`, then `lwz` of the low word.
-    platform::write_u16(
-        this + 0x104,
-        (sine * platform::read_f32(crate::platform::rel(0x807C_B6BC))) as i32 as u16,
-    );
+    DBaseActor::at(this).angle().set_z(((sine * platform::read_f32(crate::platform::rel(0x807C_B6BC))) as i32 as u16) as i16);
 }
 
 /// Oscillates the base height around `+0xEF8` with amplitude `2.0`.
@@ -1612,16 +1613,16 @@ pub unsafe fn fn_806d65a0(this: usize) {
 /// # Confidence
 /// high - the same oscillator as [`fn_80704050`] on the next slot pair.
 pub unsafe fn fn_806d6530(this: usize) {
-    let phase = platform::read_u16(this + 0xF00).wrapping_sub(0x100);
-    platform::write_u16(this + 0xF00, phase);
+    let phase = DaLiftRideOff::at(this).bob_phase().wrapping_sub(0x100);
+    DaLiftRideOff::at(this).set_bob_phase(phase);
 
     let sine = f32_of_f32(
         0x8023_7BD0,
         phase as f32 * platform::read_f32(crate::platform::rel(0x807C_B704)),
     );
     platform::write_f32(
-        this + 0xB0,
-        platform::read_f32(this + 0xEF8) + platform::read_f32(crate::platform::rel(0x807C_B6B8)) * sine,
+        this + DBaseActor::OFFSET_POS + 4,
+        DaLiftRideOff::at(this).base_height() + platform::read_f32(crate::platform::rel(0x807C_B6B8)) * sine,
     );
 }
 
@@ -1702,7 +1703,7 @@ pub unsafe fn fn_806d6680(this: usize, index: u32) {
         platform::write_u8(crate::platform::rel(0x8082_D854), 1);
     }
 
-    let previous = platform::read_u8(this + 0xF0B) as u32;
+    let previous = DaLiftRideOff::at(this).cached_count() as u32;
     if index != previous {
         if index < 5 {
             crate::platform::in_frame(crate::platform::rel(0x806D_5810u32), || fn_806d5810(
@@ -1721,12 +1722,12 @@ pub unsafe fn fn_806d6680(this: usize, index: u32) {
                 1,
             ));
         }
-        platform::write_u8(this + 0xF04, 1);
+        DaLiftRideOff::at(this).set_model_redraw_flag(1);
         if index < 5 {
             // unknown: 0x8006_A4B0 copies the three-float position at +0xAC
             // into the stack sample consumed by the sound call.
             let mut position = crate::platform::GuestLocal::new( [0u8; 12]);
-            abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, this + 0xAC);
+            abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, this + DBaseActor::OFFSET_POS);
             abi_call4!(
                 0x8019_8C30,
                 platform::read_u32(0x8042_9D60),
@@ -1739,7 +1740,7 @@ pub unsafe fn fn_806d6680(this: usize, index: u32) {
 
     if index >= 5 {
         let mut position = crate::platform::GuestLocal::new( [0u8; 12]);
-        abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, this + 0xAC);
+        abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, this + DBaseActor::OFFSET_POS);
         abi_call5!(
             0x8019_9390,
             platform::read_u32(0x8042_9D60),
@@ -1753,28 +1754,28 @@ pub unsafe fn fn_806d6680(this: usize, index: u32) {
     // observed: `mr r3,r31` / `bc 4,1` keeps the count when it is <= 5, else
     // `li r3,5`; the 2^52 magic at 0x807C_B708 converts it to f32.
     let clamped = if index > 5 { 5 } else { index };
-    call_f32_u32x2(0x8016_6EF0, clamped as f32, (this + 0x46C) as u32, 0);
+    call_f32_u32x2(0x8016_6EF0, clamped as f32, (this + DaLiftRideOff::OFFSET_NUMBER_ANIMATION) as u32, 0);
 
     if index >= 5 {
         if previous < 5 {
             // observed: the `warning` string at 0x807F_B0E0 is looked up in the
             // +0x3F0 block and the resulting clip handle is bound to +0x498.
-            let warning = abi_call2!(0x8023_A190, this + 0x3F0, crate::platform::rel(0x807F_B0E0u32));
+            let warning = abi_call2!(0x8023_A190, this + DaLiftRideOff::OFFSET_RESOURCE, crate::platform::rel(0x807F_B0E0u32));
             let mut warning_slot = crate::platform::GuestLocal::new( [warning; 1]);
             abi_call5!(
                 0x8016_5FD0,
-                this + 0x498,
+                this + DaLiftRideOff::OFFSET_WARNING_CLIP,
                 this + 0x3F4,
                 warning_slot.as_mut_ptr() as u32,
                 0,
                 0
             );
-            vmethod1(this + 0x3F4, 0x18, (this + 0x498) as u32);
-            platform::write_u8(this + 0xF05, 1);
+            vmethod1(this + 0x3F4, 0x18, (this + DaLiftRideOff::OFFSET_WARNING_CLIP) as u32);
+            DaLiftRideOff::at(this).set_warning_flag(1);
         }
     } else if previous >= 5 {
-        abi_call2!(0x8016_6110, this + 0x498, 0);
-        platform::write_u8(this + 0xF05, 0);
+        abi_call2!(0x8016_6110, this + DaLiftRideOff::OFFSET_WARNING_CLIP, 0);
+        DaLiftRideOff::at(this).set_warning_flag(0);
     }
 }
 
@@ -1832,7 +1833,7 @@ pub unsafe fn fn_806d6950(
     }
 
     let mut chain = 0usize;
-    let kind = platform::read_u16(node + 8);
+    let kind = DaLiftRideOffNode::at(node).unk_8();
     if kind == 0x19B {
         let id = platform::read_u32(node);
         if fn_806d68e0(id as usize, ids as usize, count) == 0 {
@@ -1858,7 +1859,7 @@ pub unsafe fn fn_806d6950(
     }
 
     if chain == 0 {
-        let state = platform::read_u8(node + 0x38C);
+        let state = DaLiftRideOffNode::at(node).unk_38c();
         if state == 1 {
             // observed: vtable at +0x60, slot +0x6C returns a byte pointer
             // whose first byte is the rider count (accepted below 4).
@@ -1876,7 +1877,7 @@ pub unsafe fn fn_806d6950(
                     }
                     let child = abi_call1!(
                         0x8016_2D00,
-                        platform::read_u32(node + 0x2A78)
+                        DaLiftRideOffNode::at(node).unk_2a78()
                     ) as usize;
                     count = crate::platform::in_frame(crate::platform::rel(0x806D_6950u32), || fn_806d6950(root, child, weight, ids, count + 1));
                 }
@@ -1888,7 +1889,7 @@ pub unsafe fn fn_806d6950(
             }
         }
     } else {
-        let mut item = platform::read_u32(chain + 0xC) as usize;
+        let mut item = DaLiftRideOffChain::at(chain as usize).unk_c() as usize;
         while item != 0 {
             count = crate::platform::in_frame(crate::platform::rel(0x806D_6950u32), || fn_806d6950(
                 root,
@@ -1948,8 +1949,8 @@ pub unsafe fn fn_806d5fb0(actor: usize) {
     let mut sample = crate::platform::GuestLocal::new( [0f32; 3]);
 
     // observed: the frame slots `+0x48..+0x50` hold the negated actor origin.
-    let offset_x = -platform::read_f32(actor + 0xAC);
-    let offset_y = platform::read_f32(crate::platform::rel(0x807C_B6EC)) - platform::read_f32(actor + 0xB0);
+    let offset_x = -DBaseActor::at(actor).pos().x();
+    let offset_y = platform::read_f32(crate::platform::rel(0x807C_B6EC)) - DBaseActor::at(actor).pos().y();
 
     abi_call3!(0x8016_8180, actor + 0x3F4, 1, transform.as_mut_ptr());
     abi_call2!(0x8016_F130, transform.as_mut_ptr(), sample.as_mut_ptr());
@@ -2028,7 +2029,7 @@ pub unsafe fn fn_806d5fb0(actor: usize) {
 /// so the band test is `dx < threshold`.
 pub unsafe fn fn_806d62c0(this: usize) {
     let mut slot = this + 0xF06;
-    while slot < this + 0xF0A {
+    while slot < this + DaLiftRideOff::OFFSET_PREVIOUS_COUNT {
         let value = platform::read_u8(slot);
         if value != 0 {
             platform::write_u8(slot, value - 1);
@@ -2041,11 +2042,11 @@ pub unsafe fn fn_806d62c0(this: usize) {
     let step = platform::read_f32(crate::platform::rel(0x807C_B6F8));
 
     let mut record = this + 0xBB4;
-    while record < this + 0xEF0 {
-        let mut node = platform::read_u32(record + 0x10) as usize;
+    while record < this + DaLiftRideOff::OFFSET_UNK_EF0 {
+        let mut node = DaLiftRideOffRecord::at(record as usize).unk_10() as usize;
         while node != 0 {
             let actor = platform::read_u32(node + 4) as usize;
-            let class = platform::read_u8(actor + 0x38C);
+            let class = DActor::at(actor).kind();
             let mut target = 0usize;
             if class == 1 || class == 2 {
                 let id = actor_method0(actor, 0x6C) as usize;
@@ -2054,7 +2055,7 @@ pub unsafe fn fn_806d62c0(this: usize) {
                 }
             }
             if target != 0 {
-                let dx = platform::read_f32(target + 0xAC) - platform::read_f32(this + 0xAC);
+                let dx = DBaseActor::at(target).pos().x() - DBaseActor::at(this).pos().x();
                 let mut band = 0usize;
                 let mut threshold = base;
                 loop {
@@ -2071,7 +2072,7 @@ pub unsafe fn fn_806d62c0(this: usize) {
                 if band == 7 {
                     counts[7] += 1;
                 }
-                if platform::read_u8(target + 0x38C) == 1 {
+                if DActor::at(target).kind() == 1 {
                     let id = actor_method0(target, 0x6C) as usize;
                     // observed: `extsb` then an unsigned compare, so only the
                     // bytes `0..4` reach the body.
@@ -2095,7 +2096,7 @@ pub unsafe fn fn_806d62c0(this: usize) {
     let mut panel = this + 0x4C4;
     let mut index = 0usize;
     while index < 8 {
-        platform::write_u8(panel + 0x3A, counts[index]);
+        DaLiftRideOffPanel::at(panel as usize).set_unk_3a(counts[index]);
         panel += 0x58;
         index += 1;
     }
@@ -2125,59 +2126,9 @@ pub unsafe fn fn_806d62c0(this: usize) {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x18`.
-///
-/// # Original
-/// - Ghidra: `FUN_806d7510` at `0x806D7510` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/806d7510_FUN_806d7510.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0x18` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0x18` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
-/// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_806d7510(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
-
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x24`.
-///
-/// # Original
-/// - Ghidra: `FUN_806d7540` at `0x806D7540` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/806d7540_FUN_806d7540.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0x24` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0x24` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
-/// body; the callee is the shipped `0x802DCBFC` dispatcher.
 
 /// Forwards both register arguments to the interface embedded at
 /// `interface + 0x24`.

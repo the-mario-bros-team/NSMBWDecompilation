@@ -1,0 +1,17 @@
+{
+  "name": "daEnBossWendy_c",
+  "base": "dEnTorideKokoopa_c",
+  "size": null,
+  "vptr": 96,
+  "fields": [
+    {"offset":1704,"size":4,"type":"u32","name":"unk_6a8"},
+    {"offset":1708,"size":null,"type":"object","name":"tex_pat_anim","note":"passed to m3d::anmTexPat_c::setAnm, m3d::anmTexPat_c::setRate"},
+    {"offset":1872,"size":4,"type":"u32","name":"unk_750"},
+    {"offset":1888,"size":4,"type":"u32","name":"unk_760"},
+    {"offset":1940,"size":4,"type":"u32","name":"unk_794"},
+    {"offset":3692,"size":4,"type":"u32","name":"unk_e6c"},
+    {"offset":3700,"size":null,"type":"object","name":"model_callback","note":"fn_80c4a940 passes it to m3d::mdl_c::setCallback together with the model."},
+    {"offset":3704,"size":4,"type":"u32","name":"self_ptr","note":"fn_80c4a870 (classInit) stores this into it."},
+    {"offset":3708,"size":4,"type":"u32","name":"effect","note":"passed to EGG::Effect::__ct"}
+  ]
+}

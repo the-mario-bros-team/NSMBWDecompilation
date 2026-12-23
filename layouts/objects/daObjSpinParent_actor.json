@@ -1,0 +1,12 @@
+{
+  "name": "daObjSpinParent_actor",
+  "fields": [
+    {
+      "offset": 9504,
+      "size": 2,
+      "type": "i16",
+      "name": "unk_2520"
+    }
+  ],
+  "note": "Record reached through a pointer in src/objects/obj_spin_parent.rs."
+}

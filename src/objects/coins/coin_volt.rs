@@ -6,6 +6,10 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::DBase;
+use crate::game::layouts::{DActor, DBaseActor};
+use crate::game::layouts::{DaEnCoinVolt, FBase};
+use crate::game::layouts::{DaEnCoinVoltCurrent, DaEnCoinVoltTarget};
 
 
 /// Re-scans for a class-`0x23C` match and, if one exists, re-applies its
@@ -72,47 +76,47 @@ pub unsafe fn fn_80a45100() -> usize {
     let actor = call1(EN59_FN_801628C0, 0xAE8) as usize;
     if actor != 0 {
         call1(EN59_FN_80094E80, actor as u32);
-        platform::write_u32(actor + 0x60, EN59_VT_80301EA8);
+        platform::write_u32(actor + DBase::OFFSET_VPTR, EN59_VT_80301EA8);
         call1(EN59_FN_8007F7A0, (actor + 0x534) as u32);
-        platform::write_u32(actor + 0x60, crate::platform::rel(EN59_VT_80B3A828));
+        platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(EN59_VT_80B3A828));
         call1(EN59_FN_800145B0, (actor + 0x698) as u32);
-        platform::write_u32(actor + 0x60, EN59_VT_80302D78);
+        platform::write_u32(actor + DBase::OFFSET_VPTR, EN59_VT_80302D78);
         call1(EN59_FN_80069020, (actor + 0x74C) as u32);
-        platform::write_u32(actor + 0x768, 0);
+        DaEnCoinVolt::at(actor).set_unk_768(0);
         call1(EN59_FN_80169CD0, (actor + 0x76C) as u32);
         call1(EN59_FN_80169CD0, (actor + 0x7AC) as u32);
         call1(EN59_FN_80169CD0, (actor + 0x7EC) as u32);
-        call1(EN59_FN_80168D10, (actor + 0x82C) as u32);
-        platform::write_u32(actor + 0x82C, crate::platform::rel(EN59_VT_80B330E0));
-        call1(EN59_FN_80168D10, (actor + 0x864) as u32);
-        platform::write_u32(actor + 0x864, crate::platform::rel(EN59_VT_80B330E0));
-        platform::write_u32(actor + 0x89C, EN59_VT_803295D8);
-        platform::write_u32(actor + 0x8A0, 0);
-        platform::write_u32(actor + 0x8A4, 0);
+        call1(EN59_FN_80168D10, (actor + DaEnCoinVolt::OFFSET_UNK_82C) as u32);
+        DaEnCoinVolt::at(actor).set_unk_82c(crate::platform::rel(EN59_VT_80B330E0));
+        call1(EN59_FN_80168D10, (actor + DaEnCoinVolt::OFFSET_UNK_864) as u32);
+        DaEnCoinVolt::at(actor).set_unk_864(crate::platform::rel(EN59_VT_80B330E0));
+        DaEnCoinVolt::at(actor).set_unk_89c(EN59_VT_803295D8);
+        DaEnCoinVolt::at(actor).set_unk_8a0(0);
+        DaEnCoinVolt::at(actor).set_unk_8a4(0);
         call1(EN59_FN_8016A5E0, (actor + 0x8A8) as u32);
-        platform::write_u32(actor + 0x89C, EN59_VT_80329578);
-        platform::write_u32(actor + 0x8C4, 0);
-        platform::write_u32(actor + 0x60, crate::platform::rel(EN59_VT_80B3EED4));
+        DaEnCoinVolt::at(actor).set_unk_89c(EN59_VT_80329578);
+        DaEnCoinVolt::at(actor).set_unk_8c4(0);
+        platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(EN59_VT_80B3EED4));
         call1(EN59_FN_80069020, (actor + 0x8D0) as u32);
-        platform::write_u32(actor + 0x8EC, 0);
+        DaEnCoinVolt::at(actor).set_unk_8ec(0);
         call1(EN59_FN_80169CD0, (actor + 0x8F0) as u32);
         call1(EN59_FN_80169CD0, (actor + 0x930) as u32);
         call1(EN59_FN_80169CD0, (actor + 0x970) as u32);
-        call1(EN59_FN_80168D10, (actor + 0x9B0) as u32);
-        platform::write_u32(actor + 0x9B0, crate::platform::rel(EN59_VT_80B330E0));
-        call1(EN59_FN_80168D10, (actor + 0x9E8) as u32);
-        platform::write_u32(actor + 0x9E8, crate::platform::rel(EN59_VT_80B330E0));
-        platform::write_u32(actor + 0xA20, EN59_VT_803295D8);
-        platform::write_u32(actor + 0xA24, 0);
-        platform::write_u32(actor + 0xA28, 0);
+        call1(EN59_FN_80168D10, (actor + DaEnCoinVolt::OFFSET_UNK_9B0) as u32);
+        DaEnCoinVolt::at(actor).set_unk_9b0(crate::platform::rel(EN59_VT_80B330E0));
+        call1(EN59_FN_80168D10, (actor + DaEnCoinVolt::OFFSET_UNK_9E8) as u32);
+        DaEnCoinVolt::at(actor).set_unk_9e8(crate::platform::rel(EN59_VT_80B330E0));
+        DaEnCoinVolt::at(actor).set_unk_a20(EN59_VT_803295D8);
+        DaEnCoinVolt::at(actor).set_unk_a24(0);
+        DaEnCoinVolt::at(actor).set_unk_a28(0);
         call1(EN59_FN_8016A5E0, (actor + 0xA2C) as u32);
-        platform::write_u32(actor + 0xA20, EN59_VT_80329578);
-        platform::write_u32(actor + 0xA48, 0);
-        platform::write_u32(actor + 0xA4C, 0);
-        platform::write_u32(actor + 0xA50, 0);
-        platform::write_u32(actor + 0x60, crate::platform::rel(EN59_VT_80B41444));
-        platform::write_u32(actor + 0xAC4, 0);
-        platform::write_u32(actor + 0xAC8, 0);
+        DaEnCoinVolt::at(actor).set_unk_a20(EN59_VT_80329578);
+        DaEnCoinVolt::at(actor).set_unk_a48(0);
+        DaEnCoinVolt::at(actor).set_unk_a4c(0);
+        DaEnCoinVolt::at(actor).set_unk_a50(0);
+        platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(EN59_VT_80B41444));
+        DaEnCoinVolt::at(actor).set_unk_ac4(0);
+        DaEnCoinVolt::at(actor).set_unk_ac8(0);
     }
     actor
 }
@@ -158,15 +162,15 @@ pub unsafe fn fn_80a45100() -> usize {
 /// spawn-word fields and the two state descriptors are named from their use,
 /// not from symbols.
 pub unsafe fn fn_80a45280(this: usize) -> u32 {
-    write_f32(this + 0x6E8, read_f32(this + 0xAC));
-    write_f32(this + 0x6EC, read_f32(this + 0xB0));
-    platform::write_u32(this + 0x6F0, platform::read_u32(this + 0xB4));
+    DaEnCoinVolt::at(this).set_unk_6e8(DBaseActor::at(this).pos().x());
+    DaEnCoinVolt::at(this).set_unk_6ec(DBaseActor::at(this).pos().y());
+    DaEnCoinVolt::at(this).set_unk_6f0(DBaseActor::at(this).pos().z());
 
     let grid = call4(
         EN59_FN_80077810,
         platform::read_u32(EN59_DAT_80429DD0),
-        (read_f32(this + 0xAC) as i32 as u32) & 0xFFFF,
-        ((-read_f32(this + 0xB0)) as i32 as u32) & 0xFFFF,
+        (DBaseActor::at(this).pos().x() as i32 as u32) & 0xFFFF,
+        ((-DBaseActor::at(this).pos().y()) as i32 as u32) & 0xFFFF,
         platform::read_u8(EN59_DAT_80429D28) as u32,
     );
     if grid != 0 {
@@ -177,38 +181,38 @@ pub unsafe fn fn_80a45280(this: usize) -> u32 {
         return 2;
     }
 
-    let word = platform::read_u32(this + 4);
+    let word = FBase::at(this).params();
     let lane = word & 0xF;
     let above = (word >> 8) & 1;
     let lift = (word >> 4) & 7;
-    let y = read_f32(this + 0xB0) - read_f32(crate::platform::rel(EN59_DAT_80B2C780));
-    write_f32(this + 0xAC, read_f32(this + 0xAC) + read_f32(crate::platform::rel(EN59_DAT_80B2C780)));
-    write_f32(this + 0xB0, y);
-    platform::write_u32(this + 0x710, 0);
-    platform::write_u32(this + 0xAD0, lane);
-    write_f32(this + 0xAD8, lift as f32);
-    platform::write_u8(this + 0xADC, (word >> 0x1C) as u8);
-    platform::write_u32(this + 0xACC, 0);
+    let y = DBaseActor::at(this).pos().y() - read_f32(crate::platform::rel(EN59_DAT_80B2C780));
+    write_f32(this + DBaseActor::OFFSET_POS, DBaseActor::at(this).pos().x() + read_f32(crate::platform::rel(EN59_DAT_80B2C780)));
+    DBaseActor::at(this).pos().set_y(y);
+    DaEnCoinVolt::at(this).set_unk_710(0);
+    DaEnCoinVolt::at(this).set_unk_ad0((lane) as i32);
+    DaEnCoinVolt::at(this).set_unk_ad8(lift as f32);
+    DaEnCoinVolt::at(this).set_unk_adc((word >> 0x1C) as u8);
+    DaEnCoinVolt::at(this).set_unk_acc(0);
     if platform::read_u8(EN59_DAT_80429D28) == 0 {
-        write_f32(this + 0xB4, read_f32(crate::platform::rel(EN59_DAT_80B2C788)));
+        DBaseActor::at(this).pos().set_z(read_f32(crate::platform::rel(EN59_DAT_80B2C788)));
     } else {
-        write_f32(this + 0xB4, read_f32(crate::platform::rel(EN59_DAT_80B2C784)));
+        DBaseActor::at(this).pos().set_z(read_f32(crate::platform::rel(EN59_DAT_80B2C784)));
     }
     if above != 0 {
-        write_f32(this + 0xB4, read_f32(crate::platform::rel(EN59_DAT_80B2C784)));
-        write_f32(this + 0x6F0, read_f32(crate::platform::rel(EN59_DAT_80B2C784)));
+        DBaseActor::at(this).pos().set_z(read_f32(crate::platform::rel(EN59_DAT_80B2C784)));
+        DaEnCoinVolt::at(this).set_unk_6f0(read_f32(crate::platform::rel(EN59_DAT_80B2C784)));
     }
     if lane < 2 {
-        platform::write_u32(this + 0xAD4, platform::read_u32(this + 0xAC));
+        DaEnCoinVolt::at(this).set_unk_ad4(DBaseActor::at(this).pos().x());
     } else {
-        platform::write_u32(this + 0xAD4, platform::read_u32(this + 0xB0));
+        DaEnCoinVolt::at(this).set_unk_ad4(DBaseActor::at(this).pos().y());
     }
 
-    platform::write_u8(this + 0x36D, 0);
-    let previous = platform::read_u32(this + 0xAC4) as usize;
-    write_f32(this + 0xDC, read_f32(crate::platform::rel(EN59_DAT_80B2C78C)));
-    write_f32(this + 0xE0, read_f32(crate::platform::rel(EN59_DAT_80B2C78C)));
-    write_f32(this + 0xE4, read_f32(crate::platform::rel(EN59_DAT_80B2C78C)));
+    DActor::at(this).set_unk_36d(0);
+    let previous = DaEnCoinVolt::at(this).unk_ac4() as usize;
+    DBaseActor::at(this).scale().set_x(read_f32(crate::platform::rel(EN59_DAT_80B2C78C)));
+    DBaseActor::at(this).scale().set_y(read_f32(crate::platform::rel(EN59_DAT_80B2C78C)));
+    DBaseActor::at(this).scale().set_z(read_f32(crate::platform::rel(EN59_DAT_80B2C78C)));
     let current = platform::read_u32(EN59_DAT_80429DD0) as usize;
     if current != previous {
         if previous != 0 {
@@ -219,7 +223,7 @@ pub unsafe fn fn_80a45280(this: usize) -> u32 {
             call3(
                 EN59_FN_80161800,
                 base,
-                (this + 0xAC4) as u32,
+                (this + DaEnCoinVolt::OFFSET_UNK_AC4) as u32,
                 addend as u32,
             );
         }
@@ -229,20 +233,20 @@ pub unsafe fn fn_80a45280(this: usize) -> u32 {
             call3(
                 EN59_FN_80161750,
                 base,
-                (this + 0xAC4) as u32,
+                (this + DaEnCoinVolt::OFFSET_UNK_AC4) as u32,
                 addend as u32,
             );
         }
     }
 
-    let handle = call2(EN59_FN_80078520, platform::read_u32(this + 0xAC4), 0);
+    let handle = call2(EN59_FN_80078520, DaEnCoinVolt::at(this).unk_ac4(), 0);
     call2(EN59_FN_80014820, handle, (this + 0x698) as u32);
-    platform::write_u16(this + 0x6A0, 0x1E);
+    DaEnCoinVolt::at(this).set_unk_6a0(0x1E);
     call4_f64x3(
         EN59_FN_800146B0,
-        read_f32(this + 0x6E8) as f64,
-        -(read_f32(this + 0x6EC) as f64),
-        read_f32(this + 0xB4) as f64,
+        DaEnCoinVolt::at(this).unk_6e8() as f64,
+        -(DaEnCoinVolt::at(this).unk_6ec() as f64),
+        DBaseActor::at(this).pos().z() as f64,
         (this + 0x698) as u32,
     );
     let mode = if above == 0 {
@@ -252,20 +256,20 @@ pub unsafe fn fn_80a45280(this: usize) -> u32 {
     };
     let _ = crate::platform::in_frame(0x8002_7310, || crate::ui::hud::fn_80027310(this, mode));
 
-    platform::write_u32(this + 0x6D0, 0);
-    platform::write_u32(this + 0x6D4, crate::platform::rel(EN59_FN_80A3F360) as u32);
-    platform::write_u32(this + 0x6D8, 0);
-    platform::write_u32(this + 0x574, 0);
-    platform::write_u32(this + 0x578, crate::platform::rel(EN59_FN_80A3F360) as u32);
-    platform::write_u32(this + 0x57C, 0);
-    platform::write_u32(this + 800, platform::read_u32(crate::platform::rel(EN59_DAT_80B2C790)));
-    write_f32(this + 0x324, read_f32(crate::platform::rel(EN59_DAT_80B2C780)));
-    platform::write_u32(this + 0x318, platform::read_u32(crate::platform::rel(EN59_DAT_80B2C794)));
-    platform::write_u32(this + 0x31C, platform::read_u32(crate::platform::rel(EN59_DAT_80B2C794)));
+    DaEnCoinVolt::at(this).set_unk_6d0(0);
+    DaEnCoinVolt::at(this).set_unk_6d4(crate::platform::rel(EN59_FN_80A3F360) as u32);
+    DaEnCoinVolt::at(this).set_unk_6d8(0);
+    DaEnCoinVolt::at(this).set_unk_574(0);
+    DaEnCoinVolt::at(this).set_unk_578(crate::platform::rel(EN59_FN_80A3F360) as u32);
+    DaEnCoinVolt::at(this).set_unk_57c(0);
+    DActor::at(this).visible_offset().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(EN59_DAT_80B2C790))));
+    DActor::at(this).visible_offset().set_y(read_f32(crate::platform::rel(EN59_DAT_80B2C780)));
+    DActor::at(this).visible_size().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(EN59_DAT_80B2C794))));
+    DActor::at(this).visible_size().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(EN59_DAT_80B2C794))));
 
     let found = crate::platform::in_frame(crate::platform::rel(0x80A4_5650u32), || fn_80a45650(this));
     let set_state =
-        platform::read_u32(platform::read_u32(this + 0x60) as usize + 0xD4) as usize;
+        platform::read_u32(platform::read_u32(this + DBase::OFFSET_VPTR) as usize + 0xD4) as usize;
     if found == 0 {
         call2(set_state, this as u32, crate::platform::rel(EN59_STATE_80B70CA8));
     } else {
@@ -306,7 +310,7 @@ pub unsafe fn fn_80a45650(this: usize) -> usize {
         if current == 0 {
             return 0;
         }
-        if platform::read_u8(this + 0xADC) == platform::read_u8(current as usize + 0x438) {
+        if DaEnCoinVolt::at(this).unk_adc() == DaEnCoinVoltCurrent::at(current as usize).unk_438() {
             return current as usize;
         }
     }
@@ -333,7 +337,7 @@ pub unsafe fn fn_80a45650(this: usize) -> usize {
 /// # Confidence
 /// high - a single literal load/store.
 pub unsafe fn fn_80a456b0(this: usize, source: usize) {
-    platform::write_u32(this + 0xACC, platform::read_u32(source));
+    DaEnCoinVolt::at(this).set_unk_acc(platform::read_u32(source));
 }
 
 /// Re-applies the lane offset selected by `+0xAD0` using the selected
@@ -360,15 +364,15 @@ pub unsafe fn fn_80a456b0(this: usize, source: usize) {
 /// medium - all four branches and both field reads are literal; the axes are
 /// inferred from the four-way pattern.
 pub unsafe fn fn_80a456c0(this: usize) {
-    let target = call1(EN59_FN_80162D00, platform::read_u32(this + 0xACC)) as usize;
+    let target = call1(EN59_FN_80162D00, DaEnCoinVolt::at(this).unk_acc()) as usize;
     if target != 0 {
-        let lane = platform::read_i32(this + 0xAD0);
-        let delta = read_f32(target + 0x434) * read_f32(this + 0xAD8);
+        let lane = DaEnCoinVolt::at(this).unk_ad0();
+        let delta = DaEnCoinVoltTarget::at(target).unk_434() * DaEnCoinVolt::at(this).unk_ad8();
         match lane {
-            0 => write_f32(this + 0xAC, read_f32(this + 0xAD4) + delta),
-            1 => write_f32(this + 0xAC, read_f32(this + 0xAD4) - delta),
-            2 => write_f32(this + 0xB0, read_f32(this + 0xAD4) + delta),
-            _ => write_f32(this + 0xB0, read_f32(this + 0xAD4) - delta),
+            0 => write_f32(this + DBaseActor::OFFSET_POS, DaEnCoinVolt::at(this).unk_ad4() + delta),
+            1 => write_f32(this + DBaseActor::OFFSET_POS, DaEnCoinVolt::at(this).unk_ad4() - delta),
+            2 => write_f32(this + DBaseActor::OFFSET_POS + 4, DaEnCoinVolt::at(this).unk_ad4() + delta),
+            _ => write_f32(this + DBaseActor::OFFSET_POS + 4, DaEnCoinVolt::at(this).unk_ad4() - delta),
         }
     }
 }

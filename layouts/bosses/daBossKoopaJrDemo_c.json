@@ -1,0 +1,32 @@
+{
+  "name": "daBossKoopaJrDemo_c",
+  "base": "dActorState_c",
+  "size": 1168,
+  "vptr": 96,
+  "fields": [
+    {"offset":96,"size":4,"type":"vptr","name":"vtable"},
+    {"offset":976,"size":4,"type":"u32","name":"unk_3d0"},
+    {"offset":984,"size":4,"type":"u32","name":"base_id","note":"passed to fManager_c::searchBaseByID"},
+    {"offset":992,"size":4,"type":"u32","name":"unk_3e0"},
+    {"offset":996,"size":4,"type":"f32","name":"unk_3e4"},
+    {"offset":1000,"size":4,"type":"f32","name":"unk_3e8"},
+    {"offset":1004,"size":4,"type":"f32","name":"unk_3ec"},
+    {"offset":1032,"size":4,"type":"u32","name":"unk_408"},
+    {"offset":1048,"size":4,"type":"u32","name":"unk_418"},
+    {"offset":1052,"size":4,"type":"f32","name":"unk_41c"},
+    {"offset":1056,"size":4,"type":"u32","name":"unk_420"},
+    {"offset":1060,"size":4,"type":"u32","name":"unk_424"},
+    {"offset":1084,"size":null,"type":"object","name":"disp","note":"passed to Util::dDisp_c::__ct"},
+    {"offset":1096,"size":null,"type":"object","name":"unk_448"},
+    {"offset":1100,"size":null,"type":"object","name":"unk_44c"},
+    {"offset":1104,"size":null,"type":"object","name":"unk_450"},
+    {"offset":1108,"size":4,"type":"f32","name":"unk_454"},
+    {"offset":1120,"size":4,"type":"f32","name":"unk_460"},
+    {"offset":1124,"size":null,"type":"object","name":"unk_464"},
+    {"offset":1136,"size":4,"type":"u32","name":"unk_470"},
+    {"offset":1140,"size":4,"type":"f32","name":"unk_474"},
+    {"offset":1148,"size":4,"type":"f32","name":"unk_47c"},
+    {"offset":1152,"size":4,"type":"f32","name":"unk_480"},
+    {"offset":1156,"size":4,"type":"f32","name":"unk_484"}
+  ]
+}

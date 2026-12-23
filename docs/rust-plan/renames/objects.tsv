@@ -1,0 +1,854 @@
+address	new_name	evidence
+0x80020910	common_call_back_f_enemy	symbol map: common_callBackF_enemy__15daEnBlockMain_cFP8dActor_cP8dActor_c
+0x80020aa0	common_call_back_h	symbol map: common_callBackH__15daEnBlockMain_cFP8dActor_cP8dActor_c
+0x80020bf0	call_back_f	symbol map: callBackF__15daEnBlockMain_cFP8dActor_cP8dActor_c
+0x80020e70	call_back_h	symbol map: callBackH__15daEnBlockMain_cFP8dActor_cP8dActor_c
+0x80020ea0	nomal_call_back_h	symbol map: nomal_callBackH__15daEnBlockMain_cFP8dActor_cP8dActor_c
+0x80020ed0	side_block_moveset	symbol map: side_block_moveset__15daEnBlockMain_cFP15daEnBlockMain_cP8dActor_cUc
+0x80020f40	shell_call_back_w	symbol map: shell_callBackW__15daEnBlockMain_cFP8dActor_cP8dActor_cUc
+0x80021100	enemy_only_call_back_w	symbol map: enemy_only_callBackW__15daEnBlockMain_cFP8dActor_cP8dActor_cUc
+0x800212c0	obj_bg_hit_check	symbol map: ObjBgHitCheck__15daEnBlockMain_cFv
+0x800214f0	obj_bg_pon_check	symbol map: ObjBg_PonCheck__15daEnBlockMain_cFv
+0x80021600	obj_bg_pon_check_jump	symbol map: ObjBg_PonCheck_jump__15daEnBlockMain_cFv
+0x80021740	hop_coin_bgcheck_set	symbol map: HopCoinBgcheckSet__15daEnBlockMain_cFv
+0x80021780	hop_coin_bgcheck	symbol map: HopCoinBgcheck__15daEnBlockMain_cFv
+0x800217f0	jumpdai_set	symbol map: jumpdai_set__15daEnBlockMain_cFv
+0x80021a20	item_ivy_set	symbol map: item_ivy_set__15daEnBlockMain_cFUcUc
+0x80021ab0	is_yossy_color	symbol map: isYossyColor__15daEnBlockMain_cFUs
+0x80021b30	yossy_color_search	symbol map: yossy_color_search__15daEnBlockMain_cFv
+0x80021bd0	yossy_set	symbol map: yossy_set__15daEnBlockMain_cFUl
+0x80021c80	multi_yossy_set	symbol map: multi_yossy_set__15daEnBlockMain_cFUl
+0x80021ea0	eggitem_set	symbol map: eggitem_set__15daEnBlockMain_cFUl
+0x80021f50	multi_eggitem_set	symbol map: multi_eggitem_set__15daEnBlockMain_cFUl
+0x80022180	player_bigmario_check	symbol map: player_bigmario_check__15daEnBlockMain_cFSc
+0x800221e0	player_item_set	symbol map: daEnBlockMain_c::player_item_set
+0x80022370	propeller_kinoko_check	symbol map: propeller_kinoko_check__15daEnBlockMain_cFiSc
+0x80022390	playernumber_set	symbol map: playernumber_set__15daEnBlockMain_cFv
+0x800223c0	yoshi_egg_create_check	symbol map: YoshiEggCreateCheck__15daEnBlockMain_cFi
+0x80022490	item_sound_set	symbol map: item_sound_set__15daEnBlockMain_cFR7mVec3_ciScUcUc
+0x800238c0	_dt	symbol map: __dt__30sFStateID_c<15daEnBlockMain_c>Fv
+0x80023920	_dt	symbol map: __dt__37sFStateVirtualID_c<15daEnBlockMain_c>Fv
+0x80023a60	super_id	symbol map: superID__37sFStateVirtualID_c<15daEnBlockMain_c>CFv
+0x80023b40	is_same_name	symbol map: isSameName__30sFStateID_c<15daEnBlockMain_c>CFPCc
+0x80023c00	execute_state	symbol map: executeState__30sFStateID_c<15daEnBlockMain_c>CFR15daEnBlockMain_c
+0x80023c30	finalize_state	symbol map: finalizeState__30sFStateID_c<15daEnBlockMain_c>CFR15daEnBlockMain_c
+0x800275f0	sand_effect_set	symbol map: sand_effect_set__14daEnCoinMain_cFv
+0x80027a70	foot_bg_in_check	symbol map: FootBgInCheck__14daEnCoinMain_cFv
+0x80027d00	bg_insert_death_set	symbol map: bg_insert_death_set__14daEnCoinMain_cFv
+0x80036930	nice_search	symbol map: nice_search__18daEnObjCoinBlock_cFv
+0x800369d0	get_info_save	symbol map: getInfoSave__18daEnObjCoinBlock_cFv
+0x80036a70	coin_collision_check	symbol map: coin_collisionCheck__18daEnObjCoinBlock_cFv
+0x80036ab0	block_collision_check	symbol map: block_collisionCheck__18daEnObjCoinBlock_cFv
+0x80036c90	coin_objbg_set	symbol map: coin_objbg_set__18daEnObjCoinBlock_cFUlUc
+0x80036d40	block_objbg_set	symbol map: block_objbg_set__18daEnObjCoinBlock_cFUlUc
+0x80036e20	swich_on_check	symbol map: swich_on_check__18daEnObjCoinBlock_cFv
+0x80037060	rail_serch_id	symbol map: rail_serchID__18daEnObjCoinBlock_cFv
+0x80037110	objpol_serch_id	symbol map: objpol_serchID__18daEnObjCoinBlock_cFv
+0x80037190	watermove_serch_id	symbol map: watermove_serchID__18daEnObjCoinBlock_cFv
+0x80037220	spinlift_serch_id	symbol map: spinlift_serchID__18daEnObjCoinBlock_cFv
+0x800372b0	spinlift_child_serch_id	symbol map: spinlift_child_serchID__18daEnObjCoinBlock_cFv
+0x80037360	execute_state_serch_rail_id	symbol map: executeState_SerchRailID__18daEnObjCoinBlock_cFv
+0x80037400	execute_state_serch_obj_pol_id	symbol map: executeState_SerchObjPolID__18daEnObjCoinBlock_cFv
+0x800374a0	execute_state_serch_water_move_id	symbol map: executeState_SerchWaterMoveID__18daEnObjCoinBlock_cFv
+0x80037540	execute_state_serch_spin_lift_id	symbol map: executeState_SerchSpinLiftID__18daEnObjCoinBlock_cFv
+0x800375e0	execute_state_serch_spin_lift_child_id	symbol map: executeState_SerchSpinLiftChildID__18daEnObjCoinBlock_cFv
+0x80037690	execute_state_coin_wait	symbol map: executeState_CoinWait__18daEnObjCoinBlock_cFv
+0x80037700	execute_state_block_wait	symbol map: executeState_BlockWait__18daEnObjCoinBlock_cFv
+0x80037d20	state_id_destroy	symbol map: __dt__33sFStateID_c<18daEnObjCoinBlock_c>Fv
+0x80037e40	state_id_execute_state	symbol map: executeState__33sFStateID_c<18daEnObjCoinBlock_c>CFR18daEnObjCoinBlock_c
+0x80037e70	state_id_finalize_state	symbol map: finalizeState__33sFStateID_c<18daEnObjCoinBlock_c>CFR18daEnObjCoinBlock_c
+0x80040de0	cull_check	symbol map: cullCheck__17daFireBall_Base_cFv
+0x80040e70	set_bc	symbol map: setBc__17daFireBall_Base_cFv
+0x80040ec0	kill	symbol map: kill__17daFireBall_Base_cFv
+0x80040f70	light_proc	symbol map: lightProc__17daFireBall_Base_cFv
+0x800410f0	begin_yogan_splash	symbol map: beginYoganSplash__17daFireBall_Base_cFf
+0x800418c0	state_virtual_id_destroy	symbol map: __dt__39sFStateVirtualID_c<17daFireBall_Base_c>Fv
+0x80041a00	state_virtual_id_super_id	symbol map: superID__39sFStateVirtualID_c<17daFireBall_Base_c>CFv
+0x80041ae0	state_id_is_same_name	symbol map: isSameName__32sFStateID_c<17daFireBall_Base_c>CFPCc
+0x80041ba0	state_id_execute_state	symbol map: executeState__32sFStateID_c<17daFireBall_Base_c>CFR17daFireBall_Base_c
+0x80041bd0	state_id_finalize_state	symbol map: finalizeState__32sFStateID_c<17daFireBall_Base_c>CFR17daFireBall_Base_c
+0x80042480	call_back_f	symbol map: callBackF__17daIceAshibaBase_cFP8dActor_cP8dActor_c
+0x80042650	create_mdl	symbol map: createMdl__17daIceAshibaBase_cFPCc
+0x80043430	state_id_destroy	symbol map: __dt__33sFStateID_c<18daLiftDownOnBase_c>Fv
+0x80043490	state_virtual_id_destroy	symbol map: __dt__40sFStateVirtualID_c<18daLiftDownOnBase_c>Fv
+0x800435d0	state_virtual_id_super_id	symbol map: superID__40sFStateVirtualID_c<18daLiftDownOnBase_c>CFv
+0x800436b0	state_id_is_same_name	symbol map: isSameName__33sFStateID_c<18daLiftDownOnBase_c>CFPCc
+0x80043770	state_id_execute_state	symbol map: executeState__33sFStateID_c<18daLiftDownOnBase_c>CFR18daLiftDownOnBase_c
+0x800437a0	state_id_finalize_state	symbol map: finalizeState__33sFStateID_c<18daLiftDownOnBase_c>CFR18daLiftDownOnBase_c
+0x800437d0	ride_lift_init_set	symbol map: RideLiftInitSet__12daLiftMain_cFR7mVec3_cRf
+0x80043cd0	buffer_entry_cansel_check	symbol map: BufferEntryCanselCheck__19daLiftRemoconMain_cCFUc
+0x80043da0	player_no_ride_entry	symbol map: PlayerNoRideEntry__19daLiftRemoconMain_cFUc
+0x80043e60	player_no_ride_sort	symbol map: PlayerNoRideSort__19daLiftRemoconMain_cFi
+0x80043eb0	player_no_ride_delete	symbol map: PlayerNoRideDelete__19daLiftRemoconMain_cFUc
+0x800440c0	player_no_ride_check	symbol map: PlayerNoRideCheck__19daLiftRemoconMain_cFUc
+0x800441e0	player_ride_check	symbol map: PlayerRideCheck__19daLiftRemoconMain_cFRSc
+0x80044390	destroy	symbol map: __dt__19daLiftRemoconMain_cFv
+0x80044460	create_mdl	symbol map: createMdl__12daMovePipe_cFv
+0x80044550	make_line_data	symbol map: make_line_data__12daMovePipe_cFv
+0x800448a0	destroy	symbol map: __dt__12daMovePipe_cFv
+0x80044e50	state_id_destroy	symbol map: __dt__27sFStateID_c<12daNetEnemy_c>Fv
+0x80044eb0	state_virtual_id_destroy	symbol map: __dt__34sFStateVirtualID_c<12daNetEnemy_c>Fv
+0x80044ff0	state_virtual_id_super_id	symbol map: superID__34sFStateVirtualID_c<12daNetEnemy_c>CFv
+0x800450d0	state_id_is_same_name	symbol map: isSameName__27sFStateID_c<12daNetEnemy_c>CFPCc
+0x80045190	state_id_execute_state	symbol map: executeState__27sFStateID_c<12daNetEnemy_c>CFR12daNetEnemy_c
+0x800451c0	state_id_finalize_state	symbol map: finalizeState__27sFStateID_c<12daNetEnemy_c>CFR12daNetEnemy_c
+0x80045710	create_mdl	symbol map: createMdl__15daObjPipeBase_cFf
+0x800459f0	calc_scale	symbol map: calc_scale__15daObjPipeBase_cFv
+0x80045b10	execute	symbol map: execute__15daObjPipeBase_cFv
+0x80045d00	calc_down_length	symbol map: calcDownLength__15daObjPipeBase_cFf
+0x800620f0	rot_block_init	symbol map: rot_block_init__12daRotBlock_cFff
+0x80062f00	create	symbol map: create__13daSinkDokan_cFv
+0x800630b0	create_mdl	symbol map: createMdl__13daSinkDokan_cFv
+0x80063200	execute	symbol map: execute__13daSinkDokan_cFv
+0x80063270	draw	symbol map: draw__13daSinkDokan_cFv
+0x800636e0	set_dokan_unit	symbol map: setDokanUnit__13daSinkDokan_cFv
+0x80063f80	init	symbol map: init__16daZoomPipeBase_cFUi
+0x80064030	execute	symbol map: execute__16daZoomPipeBase_cFv
+0x800bca40	calc	symbol map: calc__15dKinokoliftDr_cFfUs
+0x800bd7a0	toge_hline_texset	symbol map: toge_hline_texset__18daLiftAllHitDraw_cFiiff
+0x800bd970	hline_texset	symbol map: hline_texset__18daLiftAllHitDraw_cFiiff
+0x800be000	texset	symbol map: texset__18daLiftAllHitDraw_cFv
+0x800be340	init	symbol map: init__18daLiftAllHitDraw_cFv
+0x800be390	move	symbol map: move__18daLiftAllHitDraw_cFR7mVec3_c
+0x800bfd80	draw	symbol map: draw__18dLiftAllhitDraw2_cFv
+0x800bfe90	calc_boyon	symbol map: calc_boyon__13dLiftAppear_cFv
+0x800c0310	modelset	symbol map: modelset__23daLiftNormalModelDraw_cFv
+0x800c0440	repeat_set	symbol map: repeat_set__23daLiftNormalModelDraw_cFv
+0x800c0540	center_pos_set	symbol map: center_pos_set__23daLiftNormalModelDraw_cFv
+0x800c0570	side_pos_set	symbol map: side_pos_set__23daLiftNormalModelDraw_cFR7mVec3_cis
+0x800c07b0	draw	symbol map: draw__23daLiftNormalModelDraw_cFv
+0x800cd770	destroy	symbol map: __dt__10dMdActor_cFv
+0x8010f600	execute	symbol map: execute__11dAcCursor_cFv
+0x8010f7a0	set_lyt	symbol map: setLyt__11dAcCursor_cFQ211dAcCursor_c5Lyt_e
+0x8010f980	draw	symbol map: draw__13daEnEatCoin_cFv
+0x8010fb50	model_set	symbol map: model_set__13daEnEatCoin_cFv
+0x8010fe20	state_virtual_id_destroy	symbol map: __dt__35sFStateVirtualID_c<13daEnEatCoin_c>Fv
+0x8010ff70	state_virtual_id_super_id	symbol map: superID__35sFStateVirtualID_c<13daEnEatCoin_c>CFv
+0x80110050	state_id_is_same_name	symbol map: isSameName__28sFStateID_c<13daEnEatCoin_c>CFPCc
+0x80110110	state_id_execute_state	symbol map: executeState__28sFStateID_c<13daEnEatCoin_c>CFR13daEnEatCoin_c
+0x80110140	state_id_finalize_state	symbol map: finalizeState__28sFStateID_c<13daEnEatCoin_c>CFR13daEnEatCoin_c
+0x801102d0	create	symbol map: create__19daEnHatenaBalloon_cFv
+0x80110b10	cc_line_check	symbol map: ccLineCheck__19daEnHatenaBalloon_cFff
+0x80110b60	set_cc_line	symbol map: setCcLine__19daEnHatenaBalloon_cFv
+0x80110ca0	pl_ys_hit_check	symbol map: PlYsHitCheck__19daEnHatenaBalloon_cFP8dActor_cP19daEnHatenaBalloon_c
+0x80110fa0	normal_vs_en_hit_check	symbol map: Normal_VsEnHitCheck__19daEnHatenaBalloon_cFP5dCc_cP5dCc_c
+0x801111b0	hit_callback_fire	symbol map: hitCallback_Fire__19daEnHatenaBalloon_cFP5dCc_cP5dCc_c
+0x80111580	hit_callback_hip_attk	symbol map: hitCallback_HipAttk__19daEnHatenaBalloon_cFP5dCc_cP5dCc_c
+0x801117a0	hipattackhit	symbol map: hipattackhit__19daEnHatenaBalloon_cFSc7mVec3_c
+0x80111850	model_set	symbol map: model_set__19daEnHatenaBalloon_cFv
+0x80111c70	item_draw_calc	symbol map: item_draw_calc__19daEnHatenaBalloon_cFP7mVec3_c
+0x80111d80	anm_set	symbol map: anm_set__19daEnHatenaBalloon_cFi
+0x80111e50	pause_check	symbol map: pause_check__19daEnHatenaBalloon_cFv
+0x80111f90	shake_disp_check	symbol map: shake_disp_check__19daEnHatenaBalloon_cFv
+0x80111fd0	create_item	symbol map: createItem__19daEnHatenaBalloon_cFv
+0x80112080	break_balloon	symbol map: break_balloon__19daEnHatenaBalloon_cFs
+0x80112120	player_set	symbol map: player_set__19daEnHatenaBalloon_cFv
+0x801121b0	point_bg_check	symbol map: pointBgCheck__19daEnHatenaBalloon_cFRC7mVec3_cUlUlUl
+0x80112440	goalpole_check	symbol map: goalpole_check__19daEnHatenaBalloon_cFv
+0x80112480	floor_check	symbol map: floor_check__19daEnHatenaBalloon_cFv
+0x801126a0	all_bgcheck	symbol map: all_bgcheck__19daEnHatenaBalloon_cFRUc
+0x80112810	fly_yspeed_set	symbol map: fly_yspeed_set__19daEnHatenaBalloon_cFv
+0x801129c0	fly_xspeed_set	symbol map: fly_xspeed_set__19daEnHatenaBalloon_cFb
+0x80112b30	fly_ydisp_check	symbol map: fly_ydisp_check__19daEnHatenaBalloon_cFb
+0x80112c10	fly_xdisp_check	symbol map: fly_xdisp_check__19daEnHatenaBalloon_cFb
+0x80112db0	fly_dispin_check	symbol map: fly_dispin_check__19daEnHatenaBalloon_cFv
+0x80112e80	escape_dispout_check	symbol map: escape_dispout_check__19daEnHatenaBalloon_cFv
+0x80112f50	remocon_speed_set	symbol map: remocon_speed_set__19daEnHatenaBalloon_cFv
+0x80113260	break_speed_set	symbol map: break_speed_set__19daEnHatenaBalloon_cFv
+0x801132c0	remocon_times_check	symbol map: remocon_times_check__19daEnHatenaBalloon_cFv
+0x80113320	player_out_check	symbol map: player_out_check__19daEnHatenaBalloon_cFv
+0x801133b0	remocon_shake_check	symbol map: remocon_shake_check__19daEnHatenaBalloon_cFv
+0x80113470	button_player_col_set	symbol map: ButtonPlayerColSet__19daEnHatenaBalloon_cFv
+0x80113500	disp_in_fly_init_check	symbol map: dispInFlyInitCheck__19daEnHatenaBalloon_cFi
+0x80113600	create_wait_pos_set	symbol map: create_wait_pos_set__19daEnHatenaBalloon_cFv
+0x80113790	initialize_state_disp_fly_wait	symbol map: initializeState_DispFlyWait__19daEnHatenaBalloon_cFv
+0x80113950	execute_state_disp_fly_wait	symbol map: executeState_DispFlyWait__19daEnHatenaBalloon_cFv
+0x80113ae0	execute_state_disp_fly_move	symbol map: executeState_DispFlyMove__19daEnHatenaBalloon_cFv
+0x80113cc0	execute_state_fly	symbol map: executeState_Fly__19daEnHatenaBalloon_cFv
+0x80113d90	initialize_state_escape	symbol map: initializeState_Escape__19daEnHatenaBalloon_cFv
+0x80113e40	execute_state_escape	symbol map: executeState_Escape__19daEnHatenaBalloon_cFv
+0x80113fa0	execute_state_hip_attack	symbol map: executeState_HipAttack__19daEnHatenaBalloon_cFv
+0x80114050	execute_state_search_space	symbol map: executeState_SearchSpace__19daEnHatenaBalloon_cFv
+0x80114940	state_id_destroy	symbol map: __dt__34sFStateID_c<19daEnHatenaBalloon_c>Fv
+0x80114a60	state_id_execute_state	symbol map: executeState__34sFStateID_c<19daEnHatenaBalloon_c>CFR19daEnHatenaBalloon_c
+0x80114a90	state_id_finalize_state	symbol map: finalizeState__34sFStateID_c<19daEnHatenaBalloon_c>CFR19daEnHatenaBalloon_c
+0x80128e60	d_ac_py_set_spin_hold_req	symbol map: setSpinHoldReq__7dAcPy_cFf
+0x806068e0	d_collection_coin_c	symbol map: dCollectionCoin_c::dCollectionCoin_c
+0x80607680	initialize_state_initial	symbol map: dCollectionCoin_c::initializeState_Initial
+0x80607740	execute_state_initial	symbol map: dCollectionCoin_c::executeState_Initial
+0x80607a50	execute_state_on_stage_setup	symbol map: dCollectionCoin_c::executeState_OnStageSetup
+0x80607b10	initialize_state_open_anime_end_wait	symbol map: dCollectionCoin_c::initializeState_OpenAnimeEndWait
+0x80607bc0	execute_state_open_anime_end_wait	symbol map: dCollectionCoin_c::executeState_OpenAnimeEndWait
+0x80607c50	execute_state_key_wait	symbol map: dCollectionCoin_c::executeState_KeyWait
+0x80607d00	initialize_state_world_change_wait	symbol map: dCollectionCoin_c::initializeState_WorldChangeWait
+0x80607db0	execute_state_world_change_wait	symbol map: dCollectionCoin_c::executeState_WorldChangeWait
+0x80607e50	finalize_state_world_change_wait	symbol map: dCollectionCoin_c::finalizeState_WorldChangeWait
+0x80608040	initialize_state_exit_anime_end_wait	symbol map: dCollectionCoin_c::initializeState_ExitAnimeEndWait
+0x80608090	execute_state_exit_anime_end_wait	symbol map: dCollectionCoin_c::executeState_ExitAnimeEndWait
+0x80608b00	d_collection_coin_base_c	symbol map: dCollectionCoinBase_c::dCollectionCoinBase_c
+0x80608f20	d_collection_coin_date_c	symbol map: dCollectionCoinDate_c::dCollectionCoinDate_c
+0x80609860	execute_state_on_stage_setup	symbol map: dCollectionCoinDate_c::executeState_OnStageSetup
+0x806098e0	execute_state_now_disp	symbol map: dCollectionCoinDate_c::executeState_NowDisp
+0x80641d20	d_stock_item_c	symbol map: dStockItem_c::dStockItem_c
+0x80641e10	construct_item_element	body: Calls the base constructor 0x802D7AA0 on its argument and stores vtable 0x807E2740 as the first word; nothing else.
+0x80641e50	destroy_item_element	body: If non-null, calls base destructor 0x802D7B20(element, 0), then releases storage through 0x802B9280 when free > 0; passed as the element destructor to 0x802DC9A
+0x80641ef0	free_block_if_requested	body: Calls only 0x802B9280(block) when block is non-null and free > 0; no base destructor (the doc states this).
+0x806420b0	open_item_window	body: Returns early when +0x8DC is set; mounts the layout through fn_80642250; stores the 0x800BB380 ownership answer per id at +0x8B4; clears the item panes; sets +0
+0x80642230	item_id_for_slot	body: Returns the word at 0x807C8264 + index*4; the first argument is unused.
+0x80642250	create_layout	symbol map: dStockItem_c::createLayout
+0x80642380	run_item_window_frame	body: Runs only when +0x8DC and +0x8DD are set; calls interface slot 0x10, the layout recalculation 0x800C9560, fn_80642470, the layout draw, then 0x80642540, 0x80642
+0x80642470	reset_icon_scale_when_anim_done	body: Returns while +0x8D4 is 0x1E; when the NW4R query on the latch word reports finished (0) it stores 0x1E and sets the icon pane at +0x2A0 (+0x44/+0x48) to 1.0 wh
+0x80642510	get_icon_picture_i_dfor_player	symbol map: getIconPictureIDforPlayer__12dStockItem_cFi
+0x80642540	calc_pos_scale	symbol map: dStockItem_c::calcPosScale
+0x80642a20	calc2_d_player_item_update	symbol map: dStockItem_c::calc2DPlayerItemUpdate
+0x80642cc0	set_window_slot_value	body: Sets the dirty byte at model_block+0x262 to 1 and stores value at model_block+0x264 + index*4.
+0x80642d20	calc_use_effects	symbol map: dStockItem_c::calcUseEffects
+0x80642df0	spawn_column_effect	body: Copies 12 transform words from the pane at use_pane[table word of column] (table 0x807C8370) into a 15-word block, converts them with 0x800B32E0 and spawns the 
+0x80642f30	apply_column_transform	body: Builds the same 15-word block from the cached column's pane (skipped when +0x8D0 is 0xE), converts it with 0x800B32E0 and calls vslot +0xB0 of the element at +0
+0x80643040	check_item_select	symbol map: dStockItem_c::checkItemSelect
+0x80643260	step_column_cursor	body: Steps *cursor through the seven item_slot_word entries in the direction of +0x314 (down when 1, up otherwise) and returns on the first non-zero entry; on runnin
+0x80643300	initialize_state_window_open_init	symbol map: dStockItem_c::initializeState_WindowOpenInit
+0x80643350	execute_state_window_open_init	symbol map: dStockItem_c::executeState_WindowOpenInit
+0x80643470	initialize_state_window_open_anime_end_wait	symbol map: dStockItem_c::initializeState_WindowOpenAnimeEndWait
+0x80643560	execute_state_window_open_anime_end_wait	symbol map: dStockItem_c::executeState_WindowOpenAnimeEndWait
+0x80643710	initialize_state_button_change_anime_end_wait	symbol map: dStockItem_c::initializeState_ButtonChangeAnimeEndWait
+0x806437b0	execute_state_button_change_anime_end_wait	symbol map: dStockItem_c::executeState_ButtonChangeAnimeEndWait
+0x80643880	execute_state_item_select_wait	symbol map: dStockItem_c::executeState_ItemSelectWait
+0x80643ac0	execute_state_succession_item_select_wait	symbol map: dStockItem_c::executeState_SuccessionItemSelectWait
+0x80643c90	initialize_state_window_close_anime_end_wait	symbol map: dStockItem_c::initializeState_WindowCloseAnimeEndWait
+0x80643cd0	execute_state_window_close_anime_end_wait	symbol map: dStockItem_c::executeState_WindowCloseAnimeEndWait
+0x80643d40	finalize_state_window_close_anime_end_wait	symbol map: dStockItem_c::finalizeState_WindowCloseAnimeEndWait
+0x80643e50	initialize_state_hit_anime_end_wait	symbol map: dStockItem_c::initializeState_HitAnimeEndWait
+0x80643ea0	execute_state_hit_anime_end_wait	symbol map: dStockItem_c::executeState_HitAnimeEndWait
+0x80643f30	execute_state_window_close_wait	symbol map: dStockItem_c::executeState_WindowCloseWait
+0x80644180	dispatch_interface_18	body: Forwards its two arguments to interface_call_thunk with offset 0x18 (the body is a single call).
+0x806441b0	dispatch_interface_0c	body: Forwards its two arguments to interface_call_thunk with offset 0xC (the body is a single call).
+0x806441e0	register_item_states	body: Writes the configuration words, then calls register_state_desc eight times with the state vtable 0x807E2AF8 and destructor 0x806448C0 (one call per state, the s
+0x806448c0	destroy_state_descriptor	body: Calls 0x8015F800(state, 0), then releases the storage through 0x802B9280 when free > 0; returns state.
+0x806449e0	d_stock_item_shadow_c	symbol map: dStockItemShadow_c::dStockItemShadow_c
+0x8064b1c0	class_init	symbol map: daAwa_c_classInit
+0x8064e5f0	class_init	symbol map: daBgCenter_c_classInit
+0x8064ed70	initialize_state_wait_for_leader	symbol map: daBgmInterlockingDummyBlock_c::initializeState_WaitForLeader
+0x8064eeb0	execute_state_wait_for_leader	symbol map: daBgmInterlockingDummyBlock_c::executeState_WaitForLeader
+0x8064f0a0	execute_state_wait_for_normal	symbol map: daBgmInterlockingDummyBlock_c::executeState_WaitForNormal
+0x8064f390	execute_state_move_right_leader	symbol map: daBgmInterlockingDummyBlock_c::executeState_MoveRightLeader
+0x8064f510	execute_state_move_right_normal	symbol map: daBgmInterlockingDummyBlock_c::executeState_MoveRightNormal
+0x8064f6a0	execute_state_move_left_leader	symbol map: daBgmInterlockingDummyBlock_c::executeState_MoveLeftLeader
+0x8064f820	execute_state_move_left_normal	symbol map: daBgmInterlockingDummyBlock_c::executeState_MoveLeftNormal
+0x806501a0	class_init	symbol map: daBgmInterlockingDummyBlockMgr_c_classInit
+0x806501d0	da_bgm_interlocking_dummy_block_mgr_c	symbol map: daBgmInterlockingDummyBlockMgr_c::daBgmInterlockingDummyBlockMgr_c
+0x80652760	class_init	symbol map: daBlockCoin_c_classInit
+0x806537e0	class_init	symbol map: daBlockOneUp_c_classInit
+0x80653b60	play_sound_15f	body: builds a 28-byte transform from this (0x8006CED0), copies to an 8-byte payload (0x8006A4B0), plays sound 0x15F (0x80198C30)
+0x80653bc0	play_sound_160	body: same as the 0x15F variant with sound id 0x160
+0x80653c20	reset_orientation	body: writes 0, 0, 0x10000, 0, 0x8000, 0x8000 into the six-word block at +0x684
+0x80653c50	skew_orientation	body: writes 0xC000 to +0x68C and 0x3000 to +0x694
+0x80654240	event_handler	body: event kind 0x1A2 queries the hit through the event interface and calls fn_80654700; for player states 1 and 2 it sets hit_state (+0x6A8) to 5; registered 
+0x80654300	load_models	body: loads g3d/block_taru.brres (0x800DF180), binds the model holder at +0x3F0 and the animation at +0x430
+0x80654580	is_on_ground_surface	body: ground probe (0x80070BA0) must have bit 0x8000 and the surface query (0x80070BF0) must return type 3; returns 1 or 0
+0x80654600	spawn_quicksand	body: position from 0x8006CED0 plus constant z, then the effect interface slot 0xA0 with the Wm_en_quicksand name
+0x80654670	has_contact_rider	body: walks the rider chain at +0x5AC; a rider in state 1 or 2 with +0x10D4 bit 2 or query 0x1C answers 1
+0x80654700	restart_hold_timer	body: calls 0x8007F950 on +0x5A0 (timer) and writes 1 to hold_flag (+0x6A0)
+0x80654880	write_rider_anchor	body: if query 4 on the owner player is zero, the position comes from the rider model transform (0x8012DE80, 0x801C0BD0, 0x80056E30, 0x801C0540, 0x8016F130); ot
+0x80654960	age_occupancy	body: decrements each non-zero byte in +0x6A4..+0x6A7 and then +0x6A8
+0x806549a0	write_anchor_pair	body: computes two position triples from actor pos and rider position and calls 0x80075FD0 with them
+0x80654a50	claim_rider_anchor	body: walks the rider chain at +0x5B4 for riders in front of the actor (forward or back by slot), sets out status, calls write_anchor_pair on the rider with the
+0x80654b90	landing_effects	body: ground query 0x80075270 returns 1 or 2 (effect 0x282 and a bounce), 3 (effect 0x284) or 4 (effect 0x283); sets gravity and speed words and landing_done (+
+0x80654e30	build	body: sets pos z and owner slot, calls fn_80654300 (load_models), resets the orientation, registers the mover with 0x8007FA40 and fn_80654240 as the callback, p
+0x80654f60	execute_frame	body: ages occupancy, runs has_contact_rider (restarts the timer if it answers), then the hold-state branch or the ground probe (is_on_ground_surface and spawn_
+0x80655060	release_blocks	body: calls 0x8008C380 on the collision at +0x148 and 0x8007F950 on +0x5A0, returns 1
+0x806551d0	execute_state_wait	symbol map: daBlockTaru_c::executeState_Wait
+0x80655270	initialize_state_carry	symbol map: daBlockTaru_c::initializeState_Carry
+0x80655300	finalize_state_carry	symbol map: daBlockTaru_c::finalizeState_Carry
+0x80655360	execute_state_carry	symbol map: daBlockTaru_c::executeState_Carry
+0x806555a0	initialize_state_throw	symbol map: daBlockTaru_c::initializeState_Throw
+0x806556b0	execute_state_throw	symbol map: daBlockTaru_c::executeState_Throw
+0x80655da0	destroy	body: 0x8015F800(object, 0) when object != 0, then 0x802B9280(object) when free > 0
+0x806677e0	class_init	symbol map: daBranch_c_classInit
+0x80668480	class_init	symbol map: daBubble_c_classInit
+0x80669f70	execute_state_pilder_on	symbol map: daCannonPipe_c::executeState_PilderOn
+0x8066a040	initialize_state_cannon_set	symbol map: daCannonPipe_c::initializeState_CannonSet
+0x8066a0b0	execute_state_cannon_set	symbol map: daCannonPipe_c::executeState_CannonSet
+0x8066a2c0	execute_state_return	symbol map: daCannonPipe_c::executeState_Return
+0x80673da0	class_init	symbol map: daChengeBlock_c_classInit
+0x80676220	class_init	symbol map: daCircleRight_c_classInit
+0x806765b0	place_from_params	body: decodes the flags nibbles (column, row, count-1), writes the placement blocks and the stage rect, submits the stage record (0x8007FB10) and re-runs load_h
+0x80676a20	update_panes	body: projects the three position triples through 0x8006 4AF0 and 0x801C0BD0, sets axis codes and installs the transforms and scales into panes +0x3F8, +0x438, 
+0x80676d40	refresh_box	body: 0x8007F950 on actor+0x4D4 and returns 1
+0x80676e10	load_houdai	body: loads g3d/houdai.brres (0x800DF180), binds mouth, body and root panes at +0x3F8, +0x438, +0x478 and links the mouth to +0x3D0
+0x80676f30	spawn_burst	body: position from pos + table offsets at index count*2 + grid_column; emits effect 0x15B (0x80064610), a sound (0x2A3 or 0x2A2) and an effect (0x8016C890) cho
+0x80677090	is_in_camera	body: four bounds on pos x and y against the scene camera; returns 1 when inside
+0x80677110	reset_counters	body: sets mode 1, clears direction and flags, stores 1.0 to scale tracks and the ring
+0x80677160	step_scale	body: steps the f32 at value by step toward limit (direction 0) or toward 1.0 (direction 1), returns 1 when clamped
+0x806771c0	update_scale_anim	body: mode state machine stepping scale_track_a and scale_track_b, half-cycle counter and the ring publish into 0x5D0/0x5D4
+0x80677390	execute_state_move	symbol map: daDokanCannon_c::executeState_Move
+0x806775b0	state_destroy	body: 0x8015F800(state, 0), then 0x802B9280(state) when free > 0; same shape as the rot cannon state destructor
+0x80677730	class_init	symbol map: daDummyActor_c_classInit
+0x80678a10	execute_state_move_upper	symbol map: daElasticKinoko_c::executeState_MoveUpper
+0x80678b20	initialize_state_move_under	symbol map: daElasticKinoko_c::initializeState_MoveUnder
+0x80678bb0	execute_state_move_under	symbol map: daElasticKinoko_c::executeState_MoveUnder
+0x80678cf0	initialize_state_parent_move_upper	symbol map: daElasticKinoko_c::initializeState_ParentMoveUpper
+0x80678d50	execute_state_parent_move_upper	symbol map: daElasticKinoko_c::executeState_ParentMoveUpper
+0x80678e10	initialize_state_parent_wait_upper	symbol map: daElasticKinoko_c::initializeState_ParentWaitUpper
+0x80678e90	execute_state_parent_wait_upper	symbol map: daElasticKinoko_c::executeState_ParentWaitUpper
+0x80678f30	initialize_state_parent_move_under	symbol map: daElasticKinoko_c::initializeState_ParentMoveUnder
+0x80678f90	execute_state_parent_move_under	symbol map: daElasticKinoko_c::executeState_ParentMoveUnder
+0x80679050	initialize_state_parent_wait_under	symbol map: daElasticKinoko_c::initializeState_ParentWaitUnder
+0x806790d0	execute_state_parent_wait_under	symbol map: daElasticKinoko_c::executeState_ParentWaitUnder
+0x80679a70	class_init	symbol map: daElasticKinokoParent_c_classInit
+0x8067ba70	class_init	symbol map: daFireBall_Bros_c_classInit
+0x8067c690	class_init	symbol map: daFireBall_Pakkun_c_classInit
+0x8067d4f0	class_init	symbol map: daFlagOn_c_classInit
+0x8067f4d0	class_init	symbol map: daFloorDokanEight_c_classInit
+0x80680fd0	execute_state_move	symbol map: daFloorDokanEight_c::executeState_Move
+0x80681600	class_init	symbol map: daFloorGyration_c_classInit
+0x80682120	class_init	symbol map: daFloorHoleDokan_c_classInit
+0x80683200	execute_state_move	symbol map: daFloorHoleDokan_c::executeState_Move
+0x80687850	class_init	symbol map: daFlyDokan_Down_c_classInit
+0x80689a40	class_init	symbol map: daFreefall_c_classInit
+0x8068f0d0	class_init	symbol map: daGroupID_c_classInit
+0x806901b0	class_init	symbol map: daHanaMountain_c_classInit
+0x80691450	class_init	symbol map: daIceAshiba_c_classInit
+0x80692030	execute_state_move_under_water_appear	symbol map: daIceAshibaWater_c::executeState_MoveUnderWaterAppear
+0x806920b0	execute_state_move_upper_water	symbol map: daIceAshibaWater_c::executeState_MoveUpperWater
+0x80692170	execute_state_move_under_water	symbol map: daIceAshibaWater_c::executeState_MoveUnderWater
+0x80692230	execute_state_move_under_water_disappear	symbol map: daIceAshibaWater_c::executeState_MoveUnderWaterDisappear
+0x806936b0	class_init	symbol map: daIceLump_c_classInit
+0x80694110	initialize_state_wait	symbol map: daIceLump_c::initializeState_Wait
+0x806941a0	execute_state_wait	symbol map: daIceLump_c::executeState_Wait
+0x806969b0	class_init	symbol map: daItemKey_c_classInit
+0x80696ea0	execute_state_wait	symbol map: daItemKey_c::executeState_Wait
+0x80696f70	execute_state_get_up_demo	symbol map: daItemKey_c::executeState_GetUpDemo
+0x806976d0	class_init	symbol map: daIwaoRock_c_classInit
+0x806a8560	class_init	symbol map: daJrFloorFireMgr_c_classInit
+0x806af1b0	class_init	symbol map: daKanbanArrow_c_classInit
+0x806af8c0	class_init	symbol map: daKatamukiyuka_c_classInit
+0x806b0270	class_init	symbol map: daKawangare_c_classInit
+0x806b33c0	class_init	symbol map: daKinokoLift_c_classInit
+0x806b42d0	execute_state_move_child	symbol map: daKinokoLift_c::executeState_MoveChild
+0x806b4870	class_init	symbol map: daKinokoLiftParent_c_classInit
+0x806c0b70	class_init	symbol map: daLadder_c_classInit
+0x806c3010	class_init	symbol map: daLastActorStage_c_classInit
+0x806c7360	class_init	symbol map: daLiftBalance_c_classInit
+0x806c7ba0	execute_state_wait	symbol map: daLiftBalance_c::executeState_Wait
+0x806c7c20	execute_state_move	symbol map: daLiftBalance_c::executeState_Move
+0x806c8380	class_init	symbol map: daLiftDokan_c_classInit
+0x806c8ad0	execute_state_move_normal	symbol map: daLiftDokan_c::executeState_MoveNormal
+0x806c9080	class_init	symbol map: daLiftDownOn_c_classInit
+0x806c94a0	class_init	symbol map: daLiftDownOnNormal_c_classInit
+0x806ca130	check_ride_start	symbol map: daLiftFall_c::checkRideStart
+0x806ca240	execute_state_wait	symbol map: daLiftFall_c::executeState_Wait
+0x806ca300	execute_state_guragura	symbol map: daLiftFall_c::executeState_Guragura
+0x806ca470	execute_state_fall	symbol map: daLiftFall_c::executeState_Fall
+0x806ca9a0	class_init	symbol map: daLiftHuriko_c_classInit
+0x806cbc70	class_init	symbol map: daLiftHurikoCenter_c_classInit
+0x806cc870	initialize_state_no_disp	symbol map: daLiftLine_c::initializeState_NoDisp
+0x806cc8b0	finalize_state_no_disp	symbol map: daLiftLine_c::finalizeState_NoDisp
+0x806cc990	execute_state_wait	symbol map: daLiftLine_c::executeState_Wait
+0x806cca70	execute_state_move	symbol map: daLiftLine_c::executeState_Move
+0x806cd050	class_init	symbol map: daLiftObjbgHMove_c_classInit
+0x806cd210	class_init	symbol map: daLiftObjbgHMoveBig_c_classInit
+0x806cd950	execute_state_move	symbol map: daLiftObjbgHMove_c::executeState_Move
+0x806cde60	class_init	symbol map: daLiftObjbgVMove_c_classInit
+0x806ce430	initialize_state_move	symbol map: daLiftObjbgVMove_c::initializeState_Move
+0x806ce4b0	execute_state_move	symbol map: daLiftObjbgVMove_c::executeState_Move
+0x806ce9a0	class_init	symbol map: daRemoconBalance_c_classInit
+0x806ceac0	da_remocon_balance_c_node_callback_a_node_callback_a_c	symbol map: daRemoconBalance_c::nodeCallbackA_c::~nodeCallbackA_c
+0x806ceb00	da_remocon_balance_c_node_callback_b_node_callback_b_c	symbol map: daRemoconBalance_c::nodeCallbackB_c::~nodeCallbackB_c
+0x806ceb40	init_actor	body: Spawn-time initialiser: copies the spawn position to +0x5F0..+0x5F8, loads the model through fn_806cf880, and selects the first state with vmethod1(+0x394, 0x18
+0x806cefc0	place_visible_part	body: Builds a transform from position and angles and binds it with colour to the visible part +0x488.
+0x806cf060	place_box_part	body: Places the box part +0x4C8 between the actor and the target from +0x5EC.
+0x806cf160	place_line_part	body: Places the line part +0x508 from the attach position +0x5FC..+0x604 and scale +0x634.
+0x806cf250	rebuild_rope_attachment	body: Checks the rope source +0x50C with its virtual and rebuilds the NW4R draw node for it (doc: rope/cart attachment).
+0x806cf350	settle_attach_position	body: Computes the attach position +0x5FC..+0x604 and scale +0x634 from the target distance (doc: settled attach position and scale).
+0x806cf400	da_remocon_balance_c_node_callback_a_timing_a	symbol map: daRemoconBalance_c::nodeCallbackA_c::timingA
+0x806cf6a0	spawn_burst_effect	body: Calls 0x8016C890 with the effect name 0x807FA5FC (Wm_en_burst_s) at the actor position.
+0x806cf700	update_attach_anim	body: Tweens the rider count and starts or finishes the two attach animations +0x580/+0x5AC (doc: tweens the rider index).
+0x806cf880	load_model_parts	body: Loads g3d/remo_lift_up.brres and binds the visible, box and line parts with their animations (doc).
+0x806cfb30	scan_child_status	body: Walks the +0x3E0 child chain, counts state 1/2 children and ORs their status bits into the caller word (doc: counts live state-1/2 children).
+0x806cfd00	collect_rider_slots	body: Walks the child chain +0x3E0, marks the rider slots, compares them with the pair words +0x618..+0x624 and copies the pose word +0x5E6 to +0x5D8 when they change
+0x806cfe60	pose_angle_from_slot	body: Floors the signed +0x430 slot at 0, calls 0x800B3980 and clamps the 16-bit result to plus or minus 0x500.
+0x806cfed0	tick_flash_timer	body: Restarts the flash timer +0x663 at 0x78 when bit 0 is set, decrements it and returns bit 7 of +0x665.
+0x806cff20	advance_pitch	body: Advances the halfword at +0x104 through 0x8015F2E0 while the flash timer +0x663 is below 0x3C.
+0x806cff80	set_target_actor	body: Stores the target pointer (first word of its argument) at +0x5EC.
+0x806cff90	find_target_actor	body: Looks up the actor of type 0x1CF through 0x80162D50 and returns it or 0.
+0x806cffd0	step_settle_height	body: Adds a sample from the 0x807CB490 table to +0xB0, plays sound 0x2AF on the landing path and bumps the tyre angle +0x656 from the 0x807CB498 table (doc: steps th
+0x806d00e0	in_scene_band	body: Tests whether the window centre plus or minus half lies inside the scene ground band read from 0x80429E00 (+0x3C, +0x44).
+0x806d0130	lowest_player_height	body: Scans up to four active player slots from 0x80429CA8 and returns the lowest +0xB0 height inside the scene band (doc).
+0x806d0230	get_target_height_offset	body: Writes the target actor's +0xB0 minus a constant to the out pointer and returns 1 when a target exists, else 0.
+0x806d02a0	clamp_height_to_band	body: Clamps +0xB0 toward the scene band and the target height from fn_806d0230 (doc: clamp against the scene's vertical window; see doc_errors).
+0x806d0350	update_target_height	body: Writes the lowest player height to +0x630 after the constant offset, clamps it to the floor +0x5F4 and caps it by the target height; returns phase 0, 1 or 2.
+0x806d0410	update_settle_phase	body: Gates the settle phase +0x65C on the band test and the 18.0 step; sets height_pending +0x640 and phase 2 once the target is reached.
+0x806d0510	advance_sway	body: Two-phase timer on the sway angle +0x650 with direction +0x664, bounded by the step and limit arguments; disabled by sway_enable +0x5E8 being zero.
+0x806d0590	spawn_slot_effect	body: Tail-calls 0x800D8B00 with the signed slot id from +0x430 and constants 5, 2, 0, 0 (effect kind 5).
+0x806d05c0	open_ride_gate	body: Opens the ride gate when the timer +0x608 is zero, then starts the slot animation 0x800B3750 and plays sound 0x2A7 when a slot is set (doc: gates the ride and p
+0x806d06a0	start_achievement	body: Sets achievement_pending +0x648 to 1, plays sound 0x2A6 at the actor position and calls the effect helper 0x806D0590 (see doc_errors).
+0x806d0720	tick_achievement	body: Increments the counter +0x610; on the second tick ends the slot animation 0x800B3720, clears +0x648 and pins the counter at 2.
+0x806d0780	release_rider_slot	body: Clears +0x648 for slot -1; otherwise releases the slot through a tail call 0x800B3600(slot, 0xC) when the scene record's gate is zero or its state is 0xC.
+0x806d0820	retarget_to_target	body: Finds the 0x1CF target with fn_806cff90, stores it with fn_806cff80 and switches the interface at +0x394 to state 0x8082D550 (variant 2) or 0x8082D510.
+0x806d08d0	update_rider_pass	body: Per-frame rider pass: reads the rider report, adopts the reported slot into +0x430, starts the achievement when the count reaches +0x65E, then runs fn_806d0780 
+0x806d09b0	execute	body: Per-frame execute of the lift (doc): reads the rider mask and flags, keeps the slot +0x430 in sync, moves the lean +0xE8 and height +0xB0, and runs the settle o
+0x806d12f0	release_remo_lift	body: Calls 0x8015F800(actor, 0) when non-null and frees with 0x802B9280 when free > 0. The doc says this releases a remo_lift actor, which is not this class.
+0x806d1410	dispatch_interface_18	body: Forwards its two register arguments to the interface method at interface+0x18 (tail call through 0x802DCBFC); not a daRemoconBalance_c method.
+0x806d1440	dispatch_interface_24	body: Forwards its two register arguments to the interface method at interface+0x24 (tail call through 0x802DCBFC); not a daRemoconBalance_c method.
+0x806d1470	class_init	symbol map: daRemoconBalanceClinch_c_classInit
+0x806d1570	class_init	symbol map: daLiftBossRemoconSeesaw_c_classInit
+0x806d15a0	da_lift_remocon_seesaw_c	symbol map: daLiftRemoconSeesaw_c::daLiftRemoconSeesaw_c
+0x806d1e70	calculate_angle	symbol map: daLiftRemoconSeesaw_c::CalculateAngle
+0x806d1ed0	calculate_initial_angle	symbol map: daLiftRemoconSeesaw_c::CalculateInitialAngle
+0x806d2840	class_init	symbol map: daLiftRemoconXline_c_classInit
+0x806d2870	da_lift_remocon_xline_c	symbol map: daLiftRemoconXline_c::daLiftRemoconXline_c
+0x806d3b60	execute_state_wait	symbol map: daLiftRemoconXline_c::executeState_Wait
+0x806d3c20	execute_state_move	symbol map: daLiftRemoconXline_c::executeState_Move
+0x806d44b0	class_init	symbol map: daLiftRideHMove_c_classInit
+0x806d4af0	initialize_state_no_disp	symbol map: daLiftRideHMove_c::initializeState_NoDisp
+0x806d4b50	execute_state_no_disp	symbol map: daLiftRideHMove_c::executeState_NoDisp
+0x806d4c10	execute_state_move	symbol map: daLiftRideHMove_c::executeState_Move
+0x806d4d30	execute_state_fall	symbol map: daLiftRideHMove_c::executeState_Fall
+0x806d5290	class_init	symbol map: daLiftRideOff_c_classInit
+0x806d6e90	execute_state_wait	symbol map: daLiftRideOff_c::executeState_Wait
+0x806d6f20	execute_state_move	symbol map: daLiftRideOff_c::executeState_Move
+0x806d6fd0	execute_state_stop	symbol map: daLiftRideOff_c::executeState_Stop
+0x806d7570	class_init	symbol map: daLiftRideVMove_c_classInit
+0x806d7b00	initialize_state_no_disp	symbol map: daLiftRideVMove_c::initializeState_NoDisp
+0x806d7b70	execute_state_no_disp	symbol map: daLiftRideVMove_c::executeState_NoDisp
+0x806d7be0	initialize_state_move	symbol map: daLiftRideVMove_c::initializeState_Move
+0x806d7c40	execute_state_move	symbol map: daLiftRideVMove_c::executeState_Move
+0x806d7d60	execute_state_fall	symbol map: daLiftRideVMove_c::executeState_Fall
+0x806d82c0	class_init	symbol map: daLiftRideMove_c_classInit
+0x806d86e0	is_all_player_on_lift	symbol map: daLiftRideMove_c::isAllPlayerOnLift
+0x806d89d0	initialize_state_wait	symbol map: daLiftRideMove_c::initializeState_Wait
+0x806d8a40	execute_state_wait	symbol map: daLiftRideMove_c::executeState_Wait
+0x806d8b90	execute_state_move	symbol map: daLiftRideMove_c::executeState_Move
+0x806d9260	class_init	symbol map: daLiftScales_c_classInit
+0x806da220	execute_state_no_disp	symbol map: daLiftScales_c::executeState_NoDisp
+0x806da2e0	execute_state_hold_stop	symbol map: daLiftScales_c::executeState_HoldStop
+0x806da410	execute_state_hold_stop_move	symbol map: daLiftScales_c::executeState_HoldStopMove
+0x806da520	execute_state_hold_move	symbol map: daLiftScales_c::executeState_HoldMove
+0x806da890	execute_state_still	symbol map: daLiftScales_c::executeState_Still
+0x806db0b0	class_init	symbol map: daLiftScalesStep_c_classInit
+0x806db0e0	da_lift_scales_step_c	symbol map: daLiftScalesStep_c::daLiftScalesStep_c
+0x806dbae0	execute_state_release	symbol map: daLiftScalesStep_c::executeState_Release
+0x806dbb20	initialize_state_no_disp	symbol map: daLiftScalesStep_c::initializeState_NoDisp
+0x806dbb80	initialize_state_disp	symbol map: daLiftScalesStep_c::initializeState_Disp
+0x806dbbd0	execute_state_disp	symbol map: daLiftScalesStep_c::executeState_Disp
+0x806dc7e0	initialize_state_move	symbol map: daLiftSeesaw_c::initializeState_Move
+0x806dc850	execute_state_move	symbol map: daLiftSeesaw_c::executeState_Move
+0x806dce40	class_init	symbol map: daLiftSlideKinoko_c_classInit
+0x806ddf50	execute_state_stretch_move	symbol map: daLiftSlideKinoko_c::executeState_StretchMove
+0x806de0b0	execute_state_shrink_ready	symbol map: daLiftSlideKinoko_c::executeState_ShrinkReady
+0x806de1c0	execute_state_shrink_move	symbol map: daLiftSlideKinoko_c::executeState_ShrinkMove
+0x806de320	execute_state_stretch_ready	symbol map: daLiftSlideKinoko_c::executeState_StretchReady
+0x806dec80	class_init	symbol map: daLiftSpinRotation_c_classInit
+0x806dfcc0	execute_state_wait	symbol map: daLiftSpinRotation_c::executeState_Wait
+0x806dfdb0	execute_state_order_move	symbol map: daLiftSpinRotation_c::executeState_OrderMove
+0x806dff70	execute_state_order_wait	symbol map: daLiftSpinRotation_c::executeState_OrderWait
+0x806e0110	execute_state_reverse_move	symbol map: daLiftSpinRotation_c::executeState_ReverseMove
+0x806e08a0	class_init	symbol map: daLiftSpinRotationSync_c_classInit
+0x806e0ea0	execute_state_search_id	symbol map: daLiftSpinRotationSync_c::executeState_SearchID
+0x806e1240	class_init	symbol map: daLiftTorideRoll_c_classInit
+0x806e2fd0	initialize_state_move	symbol map: daLiftWaterWheel_c::initializeState_Move
+0x806e3090	execute_state_move	symbol map: daLiftWaterWheel_c::executeState_Move
+0x806e44b0	class_init	symbol map: daLiftZenHammer_c_classInit
+0x806e5680	execute_state_move_normal	symbol map: daLiftZenKaihei_c::executeState_MoveNormal
+0x806e5ac0	class_init	symbol map: daLiftZenShiro_c_classInit
+0x806e6450	execute_state_searchparent	symbol map: daLiftZenShiro_c::executeState_Searchparent
+0x806e64d0	initialize_state_move	symbol map: daLiftZenShiro_c::initializeState_Move
+0x806e6530	execute_state_move	symbol map: daLiftZenShiro_c::executeState_Move
+0x806e6640	initialize_state_vanish	symbol map: daLiftZenShiro_c::initializeState_Vanish
+0x806e66a0	execute_state_vanish	symbol map: daLiftZenShiro_c::executeState_Vanish
+0x806e6c10	class_init	symbol map: daLiftZenShiroYogan_c_classInit
+0x806e7450	execute_state_move_normal	symbol map: daLiftZenShiroYogan_c::executeState_MoveNormal
+0x806e7870	class_init	symbol map: daLiftZenSuisya_c_classInit
+0x806e8c40	execute_state_wait	symbol map: daLightBlock_c::executeState_Wait
+0x806e8de0	initialize_state_carry	symbol map: daLightBlock_c::initializeState_Carry
+0x806e8e30	finalize_state_carry	symbol map: daLightBlock_c::finalizeState_Carry
+0x806e8e80	execute_state_carry	symbol map: daLightBlock_c::executeState_Carry
+0x806e8fd0	initialize_state_throw	symbol map: daLightBlock_c::initializeState_Throw
+0x806e90e0	execute_state_throw	symbol map: daLightBlock_c::executeState_Throw
+0x806e9250	initialize_state_down	symbol map: daLightBlock_c::initializeState_Down
+0x806e9e10	class_init	symbol map: daLineKinokoBlock_c_classInit
+0x806ea410	execute_state_fall	symbol map: daLineKinokoBlock_c::executeState_Fall
+0x806ea4e0	execute_state_wait	symbol map: daLineKinokoBlock_c::executeState_Wait
+0x806ea550	initialize_state_move	symbol map: daLineKinokoBlock_c::initializeState_Move
+0x806ea5c0	execute_state_move	symbol map: daLineKinokoBlock_c::executeState_Move
+0x806eab20	class_init	symbol map: daLineSpinLift_c_classInit
+0x806eb540	execute_state_fall	symbol map: daLineSpinLift_c::executeState_Fall
+0x806eb600	execute_state_wait	symbol map: daLineSpinLift_c::executeState_Wait
+0x806eb6b0	execute_state_move	symbol map: daLineSpinLift_c::executeState_Move
+0x806ebdc0	class_init	symbol map: daLineTrain_c_classInit
+0x806ed310	num_players_ride	symbol map: daLineTrain_c::numPlayersRide
+0x806edcd0	execute_state_wait	symbol map: daLineTrain_c::executeState_Wait
+0x806edd80	execute_state_wait_parent	symbol map: daLineTrain_c::executeState_WaitParent
+0x806ede10	initialize_state_move	symbol map: daLineTrain_c::initializeState_Move
+0x806ede70	execute_state_move	symbol map: daLineTrain_c::executeState_Move
+0x806ee630	class_init	symbol map: daCastleLudwigBlitz_c_classInit
+0x806f2e50	class_init	symbol map: daMdActor_c_classInit
+0x806f5220	class_init	symbol map: daMiddleBGForCastleLudwig_c_classInit
+0x806f5250	class_init	symbol map: daBottomBGForCastleLudwig_c_classInit
+0x806f6240	class_init	symbol map: daMiniGameBalloon_c_classInit
+0x806f68f0	execute_state_show_rule_wait	symbol map: daMiniGameBalloon_c::executeState_ShowRuleWait
+0x806f6990	execute_state_move	symbol map: daMiniGameBalloon_c::executeState_Move
+0x806f7400	class_init	symbol map: daMiniGameBalloonStick_c_classInit
+0x806f7430	da_mini_game_balloon_stick_c	symbol map: daMiniGameBalloonStick_c::daMiniGameBalloonStick_c
+0x806f7bb0	execute_state_move	symbol map: daMiniGameBalloonStick_c::executeState_Move
+0x806f8a70	class_init	symbol map: daMiniGameGunBatteryMgr_c_classInit
+0x806f8aa0	class_init	symbol map: daMiniGameGunBatteryMgrObj_c_classInit
+0x806f8b90	da_mini_game_gun_battery_mgr_obj_c	symbol map: daMiniGameGunBatteryMgrObj_c::daMiniGameGunBatteryMgrObj_c
+0x806f8dd0	create	symbol map: daMiniGameGunBatteryMgrObj_c::create
+0x806f8eb0	hit_balloon	symbol map: daMiniGameGunBatteryMgrObj_c::hitBalloon
+0x806f8ee0	add_result_rest	symbol map: daMiniGameGunBatteryMgrObj_c::addResultRest
+0x806f8f70	check_message_close	symbol map: daMiniGameGunBatteryMgrObj_c::checkMessageClose
+0x806f8fc0	set_message_close_wait	symbol map: daMiniGameGunBatteryMgrObj_c::setMessageCloseWait
+0x806f9010	initialize_state_show_rule	symbol map: daMiniGameGunBatteryMgrObj_c::initializeState_ShowRule
+0x806f9060	execute_state_show_rule	symbol map: daMiniGameGunBatteryMgrObj_c::executeState_ShowRule
+0x806f9250	initialize_state_play	symbol map: daMiniGameGunBatteryMgrObj_c::initializeState_Play
+0x806f92f0	execute_state_play	symbol map: daMiniGameGunBatteryMgrObj_c::executeState_Play
+0x806f93b0	initialize_state_show_result	symbol map: daMiniGameGunBatteryMgrObj_c::initializeState_ShowResult
+0x806f9410	execute_state_show_result	symbol map: daMiniGameGunBatteryMgrObj_c::executeState_ShowResult
+0x806fa270	initialize_state_ready	symbol map: daMiniGameKinopio_c::initializeState_Ready
+0x806fa310	execute_state_ready	symbol map: daMiniGameKinopio_c::executeState_Ready
+0x806fa3d0	initialize_state_wait	symbol map: daMiniGameKinopio_c::initializeState_Wait
+0x806fa500	execute_state_wait	symbol map: daMiniGameKinopio_c::executeState_Wait
+0x806fab30	class_init	symbol map: daMiniGameWireMesh_c_classInit
+0x806fb130	update_player_ami_roll	symbol map: daMiniGameWireMesh_c::updatePlayerAmiRoll
+0x806fb880	set_ami_roll_pos	symbol map: daMiniGameWireMesh_c::setAmiRollPos
+0x806fb910	end_ami_roll_action	symbol map: daMiniGameWireMesh_c::endAmiRollAction
+0x806fb9d0	initialize_state_play_move	symbol map: daMiniGameWireMesh_c::initializeState_PlayMove
+0x806fba90	execute_state_play_move	symbol map: daMiniGameWireMesh_c::executeState_PlayMove
+0x806fc020	execute_state_force_turn_up	symbol map: daMiniGameWireMesh_c::executeState_ForceTurnUp
+0x806fc1a0	execute_state_show_rule_wait	symbol map: daMiniGameWireMesh_c::executeState_ShowRuleWait
+0x806fc9c0	class_init	symbol map: daMiniGameWireMeshMgr_c_classInit
+0x806fc9f0	class_init	symbol map: daMiniGameWireMeshMgrObj_c_classInit
+0x806fd510	effect_cursor2d	symbol map: daMiniGameWireMeshMgrObj_c::EffectCursor2d
+0x806fd820	effect_player_cursor	symbol map: daMiniGameWireMeshMgrObj_c::EffectPlayerCursor
+0x806fdbb0	update_stock_item	symbol map: daMiniGameWireMeshMgrObj_c::updateStockItem
+0x806fdcb0	initialize_state_ready	symbol map: daMiniGameWireMeshMgrObj_c::initializeState_Ready
+0x806fdd50	execute_state_show_rule	symbol map: daMiniGameWireMeshMgrObj_c::executeState_ShowRule
+0x806fdf80	initialize_state_play	symbol map: daMiniGameWireMeshMgrObj_c::initializeState_Play
+0x806fe020	execute_state_play	symbol map: daMiniGameWireMeshMgrObj_c::executeState_Play
+0x806fe3f0	initialize_state_all_turn_up	symbol map: daMiniGameWireMeshMgrObj_c::initializeState_AllTurnUp
+0x806fe480	execute_state_all_turn_up	symbol map: daMiniGameWireMeshMgrObj_c::executeState_AllTurnUp
+0x806fe810	initialize_state_show_result	symbol map: daMiniGameWireMeshMgrObj_c::initializeState_ShowResult
+0x806fe860	execute_state_show_result	symbol map: daMiniGameWireMeshMgrObj_c::executeState_ShowResult
+0x806ff7b0	class_init	symbol map: daMtHanachan_c_classInit
+0x80700ff0	class_init	symbol map: daNextGotoBlock_c_classInit
+0x80701390	execute_state_move	symbol map: daNextGotoBlock_c::executeState_Move
+0x80701530	da_next_goto_block_c	symbol map: daNextGotoBlock_c::~daNextGotoBlock_c
+0x80704e60	class_init	symbol map: daNiceCoin_c_classInit
+0x80705080	execute_state_search	symbol map: daNiceCoin_c::executeState_Search
+0x80705540	class_init	symbol map: daNoboribouObake_c_classInit
+0x80706510	execute_state_wait	symbol map: daNut_c::executeState_Wait
+0x80706690	execute_state_move	symbol map: daNut_c::executeState_Move
+0x80706d50	class_init	symbol map: daObjCenter_c_classInit
+0x80707d40	class_init	symbol map: daObjClearBlock_c_classInit
+0x80708070	execute_state_wait	symbol map: daObjClearBlock_c::executeState_Wait
+0x80708450	class_init	symbol map: daObjFruitTree_c_classInit
+0x80711e90	class_init	symbol map: daObjKinoko_c_classInit
+0x80717ae0	class_init	symbol map: daObjMoveOnGhost_c_classInit
+0x80718120	create	daObjPipeDown_c::create, behaviour
+0x80718330	create	daObjPipeLeft_c::create, behaviour
+0x80718540	create	daObjPipeRight_c::create, behaviour
+0x80718750	create	daObjPipeUp_c::create, behaviour
+0x80718960	note_player_on_top	collision callback: stores the player number of the actor on the pipe
+0x807189d0	enter_noted_player	calls daPlBase_c::setObjDokanIn for the noted player
+0x80719d00	class_init	symbol map: daObjSeaweed_c_classInit
+0x8071bbb0	class_init	symbol map: daObjSpinChild_c_classInit
+0x8071ec20	class_init	symbol map: daPalmTree_c_classInit
+0x80723c30	class_init	symbol map: daPowBlock_c_classInit
+0x80724b60	execute_state_wait	symbol map: daPowBlock_c::executeState_Wait
+0x80724c00	initialize_state_carry	symbol map: daPowBlock_c::initializeState_Carry
+0x80724c80	finalize_state_carry	symbol map: daPowBlock_c::finalizeState_Carry
+0x80724cd0	execute_state_carry	symbol map: daPowBlock_c::executeState_Carry
+0x80724f90	execute_state_drop	symbol map: daPowBlock_c::executeState_Drop
+0x807250b0	execute_state_drop2	symbol map: daPowBlock_c::executeState_Drop2
+0x80725170	initialize_state_throw	symbol map: daPowBlock_c::initializeState_Throw
+0x80725270	execute_state_throw	symbol map: daPowBlock_c::executeState_Throw
+0x807255d0	initialize_state_shock	symbol map: daPowBlock_c::initializeState_Shock
+0x80725790	execute_state_shock	symbol map: daPowBlock_c::executeState_Shock
+0x80725830	initialize_state_shock2	symbol map: daPowBlock_c::initializeState_Shock2
+0x807259e0	execute_state_shock2	symbol map: daPowBlock_c::executeState_Shock2
+0x807262c0	class_init	symbol map: daPropBlock_c_classInit
+0x807262f0	da_prop_block_c	symbol map: daPropBlock_c::daPropBlock_c
+0x807274d0	execute_state_wait	symbol map: daPropBlock_c::executeState_Wait
+0x80727670	initialize_state_carry	symbol map: daPropBlock_c::initializeState_Carry
+0x807276d0	finalize_state_carry	symbol map: daPropBlock_c::finalizeState_Carry
+0x80727720	execute_state_carry	symbol map: daPropBlock_c::executeState_Carry
+0x807278f0	initialize_state_throw	symbol map: daPropBlock_c::initializeState_Throw
+0x80727a30	execute_state_throw	symbol map: daPropBlock_c::executeState_Throw
+0x80727bd0	initialize_state_down	symbol map: daPropBlock_c::initializeState_Down
+0x80728bf0	class_init	symbol map: daRemoLineLift_c_classInit
+0x807293f0	execute_state_fall	symbol map: daRemoLineLift_c::executeState_Fall
+0x80729490	initialize_state_change_player	symbol map: daRemoLineLift_c::initializeState_ChangePlayer
+0x807295c0	execute_state_change_player	symbol map: daRemoLineLift_c::executeState_ChangePlayer
+0x80729650	execute_state_wait	symbol map: daRemoLineLift_c::executeState_Wait
+0x80729770	initialize_state_move	symbol map: daRemoLineLift_c::initializeState_Move
+0x80729820	execute_state_move	symbol map: daRemoLineLift_c::executeState_Move
+0x8072a8e0	class_init	symbol map: daReverseBlock_c_classInit
+0x8072ac00	reset_player_data	symbol map: daReverseBlock_c::resetPlayerData
+0x8072ad60	update_player	symbol map: daReverseBlock_c::updatePlayer
+0x8072ae50	class_init	symbol map: daRiverBarrel_c_classInit
+0x8072c9b0	class_init	symbol map: daRotBlockFullChika_c_classInit
+0x8072cdb0	class_init	symbol map: daRotBlockFullColor_c_classInit
+0x8072d1c0	class_init	symbol map: daRotBlockFullKinoko_c_classInit
+0x8072f250	class_init	symbol map: daRotDokan_c_classInit
+0x807304d0	execute_state_ready	symbol map: daRotDokan_c::executeState_Ready
+0x80730570	execute_state_wait	symbol map: daRotDokan_c::executeState_Wait
+0x807305d0	finalize_state_turn	symbol map: daRotDokan_c::finalizeState_Turn
+0x80730610	execute_state_turn	symbol map: daRotDokan_c::executeState_Turn
+0x80730af0	class_init	symbol map: daRotDokanCannon_c_classInit
+0x80730ba0	destroy	body: 0x802B9280(this, count) when this != 0 and count > 0, returns this
+0x807310c0	pose_anchor_holders	body: builds a translation matrix from anchor + cos/sin*radius (24.0 and 16.0) for holders +0x458 and +0x498 and commits both
+0x80731330	reset_arm_slots	body: calls 0x8007F950 on the five 0xE4 records at +0x4D8 and returns 1
+0x80731380	position_gun_part	body: probes the node's resource name against four gun part names; rotates the rot_large_gun node or writes the offset of gun_upper, gun_left or gun_right
+0x80731550	load_rot_large	body: loads g3d/houdai_rot_large.brres (0x800DF180), binds it into the holder at +0x418 and parents it to +0x3D0
+0x80731610	load_obj_dokan	body: loads g3d/obj_dokan.brres and binds obj_dokan_A to +0x458 and obj_dokan_B to +0x498
+0x807316f0	latch_rider_character	body: when the rider state is 1 or 2, row flag bit 0x10 is set and 0x80056CF0(rider, 0xA4) is non-zero, copies the rider character byte into mode (+0xA04)
+0x80731780	move_selected_arm	body: gated by mode (+0xA04) and the arm angle; places a point from anchor + radius*(cos,sin) and calls 0x80050D40 with the arm record
+0x807318f0	spawn_bursts	body: four compass probes at radius 24.0 spawn bursts (0x80064610, 0x8016C890 with 'Wm_en_burst_s'), part_mask set from MASK_BYTES, three extra bursts gated by 
+0x80731c60	reset_scales	body: writes 1.0 to the six scale words (0x9A8, 0x9AC, 0x9B8..0x9C4), sets phase to 1 and clears the latches and ring index
+0x80731cb0	step_scale	body: steps the f32 at value by step toward limit (direction 0) or toward 1.0 (direction 1), returns 1 when it reaches the bound
+0x80731d10	update_scale_anim	body: phase state machine (1 steps the two arm tracks, 2 seeds or counts the cycle), then publishes arm_scale_a and copies ring values into the gun part pairs p
+0x80731f30	is_in_camera	body: tests pos x and y against the scene camera rectangle widened by 0x807CD71C; returns 1 or 0
+0x80732010	execute_state_rotation_wait	symbol map: daRotDokanCannon_c::executeState_RotationWait
+0x807320f0	execute_state_rotation_move	symbol map: daRotDokanCannon_c::executeState_RotationMove
+0x80732230	execute_state_return_rotation_move	symbol map: daRotDokanCannon_c::executeState_ReturnRotationMove
+0x807323d0	register_states	body: three register_state_desc calls with the StateID names, the shared state vtable and the destructor 0x80732650
+0x80732650	state_destroy	body: 0x8015F800(state, 0), then 0x802B9280(state) when free > 0
+0x80738f00	execute_state_wait	symbol map: daSlideBlock_c::executeState_Wait
+0x80738ff0	initialize_state_carry	symbol map: daSlideBlock_c::initializeState_Carry
+0x80739080	finalize_state_carry	symbol map: daSlideBlock_c::finalizeState_Carry
+0x807390d0	execute_state_carry	symbol map: daSlideBlock_c::executeState_Carry
+0x80739300	initialize_state_throw	symbol map: daSlideBlock_c::initializeState_Throw
+0x807394b0	execute_state_throw	symbol map: daSlideBlock_c::executeState_Throw
+0x807395b0	initialize_state_break	symbol map: daSlideBlock_c::initializeState_Break
+0x80739650	execute_state_break	symbol map: daSlideBlock_c::executeState_Break
+0x807396f0	execute_state_drop	symbol map: daSlideBlock_c::executeState_Drop
+0x807397e0	execute_state_drop2	symbol map: daSlideBlock_c::executeState_Drop2
+0x80739880	initialize_state_melt	symbol map: daSlideBlock_c::initializeState_Melt
+0x80739950	execute_state_melt	symbol map: daSlideBlock_c::executeState_Melt
+0x8073a2f0	class_init	symbol map: daSlipPenguin2Glasses_c_classInit
+0x8073a6e0	execute_state_release	symbol map: daSlipPenguin2Glasses_c::executeState_Release
+0x8073ab90	class_init	symbol map: daSlowQuickTag_c_classInit
+0x8073c2a0	class_init	symbol map: daSpinWire_c_classInit
+0x8073ed10	class_init	symbol map: daTagEnvSound_c_classInit
+0x80742600	execute_state_del_wait	symbol map: daTeamPukuPuku_c::executeState_DelWait
+0x80743f50	class_init	symbol map: daTorideKokoopaDemo_c_classInit
+0x80744b10	class_init	symbol map: daUnitChikuwa_c_classInit
+0x80745a80	class_init	symbol map: daUnteiRope_c_classInit
+0x8074edb0	class_init	symbol map: daWallInsectMgr_c_classInit
+0x8074fa80	execute_state_wait	symbol map: daWarpCannon_c::executeState_Wait
+0x8074fb70	initialize_state_cannon_up	symbol map: daWarpCannon_c::initializeState_CannonUp
+0x8074fc20	initialize_state_body_roll_wait	symbol map: daWarpCannon_c::initializeState_BodyRollWait
+0x8074fc90	execute_state_body_roll_wait	symbol map: daWarpCannon_c::executeState_BodyRollWait
+0x8074fd00	initialize_state_body_roll	symbol map: daWarpCannon_c::initializeState_BodyRoll
+0x8074fd60	execute_state_body_roll	symbol map: daWarpCannon_c::executeState_BodyRoll
+0x8074fdf0	initialize_state_gun_up_wait	symbol map: daWarpCannon_c::initializeState_GunUpWait
+0x8074fe60	execute_state_gun_up_wait	symbol map: daWarpCannon_c::executeState_GunUpWait
+0x8074fed0	initialize_state_gun_up	symbol map: daWarpCannon_c::initializeState_GunUp
+0x8074ff30	execute_state_gun_up	symbol map: daWarpCannon_c::executeState_GunUp
+0x8074ff90	initialize_state_shoot_wait	symbol map: daWarpCannon_c::initializeState_ShootWait
+0x80750000	execute_state_shoot_wait	symbol map: daWarpCannon_c::executeState_ShootWait
+0x80750090	execute_state_scroll	symbol map: daWarpCannon_c::executeState_Scroll
+0x80750180	initialize_state_shoot	symbol map: daWarpCannon_c::initializeState_Shoot
+0x807518c0	class_init	symbol map: daWaterLift_c_classInit
+0x80751bd0	execute_state_waki	symbol map: daWaterLift_c::executeState_Waki
+0x80751c90	execute_state_move	symbol map: daWaterLift_c::executeState_Move
+0x807a6360	class_init	symbol map: daZoomPipe_c_classInit
+0x80a15c20	class_init	symbol map: daEnBigBlock_c_classInit
+0x80a16760	execute_state_wait	symbol map: daEnBigBlock_c::executeState_Wait
+0x80a16820	execute_state_off_disp	symbol map: daEnBigBlock_c::executeState_OffDisp
+0x80a1c8f0	create_items	symbol map: daEnBlock_c::create_items
+0x80a1cea0	create_sub_item	symbol map: daEnBlock_c::create_sub_item
+0x80a1d600	initialize_state_egg_move	symbol map: daEnBlock_c::initializeState_EggMove
+0x80a1d690	execute_state_egg_move	symbol map: daEnBlock_c::executeState_EggMove
+0x80a1dad0	class_init	symbol map: daEnBlockHatenaAngle_c_classInit
+0x80a1edf0	execute_state_search_id	symbol map: daEnBlockAngle_c::executeState_SearchID
+0x80a1ee80	execute_state_wait	symbol map: daEnBlockAngle_c::executeState_Wait
+0x80a1ef30	execute_state_non_move_wait	symbol map: daEnBlockAngle_c::executeState_NonMoveWait
+0x80a1f510	class_init	symbol map: daEnBlockCloud_c_classInit
+0x80a1fce0	execute_state_wait	symbol map: daEnBlockCloud_c::executeState_Wait
+0x80a20130	class_init	symbol map: daEnBlockHatenaPlayer_c_classInit
+0x80a20e70	execute_state_wait	symbol map: daEnBlockHatenaPlayer_c::executeState_Wait
+0x80a213a0	class_init	symbol map: daEnBlockSoroban_c_classInit
+0x80a22110	class_init	symbol map: daEnBlockStaffRoll_c_classInit
+0x80a23300	class_init	symbol map: daEnBlockSwich_c_classInit
+0x80a24040	class_init	symbol map: daEnBlockWater_c_classInit
+0x80a250a0	class_init	symbol map: daEnBlueCoin_c_classInit
+0x80a258a0	execute_state_wait	symbol map: daEnBlueCoin_c::executeState_Wait
+0x80a25950	initialize_state_demo_up	symbol map: daEnBlueCoin_c::initializeState_DemoUp
+0x80a25a20	execute_state_demo_up	symbol map: daEnBlueCoin_c::executeState_DemoUp
+0x80a3de90	raise_active_flags	body: writes 1 to +0xA90 and 1 to +0xA97 and nothing else.
+0x80a3dea0	init_from_kind	body: decodes the kind word at this+4 into the form, variant and fields, then installs the state; no name in the table.
+0x80a3f280	launch_with_speed	body: calls 0x80027E00 with the +0xA74 speed when the mode is not 0, 0xD or 0x10 and +0xA9A is zero.
+0x80a3f360	on_projectile_contact	body: filters the six projectile kinds, spawns the effect in mode 0x10, and sets +0xAA0.
+0x80a3f450	can_run	body: returns 0 while +0xA9A is set, or when 0x80036A70 fails, and otherwise returns 1 after the ground check.
+0x80a3f530	credit_player_and_retire	body: credits the contacting player, adds 100 score, plays sound 0x237 and retires through 0x80162510.
+0x80a3f660	turn_yaw_and_flip	body: steps +0x104 by plus or minus 0x71C through 0x8015F4F0 and flips +0xA96 when the step completes.
+0x80a3f6d0	release_if_active	body: returns unless +0xA90 is non-zero, then calls fn_800279f0 on the actor.
+0x80a3f6f0	place_on_parent	body: sets +0xAC, +0xB0 and +0xB4 to the parent position plus the 0x618 and 0x700 offsets.
+0x80a3f7a0	place_on_parent_height	body: places +0xB0 at the parent +0x524 height, with an optional +0x720 clamp path.
+0x80a3f840	place_at_parent_offset	body: writes +0xA58..+0xA60 and +0xAC..+0xB4 from the parent-relative triple and lifts +0xB0 by the parent +0x49C.
+0x80a3f9a0	place_below_parent	body: sets +0xB0 to +0x6F8 minus the parent +0x630, or retires when the parent is gone.
+0x80a3fa30	place_below_parent_copy	body: Byte-identical instruction sequence to fn_80a3f9a0.
+0x80a3fb30	tick_rearm_timer	body: decrements +0xA88 while non-zero and returns the result of 0x80A3FAC0 when it reaches zero.
+0x80a3fb80	execute_state_move	symbol map: daEnCoin_c::executeState_Move
+0x80a3fc20	initialize_state_wait_down	symbol map: daEnCoin_c::initializeState_WaitDown
+0x80a3fcc0	execute_state_wait_down	symbol map: daEnCoin_c::executeState_WaitDown
+0x80a3fd70	initialize_state_jump	symbol map: daEnCoin_c::initializeState_Jump
+0x80a3fec0	execute_state_jump	symbol map: daEnCoin_c::executeState_Jump
+0x80a3ff30	initialize_state_down	symbol map: daEnCoin_c::initializeState_Down
+0x80a3fff0	execute_state_down	symbol map: daEnCoin_c::executeState_Down
+0x80a401d0	initialize_state_swim_down	symbol map: daEnCoin_c::initializeState_SwimDown
+0x80a40220	execute_state_swim_down	symbol map: daEnCoin_c::executeState_SwimDown
+0x80a40290	initialize_state_swim	symbol map: daEnCoin_c::initializeState_Swim
+0x80a40390	execute_state_swim	symbol map: daEnCoin_c::executeState_Swim
+0x80a404a0	execute_state_five_block_wait	symbol map: daEnCoin_c::executeState_FiveBlockWait
+0x80a40530	execute_state_five_block_move	symbol map: daEnCoin_c::executeState_FiveBlockMove
+0x80a40630	execute_state_demo_up	symbol map: daEnCoin_c::executeState_DemoUp
+0x80a40740	initialize_state_egg_block	symbol map: daEnCoin_c::initializeState_EggBlock
+0x80a407d0	execute_state_egg_block	symbol map: daEnCoin_c::executeState_EggBlock
+0x80a40880	initialize_state_block_jump	symbol map: daEnCoin_c::initializeState_BlockJump
+0x80a409d0	execute_state_block_jump	symbol map: daEnCoin_c::executeState_BlockJump
+0x80a40a60	initialize_state_block_down_jump	symbol map: daEnCoin_c::initializeState_BlockDownJump
+0x80a40ba0	execute_state_block_down_jump	symbol map: daEnCoin_c::executeState_BlockDownJump
+0x80a40ca0	execute_state_water_stream	symbol map: daEnCoin_c::executeState_WaterStream
+0x80a40d90	execute_state_ice_wait	symbol map: daEnCoin_c::executeState_IceWait
+0x80a40f30	set_object_handle	body: is a single store of the handle to +0xA54.
+0x80a40fa0	emit_shape_effect	body: builds the flag word from the shape byte and calls 0x80064610 with effect id 0x191.
+0x80a41dc0	state_init_or_teardown	body: calls 0x8015F800(state, 0) and, when mode is positive, 0x802B9280(state).
+0x80a41e20	state_init_or_teardown_copy	body: is the same as fn_80a41dc0 with the same two calls.
+0x80a41f80	find_ready_owner	body: walks +0x30 owner links and returns the first object whose vtable slot +0xC returns non-zero.
+0x80a42060	actor_name_suffix_equals	body: extracts the part of the actor name after ':' and compares it with the given name.
+0x80a42bc0	execute_state_search_id	symbol map: daEnCoinAngle_c::executeState_SearchID
+0x80a42c20	initialize_state_wait_down	symbol map: daEnCoinAngle_c::initializeState_WaitDown
+0x80a42cc0	execute_state_wait_down	symbol map: daEnCoinAngle_c::executeState_WaitDown
+0x80a432d0	class_init	symbol map: daEnCoinFloor_c_classInit
+0x80a439a0	execute_state_floor_search	symbol map: daEnCoinFloor_c::executeState_FloorSearch
+0x80a43a40	execute_state_angle_move	symbol map: daEnCoinFloor_c::executeState_AngleMove
+0x80a43f40	class_init	symbol map: daEnCoinJugem_c_classInit
+0x80a442d0	execute_state_jugemthrow	symbol map: daEnCoinJugem_c::executeState_Jugemthrow
+0x80a44830	class_init	symbol map: daEnCoinJump_c_classInit
+0x80a44ba0	initialize_state_jump	symbol map: daEnCoinJump_c::initializeState_Jump
+0x80a44ca0	execute_state_jump	symbol map: daEnCoinJump_c::executeState_Jump
+0x80a45100	class_init	symbol map: daEnCoinVolt_c_classInit
+0x80a45780	execute_state_search_id	symbol map: daEnCoinVolt_c::executeState_SearchID
+0x80a45c30	class_init	symbol map: daEnCoinWater_c_classInit
+0x80a46870	class_init	symbol map: daEnCoinWind_c_classInit
+0x80a46cc0	execute_state_wind_move	symbol map: daEnCoinWind_c::executeState_WindMove
+0x80a46d10	initialize_state_pow_down	symbol map: daEnCoinWind_c::initializeState_PowDown
+0x80a46df0	execute_state_pow_down	symbol map: daEnCoinWind_c::executeState_PowDown
+0x80a5c4b0	execute_state_wait	symbol map: daEnFruit_c::executeState_Wait
+0x80a6ba60	class_init	symbol map: daEnGreenCoin_c_classInit
+0x80a6c2f0	execute_state_wait	symbol map: daEnGreenCoin_c::executeState_Wait
+0x80a6c3e0	execute_state_move	symbol map: daEnGreenCoin_c::executeState_Move
+0x80a83de0	class_init	symbol map: daEnItem_c_classInit
+0x80a855a0	play_get_item_effect	symbol map: daEnItem_c::playGetItemEffect
+0x80a85650	collect_item	symbol map: daEnItem_c::collectItem
+0x80a85d20	calc_z_pos	symbol map: daEnItem_c::calcZPos
+0x80a863d0	play_get_item_quake	symbol map: daEnItem_c::playGetItemQuake
+0x80a86400	start_get_item_shock	symbol map: daEnItem_c::startGetItemShock
+0x80a86420	check_water	symbol map: daEnItem_c::checkWater
+0x80a869f0	initialize_state_up_move	symbol map: daEnItem_c::initializeState_UpMove
+0x80a86a50	execute_state_up_move	symbol map: daEnItem_c::executeState_UpMove
+0x80a86b00	initialize_state_down_move	symbol map: daEnItem_c::initializeState_DownMove
+0x80a86b60	execute_state_down_move	symbol map: daEnItem_c::executeState_DownMove
+0x80a86bf0	initialize_state_drop_move	symbol map: daEnItem_c::initializeState_DropMove
+0x80a86d70	execute_state_drop_move	symbol map: daEnItem_c::executeState_DropMove
+0x80a86e40	initialize_state_red_coin_flash	symbol map: daEnItem_c::initializeState_RedCoinFlash
+0x80a86ed0	execute_state_red_coin_flash	symbol map: daEnItem_c::executeState_RedCoinFlash
+0x80a87030	execute_state_wait	symbol map: daEnItem_c::executeState_Wait
+0x80a87310	initialize_state_kinoko_move	symbol map: daEnItem_c::initializeState_KinokoMove
+0x80a873c0	execute_state_kinoko_move	symbol map: daEnItem_c::executeState_KinokoMove
+0x80a875b0	initialize_state_star_move	symbol map: daEnItem_c::initializeState_StarMove
+0x80a87640	execute_state_star_move	symbol map: daEnItem_c::executeState_StarMove
+0x80a877e0	initialize_state_propeller_move	symbol map: daEnItem_c::initializeState_PropellerMove
+0x80a878e0	execute_state_propeller_move	symbol map: daEnItem_c::executeState_PropellerMove
+0x80a87980	initialize_state_egg_create_up	symbol map: daEnItem_c::initializeState_EggCreateUp
+0x80a87a90	execute_state_egg_create_up	symbol map: daEnItem_c::executeState_EggCreateUp
+0x80a87bb0	initialize_state_obliquely_move	symbol map: daEnItem_c::initializeState_ObliquelyMove
+0x80a87c40	execute_state_obliquely_move	symbol map: daEnItem_c::executeState_ObliquelyMove
+0x80a87cc0	initialize_state_meter_drop_move	symbol map: daEnItem_c::initializeState_MeterDropMove
+0x80a87d50	execute_state_meter_drop_move	symbol map: daEnItem_c::executeState_MeterDropMove
+0x80a87de0	initialize_state_coin_jump	symbol map: daEnItem_c::initializeState_CoinJump
+0x80a87f20	execute_state_coin_jump	symbol map: daEnItem_c::executeState_CoinJump
+0x80a88040	execute_state_control_move	symbol map: daEnItem_c::executeState_ControlMove
+0x80a88090	initialize_state_free_drop	symbol map: daEnItem_c::initializeState_FreeDrop
+0x80a88150	execute_state_free_drop	symbol map: daEnItem_c::executeState_FreeDrop
+0x80a881d0	initialize_state_obliquely_jump_move	symbol map: daEnItem_c::initializeState_ObliquelyJumpMove
+0x80a88300	execute_state_obliquely_jump_move	symbol map: daEnItem_c::executeState_ObliquelyJumpMove
+0x80a88480	initialize_state_block_appear_multi_jump_up	symbol map: daEnItem_c::initializeState_BlockAppearMultiJumpUp
+0x80a88610	initialize_state_block_appear_multi_jump_down	symbol map: daEnItem_c::initializeState_BlockAppearMultiJumpDown
+0x80a88810	execute_state_block_appear_multi_jump_down	symbol map: daEnItem_c::executeState_BlockAppearMultiJumpDown
+0x80a888c0	initialize_state_big_coin_jump	symbol map: daEnItem_c::initializeState_BigCoinJump
+0x80a88a20	execute_state_big_coin_jump	symbol map: daEnItem_c::executeState_BigCoinJump
+0x80a88bc0	execute_state_big_coin_break	symbol map: daEnItem_c::executeState_BigCoinBreak
+0x80a88d50	execute_state_akoya_link_wait	symbol map: daEnItem_c::executeState_AkoyaLinkWait
+0x80a8a970	class_init	symbol map: daEnItemIvy_c_classInit
+0x80a8b370	initialize_state_move	symbol map: daEnItemIvy_c::initializeState_Move
+0x80a8b3f0	execute_state_move	symbol map: daEnItemIvy_c::executeState_Move
+0x80a8b4d0	execute_state_wait	symbol map: daEnItemIvy_c::executeState_Wait
+0x80a8b560	execute_state_demo_wait	symbol map: daEnItemIvy_c::executeState_DemoWait
+0x80a95d60	class_init	symbol map: daEnJumpdai_c_classInit
+0x80a95d90	da_en_jumpdai_c	symbol map: daEnJumpdai_c::daEnJumpdai_c
+0x80a969c0	execute_state_move_80a969c0	symbol map: daEnJumpdai_c::executeState_Move
+0x80a97370	finalize_state_carry_up	symbol map: daEnJumpdai_c::finalizeState_CarryUp
+0x80a973d0	execute_state_carry_up	symbol map: daEnJumpdai_c::executeState_CarryUp
+0x80a97530	initialize_state_carry_up_throw	symbol map: daEnJumpdai_c::initializeState_CarryUpThrow
+0x80a97650	execute_state_carry_up_throw	symbol map: daEnJumpdai_c::executeState_CarryUpThrow
+0x80a977c0	execute_state_move	symbol map: daEnJumpdai_c::executeState_Move
+0x80ab9030	initialize_state_jump_st	symbol map: daEnLiftHammerBros_c::initializeState_JumpSt
+0x80ab9a30	class_init	symbol map: daEnLiftRemoconTrpln_c_classInit
+0x80aba290	da_en_lift_rot_half_c	symbol map: daEnLiftRotHalf_c::daEnLiftRotHalf_c
+0x80abaa80	initialize_state_create_wait	symbol map: daEnLiftRotHalf_c::initializeState_CreateWait
+0x80abaad0	execute_state_create_wait	symbol map: daEnLiftRotHalf_c::executeState_CreateWait
+0x80abab50	execute_state_move	symbol map: daEnLiftRotHalf_c::executeState_Move
+0x80abbcc0	execute_state_move_normal	symbol map: daEnLiftZenToge_c::executeState_MoveNormal
+0x80ad3c10	seed_track	body: sets the pair from pos x/y, writes two keys into the track at +0x728 (0x800C1560), then commits it (0x800C1580)
+0x80ad3ce0	sample_rail_position	body: 0x800C1510 sets the rail offset from +0x840, 0x800C12B0 samples the rail into pos x and y
+0x80ad4000	enter_popped	body: gated by +0x664/+0x662/+0x68C; enters state 0x80352AF4, sets the timers, unregisters the collision and +0x534, submits the actor and effect records
+0x80ad45e0	commit_holder_offset	body: holder position plus +0x700..+0x708 and the bias words written to pos and the committed point +0x828..+0x830
+0x80ad46c0	advance_frame	body: holder +0x524 step applied to the height wrap (+0x720 == 0) or to pos y (otherwise)
+0x80ad47e0	execute_state_serch_rail_id	symbol map: daEnObjBlock_c::executeState_SerchRailID
+0x80ad4850	execute_state_serch_obj_pol_id	symbol map: daEnObjBlock_c::executeState_SerchObjPolID
+0x80ad48c0	execute_state_wait	symbol map: daEnObjBlock_c::executeState_Wait
+0x80ad4dc0	destroy	body: 0x8015F800(this, 0), then 0x802B9280(this) when flags > 0 (deleting destructor shape)
+0x80ad8a60	execute_state_search_id	symbol map: daEnObjRotationBlock_c::executeState_SearchID
+0x80add260	class_init	symbol map: daEnPataBlock_c_classInit
+0x80ade300	execute_state_fly_normal	symbol map: daEnPataBlock_c::executeState_Fly_Normal
+0x80ade3a0	execute_state_fly_8_loop	symbol map: daEnPataBlock_c::executeState_Fly_8Loop
+0x80ade450	execute_state_fly_up_down	symbol map: daEnPataBlock_c::executeState_Fly_UpDown
+0x80aeba00	class_init	symbol map: daEnRailPolyChild_c_classInit
+0x80aeba30	da_en_rail_poly_child_c	symbol map: daEnRailPolyChild_c::daEnRailPolyChild_c
+0x80aec7b0	execute_state_wait_ct_parent	symbol map: daEnRailPolyChild_c::executeState_WaitCtParent
+0x80aec850	initialize_state_move	symbol map: daEnRailPolyChild_c::initializeState_Move
+0x80aec8e0	execute_state_move	symbol map: daEnRailPolyChild_c::executeState_Move
+0x80aedb90	class_init	symbol map: daEnRailPolyParent_c_classInit
+0x80aedd40	execute_state_rail_move	symbol map: daEnRailPolyParent_c::executeState_RailMove
+0x80aee850	class_init	symbol map: daEnRailPoly_c_classInit
+0x80aef130	execute_state_rail_move	symbol map: daEnRailPoly_c::executeState_RailMove
+0x80af01e0	undef_80_a92_e80	symbol map: daEnRedRing_c::UNDEF_80A92E80
+0x80af03a0	initialize_state_wait	symbol map: daEnRedRing_c::initializeState_Wait
+0x80af0440	finalize_state_wait	symbol map: daEnRedRing_c::finalizeState_Wait
+0x80af04a0	execute_state_wait	symbol map: daEnRedRing_c::executeState_Wait
+0x80af0660	execute_state_vanish	symbol map: daEnRedRing_c::executeState_Vanish
+0x80af0cf0	class_init	symbol map: daEnRedcoin_c_classInit
+0x80af15b0	select_items	symbol map: daEnRedcoin_c::selectItems
+0x80af16a0	award_items	symbol map: daEnRedcoin_c::awardItems
+0x80af18b0	execute_state_move	symbol map: daEnRedcoin_c::executeState_Move
+0x80af19b0	execute_state_get_demo	symbol map: daEnRedcoin_c::executeState_GetDemo
+0x80af57a0	da_en_rot_block_c	symbol map: daEnRotBlock_c::daEnRotBlock_c
+0x80af5be0	execute_state_search	symbol map: daEnRotBlock_c::executeState_Search
+0x80af5c60	execute_state_move	symbol map: daEnRotBlock_c::executeState_Move
+0x80b06a50	class_init	symbol map: daEnStarCoin_c_classInit
+0x80b07ce0	execute_state_search_id	symbol map: daEnStarCoin_c::executeState_SearchID
+0x80b07d70	execute_state_get_wait	symbol map: daEnStarCoin_c::executeState_GetWait
+0x80b07ed0	execute_state_demo_down	symbol map: daEnStarCoin_c::executeState_DemoDown
+0x80b08020	initialize_state_wait_down	symbol map: daEnStarCoin_c::initializeState_WaitDown
+0x80b080b0	execute_state_wait_down	symbol map: daEnStarCoin_c::executeState_WaitDown
+0x80b18940	class_init	symbol map: daDokanWakidashi_c_classInit
+0x80b209e0	class_init	symbol map: daEnBlockHelp_c_classInit
+0x80b25de0	clear	symbol map: daEnWhiteBlock_c::clear
+0x80b26a10	execute_state_down_wait	symbol map: daEnWhiteBlock_c::executeState_DownWait
+0x80b29910	initialize_state_wait	symbol map: daEnWoodBox_c::initializeState_Wait
+0x80b299a0	execute_state_wait	symbol map: daEnWoodBox_c::executeState_Wait

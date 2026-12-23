@@ -1,0 +1,49 @@
+{
+  "name": "sInputRecord_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 20,
+      "size": 4,
+      "type": "u32",
+      "name": "held_bits",
+      "evidence": "w94_input_bit treats this word as the held mask"
+    },
+    {
+      "offset": 28,
+      "size": 4,
+      "type": "u32",
+      "name": "pressed_bits",
+      "evidence": "w94_input_bit latches a bit into the pressed path when set here"
+    },
+    {
+      "offset": 32,
+      "size": 4,
+      "type": "u32",
+      "name": "latched_bits",
+      "evidence": "w94_input_bit ORs a newly pressed bit into this word"
+    },
+    {
+      "offset": 36,
+      "size": 4,
+      "type": "u32",
+      "name": "hold_counter",
+      "evidence": "w94_input_bit counts this down for held bits"
+    },
+    {
+      "offset": 40,
+      "size": 4,
+      "type": "u32",
+      "name": "hold_reload",
+      "evidence": "w94_input_bit reloads hold_counter from this word on a new press"
+    },
+    {
+      "offset": 44,
+      "size": 4,
+      "type": "u32",
+      "name": "repeat_reload",
+      "evidence": "w94_input_bit reloads hold_counter from this word for a held bit with zero counter"
+    }
+  ]
+}

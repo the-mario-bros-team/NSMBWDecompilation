@@ -1,10 +1,12 @@
-//! `dKinopioMdl_c`: 2 functions.
+//! `dKinopioMdl_c`, the player model for the Toads.
 //!
-//! Moved from `src/game/stage.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! It builds on the common player model (`dPlayerMdl_c`, constructed by
+//! `0x800D2DD0`) and holds two texture animations of its own. Start at
+//! [`fn_800bcb80`], the constructor.
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DKinopioMdl};
 use crate::game::stage::*;
 
 
@@ -12,13 +14,12 @@ use crate::game::stage::*;
 // 0x800BD1E0
 // ---------------------------------------------------------------------------
 
-/// Returns the position record for the object's current layout mode.
-///
-/// Mode `2` selects `+0x824`, mode `3` selects `+0x850`, and every other value
-/// falls back to `+0x668`.
+/// `getBodyTexAnm`: the body texture animation chosen by the word at `+0x770`:
+/// 2 gives the one at `+0x824`, 3 the one at `+0x850`, anything else `+0x668`.
 ///
 /// # Original
 /// - Ghidra: `FUN_800bd1e0` at `0x800BD1E0` (44 bytes)
+/// - Symbol: `dKinopioMdl_c::getBodyTexAnm()`
 /// - Evidence: `work/ghidra/main-gb/export/800bd1e0_FUN_800bd1e0.c`
 /// - observed: `if (*(int *)(param_1 + 0x770) == 2) return param_1 + 0x824;`,
 ///   the `== 3` arm returning `param_1 + 0x850`, and
@@ -40,7 +41,7 @@ use crate::game::stage::*;
 /// # Confidence
 /// high - the mode word and all three offsets are literal.
 pub unsafe fn fn_800bd1e0(this: usize) -> usize {
-    match read_i32(this + 0x770) {
+    match DKinopioMdl::at(this).unk_770() {
         2 => this + 0x824,
         3 => this + 0x850,
         _ => this + 0x668,
@@ -51,17 +52,11 @@ pub unsafe fn fn_800bd1e0(this: usize) -> usize {
 // 0x800BCB80
 // ---------------------------------------------------------------------------
 
-/// Constructs the large panel object and installs its embedded interfaces.
-///
-/// After the base constructor `0x800D2DD0` the object takes vtable
-/// `0x80315EE8` and two interface pairs: `+0x824`/`+0x828`/`+0x82C` plus the
-/// `+0x830` block, and `+0x850`/`+0x854`/`+0x858` plus the `+0x85C` block.
-/// Each pair starts on `0x803295D8`, is initialised, and is then re-tagged
-/// with `0x80329548`. The tail stores the `Kinopio` name pointer at `+0x778`
-/// and the literal `0xF` at `+0x77C`.
+/// Constructs a `dKinopioMdl_c` for player `player` and returns it.
 ///
 /// # Original
 /// - Ghidra: `FUN_800bcb80` at `0x800BCB80` (180 bytes)
+/// - Symbol: `dKinopioMdl_c::__ct(unsigned char)`
 /// - Evidence: `work/ghidra/main-gb/export/800bcb80_FUN_800bcb80.c`
 /// - observed: `FUN_800d2dd0();`, `*param_1 = &DAT_80315ee8;`,
 ///   `param_1[0x209] = &DAT_803295d8;`, the two
@@ -90,20 +85,20 @@ pub unsafe fn fn_800bd1e0(this: usize) -> usize {
 /// (its `0x800D5330` keeps it: `mr r30,r4`).
 pub unsafe fn fn_800bcb80(this: usize, player: u32) -> usize {
     platform::call2(W88_BASE_CTOR, this as u32, player);
-    write_u32(this + 0x828, 0);
+    DKinopioMdl::at(this).set_unk_828(0);
     write_u32(this, W88_VT_80315EE8 as u32);
-    write_u32(this + 0x824, W88_VT_803295D8 as u32);
-    write_u32(this + 0x82c, 0);
+    DKinopioMdl::at(this).set_unk_824(W88_VT_803295D8 as u32);
+    DKinopioMdl::at(this).set_unk_82c(0);
     platform::call1(W88_BLOCK_INIT, (this + 0x830) as u32);
-    write_u32(this + 0x84c, 0);
-    write_u32(this + 0x824, W88_VT_80329548 as u32);
-    write_u32(this + 0x850, W88_VT_803295D8 as u32);
-    write_u32(this + 0x854, 0);
-    write_u32(this + 0x858, 0);
+    DKinopioMdl::at(this).set_unk_84c(0);
+    DKinopioMdl::at(this).set_unk_824(W88_VT_80329548 as u32);
+    DKinopioMdl::at(this).set_unk_850(W88_VT_803295D8 as u32);
+    DKinopioMdl::at(this).set_unk_854(0);
+    DKinopioMdl::at(this).set_unk_858(0);
     platform::call1(W88_BLOCK_INIT, (this + 0x85c) as u32);
-    write_u32(this + 0x850, W88_VT_80329548 as u32);
-    write_u32(this + 0x878, 0);
-    write_u32(this + 0x778, W88_TBL_KINOPIO as u32);
-    write_u32(this + 0x77c, 0xf);
+    DKinopioMdl::at(this).set_unk_850(W88_VT_80329548 as u32);
+    DKinopioMdl::at(this).set_unk_878(0);
+    DKinopioMdl::at(this).set_character_name(W88_TBL_KINOPIO as u32);
+    DKinopioMdl::at(this).set_unk_77c(0xf);
     this
 }

@@ -1,0 +1,155 @@
+{
+  "name": "daNut_c",
+  "base": "dActor_c",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 172,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_ac"
+    },
+    {
+      "offset": 176,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_b0"
+    },
+    {
+      "offset": 356,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_164"
+    },
+    {
+      "offset": 360,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_168"
+    },
+    {
+      "offset": 364,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_16c"
+    },
+    {
+      "offset": 368,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_170"
+    },
+    {
+      "offset": 916,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_394"
+    },
+    {
+      "offset": 1004,
+      "size": 4,
+      "type": "u32",
+      "name": "brres_resource",
+      "note": "fn_80705fb0 stores the 0x800DF180 BRRES load result here and passes its address to 0x8023_9E30 to get the model"
+    },
+    {
+      "offset": 1020,
+      "size": 2,
+      "type": "i16",
+      "name": "vertical_step",
+      "note": "fn_80706510 integrates it by the rate each frame and clamps it against the floor; fn_80706230 scales it into speed x; fn_80706440 sets it to 0x600"
+    },
+    {
+      "offset": 1022,
+      "size": 2,
+      "type": "i16",
+      "name": "vertical_floor",
+      "note": "fn_80706510 clamps the step against it and writes -512 to it when the hold timer runs out"
+    },
+    {
+      "offset": 1024,
+      "size": 2,
+      "type": "i16",
+      "name": "vertical_rate",
+      "note": "fn_80706510 and fn_80706690 subtract it from the step each frame; fn_80706440 sets it to 0x30 or clears it"
+    },
+    {
+      "offset": 1028,
+      "size": 4,
+      "type": "f32",
+      "name": "width",
+      "note": "fn_80705c60 stores 16 * (bits + 4) here; fn_80706280 uses half of it as the x tolerance"
+    },
+    {
+      "offset": 1032,
+      "size": 4,
+      "type": "f32",
+      "name": "height",
+      "note": "fn_80705c60 stores the height here; fn_80706850 uses half of it as the rider lift amplitude"
+    },
+    {
+      "offset": 1036,
+      "size": 4,
+      "type": "i32",
+      "name": "hold_timer",
+      "note": "fn_80706510 skips integration while it is positive, counts it down, and sets the floor when it reaches zero"
+    },
+    {
+      "offset": 1040,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "centred_position",
+      "note": "fn_80705c60 writes pos x plus half width, pos y minus half height, and pos z here"
+    },
+    {
+      "offset": 1052,
+      "size": 4,
+      "type": "u32",
+      "name": "motion_record_a",
+      "note": "fn_80705c60 fills it and passes its address to 0x8006D090 on the bit-4-clear branch"
+    },
+    {
+      "offset": 1056,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_420"
+    },
+    {
+      "offset": 1060,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_424"
+    },
+    {
+      "offset": 1064,
+      "size": 4,
+      "type": "u32",
+      "name": "motion_record_b",
+      "note": "fn_80705c60 fills it and passes its address to 0x8006D090 on the bit-4-set branch"
+    },
+    {
+      "offset": 1068,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_42c"
+    },
+    {
+      "offset": 1072,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_430"
+    },
+    {
+      "offset": 1076,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_434"
+    },
+    {
+      "offset": 1084,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_43c"
+    }
+  ]
+}

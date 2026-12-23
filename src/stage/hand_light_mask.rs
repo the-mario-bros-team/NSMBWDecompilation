@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DHandLightMask};
 use crate::game::stage::*;
 
 
@@ -42,25 +43,26 @@ use crate::game::stage::*;
 /// high - every store and the vtable are literal; the descriptor's role is
 /// inferred from the duplicated copy.
 pub unsafe fn fn_800ccd90(this: usize) {
-    write_u32(this, W85_VT_80317830 as u32);
+    let hand_light_mask = DHandLightMask::at(this);
+    hand_light_mask.set_unk_0(W85_VT_80317830 as u32);
     let a = read_u32(W85_ROW_DESCRIPTOR);
     let b = read_u32(W85_ROW_DESCRIPTOR + 4);
     let c = read_u32(W85_ROW_DESCRIPTOR + 8);
-    write_u32(this + 4, a);
-    write_u32(this + 8, b);
-    write_u32(this + 0xc, c);
-    write_u32(this + 0x10, a);
-    write_u32(this + 0x14, b);
-    write_u32(this + 0x18, c);
-    write_u16(this + 0x1c, 0);
-    write_u16(this + 0x1e, 0);
+    hand_light_mask.set_unk_4(a);
+    hand_light_mask.set_unk_8(b);
+    hand_light_mask.set_unk_c(c);
+    hand_light_mask.set_unk_10(a);
+    hand_light_mask.set_unk_14(b);
+    hand_light_mask.set_unk_18(c);
+    hand_light_mask.set_unk_1c(0);
+    hand_light_mask.set_unk_1e(0);
     let zero = read_u32(W85_F_6700);
-    write_u32(this + 0x20, zero);
-    write_u32(this + 0x24, zero);
-    write_u32(this + 0x28, 0);
-    write_u32(this + 0x2c, 0);
-    write_u32(this + 0x30, 0);
-    write_u32(this + 0x34, 0);
+    hand_light_mask.set_unk_20(zero);
+    hand_light_mask.set_unk_24(zero);
+    hand_light_mask.set_unk_28(0);
+    hand_light_mask.set_unk_2c(0);
+    hand_light_mask.set_unk_30(0);
+    hand_light_mask.set_unk_34(0);
 }
 
 // ---------------------------------------------------------------------------
@@ -100,6 +102,7 @@ pub unsafe fn fn_800ccd90(this: usize) {
 /// high - the loader arguments, the two allocations and the five-word bind are
 /// literal.
 pub unsafe fn fn_800cce00(this: usize, archive: u32) -> u32 {
+    let hand_light_mask = DHandLightMask::at(this);
     platform::call6(
         0x8016_A960,
         archive,
@@ -115,14 +118,14 @@ pub unsafe fn fn_800cce00(this: usize, archive: u32) -> u32 {
     } else {
         record = 0;
     }
-    write_u32(this + 0x30, record as u32);
+    hand_light_mask.set_unk_30(record as u32);
     let mut helper = platform::call1(0x802B_9210, 0xc) as usize;
     if helper != 0 {
         fn_800cb470(helper);
     } else {
         helper = 0;
     }
-    write_u32(this + 0x28, helper as u32);
+    hand_light_mask.set_unk_28(helper as u32);
     platform::call5(0x800C_B490, helper as u32, archive, record as u32, 1, 5);
     platform::call1(0x8016_A9B0, archive);
     1

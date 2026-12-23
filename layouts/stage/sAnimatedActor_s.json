@@ -1,0 +1,28 @@
+{
+  "name": "sAnimatedActor_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "anim_sub",
+      "evidence": "fn_800b6ef0 calls slot 0x1c of the vtable of this+8"
+    },
+    {
+      "offset": 142,
+      "size": 4,
+      "type": "u32",
+      "name": "block_scan_target",
+      "evidence": "fn_800b6ef0 passes this+0x8e to the block scan call"
+    },
+    {
+      "offset": 548,
+      "size": 4,
+      "type": "u32",
+      "name": "state_record_ptr",
+      "evidence": "fn_800b6ef0 reads the u8 kind at +0x348 of the record this word points to"
+    }
+  ]
+}

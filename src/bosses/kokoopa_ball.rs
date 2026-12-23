@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActor, DBaseActor, DaKokoopaBall};
+use crate::bosses::boss::actor_method;
 use crate::game::bases::*;
 
 
@@ -33,29 +35,26 @@ use crate::game::bases::*;
 /// # Confidence
 /// high - every store, table read, virtual call and sound id is explicit.
 pub unsafe fn fn_806b5ce0(actor: usize) {
-    platform::write_u32(actor + 0xEC, platform::read_u32(crate::platform::rel(0x807C_AA78)));
-    platform::write_u32(actor + 0xF8, platform::read_u32(crate::platform::rel(0x807C_AB08)));
-    platform::write_f32(actor + 0x114, -platform::read_f32(crate::platform::rel(0x807C_AA88)));
+    DBaseActor::at(actor).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_AA78))));
+    DBaseActor::at(actor).speed_target().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_AB08))));
+    DBaseActor::at(actor).set_gravity(-platform::read_f32(crate::platform::rel(0x807C_AA88)));
 
-    let index = platform::read_u8(actor + 0x348) as usize;
+    let index = DActor::at(actor).facing() as usize;
     let table_char = platform::read_u8(0x8042_C1A0 + index) as i8;
     // observed: signed-byte conversion through the 2^52+2^31 constant at
     // 0x807CAB00 (see [`fn_806b5a80`]).
-    platform::write_f32(
-        actor + 0xE8,
-        (table_char as f32) * platform::read_f32(crate::platform::rel(0x807C_AA74)),
-    );
+    DBaseActor::at(actor).speed().set_x((table_char as f32) * platform::read_f32(crate::platform::rel(0x807C_AA74)));
 
-    platform::write_u16(actor + 0x6D4, actor_method0(actor, 0x2A4) as u16);
-    platform::write_u32(actor + 0x360, 1);
+    DaKokoopaBall::at(actor).set_spin_speed(actor_method0(actor, 0x2A4) as i16);
+    DActor::at(actor).set_action_state(1);
     platform::in_frame(crate::platform::rel(0x806B_5A80u32), || fn_806b5a80(actor));
-    platform::write_u32(actor + 0x6C8, platform::read_u32(crate::platform::rel(0x807C_AA64)));
-    platform::write_f32(actor + 0x6D8, actor_method0_f32(actor, 0x28C));
+    DaKokoopaBall::at(actor).set_unk_6c8(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_AA64))));
+    DaKokoopaBall::at(actor).set_bounce_speed(actor_method0_f32(actor, 0x28C));
 
-    abi_call1!(0x8007_F900, actor + 0x5E0);
+    abi_call1!(0x8007_F900, actor + DaKokoopaBall::OFFSET_BG_COLLISION);
 
     let mut sample = crate::platform::GuestLocal::new( [0u32; 2]);
-    abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, actor + 0xAC);
+    abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
     abi_call4!(
         0x8019_7F00,
         platform::read_u32(0x8042_9D5C),
@@ -101,19 +100,19 @@ pub unsafe fn fn_806b5e00(this: usize) {
         0x8015_F470,
         one,
         platform::read_f32(crate::platform::rel(0x807C_AB0C)),
-        (this + 0x6C8) as u32,
+        (this + DaKokoopaBall::OFFSET_UNK_6C8) as u32,
     );
-    let probe = abi_call2!(0x8006_FA40, this + 0x1EC, 0);
+    let probe = abi_call2!(0x8006_FA40, this + DActor::OFFSET_BC, 0);
 
     if probe == 0 {
-        let state = crate::game::layouts::DActor::at(this as usize).action_state();
+        let state = DActor::at(this as usize).action_state();
         if state == 1 {
             abi_call1!(0x8006_CDE0, this);
             abi_call1!(0x8009_55F0, this);
             let current = actor_method0(this, 0x2A4) as u16 as i16;
             // observed: `extsh r3` / `lha r4,0x6D4` / `subf`: a 32-bit difference,
             // not cut back to 16 bits before the int-to-float conversion.
-            let delta = current as i32 - platform::read_u16(this + 0x6D4) as i16 as i32;
+            let delta = current as i32 - DaKokoopaBall::at(this).spin_speed() as i32;
             let mut direction = back;
             if zero < delta as f32 {
                 direction = one;
@@ -121,32 +120,32 @@ pub unsafe fn fn_806b5e00(this: usize) {
             let step = (scale * direction) as i32 as i16;
             abi_call3!(
                 0x8015_F340,
-                this + 0x6D4,
+                this + DaKokoopaBall::OFFSET_SPIN_SPEED,
                 current as i32,
                 step as i32
             );
-            crate::game::layouts::DBaseActor::at(this as usize).angle().set_z(((crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16).wrapping_add(platform::read_u16(this + 0x6D4))) as i16);
+            DBaseActor::at(this as usize).angle().set_z(((DBaseActor::at(this as usize).angle().z() as u16).wrapping_add((DaKokoopaBall::at(this).spin_speed() as u16))) as i16);
 
-            if abi_call1!(0x8007_2BC0, this + 0x1EC) != 0
-                && crate::game::layouts::DBaseActor::at(this as usize).speed().y() <= zero
+            if abi_call1!(0x8007_2BC0, this + DActor::OFFSET_BC) != 0
+                && DBaseActor::at(this as usize).speed().y() <= zero
             {
                 let lift = actor_method0_f32(this, 0x288);
                 let mut point = crate::platform::GuestLocal::new( [0u32; 3]);
-                point[0] = crate::game::layouts::DBaseActor::at(this as usize).pos().x().to_bits();
-                point[1] = (crate::game::layouts::DBaseActor::at(this as usize).pos().y() - lift).to_bits();
-                point[2] = crate::game::layouts::DBaseActor::at(this as usize).pos().z().to_bits();
+                point[0] = DBaseActor::at(this as usize).pos().x().to_bits();
+                point[1] = (DBaseActor::at(this as usize).pos().y() - lift).to_bits();
+                point[2] = DBaseActor::at(this as usize).pos().z().to_bits();
                 abi_call5!(
                     0x8007_57B0,
                     point.as_mut_ptr() as u32,
-                    this + 0x6C4,
-                    crate::game::layouts::DActor::at(this as usize).layer() as u32,
+                    this + DaKokoopaBall::OFFSET_BASE_Y,
+                    DActor::at(this as usize).layer() as u32,
                     1,
                     0xFFFF_FFFF
                 );
                 abi_call2!(crate::platform::rel(0x806B_4ED0), this, 1);
-                crate::game::layouts::DActor::at(this as usize).set_action_state(2);
+                DActor::at(this as usize).set_action_state(2);
                 let mut position = crate::platform::GuestLocal::new( [0u32; 2]);
-                abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, this + 0xAC);
+                abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, this + DBaseActor::OFFSET_POS);
                 abi_call4!(
                     0x8019_8C30,
                     platform::read_u32(0x8042_9D60),
@@ -155,36 +154,33 @@ pub unsafe fn fn_806b5e00(this: usize) {
                     0
                 );
                 abi_call1!(crate::platform::rel(0x806B_4F90), this);
-                if platform::read_f32(this + 0x6D8) < actor_method0_f32(this, 0x2A8) {
+                if DaKokoopaBall::at(this).bounce_speed() < actor_method0_f32(this, 0x2A8) {
                     actor_method1(this, 0xD4, crate::platform::rel(0x8082_C4FC));
                 }
             }
         } else if state == 2 {
             abi_call1!(0x8009_55F0, this);
-            let travel = platform::read_u16(this + 0x6D4) as i16;
+            let travel = DaKokoopaBall::at(this).spin_speed();
             let mut direction = back;
             if zero < travel as f32 {
                 direction = one;
             }
             let step = (scale * -direction) as i32 as i16;
-            abi_call3!(0x8015_F340, this + 0x6D4, 0, step as i32);
-            crate::game::layouts::DBaseActor::at(this as usize).angle().set_z(((crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16).wrapping_add(platform::read_u16(this + 0x6D4))) as i16);
+            abi_call3!(0x8015_F340, this + DaKokoopaBall::OFFSET_SPIN_SPEED, 0, step as i32);
+            DBaseActor::at(this as usize).angle().set_z(((DBaseActor::at(this as usize).angle().z() as u16).wrapping_add((DaKokoopaBall::at(this).spin_speed() as u16))) as i16);
 
             let ratio = actor_method0_f32(this, 0x284);
             let span = actor_method0_f32(this, 0x288);
-            crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(platform::read_f32(this + 0x6C4) + crate::game::layouts::DBaseActor::at(this as usize).scale().y() * (span / ratio));
-            if platform::read_f32(crate::platform::rel(0x8082_C38C)) <= platform::read_f32(this + 0x6DC) {
-                crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(platform::read_f32(this + 0x6D8));
-                crate::game::layouts::DActor::at(this as usize).set_action_state(1);
-                platform::write_f32(
-                    this + 0x6D8,
-                    platform::read_f32(this + 0x6D8) * actor_method0_f32(this, 0x290),
-                );
+            DBaseActor::at(this as usize).pos().set_y(DaKokoopaBall::at(this).base_y() + DBaseActor::at(this as usize).scale().y() * (span / ratio));
+            if platform::read_f32(crate::platform::rel(0x8082_C38C)) <= DaKokoopaBall::at(this).unk_6dc() {
+                DBaseActor::at(this as usize).speed().set_y(DaKokoopaBall::at(this).bounce_speed());
+                DActor::at(this as usize).set_action_state(1);
+                DaKokoopaBall::at(this).set_bounce_speed(DaKokoopaBall::at(this).bounce_speed() * actor_method0_f32(this, 0x290));
             }
         }
     } else {
         let mut position = crate::platform::GuestLocal::new( [0u32; 2]);
-        abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, this + 0xAC);
+        abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, this + DBaseActor::OFFSET_POS);
         abi_call4!(
             0x8019_8C30,
             platform::read_u32(0x8042_9D5C),
@@ -447,32 +443,32 @@ pub unsafe fn fn_806b6db0(interface: usize, object: u32) -> u32 {
 /// high - three identical virtual calls and every store are explicit; only the
 /// meaning of the returned value is `// unknown:`.
 pub unsafe fn fn_806b53f0(actor: usize) {
-    platform::write_u32(actor + 0x5BC, 0);
-    platform::write_u32(actor + 0x5C0, 0);
+    DaKokoopaBall::at(actor).set_unk_5bc(0);
+    DaKokoopaBall::at(actor).set_unk_5c0(0);
 
     // observed: the first C call prints no arguments, but the same slot is
     // called with `param_1` twice below; `this` stays in `r3`.
     let first = actor_method0_f32(actor, 0x288);
 
-    platform::write_u32(actor + 0x5C8, 0);
-    platform::write_u32(actor + 0x5CC, 0);
-    platform::write_u32(actor + 0x5C4, (first as i32).wrapping_shl(12) as u32);
+    DaKokoopaBall::at(actor).set_unk_5c8(0);
+    DaKokoopaBall::at(actor).set_unk_5cc(0);
+    DaKokoopaBall::at(actor).set_unk_5c4((first as i32).wrapping_shl(12) as u32);
 
     let second = actor_method0_f32(actor, 0x288);
-    platform::write_u32(actor + 0x5D4, 0);
-    platform::write_u32(actor + 0x5D0, (second as i32).wrapping_mul(-0x1000) as u32);
+    DaKokoopaBall::at(actor).set_unk_5d4(0);
+    DaKokoopaBall::at(actor).set_unk_5d0((second as i32).wrapping_mul(-0x1000) as u32);
 
     let third = actor_method0_f32(actor, 0x288);
-    platform::write_u32(actor + 0x5DC, 0);
-    platform::write_u32(actor + 0x5D8, (third as i32).wrapping_shl(12) as u32);
+    DaKokoopaBall::at(actor).set_unk_5dc(0);
+    DaKokoopaBall::at(actor).set_unk_5d8((third as i32).wrapping_shl(12) as u32);
 
     abi_call5!(
         0x8006_D090,
-        actor + 0x1EC,
+        actor + DActor::OFFSET_BC,
         actor,
-        actor + 0x5C8,
-        actor + 0x5BC,
-        actor + 0x5D4
+        actor + DaKokoopaBall::OFFSET_UNK_5C8,
+        actor + DaKokoopaBall::OFFSET_UNK_5BC,
+        actor + DaKokoopaBall::OFFSET_UNK_5D4
     );
 }
 
@@ -499,8 +495,8 @@ pub unsafe fn fn_806b53f0(actor: usize) {
 /// # Confidence
 /// high - the flag test and the single virtual call are explicit.
 pub unsafe fn fn_806b58e0(actor: usize) -> u32 {
-    if platform::read_u32(actor + 0x6D0) != 0 {
-        vmethod0(actor + 0x544, 0x14);
+    if DaKokoopaBall::at(actor).unk_6d0() != 0 {
+        vmethod0(actor + DaKokoopaBall::OFFSET_UNK_544, 0x14);
     }
     1
 }
@@ -537,19 +533,16 @@ pub unsafe fn fn_806b59a0(actor: usize, source: usize) {
         variant = platform::read_u8(byte_ptr);
     }
 
-    platform::write_u8(actor + 0x432, 1);
-    platform::write_u32(actor + 0x414, platform::read_u32(crate::platform::rel(0x807C_AAE0)));
-    platform::write_u32(actor + 0x418, platform::read_u32(crate::platform::rel(0x807C_AAE4)));
-    platform::write_u32(actor + 0x41C, platform::read_u32(crate::platform::rel(0x807C_AAE8)));
-    platform::write_u32(actor + 0x420, platform::read_u32(crate::platform::rel(0x807C_AAEC)));
-    platform::write_u32(actor + 0x424, platform::read_u32(crate::platform::rel(0x807C_AAF0)));
-    platform::write_u32(actor + 0x428, platform::read_u32(crate::platform::rel(0x807C_AAF4)));
-    platform::write_u32(actor + 0x42C, platform::read_u32(crate::platform::rel(0x807C_AAF8)));
-    platform::write_u8(
-        actor + 0x430,
-        (platform::read_u32(crate::platform::rel(0x807C_AAFC)) >> 24) as u8,
-    );
-    platform::write_u8(actor + 0x431, variant);
+    DaKokoopaBall::at(actor).set_unk_432(1);
+    DaKokoopaBall::at(actor).set_unk_414(platform::read_u32(crate::platform::rel(0x807C_AAE0)));
+    DaKokoopaBall::at(actor).set_unk_418(platform::read_u32(crate::platform::rel(0x807C_AAE4)));
+    DaKokoopaBall::at(actor).set_unk_41c(platform::read_u32(crate::platform::rel(0x807C_AAE8)));
+    DaKokoopaBall::at(actor).set_unk_420(platform::read_u32(crate::platform::rel(0x807C_AAEC)));
+    DaKokoopaBall::at(actor).set_unk_424(platform::read_u32(crate::platform::rel(0x807C_AAF0)));
+    DaKokoopaBall::at(actor).set_unk_428(platform::read_u32(crate::platform::rel(0x807C_AAF4)));
+    DaKokoopaBall::at(actor).set_unk_42c(platform::read_u32(crate::platform::rel(0x807C_AAF8)));
+    DaKokoopaBall::at(actor).set_unk_430((platform::read_u32(crate::platform::rel(0x807C_AAFC)) >> 24) as u8);
+    DaKokoopaBall::at(actor).set_unk_431(variant);
 }
 
 /// Sets the actor's starting angles from the local player's variant table.
@@ -589,26 +582,26 @@ pub unsafe fn fn_806b5a80(actor: usize) {
     // compiler's signed-integer-to-double conversion. The expressions below are
     // therefore plain signed table values.
     if player == 0 {
-        let index = platform::read_u8(actor + 0x348) as usize;
+        let index = DActor::at(actor).facing() as usize;
         let angle = platform::read_u16(0x8042_C1A4 + index * 2) as i16;
         let table_char = platform::read_u8(0x8042_C1A0 + index) as i8;
 
-        platform::write_u16(actor + 0x100, 0);
+        DBaseActor::at(actor).angle().set_x(0);
         let y = (angle as f32) + (table_char as f32) * scale;
-        platform::write_u16(actor + 0x102, (y as i32 as i16) as u16);
+        DBaseActor::at(actor).angle().set_y(((y as i32 as i16) as u16) as i16);
     } else {
-        let index = platform::read_u8(player + 0x348) as usize;
+        let index = DActor::at(player).facing() as usize;
         let table_char = platform::read_u8(0x8042_C1A0 + index) as i8;
-        let previous = platform::read_u16(player + 0x102) as i16;
+        let previous = (DBaseActor::at(player).angle().y() as u16) as i16;
 
-        platform::write_u8(actor + 0x348, index as u8);
-        platform::write_u16(actor + 0x100, platform::read_u16(player + 0x100));
+        DActor::at(actor).set_facing(index as u8);
+        DBaseActor::at(actor).angle().set_x((DBaseActor::at(player).angle().x() as u16) as i16);
 
         let y = (previous as f32) + (table_char as f32) * scale;
-        platform::write_u16(actor + 0x102, (y as i32 as i16) as u16);
+        DBaseActor::at(actor).angle().set_y(((y as i32 as i16) as u16) as i16);
     }
 
-    platform::write_u16(actor + 0x104, 0);
+    DBaseActor::at(actor).angle().set_z(0);
 }
 
 // ---------------------------------------------------------------------------
@@ -778,38 +771,38 @@ pub unsafe fn fn_806b4f40() -> u32 {
 /// high - every virtual slot, constant and the `+0x28`-stride loop is literal;
 /// the `unaff_GQR0` noise is the `f31` spill pair.
 pub unsafe fn fn_806b5180(this: usize) -> u32 {
-    let vtable = platform::read_u32(this + 0x60) as usize;
+    let vtable = platform::read_u32(this + DaKokoopaBall::OFFSET_VPTR) as usize;
     abi_call1!(platform::read_u32(vtable + 0x300) as usize, this);
 
-    platform::write_f32(this + 0x6C8, platform::read_f32(crate::platform::rel(0x807C_AA68))); // 1.0
-    platform::write_f32(this + 0x6C4, platform::read_f32(crate::platform::rel(0x807C_AA64))); // 0.0
-    platform::write_u32(this + 0x6CC, 0);
-    platform::write_u32(this + 0x6D0, 0);
+    DaKokoopaBall::at(this).set_unk_6c8(platform::read_f32(crate::platform::rel(0x807C_AA68))); // 1.0
+    DaKokoopaBall::at(this).set_base_y(platform::read_f32(crate::platform::rel(0x807C_AA64))); // 0.0
+    DaKokoopaBall::at(this).set_unk_6cc(0);
+    DaKokoopaBall::at(this).set_unk_6d0(0);
 
-    let vtable = platform::read_u32(this + 0x60) as usize;
+    let vtable = platform::read_u32(this + DaKokoopaBall::OFFSET_VPTR) as usize;
     let shape = abi_call1!(platform::read_u32(vtable + 0x2A4) as usize, this);
-    platform::write_u16(this + 0x6D4, shape as u16);
+    DaKokoopaBall::at(this).set_spin_speed(shape as i16);
 
     // observed: these float slots all get `this` in r3 (`mr r3,r25`).
     let size = actor_method0_f32(this, 0x284);
-    platform::write_f32(this + 0xDC, size);
-    platform::write_f32(this + 0xE0, size);
-    platform::write_f32(this + 0xE4, size);
+    DBaseActor::at(this).scale().set_x(size);
+    DBaseActor::at(this).scale().set_y(size);
+    DBaseActor::at(this).scale().set_z(size);
 
     let two = platform::read_f32(crate::platform::rel(0x807C_AAB0)); // 2.0
     let first = two * actor_method0_f32(this, 0x288);
     let second = two * actor_method0_f32(this, 0x288);
-    platform::write_f32(this + 0x320, platform::read_f32(crate::platform::rel(0x807C_AA64)));
-    platform::write_f32(this + 0x324, platform::read_f32(crate::platform::rel(0x807C_AA64)));
-    platform::write_f32(this + 0x318, second);
-    platform::write_f32(this + 0x31C, first);
+    DActor::at(this).visible_offset().set_x(platform::read_f32(crate::platform::rel(0x807C_AA64)));
+    DActor::at(this).visible_offset().set_y(platform::read_f32(crate::platform::rel(0x807C_AA64)));
+    DActor::at(this).visible_size().set_x(second);
+    DActor::at(this).visible_size().set_y(first);
 
     crate::platform::in_frame(crate::platform::rel(0x806B_53F0u32), || fn_806b53f0(this));
 
-    let vtable = platform::read_u32(this + 0x60) as usize;
+    let vtable = platform::read_u32(this + DaKokoopaBall::OFFSET_VPTR) as usize;
     abi_call1!(platform::read_u32(vtable + 0x304) as usize, this);
 
-    platform::write_f32(this + 0xB4, platform::read_f32(crate::platform::rel(0x807C_AA64)));
+    DBaseActor::at(this).pos().set_z(platform::read_f32(crate::platform::rel(0x807C_AA64)));
 
     // unknown: 0x8082C320 is a six-element static block of 40-byte records with
     // a shared word counter at 0x8082C32C; the record element type is not
@@ -869,22 +862,22 @@ pub unsafe fn fn_806b5180(this: usize) -> u32 {
         0x800E_81A0,
         platform::read_f32(crate::platform::rel(0x807C_AA64)), // 0.0
         platform::read_f32(crate::platform::rel(0x807C_AAC0)), // 14.0
-        (this + 0x6DC) as u32,
+        (this + DaKokoopaBall::OFFSET_UNK_6DC) as u32,
     );
     crate::platform::in_frame(crate::platform::rel(0x806B_5A80u32), || fn_806b5a80(this));
-    platform::write_u16(this + 0x6D6, 1);
+    DaKokoopaBall::at(this).set_unk_6d6(1);
 
     let rate = actor_method0_f32(this, 0x28C);
-    platform::write_f32(this + 0x6D8, rate);
-    platform::write_u16(this + 0x6F4, 0);
+    DaKokoopaBall::at(this).set_bounce_speed(rate);
+    DaKokoopaBall::at(this).set_unk_6f4(0);
 
-    let vtable = platform::read_u32(this + 0x60) as usize;
+    let vtable = platform::read_u32(this + DaKokoopaBall::OFFSET_VPTR) as usize;
     abi_call2!(
         platform::read_u32(vtable + 0xD4) as usize,
         this,
         crate::platform::rel(0x8082_C43Cu32)
     );
-    let vtable = platform::read_u32(this + 0x60) as usize;
+    let vtable = platform::read_u32(this + DaKokoopaBall::OFFSET_VPTR) as usize;
     abi_call1!(platform::read_u32(vtable + 0x2F8) as usize, this);
     1
 }
@@ -918,19 +911,19 @@ pub unsafe fn fn_806b5180(this: usize) -> u32 {
 /// parameter floats are not in this artifact.
 pub unsafe fn fn_806b4f90(this: usize) {
     let mut position = crate::platform::GuestLocal::new( [
-        platform::read_f32(this + 0xAC),
+        DBaseActor::at(this).pos().x(),
         // observed: `y` is replaced by the height at `+0x6C4`.
-        platform::read_f32(this + 0x6C4),
-        platform::read_f32(this + 0xB4),
+        DaKokoopaBall::at(this).base_y(),
+        DBaseActor::at(this).pos().z(),
     ]);
 
     // unknown: vtable slot 0x2AC is a scalar getter on `this`, called three
     // times; each site re-loads the vtable and the slot word.
-    let getter = ptr_at(ptr_at(this + 0x60) + 0x2AC);
+    let getter = actor_method(this, 0x2AC);
     let first = call_f32_1(getter, this as u32);
-    let getter = ptr_at(ptr_at(this + 0x60) + 0x2AC);
+    let getter = actor_method(this, 0x2AC);
     let second = call_f32_1(getter, this as u32);
-    let getter = ptr_at(ptr_at(this + 0x60) + 0x2AC);
+    let getter = actor_method(this, 0x2AC);
     let third = call_f32_1(getter, this as u32);
 
     // observed: `[0] = third`, `[1] = second`, `[2] = first`.
@@ -1031,21 +1024,21 @@ pub unsafe fn fn_806b4ec0() -> u32 {
 /// `bc 4,1` min fold were all decoded by hand. The reaction's meaning is
 /// `// inferred:` from the shared skeleton with [`fn_806c3790`].
 pub unsafe fn fn_806b4ba0(this: usize, other: usize) {
-    if platform::read_u8(other + 0x38C) != 1 {
+    if DActor::at(other).kind() != 1 {
         return;
     }
 
     abi_call2!(crate::platform::rel(0x806B_4ED0), this, 0);
 
-    let dx = platform::read_f32(other + 0xAC) - platform::read_f32(this + 0xAC);
-    let dy = platform::read_f32(other + 0xB0) - platform::read_f32(this + 0xB0);
+    let dx = DBaseActor::at(other).pos().x() - DBaseActor::at(this).pos().x();
+    let dy = DBaseActor::at(other).pos().y() - DBaseActor::at(this).pos().y();
     let zero = platform::read_f32(crate::platform::rel(0x807C_AA64)); // 0.0
     let mut vector = crate::platform::GuestLocal::new( [dx, if dy > zero { dy } else { zero }, zero]);
     abi_call1!(0x8017_0980, vector.as_mut_ptr() as u32);
 
-    let base = platform::read_f32(this + 0x6C4);
+    let base = DaKokoopaBall::at(this).base_y();
     let gain = actor_method0_f32(this, 0x2A0);
-    vector[1] += gain * (platform::read_f32(other + 0xB0) - base);
+    vector[1] += gain * (DBaseActor::at(other).pos().y() - base);
 
     let scale = actor_method0_f32(this, 0x294);
     vector[0] *= scale;
@@ -1063,7 +1056,7 @@ pub unsafe fn fn_806b4ba0(this: usize, other: usize) {
 
     actor_method0(this, 0x2B8);
     let kinematic = fn_806b4f40();
-    let slot = platform::read_u32(platform::read_u32(other + 0x60) as usize + 0x3FC) as usize;
+    let slot = actor_method(other, 0x3FC);
     call_f32x2_u32x4(slot, vector[1], vector[0], other as u32, 1, kinematic, 0);
 }
 
@@ -1100,9 +1093,9 @@ pub unsafe fn fn_806b4ba0(this: usize, other: usize) {
 /// (r5) is computed for `fn_806b4ba0`, which never reads r5 (its whole body
 /// uses only r3, r4, r12, r0 and the float registers), so it is not forwarded.
 pub unsafe fn fn_806b4b20(this: usize, other: usize) {
-    if platform::read_u8(other + 0x38C) == 1 {
+    if DActor::at(other).kind() == 1 {
         crate::platform::in_frame(crate::platform::rel(0x806B_4ED0u32), || fn_806b4ed0(this, 1));
-        let delta = platform::read_f32(this + 0xAC) - platform::read_f32(other + 0xAC);
+        let delta = DBaseActor::at(this).pos().x() - DBaseActor::at(other).pos().x();
         // observed: `cntlzw(0.0 < delta) >> 5`, i.e. 1 unless the delta is positive.
         // `fn_806b4ba0` has no third parameter and never reads r5.
         let _flag = (delta <= 0.0) as u32;
@@ -1142,10 +1135,10 @@ pub unsafe fn fn_806b4b20(this: usize, other: usize) {
 /// (the same helper the translated [`fn_806bf2c0`] calls with a count), here
 /// invoked with `r4 = 0`.
 pub unsafe fn fn_806b4ed0(this: usize, value: u16) {
-    if platform::read_u8(this + 0x6EC) != 0 {
-        platform::write_f32(this + 0x6DC, 0.0);
-        call_f32_u32x2(0x800E_81C0, 1.0, (this + 0x6DC) as u32, 0);
-        platform::write_u16(this + 0x6D6, value);
+    if DaKokoopaBall::at(this).unk_6ec() != 0 {
+        DaKokoopaBall::at(this).set_unk_6dc(0.0);
+        call_f32_u32x2(0x800E_81C0, 1.0, (this + DaKokoopaBall::OFFSET_UNK_6DC) as u32, 0);
+        DaKokoopaBall::at(this).set_unk_6d6(value);
     }
 }
 
@@ -1185,13 +1178,13 @@ pub unsafe fn fn_806b4ed0(this: usize, value: u16) {
 /// `0x806B4EC0` returns 0) are literal. The three stack floats are the player
 /// speed vector; only `+0xE8` survives as the second float.
 pub unsafe fn fn_806b4a10(this: usize, player: usize) {
-    if platform::read_u8(player + 0x38C) != 1 {
+    if DActor::at(player).kind() != 1 {
         return;
     }
 
     abi_call2!(crate::platform::rel(0x806B_4ED0), this, 1);
 
-    let x = platform::read_f32(player + 0xE8);
+    let x = DBaseActor::at(player).speed().x();
     let height = if platform::read_u32(player + 0x1090) == 3 {
         actor_method0_f32(this, 0x29C)
     } else {
@@ -1199,7 +1192,7 @@ pub unsafe fn fn_806b4a10(this: usize, player: usize) {
     };
     let kinematic = abi_call1!(crate::platform::rel(0x806B_4F40), this);
 
-    let vtable = platform::read_u32(player + 0x60) as usize;
+    let vtable = platform::read_u32(player + DActor::OFFSET_VPTR) as usize;
     let method = platform::read_u32(vtable + 0x3FC) as usize;
     call_f32x2_u32x4(method, height, x, player as u32, 1, kinematic, 0);
 

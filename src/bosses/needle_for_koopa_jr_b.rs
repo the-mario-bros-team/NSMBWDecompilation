@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActor, DBaseActor, DaNeedleForKoopaJrB};
 use crate::game::bases::*;
 
 
@@ -34,7 +35,7 @@ use crate::game::bases::*;
 pub unsafe fn fn_806ffdb0(actor: usize) {
     abi_call5!(
         0x8006_90C0,
-        actor + 0x524,
+        actor + DaNeedleForKoopaJrB::OFFSET_ALLOCATOR_524,
         0xFFFF_FFFF,
         platform::read_u32(0x8037_7C48),
         0,
@@ -48,10 +49,10 @@ pub unsafe fn fn_806ffdb0(actor: usize) {
         crate::platform::rel(0x8080_3A5Cu32),
         crate::platform::rel(0x8080_3A40u32)
     );
-    platform::write_u32(actor + 0x540, resource);
+    DaNeedleForKoopaJrB::at(actor).set_res_file(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + 0x540, crate::platform::rel(0x8080_3A5Cu32));
-    let mut part = actor + 0x544;
+    let model = abi_call2!(0x8023_9E30, actor + DaNeedleForKoopaJrB::OFFSET_RES_FILE, crate::platform::rel(0x8080_3A5Cu32));
+    let mut part = actor + DaNeedleForKoopaJrB::OFFSET_UNK_544;
     let mut index = 0usize;
     loop {
         let mut model_binding = crate::platform::GuestLocal::new( [model]);
@@ -59,7 +60,7 @@ pub unsafe fn fn_806ffdb0(actor: usize) {
             0x8016_9D90,
             part,
             model_binding.as_mut_ptr() as u32,
-            actor + 0x524,
+            actor + DaNeedleForKoopaJrB::OFFSET_ALLOCATOR_524,
             0x20,
             1,
             0
@@ -72,19 +73,19 @@ pub unsafe fn fn_806ffdb0(actor: usize) {
         }
     }
 
-    let animation = abi_call2!(0x8023_A190, actor + 0x540, crate::platform::rel(0x8080_3A5Cu32));
+    let animation = abi_call2!(0x8023_A190, actor + DaNeedleForKoopaJrB::OFFSET_RES_FILE, crate::platform::rel(0x8080_3A5Cu32));
     let mut animation_model = crate::platform::GuestLocal::new( [model]);
     let mut animation_source = crate::platform::GuestLocal::new( [animation]);
     abi_call6!(
         0x8016_5C30,
-        actor + 0x8C4,
+        actor + DaNeedleForKoopaJrB::OFFSET_MAT_CLR_ANIM,
         animation_model.as_mut_ptr() as u32,
         animation_source.as_mut_ptr() as u32,
-        actor + 0x524,
+        actor + DaNeedleForKoopaJrB::OFFSET_ALLOCATOR_524,
         0,
         1
     );
-    abi_call1!(0x8006_90E0, actor + 0x524);
+    abi_call1!(0x8006_90E0, actor + DaNeedleForKoopaJrB::OFFSET_ALLOCATOR_524);
 }
 
 // ---------------------------------------------------------------------------
@@ -134,7 +135,7 @@ pub unsafe fn fn_806ffdb0(actor: usize) {
 /// # Confidence
 /// high - the loop bound, the `0x40` stride and the `+0x14` slot are literal.
 pub unsafe fn fn_807001c0(owner: usize) -> u32 {
-    let mut member = owner + 0x544;
+    let mut member = owner + DaNeedleForKoopaJrB::OFFSET_UNK_544;
     for _ in 0..4 {
         vmethod0(member, 0x14);
         member += 0x40;
@@ -174,13 +175,13 @@ pub unsafe fn fn_807001c0(owner: usize) -> u32 {
 /// # Confidence
 /// high - every offset, stride and call is literal.
 pub unsafe fn fn_80700820(owner: usize) {
-    abi_call1!(0x8008_C380, owner + 0x148);
+    abi_call1!(0x8008_C380, owner + DActor::OFFSET_CC);
 
-    let mut sun = owner + 0x8FC;
-    let mut lights = owner + 0x192C;
-    let mut extras = owner + 0x295C;
+    let mut sun = owner + DaNeedleForKoopaJrB::OFFSET_UNK_8FC;
+    let mut lights = owner + DaNeedleForKoopaJrB::OFFSET_UNK_192C;
+    let mut extras = owner + DaNeedleForKoopaJrB::OFFSET_UNK_295C;
     for index in 0..4 {
-        abi_call2!(0x8016_6110, owner + 0x8C4, 0);
+        abi_call2!(0x8016_6110, owner + DaNeedleForKoopaJrB::OFFSET_MAT_CLR_ANIM, 0);
         vmethod0(sun, 0x10);
         vmethod0(lights, 0x10);
         if index > 0 {
@@ -227,29 +228,29 @@ pub unsafe fn fn_80700820(owner: usize) {
 /// exactly `count * size`.
 pub unsafe fn fn_806ffb50(this: usize) -> usize {
     abi_call1!(0x8009_4E80, this);
-    platform::write_u32(this + crate::game::layouts::DActor::OFFSET_VPTR, crate::platform::rel(0x8080_3AC0));
-    abi_call1!(0x8006_9020, this + 0x524);
+    platform::write_u32(this + DActor::OFFSET_VPTR, crate::platform::rel(0x8080_3AC0));
+    abi_call1!(0x8006_9020, this + DaNeedleForKoopaJrB::OFFSET_ALLOCATOR_524);
 
-    platform::write_u32(this + 0x540, 0);
+    DaNeedleForKoopaJrB::at(this).set_res_file(0);
     abi_call5!(
         0x802D_C9A0,
-        this + 0x544,
+        this + DaNeedleForKoopaJrB::OFFSET_UNK_544,
         0x8016_9CD0,
         0x8016_9D20,
         0x40u32,
         0x0Eu32
     );
 
-    platform::write_u32(this + 0x8C8, 0);
-    platform::write_u32(this + 0x8C4, 0x8032_95D8);
-    platform::write_u32(this + 0x8CC, 0);
-    abi_call1!(0x8016_A5E0, this + 0x8D0);
-    platform::write_u32(this + 0x8C4, 0x8032_9518);
+    DaNeedleForKoopaJrB::at(this).set_unk_8c8(0);
+    DaNeedleForKoopaJrB::at(this).set_mat_clr_anim(0x8032_95D8);
+    DaNeedleForKoopaJrB::at(this).set_unk_8cc(0);
+    abi_call1!(0x8016_A5E0, this + DaNeedleForKoopaJrB::OFFSET_ALLOCATOR_8D0);
+    DaNeedleForKoopaJrB::at(this).set_mat_clr_anim(0x8032_9518);
 
-    platform::write_u32(this + 0x8EC, 0);
+    DaNeedleForKoopaJrB::at(this).set_unk_8ec(0);
     abi_call5!(
         0x802D_C9A0,
-        this + 0x8FC,
+        this + DaNeedleForKoopaJrB::OFFSET_UNK_8FC,
         crate::platform::rel(0x8065_BF50u32),
         crate::platform::rel(0x8065_7200u32),
         0x128u32,
@@ -257,7 +258,7 @@ pub unsafe fn fn_806ffb50(this: usize) -> usize {
     );
     abi_call5!(
         0x802D_C9A0,
-        this + 0x192C,
+        this + DaNeedleForKoopaJrB::OFFSET_UNK_192C,
         crate::platform::rel(0x8065_BF50u32),
         crate::platform::rel(0x8065_7200u32),
         0x128u32,
@@ -265,7 +266,7 @@ pub unsafe fn fn_806ffb50(this: usize) -> usize {
     );
     abi_call5!(
         0x802D_C9A0,
-        this + 0x295C,
+        this + DaNeedleForKoopaJrB::OFFSET_UNK_295C,
         crate::platform::rel(0x8065_BF50u32),
         crate::platform::rel(0x8065_7200u32),
         0x128u32,
@@ -312,11 +313,11 @@ pub unsafe fn fn_806ffb50(this: usize) -> usize {
 /// `// inferred:` from its single call site.
 pub unsafe fn fn_807005c0(this: usize) {
     // 1. commit the host (no argument beyond the object itself).
-    vmethod0(this + 0x8C4, 0x14);
+    vmethod0(this + DaNeedleForKoopaJrB::OFFSET_MAT_CLR_ANIM, 0x14);
 
     // 2. one positional SE per frame.
     let mut sample = crate::platform::GuestLocal::new( [0u32; 2]);
-    abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, this + 0xAC);
+    abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, this + DBaseActor::OFFSET_POS);
     abi_call5!(
         0x8019_9390,
         platform::read_u32(0x8042_9D60),
@@ -328,12 +329,12 @@ pub unsafe fn fn_807005c0(this: usize) {
 
     // 3. pre-computed row geometry. The `0x43300000`/`xoris 0x8000` idiom at
     // 0x80700654 is the inline literal 3.0, not a parameter.
-    let base_x = crate::game::layouts::DBaseActor::at(this as usize).pos().x();
-    let y = crate::game::layouts::DBaseActor::at(this as usize).pos().y();
-    let z = crate::game::layouts::DBaseActor::at(this as usize).pos().z();
+    let base_x = DBaseActor::at(this as usize).pos().x();
+    let y = DBaseActor::at(this as usize).pos().y();
+    let z = DBaseActor::at(this as usize).pos().z();
     let top = platform::read_f32(crate::platform::rel(0x807C_C4D0)) + (y - platform::read_f32(crate::platform::rel(0x807C_C4D4)));
     let step = platform::read_f32(crate::platform::rel(0x807C_C4D8)) / 3.0;
-    let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
+    let side = DActor::at(this as usize).facing() as usize;
     let node_x = base_x
         + (platform::read_u8(0x8042_C1A0 + side) as i8 as f32)
             * platform::read_f32(crate::platform::rel(0x807C_C4AC));
@@ -345,7 +346,7 @@ pub unsafe fn fn_807005c0(this: usize) {
     for i in 0..4usize {
         let mut position = crate::platform::GuestLocal::new( [node_x, top + i as f32 * step, z]);
         vmethod5(
-            this + 0x8FC + i * 0x128,
+            this + DaNeedleForKoopaJrB::OFFSET_UNK_8FC + i * 0x128,
             0xA0,
             glow,
             0,
@@ -354,7 +355,7 @@ pub unsafe fn fn_807005c0(this: usize) {
             0,
         );
         vmethod5(
-            this + 0x192C + i * 0x128,
+            this + DaNeedleForKoopaJrB::OFFSET_UNK_192C + i * 0x128,
             0xA0,
             spark,
             0,
@@ -365,7 +366,7 @@ pub unsafe fn fn_807005c0(this: usize) {
         if i > 0 {
             position[1] -= step * platform::read_f32(crate::platform::rel(0x807C_C4E0));
             vmethod5(
-                this + 0x295C + i * 0x128,
+                this + DaNeedleForKoopaJrB::OFFSET_UNK_295C + i * 0x128,
                 0xA0,
                 line,
                 0,
@@ -422,17 +423,17 @@ pub unsafe fn fn_807003c0(this: usize) {
     let divisor = steps.max(platform::read_f32(crate::platform::rel(0x807C_C4C0)));
     let step_y = platform::read_f32(crate::platform::rel(0x807C_C4D8)) / divisor;
     let base_y = platform::read_f32(crate::platform::rel(0x807C_C4D0))
-        + (crate::game::layouts::DBaseActor::at(this as usize).pos().y() - platform::read_f32(crate::platform::rel(0x807C_C4D4)));
+        + (DBaseActor::at(this as usize).pos().y() - platform::read_f32(crate::platform::rel(0x807C_C4D4)));
 
     for index in 0..4u32 {
         // observed: `lbz 0x348(r31)` then `lbzx` into the 0x8042C1A0 table and
         // `extsb`, converted with the signed magic into a single.
-        let character = crate::game::layouts::DActor::at(this as usize).facing();
+        let character = DActor::at(this as usize).facing();
         let lane = platform::read_u8(0x8042_C1A0 + character as usize) as i8 as f32;
         let position = crate::platform::GuestLocal::new( [
-            crate::game::layouts::DBaseActor::at(this as usize).pos().x() + lane * platform::read_f32(crate::platform::rel(0x807C_C4AC)),
+            DBaseActor::at(this as usize).pos().x() + lane * platform::read_f32(crate::platform::rel(0x807C_C4AC)),
             base_y + step_y * index as f32,
-            crate::game::layouts::DBaseActor::at(this as usize).pos().z(),
+            DBaseActor::at(this as usize).pos().z(),
         ]);
         let mut flags = crate::platform::GuestLocal::new( [0u16; 3]);
         if character == 1 {
@@ -450,21 +451,21 @@ pub unsafe fn fn_807003c0(this: usize) {
 
     let animation = abi_call2!(
         0x8023_A190,
-        this + 0x540,
+        this + DaNeedleForKoopaJrB::OFFSET_RES_FILE,
         crate::platform::rel(0x8080_3A5Cu32) // observed: "boss_koopaJr_toge"
     );
     let mut handle = crate::platform::GuestLocal::new( [animation]);
-    let mut object = this + 0x544;
+    let mut object = this + DaNeedleForKoopaJrB::OFFSET_UNK_544;
     for _ in 0..4 {
         abi_call5!(
             0x8016_5FD0,
-            this + 0x8C4,
+            this + DaNeedleForKoopaJrB::OFFSET_MAT_CLR_ANIM,
             object,
             handle.as_mut_ptr(),
             0,
             0,
         );
-        vmethod1(object, 0x18, (this + 0x8C4) as u32);
+        vmethod1(object, 0x18, (this + DaNeedleForKoopaJrB::OFFSET_MAT_CLR_ANIM) as u32);
         object += 0x40;
     }
 }
@@ -498,13 +499,13 @@ pub unsafe fn fn_807003c0(this: usize) {
 pub unsafe fn fn_80700320(this: usize) {
     // observed: `0x800955F0` is the shared actor step; Ghidra loses its `this`.
     abi_call1!(0x8009_55F0, this);
-    let row = crate::game::layouts::DActor::at(this as usize).facing() as usize;
+    let row = DActor::at(this as usize).facing() as usize;
     // observed: 2^52 magic conversion of the signed character table byte.
     let sign = platform::read_u8(0x8042_C1A0 + row) as i8 as f32;
-    let delta = crate::game::layouts::DBaseActor::at(this as usize).pos().x() - platform::read_f32(this + 0x8F0);
+    let delta = DBaseActor::at(this as usize).pos().x() - DaNeedleForKoopaJrB::at(this).unk_8f0();
     if sign * delta > 0.0 {
-        let target = platform::read_f32(this + 0x8F0);
-        crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(target);
+        let target = DaNeedleForKoopaJrB::at(this).unk_8f0();
+        DBaseActor::at(this as usize).pos().set_x(target);
         actor_method1(this, 0xD4, crate::platform::rel(0x8082_F110));
     }
 }
@@ -538,12 +539,12 @@ pub unsafe fn fn_80700320(this: usize) {
 /// sentinels and the `free_flag > 0` branch are literal.
 pub unsafe fn fn_806ffc50(this: usize, free_flag: i32) -> usize {
     if this != 0 {
-        abi_call4!(0x802D_CA98, this + 0x295C, crate::platform::rel(0x8065_7200u32), 0x128, 0x0E);
-        abi_call4!(0x802D_CA98, this + 0x192C, crate::platform::rel(0x8065_7200u32), 0x128, 0x0E);
-        abi_call4!(0x802D_CA98, this + 0x8FC, crate::platform::rel(0x8065_7200u32), 0x128, 0x0E);
-        abi_call2!(0x8016_5E70, this + 0x8C4, 0xFFFF_FFFF);
-        abi_call4!(0x802D_CA98, this + 0x544, 0x8016_9D20, 0x40, 0x0E);
-        abi_call2!(0x8006_9060, this + 0x524, 0xFFFF_FFFF);
+        abi_call4!(0x802D_CA98, this + DaNeedleForKoopaJrB::OFFSET_UNK_295C, crate::platform::rel(0x8065_7200u32), 0x128, 0x0E);
+        abi_call4!(0x802D_CA98, this + DaNeedleForKoopaJrB::OFFSET_UNK_192C, crate::platform::rel(0x8065_7200u32), 0x128, 0x0E);
+        abi_call4!(0x802D_CA98, this + DaNeedleForKoopaJrB::OFFSET_UNK_8FC, crate::platform::rel(0x8065_7200u32), 0x128, 0x0E);
+        abi_call2!(0x8016_5E70, this + DaNeedleForKoopaJrB::OFFSET_MAT_CLR_ANIM, 0xFFFF_FFFF);
+        abi_call4!(0x802D_CA98, this + DaNeedleForKoopaJrB::OFFSET_UNK_544, 0x8016_9D20, 0x40, 0x0E);
+        abi_call2!(0x8006_9060, this + DaNeedleForKoopaJrB::OFFSET_ALLOCATOR_524, 0xFFFF_FFFF);
         abi_call2!(0x8009_5130, this, 0);
         if free_flag > 0 {
             abi_call1!(0x8016_2920, this);

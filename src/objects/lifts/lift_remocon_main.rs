@@ -6,6 +6,8 @@
 #![allow(unused_imports)]
 
 use crate::game::player::*;
+use crate::game::layouts::{DaLiftRemoconMain};
+use crate::game::layouts::{DaLiftRemoconMainSlot};
 
 
 // ---------------------------------------------------------------------------
@@ -172,7 +174,7 @@ pub unsafe fn fn_80043eb0(object: usize, id: u8) {
         if platform::read_u8(slot) == id {
             platform::write_u8(slot, W72_ATTACH_EMPTY);
             // observed: only compact when the next entry still holds a value.
-            if platform::read_u8(slot + 1) == W72_ATTACH_EMPTY {
+            if DaLiftRemoconMainSlot::at(slot as usize).unk_1() == W72_ATTACH_EMPTY {
                 return;
             }
             fn_80043e60(object, index as i32);
@@ -263,7 +265,7 @@ pub unsafe fn fn_800440c0(owner: u32, mask: usize) -> u32 {
     }
     platform::write_u8(owner + W72_SLOT_MASK, mask as u8 | carry as u8);
     // `lbz r3,0x442(r26)` before the epilogue: the byte at `+0x442` is returned.
-    platform::read_u8(owner + 0x442) as u32
+    platform::read_u8(owner + DaLiftRemoconMain::OFFSET_RIDE_ENTRIES) as u32
 }
 
 // ---------------------------------------------------------------------------
@@ -296,8 +298,8 @@ pub unsafe fn fn_800440c0(owner: u32, mask: usize) -> u32 {
 /// kept because the original emits it even though it can never be zero.
 pub unsafe fn fn_80044390(this: usize, destroy: i32) -> usize {
     if this != 0 {
-        if this + 0x3D0 != 0 {
-            platform::call2(W72_MEMBER_STOP_800DAE00, (this + 0x3D0) as u32, 0);
+        if this + DaLiftRemoconMain::OFFSET_RIDE_CTR != 0 {
+            platform::call2(W72_MEMBER_STOP_800DAE00, (this + DaLiftRemoconMain::OFFSET_RIDE_CTR) as u32, 0);
         }
         platform::call2(W72_MEMBER_RESET_800671B0, this as u32, 0);
         if destroy > 0 {

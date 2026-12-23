@@ -6,6 +6,9 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
+use crate::game::layouts::{DaAwa};
+use crate::game::layouts::{DaAwaDescriptor};
 
 
 // ---------------------------------------------------------------------------
@@ -56,17 +59,17 @@ pub unsafe fn fn_8064b1c0() -> usize {
     if object != 0 {
         // observed: Ghidra drops the `this` argument of 0x80064110.
         abi_call1!(0x8006_4110, object);
-        platform::write_u32(object + 0x60, crate::platform::rel(0x807E_3DC0));
+        platform::write_u32(object + DBase::OFFSET_VPTR, crate::platform::rel(0x807E_3DC0));
         abi_call1!(0x8006_9020, object + 0x394);
-        platform::write_u32(object + 0x3B0, 0);
+        DaAwa::at(object).set_unk_3b0(0);
         abi_call1!(0x8016_9CD0, object + 0x3B4);
-        abi_call1!(0x8016_8D10, object + 0x3F4);
-        platform::write_u32(object + 0x3F4, crate::platform::rel(0x807E_3E98));
+        abi_call1!(0x8016_8D10, object + DaAwa::OFFSET_UNK_3F4);
+        DaAwa::at(object).set_unk_3f4(crate::platform::rel(0x807E_3E98));
         // observed: the C copies three main.dol words and the constant 0x3C.
-        platform::write_u32(object + 0x42C, platform::read_u32(0x802F_D328));
-        platform::write_u32(object + 0x430, platform::read_u32(0x802F_D32C));
-        platform::write_u32(object + 0x434, platform::read_u32(0x802F_D330));
-        platform::write_u32(object + 0x438, 0x3C);
+        DaAwa::at(object).set_unk_42c(platform::read_u32(0x802F_D328));
+        DaAwa::at(object).set_unk_430(platform::read_u32(0x802F_D32C));
+        DaAwa::at(object).set_unk_434(platform::read_u32(0x802F_D330));
+        DaAwa::at(object).set_unk_438(0x3C);
     }
     object
 }
@@ -113,9 +116,9 @@ pub unsafe fn fn_8064b370(actor: usize) {
         crate::platform::rel(0x807E_3DB4u32),
         crate::platform::rel(0x807E_3D9Cu32)
     );
-    platform::write_u32(actor + 0x3B0, resource);
+    DaAwa::at(actor).set_unk_3b0(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + 0x3B0, crate::platform::rel(0x807E_3DB4u32));
+    let model = abi_call2!(0x8023_9E30, actor + DaAwa::OFFSET_UNK_3B0, crate::platform::rel(0x807E_3DB4u32));
     let mut binding = crate::platform::GuestLocal::new( [0u32; 4]);
     binding[0] = model;
     abi_call6!(
@@ -129,7 +132,7 @@ pub unsafe fn fn_8064b370(actor: usize) {
     );
     abi_call1!(0x8006_4BF0, actor + 0x3B4);
 
-    let animation = abi_call2!(0x8023_A0B0, actor + 0x3B0, crate::platform::rel(0x807E_3DB4u32));
+    let animation = abi_call2!(0x8023_A0B0, actor + DaAwa::OFFSET_UNK_3B0, crate::platform::rel(0x807E_3DB4u32));
     // observed: the C passes two separate stack words (model then animation).
     let mut pair_model = crate::platform::GuestLocal::new( model);
     let mut pair_animation = crate::platform::GuestLocal::new( animation);
@@ -176,7 +179,7 @@ pub unsafe fn fn_8064b370(actor: usize) {
 /// # Confidence
 /// high - the pane name, both bindings and both constants are literal.
 pub unsafe fn fn_8064b5e0(this: usize) {
-    let mut pane = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, this + 0x3B0, crate::platform::rel(0x807E_3DB4u32))]);
+    let mut pane = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, this + DaAwa::OFFSET_UNK_3B0, crate::platform::rel(0x807E_3DB4u32))]);
     abi_call4!(
         0x8016_51F0,
         this + 0x3F4,
@@ -272,8 +275,8 @@ pub unsafe fn fn_8064b660(this: usize) {
     // reached from `0x807C_85A0` all use `index = -1`, the literal-address form.
     let descriptor = this + 0x42C;
     let target = this.wrapping_add(platform::read_u32(descriptor) as usize);
-    let index = platform::read_u32(descriptor + 4) as i32;
-    let table = platform::read_u32(descriptor + 8) as usize;
+    let index = DaAwaDescriptor::at(descriptor as usize).unk_4();
+    let table = DaAwaDescriptor::at(descriptor as usize).unk_8() as usize;
     let function = if index < 0 {
         table
     } else {

@@ -1,0 +1,67 @@
+{
+  "name": "daLiftAllHitDraw_c",
+  "base": "dActor_c",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 24604,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_601c"
+    },
+    {
+      "offset": 24608,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_6020"
+    },
+    {
+      "offset": 36896,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_9020"
+    },
+    {
+      "offset": 36900,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_9024"
+    },
+    {
+      "offset": 36904,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_9028"
+    },
+    {
+      "offset": 37416,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_9228"
+    },
+    {
+      "offset": 38440,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_9628"
+    },
+    {
+      "offset": 38444,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_962c"
+    },
+    {
+      "offset": 38448,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_9630"
+    },
+    {
+      "offset": 38452,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_9634"
+    }
+  ]
+}

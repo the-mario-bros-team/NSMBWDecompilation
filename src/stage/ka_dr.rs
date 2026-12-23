@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DKADr, SKADrNodeS, SResDictNodeS};
 use crate::game::stage::*;
 
 
@@ -48,7 +49,7 @@ use crate::game::stage::*;
 pub unsafe fn fn_800bbd30(this: usize) {
     platform::call5(
         W88_INSTANCE_OPEN,
-        (this + 8) as u32,
+        (this + DKADr::OFFSET_UNK_8) as u32,
         0xffff_ffff,
         platform::read_u32(W88_DAT_80377C48 as usize),
         0,
@@ -60,25 +61,25 @@ pub unsafe fn fn_800bbd30(this: usize) {
         W88_G_NAME_SCRATCH as u32,
         W88_STR_KANAAMI_BRRES as u32,
     );
-    write_u32(this + 0x24, resource);
+    DKADr::at(this).set_unk_24(resource);
     let mut model = crate::platform::GuestLocal::new( [0u32;
  1]);
     model[0] = platform::call2(
         W88_MODEL_CREATE,
-        (this + 0x24) as u32,
+        (this + DKADr::OFFSET_UNK_24) as u32,
         W88_STR_KANAAMI_LARGE as u32,
     );
     platform::call6(
         W88_MODEL_BIND,
-        (this + 0x28) as u32,
+        (this + DKADr::OFFSET_UNK_28) as u32,
         model.as_ptr() as u32,
-        (this + 8) as u32,
+        (this + DKADr::OFFSET_UNK_8) as u32,
         0x20,
         1,
         0,
     );
-    platform::call1(W88_INSTANCE_POST, (this + 0x28) as u32);
-    platform::call1(W88_INSTANCE_CLOSE, (this + 8) as u32);
+    platform::call1(W88_INSTANCE_POST, (this + DKADr::OFFSET_UNK_28) as u32);
+    platform::call1(W88_INSTANCE_CLOSE, (this + DKADr::OFFSET_UNK_8) as u32);
 }
 
 // ---------------------------------------------------------------------------
@@ -146,7 +147,7 @@ pub unsafe fn fn_800bbf00() {}
 /// [`fn_800b3000`].
 pub unsafe fn fn_800bbe10(this: usize) {
     let mut radius = read_f32(W104_F_696C);
-    let angle = read_u16(this + 0x11c) as i16;
+    let angle = DKADr::at(this).unk_11c() as i16;
     // `sth r31` then `psq_l ..,1,3`: the angle is widened unsigned.
     let radians = (read_f32(W104_F_6968) * angle as u16 as f32) as f64;
     let cosine = call1_f64(W100_TRIG_COS, radians);
@@ -155,19 +156,19 @@ pub unsafe fn fn_800bbe10(this: usize) {
     let height = read_f32(W104_F_6964);
     let step = read_f32(W104_F_6960);
     let mut cursor = this + 0xd4;
-    while cursor < this + 0x11c {
+    while cursor < this + DKADr::OFFSET_UNK_11C {
         let z = radius as f64 * sine;
         let horizontal = radius as f64 * cosine;
         radius += step;
         let denominator = one + z as f32;
         let y = height / denominator;
         let x = (one * horizontal as f32) / denominator;
-        write_f32(cursor, x);
-        write_f32(cursor + 4, y);
-        write_f32(cursor + 8, -z as f32);
-        write_f32(cursor + 12, x);
-        write_f32(cursor + 16, -y);
-        write_f32(cursor + 20, -z as f32);
+        DKADr::at(cursor).set_unk_0(x);
+        write_f32(cursor + DKADr::OFFSET_UNK_4, y);
+        write_f32(cursor + DKADr::OFFSET_UNK_8, -z as f32);
+        DKADr::at(cursor).set_unk_c(x);
+        DKADr::at(cursor).set_unk_10(-y);
+        DKADr::at(cursor).set_unk_14(-z as f32);
         cursor += 24;
     }
 }
@@ -229,6 +230,7 @@ pub unsafe fn fn_800bbe10(this: usize) {
 /// inferred from the `strcmp` argument, and `0x801C0C60`'s arguments come from
 /// `f1` rather than from the export's `uVar6`.
 pub unsafe fn fn_800bc140(this: usize, index: u32, matrix: usize, record: u32) {
+    let dka_dr = DKADr::at(this);
     let entry = platform::call2(W114_NAME_LOOKUP, record, index) as usize;
     let mut slot = W114_NODE_NAMES;
     loop {
@@ -237,7 +239,7 @@ pub unsafe fn fn_800bc140(this: usize, index: u32, matrix: usize, record: u32) {
         let name = if entry == 0 {
             0
         } else {
-            let offset = read_i32(entry + 8);
+            let offset = read_i32(entry + SResDictNodeS::OFFSET_NAME_OFFSET);
             if offset == 0 {
                 0
             } else {
@@ -260,11 +262,11 @@ pub unsafe fn fn_800bc140(this: usize, index: u32, matrix: usize, record: u32) {
         scratch.as_mut_ptr() as u32,
     );
 
-    let node = read_u32(this + 4) as usize;
+    let node = dka_dr.unk_4() as usize;
     let mut delta = crate::platform::GuestLocal::new( [
-        scratch[3] - read_f32(node + 0x68),
-        scratch[7] - read_f32(node + 0x6c),
-        scratch[11] - read_f32(node + 0x70),
+        scratch[3] - SKADrNodeS::at(node as usize).offset_x(),
+        scratch[7] - SKADrNodeS::at(node as usize).offset_y(),
+        scratch[11] - SKADrNodeS::at(node as usize).offset_z(),
     ]);
     let mut projected = crate::platform::GuestLocal::new( [0f32; 3]);
     fn_800bbdd0(delta.as_mut_ptr() as usize, projected.as_mut_ptr() as usize);
@@ -273,10 +275,10 @@ pub unsafe fn fn_800bc140(this: usize, index: u32, matrix: usize, record: u32) {
     let denom_base = read_f32(W88_F_256_6970);
     let factor = denom_base / (denom_base - delta[2]);
 
-    let node = read_u32(this + 4) as usize;
-    scratch[3] = projected[0] + read_f32(node + 0x68);
-    scratch[7] = projected[1] + read_f32(node + 0x6c);
-    scratch[11] = projected[2] + read_f32(node + 0x70);
+    let node = dka_dr.unk_4() as usize;
+    scratch[3] = projected[0] + SKADrNodeS::at(node as usize).offset_x();
+    scratch[7] = projected[1] + SKADrNodeS::at(node as usize).offset_y();
+    scratch[11] = projected[2] + SKADrNodeS::at(node as usize).offset_z();
 
     let mut scale_matrix = crate::platform::GuestLocal::new( [0f32; 12]);
     call3_f32_ptr(

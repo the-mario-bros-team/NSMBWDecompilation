@@ -1,0 +1,25 @@
+{
+  "name": "daEnLiftHammerBros_c",
+  "base": "",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1816,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_718"
+    },
+    {
+      "offset": 2128,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_850"
+    },
+    {
+      "offset": 2132,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_854"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "name": "daObjWendy_c",
+  "base": "dActor_c",
+  "size": null,
+  "vptr": 96,
+  "fields": [
+    {"offset":916,"size":null,"type":"object","name":"unk_394"},
+    {"offset":976,"size":null,"type":"object","name":"unk_3d0"},
+    {"offset":1300,"size":null,"type":"object","name":"unk_514"},
+    {"offset":107656,"size":4,"type":"i32","name":"unk_1a488"},
+    {"offset":107660,"size":4,"type":"f32","name":"unk_1a48c"},
+    {"offset":107664,"size":4,"type":"f32","name":"unk_1a490"},
+    {"offset":107668,"size":4,"type":"f32","name":"unk_1a494"},
+    {"offset":107672,"size":4,"type":"f32","name":"unk_1a498"},
+    {"offset":107676,"size":null,"type":"object","name":"allocator","note":"passed to dHeapAllocator_c::createFrmHeap, dHeapAllocator_c::adjustFrmHeap"},
+    {"offset":107704,"size":4,"type":"u32","name":"res_file_1a4b8","note":"passed to nw4r::g3d::ResFile::GetResAnmTexSrt, nw4r::g3d::ResFile::GetResMdl"},
+    {"offset":107708,"size":4,"type":"u32","name":"res_file_1a4bc","note":"passed to nw4r::g3d::ResFile::GetResMdl"},
+    {"offset":107712,"size":null,"type":"object","name":"model_1a4c0","note":"passed to m3d::mdl_c::create"},
+    {"offset":107776,"size":null,"type":"object","name":"model_1a500","note":"passed to m3d::mdl_c::create"},
+    {"offset":107840,"size":null,"type":"object","name":"tex_srt_anim","note":"passed to m3d::anmTexSrt_c::create"},
+    {"offset":107929,"size":1,"type":"u8","name":"unk_1a599"},
+    {"offset":107930,"size":1,"type":"u8","name":"unk_1a59a"},
+    {"offset":107932,"size":4,"type":"i32","name":"unk_1a59c"},
+    {"offset":107936,"size":null,"type":"object","name":"unk_1a5a0"},
+    {"offset":108232,"size":null,"type":"object","name":"unk_1a6c8"},
+    {"offset":108528,"size":null,"type":"object","name":"unk_1a7f0"},
+    {"offset":108824,"size":null,"type":"object","name":"unk_1a918"},
+    {"offset":109712,"size":4,"type":"f32","name":"unk_1ac90"},
+    {"offset":109716,"size":4,"type":"f32","name":"unk_1ac94"},
+    {"offset":109720,"size":4,"type":"i32","name":"unk_1ac98"},
+    {"offset":109772,"size":1,"type":"u8","name":"unk_1accc"}
+  ]
+}

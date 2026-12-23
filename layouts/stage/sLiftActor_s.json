@@ -1,0 +1,273 @@
+{
+  "name": "sLiftActor_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "yaw_sub_a",
+      "evidence": "fn_800c01a0 passes this + 4 to fn_800bc6b0 (one of three yawed matrix sub-objects)"
+    },
+    {
+      "offset": 224,
+      "size": 4,
+      "type": "f32",
+      "name": "pos_x",
+      "evidence": "fn_800c0750 stores source x here"
+    },
+    {
+      "offset": 228,
+      "size": 4,
+      "type": "f32",
+      "name": "pos_y",
+      "evidence": "fn_800c0750 stores source y here"
+    },
+    {
+      "offset": 232,
+      "size": 4,
+      "type": "f32",
+      "name": "pos_z",
+      "evidence": "fn_800c0750 stores source z here"
+    },
+    {
+      "offset": 292,
+      "size": 4,
+      "type": "f32",
+      "name": "guard",
+      "evidence": "fn_800c0750 compares this f32 with a constant and refreshes the state when it differs"
+    },
+    {
+      "offset": 296,
+      "size": 4,
+      "type": "f32",
+      "name": "heading",
+      "evidence": "fn_800c0750 stores the heading f32 here"
+    },
+    {
+      "offset": 340,
+      "size": 4,
+      "type": "u32",
+      "name": "model",
+      "evidence": "fn_800c01a0 binds this sub-object and calls its vtable slot 0x14"
+    },
+    {
+      "offset": 448,
+      "size": 4,
+      "type": "u32",
+      "name": "layout_node",
+      "evidence": "fn_800c01a0 passes this + 0x1C0 to the layout bind call"
+    },
+    {
+      "offset": 8316,
+      "size": 4,
+      "type": "u32",
+      "name": "slot_a",
+      "evidence": "fn_800bf3f0 passes this + 0x207C to fn_800be7b0 when flag 1 is set"
+    },
+    {
+      "offset": 8424,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_20e8",
+      "evidence": "accessed as u32 in stage.rs"
+    },
+    {
+      "offset": 8428,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_20ec",
+      "evidence": "accessed as f32 in stage.rs"
+    },
+    {
+      "offset": 8432,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_20f0",
+      "evidence": "accessed as u32 in stage.rs"
+    },
+    {
+      "offset": 8436,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_20f4",
+      "evidence": "accessed as f32 in stage.rs"
+    },
+    {
+      "offset": 8440,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_20f8",
+      "evidence": "accessed as f32 in stage.rs"
+    },
+    {
+      "offset": 8444,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_20fc",
+      "evidence": "accessed as u32 in stage.rs"
+    },
+    {
+      "offset": 8448,
+      "size": 4,
+      "type": "u32",
+      "name": "slot_b",
+      "evidence": "fn_800bf3f0 passes this + 0x2100 to fn_800be7b0 when flag 2 is set"
+    },
+    {
+      "offset": 8556,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_216c",
+      "evidence": "accessed as u32 in stage.rs"
+    },
+    {
+      "offset": 8560,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_2170",
+      "evidence": "accessed as f32 in stage.rs"
+    },
+    {
+      "offset": 8564,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2174",
+      "evidence": "accessed as u32 in stage.rs"
+    },
+    {
+      "offset": 8568,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2178",
+      "evidence": "accessed as u32 in stage.rs"
+    },
+    {
+      "offset": 8572,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_217c",
+      "evidence": "accessed as f32 in stage.rs"
+    },
+    {
+      "offset": 8576,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2180",
+      "evidence": "accessed as u32 in stage.rs"
+    },
+    {
+      "offset": 8580,
+      "size": 4,
+      "type": "u32",
+      "name": "slot_c",
+      "evidence": "fn_800bf3f0 passes this + 0x2184 to fn_800be7b0 when flag 4 is set"
+    },
+    {
+      "offset": 8688,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_21f0",
+      "evidence": "accessed as f32 in stage.rs"
+    },
+    {
+      "offset": 8692,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_21f4",
+      "evidence": "accessed as u32 in stage.rs"
+    },
+    {
+      "offset": 8696,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_21f8",
+      "evidence": "accessed as u32 in stage.rs"
+    },
+    {
+      "offset": 8700,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_21fc",
+      "evidence": "accessed as f32 in stage.rs"
+    },
+    {
+      "offset": 8704,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_2200",
+      "evidence": "accessed as f32 in stage.rs"
+    },
+    {
+      "offset": 8708,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2204",
+      "evidence": "accessed as u32 in stage.rs"
+    },
+    {
+      "offset": 8712,
+      "size": 4,
+      "type": "u32",
+      "name": "slot_d",
+      "evidence": "fn_800bf3f0 passes this + 0x2208 to fn_800be7b0 when flag 8 is set"
+    },
+    {
+      "offset": 8820,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_2274",
+      "evidence": "accessed as f32 in stage.rs"
+    },
+    {
+      "offset": 8824,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2278",
+      "evidence": "accessed as u32 in stage.rs"
+    },
+    {
+      "offset": 8828,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_227c",
+      "evidence": "accessed as u32 in stage.rs"
+    },
+    {
+      "offset": 8832,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_2280",
+      "evidence": "accessed as f32 in stage.rs"
+    },
+    {
+      "offset": 8836,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2284",
+      "evidence": "accessed as u32 in stage.rs"
+    },
+    {
+      "offset": 8840,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2288",
+      "evidence": "accessed as u32 in stage.rs"
+    },
+    {
+      "offset": 8844,
+      "size": 1,
+      "type": "u8",
+      "name": "extra_cells_enabled",
+      "evidence": "fn_800bea00 writes it from the variant flag; fn_800bf7d0 reads it to run the extra pass"
+    },
+    {
+      "offset": 37416,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_9228",
+      "evidence": "indexed u32 array in stage.rs"
+    }
+  ]
+}

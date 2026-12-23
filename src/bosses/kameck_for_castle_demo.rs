@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DaKameckForCastleDemo};
 use crate::game::bases::*;
 
 
@@ -44,72 +45,72 @@ pub unsafe fn fn_806ab6e0(actor: usize) {
     // observed: 0x802DCD68 supplies `this`; omitted.
     // observed: Ghidra drops the `this` argument of 0x80094E80.
     abi_call1!(0x8009_4E80, actor);
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x807F_3FF0));
-    abi_call1!(0x8006_9020, actor + 0x524);
-    platform::write_u32(actor + 0x540, 0);
-    abi_call1!(0x8016_9CD0, actor + 0x544);
-    abi_call1!(0x8016_8D10, actor + 0x584);
-    platform::write_u32(actor + 0x584, crate::platform::rel(0x807E_3E98));
-    abi_call1!(0x8016_9CD0, actor + 0x5BC);
-    abi_call1!(0x8016_8D10, actor + 0x5FC);
-    platform::write_u32(actor + 0x5FC, crate::platform::rel(0x807E_3E98));
-    platform::write_u32(actor + 0x650, 0x8035_0068);
-    platform::write_u32(actor + 0x64C, (actor + 0x650) as u32);
-    platform::write_u32(actor + 0x648, 0);
-    platform::write_u32(actor + 0x654, (actor + 0x644) as u32);
-    platform::write_u32(actor + 0x658, 0);
-    platform::write_u32(actor + 0x65C, 0);
-    platform::write_u32(actor + 0x644, crate::platform::rel(0x807E_DF98));
+    platform::write_u32(actor + DaKameckForCastleDemo::OFFSET_VPTR, crate::platform::rel(0x807F_3FF0));
+    abi_call1!(0x8006_9020, actor + DaKameckForCastleDemo::OFFSET_ALLOCATOR);
+    DaKameckForCastleDemo::at(actor).set_unk_540(0);
+    abi_call1!(0x8016_9CD0, actor + DaKameckForCastleDemo::OFFSET_MODEL_544);
+    abi_call1!(0x8016_8D10, actor + DaKameckForCastleDemo::OFFSET_ANIM_584);
+    DaKameckForCastleDemo::at(actor).set_anim_584(crate::platform::rel(0x807E_3E98));
+    abi_call1!(0x8016_9CD0, actor + DaKameckForCastleDemo::OFFSET_MODEL_5BC);
+    abi_call1!(0x8016_8D10, actor + DaKameckForCastleDemo::OFFSET_ANIM_5FC);
+    DaKameckForCastleDemo::at(actor).set_anim_5fc(crate::platform::rel(0x807E_3E98));
+    DaKameckForCastleDemo::at(actor).set_unk_650(0x8035_0068);
+    DaKameckForCastleDemo::at(actor).set_unk_64c((actor + DaKameckForCastleDemo::OFFSET_UNK_650) as u32);
+    DaKameckForCastleDemo::at(actor).set_unk_648(0);
+    DaKameckForCastleDemo::at(actor).set_unk_654((actor + DaKameckForCastleDemo::OFFSET_UNK_644) as u32);
+    DaKameckForCastleDemo::at(actor).set_unk_658(0);
+    DaKameckForCastleDemo::at(actor).set_entry_count_a(0);
+    DaKameckForCastleDemo::at(actor).set_unk_644(crate::platform::rel(0x807E_DF98));
     abi_call5!(
         0x802D_C9A0,
-        actor + 0x660,
+        actor + DaKameckForCastleDemo::OFFSET_ENTRIES_A,
         crate::platform::rel(0x8068_5B50u32),
         crate::platform::rel(0x8068_5BA0u32),
         0x18,
         3
     );
-    abi_call1!(0x800E_8130, actor + 0x6A8);
-    platform::write_u32(actor + 0x6D0, (actor + 0x6C0) as u32);
-    platform::write_u32(actor + 0x6CC, 0x8035_0068);
-    platform::write_u32(actor + 0x6C8, (actor + 0x6CC) as u32);
-    platform::write_u32(actor + 0x6C4, 0);
-    platform::write_u32(actor + 0x6D4, 0);
-    platform::write_u32(actor + 0x6D8, 0);
-    platform::write_u32(actor + 0x6C0, crate::platform::rel(0x807E_DF98));
+    abi_call1!(0x800E_8130, actor + DaKameckForCastleDemo::OFFSET_UNK_6A8);
+    DaKameckForCastleDemo::at(actor).set_unk_6d0((actor + DaKameckForCastleDemo::OFFSET_UNK_6C0) as u32);
+    DaKameckForCastleDemo::at(actor).set_unk_6cc(0x8035_0068);
+    DaKameckForCastleDemo::at(actor).set_unk_6c8((actor + DaKameckForCastleDemo::OFFSET_UNK_6CC) as u32);
+    DaKameckForCastleDemo::at(actor).set_unk_6c4(0);
+    DaKameckForCastleDemo::at(actor).set_unk_6d4(0);
+    DaKameckForCastleDemo::at(actor).set_entry_count_b(0);
+    DaKameckForCastleDemo::at(actor).set_unk_6c0(crate::platform::rel(0x807E_DF98));
     abi_call5!(
         0x802D_C9A0,
-        actor + 0x6DC,
+        actor + DaKameckForCastleDemo::OFFSET_ENTRIES_B,
         crate::platform::rel(0x8068_5B50u32),
         crate::platform::rel(0x8068_5BA0u32),
         0x18,
         7
     );
-    abi_call1!(0x800E_8130, actor + 0x784);
-    abi_call1!(0x802D_7AA0, actor + 0x79C);
-    platform::write_u32(actor + 0x79C, crate::platform::rel(0x807E_2740));
+    abi_call1!(0x800E_8130, actor + DaKameckForCastleDemo::OFFSET_UNK_784);
+    abi_call1!(0x802D_7AA0, actor + DaKameckForCastleDemo::OFFSET_EFFECT);
+    DaKameckForCastleDemo::at(actor).set_effect(crate::platform::rel(0x807E_2740));
     abi_call3!(
         0x8019_7300,
-        actor + 0x8B4,
+        actor + DaKameckForCastleDemo::OFFSET_UNK_8B4,
         0,
         platform::read_u32(platform::read_u32(0x8042_A488) as usize + 0x5BC)
     );
-    platform::write_u32(actor + 0x8B4, crate::platform::rel(0x807F_4308));
-    platform::write_u32(actor + 0x918, platform::read_u32(crate::platform::rel(0x807C_A59C)));
-    platform::write_u32(actor + 0x91C, 0);
-    platform::write_u32(actor + 0x920, platform::read_u32(crate::platform::rel(0x807C_A59C)));
-    platform::write_u32(actor + 0x924, platform::read_u32(crate::platform::rel(0x807C_A5A0)));
+    DaKameckForCastleDemo::at(actor).set_unk_8b4(crate::platform::rel(0x807F_4308));
+    DaKameckForCastleDemo::at(actor).set_unk_918(platform::read_u32(crate::platform::rel(0x807C_A59C)));
+    DaKameckForCastleDemo::at(actor).set_unk_91c(0);
+    DaKameckForCastleDemo::at(actor).set_unk_920(platform::read_u32(crate::platform::rel(0x807C_A59C)));
+    DaKameckForCastleDemo::at(actor).set_unk_924(platform::read_u32(crate::platform::rel(0x807C_A5A0)));
     abi_call5!(
         0x802D_C9A0,
-        actor + 0x928,
+        actor + DaKameckForCastleDemo::OFFSET_UNK_928,
         crate::platform::rel(0x806A_B8C0u32),
         crate::platform::rel(0x806A_B8E0u32),
         8,
         6
     );
-    abi_call3!(0x8027_5570, actor + 0x8B4, 0, 4);
-    platform::write_u32(actor + 0x908, 6);
-    platform::write_u32(actor + 0x90C, 1);
-    platform::write_u32(actor + 0x8B4, crate::platform::rel(0x807F_42C8));
+    abi_call3!(0x8027_5570, actor + DaKameckForCastleDemo::OFFSET_UNK_8B4, 0, 4);
+    DaKameckForCastleDemo::at(actor).set_unk_908(6);
+    DaKameckForCastleDemo::at(actor).set_unk_90c(1);
+    DaKameckForCastleDemo::at(actor).set_unk_8b4(crate::platform::rel(0x807F_42C8));
     // observed: 0x802DCDB4 is the matching save/restore epilogue; omitted.
 }
 
@@ -179,50 +180,50 @@ pub unsafe fn fn_806ab680() -> usize {
 /// # Confidence
 /// high - every store offset, constant and loop bound is literal.
 pub unsafe fn fn_806ac260(this: usize) {
-    let mut cursor = this + 0x660;
-    platform::write_u32(this + 0x674, platform::read_u32(crate::platform::rel(0x807C_A5A0)));
-    platform::write_u32(this + 0x68C, platform::read_u32(crate::platform::rel(0x807C_A5AC)));
-    platform::write_u32(this + 0x6A4, platform::read_u32(crate::platform::rel(0x807C_A5B0)));
-    platform::write_u32(this + 0x66C, platform::read_u32(crate::platform::rel(0x807C_A5B4)));
-    platform::write_u32(this + 0x684, platform::read_u32(crate::platform::rel(0x807C_A5B8)));
-    platform::write_u32(this + 0x69C, platform::read_u32(crate::platform::rel(0x807C_A5B4)));
+    let mut cursor = this + DaKameckForCastleDemo::OFFSET_ENTRIES_A;
+    DaKameckForCastleDemo::at(this).set_unk_674(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_A5A0))));
+    DaKameckForCastleDemo::at(this).set_unk_68c(platform::read_u32(crate::platform::rel(0x807C_A5AC)));
+    DaKameckForCastleDemo::at(this).set_unk_6a4(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_A5B0))));
+    DaKameckForCastleDemo::at(this).set_unk_66c(platform::read_u32(crate::platform::rel(0x807C_A5B4)));
+    DaKameckForCastleDemo::at(this).set_unk_684(platform::read_u32(crate::platform::rel(0x807C_A5B8)));
+    DaKameckForCastleDemo::at(this).set_unk_69c(platform::read_u32(crate::platform::rel(0x807C_A5B4)));
     for _ in 0..3 {
-        abi_call2!(0x802B_E800, this + 0x650, cursor);
+        abi_call2!(0x802B_E800, this + DaKameckForCastleDemo::OFFSET_UNK_650, cursor);
         cursor += 0x18;
-        platform::write_i32(this + 0x65C, platform::read_i32(this + 0x65C) + 1);
+        DaKameckForCastleDemo::at(this).set_entry_count_a(DaKameckForCastleDemo::at(this).entry_count_a() + 1);
     }
     call_f64x2_u32(
         0x800E_81A0,
-        platform::read_f32(this + 0x674) as f64,
-        platform::read_f32(this + 0x6A4) as f64,
-        (this + 0x6A8) as u32,
+        DaKameckForCastleDemo::at(this).unk_674() as f64,
+        DaKameckForCastleDemo::at(this).unk_6a4() as f64,
+        (this + DaKameckForCastleDemo::OFFSET_UNK_6A8) as u32,
     );
 
-    let mut cursor = this + 0x6DC;
-    platform::write_u32(this + 0x6F0, platform::read_u32(crate::platform::rel(0x807C_A5A0)));
-    platform::write_u32(this + 0x708, platform::read_u32(crate::platform::rel(0x807C_A5BC)));
-    platform::write_u32(this + 0x720, platform::read_u32(crate::platform::rel(0x807C_A5C0)));
-    platform::write_u32(this + 0x738, platform::read_u32(crate::platform::rel(0x807C_A5C4)));
-    platform::write_u32(this + 0x750, platform::read_u32(crate::platform::rel(0x807C_A5C8)));
-    platform::write_u32(this + 0x768, platform::read_u32(crate::platform::rel(0x807C_A5A4)));
-    platform::write_u32(this + 0x780, platform::read_u32(crate::platform::rel(0x807C_A5CC)));
-    platform::write_u32(this + 0x6E8, platform::read_u32(crate::platform::rel(0x807C_A5A0)));
-    platform::write_u32(this + 0x700, platform::read_u32(crate::platform::rel(0x807C_A5A0)));
-    platform::write_u32(this + 0x718, platform::read_u32(crate::platform::rel(0x807C_A5D0)));
-    platform::write_u32(this + 0x730, platform::read_u32(crate::platform::rel(0x807C_A5D4)));
-    platform::write_u32(this + 0x748, platform::read_u32(crate::platform::rel(0x807C_A5D4)));
-    platform::write_u32(this + 0x760, platform::read_u32(crate::platform::rel(0x807C_A59C)));
-    platform::write_u32(this + 0x778, platform::read_u32(crate::platform::rel(0x807C_A5A0)));
+    let mut cursor = this + DaKameckForCastleDemo::OFFSET_ENTRIES_B;
+    DaKameckForCastleDemo::at(this).set_unk_6f0(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_A5A0))));
+    DaKameckForCastleDemo::at(this).set_unk_708(platform::read_u32(crate::platform::rel(0x807C_A5BC)));
+    DaKameckForCastleDemo::at(this).set_unk_720(platform::read_u32(crate::platform::rel(0x807C_A5C0)));
+    DaKameckForCastleDemo::at(this).set_unk_738(platform::read_u32(crate::platform::rel(0x807C_A5C4)));
+    DaKameckForCastleDemo::at(this).set_unk_750(platform::read_u32(crate::platform::rel(0x807C_A5C8)));
+    DaKameckForCastleDemo::at(this).set_unk_768(platform::read_u32(crate::platform::rel(0x807C_A5A4)));
+    DaKameckForCastleDemo::at(this).set_unk_780(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_A5CC))));
+    DaKameckForCastleDemo::at(this).set_unk_6e8(platform::read_u32(crate::platform::rel(0x807C_A5A0)));
+    DaKameckForCastleDemo::at(this).set_unk_700(platform::read_u32(crate::platform::rel(0x807C_A5A0)));
+    DaKameckForCastleDemo::at(this).set_unk_718(platform::read_u32(crate::platform::rel(0x807C_A5D0)));
+    DaKameckForCastleDemo::at(this).set_unk_730(platform::read_u32(crate::platform::rel(0x807C_A5D4)));
+    DaKameckForCastleDemo::at(this).set_unk_748(platform::read_u32(crate::platform::rel(0x807C_A5D4)));
+    DaKameckForCastleDemo::at(this).set_unk_760(platform::read_u32(crate::platform::rel(0x807C_A59C)));
+    DaKameckForCastleDemo::at(this).set_unk_778(platform::read_u32(crate::platform::rel(0x807C_A5A0)));
     for _ in 0..7 {
-        abi_call2!(0x802B_E800, this + 0x6CC, cursor);
+        abi_call2!(0x802B_E800, this + DaKameckForCastleDemo::OFFSET_UNK_6CC, cursor);
         cursor += 0x18;
-        platform::write_i32(this + 0x6D8, platform::read_i32(this + 0x6D8) + 1);
+        DaKameckForCastleDemo::at(this).set_entry_count_b(DaKameckForCastleDemo::at(this).entry_count_b() + 1);
     }
     call_f64x2_u32(
         0x800E_81A0,
-        platform::read_f32(this + 0x6F0) as f64,
-        platform::read_f32(this + 0x780) as f64,
-        (this + 0x784) as u32,
+        DaKameckForCastleDemo::at(this).unk_6f0() as f64,
+        DaKameckForCastleDemo::at(this).unk_780() as f64,
+        (this + DaKameckForCastleDemo::OFFSET_UNK_784) as u32,
     );
 }
 
@@ -252,9 +253,9 @@ pub unsafe fn fn_806ac260(this: usize) {
 /// medium - the slot, the store and the sign extension are literal; the virtual
 /// call prints no arguments, so the receiver is taken as `r3` (the actor).
 pub unsafe fn fn_806ac430(actor: usize, rate: u32) {
-    let vtable = platform::read_u32(actor + 0x60) as usize;
+    let vtable = platform::read_u32(actor + DaKameckForCastleDemo::OFFSET_VPTR) as usize;
     let frame = abi_call1!(platform::read_u32(vtable + 0x2B8) as usize, actor) as i16;
-    abi_call3!(0x8015_F4F0, actor + 0x102, frame as i32 as u32, rate);
+    abi_call3!(0x8015_F4F0, actor + DBaseActor::OFFSET_ANGLE + 0x2, frame as i32 as u32, rate);
 }
 
 /// Destroys one registered `0x6E0`-class state object.
@@ -417,10 +418,10 @@ pub unsafe fn fn_806ab8e0(obj: usize, free: i32) -> usize {
 /// `Wm_bs_kameckmagic` vtable at `0x807F3FF8`, which is why the class is
 /// described only loosely.
 pub unsafe fn fn_806abbc0(this: usize) {
-    let interface = platform::read_u32(this + 0x394) as usize;
+    let interface = platform::read_u32(this + DActorMultiState::OFFSET_STATE_MGR) as usize;
     let target = abi_call1!(
         platform::read_u32(interface + 0x28) as usize,
-        this + 0x394
+        this + DActorMultiState::OFFSET_STATE_MGR
     ) as usize;
     vmethod1(target, 0x14, crate::platform::rel(0x8082_BD04));
 }
@@ -456,8 +457,8 @@ pub unsafe fn fn_806abcd0(this: usize) -> u32 {
     actor_method0(this, 0x2A4);
     actor_method0(this, 0x2A8);
     actor_method1(this, 0xD4, crate::platform::rel(0x8082_BD04));
-    vmethod0(this + 0x394, 0x1C);
-    platform::write_u32(this + 0x360, 1);
+    vmethod0(this + DActorMultiState::OFFSET_STATE_MGR, 0x1C);
+    DActor::at(this).set_action_state(1);
     1
 }
 

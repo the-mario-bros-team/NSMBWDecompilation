@@ -1,0 +1,18 @@
+{
+  "name": "daEnBossIggy_c",
+  "base": "dEnTorideKokoopa_c",
+  "size": null,
+  "vptr": 96,
+  "fields": [
+    {"offset":1704,"size":4,"type":"u32","name":"unk_6a8"},
+    {"offset":1708,"size":null,"type":"object","name":"tex_pat_anim","note":"passed to m3d::anmTexPat_c::setAnm, m3d::anmTexPat_c::setRate"},
+    {"offset":1872,"size":4,"type":"u32","name":"unk_750"},
+    {"offset":1888,"size":4,"type":"u32","name":"clip_table","note":"fn_80c1a0d0 reads its word +4 as the clip name passed to GetResAnmChr."},
+    {"offset":1940,"size":4,"type":"u32","name":"unk_794"},
+    {"offset":3100,"size":null,"type":"object","name":"unk_c1c"},
+    {"offset":3396,"size":null,"type":"object","name":"unk_d44"},
+    {"offset":3692,"size":4,"type":"u32","name":"unk_e6c"},
+    {"offset":3700,"size":null,"type":"object","name":"model_callback","note":"fn_80c18640 passes it to m3d::mdl_c::setCallback together with the model."},
+    {"offset":3704,"size":4,"type":"u32","name":"self_ptr","note":"fn_80c18590 (classInit) stores this into it."}
+  ]
+}

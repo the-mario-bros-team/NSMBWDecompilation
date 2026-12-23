@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DBaseActor, DaObjWendy};
 use crate::game::bases::*;
 
 
@@ -44,39 +45,39 @@ use crate::game::bases::*;
 /// (the 2^52 magic pair at `0x807CD028` subtracts `2^52 + 2^31`, not `176.0`).
 pub unsafe fn fn_8071d500(this: usize) {
     let skip = platform::read_i32(crate::platform::rel(0x8082_FFEC)) == 3;
-    let state = platform::read_i32(this + 0x1A59C);
+    let state = DaObjWendy::at(this).unk_1a59c();
     match state {
         0 => {
             // observed 0x8071D550: state 0 falls straight through to the
             // `0x8082FFEC == 3` test; `+0x1A488` is only passed to the easing
             // helper, never tested here.
             if skip {
-                vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8083_0000));
+                vmethod1(this + DaObjWendy::OFFSET_UNK_394, 0x18, crate::platform::rel(0x8083_0000));
             } else {
-                if platform::read_u8(this + 0x1ACCC) == 0 {
+                if DaObjWendy::at(this).unk_1accc() == 0 {
                     // observed: the easing helper takes the sub-state word
                     // itself and a pointer to the integer bound 150.
                     let bound = crate::platform::GuestLocal::<u32>::new( 150);
                     let value = call_u32x3_f32(
                         crate::platform::rel(0x8066_01B0),
-                        (this + 0x1A488) as u32,
+                        (this + DaObjWendy::OFFSET_UNK_1A488) as u32,
                         crate::platform::rel(0x8080_95C8),
                         (bound.as_ptr() as *const u32) as u32,
                     );
-                    let current = platform::read_f32(this + 0x1AC90);
+                    let current = DaObjWendy::at(this).unk_1ac90();
                     if current < value {
-                        platform::write_f32(this + 0x1AC90, value);
+                        DaObjWendy::at(this).set_unk_1ac90(value);
                     }
                 }
-                if platform::read_f32(this + 0x1AC90) >= 1.0 {
-                    platform::write_i32(this + 0x1A488, -1);
-                    platform::write_i32(this + 0x1A59C, 1);
+                if DaObjWendy::at(this).unk_1ac90() >= 1.0 {
+                    DaObjWendy::at(this).set_unk_1a488(-1);
+                    DaObjWendy::at(this).set_unk_1a59c(1);
                 }
             }
         }
         1 => {
             if skip {
-                vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8083_0000));
+                vmethod1(this + DaObjWendy::OFFSET_UNK_394, 0x18, crate::platform::rel(0x8083_0000));
             } else {
                 let reference = platform::read_u32(0x8042_9E00) as usize;
                 let vec = [
@@ -84,92 +85,83 @@ pub unsafe fn fn_8071d500(this: usize) {
                     platform::read_f32(reference + 0x3C),
                     -7500.0,
                 ];
-                worldmap_create(this + 0x1A5A0, crate::platform::rel(0x8080_95D0), &vec); // "Wm_we_watersign"
-                worldmap_create(this + 0x1A6C8, crate::platform::rel(0x8080_95E0), &vec); // "Wm_we_water"
+                worldmap_create(this + DaObjWendy::OFFSET_UNK_1A5A0, crate::platform::rel(0x8080_95D0), &vec); // "Wm_we_watersign"
+                worldmap_create(this + DaObjWendy::OFFSET_UNK_1A6C8, crate::platform::rel(0x8080_95E0), &vec); // "Wm_we_water"
                 play_worldmap_sound(this, 0x550);
-                if platform::read_i32(this + 0x1A488) >= 150 {
+                if DaObjWendy::at(this).unk_1a488() >= 150 {
                     // observed: the screen handle is a four-byte local the
                     // camera-pair helper receives by address.
-                    let handle = abi_call2!(0x8023_A270, this + 0x1A4B8, crate::platform::rel(0x8080_9560u32));
+                    let handle = abi_call2!(0x8023_A270, this + DaObjWendy::OFFSET_RES_FILE_1A4B8, crate::platform::rel(0x8080_9560u32));
                     let mut handle_slot = crate::platform::GuestLocal::new( handle);
                     call_f32x2_u32x5(
                         0x800E_7A80,
                         0.0,
                         1.0,
-                        (this + 0x1A4C0) as u32,
-                        (this + 0x1A540) as u32,
+                        (this + DaObjWendy::OFFSET_MODEL_1A4C0) as u32,
+                        (this + DaObjWendy::OFFSET_TEX_SRT_ANIM) as u32,
                         (handle_slot.as_mut_ptr() as *mut u32) as u32,
                         0,
                         0,
                     );
-                    platform::write_u8(this + 0x1A59A, 1);
+                    DaObjWendy::at(this).set_unk_1a59a(1);
                     // observed: the base is the BSS float at 0x8082FFE4; the
                     // addend word at 0x80809628 is zero.
-                    crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(platform::read_f32(crate::platform::rel(0x8082_FFE4)) + platform::read_f32(crate::platform::rel(0x8080_9628)));
-                    platform::write_f32(this + 0x1A498, platform::read_f32(crate::platform::rel(0x8080_9670)));
-                    platform::write_f32(this + 0x1A48C, call_f32_0(0x800B_30C0));
-                    platform::write_f32(
-                        this + 0x1A490,
-                        call_f32_0(0x800B_30E0) + 320.0 * 2.0,
-                    );
-                    platform::write_f32(this + 0x1A494, -7500.0);
-                    platform::write_i32(this + 0x1A488, -1);
-                    platform::write_i32(this + 0x1A59C, 2);
+                    DBaseActor::at(this as usize).pos().set_y(platform::read_f32(crate::platform::rel(0x8082_FFE4)) + platform::read_f32(crate::platform::rel(0x8080_9628)));
+                    DaObjWendy::at(this).set_unk_1a498(platform::read_f32(crate::platform::rel(0x8080_9670)));
+                    DaObjWendy::at(this).set_unk_1a48c(call_f32_0(0x800B_30C0));
+                    DaObjWendy::at(this).set_unk_1a490(call_f32_0(0x800B_30E0) + 320.0 * 2.0);
+                    DaObjWendy::at(this).set_unk_1a494(-7500.0);
+                    DaObjWendy::at(this).set_unk_1a488(-1);
+                    DaObjWendy::at(this).set_unk_1a59c(2);
                 }
             }
         }
         2 => {
-            vmethod0(this + 0x1A4C0, 0x1C);
-            vmethod0(this + 0x1A540, 0x14);
-            let velocity = platform::read_f32(this + 0x1A498) + -0.3;
-            platform::write_f32(this + 0x1A498, velocity);
+            vmethod0(this + DaObjWendy::OFFSET_MODEL_1A4C0, 0x1C);
+            vmethod0(this + DaObjWendy::OFFSET_TEX_SRT_ANIM, 0x14);
+            let velocity = DaObjWendy::at(this).unk_1a498() + -0.3;
+            DaObjWendy::at(this).set_unk_1a498(velocity);
             if velocity < -20.0 {
-                platform::write_f32(this + 0x1A498, -20.0);
+                DaObjWendy::at(this).set_unk_1a498(-20.0);
             }
-            platform::write_f32(
-                this + 0x1A490,
-                platform::read_f32(this + 0x1A490) + platform::read_f32(this + 0x1A498),
-            );
+            DaObjWendy::at(this).set_unk_1a490(DaObjWendy::at(this).unk_1a490() + DaObjWendy::at(this).unk_1a498());
             play_worldmap_sound(this, 0x551);
-            if platform::read_f32(this + 0x1A490) <= call_f32_0(0x800B_30E0) {
-                platform::write_i32(this + 0x1A488, -1);
-                platform::write_i32(this + 0x1A59C, 3);
+            if DaObjWendy::at(this).unk_1a490() <= call_f32_0(0x800B_30E0) {
+                DaObjWendy::at(this).set_unk_1a488(-1);
+                DaObjWendy::at(this).set_unk_1a59c(3);
                 // observed: -1.0 / (120 - (2^52 + 2^31)) with the 2^52 magic.
-                platform::write_f32(this + 0x1AC94, -1.0 / 120.0);
+                DaObjWendy::at(this).set_unk_1ac94(-1.0 / 120.0);
             }
         }
         3 => {
-            vmethod0(this + 0x1A4C0, 0x1C);
-            vmethod0(this + 0x1A540, 0x14);
+            vmethod0(this + DaObjWendy::OFFSET_MODEL_1A4C0, 0x1C);
+            vmethod0(this + DaObjWendy::OFFSET_TEX_SRT_ANIM, 0x14);
             let reference = platform::read_u32(0x8042_9E00) as usize;
             let vec = [
                 call_f32_0(0x800B_30C0),
                 platform::read_f32(reference + 0x3C) - platform::read_f32(reference + 0x44),
                 5500.0,
             ];
-            worldmap_create(this + 0x1A918, crate::platform::rel(0x8080_95EC), &vec); // "Wm_we_waterupsign"
+            worldmap_create(this + DaObjWendy::OFFSET_UNK_1A918, crate::platform::rel(0x8080_95EC), &vec); // "Wm_we_waterupsign"
             play_worldmap_sound(this, 0x551);
-            if platform::read_i32(this + 0x1A488) >= 150 || skip {
-                platform::write_i32(this + 0x1A59C, 4);
+            if DaObjWendy::at(this).unk_1a488() >= 150 || skip {
+                DaObjWendy::at(this).set_unk_1a59c(4);
             }
         }
         4 => {
-            vmethod0(this + 0x1A4C0, 0x1C);
-            vmethod0(this + 0x1A540, 0x14);
-            platform::write_f32(
-                this + 0x1A490,
-                platform::read_f32(this + 0x1A490) + platform::read_f32(this + 0x1A498),
-            );
+            vmethod0(this + DaObjWendy::OFFSET_MODEL_1A4C0, 0x1C);
+            vmethod0(this + DaObjWendy::OFFSET_TEX_SRT_ANIM, 0x14);
+            DaObjWendy::at(this).set_unk_1a490(DaObjWendy::at(this).unk_1a490() + DaObjWendy::at(this).unk_1a498());
             let reference = platform::read_u32(0x8042_9E00) as usize;
             let vec = [
                 call_f32_0(0x800B_30C0),
                 platform::read_f32(reference + 0x3C) - platform::read_f32(reference + 0x44),
                 5500.0,
             ];
-            worldmap_create(this + 0x1A918, crate::platform::rel(0x8080_95EC), &vec); // "Wm_we_waterupsign"
+            worldmap_create(this + DaObjWendy::OFFSET_UNK_1A918, crate::platform::rel(0x8080_95EC), &vec); // "Wm_we_waterupsign"
             play_worldmap_sound(this, 0x551);
-            if platform::read_f32(this + 0x1A490) <= call_f32_0(0x800B_30E0) - 320.0 * 2.0 {
-                platform::write_u8(this + 0x1A59A, 0);
+            if DaObjWendy::at(this).unk_1a490() <= call_f32_0(0x800B_30E0) - 320.0 * 2.0 {
+                DaObjWendy::at(this).set_unk_1a59a(0);
                 let mut source = crate::platform::GuestLocal::new( [call_f32_0(0x800B_30C0), call_f32_0(0x800B_30E0)]);
                 let mut normalised = crate::platform::GuestLocal::new( [0.0f32; 2]);
                 abi_call2!(
@@ -179,13 +171,13 @@ pub unsafe fn fn_8071d500(this: usize) {
                 );
                 let sound = platform::read_u32(0x8042_9D60);
                 abi_call4!(0x8019_8C30, sound, 0x552, normalised.as_ptr() as u32, 0);
-                platform::write_i32(this + 0x1A488, -1);
-                platform::write_i32(this + 0x1A59C, 5);
+                DaObjWendy::at(this).set_unk_1a488(-1);
+                DaObjWendy::at(this).set_unk_1a59c(5);
             }
         }
         5 => {
             if skip {
-                vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8083_0000));
+                vmethod1(this + DaObjWendy::OFFSET_UNK_394, 0x18, crate::platform::rel(0x8083_0000));
             } else {
                 let reference = platform::read_u32(0x8042_9E00) as usize;
                 let vec = [
@@ -193,9 +185,9 @@ pub unsafe fn fn_8071d500(this: usize) {
                     platform::read_f32(reference + 0x3C) - platform::read_f32(reference + 0x44),
                     5500.0,
                 ];
-                worldmap_create(this + 0x1A7F0, crate::platform::rel(0x8080_9600), &vec); // "Wm_we_waterup"
-                if platform::read_i32(this + 0x1A488) >= 15 {
-                    vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8083_0080));
+                worldmap_create(this + DaObjWendy::OFFSET_UNK_1A7F0, crate::platform::rel(0x8080_9600), &vec); // "Wm_we_waterup"
+                if DaObjWendy::at(this).unk_1a488() >= 15 {
+                    vmethod1(this + DaObjWendy::OFFSET_UNK_394, 0x18, crate::platform::rel(0x8083_0080));
                 }
             }
         }
@@ -258,11 +250,11 @@ pub unsafe fn fn_8071e130(this: usize) {
     let mut limit = crate::platform::GuestLocal::<i32>::new( 800);
 
     if platform::read_i32(crate::platform::rel(0x8082_FFEC)) == 3 {
-        let lo = platform::read_i32(this + 0x1A488);
-        let mut cur = platform::read_i32(this + 0x1AC98);
+        let lo = DaObjWendy::at(this).unk_1a488();
+        let mut cur = DaObjWendy::at(this).unk_1ac98();
         if cur >= *limit && lo <= *limit {
             cur = lo;
-            platform::write_i32(this + 0x1AC98, lo);
+            DaObjWendy::at(this).set_unk_1ac98(lo);
         }
 
         let mut lift = 0.0f32;
@@ -270,7 +262,7 @@ pub unsafe fn fn_8071e130(this: usize) {
             lift = 216.0
                 * call_u32x3_f32(
                     crate::platform::rel(0x8066_01B0),
-                    (this + 0x1AC98) as u32,
+                    (this + DaObjWendy::OFFSET_UNK_1AC98) as u32,
                     (limit.as_mut_ptr() as *mut i32) as u32,
                     crate::platform::rel(0x8080_9610),
                 );
@@ -279,59 +271,59 @@ pub unsafe fn fn_8071e130(this: usize) {
         let mut target = crate::platform::GuestLocal::new( platform::read_f32(crate::platform::rel(0x8082_FFE4)) + platform::read_f32(crate::platform::rel(0x8080_9628)));
         let t = call_u32x3_f32(
             crate::platform::rel(0x8066_01B0),
-            (this + 0x1AC98) as u32,
+            (this + DaObjWendy::OFFSET_UNK_1AC98) as u32,
             (limit.as_mut_ptr() as *mut i32) as u32,
             crate::platform::rel(0x8080_9614),
         );
         let step = (100.0f32 * t) as i32;
-        let next = crate::platform::GuestLocal::new( platform::read_i32(this + 0x1AC98) + step);
-        if *next > 0 && platform::read_i32(this + 0x1A488) < *next {
+        let next = crate::platform::GuestLocal::new( DaObjWendy::at(this).unk_1ac98() + step);
+        if *next > 0 && DaObjWendy::at(this).unk_1a488() < *next {
             *target += lift
                 * call_u32x3_f32(
                     crate::platform::rel(0x8066_01B0),
-                    (this + 0x1A488) as u32,
+                    (this + DaObjWendy::OFFSET_UNK_1A488) as u32,
                     (next.as_ptr() as *const i32) as u32,
-                    (this + 0x1AC98) as u32,
+                    (this + DaObjWendy::OFFSET_UNK_1AC98) as u32,
                 );
         }
 
-        crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(fn_8065c210(
+        DBaseActor::at(this as usize).pos().set_y(fn_8065c210(
                 platform::read_f32(crate::platform::rel(0x8080_9658)),
-                this + 0xB0,
+                this + DBaseActor::OFFSET_POS + 0x4,
                 (target.as_ptr() as *const f32) as usize,
             ));
         let cam = platform::read_u32(0x8042_9E00) as usize;
         let floor = platform::read_f32(cam + 0x3C) - platform::read_f32(cam + 0x44);
-        if platform::read_f32(crate::platform::rel(0x8080_9634)) + crate::game::layouts::DBaseActor::at(this as usize).pos().y() < floor
-            && platform::read_i32(this + 0x1A488) >= *next
+        if platform::read_f32(crate::platform::rel(0x8080_9634)) + DBaseActor::at(this as usize).pos().y() < floor
+            && DaObjWendy::at(this).unk_1a488() >= *next
         {
-            vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8083_0000));
+            vmethod1(this + DaObjWendy::OFFSET_UNK_394, 0x18, crate::platform::rel(0x8083_0000));
         }
     } else {
-        let lo = platform::read_i32(this + 0x1A488);
+        let lo = DaObjWendy::at(this).unk_1a488();
         let mut target = crate::platform::GuestLocal::new( platform::read_f32(crate::platform::rel(0x8082_FFE4)) + platform::read_f32(crate::platform::rel(0x8080_9628)));
         if *limit > 0 && lo <= *limit {
             *target += 216.0
                 * call_u32x3_f32(
                     crate::platform::rel(0x8066_01B0),
-                    (this + 0x1A488) as u32,
+                    (this + DaObjWendy::OFFSET_UNK_1A488) as u32,
                     (limit.as_mut_ptr() as *mut i32) as u32,
                     crate::platform::rel(0x8080_9618),
                 );
         }
 
-        crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(fn_8065c210(
+        DBaseActor::at(this as usize).pos().set_y(fn_8065c210(
                 platform::read_f32(crate::platform::rel(0x8080_9658)),
-                this + 0xB0,
+                this + DBaseActor::OFFSET_POS + 0x4,
                 (target.as_ptr() as *const f32) as usize,
             ));
         let cam = platform::read_u32(0x8042_9E00) as usize;
         let floor = platform::read_f32(cam + 0x3C) - platform::read_f32(cam + 0x44);
-        if platform::read_f32(crate::platform::rel(0x8080_9634)) + crate::game::layouts::DBaseActor::at(this as usize).pos().y() < floor
-            && lo + platform::read_i32(crate::platform::rel(0x8080_9640)) <= platform::read_i32(this + 0x1A488)
+        if platform::read_f32(crate::platform::rel(0x8080_9634)) + DBaseActor::at(this as usize).pos().y() < floor
+            && lo + platform::read_i32(crate::platform::rel(0x8080_9640)) <= DaObjWendy::at(this).unk_1a488()
         {
-            platform::write_u8(this + 0x1ACCC, 0);
-            vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8083_0040));
+            DaObjWendy::at(this).set_unk_1accc(0);
+            vmethod1(this + DaObjWendy::OFFSET_UNK_394, 0x18, crate::platform::rel(0x8083_0040));
         }
     }
 }
@@ -380,13 +372,13 @@ pub unsafe fn fn_8071dcc0(this: usize) {
     let period = platform::read_u32(crate::platform::rel(0x8080_96A8)); // 15
     let limit = platform::read_u32(crate::platform::rel(0x8080_96A0)); // 180
 
-    let phase = platform::read_u32(this + 0x1A59C);
+    let phase = DaObjWendy::at(this).unk_1a59c() as u32;
     if phase == 0 {
         let camera = platform::read_u32(0x8042_9E00) as usize;
         let cam_y = platform::read_f32(camera + 0x38);
         let cam_x = platform::read_f32(camera + 0x40);
 
-        let timer = platform::read_u32(this + 0x1A488);
+        let timer = DaObjWendy::at(this).unk_1a488() as u32;
         // observed: `divw r0,r4,r3` / `mullw` / `subf` - a signed remainder;
         // `divw` by zero (or `MIN / -1`) gives -1 for a negative dividend, else 0.
         let quotient = (timer as i32)
@@ -397,13 +389,13 @@ pub unsafe fn fn_8071dcc0(this: usize) {
             call_f32x2_u32x2(
                 0x8007_8410,
                 cam_y + cam_x * t,
-                crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
+                DBaseActor::at(this as usize).pos().y(),
                 platform::read_u32(0x8042_9DD0),
                 0x1Cu32,
             );
         }
 
-        let timer = platform::read_u32(this + 0x1A488);
+        let timer = DaObjWendy::at(this).unk_1a488() as u32;
         let mut weight = 1.0f32;
         if span > 0 {
             // observed: the signed 32-bit biased ladder, `xoris 0x8000`.
@@ -414,7 +406,7 @@ pub unsafe fn fn_8071dcc0(this: usize) {
         }
         let height =
             platform::read_f32(crate::platform::rel(0x8082_FFE4)) + c0 + weight * (c216 + c8);
-        crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(height);
+        DBaseActor::at(this as usize).pos().set_y(height);
 
         let y = call_f32_0(0x800B_30E0);
         let x = call_f32_0(0x800B_30C0);
@@ -430,13 +422,13 @@ pub unsafe fn fn_8071dcc0(this: usize) {
             0u32
         );
 
-        if platform::read_u32(this + 0x1A488) >= span {
-            platform::write_u32(this + 0x1A488, 0xFFFF_FFFF);
-            platform::write_u32(this + 0x1A59C, 1);
+        if (DaObjWendy::at(this).unk_1a488() as u32) >= span {
+            DaObjWendy::at(this).set_unk_1a488(0xFFFF_FFFFu32 as i32);
+            DaObjWendy::at(this).set_unk_1a59c(1);
         }
     } else if phase == 1 {
         if platform::read_i32(crate::platform::rel(0x8082_FFEC)) == 3 {
-            vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8083_0100));
+            vmethod1(this + DaObjWendy::OFFSET_UNK_394, 0x18, crate::platform::rel(0x8083_0100));
         } else {
             // observed: the hold arm reloads the curve block.
             let span = platform::read_u32(crate::platform::rel(0x8080_9644));
@@ -445,7 +437,7 @@ pub unsafe fn fn_8071dcc0(this: usize) {
 
             let mut weight = 1.0f32;
             if span > 0 {
-                let timer = platform::read_u32(this + 0x1A488);
+                let timer = DaObjWendy::at(this).unk_1a488() as u32;
                 let num = (timer.wrapping_mul(timer) as i32) as f32;
                 let den = (span.wrapping_mul(span) as i32) as f32;
                 weight = 1.0 - num / den;
@@ -459,14 +451,14 @@ pub unsafe fn fn_8071dcc0(this: usize) {
             let mut dst = crate::platform::GuestLocal::new( platform::read_f32(crate::platform::rel(0x8082_FFE4))
                 + platform::read_f32(crate::platform::rel(0x8080_9628))
                 + target);
-            crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(fn_8065c210(
+            DBaseActor::at(this as usize).pos().set_y(fn_8065c210(
                     platform::read_f32(crate::platform::rel(0x8080_96A4)),
-                    this + 0xB0,
+                    this + DBaseActor::OFFSET_POS + 0x4,
                     (dst.as_mut_ptr() as *mut f32) as usize,
                 ));
 
-            if platform::read_u32(this + 0x1A488) >= limit {
-                vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8083_00C0));
+            if (DaObjWendy::at(this).unk_1a488() as u32) >= limit {
+                vmethod1(this + DaObjWendy::OFFSET_UNK_394, 0x18, crate::platform::rel(0x8083_00C0));
             }
         }
     }
@@ -499,7 +491,7 @@ pub unsafe fn fn_8071dcc0(this: usize) {
 /// treated as the argument-less random-float helper because the loop does not
 /// reload `r3` before its `bl`.
 pub unsafe fn fn_8071dbf0(this: usize) {
-    crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(platform::read_f32(crate::platform::rel(0x8082_FFE4)) + platform::read_f32(crate::platform::rel(0x8080_9628)));
+    DBaseActor::at(this as usize).pos().set_y(platform::read_f32(crate::platform::rel(0x8082_FFE4)) + platform::read_f32(crate::platform::rel(0x8080_9628)));
 
     let state = platform::read_u32(0x8042_9E00) as usize;
     let base = platform::read_f32(state + 0x38);
@@ -509,14 +501,14 @@ pub unsafe fn fn_8071dbf0(this: usize) {
         call_f32x2_u32x2(
             0x8007_8410,
             base + spread * draw,
-            crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
+            DBaseActor::at(this as usize).pos().y(),
             platform::read_u32(0x8042_9DD0),
             0x1C,
         );
     }
 
-    platform::write_u32(this + 0x1A488, 0xFFFF_FFFF);
-    platform::write_u32(this + 0x1A59C, 0);
+    DaObjWendy::at(this).set_unk_1a488(0xFFFF_FFFFu32 as i32);
+    DaObjWendy::at(this).set_unk_1a59c(0);
 }
 
 /// Initialises the rail-height state of the Wendy-ride actor.
@@ -554,12 +546,12 @@ pub unsafe fn fn_8071dbf0(this: usize) {
 /// sound block reproduces the [`play_worldmap_sound`] body argument for
 /// argument (`0x80199390(sound, 0x554, this[0], dst, 0)`).
 pub unsafe fn fn_8071e060(this: usize) {
-    crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(platform::read_f32(crate::platform::rel(0x8082_FFE4))
+    DBaseActor::at(this as usize).pos().set_y(platform::read_f32(crate::platform::rel(0x8082_FFE4))
             + platform::read_f32(crate::platform::rel(0x8080_9628))
             + platform::read_f32(crate::platform::rel(0x8080_963C)));
-    platform::write_u32(this + 0x1AC98, platform::read_u32(crate::platform::rel(0x8080_964C)));
+    DaObjWendy::at(this).set_unk_1ac98(platform::read_u32(crate::platform::rel(0x8080_964C)) as i32);
     play_worldmap_sound(this, 0x554);
-    platform::write_i32(this + 0x1A488, -1);
+    DaObjWendy::at(this).set_unk_1a488(-1);
 }
 
 
@@ -731,7 +723,7 @@ pub unsafe fn fn_8071ebf0(interface: usize, object: u32) -> u32 {
 pub unsafe fn fn_8071cc00(actor: usize) {
     abi_call5!(
         0x8006_90C0,
-        actor + 0x1A49C,
+        actor + DaObjWendy::OFFSET_ALLOCATOR,
         0xFFFF_FFFF,
         platform::read_u32(0x8037_7C48),
         0,
@@ -745,30 +737,30 @@ pub unsafe fn fn_8071cc00(actor: usize) {
         crate::platform::rel(0x8080_9560u32),
         crate::platform::rel(0x8080_9544u32)
     );
-    platform::write_u32(actor + 0x1A4B8, screen_resource);
+    DaObjWendy::at(actor).set_res_file_1a4b8(screen_resource);
 
-    let screen = abi_call2!(0x8023_9E30, actor + 0x1A4B8, crate::platform::rel(0x8080_9560u32));
+    let screen = abi_call2!(0x8023_9E30, actor + DaObjWendy::OFFSET_RES_FILE_1A4B8, crate::platform::rel(0x8080_9560u32));
     let mut screen_binding = crate::platform::GuestLocal::new( [screen]);
     abi_call6!(
         0x8016_9D90,
-        actor + 0x1A4C0,
+        actor + DaObjWendy::OFFSET_MODEL_1A4C0,
         screen_binding.as_mut_ptr() as u32,
-        actor + 0x1A49C,
+        actor + DaObjWendy::OFFSET_ALLOCATOR,
         0x224,
         1,
         0
     );
-    abi_call1!(0x8006_4BF0, actor + 0x1A4C0);
+    abi_call1!(0x8006_4BF0, actor + DaObjWendy::OFFSET_MODEL_1A4C0);
 
-    let magic = abi_call2!(0x8023_A270, actor + 0x1A4B8, crate::platform::rel(0x8080_9560u32));
+    let magic = abi_call2!(0x8023_A270, actor + DaObjWendy::OFFSET_RES_FILE_1A4B8, crate::platform::rel(0x8080_9560u32));
     let mut magic_screen = crate::platform::GuestLocal::new( [screen]);
     let mut magic_source = crate::platform::GuestLocal::new( [magic]);
     abi_call6!(
         0x8016_7420,
-        actor + 0x1A540,
+        actor + DaObjWendy::OFFSET_TEX_SRT_ANIM,
         magic_screen.as_mut_ptr() as u32,
         magic_source.as_mut_ptr() as u32,
-        actor + 0x1A49C,
+        actor + DaObjWendy::OFFSET_ALLOCATOR,
         0,
         1
     );
@@ -779,25 +771,25 @@ pub unsafe fn fn_8071cc00(actor: usize) {
         crate::platform::rel(0x8080_958Cu32),
         crate::platform::rel(0x8080_9570u32)
     );
-    platform::write_u32(actor + 0x1A4BC, plate_resource);
+    DaObjWendy::at(actor).set_res_file_1a4bc(plate_resource);
 
-    let plate = abi_call2!(0x8023_9E30, actor + 0x1A4BC, crate::platform::rel(0x8080_958Cu32));
+    let plate = abi_call2!(0x8023_9E30, actor + DaObjWendy::OFFSET_RES_FILE_1A4BC, crate::platform::rel(0x8080_958Cu32));
     let mut plate_binding = crate::platform::GuestLocal::new( [plate]);
     abi_call6!(
         0x8016_9D90,
-        actor + 0x1A500,
+        actor + DaObjWendy::OFFSET_MODEL_1A500,
         plate_binding.as_mut_ptr() as u32,
-        actor + 0x1A49C,
+        actor + DaObjWendy::OFFSET_ALLOCATOR,
         0x120,
         1,
         0
     );
-    abi_call1!(0x8006_4BF0, actor + 0x1A500);
+    abi_call1!(0x8006_4BF0, actor + DaObjWendy::OFFSET_MODEL_1A500);
 
     let mut plate_slot = crate::platform::GuestLocal::new( [plate]);
     let entry = abi_call2!(0x8023_B760, plate_slot.as_mut_ptr() as u32, crate::platform::rel(0x8080_95A0u32));
-    platform::write_u8(actor + 0x1A599, platform::read_u32(entry as usize + 0xC) as u8);
-    abi_call1!(0x8006_90E0, actor + 0x1A49C);
+    DaObjWendy::at(actor).set_unk_1a599(platform::read_u32(entry as usize + 0xC) as u8);
+    abi_call1!(0x8006_90E0, actor + DaObjWendy::OFFSET_ALLOCATOR);
 }
 
 /// Rebuilds the two part transforms of the `+0x1A4xx` effect block.
@@ -990,12 +982,12 @@ pub unsafe fn fn_8071d120(t: f32, from: usize, to: usize) -> u32 {
 /// `rlwinm 0,24,31` mask on the `0x80809620` word.
 pub unsafe fn fn_8071d340(this: usize) -> u32 {
     for index in 0..2usize {
-        if platform::read_u8(this + 0x1A59A + index) != 0 {
-            vmethod0(this + 0x1A4C0 + index * 0x40, 0x14);
+        if platform::read_u8(this + DaObjWendy::OFFSET_UNK_1A59A + index) != 0 {
+            vmethod0(this + DaObjWendy::OFFSET_MODEL_1A4C0 + index * 0x40, 0x14);
         }
     }
 
-    abi_call1!(0x800E_DE10, this + 0x514);
-    abi_call2!(0x800E_AB20, this + 0x3D0, platform::read_u32(crate::platform::rel(0x8080_9620)) & 0xFF);
+    abi_call1!(0x800E_DE10, this + DaObjWendy::OFFSET_UNK_514);
+    abi_call2!(0x800E_AB20, this + DaObjWendy::OFFSET_UNK_3D0, platform::read_u32(crate::platform::rel(0x8080_9620)) & 0xFF);
     1
 }

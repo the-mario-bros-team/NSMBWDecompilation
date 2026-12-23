@@ -1,0 +1,12 @@
+{
+  "name": "daEnCoin_other",
+  "fields": [
+    {
+      "offset": 8,
+      "size": 2,
+      "type": "i16",
+      "name": "unk_8"
+    }
+  ],
+  "note": "Record reached through a pointer in src/objects/coins/coin.rs."
+}

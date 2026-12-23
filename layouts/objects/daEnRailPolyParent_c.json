@@ -1,0 +1,63 @@
+{
+  "name": "daEnRailPolyParent_c",
+  "base": "dActorState_c",
+  "size": 1032,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 976,
+      "size": 4,
+      "type": "u32",
+      "name": "waypoint_advance",
+      "note": "fn_80aedd40 adds it to the waypoint index on each in-band arrival check."
+    },
+    {
+      "offset": 980,
+      "size": 4,
+      "type": "u32",
+      "name": "waypoint_index",
+      "note": "fn_80aedd40 reads it to select the waypoint record and writes the advanced index back when inside the arrival band."
+    },
+    {
+      "offset": 984,
+      "size": 2,
+      "type": "u16",
+      "name": "last_arrival_word",
+      "note": "fn_80aedd40 stores the record's +0xC halfword here on arrival when arrived_once is set."
+    },
+    {
+      "offset": 992,
+      "size": 4,
+      "type": "u32",
+      "name": "arrived_once",
+      "note": "fn_80aedd40 tests it before the arrival event and writes 1 on each arrival."
+    },
+    {
+      "offset": 996,
+      "size": 2,
+      "type": "i16",
+      "name": "smoothed_pitch",
+      "note": "fn_80aedd40 steps it toward the target pitch, or writes it directly on the instant path, and feeds it to the sin/cos calls."
+    },
+    {
+      "offset": 998,
+      "size": 2,
+      "type": "i16",
+      "name": "smoothed_yaw",
+      "note": "fn_80aedd40 steps it toward the target yaw and feeds it to the sin call for the x step."
+    },
+    {
+      "offset": 1000,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_3e8"
+    },
+    {
+      "offset": 1016,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "cached_dir",
+      "note": "fn_80aedd40 stores the waypoint delta here when it leaves the 0.01 band and reuses it inside the band."
+    }
+  ]
+}

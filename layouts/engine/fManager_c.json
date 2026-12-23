@@ -1,0 +1,13 @@
+{
+  "name": "fManager_c",
+  "base": null,
+  "size": 64,
+  "vptr": null,
+  "fields": [
+    { "offset": 0, "size": 16, "type": "cTreeNd_c", "name": "connect_node", "note": "fBase_c + 0x10; place in the parent/child tree" },
+    { "offset": 16, "size": 4, "type": "u32", "name": "connect_owner", "note": "pointer: fBase_c *" },
+    { "offset": 20, "size": 16, "type": "fLiNdBaPr_c", "name": "execute_node", "note": "create, execute and delete lists" },
+    { "offset": 36, "size": 16, "type": "fLiNdBaPr_c", "name": "draw_node" },
+    { "offset": 52, "size": 12, "type": "fLiNdBa_c", "name": "search_node", "note": "id hash table" }
+  ]
+}

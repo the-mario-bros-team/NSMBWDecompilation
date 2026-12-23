@@ -122,30 +122,13 @@
 //! | `0x802BA710` | 236 B | [`mount_stream_switch`] | thread-switch heap juggling |
 //! | `0x802BA800` | 92 B | [`mount_stream_init_queue`] | message ring + list publish |
 //!
-//! ## Stream/frame-heap wrapper family (wave 39)
+//! ## Heaps: `mHeap`, `mAllocator_c`, `mHeapAllocator_c`
 //!
-//! Wave 38 published the heaps themselves; this pass adds the per-object
-//! wrappers that put a frame heap around one allocation. A single stream
-//! object (constructed over the EGG stream base) is published in
-//! `r13 - 0x5298`, and the heap-view family attaches an EGG heap at `+0x14`
-//! with the heap's `+0x0C`/`+0x10`/`+0x1C` slots driving the kind test,
-//! attach and detach.
-//!
-//! | address | size | Rust | plain-English role |
-//! |---|---|---|---|
-//! | `0x8016A480` | 72 B | [`fn_8016a480`] | construct stream base + publish singleton |
-//! | `0x8016A5D0` | 8 B | [`fn_8016a5d0`] | read the singleton |
-//! | `0x8016A5E0` | 76 B | [`fn_8016a5e0`] | LZ-view init with the singleton |
-//! | `0x8016A630` | 88 B | [`fn_8016a630`] | LZ-view deleting destructor |
-//! | `0x8016A690` | 80 B | [`fn_8016a690`] | attach a heap to the view |
-//! | `0x8016A700` | 56 B | [`fn_8016a700`] | allocate + construct the singleton |
-//! | `0x8016A740` | 60 B | [`fn_8016a740`] | alternate view constructor |
-//! | `0x8016A780` | 108 B | [`fn_8016a780`] | alternate view deleter |
-//! | `0x8016A7F0` | 132 B | [`fn_8016a7f0`] | create frame heap + attach |
-//! | `0x8016A880` | 92 B | [`fn_8016a880`] | detach heap back to the singleton |
-//! | `0x8016A8E0` | 116 B | [`fn_8016a8e0`] | adjust frame heap + report size |
-//! | `0x8016A960` | 76 B | [`fn_8016a960`] | open frame heap + save current |
-//! | `0x8016A9B0` | 100 B | [`fn_8016a9b0`] | restore heap + adjust |
+//! The "Heaps" section below is the place to start: the `mHeap` creators
+//! (`0x8016E500..0x8016EB50`) and the allocator family
+//! (`0x8016A480..0x8016A9B0`), with fields viewed through
+//! [`crate::game::layouts::EGGHeap`] and
+//! [`crate::game::layouts::MAllocator`].
 //!
 //! ## Sound-bank tables and element accessors (wave 40)
 //!
@@ -796,8 +779,14 @@
 //! remain below the size floor and are listed as next targets in
 //! `docs/COVERAGE_WAVE4_REGISTRY.md`. `// partial:` none.
 
+use crate::game::layouts::{DynamicModuleControl, DynamicModuleControlBase, FArcLoad, M2dAnmGroupBase, M2dAnmResV2, M2dFrameCtrl, M2dLayout, M2dResAccIf, M2dSimple, MColorFader, MEfLevelOneEffect, MFaderBase, MFrustum, Mtx34, MPrintMyPrintBaseChar, MPrintMyPrintBaseWcharT};
 use crate::boot::entry::SDA2_BASE;
 use crate::engine::startup::SDA_BASE;
+use crate::game::layouts::{Bmdl, M3dAnmMatClr, M3dAnmTexPat, M3dAnmTexSrt, M3dBanm, M3dCalcRatio, M3dCapture, M3dFanm, M3dMdl, M3dMdlCallback, M3dProc, M3dScnLeaf, M3dSmdl};
+use crate::game::layouts::{
+    CLineMg, CLineNd, CTreeNd, CUnaryTreeNd, EGGHeap, FBase, FLiNdBa, FLiNdBaPr, FManager, FProfile,
+    MAllocator,
+};
 use crate::game::bases::{interface_call_desc, interface_call_desc2, Descriptor};
 use crate::platform;
 use crate::resource::archive;
@@ -4127,9 +4116,6 @@ const G_MOUNT_STREAM_LIST: usize = 0x8042_38A8;
 /// `r13 - 0x4840`: previous thread-switch callback saved by
 /// [`mount_stream_list_init`].
 const G_MOUNT_SWITCH_CALLBACK: usize = SDA_BASE - 0x4840;
-/// `r13 - 0x4870` -> `0x8042A2C0`: archive heap used by the current thread
-/// (same SDA word as `G_ARC_HEAP_CURRENT` in [`crate::resource::archive`]).
-const G_ARC_HEAP_CURRENT: usize = SDA_BASE - 0x4870;
 /// Stream field: cached archive-heap override.
 const STREAM_HEAP_OVERRIDE: usize = 0x40;
 /// Stream field: `OSThread *`.
@@ -4313,7 +4299,7 @@ pub unsafe fn mount_stream_base_init(
     let heap = if default_heap != 0 {
         default_heap
     } else {
-        platform::read_u32(G_ARC_HEAP_CURRENT) as usize
+        platform::read_u32(G_CURRENT_HEAP) as usize
     };
     platform::write_u32(this + 0x04, heap as u32);
     let aligned_stack = stack_size & 0xFFFF_FFE0;
@@ -4537,7 +4523,7 @@ pub unsafe fn mount_stream_apply_heap(this: usize, heap: usize) {
             if cached == 0 {
                 platform::write_u32(
                     this + STREAM_HEAP_OVERRIDE,
-                    platform::read_u32(G_ARC_HEAP_CURRENT),
+                    platform::read_u32(G_CURRENT_HEAP),
                 );
             }
             archive::arc_heap_store_current(heap);
@@ -4593,7 +4579,7 @@ pub unsafe fn mount_stream_switch(outgoing: u32, incoming: u32) {
         platform::call1(resume as usize, previous_stream as u32);
         let cached = platform::read_u32(previous_stream + STREAM_HEAP_OVERRIDE) as usize;
         if cached != 0 {
-            let current = platform::read_u32(G_ARC_HEAP_CURRENT);
+            let current = platform::read_u32(G_CURRENT_HEAP);
             archive::arc_heap_store_current(cached);
             platform::write_u32(previous_stream + STREAM_HEAP_OVERRIDE, current);
         }
@@ -4602,7 +4588,7 @@ pub unsafe fn mount_stream_switch(outgoing: u32, incoming: u32) {
     if next_stream != 0 {
         let cached = platform::read_u32(next_stream + STREAM_HEAP_OVERRIDE) as usize;
         if cached != 0 {
-            let current = platform::read_u32(G_ARC_HEAP_CURRENT);
+            let current = platform::read_u32(G_CURRENT_HEAP);
             archive::arc_heap_store_current(cached);
             platform::write_u32(next_stream + STREAM_HEAP_OVERRIDE, current);
         }
@@ -4653,786 +4639,622 @@ pub unsafe fn mount_stream_init_queue(this: usize, ring_count: u32) {
 }
 
 // ===========================================================================
-// Mount/archive heap layer (frame-heap save/restore, game-heap table,
-// mount heap slots): 0x8016E740..0x8016EB50
+// Heaps: the `mHeap` creators and the `mAllocator_c` family
+// (0x8016A480..0x8016A9B0 and 0x8016E500..0x8016EB50)
 //
-// This is the heap machinery every registry mount runs inside of. A *frame
-// heap* wraps the archive work: [`fn_8016e9b0`] builds one around the current
-// allocation and [`fn_8016e9f0`] publishes the three indexed game heaps into
-// the table `dres` indices read through [`G_GAME_HEAP_DEFAULT`]. Three named
-// slots (`r13 - 0x522C/0x5230/0x5234`) and the mount DVD-heap slot
-// [`G_MOUNT_DVD_HEAP`]) hold the remaining process-wide heaps. The two big
-// `@0x8016E500`/`@0x8016E630` and `@0x8016E7F0` routines are the
-// "allocate inside the current EGG heap" constructors `info_c`'s data heap is
-// built with; `E9B0` is a thin wrapper over `E630`.
+// Start here. `mHeap` is the game's thin layer over the EGG heap classes.
+// Every creator takes `(size, parent, name, align, opt)`: it carves a block
+// out of the parent heap (`parent == 0` means the current heap, `size == -1`
+// means all of the parent's free space), builds a child heap inside it and
+// names it. The game's long-lived heaps are published in the slots below.
+//
+// An `mAllocator_c` is the game's `EGG::Allocator`: a small object that hands
+// out memory from whichever heap is attached to it. While nothing is attached
+// it points at a dummy heap. `mHeapAllocator_c` adds "make my own frame heap,
+// fill it, shrink it to fit".
 // ===========================================================================
 
-/// `r13 - 0x5238`: single save word for the current heap across a frame-heap
-/// wrap/save/restore cycle. Written by [`fn_8016e970`], read by
-/// [`fn_8016e980`].
-const G_FRAME_HEAP_SAVE: usize = SDA_BASE - 0x5238;
-/// `r13 - 0x522C`: named heap slot published by [`fn_8016eb20`].
-const G_HEAP_SLOT_522C: usize = SDA_BASE - 0x522C;
-/// `r13 - 0x5230`: named heap slot published by [`fn_8016eaf0`].
-const G_HEAP_SLOT_5230: usize = SDA_BASE - 0x5230;
-/// `r13 - 0x5234`: named heap slot published by [`fn_8016eac0`].
-const G_HEAP_SLOT_5234: usize = SDA_BASE - 0x5234;
-/// `r13 - 0x61F0` byte: which entry of the game-heap table is the "current"
-/// heap; compared against the index in [`fn_8016e9f0`].
-const G_GAME_HEAP_CURRENT_INDEX: usize = SDA_BASE - 0x61F0;
-/// `0x802F5A40`: three-word table of heap-descriptor addresses indexed by the
-/// [`fn_8016e9f0`] index (`&DAT_802f5a40 + index * 4`).
-const GAME_HEAP_DESCRIPTORS: usize = 0x802F_5A40;
+// EGG::Heap virtual slots (byte offsets into the heap's vtable).
+const HEAP_VT_GET_HEAP_KIND: usize = 0x0C;
+const HEAP_VT_INIT_ALLOCATOR: usize = 0x10;
+const HEAP_VT_ALLOC: usize = 0x14;
+const HEAP_VT_FREE: usize = 0x18;
+const HEAP_VT_DESTROY: usize = 0x1C;
+const HEAP_VT_GET_ALLOCATABLE_SIZE: usize = 0x28;
+/// `getHeapKind` answer for a frame heap.
+const HEAP_KIND_FRAME: u32 = 2;
+/// Smallest alignment the `mHeap` creators ask for.
+const HEAP_MIN_ALIGN: u32 = 0x20;
 
-/// `0x802B9360` - EGG allocator variant used by [`fn_8016e500`]:
-/// `(buffer, heap_base, flags) -> object`.
-const FN_EGG_ALLOC_A: usize = 0x802B_9360;
-/// `0x802B9840` - EGG allocator variant used by [`fn_8016e630`].
-const FN_EGG_ALLOC_B: usize = 0x802B_9840;
-/// `0x802B9B80` - EGG allocator used by the read-path constructor
-/// [`fn_8016e7f0`].
-const FN_EGG_ALLOC_C: usize = 0x802B_9B80;
-/// `0x8016E8E0` - 4-byte thunk to `0x802B9DF0` used by [`fn_8016e7f0`] to get
-/// the raw allocation buffer.
-const FN_EGG_ALLOC_BUF_THUNK: usize = 0x8016_E8E0;
-/// `0x802B9170` - restore the saved current heap (called through the
-/// `0x8016E4F0` thunk by [`fn_8016e980`]).
-const FN_EGG_HEAP_RESTORE: usize = 0x802B_9170;
-/// `0x802BA2B0` - allocate the mount DVD-heap object used by
-/// [`fn_8016eb50`] (no arguments; its result seeds `0x802BA000`).
-const FN_DVD_HEAP_ALLOC: usize = 0x802B_A2B0;
-/// `0x802BA000` - construct the mount DVD-heap object on an allocation:
-/// `(allocation, arg)`.
-const FN_DVD_HEAP_CONSTRUCT: usize = 0x802B_A000;
+/// `r13 - 0x4870`: `EGG::Heap::sCurrentHeap`.
+const G_CURRENT_HEAP: usize = SDA_BASE - 0x4870;
+/// `r13 - 0x5238`: the heap to go back to after [`fn_8016e9b0`] or
+/// [`fn_8016e970`].
+const G_SAVED_CURRENT_HEAP: usize = SDA_BASE - 0x5238;
+/// `r13 - 0x5234`: the archive heap.
+const G_ARCHIVE_HEAP: usize = SDA_BASE - 0x5234;
+/// `r13 - 0x5230`: the command heap.
+const G_COMMAND_HEAP: usize = SDA_BASE - 0x5230;
+/// `r13 - 0x522C`: the dynamic-link (REL) heap.
+const G_DYLINK_HEAP: usize = SDA_BASE - 0x522C;
+/// `r13 - 0x61F0` byte: which game heap slot 0 mirrors.
+const G_DEFAULT_GAME_HEAP_INDEX: usize = SDA_BASE - 0x61F0;
+/// `0x802F5A40`: name strings of the game heaps, indexed like the heap table
+/// at [`G_GAME_HEAP_DEFAULT`].
+const GAME_HEAP_NAMES: usize = 0x802F_5A40;
+/// Name strings of the three single-purpose heaps.
+const ARCHIVE_HEAP_NAME: u32 = 0x8032_9B58;
+const COMMAND_HEAP_NAME: u32 = 0x8032_9B90;
+const DYLINK_HEAP_NAME: u32 = 0x8032_9BC0;
+const ASSERT_HEAP_NAME: u32 = 0x8032_9BF0;
 
-/// Allocates inside the current EGG heap and seeds the object override word.
-///
-/// The raw 64-bit result of the register-save stub `0x802DCD70` supplies two
-/// values: the high word selects the alignment path (`-1` means "use the
-/// heap's own vtable `+0x28` allocator", otherwise the `0x88`-biased cursor
-/// from the already-translated [`crate::ui::lyt::fn_8016e610`]) and the low
-/// word is the heap, falling back to [`G_ARC_HEAP_CURRENT`] when zero. The
-/// size is clamped to `0x20` minimum. The created object is stored through
-/// the heap's `+0x14` factory slot, optionally receiving the caller's
-/// `user_param` at `+0x34`.
-///
-/// # Original
-/// - Ghidra: `FUN_8016e500` at `0x8016E500` (268 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/8016e500_FUN_8016e500.c`
-/// - Removed: the modelled `0x802DCDBC` publish call at the tail. `0x802DCDBC`
-///   is the `_restgpr0_26` epilogue fragment (`lwz r26..r31` then return), not
-///   a function; the matching `0x802DCD70` prologue fragment is already
-///   spelled out as the `base`/`heap` parameters.
-/// - observed: `uVar6 = FUN_802dcd70(); iVar2 = (int)((ulonglong)uVar6 >> 0x20);
-///   piVar4 = (int *)uVar6; if (piVar4 == 0) { piVar4 = *(r13 - 0x4870); }
-///   ... uVar1 = (iVar2 == -1) ? (**(piVar4 + 0x28))(piVar4,param_4)
-///   : FUN_8016e610(iVar2,param_4); iVar2 = (**(piVar4 + 0x14))(piVar4,uVar1,param_4);
-///   ... if (iVar5 == 0) (**(piVar4 + 0x18))(piVar4,iVar2);
-///   else if (param_3 != 0) *(int *)(iVar5 + 0x34) = param_3;
-///   FUN_802dcdbc(iVar5);`
-///
-/// # Arguments
-/// - `base`: alignment base (the dropped `r3` word). `-1` means "let the
-///   heap's own `+0x28` allocator pick the buffer"; any other value is handed
-///   to [`crate::ui::lyt::fn_8016e610`].
-/// - `heap`: EGG heap (the dropped `r4` word), or 0 for the current heap
-///   [`G_ARC_HEAP_CURRENT`].
-/// - `user_param`: value stored at the created object's `+0x34`, or 0.
-/// - `size`: allocation size; clamped to `0x20` when below.
-/// - `flags`: flag word masked by [`crate::ui::lyt::fn_8016e4b0`].
-///
-/// # Side effects
-/// Allocates inside the current EGG heap and may write `+0x34` of the new
-/// object.
-///
-/// # Safety
-/// The heap must be live; `size` is not range-checked.
-///
-/// # Confidence
-/// medium - the branch, clamp and all stores are literal; the meaning of the
-/// two register-pair words and the `+0x28`/`+0x14`/`+0x18` vtable slots is
-/// inferred from the allocator family around `0x802B9360`.
-/// `// observed:` `uVar6 = FUN_802dcd70()` re-reads the dropped `r3:r4` (the
-/// arguments above), so it is spelled out as two parameters instead of a
-/// `call_u64`.
-pub unsafe fn fn_8016e500(
-    base: i32,
-    heap: usize,
-    user_param: u32,
-    size: u32,
-    flags: u32,
-) -> u32 {
-    let mut heap = heap;
-    let mut size = size;
-    if heap == 0 {
-        heap = platform::read_u32(G_ARC_HEAP_CURRENT) as usize;
-    }
-    if size < 0x20 {
-        size = 0x20;
-    }
-    // observed: `iVar2 == -1` selects the vtable allocator slot.
-    let base_ptr = if base == -1 {
-        let vtable = platform::read_u32(heap) as usize;
-        platform::call2(platform::read_u32(vtable + 0x28) as usize, heap as u32, size)
-    } else {
-        crate::ui::lyt::fn_8016e610(base, size as i32) as u32
-    };
-    // observed: create through the heap `+0x14` factory slot.
+/// `EGG::ExpHeap::create(block, size, opt)`.
+const EGG_EXP_HEAP_CREATE: usize = 0x802B_9360;
+/// `EGG::FrmHeap::create(block, size, opt)`.
+const EGG_FRM_HEAP_CREATE: usize = 0x802B_9840;
+/// `EGG::UnitHeap::create(block, size, unit_size, align, opt)`.
+const EGG_UNIT_HEAP_CREATE: usize = 0x802B_9B80;
+/// `EGG::Heap::becomeCurrentHeap(heap)`, returns the previous current heap.
+const EGG_BECOME_CURRENT_HEAP: usize = 0x802B_9170;
+/// `EGG::AssertHeap::create(parent)`; the two calls below build it.
+const EGG_ASSERT_HEAP_ALLOC: usize = 0x802B_A2B0;
+const EGG_ASSERT_HEAP_CONSTRUCT: usize = 0x802B_A000;
+/// `mHeap::untHeapCost`, the thunk [`fn_8016e7f0`] calls in the game.
+const UNT_HEAP_COST: usize = 0x8016_E8E0;
+
+/// Address of `heap`'s virtual function in vtable slot `slot`.
+#[inline]
+unsafe fn heap_method(heap: usize, slot: usize) -> usize {
     let vtable = platform::read_u32(heap) as usize;
-    let object = platform::call3(
-        platform::read_u32(vtable + 0x14) as usize,
-        heap as u32,
-        base_ptr,
-        size,
-    );
-    let mut result = 0u32;
-    if object != 0 {
-        let filtered = crate::ui::lyt::fn_8016e4b0(flags);
-        result = platform::call3(FN_EGG_ALLOC_A, object, base_ptr, filtered as u32);
-        if result == 0 {
-            platform::call2(
-                platform::read_u32(vtable + 0x18) as usize,
-                heap as u32,
-                object,
-            );
-        } else if user_param != 0 {
-            platform::write_u32(result as usize + 0x34, user_param);
-        }
-    }
-    result
+    platform::read_u32(vtable + slot) as usize
 }
 
-/// Allocates inside the current EGG heap (`0x802B9840` variant).
-///
-/// Same register-pair / clamp / factory skeleton as [`fn_8016e500`], but the
-/// alignment cursor comes from the `0x80`-biased helper
-/// [`crate::ui::lyt::fn_8016e7d0`] instead of `fn_8016e610`, and the object
-/// is created through `0x802B9840`.
-///
-/// # Original
-/// - Ghidra: `FUN_8016e630` at `0x8016E630` (268 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/8016e630_FUN_8016e630.c`
-/// - Removed: the modelled `0x802DCDBC` publish call at the tail; it is the
-///   `_restgpr0_26` epilogue fragment, not a function (see [`fn_8016e500`]).
-/// - observed: identical to `0x8016E500` except `FUN_8016e7d0(iVar2,param_4)`
-///   and `FUN_802b9840(iVar2,uVar1,uVar3)`.
-///
-/// # Arguments
-/// - `base`: alignment base (the dropped `r3` word); see [`fn_8016e500`].
-/// - `heap`: EGG heap (the dropped `r4` word), or 0 for the current heap.
-/// - `user_param`: value stored at the created object's `+0x34`, or 0.
-/// - `size`: allocation size; clamped to `0x20` when below.
-/// - `flags`: flag word filtered by [`crate::ui::lyt::fn_8016e4b0`].
-///
-/// # Side effects
-/// Allocates inside the current EGG heap and may write the `+0x34` word.
-///
-/// # Safety
-/// Same as [`fn_8016e500`].
-///
-/// # Confidence
-/// medium - identical skeleton to `fn_8016e500`; only the two callees differ.
-pub unsafe fn fn_8016e630(
-    base: i32,
-    heap: usize,
-    user_param: u32,
-    size: u32,
-    flags: u32,
+/// Shared body of `mHeap::createExpHeap` and `mHeap::createFrmHeap`: they
+/// differ only in the header cost added to `size` and in the EGG create call.
+unsafe fn create_child_heap(
+    size: i32,
+    parent: usize,
+    name: u32,
+    align: u32,
+    opt: u32,
+    block_cost: unsafe fn(i32, i32) -> i32,
+    egg_create: usize,
 ) -> u32 {
-    let mut heap = heap;
-    let mut size = size;
-    if heap == 0 {
-        heap = platform::read_u32(G_ARC_HEAP_CURRENT) as usize;
-    }
-    if size < 0x20 {
-        size = 0x20;
-    }
-    let vtable = platform::read_u32(heap) as usize;
-    let base_ptr = if base == -1 {
-        platform::call2(platform::read_u32(vtable + 0x28) as usize, heap as u32, size)
+    let parent = if parent == 0 {
+        platform::read_u32(G_CURRENT_HEAP) as usize
     } else {
-        crate::ui::lyt::fn_8016e7d0(base, size as i32) as u32
+        parent
     };
-    let object = platform::call3(
-        platform::read_u32(vtable + 0x14) as usize,
-        heap as u32,
-        base_ptr,
-        size,
+    let align = align.max(HEAP_MIN_ALIGN);
+    let block_size = if size == -1 {
+        platform::call2(
+            heap_method(parent, HEAP_VT_GET_ALLOCATABLE_SIZE),
+            parent as u32,
+            align,
+        )
+    } else {
+        block_cost(size, align as i32) as u32
+    };
+    let block = platform::call3(
+        heap_method(parent, HEAP_VT_ALLOC),
+        parent as u32,
+        block_size,
+        align,
     );
-    let mut result = 0u32;
-    if object != 0 {
-        let filtered = crate::ui::lyt::fn_8016e4b0(flags);
-        result = platform::call3(FN_EGG_ALLOC_B, object, base_ptr, filtered as u32);
-        if result == 0 {
-            platform::call2(
-                platform::read_u32(vtable + 0x18) as usize,
-                heap as u32,
-                object,
-            );
-        } else if user_param != 0 {
-            platform::write_u32(result as usize + 0x34, user_param);
+    let mut heap = 0u32;
+    if block != 0 {
+        let egg_opt = crate::ui::lyt::fn_8016e4b0(opt);
+        heap = platform::call3(egg_create, block, block_size, egg_opt as u32);
+        if heap == 0 {
+            platform::call2(heap_method(parent, HEAP_VT_FREE), parent as u32, block);
+        } else if name != 0 {
+            EGGHeap::at(heap as usize).set_name(name);
         }
     }
-    result
+    heap
 }
 
-/// Read-path equivalent of [`fn_8016e630`]'s allocation.
-///
-/// The allocation buffer comes from the `0x8016E8E0` thunk (`0x802B9DF0`)
-/// rather than the heap vtable `+0x28`, the register-pair stub is `0x802DCD68`,
-/// and the object is created through `0x802B9B80`.
+/// `mHeap::createExpHeap`: makes a named expandable heap inside `parent`.
 ///
 /// # Original
-/// - Ghidra: `FUN_8016e7f0` at `0x8016E7F0` (240 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/8016e7f0_FUN_8016e7f0.c`
-/// - Removed: the modelled `0x802DCDB4` publish call at the tail. It is the
-///   `_restgpr0_24` epilogue fragment (`lwz r24..r31` then return); the
-///   `0x802DCD68` prologue fragment is the `base`/`heap_arg` parameter pair.
-/// - observed: `uVar6 = FUN_802dcd68(); uVar1 = high;
-///   if (param_3 == 0) param_3 = *(r13 - 0x4870); ...
-///   uVar2 = thunk_FUN_802b9df0(uVar1,(int)uVar6,param_5);
-///   ... iVar3 = (**(param_3 + 0x14))(param_3,uVar2,param_5);
-///   iVar5 = FUN_802b9b80(iVar3,uVar2,uVar1,param_5,uVar4);
-///   if (iVar5 == 0) (**(param_3 + 0x18))(param_3,iVar3);
-///   else if (param_4 != 0) *(int *)(iVar5 + 0x34) = param_4;
-///   FUN_802dcdb4(iVar5);`
+/// - `0x8016E500`, 268 bytes. The `bl 0x802DCD70` / `0x802DCDBC` pair around
+///   the body is the register save/restore stub.
 ///
 /// # Arguments
-/// - `base`: alignment base (the dropped `r3` word; also fed to the buffer
-///   thunk and to `0x802B9B80` as `uVar1`).
-/// - `heap_arg`: second dropped word (the thunk's second word).
-/// - `heap`: EGG heap, or 0 to use the current heap [`G_ARC_HEAP_CURRENT`].
-/// - `user_param`: value stored at the created object's `+0x34`, or 0.
-/// - `size`: allocation size; clamped to `0x20` when below.
-/// - `flags`: flag word filtered by [`crate::ui::lyt::fn_8016e4b0`].
+/// - `size`: usable bytes wanted, or `-1` for all of the parent's free space.
+/// - `parent`: `EGG::Heap *`, or 0 for the current heap.
+/// - `name`: `const char *` stored in the new heap, or 0.
+/// - `align`: raised to `0x20` if smaller.
+/// - `opt`: `mHeap::AllocOptBit_t`, converted by `mHeap::GetOptFlag`.
+///
+/// # Returns
+/// The new `EGG::ExpHeap *`, or 0.
 ///
 /// # Side effects
-/// Advances through the read allocator; writes `+0x34` on success.
+/// Allocates a block from `parent` (freed again if the create fails) and
+/// writes the new heap's name.
 ///
 /// # Safety
-/// Same heap requirements as [`fn_8016e500`].
+/// `parent` (or the current heap) must be a live EGG heap.
 ///
 /// # Confidence
-/// medium - the `(buffer, object, size)` shape and all branches are literal;
-/// the thunk at `0x8016E8E0` keeps its address for the inferred role.
-/// `// observed:` the register-pair stub `0x802DCD68` re-reads `r3:r4` (the
-/// arguments above).
+/// high - signature from the symbol map, every branch and call from the
+/// listing.
+pub unsafe fn fn_8016e500(size: i32, parent: usize, name: u32, align: u32, opt: u32) -> u32 {
+    create_child_heap(
+        size,
+        parent,
+        name,
+        align,
+        opt,
+        crate::ui::lyt::fn_8016e610, // mHeap::expHeapCost
+        EGG_EXP_HEAP_CREATE,
+    )
+}
+
+/// `mHeap::createFrmHeap`: makes a named frame heap inside `parent`.
+///
+/// # Original
+/// - `0x8016E630`, 268 bytes.
+///
+/// # Arguments
+/// - See [`fn_8016e500`].
+///
+/// # Returns
+/// The new `EGG::FrmHeap *`, or 0.
+///
+/// # Side effects
+/// As [`fn_8016e500`].
+///
+/// # Safety
+/// As [`fn_8016e500`].
+///
+/// # Confidence
+/// high - same skeleton as `createExpHeap` with `frmHeapCost` and
+/// `FrmHeap::create`.
+pub unsafe fn fn_8016e630(size: i32, parent: usize, name: u32, align: u32, opt: u32) -> u32 {
+    create_child_heap(
+        size,
+        parent,
+        name,
+        align,
+        opt,
+        crate::ui::lyt::fn_8016e7d0, // mHeap::frmHeapCost
+        EGG_FRM_HEAP_CREATE,
+    )
+}
+
+/// `mHeap::createUntHeap`: makes a named heap of fixed-size units inside
+/// `parent`.
+///
+/// # Original
+/// - `0x8016E7F0`, 240 bytes. The `0x802DCD68` / `0x802DCDB4` pair is the
+///   register save/restore stub.
+///
+/// # Arguments
+/// - `unit_size`, `unit_count`: size and number of units.
+/// - `parent`, `name`, `align`, `opt`: as [`fn_8016e500`].
+///
+/// # Returns
+/// The new `EGG::UnitHeap *`, or 0.
+///
+/// # Side effects
+/// Allocates a block from `parent` (freed again if the create fails) and
+/// writes the new heap's name.
+///
+/// # Safety
+/// As [`fn_8016e500`].
+///
+/// # Confidence
+/// high - signature from the symbol map, register order from the listing.
 pub unsafe fn fn_8016e7f0(
-    base: u32,
-    heap_arg: u32,
-    heap: usize,
-    user_param: u32,
-    size: u32,
-    flags: u32,
+    unit_size: u32,
+    unit_count: u32,
+    parent: usize,
+    name: u32,
+    align: u32,
+    opt: u32,
 ) -> u32 {
-    let heap = if heap == 0 {
-        platform::read_u32(G_ARC_HEAP_CURRENT) as usize
+    let parent = if parent == 0 {
+        platform::read_u32(G_CURRENT_HEAP) as usize
     } else {
-        heap
+        parent
     };
-    let mut size = size;
-    if size < 0x20 {
-        size = 0x20;
-    }
-    // observed: `thunk_FUN_802b9df0(uVar1, (int)uVar6, param_5)` - buffer alloc.
-    let buffer = platform::call3(
-        FN_EGG_ALLOC_BUF_THUNK,
-        base,
-        heap_arg,
-        size,
+    let align = align.max(HEAP_MIN_ALIGN);
+    let block_size = platform::call3(UNT_HEAP_COST, unit_size, unit_count, align);
+    let block = platform::call3(
+        heap_method(parent, HEAP_VT_ALLOC),
+        parent as u32,
+        block_size,
+        align,
     );
-    let vtable = platform::read_u32(heap) as usize;
-    let object = platform::call3(
-        platform::read_u32(vtable + 0x14) as usize,
-        heap as u32,
-        buffer,
-        size,
-    );
-    let mut result = 0u32;
-    if object != 0 {
-        let filtered = crate::ui::lyt::fn_8016e4b0(flags);
-        result = platform::call5(
-            FN_EGG_ALLOC_C,
-            object,
-            buffer,
-            base,
-            size,
-            filtered as u32,
+    let mut heap = 0u32;
+    if block != 0 {
+        let egg_opt = crate::ui::lyt::fn_8016e4b0(opt);
+        heap = platform::call5(
+            EGG_UNIT_HEAP_CREATE,
+            block,
+            block_size,
+            unit_size,
+            align,
+            egg_opt as u32,
         );
-        if result == 0 {
-            platform::call2(
-                platform::read_u32(vtable + 0x18) as usize,
-                heap as u32,
-                object,
-            );
-        } else if user_param != 0 {
-            platform::write_u32(result as usize + 0x34, user_param);
+        if heap == 0 {
+            platform::call2(heap_method(parent, HEAP_VT_FREE), parent as u32, block);
+        } else if name != 0 {
+            EGGHeap::at(heap as usize).set_name(name);
         }
     }
-    result
+    heap
 }
 
-/// Destroys a frame heap through its vtable slot `+0x1C`.
-///
-/// This is the body behind the [`HEAP_DESTROY_FRM`] address that
-/// `res_info_cleanup` calls; a null heap returns immediately.
+/// `mHeap::destroyFrmHeap`: destroys `heap` through its virtual destroy slot;
+/// does nothing for a null pointer.
 ///
 /// # Original
-/// - Ghidra: `FUN_8016e740` at `0x8016E740` (24 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/8016e740_FUN_8016e740.c`
-/// - observed: `if (param_1 == 0) return; (**(param_1 + 0x1c))();`
+/// - `0x8016E740`, 24 bytes.
 ///
 /// # Arguments
-/// - `this`: frame heap object, or 0.
+/// - `heap`: `EGG::FrmHeap *`, or 0.
 ///
 /// # Side effects
-/// Runs the heap's virtual destroy slot.
+/// Those of the heap's `destroy`.
 ///
 /// # Safety
-/// A non-null `this` must be a live frame heap whose vtable `+0x1C` accepts
-/// the object as its receiver.
+/// A non-null `heap` must be live.
 ///
 /// # Confidence
-/// high - null guard and the indirect call are literal; the slot's role is the
-/// registry's own name for this address (`HEAP_DESTROY_FRM`).
-pub unsafe fn fn_8016e740(this: usize) {
-    if this == 0 {
+/// high - null test and one virtual call.
+pub unsafe fn fn_8016e740(heap: usize) {
+    if heap == 0 {
         return;
     }
-    let vtable = platform::read_u32(this) as usize;
-    platform::call1(platform::read_u32(vtable + 0x1C) as usize, this as u32);
+    platform::call1(heap_method(heap, HEAP_VT_DESTROY), heap as u32);
 }
 
-/// Records the current heap in the frame save slot.
-///
-/// Called before a frame heap is installed so [`fn_8016e980`] can restore it.
-/// `res_info_set_res` uses the create/restore pair around its archive load.
+/// `mHeap::saveCurrentHeap`: remembers which heap is current.
 ///
 /// # Original
-/// - Ghidra: `FUN_8016e970` at `0x8016E970` (12 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/8016e970_FUN_8016e970.c`
-/// - observed: `*(r13 - 0x5238) = *(r13 - 0x4870);`
+/// - `0x8016E970`, 12 bytes.
 ///
 /// # Side effects
-/// Writes [`G_FRAME_HEAP_SAVE`].
+/// Writes [`G_SAVED_CURRENT_HEAP`].
 ///
 /// # Confidence
 /// high - one load, one store.
 pub unsafe fn fn_8016e970() {
-    let current = platform::read_u32(G_ARC_HEAP_CURRENT);
-    platform::write_u32(G_FRAME_HEAP_SAVE, current);
+    let current = platform::read_u32(G_CURRENT_HEAP);
+    platform::write_u32(G_SAVED_CURRENT_HEAP, current);
 }
 
-/// Restores the heap saved by [`fn_8016e970`] and clears the slot.
+/// `mHeap::restoreCurrentHeap`: makes the remembered heap current again and
+/// forgets it.
 ///
 /// # Original
-/// - Ghidra: `FUN_8016e980` at `0x8016E980` (44 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/8016e980_FUN_8016e980.c`
-/// - observed: `FUN_802b9170(*(r13 - 0x5238)); *(r13 - 0x5238) = 0;`
+/// - `0x8016E980`, 44 bytes.
 ///
 /// # Side effects
-/// Calls the heap-restore helper with the saved heap, then clears
-/// [`G_FRAME_HEAP_SAVE`].
+/// Changes the current heap and clears [`G_SAVED_CURRENT_HEAP`].
 ///
 /// # Confidence
 /// high - both operations are explicit.
 pub unsafe fn fn_8016e980() {
-    let saved = platform::read_u32(G_FRAME_HEAP_SAVE);
-    platform::call1(FN_EGG_HEAP_RESTORE, saved);
-    platform::write_u32(G_FRAME_HEAP_SAVE, 0);
+    let saved = platform::read_u32(G_SAVED_CURRENT_HEAP);
+    platform::call1(EGG_BECOME_CURRENT_HEAP, saved);
+    platform::write_u32(G_SAVED_CURRENT_HEAP, 0);
 }
 
-/// Creates a frame heap on the current heap and records the previous one.
-///
-/// This is the body behind [`HEAP_CREATE_FRM_TO_CURRENT`], called by
-/// `res_info_set_res` with a heap-hint/size/name argument block that Ghidra
-/// drops. The save stub consumes that block; here it is passed through as the
-/// five dropped words the original actually pushes (the C prints five
-/// parameters for this address at its call sites).
+/// `mHeap::createFrmHeapToCurrent`: creates a frame heap and makes it the
+/// current heap, remembering the old one.
 ///
 /// # Original
-/// - Ghidra: `FUN_8016e9b0` at `0x8016E9B0` (64 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/8016e9b0_FUN_8016e9b0.c`
-/// - observed: `iVar1 = FUN_8016e630(); if (iVar1 != 0) {
-///   uVar2 = thunk_FUN_802b9170(); *(r13 - 0x5238) = uVar2; } return iVar1;`
-///   - `// inferred:` the five dropped arguments (size/heap/name/align/option)
-///   are still live at the tail call, exactly as `res_info_set_res` passes
-///   them (`0xffffffff`, heap, `DATA_HEAP_NAME`, `0x20`, `0`).
-///
-/// # Returns
-/// The created frame heap, or 0.
-///
-/// # Side effects
-/// Creates a heap through [`fn_8016e630`] and writes [`G_FRAME_HEAP_SAVE`]
-/// with the previous current heap when creation succeeds.
-///
-/// # Safety
-/// The current heap must be live; the dropped block must match the five-word
-/// heap-creation shape used by `res_info_set_res`.
-///
-/// # Confidence
-/// medium - the create/save/return skeleton is literal; the five dropped
-/// arguments and `0x802B9170`'s "previous heap" role are inferred from the
-/// `res_info_set_res` call site (which documents the same address).
-pub unsafe fn fn_8016e9b0(
-    base: i32,
-    heap: u32,
-    name: u32,
-    size: u32,
-    flags: u32,
-) -> u32 {
-    let created = platform::in_frame(0x8016_E630, || fn_8016e630(base, heap as usize, name, size, flags));
-    if created != 0 {
-        // `0x8016E4F0` (becomeCurrentHeap) gets the new heap, still in r3.
-        let previous = platform::call1(FN_EGG_HEAP_RESTORE, created);
-        platform::write_u32(G_FRAME_HEAP_SAVE, previous);
-    }
-    created
-}
-
-/// Creates and publishes game heap `param_1` in the global heap table.
-///
-/// Only indexes `1` and `2` are valid (`param_1 != 0 && param_1 < 3`); any
-/// other index returns 0 without touching the table. The heap comes from the
-/// factory at `0x8016E8F0` with the descriptor in
-/// [`GAME_HEAP_DESCRIPTORS`]; the entry is stored in the `0x80377C48` table,
-/// and when the index matches the current selector byte at
-/// [`G_GAME_HEAP_CURRENT_INDEX`] it also becomes the current-head heap.
-///
-/// # Original
-/// - Ghidra: `FUN_8016e9f0` at `0x8016E9F0` (172 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/8016e9f0_FUN_8016e9f0.c`
-/// - observed: `if ((param_1 != 0) && (param_1 < 3)) {
-///   uVar3 = FUN_8016e8f0(param_2,param_3,*(0x802f5a40 + param_1 * 4));
-///   bVar1 = *(r13 - 0x61f0); (&DAT_80377c48)[param_1] = uVar3;
-///   if (param_1 == bVar1) DAT_80377c48 = (&DAT_80377c48)[param_1];
-///   uVar3 = (&DAT_80377c48)[param_1]; } else uVar3 = 0; return uVar3;`
+/// - `0x8016E9B0`, 64 bytes. Passes its own argument registers straight to
+///   `createFrmHeap`.
 ///
 /// # Arguments
-/// - `index`: game-heap slot index; only `1` and `2` ever succeed.
-/// - `param_2`, `param_3`: the two words the `0x8016E8F0` factory takes.
+/// - See [`fn_8016e500`]; `parent` is an `EGG::Heap *`.
 ///
 /// # Returns
-/// The created heap, or 0.
+/// The new frame heap, or 0 (and then nothing else changes).
 ///
 /// # Side effects
-/// Writes the 3-entry table at `0x80377C48` and may repoint its first entry.
+/// Those of [`fn_8016e630`], plus the current heap and
+/// [`G_SAVED_CURRENT_HEAP`].
 ///
 /// # Safety
-/// `index` outside `1..3` is rejected (returns 0); the two factory words must
-/// fit the `0x8016E8F0` factory shape.
+/// As [`fn_8016e500`].
 ///
 /// # Confidence
-/// high - the guard, the factory call, the table store and the index compare
-/// are all literal; the table roles are the registry's own names for the same
-/// `0x80377C48` global.
-pub unsafe fn fn_8016e9f0(index: u32, param_2: u32, param_3: u32) -> u32 {
+/// high - signature from the symbol map, body from the listing.
+pub unsafe fn fn_8016e9b0(size: i32, parent: u32, name: u32, align: u32, opt: u32) -> u32 {
+    let heap = platform::in_frame(0x8016_E630, || {
+        fn_8016e630(size, parent as usize, name, align, opt)
+    });
+    if heap != 0 {
+        // `mHeap::setCurrentHeap` (0x8016E4F0), a thunk to the EGG call.
+        let previous = platform::call1(EGG_BECOME_CURRENT_HEAP, heap);
+        platform::write_u32(G_SAVED_CURRENT_HEAP, previous);
+    }
+    heap
+}
+
+/// `mHeap::createGameHeap`: creates game heap 1 or 2 and publishes it in the
+/// heap table (slot 0 follows it if it is the default one).
+///
+/// # Original
+/// - `0x8016E9F0`, 172 bytes.
+///
+/// # Arguments
+/// - `index`: 1 or 2; anything else does nothing.
+/// - `size`, `parent`: as for `mHeap::createHeap`.
+///
+/// # Returns
+/// The new heap as read back from the table, or 0 for a bad index.
+///
+/// # Side effects
+/// Writes the three-word table at [`G_GAME_HEAP_DEFAULT`].
+///
+/// # Safety
+/// `parent` must be a live heap.
+///
+/// # Confidence
+/// high - guard, call, stores and index compare from the listing.
+pub unsafe fn fn_8016e9f0(index: u32, size: u32, parent: u32) -> u32 {
     if index == 0 || index >= 3 {
         return 0;
     }
-    let descriptor = platform::read_u32(GAME_HEAP_DESCRIPTORS + index as usize * 4);
-    let heap = platform::in_frame(0x8016_E8F0, || crate::ui::lyt::fn_8016e8f0(param_2, param_3, descriptor as i32));
-    platform::write_u32(G_GAME_HEAP_DEFAULT + index as usize * 4, heap);
-    let current = platform::read_u8(G_GAME_HEAP_CURRENT_INDEX);
-    if index == current as u32 {
+    let slot = G_GAME_HEAP_DEFAULT + index as usize * 4;
+    let name = platform::read_u32(GAME_HEAP_NAMES + index as usize * 4);
+    // `mHeap::createHeap` (0x8016E8F0).
+    let heap = platform::in_frame(0x8016_E8F0, || {
+        crate::ui::lyt::fn_8016e8f0(size, parent, name as i32)
+    });
+    platform::write_u32(slot, heap);
+    let default_index = platform::read_u8(G_DEFAULT_GAME_HEAP_INDEX);
+    if index == default_index as u32 {
         platform::write_u32(G_GAME_HEAP_DEFAULT, heap);
     }
-    platform::read_u32(G_GAME_HEAP_DEFAULT + index as usize * 4)
+    platform::read_u32(slot)
 }
 
-
-
-/// Wrapper for game heap `1` ([`fn_8016e9f0`] with index 1).
+/// `mHeap::createGameHeap1`.
 ///
 /// # Original
-/// - Ghidra: `FUN_8016eaa0` at `0x8016EAA0` (16 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/8016eaa0_FUN_8016eaa0.c`
-/// - observed: `FUN_8016e9f0(1,param_1,param_2);`
+/// - `0x8016EAA0`, 16 bytes: a tail call to [`fn_8016e9f0`].
 ///
 /// # Arguments
-/// - `param_1`, `param_2`: forwarded to [`fn_8016e9f0`].
+/// - `size`, `parent`: forwarded.
 ///
 /// # Confidence
 /// high - one tail call.
-pub unsafe fn fn_8016eaa0(param_1: u32, param_2: u32) {
-    fn_8016e9f0(1, param_1, param_2);
+pub unsafe fn fn_8016eaa0(size: u32, parent: u32) {
+    fn_8016e9f0(1, size, parent);
 }
 
-/// Wrapper for game heap `2` ([`fn_8016e9f0`] with index 2).
+/// `mHeap::createGameHeap2`.
 ///
 /// # Original
-/// - Ghidra: `FUN_8016eab0` at `0x8016EAB0` (16 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/8016eab0_FUN_8016eab0.c`
-/// - observed: `FUN_8016e9f0(2,param_1,param_2);`
+/// - `0x8016EAB0`, 16 bytes: a tail call to [`fn_8016e9f0`].
 ///
 /// # Arguments
-/// - `param_1`, `param_2`: forwarded to [`fn_8016e9f0`].
+/// - `size`, `parent`: forwarded.
 ///
 /// # Confidence
 /// high - one tail call.
-pub unsafe fn fn_8016eab0(param_1: u32, param_2: u32) {
-    fn_8016e9f0(2, param_1, param_2);
+pub unsafe fn fn_8016eab0(size: u32, parent: u32) {
+    fn_8016e9f0(2, size, parent);
 }
 
-/// Publishes the `0x80329B58` heap in the first named mount-heap slot.
+/// Creates a heap with `mHeap::createHeap` and stores it in `slot`.
+unsafe fn create_named_heap(size: u32, parent: u32, name: u32, slot: usize) {
+    let heap = platform::in_frame(0x8016_E8F0, || {
+        crate::ui::lyt::fn_8016e8f0(size, parent, name as i32)
+    });
+    platform::write_u32(slot, heap);
+}
+
+/// `mHeap::createArchiveHeap`: creates the archive heap.
 ///
 /// # Original
-/// - Ghidra: `FUN_8016eac0` at `0x8016EAC0` (44 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/8016eac0_FUN_8016eac0.c`
-/// - observed: `uVar1 = FUN_8016e8f0(param_1,param_2,&DAT_80329b58);
-///   *(r13 - 0x5234) = uVar1;`
+/// - `0x8016EAC0`, 44 bytes.
 ///
 /// # Arguments
-/// - `param_1`, `param_2`: forwarded to the `0x8016E8F0` factory.
+/// - `size`, `parent`: as for `mHeap::createHeap`.
 ///
 /// # Side effects
-/// Writes [`G_HEAP_SLOT_5234`].
+/// Writes [`G_ARCHIVE_HEAP`].
 ///
 /// # Confidence
-/// high - one factory call and one store; the slot/descriptor names are the
-/// observed addresses.
-pub unsafe fn fn_8016eac0(param_1: u32, param_2: u32) {
-    let heap = platform::in_frame(0x8016_E8F0, || crate::ui::lyt::fn_8016e8f0(param_1, param_2, 0x8032_9B58u32 as i32));
-    platform::write_u32(G_HEAP_SLOT_5234, heap);
+/// high - one call and one store.
+pub unsafe fn fn_8016eac0(size: u32, parent: u32) {
+    create_named_heap(size, parent, ARCHIVE_HEAP_NAME, G_ARCHIVE_HEAP);
 }
 
-/// Publishes the `0x80329B90` heap in the second named mount-heap slot.
+/// `mHeap::createCommandHeap`: creates the command heap.
 ///
 /// # Original
-/// - Ghidra: `FUN_8016eaf0` at `0x8016EAF0` (44 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/8016eaf0_FUN_8016eaf0.c`
-/// - observed: `uVar1 = FUN_8016e8f0(param_1,param_2,&DAT_80329b90);
-///   *(r13 - 0x5230) = uVar1;`
+/// - `0x8016EAF0`, 44 bytes.
 ///
 /// # Arguments
-/// - `param_1`, `param_2`: forwarded to the `0x8016E8F0` factory.
+/// - `size`, `parent`: as for `mHeap::createHeap`.
 ///
 /// # Side effects
-/// Writes [`G_HEAP_SLOT_5230`].
+/// Writes [`G_COMMAND_HEAP`].
 ///
 /// # Confidence
-/// high - one factory call and one store.
-pub unsafe fn fn_8016eaf0(param_1: u32, param_2: u32) {
-    let heap = platform::in_frame(0x8016_E8F0, || crate::ui::lyt::fn_8016e8f0(param_1, param_2, 0x8032_9B90u32 as i32));
-    platform::write_u32(G_HEAP_SLOT_5230, heap);
+/// high - one call and one store.
+pub unsafe fn fn_8016eaf0(size: u32, parent: u32) {
+    create_named_heap(size, parent, COMMAND_HEAP_NAME, G_COMMAND_HEAP);
 }
 
-/// Publishes the `0x80329BC0` heap in the third named mount-heap slot.
+/// `mHeap::createDylinkHeap`: creates the heap the REL modules load into.
 ///
 /// # Original
-/// - Ghidra: `FUN_8016eb20` at `0x8016EB20` (44 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/8016eb20_FUN_8016eb20.c`
-/// - observed: `uVar1 = FUN_8016e8f0(param_1,param_2,&DAT_80329bc0);
-///   *(r13 - 0x522c) = uVar1;`
+/// - `0x8016EB20`, 44 bytes.
 ///
 /// # Arguments
-/// - `param_1`, `param_2`: forwarded to the `0x8016E8F0` factory.
+/// - `size`, `parent`: as for `mHeap::createHeap`.
 ///
 /// # Side effects
-/// Writes [`G_HEAP_SLOT_522C`].
+/// Writes [`G_DYLINK_HEAP`].
 ///
 /// # Confidence
-/// high - one factory call and one store.
-pub unsafe fn fn_8016eb20(param_1: u32, param_2: u32) {
-    let heap = platform::in_frame(0x8016_E8F0, || crate::ui::lyt::fn_8016e8f0(param_1, param_2, 0x8032_9BC0u32 as i32));
-    platform::write_u32(G_HEAP_SLOT_522C, heap);
+/// high - one call and one store.
+pub unsafe fn fn_8016eb20(size: u32, parent: u32) {
+    create_named_heap(size, parent, DYLINK_HEAP_NAME, G_DYLINK_HEAP);
 }
 
-/// Creates the mount DVD-heap object and publishes it in [`G_MOUNT_DVD_HEAP`].
-///
-/// The object is allocated by `0x802BA2B0` and constructed by `0x802BA000`
-/// with the caller's `param_1`; the descriptor address `0x80329BF0` is then
-/// written to its `+0x34` word. `mount_stream_manager_init` installs this heap
-/// on the mount stream when it exists (see [`G_MOUNT_DVD_HEAP`]).
+/// `mHeap::createAssertHeap`: creates the EGG assert heap inside `parent` and
+/// names it.
 ///
 /// # Original
-/// - Ghidra: `FUN_8016eb50` at `0x8016EB50` (80 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/8016eb50_FUN_8016eb50.c`
-/// - observed: `uVar1 = FUN_802ba2b0(); iVar2 = FUN_802ba000(uVar1,param_1);
-///   *(r13 - 0x5228) = iVar2; *(iVar2 + 0x34) = &DAT_80329bf0;
-///   return *(r13 - 0x5228);`
+/// - `0x8016EB50`, 80 bytes.
 ///
 /// # Arguments
-/// - `param_1`: first word of the `0x802BA000` constructor block.
+/// - `parent`: `EGG::Heap *`.
 ///
 /// # Returns
-/// The created heap object.
+/// The assert heap.
 ///
 /// # Side effects
-/// Allocates and constructs the object and writes [`G_MOUNT_DVD_HEAP`].
+/// Allocates it, writes [`G_MOUNT_DVD_HEAP`] and the heap's name.
 ///
 /// # Safety
-/// The mount-stream base layer (`0x802BAxxx`) must be initialised; `param_1`
-/// must fit the constructor block.
+/// The EGG heap layer must be initialised.
 ///
 /// # Confidence
-/// high - the two calls, the global store and the `+0x34` descriptor store are
-/// literal; the two callee names are by address.
-pub unsafe fn fn_8016eb50(param_1: u32) -> u32 {
-    let allocation = call0_u32(FN_DVD_HEAP_ALLOC);
-    let object = platform::call2(FN_DVD_HEAP_CONSTRUCT, allocation, param_1);
-    platform::write_u32(G_MOUNT_DVD_HEAP, object);
-    platform::write_u32(object as usize + 0x34, 0x8032_9BF0);
-    object
+/// high - two calls and two stores.
+pub unsafe fn fn_8016eb50(parent: u32) -> u32 {
+    let allocation = call0_u32(EGG_ASSERT_HEAP_ALLOC);
+    let heap = platform::call2(EGG_ASSERT_HEAP_CONSTRUCT, allocation, parent);
+    platform::write_u32(G_MOUNT_DVD_HEAP, heap);
+    EGGHeap::at(heap as usize).set_name(ASSERT_HEAP_NAME);
+    heap
 }
 
-// ===========================================================================
-// Stream/frame-heap wrapper family (wave 39)
-//
-// The wave-38 heap layer (0x8016E500..0x8016EB50) publishes heaps, but the
-// per-object wrappers that put a frame heap around one allocation live here.
-// A single stream object (constructed by [`fn_8016a480`] over the EGG stream
-// base, [`mount_stream_base_construct`]) is published in
-// [`G_HF_STREAM_SINGLETON`]; the `dSys` initialisation installs it through
-// [`fn_8016a700`]. The heap-view family below attaches an EGG heap to a small
-// (0x38-byte) view object: `+0x14` holds the heap, `+0x18` the user/size
-// word, and the heap's vtable slots `+0x0C` (kind test), `+0x10` (attach) and
-// `+0x1C` (detach) drive the switch.
-// ===========================================================================
+/// `r13 - 0x5298`: `mAllocatorDummyHeap_c`'s only instance.
+const G_DUMMY_HEAP: usize = SDA_BASE - 0x5298;
+/// Vtable of `mAllocatorDummyHeap_c`.
+const DUMMY_HEAP_VTABLE: u32 = 0x8032_96D0;
+/// Vtable of `EGG::Allocator`.
+const EGG_ALLOCATOR_VTABLE: u32 = 0x8034_FC80;
+/// Vtable of `mAllocator_c`.
+const ALLOCATOR_VTABLE: u32 = 0x8032_96BC;
+/// Vtable of `mHeapAllocator_c`.
+const HEAP_ALLOCATOR_VTABLE: u32 = 0x8032_96A8;
+/// `sizeof(mAllocatorDummyHeap_c)`, an `EGG::Heap`.
+const DUMMY_HEAP_SIZE: u32 = EGGHeap::SIZE as u32;
+/// The alignment an allocator starts with.
+const ALLOCATOR_DEFAULT_ALIGN: u32 = 4;
 
-/// `r13 - 0x5298`: the stream singleton published by [`fn_8016a480`] and read
-/// by the heap-view family.
-const G_HF_STREAM_SINGLETON: usize = SDA_BASE - 0x5298;
-/// Heap-view field: the attached EGG heap.
-const HF_HEAP: usize = 0x14;
-/// Heap-view field: the user/size word stored by [`fn_8016a690`].
-const HF_USER_PARAM: usize = 0x18;
-/// `0x803296D0`: vtable installed by [`fn_8016a480`] on the stream singleton.
-const HF_STREAM_BASE_VTABLE: usize = 0x8032_96D0;
-/// `0x803296BC`: heap-view vtable installed by [`fn_8016a5e0`] after the LZ
-/// stream-object construction overwrites `+0x10`.
-const HF_LZ_VIEW_VTABLE_A: usize = 0x8032_96BC;
-/// `0x803296A8`: heap-view vtable installed by [`fn_8016a740`] and
-/// [`fn_8016a780`].
-const HF_LZ_VIEW_VTABLE_B: usize = 0x8032_96A8;
-
-/// Constructs the stream singleton over the EGG stream base and publishes it.
-///
-/// The base constructor ([`mount_stream_base_construct`], `0x802BA2D0`) runs
-/// first, then the `u16` at `+0x1C` is zeroed, [`HF_STREAM_BASE_VTABLE`] is
-/// installed, and the object is stored in [`G_HF_STREAM_SINGLETON`].
+/// `mAllocatorDummyHeap_c` constructor: the heap an allocator points at while
+/// no real heap is attached. Also publishes it as the only instance.
 ///
 /// # Original
-/// - Ghidra: `FUN_8016a480` at `0x8016A480` (72 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/8016a480_FUN_8016a480.c`
-/// - observed: `FUN_802ba2d0(); *(undefined2 *)(param_1 + 7) = 0;
-///   *param_1 = &DAT_803296d0; *(r13 - 0x5298) = param_1;`
+/// - `0x8016A480`, 72 bytes.
 ///
 /// # Arguments
-/// - `this`: writable stream object (at least `0x1E` bytes; the shipped
-///   factory allocates `0x38`).
+/// - `this`: `0x38` writable bytes.
 ///
 /// # Returns
 /// `this`.
 ///
 /// # Side effects
-/// Constructs the stream base, installs the vtable, and publishes the object
-/// in [`G_HF_STREAM_SINGLETON`].
+/// Runs the `EGG::Heap` constructor, writes `+0x1C`, the vtable and
+/// [`G_DUMMY_HEAP`].
 ///
 /// # Safety
-/// `this` must be writable and must remain alive; the archive-heap list used
-/// by the base constructor must be initialised.
+/// `this` must stay alive for as long as any allocator exists.
 ///
 /// # Confidence
-/// high - the base call, the `u16` clear, the vtable store and the singleton
-/// publish are literal in the export.
+/// high - base call and three stores.
 pub unsafe fn fn_8016a480(this: usize) -> usize {
-    mount_stream_base_construct(this);
-    platform::write_u16(this + 0x1C, 0);
-    platform::write_u32(this, HF_STREAM_BASE_VTABLE as u32);
-    platform::write_u32(G_HF_STREAM_SINGLETON, this as u32);
+    mount_stream_base_construct(this); // EGG::Heap::Heap
+    let heap = EGGHeap::at(this);
+    heap.set_unk_1c(0);
+    heap.set_vtable(DUMMY_HEAP_VTABLE);
+    platform::write_u32(G_DUMMY_HEAP, this as u32);
     this
 }
 
-/// Returns the stream singleton published by [`fn_8016a480`].
+/// `mAllocatorDummyHeap_c::getInstance`.
 ///
 /// # Original
-/// - Ghidra: `FUN_8016a5d0` at `0x8016A5D0` (8 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/8016a5d0_FUN_8016a5d0.c`
-/// - observed: `return *(undefined4 *)(r13 + -0x5298);`
+/// - `0x8016A5D0`, 8 bytes.
 ///
 /// # Returns
-/// The singleton address, or 0 before [`fn_8016a700`] runs.
+/// The dummy heap, or 0 before [`fn_8016a700`] has run.
 ///
 /// # Confidence
 /// high - one SDA load.
 pub unsafe fn fn_8016a5d0() -> u32 {
-    platform::read_u32(G_HF_STREAM_SINGLETON)
+    platform::read_u32(G_DUMMY_HEAP)
 }
 
-/// Initialises an LZ-stream view with the singleton as its decoder.
-///
-/// Runs [`archive::lz_stream_object_construct`] (`0x802B8A70`) with the
-/// singleton from [`fn_8016a5d0`] as the decoder, then overwrites `+0x10`
-/// with [`HF_LZ_VIEW_VTABLE_A`].
+/// `mAllocator_c` constructor: an `EGG::Allocator` attached to the dummy heap
+/// with alignment 4.
 ///
 /// # Original
-/// - Ghidra: `FUN_8016a5e0` at `0x8016A5E0` (76 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/8016a5e0_FUN_8016a5e0.c`
-/// - observed: `uVar1 = FUN_8016a5d0(); FUN_802b8a70(param_1,uVar1,4);
-///   *(param_1 + 0x10) = &DAT_803296bc;`
+/// - `0x8016A5E0`, 76 bytes. It calls `EGG::Allocator`'s constructor
+///   (`0x802B8A70`), which is written out here because its call to the heap's
+///   `initAllocator` slot also passes the alignment in `r5`.
 ///
 /// # Arguments
-/// - `this`: writable heap-view object.
+/// - `this`: `0x1C` writable bytes.
 ///
 /// # Returns
 /// `this`.
 ///
 /// # Side effects
-/// Runs the LZ construction (which attaches the singleton to `this`), then
-/// overwrites `+0x10` with [`HF_LZ_VIEW_VTABLE_A`].
+/// Fills the allocator fields and has the dummy heap initialise the
+/// `MEMAllocator` part.
 ///
 /// # Safety
-/// The singleton must already be installed, and the decoder's `+0x10` slot
-/// must accept the `(decoder, this)` attach call.
+/// The dummy heap must exist.
 ///
 /// # Confidence
-/// high - the getter, the construction call and the overwrite are literal;
-/// the `0x802B8A70` role is the already-translated
-/// [`archive::lz_stream_object_construct`].
+/// high - getter, stores and calls from the listing of both functions.
 pub unsafe fn fn_8016a5e0(this: usize) -> usize {
-    let singleton = fn_8016a5d0() as usize;
-    // `0x802B8A70` (EGG::Allocator::__ct) inlined: its tail call to the
-    // heap's `+0x10` slot also passes r5 (the alignment, 4), which
-    // `archive::lz_stream_object_construct` drops (call2).
-    platform::write_u32(this + 0x14, singleton as u32);
-    platform::write_u32(this + 0x10, 0x8034_FC80); // EGG::Allocator vtable
-    platform::write_u32(this + 0x18, 4);
-    let attach = platform::read_u32(platform::read_u32(singleton) as usize + 0x10);
-    platform::call3(attach as usize, singleton as u32, this as u32, 4);
-    platform::write_u32(this + 0x10, HF_LZ_VIEW_VTABLE_A as u32);
+    let dummy = fn_8016a5d0() as usize;
+    let allocator = MAllocator::at(this);
+    // EGG::Allocator::Allocator(dummy, 4)
+    allocator.set_heap(dummy as u32);
+    allocator.set_vtable(EGG_ALLOCATOR_VTABLE);
+    allocator.set_align(ALLOCATOR_DEFAULT_ALIGN);
+    platform::call3(
+        heap_method(dummy, HEAP_VT_INIT_ALLOCATOR),
+        dummy as u32,
+        this as u32,
+        ALLOCATOR_DEFAULT_ALIGN,
+    );
+    // mAllocator_c's own vtable.
+    allocator.set_vtable(ALLOCATOR_VTABLE);
     this
 }
 
-/// Deleting destructor for the LZ-stream view.
-///
-/// Calls [`archive::lz_stream_object_delete`] (`0x802B8AD0`) with the
-/// non-deleting flag `0`, then frees the object through the default deleter
-/// ([`HEAP_DELETE`], `0x802B9280`) when `deleting` is positive.
+/// `mAllocator_c` deleting destructor.
 ///
 /// # Original
-/// - Ghidra: `FUN_8016a630` at `0x8016A630` (88 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/8016a630_FUN_8016a630.c`
-/// - observed: `if ((param_1 != 0) && (FUN_802b8ad0(param_1,0), 0 < param_2))
-///   { FUN_802b9280(param_1); } return param_1;`
+/// - `0x8016A630`, 88 bytes.
 ///
 /// # Arguments
-/// - `this`: view object, or 0.
-/// - `deleting`: `> 0` frees the object.
+/// - `this`: the allocator, or 0.
+/// - `deleting`: `> 0` also frees the object.
 ///
 /// # Returns
-/// `this` unchanged.
+/// `this`.
+///
+/// # Side effects
+/// Runs `EGG::Allocator`'s destructor and maybe frees `this`.
 ///
 /// # Safety
-/// A non-null `this` must be a live view object; the delete runs only for a
-/// live heap.
+/// A non-null `this` must be a live allocator.
 ///
 /// # Confidence
-/// high - the null guard, the comma-ordered delete call and the conditional
-/// free are explicit.
+/// high - guard, call and conditional free from the listing.
 pub unsafe fn fn_8016a630(this: usize, deleting: i32) -> usize {
     if this != 0 {
-        archive::lz_stream_object_delete(this, 0);
+        archive::lz_stream_object_delete(this, 0); // EGG::Allocator::~Allocator
         if deleting > 0 {
             platform::call1(HEAP_DELETE, this as u32);
         }
@@ -5440,158 +5262,119 @@ pub unsafe fn fn_8016a630(this: usize, deleting: i32) -> usize {
     this
 }
 
-/// Attaches an EGG heap to a heap-view object.
-///
-/// A zero `heap` selects the current archive heap ([`G_ARC_HEAP_CURRENT`]).
-/// The word lands at `+0x14`, `user_param` at `+0x18`, and the heap's
-/// `+0x10` vtable slot runs with `(heap, this)`. Always returns `1`.
+/// `mAllocator_c::attach`: makes `this` allocate from `heap`.
 ///
 /// # Original
-/// - Ghidra: `FUN_8016a690` at `0x8016A690` (80 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/8016a690_FUN_8016a690.c`
-/// - observed: `if (param_2 == 0) param_2 = *(r13 - 0x4870);
-///   *(param_1 + 0x18) = param_3; *(param_1 + 0x14) = param_2;
-///   (**(param_2 + 0x10))(param_2,param_1); return 1;`
+/// - `0x8016A690`, 80 bytes. The last call is a tail call, so `r5` (`align`)
+///   is still set for the heap's `initAllocator`.
 ///
 /// # Arguments
-/// - `this`: writable heap-view object.
-/// - `heap`: EGG heap to attach, or 0 for the current heap.
-/// - `user_param`: word stored at `+0x18`.
+/// - `this`: the allocator.
+/// - `heap`: `EGG::Heap *`, or 0 for the current heap.
+/// - `align`: allocation alignment.
 ///
 /// # Returns
-/// `1`.
+/// 1.
 ///
 /// # Side effects
-/// Writes `+0x14`/`+0x18` and runs the heap's attach slot.
+/// Writes `+0x14`/`+0x18` and re-initialises the `MEMAllocator` part.
 ///
 /// # Safety
-/// The heap (or the current heap) must be live and its `+0x10` slot must
-/// implement the `(heap, view)` attach ABI.
+/// The chosen heap must be live.
 ///
 /// # Confidence
-/// high - the fallback, both stores and the two-argument virtual call are
-/// literal.
-pub unsafe fn fn_8016a690(this: usize, heap: usize, user_param: u32) -> u32 {
+/// high - fallback, two stores and one virtual call.
+pub unsafe fn fn_8016a690(this: usize, heap: usize, align: u32) -> u32 {
     let heap = if heap == 0 {
-        platform::read_u32(G_ARC_HEAP_CURRENT) as usize
+        platform::read_u32(G_CURRENT_HEAP) as usize
     } else {
         heap
     };
-    platform::write_u32(this + HF_USER_PARAM, user_param);
-    platform::write_u32(this + HF_HEAP, heap as u32);
-    let vtable = platform::read_u32(heap) as usize;
-    // Tail call: r5 (`user_param`, the alignment) is still set for the heap's
-    // `+0x10` slot, which stores it in the allocator.
+    let allocator = MAllocator::at(this);
+    allocator.set_align(align);
+    allocator.set_heap(heap as u32);
     platform::call3(
-        platform::read_u32(vtable + 0x10) as usize,
+        heap_method(heap, HEAP_VT_INIT_ALLOCATOR),
         heap as u32,
         this as u32,
-        user_param,
+        align,
     );
     1
 }
 
-/// Allocates the 0x38-byte heap-view object and constructs the singleton.
-///
-/// The allocation runs through `0x802B9240` (`operator new(size, heap, 4)`)
-/// on the caller's heap; a non-null result is constructed with
-/// [`fn_8016a480`]. The `dSys` initialisation calls this with the game-heap
-/// table value `0x80377C48`.
+/// `mAllocator_c::init`: allocates the dummy heap out of `parent` and
+/// constructs it, so allocators can be built.
 ///
 /// # Original
-/// - Ghidra: `FUN_8016a700` at `0x8016A700` (56 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/8016a700_FUN_8016a700.c`
-/// - observed: `iVar1 = FUN_802b9240(0x38,param_1,4); if (iVar1 != 0)
-///   FUN_8016a480();`
+/// - `0x8016A700`, 56 bytes.
 ///
 /// # Arguments
-/// - `heap`: EGG heap the `0x38`-byte object is allocated from.
+/// - `parent`: `EGG::Heap *`.
 ///
 /// # Side effects
-/// Allocates on `heap` and, on success, constructs and publishes the
-/// singleton.
+/// Allocates `0x38` bytes; see [`fn_8016a480`].
 ///
 /// # Safety
-/// `heap` must be a live EGG heap; a null allocation is silently accepted
-/// by the original.
+/// `parent` must be a live heap. A failed allocation is ignored, as in the
+/// original.
 ///
 /// # Confidence
-/// high - the size, the null guard and the construct call are explicit; the
-/// heap role comes from the `dSys` call site (`0x800E48D0`).
-pub unsafe fn fn_8016a700(heap: usize) {
-    let object = platform::call3(MOUNT_OBJECT_ALLOC, 0x38, heap as u32, 4);
+/// high - `operator new(0x38, parent, 4)`, null test, constructor.
+pub unsafe fn fn_8016a700(parent: usize) {
+    let object = platform::call3(MOUNT_OBJECT_ALLOC, DUMMY_HEAP_SIZE, parent as u32, 4);
     if object != 0 {
         platform::in_frame(0x8016_A480, || fn_8016a480(object as usize));
     }
 }
 
-/// Constructs the alternate heap-view family.
-///
-/// Runs [`fn_8016a5e0`] (the LZ-view init) and then installs
-/// [`HF_LZ_VIEW_VTABLE_B`], overwriting the `+0x10` word set by the init.
+/// `mHeapAllocator_c` constructor.
 ///
 /// # Original
-/// - Ghidra: `FUN_8016a740` at `0x8016A740` (60 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/8016a740_FUN_8016a740.c`
-/// - observed: `FUN_8016a5e0(); *(param_1 + 0x10) = &DAT_803296a8;
-///   return param_1;`
-/// - `// inferred:` the init call prints no argument; `this` is still in
-///   `r3`, so it receives `this`.
+/// - `0x8016A740`, 60 bytes.
 ///
 /// # Arguments
-/// - `this`: writable heap-view object.
+/// - `this`: `0x1C` writable bytes.
 ///
 /// # Returns
 /// `this`.
 ///
 /// # Side effects
-/// Runs the LZ-view init, then writes [`HF_LZ_VIEW_VTABLE_B`] at `+0x10`.
+/// Runs the `mAllocator_c` constructor, then sets the derived vtable.
 ///
 /// # Safety
-/// Same requirements as [`fn_8016a5e0`].
+/// The dummy heap must exist.
 ///
 /// # Confidence
-/// high - the init call and the overwrite are explicit; only the hidden
-/// init argument is inferred from the ABI.
+/// high - one call and one store.
 pub unsafe fn fn_8016a740(this: usize) -> usize {
     platform::in_frame(0x8016_A5E0, || fn_8016a5e0(this));
-    platform::write_u32(this + 0x10, HF_LZ_VIEW_VTABLE_B as u32);
+    MAllocator::at(this).set_vtable(HEAP_ALLOCATOR_VTABLE);
     this
 }
 
-/// Deleting destructor for the alternate heap-view family.
-///
-/// Installs [`HF_LZ_VIEW_VTABLE_B`], detaches through [`fn_8016a880`], runs
-/// the LZ delete with flag `0` ([`fn_8016a630`]), and frees the object when
-/// `deleting` is positive.
+/// `mHeapAllocator_c` deleting destructor: destroys its frame heap first.
 ///
 /// # Original
-/// - Ghidra: `FUN_8016a780` at `0x8016A780` (108 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/8016a780_FUN_8016a780.c`
-/// - observed: `if (param_1 != 0) { *(param_1 + 0x10) = &DAT_803296a8;
-///   FUN_8016a880(); FUN_8016a630(param_1,0); if (0 < param_2)
-///   FUN_802b9280(param_1); } return param_1;`
+/// - `0x8016A780`, 108 bytes.
 ///
 /// # Arguments
-/// - `this`: view object, or 0.
-/// - `deleting`: `> 0` frees the object.
+/// - `this`: the allocator, or 0.
+/// - `deleting`: `> 0` also frees the object.
 ///
 /// # Returns
-/// `this` unchanged.
+/// `this`.
 ///
 /// # Side effects
-/// Detaches the view's heap, runs the LZ delete, and may free `this`.
+/// [`fn_8016a880`], the base destructor and maybe a free.
 ///
 /// # Safety
-/// A non-null `this` must be a constructed view object whose heap detach is
-/// safe (see [`fn_8016a880`]).
+/// A non-null `this` must be a constructed allocator.
 ///
 /// # Confidence
-/// high - every step and guard is literal; the detach call's hidden argument
-/// is `this` as still in `r3`.
+/// high - every step is in the listing.
 pub unsafe fn fn_8016a780(this: usize, deleting: i32) -> usize {
     if this != 0 {
-        platform::write_u32(this + 0x10, HF_LZ_VIEW_VTABLE_B as u32);
+        MAllocator::at(this).set_vtable(HEAP_ALLOCATOR_VTABLE);
         platform::in_frame(0x8016_A880, || fn_8016a880(this));
         platform::in_frame(0x8016_A630, || fn_8016a630(this, 0));
         if deleting > 0 {
@@ -5601,243 +5384,283 @@ pub unsafe fn fn_8016a780(this: usize, deleting: i32) -> usize {
     this
 }
 
-/// Creates a frame heap and attaches it to a heap view.
-///
-/// The register-pair stub re-reads the two leading words `(this, base)`:
-/// the view first detaches ([`fn_8016a880`]), a heap is created with
-/// [`fn_8016e630`] and attached ([`fn_8016a690`]) on success. Returns whether
-/// a heap was created. The shipped callers (`0x80044460`, `0x80115D10`) pass
-/// `(view, base, heap, name, size, flags)` with `base` of `0x2000` or `-1`.
+/// `mHeapAllocator_c::createFrmHeap`: gives the allocator a new frame heap of
+/// its own, destroying any earlier one.
 ///
 /// # Original
-/// - Ghidra: `FUN_8016a7f0` at `0x8016A7F0` (132 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/8016a7f0_FUN_8016a7f0.c`
-/// - Removed: the modelled `0x802DCDBC` publish call with the `ok` boolean.
-///   `0x802DCDBC` is the `_restgpr0_26` epilogue fragment, not a function;
-///   the `0x802DCD70` prologue fragment is the `(this, base)` parameter pair.
-/// - observed: `uVar2 = FUN_802dcd70(); FUN_8016a880();
-///   iVar1 = FUN_8016e630((int)uVar2,param_3,param_4,param_5,param_6);
-///   if (iVar1 != 0) FUN_8016a690((int)((ulonglong)uVar2 >> 0x20),iVar1,
-///   param_5); FUN_802dcdbc(iVar1 != 0);`
+/// - `0x8016A7F0`, 132 bytes.
 ///
 /// # Arguments
-/// - `this`: heap-view object (the detached-then-attached view).
-/// - `base`: alignment base word (the second register-pair word).
-/// - `heap`: EGG heap handed to [`fn_8016e630`].
-/// - `name`: user word handed to [`fn_8016e630`].
-/// - `size`: size handed to [`fn_8016e630`] and stored as the view's
-///   `+0x18` word.
-/// - `flags`: flag word handed to [`fn_8016e630`].
+/// - `this`: the allocator.
+/// - `size`, `parent`, `name`, `align`, `opt`: as [`fn_8016e630`]; `align`
+///   also becomes the allocator's alignment.
 ///
 /// # Returns
-/// `1` when a heap was created and attached, else `0`.
+/// 1 if the heap was created and attached, else 0.
 ///
 /// # Side effects
-/// Detaches the view's previous heap, then creates and attaches a new frame
-/// heap.
+/// [`fn_8016a880`], [`fn_8016e630`], [`fn_8016a690`].
 ///
 /// # Safety
-/// `this` must be a live view; `heap` must satisfy [`fn_8016e630`]; the
-/// view's old heap must be detachable.
+/// `this` must be a live allocator; heap rules as [`fn_8016e500`].
 ///
 /// # Confidence
-/// medium - the call order and stores are literal; the six-word signature and
-/// the boolean return are inferred from the register-pair shape and the
-/// shipped callers.
+/// high - signature from the symbol map, call order from the listing.
 pub unsafe fn fn_8016a7f0(
     this: usize,
-    base: i32,
-    heap: usize,
+    size: i32,
+    parent: usize,
     name: u32,
-    size: u32,
-    flags: u32,
+    align: u32,
+    opt: u32,
 ) -> u32 {
     platform::in_frame(0x8016_A880, || fn_8016a880(this));
-    let created = platform::in_frame(0x8016_E630, || fn_8016e630(base, heap, name, size, flags));
-    if created != 0 {
-        platform::in_frame(0x8016_A690, || fn_8016a690(this, created as usize, size));
+    let heap = platform::in_frame(0x8016_E630, || fn_8016e630(size, parent, name, align, opt));
+    if heap != 0 {
+        platform::in_frame(0x8016_A690, || fn_8016a690(this, heap as usize, align));
     }
-    (created != 0) as u32
+    (heap != 0) as u32
 }
 
-/// Detaches the view's heap back to the singleton.
-///
-/// When `+0x14` is not the singleton, the heap's own `+0x1C` slot runs (the
-/// detach), and `+0x14` is reset to the singleton from [`fn_8016a5d0`].
+/// `mHeapAllocator_c::destroyHeap`: destroys the attached heap and goes back
+/// to the dummy heap.
 ///
 /// # Original
-/// - Ghidra: `FUN_8016a880` at `0x8016A880` (92 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/8016a880_FUN_8016a880.c`
-/// - observed: `piVar1 = FUN_8016a5d0(); if (*(param_1 + 0x14) != piVar1)
-///   { (**(**(param_1 + 0x14) + 0x1c))(); *(param_1 + 0x14) = piVar1; }`
+/// - `0x8016A880`, 92 bytes.
 ///
 /// # Arguments
-/// - `this`: heap-view object.
+/// - `this`: the allocator.
 ///
 /// # Side effects
-/// Runs the old heap's detach slot and restores the singleton into `+0x14`.
+/// The heap's virtual destroy, then a write of `+0x14`. Nothing if the dummy
+/// heap is attached.
 ///
 /// # Safety
-/// A `+0x14` heap that is not the singleton must be live - the original
-/// dereferences it without a null check.
+/// An attached real heap must be live; there is no null test.
 ///
 /// # Confidence
-/// medium - the branch, getter and store are literal; the virtual-call
-/// receiver follows the [`fn_8016e740`] convention (still in `r3`).
+/// high - compare, virtual call and store from the listing.
 pub unsafe fn fn_8016a880(this: usize) {
-    let singleton = fn_8016a5d0() as usize;
-    let heap = platform::read_u32(this + HF_HEAP) as usize;
-    if heap != singleton {
-        let vtable = platform::read_u32(heap) as usize;
-        platform::call1(platform::read_u32(vtable + 0x1C) as usize, heap as u32);
-        platform::write_u32(this + HF_HEAP, singleton as u32);
+    let dummy = fn_8016a5d0() as usize;
+    let allocator = MAllocator::at(this);
+    let heap = allocator.heap() as usize;
+    if heap != dummy {
+        platform::call1(heap_method(heap, HEAP_VT_DESTROY), heap as u32);
+        allocator.set_heap(dummy as u32);
     }
 }
 
-/// Adjusts the view's frame heap and reports the remaining size.
-///
-/// When the view's heap is already the singleton, returns `0`. Otherwise a
-/// heap whose `+0x0C` kind does not answer `2` is discarded (treated as
-/// null), and the survivor is adjusted through [`crate::ui::lyt::fn_8016e760`]
-/// (`0x8016E760`, the frame-heap adjust wrapper [`HEAP_ADJUST_FRM`]).
-///
-/// # Original
-/// - Ghidra: `FUN_8016a8e0` at `0x8016A8E0` (116 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/8016a8e0_FUN_8016a8e0.c`
-/// - observed: `piVar1 = FUN_8016a5d0(); piVar4 = *(param_1 + 0x14);
-///   if (piVar4 == piVar1) uVar2 = 0; else { if ((piVar4 == 0) ||
-///   (iVar3 = (**(piVar4 + 0xc))(piVar4), iVar3 != 2)) piVar4 = 0;
-///   uVar2 = FUN_8016e760(piVar4); } return uVar2;`
-///
-/// # Arguments
-/// - `this`: heap-view object.
-///
-/// # Returns
-/// The adjusted size, or `0` when the heap is the singleton.
-///
-/// # Side effects
-/// Runs the heap's `+0x0C` kind probe and, through the adjust wrapper, its
-/// `+0x2C` size probe.
-///
-/// # Safety
-/// A non-singleton `+0x14` heap must be live with a callable `+0x0C` slot.
-///
-/// # Confidence
-/// high - the singleton early-out, the null/short-circuit kind test and the
-/// adjust call are explicit; the `0x8016E760` identity is the
-/// already-translated UI-layer wrapper.
-pub unsafe fn fn_8016a8e0(this: usize) -> u32 {
-    let singleton = fn_8016a5d0() as usize;
-    let mut heap = platform::read_u32(this + HF_HEAP) as usize;
-    if heap == singleton {
+/// `heap` if it is a frame heap, else 0: the check both "adjust" methods make
+/// before shrinking.
+unsafe fn frame_heap_or_null(heap: usize) -> usize {
+    if heap != 0
+        && platform::call1(heap_method(heap, HEAP_VT_GET_HEAP_KIND), heap as u32)
+            != HEAP_KIND_FRAME
+    {
         return 0;
     }
-    if heap != 0 {
-        let vtable = platform::read_u32(heap) as usize;
-        let kind = platform::call1(platform::read_u32(vtable + 0x0C) as usize, heap as u32);
-        if kind != 2 {
-            heap = 0;
-        }
-    } else {
-        heap = 0;
+    heap
+}
+
+/// `mHeapAllocator_c::adjustFrmHeap`: shrinks the attached frame heap to what
+/// has been allocated from it.
+///
+/// # Original
+/// - `0x8016A8E0`, 116 bytes.
+///
+/// # Arguments
+/// - `this`: the allocator.
+///
+/// # Returns
+/// The result of `mHeap::adjustFrmHeap` (`0x8016E760`), or 0 while the dummy
+/// heap is attached.
+///
+/// # Side effects
+/// Resizes the frame heap.
+///
+/// # Safety
+/// An attached real heap must be live.
+///
+/// # Confidence
+/// high - early-out, kind test and call from the listing.
+pub unsafe fn fn_8016a8e0(this: usize) -> u32 {
+    let dummy = fn_8016a5d0() as usize;
+    let heap = MAllocator::at(this).heap() as usize;
+    if heap == dummy {
+        return 0;
     }
+    let heap = frame_heap_or_null(heap);
     platform::in_frame(0x8016_E760, || crate::ui::lyt::fn_8016e760(heap))
 }
 
-/// Opens a frame heap around one allocation and saves the previous one.
-///
-/// Forwards the six words to [`fn_8016a7f0`]; on success the current heap is
-/// recorded ([`fn_8016e970`], `0x8016E970`) and the view's heap address is
-/// stored as the current heap through `0x802B9170` (the restore call behind
-/// the `0x8016E4F0` thunk). Returns whether the frame heap was created. The
-/// shipped callers pass `(view, base, heap, name, size, flags)` and later close
-/// with [`fn_8016a9b0`].
+/// `mHeapAllocator_c::createFrmHeapToCurrent`: [`fn_8016a7f0`], then makes the
+/// new heap current. Close with [`fn_8016a9b0`].
 ///
 /// # Original
-/// - Ghidra: `FUN_8016a960` at `0x8016A960` (76 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/8016a960_FUN_8016a960.c`
-/// - observed: `iVar1 = FUN_8016a7f0(); if (iVar1 != 0) { FUN_8016e970();
-///   thunk_FUN_802b9170(*(param_1 + 0x14)); } return iVar1 != 0;`
+/// - `0x8016A960`, 76 bytes.
 ///
 /// # Arguments
-/// - `this`: heap-view object.
-/// - `base`: alignment base word (see [`fn_8016a7f0`]).
-/// - `heap`: EGG heap for the frame.
-/// - `name`: user word for [`fn_8016e630`].
-/// - `size`: size word.
-/// - `flags`: flag word.
+/// - See [`fn_8016a7f0`].
 ///
 /// # Returns
-/// `1` when the frame heap was opened, else `0`.
+/// 1 if the heap was opened, else 0.
 ///
 /// # Side effects
-/// Creates and attaches a frame heap, saves the old current heap in
-/// [`G_FRAME_HEAP_SAVE`], and sets the view's heap as current.
+/// Those of [`fn_8016a7f0`], plus the current heap and
+/// [`G_SAVED_CURRENT_HEAP`].
 ///
 /// # Safety
-/// Same heap requirements as [`fn_8016a7f0`]; the caller must pair this with
-/// [`fn_8016a9b0`].
+/// As [`fn_8016a7f0`].
 ///
 /// # Confidence
-/// medium - the forward, the save and the current-heap store are literal;
-/// the boolean return follows the [`fn_8016a7f0`] composition note.
+/// high - call, save and switch from the listing.
 pub unsafe fn fn_8016a960(
     this: usize,
-    base: i32,
-    heap: usize,
+    size: i32,
+    parent: usize,
     name: u32,
-    size: u32,
-    flags: u32,
+    align: u32,
+    opt: u32,
 ) -> u32 {
-    let created = platform::in_frame(0x8016_A7F0, || fn_8016a7f0(this, base, heap, name, size, flags));
+    let created = platform::in_frame(0x8016_A7F0, || {
+        fn_8016a7f0(this, size, parent, name, align, opt)
+    });
     if created != 0 {
-        fn_8016e970();
-        platform::call1(
-            FN_EGG_HEAP_RESTORE,
-            platform::read_u32(this + HF_HEAP),
-        );
+        fn_8016e970(); // mHeap::saveCurrentHeap
+        platform::call1(EGG_BECOME_CURRENT_HEAP, MAllocator::at(this).heap());
     }
     created
 }
 
-/// Closes the frame heap opened by [`fn_8016a960`].
-///
-/// Restores the saved current heap ([`fn_8016e980`], `0x8016E980`) and runs
-/// the frame-heap adjust ([`crate::ui::lyt::fn_8016e760`]) on the view's
-/// heap, discarding it first when the heap is null or its `+0x0C` kind does
-/// not answer `2`.
+/// `mHeapAllocator_c::adjustFrmHeapRestoreCurrent`: restores the previous
+/// current heap and shrinks the frame heap to fit.
 ///
 /// # Original
-/// - Ghidra: `FUN_8016a9b0` at `0x8016A9B0` (100 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/8016a9b0_FUN_8016a9b0.c`
-/// - observed: `FUN_8016e980(); piVar2 = *(param_1 + 0x14);
-///   if ((piVar2 == 0) || (iVar1 = (**(piVar2 + 0xc))(piVar2), iVar1 != 2))
-///   piVar2 = 0; FUN_8016e760(piVar2);`
+/// - `0x8016A9B0`, 100 bytes.
 ///
 /// # Arguments
-/// - `this`: heap-view object whose frame heap was opened by [`fn_8016a960`].
+/// - `this`: an allocator opened by [`fn_8016a960`].
 ///
 /// # Side effects
-/// Restores the saved current heap and adjusts the view's frame heap.
+/// [`fn_8016e980`] and the frame-heap resize.
 ///
 /// # Safety
-/// Must only run after a successful [`fn_8016a960`]; a non-null heap must be
-/// live with a callable `+0x0C` slot.
+/// Must follow a successful [`fn_8016a960`].
 ///
 /// # Confidence
-/// high - the restore, the null/short-circuit kind test and the adjust call
-/// are literal.
+/// high - restore, kind test and call from the listing.
 pub unsafe fn fn_8016a9b0(this: usize) {
     platform::in_frame(0x8016_E980, || fn_8016e980());
-    let mut heap = platform::read_u32(this + HF_HEAP) as usize;
-    if heap != 0 {
-        let vtable = platform::read_u32(heap) as usize;
-        let kind = platform::call1(platform::read_u32(vtable + 0x0C) as usize, heap as u32);
-        if kind != 2 {
-            heap = 0;
-        }
-    }
+    let heap = frame_heap_or_null(MAllocator::at(this).heap() as usize);
     platform::in_frame(0x8016_E760, || crate::ui::lyt::fn_8016e760(heap));
+}
+
+// ===========================================================================
+// The process system: `fBase_c` (base class of every task, scene and actor)
+// and `fManager_c`, which runs them.
+//
+// Every object embeds an `fManager_c` at `+0x10`: a node in the parent/child
+// tree, an execute node, a draw node and an id hash node. Once a frame
+// [`fn_80162e10`] walks the lists and calls, per object, one of the "pack"
+// functions (`pre`, main and `post` of create, execute, draw or delete) and
+// finally `connectProc`, which applies the list changes asked for meanwhile.
+// A new object starts at [`fn_80162a70`].
+// ===========================================================================
+
+/// Vtable of `fBase_c`.
+const FBASE_VTABLE: u32 = 0x8032_9410;
+/// Offset of the `fManager_c` inside `fBase_c`.
+const FBASE_MANAGER: usize = 0x10;
+/// `fBase_c` offset of the archive load queue (`fArcLoad_c *`).
+const FBASE_ARC_LOAD: usize = 0x50;
+/// `fBase_c` offset of the `cLineMg_c` of link nodes attached to the object.
+const FBASE_LINK_LIST: usize = 0x54;
+/// Virtual slots of `fBase_c` called here.
+const FBASE_VT_DELETE_READY: usize = 0x38;
+const FBASE_VT_DTOR: usize = 0x48;
+/// `fBase_c` lifecycle states.
+const LIFECYCLE_CREATING: u8 = 0;
+const LIFECYCLE_ACTIVE: u8 = 1;
+const LIFECYCLE_DELETING: u8 = 2;
+/// `fBase_c` `proc_control` bits.
+const STOP_EXECUTE: u8 = 0x01;
+const PARENT_STOPS_EXECUTE: u8 = 0x02;
+const STOP_DRAW: u8 = 0x04;
+const PARENT_STOPS_DRAW: u8 = 0x08;
+/// `fBase_c::MAIN_STATE_e` values tested by the `post` functions.
+const MAIN_STATE_ERROR: u32 = 1;
+const MAIN_STATE_SUCCESS: u32 = 2;
+
+/// `r13 - 0x6228`: which pass of the main loop is running.
+const G_MAIN_LOOP_PHASE: usize = SDA_BASE - 0x6228;
+/// Values of [`G_MAIN_LOOP_PHASE`].
+const PHASE_NONE: u32 = 0;
+const PHASE_CONNECT: u32 = 1;
+const PHASE_CREATE: u32 = 2;
+const PHASE_EXECUTE: u32 = 3;
+const PHASE_DELETE: u32 = 4;
+const PHASE_DRAW: u32 = 5;
+/// `r13 - 0x52D0`: passes the main loop leaves out.
+const G_MAIN_LOOP_SKIP: usize = SDA_BASE - 0x52D0;
+const SKIP_CONNECT: u32 = 0x01;
+const SKIP_CREATE: u32 = 0x02;
+const SKIP_EXECUTE: u32 = 0x04;
+const SKIP_DELETE: u32 = 0x08;
+const SKIP_DRAW: u32 = 0x10;
+
+/// `r13 - 0x6230`: id of the next object.
+const G_NEXT_ID: usize = SDA_BASE - 0x6230;
+/// `r13 - 0x52E8`..`0x52DC`: what `setTmpCtData` hands to the next
+/// constructor.
+const G_TMP_PROFILE_NAME: usize = SDA_BASE - 0x52E8;
+const G_TMP_PARAMS: usize = SDA_BASE - 0x52E4;
+const G_TMP_GROUP_TYPE: usize = SDA_BASE - 0x52E0;
+const G_TMP_PARENT_NODE: usize = SDA_BASE - 0x52DC;
+/// `r13 - 0x52C8`: `fProfile *` table indexed by profile name.
+const G_PROFILE_TABLE: usize = SDA_BASE - 0x52C8;
+
+/// The parent/child tree of all objects (`cTreeMg_c` root word, followed by
+/// the `connectProc` member pointer).
+const CONNECT_TREE: usize = 0x8037_7A10;
+/// The create, execute, draw and delete lists (`cLineMg_c` followed by the
+/// pack member pointer).
+const CREATE_LIST: usize = 0x8037_7A20;
+const EXECUTE_LIST: usize = 0x8037_7A34;
+const DRAW_LIST: usize = 0x8037_7A48;
+const DELETE_LIST: usize = 0x8037_7A5C;
+/// Hash table from id to object: eight `cLineMg_c`.
+const SEARCH_TABLE: usize = 0x8037_7A70;
+const SEARCH_BUCKETS: u32 = 8;
+/// Offset of the object pointer in a connect-tree node.
+const CONNECT_OWNER: usize = FManager::OFFSET_CONNECT_OWNER;
+/// Offset of the member pointer in a list header and in the tree header.
+const LINE_LIST_METHOD: usize = 8;
+const TREE_LIST_METHOD: usize = 4;
+
+/// `__ptmf_test`: is this member pointer non-null?
+const PTMF_TEST: usize = 0x802D_CB90;
+const LINE_INSERT: usize = 0x8016_0F10;
+const LINE_REMOVE: usize = 0x8016_0F60;
+const LINE_ADD_LAST: usize = 0x8016_0FE0;
+const TREE_NEXT: usize = 0x8016_16C0;
+const TREE_NEXT_NOT_CHILD: usize = 0x8016_1700;
+const MANAGER_GET_SEARCH_TABLE_NUM: usize = 0x8016_2CF0;
+const FBASE_GET_CONNECT_PARENT: usize = 0x8016_2590;
+const FBASE_GET_CHILD_CREATE_STATE: usize = 0x8016_29B0;
+const FBASE_COMMON_PACK: usize = 0x8016_1CC0;
+const FBASE_CREATE_PACK: usize = 0x8016_1E40;
+const FBASE_MAKE: usize = 0x8016_2A70;
+/// Member pointers (main, pre, post) of the four packs.
+const CREATE_PACK_TABLE: usize = 0x8032_9350;
+const DELETE_PACK_TABLE: usize = 0x8032_9374;
+const EXECUTE_PACK_TABLE: usize = 0x8032_9398;
+const DRAW_PACK_TABLE: usize = 0x8032_93BC;
+
+/// Address of the virtual function of `fBase_c` `this` in slot `slot`.
+#[inline]
+unsafe fn fbase_virtual(this: usize, slot: usize) -> usize {
+    let vtable = platform::read_u32(this + FBase::OFFSET_VPTR) as usize;
+    platform::read_u32(vtable + slot) as usize
 }
 
 // ===========================================================================
@@ -5864,24 +5687,10 @@ pub unsafe fn fn_8016a9b0(this: usize) {
 // stays out of scope here because it is another lane's layout object.
 // ===========================================================================
 
-/// `r13 - 0x52C8`: pointer to the bank-factory table indexed by a `u16` id.
-const G_SB_BANK_TABLE: usize = SDA_BASE - 0x52C8;
 /// `r13 - 0x52C0`: the LZ-stream view created by [`fn_80163180`].
 const G_SB_STREAM_VIEW: usize = SDA_BASE - 0x52C0;
 /// `r13 - 0x48B8`: second publication of the same view, read by consumers.
 const G_SB_STREAM_VIEW_CONSUMER: usize = SDA_BASE - 0x48B8;
-/// `r13 - 0x6228`: current bank-group id; `2` selects the pending-list path.
-const G_SB_CURRENT_GROUP: usize = SDA_BASE - 0x6228;
-/// `r13 - 0x52D0`: teardown bitmask; a clear bit means "group still live".
-const G_SB_TEARDOWN_FLAGS: usize = SDA_BASE - 0x52D0;
-/// `r13 - 0x52E8`: argument stash, `u16` bank id (see [`fn_80162a50`]).
-const G_SB_ARG_ID: usize = SDA_BASE - 0x52E8;
-/// `r13 - 0x52E4`: argument stash, third word.
-const G_SB_ARG_C: usize = SDA_BASE - 0x52E4;
-/// `r13 - 0x52E0`: argument stash, flag byte.
-const G_SB_ARG_FLAG: usize = SDA_BASE - 0x52E0;
-/// `r13 - 0x52DC`: argument stash, second word.
-const G_SB_ARG_B: usize = SDA_BASE - 0x52DC;
 
 /// `0x80377A10`: bank list 1 (`u16` key at `payload + 0x08`).
 const SB_LIST_1: usize = 0x8037_7A10;
@@ -5909,499 +5718,474 @@ const FN_SB_HASH_CALLBACK: usize = 0x8016_2FF0;
 /// `0x800046B4` - `// inferred:` `memset(dst, value, len)`; the three-argument
 /// call in [`fn_801628c0`] matches that shape.
 const FN_MEMSET: usize = 0x8000_46B4;
-/// `0x80160F60` - unlink one node from a bank list.
-const FN_SB_LIST_UNLINK: usize = 0x8016_0F60;
-/// `0x80160F10` - insert a node after a `prev` node (0 inserts at the head).
-const FN_SB_LIST_INSERT: usize = 0x8016_0F10;
-/// `0x80160FE0` - append a node at the list tail.
-const FN_SB_LIST_APPEND: usize = 0x8016_0FE0;
-/// `0x801616C0` - next node in a bank list.
-const FN_SB_LIST_NEXT: usize = 0x8016_16C0;
-/// `0x80161700` - end-of-list marker for a bank list.
-const FN_SB_LIST_END: usize = 0x8016_1700;
-/// `0x80161E40` - per-frame bank-list update pass; `// inferred:` it runs on the
-/// bank object it is handed.
-const FN_SB_LIST_UPDATE: usize = 0x8016_1E40;
 /// `0x802B9430` - EGG heap-object factory `(size, parent, align)`.
 const FN_SB_OBJECT_NEW: usize = 0x802B_9430;
 /// `0x802AB4F0` - `// inferred:` acquire the bank system before building a view.
 const FN_SB_SYSTEM_ACQUIRE: usize = 0x802A_B4F0;
 /// `0x80163220` - GX setup for the bank draw pass; it stays untranslated here.
 const FN_SB_DRAW_SETUP: usize = 0x8016_3220;
-/// `0x802DCB90` - Metrowerks critical-section enter.
-const FN_CRITICAL_ENTER: usize = 0x802D_CB90;
 /// `0x802DC9A0` - Metrowerks hash-table initialiser `(table, callback, 0, 8, 8)`.
 const FN_HASH_INIT: usize = 0x802D_C9A0;
 
-/// Allocates a zeroed block from the game's default heap.
-///
-/// The allocation runs through the alignment-aware EGG allocator with a `-4`
-/// alignment token and [`G_GAME_HEAP_DEFAULT`] as the heap. A non-null result
-/// is zeroed with the three-argument [`FN_MEMSET`].
+/// `fBase_c::operator new`: zeroed storage from the end of game heap 0.
 ///
 /// # Original
-/// - Ghidra: `FUN_801628c0` at `0x801628C0` (92 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/801628c0_FUN_801628c0.c`
-/// - observed: `iVar1 = FUN_802b8cc0(param_1,0xfffffffc,DAT_80377c48);
-///   if (iVar1 != 0) { FUN_800046b4(iVar1,0,param_1); } return iVar1;`
+/// - `0x801628C0`, 92 bytes.
 ///
 /// # Arguments
-/// - `size`: byte count of the block.
+/// - `size`: bytes.
 ///
 /// # Returns
-/// The zeroed block, or 0 when the allocation failed.
+/// The block, or 0.
 ///
 /// # Side effects
-/// Allocates from the default game heap and writes `size` zero bytes.
+/// Allocates and clears.
 ///
 /// # Safety
-/// The default game heap must be initialised.
+/// The game heap must exist.
 ///
 /// # Confidence
-/// high - the allocator arguments, the null guard and the `memset` are literal.
+/// high - allocation and memset from the listing.
 pub unsafe fn fn_801628c0(size: u32) -> u32 {
     let heap = platform::read_u32(G_GAME_HEAP_DEFAULT);
-    let block = platform::call3(EGG_ALLOC_ALIGNED, size, 0xFFFF_FFFC, heap);
+    // Alignment -4: 4-byte aligned, taken from the end of the heap.
+    let block = platform::call3(EGG_ALLOC_ALIGNED, size, (-4i32) as u32, heap);
     if block != 0 {
         platform::call3(FN_MEMSET, block, 0, size);
     }
     block
 }
 
-/// Returns one allocation to the game's default heap.
+/// `fBase_c::operator delete`: returns storage to game heap 0.
 ///
 /// # Original
-/// - Ghidra: `FUN_80162920` at `0x80162920` (12 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/80162920_FUN_80162920.c`
-/// - observed: `FUN_802b8f70(param_1,DAT_80377c48);`
+/// - `0x80162920`, 12 bytes.
 ///
 /// # Arguments
-/// - `ptr`: block previously returned by [`fn_801628c0`].
+/// - `ptr`: the block.
 ///
 /// # Side effects
-/// Frees `ptr` on the default game heap.
+/// Frees it.
 ///
 /// # Safety
-/// `ptr` must be a live allocation from the same heap and must not be used
-/// again afterwards.
+/// `ptr` must come from [`fn_801628c0`].
 ///
 /// # Confidence
-/// high - a single two-argument free.
+/// high - one tail call.
 pub unsafe fn fn_80162920(ptr: u32) {
     let heap = platform::read_u32(G_GAME_HEAP_DEFAULT);
     platform::call2(HEAP_FREE_EXPLICIT, ptr, heap);
 }
 
-/// Runs the per-frame update and queues a finished bank.
+/// `fBase_c::runCreate`: the first `createPack` of a new object. If it did not
+/// finish, the object is queued on the create list.
 ///
-/// The update pass runs first. A bank whose `+0x0A`, `+0x0B` and `+0x0C` bytes
-/// are all zero is either marked "ready" (`+0x0D = 1`) when the current group
-/// is `2`, or appended to [`SB_LIST_2`] through `node + 0x24`.
+/// During the create pass the queueing is left to [`fn_801622e0`].
 ///
 /// # Original
-/// - Ghidra: `FUN_80162930` at `0x80162930` (120 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/80162930_FUN_80162930.c`
-/// - observed: `FUN_80161e40(); if ((byte[0xb] == 0) && (byte[0xc] == 0) &&
-///   (byte[0xa] == 0)) { if (r13 - 0x6228 == 2) byte[0xd] = 1;
-///   else FUN_80160fe0(&DAT_80377a20,param_1 + 0x24); }`
+/// - `0x80162930`, 116 bytes.
 ///
 /// # Arguments
-/// - `this`: bank object.
+/// - `this`: the object.
 ///
 /// # Side effects
-/// Runs the update pass, may set `+0x0D`, or links `this + 0x24` into
-/// [`SB_LIST_2`].
+/// Those of `createPack`, then a flag or a list insert.
 ///
 /// # Safety
-/// `this` must be a live bank object and its `+0x24` list node must be free.
+/// `this` must be a newly constructed `fBase_c`.
 ///
 /// # Confidence
-/// medium - the three-byte test and both branches are literal; the update
-/// call's receiver is not printed by Ghidra and is passed as `this`.
+/// high - call, three tests and both branches from the listing.
 pub unsafe fn fn_80162930(this: usize) {
-    platform::call1(FN_SB_LIST_UPDATE, this as u32);
-    let queued = platform::read_u8(this + 0x0B) == 0
-        && platform::read_u8(this + 0x0C) == 0
-        && platform::read_u8(this + 0x0A) == 0;
-    if queued {
-        if platform::read_u32(G_SB_CURRENT_GROUP) == 2 {
-            platform::write_u8(this + 0x0D, 1);
+    platform::call1(FBASE_CREATE_PACK, this as u32);
+    let object = FBase::at(this);
+    let still_creating = !object.delete_request()
+        && !object.update_request()
+        && object.lifecycle_state() == LIFECYCLE_CREATING;
+    if still_creating {
+        if platform::read_u32(G_MAIN_LOOP_PHASE) == PHASE_CREATE {
+            object.set_create_request(true);
         } else {
-            platform::call2(FN_SB_LIST_APPEND, SB_LIST_2 as u32, (this + 0x24) as u32);
+            platform::call2(
+                LINE_ADD_LAST,
+                CREATE_LIST as u32,
+                object.manager().execute_node().addr(),
+            );
         }
     }
 }
 
-/// Finds the first bank in `this`'s list whose `+0x0A` byte is zero.
-///
-/// The scan starts at `this + 0x14` and stops at the end marker returned by
-/// [`FN_SB_LIST_END`] on `this + 0x10`; each node's payload is read from
-/// `node + 0x10`.
+/// `fBase_c::getChildProcessCreateState`: the first descendant that is still
+/// being created.
 ///
 /// # Original
-/// - Ghidra: `FUN_801629b0` at `0x801629B0` (112 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/801629b0_FUN_801629b0.c`
-/// - observed: `iVar1 = FUN_80161700(param_1 + 0x10); for (iVar2 = *(param_1 +
-///   0x14); (iVar2 != 0 && (iVar2 != iVar1)); iVar2 = FUN_801616c0(iVar2)) {
-///   if (*(char *)(*(int *)(iVar2 + 0x10) + 10) == 0) return *(iVar2 + 0x10); }`
+/// - `0x801629B0`, 112 bytes.
 ///
 /// # Arguments
-/// - `this`: bank object whose list starts at `+0x14`.
+/// - `this`: the object.
 ///
 /// # Returns
-/// The first payload with `+0x0A == 0`, or 0.
+/// That `fBase_c *`, or 0.
+///
+/// # Side effects
+/// None.
 ///
 /// # Safety
-/// `this` must be a live bank object and every list node must be readable.
+/// `this` must be a live `fBase_c`.
 ///
 /// # Confidence
-/// medium - the loop and both field offsets are literal; the receiver is a
-/// hidden `this` that Ghidra drops at the call sites.
+/// high - loop from the listing.
 pub unsafe fn fn_801629b0(this: usize) -> u32 {
-    let end = platform::call1(FN_SB_LIST_END, (this + 0x10) as u32);
-    let mut node = platform::read_u32(this + 0x14);
+    let connect = FBase::at(this).manager().connect_node();
+    let end = platform::call1(TREE_NEXT_NOT_CHILD, connect.addr());
+    let mut node = connect.child();
     while node != 0 && node != end {
-        let payload = platform::read_u32(node as usize + 0x10) as usize;
-        if platform::read_u8(payload + 0x0A) == 0 {
-            return payload as u32;
+        let child = platform::read_u32(node as usize + CONNECT_OWNER) as usize;
+        if FBase::at(child).lifecycle_state() == LIFECYCLE_CREATING {
+            return child as u32;
         }
-        node = platform::call1(FN_SB_LIST_NEXT, node);
+        node = platform::call1(TREE_NEXT, node);
     }
     0
 }
 
-/// Stashes the four bank-construction arguments in the small-data area.
-///
-/// `fn_80162a70` calls this before and after the factory callback so the
-/// callback can read the pending id and its two words plus a flag byte from
-/// fixed SDA slots. The trailing call uses `(0, 0, 0, 0)` to clear the stash.
+/// `fBase_c::setTmpCtData`: hands the next constructor its profile name,
+/// parent, parameters and group type.
 ///
 /// # Original
-/// - Ghidra: `FUN_80162a50` at `0x80162A50` (20 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/80162a50_FUN_80162a50.c`
-/// - observed: `*(r13 - 0x52e4) = param_3; *(r13 - 0x52e8) = param_1;
-///   *(r13 - 0x52e0) = param_4; *(r13 - 0x52dc) = param_2;`
+/// - `0x80162A50`, 20 bytes.
 ///
 /// # Arguments
-/// - `id`: `u16` bank id.
-/// - `arg_b`: second word (pointer or count at the call sites).
-/// - `arg_c`: third word.
-/// - `flag`: flag byte.
+/// - `profile_name`: profile name id.
+/// - `parent_node`: `fTrNdBa_c *` of the parent, or 0.
+/// - `params`: the object's parameter word.
+/// - `group_type`: the object's group type.
 ///
 /// # Side effects
-/// Writes the four SDA slots above.
-///
-/// # Confidence
-/// high - four stores with literal offsets.
-pub unsafe fn fn_80162a50(id: u16, arg_b: u32, arg_c: u32, flag: u8) {
-    platform::write_u32(G_SB_ARG_C, arg_c);
-    platform::write_u16(G_SB_ARG_ID, id);
-    platform::write_u8(G_SB_ARG_FLAG, flag);
-    platform::write_u32(G_SB_ARG_B, arg_b);
-}
-
-/// Inserts a node into a bank list, keeping the `u16` key at `+0x0C` ascending.
-///
-/// An empty list takes the node through the tail-append helper; otherwise the
-/// node goes before the first entry with a greater key, or after the last entry
-/// with a key less than or equal to it.
-///
-/// # Original
-/// - Ghidra: `FUN_80162b40` at `0x80162B40` (92 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/80162b40_FUN_80162b40.c`
-/// - observed: `iVar2 = *param_1; if (param_2 == 0) return 0; if (iVar2 == 0)
-///   { uVar1 = FUN_80160fe0(); return uVar1; } if (*(ushort *)(param_2 + 0xc) <
-///   *(ushort *)(iVar2 + 0xc)) { uVar1 = FUN_80160f10(param_1,param_2,0);
-///   return uVar1; } do { iVar2 = *(iVar2 + 4); if (iVar2 == 0) break; }
-///   while (*(ushort *)(iVar2 + 0xc) <= *(ushort *)(param_2 + 0xc));
-///   uVar1 = FUN_80160f10(); return uVar1;`
-///
-/// # Arguments
-/// - `list`: list header (head at `+0x00`).
-/// - `node`: node to insert (key at `+0x0C`).
-///
-/// # Returns
-/// 1 when inserted, 0 for a null node.
-///
-/// # Side effects
-/// Relinks the list.
+/// Four small-data writes.
 ///
 /// # Safety
-/// `list` must be a live header and `node` must not already be linked.
+/// None.
 ///
 /// # Confidence
-/// medium - the ordering test and both helper calls are literal; Ghidra drops
-/// the arguments of the two helpers on the branch edges, and the predecessor
-/// (`iVar2`) is the inferred third argument of the final insert.
+/// high - four stores.
+pub unsafe fn fn_80162a50(profile_name: u16, parent_node: u32, params: u32, group_type: u8) {
+    platform::write_u32(G_TMP_PARAMS, params);
+    platform::write_u16(G_TMP_PROFILE_NAME, profile_name);
+    platform::write_u8(G_TMP_GROUP_TYPE, group_type);
+    platform::write_u32(G_TMP_PARENT_NODE, parent_node);
+}
+
+/// `fLiMgBaFuPr_c::insertLineNodePriority`: inserts `node` into `list` in
+/// ascending `order`, after any nodes with the same value.
+///
+/// # Original
+/// - `0x80162B40`, 112 bytes.
+///
+/// # Arguments
+/// - `list`: `cLineMg_c` header.
+/// - `node`: `fLiNdBaPr_c`, or 0.
+///
+/// # Returns
+/// The result of the insert call, or 0 for a null `node`.
+///
+/// # Side effects
+/// Links the node.
+///
+/// # Safety
+/// `list` must be a live list of `fLiNdBaPr_c`.
+///
+/// # Confidence
+/// high - compares and calls from the listing.
 pub unsafe fn fn_80162b40(list: usize, node: usize) -> u32 {
-    let mut cursor = platform::read_u32(list) as usize;
+    let mut cursor = CLineMg::at(list).head() as usize;
     if node == 0 {
         return 0;
     }
     if cursor == 0 {
-        return platform::call2(FN_SB_LIST_APPEND, list as u32, node as u32);
+        return platform::call2(LINE_ADD_LAST, list as u32, node as u32);
     }
-    if platform::read_u16(node + 0x0C) < platform::read_u16(cursor + 0x0C) {
-        return platform::call3(FN_SB_LIST_INSERT, list as u32, node as u32, 0);
+    if FLiNdBaPr::at(node).order() < FLiNdBaPr::at(cursor).order() {
+        return platform::call3(LINE_INSERT, list as u32, node as u32, 0);
     }
     loop {
-        let next = platform::read_u32(cursor + 4) as usize;
+        let next = FLiNdBaPr::at(cursor).next() as usize;
         if next == 0 {
             break;
         }
-        if platform::read_u16(node + 0x0C) < platform::read_u16(next + 0x0C) {
+        if FLiNdBaPr::at(node).order() < FLiNdBaPr::at(next).order() {
             break;
         }
         cursor = next;
     }
-    platform::call3(FN_SB_LIST_INSERT, list as u32, node as u32, cursor as u32)
+    platform::call3(LINE_INSERT, list as u32, node as u32, cursor as u32)
 }
 
-/// Frees every payload of one hash-bucket list.
+/// `fLiMgBaFu_c::lineListProc`: calls the list's member function on the object
+/// of every node.
 ///
-/// The critical section is entered on `list + 8`, then each node's `+0x08`
-/// word is released and the list is walked through `node + 0x04`.
+/// The header is a `cLineMg_c` followed at `+8` by a pointer to member
+/// (`fBase_c` pack function); nothing runs while it is null.
 ///
 /// # Original
-/// - Ghidra: `FUN_80162bb0` at `0x80162BB0` (116 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/80162bb0_FUN_80162bb0.c`
-/// - observed: `iVar1 = FUN_802dcb90(param_1 + 2); if (iVar1 != 0) { iVar1 =
-///   *param_1; while (iVar1 != 0) { iVar2 = *(iVar1 + 4);
-///   FUN_802dcbfc(*(iVar1 + 8)); iVar1 = iVar2; } } return 1;`
+/// - `0x80162BB0`, 128 bytes; `__ptmf_test` `0x802DCB90`, `__ptmf_scall`
+///   `0x802DCBFC`.
 ///
 /// # Arguments
-/// - `list`: bucket header (head at `+0x00`, lock word at `+0x08`).
+/// - `list`: the list header.
 ///
 /// # Returns
-/// `1`.
+/// 1.
 ///
 /// # Side effects
-/// Frees each node payload and leaves the nodes themselves linked.
+/// Whatever the member function does; the next node is read before each call.
 ///
 /// # Safety
-/// Every payload word must be a live allocation from the matching heap.
+/// Every node's owner must accept the member function.
 ///
 /// # Confidence
-/// high - the enter guard, the walk and the free are literal.
+/// high - loop and dispatch from the listing.
 pub unsafe fn fn_80162bb0(list: usize) -> u32 {
-    if platform::call1(FN_CRITICAL_ENTER, (list + 8) as u32) != 0 {
-        let mut node = platform::read_u32(list);
+    let method = list + LINE_LIST_METHOD;
+    if platform::call1(PTMF_TEST, method as u32) != 0 {
+        let mut node = CLineMg::at(list).head() as usize;
         while node != 0 {
-            let next = platform::read_u32(node as usize + 4);
-            interface_call_desc(Descriptor::new(list + 8), platform::read_u32(node as usize + 8));
-            node = next;
+            let link = FLiNdBa::at(node);
+            let next = link.next();
+            interface_call_desc(Descriptor::new(method), link.owner());
+            node = next as usize;
         }
     }
     1
 }
 
-/// Finds a hash-bucket node whose descriptor's first word equals `key`.
+/// `fLiMgBa_c::searchNodeByID`: the node in one hash bucket whose object has
+/// id `id`.
 ///
 /// # Original
-/// - Ghidra: `FUN_80162c30` at `0x80162C30` (44 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/80162c30_FUN_80162c30.c`
-/// - observed: `iVar1 = *param_1; while( true ) { if (iVar1 == 0) return 0;
-///   if (**(int **)(iVar1 + 8) == param_2) break; iVar1 = *(iVar1 + 4); }
-///   return iVar1;`
+/// - `0x80162C30`, 48 bytes.
 ///
 /// # Arguments
-/// - `bucket`: bucket header (head at `+0x00`).
-/// - `key`: word compared against `*(*(node + 8))`.
+/// - `bucket`: `cLineMg_c` header of `fLiNdBa_c` nodes.
+/// - `id`: `fBase_c` id.
 ///
 /// # Returns
-/// The matching node, or 0.
+/// The node, or 0.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// The bucket must hold live nodes.
 ///
 /// # Confidence
-/// high - the loop, the double indirection and both offsets are literal.
-pub unsafe fn fn_80162c30(bucket: usize, key: u32) -> u32 {
-    let mut node = platform::read_u32(bucket);
+/// high - the loop is in the listing.
+pub unsafe fn fn_80162c30(bucket: usize, id: u32) -> u32 {
+    let mut node = CLineMg::at(bucket).head();
     while node != 0 {
-        let descriptor = platform::read_u32(node as usize + 0x08) as usize;
-        if platform::read_u32(descriptor) == key {
+        let link = FLiNdBa::at(node as usize);
+        if FBase::at(link.owner() as usize).id() == id {
             return node;
         }
-        node = platform::read_u32(node as usize + 0x04);
+        node = link.next();
     }
     0
 }
 
-/// Unlinks a bank object from its list and clears the owner pointer.
+/// `fLiNdBaLink_c::clearData`: takes a link node off its owner's list at
+/// `+0x54` and forgets the owner.
 ///
 /// # Original
-/// - Ghidra: `FUN_80162ca0` at `0x80162CA0` (72 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/80162ca0_FUN_80162ca0.c`
-/// - observed: `if (*(int *)(param_1 + 8) != 0) {
-///   FUN_80160f60(*(int *)(param_1 + 8) + 0x54,param_1);
-///   *(undefined4 *)(param_1 + 8) = 0; }`
+/// - `0x80162CA0`, 64 bytes.
 ///
 /// # Arguments
-/// - `this`: bank object holding its list node pointer at `+0x08`.
+/// - `this`: the link node.
 ///
 /// # Side effects
-/// Unlinks the node at `owner + 0x54` and zeroes `+0x08`.
+/// `cLineMg_c::removeLineNode` and a write of `+8`.
 ///
 /// # Safety
-/// A non-null owner must be a live list and `this` must be its member node.
+/// A non-zero owner must be a live `fBase_c`.
 ///
 /// # Confidence
-/// high - guard, unlink and clear are literal.
+/// high - guard, call and store.
 pub unsafe fn fn_80162ca0(this: usize) {
-    let owner = platform::read_u32(this + 0x08);
+    let link = FLiNdBa::at(this);
+    let owner = link.owner();
     if owner != 0 {
-        platform::call2(FN_SB_LIST_UNLINK, owner + 0x54, this as u32);
-        platform::write_u32(this + 0x08, 0);
+        platform::call2(LINE_REMOVE, owner + FBASE_LINK_LIST as u32, this as u32);
+        link.set_owner(0);
     }
 }
 
-/// Returns the low three bits of the word behind `this + 0x3C`.
+/// `fManager_c::getSearchTableNum`: which of the eight id hash buckets this
+/// object is in.
 ///
 /// # Original
-/// - Ghidra: `FUN_80162cf0` at `0x80162CF0` (16 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/80162cf0_FUN_80162cf0.c`
-/// - observed: `return **(uint **)(param_1 + 0x3c) & 7;`
-///
-/// # Returns
-/// A value in `0..=7`.
-///
-/// # Confidence
-/// high - one double indirection and a literal mask.
-pub unsafe fn fn_80162cf0(this: usize) -> u32 {
-    platform::read_u32(platform::read_u32(this + 0x3C) as usize) & 7
-}
-
-/// Looks a bank id up in the eight-bucket hash table.
-///
-/// The bucket is `(id & 7) * 8` bytes into [`SB_HASH_BUCKETS`]; a hit returns
-/// the node's `+0x08` descriptor payload word.
-///
-/// # Original
-/// - Ghidra: `FUN_80162d00` at `0x80162D00` (72 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/80162d00_FUN_80162d00.c`
-/// - observed: `iVar1 = FUN_80162c30(&DAT_80377a70 + (param_1 & 7) * 8,param_1);
-///   if (iVar1 == 0) uVar2 = 0; else uVar2 = *(undefined4 *)(iVar1 + 8);`
+/// - `0x80162CF0`, 16 bytes.
 ///
 /// # Arguments
-/// - `id`: bank id; the low three bits select the bucket.
+/// - `this`: the `fManager_c` of an `fBase_c`.
 ///
 /// # Returns
-/// The descriptor word, or 0.
+/// The object's id modulo 8.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// `this` must be a constructed manager.
 ///
 /// # Confidence
-/// medium - the bucket selection and payload read are literal; the `* 8`
-/// pointer scale is Ghidra's `undefined4` arithmetic, i.e. `0x20` bytes.
+/// high - three loads and a mask.
+pub unsafe fn fn_80162cf0(this: usize) -> u32 {
+    let owner = FManager::at(this).search_node().owner();
+    FBase::at(owner as usize).id() & (SEARCH_BUCKETS - 1)
+}
+
+/// `fManager_c::searchBaseByID`: the object with id `id`.
+///
+/// # Original
+/// - `0x80162D00`, 76 bytes.
+///
+/// # Arguments
+/// - `id`: `fBase_c` id.
+///
+/// # Returns
+/// The `fBase_c *`, or 0.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// The hash table must be initialised.
+///
+/// # Confidence
+/// high - bucket arithmetic and call from the listing.
 pub unsafe fn fn_80162d00(id: u32) -> u32 {
-    let bucket = SB_HASH_BUCKETS + (id & 7) as usize * 8;
+    let bucket = SEARCH_TABLE + (id & (SEARCH_BUCKETS - 1)) as usize * CLineMg::SIZE;
     let node = fn_80162c30(bucket, id);
     if node == 0 {
         0
     } else {
-        platform::read_u32(node as usize + 0x08)
+        FLiNdBa::at(node as usize).owner()
     }
 }
 
-/// Looks a `u16` key up in [`SB_LIST_1`] and returns the node payload.
-///
-/// A non-null `node` starts the search after that node instead of at the head.
+/// `fManager_c::searchBaseByProfName`: the next object with this profile name
+/// in tree order.
 ///
 /// # Original
-/// - Ghidra: `FUN_80162d50` at `0x80162D50` (84 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/80162d50_FUN_80162d50.c`
-/// - observed: `if (param_2 == 0) param_2 = 0; else param_2 = param_2 + 0x10;
-///   iVar1 = FUN_80163090(&DAT_80377a10,param_1,param_2); if (iVar1 == 0)
-///   uVar2 = 0; else uVar2 = *(undefined4 *)(iVar1 + 0x10);`
+/// - `0x80162D50`, 96 bytes.
 ///
 /// # Arguments
-/// - `key`: `u16` key.
-/// - `node`: optional start node.
+/// - `profile_name`: profile name id.
+/// - `previous`: `fBase_c *` to continue after, or 0 to start at the root.
 ///
 /// # Returns
-/// The payload word, or 0.
-///
-/// # Confidence
-/// high - both paths, the helper call and the payload read are literal.
-pub unsafe fn fn_80162d50(key: u32, node: u32) -> u32 {
-    let start = if node == 0 { 0 } else { node + 0x10 };
-    let found = platform::in_frame(0x8016_3090, || fn_80163090(SB_LIST_1, key, start));
-    if found == 0 {
-        0
-    } else {
-        platform::read_u32(found as usize + 0x10)
-    }
-}
-
-/// Looks a `u8` sub-key up in [`SB_LIST_1`] and returns the node payload.
-///
-/// # Original
-/// - Ghidra: `FUN_80162db0` at `0x80162DB0` (84 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/80162db0_FUN_80162db0.c`
-/// - observed: `if (param_2 == 0) param_2 = 0; else param_2 = param_2 + 0x10;
-///   iVar1 = FUN_80163100(&DAT_80377a10,param_1,param_2); if (iVar1 == 0)
-///   uVar2 = 0; else uVar2 = *(undefined4 *)(iVar1 + 0x10);`
-///
-/// # Arguments
-/// - `key`: `u8` sub-key.
-/// - `node`: optional start node.
-///
-/// # Returns
-/// The payload word, or 0.
-///
-/// # Confidence
-/// high - mirror of [`fn_80162d50`] with the byte-key search.
-pub unsafe fn fn_80162db0(key: u32, node: u32) -> u32 {
-    let start = if node == 0 { 0 } else { node + 0x10 };
-    let found = platform::in_frame(0x8016_3100, || fn_80163100(SB_LIST_1, key, start));
-    if found == 0 {
-        0
-    } else {
-        platform::read_u32(found as usize + 0x10)
-    }
-}
-
-/// Frees the payloads of all five bank lists according to the teardown mask.
-///
-/// A clear bit in [`G_SB_TEARDOWN_FLAGS`] means the group is still live, so its
-/// list is freed while [`G_SB_CURRENT_GROUP`] is set to that group's id. The
-/// last group uses [`fn_80163000`]; the other four use [`fn_80162bb0`]. The
-/// group id is cleared to 0 at the end.
-///
-/// # Original
-/// - Ghidra: `FUN_80162e10` at `0x80162E10` (192 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/80162e10_FUN_80162e10.c`
-/// - observed: `if ((flags & 8) == 0) { r13 - 0x6228 = 4;
-///   FUN_80162bb0(&DAT_80377a5c); } if ((flags & 2) == 0) { ... = 2;
-///   FUN_80162bb0(&DAT_80377a20); } if ((flags & 4) == 0) { ... = 3;
-///   FUN_80162bb0(&DAT_80377a34); } if ((flags & 0x10) == 0) { ... = 5;
-///   FUN_80162bb0(&DAT_80377a48); } if ((flags & 1) == 0) { ... = 1;
-///   FUN_80163000(&DAT_80377a10); } r13 - 0x6228 = 0;`
+/// The `fBase_c *`, or 0.
 ///
 /// # Side effects
-/// Releases the selected lists and rewrites [`G_SB_CURRENT_GROUP`].
+/// None.
+///
+/// # Safety
+/// `previous` must be 0 or a live `fBase_c`.
 ///
 /// # Confidence
-/// high - five independent bit tests and their literal list addresses.
+/// high - call and load from the listing.
+pub unsafe fn fn_80162d50(profile_name: u32, previous: u32) -> u32 {
+    let start = if previous == 0 {
+        0
+    } else {
+        previous + FBASE_MANAGER as u32
+    };
+    let found = platform::in_frame(0x8016_3090, || {
+        fn_80163090(CONNECT_TREE, profile_name, start)
+    });
+    if found == 0 {
+        0
+    } else {
+        platform::read_u32(found as usize + CONNECT_OWNER)
+    }
+}
+
+/// `fManager_c::searchBaseByGroupType`: the next object of this group type in
+/// tree order.
+///
+/// # Original
+/// - `0x80162DB0`, 96 bytes.
+///
+/// # Arguments
+/// - `group_type`: `fBase_c` group type.
+/// - `previous`: `fBase_c *` to continue after, or 0.
+///
+/// # Returns
+/// The `fBase_c *`, or 0.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// As [`fn_80162d50`].
+///
+/// # Confidence
+/// high - call and load from the listing.
+pub unsafe fn fn_80162db0(group_type: u32, previous: u32) -> u32 {
+    let start = if previous == 0 {
+        0
+    } else {
+        previous + FBASE_MANAGER as u32
+    };
+    let found = platform::in_frame(0x8016_3100, || {
+        fn_80163100(CONNECT_TREE, group_type, start)
+    });
+    if found == 0 {
+        0
+    } else {
+        platform::read_u32(found as usize + CONNECT_OWNER)
+    }
+}
+
+/// `fManager_c::mainLoop`: one frame of the process system. Runs the delete,
+/// create, execute, draw and connect passes, each over its own list, and
+/// records which one is running.
+///
+/// A set bit in the skip mask (`r13 - 0x52D0`) leaves a pass out.
+///
+/// # Original
+/// - `0x80162E10`, 184 bytes.
+///
+/// # Side effects
+/// Everything the game's objects do in a frame.
+///
+/// # Safety
+/// The five lists must be initialised.
+///
+/// # Confidence
+/// high - masks, phases and calls from the listing.
 pub unsafe fn fn_80162e10() {
-    let flags = platform::read_u32(G_SB_TEARDOWN_FLAGS);
-    if flags & 0x08 == 0 {
-        platform::write_u32(G_SB_CURRENT_GROUP, 4);
-        platform::in_frame(0x8016_2BB0, || fn_80162bb0(SB_LIST_5));
+    let skip = platform::read_u32(G_MAIN_LOOP_SKIP);
+    if skip & SKIP_DELETE == 0 {
+        platform::write_u32(G_MAIN_LOOP_PHASE, PHASE_DELETE);
+        platform::in_frame(0x8016_2BB0, || fn_80162bb0(DELETE_LIST));
     }
-    if flags & 0x02 == 0 {
-        platform::write_u32(G_SB_CURRENT_GROUP, 2);
-        platform::in_frame(0x8016_2BB0, || fn_80162bb0(SB_LIST_2));
+    if skip & SKIP_CREATE == 0 {
+        platform::write_u32(G_MAIN_LOOP_PHASE, PHASE_CREATE);
+        platform::in_frame(0x8016_2BB0, || fn_80162bb0(CREATE_LIST));
     }
-    if flags & 0x04 == 0 {
-        platform::write_u32(G_SB_CURRENT_GROUP, 3);
-        platform::in_frame(0x8016_2BB0, || fn_80162bb0(SB_LIST_3));
+    if skip & SKIP_EXECUTE == 0 {
+        platform::write_u32(G_MAIN_LOOP_PHASE, PHASE_EXECUTE);
+        platform::in_frame(0x8016_2BB0, || fn_80162bb0(EXECUTE_LIST));
     }
-    if flags & 0x10 == 0 {
-        platform::write_u32(G_SB_CURRENT_GROUP, 5);
-        platform::in_frame(0x8016_2BB0, || fn_80162bb0(SB_LIST_4));
+    if skip & SKIP_DRAW == 0 {
+        platform::write_u32(G_MAIN_LOOP_PHASE, PHASE_DRAW);
+        platform::in_frame(0x8016_2BB0, || fn_80162bb0(DRAW_LIST));
     }
-    if flags & 0x01 == 0 {
-        platform::write_u32(G_SB_CURRENT_GROUP, 1);
-        platform::in_frame(0x8016_3000, || fn_80163000(SB_LIST_1));
+    if skip & SKIP_CONNECT == 0 {
+        platform::write_u32(G_MAIN_LOOP_PHASE, PHASE_CONNECT);
+        platform::in_frame(0x8016_3000, || fn_80163000(CONNECT_TREE));
     }
-    platform::write_u32(G_SB_CURRENT_GROUP, 0);
+    platform::write_u32(G_MAIN_LOOP_PHASE, PHASE_NONE);
 }
 
 /// Resets the five bank lists and the hash table.
@@ -6461,117 +6245,119 @@ pub unsafe fn fn_80162ed0() {
     );
 }
 
-/// Releases the payloads of a bank list.
+/// `fTrMgBaFu_c::treeListProc`: calls the tree's member function on every
+/// object, parents before children.
 ///
-/// The critical section is entered on `list + 4`; the list is then walked with
-/// [`FN_SB_LIST_NEXT`] and each node's `+0x10` payload is freed.
+/// The header is the root word followed at `+4` by the pointer to member.
 ///
 /// # Original
-/// - Ghidra: `FUN_80163000` at `0x80163000` (132 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/80163000_FUN_80163000.c`
-/// - observed: `iVar1 = FUN_802dcb90(param_1 + 1); if (iVar1 != 0) { iVar1 =
-///   *param_1; while (iVar1 != 0) { iVar2 = FUN_801616c0(iVar1);
-///   FUN_802dcbfc(*(iVar1 + 0x10)); iVar1 = iVar2; } } return 1;`
+/// - `0x80163000`, 140 bytes.
 ///
 /// # Arguments
-/// - `list`: bank list header (head at `+0x00`, lock word at `+0x04`).
+/// - `list`: the tree header.
 ///
 /// # Returns
-/// `1`.
+/// 1.
 ///
 /// # Side effects
-/// Frees every node payload.
+/// Whatever the member function does; the next node is read before each call.
 ///
 /// # Safety
-/// Every payload word must be a live allocation.
+/// Every node's owner must accept the member function.
 ///
 /// # Confidence
-/// high - the enter guard, the walk and the free are literal.
+/// high - loop and dispatch from the listing.
 pub unsafe fn fn_80163000(list: usize) -> u32 {
-    if platform::call1(FN_CRITICAL_ENTER, (list + 4) as u32) != 0 {
+    let method = list + TREE_LIST_METHOD;
+    if platform::call1(PTMF_TEST, method as u32) != 0 {
         let mut node = platform::read_u32(list);
         while node != 0 {
-            let next = platform::call1(FN_SB_LIST_NEXT, node);
-            interface_call_desc(Descriptor::new(list + 4), platform::read_u32(node as usize + 0x10));
+            let next = platform::call1(TREE_NEXT, node);
+            interface_call_desc(
+                Descriptor::new(method),
+                platform::read_u32(node as usize + CONNECT_OWNER),
+            );
             node = next;
         }
     }
     1
 }
 
-/// Finds a bank node by the `u16` key at `payload + 0x08`.
+/// `fTrMgBa_c::searchNodeByProfName`: depth-first search by profile name.
 ///
 /// # Original
-/// - Ghidra: `FUN_80163090` at `0x80163090` (104 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/80163090_FUN_80163090.c`
-/// - observed: `if (param_3 == 0) iVar1 = *param_1; else iVar1 =
-///   FUN_801616c0(param_3); while( true ) { if (iVar1 == 0) return 0;
-///   if (*(ushort *)(*(int *)(iVar1 + 0x10) + 8) == param_2) break;
-///   iVar1 = FUN_801616c0(); } return iVar1;`
+/// - `0x80163090`, 108 bytes.
 ///
 /// # Arguments
-/// - `list`: list header.
-/// - `key`: `u16` key to match.
-/// - `start`: node to start after, or 0 for the head.
+/// - `tree`: the tree header.
+/// - `profile_name`: value to match (whole-word compare with the
+///   zero-extended field).
+/// - `start`: `fTrNdBa_c` to continue after, or 0 to start at the root.
 ///
 /// # Returns
 /// The matching node, or 0.
 ///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// `start` must be 0 or a node of the tree.
+///
 /// # Confidence
-/// high - the start selection, the key compare and the walk are literal.
-pub unsafe fn fn_80163090(list: usize, key: u32, start: u32) -> u32 {
+/// high - loop from the listing.
+pub unsafe fn fn_80163090(tree: usize, profile_name: u32, start: u32) -> u32 {
     let mut node = if start == 0 {
-        platform::read_u32(list)
+        platform::read_u32(tree)
     } else {
-        platform::call1(FN_SB_LIST_NEXT, start)
+        platform::call1(TREE_NEXT, start)
     };
     loop {
         if node == 0 {
             return 0;
         }
-        let payload = platform::read_u32(node as usize + 0x10) as usize;
-        if platform::read_u16(payload + 0x08) == key as u16 {
+        let owner = FBase::at(platform::read_u32(node as usize + CONNECT_OWNER) as usize);
+        if owner.profile_name() as u32 == profile_name {
             return node;
         }
-        node = platform::call1(FN_SB_LIST_NEXT, node);
+        node = platform::call1(TREE_NEXT, node);
     }
 }
 
-/// Finds a bank node by the `u8` sub-key at `payload + 0x0E`.
+/// `fTrMgBa_c::searchNodeByGroupType`: depth-first search by group type.
 ///
 /// # Original
-/// - Ghidra: `FUN_80163100` at `0x80163100` (104 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/80163100_FUN_80163100.c`
-/// - observed: `if (param_3 == 0) iVar1 = *param_1; else iVar1 =
-///   FUN_801616c0(param_3); while( true ) { if (iVar1 == 0) return 0;
-///   if (*(byte *)(*(int *)(iVar1 + 0x10) + 0xe) == param_2) break;
-///   iVar1 = FUN_801616c0(); } return iVar1;`
+/// - `0x80163100`, 108 bytes.
 ///
 /// # Arguments
-/// - `list`: list header.
-/// - `key`: `u8` sub-key to match.
-/// - `start`: node to start after, or 0 for the head.
+/// - `tree`, `start`: as [`fn_80163090`].
+/// - `group_type`: value to match (whole-word compare).
 ///
 /// # Returns
 /// The matching node, or 0.
 ///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// As [`fn_80163090`].
+///
 /// # Confidence
-/// high - mirror of [`fn_80163090`] with the byte key.
-pub unsafe fn fn_80163100(list: usize, key: u32, start: u32) -> u32 {
+/// high - loop from the listing.
+pub unsafe fn fn_80163100(tree: usize, group_type: u32, start: u32) -> u32 {
     let mut node = if start == 0 {
-        platform::read_u32(list)
+        platform::read_u32(tree)
     } else {
-        platform::call1(FN_SB_LIST_NEXT, start)
+        platform::call1(TREE_NEXT, start)
     };
     loop {
         if node == 0 {
             return 0;
         }
-        let payload = platform::read_u32(node as usize + 0x10) as usize;
-        if platform::read_u8(payload + 0x0E) == key as u8 {
+        let owner = FBase::at(platform::read_u32(node as usize + CONNECT_OWNER) as usize);
+        if owner.group_type() as u32 == group_type {
             return node;
         }
-        node = platform::call1(FN_SB_LIST_NEXT, node);
+        node = platform::call1(TREE_NEXT, node);
     }
 }
 
@@ -6726,7 +6512,8 @@ const ELEMENT_OBJECT: usize = 0x04;
 /// # Confidence
 /// high - the null guard, the object field and both call arguments are literal.
 pub unsafe fn fn_80168060(element: usize) -> u32 {
-    let object = platform::read_u32(element + ELEMENT_OBJECT);
+    let element_banm = M3dBanm::at(element);
+    let object = element_banm.anm_obj();
     if object == 0 {
         return 0;
     }
@@ -6752,10 +6539,11 @@ pub unsafe fn fn_80168060(element: usize) -> u32 {
 /// # Confidence
 /// medium - the slot and the receiver load are literal; Ghidra does not print
 /// the arguments of the virtual call.
-pub unsafe fn fn_80168080(element: usize) {
-    let object = platform::read_u32(element + ELEMENT_OBJECT) as usize;
+pub unsafe fn fn_80168080(element: usize) -> f32 {
+    let element_banm = M3dBanm::at(element);
+    let object = element_banm.anm_obj() as usize;
     let vtable = platform::read_u32(object) as usize;
-    platform::call1(platform::read_u32(vtable + 0x20) as usize, object as u32);
+    w97_call_u32_f32(platform::read_u32(vtable + 0x20) as usize, object as u32)
 }
 
 /// Dispatches the element object's vtable slot `+0x1C`.
@@ -6777,10 +6565,12 @@ pub unsafe fn fn_80168080(element: usize) {
 /// # Confidence
 /// medium - the slot and the receiver load are literal; the virtual call's
 /// argument registers are not recovered.
-pub unsafe fn fn_801680a0(element: usize) {
-    let object = platform::read_u32(element + ELEMENT_OBJECT) as usize;
+pub unsafe fn fn_801680a0(element: usize, frame: f32) {
+    let element_banm = M3dBanm::at(element);
+    let object = element_banm.anm_obj() as usize;
     let vtable = platform::read_u32(object) as usize;
-    platform::call1(platform::read_u32(vtable + 0x1C) as usize, object as u32);
+    let set = crate::platform::guest_fn!(platform::read_u32(vtable + 0x1C), fn(u32, f32));
+    set(object as u32, frame);
 }
 
 /// Dispatches the element object's vtable slot `+0x2C`.
@@ -6802,10 +6592,11 @@ pub unsafe fn fn_801680a0(element: usize) {
 /// # Confidence
 /// medium - the slot and the receiver load are literal; the virtual call's
 /// argument registers are not recovered.
-pub unsafe fn fn_801680c0(element: usize) {
-    let object = platform::read_u32(element + ELEMENT_OBJECT) as usize;
+pub unsafe fn fn_801680c0(element: usize) -> f32 {
+    let element_banm = M3dBanm::at(element);
+    let object = element_banm.anm_obj() as usize;
     let vtable = platform::read_u32(object) as usize;
-    platform::call1(platform::read_u32(vtable + 0x2C) as usize, object as u32);
+    w97_call_u32_f32(platform::read_u32(vtable + 0x2C) as usize, object as u32)
 }
 
 /// Dispatches the element object's vtable slot `+0x28`.
@@ -6827,10 +6618,12 @@ pub unsafe fn fn_801680c0(element: usize) {
 /// # Confidence
 /// medium - the slot and the receiver load are literal; the virtual call's
 /// argument registers are not recovered.
-pub unsafe fn fn_801680e0(element: usize) {
-    let object = platform::read_u32(element + ELEMENT_OBJECT) as usize;
+pub unsafe fn fn_801680e0(element: usize, rate: f32) {
+    let element_banm = M3dBanm::at(element);
+    let object = element_banm.anm_obj() as usize;
     let vtable = platform::read_u32(object) as usize;
-    platform::call1(platform::read_u32(vtable + 0x28) as usize, object as u32);
+    let set = crate::platform::guest_fn!(platform::read_u32(vtable + 0x28), fn(u32, f32));
+    set(object as u32, rate);
 }
 
 // ===========================================================================
@@ -6943,9 +6736,10 @@ const ELEMENT_STRIDE: usize = 0x38;
 /// medium - the guard, offset and slot are literal; Ghidra prints the virtual
 /// call with no argument list, so the receiver is inferred as `this`.
 pub unsafe fn fn_80160020(this: usize) -> u32 {
-    if platform::read_u16(this) == 0 {
+    let dynamic_module_control_base = DynamicModuleControlBase::at(this);
+    if dynamic_module_control_base.unk_0() == 0 {
         // observed: `lwz r12,0xc(r3)`: the vtable is the `+0x0C` word itself.
-        let vtable = platform::read_u32(this + 0x0C) as usize;
+        let vtable = dynamic_module_control_base.unk_c() as usize;
         return platform::call1(platform::read_u32(vtable + 0x20) as usize, this as u32);
     }
     1
@@ -6979,19 +6773,20 @@ pub unsafe fn fn_80160020(this: usize) -> u32 {
 /// # Confidence
 /// high - every store and the vtable address are literal in the export.
 pub unsafe fn fn_80160080(this: usize, owner: u32, value: u32) -> usize {
+    let dynamic_module_control = DynamicModuleControl::at(this);
     platform::call1(FN_HANDLE_BASE_CTOR, this as u32);
-    platform::write_u32(this + 0x0C, HANDLE_VTABLE as u32);
-    platform::write_u32(this + 0x14, 0);
-    platform::write_u32(this + 0x18, 0);
-    platform::write_u32(this + 0x1C, 0);
-    platform::write_u32(this + 0x20, owner);
-    platform::write_u8(this + 0x24, 0);
-    platform::write_u8(this + 0x25, 0);
-    platform::write_u16(this + 0x26, 0);
-    platform::write_u32(this + 0x28, 0);
-    platform::write_u32(this + 0x2C, 0);
-    platform::write_u32(this + 0x30, value);
-    platform::write_u32(this + 0x34, 0);
+    dynamic_module_control.set_unk_c(HANDLE_VTABLE as u32);
+    dynamic_module_control.set_unk_14(0);
+    dynamic_module_control.set_unk_18(0);
+    dynamic_module_control.set_unk_1c(0);
+    dynamic_module_control.set_unk_20(owner);
+    dynamic_module_control.set_unk_24(0);
+    dynamic_module_control.set_unk_25(0);
+    dynamic_module_control.set_unk_26(0);
+    dynamic_module_control.set_unk_28(0);
+    dynamic_module_control.set_unk_2c(0);
+    dynamic_module_control.set_unk_30(value);
+    dynamic_module_control.set_unk_34(0);
     this
 }
 
@@ -7105,7 +6900,8 @@ pub unsafe fn fn_80160190(this: usize) {
 /// medium - the comparison and min updates are literal; the second virtual
 /// call's receiver is inferred because Ghidra prints an empty argument list.
 pub unsafe fn fn_80160240(this: usize) {
-    let object = platform::read_u32(this + 0x30) as usize;
+    let dynamic_module_control = DynamicModuleControl::at(this);
+    let object = dynamic_module_control.unk_30() as usize;
     if object == platform::read_u32(G_HANDLE_SELF) as usize {
         let vtable = platform::read_u32(object) as usize;
         let value_a =
@@ -7113,7 +6909,7 @@ pub unsafe fn fn_80160240(this: usize) {
         if value_a < platform::read_u32(G_HANDLE_MIN_A) {
             platform::write_u32(G_HANDLE_MIN_A, value_a);
         }
-        let object_again = platform::read_u32(this + 0x30) as usize;
+        let object_again = dynamic_module_control.unk_30() as usize;
         let vtable_again = platform::read_u32(object_again) as usize;
         let value_b =
             platform::call1(platform::read_u32(vtable_again + 0x24) as usize, object_again as u32);
@@ -7244,175 +7040,165 @@ pub unsafe fn fn_801609d0(this: usize) {
     platform::write_u32(this, 0);
 }
 
-/// Inserts `node` directly after `previous` in a doubly-linked list.
-///
-/// A null `previous` means "insert at the head" and is delegated to
-/// [`fn_80161020`], which is how Ghidra prints the tail call.
+/// `cLineMg_c::insertLineNode`: links `node` into `list` after `previous`, or
+/// at the head when `previous` is null.
 ///
 /// # Original
-/// - Ghidra: `FUN_80160f10` at `0x80160f10` (80 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/80160f10_FUN_80160f10.c`
-/// - observed: `if (param_3 == 0) return FUN_80161020(); node->next = prev->next;
-///   node->prev = prev; prev->next = node; fix tail/peer;`
+/// - `0x80160F10`, 72 bytes.
 ///
 /// # Arguments
-/// - `list`: `{head, tail}` header.
-/// - `node`: node to link; `+0x00` previous, `+0x04` next.
-/// - `previous`: node to insert after, or zero for the head path.
+/// - `list`: `cLineMg_c` header (head, tail).
+/// - `node`: `cLineNd_c` to insert, or 0.
+/// - `previous`: node to insert after, or 0 for the head.
 ///
 /// # Returns
-/// `1` when linked, `0` when `node` is null.
+/// 1, or 0 for a null `node`.
 ///
 /// # Side effects
-/// Rewrites up to four node/header words.
+/// Rewrites the links of `node` and its neighbours.
 ///
 /// # Safety
-/// All three pointers must belong to the same list and `node` must be unlinked.
+/// Non-null pointers must be live nodes of `list`.
 ///
 /// # Confidence
-/// high - every link update is literal; only the call argument list is elided
-/// by Ghidra on the head path.
+/// high - every store is in the listing.
 pub unsafe fn fn_80160f10(list: usize, node: usize, previous: usize) -> u32 {
     if previous == 0 {
         return fn_80161020(list, node);
     }
-    if node != 0 {
-        platform::write_u32(node + 0x04, platform::read_u32(previous + 0x04));
-        platform::write_u32(node, previous as u32);
-        platform::write_u32(previous + 0x04, node as u32);
-        let next = platform::read_u32(node + 0x04) as usize;
-        if next == 0 {
-            platform::write_u32(list + 0x04, node as u32);
-        } else {
-            platform::write_u32(next, node as u32);
-        }
-        return 1;
+    if node == 0 {
+        return 0;
     }
-    0
+    let (link, before) = (CLineNd::at(node), CLineNd::at(previous));
+    link.set_next(before.next());
+    link.set_prev(previous as u32);
+    before.set_next(node as u32);
+    let next = link.next() as usize;
+    if next == 0 {
+        CLineMg::at(list).set_tail(node as u32);
+    } else {
+        CLineNd::at(next).set_prev(node as u32);
+    }
+    1
 }
 
-/// Unlinks `node` from a doubly-linked list and clears its links.
+/// `cLineMg_c::removeLineNode`: unlinks `node` from `list` and clears its
+/// links.
 ///
 /// # Original
-/// - Ghidra: `FUN_80160f60` at `0x80160f60` (128 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/80160f60_FUN_80160f60.c`
-/// - observed: `if (node->prev == 0) { if (node == list->head) list->head = node->next; }
-///   else node->prev->next = node->next; ... node->prev = node->next = 0;`
+/// - `0x80160F60`, 128 bytes.
 ///
 /// # Arguments
-/// - `list`: `{head, tail}` header.
-/// - `node`: linked node to remove.
+/// - `list`: `cLineMg_c` header.
+/// - `node`: `cLineNd_c`, or 0.
 ///
 /// # Returns
-/// `1` when removed, `0` when `node` is null.
+/// 1, or 0 for a null `node`.
 ///
 /// # Side effects
-/// Rewrites the neighbours and both link words of `node`.
+/// Updates the neighbours, the head and tail if needed, and `node`.
 ///
 /// # Safety
-/// `node` must be linked in `list` (or at least be a valid node).
+/// A non-null `node` must be in `list` or unlinked.
 ///
 /// # Confidence
-/// high - the four link cases and the two clears are literal.
+/// high - every branch is in the listing.
 pub unsafe fn fn_80160f60(list: usize, node: usize) -> u32 {
-    if node != 0 {
-        let previous = platform::read_u32(node) as usize;
-        if previous == 0 {
-            if node == platform::read_u32(list) as usize {
-                platform::write_u32(list, platform::read_u32(node + 0x04));
-            }
-        } else {
-            platform::write_u32(previous + 0x04, platform::read_u32(node + 0x04));
-        }
-        let next = platform::read_u32(node + 0x04) as usize;
-        if next == 0 {
-            if node == platform::read_u32(list + 0x04) as usize {
-                platform::write_u32(list + 0x04, previous as u32);
-            }
-        } else {
-            platform::write_u32(next, previous as u32);
-        }
-        platform::write_u32(node, 0);
-        platform::write_u32(node + 0x04, 0);
-        return 1;
+    if node == 0 {
+        return 0;
     }
-    0
+    let (manager, link) = (CLineMg::at(list), CLineNd::at(node));
+    let previous = link.prev() as usize;
+    if previous == 0 {
+        if node == manager.head() as usize {
+            manager.set_head(link.next());
+        }
+    } else {
+        CLineNd::at(previous).set_next(link.next());
+    }
+    let next = link.next() as usize;
+    if next == 0 {
+        if node == manager.tail() as usize {
+            manager.set_tail(previous as u32);
+        }
+    } else {
+        CLineNd::at(next).set_prev(previous as u32);
+    }
+    link.set_prev(0);
+    link.set_next(0);
+    1
 }
 
-/// Appends `node` at the tail of a doubly-linked list.
+/// `cLineMg_c::addLastLineNode`: appends `node` to `list`.
 ///
 /// # Original
-/// - Ghidra: `FUN_80160fe0` at `0x80160fe0` (64 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/80160fe0_FUN_80160fe0.c`
-/// - observed: `if (list->tail == 0) list->head = node; else { list->tail->next = node;
-///   node->prev = list->tail; } list->tail = node;`
+/// - `0x80160FE0`, 64 bytes.
 ///
 /// # Arguments
-/// - `list`: `{head, tail}` header.
-/// - `node`: unlinked node to append.
+/// - `list`: `cLineMg_c` header.
+/// - `node`: unlinked `cLineNd_c`, or 0.
 ///
 /// # Returns
-/// `1` when appended, `0` when `node` is null.
+/// 1, or 0 for a null `node`.
 ///
 /// # Side effects
-/// Updates the header tail and up to two node words.
+/// Links `node` after the tail.
 ///
 /// # Safety
-/// `node` must be unlinked and the header writable.
+/// `list` must be a live list header.
 ///
 /// # Confidence
-/// high - the empty-list and non-empty cases are literal.
+/// high - every store is in the listing.
 pub unsafe fn fn_80160fe0(list: usize, node: usize) -> u32 {
-    if node != 0 {
-        let tail = platform::read_u32(list + 0x04);
-        if tail == 0 {
-            platform::write_u32(list, node as u32);
-        } else {
-            platform::write_u32(tail as usize + 0x04, node as u32);
-            platform::write_u32(node, tail);
-        }
-        platform::write_u32(list + 0x04, node as u32);
-        return 1;
+    if node == 0 {
+        return 0;
     }
-    0
+    let manager = CLineMg::at(list);
+    let tail = manager.tail();
+    if tail == 0 {
+        manager.set_head(node as u32);
+    } else {
+        CLineNd::at(tail as usize).set_next(node as u32);
+        CLineNd::at(node).set_prev(tail);
+    }
+    manager.set_tail(node as u32);
+    1
 }
 
-/// Inserts `node` at the head of a doubly-linked list.
+/// `cLineMg_c::addTopLineNode`: makes `node` the head of `list`.
 ///
 /// # Original
-/// - Ghidra: `FUN_80161020` at `0x80161020` (64 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/80161020_FUN_80161020.c`
-/// - observed: `if (list->head == 0) list->tail = node; else { list->head->prev = node;
-///   node->next = list->head; } list->head = node;`
+/// - `0x80161020`, 56 bytes.
 ///
 /// # Arguments
-/// - `list`: `{head, tail}` header.
-/// - `node`: unlinked node to insert.
+/// - `list`: `cLineMg_c` header.
+/// - `node`: unlinked `cLineNd_c`, or 0.
 ///
 /// # Returns
-/// `1` when inserted, `0` when `node` is null.
+/// 1, or 0 for a null `node`.
 ///
 /// # Side effects
-/// Updates the header head and up to two node words.
+/// Links `node` before the head.
 ///
 /// # Safety
-/// `node` must be unlinked and the header writable.
+/// `list` must be a live list header.
 ///
 /// # Confidence
-/// high - both branches are literal.
+/// high - every store is in the listing.
 pub unsafe fn fn_80161020(list: usize, node: usize) -> u32 {
-    if node != 0 {
-        let head = platform::read_u32(list);
-        if head == 0 {
-            platform::write_u32(list + 0x04, node as u32);
-        } else {
-            platform::write_u32(head as usize, node as u32);
-            platform::write_u32(node + 0x04, head);
-        }
-        platform::write_u32(list, node as u32);
-        return 1;
+    if node == 0 {
+        return 0;
     }
-    0
+    let manager = CLineMg::at(list);
+    let head = manager.head();
+    if head == 0 {
+        manager.set_tail(node as u32);
+    } else {
+        CLineNd::at(head as usize).set_prev(node as u32);
+        CLineNd::at(node).set_next(head);
+    }
+    manager.set_head(node as u32);
+    1
 }
 
 /// Returns the live context object published in `r13 - 0x52B4`.
@@ -7714,10 +7500,11 @@ pub unsafe fn fn_80164d50() {
 ///
 /// # Confidence
 /// high - the owner load, stride and forward call are literal.
-pub unsafe fn fn_801662e0(this: usize, index: i32) {
-    let element = platform::read_u32(this + ELEMENT_OWNER) as usize
+pub unsafe fn fn_801662e0(this: usize, index: i32) -> f32 {
+    let anmmatclr = M3dAnmMatClr::at(this);
+    let element = anmmatclr.children() as usize
         + index as usize * ELEMENT_STRIDE;
-    fn_80168080(element);
+    fn_80168080(element)
 }
 
 /// Sets the `0x38`-stride element's value through the `0x80168FE0` wrapper.
@@ -7743,7 +7530,8 @@ pub unsafe fn fn_801662e0(this: usize, index: i32) {
 /// `f1` and is not represented in Ghidra's call text, so only the element
 /// pointer is forwarded here.
 pub unsafe fn fn_801662f0(this: usize, index: i32, frame: f32) {
-    let element = platform::read_u32(this + ELEMENT_OWNER) as usize
+    let anmmatclr = M3dAnmMatClr::at(this);
+    let element = anmmatclr.children() as usize
         + index as usize * ELEMENT_STRIDE;
     // observed: a tail call (`b`) with the frame passed through in `f1`.
     let set = crate::platform::guest_fn!(FN_ELEMENT_VALUE_SET, fn(u32, f32));
@@ -7769,10 +7557,11 @@ pub unsafe fn fn_801662f0(this: usize, index: i32, frame: f32) {
 ///
 /// # Confidence
 /// high - the owner load, stride and forward call are literal.
-pub unsafe fn fn_80166300(this: usize, index: i32) {
-    let element = platform::read_u32(this + ELEMENT_OWNER) as usize
+pub unsafe fn fn_80166300(this: usize, index: i32) -> f32 {
+    let anmmatclr = M3dAnmMatClr::at(this);
+    let element = anmmatclr.children() as usize
         + index as usize * ELEMENT_STRIDE;
-    fn_801680c0(element);
+    fn_801680c0(element)
 }
 
 /// Dispatches the `0x38`-stride element at `index` to [`fn_801680e0`].
@@ -7794,10 +7583,11 @@ pub unsafe fn fn_80166300(this: usize, index: i32) {
 ///
 /// # Confidence
 /// high - the owner load, stride and forward call are literal.
-pub unsafe fn fn_80166310(this: usize, index: i32) {
-    let element = platform::read_u32(this + ELEMENT_OWNER) as usize
+pub unsafe fn fn_80166310(this: usize, index: i32, rate: f32) {
+    let anmmatclr = M3dAnmMatClr::at(this);
+    let element = anmmatclr.children() as usize
         + index as usize * ELEMENT_STRIDE;
-    fn_801680e0(element);
+    fn_801680e0(element, rate);
 }
 
 /// Runs the element range test at `0x80169020` for the element at `index`.
@@ -7813,19 +7603,18 @@ pub unsafe fn fn_80166310(this: usize, index: i32) {
 ///
 /// # Side effects
 /// [`FN_ELEMENT_TEST`] reads the element's `+0x28`, `+0x2C` and `+0x34` fields
-/// and returns whether the element is inside its range; the boolean is dropped
-/// because this trampoline is declared `void`.
+/// and returns whether the element is inside its range.
 ///
 /// # Safety
 /// `this + 0x28` must name the array and `index` must be in range.
 ///
 /// # Confidence
-/// medium - the address arithmetic is literal; the trampoline discards the
-/// callee's boolean result.
-pub unsafe fn fn_80166320(this: usize, index: i32) -> u32 {
-    let element = platform::read_u32(this + ELEMENT_OWNER) as usize
+/// high - the address arithmetic and the tail call are literal.
+pub unsafe fn fn_80166320(this: usize, index: i32) -> bool {
+    let anmmatclr = M3dAnmMatClr::at(this);
+    let element = anmmatclr.children() as usize
         + index as usize * ELEMENT_STRIDE;
-    platform::call1(FN_ELEMENT_TEST, element as u32)
+    platform::call1(FN_ELEMENT_TEST, element as u32) != 0
 }
 
 /// Stores a byte in the `0x38`-stride element's `+0x34` field.
@@ -7849,9 +7638,11 @@ pub unsafe fn fn_80166320(this: usize, index: i32) -> u32 {
 /// # Confidence
 /// high - the store with both scales is literal.
 pub unsafe fn fn_80166340(this: usize, value: u8, index: i32) {
-    let element = platform::read_u32(this + ELEMENT_OWNER) as usize
+    let anmmatclr = M3dAnmMatClr::at(this);
+    let element = anmmatclr.children() as usize
         + index as usize * ELEMENT_STRIDE;
-    platform::write_u8(element + 0x34, value);
+    let element_fanm = M3dFanm::at(element);
+    element_fanm.set_play_mode(value);
 }
 
 /// Returns the `0x38`-stride element's `+0x28` float.
@@ -7875,9 +7666,11 @@ pub unsafe fn fn_80166340(this: usize, value: u8, index: i32) {
 /// # Confidence
 /// high - one float load at the literal offset.
 pub unsafe fn fn_80166360(this: usize, index: i32) -> f32 {
-    let element = platform::read_u32(this + ELEMENT_OWNER) as usize
+    let anmmatclr = M3dAnmMatClr::at(this);
+    let element = anmmatclr.children() as usize
         + index as usize * ELEMENT_STRIDE;
-    platform::read_f32(element + 0x28)
+    let element_fanm = M3dFanm::at(element);
+    element_fanm.frame_max()
 }
 
 // ===========================================================================
@@ -7986,24 +7779,27 @@ pub unsafe fn fn_80161d90() -> u32 {
     1
 }
 
-/// Forwards three arguments to `FUN_80162a70` with a zero second argument.
+/// `fBase_c::createRoot`: [`fn_80162a70`] with no parent.
 ///
 /// # Original
-/// - Ghidra: `FUN_80162b20` at `0x80162b20` (20 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/80162b20_FUN_80162b20.c`
+/// - `0x80162B20`, 20 bytes.
 ///
 /// # Arguments
-/// - `this`: first forwarded pointer.
-/// - `a`: third argument.
-/// - `b`: fourth argument.
+/// - `profile_name`, `params`, `group_type`: see [`fn_80162a70`].
+///
+/// # Returns
+/// The new `fBase_c *`, or 0.
+///
+/// # Side effects
+/// Those of `fBase_make`.
 ///
 /// # Safety
-/// `this` and `FUN_80162a70`'s expectations must match.
+/// The profile table must be installed.
 ///
 /// # Confidence
-/// high - one four-argument call with a literal zero.
-pub unsafe fn fn_80162b20(this: usize, a: u32, b: u32) -> u32 {
-    platform::call4(0x8016_2A70, this as u32, 0, a, b)
+/// high - register moves and a tail call.
+pub unsafe fn fn_80162b20(profile_name: usize, params: u32, group_type: u32) -> u32 {
+    platform::call4(FBASE_MAKE, profile_name as u32, 0, params, group_type)
 }
 
 /// Clears `this + 8` and passes the `this + 4` pointer to `FUN_802B6700`.
@@ -8022,8 +7818,9 @@ pub unsafe fn fn_80162b20(this: usize, a: u32, b: u32) -> u32 {
 /// # Confidence
 /// high - the store, load and call are literal.
 pub unsafe fn fn_80163690(this: usize) {
-    platform::write_u32(this + 8, 0);
-    platform::call1(0x802B_6700, platform::read_u32(this + 4));
+    let m2d_res_acc_if = M2dResAccIf::at(this);
+    m2d_res_acc_if.set_unk_8(0);
+    platform::call1(0x802B_6700, m2d_res_acc_if.unk_4());
 }
 
 /// Stores one double-converted value at `object + 8` and `object + 0xC`.
@@ -8083,7 +7880,8 @@ pub unsafe fn fn_801637e0(value: f64, object: usize) {
 /// # Confidence
 /// high - the store, the untouched `r3` and the call are literal.
 pub unsafe fn fn_80168b20(this: usize) {
-    platform::write_u32(this + 8, 0);
+    let bmdl = Bmdl::at(this);
+    bmdl.set_anm(0);
     platform::call1(0x8016_A090, this as u32);
 }
 
@@ -8101,7 +7899,8 @@ pub unsafe fn fn_80168b20(this: usize) {
 /// # Confidence
 /// high - the byte store, the untouched `r3` and the call are literal.
 pub unsafe fn fn_80168b80(this: usize) {
-    platform::write_u8(this + 0x1C, 0);
+    let calcratio = M3dCalcRatio::at(this);
+    calcratio.set_unk_1c(0);
     platform::call1(0x8016_8B90, this as u32);
 }
 
@@ -8159,7 +7958,8 @@ pub unsafe fn fn_8016f660() -> u32 {
 /// # Confidence
 /// high - one literal store.
 pub unsafe fn fn_8016f830(this: usize, value: u32) {
-    platform::write_u32(this + 4, value);
+    let m_print_my_print_base_char = MPrintMyPrintBaseChar::at(this);
+    m_print_my_print_base_char.set_unk_4(value);
 }
 
 /// Dispatches the `index`th `0x38`-byte element to `FUN_80168FE0`.
@@ -8178,7 +7978,8 @@ pub unsafe fn fn_8016f830(this: usize, value: u32) {
 /// # Confidence
 /// high - the `+0x28` load, `0x38` stride and call are literal.
 pub unsafe fn fn_80166ef0(this: usize, index: i32, frame: f32) {
-    let element = platform::read_u32(this + 0x28) as usize + index as usize * 0x38;
+    let anmtexpat = M3dAnmTexPat::at(this);
+    let element = anmtexpat.children() as usize + index as usize * 0x38;
     // observed: a tail call (`b`) with the frame passed through in `f1`.
     let set = crate::platform::guest_fn!(0x8016_8FE0usize, fn(u32, f32));
     set(element as u32, frame);
@@ -8195,9 +7996,10 @@ pub unsafe fn fn_80166ef0(this: usize, index: i32, frame: f32) {
 ///
 /// # Confidence
 /// high - the `+0x28` load, `0x38` stride and call are literal.
-pub unsafe fn fn_80166f00(this: usize, index: i32) {
-    let element = platform::read_u32(this + 0x28) as usize + index as usize * 0x38;
-    platform::call1(0x8016_80C0, element as u32);
+pub unsafe fn fn_80166f00(this: usize, index: i32) -> f32 {
+    let anmtexpat = M3dAnmTexPat::at(this);
+    let element = anmtexpat.children() as usize + index as usize * 0x38;
+    w97_call_u32_f32(0x8016_80C0, element as u32)
 }
 
 /// Dispatches the `index`th `0x38`-byte element to `FUN_801680E0`.
@@ -8211,9 +8013,11 @@ pub unsafe fn fn_80166f00(this: usize, index: i32) {
 ///
 /// # Confidence
 /// high - the `+0x28` load, `0x38` stride and call are literal.
-pub unsafe fn fn_80166f10(this: usize, index: i32) {
-    let element = platform::read_u32(this + 0x28) as usize + index as usize * 0x38;
-    platform::call1(0x8016_80E0, element as u32);
+pub unsafe fn fn_80166f10(this: usize, index: i32, rate: f32) {
+    let anmtexpat = M3dAnmTexPat::at(this);
+    let element = anmtexpat.children() as usize + index as usize * 0x38;
+    let set = crate::platform::guest_fn!(0x8016_80E0usize, fn(u32, f32));
+    set(element as u32, rate);
 }
 
 /// Dispatches the `index`th `0x38`-byte element to `FUN_80169020`.
@@ -8227,9 +8031,10 @@ pub unsafe fn fn_80166f10(this: usize, index: i32) {
 ///
 /// # Confidence
 /// high - the `+0x28` load, `0x38` stride and call are literal.
-pub unsafe fn fn_80166f20(this: usize, index: i32) -> u32 {
-    let element = platform::read_u32(this + 0x28) as usize + index as usize * 0x38;
-    platform::call1(0x8016_9020, element as u32)
+pub unsafe fn fn_80166f20(this: usize, index: i32) -> bool {
+    let anmtexpat = M3dAnmTexPat::at(this);
+    let element = anmtexpat.children() as usize + index as usize * 0x38;
+    platform::call1(0x8016_9020, element as u32) != 0
 }
 
 /// Dispatches the `index`th `0x38`-byte element to `FUN_801690E0`.
@@ -8244,7 +8049,8 @@ pub unsafe fn fn_80166f20(this: usize, index: i32) -> u32 {
 /// # Confidence
 /// high - the `+0x28` load, `0x38` stride and call are literal.
 pub unsafe fn fn_80166f30(this: usize, index: i32, frame: f32) -> u32 {
-    let element = platform::read_u32(this + 0x28) as usize + index as usize * 0x38;
+    let anmtexpat = M3dAnmTexPat::at(this);
+    let element = anmtexpat.children() as usize + index as usize * 0x38;
     // observed: a tail call (`b`): the frame passes through in `f1` and the
     // callee's `r3` is the result.
     let check = crate::platform::guest_fn!(0x8016_90E0usize, fn(u32, f32) -> u32);
@@ -8263,7 +8069,8 @@ pub unsafe fn fn_80166f30(this: usize, index: i32, frame: f32) -> u32 {
 /// # Confidence
 /// high - the `+4` load and three-argument call are literal.
 pub unsafe fn fn_8016a170(this: usize, value: u32) {
-    platform::call3(0x8025_74E0, platform::read_u32(this + 4), 0, value);
+    let scnleaf = M3dScnLeaf::at(this);
+    platform::call3(0x8025_74E0, scnleaf.scn_obj(), 0, value);
 }
 
 /// Forwards `value` to `FUN_802575D0` with the `this + 4` handle and mode `0`.
@@ -8278,7 +8085,8 @@ pub unsafe fn fn_8016a170(this: usize, value: u32) {
 /// # Confidence
 /// high - the `+4` load and three-argument call are literal.
 pub unsafe fn fn_8016a180(this: usize, value: u32) {
-    platform::call3(0x8025_75D0, platform::read_u32(this + 4), 0, value);
+    let scnleaf = M3dScnLeaf::at(this);
+    platform::call3(0x8025_75D0, scnleaf.scn_obj(), 0, value);
 }
 
 /// Forwards `value` to `FUN_802575D0` with the `this + 4` handle and mode `2`.
@@ -8293,25 +8101,32 @@ pub unsafe fn fn_8016a180(this: usize, value: u32) {
 /// # Confidence
 /// high - the `+4` load and three-argument call are literal.
 pub unsafe fn fn_8016a190(this: usize, value: u32) {
-    platform::call3(0x8025_75D0, platform::read_u32(this + 4), 2, value);
+    let scnleaf = M3dScnLeaf::at(this);
+    platform::call3(0x8025_75D0, scnleaf.scn_obj(), 2, value);
 }
 
-/// Zeroes the four words at `this`.
+/// `cTreeNd_c::forcedClear`: clears the parent, child and sibling links.
 ///
 /// # Original
-/// - Ghidra: `FUN_80161560` at `0x80161560` (24 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/80161560_FUN_80161560.c`
+/// - `0x80161560`, 24 bytes.
+///
+/// # Arguments
+/// - `this`: the node.
+///
+/// # Side effects
+/// Four stores of 0.
 ///
 /// # Safety
-/// `this` must be writable for 16 bytes.
+/// `this` must be writable.
 ///
 /// # Confidence
-/// high - four consecutive literal zero stores.
+/// high - four stores.
 pub unsafe fn fn_80161560(this: usize) {
-    platform::write_u32(this, 0);
-    platform::write_u32(this + 4, 0);
-    platform::write_u32(this + 8, 0);
-    platform::write_u32(this + 0xC, 0);
+    let node = CTreeNd::at(this);
+    node.set_parent(0);
+    node.set_child(0);
+    node.set_prev(0);
+    node.set_next(0);
 }
 
 /// Writes the byte `value` at the `index`th element's `+0x34`.
@@ -8326,8 +8141,10 @@ pub unsafe fn fn_80161560(this: usize) {
 /// # Confidence
 /// high - literal `+0x28` array load, `0x38` stride and `+0x34` byte store.
 pub unsafe fn fn_80166f40(this: usize, value: u8, index: i32) {
-    let element = platform::read_u32(this + 0x28) as usize + index as usize * 0x38;
-    platform::write_u8(element + 0x34, value);
+    let anmtexpat = M3dAnmTexPat::at(this);
+    let element = anmtexpat.children() as usize + index as usize * 0x38;
+    let element_fanm = M3dFanm::at(element);
+    element_fanm.set_play_mode(value);
 }
 
 /// Dispatches the `index`th `0x38`-byte element to `FUN_80168080`.
@@ -8341,9 +8158,10 @@ pub unsafe fn fn_80166f40(this: usize, value: u8, index: i32) {
 ///
 /// # Confidence
 /// high - the `+0x28` load, `0x38` stride and call are literal.
-pub unsafe fn fn_80167b10(this: usize, index: i32) {
-    let element = platform::read_u32(this + 0x28) as usize + index as usize * 0x38;
-    platform::call1(0x8016_8080, element as u32);
+pub unsafe fn fn_80167b10(this: usize, index: i32) -> f32 {
+    let anmtexsrt = M3dAnmTexSrt::at(this);
+    let element = anmtexsrt.children() as usize + index as usize * 0x38;
+    w97_call_u32_f32(0x8016_8080, element as u32)
 }
 
 /// Dispatches the `index`th `0x38`-byte element to `FUN_80168FE0`.
@@ -8358,7 +8176,8 @@ pub unsafe fn fn_80167b10(this: usize, index: i32) {
 /// # Confidence
 /// high - the `+0x28` load, `0x38` stride and call are literal.
 pub unsafe fn fn_80167b20(this: usize, index: i32, frame: f32) {
-    let element = platform::read_u32(this + 0x28) as usize + index as usize * 0x38;
+    let anmtexsrt = M3dAnmTexSrt::at(this);
+    let element = anmtexsrt.children() as usize + index as usize * 0x38;
     // observed: a tail call (`b`) with the frame passed through in `f1`.
     let set = crate::platform::guest_fn!(0x8016_8FE0usize, fn(u32, f32));
     set(element as u32, frame);
@@ -8375,9 +8194,10 @@ pub unsafe fn fn_80167b20(this: usize, index: i32, frame: f32) {
 ///
 /// # Confidence
 /// high - the `+0x28` load, `0x38` stride and call are literal.
-pub unsafe fn fn_80167b30(this: usize, index: i32) {
-    let element = platform::read_u32(this + 0x28) as usize + index as usize * 0x38;
-    platform::call1(0x8016_80C0, element as u32);
+pub unsafe fn fn_80167b30(this: usize, index: i32) -> f32 {
+    let anmtexsrt = M3dAnmTexSrt::at(this);
+    let element = anmtexsrt.children() as usize + index as usize * 0x38;
+    w97_call_u32_f32(0x8016_80C0, element as u32)
 }
 
 /// Dispatches the `index`th `0x38`-byte element to `FUN_801680E0`.
@@ -8391,9 +8211,11 @@ pub unsafe fn fn_80167b30(this: usize, index: i32) {
 ///
 /// # Confidence
 /// high - the `+0x28` load, `0x38` stride and call are literal.
-pub unsafe fn fn_80167b40(this: usize, index: i32) {
-    let element = platform::read_u32(this + 0x28) as usize + index as usize * 0x38;
-    platform::call1(0x8016_80E0, element as u32);
+pub unsafe fn fn_80167b40(this: usize, index: i32, rate: f32) {
+    let anmtexsrt = M3dAnmTexSrt::at(this);
+    let element = anmtexsrt.children() as usize + index as usize * 0x38;
+    let set = crate::platform::guest_fn!(0x8016_80E0usize, fn(u32, f32));
+    set(element as u32, rate);
 }
 
 /// Dispatches the `index`th `0x38`-byte element to `FUN_80169020`.
@@ -8407,9 +8229,10 @@ pub unsafe fn fn_80167b40(this: usize, index: i32) {
 ///
 /// # Confidence
 /// high - the `+0x28` load, `0x38` stride and call are literal.
-pub unsafe fn fn_80167b50(this: usize, index: i32) -> u32 {
-    let element = platform::read_u32(this + 0x28) as usize + index as usize * 0x38;
-    platform::call1(0x8016_9020, element as u32)
+pub unsafe fn fn_80167b50(this: usize, index: i32) -> bool {
+    let anmtexsrt = M3dAnmTexSrt::at(this);
+    let element = anmtexsrt.children() as usize + index as usize * 0x38;
+    platform::call1(0x8016_9020, element as u32) != 0
 }
 
 /// Writes the byte `value` at the `index`th element's `+0x34`.
@@ -8424,8 +8247,10 @@ pub unsafe fn fn_80167b50(this: usize, index: i32) -> u32 {
 /// # Confidence
 /// high - literal `+0x28` array load, `0x38` stride and `+0x34` byte store.
 pub unsafe fn fn_80167b60(this: usize, value: u8, index: i32) {
-    let element = platform::read_u32(this + 0x28) as usize + index as usize * 0x38;
-    platform::write_u8(element + 0x34, value);
+    let anmtexsrt = M3dAnmTexSrt::at(this);
+    let element = anmtexsrt.children() as usize + index as usize * 0x38;
+    let element_fanm = M3dFanm::at(element);
+    element_fanm.set_play_mode(value);
 }
 
 /// Returns the `index`th element's `+0x28` value as an `f32`.
@@ -8443,8 +8268,10 @@ pub unsafe fn fn_80167b60(this: usize, value: u8, index: i32) {
 /// # Confidence
 /// high - one literal `f32` load at `+0x28`.
 pub unsafe fn fn_80167b80(this: usize, index: i32) -> f32 {
-    let element = platform::read_u32(this + 0x28) as usize + index as usize * 0x38;
-    platform::read_f32(element + 0x28)
+    let anmtexsrt = M3dAnmTexSrt::at(this);
+    let element = anmtexsrt.children() as usize + index as usize * 0x38;
+    let element_fanm = M3dFanm::at(element);
+    element_fanm.frame_max()
 }
 
 /// Stores a double-converted value at the `index`th element's `+0x2C`.
@@ -8459,8 +8286,10 @@ pub unsafe fn fn_80167b80(this: usize, index: i32) -> f32 {
 /// # Confidence
 /// high - one literal `f32` store at `+0x2C`.
 pub unsafe fn fn_80167ba0(value: f64, this: usize, index: i32) {
-    let element = platform::read_u32(this + 0x28) as usize + index as usize * 0x38;
-    platform::write_f32(element + 0x2C, value as f32);
+    let anmtexsrt = M3dAnmTexSrt::at(this);
+    let element = anmtexsrt.children() as usize + index as usize * 0x38;
+    let element_fanm = M3dFanm::at(element);
+    element_fanm.set_frame_start(value as f32);
 }
 
 /// Calls `FUN_80168BD0` on `this + 4`.
@@ -8481,8 +8310,9 @@ pub unsafe fn fn_80167ba0(value: f64, this: usize, index: i32) {
 /// # Confidence
 /// high - verified against `main.elf` disassembly.
 pub unsafe fn fn_80169c80(this: usize, blend: f32) {
+    let mdlcallback = M3dMdlCallback::at(this);
     let f = crate::platform::guest_fn!(0x8016_8BD0, fn(u32, f32));
-    f((this + 4) as u32, blend);
+    f(mdlcallback.calc_ratio_addr(), blend);
 }
 
 /// Stores `value` at `this + 0x38`.
@@ -8497,7 +8327,8 @@ pub unsafe fn fn_80169c80(this: usize, blend: f32) {
 /// # Confidence
 /// high - one literal store.
 pub unsafe fn fn_8016a000(this: usize, value: u32) {
-    platform::write_u32(this + 0x38, value);
+    let mdl = M3dMdl::at(this);
+    mdl.set_user_callback(value);
 }
 
 /// Installs the `0x80329670` vtable and clears `+4`.
@@ -8512,8 +8343,9 @@ pub unsafe fn fn_8016a000(this: usize, value: u32) {
 /// # Confidence
 /// medium - the vtable address is literal but the class identity is inferred.
 pub unsafe fn fn_8016a010(this: usize) {
+    let scnleaf = M3dScnLeaf::at(this);
     platform::write_u32(this, 0x8032_9670);
-    platform::write_u32(this + 4, 0);
+    scnleaf.set_scn_obj(0);
 }
 
 /// Sets the `+0x1C` byte to `1` and clears `+0x1D`.
@@ -8528,8 +8360,9 @@ pub unsafe fn fn_8016a010(this: usize) {
 /// # Confidence
 /// high - two literal byte stores.
 pub unsafe fn fn_80168bb0(this: usize) {
-    platform::write_u8(this + 0x1C, 1);
-    platform::write_u8(this + 0x1D, 0);
+    let calcratio = M3dCalcRatio::at(this);
+    calcratio.set_unk_1c(1);
+    calcratio.set_unk_1d(0);
 }
 
 /// Calls `FUN_802E1938` on `this + 4`.
@@ -8560,7 +8393,8 @@ pub unsafe fn fn_8016da50(this: usize, name: u32) {
 /// # Confidence
 /// high - one literal half-word store.
 pub unsafe fn fn_8016dce0(this: usize, value: u16) {
-    platform::write_u16(this + 10, value);
+    let m_fader_base = MFaderBase::at(this);
+    m_fader_base.set_unk_a(value);
 }
 
 /// Stores three double-converted values at `[this+4] + 0xDC..0xE4`.
@@ -8575,7 +8409,8 @@ pub unsafe fn fn_8016dce0(this: usize, value: u16) {
 /// # Confidence
 /// high - three literal `f32` stores after the `+4` load.
 pub unsafe fn fn_8016a130(x: f64, y: f64, z: f64, this: usize) {
-    let base = platform::read_u32(this + 4) as usize;
+    let scnleaf = M3dScnLeaf::at(this);
+    let base = scnleaf.scn_obj() as usize;
     platform::write_f32(base + 0xDC, x as f32);
     platform::write_f32(base + 0xE0, y as f32);
     platform::write_f32(base + 0xE4, z as f32);
@@ -8594,7 +8429,8 @@ pub unsafe fn fn_8016a130(x: f64, y: f64, z: f64, this: usize) {
 /// medium - the double indirection and literal slot are clear, but the vtable
 /// type is inferred.
 pub unsafe fn fn_801636a0(this: usize, a: u32, b: u32) -> u32 {
-    let object = platform::read_u32(this + 4) as usize;
+    let m2d_res_acc_if = M2dResAccIf::at(this);
+    let object = m2d_res_acc_if.unk_4() as usize;
     let vtable = platform::read_u32(object) as usize;
     let method = platform::read_u32(vtable + 0xC) as usize;
     // observed: a tail call; `r3` is the object, `r4`/`r5` pass through and
@@ -8615,7 +8451,8 @@ pub unsafe fn fn_801636a0(this: usize, a: u32, b: u32) -> u32 {
 /// medium - the double indirection and literal slot are clear, but the vtable
 /// type is inferred.
 pub unsafe fn fn_8016a0f0(this: usize, option: u32, value: u32) {
-    let object = platform::read_u32(this + 4) as usize;
+    let scnleaf = M3dScnLeaf::at(this);
+    let object = scnleaf.scn_obj() as usize;
     let vtable = platform::read_u32(object) as usize;
     let method = platform::read_u32(vtable + 0x20) as usize;
     // observed: a tail call; `r4`/`r5` pass through and `r3` is the object.
@@ -8635,7 +8472,8 @@ pub unsafe fn fn_8016a0f0(this: usize, option: u32, value: u32) {
 /// medium - the double indirection and literal slot are clear, but the vtable
 /// type is inferred.
 pub unsafe fn fn_8016a110(this: usize, a: u32, b: u32) -> u32 {
-    let object = platform::read_u32(this + 4) as usize;
+    let scnleaf = M3dScnLeaf::at(this);
+    let object = scnleaf.scn_obj() as usize;
     let vtable = platform::read_u32(object) as usize;
     let method = platform::read_u32(vtable + 0x24) as usize;
     // observed: a tail call; `r3` is the object and `r4`/`r5` pass through.
@@ -8661,101 +8499,164 @@ pub unsafe fn fn_8016f410() {
     platform::call1(method, object as u32);
 }
 
-/// Returns `this+4`, or calls `0x80161700` when that word is zero.
+/// `cTreeNd_c::getTreeNext`: the next node of a depth-first walk (the first
+/// child, else [`fn_80161700`]).
 ///
 /// # Original
-/// - Ghidra: `FUN_801616c0` at `0x801616c0` (56 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/801616c0_FUN_801616c0.c`
+/// - `0x801616C0`, 48 bytes.
+///
+/// # Arguments
+/// - `this`: the current node.
+///
+/// # Returns
+/// The next node, or 0 at the end.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// `this` must be a node of a well formed tree.
 ///
 /// # Confidence
-/// high - literal load, null test and fallback call.
+/// high - one load and a tail branch.
 pub unsafe fn fn_801616c0(this: usize) -> u32 {
-    let value = platform::read_u32(this + 4);
-    if value == 0 {
-        call0_u32(0x8016_1700)
+    let child = CTreeNd::at(this).child();
+    if child == 0 {
+        // 0x801616DC: r3 still holds `this`.
+        platform::call1(TREE_NEXT_NOT_CHILD, this as u32)
     } else {
-        value
+        child
     }
 }
 
-/// Returns `1` when `+0xB` is zero and bit 1 of `+0xF` is clear.
+/// `fBase_c::preExecute`: execute unless deletion was asked for or a parent
+/// stops execution.
 ///
 /// # Original
-/// - Ghidra: `FUN_801620e0` at `0x801620e0` (40 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/801620e0_FUN_801620e0.c`
+/// - `0x801620E0`, 40 bytes.
+///
+/// # Arguments
+/// - `this`: the object.
+///
+/// # Returns
+/// 1 to execute, else 0.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// `this` must be a live `fBase_c`.
 ///
 /// # Confidence
-/// high - two literal byte tests and the boolean result.
+/// high - two tests.
 pub unsafe fn fn_801620e0(this: usize) -> u32 {
-    if platform::read_u8(this + 0xB) == 0 && (platform::read_u8(this + 0xF) & 2) == 0 {
-        1
-    } else {
-        0
-    }
+    let object = FBase::at(this);
+    (!object.delete_request() && object.proc_control() & PARENT_STOPS_EXECUTE == 0) as u32
 }
 
-/// Returns `1` when `+0xB` is zero and bit 3 of `+0xF` is clear.
+/// `fBase_c::preDraw`: draw unless deletion was asked for or a parent stops
+/// drawing.
 ///
 /// # Original
-/// - Ghidra: `FUN_801621e0` at `0x801621e0` (40 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/801621e0_FUN_801621e0.c`
+/// - `0x801621E0`, 40 bytes.
+///
+/// # Arguments
+/// - `this`: the object.
+///
+/// # Returns
+/// 1 to draw, else 0.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// `this` must be a live `fBase_c`.
 ///
 /// # Confidence
-/// high - two literal byte tests and the boolean result.
+/// high - two tests.
 pub unsafe fn fn_801621e0(this: usize) -> u32 {
-    if platform::read_u8(this + 0xB) == 0 && (platform::read_u8(this + 0xF) & 8) == 0 {
-        1
-    } else {
-        0
-    }
+    let object = FBase::at(this);
+    (!object.delete_request() && object.proc_control() & PARENT_STOPS_DRAW == 0) as u32
 }
 
-/// Returns `[[this+0x10]+0x10]`, or zero when `+0x10` is null.
+/// `fBase_c::getConnectParent`.
 ///
 /// # Original
-/// - Ghidra: `FUN_80162590` at `0x80162590` (28 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/80162590_FUN_80162590.c`
+/// - `0x80162590`, 32 bytes.
+///
+/// # Arguments
+/// - `this`: the object.
+///
+/// # Returns
+/// The parent `fBase_c *`, or 0.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// `this` must be a live `fBase_c`.
 ///
 /// # Confidence
-/// high - literal null test and fixed offset read.
+/// high - two loads.
 pub unsafe fn fn_80162590(this: usize) -> u32 {
-    let object = platform::read_u32(this + 0x10);
-    if object != 0 {
-        platform::read_u32(object as usize + 0x10)
+    let parent = FBase::at(this).manager().connect_node().parent();
+    if parent != 0 {
+        platform::read_u32(parent as usize + CONNECT_OWNER)
     } else {
         0
     }
 }
 
-/// Returns `[[this+0x14]+0x10]`, or zero when `+0x14` is null.
+/// `fBase_c::getConnectChild`.
 ///
 /// # Original
-/// - Ghidra: `FUN_801625b0` at `0x801625b0` (28 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/801625b0_FUN_801625b0.c`
+/// - `0x801625B0`, 32 bytes.
+///
+/// # Arguments
+/// - `this`: the object.
+///
+/// # Returns
+/// The first child `fBase_c *`, or 0.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// `this` must be a live `fBase_c`.
 ///
 /// # Confidence
-/// high - literal null test and fixed offset read.
+/// high - two loads.
 pub unsafe fn fn_801625b0(this: usize) -> u32 {
-    let object = platform::read_u32(this + 0x14);
-    if object != 0 {
-        platform::read_u32(object as usize + 0x10)
+    let child = FBase::at(this).manager().connect_node().child();
+    if child != 0 {
+        platform::read_u32(child as usize + CONNECT_OWNER)
     } else {
         0
     }
 }
 
-/// Calls `0x801629B0` and returns whether the result is non-zero.
+/// `fBase_c::checkChildProcessCreateState`: whether any descendant is still
+/// being created.
 ///
 /// # Original
-/// - Ghidra: `FUN_80162a20` at `0x80162a20` (44 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/80162a20_FUN_80162a20.c`
+/// - `0x80162A20`, 40 bytes.
+///
+/// # Arguments
+/// - `this`: the object.
+///
+/// # Returns
+/// 1 or 0.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// `this` must be a live `fBase_c`.
 ///
 /// # Confidence
-/// high - the `(-x | x) >> 31` idiom is literal.
+/// high - one call and a test for non-zero.
 pub unsafe fn fn_80162a20(this: u32) -> u32 {
-    // observed: `r3` passes straight through to 0x801629B0.
-    let value = platform::call1(0x8016_29B0, this);
-    (value.wrapping_neg() | value) >> 31
+    (platform::call1(FBASE_GET_CHILD_CREATE_STATE, this) != 0) as u32
 }
 
 /// Installs `value` at `+8` and calls `0x802B6680` with the `+4` pointer.
@@ -8767,13 +8668,14 @@ pub unsafe fn fn_80162a20(this: u32) -> u32 {
 /// # Confidence
 /// high - the guard, store and call are literal.
 pub unsafe fn fn_80163660(this: usize, value: u32, name: u32) -> u32 {
-    if platform::read_u32(this + 8) != 0 {
+    let m2d_res_acc_if = M2dResAccIf::at(this);
+    if m2d_res_acc_if.unk_8() != 0 {
         return 0;
     }
-    platform::write_u32(this + 8, value);
+    m2d_res_acc_if.set_unk_8(value);
     // observed: a tail call (`b`) with `r4` (the data) and `r5` (the name)
     // passed through.
-    platform::call3(0x802B_6680, platform::read_u32(this + 4), value, name)
+    platform::call3(0x802B_6680, m2d_res_acc_if.unk_4(), value, name)
 }
 
 /// Calls virtual slot `+0x14` of the object at `this + 8`, if non-null.
@@ -8785,7 +8687,8 @@ pub unsafe fn fn_80163660(this: usize, value: u32, name: u32) -> u32 {
 /// # Confidence
 /// medium - the null test and slot are literal; the vtable type is inferred.
 pub unsafe fn fn_801683e0(this: usize) {
-    let object = platform::read_u32(this + 8) as usize;
+    let bmdl = Bmdl::at(this);
+    let object = bmdl.anm() as usize;
     if object == 0 {
         return;
     }
@@ -8804,7 +8707,8 @@ pub unsafe fn fn_801683e0(this: usize) {
 /// # Confidence
 /// high - three literal word copies after the `+4` load.
 pub unsafe fn fn_8016a150(this: usize, source: usize) {
-    let base = platform::read_u32(this + 4) as usize;
+    let scnleaf = M3dScnLeaf::at(this);
+    let base = scnleaf.scn_obj() as usize;
     platform::write_u32(base + 0xDC, platform::read_u32(source));
     platform::write_u32(base + 0xE0, platform::read_u32(source + 4));
     platform::write_u32(base + 0xE4, platform::read_u32(source + 8));
@@ -8846,9 +8750,10 @@ pub unsafe fn fn_8016c830(a: u32, b: u32, c: u32, first: f64, second: f64) {
 /// # Confidence
 /// high - three literal loads and stores.
 pub unsafe fn fn_8016f130(this: usize, out: usize) {
-    platform::write_u32(out, platform::read_u32(this + 0xC));
-    platform::write_u32(out + 4, platform::read_u32(this + 0x1C));
-    platform::write_u32(out + 8, platform::read_u32(this + 0x2C));
+    let m_mtx = Mtx34::at(this);
+    platform::write_u32(out, m_mtx.m03());
+    platform::write_u32(out + 4, m_mtx.m13());
+    platform::write_u32(out + 8, m_mtx.m23());
 }
 
 /// Installs the `r13-0x4810` object at `r13-0x5220` and runs three helpers.
@@ -9050,11 +8955,12 @@ pub unsafe fn fn_80164f50() {
 /// # Confidence
 /// high - the guard, call and two stores are literal.
 pub unsafe fn fn_801693a0(this: usize) {
-    let buffer = platform::read_u32(this + 0x24);
+    let capture = M3dCapture::at(this);
+    let buffer = capture.buffer();
     if buffer != 0 {
         platform::call2(0x802B_8F70, buffer, 0);
-        platform::write_u32(this + 0x24, 0);
-        platform::write_u32(this + 0x28, 0);
+        capture.set_buffer(0);
+        capture.set_unk_28(0);
     }
 }
 
@@ -9080,12 +8986,13 @@ pub unsafe fn fn_801693a0(this: usize) {
 /// # Confidence
 /// high - the vtable constant, nested call and four zero stores are literal.
 pub unsafe fn fn_80169560(this: usize) -> usize {
+    let mdlcallback = M3dMdlCallback::at(this);
     platform::write_u32(this, 0x8032_9658);
-    platform::call1(0x8016_8B40, (this + 4) as u32);
-    platform::write_u32(this + 0x24, 0);
-    platform::write_u32(this + 0x28, 0);
-    platform::write_u32(this + 0x2C, 0);
-    platform::write_u32(this + 0x30, 0);
+    platform::call1(0x8016_8B40, mdlcallback.calc_ratio_addr());
+    mdlcallback.set_node_count(0);
+    mdlcallback.set_nodes(0);
+    mdlcallback.set_callback(0);
+    mdlcallback.set_heap(0);
     this
 }
 
@@ -9133,7 +9040,8 @@ pub unsafe fn fn_801695c0(this: usize, count: i32) -> usize {
 /// high - the local buffer initialisation, slot index and trailing call are
 /// literal.
 pub unsafe fn fn_80169ac0(this: usize, a: u32, src: usize) {
-    let object = platform::read_u32(this + 0x2C) as usize;
+    let mdlcallback = M3dMdlCallback::at(this);
+    let object = mdlcallback.callback() as usize;
     if object != 0 {
         let local = crate::platform::GuestLocal::new( platform::read_u32(src));
         let vtable = platform::read_u32(object) as usize;
@@ -9145,7 +9053,7 @@ pub unsafe fn fn_80169ac0(this: usize, a: u32, src: usize) {
             (local.as_ptr() as *const u32) as usize as u32,
         );
     }
-    platform::call1(0x8016_8BB0, (this + 4) as u32);
+    platform::call1(0x8016_8BB0, mdlcallback.calc_ratio_addr());
 }
 
 /// Destroys the element buffer and the `+0x30` owner.
@@ -9165,17 +9073,18 @@ pub unsafe fn fn_80169ac0(this: usize, a: u32, src: usize) {
 /// medium - the three loads and slot are literal; the owner's type is
 /// inferred from the neighbouring element helpers.
 pub unsafe fn fn_80169c20(this: usize) {
-    platform::call1(0x8016_8B80, (this + 4) as u32);
-    if platform::read_u32(this + 0x28) != 0 {
+    let mdlcallback = M3dMdlCallback::at(this);
+    platform::call1(0x8016_8B80, mdlcallback.calc_ratio_addr());
+    if mdlcallback.nodes() != 0 {
         // observed 0x80169C48..0x80169C58: the vtable is the word at
         // `owner + 0x10` itself, and `r3` is the owner.
-        let owner = platform::read_u32(this + 0x30) as usize;
+        let owner = mdlcallback.heap() as usize;
         let vtable = platform::read_u32(owner + 0x10) as usize;
         let method = platform::read_u32(vtable + 0x10) as usize;
         platform::call1(method, owner as u32);
     }
-    platform::write_u32(this + 0x28, 0);
-    platform::write_u32(this + 0x30, 0);
+    mdlcallback.set_nodes(0);
+    mdlcallback.set_heap(0);
 }
 
 /// Advances the nested object at `+4` when it has not finished.
@@ -9194,8 +9103,9 @@ pub unsafe fn fn_80169c20(this: usize) {
 /// # Confidence
 /// high - the test and two literal call targets are explicit.
 pub unsafe fn fn_80169c90(this: usize) {
-    if platform::call1(0x8016_8CB0, (this + 4) as u32) == 0 {
-        platform::call1(0x8016_8C10, (this + 4) as u32);
+    let mdlcallback = M3dMdlCallback::at(this);
+    if platform::call1(0x8016_8CB0, mdlcallback.calc_ratio_addr()) == 0 {
+        platform::call1(0x8016_8C10, mdlcallback.calc_ratio_addr());
     }
 }
 
@@ -9218,9 +9128,10 @@ pub unsafe fn fn_80169c90(this: usize) {
 /// # Confidence
 /// high - the base construction, vtable store and nested call are literal.
 pub unsafe fn fn_80169cd0(this: usize) -> usize {
+    let mdl = M3dMdl::at(this);
     platform::call1(0x8016_A2F0, this as u32);
     platform::write_u32(this, 0x8032_9638);
-    platform::call1(0x8016_9560, (this + 0xC) as u32);
+    platform::call1(0x8016_9560, mdl.callback_addr());
     this
 }
 
@@ -9241,8 +9152,9 @@ pub unsafe fn fn_80169cd0(this: usize) -> usize {
 /// # Confidence
 /// high - all three calls, their arguments and the guards are literal.
 pub unsafe fn fn_80169d20(this: usize, count: i32) -> usize {
+    let mdl = M3dMdl::at(this);
     if this != 0 {
-        platform::call2(0x8016_95C0, (this + 0xC) as u32, 0xFFFF_FFFF);
+        platform::call2(0x8016_95C0, mdl.callback_addr(), 0xFFFF_FFFF);
         platform::call2(0x8016_A340, this as u32, 0);
         if count > 0 {
             platform::call1(0x802B_9280, this as u32);
@@ -9272,8 +9184,9 @@ pub unsafe fn fn_80169d20(this: usize, count: i32) -> usize {
 /// medium - the call sites are literal, but `0x8016A0F0` is a jumptable
 /// routine whose own export hides the forwarded arguments.
 pub unsafe fn fn_8016a1a0(this: usize, flag: i32) {
+    let scnleaf = M3dScnLeaf::at(this);
     platform::call3(0x8016_A0F0, this as u32, 2, 0);
-    let object = platform::read_u32(this + 4) as usize;
+    let object = scnleaf.scn_obj() as usize;
     let vtable = platform::read_u32(object) as usize;
     let method = platform::read_u32(vtable + 0xC) as usize;
     platform::call4(method, object as u32, 1, 0, 0);
@@ -9302,7 +9215,8 @@ pub unsafe fn fn_8016a1a0(this: usize, flag: i32) {
 /// # Confidence
 /// high - both calls and the unused argument are literal.
 pub unsafe fn fn_8016a2a0(this: usize, _unused: u32, value: u32) {
-    let handle = platform::read_u32(this + 4);
+    let scnleaf = M3dScnLeaf::at(this);
+    let handle = scnleaf.scn_obj();
     platform::call1(0x8025_7640, handle);
     platform::call2(0x8025_7670, handle, value);
 }
@@ -9325,8 +9239,9 @@ pub unsafe fn fn_8016a2a0(this: usize, _unused: u32, value: u32) {
 /// # Confidence
 /// high - the base call, zero store and vtable store are literal.
 pub unsafe fn fn_8016a2f0(this: usize) -> usize {
+    let smdl = M3dSmdl::at(this);
     platform::call1(0x8016_A010, this as u32);
-    platform::write_u32(this + 8, 0);
+    smdl.set_unk_8(0);
     platform::write_u32(this, 0x8032_9688);
     this
 }
@@ -9393,6 +9308,7 @@ pub unsafe fn fn_8016a3a0(
     arg4: u32,
     out: usize,
 ) -> u32 {
+    let scnleaf = M3dScnLeaf::at(this);
     const DEFAULT_GROUP: usize = SDA_BASE - 0x52B8;
 
     let group = if group == 0 {
@@ -9427,8 +9343,8 @@ pub unsafe fn fn_8016a3a0(
         )
     };
 
-    platform::write_u32(this + 4, handle);
-    let stored = platform::read_u32(this + 4);
+    scnleaf.set_scn_obj(handle);
+    let stored = scnleaf.scn_obj();
     if stored != 0 {
         platform::call2(0x8025_7640, stored, 0x7F);
         platform::call2(0x8025_7670, stored, 0x7F);
@@ -9535,19 +9451,20 @@ pub unsafe fn fn_8016b050(this: usize, count: i32) -> usize {
 /// # Confidence
 /// high - twelve identical stores of the same SDA2 word are literal.
 pub unsafe fn fn_8016f150(this: usize) {
+    let m_mtx = Mtx34::at(this);
     let value = platform::read_u32(SDA2_BASE - 0x5358);
-    platform::write_u32(this, value);
-    platform::write_u32(this + 0x04, value);
-    platform::write_u32(this + 0x08, value);
-    platform::write_u32(this + 0x0C, value);
-    platform::write_u32(this + 0x10, value);
-    platform::write_u32(this + 0x14, value);
-    platform::write_u32(this + 0x18, value);
-    platform::write_u32(this + 0x1C, value);
-    platform::write_u32(this + 0x20, value);
-    platform::write_u32(this + 0x24, value);
-    platform::write_u32(this + 0x28, value);
-    platform::write_u32(this + 0x2C, value);
+    m_mtx.set_m00(value);
+    m_mtx.set_m01(value);
+    m_mtx.set_m02(value);
+    m_mtx.set_m03(value);
+    m_mtx.set_m10(value);
+    m_mtx.set_m11(value);
+    m_mtx.set_m12(value);
+    m_mtx.set_m13(value);
+    m_mtx.set_m20(value);
+    m_mtx.set_m21(value);
+    m_mtx.set_m22(value);
+    m_mtx.set_m23(value);
 }
 
 /// Clears one `0x18`-byte entry of the table at `0x80377D08`.
@@ -9677,11 +9594,12 @@ pub unsafe fn fn_8016f6e0(this: usize, count: i32) -> usize {
 /// high - all three calls, the buffer size and the two byte stores are
 /// literal.
 pub unsafe fn fn_8016f7d0(this: usize, _arg2: u32, _arg3: u32, arg4: u32) {
+    let m_print_my_print_base_char = MPrintMyPrintBaseChar::at(this);
     platform::call0(0x8016_FE90);
     platform::call2(0x8016_F830, this as u32, arg4);
     platform::call2(0x8022_8DD0, (this + 8) as u32, 0x14);
-    platform::write_u8(this + 0x14, 1);
-    platform::write_u8(this + 0x15, 1);
+    m_print_my_print_base_char.set_unk_14(1);
+    m_print_my_print_base_char.set_unk_15(1);
 }
 
 // ===========================================================================
@@ -9693,72 +9611,66 @@ pub unsafe fn fn_8016f7d0(this: usize, _arg2: u32, _arg3: u32, arg4: u32) {
 // `+0x04` and a vtable at `+0x10`.
 // ===========================================================================
 
-/// Returns the first payload word found while walking a node chain.
-///
-/// The function checks `this` first and then follows the `+0x00` next links
-/// until a node has a non-zero `+0x0C` word.
+/// `cTreeNd_c::getTreeNextNotChild`: the next node of a depth-first walk that
+/// skips this node's children: the next sibling of the node or of the nearest
+/// ancestor that has one.
 ///
 /// # Original
-/// - Ghidra: `FUN_80161700` at `0x80161700` (60 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/80161700_FUN_80161700.c`
-/// - observed: `if (param_1[3] != 0) return param_1[3]; param_1 = *param_1;
-///   while (true) { if (param_1 == 0) return 0; if (param_1[3] != 0) break;
-///   param_1 = *param_1; } return param_1[3];`
+/// - `0x80161700`, 64 bytes.
 ///
 /// # Arguments
-/// - `node`: first node of the chain, or zero.
+/// - `node`: the current node.
 ///
 /// # Returns
-/// The payload word, or `0` when the chain is exhausted.
+/// The next node, or 0.
+///
+/// # Side effects
+/// None.
 ///
 /// # Safety
-/// Every non-null node must be readable through `+0x0C`.
+/// `node` must be a node of a well formed tree.
 ///
 /// # Confidence
-/// high - the two payload tests and the next-link walk are literal.
+/// high - the loop is in the listing.
 pub unsafe fn fn_80161700(node: usize) -> u32 {
-    if platform::read_u32(node + 0x0C) != 0 {
-        return platform::read_u32(node + 0x0C);
+    let link = CTreeNd::at(node);
+    if link.next() != 0 {
+        return link.next();
     }
-    let mut current = platform::read_u32(node) as usize;
+    let mut ancestor = link.parent() as usize;
     loop {
-        if current == 0 {
+        if ancestor == 0 {
             return 0;
         }
-        if platform::read_u32(current + 0x0C) != 0 {
-            return platform::read_u32(current + 0x0C);
+        let up = CTreeNd::at(ancestor);
+        if up.next() != 0 {
+            return up.next();
         }
-        current = platform::read_u32(current) as usize;
+        ancestor = up.parent() as usize;
     }
 }
 
-/// Appends `node` at the tail of a singly-linked list and stores its key.
-///
-/// A bad argument calls the empty guard [`LIST_BAD_ARG`] exactly as the
-/// original does; the guard is a no-op, so the later dereference still happens.
+/// `cUnaryTreeMg_c::add`: appends `node` to the singly linked list at `list`
+/// and records `owner` in it. A node already linked is left alone.
 ///
 /// # Original
-/// - Ghidra: `FUN_80161750` at `0x80161750` (160 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/80161750_FUN_80161750.c`
-/// - observed: `if (param_1 == 0 || param_2 == 0 || param_3 == 0) FUN_80161740();
-///   ... *param_2 = param_3; param_2[1] = 0;`
+/// - `0x80161750`, 164 bytes.
 ///
 /// # Arguments
-/// - `list`: address of the head pointer.
-/// - `node`: node to append; `+0x00` key, `+0x04` next.
-/// - `key`: key word stored at `node + 0x00`.
+/// - `list`: one word pointing at the first node.
+/// - `node`: `cUnaryTreeNd_c`.
+/// - `owner`: value stored in the node.
 ///
 /// # Side effects
-/// Links the node at the tail (or head) and clears its next word.
+/// Calls `cUnaryTree_Fatal` (empty) if any argument is 0; links the node.
 ///
 /// # Safety
-/// `list` must be readable/writable for one word and `node` for eight bytes.
-/// The guard does not make null pointers safe.
+/// The list must be well formed.
 ///
 /// # Confidence
-/// high - the guard, head path, tail walk and two stores are literal.
-pub unsafe fn fn_80161750(list: usize, node: usize, key: u32) {
-    if list == 0 || node == 0 || key == 0 {
+/// high - every branch is in the listing.
+pub unsafe fn fn_80161750(list: usize, node: usize, owner: u32) {
+    if list == 0 || node == 0 || owner == 0 {
         platform::call0(LIST_BAD_ARG);
     }
     if node == 0 {
@@ -9769,9 +9681,9 @@ pub unsafe fn fn_80161750(list: usize, node: usize, key: u32) {
         platform::write_u32(list, node as u32);
     } else {
         loop {
-            let next = platform::read_u32(current + 4) as usize;
+            let next = CUnaryTreeNd::at(current).next() as usize;
             if next == 0 {
-                platform::write_u32(current + 4, node as u32);
+                CUnaryTreeNd::at(current).set_next(node as u32);
                 break;
             }
             if next == node {
@@ -9780,49 +9692,47 @@ pub unsafe fn fn_80161750(list: usize, node: usize, key: u32) {
             current = next;
         }
     }
-    platform::write_u32(node, key);
-    platform::write_u32(node + 4, 0);
+    let added = CUnaryTreeNd::at(node);
+    added.set_owner(owner);
+    added.set_next(0);
 }
 
-/// Removes `node` from a singly-linked list when its key matches.
-///
-/// The key check is `*node == key`; the search then walks the `+0x04` links.
-/// The node's two words are cleared only when it was actually found.
+/// `cUnaryTreeMg_c::remove`: unlinks `node` if `owner` matches the value
+/// stored in it.
 ///
 /// # Original
-/// - Ghidra: `FUN_80161800` at `0x80161800` (180 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/80161800_FUN_80161800.c`
-/// - observed: `if ((param_2 != 0) && (*param_2 == param_3)) { ... *param_2 = 0;
-///   param_2[1] = 0; }`
+/// - `0x80161800`, 184 bytes.
 ///
 /// # Arguments
-/// - `list`: address of the head pointer.
-/// - `node`: node to unlink.
-/// - `key`: expected key at `node + 0x00`.
+/// - `list`: one word pointing at the first node.
+/// - `node`: `cUnaryTreeNd_c`.
+/// - `owner`: must equal the node's owner word.
 ///
 /// # Side effects
-/// Rewrites the predecessor's next word and zeroes both node words.
+/// Calls `cUnaryTree_Fatal` (empty) if any argument is 0; unlinks and clears
+/// the node.
 ///
 /// # Safety
-/// `node` must be a valid node and, when found, be linked in `list`.
+/// The list must be well formed.
 ///
 /// # Confidence
-/// high - the key test, head case, walk and two clears are literal.
-pub unsafe fn fn_80161800(list: usize, node: usize, key: u32) {
-    if list == 0 || node == 0 || key == 0 {
+/// high - every branch is in the listing.
+pub unsafe fn fn_80161800(list: usize, node: usize, owner: u32) {
+    if list == 0 || node == 0 || owner == 0 {
         platform::call0(LIST_BAD_ARG);
     }
-    if node == 0 || platform::read_u32(node) != key {
+    if node == 0 || CUnaryTreeNd::at(node).owner() != owner {
         return;
     }
+    let removed = CUnaryTreeNd::at(node);
     let mut current = platform::read_u32(list) as usize;
     if current == node {
-        platform::write_u32(list, platform::read_u32(node + 4));
+        platform::write_u32(list, removed.next());
     } else {
         loop {
-            let next = platform::read_u32(current + 4) as usize;
+            let next = CUnaryTreeNd::at(current).next() as usize;
             if next == node {
-                platform::write_u32(current + 4, platform::read_u32(node + 4));
+                CUnaryTreeNd::at(current).set_next(removed.next());
                 break;
             }
             if next == 0 {
@@ -9831,30 +9741,26 @@ pub unsafe fn fn_80161800(list: usize, node: usize, key: u32) {
             current = next;
         }
     }
-    platform::write_u32(node, 0);
-    platform::write_u32(node + 4, 0);
+    removed.set_owner(0);
+    removed.set_next(0);
 }
 
-/// Unlinks every node of a list and zeroes each node's two link words.
+/// `cUnaryTreeMg_c::clear`: empties the list and clears every node.
 ///
 /// # Original
-/// - Ghidra: `FUN_801618c0` at `0x801618c0` (92 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/801618c0_FUN_801618c0.c`
-/// - observed: `puVar1 = *param_1; *param_1 = 0; while (puVar1 != 0) {
-///   puVar2 = puVar1[1]; *puVar1 = 0; puVar1[1] = 0; puVar1 = puVar2; }`
+/// - `0x801618C0`, 88 bytes.
 ///
 /// # Arguments
-/// - `list`: address of the head pointer; it is cleared first.
+/// - `list`: one word pointing at the first node.
 ///
 /// # Side effects
-/// Writes the list head and every reachable node.
+/// Calls `cUnaryTree_Fatal` (empty) if `list` is 0; writes every node.
 ///
 /// # Safety
-/// Every node in the chain must be writable. A null `list` still dereferences
-/// after the no-op guard.
+/// The list must be well formed.
 ///
 /// # Confidence
-/// high - the detach, walk and two clears are literal.
+/// high - the loop is in the listing.
 pub unsafe fn fn_801618c0(list: usize) {
     if list == 0 {
         platform::call0(LIST_BAD_ARG);
@@ -9862,9 +9768,10 @@ pub unsafe fn fn_801618c0(list: usize) {
     let mut current = platform::read_u32(list) as usize;
     platform::write_u32(list, 0);
     while current != 0 {
-        let next = platform::read_u32(current + 4) as usize;
-        platform::write_u32(current, 0);
-        platform::write_u32(current + 4, 0);
+        let node = CUnaryTreeNd::at(current);
+        let next = node.next() as usize;
+        node.set_owner(0);
+        node.set_next(0);
         current = next;
     }
 }
@@ -9894,23 +9801,24 @@ pub unsafe fn fn_801618c0(list: usize) {
 /// medium - the loop and offsets are literal, but the slot's role is inferred
 /// from the paired append in the neighbouring code.
 pub unsafe fn fn_80161920(this: usize) {
-    let array = platform::read_u32(this + 0x04) as usize;
-    if array == 0 || platform::read_u16(this) == 0 {
+    let f_arc_load = FArcLoad::at(this);
+    let array = f_arc_load.unk_4() as usize;
+    if array == 0 || f_arc_load.unk_0() == 0 {
         return;
     }
     // observed: every pass re-reads `+0x02` with `lha` (signed) and `+0x04`.
-    platform::write_u16(this + 0x02, platform::read_u16(this + 0x02).wrapping_sub(1));
+    f_arc_load.set_unk_2(f_arc_load.unk_2().wrapping_sub(1));
     loop {
-        let index = platform::read_u16(this + 0x02) as i16 as i32;
+        let index = f_arc_load.unk_2() as i16 as i32;
         if index < 0 {
             break;
         }
-        let vtable = platform::read_u32(this + 0x10) as usize;
-        let array = platform::read_u32(this + 0x04);
+        let vtable = f_arc_load.unk_10() as usize;
+        let array = f_arc_load.unk_4();
         let entry = platform::read_u32(array.wrapping_add((index as u32) << 2) as usize);
         let pop = platform::read_u32(vtable + 0x10) as usize;
         platform::call2(pop, this as u32, entry);
-        platform::write_u16(this + 0x02, platform::read_u16(this + 0x02).wrapping_sub(1));
+        f_arc_load.set_unk_2(f_arc_load.unk_2().wrapping_sub(1));
     }
 }
 
@@ -9946,33 +9854,34 @@ pub unsafe fn fn_80161920(this: usize) {
 /// medium - the loop is literal; the slot and the `+0x0E` word are inferred
 /// state-machine fields.
 pub unsafe fn fn_801619b0(this: usize, force: u32) -> u32 {
-    let array = platform::read_u32(this + 0x04) as usize;
-    if array == 0 || platform::read_u16(this) == 2 {
+    let f_arc_load = FArcLoad::at(this);
+    let array = f_arc_load.unk_4() as usize;
+    if array == 0 || f_arc_load.unk_0() == 2 {
         return 2;
     }
     // observed: every pass re-reads `+0x02` with `lha` (signed) and `+0x04`;
     // the result is `lha +0x00`, sign-extended.
     loop {
-        let index = platform::read_u16(this + 0x02) as i16 as i32;
-        let array = platform::read_u32(this + 0x04);
+        let index = f_arc_load.unk_2() as i16 as i32;
+        let array = f_arc_load.unk_4();
         if platform::read_u32(array.wrapping_add((index as u32) << 2) as usize) == 0 {
             break;
         }
-        let vtable = platform::read_u32(this + 0x10) as usize;
+        let vtable = f_arc_load.unk_10() as usize;
         let step = platform::read_u32(vtable + 0x0C) as usize;
         let state = platform::call1(step, this as u32) as u16;
-        platform::write_u16(this, state);
+        f_arc_load.set_unk_0(state);
         if state != 2 {
             break;
         }
-        let next = platform::read_u16(this + 0x02).wrapping_add(1);
-        platform::write_u16(this + 0x0E, 0);
-        platform::write_u16(this + 0x02, next);
+        let next = f_arc_load.unk_2().wrapping_add(1);
+        f_arc_load.set_unk_e(0);
+        f_arc_load.set_unk_2(next);
         if force == 0 {
             break;
         }
     }
-    platform::read_u16(this) as i16 as i32 as u32
+    f_arc_load.unk_0() as i16 as i32 as u32
 }
 
 /// Runs the state machine until it leaves state `1`.
@@ -9995,53 +9904,42 @@ pub unsafe fn fn_801619b0(this: usize, force: u32) -> u32 {
 /// # Confidence
 /// high - the guard, the call and the comparison are literal.
 pub unsafe fn fn_80161a70(this: usize) -> bool {
-    if platform::read_u16(this) == 1 {
+    let f_arc_load = FArcLoad::at(this);
+    if f_arc_load.unk_0() == 1 {
         let state = platform::in_frame(0x8016_19B0, || fn_801619b0(this, 0)) as u16;
-        platform::write_u16(this, state);
+        f_arc_load.set_unk_0(state);
     }
-    platform::read_u16(this) != 1
+    f_arc_load.unk_0() != 1
 }
 
-/// Destroys the sound bank's list, restores the base vtable and optionally
-/// frees the bank.
-///
-/// Every node reachable from `+0x54` is unlinked with [`fn_80162ca0`], the
-/// header at `+0x54` is re-read each round (the unlink clears the owner's
-/// pointer), and the base vtable is stored at `+0x60`.
+/// `fBase_c` deleting destructor: detaches every object linked at `+0x54`.
 ///
 /// # Original
-/// - Ghidra: `FUN_80161c40` at `0x80161c40` (120 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/80161c40_FUN_80161c40.c`
-/// - observed: `iVar1 = *(int *)(param_1 + 0x54);
-///   *(undefined **)(param_1 + 0x60) = &DAT_80329410;
-///   while (iVar1 != 0) { FUN_80162ca0(iVar1); iVar1 = *(int *)(param_1 + 0x54); }
-///   if (0 < param_2) fun_80162920(param_1);`
+/// - `0x80161C40`, 116 bytes.
 ///
 /// # Arguments
-/// - `this`: sound-bank object, or zero.
-/// - `deleting`: positive to free the bank after teardown.
+/// - `this`: the object, or 0.
+/// - `deleting`: `> 0` also frees it.
 ///
 /// # Returns
-/// `this` unchanged.
+/// `this`.
 ///
 /// # Side effects
-/// Unlinks the whole `+0x54` list, overwrites the vtable at `+0x60` and may
-/// free `this` through [`fn_80162920`].
+/// Clears the link list and maybe frees `this`.
 ///
 /// # Safety
-/// A non-null `this` must be a live bank whose `+0x54` list can be unlinked;
-/// after a positive `deleting` it must not be used again.
+/// A non-null `this` must be a constructed `fBase_c`.
 ///
 /// # Confidence
-/// high - the guard, vtable store, loop and both calls are literal and both
-/// callees already have bodies in this file.
+/// high - loop and calls from the listing.
 pub unsafe fn fn_80161c40(this: usize, deleting: i32) -> usize {
+    let f_base = FBase::at(this);
     if this != 0 {
-        let mut node = platform::read_u32(this + 0x54) as usize;
-        platform::write_u32(this + 0x60, 0x8032_9410);
-        while node != 0 {
-            platform::in_frame(0x8016_2CA0, || fn_80162ca0(node));
-            node = platform::read_u32(this + 0x54) as usize;
+        let mut link = f_base.unk_54() as usize;
+        platform::write_u32(this + FBase::OFFSET_VPTR, FBASE_VTABLE);
+        while link != 0 {
+            platform::in_frame(0x8016_2CA0, || fn_80162ca0(link));
+            link = f_base.unk_54() as usize;
         }
         if deleting > 0 {
             fn_80162920(this as u32);
@@ -10078,10 +9976,11 @@ pub unsafe fn fn_80161c40(this: usize, deleting: i32) -> usize {
 /// # Confidence
 /// medium - the call is literal, but Ghidra printed it as an indirect jump.
 pub unsafe fn fn_80163a60(this: usize) {
+    let m2d_simple = M2dSimple::at(this);
     let object = this + 0x10;
     let vtable = platform::read_u32(object) as usize;
     let method = platform::read_u32(vtable + 0x38) as usize;
-    let enabled = (platform::read_u32(this + 0x94) & 1) != 0;
+    let enabled = (m2d_simple.unk_94() & 1) != 0;
     platform::call2(method, object as u32, enabled as u32);
 }
 
@@ -10107,6 +10006,7 @@ pub unsafe fn fn_80163a60(this: usize) {
 /// medium - the four stores and the call are literal; the query's output
 /// layout is inferred from the four returned words.
 pub unsafe fn fn_80163a90(this: usize) {
+    let m2d_simple = M2dSimple::at(this);
     let object = this + 0x10;
     let mut transform = crate::platform::GuestLocal::new( [0u32; 4]);
     platform::call2(
@@ -10114,10 +10014,10 @@ pub unsafe fn fn_80163a90(this: usize) {
         transform.as_mut_ptr() as u32,
         object as u32,
     );
-    platform::write_u32(this + 0x64, transform[0]);
-    platform::write_u32(this + 0x68, transform[1]);
-    platform::write_u32(this + 0x6C, transform[2]);
-    platform::write_u32(this + 0x70, transform[3]);
+    m2d_simple.set_unk_64(transform[0]);
+    m2d_simple.set_unk_68(transform[1]);
+    m2d_simple.set_unk_6c(transform[2]);
+    m2d_simple.set_unk_70(transform[3]);
     let vtable = platform::read_u32(object) as usize;
     platform::call2(
         platform::read_u32(vtable + 0x30) as usize,
@@ -10158,12 +10058,13 @@ pub unsafe fn fn_80163a90(this: usize) {
 /// medium - control flow and offsets are literal; the dispatch target is a
 /// jumptable whose argument list comes from the caller.
 pub unsafe fn fn_80163c70(this: usize, arg: u32, source: usize) -> u32 {
-    if platform::read_u32(this + 0x20) != 0 {
+    let m2d_simple = M2dSimple::at(this);
+    if m2d_simple.unk_20() != 0 {
         return 1;
     }
     let mut parent = source;
     if parent == 0 {
-        parent = platform::read_u32(this + 0x84) as usize;
+        parent = m2d_simple.unk_84() as usize;
         if parent == 0 {
             return 0;
         }
@@ -10181,7 +10082,7 @@ pub unsafe fn fn_80163c70(this: usize, arg: u32, source: usize) -> u32 {
         platform::read_u32(parent + 4),
     );
     if result != 0 {
-        let callback = platform::read_u32(this + 8) as usize;
+        let callback = m2d_simple.unk_8() as usize;
         platform::call1(
             platform::read_u32(callback + 0x10) as usize,
             this as u32,
@@ -10216,10 +10117,11 @@ pub unsafe fn fn_80163c70(this: usize, arg: u32, source: usize) -> u32 {
 /// medium - the arithmetic is literal; the helper itself is untranslated, so
 /// its role is inferred.
 pub unsafe fn fn_80163e10(this: usize, a: u32, b: u32, c: u32) -> u32 {
+    let m2d_simple = M2dSimple::at(this);
     let result = platform::call5(
         FN_RECURSIVE_APPLY,
         this as u32,
-        platform::read_u32(this + 0x20),
+        m2d_simple.unk_20(),
         a,
         b,
         c,
@@ -10251,8 +10153,9 @@ pub unsafe fn fn_80163e10(this: usize, a: u32, b: u32, c: u32) -> u32 {
 /// medium - the call, clear and literal `1` are visible; the release role is
 /// inferred from `0x802B9290`'s own body.
 pub unsafe fn fn_80163fb0(this: usize) -> u32 {
-    platform::call1(HEAP_RELEASE, platform::read_u32(this + 0x14));
-    platform::write_u32(this + 0x14, 0);
+    let m2d_anm_res_v2 = M2dAnmResV2::at(this);
+    platform::call1(HEAP_RELEASE, m2d_anm_res_v2.unk_14());
+    m2d_anm_res_v2.set_unk_14(0);
     1
 }
 
@@ -10424,15 +10327,16 @@ pub unsafe fn fn_801642c0(value: f64, key: u32, tree: usize) {
 /// # Confidence
 /// high - the call, the two branches and the bit operations are literal.
 pub unsafe fn fn_80164460(this: usize, value: u32) {
+    let m2d_anm_group_base = M2dAnmGroupBase::at(this);
     platform::in_frame(0x8016_4080, || fn_80164080(
-        platform::read_u32(this + 4),
-        platform::read_u32(platform::read_u32(this + 8) as usize) as usize,
+        m2d_anm_group_base.unk_4(),
+        platform::read_u32(m2d_anm_group_base.unk_8() as usize) as usize,
         value,
     ));
     if value == 0 {
-        platform::write_u8(this + 0x0C, platform::read_u8(this + 0x0C) & 0xFE);
+        m2d_anm_group_base.set_unk_c(m2d_anm_group_base.unk_c() & 0xFE);
     } else {
-        platform::write_u8(this + 0x0C, platform::read_u8(this + 0x0C) | 1);
+        m2d_anm_group_base.set_unk_c(m2d_anm_group_base.unk_c() | 1);
     }
 }
 
@@ -10538,7 +10442,8 @@ pub unsafe fn fn_80168100(this: usize, deleting: i32) -> usize {
 /// medium - the query, the local descriptor and the four arguments are
 /// literal; the `void` declaration hides the forwarded return value.
 pub unsafe fn fn_80168180(this: usize, arg: u32, out: u32) -> u32 {
-    let object = platform::read_u32(this + 4) as usize;
+    let bmdl = Bmdl::at(this);
+    let object = bmdl.scn_obj() as usize;
     let mut cast = 0usize;
     if object != 0 {
         let mut typeinfo = crate::platform::GuestLocal::new( [DESCRIPTOR_802F8FD8 as u32, 0u32]);
@@ -10645,10 +10550,11 @@ pub unsafe fn fn_8016a030(this: usize, deleting: i32) -> usize {
 /// # Confidence
 /// high - the guard, release call and clear are literal.
 pub unsafe fn fn_8016a090(this: usize) {
-    let child = platform::read_u32(this + 4);
+    let scnleaf = M3dScnLeaf::at(this);
+    let child = scnleaf.scn_obj();
     if child != 0 {
         platform::call1(0x8024_9AC0, child);
-        platform::write_u32(this + 4, 0);
+        scnleaf.set_scn_obj(0);
     }
 }
 
@@ -10681,17 +10587,18 @@ pub unsafe fn fn_8016a090(this: usize) {
 /// high - the vtable store, six constant stores and two byte clears are
 /// literal.
 pub unsafe fn fn_80168b40(this: usize) {
+    let calcratio = M3dCalcRatio::at(this);
     let a = platform::read_u32(INTERP_VALUE_A);
     let b = platform::read_u32(INTERP_VALUE_B);
     platform::write_u32(this, INTERP_VALUE_VTABLE as u32);
-    platform::write_u32(this + 0x04, a);
-    platform::write_u32(this + 0x08, b);
-    platform::write_u32(this + 0x0C, a);
-    platform::write_u32(this + 0x10, a);
-    platform::write_u32(this + 0x14, b);
-    platform::write_u32(this + 0x18, b);
-    platform::write_u8(this + 0x1C, 0);
-    platform::write_u8(this + 0x1D, 0);
+    calcratio.set_unk_4(f32::from_bits(a));
+    calcratio.set_unk_8(f32::from_bits(b));
+    calcratio.set_step(f32::from_bits(a));
+    calcratio.set_unk_10(f32::from_bits(a));
+    calcratio.set_unk_14(f32::from_bits(b));
+    calcratio.set_unk_18(f32::from_bits(b));
+    calcratio.set_unk_1c(0);
+    calcratio.set_unk_1d(0);
 }
 
 /// Restores the five value fields to the two reset constants.
@@ -10715,13 +10622,14 @@ pub unsafe fn fn_80168b40(this: usize) {
 /// # Confidence
 /// high - the five loads/stores are literal.
 pub unsafe fn fn_80168b90(this: usize) {
+    let calcratio = M3dCalcRatio::at(this);
     let b = platform::read_u32(INTERP_VALUE_B);
     let a = platform::read_u32(INTERP_VALUE_A);
-    platform::write_u32(this + 0x04, a);
-    platform::write_u32(this + 0x08, b);
-    platform::write_u32(this + 0x10, a);
-    platform::write_u32(this + 0x14, b);
-    platform::write_u32(this + 0x18, b);
+    calcratio.set_unk_4(f32::from_bits(a));
+    calcratio.set_unk_8(f32::from_bits(b));
+    calcratio.set_unk_10(f32::from_bits(a));
+    calcratio.set_unk_14(f32::from_bits(b));
+    calcratio.set_unk_18(f32::from_bits(b));
 }
 
 /// Reports whether the interpolator is back at its reset value.
@@ -10735,16 +10643,16 @@ pub unsafe fn fn_80168b90(this: usize) {
 /// - `this`: interpolator object.
 ///
 /// # Returns
-/// `true` when `+0x04` bit-equals the `r2 - 0x53D8` constant.
+/// `true` when `+0x04` equals the `r2 - 0x53D8` constant.
 ///
 /// # Safety
 /// `this + 4` must be readable.
 ///
 /// # Confidence
-/// high - one comparison of two loaded words; bit equality is used instead of
-/// a float compare, which differs only for NaN inputs.
+/// high - one `fcmpu` of two loaded floats.
 pub unsafe fn fn_80168cb0(this: usize) -> bool {
-    platform::read_u32(INTERP_VALUE_A) == platform::read_u32(this + 0x04)
+    let calcratio = M3dCalcRatio::at(this);
+    platform::read_f32(INTERP_VALUE_A) == calcratio.unk_4()
 }
 
 /// Constructs the interpolator's buffer view and publishes two constants.
@@ -10773,15 +10681,17 @@ pub unsafe fn fn_80168cb0(this: usize) -> bool {
 /// medium - the stores and calls are literal; the vtable-swap idiom implies a
 /// base-then-derived construction order.
 pub unsafe fn fn_80168d10(this: usize) -> usize {
+    let banm = M3dBanm::at(this);
+    let fanm = M3dFanm::at(this);
     platform::write_u32(this, INTERP_BASE_VTABLE as u32);
-    platform::write_u32(this + 0x04, 0);
-    platform::write_u32(this + 0x08, 0);
+    banm.set_anm_obj(0);
+    banm.set_heap_buffer(0);
     platform::in_frame(0x8016_A5E0, || fn_8016a5e0(this + 0x0C));
     let value = platform::read_u32(INTERP_VALUE_C);
     platform::write_u32(this, INTERP_ACTIVE_VTABLE as u32);
-    platform::write_u32(this + 0x28, value);
-    platform::write_u32(this + 0x30, value);
-    platform::write_u8(this + 0x34, 0);
+    fanm.set_frame_max(f32::from_bits(value));
+    fanm.set_frame(f32::from_bits(value));
+    fanm.set_play_mode(0);
     this
 }
 
@@ -10902,9 +10812,6 @@ const W64_FN_802967E0: usize = 0x8029_67E0;
 /// `0x802DA6F0` - copy a descriptor into the `+0x7C` field.
 const W64_FN_802DA6F0: usize = 0x802D_A6F0;
 
-/// `0x80162A70` - resolve a `u16` id against the global element table.
-const W64_FN_80162A70: usize = 0x8016_2A70;
-
 /// `0x80329518` - vtable installed by the class-A deleting destructor.
 const W64_CLASS_A_VTABLE: usize = 0x8032_9518;
 
@@ -10914,376 +10821,329 @@ const W64_CLASS_B_VTABLE: usize = 0x8032_9548;
 /// `0x80329578` - vtable installed by the class-C deleting destructor.
 const W64_CLASS_C_VTABLE: usize = 0x8032_9578;
 
-/// Zeroes a four-word list header and returns its address.
+/// `cTreeNd_c` constructor: an unlinked node.
 ///
 /// # Original
-/// - Ghidra: `FUN_80161530` at `0x80161530` (48 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/80161530_FUN_80161530.c`
-/// - observed: `FUN_80161560(); return param_1;`
+/// - `0x80161530`, 48 bytes.
 ///
 /// # Arguments
-/// - `this`: address of the 16-byte header zeroed by [`fn_80161560`].
+/// - `this`: 16 writable bytes.
 ///
 /// # Returns
-/// `this` unchanged.
+/// `this`.
 ///
 /// # Side effects
-/// Clears the four words at `+0x00..+0x0C`.
+/// Clears the four links.
 ///
 /// # Safety
-/// `this` must be writable for 16 bytes.
+/// `this` must be writable.
 ///
 /// # Confidence
-/// high - the forwarding call and the return are literal, and the callee has a
-/// body in this file.
+/// high - one call.
 pub unsafe fn fn_80161530(this: usize) -> usize {
     fn_80161560(this);
     this
 }
 
-/// Appends a leaf node to a root list or to a parent's child list.
-///
-/// A node is `{parent +0x00, first child +0x04, prev sibling +0x08,
-/// next sibling +0x0C}`. With `parent == 0` the node is appended to the chain
-/// rooted at `root`; otherwise it is stored under `parent` and its `+0x00`
-/// word is set to that parent.
+/// Appends `node` at the end of the sibling chain that starts at `first`.
+unsafe fn append_sibling(first: usize, node: usize) {
+    let mut current = first;
+    loop {
+        let next = CTreeNd::at(current).next() as usize;
+        if next == 0 {
+            CTreeNd::at(current).set_next(node as u32);
+            CTreeNd::at(node).set_prev(current as u32);
+            return;
+        }
+        current = next;
+    }
+}
+
+/// `cTreeMg_c::addTreeNode`: adds `node` as the last child of `parent`, or as
+/// the last root when `parent` is null.
 ///
 /// # Original
-/// - Ghidra: `FUN_80161580` at `0x80161580` (136 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/80161580_FUN_80161580.c`
-/// - observed: `if (param_2 == 0) return 0; if (param_3 == 0) { ... } else {
-///   *param_2 = param_3; iVar1 = *(int *)(param_3 + 4); ... } return 1;`
+/// - `0x80161580`, 160 bytes.
 ///
 /// # Arguments
-/// - `root`: address of the head word used when `parent` is zero.
-/// - `node`: node to append; must be null or eight readable/writable bytes.
-/// - `parent`: owning node, or zero to use `root`.
+/// - `root`: `cTreeMg_c`, one word pointing at the first root node.
+/// - `node`: `cTreeNd_c` to add, or 0.
+/// - `parent`: `cTreeNd_c`, or 0.
 ///
 /// # Returns
-/// `true` on success, `false` when `node` is null.
+/// Whether a node was added.
 ///
 /// # Side effects
-/// Writes the new link in the tail node, the node's `+0x08`/`+0x00` words and
-/// (for the `root` case) the head word.
+/// Links `node` into the tree.
 ///
 /// # Safety
-/// `node` and every node already in the chain must be live; `parent`, when
-/// non-zero, must be a live node.
+/// The tree must be well formed.
 ///
 /// # Confidence
-/// high - the null guard, both append paths and the three stores are literal.
+/// high - both paths are in the listing.
 pub unsafe fn fn_80161580(root: usize, node: usize, parent: usize) -> bool {
     if node == 0 {
         return false;
     }
     if parent == 0 {
-        let mut current = platform::read_u32(root) as usize;
-        if current == 0 {
+        let first = platform::read_u32(root) as usize;
+        if first == 0 {
             platform::write_u32(root, node as u32);
         } else {
-            loop {
-                let next = platform::read_u32(current + 0x0C) as usize;
-                if next == 0 {
-                    platform::write_u32(current + 0x0C, node as u32);
-                    platform::write_u32(node + 0x08, current as u32);
-                    break;
-                }
-                current = next;
-            }
+            append_sibling(first, node);
         }
     } else {
-        platform::write_u32(node, parent as u32);
-        let mut current = platform::read_u32(parent + 0x04) as usize;
-        if current == 0 {
-            platform::write_u32(parent + 0x04, node as u32);
+        CTreeNd::at(node).set_parent(parent as u32);
+        let first = CTreeNd::at(parent).child() as usize;
+        if first == 0 {
+            CTreeNd::at(parent).set_child(node as u32);
         } else {
-            loop {
-                let next = platform::read_u32(current + 0x0C) as usize;
-                if next == 0 {
-                    platform::write_u32(current + 0x0C, node as u32);
-                    platform::write_u32(node + 0x08, current as u32);
-                    break;
-                }
-                current = next;
-            }
+            append_sibling(first, node);
         }
     }
     true
 }
 
-/// Unlinks a childless node from its parent's child list.
-///
-/// The node is rejected when it still owns children (`+0x04` non-zero). The
-/// head case clears `*root`; otherwise the parent's first-child word or the
-/// previous sibling's next word is rewritten.
+/// `cTreeMg_c::removeTreeNode`: takes a childless node out of the tree.
 ///
 /// # Original
-/// - Ghidra: `FUN_80161620` at `0x80161620` (152 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/80161620_FUN_80161620.c`
-/// - observed: `if (param_2[1] != 0) return 0; ... param_2[2] = 0;
-///   param_2[3] = 0; *param_2 = 0; return 1;`
+/// - `0x80161620`, 160 bytes.
 ///
 /// # Arguments
-/// - `root`: address of the head word of the list the node may head.
-/// - `node`: leaf node to unlink.
+/// - `root`: `cTreeMg_c`.
+/// - `node`: `cTreeNd_c`, or 0.
 ///
 /// # Returns
-/// `true` when unlinked, `false` for a null node or a node with children.
+/// Whether the node was removed; a node with children is left alone.
 ///
 /// # Side effects
-/// Repairs the neighbour links and clears the node's parent, prev and next
-/// words (its child word is already zero).
+/// Relinks the neighbours and clears `node`'s parent and sibling links.
 ///
 /// # Safety
-/// `node` must be a live leaf and either be linked in `root` or carry valid
-/// neighbour words.
+/// The tree must be well formed.
 ///
 /// # Confidence
-/// high - the guards, all four neighbour repairs and the three clears are
-/// literal.
+/// high - every branch is in the listing.
 pub unsafe fn fn_80161620(root: usize, node: usize) -> bool {
     if node == 0 {
         return false;
     }
-    if platform::read_u32(node + 0x04) != 0 {
+    let link = CTreeNd::at(node);
+    if link.child() != 0 {
         return false;
     }
-    let prev = platform::read_u32(node + 0x08) as usize;
-    let next = platform::read_u32(node + 0x0C) as usize;
+    let prev = link.prev() as usize;
+    let next = link.next() as usize;
     if prev == 0 {
-        let parent = platform::read_u32(node) as usize;
+        let parent = link.parent() as usize;
         if parent == 0 {
             if node == platform::read_u32(root) as usize {
                 platform::write_u32(root, next as u32);
             }
         } else {
-            platform::write_u32(parent + 0x04, next as u32);
+            CTreeNd::at(parent).set_child(next as u32);
         }
     } else {
-        platform::write_u32(prev + 0x0C, next as u32);
+        CTreeNd::at(prev).set_next(next as u32);
     }
     if next != 0 {
-        platform::write_u32(next + 0x08, prev as u32);
+        CTreeNd::at(next).set_prev(prev as u32);
     }
-    platform::write_u32(node + 0x08, 0);
-    platform::write_u32(node + 0x0C, 0);
-    platform::write_u32(node, 0);
+    link.set_prev(0);
+    link.set_next(0);
+    link.set_parent(0);
     true
 }
 
-/// Reports whether an actor may advance this frame.
-///
-/// The `+0x50` queue must be absent or finished ([`fn_80161a70`]), and the
-/// `+0x14` lookup used by [`fn_801625b0`] must return zero.
+/// `fBase_c::preDelete`: ready to delete once its archive loads are finished
+/// and it has no children left.
 ///
 /// # Original
-/// - Ghidra: `FUN_80161ef0` at `0x80161ef0` (104 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/80161ef0_FUN_80161ef0.c`
-/// - observed: `if ((*(int *)(param_1 + 0x50) == 0) ||
-///   (iVar1 = FUN_80161a70(*(int *)(param_1 + 0x50)), iVar1 != 0)) {
-///   iVar1 = FUN_801625b0(param_1); if (iVar1 == 0) uVar2 = 1; else uVar2 = 0; }`
+/// - `0x80161EF0`, 100 bytes.
 ///
 /// # Arguments
-/// - `this`: live actor object.
+/// - `this`: the object.
 ///
 /// # Returns
-/// `true` when the queue gate is open and the lookup is empty.
+/// Whether deletion may go ahead.
 ///
 /// # Side effects
-/// [`fn_80161a70`] may advance the queue state machine.
+/// None.
 ///
 /// # Safety
-/// `this` must be a live actor; a non-null `+0x50` must be a live state object.
+/// `this` must be a live `fBase_c`.
 ///
 /// # Confidence
-/// medium - the branch and both callees are literal, but the `+0x50`/`+0x14`
-/// roles are inferred from the neighbouring actor code.
+/// high - two guards from the listing.
 pub unsafe fn fn_80161ef0(this: usize) -> bool {
-    let queue = platform::read_u32(this + 0x50) as usize;
+    let f_base = FBase::at(this);
+    let queue = f_base.unk_50() as usize;
     if queue != 0 && !platform::in_frame(0x8016_1A70, || fn_80161a70(queue)) {
         return false;
     }
     fn_801625b0(this) == 0
 }
 
-/// Advances the actor's enable/disable state machine and republishes its list
-/// membership.
+/// `fBase_c::connectProc`: the end-of-frame bookkeeping of one object.
 ///
-/// The `+0x0B` busy bit takes the short release path. Otherwise the peer
-/// returned by [`fn_80162590`] drives the `+0x0F` bits 1 and 3; then state
-/// `+0x0A` selects between the two published key pairs (`+0x30`/`+0x32` and
-/// `+0x40`/`+0x42`) and the child chain at `+0x14` is marked through
-/// [`fn_80162510`].
+/// It inherits the parent's stop flags, then either applies what was asked for
+/// during the frame (new execute or draw order, joining the create, execute and
+/// draw lists) or, if deletion was asked for, moves the object to the delete
+/// list and asks its children to go too.
 ///
 /// # Original
-/// - Ghidra: `FUN_801622e0` at `0x801622e0` (552 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/801622e0_FUN_801622e0.c`
-/// - observed: `if (*(char *)(param_1 + 0xb) == '\0') { iVar1 = FUN_80162590();
-///   ... if (*(char *)(param_1 + 10) == '\x01') { ... } } else { ... } return 1;`
+/// - `0x801622E0`, 560 bytes.
 ///
 /// # Arguments
-/// - `this`: live actor object.
+/// - `this`: the object.
 ///
 /// # Returns
-/// Always `1`.
+/// 1.
 ///
 /// # Side effects
-/// Toggles the `+0x0F` flags, moves entries between the wave-40 sound/actor
-/// lists, rewrites the two published `u16` keys and marks every child at
-/// `+0x14`.
+/// Flags and list links of the object and, on deletion, of its children.
 ///
 /// # Safety
-/// `this` must be a live actor; its `+0x14` chain and the list heads
-/// [`SB_LIST_2`]..[`SB_LIST_5`] must be valid.
+/// `this` must be a live `fBase_c`.
 ///
 /// # Confidence
-/// high - every branch, mask and store is literal; only the list roles are
-/// inherited from the wave-40 bodies.
+/// high - every branch checked against the listing.
 pub unsafe fn fn_801622e0(this: usize) -> u32 {
-    if platform::read_u8(this + 0x0B) == 0 {
-        let peer = fn_80162590(this) as usize;
-        if peer != 0 {
-            let peer_flags = platform::read_u8(peer + 0x0F);
-            if (peer_flags & 1) == 0 && (peer_flags & 2) == 0 {
-                if (platform::read_u8(this + 0x0F) & 2) != 0 {
-                    let flags = platform::read_u8(this + 0x0F) & 0xFD;
-                    platform::write_u8(this + 0x0F, flags);
-                }
-            } else {
-                let flags = platform::read_u8(this + 0x0F) | 2;
-                platform::write_u8(this + 0x0F, flags);
-            }
-            if (peer_flags & 4) == 0 && (peer_flags & 8) == 0 {
-                if (platform::read_u8(this + 0x0F) & 8) != 0 {
-                    let flags = platform::read_u8(this + 0x0F) & 0xF7;
-                    platform::write_u8(this + 0x0F, flags);
-                }
-            } else {
-                let flags = platform::read_u8(this + 0x0F) | 8;
-                platform::write_u8(this + 0x0F, flags);
-            }
+    let object = FBase::at(this);
+    let manager = object.manager();
+    let execute_node = manager.execute_node().addr() as usize;
+    let draw_node = manager.draw_node().addr() as usize;
+    if !object.delete_request() {
+        let parent = fn_80162590(this) as usize;
+        if parent != 0 {
+            let parent_flags = FBase::at(parent).proc_control();
+            inherit_stop(object, parent_flags, STOP_EXECUTE, PARENT_STOPS_EXECUTE);
+            inherit_stop(object, parent_flags, STOP_DRAW, PARENT_STOPS_DRAW);
         }
-        match platform::read_u8(this + 0x0A) {
-            1 => {
-                if platform::read_u16(this + 0x32) != platform::read_u16(this + 0x30) {
-                    fn_80160f60(SB_LIST_3, this + 0x24);
-                    let key = platform::read_u16(this + 0x32);
-                    platform::write_u16(this + 0x30, key);
-                    fn_80162b40(SB_LIST_3, this + 0x24);
+        match object.lifecycle_state() {
+            LIFECYCLE_ACTIVE => {
+                let execute = manager.execute_node();
+                if execute.new_order() != execute.order() {
+                    fn_80160f60(EXECUTE_LIST, execute_node);
+                    execute.set_order(execute.new_order());
+                    fn_80162b40(EXECUTE_LIST, execute_node);
                 }
-                if platform::read_u16(this + 0x42) != platform::read_u16(this + 0x40) {
-                    fn_80160f60(SB_LIST_4, this + 0x34);
-                    let key = platform::read_u16(this + 0x42);
-                    platform::write_u16(this + 0x40, key);
-                    fn_80162b40(SB_LIST_4, this + 0x34);
+                let draw = manager.draw_node();
+                if draw.new_order() != draw.order() {
+                    fn_80160f60(DRAW_LIST, draw_node);
+                    draw.set_order(draw.new_order());
+                    fn_80162b40(DRAW_LIST, draw_node);
                 }
             }
-            2 => {}
+            LIFECYCLE_DELETING => {}
             _ => {
-                if platform::read_u8(this + 0x0D) == 0 {
-                    if platform::read_u8(this + 0x0C) != 0 {
-                        platform::write_u8(this + 0x0C, 0);
-                        fn_80162b40(SB_LIST_3, this + 0x24);
-                        fn_80162b40(SB_LIST_4, this + 0x34);
-                        platform::write_u8(this + 0x0A, 1);
-                    }
-                } else {
-                    platform::write_u8(this + 0x0D, 0);
-                    fn_80160fe0(SB_LIST_2, this + 0x24);
+                if object.create_request() {
+                    object.set_create_request(false);
+                    fn_80160fe0(CREATE_LIST, execute_node);
+                } else if object.update_request() {
+                    object.set_update_request(false);
+                    fn_80162b40(EXECUTE_LIST, execute_node);
+                    fn_80162b40(DRAW_LIST, draw_node);
+                    object.set_lifecycle_state(LIFECYCLE_ACTIVE);
                 }
             }
         }
     } else {
-        platform::write_u8(this + 0x0B, 0);
-        if platform::read_u8(this + 0x0A) == 1 {
-            fn_80160f60(SB_LIST_3, this + 0x24);
-            fn_80160f60(SB_LIST_4, this + 0x34);
+        object.set_delete_request(false);
+        if object.lifecycle_state() == LIFECYCLE_ACTIVE {
+            fn_80160f60(EXECUTE_LIST, execute_node);
+            fn_80160f60(DRAW_LIST, draw_node);
         } else {
-            fn_80160f60(SB_LIST_2, this + 0x24);
+            fn_80160f60(CREATE_LIST, execute_node);
         }
-        fn_80161020(SB_LIST_5, this + 0x24);
-        platform::write_u8(this + 0x0A, 2);
-        let mut node = platform::read_u32(this + 0x14) as usize;
-        while node != 0 {
-            platform::in_frame(0x8016_2510, || fn_80162510(platform::read_u32(node + 0x10) as usize));
-            node = platform::read_u32(node + 0x0C) as usize;
-        }
+        fn_80161020(DELETE_LIST, execute_node);
+        object.set_lifecycle_state(LIFECYCLE_DELETING);
+        delete_children(this);
     }
     1
 }
 
-/// Recursively marks an actor and its `+0x14` child chain as shutting down.
-///
-/// A node is skipped when `+0x0B` is already set or `+0x0A` is `2`; otherwise
-/// `+0x0B` becomes `1`, the virtual slot `+0x38` of the object at `+0x60`
-/// runs, and every `+0x14` child is visited in turn.
-///
-/// # Original
-/// - Ghidra: `FUN_80162510` at `0x80162510` (116 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/80162510_FUN_80162510.c`
-/// - observed: `if ((*(char *)(param_1 + 0xb) == '\0') &&
-///   (*(char *)(param_1 + 10) != '\x02')) { *(undefined1 *)(param_1 + 0xb) = 1;
-///   (**(code **)(*(int *)(param_1 + 0x60) + 0x38))();
-///   for (iVar1 = *(int *)(param_1 + 0x14); iVar1 != 0; iVar1 = *(int *)(iVar1 + 0xc)) { ... } }`
-///
-/// # Arguments
-/// - `this`: actor node; the recursion depth follows the `+0x14` chain.
-///
-/// # Side effects
-/// Sets `+0x0B`, runs one virtual call and recurses into each child's `+0x10`
-/// payload.
-///
-/// # Safety
-/// Every visited node and its `+0x60` vtable must be live; the chain must be
-/// acyclic.
-///
-/// # Confidence
-/// medium - the guards, bit store and recursion are literal; the virtual
-/// receiver at `+0x38` is inferred from the unchanged `r3`.
-pub unsafe fn fn_80162510(this: usize) {
-    if platform::read_u8(this + 0x0B) != 0 || platform::read_u8(this + 0x0A) == 2 {
-        return;
-    }
-    platform::write_u8(this + 0x0B, 1);
-    let vtable = platform::read_u32(this + 0x60) as usize;
-    let slot = platform::read_u32(vtable + 0x38) as usize;
-    platform::call1(slot, this as u32);
-    let mut node = platform::read_u32(this + 0x14) as usize;
-    while node != 0 {
-        platform::in_frame(0x8016_2510, || fn_80162510(platform::read_u32(node + 0x10) as usize));
-        node = platform::read_u32(node + 0x0C) as usize;
+/// Sets or clears the `inherited` bit according to whether the parent has
+/// `own` or `inherited` set.
+unsafe fn inherit_stop(object: FBase, parent_flags: u8, own: u8, inherited: u8) {
+    if parent_flags & (own | inherited) == 0 {
+        if object.proc_control() & inherited != 0 {
+            object.set_proc_control(object.proc_control() & !inherited);
+        }
+    } else {
+        object.set_proc_control(object.proc_control() | inherited);
     }
 }
 
-/// Resolves the descriptor behind a node's `+0x10` payload.
+/// Calls `deleteRequest` on every child of `this`.
+unsafe fn delete_children(this: usize) {
+    let mut node = FBase::at(this).manager().connect_node().child() as usize;
+    while node != 0 {
+        platform::in_frame(0x8016_2510, || {
+            fn_80162510(platform::read_u32(node + CONNECT_OWNER) as usize)
+        });
+        node = CTreeNd::at(node).next() as usize;
+    }
+}
+
+/// `fBase_c::deleteRequest`: marks the object and its descendants for
+/// deletion. `connectProc` acts on the mark.
 ///
 /// # Original
-/// - Ghidra: `FUN_80162b00` at `0x80162b00` (24 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/80162b00_FUN_80162b00.c`
-/// - observed: `if (param_2 == 0) return 0;
-///   uVar1 = FUN_80162a70(param_1,param_2 + 0x10); return uVar1;`
+/// - `0x80162510`, 124 bytes.
 ///
 /// # Arguments
-/// - `this`: table owner word handed to the resolver.
-/// - `node`: node whose `+0x10` payload is resolved, or zero.
-///
-/// # Returns
-/// The resolver result, or `0` for a null node.
+/// - `this`: the object.
 ///
 /// # Side effects
-/// None beyond the resolver's own locks/factory.
+/// Sets `delete_request`, calls the virtual `deleteReady` hook, recurses.
+/// Nothing if already marked or being deleted.
 ///
 /// # Safety
-/// A non-null `node` must be readable through `+0x10`.
+/// `this` must be a live `fBase_c`.
 ///
 /// # Confidence
-/// medium - the guard and the two call arguments are literal; the resolver's
-/// body is still untranslated.
-pub unsafe fn fn_80162b00(this: usize, node: usize) -> u32 {
-    if node == 0 {
+/// high - guards, virtual call and loop from the listing.
+pub unsafe fn fn_80162510(this: usize) {
+    let object = FBase::at(this);
+    if object.delete_request() || object.lifecycle_state() == LIFECYCLE_DELETING {
+        return;
+    }
+    object.set_delete_request(true);
+    platform::call1(fbase_virtual(this, FBASE_VT_DELETE_READY), this as u32);
+    delete_children(this);
+}
+
+/// `fBase_c::createChild`: [`fn_80162a70`] under `parent`.
+///
+/// # Original
+/// - `0x80162B00`, 24 bytes: a tail call that leaves `r5` (params) and `r6`
+///   (group type) as the caller set them.
+///
+/// # Arguments
+/// - `profile_name`: profile name id.
+/// - `parent`: `fBase_c *`; nothing is created for 0.
+///
+/// # Returns
+/// The new `fBase_c *`, or 0.
+///
+/// # Side effects
+/// Those of `fBase_make`.
+///
+/// # Safety
+/// `parent` must be 0 or a live `fBase_c`.
+///
+/// # Confidence
+/// high - five instructions.
+pub unsafe fn fn_80162b00(profile_name: usize, parent: usize) -> u32 {
+    if parent == 0 {
         return 0;
     }
-    platform::call2(W64_FN_80162A70, this as u32, (node + 0x10) as u32)
+    platform::call2(
+        FBASE_MAKE,
+        profile_name as u32,
+        (parent + FBASE_MANAGER) as u32,
+    )
 }
 
 /// Inserts a node into the global sorted list, ordered by the byte at `+0x0C`.
@@ -11448,13 +11308,14 @@ pub unsafe fn fn_80165820(a: usize, b: usize, align: i32) -> u32 {
 /// high - the guard, the virtual call, the heap-class argument and the clear
 /// are literal.
 pub unsafe fn fn_80165a80(this: usize) {
-    let child = platform::read_u32(this + 0x04) as usize;
+    let banm = M3dBanm::at(this);
+    let child = banm.anm_obj() as usize;
     if child != 0 {
         let vtable = platform::read_u32(child) as usize;
         let slot = platform::read_u32(vtable + 0x34) as usize;
         platform::call1(slot, child as u32);
-        platform::call2(W64_FN_802B99C0, platform::read_u32(this + 0x08), 3);
-        platform::write_u32(this + 0x04, 0);
+        platform::call2(W64_FN_802B99C0, banm.heap_buffer(), 3);
+        banm.set_anm_obj(0);
     }
 }
 
@@ -11585,8 +11446,9 @@ pub unsafe fn fn_80165e70(this: usize, count: i32) -> usize {
 /// # Confidence
 /// high - the stride, the tag test and the virtual slot are literal.
 pub unsafe fn fn_80166280(this: usize, index: u32) {
+    let anmmatclr = M3dAnmMatClr::at(this);
     let offset = index.wrapping_mul(0x38) as usize;
-    let element = platform::read_u32(this + 0x28) as usize + offset;
+    let element = anmmatclr.children() as usize + offset;
     if fn_80168060(element) != 0 {
         let vtable = platform::read_u32(element) as usize;
         let slot = platform::read_u32(vtable + 0x14) as usize;
@@ -11664,13 +11526,14 @@ pub unsafe fn fn_80166420(a: usize, b: usize, align: i32) -> u32 {
 /// high - the guard, the virtual call, the heap-class argument and the clear
 /// are literal.
 pub unsafe fn fn_80166680(this: usize) {
-    let child = platform::read_u32(this + 0x04) as usize;
+    let banm = M3dBanm::at(this);
+    let child = banm.anm_obj() as usize;
     if child != 0 {
         let vtable = platform::read_u32(child) as usize;
         let slot = platform::read_u32(vtable + 0x34) as usize;
         platform::call1(slot, child as u32);
-        platform::call2(W64_FN_802B99C0, platform::read_u32(this + 0x08), 3);
-        platform::write_u32(this + 0x04, 0);
+        platform::call2(W64_FN_802B99C0, banm.heap_buffer(), 3);
+        banm.set_anm_obj(0);
     }
 }
 
@@ -11794,8 +11657,9 @@ pub unsafe fn fn_80166a70(this: usize, count: i32) -> usize {
 /// # Confidence
 /// high - the stride, the tag test and the virtual slot are literal.
 pub unsafe fn fn_80166e80(this: usize, index: u32) {
+    let anmtexpat = M3dAnmTexPat::at(this);
     let offset = index.wrapping_mul(0x38) as usize;
-    let element = platform::read_u32(this + 0x28) as usize + offset;
+    let element = anmtexpat.children() as usize + offset;
     if fn_80168060(element) != 0 {
         let vtable = platform::read_u32(element) as usize;
         let slot = platform::read_u32(vtable + 0x14) as usize;
@@ -11873,13 +11737,14 @@ pub unsafe fn fn_80167000(a: usize, b: usize, align: i32) -> u32 {
 /// high - the guard, the virtual call, the heap-class argument and the clear
 /// are literal.
 pub unsafe fn fn_80167270(this: usize) {
-    let child = platform::read_u32(this + 0x04) as usize;
+    let banm = M3dBanm::at(this);
+    let child = banm.anm_obj() as usize;
     if child != 0 {
         let vtable = platform::read_u32(child) as usize;
         let slot = platform::read_u32(vtable + 0x34) as usize;
         platform::call1(slot, child as u32);
-        platform::call2(W64_FN_802B99C0, platform::read_u32(this + 0x08), 3);
-        platform::write_u32(this + 0x04, 0);
+        platform::call2(W64_FN_802B99C0, banm.heap_buffer(), 3);
+        banm.set_anm_obj(0);
     }
 }
 
@@ -12003,8 +11868,9 @@ pub unsafe fn fn_801676a0(this: usize, count: i32) -> usize {
 /// # Confidence
 /// high - the stride, the tag test and the virtual slot are literal.
 pub unsafe fn fn_80167ab0(this: usize, index: u32) {
+    let anmtexsrt = M3dAnmTexSrt::at(this);
     let offset = index.wrapping_mul(0x38) as usize;
-    let element = platform::read_u32(this + 0x28) as usize + offset;
+    let element = anmtexsrt.children() as usize + offset;
     if fn_80168060(element) != 0 {
         let vtable = platform::read_u32(element) as usize;
         let slot = platform::read_u32(vtable + 0x14) as usize;
@@ -12083,16 +11949,17 @@ pub unsafe fn fn_80167ec0(this: usize, count: i32) -> usize {
 /// medium - the guards, calls and clears are literal; the `0x8016E740`
 /// argument is restored from the field just tested.
 pub unsafe fn fn_80167f30(this: usize) {
-    let first = platform::read_u32(this + 0x04);
+    let banm = M3dBanm::at(this);
+    let first = banm.anm_obj();
     if first != 0 {
         platform::call1(W64_FN_80249B40, first);
         platform::call1(W64_FN_80249AC0, first);
-        platform::write_u32(this + 0x04, 0);
+        banm.set_anm_obj(0);
     }
-    let second = platform::read_u32(this + 0x08);
+    let second = banm.heap_buffer();
     if second != 0 {
         fn_8016e740(second as usize);
-        platform::write_u32(this + 0x08, 0);
+        banm.set_heap_buffer(0);
     }
 }
 
@@ -12235,11 +12102,12 @@ pub unsafe fn fn_8016dca0(this: usize, count: i32) -> usize {
 /// medium - the call order, buffer size and two byte stores are literal; the
 /// inner constructor's arguments are inferred from its own export.
 pub unsafe fn fn_8016ff60(this: usize, arg2: u32, arg3: u32, arg4: u32) {
+    let m_print_my_print_base_wchar_t = MPrintMyPrintBaseWcharT::at(this);
     platform::call3(W64_FN_80170630, this as u32, arg2, arg3);
     platform::call2(W64_FN_8016FFC0, this as u32, arg4);
     platform::call2(FN_UT_LIST_INIT, (this + 8) as u32, 0x14);
-    platform::write_u8(this + 0x14, 1);
-    platform::write_u8(this + 0x15, 1);
+    m_print_my_print_base_wchar_t.set_unk_14(1);
+    m_print_my_print_base_wchar_t.set_unk_15(1);
 }
 
 // ===========================================================================
@@ -12316,9 +12184,6 @@ const W78_TYPE_HOLDER: usize = 0x802F_86C8;
 /// allocator by [`fn_80167fa0`].
 const W78_HEAP_TAG: usize = 0x8032_95A8;
 
-/// `0x80161CC0` - install three transform rows on the sound object.
-const W78_FN_80161CC0: usize = 0x8016_1CC0;
-
 /// `0x8016C9E0` - build the request packet handed to the layout dispatcher.
 const W78_FN_8016C9E0: usize = 0x8016_C9E0;
 
@@ -12391,198 +12256,139 @@ unsafe fn w78_read_row3(out: &mut [u32; 3], base: usize) {
     }
 }
 
-/// Applies one sound-bank list transition to the bank object.
+/// `fBase_c::postCreate`: on success moves the object from the create list to
+/// the execute and draw lists; on error asks for it to be deleted.
 ///
-/// `stage == 2` unlinks the two list nodes at `+0x24`/`+0x34` and sets the
-/// pending byte at `+0x0A`, unless the current sound group is already `3`, in
-/// which case only the `+0x0C` "done" byte is set. `stage == 1` marks the
-/// object and its whole child chain.
+/// During the execute pass the move is left to [`fn_801622e0`].
 ///
 /// # Original
-/// - Ghidra: `FUN_80161da0` at `0x80161da0` (144 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/80161da0_FUN_80161da0.c`
-/// - observed: `if (param_2 == 2) { FUN_80160f60(&DAT_80377a20,param_1 + 0x24);
-///   if (*(int *)(unaff_r13 + -0x6228) == 3) { *(undefined1 *)(param_1 + 0xc) = 1; }
-///   else { FUN_80162b40(&DAT_80377a34,param_1 + 0x24);
-///   FUN_80162b40(&DAT_80377a48,param_1 + 0x34); *(undefined1 *)(param_1 + 10) = 1; } }
-///   else if (param_2 == 1) { FUN_80162510(); }`
+/// - `0x80161DA0`, 160 bytes.
 ///
 /// # Arguments
-/// - `this`: bank object; `+0x24` and `+0x34` are its two list nodes, `+0x0A`
-///   the pending byte and `+0x0C` the done byte.
-/// - `stage`: `1` = mark the chain, `2` = run the transition; anything else
-///   does nothing.
+/// - `this`: the object.
+/// - `state`: `MAIN_STATE_e` of the create.
 ///
 /// # Side effects
-/// Unlinks or links the two nodes and writes one of the two state bytes.
+/// List updates and flags.
 ///
 /// # Safety
-/// `this` must be a live bank object while the global sound-bank lists are
-/// being edited.
+/// `this` must be a live `fBase_c`.
 ///
 /// # Confidence
-/// medium - every call and byte store is literal; `FUN_80162510` takes `this`
-/// although the export dropped the argument, and the three list identifiers
-/// come from the wave-40 sound-bank map.
-pub unsafe fn fn_80161da0(this: usize, stage: u32) {
-    if stage == 2 {
-        fn_80160f60(0x8037_7A20, this + 0x24);
-        if platform::read_u32(G_SB_CURRENT_GROUP) == 3 {
-            platform::write_u8(this + 0x0C, 1);
+/// high - both branches are in the listing.
+pub unsafe fn fn_80161da0(this: usize, state: u32) {
+    let object = FBase::at(this);
+    let execute_node = object.manager().execute_node().addr() as usize;
+    if state == MAIN_STATE_SUCCESS {
+        fn_80160f60(CREATE_LIST, execute_node);
+        if platform::read_u32(G_MAIN_LOOP_PHASE) == PHASE_EXECUTE {
+            object.set_update_request(true);
         } else {
-            fn_80162b40(0x8037_7A34, this + 0x24);
-            fn_80162b40(0x8037_7A48, this + 0x34);
-            platform::write_u8(this + 0x0A, 1);
+            fn_80162b40(EXECUTE_LIST, execute_node);
+            fn_80162b40(DRAW_LIST, object.manager().draw_node().addr() as usize);
+            object.set_lifecycle_state(LIFECYCLE_ACTIVE);
         }
-    } else if stage == 1 {
+    } else if state == MAIN_STATE_ERROR {
         platform::in_frame(0x8016_2510, || fn_80162510(this));
     }
 }
 
-/// Copies three 3-word transform rows out of the `0x80329350`..`0x80329368`
-/// globals and hands them to `0x80161CC0` low row first.
-///
-/// # Original
-/// - Ghidra: `FUN_80161e40` at `0x80161e40` (168 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/80161e40_FUN_80161e40.c`
-/// - observed: `local_38 = DAT_80329368; local_34 = DAT_8032936c;
-///   local_30 = DAT_80329370; ... local_18 = DAT_80329358;
-///   FUN_80161cc0(param_1,&local_20,&local_2c,&local_38);`
-///
-/// # Arguments
-/// - `context`: forwarded unchanged as the first argument.
-///
-/// # Side effects
-/// Calls `0x80161CC0` with three stack rows. This file leaves that callee
-/// untranslated because its own export loses the argument registers.
-///
-/// # Safety
-/// `context` must be what `0x80161CC0` expects; the three rows are stack
-/// copies of read-only globals.
-///
-/// # Confidence
-/// medium - the nine loads and the three pointers are literal; the identity of
-/// `0x80161CC0` is inferred from its four sibling wrappers.
-pub unsafe fn fn_80161e40(context: u32) {
-    let mut low = crate::platform::GuestLocal::new( [0u32; 3]);
-    let mut middle = crate::platform::GuestLocal::new( [0u32; 3]);
-    let mut high = crate::platform::GuestLocal::new( [0u32; 3]);
-    w78_read_row3(&mut low, 0x8032_9350);
-    w78_read_row3(&mut middle, 0x8032_935C);
-    w78_read_row3(&mut high, 0x8032_9368);
+/// Runs `commonPack` on `object` with the three member pointers stored at
+/// `table` (main, pre, post; three words each).
+unsafe fn run_pack(object: u32, table: usize) {
+    let mut main = crate::platform::GuestLocal::new([0u32; 3]);
+    let mut pre = crate::platform::GuestLocal::new([0u32; 3]);
+    let mut post = crate::platform::GuestLocal::new([0u32; 3]);
+    w78_read_row3(&mut main, table);
+    w78_read_row3(&mut pre, table + 0xC);
+    w78_read_row3(&mut post, table + 0x18);
     platform::call4(
-        W78_FN_80161CC0,
-        context,
-        low.as_mut_ptr() as usize as u32,
-        middle.as_mut_ptr() as usize as u32,
-        high.as_mut_ptr() as usize as u32,
+        FBASE_COMMON_PACK,
+        object,
+        main.as_mut_ptr() as usize as u32,
+        pre.as_mut_ptr() as usize as u32,
+        post.as_mut_ptr() as usize as u32,
     );
 }
 
-/// Same three-row install as [`fn_80161e40`] with the second row block.
+/// `fBase_c::createPack`: `preCreate`, `create`, `postCreate`.
 ///
 /// # Original
-/// - Ghidra: `FUN_80162020` at `0x80162020` (168 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/80162020_FUN_80162020.c`
-/// - observed: `local_38 = DAT_8032938c; ... local_2c = DAT_80329380;
-///   local_28 = DAT_80329384; local_24 = DAT_80329388; ... local_20 = DAT_80329374;
-///   ... FUN_80161cc0(param_1,&local_20,&local_2c,&local_38);`
+/// - `0x80161E40`, 176 bytes.
 ///
 /// # Arguments
-/// - `context`: forwarded unchanged as the first argument.
+/// - `object`: `fBase_c *`.
 ///
 /// # Side effects
-/// Calls `0x80161CC0` with three stack rows.
+/// Those of the three virtual functions.
 ///
 /// # Safety
-/// Same as [`fn_80161e40`].
+/// `object` must be a live `fBase_c`.
 ///
 /// # Confidence
-/// medium - the loads and pointers are literal; the callee is inferred.
-pub unsafe fn fn_80162020(context: u32) {
-    let mut low = crate::platform::GuestLocal::new( [0u32; 3]);
-    let mut middle = crate::platform::GuestLocal::new( [0u32; 3]);
-    let mut high = crate::platform::GuestLocal::new( [0u32; 3]);
-    w78_read_row3(&mut low, 0x8032_9374);
-    w78_read_row3(&mut middle, 0x8032_9380);
-    w78_read_row3(&mut high, 0x8032_938C);
-    platform::call4(
-        W78_FN_80161CC0,
-        context,
-        low.as_mut_ptr() as usize as u32,
-        middle.as_mut_ptr() as usize as u32,
-        high.as_mut_ptr() as usize as u32,
-    );
+/// high - table rows and call from the listing.
+pub unsafe fn fn_80161e40(object: u32) {
+    run_pack(object, CREATE_PACK_TABLE);
 }
 
-/// Same three-row install as [`fn_80161e40`] with the third row block.
+/// `fBase_c::deletePack`: `preDelete`, `doDelete`, `postDelete`.
 ///
 /// # Original
-/// - Ghidra: `FUN_80162120` at `0x80162120` (168 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/80162120_FUN_80162120.c`
-/// - observed: `local_38 = DAT_803293b0; ... local_2c = DAT_803293a4;
-///   local_20 = DAT_80329398; ... FUN_80161cc0(param_1,&local_20,&local_2c,&local_38);`
+/// - `0x80162020`, 176 bytes.
 ///
 /// # Arguments
-/// - `context`: forwarded unchanged as the first argument.
+/// - `object`: `fBase_c *`.
 ///
 /// # Side effects
-/// Calls `0x80161CC0` with three stack rows.
+/// Those of the three virtual functions; the object may be freed.
 ///
 /// # Safety
-/// Same as [`fn_80161e40`].
+/// `object` must be a live `fBase_c`.
 ///
 /// # Confidence
-/// medium - the loads and pointers are literal; the callee is inferred.
-pub unsafe fn fn_80162120(context: u32) {
-    let mut low = crate::platform::GuestLocal::new( [0u32; 3]);
-    let mut middle = crate::platform::GuestLocal::new( [0u32; 3]);
-    let mut high = crate::platform::GuestLocal::new( [0u32; 3]);
-    w78_read_row3(&mut low, 0x8032_9398);
-    w78_read_row3(&mut middle, 0x8032_93A4);
-    w78_read_row3(&mut high, 0x8032_93B0);
-    platform::call4(
-        W78_FN_80161CC0,
-        context,
-        low.as_mut_ptr() as usize as u32,
-        middle.as_mut_ptr() as usize as u32,
-        high.as_mut_ptr() as usize as u32,
-    );
+/// high - table rows and call from the listing.
+pub unsafe fn fn_80162020(object: u32) {
+    run_pack(object, DELETE_PACK_TABLE);
 }
 
-/// Same three-row install as [`fn_80161e40`] with the last row block.
+/// `fBase_c::executePack`: `preExecute`, `execute`, `postExecute`.
 ///
 /// # Original
-/// - Ghidra: `FUN_80162220` at `0x80162220` (168 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/80162220_FUN_80162220.c`
-/// - observed: `local_38 = DAT_803293d4; ... local_2c = DAT_803293c8;
-///   local_20 = DAT_803293bc; ... FUN_80161cc0(param_1,&local_20,&local_2c,&local_38);`
+/// - `0x80162120`, 176 bytes.
 ///
 /// # Arguments
-/// - `context`: forwarded unchanged as the first argument.
+/// - `object`: `fBase_c *`.
 ///
 /// # Side effects
-/// Calls `0x80161CC0` with three stack rows.
+/// Those of the three virtual functions.
 ///
 /// # Safety
-/// Same as [`fn_80161e40`].
+/// `object` must be a live `fBase_c`.
 ///
 /// # Confidence
-/// medium - the loads and pointers are literal; the callee is inferred.
-pub unsafe fn fn_80162220(context: u32) {
-    let mut low = crate::platform::GuestLocal::new( [0u32; 3]);
-    let mut middle = crate::platform::GuestLocal::new( [0u32; 3]);
-    let mut high = crate::platform::GuestLocal::new( [0u32; 3]);
-    w78_read_row3(&mut low, 0x8032_93BC);
-    w78_read_row3(&mut middle, 0x8032_93C8);
-    w78_read_row3(&mut high, 0x8032_93D4);
-    platform::call4(
-        W78_FN_80161CC0,
-        context,
-        low.as_mut_ptr() as usize as u32,
-        middle.as_mut_ptr() as usize as u32,
-        high.as_mut_ptr() as usize as u32,
-    );
+/// high - table rows and call from the listing.
+pub unsafe fn fn_80162120(object: u32) {
+    run_pack(object, EXECUTE_PACK_TABLE);
+}
+
+/// `fBase_c::drawPack`: `preDraw`, `draw`, `postDraw`.
+///
+/// # Original
+/// - `0x80162220`, 176 bytes.
+///
+/// # Arguments
+/// - `object`: `fBase_c *`.
+///
+/// # Side effects
+/// Those of the three virtual functions.
+///
+/// # Safety
+/// `object` must be a live `fBase_c`.
+///
+/// # Confidence
+/// high - table rows and call from the listing.
+pub unsafe fn fn_80162220(object: u32) {
+    run_pack(object, DRAW_PACK_TABLE);
 }
 
 /// Walks a nested element list depth-first until a predicate accepts a node.
@@ -12760,6 +12566,7 @@ pub unsafe fn fn_80165520(
     heap: usize,
     slot: usize,
 ) -> bool {
+    let banm = M3dBanm::at(this);
     let heap = if heap == 0 {
         platform::read_u32(W78_DEFAULT_HEAP) as usize
     } else {
@@ -12785,12 +12592,12 @@ pub unsafe fn fn_80165520(
     let mut value = crate::platform::GuestLocal::new( platform::read_u32(key));
     let child = platform::call4(
         W78_FN_802481B0,
-        (this + 0x0C) as u32,
+        banm.allocator_addr(),
         scratch.as_mut_ptr() as u32,
         (value.as_mut_ptr() as *mut u32) as usize as u32,
         mode,
     );
-    platform::write_u32(this + 0x04, child);
+    banm.set_anm_obj(child);
     true
 }
 
@@ -12822,8 +12629,9 @@ pub unsafe fn fn_80165520(
 /// high - the cast, both slots and their register lists are explicit; the slot
 /// roles are unnamed in the image.
 pub unsafe fn fn_801655e0(this: usize, index: u32, resource: u32, weight: f32) {
+    let banm = M3dBanm::at(this);
     let child = w78_cast_to(
-        platform::read_u32(this + 0x04) as usize,
+        banm.anm_obj() as usize,
         W78_TYPE_UPDATE,
     );
     let vtable = platform::read_u32(child) as usize;
@@ -12903,11 +12711,13 @@ pub unsafe fn fn_801656c0(this: usize, index: u32, anm: usize, weight: f32) {
 /// medium - the loop, the stride and the virtual slot are literal; the type
 /// word and the `+0x18` count field are inferred from the class layout.
 pub unsafe fn fn_80165ee0(this: usize) {
+    let banm = M3dBanm::at(this);
+    let anmmatclr = M3dAnmMatClr::at(this);
     let array_object = w78_cast_to(
-        platform::read_u32(this + 0x04) as usize,
+        banm.anm_obj() as usize,
         W78_TYPE_CLASS_A,
     );
-    let array = platform::read_u32(this + 0x28) as usize;
+    let array = anmmatclr.children() as usize;
     if array_object != 0 && array != 0 {
         let count = platform::read_u32(array_object + 0x18);
         let mut index = 0u32;
@@ -12917,7 +12727,7 @@ pub unsafe fn fn_80165ee0(this: usize) {
             platform::call1(platform::read_u32(vtable + 0x10) as usize, element as u32);
             index += 1;
         }
-        platform::write_u32(this + 0x28, 0);
+        anmmatclr.set_children(0);
     }
     platform::in_frame(0x8016_7F30, || fn_80167f30(this));
 }
@@ -12946,8 +12756,10 @@ pub unsafe fn fn_80165ee0(this: usize) {
 /// medium - the slot, the stride and the release call are literal; the cast
 /// target is inferred from the class-A destructor that installs the vtable.
 pub unsafe fn fn_80166110(this: usize, index: u32) {
+    let banm = M3dBanm::at(this);
+    let anmmatclr = M3dAnmMatClr::at(this);
     let child = w78_cast_to(
-        platform::read_u32(this + 0x04) as usize,
+        banm.anm_obj() as usize,
         W78_TYPE_CLASS_A,
     );
     let vtable = platform::read_u32(child) as usize;
@@ -12956,7 +12768,7 @@ pub unsafe fn fn_80166110(this: usize, index: u32) {
         child as u32,
         index,
     );
-    let array = platform::read_u32(this + 0x28) as usize;
+    let array = anmmatclr.children() as usize;
     platform::in_frame(0x8016_5A80, || fn_80165a80(array + index as usize * 0x38));
 }
 
@@ -12982,11 +12794,13 @@ pub unsafe fn fn_80166110(this: usize, index: u32) {
 /// # Confidence
 /// medium - identical to [`fn_80165ee0`] except for the type word.
 pub unsafe fn fn_80166ae0(this: usize) {
+    let banm = M3dBanm::at(this);
+    let anmtexpat = M3dAnmTexPat::at(this);
     let array_object = w78_cast_to(
-        platform::read_u32(this + 0x04) as usize,
+        banm.anm_obj() as usize,
         W78_TYPE_CLASS_B,
     );
-    let array = platform::read_u32(this + 0x28) as usize;
+    let array = anmtexpat.children() as usize;
     if array_object != 0 && array != 0 {
         let count = platform::read_u32(array_object + 0x18);
         let mut index = 0u32;
@@ -12996,7 +12810,7 @@ pub unsafe fn fn_80166ae0(this: usize) {
             platform::call1(platform::read_u32(vtable + 0x10) as usize, element as u32);
             index += 1;
         }
-        platform::write_u32(this + 0x28, 0);
+        anmtexpat.set_children(0);
     }
     platform::in_frame(0x8016_7F30, || fn_80167f30(this));
 }
@@ -13024,8 +12838,10 @@ pub unsafe fn fn_80166ae0(this: usize) {
 /// medium - identical to [`fn_80166110`] except for the type word and the
 /// release callee.
 pub unsafe fn fn_80166d10(this: usize, index: u32) {
+    let banm = M3dBanm::at(this);
+    let anmtexpat = M3dAnmTexPat::at(this);
     let child = w78_cast_to(
-        platform::read_u32(this + 0x04) as usize,
+        banm.anm_obj() as usize,
         W78_TYPE_CLASS_B,
     );
     let vtable = platform::read_u32(child) as usize;
@@ -13034,7 +12850,7 @@ pub unsafe fn fn_80166d10(this: usize, index: u32) {
         child as u32,
         index,
     );
-    let array = platform::read_u32(this + 0x28) as usize;
+    let array = anmtexpat.children() as usize;
     platform::in_frame(0x8016_6680, || fn_80166680(array + index as usize * 0x38));
 }
 
@@ -13060,11 +12876,13 @@ pub unsafe fn fn_80166d10(this: usize, index: u32) {
 /// # Confidence
 /// medium - identical to [`fn_80165ee0`] except for the type word.
 pub unsafe fn fn_80167710(this: usize) {
+    let banm = M3dBanm::at(this);
+    let anmtexsrt = M3dAnmTexSrt::at(this);
     let array_object = w78_cast_to(
-        platform::read_u32(this + 0x04) as usize,
+        banm.anm_obj() as usize,
         W78_TYPE_CLASS_C,
     );
-    let array = platform::read_u32(this + 0x28) as usize;
+    let array = anmtexsrt.children() as usize;
     if array_object != 0 && array != 0 {
         let count = platform::read_u32(array_object + 0x18);
         let mut index = 0u32;
@@ -13074,7 +12892,7 @@ pub unsafe fn fn_80167710(this: usize) {
             platform::call1(platform::read_u32(vtable + 0x10) as usize, element as u32);
             index += 1;
         }
-        platform::write_u32(this + 0x28, 0);
+        anmtexsrt.set_children(0);
     }
     platform::in_frame(0x8016_7F30, || fn_80167f30(this));
 }
@@ -13102,8 +12920,10 @@ pub unsafe fn fn_80167710(this: usize) {
 /// medium - identical to [`fn_80166110`] except for the type word and the
 /// release callee.
 pub unsafe fn fn_80167940(this: usize, index: u32) {
+    let banm = M3dBanm::at(this);
+    let anmtexsrt = M3dAnmTexSrt::at(this);
     let child = w78_cast_to(
-        platform::read_u32(this + 0x04) as usize,
+        banm.anm_obj() as usize,
         W78_TYPE_CLASS_C,
     );
     let vtable = platform::read_u32(child) as usize;
@@ -13112,7 +12932,7 @@ pub unsafe fn fn_80167940(this: usize, index: u32) {
         child as u32,
         index,
     );
-    let array = platform::read_u32(this + 0x28) as usize;
+    let array = anmtexsrt.children() as usize;
     platform::in_frame(0x8016_7270, || fn_80167270(array + index as usize * 0x38));
 }
 
@@ -13155,6 +12975,7 @@ pub unsafe fn fn_80167940(this: usize, index: u32) {
 /// the `r13 - 0x52A0` frame-heap role is inferred from the surrounding layout
 /// code.
 pub unsafe fn fn_80167fa0(this: usize, heap: usize, size_ptr: usize) -> u32 {
+    let banm = M3dBanm::at(this);
     let raw = platform::read_u32(size_ptr) as i32;
     let sized = crate::ui::lyt::fn_8016e7d0(raw, 0x20);
     let baseline = crate::ui::lyt::fn_8016e7d0(0, 0x20);
@@ -13169,7 +12990,7 @@ pub unsafe fn fn_80167fa0(this: usize, heap: usize, size_ptr: usize) -> u32 {
         platform::read_u32(W78_G_FRAME_HEAP),
         0,
     );
-    platform::write_u32(this + 0x08, object);
+    banm.set_heap_buffer(object);
     platform::in_frame(0x8016_A690, || fn_8016a690(this + 0x0C, object as usize, 0x20));
     1
 }
@@ -13207,6 +13028,7 @@ pub unsafe fn fn_80167fa0(this: usize, heap: usize, size_ptr: usize) -> u32 {
 /// medium - the two branches, the type words and the literal `6` are literal;
 /// the node class meanings are inferred from the sound-object callers.
 pub unsafe fn fn_80168280(this: usize, node: usize) {
+    let bmdl = Bmdl::at(this);
     let node_vtable = platform::read_u32(node) as usize;
     let kind = platform::call1(
         platform::read_u32(node_vtable + 0x0C) as usize,
@@ -13215,7 +13037,7 @@ pub unsafe fn fn_80168280(this: usize, node: usize) {
     let payload = platform::read_u32(node + 0x04);
     if kind == 5 {
         let owner = w78_cast_to(
-            platform::read_u32(this + 0x04) as usize,
+            bmdl.scn_obj() as usize,
             W78_TYPE_OBJECT,
         );
         let vtable = platform::read_u32(owner) as usize;
@@ -13227,11 +13049,11 @@ pub unsafe fn fn_80168280(this: usize, node: usize) {
         );
     } else {
         let owner = w78_cast_to(
-            platform::read_u32(this + 0x04) as usize,
+            bmdl.scn_obj() as usize,
             W78_TYPE_ELEMENT,
         );
         if kind == 0 {
-            platform::write_u32(this + 0x08, node as u32);
+            bmdl.set_anm(node as u32);
         }
         let vtable = platform::read_u32(owner) as usize;
         platform::call3(
@@ -13270,8 +13092,9 @@ pub unsafe fn fn_80168280(this: usize, node: usize) {
 /// medium - the cast and the `+0xE8` read are literal; the field role is
 /// inferred from the attach helpers that consume it.
 pub unsafe fn fn_80168400(this: usize) -> u32 {
+    let bmdl = Bmdl::at(this);
     let child = w78_cast_to(
-        platform::read_u32(this + 0x04) as usize,
+        bmdl.scn_obj() as usize,
         W78_TYPE_ELEMENT,
     );
     platform::read_u32(child + 0xE8)
@@ -13301,12 +13124,13 @@ pub unsafe fn fn_80168400(this: usize) -> u32 {
 /// medium - the guard, the clear and the slot are literal; the type word and
 /// the field role are inferred.
 pub unsafe fn fn_80168520(this: usize, value: u32) {
+    let bmdl = Bmdl::at(this);
     let child = w78_cast_to(
-        platform::read_u32(this + 0x04) as usize,
+        bmdl.scn_obj() as usize,
         W78_TYPE_ELEMENT,
     );
     if value == 0 {
-        platform::write_u32(this + 0x08, 0);
+        bmdl.set_anm(0);
     }
     let vtable = platform::read_u32(child) as usize;
     platform::call2(
@@ -13612,9 +13436,6 @@ const W89_F32_ZERO: usize = SDA2_BASE - 0x5450;
 /// `r2 - 0x5378` (`0x8042DD08`) - `0.0f`, the idle word cleared at `+0x128`.
 const W89_F32_RECORD_ZERO: usize = SDA2_BASE - 0x5378;
 
-/// `0x80329410` - vtable installed at `+0x60` by [`fn_80161ad0`].
-const W89_VT_ACTOR: usize = 0x8032_9410;
-
 /// `0x803294C0` - first vtable installed by [`fn_801638e0`] at `+0x08`.
 const W89_VT_TWEEN_A: usize = 0x8032_94C0;
 
@@ -13630,29 +13451,14 @@ const W89_VT_REQUEST: usize = 0x8032_9A14;
 /// `0x80329A20` - vtable of the stack object built by [`fn_8016c890`].
 const W89_VT_STACK_REQUEST: usize = 0x8032_9A20;
 
-/// `0x80377A10` - root of the actor tree the constructor inserts into.
-const W89_ACTOR_ROOT: usize = 0x8037_7A10;
-
-/// `0x80377A70` - base of the group table indexed by `FUN_80162CF0`.
-const W89_GROUP_TABLE: usize = 0x8037_7A70;
-
 /// `0x802F9018` - type-info word of the deferred-load object.
 const W89_TYPE_DEFERRED: usize = 0x802F_9018;
-
-/// `0x80161020` - link a node into the group table.
-const W89_FN_80161020: usize = 0x8016_1020;
 
 /// `0x802E1AB4` - string compare used by [`fn_80163ff0`]'s name scan.
 const W89_FN_802E1AB4: usize = 0x802E_1AB4;
 
 /// `0x8016D120` - retire one finished list entry.
 const W89_FN_8016D120: usize = 0x8016_D120;
-
-/// `0x80162590` - resolve the parent node of a freshly built actor.
-const W89_FN_80162590: usize = 0x8016_2590;
-
-/// `0x80162CF0` - group-table index of a list node.
-const W89_FN_80162CF0: usize = 0x8016_2CF0;
 
 /// `0x8016CAB0` - dispatch through a stack-allocated request object.
 const W89_FN_8016CAB0: usize = 0x8016_CAB0;
@@ -13735,9 +13541,6 @@ const W89_FN_80296760: usize = 0x8029_6760;
 /// `0x80164FA0` - completion callback handed to `0x8025EFB0`. It is an interior
 /// label of `0x80164FD0`, not a function of its own, so it stays an address.
 const W89_CB_80164FA0: usize = 0x8016_4FA0;
-
-/// `SDA_BASE - 0x6230` - actor serial counter (initialised to `1` in the image).
-const W89_G_SERIAL: usize = SDA_BASE - 0x6230;
 
 /// Advances the shared 32-bit LCG and returns the new state.
 ///
@@ -13942,97 +13745,98 @@ pub unsafe fn fn_801614e0(state: usize) -> f32 {
     f32::from_bits((next >> 9) | 0x3F80_0000) - platform::read_f32(W89_F32_HALF_BIAS)
 }
 
-/// Constructs one actor node and links it into the actor tree.
+/// `fBase_c` constructor: takes the next id and the data left by
+/// [`fn_80162a50`], and links the object into the connect tree (under the
+/// given parent) and the id hash table.
 ///
-/// The node carries three intrusive list headers at `+0x10`, `+0x20` and
-/// `+0x40` (each `{self, next, prev, self}`-shaped), a serial word copied from
-/// the global counter, and the sort key used by the group table. The counter is
-/// bumped after the copy, and a wrap to `-1` traps in place.
+/// The execute and draw orders come from the object's profile. A child of a
+/// stopped parent starts stopped.
 ///
 /// # Original
-/// - Ghidra: `FUN_80161ad0` at `0x80161ad0` (368 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/80161ad0_FUN_80161ad0.c`
-/// - observed: `param_1[0x18] = &DAT_80329410; *param_1 = *(r13 + -0x6230);
-///   ... FUN_80161530(param_1 + 4); ... FUN_80161580(&DAT_80377a10,
-///   param_1 + 4, *(r13 + -0x52dc)); iVar2 = FUN_80162cf0(param_1 + 4); ...`
+/// - `0x80161AD0`, 356 bytes.
 ///
 /// # Arguments
-/// - `this`: destination node, at least `0x64` bytes.
+/// - `this`: the storage from `fBase_c::operator new`.
 ///
 /// # Returns
-/// `this`, so the constructor composes like a C++ `__ct`.
+/// `this`.
 ///
 /// # Side effects
-/// Writes ~30 fields, bumps `r13 - 0x6230`, inserts the node into the
-/// `0x80377A10` tree and the `0x80377A70` group table, and ORs two bits into
-/// `+0x0F` when the resolved parent carries them.
+/// Writes the object, the id counter, the connect tree and the hash table.
+/// Never returns if the id counter wraps.
 ///
 /// # Safety
-/// `this` must be a live, exclusively owned block; the tree roots must already
-/// be initialised.
+/// The profile table and the lists must be initialised.
 ///
 /// # Confidence
-/// medium - every store and call is literal; the field *meanings* are inferred
-/// from the twin constructors at `0x80161AD0`'s call sites, and the argument
-/// list of the `0x8016DC00`-style base constructor is elided in the export.
+/// high - every store is in the listing.
 pub unsafe fn fn_80161ad0(this: usize) -> usize {
-    platform::write_u32(this + 0x60, W89_VT_ACTOR as u32);
-    let serial = platform::read_u32(W89_G_SERIAL);
-    platform::write_u32(this, serial);
-    platform::write_u32(this + 0x04, platform::read_u32(SDA_BASE - 0x52E4));
-    platform::write_u16(this + 0x08, platform::read_u16(SDA_BASE - 0x52E8));
-    platform::write_u8(this + 0x0E, platform::read_u8(SDA_BASE - 0x52E0));
-    platform::in_frame(0x8016_1530, || fn_80161530(this + 0x10));
-    platform::write_u32(this + 0x20, this as u32);
-    platform::write_u32(this + 0x24, 0);
-    platform::write_u32(this + 0x28, 0);
-    platform::write_u32(this + 0x2C, this as u32);
-    platform::write_u16(this + 0x30, 0);
-    platform::write_u16(this + 0x32, 0);
-    platform::write_u32(this + 0x34, 0);
-    platform::write_u32(this + 0x38, 0);
-    platform::write_u32(this + 0x3C, this as u32);
-    platform::write_u16(this + 0x40, 0);
-    platform::write_u16(this + 0x42, 0);
-    platform::write_u32(this + 0x44, 0);
-    platform::write_u32(this + 0x48, 0);
-    platform::write_u32(this + 0x4C, this as u32);
-    // observed: `+0x50` is skipped by the original; only `+0x54`/`+0x58` clear.
-    platform::write_u32(this + 0x54, 0);
-    platform::write_u32(this + 0x58, 0);
-    let next_serial = platform::read_u32(W89_G_SERIAL).wrapping_add(1);
-    platform::write_u32(W89_G_SERIAL, next_serial);
-    if next_serial == 0xFFFF_FFFF {
-        // observed: the original spins on an empty `do { } while (true)` when
-        // the serial wraps; the trap is preserved rather than dropped.
+    let f_base = FBase::at(this);
+    let object = FBase::at(this);
+    let manager = object.manager();
+    platform::write_u32(this + FBase::OFFSET_VPTR, FBASE_VTABLE);
+    object.set_id(platform::read_u32(G_NEXT_ID));
+    object.set_params(platform::read_u32(G_TMP_PARAMS));
+    object.set_profile_name(platform::read_u16(G_TMP_PROFILE_NAME));
+    object.set_group_type(platform::read_u8(G_TMP_GROUP_TYPE));
+    platform::in_frame(0x8016_1530, || fn_80161530(manager.connect_node().addr() as usize));
+    manager.set_connect_owner(this as u32);
+    let execute = manager.execute_node();
+    execute.set_prev(0);
+    execute.set_next(0);
+    execute.set_owner(this as u32);
+    execute.set_order(0);
+    execute.set_new_order(0);
+    let draw = manager.draw_node();
+    draw.set_prev(0);
+    draw.set_next(0);
+    draw.set_owner(this as u32);
+    draw.set_order(0);
+    draw.set_new_order(0);
+    let search = manager.search_node();
+    search.set_prev(0);
+    search.set_next(0);
+    search.set_owner(this as u32);
+    // `+0x50` (the arc load queue) is not cleared here.
+    f_base.set_unk_54(0);
+    platform::write_u32(this + FBASE_LINK_LIST + 4, 0);
+
+    let next_id = platform::read_u32(G_NEXT_ID).wrapping_add(1);
+    platform::write_u32(G_NEXT_ID, next_id);
+    if next_id == 0xFFFF_FFFF {
+        // The original spins here when the ids run out.
         loop {}
     }
+
     fn_80161580(
-        W89_ACTOR_ROOT,
-        this + 0x10,
-        platform::read_u32(SDA_BASE - 0x52DC) as usize,
+        CONNECT_TREE,
+        manager.connect_node().addr() as usize,
+        platform::read_u32(G_TMP_PARENT_NODE) as usize,
     );
-    let slot = platform::call1(W89_FN_80162CF0, (this + 0x10) as u32) as usize;
-    fn_80161020(W89_GROUP_TABLE + slot * 8, this + 0x44);
-    let table = platform::read_u32(SDA_BASE - 0x52C8) as usize;
-    let kind = platform::read_u16(this + 0x08) as usize;
-    let descriptor = platform::read_u32(table + kind * 4) as usize;
-    if descriptor != 0 {
-        let low = platform::read_u16(descriptor + 4);
-        let high = platform::read_u16(descriptor + 6);
-        platform::write_u16(this + 0x30, low);
-        platform::write_u16(this + 0x32, low);
-        platform::write_u16(this + 0x40, high);
-        platform::write_u16(this + 0x42, high);
+    let bucket = platform::call1(MANAGER_GET_SEARCH_TABLE_NUM, manager.addr()) as usize;
+    fn_80161020(SEARCH_TABLE + bucket * CLineMg::SIZE, search.addr() as usize);
+
+    let profiles = platform::read_u32(G_PROFILE_TABLE) as usize;
+    let index = object.profile_name() as usize;
+    let profile = platform::read_u32(profiles + index * 4) as usize;
+    if profile != 0 {
+        let profile = FProfile::at(profile);
+        let execute_order = profile.execute_order();
+        let draw_order = profile.draw_order();
+        execute.set_order(execute_order);
+        execute.set_new_order(execute_order);
+        draw.set_order(draw_order);
+        draw.set_new_order(draw_order);
     }
-    let parent = platform::call1(W89_FN_80162590, this as u32) as usize;
+
+    let parent = platform::call1(FBASE_GET_CONNECT_PARENT, this as u32) as usize;
     if parent != 0 {
-        let flags = platform::read_u8(parent + 0x0F);
-        if flags & 0x03 != 0 {
-            platform::write_u8(this + 0x0F, platform::read_u8(this + 0x0F) | 0x02);
+        let parent_flags = FBase::at(parent).proc_control();
+        if parent_flags & (STOP_EXECUTE | PARENT_STOPS_EXECUTE) != 0 {
+            object.set_proc_control(object.proc_control() | PARENT_STOPS_EXECUTE);
         }
-        if flags & 0x0C != 0 {
-            platform::write_u8(this + 0x0F, platform::read_u8(this + 0x0F) | 0x08);
+        if parent_flags & (STOP_DRAW | PARENT_STOPS_DRAW) != 0 {
+            object.set_proc_control(object.proc_control() | PARENT_STOPS_DRAW);
         }
     }
     this
@@ -14066,26 +13870,27 @@ pub unsafe fn fn_80161ad0(this: usize) -> usize {
 /// high - every arithmetic step is literal and the two `r2` constants resolve
 /// to `1.0f` (`0x8042DC34`) and `0.0f` (`0x8042DC30`).
 pub unsafe fn fn_801636c0(this: usize) {
-    let mode = platform::read_u8(this + 0x14);
-    let mut value = platform::read_f32(this + 0x08);
-    platform::write_f32(this + 0x0C, value);
+    let m2d_frame_ctrl = M2dFrameCtrl::at(this);
+    let mode = m2d_frame_ctrl.flags();
+    let mut value = m2d_frame_ctrl.current_frame();
+    m2d_frame_ctrl.set_previous_frame(value);
     if mode & 0x02 == 0 {
-        value += platform::read_f32(this + 0x10);
+        value += m2d_frame_ctrl.rate();
         if mode & 0x01 == 0 {
-            if platform::read_f32(this + 0x04) <= value {
-                value -= platform::read_f32(this + 0x04);
+            if m2d_frame_ctrl.end_frame() <= value {
+                value -= m2d_frame_ctrl.end_frame();
             }
         } else {
-            let ceiling = platform::read_f32(this + 0x04) - platform::read_f32(W89_F32_ONE);
+            let ceiling = m2d_frame_ctrl.end_frame() - platform::read_f32(W89_F32_ONE);
             if ceiling < value {
                 value = ceiling;
             }
         }
     } else {
-        let step = platform::read_f32(this + 0x10);
+        let step = m2d_frame_ctrl.rate();
         if value < step {
             if mode & 0x01 == 0 {
-                value += platform::read_f32(this + 0x04) - step;
+                value += m2d_frame_ctrl.end_frame() - step;
             } else {
                 value = platform::read_f32(W89_F32_ZERO);
             }
@@ -14093,7 +13898,7 @@ pub unsafe fn fn_801636c0(this: usize) {
             value -= step;
         }
     }
-    platform::write_f32(this + 0x08, value);
+    m2d_frame_ctrl.set_current_frame(value);
 }
 
 /// Reports whether a tween has reached the end of its range.
@@ -14121,15 +13926,16 @@ pub unsafe fn fn_801636c0(this: usize) {
 /// high - the two comparisons, the mode bytes and the `1.0f`/`0.0f` constants
 /// are all literal.
 pub unsafe fn fn_801637f0(this: usize) -> bool {
-    let mode = platform::read_u8(this + 0x14);
+    let m2d_frame_ctrl = M2dFrameCtrl::at(this);
+    let mode = m2d_frame_ctrl.flags();
     if mode == 1 {
-        return platform::read_f32(this + 0x04) - platform::read_f32(W89_F32_ONE)
-            <= platform::read_f32(this + 0x08);
+        return m2d_frame_ctrl.end_frame() - platform::read_f32(W89_F32_ONE)
+            <= m2d_frame_ctrl.current_frame();
     }
     if mode != 3 {
         return false;
     }
-    platform::read_f32(this + 0x08) <= platform::read_f32(W89_F32_ZERO)
+    m2d_frame_ctrl.current_frame() <= platform::read_f32(W89_F32_ZERO)
 }
 
 /// Builds a tween with the shipped defaults.
@@ -14163,21 +13969,22 @@ pub unsafe fn fn_801637f0(this: usize) -> bool {
 /// medium - every store is literal; the sub-object roles at `+0x10`/`+0x30`
 /// are inferred from the vtable words they receive.
 pub unsafe fn fn_801638e0(this: usize) -> usize {
-    platform::write_u8(this + 0x0C, 0x80);
-    platform::write_u32(this + 0x08, W89_VT_TWEEN_A as u32);
+    let m2d_simple = M2dSimple::at(this);
+    m2d_simple.set_unk_c(0x80);
+    m2d_simple.set_unk_8(W89_VT_TWEEN_A as u32);
     platform::call1(W89_FN_802ACB40, (this + 0x10) as u32);
-    platform::write_u32(this + 0x10, W89_VT_TWEEN_B as u32);
+    m2d_simple.set_unk_10(W89_VT_TWEEN_B as u32);
     platform::call1(W89_FN_802B4D30, (this + 0x30) as u32);
     let zero = platform::read_u32(W89_F32_ZERO);
-    platform::write_u32(this + 0x84, 0);
-    platform::write_u32(this + 0x88, zero);
-    platform::write_u32(this + 0x8C, zero);
-    platform::write_u32(this + 0x90, zero);
-    platform::write_u32(this + 0x94, 0);
+    m2d_simple.set_unk_84(0);
+    m2d_simple.set_unk_88(zero);
+    m2d_simple.set_unk_8c(zero);
+    m2d_simple.set_unk_90(zero);
+    m2d_simple.set_unk_94(0);
     if w89_call0_ret(W89_FN_801DD1D0) as u8 == 1 {
-        platform::write_u32(this + 0x74, platform::read_u32(W89_F32_GAIN_19_26));
-        platform::write_u32(this + 0x78, platform::read_u32(W89_F32_ONE));
-        platform::write_u8(this + 0x80, platform::read_u8(this + 0x80) | 0x20);
+        m2d_simple.set_unk_74(platform::read_u32(W89_F32_GAIN_19_26));
+        m2d_simple.set_unk_78(platform::read_u32(W89_F32_ONE));
+        m2d_simple.set_unk_80(m2d_simple.unk_80() | 0x20);
     }
     this
 }
@@ -14323,6 +14130,7 @@ pub unsafe fn fn_80164a40(index: i32) {
 /// medium - all six arguments, the two setters and the `+0xF0` store are
 /// literal; the cast target is inferred from the `0x802F9018` type word.
 pub unsafe fn fn_80164fd0(this: usize, heap: usize, desc: usize) -> u32 {
+    let proc = M3dProc::at(this);
     let heap = if heap == 0 {
         platform::read_u32(W78_DEFAULT_HEAP) as usize
     } else {
@@ -14343,13 +14151,13 @@ pub unsafe fn fn_80164fd0(this: usize, heap: usize, desc: usize) -> u32 {
         1,
         0,
     ) as usize;
-    platform::write_u32(this + 0x04, reader as u32);
+    proc.set_reader(reader as u32);
     if reader == 0 {
         return 0;
     }
     platform::call2(W89_FN_80257640, reader as u32, 0x7F);
     platform::call2(W89_FN_80257670, reader as u32, 0x7F);
-    let cast = w78_cast_to(platform::read_u32(this + 0x04) as usize, W89_TYPE_DEFERRED);
+    let cast = w78_cast_to(proc.reader() as usize, W89_TYPE_DEFERRED);
     // observed: the original stores through the cast result without a null
     // check; the unguarded store is preserved.
     platform::write_u32(cast + 0xF0, this as u32);
@@ -14382,7 +14190,8 @@ pub unsafe fn fn_80164fd0(this: usize, heap: usize, desc: usize) -> u32 {
 /// medium - the cast, the `+0xE8` read and the array call are literal; the
 /// array semantics come from the already-translated `0x8023B860`.
 pub unsafe fn fn_80168480(this: usize, index: u32) -> u32 {
-    let element = w78_cast_to(platform::read_u32(this + 0x04) as usize, W78_TYPE_ELEMENT);
+    let bmdl = Bmdl::at(this);
+    let element = w78_cast_to(bmdl.scn_obj() as usize, W78_TYPE_ELEMENT);
     let mut header = crate::platform::GuestLocal::new( platform::read_u32(element + 0xE8));
     platform::call2(
         W89_FN_8023B860,
@@ -14422,7 +14231,8 @@ pub unsafe fn fn_80168480(this: usize, index: u32) -> u32 {
 /// medium - the branch, both call chains and the `+0x3C` bias are literal; the
 /// tint/entry roles are inferred from the `nw4r::lyt` draw call sites.
 pub unsafe fn fn_801685e0(this: usize, index: u32, arg3: u32, color: usize, arg5: u32) {
-    let child = w78_cast_to(platform::read_u32(this + 0x04) as usize, W78_TYPE_OBJECT);
+    let bmdl = Bmdl::at(this);
+    let child = w78_cast_to(bmdl.scn_obj() as usize, W78_TYPE_OBJECT);
     if child == 0 {
         let element = platform::in_frame(0x8016_8480, || fn_80168480(this, index)) as usize;
         let bias = platform::read_u32(element + 0x3C) as usize;
@@ -14496,8 +14306,9 @@ pub unsafe fn fn_801685e0(this: usize, index: u32, arg3: u32, color: usize, arg5
 /// medium - the loop, both call chains and the `+0x3C` bias are literal; the
 /// argument roles are inferred from [`fn_801685e0`]'s call sites.
 pub unsafe fn fn_80168710(this: usize, color: u32, pos: usize, arg4: u32) {
+    let bmdl = Bmdl::at(this);
     let mut header = crate::platform::GuestLocal::new( platform::in_frame(0x8016_8400, || fn_80168400(this)));
-    let child = w78_cast_to(platform::read_u32(this + 0x04) as usize, W78_TYPE_OBJECT);
+    let child = w78_cast_to(bmdl.scn_obj() as usize, W78_TYPE_OBJECT);
     let mut index = 0u32;
     while index < platform::call1(W89_FN_8023B8C0, (header.as_mut_ptr() as *mut u32) as usize as u32) {
         if child == 0 {
@@ -14578,7 +14389,8 @@ pub unsafe fn fn_80168710(this: usize, color: u32, pos: usize, arg4: u32) {
 /// # Confidence
 /// medium - the twin of [`fn_801685e0`] with one different callee.
 pub unsafe fn fn_80168880(this: usize, index: u32, arg3: u32, color: usize, arg5: u32) {
-    let child = w78_cast_to(platform::read_u32(this + 0x04) as usize, W78_TYPE_OBJECT);
+    let bmdl = Bmdl::at(this);
+    let child = w78_cast_to(bmdl.scn_obj() as usize, W78_TYPE_OBJECT);
     if child == 0 {
         let element = platform::in_frame(0x8016_8480, || fn_80168480(this, index)) as usize;
         let bias = platform::read_u32(element + 0x3C) as usize;
@@ -14649,8 +14461,9 @@ pub unsafe fn fn_80168880(this: usize, index: u32, arg3: u32, color: usize, arg5
 /// # Confidence
 /// medium - the twin of [`fn_80168710`] with one different callee.
 pub unsafe fn fn_801689b0(this: usize, color: u32, pos: usize, arg4: u32) {
+    let bmdl = Bmdl::at(this);
     let mut header = crate::platform::GuestLocal::new( platform::in_frame(0x8016_8400, || fn_80168400(this)));
-    let child = w78_cast_to(platform::read_u32(this + 0x04) as usize, W78_TYPE_OBJECT);
+    let child = w78_cast_to(bmdl.scn_obj() as usize, W78_TYPE_OBJECT);
     let mut index = 0u32;
     while index < platform::call1(W89_FN_8023B8C0, (header.as_mut_ptr() as *mut u32) as usize as u32) {
         if child == 0 {
@@ -14735,20 +14548,21 @@ pub unsafe fn fn_801689b0(this: usize, color: u32, pos: usize, arg4: u32) {
 /// last two coefficients are computed from the same `1/sum` value twice in the
 /// export and are factored here into one local.
 pub unsafe fn fn_80168c10(this: usize) {
-    let rate = platform::read_f32(this + 0x04);
+    let calcratio = M3dCalcRatio::at(this);
+    let rate = calcratio.unk_4();
     if platform::read_f32(W89_F32_TWEEN_ZERO) == rate {
         return;
     }
     let one = platform::read_f32(W89_F32_TWEEN_ONE);
-    let accumulator = platform::read_f32(this + 0x08) + platform::read_f32(this + 0x0C);
-    platform::write_f32(this + 0x08, accumulator);
+    let accumulator = calcratio.unk_8() + calcratio.step();
+    calcratio.set_unk_8(accumulator);
     if one <= accumulator {
         platform::call1(W89_FN_80168B90, this as u32);
         return;
     }
-    platform::write_u8(this + 0x1D, 1);
+    calcratio.set_unk_1d(1);
     let base = rate - accumulator * rate * accumulator;
-    platform::write_f32(this + 0x04, base);
+    calcratio.set_unk_4(base);
     let rest = one - base;
     let scaled = base / rate;
     let sum = scaled + rest;
@@ -14762,9 +14576,9 @@ pub unsafe fn fn_80168c10(this: usize) {
     // The product of two singles is exact in `f64`, so this is the fused
     // `-(a * c - b)` with its one rounding.
     let inverse = (-((sum as f64) * (square as f64) - twice as f64)) as f32;
-    platform::write_f32(this + 0x10, scaled * inverse);
-    platform::write_f32(this + 0x14, rest * inverse);
-    platform::write_f32(this + 0x18, rest * inverse);
+    calcratio.set_unk_10(scaled * inverse);
+    calcratio.set_unk_14(rest * inverse);
+    calcratio.set_unk_18(rest * inverse);
 }
 
 /// Attaches a pane to its parent, or reports that the parent is attached.
@@ -14830,10 +14644,11 @@ pub unsafe fn fn_80169f80(object: usize, descriptor: usize, blend: f32) {
 /// for `0x8016DC00`, so the base constructor is emitted as a zero-argument
 /// call.
 pub unsafe fn fn_8016ab90(this: usize, colour: u32, status: u32) -> usize {
+    let m_color_fader = MColorFader::at(this);
     // observed: `r3..r5` pass straight through to 0x8016DC00.
     platform::call3(W89_FN_8016DC00, this as u32, colour, status);
     platform::write_u32(this, W89_VT_OBJECT as u32);
-    platform::write_u8(this + 0x14, w89_call0_ret(W89_FN_801DD1D0) as u8);
+    m_color_fader.set_unk_14(w89_call0_ret(W89_FN_801DD1D0) as u8);
     this
 }
 
@@ -15188,15 +15003,16 @@ pub unsafe fn fn_8016cd40(
 /// high - all stores are literal and the `r2 - 0x5378` word is `0.0f` in
 /// `main.elf`.
 pub unsafe fn fn_8016d8a0(this: usize) {
-    platform::write_u32(this + 0x128, platform::read_u32(W89_F32_RECORD_ZERO));
-    platform::write_u16(this + 0x12C, 0);
-    platform::write_u8(this + 0x12E, 0);
-    platform::write_u8(this + 0x12F, 0);
-    platform::write_u8(this + 0x130, 0);
-    platform::write_u8(this + 0x131, 0x80);
-    platform::write_u8(this + 0x133, 0);
-    platform::write_u8(this + 0x134, 0);
-    platform::write_u8(this + 0x135, 0);
+    let m_ef_level_one_effect = MEfLevelOneEffect::at(this);
+    m_ef_level_one_effect.set_unk_128(f32::from_bits(platform::read_u32(W89_F32_RECORD_ZERO)));
+    m_ef_level_one_effect.set_unk_12c(0);
+    m_ef_level_one_effect.set_unk_12e(0);
+    m_ef_level_one_effect.set_unk_12f(0);
+    m_ef_level_one_effect.set_unk_130(0);
+    m_ef_level_one_effect.set_unk_131(0x80);
+    m_ef_level_one_effect.set_unk_133(0);
+    m_ef_level_one_effect.set_unk_134(0);
+    m_ef_level_one_effect.set_unk_135(0);
 }
 
 /// Tests one point against the six plane pairs of an oriented box.
@@ -15233,39 +15049,40 @@ pub unsafe fn fn_8016d8a0(this: usize) {
 /// pass only one argument, but the body reads four floats through the second
 /// pointer, so the second parameter is part of the real signature.
 pub unsafe fn fn_8016e230(this: usize, view: usize) -> u32 {
+    let m_frustum = MFrustum::at(this);
     let x = platform::read_f32(view);
     let y = platform::read_f32(view + 0x04);
     let z = platform::read_f32(view + 0x08);
     let w = platform::read_f32(view + 0x0C);
     // observed 0x8016E240..0x8016E26C: `(x + y)`, then `z + (x + y)`, then
     // `c + (z + (x + y))`.
-    let depth = platform::read_f32(this + 0x2C)
-        + (platform::read_f32(this + 0x28) * z
-            + (platform::read_f32(this + 0x20) * x + platform::read_f32(this + 0x24) * y));
-    if depth - w > platform::read_f32(this + 0x70) {
+    let depth = m_frustum.unk_2c()
+        + (m_frustum.unk_28() * z
+            + (m_frustum.unk_20() * x + m_frustum.unk_24() * y));
+    if depth - w > m_frustum.unk_70() {
         return 0;
     }
-    if platform::read_f32(this + 0x74) > depth + w {
+    if m_frustum.unk_74() > depth + w {
         return 0;
     }
     // observed 0x8016E2A8..0x8016E2D0: same `c + (z + (x + y))` folding.
-    let lateral = platform::read_f32(this + 0x0C)
-        + (platform::read_f32(this + 0x08) * z
-            + (platform::read_f32(this) * x + platform::read_f32(this + 0x04) * y));
-    if lateral * platform::read_f32(this + 0x30) + depth * platform::read_f32(this + 0x38) > w {
+    let lateral = m_frustum.unk_c()
+        + (m_frustum.unk_8() * z
+            + (m_frustum.unk_0() * x + m_frustum.unk_4() * y));
+    if lateral * m_frustum.unk_30() + depth * m_frustum.unk_38() > w {
         return 0;
     }
-    if lateral * platform::read_f32(this + 0x40) + depth * platform::read_f32(this + 0x48) > w {
+    if lateral * m_frustum.unk_40() + depth * m_frustum.unk_48() > w {
         return 0;
     }
     // observed 0x8016E31C..0x8016E344: same `c + (z + (x + y))` folding.
-    let vertical = platform::read_f32(this + 0x1C)
-        + (platform::read_f32(this + 0x18) * z
-            + (platform::read_f32(this + 0x10) * x + platform::read_f32(this + 0x14) * y));
-    if vertical * platform::read_f32(this + 0x54) + depth * platform::read_f32(this + 0x58) > w {
+    let vertical = m_frustum.unk_1c()
+        + (m_frustum.unk_18() * z
+            + (m_frustum.unk_10() * x + m_frustum.unk_14() * y));
+    if vertical * m_frustum.unk_54() + depth * m_frustum.unk_58() > w {
         return 0;
     }
-    let last = vertical * platform::read_f32(this + 0x64) + depth * platform::read_f32(this + 0x68);
+    let last = vertical * m_frustum.unk_64() + depth * m_frustum.unk_68();
     if w < last {
         0
     } else {
@@ -15390,8 +15207,6 @@ const W93_VT_80329530: usize = 0x8032_9530;
 const W93_VT_80329560: usize = 0x8032_9560;
 const W93_VT_80329590: usize = 0x8032_9590;
 
-/// `0x80377A5C` - second global intrusive list used by [`fn_80161f60`].
-const W93_LIST_80377A5C: usize = 0x8037_7A5C;
 /// `0x80377B1C` - sentinel head of the actor-record list built by
 /// [`fn_8016d640`].
 const W93_LIST_80377B1C: usize = 0x8037_7B1C;
@@ -15449,7 +15264,8 @@ const W93_F32_RECORD_THRESHOLD: usize = SDA2_BASE - 0x5374;
 /// medium - every branch and store is literal; the two receivers are elided in
 /// the export and are supplied from the owning fields (`// inferred:`).
 pub unsafe fn fn_80160800(this: usize) -> u32 {
-    let owner = platform::read_u32(this + 0x14) as usize;
+    let dynamic_module_control = DynamicModuleControl::at(this);
+    let owner = dynamic_module_control.unk_14() as usize;
     // observed: `lwz r4,0x14(r3)` / `lwz r12,0x38(r4)`: the `+0x14` word is
     // the table itself; r3 stays `this` and r4 holds that word.
     let detach = platform::read_u32(owner + 0x38) as usize;
@@ -15459,20 +15275,20 @@ pub unsafe fn fn_80160800(this: usize) -> u32 {
         return 0;
     }
     // observed: `lwz r12,0xc(r31)`: `this`'s own vtable is the `+0x0C` word.
-    let reader = platform::read_u32(this + 0x0C) as usize;
+    let reader = dynamic_module_control.unk_c() as usize;
     let release = platform::read_u32(reader + 0x10) as usize;
     let released = platform::call1(release, this as u32) as i32;
     platform::write_u32(
         G_HANDLE_REMAIN,
         platform::read_u32(G_HANDLE_REMAIN).wrapping_sub(released as u32),
     );
-    let sticky = platform::read_u32(this + 0x18);
+    let sticky = dynamic_module_control.unk_18();
     if sticky != 0 {
-        let holder = platform::read_u32(this + 0x30) as usize;
+        let holder = dynamic_module_control.unk_30() as usize;
         let discard = platform::read_u32(platform::read_u32(holder) as usize + 0x18) as usize;
         // observed 0x80160870..0x80160880: `r4` still holds the `+0x18` object.
         platform::call2(discard, holder as u32, sticky);
-        platform::write_u32(this + 0x18, 0);
+        dynamic_module_control.set_unk_18(0);
     }
     1
 }
@@ -15544,13 +15360,14 @@ pub unsafe fn fn_80161180(param_1: f64, param_2: f64) -> u16 {
 /// # Confidence
 /// high - the guard, the two stores and the loop are literal in the export.
 pub unsafe fn fn_80163520(this: usize, source: usize, arg: u32) -> u32 {
+    let m2d_layout = M2dLayout::at(this);
     let count = platform::call1(W93_FN_802B5C20, source as u32) as u16;
     let flag = platform::call1(W93_FN_802B5C80, source as u32) as i16;
     if count == 0 || flag != 0 {
         let draw = platform::read_u32(platform::read_u32(this) as usize + 0x28) as usize;
         return platform::call3(draw, this as u32, source as u32, arg);
     }
-    if platform::read_u32(this + 0x10) == 0 || platform::read_u32(source + 4) == 0 {
+    if m2d_layout.unk_10() == 0 || platform::read_u32(source + 4) == 0 {
         return 0;
     }
     let mut element = platform::call1(W93_FN_802B5C40, source as u32);
@@ -15558,7 +15375,7 @@ pub unsafe fn fn_80163520(this: usize, source: usize, arg: u32) -> u32 {
     while index < count as u32 {
         let entry = platform::call2(
             W93_FN_802AC830,
-            platform::read_u32(this + 0x14),
+            m2d_layout.unk_14(),
             element,
         );
         let size = platform::call1(W93_FN_802B5C60, source as u32);
@@ -15625,6 +15442,7 @@ pub unsafe fn fn_80163e60(
     owner: usize,
     mode: u32,
 ) -> u32 {
+    let m2d_anm_res_v2 = M2dAnmResV2::at(this);
     let prepared = platform::call3(W93_FN_801636A0, context as u32, 0, source as u32);
     platform::call2(W93_FN_802B5B10, (this + 4) as u32, prepared);
     let target = platform::read_u32(context + 4);
@@ -15635,7 +15453,7 @@ pub unsafe fn fn_80163e60(
         platform::in_frame(0x8016_3520, || fn_80163520(owner, this + 4, target));
     }
     let count = platform::call1(W93_FN_802B5C20, (this + 4) as u32) as u16;
-    platform::write_u32(this + 0x18, count as u32);
+    m2d_anm_res_v2.set_unk_18(count as u32);
     let view = fn_801634c0() as usize;
     let table = platform::call3(
         W93_FN_802B9270,
@@ -15643,17 +15461,17 @@ pub unsafe fn fn_80163e60(
         platform::read_u32(view + 0x14),
         4,
     );
-    platform::write_u32(this + 0x14, table);
+    m2d_anm_res_v2.set_unk_14(table);
     let mut cursor = platform::call1(W93_FN_802B5C40, (this + 4) as u32);
     let mut index = 0u32;
     let mut offset = 0u32;
     loop {
-        if platform::read_u32(this + 0x18) <= index {
+        if m2d_anm_res_v2.unk_18() <= index {
             return 1;
         }
         let mut child_value = 0u32;
         let entry = platform::call2(W93_FN_802AC830, platform::read_u32(owner + 0x14), cursor);
-        platform::write_u32(platform::read_u32(this + 0x14).wrapping_add(offset) as usize, entry);
+        platform::write_u32(m2d_anm_res_v2.unk_14().wrapping_add(offset) as usize, entry);
         let mut node = platform::read_u32(entry as usize + 0x10) as usize;
         while node != entry as usize + 0x10 {
             let found = platform::in_frame(0x8016_41B0, || fn_801641b0(this, platform::read_u32(node + 8) as usize, 0));
@@ -15665,7 +15483,7 @@ pub unsafe fn fn_80163e60(
         }
         cursor = cursor.wrapping_add(0x14);
         index = index.wrapping_add(1);
-        let slot = platform::read_u32(this + 0x14).wrapping_add(offset);
+        let slot = m2d_anm_res_v2.unk_14().wrapping_add(offset);
         offset = offset.wrapping_add(8);
         platform::write_u32(slot as usize + 4, child_value);
     }
@@ -15844,6 +15662,7 @@ pub unsafe fn fn_801650d0(
     heap: usize,
     out: usize,
 ) -> u32 {
+    let banm = M3dBanm::at(this);
     let heap = if heap == 0 {
         platform::read_u32(W78_DEFAULT_HEAP) as usize
     } else {
@@ -15872,13 +15691,13 @@ pub unsafe fn fn_801650d0(
     let mut pair_spec = crate::platform::GuestLocal::new( platform::read_u32(spec));
     let object = platform::call5(
         W93_FN_80248990,
-        (this + 0x0C) as u32,
+        banm.allocator_addr(),
         scratch.as_mut_ptr() as usize as u32,
         (pair_spec.as_mut_ptr() as *mut u32) as usize as u32,
         (pair_source.as_mut_ptr() as *mut u32) as usize as u32,
         0,
     ) as usize;
-    platform::write_u32(this + 4, object as u32);
+    banm.set_anm_obj(object as u32);
     let mut tail = crate::platform::GuestLocal::new( platform::read_u32(source));
     let accept = platform::read_u32(platform::read_u32(object) as usize + 0x30) as usize;
     if platform::call2(accept, object as u32, (tail.as_mut_ptr() as *mut u32) as usize as u32) == 0 {
@@ -15924,6 +15743,7 @@ pub unsafe fn fn_801658a0(
     heap: usize,
     out: usize,
 ) -> u32 {
+    let banm = M3dBanm::at(this);
     let heap = if heap == 0 {
         platform::read_u32(W78_DEFAULT_HEAP) as usize
     } else {
@@ -15950,13 +15770,13 @@ pub unsafe fn fn_801658a0(
     let mut pair_spec = crate::platform::GuestLocal::new( platform::read_u32(spec));
     let object = platform::call5(
         W93_FN_80243D20,
-        (this + 0x0C) as u32,
+        banm.allocator_addr(),
         0,
         (pair_spec.as_mut_ptr() as *mut u32) as usize as u32,
         (pair_source.as_mut_ptr() as *mut u32) as usize as u32,
         0,
     ) as usize;
-    platform::write_u32(this + 4, object as u32);
+    banm.set_anm_obj(object as u32);
     let mut tail = crate::platform::GuestLocal::new( platform::read_u32(source));
     let accept = platform::read_u32(platform::read_u32(object) as usize + 0x30) as usize;
     if platform::call2(accept, object as u32, (tail.as_mut_ptr() as *mut u32) as usize as u32) == 0 {
@@ -16014,6 +15834,8 @@ pub unsafe fn fn_80165c30(
     out: usize,
     count: u32,
 ) -> u32 {
+    let banm = M3dBanm::at(this);
+    let anmmatclr = M3dAnmMatClr::at(this);
     let heap = if heap == 0 {
         platform::read_u32(W78_DEFAULT_HEAP) as usize
     } else {
@@ -16040,17 +15862,17 @@ pub unsafe fn fn_80165c30(
     let mut key = crate::platform::GuestLocal::new( platform::read_u32(source));
     let object = platform::call4(
         W93_FN_80243B30,
-        (this + 0x0C) as u32,
+        banm.allocator_addr(),
         0,
         (key.as_mut_ptr() as *mut u32) as usize as u32,
         count,
     ) as usize;
-    platform::write_u32(this + 4, object as u32);
+    banm.set_anm_obj(object as u32);
     let size = count.wrapping_mul(0x38).wrapping_add(0x1F) & !0x1F;
-    let table = platform::call2(W93_FN_801D5540, (this + 0x0C) as u32, size);
-    platform::write_u32(this + 0x28, table);
-    let group = w78_cast_to(platform::read_u32(this + 4) as usize, W93_TYPE_802F8588);
-    let mut cursor = platform::read_u32(this + 0x28) as usize;
+    let table = platform::call2(W93_FN_801D5540, banm.allocator_addr(), size);
+    anmmatclr.set_children(table);
+    let group = w78_cast_to(banm.anm_obj() as usize, W93_TYPE_802F8588);
+    let mut cursor = anmmatclr.children() as usize;
     let mut index = 0u32;
     while (index as i32) < (count as i32) {
         let element = platform::call2(W93_FN_802B9220, 0x38, cursor as u32) as usize;
@@ -16069,7 +15891,7 @@ pub unsafe fn fn_80165c30(
             0,
         ));
         if ok == 0 {
-            fn_8016e740(platform::read_u32(this + 8) as usize);
+            fn_8016e740(banm.heap_buffer() as usize);
             return 0;
         }
         if index == 0 {
@@ -16118,18 +15940,21 @@ pub unsafe fn fn_80165fd0(
     index: u32,
     param_5: u32,
 ) {
-    let group = w78_cast_to(platform::read_u32(this + 4) as usize, W93_TYPE_802F8588);
+    let banm = M3dBanm::at(this);
+    let anmmatclr = M3dAnmMatClr::at(this);
+    let group = w78_cast_to(banm.anm_obj() as usize, W93_TYPE_802F8588);
     let prepare = platform::read_u32(platform::read_u32(group) as usize + 0x40) as usize;
     platform::call2(prepare, group as u32, index);
     let mut header = crate::platform::GuestLocal::new( [platform::read_u32(spec)]);
-    let element = platform::read_u32(this + 0x28) as usize + index as usize * 0x38;
+    let element = anmmatclr.children() as usize + index as usize * 0x38;
+    let element_banm = M3dBanm::at(element);
     platform::in_frame(0x8016_59C0, || fn_801659c0(
         element,
         param_2,
         header.as_mut_ptr() as usize,
         param_5,
     ));
-    let child = w78_cast_to(platform::read_u32(element + 4) as usize, W93_TYPE_802F85A8);
+    let child = w78_cast_to(element_banm.anm_obj() as usize, W93_TYPE_802F85A8);
     let link = platform::read_u32(platform::read_u32(group) as usize + 0x3C) as usize;
     platform::call3(link, group as u32, index, child as u32);
 }
@@ -16166,6 +15991,7 @@ pub unsafe fn fn_801664a0(
     heap: usize,
     out: usize,
 ) -> u32 {
+    let banm = M3dBanm::at(this);
     let heap = if heap == 0 {
         platform::read_u32(W78_DEFAULT_HEAP) as usize
     } else {
@@ -16192,13 +16018,13 @@ pub unsafe fn fn_801664a0(
     let mut pair_spec = crate::platform::GuestLocal::new( platform::read_u32(spec));
     let object = platform::call5(
         W93_FN_80245500,
-        (this + 0x0C) as u32,
+        banm.allocator_addr(),
         0,
         (pair_spec.as_mut_ptr() as *mut u32) as usize as u32,
         (pair_source.as_mut_ptr() as *mut u32) as usize as u32,
         0,
     ) as usize;
-    platform::write_u32(this + 4, object as u32);
+    banm.set_anm_obj(object as u32);
     let mut tail = crate::platform::GuestLocal::new( platform::read_u32(source));
     let accept = platform::read_u32(platform::read_u32(object) as usize + 0x30) as usize;
     if platform::call2(accept, object as u32, (tail.as_mut_ptr() as *mut u32) as usize as u32) == 0 {
@@ -16246,6 +16072,8 @@ pub unsafe fn fn_80166830(
     out: usize,
     count: u32,
 ) -> u32 {
+    let banm = M3dBanm::at(this);
+    let anmtexpat = M3dAnmTexPat::at(this);
     let heap = if heap == 0 {
         platform::read_u32(W78_DEFAULT_HEAP) as usize
     } else {
@@ -16272,17 +16100,17 @@ pub unsafe fn fn_80166830(
     let mut key = crate::platform::GuestLocal::new( platform::read_u32(source));
     let object = platform::call4(
         W93_FN_80245300,
-        (this + 0x0C) as u32,
+        banm.allocator_addr(),
         0,
         (key.as_mut_ptr() as *mut u32) as usize as u32,
         count,
     ) as usize;
-    platform::write_u32(this + 4, object as u32);
+    banm.set_anm_obj(object as u32);
     let size = count.wrapping_mul(0x38).wrapping_add(0x1F) & !0x1F;
-    let table = platform::call2(W93_FN_801D5540, (this + 0x0C) as u32, size);
-    platform::write_u32(this + 0x28, table);
-    let group = w78_cast_to(platform::read_u32(this + 4) as usize, W93_TYPE_802F85F0);
-    let mut cursor = platform::read_u32(this + 0x28) as usize;
+    let table = platform::call2(W93_FN_801D5540, banm.allocator_addr(), size);
+    anmtexpat.set_children(table);
+    let group = w78_cast_to(banm.anm_obj() as usize, W93_TYPE_802F85F0);
+    let mut cursor = anmtexpat.children() as usize;
     let mut index = 0u32;
     while (index as i32) < (count as i32) {
         let element = platform::call2(W93_FN_802B9220, 0x38, cursor as u32) as usize;
@@ -16300,7 +16128,7 @@ pub unsafe fn fn_80166830(
             0,
         ));
         if ok == 0 {
-            fn_8016e740(platform::read_u32(this + 8) as usize);
+            fn_8016e740(banm.heap_buffer() as usize);
             return 0;
         }
         if index == 0 {
@@ -16342,18 +16170,21 @@ pub unsafe fn fn_80166bd0(
     index: u32,
     param_5: u32,
 ) {
-    let group = w78_cast_to(platform::read_u32(this + 4) as usize, W93_TYPE_802F85F0);
+    let banm = M3dBanm::at(this);
+    let anmtexpat = M3dAnmTexPat::at(this);
+    let group = w78_cast_to(banm.anm_obj() as usize, W93_TYPE_802F85F0);
     let prepare = platform::read_u32(platform::read_u32(group) as usize + 0x40) as usize;
     platform::call2(prepare, group as u32, index);
     let mut header = crate::platform::GuestLocal::new( [platform::read_u32(spec)]);
-    let element = platform::read_u32(this + 0x28) as usize + index as usize * 0x38;
+    let element = anmtexpat.children() as usize + index as usize * 0x38;
+    let element_banm = M3dBanm::at(element);
     platform::in_frame(0x8016_65C0, || fn_801665c0(
         element,
         param_2,
         header.as_mut_ptr() as usize,
         param_5,
     ));
-    let child = w78_cast_to(platform::read_u32(element + 4) as usize, W93_TYPE_802F8610);
+    let child = w78_cast_to(element_banm.anm_obj() as usize, W93_TYPE_802F8610);
     let link = platform::read_u32(platform::read_u32(group) as usize + 0x3C) as usize;
     platform::call3(link, group as u32, index, child as u32);
 }
@@ -16392,6 +16223,7 @@ pub unsafe fn fn_80167080(
     heap: usize,
     out: usize,
 ) -> u32 {
+    let banm = M3dBanm::at(this);
     let heap = if heap == 0 {
         platform::read_u32(W78_DEFAULT_HEAP) as usize
     } else {
@@ -16418,13 +16250,13 @@ pub unsafe fn fn_80167080(
     let mut pair_spec = crate::platform::GuestLocal::new( platform::read_u32(spec));
     let object = platform::call5(
         W93_FN_80246B00,
-        (this + 0x0C) as u32,
+        banm.allocator_addr(),
         0,
         (pair_spec.as_mut_ptr() as *mut u32) as usize as u32,
         (pair_source.as_mut_ptr() as *mut u32) as usize as u32,
         0,
     ) as usize;
-    platform::write_u32(this + 4, object as u32);
+    banm.set_anm_obj(object as u32);
     if object == 0 {
         return 0;
     }
@@ -16478,6 +16310,8 @@ pub unsafe fn fn_80167420(
     out: usize,
     count: u32,
 ) -> u32 {
+    let banm = M3dBanm::at(this);
+    let anmtexsrt = M3dAnmTexSrt::at(this);
     let heap = if heap == 0 {
         platform::read_u32(W78_DEFAULT_HEAP) as usize
     } else {
@@ -16504,25 +16338,25 @@ pub unsafe fn fn_80167420(
     let mut key = crate::platform::GuestLocal::new( platform::read_u32(source));
     let object = platform::call4(
         W93_FN_80246900,
-        (this + 0x0C) as u32,
+        banm.allocator_addr(),
         0,
         (key.as_mut_ptr() as *mut u32) as usize as u32,
         count,
     ) as usize;
-    platform::write_u32(this + 4, object as u32);
+    banm.set_anm_obj(object as u32);
     if object == 0 {
         return 0;
     }
     let size = count.wrapping_mul(0x38).wrapping_add(0x1F) & !0x1F;
-    let table = platform::call2(W93_FN_801D5540, (this + 0x0C) as u32, size);
-    platform::write_u32(this + 0x28, table);
+    let table = platform::call2(W93_FN_801D5540, banm.allocator_addr(), size);
+    anmtexsrt.set_children(table);
     if table == 0 {
         let discard = platform::read_u32(platform::read_u32(this) as usize + 0x10) as usize;
         platform::call1(discard, this as u32);
         return 0;
     }
-    let group = w78_cast_to(platform::read_u32(this + 4) as usize, W93_TYPE_802F8658);
-    let mut cursor = platform::read_u32(this + 0x28) as usize;
+    let group = w78_cast_to(banm.anm_obj() as usize, W93_TYPE_802F8658);
+    let mut cursor = anmtexsrt.children() as usize;
     let mut index = 0u32;
     while (index as i32) < (count as i32) {
         let element = platform::call2(W93_FN_802B9220, 0x38, cursor as u32) as usize;
@@ -16540,7 +16374,7 @@ pub unsafe fn fn_80167420(
             0,
         ));
         if ok == 0 {
-            let handle = platform::read_u32(this + 8) as usize;
+            let handle = banm.heap_buffer() as usize;
             fn_8016e740(handle);
             platform::call2(W93_FN_802B8F70, handle as u32, 0);
             return 0;
@@ -16584,18 +16418,21 @@ pub unsafe fn fn_80167800(
     index: u32,
     param_5: u32,
 ) {
-    let group = w78_cast_to(platform::read_u32(this + 4) as usize, W93_TYPE_802F8658);
+    let banm = M3dBanm::at(this);
+    let anmtexsrt = M3dAnmTexSrt::at(this);
+    let group = w78_cast_to(banm.anm_obj() as usize, W93_TYPE_802F8658);
     let prepare = platform::read_u32(platform::read_u32(group) as usize + 0x40) as usize;
     platform::call2(prepare, group as u32, index);
     let mut header = crate::platform::GuestLocal::new( [platform::read_u32(spec)]);
-    let element = platform::read_u32(this + 0x28) as usize + index as usize * 0x38;
+    let element = anmtexsrt.children() as usize + index as usize * 0x38;
+    let element_banm = M3dBanm::at(element);
     platform::in_frame(0x8016_71B0, || fn_801671b0(
         element,
         param_2,
         header.as_mut_ptr() as usize,
         param_5,
     ));
-    let child = w78_cast_to(platform::read_u32(element + 4) as usize, W93_TYPE_802F8678);
+    let child = w78_cast_to(element_banm.anm_obj() as usize, W93_TYPE_802F8678);
     let link = platform::read_u32(platform::read_u32(group) as usize + 0x3C) as usize;
     platform::call3(link, group as u32, index, child as u32);
 }
@@ -16634,6 +16471,7 @@ pub unsafe fn fn_80167c40(
     heap: usize,
     out: usize,
 ) -> u32 {
+    let banm = M3dBanm::at(this);
     let heap = if heap == 0 {
         platform::read_u32(W78_DEFAULT_HEAP) as usize
     } else {
@@ -16661,12 +16499,12 @@ pub unsafe fn fn_80167c40(
     let mut pair_spec = crate::platform::GuestLocal::new( platform::read_u32(spec));
     let object = platform::call4(
         W93_FN_80242C30,
-        (this + 0x0C) as u32,
+        banm.allocator_addr(),
         scratch.as_mut_ptr() as usize as u32,
         (pair_spec.as_mut_ptr() as *mut u32) as usize as u32,
         (pair_source.as_mut_ptr() as *mut u32) as usize as u32,
     ) as usize;
-    platform::write_u32(this + 4, object as u32);
+    banm.set_anm_obj(object as u32);
     let mut tail = crate::platform::GuestLocal::new( platform::read_u32(source));
     let accept = platform::read_u32(platform::read_u32(object) as usize + 0x30) as usize;
     if platform::call2(accept, object as u32, (tail.as_mut_ptr() as *mut u32) as usize as u32) == 0 {
@@ -16706,19 +16544,20 @@ pub unsafe fn fn_80167c40(
 /// medium - the receiver of the first call is elided in the export and is
 /// supplied from `this` (`// inferred:`).
 pub unsafe fn fn_801659c0(this: usize, param_2: u32, spec: usize, param_4: u32) {
+    let banm = M3dBanm::at(this);
     // inferred: receiver - the export shows `FUN_80165a80()` with no argument.
     platform::in_frame(0x8016_5A80, || fn_80165a80(this));
     let mut key = crate::platform::GuestLocal::new( platform::in_frame(0x8016_8400, || fn_80168400(param_2 as usize)));
     let mut word = crate::platform::GuestLocal::new( platform::read_u32(spec));
     let object = platform::call5(
         W93_FN_80243D20,
-        (this + 0x0C) as u32,
+        banm.allocator_addr(),
         0,
         (word.as_mut_ptr() as *mut u32) as usize as u32,
         (key.as_mut_ptr() as *mut u32) as usize as u32,
         0,
     );
-    platform::write_u32(this + 4, object);
+    banm.set_anm_obj(object);
     let mut tail = crate::platform::GuestLocal::new( platform::in_frame(0x8016_8400, || fn_80168400(param_2 as usize)));
     let accept = platform::read_u32(platform::read_u32(object as usize) as usize + 0x30) as usize;
     platform::call2(accept, object, (tail.as_mut_ptr() as *mut u32) as usize as u32);
@@ -16743,19 +16582,20 @@ pub unsafe fn fn_801659c0(this: usize, param_2: u32, spec: usize, param_4: u32) 
 /// # Confidence
 /// medium - only the two callee addresses differ from [`fn_801659c0`].
 pub unsafe fn fn_801665c0(this: usize, param_2: u32, spec: usize, param_4: u32) {
+    let banm = M3dBanm::at(this);
     // inferred: receiver - the export shows `FUN_80166680()` with no argument.
     platform::in_frame(0x8016_6680, || fn_80166680(this));
     let mut key = crate::platform::GuestLocal::new( platform::in_frame(0x8016_8400, || fn_80168400(param_2 as usize)));
     let mut word = crate::platform::GuestLocal::new( platform::read_u32(spec));
     let object = platform::call5(
         W93_FN_80245500,
-        (this + 0x0C) as u32,
+        banm.allocator_addr(),
         0,
         (word.as_mut_ptr() as *mut u32) as usize as u32,
         (key.as_mut_ptr() as *mut u32) as usize as u32,
         0,
     );
-    platform::write_u32(this + 4, object);
+    banm.set_anm_obj(object);
     let mut tail = crate::platform::GuestLocal::new( platform::in_frame(0x8016_8400, || fn_80168400(param_2 as usize)));
     let accept = platform::read_u32(platform::read_u32(object as usize) as usize + 0x30) as usize;
     platform::call2(accept, object, (tail.as_mut_ptr() as *mut u32) as usize as u32);
@@ -16780,19 +16620,20 @@ pub unsafe fn fn_801665c0(this: usize, param_2: u32, spec: usize, param_4: u32) 
 /// # Confidence
 /// medium - only the two callee addresses differ from [`fn_801659c0`].
 pub unsafe fn fn_801671b0(this: usize, param_2: u32, spec: usize, param_4: u32) {
+    let banm = M3dBanm::at(this);
     // inferred: receiver - the export shows `FUN_80167270()` with no argument.
     platform::in_frame(0x8016_7270, || fn_80167270(this));
     let mut key = crate::platform::GuestLocal::new( platform::in_frame(0x8016_8400, || fn_80168400(param_2 as usize)));
     let mut word = crate::platform::GuestLocal::new( platform::read_u32(spec));
     let object = platform::call5(
         W93_FN_80246B00,
-        (this + 0x0C) as u32,
+        banm.allocator_addr(),
         0,
         (word.as_mut_ptr() as *mut u32) as usize as u32,
         (key.as_mut_ptr() as *mut u32) as usize as u32,
         0,
     );
-    platform::write_u32(this + 4, object);
+    banm.set_anm_obj(object);
     let mut tail = crate::platform::GuestLocal::new( platform::in_frame(0x8016_8400, || fn_80168400(param_2 as usize)));
     let accept = platform::read_u32(platform::read_u32(object as usize) as usize + 0x30) as usize;
     platform::call2(accept, object, (tail.as_mut_ptr() as *mut u32) as usize as u32);
@@ -16934,83 +16775,78 @@ pub unsafe fn fn_8016daa0() {
 /// medium - the four calls and every store are literal; the two elided
 /// receivers are inferred from the owning fields.
 pub unsafe fn fn_80167d60(this: usize, param_2: u32, spec: usize, param_4: u32) {
+    let banm = M3dBanm::at(this);
     let vtable = platform::read_u32(this) as usize;
     let read = platform::read_u32(vtable + 0x0C) as usize;
     // inferred: receiver - the element itself.
     let value = platform::call1(read, this as u32);
     platform::call2(W93_FN_80168520, param_2, value);
-    let header = platform::read_u32(this + 4) as usize;
+    let header = banm.anm_obj() as usize;
     let reset = platform::read_u32(platform::read_u32(header) as usize + 0x34) as usize;
     // inferred: receiver - the `+0x04` header.
     platform::call1(reset, header as u32);
-    platform::call2(W93_FN_802B99C0, platform::read_u32(this + 8), 3);
+    platform::call2(W93_FN_802B99C0, banm.heap_buffer(), 3);
     let mut key_word = crate::platform::GuestLocal::new( platform::in_frame(0x8016_8400, || fn_80168400(param_2 as usize)));
     let mut spec_word = crate::platform::GuestLocal::new( platform::read_u32(spec));
     let mut scratch = crate::platform::GuestLocal::new( [0u8; 12]);
     let object = platform::call4(
         W93_FN_80242C30,
-        (this + 0x0C) as u32,
+        banm.allocator_addr(),
         scratch.as_mut_ptr() as usize as u32,
         (spec_word.as_mut_ptr() as *mut u32) as usize as u32,
         (key_word.as_mut_ptr() as *mut u32) as usize as u32,
     );
-    platform::write_u32(this + 4, object);
+    banm.set_anm_obj(object);
     let mut tail = crate::platform::GuestLocal::new( platform::in_frame(0x8016_8400, || fn_80168400(param_2 as usize)));
-    let installed = platform::read_u32(this + 4) as usize;
+    let installed = banm.anm_obj() as usize;
     let accept = platform::read_u32(platform::read_u32(installed) as usize + 0x30) as usize;
     platform::call2(accept, installed as u32, (tail.as_mut_ptr() as *mut u32) as usize as u32);
     platform::call3(W93_FN_80167E50, this as u32, spec as u32, param_4);
 }
 
-/// Detaches one record from the list used by [`fn_80161f60`].
-///
-/// `0x80161620` unlinks the node at `+0x10` from the actor tree,
-/// `0x80162CF0` resolves its group index, and the node at `+0x44`/`+0x24` is
-/// unlinked from the group table and the second global list. The optional
-/// `+0x5C` object and `+0x50` descriptor are released, then the node's own
-/// `+0x60` vtable slot is asked to delete it.
+/// `fBase_c::postDelete`: on success unlinks the object from every list,
+/// destroys its heap and arc loads, and calls its deleting destructor.
 ///
 /// # Original
-/// - Ghidra: `FUN_80161f60` at `0x80161f60` (188 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/80161f60_FUN_80161f60.c`
-/// - observed: `if (param_2 == 2) { FUN_80161620(&DAT_80377a10,param_1 + 0x10);
-///   iVar1 = FUN_80162cf0(param_1 + 0x10); ... }`
+/// - `0x80161F60`, 188 bytes.
 ///
 /// # Arguments
-/// - `this`: record node.
-/// - `mode`: only `2` performs the removal.
+/// - `this`: the object.
+/// - `state`: `MAIN_STATE_e` of the delete.
 ///
 /// # Side effects
-/// Unlinks three intrusive nodes and calls the node's deleting slot.
+/// Frees the object.
 ///
 /// # Safety
-/// `this` must be live and its intrusive links must be intact.
+/// `this` must be a live `fBase_c`.
 ///
 /// # Confidence
-/// medium - the three unlink calls and the guard are literal; the two elided
-/// receivers are supplied from the fields they guard.
-pub unsafe fn fn_80161f60(this: usize, mode: u32) {
-    if mode != 2 {
+/// high - every call is in the listing.
+pub unsafe fn fn_80161f60(this: usize, state: u32) {
+    let f_base = FBase::at(this);
+    if state != MAIN_STATE_SUCCESS {
         return;
     }
-    fn_80161620(W89_ACTOR_ROOT, this + 0x10);
-    let index = platform::call1(W89_FN_80162CF0, (this + 0x10) as u32) as usize;
-    fn_80160f60(W89_GROUP_TABLE + index * 8, this + 0x44);
-    fn_80160f60(W93_LIST_80377A5C, this + 0x24);
-    let owner = platform::read_u32(this + 0x5C) as usize;
-    if owner != 0 {
-        let release = platform::read_u32(platform::read_u32(owner) as usize + 0x1C) as usize;
-        // inferred: receiver - the object stored at `+0x5C`.
-        platform::call1(release, owner as u32);
+    let object = FBase::at(this);
+    let manager = object.manager();
+    fn_80161620(CONNECT_TREE, manager.connect_node().addr() as usize);
+    let bucket = platform::call1(MANAGER_GET_SEARCH_TABLE_NUM, manager.addr()) as usize;
+    fn_80160f60(
+        SEARCH_TABLE + bucket * CLineMg::SIZE,
+        manager.search_node().addr() as usize,
+    );
+    fn_80160f60(DELETE_LIST, manager.execute_node().addr() as usize);
+    let heap = object.heap() as usize;
+    if heap != 0 {
+        platform::call1(heap_method(heap, HEAP_VT_DESTROY), heap as u32);
     }
-    let descriptor = platform::read_u32(this + 0x50);
-    if descriptor != 0 {
-        // inferred: receiver - the descriptor guarded by `+0x50`.
-        platform::in_frame(0x8016_1920, || fn_80161920(descriptor as usize));
+    let arc_load = f_base.unk_50();
+    if arc_load != 0 {
+        platform::in_frame(0x8016_1920, || fn_80161920(arc_load as usize));
     }
     if this != 0 {
-        let discard = platform::read_u32(platform::read_u32(this + 0x60) as usize + 0x48) as usize;
-        platform::call2(discard, this as u32, 1);
+        let destroy = fbase_virtual(this, FBASE_VT_DTOR);
+        platform::call2(destroy, this as u32, 1);
     }
 }
 
@@ -17054,7 +16890,8 @@ pub unsafe fn fn_8016d640(
     param_5: u32,
     param_6: u32,
 ) -> u32 {
-    if platform::read_u8(this + 0x11C) != 0 {
+    let m_ef_level_one_effect = MEfLevelOneEffect::at(this);
+    if m_ef_level_one_effect.unk_11c() != 0 {
         if platform::call1(W89_FN_802E1AB4, (this + 4) as u32) == 0 {
             let ready = platform::read_u32(platform::read_u32(this) as usize + 0xB8) as usize;
             if platform::call1(ready, this as u32) != 0 {
@@ -17063,7 +16900,7 @@ pub unsafe fn fn_8016d640(
                     return 0;
                 }
                 if platform::read_f32(W93_F32_RECORD_THRESHOLD)
-                    <= platform::read_f32(this + 0x128)
+                    <= m_ef_level_one_effect.unk_128()
                 {
                     let mut packet = crate::platform::GuestLocal::new( [
                         platform::read_u32(spec),
@@ -17086,18 +16923,18 @@ pub unsafe fn fn_8016d640(
             platform::call1(W93_FN_8016D4B0, this as u32);
         }
     }
-    if platform::read_u8(this + 0x11C) == 0 {
+    if m_ef_level_one_effect.unk_11c() == 0 {
         if platform::call3(W93_FN_8016C960, this as u32, param_2, param_3) == 0 {
             return 0;
         }
         let head = W93_LIST_80377B1C;
         if platform::read_u32(W93_G_LIST_FIRST) == head as u32 {
-            platform::write_u32(this + 0x118, head as u32);
-            platform::write_u32(this + 0x114, head as u32);
+            m_ef_level_one_effect.set_unk_118(head as u32);
+            m_ef_level_one_effect.set_unk_114(head as u32);
             platform::write_u32(W93_G_LIST_FIRST, this as u32);
         } else {
-            platform::write_u32(this + 0x114, platform::read_u32(W93_G_LIST_LAST));
-            platform::write_u32(this + 0x118, head as u32);
+            m_ef_level_one_effect.set_unk_114(platform::read_u32(W93_G_LIST_LAST));
+            m_ef_level_one_effect.set_unk_118(head as u32);
             let last = platform::read_u32(W93_G_LIST_LAST) as usize;
             platform::write_u32(last + 0x118, this as u32);
         }
@@ -17106,9 +16943,9 @@ pub unsafe fn fn_8016d640(
             platform::read_u32(W93_G_LIST_COUNT).wrapping_add(1),
         );
         platform::write_u32(W93_G_LIST_LAST, this as u32);
-        platform::write_u8(this + 0x11C, 1);
+        m_ef_level_one_effect.set_unk_11c(1);
     }
-    platform::write_u8(this + 0x11D, 1);
+    m_ef_level_one_effect.set_unk_11d(1);
     let mut block = crate::platform::GuestLocal::new( [0u8; 0x48]);
     platform::call4(
         W93_FN_8016C9E0,
@@ -18068,6 +17905,8 @@ pub unsafe fn fn_80167e50(element: usize, source: usize, mode: u32) {
 /// `undefined8` second parameter is the `f2` float and the elided receiver is
 /// the `+0x04` object (`// inferred:`).
 pub unsafe fn fn_80168f10(value: f32, minimum: f32, current: f32, element: usize, mode: u32) {
+    let element_banm = M3dBanm::at(element);
+    let element_fanm = M3dFanm::at(element);
     let zero = platform::read_f32(W97_F32_ZERO_53D0);
     let mut target = current;
     if target < zero {
@@ -18076,14 +17915,14 @@ pub unsafe fn fn_80168f10(value: f32, minimum: f32, current: f32, element: usize
             target = value - platform::read_f32(W97_F32_ONE_53C8);
         }
     }
-    platform::write_f32(element + 0x28, value);
-    platform::write_u32(element + 0x2C, platform::read_u32(W97_F32_ZERO_53D0));
-    let receiver = platform::read_u32(element + 4);
+    element_fanm.set_frame_max(value);
+    element_fanm.set_frame_start(f32::from_bits(platform::read_u32(W97_F32_ZERO_53D0)));
+    let receiver = element_banm.anm_obj();
     let vtable = platform::read_u32(receiver as usize) as usize;
     w97_call_f32_u32(platform::read_u32(vtable + 0x1C) as usize, target, receiver);
     w97_call_f32_u32(platform::read_u32(vtable + 0x28) as usize, minimum, receiver);
-    platform::write_u8(element + 0x34, mode as u8);
-    platform::write_f32(element + 0x30, target);
+    element_fanm.set_play_mode(mode as u8);
+    element_fanm.set_frame(target);
 }
 
 /// Resets a scale record to its idle layout.
@@ -18116,19 +17955,20 @@ pub unsafe fn fn_80168f10(value: f32, minimum: f32, current: f32, element: usize
 /// is dropped by the decompiler and is supplied as `target` (`// inferred:`,
 /// `0x80168B90` writes exactly the `+0x04..+0x18` fields this record owns).
 pub unsafe fn fn_80168bd0(scale: f64, target: usize) {
+    let target_calcratio = M3dCalcRatio::at(target);
     let zero = platform::read_f32(W89_F32_TWEEN_ZERO);
     if zero as f64 == scale {
         platform::call1(W89_FN_80168B90, target as u32);
         return;
     }
     let one = platform::read_f32(W89_F32_TWEEN_ONE);
-    platform::write_f32(target + 4, one);
-    platform::write_f32(target + 8, zero);
-    platform::write_f32(target + 0x10, one);
-    platform::write_f32(target + 0x14, zero);
-    platform::write_f32(target + 0x18, zero);
-    platform::write_u8(target + 0x1D, 1);
-    platform::write_f32(target + 0x0C, (one as f64 / scale) as f32);
+    target_calcratio.set_unk_4(one);
+    target_calcratio.set_unk_8(zero);
+    target_calcratio.set_unk_10(one);
+    target_calcratio.set_unk_14(zero);
+    target_calcratio.set_unk_18(zero);
+    target_calcratio.set_unk_1d(1);
+    target_calcratio.set_step((one as f64 / scale) as f32);
 }
 
 /// Runs the `+0x1C` slot and stores the new scale.
@@ -18156,8 +17996,10 @@ pub unsafe fn fn_80168bd0(scale: f64, target: usize) {
 /// medium - the call and the store are literal; the elided receiver of
 /// `0x801680A0` is supplied as `target` (`// inferred:`).
 pub unsafe fn fn_80168fe0(value: f64, target: usize) {
-    platform::call1(W97_FN_801680A0, target as u32);
-    platform::write_f32(target + 0x30, value as f32);
+    let target_fanm = M3dFanm::at(target);
+    let set_frame_only = crate::platform::guest_fn!(W97_FN_801680A0, fn(u32, f32));
+    set_frame_only(target as u32, value as f32);
+    target_fanm.set_frame(value as f32);
 }
 
 /// Reports whether the element's animation has reached its bound.
@@ -18188,15 +18030,17 @@ pub unsafe fn fn_80168fe0(value: f64, target: usize) {
 /// receivers are dropped by the decompiler and supplied as the `+0x04` object
 /// (`// inferred:`, the same object the neighbouring slots use).
 pub unsafe fn fn_80169020(element: usize) -> bool {
-    let receiver = platform::read_u32(element + 4);
+    let element_banm = M3dBanm::at(element);
+    let element_fanm = M3dFanm::at(element);
+    let receiver = element_banm.anm_obj();
     let vtable = platform::read_u32(receiver as usize) as usize;
     let current = w97_call_u32_f32(platform::read_u32(vtable + 0x20) as usize, receiver);
     let rate = w97_call_u32_f32(platform::read_u32(vtable + 0x2C) as usize, receiver);
-    let mode = platform::read_u8(element + 0x34);
+    let mode = element_fanm.play_mode();
     if rate < platform::read_f32(W97_F32_ZERO_53D0) || mode == 3 {
-        current as f64 <= platform::read_f32(element + 0x2C) as f64
+        current as f64 <= element_fanm.frame_start() as f64
     } else if mode == 1 {
-        (platform::read_f32(element + 0x28) - platform::read_f32(W97_F32_ONE_53C8)) as f64
+        (element_fanm.frame_max() - platform::read_f32(W97_F32_ONE_53C8)) as f64
             <= current as f64
     } else {
         false
@@ -18230,15 +18074,17 @@ pub unsafe fn fn_80169020(element: usize) -> bool {
 /// medium - every comparison and both strictness choices are literal; the two
 /// virtual receivers are `// inferred:` from the `+0x04` object.
 pub unsafe fn fn_801690e0(value: f64, element: usize) -> bool {
-    let receiver = platform::read_u32(element + 4);
+    let element_banm = M3dBanm::at(element);
+    let element_fanm = M3dFanm::at(element);
+    let receiver = element_banm.anm_obj();
     let vtable = platform::read_u32(receiver as usize) as usize;
     let current = w97_call_u32_f32(platform::read_u32(vtable + 0x20) as usize, receiver) as f64;
-    let bound = platform::read_f32(element + 0x30) as f64;
+    let bound = element_fanm.frame() as f64;
     if bound == current {
         return current == value;
     }
     let rate = w97_call_u32_f32(platform::read_u32(vtable + 0x2C) as usize, receiver);
-    if rate < platform::read_f32(W97_F32_ZERO_53D0) || (platform::read_u8(element + 0x34) & 2) != 0
+    if rate < platform::read_f32(W97_F32_ZERO_53D0) || (element_fanm.play_mode() & 2) != 0
     {
         if bound <= current {
             value < bound || current <= value
@@ -18377,8 +18223,9 @@ pub unsafe fn fn_80169290(
     arg6: u32,
     halve: u32,
 ) -> u32 {
-    platform::write_u16(this + 0x2C, width as u16);
-    platform::write_u16(this + 0x2E, height as u16);
+    let capture = M3dCapture::at(this);
+    capture.set_width(width as u16);
+    capture.set_height(height as u16);
     let mut w = width;
     let mut h = height;
     if halve != 0 {
@@ -18393,14 +18240,14 @@ pub unsafe fn fn_80169290(
         handle,
         0x20,
     ) as usize;
-    platform::write_u32(this + 0x24, storage as u32);
+    capture.set_buffer(storage as u32);
     if storage == 0 {
         return 0;
     }
-    platform::write_u32(this + 0x28, handle);
-    platform::write_u8(this + 0x38, halve as u8);
-    platform::write_u32(this + 0x30, arg5);
-    platform::write_u32(this + 0x34, arg6);
+    capture.set_unk_28(handle);
+    capture.set_halve(halve as u8);
+    capture.set_format(arg5);
+    capture.set_filter(arg6);
     call8_u32(
         W97_FN_801C6D90,
         (this + 4) as u32,
@@ -18413,7 +18260,7 @@ pub unsafe fn fn_80169290(
         0,
     );
     let zero = platform::read_f32(W97_F32_ZERO_53C0);
-    let twice = platform::read_u32(this + 0x34);
+    let twice = capture.filter();
     w97_call_f32x3_u32x6(
         W97_FN_801C6FF0,
         zero,
@@ -18454,14 +18301,15 @@ pub unsafe fn fn_80169290(
 /// # Confidence
 /// high - the ten argument slots are forwarded in order, `+0x30` twice.
 pub unsafe fn fn_801693f0(record: usize, arg2: u32, arg3: u32, arg4: u32) {
+    let record_capture = M3dCapture::at(record);
     platform::in_frame(0x8016_9440, || fn_80169440(
         record,
-        platform::read_u16(record + 0x2C) as u32,
-        platform::read_u16(record + 0x2E) as u32,
-        platform::read_u32(record + 0x30),
-        platform::read_u32(record + 0x30),
-        platform::read_u32(record + 0x34),
-        platform::read_u8(record + 0x38) as u32,
+        record_capture.width() as u32,
+        record_capture.height() as u32,
+        record_capture.format(),
+        record_capture.format(),
+        record_capture.filter(),
+        record_capture.halve() as u32,
         arg2,
         arg3,
         arg4,
@@ -18518,6 +18366,7 @@ pub unsafe fn fn_80169440(
     arg9: u32,
     arg10: u32,
 ) {
+    let capture = M3dCapture::at(this);
     let mut w = width;
     let mut h = height;
     if halve != 0 {
@@ -18530,7 +18379,7 @@ pub unsafe fn fn_80169440(
     );
     init_tex_obj(
         (this + 4) as u32,
-        platform::read_u32(this + 0x24),
+        capture.buffer(),
         w & 0xFFFF,
         h & 0xFFFF,
         arg5,
@@ -18554,7 +18403,7 @@ pub unsafe fn fn_80169440(
     platform::call4(W97_FN_801C5F40, 0, 0, 0, 0);
     platform::call4(W97_FN_801C5960, arg8, arg9 & 0xFFFF, width, height);
     platform::call4(W97_FN_801C59D0, w & 0xFFFF, h & 0xFFFF, arg4, halve & 0xFF);
-    platform::call2(W97_FN_801C6290, platform::read_u32(this + 0x24), arg10 & 0xFF);
+    platform::call2(W97_FN_801C6290, capture.buffer(), arg10 & 0xFF);
     let object = platform::read_u32(platform::read_u32(W97_GLOBAL_DISPLAY_5200) as usize) as usize;
     platform::call4(
         W97_FN_801C5F40,
@@ -19050,62 +18899,45 @@ pub unsafe fn fn_80161cc0(probe: u32, second_desc: u32, probe_desc: u32, commit_
 /// high - a single return instruction.
 pub unsafe fn fn_80162110() {}
 
-/// Builds one bank object from the factory table and queues it.
-///
-/// The `u16` id indexes [`G_SB_BANK_TABLE`]; a null slot returns `0` without
-/// stashing anything. Otherwise the four arguments are stashed through
-/// [`fn_80162a50`], the entry's vtable slot 0 runs with the entry as `this`,
-/// the stash is cleared, and a non-zero product is handed to [`fn_80162930`].
+/// `fBase_c::fBase_make`: creates one object of a profile and runs its first
+/// create.
 ///
 /// # Original
-/// - Ghidra: `FUN_80162a70` at `0x80162A70` (132 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/80162a70_FUN_80162a70.c`
-/// - observed: `iVar1 = (param_1 & 0xffff) * 4; if (table[iVar1] == 0) iVar1 = 0;
-///   else { FUN_80162a50(); iVar1 = (**table[iVar1])(); FUN_80162a50(0,0,0,0);
-///   if (iVar1 != 0) FUN_80162930(iVar1); }`
-/// - the two call sites `0x80162B00` (`FUN_80162a70(param_1,param_2 + 0x10)`)
-///   and `0x80162B20` (`FUN_80162a70(param_1,0,param_2,param_3)`) show the
-///   three words Ghidra dropped; they are exactly the words the first
-///   `FUN_80162a50` call stashes.
+/// - `0x80162A70`, 132 bytes.
 ///
 /// # Arguments
-/// - `id`: bank id; only the low 16 bits index the table.
-/// - `arg_b`, `arg_c`, `flag`: construction words stashed for the factory.
+/// - `profile_name`: profile name id (low 16 bits used).
+/// - `parent_node`: `fTrNdBa_c *` of the parent, or 0.
+/// - `params`, `group_type`: see [`fn_80162a50`].
 ///
 /// # Returns
-/// The factory's object, or `0` when the slot is empty or the factory failed.
+/// The new `fBase_c *`, or 0.
 ///
 /// # Side effects
-/// Writes the four SDA stash slots, calls the factory, and may queue the object
-/// through [`fn_80162930`].
+/// Calls the profile's `class_init` with the constructor data set.
 ///
 /// # Safety
-/// The table and the selected entry must be live, and its vtable slot 0 must
-/// accept the entry as `this`.
+/// The profile table must be installed.
 ///
 /// # Confidence
-/// medium - the index, the null guard and both stash calls are literal; the
-/// vtable slot's receiver is recovered from `mr r3, table[id]` before `bctrl`.
-pub unsafe fn fn_80162a70(id: u32, arg_b: u32, arg_c: u32, flag: u32) -> u32 {
-    let index = ((id & 0xFFFF) as usize) * 4;
-    let table = platform::read_u32(G_SB_BANK_TABLE) as usize;
-    if table == 0 {
+/// high - every call is in the listing.
+pub unsafe fn fn_80162a70(profile_name: u32, parent_node: u32, params: u32, group_type: u32) -> u32 {
+    let index = (profile_name & 0xFFFF) as usize;
+    let profiles = platform::read_u32(G_PROFILE_TABLE) as usize;
+    let profile = platform::read_u32(profiles + index * 4) as usize;
+    if profile == 0 {
         return 0;
     }
-    let entry = platform::read_u32(table + index) as usize;
-    if entry == 0 {
-        return 0;
-    }
-    fn_80162a50(id as u16, arg_b, arg_c, flag as u8);
-    // observed 0x80162AA8: `lwz r12,0(r3)`, `bctrl`: the entry's first word is the
-    // create function itself (one load, not a vtable).
-    let create = platform::read_u32(entry) as usize;
-    let result = platform::call1(create, entry as u32);
+    fn_80162a50(profile_name as u16, parent_node, params, group_type as u8);
+    let class_init = FProfile::at(profile).class_init() as usize;
+    // 0x80162AA8..0x80162AB0: `setTmpCtData` leaves r4..r6 as they came in, so
+    // the `bctrl` carries them.
+    let object = platform::call4(class_init, profile as u32, parent_node, params, group_type);
     fn_80162a50(0, 0, 0, 0);
-    if result != 0 {
-        platform::in_frame(0x8016_2930, || fn_80162930(result as usize));
+    if object != 0 {
+        platform::in_frame(0x8016_2930, || fn_80162930(object as usize));
     }
-    result
+    object
 }
 
 /// Empty leaf: the whole 4-byte body is `blr`.
@@ -19286,9 +19118,10 @@ pub unsafe fn fn_80165280(param_1: u32, owner: usize, source: usize, mode: u32) 
     // r3 (`param_1`) is the anmChr_c, r4 (`owner`) the bmdl_c.
     let model = owner;
     let owner = param_1 as usize;
+    let anm = M3dBanm::at(owner);
     let mut tag_a = crate::platform::GuestLocal::new(W103_TYPE_802F86A0 as u32);
     let mut tag_b = crate::platform::GuestLocal::new(W103_TYPE_802F86C8 as u32);
-    let old = platform::read_u32(platform::read_u32(owner + 4) as usize + 4) as usize;
+    let old = platform::read_u32(anm.anm_obj() as usize + 4) as usize;
     let mut renderer = 0usize;
     let mut saved = 0.0f32;
     let mut slot = 0u32;
@@ -19306,7 +19139,7 @@ pub unsafe fn fn_80165280(param_1: u32, owner: usize, source: usize, mode: u32) 
         let array = platform::read_u32(renderer + 0x1C) as usize;
         while (slot as i32) < count {
             if platform::read_u32(array + (slot as usize) * 4)
-                == platform::read_u32(owner + 4)
+                == anm.anm_obj()
             {
                 break;
             }
@@ -19324,24 +19157,24 @@ pub unsafe fn fn_80165280(param_1: u32, owner: usize, source: usize, mode: u32) 
             slot,
         );
     }
-    let node = platform::read_u32(owner + 4) as usize;
+    let node = anm.anm_obj() as usize;
     let node_vtable = platform::read_u32(node) as usize;
     platform::call1(platform::read_u32(node_vtable + 0x34) as usize, node as u32);
-    platform::call2(W103_FN_802B99C0, platform::read_u32(owner + 8), 3);
+    platform::call2(W103_FN_802B99C0, anm.heap_buffer(), 3);
     let mut scratch = crate::platform::GuestLocal::new( [0u8; 52]);
     let mut first = crate::platform::GuestLocal::new( [platform::read_u32(source)]);
     let mut word = crate::platform::GuestLocal::new( [platform::in_frame(0x8016_8400, || fn_80168400(model))]);
     let rebuilt = platform::call5(
         W103_FN_80248990,
-        (owner + 0x0C) as u32,
+        anm.allocator_addr(),
         scratch.as_mut_ptr() as u32,
         first.as_mut_ptr() as u32,
         word.as_mut_ptr() as u32,
         0,
     );
-    platform::write_u32(owner + 4, rebuilt);
+    anm.set_anm_obj(rebuilt);
     let mut second = crate::platform::GuestLocal::new( [platform::in_frame(0x8016_8400, || fn_80168400(model))]);
-    let new_node = platform::read_u32(owner + 4) as usize;
+    let new_node = anm.anm_obj() as usize;
     let new_vtable = platform::read_u32(new_node) as usize;
     platform::call2(
         platform::read_u32(new_vtable + 0x30) as usize,
@@ -19350,7 +19183,7 @@ pub unsafe fn fn_80165280(param_1: u32, owner: usize, source: usize, mode: u32) 
     );
     platform::in_frame(0x8016_54B0, || fn_801654b0(owner, source, mode));
     if old != 0 {
-        let current = platform::read_u32(owner + 4) as usize;
+        let current = anm.anm_obj() as usize;
         let mut candidate = 0usize;
         if current != 0 {
             let vtable = platform::read_u32(current) as usize;
@@ -19559,6 +19392,7 @@ pub unsafe fn fn_80169600(state: usize, source: usize, param_3: usize, param_4: 
 /// medium - the count, both alignments, the constant `1.0` and the loop body
 /// are literal; the allocator call is the heap object's vtable slot 0.
 pub unsafe fn fn_80169b20(this: usize, header: usize, heap: usize, out_size: usize) -> u32 {
+    let mdlcallback = M3dMdlCallback::at(this);
     let mut heap = heap;
     let mut out = out_size;
     let mut fallback = crate::platform::GuestLocal::new( [0u32; 1]);
@@ -19570,17 +19404,17 @@ pub unsafe fn fn_80169b20(this: usize, header: usize, heap: usize, out_size: usi
         out = fallback.as_mut_ptr() as usize;
     }
     let count = platform::call1(W103_FN_8023B360, header as u32);
-    platform::write_u32(this + 0x24, count);
+    mdlcallback.set_node_count(count);
     let bytes = count.wrapping_mul(0x4C);
     let entries = platform::call2(W103_FN_801D5540, heap as u32, bytes);
-    platform::write_u32(this + 0x28, entries);
+    mdlcallback.set_nodes(entries);
     if entries == 0 {
         return 0;
     }
     let one = platform::read_f32(W103_F32_ONE_53B4);
     let aligned = (platform::read_u32(out) + 3) & !3;
     platform::write_u32(out, (bytes.wrapping_add(aligned) + 3) & !3);
-    let mut entry = platform::read_u32(this + 0x28) as usize;
+    let mut entry = mdlcallback.nodes() as usize;
     for _ in 0..count {
         platform::write_f32(entry + 4, one);
         platform::write_f32(entry + 8, one);
@@ -19588,7 +19422,7 @@ pub unsafe fn fn_80169b20(this: usize, header: usize, heap: usize, out_size: usi
         platform::call1(W103_FN_801C04D0, (entry + 0x1C) as u32);
         entry += 0x4C;
     }
-    platform::write_u32(this + 0x30, heap as u32);
+    mdlcallback.set_heap(heap as u32);
     1
 }
 
@@ -19644,6 +19478,8 @@ pub unsafe fn fn_80169d90(
     arg5: u32,
     out_size: usize,
 ) -> u32 {
+    let scnleaf = M3dScnLeaf::at(this);
+    let mdl = M3dMdl::at(this);
     let mut heap = heap;
     let out = out_size;
     let mut info = crate::platform::GuestLocal::new( [0u32; 3]);
@@ -19685,7 +19521,7 @@ pub unsafe fn fn_80169d90(
     if out != 0 {
         platform::write_u32(out, info[0].wrapping_add(total[0]));
     }
-    let sub = platform::read_u32(this + 4) as usize;
+    let sub = scnleaf.scn_obj() as usize;
     let mut target = 0usize;
     if sub != 0 {
         let mut tag = crate::platform::GuestLocal::new(W103_TYPE_802F8FD8 as u32);
@@ -19699,7 +19535,7 @@ pub unsafe fn fn_80169d90(
             target = sub;
         }
     }
-    platform::write_u32(target + 0x11C, (this + 0x0C) as u32);
+    platform::write_u32(target + 0x11C, mdl.callback_addr());
     platform::call2(W103_FN_8025BEF0, target as u32, 7);
     fn_8016a000(this, 0);
     1

@@ -1,0 +1,30 @@
+{
+  "name": "daEnRedRing_slot",
+  "fields": [
+    {
+      "offset": 1672,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_688"
+    },
+    {
+      "offset": 1676,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_68c"
+    },
+    {
+      "offset": 1704,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6a8"
+    },
+    {
+      "offset": 1708,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6ac"
+    }
+  ],
+  "note": "Record reached through a pointer in src/objects/coins/red_ring.rs."
+}

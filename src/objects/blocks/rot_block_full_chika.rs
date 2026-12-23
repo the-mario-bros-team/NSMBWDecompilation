@@ -6,6 +6,9 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
+use crate::game::layouts::{DBaseActor};
+use crate::game::layouts::{DaRotBlock, DaRotBlockFullChika, FBase};
 
 
 /// Loads `g3d/lift_zen_chika_pori.brres` and its indexed `S` pane.
@@ -52,10 +55,10 @@ pub unsafe fn fn_8072cab0(actor: usize, index: usize) {
         crate::platform::rel(0x8080_C66Cu32),
         crate::platform::rel(0x8080_C64Cu32)
     );
-    platform::write_u32(actor + 0x4FC, resource);
+    DaRotBlockFullChika::at(actor).set_resource(resource);
 
     let pane = platform::read_u32(crate::platform::rel(0x807C_D500) + index * 4);
-    let model = abi_call2!(0x8023_9E30, actor + 0x4FC, pane);
+    let model = abi_call2!(0x8023_9E30, actor + DaRotBlockFullChika::OFFSET_RESOURCE, pane);
     let mut model_binding = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
         0x8016_9D90,
@@ -68,12 +71,12 @@ pub unsafe fn fn_8072cab0(actor: usize, index: usize) {
     );
     abi_call1!(0x8006_4BF0, actor + 0x500);
 
-    let clip = abi_call2!(0x8023_A270, actor + 0x4FC, crate::platform::rel(0x8080_C66Cu32));
+    let clip = abi_call2!(0x8023_A270, actor + DaRotBlockFullChika::OFFSET_RESOURCE, crate::platform::rel(0x8080_C66Cu32));
     let mut clip_model = crate::platform::GuestLocal::new( [model]);
     let mut clip_value = crate::platform::GuestLocal::new( [clip]);
     abi_call6!(
         0x8016_7420,
-        actor + 0x540,
+        actor + DaRotBlockFullChika::OFFSET_UNK_540,
         clip_model.as_mut_ptr() as u32,
         clip_value.as_mut_ptr() as u32,
         actor + 0x4E0,
@@ -84,7 +87,7 @@ pub unsafe fn fn_8072cab0(actor: usize, index: usize) {
     let mut clip_slot = crate::platform::GuestLocal::new( [clip]);
     abi_call5!(
         0x8016_7800,
-        actor + 0x540,
+        actor + DaRotBlockFullChika::OFFSET_UNK_540,
         actor + 0x500,
         clip_slot.as_mut_ptr() as u32,
         0,
@@ -94,7 +97,7 @@ pub unsafe fn fn_8072cab0(actor: usize, index: usize) {
         0x8016_9F80,
         platform::read_f32(crate::platform::rel(0x807C_D50C)),
         (actor + 0x500) as u32,
-        (actor + 0x540) as u32,
+        (actor + DaRotBlockFullChika::OFFSET_UNK_540) as u32,
     );
     abi_call1!(0x8006_90E0, actor + 0x4E0);
 }
@@ -124,8 +127,8 @@ pub unsafe fn fn_8072cab0(actor: usize, index: usize) {
 /// # Confidence
 /// high - the mask, clamp, table base and both calls are literal.
 pub unsafe fn fn_8072cc60(this: usize) -> u32 {
-    platform::write_f32(this + 0xB4, platform::read_f32(crate::platform::rel(0x807C_D528)));
-    let mut variant = (platform::read_u32(this + 4) >> 8) & 3;
+    DBaseActor::at(this).pos().set_z(platform::read_f32(crate::platform::rel(0x807C_D528)));
+    let mut variant = (FBase::at(this).params() >> 8) & 3;
     if variant > 2 {
         variant = 2;
     }
@@ -171,7 +174,7 @@ pub unsafe fn fn_8072c9b0() -> usize {
     if actor != 0 {
         // observed: the export drops the `this` argument of 0x80066FC0.
         abi_call1!(0x8006_6FC0, actor);
-        platform::write_u32(actor + 0x60, 0x8030_9938);
+        platform::write_u32(actor + DBase::OFFSET_VPTR, 0x8030_9938);
         abi_call5!(
             0x802D_C9A0,
             actor + 0x3EC,
@@ -182,22 +185,22 @@ pub unsafe fn fn_8072c9b0() -> usize {
         );
         abi_call5!(
             0x802D_C9A0,
-            actor + 0x4D0,
+            actor + DaRotBlock::OFFSET_UNK_4D0,
             crate::platform::rel(0x8072_CAA0u32),
             crate::platform::rel(0x8066_8CA0u32),
             0x10,
             1
         );
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x8080_C680));
+        platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(0x8080_C680));
         abi_call1!(0x8006_9020, actor + 0x4E0);
-        platform::write_u32(actor + 0x4FC, 0);
+        DaRotBlockFullChika::at(actor).set_resource(0);
         abi_call1!(0x8016_9CD0, actor + 0x500);
-        platform::write_u32(actor + 0x540, 0x8032_95D8);
-        platform::write_u32(actor + 0x544, 0);
-        platform::write_u32(actor + 0x548, 0);
+        DaRotBlockFullChika::at(actor).set_unk_540(0x8032_95D8);
+        DaRotBlockFullChika::at(actor).set_unk_544(0);
+        DaRotBlockFullChika::at(actor).set_unk_548(0);
         abi_call1!(0x8016_A5E0, actor + 0x54C);
-        platform::write_u32(actor + 0x540, 0x8032_9578);
-        platform::write_u32(actor + 0x568, 0);
+        DaRotBlockFullChika::at(actor).set_unk_540(0x8032_9578);
+        DaRotBlockFullChika::at(actor).set_unk_568(0);
     }
     actor
 }

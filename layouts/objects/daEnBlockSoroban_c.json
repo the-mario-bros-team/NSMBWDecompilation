@@ -1,0 +1,154 @@
+{
+  "name": "daEnBlockSoroban_c",
+  "base": "daEnBlockMain_c",
+  "size": 1944,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1408,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_580"
+    },
+    {
+      "offset": 1412,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_584"
+    },
+    {
+      "offset": 1416,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_588"
+    },
+    {
+      "offset": 1540,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_604"
+    },
+    {
+      "offset": 1716,
+      "size": 4,
+      "type": "u32",
+      "name": "model_handle",
+      "note": "fn_80a217b0 stores the 0x800DF180 model result there"
+    },
+    {
+      "offset": 1720,
+      "size": 4,
+      "type": "u32",
+      "name": "model_node",
+      "note": "fn_80a217b0 binds it via 0x80169D90; fn_80a21640 and fn_80a21a30 call its vtable slots"
+    },
+    {
+      "offset": 1784,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6f8"
+    },
+    {
+      "offset": 1824,
+      "size": 4,
+      "type": "f32",
+      "name": "lift_amount",
+      "note": "fn_80a21470 and fn_80a217b0 pass it to 0x80168FE0 for the lift_sub object"
+    },
+    {
+      "offset": 1840,
+      "size": 4,
+      "type": "u32",
+      "name": "second_clip",
+      "note": "fn_80a217b0 stores the 0x8023A200 binding there and passes it to 0x80166BD0 as the latch"
+    },
+    {
+      "offset": 1844,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_734"
+    },
+    {
+      "offset": 1848,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_738"
+    },
+    {
+      "offset": 1852,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_73c"
+    },
+    {
+      "offset": 1884,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_75c"
+    },
+    {
+      "offset": 1888,
+      "size": 4,
+      "type": "u32",
+      "name": "collision_box",
+      "note": "fn_80a21470 fills it with -8.0, 8.0, 8.0, -8.0 and passes its address to the 0x8007FB10 registration"
+    },
+    {
+      "offset": 1892,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_764"
+    },
+    {
+      "offset": 1896,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_768"
+    },
+    {
+      "offset": 1900,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_76c"
+    },
+    {
+      "offset": 1904,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_770"
+    },
+    {
+      "offset": 1908,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_774"
+    },
+    {
+      "offset": 1912,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_778"
+    },
+    {
+      "offset": 1916,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "collision_scale",
+      "note": "fn_80a21470 writes 1.0 to all three words, which are passed by address to 0x8007FB10"
+    },
+    {
+      "offset": 1928,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "latched_translation",
+      "note": "fn_80a216a0 stores matrix words 3, 7 and 11 here; fn_80a21960 reads the first two as the effect origin"
+    },
+    {
+      "offset": 1940,
+      "size": 4,
+      "type": "f32",
+      "name": "blend_weight",
+      "note": "fn_80a21a30 advances the holder while it differs from the constant at 0x80B2B798 and resets it to that constant when 0x80169020 reports finished"
+    }
+  ]
+}
