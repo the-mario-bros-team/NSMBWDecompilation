@@ -1104,7 +1104,7 @@ pub unsafe fn move_selected_arm(this: usize) {
     // observed: the arm angle lives at +0x9D8 + selected*2 and is compared as a
     // raw halfword against 0 when unarmed (`+0x9CC == 0`) or 0x8000 when armed.
     let selected = DaRotDokanCannon::at(this).selected_arm() as u32 as usize;
-    let angle = platform::read_u16(this + DaRotDokanCannon::OFFSET_UNK_9D8 + selected * 2);
+    let angle = crate::game::layouts::DaRotDokanCannon::at(this).arr_9d8(selected);
     let ready = if DaRotDokanCannon::at(this).armed() == 0 {
         angle == 0
     } else {
@@ -1451,10 +1451,7 @@ pub unsafe fn update_scale_anim_80731d10(this: usize) {
     // Shared tail: publish the arms and shift the four-entry ring.
     DaRotDokanCannon::at(this).set_arm_scale_published(DaRotDokanCannon::at(this).arm_scale_a());
     let index = DaRotDokanCannon::at(this).ring_index();
-    platform::write_f32(
-        this + index as usize * 4 + 0x9B8,
-        DaRotDokanCannon::at(this).arm_scale_b(),
-    );
+    crate::game::layouts::DaRotDokanCannon::at(this).set_arr_9b8(index as usize, DaRotDokanCannon::at(this).arm_scale_b());
     let previous = platform::read_f32(
         this + (((index as u32).wrapping_sub(2)) & 3) as usize * 4 + 0x9B8,
     );

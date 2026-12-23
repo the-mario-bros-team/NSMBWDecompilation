@@ -67,8 +67,8 @@ pub unsafe fn forward_to_load_rail_model_80745270(actor: usize) -> u32 {
 /// semantics are `// inferred:` from the two float loads.
 pub unsafe fn write_rail_transform_807452a0(actor: usize) {
     let variant = (FBase::at(actor).params() & 0xFF) as usize;
-    let x = DBaseActor::at(actor).pos().x() + platform::read_f32(crate::platform::rel(0x8081_0818) + variant * 8);
-    let y = DBaseActor::at(actor).pos().y() + platform::read_f32(crate::platform::rel(0x8081_081C) + variant * 8);
+    let x = DBaseActor::at(actor).pos().x() + crate::game::layouts::Rel80810818Record::at(crate::platform::rel(0x8081_0818)).entry(variant);
+    let y = DBaseActor::at(actor).pos().y() + crate::game::layouts::Rel8081081CRecord::at(crate::platform::rel(0x8081_081C)).entry(variant);
     let z = f32::from_bits(DBaseActor::at(actor).pos().z().to_bits());
     call_f32x3_u32(0x801C_0BD0, x, y, z, (actor + DBaseActor::OFFSET_MATRIX) as u32);
 
@@ -117,9 +117,9 @@ pub unsafe fn apply_rail_anim_params_80745380(actor: usize) {
     // `lwz r4,-0x6228(r4)`: `0x80429DD8` holds a pointer; the variant is its
     // word `+0x40`.
     let variant = platform::read_u32(platform::read_u32(0x8042_9DD8) as usize + 0x40) as usize;
-    let mut first = crate::platform::GuestLocal::new( [platform::read_u32(crate::platform::rel(0x8081_07C8) + variant * 4)]);
+    let mut first = crate::platform::GuestLocal::new( [crate::game::layouts::Rel808107C8Record::at(crate::platform::rel(0x8081_07C8)).entry(variant)]);
     crate::platform::in_frame(crate::platform::rel(0x8074_5490u32), || write_rail_model_nodes_80745490(actor, 1, first.as_mut_ptr() as usize));
-    let mut second = crate::platform::GuestLocal::new( [platform::read_u32(crate::platform::rel(0x8081_07DC) + variant * 4)]);
+    let mut second = crate::platform::GuestLocal::new( [crate::game::layouts::Rel808107DCRecord::at(crate::platform::rel(0x8081_07DC)).entry(variant)]);
     crate::platform::in_frame(crate::platform::rel(0x8074_5490u32), || write_rail_model_nodes_80745490(actor, 2, second.as_mut_ptr() as usize));
 }
 
@@ -155,8 +155,8 @@ pub unsafe fn bind_rail_material_80745410(actor: usize) {
     let material = abi_call2!(0x8023_B760, model.as_ptr() as u32, crate::platform::rel(0x8081_0934u32)) as usize;
     DaUnitRailMaterial::at(material).set_unk_1a8(DaUnitRailMaterial::at(material).unk_1a8() & 0xFFFF_7FFF);
     let variant = platform::read_u32(platform::read_u32(0x8042_9DD8) as usize + 0x40) as usize;
-    DaUnitRailMaterial::at(material).set_unk_1f8(platform::read_u32(crate::platform::rel(0x8081_07F0) + variant * 8));
-    DaUnitRailMaterial::at(material).set_unk_1fc(platform::read_u32(crate::platform::rel(0x8081_07F4) + variant * 8));
+    DaUnitRailMaterial::at(material).set_unk_1f8(crate::game::layouts::Rel808107F0Record::at(crate::platform::rel(0x8081_07F0)).entry(variant));
+    DaUnitRailMaterial::at(material).set_unk_1fc(crate::game::layouts::Rel808107F4Record::at(crate::platform::rel(0x8081_07F4)).entry(variant));
 }
 
 /// Writes one value into every node of the actor's model list.
@@ -251,7 +251,7 @@ pub unsafe fn load_rail_model_80745550(actor: usize) -> u32 {
     let mut model = crate::platform::GuestLocal::new( [abi_call2!(
         0x8023_9E30,
         holder.as_mut_ptr() as u32,
-        platform::read_u32(crate::platform::rel(0x8081_09D8) + variant * 4)
+        crate::game::layouts::Rel808109D8Record::at(crate::platform::rel(0x8081_09D8)).entry(variant)
     )]);
     abi_call6!(
         0x8016_A3A0,

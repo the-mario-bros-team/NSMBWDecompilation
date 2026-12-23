@@ -1,0 +1,14 @@
+{
+  "name": "Sda2BtaConnDescriptorRecord",
+  "base": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 2,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_2"
+    }
+  ],
+  "note": "Static data used by src/runtime/input.rs."
+}

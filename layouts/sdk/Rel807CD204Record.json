@@ -1,0 +1,15 @@
+{
+  "name": "Rel807CD204Record",
+  "base": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 2,
+      "type": "u16",
+      "name": "entry",
+      "stride": 2
+    }
+  ],
+  "note": "Static data used by src/objects/blocks/pow_block.rs."
+}

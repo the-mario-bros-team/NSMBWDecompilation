@@ -1,0 +1,15 @@
+{
+  "name": "BtaDmSecInUseRecord",
+  "base": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 1,
+      "type": "u8",
+      "name": "entry",
+      "stride": 32
+    }
+  ],
+  "note": "Static data used by src/runtime/input.rs."
+}

@@ -537,7 +537,7 @@ pub unsafe fn set_world_pane_message_80607590(screen: usize, slot: usize) {
     Unk80429F7C::at(manager).set_unk_3e0((screen + 0x110) as u32);
     abi_call5!(
         0x800C_9A60,
-        platform::read_u32(screen + slot * 4 + 0x474),
+        crate::game::layouts::DCollectionCoin::at(screen).arr_474(slot),
         animation,
         2,
         0x3C,

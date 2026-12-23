@@ -35,6 +35,13 @@
       "name": "matrix"
     },
     {
+      "offset": 124,
+      "size": 4,
+      "type": "u32",
+      "name": "arr_7c",
+      "stride": 4
+    },
+    {
       "offset": 172,
       "size": 12,
       "type": "mVec3_c",
@@ -141,6 +148,62 @@
       "size": 2,
       "type": "pad",
       "name": "padding"
+    },
+    {
+      "offset": 1040,
+      "size": 4,
+      "type": "u32",
+      "name": "arr_410",
+      "stride": 116
+    },
+    {
+      "offset": 1051,
+      "size": 1,
+      "type": "u8",
+      "name": "arr_41b",
+      "stride": 116
+    },
+    {
+      "offset": 1054,
+      "size": 1,
+      "type": "u8",
+      "name": "arr_41e",
+      "stride": 116
+    },
+    {
+      "offset": 1072,
+      "size": 4,
+      "type": "u32",
+      "name": "arr_430",
+      "stride": 4
+    },
+    {
+      "offset": 1860,
+      "size": 4,
+      "type": "f32",
+      "name": "arr_744",
+      "stride": 4
+    },
+    {
+      "offset": 1884,
+      "size": 4,
+      "type": "u32",
+      "name": "arr_75c",
+      "stride": 4
+    },
+    {
+      "offset": 2748,
+      "size": 4,
+      "type": "f32",
+      "name": "arr_abc",
+      "stride": 4
+    },
+    {
+      "offset": 14132,
+      "size": 4,
+      "type": "f32",
+      "name": "arr_3734",
+      "stride": 4
     }
   ]
 }

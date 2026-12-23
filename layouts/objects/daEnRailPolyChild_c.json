@@ -133,6 +133,13 @@
       "note": "fn_80aec610 zeroes it and sets it to latch_timer_init when player 0's latch drops."
     },
     {
+      "offset": 1804,
+      "size": 4,
+      "type": "f32",
+      "name": "arr_70c",
+      "stride": 4
+    },
+    {
       "offset": 1808,
       "size": 4,
       "type": "f32",

@@ -53,12 +53,12 @@ pub unsafe fn load_circle_ground_model_80681b90(actor: usize) {
     let resource = abi_call3!(
         0x800D_F180,
         platform::read_u32(0x8042_A038) + 4,
-        platform::read_u32(crate::platform::rel(0x807E_CE80) + variant * 4),
-        platform::read_u32(crate::platform::rel(0x807E_CEF8) + variant * 4)
+        crate::game::layouts::Rel807ECE80Record::at(crate::platform::rel(0x807E_CE80)).entry(variant),
+        crate::game::layouts::Rel807ECEF8Record::at(crate::platform::rel(0x807E_CEF8)).entry(variant)
     );
     DaFloorGyration::at(actor).set_unk_474(resource);
 
-    let pane = platform::read_u32(crate::platform::rel(0x807E_CFA8) + variant * 4);
+    let pane = crate::game::layouts::Rel807ECFA8Record::at(crate::platform::rel(0x807E_CFA8)).entry(variant);
     let model = abi_call2!(0x8023_9E30, actor + DaFloorGyration::OFFSET_UNK_474, pane);
     let mut binding = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
@@ -208,7 +208,7 @@ pub unsafe fn recompute_pivot_offsets_80681c50(this: usize) {
     let zero = platform::read_f32(crate::platform::rel(0x807C_96FC));
     DaFloorGyration::at(this).set_unk_4cc(0);
     for slot in 0..4usize {
-        platform::write_f32(this + DaFloorGyration::OFFSET_UNK_4DC + slot * 4, zero);
+        crate::game::layouts::DaFloorGyration::at(this).set_arr_4dc(slot, zero);
         platform::write_u8(this + DaFloorGyration::OFFSET_UNK_4EC + slot, 0);
     }
 
@@ -245,7 +245,7 @@ pub unsafe fn recompute_pivot_offsets_80681c50(this: usize) {
             if DActor::at(this).facing() == 0 {
                 value = -value;
             }
-            platform::write_f32(this + DaFloorGyration::OFFSET_UNK_4DC + slot * 4, half * value);
+            crate::game::layouts::DaFloorGyration::at(this).set_arr_4dc(slot, half * value);
             DaFloorGyration::at(this).set_unk_4cc(1);
         }
     }

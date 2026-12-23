@@ -941,8 +941,8 @@ pub unsafe fn yossy_set(this: usize, mode: u32) {
 
 /// The two parameter bits each egg of a multiplayer block gets, by its index.
 unsafe fn egg_table_bits(index: usize) -> u32 {
-    (platform::read_u32(TABLE_BURST_BIT_31 + index * 4) << 31)
-        | ((platform::read_u32(TABLE_BURST_BIT_28 + index * 4) << 28) & 0xF000_0000)
+    (crate::game::layouts::TableBurstBit31Record::at(TABLE_BURST_BIT_31).entry(index) << 31)
+        | ((crate::game::layouts::TableBurstBit28Record::at(TABLE_BURST_BIT_28).entry(index) << 28) & 0xF000_0000)
 }
 
 /// Multiplayer block: one egg for every player without a Yoshi, then one more
@@ -1152,7 +1152,7 @@ pub unsafe fn player_item_set(this: usize, mode: i32) {
     let special = mode == 1 || mode == 0x1B || mode == 7;
     let default_mode = if special { mode } else { 8 };
     for index in 0..4usize {
-        platform::write_i32(modes + index * 4, default_mode);
+        crate::game::layouts::FBase::at(modes).set_entry(index, default_mode);
     }
     if special {
         return;
@@ -1178,7 +1178,7 @@ pub unsafe fn player_item_set(this: usize, mode: i32) {
     }
     let mut written = 0usize;
     while written < ready {
-        platform::write_i32(modes + written * 4, mode);
+        crate::game::layouts::FBase::at(modes).set_entry(written, mode);
         written += 1;
     }
 }
@@ -1384,10 +1384,10 @@ pub unsafe fn da_en_block_main_fun_80022810(this: usize, request: usize, force: 
     let mut table_bit = 0u32;
     let index = request.item() as usize;
     let mut item = if request.alt_table() == 0 {
-        platform::read_u32(W203_TABLE_STATE + index * 4)
+        crate::game::layouts::W203TableStateRecord::at(W203_TABLE_STATE).entry(index)
     } else {
         table_bit = 0x1000;
-        platform::read_u32(W203_TABLE_STATE_ALT + index * 4)
+        crate::game::layouts::W203TableStateAltRecord::at(W203_TABLE_STATE_ALT).entry(index)
     };
     if item == ITEM_NONE_F || item == ITEM_NONE_6 {
         return;

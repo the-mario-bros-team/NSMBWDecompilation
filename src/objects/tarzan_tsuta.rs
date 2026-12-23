@@ -62,17 +62,14 @@ use crate::game::layouts::{DaTarzanTsutaNode, DaTarzanTsutaPad, DaTarzanTsutaPoi
 /// store are literal.
 pub unsafe fn fill_tsuta_slots_80740160(actor: usize) {
     for slot in 0..4 {
-        platform::write_u16(actor + DaTarzanTsuta::OFFSET_UNK_430 + slot * 2, 0);
+        crate::game::layouts::DaTarzanTsuta::at(actor).set_arr_430(slot, 0);
     }
     let mut record = actor + DaTarzanTsuta::OFFSET_UNK_480;
     while record < actor + DaTarzanTsuta::OFFSET_UNK_680 {
         // observed: Ghidra reads both bytes as signed `char`.
         let slot = DaTarzanTsutaTile::at(record as usize).unk_1d();
         if DaTarzanTsutaTile::at(record as usize).unk_1c() != 0 && slot >= 0 && (slot as usize) < 4 {
-            platform::write_u16(
-                actor + slot as usize * 2 + 0x430,
-                platform::read_u16(record as usize + ActUnk8073f7d0Record::OFFSET_UNK_0),
-            );
+            crate::game::layouts::DaTarzanTsuta::at(actor).set_arr_430(slot as usize, platform::read_u16(record as usize + ActUnk8073f7d0Record::OFFSET_UNK_0));
         }
         record += 0x20;
     }
@@ -590,7 +587,7 @@ pub unsafe fn clear_stale_record_players_8073fb40(board: usize) {
     let mut tile = board + DaTarzanTsuta::OFFSET_UNK_480;
     while tile < board + DaTarzanTsuta::OFFSET_UNK_680 {
         let lane = DaTarzanTsutaTile::at(tile as usize).unk_1d() as u8;
-        if lane < 4 && lane != platform::read_u8(board + DaTarzanTsuta::OFFSET_UNK_45A + lane as usize * 0xC) {
+        if lane < 4 && lane != crate::game::layouts::DaTarzanTsuta::at(board).arr_45a(lane as usize) {
             DaTarzanTsutaTile::at(tile as usize).set_unk_1d((0xFF as u8) as i8);
         }
         tile += 0x20;
@@ -736,7 +733,7 @@ pub unsafe fn step_tsuta_records_8073fce0(board: usize) {
             let mut next;
             let lane = DaTarzanTsutaTile::at(tile as usize).unk_1d() as u8;
             if lane < 4 {
-                let target = platform::read_f32(board + DaTarzanTsuta::OFFSET_UNK_450 + lane as usize * 0xC);
+                let target = crate::game::layouts::DaTarzanTsuta::at(board).arr_450(lane as usize);
                 if target <= current {
                     next = current - step;
                     if current - step < target {
@@ -755,10 +752,7 @@ pub unsafe fn step_tsuta_records_8073fce0(board: usize) {
                     // record copy into the retired slot.
                     let mut index = 0;
                     while index < 5 {
-                        platform::write_u32(
-                            board + DaTarzanTsuta::OFFSET_UNK_43C + index * 4,
-                            platform::read_u32(tile + index * 4),
-                        );
+                        crate::game::layouts::DaTarzanTsuta::at(board).set_arr_43c(index, crate::game::layouts::DaTarzanTsutaTile::at(tile).entry(index));
                         index += 1;
                     }
                     DaTarzanTsutaTile::at(tile as usize).set_unk_1c(0);
@@ -862,7 +856,7 @@ pub unsafe fn advance_trail_buffers_80740370(this: usize) {
 
     let mut entry = 0usize;
     while entry < DaTarzanTsuta::at(this).unk_7ed() as usize {
-        let pointer = platform::read_u32(this + DaTarzanTsuta::OFFSET_UNK_680 + entry * 4) as usize;
+        let pointer = crate::game::layouts::DaTarzanTsuta::at(this).arr_680(entry) as usize;
         let entry_angle = DaTarzanTsutaPointer::at(pointer).unk_2();
         let budget = DaTarzanTsutaPointer::at(pointer).unk_14();
         while budget_base <= budget && slot != 16 {
@@ -884,7 +878,7 @@ pub unsafe fn advance_trail_buffers_80740370(this: usize) {
     let mut cursor = DaTarzanTsuta::at(this).unk_7ec().wrapping_add(1);
     DaTarzanTsuta::at(this).set_unk_7ec(cursor);
     let index = (cursor & 0x3F) as usize;
-    platform::write_u16(this + DaTarzanTsuta::OFFSET_UNK_76C + index * 2, *angle as u16);
+    crate::game::layouts::DaTarzanTsuta::at(this).set_arr_76c(index, *angle as u16);
     cursor &= 0x3F;
 
     if slot < 16 {
@@ -1056,13 +1050,13 @@ pub unsafe fn rotate_tsuta_node_8073f810(this: usize, _unused: u32, out: *mut u3
     let mut previous = 0i16;
     let mut matched = None;
     for index in 0..16usize {
-        let entry = platform::read_u16(base + DaTarzanTsuta::OFFSET_UNK_74C + index * 2) as i16;
+        let entry = crate::game::layouts::DaTarzanTsuta::at(base).arr_74c(index) as i16;
         let name = if offset == 0 {
             0
         } else {
             resolved + offset as usize
         };
-        let wanted = platform::read_u32(crate::platform::rel(0x807C_DF28) + index * 4) as usize;
+        let wanted = crate::game::layouts::Rel807CDF28Record::at(crate::platform::rel(0x807C_DF28)).entry(index) as usize;
         if abi_call2!(0x802E_1AB4, name as u32, wanted as u32) == 0 {
             matched = Some(entry.wrapping_sub(previous));
             break;

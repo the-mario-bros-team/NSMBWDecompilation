@@ -40,6 +40,13 @@
       "name": "unk_9af4"
     },
     {
+      "offset": 39668,
+      "size": 4,
+      "type": "u32",
+      "name": "arr_9af4",
+      "stride": 4
+    },
+    {
       "offset": 39680,
       "size": 4,
       "type": "u32",

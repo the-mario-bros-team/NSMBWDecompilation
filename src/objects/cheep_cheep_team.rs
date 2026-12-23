@@ -39,7 +39,7 @@ use crate::game::layouts::{DaTeamPukuPuku};
 pub unsafe fn execute_state_del_wait(actor: usize) {
     let mut dead = 0;
     for slot in 0..4 {
-        let handle = platform::read_u32(actor + DaTeamPukuPuku::OFFSET_UNK_3D0 + slot * 4);
+        let handle = crate::game::layouts::DaTeamPukuPuku::at(actor).arr_3d0(slot);
         if handle != 0 && abi_call1!(0x8016_2D00, handle) == 0 {
             dead += 1;
         }
@@ -165,7 +165,7 @@ pub unsafe fn lookup_variant_word_807422f0(actor: usize) -> u32 {
     // unknown: 0x800B2EE0 takes a literal bound and returns an index.
     let query = abi_call1!(0x800B_2EE0, 2) as i32;
     let index = DaTeamPukuPuku::at(actor).unk_3e4() * 2 + query;
-    platform::read_u32(crate::platform::rel(0x807C_E100) + index as usize * 4)
+    crate::game::layouts::Rel807CE100Record::at(crate::platform::rel(0x807C_E100)).entry(index as usize)
 }
 
 /// Builds the bit mask of distinct player variants used this frame.
@@ -268,7 +268,7 @@ pub unsafe fn spawn_team_child_actor_807423e0(actor: usize, position: usize, fla
         DActor::at(actor).layer()
     );
     if spawned != 0 {
-        platform::write_u32(actor + slot * 4 + 0x3D0, ActUnk807422d0Spawned::at(spawned as usize).unk_0());
+        crate::game::layouts::DActor::at(actor).set_arr_3d0(slot, ActUnk807422d0Spawned::at(spawned as usize).unk_0());
     }
 }
 

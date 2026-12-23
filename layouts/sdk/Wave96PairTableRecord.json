@@ -1,0 +1,22 @@
+{
+  "name": "Wave96PairTableRecord",
+  "base": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 2,
+      "type": "u16",
+      "name": "entry",
+      "stride": 4
+    },
+    {
+      "offset": 2,
+      "size": 2,
+      "type": "u16",
+      "name": "arr_2",
+      "stride": 4
+    }
+  ],
+  "note": "Static data used by src/runtime/os.rs."
+}

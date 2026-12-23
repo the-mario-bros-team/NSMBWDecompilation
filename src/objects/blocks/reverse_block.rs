@@ -42,7 +42,7 @@ use crate::game::layouts::{DaReverseBlockBase};
 /// the constructor size.
 pub unsafe fn reset_player_data(this: usize) {
     for index in 0..8usize {
-        platform::write_u32(this + DaReverseBlock::OFFSET_UNK_584 + index * 4, 0);
+        crate::game::layouts::DaReverseBlock::at(this).set_arr_584(index, 0);
     }
 }
 

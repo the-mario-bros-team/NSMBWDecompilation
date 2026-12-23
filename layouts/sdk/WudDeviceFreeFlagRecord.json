@@ -1,0 +1,22 @@
+{
+  "name": "WudDeviceFreeFlagRecord",
+  "base": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 1,
+      "type": "u8",
+      "name": "entry",
+      "stride": 24
+    },
+    {
+      "offset": 0,
+      "size": 1,
+      "type": "u8",
+      "name": "entry_u8",
+      "stride": 96
+    }
+  ],
+  "note": "Static data used by src/runtime/input.rs."
+}

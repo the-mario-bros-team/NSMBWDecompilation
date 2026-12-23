@@ -1,0 +1,14 @@
+{
+  "name": "SettingsDirBaseRecord",
+  "base": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_4"
+    }
+  ],
+  "note": "Static data used by src/runtime/dvd.rs."
+}

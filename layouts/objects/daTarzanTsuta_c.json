@@ -22,10 +22,24 @@
       "name": "unk_430"
     },
     {
+      "offset": 1072,
+      "size": 2,
+      "type": "u16",
+      "name": "arr_430",
+      "stride": 2
+    },
+    {
       "offset": 1084,
       "size": 2,
       "type": "i16",
       "name": "unk_43c"
+    },
+    {
+      "offset": 1084,
+      "size": 4,
+      "type": "u32",
+      "name": "arr_43c",
+      "stride": 4
     },
     {
       "offset": 1086,
@@ -64,10 +78,24 @@
       "name": "unk_450"
     },
     {
+      "offset": 1104,
+      "size": 4,
+      "type": "f32",
+      "name": "arr_450",
+      "stride": 12
+    },
+    {
       "offset": 1114,
       "size": 1,
       "type": "u8",
       "name": "unk_45a"
+    },
+    {
+      "offset": 1114,
+      "size": 1,
+      "type": "u8",
+      "name": "arr_45a",
+      "stride": 12
     },
     {
       "offset": 1152,
@@ -82,16 +110,37 @@
       "name": "unk_680"
     },
     {
+      "offset": 1664,
+      "size": 4,
+      "type": "u32",
+      "name": "arr_680",
+      "stride": 4
+    },
+    {
       "offset": 1868,
       "size": 1,
       "type": "u8",
       "name": "unk_74c"
     },
     {
+      "offset": 1868,
+      "size": 2,
+      "type": "u16",
+      "name": "arr_74c",
+      "stride": 2
+    },
+    {
       "offset": 1900,
       "size": 2,
       "type": "u16",
       "name": "unk_76c"
+    },
+    {
+      "offset": 1900,
+      "size": 2,
+      "type": "u16",
+      "name": "arr_76c",
+      "stride": 2
     },
     {
       "offset": 2028,

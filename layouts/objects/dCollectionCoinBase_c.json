@@ -10,6 +10,13 @@
       "name": "unk_70"
     },
     {
+      "offset": 112,
+      "size": 4,
+      "type": "u32",
+      "name": "arr_70",
+      "stride": 4
+    },
+    {
       "offset": 168,
       "size": 4,
       "type": "u32",
@@ -38,6 +45,13 @@
       "size": 4,
       "type": "u32",
       "name": "unk_240"
+    },
+    {
+      "offset": 576,
+      "size": 4,
+      "type": "u32",
+      "name": "arr_240",
+      "stride": 4
     },
     {
       "offset": 624,

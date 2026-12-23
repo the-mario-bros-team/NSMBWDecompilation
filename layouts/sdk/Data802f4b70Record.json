@@ -1,0 +1,26 @@
+{
+  "name": "Data802f4b70Record",
+  "base": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_8"
+    },
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_c"
+    }
+  ],
+  "note": "Static data used by src/objects/blocks/question_balloon.rs."
+}

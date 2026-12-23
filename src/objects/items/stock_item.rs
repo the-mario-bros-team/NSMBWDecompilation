@@ -240,13 +240,13 @@ pub unsafe fn open_item_window(this: usize) -> u32 {
         // observed: the callee returns a `char`, so the store keeps the
         // sign-extended value the C casts to `int`.
         let owned = abi_call2!(0x800B_B380, manager, item) as u8 as i8 as i32;
-        platform::write_u32(this + DStockItem::OFFSET_ITEM_SLOT_WORD + index * 4, owned as u32);
+        crate::game::layouts::DStockItem::at(this).set_arr_8b4(index, owned as u32);
     }
 
     // observed: the export clears the panes in this order - seven icons from
     // `+0x284` up, then the `+0x280` pane.
     for pane in 1..8 {
-        let pointer = platform::read_u32(this + DStockItem::OFFSET_USE_PANE + 52 + pane * 4) as usize;
+        let pointer = crate::game::layouts::DStockItem::at(this).arr_280(pane) as usize;
         DStockItemPointer::at(pointer).set_unk_bb(DStockItemPointer::at(pointer).unk_bb() & 0xFE);
     }
     let first = ActUnk80641f30::at(this).unk_280() as usize;
@@ -293,7 +293,7 @@ pub unsafe fn open_item_window(this: usize) -> u32 {
 /// # Confidence
 /// high - one table read, table contents verified in the REL image.
 pub unsafe fn item_id_for_slot(_this: usize, index: usize) -> u32 {
-    platform::read_u32(crate::platform::rel(0x807C_8264) + index * 4)
+    crate::game::layouts::Rel807C8264Record::at(crate::platform::rel(0x807C_8264)).entry(index)
 }
 
 /// Mounts `stockItem/stockItem.arc` and binds the item-window panes.
@@ -559,7 +559,7 @@ pub unsafe fn get_icon_picture_i_dfor_player(this: usize, index: usize) -> u32 {
 pub unsafe fn set_window_slot_value(this: usize, value: u32, index: usize) {
     let block = DStockItem::at(this).model_block() as usize;
     DStockItemBlock::at(block).set_unk_262(1);
-    platform::write_u32(block + DStockItemBlock::OFFSET_UNK_264 + index * 4, value);
+    crate::game::layouts::DStockItemBlock::at(block).set_arr_264(index, value);
 }
 
 /// Reopens the item window after the close animation.
@@ -656,7 +656,7 @@ pub unsafe fn execute_state_window_open_init(screen: usize) {
     }
 
     for index in 0..7 {
-        let value = platform::read_u32(screen + DStockItem::OFFSET_ITEM_SLOT_WORD + index * 4);
+        let value = crate::game::layouts::DStockItem::at(screen).arr_8b4(index);
         set_window_slot_value(screen, value, index);
     }
 
@@ -699,7 +699,7 @@ pub unsafe fn execute_state_window_open_anime_end_wait(this: usize) {
     }
 
     let current = Unk80429F7C::at(manager).unk_af8();
-    if current >= 0 && platform::read_i32(this + DStockItem::OFFSET_ITEM_SLOT_WORD + current as usize * 4) != 0 {
+    if current >= 0 && crate::game::layouts::DStockItem::at(this).arr_8b4_i32(current as usize) != 0 {
         DStockItem::at(this).set_selected_column((current as u32) as i32);
         vmethod1(this + DStockItem::OFFSET_INTERFACE, 0x18, crate::platform::rel(0x8082_7968));
         return;
@@ -711,7 +711,7 @@ pub unsafe fn execute_state_window_open_anime_end_wait(this: usize) {
     // same `-1` result when no slot is owned.
     let mut selected: i32 = -1;
     for index in 0..7 {
-        if platform::read_i32(this + DStockItem::OFFSET_ITEM_SLOT_WORD + index * 4) != 0 {
+        if crate::game::layouts::DStockItem::at(this).arr_8b4_i32(index) != 0 {
             selected = index as i32;
             break;
         }
@@ -850,8 +850,8 @@ pub unsafe fn execute_state_button_change_anime_end_wait(this: usize) {
 /// block, and the twelve source words are kept in the export's order.
 pub unsafe fn spawn_column_effect(this: usize) {
     let column = DStockItem::at(this).selected_column();
-    let table = platform::read_i32(crate::platform::rel(0x807C_8370) + column as usize * 4);
-    let source = platform::read_u32(this + table as usize * 4 + 0x24C) as usize;
+    let table = crate::game::layouts::Rel807C8370Record::at(crate::platform::rel(0x807C_8370)).entry(column as usize);
+    let source = crate::game::layouts::DStockItem::at(this).arr_24c(table as usize) as usize;
     // observed: the export fills the block at fixed stack slots; the order is
     // preserved verbatim (index 3 is `local_4c`, index 17 is `local_14`).
     let mut block = crate::platform::GuestLocal::new( [0u32; 18]);
@@ -891,7 +891,7 @@ pub unsafe fn spawn_column_effect(this: usize) {
         0,
         0,
     );
-    DStockItem::at(this).set_cached_column((platform::read_u32(crate::platform::rel(0x807C_8370) + column as usize * 4)) as i32);
+    DStockItem::at(this).set_cached_column((crate::game::layouts::Rel807C8370Record::at(crate::platform::rel(0x807C_8370)).entry_u32(column as usize)) as i32);
 }
 
 /// Applies the cached column transform to the screen's item interface.
@@ -924,7 +924,7 @@ pub unsafe fn apply_column_transform(this: usize) {
     if column == 0xE {
         return;
     }
-    let source = platform::read_u32(this + column as usize * 4 + 0x24C) as usize;
+    let source = crate::game::layouts::DStockItem::at(this).arr_24c(column as usize) as usize;
     let mut block = crate::platform::GuestLocal::new( [0u32; 18]);
     block[3] = DStockItemSource::at(source).unk_90();
     block[4] = DStockItemSource::at(source).unk_a0();
@@ -989,7 +989,7 @@ pub unsafe fn apply_column_transform(this: usize) {
 /// `// inferred:` from their use as pad and player status words.
 pub unsafe fn check_item_select(owner: usize) -> u32 {
     let mode = DStockItem::at(owner).selected_column() as usize;
-    DStockItem::at(owner).set_query_kind(platform::read_u32(crate::platform::rel(0x807C_838C) + mode * 4));
+    DStockItem::at(owner).set_query_kind(crate::game::layouts::Rel807C838CRecord::at(crate::platform::rel(0x807C_838C)).entry(mode));
     let mut result = 0u32;
     if mode == 6 {
         let mut first_player_won = false;
@@ -1477,7 +1477,7 @@ pub unsafe fn calc_pos_scale(this: usize) {
             let table_index = platform::read_u32(0x8035_4E60 + slot * 4) as usize;
             let source_index = abi_call2!(crate::platform::rel(0x8064_2510), this, count) as usize;
             if source_index != 0x18 {
-                let source = platform::read_u32(this + source_index * 4 + 0x284) as usize;
+                let source = crate::game::layouts::DStockItem::at(this).arr_284(source_index) as usize;
                 let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
                 let mut input = crate::platform::GuestLocal::new( [0u32; 3]);
                 // observed: the export stages only two matrix words plus a zero
@@ -1490,7 +1490,7 @@ pub unsafe fn calc_pos_scale(this: usize) {
                     position.as_mut_ptr() as u32,
                     input.as_ptr() as u32
                 );
-                let dest = platform::read_u32(this + table_index * 4 + 0x2E4) as usize;
+                let dest = crate::game::layouts::DStockItem::at(this).arr_2e4(table_index) as usize;
                 DStockItemDest::at(dest).set_unk_ac(position[0]);
                 DStockItemDest::at(dest).set_unk_b0(position[1]);
                 DStockItemDest::at(dest).set_unk_b4(position[2]);
@@ -1506,7 +1506,7 @@ pub unsafe fn calc_pos_scale(this: usize) {
 
     let mut pane = 0usize;
     while pane < 7 {
-        let source = platform::read_u32(this + DStockItem::OFFSET_USE_PANE + 16 + pane * 4) as usize;
+        let source = crate::game::layouts::DStockItem::at(this).arr_25c(pane) as usize;
         let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
         let mut input = crate::platform::GuestLocal::new( [0u32; 3]);
         input[0] = DStockItemSource::at(source).unk_90();
@@ -1517,11 +1517,11 @@ pub unsafe fn calc_pos_scale(this: usize) {
             position.as_mut_ptr() as u32,
             input.as_ptr() as u32
         );
-        let dest = platform::read_u32(this + DStockItem::OFFSET_SLOT_RECORD + pane * 4) as usize;
+        let dest = crate::game::layouts::DStockItem::at(this).arr_2f4(pane) as usize;
         DStockItemDest::at(dest).set_unk_ac(position[0]);
         DStockItemDest::at(dest).set_unk_b0(position[1]);
         DStockItemDest::at(dest).set_unk_b4(position[2]);
-        let link = platform::read_u32(this + DStockItem::OFFSET_ICON_PANE + 28 + pane * 4) as usize;
+        let link = crate::game::layouts::DStockItem::at(this).arr_2a0(pane) as usize;
         DStockItemDest::at(dest).set_unk_1f4(DStockItemLink::at(link).unk_44());
         DStockItemDest::at(dest).set_unk_1f8(DStockItemLink::at(link).unk_48());
         DStockItemDest::at(dest).set_unk_1fc(one.to_bits());
@@ -1541,7 +1541,7 @@ pub unsafe fn calc_pos_scale(this: usize) {
     // bytes on both sides.
     let mut step = 0usize;
     while step < 7 {
-        let source = platform::read_u32(this + DStockItem::OFFSET_ICON_PANE + 28 + step * 4) as usize;
+        let source = crate::game::layouts::DStockItem::at(this).arr_2a0(step) as usize;
         let dest =
             platform::read_u32(DStockItem::at(this).model_block() as usize + 0x244 + step * 4)
                 as usize;
@@ -1596,15 +1596,15 @@ pub unsafe fn calc2_d_player_item_update(this: usize) {
     if DStockItem::at(this).selected_column() as u32 == 6 {
         let mut player = 0usize;
         while player < 4 {
-            let id = platform::read_i32(PLAYER_ID + player * 4) as usize;
-            if (platform::read_u32(PLAYER_CLAIMED + id * 4) & 1) == 0
+            let id = crate::game::layouts::PlayerIdRecord::at(PLAYER_ID).entry(player) as usize;
+            if (crate::game::layouts::PlayerClaimedRecord::at(PLAYER_CLAIMED).entry(id) & 1) == 0
                 && platform::read_u8(this + player + 0x8D8) != 0
             {
                 if !wrote_any {
                     platform::call0(0x8010_1110);
                 }
-                platform::write_u32(PLAYER_CLAIMED + id * 4, 1);
-                let obj = platform::read_u32(this + id * 4 + 0x2E4) as usize;
+                crate::game::layouts::PlayerClaimedRecord::at(PLAYER_CLAIMED).set_entry(id, 1);
+                let obj = crate::game::layouts::DStockItem::at(this).arr_2e4(id) as usize;
                 let vec = crate::platform::GuestLocal::new( [
                     DStockItemObj::at(obj).unk_ac(),
                     DStockItemObj::at(obj).unk_b0(),
@@ -1615,7 +1615,7 @@ pub unsafe fn calc2_d_player_item_update(this: usize) {
                 // observed: `r4` is not reloaded before this call, so slot
                 // `+0x48` takes no argument.
                 vmethod0(sub, 0x48);
-                platform::write_u32(this + DStockItem::OFFSET_PLAYER_SLOT + 4 * player, id as u32);
+                crate::game::layouts::DStockItem::at(this).set_arr_890(player, id as u32);
                 wrote_any = true;
                 abi_call4!(
                     crate::platform::rel(0x8064_2CE0),
@@ -1631,7 +1631,7 @@ pub unsafe fn calc2_d_player_item_update(this: usize) {
         let table = DStockItem::at(this).query_kind() as usize;
         let mut player = 0usize;
         while player < 4 {
-            let id = platform::read_i32(PLAYER_ID + player * 4) as usize;
+            let id = crate::game::layouts::PlayerIdRecord::at(PLAYER_ID).entry(player) as usize;
             let offset = id * 4;
             let flag = crate::platform::GuestLocal::new( (platform::read_u32(PLAYER_CLAIMED + offset) & 1) as u8);
             let value = abi_call3!(
@@ -1657,7 +1657,7 @@ pub unsafe fn calc2_d_player_item_update(this: usize) {
                     DStockItemObj::at(obj).unk_b0(),
                     DStockItemObj::at(obj).unk_b4(),
                 ]);
-                platform::write_u32(this + DStockItem::OFFSET_PLAYER_SLOT + 4 * player, id as u32);
+                crate::game::layouts::DStockItem::at(this).set_arr_890(player, id as u32);
                 wrote_any = true;
                 abi_call4!(
                     crate::platform::rel(0x8064_2CE0),
@@ -1678,11 +1678,11 @@ pub unsafe fn calc2_d_player_item_update(this: usize) {
             DStockItem::at(this).selected_column() as u32
         );
         let mode = DStockItem::at(this).selected_column() as u32 as usize;
-        let counter = platform::read_i32(this + mode * 4 + 0x8B4) - 1;
-        platform::write_i32(this + mode * 4 + 0x8B4, counter);
+        let counter = crate::game::layouts::DStockItem::at(this).arr_8b4_i32(mode) - 1;
+        crate::game::layouts::DStockItem::at(this).set_arr_8b4_i32(mode, counter);
         abi_call3!(crate::platform::rel(0x8064_2CC0), this, counter as u32, mode as u32);
-        if platform::read_i32(this + mode * 4 + 0x8B4) == 0 {
-            let latch = platform::read_u32(this + mode * 4 + 0x2F4) as usize;
+        if crate::game::layouts::DStockItem::at(this).arr_8b4_i32(mode) == 0 {
+            let latch = crate::game::layouts::DStockItem::at(this).arr_2f4(mode) as usize;
             DStockItemLatch::at(latch).set_unk_204(1);
         }
     }
@@ -1727,7 +1727,7 @@ pub unsafe fn finalize_state_window_close_anime_end_wait(this: usize) {
     while index < 4 {
         if platform::read_u8(this + DStockItem::OFFSET_PLAYER_ACTIVE + index) != 0 {
             let slot = platform::read_u32(0x8035_4E60 + index * 4) as usize;
-            let pane = platform::read_u32(this + DStockItem::OFFSET_PLAYER_ACTOR + slot * 4) as usize;
+            let pane = crate::game::layouts::DStockItem::at(this).arr_2e4(slot) as usize;
             platform::write_u8(pane + DStockItem::OFFSET_USE_PANE + 0x1D, 1);
         }
         index += 1;
@@ -1735,7 +1735,7 @@ pub unsafe fn finalize_state_window_close_anime_end_wait(this: usize) {
 
     let mut slot = 0usize;
     while slot < 7 {
-        let pane = platform::read_u32(this + DStockItem::OFFSET_SLOT_RECORD + slot * 4) as usize;
+        let pane = crate::game::layouts::DStockItem::at(this).arr_2f4(slot) as usize;
         DStockItem::at(pane).set_unk_209(0);
         // observed: r3 holds the pane pointer; the export shows no parameter.
         abi_call1!(crate::platform::rel(0x8076_78C0), pane);
@@ -1793,11 +1793,11 @@ pub unsafe fn initialize_state_window_open_anime_end_wait(this: usize) {
     DStockItemFlags::at(flags).set_unk_bb((DStockItemFlags::at(flags).unk_bb() & 0xFE) | 1);
 
     for i in 0..7usize {
-        let record = platform::read_u32(this + DStockItem::OFFSET_SLOT_RECORD + 4 * i) as usize;
+        let record = crate::game::layouts::DStockItem::at(this).arr_2f4(i) as usize;
         DStockItemRecord::at(record).set_unk_209(1);
         // unknown: 0x807678C0 resets the actor behind one record.
         crate::platform::in_frame(crate::platform::rel(0x8076_78C0u32), || da_wm_item_update_visiblity(record));
-        DStockItemRecord::at(record).set_unk_204((platform::read_u32(this + DStockItem::OFFSET_ITEM_SLOT_WORD + 4 * i) == 0) as u32);
+        DStockItemRecord::at(record).set_unk_204((crate::game::layouts::DStockItem::at(this).arr_8b4(i) == 0) as u32);
     }
 
     // unknown: 0x8019CA00([0x8042A4A8], 4) posts cue id 4.
@@ -1838,14 +1838,14 @@ pub unsafe fn calc_use_effects(this: usize) {
     let mut position = crate::platform::GuestLocal::new( [0.0f32; 3]);
 
     for i in 0..4usize {
-        let state = platform::read_u32(this + DStockItem::OFFSET_PLAYER_SLOT + 4 * i);
+        let state = crate::game::layouts::DStockItem::at(this).arr_890(i);
         // observed: `cmpi cr0,0,r0,4` + `beq` skips the pane when state == 4.
         if state == 4 {
             continue;
         }
 
         // observed: the actor array is indexed by the *state* value, not by `i`.
-        let actor = platform::read_u32(this + DStockItem::OFFSET_PLAYER_ACTOR + 4 * state as usize) as usize;
+        let actor = crate::game::layouts::DStockItem::at(this).arr_2e4(state as usize) as usize;
         position[0] = DBaseActor::at(actor).pos().x();
         position[1] = DBaseActor::at(actor).pos().y() + lift;
         position[2] = DBaseActor::at(actor).pos().z();

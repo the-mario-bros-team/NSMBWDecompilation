@@ -109,7 +109,7 @@ pub unsafe fn load_full_kinoko_model_8072d270(actor: usize, index: usize) {
     );
     DaRotBlockFullKinoko::at(actor).set_resource(resource);
 
-    let pane = platform::read_u32(crate::platform::rel(0x807C_D550) + index * 4);
+    let pane = crate::game::layouts::Rel807CD550Record::at(crate::platform::rel(0x807C_D550)).entry(index);
     let model = abi_call2!(0x8023_9E30, actor + DaRotBlockFullKinoko::OFFSET_RESOURCE, pane);
     let mut model_binding = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
@@ -202,8 +202,8 @@ pub unsafe fn start_full_kinoko_8072d3b0(actor: usize) -> u32 {
     crate::platform::in_frame(crate::platform::rel(0x8072_D270u32), || load_full_kinoko_model_8072d270(actor, variant as usize));
     call_f32x2_u32(
         0x8006_20F0,
-        platform::read_f32(crate::platform::rel(0x807C_D558) + variant as usize * 8),
-        platform::read_f32(crate::platform::rel(0x807C_D55C) + variant as usize * 8),
+        crate::game::layouts::Rel807CD558Record::at(crate::platform::rel(0x807C_D558)).entry(variant as usize),
+        crate::game::layouts::Rel807CD55CRecord::at(crate::platform::rel(0x807C_D55C)).entry(variant as usize),
         actor as u32,
     );
     1

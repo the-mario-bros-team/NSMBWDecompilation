@@ -309,6 +309,13 @@
       "size": 2,
       "type": "u8[2]",
       "name": "unk_392"
+    },
+    {
+      "offset": 976,
+      "size": 4,
+      "type": "u32",
+      "name": "arr_3d0",
+      "stride": 4
     }
   ]
 }

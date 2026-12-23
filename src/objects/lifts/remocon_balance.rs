@@ -1730,8 +1730,8 @@ pub unsafe fn execute_806d09b0(this: usize) {
             } else if state == 2 {
                 let current = DBaseActor::at(this).pos().y();
                 let direction = (DaRemoconBalance::at(this).target_height() < current) as usize;
-                let step = platform::read_f32(crate::platform::rel(0x807C_B4B0) + direction * 4);
-                let angle = platform::read_u16(crate::platform::rel(0x807C_B4B8) + direction * 2) as i16;
+                let step = crate::game::layouts::Rel807CB4B0Record::at(crate::platform::rel(0x807C_B4B0)).entry(direction);
+                let angle = crate::game::layouts::Rel807CB4B8Record::at(crate::platform::rel(0x807C_B4B8)).entry(direction) as i16;
                 DBaseActor::at(this).speed().set_y(step);
                 DBaseActor::at(this).pos().set_y(current + step);
                 DaRemoconBalance::at(this).set_tire_angle(((DaRemoconBalance::at(this).tire_angle())
@@ -2313,7 +2313,7 @@ pub unsafe fn update_settle_phase(this: usize, flag: u32) {
 /// the sign bit at `+0x665`, and `0x807CB498` holds `{768, -768}` as `i16`.
 pub unsafe fn step_settle_height(target: f32, this: usize, flags: u32) {
     let index = abi_call2!(crate::platform::rel(0x806C_FED0), this, flags) as u8;
-    let sample = platform::read_f32(crate::platform::rel(0x807C_B490) + index as usize * 4);
+    let sample = crate::game::layouts::Rel807CB490Record::at(crate::platform::rel(0x807C_B490)).entry(index as usize);
     let height = DBaseActor::at(this).pos().y() + sample;
     DBaseActor::at(this).speed().set_y(sample);
     DBaseActor::at(this).pos().set_y(height);
@@ -2331,7 +2331,7 @@ pub unsafe fn step_settle_height(target: f32, this: usize, flags: u32) {
             0
         );
 
-        let step = platform::read_u16(crate::platform::rel(0x807C_B498) + index as usize * 2) as i16;
+        let step = crate::game::layouts::Rel807CB498Record::at(crate::platform::rel(0x807C_B498)).entry(index as usize) as i16;
         let angle = (DaRemoconBalance::at(this).tire_angle()).wrapping_add(step);
         DaRemoconBalance::at(this).set_tire_angle((angle as u16) as i16);
         abi_call3!(crate::platform::rel(0x806D_0510), this, 0x40, 0x180);

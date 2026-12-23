@@ -529,7 +529,7 @@ pub unsafe fn spawn_item_landing_smoke_80a86070(actor: usize) {
     }
     call5(
         CREATE_EFFECT,
-        platform::read_u32(crate::platform::rel(FX_LAND_SMOKE_TABLE) + kind * 4),
+        crate::game::layouts::FxLandSmokeTableRecord::at(crate::platform::rel(FX_LAND_SMOKE_TABLE)).entry(kind),
         0,
         base as u32,
         0,
@@ -1080,8 +1080,8 @@ pub unsafe fn run_item_pop_phases_80a86750(actor: usize) {
             let frame = DaEnItem::at(actor).pop_frame() + 1;
             DaEnItem::at(actor).set_pop_frame(frame);
             if frame < 6 {
-                DBaseActor::at(actor).speed_target().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E640) + frame as usize * 4)));
-                DBaseActor::at(actor).set_gravity(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E658) + frame as usize * 4)));
+                DBaseActor::at(actor).speed_target().set_y(f32::from_bits(crate::game::layouts::Dat80b2e640Record::at(crate::platform::rel(DAT_80B2E640)).entry(frame as usize)));
+                DBaseActor::at(actor).set_gravity(f32::from_bits(crate::game::layouts::Dat80b2e658Record::at(crate::platform::rel(DAT_80B2E658)).entry(frame as usize)));
             } else {
                 DaEnItem::at(actor).set_pop_frame(6);
             }
@@ -1617,7 +1617,7 @@ pub unsafe fn initialize_state_star_move(actor: usize) {
     if DaEnItem::at(actor).unk_dfb() == 0 {
         DBaseActor::at(actor).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E5C0))));
         let side = DActor::at(actor).facing() as usize;
-        DBaseActor::at(actor).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E4B8) + side * 4)));
+        DBaseActor::at(actor).speed().set_x(f32::from_bits(crate::game::layouts::Dat80b2e4b8Record::at(crate::platform::rel(DAT_80B2E4B8)).entry(side)));
     } else {
         DBaseActor::at(actor).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E4B4))));
         DBaseActor::at(actor).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E4B4))));
@@ -1698,7 +1698,7 @@ pub unsafe fn execute_state_star_move(actor: usize) {
             if DaEnItem::at(actor).unk_dfb() == 1 {
                 DaEnItem::at(actor).set_unk_dfb(2);
                 let side = DActor::at(actor).facing() as usize;
-                DBaseActor::at(actor).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E4B8) + side * 4)));
+                DBaseActor::at(actor).speed().set_x(f32::from_bits(crate::game::layouts::Dat80b2e4b8Record::at(crate::platform::rel(DAT_80B2E4B8)).entry(side)));
             }
         }
         if flags & 2 != 0 {
@@ -1969,7 +1969,7 @@ pub unsafe fn execute_state_egg_create_up(actor: usize) {
 /// high - the two speed constants and the timer are explicit.
 pub unsafe fn initialize_state_obliquely_move(actor: usize) {
     let side = DActor::at(actor).facing() as usize;
-    DBaseActor::at(actor).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E4B8) + side * 4)));
+    DBaseActor::at(actor).speed().set_x(f32::from_bits(crate::game::layouts::Dat80b2e4b8Record::at(crate::platform::rel(DAT_80B2E4B8)).entry(side)));
     if (DaEnItem::at(actor).unk_d94() as u32) == 5 {
         DBaseActor::at(actor).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E5C0))));
     } else {
@@ -2532,7 +2532,7 @@ pub unsafe fn initialize_state_block_appear_multi_jump_up(actor: usize) {
             return;
         }
         let side = DActor::at(actor).facing() as usize;
-        DBaseActor::at(actor).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E6C0) + side * 4)));
+        DBaseActor::at(actor).speed().set_x(f32::from_bits(crate::game::layouts::Dat80b2e6c0Record::at(crate::platform::rel(DAT_80B2E6C0)).entry(side)));
         DBaseActor::at(actor).speed().set_y(speed);
         DBaseActor::at(actor).speed().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E4B4))));
     } else if DaEnItem::at(actor).unk_da8() == 0 {
@@ -2547,7 +2547,7 @@ pub unsafe fn initialize_state_block_appear_multi_jump_up(actor: usize) {
         DBaseActor::at(actor).speed().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E4B4))));
     } else {
         let side = DActor::at(actor).facing() as usize;
-        DBaseActor::at(actor).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E6C8) + side * 4)));
+        DBaseActor::at(actor).speed().set_x(f32::from_bits(crate::game::layouts::Dat80b2e6c8Record::at(crate::platform::rel(DAT_80B2E6C8)).entry(side)));
         DBaseActor::at(actor).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E6DC))));
         DBaseActor::at(actor).speed().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E4B4))));
     }
@@ -2609,7 +2609,7 @@ pub unsafe fn initialize_state_block_appear_multi_jump_down(actor: usize) {
             DaEnItem::at(actor).set_pop_timer(0x40);
         } else {
             let side = DActor::at(actor).facing() as usize;
-            DBaseActor::at(actor).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E6E0) + side * 4)));
+            DBaseActor::at(actor).speed().set_x(f32::from_bits(crate::game::layouts::Dat80b2e6e0Record::at(crate::platform::rel(DAT_80B2E6E0)).entry(side)));
             DBaseActor::at(actor).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E4B4))));
             DBaseActor::at(actor).speed().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E4B4))));
             DBaseActor::at(actor).speed_target().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E4B4))));
@@ -2629,7 +2629,7 @@ pub unsafe fn initialize_state_block_appear_multi_jump_down(actor: usize) {
             DBaseActor::at(actor).speed().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E4B4))));
         } else {
             let side = DActor::at(actor).facing() as usize;
-            DBaseActor::at(actor).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E6E8) + side * 4)));
+            DBaseActor::at(actor).speed().set_x(f32::from_bits(crate::game::layouts::Dat80b2e6e8Record::at(crate::platform::rel(DAT_80B2E6E8)).entry(side)));
             DBaseActor::at(actor).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E670))));
             DBaseActor::at(actor).speed().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E4B4))));
         }
@@ -3491,19 +3491,10 @@ pub unsafe fn execute_state_big_coin_break(this: usize) {
         let sine = w147_sin16(radians);
         let phase = DaEnItem::at(this).unk_d5c();
 
-        write_f32(
-            this + DaEnItem::OFFSET_UNK_C24 + i * 0xC,
-            origin_x + (phase as f64 * cosine as f64) as f32,
-        );
+        crate::game::layouts::DaEnItem::at(this).set_arr_c24(i, origin_x + (phase as f64 * cosine as f64) as f32);
         let inner = origin_y + (phase as f64 * sine as f64) as f32;
-        write_f32(
-            this + DaEnItem::OFFSET_UNK_C28 + i * 0xC,
-            (y_offset as f64 + inner as f64) as f32,
-        );
-        write_f32(
-            this + DaEnItem::OFFSET_UNK_C2C + i * 0xC,
-            (z_offset as f64 + origin_z as f64) as f32,
-        );
+        crate::game::layouts::DaEnItem::at(this).set_arr_c28(i, (y_offset as f64 + inner as f64) as f32);
+        crate::game::layouts::DaEnItem::at(this).set_arr_c2c(i, (z_offset as f64 + origin_z as f64) as f32);
     }
 
     if DaEnItem::at(this).unk_d60() == zero {
@@ -4044,9 +4035,9 @@ pub unsafe fn class_init_80a83de0() -> usize {
 pub unsafe fn select_item_speed_x_80a84ed0(actor: usize) -> f32 {
     let side = DActor::at(actor).facing() as usize;
     if DaEnItem::at(actor).item_type() == 0xE {
-        read_f32(crate::platform::rel(W128_DAT_80B2E4C0) + side * 4)
+        crate::game::layouts::W128Dat80b2e4c0Record::at(crate::platform::rel(W128_DAT_80B2E4C0)).entry(side)
     } else {
-        read_f32(crate::platform::rel(W128_DAT_80B2E4B8) + side * 4)
+        crate::game::layouts::W128Dat80b2e4b8Record::at(crate::platform::rel(W128_DAT_80B2E4B8)).entry(side)
     }
 }
 
@@ -4513,14 +4504,14 @@ pub unsafe fn update_item_ten_models_80a84a00(this: usize) -> u32 {
     for i in 0..10usize {
         let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
         let base = position.as_mut_ptr() as usize;
-        platform::write_u32(base, platform::read_u32(this + DaEnItem::OFFSET_UNK_C24 + i * 0xC));
-        platform::write_u32(base + 4, platform::read_u32(this + DaEnItem::OFFSET_UNK_C28 + i * 0xC));
-        platform::write_u32(base + 8, platform::read_u32(this + DaEnItem::OFFSET_UNK_C2C + i * 0xC));
+        platform::write_u32(base, crate::game::layouts::DaEnItem::at(this).arr_c24_u32(i));
+        platform::write_u32(base + 4, crate::game::layouts::DaEnItem::at(this).arr_c28_u32(i));
+        platform::write_u32(base + 8, crate::game::layouts::DaEnItem::at(this).arr_c2c_u32(i));
 
         let mut angles = crate::platform::GuestLocal::new( [0u16; 3]);
-        angles[0] = platform::read_u16(this + DaEnItem::OFFSET_UNK_D14 + i * 6);
-        angles[1] = platform::read_u16(this + DaEnItem::OFFSET_UNK_D16 + i * 6);
-        angles[2] = platform::read_u16(this + DaEnItem::OFFSET_UNK_D18 + i * 6);
+        angles[0] = crate::game::layouts::DaEnItem::at(this).arr_d14(i);
+        angles[1] = crate::game::layouts::DaEnItem::at(this).arr_d16(i);
+        angles[2] = crate::game::layouts::DaEnItem::at(this).arr_d18(i);
 
         call3(
             0x8006_4AF0,

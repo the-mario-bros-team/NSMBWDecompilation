@@ -1,0 +1,14 @@
+{
+  "name": "Wave96PairIndexRecord",
+  "base": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4"
+    }
+  ],
+  "note": "Static data used by src/runtime/os.rs."
+}

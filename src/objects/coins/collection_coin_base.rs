@@ -85,8 +85,8 @@ pub unsafe fn copy_coin_render_records_80608df0(this: usize) {
     let orientation = DCollectionCoinBaseUnk23c::at(DCollectionCoinBase::at(this).unk_23c() as usize).unk_b8();
 
     for i in 0..12usize {
-        let source = platform::read_u32(this + DCollectionCoinBase::OFFSET_UNK_240 + 4 * i) as usize;
-        let container = platform::read_u32(this + DCollectionCoinBase::OFFSET_UNK_70 + 4 * i) as usize;
+        let source = crate::game::layouts::DCollectionCoinBase::at(this).arr_240(i) as usize;
+        let container = crate::game::layouts::DCollectionCoinBase::at(this).arr_70(i) as usize;
         let render = DCollectionCoinBaseContainer::at(container).unk_244() as usize;
 
         // observed: the source words pass through `stw`/`lfs` scratch, so each

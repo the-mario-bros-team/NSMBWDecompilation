@@ -57,7 +57,7 @@ pub unsafe fn load_chika_model_8072cab0(actor: usize, index: usize) {
     );
     DaRotBlockFullChika::at(actor).set_resource(resource);
 
-    let pane = platform::read_u32(crate::platform::rel(0x807C_D500) + index * 4);
+    let pane = crate::game::layouts::Rel807CD500Record::at(crate::platform::rel(0x807C_D500)).entry(index);
     let model = abi_call2!(0x8023_9E30, actor + DaRotBlockFullChika::OFFSET_RESOURCE, pane);
     let mut model_binding = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
@@ -136,8 +136,8 @@ pub unsafe fn bind_chika_variant_8072cc60(this: usize) -> u32 {
     crate::platform::in_frame(crate::platform::rel(0x8072_CAB0u32), || load_chika_model_8072cab0(this, variant as usize));
     call_f32x2_u32(
         0x8006_20F0,
-        platform::read_f32(crate::platform::rel(0x807C_D510) + variant as usize * 8),
-        platform::read_f32(crate::platform::rel(0x807C_D514) + variant as usize * 8),
+        crate::game::layouts::Rel807CD510Record::at(crate::platform::rel(0x807C_D510)).entry(variant as usize),
+        crate::game::layouts::Rel807CD514Record::at(crate::platform::rel(0x807C_D514)).entry(variant as usize),
         this as u32,
     );
     1

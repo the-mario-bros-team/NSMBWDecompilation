@@ -90,8 +90,8 @@ pub unsafe fn modelset(this: usize) {
     let resource = platform::call3(
         W85_ARC_LOAD,
         archive as u32,
-        read_u32(W85_LIFT_NAMES + kind * 4),
-        read_u32(W85_LIFT_BRRES + kind * 4),
+        crate::game::layouts::W85LiftNamesRecord::at(W85_LIFT_NAMES).entry(kind),
+        crate::game::layouts::W85LiftBrresRecord::at(W85_LIFT_BRRES).entry(kind),
     );
     FBase::at(this).manager().connect_node().set_next(resource);
     let mut model = crate::platform::GuestLocal::new( [0u32;
@@ -99,7 +99,7 @@ pub unsafe fn modelset(this: usize) {
     model[0] = platform::call2(
         W85_MODEL_CREATE,
         (this + FBase::OFFSET_MANAGER + 12) as u32,
-        read_u32(W85_LIFT_PARTS + kind * 0x10),
+        crate::game::layouts::W85LiftPartsRecord::at(W85_LIFT_PARTS).entry(kind),
     );
     platform::call6(
         W85_MODEL_BIND,
@@ -114,7 +114,7 @@ pub unsafe fn modelset(this: usize) {
     model[0] = platform::call2(
         W85_MODEL_CREATE,
         (this + FBase::OFFSET_MANAGER + 12) as u32,
-        read_u32(W85_LIFT_PARTS + kind * 0x10 + 4),
+        crate::game::layouts::W85LiftPartsRecord::at(W85_LIFT_PARTS).arr_4(kind),
     );
     platform::call6(
         W85_MODEL_BIND,
@@ -129,7 +129,7 @@ pub unsafe fn modelset(this: usize) {
     model[0] = platform::call2(
         W85_MODEL_CREATE,
         (this + FBase::OFFSET_MANAGER + 12) as u32,
-        read_u32(W85_LIFT_PARTS + kind * 0x10 + 8),
+        crate::game::layouts::W85LiftPartsRecord::at(W85_LIFT_PARTS).arr_8(kind),
     );
     platform::call6(
         W85_MODEL_BIND,

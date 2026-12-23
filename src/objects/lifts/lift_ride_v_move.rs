@@ -139,7 +139,7 @@ pub unsafe fn execute_state_move_806d7c40(actor: usize) {
     let index = DaLiftRideVMove::at(actor).slot_index() & 1;
     command[0] = index as u32;
     command[1] = DaLiftRideVMove::at(actor).cycle_record();
-    command[2] = platform::read_u32(actor + DaLiftRideVMove::OFFSET_UNK_584 + index as usize * 4);
+    command[2] = crate::game::layouts::DaLiftRideVMove::at(actor).arr_584(index as usize);
     let next = index + 1;
     command[3] = platform::read_u32(actor + DaLiftRideVMove::OFFSET_UNK_584 + ((next as usize * 4) & 4));
     if abi_call3!(

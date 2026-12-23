@@ -210,8 +210,8 @@ pub unsafe fn recolour_stock_items_80644cf0(owner: usize) {
             let flags = LytPane::at(art).flags_bb() & 0xFE;
             LytPane::at(art).set_flags_bb(flags | if empty { 1 } else { 0 });
             let variant = if empty { 0usize } else { 1 };
-            let colour = platform::read_u32(crate::platform::rel(0x8082_7AE8) + variant * 4);
-            let secondary = platform::read_u32(crate::platform::rel(0x8082_7AF8) + variant * 4);
+            let colour = crate::game::layouts::Rel80827AE8Record::at(crate::platform::rel(0x8082_7AE8)).entry(variant);
+            let secondary = crate::game::layouts::Rel80827AF8Record::at(crate::platform::rel(0x8082_7AF8)).entry(variant);
             // observed: each interface field holds a pointer to an object whose
             // vtable slot `+0x28` takes (object, slot, value pointer).
             for (field, index, value) in [
