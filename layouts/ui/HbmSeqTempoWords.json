@@ -1,0 +1,14 @@
+{
+  "name": "HbmSeqTempoWords",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 10,
+      "size": 2,
+      "type": "i16",
+      "name": "unk_a"
+    }
+  ]
+}

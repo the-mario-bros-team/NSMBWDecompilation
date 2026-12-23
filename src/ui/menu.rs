@@ -559,6 +559,7 @@ use crate::game::layouts::{UirMenuList};
 use crate::game::layouts::{UirMenuArg};
 use crate::game::layouts::{UirMenuAddress};
 use crate::game::layouts::{MenuRow2, MenuRow4, MenuRow8};
+use crate::game::layouts::{HbmAxPlayer, UirMenuRow4};
 
 // ---------------------------------------------------------------------------
 // Name tables and callees (called by address; definitions live outside)
@@ -4630,7 +4631,7 @@ pub unsafe fn unnamed_hbm_ax_sound_cpp_get_free_player(menu: u32) -> usize {
         }
         if HbmRemoteSpk::at(cursor).unk_2e1c() == 0 {
             record = base + index * 0x2E2C;
-            platform::write_u8(record + 0x2E1C, 1);
+            HbmAxPlayer::at(record).set_unk_2e1c(1);
             break;
         }
         cursor += 0x2E2C;
@@ -4645,7 +4646,7 @@ pub unsafe fn unnamed_hbm_ax_sound_cpp_get_free_player(menu: u32) -> usize {
             manager + 0x14334
         };
         record = platform::read_u32(list) as usize;
-        let record_id = platform::read_i32(record + 0x2E28);
+        let record_id = HbmAxPlayer::at(record).unk_2e28();
         let record_list = if record_id == 4 || record_id == 0x17 || record_id == 0x19 {
             manager + 0x1433C
         } else {
@@ -4654,9 +4655,9 @@ pub unsafe fn unnamed_hbm_ax_sound_cpp_get_free_player(menu: u32) -> usize {
 
         platform::call2(FN_80194760, p32(record), 0);
         platform::call1(FN_801946C0, p32(record));
-        platform::write_u8(record + 0x2E1C, 0);
+        HbmAxPlayer::at(record).set_unk_2e1c(0);
         unlink_record(record_list, record);
-        platform::write_u8(record + 0x2E1C, 1);
+        HbmAxPlayer::at(record).set_unk_2e1c(1);
     }
 
     record
@@ -10713,14 +10714,8 @@ pub unsafe fn home_button_start_trig_event(menu: usize, button_table: usize) {
                     for player in 0..4usize {
                         let widget = indexed_word(menu, 0xAB + player as i32) as usize;
                         platform::in_frame(0x8017_3880, || controller_start_motor(widget));
-                        platform::write_u32(
-                            menu + 0x210 + player * 4,
-                            platform::read_u32(DAT_802F5D90),
-                        );
-                        platform::write_u32(
-                            menu + 0x220 + player * 4,
-                            platform::read_u32(DAT_802F5D90),
-                        );
+                        UirMenuRow4::at(menu + player * 4).set_unk_210(platform::read_u32(DAT_802F5D90));
+                        UirMenuRow4::at(menu + player * 4).set_unk_220(platform::read_u32(DAT_802F5D90));
                     }
                     home_button.set_unk_14(9);
                 }
@@ -10748,14 +10743,8 @@ pub unsafe fn home_button_start_trig_event(menu: usize, button_table: usize) {
                     for player in 0..4usize {
                         let widget = indexed_word(menu, 0xAB + player as i32) as usize;
                         let widget_view = HbmController::at(widget);
-                        platform::write_u32(
-                            menu + 0x210 + player * 4,
-                            platform::read_u32(DAT_802F5D90),
-                        );
-                        platform::write_u32(
-                            menu + 0x220 + player * 4,
-                            platform::read_u32(DAT_802F5D90),
-                        );
+                        UirMenuRow4::at(menu + player * 4).set_unk_210(platform::read_u32(DAT_802F5D90));
+                        UirMenuRow4::at(menu + player * 4).set_unk_220(platform::read_u32(DAT_802F5D90));
                         controller_stop_motor(widget);
                         widget_view.set_unk_44(0);
                     }

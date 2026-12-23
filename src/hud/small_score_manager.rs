@@ -8,6 +8,7 @@
 use crate::game::worldmap::*;
 use crate::game::layouts::{UirSmallScoreManagerRecord};
 use crate::game::layouts::{UirSmallScoreManagerCandidate};
+use crate::game::layouts::{DSmallScoreManager, SmallScoreGoalRecord};
 
 
 /// Builds the controller's two record arrays and installs the vtable.
@@ -188,13 +189,13 @@ pub unsafe fn small_score_manager_create_goal_score(this: usize, position: u32, 
     };
     // observed: `r4..r6` pass straight through to 0x80015CE0.
     platform::call4(W92_FUN_80015CE0, (record + 0x4180) as u32, position, score, player);
-    platform::write_u8(record + 0x439C, 1);
+    SmallScoreGoalRecord::at(record).set_unk_439c(1);
     // observed: `rlwinm. r0,r3,0,24,31` tests the low byte only.
     let value = if call0_u32(W92_FUN_801DD1D0) & 0xFF == 0 {
         platform::read_f32(W92_R2_5D40_0_8)
     } else {
         platform::read_f32(W92_R2_5D38_1_1)
     };
-    platform::write_f32(record + 0x433C, value);
-    platform::write_f32(record + 0x4340, value);
+    SmallScoreGoalRecord::at(record).set_unk_433c(value);
+    SmallScoreGoalRecord::at(record).set_unk_4340(value);
 }

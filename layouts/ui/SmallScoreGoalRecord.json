@@ -1,0 +1,26 @@
+{
+  "name": "SmallScoreGoalRecord",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 17212,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_433c"
+    },
+    {
+      "offset": 17216,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_4340"
+    },
+    {
+      "offset": 17308,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_439c"
+    }
+  ]
+}

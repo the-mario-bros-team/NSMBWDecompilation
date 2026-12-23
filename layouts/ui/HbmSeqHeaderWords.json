@@ -1,0 +1,14 @@
+{
+  "name": "HbmSeqHeaderWords",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 8,
+      "size": 2,
+      "type": "i16",
+      "name": "unk_8"
+    }
+  ]
+}

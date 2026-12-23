@@ -21,6 +21,7 @@ use crate::game::layouts::{UirFileSelectSlot4};
 use crate::game::layouts::{UirFileSelectPad};
 use crate::game::layouts::{UirFileSelectInterface};
 use crate::game::layouts::{FileSelectRow4};
+use crate::game::layouts::{FileSelectSaveSlot};
 
 
 /// Constructs a `dEventOpeningTitle_c` screen in place.
@@ -355,7 +356,7 @@ pub unsafe fn advance_file_select_slot_80615e80(screen: usize, slot: usize, step
             return;
         }
         let object = UirFileSelectBase::at(base).unk_24c() as usize;
-        if platform::read_u8(object + 0xE4A) == 0 {
+        if FileSelectSaveSlot::at(object).unk_e4a() == 0 {
             break;
         }
         value = value.wrapping_add(step as u32);
