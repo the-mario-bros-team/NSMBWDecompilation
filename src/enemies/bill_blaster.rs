@@ -6,6 +6,27 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+
+/// Module data at `0x80B2_F2F4`.
+const F32_80B2F2F4: usize = 0x80B2_F2F4;
+/// Module data at `0x80B7_4988`.
+const TOKEN_80B74988: u32 = 0x80B7_4988;
+/// Module data at `0x80B2_F354`.
+const F32_80B2F354: usize = 0x80B2_F354;
+/// Module data at `0x80B2_F380`.
+const F32_80B2F380: usize = 0x80B2_F380;
+/// Module data at `0x80B2_F384`.
+const F32_80B2F384: usize = 0x80B2_F384;
+/// Module data at `0x80B7_4688`.
+const CLIP_80B74688: u32 = 0x80B7_4688;
+/// Module data at `0x80B7_46C8`.
+const CLIP_80B746C8: u32 = 0x80B7_46C8;
+/// Module data at `0x80B7_4648`.
+const CLIP_80B74648: u32 = 0x80B7_4648;
+/// Module data at `0x80B7_4788`.
+const CLIP_80B74788: u32 = 0x80B7_4788;
+/// Module data at `0x80B2_F2E0`.
+const F32_80B2F2E0: usize = 0x80B2_F2E0;
 use super::common_ag::*;
 use crate::game::layouts::{AgOwnerChainNode, DActor, DBaseActor, DaEnKanon, FBase};
 
@@ -501,12 +522,12 @@ pub unsafe fn fn_80aa0c20(this: usize) {
     let target = platform::in_frame(crate::platform::rel(0x80AA_0340u32), || fn_80aa0340(this)) as usize;
     let target_body = DBaseActor::at(target as usize);
 
-    let mut delta = read_f32(crate::platform::rel(W145_F32_80B2F2F4));
+    let mut delta = read_f32(crate::platform::rel(F32_80B2F2F4));
     let mut probed = false;
     if target != 0 {
         delta = crate::game::layouts::DBaseActor::at(this as usize).pos().y() - target_body.pos().y();
         let record = w141_vcall0((target + STATE_MGR) as u32, 0x28) as usize;
-        probed = w141_vcall1(record as u32, 0x14, crate::platform::rel(W145_TOKEN_80B74988)) != 0;
+        probed = w141_vcall1(record as u32, 0x14, crate::platform::rel(TOKEN_80B74988)) != 0;
         if probed && kanon.probe_latched() == 0 {
             if kanon.variant() == 0 {
                 call1(D_CC_ENTRY, act.cc().addr);
@@ -517,10 +538,10 @@ pub unsafe fn fn_80aa0c20(this: usize) {
         }
     }
 
-    let mut armed = delta >= read_f32(crate::platform::rel(W145_F32_80B2F354));
+    let mut armed = delta >= read_f32(crate::platform::rel(F32_80B2F354));
     if !armed && !probed {
         armed = call1_ret_f32(BANM_GET_FRAME, kanon.anim_driver_addr())
-            == read_f32(crate::platform::rel(W145_F32_80B2F380));
+            == read_f32(crate::platform::rel(F32_80B2F380));
     }
 
     if !armed && kanon.alert_played() == 0 {
@@ -548,7 +569,7 @@ pub unsafe fn fn_80aa0c20(this: usize) {
     }
 
     if call1_ret_f32(BANM_GET_FRAME, kanon.anim_driver_addr())
-        >= read_f32(crate::platform::rel(W145_F32_80B2F384))
+        >= read_f32(crate::platform::rel(F32_80B2F384))
         && target != 0
     {
         target_body.set_draw_enabled(false);
@@ -559,26 +580,26 @@ pub unsafe fn fn_80aa0c20(this: usize) {
         && call1(FANM_IS_STOP, kanon.anim_driver_addr()) != 0
     {
         let clip = kanon.cached_state() as usize;
-        if w141_vcall1(clip as u32, 0x10, crate::platform::rel(W145_CLIP_80B74688)) != 0 {
+        if w141_vcall1(clip as u32, 0x10, crate::platform::rel(CLIP_80B74688)) != 0 {
             let _ = w144_actor_vcall1(this as u32, 0xD4, clip as u32);
-        } else if w141_vcall1(clip as u32, 0x10, crate::platform::rel(W145_CLIP_80B746C8)) != 0 {
+        } else if w141_vcall1(clip as u32, 0x10, crate::platform::rel(CLIP_80B746C8)) != 0 {
             let side = call2(D_EN_GET_PL_L_RFLAG, this as u32, body.pos().addr) as u8;
             let chosen = if side == crate::game::layouts::DActor::at(this as usize).facing() {
-                crate::platform::rel(W145_CLIP_80B74648)
+                crate::platform::rel(CLIP_80B74648)
             } else {
-                crate::platform::rel(W145_CLIP_80B74688)
+                crate::platform::rel(CLIP_80B74688)
             };
             let _ = w144_actor_vcall1(this as u32, 0xD4, chosen);
         } else {
             let side = call2(D_EN_GET_PL_L_RFLAG, this as u32, body.pos().addr) as u8;
             if side == crate::game::layouts::DActor::at(this as usize).facing() {
-                if w141_vcall1(clip as u32, 0x10, crate::platform::rel(W145_CLIP_80B74788)) != 0 {
-                    let _ = w144_actor_vcall1(this as u32, 0xD4, crate::platform::rel(W145_CLIP_80B74648));
+                if w141_vcall1(clip as u32, 0x10, crate::platform::rel(CLIP_80B74788)) != 0 {
+                    let _ = w144_actor_vcall1(this as u32, 0xD4, crate::platform::rel(CLIP_80B74648));
                 } else {
                     let _ = w144_actor_vcall1(this as u32, 0xD4, clip as u32);
                 }
             } else {
-                let _ = w144_actor_vcall1(this as u32, 0xD4, crate::platform::rel(W145_CLIP_80B74688));
+                let _ = w144_actor_vcall1(this as u32, 0xD4, crate::platform::rel(CLIP_80B74688));
             }
         }
     }
@@ -699,7 +720,7 @@ pub unsafe fn fn_80aa1030(actor: usize) {
     let body = DBaseActor::at(actor);
     call1(D_BASE_ACTOR_CALC_SPEED_Y, actor as u32);
     call1(D_EN_POS_MOVE, actor as u32);
-    let _ = fn_80aa0080(actor, body.pos().addr as usize, read_f32(crate::platform::rel(W152_F32_80B2F2E0)));
+    let _ = fn_80aa0080(actor, body.pos().addr as usize, read_f32(crate::platform::rel(F32_80B2F2E0)));
 }
 
 
@@ -1115,7 +1136,7 @@ pub unsafe fn fn_80a9fd50(actor: usize, index: usize) {
     let kanon = DaEnKanon::at(actor);
     let mut clip = crate::platform::GuestLocal::new( [call2(
         RES_FILE_GET_RES_ANM_CHR,
-        (actor + 0x548) as u32,
+        (actor + DaEnKanon::OFFSET_BRRES) as u32,
         platform::read_u32(crate::platform::rel(PTR_80B528F0) + index * 4),
     )]);
     call4(
