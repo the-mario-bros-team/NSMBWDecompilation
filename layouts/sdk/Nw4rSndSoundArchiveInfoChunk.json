@@ -1,0 +1,18 @@
+{
+  "name": "Nw4rSndSoundArchiveInfoChunk",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":8,"size":1,"type":"u8","name":"bank_table_ref_type"},
+    {"offset":12,"size":4,"type":"u32","name":"bank_table_offset"},
+    {"offset":16,"size":1,"type":"u8","name":"player_table_ref_type"},
+    {"offset":20,"size":4,"type":"u32","name":"player_table_offset"},
+    {"offset":24,"size":1,"type":"u8","name":"file_table_ref_type"},
+    {"offset":28,"size":4,"type":"u32","name":"file_table_offset"},
+    {"offset":32,"size":1,"type":"u8","name":"group_table_ref_type"},
+    {"offset":36,"size":4,"type":"u32","name":"group_table_offset"},
+    {"offset":40,"size":1,"type":"u8","name":"player_info_ref_type"},
+    {"offset":44,"size":4,"type":"u32","name":"player_info_offset"}
+  ]
+}

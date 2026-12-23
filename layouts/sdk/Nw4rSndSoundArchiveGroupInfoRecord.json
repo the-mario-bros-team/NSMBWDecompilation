@@ -1,0 +1,16 @@
+{
+  "name": "Nw4rSndSoundArchiveGroupInfoRecord",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":8,"size":1,"type":"u8","name":"ext_file_path_ref_type"},
+    {"offset":12,"size":4,"type":"u32","name":"ext_file_path_offset"},
+    {"offset":16,"size":4,"type":"u32","name":"data_offset"},
+    {"offset":20,"size":4,"type":"u32","name":"data_size"},
+    {"offset":24,"size":4,"type":"u32","name":"wave_data_offset"},
+    {"offset":28,"size":4,"type":"u32","name":"wave_data_size"},
+    {"offset":32,"size":1,"type":"u8","name":"item_table_ref_type"},
+    {"offset":36,"size":4,"type":"u32","name":"item_table_offset"}
+  ]
+}

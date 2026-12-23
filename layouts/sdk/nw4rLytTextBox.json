@@ -5,19 +5,22 @@
   "vptr": null,
   "fields": [
     {"offset":0,"size":4,"type":"u32","name":"unk_0"},
-    {"offset":40,"size":4,"type":"u32","name":"unk_28"},
-    {"offset":216,"size":4,"type":"u32","name":"unk_d8"},
+    {"offset":40,"size":4,"type":"u32","name":"material"},
+    {"offset":76,"size":4,"type":"f32","name":"unk_4c"},
+    {"offset":80,"size":4,"type":"f32","name":"unk_50"},
+    {"offset":185,"size":1,"type":"u8","name":"unk_b9"},
+    {"offset":216,"size":4,"type":"u32","name":"text_buffer"},
     {"offset":220,"size":4,"type":"u32","name":"unk_dc"},
     {"offset":224,"size":4,"type":"u32","name":"unk_e0"},
-    {"offset":228,"size":4,"type":"u32","name":"unk_e4"},
-    {"offset":232,"size":4,"type":"f32","name":"unk_e8"},
-    {"offset":236,"size":4,"type":"f32","name":"unk_ec"},
+    {"offset":228,"size":4,"type":"u32","name":"font"},
+    {"offset":232,"size":4,"type":"f32","name":"font_width"},
+    {"offset":236,"size":4,"type":"f32","name":"font_height"},
     {"offset":240,"size":4,"type":"f32","name":"unk_f0"},
-    {"offset":244,"size":4,"type":"f32","name":"unk_f4"},
-    {"offset":248,"size":4,"type":"u32","name":"unk_f8"},
+    {"offset":244,"size":4,"type":"f32","name":"char_space"},
+    {"offset":248,"size":4,"type":"u32","name":"tag_processor"},
     {"offset":252,"size":2,"type":"u16","name":"unk_fc"},
-    {"offset":254,"size":2,"type":"u16","name":"unk_fe"},
-    {"offset":256,"size":1,"type":"u8","name":"unk_100"},
-    {"offset":257,"size":1,"type":"u8","name":"unk_101"}
+    {"offset":254,"size":2,"type":"u16","name":"text_length"},
+    {"offset":256,"size":1,"type":"u8","name":"text_position"},
+    {"offset":257,"size":1,"type":"u8","name":"text_box_flags"}
   ]
 }

@@ -1,0 +1,9 @@
+{
+  "name": "Nw4rSndStrmFileAdpcmInfo",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":40,"size":null,"type":"object","name":"unk_28"}
+  ]
+}

@@ -2,68 +2,20 @@
   "name": "OSAlarm",
   "base": null,
   "vptr": null,
-  "fields": [
-    {
-      "offset": 0,
-      "size": 4,
-      "type": "u32",
-      "name": "handler"
-    },
-    {
-      "offset": 4,
-      "size": 4,
-      "type": "u32",
-      "name": "unk_4"
-    },
-    {
-      "offset": 8,
-      "size": 4,
-      "type": "u32",
-      "name": "fire_hi"
-    },
-    {
-      "offset": 8,
-      "size": 4,
-      "type": "u32",
-      "name": "unk_8"
-    },
-    {
-      "offset": 12,
-      "size": 4,
-      "type": "u32",
-      "name": "fire_lo"
-    },
-    {
-      "offset": 12,
-      "size": 4,
-      "type": "u32",
-      "name": "unk_c"
-    },
-    {
-      "offset": 16,
-      "size": 4,
-      "type": "u32",
-      "name": "prev"
-    },
-    {
-      "offset": 20,
-      "size": 4,
-      "type": "u32",
-      "name": "next"
-    },
-    {
-      "offset": 24,
-      "size": 4,
-      "type": "u32",
-      "name": "period_hi"
-    },
-    {
-      "offset": 28,
-      "size": 4,
-      "type": "u32",
-      "name": "period_lo"
-    }
-  ],
   "note": "SDK structure; names describe what the code does with each field (src/runtime/os.rs).",
-  "size": 32
+  "size": 32,
+  "fields": [
+    {"offset":0,"size":4,"type":"u32","name":"handler"},
+    {"offset":4,"size":4,"type":"u32","name":"unk_4"},
+    {"offset":8,"size":4,"type":"u32","name":"fire_hi"},
+    {"offset":8,"size":4,"type":"u32","name":"unk_8"},
+    {"offset":12,"size":4,"type":"u32","name":"fire_lo"},
+    {"offset":12,"size":4,"type":"u32","name":"unk_c"},
+    {"offset":16,"size":4,"type":"u32","name":"prev"},
+    {"offset":20,"size":4,"type":"u32","name":"next"},
+    {"offset":24,"size":4,"type":"u32","name":"period_hi"},
+    {"offset":28,"size":4,"type":"u32","name":"period_lo"},
+    {"offset":32,"size":null,"type":"object","name":"start"},
+    {"offset":40,"size":4,"type":"i32","name":"user_data"}
+  ]
 }

@@ -12,7 +12,7 @@
     {"offset":16,"size":4,"type":"f32","name":"unk_10"},
     {"offset":20,"size":4,"type":"f32","name":"unk_14"},
     {"offset":24,"size":4,"type":"f32","name":"unk_18"},
-    {"offset":28,"size":4,"type":"u32","name":"unk_1c"},
+    {"offset":28,"size":4,"type":"u32","name":"seq_data"},
     {"offset":32,"size":4,"type":"u32","name":"unk_20"},
     {"offset":36,"size":1,"type":"u8","name":"unk_24"},
     {"offset":37,"size":1,"type":"u8","name":"unk_25"},
@@ -71,7 +71,7 @@
     {"offset":154,"size":1,"type":"u8","name":"unk_9a"},
     {"offset":156,"size":4,"type":"f32","name":"unk_9c"},
     {"offset":160,"size":4,"type":"f32","name":"unk_a0"},
-    {"offset":196,"size":4,"type":"u32","name":"unk_c4"},
-    {"offset":200,"size":4,"type":"u32","name":"unk_c8"}
+    {"offset":196,"size":4,"type":"u32","name":"seq_player"},
+    {"offset":200,"size":4,"type":"u32","name":"channel_list"}
   ]
 }

@@ -1,0 +1,15 @@
+{
+  "name": "Nw4rSndDetailWaveFileAdpcmParam",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":32,"size":2,"type":"u16","name":"unk_20"},
+    {"offset":34,"size":2,"type":"u16","name":"unk_22"},
+    {"offset":36,"size":2,"type":"u16","name":"unk_24"},
+    {"offset":38,"size":2,"type":"u16","name":"unk_26"},
+    {"offset":40,"size":2,"type":"u16","name":"unk_28"},
+    {"offset":42,"size":2,"type":"u16","name":"unk_2a"},
+    {"offset":44,"size":2,"type":"u16","name":"unk_2c"}
+  ]
+}
