@@ -8,6 +8,7 @@
 use crate::game::bases::*;
 use crate::game::layouts::{DActor, DBaseActor};
 use crate::game::layouts::{DaCannonPipe};
+use crate::game::layouts::{DaCannonPipeOther};
 
 
 // ---------------------------------------------------------------------------
@@ -485,7 +486,7 @@ pub unsafe fn fn_806692b0(actor: usize, other: usize) -> u32 {
     }
 
     let mut half_width = platform::read_f32(crate::platform::rel(0x807C_8E14));
-    if platform::read_i32(other + 0x1090) == 3 {
+    if DaCannonPipeOther::at(other).unk_1090() == 3 {
         half_width = platform::read_f32(crate::platform::rel(0x807C_8E10));
     }
     let margin = platform::read_f32(crate::platform::rel(0x807C_8E18));
