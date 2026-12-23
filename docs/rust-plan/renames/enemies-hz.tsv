@@ -91,3 +91,21 @@
 0x80AFC810	daEnSanbo_c::create	slot +0x8 of the vtable at 0x80B65084
 0x80AFC930	daEnSanbo_c::draw	slot +0x2C of the vtable at 0x80B65084
 0x80AFC960	daEnSanbo_c::preDraw	slot +0x30 of the vtable at 0x80B65084
+0x80AA4DB0	daEnKeronpa_c::initializeState_Move	state table record next to the StateID name
+0x80AA4F00	daEnKeronpa_c::executeState_Move	state table record next to the StateID name
+0x80AA5060	daEnKeronpa_c::initializeState_AttackSt	state table record next to the StateID name
+0x80AA50E0	daEnKeronpa_c::executeState_AttackSt	state table record next to the StateID name
+0x80AA5150	daEnKeronpa_c::initializeState_AttackMd	state table record next to the StateID name
+0x80AA51D0	daEnKeronpa_c::executeState_AttackMd	state table record next to the StateID name
+0x80AA5270	daEnKeronpa_c::initializeState_AttackMdBoyon	state table record next to the StateID name
+0x80AA52C0	daEnKeronpa_c::executeState_AttackMdBoyon	state table record next to the StateID name
+0x80AA5390	daEnKeronpa_c::executeState_Attack	state table record next to the StateID name
+0x80AA54E0	daEnKeronpa_c::executeState_Explode	state table record next to the StateID name
+0x80AA3310	daEnKeronpa_c::postDraw	slot +0x34 of the vtable at 0x80B532EC
+0x80AA4300	daEnKeronpa_c::execute	slot +0x20 of the vtable at 0x80B533C0
+0x80AA44A0	daEnKeronpa_c::draw	slot +0x2C of the vtable at 0x80B533C0
+0x80AA5ED0	daEnKeronpa_c::create	slot +0x8 of the vtable at 0x80B538F8
+0x80AA5F30	daEnKeronpa_c::create	slot +0x8 of the vtable at 0x80B538C4
+0x80AA6180	daEnKeronpa_c::postDelete	slot +0x1C of the vtable at 0x80B538C4
+0x80AA6240	daEnKeronpa_c::draw	slot +0x2C of the vtable at 0x80B538C4
+0x80AA6270	daEnKeronpa_c::preDraw	slot +0x30 of the vtable at 0x80B538C4
