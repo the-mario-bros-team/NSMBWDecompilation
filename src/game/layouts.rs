@@ -13221,29 +13221,29 @@ impl DaObjMorton {
     /// The view of the object at `addr`.
     #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
     #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
-    pub const OFFSET_UNK_524: usize = 0x524;
-    #[inline] pub fn unk_524_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_524 as u32 }
-    pub const OFFSET_UNK_540: usize = 0x540;
-    #[inline] pub unsafe fn unk_540(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_540) }
-    #[inline] pub unsafe fn set_unk_540(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_540, v) }
-    pub const OFFSET_UNK_544: usize = 0x544;
-    #[inline] pub fn unk_544_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_544 as u32 }
-    pub const OFFSET_UNK_550: usize = 0x550;
-    #[inline] pub fn unk_550_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_550 as u32 }
+    pub const OFFSET_ALLOCATOR_524: usize = 0x524;
+    #[inline] pub fn allocator_524_addr(&self) -> u32 { self.addr + Self::OFFSET_ALLOCATOR_524 as u32 }
+    pub const OFFSET_RES_FILE: usize = 0x540;
+    #[inline] pub unsafe fn res_file(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_RES_FILE) }
+    #[inline] pub unsafe fn set_res_file(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_RES_FILE, v) }
+    pub const OFFSET_MODEL: usize = 0x544;
+    #[inline] pub fn model_addr(&self) -> u32 { self.addr + Self::OFFSET_MODEL as u32 }
+    pub const OFFSET_BG_COLLISION: usize = 0x550;
+    #[inline] pub fn bg_collision_addr(&self) -> u32 { self.addr + Self::OFFSET_BG_COLLISION as u32 }
     pub const OFFSET_UNK_634: usize = 0x634;
     #[inline] pub unsafe fn unk_634(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_634) }
     #[inline] pub unsafe fn set_unk_634(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_634, v) }
-    pub const OFFSET_UNK_638: usize = 0x638;
-    #[inline] pub unsafe fn unk_638(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_638) }
-    #[inline] pub unsafe fn set_unk_638(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_638, v) }
+    pub const OFFSET_TEX_SRT_ANIM: usize = 0x638;
+    #[inline] pub unsafe fn tex_srt_anim(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_TEX_SRT_ANIM) }
+    #[inline] pub unsafe fn set_tex_srt_anim(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_TEX_SRT_ANIM, v) }
     pub const OFFSET_UNK_63C: usize = 0x63c;
     #[inline] pub unsafe fn unk_63c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_63C) }
     #[inline] pub unsafe fn set_unk_63c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_63C, v) }
     pub const OFFSET_UNK_640: usize = 0x640;
     #[inline] pub unsafe fn unk_640(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_640) }
     #[inline] pub unsafe fn set_unk_640(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_640, v) }
-    pub const OFFSET_UNK_644: usize = 0x644;
-    #[inline] pub fn unk_644_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_644 as u32 }
+    pub const OFFSET_ALLOCATOR_644: usize = 0x644;
+    #[inline] pub fn allocator_644_addr(&self) -> u32 { self.addr + Self::OFFSET_ALLOCATOR_644 as u32 }
     pub const OFFSET_UNK_660: usize = 0x660;
     #[inline] pub unsafe fn unk_660(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_660) }
     #[inline] pub unsafe fn set_unk_660(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_660, v) }
@@ -13280,9 +13280,9 @@ impl DaObjMorton {
     pub const OFFSET_UNK_698: usize = 0x698;
     #[inline] pub unsafe fn unk_698(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_698) }
     #[inline] pub unsafe fn set_unk_698(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_698, v) }
-    pub const OFFSET_UNK_69C: usize = 0x69c;
-    #[inline] pub unsafe fn unk_69c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_69C) }
-    #[inline] pub unsafe fn set_unk_69c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_69C, v) }
+    pub const OFFSET_EFFECT: usize = 0x69c;
+    #[inline] pub unsafe fn effect(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_EFFECT) }
+    #[inline] pub unsafe fn set_effect(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_EFFECT, v) }
     pub const OFFSET_UNK_7B0: usize = 0x7b0;
     #[inline] pub unsafe fn unk_7b0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_7B0) }
     #[inline] pub unsafe fn set_unk_7b0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_7B0, v) }
@@ -23796,15 +23796,15 @@ mod tests {
     #[test]
     fn da_obj_morton_c_layout() {
         assert_eq!(DaObjMorton::SIZE, 0x7c8);
-        assert_eq!(DaObjMorton::OFFSET_UNK_524, 0x524);
-        assert_eq!(DaObjMorton::OFFSET_UNK_540, 0x540);
-        assert_eq!(DaObjMorton::OFFSET_UNK_544, 0x544);
-        assert_eq!(DaObjMorton::OFFSET_UNK_550, 0x550);
+        assert_eq!(DaObjMorton::OFFSET_ALLOCATOR_524, 0x524);
+        assert_eq!(DaObjMorton::OFFSET_RES_FILE, 0x540);
+        assert_eq!(DaObjMorton::OFFSET_MODEL, 0x544);
+        assert_eq!(DaObjMorton::OFFSET_BG_COLLISION, 0x550);
         assert_eq!(DaObjMorton::OFFSET_UNK_634, 0x634);
-        assert_eq!(DaObjMorton::OFFSET_UNK_638, 0x638);
+        assert_eq!(DaObjMorton::OFFSET_TEX_SRT_ANIM, 0x638);
         assert_eq!(DaObjMorton::OFFSET_UNK_63C, 0x63c);
         assert_eq!(DaObjMorton::OFFSET_UNK_640, 0x640);
-        assert_eq!(DaObjMorton::OFFSET_UNK_644, 0x644);
+        assert_eq!(DaObjMorton::OFFSET_ALLOCATOR_644, 0x644);
         assert_eq!(DaObjMorton::OFFSET_UNK_660, 0x660);
         assert_eq!(DaObjMorton::OFFSET_UNK_664, 0x664);
         assert_eq!(DaObjMorton::OFFSET_UNK_668, 0x668);
@@ -23817,7 +23817,7 @@ mod tests {
         assert_eq!(DaObjMorton::OFFSET_UNK_690, 0x690);
         assert_eq!(DaObjMorton::OFFSET_UNK_694, 0x694);
         assert_eq!(DaObjMorton::OFFSET_UNK_698, 0x698);
-        assert_eq!(DaObjMorton::OFFSET_UNK_69C, 0x69c);
+        assert_eq!(DaObjMorton::OFFSET_EFFECT, 0x69c);
         assert_eq!(DaObjMorton::OFFSET_UNK_7B0, 0x7b0);
         assert_eq!(DaObjMorton::OFFSET_UNK_7B4, 0x7b4);
         assert_eq!(DaObjMorton::OFFSET_UNK_7B8, 0x7b8);
