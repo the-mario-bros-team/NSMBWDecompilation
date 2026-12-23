@@ -26298,8 +26298,22 @@ impl DaSpana {
     /// The view of the object at `addr`.
     #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
     #[inline] pub fn as_d_actor(&self) -> DActor { DActor { addr: self.addr } }
+    pub const OFFSET_UNK_4: usize = 0x4;
+    #[inline] pub unsafe fn unk_4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_4) }
+    #[inline] pub unsafe fn set_unk_4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_4, v) }
     pub const OFFSET_UNK_394: usize = 0x394;
     #[inline] pub fn unk_394_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_394 as u32 }
+    pub const OFFSET_UNK_3D0: usize = 0x3d0;
+    #[inline] pub fn unk_3d0_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_3D0 as u32 }
+    pub const OFFSET_UNK_3EC: usize = 0x3ec;
+    #[inline] pub unsafe fn unk_3ec(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3EC) }
+    #[inline] pub unsafe fn set_unk_3ec(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3EC, v) }
+    pub const OFFSET_UNK_3F4: usize = 0x3f4;
+    #[inline] pub unsafe fn unk_3f4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3F4) }
+    #[inline] pub unsafe fn set_unk_3f4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3F4, v) }
+    pub const OFFSET_UNK_400: usize = 0x400;
+    #[inline] pub unsafe fn unk_400(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_400) }
+    #[inline] pub unsafe fn set_unk_400(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_400, v) }
     pub const OFFSET_UNK_404: usize = 0x404;
     #[inline] pub fn unk_404_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_404 as u32 }
     pub const OFFSET_UNK_410: usize = 0x410;
@@ -124661,7 +124675,12 @@ mod tests {
 
     #[test]
     fn da_spana_c_layout() {
+        assert_eq!(DaSpana::OFFSET_UNK_4, 0x4);
         assert_eq!(DaSpana::OFFSET_UNK_394, 0x394);
+        assert_eq!(DaSpana::OFFSET_UNK_3D0, 0x3d0);
+        assert_eq!(DaSpana::OFFSET_UNK_3EC, 0x3ec);
+        assert_eq!(DaSpana::OFFSET_UNK_3F4, 0x3f4);
+        assert_eq!(DaSpana::OFFSET_UNK_400, 0x400);
         assert_eq!(DaSpana::OFFSET_UNK_404, 0x404);
         assert_eq!(DaSpana::OFFSET_UNK_410, 0x410);
         assert_eq!(DaSpana::OFFSET_UNK_414, 0x414);
