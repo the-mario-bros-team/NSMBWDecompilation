@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DCollectionCoin};
 
 
 /// Constructs a `dCharacterChangeSelectContents_c` screen in place.
@@ -47,38 +48,38 @@ pub unsafe fn fn_806068e0(actor: usize) -> usize {
     // unknown: 0x80006AA0 initialises a small helper/array object.
     abi_call1!(0x8000_6AA0, actor + 0x278);
     abi_call1!(0x8000_6AA0, actor + 0x34C);
-    platform::write_u32(actor + 0x420, crate::platform::rel(0x807D_2470));
-    platform::write_u32(actor + 0x424, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + 0x428, crate::platform::rel(0x807D_24A0));
-    platform::write_u32(actor + 0x42C, crate::platform::rel(0x807D_24B8));
-    platform::write_u32(actor + 0x430, actor as u32);
-    platform::write_u32(actor + 0x434, 0);
+    DCollectionCoin::at(actor).set_unk_420(crate::platform::rel(0x807D_2470));
+    DCollectionCoin::at(actor).set_unk_424(crate::platform::rel(0x807D_1018));
+    DCollectionCoin::at(actor).set_unk_428(crate::platform::rel(0x807D_24A0));
+    DCollectionCoin::at(actor).set_unk_42c(crate::platform::rel(0x807D_24B8));
+    DCollectionCoin::at(actor).set_unk_430(actor as u32);
+    DCollectionCoin::at(actor).set_unk_434(0);
     // unknown: 0x8015FC90 builds the NW4R interface wrapper.
     abi_call4!(
         0x8015_FC90,
         actor + 0x438,
-        actor + 0x424,
-        actor + 0x428,
+        actor + DCollectionCoin::OFFSET_UNK_424,
+        actor + DCollectionCoin::OFFSET_UNK_428,
         crate::platform::rel(0x8082_3030u32)
     );
-    platform::write_u8(actor + 0xB4C, 0);
-    platform::write_u32(actor + 0x420, crate::platform::rel(0x807D_2440));
-    platform::write_u8(actor + 0xB4F, 0);
-    platform::write_u8(actor + 0xB50, 0);
+    DCollectionCoin::at(actor).set_unk_b4c(0);
+    DCollectionCoin::at(actor).set_unk_420(crate::platform::rel(0x807D_2440));
+    DCollectionCoin::at(actor).set_unk_b4f(0);
+    DCollectionCoin::at(actor).set_unk_b50(0);
     crate::game::layouts::DBaseActor::at(actor as usize).set_actor_link_next(0);
     crate::game::layouts::DBaseActor::at(actor as usize).set_actor_link_owner(0);
-    platform::write_u32(actor + 0x7C, 0);
-    platform::write_u32(actor + 0x80, 0);
-    platform::write_u32(actor + 0x84, 0);
-    platform::write_u32(actor + 0x88, 0);
-    platform::write_u32(actor + 0x8C, 0);
-    platform::write_u32(actor + 0x90, 0);
-    platform::write_u32(actor + 0x94, 0);
-    platform::write_u32(actor + 0x98, 0);
-    platform::write_u32(actor + 0x9C, 0);
-    platform::write_u32(actor + 0xA0, 0);
-    platform::write_u32(actor + 0xA4, 0);
-    platform::write_u32(actor + 0xA8, 0);
+    DCollectionCoin::at(actor).set_unk_7c(0);
+    DCollectionCoin::at(actor).set_unk_80(0);
+    DCollectionCoin::at(actor).set_unk_84(0);
+    DCollectionCoin::at(actor).set_unk_88(0);
+    DCollectionCoin::at(actor).set_unk_8c(0);
+    DCollectionCoin::at(actor).set_unk_90(0);
+    DCollectionCoin::at(actor).set_unk_94(0);
+    DCollectionCoin::at(actor).set_unk_98(0);
+    DCollectionCoin::at(actor).set_unk_9c(0);
+    DCollectionCoin::at(actor).set_unk_a0(0);
+    DCollectionCoin::at(actor).set_unk_a4(0);
+    DCollectionCoin::at(actor).set_unk_a8(0);
     crate::game::layouts::DBaseActor::at(actor as usize).pos().set_x(f32::from_bits(0));
     crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(f32::from_bits(0));
     crate::game::layouts::DBaseActor::at(actor as usize).pos().set_z(f32::from_bits(0));
