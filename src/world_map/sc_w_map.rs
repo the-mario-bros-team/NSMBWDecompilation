@@ -1,7 +1,11 @@
-//! `dScWMap_c`: 26 functions.
+//! `dScWMap_c`: the world-map scene, 26 functions.
 //!
-//! Moved from `src/game/bases.rs`, `src/game/worldmap.rs`, `src/ui/hud.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! Start at [`fn_807b9e40`] (its first function). The fields are typed by the
+//! [`DScWMap`] view of guest memory (`layouts/worldmap/dScWMap_c.json`); engine
+//! calls are named in [`super::engine`].
+//!
+//! Moved here by the file layout pass (docs/LAYOUT.md); helpers shared with the
+//! old files are `use`d below.
 
 #![allow(unused_imports)]
 
@@ -10,6 +14,33 @@ pub use from_bases::*;
 /// The functions that came from `src/game/bases.rs`.
 mod from_bases {
     use crate::game::bases::*;
+use crate::world_map::engine::*;
+use crate::game::layouts::{DScWMap, DScene};
+
+/// `"W%X/pointW%X.csv"`
+const STR_WN_POINTWN_CSV: usize = 0x8082_0B90;
+/// `"RouteInfo"`
+const STR_ROUTEINFO: usize = 0x8082_0BA4;
+/// `"W%X/pointW%Xa.csv"`
+const STR_WN_POINTWN_A_CSV: usize = 0x8082_0BB0;
+/// `"Env_world"`
+const STR_ENV_WORLD: usize = 0x8082_0B18;
+/// `"light/Layout3D.blight"`
+const STR_LIGHT_LAYOUT3D_BLIGHT: usize = 0x8082_0B24;
+/// `"light/Layout3D.blmap"`
+const STR_LIGHT_LAYOUT3D_BLMAP: usize = 0x8082_0B3C;
+/// `"fog/Layout3D.bfog"`
+const STR_FOG_LAYOUT3D_BFOG: usize = 0x8082_0B54;
+/// `"light/W%X.blight"`
+const STR_LIGHT_WN_BLIGHT: usize = 0x8082_0AF0;
+/// `"light/W%X.blmap"`
+const STR_LIGHT_WN_BLMAP: usize = 0x8082_0B08;
+/// `"scene/scene.brres"`
+const STR_SCENE_SCENE_BRRES: usize = 0x8082_0B68;
+/// `"MainSelect"`
+const STR_MAINSELECT: usize = 0x8082_0B7C;
+/// `"Stage"`
+const STR_STAGE: usize = 0x8082_0B88;
 
 
 /// Constructs the world-map manager in place and publishes it globally.
@@ -40,15 +71,17 @@ mod from_bases {
 /// `src/game/profile.rs` for the same alias) and `0x8042A234` as a pointer
 /// word (`// inferred:` from the value stored).
 pub unsafe fn fn_807b9e40(manager: usize) -> usize {
+    let scene = DScWMap::at(manager);
+    let scene_base = DScene::at(manager);
     // observed: Ghidra drops the `this` argument of the base constructor.
-    abi_call1!(0x800E_19B0, manager);
-    platform::write_u32(manager + 0x60, crate::platform::rel(0x8082_0BC8));
+    abi_call1!(D_SCENE_CT, manager);
+    platform::write_u32(manager + DScWMap::OFFSET_VPTR, crate::platform::rel(0x8082_0BC8));
     // unknown: 0x8015F600 builds the 13-entry array starting at `+0x74`.
-    abi_call3!(0x8015_F600, manager + 0x74, crate::platform::rel(0x8082_0ABCu32), 0xD);
+    abi_call3!(FUNCTION_CHAIN_SETUP, manager + 0x74, crate::platform::rel(0x8082_0ABCu32), 0xD);
     // unknown: the export prints overlapping `_DAT_` aliases without a width.
     platform::write_u32(0x8042_A254, 0);
     platform::write_u32(0x8042_A234, manager as u32);
-    platform::write_u32(manager + 0x70, (manager + 0x74) as u32);
+    scene_base.set_unk_70((manager + 0x74) as u32);
     manager
 }
 
@@ -77,9 +110,9 @@ pub unsafe fn fn_807b9e40(manager: usize) -> usize {
 /// `// inferred:` from the two-pass shape.
 pub unsafe fn fn_807ba5d0(screen: usize) {
     let resource = platform::read_u32(0x8042_AE10);
-    abi_call6!(0x8000_7610, resource, 0x24, 8, 2, 0, 0);
+    abi_call6!(D3D_CREATE_LIGHT_MGR, resource, 0x24, 8, 2, 0, 0);
     abi_call2!(crate::platform::rel(0x807B_A660), screen, 0);
-    abi_call6!(0x8000_7610, resource, 0x24, 8, 2, 1, 1);
+    abi_call6!(D3D_CREATE_LIGHT_MGR, resource, 0x24, 8, 2, 1, 1);
     abi_call2!(crate::platform::rel(0x807B_A660), screen, 1);
 }
 
@@ -189,7 +222,7 @@ pub unsafe fn fn_807ba850() -> u8 {
 /// `0x803741F0` flag rows and writes the kind-3 count at `0x80374880`.
 ///
 /// # Safety
-/// `0x8042A038` must hold a live archive table, and `0x803741F0`/`0x80374880`/
+/// `G_RES_MNG` must hold a live archive table, and `0x803741F0`/`0x80374880`/
 /// `0x803748A8` (both `main.dol` BSS) must be writable.
 ///
 /// # Confidence
@@ -197,38 +230,38 @@ pub unsafe fn fn_807ba850() -> u8 {
 /// medium because four callees are address-only (`0x800F9970`, `0x801026D0`,
 /// `0x80102730` and `0x807BAE90`), all four decoded in the spec.
 pub unsafe fn fn_807bac40(owner: usize, world: u32) {
-    let archive = platform::read_u32(0x8042_A038);
+    let archive = platform::read_u32(G_RES_MNG);
     let mut name = crate::platform::GuestLocal::new( [0u8; 32]);
     let mut size = crate::platform::GuestLocal::<u32>::new( 0u32);
 
     abi_call5!(
-        0x802E_16E8,
+        SNPRINTF,
         name.as_mut_ptr() as u32,
         0x20,
-        crate::platform::rel(0x8082_0B90u32),
+        crate::platform::rel(STR_WN_POINTWN_CSV),
         world + 1,
         world + 1
     );
     let mut data = abi_call4!(
-        0x800D_F440,
+        D_RES_GET_RES_SILENTLY,
         archive + 4,
-        crate::platform::rel(0x8082_0BA4u32),
+        crate::platform::rel(STR_ROUTEINFO),
         name.as_mut_ptr() as u32,
         (size.as_mut_ptr() as *mut u32) as u32
     );
     if data == 0 {
         abi_call5!(
-            0x802E_16E8,
+            SNPRINTF,
             name.as_mut_ptr() as u32,
             0x20,
-            crate::platform::rel(0x8082_0BB0u32),
+            crate::platform::rel(STR_WN_POINTWN_A_CSV),
             world + 1,
             world + 1
         );
         data = abi_call4!(
-            0x800D_F1E0,
+            D_RES_GET_RES_800DF1E0,
             archive + 4,
-            crate::platform::rel(0x8082_0BA4u32),
+            crate::platform::rel(STR_ROUTEINFO),
             name.as_mut_ptr() as u32,
             (size.as_mut_ptr() as *mut u32) as u32
         );
@@ -268,7 +301,7 @@ pub unsafe fn fn_807bac40(owner: usize, world: u32) {
             token[4] = 0;
 
             // 3. classification.
-            if abi_call1!(0x800F_9970, token.as_ptr() as u32) == 3 {
+            if abi_call1!(D_WM_LIB_GET_POINT_TYPE_FROM_POINT_NAME, token.as_ptr() as u32) == 3 {
                 hits += 1;
             }
             if token[0] == b'W' && token[2] == b'W' {
@@ -301,18 +334,18 @@ pub unsafe fn fn_807bac40(owner: usize, world: u32) {
             break;
         }
         abi_call5!(
-            0x802E_16E8,
+            SNPRINTF,
             name.as_mut_ptr() as u32,
             0x20,
-            crate::platform::rel(0x8082_0BB0u32),
+            crate::platform::rel(STR_WN_POINTWN_A_CSV),
             world + 1,
             world + 1
         );
         name[10] = name[10].wrapping_add(letter);
         data = abi_call4!(
-            0x800D_F1E0,
+            D_RES_GET_RES_800DF1E0,
             archive + 4,
-            crate::platform::rel(0x8082_0BA4u32),
+            crate::platform::rel(STR_ROUTEINFO),
             name.as_mut_ptr() as u32,
             (size.as_mut_ptr() as *mut u32) as u32
         );
@@ -372,9 +405,9 @@ pub unsafe fn fn_807ba740(_this: usize, value: u32) -> u32 {
 /// high - the three recomputed globals, the `-1` literal and the byte load into
 /// `r4` are literal.
 pub unsafe fn fn_807baf10() {
-    let handle = abi_call2!(0x800E_0380, platform::read_u32(0x8042_A040), 0xFFFF_FFFF);
+    let handle = abi_call2!(D_SAVE_MNG_GET_SAVE_GAME, platform::read_u32(0x8042_A040), 0xFFFF_FFFF);
     let value = abi_call2!(
-        0x800C_E190,
+        D_MJ2D_GAME_GET_TOTAL_WORLD_COLLECT_COIN,
         handle,
         platform::read_u8(0x8042_A24D) as u32
     );
@@ -426,7 +459,7 @@ pub unsafe fn fn_807b9f40(this: usize) -> u32 {
         0x8042_9F80,
         platform::read_u32(0x8042_9F80) & 0x7FFF_FFFF,
     );
-    abi_call1!(0x800B_0DB0, (request >> 8) & 0xF);
+    abi_call1!(D_FADER_SET_FADER, (request >> 8) & 0xF);
 
     let scene = platform::read_u32(0x8042_9F7C) as usize;
     if platform::read_u8(0x8042_A24D) != platform::read_u8(0x8042_9045) {
@@ -459,15 +492,15 @@ pub unsafe fn fn_807b9f40(this: usize) -> u32 {
 
     for slot in 0..4usize {
         let table = platform::read_u32(0x8042_A028) as usize;
-        abi_call1!(0x800D_C990, platform::read_u32(table + slot * 4 + 4));
+        abi_call1!(D_CONNECT_ON_RUMBLE_ENABLE, platform::read_u32(table + slot * 4 + 4));
     }
 
     platform::write_u8(scene + 0xAFC, 0);
     platform::write_u8(0x8042_A259, call0_ret(0x800F_BDE0) as u8);
     crate::platform::in_frame(crate::platform::rel(0x807B_A5D0u32), || fn_807ba5d0(this));
-    abi_call1!(0x800E_4830, 1);
+    abi_call1!(D_SYS_SET_FRAME_RATE, 1);
     let mut scratch = crate::platform::GuestLocal::<u32>::new( 0u32);
-    abi_call1!(0x800E_4850, (scratch.as_mut_ptr() as *mut u32) as u32);
+    abi_call1!(D_SYS_SET_CLEAR_COLOR, (scratch.as_mut_ptr() as *mut u32) as u32);
     platform::call0(0x8010_2F10);
     platform::call0(0x8010_3E40);
     abi_call1!(0x8019_C9F0, platform::read_u32(0x8042_A4A8));
@@ -621,15 +654,15 @@ pub unsafe fn fn_807ba860(this: usize) {
 /// `0x807AC270`/`0x807AC260`/`0x807AC280` are exactly that four-instruction
 /// dispatcher, so the slot is called directly to keep the forwarded `r4`.
 pub unsafe fn fn_807ba510(_unused: u32, index: u32) {
-    let archive = platform::read_u32(0x8042_A038) as usize;
-    let world = abi_call1!(0x8016_4B70, index) as usize;
-    let light = abi_call3!(0x800D_F180, archive + 4, crate::platform::rel(0x8082_0B18u32), crate::platform::rel(0x8082_0B24u32));
+    let archive = platform::read_u32(G_RES_MNG) as usize;
+    let world = abi_call1!(M3D_GET_LIGHT_MGR, index) as usize;
+    let light = abi_call3!(D_RES_GET_RES, archive + 4, crate::platform::rel(STR_ENV_WORLD), crate::platform::rel(STR_LIGHT_LAYOUT3D_BLIGHT));
     vmethod1(world, 0x08, light);
     let map = platform::read_u32(world + 0x14) as usize;
-    let lightmap = abi_call3!(0x800D_F180, archive + 4, crate::platform::rel(0x8082_0B18u32), crate::platform::rel(0x8082_0B3Cu32));
+    let lightmap = abi_call3!(D_RES_GET_RES, archive + 4, crate::platform::rel(STR_ENV_WORLD), crate::platform::rel(STR_LIGHT_LAYOUT3D_BLMAP));
     vmethod1(map, 0x08, lightmap);
     let fog = abi_call1!(0x8016_4B80, index) as usize;
-    let fog_res = abi_call3!(0x800D_F180, archive + 4, crate::platform::rel(0x8082_0B18u32), crate::platform::rel(0x8082_0B54u32));
+    let fog_res = abi_call3!(D_RES_GET_RES, archive + 4, crate::platform::rel(STR_ENV_WORLD), crate::platform::rel(STR_FOG_LAYOUT3D_BFOG));
     vmethod1(fog, 0x08, fog_res);
 }
 
@@ -671,7 +704,7 @@ pub unsafe fn fn_807ba750() {
     // unknown: 0x80253E60 fills two float outputs from the frame; the four
     // middle arguments are literal nulls at the call site.
     platform::call7(
-        0x8025_3E60,
+        CAMERA_GET_VIEWPORT,
         frame.as_mut_ptr() as u32,
         0,
         0,
@@ -749,7 +782,7 @@ pub unsafe fn fn_807ba920(this: usize) {
 
     for world in 0..10u32 {
         for character in 0..0x2Au32 {
-            abi_call3!(0x8010_2750, world, character, 1);
+            abi_call3!(D_SC_W_MAP_IS_COURSE_TYPE, world, character, 1);
         }
     }
 
@@ -814,7 +847,7 @@ pub unsafe fn fn_807bab20(_this: usize, world: u32, character: u32) -> u32 {
     if abi_call1!(0x800F_9930, character) == 0 {
         return 0;
     }
-    if abi_call3!(0x8010_2750, world, character, 2) == 0 {
+    if abi_call3!(D_SC_W_MAP_IS_COURSE_TYPE, world, character, 2) == 0 {
         return 0;
     }
 
@@ -858,7 +891,7 @@ pub unsafe fn fn_807bab20(_this: usize, world: u32, character: u32) -> u32 {
 /// While the world byte `0x8042A24D` is below `9`, the two BRRES names are
 /// formatted into stack buffers with `light/W%X.blight` and `light/W%X.blmap`
 /// and the index `world + 1`. The world object is resolved with `0x80164B70`,
-/// the `Env_world` member with `0x800DF180([0x8042A038] + 4, "Env_world", path)`
+/// the `Env_world` member with `0x800DF180([G_RES_MNG] + 4, "Env_world", path)`
 /// and handed to slot `+0x08` of the world; the lightmap goes to slot `+0x08`
 /// of the world's `+0x14` child.
 ///
@@ -894,34 +927,34 @@ pub unsafe fn fn_807bab20(_this: usize, world: u32, character: u32) -> u32 {
 /// forward `r4` untouched (see [`fn_807ba510`]), so the slot is called through
 /// [`vmethod1`] to keep the resource argument.
 pub unsafe fn fn_807ba440(_unused: u32, index: u32) {
-    let archive = platform::read_u32(0x8042_A038) as usize;
+    let archive = platform::read_u32(G_RES_MNG) as usize;
     let mut blight = crate::platform::GuestLocal::new( [0u8; 0x40]);
     let mut blmap = crate::platform::GuestLocal::new( [0u8; 0x40]);
     if platform::read_u8(0x8042_A24D) < 9 {
         abi_call3!(
             0x802E_17DC,
             blight.as_mut_ptr() as u32,
-            crate::platform::rel(0x8082_0AF0u32),
+            crate::platform::rel(STR_LIGHT_WN_BLIGHT),
             platform::read_u8(0x8042_A24D) as u32 + 1
         );
         abi_call3!(
             0x802E_17DC,
             blmap.as_mut_ptr() as u32,
-            crate::platform::rel(0x8082_0B08u32),
+            crate::platform::rel(STR_LIGHT_WN_BLMAP),
             platform::read_u8(0x8042_A24D) as u32 + 1
         );
     }
 
-    let world = abi_call1!(0x8016_4B70, index) as usize;
+    let world = abi_call1!(M3D_GET_LIGHT_MGR, index) as usize;
     let light = abi_call3!(
-        0x800D_F180,
+        D_RES_GET_RES,
         archive + 4,
-        crate::platform::rel(0x8082_0B18u32),
+        crate::platform::rel(STR_ENV_WORLD),
         blight.as_ptr() as u32
     );
     vmethod1(world, 0x08, light);
     let map = platform::read_u32(world + 0x14) as usize;
-    let lightmap = abi_call3!(0x800D_F180, archive + 4, crate::platform::rel(0x8082_0B18u32), blmap.as_ptr() as u32);
+    let lightmap = abi_call3!(D_RES_GET_RES, archive + 4, crate::platform::rel(STR_ENV_WORLD), blmap.as_ptr() as u32);
     vmethod1(map, 0x08, lightmap);
 }
 
@@ -969,15 +1002,15 @@ pub unsafe fn fn_807ba440(_unused: u32, index: u32) {
 /// misreading the save helper, which is why the dispatch key is recovered from
 /// `r28`.
 pub unsafe fn fn_807ba660(_unused: u32, index: u32) {
-    let archive = platform::read_u32(0x8042_A038) as usize;
-    let world = abi_call1!(0x8016_4B70, index) as usize;
+    let archive = platform::read_u32(G_RES_MNG) as usize;
+    let world = abi_call1!(M3D_GET_LIGHT_MGR, index) as usize;
     let mut resource = crate::platform::GuestLocal::new( [abi_call3!(
-        0x800D_F180,
+        D_RES_GET_RES,
         archive + 4,
-        crate::platform::rel(0x8082_0B18u32),
-        crate::platform::rel(0x8082_0B68u32)
+        crate::platform::rel(STR_ENV_WORLD),
+        crate::platform::rel(STR_SCENE_SCENE_BRRES)
     )]);
-    let handle = abi_call2!(0x8023_A2E0, resource.as_mut_ptr() as u32, crate::platform::rel(0x8082_0B7Cu32));
+    let handle = abi_call2!(0x8023_A2E0, resource.as_mut_ptr() as u32, crate::platform::rel(STR_MAINSELECT));
     let mut first = crate::platform::GuestLocal::new( handle);
     let mut second = crate::platform::GuestLocal::new( handle);
     abi_call2!(
@@ -986,7 +1019,7 @@ pub unsafe fn fn_807ba660(_unused: u32, index: u32) {
         (second.as_mut_ptr() as *mut u32) as u32
     );
     call_f32_u32x4(
-        0x802C_8840,
+        LIGHT_MANAGER_LOAD_SCN_LIGHT_INNER,
         platform::read_f32(crate::platform::rel(0x807D_0950)),
         world as u32,
         (first.as_ptr() as *const u32) as u32,
@@ -1007,8 +1040,8 @@ pub unsafe fn fn_807ba660(_unused: u32, index: u32) {
 /// character `0x800F9930(character)` exists, `0x80102750(world, character, 2)`
 /// succeeds and `0x800FD120(world, character, &row, &selection)` parses a pair.
 /// The pair is committed with `0x8008EC90(row, selection, 0x80373D7C)` and the
-/// holder is refreshed: mode `0` rebinds `[0x8042A038] + 4` through
-/// `0x800DF130`, any other mode rebuilds the `Stage` member of `[0x8042A038]`
+/// holder is refreshed: mode `0` rebinds `[G_RES_MNG] + 4` through
+/// `0x800DF130`, any other mode rebuilds the `Stage` member of `[G_RES_MNG]`
 /// through `0x800DF840`.
 ///
 /// # Original
@@ -1049,7 +1082,7 @@ pub unsafe fn fn_807baa30(_unused: u32, world: u32, character: u32, mode: u32) {
     if abi_call1!(0x800F_9930, character) == 0 {
         return;
     }
-    if abi_call3!(0x8010_2750, world, character, 2) == 0 {
+    if abi_call3!(D_SC_W_MAP_IS_COURSE_TYPE, world, character, 2) == 0 {
         return;
     }
 
@@ -1071,14 +1104,14 @@ pub unsafe fn fn_807baa30(_unused: u32, world: u32, character: u32, mode: u32) {
     if mode == 0 {
         abi_call2!(
             0x800D_F130,
-            platform::read_u32(0x8042_A038) + 4,
+            platform::read_u32(G_RES_MNG) + 4,
             0x8037_3D7C
         );
     } else {
         abi_call4!(
-            0x800D_F840,
-            platform::read_u32(0x8042_A038),
-            crate::platform::rel(0x8082_0B88u32),
+            D_RES_MNG_SET_RES,
+            platform::read_u32(G_RES_MNG),
+            crate::platform::rel(STR_STAGE),
             0x8037_3D7C,
             0
         );
@@ -1200,14 +1233,14 @@ pub unsafe fn fn_807baf50() {
             let mut index = 0usize;
             let elements = platform::read_i32(object + 0xC);
             while index < elements as usize {
-                let element = abi_call2!(0x800F_56B0, object, index) as usize;
-                if abi_call1!(0x800F_9970, element) == 3 {
-                    let element = abi_call2!(0x800F_56B0, object, index) as usize;
-                    let value = abi_call1!(0x800F_9530, element);
-                    if abi_call3!(0x800F_5770, object, 1, index) > 0 {
+                let element = abi_call2!(D_CSV_DATA_GET_POINT_NAME, object, index) as usize;
+                if abi_call1!(D_WM_LIB_GET_POINT_TYPE_FROM_POINT_NAME, element) == 3 {
+                    let element = abi_call2!(D_CSV_DATA_GET_POINT_NAME, object, index) as usize;
+                    let value = abi_call1!(D_WM_LIB_GET_COURSE_NO_FROM_POINT_NAME, element);
+                    if abi_call3!(D_CSV_DATA_GET_OPEN_ROUTE_NUM, object, 1, index) > 0 {
                         abi_call3!(0x8010_26D0, world, value, 0x10);
                     }
-                    if abi_call3!(0x800F_5770, object, 0, index) > 0 {
+                    if abi_call3!(D_CSV_DATA_GET_OPEN_ROUTE_NUM, object, 0, index) > 0 {
                         abi_call3!(0x8010_26D0, world, value, 0x20);
                     }
                 }
@@ -1258,17 +1291,17 @@ pub unsafe fn fn_807b90f0() {
         platform::read_u32(0x8042_A284) + 0x20C
     );
     abi_call1!(0x8016_4C10, 0);
-    abi_call1!(0x8016_4CD0, 0);
+    abi_call1!(M3D_CALC_WORLD, 0);
     abi_call1!(0x8016_4D60, 0);
-    abi_call1!(0x802D_2F80, 0);
+    abi_call1!(STATE_GX_GX_SET_ALPHA_UPDATE, 0);
     platform::call0(0x8016_4E30);
     platform::call0(0x8016_4E40);
-    abi_call1!(0x8016_4B90, 0);
+    abi_call1!(M3D_DRAW_DONE, 0);
     abi_call1!(crate::platform::rel(0x807B_A750), platform::read_u32(0x8042_A234));
     platform::call0(0x8016_3220);
     platform::call0(0x8000_67B0);
-    abi_call2!(0x8009_3F10, 0, 3);
-    abi_call2!(0x8009_3F10, 0, 2);
+    abi_call2!(EFFECT_MANAGER_DRAW, 0, 3);
+    abi_call2!(EFFECT_MANAGER_DRAW, 0, 2);
 
     let screen = platform::read_u32(0x8042_9F7C) as usize;
     if platform::read_u8(screen + 0x394) != 0 {
@@ -1278,12 +1311,12 @@ pub unsafe fn fn_807b90f0() {
         abi_call1!(0x8016_4B50, 1);
         platform::call0(0x8006_CAE0);
         abi_call1!(0x8016_4C10, 1);
-        abi_call1!(0x8016_4CD0, 1);
+        abi_call1!(M3D_CALC_WORLD, 1);
         abi_call1!(0x8016_4D60, 1);
         platform::call0(0x8016_4D50);
         platform::call0(0x8016_4E30);
         platform::call0(0x8016_4E40);
-        abi_call1!(0x8016_4B90, 1);
+        abi_call1!(M3D_DRAW_DONE, 1);
         platform::call0(0x801C_4EA0);
         platform::call0(0x8016_4E70);
         platform::call0(0x8016_4EC0);
@@ -1292,18 +1325,18 @@ pub unsafe fn fn_807b90f0() {
         abi_call1!(0x8016_4B50, 1);
         platform::call0(0x8006_CB40);
         abi_call1!(0x8016_4C10, 1);
-        abi_call1!(0x8016_4CD0, 1);
+        abi_call1!(M3D_CALC_WORLD, 1);
         abi_call1!(0x8016_4D60, 1);
         platform::call0(0x8016_4D50);
         platform::call0(0x8016_4E30);
         platform::call0(0x8016_4E40);
-        abi_call1!(0x8016_4B90, 1);
+        abi_call1!(M3D_DRAW_DONE, 1);
         if platform::read_u8(screen + 0xAFC) != 0 {
             for i in 0..4u32 {
-                abi_call2!(0x8009_3F10, 0, i + 0xB);
+                abi_call2!(EFFECT_MANAGER_DRAW, 0, i + 0xB);
             }
             for i in 0..4u32 {
-                abi_call2!(0x8009_3F10, 0, i + 7);
+                abi_call2!(EFFECT_MANAGER_DRAW, 0, i + 7);
             }
         }
         platform::call0(0x801C_4EA0);
