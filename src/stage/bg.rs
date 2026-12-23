@@ -4052,15 +4052,18 @@ pub unsafe fn fn_80079e80(scene: usize) {
                     1,
                 );
             }
-            let first = w109_read_s16(scene + 0x900f8);
-            let second = w109_read_s16(scene + 0x900fa);
-            let unit = read_f32(W109_F_ANGLE) as f64;
-            let cos_first = call1_f64(W109_CALL_80237C40, unit * first as i32 as f64);
-            let sin_second = call1_f64(W109_CALL_80237BD0, unit * second as i32 as f64);
+            // observed 0x8007A294..0x8007A338: `lha`/`sth` then `psq_l` through GQR3,
+            // which reads the halfword back unsigned; the scale is one `fmuls`.
+            let first = read_u16(scene + 0x900f8);
+            let second = read_u16(scene + 0x900fa);
+            let unit = read_f32(W109_F_ANGLE);
+            let radians = |angle: u16| (unit * angle as f32) as f64;
+            let cos_first = call1_f64(W109_CALL_80237C40, radians(first));
+            let sin_second = call1_f64(W109_CALL_80237BD0, radians(second));
             let step_x = (cos_first * sin_second) as f32;
-            let sin_first = call1_f64(W109_CALL_80237BD0, unit * first as i32 as f64) as f32;
-            let cos_first2 = call1_f64(W109_CALL_80237C40, unit * first as i32 as f64);
-            let cos_second = call1_f64(W109_CALL_80237C40, unit * second as i32 as f64);
+            let sin_first = call1_f64(W109_CALL_80237BD0, radians(first)) as f32;
+            let cos_first2 = call1_f64(W109_CALL_80237C40, radians(first));
+            let cos_second = call1_f64(W109_CALL_80237C40, radians(second));
             let step_z = (cos_first2 * cos_second) as f32;
             call4_f64_ptr(
                 W109_CALL_8015F140,
@@ -4177,9 +4180,11 @@ pub unsafe fn fn_80079e80(scene: usize) {
                 }
                 let scale = call1_f32(W109_CALL_80078EB0, read_u32(G_CAMERA_OWNER)) as f64;
                 let one = read_f32(W91_F_ONE_ALT) as f64;
-                let reciprocal = one / scale;
-                write_f32(scene + 0x9000c, reciprocal as f32);
-                let inv = one / reciprocal as f64;
+                // observed 0x8007A62C..0x8007A634: both divisions are `fdivs`, so the
+                // second one divides by the rounded value just stored.
+                let reciprocal = (one / scale) as f32;
+                write_f32(scene + 0x9000c, reciprocal);
+                let inv = (one / reciprocal as f64) as f32 as f64;
                 write_f32(
                     scene + 0x8fe78,
                     (read_f32(G_BG_COL_A) as f64 * inv) as f32,
