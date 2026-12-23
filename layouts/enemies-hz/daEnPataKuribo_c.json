@@ -1,0 +1,104 @@
+{
+  "name": "daEnPataKuribo_c",
+  "base": "dEn_c",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1316,
+      "size": 4,
+      "type": "dHeapAllocator_c:0x1C",
+      "name": "heap",
+      "note": "dHeapAllocator_c::__ct (0x80069020) on it in fn_80adeaf0; no other use in this unit"
+    },
+    {
+      "offset": 1344,
+      "size": 4,
+      "type": "ResFile",
+      "name": "res_file",
+      "note": "zeroed in fn_80adeaf0; passed as receiver of ResFile::GetResAnmChr (0x8023A0B0) in fn_80adf4b0 for the walk clip; size is the gap to 0x544"
+    },
+    {
+      "offset": 1348,
+      "size": 64,
+      "type": "mdl_c",
+      "name": "model",
+      "note": "mdl_c::__ct (0x80169CD0) in fn_80adeaf0; mdl setAnm (0x80169F80) receiver in fn_80adf4b0; getResMdl (0x80168400) and getNodeWorldMtx (0x80168180) receiver in fn_80adee60; slot 0x1C called on it in fn_80adf620; size is the gap to 0x584"
+    },
+    {
+      "offset": 1412,
+      "size": 56,
+      "type": "fanm_c",
+      "name": "anm",
+      "note": "fanm_c::__ct (0x80168D10) in fn_80adeaf0; vtable 0x80B330E0 stored there in fn_80adeaf0; banm setRate (0x801680E0) in fn_80adf4b0; also receiver of anmChr_c::setAnm (0x801651F0) in fn_80adf4b0 (see notes c)"
+    },
+    {
+      "offset": 1472,
+      "size": 56,
+      "type": "anmTexPat_c",
+      "name": "clip",
+      "note": "vtable 0x803295D8 then 0x80329548 stored in fn_80adeaf0; setFrame, setRate and setPlayMode (0x80166EF0, 0x80166F10, 0x80166F40) in fn_80adf4b0; passed as banm to mdl setAnm in fn_80adf4b0; slot 0x14 called on it in fn_80adf620 and fn_80adf850; size is the gap to 0x5F8"
+    },
+    {
+      "offset": 1528,
+      "size": 296,
+      "type": "EGG_Effect",
+      "name": "helper",
+      "note": "EGG::Effect::__ct (0x802D7AA0) on it in fn_80adeaf0; vtable 0x80329958 stored there; words at its +0x114..+0x124 zeroed in fn_80adeaf0 (see notes c); size is the gap to 0x720"
+    },
+    {
+      "offset": 1824,
+      "size": 4,
+      "type": "WingSub_c",
+      "name": "sub",
+      "note": "EGG::Effect::__ct (0x802D7AA0) on it in fn_80adeaf0; vtable 0x8032989C and zeroed fields there; its own fields are in the section below"
+    },
+    {
+      "offset": 2140,
+      "size": 4,
+      "type": "ResFile",
+      "name": "wing_res_file",
+      "note": "zeroed in fn_80adeaf0; receiver of ResFile::GetResAnmChr (0x8023A0B0) in fn_80adf4b0 for the wing_kuri node; size is the gap to 0x860"
+    },
+    {
+      "offset": 2144,
+      "size": 64,
+      "type": "mdl_c",
+      "name": "wing_model",
+      "note": "mdl_c::__ct (0x80169CD0) in fn_80adeaf0; scnLeaf setLocalMtx, setScale and calc (0x8016A170, 0x8016A150, 0x8016A1A0) in fn_80adede0; mdl setAnm receiver in fn_80adf4b0; slot 0x1C called on it in fn_80adf620; size is the gap to 0x8A0"
+    },
+    {
+      "offset": 2208,
+      "size": 56,
+      "type": "fanm_c",
+      "name": "wing_anm",
+      "note": "fanm_c::__ct (0x80168D10) in fn_80adeaf0; vtable 0x80B330E0 stored there; banm setRate (0x801680E0) and checkFrame (0x801690E0) in fn_80adf620; receiver of anmChr_c::setAnm (0x801651F0) in fn_80adf4b0; size is the gap to 0x8D8"
+    },
+    {
+      "offset": 2264,
+      "size": 2,
+      "type": "u16",
+      "name": "facing_timer",
+      "note": "lhz/sth; set to 0x40 in fn_80adf4b0, cleared in fn_80adeaf0, counted down in fn_80adf620; the facing check in fn_80adf620 runs only while it is zero"
+    },
+    {
+      "offset": 2266,
+      "size": 2,
+      "type": "u16",
+      "name": "flap_phase",
+      "note": "lhz/sth; cleared in fn_80adeaf0; advanced and masked with 3 in fn_80adf620; phase 0 selects the fast lift and arms the base timer_0 to 0x50"
+    },
+    {
+      "offset": 2268,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_8dc"
+    },
+    {
+      "offset": 2272,
+      "size": 4,
+      "type": "u32",
+      "name": "wing_armed",
+      "note": "lwz/stw; set to 1 in fn_80adeaf0; cleared in fn_80adefc0 and fn_80adf160; tested in fn_80adede0, fn_80adeed0, fn_80adefc0 and fn_80adf030"
+    }
+  ]
+}

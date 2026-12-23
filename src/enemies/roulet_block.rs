@@ -1,20 +1,39 @@
-//! `daEnRouletBlock_c`: 17 functions.
-//!
-//! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! daEnRouletBlock_c: the block_roulette object, a roulette block that shows a face and drops an item.
+//! It has three models (body, glass, empty) and switches between them through empty_active.
+//! States: StateID_HitEnd is set by the reset (fn_80af8200); the frame step (fn_80af7e80) picks one of two drop states.
+//! The face cycles every nine frames (fn_80af8150); a drop is submitted through fn_80af8050.
+//! Start at fn_80af7e80 (frame step) and fn_80af8200 (reset); the model build is fn_80af7ca0.
 
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DaEnRouletBlock};
+
+/// `daEnBlockMain_c::ObjBgHitCheck( void )`.
+const DA_EN_BLOCK_MAIN_OBJ_BG_HIT_CHECK: usize = 0x8002_12C0;
+/// `daEnBlockMain_c::playernumber_set( void )`.
+const DA_EN_BLOCK_MAIN_PLAYERNUMBER_SET: usize = 0x8002_2390;
+/// `hash_9CD6F40D_B8018556`.
+const HASH_9_CD6_F40_D_B8018556: usize = 0x8002_2780;
+use super::common_ag::*;
+use crate::platform::rel;
+
+// Module data the code reads, and the addresses of its strings and state IDs.
+const F_12: usize = 0x80B3_14FC;
+const STR_BLOCK_ROULETTE: u32 = 0x80B6_43B8;
+const STR_G3D_BLOCK_ROULETTE_BRRES: u32 = 0x80B6_439C;
+const F_0: usize = 0x80B3_1500;
+const F_1: usize = 0x80B3_14F0;
+const STR_BLOCK_ROULETTE_GLASS: u32 = 0x80B6_43C8;
+const STR_BLOCK_ROULETTE_EMPTY: u32 = 0x80B6_43E0;
+const F_8: usize = 0x80B3_1504;
+const F_0_2: usize = 0x80B3_1528;
+const STATE_HIT_END: u32 = 0x80B7_7C70;
 
 
-/// Allocates and constructs one `0x7D8`-byte `daEnRotarionGhost_c` actor.
-///
-/// The export installs a temporary vtable `0x80301EA8` after the base
-/// constructor, primes the move helper at `+0x534`, then overwrites `+0x60`
-/// with the class vtable `0x80B643F8` and initialises the model holder at
-/// `+0x698`, two animation owners at `+0x6B8`/`+0x6F8` and the two
-/// `0x803295D8`-rooted helper pairs at `+0x73C`/`+0x768`.
+/// Creates one roulette block actor. It allocates the object, runs the base constructor, sets up
+/// the background control, the heap, the body and empty model holders, the two texture-animation
+/// holders and their helper objects, and returns the new actor or 0 if allocation failed.
 ///
 /// # Original
 /// - Ghidra: `FUN_80af77b0` at `0x80AF77B0` (228 bytes)
@@ -34,37 +53,37 @@ use crate::game::enemies::*;
 /// # Confidence
 /// high - allocation size, both vtables and every field offset are literal.
 pub unsafe fn fn_80af77b0() -> usize {
-    let base = call1(FN_801628C0, 0x7D8) as usize;
+    let base = call1(F_BASE_NW, 0x7D8) as usize;
     if base != 0 {
-        call1(FN_80094E80, base as u32);
+        call1(D_EN_CT, base as u32);
         // observed: a base-class vtable is stored first and replaced below.
         platform::write_u32(base + 0x60, 0x8030_1EA8);
-        call1(FN_8007F7A0, (base + 0x534) as u32);
-        platform::write_u32(base + 0x60, crate::platform::rel(0x80B6_43F8));
-        call1(FN_80069020, (base + 0x698) as u32);
+        call1(D_BG_CTR_CT, (base + 0x534) as u32);
+        platform::write_u32(base + 0x60, rel(0x80B6_43F8));
+        call1(D_HEAP_ALLOCATOR_CT, (base + 0x698) as u32);
         platform::write_u32(base + 0x6B4, 0);
-        call1(FN_80169CD0, (base + 0x6B8) as u32);
-        call1(FN_80169CD0, (base + 0x6F8) as u32);
+        call1(MDL_CT, (base + 0x6B8) as u32);
+        call1(MDL_CT, (base + 0x6F8) as u32);
 
         platform::write_u32(base + 0x738, 0);
         platform::write_u32(base + 0x73C, 0x8032_95D8);
         platform::write_u32(base + 0x740, 0);
         platform::write_u32(base + 0x744, 0);
-        call1(FN_8016A5E0, (base + 0x748) as u32);
+        call1(M_ALLOCATOR_CT, (base + 0x748) as u32);
         platform::write_u32(base + 0x73C, 0x8032_9548);
         platform::write_u32(base + 0x764, 0);
 
         platform::write_u32(base + 0x768, 0x8032_95D8);
         platform::write_u32(base + 0x76C, 0);
         platform::write_u32(base + 0x770, 0);
-        call1(FN_8016A5E0, (base + 0x774) as u32);
+        call1(M_ALLOCATOR_CT, (base + 0x774) as u32);
         platform::write_u32(base + 0x768, 0x8032_9578);
         platform::write_u32(base + 0x790, 0);
     }
     base
 }
 
-/// Constant producer: returns the fixed data pointer `0x80377A04`.
+/// Returns a fixed data pointer. It reads no object state.
 ///
 /// # Original
 /// - Ghidra: `FUN_80af78a0` at `0x80AF78A0` (12 bytes)
@@ -86,10 +105,8 @@ pub unsafe fn fn_80af78a0() -> u32 {
     0x8037_7A04
 }
 
-/// Runs the release slot of whichever animation owner is active.
-///
-/// The byte at `+0x7D1` selects the owner at `+0x6F8` when set and the owner at
-/// `+0x6B8` otherwise; both are released through vtable slot `+0x14`.
+/// Releases whichever model is currently shown: the empty model when empty_active is set, otherwise
+/// the body model. Always returns 1.
 ///
 /// # Original
 /// - Ghidra: `FUN_80af7b20` at `0x80AF7B20` (80 bytes)
@@ -112,17 +129,17 @@ pub unsafe fn fn_80af78a0() -> u32 {
 /// medium - the branch, the offsets and the slot are literal; the meaning of
 /// the mode byte is inferred from the two alternative owners.
 pub unsafe fn fn_80af7b20(this: usize) -> u32 {
-    let owner = if platform::read_u8(this + 0x7D1) == 0 {
-        this + 0x6B8
+    let roulet = DaEnRouletBlock::at(this);
+    let owner = if roulet.empty_active() == 0 {
+        roulet.body_mdl_addr() as usize
     } else {
-        this + 0x6F8
+        roulet.empty_mdl_addr() as usize
     };
-    let vtable = platform::read_u32(owner) as usize;
-    call1(platform::read_u32(vtable + 0x14) as usize, owner as u32);
+    call1(vmethod(owner, 0, 0x14), owner as u32);
     1
 }
 
-/// Releases the ghost's move helper at `+0x534`.
+/// Releases the block's background control object. Always returns 1.
 ///
 /// # Original
 /// - Ghidra: `FUN_80af7b70` at `0x80AF7B70` (40 bytes)
@@ -144,17 +161,13 @@ pub unsafe fn fn_80af7b20(this: usize) -> u32 {
 /// # Confidence
 /// high - the single call and the constant return are literal.
 pub unsafe fn fn_80af7b70(this: usize) -> u32 {
-    call1(FN_8007F950, (this + 0x534) as u32);
+    let roulet = DaEnRouletBlock::at(this);
+    call1(D_BG_CTR_RELEASE, roulet.bg_ctr_addr());
     1
 }
 
-/// Rebuilds the ghost's model transform and pushes it to the active owner.
-///
-/// Converts the actor position at `+0xAC..+0xB4` and the rotation triple at
-/// `+0x100..+0x104` into a transform through `0x80064AF0`, builds the matrix at
-/// `+0x7C` with `0x801C0BD0` (adding the constant at `0x80B314FC` to y), then
-/// stores the yaw word and forwards the matrix and the motion block at `+0xDC`
-/// to the owner selected by `+0x7D1`.
+/// Rebuilds the block's pose from its position and rotation, then pushes the resulting transform,
+/// the scale and a calc update to the model that is currently shown.
 ///
 /// # Original
 /// - Ghidra: `FUN_80af7ba0` at `0x80AF7BA0` (244 bytes)
@@ -174,59 +187,55 @@ pub unsafe fn fn_80af7b70(this: usize) -> u32 {
 /// medium - every call and buffer is literal; the three matrix helpers are
 /// identified by their call shape only.
 pub unsafe fn fn_80af7ba0(this: usize) {
-    let mut position = crate::platform::GuestLocal::new( [
-        read_f32(this + 0xAC),
-        read_f32(this + 0xB0),
-        read_f32(this + 0xB4),
+    let roulet = DaEnRouletBlock::at(this);
+    let body = DBaseActor::at(this);
+    let mut position = GuestLocal::new([
+        body.pos().x(),
+        body.pos().y(),
+        body.pos().z(),
     ]);
-    let mut rotation = crate::platform::GuestLocal::new( [
-        platform::read_u16(this + 0x100),
-        platform::read_u16(this + 0x102),
-        platform::read_u16(this + 0x104),
+    let mut rotation = GuestLocal::new([
+        (body.angle().x() as u16),
+        (body.angle().y() as u16),
+        (body.angle().z() as u16),
     ]);
 
     call3(
-        FN_80064AF0,
+        D_ACTOR_CHANGE_POS_ANGLE,
         position.as_mut_ptr() as u32,
         rotation.as_mut_ptr() as u32,
         1,
     );
 
     call4_f64x3(
-        FN_801C0BD0,
+        PSMTX_TRANS,
         position[0] as f64,
-        (read_f32(crate::platform::rel(0x80B3_14FC)) + position[1]) as f64,
+        (ro_f32(F_12) + position[1]) as f64,
         position[2] as f64,
-        (this + 0x7C) as u32,
+        body.matrix_addr(),
     );
 
     // observed: the export copies the second halfword of the rotation triple
     // into the first slot of a two-halfword buffer.
-    let mut yaw = crate::platform::GuestLocal::new( [rotation[1], 0]);
+    let mut yaw = GuestLocal::new([rotation[1], 0]);
     call2(
-        FN_8016EDD0,
-        (this + 0x7C) as u32,
+        M_MTX_YROT_M,
+        body.matrix_addr(),
         yaw.as_mut_ptr() as u32,
     );
 
-    let owner = if platform::read_u8(this + 0x7D1) == 0 {
-        this + 0x6B8
+    let owner = if roulet.empty_active() == 0 {
+        roulet.body_mdl_addr() as usize
     } else {
-        this + 0x6F8
+        roulet.empty_mdl_addr() as usize
     };
-    call2(FN_8016A170, owner as u32, (this + 0x7C) as u32);
-    call2(FN_8016A150, owner as u32, (this + 0xDC) as u32);
-    call2(FN_8016A1A0, owner as u32, 0);
+    call2(SCN_LEAF_SET_LOCAL_MTX, owner as u32, body.matrix_addr());
+    call2(SCN_LEAF_SET_SCALE, owner as u32, body.scale().addr);
+    call2(SCN_LEAF_CALC, owner as u32, 0);
 }
 
-/// Loads the `block_roulette` model and its three nodes.
-///
-/// The `+0x698` model holder is reset (size `0x20`, heap word `0x80377C48`)
-/// and `0x800DF180` loads `block_roulette` from
-/// `g3d/block_roulette.brres` into `+0x6B4`. The `block_roulette` node is
-/// bound into `+0x6B8` and the `block_roulette` animation into `+0x73C`; the
-/// `block_roulette_glass` node goes into `+0x768` and is blended against the
-/// body holder, and the `block_roulette_empty` node into `+0x6F8`.
+/// Loads the block_roulette body model, the glass and empty models and their texture animations,
+/// and sets up the heap that holds them for the owner block.
 ///
 /// # Original
 /// - Ghidra: `FUN_80af7ca0` at `0x80AF7CA0` (472 bytes)
@@ -252,131 +261,125 @@ pub unsafe fn fn_80af7ba0(this: usize) {
 /// high - the three node names, the resource path, the element sizes and
 /// every call are literal.
 pub unsafe fn fn_80af7ca0(owner: usize) {
+    let roulet = DaEnRouletBlock::at(owner);
     call5(
-        FN_800690C0,
-        (owner + 0x698) as u32,
+        D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
+        roulet.heap_alloc_addr(),
         0xFFFF_FFFF,
-        platform::read_u32(DAT_80377C48),
+        platform::read_u32(GAME_HEAP),
         0,
         0x20,
     );
 
     let model = call3(
-        FN_800DF180,
-        platform::read_u32(DAT_8042A038) + 4,
-        crate::platform::rel(0x80B6_43B8), // "block_roulette"
-        crate::platform::rel(0x80B6_439C), // "g3d/block_roulette.brres"
+        D_RES_GET_RES,
+        platform::read_u32(RES_MANAGER) + 4,
+        rel(STR_BLOCK_ROULETTE), // "block_roulette"
+        rel(STR_G3D_BLOCK_ROULETTE_BRRES), // "g3d/block_roulette.brres"
     );
-    platform::write_u32(owner + 0x6B4, model);
+    platform::write_u32(roulet.res_file_addr() as usize, model);
 
-    let mut body = crate::platform::GuestLocal::new( [0u32; 1]);
-    body[0] = call2(FN_80239E30, (owner + 0x6B4) as u32, crate::platform::rel(0x80B6_43B8));
+    let mut body = GuestLocal::new([0u32; 1]);
+    body[0] = call2(RES_FILE_GET_RES_MDL, roulet.res_file_addr(), rel(STR_BLOCK_ROULETTE));
     let body_node = body[0];
     call6(
-        FN_80169D90,
-        (owner + 0x6B8) as u32,
+        MDL_CREATE,
+        roulet.body_mdl_addr(),
         body.as_ptr() as u32,
-        (owner + 0x698) as u32,
+        roulet.heap_alloc_addr(),
         0x23,
         1,
         0,
     );
-    call1(FN_80064BF0, (owner + 0x6B8) as u32);
+    call1(D_ACTOR_SET_SOFT_LIGHT_MAP_OBJ, roulet.body_mdl_addr());
 
-    let mut animation = crate::platform::GuestLocal::new( [0u32; 1]);
-    animation[0] = call2(FN_8023A200, (owner + 0x6B4) as u32, crate::platform::rel(0x80B6_43B8));
-    platform::write_u32(owner + 0x738, animation[0]);
+    let mut animation = GuestLocal::new([0u32; 1]);
+    animation[0] = call2(RES_FILE_GET_RES_ANM_TEX_PAT, roulet.res_file_addr(), rel(STR_BLOCK_ROULETTE));
+    roulet.set_pat_res(animation[0]);
     call6(
-        FN_80166830,
-        (owner + 0x73C) as u32,
+        ANM_TEX_PAT_CREATE,
+        roulet.tex_pat_addr(),
         body.as_mut_ptr() as u32,
         animation.as_mut_ptr() as u32,
-        (owner + 0x698) as u32,
+        roulet.heap_alloc_addr(),
         0,
         1,
     );
-    let mut selection = crate::platform::GuestLocal::new( [platform::read_u32(owner + 0x738)]);
+    let mut selection = GuestLocal::new([roulet.pat_res()]);
     call5(
-        FN_80166BD0,
-        (owner + 0x73C) as u32,
-        (owner + 0x6B8) as u32,
+        ANM_TEX_PAT_SET_ANM,
+        roulet.tex_pat_addr(),
+        roulet.body_mdl_addr(),
         selection.as_mut_ptr() as u32,
         0,
         1,
     );
-    let holder_vtable = platform::read_u32(owner + 0x6B8) as usize;
     call2(
-        platform::read_u32(holder_vtable + 0x18) as usize,
-        (owner + 0x6B8) as u32,
-        (owner + 0x73C) as u32,
+        vmethod(roulet.body_mdl_addr() as usize, 0, 0x18),
+        roulet.body_mdl_addr(),
+        roulet.tex_pat_addr(),
     );
     // 0x80B31500 = 0.0, 0x80B314F0 = 1.0: loop start and speed.
     call3_f64(
-        FN_80166EF0,
-        read_f32(crate::platform::rel(0x80B3_1500)) as f64,
-        (owner + 0x73C) as u32,
+        ANM_TEX_PAT_SET_FRAME,
+        ro_f32(F_0) as f64,
+        roulet.tex_pat_addr(),
         0,
     );
     call3_f64(
-        FN_80166F10,
-        read_f32(crate::platform::rel(0x80B3_14F0)) as f64,
-        (owner + 0x73C) as u32,
+        ANM_TEX_PAT_SET_RATE,
+        ro_f32(F_1) as f64,
+        roulet.tex_pat_addr(),
         0,
     );
 
-    let mut glass = crate::platform::GuestLocal::new( [0u32; 1]);
-    glass[0] = call2(FN_8023A270, (owner + 0x6B4) as u32, crate::platform::rel(0x80B6_43C8));
+    let mut glass = GuestLocal::new([0u32; 1]);
+    glass[0] = call2(RES_FILE_GET_RES_ANM_TEX_SRT, roulet.res_file_addr(), rel(STR_BLOCK_ROULETTE_GLASS));
     let glass_node = glass[0];
     call6(
-        FN_80167420,
-        (owner + 0x768) as u32,
+        ANM_TEX_SRT_CREATE,
+        roulet.glass_tex_addr(),
         body.as_mut_ptr() as u32,
         glass.as_mut_ptr() as u32,
-        (owner + 0x698) as u32,
+        roulet.heap_alloc_addr(),
         0,
         1,
     );
-    let mut glass_only = crate::platform::GuestLocal::new( [glass_node]);
+    let mut glass_only = GuestLocal::new([glass_node]);
     call5(
-        FN_80167800,
-        (owner + 0x768) as u32,
-        (owner + 0x6B8) as u32,
+        ANM_TEX_SRT_SET_ANM,
+        roulet.glass_tex_addr(),
+        roulet.body_mdl_addr(),
         glass_only.as_mut_ptr() as u32,
         0,
         0,
     );
     call3_f64(
-        FN_80169F80,
-        read_f32(crate::platform::rel(0x80B3_14F0)) as f64,
-        (owner + 0x6B8) as u32,
-        (owner + 0x768) as u32,
+        MDL_SET_ANM,
+        ro_f32(F_1) as f64,
+        roulet.body_mdl_addr(),
+        roulet.glass_tex_addr(),
     );
 
-    let mut empty = crate::platform::GuestLocal::new( [0u32; 1]);
-    empty[0] = call2(FN_80239E30, (owner + 0x6B4) as u32, crate::platform::rel(0x80B6_43E0));
+    let mut empty = GuestLocal::new([0u32; 1]);
+    empty[0] = call2(RES_FILE_GET_RES_MDL, roulet.res_file_addr(), rel(STR_BLOCK_ROULETTE_EMPTY));
     call6(
-        FN_80169D90,
-        (owner + 0x6F8) as u32,
+        MDL_CREATE,
+        roulet.empty_mdl_addr(),
         empty.as_ptr() as u32,
-        (owner + 0x698) as u32,
+        roulet.heap_alloc_addr(),
         0x20,
         1,
         0,
     );
-    call1(FN_80064BF0, (owner + 0x6F8) as u32);
-    call1(FN_800690E0, (owner + 0x698) as u32);
+    call1(D_ACTOR_SET_SOFT_LIGHT_MAP_OBJ, roulet.empty_mdl_addr());
+    call1(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, roulet.heap_alloc_addr());
 }
 
-/// Frame step of the `block_roulette` object: starts a spin or submits a drop.
-///
-/// The state object's slot `+0x28` is queried; its `+0x14` slot tests the
-/// `0x80B77C2C` name and returns non-zero when the block can still be used.
-/// In that case `0x800212C0` chooses a mode: `1` switches to the
-/// `0x80352A34` state record with `+0x68A = 2`/`+0x689 = 0`, any other
-/// non-zero value switches to `0x80352A74` with `+0x68A = 1`/`+0x689 = 1`.
-/// It then builds a six-word request (position, `+0x694` byte, the item id
-/// from [`fn_80af8000`], the trailing `2/0/0` bytes) and submits it through
-/// `0x80022600`.
+/// Frame step of the block. While the block is available it asks the background check for a mode;
+/// when a mode is chosen it switches the state record, sets the mode flags and submits a drop
+/// request built from the position, drop_side, the current item and fixed trailing bytes. Returns 1
+/// when a drop was submitted, otherwise 0.
 ///
 /// # Original
 /// - Ghidra: `FUN_80af7e80` at `0x80AF7E80` (372 bytes)
@@ -400,49 +403,51 @@ pub unsafe fn fn_80af7ca0(owner: usize) {
 /// literal; the meaning of `0x800212C0`'s two modes is inferred from the two
 /// flag pairs the body writes.
 pub unsafe fn fn_80af7e80(actor: usize) -> u32 {
-    let state = invoke_slot(actor + 0x394, 0x28) as usize;
-    let state_vtable = platform::read_u32(state) as usize;
+    let roulet = DaEnRouletBlock::at(actor);
+    let multi = DActorMultiState::at(actor);
+    let body = DBaseActor::at(actor);
+    let state = invoke_slot(multi.state_mgr_addr() as usize, 0x28) as usize;
     let available = call2(
-        platform::read_u32(state_vtable + 0x14) as usize,
+        vmethod(state, 0, 0x14),
         state as u32,
-        crate::platform::rel(0x80B7_7C2C),
+        rel(0x80B7_7C2C),
     );
 
     if available != 0 {
         // observed 0x80AF7ED8: `rlwinm rc r0,r3,0,24,31` narrows the result to a byte
     // before the zero/`== 1` tests.
-    let mode = call1(W73_FN_800212C0, actor as u32) & 0xFF;
+    let mode = call1(DA_EN_BLOCK_MAIN_OBJ_BG_HIT_CHECK, actor as u32) & 0xFF;
         if mode != 0 {
-            let class_vtable = platform::read_u32(actor + 0x60) as usize;
+            let class_vtable = platform::read_u32(actor + DActor::OFFSET_VPTR) as usize;
             if mode == 1 {
                 call2(
                     platform::read_u32(class_vtable + 0xD4) as usize,
                     actor as u32,
                     0x8035_2A34,
                 );
-                platform::write_u8(actor + 0x68A, 2);
-                platform::write_u8(actor + 0x689, 0);
+                roulet.set_unk_68a(2);
+                roulet.set_unk_689(0);
             } else {
                 call2(
                     platform::read_u32(class_vtable + 0xD4) as usize,
                     actor as u32,
                     0x8035_2A74,
                 );
-                platform::write_u8(actor + 0x68A, 1);
-                platform::write_u8(actor + 0x689, 1);
+                roulet.set_unk_68a(1);
+                roulet.set_unk_689(1);
             }
 
-            let mut request = crate::platform::GuestLocal::new( [0u32; 6]);
-            request[0] = read_f32(actor + 0xAC).to_bits();
+            let mut request = GuestLocal::new([0u32; 6]);
+            request[0] = body.pos().x().to_bits();
             // 0x80B31504 = 8.0: the drop sits eight units to one side.
-            request[1] = if platform::read_u8(actor + 0x68D) == 2 {
-                (read_f32(actor + 0xB0) + read_f32(crate::platform::rel(0x80B3_1504))).to_bits()
+            request[1] = if roulet.drop_side() == 2 {
+                (body.pos().y() + ro_f32(F_8)).to_bits()
             } else {
-                (read_f32(actor + 0xB0) - read_f32(crate::platform::rel(0x80B3_1504))).to_bits()
+                (body.pos().y() - ro_f32(F_8)).to_bits()
             };
-            request[2] = read_f32(actor + 0xB4).to_bits();
-            request[3] = (platform::read_u8(actor + 0x694) as u32) << 24;
-            request[4] = platform::in_frame(crate::platform::rel(0x80AF_8000u32), || fn_80af8000(actor));
+            request[2] = body.pos().z().to_bits();
+            request[3] = (roulet.unk_694() as u32) << 24;
+            request[4] = platform::in_frame(rel(0x80AF_8000u32), || fn_80af8000(actor));
             request[5] = 2 << 24;
             call2(
                 W73_FN_80022600,
@@ -455,10 +460,8 @@ pub unsafe fn fn_80af7e80(actor: usize) -> u32 {
     0
 }
 
-/// Maps the current animation frame of the `+0x73C` holder to an item id.
-///
-/// `0x80166EE0` returns the frame as an `f32`; the truncated index selects one
-/// word of the seven-entry table at `0x80B31508` (`2, 7, 11, 3, 4, 15, 5`).
+/// Returns the item id for the current frame of the tex_pat animation, by reading a fixed table at
+/// the truncated frame number.
 ///
 /// # Original
 /// - Ghidra: `FUN_80af8000` at `0x80AF8000` (68 bytes)
@@ -482,17 +485,15 @@ pub unsafe fn fn_80af7e80(actor: usize) -> u32 {
 /// high - the float-to-int truncation, the table address and the stride are
 /// literal.
 pub unsafe fn fn_80af8000(actor: usize) -> u32 {
-    let frame = call2_ret_f32(W73_FN_80166EE0, (actor + 0x73C) as u32, 0);
+    let roulet = DaEnRouletBlock::at(actor);
+    let frame = call2_ret_f32(W73_FN_80166EE0, roulet.tex_pat_addr(), 0);
     let index = frame as i32 as usize;
-    platform::read_u32(crate::platform::rel(0x80B3_1508) + index * 4)
+    platform::read_u32(rel(0x80B3_1508) + index * 4)
 }
 
-/// Submits the roulette's item drop when the gate allows it.
-///
-/// The body asks the item id with [`fn_80af8000`] and `0x80022770` decides
-/// whether the drop is blocked. When allowed it queries the player handle with
-/// `0x80022390`, builds the same six-word request as [`fn_80af7e80`] and
-/// submits it through `0x800226D0`, or through `0x80022780` with the handle.
+/// Submits the item drop when the gate allows it. The gate is asked with the current item; if it is
+/// open, the drop is sent with the player handle when one exists, otherwise without it, using the
+/// same request layout as the frame step.
 ///
 /// # Original
 /// - Ghidra: `FUN_80af8050` at `0x80AF8050` (256 bytes)
@@ -515,21 +516,23 @@ pub unsafe fn fn_80af8000(actor: usize) -> u32 {
 /// medium - every field and call is literal; the gate's meaning is inferred
 /// from the early return.
 pub unsafe fn fn_80af8050(actor: usize) {
-    let item = platform::in_frame(crate::platform::rel(0x80AF_8000u32), || fn_80af8000(actor));
+    let roulet = DaEnRouletBlock::at(actor);
+    let body = DBaseActor::at(actor);
+    let item = platform::in_frame(rel(0x80AF_8000u32), || fn_80af8000(actor));
     if call2(W73_FN_80022770, actor as u32, item) & 0xFF != 0 {
         return;
     }
 
-    let handle = call1(W73_FN_80022390, actor as u32);
-    let mut request = crate::platform::GuestLocal::new( [0u32; 6]);
-    request[0] = read_f32(actor + 0xAC).to_bits();
-    request[1] = if platform::read_u8(actor + 0x68D) == 2 {
-        (read_f32(actor + 0xB0) + read_f32(crate::platform::rel(0x80B3_1504))).to_bits()
+    let handle = call1(DA_EN_BLOCK_MAIN_PLAYERNUMBER_SET, actor as u32);
+    let mut request = GuestLocal::new([0u32; 6]);
+    request[0] = body.pos().x().to_bits();
+    request[1] = if roulet.drop_side() == 2 {
+        (body.pos().y() + ro_f32(F_8)).to_bits()
     } else {
-        (read_f32(actor + 0xB0) - read_f32(crate::platform::rel(0x80B3_1504))).to_bits()
+        (body.pos().y() - ro_f32(F_8)).to_bits()
     };
-    request[2] = read_f32(actor + 0xB4).to_bits();
-    request[3] = (platform::read_u8(actor + 0x694) as u32) << 24;
+    request[2] = body.pos().z().to_bits();
+    request[3] = (roulet.unk_694() as u32) << 24;
     request[4] = item;
     request[5] = 2 << 24;
 
@@ -537,7 +540,7 @@ pub unsafe fn fn_80af8050(actor: usize) {
         call3(W73_FN_800226D0, actor as u32, request.as_mut_ptr() as u32, 0);
     } else {
         call4(
-            W73_FN_80022780,
+            HASH_9_CD6_F40_D_B8018556,
             actor as u32,
             request.as_mut_ptr() as u32,
             handle,
@@ -546,13 +549,10 @@ pub unsafe fn fn_80af8050(actor: usize) {
     }
 }
 
-/// Advances the roulette's visible face on a nine-frame cadence.
-///
-/// When the `+0x7CC` countdown is zero, the body cycles the face index at
-/// `+0x7D0` (`(index + 1) & 3`), re-arms the countdown with `9`, sets the
-/// `+0x73C` holder frame from the four-float groups at `0x80B31528`
-/// (selected by `+0x7C8` and the face index) and plays sound `0x276`. Otherwise
-/// it just decrements the countdown.
+/// Advances the visible face on a nine-frame cadence. When face_countdown reaches zero it moves
+/// face to the next value, resets the countdown to nine, sets the tex_pat frame from the frame
+/// table for frame_group and the new face, and plays the face sound. Otherwise it counts the
+/// countdown down.
 ///
 /// # Original
 /// - Ghidra: `FUN_80af8150` at `0x80AF8150` (176 bytes)
@@ -576,48 +576,46 @@ pub unsafe fn fn_80af8050(actor: usize) {
 /// high - the masks, the table stride, the countdown value and the sound id
 /// are literal.
 pub unsafe fn fn_80af8150(actor: usize) {
-    let countdown = platform::read_u32(actor + 0x7CC);
+    let roulet = DaEnRouletBlock::at(actor);
+    let body = DBaseActor::at(actor);
+    let countdown = roulet.face_countdown();
     if countdown == 0 {
-        let face = (platform::read_u8(actor + 0x7D0) as u32 + 1) & 3;
-        platform::write_u32(actor + 0x7CC, 9);
-        platform::write_u8(actor + 0x7D0, face as u8);
+        let face = (roulet.face() as u32 + 1) & 3;
+        roulet.set_face_countdown(9);
+        roulet.set_face(face as u8);
 
         // observed: four floats per variant, four variants per group.
-        let entry = platform::read_u32(actor + 0x7C8) as usize * 4 + face as usize;
-        let frame = read_f32(crate::platform::rel(0x80B3_1528) + entry * 4);
+        let entry = roulet.frame_group() as usize * 4 + face as usize;
+        let frame = read_f32(rel(F_0_2) + entry * 4);
         call3_f64(
-            FN_80166EF0,
+            ANM_TEX_PAT_SET_FRAME,
             frame as f64,
-            (actor + 0x73C) as u32,
+            roulet.tex_pat_addr(),
             0,
         );
 
-        let mut position = crate::platform::GuestLocal::new( [0u32; 2]);
+        let mut position = GuestLocal::new([0u32; 2]);
         call2(
-            FN_8006A4B0,
+            D_AUDIO_CVT_SND_OBJCT_POS,
             position.as_mut_ptr() as u32,
-            (actor + 0xAC) as u32,
+            body.pos().addr,
         );
         call4(
-            FN_80198C30,
-            platform::read_u32(DAT_80429D60),
+            SND_OBJCT_CMN_MAP_START_SOUND,
+            platform::read_u32(MAP_SOUND),
             0x276,
             position.as_mut_ptr() as u32,
             0,
         );
     } else {
-        platform::write_u32(actor + 0x7CC, countdown - 1);
+        roulet.set_face_countdown(countdown - 1);
     }
 }
 
-/// Resets the roulette's state, face and three callback pairs.
-///
-/// The body copies the spawn height `+0x630` to `+0xB0`, clears the four
-/// `+0x675..+0x678` bytes and, on the first call only (`+0x7D1`), installs the
-/// `0x80021140`/`0x80021150`/`0x80021160` callback triple at `+0x7A4` and
-/// `+0x574`, clears bit `0x200` of `+0x604`, emits the `0x800B1100` effect and
-/// re-submits the drop with [`fn_80af8050`]. It finally sets `+0x7D1 = 1`,
-/// clears `+0x68A` and switches to the `0x80B77C70` state record.
+/// Resets the block. It copies spawn_height to the Y position, clears the four flag bytes, and on
+/// the first reset it installs the callback triples, clears one bit of flags, plays the reset
+/// effect and submits the drop. It then sets empty_active, clears the mode byte and switches the
+/// block to its hit-end state.
 ///
 /// # Original
 /// - Ghidra: `FUN_80af8200` at `0x80AF8200` (228 bytes)
@@ -642,13 +640,15 @@ pub unsafe fn fn_80af8150(actor: usize) {
 /// high - every store, the callback addresses, the mask and the state record
 /// are literal.
 pub unsafe fn fn_80af8200(actor: usize) {
-    platform::write_u32(actor + 0xB0, platform::read_u32(actor + 0x630));
-    platform::write_u8(actor + 0x675, 0);
-    platform::write_u8(actor + 0x676, 0);
-    platform::write_u8(actor + 0x677, 0);
-    platform::write_u8(actor + 0x678, 0);
+    let roulet = DaEnRouletBlock::at(actor);
+    let body = DBaseActor::at(actor);
+    body.pos().set_y(roulet.spawn_height());
+    roulet.set_unk_675(0);
+    roulet.set_unk_676(0);
+    roulet.set_unk_677(0);
+    roulet.set_unk_678(0);
 
-    if platform::read_u8(actor + 0x7D1) == 0 {
+    if roulet.empty_active() == 0 {
         // observed: the same three callbacks are installed at two offsets.
         for (offset, callback) in [
             (0x7A4usize, 0x8002_1140usize),
@@ -665,29 +665,29 @@ pub unsafe fn fn_80af8200(actor: usize) {
             platform::write_u32(actor + offset, callback as u32);
         }
         // observed: clears bit 9 of the flag word.
-        platform::write_u32(actor + 0x604, platform::read_u32(actor + 0x604) & 0xFFFF_FDFF);
+        roulet.set_flags(roulet.flags() & 0xFFFF_FDFF);
         call5_f64x2(
             FN_800B1100,
-            read_f32(actor + 0x7BC) as f64,
-            read_f32(actor + 0x7C0) as f64,
+            roulet.unk_7bc() as f64,
+            roulet.unk_7c0() as f64,
             platform::read_u32(DAT_80429F30),
             platform::read_u8(platform::read_u32(DAT_8042A1C8) as usize + 0x120E) as u32,
             1,
         );
-        platform::in_frame(crate::platform::rel(0x80AF_8050u32), || fn_80af8050(actor));
+        platform::in_frame(rel(0x80AF_8050u32), || fn_80af8050(actor));
     }
 
-    platform::write_u8(actor + 0x7D1, 1);
-    platform::write_u8(actor + 0x68A, 0);
-    let class_vtable = platform::read_u32(actor + 0x60) as usize;
+    roulet.set_empty_active(1);
+    roulet.set_unk_68a(0);
     call2(
-        platform::read_u32(class_vtable + 0xD4) as usize,
+        vmethod(actor + DActor::OFFSET_VPTR, 0, 0xD4),
         actor as u32,
-        crate::platform::rel(0x80B7_7C70),
+        rel(STATE_HIT_END),
     );
 }
 
-/// Second copy of the state-descriptor normaliser [`fn_80af6190`].
+/// Tears down a state object when one is given: it runs the state's cleanup and deletes the object
+/// when count is positive. Returns the object unchanged.
 ///
 /// # Original
 /// - Ghidra: `FUN_80af8660` at `0x80AF8660` (88 bytes)
@@ -712,15 +712,16 @@ pub unsafe fn fn_80af8200(actor: usize) {
 /// high - byte-identical to the export of [`fn_80af6190`].
 pub unsafe fn fn_80af8660(this: u32, count: u32) -> u32 {
     if this != 0 {
-        call2(FN_8015F800, this, 0);
+        call2(S_STATE_ID_DT, this, 0);
         if (count as i32) > 0 {
-            call1(FN_802B9280, this);
+            call1(DL, this);
         }
     }
     this
 }
 
-/// Third copy of the state-descriptor normaliser [`fn_80af6190`].
+/// Same teardown as fn_80af8660: cleans up a state object when one is given, deletes it when count
+/// is positive, and returns it unchanged.
 ///
 /// # Original
 /// - Ghidra: `FUN_80af86c0` at `0x80AF86C0` (92 bytes)
@@ -746,20 +747,17 @@ pub unsafe fn fn_80af8660(this: u32, count: u32) -> u32 {
 /// difference is alignment padding only.
 pub unsafe fn fn_80af86c0(this: u32, count: u32) -> u32 {
     if this != 0 {
-        call2(FN_8015F800, this, 0);
+        call2(S_STATE_ID_DT, this, 0);
         if (count as i32) > 0 {
-            call1(FN_802B9280, this);
+            call1(DL, this);
         }
     }
     this
 }
 
-/// Walks up to five `+0x30` links and returns the node whose `+0x0C` virtual
-/// test succeeds.
-///
-/// Each test is `call1(vtable[+0x0C], node)`. After five failures the walk
-/// continues in a recursive call, so the depth is effectively unlimited but
-/// the unrolled prefix is finite.
+/// Walks a chain of linked objects. It tests up to five links with each object's test slot and
+/// returns the node that holds the link whose test passed; when none of the five pass it continues
+/// the walk from the fifth link.
 ///
 /// # Original
 /// - Ghidra: `FUN_80af8800` at `0x80AF8800` (224 bytes)
@@ -791,13 +789,11 @@ pub unsafe fn fn_80af8800(this: usize) -> usize {
         }
         current = node;
     }
-    platform::in_frame(crate::platform::rel(0x80AF_8800u32), || fn_80af8800(current))
+    platform::in_frame(rel(0x80AF_8800u32), || fn_80af8800(current))
 }
 
-/// `:`-suffix name predicate: compares the text after the last name prefix.
-///
-/// Both the supplied name and the object's own name (`vtable[+0x20]`) are
-/// advanced past their first `:` before `strcmp`.
+/// Compares the name of an object with a given name, ignoring everything up to the colon in each,
+/// and returns true when the two match.
 ///
 /// # Original
 /// - Ghidra: `FUN_80af88e0` at `0x80AF88E0` (136 bytes)
@@ -820,17 +816,17 @@ pub unsafe fn fn_80af8800(this: usize) -> usize {
 /// # Confidence
 /// high - the two scans and the comparison are literal.
 pub unsafe fn fn_80af88e0(this: usize, name: u32) -> bool {
-    let colon = call2(EN88_FN_802E1C40, name, 0x3A);
+    let colon = call2(STRRCHR, name, 0x3A);
     let expected = if colon != 0 { colon + 1 } else { name };
     let vtable = platform::read_u32(this) as usize;
     let get_name = platform::read_u32(vtable + 0x20) as usize;
     let own = call1(get_name, this as u32);
-    let own_colon = call2(EN88_FN_802E1C40, own, 0x3A);
-    call2(EN88_FN_802E1AB4, own_colon + 1, expected) == 0
+    let own_colon = call2(STRRCHR, own, 0x3A);
+    call2(STRCMP, own_colon + 1, expected) == 0
 }
 
-/// Deleting-destructor forwarder; the first of this block's two 48-byte
-/// thunks.
+/// Deleting-destructor thunk. It forwards the call to the destructor of the sub-object at the first
+/// embedded offset of the given object, passing the same argument.
 ///
 /// # Original
 /// - Ghidra: `FUN_80af89a0` at `0x80AF89A0` (48 bytes)
@@ -854,7 +850,8 @@ pub unsafe fn fn_80af89a0(param_1: u32, param_2: u32) {
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
 
-/// Second copy of the deleting-destructor forwarder [`fn_80af89a0`].
+/// Second deleting-destructor thunk. It forwards the call to the destructor of the sub-object at
+/// the second embedded offset, passing the same argument.
 ///
 /// # Original
 /// - Ghidra: `FUN_80af89d0` at `0x80AF89D0` (48 bytes)

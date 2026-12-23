@@ -1,0 +1,55 @@
+{
+  "name": "WingSub_c",
+  "size": 296,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "vtable",
+      "note": "vtable 0x8032989C stored in fn_80adeaf0; slot 0x98 called on it there"
+    },
+    {
+      "offset": 276,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_114",
+      "note": "zeroed in fn_80adeaf0 after the sub-object ctor (listing 0x80ADEBC4)"
+    },
+    {
+      "offset": 280,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_118",
+      "note": "zeroed in fn_80adeaf0 (listing 0x80ADEBC8)"
+    },
+    {
+      "offset": 284,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_11c",
+      "note": "stb zero in fn_80adeaf0 (listing 0x80ADEBD8)"
+    },
+    {
+      "offset": 285,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_11d",
+      "note": "stb zero in fn_80adeaf0 (listing 0x80ADEBDC)"
+    },
+    {
+      "offset": 288,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_120",
+      "note": "zeroed in fn_80adeaf0 (listing 0x80ADEBE0)"
+    },
+    {
+      "offset": 292,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_124",
+      "note": "zeroed in fn_80adeaf0 (listing 0x80ADEBE4)"
+    }
+  ]
+}

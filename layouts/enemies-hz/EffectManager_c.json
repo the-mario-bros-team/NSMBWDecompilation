@@ -1,0 +1,12 @@
+{
+  "name": "EffectManager_c",
+  "fields": [
+    {
+      "offset": 60,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_3c",
+      "note": "lfs in fn_80ae0780 (0x80AE080C); added to the constant 2.0 to form the vertical value of each sweat effect"
+    }
+  ]
+}
