@@ -5,10 +5,28 @@
   "vptr": null,
   "fields": [
     {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4"
+    },
+    {
       "offset": 12,
       "size": 4,
       "type": "u32",
       "name": "unk_c"
+    },
+    {
+      "offset": 40,
+      "size": 4,
+      "type": "u32",
+      "name": "res_tev_offset"
+    },
+    {
+      "offset": 52,
+      "size": 4,
+      "type": "u32",
+      "name": "res_mat_fur_offset"
     },
     {
       "offset": 60,

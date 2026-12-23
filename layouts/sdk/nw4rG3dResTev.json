@@ -1,0 +1,14 @@
+{
+  "name": "nw4rG3dResTev",
+  "base": null,
+  "size": 13,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 12,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_c"
+    }
+  ]
+}

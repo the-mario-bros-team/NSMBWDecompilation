@@ -1,0 +1,32 @@
+{
+  "name": "G3dTexSrtStage",
+  "base": null,
+  "size": 172,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 168,
+      "size": 1,
+      "type": "u8",
+      "name": "texgen_source"
+    },
+    {
+      "offset": 169,
+      "size": 1,
+      "type": "u8",
+      "name": "texgen_kind"
+    },
+    {
+      "offset": 170,
+      "size": 1,
+      "type": "u8",
+      "name": "texgen_selector"
+    },
+    {
+      "offset": 171,
+      "size": 1,
+      "type": "u8",
+      "name": "mtx_flags"
+    }
+  ]
+}

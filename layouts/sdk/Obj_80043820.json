@@ -1,0 +1,44 @@
+{
+  "name": "Obj_80043820",
+  "base": null,
+  "size": 1036,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 172,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_ac"
+    },
+    {
+      "offset": 176,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_b0"
+    },
+    {
+      "offset": 236,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_ec"
+    },
+    {
+      "offset": 911,
+      "size": 1,
+      "type": "u8",
+      "name": "terrain"
+    },
+    {
+      "offset": 976,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_3d0"
+    },
+    {
+      "offset": 1032,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_408"
+    }
+  ]
+}

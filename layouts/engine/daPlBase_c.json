@@ -1,7 +1,7 @@
 {
   "name": "daPlBase_c",
   "base": null,
-  "size": 100,
+  "size": 4241,
   "vptr": null,
   "fields": [
     {
@@ -9,6 +9,12 @@
       "size": 4,
       "type": "u32",
       "name": "unk_60"
+    },
+    {
+      "offset": 4240,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_1090"
     }
   ]
 }

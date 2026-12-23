@@ -1,0 +1,56 @@
+{
+  "name": "daEnShell_c",
+  "base": null,
+  "size": 2004,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 1416,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_588"
+    },
+    {
+      "offset": 1476,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5c4"
+    },
+    {
+      "offset": 1480,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5c8"
+    },
+    {
+      "offset": 1484,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5cc"
+    },
+    {
+      "offset": 1516,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5ec"
+    },
+    {
+      "offset": 1900,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_76c"
+    },
+    {
+      "offset": 1901,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_76d"
+    },
+    {
+      "offset": 2000,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_7d0"
+    }
+  ]
+}

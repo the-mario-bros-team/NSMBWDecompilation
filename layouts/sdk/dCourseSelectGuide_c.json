@@ -1,0 +1,92 @@
+{
+  "name": "dCourseSelectGuide_c",
+  "base": null,
+  "size": 1093,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 16,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_10"
+    },
+    {
+      "offset": 20,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_14"
+    },
+    {
+      "offset": 896,
+      "size": 4,
+      "type": "u32",
+      "name": "root_pane"
+    },
+    {
+      "offset": 932,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3a4"
+    },
+    {
+      "offset": 936,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3a8"
+    },
+    {
+      "offset": 940,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3ac"
+    },
+    {
+      "offset": 1004,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3ec"
+    },
+    {
+      "offset": 1044,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_414"
+    },
+    {
+      "offset": 1048,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_418"
+    },
+    {
+      "offset": 1052,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_41c"
+    },
+    {
+      "offset": 1056,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_420"
+    },
+    {
+      "offset": 1090,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_442"
+    },
+    {
+      "offset": 1091,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_443"
+    },
+    {
+      "offset": 1092,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_444"
+    }
+  ]
+}

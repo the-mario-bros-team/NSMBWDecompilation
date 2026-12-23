@@ -24,6 +24,7 @@
 //! range owner. Per-function promotion records live in
 //! `docs/COVERAGE_r801c0_80200.md` and `ledger/agents/r801c0_80200.csv`.
 
+use crate::game::layouts::{Obj801c44f8, Obj801ca624, Obj801d0f20, Obj801d0f20Pointer, Obj801d50b0, Obj801d9d20, Obj801fc444, Obj801feec0, Obj801feec0This};
 use crate::platform::{self, read_u8, read_u16, read_u32, write_f32, write_u8, write_u32, GuestLocal, write_u16, call0, call1, call2, call3, call5, call6, call7};
 
 // ===========================================================================
@@ -251,8 +252,9 @@ pub unsafe fn fn_801d0cf0() {
 /// is inferred from the alternating `0x8D`/`0x48` pairs and the display reset.
 pub unsafe fn fn_801d0f20() {
     let handle = read_u32(0x802F_6AE0);
-    write_u8(handle as usize + 3, 0x8D);
-    write_u8(handle as usize + 4, 0x48);
+    let handle_view = Obj801d0f20::at(handle as usize);
+    handle_view.set_unk_3(0x8D);
+    handle_view.set_unk_4(0x48);
 
     let id = read_u32(0x802F_6AE4);
     platform::call3(0x802D_EF74, id + 0xA1, id + 0xA0, 14);
@@ -274,10 +276,11 @@ pub unsafe fn fn_801d0f20() {
     platform::call3(0x802D_EF74, id + 0x85, id + 0x84, 12);
 
     let pointer = read_u32(0x8042_9630);
-    write_u8(pointer as usize + 2, 0x8D);
-    write_u8(pointer as usize + 3, 0x48);
-    write_u8(pointer as usize + 0x17, 0x8D);
-    write_u8(pointer as usize + 0x18, 0x48);
+    let pointer_view = Obj801d0f20Pointer::at(pointer as usize);
+    pointer_view.set_unk_2(0x8D);
+    pointer_view.set_unk_3(0x48);
+    pointer_view.set_unk_17(0x8D);
+    pointer_view.set_unk_18(0x48);
     let id = read_u32(0x8042_9634);
     platform::call3(0x802D_EF74, id + 0x9A, id + 0x99, 13);
     platform::call0(0x801D_0800);
@@ -317,34 +320,35 @@ pub unsafe fn fn_801d0f20() {
 /// high - all three field offsets, both flag bits and the comparisons are
 /// literal (`cmpl` makes them unsigned).
 pub unsafe fn fn_801d50b0(this: u32, offset: u32, count: u32) -> u32 {
+    let obj801d50b0 = Obj801d50b0::at(this as usize);
     let mut size = count;
     if size == 0 {
         size = 1;
     }
-    let flags = read_u32(this as usize + 0x38);
+    let flags = obj801d50b0.unk_38();
     size = size.wrapping_add(3) & !3;
     if flags & 4 != 0 {
         platform::call1(0x801B_2E60, this.wrapping_add(0x20));
     }
-    let end = read_u32(this as usize + 0x3C);
+    let end = obj801d50b0.unk_3c();
     let new_end = size.wrapping_add(offset);
     let room = end.wrapping_sub(offset);
     let mut result = size;
     if size > room {
-        let capacity = read_u32(this as usize + 0x40);
+        let capacity = obj801d50b0.unk_40();
         if new_end <= capacity {
-            if read_u32(this as usize + 0x38) & 1 != 0 {
+            if obj801d50b0.unk_38() & 1 != 0 {
                 let length = size.wrapping_sub(room);
                 platform::call3(0x8000_46B4, end, 0, length);
             }
-            write_u32(this as usize + 0x3C, new_end);
+            obj801d50b0.set_unk_3c(new_end);
         } else {
             result = 0;
         }
     } else if size < room {
-        write_u32(this as usize + 0x3C, new_end);
+        obj801d50b0.set_unk_3c(new_end);
     }
-    if read_u32(this as usize + 0x38) & 4 != 0 {
+    if obj801d50b0.unk_38() & 4 != 0 {
         platform::call1(0x801B_2F40, this.wrapping_add(0x20));
     }
     result
@@ -384,11 +388,12 @@ pub unsafe fn fn_801d50b0(this: u32, offset: u32, count: u32) -> u32 {
 /// high - every phase byte and call is literal; the stack block is placed at
 /// the original's `r1+8` slot so the callees see the same frame.
 pub unsafe fn fn_801d9d20(this: u32, arg: u32) -> u32 {
+    let obj801d9d20 = Obj801d9d20::at(this as usize);
     let scratch = GuestLocal::at_frame(8, [0u32; 16]);
     if platform::guest_fn!(0x801D_A550, fn() -> u32)() == 0 {
         return 0xFFFF_FF80;
     }
-    let phase = read_u8(this as usize + 0x8A);
+    let phase = obj801d9d20.unk_8a();
     let arm_ok = if phase == 3 {
         arg == 0
     } else if phase == 5 {
@@ -399,11 +404,11 @@ pub unsafe fn fn_801d9d20(this: u32, arg: u32) -> u32 {
     if !arm_ok {
         return 0xFFFF_FFF8;
     }
-    let kind = read_u8(this as usize + 0x88);
+    let kind = obj801d9d20.unk_88();
     if kind == 1 {
-        if platform::call1(0x8022_7A40, read_u32(this as usize)) == 0 {
-            write_u8(this as usize + 0x89, 7);
-            write_u8(this as usize + 0x8A, if arg == 0 { 4 } else { 6 });
+        if platform::call1(0x8022_7A40, obj801d9d20.unk_0()) == 0 {
+            obj801d9d20.set_unk_89(7);
+            obj801d9d20.set_unk_8a(if arg == 0 { 4 } else { 6 });
         }
         return platform::guest_fn!(0x801D_A570, fn() -> u32)();
     }
@@ -411,18 +416,18 @@ pub unsafe fn fn_801d9d20(this: u32, arg: u32) -> u32 {
         platform::call1(0x8015_F730, 0x8034_35B0);
         return 0xFFFF_FFF8;
     }
-    if platform::call1(0x8022_7A40, read_u32(this as usize)) != 0 {
+    if platform::call1(0x8022_7A40, obj801d9d20.unk_0()) != 0 {
         return platform::guest_fn!(0x801D_A570, fn() -> u32)();
     }
-    write_u8(this as usize + 0x89, 6);
-    if platform::call1(0x8022_7A40, read_u32(this as usize + 4)) != 0 {
+    obj801d9d20.set_unk_89(6);
+    if platform::call1(0x8022_7A40, obj801d9d20.unk_4()) != 0 {
         return platform::guest_fn!(0x801D_A570, fn() -> u32)();
     }
-    write_u8(this as usize + 0x89, 7);
+    obj801d9d20.set_unk_89(7);
     if platform::call2(0x8022_7040, this.wrapping_add(0x48), this.wrapping_add(8)) != 0 {
         return platform::guest_fn!(0x801D_A570, fn() -> u32)();
     }
-    write_u8(this as usize + 0x89, 8);
+    obj801d9d20.set_unk_89(8);
     if arg == 0 {
         platform::call2(
             0x801D_A7B0,
@@ -430,13 +435,13 @@ pub unsafe fn fn_801d9d20(this: u32, arg: u32) -> u32 {
             this.wrapping_add(0x48),
         );
         if platform::call1(0x8022_6E90, scratch.as_ptr() as u32) == 0 {
-            write_u8(this as usize + 0x89, 9);
-            write_u8(this as usize + 0x8A, 4);
+            obj801d9d20.set_unk_89(9);
+            obj801d9d20.set_unk_8a(4);
         } else {
-            write_u8(this as usize + 0x8A, 6);
+            obj801d9d20.set_unk_8a(6);
         }
     } else {
-        write_u8(this as usize + 0x8A, 6);
+        obj801d9d20.set_unk_8a(6);
     }
     platform::guest_fn!(0x801D_A570, fn() -> u32)()
 }
@@ -790,6 +795,8 @@ pub unsafe fn fn_801f6a38() {}
 /// record's field meanings and the final handler's role are inferred from the
 /// dispatch.
 pub unsafe fn fn_801feec0(this: u32, record: u32) {
+    let record_view = Obj801feec0::at(record as usize);
+    let obj801feec0_this = Obj801feec0This::at(this as usize);
     let event = GuestLocal::at_frame_unwritten(0x10, [0u8; 8]);
     let event_ptr = event.as_ptr() as u32;
     let scratch = GuestLocal::at_frame_unwritten(8, [0u8; 8]);
@@ -797,16 +804,16 @@ pub unsafe fn fn_801feec0(this: u32, record: u32) {
     write_u8(event_ptr as usize + 6, 6);
     write_u8(event_ptr as usize + 7, 0xFF);
 
-    let tag = read_u16(record as usize + 0x10) as u32;
+    let tag = record_view.unk_10() as u32;
     match tag {
         11 => {
             platform::call2(0x801F_A3A4, event_ptr, record.wrapping_add(8));
-            let marker = read_u8(this as usize + 0x16);
+            let marker = obj801feec0_this.unk_16();
             if marker == 0xFF {
                 let result = platform::call3(
                     0x8020_FF70,
                     record.wrapping_add(8),
-                    read_u16(record as usize + 0x0E) as u32,
+                    record_view.unk_e() as u32,
                     scratch_ptr,
                 );
                 if result & 0xFF == 0 {
@@ -816,15 +823,15 @@ pub unsafe fn fn_801feec0(this: u32, record: u32) {
                         0x8020_0080,
                         this,
                         byte as u32,
-                        read_u16(record as usize + 0x0E) as u32,
+                        record_view.unk_e() as u32,
                         0,
-                        read_u8(record as usize + 0x12) as u32,
-                        read_u8(record as usize + 0x13) as u32,
+                        record_view.unk_12() as u32,
+                        record_view.unk_13() as u32,
                     );
                     let index = read_u8(scratch_ptr as usize) as usize;
                     write_u8(
                         0x803D_1948 + index + 0x214,
-                        read_u8(this as usize + 0x12),
+                        obj801feec0_this.unk_12(),
                     );
                 }
             } else {
@@ -836,10 +843,10 @@ pub unsafe fn fn_801feec0(this: u32, record: u32) {
         12 => {
             write_u8(
                 event_ptr as usize + 7,
-                read_u16(record as usize + 6) as u8,
+                record_view.unk_6() as u8,
             );
             platform::call2(0x801F_A3A4, event_ptr, this.wrapping_add(8));
-            if read_u8(this as usize + 0x1C) != 3 {
+            if obj801feec0_this.unk_1c() != 3 {
                 let result = platform::call1(
                     0x8021_0100,
                     read_u8(event_ptr as usize + 7) as u32,
@@ -861,7 +868,7 @@ pub unsafe fn fn_801feec0(this: u32, record: u32) {
     let method = read_u32(table + 0x224);
     platform::call3(
         method as usize,
-        read_u16(record as usize + 0x10) as u32,
+        record_view.unk_10() as u32,
         event_ptr,
         table as u32,
     );
@@ -904,7 +911,8 @@ pub unsafe fn fn_801c46e4(_this: usize, _unused: usize, word_a: usize, word_b: u
 /// # Confidence
 /// high - every mask, store and compare is literal.
 pub unsafe fn fn_801c44f8(this: usize, _unused: u32, out1: usize, out2: usize, out3: usize) {
-    let w = read_u32(this + 0x1C);
+    let obj801c44f8 = Obj801c44f8::at(this);
+    let w = obj801c44f8.unk_1c();
     let mut first = (w >> 8) & 1;
     if first == 1 && (w >> 30) & 1 != 0 {
         first = 2;
@@ -941,8 +949,9 @@ pub unsafe fn fn_801c44f8(this: usize, _unused: u32, out1: usize, out2: usize, o
 /// # Confidence
 /// high - the two rotations and the zero byte are literal.
 pub unsafe fn fn_801c455c(this: usize, _unused: usize, first: usize, second: usize, third: usize) {
-    write_u32(first, (read_u32(this + 0x1C) >> 13) & 0x1);
-    write_u32(second, (read_u32(this + 0x1C) >> 14) & 0x7);
+    let obj801c44f8 = Obj801c44f8::at(this);
+    write_u32(first, (obj801c44f8.unk_1c() >> 13) & 0x1);
+    write_u32(second, (obj801c44f8.unk_1c() >> 14) & 0x7);
     write_u8(third, (0) as u8);
 }
 
@@ -959,8 +968,9 @@ pub unsafe fn fn_801c455c(this: usize, _unused: usize, first: usize, second: usi
 /// # Confidence
 /// high - same shape as [`fn_801c455c`].
 pub unsafe fn fn_801c4580(this: usize, _unused: usize, first: usize, second: usize, third: usize) {
-    write_u32(first, (read_u32(this + 0x1C) >> 17) & 0x1);
-    write_u32(second, (read_u32(this + 0x1C) >> 18) & 0x7);
+    let obj801c44f8 = Obj801c44f8::at(this);
+    write_u32(first, (obj801c44f8.unk_1c() >> 17) & 0x1);
+    write_u32(second, (obj801c44f8.unk_1c() >> 18) & 0x7);
     write_u8(third, (0) as u8);
 }
 
@@ -978,9 +988,10 @@ pub unsafe fn fn_801c4580(this: usize, _unused: usize, first: usize, second: usi
 /// # Confidence
 /// high - the three rotations are literal.
 pub unsafe fn fn_801c45a4(this: usize, _unused: usize, first: usize, second: usize, third: usize) {
-    write_u32(first, (read_u32(this + 0x1C) >> 21) & 0x1);
-    write_u32(second, (read_u32(this + 0x1C) >> 22) & 0x7);
-    write_u8(third, ((read_u32(this + 0x1C) >> 25) & 0x1F) as u8);
+    let obj801c44f8 = Obj801c44f8::at(this);
+    write_u32(first, (obj801c44f8.unk_1c() >> 21) & 0x1);
+    write_u32(second, (obj801c44f8.unk_1c() >> 22) & 0x7);
+    write_u8(third, ((obj801c44f8.unk_1c() >> 25) & 0x1F) as u8);
 }
 
 /// Splits the `+0x3C` word into bit 31, the 3-bit code at bits 29-31 and the
@@ -996,9 +1007,10 @@ pub unsafe fn fn_801c45a4(this: usize, _unused: usize, first: usize, second: usi
 /// # Confidence
 /// high - `SH=0` masks the low bit directly.
 pub unsafe fn fn_801c45cc(this: usize, _unused: usize, first: usize, second: usize, third: usize) {
-    write_u32(first, read_u32(this + 0x3C) & 0x1);
-    write_u32(second, (read_u32(this + 0x3C) >> 1) & 0x7);
-    write_u8(third, ((read_u32(this + 0x3C) >> 4) & 0x1F) as u8);
+    let obj801c44f8 = Obj801c44f8::at(this);
+    write_u32(first, obj801c44f8.unk_3c() & 0x1);
+    write_u32(second, (obj801c44f8.unk_3c() >> 1) & 0x7);
+    write_u8(third, ((obj801c44f8.unk_3c() >> 4) & 0x1F) as u8);
 }
 
 /// Bit-field reader on `+0x3C`: bit 9, the 3-bit code at bits 10-12 and the
@@ -1014,9 +1026,10 @@ pub unsafe fn fn_801c45cc(this: usize, _unused: usize, first: usize, second: usi
 /// # Confidence
 /// high - the three rotations are literal.
 pub unsafe fn fn_801c45f4(this: usize, _unused: usize, first: usize, second: usize, third: usize) {
-    write_u32(first, (read_u32(this + 0x3C) >> 9) & 0x1);
-    write_u32(second, (read_u32(this + 0x3C) >> 10) & 0x7);
-    write_u8(third, ((read_u32(this + 0x3C) >> 13) & 0x1F) as u8);
+    let obj801c44f8 = Obj801c44f8::at(this);
+    write_u32(first, (obj801c44f8.unk_3c() >> 9) & 0x1);
+    write_u32(second, (obj801c44f8.unk_3c() >> 10) & 0x7);
+    write_u8(third, ((obj801c44f8.unk_3c() >> 13) & 0x1F) as u8);
 }
 
 /// Bit-field reader on `+0x3C`: bit 18, the 3-bit code at bits 19-21 and the
@@ -1032,9 +1045,10 @@ pub unsafe fn fn_801c45f4(this: usize, _unused: usize, first: usize, second: usi
 /// # Confidence
 /// high - the three rotations are literal.
 pub unsafe fn fn_801c461c(this: usize, _unused: usize, first: usize, second: usize, third: usize) {
-    write_u32(first, (read_u32(this + 0x3C) >> 18) & 0x1);
-    write_u32(second, (read_u32(this + 0x3C) >> 19) & 0x7);
-    write_u8(third, ((read_u32(this + 0x3C) >> 22) & 0x1F) as u8);
+    let obj801c44f8 = Obj801c44f8::at(this);
+    write_u32(first, (obj801c44f8.unk_3c() >> 18) & 0x1);
+    write_u32(second, (obj801c44f8.unk_3c() >> 19) & 0x7);
+    write_u8(third, ((obj801c44f8.unk_3c() >> 22) & 0x1F) as u8);
 }
 
 /// Bit-field reader on `+0x3C` for bit 27 and bits 28-30, then on `+0x5C` for
@@ -1051,9 +1065,10 @@ pub unsafe fn fn_801c461c(this: usize, _unused: usize, first: usize, second: usi
 /// # Confidence
 /// high - the field change at the third read is explicit.
 pub unsafe fn fn_801c4644(this: usize, _unused: usize, first: usize, second: usize, third: usize) {
-    write_u32(first, (read_u32(this + 0x3C) >> 27) & 0x1);
-    write_u32(second, (read_u32(this + 0x3C) >> 28) & 0x7);
-    write_u8(third, (read_u32(this + 0x5C) & 0x1F) as u8);
+    let obj801c44f8 = Obj801c44f8::at(this);
+    write_u32(first, (obj801c44f8.unk_3c() >> 27) & 0x1);
+    write_u32(second, (obj801c44f8.unk_3c() >> 28) & 0x7);
+    write_u8(third, (obj801c44f8.unk_5c() & 0x1F) as u8);
 }
 
 /// Bit-field reader on `+0x5C`: bit 5, the 3-bit code at bits 6-8 and the 5-bit
@@ -1069,9 +1084,10 @@ pub unsafe fn fn_801c4644(this: usize, _unused: usize, first: usize, second: usi
 /// # Confidence
 /// high - the three rotations are literal.
 pub unsafe fn fn_801c466c(this: usize, _unused: usize, first: usize, second: usize, third: usize) {
-    write_u32(first, (read_u32(this + 0x5C) >> 5) & 0x1);
-    write_u32(second, (read_u32(this + 0x5C) >> 6) & 0x7);
-    write_u8(third, ((read_u32(this + 0x5C) >> 9) & 0x1F) as u8);
+    let obj801c44f8 = Obj801c44f8::at(this);
+    write_u32(first, (obj801c44f8.unk_5c() >> 5) & 0x1);
+    write_u32(second, (obj801c44f8.unk_5c() >> 6) & 0x7);
+    write_u8(third, ((obj801c44f8.unk_5c() >> 9) & 0x1F) as u8);
 }
 
 /// Bit-field reader on `+0x5C`: bit 14, the 3-bit code at bits 15-17 and the
@@ -1087,9 +1103,10 @@ pub unsafe fn fn_801c466c(this: usize, _unused: usize, first: usize, second: usi
 /// # Confidence
 /// high - the three rotations are literal.
 pub unsafe fn fn_801c4694(this: usize, _unused: usize, first: usize, second: usize, third: usize) {
-    write_u32(first, (read_u32(this + 0x5C) >> 14) & 0x1);
-    write_u32(second, (read_u32(this + 0x5C) >> 15) & 0x7);
-    write_u8(third, ((read_u32(this + 0x5C) >> 18) & 0x1F) as u8);
+    let obj801c44f8 = Obj801c44f8::at(this);
+    write_u32(first, (obj801c44f8.unk_5c() >> 14) & 0x1);
+    write_u32(second, (obj801c44f8.unk_5c() >> 15) & 0x7);
+    write_u8(third, ((obj801c44f8.unk_5c() >> 18) & 0x1F) as u8);
 }
 
 /// Bit-field reader on `+0x5C`: bit 23, the 3-bit code at bits 24-26 and the
@@ -1105,9 +1122,10 @@ pub unsafe fn fn_801c4694(this: usize, _unused: usize, first: usize, second: usi
 /// # Confidence
 /// high - the three rotations are literal.
 pub unsafe fn fn_801c46bc(this: usize, _unused: usize, first: usize, second: usize, third: usize) {
-    write_u32(first, (read_u32(this + 0x5C) >> 23) & 0x1);
-    write_u32(second, (read_u32(this + 0x5C) >> 24) & 0x7);
-    write_u8(third, ((read_u32(this + 0x5C) >> 27) & 0x1F) as u8);
+    let obj801c44f8 = Obj801c44f8::at(this);
+    write_u32(first, (obj801c44f8.unk_5c() >> 23) & 0x1);
+    write_u32(second, (obj801c44f8.unk_5c() >> 24) & 0x7);
+    write_u8(third, ((obj801c44f8.unk_5c() >> 27) & 0x1F) as u8);
 }
 
 /// Tail-calls `0x802034FC` on the object embedded at `+8`.
@@ -1212,13 +1230,14 @@ pub unsafe fn fn_801fc2f4() -> u32 {
 /// medium-high - the stores and both branch targets are literal; the record's
 /// role is inferred from the `0x803D1814` block being the boot settings area.
 pub unsafe fn fn_801fc444(this: usize) {
-    if read_u8(this + 0x0C) != 0 {
+    let obj801fc444 = Obj801fc444::at(this);
+    if obj801fc444.unk_c() != 0 {
         platform::call1(0x801F_A88C, 0x803D_1868u32);
         return;
     }
     let block: usize = 0x803D_1814;
-    write_u8(block + 0x6C, read_u8(this + 0x08));
-    write_u16(block + 0x70, read_u16(this + 0x0A));
+    write_u8(block + 0x6C, obj801fc444.unk_8());
+    write_u16(block + 0x70, obj801fc444.unk_a());
     platform::call1(0x801F_C480, 0);
 }
 
@@ -1563,7 +1582,8 @@ pub unsafe fn fn_801c3fc8(_this: usize, out: usize) {
 pub unsafe fn fn_801ca624(_param_1: usize, _param_2: usize, param_3: usize) {
     let slot = (crate::engine::globals::SDA_BASE - 0x4DEC) as usize;
     let global = crate::platform::read_u32(slot) as usize;
-    crate::platform::write_u16(global + 6, 5);
+    let global_view = Obj801ca624::at(global);
+    global_view.set_unk_6(5);
     crate::platform::write_u16(param_3 + 2, 0);
 }
 

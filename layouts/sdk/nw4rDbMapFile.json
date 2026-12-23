@@ -1,0 +1,26 @@
+{
+  "name": "nw4rDbMapFile",
+  "base": null,
+  "size": 16,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "priority"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "dvd_entry"
+    },
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "u32",
+      "name": "next"
+    }
+  ]
+}

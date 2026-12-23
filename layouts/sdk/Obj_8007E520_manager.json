@@ -1,0 +1,20 @@
+{
+  "name": "Obj_8007E520_manager",
+  "base": null,
+  "size": 589424,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 589412,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_8fe64"
+    },
+    {
+      "offset": 589420,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_8fe6c"
+    }
+  ]
+}

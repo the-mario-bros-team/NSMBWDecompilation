@@ -40,6 +40,7 @@
 //! `FUN_800046b4(*ppuVar1,0)`; the instruction stream shows the third argument
 //! in `r5` (`lwz r5,4(r29)`), i.e. the pair's size.
 
+use crate::game::layouts::{Obj80094950, Obj80094950Last, Obj8024da70, Obj8024da70Block, Obj8024da70Entry, ObjW229InstallStateDescriptor, ObjW229bBuildStateState};
 use crate::boot::entry::{SDA1_BASE, SDA2_BASE};
 use crate::boot::{cache, mem};
 use crate::platform;
@@ -233,8 +234,9 @@ unsafe fn w229b_build_state(
     tag: u32,
     release: u32,
 ) {
+    let state_view = ObjW229bBuildStateState::at(state);
     platform::call2(FN_8015F7C0, state as u32, name as u32);
-    platform::write_u32(state, vtable);
+    state_view.set_unk_0(vtable);
     let mut index = 0usize;
     while index < 9 {
         platform::write_u32(
@@ -243,7 +245,7 @@ unsafe fn w229b_build_state(
         );
         index += 1;
     }
-    platform::write_u32(state + 0x30, tag);
+    state_view.set_unk_30(tag);
     platform::call3(FN_802DC780, state as u32, release, event as u32);
 }
 
@@ -883,6 +885,7 @@ unsafe fn w229_install_state(
     destructor: usize,
     handler: Option<usize>,
 ) {
+    let descriptor_view = ObjW229InstallStateDescriptor::at(descriptor);
     // observed: all nine source words are loaded before the first call.
     let mut words = [0u32; 9];
     let mut word = 0;
@@ -908,9 +911,9 @@ unsafe fn w229_install_state(
         );
         slot += 1;
     }
-    platform::write_u32(descriptor, vtable);
+    descriptor_view.set_unk_0(vtable);
     if let Some(handler) = handler {
-        platform::write_u32(descriptor + 0x30, handler as u32);
+        descriptor_view.set_unk_30(handler as u32);
     }
     platform::call3(
         FN_802DC780,
@@ -3538,7 +3541,7 @@ pub unsafe fn fn_80094950() {
     while index < leaf.len() {
         let object = 0x8035_60D0 + leaf[index];
         platform::call1(FN_802D7AA0_D230, object as u32);
-        platform::write_u32(object, 0x8032_97F8);
+        Obj80094950::at(object).set_unk_0(0x8032_97F8);
         platform::call3(FN_802DC780, object as u32, 0x8009_4DE0, (object - 0x0C) as u32);
         index += 1;
     }
@@ -3554,14 +3557,14 @@ pub unsafe fn fn_80094950() {
     while index < derived.len() {
         let object = 0x8035_60D0 + derived[index];
         platform::call1(FN_802D7AA0_D230, object as u32);
-        platform::write_u32(object + 0x114, 0);
-        platform::write_u32(object + 0x118, 0);
-        platform::write_u8(object + 0x11C, 0);
-        platform::write_u8(object + 0x11D, 0);
-        platform::write_u32(object + 0x120, 0);
-        platform::write_u32(object + 0x124, 0);
-        platform::write_u32(object, 0x8032_989C);
-        let vtable = platform::read_u32(object) as usize;
+        Obj80094950::at(object).set_unk_114(0);
+        Obj80094950::at(object).set_unk_118(0);
+        Obj80094950::at(object).set_unk_11c(0);
+        Obj80094950::at(object).set_unk_11d(0);
+        Obj80094950::at(object).set_unk_120(0);
+        Obj80094950::at(object).set_unk_124(0);
+        Obj80094950::at(object).set_unk_0(0x8032_989C);
+        let vtable = Obj80094950::at(object).unk_0() as usize;
         let method = platform::read_u32(vtable + 0x98) as usize;
         platform::call1(method, object as u32);
         platform::call3(
@@ -3607,9 +3610,10 @@ pub unsafe fn fn_80094950() {
 
     // Final object: vtable, two zero words, registration.
     let last = 0x8035_60D0 + 0x152C;
-    platform::write_u32(last, 0x8031_0A78);
-    platform::write_u32(last + 0x24, 0);
-    platform::write_u32(last + 0x28, 0);
+    let last_view = Obj80094950Last::at(last);
+    last_view.set_unk_0(0x8031_0A78);
+    last_view.set_unk_24(0);
+    last_view.set_unk_28(0);
     platform::call3(FN_802DC780, last as u32, 0x8008_8FD0, (last - 0x0C) as u32);
 }
 
@@ -8816,20 +8820,21 @@ const W235C_HEADER_8024DA70_C235: [u32; 10] = [
 /// meaning of the five called constructors is inferred from their shape.
 pub unsafe fn fn_8024da70() {
     let base = BASE_803DEF40_C235;
+    let base_view = Obj8024da70::at(base);
     platform::write_u8(SDA_49D0_C235, 1);
-    platform::write_u8(base, 1);
-    platform::write_u8(base + 1, 0);
-    platform::write_u8(base + 2, 1);
-    platform::write_u8(base + 3, 0);
-    platform::write_u32(base + 4, 2);
-    platform::write_u32(base + 8, 0);
+    base_view.set_unk_0(1);
+    base_view.set_unk_1(0);
+    base_view.set_unk_2(1);
+    base_view.set_unk_3(0);
+    base_view.set_unk_4(2);
+    base_view.set_unk_8(0);
     let _ = platform::call3(FN_800046B4_C235, (base + 0x0C) as u32, 0, 0x6C);
 
-    platform::write_u8(base + 0x180, 0);
-    platform::write_u16(base + 0x200, 0);
-    platform::write_u32(base + 0x204, 0);
-    platform::write_u32(base + 0x208, 0);
-    platform::write_u32(base + 0x20C, 0);
+    base_view.set_unk_180(0);
+    base_view.set_unk_200(0);
+    base_view.set_unk_204(0);
+    base_view.set_unk_208(0);
+    base_view.set_unk_20c(0);
     platform::write_u8(SDA_49CC_C235, 0);
     platform::write_u32(SDA_49C8_C235, 0);
     let mut offset = 0x210usize;
@@ -8838,9 +8843,9 @@ pub unsafe fn fn_8024da70() {
         offset += 4;
     }
     platform::write_u32(SDA_49C4_C235, 0);
-    platform::write_u32(base + 0x230, 0);
-    platform::write_u32(base + 0x234, 0);
-    platform::write_u32(base + 0x238, 0);
+    base_view.set_unk_230(0);
+    base_view.set_unk_234(0);
+    base_view.set_unk_238(0);
 
     let mut word = 0usize;
     while word < W235C_HEADER_8024DA70_C235.len() {
@@ -8854,8 +8859,8 @@ pub unsafe fn fn_8024da70() {
         record += 1;
     }
 
-    platform::write_u32(base + 0xA40, 0);
-    platform::write_u32(base + 0xA44, 0xFFFF_FFFF);
+    base_view.set_unk_a40(0);
+    base_view.set_unk_a44(0xFFFF_FFFF);
     let mut scratch = crate::platform::GuestLocal::new( [0u32; 2]);
     let mut element = 0usize;
     while element < 32 {
@@ -8869,6 +8874,7 @@ pub unsafe fn fn_8024da70() {
     }
 
     let block = base + 0x1048;
+    let block_view = Obj8024da70Block::at(block);
     let _ = platform::call6(
         FN_8025F6D0_C235,
         block as u32,
@@ -8886,7 +8892,7 @@ pub unsafe fn fn_8024da70() {
         0x44,
         0x80,
     );
-    platform::write_u32(block + 0x10, 0xFFFF_FFFF);
+    block_view.set_unk_10(0xFFFF_FFFF);
     let mut word = 0usize;
     while word < 4 {
         platform::write_u32(block + 0x14 + word * 4, 0);
@@ -8902,14 +8908,15 @@ pub unsafe fn fn_8024da70() {
     platform::write_u32(SDA_49B8_C235, 0);
     platform::write_u8(SDA_49B8_C235 + 4, 0);
     let entry = base + 0x54E8;
-    platform::write_u32(entry, VTABLE_8034E708_C235);
+    let entry_view = Obj8024da70Entry::at(entry);
+    entry_view.set_unk_0(VTABLE_8034E708_C235);
     platform::call1(FN_801C04D0_C235, (entry + 8) as u32);
     platform::call1(FN_801C04D0_C235, (entry + 0x38) as u32);
     platform::call1(FN_801C04D0_C235, (entry + 0x68) as u32);
-    platform::write_u8(entry + 4, 0);
-    platform::write_u8(entry + 5, 0);
-    platform::write_u8(entry + 6, 0);
-    platform::write_u8(entry + 7, 0);
+    entry_view.set_unk_4(0);
+    entry_view.set_unk_5(0);
+    entry_view.set_unk_6(0);
+    entry_view.set_unk_7(0);
 }
 
 /// `r13 - 0x49A8` (`0x8042ACD8`): first of five words written by

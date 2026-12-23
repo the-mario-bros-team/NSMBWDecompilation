@@ -1,0 +1,20 @@
+{
+  "name": "Obj_80198870_slot_base",
+  "base": null,
+  "size": 120,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 112,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_70"
+    },
+    {
+      "offset": 116,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_74"
+    }
+  ]
+}

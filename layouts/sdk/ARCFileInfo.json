@@ -1,0 +1,20 @@
+{
+  "name": "ARCFileInfo",
+  "base": null,
+  "size": 8,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "handle"
+    },
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "data_offset"
+    }
+  ]
+}

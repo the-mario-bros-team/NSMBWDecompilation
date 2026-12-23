@@ -1,0 +1,32 @@
+{
+  "name": "Obj_80062920",
+  "base": null,
+  "size": 1000,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 984,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3d8"
+    },
+    {
+      "offset": 988,
+      "size": 4,
+      "type": "u32",
+      "name": "track_begin"
+    },
+    {
+      "offset": 992,
+      "size": 4,
+      "type": "u32",
+      "name": "track_end"
+    },
+    {
+      "offset": 996,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3e4"
+    }
+  ]
+}
