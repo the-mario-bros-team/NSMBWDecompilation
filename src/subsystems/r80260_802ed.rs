@@ -7546,21 +7546,21 @@ pub unsafe fn fn_80284c80(this: usize) {
 
     lock_manager();
 
-    if read_u8(this + 0xcc) == 0 {
+    if Obj80284a40::at(this as usize).unk_cc() == 0 {
         unlock_manager();
         return;
     }
-    if read_u8(this + 0xcd) == 0 {
+    if Obj80284a40::at(this as usize).unk_cd() == 0 {
         unlock_manager();
         return;
     }
-    if read_u8(this + 0xce) != 0 {
+    if Obj80284a40::at(this as usize).unk_ce() != 0 {
         finish(this);
         return;
     }
 
-    let state = read_u8(this + 0xcf);
-    if state != 0 && read_u32(this + 0x114) == 0 {
+    let state = Obj80284a40::at(this as usize).unk_cf();
+    if state != 0 && Obj80284a40::at(this as usize).unk_114() == 0 {
         teardown(this);
         return;
     }
@@ -7572,8 +7572,8 @@ pub unsafe fn fn_80284c80(this: usize) {
     if platform::call3(
         0x8028_4F30,
         this as u32,
-        read_u32(this + 0xe0),
-        read_u32(this + 0xe4),
+        Obj80284a40::at(this as usize).unk_e0(),
+        Obj80284a40::at(this as usize).unk_e4(),
     ) != 0
     {
         finish(this);

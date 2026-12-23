@@ -1,0 +1,32 @@
+{
+  "name": "nw4rG3dResVtxFurPos",
+  "base": null,
+  "size": 40,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "i32",
+      "name": "array_offset"
+    },
+    {
+      "offset": 29,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_1d"
+    },
+    {
+      "offset": 32,
+      "size": 4,
+      "type": "i32",
+      "name": "index_count"
+    },
+    {
+      "offset": 36,
+      "size": 4,
+      "type": "i32",
+      "name": "index_stride"
+    }
+  ]
+}

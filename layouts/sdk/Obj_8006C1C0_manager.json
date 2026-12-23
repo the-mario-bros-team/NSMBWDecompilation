@@ -1,0 +1,14 @@
+{
+  "name": "Obj_8006C1C0_manager",
+  "base": null,
+  "size": 3019,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 3018,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_bca"
+    }
+  ]
+}

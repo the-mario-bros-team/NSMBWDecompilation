@@ -1,0 +1,56 @@
+{
+  "name": "Obj_8007E520",
+  "base": null,
+  "size": 64,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 32,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_20"
+    },
+    {
+      "offset": 36,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_24"
+    },
+    {
+      "offset": 40,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_28"
+    },
+    {
+      "offset": 44,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2c"
+    },
+    {
+      "offset": 48,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_30"
+    },
+    {
+      "offset": 52,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_34"
+    },
+    {
+      "offset": 56,
+      "size": 4,
+      "type": "u32",
+      "name": "records"
+    },
+    {
+      "offset": 60,
+      "size": 4,
+      "type": "u32",
+      "name": "record_count"
+    }
+  ]
+}

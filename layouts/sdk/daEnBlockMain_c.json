@@ -1,0 +1,20 @@
+{
+  "name": "daEnBlockMain_c",
+  "base": null,
+  "size": 1677,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 1634,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_662"
+    },
+    {
+      "offset": 1676,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_68c"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "name": "Obj_8000b530",
+  "base": null,
+  "size": 52892,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 52880,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_ce90"
+    },
+    {
+      "offset": 52888,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_ce98"
+    },
+    {
+      "offset": 52890,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_ce9a"
+    }
+  ]
+}

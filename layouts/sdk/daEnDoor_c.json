@@ -1,0 +1,20 @@
+{
+  "name": "daEnDoor_c",
+  "base": null,
+  "size": 1500,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 676,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2a4"
+    },
+    {
+      "offset": 1499,
+      "size": 1,
+      "type": "u8",
+      "name": "parent_info"
+    }
+  ]
+}

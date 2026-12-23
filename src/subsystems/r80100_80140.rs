@@ -38,6 +38,7 @@
 //! `0x80102DB0` and `0x80103B40` were never translated, so they are not
 //! promoted; they remain future targets in the coverage doc.
 
+use crate::game::layouts::{Obj801045a0, Obj801045a0Leaf, Obj801045a0Node, Obj801045a0Parent, Obj801045a0Secondary};
 use crate::game::layouts::{DActor, DCsvData, DHbmManage, DResetManage, DWarningManager, DaFarBG, DaIce, DaIceBall, Nw4rG3dResNode, Nw4rSndDetailBasicSound, Nw4rSndSoundArchiveSoundInfo, Obj80100030, Obj80100390, Obj80100da0Arg, Obj80100da0Object, Obj80100da0Record, Obj801012f0, Obj80101990, Obj80101990Entry, Obj80101990Record, Obj80102ca0, Obj801037c0, Obj801038f0Record, Obj80103ca0Source, Obj80105370, Obj80105fd0, Obj80105fd0Row, Obj80106200, Obj801062b0, Obj801072b0, Obj801072c0, Obj801072d0, Obj80108370, Obj8010b510, Obj8010b560, Obj8010b560Object, Obj8010b6c0, Obj8010b730, Obj8010b750, Obj8010b770, Obj8010d4a0, Obj8010e6e0, Obj8010e700, Obj8010e720, Obj8010fe90, Obj80113ab0, Obj80113c80, Obj80114000, Obj80114020, Obj80115e20, Obj80118a20, Obj80118a20Bg, Obj8011a470, Obj8011b220, Obj8011d720, Obj8011d980, Obj8011e720, Obj8011e720P, Obj8011ed10, Obj8011ed10Arg, Obj8011f6d0, Obj8011fca0, Obj80121060, Obj80123a10, Obj80123a10This, Obj80124c70, Obj80124d70, ObjUpdateSoundHandles, ObjUpdateSoundHandlesState};
 use crate::platform::{self, read_u32, read_u8, read_u16, read_f32, write_u8, write_u16, write_u32, write_f32, call0, call1, call2, call3, call4, call5, call6};
 use crate::runtime::cpp::{ptmf_scall, Descriptor};
@@ -4969,7 +4970,7 @@ pub unsafe fn fn_801045a0(this: u32) {
     }
 
     let primary_src = platform::read_u32(0x8042_A1A0);
-    let primary_obj = platform::read_u32(this as usize + 0x10);
+    let primary_obj = Obj801045a0::at(this as usize).unk_10();
     let pos1 = platform::GuestLocal::at_frame_unwritten(0x18, [0.0f32; 2]);
     let pos1_addr = pos1.as_mut_ptr() as u32;
     platform::call2(0x8006_A5E0, pos1_addr, primary_src.wrapping_add(0xAC));
@@ -4984,34 +4985,30 @@ pub unsafe fn fn_801045a0(this: u32) {
     update_sound_handles(primary_obj, 0x90);
 
     if (platform::read_u16(0x8042_A19E) as i16) == 1 {
-        let secondary_obj = platform::read_u32(this as usize + 0x20);
+        let secondary_obj = Obj801045a0::at(this as usize).unk_20();
         let zero = platform::read_f32(0x8042_D1F4);
-        platform::write_f32(secondary_obj as usize + 0xA4, zero);
-        platform::write_f32(secondary_obj as usize + 0xA8, zero);
+        Obj801045a0Secondary::at(secondary_obj as usize).set_unk_a4(zero);
+        Obj801045a0Secondary::at(secondary_obj as usize).set_unk_a8(zero);
         update_sound_handles(secondary_obj, 0x70);
     } else {
         let secondary_src = platform::read_u32(0x8042_A1A0);
-        let secondary_obj = platform::read_u32(this as usize + 0x20);
+        let secondary_obj = Obj801045a0::at(this as usize).unk_20();
         let pos2 = platform::GuestLocal::at_frame_unwritten(0x10, [0.0f32; 2]);
         let pos2_addr = pos2.as_mut_ptr() as u32;
         platform::call2(0x8006_A5E0, pos2_addr, secondary_src.wrapping_add(0xAC));
-        platform::write_f32(
-            secondary_obj as usize + 0xA4,
-            platform::read_f32(pos2_addr as usize),
+        Obj801045a0Secondary::at(secondary_obj as usize).set_unk_a4(platform::read_f32(pos2_addr as usize),
         );
-        platform::write_f32(
-            secondary_obj as usize + 0xA8,
-            platform::read_f32(pos2_addr as usize + 4),
+        Obj801045a0Secondary::at(secondary_obj as usize).set_unk_a8(platform::read_f32(pos2_addr as usize + 4),
         );
         update_sound_handles(secondary_obj, 0x50);
     }
 
     let mut node = platform::read_u32(platform::read_u32(0x8042_A1A0) as usize + 0x184);
     while node != 0 {
-        if platform::read_u8(node as usize + 0x124) != 0 {
-            let p1 = platform::read_u32(node as usize + 0x1CC);
-            let p2 = platform::read_u32(p1 as usize + 0x04);
-            let slot = platform::read_u8(p2 as usize + 0x151) as u32;
+        if Obj801045a0Node::at(node as usize).unk_124() != 0 {
+            let p1 = Obj801045a0Node::at(node as usize).unk_1cc();
+            let p2 = Obj801045a0Parent::at(p1 as usize).unk_4();
+            let slot = Obj801045a0Leaf::at(p2 as usize).unk_151() as u32;
             let obj = platform::read_u32(
                 this.wrapping_add(slot << 2).wrapping_add(0x10) as usize,
             );
@@ -5028,7 +5025,7 @@ pub unsafe fn fn_801045a0(this: u32) {
             );
             update_sound_handles(obj, 0x30);
         }
-        node = platform::read_u32(node as usize + 0x184);
+        node = Obj801045a0Node::at(node as usize).unk_184();
     }
 
     let key = platform::read_u8(0x8042_A24D) as u32;
@@ -5038,7 +5035,7 @@ pub unsafe fn fn_801045a0(this: u32) {
         let pos4 = platform::GuestLocal::at_frame_unwritten(0x20, [0.0f32; 2]);
         let pos4_addr = pos4.as_mut_ptr() as u32;
         platform::call2(0x8006_A5E0, pos4_addr, actor.wrapping_add(0xAC));
-        let listener = platform::read_u32(this as usize + 0x04);
+        let listener = Obj801045a0::at(this as usize).unk_4();
         let vtbl = platform::read_u32(listener as usize);
         let vfn = platform::read_u32(vtbl as usize + 0x20);
         platform::call2(vfn as usize, listener, pos4_addr);

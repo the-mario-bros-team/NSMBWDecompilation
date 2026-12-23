@@ -1,0 +1,14 @@
+{
+  "name": "Obj_8007C950_b",
+  "base": null,
+  "size": 5424,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 5420,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_152c"
+    }
+  ]
+}

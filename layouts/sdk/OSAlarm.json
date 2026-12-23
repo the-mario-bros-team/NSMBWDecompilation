@@ -19,7 +19,19 @@
       "offset": 8,
       "size": 4,
       "type": "u32",
+      "name": "fire_hi"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
       "name": "unk_8"
+    },
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "u32",
+      "name": "fire_lo"
     },
     {
       "offset": 12,
@@ -38,7 +50,20 @@
       "size": 4,
       "type": "u32",
       "name": "next"
+    },
+    {
+      "offset": 24,
+      "size": 4,
+      "type": "u32",
+      "name": "period_hi"
+    },
+    {
+      "offset": 28,
+      "size": 4,
+      "type": "u32",
+      "name": "period_lo"
     }
   ],
-  "note": "SDK structure; names describe what the code does with each field (src/runtime/os.rs)."
+  "note": "SDK structure; names describe what the code does with each field (src/runtime/os.rs).",
+  "size": 32
 }

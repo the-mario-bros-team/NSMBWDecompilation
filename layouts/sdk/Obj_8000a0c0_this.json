@@ -1,0 +1,14 @@
+{
+  "name": "Obj_8000a0c0_this",
+  "base": null,
+  "size": 169,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 168,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_a8"
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 {
   "name": "OSContext",
   "base": null,
+  "size": 416,
   "vptr": null,
   "fields": [
     {
@@ -16,10 +17,22 @@
       "name": "unk_8"
     },
     {
+      "offset": 40,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_28"
+    },
+    {
       "offset": 52,
       "size": 4,
       "type": "u32",
       "name": "unk_34"
+    },
+    {
+      "offset": 84,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_54"
     },
     {
       "offset": 128,
@@ -34,10 +47,22 @@
       "name": "unk_8c"
     },
     {
+      "offset": 404,
+      "size": 4,
+      "type": "u32",
+      "name": "fpscr"
+    },
+    {
       "offset": 408,
       "size": 4,
       "type": "u32",
       "name": "unk_198"
+    },
+    {
+      "offset": 412,
+      "size": 4,
+      "type": "u32",
+      "name": "srr1"
     },
     {
       "offset": 412,
@@ -141,6 +166,5 @@
       "type": "u32",
       "name": "unk_308"
     }
-  ],
-  "note": "Record reached through a pointer in src/runtime/os.rs."
+  ]
 }

@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{HbBatteryState, HbLayoutOwner, HbLytPane};
 use crate::game::layouts::{HomebuttonHomeButton};
 use crate::ui::hud::*;
 
@@ -81,8 +82,9 @@ pub unsafe fn homebutton_home_button_init_volume(this: usize) {
         // observed: no bounds check; `index == -1` addresses `+0x2EC`.
         let slot_addr = (this as isize + 0x2F0 + (index as isize) * 4) as usize;
         let pane = platform::read_u32(slot_addr) as usize;
+        let pane_view = HbLytPane::at(pane);
         platform::call1(FN_80171400, p32(pane));
-        platform::write_u32(pane + 0x14, 1);
+        pane_view.set_unk_14(1);
     }
 }
 
@@ -194,7 +196,8 @@ pub unsafe fn homebutton_home_button_init_battery(this: usize, players: usize) {
         // observed: `iVar4` advances by one word per player, so the owner is
         // `this + 0x23C + player * 4`.
         let layout_owner = platform::read_u32(this + 0x23C + player * 4) as usize;
-        let layout = platform::read_u32(layout_owner + 0x10) as usize;
+        let layout_owner_view = HbLayoutOwner::at(layout_owner);
+        let layout = layout_owner_view.unk_10() as usize;
 
         // observed: `N_Trans` is hidden when the slot word is zero.
         let show = if connected { 1u8 } else { 0u8 };
@@ -208,10 +211,8 @@ pub unsafe fn homebutton_home_button_init_battery(this: usize, players: usize) {
                 platform::read_u32(S_N_TRANS),
                 1,
             ) as usize;
-            platform::write_u8(
-                trans + 0xCF,
-                (platform::read_u8(trans + 0xCF) & 0xFE) | show,
-            );
+            let trans_view = HbLytPane::at(trans);
+            trans_view.set_unk_cf((trans_view.unk_cf() & 0xFE) | show);
         }
 
         let state = if connected { 0x11 } else { 0x10 };
@@ -219,7 +220,7 @@ pub unsafe fn homebutton_home_button_init_battery(this: usize, players: usize) {
         let slot = (this as isize + 0x2F0 + (index as isize) * 4) as usize;
         let pane = platform::read_u32(slot) as usize;
         platform::call1(FN_80171400, p32(pane));
-        platform::write_u32(pane + 0x14, 1);
+        HbLytPane::at(pane).set_unk_14(1);
 
         platform::write_u8(this + 0x80 + player, show);
 
@@ -234,7 +235,8 @@ pub unsafe fn homebutton_home_button_init_battery(this: usize, players: usize) {
 
     // observed: four groups of four battery-power panes, all hidden.
     let battery_owner = homebutton_home_button.unk_238() as usize;
-    let battery_layout = platform::read_u32(battery_owner + 0x10) as usize;
+    let battery_owner_view = HbLayoutOwner::at(battery_owner);
+    let battery_layout = battery_owner_view.unk_10() as usize;
     for i in 0..16usize {
         let name = platform::read_u32(TABLE_BATTERY_POWER_PANES + i * 4);
         let pane = platform::call3(
@@ -243,7 +245,7 @@ pub unsafe fn homebutton_home_button_init_battery(this: usize, players: usize) {
             name,
             1,
         ) as usize;
-        platform::write_u8(pane + 0xCF, platform::read_u8(pane + 0xCF) & 0xFE);
+        HbLytPane::at(pane).set_unk_cf(HbLytPane::at(pane).unk_cf() & 0xFE);
     }
 
     homebutton_home_button.set_unk_7c(0);
@@ -282,10 +284,12 @@ pub unsafe fn homebutton_home_button_init_battery(this: usize, players: usize) {
 pub unsafe fn homebutton_home_button_calc_battery(this: usize, player: u32) {
     let homebutton_home_button = HomebuttonHomeButton::at(this);
     let state = this + player as usize * 0x18;
-    let segments = platform::read_u8(state + 0x1C0);
+    let state_view = HbBatteryState::at(state);
+    let segments = state_view.unk_1c0();
 
     let layout_owner = homebutton_home_button.unk_238() as usize;
-    let layout = platform::read_u32(layout_owner + 0x10) as usize;
+    let layout_owner_view = HbLayoutOwner::at(layout_owner);
+    let layout = layout_owner_view.unk_10() as usize;
 
     for segment in 0..4u32 {
         let name = platform::read_u32(
@@ -300,7 +304,7 @@ pub unsafe fn homebutton_home_button_calc_battery(this: usize, player: u32) {
 
         // observed: `if (i < *(byte *)(state + 0x1c0))` -> bit 0 set.
         let bit = if (segment as u8) < segments { 1 } else { 0 };
-        platform::write_u8(pane + 0xCF, (platform::read_u8(pane + 0xCF) & 0xFE) | bit);
+        HbLytPane::at(pane).set_unk_cf((HbLytPane::at(pane).unk_cf() & 0xFE) | bit);
     }
 
     // observed: 0 or 1 segment -> state 0x15, otherwise 0x11.
@@ -309,7 +313,7 @@ pub unsafe fn homebutton_home_button_calc_battery(this: usize, player: u32) {
     let slot = (this as isize + 0x2F0 + (index as isize) * 4) as usize;
     let pane = platform::read_u32(slot) as usize;
     platform::call1(FN_80171400, p32(pane));
-    platform::write_u32(pane + 0x14, 1);
+    HbLytPane::at(pane).set_unk_14(1);
 
     if (homebutton_home_button.unk_7c() as i32) < 100 {
         homebutton_home_button.set_unk_7c(0);
@@ -352,6 +356,7 @@ pub unsafe fn homebutton_home_button_calc_battery(this: usize, player: u32) {
 /// medium - the arithmetic and call order are exact; the GX helper identities
 /// are inferred from their arguments (`// unknown:` exact GX entry points).
 pub unsafe fn homebutton_home_button_draw(this: usize) {
+    let this_homebutton_home_button = HomebuttonHomeButton::at(this);
     let homebutton_home_button = HomebuttonHomeButton::at(this);
     platform::call0(FN_80175170);
 
@@ -389,7 +394,7 @@ pub unsafe fn homebutton_home_button_draw(this: usize) {
     let color_word = if homebutton_home_button.unk_460() == 0 {
         alpha & 0xFF
     } else {
-        ((platform::read_u32(this + 0x460) & 0x00FF_FFFF) << 8) | (alpha & 0xFF)
+        ((this_homebutton_home_button.unk_460_u32() & 0x00FF_FFFF) << 8) | (alpha & 0xFF)
     };
     let mut color = crate::platform::GuestLocal::new( [0u32; 5]);
     color[0] = color_word;
