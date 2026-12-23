@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DModelPlayDate};
 
 
 /// Constructs a `dModelPlayBase_c` screen in place.
@@ -38,26 +39,27 @@ use crate::game::bases::*;
 /// medium - the body is explicit; the class attribution is `// inferred:` from
 /// the adjacent `dModelPlayBase_c` table and vtable family.
 pub unsafe fn fn_80626810(actor: usize) -> usize {
+    let model_play_date = DModelPlayDate::at(actor);
     // observed: Ghidra drops the `this` argument of the base constructor.
     abi_call1!(0x8006_C420, actor);
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x807D_B260));
-    platform::write_u32(actor + 0x70, crate::platform::rel(0x807D_B2E0));
-    platform::write_u32(actor + 0x74, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + 0x78, crate::platform::rel(0x807D_B310));
-    platform::write_u32(actor + 0x7C, crate::platform::rel(0x807D_B328));
-    platform::write_u32(actor + 0x80, actor as u32);
-    platform::write_u32(actor + 0x84, 0);
+    platform::write_u32(actor + DModelPlayDate::OFFSET_VPTR, crate::platform::rel(0x807D_B260));
+    platform::write_u32(model_play_date.state_mgr_addr() as usize, crate::platform::rel(0x807D_B2E0));
+    platform::write_u32(actor + DModelPlayDate::OFFSET_STATE_MGR + 0x4, crate::platform::rel(0x807D_1018));
+    platform::write_u32(actor + DModelPlayDate::OFFSET_STATE_MGR + 0x8, crate::platform::rel(0x807D_B310));
+    platform::write_u32(actor + DModelPlayDate::OFFSET_STATE_MGR + 0xC, crate::platform::rel(0x807D_B328));
+    platform::write_u32(actor + DModelPlayDate::OFFSET_STATE_MGR + 0x10, actor as u32);
+    platform::write_u32(actor + DModelPlayDate::OFFSET_STATE_MGR + 0x14, 0);
     // unknown: 0x8015FC90 builds the NW4R interface wrapper.
     abi_call4!(
         0x8015_FC90,
-        actor + 0x88,
-        actor + 0x74,
-        actor + 0x78,
+        actor + DModelPlayDate::OFFSET_STATE_MGR + 0x18,
+        actor + DModelPlayDate::OFFSET_STATE_MGR + 0x4,
+        actor + DModelPlayDate::OFFSET_STATE_MGR + 0x8,
         crate::platform::rel(0x8082_5A08u32)
     );
-    platform::write_u32(actor + 0x70, crate::platform::rel(0x807D_B2B0));
-    abi_call1!(0x800C_8950, actor + 0xAC);
-    platform::write_u8(actor + 0x278, 0);
+    platform::write_u32(model_play_date.state_mgr_addr() as usize, crate::platform::rel(0x807D_B2B0));
+    abi_call1!(0x800C_8950, actor + DModelPlayDate::OFFSET_LAYOUT);
+    model_play_date.set_unk_278(0);
     actor
 }
 
@@ -152,10 +154,11 @@ pub unsafe fn fn_80626940(this: usize, free: i32) -> usize {
 /// medium - every copied offset and both call arguments are literal; the
 /// transform post-processing role of `0x800B37E0` is `// unknown:`.
 pub unsafe fn fn_80627080(this: usize) {
-    if platform::read_u32(this + 0x27C) != 4 {
+    let model_play_date = DModelPlayDate::at(this);
+    if model_play_date.unk_27c() != 4 {
         return;
     }
-    let source = platform::read_u32(this + 0x274) as usize;
+    let source = model_play_date.unk_274() as usize;
 
     // observed: 3x4 matrix record at r1+0x08. Words 0..2 are the translation,
     // word 3 is never written by the stream, words 4..15 are the copied basis.
@@ -219,28 +222,29 @@ pub unsafe fn fn_80627080(this: usize) {
 /// translation uses `0` there (`// unknown:`, unreachable in the shipped
 /// script) exactly as `docs/SPEC_WAVE150_BASES.md:499-505` prescribes.
 pub unsafe fn fn_80626db0(this: usize) {
+    let model_play_date = DModelPlayDate::at(this);
     /// Message bank id shared by every `0x800C9A60` call in this body.
     const MSG_BANK: u32 = 302;
 
     let manager = call0_ret(0x800C_DC60); // global message manager
-    if platform::read_u8(this + 0x27A) == 0 {
+    if model_play_date.unk_27a() == 0 {
         return;
     }
-    platform::write_u8(this + 0x27A, 0);
+    model_play_date.set_unk_27a(0);
 
-    let mut bound = crate::platform::GuestLocal::new( platform::read_u32(this + 0x288) + 1);
+    let mut bound = crate::platform::GuestLocal::new( model_play_date.unk_288() + 1);
     abi_call3!(
         0x800B_3BE0,
         (bound.as_mut_ptr() as *mut u32) as usize,
-        platform::read_u32(this + 0x250),
+        model_play_date.unk_250(),
         1
     );
 
-    let counter = platform::read_u32(this + 0x28C);
+    let counter = model_play_date.unk_28c();
     if counter <= 19 {
         // Counter arm: show the text pane, hide the icon pane.
-        pane_selected(platform::read_u32(this + 0x254) as usize, true);
-        pane_selected(platform::read_u32(this + 0x258) as usize, false);
+        pane_selected(model_play_date.unk_254() as usize, true);
+        pane_selected(model_play_date.unk_258() as usize, false);
 
         let mut digits = 1u32;
         let mut v = counter + 1;
@@ -259,7 +263,7 @@ pub unsafe fn fn_80626db0(this: usize) {
         );
         abi_call6!(
             0x800C_9A60,
-            platform::read_u32(this + 0x254),
+            model_play_date.unk_254(),
             manager,
             MSG_BANK,
             22,
@@ -268,8 +272,8 @@ pub unsafe fn fn_80626db0(this: usize) {
         );
     } else {
         // Icon arm: hide the text pane, show the icon pane.
-        pane_selected(platform::read_u32(this + 0x254) as usize, false);
-        pane_selected(platform::read_u32(this + 0x258) as usize, true);
+        pane_selected(model_play_date.unk_254() as usize, false);
+        pane_selected(model_play_date.unk_258() as usize, true);
 
         // unknown: `r6` (the style) is forwarded unchanged for counters
         // 25..=36; the call sites never set it, so the script cannot rest
@@ -280,7 +284,7 @@ pub unsafe fn fn_80626db0(this: usize) {
         }
         if counter.wrapping_sub(23) <= 1 {
             style = 24;
-            if platform::read_u32(this + 0x288) == 7 {
+            if model_play_date.unk_288() == 7 {
                 style = 27;
             }
         }
@@ -292,7 +296,7 @@ pub unsafe fn fn_80626db0(this: usize) {
         }
         abi_call6!(
             0x800C_9A60,
-            platform::read_u32(this + 0x258),
+            model_play_date.unk_258(),
             manager,
             MSG_BANK,
             style,
@@ -306,30 +310,30 @@ pub unsafe fn fn_80626db0(this: usize) {
         0x800B_3B60,
         this + 0x284,
         crate::platform::rel(0x807D_B230u32), // "Wm_2d_movieopen" block
-        platform::read_u32(this + 0x24C),
+        model_play_date.unk_24c(),
         1
     );
 
     // Panel phasing. Phase 0 and 1 return before the coin message.
-    let phase = platform::read_u32(this + 0x294);
+    let phase = model_play_date.unk_294();
     if phase == 0 {
-        pane_selected(platform::read_u32(this + 0x244) as usize, false);
+        pane_selected(model_play_date.unk_244() as usize, false);
         return;
     }
-    pane_selected(platform::read_u32(this + 0x244) as usize, true);
+    pane_selected(model_play_date.unk_244() as usize, true);
     if phase == 1 {
-        pane_selected(platform::read_u32(this + 0x260) as usize, true);
+        pane_selected(model_play_date.unk_260() as usize, true);
         return;
     }
-    pane_selected(platform::read_u32(this + 0x260) as usize, false);
+    pane_selected(model_play_date.unk_260() as usize, false);
     if phase == 3 {
-        pane_selected(platform::read_u32(this + 0x264) as usize, false);
-        pane_selected(platform::read_u32(this + 0x270) as usize, false);
+        pane_selected(model_play_date.unk_264() as usize, false);
+        pane_selected(model_play_date.unk_270() as usize, false);
     } else {
-        let a = platform::read_u32(this + 0x264) as usize;
+        let a = model_play_date.unk_264() as usize;
         pane_selected(a, true);
         platform::write_u8(a + 0xB8, 0xFF);
-        let b = platform::read_u32(this + 0x270) as usize;
+        let b = model_play_date.unk_270() as usize;
         pane_selected(b, true);
         let one = platform::read_f32(crate::platform::rel(0x807C_6FC8)); // 1.0
         platform::write_f32(b + 0x44, one);
@@ -338,10 +342,10 @@ pub unsafe fn fn_80626db0(this: usize) {
     }
 
     // Coin message: ids {4, 1, 3, 2} at 0x807C6FB8.
-    let id = platform::read_u32(crate::platform::rel(0x807C_6FB8) + platform::read_u32(this + 0x298) as usize * 4);
+    let id = platform::read_u32(crate::platform::rel(0x807C_6FB8) + model_play_date.unk_298() as usize * 4);
     abi_call6!(
         0x800C_9A60,
-        platform::read_u32(this + 0x248),
+        model_play_date.unk_248(),
         manager,
         MSG_BANK,
         id,
@@ -452,21 +456,22 @@ pub unsafe fn fn_806269a0(this: usize, free: i32) -> usize {
 /// tick target has no Rust body yet (lane A adds `fn_80627240`), so it is called
 /// through `abi_call1!` with the raw address.
 pub unsafe fn fn_80627350(this: usize) {
-    if platform::read_i32(this + 0x27C) == 3 {
-        let countdown = platform::read_i32(this + 0x284);
-        platform::write_u8(this + 0x27A, 1);
-        platform::write_i32(this + 0x284, countdown - 1);
+    let model_play_date = DModelPlayDate::at(this);
+    if (model_play_date.unk_27c() as i32) == 3 {
+        let countdown = model_play_date.unk_284() as i32;
+        model_play_date.set_unk_27a(1);
+        model_play_date.set_unk_284((countdown - 1) as u32);
         crate::platform::in_frame(crate::platform::rel(0x8062_6DB0u32), || fn_80626db0(this));
     }
-    let state = platform::read_i32(this + 0x27C);
+    let state = model_play_date.unk_27c() as i32;
     if state == 0 || state == 5 {
-        if platform::read_i32(this + 0x290) != 1 {
+        if (model_play_date.unk_290() as i32) != 1 {
             abi_call1!(crate::platform::rel(0x8062_7240), this);
         }
     } else {
         abi_call1!(crate::platform::rel(0x8062_7240), this);
     }
-    platform::write_u8(this + 0x27B, 1);
+    model_play_date.set_unk_27b(1);
 }
 
 /// Commits the staged state word `+0x280` into the live `+0x27C` and enters its
@@ -499,23 +504,24 @@ pub unsafe fn fn_80627350(this: usize) {
 /// argument-less `FUN_80627240()` call keeps `r3 == this`, which the raw words
 /// confirm (`mr r31,r3` and no clobber before `bl`).
 pub unsafe fn fn_806273e0(this: usize) {
-    let next = platform::read_i32(this + 0x280);
+    let model_play_date = DModelPlayDate::at(this);
+    let next = model_play_date.unk_280() as i32;
     if next != 8 {
-        platform::write_i32(this + 0x27C, next);
-        platform::write_i32(this + 0x280, 8);
+        model_play_date.set_unk_27c((next) as u32);
+        model_play_date.set_unk_280((8) as u32);
         if next == 0 || next == 5 {
-            if platform::read_i32(this + 0x290) != 1 {
+            if (model_play_date.unk_290() as i32) != 1 {
                 abi_call1!(crate::platform::rel(0x8062_7240), this);
             }
         } else {
             abi_call1!(crate::platform::rel(0x8062_7240), this);
         }
     }
-    if abi_call2!(0x800C_9610, this + 0xAC, 0xFFFF_FFFF) == 0 {
+    if abi_call2!(0x800C_9610, this + DModelPlayDate::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
         // observed: the layout vtable lives at `+0x70` while `this` is `+0x70`.
-        let vtable = platform::read_u32(this + 0x70) as usize;
+        let vtable = platform::read_u32(model_play_date.state_mgr_addr() as usize) as usize;
         let enter = platform::read_u32(vtable + 0x18) as usize;
-        abi_call2!(enter, this + 0x70, crate::platform::rel(0x8082_5A08u32));
+        abi_call2!(enter, this + DModelPlayDate::OFFSET_STATE_MGR, crate::platform::rel(0x8082_5A08u32));
     }
 }
 
@@ -552,14 +558,15 @@ pub unsafe fn fn_806273e0(this: usize) {
 /// `< 6` boundary, the two animation calls and both builder calls are literal;
 /// the table word is read at runtime exactly as the raw `lwzx` does.
 pub unsafe fn fn_80627240(this: usize) {
-    abi_call1!(0x800C_9500, this + 0xAC);
-    let index = platform::read_i32(this + 0x27C);
+    let model_play_date = DModelPlayDate::at(this);
+    abi_call1!(0x800C_9500, this + DModelPlayDate::OFFSET_LAYOUT);
+    let index = model_play_date.unk_27c() as i32;
     let offset = (index as u32).wrapping_mul(4) as usize;
     let entry = platform::read_u32(crate::platform::rel(0x807C_6FD0) + offset);
     if index < 6 {
-        abi_call3!(0x800C_92F0, this + 0xAC, entry, 0);
+        abi_call3!(0x800C_92F0, this + DModelPlayDate::OFFSET_LAYOUT, entry, 0);
     } else {
-        abi_call3!(0x800C_93D0, this + 0xAC, entry, 0);
+        abi_call3!(0x800C_93D0, this + DModelPlayDate::OFFSET_LAYOUT, entry, 0);
     }
     crate::platform::in_frame(crate::platform::rel(0x8062_7080u32), || fn_80627080(this));
     abi_call1!(crate::platform::rel(0x8062_7160), this);
@@ -598,10 +605,11 @@ pub unsafe fn fn_80627240(this: usize) {
 /// call argument lists are literal; slot 3 is never written by the export
 /// (`// unknown:`) and the `0x800B37E0` role stays `// unknown:`.
 pub unsafe fn fn_80627160(this: usize) {
-    if platform::read_u32(this + 0x27C) != 3 {
+    let model_play_date = DModelPlayDate::at(this);
+    if model_play_date.unk_27c() != 3 {
         return;
     }
-    let source = platform::read_u32(this + 0x268) as usize;
+    let source = model_play_date.unk_268() as usize;
 
     // observed: 3x4 matrix record at r1+0x08; word 3 is never written.
     let mut record = crate::platform::GuestLocal::new( [0u32; 16]);
@@ -666,32 +674,33 @@ pub unsafe fn fn_80627160(this: usize) {
 /// with the explicit slot address, as the layout object keeps its vtable at
 /// `+0x00` only relative to `+0xAC`.
 pub unsafe fn fn_80626b80(this: usize) -> bool {
-    if platform::read_u32(this + 0x130) == 0 {
+    let model_play_date = DModelPlayDate::at(this);
+    if model_play_date.layout().resource_accessor() == 0 {
         return false;
     }
-    let load_layout = ptr_at(ptr_at(this + 0xB4) + 0x14);
-    abi_call3!(load_layout, this + 0xAC, crate::platform::rel(0x807D_B218u32), 0);
-    abi_call3!(0x800C_8FB0, this + 0xAC, crate::platform::rel(0x807D_B0A0u32), 6);
+    let load_layout = ptr_at(ptr_at(this + DModelPlayDate::OFFSET_LAYOUT + 0x8) + 0x14);
+    abi_call3!(load_layout, this + DModelPlayDate::OFFSET_LAYOUT, crate::platform::rel(0x807D_B218u32), 0);
+    abi_call3!(0x800C_8FB0, this + DModelPlayDate::OFFSET_LAYOUT, crate::platform::rel(0x807D_B0A0u32), 6);
     abi_call4!(
         0x800C_90F0,
-        this + 0xAC,
+        this + DModelPlayDate::OFFSET_LAYOUT,
         crate::platform::rel(0x807D_B0C8u32),
         crate::platform::rel(0x807C_6F90u32),
         6
     );
-    platform::write_u32(this + 0x244, abi_call1!(0x8000_7220, this + 0xAC));
+    model_play_date.set_unk_244(abi_call1!(0x8000_7220, this + DModelPlayDate::OFFSET_LAYOUT));
     abi_call5!(
         0x800C_8F20,
-        this + 0xAC,
+        this + DModelPlayDate::OFFSET_LAYOUT,
         crate::platform::rel(0x807D_B120u32),
         crate::platform::rel(0x807C_6FA8u32),
         0x12E,
         4
     );
-    abi_call4!(0x800C_8EB0, this + 0xAC, crate::platform::rel(0x807D_B188u32), this + 0x248, 5);
-    abi_call4!(0x800C_8E40, this + 0xAC, crate::platform::rel(0x807D_B1E4u32), this + 0x25C, 5);
-    abi_call4!(0x800C_8D60, this + 0xAC, crate::platform::rel(0x807D_B204u32), this + 0x270, 1);
-    abi_call4!(0x800C_8DD0, this + 0xAC, crate::platform::rel(0x807D_B214u32), this + 0x274, 1);
+    abi_call4!(0x800C_8EB0, this + DModelPlayDate::OFFSET_LAYOUT, crate::platform::rel(0x807D_B188u32), this + 0x248, 5);
+    abi_call4!(0x800C_8E40, this + DModelPlayDate::OFFSET_LAYOUT, crate::platform::rel(0x807D_B1E4u32), this + 0x25C, 5);
+    abi_call4!(0x800C_8D60, this + DModelPlayDate::OFFSET_LAYOUT, crate::platform::rel(0x807D_B204u32), this + 0x270, 1);
+    abi_call4!(0x800C_8DD0, this + DModelPlayDate::OFFSET_LAYOUT, crate::platform::rel(0x807D_B214u32), this + 0x274, 1);
     true
 }
 
