@@ -412,8 +412,8 @@ pub unsafe fn fn_80c08d80(this: usize) {
 pub unsafe fn fn_80c07870(actor: usize) {
     let source = vcall1(actor + DaEnBossCastleLemmy::OFFSET_VPTR, 0x658, actor as u32) as usize;
     let mut position = crate::platform::GuestLocal::new( [
-        platform::read_f32(source + 0xAC),
-        platform::read_f32(source + 0xB0),
+        DBaseActor::at(source).pos().x(),
+        DBaseActor::at(source).pos().y(),
         platform::read_f32(crate::platform::rel(0x80C5_73C0)),
     ]);
     vcall6(
@@ -429,9 +429,9 @@ pub unsafe fn fn_80c07870(actor: usize) {
 
     let source = vcall1(actor + DaEnBossCastleLemmy::OFFSET_VPTR, 0x658, actor as u32) as usize;
     // observed: r3 is still `source` (the 0x658 result) at each 0x288 call.
-    let first = vcall_f64_arg1(source + 0x60, 0x288, source as u32) as f32;
+    let first = vcall_f64_arg1(source + DActor::OFFSET_VPTR, 0x288, source as u32) as f32;
     let source = vcall1(actor + DaEnBossCastleLemmy::OFFSET_VPTR, 0x658, actor as u32) as usize;
-    let second = vcall_f64_arg1(source + 0x60, 0x288, source as u32) as f32;
+    let second = vcall_f64_arg1(source + DActor::OFFSET_VPTR, 0x288, source as u32) as f32;
 
     let mut pair = crate::platform::GuestLocal::new( [first, second, platform::read_f32(crate::platform::rel(0x80C5_73BC))]);
     vcall4(
@@ -488,27 +488,27 @@ pub unsafe fn fn_80c06b80() -> usize {
     let this = platform::call1(0x8016_28C0, 0x1138) as usize;
     if this != 0 {
         platform::call1(0x800A_88A0, this as u32);
-        platform::write_u32(this + 0x60, crate::platform::rel(0x80C6_63E0));
-        platform::write_u32(this + 0xE74, 0);
-        platform::write_u32(this + 0xEBC, crate::platform::rel(0x80C6_6A50));
-        platform::write_u32(this + 0xEC0, this as u32);
-        platform::call1(0x802D_7AA0, (this + 0xEC4) as u32);
-        platform::write_u32(this + 0xFD8, 0);
-        platform::write_u32(this + 0xFDC, 0);
-        platform::write_u8(this + 0xFE0, 0);
-        platform::write_u8(this + 0xFE1, 0);
-        platform::write_u32(this + 0xFE4, 0);
-        platform::write_u32(this + 0xFE8, 0);
-        platform::write_u32(this + 0xEC4, 0x8031_0ED8);
-        platform::write_u32(this + 0x60, crate::platform::rel(0x80C5_AD98));
-        platform::call1(0x802D_7AA0, (this + 0x1008) as u32);
-        platform::write_u32(this + 0x111C, 0);
-        platform::write_u32(this + 0x1120, 0);
-        platform::write_u8(this + 0x1124, 0);
-        platform::write_u8(this + 0x1125, 0);
-        platform::write_u32(this + 0x1128, 0);
-        platform::write_u32(this + 0x112C, 0);
-        platform::write_u32(this + 0x1008, 0x8031_0ED8);
+        platform::write_u32(this + DaEnBossCastleLemmy::OFFSET_VPTR, crate::platform::rel(0x80C6_63E0));
+        DaEnBossCastleLemmy::at(this).set_unk_e74(0);
+        DaEnBossCastleLemmy::at(this).set_unk_ebc(crate::platform::rel(0x80C6_6A50));
+        DaEnBossCastleLemmy::at(this).set_unk_ec0(this as u32);
+        platform::call1(0x802D_7AA0, (this + DaEnBossCastleLemmy::OFFSET_UNK_EC4) as u32);
+        DaEnBossCastleLemmy::at(this).set_unk_fd8(0);
+        DaEnBossCastleLemmy::at(this).set_unk_fdc(0);
+        DaEnBossCastleLemmy::at(this).set_unk_fe0(0);
+        DaEnBossCastleLemmy::at(this).set_unk_fe1(0);
+        DaEnBossCastleLemmy::at(this).set_unk_fe4(0);
+        DaEnBossCastleLemmy::at(this).set_unk_fe8(0);
+        platform::write_u32(this + DaEnBossCastleLemmy::OFFSET_UNK_EC4, 0x8031_0ED8);
+        platform::write_u32(this + DaEnBossCastleLemmy::OFFSET_VPTR, crate::platform::rel(0x80C5_AD98));
+        platform::call1(0x802D_7AA0, (this + DaEnBossCastleLemmy::OFFSET_UNK_1008) as u32);
+        DaEnBossCastleLemmy::at(this).set_unk_111c(0);
+        DaEnBossCastleLemmy::at(this).set_unk_1120(0);
+        DaEnBossCastleLemmy::at(this).set_unk_1124(0);
+        DaEnBossCastleLemmy::at(this).set_unk_1125(0);
+        DaEnBossCastleLemmy::at(this).set_unk_1128(0);
+        DaEnBossCastleLemmy::at(this).set_unk_112c(0);
+        platform::write_u32(this + DaEnBossCastleLemmy::OFFSET_UNK_1008, 0x8031_0ED8);
     }
     this
 }
