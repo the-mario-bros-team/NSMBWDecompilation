@@ -9,6 +9,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk80141a60PartnerArr, ActUnkDAcPyCcCallBackThemArr};
 use crate::game::layouts::{ActUnk80133950PositionArr, ActUnk8013aba0VecPtrArr, ActUnk8013b610ActorArr, ActUnk80142030TableArr, ActUnk80142660TableArr, RecAcpyAAnimTable, RecScaleConstants, RecW102Dat80370e20, RecW102Dat80370e44, RecW102Dat8037115c, RecW102Dat803713c0, RecW102Dat803713cc, RecW102Dat803713d8, RecW102Dat80371450, RecW102Dat8037145c, RecW102Dat80371468, RecW98Vec0, RecW98Vec13380371408, RecW98Vec1608037154c, RecW98Vec3180370f40, RecW98Vec3280370f4c};
 use crate::game::layouts::{ActUnk80132340VtableView, ActUnk801336e0PositionView, ActUnk801386b0PositionView, ActUnk801396c0VtableView, ActUnk8013bb90VtableView, ActUnk8013ce00VtableView, ActUnk8013d3b0VtableView, ActUnk80140670VtableView, ActUnk80140cd0VtableView, ActUnk80140db0VtableView, ActUnk80141140VtableView, ActUnk80141640VtableView, ActUnk801416f0VtableView, ActUnk801436f0VtableView, ActUnk80145bd0VtableView, ActUnk80145cc0VtableView, ActUnk801461d0VtableView, ActUnk80147250VtableView, ActUnkAcpyAAnimVtableView, ActUnkAcpyAK64AddrView, ActUnkDAcPyEndDemoDokanCannonPositionView, ActUnkDAcPyVineActionAttackVtableView};
 use crate::game::layouts::{DAcPyCBank, DAcPyCBase, DAcPyCCurrentVtable, DAcPyCCurve, DAcPyCEntry, DAcPyCFirst, DAcPyCHandle, DAcPyCHolder, DAcPyCObjectVtable, DAcPyCPartnerVtable, DAcPyCPort, DAcPyCPortVtable, DAcPyCProbe, DAcPyCRecord, DAcPyCRide, DAcPyCSecond, DAcPyCSlot, DAcPyCSource, DAcPyCSrc, DAcPyCSub, DAcPyCSubVtable, DAcPyCVelocity};
@@ -20658,7 +20659,7 @@ pub unsafe fn d_ac_py_cc_check_stamp(first: usize, second: usize) -> u32 {
         if lower < upper {
             let flags = DaPlBase::at(object as usize).flags_10d4();
             if (flags & 1 == 0 || flags & 0x1800_0000 != 0)
-                && platform::read_u32(partner + DAcPy::OFFSET_UNK_1524) == 0
+                && ActUnk80141a60PartnerArr::at(partner).unk_1524() == 0
             {
                 return platform::call3(W107_FUN_8014EA30, partner as u32, object as u32, 0);
             }
@@ -24428,7 +24429,7 @@ pub unsafe fn d_ac_py_cc_call_back(cc: usize, other: usize) {
     if crate::platform::call2(0x8014_1A60, cc as u32, other as u32) != 0 {
         return;
     }
-    if crate::platform::read_u32(them + DAcPy::OFFSET_UNK_1524) == 0 {
+    if ActUnkDAcPyCcCallBackThemArr::at(them).unk_1524() == 0 {
         return;
     }
     let method = acpy_b_actor_method(owner, 0xE8);

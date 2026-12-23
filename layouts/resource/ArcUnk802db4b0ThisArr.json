@@ -5,6 +5,12 @@
   "vptr": null,
   "fields": [
     {
+      "offset": 108,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_6c"
+    },
+    {
       "offset": 109,
       "size": 1,
       "type": "u8",

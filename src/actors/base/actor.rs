@@ -93,6 +93,7 @@ pub use from_player::*;
 
 /// The functions that came from `src/game/player.rs`.
 mod from_player {
+    use crate::game::layouts::{ActUnk800643f0ThisArr, ActUnkDActorActorScrOutCheckObjectArr};
     use crate::game::layouts::{ActUnk800651c0TableArr, RecCueTable80355e40E};
     use crate::game::layouts::{ActUnk800643f0VtableView, ActUnk80064540VtableView, ActUnk800646e0VtableView, ActUnk80064c10VtableView};
     use crate::game::layouts::{ActUnkDActorDeleteActorFlags, ActUnkDActorDeleteActorTimer, DActorCText};
@@ -370,7 +371,7 @@ pub unsafe fn d_actor_pre_execute_800643f0(this: usize) -> u32 {
     crate::engine::display::d_rc_clr_link(actor.rc().addr as usize);
 
     // Exactly 1, not merely non-zero (`0x80064454 cmpli r0,1` / `bc 4,2`).
-    if platform::read_u8(this + DActor::OFFSET_BLOCK_HIT_PENDING) == 1 {
+    if ActUnk800643f0ThisArr::at(this).unk_366() == 1 {
         actor.set_block_hit_pending(false);
         let vtable = platform::read_u32(this + DActor::OFFSET_VPTR) as usize;
         let method = ActUnk800643f0VtableView::at(vtable).unk_64() as usize;
@@ -1296,7 +1297,7 @@ pub unsafe fn d_actor_actor_scr_out_check(object: usize, flags: u32) -> u32 {
         }
     }
     if hit != 0 && (flags & 0x02) == 0 {
-        d_actor_delete_actor(object, platform::read_u8(object + DActor::OFFSET_UNK_390) as u32);
+        d_actor_delete_actor(object, ActUnkDActorActorScrOutCheckObjectArr::at(object).unk_390() as u32);
     }
     hit
 }

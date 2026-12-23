@@ -650,6 +650,7 @@
 //! ninety-one rows is `game/player`. Every row keeps its `# Original` evidence
 //! block; this is a move, not a re-implementation.
 
+use crate::game::layouts::{ActUnk80040b00ThisArr, ActUnk80044960ThisArr, ActUnk80044b90ThisArr, ActUnk80045a10RecordArr, ActUnk80046e00ThisArr, ActUnk80068de0ActorArr};
 use crate::game::layouts::{ActUnkDaPyDemoMngSetGoalDemoKimeAllThisArr, ActUnkW109Or32BaseArr, ActUnkW109StateDescriptorDataArr, RecDat802ef388D, RecW212cDescriptor80355e74, RecW212cDescriptor80355eb4, RecW212cStateWords8030ee90, RecW212cStateWords8030eeb4, RecW88CharFlags80354e80, RecW88SlotCharId80354e60, RecW88SlotHandles80354e50, RecW98SlotParam8042ba90};
 use crate::game::layouts::{ActUnk80068de0FrameView, ActUnkCallActorPosFVtableView, ActUnkD282ChangeStateVtableView, ActUnkDBaseActorDraw2DActorOnLyt2VtableView, ActUnkE242CallEffect3fcVtableView, ActUnkReadF64DAddrView, ActUnkReadF64EAddrView, ActUnkW211aBindPartVtableView, ActUnkW91CallEffect3fcVtableView, ActUnkW92ReadF64AddrView};
 use crate::game::layouts::{ActUnk8001d1d0Descriptor, ActUnk8001d1d0Record, ActUnk800464f0Levels, ActUnk800464f0Slot, ActUnk80058c10Slot, ActUnk80059030ActorPtr, ActUnk80059030Block, ActUnk80059030EntryPtr, ActUnk80059030FlagPtr, ActUnk80059030Flags, ActUnk80059030Index, ActUnk80059030MaskPtr, ActUnk80059030Record, ActUnk80059030Slot, ActUnk8006b330Slot, ActUnkDaPlBaseExecuteStateAnimePlayModel, ActUnkHash35Adaaa0B52B635EId, ActUnkHashE8F9A8B8172E2CfbBlock, ActUnkIntSLibCalcTimerIntCounter, ActUnkInvokePmfDPmf, ActUnkW109StateDescriptorBase, ActUnkW214dMemberTargetDDescriptor, ActUnkW282AcquireRankedSlot, ActUnkW282AcquireTaggedSlot, NMSndObject4Slot, PlUnk80044960Unk394};
@@ -4769,7 +4770,7 @@ pub unsafe fn hash_efa42_b69_2145_e248(
     let base = read_f32(W92_SPEED_BIAS_8042B828);
     let rate = read_f32(W97_FIREBALL_RATE_8042B82C);
     let span = ActUnk8001d1d0Record::at(record as usize).unk_4();
-    let shape = platform::read_u16(record as usize + ActUnk8001d1d0Record::OFFSET_UNK_8);
+    let shape = ActUnk80045a10RecordArr::at(record as usize).unk_8();
 
     PlUnk80045a10::at(this).set_unk_5c8(value as f32);
     DBaseActor::at(this as usize).scale().set_x(f32::from_bits(zero));
@@ -10004,9 +10005,9 @@ pub unsafe fn hash_3_ddd5_ec1_77_aa6_db8(
         DActor::at(actor as usize).set_unk_349(tag);
         DActor::at(actor as usize).set_spawn_flags_ptr(flags as u32);
         DActor::at(actor as usize).set_respawn_timer_ptr(value);
-        platform::write_u16(actor + DActor::OFFSET_UNK_354, bits);
-        platform::write_u32(actor + DActor::OFFSET_UNK_358, mask_hi);
-        platform::write_u32(actor + DActor::OFFSET_UNK_358 + 0x4, mask_lo);
+        ActUnk80068de0ActorArr::at(actor).set_unk_354(bits);
+        ActUnk80068de0ActorArr::at(actor).set_unk_358(mask_hi);
+        ActUnk80068de0ActorArr::at(actor).set_unk_35c(mask_lo);
         DActor::at(actor as usize).set_block_hit_pending(false);
         DActor::at(actor as usize).set_unk_364(ActUnk80068de0FrameView::at(frame).unk_24());
         if DActor::at(actor as usize).visible_size().x() == 0.0
@@ -18885,7 +18886,7 @@ pub unsafe fn fireball_state_may_continue_80040b00(this: usize) -> u32 {
     if platform::call1(W87_STATE_TEST_800643F0, this as u32) == 0 {
         return 0;
     }
-    if platform::read_u8(this + FBase::OFFSET_DELETE_REQUEST) != 0 {
+    if ActUnk80040b00ThisArr::at(this).unk_b() != 0 {
         return 0;
     }
     if PlUnk80323d38::at(this).unk_408() == 0 {
@@ -19752,7 +19753,7 @@ pub unsafe fn net_state_probe_and_override_80044960(this: usize) -> u32 {
     // not return early - the tail still runs. The scene gate skips the probes
     // when `+0x164 == 0` (`bc 12,2`), and `+0x390` skips them when non-zero.
     let skip = PlUnk80429f10::at(scene).unk_164() == 0
-        || platform::read_u8(this + DActor::OFFSET_UNK_390) != 0;
+        || ActUnk80044960ThisArr::at(this).unk_390() != 0;
 
     let holder = this + 0x394;
     if !skip {
@@ -20021,13 +20022,13 @@ pub unsafe fn set_unk_184_80044b80(this: usize) {
 /// high - both table reads, the index derivation, the negation and every store
 /// are literal.
 pub unsafe fn flip_side_and_reverse_speed_80044b90(this: usize) {
-    let index = platform::read_u8(this + DActor::OFFSET_UNK_391) ^ 1;
+    let index = ActUnk80044b90ThisArr::at(this).unk_391() ^ 1;
     let other = DActor::at(this as usize).facing() ^ 1;
     let value = platform::read_f32(F270_TABLE_F32_8042BB20 + index as usize * 4);
     let byte = platform::read_u8(F270_TABLE_U8_8042BB18 + index as usize);
     let negated = -DBaseActor::at(this as usize).speed().x();
 
-    platform::write_u8(this + DActor::OFFSET_UNK_391, index);
+    ActUnk80044b90ThisArr::at(this).set_unk_391(index);
     DActor::at(this as usize).set_facing(other);
     DBaseActor::at(this as usize).pos().set_z(value);
     DBaseActor::at(this as usize).speed().set_x(negated);
@@ -20189,7 +20190,7 @@ pub unsafe fn apply_levels_to_first_nonempty_group_80046e00(this: usize, levels:
 
     let mut group = 0u32;
     while group < 4 {
-        if platform::read_i32(this + group as usize * 0x10 + crate::game::layouts::NMSndObject::OFFSET_UNK_8) <= 0 {
+        if ActUnk80046e00ThisArr::at(this).arr_8_x10(group as usize) <= 0 {
             group += 1;
             continue;
         }

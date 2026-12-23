@@ -11,6 +11,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk8006c420ThisArr};
 use crate::game::layouts::{DBase, FBase};
 use crate::game::player::*;
 
@@ -54,7 +55,7 @@ const SLOT_GET_KIND_STRING: usize = 0x4C;
 /// `+0x68` string identity comes from `0x8006C660`'s export.
 pub unsafe fn d_base_ctor(this: usize) -> usize {
     crate::resource::registry::f_base_construct(this);
-    platform::write_u32(this + DBase::OFFSET_OWNER_SET, 0);
+    ActUnk8006c420ThisArr::at(this).set_unk_64(0);
     platform::write_u32(this + DBase::OFFSET_VPTR, VTABLE_D_BASE as u32);
     let kind_string = call_actor_slot1(this, SLOT_GET_KIND_STRING);
     DBase::at(this).set_kind_string(kind_string);

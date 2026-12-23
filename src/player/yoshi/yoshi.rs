@@ -9,6 +9,7 @@ pub use from_worldmap::*;
 
 /// The functions that came from `src/game/worldmap.rs`.
 mod from_worldmap {
+    use crate::game::layouts::{ActUnk8014cdd0ReferenceArr, ActUnk8014e130SourceArr};
     use crate::game::layouts::{RecWmVectorTable};
     use crate::game::layouts::{ActUnk8014ba20VtableView, ActUnk8014c020VtableView, ActUnk8014c330VtableView};
     use crate::game::layouts::{ActUnk80154550Child};
@@ -2504,7 +2505,7 @@ pub unsafe fn da_yoshi_set_turn_move_speed(param_1: usize) {
         } else {
             let source = platform::call1(FUN_80057650, param_1 as u32) as usize;
             crate::game::layouts::DBaseActor::at(param_1 as usize).set_forward_speed_target(read_f32(G_SIDE_TABLE_8042B840 + lane[0] as usize * 4)
-                    * read_f32(source + FBase::OFFSET_PROFILE_NAME));
+                    * ActUnk8014e130SourceArr::at(source).unk_8());
         }
         crate::game::layouts::DBaseActor::at(param_1 as usize).set_accel(f32::from_bits(state[3].to_bits()));
         return;
@@ -2764,7 +2765,7 @@ pub unsafe fn da_yoshi_set_jump_speed(this: usize) {
     let magnitude = crate::game::layouts::DBaseActor::at(this as usize).forward_speed().abs() as f64;
     let reference = call0_u32(FUN_80057650_REFERENCE) as usize;
     let mut scale = 0.0f64;
-    if read_f32(reference + FBase::OFFSET_PROFILE_NAME) as f64 <= magnitude
+    if ActUnk8014cdd0ReferenceArr::at(reference).unk_8() as f64 <= magnitude
         || read_f32(W107_R2_5604_2_8) as f64 <= magnitude
     {
         scale = read_f32(R2_5630_0_3) as f64;

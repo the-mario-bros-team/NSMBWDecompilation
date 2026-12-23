@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk80066a40ObjectArr, ActUnk80066ec0ObjectArr};
 use crate::game::layouts::{ActUnk80066ec0VtableView};
 use crate::game::layouts::{DActorMngCArgCursor, DActorMngCCursor, DActorMngCPoint, DActorMngCRecord, DActorMngCSource, DActorMngCTypeCursor};
 use crate::game::layouts::{PlUnk80066a40, PlUnk80429d40};
@@ -710,11 +711,11 @@ pub unsafe fn d_actor_mng_all_enemy_death(arg1: u32, mode: u32) -> u32 {
         let mut eligible = false;
         if DActor::at(object).kind() == 3 {
             let blocked = PlUnk80066a40::at(object).unk_432() != 0
-                || platform::read_u8(object + DActor::OFFSET_UNK_390) != 0;
+                || ActUnk80066a40ObjectArr::at(object).unk_390() != 0;
             if !blocked {
                 eligible = true;
             }
-        } else if platform::read_u8(object + DActor::OFFSET_UNK_390) == 0 {
+        } else if ActUnk80066a40ObjectArr::at(object).unk_390() == 0 {
             eligible = true;
         }
 
@@ -1031,7 +1032,7 @@ pub unsafe fn d_actor_mng_final_update() {
         if object == 0 {
             break;
         }
-        if platform::read_u8(object as usize + FBase::OFFSET_DELETE_REQUEST) == 0 {
+        if ActUnk80066ec0ObjectArr::at(object as usize).unk_b() == 0 {
             let vtable = platform::read_u32(object as usize + DActor::OFFSET_VPTR) as usize;
             let destroy = ActUnk80066ec0VtableView::at(vtable).unk_5c() as usize;
             platform::call1(destroy, object as u32);
@@ -1045,7 +1046,7 @@ pub unsafe fn d_actor_mng_final_update() {
             break;
         }
         if FBase::at(object as usize).profile_name() != 0x019B
-            && platform::read_u8(object as usize + FBase::OFFSET_DELETE_REQUEST) == 0
+            && ActUnk80066ec0ObjectArr::at(object as usize).unk_b() == 0
         {
             let vtable = platform::read_u32(object as usize + DActor::OFFSET_VPTR) as usize;
             let destroy = ActUnk80066ec0VtableView::at(vtable).unk_5c() as usize;

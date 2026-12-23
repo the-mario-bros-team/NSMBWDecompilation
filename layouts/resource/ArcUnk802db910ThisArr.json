@@ -5,6 +5,12 @@
   "vptr": null,
   "fields": [
     {
+      "offset": 32,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_20"
+    },
+    {
       "offset": 34,
       "size": 1,
       "type": "u8",

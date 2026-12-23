@@ -1,0 +1,26 @@
+{
+  "name": "ActUnk80068de0ActorArr",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 852,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_354"
+    },
+    {
+      "offset": 856,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_358"
+    },
+    {
+      "offset": 860,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_35c"
+    }
+  ]
+}

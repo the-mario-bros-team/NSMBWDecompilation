@@ -1,0 +1,20 @@
+{
+  "name": "ActUnk8011aa50EventArr",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 44,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_2c"
+    },
+    {
+      "offset": 45,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_2d"
+    }
+  ]
+}

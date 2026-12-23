@@ -1,0 +1,14 @@
+{
+  "name": "ArcUnk802bb110ThisArr",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 19,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_13"
+    }
+  ]
+}

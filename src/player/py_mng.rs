@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk8005ef50NoticeArr, ActUnk8005ef50RecordArr, ActUnk80060ab0ActorArr, ActUnkDaPyMngInitStageInfoArr};
 use crate::game::layouts::{ActUnkDaPyMngExecuteLastAllTableArr, ActUnkDaPyMngExecuteLastPlayerTableArr, RecW103Countdown80354eb0, RecW103CountdownFlag80354ec0, RecW109GridX802ef2d8, RecW109GridY802ef2e8, RecW210EffectRows80355cb0B, RecW210SlotIds80354e20B, RecW88Block80354e70, RecW88ByteArray80429cac, RecW88CharCounter80354e90, RecW88CharFlags80354e80, RecW88SlotCharId80354e60, RecW88SlotHandles80354e50, RecW88SlotTableA80354e10, RecW88SlotTableB80354e20};
 use crate::game::layouts::{ActUnk8005e9a0VtableView, ActUnk8005fa60VtableView};
 use crate::game::layouts::{PlUnk8008e3d0, PlUnk8042a008, PlUnk8042a070};
@@ -1437,14 +1438,14 @@ pub unsafe fn da_py_mng_create_course_init() {
             da_py_mng_get_player_set_pos(base.as_mut_ptr() as usize, index as u32, selector as u32);
             let record = cd_get_file_p(index as usize);
             let mut facing =
-                platform::read_u8(platform::read_u32(record as usize + FBase::OFFSET_UPDATE_REQUEST) as usize + 0x11);
+                platform::read_u8(ActUnk8005ef50RecordArr::at(record as usize).unk_c() as usize + 0x11);
             if platform::read_u8(W88_BYTE_8042A21C) != 0 {
                 let notice = platform::read_u32(W98_NOTICE_80429F7C) as usize;
                 if (DInfo::at(notice).unk_af4()) as i32 >= 0 {
-                    base[0] = read_f32(notice + DInfo::OFFSET_SLOT + 0x8);
-                    base[1] = read_f32(notice + DInfo::OFFSET_SLOT + 0xC);
-                    base[2] = read_f32(notice + DInfo::OFFSET_SLOT + 0x10);
-                    facing = (platform::read_u32(notice + DInfo::OFFSET_SLOT + 0x14) & 1) as u8;
+                    base[0] = ActUnk8005ef50NoticeArr::at(notice).unk_10();
+                    base[1] = ActUnk8005ef50NoticeArr::at(notice).unk_14();
+                    base[2] = ActUnk8005ef50NoticeArr::at(notice).unk_18();
+                    facing = (ActUnk8005ef50NoticeArr::at(notice).unk_1c() & 1) as u8;
                 }
             }
 
@@ -2463,7 +2464,7 @@ pub unsafe fn da_py_mng_delete_culling_yoshi() -> bool {
         let id = RecW210SlotIds80354e20B::at(W210_SLOT_IDS_80354E20_B).arr_0_x4(slot);
         let actor = crate::resource::registry::f_manager_search_base_by_id(id) as usize;
         if actor != 0
-            && platform::read_u8(actor + FBase::OFFSET_DELETE_REQUEST) == 0
+            && ActUnk80060ab0ActorArr::at(actor).unk_b() == 0
             && read_i8(call_actor_slot1(actor, 0x6C) as usize) == -1
             && da_pl_base_is_status(actor, 0xB9) != 0
         {
@@ -3184,7 +3185,7 @@ pub unsafe fn da_py_mng_init_stage() {
             break 'start;
         }
         let info = crate::platform::read_u32(0x8042_9F7C) as usize;
-        if crate::platform::read_u8(info + DInfo::OFFSET_SLOT + 0x1C) == 0 {
+        if ActUnkDaPyMngInitStageInfoArr::at(info).unk_24() == 0 {
             break 'start;
         }
         for i in 0..4u32 {
