@@ -8,6 +8,7 @@
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DBaseActor};
+use crate::game::layouts::{DaNoboribouObake, FBase};
 
 
 /// Allocates `0x408` bytes and constructs the `noboribou_obake` actor whose
@@ -90,9 +91,9 @@ pub unsafe fn fn_80705710(actor: usize) {
         crate::platform::rel(0x8080_4558u32),
         crate::platform::rel(0x8080_453Cu32)
     );
-    platform::write_u32(actor + 0x3B0, resource);
+    DaNoboribouObake::at(actor).set_unk_3b0(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + 0x3B0, crate::platform::rel(0x8080_4558u32));
+    let model = abi_call2!(0x8023_9E30, actor + DaNoboribouObake::OFFSET_UNK_3B0, crate::platform::rel(0x8080_4558u32));
     let mut binding = crate::platform::GuestLocal::new( [0u32; 4]);
     binding[0] = model;
     abi_call6!(
@@ -219,7 +220,7 @@ pub unsafe fn fn_80705890(this: usize, count: u32) {
 /// literal; it matches the already translated `fn_806caad0` shape.
 pub unsafe fn fn_807057c0(this: usize, position: usize) {
     let mut type_word = crate::platform::GuestLocal::<u32>::new( 0x802F_8FF0);
-    let mut object = platform::read_u32(this + 0x3B8) as usize;
+    let mut object = DaNoboribouObake::at(this).unk_3b8() as usize;
     let accepted = object != 0
         && vmethod1(object, 0x08, (type_word.as_mut_ptr() as *mut u32) as u32) != 0;
     if !accepted {
@@ -291,7 +292,7 @@ pub unsafe fn fn_80705600(this: usize, mode: u32, target: usize) {
 
         abi_call2!(0x801C_0500, destination, matrix.as_mut_ptr() as u32);
 
-        let holder = platform::read_u32(this + 4) as usize;
+        let holder = FBase::at(this).params() as usize;
         call_f32x3_u32(
             0x801C_0BD0,
             zero,
@@ -328,7 +329,7 @@ pub unsafe fn fn_80705600(this: usize, mode: u32, target: usize) {
 
         abi_call2!(0x801C_0500, destination, matrix.as_mut_ptr() as u32);
 
-        let holder = platform::read_u32(this + 4) as usize;
+        let holder = FBase::at(this).params() as usize;
         call_f32x3_u32(
             0x801C_0BD0,
             zero,
