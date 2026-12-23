@@ -423,13 +423,13 @@ pub unsafe fn fn_807a7e60(owner: usize) {
 /// `0x801015E0` only has its side effect, and its argument list is not printed.
 pub unsafe fn fn_807a7eb0(owner: usize) {
     let seq = DCsSeqMng::at(owner);
-    if (seq.unk_158() as u32) == seq.unk_15c() {
+    if seq.unk_158() == seq.unk_15c() {
         seq.set_unk_164(0);
     } else {
         let _ = platform::call1(D_CS_SEQ_MNG_GET_CUT_NAME, owner as u32);
         crate::platform::in_frame(crate::platform::rel(0x807A_7DF0u32), || fn_807a7df0(owner));
         seq.set_unk_164(1);
-        seq.set_unk_15c(seq.unk_158() as u32);
+        seq.set_unk_15c(seq.unk_158());
     }
 }
 
@@ -463,7 +463,7 @@ pub unsafe fn fn_807a7f10(owner: usize) {
     if event == 5 {
         fn_807a7550(owner);
     } else if event != 0x27 && crate::platform::in_frame(crate::platform::rel(0x807A_7D70u32), || fn_807a7d70()) != 0 {
-        seq.set_unk_158(seq.unk_158() + 1);
+        seq.set_unk_158(seq.unk_158().wrapping_add(1));
     }
 }
 
