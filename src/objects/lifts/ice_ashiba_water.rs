@@ -8,6 +8,7 @@
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
+use crate::game::layouts::{DaIceAshibaWater};
 
 
 /// Clears the per-frame record and switches to the reach state when it is hit.
@@ -74,7 +75,7 @@ pub unsafe fn fn_806920b0(actor: usize) {
         vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_B010));
     }
     abi_call2!(0x8006_FA40, actor + DActor::OFFSET_BC, 0);
-    if DBaseActor::at(actor).pos().x() <= platform::read_f32(actor + 0x4F8) {
+    if DBaseActor::at(actor).pos().x() <= DaIceAshibaWater::at(actor).unk_4f8() {
         vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_B050));
     }
 }
@@ -112,7 +113,7 @@ pub unsafe fn fn_80692170(actor: usize) {
         vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_AFD0));
     }
     abi_call2!(0x8006_FA40, actor + DActor::OFFSET_BC, 0);
-    if DBaseActor::at(actor).pos().x() <= platform::read_f32(actor + 0x4F8) {
+    if DBaseActor::at(actor).pos().x() <= DaIceAshibaWater::at(actor).unk_4f8() {
         vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_B050));
     }
 }
@@ -146,10 +147,10 @@ pub unsafe fn fn_80692230(actor: usize) {
     fn_80691ca0(actor);
     abi_call2!(0x8006_FA40, actor + DActor::OFFSET_BC, 0);
     let world = platform::read_u32(0x8042_9DD0) as usize;
-    if DBaseActor::at(actor).pos().y() + platform::read_f32(actor + 0x4FC)
+    if DBaseActor::at(actor).pos().y() + DaIceAshibaWater::at(actor).unk_4fc()
         <= platform::read_f32(world + 0x9003C)
     {
-        if platform::read_u8(actor + 0x506) == 0 {
+        if DaIceAshibaWater::at(actor).unk_506() == 0 {
             abi_call1!(0x8016_2510, actor);
         } else {
             vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_B090));
@@ -285,7 +286,7 @@ pub unsafe fn fn_80691c30(actor: usize) -> bool {
     let height = DBaseActor::at(actor).pos().y() + step;
     DBaseActor::at(actor).pos().set_y(height);
     let world = platform::read_u32(0x8042_9DD0) as usize;
-    platform::read_f32(world + 0x8FEC4) < height + platform::read_f32(actor + 0x4F4)
+    platform::read_f32(world + 0x8FEC4) < height + DaIceAshibaWater::at(actor).unk_4f4()
 }
 
 /// Steps the hand light down by one clamped `0.0125` unit and tests the floor.
@@ -321,7 +322,7 @@ pub unsafe fn fn_80691ca0(actor: usize) -> bool {
     let height = DBaseActor::at(actor).pos().y() + step;
     DBaseActor::at(actor).pos().set_y(height);
     let world = platform::read_u32(0x8042_9DD0) as usize;
-    height + platform::read_f32(actor + 0x4F4) <= platform::read_f32(world + 0x8FEC4)
+    height + DaIceAshibaWater::at(actor).unk_4f4() <= platform::read_f32(world + 0x8FEC4)
 }
 
 /// Refreshes the state interface and then rewrites the hand angle.
@@ -376,7 +377,7 @@ pub unsafe fn fn_80691f30(actor: usize) {
 /// high - the flag, the loop and the slot offset are literal; caller
 /// `0x807481B0` confirms the "fast-forward N frames" role.
 pub unsafe fn fn_80691f90(actor: usize, frames: i32) {
-    platform::write_u8(actor + 0x506, 1);
+    DaIceAshibaWater::at(actor).set_unk_506(1);
     let vtable = platform::read_u32(actor + DBase::OFFSET_VPTR) as usize;
     let update = platform::read_u32(vtable + 0xE4) as usize;
     let mut remaining = frames;
@@ -384,7 +385,7 @@ pub unsafe fn fn_80691f90(actor: usize, frames: i32) {
         remaining -= 1;
         abi_call1!(update, actor);
     }
-    platform::write_u8(actor + 0x506, 0);
+    DaIceAshibaWater::at(actor).set_unk_506(0);
 }
 
 /// Advances the three `i16` rotation phases at `+0x500..+0x504` and stores the
@@ -422,18 +423,18 @@ pub unsafe fn fn_80691f90(actor: usize, frames: i32) {
 pub unsafe fn fn_80691d20(this: usize) {
     let scale = platform::read_f32(crate::platform::rel(0x807C_9DF0));
 
-    let phase_x = (platform::read_u16(this + 0x500) as i16).wrapping_add(0x200);
-    platform::write_u16(this + 0x500, phase_x as u16);
+    let phase_x = (DaIceAshibaWater::at(this).unk_500()).wrapping_add(0x200);
+    DaIceAshibaWater::at(this).set_unk_500((phase_x as u16) as i16);
     let sine = f32_of_f32(0x8023_7BD0, (phase_x as u16) as f32 * scale);
     DBaseActor::at(this).angle().set_x(((sine * platform::read_f32(crate::platform::rel(0x807C_9DD0))) as i32 as u16) as i16);
 
-    let phase_y = (platform::read_u16(this + 0x502) as i16).wrapping_add(0x400);
-    platform::write_u16(this + 0x502, phase_y as u16);
+    let phase_y = (DaIceAshibaWater::at(this).unk_502()).wrapping_add(0x400);
+    DaIceAshibaWater::at(this).set_unk_502((phase_y as u16) as i16);
     let sine = f32_of_f32(0x8023_7BD0, (phase_y as u16) as f32 * scale);
     DBaseActor::at(this).angle().set_y(((sine * platform::read_f32(crate::platform::rel(0x807C_9DD4))) as i32 as u16) as i16);
 
-    let phase_z = (platform::read_u16(this + 0x504) as i16).wrapping_add(0x200);
-    platform::write_u16(this + 0x504, phase_z as u16);
+    let phase_z = (DaIceAshibaWater::at(this).unk_504()).wrapping_add(0x200);
+    DaIceAshibaWater::at(this).set_unk_504((phase_z as u16) as i16);
     let sine = f32_of_f32(0x8023_7BD0, (phase_z as u16) as f32 * scale);
     DBaseActor::at(this).angle().set_z(((sine * platform::read_f32(crate::platform::rel(0x807C_9DD8))) as i32 as u16) as i16);
 }
