@@ -2874,7 +2874,7 @@ pub unsafe fn fn_80a28170(this: usize) {
         crate::platform::rel(DATA_80B2B8A4) as u32,
         crate::platform::rel(DATA_80B2B8BC) as u32,
     );
-    platform::write_u8(this + 0x284, (act.owner_player() as u8));
+    platform::write_u8(this + 0x284, act.owner_player() as u8);
 }
 
 /// Writes the fixed `Carry` hit record from the constant block at
