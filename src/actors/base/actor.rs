@@ -48,7 +48,8 @@ mod from_stage {
 /// `r13-0x5590`/`r13-0x5594` offsets and of `camera+0x90028` are inferred.
 pub unsafe fn fn_800b56e0(point: usize, rect: usize, window: usize) -> u32 {
     let scene = read_u32(G_BG_SCENE) as usize;
-    let sum_x = (read_f32(point) + read_f32(rect)) - read_f32(rect + 8);
+    let right_x = read_f32(point) + read_f32(rect);
+    let sum_x = right_x - read_f32(rect + 8);
     let z = read_f32(point + 4) + read_f32(rect + 4) + read_f32(rect + 0xc);
 
     let camera = read_u32(G_CAMERA_OWNER) as usize;
@@ -61,7 +62,10 @@ pub unsafe fn fn_800b56e0(point: usize, rect: usize, window: usize) -> u32 {
     let origin_z = read_f32(scene + 0x3c);
     let limit_z = read_f32(scene + 0x44);
     // observed: `dVar10` (the wrap result) is used exactly once, in this sum.
-    let wrap = bg_scene_wrap_x(sum_x, scene);
+    // The wrap test gets `point.x + rect.x`, before the width is subtracted
+    // (`0x800B5720 bl 0x80082240` with `f1 = f1 + f0`; the `fsubs` is at
+    // `0x800B577C`).
+    let wrap = bg_scene_wrap_x(right_x, scene);
     let x = sum_x - ((wrap + blend * origin_x) - blend * scroll_x);
     let z = z - ((origin_z - blend * limit_z) + blend * scroll_z);
 
