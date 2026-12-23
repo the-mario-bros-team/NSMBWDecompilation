@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
 
 
 /// Same hit-test step as [`fn_80730440`], then switches to the second state.
@@ -256,7 +257,7 @@ pub unsafe fn fn_8072f250() -> usize {
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
         abi_call1!(0x8006_6FC0, actor);
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x8080_CE60));
+        platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(0x8080_CE60));
         abi_call1!(0x8006_9020, actor + 0x3D0);
         platform::write_u32(actor + 0x3EC, 0);
         abi_call1!(0x8016_A2F0, actor + 0x3F0);

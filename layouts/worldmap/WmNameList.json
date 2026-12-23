@@ -1,0 +1,25 @@
+{
+  "name": "WmNameList",
+  "size": 168,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 160,
+      "type": "char[16][10]",
+      "name": "names",
+      "note": "ten-byte names (0x80772E60)"
+    },
+    {
+      "offset": 160,
+      "size": 4,
+      "type": "i32",
+      "name": "count"
+    },
+    {
+      "offset": 164,
+      "size": 4,
+      "type": "i32",
+      "name": "cursor"
+    }
+  ]
+}

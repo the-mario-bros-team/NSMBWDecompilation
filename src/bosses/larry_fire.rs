@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActor, DBaseActor, DaLarryFire};
 use crate::game::bases::*;
 
 
@@ -33,12 +34,12 @@ use crate::game::bases::*;
 /// high - every call and the two stores are explicit.
 pub unsafe fn fn_806c2530(actor: usize) {
     actor_method0(actor, 0x148);
-    abi_call1!(0x8008_C330, actor + 0x148);
-    platform::write_u32(actor + 0x480, 0x10);
+    abi_call1!(0x8008_C330, actor + DActor::OFFSET_CC);
+    DaLarryFire::at(actor).set_unk_480(0x10);
 
     let sound_owner = platform::read_u32(0x8042_9D60);
     let mut position = crate::platform::GuestLocal::new( [0u8; 16]);
-    abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + 0xAC);
+    abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
     abi_call4!(
         0x8019_8C30,
         sound_owner,
@@ -314,33 +315,33 @@ pub unsafe fn fn_806c2fe0(interface: usize, object: u32) -> u32 {
 /// `// inferred:` from the adjacent Larry effect strings.
 pub unsafe fn fn_806c1820(actor: usize) -> u32 {
     let index = actor_method0(actor, 0x118);
-    platform::write_u32(actor + 0x484, index);
+    DaLarryFire::at(actor).set_unk_484(index);
     actor_method0(actor, 0x130);
 
     let zero = platform::read_u32(crate::platform::rel(0x807C_AFE4));
-    platform::write_u32(actor + 0xDC, zero);
-    platform::write_u32(actor + 0xE0, zero);
-    platform::write_u32(actor + 0xE4, zero);
+    DBaseActor::at(actor).scale().set_x(f32::from_bits(zero));
+    DBaseActor::at(actor).scale().set_y(f32::from_bits(zero));
+    DBaseActor::at(actor).scale().set_z(f32::from_bits(zero));
 
     abi_call5!(
         0x8006_D090,
-        actor + 0x1EC,
+        actor + DActor::OFFSET_BC,
         actor,
         crate::platform::rel(0x807C_AFC8u32),
         crate::platform::rel(0x807C_AFBCu32),
         crate::platform::rel(0x807C_AFD4u32)
     );
-    abi_call3!(0x8008_C3E0, actor + 0x148, actor, crate::platform::rel(0x807C_AF98u32));
+    abi_call3!(0x8008_C3E0, actor + DActor::OFFSET_CC, actor, crate::platform::rel(0x807C_AF98u32));
 
     let c_e8 = platform::read_u32(crate::platform::rel(0x807C_AFE8));
     let c_ec = platform::read_u32(crate::platform::rel(0x807C_AFEC));
     let c_f0 = platform::read_u32(crate::platform::rel(0x807C_AFF0));
-    platform::write_u32(actor + 0x320, c_e8);
-    platform::write_u32(actor + 0x324, c_e8);
-    platform::write_u32(actor + 0x318, c_ec);
-    platform::write_u32(actor + 0x31C, c_ec);
-    platform::write_u32(actor + 0x328, c_f0);
-    platform::write_u32(actor + 0x32C, c_f0);
+    DActor::at(actor).visible_offset().set_x(f32::from_bits(c_e8));
+    DActor::at(actor).visible_offset().set_y(f32::from_bits(c_e8));
+    DActor::at(actor).visible_size().set_x(f32::from_bits(c_ec));
+    DActor::at(actor).visible_size().set_y(f32::from_bits(c_ec));
+    DActor::at(actor).unk_328().set_x(f32::from_bits(c_f0));
+    DActor::at(actor).unk_328().set_y(f32::from_bits(c_f0));
 
     // The virtual call's result is r3 for 0x8005F900 (0x806C18D8).
     let player_index = actor_method0(actor, 0x110);
@@ -348,12 +349,12 @@ pub unsafe fn fn_806c1820(actor: usize) -> u32 {
     let player = platform::call1(0x8005_F900, player_index);
     let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
     abi_call2!(0x8006_CED0, position.as_mut_ptr() as u32, player);
-    platform::write_u32(actor + 0x468, position[0]);
-    platform::write_u32(actor + 0x46C, position[1]);
-    platform::write_u32(actor + 0x470, position[2]);
+    DaLarryFire::at(actor).set_unk_468(position[0]);
+    DaLarryFire::at(actor).set_unk_46c(position[1]);
+    DaLarryFire::at(actor).set_unk_470(position[2]);
 
-    platform::write_u32(actor + 0x120, platform::read_u32(actor + 0x120) | 0x80);
-    vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_CB04));
+    DBaseActor::at(actor).set_flags_120(DBaseActor::at(actor).flags_120() | 0x80);
+    vmethod1(actor + DaLarryFire::OFFSET_UNK_394, 0x18, crate::platform::rel(0x8082_CB04));
     1
 }
 
@@ -383,9 +384,9 @@ pub unsafe fn fn_806c1820(actor: usize) -> u32 {
 /// entry strings are `// inferred:` from the symbol name.
 pub unsafe fn fn_806c1cc0(actor: usize) {
     let mut handle = crate::platform::GuestLocal::new( [0u32; 2]);
-    handle[0] = abi_call1!(0x8016_8400, actor + 0x3F0);
+    handle[0] = abi_call1!(0x8016_8400, actor + DaLarryFire::OFFSET_UNK_3F0);
 
-    let index = platform::read_u32(actor + 0x484) as usize;
+    let index = DaLarryFire::at(actor).unk_484() as usize;
     let name = platform::read_u32(crate::platform::rel(0x807F_7B38) + index * 4);
     let bone = abi_call2!(0x8023_B200, handle.as_mut_ptr() as u32, name);
     let value = if bone == 0 {
@@ -397,14 +398,14 @@ pub unsafe fn fn_806c1cc0(actor: usize) {
     let mut transform = crate::platform::GuestLocal::new( [0u8; 60]);
     abi_call3!(
         0x8016_8180,
-        actor + 0x3F0,
+        actor + DaLarryFire::OFFSET_UNK_3F0,
         value,
         transform.as_mut_ptr() as u32
     );
     abi_call2!(
         0x8016_F130,
         transform.as_mut_ptr() as u32,
-        actor + 0x474
+        actor + DaLarryFire::OFFSET_UNK_474
     );
 }
 
@@ -436,22 +437,22 @@ pub unsafe fn fn_806c2140(actor: usize) {
         0x8016_C890,
         crate::platform::rel(0x807F_7B60u32),
         0,
-        actor + 0xAC,
+        actor + DBaseActor::OFFSET_POS,
         0,
-        actor + 0xDC
+        actor + DBaseActor::OFFSET_SCALE
     );
     abi_call5!(
         0x8016_C890,
         crate::platform::rel(0x807F_7B70u32),
         0,
-        actor + 0xAC,
+        actor + DBaseActor::OFFSET_POS,
         0,
-        actor + 0xDC
+        actor + DBaseActor::OFFSET_SCALE
     );
 
     let sound_owner = platform::read_u32(0x8042_9D60);
     let mut position = crate::platform::GuestLocal::new( [0u8; 16]);
-    abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + 0xAC);
+    abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
     abi_call4!(
         0x8019_8C30,
         sound_owner,
@@ -484,7 +485,7 @@ pub unsafe fn fn_806c2140(actor: usize) {
 /// # Confidence
 /// high - the field, the slot and the constant result are literal.
 pub unsafe fn fn_806c1b80(actor: usize) -> u32 {
-    vmethod0(actor + 0x3F0, 0x14);
+    vmethod0(actor + DaLarryFire::OFFSET_UNK_3F0, 0x14);
     1
 }
 
@@ -628,6 +629,6 @@ pub unsafe fn fn_806c1b00(this: usize) -> u32 {
         return 0;
     }
 
-    let interface = vmethod0(this + 0x394, 0x28) as usize;
+    let interface = vmethod0(this + DaLarryFire::OFFSET_UNK_394, 0x28) as usize;
     vmethod1(interface, 0x14, crate::platform::rel(0x8082_CB04)).leading_zeros() >> 5
 }

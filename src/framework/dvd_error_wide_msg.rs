@@ -5,8 +5,25 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::DDvdErrorWideMsg;
 use crate::game::worldmap::*;
 
+impl DDvdErrorWideMsg {
+    /// Stores the title string of column set `set` (14 sets).
+    pub unsafe fn set_title(&self, set: usize, title: u32) {
+        platform::write_u32(self.titles_addr() as usize + set * 4, title);
+    }
+
+    /// Returns the built string of message type `kind` in column set `set` (14 x 3 table).
+    pub unsafe fn string(&self, set: usize, kind: usize) -> u32 {
+        platform::read_u32(self.strings_addr() as usize + set * 0xC + kind * 4)
+    }
+
+    /// Stores a string by its flat index into the 14 x 3 table.
+    pub unsafe fn set_string_slot(&self, slot: usize, string: u32) {
+        platform::write_u32(self.strings_addr() as usize + slot * 4, string);
+    }
+}
 
 /// Clears the message record and the two sub-records it owns.
 ///
@@ -32,17 +49,18 @@ use crate::game::worldmap::*;
 /// high - the two calls and the two interleaved clear loops are literal; the
 /// loops cover `0x00..0xE0` exactly.
 pub unsafe fn fn_80107890(this: usize) -> usize {
-    fn_80107c70(this + 0xE0);
-    crate::platform::in_frame(0x8010_7AD0, || fn_80107ad0(this + 0xF4));
+    let msg = DDvdErrorWideMsg::at(this);
+    fn_80107c70(msg.language().addr() as usize);
+    let names = msg.language_names().addr() as usize;
+    crate::platform::in_frame(0x8010_7AD0, || fn_80107ad0(names));
+    // Unrolled by two column sets per pass.
     let mut i = 0usize;
     while i < 7 {
-        let pair = this + 0xA8 + i * 8;
-        platform::write_u32(pair, 0);
-        platform::write_u32(pair + 4, 0);
-        let six = this + i * 0x18;
+        msg.set_title(i * 2, 0);
+        msg.set_title(i * 2 + 1, 0);
         let mut j = 0usize;
         while j < 6 {
-            platform::write_u32(six + j * 4, 0);
+            msg.set_string_slot(i * 6 + j, 0);
             j += 1;
         }
         i += 1;
@@ -81,11 +99,12 @@ pub unsafe fn fn_80107890(this: usize) -> usize {
 /// `(owner, source)` roles are the incoming `r3`/`r4` arguments.
 pub unsafe fn fn_80107920(param_1: u32, param_2: u32) {
     let owner = param_1 as usize;
+    let msg = DDvdErrorWideMsg::at(owner);
     let source = param_2 as usize;
     let mut i = 0usize;
     while i < 0x0E {
         let value = platform::read_u32(source + i * 4);
-        platform::write_u32(owner + 0xA8 + i * 4, value);
+        msg.set_title(i, value);
         let mut column = 0u32;
         while column < 3 {
             crate::platform::in_frame(0x8010_79E0, || fn_801079e0(owner, i as u32, column));
@@ -93,7 +112,9 @@ pub unsafe fn fn_80107920(param_1: u32, param_2: u32) {
         }
         i += 1;
     }
-    crate::platform::in_frame(0x8010_7C90, || fn_80107c90(owner + 0xE0, 1, (owner + 0xF4) as u32));
+    let language = msg.language().addr() as usize;
+    let names = msg.language_names().addr();
+    crate::platform::in_frame(0x8010_7C90, || fn_80107c90(language, 1, names));
 }
 
 /// Returns one string-slot word for a message column.
@@ -123,8 +144,9 @@ pub unsafe fn fn_801079b0(this: usize, column: u32) -> u32 {
     if column == 4 {
         return (SDA_BASE - 0x65D8) as u32;
     }
-    let mode = platform::read_u32(this + 0xE0) as usize;
-    platform::read_u32(this + mode * 0xC + column as usize * 4)
+    let msg = DDvdErrorWideMsg::at(this);
+    let set = msg.language().column_set() as usize;
+    msg.string(set, column as usize)
 }
 
 /// Tests whether a column uses generated slot text.

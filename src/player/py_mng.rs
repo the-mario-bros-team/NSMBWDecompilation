@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DAcPy, DActor, DBaseActor, DaPlBase, FBase};
 use crate::game::player::*;
 
 
@@ -518,7 +519,7 @@ pub unsafe fn fn_8005fa60(id: u8) -> usize {
         let actor = platform::call1(W88_RESOLVE_80162D00, entry) as usize;
 
         if actor != 0 {
-            let vtable = platform::read_u32(actor + 0x60) as usize;
+            let vtable = platform::read_u32(actor + DAcPy::OFFSET_VPTR) as usize;
             let method = platform::read_u32(vtable + 0x6C) as usize;
             let name = platform::call1(method, actor as u32) as usize;
             if platform::read_u8(name) == id {
@@ -804,7 +805,7 @@ pub unsafe fn fn_8005fc70() -> u32 {
             let actor = fn_8005f900(slot as usize) as usize;
             if actor == 0 {
                 mask |= (1u32 << slot) & 0xFF;
-            } else if platform::read_u8(actor + 0x153C) != 1 {
+            } else if DAcPy::at(actor).unk_153c() != 1 {
                 mask |= (1u32 << slot) & 0xFF;
             }
         }
@@ -851,7 +852,7 @@ pub unsafe fn fn_8005fd20() -> u8 {
         let handle = platform::read_u32(W88_SLOT_HANDLES_80354E50 + slot as usize * 4);
         if handle != 0 {
             let actor = fn_8005f900(slot as usize) as usize;
-            if actor == 0 || platform::read_u8(actor + 0x153C) != 1 {
+            if actor == 0 || DAcPy::at(actor).unk_153c() != 1 {
                 count = count.wrapping_add(1);
             }
         }
@@ -2212,7 +2213,7 @@ pub unsafe fn fn_80060750() {
     let mut slot = 0usize;
     while slot < 4 {
         let actor = fn_8005f900(slot) as usize;
-        if actor != 0 && platform::read_i32(actor + 0x1070) >= 60 {
+        if actor != 0 && (DaPlBase::at(actor).unk_1070()) as i32 >= 60 {
             return;
         }
         slot += 1;
@@ -2263,7 +2264,7 @@ pub unsafe fn fn_800607d0(index: usize) {
     if call_actor_slot1(actor, 0xE0) != 0 {
         return;
     }
-    if platform::read_u32(actor + 0x1554) == 0 {
+    if DAcPy::at(actor).unk_1554() == 0 {
         return;
     }
     crate::audio::ax::fn_8019c330(platform::read_u32(W74_SOUND_8042A4A8));
@@ -2456,12 +2457,12 @@ pub unsafe fn fn_80060ab0() -> bool {
         let id = platform::read_u32(W210_SLOT_IDS_80354E20_B + slot * 4);
         let actor = crate::resource::registry::fn_80162d00(id) as usize;
         if actor != 0
-            && platform::read_u8(actor + 0x0B) == 0
+            && platform::read_u8(actor + FBase::OFFSET_DELETE_REQUEST) == 0
             && read_i8(call_actor_slot1(actor, 0x6C) as usize) == -1
             && fn_80056cf0(actor, 0xB9) != 0
         {
-            let dx = target_x - read_f32(actor + 0xAC);
-            let dy = target_y - read_f32(actor + 0xB0);
+            let dx = target_x - DBaseActor::at(actor).pos().x();
+            let dy = target_y - DBaseActor::at(actor).pos().y();
             let distance = crate::resource::archive::fn_802be470((dx * dx + dy * dy) as f64);
             if distance > best {
                 best = distance;
@@ -2647,9 +2648,9 @@ pub unsafe fn fn_80060db0() {
                 };
                 if target != 0 {
                     let mut position = crate::platform::GuestLocal::new( [
-                        read_f32(target + 0xAC),
-                        read_f32(target + 0xB0),
-                        read_f32(target + 0xB4),
+                        DBaseActor::at(target as usize).pos().x(),
+                        DBaseActor::at(target as usize).pos().y(),
+                        DBaseActor::at(target as usize).pos().z(),
                     ]);
                     let _ = platform::call5(
                         FN_8016C890_B,
@@ -2771,7 +2772,7 @@ pub unsafe fn fn_80060f20(this: usize) {
         if id != platform::read_u32(this) {
             let actor = crate::resource::registry::fn_80162d00(id) as usize;
             if actor != 0 {
-                taken[platform::read_u8(actor + 0x1036) as usize] = 1;
+                taken[DaPlBase::at(actor).unk_1036() as usize] = 1;
             }
         }
         slot += 1;
@@ -2836,9 +2837,9 @@ pub unsafe fn fn_80060fe0(player: usize) {
         if other == 0 {
             continue;
         }
-        let current = platform::read_u8(other + 0x1036);
+        let current = DaPlBase::at(other).unk_1036();
         if current < saved {
-            platform::write_u8(other + 0x1036, current.wrapping_add(1));
+            DaPlBase::at(other).set_unk_1036(current.wrapping_add(1));
         }
     }
 }
@@ -2891,7 +2892,7 @@ pub unsafe fn fn_80061080(index: u32) -> u32 {
         return 0;
     }
 
-    if (platform::read_u8(SDA_FILTER_80429CFA_C) & platform::read_u8(player + 0x38E)) == 0 {
+    if (platform::read_u8(SDA_FILTER_80429CFA_C) & DActor::at(player).exec_stop_mask()) == 0 {
         0
     } else {
         1
@@ -3257,14 +3258,14 @@ pub unsafe fn fn_80060970() {
     for i in 0..4usize {
         let actor = crate::platform::call1(0x8016_2D00, crate::platform::read_u32(0x8035_4E20 + i * 4));
         if actor != 0 {
-            let table = crate::platform::read_u32(actor as usize + 0x60) as usize;
+            let table = crate::platform::read_u32(actor as usize + DAcPy::OFFSET_VPTR) as usize;
             crate::platform::call1(crate::platform::read_u32(table + 0xD8) as usize, actor);
         }
     }
     for i in 0..4u32 {
         let actor = crate::platform::call1(0x8005_F900, i);
         if actor != 0 {
-            let table = crate::platform::read_u32(actor as usize + 0x60) as usize;
+            let table = crate::platform::read_u32(actor as usize + DAcPy::OFFSET_VPTR) as usize;
             crate::platform::call1(crate::platform::read_u32(table + 0xD8) as usize, actor);
         }
     }
@@ -3286,14 +3287,14 @@ pub unsafe fn fn_80060a10() {
     for i in 0..4usize {
         let actor = crate::platform::call1(0x8016_2D00, crate::platform::read_u32(0x8035_4E20 + i * 4));
         if actor != 0 {
-            let table = crate::platform::read_u32(actor as usize + 0x60) as usize;
+            let table = crate::platform::read_u32(actor as usize + DAcPy::OFFSET_VPTR) as usize;
             crate::platform::call1(crate::platform::read_u32(table + 0xDC) as usize, actor);
         }
     }
     for i in 0..4u32 {
         let actor = crate::platform::call1(0x8005_F900, i);
         if actor != 0 {
-            let table = crate::platform::read_u32(actor as usize + 0x60) as usize;
+            let table = crate::platform::read_u32(actor as usize + DAcPy::OFFSET_VPTR) as usize;
             crate::platform::call1(crate::platform::read_u32(table + 0xDC) as usize, actor);
         }
     }

@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::Quad;
 use crate::game::stage::*;
 
 
@@ -46,7 +47,7 @@ pub unsafe fn fn_800cafd0(this: usize, source: usize) -> usize {
     write_u32(this, W85_VT_803177FC as u32);
     platform::call5(
         W85_HEADER_INIT,
-        (this + 4) as u32,
+        Quad::at(this).positions_addr(),
         W85_HEADER_SOURCE as u32,
         W85_ELEMENT_CTOR_16 as u32,
         0xc,
@@ -87,7 +88,8 @@ pub unsafe fn fn_800cafd0(this: usize, source: usize) -> usize {
 /// # Confidence
 /// high - the copy is fully unrolled and every offset is literal.
 pub unsafe fn fn_800cb080(this: usize, source: usize) {
+    let positions = Quad::at(this).positions_addr() as usize;
     for index in 0..12usize {
-        write_u32(this + 4 + index * 4, read_u32(source + index * 4));
+        write_u32(positions + index * 4, read_u32(source + index * 4));
     }
 }

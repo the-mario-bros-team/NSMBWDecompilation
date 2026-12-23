@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEnBoss, DEnTorideKokoopa, DaEnBossKameck};
 use crate::game::bosses::*;
 
 
@@ -31,25 +32,25 @@ use crate::game::bosses::*;
 /// high - clip name and call order are literal.
 pub unsafe fn fn_80c1ea60(actor: usize) {
     let mut clip = crate::platform::GuestLocal::new( [0u32; 5]);
-    clip[0] = platform::call2(0x8023_A190, (actor + 0x600) as u32, crate::platform::rel(0x80C5_FFF8));
+    clip[0] = platform::call2(0x8023_A190, (actor + DEnTorideKokoopa::OFFSET_RES_FILE) as u32, crate::platform::rel(0x80C5_FFF8));
     platform::call5(
         0x8016_5FD0,
-        (actor + 0x67C) as u32,
-        (actor + 0x604) as u32,
+        (actor + DEnTorideKokoopa::OFFSET_MAT_CLR_ANIM) as u32,
+        (actor + DEnTorideKokoopa::OFFSET_MODEL) as u32,
         clip.as_mut_ptr() as u32,
         0,
         0,
     );
     vcall2(
-        actor + 0x604,
+        actor + DEnTorideKokoopa::OFFSET_MODEL,
         0x18,
-        (actor + 0x604) as u32,
-        (actor + 0x67C) as u32,
+        (actor + DEnTorideKokoopa::OFFSET_MODEL) as u32,
+        (actor + DEnTorideKokoopa::OFFSET_MAT_CLR_ANIM) as u32,
     );
     call_f64_2(
         0x8016_62F0,
         platform::read_f32(crate::platform::rel(0x80C5_7BEC)) as f64,
-        (actor + 0x67C) as u32,
+        (actor + DEnTorideKokoopa::OFFSET_MAT_CLR_ANIM) as u32,
         0,
     );
     platform::call1(0x800A_CC20, actor as u32);
@@ -87,25 +88,25 @@ pub unsafe fn fn_80c1ea60(actor: usize) {
 /// high - every store, call and callback address is literal.
 pub unsafe fn fn_80c1c740(this: usize) -> usize {
     platform::call1(0x800A_88A0, this as u32);
-    platform::write_u32(this + crate::game::layouts::DActor::OFFSET_VPTR, crate::platform::rel(0x80C6_01CC));
-    platform::write_u32(this + 0xE74, 0);
-    platform::write_u32(this + 0xE78, crate::platform::rel(0x80C6_0810));
-    platform::write_u32(this + 0xE7C, this as u32);
-    platform::call1(0x8016_9CD0, (this + 0x1090) as u32);
-    platform::call1(0x8016_8D10, (this + 0x10D0) as u32);
-    platform::write_u32(this + 0x10D0, crate::platform::rel(0x80C6_0960));
+    platform::write_u32(this + DActor::OFFSET_VPTR, crate::platform::rel(0x80C6_01CC));
+    DaEnBossKameck::at(this).set_unk_e74(0);
+    DaEnBossKameck::at(this).set_unk_e78(crate::platform::rel(0x80C6_0810));
+    DaEnBossKameck::at(this).set_unk_e7c(this as u32);
+    platform::call1(0x8016_9CD0, (this + DaEnBossKameck::OFFSET_UNK_1090) as u32);
+    platform::call1(0x8016_8D10, (this + DaEnBossKameck::OFFSET_UNK_10D0) as u32);
+    DaEnBossKameck::at(this).set_unk_10d0(crate::platform::rel(0x80C6_0960));
     platform::call5(
         0x802D_C9A0,
-        (this + 0x1114) as u32,
+        (this + DaEnBossKameck::OFFSET_UNK_1114) as u32,
         crate::platform::rel(0x80C0_4C80usize) as u32,
         crate::platform::rel(0x80C0_4CC0usize) as u32,
         0x114,
         1,
     );
     let tail = platform::read_u32(crate::platform::rel(0x80C5_7BEC));
-    platform::write_u32(this + 0x1228, crate::game::layouts::DBaseActor::at(this as usize).pos().x().to_bits());
-    platform::write_u32(this + 0x122C, crate::game::layouts::DBaseActor::at(this as usize).pos().y().to_bits());
-    platform::write_u32(this + 0x1230, tail);
+    DaEnBossKameck::at(this).set_unk_1228(f32::from_bits(DBaseActor::at(this as usize).pos().x().to_bits()));
+    DaEnBossKameck::at(this).set_unk_122c(f32::from_bits(DBaseActor::at(this as usize).pos().y().to_bits()));
+    DaEnBossKameck::at(this).set_unk_1230(tail);
     this
 }
 
@@ -166,8 +167,8 @@ pub unsafe fn fn_80c1c840(this: usize, free_it: i32) -> usize {
 /// # Confidence
 /// high - the slot, the increment and the return value are literal.
 pub unsafe fn fn_80c1cc80(actor: usize) -> u32 {
-    vcall1(actor + 0x394, 0x10, (actor + 0x394) as u32);
-    platform::write_i32(actor + 0x1084, platform::read_i32(actor + 0x1084) + 1);
+    vcall1(actor + DActorMultiState::OFFSET_STATE_MGR, 0x10, (actor + DActorMultiState::OFFSET_STATE_MGR) as u32);
+    DaEnBossKameck::at(actor).set_unk_1084(DaEnBossKameck::at(actor).unk_1084() + 1);
     1
 }
 
@@ -195,8 +196,8 @@ pub unsafe fn fn_80c1cc80(actor: usize) -> u32 {
 /// reconstructed by the sibling convention.
 pub unsafe fn fn_80c1d0b0(actor: usize) {
     let mut target = 0usize;
-    if platform::read_u32(actor + 0x770) != 0 {
-        target = platform::call1(0x8016_2D00, platform::read_u32(actor + 0x770)) as usize;
+    if DEnTorideKokoopa::at(actor).base_id() != 0 {
+        target = platform::call1(0x8016_2D00, DEnTorideKokoopa::at(actor).base_id()) as usize;
     }
     if target != 0 {
         class_call1(target, 0x11C, target as u32);
@@ -229,7 +230,7 @@ pub unsafe fn fn_80c1d0b0(actor: usize) {
 /// # Confidence
 /// high - both slots and both halfword addresses are literal.
 pub unsafe fn fn_80c1d130(actor: usize) -> i32 {
-    let object = platform::read_u32(actor + 0x5F8) as usize;
+    let object = DEnBoss::at(actor).hit_points() as usize;
     let mut flagged = true;
     if vcall1(object, 0x0C, object as u32) == 0
         && vcall1(object, 0x10, object as u32) == 0
@@ -274,8 +275,8 @@ pub unsafe fn fn_80c1d130(actor: usize) -> i32 {
 pub unsafe fn fn_80c1d2d0(actor: usize, point: usize) -> u32 {
     let x = platform::read_f32(point);
     let y = platform::read_f32(point + 4);
-    let origin_x = platform::read_f32(actor + 0x1228);
-    let origin_y = platform::read_f32(actor + 0x122C);
+    let origin_x = DaEnBossKameck::at(actor).unk_1228();
+    let origin_y = DaEnBossKameck::at(actor).unk_122c();
 
     if origin_x + platform::read_f32(crate::platform::rel(0x80C6_0104)) <= x
         && x <= origin_x + platform::read_f32(crate::platform::rel(0x80C6_010C))
@@ -349,7 +350,7 @@ pub unsafe fn fn_80c1d6f0() -> i32 {
 /// # Confidence
 /// high - the two clip ids and the branch order are literal.
 pub unsafe fn fn_80c1d780(actor: usize) {
-    let object = platform::read_u32(actor + 0x5F8) as usize;
+    let object = DEnBoss::at(actor).hit_points() as usize;
     let clip = if vcall1(object, 0x10, object as u32) != 0 {
         0x4DBu32
     } else if vcall1(object, 0x14, object as u32) != 0 {
@@ -357,7 +358,7 @@ pub unsafe fn fn_80c1d780(actor: usize) {
     } else {
         return;
     };
-    vcall3(actor + 0x544, 0x24, (actor + 0x544) as u32, clip, 0);
+    vcall3(actor + DEnBoss::OFFSET_SOUND, 0x24, (actor + DEnBoss::OFFSET_SOUND) as u32, clip, 0);
 }
 
 /// Per-frame update for the `0x1238` actor.
@@ -392,47 +393,47 @@ pub unsafe fn fn_80c1d780(actor: usize) {
 /// high - every offset, constant and call is literal; the BSS descriptor is
 /// passed through unchanged.
 pub unsafe fn fn_80c1dbc0(actor: usize) {
-    vcall1(actor + 0x604, 0x1C, (actor + 0x604) as u32);
+    vcall1(actor + DEnTorideKokoopa::OFFSET_MODEL, 0x1C, (actor + DEnTorideKokoopa::OFFSET_MODEL) as u32);
 
-    let mut timer = platform::read_i32(actor + 0xE74) - platform::read_i32(crate::platform::rel(0x80C6_00F4));
+    let mut timer = DaEnBossKameck::at(actor).unk_e74() - platform::read_i32(crate::platform::rel(0x80C6_00F4));
     if timer < platform::read_i32(crate::platform::rel(0x80C6_00F8)) {
         timer = platform::read_i32(crate::platform::rel(0x80C6_00F8));
     }
-    platform::write_i32(actor + 0xE74, timer);
+    DaEnBossKameck::at(actor).set_unk_e74(timer);
 
-    platform::call1(0x8007_2BC0, (actor + 0x1EC) as u32);
+    platform::call1(0x8007_2BC0, (actor + DActor::OFFSET_BC) as u32);
 
-    if platform::read_i32(actor + 0x1084) == platform::read_i32(crate::platform::rel(0x80C6_0118)) {
-        platform::call1(0x8008_C380, (actor + 0x148) as u32);
-        platform::write_u32(actor + 0x120, platform::read_u32(actor + 0x120) & 0xFFFF_FFF7);
+    if DaEnBossKameck::at(actor).unk_1084() == platform::read_i32(crate::platform::rel(0x80C6_0118)) {
+        platform::call1(0x8008_C380, (actor + DActor::OFFSET_CC) as u32);
+        DBaseActor::at(actor).set_flags_120(DBaseActor::at(actor).flags_120() & 0xFFFF_FFF7);
     }
 
-    if platform::read_i32(actor + 0x1084) == platform::read_i32(crate::platform::rel(0x80C6_011C)) {
-        let table = platform::read_u32(actor + 0x6A4) as usize;
+    if DaEnBossKameck::at(actor).unk_1084() == platform::read_i32(crate::platform::rel(0x80C6_011C)) {
+        let table = DEnTorideKokoopa::at(actor).unk_6a4() as usize;
         if platform::read_u32(table + 0x04) != 0 {
-            platform::write_u32(actor + 0x540, 0);
-            platform::call2(0x8016_6110, (actor + 0x67C) as u32, 0);
+            DEnBoss::at(actor).set_hit_timer(0);
+            platform::call2(0x8016_6110, (actor + DEnTorideKokoopa::OFFSET_MAT_CLR_ANIM) as u32, 0);
         }
         if platform::read_u32(table + 0x3C) != 0 {
-            platform::call2(0x8016_6110, (actor + 0x67C) as u32, 1);
+            platform::call2(0x8016_6110, (actor + DEnTorideKokoopa::OFFSET_MAT_CLR_ANIM) as u32, 1);
         }
     }
 
     let mut position = crate::platform::GuestLocal::new( [
-        platform::read_u32(actor + 0xAC),
-        platform::read_u32(actor + 0xB0),
-        platform::read_u32(actor + 0xB4),
+        DBaseActor::at(actor).pos().x().to_bits(),
+        DBaseActor::at(actor).pos().y().to_bits(),
+        DBaseActor::at(actor).pos().z().to_bits(),
     ]);
     vcall4(
-        actor + 0x1114,
+        actor + DaEnBossKameck::OFFSET_UNK_1114,
         0xB0,
-        (actor + 0x1114) as u32,
+        (actor + DaEnBossKameck::OFFSET_UNK_1114) as u32,
         position.as_mut_ptr() as u32,
         0,
         0,
     );
 
-    if platform::call1(0x8016_9020, (actor + 0x644) as u32) != 0 {
+    if platform::call1(0x8016_9020, (actor + DEnTorideKokoopa::OFFSET_ANIM) as u32) != 0 {
         class_call2(actor, 0xD4, actor as u32, crate::platform::rel(0x80C6_E6C4));
     }
 }
@@ -470,49 +471,49 @@ pub unsafe fn fn_80c1dbc0(actor: usize) {
 /// medium - the branch order, constants and stores are literal; the export
 /// prints `FUN_80c1d6f0` with a dropped actor argument.
 pub unsafe fn fn_80c1e420(actor: usize) {
-    vcall1(actor + 0x604, 0x1C, (actor + 0x604) as u32);
+    vcall1(actor + DEnTorideKokoopa::OFFSET_MODEL, 0x1C, (actor + DEnTorideKokoopa::OFFSET_MODEL) as u32);
 
-    let mut timer = platform::read_i32(actor + 0xE74) + platform::read_i32(crate::platform::rel(0x80C6_00F0));
+    let mut timer = DaEnBossKameck::at(actor).unk_e74() + platform::read_i32(crate::platform::rel(0x80C6_00F0));
     if platform::read_i32(crate::platform::rel(0x80C6_00FC)) < timer {
         timer = platform::read_i32(crate::platform::rel(0x80C6_00FC));
     }
-    platform::write_i32(actor + 0xE74, timer);
+    DaEnBossKameck::at(actor).set_unk_e74(timer);
 
-    platform::call1(0x8007_2BC0, (actor + 0x1EC) as u32);
+    platform::call1(0x8007_2BC0, (actor + DActor::OFFSET_BC) as u32);
 
     let mut position = crate::platform::GuestLocal::new( [
-        platform::read_u32(actor + 0xAC),
-        platform::read_u32(actor + 0xB0),
-        platform::read_u32(actor + 0xB4),
+        DBaseActor::at(actor).pos().x().to_bits(),
+        DBaseActor::at(actor).pos().y().to_bits(),
+        DBaseActor::at(actor).pos().z().to_bits(),
     ]);
     vcall4(
-        actor + 0x1114,
+        actor + DaEnBossKameck::OFFSET_UNK_1114,
         0xB0,
-        (actor + 0x1114) as u32,
+        (actor + DaEnBossKameck::OFFSET_UNK_1114) as u32,
         position.as_mut_ptr() as u32,
         0,
         0,
     );
 
-    if platform::call1(0x8016_9020, (actor + 0x644) as u32) == 0 {
+    if platform::call1(0x8016_9020, (actor + DEnTorideKokoopa::OFFSET_ANIM) as u32) == 0 {
         return;
     }
 
     let mut probe_point = crate::platform::GuestLocal::new( [
-        platform::read_u32(actor + 0xAC),
-        platform::read_u32(actor + 0xB0),
+        DBaseActor::at(actor).pos().x().to_bits(),
+        DBaseActor::at(actor).pos().y().to_bits(),
     ]);
-    let found = platform::read_i32(actor + 0x1080) < 1
+    let found = DaEnBossKameck::at(actor).unk_1080() < 1
         && platform::call3(crate::platform::rel(0x80C1_D350), actor as u32, probe_point.as_mut_ptr() as u32, 0x85) != 0
         && platform::call3(crate::platform::rel(0x80C1_D350), actor as u32, probe_point.as_mut_ptr() as u32, 0x51) != 0
         && platform::in_frame(crate::platform::rel(0x80C1_D430u32), || fn_80c1d430(actor, probe_point.as_mut_ptr() as usize)) != 0;
 
     if found {
-        platform::write_u32(actor + 0x1080, platform::in_frame(crate::platform::rel(0x80C1_D6F0u32), || fn_80c1d6f0()) as u32);
+        DaEnBossKameck::at(actor).set_unk_1080((platform::in_frame(crate::platform::rel(0x80C1_D6F0u32), || fn_80c1d6f0()) as u32) as i32);
         class_call1(actor, 0x4B0, actor as u32);
         class_call2(actor, 0xD4, actor as u32, crate::platform::rel(0x80C6_E744));
     } else {
-        platform::write_i32(actor + 0x1080, platform::read_i32(actor + 0x1080) - 1);
+        DaEnBossKameck::at(actor).set_unk_1080(DaEnBossKameck::at(actor).unk_1080() - 1);
         class_call2(actor, 0xD4, actor as u32, crate::platform::rel(0x80C6_E684));
     }
 }
@@ -610,7 +611,7 @@ pub unsafe fn fn_80c1d430(actor: usize, point: usize) -> u32 {
     let mut index = 0u32;
     let result;
     loop {
-        let slot = platform::read_u32(actor + 0xE80 + index as usize * 4) as usize;
+        let slot = platform::read_u32(actor + DaEnBossKameck::OFFSET_UNK_E80 + index as usize * 4) as usize;
         let list = vcall1(slot + 0x394, 0x28, (slot + 0x394) as u32) as usize;
         let tag = vcall2(list, 0x14, list as u32, crate::platform::rel(0x8082_F7C8));
         if tag != 0
@@ -678,7 +679,7 @@ pub unsafe fn fn_80c1d550(actor: usize, point: usize) -> u32 {
     let mut index = 0u32;
     let result;
     loop {
-        let slot = platform::read_u32(actor + 0xE80 + index as usize * 4) as usize;
+        let slot = platform::read_u32(actor + DaEnBossKameck::OFFSET_UNK_E80 + index as usize * 4) as usize;
         let list = vcall1(slot + 0x394, 0x28, (slot + 0x394) as u32) as usize;
         let tag = vcall2(list, 0x14, list as u32, crate::platform::rel(0x8082_F788));
         if tag != 0

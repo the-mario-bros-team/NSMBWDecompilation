@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
 
 
 /// Constructs the actor whose class vtable is `0x807F3508`.
@@ -40,7 +41,7 @@ pub unsafe fn fn_806a8640(actor: usize) {
     // observed: 0x802DCD60 supplies `this`; omitted.
     abi_call1!(0x8006_4110, actor);
     platform::write_u32(actor + 0x394, crate::platform::rel(0x807E_DFE8));
-    platform::write_u32(actor + 0x60, 0x8030_EBB8);
+    platform::write_u32(actor + DBase::OFFSET_VPTR, 0x8030_EBB8);
     platform::write_u32(actor + 0x398, crate::platform::rel(0x807E_E058));
     platform::write_u32(actor + 0x39C, crate::platform::rel(0x807D_1018));
     platform::write_u32(actor + 0x3A0, crate::platform::rel(0x807E_E088));
@@ -73,7 +74,7 @@ pub unsafe fn fn_806a8640(actor: usize) {
     platform::write_u32(actor + 0x3D4, crate::platform::rel(0x807E_E028));
     platform::write_u32(actor + 0x410, (actor + 0x398) as u32);
     platform::write_u32(actor + 0x394, crate::platform::rel(0x807E_DFA8));
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x807F_3508));
+    platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(0x807F_3508));
     // observed: 0x802DCDAC is a compiler save/restore thunk; omitted.
 }
 

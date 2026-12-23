@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::TextWriter;
 use crate::game::worldmap::*;
 
 
@@ -44,28 +45,29 @@ pub unsafe fn fn_80106ee0(param_1: usize) -> usize {
     let zero = platform::read_u32(R2_5E38_ZERO);
     let eight = platform::read_u32(R2_5E34_EIGHT);
     let sixteen = platform::read_u32(R2_5E30_SIXTEEN);
-    platform::write_u32(param_1, 0xFFFF_FFFF);
-    platform::write_u32(param_1 + 0x0C, zero);
-    platform::write_u32(param_1 + 0x08, zero);
-    platform::write_u32(param_1 + 0x04, zero);
+    let text = TextWriter::at(param_1);
+    text.set_color(0xFFFF_FFFF);
+    text.set_unk_0c(f32::from_bits(zero));
+    text.set_unk_08(f32::from_bits(zero));
+    text.set_unk_04(f32::from_bits(zero));
     // observed: redundant byte writes after the 0xFFFFFFFF word store.
     platform::write_u8(param_1, 0xFF);
     platform::write_u8(param_1 + 1, 0xFF);
     platform::write_u8(param_1 + 2, 0xFF);
     platform::write_u8(param_1 + 3, 0xFF);
-    platform::write_u32(param_1 + 0x10, eight);
-    platform::write_u32(param_1 + 0x14, sixteen);
-    platform::write_u32(param_1 + 0x18, VTABLE_80321BD8 as u32);
+    text.set_x(f32::from_bits(eight));
+    text.set_y(f32::from_bits(sixteen));
+    platform::write_u32(param_1 + TextWriter::OFFSET_VPTR, VTABLE_80321BD8 as u32);
     // observed: `param_1 + 7` on an undefined4* is byte offset 0x1C.
-    platform::call1(FUN_8022DDE0, (param_1 + 0x1C) as u32);
+    platform::call1(FUN_8022DDE0, text.writer_addr());
     let optional = platform::read_u32(SDA_53F0_PTR);
     if optional != 0 {
-        platform::write_u32(param_1 + 0x64, optional);
+        text.set_writer_font(optional);
         call_f64_f64_u32(
             FUN_8022D2F0,
             read_f32(R2_5E30_SIXTEEN) as f64,
             read_f32(R2_5E2C_NEG16) as f64,
-            (param_1 + 0x1C) as u32,
+            text.writer_addr(),
         );
     }
     param_1
@@ -100,13 +102,14 @@ pub unsafe fn fn_80106ee0(param_1: usize) -> usize {
 pub unsafe fn fn_80106fa0(param_1: f64, param_2: f64, param_3: usize) {
     let x = param_1 as f32;
     let y = param_2 as f32;
-    write_f32(param_3 + 0x10, x);
-    write_f32(param_3 + 0x14, y);
+    let text = TextWriter::at(param_3);
+    text.set_x(x);
+    text.set_y(y);
     call_f64_f64_u32(
         FUN_8022D2F0,
         x as f64,
         y as f64,
-        (param_3 + 0x1C) as u32,
+        text.writer_addr(),
     );
 }
 
@@ -148,7 +151,7 @@ pub unsafe fn wm_transform_scene_apply(object: usize) {
     // observed: Ghidra calls this as `thunk_FUN_801c9940`, i.e. a local thunk
     // to the body at 0x801C9940.
     platform::call2(FUN_801C9940, G_80424558 as u32, 0);
-    platform::call1(FUN_8022C9C0, (object + 0x1C) as u32);
+    platform::call1(FUN_8022C9C0, TextWriter::at(object).writer_addr());
     platform::call1(FUN_801C5860, 0);
 }
 
@@ -242,20 +245,22 @@ pub unsafe fn fn_80107050(dest: usize, format: u32, gpr: [u32; 6], fpr: [f64; 8]
         descriptor.as_mut_ptr() as u32,
     );
 
-    let head = platform::read_u32(dest);
+    let writer = TextWriter::at(dest);
+    let head = writer.color();
     // observed: the export stores the word as four big-endian bytes at
     // `+0x34..+0x37`, which is a plain 32-bit store on the PowerPC target. The
     // same word is also written to a scratch local that has no reader.
-    platform::write_u32(dest + 0x34, head);
-    platform::call1(W111_FUN_8022D9A0, (dest + 0x1C) as u32);
-    platform::write_u8(dest + 0x5E, platform::read_u8(dest + 3));
-    platform::call1(W111_FUN_8022D9A0, (dest + 0x1C) as u32);
-    platform::write_u32(dest + 0x48, platform::read_u32(dest + 4));
-    platform::write_u32(dest + 0x4C, platform::read_u32(dest + 8));
+    writer.set_writer_color(head);
+    platform::call1(W111_FUN_8022D9A0, writer.writer_addr());
+    // `+0x03` is the alpha byte of the colour.
+    writer.set_writer_alpha(platform::read_u8(dest + 3));
+    platform::call1(W111_FUN_8022D9A0, writer.writer_addr());
+    writer.set_writer_scale_x(writer.unk_04().to_bits());
+    writer.set_writer_scale_y(writer.unk_08().to_bits());
     let length = platform::call1(W111_FUN_802DC69C, buffer.as_mut_ptr() as u32);
     platform::call3(
         W111_FUN_8022EED0,
-        (dest + 0x1C) as u32,
+        writer.writer_addr(),
         buffer.as_mut_ptr() as u32,
         length,
     );
@@ -324,8 +329,8 @@ pub unsafe fn fn_80107170(rect: usize, text: usize, format: u32, gpr: [u32; 5], 
 
     let measure_width = crate::platform::guest_fn!(W111_FUN_8022DFB0, fn(usize, u32) -> f64);
     let measure_height = crate::platform::guest_fn!(W111_FUN_8022E1C0, fn(usize, u32) -> f64);
-    let width = measure_width(text + 0x1C, buffer.as_mut_ptr() as u32);
-    let height = measure_height(text + 0x1C, buffer.as_mut_ptr() as u32);
+    let width = measure_width(text + TextWriter::OFFSET_WRITER, buffer.as_mut_ptr() as u32);
+    let height = measure_height(text + TextWriter::OFFSET_WRITER, buffer.as_mut_ptr() as u32);
 
     let mut left = width;
     if (read_f32(W111_R2_5E38) as f64) < width {

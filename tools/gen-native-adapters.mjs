@@ -81,14 +81,19 @@ const rows = fs.readFileSync(path.join(ROOT, 'docs', 'rust-plan', 'phase1-name-t
   .trim().split('\n').slice(1).map((l) => l.split('\t'));
 // Untabled bodies get a row of the same shape: [, module, address, , file, name, , display, owner].
 const tabled = new Set(rows.map((r) => (r[2] || '').replace(/^0x/, '').toLowerCase()));
+// Bodies renamed from fn_<addr> are listed in applied.tsv (address, name).
+const appliedPath = path.join(ROOT, 'docs', 'rust-plan', 'renames', 'applied.tsv');
+const renamed = new Map(!fs.existsSync(appliedPath) ? [] : fs.readFileSync(appliedPath, 'utf8')
+  .trim().split(/\r?\n/).slice(1).map((l) => l.split('\t')).map(([a, n]) => [n, a.replace(/^0x/, '')]));
 for (const dir of untabledDirs) {
   const base = dir.replace(/\\/g, '/').replace(/\/$/, '');
   for (const f of fs.readdirSync(path.join(ROOT, base)).filter((n) => n.endsWith('.rs')).sort()) {
     const rustFile = `${base}/${f}`;
     const src = fs.readFileSync(path.join(ROOT, rustFile), 'utf8');
-    for (const m of src.matchAll(/((?:^[ \t]*(?:\/\/\/|#\[).*\r?\n)+)[ \t]*pub unsafe fn (fn_([0-9a-f]{8}))\s*\(/gm)) {
-      const [, doc, name, addr] = m;
-      if (!/# Original \(untabled\)/.test(doc) || tabled.has(addr)) continue;
+    for (const m of src.matchAll(/((?:^[ \t]*(?:\/\/\/|#\[).*\r?\n)+)[ \t]*pub unsafe fn ([a-z0-9_]+)\s*\(/gm)) {
+      const [, doc, name] = m;
+      const addr = renamed.get(name) ?? /^fn_([0-9a-f]{8})$/.exec(name)?.[1];
+      if (!addr || !/# Original \(untabled\)/.test(doc) || tabled.has(addr)) continue;
       addrs.add(addr);
       rows.push(['', 'main', `0x${addr}`, '', rustFile, name, '', `untabled ${name}`, '']);
     }

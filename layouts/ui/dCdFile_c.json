@@ -26,6 +26,34 @@
       "evidence": "loadCourseData: address of each block in the file"
     },
     {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_8",
+      "evidence": "accessed through the pointer"
+    },
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_c",
+      "evidence": "accessed through the pointer"
+    },
+    {
+      "offset": 40,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_28",
+      "evidence": "accessed through the pointer"
+    },
+    {
+      "offset": 44,
+      "size": 4,
+      "type": "u32",
+      "name": "areas",
+      "evidence": "block 9 of the course file: the area records (dCdFile_c::getAreaDataP family)"
+    },
+    {
       "offset": 64,
       "size": 56,
       "type": "u32[14]",
@@ -38,6 +66,20 @@
       "type": "u32[14]",
       "name": "block_counts",
       "evidence": "loadCourseData: size / entry size (table 0x802F00F8)"
+    },
+    {
+      "offset": 152,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_98",
+      "evidence": "accessed through the pointer"
+    },
+    {
+      "offset": 156,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_9c",
+      "evidence": "accessed through the pointer"
     },
     {
       "offset": 176,

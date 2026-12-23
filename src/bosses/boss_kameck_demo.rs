@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DaBossKameckDemo};
 use crate::game::bases::*;
 
 
@@ -37,8 +38,8 @@ pub unsafe fn fn_8065a870() -> usize {
         // observed: `func_0x80066fc0()` prints no argument; the sibling
         // constructors pass the new object as `this`.
         abi_call1!(0x8006_6FC0, object);
-        platform::write_u32(object + 0x3D8, 0);
-        platform::write_u32(object + 0x60, crate::platform::rel(0x807E_69C0));
+        DaBossKameckDemo::at(object).set_unk_3d8(0);
+        platform::write_u32(object + DaBossKameckDemo::OFFSET_VPTR, crate::platform::rel(0x807E_69C0));
     }
     object
 }

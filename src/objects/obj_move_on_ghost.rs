@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
 
 
 /// Initialises the `+0x40..+0x68` sub-object of a screen/actor object.
@@ -145,9 +146,9 @@ pub unsafe fn fn_80717ae0() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x4A10) as usize;
     if object != 0 {
         abi_call1!(0x8006_6FC0, object);
-        platform::write_u32(object + 0x60, 0x8030_7910);
+        platform::write_u32(object + DBase::OFFSET_VPTR, 0x8030_7910);
         abi_call1!(0x8007_F7A0, object + 0x3DC);
-        platform::write_u32(object + 0x60, crate::platform::rel(0x8080_7DC0));
+        platform::write_u32(object + DBase::OFFSET_VPTR, crate::platform::rel(0x8080_7DC0));
         abi_call1!(0x8006_9020, object + 0x4C0);
         abi_call5!(
             0x802D_C9A0,

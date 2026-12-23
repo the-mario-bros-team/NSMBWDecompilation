@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
 
 
 /// Runs one frame of the pendulum actor's pivot update.
@@ -268,7 +269,7 @@ pub unsafe fn fn_80682120() -> usize {
     if object != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
         abi_call1!(0x8006_6FC0, object);
-        platform::write_u32(object + 0x60, crate::platform::rel(0x807E_D220));
+        platform::write_u32(object + DBase::OFFSET_VPTR, crate::platform::rel(0x807E_D220));
         abi_call5!(
             0x802D_C9A0,
             object + 0x3D4,

@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::DRomFontMgr;
 use crate::game::worldmap::*;
 
 
@@ -44,8 +45,9 @@ pub unsafe fn wm_anim_transform_create(source: usize) {
         // inferred: the constructor receives the freshly allocated object in
         // r3; Ghidra drops the argument because the callee has no prototype.
         platform::call1(FUN_8022B4C0, object as u32);
-        platform::write_u32(object + 0x1C, 0);
-        platform::write_u8(object + 0x20, 0);
+        let manager = DRomFontMgr::at(object);
+        manager.set_resource(0);
+        manager.set_loaded(0);
     }
     platform::write_u32(ANIM_TRANSFORM_CURRENT, object as u32);
     crate::platform::in_frame(0x8010_6E60, || wm_anim_transform_bind(object, source));
@@ -86,7 +88,8 @@ pub unsafe fn wm_anim_transform_bind(object: usize, source: usize) {
     let entry = platform::read_u32(vtable + 0x14) as usize;
     let bound = platform::call3(entry, source as u32, descriptor, 0x20);
     platform::call2(FUN_8022B5A0, object as u32, bound);
-    platform::write_u32(object + 0x1C, bound);
+    let manager = DRomFontMgr::at(object);
+    manager.set_resource(bound);
     platform::write_u32(ANIM_TRANSFORM_BOUND, object as u32);
-    platform::write_u8(object + 0x20, 1);
+    manager.set_loaded(1);
 }

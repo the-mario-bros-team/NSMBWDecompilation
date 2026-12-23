@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
 
 
 /// Allocates and constructs the `lift_huriko` axle actor (`0x550` bytes).
@@ -36,7 +37,7 @@ pub unsafe fn fn_806ca9a0() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x550) as usize;
     if object != 0 {
         abi_call1!(0x8006_6FC0, object);
-        platform::write_u32(object + 0x60, crate::platform::rel(0x807F_9C10));
+        platform::write_u32(object + DBase::OFFSET_VPTR, crate::platform::rel(0x807F_9C10));
         abi_call1!(0x8006_9020, object + 0x3D4);
         platform::write_u32(object + 0x3F0, 0);
         abi_call1!(0x8016_A2F0, object + 0x3F4);

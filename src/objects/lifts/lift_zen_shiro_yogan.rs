@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
 
 
 /// Releases `+0x3FC` and then runs `0x806E6FE0(this)`.
@@ -143,7 +144,7 @@ pub unsafe fn fn_806e6c10() -> usize {
     if object != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
         abi_call1!(0x8006_6FC0, object);
-        platform::write_u32(object + 0x60, crate::platform::rel(0x807F_D7D0));
+        platform::write_u32(object + DBase::OFFSET_VPTR, crate::platform::rel(0x807F_D7D0));
         abi_call1!(0x8006_9020, object + 0x3D0);
         platform::write_u32(object + 0x3EC, 0);
         abi_call1!(0x8016_A2F0, object + 0x3F0);

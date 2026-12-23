@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
 
 
 /// Allocates and constructs a second plain `0x398`-byte actor.
@@ -38,7 +39,7 @@ pub unsafe fn fn_806537e0() -> usize {
     }
 
     abi_call1!(0x8006_4110, object);
-    platform::write_u32(object + 0x60, crate::platform::rel(0x807E_5A7C));
+    platform::write_u32(object + DBase::OFFSET_VPTR, crate::platform::rel(0x807E_5A7C));
 
     object
 }
