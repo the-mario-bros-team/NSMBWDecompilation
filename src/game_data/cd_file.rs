@@ -1,58 +1,79 @@
-//! `dCdFile_c`: 14 functions.
+//! `dCdFile_c`: one area's course file, `course/courseN.bin` (14 functions,
+//! `0x8008DFF0..0x8008EBE0`).
 //!
-//! Moved from `src/game/stage.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! A course file starts with 14 `(offset, size)` pairs, one per block. Loading
+//! records each block's address, size and entry count, and groups the objects
+//! by the area they are in. Start at [`parse_course_file`]
+//! (`loadCourseData`). There are four of these objects, one per course file
+//! ([`super::cd`]). Layout: `layouts/ui/dCdFile_c.json`.
+//!
+//! "Area" is the game's word for a zone of the course. Several Rust names here
+//! still say `section4b` for the area block and `section5b` for the scroll
+//! area block.
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::DCdFile;
 use crate::game::stage::*;
+use crate::game::stage::SECTION_DIVISORS as BLOCK_ENTRY_SIZES;
 
+/// Blocks in a course file.
+const BLOCKS: usize = 14;
+/// Bytes in the file header per block: offset and size.
+const BLOCK_HEADER: usize = 8;
+/// The object block: one entry per enemy or object placed in the course.
+const BLOCK_OBJECTS: usize = 7;
+/// Block of camera scroll settings, `0x14` bytes an entry.
+const BLOCK_SCROLL_AREAS: usize = 11;
+const SCROLL_AREA_SIZE: usize = 0x14;
+/// Areas the object buckets cover.
+const AREA_IDS: usize = 64;
+/// Bytes in a course object entry.
+const OBJECT_SIZE: usize = 0x10;
+/// The area an object belongs to.
+const OBJECT_AREA_ID: usize = 0x0C;
 
-// ---------------------------------------------------------------------------
-// 0x8008DFF0
-// ---------------------------------------------------------------------------
+// Fields of an area entry (`0x18` bytes), from `getAreaDataP`.
+const AREA_SIZE_X: usize = 0x04;
+const AREA_COLOR_OBJ: usize = 0x08;
+const AREA_ZOOM_TYPE: usize = 0x0E;
+const AREA_ZOOM_ID: usize = 0x0F;
+const AREA_ZOOM_CHANGE: usize = 0x10;
+const AREA_MASK_NO: usize = 0x11;
+const AREA_DIRECTION: usize = 0x14;
+const AREA_BGM: usize = 0x16;
+const AREA_BGM_MODE: usize = 0x17;
 
-/// Parses `course/course<N>.bin` into a stage object.
+/// How far outside a rectangle the range checks still count as inside.
+const RANGE_MARGIN: i32 = 0x80;
+
+/// The area entry with id `area`, or 0.
+unsafe fn area(course: usize, area: u32) -> usize {
+    crate::resource::course::section4b_entry_by_id(course, area, 0)
+}
+
+/// Loads `course<course+1>.bin` and indexes it
+/// (`dCdFile_c::loadCourseData`).
 ///
-/// The file starts with seven 16-byte records `(offset_a, count_a, offset_b,
-/// count_b)`. For each record the parser stores two pointers (file base +
-/// offset) and the two counts, plus `count / divisor` for each of the pair in
-/// the private `SECTION_DIVISORS` table. It then zeroes the 64 per-object-id
-/// counters, counts the object list entries by their id byte (`entry+0xC`, ids
-/// < 0x40), and finally lays out 64 bucket start pointers/indices into the
-/// object array.
+/// A missing file leaves every block empty. Object counts per area come from
+/// the object block; ids of 64 and up are skipped.
 ///
 /// # Original
-/// - Ghidra: `FUN_8008dff0` at `0x8008DFF0` (796 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/8008dff0_FUN_8008dff0.c`
-/// - observed: `FUN_802e17dc(auStack_38, "course/course%d.bin", param_2 + 1)`
-///   then `FUN_800df3c0(*(r13-0x5648) + 4, &DAT_80373d7c, auStack_38)`.
+/// - `0x8008DFF0` (796 bytes).
 ///
 /// # Arguments
-/// - `stage`: stage object base (one of the four 0x3B0-byte slots).
-/// - `course`: 0-based course index; the file name uses `course + 1`.
-///
-/// # Side effects
-/// * `+0x04` = course index.
-/// * `+0x08/+0x0C` ... seven sections: data pointers, counts and row counts at
-///   `+0x08/+0x40/+0x78` and `+0x0C/+0x44/+0x7C`.
-/// * `+0xB0..+0x3B0`: bucket tables (see the module header).
-/// * Reads the whole course file (no copy is made; the pointers alias it).
+/// - `this`: the `0x3B0`-byte object.
+/// - `course`: 0-based course file number.
 ///
 /// # Safety
-/// `stage` must be a writable 0x3B0-byte stage object; `+0x24` must point to
-/// the 0x10-byte object entries and `+0x94` must hold their count (both are
-/// filled by the caller before this runs). The divisor table entries must be
-/// non-zero - the original divides without checking.
+/// `this` must be a live object and the archive manager ready.
 ///
 /// # Confidence
-/// medium - the record layout and bucket construction are observed; the
-/// meaning of the two counts per section and of the divisors is unknown.
-pub unsafe fn parse_course_file(stage: usize, course: i32) {
-    write_u32(stage + 4, course as u32);
-    // 52 bytes: `undefined1 auStack_38[52]` in the evidence.
-    let mut path = crate::platform::GuestLocal::new( [0u8;
- 52]);
+/// high - checked against the listing.
+pub unsafe fn parse_course_file(this: usize, course: i32) {
+    let file_obj = DCdFile::at(this);
+    file_obj.set_course_no(course as u32);
+    let mut path = crate::platform::GuestLocal::new([0u8; 52]);
     sprintf_u32(&mut path, COURSE_FMT, (course + 1) as u32);
     let file = platform::call3(
         ARC_LOAD_PATH,
@@ -60,471 +81,242 @@ pub unsafe fn parse_course_file(stage: usize, course: i32) {
         ARC_FILE_OBJECT as u32,
         path.as_mut_ptr() as u32,
     ) as usize;
-    for section in 0..7usize {
+    let block_ptr = this + DCdFile::OFFSET_BLOCKS;
+    let block_size = this + DCdFile::OFFSET_BLOCK_SIZES;
+    let block_count = this + DCdFile::OFFSET_BLOCK_COUNTS;
+    // Blocks are handled in pairs, as the original does.
+    for pair in 0..BLOCKS / 2 {
+        let a = pair * 2;
+        let b = a + 1;
         if file == 0 {
-            // observed: six zero stores per section when the file is missing.
-            write_u32(stage + 0x08 + section * 8, 0);
-            write_u32(stage + 0x40 + section * 8, 0);
-            write_u32(stage + 0x78 + section * 8, 0);
-            write_u32(stage + 0x0c + section * 8, 0);
-            write_u32(stage + 0x44 + section * 8, 0);
-            write_u32(stage + 0x7c + section * 8, 0);
+            write_u32(block_ptr + a * 4, 0);
+            write_u32(block_size + a * 4, 0);
+            write_u32(block_count + a * 4, 0);
+            write_u32(block_ptr + b * 4, 0);
+            write_u32(block_size + b * 4, 0);
+            write_u32(block_count + b * 4, 0);
         } else {
-            let record = file + section * 16;
- // 7 records of 4 × u32
-            let offset_a = read_u32(record) as usize;
-            let count_a = read_u32(record + 4);
-            let offset_b = read_u32(record + 8) as usize;
-            let count_b = read_u32(record + 0xc);
-            // unknown: why entry counts are divided by these constants.
-            let divisor_a = read_u32(SECTION_DIVISORS + section * 8);
-            let divisor_b = read_u32(SECTION_DIVISORS + section * 8 + 4);
-            write_u32(stage + 0x08 + section * 8, (file + offset_a) as u32);
-            write_u32(stage + 0x40 + section * 8, count_a);
-            write_u32(stage + 0x78 + section * 8, count_a / divisor_a);
-            write_u32(stage + 0x0c + section * 8, (file + offset_b) as u32);
-            write_u32(stage + 0x44 + section * 8, count_b);
-            write_u32(stage + 0x7c + section * 8, count_b / divisor_b);
+            let header = file + a * BLOCK_HEADER;
+            let offset_a = read_u32(header) as usize;
+            let size_a = read_u32(header + 4);
+            let offset_b = read_u32(header + 8) as usize;
+            let size_b = read_u32(header + 0xc);
+            // The bytes per entry of each block (a non-zero table).
+            let entry_a = read_u32(BLOCK_ENTRY_SIZES + a * 4);
+            let entry_b = read_u32(BLOCK_ENTRY_SIZES + b * 4);
+            write_u32(block_ptr + a * 4, (file + offset_a) as u32);
+            write_u32(block_size + a * 4, size_a);
+            write_u32(block_count + a * 4, size_a / entry_a);
+            write_u32(block_ptr + b * 4, (file + offset_b) as u32);
+            write_u32(block_size + b * 4, size_b);
+            write_u32(block_count + b * 4, size_b / entry_b);
         }
     }
-    // observed: three parallel 64-dword tables at +0xB0, +0x1B0, +0x2B0 are
-    // cleared by a 4 × 16 unrolled nest (0x40-byte outer step).
+    // The three bucket tables, cleared in the original's order.
+    let starts = this + DCdFile::OFFSET_AREA_OBJECTS;
+    let counts = this + DCdFile::OFFSET_AREA_OBJECT_COUNT;
+    let firsts = this + DCdFile::OFFSET_AREA_OBJECT_FIRST;
     for group in 0..4usize {
         for index in 0..16usize {
             let offset = group * 0x40 + index * 4;
-            write_u32(stage + 0xb0 + offset, 0);
-            write_u32(stage + 0x1b0 + offset, 0);
-            write_u32(stage + 0x2b0 + offset, 0);
+            write_u32(starts + offset, 0);
+            write_u32(counts + offset, 0);
+            write_u32(firsts + offset, 0);
         }
     }
-    let object_count = read_u32(stage + 0x94);
+    let object_count = read_u32(block_count + BLOCK_OBJECTS * 4);
     if object_count != 0 {
-        // Pass 1: count objects per id byte, ids 0..0x3F only.
-        let mut entry = read_u32(stage + 0x24) as usize;
+        let mut object = read_u32(block_ptr + BLOCK_OBJECTS * 4) as usize;
         let mut remaining = object_count;
         while remaining != 0 {
-            let object_id = read_u8(entry + 0x0c) as usize;
-            if object_id < 0x40 {
-                let counter = stage + 0x1b0 + object_id * 4;
-                write_u32(counter, read_u32(counter).wrapping_add(1));
+            let id = read_u8(object + OBJECT_AREA_ID) as usize;
+            if id < AREA_IDS {
+                let count = counts + id * 4;
+                write_u32(count, read_u32(count).wrapping_add(1));
             }
-            entry += 0x10;
- // object entries are 0x10 bytes
+            object += OBJECT_SIZE;
             remaining -= 1;
         }
-        // Pass 2: bucket starts - 64 (pointer, index) pairs.
-        // observed: emitted as 8 × 8 unrolled steps advancing the base by 0x20.
-        let mut cursor = read_u32(stage + 0x24) as usize;
+        // Each area's first object, as an address and as an index.
+        let mut cursor = read_u32(block_ptr + BLOCK_OBJECTS * 4) as usize;
         let mut index = 0u32;
-        for object_id in 0..0x40usize {
-            write_u32(stage + 0xb0 + object_id * 4, cursor as u32);
-            write_u32(stage + 0x2b0 + object_id * 4, index);
-            let count = read_u32(stage + 0x1b0 + object_id * 4);
-            cursor += (count as usize) * 0x10;
+        for id in 0..AREA_IDS {
+            write_u32(starts + id * 4, cursor as u32);
+            write_u32(firsts + id * 4, index);
+            let count = read_u32(counts + id * 4);
+            cursor += count as usize * OBJECT_SIZE;
             index = index.wrapping_add(count);
         }
     }
 }
 
-// ---------------------------------------------------------------------------
-// 0x8008E530 / 0x8008E560 / 0x8008E590 / 0x8008E5C0 / 0x8008E5F0 
-/// 0x8008E620 / 0x8008E6B0 / 0x8008E710 / 0x8008E740
-
-// ---------------------------------------------------------------------------
-
-/// Returns byte `+0xE` of the section-4B entry with byte id `id`.
+/// `dCdFile_c::getAreaZoomType`.
 ///
 /// # Original
-/// - Ghidra: `FUN_8008e530` at `0x8008E530` (40 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/8008e530_FUN_8008e530.c`
-/// - observed: `iVar1 = FUN_8008e410(stage,id,0); return *(u8*)(iVar1+0xE);`
-///
-/// # Arguments
-/// - `stage`: stage object.
-/// - `id`: section-4B byte id.
-///
-/// # Returns
-/// The byte at `+0xE` of the matching entry.
-///
-/// # Safety
-/// An entry with `id` must exist; the original does not check for `0`.
-///
-/// # Confidence
-/// high - direct call and load.
+/// - `0x8008E530` (40 bytes). The area must exist: a missing one reads
+///   address `0xE`, as the original does; the same holds for the other area
+///   getters.
 pub unsafe fn section4b_byte_e(stage: usize, id: u32) -> u8 {
-    let entry = crate::resource::course::section4b_entry_by_id(stage, id, 0);
-    read_u8(entry + 0xe)
+    read_u8(area(stage, id) + AREA_ZOOM_TYPE)
 }
 
-/// Returns byte `+0xF` of the section-4B entry with byte id `id`.
+/// `dCdFile_c::getAreaZoomID`.
 ///
 /// # Original
-/// - Ghidra: `FUN_8008e560` at `0x8008E560` (40 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/8008e560_FUN_8008e560.c`
-/// - observed: `iVar1 = FUN_8008e410(stage,id,0); return *(u8*)(iVar1+0xF);`
-///
-/// # Arguments
-/// - `stage`: stage object.
-/// - `id`: section-4B byte id.
-///
-/// # Returns
-/// The byte at `+0xF` of the matching entry.
-///
-/// # Safety
-/// An entry with `id` must exist.
-///
-/// # Confidence
-/// high - direct call and load.
+/// - `0x8008E560` (40 bytes).
 pub unsafe fn section4b_byte_f(stage: usize, id: u32) -> u8 {
-    let entry = crate::resource::course::section4b_entry_by_id(stage, id, 0);
-    read_u8(entry + 0xf)
+    read_u8(area(stage, id) + AREA_ZOOM_ID)
 }
 
-/// Returns byte `+0x10` of the section-4B entry with byte id `id`.
+/// `dCdFile_c::getAreaZoomChange`.
 ///
 /// # Original
-/// - Ghidra: `FUN_8008e590` at `0x8008E590` (40 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/8008e590_FUN_8008e590.c`
-/// - observed: `iVar1 = FUN_8008e410(stage,id,0); return *(u8*)(iVar1+0x10);`
-///
-/// # Arguments
-/// - `stage`: stage object.
-/// - `id`: section-4B byte id.
-///
-/// # Returns
-/// The byte at `+0x10` of the matching entry.
-///
-/// # Safety
-/// An entry with `id` must exist.
-///
-/// # Confidence
-/// high - direct call and load.
+/// - `0x8008E590` (40 bytes).
 pub unsafe fn section4b_byte_10(stage: usize, id: u32) -> u8 {
-    let entry = crate::resource::course::section4b_entry_by_id(stage, id, 0);
-    read_u8(entry + 0x10)
+    read_u8(area(stage, id) + AREA_ZOOM_CHANGE)
 }
 
-/// Returns byte `+0x16` of the section-4B entry with byte id `id`.
+/// `dCdFile_c::getAreaBgm`.
 ///
 /// # Original
-/// - Ghidra: `FUN_8008e5c0` at `0x8008E5C0` (40 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/8008e5c0_FUN_8008e5c0.c`
-/// - observed: `iVar1 = FUN_8008e410(stage,id,0); return *(u8*)(iVar1+0x16);`
-///
-/// # Arguments
-/// - `stage`: stage object.
-/// - `id`: section-4B byte id.
-///
-/// # Returns
-/// The byte at `+0x16` of the matching entry.
-///
-/// # Safety
-/// An entry with `id` must exist.
-///
-/// # Confidence
-/// high - direct call and load.
+/// - `0x8008E5C0` (40 bytes).
 pub unsafe fn section4b_byte_16(stage: usize, id: u32) -> u8 {
-    let entry = crate::resource::course::section4b_entry_by_id(stage, id, 0);
-    read_u8(entry + 0x16)
+    read_u8(area(stage, id) + AREA_BGM)
 }
 
-/// Returns byte `+0x17` of the section-4B entry with byte id `id`.
+/// `dCdFile_c::getAreaBgmMode`.
 ///
 /// # Original
-/// - Ghidra: `FUN_8008e5f0` at `0x8008E5F0` (40 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/8008e5f0_FUN_8008e5f0.c`
-/// - observed: `iVar1 = FUN_8008e410(stage,id,0); return *(u8*)(iVar1+0x17);`
-///
-/// # Arguments
-/// - `stage`: stage object.
-/// - `id`: section-4B byte id.
-///
-/// # Returns
-/// The byte at `+0x17` of the matching entry.
-///
-/// # Safety
-/// An entry with `id` must exist.
-///
-/// # Confidence
-/// high - direct call and load.
+/// - `0x8008E5F0` (40 bytes).
 pub unsafe fn section4b_byte_17(stage: usize, id: u32) -> u8 {
-    let entry = crate::resource::course::section4b_entry_by_id(stage, id, 0);
-    read_u8(entry + 0x17)
+    read_u8(area(stage, id) + AREA_BGM_MODE)
 }
 
-/// Returns byte `+0x11` of the section-4B entry with byte id `id`.
+/// `dCdFile_c::getAreaMaskNo`.
 ///
 /// # Original
-/// - Ghidra: `FUN_8008e620` at `0x8008E620` (40 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/8008e620_FUN_8008e620.c`
-/// - observed: `iVar1 = FUN_8008e410(stage,id,0); return *(u8*)(iVar1+0x11);`
-///
-/// # Arguments
-/// - `stage`: stage object.
-/// - `id`: section-4B byte id.
-///
-/// # Returns
-/// The byte at `+0x11` of the matching entry.
-///
-/// # Safety
-/// An entry with `id` must exist.
-///
-/// # Confidence
-/// high - direct call and load.
+/// - `0x8008E620` (40 bytes).
 pub unsafe fn section4b_byte_11(stage: usize, id: u32) -> u8 {
-    let entry = crate::resource::course::section4b_entry_by_id(stage, id, 0);
-    read_u8(entry + 0x11)
+    read_u8(area(stage, id) + AREA_MASK_NO)
 }
 
-/// Returns the `u16` at `+8` of the section-4B entry with byte id `id`.
+/// `dCdFile_c::getAreaColorOBJ`.
 ///
 /// # Original
-/// - Ghidra: `FUN_8008e6b0` at `0x8008E6B0` (40 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/8008e6b0_FUN_8008e6b0.c`
-/// - observed: `iVar1 = FUN_8008e410(stage,id,0); return *(u16*)(iVar1+8);`
-///
-/// # Arguments
-/// - `stage`: stage object.
-/// - `id`: section-4B byte id.
-///
-/// # Returns
-/// The halfword at `+8` of the matching entry.
-///
-/// # Safety
-/// An entry with `id` must exist.
-///
-/// # Confidence
-/// high - direct call and load.
+/// - `0x8008E6B0` (40 bytes).
 pub unsafe fn section4b_u16_8(stage: usize, id: u32) -> u16 {
-    let entry = crate::resource::course::section4b_entry_by_id(stage, id, 0);
-    read_u16(entry + 8)
+    read_u16(area(stage, id) + AREA_COLOR_OBJ)
 }
 
-/// Returns byte `+0x14` of the section-4B entry with byte id `id`.
+/// `dCdFile_c::getAreaDirection`.
 ///
 /// # Original
-/// - Ghidra: `FUN_8008e710` at `0x8008E710` (40 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/8008e710_FUN_8008e710.c`
-/// - observed: `iVar1 = FUN_8008e410(stage,id,0); return *(u8*)(iVar1+0x14);`
-///
-/// # Arguments
-/// - `stage`: stage object.
-/// - `id`: section-4B byte id.
-///
-/// # Returns
-/// The byte at `+0x14` of the matching entry.
-///
-/// # Safety
-/// An entry with `id` must exist.
-///
-/// # Confidence
-/// high - direct call and load.
+/// - `0x8008E710` (40 bytes).
 pub unsafe fn section4b_byte_14(stage: usize, id: u32) -> u8 {
-    let entry = crate::resource::course::section4b_entry_by_id(stage, id, 0);
-    read_u8(entry + 0x14)
+    read_u8(area(stage, id) + AREA_DIRECTION)
 }
 
-/// Returns the `u16` at `+4` of the section-4B entry with byte id `id`.
+/// `dCdFile_c::getAreaSizeX`.
 ///
 /// # Original
-/// - Ghidra: `FUN_8008e740` at `0x8008E740` (40 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/8008e740_FUN_8008e740.c`
-/// - observed: `iVar1 = FUN_8008e410(stage,id,0); return *(u16*)(iVar1+4);`
-///
-/// # Arguments
-/// - `stage`: stage object.
-/// - `id`: section-4B byte id.
-///
-/// # Returns
-/// The halfword at `+4` of the matching entry.
-///
-/// # Safety
-/// An entry with `id` must exist.
-///
-/// # Confidence
-/// high - direct call and load.
+/// - `0x8008E740` (40 bytes).
 pub unsafe fn section4b_u16_4(stage: usize, id: u32) -> u16 {
-    let entry = crate::resource::course::section4b_entry_by_id(stage, id, 0);
-    read_u16(entry + 4)
+    read_u16(area(stage, id) + AREA_SIZE_X)
 }
 
-// ---------------------------------------------------------------------------
-// 0x8008E950
-// ---------------------------------------------------------------------------
-
-/// Tests whether a point lies inside a section-4B rectangle.
+/// Is `point` within [`RANGE_MARGIN`] of the rectangle
+/// (`dCdFile_c::checkRange(mVec3_c*, sRangeData*)`)?
 ///
-/// The point's x is first wrapped across the camera bounds by
-/// [`CAMERA_X_WRAP`] and truncated to an integer. The rectangle fields are
-/// `[x, y, width, height]` as `u16`; the test allows an `0x80` margin on the
-/// left/top and on the right/bottom. The vertical test is written as a
-/// sign-bit expression, reproduced literally.
+/// The rectangle is `u16 x, y, width, height` with `y` growing downwards, and
+/// the point's x is wrapped to the camera's loop first.
 ///
 /// # Original
-/// - Ghidra: `FUN_8008e950` at `0x8008E950` (200 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/8008e950_FUN_8008e950.c`
-/// - observed: `dVar3 = FUN_80101aa0((double)*param_2)`; three range checks
-///   against `rect[0]-0x80`, `rect[1]-0x80` and
-///   `rect[0]+rect[2]+0x80`; the final expression is
-///   `(uVar2 ^ (int)-point[1]); ((int)u >> 1) - (u & uVar2) >> 31`.
-///
-/// # Arguments
-/// - `_unused`: the original's first argument (the stage in the callers) is
-///   never read.
-/// - `point`: address of three `f32` values (`x`, `y`, `z`).
-/// - `rect`: address of four `u16` values (`x`, `y`, `width`, `height`).
-///
-/// # Returns
-/// `1` when the point is inside the rectangle, `0` otherwise.
+/// - `0x8008E950` (200 bytes).
 ///
 /// # Safety
-/// `point` must be readable for 12 bytes and `rect` for 8 bytes; the camera
-/// owner read by [`CAMERA_X_WRAP`] must be valid.
+/// `point` and `rect` must be readable.
 ///
 /// # Confidence
-/// medium - all field reads and the arithmetic are observed; the rectangle
-/// layout and the `0x80` margin are inferred from the four callers of
-/// `0x8008EA20`/`0x8008E950`.
-pub unsafe fn rect_contains_point(_unused: u32, point: usize, rect: usize) -> u32 {
+/// high - checked against the listing.
+pub unsafe fn rect_contains_point(_this: u32, point: usize, rect: usize) -> u32 {
     let x = call1_f64(CAMERA_X_WRAP, read_f32(point) as f64) as i32;
     let rect_x = read_u16(rect) as i32;
     let rect_y = read_u16(rect + 2) as i32;
-    if x < rect_x - 0x80 {
+    if x < rect_x - RANGE_MARGIN {
         return 0;
     }
-    // observed: (int)-point[1] is a truncation of the negated float.
-    let neg_y = (-read_f32(point + 4)) as i32;
-    if neg_y < rect_y - 0x80 {
+    let y = (-read_f32(point + 4)) as i32;
+    if y < rect_y - RANGE_MARGIN {
         return 0;
     }
     let right = (read_u16(rect) as u32 + read_u16(rect + 4) as u32 + 0x80) as i32;
     if x < right {
         let bottom = read_u16(rect + 2) as u32 + read_u16(rect + 6) as u32 + 0x80;
-        let mixed = bottom ^ (neg_y as u32);
-        // observed sign-bit expression, including the arithmetic shift of the
-        // signed half and the logical shift of the unsigned result.
+        // The compiler's branch-free `y < bottom`, kept bit for bit.
+        let mixed = bottom ^ (y as u32);
         let above = ((mixed as i32) >> 1) as u32;
         return above.wrapping_sub(mixed & bottom) >> 31;
     }
     0
 }
 
-// ---------------------------------------------------------------------------
-// 0x8008EA20
-// ---------------------------------------------------------------------------
-
-/// Tests whether a query box overlaps a section-4B rectangle.
+/// Do the two rectangles come within [`RANGE_MARGIN`] of each other
+/// (`dCdFile_c::checkRange(sRangePosSize*, sRangePosSize*)`)?
 ///
-/// `a` is the caller's short box and `b` the section-4B entry rectangle; both
-/// are `[x, y, width, height]`, with signed `short` x/y fields and unsigned
-/// width/height. The test compares the absolute centre distance on each axis
-/// with half the summed extents plus the `0x80` margin. All intermediate
-/// sums/differences go through `short` in the original and are truncated the
-/// same way here.
+/// Each is `s16 x, y; u16 width, height`. Centres and half sizes are cut to
+/// 16 bits, as the original stores them.
 ///
 /// # Original
-/// - Ghidra: `FUN_8008ea20` at `0x8008EA20` (200 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/8008ea20_FUN_8008ea20.c`
-/// - observed: the first argument (`stage` in the callers) is never read;
-///   `sVar1 = (a[0] + (u16)a[2]/2) - (b[0] + (u16)b[2]/2);` the absolute
-///   value is compared with `(short)((a[2]+b[2]) >> 1) + 0x80`; the same test
-///   is repeated on y.
-///
-/// # Arguments
-/// - `_unused`: the original's first argument (`stage`) is never read.
-/// - `a`: address of the query box (`short` x/y, `u16` width/height).
-/// - `b`: address of the section-4B entry rectangle, same layout.
-///
-/// # Returns
-/// `1` when the rectangles overlap (with margin), `0` otherwise.
+/// - `0x8008EA20` (200 bytes).
 ///
 /// # Safety
-/// Both addresses must be readable for eight bytes.
+/// `a` and `b` must be readable.
 ///
 /// # Confidence
-/// high - every expression is observed; the shape "centre distance vs half
-/// extents" is a direct reading of the arithmetic.
-pub unsafe fn rect_overlaps(_unused: u32, a: usize, b: usize) -> u32 {
-    // observed: each sum/difference is stored through a `short`, so truncate.
-    // The rectangle signature is `short *`, so x/y sign-extend while
-    // width/height are read as `ushort`.
+/// high - checked against the listing.
+pub unsafe fn rect_overlaps(_this: u32, a: usize, b: usize) -> u32 {
     let dx = (read_u16(a) as i16 as i32 + (read_u16(a + 4) as u32 >> 1) as i32)
         - (read_u16(b) as i16 as i32 + (read_u16(b + 4) as u32 >> 1) as i32);
-    // `neg` then `extsh` in the original: -32768 stays negative.
+    // `neg` then `extsh`: -32768 stays negative.
     let dx = (dx as i16).wrapping_abs() as i32;
     let dy = (read_u16(a + 2) as i16 as i32 + (read_u16(a + 6) as u32 >> 1) as i32)
         - (read_u16(b + 2) as i16 as i32 + (read_u16(b + 6) as u32 >> 1) as i32);
     let dy = (dy as i16).wrapping_abs() as i32;
     let width_limit =
-        (((read_u16(a + 4) as u32 + read_u16(b + 4) as u32) >> 1) as i16 as i32) + 0x80;
+        (((read_u16(a + 4) as u32 + read_u16(b + 4) as u32) >> 1) as i16 as i32) + RANGE_MARGIN;
     let height_limit =
-        (((read_u16(a + 6) as u32 + read_u16(b + 6) as u32) >> 1) as i16 as i32) + 0x80;
-    if dx - width_limit < 0 && dy - height_limit < 0 {
-        1
-    } else {
-        0
-    }
+        (((read_u16(a + 6) as u32 + read_u16(b + 6) as u32) >> 1) as i16 as i32) + RANGE_MARGIN;
+    (dx - width_limit < 0 && dy - height_limit < 0) as u32
 }
 
-// ---------------------------------------------------------------------------
-// 0x8008EAF0
-// ---------------------------------------------------------------------------
-
-/// Returns a section-5B entry by index.
-///
-/// Section 5B is the second pointer/count pair of pair index 5: base at
-/// `+0x34`, row count at `+0xA4`, stride `0x14`. Out-of-range indices return
-/// `0`. This accessor takes a plain index, not an id.
+/// The `index`th scroll area entry, or 0
+/// (`dCdFile_c::getScrlAreaDataP`).
 ///
 /// # Original
-/// - Ghidra: `FUN_8008eaf0` at `0x8008EAF0` (36 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/8008eaf0_FUN_8008eaf0.c`
-/// - observed: `if (index < *(u32*)(stage+0xA4)) return
-///   *(int*)(stage+0x34) + index*0x14; return 0;`
-///
-/// # Arguments
-/// - `stage`: stage object.
-/// - `index`: zero-based row index.
-///
-/// # Returns
-/// The entry address, or `0` when `index >= count`.
+/// - `0x8008EAF0` (36 bytes).
 ///
 /// # Safety
-/// The section pointer must be valid when `index` is in range.
-///
-/// # Confidence
-/// medium - the field offsets and stride are observed; the label "5B" follows
-/// the section numbering used in `resource/course.rs` and is not a Nintendo
-/// name.
+/// `stage` must be a loaded course file object.
 pub unsafe fn section5b_entry_by_index(stage: usize, index: u32) -> usize {
-    if index < read_u32(stage + 0xa4) {
-        read_u32(stage + 0x34) as usize + index as usize * 0x14
+    let block_count = stage + DCdFile::OFFSET_BLOCK_COUNTS + BLOCK_SCROLL_AREAS * 4;
+    if index < read_u32(block_count) {
+        let block = read_u32(stage + DCdFile::OFFSET_BLOCKS + BLOCK_SCROLL_AREAS * 4);
+        block as usize + index as usize * SCROLL_AREA_SIZE
     } else {
         0
     }
 }
 
-/// Per-element deleting destructor for the four 0x3B0-byte stage objects.
+/// `dCdFile_c::~dCdFile_c`: frees the object when `size` is positive.
 ///
 /// # Original
-/// - Ghidra: `FUN_8008eba0` at `0x8008EBA0` (64 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/8008eba0_FUN_8008eba0.c`
-/// - observed: if `ptr != 0 && size > 0`, call `FUN_802b9280(ptr, size)`;
-///   return `ptr`. The call keeps both registers, so the deleting operator is
-///   the same one used elsewhere.
-///
-/// # Arguments
-/// - `ptr`: element address.
-/// - `size`: element size; `0` leaves the storage alone.
+/// - `0x8008EBA0` (64 bytes).
 ///
 /// # Returns
-/// `ptr`, as the Metrowerks array-destructor ABI requires.
+/// `ptr`.
 ///
 /// # Safety
-/// A non-null `ptr` must be the start of an allocation when `size > 0`.
-///
-/// # Confidence
-/// high - the null/size tests and the unchanged return are observed.
+/// `ptr` must be null or a live object.
 pub unsafe fn stage_object_delete(ptr: usize, size: i32) -> usize {
     if ptr != 0 && size > 0 {
         platform::call2(DELETE_ONE, ptr as u32, size as u32);
