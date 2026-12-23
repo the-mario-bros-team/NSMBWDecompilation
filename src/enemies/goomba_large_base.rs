@@ -996,7 +996,7 @@ pub unsafe fn da_en_lkuribo_base_set_turn_by_player_hit(this: usize, other: usiz
     crate::game::layouts::DActor::at(this as usize).set_facing(side);
 
     let member = vtable_method(this + 0x394, 0, 0x28);
-    let queried = platform::call1(member, (this + 0x394) as u32) as usize;
+    let queried = platform::call1(member, (this + crate::enemies::common_ag::STATE_MGR) as u32) as usize;
 
     let query = vtable_method(queried, 0, 0x14);
     let found = platform::call2(query, queried as u32, DAT_8035362C_E as u32);

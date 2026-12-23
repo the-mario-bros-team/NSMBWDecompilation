@@ -19625,6 +19625,8 @@ impl DaEnKingKiller {
     pub const OFFSET_UNK_994: usize = 0x994;
     #[inline] pub unsafe fn unk_994(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_994) }
     #[inline] pub unsafe fn set_unk_994(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_994, v) }
+    pub const OFFSET_UNK_171C: usize = 0x171c;
+    #[inline] pub fn unk_171c_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_171C as u32 }
     pub const OFFSET_UNK_17D0: usize = 0x17d0;
     #[inline] pub unsafe fn unk_17d0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_17D0) }
     #[inline] pub unsafe fn set_unk_17d0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_17D0, v) }
@@ -81697,6 +81699,7 @@ mod tests {
         assert_eq!(DaEnKingKiller::OFFSET_UNK_8E8, 0x8e8);
         assert_eq!(DaEnKingKiller::OFFSET_UNK_90C, 0x90c);
         assert_eq!(DaEnKingKiller::OFFSET_UNK_994, 0x994);
+        assert_eq!(DaEnKingKiller::OFFSET_UNK_171C, 0x171c);
         assert_eq!(DaEnKingKiller::OFFSET_UNK_17D0, 0x17d0);
         assert_eq!(DaEnKingKiller::OFFSET_UNK_17D4, 0x17d4);
         assert_eq!(DaEnKingKiller::OFFSET_UNK_17D8, 0x17d8);

@@ -2980,7 +2980,7 @@ pub unsafe fn fn_80a58410(actor: usize) {
     let act = DActor::at(actor);
     let mut pair = 0;
     while pair < 2 {
-        let element = actor + 0x7B8 + pair * 0x4C0;
+        let element = actor + crate::game::layouts::DaEnFireSnake::OFFSET_CHAIN + pair * 0x4C0;
         let segment = FireSnakeSegment::at(element as usize);
 
         let first = actor + (pair * 2 + 1) * 0x40;
