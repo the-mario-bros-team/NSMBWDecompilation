@@ -6,6 +6,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
 use crate::game::layouts::{Tbl8042C1A4};
 use crate::game::enemies::*;
 use crate::game::layouts::{DActor};
@@ -517,7 +518,7 @@ pub unsafe fn da_en_iga_kuribo_execute_state_sleep(this: usize) {
     iga.set_swing_timer((next as u32) as i32);
     if next < 1 {
         let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-        let switch_state = platform::read_u32(vtable + 0xD4) as usize;
+        let switch_state = platform::read_u32(vtable + vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize;
         call2(switch_state, this as u32, rel(STATE_KYORO_ST));
     }
 }

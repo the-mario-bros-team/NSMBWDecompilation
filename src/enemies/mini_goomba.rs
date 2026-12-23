@@ -7,6 +7,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
 use crate::game::layouts::{Tbl8042C1B0};
 use crate::game::enemies::*;
 use crate::game::layouts::{DBaseActor};
@@ -1179,7 +1180,7 @@ pub unsafe fn mini_goomba_fill_death_record_and_release_cc_80a0dcc0(actor: usize
     let first = Tbl8042C1B0::at(EN112_DAT_8042C1B0).arr_0(side);
 
     let vtable = DBase::at(other).unk_60() as usize;
-    let get_player = platform::read_u32(vtable + 0x6C) as usize;
+    let get_player = platform::read_u32(vtable + vslot::D_ACTOR_GET_PLR_NO_PTR) as usize;
     let player = platform::read_u8(call1(get_player, other as u32) as usize);
 
     en.set_death_pending(1);

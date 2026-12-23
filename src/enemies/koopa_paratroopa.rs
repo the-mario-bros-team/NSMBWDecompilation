@@ -7,6 +7,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
 use crate::game::layouts::{Tbl80B3081C};
 use crate::game::enemies::*;
 use crate::game::layouts::{DActor, DaEnPata};
@@ -579,7 +580,7 @@ pub unsafe fn da_en_pata_c_class_init() -> usize {
 
     platform::write_u32(pata.effect_addr() as usize, 0x8032_989C);
     let helper_vtable = platform::read_u32(pata.effect_addr() as usize) as usize;
-    let helper_init = platform::read_u32(helper_vtable + 0x98) as usize;
+    let helper_init = platform::read_u32(helper_vtable + vslot::M_EF_LEVEL_ONE_EFFECT_RESET) as usize;
     call1(helper_init, pata.effect_addr());
 
     pata.set_unk_a10(rel(0x80B5_B440));

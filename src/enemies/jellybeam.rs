@@ -11,6 +11,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
 use crate::game::layouts::{ChainNode};
 use crate::game::enemies::*;
 use crate::game::layouts::{DBase};
@@ -793,7 +794,7 @@ pub unsafe fn jellybeam_search_player_below_80a8db70(actor: usize) -> u32 {
         if below && near_y && near_x {
             let vtable = DBase::at(candidate).unk_60() as usize;
             let name = call1(
-                platform::read_u32(vtable + 0x6C) as usize,
+                platform::read_u32(vtable + vslot::D_ACTOR_GET_PLR_NO_PTR) as usize,
                 candidate as u32,
             ) as usize;
             // `extsb r4,r4; stw r4,0x8a8`: the byte is stored sign-extended.

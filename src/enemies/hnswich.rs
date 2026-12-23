@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
 use crate::game::layouts::{Tbl80B2DD0C, Tbl80B2DD88, Tbl80B2DDCC, Tbl80B4BEE8, Tbl80B4BF28, Tbl80B4BF68, Tbl80B4BFD8, Tbl80B4BFEC};
 use crate::game::enemies::*;
 use crate::game::layouts::{DaEnHnswich};
@@ -186,7 +187,7 @@ pub unsafe fn hnswich_step_switch_effect_start_80a78000(actor: usize) {
             rel(STR_WM_OB_SWITCH)
         };
         call6(
-            platform::read_u32(vtable + 0xA0) as usize,
+            platform::read_u32(vtable + vslot::M_EF_EFFECT_CREATE_EFFECT) as usize,
             sw.effect_addr(),
             name as u32,
             0,
@@ -201,7 +202,7 @@ pub unsafe fn hnswich_step_switch_effect_start_80a78000(actor: usize) {
             params[2] = -0x8000;
         }
         let ready = call4(
-            platform::read_u32(vtable + 0xB0) as usize,
+            platform::read_u32(vtable + vslot::M_EF_EFFECT_FOLLOW) as usize,
             sw.effect_addr(),
             sw.unk_850_addr(),
             params.as_ptr() as u32,
@@ -801,7 +802,7 @@ pub unsafe fn hnswich_contact_record_toucher_and_try_bg_press_80a77540(owner: us
     let state = DActor::at(other).kind();
     if state == 1 || state == 2 {
         let other_vtable = platform::read_u32(other + DActor::OFFSET_VPTR) as usize;
-        let get_id = platform::read_u32(other_vtable + 0x6C) as usize;
+        let get_id = platform::read_u32(other_vtable + vslot::D_ACTOR_GET_PLR_NO_PTR) as usize;
         let id_ptr = call1(get_id, other as u32) as usize;
         let mut id = platform::read_u8(id_ptr) as i8;
         if id == -1 {
@@ -811,7 +812,7 @@ pub unsafe fn hnswich_contact_record_toucher_and_try_bg_press_80a77540(owner: us
         // observed: the original re-reads the vtable pointer here rather than
         // reusing the one loaded for the id query.
         let other_vtable2 = platform::read_u32(other + DActor::OFFSET_VPTR) as usize;
-        let get_mode = platform::read_u32(other_vtable2 + 0xE0) as usize;
+        let get_mode = platform::read_u32(other_vtable2 + vslot::DA_PL_BASE_IS_ITEM_KINOPIO) as usize;
         let mode = call1(get_mode, other as u32);
 
         if mode == 0 {
@@ -1358,12 +1359,12 @@ pub unsafe fn hnswich_contact_record_toucher_80a77680(actor: usize, other: usize
     let state = DActor::at(other).kind();
     if state == 1 || state == 2 {
         let other_vtable = platform::read_u32(other + DActor::OFFSET_VPTR) as usize;
-        let get_id = platform::read_u32(other_vtable + 0x6C) as usize;
+        let get_id = platform::read_u32(other_vtable + vslot::D_ACTOR_GET_PLR_NO_PTR) as usize;
         let id_ptr = call1(get_id, other as u32) as usize;
         let id = platform::read_u8(id_ptr) as i8;
 
         let other_vtable2 = platform::read_u32(other + DActor::OFFSET_VPTR) as usize;
-        let get_mode = platform::read_u32(other_vtable2 + 0xE0) as usize;
+        let get_mode = platform::read_u32(other_vtable2 + vslot::DA_PL_BASE_IS_ITEM_KINOPIO) as usize;
         let mode = call1(get_mode, other as u32);
 
         if mode == 0 {
@@ -1414,7 +1415,7 @@ pub unsafe fn hnswich_contact_set_slot_flag_or_toucher_speed_y_80a77760(owner: u
 
     if state == 1 || state == 2 {
         let vtable = platform::read_u32(toucher + DActor::OFFSET_VPTR) as usize;
-        let get_id = platform::read_u32(vtable + 0x6C) as usize;
+        let get_id = platform::read_u32(vtable + vslot::D_ACTOR_GET_PLR_NO_PTR) as usize;
         let id_ptr = call1(get_id, toucher as u32) as usize;
         let id = platform::read_u8(id_ptr) as i8;
         let slot = actor

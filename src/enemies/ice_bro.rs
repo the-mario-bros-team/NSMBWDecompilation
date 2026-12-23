@@ -7,6 +7,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
 use crate::game::layouts::{DBaseActor};
 use crate::game::enemies::*;
 use crate::game::layouts::{DActor, FBase};
@@ -144,13 +145,13 @@ pub unsafe fn da_en_ice_bros_execute_state_jump_attack(actor: usize) {
 
         let class_vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         let length = call1_ret_f32(
-            platform::read_u32(class_vtable + 0x2CC) as usize,
+            platform::read_u32(class_vtable + vslot::DA_EN_ICE_BROS_RETURN_FRAME_CONSTANT) as usize,
             actor as u32,
         );
         let frame = call1_ret_f32(BANM_GET_FRAME, bro.anim_addr());
         if frame == length {
             call1(
-                platform::read_u32(class_vtable + 0x2F0) as usize,
+                platform::read_u32(class_vtable + vslot::DA_EN_ICE_BROS_SPAWN_PROFILE_118_AT_HAND) as usize,
                 actor as u32,
             );
             crate::game::layouts::DActor::at(actor as usize).set_action_state(3 as u32);

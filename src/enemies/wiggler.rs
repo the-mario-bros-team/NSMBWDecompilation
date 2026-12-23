@@ -909,11 +909,11 @@ pub unsafe fn wiggler_run_segment_hooks_80a70a70(actor: usize) {
     while index < count {
         let vtable = platform::read_u32(segment) as usize;
         call2(
-            platform::read_u32(vtable + 0x0C) as usize,
+            platform::read_u32(vtable + vslot::D_HANA_BODY_BASE_LOAD_BIND_ASSETS) as usize,
             segment as u32,
             wiggler.render_heap_addr(),
         );
-        call1(platform::read_u32(vtable + 0x14) as usize, segment as u32);
+        call1(platform::read_u32(vtable + vslot::D_HANA_BODY_BASE_ANIM_SPEED_ZERO) as usize, segment as u32);
         segment = DHanaBodyBase::at(segment).next() as usize;
         index += 1;
     }
@@ -1139,14 +1139,14 @@ pub unsafe fn da_en_hanachan_normal_vs_yoshi_hit_check(actor: usize, info: usize
 
     if landed {
         let vtable = platform::read_u32(actor + DActor::OFFSET_VPTR) as usize;
-        call1(platform::read_u32(vtable + 0x224) as usize, actor as u32);
+        call1(platform::read_u32(vtable + vslot::D_EN_ARM_BOYO_SCALE) as usize, actor as u32);
         call2(
-            platform::read_u32(vtable + 0x24C) as usize,
+            platform::read_u32(vtable + vslot::D_EN_FORWARD_SHARED_STUB_24C) as usize,
             actor as u32,
             other as u32,
         );
         call2(
-            platform::read_u32(vtable + 0x260) as usize,
+            platform::read_u32(vtable + vslot::DA_EN_HANACHAN_FORWARD_TO_STATE_MGR) as usize,
             actor as u32,
             other as u32,
         );
@@ -1163,7 +1163,7 @@ pub unsafe fn da_en_hanachan_normal_vs_yoshi_hit_check(actor: usize, info: usize
         );
         if marked != 0 {
             call2(
-                platform::read_u32(vtable + 0xD4) as usize,
+                platform::read_u32(vtable + vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
                 actor as u32,
                 rel(STATE_ANGRY_2) as u32,
             );
@@ -1225,9 +1225,9 @@ pub unsafe fn da_en_hanachan_hit_callback_hip_attk(actor: usize, _unused: u32, c
         platform::write_u16((actor as isize + 0x504 + index * 2) as usize, 8);
 
         let vtable = platform::read_u32(actor + DActor::OFFSET_VPTR) as usize;
-        call1(platform::read_u32(vtable + 0x224) as usize, actor as u32);
+        call1(platform::read_u32(vtable + vslot::D_EN_ARM_BOYO_SCALE) as usize, actor as u32);
         call2(
-            platform::read_u32(vtable + 0x260) as usize,
+            platform::read_u32(vtable + vslot::DA_EN_HANACHAN_FORWARD_TO_STATE_MGR) as usize,
             actor as u32,
             other as u32,
         );
@@ -1255,7 +1255,7 @@ pub unsafe fn da_en_hanachan_hit_callback_hip_attk(actor: usize, _unused: u32, c
         );
         if marked != 0 {
             call2(
-                platform::read_u32(vtable + 0xD4) as usize,
+                platform::read_u32(vtable + vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
                 actor as u32,
                 rel(STATE_ANGRY_2) as u32,
             );

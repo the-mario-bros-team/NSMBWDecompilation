@@ -7,6 +7,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
 use crate::game::enemies::*;
 use crate::game::layouts::{DaEnSanboEl};
 use crate::game::layouts::{DActor, DaEnSanbo};
@@ -437,7 +438,7 @@ pub unsafe fn da_en_sanbo_c_class_init() -> usize {
         sanbo.set_unk_6c0(0);
         platform::write_u32(sanbo.smoke_emitter_addr() as usize, EN88_WORD_8032989C as u32);
         let helper_vtable = platform::read_u32(sanbo.smoke_emitter_addr() as usize) as usize;
-        let helper_init = platform::read_u32(helper_vtable + 0x98) as usize;
+        let helper_init = platform::read_u32(helper_vtable + vslot::M_EF_LEVEL_ONE_EFFECT_RESET) as usize;
         call1(helper_init, sanbo.smoke_emitter_addr());
         call1(EFFECT_CT, sanbo.sand_emitter_addr());
         platform::write_u32(sanbo.sand_emitter_addr() as usize, EN88_WORD_80329958 as u32);
@@ -1359,7 +1360,7 @@ pub unsafe fn pokey_update_sand_emitter_80afbae0(actor: usize) {
     let holder = sanbo.sand_emitter_addr() as usize;
     let vtable = platform::read_u32(holder) as usize;
     call6(
-        platform::read_u32(vtable + 0xA0) as usize,
+        platform::read_u32(vtable + vslot::M_EF_LEVEL_EFFECT_CREATE_EFFECT) as usize,
         holder as u32,
         rel(STR_WM_EN_SANBOSPILLSAND) as u32,
         0,
@@ -1374,7 +1375,7 @@ pub unsafe fn pokey_update_sand_emitter_80afbae0(actor: usize) {
         ro_f32(F_1),
     ]);
     call4(
-        platform::read_u32(vtable + 0x74) as usize,
+        platform::read_u32(vtable + vslot::M_EF_LEVEL_EFFECT_SET_VECTOR_80) as usize,
         holder as u32,
         scale.as_mut_ptr() as u32,
         0,

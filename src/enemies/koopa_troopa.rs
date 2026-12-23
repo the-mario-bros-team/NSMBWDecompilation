@@ -7,6 +7,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
 use crate::game::layouts::{Tbl8042BB18, Tbl8042BB20, Tbl8042C1A0, Tbl80B30818, Tbl80B3081C, Tbl80B30850, Tbl80B5B0F8};
 use crate::game::layouts::{ChainNode};
 use crate::game::enemies::*;
@@ -792,7 +793,7 @@ pub unsafe fn koopa_troopa_rebuild_model_matrix_80ad0440(this: usize) {
     let vtable = platform::read_u32(this + DActor::OFFSET_VPTR) as usize;
     let mut position = GuestLocal::new([0f32; 3]);
     call2(
-        platform::read_u32(vtable + 0x330) as usize,
+        platform::read_u32(vtable + vslot::DA_EN_NOKO_GET_POS) as usize,
         position.as_mut_ptr() as u32,
         this as u32,
     );
@@ -993,7 +994,7 @@ pub unsafe fn koopa_troopa_step_angle_to_side_target_80ad0860(this: usize) -> bo
     let mut index = GuestLocal::new([0u32; 1]);
     let mut delta = GuestLocal::new([0u16; 1]);
     call3(
-        platform::read_u32(vtable + 0x304) as usize,
+        platform::read_u32(vtable + vslot::DA_EN_NOKO_GET_FACING_AND_TABLE_ANGLE) as usize,
         this as u32,
         index.as_mut_ptr() as u32,
         delta.as_mut_ptr() as u32,

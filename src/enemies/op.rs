@@ -109,7 +109,7 @@ pub unsafe fn da_en_op_execute_state_vanish(this: usize) {
     let side_right = scale * (op.rows() as i8 as f32);
     let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     call3_f64_f64(
-        platform::read_u32(vtable + 0x280) as usize,
+        platform::read_u32(vtable + vslot::DA_EN_OP_NOOP_280) as usize,
         side_left as f64,
         side_right as f64,
         this as u32,
@@ -118,21 +118,21 @@ pub unsafe fn da_en_op_execute_state_vanish(this: usize) {
     let word = FBase::at(this).params();
     if (word >> 12) & 0xF == 0 {
         call2(
-            platform::read_u32(vtable + 0xD4) as usize,
+            platform::read_u32(vtable + vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
             this as u32,
             rel(STATE_STILL),
         );
     } else if (word >> 27) & 1 == 0 {
         call1(D_POS_GO_AND_COME_EXE_FRM_CHANGE_STATE_TO_ACCEL, op.grid_ctrl_addr());
         call2(
-            platform::read_u32(vtable + 0xD4) as usize,
+            platform::read_u32(vtable + vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
             this as u32,
             rel(STATE_MOVE_NORMAL),
         );
     } else {
         call1(W150_FN_800D7980, op.grid_ctrl_addr());
         call2(
-            platform::read_u32(vtable + 0xD4) as usize,
+            platform::read_u32(vtable + vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
             this as u32,
             rel(STATE_MOVE_NORMAL),
         );
@@ -833,7 +833,7 @@ pub unsafe fn da_en_op_create_80ad5760(this: usize) -> i32 {
     call1(rel(W130_FN_80AD54A0), this as u32);
     let vtable = platform::read_u32(this + crate::game::layouts::DaEnOP::OFFSET_VPTR) as usize;
     let _ = call3_f64_f64(
-        platform::read_u32(vtable + 0x280) as usize,
+        platform::read_u32(vtable + vslot::DA_EN_OP_NOOP_280) as usize,
         extent_x as f64,
         extent_z as f64,
         this as u32,
@@ -852,8 +852,8 @@ pub unsafe fn da_en_op_create_80ad5760(this: usize) -> i32 {
 
     // 0x80AD58E4: `0x290` first, then `0x28C` (the export's order).
     let vtable = platform::read_u32(this + crate::game::layouts::DaEnOP::OFFSET_VPTR) as usize;
-    let cells = call1(platform::read_u32(vtable + 0x290) as usize, this as u32);
-    let kind = call1(platform::read_u32(vtable + 0x28C) as usize, this as u32) & 0xFFFF;
+    let cells = call1(platform::read_u32(vtable + vslot::DA_EN_OP_RETURN_ZERO_290) as usize, this as u32);
+    let kind = call1(platform::read_u32(vtable + vslot::DA_EN_OP_RETURN_ZERO_28C) as usize, this as u32) & 0xFFFF;
     let _ = w130_call6_f64(
         W130_FN_800BFC60,
         ro_f32(F_0) as f64,
