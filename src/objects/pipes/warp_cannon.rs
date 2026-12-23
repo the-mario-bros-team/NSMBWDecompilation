@@ -10,6 +10,7 @@ use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
 use crate::game::layouts::{DaWarpCannon};
 use crate::game::layouts::{DBg, DBgParameter, DaPlBase, DaWarpCannonPart};
+use crate::game::layouts::{FBase};
 
 
 /// Triggers the warp-cannon all-players event.
@@ -1195,7 +1196,7 @@ pub unsafe fn fn_8074f600(this: usize) {
 /// (the same choice as `fn_806907D0`): `*out` first, scratch second.
 pub unsafe fn fn_8074eff0(this: usize, mode: u32, out: usize) {
     let target = platform::read_u32(out) as usize;
-    let part = platform::read_u32(this + 4) as usize;
+    let part = platform::read_u32(this + FBase::OFFSET_PARAMS) as usize;
 
     if mode == 1 {
         let mut matrix = crate::platform::GuestLocal::new( [0u32; 12]);
