@@ -8,6 +8,7 @@
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
+use crate::game::layouts::{DActorState, DaLineTrain, FBase};
 
 
 /// Counts the riders latched in the `+0x1393` mask.
@@ -58,8 +59,8 @@ pub unsafe fn fn_806ed310(manager: usize) -> u8 {
 /// # Confidence
 /// high - the do/while loop bounds and the call are literal.
 pub unsafe fn fn_806ed460(manager: usize) {
-    let end = platform::read_u32(manager + 0x1388) as usize;
-    let mut cursor = manager + 0x1024;
+    let end = DaLineTrain::at(manager).unk_1388() as usize;
+    let mut cursor = manager + DaLineTrain::OFFSET_UNK_1024;
     loop {
         crate::platform::in_frame(crate::platform::rel(0x806E_C420u32), || fn_806ec420(platform::read_u32(cursor) as usize));
         cursor += 4;
@@ -91,8 +92,8 @@ pub unsafe fn fn_806ed460(manager: usize) {
 /// # Confidence
 /// high - the loop bound and the single store are literal.
 pub unsafe fn fn_806ed4b0(manager: usize) {
-    let end = platform::read_u32(manager + 0x1388) as usize;
-    let mut cursor = manager + 0x1024;
+    let end = DaLineTrain::at(manager).unk_1388() as usize;
+    let mut cursor = manager + DaLineTrain::OFFSET_UNK_1024;
     loop {
         let cart = platform::read_u32(cursor) as usize;
         cursor += 4;
@@ -187,10 +188,10 @@ pub unsafe fn fn_806ed4e0(this: usize, from: usize, to: usize) {
 pub unsafe fn fn_806edcd0(this: usize) {
     let riders = fn_806ed310(this) as u32;
     if platform::read_u32(0x8042_9CA0) <= riders {
-        let interface = platform::read_u32(this + 0x394) as usize;
+        let interface = platform::read_u32(this + DActorState::OFFSET_STATE_MGR) as usize;
         abi_call2!(
             platform::read_u32(interface + 0x18) as usize,
-            this + 0x394,
+            this + DActorState::OFFSET_STATE_MGR,
             crate::platform::rel(0x8082_E7A8u32)
         );
     }
@@ -230,10 +231,10 @@ pub unsafe fn fn_806edd80(this: usize) {
         let state =
             abi_call2!(platform::read_u32(vtable + 0x14) as usize, target, crate::platform::rel(0x8082_E7A8u32));
         if state != 0 {
-            let own_interface = platform::read_u32(this + 0x394) as usize;
+            let own_interface = platform::read_u32(this + DActorState::OFFSET_STATE_MGR) as usize;
             abi_call2!(
                 platform::read_u32(own_interface + 0x18) as usize,
-                this + 0x394,
+                this + DActorState::OFFSET_STATE_MGR,
                 crate::platform::rel(0x8082_E7A8u32)
             );
         }
@@ -266,7 +267,7 @@ pub unsafe fn fn_806edd80(this: usize) {
 /// # Confidence
 /// high - the bit splice, the scale and both stores are literal.
 pub unsafe fn fn_806ede10(this: usize) {
-    let raw = (platform::read_u32(this + 4) >> 8) & 0xF;
+    let raw = (FBase::at(this).params() >> 8) & 0xF;
     let converted = f64::from_bits(0x4330_0000_0000_0000 | raw as u64) - read_f64(crate::platform::rel(0x807C_BFA0));
     crate::game::layouts::DaLineTrain::at(this as usize).set_unk_138d(1);
     crate::game::layouts::DaLineTrain::at(this as usize).set_unk_1384(platform::read_f32(crate::platform::rel(0x807C_BF7C)) * converted as f32);
@@ -561,19 +562,19 @@ pub unsafe fn fn_806ebdc0() -> usize {
         abi_call1!(0x8006_6FC0, actor);
         platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(0x807F_E540));
         abi_call1!(0x8006_9020, actor + 0x3D4);
-        platform::write_u32(actor + 0x3F0, crate::platform::rel(0x807F_E65C));
-        platform::write_u32(actor + 0x3F4, 0);
+        DaLineTrain::at(actor).set_model_object(crate::platform::rel(0x807F_E65C));
+        DaLineTrain::at(actor).set_unk_3f4(0);
         abi_call1!(0x8016_9CD0, actor + 0x3F8);
-        abi_call1!(0x8016_8D10, actor + 0x438);
-        platform::write_u32(actor + 0x438, crate::platform::rel(0x807E_3E98));
+        abi_call1!(0x8016_8D10, actor + DaLineTrain::OFFSET_ANIM_OBJECT);
+        DaLineTrain::at(actor).set_anim_object(crate::platform::rel(0x807E_3E98));
         abi_call1!(0x800C_0D70, actor + 0x470);
-        platform::write_u32(actor + 0x3F0, crate::platform::rel(0x807F_E648));
-        platform::write_u32(actor + 0x570, 0x8032_95D8);
-        platform::write_u32(actor + 0x574, 0);
-        platform::write_u32(actor + 0x578, 0);
+        DaLineTrain::at(actor).set_model_object(crate::platform::rel(0x807F_E648));
+        DaLineTrain::at(actor).set_unk_570(0x8032_95D8);
+        DaLineTrain::at(actor).set_unk_574(0);
+        DaLineTrain::at(actor).set_unk_578(0);
         abi_call1!(0x8016_A5E0, actor + 0x57C);
-        platform::write_u32(actor + 0x570, 0x8032_9518);
-        platform::write_u32(actor + 0x598, 0);
+        DaLineTrain::at(actor).set_unk_570(0x8032_9518);
+        DaLineTrain::at(actor).set_unk_598(0);
         abi_call5!(
             0x802D_C9A0,
             actor + 0x5A4,
@@ -582,13 +583,13 @@ pub unsafe fn fn_806ebdc0() -> usize {
             0x180,
             6
         );
-        platform::write_u32(actor + 0xEA4, crate::platform::rel(0x807F_E65C));
-        platform::write_u32(actor + 0xEA8, 0);
+        DaLineTrain::at(actor).set_unk_ea4(crate::platform::rel(0x807F_E65C));
+        DaLineTrain::at(actor).set_unk_ea8(0);
         abi_call1!(0x8016_9CD0, actor + 0xEAC);
-        abi_call1!(0x8016_8D10, actor + 0xEEC);
-        platform::write_u32(actor + 0xEEC, crate::platform::rel(0x807E_3E98));
+        abi_call1!(0x8016_8D10, actor + DaLineTrain::OFFSET_UNK_EEC);
+        DaLineTrain::at(actor).set_unk_eec(crate::platform::rel(0x807E_3E98));
         abi_call1!(0x800C_0D70, actor + 0xF24);
-        platform::write_u32(actor + 0xEA4, crate::platform::rel(0x807F_E620));
+        DaLineTrain::at(actor).set_unk_ea4(crate::platform::rel(0x807F_E620));
         abi_call5!(
             0x802D_C9A0,
             actor + 0x1044,
@@ -1263,10 +1264,10 @@ pub unsafe fn fn_806ed080(this: usize, kind: u32) -> usize {
     let found = crate::platform::in_frame(crate::platform::rel(0x806E_D010u32), || fn_806ed010(kind));
     if found != 0 {
         crate::game::layouts::DaLineTrain::at(this as usize).set_unk_1380(platform::read_u32(found));
-        let interface = platform::read_u32(this + 0x394) as usize;
+        let interface = platform::read_u32(this + DActorState::OFFSET_STATE_MGR) as usize;
         abi_call2!(
             platform::read_u32(interface + 0x18) as usize,
-            this + 0x394,
+            this + DActorState::OFFSET_STATE_MGR,
             crate::platform::rel(0x8082_E768u32)
         );
     }
@@ -1303,7 +1304,7 @@ pub unsafe fn fn_806ed080(this: usize, kind: u32) -> usize {
 /// medium - the loop and stores are literal; the span interpretation is
 /// `// inferred:` from the `+0x16C` field shared with the state handlers.
 pub unsafe fn fn_806ed0f0(distance: f64, manager: usize) {
-    let mut cursor = manager + 0x1024;
+    let mut cursor = manager + DaLineTrain::OFFSET_UNK_1024;
     let mut previous = platform::read_f32(platform::read_u32(cursor) as usize + 0x16C);
     loop {
         let next = cursor + 4;
@@ -1319,7 +1320,7 @@ pub unsafe fn fn_806ed0f0(distance: f64, manager: usize) {
         }
         cursor = next;
         previous = platform::read_f32(next_entry + 0x16C);
-        if cursor >= platform::read_u32(manager + 0x1388) as usize - 4 {
+        if cursor >= DaLineTrain::at(manager).unk_1388() as usize - 4 {
             break;
         }
     }
@@ -1490,7 +1491,7 @@ pub unsafe fn fn_806ed260(this: usize) {
     }
 
     let end = crate::game::layouts::DaLineTrain::at(this as usize).unk_1388();
-    let mut cursor = this + 0x1024;
+    let mut cursor = this + DaLineTrain::OFFSET_UNK_1024;
     let mut record = this + 0x1044;
     let mut mask = crate::platform::in_frame(crate::platform::rel(0x806E_D160u32), || fn_806ed160(this, record));
     record += 0x5C;
