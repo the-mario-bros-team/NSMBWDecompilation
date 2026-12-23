@@ -40,14 +40,14 @@ State of this system's readability pass (rules: `../readable-guide.md`).
 
 ## Next
 
-- Raw offsets left: about 275 in `src/engine/dsys.rs`, 140 in
-  `src/resource/registry.rs` and 250 in other game-side files of these folders
-  (`framework/`, `display.rs`, `globals.rs`), in functions the name table
-  gives a game class; more in unnamed functions of the same files. These are
-  pointer arguments, arrays walked by computed address, and pointers made
-  inside an expression.
-- `archive.rs`, `bres.rs`, `main_loop.rs` and `boot/init_tables.rs` are SDK,
-  NW4R or EGG code, or unnamed C functions among it (Phase 3).
+- SYSTEM DONE for the game code in these folders, apart from what stays raw on
+  purpose: stack records and value copies (vectors, colours, rectangles), FIFO
+  writes, static tables and globals, vtable loads and stores, byte writes into
+  a colour word, and arrays walked by computed address (the base offset is an
+  `OFFSET_` constant where the object has a view).
+- `main_loop.rs`, `homebutton.rs`, `nw4r.rs`, `bres.rs` and
+  `boot/init_tables.rs` are SDK, NW4R or EGG code, or unnamed C functions
+  among it (Phase 3). `archive.rs` belongs to the player session.
 - Records named `Obj_<address>` are objects whose class is not yet proven.
 
 ## Open questions and notes for others

@@ -14591,6 +14591,7 @@ struct W93Matrix52(crate::platform::GuestLocal<[u8; 0x34]>);
 #[repr(C, align(8))]
 struct W93Buffer40(crate::platform::GuestLocal<[u8; 0x28]>);
 
+/// Calls the guest function at `addr` with the argument registers `call_f64_f64_f64_ptr` names.
 #[inline]
 unsafe fn call_f64_f64_f64_ptr(addr: usize, a: f64, b: f64, c: f64, out: u32) {
     let f = crate::platform::guest_fn!(addr, fn(f64, f64, f64, u32));
@@ -15192,12 +15193,14 @@ const W93_VTABLE_803194F4: usize = 0x8031_94F4;
 /// `0x800DE850`: handler registered by [`fn_800de510`].
 const W93_FN_800DE850: usize = 0x800D_E850;
 
+/// Calls the guest function at `addr` with the argument registers `call_u64_ret` names.
 #[inline]
 unsafe fn call_u64_ret(addr: usize, a: u32) -> u64 {
     let f = crate::platform::guest_fn!(addr, fn(u32) -> u64);
     f(a)
 }
 
+/// Calls the guest function at `addr` with the argument registers `call_u64_u64_u64_u32_u32` names.
 #[inline]
 unsafe fn call_u64_u64_u64_u32_u32(
     addr: usize,
@@ -15211,6 +15214,7 @@ unsafe fn call_u64_u64_u64_u32_u32(
     f(a, b, c, d, e);
 }
 
+/// Calls the guest function at `addr` with the argument registers `call_f64x4_ptr` names.
 #[inline]
 unsafe fn call_f64x4_ptr(addr: usize, a: f64, b: f64, c: f64, d: f64, out: u32) -> f64 {
     let f = crate::platform::guest_fn!(addr, fn(f64, f64, f64, f64, u32) -> f64);

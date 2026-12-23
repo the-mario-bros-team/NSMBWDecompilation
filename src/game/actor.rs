@@ -68,6 +68,7 @@
 pub(crate) use crate::platform;
 pub(crate) use crate::platform::{call1, call2, call3, call4, call5, call6};
 pub(crate) use crate::game::layouts::DActor;
+use crate::game::layouts::{DCc};
 use crate::game::layouts::{DaBullet, Unk802FF670};
 
 // ---------------------------------------------------------------------------
@@ -621,11 +622,13 @@ pub(crate) unsafe fn call6_f32(
 pub(crate) struct Scratch48(pub(crate) [u8; 48]);
 
 impl Scratch48 {
+    /// Reserves the zeroed guest scratch buffer.
     #[inline]
     pub(crate) fn new() -> Self {
         Self([0u8; 48])
     }
 
+    /// Returns the guest address of the scratch buffer.
     #[inline]
     pub(crate) fn addr(&mut self) -> u32 {
         self.0.as_mut_ptr() as u32
@@ -776,8 +779,9 @@ pub(crate) unsafe fn actor_hit_state_step(
     let mut effect_position = crate::platform::GuestLocal::new( [0.0f32; 3]);
     // `+0x90`/`+0x94` of the actor's `dCc_c`: not fields of that layout yet.
     let cc = DActor::at(this).cc().addr as usize;
-    effect_position[0] = read_f32(cc + 0x90);
-    effect_position[1] = read_f32(cc + 0x94);
+    let cc_view = DCc::at(cc);
+    effect_position[0] = cc_view.unk_90();
+    effect_position[1] = cc_view.unk_94();
     effect_position[2] = read_f32(SDA_ACTOR_EFFECT_Y);
     let _ = call5(
         FN_8016C890,

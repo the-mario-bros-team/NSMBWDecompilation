@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{SplinePoint};
 use crate::game::layouts::Spline;
 use crate::game::stage::*;
 
@@ -111,13 +112,14 @@ pub unsafe fn fn_800cb0f0(first: f32, second: f32, this: usize, source: usize) -
 pub unsafe fn fn_800cb1c0(value: f32, this: usize, flag: u32) {
     let spline = Spline::at(this);
     let point = spline.point_addr() as usize;
-    let saved = read_f32(point + 8);
-    write_f32(point + 8, value);
+    let point_view = SplinePoint::at(point);
+    let saved = point_view.unk_8();
+    point_view.set_unk_8(value);
     platform::call3(
         0x800C_ACB0,
         spline.builder(),
         spline.point_addr(),
         flag,
     );
-    write_f32(point + 8, saved);
+    point_view.set_unk_8(saved);
 }

@@ -1445,7 +1445,8 @@ pub unsafe fn res_info_set_res(this: usize, callback: usize) -> i32 {
         }
 
         let heap_base = d_res_info.data_heap() as usize;
-        let end = platform::read_u32(platform::read_u32(heap_base + 0x10) as usize + 0x1c)
+        let heap_base_view = EGGHeap::at(heap_base);
+        let end = platform::read_u32(heap_base_view.unk_10() as usize + 0x1c)
             as usize;
         platform::call2(
             DC_STORE_RANGE_NO_SYNC,
