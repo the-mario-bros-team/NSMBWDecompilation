@@ -194,7 +194,7 @@ pub unsafe fn fn_80c44c30(actor: usize) {
     DaEnBossMorton::at(actor).set_unk_6a8(secondary[0]);
     platform::call5(
         0x8016_6BD0,
-        (actor + DaEnBossMorton::OFFSET_UNK_6AC) as u32,
+        (actor + DaEnBossMorton::OFFSET_TEX_PAT_ANIM) as u32,
         (actor + DEnTorideKokoopa::OFFSET_MODEL) as u32,
         secondary.as_mut_ptr() as u32,
         0,
@@ -204,12 +204,12 @@ pub unsafe fn fn_80c44c30(actor: usize) {
         0x8016_9F80,
         platform::read_f32(crate::platform::rel(0x80C5_8B00)) as f64,
         (actor + DEnTorideKokoopa::OFFSET_MODEL) as u32,
-        (actor + DaEnBossMorton::OFFSET_UNK_6AC) as u32,
+        (actor + DaEnBossMorton::OFFSET_TEX_PAT_ANIM) as u32,
     );
     call_f64_2(
         0x8016_6F10,
         platform::read_f32(crate::platform::rel(0x80C5_8AFC)) as f64,
-        (actor + DaEnBossMorton::OFFSET_UNK_6AC) as u32,
+        (actor + DaEnBossMorton::OFFSET_TEX_PAT_ANIM) as u32,
         0,
     );
 }
