@@ -996,7 +996,7 @@ pub unsafe fn fn_801260f0(_unused: u32, bounds: usize, point: usize) -> u32 {
     let m_vec3 = MVec3::at(bounds);
     let world = platform::read_u32(W103_SDA_58B0);
     let x = read_f32(point);
-    let y = MVec3::at(point).unk_4();
+    let y = MVec3::at(point).y();
     // `fctiwz` + `lwz`: a signed 32-bit conversion, then the low half.
     let x_cell = (x as i32 as u32) & 0xFFFF;
     let y_cell = (-(y as i32)) as u32 & 0xFFFF;
@@ -1022,14 +1022,14 @@ pub unsafe fn fn_801260f0(_unused: u32, bounds: usize, point: usize) -> u32 {
                 }
             }
             0x3B => {
-                if m_vec3.unk_4() > snapped_y || y > snapped_y {
+                if m_vec3.y() > snapped_y || y > snapped_y {
                     return 1;
                 }
             }
             _ => {}
         }
     }
-    let top = m_vec3.unk_4();
+    let top = m_vec3.y();
     if y < top {
         let mut cell_y = (-(top as i32)) as u32;
         let mut limit = top as i32;

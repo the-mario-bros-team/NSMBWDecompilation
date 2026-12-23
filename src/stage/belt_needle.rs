@@ -53,13 +53,13 @@ pub unsafe fn fn_8064e1d0(this: usize) {
     let current = array + index as usize * 8;
     base_actor.pos().set_x(platform::read_f32(current));
     let step = platform::read_i32(crate::platform::rel(0x807C_86F0) + belt_needle.unk_400() as usize * 4);
-    base_actor.pos().set_y(MVec2::at(current as usize).unk_4());
+    base_actor.pos().set_y(MVec2::at(current as usize).y());
 
     let next = fn_8064e180(this, index + step) as usize;
     let previous = fn_8064e180(this, index - step) as usize;
     let ahead = array + next * 8;
     let behind = array + previous * 8;
-    let dy = MVec2::at(ahead as usize).unk_4() - MVec2::at(behind as usize).unk_4();
+    let dy = MVec2::at(ahead as usize).y() - MVec2::at(behind as usize).y();
     let dx = platform::read_f32(ahead) - platform::read_f32(behind);
     platform::write_u16(this + DBaseActor::OFFSET_ANGLE + 4, call_f32x2(0x8016_11C0, dy, dx) as u16);
 }
@@ -348,7 +348,7 @@ pub unsafe fn fn_8064def0(this: usize, record: usize) {
     let mut offset = zero;
     for _ in 0..columns {
         platform::write_f32(cursor, s_belt_needle_record_s.point_a_x() + offset);
-        MVec2::at(cursor as usize).set_unk_4(s_belt_needle_record_s.point_a_y());
+        MVec2::at(cursor as usize).set_y(s_belt_needle_record_s.point_a_y());
         cursor += 8;
         offset += step;
     }
@@ -357,7 +357,7 @@ pub unsafe fn fn_8064def0(this: usize, record: usize) {
     offset = zero;
     for _ in 0..rows {
         platform::write_f32(cursor, s_belt_needle_record_s.point_b_x());
-        MVec2::at(cursor as usize).set_unk_4(s_belt_needle_record_s.point_a_y() - offset);
+        MVec2::at(cursor as usize).set_y(s_belt_needle_record_s.point_a_y() - offset);
         cursor += 8;
         offset += step;
     }
@@ -366,7 +366,7 @@ pub unsafe fn fn_8064def0(this: usize, record: usize) {
     offset = zero;
     for _ in 0..columns {
         platform::write_f32(cursor, s_belt_needle_record_s.point_b_x() - offset);
-        MVec2::at(cursor as usize).set_unk_4(s_belt_needle_record_s.point_b_y());
+        MVec2::at(cursor as usize).set_y(s_belt_needle_record_s.point_b_y());
         cursor += 8;
         offset += step;
     }
@@ -375,7 +375,7 @@ pub unsafe fn fn_8064def0(this: usize, record: usize) {
     offset = zero;
     for _ in 0..rows {
         platform::write_f32(cursor, s_belt_needle_record_s.point_a_x());
-        MVec2::at(cursor as usize).set_unk_4(s_belt_needle_record_s.point_b_y() + offset);
+        MVec2::at(cursor as usize).set_y(s_belt_needle_record_s.point_b_y() + offset);
         cursor += 8;
         offset += step;
     }
@@ -423,7 +423,7 @@ pub unsafe fn fn_8064dcc0(this: usize, out_a: usize, out_b: usize, source: usize
     let scale = platform::read_f32(crate::platform::rel(0x807C_86D4)); // 0.0625
     let offset = platform::read_f32(crate::platform::rel(0x807C_86D8)); // 14.0
     let mask = DActor::at(this).layer() as u32;
-    let y = MVec2::at(source).unk_4();
+    let y = MVec2::at(source).y();
 
     let mut x = platform::read_f32(source);
     loop {
@@ -447,9 +447,9 @@ pub unsafe fn fn_8064dcc0(this: usize, out_a: usize, out_b: usize, source: usize
     }
 
     platform::write_f32(out_a, near_x);
-    MVec2::at(out_a).set_unk_4(near_y);
+    MVec2::at(out_a).set_y(near_y);
     platform::write_f32(out_b, snap(x2));
-    MVec2::at(out_b).set_unk_4(near_y - offset);
+    MVec2::at(out_b).set_y(near_y - offset);
 }
 
 /// Probes the four cardinal offsets around `+0xAC` and, on a `kind` 4/5 hit,
