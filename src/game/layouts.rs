@@ -22811,6 +22811,29 @@ impl SnakeBlockSection {
     #[inline] pub unsafe fn set_unk_3c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3C, v) }
 }
 
+/// `spanaRider_c` : `dActor_c`
+#[derive(Clone, Copy)]
+pub struct SpanaRider { pub addr: u32 }
+impl SpanaRider {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor(&self) -> DActor { DActor { addr: self.addr } }
+}
+
+/// `spanaScene_c`
+#[derive(Clone, Copy)]
+pub struct SpanaScene { pub addr: u32 }
+impl SpanaScene {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_3C: usize = 0x3c;
+    #[inline] pub unsafe fn unk_3c(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_3C) }
+    #[inline] pub unsafe fn set_unk_3c(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_3C, v) }
+}
+
 /// `spawnerGlobal_c`
 #[derive(Clone, Copy)]
 pub struct SpawnerGlobal { pub addr: u32 }
@@ -125064,6 +125087,15 @@ mod tests {
         assert_eq!(SnakeBlockSection::OFFSET_UNK_2, 0x2);
         assert_eq!(SnakeBlockSection::OFFSET_UNK_2C, 0x2c);
         assert_eq!(SnakeBlockSection::OFFSET_UNK_3C, 0x3c);
+    }
+
+    #[test]
+    fn spana_rider_c_layout() {
+    }
+
+    #[test]
+    fn spana_scene_c_layout() {
+        assert_eq!(SpanaScene::OFFSET_UNK_3C, 0x3c);
     }
 
     #[test]
