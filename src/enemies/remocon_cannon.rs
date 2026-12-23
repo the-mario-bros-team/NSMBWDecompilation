@@ -76,8 +76,6 @@ pub unsafe fn fn_80af3540(this: usize) {
 /// # Confidence
 /// high - the three calls and the two `1.0` constants are literal.
 pub unsafe fn fn_80af2520(this: usize) {
-    let update = platform::read_u32(platform::read_u32(this + 4) as usize + 0x1C) as usize;
-    call1(update, (this + 4) as u32);
     let mut clip = call2(FN_8023A0B0, this as u32, crate::platform::rel(BURST_NAME_GUIDE_WAIT));
     let mut clip_word = crate::platform::GuestLocal::new( [clip]);
     call4(
