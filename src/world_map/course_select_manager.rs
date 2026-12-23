@@ -1,11 +1,92 @@
-//! `dCourseSelectManager_c`: 42 functions.
+//! `dCourseSelectManager_c`: the state machine that runs the course select
+//! screen, 42 functions.
 //!
-//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! Start at [`fn_807c19d0`] (its first function). The fields are typed by the
+//! [`DCourseSelectManager`] view of guest memory
+//! (`layouts/worldmap/dCourseSelectManager_c.json`); engine calls are named in
+//! [`super::engine`].
+//!
+//! Moved here by the file layout pass (docs/LAYOUT.md); helpers shared with the
+//! old files are `use`d below.
 
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use super::engine::*;
+use crate::game::layouts::{DCourseSelectManager};
+
+/// `"dCourseSelectManager_c::StateID_FadeEndWait"`
+const STR_DCOURSESELECTMANAGER_C_STATEID_FADEENDWAIT: usize = 0x8082_1FD4;
+/// `"dCourseSelectManager_c::StateID_ContinueCheck"`
+const STR_DCOURSESELECTMANAGER_C_STATEID_CONTINUECHECK: usize = 0x8082_2000;
+/// `"dCourseSelectManager_c::StateID_ContinueEndWait"`
+const STR_DCOURSESELECTMANAGER_C_STATEID_CONTINUEENDWAIT: usize = 0x8082_2030;
+/// `"dCourseSelectManager_c::StateID_KeyWait"`
+const STR_DCOURSESELECTMANAGER_C_STATEID_KEYWAIT: usize = 0x8082_2060;
+/// `"dCourseSelectManager_c::StateID_MenuSelect"`
+const STR_DCOURSESELECTMANAGER_C_STATEID_MENUSELECT: usize = 0x8082_2088;
+/// `"dCourseSelectManager_c::StateID_PushAnimeEndWait"`
+const STR_DCOURSESELECTMANAGER_C_STATEID_PUSHANIMEENDWAIT: usize = 0x8082_20B4;
+/// `"dCourseSelectManager_c::StateID_StockItemSelectWait"`
+const STR_DCOURSESELECTMANAGER_C_STATEID_STOCKITEMSELECTWAIT: usize = 0x8082_20E8;
+/// `"dCourseSelectManager_c::StateID_CollectionCoinWait"`
+const STR_DCOURSESELECTMANAGER_C_STATEID_COLLECTIONCOINWAIT: usize = 0x8082_211C;
+/// `"dCourseSelectManager_c::StateID_CharacterChangeWait"`
+const STR_DCOURSESELECTMANAGER_C_STATEID_CHARACTERCHANGEWAIT: usize = 0x8082_2150;
+/// `"dCourseSelectManager_c::StateID_SaveWindowOpen"`
+const STR_DCOURSESELECTMANAGER_C_STATEID_SAVEWINDOWOPEN: usize = 0x8082_2184;
+/// `"dCourseSelectManager_c::StateID_SaveButtonSelect"`
+const STR_DCOURSESELECTMANAGER_C_STATEID_SAVEBUTTONSELECT: usize = 0x8082_21B4;
+/// `"dCourseSelectManager_c::StateID_SaveWindowClose"`
+const STR_DCOURSESELECTMANAGER_C_STATEID_SAVEWINDOWCLOSE: usize = 0x8082_21E8;
+/// `"dCourseSelectManager_c::StateID_NowSave"`
+const STR_DCOURSESELECTMANAGER_C_STATEID_NOWSAVE: usize = 0x8082_2218;
+/// `"dCourseSelectManager_c::StateID_SaveEndWindowOnStage"`
+const STR_DCOURSESELECTMANAGER_C_STATEID_SAVEENDWINDOWONSTAGE: usize = 0x8082_2240;
+/// `"dCourseSelectManager_c::StateID_SaveEndAnimeWait"`
+const STR_DCOURSESELECTMANAGER_C_STATEID_SAVEENDANIMEWAIT: usize = 0x8082_2278;
+/// `"dCourseSelectManager_c::StateID_InterruptSaveWindowOpen"`
+const STR_DCOURSESELECTMANAGER_C_STATEID_INTERRUPTSAVEWINDOWOPEN: usize = 0x8082_22B0;
+/// `"dCourseSelectManager_c::StateID_InterruptSaveButtonSelect"`
+const STR_DCOURSESELECTMANAGER_C_STATEID_INTERRUPTSAVEBUTTONSELECT: usize = 0x8082_22E8;
+/// `"dCourseSelectManager_c::StateID_InterruptSaveWindowClose"`
+const STR_DCOURSESELECTMANAGER_C_STATEID_INTERRUPTSAVEWINDOWCLOSE: usize = 0x8082_2324;
+/// `"dCourseSelectManager_c::StateID_InterruptNowSave"`
+const STR_DCOURSESELECTMANAGER_C_STATEID_INTERRUPTNOWSAVE: usize = 0x8082_2360;
+/// `"dCourseSelectManager_c::StateID_InterruptSaveEndWindowOnStage"`
+const STR_DCOURSESELECTMANAGER_C_STATEID_INTERRUPTSAVEENDWINDOWONSTAGE: usize = 0x8082_2394;
+/// `"dCourseSelectManager_c::StateID_InterruptSaveEndAnimeWait"`
+const STR_DCOURSESELECTMANAGER_C_STATEID_INTERRUPTSAVEENDANIMEWAIT: usize = 0x8082_23D4;
+/// `"dCourseSelectManager_c::StateID_WorldSelect"`
+const STR_DCOURSESELECTMANAGER_C_STATEID_WORLDSELECT: usize = 0x8082_2410;
+/// `"dCourseSelectManager_c::StateID_EasyPairingWait"`
+const STR_DCOURSESELECTMANAGER_C_STATEID_EASYPAIRINGWAIT: usize = 0x8082_2440;
+/// `"dCourseSelectManager_c::StateID_SaveError"`
+const STR_DCOURSESELECTMANAGER_C_STATEID_SAVEERROR: usize = 0x8082_2470;
+/// `"dCourseSelectManager_c::StateID_TitleConfirmationWindowOpen"`
+const STR_DCOURSESELECTMANAGER_C_STATEID_TITLECONFIRMATIONWINDOWOPEN: usize = 0x8082_249C;
+/// `"dCourseSelectManager_c::StateID_TitleConfirmationButtonSelect"`
+const STR_DCOURSESELECTMANAGER_C_STATEID_TITLECONFIRMATIONBUTTONSELECT: usize = 0x8082_24D8;
+/// `"dCourseSelectManager_c::StateID_TitleConfirmationHitAnimeEndWait"`
+const STR_DCOURSESELECTMANAGER_C_STATEID_TITLECONFIRMATIONHITANIMEENDWAIT: usize = 0x8082_2518;
+/// `"dCourseSelectManager_c::StateID_TitleSceneChangeWait"`
+const STR_DCOURSESELECTMANAGER_C_STATEID_TITLESCENECHANGEWAIT: usize = 0x8082_255C;
+/// `"dCourseSelectManager_c::StateID_MsgOpenAnimeEndWait"`
+const STR_DCOURSESELECTMANAGER_C_STATEID_MSGOPENANIMEENDWAIT: usize = 0x8082_2594;
+/// `"dCourseSelectManager_c::StateID_MsgDispEndWait"`
+const STR_DCOURSESELECTMANAGER_C_STATEID_MSGDISPENDWAIT: usize = 0x8082_25C8;
+/// `"dCourseSelectManager_c::StateID_MsgExitAnimeEndWait"`
+const STR_DCOURSESELECTMANAGER_C_STATEID_MSGEXITANIMEENDWAIT: usize = 0x8082_25F8;
+/// `"dCourseSelectManager_c::StateID_YesNoWindowOpenAnimeEndWait"`
+const STR_DCOURSESELECTMANAGER_C_STATEID_YESNOWINDOWOPENANIMEENDWAIT: usize = 0x8082_262C;
+/// `"dCourseSelectManager_c::StateID_YesNoWindowDispEndWait"`
+const STR_DCOURSESELECTMANAGER_C_STATEID_YESNOWINDOWDISPENDWAIT: usize = 0x8082_2668;
+/// `"dCourseSelectManager_c::StateID_YesNoWindowExitAnimeEndWait"`
+const STR_DCOURSESELECTMANAGER_C_STATEID_YESNOWINDOWEXITANIMEENDWAIT: usize = 0x8082_26A0;
+/// `"dCourseSelectManager_c::StateID_LetterWindowWait"`
+const STR_DCOURSESELECTMANAGER_C_STATEID_LETTERWINDOWWAIT: usize = 0x8082_26DC;
+/// `dCourseSelectManager_c`'s vtable.
+const VTABLE: u32 = 0x8082_1988;
 
 
 /// Constructs a `dCourseSelectManager_c` screen in place (`// inferred:`).
@@ -43,32 +124,33 @@ use crate::game::bases::*;
 /// medium - the body is explicit; the class attribution is `// inferred:` from
 /// the descriptor context at `0x80834480`.
 pub unsafe fn fn_807c19d0(actor: usize) -> usize {
+    let manager = DCourseSelectManager::at(actor);
     // observed: Ghidra drops the `this` argument of the base constructor.
-    abi_call1!(0x8006_C420, actor);
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x8082_1988));
-    platform::write_u32(actor + 0x70, crate::platform::rel(0x8082_1A08));
-    platform::write_u32(actor + 0x74, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + 0x78, crate::platform::rel(0x8082_1A38));
-    platform::write_u32(actor + 0x7C, crate::platform::rel(0x8082_1A50));
-    platform::write_u32(actor + 0x80, actor as u32);
-    platform::write_u32(actor + 0x84, 0);
+    abi_call1!(D_BASE_CT, actor);
+    platform::write_u32(actor + DCourseSelectManager::OFFSET_VPTR, crate::platform::rel(VTABLE));
+    manager.set_unk_70(crate::platform::rel(0x8082_1A08));
+    manager.set_unk_74(crate::platform::rel(0x807D_1018));
+    manager.set_unk_78(crate::platform::rel(0x8082_1A38));
+    manager.set_unk_7c(crate::platform::rel(0x8082_1A50));
+    manager.set_unk_80(actor as u32);
+    manager.set_unk_84(0);
     // unknown: 0x8015FC90 builds the NW4R interface wrapper.
     abi_call4!(
-        0x8015_FC90,
+        S_STATE_METHOD_USR_FI_CT,
         actor + 0x88,
         actor + 0x74,
         actor + 0x78,
         crate::platform::rel(0x8083_4480u32)
     );
-    platform::write_u32(actor + 0x70, crate::platform::rel(0x8082_19D8));
+    manager.set_unk_70(crate::platform::rel(0x8082_19D8));
     // unknown: 0x8000FC30 initialises the helper object at `+0xC8`.
-    abi_call1!(0x8000_FC30, actor + 0xC8);
+    abi_call1!(D_COURSE_SELECT_GUIDE_CT, manager.guide().addr());
     platform::write_u32(crate::platform::rel(0x8083_4470), actor as u32);
-    platform::write_u32(actor + 0x518, 0);
-    platform::write_u32(actor + 0x51C, 0);
-    platform::write_u32(actor + 0x520, 0);
-    platform::write_u32(actor + 0x524, 0);
-    platform::write_u8(actor + 0x53C, 0);
+    manager.set_unk_518(0);
+    manager.set_unk_51c(0);
+    manager.set_unk_520(0);
+    manager.set_unk_524(0);
+    manager.set_unk_53c(0);
     actor
 }
 
@@ -109,26 +191,27 @@ pub unsafe fn fn_807c19d0(actor: usize) -> usize {
 /// read; medium because the eleven request flags are set outside this body set
 /// and `0x80354E60`/`0x80354E70` are `main.dol` BSS.
 pub unsafe fn fn_807c22c0(this: usize) {
-    if platform::read_u8(this + 0x541) != 0 {
+    let manager = DCourseSelectManager::at(this);
+    if manager.unk_541() != 0 {
         vmethod1(this + 0x70, 0x18, crate::platform::rel(0x8083_44C0));
         return;
     }
-    if platform::read_u8(this + 0x542) != 0 {
-        platform::write_u8(this + 0x53D, 0);
+    if manager.unk_542() != 0 {
+        manager.set_unk_53d(0);
         abi_call2!(0x8019_CA00, platform::read_u32(0x8042_A4A8), 1);
         vmethod1(this + 0x70, 0x18, crate::platform::rel(0x8083_46C0));
         return;
     }
-    if platform::read_u8(this + 0x544) != 0 {
+    if manager.unk_544() != 0 {
         vmethod1(this + 0x70, 0x18, crate::platform::rel(0x8083_4B80));
         return;
     }
-    if platform::read_u8(this + 0x53E) != 0 {
-        let record = platform::read_u32(this + 0xAC) as usize;
+    if manager.unk_53e() != 0 {
+        let record = manager.unk_ac() as usize;
         platform::write_u8(record + 0x271, 1);
-        platform::write_u32(record + 0x268, platform::read_u32(this + 0x550));
+        platform::write_u32(record + 0x268, manager.unk_550());
         platform::write_u8(record + 0x273, 0);
-        abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x7C, 1);
+        abi_call3!(SND_AUDIO_MGR_START_SYSTEM_SE, platform::read_u32(0x8042_A488), 0x7C, 1);
         abi_call2!(0x8019_CA00, platform::read_u32(0x8042_A4A8), 2);
         // observed: the two small setters write `+0x4FF` and `+0x503/+0x505/
         // +0x502`; both stay address-only.
@@ -137,19 +220,19 @@ pub unsafe fn fn_807c22c0(this: usize) {
         vmethod1(this + 0x70, 0x18, crate::platform::rel(0x8083_4580));
         return;
     }
-    if platform::read_u8(this + 0x53F) != 0 {
+    if manager.unk_53f() != 0 {
         vmethod1(this + 0x70, 0x18, crate::platform::rel(0x8083_49C0));
         return;
     }
-    if platform::read_u8(this + 0x547) != 0 {
+    if manager.unk_547() != 0 {
         vmethod1(this + 0x70, 0x18, crate::platform::rel(0x8083_4C40));
         return;
     }
-    if platform::read_u8(this + 0x548) != 0 {
+    if manager.unk_548() != 0 {
         vmethod1(this + 0x70, 0x18, crate::platform::rel(0x8083_4600));
         return;
     }
-    if platform::read_u8(this + 0x54D) != 0 {
+    if manager.unk_54d() != 0 {
         vmethod1(this + 0x70, 0x18, crate::platform::rel(0x8083_4D00));
         return;
     }
@@ -159,7 +242,7 @@ pub unsafe fn fn_807c22c0(this: usize) {
     for i in 0..4usize {
         if platform::read_u8(this + 0x549 + i) != 0 {
             platform::write_u8(this + 0x549 + i, 0);
-            if abi_call1!(0x800B_4710, i as u32) != 0 {
+            if abi_call1!(D_GAME_COM_PLAYER_ENTER_CHECK, i as u32) != 0 {
                 let slot = platform::read_u32(0x8035_4E60 + i * 4) as usize;
                 let value = platform::read_u32(this + 0x560 + i * 4);
                 platform::write_u32(0x8035_4E70 + slot * 4, value);
@@ -197,14 +280,15 @@ pub unsafe fn fn_807c22c0(this: usize) {
 /// # Confidence
 /// high - seven stores and the global load are literal in the export.
 pub unsafe fn fn_807c39d0(this: usize) {
-    if platform::read_u8(this + 0x502) != 0 {
+    let manager = DCourseSelectManager::at(this);
+    if manager.guide().unk_43a() != 0 {
         return;
     }
-    platform::write_u8(this + 0x502, 1);
-    platform::write_u8(this + 0x504, 1);
-    platform::write_u8(this + 0x503, 0);
-    platform::write_u32(this + 0x4F0, platform::read_u32(0x8042_B150));
-    platform::write_u8(this + 0x505, 0);
+    manager.guide().set_unk_43a(1);
+    manager.guide().set_unk_43c(1);
+    manager.guide().set_unk_43b(0);
+    manager.guide().set_unk_428(platform::read_u32(0x8042_B150));
+    manager.guide().set_unk_43d(0);
 }
 
 /// Opens the first half of the state pair with a zero latch.
@@ -229,14 +313,15 @@ pub unsafe fn fn_807c39d0(this: usize) {
 /// # Confidence
 /// high - byte-for-byte the sibling of `0x807C39D0` with `li r0,0`.
 pub unsafe fn fn_807c3a10(this: usize) {
-    if platform::read_u8(this + 0x502) != 0 {
+    let manager = DCourseSelectManager::at(this);
+    if manager.guide().unk_43a() != 0 {
         return;
     }
-    platform::write_u8(this + 0x502, 1);
-    platform::write_u8(this + 0x504, 1);
-    platform::write_u8(this + 0x503, 0);
-    platform::write_u8(this + 0x505, 0);
-    platform::write_u32(this + 0x4F0, 0);
+    manager.guide().set_unk_43a(1);
+    manager.guide().set_unk_43c(1);
+    manager.guide().set_unk_43b(0);
+    manager.guide().set_unk_43d(0);
+    manager.guide().set_unk_428(0);
 }
 
 /// Opens the first half of the state pair and raises `+0x505`.
@@ -261,14 +346,15 @@ pub unsafe fn fn_807c3a10(this: usize) {
 /// # Confidence
 /// high - the same guard and six stores are literal.
 pub unsafe fn fn_807c3a40(this: usize) {
-    if platform::read_u8(this + 0x502) != 0 {
+    let manager = DCourseSelectManager::at(this);
+    if manager.guide().unk_43a() != 0 {
         return;
     }
-    platform::write_u8(this + 0x502, 1);
-    platform::write_u8(this + 0x504, 1);
-    platform::write_u8(this + 0x503, 0);
-    platform::write_u32(this + 0x4F0, 0);
-    platform::write_u8(this + 0x505, 1);
+    manager.guide().set_unk_43a(1);
+    manager.guide().set_unk_43c(1);
+    manager.guide().set_unk_43b(0);
+    manager.guide().set_unk_428(0);
+    manager.guide().set_unk_43d(1);
 }
 
 /// Resets the first half of the state pair.
@@ -294,9 +380,10 @@ pub unsafe fn fn_807c3a40(this: usize) {
 /// # Confidence
 /// high - three stores and `blr`, no branch.
 pub unsafe fn fn_807c3a70(this: usize) {
-    platform::write_u8(this + 0x503, 1);
-    platform::write_u8(this + 0x505, 0);
-    platform::write_u8(this + 0x502, 0);
+    let manager = DCourseSelectManager::at(this);
+    manager.guide().set_unk_43b(1);
+    manager.guide().set_unk_43d(0);
+    manager.guide().set_unk_43a(0);
 }
 
 /// Opens the second half of the state pair.
@@ -322,14 +409,15 @@ pub unsafe fn fn_807c3a70(this: usize) {
 /// # Confidence
 /// high - five stores and the guard are literal.
 pub unsafe fn fn_807c3a90(this: usize) {
-    if platform::read_u8(this + 0x4FE) != 0 {
+    let manager = DCourseSelectManager::at(this);
+    if manager.guide().unk_436() != 0 {
         return;
     }
-    platform::write_u8(this + 0x4FE, 1);
-    platform::write_u8(this + 0x500, 1);
-    platform::write_u8(this + 0x4FF, 0);
-    platform::write_u8(this + 0x501, 0);
-    platform::write_u32(this + 0x4EC, 0);
+    manager.guide().set_unk_436(1);
+    manager.guide().set_unk_438(1);
+    manager.guide().set_unk_437(0);
+    manager.guide().set_unk_439(0);
+    manager.guide().set_unk_424(0);
 }
 
 /// Opens the second half of the state pair and raises `+0x501`.
@@ -354,14 +442,15 @@ pub unsafe fn fn_807c3a90(this: usize) {
 /// # Confidence
 /// high - the sibling of `0x807C3A90` with `+0x501` raised.
 pub unsafe fn fn_807c3ac0(this: usize) {
-    if platform::read_u8(this + 0x4FE) != 0 {
+    let manager = DCourseSelectManager::at(this);
+    if manager.guide().unk_436() != 0 {
         return;
     }
-    platform::write_u8(this + 0x4FE, 1);
-    platform::write_u8(this + 0x500, 1);
-    platform::write_u8(this + 0x4FF, 0);
-    platform::write_u32(this + 0x4EC, 0);
-    platform::write_u8(this + 0x501, 1);
+    manager.guide().set_unk_436(1);
+    manager.guide().set_unk_438(1);
+    manager.guide().set_unk_437(0);
+    manager.guide().set_unk_424(0);
+    manager.guide().set_unk_439(1);
 }
 
 /// Raises the `+0x4FF` flag.
@@ -386,7 +475,8 @@ pub unsafe fn fn_807c3ac0(this: usize) {
 /// # Confidence
 /// high - one store.
 pub unsafe fn fn_807c3af0(this: usize) {
-    platform::write_u8(this + 0x4FF, 1);
+    let manager = DCourseSelectManager::at(this);
+    manager.guide().set_unk_437(1);
 }
 
 /// Reads the `+0x500` flag.
@@ -411,7 +501,8 @@ pub unsafe fn fn_807c3af0(this: usize) {
 /// # Confidence
 /// high - a single `lbz` and `blr`.
 pub unsafe fn fn_807c3b00(this: usize) -> u32 {
-    platform::read_u8(this + 0x500) as u32
+    let manager = DCourseSelectManager::at(this);
+    manager.guide().unk_438() as u32
 }
 
 /// Opens the `+0x506` and `+0x50E` state pairs.
@@ -436,11 +527,12 @@ pub unsafe fn fn_807c3b00(this: usize) -> u32 {
 /// # Confidence
 /// high - five contiguous stores.
 pub unsafe fn fn_807c3b10(this: usize) {
-    platform::write_u8(this + 0x506, 1);
-    platform::write_u8(this + 0x508, 1);
-    platform::write_u8(this + 0x507, 0);
-    platform::write_u8(this + 0x50E, 1);
-    platform::write_u8(this + 0x50F, 0);
+    let manager = DCourseSelectManager::at(this);
+    manager.guide().set_unk_43e(1);
+    manager.guide().set_unk_440(1);
+    manager.guide().set_unk_43f(0);
+    manager.guide().set_unk_446(1);
+    manager.guide().set_unk_447(0);
 }
 
 /// Raises the `+0x507` and `+0x50F` flags.
@@ -465,8 +557,9 @@ pub unsafe fn fn_807c3b10(this: usize) {
 /// # Confidence
 /// high - two stores.
 pub unsafe fn fn_807c3b30(this: usize) {
-    platform::write_u8(this + 0x507, 1);
-    platform::write_u8(this + 0x50F, 1);
+    let manager = DCourseSelectManager::at(this);
+    manager.guide().set_unk_43f(1);
+    manager.guide().set_unk_447(1);
 }
 
 /// Raises `+0x53D` and clears `+0x540`.
@@ -491,8 +584,9 @@ pub unsafe fn fn_807c3b30(this: usize) {
 /// # Confidence
 /// high - two stores.
 pub unsafe fn fn_807c3b40(this: usize) {
-    platform::write_u8(this + 0x53D, 1);
-    platform::write_u8(this + 0x540, 0);
+    let manager = DCourseSelectManager::at(this);
+    manager.set_unk_53d(1);
+    manager.set_unk_540(0);
 }
 
 /// Looks up one player's slot record through the `0x80354E60` index table.
@@ -583,7 +677,8 @@ pub unsafe fn fn_807c1ae0(this: usize, count: u32) -> usize {
 /// high - the byte store, both direct calls and the `mr r3,r31` reloads are
 /// literal.
 pub unsafe fn fn_807c2810(this: usize) {
-    platform::write_u8(this + 0x548, 0);
+    let manager = DCourseSelectManager::at(this);
+    manager.set_unk_548(0);
     abi_call1!(crate::platform::rel(0x807C_3A10), this);
     abi_call1!(crate::platform::rel(0x807C_3A90), this);
 }
@@ -614,8 +709,9 @@ pub unsafe fn fn_807c2810(this: usize) {
 /// high - the two `lwz` reloads, the word and byte stores and the call are
 /// literal.
 pub unsafe fn fn_807c2970(this: usize) {
-    abi_call1!(0x800F_D1F0, this);
-    let object = platform::read_u32(this + 0x530) as usize;
+    let manager = DCourseSelectManager::at(this);
+    abi_call1!(D_WM_LIB_SAVE_PLAYER_POS_INFO, this);
+    let object = manager.unk_530() as usize;
     platform::write_u32(object + 0x28C, 1);
     platform::write_u8(object + 0x295, 1);
 }
@@ -647,35 +743,36 @@ pub unsafe fn fn_807c2970(this: usize) {
 /// `0x80834840`, `0x80834A80`), the `0x7F` sound id and the `0x2` flag test are
 /// literal.
 pub unsafe fn fn_807c25b0(this: usize) {
-    let state = platform::read_u32(this + 0x550);
+    let manager = DCourseSelectManager::at(this);
+    let state = manager.unk_550();
     match state {
         0 => {
             abi_call3!(
-                0x8019_5380,
+                SND_AUDIO_MGR_START_SYSTEM_SE,
                 platform::read_u32(0x8042_A488),
                 0x7F,
                 1
             );
             let value = call0_ret(crate::platform::rel(0x8077_14F0)) & 0xFF;
-            let sub = platform::read_u32(this + 0xBC) as usize;
+            let sub = manager.unk_bc() as usize;
             platform::write_u32(sub + 0xB44, value);
             platform::write_u8(sub + 0xB4D, 1);
             vmethod1(this + 0x70, 0x18, crate::platform::rel(0x8083_4640));
         }
         1 => {
             abi_call3!(
-                0x8019_5380,
+                SND_AUDIO_MGR_START_SYSTEM_SE,
                 platform::read_u32(0x8042_A488),
                 0x7F,
                 1
             );
-            let sub = platform::read_u32(this + 0xB0) as usize;
+            let sub = manager.unk_b0() as usize;
             platform::write_u8(sub + 0x67E, 1);
             vmethod1(this + 0x70, 0x18, crate::platform::rel(0x8083_4680));
         }
         2 => {
             let handle = abi_call2!(
-                0x800E_0380,
+                D_SAVE_MNG_GET_SAVE_GAME,
                 platform::read_u32(0x8042_A040),
                 0xFFFF_FFFF
             ) as usize;
@@ -771,7 +868,7 @@ pub unsafe fn fn_807c2e50(this: usize) {
 pub unsafe fn fn_807c1b20(object: usize, free: i32) -> usize {
     if object != 0 {
         if object + 0x18 != 0 {
-            abi_call2!(0x8015_F9F0, object + 0x18, 0);
+            abi_call2!(S_STATE_METHOD_DT, object + 0x18, 0);
         }
         if free > 0 {
             abi_call1!(0x802B_9280, object);
@@ -806,7 +903,7 @@ pub unsafe fn fn_807c1b20(object: usize, free: i32) -> usize {
 pub unsafe fn fn_807c1b80(object: usize, free: i32) -> usize {
     if object != 0 {
         if object + 0x18 != 0 {
-            abi_call2!(0x8015_F9F0, object + 0x18, 0);
+            abi_call2!(S_STATE_METHOD_DT, object + 0x18, 0);
         }
         if free > 0 {
             abi_call1!(0x802B_9280, object);
@@ -841,11 +938,12 @@ pub unsafe fn fn_807c1b80(object: usize, free: i32) -> usize {
 /// high - the byte store, both block calls, the global load and the
 /// `lwz`/`lwz 0x18`/`bcctr` sequence are literal.
 pub unsafe fn fn_807c1fe0(this: usize) {
-    platform::write_u8(this + 0x53E, 0);
+    let manager = DCourseSelectManager::at(this);
+    manager.set_unk_53e(0);
     fn_807c3a10(this);
     fn_807c3a90(this);
     abi_call1!(0x8019_CC70, platform::read_u32(0x8042_A4A8));
-    let vtable = platform::read_u32(this + 0x70) as usize;
+    let vtable = manager.unk_70() as usize;
     abi_call2!(
         platform::read_u32(vtable + 0x18) as usize,
         this + 0x70,
@@ -879,9 +977,10 @@ pub unsafe fn fn_807c1fe0(this: usize) {
 /// high - the `lwz -0x6084(r4)` global, the `stb` of `r3` and the
 /// `lwz`/`lwz 0x18`/`bcctr` dispatch are literal.
 pub unsafe fn fn_807c2070(this: usize) {
+    let manager = DCourseSelectManager::at(this);
     let object = platform::read_u32(0x8042_9F7C) as usize;
     platform::write_u8(object + 0xAFD, fn_807bb0c0() as u8);
-    let vtable = platform::read_u32(this + 0x70) as usize;
+    let vtable = manager.unk_70() as usize;
     abi_call2!(
         platform::read_u32(vtable + 0x18) as usize,
         this + 0x70,
@@ -914,10 +1013,11 @@ pub unsafe fn fn_807c2070(this: usize) {
 /// high - both direct calls, the `mr r3,r31` reloads, the `0x79`/`1` literals
 /// and the `lwz 0xB4`/`stb 0x8DD` pair are literal.
 pub unsafe fn fn_807c2710(this: usize) {
-    abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x79, 1);
+    let manager = DCourseSelectManager::at(this);
+    abi_call3!(SND_AUDIO_MGR_START_SYSTEM_SE, platform::read_u32(0x8042_A488), 0x79, 1);
     fn_807c3af0(this);
     fn_807c3a70(this);
-    let object = platform::read_u32(this + 0xB4) as usize;
+    let object = manager.unk_b4() as usize;
     platform::write_u8(object + 0x8DD, 1);
 }
 
@@ -947,13 +1047,14 @@ pub unsafe fn fn_807c2710(this: usize) {
 /// high - the byte test, the word compare against 1 and both arms are literal;
 /// the `lwzu r12,0x70(r3)` pre-increment confirms the `this + 0x70` receiver.
 pub unsafe fn fn_807c2b70(this: usize) {
-    let object = platform::read_u32(this + 0x530) as usize;
+    let manager = DCourseSelectManager::at(this);
+    let object = manager.unk_530() as usize;
     if platform::read_u8(object + 0x295) == 0 {
         if platform::read_u32(object + 0x284) == 1 {
             crate::platform::in_frame(crate::platform::rel(0x807C_1FE0u32), || fn_807c1fe0(this));
-            platform::write_u8(this + 0x542, 0);
+            manager.set_unk_542(0);
         } else {
-            let vtable = platform::read_u32(this + 0x70) as usize;
+            let vtable = manager.unk_70() as usize;
             abi_call2!(
                 platform::read_u32(vtable + 0x18) as usize,
                 this + 0x70,
@@ -987,8 +1088,9 @@ pub unsafe fn fn_807c2b70(this: usize) {
 /// high - the same three stores and reloads as the already-translated
 /// [`fn_807c2970`], with `0x28C = 15` instead of `1`.
 pub unsafe fn fn_807c2db0(this: usize) {
-    abi_call1!(0x800F_D1F0, this);
-    let object = platform::read_u32(this + 0x530) as usize;
+    let manager = DCourseSelectManager::at(this);
+    abi_call1!(D_WM_LIB_SAVE_PLAYER_POS_INFO, this);
+    let object = manager.unk_530() as usize;
     platform::write_u32(object + 0x28C, 0xF);
     platform::write_u8(object + 0x295, 1);
 }
@@ -1020,16 +1122,17 @@ pub unsafe fn fn_807c2db0(this: usize) {
 /// high - the nested `lwz` chains, the `rlwinm ...,0,24,31` byte mask, the two
 /// direct block calls and the `0x79`/`1` literals are literal.
 pub unsafe fn fn_807c31f0(this: usize) {
-    let object = platform::read_u32(this + 0xC0) as usize;
+    let manager = DCourseSelectManager::at(this);
+    let object = manager.unk_c0() as usize;
     platform::write_u8(object + 0x2B3, 1);
     let child = platform::read_u32(object + 0x26C) as usize;
     platform::write_u8(child + 0x229, 1);
     let result = fn_807714f0();
-    let controller = platform::read_u32(this + 0xC0) as usize;
+    let controller = manager.unk_c0() as usize;
     platform::write_u32(controller + 0x27C, (result & 0xFF) as u32);
     fn_807c3af0(this);
     fn_807c3a70(this);
-    abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x79, 1);
+    abi_call3!(SND_AUDIO_MGR_START_SYSTEM_SE, platform::read_u32(0x8042_A488), 0x79, 1);
 }
 
 /// Clears the `+0x53F` latch and opens both state halves when the `+0x2B3` gate is low.
@@ -1060,8 +1163,9 @@ pub unsafe fn fn_807c31f0(this: usize) {
 /// literal; `0x807C3A90` is called with the surviving `r3` (`this`) even though
 /// its truncated export prints no arguments.
 pub unsafe fn fn_807c3260(this: usize) {
+    let manager = DCourseSelectManager::at(this);
     if platform::read_u8(ptr_at(this + 0xC0) + 0x2B3) == 0 {
-        platform::write_u8(this + 0x53F, 0);
+        manager.set_unk_53f(0);
         fn_807c3a90(this);
         fn_807c3a10(this);
         // observed: `lwz r12,0x70(r31)` is the vtable word stored at +0x70 and
@@ -1098,9 +1202,10 @@ pub unsafe fn fn_807c3260(this: usize) {
 /// high - the loader query, the `+0x78` word test, both descriptor addresses
 /// and the two `lwz 0x70`/`lwz 0x18`/`bcctr` dispatches are literal.
 pub unsafe fn fn_807c2c00(this: usize) {
-    if abi_call1!(0x800E_0450, platform::read_u32(0x8042_A040)) == 0 {
+    let manager = DCourseSelectManager::at(this);
+    if abi_call1!(D_SAVE_MNG_IS_NAND_BUSY, platform::read_u32(0x8042_A040)) == 0 {
         let pending = platform::read_i32(platform::read_u32(0x8042_9FB8) as usize + 0x78);
-        let vtable = platform::read_u32(this + 0x70) as usize;
+        let vtable = manager.unk_70() as usize;
         if pending == 0 {
             abi_call2!(
                 platform::read_u32(vtable + 0x18) as usize,
@@ -1148,17 +1253,18 @@ pub unsafe fn fn_807c2c00(this: usize) {
 /// `0x80109340` getter takes no argument; its call site still holds `this` in
 /// `r3`, and neighbouring bodies likewise pass `0`.
 pub unsafe fn fn_807c2cc0(this: usize) {
-    if platform::read_u8(platform::read_u32(this + 0x530) as usize + 0x297) == 0 {
-        let game = abi_call1!(0x8010_9340, 0) as usize;
+    let manager = DCourseSelectManager::at(this);
+    if platform::read_u8(manager.unk_530() as usize + 0x297) == 0 {
+        let game = abi_call1!(MANAGE_GET_INSTANCE, 0) as usize;
         platform::write_u32(
             game + 0x1D8,
             platform::read_u32(game + 0x1D8) & 0xFFFF_FFDF,
         );
-        let system = abi_call1!(0x8010_7F10, 0) as usize;
-        abi_call2!(0x8010_8160, system, 0);
+        let system = abi_call1!(MANAGE_GET_INSTANCE_80107F10, 0) as usize;
+        abi_call2!(MANAGE_ACTIVE_SAVE_WINDOW, system, 0);
         let allocator = platform::read_u32(0x8042_A468) as usize;
         if vmethod1(allocator, 0x20, 0x900) != 0 {
-            let vtable = platform::read_u32(this + 0x70) as usize;
+            let vtable = manager.unk_70() as usize;
             abi_call2!(
                 platform::read_u32(vtable + 0x18) as usize,
                 this + 0x70,
@@ -1197,9 +1303,10 @@ pub unsafe fn fn_807c2cc0(this: usize) {
 /// interrupt-state descriptor; every load, compare and dispatch matches the raw
 /// words.
 pub unsafe fn fn_807c3020(this: usize) {
-    if abi_call1!(0x800E_0450, platform::read_u32(0x8042_A040)) == 0 {
+    let manager = DCourseSelectManager::at(this);
+    if abi_call1!(D_SAVE_MNG_IS_NAND_BUSY, platform::read_u32(0x8042_A040)) == 0 {
         let pending = platform::read_i32(platform::read_u32(0x8042_9FB8) as usize + 0x78);
-        let vtable = platform::read_u32(this + 0x70) as usize;
+        let vtable = manager.unk_70() as usize;
         if pending == 0 {
             abi_call2!(
                 platform::read_u32(vtable + 0x18) as usize,
@@ -1245,17 +1352,18 @@ pub unsafe fn fn_807c3020(this: usize) {
 /// high - the body is the `0x807C2CC0` skeleton with the `0x80834980`
 /// interrupt-state descriptor; all offsets and literals match the raw words.
 pub unsafe fn fn_807c30e0(this: usize) {
-    if platform::read_u8(platform::read_u32(this + 0x530) as usize + 0x297) == 0 {
-        let game = abi_call1!(0x8010_9340, 0) as usize;
+    let manager = DCourseSelectManager::at(this);
+    if platform::read_u8(manager.unk_530() as usize + 0x297) == 0 {
+        let game = abi_call1!(MANAGE_GET_INSTANCE, 0) as usize;
         platform::write_u32(
             game + 0x1D8,
             platform::read_u32(game + 0x1D8) & 0xFFFF_FFDF,
         );
-        let system = abi_call1!(0x8010_7F10, 0) as usize;
-        abi_call2!(0x8010_8160, system, 0);
+        let system = abi_call1!(MANAGE_GET_INSTANCE_80107F10, 0) as usize;
+        abi_call2!(MANAGE_ACTIVE_SAVE_WINDOW, system, 0);
         let allocator = platform::read_u32(0x8042_A468) as usize;
         if vmethod1(allocator, 0x20, 0x900) != 0 {
-            let vtable = platform::read_u32(this + 0x70) as usize;
+            let vtable = manager.unk_70() as usize;
             abi_call2!(
                 platform::read_u32(vtable + 0x18) as usize,
                 this + 0x70,
@@ -1302,23 +1410,24 @@ pub unsafe fn fn_807c30e0(this: usize) {
 /// (`lwz` then `add index*4` then `lwz +4`), so the record is read through it
 /// rather than from the global address directly.
 pub unsafe fn fn_807c28a0(this: usize) {
-    let world = platform::read_u32(this + 0xB0) as usize;
+    let manager = DCourseSelectManager::at(this);
+    let world = manager.unk_b0() as usize;
 
     if platform::read_u8(world + 0x680) == 0 {
         if platform::read_u8(world + 0x67E) == 0 {
             for slot in 0..4u32 {
-                abi_call1!(0x800B_4710, slot);
+                abi_call1!(D_GAME_COM_PLAYER_ENTER_CHECK, slot);
             }
-            platform::write_u32(this + 0x558, 4);
+            manager.set_unk_558(4);
             crate::platform::in_frame(crate::platform::rel(0x807C_1FE0u32), || fn_807c1fe0(this));
-            platform::write_i32(this + 0x4D4, -10);
+            manager.guide().set_unk_40c(-10);
         }
     } else {
         let table = platform::read_u32(0x8042_9F50) as usize;
         let index = platform::read_u32(0x8042_A464) as usize;
         let pad = platform::read_u32(table + index * 4 + 4) as usize;
         if platform::read_u32(pad + 0x1C) & 0x10 != 0 {
-            let vtable = platform::read_u32(this + 0x70) as usize;
+            let vtable = manager.unk_70() as usize;
             abi_call2!(
                 platform::read_u32(vtable + 0x18) as usize,
                 this + 0x70,
@@ -1362,9 +1471,10 @@ pub unsafe fn fn_807c28a0(this: usize) {
 /// high - the two dispatches, the `0x900` size and both slot offsets are the
 /// literal raw words; the discarded result is exactly what `cmpi`/`beq` test.
 pub unsafe fn fn_807c38a0(this: usize) {
+    let manager = DCourseSelectManager::at(this);
     let allocator = platform::read_u32(0x8042_A468) as usize;
     if vmethod1(allocator, 0x20, 0x900) != 0 {
-        let vtable = platform::read_u32(this + 0x70) as usize;
+        let vtable = manager.unk_70() as usize;
         abi_call2!(
             platform::read_u32(vtable + 0x18) as usize,
             this + 0x70,
@@ -1414,7 +1524,8 @@ pub unsafe fn fn_807c38a0(this: usize) {
 /// nested flag conditions and both dispatch sites are literal; the pad lookup
 /// matches [`fn_807c28a0`]'s `0x80429F50`/`0x8042A464` idiom.
 pub unsafe fn fn_807c3540(this: usize) {
-    let state = platform::read_u32(this + 0x530) as usize;
+    let manager = DCourseSelectManager::at(this);
+    let state = manager.unk_530() as usize;
     if platform::read_u8(state + 0x297) != 0 {
         return;
     }
@@ -1442,16 +1553,16 @@ pub unsafe fn fn_807c3540(this: usize) {
             platform::write_u8(state + 0x298, 1);
         }
         // observed: pane vtable word at +0x70, slot +0x18, argument 0x80834B00.
-        let pane_vtable = platform::read_u32(this + 0x70) as usize;
+        let pane_vtable = manager.unk_70() as usize;
         abi_call2!(
             platform::read_u32(pane_vtable + 0x18) as usize,
             this + 0x70,
             crate::platform::rel(0x8083_4B00u32)
         );
-    } else if abi_call1!(0x800B_53A0, 0) != 0 {
+    } else if abi_call1!(D_GAME_COM_CHK_CANCEL_BUTTON, 0) != 0 {
         platform::write_u8(state + 0x299, 1);
         platform::write_u32(state + 0x284, 1);
-        let pane_vtable = platform::read_u32(this + 0x70) as usize;
+        let pane_vtable = manager.unk_70() as usize;
         abi_call2!(
             platform::read_u32(pane_vtable + 0x18) as usize,
             this + 0x70,
@@ -1490,17 +1601,18 @@ pub unsafe fn fn_807c3540(this: usize) {
 /// `0x80429F7C` stores are literal; the compiler interleaved the `+0x558`
 /// word between `+0x540` and `+0x541`, which does not change the result.
 pub unsafe fn fn_807c1c80(this: usize) -> u32 {
-    if platform::read_u8(this + 0x53C) != 0 {
+    let manager = DCourseSelectManager::at(this);
+    if manager.unk_53c() != 0 {
         return 1;
     }
-    if abi_call1!(0x8001_0290, this + 0xC8) == 0 {
+    if abi_call1!(0x8001_0290, manager.guide().addr()) == 0 {
         return 0;
     }
 
-    platform::write_u8(this + 0x53C, 1);
-    platform::write_u32(this + 0x550, 0);
-    platform::write_u32(this + 0x554, 0);
-    platform::write_u32(this + 0x558, 0);
+    manager.set_unk_53c(1);
+    manager.set_unk_550(0);
+    manager.set_unk_554(0);
+    manager.set_unk_558(0);
     for offset in 0x53D..=0x54D {
         platform::write_u8(this + offset, 0);
     }
@@ -1544,7 +1656,8 @@ pub unsafe fn fn_807c1c80(this: usize) -> u32 {
 /// high - the guard, the four-entry order table, both slot tables and the
 /// vtable slot pair are literal (`vmethod1` shape matches [`fn_807c3260`]).
 pub unsafe fn fn_807c21b0(this: usize) {
-    let player = platform::read_u32(this + 0x52C) as usize;
+    let manager = DCourseSelectManager::at(this);
+    let player = manager.unk_52c() as usize;
     if platform::read_u8(player + 0x2D7) == 0 {
         return;
     }
@@ -1552,13 +1665,13 @@ pub unsafe fn fn_807c21b0(this: usize) {
     platform::write_u8(player + 0x2D5, 0);
     platform::write_u8(player + 0x2D6, 0);
     platform::write_u8(player + 0x2E0, 0);
-    abi_call3!(0x800C_93D0, player + 0x70, 0, 0);
+    abi_call3!(LYT_BASE_REVERSE_ANIME_START_SETUP, player + 0x70, 0, 0);
 
     for slot in 0..4usize {
         let handle = platform::read_u32(crate::platform::rel(0x807D_0B88) + slot * 4);
-        let index = abi_call1!(0x8006_0110, handle) as usize;
+        let index = abi_call1!(DA_PY_MNG_GET_PLAYER_INDEX, handle) as usize;
         let target = platform::read_u32(0x8035_4E60 + index * 4) as usize;
-        let source = platform::read_u32(this + 0x52C) as usize + slot * 4;
+        let source = manager.unk_52c() as usize + slot * 4;
         platform::write_u32(
             0x8035_4E90 + target * 4,
             platform::read_u32(source + 0x2B8),
@@ -1566,7 +1679,7 @@ pub unsafe fn fn_807c21b0(this: usize) {
     }
 
     vmethod1(this + 0x70, 0x18, crate::platform::rel(0x8083_4540));
-    platform::write_u8(this + 0x516, 1);
+    manager.guide().set_unk_44e(1);
 }
 
 
@@ -1621,7 +1734,7 @@ pub unsafe fn fn_807c3d70() {
 
     register_state_desc(
         crate::platform::rel(0x8083_4480),
-        crate::platform::rel(0x8082_1FD4), // dCourseSelectManager_c::StateID_FadeEndWait
+        crate::platform::rel(STR_DCOURSESELECTMANAGER_C_STATEID_FADEENDWAIT), // dCourseSelectManager_c::StateID_FadeEndWait
         crate::platform::rel(0x8082_2710),
         crate::platform::rel(0x8082_1FB0),
         crate::platform::rel(0x807C_57F0),
@@ -1629,7 +1742,7 @@ pub unsafe fn fn_807c3d70() {
     );
     register_state_desc(
         crate::platform::rel(0x8083_44C0),
-        crate::platform::rel(0x8082_2000), // dCourseSelectManager_c::StateID_ContinueCheck
+        crate::platform::rel(STR_DCOURSESELECTMANAGER_C_STATEID_CONTINUECHECK), // dCourseSelectManager_c::StateID_ContinueCheck
         crate::platform::rel(0x8082_2710),
         crate::platform::rel(0x8082_1FB0),
         crate::platform::rel(0x807C_57F0),
@@ -1637,7 +1750,7 @@ pub unsafe fn fn_807c3d70() {
     );
     register_state_desc(
         crate::platform::rel(0x8083_4500),
-        crate::platform::rel(0x8082_2030), // dCourseSelectManager_c::StateID_ContinueEndWait
+        crate::platform::rel(STR_DCOURSESELECTMANAGER_C_STATEID_CONTINUEENDWAIT), // dCourseSelectManager_c::StateID_ContinueEndWait
         crate::platform::rel(0x8082_2710),
         crate::platform::rel(0x8082_1FB0),
         crate::platform::rel(0x807C_57F0),
@@ -1645,7 +1758,7 @@ pub unsafe fn fn_807c3d70() {
     );
     register_state_desc(
         crate::platform::rel(0x8083_4540),
-        crate::platform::rel(0x8082_2060), // dCourseSelectManager_c::StateID_KeyWait
+        crate::platform::rel(STR_DCOURSESELECTMANAGER_C_STATEID_KEYWAIT), // dCourseSelectManager_c::StateID_KeyWait
         crate::platform::rel(0x8082_2710),
         crate::platform::rel(0x8082_1FB0),
         crate::platform::rel(0x807C_57F0),
@@ -1653,7 +1766,7 @@ pub unsafe fn fn_807c3d70() {
     );
     register_state_desc(
         crate::platform::rel(0x8083_4580),
-        crate::platform::rel(0x8082_2088), // dCourseSelectManager_c::StateID_MenuSelect
+        crate::platform::rel(STR_DCOURSESELECTMANAGER_C_STATEID_MENUSELECT), // dCourseSelectManager_c::StateID_MenuSelect
         crate::platform::rel(0x8082_2710),
         crate::platform::rel(0x8082_1FB0),
         crate::platform::rel(0x807C_57F0),
@@ -1661,7 +1774,7 @@ pub unsafe fn fn_807c3d70() {
     );
     register_state_desc(
         crate::platform::rel(0x8083_45C0),
-        crate::platform::rel(0x8082_20B4), // dCourseSelectManager_c::StateID_PushAnimeEndWait
+        crate::platform::rel(STR_DCOURSESELECTMANAGER_C_STATEID_PUSHANIMEENDWAIT), // dCourseSelectManager_c::StateID_PushAnimeEndWait
         crate::platform::rel(0x8082_2710),
         crate::platform::rel(0x8082_1FB0),
         crate::platform::rel(0x807C_57F0),
@@ -1669,7 +1782,7 @@ pub unsafe fn fn_807c3d70() {
     );
     register_state_desc(
         crate::platform::rel(0x8083_4600),
-        crate::platform::rel(0x8082_20E8), // dCourseSelectManager_c::StateID_StockItemSelectWait
+        crate::platform::rel(STR_DCOURSESELECTMANAGER_C_STATEID_STOCKITEMSELECTWAIT), // dCourseSelectManager_c::StateID_StockItemSelectWait
         crate::platform::rel(0x8082_2710),
         crate::platform::rel(0x8082_1FB0),
         crate::platform::rel(0x807C_57F0),
@@ -1677,7 +1790,7 @@ pub unsafe fn fn_807c3d70() {
     );
     register_state_desc(
         crate::platform::rel(0x8083_4640),
-        crate::platform::rel(0x8082_211C), // dCourseSelectManager_c::StateID_CollectionCoinWait
+        crate::platform::rel(STR_DCOURSESELECTMANAGER_C_STATEID_COLLECTIONCOINWAIT), // dCourseSelectManager_c::StateID_CollectionCoinWait
         crate::platform::rel(0x8082_2710),
         crate::platform::rel(0x8082_1FB0),
         crate::platform::rel(0x807C_57F0),
@@ -1685,7 +1798,7 @@ pub unsafe fn fn_807c3d70() {
     );
     register_state_desc(
         crate::platform::rel(0x8083_4680),
-        crate::platform::rel(0x8082_2150), // dCourseSelectManager_c::StateID_CharacterChangeWait
+        crate::platform::rel(STR_DCOURSESELECTMANAGER_C_STATEID_CHARACTERCHANGEWAIT), // dCourseSelectManager_c::StateID_CharacterChangeWait
         crate::platform::rel(0x8082_2710),
         crate::platform::rel(0x8082_1FB0),
         crate::platform::rel(0x807C_57F0),
@@ -1693,7 +1806,7 @@ pub unsafe fn fn_807c3d70() {
     );
     register_state_desc(
         crate::platform::rel(0x8083_46C0),
-        crate::platform::rel(0x8082_2184), // dCourseSelectManager_c::StateID_SaveWindowOpen
+        crate::platform::rel(STR_DCOURSESELECTMANAGER_C_STATEID_SAVEWINDOWOPEN), // dCourseSelectManager_c::StateID_SaveWindowOpen
         crate::platform::rel(0x8082_2710),
         crate::platform::rel(0x8082_1FB0),
         crate::platform::rel(0x807C_57F0),
@@ -1701,7 +1814,7 @@ pub unsafe fn fn_807c3d70() {
     );
     register_state_desc(
         crate::platform::rel(0x8083_4700),
-        crate::platform::rel(0x8082_21B4), // dCourseSelectManager_c::StateID_SaveButtonSelect
+        crate::platform::rel(STR_DCOURSESELECTMANAGER_C_STATEID_SAVEBUTTONSELECT), // dCourseSelectManager_c::StateID_SaveButtonSelect
         crate::platform::rel(0x8082_2710),
         crate::platform::rel(0x8082_1FB0),
         crate::platform::rel(0x807C_57F0),
@@ -1709,7 +1822,7 @@ pub unsafe fn fn_807c3d70() {
     );
     register_state_desc(
         crate::platform::rel(0x8083_4740),
-        crate::platform::rel(0x8082_21E8), // dCourseSelectManager_c::StateID_SaveWindowClose
+        crate::platform::rel(STR_DCOURSESELECTMANAGER_C_STATEID_SAVEWINDOWCLOSE), // dCourseSelectManager_c::StateID_SaveWindowClose
         crate::platform::rel(0x8082_2710),
         crate::platform::rel(0x8082_1FB0),
         crate::platform::rel(0x807C_57F0),
@@ -1717,7 +1830,7 @@ pub unsafe fn fn_807c3d70() {
     );
     register_state_desc(
         crate::platform::rel(0x8083_4780),
-        crate::platform::rel(0x8082_2218), // dCourseSelectManager_c::StateID_NowSave
+        crate::platform::rel(STR_DCOURSESELECTMANAGER_C_STATEID_NOWSAVE), // dCourseSelectManager_c::StateID_NowSave
         crate::platform::rel(0x8082_2710),
         crate::platform::rel(0x8082_1FB0),
         crate::platform::rel(0x807C_57F0),
@@ -1725,7 +1838,7 @@ pub unsafe fn fn_807c3d70() {
     );
     register_state_desc(
         crate::platform::rel(0x8083_47C0),
-        crate::platform::rel(0x8082_2240), // dCourseSelectManager_c::StateID_SaveEndWindowOnStage
+        crate::platform::rel(STR_DCOURSESELECTMANAGER_C_STATEID_SAVEENDWINDOWONSTAGE), // dCourseSelectManager_c::StateID_SaveEndWindowOnStage
         crate::platform::rel(0x8082_2710),
         crate::platform::rel(0x8082_1FB0),
         crate::platform::rel(0x807C_57F0),
@@ -1733,7 +1846,7 @@ pub unsafe fn fn_807c3d70() {
     );
     register_state_desc(
         crate::platform::rel(0x8083_4800),
-        crate::platform::rel(0x8082_2278), // dCourseSelectManager_c::StateID_SaveEndAnimeWait
+        crate::platform::rel(STR_DCOURSESELECTMANAGER_C_STATEID_SAVEENDANIMEWAIT), // dCourseSelectManager_c::StateID_SaveEndAnimeWait
         crate::platform::rel(0x8082_2710),
         crate::platform::rel(0x8082_1FB0),
         crate::platform::rel(0x807C_57F0),
@@ -1741,7 +1854,7 @@ pub unsafe fn fn_807c3d70() {
     );
     register_state_desc(
         crate::platform::rel(0x8083_4840),
-        crate::platform::rel(0x8082_22B0), // dCourseSelectManager_c::StateID_InterruptSaveWindowOpen
+        crate::platform::rel(STR_DCOURSESELECTMANAGER_C_STATEID_INTERRUPTSAVEWINDOWOPEN), // dCourseSelectManager_c::StateID_InterruptSaveWindowOpen
         crate::platform::rel(0x8082_2710),
         crate::platform::rel(0x8082_1FB0),
         crate::platform::rel(0x807C_57F0),
@@ -1749,7 +1862,7 @@ pub unsafe fn fn_807c3d70() {
     );
     register_state_desc(
         crate::platform::rel(0x8083_4880),
-        crate::platform::rel(0x8082_22E8), // dCourseSelectManager_c::StateID_InterruptSaveButtonSelect
+        crate::platform::rel(STR_DCOURSESELECTMANAGER_C_STATEID_INTERRUPTSAVEBUTTONSELECT), // dCourseSelectManager_c::StateID_InterruptSaveButtonSelect
         crate::platform::rel(0x8082_2710),
         crate::platform::rel(0x8082_1FB0),
         crate::platform::rel(0x807C_57F0),
@@ -1757,7 +1870,7 @@ pub unsafe fn fn_807c3d70() {
     );
     register_state_desc(
         crate::platform::rel(0x8083_48C0),
-        crate::platform::rel(0x8082_2324), // dCourseSelectManager_c::StateID_InterruptSaveWindowClose
+        crate::platform::rel(STR_DCOURSESELECTMANAGER_C_STATEID_INTERRUPTSAVEWINDOWCLOSE), // dCourseSelectManager_c::StateID_InterruptSaveWindowClose
         crate::platform::rel(0x8082_2710),
         crate::platform::rel(0x8082_1FB0),
         crate::platform::rel(0x807C_57F0),
@@ -1765,7 +1878,7 @@ pub unsafe fn fn_807c3d70() {
     );
     register_state_desc(
         crate::platform::rel(0x8083_4900),
-        crate::platform::rel(0x8082_2360), // dCourseSelectManager_c::StateID_InterruptNowSave
+        crate::platform::rel(STR_DCOURSESELECTMANAGER_C_STATEID_INTERRUPTNOWSAVE), // dCourseSelectManager_c::StateID_InterruptNowSave
         crate::platform::rel(0x8082_2710),
         crate::platform::rel(0x8082_1FB0),
         crate::platform::rel(0x807C_57F0),
@@ -1773,7 +1886,7 @@ pub unsafe fn fn_807c3d70() {
     );
     register_state_desc(
         crate::platform::rel(0x8083_4940),
-        crate::platform::rel(0x8082_2394), // dCourseSelectManager_c::StateID_InterruptSaveEndWindowOnStage
+        crate::platform::rel(STR_DCOURSESELECTMANAGER_C_STATEID_INTERRUPTSAVEENDWINDOWONSTAGE), // dCourseSelectManager_c::StateID_InterruptSaveEndWindowOnStage
         crate::platform::rel(0x8082_2710),
         crate::platform::rel(0x8082_1FB0),
         crate::platform::rel(0x807C_57F0),
@@ -1781,7 +1894,7 @@ pub unsafe fn fn_807c3d70() {
     );
     register_state_desc(
         crate::platform::rel(0x8083_4980),
-        crate::platform::rel(0x8082_23D4), // dCourseSelectManager_c::StateID_InterruptSaveEndAnimeWait
+        crate::platform::rel(STR_DCOURSESELECTMANAGER_C_STATEID_INTERRUPTSAVEENDANIMEWAIT), // dCourseSelectManager_c::StateID_InterruptSaveEndAnimeWait
         crate::platform::rel(0x8082_2710),
         crate::platform::rel(0x8082_1FB0),
         crate::platform::rel(0x807C_57F0),
@@ -1789,7 +1902,7 @@ pub unsafe fn fn_807c3d70() {
     );
     register_state_desc(
         crate::platform::rel(0x8083_49C0),
-        crate::platform::rel(0x8082_2410), // dCourseSelectManager_c::StateID_WorldSelect
+        crate::platform::rel(STR_DCOURSESELECTMANAGER_C_STATEID_WORLDSELECT), // dCourseSelectManager_c::StateID_WorldSelect
         crate::platform::rel(0x8082_2710),
         crate::platform::rel(0x8082_1FB0),
         crate::platform::rel(0x807C_57F0),
@@ -1797,7 +1910,7 @@ pub unsafe fn fn_807c3d70() {
     );
     register_state_desc(
         crate::platform::rel(0x8083_4A00),
-        crate::platform::rel(0x8082_2440), // dCourseSelectManager_c::StateID_EasyPairingWait
+        crate::platform::rel(STR_DCOURSESELECTMANAGER_C_STATEID_EASYPAIRINGWAIT), // dCourseSelectManager_c::StateID_EasyPairingWait
         crate::platform::rel(0x8082_2710),
         crate::platform::rel(0x8082_1FB0),
         crate::platform::rel(0x807C_57F0),
@@ -1805,7 +1918,7 @@ pub unsafe fn fn_807c3d70() {
     );
     register_state_desc(
         crate::platform::rel(0x8083_4A40),
-        crate::platform::rel(0x8082_2470), // dCourseSelectManager_c::StateID_SaveError
+        crate::platform::rel(STR_DCOURSESELECTMANAGER_C_STATEID_SAVEERROR), // dCourseSelectManager_c::StateID_SaveError
         crate::platform::rel(0x8082_2710),
         crate::platform::rel(0x8082_1FB0),
         crate::platform::rel(0x807C_57F0),
@@ -1813,7 +1926,7 @@ pub unsafe fn fn_807c3d70() {
     );
     register_state_desc(
         crate::platform::rel(0x8083_4A80),
-        crate::platform::rel(0x8082_249C), // dCourseSelectManager_c::StateID_TitleConfirmationWindowOpen
+        crate::platform::rel(STR_DCOURSESELECTMANAGER_C_STATEID_TITLECONFIRMATIONWINDOWOPEN), // dCourseSelectManager_c::StateID_TitleConfirmationWindowOpen
         crate::platform::rel(0x8082_2710),
         crate::platform::rel(0x8082_1FB0),
         crate::platform::rel(0x807C_57F0),
@@ -1821,7 +1934,7 @@ pub unsafe fn fn_807c3d70() {
     );
     register_state_desc(
         crate::platform::rel(0x8083_4AC0),
-        crate::platform::rel(0x8082_24D8), // dCourseSelectManager_c::StateID_TitleConfirmationButtonSelect
+        crate::platform::rel(STR_DCOURSESELECTMANAGER_C_STATEID_TITLECONFIRMATIONBUTTONSELECT), // dCourseSelectManager_c::StateID_TitleConfirmationButtonSelect
         crate::platform::rel(0x8082_2710),
         crate::platform::rel(0x8082_1FB0),
         crate::platform::rel(0x807C_57F0),
@@ -1829,7 +1942,7 @@ pub unsafe fn fn_807c3d70() {
     );
     register_state_desc(
         crate::platform::rel(0x8083_4B00),
-        crate::platform::rel(0x8082_2518), // dCourseSelectManager_c::StateID_TitleConfirmationHitAnimeEndWait
+        crate::platform::rel(STR_DCOURSESELECTMANAGER_C_STATEID_TITLECONFIRMATIONHITANIMEENDWAIT), // dCourseSelectManager_c::StateID_TitleConfirmationHitAnimeEndWait
         crate::platform::rel(0x8082_2710),
         crate::platform::rel(0x8082_1FB0),
         crate::platform::rel(0x807C_57F0),
@@ -1837,7 +1950,7 @@ pub unsafe fn fn_807c3d70() {
     );
     register_state_desc(
         crate::platform::rel(0x8083_4B40),
-        crate::platform::rel(0x8082_255C), // dCourseSelectManager_c::StateID_TitleSceneChangeWait
+        crate::platform::rel(STR_DCOURSESELECTMANAGER_C_STATEID_TITLESCENECHANGEWAIT), // dCourseSelectManager_c::StateID_TitleSceneChangeWait
         crate::platform::rel(0x8082_2710),
         crate::platform::rel(0x8082_1FB0),
         crate::platform::rel(0x807C_57F0),
@@ -1845,7 +1958,7 @@ pub unsafe fn fn_807c3d70() {
     );
     register_state_desc(
         crate::platform::rel(0x8083_4B80),
-        crate::platform::rel(0x8082_2594), // dCourseSelectManager_c::StateID_MsgOpenAnimeEndWait
+        crate::platform::rel(STR_DCOURSESELECTMANAGER_C_STATEID_MSGOPENANIMEENDWAIT), // dCourseSelectManager_c::StateID_MsgOpenAnimeEndWait
         crate::platform::rel(0x8082_2710),
         crate::platform::rel(0x8082_1FB0),
         crate::platform::rel(0x807C_57F0),
@@ -1853,7 +1966,7 @@ pub unsafe fn fn_807c3d70() {
     );
     register_state_desc(
         crate::platform::rel(0x8083_4BC0),
-        crate::platform::rel(0x8082_25C8), // dCourseSelectManager_c::StateID_MsgDispEndWait
+        crate::platform::rel(STR_DCOURSESELECTMANAGER_C_STATEID_MSGDISPENDWAIT), // dCourseSelectManager_c::StateID_MsgDispEndWait
         crate::platform::rel(0x8082_2710),
         crate::platform::rel(0x8082_1FB0),
         crate::platform::rel(0x807C_57F0),
@@ -1861,7 +1974,7 @@ pub unsafe fn fn_807c3d70() {
     );
     register_state_desc(
         crate::platform::rel(0x8083_4C00),
-        crate::platform::rel(0x8082_25F8), // dCourseSelectManager_c::StateID_MsgExitAnimeEndWait
+        crate::platform::rel(STR_DCOURSESELECTMANAGER_C_STATEID_MSGEXITANIMEENDWAIT), // dCourseSelectManager_c::StateID_MsgExitAnimeEndWait
         crate::platform::rel(0x8082_2710),
         crate::platform::rel(0x8082_1FB0),
         crate::platform::rel(0x807C_57F0),
@@ -1869,7 +1982,7 @@ pub unsafe fn fn_807c3d70() {
     );
     register_state_desc(
         crate::platform::rel(0x8083_4C40),
-        crate::platform::rel(0x8082_262C), // dCourseSelectManager_c::StateID_YesNoWindowOpenAnimeEndWait
+        crate::platform::rel(STR_DCOURSESELECTMANAGER_C_STATEID_YESNOWINDOWOPENANIMEENDWAIT), // dCourseSelectManager_c::StateID_YesNoWindowOpenAnimeEndWait
         crate::platform::rel(0x8082_2710),
         crate::platform::rel(0x8082_1FB0),
         crate::platform::rel(0x807C_57F0),
@@ -1877,7 +1990,7 @@ pub unsafe fn fn_807c3d70() {
     );
     register_state_desc(
         crate::platform::rel(0x8083_4C80),
-        crate::platform::rel(0x8082_2668), // dCourseSelectManager_c::StateID_YesNoWindowDispEndWait
+        crate::platform::rel(STR_DCOURSESELECTMANAGER_C_STATEID_YESNOWINDOWDISPENDWAIT), // dCourseSelectManager_c::StateID_YesNoWindowDispEndWait
         crate::platform::rel(0x8082_2710),
         crate::platform::rel(0x8082_1FB0),
         crate::platform::rel(0x807C_57F0),
@@ -1885,7 +1998,7 @@ pub unsafe fn fn_807c3d70() {
     );
     register_state_desc(
         crate::platform::rel(0x8083_4CC0),
-        crate::platform::rel(0x8082_26A0), // dCourseSelectManager_c::StateID_YesNoWindowExitAnimeEndWait
+        crate::platform::rel(STR_DCOURSESELECTMANAGER_C_STATEID_YESNOWINDOWEXITANIMEENDWAIT), // dCourseSelectManager_c::StateID_YesNoWindowExitAnimeEndWait
         crate::platform::rel(0x8082_2710),
         crate::platform::rel(0x8082_1FB0),
         crate::platform::rel(0x807C_57F0),
@@ -1893,7 +2006,7 @@ pub unsafe fn fn_807c3d70() {
     );
     register_state_desc(
         crate::platform::rel(0x8083_4D00),
-        crate::platform::rel(0x8082_26DC), // dCourseSelectManager_c::StateID_LetterWindowWait
+        crate::platform::rel(STR_DCOURSESELECTMANAGER_C_STATEID_LETTERWINDOWWAIT), // dCourseSelectManager_c::StateID_LetterWindowWait
         crate::platform::rel(0x8082_2710),
         crate::platform::rel(0x8082_1FB0),
         crate::platform::rel(0x807C_57F0),
@@ -1929,7 +2042,7 @@ pub unsafe fn fn_807c3d70() {
 /// high - both calls, the null check and the sign test are explicit.
 pub unsafe fn fn_807c57f0(object: usize, teardown: i32) -> usize {
     if object != 0 {
-        abi_call2!(0x8015_F800, object, 0);
+        abi_call2!(S_STATE_ID_DT, object, 0);
         if teardown > 0 {
             abi_call1!(0x802B_9280, object);
         }
