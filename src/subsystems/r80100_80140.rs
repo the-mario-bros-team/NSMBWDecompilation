@@ -765,7 +765,7 @@ pub unsafe fn fn_80108b30(this: u32) {
 /// # Confidence
 /// high - the null guard, both addic tests, both stores and all three calls are
 /// literal; the two repeated `beq` tests on the same address are dead.
-pub unsafe fn fn_8010b160(this: u32, deleting: i32) -> u32 {
+pub unsafe fn d_goal_manager_dt(this: u32, deleting: i32) -> u32 {
     if this != 0 {
         platform::write_u32(0x8042_A2C4, 0);
         platform::call2(0x8015_F9F0, this.wrapping_add(0x8C), 0);
@@ -865,7 +865,7 @@ pub unsafe fn fn_8010d290(this: u32, deleting: i32) -> u32 {
 /// high - the offsets, the `-1` second argument and the call order are literal;
 /// the five helpers are named as sub-object destructors from their `(ptr,-1)`
 /// shape.
-pub unsafe fn fn_8010d3e0(this: u32, deleting: i32) -> u32 {
+pub unsafe fn d_warning_manager_dt(this: u32, deleting: i32) -> u32 {
     if this != 0 {
         platform::write_u32(0x8042_A2D8, 0);
         platform::call2(0x8015_F9F0, this.wrapping_add(0xB24), 0);
@@ -908,7 +908,7 @@ pub unsafe fn fn_8010d3e0(this: u32, deleting: i32) -> u32 {
 /// # Confidence
 /// medium - every check, offset and store is literal; the state block's
 /// meaning is inferred from its role as initial values.
-pub unsafe fn fn_8010d4a0(this: u32) -> u32 {
+pub unsafe fn d_warning_manager_create(this: u32) -> u32 {
     let d_warning_manager = DWarningManager::at(this as usize);
     if platform::call1(0x8001_9C10, this.wrapping_add(0x74)) == 0 {
         return 0;
@@ -978,7 +978,7 @@ pub unsafe fn fn_8010d4a0(this: u32) -> u32 {
 /// # Confidence
 /// high - the three byte selectors, their call targets and the virtual slot are
 /// literal.
-pub unsafe fn fn_8010d5e0(this: u32) -> u32 {
+pub unsafe fn d_warning_manager_execute(this: u32) -> u32 {
     let d_warning_manager = DWarningManager::at(this as usize);
     if d_warning_manager.unk_b8f() != 0 {
         platform::call1(0x8010_DB90, this);
@@ -1236,7 +1236,7 @@ pub unsafe fn fn_80108ae0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_8010b250() {}
+pub unsafe fn goal_manager_initialize_state_start_wait() {}
 
 // ===========================================================================
 // Lane P32 (leaf slice `l09`) - 27 four-byte leaves in
@@ -1271,7 +1271,7 @@ pub unsafe fn fn_8010b250() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring word is a terminator or zero.
-pub unsafe fn fn_80113cb0() {}
+pub unsafe fn da_en_hatena_balloon_finalize_state_fly() {}
 
 // ---------------------------------------------------------------------------
 // 0x80113E30 - empty leaf (pointer table)
@@ -1296,7 +1296,7 @@ pub unsafe fn fn_80113cb0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring word is a terminator or zero.
-pub unsafe fn fn_80113e30() {}
+pub unsafe fn da_en_hatena_balloon_finalize_state_escape() {}
 
 // ---------------------------------------------------------------------------
 // 0x80113F80 - empty leaf (pointer table)
@@ -1321,7 +1321,7 @@ pub unsafe fn fn_80113e30() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring word is a terminator or zero.
-pub unsafe fn fn_80113f80() {}
+pub unsafe fn da_en_hatena_balloon_initialize_state_hip_attack() {}
 
 // ---------------------------------------------------------------------------
 // 0x80113F90 - empty leaf (pointer table)
@@ -1346,7 +1346,7 @@ pub unsafe fn fn_80113f80() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring word is a terminator or zero.
-pub unsafe fn fn_80113f90() {}
+pub unsafe fn da_en_hatena_balloon_finalize_state_hip_attack() {}
 
 // ---------------------------------------------------------------------------
 // 0x80115240 - empty leaf (pointer table)
@@ -1371,7 +1371,7 @@ pub unsafe fn fn_80113f90() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring word is a terminator or zero.
-pub unsafe fn fn_80115240() {}
+pub unsafe fn da_enemy_ice_finalize_state_freeze() {}
 
 // ---------------------------------------------------------------------------
 // 0x801152E0 - empty leaf (pointer table)
@@ -1396,7 +1396,7 @@ pub unsafe fn fn_80115240() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring word is a terminator or zero.
-pub unsafe fn fn_801152e0() {}
+pub unsafe fn da_enemy_ice_finalize_state_revival() {}
 
 // ---------------------------------------------------------------------------
 // 0x80115350 - empty leaf (pointer table)
@@ -1421,7 +1421,7 @@ pub unsafe fn fn_801152e0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring word is a terminator or zero.
-pub unsafe fn fn_80115350() {}
+pub unsafe fn da_enemy_ice_finalize_state_melt() {}
 
 // ---------------------------------------------------------------------------
 // 0x80115420 - empty leaf (pointer table)
@@ -1446,7 +1446,7 @@ pub unsafe fn fn_80115350() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring word is a terminator or zero.
-pub unsafe fn fn_80115420() {}
+pub unsafe fn da_enemy_ice_finalize_state_break() {}
 
 // ---------------------------------------------------------------------------
 // 0x8011FBE0 - empty leaf (pointer table)
@@ -1471,7 +1471,7 @@ pub unsafe fn fn_80115420() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring word is a terminator or zero.
-pub unsafe fn fn_8011fbe0() {}
+pub unsafe fn da_ice_initialize_state_cover() {}
 
 // ---------------------------------------------------------------------------
 // 0x8011FBF0 - empty leaf (pointer table)
@@ -1496,7 +1496,7 @@ pub unsafe fn fn_8011fbe0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring word is a terminator or zero.
-pub unsafe fn fn_8011fbf0() {}
+pub unsafe fn da_ice_finalize_state_cover() {}
 
 // ---------------------------------------------------------------------------
 // 0x8011FCE0 - empty leaf (pointer table)
@@ -1521,7 +1521,7 @@ pub unsafe fn fn_8011fbf0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring word is a terminator or zero.
-pub unsafe fn fn_8011fce0() {}
+pub unsafe fn da_ice_finalize_state_sink() {}
 
 // ---------------------------------------------------------------------------
 // 0x8011FEC0 - empty leaf (pointer table)
@@ -1546,7 +1546,7 @@ pub unsafe fn fn_8011fce0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring word is a terminator or zero.
-pub unsafe fn fn_8011fec0() {}
+pub unsafe fn da_ice_finalize_state_float() {}
 
 // ---------------------------------------------------------------------------
 // 0x801200B0 - empty leaf (pointer table)
@@ -1571,7 +1571,7 @@ pub unsafe fn fn_8011fec0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring word is a terminator or zero.
-pub unsafe fn fn_801200b0() {}
+pub unsafe fn da_ice_finalize_state_small_float() {}
 
 // ---------------------------------------------------------------------------
 // 0x80120510 - empty leaf (pointer table)
@@ -1596,7 +1596,7 @@ pub unsafe fn fn_801200b0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring word is a terminator or zero.
-pub unsafe fn fn_80120510() {}
+pub unsafe fn da_ice_finalize_state_push_sink() {}
 
 // ---------------------------------------------------------------------------
 // 0x80120770 - empty leaf (pointer table)
@@ -1621,7 +1621,7 @@ pub unsafe fn fn_80120510() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring word is a terminator or zero.
-pub unsafe fn fn_80120770() {}
+pub unsafe fn da_ice_finalize_state_toge_float() {}
 
 // ---------------------------------------------------------------------------
 // 0x80120940 - empty leaf (pointer table)
@@ -1646,7 +1646,7 @@ pub unsafe fn fn_80120770() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring word is a terminator or zero.
-pub unsafe fn fn_80120940() {}
+pub unsafe fn da_ice_finalize_state_shake_float() {}
 
 // ---------------------------------------------------------------------------
 // 0x80121270 - empty leaf (pointer table)
@@ -1671,7 +1671,7 @@ pub unsafe fn fn_80120940() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring word is a terminator or zero.
-pub unsafe fn fn_80121270() {}
+pub unsafe fn da_ice_finalize_state_yogan_dive() {}
 
 // ---------------------------------------------------------------------------
 // 0x80121D90 - empty leaf (pointer table)
@@ -1696,7 +1696,7 @@ pub unsafe fn fn_80121270() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring word is a terminator or zero.
-pub unsafe fn fn_80121d90() {}
+pub unsafe fn da_ice_finalize_state_melt_normal() {}
 
 // ---------------------------------------------------------------------------
 // 0x801240F0 - empty leaf (pointer table)
@@ -1721,7 +1721,7 @@ pub unsafe fn fn_80121d90() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring word is a terminator or zero.
-pub unsafe fn fn_801240f0() {}
+pub unsafe fn da_ice_ball_finalize_state_fire_move() {}
 
 // ---------------------------------------------------------------------------
 // 0x80124330 - empty leaf (pointer table)
@@ -1746,7 +1746,7 @@ pub unsafe fn fn_801240f0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring word is a terminator or zero.
-pub unsafe fn fn_80124330() {}
+pub unsafe fn da_ice_ball_finalize_state_move() {}
 
 // ---------------------------------------------------------------------------
 // 0x801244B0 - empty leaf (pointer table)
@@ -1771,7 +1771,7 @@ pub unsafe fn fn_80124330() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring word is a terminator or zero.
-pub unsafe fn fn_801244b0() {}
+pub unsafe fn da_ice_ball_initialize_state_eat_in() {}
 
 // ---------------------------------------------------------------------------
 // 0x801244C0 - empty leaf (pointer table)
@@ -1796,7 +1796,7 @@ pub unsafe fn fn_801244b0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring word is a terminator or zero.
-pub unsafe fn fn_801244c0() {}
+pub unsafe fn da_ice_ball_finalize_state_eat_in() {}
 
 // ---------------------------------------------------------------------------
 // 0x80124530 - empty leaf (pointer table)
@@ -1821,7 +1821,7 @@ pub unsafe fn fn_801244c0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring word is a terminator or zero.
-pub unsafe fn fn_80124530() {}
+pub unsafe fn da_ice_ball_initialize_state_eat_now() {}
 
 // ---------------------------------------------------------------------------
 // 0x80124540 - empty leaf (pointer table)
@@ -1846,7 +1846,7 @@ pub unsafe fn fn_80124530() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring word is a terminator or zero.
-pub unsafe fn fn_80124540() {}
+pub unsafe fn da_ice_ball_finalize_state_eat_now() {}
 
 // ---------------------------------------------------------------------------
 // 0x80124550 - empty leaf (pointer table)
@@ -1871,7 +1871,7 @@ pub unsafe fn fn_80124540() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring word is a terminator or zero.
-pub unsafe fn fn_80124550() {}
+pub unsafe fn da_ice_ball_execute_state_eat_now() {}
 
 // ---------------------------------------------------------------------------
 // 0x801245A0 - empty leaf (pointer table)
@@ -1896,7 +1896,7 @@ pub unsafe fn fn_80124550() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring word is a terminator or zero.
-pub unsafe fn fn_801245a0() {}
+pub unsafe fn da_ice_ball_finalize_state_kill() {}
 
 // ---------------------------------------------------------------------------
 // 0x801245B0 - empty leaf (pointer table)
@@ -1921,7 +1921,7 @@ pub unsafe fn fn_801245a0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring word is a terminator or zero.
-pub unsafe fn fn_801245b0() {}
+pub unsafe fn da_ice_ball_execute_state_kill() {}
 
 // ===========================================================================
 // Lane P31 (leaf slice `l08`) - 28 four-byte leaves in
@@ -1959,7 +1959,7 @@ pub unsafe fn fn_801245b0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_8010b350() {}
+pub unsafe fn goal_manager_finalize_state_ki_me_pose_start_wait() {}
 
 // ---------------------------------------------------------------------------
 // 0x8010B360 - empty leaf (pointer table)
@@ -1985,7 +1985,7 @@ pub unsafe fn fn_8010b350() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_8010b360() {}
+pub unsafe fn goal_manager_initialize_state_ki_me_pose() {}
 
 // ---------------------------------------------------------------------------
 // 0x8010B400 - empty leaf (pointer table)
@@ -2011,7 +2011,7 @@ pub unsafe fn fn_8010b360() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_8010b400() {}
+pub unsafe fn goal_manager_finalize_state_ki_me_pose() {}
 
 // ---------------------------------------------------------------------------
 // 0x8010B410 - empty leaf (pointer table)
@@ -2037,7 +2037,7 @@ pub unsafe fn fn_8010b400() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_8010b410() {}
+pub unsafe fn goal_manager_initialize_state_message_on_stage() {}
 
 // ---------------------------------------------------------------------------
 // 0x8010B4C0 - empty leaf (pointer table)
@@ -2063,7 +2063,7 @@ pub unsafe fn fn_8010b410() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_8010b4c0() {}
+pub unsafe fn goal_manager_finalize_state_message_on_stage() {}
 
 // ---------------------------------------------------------------------------
 // 0x8010B4D0 - empty leaf (pointer table)
@@ -2089,7 +2089,7 @@ pub unsafe fn fn_8010b4c0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_8010b4d0() {}
+pub unsafe fn goal_manager_initialize_state_score_calc() {}
 
 // ---------------------------------------------------------------------------
 // 0x8010B550 - empty leaf (pointer table)
@@ -2116,7 +2116,7 @@ pub unsafe fn fn_8010b4d0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_8010b550() {}
+pub unsafe fn goal_manager_finalize_state_message_disp() {}
 
 // ---------------------------------------------------------------------------
 // 0x8010B5E0 - empty leaf (pointer table)
@@ -2142,7 +2142,7 @@ pub unsafe fn fn_8010b550() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_8010b5e0() {}
+pub unsafe fn goal_manager_finalize_state_message_exit() {}
 
 // ---------------------------------------------------------------------------
 // 0x8010B6A0 - empty leaf (pointer table)
@@ -2168,7 +2168,7 @@ pub unsafe fn fn_8010b5e0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_8010b6a0() {}
+pub unsafe fn goal_manager_execute_state_clear_wait() {}
 
 // ---------------------------------------------------------------------------
 // 0x8010B6B0 - empty leaf (pointer table)
@@ -2194,7 +2194,7 @@ pub unsafe fn fn_8010b6a0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_8010b6b0() {}
+pub unsafe fn goal_manager_finalize_state_clear_wait() {}
 
 // ---------------------------------------------------------------------------
 // 0x8010DE20 - empty leaf (pointer table)
@@ -2220,7 +2220,7 @@ pub unsafe fn fn_8010b6b0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_8010de20() {}
+pub unsafe fn warning_manager_initialize_state_warning_check() {}
 
 // ---------------------------------------------------------------------------
 // 0x8010DFC0 - empty leaf (pointer table)
@@ -2247,7 +2247,7 @@ pub unsafe fn fn_8010de20() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_8010dfc0() {}
+pub unsafe fn warning_manager_finalize_state_warning_check() {}
 
 // ---------------------------------------------------------------------------
 // 0x8010DFD0 - empty leaf (pointer table)
@@ -2273,7 +2273,7 @@ pub unsafe fn fn_8010dfc0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_8010dfd0() {}
+pub unsafe fn warning_manager_initialize_state_warning_caution() {}
 
 // ---------------------------------------------------------------------------
 // 0x8010E080 - empty leaf (pointer table)
@@ -2299,7 +2299,7 @@ pub unsafe fn fn_8010dfd0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_8010e080() {}
+pub unsafe fn warning_manager_finalize_state_warning_caution() {}
 
 // ---------------------------------------------------------------------------
 // 0x8010E090 - empty leaf (pointer table)
@@ -2325,7 +2325,7 @@ pub unsafe fn fn_8010e080() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_8010e090() {}
+pub unsafe fn warning_manager_initialize_state_warning_nunchuk() {}
 
 // ---------------------------------------------------------------------------
 // 0x8010E110 - empty leaf (pointer table)
@@ -2352,7 +2352,7 @@ pub unsafe fn fn_8010e090() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_8010e110() {}
+pub unsafe fn warning_manager_finalize_state_warning_nunchuk() {}
 
 // ---------------------------------------------------------------------------
 // 0x8010E120 - empty leaf (pointer table)
@@ -2378,7 +2378,7 @@ pub unsafe fn fn_8010e110() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_8010e120() {}
+pub unsafe fn warning_manager_initialize_state_warning_yo_ko() {}
 
 // ---------------------------------------------------------------------------
 // 0x8010E1A0 - empty leaf (pointer table)
@@ -2405,7 +2405,7 @@ pub unsafe fn fn_8010e120() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_8010e1a0() {}
+pub unsafe fn warning_manager_finalize_state_warning_yo_ko() {}
 
 // ---------------------------------------------------------------------------
 // 0x8010E1B0 - empty leaf (pointer table)
@@ -2431,7 +2431,7 @@ pub unsafe fn fn_8010e1a0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_8010e1b0() {}
+pub unsafe fn warning_manager_initialize_state_warning_exit_anime_end_wait() {}
 
 // ---------------------------------------------------------------------------
 // 0x8010E260 - empty leaf (pointer table)
@@ -2458,7 +2458,7 @@ pub unsafe fn fn_8010e1b0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_8010e260() {}
+pub unsafe fn warning_manager_finalize_state_warning_exit_anime_end_wait() {}
 
 // ---------------------------------------------------------------------------
 // 0x8010E270 - empty leaf (pointer table)
@@ -2484,7 +2484,7 @@ pub unsafe fn fn_8010e260() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_8010e270() {}
+pub unsafe fn warning_manager_initialize_state_warning_battery() {}
 
 // ---------------------------------------------------------------------------
 // 0x8010E2F0 - empty leaf (pointer table)
@@ -2510,7 +2510,7 @@ pub unsafe fn fn_8010e270() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_8010e2f0() {}
+pub unsafe fn warning_manager_finalize_state_warning_battery() {}
 
 // ---------------------------------------------------------------------------
 // 0x8010E300 - empty leaf (pointer table)
@@ -2536,7 +2536,7 @@ pub unsafe fn fn_8010e2f0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_8010e300() {}
+pub unsafe fn warning_manager_initialize_state_warning_error() {}
 
 // ---------------------------------------------------------------------------
 // 0x8010E3E0 - empty leaf (pointer table)
@@ -2562,7 +2562,7 @@ pub unsafe fn fn_8010e300() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_8010e3e0() {}
+pub unsafe fn warning_manager_finalize_state_warning_error() {}
 
 // ---------------------------------------------------------------------------
 // 0x8010E3F0 - empty leaf (pointer table)
@@ -2588,7 +2588,7 @@ pub unsafe fn fn_8010e3e0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_8010e3f0() {}
+pub unsafe fn warning_manager_initialize_state_warning_save_error() {}
 
 // ---------------------------------------------------------------------------
 // 0x8010E480 - empty leaf (pointer table)
@@ -2614,7 +2614,7 @@ pub unsafe fn fn_8010e3f0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_8010e480() {}
+pub unsafe fn warning_manager_finalize_state_warning_save_error() {}
 
 // ---------------------------------------------------------------------------
 // 0x80113940 - empty leaf (pointer table)
@@ -2640,7 +2640,7 @@ pub unsafe fn fn_8010e480() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_80113940() {}
+pub unsafe fn da_en_hatena_balloon_finalize_state_disp_fly_wait() {}
 
 // ---------------------------------------------------------------------------
 // 0x80113AD0 - empty leaf (pointer table)
@@ -2666,7 +2666,7 @@ pub unsafe fn fn_80113940() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_80113ad0() {}
+pub unsafe fn da_en_hatena_balloon_finalize_state_disp_fly_move() {}
 
 // ===========================================================================
 // Lane P64 - remaining data-referenced standard-prologue starts
@@ -2699,7 +2699,7 @@ pub unsafe fn fn_80113ad0() {}
 /// # Confidence
 /// medium - the state compare, all five offsets and both calls are literal;
 /// the callees are unnamed reset routines chosen by their member offsets.
-pub unsafe fn fn_8010d670(this: u32) -> u32 {
+pub unsafe fn d_warning_manager_draw(this: u32) -> u32 {
     let d_warning_manager = DWarningManager::at(this as usize);
     if d_warning_manager.unk_b68() != 5 {
         platform::call1(0x8001_9DE0, this + 0x74);
@@ -8448,7 +8448,7 @@ pub unsafe fn fn_80108a00(this: u32) {
 ///
 /// # Confidence
 /// high - both words literal.
-pub unsafe fn fn_8010b240() -> u32 {
+pub unsafe fn d_goal_manager_do_delete() -> u32 {
     1
 }
 
@@ -8466,7 +8466,7 @@ pub unsafe fn fn_8010b240() -> u32 {
 ///
 /// # Confidence
 /// high - gate mask, both constants and both terminators literal.
-pub unsafe fn fn_8010b260(this: usize) {
+pub unsafe fn goal_manager_execute_state_start_wait(this: usize) {
     let flags = read_u32(read_u32(crate::engine::globals::SDA_BASE - 0x59EC) as usize + 0x10);
     if flags & 0x8 == 0 {
         return;
@@ -8488,7 +8488,7 @@ pub unsafe fn fn_8010b260(this: usize) {
 ///
 /// # Confidence
 /// high - the body is one word and the neighbours are a terminator and zeros.
-pub unsafe fn fn_8010b2a0() {}
+pub unsafe fn goal_manager_finalize_state_start_wait() {}
 
 /// Virtual tail call.
 ///
@@ -8502,7 +8502,7 @@ pub unsafe fn fn_8010b2a0() {}
 ///
 /// # Confidence
 /// high - both constants and the slot offset literal.
-pub unsafe fn fn_8010b4e0(this: usize) {
+pub unsafe fn goal_manager_execute_state_score_calc(this: usize) {
     let object = this + 0x74;
     let slot = read_u32(read_u32(object) as usize + 0x18) as usize;
     call2(slot, object as u32, 0x8037_4E10);
@@ -8521,7 +8521,7 @@ pub unsafe fn fn_8010b4e0(this: usize) {
 ///
 /// # Confidence
 /// high - both words literal.
-pub unsafe fn fn_8010b500() {
+pub unsafe fn goal_manager_finalize_state_score_calc() {
     call1(0x800C_EB80, read_u32(crate::engine::globals::SDA_BASE - 0x56D0));
 }
 
@@ -8536,7 +8536,7 @@ pub unsafe fn fn_8010b500() {
 ///
 /// # Confidence
 /// high - all three words literal.
-pub unsafe fn fn_8010b510(this: usize) {
+pub unsafe fn goal_manager_initialize_state_message_disp(this: usize) {
     let obj8010b510 = Obj8010b510::at(this);
     obj8010b510.set_unk_b4(0);
 }
@@ -8554,7 +8554,7 @@ pub unsafe fn fn_8010b510(this: usize) {
 ///
 /// # Confidence
 /// high - counter, limit and tail target literal.
-pub unsafe fn fn_8010b520(this: usize) {
+pub unsafe fn goal_manager_execute_state_message_disp(this: usize) {
     let obj8010b510 = Obj8010b510::at(this);
     let count = obj8010b510.unk_b4().wrapping_add(1);
     obj8010b510.set_unk_b4(count);
@@ -8578,7 +8578,7 @@ pub unsafe fn fn_8010b520(this: usize) {
 ///
 /// # Confidence
 /// high - all four words literal.
-pub unsafe fn fn_8010b560(this: usize) {
+pub unsafe fn goal_manager_initialize_state_message_exit(this: usize) {
     let obj8010b560 = Obj8010b560::at(this);
     let object = obj8010b560.unk_b0() as usize;
     let object_view = Obj8010b560Object::at(object);
@@ -8727,7 +8727,7 @@ pub unsafe fn fn_8010e720(this: usize) {
 ///
 /// # Confidence
 /// high - gate, constant and tail target literal.
-pub unsafe fn fn_80113ab0(this: usize) {
+pub unsafe fn da_en_hatena_balloon_initialize_state_disp_fly_move(this: usize) {
     let obj80113ab0 = Obj80113ab0::at(this);
     if obj80113ab0.unk_7ec() != 0 {
         return;
@@ -8747,7 +8747,7 @@ pub unsafe fn fn_80113ab0(this: usize) {
 ///
 /// # Confidence
 /// high - constants and offsets literal; the negated word is `-0.0`-style state.
-pub unsafe fn fn_80113c80(this: usize) {
+pub unsafe fn da_en_hatena_balloon_initialize_state_fly(this: usize) {
     let obj80113c80 = Obj80113c80::at(this);
     obj80113c80.set_unk_500(0);
     obj80113c80.set_unk_502(50);
@@ -8768,7 +8768,7 @@ pub unsafe fn fn_80113c80(this: usize) {
 ///
 /// # Confidence
 /// high - all five words literal.
-pub unsafe fn fn_80114000(this: usize) {
+pub unsafe fn da_en_hatena_balloon_initialize_state_search_space(this: usize) {
     let obj80114000 = Obj80114000::at(this);
     obj80114000.set_unk_7e0(30);
     obj80114000.set_unk_804(0);
@@ -8787,7 +8787,7 @@ pub unsafe fn fn_80114000(this: usize) {
 ///
 /// # Confidence
 /// high - offsets and the r2 constant literal.
-pub unsafe fn fn_80114020(this: usize) {
+pub unsafe fn da_en_hatena_balloon_finalize_state_search_space(this: usize) {
     let obj80114020 = Obj80114020::at(this);
     let x = obj80114020.unk_890();
     let y = obj80114020.unk_894();
@@ -8809,7 +8809,7 @@ pub unsafe fn fn_80114020(this: usize) {
 ///
 /// # Confidence
 /// high - one word literal.
-pub unsafe fn fn_80115230() {
+pub unsafe fn da_enemy_ice_initialize_state_freeze() {
     call0(0x8011_51E0);
 }
 
@@ -8824,7 +8824,7 @@ pub unsafe fn fn_80115230() {
 ///
 /// # Confidence
 /// high - one word literal.
-pub unsafe fn fn_801152f0(this: u32) {
+pub unsafe fn da_enemy_ice_execute_state_revival(this: u32) {
     call1(0x8016_2510, this);
 }
 
@@ -8839,7 +8839,7 @@ pub unsafe fn fn_801152f0(this: u32) {
 ///
 /// # Confidence
 /// high - one word literal.
-pub unsafe fn fn_80115430(this: u32) {
+pub unsafe fn da_enemy_ice_execute_state_break(this: u32) {
     call1(0x8016_2510, this);
 }
 
@@ -8854,7 +8854,7 @@ pub unsafe fn fn_80115430(this: u32) {
 ///
 /// # Confidence
 /// high - both words literal.
-pub unsafe fn fn_8011f5a0(this: usize) {
+pub unsafe fn da_ice_initialize_state_freeze(this: usize) {
     call1(0x8008_C330, (this + 0x148) as u32);
 }
 
@@ -8870,7 +8870,7 @@ pub unsafe fn fn_8011f5a0(this: usize) {
 ///
 /// # Confidence
 /// high - all offsets and the target literal.
-pub unsafe fn fn_8011f5b0(this: usize) {
+pub unsafe fn da_ice_finalize_state_freeze(this: usize) {
     let da_ice = DaIce::at(this);
     da_ice.set_unk_59c(f32::from_bits(da_ice.unk_590() as u32));
     da_ice.set_unk_5a0(f32::from_bits(da_ice.unk_594() as u32));
@@ -8890,7 +8890,7 @@ pub unsafe fn fn_8011f5b0(this: usize) {
 ///
 /// # Confidence
 /// high - mask and offsets literal.
-pub unsafe fn fn_8011f6d0(this: usize) {
+pub unsafe fn da_ice_finalize_state_hop(this: usize) {
     let obj8011f6d0 = Obj8011f6d0::at(this);
     let mask = 0xFFFF_FFBB;
     obj8011f6d0.set_unk_554(obj8011f6d0.unk_554() & mask);
@@ -8911,7 +8911,7 @@ pub unsafe fn fn_8011f6d0(this: usize) {
 ///
 /// # Confidence
 /// high - masks, offsets and the r2 constant literal.
-pub unsafe fn fn_8011f870(this: usize) {
+pub unsafe fn da_ice_initialize_state_land(this: usize) {
     let obj80114020 = Obj80114020::at(this);
     let value = read_f32(0x8042_D52C);
     let flags574 = obj80114020.unk_574() | 0x4000_0000;
@@ -8938,7 +8938,7 @@ pub unsafe fn fn_8011f870(this: usize) {
 ///
 /// # Confidence
 /// high - masks and offsets literal.
-pub unsafe fn fn_8011f8b0(this: usize) {
+pub unsafe fn da_ice_finalize_state_land(this: usize) {
     let obj8011f6d0 = Obj8011f6d0::at(this);
     obj8011f6d0.set_unk_574(obj8011f6d0.unk_574() & 0xBFFF_FFFF);
     obj8011f6d0.set_unk_564(obj8011f6d0.unk_564() & 0x7FFF_FFFF);
@@ -8958,7 +8958,7 @@ pub unsafe fn fn_8011f8b0(this: usize) {
 ///
 /// # Confidence
 /// high - every source address and offset literal.
-pub unsafe fn fn_8011fca0(this: usize) {
+pub unsafe fn da_ice_initialize_state_sink(this: usize) {
     let obj8011fca0 = Obj8011fca0::at(this);
     let f3 = read_f32(0x8042_D530);
     let f2 = read_f32(0x8042_D5D0);
@@ -8984,7 +8984,7 @@ pub unsafe fn fn_8011fca0(this: usize) {
 ///
 /// # Confidence
 /// high - sources and offsets literal.
-pub unsafe fn fn_8011fe90(this: usize) {
+pub unsafe fn da_ice_initialize_state_float(this: usize) {
     let obj8011fca0 = Obj8011fca0::at(this);
     let zero = read_f32(0x8042_D52C);
     let rate = read_f32(0x8042_D5A8);
@@ -9007,7 +9007,7 @@ pub unsafe fn fn_8011fe90(this: usize) {
 ///
 /// # Confidence
 /// high - sources and offsets literal.
-pub unsafe fn fn_80120080(this: usize) {
+pub unsafe fn da_ice_initialize_state_small_float(this: usize) {
     let obj8011fca0 = Obj8011fca0::at(this);
     let zero = read_f32(0x8042_D52C);
     let rate = read_f32(0x8042_D524);
@@ -9030,7 +9030,7 @@ pub unsafe fn fn_80120080(this: usize) {
 ///
 /// # Confidence
 /// high - mask and offset literal.
-pub unsafe fn fn_80120300(this: usize) {
+pub unsafe fn da_ice_finalize_state_float_wait(this: usize) {
     let obj8011f6d0 = Obj8011f6d0::at(this);
     obj8011f6d0.set_unk_564(obj8011f6d0.unk_564() & 0xFFFF_FF7F);
 }
@@ -9048,7 +9048,7 @@ pub unsafe fn fn_80120300(this: usize) {
 ///
 /// # Confidence
 /// high - table base, index shift and offsets literal.
-pub unsafe fn fn_801204e0(this: usize) {
+pub unsafe fn da_ice_initialize_state_push_sink(this: usize) {
     let obj80114020 = Obj80114020::at(this);
     let index = obj80114020.unk_5c0().wrapping_shl(2) as usize;
     let zero = read_f32(0x8042_D52C);
@@ -9071,7 +9071,7 @@ pub unsafe fn fn_801204e0(this: usize) {
 ///
 /// # Confidence
 /// high - constants and offsets literal.
-pub unsafe fn fn_80120910(this: usize) {
+pub unsafe fn da_ice_initialize_state_shake_float(this: usize) {
     let obj8011d980 = Obj8011d980::at(this);
     obj8011d980.set_amplitude(768);
     obj8011d980.set_rate(1536);
@@ -9091,7 +9091,7 @@ pub unsafe fn fn_80120910(this: usize) {
 ///
 /// # Confidence
 /// high - mask and offsets literal.
-pub unsafe fn fn_80120b20(this: usize) {
+pub unsafe fn da_ice_finalize_state_air(this: usize) {
     let obj8011f6d0 = Obj8011f6d0::at(this);
     let flags = obj8011f6d0.unk_554();
     obj8011f6d0.set_unk_5dc(0);
@@ -9110,7 +9110,7 @@ pub unsafe fn fn_80120b20(this: usize) {
 ///
 /// # Confidence
 /// high - mask, constants and offsets literal.
-pub unsafe fn fn_80121060(this: usize) {
+pub unsafe fn da_ice_finalize_state_dive(this: usize) {
     let obj80121060 = Obj80121060::at(this);
     let flags = obj80121060.unk_178() & 0xFFFF_FF4F;
     obj80121060.set_unk_175(0);
@@ -9132,7 +9132,7 @@ pub unsafe fn fn_80121060(this: usize) {
 ///
 /// # Confidence
 /// high - table base, constants, offsets and the branch predicate literal.
-pub unsafe fn fn_80121700(this: usize) {
+pub unsafe fn da_ice_initialize_state_drop(this: usize) {
     let obj80114020 = Obj80114020::at(this);
     let mode = obj80114020.unk_348() as usize;
     let speed = obj80114020.unk_b4();
@@ -9162,7 +9162,7 @@ pub unsafe fn fn_80121700(this: usize) {
 ///
 /// # Confidence
 /// high - masks, constants and offsets literal.
-pub unsafe fn fn_80121ac0(this: usize) {
+pub unsafe fn da_ice_finalize_state_throw(this: usize) {
     let obj8011f6d0 = Obj8011f6d0::at(this);
     let mask = 0xFF64_FFFF;
     let flags554 = obj8011f6d0.unk_554() & 0xFFF3_FFFF;
@@ -9186,7 +9186,7 @@ pub unsafe fn fn_80121ac0(this: usize) {
 ///
 /// # Confidence
 /// high - one word literal.
-pub unsafe fn fn_80121da0(this: u32) {
+pub unsafe fn da_ice_execute_state_melt_normal(this: u32) {
     call1(0x8016_2510, this);
 }
 
@@ -9416,7 +9416,7 @@ pub unsafe fn fn_801221d0(this: usize, value: u32) {
 ///
 /// # Confidence
 /// high - every source address and offset literal.
-pub unsafe fn fn_801240b0(this: usize) {
+pub unsafe fn da_ice_ball_initialize_state_fire_move(this: usize) {
     let obj80114020 = Obj80114020::at(this);
     let mode = obj80114020.unk_348() as usize;
     let a = read_f32(0x8042_D6B0);
@@ -9839,7 +9839,7 @@ pub unsafe fn fn_801072d0(this: usize, f1: f32, f2: f32) {
 ///
 /// # Confidence
 /// high - the store offset and the return constant are literal.
-pub unsafe fn fn_8010b1e0(this: usize) -> u32 {
+pub unsafe fn d_goal_manager_create(this: usize) -> u32 {
     let obj8010b510 = Obj8010b510::at(this);
     obj8010b510.set_unk_b4(0);
     1
@@ -9861,7 +9861,7 @@ pub unsafe fn fn_8010b1e0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the whole body is the two words above.
-pub unsafe fn fn_8010b230() -> u32 {
+pub unsafe fn d_goal_manager_draw() -> u32 {
     1
 }
 

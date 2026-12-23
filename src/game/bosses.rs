@@ -1831,7 +1831,7 @@ pub unsafe fn fn_80099f10() -> u32 {
 ///
 /// # Confidence
 /// high - both instructions decode from the raw text.
-pub unsafe fn fn_8009dd00() -> u32 {
+pub unsafe fn d_en_boss_koopa_jr_base_is_quake_damage() -> u32 {
     0
 }
 
@@ -3539,7 +3539,7 @@ pub unsafe fn fn_8009a080() {}
 ///
 /// # Confidence
 /// high - the body is one return instruction.
-pub unsafe fn fn_80099f20() {}
+pub unsafe fn en_boss_initialize_state_demo_wait() {}
 
 /// Second boss table slot 3 (`0x8031220C`, offset `+0x0C`): empty vtable stub.
 ///
@@ -3564,7 +3564,7 @@ pub unsafe fn fn_80099f20() {}
 ///
 /// # Confidence
 /// high - the body is one return instruction.
-pub unsafe fn fn_80099f40() {}
+pub unsafe fn en_boss_execute_state_demo_wait() {}
 
 /// Second boss table slot 4 (`0x80312210`, offset `+0x10`): empty vtable stub.
 ///
@@ -3592,7 +3592,7 @@ pub unsafe fn fn_80099f40() {}
 ///
 /// # Confidence
 /// high - the body is one return instruction.
-pub unsafe fn fn_80099f30() {}
+pub unsafe fn en_boss_finalize_state_demo_wait() {}
 
 /// Second boss table slot 25 (`0x80312264`, offset `+0x64`): empty vtable stub.
 ///
@@ -3695,7 +3695,7 @@ pub unsafe fn fn_80099040() {}
 ///
 /// # Confidence
 /// high - the body is one return instruction.
-pub unsafe fn fn_80098ff0() {}
+pub unsafe fn d_en_boss_set_fumi_dead() {}
 
 /// Second boss table slot 33 (`0x80312284`, offset `+0x84`): empty vtable stub.
 ///
@@ -3723,7 +3723,7 @@ pub unsafe fn fn_80098ff0() {}
 ///
 /// # Confidence
 /// high - the body is one return instruction.
-pub unsafe fn fn_800993b0() {}
+pub unsafe fn d_en_boss_set_fire_damage() {}
 
 /// Second boss table slot 34 (`0x80312288`, offset `+0x88`): empty vtable stub.
 ///
@@ -3748,7 +3748,7 @@ pub unsafe fn fn_800993b0() {}
 ///
 /// # Confidence
 /// high - the body is one return instruction.
-pub unsafe fn fn_80099300() {}
+pub unsafe fn d_en_boss_set_fire_dead() {}
 
 /// Second boss table slot 39 (`0x8031229C`, offset `+0x9C`): empty vtable stub.
 ///
@@ -3822,7 +3822,7 @@ pub unsafe fn fn_80099d30() {}
 ///
 /// # Confidence
 /// high - the body is one return instruction.
-pub unsafe fn fn_80099d00() {}
+pub unsafe fn d_en_boss_set_star_dead() {}
 
 /// Second boss table slot 43 (`0x803122AC`, offset `+0xAC`): empty vtable stub.
 ///
@@ -3897,7 +3897,7 @@ pub unsafe fn fn_80099650() {}
 ///
 /// # Confidence
 /// high - the body is one return instruction.
-pub unsafe fn fn_80099050() {}
+pub unsafe fn d_en_boss_damage_proc() {}
 
 /// Second boss table slot 46 (`0x803122B8`, offset `+0xB8`): empty vtable stub.
 ///

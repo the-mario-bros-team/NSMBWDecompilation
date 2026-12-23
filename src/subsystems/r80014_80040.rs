@@ -1507,7 +1507,7 @@ pub unsafe fn fn_8002a220() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_8002b460() {}
+pub unsafe fn da_en_door_initialize_state_search() {}
 
 // ---------------------------------------------------------------------------
 // 0x8002B470 - empty leaf (12-byte record table)
@@ -1532,7 +1532,7 @@ pub unsafe fn fn_8002b460() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_8002b470() {}
+pub unsafe fn da_en_door_finalize_state_search() {}
 
 // ---------------------------------------------------------------------------
 // 0x8002B640 - empty leaf (12-byte record table)
@@ -1557,7 +1557,7 @@ pub unsafe fn fn_8002b470() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_8002b640() {}
+pub unsafe fn da_en_door_finalize_state_dummy() {}
 
 // ---------------------------------------------------------------------------
 // 0x8002B680 - empty leaf (12-byte record table)
@@ -1582,7 +1582,7 @@ pub unsafe fn fn_8002b640() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_8002b680() {}
+pub unsafe fn da_en_door_finalize_state_close() {}
 
 // ---------------------------------------------------------------------------
 // 0x8002B770 - empty leaf (12-byte record table)
@@ -1607,7 +1607,7 @@ pub unsafe fn fn_8002b680() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_8002b770() {}
+pub unsafe fn da_en_door_finalize_state_wait() {}
 
 // ---------------------------------------------------------------------------
 // 0x80037340 - empty leaf (12-byte record table)
@@ -1632,7 +1632,7 @@ pub unsafe fn fn_8002b770() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_80037340() {}
+pub unsafe fn da_en_obj_coin_block_initialize_state_serch_rail_id() {}
 
 // ---------------------------------------------------------------------------
 // 0x80037350 - empty leaf (12-byte record table)
@@ -1657,7 +1657,7 @@ pub unsafe fn fn_80037340() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_80037350() {}
+pub unsafe fn da_en_obj_coin_block_finalize_state_serch_rail_id() {}
 
 // ---------------------------------------------------------------------------
 // 0x800373E0 - empty leaf (12-byte record table)
@@ -1682,7 +1682,7 @@ pub unsafe fn fn_80037350() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_800373e0() {}
+pub unsafe fn da_en_obj_coin_block_initialize_state_serch_obj_pol_id() {}
 
 // ---------------------------------------------------------------------------
 // 0x800373F0 - empty leaf (12-byte record table)
@@ -1707,7 +1707,7 @@ pub unsafe fn fn_800373e0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_800373f0() {}
+pub unsafe fn da_en_obj_coin_block_finalize_state_serch_obj_pol_id() {}
 
 // ---------------------------------------------------------------------------
 // 0x80037480 - empty leaf (12-byte record table)
@@ -1732,7 +1732,7 @@ pub unsafe fn fn_800373f0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_80037480() {}
+pub unsafe fn da_en_obj_coin_block_initialize_state_serch_water_move_id() {}
 
 // ---------------------------------------------------------------------------
 // 0x80037490 - empty leaf (12-byte record table)
@@ -1757,7 +1757,7 @@ pub unsafe fn fn_80037480() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_80037490() {}
+pub unsafe fn da_en_obj_coin_block_finalize_state_serch_water_move_id() {}
 
 // ---------------------------------------------------------------------------
 // 0x80037520 - empty leaf (12-byte record table)
@@ -1782,7 +1782,7 @@ pub unsafe fn fn_80037490() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_80037520() {}
+pub unsafe fn da_en_obj_coin_block_initialize_state_serch_spin_lift_id() {}
 
 // ---------------------------------------------------------------------------
 // 0x80037530 - empty leaf (12-byte record table)
@@ -1807,7 +1807,7 @@ pub unsafe fn fn_80037520() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_80037530() {}
+pub unsafe fn da_en_obj_coin_block_finalize_state_serch_spin_lift_id() {}
 
 // ---------------------------------------------------------------------------
 // 0x800375C0 - empty leaf (12-byte record table)
@@ -1832,7 +1832,7 @@ pub unsafe fn fn_80037530() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_800375c0() {}
+pub unsafe fn da_en_obj_coin_block_initialize_state_serch_spin_lift_child_id() {}
 
 // ---------------------------------------------------------------------------
 // 0x800375D0 - empty leaf (12-byte record table)
@@ -1857,7 +1857,7 @@ pub unsafe fn fn_800375c0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_800375d0() {}
+pub unsafe fn da_en_obj_coin_block_finalize_state_serch_spin_lift_child_id() {}
 
 // ---------------------------------------------------------------------------
 // 0x80037680 - empty leaf (12-byte record table)
@@ -1882,7 +1882,7 @@ pub unsafe fn fn_800375d0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_80037680() {}
+pub unsafe fn da_en_obj_coin_block_finalize_state_coin_wait() {}
 
 // ---------------------------------------------------------------------------
 // 0x800376F0 - empty leaf (12-byte record table)
@@ -1907,7 +1907,7 @@ pub unsafe fn fn_80037680() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_800376f0() {}
+pub unsafe fn da_en_obj_coin_block_finalize_state_block_wait() {}
 
 // ---------------------------------------------------------------------------
 // 0x8003F170 - empty leaf (12-byte record table)
@@ -1932,7 +1932,7 @@ pub unsafe fn fn_800376f0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_8003f170() {}
+pub unsafe fn da_en_togezo_base_finalize_state_walk() {}
 
 // ---------------------------------------------------------------------------
 // 0x8003F420 - empty leaf (12-byte record table)
@@ -1957,7 +1957,7 @@ pub unsafe fn fn_8003f170() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_8003f420() {}
+pub unsafe fn da_en_togezo_base_finalize_state_turn() {}
 
 // ===========================================================================
 // Lane P21 (leaf slice `l01`) - 28 four-byte leaves in `0x800163E0..0x80026D90`
@@ -1993,7 +1993,7 @@ pub unsafe fn fn_8003f420() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_800163e0() {}
+pub unsafe fn warning_battery_finalize_state_disp_wait() {}
 
 // ---------------------------------------------------------------------------
 // 0x80016690 - empty leaf (record table)
@@ -2019,7 +2019,7 @@ pub unsafe fn fn_800163e0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_80016690() {}
+pub unsafe fn warning_battery_finalize_state_open_anime_end_wait() {}
 
 // ---------------------------------------------------------------------------
 // 0x800166A0 - empty leaf (record table)
@@ -2045,7 +2045,7 @@ pub unsafe fn fn_80016690() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_800166a0() {}
+pub unsafe fn warning_battery_initialize_state_low_battery_anime_end_wait() {}
 
 // ---------------------------------------------------------------------------
 // 0x80016750 - empty leaf (record table)
@@ -2071,7 +2071,7 @@ pub unsafe fn fn_800166a0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_80016750() {}
+pub unsafe fn warning_battery_finalize_state_low_battery_anime_end_wait() {}
 
 // ---------------------------------------------------------------------------
 // 0x800167A0 - empty leaf (record table)
@@ -2097,7 +2097,7 @@ pub unsafe fn fn_80016750() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_800167a0() {}
+pub unsafe fn warning_battery_finalize_state_disp_end_wait() {}
 
 // ---------------------------------------------------------------------------
 // 0x80016860 - empty leaf (record table)
@@ -2123,7 +2123,7 @@ pub unsafe fn fn_800167a0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_80016860() {}
+pub unsafe fn warning_battery_finalize_state_exit_anime_end_wait() {}
 
 // ---------------------------------------------------------------------------
 // 0x80017460 - empty leaf (record table)
@@ -2149,7 +2149,7 @@ pub unsafe fn fn_80016860() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_80017460() {}
+pub unsafe fn warning_error_info_initialize_state_disp_wait() {}
 
 // ---------------------------------------------------------------------------
 // 0x800174B0 - empty leaf (record table)
@@ -2175,7 +2175,7 @@ pub unsafe fn fn_80017460() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_800174b0() {}
+pub unsafe fn warning_error_info_finalize_state_disp_wait() {}
 
 // ---------------------------------------------------------------------------
 // 0x80017620 - empty leaf (record table)
@@ -2201,7 +2201,7 @@ pub unsafe fn fn_800174b0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_80017620() {}
+pub unsafe fn warning_error_info_finalize_state_open_anime_end_wait() {}
 
 // ---------------------------------------------------------------------------
 // 0x80017B10 - empty leaf (record table)
@@ -2227,7 +2227,7 @@ pub unsafe fn fn_80017620() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_80017b10() {}
+pub unsafe fn warning_error_info_finalize_state_button_change() {}
 
 // ---------------------------------------------------------------------------
 // 0x80017EC0 - empty leaf (record table)
@@ -2253,7 +2253,7 @@ pub unsafe fn fn_80017b10() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_80017ec0() {}
+pub unsafe fn warning_error_info_finalize_state_button_hit_anime_end_wait() {}
 
 // ---------------------------------------------------------------------------
 // 0x80017F60 - empty leaf (record table)
@@ -2279,7 +2279,7 @@ pub unsafe fn fn_80017ec0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_80017f60() {}
+pub unsafe fn warning_error_info_finalize_state_disp_end_wait() {}
 
 // ---------------------------------------------------------------------------
 // 0x80018040 - empty leaf (record table)
@@ -2305,7 +2305,7 @@ pub unsafe fn fn_80017f60() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_80018040() {}
+pub unsafe fn warning_error_info_finalize_state_hit_anime_end_wait() {}
 
 // ---------------------------------------------------------------------------
 // 0x800180D0 - empty leaf (record table)
@@ -2331,7 +2331,7 @@ pub unsafe fn fn_80018040() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_800180d0() {}
+pub unsafe fn warning_error_info_finalize_state_exit_anime_end_wait() {}
 
 // ---------------------------------------------------------------------------
 // 0x80018120 - empty leaf (record table)
@@ -2357,7 +2357,7 @@ pub unsafe fn fn_800180d0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_80018120() {}
+pub unsafe fn warning_error_info_finalize_state_file_delete_wait() {}
 
 // ---------------------------------------------------------------------------
 // 0x80018130 - empty leaf (record table)
@@ -2383,7 +2383,7 @@ pub unsafe fn fn_80018120() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_80018130() {}
+pub unsafe fn warning_error_info_initialize_state_infinity_disp() {}
 
 // ---------------------------------------------------------------------------
 // 0x80018140 - empty leaf (record table)
@@ -2409,7 +2409,7 @@ pub unsafe fn fn_80018130() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_80018140() {}
+pub unsafe fn warning_error_info_execute_state_infinity_disp() {}
 
 // ---------------------------------------------------------------------------
 // 0x80018150 - empty leaf (record table)
@@ -2435,7 +2435,7 @@ pub unsafe fn fn_80018140() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_80018150() {}
+pub unsafe fn warning_error_info_finalize_state_infinity_disp() {}
 
 // ---------------------------------------------------------------------------
 // 0x8001FA40 - empty leaf (pointer array)
@@ -6767,7 +6767,7 @@ pub unsafe fn fn_80014ad0(this: usize) {
 /// the callee's `r3`.
 /// # Confidence
 /// high - literal.
-pub unsafe fn fn_800162f0(this: usize) -> u32 {
+pub unsafe fn warning_battery_initialize_state_disp_wait(this: usize) -> u32 {
     platform::call1(0x800C_9500, this.wrapping_add(8) as u32)
 }
 
@@ -6780,7 +6780,7 @@ pub unsafe fn fn_800162f0(this: usize) -> u32 {
 /// nothing.
 /// # Confidence
 /// high - one literal store.
-pub unsafe fn fn_80016760(this: usize) {
+pub unsafe fn warning_battery_initialize_state_disp_end_wait(this: usize) {
     write_u32(this + 0x290, 0);
 }
 
@@ -6796,7 +6796,7 @@ pub unsafe fn fn_80016760(this: usize) {
 /// # Confidence
 /// medium - the counter and threshold are literal; the slot
 ///   argument is a vtable descriptor table.
-pub unsafe fn fn_80016770(this: usize) {
+pub unsafe fn warning_battery_execute_state_disp_end_wait(this: usize) {
     let next = read_u32(this + 0x290).wrapping_add(1);
     write_u32(this + 0x290, next);
     if next < 120 {
@@ -6881,7 +6881,7 @@ pub unsafe fn fn_80016960(this: usize) -> u32 {
 /// nothing.
 /// # Confidence
 /// high - the branch and both stores are literal.
-pub unsafe fn fn_800179e0(this: usize) {
+pub unsafe fn warning_error_info_finalize_state_button_on_stage_anime_end_wait(this: usize) {
     if read_u8(this + 0x22F) != 0 {
         write_u32(this + 0x224, 2);
     } else {
@@ -6899,7 +6899,7 @@ pub unsafe fn fn_800179e0(this: usize) {
 /// nothing (tail call).
 /// # Confidence
 /// high - literal.
-pub unsafe fn fn_80017ed0(this: usize) {
+pub unsafe fn warning_error_info_initialize_state_disp_end_wait(this: usize) {
     platform::call2(0x800C_9380, this.wrapping_add(8) as u32, 17);
 }
 
@@ -6912,7 +6912,7 @@ pub unsafe fn fn_80017ed0(this: usize) {
 /// nothing (tail call).
 /// # Confidence
 /// high - literal.
-pub unsafe fn fn_80018050(this: usize) {
+pub unsafe fn warning_error_info_initialize_state_exit_anime_end_wait(this: usize) {
     platform::call3(0x800C_92F0, this.wrapping_add(8) as u32, 19, 0);
 }
 
@@ -6927,7 +6927,7 @@ pub unsafe fn fn_80018050(this: usize) {
 /// # Confidence
 /// medium - literal; `sda` stands in for `r13` and the slot
 ///   argument is a vtable descriptor table.
-pub unsafe fn fn_800180f0(this: usize, sda: u32) {
+pub unsafe fn warning_error_info_execute_state_file_delete_wait(this: usize, sda: u32) {
     let global = read_u32(sda.wrapping_add(0xFFFF_A938) as usize) as usize;
     if read_u32(global + 0x74) == 0 {
         return;
@@ -7015,7 +7015,7 @@ pub unsafe fn fn_80018230(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - literal.
-pub unsafe fn fn_80019120(this: usize) {
+pub unsafe fn warning_nunchuk_initialize_state_start_wait(this: usize) {
     let object = crate::platform::read_u32(this + 0x1D8) as usize;
     let value = crate::platform::read_u8(object + 0xBB) & 0xFE;
     crate::platform::write_u8(object + 0xBB, value);
@@ -7032,7 +7032,7 @@ pub unsafe fn fn_80019120(this: usize) {
 ///
 /// # Confidence
 /// high - literal.
-pub unsafe fn fn_800191c0() {}
+pub unsafe fn warning_nunchuk_finalize_state_start_wait() {}
 
 /// Sets `+0x1E6 = 1`, forces bit 0 of the `+0xBB` byte, then tail-calls
 /// `0x800C92F0(this + 4, 0, 0)`.
@@ -7047,7 +7047,7 @@ pub unsafe fn fn_800191c0() {}
 ///
 /// # Confidence
 /// high - literal.
-pub unsafe fn fn_800191d0(this: usize) -> u32 {
+pub unsafe fn warning_nunchuk_initialize_state_open_anime_end_wait(this: usize) -> u32 {
     crate::platform::write_u8(this + 0x1E6, 1);
     let object = crate::platform::read_u32(this + 0x1D8) as usize;
     let value = (crate::platform::read_u8(object + 0xBB) & 0xFE) | 1;
@@ -7066,7 +7066,7 @@ pub unsafe fn fn_800191d0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - literal.
-pub unsafe fn fn_80019260(this: usize) {
+pub unsafe fn warning_nunchuk_finalize_state_open_anime_end_wait(this: usize) {
     crate::platform::write_u8(this + 0x1E6, 0);
 }
 
@@ -7081,7 +7081,7 @@ pub unsafe fn fn_80019260(this: usize) {
 ///
 /// # Confidence
 /// high - literal.
-pub unsafe fn fn_80019270(this: usize) -> u32 {
+pub unsafe fn warning_nunchuk_initialize_state_exit_wait(this: usize) -> u32 {
     crate::platform::write_u8(this + 0x1E7, 0);
     crate::platform::call3(0x800C_92F0, (this + 4) as u32, 1, 0)
 }
@@ -7100,7 +7100,7 @@ pub unsafe fn fn_80019270(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - guards, slot and literal are exact.
-pub unsafe fn fn_80019290(this: usize) -> u32 {
+pub unsafe fn warning_nunchuk_execute_state_exit_wait(this: usize) -> u32 {
     if crate::platform::read_u8(this + 0x1E7) == 0 {
         return this as u32;
     }
@@ -7122,7 +7122,7 @@ pub unsafe fn fn_80019290(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - literal.
-pub unsafe fn fn_800192c0(this: usize) -> u32 {
+pub unsafe fn warning_nunchuk_finalize_state_exit_wait(this: usize) -> u32 {
     crate::platform::call2(0x800C_9490, (this + 4) as u32, 1)
 }
 
@@ -7137,7 +7137,7 @@ pub unsafe fn fn_800192c0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - literal.
-pub unsafe fn fn_800192d0(this: usize) -> u32 {
+pub unsafe fn warning_nunchuk_initialize_state_exit_anime_end_wait(this: usize) -> u32 {
     crate::platform::write_u8(this + 0x1E6, 1);
     crate::platform::call3(0x800C_92F0, (this + 4) as u32, 2, 0)
 }
@@ -7153,7 +7153,7 @@ pub unsafe fn fn_800192d0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - literal.
-pub unsafe fn fn_80019350(this: usize) {
+pub unsafe fn warning_nunchuk_finalize_state_exit_anime_end_wait(this: usize) {
     crate::platform::write_u8(this + 0x1E5, 0);
     crate::platform::write_u8(this + 0x1E6, 0);
 }
@@ -7231,14 +7231,14 @@ pub unsafe fn fn_80019440(this: usize) -> u32 {
 ///
 /// # Original (untabled)
 /// - `0x80019E10`, extent 20 bytes, ending at `bclr 20,0` at `0x80019E20`.
-/// - observed: byte-identical to [`fn_80019120`].
+/// - observed: byte-identical to [`warning_nunchuk_initialize_state_start_wait`].
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Confidence
 /// high - literal.
-pub unsafe fn fn_80019e10(this: usize) {
+pub unsafe fn warning_other_initialize_state_start_wait(this: usize) {
     let object = crate::platform::read_u32(this + 0x1D8) as usize;
     let value = crate::platform::read_u8(object + 0xBB) & 0xFE;
     crate::platform::write_u8(object + 0xBB, value);
@@ -7255,21 +7255,21 @@ pub unsafe fn fn_80019e10(this: usize) {
 ///
 /// # Confidence
 /// high - literal.
-pub unsafe fn fn_80019eb0() {}
+pub unsafe fn warning_other_finalize_state_start_wait() {}
 
 /// Sets `+0x1E6 = 1`, forces bit 0 of `+0xBB`, then tail-calls
 /// `0x800C92F0(this + 4, 0, 0)`.
 ///
 /// # Original (untabled)
 /// - `0x80019EC0`, extent 44 bytes, ending at `b 0x800C92F0` at `0x80019EE8`.
-/// - observed: byte-identical to [`fn_800191d0`].
+/// - observed: byte-identical to [`warning_nunchuk_initialize_state_open_anime_end_wait`].
 ///
 /// # Returns
 /// The callee's `r3`.
 ///
 /// # Confidence
 /// high - literal.
-pub unsafe fn fn_80019ec0(this: usize) -> u32 {
+pub unsafe fn warning_other_initialize_state_open_anime_end_wait(this: usize) -> u32 {
     crate::platform::write_u8(this + 0x1E6, 1);
     let object = crate::platform::read_u32(this + 0x1D8) as usize;
     let value = (crate::platform::read_u8(object + 0xBB) & 0xFE) | 1;
@@ -7288,7 +7288,7 @@ pub unsafe fn fn_80019ec0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - literal.
-pub unsafe fn fn_80019f50(this: usize) {
+pub unsafe fn warning_other_finalize_state_open_anime_end_wait(this: usize) {
     crate::platform::write_u8(this + 0x1E6, 0);
 }
 
@@ -7296,14 +7296,14 @@ pub unsafe fn fn_80019f50(this: usize) {
 ///
 /// # Original (untabled)
 /// - `0x80019F60`, extent 24 bytes, ending at `b 0x800C92F0` at `0x80019F74`.
-/// - observed: byte-identical to [`fn_80019270`].
+/// - observed: byte-identical to [`warning_nunchuk_initialize_state_exit_wait`].
 ///
 /// # Returns
 /// The callee's `r3`.
 ///
 /// # Confidence
 /// high - literal.
-pub unsafe fn fn_80019f60(this: usize) -> u32 {
+pub unsafe fn warning_other_initialize_state_exit_wait(this: usize) -> u32 {
     crate::platform::write_u8(this + 0x1E7, 0);
     crate::platform::call3(0x800C_92F0, (this + 4) as u32, 1, 0)
 }
@@ -7313,14 +7313,14 @@ pub unsafe fn fn_80019f60(this: usize) -> u32 {
 ///
 /// # Original (untabled)
 /// - `0x80019F80`, extent 44 bytes, ending at `bcctr 20,0` at `0x80019FA8`.
-/// - observed: same shape as [`fn_80019290`], but `addi r4,r4,9400`.
+/// - observed: same shape as [`warning_nunchuk_execute_state_exit_wait`], but `addi r4,r4,9400`.
 ///
 /// # Returns
 /// The callee's `r3`, or unchanged `this` on the early-out.
 ///
 /// # Confidence
 /// high - literal.
-pub unsafe fn fn_80019f80(this: usize) -> u32 {
+pub unsafe fn warning_other_execute_state_exit_wait(this: usize) -> u32 {
     if crate::platform::read_u8(this + 0x1E7) == 0 {
         return this as u32;
     }
@@ -7342,7 +7342,7 @@ pub unsafe fn fn_80019f80(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - literal.
-pub unsafe fn fn_80019fb0(this: usize) -> u32 {
+pub unsafe fn warning_other_finalize_state_exit_wait(this: usize) -> u32 {
     crate::platform::call2(0x800C_9490, (this + 4) as u32, 1)
 }
 
@@ -7357,7 +7357,7 @@ pub unsafe fn fn_80019fb0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - literal.
-pub unsafe fn fn_8001a070(this: usize) {
+pub unsafe fn warning_other_finalize_state_exit_anime_end_wait(this: usize) {
     crate::platform::write_u8(this + 0x1E6, 0);
 }
 
@@ -7434,14 +7434,14 @@ pub unsafe fn fn_8001a160(this: usize) -> u32 {
 ///
 /// # Original (untabled)
 /// - `0x8001AB30`, extent 20 bytes, ending at `bclr 20,0` at `0x8001AB40`.
-/// - observed: byte-identical to [`fn_80019120`].
+/// - observed: byte-identical to [`warning_nunchuk_initialize_state_start_wait`].
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Confidence
 /// high - literal.
-pub unsafe fn fn_8001ab30(this: usize) {
+pub unsafe fn warning_yo_ko_initialize_state_start_wait(this: usize) {
     let object = crate::platform::read_u32(this + 0x1D8) as usize;
     let value = crate::platform::read_u8(object + 0xBB) & 0xFE;
     crate::platform::write_u8(object + 0xBB, value);
@@ -7458,21 +7458,21 @@ pub unsafe fn fn_8001ab30(this: usize) {
 ///
 /// # Confidence
 /// high - literal.
-pub unsafe fn fn_8001abd0() {}
+pub unsafe fn warning_yo_ko_finalize_state_start_wait() {}
 
 /// Sets `+0x1E6 = 1`, forces bit 0 of `+0xBB`, then tail-calls
 /// `0x800C92F0(this + 4, 0, 0)`.
 ///
 /// # Original (untabled)
 /// - `0x8001ABE0`, extent 44 bytes, ending at `b 0x800C92F0` at `0x8001AC08`.
-/// - observed: byte-identical to [`fn_800191d0`].
+/// - observed: byte-identical to [`warning_nunchuk_initialize_state_open_anime_end_wait`].
 ///
 /// # Returns
 /// The callee's `r3`.
 ///
 /// # Confidence
 /// high - literal.
-pub unsafe fn fn_8001abe0(this: usize) -> u32 {
+pub unsafe fn warning_yo_ko_initialize_state_open_anime_end_wait(this: usize) -> u32 {
     crate::platform::write_u8(this + 0x1E6, 1);
     let object = crate::platform::read_u32(this + 0x1D8) as usize;
     let value = (crate::platform::read_u8(object + 0xBB) & 0xFE) | 1;
@@ -7491,7 +7491,7 @@ pub unsafe fn fn_8001abe0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - literal.
-pub unsafe fn fn_8001ac70(this: usize) {
+pub unsafe fn warning_yo_ko_finalize_state_open_anime_end_wait(this: usize) {
     crate::platform::write_u8(this + 0x1E6, 0);
 }
 
@@ -7499,14 +7499,14 @@ pub unsafe fn fn_8001ac70(this: usize) {
 ///
 /// # Original (untabled)
 /// - `0x8001AC80`, extent 24 bytes, ending at `b 0x800C92F0` at `0x8001AC94`.
-/// - observed: byte-identical to [`fn_80019270`].
+/// - observed: byte-identical to [`warning_nunchuk_initialize_state_exit_wait`].
 ///
 /// # Returns
 /// The callee's `r3`.
 ///
 /// # Confidence
 /// high - literal.
-pub unsafe fn fn_8001ac80(this: usize) -> u32 {
+pub unsafe fn warning_yo_ko_initialize_state_exit_wait(this: usize) -> u32 {
     crate::platform::write_u8(this + 0x1E7, 0);
     crate::platform::call3(0x800C_92F0, (this + 4) as u32, 1, 0)
 }
@@ -7516,14 +7516,14 @@ pub unsafe fn fn_8001ac80(this: usize) -> u32 {
 ///
 /// # Original (untabled)
 /// - `0x8001ACA0`, extent 44 bytes, ending at `bcctr 20,0` at `0x8001ACC8`.
-/// - observed: same shape as [`fn_80019290`], but `addi r4,r4,9656`.
+/// - observed: same shape as [`warning_nunchuk_execute_state_exit_wait`], but `addi r4,r4,9656`.
 ///
 /// # Returns
 /// The callee's `r3`, or unchanged `this` on the early-out.
 ///
 /// # Confidence
 /// high - literal.
-pub unsafe fn fn_8001aca0(this: usize) -> u32 {
+pub unsafe fn warning_yo_ko_execute_state_exit_wait(this: usize) -> u32 {
     if crate::platform::read_u8(this + 0x1E7) == 0 {
         return this as u32;
     }
@@ -7545,7 +7545,7 @@ pub unsafe fn fn_8001aca0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - literal.
-pub unsafe fn fn_8001acd0(this: usize) -> u32 {
+pub unsafe fn warning_yo_ko_finalize_state_exit_wait(this: usize) -> u32 {
     crate::platform::call2(0x800C_9490, (this + 4) as u32, 1)
 }
 
@@ -7560,7 +7560,7 @@ pub unsafe fn fn_8001acd0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - literal.
-pub unsafe fn fn_8001ace0(this: usize) -> u32 {
+pub unsafe fn warning_yo_ko_initialize_state_exit_anime_end_wait(this: usize) -> u32 {
     crate::platform::write_u8(this + 0x1E6, 1);
     crate::platform::call3(0x800C_92F0, (this + 4) as u32, 2, 0)
 }
@@ -7576,7 +7576,7 @@ pub unsafe fn fn_8001ace0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - literal.
-pub unsafe fn fn_8001ad60(this: usize) {
+pub unsafe fn warning_yo_ko_finalize_state_exit_anime_end_wait(this: usize) {
     crate::platform::write_u8(this + 0x1E5, 0);
     crate::platform::write_u8(this + 0x1E6, 0);
 }
@@ -7779,7 +7779,7 @@ pub unsafe fn fn_8002a210() -> u32 {
 ///
 /// # Confidence
 /// high - literal.
-pub unsafe fn fn_8002b480(this: usize) -> u32 {
+pub unsafe fn da_en_door_execute_state_search(this: usize) -> u32 {
     let value = crate::platform::read_u8(this + 0x5DB) as u32;
     crate::platform::call2(0x8002_ADD0, this as u32, value)
 }
@@ -7795,7 +7795,7 @@ pub unsafe fn fn_8002b480(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - literal.
-pub unsafe fn fn_8002b650(this: usize) -> u32 {
+pub unsafe fn da_en_door_execute_state_dummy(this: usize) -> u32 {
     crate::platform::call2(0x8006_4D10, this as u32, 1)
 }
 
@@ -7810,7 +7810,7 @@ pub unsafe fn fn_8002b650(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - literal.
-pub unsafe fn fn_8002b660(this: usize) -> u32 {
+pub unsafe fn da_en_door_initialize_state_close(this: usize) -> u32 {
     let holder = crate::platform::read_u32(this + 0x60) as usize;
     let method = crate::platform::read_u32(holder + 0x2A4) as usize;
     crate::platform::call1(method, this as u32)
@@ -7827,7 +7827,7 @@ pub unsafe fn fn_8002b660(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - literal.
-pub unsafe fn fn_80037660(this: usize) -> u32 {
+pub unsafe fn da_en_obj_coin_block_initialize_state_coin_wait(this: usize) -> u32 {
     crate::platform::call5(
         0x8006_D090,
         (this + 0x1EC) as u32,
@@ -7849,7 +7849,7 @@ pub unsafe fn fn_80037660(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - literal.
-pub unsafe fn fn_800376e0(this: usize) -> u32 {
+pub unsafe fn da_en_obj_coin_block_initialize_state_block_wait(this: usize) -> u32 {
     crate::platform::call1(0x8002_1740, this as u32)
 }
 
@@ -7867,7 +7867,7 @@ pub unsafe fn fn_800376e0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - all four r2 constants resolved (`0x8042B6C0/50/80`).
-pub unsafe fn fn_8003ed70(this: usize) {
+pub unsafe fn da_en_togezo_base_initialize_state_pipo(this: usize) {
     crate::platform::write_f32(this + 0xE8, -1.0);
     crate::platform::write_u32(this + 0x77C, 2);
     crate::platform::write_f32(this + 0xD0, 0.0);
@@ -7891,7 +7891,7 @@ pub unsafe fn fn_8003ed70(this: usize) {
 ///
 /// # Confidence
 /// high - both constants resolved (`0x8042B6C0`, `0x8042B704`).
-pub unsafe fn fn_8003edb0(this: usize) {
+pub unsafe fn da_en_togezo_base_finalize_state_pipo(this: usize) {
     crate::platform::write_f32(this + 0x11C, 0.0);
     crate::platform::write_f32(this + 0x114, -0.1875);
 }
@@ -7908,7 +7908,7 @@ pub unsafe fn fn_8003edb0(this: usize) {
 ///
 /// # Confidence
 /// high - literal.
-pub unsafe fn fn_8003f530(this: usize) {
+pub unsafe fn da_en_togezo_base_initialize_state_change_pipo(this: usize) {
     crate::platform::write_u32(this + 0x884, 0x8000);
     crate::platform::write_f32(this + 0xF4, 0.0625);
 }
@@ -7930,7 +7930,7 @@ pub unsafe fn fn_8003f530(this: usize) {
 ///
 /// # Confidence
 /// high - branch sense, table base and all literals are exact.
-pub unsafe fn fn_8003f550(this: usize) {
+pub unsafe fn da_en_togezo_base_finalize_state_change_pipo(this: usize) {
     if crate::platform::read_u32(this + 0x77C) != 2 {
         let index = crate::platform::read_u8(this + 0x348) as usize;
         let value = crate::platform::read_u16(0x8042_B6BC + index * 2);
@@ -7964,7 +7964,7 @@ pub unsafe fn fn_8003f550(this: usize) {
 ///
 /// # Confidence
 /// high - both constants resolved (`0x8042B6C0`, `0x8042B6CC`).
-pub unsafe fn fn_8003f7b0(this: usize) {
+pub unsafe fn da_en_togezo_base_finalize_state_change_togezo(this: usize) {
     crate::platform::write_f32(this + 0xD0, 0.0);
     crate::platform::write_f32(this + 0xD4, 6.0);
     crate::platform::write_f32(this + 0xD8, 0.0);
@@ -8904,7 +8904,7 @@ pub unsafe fn fn_80029590(this: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the literal store and zero immediate are unambiguous.
-pub unsafe fn fn_8002b500(this: u32) {
+pub unsafe fn da_en_door_finalize_state_open(this: u32) {
     crate::platform::write_u32((this + 0x5D0) as usize, 0);
 }
 
@@ -8931,7 +8931,7 @@ pub unsafe fn fn_8002b500(this: u32) {
 ///
 /// # Confidence
 /// high - stores, slot offsets and the tail dispatch are all literal.
-pub unsafe fn fn_8002b740(this: u32) -> u32 {
+pub unsafe fn da_en_door_initialize_state_wait(this: u32) -> u32 {
     crate::platform::write_u32((this + 0x5CC) as usize, 0);
     crate::platform::write_u32((this + 0x5D4) as usize, 0);
     let vtable = crate::platform::read_u32((this + 0x60) as usize);

@@ -44271,7 +44271,7 @@ pub unsafe fn fn_80114e60(this: usize) -> u32 {
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row and no export file for `0x80114D70`.
 /// - Extent: `0x80114D70..0x80114DC8` (88 bytes, 22 words); two zero words
-///   follow, then [`fn_80114dd0`] at `0x80114DD0`.
+///   follow, then [`da_enemy_ice_post_execute`] at `0x80114DD0`.
 /// - Table: slot 6 of the `0x80323898` array (word `0x803238B0`, offset
 ///   `+0x018`).
 /// - Observed: `stwu r1,-16(r1)`; `mflr r0`; `stw r31,12(r1)`; `mr r31,r3`;
@@ -44317,7 +44317,7 @@ pub unsafe fn fn_80114d70(this: usize) -> u32 {
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row and no export file for `0x80114DD0`.
 /// - Extent: `0x80114DD0..0x80114E1C` (76 bytes, 19 words); one zero word
-///   follows, then [`fn_80114e20`] at `0x80114E20`.
+///   follows, then [`da_enemy_ice_draw`] at `0x80114E20`.
 /// - Table: slot 8 of the `0x80323898` array (word `0x803238B8`, offset
 ///   `+0x020`).
 /// - Observed: `cmpwi cr0,r4,2`; `bc 4,2` (skip the refresh when `mode != 2`);
@@ -44336,7 +44336,7 @@ pub unsafe fn fn_80114d70(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the equality guard and both call targets are literal.
-pub unsafe fn fn_80114dd0(this: usize, mode: u32) {
+pub unsafe fn da_enemy_ice_post_execute(this: usize, mode: u32) {
     if mode == 2 {
         platform::in_frame(0x8011_4ED0u32, || crate::game::worldmap::da_enemy_ice_calc_mdl(this));
     }
@@ -44352,7 +44352,7 @@ pub unsafe fn fn_80114dd0(this: usize, mode: u32) {
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row and no export file for `0x80114E20`.
 /// - Extent: `0x80114E20..0x80114E50` (48 bytes, 12 words); the next word is
-///   the `blr` of [`fn_80114e50`], so the extent is flush.
+///   the `blr` of [`da_enemy_ice_delete_ready`], so the extent is flush.
 /// - Table: slot 9 of the `0x80323898` array (word `0x803238BC`, offset
 ///   `+0x024`).
 /// - Observed: `stwu r1,-16(r1)`; `mflr r0`; `lwzu r12,0x3F0(r3)` (updates
@@ -44373,7 +44373,7 @@ pub unsafe fn fn_80114dd0(this: usize, mode: u32) {
 ///
 /// # Confidence
 /// high - the `lwzu` receiver update and the constant return are literal.
-pub unsafe fn fn_80114e20(this: usize) -> u32 {
+pub unsafe fn da_enemy_ice_draw(this: usize) -> u32 {
     a287_vcall0(this + 0x3F0, 0x14);
     1
 }
@@ -44397,7 +44397,7 @@ pub unsafe fn fn_80114e20(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the body is one `blr`.
-pub unsafe fn fn_80114e50() {}
+pub unsafe fn da_enemy_ice_delete_ready() {}
 
 // ---------------------------------------------------------------------------
 // slot 16 - 0x80115440

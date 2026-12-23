@@ -1179,7 +1179,7 @@ pub unsafe fn fn_8015a2b0(this: usize, object: u32) -> u32 {
 /// # Confidence
 /// medium - every offset and call is literal; the redundant `addic.` null
 /// tests are kept, and the sub-object roles are inferred.
-pub unsafe fn fn_8015a580(this: usize, flag: i32) -> u32 {
+pub unsafe fn pausewindow_dt(this: usize, flag: i32) -> u32 {
     if this != 0 {
         let sub_object = this.wrapping_add(0x208);
         if sub_object != 0 && sub_object.wrapping_add(24) != 0 {
@@ -1229,7 +1229,7 @@ pub unsafe fn fn_8015a580(this: usize, flag: i32) -> u32 {
 /// medium - every load, slot and store is literal; the second sub-object's
 /// vtable at `+0x78` (rather than at its own base `+0x70`) is kept as
 /// observed, and the ready-byte roles are inferred.
-pub unsafe fn fn_8015a810(this: usize) -> u32 {
+pub unsafe fn pausewindow_execute(this: usize) -> u32 {
     let obj8015a810 = Obj8015a810::at(this);
     if obj8015a810.unk_290() != 0 && obj8015a810.unk_291() != 0 {
         let sub_object = this + 0x208;
@@ -1826,7 +1826,7 @@ pub unsafe fn fn_8017fdc0(this: u32, resource: u32, arg5: u32) -> u32 {
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_80159050() {}
+pub unsafe fn game_display_finalize_state_proc_goal_settle_up() {}
 
 // ---------------------------------------------------------------------------
 // 0x80159060 - empty leaf (state-handler record)
@@ -1854,7 +1854,7 @@ pub unsafe fn fn_80159050() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_80159060() {}
+pub unsafe fn game_display_initialize_state_proc_goal_end() {}
 
 // ---------------------------------------------------------------------------
 // 0x801590A0 - empty leaf (state-handler record)
@@ -1882,7 +1882,7 @@ pub unsafe fn fn_80159060() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_801590a0() {}
+pub unsafe fn game_display_finalize_state_proc_goal_end() {}
 
 // ---------------------------------------------------------------------------
 // 0x8015AC60 - empty leaf (state-handler record)
@@ -1910,7 +1910,7 @@ pub unsafe fn fn_801590a0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_8015ac60() {}
+pub unsafe fn pausewindow_initialize_state_init_wait() {}
 
 // ---------------------------------------------------------------------------
 // 0x8015CCB0 - empty leaf (state-handler record)
@@ -1938,7 +1938,7 @@ pub unsafe fn fn_8015ac60() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_8015ccb0() {}
+pub unsafe fn sc_boot_initialize_state_fade_out_wait() {}
 
 // ---------------------------------------------------------------------------
 // 0x8015CD30 - empty leaf (state-handler record)
@@ -1966,7 +1966,7 @@ pub unsafe fn fn_8015ccb0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_8015cd30() {}
+pub unsafe fn sc_boot_finalize_state_fade_out_wait() {}
 
 // ---------------------------------------------------------------------------
 // 0x8015CDD0 - empty leaf (state-handler record)
@@ -1994,7 +1994,7 @@ pub unsafe fn fn_8015cd30() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_8015cdd0() {}
+pub unsafe fn sc_boot_finalize_state_wii_strap_key_wait() {}
 
 // ---------------------------------------------------------------------------
 // 0x8015CDE0 - empty leaf (state-handler record)
@@ -2022,7 +2022,7 @@ pub unsafe fn fn_8015cdd0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_8015cde0() {}
+pub unsafe fn sc_boot_initialize_state_wii_strap_disp_end_wait() {}
 
 // ---------------------------------------------------------------------------
 // 0x8015CE70 - empty leaf (state-handler record)
@@ -2050,7 +2050,7 @@ pub unsafe fn fn_8015cde0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_8015ce70() {}
+pub unsafe fn sc_boot_finalize_state_wii_strap_disp_end_wait() {}
 
 // ---------------------------------------------------------------------------
 // 0x8015D140 - empty leaf (state-handler record)
@@ -2078,7 +2078,7 @@ pub unsafe fn fn_8015ce70() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_8015d140() {}
+pub unsafe fn sc_boot_finalize_state_controller_information_sound_wait() {}
 
 // ---------------------------------------------------------------------------
 // 0x8015D150 - empty leaf (state-handler record)
@@ -2106,7 +2106,7 @@ pub unsafe fn fn_8015d140() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_8015d150() {}
+pub unsafe fn sc_boot_initialize_state_controller_information_key_wait() {}
 
 // ---------------------------------------------------------------------------
 // 0x8015D1B0 - empty leaf (state-handler record)
@@ -2134,7 +2134,7 @@ pub unsafe fn fn_8015d150() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_8015d1b0() {}
+pub unsafe fn sc_boot_finalize_state_controller_information_key_wait() {}
 
 // ---------------------------------------------------------------------------
 // 0x8015D1C0 - empty leaf (state-handler record)
@@ -2162,7 +2162,7 @@ pub unsafe fn fn_8015d1b0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_8015d1c0() {}
+pub unsafe fn sc_boot_initialize_state_controller_information_disp_end_wait() {}
 
 // ---------------------------------------------------------------------------
 // 0x8015D280 - empty leaf (state-handler record)
@@ -2190,7 +2190,7 @@ pub unsafe fn fn_8015d1c0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_8015d280() {}
+pub unsafe fn sc_boot_finalize_state_controller_information_disp_end_wait() {}
 
 // ---------------------------------------------------------------------------
 // 0x8015D290 - empty leaf (state-handler record)
@@ -2218,7 +2218,7 @@ pub unsafe fn fn_8015d280() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_8015d290() {}
+pub unsafe fn sc_boot_initialize_state_nand_command_end_wait() {}
 
 // ---------------------------------------------------------------------------
 // 0x8015D320 - empty leaf (state-handler record)
@@ -2246,7 +2246,7 @@ pub unsafe fn fn_8015d290() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_8015d320() {}
+pub unsafe fn sc_boot_finalize_state_nand_command_end_wait() {}
 
 // ---------------------------------------------------------------------------
 // 0x8015D390 - empty leaf (state-handler record)
@@ -2274,7 +2274,7 @@ pub unsafe fn fn_8015d320() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_8015d390() {}
+pub unsafe fn sc_boot_finalize_state_exist_file_check() {}
 
 // ---------------------------------------------------------------------------
 // 0x8015D470 - empty leaf (state-handler record)
@@ -2302,7 +2302,7 @@ pub unsafe fn fn_8015d390() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_8015d470() {}
+pub unsafe fn sc_boot_finalize_state_nand_space_check() {}
 
 // ---------------------------------------------------------------------------
 // 0x8015D630 - empty leaf (state-handler record)
@@ -2330,7 +2330,7 @@ pub unsafe fn fn_8015d470() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_8015d630() {}
+pub unsafe fn sc_boot_finalize_state_create_file() {}
 
 // ---------------------------------------------------------------------------
 // 0x8015D6F0 - empty leaf (state-handler record)
@@ -2358,7 +2358,7 @@ pub unsafe fn fn_8015d630() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_8015d6f0() {}
+pub unsafe fn sc_boot_finalize_state_load() {}
 
 // ---------------------------------------------------------------------------
 // 0x8015D700 - empty leaf (state-handler record)
@@ -2386,7 +2386,7 @@ pub unsafe fn fn_8015d6f0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_8015d700() {}
+pub unsafe fn sc_boot_initialize_state_proc_end() {}
 
 // ---------------------------------------------------------------------------
 // 0x8015D720 - empty leaf (state-handler record)
@@ -2414,7 +2414,7 @@ pub unsafe fn fn_8015d700() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_8015d720() {}
+pub unsafe fn sc_boot_finalize_state_proc_end() {}
 
 // ---------------------------------------------------------------------------
 // 0x8015D840 - empty leaf (state-handler record)
@@ -2442,7 +2442,7 @@ pub unsafe fn fn_8015d720() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_8015d840() {}
+pub unsafe fn sc_boot_finalize_state_button_input_wait() {}
 
 // ---------------------------------------------------------------------------
 // 0x8015D8E0 - empty leaf (state-handler record)
@@ -2470,7 +2470,7 @@ pub unsafe fn fn_8015d840() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_8015d8e0() {}
+pub unsafe fn sc_boot_finalize_state_window_exit_wait() {}
 
 // ---------------------------------------------------------------------------
 // 0x8015D9B0 - empty leaf (state-handler record)
@@ -2498,7 +2498,7 @@ pub unsafe fn fn_8015d8e0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_8015d9b0() {}
+pub unsafe fn sc_boot_finalize_state_go_to_error_fade_out() {}
 
 // ---------------------------------------------------------------------------
 // 0x8015DBD0 - empty leaf (state-handler record)
@@ -2526,7 +2526,7 @@ pub unsafe fn fn_8015d9b0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_8015dbd0() {}
+pub unsafe fn sc_boot_finalize_state_error_window_on_stage_wait() {}
 
 // ---------------------------------------------------------------------------
 // 0x8015DBE0 - empty leaf (state-handler record)
@@ -2554,7 +2554,7 @@ pub unsafe fn fn_8015dbd0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_8015dbe0() {}
+pub unsafe fn sc_boot_initialize_state_error_infinity_disp() {}
 
 // ---------------------------------------------------------------------------
 // 0x8015DBF0 - empty leaf (state-handler record)
@@ -2582,7 +2582,7 @@ pub unsafe fn fn_8015dbe0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_8015dbf0() {}
+pub unsafe fn sc_boot_execute_state_error_infinity_disp() {}
 
 // ===========================================================================
 // Lane P32 (leaf slice `l09`) - 1 four-byte leaf in
@@ -2617,7 +2617,7 @@ pub unsafe fn fn_8015dbf0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring word is a terminator or zero.
-pub unsafe fn fn_8014abf0() {}
+pub unsafe fn da_ply_ice_delete_ready() {}
 
 // ===========================================================================
 // Lane P34 (leaf slice `l11`) - 13 four-byte leaves in
@@ -2651,7 +2651,7 @@ pub unsafe fn fn_8014abf0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_8015dc00() {}
+pub unsafe fn sc_boot_finalize_state_error_infinity_disp() {}
 
 // ---------------------------------------------------------------------------
 // 0x80160060 - empty leaf (pointer table)
@@ -3266,7 +3266,7 @@ pub unsafe fn fn_8015a430(this: u32, flag: i32) -> u32 {
 /// # Confidence
 /// high - both byte tests, the `+0x70` receiver and the constant return are
 /// literal.
-pub unsafe fn fn_8015a890(this: u32) -> u32 {
+pub unsafe fn pausewindow_draw(this: u32) -> u32 {
     let obj8015a810 = Obj8015a810::at(this as usize);
     if obj8015a810.unk_290() != 0 && obj8015a810.unk_291() != 0 {
         platform::call1(0x8000_6EA0, this.wrapping_add(0x70));
@@ -5716,7 +5716,7 @@ pub unsafe fn fn_80152130(this: u32, target: u32) {
 /// # Confidence
 /// medium - every table, offset and argument is literal; the panel/binding
 /// roles are inferred from the call shapes.
-pub unsafe fn fn_8015a610(this: u32) -> u32 {
+pub unsafe fn pausewindow_create(this: u32) -> u32 {
     let obj8015a810 = Obj8015a810::at(this as usize);
     if obj8015a810.unk_290() != 0 {
         return 1;
@@ -6308,7 +6308,7 @@ pub unsafe fn fn_80159630(this: u32) {
 /// # Confidence
 /// high - the pointer table names this exact address and the body is one
 /// `blr` followed by zero padding.
-pub unsafe fn fn_8015ad70() {}
+pub unsafe fn pausewindow_finalize_state_init_wait() {}
 
 /// Empty data-referenced leaf; returns without touching a register.
 ///
@@ -6330,7 +6330,7 @@ pub unsafe fn fn_8015ad70() {}
 /// # Confidence
 /// high - the pointer table names this exact address and the body is one
 /// `blr` followed by zero padding.
-pub unsafe fn fn_8015c700() {}
+pub unsafe fn sc_boot_finalize_state_reset_wait() {}
 
 // ===========================================================================
 // Lane P116 - deferred2 slice `work/phase15/deferred2/e02.tsv` -
@@ -7395,7 +7395,7 @@ pub unsafe fn fn_8014ac00() -> u32 {
 ///
 /// # Confidence
 /// high - offsets and constants literal.
-pub unsafe fn fn_80158e10(this: usize) {
+pub unsafe fn game_display_initialize_state_proc_main_game(this: usize) {
     let obj80158e10 = Obj80158e10::at(this);
     obj80158e10.set_unk_43c(0);
     obj80158e10.set_unk_451(0);
@@ -7416,7 +7416,7 @@ pub unsafe fn fn_80158e10(this: usize) {
 ///
 /// # Confidence
 /// high - both descriptors, the gate words and the branch target literal.
-pub unsafe fn fn_80158e30(this: usize) {
+pub unsafe fn game_display_execute_state_proc_main_game(this: usize) {
     let obj80158e10 = Obj80158e10::at(this);
     if obj80158e10.unk_438() == 1 {
         obj80158e10.set_unk_440(0);
@@ -7439,7 +7439,7 @@ pub unsafe fn fn_80158e30(this: usize) {
 ///
 /// # Confidence
 /// high - all five words literal.
-pub unsafe fn fn_80158eb0(this: usize) {
+pub unsafe fn game_display_initialize_state_proc_main_pause(this: usize) {
     let obj80158e10 = Obj80158e10::at(this);
     obj80158e10.set_unk_43c(1);
     obj80158e10.set_unk_438(0);
@@ -7457,7 +7457,7 @@ pub unsafe fn fn_80158eb0(this: usize) {
 ///
 /// # Confidence
 /// high - gate word, offset and descriptor literal.
-pub unsafe fn fn_80158ed0(this: usize) {
+pub unsafe fn game_display_execute_state_proc_main_pause(this: usize) {
     let obj80158e10 = Obj80158e10::at(this);
     if obj80158e10.unk_440() != 1 {
         return;
@@ -7477,7 +7477,7 @@ pub unsafe fn fn_80158ed0(this: usize) {
 ///
 /// # Confidence
 /// high - all three words literal.
-pub unsafe fn fn_80158f00(this: usize) {
+pub unsafe fn game_display_finalize_state_proc_main_pause(this: usize) {
     let obj80158e10 = Obj80158e10::at(this);
     obj80158e10.set_unk_440(0);
 }
@@ -7496,7 +7496,7 @@ pub unsafe fn fn_80158f00(this: usize) {
 ///
 /// # Confidence
 /// high - globals, shifts and both terminators literal.
-pub unsafe fn fn_80158f10(this: usize) {
+pub unsafe fn game_display_initialize_state_proc_goal_settle_up(this: usize) {
     let obj80158e10 = Obj80158e10::at(this);
     obj80158e10.set_unk_40c(10);
     obj80158e10.set_unk_410(50);
@@ -7523,7 +7523,7 @@ pub unsafe fn fn_80158f10(this: usize) {
 ///
 /// # Confidence
 /// high - comparison and both terminators literal.
-pub unsafe fn fn_80159070(this: usize) {
+pub unsafe fn game_display_execute_state_proc_goal_end(this: usize) {
     let obj80158e10 = Obj80158e10::at(this);
     let current = obj80158e10.unk_400();
     let limit = obj80158e10.unk_408();
@@ -7616,7 +7616,7 @@ pub unsafe fn fn_80159e00(this: usize) {
 ///
 /// # Confidence
 /// high - offsets and constants literal.
-pub unsafe fn fn_8015ae50(this: usize) {
+pub unsafe fn pausewindow_finalize_state_open_anime_end_wait(this: usize) {
     let obj8015a810 = Obj8015a810::at(this);
     obj8015a810.set_unk_294(0);
     obj8015a810.set_unk_292(0);
@@ -7635,7 +7635,7 @@ pub unsafe fn fn_8015ae50(this: usize) {
 ///
 /// # Confidence
 /// high - all three words literal.
-pub unsafe fn fn_8015af40(this: usize) {
+pub unsafe fn pausewindow_finalize_state_button_change_anime_end_wait(this: usize) {
     let obj8015a810 = Obj8015a810::at(this);
     obj8015a810.set_unk_294(0);
 }
@@ -7651,7 +7651,7 @@ pub unsafe fn fn_8015af40(this: usize) {
 ///
 /// # Confidence
 /// high - one word literal.
-pub unsafe fn fn_8015af50(this: u32) {
+pub unsafe fn pausewindow_initialize_state_pause_disp(this: u32) {
     call1(0x8015_AC30, this);
 }
 
@@ -7667,7 +7667,7 @@ pub unsafe fn fn_8015af50(this: u32) {
 ///
 /// # Confidence
 /// high - all three words literal.
-pub unsafe fn fn_8015b020() {
+pub unsafe fn pausewindow_finalize_state_pause_disp() {
     call2(0x8010_C780, read_u32(crate::engine::globals::SDA_BASE - 0x53B8), 0);
 }
 
@@ -7683,7 +7683,7 @@ pub unsafe fn fn_8015b020() {
 ///
 /// # Confidence
 /// high - all constants and offsets literal.
-pub unsafe fn fn_8015b030(this: usize) {
+pub unsafe fn pausewindow_initialize_state_hit_anime_end_wait(this: usize) {
     let obj8015a810 = Obj8015a810::at(this);
     let index = obj8015a810.unk_284().wrapping_add(9);
     obj8015a810.set_unk_294(1);
@@ -7701,7 +7701,7 @@ pub unsafe fn fn_8015b030(this: usize) {
 ///
 /// # Confidence
 /// high - all three words literal.
-pub unsafe fn fn_8015b0b0(this: usize) {
+pub unsafe fn pausewindow_finalize_state_hit_anime_end_wait(this: usize) {
     let obj8015a810 = Obj8015a810::at(this);
     obj8015a810.set_unk_294(0);
 }
@@ -7718,7 +7718,7 @@ pub unsafe fn fn_8015b0b0(this: usize) {
 ///
 /// # Confidence
 /// high - all constants and offsets literal.
-pub unsafe fn fn_8015b0c0(this: usize) -> u32 {
+pub unsafe fn pausewindow_initialize_state_clouse_anime_end_wait(this: usize) -> u32 {
     let obj8015a810 = Obj8015a810::at(this);
     obj8015a810.set_unk_294(1);
     call3(0x800C_92F0, (this + 0x70) as u32, 2, 0)
@@ -7735,7 +7735,7 @@ pub unsafe fn fn_8015b0c0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - all three words literal.
-pub unsafe fn fn_8015b140(this: usize) {
+pub unsafe fn pausewindow_finalize_state_clouse_anime_end_wait(this: usize) {
     let obj8015a810 = Obj8015a810::at(this);
     obj8015a810.set_unk_294(0);
 }
@@ -7854,7 +7854,7 @@ pub unsafe fn fn_8015bcf0() -> u32 {
 /// medium-high - the decrements, the positive test and the slot are literal; the
 /// `+0x18` slot's role (state-id setter) is inferred from the sibling bodies and
 /// from `0x80377548` being `dScBoot_c::StateID_WiiStrapDispEnd`.
-pub unsafe fn fn_8015cd90(this: usize) {
+pub unsafe fn sc_boot_execute_state_wii_strap_key_wait(this: usize) {
     let obj8015cd90 = Obj8015cd90::at(this);
     let first = obj8015cd90.unk_10c() as i32;
     let second = obj8015cd90.unk_108();
@@ -7884,7 +7884,7 @@ pub unsafe fn fn_8015cd90(this: usize) {
 ///
 /// # Confidence
 /// high - the tail branch is explicit; only the callee's meaning is unknown.
-pub unsafe fn fn_8015cf60() -> u32 {
+pub unsafe fn sc_boot_finalize_state_wii_strap_fade_out() -> u32 {
     let singleton = read_u32(crate::boot::entry::SDA1_BASE - 0x53A8);
     platform::call2(0x8010_E490, singleton, 0)
 }
@@ -7911,7 +7911,7 @@ pub unsafe fn fn_8015cf60() -> u32 {
 /// # Confidence
 /// medium-high - both guards, the `+0x102` test and the slot are literal; the
 /// `r5` pass-through is the caller's word.
-pub unsafe fn fn_8015d0f0(this: usize, param_5: u32) {
+pub unsafe fn sc_boot_execute_state_controller_information_sound_wait(this: usize, param_5: u32) {
     let obj8015cd90 = Obj8015cd90::at(this);
     let first = obj8015cd90.unk_108() as i32;
     if first > 0 {
@@ -7954,7 +7954,7 @@ pub unsafe fn fn_8015d0f0(this: usize, param_5: u32) {
 /// # Confidence
 /// medium-high - the two decrement forms differ exactly as written, and the
 /// `+0xFC`/`+0x20C` latch is literal.
-pub unsafe fn fn_8015d160(this: usize) {
+pub unsafe fn sc_boot_execute_state_controller_information_key_wait(this: usize) {
     let obj8015cd90 = Obj8015cd90::at(this);
     let first = obj8015cd90.unk_108() as i32;
     if first > 0 {
@@ -7989,7 +7989,7 @@ pub unsafe fn fn_8015d160(this: usize) {
 ///
 /// # Confidence
 /// high - two instructions.
-pub unsafe fn fn_8015d640() -> u32 {
+pub unsafe fn sc_boot_initialize_state_load() -> u32 {
     let singleton = read_u32(crate::boot::entry::SDA1_BASE - 0x5640);
     platform::call1(0x800E_1680, singleton)
 }
@@ -8005,7 +8005,7 @@ pub unsafe fn fn_8015d640() -> u32 {
 ///
 /// # Confidence
 /// high - three instructions.
-pub unsafe fn fn_8015d710() -> u32 {
+pub unsafe fn sc_boot_execute_state_proc_end() -> u32 {
     platform::call2(0x8010_17D0, 0, 0)
 }
 
@@ -8021,7 +8021,7 @@ pub unsafe fn fn_8015d710() -> u32 {
 ///
 /// # Confidence
 /// high - five stores/loads and no calls.
-pub unsafe fn fn_8015d730(this: usize) {
+pub unsafe fn sc_boot_initialize_state_new_save_file_disp(this: usize) {
     let obj8015cd90 = Obj8015cd90::at(this);
     let sub = obj8015cd90.unk_f4() as usize;
     Obj8015d730Sub::at(sub).set_unk_28c(0);
@@ -8047,7 +8047,7 @@ pub unsafe fn fn_8015d730(this: usize) {
 ///
 /// # Confidence
 /// medium-high - the guard, the state id and the slot are literal.
-pub unsafe fn fn_8015d750(this: usize, param_5: u32) {
+pub unsafe fn sc_boot_execute_state_new_save_file_disp(this: usize, param_5: u32) {
     let obj8015cd90 = Obj8015cd90::at(this);
     let sub = obj8015cd90.unk_f4() as usize;
     let sub_view = Obj8015d730Sub::at(sub);
@@ -8075,7 +8075,7 @@ pub unsafe fn fn_8015d750(this: usize, param_5: u32) {
 ///
 /// # Confidence
 /// high - two instructions.
-pub unsafe fn fn_8015d7b0(this: usize) {
+pub unsafe fn sc_boot_initialize_state_button_input_wait(this: usize) {
     let obj8015cd90 = Obj8015cd90::at(this);
     obj8015cd90.set_unk_105(1);
 }
@@ -8091,7 +8091,7 @@ pub unsafe fn fn_8015d7b0(this: usize) {
 ///
 /// # Confidence
 /// high - three instructions.
-pub unsafe fn fn_8015d850(this: usize) {
+pub unsafe fn sc_boot_initialize_state_window_exit_wait(this: usize) {
     let obj8015cd90 = Obj8015cd90::at(this);
     let sub = obj8015cd90.unk_f4() as usize;
     let sub_view = Obj8015d730Sub::at(sub);
@@ -8111,7 +8111,7 @@ pub unsafe fn fn_8015d850(this: usize) {
 ///
 /// # Confidence
 /// high - two globals and two stores.
-pub unsafe fn fn_8015dad0() {
+pub unsafe fn sc_boot_initialize_state_error_window_on_stage_wait() {
     let source = read_u32(crate::boot::entry::SDA1_BASE - 0x56C8) as usize;
     let source_view = Obj8015dad0Source::at(source);
     let block = read_u32(crate::boot::entry::SDA1_BASE - 0x53A8) as usize;
@@ -8909,7 +8909,7 @@ pub unsafe fn fn_8017ffe0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - literal constant, offset and store width.
-pub unsafe fn fn_80158ea0(this: usize) {
+pub unsafe fn game_display_finalize_state_proc_main_game(this: usize) {
     let obj80158e10 = Obj80158e10::at(this);
     obj80158e10.set_unk_451(1);
 }

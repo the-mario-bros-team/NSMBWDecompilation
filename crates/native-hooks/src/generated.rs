@@ -48371,7 +48371,7 @@ unsafe fn n_806a8ee0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::objects::jr_floor_fire::fn_806a8ee0(gprs[3] as usize);
+        nsmbw::objects::jr_floor_fire::da_jr_floor_fire_execute_state_burn(gprs[3] as usize);
         0
     })
 }
@@ -54732,7 +54732,7 @@ unsafe fn n_806d2330(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::objects::lifts::lift_remocon_seesaw::fn_806d2330(gprs[3] as usize);
+        nsmbw::objects::lifts::lift_remocon_seesaw::da_lift_remocon_seesaw_initialize_state_move(gprs[3] as usize);
         0
     })
 }
@@ -54745,7 +54745,7 @@ unsafe fn n_806d2390(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::objects::lifts::lift_remocon_seesaw::fn_806d2390(gprs[3] as usize);
+        nsmbw::objects::lifts::lift_remocon_seesaw::da_lift_remocon_seesaw_execute_state_move(gprs[3] as usize);
         0
     })
 }
@@ -95275,7 +95275,7 @@ unsafe fn n_80c123e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::bosses::roy_castle::fn_80c123e0(gprs[3] as usize);
+        nsmbw::bosses::roy_castle::da_en_boss_castle_roy_damage_proc(gprs[3] as usize);
         0
     })
 }

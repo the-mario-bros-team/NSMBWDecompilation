@@ -1355,7 +1355,7 @@ pub unsafe fn fn_80044b70() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_80061a60() {}
+pub unsafe fn da_light_base_initialize_state_search_id() {}
 
 // ---------------------------------------------------------------------------
 // 0x80061A70 - empty leaf (pointer table)
@@ -1380,7 +1380,7 @@ pub unsafe fn fn_80061a60() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_80061a70() {}
+pub unsafe fn da_light_base_finalize_state_search_id() {}
 
 // ---------------------------------------------------------------------------
 // 0x80061AD0 - empty leaf (pointer table)
@@ -1761,7 +1761,7 @@ pub unsafe fn fn_80063bd0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_80063be0() {}
+pub unsafe fn da_spin_child_base_initialize_state_search_id() {}
 
 // ---------------------------------------------------------------------------
 // 0x80063BF0 - empty leaf (pointer table)
@@ -1786,7 +1786,7 @@ pub unsafe fn fn_80063be0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_80063bf0() {}
+pub unsafe fn da_spin_child_base_finalize_state_search_id() {}
 
 // ---------------------------------------------------------------------------
 // 0x80063C30 - empty leaf (pointer table)
@@ -1811,7 +1811,7 @@ pub unsafe fn fn_80063bf0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_80063c30() {}
+pub unsafe fn da_spin_child_base_execute_state_move() {}
 
 //
 // Phase 1.5 lane P22: 4-byte `blr` leaves referenced by data pointers.
@@ -5380,7 +5380,7 @@ pub unsafe fn fn_80063bb0() -> u32 {
 ///
 /// # Confidence
 /// high - literal.
-pub unsafe fn fn_80063c00(this: usize) -> u32 {
+pub unsafe fn da_spin_child_base_execute_state_search_id(this: usize) -> u32 {
     let value = crate::platform::read_u8(this + 0x3DC) as u32;
     crate::platform::call2(0x8006_3960, this as u32, value)
 }
@@ -5396,7 +5396,7 @@ pub unsafe fn fn_80063c00(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - literal.
-pub unsafe fn fn_80063c10(this: usize) -> u32 {
+pub unsafe fn da_spin_child_base_initialize_state_move(this: usize) -> u32 {
     let holder = crate::platform::read_u32(this + 0x60) as usize;
     let method = crate::platform::read_u32(holder + 0xE4) as usize;
     crate::platform::call1(method, this as u32)
@@ -5413,7 +5413,7 @@ pub unsafe fn fn_80063c10(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - literal.
-pub unsafe fn fn_80063c20() {}
+pub unsafe fn da_spin_child_base_finalize_state_move() {}
 
 /// Forwards to `vtable[0x18]` of the holder at `+0x394`, passing `this + 0x394`.
 ///

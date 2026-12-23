@@ -34756,7 +34756,7 @@ pub unsafe fn d_ac_py_finalize_state_demo_fall_down(this: usize) {
 //
 // | word | state | target | owner |
 // |---|---:|---|---|
-// | `0x80326D10` | `AloneWait` | `0x8014BBE0` | [`fn_8014bbe0`] (this pass) |
+// | `0x80326D10` | `AloneWait` | `0x8014BBE0` | [`da_yoshi_finalize_state_alone_wait`] (this pass) |
 // | `0x80326D1C` | `AloneWait` | `0x8014BBF0` | [`wm_player_state_move`] |
 // | `0x80326D28` | `AloneWait` | `0x8014BAE0` | [`wm_player_state_ready`] |
 // | `0x80326D34` | `BlockOut` | `0x8014BFB0` | [`wm_player_clear_move_flags`] |
@@ -34765,7 +34765,7 @@ pub unsafe fn d_ac_py_finalize_state_demo_fall_down(this: usize) {
 // | `0x80326D58` | `DamageRun` | `0x8014C200` | [`wm_player_clear_flag_84`] |
 // | `0x80326D64` | `DamageRun` | `0x8014C240` | [`wm_player_turn`] |
 // | `0x80326D70` | `DamageRun` | `0x8014C170` | [`wm_player_state_attached`] |
-// | `0x80326D7C` | `StartRideOn` | `0x8014C400` | [`fn_8014c400`] (this pass) |
+// | `0x80326D7C` | `StartRideOn` | `0x8014C400` | [`da_yoshi_finalize_state_start_ride_on`] (this pass) |
 // | `0x80326D88` | `StartRideOn` | `0x8014C410` | [`wm_player_update`] |
 // | `0x80326D94` | `StartRideOn` | `0x8014C3A0` | [`wm_player_idle_sound`] |
 //
@@ -34840,7 +34840,7 @@ pub unsafe fn d_ac_py_finalize_state_demo_fall_down(this: usize) {
 ///
 /// # Confidence
 /// high - the bit id and the tail branch are the whole body.
-pub unsafe fn fn_8014bbe0(this: usize) {
+pub unsafe fn da_yoshi_finalize_state_alone_wait(this: usize) {
     crate::game::player::da_pl_base_off_status(this, 0xCB);
 }
 
@@ -34851,7 +34851,7 @@ pub unsafe fn fn_8014bbe0(this: usize) {
 /// `li r4,0x7A` + `b 0x80056CB0`: clears status bit `0x7A` and returns.
 ///
 /// First handler of `daYoshi_c::StateID_StartRideOn`; the second untabled word
-/// of the `0x80326D0C` window. Same shape as [`fn_8014bbe0`] with bit `0x7A`
+/// of the `0x80326D0C` window. Same shape as [`da_yoshi_finalize_state_alone_wait`] with bit `0x7A`
 /// (122), the sibling status clear of the mount state.
 ///
 /// # Original (untabled)
@@ -34877,7 +34877,7 @@ pub unsafe fn fn_8014bbe0(this: usize) {
 ///
 /// # Confidence
 /// high - the bit id and the tail branch are the whole body.
-pub unsafe fn fn_8014c400(this: usize) {
+pub unsafe fn da_yoshi_finalize_state_start_ride_on(this: usize) {
     crate::game::player::da_pl_base_off_status(this, 0x7A);
 }
 
@@ -35008,7 +35008,7 @@ pub unsafe fn fn_8014c400(this: usize) {
 ///
 /// # Confidence
 /// high - the bit id and the tail branch are the whole body.
-pub unsafe fn fn_8014ed30(this: usize) {
+pub unsafe fn da_yoshi_initialize_state_eat_none(this: usize) {
     crate::game::player::da_pl_base_on_status(this, 0xB1);
 }
 
@@ -35019,7 +35019,7 @@ pub unsafe fn fn_8014ed30(this: usize) {
 /// `li r4,0xB1` + `b 0x80056CB0`: clears status bit `0xB1` and returns.
 ///
 /// First handler word of `daYoshi_c::StateID_EatNone` (template word
-/// `0x80326F2C`) and the exact sibling of [`fn_8014ed30`] on the clear helper
+/// `0x80326F2C`) and the exact sibling of [`da_yoshi_initialize_state_eat_none`] on the clear helper
 /// [`crate::game::player::da_pl_base_off_status`]: both thunks name the same status bit
 /// `0xB1`, cleared in record group 0 and set in record group 2.
 ///
@@ -35045,7 +35045,7 @@ pub unsafe fn fn_8014ed30(this: usize) {
 ///
 /// # Confidence
 /// high - the bit id and the tail branch are the whole body.
-pub unsafe fn fn_8014ed40(this: usize) {
+pub unsafe fn da_yoshi_finalize_state_eat_none(this: usize) {
     crate::game::player::da_pl_base_off_status(this, 0xB1);
 }
 
@@ -35088,7 +35088,7 @@ pub unsafe fn fn_8014ed40(this: usize) {
 /// # Confidence
 /// high - the guard, the byte copy and the tail branch are literal, and the
 /// branch target is the already-translated [`wm_attach_range_check`].
-pub unsafe fn fn_8014fee0(object: usize) {
+pub unsafe fn da_yoshi_execute_state_eat_mouth(object: usize) {
     let yoshi = DaYoshi::at(object);
     let act = DActor::at(object);
     if yoshi.unk_1524() == 0 {
@@ -35638,7 +35638,7 @@ pub unsafe fn fn_8011a970(this: usize, height: f32) {
 /// # Confidence
 /// high - the nested probe ladder, the two bucket decrements and the animation
 /// selectors (`0x800707E0`/`0x80070760`) are literal.
-pub unsafe fn fn_8011abd0(this: usize) {
+pub unsafe fn da_fire_ball_player_execute_state_move(this: usize) {
     let fire_ball_player = DaFireBallPlayer::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
@@ -35771,7 +35771,7 @@ pub unsafe fn fn_8011af70(this: usize, free: i32) -> usize {
 // `0x8011Axxx` targets and leaves the `0x8004xxxx`/`0x8006xxxx` half in
 // `src/game/player.rs`. Four of the five are in the bare-stub run below the
 // constructor `0x8011A470`; the fifth (slot 3) is the bucket-release body that
-// mirrors [`fn_8011a570`] and [`fn_8011abd0`].
+// mirrors [`fn_8011a570`] and [`da_fire_ball_player_execute_state_move`].
 //
 // Census after this pass: 78 slots, 78 covered, 0 uncovered, 0 prologue.
 //
@@ -35925,7 +35925,7 @@ pub unsafe fn fn_8011ab50(this: usize) -> u32 {
 /// # Confidence
 /// high - the branch displacement resolves exactly to the `bclr` word at
 /// `0x800412B0`.
-pub unsafe fn fn_8011abb0() {
+pub unsafe fn da_fire_ball_player_initialize_state_move() {
     platform::call0(E269_STUB_800412B0);
 }
 
@@ -35935,7 +35935,7 @@ pub unsafe fn fn_8011abb0() {
 
 /// Tail-jumps to the empty stub `0x800412C0`.
 ///
-/// Sits between slot 54 ([`fn_8011abb0`]) and slot 55 ([`fn_8011abd0`]); the
+/// Sits between slot 54 ([`da_fire_ball_player_initialize_state_move`]) and slot 55 ([`da_fire_ball_player_execute_state_move`]); the
 /// two tail-jumps and their stubs are the family's "no optional behaviour"
 /// hooks.
 ///
@@ -35960,7 +35960,7 @@ pub unsafe fn fn_8011abb0() {
 /// # Confidence
 /// high - the branch displacement resolves exactly to the `bclr` word at
 /// `0x800412C0`.
-pub unsafe fn fn_8011abc0() {
+pub unsafe fn da_fire_ball_player_finalize_state_move() {
     platform::call0(E269_STUB_800412C0);
 }
 
@@ -42497,7 +42497,7 @@ pub unsafe fn da_en_eat_coin_initialize_state_eat_out(this: usize) {
 ///
 /// # Confidence
 /// high - the four bytes are exactly `blr`.
-pub unsafe fn fn_8010fb40() {}
+pub unsafe fn da_en_eat_coin_execute_state_eat_out() {}
 
 // ---------------------------------------------------------------------------
 // 0x8010FB30 - `obj_coin` slot 121 (vtable +0x1EC): empty hook
@@ -42526,7 +42526,7 @@ pub unsafe fn fn_8010fb40() {}
 ///
 /// # Confidence
 /// high - the four bytes are exactly `blr`.
-pub unsafe fn fn_8010fb30() {}
+pub unsafe fn da_en_eat_coin_finalize_state_eat_out() {}
 
 // ===========================================================================
 // Wave 292 lane D (`_D292`) - three open slots of the 0x8032269C state vtable

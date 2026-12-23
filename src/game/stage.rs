@@ -26734,7 +26734,7 @@ pub unsafe fn contact_state_record_fill_and_notice(this: usize, _target: usize, 
 ///
 /// # Confidence
 /// high - both instructions are literal.
-pub unsafe fn fn_800a6890() -> u32 {
+pub unsafe fn d_en_jr_clown_base_is_quake_damage() -> u32 {
     0
 }
 
@@ -26982,7 +26982,7 @@ pub unsafe fn fn_800a6720() {}
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row and no export file for `0x800A55C0`.
 /// - Extent: 68 bytes, `0x800A55C0..0x800A5604`; 8 zero bytes precede it and 12
-///   zero bytes follow, then [`fn_800a5610`] (slot 160).
+///   zero bytes follow, then [`en_jr_clown_base_finalize_state_demo_wait`] (slot 160).
 /// - Table: slot 158 of the `0x80313760` vtable (word `0x803139E0`, offset
 ///   `+0x280`).
 /// - observed: `li r4,3` / `lwz r12,r3+0x60` / `lwz r12,r12+0x378` /
@@ -27076,7 +27076,7 @@ pub unsafe fn actor_contact_probe_clear_ec_on_contact(this: usize) {
 ///
 /// # Confidence
 /// high - the constant, destination and return are literal.
-pub unsafe fn fn_800a5610(this: usize) {
+pub unsafe fn en_jr_clown_base_finalize_state_demo_wait(this: usize) {
     DBaseActor::at(this).pos().set_z(read_f32(W253B_F_3064));
 }
 
@@ -27450,7 +27450,7 @@ pub unsafe fn actor_short_frame_step_no_contact(this: usize) {
 ///
 /// # Confidence
 /// high - the body is a single return instruction.
-pub unsafe fn fn_800a58a0() {}
+pub unsafe fn en_jr_clown_base_finalize_state_move() {}
 
 // ---------------------------------------------------------------------------
 // slot 167 - 0x800A59D0

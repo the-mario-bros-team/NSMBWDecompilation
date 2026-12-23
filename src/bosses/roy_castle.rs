@@ -660,7 +660,7 @@ pub unsafe fn fn_80c12070(actor: usize) -> u32 {
 /// # Confidence
 /// medium - both calls and the sound id are literal; the `0x800A9EC0` role is
 /// inferred from the surrounding destructor family.
-pub unsafe fn fn_80c123e0(actor: usize) {
+pub unsafe fn da_en_boss_castle_roy_damage_proc(actor: usize) {
     platform::call2(0x8019_7E30, (actor + DEnBoss::OFFSET_SOUND) as u32, 0x52C);
     platform::call1(0x800A_9EC0, actor as u32);
 }

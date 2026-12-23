@@ -1202,7 +1202,7 @@ pub unsafe fn fn_800fe2a0(this: u32, deleting: i32) -> u32 {
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_800dcdc0() {}
+pub unsafe fn remocon_mng_d_connect_d_extension_finalize_state_other() {}
 
 // ---------------------------------------------------------------------------
 // 0x800DDFB0 - empty leaf (pointer table)
@@ -1227,7 +1227,7 @@ pub unsafe fn fn_800dcdc0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_800ddfb0() {}
+pub unsafe fn replay_play_finalize_state_start_wait() {}
 
 // ---------------------------------------------------------------------------
 // 0x800DDFC0 - empty leaf (pointer table)
@@ -1252,7 +1252,7 @@ pub unsafe fn fn_800ddfb0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_800ddfc0() {}
+pub unsafe fn replay_play_execute_state_start_wait() {}
 
 // ---------------------------------------------------------------------------
 // 0x800DDFE0 - empty leaf (pointer table)
@@ -1277,7 +1277,7 @@ pub unsafe fn fn_800ddfc0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_800ddfe0() {}
+pub unsafe fn replay_play_finalize_state_wait() {}
 
 // ---------------------------------------------------------------------------
 // 0x800DDFF0 - empty leaf (pointer table)
@@ -1302,7 +1302,7 @@ pub unsafe fn fn_800ddfe0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_800ddff0() {}
+pub unsafe fn replay_play_execute_state_wait() {}
 
 // ---------------------------------------------------------------------------
 // 0x800DE010 - empty leaf (pointer table)
@@ -1327,7 +1327,7 @@ pub unsafe fn fn_800ddff0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_800de010() {}
+pub unsafe fn replay_play_finalize_state_play() {}
 
 // ---------------------------------------------------------------------------
 // 0x800DE270 - empty leaf (pointer table)
@@ -1352,7 +1352,7 @@ pub unsafe fn fn_800de010() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_800de270() {}
+pub unsafe fn replay_play_finalize_state_play_end() {}
 
 // ---------------------------------------------------------------------------
 // 0x800DE280 - empty leaf (pointer table)
@@ -1377,7 +1377,7 @@ pub unsafe fn fn_800de270() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_800de280() {}
+pub unsafe fn replay_play_execute_state_play_end() {}
 
 // ---------------------------------------------------------------------------
 // 0x800DF750 - empty leaf (pointer table)
@@ -1503,7 +1503,7 @@ pub unsafe fn fn_800e5370() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_800e9cf0() {}
+pub unsafe fn wan_kusari_initialize_state_ready() {}
 
 // ---------------------------------------------------------------------------
 // 0x800E9D00 - empty leaf (pointer table)
@@ -1528,7 +1528,7 @@ pub unsafe fn fn_800e9cf0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_800e9d00() {}
+pub unsafe fn wan_kusari_finalize_state_ready() {}
 
 // ---------------------------------------------------------------------------
 // 0x800E9D90 - empty leaf (pointer table)
@@ -1553,7 +1553,7 @@ pub unsafe fn fn_800e9d00() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_800e9d90() {}
+pub unsafe fn wan_kusari_initialize_state_normal() {}
 
 // ---------------------------------------------------------------------------
 // 0x800E9DA0 - empty leaf (pointer table)
@@ -1578,7 +1578,7 @@ pub unsafe fn fn_800e9d90() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_800e9da0() {}
+pub unsafe fn wan_kusari_finalize_state_normal() {}
 
 // ---------------------------------------------------------------------------
 // 0x800E9DC0 - empty leaf (pointer table)
@@ -1603,7 +1603,7 @@ pub unsafe fn fn_800e9da0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_800e9dc0() {}
+pub unsafe fn wan_kusari_initialize_state_tight() {}
 
 // ---------------------------------------------------------------------------
 // 0x800E9DD0 - empty leaf (pointer table)
@@ -1628,7 +1628,7 @@ pub unsafe fn fn_800e9dc0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_800e9dd0() {}
+pub unsafe fn wan_kusari_finalize_state_tight() {}
 
 // ---------------------------------------------------------------------------
 // 0x800E9DF0 - empty leaf (pointer table)
@@ -1653,7 +1653,7 @@ pub unsafe fn fn_800e9dd0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_800e9df0() {}
+pub unsafe fn wan_kusari_initialize_state_release() {}
 
 // ---------------------------------------------------------------------------
 // 0x800E9E00 - empty leaf (pointer table)
@@ -1678,7 +1678,7 @@ pub unsafe fn fn_800e9df0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_800e9e00() {}
+pub unsafe fn wan_kusari_finalize_state_release() {}
 
 // ---------------------------------------------------------------------------
 // 0x800E9EE0 - empty leaf (pointer table)
@@ -1703,7 +1703,7 @@ pub unsafe fn fn_800e9e00() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_800e9ee0() {}
+pub unsafe fn wan_kusari_finalize_state_collapse() {}
 
 // ---------------------------------------------------------------------------
 // 0x800E9FA0 - empty leaf (pointer table)
@@ -1728,7 +1728,7 @@ pub unsafe fn fn_800e9ee0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_800e9fa0() {}
+pub unsafe fn wan_kusari_initialize_state_dead() {}
 
 // ---------------------------------------------------------------------------
 // 0x800E9FB0 - empty leaf (pointer table)
@@ -1753,7 +1753,7 @@ pub unsafe fn fn_800e9fa0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_800e9fb0() {}
+pub unsafe fn wan_kusari_finalize_state_dead() {}
 
 // ---------------------------------------------------------------------------
 // 0x800E9FC0 - empty leaf (pointer table)
@@ -1778,7 +1778,7 @@ pub unsafe fn fn_800e9fb0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_800e9fc0() {}
+pub unsafe fn wan_kusari_execute_state_dead() {}
 
 // ---------------------------------------------------------------------------
 // 0x800F2610 - empty leaf (pointer table)
@@ -1839,7 +1839,7 @@ pub unsafe fn fn_800f2610() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_800c70c0() {}
+pub unsafe fn line_mng_finalize_state_circle4x4_rightup() {}
 
 // ---------------------------------------------------------------------------
 // 0x800C7120 - empty leaf
@@ -1866,7 +1866,7 @@ pub unsafe fn fn_800c70c0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_800c7120() {}
+pub unsafe fn line_mng_finalize_state_circle4x4_left_up() {}
 
 // ---------------------------------------------------------------------------
 // 0x800C7180 - empty leaf
@@ -1893,7 +1893,7 @@ pub unsafe fn fn_800c7120() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_800c7180() {}
+pub unsafe fn line_mng_finalize_state_circle4x4_left_down() {}
 
 // ---------------------------------------------------------------------------
 // 0x800C71E0 - empty leaf
@@ -1920,7 +1920,7 @@ pub unsafe fn fn_800c7180() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_800c71e0() {}
+pub unsafe fn line_mng_finalize_state_circle4x4_right_down() {}
 
 // ---------------------------------------------------------------------------
 // 0x800CB070 - empty leaf
@@ -2249,7 +2249,7 @@ pub unsafe fn fn_800d5060() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_800d79e0() {}
+pub unsafe fn pos_go_and_come_exe_frm_initialize_state_accel() {}
 
 // ---------------------------------------------------------------------------
 // 0x800D79F0 - empty leaf
@@ -2276,7 +2276,7 @@ pub unsafe fn fn_800d79e0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_800d79f0() {}
+pub unsafe fn pos_go_and_come_exe_frm_finalize_state_accel() {}
 
 // ---------------------------------------------------------------------------
 // 0x800D7A90 - empty leaf
@@ -2303,7 +2303,7 @@ pub unsafe fn fn_800d79f0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_800d7a90() {}
+pub unsafe fn pos_go_and_come_exe_frm_initialize_state_move() {}
 
 // ---------------------------------------------------------------------------
 // 0x800D7AA0 - empty leaf
@@ -2330,7 +2330,7 @@ pub unsafe fn fn_800d7a90() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_800d7aa0() {}
+pub unsafe fn pos_go_and_come_exe_frm_finalize_state_move() {}
 
 // ---------------------------------------------------------------------------
 // 0x800D7B00 - empty leaf
@@ -2357,7 +2357,7 @@ pub unsafe fn fn_800d7aa0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_800d7b00() {}
+pub unsafe fn pos_go_and_come_exe_frm_initialize_state_decel() {}
 
 // ---------------------------------------------------------------------------
 // 0x800D7B10 - empty leaf
@@ -2384,7 +2384,7 @@ pub unsafe fn fn_800d7b00() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_800d7b10() {}
+pub unsafe fn pos_go_and_come_exe_frm_finalize_state_decel() {}
 
 // ---------------------------------------------------------------------------
 // 0x800DAF30 - empty leaf
@@ -2495,7 +2495,7 @@ pub unsafe fn fn_800dbbf0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_800dc6e0() {}
+pub unsafe fn remocon_mng_d_connect_finalize_state_shutdown() {}
 
 // ---------------------------------------------------------------------------
 // 0x800DCA10 - empty leaf
@@ -2523,7 +2523,7 @@ pub unsafe fn fn_800dc6e0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_800dca10() {}
+pub unsafe fn remocon_mng_d_connect_d_extension_finalize_state_wait() {}
 
 // ---------------------------------------------------------------------------
 // 0x800DCB60 - empty leaf
@@ -2551,7 +2551,7 @@ pub unsafe fn fn_800dca10() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_800dcb60() {}
+pub unsafe fn remocon_mng_d_connect_d_extension_finalize_state_none() {}
 
 // ---------------------------------------------------------------------------
 // 0x800DCC90 - empty leaf
@@ -2579,7 +2579,7 @@ pub unsafe fn fn_800dcb60() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_800dcc90() {}
+pub unsafe fn remocon_mng_d_connect_d_extension_finalize_state_freestyle() {}
 
 // ---------------------------------------------------------------------------
 // Lane P63 (u-slice `u04`): the remaining data-referenced standard-prologue
@@ -13781,7 +13781,7 @@ pub unsafe fn fn_800e4b50(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - every load, the clamp and the three outgoing float registers are literal.
-pub unsafe fn fn_800c55a0(this: usize) -> u32 {
+pub unsafe fn line_mng_execute_state_fall_down(this: usize) -> u32 {
     let obj800c55a0 = Obj800c55a0::at(this);
     let mut rise = crate::platform::fadds(obj800c55a0.rise() as f64, -0.0625);
     let lateral = obj800c55a0.lateral();
@@ -13826,7 +13826,7 @@ pub unsafe fn fn_800c55a0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - both pool words were read from the image; `0x800C51A0` reads only `f1`.
-pub unsafe fn fn_800c6f50(this: usize) -> u32 {
+pub unsafe fn line_mng_execute_state_circle2x2_leftup(this: usize) -> u32 {
     #[cfg(feature = "guest-memory")]
 {
     #[cfg(feature = "guest-memory")]
@@ -13859,7 +13859,7 @@ pub unsafe fn fn_800c6f50(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - both pool words were read from the image.
-pub unsafe fn fn_800c6fb0(this: usize) -> u32 {
+pub unsafe fn line_mng_execute_state_circle2x2_rightup(this: usize) -> u32 {
     #[cfg(feature = "guest-memory")]
 {
     #[cfg(feature = "guest-memory")]
@@ -13892,7 +13892,7 @@ pub unsafe fn fn_800c6fb0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - both pool words were read from the image.
-pub unsafe fn fn_800c7010(this: usize) -> u32 {
+pub unsafe fn line_mng_execute_state_circle2x2_left_down(this: usize) -> u32 {
     #[cfg(feature = "guest-memory")]
 {
     #[cfg(feature = "guest-memory")]
@@ -13925,7 +13925,7 @@ pub unsafe fn fn_800c7010(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - both pool words were read from the image.
-pub unsafe fn fn_800c7070(this: usize) -> u32 {
+pub unsafe fn line_mng_execute_state_circle2x2_right_down(this: usize) -> u32 {
     #[cfg(feature = "guest-memory")]
 {
     #[cfg(feature = "guest-memory")]
@@ -13958,7 +13958,7 @@ pub unsafe fn fn_800c7070(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - both pool words were read from the image.
-pub unsafe fn fn_800c70d0(this: usize) -> u32 {
+pub unsafe fn line_mng_execute_state_circle4x4_rightup(this: usize) -> u32 {
     #[cfg(feature = "guest-memory")]
 {
     #[cfg(feature = "guest-memory")]
@@ -13991,7 +13991,7 @@ pub unsafe fn fn_800c70d0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - both pool words were read from the image.
-pub unsafe fn fn_800c7130(this: usize) -> u32 {
+pub unsafe fn line_mng_execute_state_circle4x4_left_up(this: usize) -> u32 {
     #[cfg(feature = "guest-memory")]
 {
     #[cfg(feature = "guest-memory")]
@@ -14024,7 +14024,7 @@ pub unsafe fn fn_800c7130(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - both pool words were read from the image.
-pub unsafe fn fn_800c7190(this: usize) -> u32 {
+pub unsafe fn line_mng_execute_state_circle4x4_left_down(this: usize) -> u32 {
     #[cfg(feature = "guest-memory")]
 {
     #[cfg(feature = "guest-memory")]
@@ -14057,7 +14057,7 @@ pub unsafe fn fn_800c7190(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - both pool words were read from the image.
-pub unsafe fn fn_800c71f0(this: usize) -> u32 {
+pub unsafe fn line_mng_execute_state_circle4x4_right_down(this: usize) -> u32 {
     #[cfg(feature = "guest-memory")]
 {
     #[cfg(feature = "guest-memory")]
@@ -14487,7 +14487,7 @@ pub unsafe fn fn_800d7720(this: usize, out: usize, clock: usize, now: u32, index
 ///
 /// # Confidence
 /// high - the rate arithmetic, the two reset words and the slot call are literal.
-pub unsafe fn fn_800d7a00(this: usize) -> u32 {
+pub unsafe fn pos_go_and_come_exe_frm_execute_state_accel(this: usize) -> u32 {
     let obj800d75a0 = Obj800d75a0::at(this);
     let entry = this + (obj800d75a0.unk_74() as usize & 0x0F) * 16;
     let entry_view = Obj800d75a0Record::at(entry);
@@ -14530,7 +14530,7 @@ pub unsafe fn fn_800d7a00(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the two field updates and the slot call are literal.
-pub unsafe fn fn_800d7ab0(this: usize) -> u32 {
+pub unsafe fn pos_go_and_come_exe_frm_execute_state_move(this: usize) -> u32 {
     let obj800d75a0 = Obj800d75a0::at(this);
     let count = obj800d75a0.remaining().wrapping_sub(1);
     obj800d75a0.set_remaining(count);
@@ -14563,7 +14563,7 @@ pub unsafe fn fn_800d7ab0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the subtraction, the count and the slot call are literal.
-pub unsafe fn fn_800d7b20(this: usize) -> u32 {
+pub unsafe fn pos_go_and_come_exe_frm_execute_state_decel(this: usize) -> u32 {
     let obj800d75a0 = Obj800d75a0::at(this);
     let entry = this + (obj800d75a0.unk_74() as usize & 0x0F) * 16;
     let entry_view = Obj800d75a0Record::at(entry);
@@ -14599,7 +14599,7 @@ pub unsafe fn fn_800d7b20(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the two stores and the entry addressing are literal.
-pub unsafe fn fn_800d7b80(this: usize) {
+pub unsafe fn pos_go_and_come_exe_frm_initialize_state_wait(this: usize) {
     let obj800d75a0 = Obj800d75a0::at(this);
     let entry = this + (obj800d75a0.unk_74() as usize & 0x0F) * 16;
     let entry_view = Obj800d75a0Record::at(entry);
@@ -14620,7 +14620,7 @@ pub unsafe fn fn_800d7b80(this: usize) {
 ///
 /// # Confidence
 /// high - one read, one xor and one store.
-pub unsafe fn fn_800d7ba0(this: usize) {
+pub unsafe fn pos_go_and_come_exe_frm_finalize_state_wait(this: usize) {
     let obj800d75a0 = Obj800d75a0::at(this);
     let index = obj800d75a0.unk_74() ^ 1;
     obj800d75a0.set_unk_74(index);
@@ -14641,7 +14641,7 @@ pub unsafe fn fn_800d7ba0(this: usize) {
 ///
 /// # Confidence
 /// high - the countdown and the slot call are literal.
-pub unsafe fn fn_800d7bb0(this: usize) -> u32 {
+pub unsafe fn pos_go_and_come_exe_frm_execute_state_wait(this: usize) -> u32 {
     let obj800d75a0 = Obj800d75a0::at(this);
     let count = obj800d75a0.remaining().wrapping_sub(1);
     obj800d75a0.set_remaining(count);
@@ -14667,7 +14667,7 @@ pub unsafe fn fn_800d7bb0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - two stores.
-pub unsafe fn fn_800dc6c0(this: usize) {
+pub unsafe fn remocon_mng_d_connect_initialize_state_shutdown(this: usize) {
     let obj800dc6c0 = Obj800dc6c0::at(this);
     obj800dc6c0.set_unk_50(0xFFFF_FFFF);
     obj800dc6c0.set_unk_58(0);
@@ -14685,7 +14685,7 @@ pub unsafe fn fn_800dc6c0(this: usize) {
 ///
 /// # Confidence
 /// high - one store.
-pub unsafe fn fn_800dca00(this: usize) {
+pub unsafe fn remocon_mng_d_connect_d_extension_initialize_state_wait(this: usize) {
     let obj800dca00 = Obj800dca00::at(this);
     obj800dca00.set_unk_8(3);
 }
@@ -14702,7 +14702,7 @@ pub unsafe fn fn_800dca00(this: usize) {
 ///
 /// # Confidence
 /// high - one store.
-pub unsafe fn fn_800dcc80(this: usize) {
+pub unsafe fn remocon_mng_d_connect_d_extension_initialize_state_freestyle(this: usize) {
     let obj800dca00 = Obj800dca00::at(this);
     obj800dca00.set_unk_8(1);
 }
@@ -14719,7 +14719,7 @@ pub unsafe fn fn_800dcc80(this: usize) {
 ///
 /// # Confidence
 /// high - one store.
-pub unsafe fn fn_800dcdb0(this: usize) {
+pub unsafe fn remocon_mng_d_connect_d_extension_initialize_state_other(this: usize) {
     let obj800dca00 = Obj800dca00::at(this);
     obj800dca00.set_unk_8(2);
 }
@@ -14898,7 +14898,7 @@ pub unsafe fn fn_800dd110(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - one store.
-pub unsafe fn fn_800ddfa0(this: usize) {
+pub unsafe fn replay_play_initialize_state_start_wait(this: usize) {
     let obj800dc6c0 = Obj800dc6c0::at(this);
     obj800dc6c0.set_unk_58(0);
 }
@@ -14915,7 +14915,7 @@ pub unsafe fn fn_800ddfa0(this: usize) {
 ///
 /// # Confidence
 /// high - one store.
-pub unsafe fn fn_800ddfd0(this: usize) {
+pub unsafe fn replay_play_initialize_state_wait(this: usize) {
     let obj800dc6c0 = Obj800dc6c0::at(this);
     obj800dc6c0.set_unk_58(1);
 }
@@ -14932,7 +14932,7 @@ pub unsafe fn fn_800ddfd0(this: usize) {
 ///
 /// # Confidence
 /// high - one store.
-pub unsafe fn fn_800de000(this: usize) {
+pub unsafe fn replay_play_initialize_state_play(this: usize) {
     let obj800dc6c0 = Obj800dc6c0::at(this);
     obj800dc6c0.set_unk_58(2);
 }
@@ -14953,7 +14953,7 @@ pub unsafe fn fn_800de000(this: usize) {
 ///
 /// # Confidence
 /// high - every store and pool constant is literal.
-pub unsafe fn fn_800de210(this: usize) {
+pub unsafe fn replay_play_initialize_state_play_end(this: usize) {
     let obj800dc6c0 = Obj800dc6c0::at(this);
     obj800dc6c0.set_unk_58(3);
     obj800dc6c0.set_unk_64(0);
@@ -15172,7 +15172,7 @@ pub unsafe fn fn_800e53f0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - one literal branch.
-pub unsafe fn fn_800e9db0(this: usize) -> u32 {
+pub unsafe fn wan_kusari_execute_state_normal(this: usize) -> u32 {
     crate::platform::call1(0x800E_9540, this as u32)
 }
 
@@ -15188,7 +15188,7 @@ pub unsafe fn fn_800e9db0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - one literal branch.
-pub unsafe fn fn_800e9de0(this: usize) -> u32 {
+pub unsafe fn wan_kusari_execute_state_tight(this: usize) -> u32 {
     crate::platform::call1(0x800E_98F0, this as u32)
 }
 
@@ -15204,7 +15204,7 @@ pub unsafe fn fn_800e9de0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - one literal branch.
-pub unsafe fn fn_800e9e10(this: usize) -> u32 {
+pub unsafe fn wan_kusari_execute_state_release(this: usize) -> u32 {
     crate::platform::call1(0x800E_9A80, this as u32)
 }
 
@@ -15220,7 +15220,7 @@ pub unsafe fn fn_800e9e10(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - one immediate load.
-pub unsafe fn fn_800f2a50() -> u32 {
+pub unsafe fn d_wm_actor_get_actor_type() -> u32 {
     0
 }
 
@@ -15522,7 +15522,7 @@ pub unsafe fn fn_800d3270() -> f32 {
 ///
 /// # Confidence
 /// high - the three instructions are literal.
-pub unsafe fn fn_800dcb50(this: usize) {
+pub unsafe fn remocon_mng_d_connect_d_extension_initialize_state_none(this: usize) {
     let obj800dca00 = Obj800dca00::at(this);
     obj800dca00.set_unk_8(0);
 }

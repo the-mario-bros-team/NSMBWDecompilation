@@ -639,7 +639,7 @@ pub unsafe fn fn_806d21d0(actor: usize, riders: i8) -> u32 {
 ///
 /// # Confidence
 /// high - the call and four clears are explicit.
-pub unsafe fn fn_806d2330(actor: usize) {
+pub unsafe fn da_lift_remocon_seesaw_initialize_state_move(actor: usize) {
     abi_call1!(0x800D_AE80, actor + 0x3D0);
     DaLiftRemoconSeesaw::at(actor).set_move_wanted(0);
     DaLiftRemoconSeesaw::at(actor).set_move_active(0);
@@ -893,7 +893,7 @@ pub unsafe fn fn_806d21a0(this: usize) -> u32 {
 /// sign-extended `+0x430`, and the two `0x806D21D0` calls pass that same
 /// sign-extended value, which is still live in `r4` (the export prints one
 /// argument only because it does not track `r4`).
-pub unsafe fn fn_806d2390(this: usize) {
+pub unsafe fn da_lift_remocon_seesaw_execute_state_move(this: usize) {
     // Stack slot at `r1+8`: the mask driver stores the driver's cached byte
     // there and returns the four-slot presence mask.
     let mut driver = crate::platform::GuestLocal::new( [0u32; 2]);
@@ -954,7 +954,7 @@ pub unsafe fn fn_806d2390(this: usize) {
 /// The sibling of [`release_rider_slot`] with the pending word at `+0x53C` and the
 /// release id `0`: `-1` clears the pending word, otherwise the scene record at
 /// `0x8042A320 + slot * 0x23C` is released when `+0x381` is zero or `+0x368`
-/// equals `0`. Called at the end of the translated [`fn_806d2390`].
+/// equals `0`. Called at the end of the translated [`da_lift_remocon_seesaw_execute_state_move`].
 ///
 /// # Original
 /// - Ghidra: `FUN_806d22b0` at `0x806D22B0` (120 bytes)
@@ -976,7 +976,7 @@ pub unsafe fn fn_806d2390(this: usize) {
 ///
 /// # Confidence
 /// high - the tail branch `b 0x800B3600` at `0x806D2324` and the `cmpwi
-/// cr0,0,r0,0` gate are literal; [`fn_806d2390`] names this address with a
+/// cr0,0,r0,0` gate are literal; [`da_lift_remocon_seesaw_execute_state_move`] names this address with a
 /// single actor argument.
 pub unsafe fn fn_806d22b0(this: usize) {
     let slot = DaLiftRemoconSeesaw::at(this).rider_slot();

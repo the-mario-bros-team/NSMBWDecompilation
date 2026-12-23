@@ -163,7 +163,7 @@ pub unsafe fn fn_806a8dd0(actor: usize) {
 /// # Confidence
 /// high - both resource names, the two timers, the paragraph constants and every
 /// call argument are literal.
-pub unsafe fn fn_806a8ee0(actor: usize) {
+pub unsafe fn da_jr_floor_fire_execute_state_burn(actor: usize) {
     if platform::read_u32(actor + FBase::OFFSET_PARAMS) & 1 != 0 {
         abi_call1!(0x8006_CDE0, actor);
         abi_call1!(0x8009_55F0, actor);

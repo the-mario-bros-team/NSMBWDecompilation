@@ -3867,7 +3867,7 @@ ledgerLine	module	address	runtimeAddress	rustFile	currentName	chosenName	chosenD
 3867	d_basesNP	0x806a8aa0	0x80816120	src/objects/jr_floor_fire_mgr.rs	fn_806a8aa0				free		noName			
 3868	d_basesNP	0x806a8b90	0x80816210	src/objects/jr_floor_fire.rs	fn_806a8b90				free		noName			
 3869	d_basesNP	0x806a8dd0	0x80816450	src/objects/jr_floor_fire.rs	fn_806a8dd0				free		noName			
-3870	d_basesNP	0x806a8ee0	0x80816560	src/objects/jr_floor_fire.rs	fn_806a8ee0				free		noName			
+3870	d_basesNP	0x806a8ee0	0x80816560	src/objects/jr_floor_fire.rs	da_jr_floor_fire_execute_state_burn				free		noName			
 3871	d_basesNP	0x806a93d0	0x80816a50	src/objects/jr_floor_fire_mgr.rs	fn_806a93d0				free		noName			
 3872	d_basesNP	0x806a9430	0x80816ab0	src/objects/jr_floor_fire.rs	fn_806a9430				free		noName			
 3873	d_basesNP	0x806a9550	0x80816bd0	src/objects/jr_floor_fire.rs	fn_806a9550				free		noName			
@@ -4380,8 +4380,8 @@ ledgerLine	module	address	runtimeAddress	rustFile	currentName	chosenName	chosenD
 4380	d_basesNP	0x806d21a0	0x8083f820	src/objects/lifts/lift_remocon_seesaw.rs	fn_806d21a0				free		noName			
 4381	d_basesNP	0x806d21d0	0x8083f850	src/objects/lifts/lift_remocon_seesaw.rs	fn_806d21d0				free		noName			
 4382	d_basesNP	0x806d22b0	0x8083f930	src/objects/lifts/lift_remocon_seesaw.rs	fn_806d22b0				free		noName			
-4383	d_basesNP	0x806d2330	0x8083f9b0	src/objects/lifts/lift_remocon_seesaw.rs	fn_806d2330				free		noName			
-4384	d_basesNP	0x806d2390	0x8083fa10	src/objects/lifts/lift_remocon_seesaw.rs	fn_806d2390				free		noName			
+4383	d_basesNP	0x806d2330	0x8083f9b0	src/objects/lifts/lift_remocon_seesaw.rs	da_lift_remocon_seesaw_initialize_state_move				free		noName			
+4384	d_basesNP	0x806d2390	0x8083fa10	src/objects/lifts/lift_remocon_seesaw.rs	da_lift_remocon_seesaw_execute_state_move				free		noName			
 4385	d_basesNP	0x806d26c0	0x8083fd40	src/objects/lifts/lift_remocon_seesaw.rs	fn_806d26c0				free		noName			
 4386	d_basesNP	0x806d27e0	0x8083fe60	src/objects/lifts/lift_remocon_seesaw.rs	fn_806d27e0				free		noName			
 4387	d_basesNP	0x806d2810	0x8083fe90	src/objects/lifts/lift_remocon_seesaw.rs	fn_806d2810				free		noName			
@@ -7608,7 +7608,7 @@ ledgerLine	module	address	runtimeAddress	rustFile	currentName	chosenName	chosenD
 7608	d_en_bossNP	0x80c11e60	0x80b2e7a0	src/bosses/roy_castle.rs	fn_80c11e60				free		noName			
 7609	d_en_bossNP	0x80c12070	0x80b2e9b0	src/bosses/roy_castle.rs	fn_80c12070				free		noName			
 7610	d_en_bossNP	0x80c120d0	0x80b2ea10	src/bosses/roy_castle.rs	fn_80c120d0				free		noName			
-7611	d_en_bossNP	0x80c123e0	0x80b2ed20	src/bosses/roy_castle.rs	fn_80c123e0				free		noName			
+7611	d_en_bossNP	0x80c123e0	0x80b2ed20	src/bosses/roy_castle.rs	da_en_boss_castle_roy_damage_proc				free		noName			
 7612	d_en_bossNP	0x80c12790	0x80b2f0d0	src/bosses/roy_castle.rs	fn_80c12790				free		noName			
 7613	d_en_bossNP	0x80c12fe0	0x80b2f920	src/bosses/roy_castle.rs	da_en_boss_castle_roy_execute_state_peek_wait	daEnBossCastleRoy_c::executeState_Peek_Wait	daEnBossCastleRoy_c::executeState_Peek_Wait()	daEnBossCastleRoy_c	class	executeState_Peek_Wait	singleSource	explicit-header-name-and-relocated-vtable-pointer	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_bases/d_en_boss/d_a_en_boss_castle_roy.h#L87 | reviewedE1:39938
 7614	d_en_bossNP	0x80c13560	0x80b2fea0	src/bosses/roy_castle.rs	fn_80c13560				free		noName			
