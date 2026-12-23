@@ -41,9 +41,9 @@ use crate::game::bases::*;
 pub unsafe fn fn_807429c0(actor: usize) -> usize {
     platform::call1(0x8009_4E80, actor as u32);
     platform::write_u32(actor + DaTopBGForCastleLudwig::OFFSET_VPTR, crate::platform::rel(0x8080_FF80));
-    abi_call1!(0x8006_9020, actor + DaTopBGForCastleLudwig::OFFSET_UNK_524);
-    DaTopBGForCastleLudwig::at(actor).set_unk_540(0);
-    abi_call1!(0x8016_9CD0, actor + DaTopBGForCastleLudwig::OFFSET_UNK_544);
+    abi_call1!(0x8006_9020, actor + DaTopBGForCastleLudwig::OFFSET_ALLOCATOR);
+    DaTopBGForCastleLudwig::at(actor).set_res_file(0);
+    abi_call1!(0x8016_9CD0, actor + DaTopBGForCastleLudwig::OFFSET_MODEL);
     abi_call5!(
         0x802D_C9A0,
         actor + DaTopBGForCastleLudwig::OFFSET_UNK_584,
@@ -147,7 +147,7 @@ pub unsafe fn fn_807429b0() -> u32 {
 pub unsafe fn fn_80742b90(actor: usize) {
     abi_call5!(
         0x8006_90C0,
-        actor + DaTopBGForCastleLudwig::OFFSET_UNK_524,
+        actor + DaTopBGForCastleLudwig::OFFSET_ALLOCATOR,
         0xFFFF_FFFF,
         platform::read_u32(0x8037_7C48),
         0,
@@ -162,20 +162,20 @@ pub unsafe fn fn_80742b90(actor: usize) {
         crate::platform::rel(0x8080_FF68u32),
         crate::platform::rel(0x8080_FF4Cu32)
     );
-    DaTopBGForCastleLudwig::at(actor).set_unk_540(resource);
+    DaTopBGForCastleLudwig::at(actor).set_res_file(resource);
 
-    let mut binding = crate::platform::GuestLocal::new( [abi_call2!(0x8023_9E30, actor + DaTopBGForCastleLudwig::OFFSET_UNK_540, crate::platform::rel(0x8080_FF68u32))]);
+    let mut binding = crate::platform::GuestLocal::new( [abi_call2!(0x8023_9E30, actor + DaTopBGForCastleLudwig::OFFSET_RES_FILE, crate::platform::rel(0x8080_FF68u32))]);
     abi_call6!(
         0x8016_9D90,
-        actor + DaTopBGForCastleLudwig::OFFSET_UNK_544,
+        actor + DaTopBGForCastleLudwig::OFFSET_MODEL,
         binding.as_mut_ptr() as u32,
-        actor + DaTopBGForCastleLudwig::OFFSET_UNK_524,
+        actor + DaTopBGForCastleLudwig::OFFSET_ALLOCATOR,
         0x20,
         1,
         0
     );
-    abi_call1!(0x8006_4BE0, actor + DaTopBGForCastleLudwig::OFFSET_UNK_544);
-    abi_call1!(0x8006_90E0, actor + DaTopBGForCastleLudwig::OFFSET_UNK_524);
+    abi_call1!(0x8006_4BE0, actor + DaTopBGForCastleLudwig::OFFSET_MODEL);
+    abi_call1!(0x8006_90E0, actor + DaTopBGForCastleLudwig::OFFSET_ALLOCATOR);
 }
 
 /// Releases both inline arrays and the sub-object of the object.
@@ -256,8 +256,8 @@ pub unsafe fn fn_80742f70(actor: usize) {
         DBaseActor::at(actor).pos().z(),
         (actor + DBaseActor::OFFSET_MATRIX) as u32,
     );
-    abi_call2!(0x8016_A170, actor + DaTopBGForCastleLudwig::OFFSET_UNK_544, actor + DBaseActor::OFFSET_MATRIX);
-    abi_call2!(0x8016_A150, actor + DaTopBGForCastleLudwig::OFFSET_UNK_544, actor + DBaseActor::OFFSET_SCALE);
+    abi_call2!(0x8016_A170, actor + DaTopBGForCastleLudwig::OFFSET_MODEL, actor + DBaseActor::OFFSET_MATRIX);
+    abi_call2!(0x8016_A150, actor + DaTopBGForCastleLudwig::OFFSET_MODEL, actor + DBaseActor::OFFSET_SCALE);
 }
 
 /// Destroys the second owner and optionally frees it.
