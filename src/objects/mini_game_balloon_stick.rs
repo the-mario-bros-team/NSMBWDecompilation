@@ -8,6 +8,7 @@
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DBaseActor};
+use crate::game::layouts::{DaMiniGameBalloonStick, FBase};
 
 
 /// Loads `g3d/MG_balloon.brres` for the balloon pole or its centre model.
@@ -57,7 +58,7 @@ pub unsafe fn fn_806f7690(actor: usize) {
     } else {
         crate::platform::rel(0x8080_2058u32)
     };
-    let model = abi_call2!(0x8023_9E30, actor + 0x5AC, pane);
+    let model = abi_call2!(0x8023_9E30, actor + DaMiniGameBalloonStick::OFFSET_UNK_5AC, pane);
     let mut model_binding = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
         0x8016_9D90,
@@ -69,7 +70,7 @@ pub unsafe fn fn_806f7690(actor: usize) {
         0
     );
     abi_call1!(0x8006_4BF0, actor + 0x5B0);
-    abi_call2!(0x8016_A000, actor + 0x5B0, actor + 0x524);
+    abi_call2!(0x8016_A000, actor + 0x5B0, actor + DaMiniGameBalloonStick::OFFSET_UNK_524);
     abi_call1!(0x8006_90E0, actor + 0x590);
 }
 
@@ -102,8 +103,8 @@ pub unsafe fn fn_806f7690(actor: usize) {
 /// `0x80744C50` in this file.
 pub unsafe fn fn_806f7940(actor: usize) -> u32 {
     let current = call0_ret(0x8016_A5D0);
-    if platform::read_u32(actor + 0x5A4) != current {
-        vmethod0(actor + 0x5F0, 0x10);
+    if DaMiniGameBalloonStick::at(actor).unk_5a4() != current {
+        vmethod0(actor + DaMiniGameBalloonStick::OFFSET_UNK_5F0, 0x10);
         vmethod0(actor + 0x5B0, 0x10);
     }
     1
@@ -143,8 +144,8 @@ pub unsafe fn fn_806f7a40(actor: usize) {
         crate::game::layouts::DBaseActor::at(actor as usize).pos().y(),
         0.0f32,
     ]);
-    let variant = (platform::read_u32(actor + 4) & 1) as usize;
-    platform::write_u32(actor + 0x58C, platform::read_u32(crate::platform::rel(0x807C_C294) + variant * 0x20));
+    let variant = (FBase::at(actor).params() & 1) as usize;
+    DaMiniGameBalloonStick::at(actor).set_unk_58c(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_C294) + variant * 0x20)));
     // observed: the four integer arguments are r3..r6; f1 is the `+0x58C`
     // value just stored (`lfs f1` / `stfs f1,0x58C`).
     crate::platform::guest_fn!(0x800C_10F0usize, fn(u32, u32, u32, u32, f32) -> u32)(
@@ -152,7 +153,7 @@ pub unsafe fn fn_806f7a40(actor: usize) {
         position.as_mut_ptr() as u32,
         0,
         1,
-        platform::read_f32(actor + 0x58C),
+        DaMiniGameBalloonStick::at(actor).unk_58c(),
     );
     abi_call1!(0x800C_1580, actor + 0x628);
 }
@@ -452,13 +453,13 @@ pub unsafe fn fn_806f7500(this: usize) -> u32 {
 pub unsafe fn fn_806f7430(actor: usize) -> usize {
     abi_call1!(0x8009_4E80, actor);
     platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(0x8080_20A0));
-    platform::write_u32(actor + 0x524, crate::platform::rel(0x8080_2320));
-    platform::write_u32(actor + 0x528, actor as u32);
+    DaMiniGameBalloonStick::at(actor).set_unk_524(crate::platform::rel(0x8080_2320));
+    DaMiniGameBalloonStick::at(actor).set_unk_528(actor as u32);
     abi_call1!(0x8006_9020, actor + 0x590);
-    platform::write_u32(actor + 0x5AC, 0);
+    DaMiniGameBalloonStick::at(actor).set_unk_5ac(0);
     abi_call1!(0x8016_9CD0, actor + 0x5B0);
-    abi_call1!(0x8016_8D10, actor + 0x5F0);
-    platform::write_u32(actor + 0x5F0, crate::platform::rel(0x807E_3E98));
+    abi_call1!(0x8016_8D10, actor + DaMiniGameBalloonStick::OFFSET_UNK_5F0);
+    DaMiniGameBalloonStick::at(actor).set_unk_5f0(crate::platform::rel(0x807E_3E98));
     abi_call1!(0x800C_0D70, actor + 0x628);
     actor
 }
@@ -551,7 +552,7 @@ pub unsafe fn fn_806f7830(this: usize) {
 /// # Confidence
 /// high - the selector and both calls are explicit.
 pub unsafe fn fn_806f80d0(actor: usize) {
-    let marker = if platform::read_u32(actor + 0x574) != 0 {
+    let marker = if DaMiniGameBalloonStick::at(actor).unk_574() != 0 {
         crate::platform::rel(0x8080_2078u32)
     } else {
         crate::platform::rel(0x8080_2090u32)
@@ -564,7 +565,7 @@ pub unsafe fn fn_806f80d0(actor: usize) {
         platform::read_u32(entry as usize + 0xC)
     };
     abi_call3!(0x8016_8180, actor + 0x5B0, value, actor + 0x538);
-    abi_call2!(0x8016_F130, actor + 0x538, actor + 0x52C);
+    abi_call2!(0x8016_F130, actor + 0x538, actor + DaMiniGameBalloonStick::OFFSET_UNK_52C);
 }
 
 /// Allocates the `0x718`-byte object and constructs it.
@@ -720,13 +721,13 @@ pub unsafe fn fn_806f8780() -> u32 {
 /// literal; `0x8016F130` is the transform copy already used by
 /// [`fn_806f80d0`] with the same `+0x538`/`+0x52C` pair.
 pub unsafe fn fn_806f8050(this: usize) -> u32 {
-    abi_call2!(0x8016_F130, this + 0x538, this + 0x52C);
+    abi_call2!(0x8016_F130, this + 0x538, this + DaMiniGameBalloonStick::OFFSET_UNK_52C);
 
     let created = abi_call5!(
         0x8006_4610,
         0x15F,
         crate::game::layouts::FBase::at(this as usize).params(),
-        (this + 0x52C) as u32,
+        (this + DaMiniGameBalloonStick::OFFSET_UNK_52C) as u32,
         0,
         0
     );
