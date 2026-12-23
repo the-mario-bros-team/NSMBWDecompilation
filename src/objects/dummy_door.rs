@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::{DActor, DBaseActor};
+use crate::game::layouts::{DaDummyDoor};
 
 
 /// Loads the `obj_door_obake` BRRES and binds its door pane.
@@ -50,9 +51,9 @@ pub unsafe fn fn_80677870(actor: usize) {
         crate::platform::rel(0x807E_B500u32),
         crate::platform::rel(0x807E_B4E4u32)
     );
-    platform::write_u32(actor + 0x3B0, resource);
+    DaDummyDoor::at(actor).set_unk_3b0(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + 0x3B0, crate::platform::rel(0x807E_B510u32));
+    let model = abi_call2!(0x8023_9E30, actor + DaDummyDoor::OFFSET_UNK_3B0, crate::platform::rel(0x807E_B510u32));
     let mut binding = crate::platform::GuestLocal::new( [0u32; 4]);
     binding[0] = model;
     abi_call6!(
@@ -144,7 +145,7 @@ pub unsafe fn fn_80677970(actor: usize) -> u32 {
 /// vector builders are `// inferred:` from their argument shapes.
 pub unsafe fn fn_80677a00(actor: usize) -> u32 {
     let state = abi_call2!(0x8006_4F50, actor, 0);
-    if state == 0 && platform::read_u8(actor + 0x3F4) != 0 {
+    if state == 0 && DaDummyDoor::at(actor).unk_3f4() != 0 {
         let mut position = crate::platform::GuestLocal::new( [0f32; 3]);
         abi_call2!(
             0x8006_A4B0,
