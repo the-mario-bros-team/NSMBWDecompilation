@@ -1023,7 +1023,7 @@ pub unsafe fn fn_801084e0(this: usize) {
         if idle == 0 {
             if manage.mode() == MODE_NORMAL {
                 let global = call0_u32(FUN_80109340) as usize;
-                if DHbmManage::at(global).unk_1d0() == 2 {
+                if DHbmManage::at(global).state() == 2 {
                     fn_80108660(this, MODE_HBM_WAIT);
                 }
             }
