@@ -182,7 +182,7 @@ pub unsafe fn fn_807aabb0(object: usize, free: i32) -> usize {
     object
 }
 
-/// Copies the four player screens' transform blocks into the active view.
+/// Copies three player screens' transform blocks into the active view.
 ///
 /// # Original
 /// - Ghidra: `FUN_807AADD0` at `0x807AADD0` (172 bytes)
@@ -190,19 +190,20 @@ pub unsafe fn fn_807aabb0(object: usize, free: i32) -> usize {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/807aadd0_FUN_807aadd0.c`
 ///
 /// # Arguments
-/// * `actor` - screen owner; `+0xDC` holds four player blocks, `+0xE8` the
-///   four row pointers.
+/// * `actor` - screen owner; `+0xDC` holds the player blocks, `+0xE8` the
+///   row pointers.
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Side effects
-/// For each of the four players whose block byte `+0xE49` is set, copies five
+/// For each of the first three players (`li r0,3` / `mtctr` at `0x807AADD8`)
+/// whose block byte `+0xE49` is set, copies five
 /// words from the row at `+0xE8 + i*4 + 0x26C` into the destination at
 /// `block + 0xDDC`; the plane word comes from `0x807D0738`.
 ///
 /// # Safety
-/// All four player blocks and rows must be live.
+/// The three player blocks and rows must be live.
 ///
 /// # Confidence
 /// medium - every offset and store is literal; the field roles are inferred
@@ -1156,7 +1157,7 @@ pub unsafe fn fn_807abf40(_this: usize, value: u32) -> u32 {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/807abf50_FUN_807abf50.c`
 ///
 /// # Arguments
-/// * `this` - pane object; rect A `+0x10C`, record block `+0x1D0`, rect B
+/// * `this` - pane object; rect A `+0x10C`, nine-float block `+0x1D0`, rect B
 ///   `+0x1F4`, second sub-object `+0x16C`.
 ///
 /// # Returns
@@ -1182,25 +1183,25 @@ pub unsafe fn fn_807abf50(this: usize) {
     record[0] = abi_call1!(0x8016_4B20, 1);
 
     let screen = platform::read_u32(platform::read_u32(0x8042_A480) as usize) as usize;
-    let width = GXRenderModeObj::at(screen).efb_height() as f32;
-    let raw_height = GXRenderModeObj::at(screen).fb_width() as f32;
-    let mut height = raw_height;
+    let efb_height = GXRenderModeObj::at(screen).efb_height() as f32;
+    let fb_width = GXRenderModeObj::at(screen).fb_width() as f32;
+    let mut view_width = fb_width;
     if abi_call1!(0x800B_54B0, screen) as u8 != 0 {
         // observed: `0x802DCC4C` is the compiler's float-to-int helper and the
         // result is converted back through the `0x43300000` pair.
-        height = call_f32_i32(
+        view_width = call_f32_i32(
             0x802D_CC4C,
-            raw_height * platform::read_f32(0x8042_8750),
+            fb_width * platform::read_f32(0x8042_8750),
         ) as u32 as f32;
     }
 
-    call_f32x4_u32(0x802B_F420, width, 0.0, 0.0, height, (this + 0x10C) as u32);
+    call_f32x4_u32(0x802B_F420, efb_height, 0.0, 0.0, view_width, (this + 0x10C) as u32);
     call_f32x4_u32(
         0x802B_FFF0,
         0.0,
         0.0,
-        raw_height,
-        width,
+        fb_width,
+        efb_height,
         (this + 0x1F4) as u32,
     );
 

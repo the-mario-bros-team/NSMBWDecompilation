@@ -1,0 +1,67 @@
+{
+  "name": "dOtasukeInfo_c",
+  "base": "dBase_c",
+  "size": null,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 112,
+      "size": 408,
+      "type": "LytBase_c",
+      "name": "layout",
+      "evidence": "constructed by LytBase_c::LytBase_c (0x800C8950)"
+    },
+    {
+      "offset": 520,
+      "size": 60,
+      "type": "u8[60]",
+      "name": "state_mgr",
+      "evidence": "state manager; its sStateMethodUsr_FI_c at +0x18 is built by 0x8015FC90"
+    },
+    {
+      "offset": 580,
+      "size": 4,
+      "type": "u32",
+      "name": "root_pane",
+      "evidence": "the loader publishes the layout root pane here"
+    },
+    {
+      "offset": 616,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_268"
+    },
+    {
+      "offset": 617,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_269"
+    },
+    {
+      "offset": 618,
+      "size": 1,
+      "type": "u8",
+      "name": "page_latch",
+      "evidence": "set when a page change is latched"
+    },
+    {
+      "offset": 619,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_26b"
+    },
+    {
+      "offset": 620,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_26c"
+    },
+    {
+      "offset": 621,
+      "size": 1,
+      "type": "u8",
+      "name": "exit_latch",
+      "evidence": "set when the exit is latched"
+    }
+  ]
+}

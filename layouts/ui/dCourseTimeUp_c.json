@@ -1,0 +1,115 @@
+{
+  "name": "dCourseTimeUp_c",
+  "base": "dBase_c",
+  "size": null,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 116,
+      "size": 408,
+      "type": "LytBase_c",
+      "name": "layout",
+      "evidence": "constructed by LytBase_c::LytBase_c (0x800C8950)"
+    },
+    {
+      "offset": 524,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_20c"
+    },
+    {
+      "offset": 800,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_320"
+    },
+    {
+      "offset": 804,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_324"
+    },
+    {
+      "offset": 808,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_328"
+    },
+    {
+      "offset": 809,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_329"
+    },
+    {
+      "offset": 812,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_32c"
+    },
+    {
+      "offset": 816,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_330"
+    },
+    {
+      "offset": 820,
+      "size": 60,
+      "type": "u8[60]",
+      "name": "state_mgr",
+      "evidence": "state manager; its sStateMethodUsr_FI_c at +0x18 is built by 0x8015FC90"
+    },
+    {
+      "offset": 880,
+      "size": 4,
+      "type": "u32",
+      "name": "banner_pane",
+      "evidence": "pane whose +0xBB visibility bit the banner steps toggle"
+    },
+    {
+      "offset": 884,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_374"
+    },
+    {
+      "offset": 888,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_378"
+    },
+    {
+      "offset": 889,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_379"
+    },
+    {
+      "offset": 890,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_37a"
+    },
+    {
+      "offset": 892,
+      "size": 4,
+      "type": "u32",
+      "name": "scroll_speed",
+      "evidence": "read by the scroll step as the speed"
+    },
+    {
+      "offset": 896,
+      "size": 4,
+      "type": "u32",
+      "name": "countdown_limit",
+      "evidence": "the limit the countdown is compared against"
+    },
+    {
+      "offset": 900,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_384"
+    }
+  ]
+}

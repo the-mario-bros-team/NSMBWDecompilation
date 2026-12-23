@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DLetterWindow};
 
 
 /// Constructs the screen whose interface context is `0x80824C40` in place.
@@ -39,27 +40,28 @@ use crate::game::bases::*;
 /// medium - the body is explicit; the class name is `// unknown:` and only the
 /// shared descriptor context is inferred.
 pub unsafe fn fn_8061c560(actor: usize) -> usize {
+    let letter = DLetterWindow::at(actor);
     // observed: Ghidra drops the `this` argument of the base constructor.
     abi_call1!(0x8006_C420, actor);
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x807D_8028));
-    platform::write_u32(actor + 0x70, crate::platform::rel(0x807D_80A8));
-    platform::write_u32(actor + 0x74, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + 0x78, crate::platform::rel(0x807D_80D8));
-    platform::write_u32(actor + 0x7C, crate::platform::rel(0x807D_80F0));
-    platform::write_u32(actor + 0x80, actor as u32);
-    platform::write_u32(actor + 0x84, 0);
+    platform::write_u32(actor + DLetterWindow::OFFSET_VPTR, crate::platform::rel(0x807D_8028));
+    platform::write_u32(letter.state_mgr_addr() as usize, crate::platform::rel(0x807D_80A8));
+    platform::write_u32(actor + DLetterWindow::OFFSET_STATE_MGR + 0x4, crate::platform::rel(0x807D_1018));
+    platform::write_u32(actor + DLetterWindow::OFFSET_STATE_MGR + 0x8, crate::platform::rel(0x807D_80D8));
+    platform::write_u32(actor + DLetterWindow::OFFSET_STATE_MGR + 0xC, crate::platform::rel(0x807D_80F0));
+    platform::write_u32(actor + DLetterWindow::OFFSET_STATE_MGR + 0x10, actor as u32);
+    platform::write_u32(actor + DLetterWindow::OFFSET_STATE_MGR + 0x14, 0);
     // unknown: 0x8015FC90 builds the NW4R interface wrapper.
     abi_call4!(
         0x8015_FC90,
-        actor + 0x88,
-        actor + 0x74,
-        actor + 0x78,
+        actor + DLetterWindow::OFFSET_STATE_MGR + 0x18,
+        actor + DLetterWindow::OFFSET_STATE_MGR + 0x4,
+        actor + DLetterWindow::OFFSET_STATE_MGR + 0x8,
         crate::platform::rel(0x8082_4C40u32)
     );
-    platform::write_u32(actor + 0x70, crate::platform::rel(0x807D_8078));
-    abi_call1!(0x800C_8950, actor + 0xAC);
-    platform::write_u8(actor + 0x250, 0);
-    platform::write_u8(actor + 0x251, 0);
+    platform::write_u32(letter.state_mgr_addr() as usize, crate::platform::rel(0x807D_8078));
+    abi_call1!(0x800C_8950, actor + DLetterWindow::OFFSET_LAYOUT);
+    letter.set_unk_250(0);
+    letter.set_unk_251(0);
     actor
 }
 
@@ -193,18 +195,19 @@ pub unsafe fn fn_8061c700(element: usize, free: i32) -> usize {
 /// the class link is `// inferred:` from the constructor [`fn_8061c560`], which
 /// installs this exact vtable family.
 pub unsafe fn fn_8061c8a0(screen: usize) -> bool {
-    let loaded = abi_call3!(0x800C_8CB0, screen + 0xAC, crate::platform::rel(0x807D_7FECu32), 0);
+    let letter = DLetterWindow::at(screen);
+    let loaded = abi_call3!(0x800C_8CB0, screen + DLetterWindow::OFFSET_LAYOUT, crate::platform::rel(0x807D_7FECu32), 0);
     if loaded != 0 {
-        let function = ptr_at(ptr_at(screen + 0xB4) + 0x14);
-        abi_call3!(function, screen + 0xAC, crate::platform::rel(0x807D_800Cu32), 0);
+        let function = ptr_at(ptr_at(screen + DLetterWindow::OFFSET_LAYOUT + 0x8) + 0x14);
+        abi_call3!(function, screen + DLetterWindow::OFFSET_LAYOUT, crate::platform::rel(0x807D_800Cu32), 0);
         // unknown: 0x800C8FB0 binds the five-clip brlan block.
-        abi_call3!(0x800C_8FB0, screen + 0xAC, crate::platform::rel(0x807D_7F88u32), 5);
+        abi_call3!(0x800C_8FB0, screen + DLetterWindow::OFFSET_LAYOUT, crate::platform::rel(0x807D_7F88u32), 5);
         // unknown: 0x800C90F0 binds the window pane animations.
-        abi_call4!(0x800C_90F0, screen + 0xAC, crate::platform::rel(0x807D_7FB4u32), crate::platform::rel(0x807C_6C80u32), 5);
-        let animation = abi_call1!(0x8000_7220, screen + 0xAC);
-        platform::write_u32(screen + 0x244, animation);
-        abi_call4!(0x800C_8EB0, screen + 0xAC, crate::platform::rel(0x807D_7FD8u32), screen + 0x248, 1);
-        abi_call4!(0x800C_8E40, screen + 0xAC, crate::platform::rel(0x807D_7FE8u32), screen + 0x24C, 1);
+        abi_call4!(0x800C_90F0, screen + DLetterWindow::OFFSET_LAYOUT, crate::platform::rel(0x807D_7FB4u32), crate::platform::rel(0x807C_6C80u32), 5);
+        let animation = abi_call1!(0x8000_7220, screen + DLetterWindow::OFFSET_LAYOUT);
+        letter.set_unk_244(animation);
+        abi_call4!(0x800C_8EB0, screen + DLetterWindow::OFFSET_LAYOUT, crate::platform::rel(0x807D_7FD8u32), screen + 0x248, 1);
+        abi_call4!(0x800C_8E40, screen + DLetterWindow::OFFSET_LAYOUT, crate::platform::rel(0x807D_7FE8u32), screen + 0x24C, 1);
     }
     loaded != 0
 }
@@ -240,8 +243,9 @@ pub unsafe fn fn_8061c8a0(screen: usize) -> bool {
 /// medium - the loop bound, table, text call and sound id are literal; the
 /// `+0x254` row meaning is `// inferred:` from the adjacent table.
 pub unsafe fn fn_8061cae0(screen: usize) {
+    let letter = DLetterWindow::at(screen);
     let token = call0_ret(0x800C_DC60);
-    let row = platform::read_i32(screen + 0x254);
+    let row = letter.unk_254() as i32;
     let slot = crate::platform::rel(0x807C_6C94u32).wrapping_add(((row - 1) * 4) as u32) as usize;
     let mut value = platform::read_u32(slot);
 
@@ -260,19 +264,19 @@ pub unsafe fn fn_8061cae0(screen: usize) {
 
     abi_call5!(
         0x800C_9A60,
-        platform::read_u32(screen + 0x248),
+        letter.unk_248(),
         token,
         0,
         value,
         0
     );
-    abi_call3!(0x800C_92F0, screen + 0xAC, 0, 0);
-    let handle = platform::read_u32(screen + 0x244) as usize;
+    abi_call3!(0x800C_92F0, screen + DLetterWindow::OFFSET_LAYOUT, 0, 0);
+    let handle = letter.unk_244() as usize;
     platform::write_u8(
         handle + 0xBB,
         platform::read_u8(handle + 0xBB) & 0xFE | 1,
     );
-    platform::write_u8(screen + 0x252, 1);
+    letter.set_unk_252(1);
     abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x7E, 1);
 }
 
@@ -299,8 +303,8 @@ pub unsafe fn fn_8061cae0(screen: usize) {
 /// # Confidence
 /// high - the idle guard and the descriptor are literal.
 pub unsafe fn fn_8061cbd0(screen: usize) {
-    if abi_call2!(0x800C_9610, screen + 0xAC, 0xFFFF_FFFF) == 0 {
-        vmethod1(screen + 0x70, 0x18, crate::platform::rel(0x8082_4CC0));
+    if abi_call2!(0x800C_9610, screen + DLetterWindow::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
+        vmethod1(screen + DLetterWindow::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_4CC0));
     }
 }
 
@@ -326,8 +330,9 @@ pub unsafe fn fn_8061cbd0(screen: usize) {
 /// # Confidence
 /// high - the clip id and the store are literal.
 pub unsafe fn fn_8061cc40(screen: usize) {
-    abi_call3!(0x800C_92F0, screen + 0xAC, 1, 0);
-    platform::write_u8(screen + 0x252, 1);
+    let letter = DLetterWindow::at(screen);
+    abi_call3!(0x800C_92F0, screen + DLetterWindow::OFFSET_LAYOUT, 1, 0);
+    letter.set_unk_252(1);
 }
 
 /// Transitions to `dLetterWindow_c::StateID_ButtonInputWait` when the layout is
@@ -353,8 +358,8 @@ pub unsafe fn fn_8061cc40(screen: usize) {
 /// # Confidence
 /// high - the idle guard and the descriptor are literal.
 pub unsafe fn fn_8061cc80(screen: usize) {
-    if abi_call2!(0x800C_9610, screen + 0xAC, 0xFFFF_FFFF) == 0 {
-        vmethod1(screen + 0x70, 0x18, crate::platform::rel(0x8082_4D00));
+    if abi_call2!(0x800C_9610, screen + DLetterWindow::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
+        vmethod1(screen + DLetterWindow::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_4D00));
     }
 }
 
@@ -380,8 +385,9 @@ pub unsafe fn fn_8061cc80(screen: usize) {
 /// # Confidence
 /// high - the clip id and the store are literal.
 pub unsafe fn fn_8061cce0(screen: usize) {
-    abi_call2!(0x800C_9380, screen + 0xAC, 2);
-    platform::write_u8(screen + 0x252, 0);
+    let letter = DLetterWindow::at(screen);
+    abi_call2!(0x800C_9380, screen + DLetterWindow::OFFSET_LAYOUT, 2);
+    letter.set_unk_252(0);
 }
 
 /// Transitions to `dLetterWindow_c::StateID_HitAnimeEndWait` when the global
@@ -411,7 +417,7 @@ pub unsafe fn fn_8061cce0(screen: usize) {
 pub unsafe fn fn_8061cd30(screen: usize) {
     let allocator = platform::read_u32(0x8042_A468) as usize;
     if vmethod1(allocator, 0x20, 0x900) != 0 {
-        vmethod1(screen + 0x70, 0x18, crate::platform::rel(0x8082_4D40));
+        vmethod1(screen + DLetterWindow::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_4D40));
     }
 }
 
@@ -441,10 +447,11 @@ pub unsafe fn fn_8061cd30(screen: usize) {
 /// # Confidence
 /// high - all three ids and the store are literal.
 pub unsafe fn fn_8061cdb0(screen: usize) {
+    let letter = DLetterWindow::at(screen);
     abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x79, 1);
-    abi_call2!(0x800C_9490, screen + 0xAC, 2);
-    abi_call3!(0x800C_92F0, screen + 0xAC, 3, 0);
-    platform::write_u8(screen + 0x252, 1);
+    abi_call2!(0x800C_9490, screen + DLetterWindow::OFFSET_LAYOUT, 2);
+    abi_call3!(0x800C_92F0, screen + DLetterWindow::OFFSET_LAYOUT, 3, 0);
+    letter.set_unk_252(1);
 }
 
 /// Transitions to `dLetterWindow_c::StateID_ExitAnimeEndWait` when the layout
@@ -470,8 +477,8 @@ pub unsafe fn fn_8061cdb0(screen: usize) {
 /// # Confidence
 /// high - the idle guard and the descriptor are literal.
 pub unsafe fn fn_8061ce10(screen: usize) {
-    if abi_call2!(0x800C_9610, screen + 0xAC, 0xFFFF_FFFF) == 0 {
-        vmethod1(screen + 0x70, 0x18, crate::platform::rel(0x8082_4D80));
+    if abi_call2!(0x800C_9610, screen + DLetterWindow::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
+        vmethod1(screen + DLetterWindow::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_4D80));
     }
 }
 
@@ -497,8 +504,9 @@ pub unsafe fn fn_8061ce10(screen: usize) {
 /// # Confidence
 /// high - the clip id and the store are literal.
 pub unsafe fn fn_8061ce80(screen: usize) {
-    abi_call3!(0x800C_92F0, screen + 0xAC, 4, 0);
-    platform::write_u8(screen + 0x252, 1);
+    let letter = DLetterWindow::at(screen);
+    abi_call3!(0x800C_92F0, screen + DLetterWindow::OFFSET_LAYOUT, 4, 0);
+    letter.set_unk_252(1);
 }
 
 /// Restarts the letter-window state at
@@ -525,8 +533,8 @@ pub unsafe fn fn_8061ce80(screen: usize) {
 /// # Confidence
 /// high - the idle guard and the descriptor are literal.
 pub unsafe fn fn_8061cec0(screen: usize) {
-    if abi_call2!(0x800C_9610, screen + 0xAC, 0xFFFF_FFFF) == 0 {
-        vmethod1(screen + 0x70, 0x18, crate::platform::rel(0x8082_4C40));
+    if abi_call2!(0x800C_9610, screen + DLetterWindow::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
+        vmethod1(screen + DLetterWindow::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_4C40));
     }
 }
 

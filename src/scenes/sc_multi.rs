@@ -8,6 +8,7 @@
 use crate::game::bases::*;
 use crate::game::layouts::{DScMulti, DScene};
 use crate::game::layouts::{GXRenderModeObj};
+use crate::game::layouts::{DYesNoWindow};
 
 
 /// Constructs a `dScMulti_c` screen in place.
@@ -275,16 +276,16 @@ pub unsafe fn fn_807ad4f0(screen: usize) {
 /// flag roles are inferred from the branch order.
 pub unsafe fn fn_807ad720(screen: usize) {
     let multi = DScMulti::at(screen);
-    let owner = multi.owner() as usize;
+    let owner = multi.yes_no_window() as usize;
 
-    if platform::read_u8(owner + 0x295) == 0 {
+    if DYesNoWindow::at(owner).unk_295() == 0 {
         platform::write_u8(multi.holder() as usize + 0x510, 0);
         vmethod1(screen + 0x74, 0x18, crate::platform::rel(0x8083_38E0));
         abi_call1!(0x8019_CC70, platform::read_u32(0x8042_A4A8));
         return;
     }
 
-    if platform::read_u8(owner + 0x297) != 0 {
+    if DYesNoWindow::at(owner).unk_297() != 0 {
         return;
     }
 
@@ -297,21 +298,21 @@ pub unsafe fn fn_807ad720(screen: usize) {
 
     if (multi.selected_row() as i32) == 1 && (input & 4) != 0 {
         multi.set_selected_row(0);
-        platform::write_u32(owner + 0x284, 0);
+        DYesNoWindow::at(owner).set_unk_284(0);
     } else if (multi.selected_row() as i32) == 0 && (input & 8) != 0 {
         multi.set_selected_row(1);
-        platform::write_u32(multi.owner() as usize + 0x284, 1);
+        DYesNoWindow::at(multi.yes_no_window() as usize).set_unk_284(1);
     } else {
         let confirm = vmethod1(platform::read_u32(0x8042_A468) as usize, 0x20, 0x900);
         if confirm == 0 {
             if abi_call1!(0x800B_53A0, 0) != 0 {
-                platform::write_u8(owner + 0x299, 1);
-                platform::write_u32(owner + 0x284, 1);
+                DYesNoWindow::at(owner).set_unk_299(1);
+                DYesNoWindow::at(owner).set_unk_284(1);
             }
         } else {
-            platform::write_u8(owner + 0x296, 1);
+            DYesNoWindow::at(owner).set_unk_296(1);
             if (multi.selected_row() as i32) == 0 {
-                platform::write_u8(owner + 0x298, 1);
+                DYesNoWindow::at(owner).set_unk_298(1);
                 vmethod1(screen + 0x74, 0x18, crate::platform::rel(0x8083_3960));
             }
         }
@@ -343,7 +344,7 @@ pub unsafe fn fn_807ad720(screen: usize) {
 /// high - the gate, the call order and the two mode words are literal.
 pub unsafe fn fn_807ad8c0(screen: usize) {
     let multi = DScMulti::at(screen);
-    if platform::read_u8(multi.owner() as usize + 0x297) == 0 {
+    if DYesNoWindow::at(multi.yes_no_window() as usize).unk_297() == 0 {
         abi_call1!(crate::platform::rel(0x8061_4D40), 0x10);
         abi_call1!(0x800B_B560, platform::read_u32(0x8042_9F7C));
         abi_call1!(0x800B_0DB0, 0);
@@ -639,25 +640,25 @@ pub unsafe fn fn_807adc00(this: usize) {
     record[0] = abi_call1!(0x8016_4B20, 1);
 
     let screen = platform::read_u32(platform::read_u32(0x8042_A480) as usize) as usize;
-    let width = GXRenderModeObj::at(screen).efb_height() as f32;
-    let raw_height = GXRenderModeObj::at(screen).fb_width() as f32;
-    let mut height = raw_height;
+    let efb_height = GXRenderModeObj::at(screen).efb_height() as f32;
+    let fb_width = GXRenderModeObj::at(screen).fb_width() as f32;
+    let mut view_width = fb_width;
     if call0_ret(0x800B_54B0) as u8 != 0 {
         // observed: `0x802DCC4C` is the compiler's float-to-int helper and the
         // result is converted back through the `0x43300000` pair.
-        height = call_f32_i32(
+        view_width = call_f32_i32(
             0x802D_CC4C,
-            height * platform::read_f32(0x8042_8750),
+            view_width * platform::read_f32(0x8042_8750),
         ) as u32 as f32;
     }
 
-    call_f32x4_u32(0x802B_F420, width, 0.0, 0.0, height, (this + 0xD8) as u32);
+    call_f32x4_u32(0x802B_F420, efb_height, 0.0, 0.0, view_width, (this + 0xD8) as u32);
     call_f32x4_u32(
         0x802B_FFF0,
         0.0,
         0.0,
-        raw_height,
-        width,
+        fb_width,
+        efb_height,
         (this + 0x1C0) as u32,
     );
 

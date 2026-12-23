@@ -6,6 +6,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DMessageWindow};
+use crate::game::layouts::LytPane;
 
 
 /// Constructs a `dLetterWindow_c` screen in place.
@@ -39,26 +41,27 @@ use crate::game::bases::*;
 /// medium - the body is explicit; the class attribution is `// inferred:` from
 /// the adjacent `dLetterWindow_c` table and vtable family.
 pub unsafe fn fn_8061d6e0(actor: usize) -> usize {
+    let message = DMessageWindow::at(actor);
     // observed: Ghidra drops the `this` argument of the base constructor.
     abi_call1!(0x8006_C420, actor);
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x807D_84B0));
-    platform::write_u32(actor + 0x70, crate::platform::rel(0x807D_8530));
-    platform::write_u32(actor + 0x74, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + 0x78, crate::platform::rel(0x807D_8560));
-    platform::write_u32(actor + 0x7C, crate::platform::rel(0x807D_8578));
-    platform::write_u32(actor + 0x80, actor as u32);
-    platform::write_u32(actor + 0x84, 0);
+    platform::write_u32(actor + DMessageWindow::OFFSET_VPTR, crate::platform::rel(0x807D_84B0));
+    platform::write_u32(message.state_mgr_addr() as usize, crate::platform::rel(0x807D_8530));
+    platform::write_u32(actor + DMessageWindow::OFFSET_STATE_MGR + 0x4, crate::platform::rel(0x807D_1018));
+    platform::write_u32(actor + DMessageWindow::OFFSET_STATE_MGR + 0x8, crate::platform::rel(0x807D_8560));
+    platform::write_u32(actor + DMessageWindow::OFFSET_STATE_MGR + 0xC, crate::platform::rel(0x807D_8578));
+    platform::write_u32(actor + DMessageWindow::OFFSET_STATE_MGR + 0x10, actor as u32);
+    platform::write_u32(actor + DMessageWindow::OFFSET_STATE_MGR + 0x14, 0);
     // unknown: 0x8015FC90 builds the NW4R interface wrapper.
     abi_call4!(
         0x8015_FC90,
-        actor + 0x88,
-        actor + 0x74,
-        actor + 0x78,
+        actor + DMessageWindow::OFFSET_STATE_MGR + 0x18,
+        actor + DMessageWindow::OFFSET_STATE_MGR + 0x4,
+        actor + DMessageWindow::OFFSET_STATE_MGR + 0x8,
         crate::platform::rel(0x8082_4DC0u32)
     );
-    platform::write_u32(actor + 0x70, crate::platform::rel(0x807D_8500));
-    abi_call1!(0x800C_8950, actor + 0xAC);
-    platform::write_u8(actor + 0x254, 0);
+    platform::write_u32(message.state_mgr_addr() as usize, crate::platform::rel(0x807D_8500));
+    abi_call1!(0x800C_8950, actor + DMessageWindow::OFFSET_LAYOUT);
+    message.set_unk_254(0);
     actor
 }
 
@@ -88,8 +91,8 @@ pub unsafe fn fn_8061d6e0(actor: usize) -> usize {
 /// # Confidence
 /// high - the idle guard and the descriptor are literal.
 pub unsafe fn fn_8061de40(screen: usize) {
-    if abi_call2!(0x800C_9610, screen + 0xAC, 0xFFFF_FFFF) == 0 {
-        vmethod1(screen + 0x70, 0x18, crate::platform::rel(0x8082_4E40));
+    if abi_call2!(0x800C_9610, screen + DMessageWindow::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
+        vmethod1(screen + DMessageWindow::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_4E40));
     }
 }
 
@@ -115,9 +118,10 @@ pub unsafe fn fn_8061de40(screen: usize) {
 /// # Confidence
 /// high - both clip ids and the store are literal.
 pub unsafe fn fn_8061df10(screen: usize) {
-    abi_call2!(0x800C_9490, screen + 0xAC, 1);
-    abi_call3!(0x800C_92F0, screen + 0xAC, 2, 0);
-    platform::write_u8(screen + 0x258, 1);
+    let message = DMessageWindow::at(screen);
+    abi_call2!(0x800C_9490, screen + DMessageWindow::OFFSET_LAYOUT, 1);
+    abi_call3!(0x800C_92F0, screen + DMessageWindow::OFFSET_LAYOUT, 2, 0);
+    message.set_unk_258(1);
 }
 
 /// Restarts the message window at `dMessageWindow_c::StateID_StartWait` when the
@@ -144,8 +148,8 @@ pub unsafe fn fn_8061df10(screen: usize) {
 /// # Confidence
 /// high - the idle guard and the descriptor are literal.
 pub unsafe fn fn_8061df60(screen: usize) {
-    if abi_call2!(0x800C_9610, screen + 0xAC, 0xFFFF_FFFF) == 0 {
-        vmethod1(screen + 0x70, 0x18, crate::platform::rel(0x8082_4DC0));
+    if abi_call2!(0x800C_9610, screen + DMessageWindow::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
+        vmethod1(screen + DMessageWindow::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_4DC0));
     }
 }
 
@@ -275,8 +279,9 @@ pub unsafe fn fn_8061d810(this: usize, count: i32) -> usize {
 /// above `20` leave the marker uninitialised in the original (Ghidra prints
 /// `unaff_r28`), so they are modelled as `0`.
 pub unsafe fn fn_8061dc70(screen: usize) {
+    let message = DMessageWindow::at(screen);
     let token = call0_ret(0x800C_DC60);
-    let mode = platform::read_i32(screen + 0x25C);
+    let mode = message.unk_25c() as i32;
     let row = platform::read_u32(
         crate::platform::rel(0x807C_6CA8u32).wrapping_add(mode.wrapping_sub(1).wrapping_mul(4) as u32) as usize,
     );
@@ -293,7 +298,7 @@ pub unsafe fn fn_8061dc70(screen: usize) {
         );
         abi_call6!(
             0x800C_9A60,
-            platform::read_u32(screen + 0x248),
+            message.unk_248(),
             token,
             0,
             row,
@@ -302,7 +307,7 @@ pub unsafe fn fn_8061dc70(screen: usize) {
         );
         abi_call6!(
             0x800C_9A60,
-            platform::read_u32(screen + 0x24C),
+            message.unk_24c(),
             token,
             0,
             row,
@@ -319,7 +324,7 @@ pub unsafe fn fn_8061dc70(screen: usize) {
         };
         abi_call5!(
             0x800C_9A60,
-            platform::read_u32(screen + 0x248),
+            message.unk_248(),
             token,
             marker,
             row,
@@ -327,7 +332,7 @@ pub unsafe fn fn_8061dc70(screen: usize) {
         );
         abi_call5!(
             0x800C_9A60,
-            platform::read_u32(screen + 0x24C),
+            message.unk_24c(),
             token,
             marker,
             row,
@@ -335,10 +340,10 @@ pub unsafe fn fn_8061dc70(screen: usize) {
         );
     }
 
-    abi_call3!(0x800C_92F0, screen + 0xAC, 0, 0);
-    let pane = platform::read_u32(screen + 0x244) as usize;
-    platform::write_u8(pane + 0xBB, platform::read_u8(pane + 0xBB) & 0xFE | 1);
-    platform::write_u8(screen + 0x258, 1);
+    abi_call3!(0x800C_92F0, screen + DMessageWindow::OFFSET_LAYOUT, 0, 0);
+    let pane = message.unk_244() as usize;
+    LytPane::at(pane as usize).set_flags_bb(LytPane::at(pane as usize).flags_bb() & 0xFE | 1);
+    message.set_unk_258(1);
     if mode == 4 {
         if platform::read_u8(0x8042_A21E) == 0 {
             abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x7E, 1);
@@ -411,21 +416,22 @@ pub unsafe fn fn_8061d870(this: usize, free: i32) -> usize {
 /// high - every archive/layout/animation/pane address, both counts and the
 /// `+0xB4` vtable receiver pair are literal.
 pub unsafe fn fn_8061da20(this: usize) -> bool {
-    let loaded = abi_call3!(0x800C_8CB0, this + 0xAC, crate::platform::rel(0x807D_8478u32), 0);
+    let message = DMessageWindow::at(this);
+    let loaded = abi_call3!(0x800C_8CB0, this + DMessageWindow::OFFSET_LAYOUT, crate::platform::rel(0x807D_8478u32), 0);
     if loaded == 0 {
         return false;
     }
     // observed: vtable word at +0xB4, receiver at +0xAC.
-    let vtable = platform::read_u32(this + 0xB4) as usize;
+    let vtable = message.layout().sub_vtable() as usize;
     let load_layout = platform::read_u32(vtable + 0x14) as usize;
-    abi_call3!(load_layout, this + 0xAC, crate::platform::rel(0x807D_8498u32), 0);
-    abi_call3!(0x800C_8FB0, this + 0xAC, crate::platform::rel(0x807D_8410u32), 3);
-    abi_call4!(0x800C_90F0, this + 0xAC, crate::platform::rel(0x807D_842Cu32), crate::platform::rel(0x807C_6C98u32), 3);
+    abi_call3!(load_layout, this + DMessageWindow::OFFSET_LAYOUT, crate::platform::rel(0x807D_8498u32), 0);
+    abi_call3!(0x800C_8FB0, this + DMessageWindow::OFFSET_LAYOUT, crate::platform::rel(0x807D_8410u32), 3);
+    abi_call4!(0x800C_90F0, this + DMessageWindow::OFFSET_LAYOUT, crate::platform::rel(0x807D_842Cu32), crate::platform::rel(0x807C_6C98u32), 3);
 
-    let animation = abi_call1!(0x8000_7220, this + 0xAC);
-    platform::write_u32(this + 0x244, animation);
-    abi_call4!(0x800C_8EB0, this + 0xAC, crate::platform::rel(0x807D_8458u32), this + 0x248, 2);
-    abi_call4!(0x800C_8D60, this + 0xAC, crate::platform::rel(0x807D_8474u32), this + 0x250, 1);
+    let animation = abi_call1!(0x8000_7220, this + DMessageWindow::OFFSET_LAYOUT);
+    message.set_unk_244(animation);
+    abi_call4!(0x800C_8EB0, this + DMessageWindow::OFFSET_LAYOUT, crate::platform::rel(0x807D_8458u32), this + 0x248, 2);
+    abi_call4!(0x800C_8D60, this + DMessageWindow::OFFSET_LAYOUT, crate::platform::rel(0x807D_8474u32), this + 0x250, 1);
     true
 }
 
