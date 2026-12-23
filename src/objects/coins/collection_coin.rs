@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::{DCollectionCoin};
+use crate::game::layouts::{DCollectionCoinRecord, DCollectionCoinSlot, DCollectionCoinSource, LytPane, Unk80429F7C};
 
 
 /// Constructs a `dCharacterChangeSelectContents_c` screen in place.
@@ -149,14 +150,14 @@ pub unsafe fn fn_80606ec0(screen: usize) -> bool {
 
         // unknown: 0x80007220 reads the current animation id.
         let animation = abi_call1!(0x8000_7220, screen + 0xE0);
-        platform::write_u32(screen + 0x45C, animation);
+        DCollectionCoin::at(screen).set_unk_45c(animation);
 
         // observed: five "N_coinbar_01" pane handles are written to +0x460.
         abi_call4!(0x800C_8D60, screen + 0xE0, crate::platform::rel(0x807D_2348u32), screen + 0x460, 5);
         // observed: "T_titleCoin_00" text pane, 2 columns by 2 rows.
         abi_call5!(0x800C_8F20, screen + 0xE0, crate::platform::rel(0x807D_2378u32), crate::platform::rel(0x807C_6710u32), 2, 2);
         // observed: two "T_world_00" pane handles are written to +0x474.
-        abi_call4!(0x800C_8EB0, screen + 0xE0, crate::platform::rel(0x807D_2398u32), screen + 0x474, 2);
+        abi_call4!(0x800C_8EB0, screen + 0xE0, crate::platform::rel(0x807D_2398u32), screen + DCollectionCoin::OFFSET_UNK_474, 2);
     }
     loaded != 0
 }
@@ -219,8 +220,8 @@ pub unsafe fn fn_80606fb0(this: u32) -> u32 {
 /// `+0x420` virtual call is dropped by the decompiler and `// inferred:` as the
 /// sub-object itself, matching the `+0x208` pattern used by the menu screens.
 pub unsafe fn fn_80606ff0(screen: usize) -> u32 {
-    if platform::read_u8(screen + 0xB4C) != 0 && platform::read_u8(screen + 0xB4D) != 0 {
-        vmethod0(screen + 0x420, 0x10);
+    if DCollectionCoin::at(screen).unk_b4c() != 0 && DCollectionCoin::at(screen).unk_b4d() != 0 {
+        vmethod0(screen + DCollectionCoin::OFFSET_UNK_420, 0x10);
         abi_call1!(0x800C_9560, screen + 0xE0);
         abi_call1!(ptr_at(ptr_at(screen + 0xE8) + 0x10), (screen + 0xE0) as u32);
         crate::platform::in_frame(crate::platform::rel(0x8060_7120u32), || fn_80607120(screen));
@@ -299,21 +300,21 @@ pub unsafe fn fn_80607120(screen: usize) {
         let row = screen + index * 4;
         let source = ptr_at(row + 0x460);
         let target = ptr_at(ptr_at(row + 0x74) + 0x238);
-        platform::write_u32(target + 0x2C, platform::read_u32(source + 0x90));
-        platform::write_u32(target + 0x30, platform::read_u32(source + 0xA0));
+        platform::write_u32(target + 0x2C, LytPane::at(source as usize).unk_90());
+        platform::write_u32(target + 0x30, LytPane::at(source as usize).unk_a0());
         platform::write_u32(target + 0x34, height);
-        platform::write_u32(target + 0x44, platform::read_u32(source + 0x84));
-        platform::write_u32(target + 0x48, platform::read_u32(source + 0x98));
+        platform::write_u32(target + 0x44, LytPane::at(source as usize).unk_84());
+        platform::write_u32(target + 0x48, LytPane::at(source as usize).unk_98());
         platform::write_u8(ptr_at(ptr_at(row + 0x74) + 0x23C) + 0xB8, visible);
     }
 
     let source = ptr_at(screen + 0x470);
     let target = ptr_at(ptr_at(screen + 0xDC) + 0x244);
-    platform::write_u32(target + 0x2C, platform::read_u32(source + 0x90));
-    platform::write_u32(target + 0x30, platform::read_u32(source + 0xA0));
+    platform::write_u32(target + 0x2C, LytPane::at(source as usize).unk_90());
+    platform::write_u32(target + 0x30, LytPane::at(source as usize).unk_a0());
     platform::write_u32(target + 0x34, height);
-    platform::write_u32(target + 0x44, platform::read_u32(source + 0x84));
-    platform::write_u32(target + 0x48, platform::read_u32(source + 0x98));
+    platform::write_u32(target + 0x44, LytPane::at(source as usize).unk_84());
+    platform::write_u32(target + 0x48, LytPane::at(source as usize).unk_98());
     platform::write_u8(ptr_at(ptr_at(screen + 0xDC) + 0x250) + 0xB8, visible);
 }
 
@@ -350,12 +351,12 @@ pub unsafe fn fn_806072e0(screen: usize) {
         platform::read_u32(0x8042_A040),
         0xFFFF_FFFF
     );
-    platform::write_u32(screen + 0xB48, 0);
+    DCollectionCoin::at(screen).set_unk_b48(0);
     for index in 0..9 {
         if abi_call3!(0x800C_E350, save, index, 1) as u8 != 0 {
             platform::write_u8(screen + index + 0xB51, 1);
-            let count = platform::read_u32(screen + 0xB48);
-            platform::write_u32(screen + 0xB48, count + 1);
+            let count = DCollectionCoin::at(screen).unk_b48();
+            DCollectionCoin::at(screen).set_unk_b48(count + 1);
         } else {
             platform::write_u8(screen + index + 0xB51, 0);
         }
@@ -386,7 +387,7 @@ pub unsafe fn fn_806072e0(screen: usize) {
 /// # Confidence
 /// high - the scan, the animation slots and the descriptor are literal.
 pub unsafe fn fn_80607380(screen: usize) {
-    let mut index = platform::read_i32(screen + 0xB44);
+    let mut index = DCollectionCoin::at(screen).unk_b44();
     loop {
         index -= 1;
         if index < 0 {
@@ -399,13 +400,13 @@ pub unsafe fn fn_80607380(screen: usize) {
     if index < 0 {
         return;
     }
-    platform::write_i32(screen + 0xB44, index);
+    DCollectionCoin::at(screen).set_unk_b44(index);
     abi_call3!(0x800C_92F0, screen + 0xE0, 1, 0);
     abi_call3!(0x800C_92F0, screen + 0xE0, 2, 0);
-    platform::write_u8(screen + 0xB4E, 0);
-    platform::write_u32(screen + 0xB3C, 1);
-    platform::write_u32(screen + 0xB40, 1);
-    vmethod1(screen + 0x420, 0x18, crate::platform::rel(0x8082_3130));
+    DCollectionCoin::at(screen).set_unk_b4e(0);
+    DCollectionCoin::at(screen).set_unk_b3c(1);
+    DCollectionCoin::at(screen).set_unk_b40(1);
+    vmethod1(screen + DCollectionCoin::OFFSET_UNK_420, 0x18, crate::platform::rel(0x8082_3130));
 }
 
 /// Selects the next unlocked coin column.
@@ -432,7 +433,7 @@ pub unsafe fn fn_80607380(screen: usize) {
 /// # Confidence
 /// high - the scan and the four stores are literal.
 pub unsafe fn fn_80607430(screen: usize) {
-    let mut index = platform::read_i32(screen + 0xB44);
+    let mut index = DCollectionCoin::at(screen).unk_b44();
     loop {
         index += 1;
         if index > 8 {
@@ -445,13 +446,13 @@ pub unsafe fn fn_80607430(screen: usize) {
     if index >= 9 {
         return;
     }
-    platform::write_i32(screen + 0xB44, index);
+    DCollectionCoin::at(screen).set_unk_b44(index);
     abi_call3!(0x800C_92F0, screen + 0xE0, 3, 0);
     abi_call3!(0x800C_92F0, screen + 0xE0, 4, 0);
-    platform::write_u8(screen + 0xB4E, 1);
-    platform::write_u32(screen + 0xB3C, 2);
-    platform::write_u32(screen + 0xB40, 2);
-    vmethod1(screen + 0x420, 0x18, crate::platform::rel(0x8082_3130));
+    DCollectionCoin::at(screen).set_unk_b4e(1);
+    DCollectionCoin::at(screen).set_unk_b3c(2);
+    DCollectionCoin::at(screen).set_unk_b40(2);
+    vmethod1(screen + DCollectionCoin::OFFSET_UNK_420, 0x18, crate::platform::rel(0x8082_3130));
 }
 
 /// Starts the coin-bar open animation on both `T_world_00` panes.
@@ -481,14 +482,14 @@ pub unsafe fn fn_80607430(screen: usize) {
 pub unsafe fn fn_806074e0(screen: usize) {
     let manager = platform::read_u32(0x8042_9F7C) as usize;
     let animation = call0_ret(0x800C_DC60);
-    let index = platform::read_i32(screen + 0xB44);
-    platform::write_u32(manager + 0x3C8, 0);
-    platform::write_u32(manager + 0x3B4, (index + 1) as u32);
-    platform::write_u32(manager + 0x3DC, platform::read_u32(screen + 0x468));
-    platform::write_u32(manager + 0x3E0, (screen + 0x110) as u32);
+    let index = DCollectionCoin::at(screen).unk_b44();
+    Unk80429F7C::at(manager).set_unk_3c8(0);
+    Unk80429F7C::at(manager).set_unk_3b4((index + 1) as u32);
+    Unk80429F7C::at(manager).set_unk_3dc(DCollectionCoin::at(screen).unk_468());
+    Unk80429F7C::at(manager).set_unk_3e0((screen + 0x110) as u32);
     abi_call5!(
         0x800C_9A60,
-        platform::read_u32(screen + 0x474),
+        DCollectionCoin::at(screen).unk_474(),
         animation,
         2,
         0x3C,
@@ -496,7 +497,7 @@ pub unsafe fn fn_806074e0(screen: usize) {
     );
     abi_call5!(
         0x800C_9A60,
-        platform::read_u32(screen + 0x478),
+        DCollectionCoin::at(screen).unk_478(),
         animation,
         2,
         0x3C,
@@ -531,11 +532,11 @@ pub unsafe fn fn_80607590(screen: usize, slot: usize) {
     let manager = platform::read_u32(0x8042_9F7C) as usize;
     let animation = call0_ret(0x800C_DC60);
     platform::write_u32(
-        manager + 0x3B4,
-        (platform::read_i32(screen + 0xB44) + 1) as u32,
+        manager + Unk80429F7C::OFFSET_UNK_3B4,
+        (DCollectionCoin::at(screen).unk_b44() + 1) as u32,
     );
-    platform::write_u32(manager + 0x3DC, platform::read_u32(screen + 0x468));
-    platform::write_u32(manager + 0x3E0, (screen + 0x110) as u32);
+    platform::write_u32(manager + Unk80429F7C::OFFSET_UNK_3DC, DCollectionCoin::at(screen).unk_468());
+    Unk80429F7C::at(manager).set_unk_3e0((screen + 0x110) as u32);
     abi_call5!(
         0x800C_9A60,
         platform::read_u32(screen + slot * 4 + 0x474),
@@ -578,9 +579,9 @@ pub unsafe fn fn_80607620(screen: usize, slot: usize, row: usize, column: usize)
     platform::write_u8(record + 0x28B, 1);
     platform::write_u8(record + 0x28A, 0);
     let source = screen + row * 0xC0 + column * 0x10;
-    platform::write_u32(record + 0x27C, platform::read_u32(source + 0x47C));
-    platform::write_u32(record + 0x280, platform::read_u32(source + 0x480));
-    platform::write_u32(record + 0x284, platform::read_u32(source + 0x484));
+    platform::write_u32(record + 0x27C, DCollectionCoinSource::at(source as usize).unk_47c());
+    platform::write_u32(record + 0x280, DCollectionCoinSource::at(source as usize).unk_480());
+    platform::write_u32(record + 0x284, DCollectionCoinSource::at(source as usize).unk_484());
 }
 
 /// Refreshes all 24 coin-column pane records from the selected column.
@@ -611,13 +612,13 @@ pub unsafe fn fn_80607680(screen: usize) {
     abi_call3!(0x800C_93D0, screen + 0xE0, 2, 0);
     abi_call3!(0x800C_93D0, screen + 0xE0, 0, 0);
 
-    let handle = ptr_at(screen + 0x45C);
-    let flags = platform::read_u8(handle + 0xBB);
-    platform::write_u8(handle + 0xBB, (flags & 0xFE) | 1);
+    let handle = ptr_at(screen + DCollectionCoin::OFFSET_UNK_45C);
+    let flags = LytPane::at(handle as usize).flags_bb();
+    LytPane::at(handle as usize).set_flags_bb((flags & 0xFE) | 1);
     platform::write_u8(ptr_at(screen + 0x74) + 0x271, 1);
     platform::write_u8(ptr_at(screen + 0x78) + 0x271, 1);
 
-    let row = platform::read_u32(screen + 0xB44) as usize;
+    let row = DCollectionCoin::at(screen).unk_b44() as u32 as usize;
     for column in 0..0xC {
         fn_80607620(screen, column, row, column);
         fn_80607620(screen, column + 0xC, row, column);
@@ -683,19 +684,19 @@ pub unsafe fn fn_80607740(screen: usize) {
             let record = screen + player * 0xC0 + column * 0x10;
             // unknown: 0x800B4F40 returns the character id for a player/column.
             let character = abi_call2!(0x800B_4F40, player, column);
-            platform::write_u32(record + 0x47C, player as u32);
-            platform::write_u32(record + 0x480, character);
+            DCollectionCoinRecord::at(record as usize).set_unk_47c(player as u32);
+            DCollectionCoinRecord::at(record as usize).set_unk_480(character);
 
             // observed: character 0x2A has no archive and is always locked.
             if character == 0x2A
                 || abi_call3!(
                     0x8010_2750,
-                    platform::read_u32(record + 0x47C),
+                    DCollectionCoinRecord::at(record as usize).unk_47c(),
                     character,
                     2
                 ) == 0
             {
-                platform::write_u32(record + 0x484, 0xFFFF_FFFF);
+                DCollectionCoinRecord::at(record as usize).set_unk_484(0xFFFF_FFFF);
             } else {
                 let mut mask = 0u32;
                 for slot in 0..3u32 {
@@ -704,7 +705,7 @@ pub unsafe fn fn_80607740(screen: usize) {
                         mask |= 1 << slot;
                     }
                 }
-                platform::write_u32(record + 0x484, mask);
+                DCollectionCoinRecord::at(record as usize).set_unk_484(mask);
             }
         }
     }
@@ -750,17 +751,17 @@ pub unsafe fn fn_80607a50(screen: usize) {
     crate::platform::in_frame(crate::platform::rel(0x8060_72E0u32), || fn_806072e0(screen));
     crate::platform::in_frame(crate::platform::rel(0x8060_74E0u32), || fn_806074e0(screen));
 
-    let pane = ptr_at(screen + 0x45C);
-    platform::write_u8(pane + 0xBB, (platform::read_u8(pane + 0xBB) & 0xFE) | 1);
+    let pane = ptr_at(screen + DCollectionCoin::OFFSET_UNK_45C);
+    platform::write_u8(pane + LytPane::OFFSET_FLAGS_BB, (LytPane::at(pane as usize).flags_bb() & 0xFE) | 1);
     platform::write_u8(ptr_at(screen + 0x74) + 0x271, 1);
 
-    let row = platform::read_u32(screen + 0xB44) as usize;
+    let row = DCollectionCoin::at(screen).unk_b44() as u32 as usize;
     for column in 0..12usize {
         fn_80607620(screen, column, row, column);
     }
 
     abi_call1!(0x800C_9500, screen + 0xE0);
-    vmethod1(screen + 0x420, 0x18, crate::platform::rel(0x8082_30B0));
+    vmethod1(screen + DCollectionCoin::OFFSET_UNK_420, 0x18, crate::platform::rel(0x8082_30B0));
 }
 
 /// Publishes the selected column and the two row-availability flags.
@@ -789,7 +790,7 @@ pub unsafe fn fn_80607a50(screen: usize) {
 /// # Confidence
 /// high - the scan, both flags and the three animation starts are literal.
 pub unsafe fn fn_80607b10(screen: usize) {
-    let cursor = platform::read_i32(screen + 0xB44);
+    let cursor = DCollectionCoin::at(screen).unk_b44();
     let has_previous = cursor > 0;
 
     // observed: the C's do/while reads one byte past the cursor even when the
@@ -808,10 +809,10 @@ pub unsafe fn fn_80607b10(screen: usize) {
     }
 
     let record = ptr_at(screen + 0xDC);
-    platform::write_u8(record + 0x255, 1);
-    platform::write_u32(record + 0x25C, 1);
-    platform::write_u8(record + 0x258, has_previous as u8);
-    platform::write_u8(record + 0x25A, has_next as u8);
+    DCollectionCoinRecord::at(record as usize).set_unk_255(1);
+    DCollectionCoinRecord::at(record as usize).set_unk_25c(1);
+    DCollectionCoinRecord::at(record as usize).set_unk_258(has_previous as u8);
+    DCollectionCoinRecord::at(record as usize).set_unk_25a(has_next as u8);
 
     abi_call3!(0x800C_93D0, screen + 0xE0, 1, 0);
     abi_call3!(0x800C_93D0, screen + 0xE0, 2, 0);
@@ -916,15 +917,15 @@ pub unsafe fn fn_80607c50(screen: usize) {
 /// high - the branch, the twelve-iteration loop and the sound id are literal.
 pub unsafe fn fn_80607d00(screen: usize) {
     let record = ptr_at(screen + 0xDC);
-    if platform::read_i32(screen + 0xB40) == 1 {
-        platform::write_u32(record + 0x25C, 2);
+    if DCollectionCoin::at(screen).unk_b40() == 1 {
+        DCollectionCoinRecord::at(record as usize).set_unk_25c(2);
     } else {
-        platform::write_u32(record + 0x25C, 3);
+        DCollectionCoinRecord::at(record as usize).set_unk_25c(3);
     }
 
     platform::write_u8(ptr_at(screen + 0x78) + 0x271, 1);
 
-    let row = platform::read_u32(screen + 0xB44) as usize;
+    let row = DCollectionCoin::at(screen).unk_b44() as u32 as usize;
     for column in 0..12usize {
         fn_80607620(screen, 0xC + column, row, column);
     }
@@ -957,21 +958,21 @@ pub unsafe fn fn_80607d00(screen: usize) {
 /// # Confidence
 /// high - both transition branches and the second gate are literal.
 pub unsafe fn fn_80607db0(screen: usize) {
-    if platform::read_u32(screen + 0xB3C) != 0 {
-        let transition = platform::read_i32(screen + 0xB3C);
+    if DCollectionCoin::at(screen).unk_b3c() as u32 != 0 {
+        let transition = DCollectionCoin::at(screen).unk_b3c();
         if transition == 1 {
             crate::platform::in_frame(crate::platform::rel(0x8060_7590u32), || fn_80607590(screen, 1));
         }
         if transition == 2 {
             crate::platform::in_frame(crate::platform::rel(0x8060_7590u32), || fn_80607590(screen, 0));
         }
-        platform::write_u32(screen + 0xB3C, 0);
+        DCollectionCoin::at(screen).set_unk_b3c(0);
     }
 
     if abi_call1!(0x800C_9640, screen + 0xE0) == 0
         && platform::read_u8(ptr_at(screen + 0xDC) + 0x256) == 0
     {
-        vmethod1(screen + 0x420, 0x18, crate::platform::rel(0x8082_3170));
+        vmethod1(screen + DCollectionCoin::OFFSET_UNK_420, 0x18, crate::platform::rel(0x8082_3170));
     }
 }
 
@@ -1002,27 +1003,27 @@ pub unsafe fn fn_80607db0(screen: usize) {
 /// # Confidence
 /// high - the scans, the loop and every store are literal.
 pub unsafe fn fn_80607e50(screen: usize) {
-    if platform::read_u8(screen + 0xB4E) == 0 {
+    if DCollectionCoin::at(screen).unk_b4e() == 0 {
         abi_call3!(0x800C_93D0, screen + 0xE0, 1, 0);
     } else {
         abi_call3!(0x800C_93D0, screen + 0xE0, 3, 0);
     }
 
-    let row = platform::read_u32(screen + 0xB44) as usize;
+    let row = DCollectionCoin::at(screen).unk_b44() as u32 as usize;
     for column in 0..12usize {
         fn_80607620(screen, column, row, column);
         let slot = ptr_at(screen + column * 4 + 0xAC);
-        platform::write_u8(slot + 0x28A, 1);
+        DCollectionCoinSlot::at(slot as usize).set_unk_28a(1);
     }
 
     crate::platform::in_frame(crate::platform::rel(0x8060_74E0u32), || fn_806074e0(screen));
 
-    let cursor = platform::read_i32(screen + 0xB44);
-    platform::write_u32(screen + 0xB40, 0);
+    let cursor = DCollectionCoin::at(screen).unk_b44();
+    DCollectionCoin::at(screen).set_unk_b40(0);
     let record = ptr_at(screen + 0xDC);
-    platform::write_u32(record + 0x25C, 1);
-    platform::write_u8(record + 0x258, 1);
-    platform::write_u8(record + 0x25A, 1);
+    DCollectionCoinRecord::at(record as usize).set_unk_25c(1);
+    DCollectionCoinRecord::at(record as usize).set_unk_258(1);
+    DCollectionCoinRecord::at(record as usize).set_unk_25a(1);
 
     if cursor < 1 {
         platform::write_u32(ptr_at(screen + 0xDC) + 0x25C, 4);
