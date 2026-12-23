@@ -173,19 +173,25 @@ mod from_task {
 /// high - header layout confirmed by `8015f600_FUN_8015f600.c`, which
 /// initialises exactly these three fields.
 pub unsafe fn run_task_list(header: usize, arg: u32) -> i32 {
-    let count = read_half(header, 4);
-    let mut index = read_half(header, 6);
-    while index < count {
+    if read_half(header, 6) >= read_half(header, 4) {
+        return 2;
+    }
+    loop {
+        let index = read_half(header, 6);
         let table = read_word(header, 0) as usize;
         let task = read_word(table, index as usize * 4) as usize;
         let result = platform::call1(task, arg) as i32;
         if result != 1 {
             return result;
         }
-        index = index.wrapping_add(1);
-        write_half(header, 6, index);
+        // The step may have changed the header, so both fields are read again.
+        let next = read_half(header, 6).wrapping_add(1);
+        let count = read_half(header, 4);
+        write_half(header, 6, next);
+        if next >= count {
+            return 2;
+        }
     }
-    2
 }
 
 /// Compares two objects by the key returned from vtable slot `+0x24`.
