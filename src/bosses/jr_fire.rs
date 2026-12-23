@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::bosses::boss::{actor_method, object_method};
 use crate::game::layouts::{DActor, DBaseActor, DaJrFire};
 use crate::game::bases::*;
 
@@ -345,9 +346,8 @@ pub unsafe fn fn_806a6450(record: usize, event: usize) {
     let owner = platform::read_u32(record + 4) as usize;
 
     if platform::read_u8(other + 0x38C) == 1 {
-        let other_vtable = platform::read_u32(other + 0x60) as usize;
         abi_call3!(
-            platform::read_u32(other_vtable + 0x3F4) as usize,
+            actor_method(other, 0x3F4),
             other,
             owner,
             0
@@ -356,9 +356,8 @@ pub unsafe fn fn_806a6450(record: usize, event: usize) {
         let interface = platform::read_u32(owner + 0x394) as usize;
         let machine =
             abi_call1!(platform::read_u32(interface + 0x28) as usize, owner + 0x394) as usize;
-        let machine_vtable = platform::read_u32(machine) as usize;
         let matched = abi_call2!(
-            platform::read_u32(machine_vtable + 0x18) as usize,
+            object_method(machine, 0x18),
             machine,
             crate::platform::rel(0x8082_BAC8u32)
         );
@@ -433,8 +432,7 @@ pub unsafe fn fn_806a6b10(this: usize) -> usize {
     platform::write_u8(bits + index as usize, platform::read_u8(bits + index as usize) | 1);
     platform::write_i32(this + 0x18, platform::read_i32(this + 0x18) + 1);
     if !(index >= 0 && index < count) {
-        let vtable = platform::read_u32(this) as usize;
-        abi_call1!(platform::read_u32(vtable + 0x18) as usize, this);
+        abi_call1!(object_method(this, 0x18), this);
     }
     platform::read_u32(this + 8) as usize + index as usize * 4
 }
@@ -624,8 +622,7 @@ pub unsafe fn fn_806a7f30(this: usize, count: i32, heap: usize) {
     let array = abi_call3!(0x802B_9270, (count as u32) << 2, heap, 4) as usize;
     platform::write_u32(this + 8, array as u32);
 
-    let vtable = platform::read_u32(this) as usize;
-    abi_call2!(platform::read_u32(vtable + 0x14) as usize, this, heap);
+    abi_call2!(object_method(this, 0x14), this, heap);
 }
 
 /// Walks at most five `+0x30` child links and returns the last node that failed
@@ -659,8 +656,7 @@ pub unsafe fn fn_806a8360(node: usize) -> usize {
     let mut level = 0;
     while level < 5 {
         let child = platform::read_u32(current + 0x30) as usize;
-        let vtable = platform::read_u32(child) as usize;
-        if abi_call1!(platform::read_u32(vtable + 0x0C) as usize, child) != 0 {
+        if abi_call1!(object_method(child, 0x0C), child) != 0 {
             return current;
         }
         current = child;
@@ -698,8 +694,7 @@ pub unsafe fn fn_806a8440(this: usize, mut name: u32) -> bool {
     if colon != 0 {
         name = colon + 1;
     }
-    let vtable = platform::read_u32(this) as usize;
-    let own = abi_call1!(platform::read_u32(vtable + 0x20) as usize, this);
+    let own = abi_call1!(object_method(this, 0x20), this);
     let own_colon = abi_call2!(0x802E_1C40, own, 0x3A);
     abi_call2!(0x802E_1AB4, own_colon.wrapping_add(1), name) == 0
 }

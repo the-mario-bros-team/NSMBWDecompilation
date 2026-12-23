@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::bosses::boss::{actor_method, object_method};
 use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DaKameckForAirshipDemo};
 use crate::game::bases::*;
 
@@ -169,8 +170,7 @@ pub unsafe fn fn_806a9870(this: usize, free: i32) -> usize {
 /// still literal, but the switch may have had more arms.
 pub unsafe fn fn_806a9990(actor: usize, mode: i32) {
     DaKameckForAirshipDemo::at(actor).set_mode(mode);
-    let vtable = platform::read_u32(actor + DaKameckForAirshipDemo::OFFSET_VPTR) as usize;
-    let change = platform::read_u32(vtable + 0xD4) as usize;
+    let change = actor_method(actor, 0xD4);
     match mode {
         0 => {
             abi_call2!(change, actor, crate::platform::rel(0x8082_BC44u32));
@@ -246,9 +246,8 @@ pub unsafe fn fn_806a9ea0(actor: usize) -> u32 {
 
     let interface = platform::read_u32(actor + DActorMultiState::OFFSET_STATE_MGR) as usize;
     let machine = abi_call1!(platform::read_u32(interface + 0x28) as usize, actor + DActorMultiState::OFFSET_STATE_MGR) as usize;
-    let machine_vtable = platform::read_u32(machine) as usize;
     let matched = abi_call2!(
-        platform::read_u32(machine_vtable + 0x18) as usize,
+        object_method(machine, 0x18),
         machine,
         crate::platform::rel(0x8082_BCC4u32)
     );
@@ -288,8 +287,7 @@ pub unsafe fn fn_806a9ea0(actor: usize) -> u32 {
 /// prints the virtual call without arguments, so the receiver is taken as `r3`
 /// (the actor) and `rate`'s meaning stays `// unknown:`.
 pub unsafe fn fn_806aa190(actor: usize, rate: u32) {
-    let vtable = platform::read_u32(actor + DaKameckForAirshipDemo::OFFSET_VPTR) as usize;
-    let frame = abi_call1!(platform::read_u32(vtable + 0x2C0) as usize, actor) as i16;
+    let frame = abi_call1!(actor_method(actor, 0x2C0), actor) as i16;
     abi_call3!(0x8015_F4F0, actor + DBaseActor::OFFSET_ANGLE + 0x2, frame as i32 as u32, rate);
 }
 

@@ -527,8 +527,7 @@ pub unsafe fn fn_806b58e0(actor: usize) -> u32 {
 pub unsafe fn fn_806b59a0(actor: usize, source: usize) {
     let mut variant = 0xFFu8;
     if source != 0 {
-        let vtable = platform::read_u32(source + 0x60) as usize;
-        let function = platform::read_u32(vtable + 0x6C) as usize;
+        let function = actor_method(source, 0x6C);
         let byte_ptr = abi_call1!(function, source) as usize;
         variant = platform::read_u8(byte_ptr);
     }
@@ -771,16 +770,14 @@ pub unsafe fn fn_806b4f40() -> u32 {
 /// high - every virtual slot, constant and the `+0x28`-stride loop is literal;
 /// the `unaff_GQR0` noise is the `f31` spill pair.
 pub unsafe fn fn_806b5180(this: usize) -> u32 {
-    let vtable = platform::read_u32(this + DaKokoopaBall::OFFSET_VPTR) as usize;
-    abi_call1!(platform::read_u32(vtable + 0x300) as usize, this);
+    abi_call1!(actor_method(this, 0x300), this);
 
     DaKokoopaBall::at(this).set_unk_6c8(platform::read_f32(crate::platform::rel(0x807C_AA68))); // 1.0
     DaKokoopaBall::at(this).set_base_y(platform::read_f32(crate::platform::rel(0x807C_AA64))); // 0.0
     DaKokoopaBall::at(this).set_unk_6cc(0);
     DaKokoopaBall::at(this).set_unk_6d0(0);
 
-    let vtable = platform::read_u32(this + DaKokoopaBall::OFFSET_VPTR) as usize;
-    let shape = abi_call1!(platform::read_u32(vtable + 0x2A4) as usize, this);
+    let shape = abi_call1!(actor_method(this, 0x2A4), this);
     DaKokoopaBall::at(this).set_spin_speed(shape as i16);
 
     // observed: these float slots all get `this` in r3 (`mr r3,r25`).
@@ -799,8 +796,7 @@ pub unsafe fn fn_806b5180(this: usize) -> u32 {
 
     crate::platform::in_frame(crate::platform::rel(0x806B_53F0u32), || fn_806b53f0(this));
 
-    let vtable = platform::read_u32(this + DaKokoopaBall::OFFSET_VPTR) as usize;
-    abi_call1!(platform::read_u32(vtable + 0x304) as usize, this);
+    abi_call1!(actor_method(this, 0x304), this);
 
     DBaseActor::at(this).pos().set_z(platform::read_f32(crate::platform::rel(0x807C_AA64)));
 
@@ -871,14 +867,12 @@ pub unsafe fn fn_806b5180(this: usize) -> u32 {
     DaKokoopaBall::at(this).set_bounce_speed(rate);
     DaKokoopaBall::at(this).set_unk_6f4(0);
 
-    let vtable = platform::read_u32(this + DaKokoopaBall::OFFSET_VPTR) as usize;
     abi_call2!(
-        platform::read_u32(vtable + 0xD4) as usize,
+        actor_method(this, 0xD4),
         this,
         crate::platform::rel(0x8082_C43Cu32)
     );
-    let vtable = platform::read_u32(this + DaKokoopaBall::OFFSET_VPTR) as usize;
-    abi_call1!(platform::read_u32(vtable + 0x2F8) as usize, this);
+    abi_call1!(actor_method(this, 0x2F8), this);
     1
 }
 
@@ -1192,8 +1186,7 @@ pub unsafe fn fn_806b4a10(this: usize, player: usize) {
     };
     let kinematic = abi_call1!(crate::platform::rel(0x806B_4F40), this);
 
-    let vtable = platform::read_u32(player + DActor::OFFSET_VPTR) as usize;
-    let method = platform::read_u32(vtable + 0x3FC) as usize;
+    let method = actor_method(player, 0x3FC);
     call_f32x2_u32x4(method, height, x, player as u32, 1, kinematic, 0);
 
     actor_method0(this, 0x2B8);

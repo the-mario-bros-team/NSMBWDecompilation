@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::bosses::boss::object_method;
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DActor, DActorState, DaBossKoopaJrDemo};
 use crate::game::bases::*;
@@ -923,9 +924,7 @@ pub unsafe fn fn_80664610(this: usize) {
             }
         }
         10 => {
-            let animation = platform::read_u32(
-                platform::read_u32(DaBossKoopaJrDemo::at(this as usize).unk_470() as usize + 0xDE8) as usize + 4,
-            ) as usize;
+            let animation = object_method(DaBossKoopaJrDemo::at(this as usize).unk_470() as usize + 0xDE8, 4);
             if call_f32_u32(0x8016_90E0, platform::read_f32(crate::platform::rel(0x807C_8BDC)), (animation + 0x28) as u32)
                 != 0
             {

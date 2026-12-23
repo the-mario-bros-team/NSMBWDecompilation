@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::bosses::boss::actor_method;
 use crate::game::layouts::{DActor, DaKokoopaThreewayBlitz};
 use crate::game::layouts::{DBaseActor};
 use crate::game::bases::*;
@@ -106,8 +107,7 @@ pub unsafe fn fn_806ba530(record: usize, entry: usize) {
     let other = platform::read_u32(entry + 4) as usize;
     if platform::read_u8(other + 0x38C) == 1 && platform::read_u8(entry + 0x2D) != 0x0B {
         let owner = platform::read_u32(record + 4);
-        let vtable = platform::read_u32(other + 0x60) as usize;
-        let function = platform::read_u32(vtable + 0x3F4) as usize;
+        let function = actor_method(other, 0x3F4);
         abi_call3!(function, other, owner, 0);
         // observed: the owner travels in `r3` and `0x80162590` reads its
         // `+0x10` payload to find the local player.

@@ -432,8 +432,7 @@ pub unsafe fn fn_80711590(this: usize) {
         && call_f32_1(0x800B_2EF0, crate::platform::rel(0x8080_5EA0)) < platform::read_f32(crate::platform::rel(0x8080_63DC))
         && DaObjKameck::at(this as usize).unk_694() < platform::read_i32(crate::platform::rel(0x8080_5EA0))
     {
-        let vtable = platform::read_u32(this + DActor::OFFSET_VPTR) as usize;
-        let method = platform::read_u32(vtable + 0xD4) as usize;
+        let method = actor_method(this, 0xD4);
         abi_call2!(method, this as u32, crate::platform::rel(0x8082_F788u32));
     }
 }

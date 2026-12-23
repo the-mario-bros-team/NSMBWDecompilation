@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::bosses::boss::object_method;
 use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEn, DEnJrClownBase, DaJrClownB};
 use crate::bosses::boss::actor_method;
 use crate::game::bases::*;
@@ -113,9 +114,8 @@ pub unsafe fn fn_8069a230(actor: usize) -> bool {
     // Ghidra prints no argument because the callee has no prototype.
     let outside = abi_call1!(crate::platform::rel(0x8069_9F80), actor) != 0;
     if outside {
-        let vtable = platform::read_u32(actor + DaJrClownB::OFFSET_VPTR) as usize;
         abi_call2!(
-            platform::read_u32(vtable + 0xD4) as usize,
+            actor_method(actor, 0xD4),
             actor,
             crate::platform::rel(0x8082_B5F0u32)
         );
@@ -155,7 +155,7 @@ pub unsafe fn fn_8069a290(actor: usize) -> u32 {
     // actor into the first and the interface pointer into the second.
     let holder = abi_call1!(platform::read_u32(vtable + 0x3B4) as usize, actor) as usize;
     let interface = platform::read_u32(holder + 0x5F8) as usize;
-    let answer = abi_call1!(platform::read_u32(platform::read_u32(interface) as usize + 0x14) as usize, interface);
+    let answer = abi_call1!(object_method(interface, 0x14), interface);
     if answer != 0 {
         platform::read_u32(crate::platform::rel(0x807F_13E4))
     } else {
@@ -190,10 +190,9 @@ pub unsafe fn fn_8069a290(actor: usize) -> u32 {
 /// medium - the two loads and the branch are literal; the slot semantics are
 /// `// unknown:`.
 pub unsafe fn fn_8069a300(actor: usize) -> f32 {
-    let vtable = platform::read_u32(actor + DaJrClownB::OFFSET_VPTR) as usize;
-    let holder = abi_call1!(platform::read_u32(vtable + 0x3B4) as usize, actor) as usize;
+    let holder = abi_call1!(actor_method(actor, 0x3B4), actor) as usize;
     let interface = platform::read_u32(holder + 0x5F8) as usize;
-    let answer = abi_call1!(platform::read_u32(platform::read_u32(interface) as usize + 0x14) as usize, interface);
+    let answer = abi_call1!(object_method(interface, 0x14), interface);
     if answer != 0 {
         platform::read_f32(crate::platform::rel(0x807F_13F4))
     } else {
@@ -239,7 +238,7 @@ pub unsafe fn fn_8069a370(actor: usize) -> u32 {
         );
         let holder = abi_call1!(platform::read_u32(vtable + 0x3B4) as usize, actor) as usize;
         let interface = platform::read_u32(holder + 0x5F8) as usize;
-        let answer = abi_call1!(platform::read_u32(platform::read_u32(interface) as usize + 0x14) as usize, interface);
+        let answer = abi_call1!(object_method(interface, 0x14), interface);
         if answer == 0 {
             DaJrClownB::at(actor).set_unk_db8(platform::read_u32(crate::platform::rel(0x807F_13E8)));
         } else {
@@ -398,13 +397,13 @@ pub unsafe fn fn_8069a7d0(actor: usize) -> i32 {
     let vtable = platform::read_u32(actor + DaJrClownB::OFFSET_VPTR) as usize;
     let holder = abi_call1!(platform::read_u32(vtable + 0x2DC) as usize, actor) as usize;
     let interface = platform::read_u32(holder + 0x5F8) as usize;
-    if abi_call1!(platform::read_u32(platform::read_u32(interface) as usize + 0x0C) as usize, interface) != 0 {
+    if abi_call1!(object_method(interface, 0x0C), interface) != 0 {
         return platform::read_i32(crate::platform::rel(0x807F_13C8));
     }
 
     let holder = abi_call1!(platform::read_u32(vtable + 0x2DC) as usize, actor) as usize;
     let interface = platform::read_u32(holder + 0x5F8) as usize;
-    if abi_call1!(platform::read_u32(platform::read_u32(interface) as usize + 0x10) as usize, interface) != 0 {
+    if abi_call1!(object_method(interface, 0x10), interface) != 0 {
         return platform::read_i32(crate::platform::rel(0x807F_13CC));
     }
 
@@ -562,7 +561,7 @@ pub unsafe fn fn_8069b200(actor: usize) {
     let vtable = platform::read_u32(actor + DaJrClownB::OFFSET_VPTR) as usize;
     let holder = abi_call1!(platform::read_u32(vtable + 0x2DC) as usize, actor) as usize;
     let interface = platform::read_u32(holder + 0x5F8) as usize;
-    let alive = abi_call1!(platform::read_u32(platform::read_u32(interface) as usize + 0x14) as usize, interface);
+    let alive = abi_call1!(object_method(interface, 0x14), interface);
     if alive == 0 {
         abi_call2!(platform::read_u32(vtable + 0x378) as usize, actor, 0);
     } else {
@@ -580,7 +579,7 @@ pub unsafe fn fn_8069b200(actor: usize) {
 
     let holder = abi_call1!(platform::read_u32(vtable + 0x2DC) as usize, actor) as usize;
     let interface = platform::read_u32(holder + 0x5F8) as usize;
-    if abi_call1!(platform::read_u32(platform::read_u32(interface) as usize + 0x14) as usize, interface) != 0
+    if abi_call1!(object_method(interface, 0x14), interface) != 0
         && platform::read_f32(crate::platform::rel(0x807C_A0A4)) < DaJrClownB::at(actor).remaining()
     {
         DaJrClownB::at(actor).set_remaining(platform::read_f32(crate::platform::rel(0x807C_A0A4)));
@@ -620,7 +619,7 @@ pub unsafe fn fn_8069b650(actor: usize) {
     let vtable = platform::read_u32(actor + DaJrClownB::OFFSET_VPTR) as usize;
     let holder = abi_call1!(platform::read_u32(vtable + 0x2DC) as usize, actor) as usize;
     let interface = platform::read_u32(holder + 0x5F8) as usize;
-    let alive = abi_call1!(platform::read_u32(platform::read_u32(interface) as usize + 0x14) as usize, interface);
+    let alive = abi_call1!(object_method(interface, 0x14), interface);
     if alive == 0 {
         abi_call2!(platform::read_u32(vtable + 0x378) as usize, actor, 0);
     } else {
@@ -629,7 +628,7 @@ pub unsafe fn fn_8069b650(actor: usize) {
 
     let holder = abi_call1!(platform::read_u32(vtable + 0x3B4) as usize, actor) as usize;
     let interface = platform::read_u32(holder + 0x5F8) as usize;
-    let answer = abi_call1!(platform::read_u32(platform::read_u32(interface) as usize + 0x14) as usize, interface);
+    let answer = abi_call1!(object_method(interface, 0x14), interface);
     if answer == 0 {
         DaJrClownB::at(actor).set_unk_db8(platform::read_u32(crate::platform::rel(0x807F_13E8)));
     } else {
@@ -675,7 +674,7 @@ pub unsafe fn fn_8069bce0(actor: usize) {
     let vtable = platform::read_u32(actor + DaJrClownB::OFFSET_VPTR) as usize;
     let holder = abi_call1!(platform::read_u32(vtable + 0x2DC) as usize, actor) as usize;
     let interface = platform::read_u32(holder + 0x5F8) as usize;
-    let alive = abi_call1!(platform::read_u32(platform::read_u32(interface) as usize + 0x14) as usize, interface);
+    let alive = abi_call1!(object_method(interface, 0x14), interface);
     if alive == 0 {
         abi_call2!(platform::read_u32(vtable + 0x378) as usize, actor, 0);
     } else {
@@ -688,7 +687,7 @@ pub unsafe fn fn_8069bce0(actor: usize) {
 
     let holder = abi_call1!(platform::read_u32(vtable + 0x2DC) as usize, actor) as usize;
     let interface = platform::read_u32(holder + 0x5F8) as usize;
-    if abi_call1!(platform::read_u32(platform::read_u32(interface) as usize + 0x0C) as usize, interface) != 0 {
+    if abi_call1!(object_method(interface, 0x0C), interface) != 0 {
         DaJrClownB::at(actor).set_escape_mode(1);
     }
 
@@ -1102,9 +1101,8 @@ pub unsafe fn fn_8069aca0(this: usize) -> u32 {
     DaJrClownB::at(this).set_unk_d84(id as u32);
 
     // unknown: 0x8082B5AC is a zero-initialised buffer in this REL's BSS.
-    let vtable = platform::read_u32(this + DActor::OFFSET_VPTR) as usize;
     abi_call2!(
-        platform::read_u32(vtable + 0xD4) as usize,
+        actor_method(this, 0xD4),
         this,
         crate::platform::rel(0x8082_B5ACu32)
     )
@@ -1707,7 +1705,7 @@ pub unsafe fn fn_80699fe0(this: usize) -> u32 {
         return 1;
     }
     let component = platform::call1(
-        platform::read_u32(platform::read_u32(this + DActor::OFFSET_VPTR) as usize + 0x3B4) as usize,
+        actor_method(this, 0x3B4),
         this as u32,
     );
     let holder = platform::read_u32(component as usize + 0x5F8) as usize;
@@ -2527,10 +2525,9 @@ pub unsafe fn fn_8069d990(node: usize) -> usize {
     let mut current = node;
     for _ in 0..5 {
         let child = platform::read_u32(current + 0x30) as usize;
-        let vtable = platform::read_u32(child) as usize;
         // observed: Ghidra prints `(**(code **)(*child + 0xc))()` with no
         // arguments; the receiver is the child itself.
-        if abi_call1!(platform::read_u32(vtable + 0x0C) as usize, child) != 0 {
+        if abi_call1!(object_method(child, 0x0C), child) != 0 {
             return current;
         }
         current = child;
@@ -2570,8 +2567,7 @@ pub unsafe fn fn_8069da70(this: usize, mut name: u32) -> bool {
     if colon != 0 {
         name = colon + 1;
     }
-    let vtable = platform::read_u32(this) as usize;
-    let own = abi_call1!(platform::read_u32(vtable + 0x20) as usize, this);
+    let own = abi_call1!(object_method(this, 0x20), this);
     let own_colon = abi_call2!(0x802E_1C40, own, 0x3A);
     abi_call2!(0x802E_1AB4, own_colon.wrapping_add(1), name) == 0
 }

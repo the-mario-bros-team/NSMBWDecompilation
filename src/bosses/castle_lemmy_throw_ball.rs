@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::bosses::boss::{actor_method, object_method};
 use crate::game::layouts::{DActor};
 use crate::game::layouts::{DBaseActor, DaCastleLemmyThrowBall};
 use crate::game::bases::*;
@@ -218,16 +219,14 @@ pub unsafe fn fn_806730d0(this: usize, player: usize) {
             platform::read_u32(interface + 0x28) as usize,
             player + 0x394
         ) as usize;
-        let target_vtable = platform::read_u32(target) as usize;
         if abi_call2!(
-            platform::read_u32(target_vtable + 0x14) as usize,
+            object_method(target, 0x14),
             target,
             0x8035_8584
         ) != 0
         {
-            let vtable = platform::read_u32(this + DaCastleLemmyThrowBall::OFFSET_VPTR) as usize;
             abi_call2!(
-                platform::read_u32(vtable + 0xD4) as usize,
+                actor_method(this, 0xD4),
                 this,
                 crate::platform::rel(0x8082_C4FCu32)
             );
@@ -270,16 +269,14 @@ pub unsafe fn fn_80673170(this: usize, player: usize) {
             platform::read_u32(interface + 0x28) as usize,
             player + 0x394
         ) as usize;
-        let target_vtable = platform::read_u32(target) as usize;
         if abi_call2!(
-            platform::read_u32(target_vtable + 0x14) as usize,
+            object_method(target, 0x14),
             target,
             0x8035_8584
         ) != 0
         {
-            let vtable = platform::read_u32(this + DaCastleLemmyThrowBall::OFFSET_VPTR) as usize;
             abi_call2!(
-                platform::read_u32(vtable + 0xD4) as usize,
+                actor_method(this, 0xD4),
                 this,
                 crate::platform::rel(0x8082_C4FCu32)
             );
@@ -322,16 +319,14 @@ pub unsafe fn fn_80673210(this: usize, player: usize) {
             platform::read_u32(interface + 0x28) as usize,
             player + 0x394
         ) as usize;
-        let target_vtable = platform::read_u32(target) as usize;
         if abi_call2!(
-            platform::read_u32(target_vtable + 0x14) as usize,
+            object_method(target, 0x14),
             target,
             0x8035_8584
         ) != 0
         {
-            let vtable = platform::read_u32(this + DaCastleLemmyThrowBall::OFFSET_VPTR) as usize;
             abi_call2!(
-                platform::read_u32(vtable + 0xD4) as usize,
+                actor_method(this, 0xD4),
                 this,
                 crate::platform::rel(0x8082_C4FCu32)
             );

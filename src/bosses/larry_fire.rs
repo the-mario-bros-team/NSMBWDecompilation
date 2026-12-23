@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::bosses::boss::object_method;
 use crate::game::layouts::{DActor, DBaseActor, DaLarryFire};
 use crate::game::bases::*;
 
@@ -81,8 +82,7 @@ pub unsafe fn fn_806c2e10(this: usize) -> usize {
     let mut probe = 0usize;
     while probe < 5 {
         let object = platform::read_u32(node + 0x30) as usize;
-        let vtable = platform::read_u32(object) as usize;
-        let method = platform::read_u32(vtable + 0xC) as usize;
+        let method = object_method(object, 0xC);
         if abi_call1!(method, object) != 0 {
             return node;
         }
@@ -128,8 +128,7 @@ pub unsafe fn fn_806c2ef0(this: usize, name: usize) -> u32 {
         wanted = colon as usize + 1;
     }
 
-    let vtable = platform::read_u32(this) as usize;
-    let method = platform::read_u32(vtable + 0x20) as usize;
+    let method = object_method(this, 0x20);
     let own = abi_call1!(method, this) as usize;
     // observed: the second scan has no null guard; a null result becomes `1`.
     let colon = abi_call2!(0x802E_1C40, own, 0x3Au32) as usize;

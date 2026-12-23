@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::bosses::boss::object_method;
 use crate::game::layouts::{DBaseActor, DaKoopaShipForCastleDemo};
 use crate::game::bases::*;
 
@@ -650,8 +651,7 @@ pub unsafe fn fn_806c0a50(object: usize, name: u32) -> bool {
     let colon = abi_call2!(0x802E_1C40, name, 0x3A) as usize;
     let tail = if colon != 0 { colon + 1 } else { name as usize };
 
-    let vtable = platform::read_u32(object) as usize;
-    let own_name = abi_call1!(platform::read_u32(vtable + 0x20) as usize, object);
+    let own_name = abi_call1!(object_method(object, 0x20), object);
     let own_colon = abi_call2!(0x802E_1C40, own_name, 0x3A) as usize;
 
     abi_call2!(0x802E_1AB4, own_colon + 1, tail as u32) == 0

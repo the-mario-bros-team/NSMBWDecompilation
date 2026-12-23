@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::bosses::boss::{actor_method, object_method};
 use crate::game::layouts::{DActorMultiState, DBaseActor, DaTopBGForCastleLudwig};
 use crate::game::bases::*;
 
@@ -207,13 +208,12 @@ pub unsafe fn fn_80742ec0(actor: usize) -> u32 {
     let release = platform::read_u32(interface + 0x10) as usize;
     abi_call1!(release, actor + DActorMultiState::OFFSET_STATE_MGR);
 
-    let vtable = platform::read_u32(actor + DaTopBGForCastleLudwig::OFFSET_VPTR) as usize;
-    let stop = platform::read_u32(vtable + 0x294) as usize;
+    let stop = actor_method(actor, 0x294);
     abi_call1!(stop, actor);
 
     let mut part = actor + DaTopBGForCastleLudwig::OFFSET_UNK_584;
     for _ in 0..4 {
-        let method = platform::read_u32(platform::read_u32(part) as usize + 0xC) as usize;
+        let method = object_method(part, 0xC);
         abi_call1!(method, part);
         part += 0x5C;
     }

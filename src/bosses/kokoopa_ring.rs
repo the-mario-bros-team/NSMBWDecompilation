@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::bosses::boss::object_method;
 use crate::game::layouts::{DActor, DActorState, DBaseActor, DaKokoopaRing};
 use crate::game::bases::*;
 
@@ -1257,9 +1258,8 @@ pub unsafe fn fn_806b7890(this: usize) {
                     break;
                 }
             }
-            let vtable = platform::read_u32(objects) as usize;
             abi_call4!(
-                platform::read_u32(vtable + 0xB0) as usize,
+                object_method(objects, 0xB0),
                 objects as u32,
                 records as u32,
                 0,
@@ -1277,9 +1277,8 @@ pub unsafe fn fn_806b7890(this: usize) {
                 crate::platform::rel(0x807F_5E00u32),
                 0x8037_7DC8
             );
-            let vtable = platform::read_u32(objects) as usize;
             abi_call4!(
-                platform::read_u32(vtable + 0xB0) as usize,
+                object_method(objects, 0xB0),
                 objects as u32,
                 record.as_ptr() as u32,
                 0,

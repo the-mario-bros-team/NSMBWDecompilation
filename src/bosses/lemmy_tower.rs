@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::bosses::boss::{actor_method, object_method};
 use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEn, DEnBoss, DEnTorideKokoopa, DaEnBossLemmy};
 use crate::game::bosses::*;
 
@@ -464,7 +465,7 @@ pub unsafe fn fn_80c37df0(actor: usize) -> u32 {
     DaEnBossLemmy::at(actor).set_unk_e74(created);
 
     let child = vcall1(actor + DaEnBossLemmy::OFFSET_VPTR, 0x658, actor as u32) as usize;
-    let child_fn = platform::read_u32(platform::read_u32(child + 0x60) as usize + 0x288) as usize;
+    let child_fn = actor_method(child, 0x288);
     let child_value = crate::platform::guest_fn!(child_fn, fn(u32) -> f32)(child as u32) as f64;
 
     DEnTorideKokoopa::at(actor).set_effect_names(crate::platform::rel(0x80C5_8540)); // s_Wm_le_shelltail
@@ -943,8 +944,7 @@ pub unsafe fn fn_80c38fc0(actor: usize) {
 /// recover the jump table and reports the indirect call as a call.
 pub unsafe fn fn_80c38fd0(this: usize) {
     let controller = this + DaEnBossLemmy::OFFSET_EFFECT;
-    let vtable = platform::read_u32(controller) as usize;
-    let function = platform::read_u32(vtable + 0xA0) as usize;
+    let function = object_method(controller, 0xA0);
     platform::call6(
         function,
         controller as u32,

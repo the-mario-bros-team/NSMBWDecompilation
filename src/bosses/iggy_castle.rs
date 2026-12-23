@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::bosses::boss::object_method;
 use crate::game::layouts::{DActor, DBaseActor, DEn, DEnBoss, DEnTorideKokoopa, DaEnBossCastleIggy};
 use crate::game::bosses::*;
 
@@ -910,8 +911,7 @@ pub unsafe fn fn_80c02dc0(actor: usize) {
             let holder = rider + 0x394;
             let linked = vcall0(holder, 0x28) as usize;
 
-            let vtable = platform::read_u32(linked) as usize;
-            let function = platform::read_u32(vtable + 0x18) as usize;
+            let function = object_method(linked, 0x18);
             if platform::call2(function, linked as u32, crate::platform::rel(0x8082_F6F0)) != 0 {
                 DActor::at(actor as usize).set_action_state(DActor::at(actor as usize).action_state() + 1);
             }
@@ -1100,8 +1100,7 @@ pub unsafe fn fn_80c04a10(object: usize, name: usize) -> bool {
         rhs = colon + 1;
     }
 
-    let vtable = platform::read_u32(object) as usize;
-    let slot = platform::read_u32(vtable + 0x20) as usize;
+    let slot = object_method(object, 0x20);
     let lhs_text = platform::call1(slot, object as u32) as usize;
     let lhs_colon = platform::call2(0x802E_1C40, lhs_text as u32, 0x3A) as usize;
     platform::call2(0x802E_1AB4, (lhs_colon + 1) as u32, rhs as u32) == 0

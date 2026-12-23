@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::bosses::boss::object_method;
 use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEnBoss, DEnTorideKokoopa, DaEnBossCastleLarry};
 use crate::game::bosses::*;
 
@@ -620,8 +621,7 @@ pub unsafe fn fn_80c06a60(object: usize, name: usize) -> bool {
         rhs = colon + 1;
     }
 
-    let vtable = platform::read_u32(object) as usize;
-    let slot = platform::read_u32(vtable + 0x20) as usize;
+    let slot = object_method(object, 0x20);
     let lhs_text = platform::call1(slot, object as u32) as usize;
     let lhs_colon = platform::call2(0x802E_1C40, lhs_text as u32, 0x3A) as usize;
     platform::call2(0x802E_1AB4, (lhs_colon + 1) as u32, rhs as u32) == 0

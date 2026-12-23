@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::bosses::boss::object_method;
 use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEnBoss, DEnTorideKokoopa, DaEnBossCastleLudwig};
 use crate::game::bosses::*;
 
@@ -420,9 +421,7 @@ pub unsafe fn fn_80c0c6f0(actor: usize) {
         let target = DaEnBossCastleLudwig::at(actor).drop_effect() as usize;
         let mut rate = (((DBaseActor::at(target).pos().y() as f64) - drop) as f32)
             / platform::read_f32(crate::platform::rel(0x80C5_74DC)); // 1000.0
-        let context = platform::read_u32(
-            platform::read_u32(0x8042_9D40) as usize + 0x18,
-        ) as usize;
+        let context = object_method(0x8042_9D40, 0x18);
 
         DaEnBossCastleLudwig::at(actor).set_vertical_accel(rate);
         rate += DaEnBossCastleLudwig::at(actor).vertical_speed();

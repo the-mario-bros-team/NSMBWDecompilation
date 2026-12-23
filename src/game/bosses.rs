@@ -617,6 +617,7 @@
 //!
 //! No lib.rs, mod.rs, Cargo.toml or platform.rs edits are part of this module.
 
+use crate::bosses::boss::{actor_method, object_method};
 use crate::game::layouts::{DActor, DBaseActor};
 
 pub(crate) use crate::game::bases::interface_call;
@@ -921,8 +922,7 @@ pub(crate) unsafe fn int_to_double(value: u32, bias: f64) -> f64 {
 /// `vtable_object` must hold a readable vtable pointer and the slot must be a
 /// valid code address.
 pub(crate) unsafe fn vcall0(vtable_object: usize, slot: usize) -> u32 {
-    let vtable = platform::read_u32(vtable_object) as usize;
-    let function = platform::read_u32(vtable + slot) as usize;
+    let function = object_method(vtable_object, slot);
     platform::call1(function, vtable_object as u32)
 }
 
@@ -931,8 +931,7 @@ pub(crate) unsafe fn vcall0(vtable_object: usize, slot: usize) -> u32 {
 /// # Safety
 /// As [`vcall0`]; the argument must match the slot's prototype.
 pub(crate) unsafe fn vcall1(vtable_object: usize, slot: usize, a: u32) -> u32 {
-    let vtable = platform::read_u32(vtable_object) as usize;
-    let function = platform::read_u32(vtable + slot) as usize;
+    let function = object_method(vtable_object, slot);
     platform::call1(function, a)
 }
 
@@ -941,8 +940,7 @@ pub(crate) unsafe fn vcall1(vtable_object: usize, slot: usize, a: u32) -> u32 {
 /// # Safety
 /// As [`vcall0`]; the arguments must match the slot's prototype.
 pub(crate) unsafe fn vcall2(vtable_object: usize, slot: usize, a: u32, b: u32) -> u32 {
-    let vtable = platform::read_u32(vtable_object) as usize;
-    let function = platform::read_u32(vtable + slot) as usize;
+    let function = object_method(vtable_object, slot);
     platform::call2(function, a, b)
 }
 
@@ -951,8 +949,7 @@ pub(crate) unsafe fn vcall2(vtable_object: usize, slot: usize, a: u32, b: u32) -
 /// # Safety
 /// As [`vcall0`]; the arguments must match the slot's prototype.
 pub(crate) unsafe fn vcall3(vtable_object: usize, slot: usize, a: u32, b: u32, c: u32) -> u32 {
-    let vtable = platform::read_u32(vtable_object) as usize;
-    let function = platform::read_u32(vtable + slot) as usize;
+    let function = object_method(vtable_object, slot);
     platform::call3(function, a, b, c)
 }
 
@@ -970,8 +967,7 @@ pub(crate) unsafe fn vcall6(
     e: u32,
     f: u32,
 ) -> u32 {
-    let vtable = platform::read_u32(vtable_object) as usize;
-    let function = platform::read_u32(vtable + slot) as usize;
+    let function = object_method(vtable_object, slot);
     platform::call6(function, a, b, c, d, e, f)
 }
 
@@ -1103,8 +1099,7 @@ pub(crate) unsafe fn u32_to_f64(value: u32, bias_addr: usize) -> f64 {
 /// `vtable_object` must hold a readable vtable pointer and the slot must be a
 /// valid code address with that prototype.
 pub(crate) unsafe fn vcall_f64_1(vtable_object: usize, slot: usize, value: f64, a: u32) -> u32 {
-    let vtable = platform::read_u32(vtable_object) as usize;
-    let function = platform::read_u32(vtable + slot) as usize;
+    let function = object_method(vtable_object, slot);
     call_f64_1(function, value, a)
 }
 
@@ -1115,8 +1110,7 @@ pub(crate) unsafe fn vcall_f64_1(vtable_object: usize, slot: usize, value: f64, 
 /// # Safety
 /// As [`vcall_f64_1`]; the arguments must match the slot's prototype.
 pub(crate) unsafe fn vcall_f64_2(vtable_object: usize, slot: usize, value: f64, a: u32, b: u32) -> u32 {
-    let vtable = platform::read_u32(vtable_object) as usize;
-    let function = platform::read_u32(vtable + slot) as usize;
+    let function = object_method(vtable_object, slot);
     call_f64_2(function, value, a, b)
 }
 
@@ -1198,8 +1192,7 @@ pub(crate) unsafe fn call_ff_uuuuu(
 /// `vtable_object` must hold a readable vtable pointer and the slot must be a
 /// valid code address whose prototype takes four integer/pointer words.
 pub(crate) unsafe fn vcall4(vtable_object: usize, slot: usize, a: u32, b: u32, c: u32, d: u32) -> u32 {
-    let vtable = platform::read_u32(vtable_object) as usize;
-    let function = platform::read_u32(vtable + slot) as usize;
+    let function = object_method(vtable_object, slot);
     platform::call4(function, a, b, c, d)
 }
 
@@ -1209,8 +1202,7 @@ pub(crate) unsafe fn vcall4(vtable_object: usize, slot: usize, a: u32, b: u32, c
 /// `vtable_object` must hold a readable vtable pointer and the slot must be a
 /// valid code address with that prototype.
 pub(crate) unsafe fn vcall_f64_arg1(vtable_object: usize, slot: usize, a: u32) -> f64 {
-    let vtable = platform::read_u32(vtable_object) as usize;
-    let function = platform::read_u32(vtable + slot) as usize;
+    let function = object_method(vtable_object, slot);
     let f = crate::platform::guest_fn!(function, fn(u32) -> f64);
     f(a)
 }
@@ -1296,8 +1288,7 @@ pub(crate) unsafe fn call_ff_uu(addr: usize, a: f64, b: f64, c: u32, d: u32) -> 
 /// `actor + 0x60` must hold a readable vtable pointer, `slot` must be a valid
 /// code entry, and `a` must match the slot's prototype.
 pub(crate) unsafe fn class_call1(actor: usize, slot: usize, a: u32) -> u32 {
-    let vtable = platform::read_u32(actor + 0x60) as usize;
-    let function = platform::read_u32(vtable + slot) as usize;
+    let function = actor_method(actor, slot);
     platform::call1(function, a)
 }
 
@@ -1306,8 +1297,7 @@ pub(crate) unsafe fn class_call1(actor: usize, slot: usize, a: u32) -> u32 {
 /// # Safety
 /// As [`class_call1`]; the arguments must match the slot's prototype.
 pub(crate) unsafe fn class_call2(actor: usize, slot: usize, a: u32, b: u32) -> u32 {
-    let vtable = platform::read_u32(actor + 0x60) as usize;
-    let function = platform::read_u32(vtable + slot) as usize;
+    let function = actor_method(actor, slot);
     platform::call2(function, a, b)
 }
 
@@ -1409,8 +1399,7 @@ pub(crate) unsafe fn call_f32_2(addr: usize, a: u32, b: u32) -> f32 {
 /// `vtable_object` must hold a readable vtable pointer and `slot` must point
 /// to code with that prototype.
 pub(crate) unsafe fn vcall_f32_arg1(vtable_object: usize, slot: usize, a: u32) -> f32 {
-    let vtable = platform::read_u32(vtable_object) as usize;
-    let function = platform::read_u32(vtable + slot) as usize;
+    let function = object_method(vtable_object, slot);
     let f = crate::platform::guest_fn!(function, fn(u32) -> f32);
     f(a)
 }
@@ -1434,8 +1423,7 @@ pub(crate) unsafe fn vcall_f32_arg1(vtable_object: usize, slot: usize, a: u32) -
 /// # Confidence
 /// high - mechanical ABI shim; it mirrors [`vcall0`] with an `f1` return.
 pub(crate) unsafe fn vcall_f32_0(vtable_object: usize, slot: usize) -> f32 {
-    let vtable = platform::read_u32(vtable_object) as usize;
-    let function = platform::read_u32(vtable + slot) as usize;
+    let function = object_method(vtable_object, slot);
     let f = crate::platform::guest_fn!(function, fn() -> f32);
     f()
 }
@@ -1689,8 +1677,7 @@ pub unsafe fn fn_8009b4e0(this: usize) -> u32 {
 /// are literal.
 pub unsafe fn fn_8009b6f0(this: usize, mode: u32) {
     if mode == 2 {
-        let vtable = platform::read_u32(this + 0x60) as usize;
-        platform::call1(platform::read_u32(vtable + 0x3F8) as usize, this as u32);
+        platform::call1(actor_method(this, 0x3F8), this as u32);
         let mut matrix = crate::platform::GuestLocal::new( [0u32; 13]);
         platform::in_frame(0x8009_BC90u32, || crate::game::stage::fn_8009bc90(matrix.as_mut_ptr() as u32, this));
         platform::write_f32(this + 0x764, f32::from_bits(matrix[0]));
@@ -1735,12 +1722,10 @@ pub unsafe fn fn_8009b6f0(this: usize, mode: u32) {
 /// high - both receivers, the shared slot and the predicate call are literal.
 pub unsafe fn fn_8009b780(this: usize) -> u32 {
     let transform = this + 0x604;
-    let vtable = platform::read_u32(transform) as usize;
-    platform::call1(platform::read_u32(vtable + 0x14) as usize, transform as u32);
+    platform::call1(object_method(transform, 0x14), transform as u32);
     if crate::game::stage::fn_8009bce0(this) != 0 {
         let second = this + 0x6C0;
-        let vtable = platform::read_u32(second) as usize;
-        platform::call1(platform::read_u32(vtable + 0x14) as usize, second as u32);
+        platform::call1(object_method(second, 0x14), second as u32);
     }
     1
 }
@@ -1872,8 +1857,7 @@ pub unsafe fn fn_8009dd00() -> u32 {
 /// # Confidence
 /// high - the slot offset and the receiver are literal.
 pub unsafe fn fn_8009da50(this: usize) {
-    let vtable = platform::read_u32(this + 0x60) as usize;
-    platform::call1(platform::read_u32(vtable + 0x178) as usize, this as u32);
+    platform::call1(actor_method(this, 0x178), this as u32);
 }
 
 /// `dEnBoss_c` slot 90 (`0x803128B8`): tail-dispatches to vtable `+0x17C`.
@@ -1903,8 +1887,7 @@ pub unsafe fn fn_8009da50(this: usize) {
 /// # Confidence
 /// high - the slot offset and the receiver are literal.
 pub unsafe fn fn_8009da70(this: usize) {
-    let vtable = platform::read_u32(this + 0x60) as usize;
-    platform::call1(platform::read_u32(vtable + 0x17C) as usize, this as u32);
+    platform::call1(actor_method(this, 0x17C), this as u32);
 }
 
 /// `dEnBoss_c` slot 91 (`0x803128BC`): tail-dispatches to vtable `+0x180`.
@@ -1931,8 +1914,7 @@ pub unsafe fn fn_8009da70(this: usize) {
 /// # Confidence
 /// high - the slot offset and the receiver are literal.
 pub unsafe fn fn_8009da60(this: usize) {
-    let vtable = platform::read_u32(this + 0x60) as usize;
-    platform::call1(platform::read_u32(vtable + 0x180) as usize, this as u32);
+    platform::call1(actor_method(this, 0x180), this as u32);
 }
 
 // ---------------------------------------------------------------------------
@@ -2397,8 +2379,7 @@ pub unsafe fn fn_8009cb30() {}
 /// # Confidence
 /// high - the receiver, the slot offset and the tail transfer are literal.
 pub unsafe fn fn_80099f90(this: usize) {
-    let vtable = platform::read_u32(this + 0x60) as usize;
-    platform::call1(platform::read_u32(vtable + 0x174) as usize, this as u32);
+    platform::call1(actor_method(this, 0x174), this as u32);
 }
 
 /// `dEnBoss_c` slot 169 (`0x803129F4`): tail-dispatches to vtable `+0x174`.
@@ -2431,8 +2412,7 @@ pub unsafe fn fn_80099f90(this: usize) {
 /// # Confidence
 /// high - the four instructions are the byte-identical twin of [`fn_80099f90`].
 pub unsafe fn fn_80099ff0(this: usize) {
-    let vtable = platform::read_u32(this + 0x60) as usize;
-    platform::call1(platform::read_u32(vtable + 0x174) as usize, this as u32);
+    platform::call1(actor_method(this, 0x174), this as u32);
 }
 
 /// `dEnBoss_c` slot 176 (`0x80312A10`): empty `bclr` stub.
@@ -2878,8 +2858,7 @@ pub unsafe fn fn_80098f90() -> u32 {
 pub unsafe fn fn_8009c450(this: usize, other: usize) {
     platform::call1(D257_FN_COLLISION_UNREGISTER, (this + DActor::OFFSET_CC) as u32);
 
-    let vtable = platform::read_u32(other + 0x60) as usize;
-    let kind_ptr = platform::call1(platform::read_u32(vtable + 0x6C) as usize, other as u32);
+    let kind_ptr = platform::call1(actor_method(other, 0x6C), other as u32);
     let kind = platform::read_u8(kind_ptr as usize) as u32;
     // observed: the original sign-extends the byte, so only 0..=3 take this arm.
     if kind <= 3 {
@@ -2957,8 +2936,7 @@ pub unsafe fn fn_8009c060(this: usize, other: usize) {
 
     platform::call1(D257_FN_COLLISION_UNREGISTER, (this + DActor::OFFSET_CC) as u32);
 
-    let vtable = platform::read_u32(other + 0x60) as usize;
-    let kind_ptr = platform::call1(platform::read_u32(vtable + 0x6C) as usize, other as u32);
+    let kind_ptr = platform::call1(actor_method(other, 0x6C), other as u32);
     let kind = platform::read_u8(kind_ptr as usize) as u32;
     if kind <= 3 {
         call_ff_uuuu(
@@ -3031,8 +3009,7 @@ pub unsafe fn fn_8009c060(this: usize, other: usize) {
 pub unsafe fn fn_8009c170(this: usize, other: usize) {
     platform::call1(D257_FN_COLLISION_UNREGISTER, (this + DActor::OFFSET_CC) as u32);
 
-    let vtable = platform::read_u32(other + 0x60) as usize;
-    let kind_ptr = platform::call1(platform::read_u32(vtable + 0x6C) as usize, other as u32);
+    let kind_ptr = platform::call1(actor_method(other, 0x6C), other as u32);
     let kind = platform::read_u8(kind_ptr as usize) as u32;
     if kind <= 3 {
         call_ff_uuuu(
@@ -3100,8 +3077,7 @@ pub unsafe fn fn_8009c170(this: usize, other: usize) {
 pub unsafe fn fn_8009c270(this: usize, other: usize) {
     platform::call1(D257_FN_COLLISION_UNREGISTER, (this + DActor::OFFSET_CC) as u32);
 
-    let vtable = platform::read_u32(other + 0x60) as usize;
-    let kind_ptr = platform::call1(platform::read_u32(vtable + 0x6C) as usize, other as u32);
+    let kind_ptr = platform::call1(actor_method(other, 0x6C), other as u32);
     let kind = platform::read_u8(kind_ptr as usize) as u32;
     if kind <= 3 {
         call_ff_uuuu(

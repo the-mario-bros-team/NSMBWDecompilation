@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::bosses::boss::object_method;
 use crate::game::layouts::{DActor};
 use crate::bosses::boss::actor_method;
 use crate::game::layouts::{DActorState, DBaseActor, DaBossKoopaDemo};
@@ -653,7 +654,7 @@ pub unsafe fn fn_8065dd50(this: usize) {
     let top = abi_call2!(0x8016_2D50, 0x21, 0) as usize;
     let offset = (call0_f32(0x800B_30C0) - platform::read_f32(top + 0xAC)) as i32 as i16;
     let singleton = platform::read_u32(0x8042_9D64) as usize;
-    let slot = platform::read_u32(platform::read_u32(singleton) as usize + 0x2C) as usize;
+    let slot = object_method(singleton, 0x2C);
     abi_call4!(slot, singleton, 795, offset as i32 as u32, 0);
 
     let state = DaBossKoopaDemo::at(this).unk_3e0() as u32;
@@ -850,7 +851,7 @@ pub unsafe fn fn_8065dd50(this: usize) {
         if window_a != 0 && window_b != 0 && holding {
             call_f32_u32(0x800E_7ED0, DaBossKoopaDemo::at(this).disp_9c38(), moving as u32);
             call_f32_u32(0x800E_80C0, DaBossKoopaDemo::at(this).disp_9c48(), moving as u32);
-            let slot = platform::read_u32(platform::read_u32(this + DActorState::OFFSET_STATE_MGR) as usize + 0x18) as usize;
+            let slot = object_method(this + DActorState::OFFSET_STATE_MGR, 0x18);
             abi_call2!(slot, this + DActorState::OFFSET_STATE_MGR, crate::platform::rel(0x8082_8D5Cu32));
         }
     }
@@ -903,9 +904,9 @@ pub unsafe fn fn_8065f090(this: usize) {
     /// `actor + 0x394` must hold a vtable whose `+0x28` entry returns a live
     /// secondary table with a callable `+0x14` entry.
     unsafe fn iface_query(actor: usize, id: u32) -> u32 {
-        let slot = platform::read_u32(platform::read_u32(actor + 0x394) as usize + 0x28) as usize;
+        let slot = object_method(actor + 0x394, 0x28);
         let holder = abi_call1!(slot, actor + 0x394) as usize;
-        let value_slot = platform::read_u32(platform::read_u32(holder) as usize + 0x14) as usize;
+        let value_slot = object_method(holder, 0x14);
         abi_call2!(value_slot, holder, id)
     }
 
@@ -1030,7 +1031,7 @@ pub unsafe fn fn_8065f090(this: usize) {
             }
         } else if DaBossKoopaDemo::at(this).unk_3d0() >= 7 {
             // observed: `DAT_807e72e4 = 7`
-            let slot = platform::read_u32(platform::read_u32(best + 0x394) as usize + 0x18) as usize;
+            let slot = object_method(best + 0x394, 0x18);
             abi_call2!(slot, best + 0x394, crate::platform::rel(0x8082_917Cu32));
             DaBossKoopaDemo::at(this).set_unk_3d0(0xFFFF_FFFFu32 as i32);
         }
@@ -1061,7 +1062,7 @@ pub unsafe fn fn_8065f090(this: usize) {
         if abi_call1!(0x8005_C9D0, platform::read_u32(0x8042_9C94)) != 0
             && DaBossKoopaDemo::at(this).unk_3d0() >= 90
         {
-            let slot = platform::read_u32(platform::read_u32(this + DActorState::OFFSET_STATE_MGR) as usize + 0x18) as usize;
+            let slot = object_method(this + DActorState::OFFSET_STATE_MGR, 0x18);
             abi_call2!(slot, this + DActorState::OFFSET_STATE_MGR, crate::platform::rel(0x8082_8E1Cu32));
         }
     }
@@ -1123,9 +1124,9 @@ pub unsafe fn fn_80661070(this: usize) {
     /// `actor + 0x394` must hold a vtable whose `+0x28` entry returns a live
     /// secondary table with a callable `+0x14` entry.
     unsafe fn iface_query(actor: usize, id: u32) -> u32 {
-        let slot = platform::read_u32(platform::read_u32(actor + 0x394) as usize + 0x28) as usize;
+        let slot = object_method(actor + 0x394, 0x28);
         let holder = abi_call1!(slot, actor + 0x394) as usize;
-        let value_slot = platform::read_u32(platform::read_u32(holder) as usize + 0x14) as usize;
+        let value_slot = object_method(holder, 0x14);
         abi_call2!(value_slot, holder, id)
     }
 
@@ -1367,7 +1368,7 @@ pub unsafe fn fn_80661070(this: usize) {
             }
         }
         3 => {
-            if platform::read_u32(platform::read_u32(0x8042_A328) as usize + 0x444) == 0 {
+            if object_method(0x8042_A328, 0x444) as u32 == 0 {
                 abi_call2!(0x8006_A730, 0x1B, 0);
                 DaBossKoopaDemo::at(this).set_unk_3d0(0xFFFF_FFFFu32 as i32);
                 DaBossKoopaDemo::at(this).set_unk_3e0(4);
@@ -1731,8 +1732,7 @@ pub unsafe fn fn_8065c100(this: usize) {
 
     let record = crate::platform::GuestLocal::new( [y, x, 7100.0f32]); // observed: 7100.0 is 0x807C8AF0
     let receiver = this + DaBossKoopaDemo::OFFSET_UNK_99E4;
-    let vtable = platform::read_u32(receiver) as usize;
-    let method = platform::read_u32(vtable + 0xB0) as usize;
+    let method = object_method(receiver, 0xB0);
     abi_call4!(
         method,
         receiver,
@@ -1790,8 +1790,7 @@ pub unsafe fn fn_8065c260(this: usize) {
     let value = ((offset - height) + radius) as i32 as i16;
 
     let singleton = platform::read_u32(0x8043_9D64) as usize;
-    let vtable = platform::read_u32(singleton) as usize;
-    let method = platform::read_u32(vtable + 0x2C) as usize;
+    let method = object_method(singleton, 0x2C);
     abi_call4!(method, singleton, 796u32, value as i32 as u32, 0u32);
 }
 
@@ -1842,7 +1841,7 @@ pub unsafe fn fn_8065c370(this: usize) {
     // observed: five node values, 12-byte records at 0x807E6F40.
     let count = platform::read_i32(crate::platform::rel(0x807E_6F3C));
     for index in 0..count.max(0) as usize {
-        let nodes = platform::read_u32(platform::read_u32(resource + 0x14) as usize + 8) as usize;
+        let nodes = object_method(resource + 0x14, 8);
         let record = crate::platform::rel(0x807E_6F40) + index * 12;
         let node = platform::read_u16(record) as usize;
         let frame = platform::read_u16(record + 4) as usize;
@@ -2427,7 +2426,7 @@ pub unsafe fn fn_8065c740(this: usize) {
     let count = platform::read_i32(crate::platform::rel(0x807E_6F3C));
     for index in 0..count.max(0) as usize {
         let record = crate::platform::rel(0x807E_6F40) + index * 12;
-        let nodes = platform::read_u32(platform::read_u32(resource + 0x14) as usize + 8) as usize;
+        let nodes = object_method(resource + 0x14, 8);
         let node = platform::read_u16(record) as usize;
         let frame = platform::read_u16(record + 4) as usize;
         let node_pointer = platform::read_u32(nodes + node * 4) as usize;
@@ -2548,8 +2547,8 @@ pub unsafe fn fn_8065cb20(
             // `fadds fctiwz` gives 8 + 16*(x - n) and -(16*(y - n) - 8).
             let gx = (half + step * ((x0 + j as i32 - base) as f32)) as i32;
             let gy = (-(step * ((y0 + i as i32 - base) as f32) - half)) as i32;
-            platform::write_u16(coord + 0x3E4, gx as u16);
-            platform::write_u16(coord + 0x3E6, gy as u16);
+            platform::write_u16(coord + DaBossKoopaDemo::OFFSET_UNK_3E4, gx as u16);
+            platform::write_u16(coord + DaBossKoopaDemo::OFFSET_UNK_3E6, gy as u16);
 
             let first = abi_call5!(
                 0x8007_75A0,
@@ -2559,43 +2558,43 @@ pub unsafe fn fn_8065cb20(
                 0,
                 1
             ) as u16;
-            platform::write_u16(cell + 0x1CE4, first);
+            platform::write_u16(cell + DaBossKoopaDemo::OFFSET_UNK_1CE4, first);
             let second = abi_call5!(
                 0x8007_75A0,
                 platform::read_u32(0x8042_9DD0),
-                platform::read_u16(coord + 0x3E4) as u32,
-                platform::read_u16(coord + 0x3E6) as u32,
+                platform::read_u16(coord + DaBossKoopaDemo::OFFSET_UNK_3E4) as u32,
+                platform::read_u16(coord + DaBossKoopaDemo::OFFSET_UNK_3E6) as u32,
                 1,
                 1
             ) as u16;
-            platform::write_u16(cell + 0x2964, second);
+            platform::write_u16(cell + DaBossKoopaDemo::OFFSET_UNK_2964, second);
 
-            if platform::read_u16(cell + 0x1CE4) == 0x1E {
-                platform::write_u16(cell + 0x1CE4, 0);
+            if platform::read_u16(cell + DaBossKoopaDemo::OFFSET_UNK_1CE4) == 0x1E {
+                platform::write_u16(cell + DaBossKoopaDemo::OFFSET_UNK_1CE4, 0);
             }
-            if platform::read_u16(cell + 0x1CE4) != 0 {
+            if platform::read_u16(cell + DaBossKoopaDemo::OFFSET_UNK_1CE4) != 0 {
                 found = true;
             }
 
-            platform::write_u8(flag + 0x4EEC, 0);
+            platform::write_u8(flag + DaBossKoopaDemo::OFFSET_UNK_4EEC, 0);
             for e in 0..43usize {
                 let record = crate::platform::rel(0x807E_703C) + e * 12;
-                if platform::read_u16(record) == platform::read_u16(cell + 0x1CE4) {
-                    platform::write_u8(flag + 0x4EEC, platform::read_u8(record + 8));
-                    platform::write_u8(flag + 0x4EED, platform::read_u8(record + 9));
+                if platform::read_u16(record) == platform::read_u16(cell + DaBossKoopaDemo::OFFSET_UNK_1CE4) {
+                    platform::write_u8(flag + DaBossKoopaDemo::OFFSET_UNK_4EEC, platform::read_u8(record + 8));
+                    platform::write_u8(flag + DaBossKoopaDemo::OFFSET_UNK_4EED, platform::read_u8(record + 9));
                     break;
                 }
             }
-            platform::write_u8(flag + 0x4EEE, 0);
+            platform::write_u8(flag + DaBossKoopaDemo::OFFSET_UNK_4EEE, 0);
             for e in 0..7usize {
                 let record = crate::platform::rel(0x807E_7240) + e * 12;
-                if platform::read_u16(record) == platform::read_u16(cell + 0x2964) {
-                    platform::write_u8(flag + 0x4EEE, platform::read_u8(record + 8));
+                if platform::read_u16(record) == platform::read_u16(cell + DaBossKoopaDemo::OFFSET_UNK_2964) {
+                    platform::write_u8(flag + DaBossKoopaDemo::OFFSET_UNK_4EEE, platform::read_u8(record + 8));
                     break;
                 }
             }
-            platform::write_u16(cell + 0x35E4, 0x296);
-            platform::write_u16(cell + 0x4264, 0x296);
+            platform::write_u16(cell + DaBossKoopaDemo::OFFSET_UNK_35E4, 0x296);
+            platform::write_u16(cell + DaBossKoopaDemo::OFFSET_UNK_4264, 0x296);
         }
     }
     if !found {
@@ -2611,12 +2610,12 @@ pub unsafe fn fn_8065cb20(
                 let cell = this + i * 2 + j * 0x50;
                 let coord = this + i * 4 + j * 0xA0;
                 let flag = this + i * 12 + j * 0x1E0;
-                if platform::read_u16(cell + 0x1CE4).wrapping_sub(0x2C0) >= 0x40 {
+                if platform::read_u16(cell + DaBossKoopaDemo::OFFSET_UNK_1CE4).wrapping_sub(0x2C0) >= 0x40 {
                     continue;
                 }
 
-                let cy = platform::read_u16(coord + 0x3E6) as f32;
-                let cx = platform::read_u16(coord + 0x3E4) as f32;
+                let cy = platform::read_u16(coord + DaBossKoopaDemo::OFFSET_UNK_3E6) as f32;
+                let cx = platform::read_u16(coord + DaBossKoopaDemo::OFFSET_UNK_3E4) as f32;
                 let dy = -cy - y;
                 let dx = cx - x;
                 let dist = call_f32_f32(0x802E_8868, dx * dx + dy * dy);
@@ -2624,44 +2623,44 @@ pub unsafe fn fn_8065cb20(
                     continue;
                 }
 
-                platform::write_u16(cell + 0x1CE4, 0xFF);
-                platform::write_u16(cell + 0x35E4, 0);
-                if platform::read_u16(cell + 0x2964) != 0 {
-                    platform::write_u16(cell + 0x2964, 0xFF);
-                    platform::write_u16(cell + 0x4264, 0);
+                platform::write_u16(cell + DaBossKoopaDemo::OFFSET_UNK_1CE4, 0xFF);
+                platform::write_u16(cell + DaBossKoopaDemo::OFFSET_UNK_35E4, 0);
+                if platform::read_u16(cell + DaBossKoopaDemo::OFFSET_UNK_2964) != 0 {
+                    platform::write_u16(cell + DaBossKoopaDemo::OFFSET_UNK_2964, 0xFF);
+                    platform::write_u16(cell + DaBossKoopaDemo::OFFSET_UNK_4264, 0);
                 }
 
                 platform::write_u8(
-                    flag + 0x4EF8,
-                    platform::read_u8(flag + 0x4EF8) | 4,
+                    flag + DaBossKoopaDemo::OFFSET_UNK_4EF8,
+                    platform::read_u8(flag + DaBossKoopaDemo::OFFSET_UNK_4EF8) | 4,
                 );
                 platform::write_u8(
-                    flag + 0x50CC,
-                    platform::read_u8(flag + 0x50CC) | 8,
+                    flag + DaBossKoopaDemo::OFFSET_UNK_50CC,
+                    platform::read_u8(flag + DaBossKoopaDemo::OFFSET_UNK_50CC) | 8,
                 );
                 platform::write_u8(
-                    flag + 0x4EE0,
-                    platform::read_u8(flag + 0x4EE0) | 1,
+                    flag + DaBossKoopaDemo::OFFSET_UNK_4EE0,
+                    platform::read_u8(flag + DaBossKoopaDemo::OFFSET_UNK_4EE0) | 1,
                 );
                 platform::write_u8(
-                    flag + 0x4D0C,
-                    platform::read_u8(flag + 0x4D0C) | 2,
+                    flag + DaBossKoopaDemo::OFFSET_UNK_4D0C,
+                    platform::read_u8(flag + DaBossKoopaDemo::OFFSET_UNK_4D0C) | 2,
                 );
                 platform::write_u8(
-                    flag + 0x4EF9,
-                    platform::read_u8(flag + 0x4EF9) | 6,
+                    flag + DaBossKoopaDemo::OFFSET_UNK_4EF9,
+                    platform::read_u8(flag + DaBossKoopaDemo::OFFSET_UNK_4EF9) | 6,
                 );
                 platform::write_u8(
-                    flag + 0x50D9,
-                    platform::read_u8(flag + 0x50D9) | 0xC,
+                    flag + DaBossKoopaDemo::OFFSET_UNK_50D9,
+                    platform::read_u8(flag + DaBossKoopaDemo::OFFSET_UNK_50D9) | 0xC,
                 );
                 platform::write_u8(
-                    flag + 0x50CD,
-                    platform::read_u8(flag + 0x50CD) | 9,
+                    flag + DaBossKoopaDemo::OFFSET_UNK_50CD,
+                    platform::read_u8(flag + DaBossKoopaDemo::OFFSET_UNK_50CD) | 9,
                 );
                 platform::write_u8(
-                    flag + 0x4EEE,
-                    platform::read_u8(flag + 0x4EEE) | 0xA,
+                    flag + DaBossKoopaDemo::OFFSET_UNK_4EEE,
+                    platform::read_u8(flag + DaBossKoopaDemo::OFFSET_UNK_4EEE) | 0xA,
                 );
                 let roll = call_f32_0(0x800B_2EF0);
                 let extra = if platform::read_f32(crate::platform::rel(0x807E_7294)) <= roll {
@@ -2670,8 +2669,8 @@ pub unsafe fn fn_8065cb20(
                     4
                 };
                 platform::write_u8(
-                    flag + 0x4EEE,
-                    platform::read_u8(flag + 0x4EEE) | extra,
+                    flag + DaBossKoopaDemo::OFFSET_UNK_4EEE,
+                    platform::read_u8(flag + DaBossKoopaDemo::OFFSET_UNK_4EEE) | extra,
                 );
                 marked = true;
             }
@@ -2687,54 +2686,54 @@ pub unsafe fn fn_8065cb20(
             for j in 1..(limit as usize) {
                 let cell = this + i * 2 + j * 0x50;
                 let flag = this + i * 12 + j * 0x1E0;
-                if platform::read_u16(cell + 0x1CE4).wrapping_sub(0x2C0) >= 0x40 {
+                if platform::read_u16(cell + DaBossKoopaDemo::OFFSET_UNK_1CE4).wrapping_sub(0x2C0) >= 0x40 {
                     continue;
                 }
-                if platform::read_u8(flag + 0x4EEC) & 5 != 0 {
-                    let a = platform::read_u16(cell + 0x1D34);
+                if platform::read_u8(flag + DaBossKoopaDemo::OFFSET_UNK_4EEC) & 5 != 0 {
+                    let a = platform::read_u16(cell + DaBossKoopaDemo::OFFSET_UNK_1D34);
                     if a == 0 || a == 0xFF {
                         platform::write_u8(
-                            flag + 0x4EEC,
-                            platform::read_u8(flag + 0x4EEC) | 2,
+                            flag + DaBossKoopaDemo::OFFSET_UNK_4EEC,
+                            platform::read_u8(flag + DaBossKoopaDemo::OFFSET_UNK_4EEC) | 2,
                         );
                     }
-                    let b = platform::read_u16(cell + 0x1C94);
+                    let b = platform::read_u16(cell + DaBossKoopaDemo::OFFSET_UNK_1C94);
                     if b == 0 || b == 0xFF {
                         platform::write_u8(
-                            flag + 0x4EEC,
-                            platform::read_u8(flag + 0x4EEC) | 8,
+                            flag + DaBossKoopaDemo::OFFSET_UNK_4EEC,
+                            platform::read_u8(flag + DaBossKoopaDemo::OFFSET_UNK_4EEC) | 8,
                         );
                     }
                 }
-                if platform::read_u8(flag + 0x4EEC) & 0xA != 0 {
-                    let a = platform::read_u16(cell + 0x1CE6);
+                if platform::read_u8(flag + DaBossKoopaDemo::OFFSET_UNK_4EEC) & 0xA != 0 {
+                    let a = platform::read_u16(cell + DaBossKoopaDemo::OFFSET_UNK_1CE6);
                     if a == 0 || a == 0xFF {
                         platform::write_u8(
-                            flag + 0x4EEC,
-                            platform::read_u8(flag + 0x4EEC) | 1,
+                            flag + DaBossKoopaDemo::OFFSET_UNK_4EEC,
+                            platform::read_u8(flag + DaBossKoopaDemo::OFFSET_UNK_4EEC) | 1,
                         );
                     }
-                    let b = platform::read_u16(cell + 0x1CE2);
+                    let b = platform::read_u16(cell + DaBossKoopaDemo::OFFSET_UNK_1CE2);
                     if b == 0 || b == 0xFF {
                         platform::write_u8(
-                            flag + 0x4EEC,
-                            platform::read_u8(flag + 0x4EEC) | 4,
+                            flag + DaBossKoopaDemo::OFFSET_UNK_4EEC,
+                            platform::read_u8(flag + DaBossKoopaDemo::OFFSET_UNK_4EEC) | 4,
                         );
                     }
                 }
-                if platform::read_u8(flag + 0x4EEC) & 5 != 0 {
-                    let a = platform::read_u16(cell + 0x1D34);
+                if platform::read_u8(flag + DaBossKoopaDemo::OFFSET_UNK_4EEC) & 5 != 0 {
+                    let a = platform::read_u16(cell + DaBossKoopaDemo::OFFSET_UNK_1D34);
                     if a == 0 || a == 0xFF {
                         platform::write_u8(
-                            flag + 0x4EEC,
-                            platform::read_u8(flag + 0x4EEC) | 2,
+                            flag + DaBossKoopaDemo::OFFSET_UNK_4EEC,
+                            platform::read_u8(flag + DaBossKoopaDemo::OFFSET_UNK_4EEC) | 2,
                         );
                     }
-                    let b = platform::read_u16(cell + 0x1C94);
+                    let b = platform::read_u16(cell + DaBossKoopaDemo::OFFSET_UNK_1C94);
                     if b == 0 || b == 0xFF {
                         platform::write_u8(
-                            flag + 0x4EEC,
-                            platform::read_u8(flag + 0x4EEC) | 8,
+                            flag + DaBossKoopaDemo::OFFSET_UNK_4EEC,
+                            platform::read_u8(flag + DaBossKoopaDemo::OFFSET_UNK_4EEC) | 8,
                         );
                     }
                 }
@@ -2745,31 +2744,31 @@ pub unsafe fn fn_8065cb20(
             for j in 1..(limit as usize) {
                 let cell = this + i * 2 + j * 0x50;
                 let flag = this + i * 12 + j * 0x1E0;
-                if platform::read_u16(cell + 0x1CE4).wrapping_sub(0x2C0) >= 0x40 {
+                if platform::read_u16(cell + DaBossKoopaDemo::OFFSET_UNK_1CE4).wrapping_sub(0x2C0) >= 0x40 {
                     continue;
                 }
-                if platform::read_u16(cell + 0x1CE2) == 0
-                    || platform::read_u16(cell + 0x1CE2) == 0xFF
+                if platform::read_u16(cell + DaBossKoopaDemo::OFFSET_UNK_1CE2) == 0
+                    || platform::read_u16(cell + DaBossKoopaDemo::OFFSET_UNK_1CE2) == 0xFF
                 {
                     platform::write_u8(
-                        flag + 0x4EED,
-                        platform::read_u8(flag + 0x4EED) | 6,
+                        flag + DaBossKoopaDemo::OFFSET_UNK_4EED,
+                        platform::read_u8(flag + DaBossKoopaDemo::OFFSET_UNK_4EED) | 6,
                     );
                 }
-                if platform::read_u16(cell + 0x1C92) == 0
-                    || platform::read_u16(cell + 0x1C92) == 0xFF
+                if platform::read_u16(cell + DaBossKoopaDemo::OFFSET_UNK_1C92) == 0
+                    || platform::read_u16(cell + DaBossKoopaDemo::OFFSET_UNK_1C92) == 0xFF
                 {
                     platform::write_u8(
-                        flag + 0x4EED,
-                        platform::read_u8(flag + 0x4EED) | 0xC,
+                        flag + DaBossKoopaDemo::OFFSET_UNK_4EED,
+                        platform::read_u8(flag + DaBossKoopaDemo::OFFSET_UNK_4EED) | 0xC,
                     );
                 }
-                if platform::read_u16(cell + 0x1C94) == 0
-                    || platform::read_u16(cell + 0x1C94) == 0xFF
+                if platform::read_u16(cell + DaBossKoopaDemo::OFFSET_UNK_1C94) == 0
+                    || platform::read_u16(cell + DaBossKoopaDemo::OFFSET_UNK_1C94) == 0xFF
                 {
                     platform::write_u8(
-                        flag + 0x4EED,
-                        platform::read_u8(flag + 0x4EED) | 9,
+                        flag + DaBossKoopaDemo::OFFSET_UNK_4EED,
+                        platform::read_u8(flag + DaBossKoopaDemo::OFFSET_UNK_4EED) | 9,
                     );
                 }
             }
@@ -2779,37 +2778,37 @@ pub unsafe fn fn_8065cb20(
             for j in 1..(limit as usize) {
                 let cell = this + i * 2 + j * 0x50;
                 let flag = this + i * 12 + j * 0x1E0;
-                let id1 = platform::read_u16(cell + 0x1CE4);
+                let id1 = platform::read_u16(cell + DaBossKoopaDemo::OFFSET_UNK_1CE4);
                 if id1 != 0 && id1 != 0xFF {
                     continue;
                 }
-                if platform::read_u16(cell + 0x2964).wrapping_sub(0x280) >= 0x20
-                    && platform::read_u16(cell + 0x2964) != 0xFF
+                if platform::read_u16(cell + DaBossKoopaDemo::OFFSET_UNK_2964).wrapping_sub(0x280) >= 0x20
+                    && platform::read_u16(cell + DaBossKoopaDemo::OFFSET_UNK_2964) != 0xFF
                 {
                     continue;
                 }
-                if platform::read_u16(cell + 0x1D34) == 0
-                    || platform::read_u16(cell + 0x1D34) == 0xFF
+                if platform::read_u16(cell + DaBossKoopaDemo::OFFSET_UNK_1D34) == 0
+                    || platform::read_u16(cell + DaBossKoopaDemo::OFFSET_UNK_1D34) == 0xFF
                 {
                     platform::write_u8(
-                        flag + 0x4EEE,
-                        platform::read_u8(flag + 0x4EEE) & 0xFD,
+                        flag + DaBossKoopaDemo::OFFSET_UNK_4EEE,
+                        platform::read_u8(flag + DaBossKoopaDemo::OFFSET_UNK_4EEE) & 0xFD,
                     );
                 }
-                if platform::read_u16(cell + 0x1CE2) == 0
-                    || platform::read_u16(cell + 0x1CE2) == 0xFF
+                if platform::read_u16(cell + DaBossKoopaDemo::OFFSET_UNK_1CE2) == 0
+                    || platform::read_u16(cell + DaBossKoopaDemo::OFFSET_UNK_1CE2) == 0xFF
                 {
                     platform::write_u8(
-                        flag + 0x4EEE,
-                        platform::read_u8(flag + 0x4EEE) & 0xFB,
+                        flag + DaBossKoopaDemo::OFFSET_UNK_4EEE,
+                        platform::read_u8(flag + DaBossKoopaDemo::OFFSET_UNK_4EEE) & 0xFB,
                     );
                 }
-                if platform::read_u16(cell + 0x1C94) == 0
-                    || platform::read_u16(cell + 0x1C94) == 0xFF
+                if platform::read_u16(cell + DaBossKoopaDemo::OFFSET_UNK_1C94) == 0
+                    || platform::read_u16(cell + DaBossKoopaDemo::OFFSET_UNK_1C94) == 0xFF
                 {
                     platform::write_u8(
-                        flag + 0x4EEE,
-                        platform::read_u8(flag + 0x4EEE) & 0xF7,
+                        flag + DaBossKoopaDemo::OFFSET_UNK_4EEE,
+                        platform::read_u8(flag + DaBossKoopaDemo::OFFSET_UNK_4EEE) & 0xF7,
                     );
                 }
             }
@@ -2822,14 +2821,14 @@ pub unsafe fn fn_8065cb20(
         for j in 0..n {
             let cell = this + i * 0x50 + j * 2;
             let flag = this + i * 12 + j * 0x1E0;
-            let id1 = platform::read_u16(cell + 0x1CE4);
+            let id1 = platform::read_u16(cell + DaBossKoopaDemo::OFFSET_UNK_1CE4);
 
             if id1.wrapping_sub(0x2C0) >= 0x40 {
                 // Layer 1 only exists for cells whose layer-0 id is empty.
                 if id1 != 0 && id1 != 0xFF {
                     continue;
                 }
-                let id2 = platform::read_u16(cell + 0x2964);
+                let id2 = platform::read_u16(cell + DaBossKoopaDemo::OFFSET_UNK_2964);
                 if id2.wrapping_sub(0x280) >= 0x20 && id2 != 0xFF {
                     continue;
                 }
@@ -2838,7 +2837,7 @@ pub unsafe fn fn_8065cb20(
                 let mut acc = 0.0f32;
                 for e in 0..7usize {
                     let record = crate::platform::rel(0x807E_7240) + e * 12;
-                    if platform::read_u8(record + 8) != platform::read_u8(flag + 0x4EEE) {
+                    if platform::read_u8(record + 8) != platform::read_u8(flag + DaBossKoopaDemo::OFFSET_UNK_4EEE) {
                         continue;
                     }
                     if platform::read_u16(record) == id2 {
@@ -2857,10 +2856,10 @@ pub unsafe fn fn_8065cb20(
                 if best < 7 {
                     let record = crate::platform::rel(0x807E_7240) + best * 12;
                     if platform::read_u16(record) != id2 {
-                        platform::write_u16(cell + 0x4264, platform::read_u16(record + 2));
+                        platform::write_u16(cell + DaBossKoopaDemo::OFFSET_UNK_4264, platform::read_u16(record + 2));
                     }
                 } else {
-                    platform::write_u16(cell + 0x4264, 0);
+                    platform::write_u16(cell + DaBossKoopaDemo::OFFSET_UNK_4264, 0);
                 }
             } else {
                 let roll = call_f32_0(0x800B_2EF0);
@@ -2868,10 +2867,10 @@ pub unsafe fn fn_8065cb20(
                 let mut acc = 0.0f32;
                 for e in 0..43usize {
                     let record = crate::platform::rel(0x807E_703C) + e * 12;
-                    if platform::read_u8(record + 8) != platform::read_u8(flag + 0x4EEC) {
+                    if platform::read_u8(record + 8) != platform::read_u8(flag + DaBossKoopaDemo::OFFSET_UNK_4EEC) {
                         continue;
                     }
-                    if platform::read_u8(record + 9) != platform::read_u8(flag + 0x4EED) {
+                    if platform::read_u8(record + 9) != platform::read_u8(flag + DaBossKoopaDemo::OFFSET_UNK_4EED) {
                         continue;
                     }
                     if platform::read_u16(record) == id1 {
@@ -2890,30 +2889,30 @@ pub unsafe fn fn_8065cb20(
                 if best < 43 {
                     let record = crate::platform::rel(0x807E_703C) + best * 12;
                     if platform::read_u16(record) != id1 {
-                        platform::write_u16(cell + 0x35E4, platform::read_u16(record + 2));
-                        let id2 = platform::read_u16(cell + 0x2964);
+                        platform::write_u16(cell + DaBossKoopaDemo::OFFSET_UNK_35E4, platform::read_u16(record + 2));
+                        let id2 = platform::read_u16(cell + DaBossKoopaDemo::OFFSET_UNK_2964);
                         if best == 0x17 {
                             if id2.wrapping_sub(0x200) < 0x80 {
-                                platform::write_u16(cell + 0x4264, id2.wrapping_sub(0x6A));
+                                platform::write_u16(cell + DaBossKoopaDemo::OFFSET_UNK_4264, id2.wrapping_sub(0x6A));
                             }
                         } else if best == 0x19 {
                             if id2.wrapping_sub(0x200) < 0x80 {
-                                platform::write_u16(cell + 0x4264, id2.wrapping_add(0x16));
+                                platform::write_u16(cell + DaBossKoopaDemo::OFFSET_UNK_4264, id2.wrapping_add(0x16));
                             }
                         } else if best == 0x26 {
                             if id2.wrapping_sub(0x200) < 0x80 {
-                                platform::write_u16(cell + 0x4264, id2.wrapping_add(0x16));
+                                platform::write_u16(cell + DaBossKoopaDemo::OFFSET_UNK_4264, id2.wrapping_add(0x16));
                             }
                         }
                     }
                 } else {
-                    let anim = platform::read_u8(flag + 0x4EEC);
+                    let anim = platform::read_u8(flag + DaBossKoopaDemo::OFFSET_UNK_4EEC);
                     let special = anim.wrapping_sub(0x0D) < 3
                         || anim.wrapping_sub(0x0A) < 2
                         || anim == 7
                         || anim == 5;
                     if special {
-                        let sub = platform::read_u8(flag + 0x4EED);
+                        let sub = platform::read_u8(flag + DaBossKoopaDemo::OFFSET_UNK_4EED);
                         let variant = if sub == platform::read_u8(crate::platform::rel(0x807E_7081)) {
                             platform::read_u16(crate::platform::rel(0x807E_707A))
                         } else if sub == platform::read_u8(crate::platform::rel(0x807E_70E1)) {
@@ -2927,16 +2926,16 @@ pub unsafe fn fn_8065cb20(
                         } else {
                             platform::read_u16(crate::platform::rel(0x807E_7086))
                         };
-                        platform::write_u16(cell + 0x35E4, variant);
-                        let id2 = platform::read_u16(cell + 0x2964);
+                        platform::write_u16(cell + DaBossKoopaDemo::OFFSET_UNK_35E4, variant);
+                        let id2 = platform::read_u16(cell + DaBossKoopaDemo::OFFSET_UNK_2964);
                         if id2.wrapping_sub(0x300) < 0x80 {
-                            platform::write_u16(cell + 0x4264, id2.wrapping_sub(0x26A));
+                            platform::write_u16(cell + DaBossKoopaDemo::OFFSET_UNK_4264, id2.wrapping_sub(0x26A));
                         } else if id2.wrapping_sub(0x380) < 0x80 {
-                            platform::write_u16(cell + 0x4264, id2.wrapping_sub(0x2EA));
+                            platform::write_u16(cell + DaBossKoopaDemo::OFFSET_UNK_4264, id2.wrapping_sub(0x2EA));
                         }
                     } else {
-                        platform::write_u16(cell + 0x35E4, 0x15C);
-                        platform::write_u16(cell + 0x4264, 0xAD);
+                        platform::write_u16(cell + DaBossKoopaDemo::OFFSET_UNK_35E4, 0x15C);
+                        platform::write_u16(cell + DaBossKoopaDemo::OFFSET_UNK_4264, 0xAD);
                     }
                 }
             }
@@ -2952,34 +2951,34 @@ pub unsafe fn fn_8065cb20(
             let coord = this + i * 4 + j * 0xA0;
             let lookup = platform::read_u32(0x8042_9DD0);
 
-            if platform::read_u16(cell + 0x1CE4) != 0
-                && platform::read_u16(cell + 0x35E4) < 0x296
+            if platform::read_u16(cell + DaBossKoopaDemo::OFFSET_UNK_1CE4) != 0
+                && platform::read_u16(cell + DaBossKoopaDemo::OFFSET_UNK_35E4) < 0x296
             {
                 abi_call5!(
                     0x8007_7860,
                     lookup,
-                    platform::read_u16(coord + 0x3E4) as u32,
-                    platform::read_u16(coord + 0x3E6) as u32,
+                    platform::read_u16(coord + DaBossKoopaDemo::OFFSET_UNK_3E4) as u32,
+                    platform::read_u16(coord + DaBossKoopaDemo::OFFSET_UNK_3E6) as u32,
                     0,
-                    platform::read_u16(cell + 0x35E4) as u32
+                    platform::read_u16(cell + DaBossKoopaDemo::OFFSET_UNK_35E4) as u32
                 );
             }
-            if platform::read_u16(cell + 0x2964) != 0
-                && platform::read_u16(cell + 0x4264) < 0x296
+            if platform::read_u16(cell + DaBossKoopaDemo::OFFSET_UNK_2964) != 0
+                && platform::read_u16(cell + DaBossKoopaDemo::OFFSET_UNK_4264) < 0x296
             {
                 abi_call5!(
                     0x8007_7860,
                     lookup,
-                    platform::read_u16(coord + 0x3E4) as u32,
-                    platform::read_u16(coord + 0x3E6) as u32,
+                    platform::read_u16(coord + DaBossKoopaDemo::OFFSET_UNK_3E4) as u32,
+                    platform::read_u16(coord + DaBossKoopaDemo::OFFSET_UNK_3E6) as u32,
                     1,
-                    platform::read_u16(cell + 0x4264) as u32
+                    platform::read_u16(cell + DaBossKoopaDemo::OFFSET_UNK_4264) as u32
                 );
             }
 
-            if platform::read_u16(cell + 0x35E4) == 0 {
-                let px = platform::read_u16(coord + 0x3E4) as f32;
-                let py = platform::read_u16(coord + 0x3E6) as f32;
+            if platform::read_u16(cell + DaBossKoopaDemo::OFFSET_UNK_35E4) == 0 {
+                let px = platform::read_u16(coord + DaBossKoopaDemo::OFFSET_UNK_3E4) as f32;
+                let py = platform::read_u16(coord + DaBossKoopaDemo::OFFSET_UNK_3E6) as f32;
                 if written < max_out {
                     platform::write_f32(cursor, px);
                     platform::write_f32(cursor + 4, -py);

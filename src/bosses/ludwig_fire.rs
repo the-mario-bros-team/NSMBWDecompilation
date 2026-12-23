@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::bosses::boss::object_method;
 use crate::game::layouts::{DActor, DBaseActor, DaLudwigFire};
 use crate::game::bases::*;
 
@@ -136,8 +137,7 @@ pub unsafe fn fn_806ef4a0(this: usize) -> usize {
     let mut descents = 0u32;
     loop {
         let owner = platform::read_u32(current + 0x30) as usize;
-        let vtable = platform::read_u32(owner) as usize;
-        if abi_call1!(platform::read_u32(vtable + 0xC) as usize, owner) != 0 {
+        if abi_call1!(object_method(owner, 0xC), owner) != 0 {
             return current;
         }
         if descents == 4 {
@@ -179,8 +179,7 @@ pub unsafe fn fn_806ef580(this: usize, name: usize) -> bool {
     if colon != 0 {
         other = colon + 1;
     }
-    let vtable = platform::read_u32(this) as usize;
-    let own = abi_call1!(platform::read_u32(vtable + 0x20) as usize, this);
+    let own = abi_call1!(object_method(this, 0x20), this);
     let own_colon = abi_call2!(0x802E_1C40, own, 0x3A) as usize;
     abi_call2!(0x802E_1AB4, own_colon + 1, other) == 0
 }

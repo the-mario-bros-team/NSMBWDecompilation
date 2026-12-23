@@ -1539,8 +1539,7 @@ pub unsafe fn fn_806a23b0(this: usize, other: usize) {
     }
 
     let magnitude = if delta <= zero { -delta } else { delta };
-    let vtable = platform::read_u32(this + DaJrClownForPlayer::OFFSET_VPTR) as usize;
-    let method = platform::read_u32(vtable + 0x314) as usize;
+    let method = actor_method(this, 0x314);
     let radius = call_f32_1(method, this as u32) + platform::read_f32(other + DActor::OFFSET_CC + 0x24);
 
     let mut penetration = radius - magnitude;

@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::bosses::boss::actor_method;
 use crate::game::layouts::{DActor, DBaseActor, DaPeachForCastleDemo};
 use crate::game::bases::*;
 
@@ -187,8 +188,7 @@ pub unsafe fn fn_80722de0(actor: usize) {
 /// # Confidence
 /// high - the slot, the table and the truncation are literal.
 pub unsafe fn fn_80722ea0(actor: usize) -> i32 {
-    let vtable = platform::read_u32(actor + DaPeachForCastleDemo::OFFSET_VPTR) as usize;
-    let method = platform::read_u32(vtable + 0x2BC) as usize;
+    let method = actor_method(actor, 0x2BC);
     let function = crate::platform::guest_fn!(method, fn(u32) -> i16);
     let speed = function(actor as u32) as i32;
     let scale = platform::read_u8(0x8042_C1A0 + DActor::at(actor).facing() as usize) as i8

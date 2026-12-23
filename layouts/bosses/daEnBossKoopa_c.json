@@ -61,6 +61,12 @@
     {"offset":3988,"size":4,"type":"u32","name":"sub_object_array","note":"fn_80c21bc0 and fn_80c27980 walk this array of 0xA4-byte sub-objects in 0xA4 steps."},
     {"offset":3992,"size":null,"type":"object","name":"slot_counters","note":"fn_80c21fe0 increments counter_count entries per frame; fn_80c21bc0 seeds them with their index."},
     {"offset":4288,"size":4,"type":"u32","name":"unk_10c0"},
+    {"offset":4292,"size":4,"type":"u32","name":"unk_10c4"},
+    {"offset":4296,"size":4,"type":"f32","name":"unk_10c8"},
+    {"offset":4300,"size":4,"type":"f32","name":"unk_10cc"},
+    {"offset":4304,"size":4,"type":"f32","name":"unk_10d0"},
+    {"offset":4308,"size":4,"type":"i32","name":"unk_10d4"},
+    {"offset":4312,"size":null,"type":"object","name":"unk_10d8"},
     {"offset":4608,"size":4,"type":"u32","name":"unk_1200"},
     {"offset":4928,"size":4,"type":"u32","name":"unk_1340"},
     {"offset":5248,"size":4,"type":"u32","name":"unk_1480"}

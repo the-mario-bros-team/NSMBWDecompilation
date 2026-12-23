@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::bosses::boss::object_method;
 use crate::game::layouts::{DIggyWanKusari, DIggyWanKusariPiece};
 use crate::game::stage::*;
 
@@ -314,9 +315,8 @@ pub unsafe fn fn_800ba240(this: usize) {
     let length = call1_f32(W88_VEC_LENGTH, vector.as_ptr() as u32) as f64;
     if (read_f32(W88_F_69F4) as f64) < length {
         platform::call1(W88_ELEMENT_REFRESH, this as u32);
-        let vtable = read_u32(this + 0x28) as usize;
         platform::call2(
-            read_u32(vtable + 0x18) as usize,
+            object_method(this + 0x28, 0x18),
             (this + 0x28) as u32,
             W88_DESC_80358C18 as u32,
         );
@@ -454,9 +454,8 @@ pub unsafe fn fn_800ba480(this: usize) {
         index += 1;
     }
     if remaining < 1 {
-        let vtable = read_u32(this + 0x28) as usize;
         platform::call2(
-            read_u32(vtable + 0x18) as usize,
+            object_method(this + 0x28, 0x18),
             (this + 0x28) as u32,
             W88_DESC_80358D18 as u32,
         );

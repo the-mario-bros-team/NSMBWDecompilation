@@ -289,9 +289,8 @@ pub unsafe fn fn_80657200(object: usize, free: i32) -> usize {
 /// medium - the slot, the argument address and the receiver are literal; the
 /// descriptor's contents and the slot's role are `// unknown:`.
 pub unsafe fn fn_80657390(actor: usize) {
-    let vtable = platform::read_u32(actor + DaBombJrC::OFFSET_VPTR) as usize;
     abi_call2!(
-        platform::read_u32(vtable + 0xD4) as usize,
+        actor_method(actor, 0xD4),
         actor,
         crate::platform::rel(0x8082_8AA0u32)
     );
@@ -443,9 +442,8 @@ pub unsafe fn fn_80657bb0(actor: usize) {
 /// `+0x298` slot with no arguments, so `this = actor` is inferred from the
 /// surrounding calls.
 pub unsafe fn fn_80657b30(actor: usize) {
-    let class_vtable = platform::read_u32(actor + DaBombJrC::OFFSET_VPTR) as usize;
     abi_call1!(
-        platform::read_u32(class_vtable + 0x298) as usize,
+        actor_method(actor, 0x298),
         actor as u32
     );
     abi_call2!(0x8016_A1A0, actor + DaBombJrC::OFFSET_MODEL, 0);
@@ -596,9 +594,8 @@ pub unsafe fn fn_80658280(actor: usize) {
     platform::in_frame(crate::platform::rel(0x8065_7B30u32), || fn_80657b30(actor));
 
     if DEn::at(actor as usize).timer_0() == 0 {
-        let class_vtable = platform::read_u32(actor + DaBombJrC::OFFSET_VPTR) as usize;
         abi_call2!(
-            platform::read_u32(class_vtable + 0xD4) as usize,
+            actor_method(actor, 0xD4),
             actor as u32,
             crate::platform::rel(0x8082_8AA0u32)
         );
@@ -623,9 +620,8 @@ pub unsafe fn fn_80658280(actor: usize) {
             position.as_ptr() as u32,
             0
         );
-        let class_vtable = platform::read_u32(actor + DaBombJrC::OFFSET_VPTR) as usize;
         abi_call2!(
-            platform::read_u32(class_vtable + 0xD4) as usize,
+            actor_method(actor, 0xD4),
             actor as u32,
             crate::platform::rel(0x8082_8A20u32)
         );
@@ -709,9 +705,8 @@ pub unsafe fn fn_806584b0(actor: usize) {
     platform::in_frame(crate::platform::rel(0x8065_7EA0u32), || fn_80657ea0(actor));
 
     if DEn::at(actor as usize).timer_0() == 0 {
-        let class_vtable = platform::read_u32(actor + DaBombJrC::OFFSET_VPTR) as usize;
         abi_call2!(
-            platform::read_u32(class_vtable + 0xD4) as usize,
+            actor_method(actor, 0xD4),
             actor as u32,
             crate::platform::rel(0x8082_8AA0u32)
         );
@@ -1499,8 +1494,7 @@ pub unsafe fn fn_80656eb0(record: usize, entry: usize) {
     let owner = platform::read_u32(record + 4) as usize;
 
     if platform::read_u8(other + 0x38C).wrapping_sub(1) < 2 {
-        let vtable = platform::read_u32(other + 0x60) as usize;
-        let function = platform::read_u32(vtable + 0x3F4) as usize;
+        let function = actor_method(other, 0x3F4);
         abi_call3!(function, other, owner, 0);
     }
     if platform::read_u16(other + 8) == 0x12A {
