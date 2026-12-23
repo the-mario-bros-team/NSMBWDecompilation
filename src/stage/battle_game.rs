@@ -5,7 +5,7 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::{DaBattleGame};
+use crate::game::layouts::{DaBattleGame, SSceneColliderS};
 use crate::game::bases::*;
 
 
@@ -82,7 +82,7 @@ pub unsafe fn fn_8064bd80(this: usize) {
         abi_call2!(0x8005_CA50, platform::read_u32(0x8042_9C94), 0);
         platform::write_u8(0x8042_9CF8, (platform::read_u8(0x8042_9CF8) as u32 & 0xF6) as u8);
         let manager = platform::read_u32(0x8042_9D40) as usize;
-        platform::write_u32(manager + 0x3C, 0);
+        SSceneColliderS::at(manager as usize).set_unk_3c(0);
     }
 }
 

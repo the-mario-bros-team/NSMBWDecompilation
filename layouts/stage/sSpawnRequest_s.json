@@ -1,0 +1,21 @@
+{
+  "name": "sSpawnRequest_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "sprite_id",
+      "evidence": "low byte selects the sprite record through 0x800D90C0"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "i32",
+      "name": "param",
+      "evidence": "signed int copied into the spawn call"
+    }
+  ]
+}

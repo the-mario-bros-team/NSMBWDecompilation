@@ -5,7 +5,7 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::{DWipeKuppa};
+use crate::game::layouts::{DWipeKuppa, SLytPaneS};
 use crate::ui::hud::*;
 
 
@@ -117,7 +117,7 @@ pub unsafe fn fn_8001c240(this: usize) -> u32 {
     wipe_kuppa.set_unk_1b8(1);
     platform::call1(FN_800C9500, p32(this + DWipeKuppa::OFFSET_UNK_14));
     let pane = wipe_kuppa.unk_1ac() as usize;
-    platform::write_u8(pane + 0xBB, platform::read_u8(pane + 0xBB) & 0xFE);
+    SLytPaneS::at(pane as usize).set_flags(SLytPaneS::at(pane as usize).flags() & 0xFE);
     wipe_kuppa.set_unk_20(0x9A);
     wipe_kuppa.set_unk_1b4(3);
     1

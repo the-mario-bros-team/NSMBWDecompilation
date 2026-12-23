@@ -5,7 +5,7 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::{DActor, DBaseActor, DaObjCenter2, FBase};
+use crate::game::layouts::{DActor, DBaseActor, DaObjCenter2, FBase, SSelectionRecordS};
 use crate::game::bases::*;
 
 
@@ -55,7 +55,7 @@ pub unsafe fn fn_80707620(this: usize) {
     let f_base = FBase::at(this);
     let inputs = platform::read_u32(0x8042_A078) as usize;
     let mask_b = platform::read_u32(inputs) & platform::read_u32(this + DActor::OFFSET_UNK_358);
-    let mask_a = platform::read_u32(inputs + 4) & obj_center2.unk_35c();
+    let mask_a = SSelectionRecordS::at(inputs as usize).hi() & obj_center2.unk_35c();
     let any = mask_b != 0 || mask_a != 0;
 
     if obj_center2.unk_3e0() == 0 {
@@ -68,8 +68,7 @@ pub unsafe fn fn_80707620(this: usize) {
         let table = platform::read_u8(0x8042_C1A0 + index) as i8 as i32;
         let scale = ((f_base.params() >> 12) & 0xF000) as i32;
         let current = obj_center2.unk_3da() as i16 as i32;
-        obj_center2.set_unk_3da(current.wrapping_add(table.wrapping_mul(scale)) as u16,
-        );
+        obj_center2.set_unk_3da(current.wrapping_add(table.wrapping_mul(scale)) as u16);
         vmethod1(this + DaObjCenter2::OFFSET_UNK_394, 0x18, crate::platform::rel(0x8082_F420));
         return;
     }
@@ -134,7 +133,7 @@ pub unsafe fn fn_807074b0(this: usize) {
     let base_actor = DBaseActor::at(this);
     let inputs = platform::read_u32(0x8042_A078) as usize;
     let any = (platform::read_u32(inputs) & platform::read_u32(this + DActor::OFFSET_UNK_358)) != 0
-        || (platform::read_u32(inputs + 4) & obj_center2.unk_35c()) != 0;
+        || (SSelectionRecordS::at(inputs as usize).hi() & obj_center2.unk_35c()) != 0;
 
     if any {
         vmethod1(this + DaObjCenter2::OFFSET_UNK_394, 0x18, crate::platform::rel(0x8082_F420));
@@ -191,7 +190,7 @@ pub unsafe fn fn_80707800(this: usize) {
     let obj_center2 = DaObjCenter2::at(this);
     let inputs = platform::read_u32(0x8042_A078) as usize;
     let any = (platform::read_u32(inputs) & platform::read_u32(this + DActor::OFFSET_UNK_358)) != 0
-        || (platform::read_u32(inputs + 4) & obj_center2.unk_35c()) != 0;
+        || (SSelectionRecordS::at(inputs as usize).hi() & obj_center2.unk_35c()) != 0;
 
     let amplitude = obj_center2.unk_3d8() as i16 as i32;
     let mut target = if any {
@@ -419,9 +418,9 @@ pub unsafe fn fn_80707d10(interface: usize, object: u32) -> u32 {
 /// high - the bit test, the conversion and the four arguments are literal; the
 /// flag's meaning is `// unknown:`.
 pub unsafe fn fn_80707040(owner: usize) {
-    if (platform::read_u32(owner + 4) >> 9) & 1 != 0 {
+    if (FBase::at(owner).params() >> 9) & 1 != 0 {
         let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
-        abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, owner + 0xAC);
+        abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, owner + DBaseActor::OFFSET_POS);
         abi_call4!(
             0x8019_8C30,
             platform::read_u32(0x8042_9D60),
@@ -454,11 +453,12 @@ pub unsafe fn fn_80707040(owner: usize) {
 /// # Confidence
 /// high - the two guards, the call and the latch are literal.
 pub unsafe fn fn_80707400(owner: usize) {
-    if platform::read_u8(owner + 0x3DE) != 0 && platform::read_u8(owner + 0x3DF) == 0 {
+    let obj_center2 = DaObjCenter2::at(owner);
+    if obj_center2.unk_3de() != 0 && obj_center2.unk_3df() == 0 {
         // observed: `FUN_80707040()` prints no argument; the body reads the
         // flag word at `+0x04` and the position at `+0xAC` of the same actor.
         crate::platform::in_frame(crate::platform::rel(0x8070_7040u32), || fn_80707040(owner));
-        platform::write_u8(owner + 0x3DF, 1);
+        obj_center2.set_unk_3df(1);
     }
 }
 

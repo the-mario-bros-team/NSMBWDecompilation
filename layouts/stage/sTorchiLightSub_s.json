@@ -1,0 +1,14 @@
+{
+  "name": "sTorchiLightSub_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 20,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_14",
+      "evidence": "accessed as u32 in torchi_light.rs"
+    }
+  ]
+}

@@ -5,7 +5,7 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::{DWipeMario};
+use crate::game::layouts::{DWipeMario, SLytPaneS};
 use crate::ui::hud::*;
 
 
@@ -117,7 +117,7 @@ pub unsafe fn fn_8001c760(this: usize) -> u32 {
     wipe_mario.set_unk_1b8(1);
     platform::call1(FN_800C9500, p32(this + DWipeMario::OFFSET_UNK_14));
     let pane = wipe_mario.unk_1ac() as usize;
-    platform::write_u8(pane + 0xBB, platform::read_u8(pane + 0xBB) & 0xFE);
+    SLytPaneS::at(pane as usize).set_flags(SLytPaneS::at(pane as usize).flags() & 0xFE);
     wipe_mario.set_unk_20(0x9A);
     wipe_mario.set_unk_1b4(3);
     1

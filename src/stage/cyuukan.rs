@@ -5,7 +5,7 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::{DCyuukan};
+use crate::game::layouts::{DCyuukan, SStageSlotOwnerS};
 use crate::game::stage::*;
 
 
@@ -102,7 +102,7 @@ pub unsafe fn stage_slot_refresh(this: usize) {
     let mode = read_u8(STAGE_SLOT_MODE);
     if (mode < 0x19 || mode > 0x1f) && mode != 0x28 {
         let owner = read_u32(G_STAGE_SLOT_OWNER) as usize;
-        if read_u8(owner + 0x3b3) == 0
+        if SStageSlotOwnerS::at(owner as usize).unk_3b3() == 0
             && read_u32(STAGE_SLOT_ACTIVE) == 0
             && read_u8(STAGE_SLOT_MODE) == cyuukan.unk_19()
             && read_u8(STAGE_SLOT_ID) == cyuukan.unk_18()
@@ -140,7 +140,7 @@ pub unsafe fn stage_slot_refresh(this: usize) {
 pub unsafe fn stage_slot_pair_check(this: usize) -> u32 {
     let mut slot = this;
     for _ in 0..2 {
-        let state = read_u32(slot + 0x2c);
+        let state = DCyuukan::at(slot as usize).unk_2c();
         if state != 4 {
             let value = platform::call1(STAGE_SLOT_LOOKUP, state);
             if platform::call1(STAGE_SLOT_LOOKUP_CHECK, value) == 0 {

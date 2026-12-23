@@ -5,8 +5,7 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::{DaBlockWindTag};
-use crate::game::layouts::{DActorState, DBaseActor};
+use crate::game::layouts::{DActorState, DBaseActor, DBg, DaBlockWindTag, SStageInfoS, SStageObjectS};
 use crate::game::bases::*;
 
 
@@ -196,7 +195,7 @@ pub unsafe fn fn_80656610(this: usize) {
 
     let camera = platform::read_u32(0x8042_9E00) as usize;
     let screen = platform::read_u32(0x8042_9DD0) as usize;
-    let gap = platform::read_f32(camera + 0x38) - platform::read_f32(screen + 0x8FEA8);
+    let gap = DBg::at(camera as usize).unk_38() - platform::read_f32(screen + DBg::OFFSET_UNK_8FEA8);
     crate::game::layouts::DaBlockWindTag::at(this as usize).set_unk_3e0(if gap < platform::read_f32(crate::platform::rel(0x807C_8910)) {
             0x20
         } else {
@@ -345,8 +344,8 @@ pub unsafe fn fn_80656310(this: usize, kind: u32) {
     } else {
         let manager = platform::read_u32(0x8042_A1C8) as usize;
         let mut record = platform::read_u32(0x8042_9E98) as usize
-            + (platform::read_u8(manager + 0x120E) as usize) * 0x3B0;
-        if platform::read_u32(record + 0x2C) == 0 {
+            + (SStageInfoS::at(manager as usize).stage_index() as usize) * 0x3B0;
+        if SStageObjectS::at(record as usize).valid() == 0 {
             record = 0;
         }
         if abi_call3!(
@@ -425,8 +424,8 @@ pub unsafe fn fn_80656260(this: usize) -> f32 {
     // unknown: timer object behind 0x80429E00 (main.dol BSS); +0x3C/+0x44 are
     // f32 heights and are the only fields this caller touches.
     let timer = ptr_at(0x8042_9E00);
-    let height = platform::read_f32(timer + 0x3C);
-    let other = platform::read_f32(timer + 0x44);
+    let height = DBg::at(timer as usize).unk_3c();
+    let other = DBg::at(timer as usize).unk_44();
     let error = height - 16.0; // observed: 0x807C88FC
 
     // observed: the three-instruction fold is exact in single precision and is
@@ -476,8 +475,8 @@ pub unsafe fn fn_80656080(this: usize) -> u32 {
     }
     let table = platform::read_u32(0x8042_A1C8) as usize;
     let base = platform::read_u32(0x8042_9E98) as usize;
-    let entry = base + platform::read_u8(table + 0x120E) as usize * 0x3B0;
-    let record = if platform::read_u32(entry + 0x2C) == 0 {
+    let entry = base + SStageInfoS::at(table as usize).stage_index() as usize * 0x3B0;
+    let record = if SStageObjectS::at(entry as usize).valid() == 0 {
         0
     } else {
         entry
@@ -540,9 +539,9 @@ pub unsafe fn fn_80656080(this: usize) -> u32 {
 /// [`fn_806515b0`] for the same scene object.
 pub unsafe fn fn_80656210(_this: usize, flag: u32) -> f32 {
     let scene = platform::read_u32(0x8042_9E00) as usize;
-    let left = platform::read_f32(scene + 0x38);
+    let left = DBg::at(scene as usize).unk_38();
     if flag != 0 {
-        left + platform::read_f32(scene + 0x40) + platform::read_f32(crate::platform::rel(0x807C_88F8))
+        left + DBg::at(scene as usize).unk_40() + platform::read_f32(crate::platform::rel(0x807C_88F8))
     } else {
         left - platform::read_f32(crate::platform::rel(0x807C_88F8))
     }

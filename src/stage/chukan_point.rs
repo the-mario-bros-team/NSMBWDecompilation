@@ -5,8 +5,7 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::{DActor, DBaseActor, DaChukanPoint};
-use crate::game::layouts::{DActorState, FBase};
+use crate::game::layouts::{DAcPy, DActor, DActorState, DBaseActor, DBg, DaChukanPoint, DaPlBase, FBase, SDisplayOwnerS, SFStateMgr, SStageInfoS};
 use crate::game::bases::*;
 
 
@@ -40,7 +39,7 @@ use crate::game::bases::*;
 pub unsafe fn fn_806751f0(this: usize, _player: usize) {
     let interface = platform::read_u32(this + DActorState::OFFSET_STATE_MGR) as usize;
     let target = abi_call1!(
-        platform::read_u32(interface + 0x28) as usize,
+        SFStateMgr::at(interface as usize).unk_28() as usize,
         this + DActorState::OFFSET_STATE_MGR
     ) as usize;
     let target_vtable = platform::read_u32(target) as usize;
@@ -56,7 +55,7 @@ pub unsafe fn fn_806751f0(this: usize, _player: usize) {
     };
     let interface = platform::read_u32(this + DActorState::OFFSET_STATE_MGR) as usize;
     abi_call2!(
-        platform::read_u32(interface + 0x18) as usize,
+        SFStateMgr::at(interface as usize).unk_18() as usize,
         this + DActorState::OFFSET_STATE_MGR,
         selected
     );
@@ -92,7 +91,7 @@ pub unsafe fn fn_806751f0(this: usize, _player: usize) {
 /// medium - every call and store is literal; the byte-to-float conversion is
 /// Ghidra's `CONCAT44(0x43300000, ...)` widening.
 pub unsafe fn fn_806752a0(this: usize, player: usize) {
-    let vtable = platform::read_u32(player + 0x60) as usize;
+    let vtable = platform::read_u32(player + DAcPy::OFFSET_VPTR) as usize;
     let slot_pointer = abi_call1!(platform::read_u32(vtable + 0x6C) as usize, player) as usize;
     // observed: the C reads the slot as a signed `char` and rejects negatives.
     let slot = platform::read_u8(slot_pointer) as i8 as i32;
@@ -102,13 +101,13 @@ pub unsafe fn fn_806752a0(this: usize, player: usize) {
 
     crate::game::layouts::DaChukanPoint::at(this as usize).set_unk_4d4(0x1E);
     let handle = abi_call1!(0x8005_F900, slot as u32) as usize;
-    let frame = platform::read_u32(handle + 0x14D4).wrapping_add(1) as i32 as f32;
+    let frame = DaPlBase::at(handle as usize).unk_14d4().wrapping_add(1) as i32 as f32;
     call_f32_u32x2(0x8016_6EF0, frame, (this + DaChukanPoint::OFFSET_UNK_46C) as u32, 0);
 
     let manager = platform::read_u32(0x8042_9F7C) as usize;
     let other = call0_ret(0x8006_0090) as usize;
     if other != 0 && abi_call2!(0x8005_6CF0, other, 0xB6) == 0 {
-        platform::write_u8(manager + 0x24, 1);
+        SDisplayOwnerS::at(manager as usize).set_flag_24(1);
     }
 
     call_f32x2_u32x3(
@@ -164,7 +163,7 @@ pub unsafe fn fn_806752a0(this: usize, player: usize) {
 /// Ghidra (`0x8005F900`) are restored from the surrounding slot byte.
 pub unsafe fn fn_806753b0(event: usize, other: usize) {
     let player = platform::read_u32(other + 4) as usize;
-    let state = platform::read_u8(player + 0x38C);
+    let state = DActor::at(player as usize).kind();
     if state.wrapping_sub(1) >= 2 {
         return;
     }
@@ -174,7 +173,7 @@ pub unsafe fn fn_806753b0(event: usize, other: usize) {
     let mut allowed = true;
     let interface = platform::read_u32(actor + DActorState::OFFSET_STATE_MGR) as usize;
     let target = abi_call1!(
-        platform::read_u32(interface + 0x28) as usize,
+        SFStateMgr::at(interface as usize).unk_28() as usize,
         actor + DActorState::OFFSET_STATE_MGR
     ) as usize;
     let target_vtable = platform::read_u32(target) as usize;
@@ -186,7 +185,7 @@ pub unsafe fn fn_806753b0(event: usize, other: usize) {
     {
         let interface = platform::read_u32(actor + DActorState::OFFSET_STATE_MGR) as usize;
         let target = abi_call1!(
-            platform::read_u32(interface + 0x28) as usize,
+            SFStateMgr::at(interface as usize).unk_28() as usize,
             actor + DActorState::OFFSET_STATE_MGR
         ) as usize;
         let target_vtable = platform::read_u32(target) as usize;
@@ -203,13 +202,13 @@ pub unsafe fn fn_806753b0(event: usize, other: usize) {
         return;
     }
 
-    let vtable = platform::read_u32(player + 0x60) as usize;
+    let vtable = platform::read_u32(player + DAcPy::OFFSET_VPTR) as usize;
     let slot_pointer = abi_call1!(platform::read_u32(vtable + 0x6C) as usize, player) as usize;
     let player_slot = platform::read_u8(slot_pointer);
     if player_slot == 0xFF {
         return;
     }
-    let vtable = platform::read_u32(player + 0x60) as usize;
+    let vtable = platform::read_u32(player + DAcPy::OFFSET_VPTR) as usize;
     if abi_call1!(platform::read_u32(vtable + 0xE0) as usize, player) != 0 {
         return;
     }
@@ -222,20 +221,20 @@ pub unsafe fn fn_806753b0(event: usize, other: usize) {
         return;
     }
 
-    if platform::read_u8(player + 0x38C) == 1 {
+    if DActor::at(player as usize).kind() == 1 {
         if abi_call2!(0x8005_6CF0, player, 0x45) != 0 {
             return;
         }
         abi_call2!(crate::platform::rel(0x8067_5620), actor, player);
-    } else if platform::read_u8(player + 0x38C) == 2 {
+    } else if DActor::at(player as usize).kind() == 2 {
         let rider = abi_call1!(0x8014_E9B0, player) as usize;
         if rider != 0 {
-            let rider_vtable = platform::read_u32(rider + 0x60) as usize;
+            let rider_vtable = platform::read_u32(rider + DActor::OFFSET_VPTR) as usize;
             if abi_call1!(platform::read_u32(rider_vtable + 0xE0) as usize, rider) != 0 {
                 return;
             }
         }
-        let vtable = platform::read_u32(player + 0x60) as usize;
+        let vtable = platform::read_u32(player + DAcPy::OFFSET_VPTR) as usize;
         let slot_pointer =
             abi_call1!(platform::read_u32(vtable + 0x6C) as usize, player) as usize;
         if platform::read_u8(slot_pointer) < 4 {
@@ -258,7 +257,7 @@ pub unsafe fn fn_806753b0(event: usize, other: usize) {
         );
     }
     crate::platform::in_frame(crate::platform::rel(0x8067_52A0u32), || fn_806752a0(actor, player));
-    let vtable = platform::read_u32(player + 0x60) as usize;
+    let vtable = platform::read_u32(player + DAcPy::OFFSET_VPTR) as usize;
     abi_call1!(platform::read_u32(vtable + 0x41C) as usize, player);
     platform::write_u8(actor + DActor::OFFSET_OWNER_PLAYER, player_slot);
     abi_call5!(
@@ -271,7 +270,7 @@ pub unsafe fn fn_806753b0(event: usize, other: usize) {
     );
     abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0xAC, 1);
     let global = platform::read_u32(0x8042_9DD0) as usize;
-    platform::write_u8(global + 0x90124, 1);
+    DBg::at(global as usize).set_unk_90124(1);
     crate::platform::in_frame(crate::platform::rel(0x8067_51F0u32), || fn_806751f0(actor, player));
 }
 
@@ -307,12 +306,12 @@ pub unsafe fn fn_806753b0(event: usize, other: usize) {
 /// `0x800D8D30` is `// inferred:` from the flag-capture caller
 /// [`fn_806753b0`].
 pub unsafe fn fn_80675620(_actor: usize, player: usize) {
-    if (platform::read_u32(player + 0x1090) & 0xFF) != 0 {
+    if (DaPlBase::at(player).powerup() & 0xFF) != 0 {
         return;
     }
     abi_call2!(0x8014_5AC0, player, 1);
     abi_call1!(0x8014_74D0, player);
-    let vtable = platform::read_u32(player + 0x60) as usize;
+    let vtable = platform::read_u32(player + DAcPy::OFFSET_VPTR) as usize;
     let slot_pointer = abi_call1!(platform::read_u32(vtable + 0x6C) as usize, player) as usize;
     // observed: the export dereferences the accessor result as a signed `char`.
     let slot = platform::read_u8(slot_pointer) as i8 as i32;
@@ -683,7 +682,7 @@ pub unsafe fn fn_80675090(this: usize) {
     crate::game::layouts::DActor::at(this as usize).set_owner_player((0xFF as u8) as i8);
 
     let scene = platform::read_u32(0x8042_A1C8) as usize;
-    let slot = platform::read_u8(scene + 0x120E) as u32;
+    let slot = SStageInfoS::at(scene as usize).stage_index() as u32;
     let base = platform::read_u32(0x8042_9F7C) as usize + 8;
     let flag = FBase::at(this).params() & 1;
 
@@ -691,8 +690,8 @@ pub unsafe fn fn_80675090(this: usize) {
         0x8008_F000,
         base,
         flag,
-        platform::read_u8(scene + 0x120C),
-        platform::read_u8(scene + 0x120D)
+        SStageInfoS::at(scene as usize).stage_id(),
+        SStageInfoS::at(scene as usize).area_id()
     ) != 0
     {
         crate::game::layouts::DActor::at(this as usize).set_owner_player((abi_call2!(0x8008_F070, base, flag) as u8) as i8);
@@ -716,7 +715,7 @@ pub unsafe fn fn_80675090(this: usize) {
         // observed: `extsb r3,r0` sign-extends the lane byte before the lookup.
         let lane = (crate::game::layouts::DActor::at(this as usize).owner_player() as u8) as i8 as u32;
         let player = abi_call1!(0x8005_F900, lane) as usize;
-        let count = platform::read_u32(player + 0x14D4);
+        let count = DaPlBase::at(player as usize).unk_14d4();
         frame = count.wrapping_add(1) as i32 as f32;
         call_f32x2_u32x3(
             0x800B_1100,

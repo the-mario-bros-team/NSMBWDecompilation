@@ -5,7 +5,7 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::{DEffActor};
+use crate::game::layouts::{DEffActor, MVec3};
 use crate::game::stage::*;
 
 
@@ -69,10 +69,11 @@ pub unsafe fn stage_block_release(this: usize, size: i32) -> usize {
 /// # Confidence
 /// high - literal three-word add.
 pub unsafe fn stage_block_position_add(this: usize, offset: usize) {
+    let m_vec3 = MVec3::at(offset);
     let eff_actor = DEffActor::at(this);
     eff_actor.set_unk_4(eff_actor.unk_4() + read_f32(offset));
-    eff_actor.set_unk_8(eff_actor.unk_8() + read_f32(offset + 4));
-    eff_actor.set_unk_c(eff_actor.unk_c() + read_f32(offset + 8));
+    eff_actor.set_unk_8(eff_actor.unk_8() + m_vec3.unk_4());
+    eff_actor.set_unk_c(eff_actor.unk_c() + m_vec3.unk_8());
 }
 
 // ---------------------------------------------------------------------------

@@ -5,7 +5,7 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::{DBoatLog};
+use crate::game::layouts::{DBoatLog, SAuxObjectAnimStateS};
 use crate::game::stage::*;
 
 
@@ -75,48 +75,44 @@ pub unsafe fn stage_timer_advance(this: usize) {
 /// medium - the field arithmetic is literal; the paired-single guards are
 /// treated as single-precision loads.
 pub unsafe fn stage_aux_object_animate(delta: f64, state: usize) {
+    let s_aux_object_anim_state_s = SAuxObjectAnimStateS::at(state);
     let mut value = read_f32(W31_F_ZERO) as f64;
-    let count = read_u8(state + 0x3A) as u32;
+    let count = s_aux_object_anim_state_s.count() as u32;
     if count != 0 {
-        value = read_f32(state + 0x44) as f64;
+        value = s_aux_object_anim_state_s.unk_44() as f64;
         if count > 1 {
             let step = (count - 1) as f32;
             value = (value + (read_f32(W31_F_TWO) * step) as f64) as f32 as f64;
         }
     }
-    if (read_u8(state + 0x3B) as u32) < count {
-        let phase = read_u16(state + 0x18) as i16;
-        let step = read_u16(state + 0x26) as i16;
-        write_u16(state + 0x18, phase.wrapping_add(step) as u16);
+    if (s_aux_object_anim_state_s.index() as u32) < count {
+        let phase = s_aux_object_anim_state_s.phase() as i16;
+        let step = s_aux_object_anim_state_s.step() as i16;
+        s_aux_object_anim_state_s.set_phase(phase.wrapping_add(step) as u16);
     }
-    call1_f64_ptr(0x800D_F890, delta, (state + 0x18) as u32);
+    call1_f64_ptr(0x800D_F890, delta, (state + SAuxObjectAnimStateS::OFFSET_PHASE) as u32);
     call4_f64_ptr(
         0x8015_F140,
         value,
-        read_f32(state + 0x4C) as f64,
-        read_f32(state + 0x48) as f64,
-        read_f32(state + 0x50) as f64,
-        (state + 0x30) as u32,
+        s_aux_object_anim_state_s.unk_4c() as f64,
+        s_aux_object_anim_state_s.unk_48() as f64,
+        s_aux_object_anim_state_s.unk_50() as f64,
+        (state + SAuxObjectAnimStateS::OFFSET_UNK_30) as u32,
     );
-    let phase = (read_u16(state + 0x36) as i16).wrapping_add(read_u16(state + 0x54) as i16);
-    write_u16(state + 0x36, phase as u16);
+    let phase = (s_aux_object_anim_state_s.unk_36() as i16).wrapping_add(s_aux_object_anim_state_s.unk_54() as i16);
+    s_aux_object_anim_state_s.set_unk_36(phase as u16);
     // observed 0x80088F38: `psq_l` through GQR3 (u16) reads the stored phase
     // back unsigned.
     let angle = (phase as u16 as f64 * read_f32(W31_F_TURN_SCALE) as f64) as f32;
     let sine = call1_f64(0x8023_7BD0, angle as f64);
-    write_f32(
-        state + 0x2C,
-        (sine * read_f32(state + 0x3C) as f64) as f32 - read_f32(state + 0x30),
-    );
+    s_aux_object_anim_state_s.set_unk_2c((sine * s_aux_object_anim_state_s.unk_3c() as f64) as f32 - s_aux_object_anim_state_s.unk_30());
     stage_timer_advance(state);
-    let phase2 = (read_u16(state + 0x38) as i16).wrapping_add(read_u16(state + 0x56) as i16);
-    write_u16(state + 0x38, phase2 as u16);
+    let phase2 = (s_aux_object_anim_state_s.unk_38() as i16).wrapping_add(s_aux_object_anim_state_s.unk_56() as i16);
+    s_aux_object_anim_state_s.set_unk_38(phase2 as u16);
     let angle2 = (phase2 as u16 as f64 * read_f32(W31_F_TURN_SCALE) as f64) as f32;
     let sine2 = call1_f64(0x8023_7BD0, angle2 as f64);
-    write_u8(state + 0x3B, read_u8(state + 0x3A));
-    write_u16(
-        state + 0x34,
-        // observed 0x80088F94: `fmuls` rounds to single before `fctiwz`.
-        ((sine2 * read_f32(state + 0x40) as f64) as f32) as i32 as u16,
+    s_aux_object_anim_state_s.set_index(s_aux_object_anim_state_s.count());
+    s_aux_object_anim_state_s.set_unk_34(// observed 0x80088F94: `fmuls` rounds to single before `fctiwz`.
+        ((sine2 * s_aux_object_anim_state_s.unk_40() as f64) as f32) as i32 as u16,
     );
 }

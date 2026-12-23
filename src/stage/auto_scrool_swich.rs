@@ -5,7 +5,7 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::{DActor, DBaseActor, DEn, DaAutoScroolSwich, FBase};
+use crate::game::layouts::{DActor, DBaseActor, DBg, DEn, DaAutoScroolSwich, FBase, SSceneColliderS};
 use crate::game::bases::*;
 
 
@@ -199,8 +199,7 @@ pub unsafe fn fn_8064a290(this: usize) -> u32 {
     actor_view.set_facing((packed & 0xF) as u8);
     auto_scrool_swich.set_unk_778((packed >> 4) & 0xF);
     auto_scrool_swich.set_unk_77c((packed >> 8) & 0xF);
-    auto_scrool_swich.set_unk_758(platform::read_u16(crate::platform::rel(0x807C_8568) + (packed & 0xF) as usize * 2),
-    );
+    auto_scrool_swich.set_unk_758(platform::read_u16(crate::platform::rel(0x807C_8568) + (packed & 0xF) as usize * 2));
     crate::platform::in_frame(crate::platform::rel(0x8064_A6D0u32), || fn_8064a6d0(this));
     let colour = platform::read_u32(crate::platform::rel(0x807C_8570));
     platform::write_u32(this + DBaseActor::OFFSET_SCALE, colour);
@@ -509,7 +508,7 @@ pub unsafe fn fn_8064a150() -> usize {
 /// the early `li r3,0` exit is the only `return false`.
 pub unsafe fn fn_8064a820(this: usize) -> bool {
     let holder = platform::read_u32(0x8042_9D40) as usize;
-    let current = platform::read_u32(holder + 0x20) as usize;
+    let current = SSceneColliderS::at(holder as usize).unk_20() as usize;
 
     let mut claim = false;
     if current == 0 {
@@ -527,7 +526,7 @@ pub unsafe fn fn_8064a820(this: usize) -> bool {
     }
 
     if claim {
-        platform::write_u32(holder + 0x20, this as u32);
+        SSceneColliderS::at(holder as usize).set_unk_20(this as u32);
     }
     claim
 }
@@ -665,10 +664,7 @@ pub unsafe fn fn_8064aac0(this: usize) {
     auto_scrool_swich.set_unk_57c(0);
 
     let global = platform::read_u32(0x8042_9DD0) as usize;
-    platform::write_u8(
-        global + 0x900C4,
-        actor.facing().wrapping_add(3),
-    );
+    DBg::at(global as usize).set_auto_scroll_axis_mask(actor.facing().wrapping_add(3));
 
     if platform::read_i32(this + DaAutoScroolSwich::OFFSET_UNK_778) == 1 {
         auto_scrool_swich.set_unk_768(1);
@@ -680,8 +676,7 @@ pub unsafe fn fn_8064aac0(this: usize) {
         };
         actor.set_facing(mapped);
         auto_scrool_swich.set_unk_76c(0);
-        auto_scrool_swich.set_unk_75a(platform::read_u16(crate::platform::rel(0x807C_8568) + index * 2),
-        );
+        auto_scrool_swich.set_unk_75a(platform::read_u16(crate::platform::rel(0x807C_8568) + index * 2));
         auto_scrool_swich.set_unk_75c(0);
     }
 

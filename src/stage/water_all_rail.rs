@@ -5,7 +5,7 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::{DActorState, DBaseActor, DaWaterAllRail};
+use crate::game::layouts::{DActorState, DBaseActor, DBg, DaWaterAllRail};
 use crate::game::bases::*;
 
 
@@ -402,8 +402,8 @@ pub unsafe fn fn_80754400(actor: usize) -> u32 {
 /// high - two identical stores of the argument.
 pub unsafe fn fn_807545a0(value: f32) {
     let world = platform::read_u32(0x8042_9DD0) as usize;
-    platform::write_f32(world + 0x8FEC4, value);
-    platform::write_f32(world + 0x8FEC8, value);
+    platform::write_f32(world + DBg::OFFSET_UNK_8FEC4, value);
+    platform::write_f32(world + DBg::OFFSET_UNK_8FEC8, value);
 }
 
 /// Advances the rail height record and publishes the new value.
@@ -439,8 +439,8 @@ pub unsafe fn fn_807545c0(value: f32, actor: usize) {
     water_all_rail.set_unk_504(water_all_rail.unk_1a4a8()
             + (delta - (water_all_rail.unk_1a48c() - reference)),
     );
-    platform::write_u32(world + 0x8FEC8, platform::read_u32(world + 0x8FEC4));
-    platform::write_f32(world + 0x8FEC4, value);
+    DBg::at(world as usize).set_unk_8fec8(DBg::at(world as usize).unk_8fec4());
+    platform::write_f32(world + DBg::OFFSET_UNK_8FEC4, value);
 }
 
 /// Finds the actor of type `0x1DC` that owns the rail.
@@ -520,7 +520,7 @@ pub unsafe fn fn_807546c0(actor: usize) -> bool {
     let owner =
         abi_call1!(0x8016_2D00, DaWaterAllRail::at(actor).unk_1a484()) as usize;
     if owner != 0 {
-        platform::write_u32(actor + DaWaterAllRail::OFFSET_UNK_1A4AC, platform::read_u32(owner + 0xB0));
+        platform::write_u32(actor + DaWaterAllRail::OFFSET_UNK_1A4AC, platform::read_u32(owner + DBaseActor::OFFSET_POS + 4));
     }
     owner != 0
 }
@@ -548,7 +548,7 @@ pub unsafe fn fn_807546c0(actor: usize) -> bool {
 /// high - the `addis`-scaled global store and the `bctr` tail are literal.
 pub unsafe fn fn_80754570(this: usize) -> u32 {
     let base = (platform::read_u32(0x8042_9DD0) + 0x9_0000) as usize;
-    platform::write_u8(base + 0x2C, 1);
+    DBg::at(base as usize).set_unk_2c(1);
     actor_method0(this, 0x20)
 }
 
@@ -639,7 +639,7 @@ pub unsafe fn fn_80754430(this: usize) {
     call_f32_u32(crate::platform::rel(0x8075_45A0), y, this as u32);
 
     let bias = platform::read_f32(crate::platform::rel(0x807C_E8B8)); // observed: 8.0
-    water_all_rail.set_unk_1a4a8(y - platform::read_f32(scene + 0x8FE70));
+    water_all_rail.set_unk_1a4a8(y - DBg::at(scene as usize).area_bottom());
 
     let mut point = crate::platform::GuestLocal::new( [
         base_actor.pos().x(),

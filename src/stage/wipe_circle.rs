@@ -5,7 +5,7 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::{DWipeCircle};
+use crate::game::layouts::{DBaseActor, DWipeCircle, SLytPaneS, SWipeAlphaS};
 use crate::ui::hud::*;
 
 
@@ -136,7 +136,7 @@ pub unsafe fn fn_8001b470(this: usize) -> u32 {
     wipe_circle.set_unk_1c2(0);
     platform::call1(FN_800C9500, p32(this + DWipeCircle::OFFSET_UNK_14));
     let pane = wipe_circle.unk_1ac() as usize;
-    platform::write_u8(pane + 0xBB, platform::read_u8(pane + 0xBB) & 0xFE);
+    SLytPaneS::at(pane as usize).set_flags(SLytPaneS::at(pane as usize).flags() & 0xFE);
     wipe_circle.set_unk_20(0x9A);
     wipe_circle.set_unk_1bc(3);
     1
@@ -228,7 +228,7 @@ pub unsafe fn fn_8001b920(this: usize) {
         wipe_circle.set_unk_4(1);
         wipe_circle.set_unk_8(wipe_circle.unk_8() | 1);
         let pane = wipe_circle.unk_1ac() as usize;
-        platform::write_u8(pane + 0xBB, platform::read_u8(pane + 0xBB) & 0xFE);
+        SLytPaneS::at(pane as usize).set_flags(SLytPaneS::at(pane as usize).flags() & 0xFE);
     } else {
         wipe_circle.set_unk_4(0);
         wipe_circle.set_unk_8(wipe_circle.unk_8() | 2);
@@ -272,20 +272,20 @@ pub unsafe fn fn_8001ba20(this: usize, mode: i32) {
     if mode == 0 {
         wipe_circle.set_unk_4(0);
         let alpha = wipe_circle.unk_1b0() as usize;
-        platform::write_u8(alpha + 0xB8, 0xFF);
+        SWipeAlphaS::at(alpha as usize).set_alpha(0xFF);
         platform::call3(FN_800C93D0, p32(this + DWipeCircle::OFFSET_UNK_14), 1, 0);
         let pane = wipe_circle.unk_1ac() as usize;
-        platform::write_u8(pane + 0xBB, platform::read_u8(pane + 0xBB) & 0xFE | 1);
+        SLytPaneS::at(pane as usize).set_flags(SLytPaneS::at(pane as usize).flags() & 0xFE | 1);
         platform::call1(FN_800C9560, p32(this + DWipeCircle::OFFSET_UNK_14));
         let reset = vtable_method(this, 0x1C, 0x10);
         platform::call1(reset, p32(this + DWipeCircle::OFFSET_UNK_14));
     } else if mode == 1 {
         wipe_circle.set_unk_4(1);
         let alpha = wipe_circle.unk_1b0() as usize;
-        platform::write_u8(alpha + 0xB8, 0);
+        SWipeAlphaS::at(alpha as usize).set_alpha(0);
         platform::call3(FN_800C93D0, p32(this + DWipeCircle::OFFSET_UNK_14), 0, 0);
         let pane = wipe_circle.unk_1ac() as usize;
-        platform::write_u8(pane + 0xBB, platform::read_u8(pane + 0xBB) & 0xFE | 1);
+        SLytPaneS::at(pane as usize).set_flags(SLytPaneS::at(pane as usize).flags() & 0xFE | 1);
         platform::call1(FN_800C9560, p32(this + DWipeCircle::OFFSET_UNK_14));
         let reset = vtable_method(this, 0x1C, 0x10);
         platform::call1(reset, p32(this + DWipeCircle::OFFSET_UNK_14));
@@ -332,9 +332,9 @@ pub unsafe fn fn_8001b620(this: usize) {
     // by the builder, so the same constant is reused here.
     let zero = platform::read_u32(WIPE_ZERO_WORD);
     let pane = wipe_circle.unk_1ac() as usize;
-    platform::write_u32(pane + 0x2C, zero);
-    platform::write_u32(pane + 0x30, zero);
-    platform::write_u32(pane + 0x34, zero);
+    SLytPaneS::at(pane as usize).set_pos_x(zero);
+    SLytPaneS::at(pane as usize).set_pos_y(zero);
+    SLytPaneS::at(pane as usize).set_pos_z(zero);
 
     if wipe_circle.unk_1c1() == 0 {
         return;
@@ -405,9 +405,9 @@ pub unsafe fn fn_8001b620(this: usize) {
             TABLE_WIPE_CIRCLE_FOLLOW + (row * 7 + column) as usize * 4,
         );
         let mut vector = crate::platform::GuestLocal::new([
-            platform::read_f32(record + 0xAC),
-            platform::read_f32(record + 0xB0) + platform::read_f32(F32_SDA2_WIPE_LIFT) * lift,
-            platform::read_f32(record + 0xB4),
+            DBaseActor::at(record as usize).pos().x(),
+            DBaseActor::at(record as usize).pos().y() + platform::read_f32(F32_SDA2_WIPE_LIFT) * lift,
+            DBaseActor::at(record as usize).pos().z(),
         ]);
         platform::call1(
             FN_800B33D0,
@@ -417,7 +417,7 @@ pub unsafe fn fn_8001b620(this: usize) {
     }
 
     let pane = wipe_circle.unk_1ac() as usize;
-    platform::write_f32(pane + 0x2C, position[0]);
-    platform::write_f32(pane + 0x30, position[1]);
-    platform::write_u32(pane + 0x34, zero);
+    platform::write_f32(pane + SLytPaneS::OFFSET_POS_X, position[0]);
+    platform::write_f32(pane + SLytPaneS::OFFSET_POS_Y, position[1]);
+    SLytPaneS::at(pane as usize).set_pos_z(zero);
 }

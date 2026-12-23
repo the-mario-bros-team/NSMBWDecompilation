@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DBgGlobal, SBgLayerRecordS, SBgStageRecordS, SStageObjectS};
 use crate::game::stage::*;
 
 
@@ -78,11 +79,11 @@ pub unsafe fn copy_unit_names(manager: usize) {
     for stage in 0..4usize {
         let mut slot = read_u32(G_STAGE_OBJECTS) as usize + stage * 0x3b0;
         // observed: `if (*(int *)(iVar2 + 0x2c) == 0) iVar2 = 0;`
-        if read_u32(slot + 0x2c) == 0 {
+        if SStageObjectS::at(slot as usize).valid() == 0 {
             slot = 0;
         }
         if slot != 0 {
-            let src = read_u32(slot + 8) as usize;
+            let src = SStageObjectS::at(slot as usize).unk_8() as usize;
             for row in 0..4usize {
                 platform::call3(
                     STRNCPY,
@@ -225,7 +226,7 @@ pub unsafe fn load_bg_units(manager: usize) {
 /// medium - the loop bounds and stores are observed; the model factory's
 /// arguments are passed through unchanged without knowing its internals.
 pub unsafe fn create_bg_unit_models(manager: usize) {
-    let archive = read_u32(manager + 0x2e4);
+    let archive = DBgGlobal::at(manager).unk_2e4();
     for stage in 0..4usize {
         for unit in 0..3usize {
             let layer_slot = manager + stage * 0xc + 4 + unit * 4;
@@ -287,15 +288,15 @@ pub unsafe fn create_bg_unit_models(manager: usize) {
 pub unsafe fn refresh_bg_unit_models(manager: usize, stage: u32) {
     let base = manager + (stage as usize) * 0xc;
     for unit in 0..3usize {
-        if read_u32(base + 4 + unit * 4) != 0 {
+        if read_u32(base + SBgLayerRecordS::OFFSET_UNK_4 + unit * 4) != 0 {
             let model = call4(
                 CREATE_BG_UNIT_MODEL,
-                read_u32(base + 0x34 + unit * 4),
+                read_u32(base + SBgLayerRecordS::OFFSET_UNK_34 + unit * 4),
                 0,
                 stage,
                 unit as u32,
             );
-            write_u32(base + 0x34 + unit * 4, model);
+            write_u32(base + SBgLayerRecordS::OFFSET_UNK_34 + unit * 4, model);
         }
     }
 }
@@ -333,7 +334,7 @@ pub unsafe fn refresh_bg_unit_models(manager: usize, stage: u32) {
 /// # Confidence
 /// high - four statements, all observed.
 pub unsafe fn init_stage_resources(manager: usize, archive: u32) -> u32 {
-    write_u32(manager + 0x2e4, archive);
+    DBgGlobal::at(manager).set_unk_2e4(archive);
     copy_unit_names(manager);
     load_bg_units(manager);
     create_bg_unit_models(manager);
@@ -473,23 +474,23 @@ pub unsafe fn bg_manager_construct(manager: usize) -> usize {
  // puVar2
         // observed: puVar1[1..3], puVar1[0xD..0xF] per stage.
         for unit in 0..3usize {
-            write_u32(stage_c + 4 + unit * 4, 0);
+            write_u32(stage_c + SBgLayerRecordS::OFFSET_UNK_4 + unit * 4, 0);
  // BG-layer handle
-            write_u32(stage_c + 0x34 + unit * 4, 0);
+            write_u32(stage_c + SBgLayerRecordS::OFFSET_UNK_34 + unit * 4, 0);
  // model handle
-            write_u32(stage_10 + 0x2e8 + unit * 4, 0);
+            write_u32(stage_10 + SBgStageRecordS::OFFSET_RESOURCE + unit * 4, 0);
  // resource handle
         }
         // observed: puVar2[0x19..0x1C] and puVar2[0x29..0x2C] per stage.
         for unit in 0..4usize {
-            write_u32(stage_10 + 0x64 + unit * 4, 0);
+            write_u32(stage_10 + SBgStageRecordS::OFFSET_UNK_64 + unit * 4, 0);
  // texture handle
-            write_u32(stage_10 + 0xa4 + unit * 4, 0);
+            write_u32(stage_10 + SBgStageRecordS::OFFSET_UNK_A4 + unit * 4, 0);
  // mesh pointer
         }
         // observed: puVar3 advances 0x20 undefined4 slots (= 0x80 bytes) and
         // clears 0x80 bytes, i.e. four 0x20-byte unit names per stage.
-        let mut name = manager + 0xe4 + stage * 0x80;
+        let mut name = manager + DBgGlobal::OFFSET_UNK_E4 + stage * 0x80;
         for _unit in 0..4usize {
             for byte in 0..0x20usize {
                 write_u8(name + byte, 0);
@@ -497,7 +498,7 @@ pub unsafe fn bg_manager_construct(manager: usize) -> usize {
             name += 0x20;
         }
     }
-    write_u32(manager + 0x2e4, 0);
+    DBgGlobal::at(manager).set_unk_2e4(0);
  // archive handle
     manager
 }

@@ -5,7 +5,7 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::{DBgTexMng};
+use crate::game::layouts::{BGRender, DBgTexMng, DCamera, SBgUnitTextureS, SStageAnimEntryS};
 use crate::game::stage::*;
 
 
@@ -57,7 +57,7 @@ pub unsafe fn palette_fill_value(index: u32) -> u16 {
 pub unsafe fn bg_camera_clip_depth() -> f32 {
     if call0_ret(CAMERA_MODE) == 0 {
         let owner = read_u32(G_CAMERA_MODE_OWNER) as usize;
-        if owner == 0 || read_u8(owner + 0x20) != 1 {
+        if owner == 0 || DCamera::at(owner as usize).mode() != 1 {
             return read_f32(F_CAMERA_3600);
         }
         return read_f32(F_CAMERA_2500);
@@ -84,7 +84,7 @@ pub unsafe fn bg_camera_clip_depth() -> f32 {
 /// high - one byte test and two constants.
 pub unsafe fn bg_camera_near_plane() -> f32 {
     let owner = read_u32(G_STAGE_RENDER_OWNER) as usize;
-    if read_u8(owner + 0x54) != 0 {
+    if BGRender::at(owner as usize).unk_54() != 0 {
         return read_f32(F_CAMERA_5);
     }
     read_f32(F_CAMERA_0)
@@ -109,7 +109,7 @@ pub unsafe fn bg_camera_near_plane() -> f32 {
 /// high - one byte test and two constants.
 pub unsafe fn bg_camera_far_plane() -> f32 {
     let owner = read_u32(G_STAGE_RENDER_OWNER) as usize;
-    if read_u8(owner + 0x54) != 0 {
+    if BGRender::at(owner as usize).unk_54() != 0 {
         return read_f32(F_CAMERA_0);
     }
     read_f32(F_CAMERA_M3500)
@@ -143,7 +143,7 @@ pub unsafe fn bg_camera_far_plane() -> f32 {
 /// # Confidence
 /// high - direct list walk.
 pub unsafe fn stage_anim_step_all(owner: usize) {
-    let mut entry = read_u32(owner + 0x34) as usize;
+    let mut entry = DBgTexMng::at(owner).unk_34() as usize;
     while entry != 0 {
         stage_anim_entry_step(entry);
         entry = read_u32(entry) as usize;
@@ -177,34 +177,35 @@ pub unsafe fn stage_anim_step_all(owner: usize) {
 /// # Confidence
 /// high - the two direction paths are explicit.
 pub unsafe fn stage_anim_entry_step(entry: usize) {
-    let frames = read_u32(entry + 0x10) as usize;
+    let s_stage_anim_entry_s = SStageAnimEntryS::at(entry);
+    let frames = s_stage_anim_entry_s.frames() as usize;
     if frames == 0 {
         return;
     }
-    let index = read_u8(entry + 6) as u32;
-    if read_u8(entry + 0x14) == 0 {
-        if read_u8(frames + index as usize) as u32 <= read_u8(entry + 8) as u32 {
-            write_u8(entry + 8, 0);
+    let index = s_stage_anim_entry_s.frame_index() as u32;
+    if s_stage_anim_entry_s.paused() == 0 {
+        if read_u8(frames + index as usize) as u32 <= s_stage_anim_entry_s.frame_counter() as u32 {
+            s_stage_anim_entry_s.set_frame_counter(0);
             let mut next = index + 1;
             if read_u8(frames + next as usize) == 0 {
                 next = 0;
             }
-            write_u8(entry + 6, next as u8);
+            s_stage_anim_entry_s.set_frame_index(next as u8);
         }
-        write_u8(entry + 8, read_u8(entry + 8).wrapping_add(1));
+        s_stage_anim_entry_s.set_frame_counter(s_stage_anim_entry_s.frame_counter().wrapping_add(1));
         return;
     }
-    if read_u8(frames + index as usize) as u32 <= read_u8(entry + 8) as u32 {
+    if read_u8(frames + index as usize) as u32 <= s_stage_anim_entry_s.frame_counter() as u32 {
         let previous = index.wrapping_sub(1);
-        write_u8(entry + 8, 0);
+        s_stage_anim_entry_s.set_frame_counter(0);
         let value = if (previous as i32) < 0 {
-            read_u8(entry + 7) as u32
+            s_stage_anim_entry_s.value_b() as u32
         } else {
             previous
         };
-        write_u8(entry + 6, value as u8);
+        s_stage_anim_entry_s.set_frame_index(value as u8);
     }
-    write_u8(entry + 8, read_u8(entry + 8).wrapping_add(1));
+    s_stage_anim_entry_s.set_frame_counter(s_stage_anim_entry_s.frame_counter().wrapping_add(1));
 }
 
 /// Frees every animation entry of the owner's list and clears the head.
@@ -227,14 +228,15 @@ pub unsafe fn stage_anim_entry_step(entry: usize) {
 /// # Confidence
 /// high - the walk, the null store and the delete call are explicit.
 pub unsafe fn stage_anim_list_release(owner: usize) {
-    let mut entry = read_u32(owner + 0x34) as usize;
+    let bg_tex_mng = DBgTexMng::at(owner);
+    let mut entry = bg_tex_mng.unk_34() as usize;
     while entry != 0 {
         let next = read_u32(entry) as usize;
         write_u32(entry, 0);
         platform::call1(DELETE_ONE, entry as u32);
         entry = next;
     }
-    write_u32(owner + 0x34, 0);
+    bg_tex_mng.set_unk_34(0);
 }
 
 // ---------------------------------------------------------------------------
@@ -530,11 +532,12 @@ pub unsafe fn stage_tex_manager_init(this: usize, allocator: usize) {
 /// # Confidence
 /// high - direct list walk around the two scene calls.
 pub unsafe fn stage_tex_anim_apply_all(owner: usize) {
-    let mut entry = read_u32(owner + 0x34) as usize;
+    let bg_tex_mng = DBgTexMng::at(owner);
+    let mut entry = bg_tex_mng.unk_34() as usize;
     if entry != 0 {
         platform::call0(STAGE_SCENE_BEGIN);
         while entry != 0 {
-            stage_tex_anim_apply_entry(entry, read_u32(owner + 0x24));
+            stage_tex_anim_apply_entry(entry, bg_tex_mng.unk_24());
             entry = read_u32(entry) as usize;
         }
         platform::call0(STAGE_SCENE_END);
@@ -573,13 +576,14 @@ pub unsafe fn stage_tex_anim_apply_all(owner: usize) {
 /// # Confidence
 /// high - both special cases and the fallback call are explicit.
 pub unsafe fn stage_tex_anim_apply_entry(entry: usize, scene: u32) {
-    let id = read_u16(entry + 4) as i16;
+    let s_stage_anim_entry_s = SStageAnimEntryS::at(entry);
+    let id = s_stage_anim_entry_s.id() as i16;
     if id == 0x1e || id == 0x3e {
         let resource = stage_env_subobject(read_u32(G_STAGE_ENV) as usize, 0);
         platform::call4(
             STAGE_ANIM_SET,
             scene,
-            read_u16(entry + 4) as u32,
+            s_stage_anim_entry_s.id() as u32,
             resource,
             0,
         );
@@ -588,7 +592,7 @@ pub unsafe fn stage_tex_anim_apply_entry(entry: usize, scene: u32) {
         platform::call4(
             STAGE_ANIM_SET,
             scene,
-            read_u16(entry + 4) as u32,
+            s_stage_anim_entry_s.id() as u32,
             resource,
             0,
         );
@@ -597,8 +601,8 @@ pub unsafe fn stage_tex_anim_apply_entry(entry: usize, scene: u32) {
             STAGE_ANIM_SET,
             scene,
             id as u32,
-            read_u32(entry + 0xc),
-            read_u8(entry + 6) as u32,
+            s_stage_anim_entry_s.word_c(),
+            s_stage_anim_entry_s.frame_index() as u32,
         );
     }
 }
@@ -736,13 +740,14 @@ pub unsafe fn bg_unit_texture_alloc() -> usize {
 /// # Confidence
 /// high - one texture call, two byte stores and one in-batch blit.
 pub unsafe fn bg_unit_texture_init(owner: usize, texture: usize) {
+    let s_bg_unit_texture_s = SBgUnitTextureS::at(texture);
     platform::call5(GX_TEX_INIT, texture as u32, 5, 2, 0x30, 0x30);
-    write_u8(texture + 0x14, 1);
-    write_u8(texture + 0x15, 1);
+    s_bg_unit_texture_s.set_flag_14(1);
+    s_bg_unit_texture_s.set_flag_15(1);
     bg_unit_tile_blit(
         owner,
-        texture + 0x20,
-        read_u32(owner + 0x24) as usize,
+        texture + SBgUnitTextureS::OFFSET_UNK_20,
+        DBgTexMng::at(owner).unk_24() as usize,
         0x60,
         2,
         2,

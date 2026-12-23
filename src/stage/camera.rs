@@ -5,7 +5,7 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::{DCamera};
+use crate::game::layouts::{DBg, DCamera, SStageOriginS};
 use crate::game::bases::*;
 
 
@@ -263,12 +263,12 @@ pub unsafe fn fn_807a6b20(offset: f32, object: usize) {
     let scale = platform::read_f32(crate::platform::rel(0x807D_05A0));
     let base = platform::read_f32(crate::platform::rel(0x807D_0580)) as f64;
 
-    let x = platform::read_f32(camera + 0x38)
-        + platform::read_f32(stage + 0x28)
-        + scale * platform::read_f32(camera + 0x40);
-    let y = platform::read_f32(stage + 0x2C)
-        + (platform::read_f32(camera + 0x3C) - platform::read_f32(camera + 0x44))
-        + scale * platform::read_f32(camera + 0x44);
+    let x = DBg::at(camera as usize).unk_38()
+        + SStageOriginS::at(stage as usize).origin_x()
+        + scale * DBg::at(camera as usize).unk_40();
+    let y = SStageOriginS::at(stage as usize).origin_y()
+        + (DBg::at(camera as usize).unk_3c() - DBg::at(camera as usize).unk_44())
+        + scale * DBg::at(camera as usize).unk_44();
     let lifted = (base + offset as f64) as f32;
 
     camera_view.set_unk_368(base as f32);
@@ -279,11 +279,10 @@ pub unsafe fn fn_807a6b20(offset: f32, object: usize) {
     platform::write_f32(object + DCamera::OFFSET_UNK_35C, lifted);
     camera_view.set_unk_378(// observed 0x807A6B9C..0x807A6BAC: f4 is reloaded as `camera+0x38`
         // before `fadds f0,f4,f0`.
-        platform::read_f32(camera + 0x38) + scale * platform::read_f32(camera + 0x40),
+        DBg::at(camera as usize).unk_38() + scale * DBg::at(camera as usize).unk_40(),
     );
     camera_view.set_unk_380(lifted);
-    camera_view.set_unk_37c(platform::read_f32(camera + 0x3C) - scale * platform::read_f32(camera + 0x44),
-    );
+    camera_view.set_unk_37c(DBg::at(camera as usize).unk_3c() - scale * DBg::at(camera as usize).unk_44());
 }
 
 /// Writes the cut-scene sequence manager's two 3D layer screens and fade rects.
@@ -348,8 +347,8 @@ pub unsafe fn fn_807a6be0(this: usize) {
 
     // 3. Camera-relative quad: 0.5 * (cy, -cx) and its negations.
     let half = platform::read_f32(crate::platform::rel(SEQ_BLOCK) + 0x20); // 0.5
-    let cx = platform::read_f32(camera + 0x40);
-    let cy = platform::read_f32(camera + 0x44);
+    let cx = DBg::at(camera as usize).unk_40();
+    let cy = DBg::at(camera as usize).unk_44();
     let f31 = half * cy;
     let f29 = half * -cx;
     let f30 = -f31;

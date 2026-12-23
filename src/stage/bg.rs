@@ -15,7 +15,7 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::DBg;
+use crate::game::layouts::{BgTex, DAcPy, DBaseActor, DBg, FBase, MVec3, SBgCheckCellS, SBgGlyphSlotS, SBgGridCellS, SBgLayerRecordS, SBgRectS, SBgScrollBoundsS, SPlayerScrollTableS, SScrollAreaRecordS, SStageInfoS, SStageObjectS, SStageSlotOwnerS, SWakuCoinS};
 use crate::game::stage::*;
 
 
@@ -42,7 +42,7 @@ use crate::game::stage::*;
 pub unsafe fn bg_unit_cell_pair(owner: usize, index: u32) -> u64 {
     let cell = DBg::at(owner as usize).cell_table() as usize + (index & 0xffff) as usize * 8;
     let first = read_u32(cell) as u64;
-    let second = read_u32(cell + 4) as u64;
+    let second = SBgCheckCellS::at(cell as usize).word_b() as u64;
     (first << 32) | second
 }
 
@@ -66,7 +66,7 @@ pub unsafe fn bg_unit_cell_pair(owner: usize, index: u32) -> u64 {
 /// # Confidence
 /// high - pure address arithmetic.
 pub unsafe fn bg_unit_cell_address(owner: usize, index: u32) -> usize {
-    read_u32(owner + 0x70) as usize + (index & 0xffff) as usize * 8
+    DBg::at(owner).cell_table() as usize + (index & 0xffff) as usize * 8
 }
 
 // ---------------------------------------------------------------------------
@@ -334,10 +334,10 @@ pub unsafe fn fn_80077980(_this: u32, kind: i32) -> u32 {
     let manager = read_u32(G_BG_MANAGER) as usize;
     let stage = read_u8(read_u32(G_STAGE_INFO) as usize + 0x120e) as usize;
     let layers = manager + stage * 0xc;
-    if kind == 1 && read_u32(layers + 8) != 0 {
+    if kind == 1 && SBgLayerRecordS::at(layers as usize).unk_8() != 0 {
         return 1;
     }
-    if kind == 2 && read_u32(layers + 0xc) != 0 {
+    if kind == 2 && SBgLayerRecordS::at(layers as usize).unk_c() != 0 {
         return 1;
     }
     0
@@ -424,7 +424,7 @@ pub unsafe fn fn_800784d0(this: usize) {
     let bg = DBg::at(this);
     let manager = read_u32(G_STAGE_SLOT_OWNER) as usize;
     bg.set_wm_switch_pushed(0);
-    if read_u8(manager + 0x380) != 0 {
+    if SStageSlotOwnerS::at(manager as usize).wm_switch_pushed() != 0 {
         bg.set_wm_switch_pushed(1);
     }
     if (read_u32(G_TILE_SELECT_FLAGS) & 0x10) == 0 {
@@ -514,7 +514,7 @@ pub unsafe fn fn_80079710(this: usize) {
 /// constant names are inferred from the arithmetic.
 pub unsafe fn fn_800799e0(this: usize, subject: usize) {
     let bg = DBg::at(this);
-    let target = read_f32(W70_F_SCROLL_STEP) * read_f32(subject + 0xc4);
+    let target = read_f32(W70_F_SCROLL_STEP) * DBaseActor::at(subject).pos_change().x();
     let previous = bg.last_scroll_x();
     if read_f32(W70_F_ZERO) == target {
         return;
@@ -664,8 +664,8 @@ pub unsafe fn fn_80079b60(this: usize) {
     let info = read_u32(G_STAGE_INFO) as usize;
     let zero = read_u32(W70_F_ZERO);
     bg.set_auto_scroll_active(0);
-    bg.set_auto_scroll_x(f32::from_bits(read_u32(scene + 0x38)));
-    bg.set_auto_scroll_y(f32::from_bits(read_u32(scene + 0x3c)));
+    bg.set_auto_scroll_x(f32::from_bits(read_u32(scene + DBg::OFFSET_UNK_38)));
+    bg.set_auto_scroll_y(f32::from_bits(read_u32(scene + DBg::OFFSET_UNK_3C)));
     bg.set_auto_scroll_speed(f32::from_bits(zero));
     bg.set_unk_900bc(zero);
     bg.set_auto_scroll_rail(0);
@@ -679,13 +679,13 @@ pub unsafe fn fn_80079b60(this: usize) {
     bg.set_unk_900f4(zero);
     bg.set_auto_scroll_stopped(0);
     bg.set_auto_scroll_advance(1);
-    if read_u8(info + 0x120c) != 1 {
+    if SStageInfoS::at(info as usize).stage_id() != 1 {
         return;
     }
-    if read_u8(info + 0x120d) != 0x17 {
+    if SStageInfoS::at(info as usize).area_id() != 0x17 {
         return;
     }
-    if read_u8(info + 0x120e) != 0 {
+    if SStageInfoS::at(info as usize).stage_index() != 0 {
         return;
     }
     bg.set_auto_scroll_speed(f32::from_bits(read_u32(W70_F_SPECIAL_WORD)));
@@ -834,17 +834,17 @@ pub unsafe fn fn_80078250(this: usize, kind: i32, x: u32, y: u32, value: u32) {
         }
     }
     write_u16(slot, x as u16);
-    write_u16(slot + 2, y as u16);
-    write_u32(slot + 4, value);
+    SWakuCoinS::at(slot as usize).set_y(y as u16);
+    SWakuCoinS::at(slot as usize).set_value(value);
     if kind == 0x2a {
-        write_u32(slot + 8, 0x1c);
-        write_u32(slot + 0xc, 4);
+        SWakuCoinS::at(slot as usize).set_countdown(0x1c);
+        SWakuCoinS::at(slot as usize).set_kind_word(4);
     } else {
-        write_u32(slot + 0xc, 4);
+        SWakuCoinS::at(slot as usize).set_kind_word(4);
         if kind == 0x28 {
-            write_u32(slot + 8, 0x20);
+            SWakuCoinS::at(slot as usize).set_countdown(0x20);
         } else {
-            write_u32(slot + 8, 0x38);
+            SWakuCoinS::at(slot as usize).set_countdown(0x38);
         }
     }
     platform::call5(W83_CALL_80077860, this as u32, x, y, value, 0);
@@ -1037,14 +1037,14 @@ pub unsafe fn fn_800785e0() -> u32 {
 pub unsafe fn fn_80078780(param_1: u32) -> u16 {
     let info = read_u32(G_STAGE_INFO) as usize;
     let mut stage =
-        read_u32(G_STAGE_OBJECTS) as usize + read_u8(info + 0x120e) as usize * 0x3b0;
-    if read_u32(stage + 0x2c) == 0 {
+        read_u32(G_STAGE_OBJECTS) as usize + SStageInfoS::at(info as usize).stage_index() as usize * 0x3b0;
+    if SStageObjectS::at(stage as usize).valid() == 0 {
         stage = 0;
     }
     let first = platform::call2(W83_CALL_8008E4D0, stage as u32, param_1);
     let second = platform::call2(W83_CALL_8008E500, stage as u32, first & 0xff);
     let record = platform::call2(W83_CALL_8008E310, stage as u32, second & 0xff) as usize;
-    read_u16(record + 0x12)
+    SScrollAreaRecordS::at(record as usize).unk_12()
 }
 
 // ---------------------------------------------------------------------------
@@ -1079,11 +1079,11 @@ pub unsafe fn fn_80078780(param_1: u32) -> u16 {
 pub unsafe fn fn_80078800() -> u32 {
     let info = read_u32(G_STAGE_INFO) as usize;
     let mut stage =
-        read_u32(G_STAGE_OBJECTS) as usize + read_u8(info + 0x120e) as usize * 0x3b0;
-    if read_u32(stage + 0x2c) == 0 {
+        read_u32(G_STAGE_OBJECTS) as usize + SStageInfoS::at(info as usize).stage_index() as usize * 0x3b0;
+    if SStageObjectS::at(stage as usize).valid() == 0 {
         stage = 0;
     }
-    read_u32(stage + 0xa4)
+    SStageObjectS::at(stage as usize).unk_a4()
 }
 
 // ---------------------------------------------------------------------------
@@ -1118,8 +1118,8 @@ pub unsafe fn fn_80078800() -> u32 {
 pub unsafe fn fn_80078830(area: u32) -> u32 {
     let info = read_u32(G_STAGE_INFO) as usize;
     let mut stage =
-        read_u32(G_STAGE_OBJECTS) as usize + read_u8(info + 0x120e) as usize * 0x3b0;
-    if read_u32(stage + 0x2c) == 0 {
+        read_u32(G_STAGE_OBJECTS) as usize + SStageInfoS::at(info as usize).stage_index() as usize * 0x3b0;
+    if SStageObjectS::at(stage as usize).valid() == 0 {
         stage = 0;
     }
     // observed: a tail call (`b 0x8008EAF0`): `r4` passes through and the
@@ -1634,7 +1634,7 @@ pub unsafe fn fn_80077a00(this: usize) {
                 let dst = bg_unit_cell_address(this, (cell + base) & 0xffff);
                 let src = loaded + cell as usize * 8;
                 let first = read_u32(src);
-                write_u32(dst + 4, read_u32(src + 4));
+                SBgCheckCellS::at(dst as usize).set_word_b(SBgCheckCellS::at(src as usize).word_b());
                 write_u32(dst, first);
             }
         }
@@ -1681,8 +1681,8 @@ pub unsafe fn fn_80077b00(this: usize) {
     }
     // observed 0x80077B1C: `lwz r3,-0x5880(r13)`, the bg scene (not `r13 - 0x58B0`).
     let scene = read_u32(G_BG_SCENE) as usize;
-    write_f32(scene + 0x40, read_f32(G_BG_COL_A) / zoom);
-    write_f32(scene + 0x44, read_f32(G_BG_COL_B) / zoom);
+    DBg::at(scene as usize).set_unk_40(read_f32(G_BG_COL_A) / zoom);
+    DBg::at(scene as usize).set_unk_44(read_f32(G_BG_COL_B) / zoom);
 }
 
 // ---------------------------------------------------------------------------
@@ -2333,8 +2333,8 @@ pub unsafe fn fn_80079780(this: usize) {
     let bg = DBg::at(this);
     let stage_info = read_u32(G_STAGE_INFO) as usize;
     let mut stage_obj = read_u32(G_STAGE_OBJECTS) as usize
-        + read_u8(stage_info + 0x120e) as usize * 0x3b0;
-    if read_u32(stage_obj + 0x2c) == 0 {
+        + SStageInfoS::at(stage_info as usize).stage_index() as usize * 0x3b0;
+    if SStageObjectS::at(stage_obj as usize).valid() == 0 {
         stage_obj = 0;
     }
     let mut zoom = bg.zoom_rate();
@@ -2352,22 +2352,22 @@ pub unsafe fn fn_80079780(this: usize) {
         lower = read_f32(W96_F_SCENE_C);
         upper = lower;
         let record = platform::call2(0x8008_E310, stage_obj as u32, area) as usize;
-        upper += read_i32(record + 8) as f32;
+        upper += SScrollAreaRecordS::at(record as usize).left_limit() as f32;
         let record = platform::call2(0x8008_E310, stage_obj as u32, area) as usize;
-        lower -= read_i32(record + 0xc) as f32;
+        lower -= SScrollAreaRecordS::at(record as usize).right_limit() as f32;
     } else {
         let record = platform::call2(0x8008_E310, stage_obj as u32, area) as usize;
         upper += read_i32(record) as f32;
         let record = platform::call2(0x8008_E310, stage_obj as u32, area) as usize;
-        lower -= read_i32(record + 4) as f32;
+        lower -= read_i32(record + SScrollAreaRecordS::OFFSET_COUNT) as f32;
     }
     if bg.unk_90024() != 0 && bg.auto_scroll_active() == 0 {
         let record = platform::call2(0x8008_E310, stage_obj as u32, area) as usize;
         // observed 0x80079920: `lhz` + `xoris 0x8000` against the 2^52+2^31 bias
         // is the UNSIGNED halfword-to-float conversion (a signed one would be `lha`).
-        upper += read_u16(record + 0x14) as f32;
+        upper += SScrollAreaRecordS::at(record as usize).upper_pad() as f32;
         let record = platform::call2(0x8008_E310, stage_obj as u32, area) as usize;
-        lower -= read_u16(record + 0x16) as f32;
+        lower -= SScrollAreaRecordS::at(record as usize).lower_pad() as f32;
     }
     lower -= bg.lookat_edge_bias();
     let bias = bg.lookat_edge_bias();
@@ -2429,22 +2429,22 @@ pub unsafe fn fn_80079bf0(this: usize) {
     let scene = read_u32(G_BG_SCENE) as usize;
     let limit = bg.limit_selector() as i16;
     let mut local_x = bg.auto_scroll_x();
-    let mut local_y = read_f32(scene + 0x44) + bg.unk_9003c();
+    let mut local_y = DBg::at(scene as usize).unk_44() + bg.unk_9003c();
     let mut local_w = bg.unk_900b4();
-    bg.set_unk_8fea8(read_u32(scene + 0x38));
-    bg.set_unk_8feac(read_u32(scene + 0x3c));
+    bg.set_unk_8fea8(read_u32(scene + DBg::OFFSET_UNK_38));
+    bg.set_unk_8feac(read_u32(scene + DBg::OFFSET_UNK_3C));
     if limit == 1 {
-        if read_f32(W96_F_BG_LEFT_1) < read_f32(scene + 0x38) {
+        if read_f32(W96_F_BG_LEFT_1) < DBg::at(scene as usize).unk_38() {
             local_x -= bg.max_screen_width();
         }
     } else if limit == 2 {
-        if read_f32(W96_F_BG_LEFT_2) < read_f32(scene + 0x38) {
+        if read_f32(W96_F_BG_LEFT_2) < DBg::at(scene as usize).unk_38() {
             local_x -= bg.max_screen_width();
         }
-    } else if limit == 3 && read_f32(W96_F_BG_LEFT_3) < read_f32(scene + 0x38) {
+    } else if limit == 3 && read_f32(W96_F_BG_LEFT_3) < DBg::at(scene as usize).unk_38() {
         local_x -= bg.max_screen_width();
     }
-    let scene_x = read_f32(scene + 0x38);
+    let scene_x = DBg::at(scene as usize).unk_38();
     let mut effect = read_f32(W96_F_BG_EFFECT);
     // observed: the eight bounds are doubles (`lfd` from r2, 675.0 .. 5900.0)
     // compared with the single `scene_x` (`fcmpo`).
@@ -2540,8 +2540,8 @@ pub unsafe fn fn_8007bef0(this: usize) {
     let bg = DBg::at(this);
     let mut sample = crate::platform::GuestLocal::new( [0f32; 2]);
     let stage_info = read_u32(G_STAGE_INFO) as usize;
-    let stage = read_u8(stage_info + 0x120e) as u32;
-    let area = read_u8(stage_info + 0x1211) as u32;
+    let stage = SStageInfoS::at(stage_info as usize).stage_index() as u32;
+    let area = SStageInfoS::at(stage_info as usize).unk_1211() as u32;
     let mut min_x = read_f32(W96_F_BG_MARGIN_MIN);
     let mut max_x = read_f32(W96_F_BG_MARGIN_MAX);
     let mut max_z = max_x;
@@ -2594,7 +2594,7 @@ pub unsafe fn fn_8007bef0(this: usize) {
     bg.set_lookat_edge_lower(f32::from_bits(read_u32(W96_F_SCENE_B)));
     bg.set_lookat_edge_bias(f32::from_bits(zero));
     crate::platform::in_frame(0x8007_9710, || fn_80079710(this));
-    if read_u8(stage_info + 0x120c) == 7 && read_u8(stage_info + 0x120d) == 6 {
+    if SStageInfoS::at(stage_info as usize).stage_id() == 7 && SStageInfoS::at(stage_info as usize).area_id() == 6 {
         bg.set_lookat_offs_y(bg.lookat_offs_y() + read_f32(W96_F_BG_AREA_PAD));
     }
     platform::call3(0x8007_A6C0, this as u32, camera.as_mut_ptr() as u32, 1);
@@ -2602,17 +2602,17 @@ pub unsafe fn fn_8007bef0(this: usize) {
     let scene = read_u32(G_BG_SCENE) as usize;
     bg.set_unk_8fe94(f32::from_bits(bg.unk_8fe8c().to_bits()));
     bg.set_unk_8fe90(f32::from_bits(bg.unk_8fe88().to_bits()));
-    write_u32(scene + 0x38, bg.unk_8fe88().to_bits());
-    write_u32(scene + 0x3c, bg.unk_8fe8c().to_bits());
+    write_u32(scene + DBg::OFFSET_UNK_38, bg.unk_8fe88().to_bits());
+    write_u32(scene + DBg::OFFSET_UNK_3C, bg.unk_8fe8c().to_bits());
     let width = bg.screen_width();
     bg.set_unk_909d0(f32::from_bits(bg.unk_8fe8c().to_bits()));
     bg.set_unk_8fe84(f32::from_bits(bg.screen_height().to_bits()));
     bg.set_unk_8fe80(width);
-    write_f32(scene + 0x40, width);
+    DBg::at(scene as usize).set_unk_40(width);
     let depth = bg.screen_height();
-    write_f32(scene + 0x44, depth);
-    write_f32(scene + 0x48, read_f32(scene + 0x38) + pitch * width);
-    write_f32(scene + 0x4c, read_f32(scene + 0x3c) - pitch * depth);
+    DBg::at(scene as usize).set_unk_44(depth);
+    DBg::at(scene as usize).set_unk_48(DBg::at(scene as usize).unk_38() + pitch * width);
+    DBg::at(scene as usize).set_unk_4c(DBg::at(scene as usize).unk_3c() - pitch * depth);
     bg.set_unk_90023(0);
     bg.set_unk_90024(0);
     bg.set_unk_90025(0);
@@ -2632,8 +2632,8 @@ pub unsafe fn fn_8007bef0(this: usize) {
     bg.set_zoom_eased(f32::from_bits(one));
     bg.set_zoom_previous_target(f32::from_bits(one));
     bg.set_unk_900a8(f32::from_bits(zero));
-    bg.set_unk_8fea8(read_u32(scene + 0x38));
-    bg.set_unk_8feac(read_u32(scene + 0x3c));
+    bg.set_unk_8fea8(read_u32(scene + DBg::OFFSET_UNK_38));
+    bg.set_unk_8feac(read_u32(scene + DBg::OFFSET_UNK_3C));
 
     for outer in 0..0x40usize {
         for middle in 0..8usize {
@@ -2643,11 +2643,11 @@ pub unsafe fn fn_8007bef0(this: usize) {
                 for off in (0x1078..0x10b8).step_by(4) {
                     write_u32(cell + off, zero);
                 }
-                write_u16(cell + 0x10b8, 0);
+                SBgGridCellS::at(cell as usize).set_unk_10b8(0);
                 for off in (0x10bc..0x10fc).step_by(4) {
                     write_u32(cell + off, zero);
                 }
-                write_u16(cell + 0x10fc, 0);
+                SBgGridCellS::at(cell as usize).set_unk_10fc(0);
             }
         }
     }
@@ -2658,11 +2658,11 @@ pub unsafe fn fn_8007bef0(this: usize) {
             for group in 0..5usize {
                 let cell = base + group * 0x14;
                 for off in 0..4usize {
-                    write_u32(cell + 0x89078 + off * 4, zero);
+                    write_u32(cell + SBgGridCellS::OFFSET_UNK_89078 + off * 4, zero);
                 }
-                write_u8(cell + 0x89088, 99);
-                write_u8(cell + 0x89089, 0);
-                write_u8(cell + 0x8908a, 0);
+                SBgGridCellS::at(cell as usize).set_unk_89088(99);
+                SBgGridCellS::at(cell as usize).set_unk_89089(0);
+                SBgGridCellS::at(cell as usize).set_unk_8908a(0);
             }
         }
     }
@@ -2675,31 +2675,31 @@ pub unsafe fn fn_8007bef0(this: usize) {
         let row = this + block * 0xc0;
         for cell in 0..16usize {
             let base = row + cell * 0xc;
-            write_u32(base + 0x8f480, zero);
-            write_u32(base + 0x8f484, zero);
-            write_u8(base + 0x8f488, 0xff);
+            DBg::at(base as usize).set_unk_8f480(zero);
+            DBg::at(base as usize).set_unk_8f484(zero);
+            DBg::at(base as usize).set_unk_8f488(0xff);
         }
     }
     for group in 0..4usize {
         let base = this + 0x8f900 + group * 0xc;
         write_u32(base, zero);
-        write_u32(base + 4, zero);
-        write_u8(base + 8, 0xff);
+        FBase::at(base as usize).set_params(zero);
+        write_u8(base + FBase::OFFSET_PROFILE_NAME, 0xff);
     }
     for block in 0..6usize {
         let row = this + block * 0xc0;
         for cell in 0..16usize {
             let base = row + cell * 0xc;
-            write_u32(base + 0x8f930, zero);
-            write_u32(base + 0x8f934, zero);
-            write_u8(base + 0x8f938, 0xff);
+            DBg::at(base as usize).set_unk_8f930(zero);
+            DBg::at(base as usize).set_unk_8f934(zero);
+            DBg::at(base as usize).set_unk_8f938(0xff);
         }
     }
     for group in 0..4usize {
         let base = this + 0x8fdb0 + group * 0xc;
         write_u32(base, zero);
-        write_u32(base + 4, zero);
-        write_u8(base + 8, 0xff);
+        FBase::at(base as usize).set_params(zero);
+        write_u8(base + FBase::OFFSET_PROFILE_NAME, 0xff);
     }
     bg.set_unk_90110(zero);
     bg.set_unk_90114(0);
@@ -2716,7 +2716,7 @@ pub unsafe fn fn_8007bef0(this: usize) {
         // observed 0x8007C620..0x8007C6C0: four halves of five `stfs`, so ten
         // words per `0x28` pair.
         for off in 0..10usize {
-            write_u32(base + 0x90130 + off * 4, zero);
+            write_u32(base + DBg::OFFSET_WAVE_X + off * 4, zero);
         }
         for off in 0..5usize {
             write_u8(this + pair * 10 + 0x901d0 + off, 0);
@@ -2728,8 +2728,8 @@ pub unsafe fn fn_8007bef0(this: usize) {
     for row in 0..0x19usize {
         let base = this + row * 0x20;
         for off in 0..8usize {
-            write_u32(base + 0x901f8 + off * 4, zero);
-            write_u32(base + 0x90518 + off * 4, zero);
+            write_u32(base + DBg::OFFSET_UNK_901F8 + off * 4, zero);
+            write_u32(base + DBg::OFFSET_UNK_90518 + off * 4, zero);
             write_u8(this + row * 8 + 0x90838 + off, 0);
             write_u8(this + row * 8 + 0x90900 + off, 0);
         }
@@ -2775,7 +2775,7 @@ pub unsafe fn fn_8007e0e0(this: usize) -> f32 {
     // observed 0x8007E12C..0x8007E150: `fsubs` then `fmuls` then two `fadds`
     // right-to-left -- the scene delta and the height term are added first.
     DBg::at(this as usize).unk_9001c()
-        + ((read_f32(scene + 0x3c) - read_f32(scene + 0x44)) + height * colour_b)
+        + ((DBg::at(scene as usize).unk_3c() - DBg::at(scene as usize).unk_44()) + height * colour_b)
 }
 
 // ---------------------------------------------------------------------------
@@ -2885,7 +2885,7 @@ pub unsafe fn fn_80077eb0(
     let bg = DBg::at(this);
     let stage_info = read_u32(G_STAGE_INFO) as usize;
     let manager = read_u32(G_BG_MANAGER);
-    let stage = read_u8(stage_info + 0x120e) as u32;
+    let stage = SStageInfoS::at(stage_info as usize).stage_index() as u32;
     let mut tilemap = 0u32;
     if platform::call3(W101_BG_UNIT_MODEL, manager, stage, token) != 0 {
         let block = platform::call3(
@@ -2951,9 +2951,9 @@ pub unsafe fn fn_80077eb0(
                                 tag.wrapping_add(0x41)
                             };
                             let slot = this + count as usize * 0xc;
-                            write_f32(slot + 0x8f480, x);
-                            write_f32(slot + 0x8f484, y);
-                            write_u8(slot + 0x8f488, glyph);
+                            SBgGlyphSlotS::at(slot as usize).set_unk_8f480(x);
+                            SBgGlyphSlotS::at(slot as usize).set_unk_8f484(y);
+                            SBgGlyphSlotS::at(slot as usize).set_unk_8f488(glyph);
                             if count < 100 {
                                 count += 1;
                             }
@@ -2968,9 +2968,9 @@ pub unsafe fn fn_80077eb0(
                                 tag.wrapping_add(0x40)
                             };
                             let slot = this + other as usize * 0xc;
-                            write_f32(slot + 0x8f930, x);
-                            write_f32(slot + 0x8f934, y);
-                            write_u8(slot + 0x8f938, glyph);
+                            SBgGlyphSlotS::at(slot as usize).set_unk_8f930(x);
+                            SBgGlyphSlotS::at(slot as usize).set_unk_8f934(y);
+                            SBgGlyphSlotS::at(slot as usize).set_unk_8f938(glyph);
                             let mut next = other;
                             if count < 100 {
                                 next += 1;
@@ -3042,6 +3042,7 @@ pub unsafe fn fn_80077eb0(
 /// literal; the float slots hold actor pointers bit-for-bit, which is kept as
 /// `u32` in the local list.
 pub unsafe fn fn_8007ca90(this: usize, table: usize, selector: u32, count: u32) {
+    let s_player_scroll_table_s = SPlayerScrollTableS::at(table);
     let mut slots = [0u32; 4];
     let mut kind_three = 0i32;
     let mut collected = 0i32;
@@ -3067,7 +3068,7 @@ pub unsafe fn fn_8007ca90(this: usize, table: usize, selector: u32, count: u32) 
         index += 1;
     }
     // observed 0x8007cb48: `stw r30,0x30(r25)` stores the integer count.
-    write_u32(table + 0x30, collected as u32);
+    s_player_scroll_table_s.set_collected(collected as u32);
     if kind_three < collected {
         let camera = read_u32(G_CAMERA_OWNER) as usize;
         DBg::at(camera).set_unk_909ca(0);
@@ -3098,19 +3099,17 @@ pub unsafe fn fn_8007ca90(this: usize, table: usize, selector: u32, count: u32) 
         match selector {
             0 => {
                 if head != 0 {
-                    write_u32(table + 0x14, head);
-                    write_f32(
-                        table + 4,
-                        call_f64_u32_f64(
+                    s_player_scroll_table_s.set_head(head);
+                    s_player_scroll_table_s.set_unk_4(call_f64_u32_f64(
                             W101_HEIGHT_RATIO,
                             read_f32(head as usize + 0x152c) as f64,
                             this as u32,
                         ) as f32,
                     );
-                    write_u32(table + 0x24, read_u32(head as usize + 0x14d4));
+                    s_player_scroll_table_s.set_tail_pl_14d4(read_u32(head as usize + 0x14d4));
                 }
                 if tail != 0 {
-                    write_u32(table + 0x10, tail);
+                    s_player_scroll_table_s.set_tail(tail);
                     write_f32(
                         table,
                         call_f64_u32_f64(
@@ -3119,24 +3118,22 @@ pub unsafe fn fn_8007ca90(this: usize, table: usize, selector: u32, count: u32) 
                             this as u32,
                         ) as f32,
                     );
-                    write_u32(table + 0x20, read_u32(tail as usize + 0x14d4));
+                    s_player_scroll_table_s.set_head_pl_14d4(read_u32(tail as usize + 0x14d4));
                 }
             }
             2 => {
                 if tail != 0 {
-                    write_u32(table + 0x14, tail);
-                    write_f32(
-                        table + 4,
-                        call_f64_u32_f64(
+                    s_player_scroll_table_s.set_head(tail);
+                    s_player_scroll_table_s.set_unk_4(call_f64_u32_f64(
                             W101_HEIGHT_RATIO,
                             read_f32(tail as usize + 0x152c) as f64,
                             this as u32,
                         ) as f32,
                     );
-                    write_u32(table + 0x24, read_u32(tail as usize + 0x14d4));
+                    s_player_scroll_table_s.set_tail_pl_14d4(read_u32(tail as usize + 0x14d4));
                 }
                 if head != 0 {
-                    write_u32(table + 0x10, head);
+                    s_player_scroll_table_s.set_tail(head);
                     write_f32(
                         table,
                         call_f64_u32_f64(
@@ -3145,31 +3142,31 @@ pub unsafe fn fn_8007ca90(this: usize, table: usize, selector: u32, count: u32) 
                             this as u32,
                         ) as f32,
                     );
-                    write_u32(table + 0x20, read_u32(head as usize + 0x14d4));
+                    s_player_scroll_table_s.set_head_pl_14d4(read_u32(head as usize + 0x14d4));
                 }
             }
             1 => {
                 if head != 0 {
-                    write_u32(table + 0x18, head);
-                    write_f32(table + 8, read_f32(head as usize + 0x1530));
-                    write_u32(table + 0x28, read_u32(head as usize + 0x14d4));
+                    s_player_scroll_table_s.set_head_ptr(head);
+                    s_player_scroll_table_s.set_head_x(read_f32(head as usize + 0x1530));
+                    s_player_scroll_table_s.set_head_pl_14d4b(read_u32(head as usize + 0x14d4));
                 }
                 if tail != 0 {
-                    write_u32(table + 0x1c, tail);
-                    write_f32(table + 0x0c, read_f32(tail as usize + 0x1530));
-                    write_u32(table + 0x2c, read_u32(tail as usize + 0x14d4));
+                    s_player_scroll_table_s.set_tail_ptr(tail);
+                    s_player_scroll_table_s.set_tail_x(read_f32(tail as usize + 0x1530));
+                    s_player_scroll_table_s.set_tail_pl_14d4b(read_u32(tail as usize + 0x14d4));
                 }
             }
             3 => {
                 if tail != 0 {
-                    write_u32(table + 0x18, tail);
-                    write_f32(table + 8, read_f32(tail as usize + 0x1530));
-                    write_u32(table + 0x28, read_u32(tail as usize + 0x14d4));
+                    s_player_scroll_table_s.set_head_ptr(tail);
+                    s_player_scroll_table_s.set_head_x(read_f32(tail as usize + 0x1530));
+                    s_player_scroll_table_s.set_head_pl_14d4b(read_u32(tail as usize + 0x14d4));
                 }
                 if head != 0 {
-                    write_u32(table + 0x1c, head);
-                    write_f32(table + 0x0c, read_f32(head as usize + 0x1530));
-                    write_u32(table + 0x2c, read_u32(head as usize + 0x14d4));
+                    s_player_scroll_table_s.set_tail_ptr(head);
+                    s_player_scroll_table_s.set_tail_x(read_f32(head as usize + 0x1530));
+                    s_player_scroll_table_s.set_tail_pl_14d4b(read_u32(head as usize + 0x14d4));
                 }
             }
             _ => {}
@@ -3226,22 +3223,22 @@ pub unsafe fn fn_80078300(this: usize) {
     let mut entry = this + 0x78;
     let mut index = 0usize;
     while index < 0x100 {
-        let countdown = read_i32(entry + 8);
+        let countdown = read_i32(entry + SWakuCoinS::OFFSET_COUNTDOWN);
         if countdown != 0 {
-            platform::write_i32(entry + 8, countdown - 1);
+            platform::write_i32(entry + SWakuCoinS::OFFSET_COUNTDOWN, countdown - 1);
             if countdown - 1 == 0 {
                 crate::platform::in_frame(0x8007_7860, || fn_80077860(
                     this,
                     read_u16(entry) as u32,
-                    read_u16(entry + 2) as u32,
-                    read_u32(entry + 4),
-                    read_u32(entry + 0xc) & 0xffff,
+                    SWakuCoinS::at(entry as usize).y() as u32,
+                    SWakuCoinS::at(entry as usize).value(),
+                    SWakuCoinS::at(entry as usize).kind_word() & 0xffff,
                 ));
                 bg.set_waku_coin_count(bg.waku_coin_count() - 1);
                 let source = crate::platform::GuestLocal::new( [
                     w101_word(read_u16(entry) as u32, W101_D_7360) as f32,
                     w101_word(
-                        (read_u16(entry + 2) as u32).wrapping_neg() ^ 0x8000_0000,
+                        (SWakuCoinS::at(entry as usize).y() as u32).wrapping_neg() ^ 0x8000_0000,
                         W101_D_7350,
                     ) as f32,
                 ]);
@@ -3312,7 +3309,7 @@ pub unsafe fn fn_80078670(this: usize) -> u32 {
     let low = read_f32(W101_F_7340) as f64;
     // observed 0x800786EC: r13-0x5880, the BG scene, not the dBg_c at r13-0x58B0.
     let camera = read_u32(G_BG_SCENE) as usize;
-    let camera_z = read_f32(camera + 0x3c) as f64;
+    let camera_z = DBg::at(camera as usize).unk_3c() as f64;
     let scale = DBg::at(this as usize).zoom_rate() as f64;
     let mut result = 0u32;
     let mut index = 0u32;
@@ -3326,7 +3323,7 @@ pub unsafe fn fn_80078670(this: usize) -> u32 {
             index += 1;
             continue;
         }
-        let height = read_f32(player + 0x1530) as f64;
+        let height = read_f32(player + DAcPy::OFFSET_UNK_1530) as f64;
         if camera_z - high < height && scale < split {
             result = 1;
         } else if scale >= split && camera_z - low < height {
@@ -3545,8 +3542,8 @@ pub unsafe fn fn_80077b40(this: usize) {
             // observed 0x80077D20 `lis r4,0x8030` + 0x80077D28 `addi r4,r4,-7032` (0xE488 is
             // sign-extended, so this is 0x802FE488), stored at 0x80077D2C.
             write_u32(node, W101_VT_802FE488 as u32);
-            platform::call1(W101_SUB_CTOR_B, (node + 8) as u32);
-            write_u32(node + 0x24, 0);
+            platform::call1(W101_SUB_CTOR_B, (node + BgTex::OFFSET_UNK_8) as u32);
+            BgTex::at(node as usize).set_unk_24(0);
             write_u32(node, W101_VT_8030FE20 as u32);
         }
         bg.set_bg_tex_node(node as u32);
@@ -3781,7 +3778,7 @@ pub unsafe fn fn_8007a6c0(scene: usize, point: usize, param_3: u32) {
         if read_f32(W91_F_ZERO_ALT) < zoom {
             let mgr = read_u32(G_BG_SCENE) as usize;
             let camera = read_u32(G_CAMERA_OWNER);
-            let extent = read_f32(mgr + 0x34);
+            let extent = DBg::at(mgr as usize).unk_34();
             let scale = call1_f32(W109_CALL_80078EB0, camera);
             let one = read_f32(W91_F_ONE_ALT);
             let correction = extent * ((one / zoom) - (one / scale));
@@ -3806,12 +3803,12 @@ pub unsafe fn fn_8007a6c0(scene: usize, point: usize, param_3: u32) {
         let mut vertical = true;
         let bottom = span_z + bg.unk_9003c();
         let left = call1_f32(W109_CALL_800789A0, scene as u32);
-        bg.set_unk_8fea8(read_u32(manager + 0x38));
+        bg.set_unk_8fea8(read_u32(manager + DBg::OFFSET_UNK_38));
         let span_z_cur = bg.screen_height();
-        let point_y = read_f32(point + 4);
+        let point_y = MVec3::at(point).unk_4();
         let point_x = read_f32(point);
         let camera_x = bg.lookat_offs_x();
-        bg.set_unk_8feac(read_u32(manager + 0x3c));
+        bg.set_unk_8feac(read_u32(manager + DBg::OFFSET_UNK_3C));
         let camera_z = bg.lookat_offs_y();
         bg.set_lookat_base_height(point_y);
         let probe_z = (point_y + half * span_z_cur) - camera_z;
@@ -3819,9 +3816,9 @@ pub unsafe fn fn_8007a6c0(scene: usize, point: usize, param_3: u32) {
         let mut hit_x = probe_x;
         if read_u32(G_GAME_MODE) == 2 {
             let info = read_u32(G_STAGE_INFO) as usize;
-            let special = read_u8(info + 0x120c) == 1
-                && read_u8(info + 0x120d) == 0x17
-                && read_u8(info + 0x120e) == 0;
+            let special = SStageInfoS::at(info as usize).stage_id() == 1
+                && SStageInfoS::at(info as usize).area_id() == 0x17
+                && SStageInfoS::at(info as usize).stage_index() == 0;
             if special && (bg.limit_selector() as i16) == 0 {
                 if probe_x < widened {
                     hit_x = widened;
@@ -3985,29 +3982,29 @@ pub unsafe fn fn_8007a6c0(scene: usize, point: usize, param_3: u32) {
 pub unsafe fn fn_80079e80(scene: usize) {
     let bg = DBg::at(scene);
     let manager = read_u32(G_BG_SCENE) as usize;
-    let extent_x = read_f32(manager + 0x40) as f64;
-    let extent_y = read_f32(manager + 0x44) as f64;
+    let extent_x = DBg::at(manager as usize).unk_40() as f64;
+    let extent_y = DBg::at(manager as usize).unk_44() as f64;
     let record = platform::call1(
         W109_CALL_800D90C0,
         bg.auto_scroll_rail() as u32,
     ) as usize;
     let info = read_u32(G_STAGE_INFO) as usize;
     let stage = read_u32(G_STAGE_OBJECTS) as usize
-        + read_u8(info + 0x120e) as usize * 0x3b0;
-    let stage = if read_u32(stage + 0x2c) == 0 { 0 } else { stage };
+        + SStageInfoS::at(info as usize).stage_index() as usize * 0x3b0;
+    let stage = if SStageObjectS::at(stage as usize).valid() == 0 { 0 } else { stage };
     let left = call1_f32(W109_CALL_80078A70, scene as u32) as f64;
     let right = call1_f32(W109_CALL_80078C10, scene as u32) as f64 - extent_x;
     let ceiling = bg.unk_90038() as f64;
     let floor = extent_y + bg.unk_9003c() as f64;
     let mut horizontal = true;
     let mut vertical = true;
-    if read_u8(info + 0x120c) == 1
-        && read_u8(info + 0x120d) == 0x17
-        && read_u8(info + 0x120e) == 0
+    if SStageInfoS::at(info as usize).stage_id() == 1
+        && SStageInfoS::at(info as usize).area_id() == 0x17
+        && SStageInfoS::at(info as usize).stage_index() == 0
     {
         platform::call1(W109_CALL_80079BF0, scene as u32);
     } else if read_u8(W69_G_PAUSE_FLAGS) & 8 == 0 && bg.auto_scroll_stopped() == 0 {
-        let mut tile = read_u32(stage + 0x3c) as usize + read_u16(record + 2) as usize * 0x10;
+        let mut tile = SStageObjectS::at(stage as usize).sprite_table() as usize + SScrollAreaRecordS::at(record as usize).tile_index() as usize * 0x10;
         if bg.auto_scroll_advance() != 0 {
             let mut guard = 0x14du32;
             'advance: loop {
@@ -4149,7 +4146,7 @@ pub unsafe fn fn_80079e80(scene: usize) {
             if x_in && z_in {
                 let next = bg.auto_scroll_point() + 1;
                 bg.set_auto_scroll_point(next);
-                if (read_u16(record + 4) as i32) <= next as i32 {
+                if (SScrollAreaRecordS::at(record as usize).count() as i32) <= next as i32 {
                     match bg.auto_scroll_end_action() {
                         0 => fn_8007a6b0(scene),
                         1 => {
@@ -4162,7 +4159,7 @@ pub unsafe fn fn_80079e80(scene: usize) {
                         _ => {
                             write_u32(
                                 scene + DBg::OFFSET_AUTO_SCROLL_POINT,
-                                read_u16(record + 4) as u32 - 1,
+                                SScrollAreaRecordS::at(record as usize).count() as u32 - 1,
                             );
                             bg.set_auto_scroll_section(999);
                         }
@@ -4172,9 +4169,9 @@ pub unsafe fn fn_80079e80(scene: usize) {
             }
             if !finished {
                 let mut window_x = bg.auto_scroll_x();
-                bg.set_unk_8fea8(read_u32(manager + 0x38));
+                bg.set_unk_8fea8(read_u32(manager + DBg::OFFSET_UNK_38));
                 let mut window_z = bg.auto_scroll_y();
-                bg.set_unk_8feac(read_u32(manager + 0x3c));
+                bg.set_unk_8feac(read_u32(manager + DBg::OFFSET_UNK_3C));
                 if left <= window_x as f64 {
                     if right < window_x as f64 {
                         window_x = right as f32;
@@ -4282,13 +4279,15 @@ pub unsafe fn fn_80079e80(scene: usize) {
 /// the x and z weights in a way the export does not name, so the four `y`/`z`
 /// slots are traced by position rather than by meaning.
 pub unsafe fn fn_8007cd70(scene: usize, dst: usize, src: usize, mode: u32) {
+    let s_bg_scroll_bounds_s = SBgScrollBoundsS::at(dst);
+    let s_bg_scroll_bounds_s_view = SBgScrollBoundsS::at(src);
     let bg = DBg::at(scene);
     let manager_init = read_u32(G_BG_SCENE) as usize;
-    let extent_x = read_f32(manager_init + 0x40);
+    let extent_x = DBg::at(manager_init as usize).unk_40();
     let mut changed = false;
-    let left_bound = read_f32(manager_init + 0x38);
-    let right_bound = read_f32(manager_init + 0x3c);
-    let depth = read_f32(manager_init + 0x44);
+    let left_bound = DBg::at(manager_init as usize).unk_38();
+    let right_bound = DBg::at(manager_init as usize).unk_3c();
+    let depth = DBg::at(manager_init as usize).unk_44();
     if read_u8(W69_G_PAUSE_FLAGS) & 2 == 0 {
         // observed 0x8007ce58..0x8007ce7c: copies all five words 0x20..=0x30.
         if mode != 0 || read_u32(W109_G_FRAME_COUNTER) < 10 {
@@ -4296,11 +4295,11 @@ pub unsafe fn fn_8007cd70(scene: usize, dst: usize, src: usize, mode: u32) {
                 write_u32(dst + index * 4, read_u32(src + index * 4));
             }
         }
-        if read_u32(dst + 0x30) != read_u32(src + 0x30)
-            && (read_u32(dst + 0x20) != read_u32(src + 0x20)
-                || read_u32(dst + 0x24) != read_u32(src + 0x24)
-                || read_u32(dst + 0x28) != read_u32(src + 0x28)
-                || read_u32(dst + 0x2c) != read_u32(src + 0x2c))
+        if s_bg_scroll_bounds_s.key_mode() != s_bg_scroll_bounds_s_view.key_mode()
+            && (s_bg_scroll_bounds_s.key_a() != s_bg_scroll_bounds_s_view.key_a()
+                || s_bg_scroll_bounds_s.unk_24() != s_bg_scroll_bounds_s_view.unk_24()
+                || s_bg_scroll_bounds_s.unk_28() != s_bg_scroll_bounds_s_view.unk_28()
+                || s_bg_scroll_bounds_s.unk_2c() != s_bg_scroll_bounds_s_view.unk_2c())
         {
             changed = true;
         }
@@ -4310,34 +4309,34 @@ pub unsafe fn fn_8007cd70(scene: usize, dst: usize, src: usize, mode: u32) {
         }
         let manager = read_u32(G_BG_SCENE) as usize;
         let x0 = read_f32(dst);
-        let z0 = read_f32(dst + 4);
+        let z0 = s_bg_scroll_bounds_s.z0();
         let half = read_f32(W109_F_HALF);
         let centre_x = half * (x0 + z0);
-        let x1 = read_f32(dst + 8);
-        let z1 = read_f32(dst + 0xc);
+        let x1 = s_bg_scroll_bounds_s.x1();
+        let z1 = s_bg_scroll_bounds_s.z1();
         let centre_z = half * (x1 + z1);
         let mut x_min = read_f32(src);
         if x_min < left_bound {
             x_min = left_bound;
         }
-        let mut y_min = read_f32(src + 4);
+        let mut y_min = s_bg_scroll_bounds_s_view.z0();
         if (left_bound + extent_x) < y_min {
             y_min = left_bound + extent_x;
         }
-        let mut x_max = read_f32(src + 8);
+        let mut x_max = s_bg_scroll_bounds_s_view.x1();
         if right_bound < x_max {
             x_max = right_bound;
         }
-        let mut y_max = read_f32(src + 0xc);
+        let mut y_max = s_bg_scroll_bounds_s_view.z1();
         if y_max < (right_bound - depth) {
             y_max = right_bound - depth;
         }
         if read_u32(G_GAME_MODE) == 2 || mode == 1 {
             let inset = read_f32(W109_F_8);
-            write_f32(dst + 4, y_min);
-            write_f32(dst + 8, x_max);
+            s_bg_scroll_bounds_s.set_z0(y_min);
+            s_bg_scroll_bounds_s.set_x1(x_max);
             write_f32(dst, inset + x_min);
-            write_f32(dst + 0xc, y_max);
+            s_bg_scroll_bounds_s.set_z1(y_max);
         } else {
             let mut margin = read_f32(W91_F_32);
             if bg.unk_90079() == 3 {
@@ -4348,10 +4347,10 @@ pub unsafe fn fn_8007cd70(scene: usize, dst: usize, src: usize, mode: u32) {
             {
                 edge = true;
             }
-            let source_x = half * (read_f32(dst + 4) + read_f32(dst));
-            let source_z = half * (read_f32(dst + 8) + read_f32(dst + 0xc));
-            let target_x = half * (read_f32(src + 4) + read_f32(src));
-            let target_z = half * (read_f32(src + 8) + read_f32(src + 0xc));
+            let source_x = half * (s_bg_scroll_bounds_s.z0() + read_f32(dst));
+            let source_z = half * (s_bg_scroll_bounds_s.x1() + s_bg_scroll_bounds_s.z1());
+            let target_x = half * (s_bg_scroll_bounds_s_view.z0() + read_f32(src));
+            let target_z = half * (s_bg_scroll_bounds_s_view.x1() + s_bg_scroll_bounds_s_view.z1());
             let dx = target_x - source_x;
             let dz = target_z - source_z;
             // observed 0x8007d060: `bl 0x802e8868` (sqrt) + `frsp`.
@@ -4398,7 +4397,7 @@ pub unsafe fn fn_8007cd70(scene: usize, dst: usize, src: usize, mode: u32) {
             let mut d3 = crate::platform::GuestLocal::new(z1);
 
             let gate0 = x0 <= x_min
-                && x_min <= (read_f32(manager + 0x38) + half * read_f32(manager + 0x40));
+                && x_min <= (DBg::at(manager as usize).unk_38() + half * DBg::at(manager as usize).unk_40());
             call4_f64_ptr(
                 W109_CALL_8015F140,
                 if gate0 { start } else { zero } as f64,
@@ -4418,7 +4417,7 @@ pub unsafe fn fn_8007cd70(scene: usize, dst: usize, src: usize, mode: u32) {
             );
 
             let gate1 = y_min <= z0
-                && (read_f32(manager + 0x38) + half * read_f32(manager + 0x40)) <= y_min;
+                && (DBg::at(manager as usize).unk_38() + half * DBg::at(manager as usize).unk_40()) <= y_min;
             call4_f64_ptr(
                 W109_CALL_8015F140,
                 if gate1 { start } else { zero } as f64,
@@ -4438,7 +4437,7 @@ pub unsafe fn fn_8007cd70(scene: usize, dst: usize, src: usize, mode: u32) {
             );
 
             let gate2 = x_max <= x1
-                && (read_f32(manager + 0x3c) - half * read_f32(manager + 0x44)) <= x_max;
+                && (DBg::at(manager as usize).unk_3c() - half * DBg::at(manager as usize).unk_44()) <= x_max;
             call4_f64_ptr(
                 W109_CALL_8015F140,
                 if gate2 { start } else { zero } as f64,
@@ -4458,7 +4457,7 @@ pub unsafe fn fn_8007cd70(scene: usize, dst: usize, src: usize, mode: u32) {
             );
 
             let gate3 = z1 <= y_max
-                && y_max <= (read_f32(manager + 0x3c) - half * read_f32(manager + 0x44));
+                && y_max <= (DBg::at(manager as usize).unk_3c() - half * DBg::at(manager as usize).unk_44());
             call4_f64_ptr(
                 W109_CALL_8015F140,
                 if gate3 { start } else { zero } as f64,
@@ -4478,12 +4477,12 @@ pub unsafe fn fn_8007cd70(scene: usize, dst: usize, src: usize, mode: u32) {
             );
 
             write_f32(dst, *d0);
-            write_f32(dst + 4, *d1);
-            write_f32(dst + 8, *d2);
-            write_f32(dst + 0xc, *d3);
+            s_bg_scroll_bounds_s.set_z0(*d1);
+            s_bg_scroll_bounds_s.set_x1(*d2);
+            s_bg_scroll_bounds_s.set_z1(*d3);
         }
-        let out_x = half * (read_f32(dst) + read_f32(dst + 4));
-        let out_z = half * (read_f32(dst + 8) + read_f32(dst + 0xc));
+        let out_x = half * (read_f32(dst) + s_bg_scroll_bounds_s.z0());
+        let out_z = half * (s_bg_scroll_bounds_s.x1() + s_bg_scroll_bounds_s.z1());
         let left = call1_f32(W109_CALL_80078A70, read_u32(G_CAMERA_OWNER));
         let left_ok = if left_bound <= left {
             true
@@ -4653,6 +4652,7 @@ pub unsafe fn fn_800777b0(_this: u32, token: u32, x: u32, layer: u32) {
 /// surrounding camera code rather than by a symbol table, and the dropped
 /// `0x8007BD40` float is recovered from the caller's `fVar3` computation.
 pub unsafe fn fn_8007ac40(this: usize, rect: usize, keep: u32) {
+    let s_bg_rect_s = SBgRectS::at(rect);
     let bg = DBg::at(this);
     let colour_a = read_f32(G_BG_COL_A) as f64;
     let colour_b = read_f32(G_BG_COL_B) as f64;
@@ -4667,8 +4667,8 @@ pub unsafe fn fn_8007ac40(this: usize, rect: usize, keep: u32) {
 
     let inv_zoom_x = one / bg.zoom_rate() as f64;
     let inv_zoom_y = one / bg.max_zoom_rate_inverse() as f64;
-    let mut span_x = (read_f32(rect) - read_f32(rect + 4)).abs() as f64 / colour_a;
-    let mut span_y = (read_f32(rect + 0xc) - read_f32(rect + 8)).abs() as f64 / colour_b;
+    let mut span_x = (read_f32(rect) - s_bg_rect_s.y_min()).abs() as f64 / colour_a;
+    let mut span_y = (s_bg_rect_s.y_max() - s_bg_rect_s.x_max()).abs() as f64 / colour_b;
 
     let fit_a = crate::platform::in_frame(0x8007_9250, || fn_80079250(this));
     let fit_b = crate::platform::in_frame(0x8007_9380, || fn_80079380(this));
@@ -4904,7 +4904,7 @@ pub unsafe fn fn_8007ac40(this: usize, rect: usize, keep: u32) {
     let near = crate::platform::in_frame(0x8007_89A0, || fn_800789a0(this)) as f64;
     let far = crate::platform::in_frame(0x8007_8B40, || fn_80078b40(this)) as f64;
     let mut centre_x =
-        (read_f32(W115_F_HALF) * (read_f32(rect + 4) + read_f32(rect))) as f64;
+        (read_f32(W115_F_HALF) * (s_bg_rect_s.y_min() + read_f32(rect))) as f64;
     let cache_front = bg.area_top() as f64;
     let cache_back = bg.area_bottom() as f64;
 
@@ -4924,9 +4924,9 @@ pub unsafe fn fn_8007ac40(this: usize, rect: usize, keep: u32) {
     if mode == 1 || mode == 4 {
         let raised = (near + (read_f32(W115_F_HALF) * bg.max_screen_width()) as f64) as f32;
         z = (raised - read_f32(W115_F_HALF) * bg.unk_8fe80()) as f64;
-        if read_u8(stage_info + 0x120c) == 0x0b
-            && read_u8(stage_info + 0x120d) == b'A'
-            && read_u8(stage_info + 0x120e) == 1
+        if SStageInfoS::at(stage_info as usize).stage_id() == 0x0b
+            && SStageInfoS::at(stage_info as usize).area_id() == b'A'
+            && SStageInfoS::at(stage_info as usize).stage_index() == 1
         {
             z = (z as f32 - read_f32(W115_F_48)) as f64;
         }
@@ -5009,16 +5009,16 @@ pub unsafe fn fn_8007ac40(this: usize, rect: usize, keep: u32) {
     }
 
     let upper = read_f32(W91_F_32) + bg.unk_8fe94();
-    let top = if upper < read_f32(rect + 8) {
+    let top = if upper < s_bg_rect_s.x_max() {
         upper
     } else {
-        read_f32(rect + 8)
+        s_bg_rect_s.x_max()
     };
     let lower = (bg.unk_8fe94() - bg.unk_8fe84()) - read_f32(W91_F_32);
-    let bottom = if read_f32(rect + 0xc) < lower {
+    let bottom = if s_bg_rect_s.y_max() < lower {
         lower
     } else {
-        read_f32(rect + 0xc)
+        s_bg_rect_s.y_max()
     };
     let row = (half * (top + bottom) as f64) as f32 as f64;
     let scale = (half * colour_b) as f32;
@@ -5073,7 +5073,7 @@ pub unsafe fn fn_8007ac40(this: usize, rect: usize, keep: u32) {
     bg.set_unk_90022(0);
     let mut target = bg.unk_8fe98() as f64;
     if no_limit < crate::platform::in_frame(0x8007_E0E0, || fn_8007e0e0(this)) as f64 {
-        let ceiling = read_f32(owner + 0x3c) as f64;
+        let ceiling = DBg::at(owner as usize).unk_3c() as f64;
         let value = crate::platform::in_frame(0x8007_E0E0, || fn_8007e0e0(this)) as f64;
         if value < ceiling {
             bg.set_unk_90022(1);
@@ -5107,8 +5107,8 @@ pub unsafe fn fn_8007ac40(this: usize, rect: usize, keep: u32) {
     }
 
     if bg.unk_909cc() == 0 {
-        let kind = read_u8(stage_info + 0x120d);
-        if !((kind == 0x25 && read_u8(stage_info + 0x1211) == 2) || kind == 0x17) {
+        let kind = SStageInfoS::at(stage_info as usize).area_id();
+        if !((kind == 0x25 && SStageInfoS::at(stage_info as usize).unk_1211() == 2) || kind == 0x17) {
             target = bg.unk_909d0() as f64;
             bg.set_unk_900a8((target - track) as f32);
         }

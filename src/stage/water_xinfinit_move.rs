@@ -5,7 +5,7 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::{DActor, DActorState, DBaseActor, DaWaterXinfinitMove};
+use crate::game::layouts::{DActor, DActorState, DBaseActor, DaWaterXinfinitMove, SFStateMgr, SSelectionRecordS};
 use crate::game::bases::*;
 
 
@@ -83,11 +83,11 @@ pub unsafe fn fn_807538e0(this: usize) {
     // `[0x8042A078]` before the OR - `and r0,r5,r0` / `and r4,r6,r4`.
     let table = platform::read_u32(0x8042_A078) as usize;
     let masks = (platform::read_u32(this + DActor::OFFSET_UNK_358) & platform::read_u32(table))
-        | (water_xinfinit_move.unk_35c() & platform::read_u32(table + 4));
+        | (water_xinfinit_move.unk_35c() & SSelectionRecordS::at(table as usize).hi());
     if masks != 0 {
         let interface = platform::read_u32(this + DActorState::OFFSET_STATE_MGR) as usize;
         abi_call2!(
-            platform::read_u32(interface + 0x18) as usize,
+            SFStateMgr::at(interface as usize).unk_18() as usize,
             this + DActorState::OFFSET_STATE_MGR,
             crate::platform::rel(0x8083_1FD0u32)
         );
@@ -144,7 +144,7 @@ pub unsafe fn fn_807539e0(this: usize) {
     }
 
     let pad = platform::read_u32(0x8042_A078) as usize;
-    let pressed = platform::read_u32(pad + 4) & water_xinfinit_move.unk_35c();
+    let pressed = SSelectionRecordS::at(pad as usize).hi() & water_xinfinit_move.unk_35c();
     let held = platform::read_u32(pad) & platform::read_u32(this + DActor::OFFSET_UNK_358);
     if (pressed | held) == 0 {
         let mode = water_xinfinit_move.unk_1a4a4();

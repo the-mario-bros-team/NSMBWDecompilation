@@ -79,6 +79,13 @@
       "evidence": "accessed as u32 in ice.rs"
     },
     {
+      "offset": 1140,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_474",
+      "evidence": "accessed as u32 in ice.rs"
+    },
+    {
       "offset": 1196,
       "size": 4,
       "type": "u32",

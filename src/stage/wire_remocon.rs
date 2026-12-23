@@ -5,7 +5,7 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::{DActor, DActorState, DBaseActor, DaWireRemocon, FBase};
+use crate::game::layouts::{DActor, DActorState, DBaseActor, DaPlBase, DaWireRemocon, FBase, SWireRemoconSlotS};
 use crate::game::bases::*;
 
 
@@ -584,7 +584,7 @@ pub unsafe fn fn_80756e90(actor: usize) {
             wire_remocon.unk_63d() as i8 as i32 as u32,
         ) as usize;
         // lwz +0x14D4, addi 1, extsb (0x80756EC0): the word's low byte.
-        let raw = platform::read_u32(player + 0x14D4).wrapping_add(1) as u8 as i8;
+        let raw = DaPlBase::at(player as usize).unk_14d4().wrapping_add(1) as u8 as i8;
         raw as i32 as u32
     } else {
         0
@@ -908,9 +908,9 @@ pub unsafe fn fn_80757280(this: usize) {
     } else if wire_remocon.unk_60c() != 0 {
         let table = platform::read_u32(0x8042_A320) as usize;
         let record = (table as isize + slot as isize * 0x23C) as usize;
-        if platform::read_u8(record + 0x381) == 0 {
+        if SWireRemoconSlotS::at(record as usize).active() == 0 {
             dead = true;
-        } else if platform::read_u32(record + 0x368) == 14 {
+        } else if SWireRemoconSlotS::at(record as usize).state() == 14 {
             dead = true;
         }
     }

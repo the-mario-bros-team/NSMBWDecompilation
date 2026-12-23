@@ -5,7 +5,7 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::{DActor, DActorState, DBaseActor, DaTorchiLight};
+use crate::game::layouts::{DActor, DActorState, DBaseActor, DaTorchiLight, STorchiLightSubS};
 use crate::game::bases::*;
 
 
@@ -43,9 +43,9 @@ use crate::game::bases::*;
 pub unsafe fn fn_80743ba0(actor: usize) {
     let torchi_light = DaTorchiLight::at(actor);
     let first = torchi_light.unk_460() as usize;
-    abi_call1!(platform::read_u32(first + 0x14) as usize, actor + DaTorchiLight::OFFSET_UNK_460);
+    abi_call1!(STorchiLightSubS::at(first as usize).unk_14() as usize, actor + DaTorchiLight::OFFSET_UNK_460);
     let second = torchi_light.unk_434() as usize;
-    abi_call1!(platform::read_u32(second + 0x14) as usize, actor + DaTorchiLight::OFFSET_UNK_434);
+    abi_call1!(STorchiLightSubS::at(second as usize).unk_14() as usize, actor + DaTorchiLight::OFFSET_UNK_434);
 }
 
 

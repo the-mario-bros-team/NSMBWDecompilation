@@ -5,7 +5,7 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::{DEffBigBlockFrag};
+use crate::game::layouts::{DEffBigBlockFrag, SBlockFragSegmentS};
 use crate::game::stage::*;
 
 
@@ -204,11 +204,11 @@ pub unsafe fn stage_block_advance_segments(this: usize) {
             let mut index = 0i32;
             while index < eff_big_block_frag.unk_2d0() {
                 eff_big_block_frag.set_unk_4(read_u32(entry));
-                eff_big_block_frag.set_unk_8(read_u32(entry + 4));
-                eff_big_block_frag.set_unk_c(read_u32(entry + 8));
-                eff_big_block_frag.set_unk_10(read_u32(entry + 0x0C));
-                eff_big_block_frag.set_unk_14(read_u32(entry + 0x10));
-                eff_big_block_frag.set_unk_18(read_u32(entry + 0x14));
+                eff_big_block_frag.set_unk_8(SBlockFragSegmentS::at(entry as usize).seg_b());
+                eff_big_block_frag.set_unk_c(SBlockFragSegmentS::at(entry as usize).seg_c());
+                eff_big_block_frag.set_unk_10(SBlockFragSegmentS::at(entry as usize).unk_c());
+                eff_big_block_frag.set_unk_14(SBlockFragSegmentS::at(entry as usize).unk_10());
+                eff_big_block_frag.set_unk_18(SBlockFragSegmentS::at(entry as usize).unk_14());
                 stage_block_vertical_advance(this);
                 let mut x = read_f32(this + DEffBigBlockFrag::OFFSET_UNK_10);
                 let mut y = read_f32(this + DEffBigBlockFrag::OFFSET_UNK_14);
@@ -220,12 +220,12 @@ pub unsafe fn stage_block_advance_segments(this: usize) {
                 }
                 let offset = crate::platform::GuestLocal::new( [x, y, z]);
                 stage_block_position_add(this, offset.as_ptr() as usize);
-                write_u32(entry + 0x0C, eff_big_block_frag.unk_10());
-                write_u32(entry + 0x10, eff_big_block_frag.unk_14());
-                write_u32(entry + 0x14, eff_big_block_frag.unk_18());
+                SBlockFragSegmentS::at(entry as usize).set_unk_c(eff_big_block_frag.unk_10());
+                SBlockFragSegmentS::at(entry as usize).set_unk_10(eff_big_block_frag.unk_14());
+                SBlockFragSegmentS::at(entry as usize).set_unk_14(eff_big_block_frag.unk_18());
                 write_u32(entry, eff_big_block_frag.unk_4());
-                write_u32(entry + 4, eff_big_block_frag.unk_8());
-                write_u32(entry + 8, eff_big_block_frag.unk_c());
+                SBlockFragSegmentS::at(entry as usize).set_seg_b(eff_big_block_frag.unk_8());
+                SBlockFragSegmentS::at(entry as usize).set_seg_c(eff_big_block_frag.unk_c());
                 entry += 0x1C;
                 index += 1;
             }
@@ -413,8 +413,8 @@ pub unsafe fn fn_80090440(this: usize) {
     while index < count {
         let mut point = crate::platform::GuestLocal::new( [
             read_f32(position),
-            read_f32(position + 4),
-            read_f32(position + 8),
+            read_f32(position + SBlockFragSegmentS::OFFSET_SEG_B),
+            read_f32(position + SBlockFragSegmentS::OFFSET_SEG_C),
         ]);
         let angles = crate::platform::GuestLocal::new( [
             eff_big_block_frag.unk_34(),
@@ -461,9 +461,9 @@ pub unsafe fn fn_80090440(this: usize) {
             // read back, at +0xC, +0x1C and +0x2C.
             let mut block = crate::platform::GuestLocal::new( [0u32; 12]);
             platform::call3(0x8016_8180, model as u32, 0, block.as_mut_ptr() as u32);
-            write_u32(out + 0x2A0, block[3]);
-            write_u32(out + 0x2A4, block[7]);
-            write_u32(out + 0x2A8, block[11]);
+            DEffBigBlockFrag::at(out as usize).set_unk_2a0(block[3]);
+            DEffBigBlockFrag::at(out as usize).set_unk_2a4(block[7]);
+            DEffBigBlockFrag::at(out as usize).set_unk_2a8(block[11]);
         }
         position += 7 * 4;
         model += 0x40;

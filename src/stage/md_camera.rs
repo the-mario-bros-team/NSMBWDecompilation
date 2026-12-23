@@ -5,7 +5,7 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::{DMdCamera};
+use crate::game::layouts::{DMdCamera, SCameraFrameS, SStageOriginS};
 use crate::game::bases::*;
 
 
@@ -157,8 +157,8 @@ pub unsafe fn fn_807a8440(offset: f32, object: usize) {
     let depth = platform::read_f32(crate::platform::rel(0x807D_0670));
     let lifted = (depth as f64 + offset as f64) as f32;
 
-    let x = platform::read_f32(source + 0x184) + platform::read_f32(stage + 0x28);
-    let y = platform::read_f32(source + 0x188) + platform::read_f32(stage + 0x2C);
+    let x = DMdCamera::at(source as usize).unk_184() + SStageOriginS::at(stage as usize).origin_x();
+    let y = DMdCamera::at(source as usize).unk_188() + SStageOriginS::at(stage as usize).origin_y();
 
     md_camera.set_unk_278(x);
     md_camera.set_unk_27c(y);
@@ -210,7 +210,7 @@ pub unsafe fn fn_807a8440(offset: f32, object: usize) {
 pub unsafe fn fn_807a84b0(this: usize) {
     let md_camera = DMdCamera::at(this);
     let camera = platform::read_u32(0x8042_A1B8) as usize;
-    let depth = platform::read_f32(camera + 0x18C);
+    let depth = DMdCamera::at(camera as usize).unk_18c();
     let half = platform::read_f32(crate::platform::rel(0x807D_06A0)); // 0.5
     let w = depth * (half * platform::read_f32(0x8042_A0F0));
     let h = depth * (half * platform::read_f32(0x8042_A0EC));
@@ -255,7 +255,7 @@ pub unsafe fn fn_807a84b0(this: usize) {
         // "wide" arm: shrink the rectangle by the frame-counter ratio.
         let holder = platform::read_u32(0x8042_A480) as usize;
         let frame = platform::read_u32(holder) as usize;
-        let e = platform::read_u16(frame + 4) as f32;
+        let e = SCameraFrameS::at(frame as usize).frames() as f32;
         let ratio = e / c;
         let n = (d * ratio) as i32;
         let m = (half * (b - b * ratio)) as i32;

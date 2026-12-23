@@ -5,7 +5,7 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::{DActorState, DBaseActor, DaFreezer};
+use crate::game::layouts::{DActorState, DBaseActor, DaFreezer, FBase};
 use crate::game::bases::*;
 
 
@@ -411,7 +411,7 @@ pub unsafe fn fn_8068a980(actor: usize) {
 /// high - the range test, the explicit `0x13` case, the descriptor and the
 /// store are all literal.
 pub unsafe fn fn_8068aa60(actor: usize, event: usize) {
-    let kind = platform::read_u16(event + 8);
+    let kind = FBase::at(event).profile_name();
     // observed: `*(ushort *)(param_2 + 8) - 0x69 < 3` is an unsigned range test.
     if kind.wrapping_sub(0x69) < 3 || kind == 0x13 {
         vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_ABF0));
@@ -443,8 +443,7 @@ pub unsafe fn fn_8068aa60(actor: usize, event: usize) {
 /// `stwu`/`li r4,4`/`b` tail are literal.
 pub unsafe fn fn_8068ab10(this: usize) -> u32 {
     let freezer = DaFreezer::at(this);
-    freezer.set_unk_55c(freezer.unk_55c() & 0xFFFF_FFFD,
-    );
+    freezer.set_unk_55c(freezer.unk_55c() & 0xFFFF_FFFD);
     abi_call2!(0x800B_8250, this + DaFreezer::OFFSET_UNK_55C, 4)
 }
 

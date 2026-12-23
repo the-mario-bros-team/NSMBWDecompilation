@@ -5,8 +5,7 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::{DBaseActor, DaRotCannon};
-use crate::game::layouts::{DActorState, FBase};
+use crate::game::layouts::{DActorState, DBaseActor, DBg, DaRotCannon, FBase, SRotCannonSlotS};
 use crate::game::bases::*;
 
 
@@ -315,11 +314,11 @@ pub unsafe fn fn_8072e7b0(this: usize) {
 pub unsafe fn fn_8072eaa0(this: usize) -> u32 {
     let view = platform::read_u32(0x8042_9E00) as usize;
     let margin = platform::read_f32(crate::platform::rel(0x807C_D634));
-    let inside = platform::read_f32(view + 0x38) <= margin + crate::game::layouts::DBaseActor::at(this as usize).pos().x()
+    let inside = DBg::at(view as usize).unk_38() <= margin + crate::game::layouts::DBaseActor::at(this as usize).pos().x()
         && crate::game::layouts::DBaseActor::at(this as usize).pos().x() - margin
-            <= platform::read_f32(view + 0x38) + platform::read_f32(view + 0x40)
-        && crate::game::layouts::DBaseActor::at(this as usize).pos().y() <= platform::read_f32(view + 0x3C)
-        && platform::read_f32(view + 0x3C) - platform::read_f32(view + 0x44)
+            <= DBg::at(view as usize).unk_38() + DBg::at(view as usize).unk_40()
+        && crate::game::layouts::DBaseActor::at(this as usize).pos().y() <= DBg::at(view as usize).unk_3c()
+        && DBg::at(view as usize).unk_3c() - DBg::at(view as usize).unk_44()
             <= crate::game::layouts::DBaseActor::at(this as usize).pos().y();
     inside as u32
 }
@@ -961,7 +960,7 @@ pub unsafe fn fn_8072e520(this: usize) {
             let record = this + DaRotCannon::OFFSET_UNK_8E0 + slot * 0xC;
             let mut spawn = crate::platform::GuestLocal::new( [
                 platform::read_u32(record),
-                platform::read_u32(record + 4),
+                SRotCannonSlotS::at(record as usize).word_b(),
                 lifetime.to_bits(),
             ]);
             abi_call5!(

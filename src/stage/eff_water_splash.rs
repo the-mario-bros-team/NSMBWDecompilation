@@ -5,7 +5,7 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::{DEffWaterSplash};
+use crate::game::layouts::{DEffWaterSplash, SStageInfoS};
 use crate::game::stage::*;
 
 
@@ -94,7 +94,7 @@ pub unsafe fn stage_block_waterwave_effect(this: usize) -> u32 {
         eff_water_splash.unk_30(),
     ]);
     let info = read_u32(G_STAGE_INFO) as usize;
-    if info != 0 && read_u8(info + 0x120C) == 7 && read_u8(info + 0x120D) == 2 {
+    if info != 0 && SStageInfoS::at(info as usize).stage_id() == 7 && SStageInfoS::at(info as usize).area_id() == 2 {
         if eff_water_splash.unk_60() == 4 {
             let scale = read_f32(W29_F_WATER_SCALE);
             offset[0] *= scale;

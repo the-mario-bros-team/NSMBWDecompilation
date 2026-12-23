@@ -191,6 +191,20 @@
       "type": "u32",
       "name": "unk_110",
       "evidence": "address taken in eff_ice_frag.rs (sub-object)"
+    },
+    {
+      "offset": 276,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_114",
+      "evidence": "accessed as u16 in eff_ice_frag.rs"
+    },
+    {
+      "offset": 282,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_11a",
+      "evidence": "accessed as u16 in eff_ice_frag.rs"
     }
   ]
 }

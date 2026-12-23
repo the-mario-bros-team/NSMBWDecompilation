@@ -5,7 +5,7 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::{DActor, DBaseActor, DaRotObjsBase, FBase};
+use crate::game::layouts::{DActor, DBaseActor, DaRotObjsBase, FBase, SFStateVirtualID};
 use crate::game::player::*;
 
 
@@ -225,10 +225,11 @@ pub unsafe fn fn_800623e0(tag: u32) -> usize {
 /// words (`param_2[0x2b]`, `param_2[0x2c]`), which is only its `f32`/`u32`
 /// typing choice.
 pub unsafe fn fn_80062420(this: usize, source: usize) {
+    let base_actor_view = DBaseActor::at(source);
     let base_actor = DBaseActor::at(this);
     let rot_objs_base = DaRotObjsBase::at(this);
-    let offset_x = base_actor.pos().x() - read_f32(source + 0xAC);
-    let offset_y = base_actor.pos().y() - read_f32(source + 0xB0);
+    let offset_x = base_actor.pos().x() - base_actor_view.pos().x();
+    let offset_y = base_actor.pos().y() - base_actor_view.pos().y();
     let id = platform::read_u32(source);
     rot_objs_base.set_unk_3d0(offset_x);
     rot_objs_base.set_unk_3d4(offset_y);
@@ -274,9 +275,10 @@ pub unsafe fn fn_80062420(this: usize, source: usize) {
 /// `1/256` factor is the `lfs` from `r2 - 0x75C8`, whose word in the image is
 /// `0x3B800000`.
 pub unsafe fn fn_80062450(this: usize, source: usize) {
+    let base_actor_view = DBaseActor::at(source);
     let rot_objs_base = DaRotObjsBase::at(this);
     let base_actor = DBaseActor::at(this);
-    let angle = (platform::read_u16(source + 0x104) as i16).wrapping_add(0x4000);
+    let angle = ((base_actor_view.angle().z() as u16) as i16).wrapping_add(0x4000);
     platform::write_u16(this + DBaseActor::OFFSET_ANGLE + 4, angle as u16);
 
     let unit = platform::read_f32(F32_ANGLE_UNIT_8042BAB8_E);
@@ -287,8 +289,8 @@ pub unsafe fn fn_80062450(this: usize, source: usize) {
 
     let offset_x = rot_objs_base.unk_3d0();
     let offset_y = rot_objs_base.unk_3d4();
-    let source_x = read_f32(source + 0xAC);
-    let source_y = read_f32(source + 0xB0);
+    let source_x = base_actor_view.pos().x();
+    let source_y = base_actor_view.pos().y();
 
     base_actor.pos().set_x(source_x + (offset_x * cosine - offset_y * sine));
     base_actor.pos().set_y(source_y + (offset_x * sine + offset_y * cosine));
@@ -539,7 +541,7 @@ pub unsafe fn fn_80062d00(this: usize) -> usize {
     let mut probe = 0;
     // observed: five unrolled probes, each advancing to the child it tested.
     while probe < 5 {
-        let child = platform::read_u32(node + 0x30) as usize;
+        let child = SFStateVirtualID::at(node as usize).unk_30() as usize;
         let vtable = platform::read_u32(child) as usize;
         let method = platform::read_u32(vtable + 0xC) as usize;
         if platform::call1(method, child as u32) != 0 {

@@ -5,7 +5,7 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::{DMultiMng};
+use crate::game::layouts::{DBg, DMultiMng};
 use crate::game::stage::*;
 
 
@@ -156,8 +156,8 @@ pub unsafe fn fn_800ce8c0() {
     let scale = read_f32(W48_F_OFFSET_SCALE);
     let mut source = crate::platform::GuestLocal::new( [0u32;
  2]);
-    source[0] = (read_f32(camera + 0x38) + read_f32(camera + 0x40) * scale).to_bits();
-    source[1] = (read_f32(camera + 0x3c) - read_f32(camera + 0x44) * scale).to_bits();
+    source[0] = (DBg::at(camera as usize).unk_38() + DBg::at(camera as usize).unk_40() * scale).to_bits();
+    source[1] = (DBg::at(camera as usize).unk_3c() - DBg::at(camera as usize).unk_44() * scale).to_bits();
     let mut point = crate::platform::GuestLocal::new( [0u32;
  2]);
     platform::call2(
@@ -334,10 +334,7 @@ pub unsafe fn fn_800cea70(this: usize, player: u32, points: i32) {
         return;
     }
     let entry = this + player as usize * 4;
-    write_u32(
-        entry + 0x48,
-        read_u32(entry + 0x48).wrapping_add(points as u32),
-    );
+    DMultiMng::at(entry as usize).set_unk_48(DMultiMng::at(entry as usize).unk_48().wrapping_add(points as u32));
     let balloon: i32 = match points {
         2 => 0x15,
         3 => 0x16,

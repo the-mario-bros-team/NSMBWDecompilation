@@ -1,0 +1,28 @@
+{
+  "name": "sResDictNode_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "name_offset",
+      "evidence": "name pointer is node + read_u32(node + 8) when non-zero (fn_80117c50, fn_80116430, fn_80740a60)"
+    },
+    {
+      "offset": 16,
+      "size": 4,
+      "type": "u32",
+      "name": "index",
+      "evidence": "fn_80118860 multiplies it by 0x30 to pick the destination record"
+    },
+    {
+      "offset": 68,
+      "size": 4,
+      "type": "u32",
+      "name": "span_min_x",
+      "evidence": "fn_80118860 reads six f32 spans at 0x44..0x5C"
+    }
+  ]
+}

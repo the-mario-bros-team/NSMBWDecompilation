@@ -1,0 +1,21 @@
+{
+  "name": "sGridProbe_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 20,
+      "size": 4,
+      "type": "f32",
+      "name": "probe_a",
+      "evidence": "fn_8007d5b0 uses this f32 as the probe value"
+    },
+    {
+      "offset": 44,
+      "size": 4,
+      "type": "f32",
+      "name": "probe_b",
+      "evidence": "fn_8007d770 uses this f32 as the probe value"
+    }
+  ]
+}

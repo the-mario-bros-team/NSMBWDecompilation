@@ -1,0 +1,14 @@
+{
+  "name": "sLiftModelNames_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "f32",
+      "name": "half_extent_f32",
+      "evidence": "f32 read at names + 0x0C and passed to fn_800bc5a0 as the length"
+    }
+  ]
+}

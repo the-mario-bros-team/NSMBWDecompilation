@@ -16,7 +16,7 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::{DBaseActor, DBgCtr};
+use crate::game::layouts::{DBaseActor, DBgCtr, MVec2, MVec3, SBgSetInfo};
 use crate::game::stage::*;
 
 /// Offset of `dBaseActor_c::mAngle.z`, the angle a body follows by default.
@@ -345,13 +345,14 @@ pub unsafe fn bg_scene_scroll_allowed(this: usize, flags: u32) -> u32 {
 /// medium - the math is observed, but the calls include dead results and the
 /// `s16` conversions come from paired-single GQR forms.
 pub unsafe fn stage_circle_wrap(this: usize, position: usize) {
+    let m_vec2 = MVec2::at(position);
     let body = DBgCtr::at(this);
     let turned = body.rider_angle_delta() as i16;
     if turned == 0 {
         return;
     }
     let center = body.center();
-    let dy = read_f32(position + 4) - center.y();
+    let dy = m_vec2.unk_4() - center.y();
     let dx = read_f32(position) - center.x();
     let radius = call1_f64(0x802B_E470, (dx * dx + dy * dy) as f64);
     let angle = turned.wrapping_add(call2_f64_i16(0x8023_7ED0, dy as f64, dx as f64));
@@ -367,7 +368,7 @@ pub unsafe fn stage_circle_wrap(this: usize, position: usize) {
     let wrapped_x = call1_f64(CAMERA_X_WRAP, x as f64) as f32;
     write_f32(position, wrapped_x);
     let sin = call1_f64(0x8023_7BD0, radians);
-    write_f32(position + 4, center.y() + (radius * sin) as f32);
+    m_vec2.set_unk_4(center.y() + (radius * sin) as f32);
 }
 
 // ---------------------------------------------------------------------------
@@ -838,8 +839,8 @@ pub unsafe fn fn_8007fda0(layer: usize) {
     let last = body.last_owner_pos().addr as usize;
     let owner_pos = DBaseActor::at(owner).pos().addr as usize;
     write_u32(last, read_u32(owner_pos));
-    write_u32(last + 4, read_u32(owner_pos + 4));
-    write_u32(last + 8, read_u32(owner_pos + 8));
+    write_u32(last + MVec3::OFFSET_UNK_4, read_u32(owner_pos + MVec3::OFFSET_UNK_4));
+    write_u32(last + MVec3::OFFSET_UNK_8, read_u32(owner_pos + MVec3::OFFSET_UNK_8));
     body.set_prev_angle(angle);
 }
 
@@ -879,9 +880,9 @@ pub unsafe fn fn_8007fad0(
     w91_call_4f64_8u32(
         W91_CALL_8007FA40,
         read_f32(p3) as f64,
-        read_f32(p3 + 4) as f64,
+        MVec2::at(p3).unk_4() as f64,
         read_f32(p4) as f64,
-        read_f32(p4 + 4) as f64,
+        MVec2::at(p4).unk_4() as f64,
         p1,
         p2,
         p5,
@@ -914,16 +915,17 @@ pub unsafe fn fn_8007fad0(
 /// # Confidence
 /// high - copies the record to the stack and tail-calls `set`.
 pub unsafe fn fn_8007fb10(p1: u32, p2: u32, record: usize, p4: u32, p5: u32, p6: u32) {
-    let first = crate::platform::GuestLocal::new([read_f32(record), read_f32(record + 4)]);
-    let second = crate::platform::GuestLocal::new([read_f32(record + 8), read_f32(record + 12)]);
+    let s_bg_set_info = SBgSetInfo::at(record);
+    let first = crate::platform::GuestLocal::new([read_f32(record), s_bg_set_info.unk_4()]);
+    let second = crate::platform::GuestLocal::new([s_bg_set_info.unk_8(), s_bg_set_info.unk_c()]);
     fn_8007fad0(
         p1,
         p2,
         first.as_ptr() as usize,
         second.as_ptr() as usize,
-        read_u32(record + 0x10),
-        read_u32(record + 0x14),
-        read_u32(record + 0x18),
+        s_bg_set_info.unk_10(),
+        s_bg_set_info.unk_14(),
+        s_bg_set_info.unk_18(),
         p4,
         p5 as u8,
         p6,
@@ -955,7 +957,7 @@ pub unsafe fn fn_8007fbf0(x0: f32, y0: f32, x1: f32, y1: f32, layer: usize, scal
     let mut scale_y = scale_x;
     if scale != 0 {
         scale_x = read_f32(scale);
-        scale_y = read_f32(scale + 4);
+        scale_y = MVec2::at(scale).unk_4();
     }
     fn_8007fce0((x0 * scale_x) as f64, layer);
     fn_8007fd10((y0 * scale_y) as f64, layer);

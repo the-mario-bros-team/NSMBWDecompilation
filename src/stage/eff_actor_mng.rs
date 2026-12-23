@@ -5,7 +5,7 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::{DEffActorMng};
+use crate::game::layouts::{DEffActorMng, MVec3, SBlockFragAnimSetS, SStageBlockListNodeS};
 use crate::game::stage::*;
 
 
@@ -69,8 +69,8 @@ pub unsafe fn stage_block_list_release(this: usize, size: i32) -> usize {
 pub unsafe fn stage_block_list_activate() {
     let mut node = read_u32(STAGE_BLOCK_LIST) as usize;
     while node != 0 {
-        let next = read_u32(node + 4) as usize;
-        let object = read_u32(node + 8) as usize;
+        let next = SStageBlockListNodeS::at(node as usize).next() as usize;
+        let object = SStageBlockListNodeS::at(node as usize).object() as usize;
         if DEffActorMng::at(object as usize).unk_50() == 0 {
             call_vtable_slot1(object, 0x14);
         }
@@ -103,8 +103,8 @@ pub unsafe fn stage_block_list_activate() {
 pub unsafe fn stage_block_list_destroy_active() {
     let mut node = read_u32(STAGE_BLOCK_LIST) as usize;
     while node != 0 {
-        let object = read_u32(node + 8) as usize;
-        node = read_u32(node + 4) as usize;
+        let object = SStageBlockListNodeS::at(node as usize).object() as usize;
+        node = SStageBlockListNodeS::at(node as usize).next() as usize;
         if DEffActorMng::at(object as usize).unk_50() != 0 {
             call_vtable_slot1(object, 0x18);
             if object != 0 {
@@ -138,8 +138,8 @@ pub unsafe fn stage_block_list_destroy_active() {
 pub unsafe fn stage_block_list_destroy_all() {
     let mut node = read_u32(STAGE_BLOCK_LIST) as usize;
     while node != 0 {
-        let object = read_u32(node + 8) as usize;
-        node = read_u32(node + 4) as usize;
+        let object = SStageBlockListNodeS::at(node as usize).object() as usize;
+        node = SStageBlockListNodeS::at(node as usize).next() as usize;
         call_vtable_slot1(object, 0x18);
         if object != 0 {
             call_vtable_slot2(object, 8, 1);
@@ -359,8 +359,8 @@ pub unsafe fn stage_block_spawn_motion(
         DEffActorMng::at(object as usize).set_unk_68(W29_VTABLE_SUBOBJECT as u32);
     }
     DEffActorMng::at(object as usize).set_unk_28(read_u32(motion));
-    DEffActorMng::at(object as usize).set_unk_2c(read_u32(motion + 4));
-    DEffActorMng::at(object as usize).set_unk_30(read_u32(motion + 8));
+    DEffActorMng::at(object as usize).set_unk_2c(read_u32(motion + MVec3::OFFSET_UNK_4));
+    DEffActorMng::at(object as usize).set_unk_30(read_u32(motion + MVec3::OFFSET_UNK_8));
     let inserted = stage_block_insert(this, object, position, param_3, param_4);
     (inserted != 0) as u32
 }
@@ -492,15 +492,15 @@ pub unsafe fn fn_800925f0(owner: usize, key: usize, id: u32, mode: u8) -> bool {
     let set = platform::call1(NEW_DEFAULT, 0x18C) as usize;
     if set != 0 {
         write_u32(set, W105_VTABLE_ANM_BASE as u32);
-        write_u32(set + 0x50, 0);
-        write_u32(set + 0x54, 0);
-        write_u32(set + 0x58, 0);
-        write_u32(set + 0x5C, set as u32);
-        platform::call2(LIST_APPEND, W105_LIST_5790 as u32, (set + 0x54) as u32);
+        SBlockFragAnimSetS::at(set as usize).set_unk_50(0);
+        SBlockFragAnimSetS::at(set as usize).set_unk_54(0);
+        SBlockFragAnimSetS::at(set as usize).set_unk_58(0);
+        SBlockFragAnimSetS::at(set as usize).set_unk_5c(set as u32);
+        platform::call2(LIST_APPEND, W105_LIST_5790 as u32, (set + SBlockFragAnimSetS::OFFSET_UNK_54) as u32);
         write_u32(set, W105_VTABLE_ANM_SET as u32);
         platform::call5(
             W29_ARRAY_BUILD,
-            (set + 0x60) as u32,
+            (set + SBlockFragAnimSetS::OFFSET_UNK_60) as u32,
             W105_ELEM_CTOR_A as u32,
             W105_ELEM_DTOR_A as u32,
             0x24,
@@ -508,7 +508,7 @@ pub unsafe fn fn_800925f0(owner: usize, key: usize, id: u32, mode: u8) -> bool {
         );
         platform::call5(
             W29_ARRAY_BUILD,
-            (set + 0xF0) as u32,
+            (set + SBlockFragAnimSetS::OFFSET_UNK_F0) as u32,
             W105_ELEM_CTOR_B as u32,
             W105_ELEM_DTOR_B as u32,
             0x1C,
@@ -516,7 +516,7 @@ pub unsafe fn fn_800925f0(owner: usize, key: usize, id: u32, mode: u8) -> bool {
         );
         platform::call5(
             W29_ARRAY_BUILD,
-            (set + 0x16C) as u32,
+            (set + SBlockFragAnimSetS::OFFSET_UNK_16C) as u32,
             W105_ELEM_CTOR_C as u32,
             W105_ELEM_DTOR_C as u32,
             8,

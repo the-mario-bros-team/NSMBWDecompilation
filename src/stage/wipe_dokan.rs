@@ -5,7 +5,7 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::{DWipeDokan};
+use crate::game::layouts::{DBaseActor, DWipeDokan, SLytPaneS, SPlayerIndexGlobalS};
 use crate::ui::hud::*;
 
 
@@ -117,7 +117,7 @@ pub unsafe fn fn_8001bc60(this: usize) -> u32 {
     wipe_dokan.set_unk_1b8(1);
     platform::call1(FN_800C9500, p32(this + DWipeDokan::OFFSET_UNK_14));
     let pane = wipe_dokan.unk_1ac() as usize;
-    platform::write_u8(pane + 0xBB, platform::read_u8(pane + 0xBB) & 0xFE);
+    SLytPaneS::at(pane as usize).set_flags(SLytPaneS::at(pane as usize).flags() & 0xFE);
     wipe_dokan.set_unk_20(0x9A);
     wipe_dokan.set_unk_1b4(3);
     1
@@ -151,7 +151,7 @@ pub unsafe fn fn_8001bc60(this: usize) -> u32 {
 /// meaning of `+0x80` and `+0xB0` is unknown.
 pub unsafe fn fn_8001bf20() -> bool {
     let global = platform::read_u32(G_SDA_59EC) as usize;
-    let index = platform::read_i32(global + 0x80);
+    let index = SPlayerIndexGlobalS::at(global as usize).player_index();
     if index < 0 {
         return false;
     }
@@ -164,5 +164,5 @@ pub unsafe fn fn_8001bf20() -> bool {
     }
 
     let delta = call_f32_0(FN_800B30E0);
-    (delta as f64) < (read_f32(record + 0xB0) as f64)
+    (delta as f64) < (DBaseActor::at(record as usize).pos().y() as f64)
 }

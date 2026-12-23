@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DaFarBGHIO, FBase};
 use crate::game::worldmap::*;
 
 
@@ -34,30 +35,31 @@ use crate::game::worldmap::*;
 /// high - every store, the two-entry loop and its `0x20`-byte stride are
 /// literal.
 pub unsafe fn fn_80115a90(record: usize) {
+    let far_bghio = DaFarBGHIO::at(record);
     platform::write_u32(record, platform::read_u32(W89_R2_5C20_ONE));
-    platform::write_u32(record + 4, platform::read_u32(W89_R2_5C20_ONE));
-    platform::write_u32(record + 8, platform::read_u32(W89_R2_5C20_ONE));
-    platform::write_u32(record + 0xC, platform::read_u32(W89_R2_5C1C_ZERO));
-    platform::write_u32(record + 0x10, platform::read_u32(W89_R2_5C1C_ZERO));
-    platform::write_u32(record + 0x14, platform::read_u32(W89_R2_5C20_ONE));
+    FBase::at(record).set_params(platform::read_u32(W89_R2_5C20_ONE));
+    platform::write_u32(record + FBase::OFFSET_PROFILE_NAME, platform::read_u32(W89_R2_5C20_ONE));
+    platform::write_u32(record + FBase::OFFSET_UPDATE_REQUEST, platform::read_u32(W89_R2_5C1C_ZERO));
+    platform::write_u32(record + FBase::OFFSET_MANAGER, platform::read_u32(W89_R2_5C1C_ZERO));
+    far_bghio.set_unk_14(platform::read_u32(W89_R2_5C20_ONE));
     for offset in 0x18..0x24 {
         platform::write_u8(record + offset, 0);
     }
-    platform::write_u16(record + 0x24, 0xFFFF);
-    platform::write_u8(record + 0x26, 0);
-    platform::write_u8(record + 0x27, 0);
-    platform::write_u8(record + 0x28, 0);
-    platform::write_u8(record + 0x29, 0);
-    platform::write_u32(record + 0x2C, 0);
-    platform::write_u8(record + 0x30, 0);
-    platform::write_u32(record + 0x34, 0xFFC8_9600);
-    platform::write_u32(record + 0x38, 0x053C_3200);
-    platform::write_u8(record + 0x3C, 0);
-    platform::write_u8(record + 0x3D, 0);
-    platform::write_u8(record + 0x3E, 0);
+    far_bghio.set_unk_24(0xFFFF);
+    far_bghio.set_unk_26(0);
+    far_bghio.set_unk_27(0);
+    far_bghio.set_unk_28(0);
+    far_bghio.set_unk_29(0);
+    far_bghio.set_unk_2c(0);
+    far_bghio.set_unk_30(0);
+    far_bghio.set_unk_34(0xFFC8_9600);
+    far_bghio.set_unk_38(0x053C_3200);
+    far_bghio.set_unk_3c(0);
+    far_bghio.set_unk_3d(0);
+    far_bghio.set_unk_3e(0);
     for block in 0..2 {
         for index in 0..0x20 {
-            platform::write_u8(record + 0x3F + block * 0x20 + index, 1);
+            platform::write_u8(record + DaFarBGHIO::OFFSET_UNK_3F + block * 0x20 + index, 1);
         }
     }
 }

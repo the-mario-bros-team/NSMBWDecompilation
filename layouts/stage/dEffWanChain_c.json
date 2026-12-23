@@ -198,6 +198,20 @@
       "type": "u32",
       "name": "unk_158",
       "evidence": "address taken in eff_wan_chain.rs (sub-object)"
+    },
+    {
+      "offset": 348,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_15c",
+      "evidence": "accessed as u16 in eff_wan_chain.rs"
+    },
+    {
+      "offset": 354,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_162",
+      "evidence": "accessed as u16 in eff_wan_chain.rs"
     }
   ]
 }

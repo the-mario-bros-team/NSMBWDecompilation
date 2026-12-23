@@ -1,0 +1,91 @@
+{
+  "name": "dKinopioMdl_c",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "heap",
+      "evidence": "address passed as the heap argument of the layout builder (fn_800bccd0)"
+    },
+    {
+      "offset": 337,
+      "size": 1,
+      "type": "u8",
+      "name": "state",
+      "evidence": "state byte compared with 3 and 4 when picking the pitch (fn_800bcee0)"
+    },
+    {
+      "offset": 338,
+      "size": 1,
+      "type": "u8",
+      "name": "state_152",
+      "evidence": "state byte compared with 3 before the 0.05 correction (fn_800bd620)"
+    },
+    {
+      "offset": 339,
+      "size": 1,
+      "type": "u8",
+      "name": "variant",
+      "evidence": "variant byte stored by fn_800bcee0"
+    },
+    {
+      "offset": 352,
+      "size": 4,
+      "type": "u32",
+      "name": "mask_primary",
+      "evidence": "flag word: 0xC000 OR'd in when skip is 0 (fn_800bd210); flag bits read by fn_800bd620 and fn_800bcee0 callers"
+    },
+    {
+      "offset": 356,
+      "size": 4,
+      "type": "u32",
+      "name": "mask_secondary",
+      "evidence": "flag word OR'd with 0xC000 or 0x400000 (fn_800bd210, fn_800bd580)"
+    },
+    {
+      "offset": 368,
+      "size": 4,
+      "type": "u32",
+      "name": "cap_state",
+      "evidence": "goal-cap mode stored by fn_800bd110"
+    },
+    {
+      "offset": 524,
+      "size": 4,
+      "type": "u32",
+      "name": "anim_archive",
+      "evidence": "archive handle passed to 0x8023A200 and the layout builders (fn_800bcee0, fn_800bd110, fn_800bccd0)"
+    },
+    {
+      "offset": 532,
+      "size": 4,
+      "type": "u32",
+      "name": "anim_chr_table",
+      "evidence": "AnmChr table passed to 0x8023A0B0 (fn_800bd210, fn_800bd580)"
+    },
+    {
+      "offset": 1904,
+      "size": 4,
+      "type": "u32",
+      "name": "mode",
+      "evidence": "mode word selecting the block and the table column (fn_800bcee0, fn_800bd0f0, fn_800bd110, fn_800bd210, fn_800bd620)"
+    },
+    {
+      "offset": 1912,
+      "size": 4,
+      "type": "u32",
+      "name": "name_row_ptr",
+      "evidence": "pointer to the variant name row record (fn_800bccd0)"
+    },
+    {
+      "offset": 1916,
+      "size": 4,
+      "type": "u32",
+      "name": "name_index",
+      "evidence": "word returned by fn_800bd790"
+    }
+  ]
+}

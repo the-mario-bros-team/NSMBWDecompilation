@@ -103,7 +103,7 @@ pub unsafe fn fn_8000f4b0(owner: usize, size_out: u32, index: i32, label: u32) -
 
     // observed 0x8000F4F0..0x8000F508: load allocator from [owner+0x14], take
     // vtable slot +0x14, call it as `(allocator, size, 4)`.
-    let allocator = platform::read_u32(owner + 0x14);
+    let allocator = DRailScnGroup::at(owner).unk_14();
     let vtable = platform::read_u32(allocator as usize);
     let allocate = platform::read_u32(vtable as usize + 0x14);
 

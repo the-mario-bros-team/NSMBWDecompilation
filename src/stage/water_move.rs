@@ -610,11 +610,11 @@ pub unsafe fn fn_807529b0(this: usize) {
             break;
         }
 
-        let state = platform::read_u8(node + 0x38C);
+        let state = DActor::at(node as usize).kind();
         if (state == 1 || state == 2) && abi_call2!(0x8005_6CF0, node, 0x7E) == 0 {
             let mut position = crate::platform::GuestLocal::new( [
-                platform::read_f32(node + 0xAC),
-                platform::read_f32(node + 0xB0),
+                DBaseActor::at(node as usize).pos().x(),
+                DBaseActor::at(node as usize).pos().y(),
             ]);
             let mut result = crate::platform::GuestLocal::new( [0u32; 2]);
             let hit = abi_call5!(
@@ -623,7 +623,7 @@ pub unsafe fn fn_807529b0(this: usize) {
                 position.as_mut_ptr(),
                 result.as_mut_ptr(),
                 water_move.unk_4a4(),
-                platform::read_u8(node + 0x38F)
+                DActor::at(node as usize).layer()
             ) as u32 as i8;
             if hit != -1 {
                 let source = actor_method0(node, 0x6C) as usize;

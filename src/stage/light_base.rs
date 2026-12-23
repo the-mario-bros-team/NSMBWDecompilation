@@ -5,7 +5,7 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::{DActor, DBaseActor, DaLightBase};
+use crate::game::layouts::{DActor, DBaseActor, DaLightBase, SFStateVirtualID};
 use crate::game::player::*;
 
 
@@ -95,6 +95,7 @@ pub unsafe fn fn_80061540(kind: u32, selector: u32) -> usize {
 /// whose three-float result is used directly; the `(float)param_2[...]` casts in
 /// the export are its `u32` typing of `lfs` words.
 pub unsafe fn fn_80061590(this: usize, anchor: usize) {
+    let base_actor_view = DBaseActor::at(anchor);
     let light_base = DaLightBase::at(this);
     let base_actor = DBaseActor::at(this);
     let mode = light_base.unk_3e4();
@@ -115,9 +116,9 @@ pub unsafe fn fn_80061590(this: usize, anchor: usize) {
         2 | 3 => {
             let mut probe = crate::platform::GuestLocal::new( [0.0f32; 3]);
             platform::call2(FN_8006CED0_C, probe.as_mut_ptr() as u32, this as u32);
-            light_base.set_unk_3d4(probe[0] - read_f32(anchor + 0xAC));
-            light_base.set_unk_3d8(probe[1] - read_f32(anchor + 0xB0));
-            light_base.set_unk_3dc(probe[2] - read_f32(anchor + 0xB4));
+            light_base.set_unk_3d4(probe[0] - base_actor_view.pos().x());
+            light_base.set_unk_3d8(probe[1] - base_actor_view.pos().y());
+            light_base.set_unk_3dc(probe[2] - base_actor_view.pos().z());
         }
         _ => {}
     }
@@ -173,15 +174,16 @@ pub unsafe fn fn_80061590(this: usize, anchor: usize) {
 /// (`0x80237C40` cosine, `0x80237BD0` sine); the `1/256` factor is the `lfs`
 /// from `r2 - 0x75E0`.
 pub unsafe fn fn_800616a0(this: usize, anchor: usize) {
+    let base_actor_view = DBaseActor::at(anchor);
     let light_base = DaLightBase::at(this);
     let base_actor = DBaseActor::at(this);
     let mode = light_base.unk_3e4();
 
     match mode {
         0 => {
-            base_actor.pos().set_x(read_f32(anchor + 0xAC) + light_base.unk_3d4());
-            base_actor.pos().set_y(read_f32(anchor + 0xB0) + light_base.unk_3d8());
-            base_actor.pos().set_z(read_f32(anchor + 0xB4) + light_base.unk_3dc());
+            base_actor.pos().set_x(base_actor_view.pos().x() + light_base.unk_3d4());
+            base_actor.pos().set_y(base_actor_view.pos().y() + light_base.unk_3d8());
+            base_actor.pos().set_z(base_actor_view.pos().z() + light_base.unk_3dc());
         }
         1 => {
             if light_base.unk_3e5() == 0 {
@@ -191,7 +193,7 @@ pub unsafe fn fn_800616a0(this: usize, anchor: usize) {
             }
         }
         2 | 3 => {
-            let angle = (platform::read_u16(anchor + 0x104) as i16).wrapping_add(0x4000);
+            let angle = ((base_actor_view.angle().z() as u16) as i16).wrapping_add(0x4000);
             light_base.set_unk_3e0(angle as u16);
 
             let unit = platform::read_f32(F32_ANGLE_UNIT_8042BAA0_C);
@@ -202,14 +204,12 @@ pub unsafe fn fn_800616a0(this: usize, anchor: usize) {
 
             let offset_x = light_base.unk_3d4();
             let offset_y = light_base.unk_3d8();
-            let anchor_x = read_f32(anchor + 0xAC);
-            let anchor_y = read_f32(anchor + 0xB0);
+            let anchor_x = base_actor_view.pos().x();
+            let anchor_y = base_actor_view.pos().y();
 
             base_actor.pos().set_z(base_actor.pos().z() - base_actor.center_offset().z());
-            base_actor.pos().set_x((anchor_x + (offset_x * cosine - offset_y * sine)) - base_actor.center_offset().x(),
-            );
-            base_actor.pos().set_y((anchor_y + (offset_x * sine + offset_y * cosine)) - base_actor.center_offset().y(),
-            );
+            base_actor.pos().set_x((anchor_x + (offset_x * cosine - offset_y * sine)) - base_actor.center_offset().x());
+            base_actor.pos().set_y((anchor_y + (offset_x * sine + offset_y * cosine)) - base_actor.center_offset().y());
         }
         _ => {}
     }
@@ -447,7 +447,7 @@ pub unsafe fn fn_80061ef0(object: usize) -> usize {
     let mut parent = object;
     let mut stage = 0u32;
     while stage < 5 {
-        let child = platform::read_u32(parent + 0x30) as usize;
+        let child = SFStateVirtualID::at(parent as usize).unk_30() as usize;
         let vtable = platform::read_u32(child) as usize;
         let method = platform::read_u32(vtable + 0xC) as usize;
         if platform::call1(method, child as u32) != 0 {
@@ -456,7 +456,7 @@ pub unsafe fn fn_80061ef0(object: usize) -> usize {
         parent = child;
         stage += 1;
     }
-    let next = platform::read_u32(parent + 0x30) as usize;
+    let next = SFStateVirtualID::at(parent as usize).unk_30() as usize;
     crate::platform::in_frame(0x8006_1EF0, || fn_80061ef0(next))
 }
 

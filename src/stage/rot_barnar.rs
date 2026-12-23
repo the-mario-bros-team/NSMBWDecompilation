@@ -5,7 +5,7 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::{DActor, DBaseActor, DaRotBarnar, FBase};
+use crate::game::layouts::{DActor, DBaseActor, DaRotBarnar, FBase, SRotBarnarRecordS};
 use crate::game::bases::*;
 
 
@@ -819,14 +819,8 @@ pub unsafe fn fn_8072c000(this: usize) {
     let position_y = rot_barnar.unk_4ac();
     for record in 0..rot_barnar.unk_4cc() as usize {
         let base = this + record * 0xA4;
-        platform::write_f32(
-            base + 0x4F0,
-            (position_x + (zero * cosine - radius * sine)) - base_actor.pos().x(),
-        );
-        platform::write_f32(
-            base + 0x4F4,
-            (position_y + (zero * sine + radius * cosine)) - base_actor.pos().y(),
-        );
+        SRotBarnarRecordS::at(base as usize).set_field_4f0((position_x + (zero * cosine - radius * sine)) - base_actor.pos().x());
+        SRotBarnarRecordS::at(base as usize).set_field_4f4((position_y + (zero * sine + radius * cosine)) - base_actor.pos().y());
         radius += step;
     }
 }

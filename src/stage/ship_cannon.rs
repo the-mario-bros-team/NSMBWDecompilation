@@ -5,8 +5,7 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::{DBaseActor, DaShipCannon};
-use crate::game::layouts::{DActorState, FBase};
+use crate::game::layouts::{DActorState, DBaseActor, DBg, DaShipCannon, FBase, SResDictNodeS};
 use crate::game::bases::*;
 
 
@@ -930,15 +929,15 @@ pub unsafe fn fn_80733d90(this: usize) -> u32 {
     let scene = platform::read_u32(0x8042_9E00) as usize;
     let margin = platform::read_f32(crate::platform::rel(0x807C_D7F0));
 
-    let scene_x = platform::read_f32(scene + 0x38);
-    let scene_y = platform::read_f32(scene + 0x3C);
+    let scene_x = DBg::at(scene as usize).unk_38();
+    let scene_y = DBg::at(scene as usize).unk_3c();
     let x = crate::game::layouts::DBaseActor::at(this as usize).pos().x();
     let y = crate::game::layouts::DBaseActor::at(this as usize).pos().y();
 
     let in_window = scene_x + margin <= margin + x
-        && x - margin <= (scene_x + platform::read_f32(scene + 0x40)) - margin
+        && x - margin <= (scene_x + DBg::at(scene as usize).unk_40()) - margin
         && y <= scene_y
-        && scene_y - platform::read_f32(scene + 0x44) <= y;
+        && scene_y - DBg::at(scene as usize).unk_44() <= y;
     in_window as u32
 }
 
@@ -1067,7 +1066,7 @@ pub unsafe fn fn_80733b00(this: usize) {
 pub unsafe fn fn_80733900(this: usize, _param_2: u32, joint: usize, resource: u32) {
     let f_base = FBase::at(this);
     let entry = abi_call1!(0x8023_B300, resource) as usize;
-    let name_offset = platform::read_i32(entry + 8);
+    let name_offset = platform::read_i32(entry + SResDictNodeS::OFFSET_NAME_OFFSET);
     let name = if name_offset == 0 {
         0
     } else {
@@ -1086,7 +1085,7 @@ pub unsafe fn fn_80733900(this: usize, _param_2: u32, joint: usize, resource: u3
         return;
     }
 
-    let name_offset = platform::read_i32(entry + 8);
+    let name_offset = platform::read_i32(entry + SResDictNodeS::OFFSET_NAME_OFFSET);
     let name = if name_offset == 0 {
         0
     } else {

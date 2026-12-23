@@ -2,5 +2,104 @@
   "name": "daFarBG_HIO_c",
   "base": "dActor_c",
   "size": null,
-  "fields": []
+  "fields": [
+    {
+      "offset": 20,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_14",
+      "evidence": "accessed as u32 in far_bg_hio.rs"
+    },
+    {
+      "offset": 36,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_24",
+      "evidence": "accessed as u16 in far_bg_hio.rs"
+    },
+    {
+      "offset": 38,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_26",
+      "evidence": "accessed as u8 in far_bg_hio.rs"
+    },
+    {
+      "offset": 39,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_27",
+      "evidence": "accessed as u8 in far_bg_hio.rs"
+    },
+    {
+      "offset": 40,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_28",
+      "evidence": "accessed as u8 in far_bg_hio.rs"
+    },
+    {
+      "offset": 41,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_29",
+      "evidence": "accessed as u8 in far_bg_hio.rs"
+    },
+    {
+      "offset": 44,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2c",
+      "evidence": "accessed as u32 in far_bg_hio.rs"
+    },
+    {
+      "offset": 48,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_30",
+      "evidence": "accessed as u8 in far_bg_hio.rs"
+    },
+    {
+      "offset": 52,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_34",
+      "evidence": "accessed as u32 in far_bg_hio.rs"
+    },
+    {
+      "offset": 56,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_38",
+      "evidence": "accessed as u32 in far_bg_hio.rs"
+    },
+    {
+      "offset": 60,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_3c",
+      "evidence": "accessed as u8 in far_bg_hio.rs"
+    },
+    {
+      "offset": 61,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_3d",
+      "evidence": "accessed as u8 in far_bg_hio.rs"
+    },
+    {
+      "offset": 62,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_3e",
+      "evidence": "accessed as u8 in far_bg_hio.rs"
+    },
+    {
+      "offset": 63,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3f",
+      "evidence": "address taken in far_bg_hio.rs (sub-object)"
+    }
+  ]
 }

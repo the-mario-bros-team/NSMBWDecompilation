@@ -5,7 +5,7 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::{DaPeachCastleSequenceMgrObj};
+use crate::game::layouts::{DaPeachCastleSequenceMgrObj, SPeachCastlePoolS};
 use crate::game::bases::*;
 
 
@@ -265,8 +265,8 @@ pub unsafe fn fn_807209b0(this: usize) {
         crate::game::layouts::DaPeachCastleSequenceMgrObj::at(this as usize).set_unk_b4(1);
         fn_80720980(this, 0);
         let pool = platform::read_u32(0x8042_9C94) as usize;
-        platform::write_u32(pool + 0x58, 1);
-        platform::write_u32(pool + 0x94, 1);
+        SPeachCastlePoolS::at(pool as usize).set_unk_58(1);
+        SPeachCastlePoolS::at(pool as usize).set_unk_94(1);
     }
 }
 

@@ -1,0 +1,42 @@
+{
+  "name": "sNiceBoatSlot_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 16,
+      "size": 4,
+      "type": "u32",
+      "name": "list_head",
+      "evidence": "fn_80703dc0/fn_80703940 read the actor list head from slot+0x10"
+    },
+    {
+      "offset": 60,
+      "size": 4,
+      "type": "u32",
+      "name": "word_3c",
+      "evidence": "fn_80702f40 writes 4 here"
+    },
+    {
+      "offset": 69,
+      "size": 1,
+      "type": "u8",
+      "name": "state_45",
+      "evidence": "fn_80702f40 writes 3 here"
+    },
+    {
+      "offset": 71,
+      "size": 1,
+      "type": "u8",
+      "name": "timer_47",
+      "evidence": "fn_80702f40 writes 10 here"
+    },
+    {
+      "offset": 74,
+      "size": 1,
+      "type": "u8",
+      "name": "flag_4a",
+      "evidence": "fn_80702f40 copies byte 0x8042_9D28 here"
+    }
+  ]
+}

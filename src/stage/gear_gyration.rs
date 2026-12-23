@@ -195,11 +195,11 @@ pub unsafe fn fn_8068de20() -> usize {
 /// high - the guard, the virtual dispatch and the indexed write are literal;
 /// the write is unguarded in the C, exactly as written here.
 pub unsafe fn fn_8068e6a0(actor: usize, other: usize) {
-    let kind = platform::read_u8(other + 0x38C) as i8;
+    let kind = DActor::at(other).kind() as i8;
     if kind == 1 || kind == 2 {
         // observed 0x8068E6C8: the class vtable is `+0x60` (not `+0`), and
         // 0x8068E6E4 sign-extends the slot byte (`extsb`).
-        let vtable = platform::read_u32(other + 0x60) as usize;
+        let vtable = platform::read_u32(other + DActor::OFFSET_VPTR) as usize;
         let function = platform::read_u32(vtable + 0x6C) as usize;
         let slot = platform::read_u8(abi_call1!(function, other as u32) as usize) as i8 as isize;
         platform::write_u8((actor as isize + slot) as usize + 0xC60, 1);
@@ -280,7 +280,7 @@ pub unsafe fn fn_8068e8e0(actor: usize) -> usize {
 pub unsafe fn fn_8068e970(actor: usize, source: usize) {
     let gear_gyration = DaGearGyration::at(actor);
     gear_gyration.set_unk_c34(platform::read_u32(source));
-    gear_gyration.set_unk_c7e(platform::read_u16(source + 0x104));
+    gear_gyration.set_unk_c7e((DBaseActor::at(source).angle().z() as u16));
 }
 
 /// Unpacks the spawn word of the `0x9A10`-sized object and builds its panes.
@@ -349,8 +349,7 @@ pub unsafe fn fn_8068e0b0(this: usize) -> u32 {
 
     let second = f64::from_bits(0x4330_0000_0000_0000u64 | (((word >> 16) & 0xF) as u64))
         - read_f64(crate::platform::rel(0x807C_9C40));
-    base_actor.pos().set_z(base_actor.pos().z() - ten * (second as f32),
-    );
+    base_actor.pos().set_z(base_actor.pos().z() - ten * (second as f32));
 
     abi_call1!(crate::platform::rel(0x8068_E820), this);
     let spread = platform::read_f32(crate::platform::rel(0x807C_9C2C)) * gear_gyration.unk_c4c();

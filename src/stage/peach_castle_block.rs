@@ -5,7 +5,7 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::{DBaseActor, DaPeachCastleBlock};
+use crate::game::layouts::{DBaseActor, DaPeachCastleBlock, SPeachBlockScratchS};
 use crate::game::bases::*;
 
 
@@ -126,20 +126,20 @@ pub unsafe fn fn_8071fb70(this: usize) {
     let base_actor = DBaseActor::at(this);
     let mut scratch = crate::platform::GuestLocal::new( [0u8; 0x20]);
     let base = scratch.as_mut_ptr() as usize;
-    platform::write_f32(base + 0x14, base_actor.pos().x());
-    platform::write_f32(base + 0x18, base_actor.pos().y());
-    platform::write_f32(base + 0x1C, base_actor.pos().z());
-    platform::write_u16(base + 0x0C, (base_actor.angle().x() as u16));
-    platform::write_u16(base + 0x0E, (base_actor.angle().y() as u16));
-    platform::write_u16(base + 0x10, (base_actor.angle().z() as u16));
-    abi_call3!(0x8006_4AF0, base + 0x14, base + 0x0C, 1);
-    let x = platform::read_f32(base + 0x14);
+    SPeachBlockScratchS::at(base as usize).set_pos_x(base_actor.pos().x());
+    SPeachBlockScratchS::at(base as usize).set_pos_y(base_actor.pos().y());
+    SPeachBlockScratchS::at(base as usize).set_pos_z(base_actor.pos().z());
+    SPeachBlockScratchS::at(base as usize).set_angle_x((base_actor.angle().x() as u16));
+    SPeachBlockScratchS::at(base as usize).set_angle_y((base_actor.angle().y() as u16));
+    SPeachBlockScratchS::at(base as usize).set_angle_z((base_actor.angle().z() as u16));
+    abi_call3!(0x8006_4AF0, base + SPeachBlockScratchS::OFFSET_POS_X, base + SPeachBlockScratchS::OFFSET_ANGLE_X, 1);
+    let x = SPeachBlockScratchS::at(base as usize).pos_x();
     // `fadds f2,f2,f0`: the constant is added, not multiplied.
-    let y = platform::read_f32(crate::platform::rel(0x807C_D0CC)) + platform::read_f32(base + 0x18);
-    let z = platform::read_f32(base + 0x1C);
+    let y = platform::read_f32(crate::platform::rel(0x807C_D0CC)) + SPeachBlockScratchS::at(base as usize).pos_y();
+    let z = SPeachBlockScratchS::at(base as usize).pos_z();
     call_f32x3_u32(0x801C_0BD0, x, y, z, (this + DBaseActor::OFFSET_MATRIX) as u32);
-    platform::write_u16(base + 0x08, platform::read_u16(base + 0x0E));
-    abi_call2!(0x8016_EDD0, this + DBaseActor::OFFSET_MATRIX, base + 0x08);
+    SPeachBlockScratchS::at(base as usize).set_flags(SPeachBlockScratchS::at(base as usize).angle_y());
+    abi_call2!(0x8016_EDD0, this + DBaseActor::OFFSET_MATRIX, base + SPeachBlockScratchS::OFFSET_FLAGS);
     if DaPeachCastleBlock::at(this).unk_7a5() == 0 {
         abi_call2!(0x8016_A170, this + DaPeachCastleBlock::OFFSET_UNK_6B8, this + DBaseActor::OFFSET_MATRIX);
         abi_call2!(0x8016_A150, this + DaPeachCastleBlock::OFFSET_UNK_6B8, this + DBaseActor::OFFSET_SCALE);

@@ -40,8 +40,7 @@ pub unsafe fn fn_807560d0(actor: usize) {
         base_actor.pos().set_y(value as f32);
     }
     let step = fn_80755f00(actor);
-    base_actor.pos().set_y((base_actor.pos().y() as f64 + step) as f32,
-    );
+    base_actor.pos().set_y((base_actor.pos().y() as f64 + step) as f32);
 }
 
 /// Advances the x axis of the `0x568`-byte wire-fence actor.
@@ -72,8 +71,7 @@ pub unsafe fn fn_80756160(actor: usize) {
         base_actor.pos().set_x(value as f32);
     }
     let step = fn_80755f00(actor);
-    base_actor.pos().set_x((base_actor.pos().x() as f64 + step) as f32,
-    );
+    base_actor.pos().set_x((base_actor.pos().x() as f64 + step) as f32);
 }
 
 

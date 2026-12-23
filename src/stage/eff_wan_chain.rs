@@ -5,7 +5,7 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::{DEffWanChain};
+use crate::game::layouts::{DEffWanChain, MAng3, MVec3, SWanChainSegmentS};
 use crate::game::stage::*;
 
 
@@ -115,13 +115,13 @@ pub unsafe fn stage_block_six_segment_matrices(this: usize) {
         let angle_addr = this + DEffWanChain::OFFSET_UNK_158 + i * 6;
         let mut position = crate::platform::GuestLocal::new( [
             read_f32(position_addr),
-            read_f32(position_addr + 4),
-            read_f32(position_addr + 8),
+            MVec3::at(position_addr as usize).unk_4(),
+            MVec3::at(position_addr as usize).unk_8(),
         ]);
         let angles = crate::platform::GuestLocal::new( [
             read_u16(angle_addr),
-            read_u16(angle_addr + 2),
-            read_u16(angle_addr + 4),
+            MAng3::at(angle_addr as usize).unk_2(),
+            MAng3::at(angle_addr as usize).unk_4(),
         ]);
         platform::call3(
             W29_SEGMENT_ROTATE,
@@ -194,8 +194,8 @@ pub unsafe fn stage_block_six_segment_reset(this: usize) {
     let mut cursor = this + DEffWanChain::OFFSET_UNK_C8;
     for _ in 0..6 {
         write_u32(cursor, x);
-        write_u32(cursor + 4, y);
-        write_u32(cursor + 8, z);
+        write_u32(cursor + MVec3::OFFSET_UNK_4, y);
+        write_u32(cursor + MVec3::OFFSET_UNK_8, z);
         cursor += 0x0C;
     }
 }
@@ -323,33 +323,33 @@ pub unsafe fn stage_block_six_segment_advance(this: usize) {
     for i in 0..3usize {
         let pos = this + i * 0x18;
         let ang = this + i * 0x0C;
-        let mut vy = read_f32(pos + 0x114) + eff_wan_chain.unk_3c();
-        write_f32(pos + 0x114, vy);
+        let mut vy = SWanChainSegmentS::at(pos as usize).unk_114() + eff_wan_chain.unk_3c();
+        SWanChainSegmentS::at(pos as usize).set_unk_114(vy);
         if vy < eff_wan_chain.unk_20() {
             vy = eff_wan_chain.unk_20();
-            write_f32(pos + 0x114, vy);
+            SWanChainSegmentS::at(pos as usize).set_unk_114(vy);
         }
-        write_f32(pos + 0xC8, read_f32(pos + 0xC8) + read_f32(pos + 0x110));
-        write_f32(pos + 0xCC, read_f32(pos + 0xCC) + vy);
-        write_f32(pos + 0xD0, read_f32(pos + 0xD0) + read_f32(pos + 0x118));
-        if read_f32(pos + 0x110) < threshold {
-            write_u16(ang + 0x15C, read_u16(ang + 0x15C).wrapping_add(0x600));
+        SWanChainSegmentS::at(pos as usize).set_unk_c8(SWanChainSegmentS::at(pos as usize).unk_c8() + SWanChainSegmentS::at(pos as usize).unk_110());
+        SWanChainSegmentS::at(pos as usize).set_unk_cc(SWanChainSegmentS::at(pos as usize).unk_cc() + vy);
+        SWanChainSegmentS::at(pos as usize).set_unk_d0(SWanChainSegmentS::at(pos as usize).unk_d0() + SWanChainSegmentS::at(pos as usize).unk_118());
+        if SWanChainSegmentS::at(pos as usize).unk_110() < threshold {
+            DEffWanChain::at(ang as usize).set_unk_15c(DEffWanChain::at(ang as usize).unk_15c().wrapping_add(0x600));
         } else {
-            write_u16(ang + 0x15C, read_u16(ang + 0x15C).wrapping_sub(0x600));
+            DEffWanChain::at(ang as usize).set_unk_15c(DEffWanChain::at(ang as usize).unk_15c().wrapping_sub(0x600));
         }
-        let mut vy = read_f32(pos + 0x120) + eff_wan_chain.unk_3c();
-        write_f32(pos + 0x120, vy);
+        let mut vy = SWanChainSegmentS::at(pos as usize).unk_120() + eff_wan_chain.unk_3c();
+        SWanChainSegmentS::at(pos as usize).set_unk_120(vy);
         if vy < eff_wan_chain.unk_20() {
             vy = eff_wan_chain.unk_20();
-            write_f32(pos + 0x120, vy);
+            SWanChainSegmentS::at(pos as usize).set_unk_120(vy);
         }
-        write_f32(pos + 0xD4, read_f32(pos + 0xD4) + read_f32(pos + 0x11C));
-        write_f32(pos + 0xD8, read_f32(pos + 0xD8) + vy);
-        write_f32(pos + 0xDC, read_f32(pos + 0xDC) + read_f32(pos + 0x124));
-        if read_f32(pos + 0x11C) < threshold {
-            write_u16(ang + 0x162, read_u16(ang + 0x162).wrapping_add(0x600));
+        SWanChainSegmentS::at(pos as usize).set_unk_d4(SWanChainSegmentS::at(pos as usize).unk_d4() + SWanChainSegmentS::at(pos as usize).unk_11c());
+        SWanChainSegmentS::at(pos as usize).set_unk_d8(SWanChainSegmentS::at(pos as usize).unk_d8() + vy);
+        SWanChainSegmentS::at(pos as usize).set_unk_dc(SWanChainSegmentS::at(pos as usize).unk_dc() + SWanChainSegmentS::at(pos as usize).unk_124());
+        if SWanChainSegmentS::at(pos as usize).unk_11c() < threshold {
+            DEffWanChain::at(ang as usize).set_unk_162(DEffWanChain::at(ang as usize).unk_162().wrapping_add(0x600));
         } else {
-            write_u16(ang + 0x162, read_u16(ang + 0x162).wrapping_sub(0x600));
+            DEffWanChain::at(ang as usize).set_unk_162(DEffWanChain::at(ang as usize).unk_162().wrapping_sub(0x600));
         }
     }
 }

@@ -1,0 +1,14 @@
+{
+  "name": "sLiftMirrorRecord_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 1,
+      "size": 1,
+      "type": "u8",
+      "name": "mirror_second_flag",
+      "evidence": "byte read as bool, selects the second-pair swap in fn_800bef00"
+    }
+  ]
+}

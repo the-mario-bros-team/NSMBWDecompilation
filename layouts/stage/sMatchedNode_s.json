@@ -1,0 +1,14 @@
+{
+  "name": "sMatchedNode_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "u32",
+      "name": "node_mode",
+      "evidence": "u32 compared with 1 and 2 in fn_800a37f0 to pick the draw path"
+    }
+  ]
+}

@@ -5,7 +5,7 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::{DLineMng};
+use crate::game::layouts::{DLineMng, MVec2};
 use crate::game::stage::*;
 
 
@@ -202,11 +202,11 @@ pub unsafe fn fn_800c17a0(x: f64, y: f64) -> u32 {
 /// high - the guard, division and two stores are literal.
 pub unsafe fn fn_800c19e0(a: usize, b: usize, slope: usize, intercept: usize) -> bool {
     let bx = read_f32(b);
-    let by = read_f32(b + 4);
+    let by = MVec2::at(b).unk_4();
     let dx = bx - read_f32(a);
     let non_vertical = dx != read_f32(W38_F_6844);
     if non_vertical {
-        let value = (by - read_f32(a + 4)) / dx;
+        let value = (by - MVec2::at(a).unk_4()) / dx;
         write_f32(slope, value);
         write_f32(intercept, by - value * bx);
     }
@@ -300,7 +300,7 @@ pub unsafe fn fn_800c1a40(a: f64, b: f64, v: f64) -> u32 {
 pub unsafe fn fn_800c1e10(radius: f64, a: usize, b: usize) -> u32 {
     let zero = read_f32(W38_F_6844);
     // observed: `fmuls`, `fmuls`, `fadds`, `fsubs`: each rounds to single.
-    let (bx, by) = (read_f32(b) as f64, read_f32(b + 4) as f64);
+    let (bx, by) = (read_f32(b) as f64, MVec2::at(b).unk_4() as f64);
     let d_b = crate::platform::fsubs(
         crate::platform::fadds(
             crate::platform::fmuls(bx, bx) as f64,
@@ -311,7 +311,7 @@ pub unsafe fn fn_800c1e10(radius: f64, a: usize, b: usize) -> u32 {
     if d_b == zero {
         return 1;
     }
-    let (ax, ay) = (read_f32(a) as f64, read_f32(a + 4) as f64);
+    let (ax, ay) = (read_f32(a) as f64, MVec2::at(a).unk_4() as f64);
     let d_a = crate::platform::fsubs(
         crate::platform::fadds(
             crate::platform::fmuls(ax, ax) as f64,
@@ -367,19 +367,22 @@ pub unsafe fn fn_800c1e10(radius: f64, a: usize, b: usize) -> u32 {
 /// medium - the arithmetic and stores are literal; the bearing and state
 /// roles are inferred from the call shape.
 pub unsafe fn fn_800c2700(obj: usize, center: usize, a: usize, b: usize) -> u32 {
+    let m_vec2 = MVec2::at(center);
+    let m_vec2_view = MVec2::at(b);
+    let m_vec2_view = MVec2::at(a);
     let line_mng = DLineMng::at(obj);
     let off = read_f32(W38_F_6800);
-    let rel_y = read_f32(center + 4) - off;
+    let rel_y = m_vec2.unk_4() - off;
     let rel_x = read_f32(center) + off;
-    write_f32(b + 4, read_f32(b + 4) - rel_y);
+    m_vec2_view.set_unk_4(m_vec2_view.unk_4() - rel_y);
     write_f32(b, read_f32(b) - rel_x);
     write_f32(a, read_f32(a) - rel_x);
-    write_f32(a + 4, read_f32(a + 4) - rel_y);
+    m_vec2_view.set_unk_4(m_vec2_view.unk_4() - rel_y);
     let result = fn_800c1e10(read_f32(W38_F_67F0) as f64, a, b);
     if result != 0 {
-        let angle = call2_f64_i32(W38_ANGLE_CONV, read_f32(b + 4) as f64, read_f32(b) as f64) as u16;
+        let angle = call2_f64_i32(W38_ANGLE_CONV, m_vec2_view.unk_4() as f64, read_f32(b) as f64) as u16;
         let cx = read_f32(center);
-        let cy = read_f32(center + 4);
+        let cy = m_vec2.unk_4();
         line_mng.set_unk_64(angle);
         line_mng.set_unk_50(cx);
         line_mng.set_unk_54(cy);
@@ -426,17 +429,20 @@ pub unsafe fn fn_800c2700(obj: usize, center: usize, a: usize, b: usize) -> u32 
 /// medium - the arithmetic, clamp and stores are literal; the angle bias
 /// roles are inferred.
 pub unsafe fn fn_800c27f0(obj: usize, center: usize, a: usize, b: usize) -> u32 {
+    let m_vec2 = MVec2::at(center);
+    let m_vec2_view = MVec2::at(b);
+    let m_vec2_view = MVec2::at(a);
     let line_mng = DLineMng::at(obj);
     let off = read_f32(W38_F_6818);
-    let rel_y = read_f32(center + 4) - off;
+    let rel_y = m_vec2.unk_4() - off;
     let rel_x = read_f32(center) + off;
-    write_f32(b + 4, read_f32(b + 4) - rel_y);
+    m_vec2_view.set_unk_4(m_vec2_view.unk_4() - rel_y);
     write_f32(b, read_f32(b) - rel_x);
     write_f32(a, read_f32(a) - rel_x);
-    write_f32(a + 4, read_f32(a + 4) - rel_y);
+    m_vec2_view.set_unk_4(m_vec2_view.unk_4() - rel_y);
     let mut result = fn_800c1e10(read_f32(W38_F_67EC) as f64, a, b);
     if result != 0 {
-        let angle = call2_f64_i32(W38_ANGLE_CONV, read_f32(b + 4) as f64, read_f32(b) as f64) as i16;
+        let angle = call2_f64_i32(W38_ANGLE_CONV, m_vec2_view.unk_4() as f64, read_f32(b) as f64) as i16;
         let mut value = (angle as u16).wrapping_add(0xc100);
         if value < 0x4200 {
             if value < 0x100 {
@@ -445,7 +451,7 @@ pub unsafe fn fn_800c27f0(obj: usize, center: usize, a: usize, b: usize) -> u32 
                 value = 0x40ff;
             }
             let cx = read_f32(center);
-            let cy = read_f32(center + 4);
+            let cy = m_vec2.unk_4();
             line_mng.set_unk_64(value.wrapping_add(0x3f00));
             line_mng.set_unk_50(cx);
             line_mng.set_unk_54(cy);
@@ -493,16 +499,19 @@ pub unsafe fn fn_800c27f0(obj: usize, center: usize, a: usize, b: usize) -> u32 
 /// # Confidence
 /// medium - same reasoning as [`fn_800c27f0`].
 pub unsafe fn fn_800c2930(obj: usize, center: usize, a: usize, b: usize) -> u32 {
+    let m_vec2 = MVec2::at(center);
+    let m_vec2_view = MVec2::at(b);
+    let m_vec2_view = MVec2::at(a);
     let line_mng = DLineMng::at(obj);
     let cx = read_f32(center);
-    let rel_y = read_f32(center + 4) - read_f32(W38_F_6818);
+    let rel_y = m_vec2.unk_4() - read_f32(W38_F_6818);
     write_f32(b, read_f32(b) - cx);
-    write_f32(b + 4, read_f32(b + 4) - rel_y);
+    m_vec2_view.set_unk_4(m_vec2_view.unk_4() - rel_y);
     write_f32(a, read_f32(a) - cx);
-    write_f32(a + 4, read_f32(a + 4) - rel_y);
+    m_vec2_view.set_unk_4(m_vec2_view.unk_4() - rel_y);
     let mut result = fn_800c1e10(read_f32(W38_F_67EC) as f64, a, b);
     if result != 0 {
-        let angle = call2_f64_i32(W38_ANGLE_CONV, read_f32(b + 4) as f64, read_f32(b) as f64) as i16;
+        let angle = call2_f64_i32(W38_ANGLE_CONV, m_vec2_view.unk_4() as f64, read_f32(b) as f64) as i16;
         let mut value = (angle as u16).wrapping_add(0x100);
         if value < 0x4200 {
             if value < 0x100 {
@@ -512,7 +521,7 @@ pub unsafe fn fn_800c2930(obj: usize, center: usize, a: usize, b: usize) -> u32 
             }
             line_mng.set_unk_64(value.wrapping_sub(0x100));
             line_mng.set_unk_50(cx);
-            line_mng.set_unk_54(read_f32(center + 4));
+            line_mng.set_unk_54(m_vec2.unk_4());
             fn_800c1780(obj);
             w38_transition(obj, 0x8035_9290);
         } else {
@@ -556,16 +565,18 @@ pub unsafe fn fn_800c2930(obj: usize, center: usize, a: usize, b: usize) -> u32 
 /// # Confidence
 /// medium - same reasoning as [`fn_800c27f0`].
 pub unsafe fn fn_800c2a60(obj: usize, center: usize, a: usize, b: usize) -> u32 {
+    let m_vec2 = MVec2::at(b);
+    let m_vec2_view = MVec2::at(a);
     let line_mng = DLineMng::at(obj);
-    let cy = read_f32(center + 4);
+    let cy = MVec2::at(center).unk_4();
     let rel_x = read_f32(center) + read_f32(W38_F_6818);
     write_f32(b, read_f32(b) - rel_x);
-    write_f32(b + 4, read_f32(b + 4) - cy);
+    m_vec2.set_unk_4(m_vec2.unk_4() - cy);
     write_f32(a, read_f32(a) - rel_x);
-    write_f32(a + 4, read_f32(a + 4) - cy);
+    m_vec2_view.set_unk_4(m_vec2_view.unk_4() - cy);
     let mut result = fn_800c1e10(read_f32(W38_F_67EC) as f64, a, b);
     if result != 0 {
-        let angle = call2_f64_i32(W38_ANGLE_CONV, read_f32(b + 4) as f64, read_f32(b) as f64) as i16;
+        let angle = call2_f64_i32(W38_ANGLE_CONV, m_vec2.unk_4() as f64, read_f32(b) as f64) as i16;
         let mut value = (angle as u16).wrapping_add(0x8100);
         if value < 0x4200 {
             if value < 0x100 {
@@ -618,16 +629,18 @@ pub unsafe fn fn_800c2a60(obj: usize, center: usize, a: usize, b: usize) -> u32 
 /// # Confidence
 /// medium - same reasoning as [`fn_800c27f0`].
 pub unsafe fn fn_800c2b90(obj: usize, center: usize, a: usize, b: usize) -> u32 {
+    let m_vec2 = MVec2::at(b);
+    let m_vec2_view = MVec2::at(a);
     let line_mng = DLineMng::at(obj);
     let cx = read_f32(center);
-    let cy = read_f32(center + 4);
+    let cy = MVec2::at(center).unk_4();
     write_f32(b, read_f32(b) - cx);
-    write_f32(b + 4, read_f32(b + 4) - cy);
+    m_vec2.set_unk_4(m_vec2.unk_4() - cy);
     write_f32(a, read_f32(a) - cx);
-    write_f32(a + 4, read_f32(a + 4) - cy);
+    m_vec2_view.set_unk_4(m_vec2_view.unk_4() - cy);
     let mut result = fn_800c1e10(read_f32(W38_F_67EC) as f64, a, b);
     if result != 0 {
-        let angle = call2_f64_i32(W38_ANGLE_CONV, read_f32(b + 4) as f64, read_f32(b) as f64) as i16;
+        let angle = call2_f64_i32(W38_ANGLE_CONV, m_vec2.unk_4() as f64, read_f32(b) as f64) as i16;
         let mut value = (angle as u16).wrapping_add(0x4100);
         if value < 0x4200 {
             if value < 0x100 {
@@ -681,16 +694,19 @@ pub unsafe fn fn_800c2b90(obj: usize, center: usize, a: usize, b: usize) -> u32 
 /// # Confidence
 /// medium - same reasoning as [`fn_800c27f0`].
 pub unsafe fn fn_800c2cb0(obj: usize, center: usize, a: usize, b: usize) -> u32 {
+    let m_vec2 = MVec2::at(center);
+    let m_vec2_view = MVec2::at(b);
+    let m_vec2_view = MVec2::at(a);
     let line_mng = DLineMng::at(obj);
     let cx = read_f32(center);
-    let rel_y = read_f32(center + 4) - read_f32(W38_F_67E8);
+    let rel_y = m_vec2.unk_4() - read_f32(W38_F_67E8);
     write_f32(b, read_f32(b) - cx);
-    write_f32(b + 4, read_f32(b + 4) - rel_y);
+    m_vec2_view.set_unk_4(m_vec2_view.unk_4() - rel_y);
     write_f32(a, read_f32(a) - cx);
-    write_f32(a + 4, read_f32(a + 4) - rel_y);
+    m_vec2_view.set_unk_4(m_vec2_view.unk_4() - rel_y);
     let mut result = fn_800c1e10(read_f32(W38_F_67E4) as f64, a, b);
     if result != 0 {
-        let angle = call2_f64_i32(W38_ANGLE_CONV, read_f32(b + 4) as f64, read_f32(b) as f64) as i16;
+        let angle = call2_f64_i32(W38_ANGLE_CONV, m_vec2_view.unk_4() as f64, read_f32(b) as f64) as i16;
         let mut value = (angle as u16).wrapping_add(0x100);
         if value < 0x4200 {
             if value < 0x100 {
@@ -700,7 +716,7 @@ pub unsafe fn fn_800c2cb0(obj: usize, center: usize, a: usize, b: usize) -> u32 
             }
             line_mng.set_unk_64(value.wrapping_sub(0x100));
             line_mng.set_unk_50(cx);
-            line_mng.set_unk_54(read_f32(center + 4));
+            line_mng.set_unk_54(m_vec2.unk_4());
             fn_800c1780(obj);
             w38_transition(obj, 0x8035_9350);
         } else {
@@ -745,17 +761,20 @@ pub unsafe fn fn_800c2cb0(obj: usize, center: usize, a: usize, b: usize) -> u32 
 /// # Confidence
 /// medium - same reasoning as [`fn_800c27f0`].
 pub unsafe fn fn_800c2de0(obj: usize, center: usize, a: usize, b: usize) -> u32 {
+    let m_vec2 = MVec2::at(center);
+    let m_vec2_view = MVec2::at(b);
+    let m_vec2_view = MVec2::at(a);
     let line_mng = DLineMng::at(obj);
     let off = read_f32(W38_F_67E8);
-    let rel_y = read_f32(center + 4) - off;
+    let rel_y = m_vec2.unk_4() - off;
     let rel_x = read_f32(center) + off;
-    write_f32(b + 4, read_f32(b + 4) - rel_y);
+    m_vec2_view.set_unk_4(m_vec2_view.unk_4() - rel_y);
     write_f32(b, read_f32(b) - rel_x);
     write_f32(a, read_f32(a) - rel_x);
-    write_f32(a + 4, read_f32(a + 4) - rel_y);
+    m_vec2_view.set_unk_4(m_vec2_view.unk_4() - rel_y);
     let mut result = fn_800c1e10(read_f32(W38_F_67E4) as f64, a, b);
     if result != 0 {
-        let angle = call2_f64_i32(W38_ANGLE_CONV, read_f32(b + 4) as f64, read_f32(b) as f64) as i16;
+        let angle = call2_f64_i32(W38_ANGLE_CONV, m_vec2_view.unk_4() as f64, read_f32(b) as f64) as i16;
         let mut value = (angle as u16).wrapping_add(0xc100);
         if value < 0x4200 {
             if value < 0x100 {
@@ -765,7 +784,7 @@ pub unsafe fn fn_800c2de0(obj: usize, center: usize, a: usize, b: usize) -> u32 
             }
             line_mng.set_unk_64(value.wrapping_add(0x3f00));
             line_mng.set_unk_50(read_f32(center));
-            line_mng.set_unk_54(read_f32(center + 4));
+            line_mng.set_unk_54(m_vec2.unk_4());
             fn_800c1780(obj);
             w38_transition(obj, 0x8035_9390);
         } else {
@@ -809,16 +828,18 @@ pub unsafe fn fn_800c2de0(obj: usize, center: usize, a: usize, b: usize) -> u32 
 /// # Confidence
 /// medium - same reasoning as [`fn_800c27f0`].
 pub unsafe fn fn_800c2f20(obj: usize, center: usize, a: usize, b: usize) -> u32 {
+    let m_vec2 = MVec2::at(b);
+    let m_vec2_view = MVec2::at(a);
     let line_mng = DLineMng::at(obj);
-    let cy = read_f32(center + 4);
+    let cy = MVec2::at(center).unk_4();
     let rel_x = read_f32(center) + read_f32(W38_F_67E8);
     write_f32(b, read_f32(b) - rel_x);
-    write_f32(b + 4, read_f32(b + 4) - cy);
+    m_vec2.set_unk_4(m_vec2.unk_4() - cy);
     write_f32(a, read_f32(a) - rel_x);
-    write_f32(a + 4, read_f32(a + 4) - cy);
+    m_vec2_view.set_unk_4(m_vec2_view.unk_4() - cy);
     let mut result = fn_800c1e10(read_f32(W38_F_67E4) as f64, a, b);
     if result != 0 {
-        let angle = call2_f64_i32(W38_ANGLE_CONV, read_f32(b + 4) as f64, read_f32(b) as f64) as i16;
+        let angle = call2_f64_i32(W38_ANGLE_CONV, m_vec2.unk_4() as f64, read_f32(b) as f64) as i16;
         let mut value = (angle as u16).wrapping_add(0x8100);
         if value < 0x4200 {
             if value < 0x100 {
@@ -871,16 +892,18 @@ pub unsafe fn fn_800c2f20(obj: usize, center: usize, a: usize, b: usize) -> u32 
 /// # Confidence
 /// medium - same reasoning as [`fn_800c27f0`].
 pub unsafe fn fn_800c3050(obj: usize, center: usize, a: usize, b: usize) -> u32 {
+    let m_vec2 = MVec2::at(b);
+    let m_vec2_view = MVec2::at(a);
     let line_mng = DLineMng::at(obj);
     let cx = read_f32(center);
-    let cy = read_f32(center + 4);
+    let cy = MVec2::at(center).unk_4();
     write_f32(b, read_f32(b) - cx);
-    write_f32(b + 4, read_f32(b + 4) - cy);
+    m_vec2.set_unk_4(m_vec2.unk_4() - cy);
     write_f32(a, read_f32(a) - cx);
-    write_f32(a + 4, read_f32(a + 4) - cy);
+    m_vec2_view.set_unk_4(m_vec2_view.unk_4() - cy);
     let mut result = fn_800c1e10(read_f32(W38_F_67E4) as f64, a, b);
     if result != 0 {
-        let angle = call2_f64_i32(W38_ANGLE_CONV, read_f32(b + 4) as f64, read_f32(b) as f64) as i16;
+        let angle = call2_f64_i32(W38_ANGLE_CONV, m_vec2.unk_4() as f64, read_f32(b) as f64) as i16;
         let mut value = (angle as u16).wrapping_add(0x4100);
         if value < 0x4200 {
             if value < 0x100 {
@@ -1038,12 +1061,13 @@ pub unsafe fn fn_800c3c30(obj: usize, base: i16, flag: u32) {
 /// medium - the switch, stores and transitions are literal; the object and
 /// state meanings are inferred from the dispatcher call sites.
 pub unsafe fn fn_800c3ca0(obj: usize, prev_id: u32, point: usize, flag: u32) -> u32 {
+    let m_vec2 = MVec2::at(point);
     let line_mng = DLineMng::at(obj);
-    let kind = crate::platform::in_frame(0x800C_17A0, || fn_800c17a0(read_f32(point) as f64, read_f32(point + 4) as f64));
+    let kind = crate::platform::in_frame(0x800C_17A0, || fn_800c17a0(read_f32(point) as f64, m_vec2.unk_4() as f64));
     let result = match kind {
         1 => {
             line_mng.set_unk_50(read_f32(point));
-            line_mng.set_unk_54(read_f32(point + 4));
+            line_mng.set_unk_54(m_vec2.unk_4());
             if prev_id != 1 {
                 if flag != 0 {
                     fn_800c1780(obj);
@@ -1054,7 +1078,7 @@ pub unsafe fn fn_800c3ca0(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
         }
         4 => {
             line_mng.set_unk_50(read_f32(point));
-            line_mng.set_unk_54(read_f32(point + 4));
+            line_mng.set_unk_54(m_vec2.unk_4());
             if flag != 0 {
                 fn_800c1780(obj);
             }
@@ -1063,7 +1087,7 @@ pub unsafe fn fn_800c3ca0(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
         }
         5 => {
             line_mng.set_unk_50(read_f32(point));
-            line_mng.set_unk_54(read_f32(point + 4));
+            line_mng.set_unk_54(m_vec2.unk_4());
             if prev_id != 5 {
                 if flag != 0 {
                     fn_800c1780(obj);
@@ -1074,7 +1098,7 @@ pub unsafe fn fn_800c3ca0(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
         }
         9 => {
             line_mng.set_unk_50(read_f32(point));
-            line_mng.set_unk_54(read_f32(point + 4));
+            line_mng.set_unk_54(m_vec2.unk_4());
             if flag != 0 {
                 fn_800c1780(obj);
             }
@@ -1083,7 +1107,7 @@ pub unsafe fn fn_800c3ca0(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
         }
         0xD => {
             line_mng.set_unk_50(read_f32(point));
-            line_mng.set_unk_54(read_f32(point + 4));
+            line_mng.set_unk_54(m_vec2.unk_4());
             if flag != 0 {
                 fn_800c1780(obj);
             }
@@ -1092,7 +1116,7 @@ pub unsafe fn fn_800c3ca0(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
         }
         0x12 => {
             line_mng.set_unk_50(read_f32(point));
-            line_mng.set_unk_54(read_f32(point + 4));
+            line_mng.set_unk_54(m_vec2.unk_4());
             if fn_800c1700(prev_id) == 0 && fn_800c1740(prev_id) == 0 {
                 line_mng.set_unk_64(0x7fff);
             } else {
@@ -1106,7 +1130,7 @@ pub unsafe fn fn_800c3ca0(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
         }
         0x13 => {
             line_mng.set_unk_50(read_f32(point));
-            line_mng.set_unk_54(read_f32(point + 4));
+            line_mng.set_unk_54(m_vec2.unk_4());
             if fn_800c1700(prev_id) == 0 && fn_800c1740(prev_id) == 0 {
                 line_mng.set_unk_64(0xc000);
             } else {
@@ -1119,7 +1143,7 @@ pub unsafe fn fn_800c3ca0(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
             1
         }
         0x19 => {
-            let y = read_f32(point + 4) + read_f32(W38_F_6818);
+            let y = m_vec2.unk_4() + read_f32(W38_F_6818);
             line_mng.set_unk_50(read_f32(point));
             line_mng.set_unk_54(y);
             if fn_800c1740(prev_id) == 0 {
@@ -1134,7 +1158,7 @@ pub unsafe fn fn_800c3ca0(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
             1
         }
         0x1F => {
-            let y = read_f32(point + 4) + read_f32(W38_F_6818);
+            let y = m_vec2.unk_4() + read_f32(W38_F_6818);
             line_mng.set_unk_50(read_f32(point));
             line_mng.set_unk_54(y);
             if fn_800c1740(prev_id) == 0 {
@@ -1191,12 +1215,13 @@ pub unsafe fn fn_800c3ca0(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
 /// # Confidence
 /// medium - same reasoning as [`fn_800c3ca0`].
 pub unsafe fn fn_800c4060(obj: usize, prev_id: u32, point: usize, flag: u32) -> u32 {
+    let m_vec2 = MVec2::at(point);
     let line_mng = DLineMng::at(obj);
-    let kind = crate::platform::in_frame(0x800C_17A0, || fn_800c17a0(read_f32(point) as f64, read_f32(point + 4) as f64));
+    let kind = crate::platform::in_frame(0x800C_17A0, || fn_800c17a0(read_f32(point) as f64, m_vec2.unk_4() as f64));
     let result = match kind {
         2 => {
             line_mng.set_unk_50(read_f32(point));
-            line_mng.set_unk_54(read_f32(point + 4));
+            line_mng.set_unk_54(m_vec2.unk_4());
             if prev_id != 2 {
                 if flag != 0 {
                     fn_800c1780(obj);
@@ -1207,7 +1232,7 @@ pub unsafe fn fn_800c4060(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
         }
         0xB => {
             line_mng.set_unk_50(read_f32(point));
-            line_mng.set_unk_54(read_f32(point + 4));
+            line_mng.set_unk_54(m_vec2.unk_4());
             if flag != 0 {
                 fn_800c1780(obj);
             }
@@ -1216,7 +1241,7 @@ pub unsafe fn fn_800c4060(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
         }
         0xF => {
             line_mng.set_unk_50(read_f32(point));
-            line_mng.set_unk_54(read_f32(point + 4));
+            line_mng.set_unk_54(m_vec2.unk_4());
             if flag != 0 {
                 fn_800c1780(obj);
             }
@@ -1225,7 +1250,7 @@ pub unsafe fn fn_800c4060(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
         }
         0x11 => {
             line_mng.set_unk_50(read_f32(point));
-            line_mng.set_unk_54(read_f32(point + 4));
+            line_mng.set_unk_54(m_vec2.unk_4());
             if fn_800c1700(prev_id) == 0 && fn_800c1740(prev_id) == 0 {
                 line_mng.set_unk_64(0x3fff);
             } else {
@@ -1239,7 +1264,7 @@ pub unsafe fn fn_800c4060(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
         }
         0x14 => {
             line_mng.set_unk_50(read_f32(point));
-            line_mng.set_unk_54(read_f32(point + 4));
+            line_mng.set_unk_54(m_vec2.unk_4());
             if fn_800c1700(prev_id) == 0 && fn_800c1740(prev_id) == 0 {
                 line_mng.set_unk_64(0x8000);
             } else {
@@ -1253,7 +1278,7 @@ pub unsafe fn fn_800c4060(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
         }
         0x17 => {
             line_mng.set_unk_50(read_f32(point));
-            line_mng.set_unk_54(read_f32(point + 4));
+            line_mng.set_unk_54(m_vec2.unk_4());
             if fn_800c1740(prev_id) == 0 {
                 line_mng.set_unk_64(0x3fff);
             } else {
@@ -1267,7 +1292,7 @@ pub unsafe fn fn_800c4060(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
         }
         0x1B => {
             line_mng.set_unk_50(read_f32(point));
-            line_mng.set_unk_54(read_f32(point + 4));
+            line_mng.set_unk_54(m_vec2.unk_4());
             if fn_800c1740(prev_id) == 0 {
                 line_mng.set_unk_64(0x8000);
             } else {
@@ -1323,13 +1348,14 @@ pub unsafe fn fn_800c4060(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
 /// # Confidence
 /// medium - same reasoning as [`fn_800c3ca0`].
 pub unsafe fn fn_800c43a0(obj: usize, prev_id: u32, point: usize, flag: u32) -> u32 {
+    let m_vec2 = MVec2::at(point);
     let line_mng = DLineMng::at(obj);
     let blend = flag.leading_zeros() >> 5;
-    let kind = crate::platform::in_frame(0x800C_17A0, || fn_800c17a0(read_f32(point) as f64, read_f32(point + 4) as f64));
+    let kind = crate::platform::in_frame(0x800C_17A0, || fn_800c17a0(read_f32(point) as f64, m_vec2.unk_4() as f64));
     let result = match kind {
         2 => {
             line_mng.set_unk_50(read_f32(point));
-            line_mng.set_unk_54(read_f32(point + 4));
+            line_mng.set_unk_54(m_vec2.unk_4());
             if prev_id != 2 {
                 if flag != 0 {
                     fn_800c1780(obj);
@@ -1340,7 +1366,7 @@ pub unsafe fn fn_800c43a0(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
         }
         5 => {
             line_mng.set_unk_50(read_f32(point));
-            line_mng.set_unk_54(read_f32(point + 4));
+            line_mng.set_unk_54(m_vec2.unk_4());
             if prev_id != 5 {
                 if flag != 0 {
                     fn_800c1780(obj);
@@ -1351,7 +1377,7 @@ pub unsafe fn fn_800c43a0(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
         }
         6 => {
             line_mng.set_unk_50(read_f32(point));
-            line_mng.set_unk_54(read_f32(point + 4));
+            line_mng.set_unk_54(m_vec2.unk_4());
             if prev_id != 6 {
                 if flag == 0 {
                     fn_800c1780(obj);
@@ -1362,7 +1388,7 @@ pub unsafe fn fn_800c43a0(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
         }
         0xA => {
             line_mng.set_unk_50(read_f32(point));
-            line_mng.set_unk_54(read_f32(point + 4));
+            line_mng.set_unk_54(m_vec2.unk_4());
             if flag != 0 {
                 fn_800c1780(obj);
             }
@@ -1371,7 +1397,7 @@ pub unsafe fn fn_800c43a0(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
         }
         0xE => {
             line_mng.set_unk_50(read_f32(point));
-            line_mng.set_unk_54(read_f32(point + 4));
+            line_mng.set_unk_54(m_vec2.unk_4());
             if flag != 0 {
                 fn_800c1780(obj);
             }
@@ -1380,7 +1406,7 @@ pub unsafe fn fn_800c43a0(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
         }
         0x11 => {
             line_mng.set_unk_50(read_f32(point));
-            line_mng.set_unk_54(read_f32(point + 4));
+            line_mng.set_unk_54(m_vec2.unk_4());
             if fn_800c1700(prev_id) == 0 && fn_800c1740(prev_id) == 0 {
                 line_mng.set_unk_64(0);
             } else {
@@ -1394,7 +1420,7 @@ pub unsafe fn fn_800c43a0(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
         }
         0x14 => {
             line_mng.set_unk_50(read_f32(point));
-            line_mng.set_unk_54(read_f32(point + 4));
+            line_mng.set_unk_54(m_vec2.unk_4());
             if fn_800c1700(prev_id) == 0 && fn_800c1740(prev_id) == 0 {
                 line_mng.set_unk_64(0xbfff);
             } else {
@@ -1409,7 +1435,7 @@ pub unsafe fn fn_800c43a0(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
         0x1A => {
             let off = read_f32(W38_F_6818);
             line_mng.set_unk_50(read_f32(point) - off);
-            line_mng.set_unk_54(read_f32(point + 4) + off);
+            line_mng.set_unk_54(m_vec2.unk_4() + off);
             if fn_800c1740(prev_id) == 0 {
                 line_mng.set_unk_64(0);
             } else {
@@ -1424,7 +1450,7 @@ pub unsafe fn fn_800c43a0(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
         0x1E => {
             let off = read_f32(W38_F_6818);
             line_mng.set_unk_50(read_f32(point) - off);
-            line_mng.set_unk_54(read_f32(point + 4) + off);
+            line_mng.set_unk_54(m_vec2.unk_4() + off);
             if fn_800c1740(prev_id) == 0 {
                 line_mng.set_unk_64(0xbfff);
             } else {
@@ -1479,13 +1505,14 @@ pub unsafe fn fn_800c43a0(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
 /// # Confidence
 /// medium - same reasoning as [`fn_800c3ca0`].
 pub unsafe fn fn_800c4780(obj: usize, prev_id: u32, point: usize, flag: u32) -> u32 {
+    let m_vec2 = MVec2::at(point);
     let line_mng = DLineMng::at(obj);
     let blend = flag.leading_zeros() >> 5;
-    let kind = crate::platform::in_frame(0x800C_17A0, || fn_800c17a0(read_f32(point) as f64, read_f32(point + 4) as f64));
+    let kind = crate::platform::in_frame(0x800C_17A0, || fn_800c17a0(read_f32(point) as f64, m_vec2.unk_4() as f64));
     let result = match kind {
         1 => {
             line_mng.set_unk_50(read_f32(point));
-            line_mng.set_unk_54(read_f32(point + 4));
+            line_mng.set_unk_54(m_vec2.unk_4());
             if prev_id != 1 {
                 if flag != 0 {
                     fn_800c1780(obj);
@@ -1496,7 +1523,7 @@ pub unsafe fn fn_800c4780(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
         }
         4 => {
             line_mng.set_unk_50(read_f32(point));
-            line_mng.set_unk_54(read_f32(point + 4));
+            line_mng.set_unk_54(m_vec2.unk_4());
             if flag != 0 {
                 fn_800c1780(obj);
             }
@@ -1505,7 +1532,7 @@ pub unsafe fn fn_800c4780(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
         }
         6 => {
             line_mng.set_unk_50(read_f32(point));
-            line_mng.set_unk_54(read_f32(point + 4));
+            line_mng.set_unk_54(m_vec2.unk_4());
             if prev_id != 6 {
                 if flag != 0 {
                     fn_800c1780(obj);
@@ -1516,7 +1543,7 @@ pub unsafe fn fn_800c4780(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
         }
         8 => {
             line_mng.set_unk_50(read_f32(point));
-            line_mng.set_unk_54(read_f32(point + 4));
+            line_mng.set_unk_54(m_vec2.unk_4());
             if flag != 0 {
                 fn_800c1780(obj);
             }
@@ -1525,7 +1552,7 @@ pub unsafe fn fn_800c4780(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
         }
         0xC => {
             line_mng.set_unk_50(read_f32(point));
-            line_mng.set_unk_54(read_f32(point + 4));
+            line_mng.set_unk_54(m_vec2.unk_4());
             if flag != 0 {
                 fn_800c1780(obj);
             }
@@ -1534,7 +1561,7 @@ pub unsafe fn fn_800c4780(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
         }
         0x12 => {
             line_mng.set_unk_50(read_f32(point));
-            line_mng.set_unk_54(read_f32(point + 4));
+            line_mng.set_unk_54(m_vec2.unk_4());
             if fn_800c1700(prev_id) == 0 && fn_800c1740(prev_id) == 0 {
                 line_mng.set_unk_64(0x4000);
             } else {
@@ -1548,7 +1575,7 @@ pub unsafe fn fn_800c4780(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
         }
         0x13 => {
             line_mng.set_unk_50(read_f32(point));
-            line_mng.set_unk_54(read_f32(point + 4));
+            line_mng.set_unk_54(m_vec2.unk_4());
             if fn_800c1700(prev_id) == 0 && fn_800c1740(prev_id) == 0 {
                 line_mng.set_unk_64(0xffff);
             } else {
@@ -1562,7 +1589,7 @@ pub unsafe fn fn_800c4780(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
         }
         0x16 => {
             let x = read_f32(point) - read_f32(W38_F_6818);
-            line_mng.set_unk_54(read_f32(point + 4));
+            line_mng.set_unk_54(m_vec2.unk_4());
             line_mng.set_unk_50(x);
             if fn_800c1740(prev_id) == 0 {
                 line_mng.set_unk_64(0x4000);
@@ -1577,7 +1604,7 @@ pub unsafe fn fn_800c4780(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
         }
         0x1C => {
             let x = read_f32(point) - read_f32(W38_F_6818);
-            line_mng.set_unk_54(read_f32(point + 4));
+            line_mng.set_unk_54(m_vec2.unk_4());
             line_mng.set_unk_50(x);
             if fn_800c1740(prev_id) == 0 {
                 line_mng.set_unk_64(0xffff);
@@ -1637,12 +1664,13 @@ pub unsafe fn fn_800c4780(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
 /// high - the lookup, the three offset updates and the retry chain are
 /// literal.
 pub unsafe fn fn_800c4b50(obj: usize, point: usize, flag: u32) {
-    let kind = crate::platform::in_frame(0x800C_17A0, || fn_800c17a0(read_f32(point) as f64, read_f32(point + 4) as f64));
+    let m_vec2 = MVec2::at(point);
+    let kind = crate::platform::in_frame(0x800C_17A0, || fn_800c17a0(read_f32(point) as f64, m_vec2.unk_4() as f64));
     let off = read_f32(W38_F_6818);
-    let mut local = crate::platform::GuestLocal::new( [read_f32(point) + off, read_f32(point + 4)]);
+    let mut local = crate::platform::GuestLocal::new( [read_f32(point) + off, m_vec2.unk_4()]);
     let mut result = crate::platform::in_frame(0x800C_4060, || fn_800c4060(obj, kind, local.as_ptr() as usize, flag));
     if result == 0 {
-        local[1] = read_f32(point + 4) + off;
+        local[1] = m_vec2.unk_4() + off;
         result = crate::platform::in_frame(0x800C_3CA0, || fn_800c3ca0(obj, kind, local.as_ptr() as usize, flag));
         if result == 0 {
             local[0] = read_f32(point);
@@ -1691,12 +1719,13 @@ pub unsafe fn fn_800c4b50(obj: usize, point: usize, flag: u32) {
 /// # Confidence
 /// high - the retry chain is literal.
 pub unsafe fn fn_800c4c50(obj: usize, point: usize, flag: u32) {
-    let kind = crate::platform::in_frame(0x800C_17A0, || fn_800c17a0(read_f32(point) as f64, read_f32(point + 4) as f64));
+    let m_vec2 = MVec2::at(point);
+    let kind = crate::platform::in_frame(0x800C_17A0, || fn_800c17a0(read_f32(point) as f64, m_vec2.unk_4() as f64));
     let off = read_f32(W38_F_6818);
-    let mut local = crate::platform::GuestLocal::new( [read_f32(point) - off, read_f32(point + 4)]);
+    let mut local = crate::platform::GuestLocal::new( [read_f32(point) - off, m_vec2.unk_4()]);
     let mut result = crate::platform::in_frame(0x800C_43A0, || fn_800c43a0(obj, kind, local.as_ptr() as usize, flag));
     if result == 0 {
-        local[1] = read_f32(point + 4) - off;
+        local[1] = m_vec2.unk_4() - off;
         result = crate::platform::in_frame(0x800C_4780, || fn_800c4780(obj, kind, local.as_ptr() as usize, flag));
         if result == 0 {
             local[0] = read_f32(point);
@@ -1745,12 +1774,13 @@ pub unsafe fn fn_800c4c50(obj: usize, point: usize, flag: u32) {
 /// # Confidence
 /// high - the retry chain is literal.
 pub unsafe fn fn_800c4d50(obj: usize, point: usize, flag: u32) {
-    let kind = crate::platform::in_frame(0x800C_17A0, || fn_800c17a0(read_f32(point) as f64, read_f32(point + 4) as f64));
+    let m_vec2 = MVec2::at(point);
+    let kind = crate::platform::in_frame(0x800C_17A0, || fn_800c17a0(read_f32(point) as f64, m_vec2.unk_4() as f64));
     let off = read_f32(W38_F_6818);
-    let mut local = crate::platform::GuestLocal::new( [read_f32(point) + off, read_f32(point + 4)]);
+    let mut local = crate::platform::GuestLocal::new( [read_f32(point) + off, m_vec2.unk_4()]);
     let mut result = crate::platform::in_frame(0x800C_3CA0, || fn_800c3ca0(obj, kind, local.as_ptr() as usize, flag));
     if result == 0 {
-        local[1] = read_f32(point + 4) - off;
+        local[1] = m_vec2.unk_4() - off;
         result = crate::platform::in_frame(0x800C_4060, || fn_800c4060(obj, kind, local.as_ptr() as usize, flag));
         if result == 0 {
             local[0] = read_f32(point);
@@ -1799,12 +1829,13 @@ pub unsafe fn fn_800c4d50(obj: usize, point: usize, flag: u32) {
 /// # Confidence
 /// high - the retry chain is literal.
 pub unsafe fn fn_800c4e50(obj: usize, point: usize, flag: u32) {
-    let kind = crate::platform::in_frame(0x800C_17A0, || fn_800c17a0(read_f32(point) as f64, read_f32(point + 4) as f64));
+    let m_vec2 = MVec2::at(point);
+    let kind = crate::platform::in_frame(0x800C_17A0, || fn_800c17a0(read_f32(point) as f64, m_vec2.unk_4() as f64));
     let off = read_f32(W38_F_6818);
-    let mut local = crate::platform::GuestLocal::new( [read_f32(point) - off, read_f32(point + 4)]);
+    let mut local = crate::platform::GuestLocal::new( [read_f32(point) - off, m_vec2.unk_4()]);
     let mut result = crate::platform::in_frame(0x800C_4780, || fn_800c4780(obj, kind, local.as_ptr() as usize, flag));
     if result == 0 {
-        local[1] = read_f32(point + 4) + off;
+        local[1] = m_vec2.unk_4() + off;
         result = crate::platform::in_frame(0x800C_43A0, || fn_800c43a0(obj, kind, local.as_ptr() as usize, flag));
         if result == 0 {
             local[0] = read_f32(point);
@@ -1946,8 +1977,7 @@ pub unsafe fn fn_800c5740(obj: usize) {
     fn_800c3ad0(obj);
     let half = read_f32(W38_F_6818);
     line_mng.set_unk_64(0xa000);
-    line_mng.set_unk_44(line_mng.unk_54() - (line_mng.unk_40() - line_mng.unk_50()),
-    );
+    line_mng.set_unk_44(line_mng.unk_54() - (line_mng.unk_40() - line_mng.unk_50()));
 }
 
 // ---------------------------------------------------------------------------
@@ -1990,8 +2020,7 @@ pub unsafe fn fn_800c57a0(obj: usize) {
     line_mng.set_unk_38(step);
     line_mng.set_unk_3c(-step);
     line_mng.set_unk_40(x);
-    line_mng.set_unk_44(line_mng.unk_54() - (x - line_mng.unk_50()),
-    );
+    line_mng.set_unk_44(line_mng.unk_54() - (x - line_mng.unk_50()));
     let half = read_f32(W38_F_6818);
     if w41_line_contact(obj) == 0 {
         let anchor_x = line_mng.unk_50();
@@ -2478,8 +2507,7 @@ pub unsafe fn fn_800c6190(obj: usize) {
     let slope = read_f64(W41_D_67C0);
     line_mng.set_unk_64(0xaccc);
     let run = line_mng.unk_40() - line_mng.unk_50();
-    line_mng.set_unk_44((line_mng.unk_54() as f64 - slope * run as f64) as f32,
-    );
+    line_mng.set_unk_44((line_mng.unk_54() as f64 - slope * run as f64) as f32);
 }
 
 // ---------------------------------------------------------------------------
@@ -2515,8 +2543,7 @@ pub unsafe fn fn_800c63a0(obj: usize) {
     let half = read_f32(W38_F_6800);
     let slope = read_f32(W41_F_6804);
     line_mng.set_unk_64(0xaccc);
-    line_mng.set_unk_44((line_mng.unk_54() - half) - slope * (line_mng.unk_40() - line_mng.unk_50()),
-    );
+    line_mng.set_unk_44((line_mng.unk_54() - half) - slope * (line_mng.unk_40() - line_mng.unk_50()));
 }
 
 // ---------------------------------------------------------------------------
@@ -2553,8 +2580,7 @@ pub unsafe fn fn_800c65b0(obj: usize) {
     let half = read_f32(W38_F_6818);
     line_mng.set_unk_64(0xeccc);
     let rise = line_mng.unk_54() - line_mng.unk_44();
-    line_mng.set_unk_40(((line_mng.unk_50() + half) as f64 - slope * rise as f64) as f32,
-    );
+    line_mng.set_unk_40(((line_mng.unk_50() + half) as f64 - slope * rise as f64) as f32);
 }
 
 // ---------------------------------------------------------------------------
@@ -2666,8 +2692,7 @@ pub unsafe fn fn_800c6c10(obj: usize) {
     let slope = read_f64(W41_D_67C0);
     line_mng.set_unk_64(0x9333);
     let rise = line_mng.unk_54() - line_mng.unk_44();
-    line_mng.set_unk_40((line_mng.unk_50() as f64 + slope * rise as f64) as f32,
-    );
+    line_mng.set_unk_40((line_mng.unk_50() as f64 + slope * rise as f64) as f32);
 }
 
 // ---------------------------------------------------------------------------
@@ -2713,8 +2738,7 @@ pub unsafe fn fn_800c5df0(obj: usize) {
     line_mng.set_unk_38(step);
     line_mng.set_unk_3c(slope * step);
     line_mng.set_unk_40(x);
-    line_mng.set_unk_44((line_mng.unk_54() - half) + slope * (x - line_mng.unk_50()),
-    );
+    line_mng.set_unk_44((line_mng.unk_54() - half) + slope * (x - line_mng.unk_50()));
     if w41_line_contact(obj) == 0 {
         let anchor_x = line_mng.unk_50();
         if anchor_x <= line_mng.unk_40() {
@@ -2789,8 +2813,7 @@ pub unsafe fn fn_800c6000(obj: usize) {
     line_mng.set_unk_38(step);
     line_mng.set_unk_3c(slope * step);
     line_mng.set_unk_40(x);
-    line_mng.set_unk_44((line_mng.unk_54() - half_y) + slope * (x - line_mng.unk_50()),
-    );
+    line_mng.set_unk_44((line_mng.unk_54() - half_y) + slope * (x - line_mng.unk_50()));
     if w41_line_contact(obj) == 0 {
         let anchor_x = line_mng.unk_50();
         if anchor_x <= line_mng.unk_40() {
@@ -2863,8 +2886,7 @@ pub unsafe fn fn_800c6200(obj: usize) {
     line_mng.set_unk_38(step);
     line_mng.set_unk_3c(-(slope * step));
     line_mng.set_unk_40(x);
-    line_mng.set_unk_44(line_mng.unk_54() - slope * (x - line_mng.unk_50()),
-    );
+    line_mng.set_unk_44(line_mng.unk_54() - slope * (x - line_mng.unk_50()));
     if w41_line_contact(obj) == 0 {
         let anchor_x = line_mng.unk_50();
         if anchor_x <= line_mng.unk_40() {
@@ -2941,8 +2963,7 @@ pub unsafe fn fn_800c6410(obj: usize) {
     line_mng.set_unk_38(step);
     line_mng.set_unk_3c(-(slope * step));
     line_mng.set_unk_40(x);
-    line_mng.set_unk_44((line_mng.unk_54() - half_y) - slope * (x - line_mng.unk_50()),
-    );
+    line_mng.set_unk_44((line_mng.unk_54() - half_y) - slope * (x - line_mng.unk_50()));
     if w41_line_contact(obj) == 0 {
         let anchor_x = line_mng.unk_50();
         if anchor_x <= line_mng.unk_40() {
@@ -3021,8 +3042,7 @@ pub unsafe fn fn_800c6630(obj: usize) {
     line_mng.set_unk_44(y);
     let anchor_x = line_mng.unk_50() + half;
     let rise = line_mng.unk_54() - y;
-    line_mng.set_unk_40((anchor_x as f64 - slope_d * rise as f64) as f32,
-    );
+    line_mng.set_unk_40((anchor_x as f64 - slope_d * rise as f64) as f32);
     if w41_line_contact(obj) == 0 {
         let limit = line_mng.unk_54();
         let y = line_mng.unk_44();
@@ -3247,8 +3267,7 @@ pub unsafe fn fn_800c6c80(obj: usize) {
     line_mng.set_unk_38(-(slope * step));
     line_mng.set_unk_44(y);
     let rise = line_mng.unk_54() - y;
-    line_mng.set_unk_40((line_mng.unk_50() as f64 + slope_d * rise as f64) as f32,
-    );
+    line_mng.set_unk_40((line_mng.unk_50() as f64 + slope_d * rise as f64) as f32);
     if w41_line_contact(obj) == 0 {
         let half = read_f32(W38_F_6818);
         let limit = line_mng.unk_54();
@@ -3416,7 +3435,7 @@ pub unsafe fn fn_800c8860(this: usize, free_count: i32) -> usize {
 /// high - two loads and two stores, nothing else.
 pub unsafe fn fn_800c12b0(out: usize, actor: usize) {
     write_u32(out, read_u32(actor + DLineMng::OFFSET_UNK_40));
-    write_u32(out + 4, read_u32(actor + DLineMng::OFFSET_UNK_44));
+    write_u32(out + MVec2::OFFSET_UNK_4, read_u32(actor + DLineMng::OFFSET_UNK_44));
 }
 
 // ---------------------------------------------------------------------------
@@ -4010,7 +4029,7 @@ pub unsafe fn fn_800c1810(this: usize) {
     let mut cursor = this;
     while cursor < this + DLineMng::OFFSET_UNK_18 {
         write_u32(cursor, zero);
-        write_u32(cursor + 4, zero);
+        DLineMng::at(cursor as usize).set_unk_4(zero);
         cursor += 8;
     }
     if read_u8(W85_G_SEED_FLAG) == 0 {
@@ -4029,7 +4048,7 @@ pub unsafe fn fn_800c1810(this: usize) {
     let mut source = W85_SEED_TABLE;
     while cursor < this + DLineMng::OFFSET_UNK_38 {
         write_u32(cursor, read_u32(source));
-        write_u32(cursor + 4, read_u32(source + 4));
+        DLineMng::at(cursor as usize).set_unk_4(read_u32(source + 4));
         cursor += 8;
         source += 8;
     }
@@ -4081,7 +4100,7 @@ pub unsafe fn fn_800c10f0(speed: f64, this: usize, point: usize, mode: u8, varia
     line_mng.set_unk_69(mode);
     fn_800c1810(this);
     let start_x = read_f32(point);
-    let start_y = read_f32(point + 4);
+    let start_y = MVec2::at(point).unk_4();
     let step = read_f32(W93_F_6848);
     let zero = read_u32(W71_F_6844);
     write_u32(this + DLineMng::OFFSET_UNK_38, zero);
@@ -4140,7 +4159,7 @@ pub unsafe fn fn_800c10f0(speed: f64, this: usize, point: usize, mode: u8, varia
 pub unsafe fn fn_800c2030(this: usize, point: usize, a: usize, b: usize) -> u32 {
     // observed: r7 = r1+8 = (x, y - f2), f1 = r2-0x6844, f2 = r2-0x6818.
     let slack = read_f32(W38_F_6818);
-    let probe = crate::platform::GuestLocal::at_frame(8, [read_f32(point), read_f32(point + 4) - slack]);
+    let probe = crate::platform::GuestLocal::at_frame(8, [read_f32(point), MVec2::at(point).unk_4() - slack]);
     let target = probe.as_ptr() as usize;
     crate::platform::in_frame(0x800C_1E90, || fn_800c1e90(this, point, a, b, target, read_f32(W38_F_6844), slack))
 }
@@ -4181,7 +4200,7 @@ pub unsafe fn fn_800c2030(this: usize, point: usize, a: usize, b: usize) -> u32 
 pub unsafe fn fn_800c2070(this: usize, point: usize, a: usize, b: usize) -> u32 {
     // observed: r7 = r1+8 = (x, y - f2), f1 = r2-0x680C, f2 = r2-0x6818.
     let slack = read_f32(W38_F_6818);
-    let probe = crate::platform::GuestLocal::at_frame(8, [read_f32(point), read_f32(point + 4) - slack]);
+    let probe = crate::platform::GuestLocal::at_frame(8, [read_f32(point), MVec2::at(point).unk_4() - slack]);
     let target = probe.as_ptr() as usize;
     let hit = crate::platform::in_frame(0x800C_1E90, || fn_800c1e90(this, point, a, b, target, read_f32(W98_F_680C), slack));
     if hit != 0 {
@@ -4296,7 +4315,7 @@ pub unsafe fn fn_800c2220(this: usize, point: usize, a: usize, b: usize) -> u32 
 pub unsafe fn fn_800c22e0(this: usize, point: usize, a: usize, b: usize) -> u32 {
     // observed: r7 = r1+8 = (x, y - f2), f1 = r2-0x6804, f2 = r2-0x6818.
     let slack = read_f32(W38_F_6818);
-    let probe = crate::platform::GuestLocal::at_frame(8, [read_f32(point), read_f32(point + 4) - slack]);
+    let probe = crate::platform::GuestLocal::at_frame(8, [read_f32(point), MVec2::at(point).unk_4() - slack]);
     let target = probe.as_ptr() as usize;
     let hit = crate::platform::in_frame(0x800C_1E90, || fn_800c1e90(this, point, a, b, target, read_f32(W98_F_6804), slack));
     if hit != 0 {
@@ -4339,7 +4358,7 @@ pub unsafe fn fn_800c24f0(this: usize, point: usize, a: usize, b: usize) -> u32 
     // observed: r7 = r1+8 = (x + f2, y - r2-0x6818), f1 = r2-0x67F8,
     // f2 = r2-0x6800.
     let slack = read_f32(W38_F_6800);
-    let probe = crate::platform::GuestLocal::at_frame(8, [read_f32(point) + slack, read_f32(point + 4) - read_f32(W38_F_6818)]);
+    let probe = crate::platform::GuestLocal::at_frame(8, [read_f32(point) + slack, MVec2::at(point).unk_4() - read_f32(W38_F_6818)]);
     let target = probe.as_ptr() as usize;
     let hit = crate::platform::in_frame(0x800C_1E90, || fn_800c1e90(this, point, a, b, target, read_f32(W98_F_67F8), slack));
     if hit != 0 {
@@ -4381,7 +4400,7 @@ pub unsafe fn fn_800c24f0(this: usize, point: usize, a: usize, b: usize) -> u32 
 pub unsafe fn fn_800c2610(this: usize, point: usize, a: usize, b: usize) -> u32 {
     // observed: r7 = r1+8 = (x + f2, y), f1 = r2-0x67F4, f2 = r2-0x6800.
     let slack = read_f32(W38_F_6800);
-    let probe = crate::platform::GuestLocal::at_frame(8, [read_f32(point) + slack, read_f32(point + 4)]);
+    let probe = crate::platform::GuestLocal::at_frame(8, [read_f32(point) + slack, MVec2::at(point).unk_4()]);
     let target = probe.as_ptr() as usize;
     let hit = crate::platform::in_frame(0x800C_1E90, || fn_800c1e90(this, point, a, b, target, read_f32(W98_F_67F4), slack));
     if hit != 0 {
@@ -4499,19 +4518,21 @@ pub unsafe fn fn_800c1c80(
     q: usize,
     out: usize,
 ) -> u32 {
+    let m_vec2 = MVec2::at(p);
+    let m_vec2_view = MVec2::at(q);
     let zero = read_f32(W38_F_6844);
     let rx = read_f32(reference);
-    let ry = read_f32(reference + 4);
+    let ry = MVec2::at(reference).unk_4();
 
     let px = read_f32(p) - rx;
-    let py = read_f32(p + 4) - ry;
+    let py = m_vec2.unk_4() - ry;
     write_f32(p, px);
-    write_f32(p + 4, py);
+    m_vec2.set_unk_4(py);
 
     let qx = read_f32(q) - rx;
-    let qy = read_f32(q + 4) - ry;
+    let qy = m_vec2_view.unk_4() - ry;
     write_f32(q, qx);
-    write_f32(q + 4, qy);
+    m_vec2_view.set_unk_4(qy);
 
     // observed: the crossing guard rejects vertical and same-side segments.
     if px == zero || qx == zero || ((zero <= px || zero <= qx) && (px < zero || qx < zero)) {
@@ -4526,9 +4547,9 @@ pub unsafe fn fn_800c1c80(
         if !non_vertical {
             // observed: vertical segment - q.x must be zero and q.y is the
             // candidate when it lies in `0..limit`.
-            let qy_value = read_f32(q + 4) as f64;
+            let qy_value = m_vec2_view.unk_4() as f64;
             if qx == zero && qy_value >= zero as f64 && qy_value < limit as f64 {
-                write_f32(out, read_f32(q + 4));
+                write_f32(out, m_vec2_view.unk_4());
                 return 1;
             }
         } else {
@@ -4537,7 +4558,7 @@ pub unsafe fn fn_800c1c80(
             let upper = (read_f32(W38_F_6810) + limit) as f32 as f64;
             if value >= lower
                 && value <= upper
-                && fn_800c1a40(read_f32(p + 4) as f64, read_f32(q + 4) as f64, value) != 0
+                && fn_800c1a40(m_vec2.unk_4() as f64, m_vec2_view.unk_4() as f64, value) != 0
             {
                 write_f32(out, value as f32);
                 return 1;
@@ -4600,14 +4621,15 @@ pub unsafe fn fn_800c1f20(
     b: usize,
     limit: f32,
 ) -> u32 {
+    let m_vec2 = MVec2::at(point);
     let line_mng = DLineMng::at(this);
     let half = read_f32(W38_F_6818);
     let query_x = read_f32(point) + half;
-    let query_y = read_f32(point + 4) - half;
+    let query_y = m_vec2.unk_4() - half;
 
     let mut query = crate::platform::GuestLocal::new( [query_x, query_y]);
-    let mut first = crate::platform::GuestLocal::new( [read_f32(a), read_f32(a + 4)]);
-    let mut second = crate::platform::GuestLocal::new( [read_f32(b), read_f32(b + 4)]);
+    let mut first = crate::platform::GuestLocal::new( [read_f32(a), MVec2::at(a).unk_4()]);
+    let mut second = crate::platform::GuestLocal::new( [read_f32(b), MVec2::at(b).unk_4()]);
     let mut contact = crate::platform::GuestLocal::new( [0f32; 1]);
 
     // observed 0x800C1F28: `f1` is the `r2-0x6818` half extent loaded at entry
@@ -4626,7 +4648,7 @@ pub unsafe fn fn_800c1f20(
         contact[0] += query[1];
         line_mng.set_unk_44(contact[0]);
         line_mng.set_unk_50(read_f32(point));
-        line_mng.set_unk_54(read_f32(point + 4));
+        line_mng.set_unk_54(m_vec2.unk_4());
 
         let zero = read_f32(W38_F_6844);
         if line_mng.unk_3c() < zero {
@@ -4793,7 +4815,7 @@ pub unsafe fn fn_800c2280(this: usize, point: usize, a: usize, b: usize, limit: 
 /// medium - both limits and the transition are literal.
 pub unsafe fn fn_800c2360(this: usize, point: usize, a: usize, b: usize) -> u32 {
     // observed: r7 = r1+8, the point with its y lowered by `W38_F_6800`.
-    let lowered = crate::platform::GuestLocal::at_frame(8, [read_f32(point), read_f32(point + 4) - read_f32(W38_F_6800)]);
+    let lowered = crate::platform::GuestLocal::at_frame(8, [read_f32(point), MVec2::at(point).unk_4() - read_f32(W38_F_6800)]);
     let hit = crate::platform::guest_fn!(0x800C_1E90usize, fn(f64, f64, u32, u32, u32, u32, u32) -> u32)(
         read_f32(W98_F_6804) as f64,
         read_f32(W38_F_6818) as f64,
@@ -4886,7 +4908,7 @@ pub unsafe fn fn_800c23f0(this: usize, point: usize, a: usize, b: usize) -> u32 
 /// medium - both limits and the transition are literal.
 pub unsafe fn fn_800c2460(this: usize, point: usize, a: usize, b: usize) -> u32 {
     // observed: r7 = r1+8, the point with its y lowered by `W38_F_6800`.
-    let lowered = crate::platform::GuestLocal::at_frame(8, [read_f32(point), read_f32(point + 4) - read_f32(W38_F_6800)]);
+    let lowered = crate::platform::GuestLocal::at_frame(8, [read_f32(point), MVec2::at(point).unk_4() - read_f32(W38_F_6800)]);
     let hit = crate::platform::guest_fn!(0x800C_1E90usize, fn(f64, f64, u32, u32, u32, u32, u32) -> u32)(
         read_f32(W102_F_67FC) as f64,
         read_f32(W38_F_6818) as f64,
@@ -4932,7 +4954,7 @@ pub unsafe fn fn_800c2460(this: usize, point: usize, a: usize, b: usize) -> u32 
 /// medium - both limits and the transition are literal.
 pub unsafe fn fn_800c2580(this: usize, point: usize, a: usize, b: usize) -> u32 {
     // observed: r7 = r1+8, the point with its y lowered by `W38_F_6818`.
-    let lowered = crate::platform::GuestLocal::at_frame(8, [read_f32(point), read_f32(point + 4) - read_f32(W38_F_6818)]);
+    let lowered = crate::platform::GuestLocal::at_frame(8, [read_f32(point), MVec2::at(point).unk_4() - read_f32(W38_F_6818)]);
     let hit = crate::platform::guest_fn!(0x800C_1E90usize, fn(f64, f64, u32, u32, u32, u32, u32) -> u32)(
         read_f32(W98_F_67F8) as f64,
         read_f32(W38_F_6800) as f64,
@@ -5043,7 +5065,7 @@ pub unsafe fn fn_800c18b0(this: usize) -> u32 {
         // grid step; 0x800C191C..0x800C1958 truncate to int32 with the signed
         // `xoris 0x8000` + `0x4330000080000000` bias and multiply back by the step.
         let xq = crate::platform::fadds(origin_x as f64, read_f32(cursor) as f64) as f32 / step;
-        let yq = crate::platform::fadds(origin_y as f64, read_f32(cursor + 4) as f64) as f32 / step;
+        let yq = crate::platform::fadds(origin_y as f64, read_f32(cursor + DLineMng::OFFSET_UNK_4) as f64) as f32 / step;
         let x = crate::platform::fmuls(step as f64, (xq as i32 as f32) as f64) as f64;
         let y = crate::platform::fmuls(step as f64, (yq as i32 as f32) as f64) as f64;
         if crate::platform::in_frame(0x800C_17A0, || fn_800c17a0(x, y)) == 0x22 {
@@ -5114,12 +5136,15 @@ pub unsafe fn fn_800c1a90(
     b: usize,
     out: usize,
 ) -> u32 {
-    let anchor_y = read_f32(anchor + 4);
+    let m_vec2 = MVec2::at(a);
+    let m_vec2_view = MVec2::at(b);
+    let m_vec2_view = MVec2::at(out);
+    let anchor_y = MVec2::at(anchor).unk_4();
     let anchor_x = read_f32(anchor);
     write_f32(a, read_f32(a) - anchor_x);
-    write_f32(a + 4, read_f32(a + 4) - anchor_y);
+    m_vec2.set_unk_4(m_vec2.unk_4() - anchor_y);
     write_f32(b, read_f32(b) - anchor_x);
-    write_f32(b + 4, read_f32(b + 4) - anchor_y);
+    m_vec2_view.set_unk_4(m_vec2_view.unk_4() - anchor_y);
 
     let mut slope = crate::platform::GuestLocal::new( [0f32; 1]);
     let mut intercept = crate::platform::GuestLocal::new( [0f32; 1]);
@@ -5134,9 +5159,9 @@ pub unsafe fn fn_800c1a90(
         let bx = read_f32(b);
         if read_f32(W38_F_6844) as f64 <= bx as f64 && (bx as f64) < span {
             write_f32(out, bx);
-            write_f32(out + 4, (limit * bx as f64) as f32);
-            let probe = read_f32(out + 4) as f64;
-            if fn_800c1a40(read_f32(a + 4) as f64, read_f32(b + 4) as f64, probe) != 0 {
+            m_vec2_view.set_unk_4((limit * bx as f64) as f32);
+            let probe = m_vec2_view.unk_4() as f64;
+            if fn_800c1a40(m_vec2.unk_4() as f64, m_vec2_view.unk_4() as f64, probe) != 0 {
                 w106_shift_point(out, anchor);
                 return 1;
             }
@@ -5150,11 +5175,11 @@ pub unsafe fn fn_800c1a90(
             return 0;
         }
         write_f32(out, read_f32(b));
-        write_f32(out + 4, read_f32(b + 4));
+        m_vec2_view.set_unk_4(m_vec2_view.unk_4());
     } else {
         let value = intercept[0] / denominator;
         write_f32(out, value);
-        write_f32(out + 4, (limit * value as f64) as f32);
+        m_vec2_view.set_unk_4((limit * value as f64) as f32);
     }
 
     let crossing = read_f32(out);
@@ -5212,7 +5237,7 @@ pub unsafe fn fn_800c1a90(
 pub unsafe fn fn_800c3a10(step: f64, this: usize, offset: usize) {
     let line_mng = DLineMng::at(this);
     let x = line_mng.unk_50() + read_f32(offset);
-    let y = line_mng.unk_54() + read_f32(offset + 4);
+    let y = line_mng.unk_54() + MVec2::at(offset).unk_4();
     line_mng.set_unk_5c(y);
     line_mng.set_unk_58(x);
     line_mng.set_unk_40(x);

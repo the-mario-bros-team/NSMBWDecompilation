@@ -46,6 +46,20 @@
       "evidence": "accessed as u16 in obj_center2.rs"
     },
     {
+      "offset": 990,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_3de",
+      "evidence": "accessed as u8 in obj_center2.rs"
+    },
+    {
+      "offset": 991,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_3df",
+      "evidence": "accessed as u8 in obj_center2.rs"
+    },
+    {
       "offset": 992,
       "size": 1,
       "type": "u8",

@@ -5,7 +5,7 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::{DEffIceFrag};
+use crate::game::layouts::{DEffIceFrag, MAng3, MVec3, SIceFragSegmentS};
 use crate::game::stage::*;
 
 
@@ -119,13 +119,13 @@ pub unsafe fn stage_block_four_segment_matrices(this: usize) {
         let angle_addr = this + DEffIceFrag::OFFSET_UNK_110 + i * 6;
         let mut position = crate::platform::GuestLocal::new( [
             read_f32(position_addr),
-            read_f32(position_addr + 4),
-            read_f32(position_addr + 8),
+            MVec3::at(position_addr as usize).unk_4(),
+            MVec3::at(position_addr as usize).unk_8(),
         ]);
         let angles = crate::platform::GuestLocal::new( [
             read_u16(angle_addr),
-            read_u16(angle_addr + 2),
-            read_u16(angle_addr + 4),
+            MAng3::at(angle_addr as usize).unk_2(),
+            MAng3::at(angle_addr as usize).unk_4(),
         ]);
         platform::call3(
             W29_SEGMENT_ROTATE,
@@ -197,8 +197,8 @@ pub unsafe fn stage_block_four_segment_reset(this: usize) {
     let mut cursor = this + DEffIceFrag::OFFSET_UNK_B0;
     for _ in 0..4 {
         write_u32(cursor, x);
-        write_u32(cursor + 4, y);
-        write_u32(cursor + 8, z);
+        write_u32(cursor + MVec3::OFFSET_UNK_4, y);
+        write_u32(cursor + MVec3::OFFSET_UNK_8, z);
         cursor += 0x0C;
     }
 }
@@ -331,33 +331,33 @@ pub unsafe fn stage_block_four_segment_advance(this: usize) {
     for i in 0..2usize {
         let pos = this + i * 0x18;
         let ang = this + i * 0x0C;
-        let mut vy = read_f32(pos + 0xE4) + eff_ice_frag.unk_3c();
-        write_f32(pos + 0xE4, vy);
+        let mut vy = SIceFragSegmentS::at(pos as usize).speed_y() + eff_ice_frag.unk_3c();
+        SIceFragSegmentS::at(pos as usize).set_speed_y(vy);
         if vy < eff_ice_frag.unk_20() {
             vy = eff_ice_frag.unk_20();
-            write_f32(pos + 0xE4, vy);
+            SIceFragSegmentS::at(pos as usize).set_speed_y(vy);
         }
-        write_f32(pos + 0xB0, read_f32(pos + 0xB0) + read_f32(pos + 0xE0));
-        write_f32(pos + 0xB4, read_f32(pos + 0xB4) + vy);
-        write_f32(pos + 0xB8, read_f32(pos + 0xB8) + read_f32(pos + 0xE8));
-        if read_f32(pos + 0xE0) < threshold {
-            write_u16(ang + 0x114, read_u16(ang + 0x114).wrapping_add(0x600));
+        SIceFragSegmentS::at(pos as usize).set_pos_x(SIceFragSegmentS::at(pos as usize).pos_x() + SIceFragSegmentS::at(pos as usize).speed_x());
+        SIceFragSegmentS::at(pos as usize).set_pos_y(SIceFragSegmentS::at(pos as usize).pos_y() + vy);
+        SIceFragSegmentS::at(pos as usize).set_pos_z(SIceFragSegmentS::at(pos as usize).pos_z() + SIceFragSegmentS::at(pos as usize).speed_z());
+        if SIceFragSegmentS::at(pos as usize).speed_x() < threshold {
+            DEffIceFrag::at(ang as usize).set_unk_114(DEffIceFrag::at(ang as usize).unk_114().wrapping_add(0x600));
         } else {
-            write_u16(ang + 0x114, read_u16(ang + 0x114).wrapping_sub(0x600));
+            DEffIceFrag::at(ang as usize).set_unk_114(DEffIceFrag::at(ang as usize).unk_114().wrapping_sub(0x600));
         }
-        let mut vy = read_f32(pos + 0xF0) + eff_ice_frag.unk_3c();
-        write_f32(pos + 0xF0, vy);
+        let mut vy = SIceFragSegmentS::at(pos as usize).unk_f0() + eff_ice_frag.unk_3c();
+        SIceFragSegmentS::at(pos as usize).set_unk_f0(vy);
         if vy < eff_ice_frag.unk_20() {
             vy = eff_ice_frag.unk_20();
-            write_f32(pos + 0xF0, vy);
+            SIceFragSegmentS::at(pos as usize).set_unk_f0(vy);
         }
-        write_f32(pos + 0xBC, read_f32(pos + 0xBC) + read_f32(pos + 0xEC));
-        write_f32(pos + 0xC0, read_f32(pos + 0xC0) + vy);
-        write_f32(pos + 0xC4, read_f32(pos + 0xC4) + read_f32(pos + 0xF4));
-        if read_f32(pos + 0xEC) < threshold {
-            write_u16(ang + 0x11A, read_u16(ang + 0x11A).wrapping_add(0x600));
+        SIceFragSegmentS::at(pos as usize).set_unk_bc(SIceFragSegmentS::at(pos as usize).unk_bc() + SIceFragSegmentS::at(pos as usize).unk_ec());
+        SIceFragSegmentS::at(pos as usize).set_unk_c0(SIceFragSegmentS::at(pos as usize).unk_c0() + vy);
+        SIceFragSegmentS::at(pos as usize).set_unk_c4(SIceFragSegmentS::at(pos as usize).unk_c4() + SIceFragSegmentS::at(pos as usize).unk_f4());
+        if SIceFragSegmentS::at(pos as usize).unk_ec() < threshold {
+            DEffIceFrag::at(ang as usize).set_unk_11a(DEffIceFrag::at(ang as usize).unk_11a().wrapping_add(0x600));
         } else {
-            write_u16(ang + 0x11A, read_u16(ang + 0x11A).wrapping_sub(0x600));
+            DEffIceFrag::at(ang as usize).set_unk_11a(DEffIceFrag::at(ang as usize).unk_11a().wrapping_sub(0x600));
         }
     }
 }

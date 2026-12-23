@@ -5,7 +5,7 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::{DActor, DBaseActor, DaFooBall};
+use crate::game::layouts::{DActor, DBaseActor, DBg, DaFooBall};
 use crate::game::bases::*;
 
 
@@ -222,7 +222,7 @@ pub unsafe fn fn_80689000(actor: usize) {
     );
 
     let ground = platform::read_u32(0x8042_9E00) as usize;
-    let surface = platform::read_f32(ground + 0x3C) - platform::read_f32(ground + 0x44);
+    let surface = DBg::at(ground as usize).unk_3c() - DBg::at(ground as usize).unk_44();
     if surface - platform::read_f32(crate::platform::rel(0x807C_9A0C)) <= base_actor.pos().y() {
         if foo_ball.unk_56c() == 0 {
             // observed: f2 still holds `+0xB0` (y) from the compare, and
@@ -235,8 +235,7 @@ pub unsafe fn fn_80689000(actor: usize) {
             );
             if player != 0 {
                 foo_ball.set_unk_56c(1);
-                base_actor.speed_target().set_y(base_actor.speed_target().y() * platform::read_f32(crate::platform::rel(0x807C_99E4)),
-                );
+                base_actor.speed_target().set_y(base_actor.speed_target().y() * platform::read_f32(crate::platform::rel(0x807C_99E4)));
             }
         }
     } else {
@@ -825,7 +824,7 @@ pub unsafe fn fn_806888c0(actor: usize) {
 /// high - the guard, the resolution and the single-word copy are literal.
 pub unsafe fn fn_80688920(actor: usize) {
     let target = abi_call1!(0x8016_2D00, DaFooBall::at(actor).unk_570()) as usize;
-    if target != 0 && platform::read_u8(target + 0x390) == 0 {
-        platform::write_u32(actor + DBaseActor::OFFSET_POS, platform::read_u32(target + 0xAC));
+    if target != 0 && platform::read_u8(target + DActor::OFFSET_UNK_390) == 0 {
+        platform::write_u32(actor + DBaseActor::OFFSET_POS, platform::read_u32(target + DBaseActor::OFFSET_POS));
     }
 }

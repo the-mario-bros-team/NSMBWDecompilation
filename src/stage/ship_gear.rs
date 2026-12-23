@@ -5,8 +5,7 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::{DActor, DaShipGear};
-use crate::game::layouts::{DActorState};
+use crate::game::layouts::{DActor, DActorState, DaShipGear};
 use crate::game::bases::*;
 
 

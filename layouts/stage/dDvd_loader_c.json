@@ -1,0 +1,28 @@
+{
+  "name": "dDvd_loader_c",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "state",
+      "evidence": "i32 set to -1 when the slot is released (unloaded)"
+    },
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "u32",
+      "name": "holder",
+      "evidence": "object pointer; its vtable slot +0x18 is called on release"
+    },
+    {
+      "offset": 16,
+      "size": 4,
+      "type": "u32",
+      "name": "result",
+      "evidence": "acquired result word, cleared on release"
+    }
+  ]
+}

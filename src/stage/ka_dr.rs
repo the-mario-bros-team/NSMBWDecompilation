@@ -5,7 +5,7 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::{DKADr};
+use crate::game::layouts::{DKADr, SKADrNodeS, SResDictNodeS};
 use crate::game::stage::*;
 
 
@@ -239,7 +239,7 @@ pub unsafe fn fn_800bc140(this: usize, index: u32, matrix: usize, record: u32) {
         let name = if entry == 0 {
             0
         } else {
-            let offset = read_i32(entry + 8);
+            let offset = read_i32(entry + SResDictNodeS::OFFSET_NAME_OFFSET);
             if offset == 0 {
                 0
             } else {
@@ -264,9 +264,9 @@ pub unsafe fn fn_800bc140(this: usize, index: u32, matrix: usize, record: u32) {
 
     let node = dka_dr.unk_4() as usize;
     let mut delta = crate::platform::GuestLocal::new( [
-        scratch[3] - read_f32(node + 0x68),
-        scratch[7] - read_f32(node + 0x6c),
-        scratch[11] - read_f32(node + 0x70),
+        scratch[3] - SKADrNodeS::at(node as usize).offset_x(),
+        scratch[7] - SKADrNodeS::at(node as usize).offset_y(),
+        scratch[11] - SKADrNodeS::at(node as usize).offset_z(),
     ]);
     let mut projected = crate::platform::GuestLocal::new( [0f32; 3]);
     fn_800bbdd0(delta.as_mut_ptr() as usize, projected.as_mut_ptr() as usize);
@@ -276,9 +276,9 @@ pub unsafe fn fn_800bc140(this: usize, index: u32, matrix: usize, record: u32) {
     let factor = denom_base / (denom_base - delta[2]);
 
     let node = dka_dr.unk_4() as usize;
-    scratch[3] = projected[0] + read_f32(node + 0x68);
-    scratch[7] = projected[1] + read_f32(node + 0x6c);
-    scratch[11] = projected[2] + read_f32(node + 0x70);
+    scratch[3] = projected[0] + SKADrNodeS::at(node as usize).offset_x();
+    scratch[7] = projected[1] + SKADrNodeS::at(node as usize).offset_y();
+    scratch[11] = projected[2] + SKADrNodeS::at(node as usize).offset_z();
 
     let mut scale_matrix = crate::platform::GuestLocal::new( [0f32; 12]);
     call3_f32_ptr(

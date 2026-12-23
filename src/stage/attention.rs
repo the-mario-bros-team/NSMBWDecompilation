@@ -5,7 +5,7 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::{DAttention};
+use crate::game::layouts::{DAttention, MVec3};
 use crate::game::player::*;
 
 
@@ -216,7 +216,7 @@ pub unsafe fn fn_80069270(this: usize, origin: usize, _near: f32) -> usize {
             // value (`lfsx f30,r31,r0` at 0x800692F4), the first candidate's
             // limit.
             let dx = first[0] - platform::read_f32(origin);
-            let dy = second[1] - platform::read_f32(origin + 0x04);
+            let dy = second[1] - MVec3::at(origin).unk_4();
             let distance = dx * dx + dy * dy;
 
             if best_distance < pivot {
@@ -313,7 +313,7 @@ pub unsafe fn fn_800693e0(_unused: u32, exclude: usize, origin: usize) -> usize 
             call_actor_pos_F(actor, second.as_mut_ptr());
 
             let dx = first[0] - read_f32(origin);
-            let dy = second[1] - read_f32(origin + 4);
+            let dy = second[1] - MVec3::at(origin).unk_4();
 
             if fn_80056cf0(actor, 0x53) == 0 {
                 let distance = dx * dx + dy * dy;

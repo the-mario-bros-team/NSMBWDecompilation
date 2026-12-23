@@ -410,8 +410,7 @@ pub unsafe fn fn_80693530(object: usize, free: i32) -> usize {
 /// high - the exact sibling of `0x8068AB10` with the `+0x554` field.
 pub unsafe fn fn_80693060(this: usize) -> u32 {
     let ice_cube = DaIceCube::at(this);
-    ice_cube.set_unk_554(ice_cube.unk_554() & 0xFFFF_FFFD,
-    );
+    ice_cube.set_unk_554(ice_cube.unk_554() & 0xFFFF_FFFD);
     abi_call2!(0x800B_8250, this + DaIceCube::OFFSET_UNK_554, 4)
 }
 

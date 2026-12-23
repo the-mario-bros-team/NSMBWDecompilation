@@ -1,0 +1,42 @@
+{
+  "name": "dPlayerMdl_c",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 1904,
+      "size": 4,
+      "type": "u32",
+      "name": "mode",
+      "evidence": "mode word used to form the 0x7A4 sub-record address and the mode column (fn_800bd710)"
+    },
+    {
+      "offset": 1920,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_780",
+      "evidence": "signed halfword written and read by fn_800bd750 and fn_800bd740"
+    },
+    {
+      "offset": 1922,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_782",
+      "evidence": "signed halfword written by fn_800bd770 and read by fn_800bd760"
+    },
+    {
+      "offset": 1924,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_784",
+      "evidence": "f32 written by fn_800bd730"
+    },
+    {
+      "offset": 1956,
+      "size": 4,
+      "type": "u32",
+      "name": "block_array_7a4",
+      "evidence": "base of the 0x40-stride block array with 0x10-stride mode sub-records (fn_800bd710)"
+    }
+  ]
+}

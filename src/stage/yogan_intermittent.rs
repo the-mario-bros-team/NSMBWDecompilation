@@ -314,8 +314,7 @@ pub unsafe fn fn_807a2ac0(actor: usize) {
     if actor_view.action_state() == 1 {
         if limit - platform::read_f32(crate::platform::rel(0x807D_03B4)) <= height {
             actor_view.set_action_state(2);
-            yogan_intermittent.set_unk_4a8(platform::read_f32(crate::platform::rel(0x807D_0318)) * platform::read_f32(crate::platform::rel(0x807D_0308)),
-            );
+            yogan_intermittent.set_unk_4a8(platform::read_f32(crate::platform::rel(0x807D_0318)) * platform::read_f32(crate::platform::rel(0x807D_0308)));
         }
     } else if actor_view.action_state() == 2 && limit <= height {
         base_actor.scale().set_y(limit);
@@ -966,8 +965,7 @@ pub unsafe fn fn_807a2450(actor: usize) {
         actor + DaYoganIntermittent::OFFSET_UNK_4AC
     );
     yogan_intermittent.set_unk_4b4(platform::read_u32(crate::platform::rel(0x807D_03A8)));
-    yogan_intermittent.set_unk_498(yogan_intermittent.unk_4b0() - DBaseActor::at(actor).pos().y(),
-    );
+    yogan_intermittent.set_unk_498(yogan_intermittent.unk_4b0() - DBaseActor::at(actor).pos().y());
 }
 
 /// Steps `+0x4A0` toward `+0x4A8` by the increment at `+0x4A4`.

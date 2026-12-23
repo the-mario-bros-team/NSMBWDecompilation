@@ -5,7 +5,7 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::{DActor, DActorState, DBaseActor, DaStrongBox};
+use crate::game::layouts::{DActor, DActorState, DBaseActor, DaStrongBox, SPeachCastlePoolS};
 use crate::game::bases::*;
 
 
@@ -151,8 +151,8 @@ pub unsafe fn fn_8073dc50(actor: usize) {
                 );
             }
             let player = platform::read_u32(0x8042_9C94) as usize;
-            platform::write_u32(player + 0x94, 1);
-            platform::write_u32(player + 0x58, 1);
+            SPeachCastlePoolS::at(player as usize).set_unk_94(1);
+            SPeachCastlePoolS::at(player as usize).set_unk_58(1);
             platform::write_u32(0x8042_9CD4, 1);
         }
 
@@ -415,8 +415,7 @@ pub unsafe fn fn_8073e280(actor: usize) {
     let strong_box = DaStrongBox::at(actor);
     fn_8073d880(actor);
     let stopped = platform::read_f32(crate::platform::rel(0x807C_DE10)) == strong_box.unk_8b8();
-    strong_box.set_unk_8ac(strong_box.unk_8ac() + strong_box.unk_8b8(),
-    );
+    strong_box.set_unk_8ac(strong_box.unk_8ac() + strong_box.unk_8b8());
     if stopped {
         vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8083_1488));
     }

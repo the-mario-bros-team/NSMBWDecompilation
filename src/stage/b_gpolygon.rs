@@ -5,7 +5,7 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::{DActor, DBaseActor, DaBGpolygon, FBase};
+use crate::game::layouts::{DActor, DBaseActor, DBg, DaBGpolygon, FBase, SSceneColliderS, SSelectionRecordS};
 use crate::game::bases::*;
 
 
@@ -51,7 +51,7 @@ pub unsafe fn fn_80649010(this: usize) {
     let state = abi_call1!(crate::platform::rel(0x8064_8550), this);
     b_gpolygon.set_unk_1a4e0(state);
     let holder = platform::read_u32(0x8042_9D40) as usize;
-    platform::write_u32(holder + 0x2C, 0);
+    SSceneColliderS::at(holder as usize).set_unk_2c(0);
 }
 
 /// Drives the four-state vertical motion of the unnamed `0x1A500`-byte UI actor.
@@ -131,8 +131,7 @@ pub unsafe fn fn_80648cb0(this: usize) {
                 b_gpolygon.set_unk_1a4c8(platform::read_f32(crate::platform::rel(0x807C_847C))); // 8.0
                 b_gpolygon.set_unk_1a4e8(2);
             }
-            b_gpolygon.set_unk_1a49c(base_actor.pos().y() + b_gpolygon.unk_1a4b8(),
-            );
+            b_gpolygon.set_unk_1a49c(base_actor.pos().y() + b_gpolygon.unk_1a4b8());
             call_f32_u32(crate::platform::rel(0x8064_8470), b_gpolygon.unk_1a49c(), this as u32); // f1 = the +0x1A49C just stored
         }
         2 => {
@@ -239,8 +238,8 @@ pub unsafe fn fn_806488e0(this: usize) {
     let screen = platform::read_u32(0x8042_9DD0) as usize;
     let speed = b_gpolygon.unk_1a4b4();
     let mut fast = false;
-    if platform::read_u8(screen + 0x9002C) == 3 && speed != 0.0 && speed > 0.0 {
-        let limit = (platform::read_f32(camera + 0x3C) - platform::read_f32(camera + 0x44))
+    if DBg::at(screen as usize).unk_9002c() == 3 && speed != 0.0 && speed > 0.0 {
+        let limit = (DBg::at(camera as usize).unk_3c() - DBg::at(camera as usize).unk_44())
             - platform::read_f32(crate::platform::rel(0x807C_847C)); // 8.0
         if height < limit {
             fast = true;
@@ -257,15 +256,14 @@ pub unsafe fn fn_806488e0(this: usize) {
         let delta = platform::read_f32(crate::platform::rel(0x807C_8514)) * b_gpolygon.unk_1a4b4();
         b_gpolygon.set_unk_1a4b8(b_gpolygon.unk_1a4b8() + delta);
     } else {
-        b_gpolygon.set_unk_1a4b8(b_gpolygon.unk_1a4b8() + b_gpolygon.unk_1a4b4(),
-        );
+        b_gpolygon.set_unk_1a4b8(b_gpolygon.unk_1a4b8() + b_gpolygon.unk_1a4b4());
     }
 
-    if platform::read_u8(screen + 0x9002C) == 3 && b_gpolygon.unk_1a4b4() != 0.0 {
+    if DBg::at(screen as usize).unk_9002c() == 3 && b_gpolygon.unk_1a4b4() != 0.0 {
         let driver = platform::read_u32(0x8042_9D64) as usize;
         let vtable = platform::read_u32(driver) as usize;
         let play = platform::read_u32(vtable + 0x2C) as usize;
-        let cue_height = platform::read_f32(camera + 0x4C)
+        let cue_height = DBg::at(camera as usize).unk_4c()
             - (b_gpolygon.unk_1a49c() - b_gpolygon.unk_1a4bc());
         abi_call4!(play, driver, 0x310, (cue_height as i32) as i16 as i32, 0);
     }
@@ -315,7 +313,7 @@ pub unsafe fn fn_80648aa0(this: usize) {
         let vtable = platform::read_u32(driver) as usize;
         let play = platform::read_u32(vtable + 0x2C) as usize;
         let camera = platform::read_u32(0x8042_9E00) as usize;
-        let height = platform::read_f32(camera + 0x4C)
+        let height = DBg::at(camera as usize).unk_4c()
             - (b_gpolygon.unk_1a49c() - b_gpolygon.unk_1a4bc());
         abi_call4!(play, driver, id, (height as i32) as i16 as i32, 0);
     };
@@ -347,8 +345,7 @@ pub unsafe fn fn_80648aa0(this: usize) {
         }
     }
 
-    b_gpolygon.set_unk_1a49c(base_actor.pos().y() + b_gpolygon.unk_1a4b8(),
-    );
+    b_gpolygon.set_unk_1a49c(base_actor.pos().y() + b_gpolygon.unk_1a4b8());
     call_f32_u32(crate::platform::rel(0x8064_8470), b_gpolygon.unk_1a49c(), this as u32); // f1 = the +0x1A49C just stored
     call_f32x2_u32x6(
         0x800E_4550,
@@ -1040,7 +1037,7 @@ pub unsafe fn fn_80648550(this: usize) -> u32 {
     let low = mask as u32;
     let high = (mask >> 32) as u32;
     let masks = platform::read_u32(0x8042_A078) as usize;
-    if platform::read_u32(masks + 4) & low == 0 && platform::read_u32(masks) & high == 0 {
+    if SSelectionRecordS::at(masks as usize).hi() & low == 0 && platform::read_u32(masks) & high == 0 {
         1
     } else {
         2
@@ -1179,8 +1176,7 @@ pub unsafe fn fn_80647e60(this: usize, packed: u32, reset: i32) {
                 base_actor.pos().set_y(height);
                 let scale = call_u32x2_f32(0x800E_45A0, manager, index);
                 b_gpolygon.set_unk_1a4b8(scale);
-                b_gpolygon.set_unk_1a49c(base_actor.pos().y() + scale,
-                );
+                b_gpolygon.set_unk_1a49c(base_actor.pos().y() + scale);
                 call_f32_u32(crate::platform::rel(0x8064_8470), b_gpolygon.unk_1a49c(), this as u32); // f1 = the +0x1A49C just stored
             }
             vmethod1(this + DaBGpolygon::OFFSET_UNK_394, 0x18, crate::platform::rel(0x8082_7D50));
@@ -1191,8 +1187,7 @@ pub unsafe fn fn_80647e60(this: usize, packed: u32, reset: i32) {
         platform::read_f32(crate::platform::rel(0x807C_8498) + ((packed >> 26) & 7) as usize * 4);
     b_gpolygon.set_unk_1a4b4(if (packed as i32) < 0 { -direction } else { direction },
     );
-    b_gpolygon.set_unk_1a4b0(platform::read_f32(crate::platform::rel(0x807C_84D8)) * ((packed >> 12) & 0xFF) as f32,
-    );
+    b_gpolygon.set_unk_1a4b0(platform::read_f32(crate::platform::rel(0x807C_84D8)) * ((packed >> 12) & 0xFF) as f32);
     b_gpolygon.set_unk_1a48c(platform::read_u32(0x8042_9D24));
     b_gpolygon.set_unk_1a488(platform::read_u32(0x8042_9D20));
 }
@@ -1248,7 +1243,7 @@ pub unsafe fn fn_80648770(this: usize) {
 
         if (mask_lo & input_hi) | (mask_hi & input_lo) == 0 {
             let sel_lo = platform::read_u32(selection);
-            let sel_hi = platform::read_u32(selection + 4);
+            let sel_hi = SSelectionRecordS::at(selection as usize).hi();
             if (input_hi & sel_lo) | (input_lo & sel_hi) != 0 {
                 // Mask bit set and selection agrees: shift the 64-bit word left.
                 let hi = platform::read_u32(this + DActor::OFFSET_UNK_358);
@@ -1262,7 +1257,7 @@ pub unsafe fn fn_80648770(this: usize) {
             }
         } else {
             let sel_lo = platform::read_u32(selection);
-            let sel_hi = platform::read_u32(selection + 4);
+            let sel_hi = SSelectionRecordS::at(selection as usize).hi();
             if (input_hi & sel_lo) | (input_lo & sel_hi) == 0 {
                 // Mask bit set but selection disagrees: shift the word right.
                 let hi = platform::read_u32(this + DActor::OFFSET_UNK_358);
@@ -1343,7 +1338,7 @@ pub unsafe fn fn_80648060(this: usize) {
     let screen = platform::read_u32(0x8042_9DD0) as usize;
     let state = b_gpolygon.unk_1a4fa();
 
-    base_actor.pos().set_x(platform::read_f32(screen + 0x8FE64));
+    base_actor.pos().set_x(DBg::at(screen as usize).area_left());
     b_gpolygon.set_unk_1a49c(base_actor.pos().y());
 
     // observed: `addi r0,r6,251` + `rlwinm ...,24,31` + `cmpli 1` selects 5/6.
@@ -1366,11 +1361,10 @@ pub unsafe fn fn_80648060(this: usize) {
         base_actor.pos().z(),
     ]);
 
-    let drop = platform::read_f32(screen + 0x8FE70) - platform::read_f32(crate::platform::rel(0x807C_84D8)); // 16.0
+    let drop = DBg::at(screen as usize).area_bottom() - platform::read_f32(crate::platform::rel(0x807C_84D8)); // 16.0
     let shifted = base_actor.pos().y() - drop;
     b_gpolygon.set_unk_1a4c4(shifted);
-    b_gpolygon.set_unk_1a4c0(platform::read_f32(screen + 0x8FE68) - platform::read_f32(screen + 0x8FE64),
-    );
+    b_gpolygon.set_unk_1a4c0(DBg::at(screen as usize).area_right() - DBg::at(screen as usize).area_left());
 
     if b_gpolygon.unk_1a4d8() == 0 {
         let gap = platform::read_f32(crate::platform::rel(0x807C_847C)); // 8.0
@@ -1520,8 +1514,8 @@ pub unsafe fn fn_80648470(value: f32, this: usize) {
     }
     if platform::read_u32(this + DaBGpolygon::OFFSET_UNK_1A4D0) == 0 {
         let scene = platform::read_u32(0x8042_9DD0) as usize;
-        platform::write_u32(scene + 0x8FEC8, platform::read_u32(scene + 0x8FEC4));
-        platform::write_f32(scene + 0x8FEC4, value);
+        DBg::at(scene as usize).set_unk_8fec8(DBg::at(scene as usize).unk_8fec4());
+        platform::write_f32(scene + DBg::OFFSET_UNK_8FEC4, value);
     } else {
         // observed: stack record is { +0xAC, value, +0xB4 } at `r1+8`.
         let mut point = crate::platform::GuestLocal::new( [

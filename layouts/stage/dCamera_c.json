@@ -4,6 +4,13 @@
   "size": null,
   "fields": [
     {
+      "offset": 32,
+      "size": 1,
+      "type": "u8",
+      "name": "mode",
+      "evidence": "bg_camera_clip_depth and da_mask read this byte (mode 1 selects the clip depth)"
+    },
+    {
       "offset": 96,
       "size": 4,
       "type": "u32",
