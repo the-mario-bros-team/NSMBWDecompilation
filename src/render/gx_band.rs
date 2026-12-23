@@ -22827,32 +22827,33 @@ pub unsafe fn fn_8029c820(
                 load(scratch.as_mut_ptr() as usize, platform::read_u32(meta + 0xd4));
             }
 
-            // observed: the four texgen flags come from two bits of the same
-            // wrap word and two bits of the mirror byte.
+            // observed: the four texgen flags come from the two wrap pairs and
+            // the channel's pair of bits in the mirror byte.
+            let mirror = (platform::read_u8(source + 0x96) as u32 >> (channel * 2)) & 3;
             let mut first_sign = 1i32;
             if wrap_s == 2 {
                 first_sign = 2;
             }
-            if mirror_t == 1 || mirror_t == 3 {
+            if mirror == 1 || mirror == 3 {
                 first_sign = -first_sign;
             }
             let mut second_sign = 1i32;
-            if ((mask_word >> ((shift + 2) & 0x3f)) & 3) as u32 == 2 {
+            if mirror_t == 2 {
                 second_sign = 2;
             }
-            let negate = (mirror_t.wrapping_add(0xfe) & 0xff) < 2;
+            let negate = mirror >= 2;
             if negate {
                 second_sign = -second_sign;
             }
             let mut first_bit = 0u32;
-            if mirror_t == 1 || mirror_t == 3 {
+            if mirror == 1 || mirror == 3 {
                 first_bit = 1;
             }
             if wrap_s == 2 {
                 first_bit <<= 1;
             }
             let mut second_bit = negate as u32;
-            if ((mask_word >> ((shift + 2) & 0x3f)) & 3) as u32 == 2 {
+            if mirror_t == 2 {
                 second_bit <<= 1;
             }
 
