@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{PlUnk80066a40, PlUnk80429d40};
+use crate::game::layouts::{DBgParameter, DScStage, MVec3};
 use crate::game::layouts::{DActor, DActorMng, DBaseActor, DaPlBase, FBase};
 use crate::game::player::*;
 
@@ -196,7 +198,7 @@ pub unsafe fn fn_80066490(this: usize) {
 /// the same callee for the same purpose.
 pub unsafe fn fn_800664f0() -> u16 {
     let players = platform::read_u32(PLAYER_ARRAY_8042A1C8) as usize;
-    let variant = platform::read_u8(players + 0x120F) as u32;
+    let variant = DScStage::at(players).unk_120f() as u32;
     platform::call2(
         SCENE_ID_8008E6B0_F,
         w18_stage_record() as u32,
@@ -389,9 +391,9 @@ pub unsafe fn fn_80066630(owner: u32, pos: usize, selector: u32, count: i32, kin
     // observed 0x800666B8 `addi r5,r1,8`: the block is the original's `r1+8`;
     // 0x8006CA70 keeps its address in 0x80429D98.
     let mut block = crate::platform::GuestLocal::at_frame(8, [
-        read_f32(pos),
-        read_f32(pos + 0x04),
-        read_f32(pos + 0x08),
+        MVec3::at(pos).x(),
+        MVec3::at(pos).y(),
+        MVec3::at(pos).z(),
     ]);
     let transform = crate::platform::guest_fn!(XFORM_80101AA0_F, fn(f32) -> f32);
     block[0] = transform(block[0]);
@@ -705,7 +707,7 @@ pub unsafe fn fn_80066a40(arg1: u32, mode: u32) -> u32 {
 
         let mut eligible = false;
         if DActor::at(object).kind() == 3 {
-            let blocked = platform::read_u8(object + 0x432) != 0
+            let blocked = PlUnk80066a40::at(object).unk_432() != 0
                 || platform::read_u8(object + DActor::OFFSET_UNK_390) != 0;
             if !blocked {
                 eligible = true;
@@ -867,13 +869,13 @@ pub unsafe fn fn_80066c60(manager: usize) {
                     let pick = platform::call1(FN_800B2EE0_A, found) as usize;
                     let chosen = candidates[pick] as i8;
                     let record = platform::read_u32(W92_ANGLE_SOURCE_80429D40) as usize;
-                    if platform::read_u8(record + 0x0D) == 0 {
-                        platform::write_u8(record + 0x0F, 1);
+                    if PlUnk80429d40::at(record).unk_d() == 0 {
+                        PlUnk80429d40::at(record).set_unk_f(1);
                     }
                     let player = fn_8005f900(chosen as usize) as usize;
                     let delay = (DaPlBase::at(player).unk_14d4() as u8).wrapping_add(1);
                     DActorMng::at(manager).set_unk_d(delay);
-                    platform::write_u8(record + 0x0E, chosen as u8);
+                    PlUnk80429d40::at(record).set_unk_e(chosen as u8);
                     DActorMng::at(manager).set_unk_34(3);
                     DActorMng::at(manager).set_unk_40(chosen as u8);
                 }
@@ -888,8 +890,8 @@ pub unsafe fn fn_80066c60(manager: usize) {
         if DActorMng::at(manager).unk_34() == 1 {
             let scene = platform::read_u32(W22_SCENE_80429E00) as usize;
             let mut corner = crate::platform::GuestLocal::new( [0f32; 3]);
-            corner[0] = read_f32(scene + 0x48);
-            corner[1] = read_f32(scene + 0x4C);
+            corner[0] = DBgParameter::at(scene).unk_48();
+            corner[1] = f32::from_bits(DBgParameter::at(scene).unk_4c());
             corner[2] = read_f32(F32_ZERO_8042BBB8_A);
 
             let mask = platform::call1(

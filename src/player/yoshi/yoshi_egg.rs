@@ -200,14 +200,14 @@ pub unsafe fn fn_807a4000(actor: usize) {
 /// high - both tables, the mode mapping and the flags are literal.
 pub unsafe fn fn_807a4070(actor: usize, attacker: u32) {
     if attacker == 0xF {
-        platform::write_u32(actor + 0x600, 8);
+        DaYoshiEgg::at(actor).set_unk_600(8);
         return;
     }
-    let state = platform::read_u32(actor + 0x608);
+    let state = DaYoshiEgg::at(actor).unk_608();
     if state == 0 {
         let other = abi_call1!(0x8005_F900, attacker);
         if other == 0 {
-            platform::write_u32(actor + 0x600, 8);
+            DaYoshiEgg::at(actor).set_unk_600(8);
             return;
         }
         // The low byte of the word (`0x807A40B4 lwz`, `0x807A40BC extsb`).
@@ -219,15 +219,12 @@ pub unsafe fn fn_807a4070(actor: usize, attacker: u32) {
             value if ((value - 4) as u32 & 0xFF) < 2 => 4,
             _ => 0,
         };
-        platform::write_u32(
-            actor + 0x600,
-            platform::read_u32(crate::platform::rel(0x807D_0468) + index as usize * 4),
-        );
+        DaYoshiEgg::at(actor).set_unk_600(platform::read_u32(crate::platform::rel(0x807D_0468) + index as usize * 4));
         return;
     }
 
     let slot = if state < 4 {
-        platform::write_u32(actor + 0x604, 1);
+        DaYoshiEgg::at(actor).set_unk_604(1);
         0
     } else if state < 6 {
         0
@@ -236,10 +233,7 @@ pub unsafe fn fn_807a4070(actor: usize, attacker: u32) {
     } else {
         2
     };
-    platform::write_u32(
-        actor + 0x600,
-        platform::read_u32(crate::platform::rel(0x807D_047C) + (slot as usize & 0xFF) * 4),
-    );
+    DaYoshiEgg::at(actor).set_unk_600(platform::read_u32(crate::platform::rel(0x807D_047C) + (slot as usize & 0xFF) * 4));
 }
 
 /// Spawns the egg actor's bounce effect at its current position.
@@ -275,7 +269,7 @@ pub unsafe fn fn_807a4190(actor: usize) {
     abi_call5!(
         0x8006_4610,
         0x3C,
-        platform::read_u32(actor + 0x600) | 0x0400_0000,
+        DaYoshiEgg::at(actor).unk_600() | 0x0400_0000,
         position.as_ptr() as u32,
         0,
         0
@@ -865,14 +859,14 @@ pub unsafe fn fn_807a3880() -> usize {
 /// high - the rotation/position copies and all four matrix calls are explicit.
 pub unsafe fn fn_807a3c00(actor: usize) {
     let mut position = crate::platform::GuestLocal::new( [
-        platform::read_f32(actor + 0xAC),
-        platform::read_f32(actor + 0xB0),
-        platform::read_f32(actor + 0xB4),
+        DBaseActor::at(actor).pos().x(),
+        DBaseActor::at(actor).pos().y(),
+        DBaseActor::at(actor).pos().z(),
     ]);
     let mut rotation = crate::platform::GuestLocal::new( [
-        platform::read_u16(actor + 0x100),
-        platform::read_u16(actor + 0x102),
-        platform::read_u16(actor + 0x104),
+        (DBaseActor::at(actor).angle().x()) as u16,
+        (DBaseActor::at(actor).angle().y()) as u16,
+        (DBaseActor::at(actor).angle().z()) as u16,
     ]);
     abi_call3!(
         0x8006_4AF0,
@@ -891,9 +885,9 @@ pub unsafe fn fn_807a3c00(actor: usize) {
     let mut scale = crate::platform::GuestLocal::new( [0u32; 13]);
     call_f32x3_u32(
         0x801C_0C60,
-        platform::read_f32(actor + 0xDC),
-        platform::read_f32(actor + 0xE0),
-        platform::read_f32(actor + 0xE4),
+        DBaseActor::at(actor).scale().x(),
+        DBaseActor::at(actor).scale().y(),
+        DBaseActor::at(actor).scale().z(),
         scale.as_mut_ptr() as u32,
     );
     abi_call3!(

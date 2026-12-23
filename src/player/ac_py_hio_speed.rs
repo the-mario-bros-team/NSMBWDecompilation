@@ -93,7 +93,9 @@ pub unsafe fn fn_8005d830(value: u32, release: i32) -> u32 {
 // ---------------------------------------------------------------------------
 
 /// Copies record `index` of the two `0xF0`-byte frame records at
-/// `0x80354C30` into `dst`, word for word. The export expands all sixty words
+/// `0x80354C30` into `dst`, word for word.
+///
+/// The export expands all sixty words
 /// because of store scheduling; the source and destination are contiguous.
 ///
 /// # Original

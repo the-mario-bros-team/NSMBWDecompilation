@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{PlUnk8005c830, PlUnk8042a1f0};
+use crate::game::layouts::{DInfo, PlUnk8042a070};
 use crate::game::layouts::{DActor, DBaseActor, DaPlBase, DaPyDemoMng};
 use crate::game::player::*;
 
@@ -1814,11 +1816,11 @@ pub unsafe fn fn_8005c410(this: usize) {
         2 => {
             if (DaPyDemoMng::at(this).unk_c()) as i32 == 0 {
                 let notice = platform::read_u32(W98_NOTICE_80429F7C) as usize;
-                platform::write_u32(notice + 0x68, 0);
+                DInfo::at(notice).set_unk_68(0);
                 if DaPyDemoMng::at(this).unk_42() != 0 {
-                    platform::write_u32(notice + 0x68, 1);
+                    DInfo::at(notice).set_unk_68(1);
                 }
-                platform::write_u32(notice + 0x64, u32::from(DaPyDemoMng::at(this).unk_41()));
+                DInfo::at(notice).set_unk_64(u32::from(DaPyDemoMng::at(this).unk_41()));
 
                 let mode = platform::read_u32(W98_BONUS_MODE_80315B98);
                 // observed 0x8005C53C..0x8005C54C: `neg r3,r5` / `or r3,r3,r5` /
@@ -1846,9 +1848,9 @@ pub unsafe fn fn_8005c410(this: usize) {
                     };
                     if matched {
                         let ui = platform::read_u32(W98_CELEBRATE_8042A1F0) as usize;
-                        platform::write_u8(ui + 0xB9, 0);
-                        platform::write_u8(ui + 0xB8, 1);
-                        platform::write_u8(ui + 0xB5, 1);
+                        PlUnk8042a1f0::at(ui).set_unk_b9(0);
+                        PlUnk8042a1f0::at(ui).set_unk_b8(1);
+                        PlUnk8042a1f0::at(ui).set_unk_b5(1);
                         DaPyDemoMng::at(this).set_unk_8(3);
                         awarded = true;
                     }
@@ -1861,8 +1863,8 @@ pub unsafe fn fn_8005c410(this: usize) {
         }
         3 => {
             let ui = platform::read_u32(W98_CELEBRATE_8042A1F0) as usize;
-            if platform::read_u8(ui + 0xB6) != 0 {
-                if platform::read_u8(ui + 0xB7) == 0 {
+            if PlUnk8042a1f0::at(ui).unk_b6() != 0 {
+                if PlUnk8042a1f0::at(ui).unk_b7() == 0 {
                     platform::call4(0x8010_2260, 3, 0, 2, 1);
                 } else {
                     platform::call4(0x8010_2260, 3, 0, 0, 1);
@@ -1879,7 +1881,9 @@ pub unsafe fn fn_8005c410(this: usize) {
 // ---------------------------------------------------------------------------
 
 /// Counts the present player slots that carry event flag `0x65`, sums their
-/// positions and stores `sum_x / count` at `+0x30`. Mode `1` (the `+0x04` word)
+/// positions and stores `sum_x / count` at `+0x30`.
+///
+/// Mode `1` (the `+0x04` word)
 /// also stores the Y and Z averages; the default branch leaves `+0x34`/`+0x38`
 /// at their previous values, exactly as the export does.
 ///
@@ -2096,14 +2100,14 @@ pub unsafe fn fn_8005bfd0(this: usize) {
 /// rewrite (`x / 10 + (x >> 31)` and a compensating `* -10`), which is a plain
 /// `x % 10` / `(x / 10) % 10` pair for the non-negative page value.
 pub unsafe fn fn_8005c830(record: usize) {
-    platform::write_u8(record + 0x40, 0);
-    platform::write_u8(record + 0x41, 0);
+    PlUnk8005c830::at(record).set_unk_40(0);
+    PlUnk8005c830::at(record).set_unk_41(0);
     if platform::read_u32(W18_FLAGS_80429F80) & 0x10 != 0 {
         return;
     }
 
     let object = platform::read_u32(PAGE_OBJECT_8042A070) as usize;
-    let raw = platform::read_i32(object + 4);
+    let raw = PlUnk8042a070::at(object).unk_4();
     // observed: `(raw + 0xFFF) >> 12`, then truncated to a signed halfword.
     let value = (raw.wrapping_add(0xFFF) >> 12) as u16 as i16 as i32;
     let units = value % 10;
@@ -2111,14 +2115,14 @@ pub unsafe fn fn_8005c830(record: usize) {
 
     if fn_8005ffb0() != 1 {
         if units != 0 && units == tens {
-            platform::write_u8(record + 0x40, 1);
-            platform::write_u8(record + 0x41, units as u8);
+            PlUnk8005c830::at(record).set_unk_40(1);
+            PlUnk8005c830::at(record).set_unk_41(units as u8);
         }
-    } else if platform::read_u8(record + 0x42) != 0 {
-        platform::write_u8(record + 0x41, units as u8);
-        platform::write_u8(record + 0x40, 1);
+    } else if PlUnk8005c830::at(record).unk_42() != 0 {
+        PlUnk8005c830::at(record).set_unk_41(units as u8);
+        PlUnk8005c830::at(record).set_unk_40(1);
         if units as u8 == 0 {
-            platform::write_u8(record + 0x41, 1);
+            PlUnk8005c830::at(record).set_unk_41(1);
         }
     }
 }
@@ -2381,8 +2385,8 @@ pub unsafe fn fn_8005b8a0(manager: usize) {
             );
             if (DActor::at(actor as usize).kind()) as i8 == 2 {
                 *baseline -= W109_DROP_FACING_8042BA1C;
-            } else if platform::read_i32(actor + ACTOR_STAGE) != 3
-                && platform::read_i32(actor + ACTOR_STAGE) != 0
+            } else if (DaPlBase::at(actor as usize).powerup()) as i32 != 3
+                && (DaPlBase::at(actor as usize).powerup()) as i32 != 0
             {
                 *baseline -= W109_DROP_STAGE_8042BA20;
             }

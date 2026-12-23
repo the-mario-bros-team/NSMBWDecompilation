@@ -1,0 +1,12 @@
+{
+  "name": "PlUnkEatTarget",
+  "base": "dActor_c",
+  "fields": [
+    {
+      "offset": 1084,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_43c"
+    }
+  ]
+}

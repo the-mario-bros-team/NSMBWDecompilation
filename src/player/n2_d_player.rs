@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{PlUnk80429f50Item, PlUnk8042a480, PlUnk8042a488, PlUnk80759860};
 use crate::game::layouts::{Da2DPlayer, FBase};
 use crate::game::bases::*;
 
@@ -66,7 +67,7 @@ pub unsafe fn fn_80757ab0(actor: usize) -> usize {
         0x8019_7300,
         actor + 0x168,
         0,
-        platform::read_u32(owner + 0x5BC)
+        PlUnk8042a488::at(owner).unk_5bc()
     );
     let first = platform::read_u32(crate::platform::rel(0x807C_EA58));
     let second = platform::read_u32(crate::platform::rel(0x807C_EA5C));
@@ -152,7 +153,7 @@ pub unsafe fn fn_80758a70(this: usize) {
     crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(crate::game::layouts::Da2DPlayer::at(this as usize).unk_22c());
     crate::game::layouts::Da2DPlayer::at(this as usize).set_unk_262(0);
 
-    let model = platform::read_u32(crate::game::layouts::Da2DPlayer::at(this as usize).unk_128() as usize + 4) as usize;
+    let model = crate::game::layouts::DPyMdlMng::at(crate::game::layouts::Da2DPlayer::at(this as usize).unk_128() as usize).model() as usize;
     let pace = platform::read_f32(crate::platform::rel(0x807C_EA5C));
     vmethod_f32x3_u32(
         model,
@@ -206,7 +207,7 @@ pub unsafe fn fn_80758c60(this: usize) {
     crate::game::layouts::DBaseActor::at(this as usize).speed_target().set_z(pace);
     crate::game::layouts::Da2DPlayer::at(this as usize).set_unk_268(1);
 
-    let model = platform::read_u32(crate::game::layouts::Da2DPlayer::at(this as usize).unk_128() as usize + 4) as usize;
+    let model = crate::game::layouts::DPyMdlMng::at(crate::game::layouts::Da2DPlayer::at(this as usize).unk_128() as usize).model() as usize;
     vmethod_f32x3_u32(
         model,
         0x5C,
@@ -292,7 +293,7 @@ pub unsafe fn fn_80758d80(this: usize) {
 /// # Confidence
 /// high - one virtual slot, three literal floats and one direct call.
 pub unsafe fn fn_80758e00(this: usize) {
-    let model = platform::read_u32(crate::game::layouts::Da2DPlayer::at(this as usize).unk_128() as usize + 4) as usize;
+    let model = crate::game::layouts::DPyMdlMng::at(crate::game::layouts::Da2DPlayer::at(this as usize).unk_128() as usize).model() as usize;
     let pace = platform::read_f32(crate::platform::rel(0x807C_EA5C));
     vmethod_f32x3_u32(
         model,
@@ -356,10 +357,10 @@ pub unsafe fn fn_80758e70(this: usize) {
 
     let state = crate::game::layouts::Da2DPlayer::at(this as usize).unk_248() as usize;
     let players = platform::read_u32(0x8042_9F50) as usize;
-    let player = platform::read_u32(players + state * 4 + 4) as usize;
+    let player = platform::read_u32(players + state * 4 + crate::game::layouts::PlUnk80429f50::OFFSET_UNK_4) as usize;
 
     if crate::game::layouts::Da2DPlayer::at(this as usize).unk_265() != 0 {
-        let model = platform::read_u32(crate::game::layouts::Da2DPlayer::at(this as usize).unk_128() as usize + 4) as usize;
+        let model = crate::game::layouts::DPyMdlMng::at(crate::game::layouts::Da2DPlayer::at(this as usize).unk_128() as usize).model() as usize;
         if abi_call1!(0x8016_9020, model + 0x28) != 0 {
             crate::game::layouts::Da2DPlayer::at(this as usize).set_unk_265(0);
             vmethod1(this + 0x12C, 0x18, crate::platform::rel(0x8083_2340));
@@ -367,7 +368,7 @@ pub unsafe fn fn_80758e70(this: usize) {
         return;
     }
 
-    if platform::read_u8(player + 0x8C) != 0 {
+    if PlUnk80429f50Item::at(player).unk_8c() != 0 {
         vmethod1(this + 0x12C, 0x18, crate::platform::rel(0x8083_2400));
         return;
     }
@@ -382,15 +383,15 @@ pub unsafe fn fn_80758e70(this: usize) {
         }
     }
 
-    if crate::game::layouts::Da2DPlayer::at(this as usize).unk_26a() == 0 && (platform::read_u32(player + 0x1C) & 0x100) != 0 {
+    if crate::game::layouts::Da2DPlayer::at(this as usize).unk_26a() == 0 && (PlUnk80429f50Item::at(player).unk_1c() & 0x100) != 0 {
         vmethod1(this + 0x12C, 0x18, crate::platform::rel(0x8083_24C0));
         return;
     }
 
-    let flags = platform::read_u32(player + 0x14);
+    let flags = PlUnk80429f50Item::at(player).unk_14();
     if flags & 8 == 0 {
         if flags & 4 == 0 {
-            let model = platform::read_u32(crate::game::layouts::Da2DPlayer::at(this as usize).unk_128() as usize + 4) as usize;
+            let model = crate::game::layouts::DPyMdlMng::at(crate::game::layouts::Da2DPlayer::at(this as usize).unk_128() as usize).model() as usize;
             if abi_call1!(0x8016_9020, model + 0x28) != 0 {
                 if (crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16) == 0 {
                     vmethod1(this + 0x12C, 0x18, crate::platform::rel(0x8083_2300));
@@ -454,9 +455,9 @@ pub unsafe fn fn_80759180(this: usize) {
 
     let state = crate::game::layouts::Da2DPlayer::at(this as usize).unk_248() as usize;
     let players = platform::read_u32(0x8042_9F50) as usize;
-    let player = platform::read_u32(players + state * 4 + 4) as usize;
+    let player = platform::read_u32(players + state * 4 + crate::game::layouts::PlUnk80429f50::OFFSET_UNK_4) as usize;
 
-    if platform::read_u8(player + 0x8C) != 0 {
+    if PlUnk80429f50Item::at(player).unk_8c() != 0 {
         vmethod1(this + 0x12C, 0x18, crate::platform::rel(0x8083_2400));
         return;
     }
@@ -471,12 +472,12 @@ pub unsafe fn fn_80759180(this: usize) {
         return;
     }
 
-    if crate::game::layouts::Da2DPlayer::at(this as usize).unk_26a() == 0 && (platform::read_u32(player + 0x1C) & 0x100) != 0 {
+    if crate::game::layouts::Da2DPlayer::at(this as usize).unk_26a() == 0 && (PlUnk80429f50Item::at(player).unk_1c() & 0x100) != 0 {
         vmethod1(this + 0x12C, 0x18, crate::platform::rel(0x8083_24C0));
         return;
     }
 
-    let flags = platform::read_u32(player + 0x14);
+    let flags = PlUnk80429f50Item::at(player).unk_14();
     if flags & 8 == 0 {
         if flags & 4 == 0 {
             crate::game::layouts::Da2DPlayer::at(this as usize).set_unk_244(0);
@@ -588,7 +589,7 @@ pub unsafe fn fn_80759430(this: usize) {
     crate::game::layouts::DBaseActor::at(this as usize).speed_target().set_y(pace);
     crate::game::layouts::DBaseActor::at(this as usize).speed_target().set_z(pace);
 
-    let model = platform::read_u32(crate::game::layouts::Da2DPlayer::at(this as usize).unk_128() as usize + 4) as usize;
+    let model = crate::game::layouts::DPyMdlMng::at(crate::game::layouts::Da2DPlayer::at(this as usize).unk_128() as usize).model() as usize;
     abi_call2!(0x800D_5D10, model, 0);
     vmethod_f32x3_u32(
         model,
@@ -719,7 +720,7 @@ pub unsafe fn fn_807596b0(this: usize) {
     crate::game::layouts::Da2DPlayer::at(this as usize).set_unk_240(0);
     crate::game::layouts::Da2DPlayer::at(this as usize).set_unk_244(0);
 
-    let model = platform::read_u32(crate::game::layouts::Da2DPlayer::at(this as usize).unk_128() as usize + 4) as usize;
+    let model = crate::game::layouts::DPyMdlMng::at(crate::game::layouts::Da2DPlayer::at(this as usize).unk_128() as usize).model() as usize;
     vmethod_f32x3_u32(
         model,
         0x5C,
@@ -756,7 +757,7 @@ pub unsafe fn fn_807596b0(this: usize) {
 /// argument list is a decompiler artefact of the tail call, not a missing `r4`.
 pub unsafe fn fn_80759770(this: usize, state: u32) {
     crate::game::layouts::Da2DPlayer::at(this as usize).set_unk_238(state);
-    let model = platform::read_u32(crate::game::layouts::Da2DPlayer::at(this as usize).unk_128() as usize + 4) as usize;
+    let model = crate::game::layouts::DPyMdlMng::at(crate::game::layouts::Da2DPlayer::at(this as usize).unk_128() as usize).model() as usize;
     vmethod1(model, 0x30, state);
 }
 
@@ -809,7 +810,7 @@ pub unsafe fn fn_80759790(this: usize) {
     ]);
     abi_call6!(
         0x8008_FB60,
-        platform::read_u32(this + 4) & 0xF,
+        FBase::at(this).params() & 0xF,
         crate::platform::rel(0x8081_3C1Cu32), // "Wm_mr_2dlandsmoke"
         0,
         position.as_ptr() as usize,
@@ -859,7 +860,7 @@ pub unsafe fn fn_80759860(this: usize, first: u32) {
         0 => 1,
         _ => 2,
     };
-    let model = platform::read_u32(crate::game::layouts::Da2DPlayer::at(this as usize).unk_128() as usize + 4) as usize;
+    let model = crate::game::layouts::DPyMdlMng::at(crate::game::layouts::Da2DPlayer::at(this as usize).unk_128() as usize).model() as usize;
 
     // unknown: the 0x800D5790 sample layout; only `+4` of each record is read.
     let mut sample_b = crate::platform::GuestLocal::new( [0u32; 3]);
@@ -905,7 +906,7 @@ pub unsafe fn fn_80759860(this: usize, first: u32) {
         crate::game::layouts::Da2DPlayer::at(this as usize).set_unk_380(1);
     } else if crate::game::layouts::Da2DPlayer::at(this as usize).unk_380() != 0 {
         let pane = crate::game::layouts::Da2DPlayer::at(this as usize).unk_26c() as usize;
-        let function = platform::read_u32(pane + 0xB0) as usize;
+        let function = PlUnk80759860::at(pane).unk_b0() as usize;
         if abi_call4!(
             function,
             this + 0x26C,
@@ -1042,9 +1043,8 @@ pub unsafe fn fn_80758010(this: usize) {
     crate::game::layouts::DBaseActor::at(this as usize).scale().set_x(x);
     crate::game::layouts::DBaseActor::at(this as usize).scale().set_y(y);
     crate::game::layouts::DBaseActor::at(this as usize).scale().set_z(z);
-    let kind = platform::read_u8(
-        platform::read_u32(crate::game::layouts::Da2DPlayer::at(this as usize).unk_128() as usize + 4) as usize + 0x151,
-    );
+    let manager = crate::game::layouts::DPyMdlMng::at(crate::game::layouts::Da2DPlayer::at(this as usize).unk_128() as usize);
+    let kind = crate::game::layouts::DPyMdlBase::at(manager.model() as usize).unk_151();
     if kind.wrapping_sub(2) < 2 {
         let shrink = platform::read_f32(crate::platform::rel(0x807C_EA68));
         crate::game::layouts::DBaseActor::at(this as usize).scale().set_x(x * shrink);
@@ -1122,9 +1122,9 @@ pub unsafe fn fn_807586d0(this: usize) {
 
     let index = crate::game::layouts::Da2DPlayer::at(this as usize).unk_248() as usize;
     let players = platform::read_u32(0x8042_9F50) as usize;
-    let player = platform::read_u32(players + index * 4 + 4) as usize;
+    let player = platform::read_u32(players + index * 4 + crate::game::layouts::PlUnk80429f50::OFFSET_UNK_4) as usize;
 
-    if platform::read_u8(player + 0x8C) != 0 {
+    if PlUnk80429f50Item::at(player).unk_8c() != 0 {
         vmethod1(this + 0x12C, 0x18, crate::platform::rel(0x8083_2400));
         return;
     }
@@ -1133,12 +1133,12 @@ pub unsafe fn fn_807586d0(this: usize) {
         return;
     }
 
-    if crate::game::layouts::Da2DPlayer::at(this as usize).unk_26a() == 0 && (platform::read_u32(player + 0x1C) & 0x100) != 0 {
+    if crate::game::layouts::Da2DPlayer::at(this as usize).unk_26a() == 0 && (PlUnk80429f50Item::at(player).unk_1c() & 0x100) != 0 {
         vmethod1(this + 0x12C, 0x18, crate::platform::rel(0x8083_24C0));
         return;
     }
 
-    let flags = platform::read_u32(player + 0x14);
+    let flags = PlUnk80429f50Item::at(player).unk_14();
     if flags & 8 != 0 {
         if (crate::game::layouts::Da2DPlayer::at(this as usize).unk_244() as i32) != 1 {
             abi_call3!(crate::platform::rel(0x8075_83D0), this, 0, 0x8E);
@@ -1197,8 +1197,8 @@ pub unsafe fn fn_807586d0(this: usize) {
 /// and `CONCAT13` blocks are the `psq_st`/`ldexpf` GQR0 save noise, not inputs.
 pub unsafe fn fn_807583d0(this: usize, table: usize, id: u32) {
     let screen = ptr_at(ptr_at(0x8042_A480));
-    let width = platform::read_u16(screen + 4) as f32;
-    let height = platform::read_u16(screen + 6) as f32;
+    let width = PlUnk8042a480::at(screen as usize).unk_4() as f32;
+    let height = PlUnk8042a480::at(screen as usize).unk_6() as f32;
 
     // observed: the same `+4` sample is divided twice, so the bracket reduces
     // to `608.0` (and to NaN when the sample is zero, as shipped).
@@ -1220,7 +1220,7 @@ pub unsafe fn fn_807583d0(this: usize, table: usize, id: u32) {
     let position = crate::platform::GuestLocal::new( [x, y]);
 
     if table != 0 {
-        let mut slot = (platform::read_u32(this + 4) & 0xF) as usize;
+        let mut slot = (FBase::at(this).params() & 0xF) as usize;
         if crate::game::layouts::Da2DPlayer::at(this as usize).unk_238() == 3 {
             slot += 4;
         }
@@ -1334,7 +1334,7 @@ pub unsafe fn fn_80758880(this: usize) {
         crate::game::layouts::Da2DPlayer::at(this as usize).set_unk_250(platform::read_f32(crate::platform::rel(0x807C_EAC4))); // 3.0
     }
 
-    let model = platform::read_u32(crate::game::layouts::Da2DPlayer::at(this as usize).unk_128() as usize + 4) as usize;
+    let model = crate::game::layouts::DPyMdlMng::at(crate::game::layouts::Da2DPlayer::at(this as usize).unk_128() as usize).model() as usize;
     let zero = platform::read_f32(crate::platform::rel(0x807C_EA5C));
     vmethod_f32x3_u32(
         model,
@@ -1465,7 +1465,7 @@ pub unsafe fn fn_80758310(this: usize) {
 
     // observed: the virtual slot lives in the vtable of the word at
     // `*(this + 0x128) + 4`, and the receiver is that same object.
-    let inner = platform::read_u32(crate::game::layouts::Da2DPlayer::at(this as usize).unk_128() as usize + 4) as usize;
+    let inner = crate::game::layouts::DPyMdlMng::at(crate::game::layouts::Da2DPlayer::at(this as usize).unk_128() as usize).model() as usize;
     let vtable = platform::read_u32(inner) as usize;
     let method = platform::read_u32(vtable + 0x5C) as usize;
     call_f32x3_u32x2(
@@ -1534,10 +1534,10 @@ pub unsafe fn fn_80757a80() -> usize {
 /// high - `lwz`/`cmpi`/`bclr 12,2`, the zero store and the `lwzu`/`bctr` are
 /// literal.
 pub unsafe fn fn_80759a20(this: usize) -> u32 {
-    if platform::read_u32(this + 0x380) == 0 {
+    if Da2DPlayer::at(this).unk_380() == 0 {
         return this as u32;
     }
-    platform::write_u32(this + 0x380, 0);
+    Da2DPlayer::at(this).set_unk_380(0);
     vmethod0(this + 0x26C, 0x18)
 }
 

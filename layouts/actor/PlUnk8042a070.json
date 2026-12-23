@@ -6,6 +6,12 @@
       "size": 4,
       "type": "i32",
       "name": "unk_4"
+    },
+    {
+      "offset": 12,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_c"
     }
   ]
 }
