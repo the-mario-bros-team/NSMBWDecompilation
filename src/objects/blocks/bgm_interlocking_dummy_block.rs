@@ -9,6 +9,7 @@ use crate::game::bases::*;
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DaBgmInterlockingDummyBlock};
 use crate::game::layouts::{Unk808283E8};
+use crate::game::layouts::{FBase};
 
 
 /// Runs the `daBgmInterlockingDummyBlock_c` animation attach / clip poll.
@@ -739,7 +740,7 @@ pub unsafe fn fn_80650170(interface: usize, object: u32) -> u32 {
 pub unsafe fn fn_8064e870(actor: usize) {
     abi_call5!(
         0x8006_90C0,
-        actor + 0x524,
+        actor + DaBgmInterlockingDummyBlock::OFFSET_UNK_524,
         0xFFFF_FFFF,
         platform::read_u32(0x8037_7C48),
         0,
@@ -760,16 +761,16 @@ pub unsafe fn fn_8064e870(actor: usize) {
     binding[0] = model;
     abi_call6!(
         0x8016_9D90,
-        actor + 0x544,
+        actor + DaBgmInterlockingDummyBlock::OFFSET_UNK_544,
         binding.as_mut_ptr() as u32,
-        actor + 0x524,
+        actor + DaBgmInterlockingDummyBlock::OFFSET_UNK_524,
         0x20,
         1,
         0
     );
-    abi_call1!(0x8006_4BD0, actor + 0x544);
+    abi_call1!(0x8006_4BD0, actor + DaBgmInterlockingDummyBlock::OFFSET_UNK_544);
 
-    platform::write_u32(actor + DaBgmInterlockingDummyBlock::OFFSET_MODE, platform::read_u32(actor + 4) & 0xFF);
+    platform::write_u32(actor + DaBgmInterlockingDummyBlock::OFFSET_MODE, platform::read_u32(actor + FBase::OFFSET_PARAMS) & 0xFF);
 
     let r_to_l = abi_call2!(0x8023_A0B0, actor + DaBgmInterlockingDummyBlock::OFFSET_BRRES, crate::platform::rel(0x807E_4948u32));
     DaBgmInterlockingDummyBlock::at(actor).set_rtol_clip(r_to_l);
@@ -777,10 +778,10 @@ pub unsafe fn fn_8064e870(actor: usize) {
     let mut r_animation = crate::platform::GuestLocal::new( r_to_l);
     abi_call5!(
         0x8016_50D0,
-        actor + 0x5BC,
+        actor + DaBgmInterlockingDummyBlock::OFFSET_UNK_5BC,
         (r_model.as_mut_ptr() as *mut u32) as u32,
         (r_animation.as_mut_ptr() as *mut u32) as u32,
-        actor + 0x524,
+        actor + DaBgmInterlockingDummyBlock::OFFSET_UNK_524,
         0
     );
     let direction = DaBgmInterlockingDummyBlock::at(actor).mode();
@@ -788,26 +789,26 @@ pub unsafe fn fn_8064e870(actor: usize) {
         let mut clip = crate::platform::GuestLocal::new( [DaBgmInterlockingDummyBlock::at(actor).rtol_clip()]);
         abi_call4!(
             0x8016_51F0,
-            actor + 0x5BC,
-            actor + 0x544,
+            actor + DaBgmInterlockingDummyBlock::OFFSET_UNK_5BC,
+            actor + DaBgmInterlockingDummyBlock::OFFSET_UNK_544,
             clip.as_mut_ptr() as u32,
             1
         );
         call_f32_u32x2(
             0x8016_9F80,
             platform::read_f32(crate::platform::rel(0x807C_8708)),
-            (actor + 0x544) as u32,
-            (actor + 0x5BC) as u32,
+            (actor + DaBgmInterlockingDummyBlock::OFFSET_UNK_544) as u32,
+            (actor + DaBgmInterlockingDummyBlock::OFFSET_UNK_5BC) as u32,
         );
         call_f32_u32(
             0x8016_80E0,
             platform::read_f32(crate::platform::rel(0x807C_8708)),
-            (actor + 0x5BC) as u32,
+            (actor + DaBgmInterlockingDummyBlock::OFFSET_UNK_5BC) as u32,
         );
         call_f32_u32(
             0x8016_8FE0,
             platform::read_f32(crate::platform::rel(0x807C_8708)),
-            (actor + 0x5BC) as u32,
+            (actor + DaBgmInterlockingDummyBlock::OFFSET_UNK_5BC) as u32,
         );
     }
 
@@ -817,10 +818,10 @@ pub unsafe fn fn_8064e870(actor: usize) {
     let mut l_animation = crate::platform::GuestLocal::new( l_to_r);
     abi_call5!(
         0x8016_50D0,
-        actor + 0x584,
+        actor + DaBgmInterlockingDummyBlock::OFFSET_UNK_584,
         (l_model.as_mut_ptr() as *mut u32) as u32,
         (l_animation.as_mut_ptr() as *mut u32) as u32,
-        actor + 0x524,
+        actor + DaBgmInterlockingDummyBlock::OFFSET_UNK_524,
         0
     );
     let direction = DaBgmInterlockingDummyBlock::at(actor).mode();
@@ -828,29 +829,29 @@ pub unsafe fn fn_8064e870(actor: usize) {
         let mut clip = crate::platform::GuestLocal::new( [DaBgmInterlockingDummyBlock::at(actor).ltor_clip()]);
         abi_call4!(
             0x8016_51F0,
-            actor + 0x584,
-            actor + 0x544,
+            actor + DaBgmInterlockingDummyBlock::OFFSET_UNK_584,
+            actor + DaBgmInterlockingDummyBlock::OFFSET_UNK_544,
             clip.as_mut_ptr() as u32,
             1
         );
         call_f32_u32x2(
             0x8016_9F80,
             platform::read_f32(crate::platform::rel(0x807C_8708)),
-            (actor + 0x544) as u32,
-            (actor + 0x584) as u32,
+            (actor + DaBgmInterlockingDummyBlock::OFFSET_UNK_544) as u32,
+            (actor + DaBgmInterlockingDummyBlock::OFFSET_UNK_584) as u32,
         );
         call_f32_u32(
             0x8016_80E0,
             platform::read_f32(crate::platform::rel(0x807C_8708)),
-            (actor + 0x584) as u32,
+            (actor + DaBgmInterlockingDummyBlock::OFFSET_UNK_584) as u32,
         );
         call_f32_u32(
             0x8016_8FE0,
             platform::read_f32(crate::platform::rel(0x807C_8708)),
-            (actor + 0x584) as u32,
+            (actor + DaBgmInterlockingDummyBlock::OFFSET_UNK_584) as u32,
         );
     }
-    abi_call1!(0x8006_90E0, actor + 0x524);
+    abi_call1!(0x8006_90E0, actor + DaBgmInterlockingDummyBlock::OFFSET_UNK_524);
 }
 
 /// Resets the colour and angle triple of a small screen object.
