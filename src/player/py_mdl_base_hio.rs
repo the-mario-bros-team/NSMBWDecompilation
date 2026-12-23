@@ -17,6 +17,7 @@ use crate::game::player::*;
 ///
 /// # Original
 /// - Ghidra: `FUN_8005DBE0` at `0x8005DBE0` (64 bytes)
+/// - Symbol: `dPyMdlBase_HIO_c::__dt()`
 /// - Evidence: `work/ghidra/main-gb/export/8005dbe0_FUN_8005dbe0.c`
 ///
 /// # Arguments
@@ -53,6 +54,7 @@ pub unsafe fn fn_8005dbe0(this: usize, destroy: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005DC40` at `0x8005DC40` (60 bytes)
+/// - Symbol: `dPyMdlBase_HIO_c::getValue(dPyModelData_s, unsigned char)`
 /// - Evidence: `work/ghidra/main-gb/export/8005dc40_FUN_8005dc40.c`
 ///
 /// # Arguments
@@ -90,6 +92,7 @@ pub unsafe fn fn_8005dc40(context: usize, values: usize, index: i32) -> f32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005DC20` at `0x8005DC20` (20 bytes)
+/// - Symbol: `dPyMdlBase_HIO_c::changeHioType(unsigned char)`
 /// - Evidence: `work/ghidra/main-gb/export/8005dc20_FUN_8005dc20.c`
 ///
 /// # Arguments
@@ -126,6 +129,7 @@ pub unsafe fn fn_8005dc20(_unused: u32, index: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005DB00` at `0x8005DB00` (220 bytes)
+/// - Symbol: `dPyMdlBase_HIO_c::__ct()`
 /// - Evidence: `work/ghidra/main-gb/export/8005db00_FUN_8005db00.c`
 ///
 /// # Arguments

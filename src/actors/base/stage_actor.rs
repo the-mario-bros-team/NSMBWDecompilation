@@ -57,6 +57,8 @@ use crate::game::player::*;
 /// `0x43300000` double conversion); medium for the *meaning* of `1`, which the
 /// caller [`fn_80064f50`] treats as a hit while the flags are literally
 /// "outside the band".
+///
+/// Symbol: `dStageActor_c::outOfZone(Point3d, float*, unsigned char)`
 pub unsafe fn fn_80064da0(object: usize, position: usize, region: usize, owner: u32) -> u32 {
     let local = platform::read_u32(PLAYER_ARRAY_8042A1C8) as usize;
     let index = platform::read_u8(local + 0x120E) as usize;

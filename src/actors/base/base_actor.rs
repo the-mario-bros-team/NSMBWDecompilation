@@ -16,6 +16,7 @@ use crate::game::player::*;
 ///
 /// # Original
 /// - Ghidra: `FUN_8006c6d0` at `0x8006C6D0` (280 bytes)
+/// - Symbol: `dBaseActor_c::__ct()`
 /// - Evidence: `work/ghidra/main-gb/export/8006c6d0_FUN_8006c6d0.c`
 /// - Prologue 20 bytes at `0x8006C6D0`, `blr` at `0x8006C7E4`; real extent
 ///   `0x118` = 280 bytes, matching the tsv.
@@ -117,6 +118,7 @@ pub unsafe fn fn_8006c6d0(this: usize) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_8006c7f0` at `0x8006C7F0` (116 bytes)
+/// - Symbol: `dBaseActor_c::__dt()`
 /// - Evidence: `work/ghidra/main-gb/export/8006c7f0_FUN_8006c7f0.c`
 /// - Prologue 20 bytes at `0x8006C7F0`, `blr` at `0x8006C860`; real extent
 ///   `0x74` = 116 bytes, matching the tsv. It is `vtable + 0x48` of
@@ -166,6 +168,7 @@ pub unsafe fn fn_8006c7f0(this: usize, mode: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_8006c870` at `0x8006C870` (44 bytes)
+/// - Symbol: `dBaseActor_c::preCreate()`
 /// - Evidence: `work/ghidra/main-gb/export/8006c870_FUN_8006c870.c`
 /// - Prologue 12 bytes at `0x8006C870`, `blr` at `0x8006C898`; real extent
 ///   `0x2C` = 44 bytes, matching the tsv. The word at `0x8006C880` decodes as
@@ -230,6 +233,8 @@ pub unsafe fn fn_8006c870() -> u32 {
 /// # Confidence
 /// high - 4 bytes is exactly one `b`, the target was recomputed from the word,
 /// and the target is already translated as [`fn_8006c570`].
+///
+/// Symbol: `dBaseActor_c::postCreate(fBase_c::MAIN_STATE_e)`
 pub unsafe fn fn_8006c8a0(this: usize, stage: u32) {
     fn_8006c570(this, stage);
 }
@@ -268,6 +273,8 @@ pub unsafe fn fn_8006c8a0(this: usize, stage: u32) {
 /// # Confidence
 /// high - the pass-through of `r3`, the call and the three-instruction fold are
 /// literal.
+///
+/// Symbol: `dBaseActor_c::preDelete()`
 pub unsafe fn fn_8006c8b0(this: usize) -> u32 {
     let value = fn_8006c580(this);
     (value.wrapping_neg() | value) >> 31
@@ -298,6 +305,8 @@ pub unsafe fn fn_8006c8b0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - a single tail branch with both argument registers unchanged.
+///
+/// Symbol: `dBaseActor_c::postDelete(fBase_c::MAIN_STATE_e)`
 pub unsafe fn fn_8006c8e0(this: usize, mode: u32) {
     crate::actors::base::d_base::fn_8006c5b0(this, mode);
 }
@@ -346,6 +355,8 @@ pub unsafe fn fn_8006c8e0(this: usize, mode: u32) {
 /// # Confidence
 /// high - every load offset, immediate, branch and the `cntlzw`/`rlwinm` fold
 /// are literal.
+///
+/// Symbol: `dBaseActor_c::preExecute()`
 pub unsafe fn fn_8006c8f0(this: usize) -> u32 {
     // `0x8006C5C0`'s own body; its result stays in `r3` for the gate below.
     let gate = fn_8006c5c0(this);
@@ -411,6 +422,8 @@ pub unsafe fn fn_8006c8f0(this: usize) -> u32 {
 /// high - all six loads, the three `fsubs` and the six stores are literal, and
 /// the `(this, stage)` shape matches the base slot it replaces: the base table's
 /// `+0x28` is the empty hook [`fn_8006c600`], which this override still runs.
+///
+/// Symbol: `dBaseActor_c::postExecute(fBase_c::MAIN_STATE_e)`
 pub unsafe fn fn_8006c980(this: usize, stage: u32) {
     if stage == 2 {
         let actor = DBaseActor { addr: this as u32 };
@@ -469,6 +482,8 @@ pub unsafe fn fn_8006c980(this: usize, stage: u32) {
 /// high - the call, the gate, the byte load and the three-instruction fold are
 /// literal, and `0x8006C610`'s body was re-read from the image to confirm the
 /// predicate is its last call.
+///
+/// Symbol: `dBaseActor_c::preDraw()`
 pub unsafe fn fn_8006c9f0(this: usize) -> u32 {
     let gate = fn_8006c610(this);
     if gate == 0 {
@@ -505,6 +520,8 @@ pub unsafe fn fn_8006c9f0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - three words, all re-read from the image.
+///
+/// Symbol: `dBaseActor_c::postDraw(fBase_c::MAIN_STATE_e)`
 pub unsafe fn fn_8006ca40(_this: usize, _mode: u32) {
     fn_8006c650();
 }
@@ -542,6 +559,8 @@ pub unsafe fn fn_8006ca40(_this: usize, _mode: u32) {
 ///
 /// # Confidence
 /// high - two literal stores at the offsets the constructor reads.
+///
+/// Symbol: `dBaseActor_c::setTmpCtData(const mVec3_c*, const mAng3_c*)`
 pub unsafe fn fn_8006ca70(position: u32, angles: u32) {
     platform::write_u32(W213F_SDA_POS_80429D98, position);
     platform::write_u32(W213F_SDA_ANGLE_80429D9C, angles);
@@ -590,6 +609,8 @@ pub unsafe fn fn_8006ca70(position: u32, angles: u32) {
 /// high - the argument permutation, the `lhz` source and the `li r6,2` are
 /// literal, and `0x8007EA80` confirms both the return value and the second
 /// argument's shape.
+///
+/// Symbol: `dBaseActor_c::construct(unsigned short, unsigned long, const mVec3_c*, const mAng3_c*)`
 pub unsafe fn fn_8006ca80(id: u32, arg_c: u32, position: u32, angles: u32) -> u32 {
     fn_8006ca70(position, angles);
     let key = platform::read_u16(W214A_MODE_80428732_A) as u32;
@@ -637,6 +658,8 @@ pub unsafe fn fn_8006ca80(id: u32, arg_c: u32, position: u32, angles: u32) -> u3
 /// high - the loop, the cursor update order and the two-step vtable load are
 /// literal; the `0x80377A10` walker is already translated as
 /// `crate::resource::registry::fn_80162db0`.
+///
+/// Symbol: `dBaseActor_c::draw2DActorOnLyt1()`
 pub unsafe fn fn_8006cae0() {
     let mut cursor = 0u32;
     loop {
@@ -692,6 +715,8 @@ pub unsafe fn fn_8006cae0() {
 /// # Confidence
 /// high - the full register permutation is visible in the disassembly and the
 /// tail call is unchanged from [`fn_8006ca80`].
+///
+/// Symbol: `dBaseActor_c::construct(unsigned short, dBase_c*, unsigned long, const mVec3_c*, const mAng3_c*)`
 pub unsafe fn fn_8006cba0(id: u32, owner: u32, arg_c: u32, position: u32, angles: u32) -> u32 {
     fn_8006ca70(position, angles);
     fn_8006c6b0(id, owner, arg_c, 2)
@@ -740,6 +765,8 @@ pub unsafe fn fn_8006cba0(id: u32, owner: u32, arg_c: u32, position: u32, angles
 /// and the `psq_l`-with-`s16`-quantisation sequence around the `+0x108` load
 /// is read as the plain `(s16) -> f32` conversion that Ghidra's quantised
 /// decomposition describes. All offsets, constants and stores are literal.
+///
+/// Symbol: `dBaseActor_c::calcSpeed()`
 pub unsafe fn fn_8006cc00(object: usize) {
     let actor = DBaseActor { addr: object as u32 };
     // observed: `psq_l` through GQR3, which the game sets to 0x00050005 (u16,
@@ -797,6 +824,8 @@ pub unsafe fn fn_8006cc00(object: usize) {
 /// documented roles of the two callees in `runtime::dvd` and
 /// `resource::registry`, and the `+0x102` field is the second of the
 /// `+0x100..+0x104` angle triple recorded for this actor family.
+///
+/// Symbol: `dBaseActor_c::makeMtx()`
 pub unsafe fn fn_8006ccb0(object: usize) {
     let actor = DBaseActor { addr: object as u32 };
     let pos = actor.pos();
@@ -833,6 +862,8 @@ pub unsafe fn fn_8006ccb0(object: usize) {
 ///
 /// # Confidence
 /// high - three load/add/store sequences, every offset literal.
+///
+/// Symbol: `dBaseActor_c::posMove(mVec3_c&)`
 pub unsafe fn fn_8006cd00(object: usize, delta: usize) {
     let pos = DBaseActor { addr: object as u32 }.pos();
     let delta = Vec3 { addr: delta as u32 };
@@ -868,6 +899,8 @@ pub unsafe fn fn_8006cd00(object: usize, delta: usize) {
 ///
 /// # Confidence
 /// high - the tail call and its argument are literal.
+///
+/// Symbol: `dBaseActor_c::posMove()`
 pub unsafe fn fn_8006cd40(object: usize) {
     fn_8006cd00(object, DBaseActor { addr: object as u32 }.speed().addr as usize);
 }
@@ -906,6 +939,8 @@ pub unsafe fn fn_8006cd40(object: usize) {
 ///
 /// # Confidence
 /// high - the call order, the copied word and the one store are literal.
+///
+/// Symbol: `dBaseActor_c::calcSpeedXY()`
 pub unsafe fn fn_8006cd50(object: usize) {
     let actor = DBaseActor { addr: object as u32 };
     fn_8006ce10(object);
@@ -942,6 +977,8 @@ pub unsafe fn fn_8006cd50(object: usize) {
 /// # Confidence
 /// high - the two comparison/branch pairs and the `fadds`/`fsubs` halves are
 /// literal in `main.elf`; only the field's plain-English name is inferred.
+///
+/// Symbol: `dBaseActor_c::calcSpeedX()`
 pub unsafe fn fn_8006cd90(object: usize) {
     let actor = DBaseActor { addr: object as u32 };
     let step = actor.accel();
@@ -994,6 +1031,8 @@ pub unsafe fn fn_8006cd90(object: usize) {
 ///
 /// # Confidence
 /// high - `fadds`, one `fcmpu` and one conditional `fmr`, all literal.
+///
+/// Symbol: `dBaseActor_c::calcSpeedY()`
 pub unsafe fn fn_8006cde0(object: usize) {
     let actor = DBaseActor { addr: object as u32 };
     let mut value = actor.speed().y() + actor.gravity();
@@ -1033,6 +1072,8 @@ pub unsafe fn fn_8006cde0(object: usize) {
 /// # Confidence
 /// high - the mirror-image `fadds`/`fsubs` halves, the redundant `bclr 4,1`
 /// guard at `0x8006CE40` and the two clamps are literal.
+///
+/// Symbol: `dBaseActor_c::calcSpeedF()`
 pub unsafe fn fn_8006ce10(object: usize) {
     let actor = DBaseActor { addr: object as u32 };
     let step = actor.accel();
@@ -1090,6 +1131,8 @@ pub unsafe fn fn_8006ce10(object: usize) {
 /// high - both halves and both clamps were read instruction by instruction in
 /// `main.elf` (`fsubs` at `0x8006CE84`, `fadds` at `0x8006CEA8`) and agree
 /// with the Ghidra C; only the field name is inferred.
+///
+/// Symbol: `dBaseActor_c::calcFallSpeed()`
 pub unsafe fn fn_8006ce70(object: usize) {
     let actor = DBaseActor { addr: object as u32 };
     let step = actor.gravity();
@@ -1121,6 +1164,7 @@ pub unsafe fn fn_8006ce70(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8006ced0` at `0x8006CED0` (52 bytes)
+/// - Symbol: `dBaseActor_c::getCenterPos() const`
 /// - Evidence: `work/ghidra/main-gb/export/8006ced0_FUN_8006ced0.c`
 /// - observed: no prologue at all; three `lfs` pairs and three `fadds`, `blr`
 ///   at `0x8006CF00`; real extent `0x34` = 52 bytes, matching the tsv.
@@ -1185,6 +1229,8 @@ pub unsafe fn fn_8006ced0(out: usize, src: usize) {
 ///
 /// # Confidence
 /// high - two words; the list address is `r13 = 0x8042F680` minus `0x58E0`.
+///
+/// Symbol: `dBaseActor_c::GetProfNameActorNum(unsigned short)`
 pub unsafe fn fn_8006cf10(_this: usize, prof_name: u32) -> u32 {
     platform::call2(0x8016_2C60, 0x8042_9DA0, prof_name)
 }

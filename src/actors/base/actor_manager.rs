@@ -20,6 +20,7 @@ use crate::game::player::*;
 ///
 /// # Original
 /// - Ghidra: `FUN_800663e0` at `0x800663E0` (64 bytes)
+/// - Symbol: `dActorMng_c::FloorEntryInfo::__dt()`
 /// - Evidence: `work/ghidra/main-gb/export/800663e0_FUN_800663e0.c`
 /// - observed: `blr` at `0x8006641C`, so the 64-byte size is the real extent.
 ///
@@ -64,6 +65,7 @@ pub unsafe fn fn_800663e0(object: u32, count: i32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80066420` at `0x80066420` (112 bytes)
+/// - Symbol: `dActorMng_c::__dt()`
 /// - Evidence: `work/ghidra/main-gb/export/80066420_FUN_80066420.c`
 /// - observed: `blr` at `0x8006648C`, so the 112-byte size is the real extent.
 /// - observed: `stw r0,-0x5940(r13)` at `0x8006644C` is `0x80429D40`, the
@@ -118,6 +120,7 @@ pub unsafe fn fn_80066420(this: u32, count: i32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80066490` at `0x80066490` (96 bytes)
+/// - Symbol: `dActorMng_c::ActorInfoAllClear()`
 /// - Evidence: `work/ghidra/main-gb/export/80066490_FUN_80066490.c`
 /// - observed: `blr` at `0x800664EC`, so the 96-byte size is the real extent.
 /// - observed: `lfs r0,r2-0x74EC` resolves to `0x8042BB94` = `-8000.0f` with
@@ -169,6 +172,7 @@ pub unsafe fn fn_80066490(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_800664f0` at `0x800664F0` (80 bytes)
+/// - Symbol: `dActorMng_c::getEnvLightNo()`
 /// - Evidence: `work/ghidra/main-gb/export/800664f0_FUN_800664f0.c`
 /// - observed: `blr` at `0x8006653C`, so the 80-byte size is the real extent.
 ///
@@ -211,6 +215,7 @@ pub unsafe fn fn_800664f0() -> u16 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80066540` at `0x80066540` (44 bytes)
+/// - Symbol: `dActorMng_c::envAllWaterCheck()`
 /// - Evidence: `work/ghidra/main-gb/export/80066540_FUN_80066540.c`
 /// - observed: `blr` at `0x80066568`, so the 44-byte size is the real extent.
 ///
@@ -243,6 +248,7 @@ pub unsafe fn fn_80066540() -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80066570` at `0x80066570` (44 bytes)
+/// - Symbol: `dActorMng_c::envObakeCheck()`
 /// - Evidence: `work/ghidra/main-gb/export/80066570_FUN_80066570.c`
 /// - observed: `blr` at `0x80066598`, so the 44-byte size is the real extent.
 ///
@@ -283,6 +289,7 @@ pub unsafe fn fn_80066570() -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_800665d0` at `0x800665D0` (84 bytes)
+/// - Symbol: `dActorMng_c::getObjBgZpos(unsigned char)`
 /// - Evidence: `work/ghidra/main-gb/export/800665d0_FUN_800665d0.c`
 /// - observed: `blr` at `0x80066620`, so the 84-byte size is the real extent.
 /// - observed: `0x8042BB98` = `400.0f`, `0x8042BB9C` = `-3100.0f`,
@@ -341,6 +348,7 @@ pub unsafe fn fn_800665d0(source: usize, mode: u32) -> f32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80066630` at `0x80066630` (272 bytes)
+/// - Symbol: `dActorMng_c::createUpCoin(const mVec3_c&, unsigned char, unsigned char, unsigned char)`
 /// - Evidence: `work/ghidra/main-gb/export/80066630_FUN_80066630.c`
 /// - observed: `blr` at `0x8006673C`, and the next entry starts at `0x80066740`,
 ///   so the real extent is 272 bytes. The older
@@ -434,6 +442,7 @@ pub unsafe fn fn_80066630(owner: u32, pos: usize, selector: u32, count: i32, kin
 ///
 /// # Original
 /// - Ghidra: `FUN_80066740` at `0x80066740` (108 bytes)
+/// - Symbol: `dActorMng_c::createJumpCoin(const mVec3_c&, unsigned char, unsigned char)`
 /// - Evidence: `work/ghidra/main-gb/export/80066740_FUN_80066740.c`
 /// - observed: save stub at `0x802DCD74`, the `blr` at `0x800667A8`;
 ///   108 bytes exact.
@@ -476,6 +485,7 @@ pub unsafe fn fn_80066740(_unused: u32, owner: u32, count: i32, tag: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_800667B0` at `0x800667B0` (108 bytes)
+/// - Symbol: `dActorMng_c::createBlockDownCoin(const mVec3_c&, unsigned char, unsigned char)`
 /// - Evidence: `work/ghidra/main-gb/export/800667b0_FUN_800667b0.c`
 /// - observed: save stub at `0x802DCD74`, the `blr` at `0x80066818`;
 ///   108 bytes exact.
@@ -518,6 +528,7 @@ pub unsafe fn fn_800667b0(_unused: u32, owner: u32, count: i32, tag: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80066820` at `0x80066820` (56 bytes)
+/// - Symbol: `dActorMng_c::floorEntryBufferAllClear()`
 /// - Evidence: `work/ghidra/main-gb/export/80066820_FUN_80066820.c`
 /// - observed: no prologue at all, the `blr` at `0x80066854`; 56 bytes exact.
 ///
@@ -565,6 +576,7 @@ pub unsafe fn fn_80066820(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_800668F0` at `0x800668F0` (188 bytes)
+/// - Symbol: `dActorMng_c::floorEntryBufferCheck(mVec2_c*)`
 /// - Evidence: `work/ghidra/main-gb/export/800668f0_FUN_800668f0.c`
 /// - observed: prologue through the three `stw` saves, the `blr` at
 ///   `0x800669A8`; 188 bytes exact.
@@ -635,6 +647,7 @@ pub unsafe fn fn_800668f0(mut record: usize, point: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80066A40` at `0x80066A40` (540 bytes)
+/// - Symbol: `dActorMng_c::allEnemyDeath(int)`
 /// - Evidence: `work/ghidra/main-gb/export/80066a40_FUN_80066a40.c`
 /// - observed: save stub at `0x802DCD68`, epilogue at `0x802DCDB4`, the `blr`
 ///   at `0x80066C58`; 540 bytes exact.
@@ -784,6 +797,7 @@ pub unsafe fn fn_80066a40(arg1: u32, mode: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80066C60` at `0x80066C60` (572 bytes)
+/// - Symbol: `dActorMng_c::soroban_playercheck()`
 /// - Evidence: `work/ghidra/main-gb/export/80066c60_FUN_80066c60.c`
 /// - observed: save stub at `0x802DCD70`, epilogue at `0x802DCDBC`, the `blr`
 ///   at `0x80066E98`; 572 bytes exact.
@@ -933,6 +947,7 @@ pub unsafe fn fn_80066c60(manager: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80066EA0` at `0x80066EA0` (32 bytes)
+/// - Symbol: `dActorMng_c::soroban_fuki_execute()`
 /// - Evidence: `work/ghidra/main-gb/export/80066ea0_FUN_80066ea0.c`
 ///
 /// # Arguments
@@ -981,6 +996,7 @@ pub unsafe fn fn_80066ea0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80066EC0` at `0x80066EC0` (176 bytes)
+/// - Symbol: `dActorMng_c::finalUpdate()`
 /// - Evidence: `work/ghidra/main-gb/export/80066ec0_FUN_80066ec0.c`
 ///
 /// # Arguments
@@ -1045,6 +1061,7 @@ pub unsafe fn fn_80066ec0() {
 ///
 /// # Original
 /// - Ghidra: `FUN_80066F70` at `0x80066F70` (52 bytes)
+/// - Symbol: `dActorMng_c::execute()`
 /// - Evidence: `work/ghidra/main-gb/export/80066f70_FUN_80066f70.c`
 ///
 /// # Arguments

@@ -25,6 +25,7 @@ mod from_stage {
 ///
 /// # Original
 /// - Ghidra: `FUN_800b56e0` at `0x800B56E0` (348 bytes)
+/// - Symbol: `dActor_c::screenCullCheck(const mVec3_c&, const sRangeDataF&, sRangeDataF, unsigned char)`
 /// - Evidence: `work/ghidra/main-gb/export/800b56e0_FUN_800b56e0.c`
 /// - observed: `fVar6 = *(float *)(unaff_r2 + -0x6ae8) / *(float *)(*(int *)
 ///   (unaff_r13 + -0x58b0) + 0x90028);`, the `fVar5 * fVar7` / `fVar5 * fVar6`
@@ -101,6 +102,7 @@ mod from_player {
 ///
 /// # Original
 /// - Ghidra: `FUN_80064110` at `0x80064110` (412 bytes)
+/// - Symbol: `dActor_c::__ct()`
 /// - Evidence: `work/ghidra/main-gb/export/80064110_FUN_80064110.c`
 ///
 /// # Arguments
@@ -222,6 +224,7 @@ pub unsafe fn fn_80064110(this: usize) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_800642B0` at `0x800642B0` (148 bytes)
+/// - Symbol: `dActor_c::__dt()`
 /// - Evidence: `work/ghidra/main-gb/export/800642b0_FUN_800642b0.c`
 ///
 /// # Arguments
@@ -298,6 +301,8 @@ pub unsafe fn fn_800642b0(this: usize, count: i32) -> usize {
 /// are inherited from Ghidra's typing of the ultimate target. Real extent is
 /// the full 4 bytes of `functions.tsv`; the three bytes of pad that follow
 /// belong to the next entry at `0x80064390`.
+///
+/// Symbol: `dActor_c::postCreate(fBase_c::MAIN_STATE_e)`
 pub unsafe fn fn_80064380(param_1: u32, param_2: u32) {
     platform::call2(FN_80161DA0_B, param_1, param_2);
 }
@@ -311,6 +316,7 @@ pub unsafe fn fn_80064380(param_1: u32, param_2: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_800643F0` at `0x800643F0` (160 bytes)
+/// - Symbol: `dActor_c::preExecute()`
 /// - Evidence: `work/ghidra/main-gb/export/800643f0_FUN_800643f0.c`
 ///
 /// # Arguments
@@ -374,6 +380,7 @@ pub unsafe fn fn_800643f0(this: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80064490` at `0x80064490` (168 bytes)
+/// - Symbol: `dActor_c::postExecute(fBase_c::MAIN_STATE_e)`
 /// - Evidence: `work/ghidra/main-gb/export/80064490_FUN_80064490.c`
 ///
 /// # Arguments
@@ -443,6 +450,7 @@ pub unsafe fn fn_80064490(this: usize, mode: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80064540` at `0x80064540` (160 bytes)
+/// - Symbol: `dActor_c::preDraw()`
 /// - Evidence: `work/ghidra/main-gb/export/80064540_FUN_80064540.c`
 ///
 /// # Arguments
@@ -502,6 +510,7 @@ pub unsafe fn fn_80064540(this: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80064600` at `0x80064600` (8 bytes)
+/// - Symbol: `dActor_c::setTmpCtData(unsigned char)`
 /// - Evidence: `work/ghidra/main-gb/export/80064600_FUN_80064600.c`
 ///
 /// The whole body is `stb r3,0xffffa690(r13)` followed by `blr`; the 8 bytes
@@ -538,6 +547,7 @@ pub unsafe fn fn_80064600(tag: u8) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80064610` at `0x80064610` (104 bytes)
+/// - Symbol: `dActor_c::construct(unsigned short, unsigned long, const mVec3_c*, const mAng3_c*, unsigned char)`
 /// - Evidence: `work/ghidra/main-gb/export/80064610_FUN_80064610.c`
 ///
 /// The prologue saves `r28..r31` (`stwu`/`mfspr`/`stw` + four `stw`), the fifth
@@ -579,6 +589,7 @@ pub unsafe fn fn_80064610(arg1: u32, arg2: u32, arg3: u32, arg4: u32, tag: u32) 
 ///
 /// # Original
 /// - Ghidra: `FUN_80064680` at `0x80064680` (96 bytes)
+/// - Symbol: `dActor_c::construct(unsigned short, dBase_c*, unsigned long, const mVec3_c*, const mAng3_c*, unsigned char)`
 /// - Evidence: `work/ghidra/main-gb/export/80064680_FUN_80064680.c`
 ///
 /// Ghidra prints the prologue as `FUN_802dcd74()` returning a pair; that call is
@@ -624,6 +635,7 @@ pub unsafe fn fn_80064680(arg1: u32, arg2: u32, arg3: u32, arg4: u32, arg5: u32,
 ///
 /// # Original
 /// - Ghidra: `FUN_800646E0` at `0x800646E0` (64 bytes)
+/// - Symbol: `dActor_c::setKind(unsigned char)`
 /// - Evidence: `work/ghidra/main-gb/export/800646e0_FUN_800646e0.c`
 ///
 /// `stb r4,0x38c(r3)`; `lwz r12,0x60(r3)`; `lwz r12,0x4c(r12)`;
@@ -666,6 +678,7 @@ pub unsafe fn fn_800646e0(object: usize, kind: u8) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80064720` at `0x80064720` (24 bytes)
+/// - Symbol: `dActor_c::setSearchNearPlayerFunc(int)`
 /// - Evidence: `work/ghidra/main-gb/export/80064720_FUN_80064720.c`
 ///
 /// `lis r4,0x802f`; `rlwinm r0,r3,2,0,29`; `addi r4,r4,-3288`;
@@ -710,6 +723,7 @@ pub unsafe fn fn_80064720(mode: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80064740` at `0x80064740` (80 bytes)
+/// - Symbol: `dActor_c::searchNearPlayer(mVec2_c&)`
 /// - Evidence: `work/ghidra/main-gb/export/80064740_FUN_80064740.c`
 ///
 /// `stwu`; save `r31`; `mr r4,r3`; `addi r3,r1,16`; `bl 0x8006CED0`; two
@@ -758,6 +772,7 @@ pub unsafe fn fn_80064740(object: usize, out: *mut f32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80064790` at `0x80064790` (12 bytes)
+/// - Symbol: `dActor_c::searchNearPlayer_Main(mVec2_c&, const mVec2_c&)`
 /// - Evidence: `work/ghidra/main-gb/export/80064790_FUN_80064790.c`
 ///
 /// Three words: the load, the `mtspr` and the `bcctr`. The `functions.tsv`
@@ -804,6 +819,7 @@ pub unsafe fn fn_80064790(out: *mut f32, origin: *const f32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_800647A0` at `0x800647A0` (212 bytes)
+/// - Symbol: `dActor_c::searchNearPlayerNormal(mVec2_c&, const mVec2_c&)`
 /// - Evidence: `work/ghidra/main-gb/export/800647a0_FUN_800647a0.c`
 ///
 /// Ghidra prints the prologue as `FUN_802dcd74()` plus two bogus `ldexpf`
@@ -872,6 +888,7 @@ pub unsafe fn fn_800647a0(out: *mut f32, origin: *const f32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80064A10` at `0x80064A10` (24 bytes)
+/// - Symbol: `dActor_c::setGetTrgToSrcDirFunc(int)`
 /// - Evidence: `work/ghidra/main-gb/export/80064a10_FUN_80064a10.c`
 ///
 /// Byte-for-byte the twin of [`fn_80064720`] with `addi r4,r4,-3276` (`0x802EF334`)
@@ -912,6 +929,7 @@ pub unsafe fn fn_80064a10(mode: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80064A30` at `0x80064A30` (12 bytes)
+/// - Symbol: `dActor_c::getTrgToSrcDir_Main(float, float)`
 /// - Evidence: `work/ghidra/main-gb/export/80064a30_FUN_80064a30.c`
 ///
 /// `lwz r12,0xffffa680(r13)`; `mtspr CTR,r12`; `bcctr 20,0`; one padding word.
@@ -991,6 +1009,8 @@ pub unsafe fn fn_80064a30(a: f32, b: f32) -> u32 {
 /// `mfcr` / `rlwinm` / `cntlzw` idiom encodes, not a simplification of a
 /// symmetric `|diff| <= tolerance` test. The `0x80101AA0` argument order
 /// (`r3` plus `f1`) is confirmed by the `fmr f1,f30` before the second call.
+///
+/// Symbol: `dActor_c::getTrgToSrcDirLoop(float, float)`
 pub unsafe fn fn_80064a50(object: usize, from: f32, to: f32) -> u32 {
     let wrap = crate::platform::guest_fn!(FN_80101AA0_D, fn(u32, f32) -> f32);
     let first = wrap(object as u32, from);
@@ -1040,6 +1060,8 @@ pub unsafe fn fn_80064a50(object: usize, from: f32, to: f32) -> u32 {
 ///
 /// # Confidence
 /// high - three instructions, no computation, and the installer target is known.
+///
+/// Symbol: `dActor_c::changePosAngle(mVec3_c*, mAng3_c*, int)`
 pub unsafe fn fn_80064af0(out: usize, input: usize, mode: u32) -> u32 {
     let backend = platform::read_u32(FN_BACKEND_8042A228_D) as usize;
     platform::call3(backend, out as u32, input as u32, mode)
@@ -1078,6 +1100,8 @@ pub unsafe fn fn_80064af0(out: usize, input: usize, mode: u32) -> u32 {
 /// # Confidence
 /// high - the tail call and the whole callee body are visible, and the table
 /// contents were read from the image.
+///
+/// Symbol: `dActor_c::setChangePosAngleFunc(int)`
 pub unsafe fn fn_80064b00(index: u32) {
     // `b 0x80101BC0` - the thunk stores `FN_BACKEND_TABLE_802F4A18_D[index]`
     // into `FN_BACKEND_8042A228_D`.
@@ -1110,6 +1134,8 @@ pub unsafe fn fn_80064b00(index: u32) {
 ///
 /// # Confidence
 /// high - eight bytes: `li r4,0` plus one `b`.
+///
+/// Symbol: `dActor_c::setSoftLight_Enemy(m3d::bmdl_c&)`
 pub unsafe fn fn_80064bd0(handle: u32) -> u32 {
     platform::call2(FN_HANDLE_WALK_A_800B4170_D, handle, 0)
 }
@@ -1135,6 +1161,8 @@ pub unsafe fn fn_80064bd0(handle: u32) -> u32 {
 ///
 /// # Confidence
 /// high - eight bytes: `li r4,0` plus one `b`.
+///
+/// Symbol: `dActor_c::setSoftLight_Map(m3d::bmdl_c&)`
 pub unsafe fn fn_80064be0(handle: u32) -> u32 {
     platform::call2(FN_HANDLE_WALK_B_800B3F50_D, handle, 0)
 }
@@ -1160,6 +1188,8 @@ pub unsafe fn fn_80064be0(handle: u32) -> u32 {
 ///
 /// # Confidence
 /// high - eight bytes: `li r4,0` plus one `b`.
+///
+/// Symbol: `dActor_c::setSoftLight_MapObj(m3d::bmdl_c&)`
 pub unsafe fn fn_80064bf0(handle: u32) -> u32 {
     platform::call2(FN_HANDLE_WALK_C_800B42B0_D, handle, 0)
 }
@@ -1185,6 +1215,8 @@ pub unsafe fn fn_80064bf0(handle: u32) -> u32 {
 ///
 /// # Confidence
 /// high - eight bytes: `li r4,0` plus one `b`.
+///
+/// Symbol: `dActor_c::setSoftLight_Boss(m3d::bmdl_c&)`
 pub unsafe fn fn_80064c00(handle: u32) -> u32 {
     platform::call2(FN_HANDLE_WALK_D_800B4050_D, handle, 0)
 }
@@ -1225,6 +1257,8 @@ pub unsafe fn fn_80064c00(handle: u32) -> u32 {
 /// # Confidence
 /// high - every branch of the disassembly is a plain null test plus a bit
 /// operation; the `300` constant is literal (`li r0,0x12C`).
+///
+/// Symbol: `dActor_c::deleteActor(unsigned char)`
 pub unsafe fn fn_80064d10(object: usize, flag: u32) {
     let _ = platform::call1(FN_80162510_B, object as u32);
     let flags = crate::game::layouts::DActor::at(object as usize).spawn_flags_ptr() as usize;
@@ -1290,6 +1324,8 @@ pub unsafe fn fn_80064d10(object: usize, flag: u32) {
 /// # Confidence
 /// high - the flag bits, the two box layouts and the call order all come from
 /// the disassembly; the only inference is the role name of the return value.
+///
+/// Symbol: `dActor_c::ActorScrOutCheck(unsigned short)`
 pub unsafe fn fn_80064f50(object: usize, flags: u32) -> u32 {
     if crate::game::layouts::DActor::at(object as usize).unk_36c() == 2 {
         return 0;
@@ -1349,6 +1385,7 @@ pub unsafe fn fn_80064f50(object: usize, flags: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80065080` at `0x80065080` (132 bytes)
+/// - Symbol: `dActor_c::ActorDrawCullCheck()`
 /// - Evidence: `work/ghidra/main-gb/export/80065080_FUN_80065080.c`
 /// - Extent: prologue `stwu r1,-0x30` at `0x80065080`, epilogue
 ///   `addi r1,r1,0x30` / `bclr` at `0x800650FC`, so the real extent is
@@ -1411,6 +1448,7 @@ pub unsafe fn fn_80065080(player: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80065110` at `0x80065110` (176 bytes)
+/// - Symbol: `dActor_c::HasamareBgCheck()`
 /// - Evidence: `work/ghidra/main-gb/export/80065110_FUN_80065110.c`
 /// - Extent: prologue `stwu r1,-0x10` at `0x80065110`, `bclr` at
 ///   `0x800651BC`, so the real extent is `0x80065110..0x800651C0` = 176 bytes,
@@ -1485,6 +1523,7 @@ pub unsafe fn fn_80065110(player: usize) -> u32 {
 /// # Original
 /// - Ghidra: `FUN_800651c0` at `0x800651c0` (700 bytes in
 ///   `work/ghidra/main-gb/export/functions.tsv`)
+/// - Symbol: `dActor_c::carryFukidashiCheck(int, mVec2_c)`
 /// - Evidence: `work/ghidra/main-gb/export/800651c0_FUN_800651c0.c`
 /// - Extent: prologue `stwu r1,-0xD0` at `0x800651C0`, epilogue
 ///   `addi r1,r1,0xD0` / `bclr` at `0x80065478`, so the real extent is
@@ -1617,6 +1656,7 @@ pub unsafe fn fn_800651c0(player: usize, index: u32, extent: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80065480` at `0x80065480` (152 bytes)
+/// - Symbol: `dActor_c::carryFukidashiCancel(int, int)`
 /// - Evidence: `work/ghidra/main-gb/export/80065480_FUN_80065480.c`
 /// - Extent: prologue `stwu r1,-0x20` at `0x80065480`, `bclr` at
 ///   `0x80065514`, so the real extent is `0x80065480..0x80065518` = 152 bytes,
@@ -1664,6 +1704,7 @@ pub unsafe fn fn_80065480(player: usize, arg: u32, chosen: i32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80065a00` at `0x80065a00` (64 bytes)
+/// - Symbol: `dActor_c::calcEatScaleRate(dActor_c*)`
 /// - Evidence: `work/ghidra/main-gb/export/80065a00_FUN_80065a00.c`
 /// - Extent: `stwu r1,-0x10` at `0x80065A00`, `bclr` at `0x80065A3C`, so the
 ///   real extent is `0x80065A00..0x80065A40` = 64 bytes, the `functions.tsv`
@@ -1716,6 +1757,7 @@ pub unsafe fn fn_80065a00(_unused: u32, player: usize) -> f32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80065a40` at `0x80065a40` (128 bytes)
+/// - Symbol: `dActor_c::calcEatInScale(dActor_c*)`
 /// - Evidence: `work/ghidra/main-gb/export/80065a40_FUN_80065a40.c`
 /// - Extent: prologue `stwu r1,-0x10` at `0x80065A40`, `bclr` at
 ///   `0x80065ABC`, so the real extent is `0x80065A40..0x80065AC0` = 128 bytes,
@@ -1767,6 +1809,7 @@ pub unsafe fn fn_80065a40(player: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80065ac0` at `0x80065ac0` (116 bytes)
+/// - Symbol: `dActor_c::eatMove(dActor_c*)`
 /// - Evidence: `work/ghidra/main-gb/export/80065ac0_FUN_80065ac0.c`
 /// - Extent: prologue `stwu r1,-0x60` at `0x80065AC0`, `bclr` at
 ///   `0x80065B30`, so the real extent is `0x80065AC0..0x80065B34` = 116 bytes,
@@ -1817,6 +1860,7 @@ pub unsafe fn fn_80065ac0(player: usize, source: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80065b80` at `0x80065b80` (292 bytes)
+/// - Symbol: `dActor_c::slideComboSE(int, bool)`
 /// - Evidence: `work/ghidra/main-gb/export/80065b80_FUN_80065b80.c`
 /// - Extent: prologue `stwu r1,-0x30` at `0x80065B80`, `bclr` at
 ///   `0x80065CA0`, so the real extent is `0x80065B80..0x80065CA4` = 292 bytes,
@@ -1903,6 +1947,7 @@ pub unsafe fn fn_80065b80(player: usize, cue: u32, flag: i32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80065cb0` at `0x80065cb0` (12 bytes)
+/// - Symbol: `dActor_c::clrComboCnt()`
 /// - Evidence: `work/ghidra/main-gb/export/80065cb0_FUN_80065cb0.c`
 /// - Extent: `li r0,0` / `stw r0,0x134(r3)` / `bclr` at
 ///   `0x80065CB0..0x80065CBC` = 12 bytes, the `functions.tsv` size. There is no
@@ -1939,6 +1984,7 @@ pub unsafe fn fn_80065cb0(player: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80065fc0` at `0x80065fc0` (188 bytes)
+/// - Symbol: `dActor_c::checkCarried(int*)`
 /// - Evidence: `work/ghidra/main-gb/export/80065fc0_FUN_80065fc0.c`
 /// - Extent: prologue `stwu r1,-0x20` at `0x80065FC0`, `bclr` at
 ///   `0x80066078`, so the real extent is `0x80065FC0..0x8006607C` = 188 bytes,
@@ -2008,6 +2054,7 @@ pub unsafe fn fn_80065fc0(id: u32, out: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80064C10` at `0x80064C10` (248 bytes)
+/// - Symbol: `dActor_c::setSoftLight_Item(m3d::bmdl_c&)`
 /// - Evidence: `work/ghidra/main-gb/export/80064c10_FUN_80064c10.c`
 /// - observed: `stwu`/save stub at `0x802DCD74`, epilogue at `0x802DCDC0`, the
 ///   `blr` at `0x80064D04`; 248 bytes exact.
@@ -2095,6 +2142,7 @@ pub unsafe fn fn_80064c10(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80065520` at `0x80065520` (244 bytes)
+/// - Symbol: `dActor_c::searchCarryFukidashiPlayer(int)`
 /// - Evidence: `work/ghidra/main-gb/export/80065520_FUN_80065520.c`
 /// - observed: prologue through the `psq_st`/`stfd` saves of `f31`, the `blr`
 ///   at `0x80065610`; 244 bytes exact. The `GQR0`/`ldexpf` prologue Ghidra

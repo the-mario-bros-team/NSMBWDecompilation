@@ -42,6 +42,7 @@ use crate::game::player::*;
 ///
 /// # Original
 /// - Ghidra: `FUN_80067270` at `0x80067270` (168 bytes)
+/// - Symbol: `dActorMultiState_c::__dt()`
 /// - Evidence: `work/ghidra/main-gb/export/80067270_FUN_80067270.c`
 /// - Prologue 32 bytes at `0x80067270`, `blr` at `0x80067314`; real extent
 ///   0xA8 = 168 bytes, matching `functions.tsv`.
@@ -107,6 +108,7 @@ pub unsafe fn fn_80067270(this: usize, delete_flag: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_80067510` at `0x80067510` (64 bytes)
+/// - Symbol: `sFStateFct_c<dActorMultiState_c>::__dt()`
 /// - Evidence: `work/ghidra/main-gb/export/80067510_FUN_80067510.c`
 /// - Prologue 16 bytes, `blr` at `0x8006754C`; real extent 0x40 = 64 bytes.
 ///
@@ -137,6 +139,7 @@ pub unsafe fn fn_80067510(this: usize, delete_flag: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_80067550` at `0x80067550` (64 bytes)
+/// - Symbol: `sFState_c<dActorMultiState_c>::__dt()`
 /// - Evidence: `work/ghidra/main-gb/export/80067550_FUN_80067550.c`
 /// - Prologue 16 bytes, `blr` at `0x8006758C`; real extent 0x40 = 64 bytes.
 ///
@@ -165,6 +168,7 @@ pub unsafe fn fn_80067550(this: usize, delete_flag: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_800677A0` at `0x800677A0` (48 bytes)
+/// - Symbol: `sFStateID_c<dActorMultiState_c>::finalizeState(dActorMultiState_c&) const`
 /// - Evidence: `work/ghidra/main-gb/export/800677a0_FUN_800677a0.c`
 /// - Prologue 16 bytes, `blr` at `0x800677CC`; real extent 0x30 = 48 bytes.
 ///
@@ -192,6 +196,7 @@ pub unsafe fn fn_800677a0(first: u32, second: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_800677D0` at `0x800677D0` (48 bytes)
+/// - Symbol: `sFStateID_c<dActorMultiState_c>::executeState(dActorMultiState_c&) const`
 /// - Evidence: `work/ghidra/main-gb/export/800677d0_FUN_800677d0.c`
 /// - Prologue 16 bytes, `blr` at `0x800677FC`; real extent 0x30 = 48 bytes.
 ///
@@ -218,6 +223,7 @@ pub unsafe fn fn_800677d0(first: u32, second: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80067800` at `0x80067800` (48 bytes)
+/// - Symbol: `sFStateID_c<dActorMultiState_c>::initializeState(dActorMultiState_c&) const`
 /// - Evidence: `work/ghidra/main-gb/export/80067800_FUN_80067800.c`
 /// - Prologue 16 bytes, `blr` at `0x8006782C`; real extent 0x30 = 48 bytes.
 ///
@@ -266,6 +272,8 @@ pub unsafe fn fn_80067800(first: u32, second: u32) {
 /// high - both guards, the `li r4,0` second argument and both absolute calls
 /// are literal. Prologue 16 bytes, `blr` at `0x80067B98` (real body 88 bytes;
 /// 92 in `functions.tsv` with the 4-byte alignment pad).
+///
+/// Symbol: `sFStateVirtualID_c<dActorMultiState_c>::__dt()`
 pub unsafe fn fn_80067b40(handle: usize, count: i32) -> usize {
     if handle != 0 {
         // observed: the dead duplicate test at 0x80067B64.
@@ -311,6 +319,8 @@ pub unsafe fn fn_80067b40(handle: usize, count: i32) -> usize {
 /// high - five identical stages with distinct branch targets are literal; the
 /// vtable is the object's first word at slot `+0xC`. Prologue 16 bytes, `blr`
 /// at `0x80067D5C` (real body 220 bytes; 224 in `functions.tsv` with the pad).
+///
+/// Symbol: `sFStateVirtualID_c<dActorMultiState_c>::superID() const`
 pub unsafe fn fn_80067c80(object: usize) -> usize {
     let mut parent = object;
     let mut stage = 0u32;
@@ -359,6 +369,8 @@ pub unsafe fn fn_80067c80(object: usize) -> usize {
 /// `+1` adjustments and the `strcmp(...) == 0` result are literal. Prologue
 /// 16 bytes, `blr` at `0x80067FA4` (real body 132 bytes; 136 in
 /// `functions.tsv` with the pad).
+///
+/// Symbol: `sFStateID_c<dActorMultiState_c>::isSameName(const char*) const`
 pub unsafe fn fn_80067f20(object: usize, name: usize) -> bool {
     let mut reference = name;
     let colon = platform::call2(FN_802E1C40_D, name as u32, 0x3A) as usize;

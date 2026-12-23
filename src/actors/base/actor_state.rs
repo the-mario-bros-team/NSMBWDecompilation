@@ -28,6 +28,7 @@ use crate::game::player::*;
 ///
 /// # Original
 /// - Ghidra: `FUN_80066FC0` at `0x80066FC0` (156 bytes)
+/// - Symbol: `dActorState_c::__ct()`
 /// - Evidence: `work/ghidra/main-gb/export/80066fc0_FUN_80066fc0.c`
 ///
 /// # Arguments
@@ -84,6 +85,7 @@ pub unsafe fn fn_80066fc0(this: usize) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_800670A0` at `0x800670A0` (64 bytes)
+/// - Symbol: `sFStateFct_c<dActorState_c>::__dt()`
 /// - Evidence: `work/ghidra/main-gb/export/800670a0_FUN_800670a0.c`
 ///
 /// # Arguments
@@ -127,6 +129,7 @@ pub unsafe fn fn_800670a0(this: usize, count: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_800671B0` at `0x800671B0` (120 bytes)
+/// - Symbol: `dActorState_c::__dt()`
 /// - Evidence: `work/ghidra/main-gb/export/800671b0_FUN_800671b0.c`
 ///
 /// # Arguments
@@ -189,6 +192,7 @@ pub unsafe fn fn_800671b0(this: usize, count: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_80067740` at `0x80067740` (48 bytes)
+/// - Symbol: `sFStateID_c<dActorState_c>::executeState(dActorState_c&) const`
 /// - Evidence: `work/ghidra/main-gb/export/80067740_FUN_80067740.c`
 /// - Prologue 16 bytes, `blr` at `0x8006776C`; real extent 0x30 = 48 bytes.
 ///
@@ -219,6 +223,7 @@ pub unsafe fn fn_80067740(first: u32, second: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80067770` at `0x80067770` (48 bytes)
+/// - Symbol: `sFStateID_c<dActorState_c>::initializeState(dActorState_c&) const`
 /// - Evidence: `work/ghidra/main-gb/export/80067770_FUN_80067770.c`
 /// - Prologue 16 bytes, `blr` at `0x8006779C`; real extent 0x30 = 48 bytes.
 ///
@@ -258,6 +263,7 @@ pub unsafe fn fn_80067770(first: u32, second: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80067A80` at `0x80067A80` (92 bytes)
+/// - Symbol: `sFStateVirtualID_c<dActorState_c>::__dt()`
 /// - Evidence: `work/ghidra/main-gb/export/80067a80_FUN_80067a80.c`
 /// - Prologue 16 bytes, `blr` at `0x80067AD8`; real extent 0x5C = 92 bytes.
 ///
@@ -318,6 +324,8 @@ pub unsafe fn fn_80067a80(this: usize, delete_flag: i32) -> usize {
 /// high - the five stages, the `bl 0x80067E40` at `0x80067E18` and the
 /// `bl 0x8015F930` at `0x80067E24` are literal. Prologue 16 bytes, `blr` at
 /// `0x80067E38` (real body 216 bytes; 220 in `functions.tsv` with the pad).
+///
+/// Symbol: `sFStateVirtualID_c<dActorState_c>::number() const`
 pub unsafe fn fn_80067d60(object: usize) {
     let mut parent = object;
     let mut stage = 0u32;
@@ -361,6 +369,8 @@ pub unsafe fn fn_80067d60(object: usize) {
 /// high - same literal stage pattern as [`fn_80067c80`], with the recursion
 /// target `0x80067E40`. Prologue 16 bytes, `blr` at `0x80067F1C` (real body
 /// 220 bytes; 224 in `functions.tsv` with the pad).
+///
+/// Symbol: `sFStateVirtualID_c<dActorState_c>::superID() const`
 pub unsafe fn fn_80067e40(object: usize) -> usize {
     let mut parent = object;
     let mut stage = 0u32;

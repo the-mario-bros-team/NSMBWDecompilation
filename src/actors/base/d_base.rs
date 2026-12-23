@@ -29,6 +29,7 @@ use crate::game::player::*;
 ///
 /// # Original
 /// - Ghidra: `FUN_8006C420` at `0x8006C420` (104 bytes)
+/// - Symbol: `dBase_c::__ct()`
 /// - Evidence: `work/ghidra/main-gb/export/8006c420_FUN_8006c420.c`
 /// - observed: `0x8006C438: lis r4,0x8031` + `addi r4,r4,-3624` = `0x8030F1D8`;
 ///   `0x8006C45C: bcctr 20,0` is the `+0x4C` dispatch; `0x8006C464:
@@ -76,6 +77,7 @@ pub unsafe fn fn_8006c420(this: usize) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_8006C490` at `0x8006C490` (104 bytes)
+/// - Symbol: `dBase_c::__dt()`
 /// - Evidence: `work/ghidra/main-gb/export/8006c490_FUN_8006c490.c`
 /// - observed: `0x8006C4B4: 34630064 addic. r3,r3,100` then
 ///   `bl 0x801618C0`, `bl 0x80161C40(this,0)`, and `bl 0x80162920` only when
@@ -131,6 +133,7 @@ pub unsafe fn fn_8006c490(this: usize, destroy: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_8006C500` at `0x8006C500` (64 bytes)
+/// - Symbol: `dBase_c::searchBaseByProfName(unsigned short, const dBase_c*)`
 /// - Evidence: `work/ghidra/main-gb/export/8006c500_FUN_8006c500.c`
 /// - observed: `0x8006C508: 2C040000 cmpi cr0,4,r4,0` (the `4` is the `r4`
 ///   field, the condition register is `cr0`), then
@@ -169,6 +172,7 @@ pub unsafe fn fn_8006c500(key: u32, previous: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8006C540` at `0x8006C540` (44 bytes)
+/// - Symbol: `dBase_c::preCreate()`
 /// - Evidence: `work/ghidra/main-gb/export/8006c540_FUN_8006c540.c`
 /// - observed: `0x8006C54C: 480F5845 bl 0x80161D90`, then
 ///   `0x8006C550: 7C0300D0 neg r0,r3`, `0x8006C554: 7C001B78 or r0,r0,r3`,
@@ -230,6 +234,8 @@ pub unsafe fn fn_8006c540() -> u32 {
 /// high for the body and the extent - 4 bytes is exactly one `b`, the branch
 /// target was recomputed from the word, and the target is already translated as
 /// `crate::resource::registry::fn_80161da0`.
+///
+/// Symbol: `dBase_c::postCreate(fBase_c::MAIN_STATE_e)`
 pub unsafe fn fn_8006c570(this: usize, stage: u32) {
     crate::resource::registry::fn_80161da0(this, stage);
 }
@@ -245,6 +251,7 @@ pub unsafe fn fn_8006c570(this: usize, stage: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8006C580` at `0x8006C580` (44 bytes)
+/// - Symbol: `dBase_c::preDelete()`
 /// - Evidence: `work/ghidra/main-gb/export/8006c580_FUN_8006c580.c`
 /// - observed: `0x8006C58C: 480F5965 bl 0x80161EF0` with `r3` untouched since
 ///   entry (Ghidra prints the call as argument-less), then
@@ -305,6 +312,8 @@ pub unsafe fn fn_8006c580(this: usize) -> u32 {
 /// high for the body and the extent - 4 bytes is exactly one `b`, the branch
 /// target was recomputed from the word, and the target is already translated as
 /// `crate::resource::registry::fn_80161f60`.
+///
+/// Symbol: `dBase_c::postDelete(fBase_c::MAIN_STATE_e)`
 pub unsafe fn fn_8006c5b0(this: usize, mode: u32) {
     crate::resource::registry::fn_80161f60(this, mode);
 }
@@ -318,6 +327,7 @@ pub unsafe fn fn_8006c5b0(this: usize, mode: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8006c5c0` at `0x8006C5C0` (64 bytes)
+/// - Symbol: `dBase_c::preExecute()`
 /// - Evidence: `work/ghidra/main-gb/export/8006c5c0_FUN_8006c5c0.c`
 /// - Prologue 20 bytes at `0x8006C5C0` (`stwu`/`mfspr`/`stw`/`stw`/`mr`),
 ///   `blr` at `0x8006C5FC`; real extent `0x3C` = 60 bytes. The tsv's 64 is the
@@ -385,6 +395,8 @@ pub unsafe fn fn_8006c5c0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - one raw branch word; the target's body was checked to be `blr`.
+///
+/// Symbol: `dBase_c::postExecute(fBase_c::MAIN_STATE_e)`
 pub unsafe fn fn_8006c600() {
     platform::call0(W213F_FN_8016_2110);
 }
@@ -398,6 +410,7 @@ pub unsafe fn fn_8006c600() {
 ///
 /// # Original
 /// - Ghidra: `FUN_8006c610` at `0x8006C610` (56 bytes)
+/// - Symbol: `dBase_c::preDraw()`
 /// - Evidence: `work/ghidra/main-gb/export/8006c610_FUN_8006c610.c`
 /// - Prologue 20 bytes at `0x8006C610`, `blr` at `0x8006C644`; real extent
 ///   `0x34` = 52 bytes. The tsv's 56 is the aligned slot up to `0x8006C650`
@@ -438,6 +451,7 @@ pub unsafe fn fn_8006c610(this: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8006c660` at `0x8006C660` (12 bytes)
+/// - Symbol: `dBase_c::getKindString() const`
 /// - Evidence: `work/ghidra/main-gb/export/8006c660_FUN_8006c660.c`
 /// - Literal `lis r3,0x8031` / `addi r3,r3,-0x0E48` / `blr`; real extent
 ///   12 bytes, matching the tsv.
@@ -472,6 +486,7 @@ pub unsafe fn fn_8006c660() -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_8006c690` at `0x8006C690` (28 bytes)
+/// - Symbol: `dBase_c::initLoader()`
 /// - Evidence: `work/ghidra/main-gb/export/8006c690_FUN_8006c690.c`
 /// - Seven instructions, `blr` at `0x8006C6A8`; real extent `0x1C` = 28 bytes,
 ///   matching the tsv.
@@ -526,6 +541,8 @@ pub unsafe fn fn_8006c690() {
 ///
 /// # Confidence
 /// high - a single `b`, and the target's guard and offset are literal.
+///
+/// Symbol: `dBase_c::createBase(unsigned short, dBase_c*, unsigned long, unsigned char)`
 pub unsafe fn fn_8006c6b0(id: u32, owner: u32, arg_c: u32, flag: u32) -> u32 {
     if owner == 0 {
         return 0;
@@ -561,6 +578,8 @@ pub unsafe fn fn_8006c6b0(id: u32, owner: u32, arg_c: u32, flag: u32) -> u32 {
 /// # Confidence
 /// high - a single `b`, and the register permutation is read directly from the
 /// five-word target body.
+///
+/// Symbol: `dBase_c::createRoot(unsigned short, unsigned long, unsigned char)`
 pub unsafe fn fn_8006c6c0(id: u32, arg_b: u32, flag: u32) -> u32 {
     platform::in_frame(0x8016_2A70, || crate::resource::registry::fn_80162a70(id, 0, arg_b, flag))
 }

@@ -17,6 +17,7 @@ mod from_path {
 ///
 /// # Original
 /// - Ghidra: `FUN_8000FE90` at `0x8000FE90` (64 bytes)
+/// - Symbol: `sStateIDChkIf_c::__dt()`
 /// - Evidence: `work/ghidra/main-gb/export/8000fe90_FUN_8000fe90.c`
 ///
 /// # Arguments
@@ -47,6 +48,7 @@ pub unsafe fn fn_8000fe90(this: usize, release: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_8000FED0` at `0x8000FED0` (64 bytes)
+/// - Symbol: `sStateIDChk_c::__dt()`
 /// - Evidence: `work/ghidra/main-gb/export/8000fed0_FUN_8000fed0.c`
 ///
 /// # Arguments
@@ -75,6 +77,7 @@ pub unsafe fn fn_8000fed0(this: usize, release: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_8000FF10` at `0x8000FF10` (88 bytes)
+/// - Symbol: `sStateMethodUsr_FI_c::__dt()`
 /// - Evidence: `work/ghidra/main-gb/export/8000ff10_FUN_8000ff10.c`
 ///
 /// # Arguments
@@ -109,6 +112,7 @@ pub unsafe fn fn_8000ff10(this: usize, release: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_8000FFB0` at `0x8000FFB0` (64 bytes)
+/// - Symbol: `sStateIf_c::__dt()`
 /// - Evidence: `work/ghidra/main-gb/export/8000ffb0_FUN_8000ffb0.c`
 ///
 /// # Arguments
@@ -146,6 +150,7 @@ mod from_task {
 ///
 /// # Original
 /// - Ghidra: `FUN_8015f620` at `0x8015f620` (164 bytes)
+/// - Symbol: `sPhase_c::callMethod(void*)`
 /// - Evidence: `work/ghidra/main-gb/export/8015f620_FUN_8015f620.c`
 ///
 /// # Arguments
@@ -187,6 +192,7 @@ pub unsafe fn run_task_list(header: usize, arg: u32) -> i32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8015f850` at `0x8015f850` (104 bytes)
+/// - Symbol: `sStateID_c::isEqual(const sStateIDIf_c&) const`
 /// - Evidence: `work/ghidra/main-gb/export/8015f850_FUN_8015f850.c`
 ///
 /// # Arguments
@@ -218,6 +224,7 @@ pub unsafe fn keys_equal(a: usize, b: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8015f7c0` at `0x8015F7C0` (52 bytes)
+/// - Symbol: `sStateID_c::__ct(const char*)`
 /// - Evidence: `work/ghidra/main-gb/export/8015f7c0_FUN_8015f7c0.c`
 ///
 /// # Arguments
@@ -254,6 +261,7 @@ pub unsafe fn state_descriptor_init(this: usize, name: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8015f800` at `0x8015F800` (64 bytes)
+/// - Symbol: `sStateID_c::__dt()`
 /// - Evidence: `work/ghidra/main-gb/export/8015f800_FUN_8015f800.c`
 ///
 /// # Arguments
@@ -283,6 +291,7 @@ pub unsafe fn state_descriptor_release(this: usize, free: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_8015f930` at `0x8015F930` (8 bytes)
+/// - Symbol: `sStateID_c::number() const`
 /// - Evidence: `work/ghidra/main-gb/export/8015f930_FUN_8015f930.c`
 ///
 /// # Arguments
@@ -311,6 +320,7 @@ pub unsafe fn state_descriptor_id(this: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8015f9a0` at `0x8015F9A0` (72 bytes)
+/// - Symbol: `sStateMethod_c::__ct(sStateIDChkIf_c&, sStateFctIf_c&, const sStateIDIf_c&)`
 /// - Evidence: `work/ghidra/main-gb/export/8015f9a0_FUN_8015f9a0.c`
 ///
 /// # Arguments
@@ -350,6 +360,7 @@ pub unsafe fn state_object_init(this: usize, name: u32, value: u32, sub: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8015f9f0` at `0x8015F9F0` (64 bytes)
+/// - Symbol: `sStateMethod_c::__dt()`
 /// - Evidence: `work/ghidra/main-gb/export/8015f9f0_FUN_8015f9f0.c`
 ///
 /// # Arguments

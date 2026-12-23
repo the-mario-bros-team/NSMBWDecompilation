@@ -21,6 +21,7 @@ use crate::game::worldmap::*;
 ///
 /// # Original
 /// - Ghidra: `FUN_8014B060` at `0x8014B060` (204 bytes)
+/// - Symbol: `daPlyIce_c::draw()`
 /// - Evidence: `work/ghidra/main-gb/export/8014b060_FUN_8014b060.c`
 ///
 /// # Arguments
@@ -80,6 +81,7 @@ pub unsafe fn wm_player_update_transform(player: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014A960` at `0x8014A960` (396 bytes)
+/// - Symbol: `daPlyIce_c::create()`
 /// - Evidence: `work/ghidra/main-gb/export/8014a960_FUN_8014a960.c`
 ///
 /// # Arguments
@@ -176,6 +178,7 @@ pub unsafe fn wm_map_object_refresh(object: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014AE30` at `0x8014AE30` (188 bytes)
+/// - Symbol: `daPlyIce_c::setDamageBreakIce()`
 /// - Evidence: `work/ghidra/main-gb/export/8014ae30_FUN_8014ae30.c`
 ///
 /// # Arguments
@@ -233,6 +236,7 @@ pub unsafe fn wm_map_object_exit_effect(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014AEF0` at `0x8014AEF0` (200 bytes)
+/// - Symbol: `daPlyIce_c::setRevivalBreakIce()`
 /// - Evidence: `work/ghidra/main-gb/export/8014aef0_FUN_8014aef0.c`
 ///
 /// # Arguments
@@ -291,6 +295,7 @@ pub unsafe fn wm_map_object_exit_effect_b(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014AFC0` at `0x8014AFC0` (56 bytes)
+/// - Symbol: `daPlyIce_c::callBackCommon(dActor_c*)`
 /// - Evidence: `work/ghidra/main-gb/export/8014afc0_FUN_8014afc0.c`
 ///
 /// # Arguments
@@ -320,6 +325,7 @@ pub unsafe fn wm_map_object_exit_if_flagged(object: usize) -> bool {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014AAF0` at `0x8014AAF0` (252 bytes)
+/// - Symbol: `daPlyIce_c::createModel()`
 /// - Evidence: `work/ghidra/main-gb/export/8014aaf0_FUN_8014aaf0.c`
 ///
 /// # Arguments
@@ -407,6 +413,7 @@ pub unsafe fn fn_8014aaf0(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014B000` at `0x8014B000` (32 bytes)
+/// - Symbol: `daPlyIce_c::callBackFoot(dActor_c*, dActor_c*)`
 /// - Evidence: `work/ghidra/main-gb/export/8014b000_FUN_8014b000.c`
 ///
 /// # Arguments
@@ -432,6 +439,7 @@ pub unsafe fn fn_8014b000(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014B020` at `0x8014B020` (32 bytes)
+/// - Symbol: `daPlyIce_c::callBackHead(dActor_c*, dActor_c*)`
 /// - Evidence: `work/ghidra/main-gb/export/8014b020_FUN_8014b020.c`
 ///
 /// # Arguments
@@ -456,6 +464,7 @@ pub unsafe fn fn_8014b020(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014B040` at `0x8014B040` (32 bytes)
+/// - Symbol: `daPlyIce_c::callBackWall(dActor_c*, dActor_c*, unsigned char)`
 /// - Evidence: `work/ghidra/main-gb/export/8014b040_FUN_8014b040.c`
 ///
 /// # Arguments
@@ -488,6 +497,7 @@ pub unsafe fn fn_8014b040(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014AC10` at `0x8014AC10` (412 bytes)
+/// - Symbol: `daPlyIce_c::executeAction()`
 /// - Evidence: `work/ghidra/main-gb/export/8014ac10_FUN_8014ac10.c`
 ///
 /// # Arguments

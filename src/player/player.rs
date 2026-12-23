@@ -16,6 +16,7 @@ use crate::game::layouts::{DAcPy, DActor, DBaseActor, DaPlBase, FBase};
 ///
 /// # Original
 /// - Ghidra: `FUN_80142580` at `0x80142580` (220 bytes)
+/// - Symbol: `dAcPy_c::getBgPointData()`
 /// - Evidence: `work/ghidra/main-gb/export/80142580_FUN_80142580.c`
 ///
 /// # Arguments
@@ -86,6 +87,7 @@ pub unsafe fn wm_motion_table(wm: usize) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_80145bd0` at `0x80145bd0` (128 bytes)
+/// - Symbol: `dAcPy_c::setStarBase(daPlBase_c::StarSet_e, int)`
 /// - Evidence: `work/ghidra/main-gb/export/80145bd0_FUN_80145bd0.c`
 ///
 /// # Arguments
@@ -129,6 +131,7 @@ pub unsafe fn wm_start_anim(wm: usize, immediate: u32, anim_id: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80145c50` at `0x80145c50` (104 bytes)
+/// - Symbol: `dAcPy_c::endStar()`
 /// - Evidence: `work/ghidra/main-gb/export/80145c50_FUN_80145c50.c`
 ///
 /// # Arguments
@@ -166,6 +169,7 @@ pub unsafe fn wm_stop_anim(wm: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80144030` at `0x80144030` (204 bytes)
+/// - Symbol: `dAcPy_c::clearJumpActionInfo(int)`
 /// - Evidence: `work/ghidra/main-gb/export/80144030_FUN_80144030.c`
 ///
 /// # Arguments
@@ -230,6 +234,7 @@ pub unsafe fn wm_update_held_item(wm: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80143790` at `0x80143790` (236 bytes)
+/// - Symbol: `dAcPy_c::calcTimerProc()`
 /// - Evidence: `work/ghidra/main-gb/export/80143790_FUN_80143790.c`
 ///
 /// # Arguments
@@ -287,6 +292,7 @@ pub unsafe fn wm_actor_reset_effects(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80145CC0` at `0x80145CC0` (300 bytes)
+/// - Symbol: `dAcPy_c::calcStarTimer()`
 /// - Evidence: `work/ghidra/main-gb/export/80145cc0_FUN_80145cc0.c`
 ///
 /// # Arguments
@@ -341,6 +347,7 @@ pub unsafe fn wm_anim_frame_update(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80145E40` at `0x80145E40` (76 bytes)
+/// - Symbol: `dAcPy_c::setWaterWalkFlag()`
 /// - Evidence: `work/ghidra/main-gb/export/80145e40_FUN_80145e40.c`
 ///
 /// # Arguments
@@ -373,6 +380,7 @@ pub unsafe fn wm_set_flag_c1_if_active(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_801466D0` at `0x801466D0` (44 bytes)
+/// - Symbol: `dAcPy_c::setPlayerData()`
 /// - Evidence: `work/ghidra/main-gb/export/801466d0_FUN_801466d0.c`
 ///
 /// # Arguments
@@ -403,6 +411,7 @@ pub unsafe fn wm_set_scale_constants(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80146700` at `0x80146700` (56 bytes)
+/// - Symbol: `dAcPy_c::setSpeedData()`
 /// - Evidence: `work/ghidra/main-gb/export/80146700_FUN_80146700.c`
 ///
 /// # Arguments
@@ -433,6 +442,7 @@ pub unsafe fn wm_set_anim_table_pointers(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80146740` at `0x80146740` (48 bytes)
+/// - Symbol: `dAcPy_c::setModeGravity()`
 /// - Evidence: `work/ghidra/main-gb/export/80146740_FUN_80146740.c`
 ///
 /// # Arguments
@@ -466,6 +476,7 @@ pub unsafe fn wm_set_motion_table(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80146770` at `0x80146770` (56 bytes)
+/// - Symbol: `dAcPy_c::getGravityData()`
 /// - Evidence: `work/ghidra/main-gb/export/80146770_FUN_80146770.c`
 ///
 /// # Arguments
@@ -497,6 +508,7 @@ pub unsafe fn wm_get_motion_table(actor: usize) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_80147250` at `0x80147250` (92 bytes)
+/// - Symbol: `dAcPy_c::setScrollMode(signed char)`
 /// - Evidence: `work/ghidra/main-gb/export/80147250_FUN_80147250.c`
 ///
 /// # Arguments
@@ -528,6 +540,7 @@ pub unsafe fn wm_set_mode_byte(actor: usize, mode: u8) {
 ///
 /// # Original
 /// - Ghidra: `FUN_801472D0` at `0x801472D0` (20 bytes)
+/// - Symbol: `dAcPy_c::setInvalidKeyTimer_LR(int, int)`
 /// - Evidence: `work/ghidra/main-gb/export/801472d0_FUN_801472d0.c`
 ///
 /// # Arguments
@@ -558,6 +571,7 @@ pub unsafe fn wm_set_action_and_sound(actor: usize, a: u32, b: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80145980` at `0x80145980` (44 bytes)
+/// - Symbol: `dAcPy_c::getModelScaleBase()`
 /// - Evidence: `work/ghidra/main-gb/export/80145980_FUN_80145980.c`
 ///
 /// # Arguments
@@ -594,6 +608,7 @@ pub unsafe fn wm_actor_scaled_vector(out: usize, actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014A260` at `0x8014A260` (88 bytes)
+/// - Symbol: `sFStateID_c<dAcPy_c>::__dt()`
 /// - Evidence: `work/ghidra/main-gb/export/8014a260_FUN_8014a260.c`
 ///
 /// # Arguments
@@ -625,6 +640,7 @@ pub unsafe fn wm_map_object_free(object: usize, free: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014A2C0` at `0x8014A2C0` (92 bytes)
+/// - Symbol: `sFStateVirtualID_c<dAcPy_c>::__dt()`
 /// - Evidence: `work/ghidra/main-gb/export/8014a2c0_FUN_8014a2c0.c`
 ///
 /// # Arguments
@@ -660,6 +676,7 @@ pub unsafe fn wm_map_object_free_b(object: usize, free: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014A4F0` at `0x8014A4F0` (224 bytes)
+/// - Symbol: `sFStateVirtualID_c<dAcPy_c>::superID() const`
 /// - Evidence: `work/ghidra/main-gb/export/8014a4f0_FUN_8014a4f0.c`
 ///
 /// # Arguments
@@ -698,6 +715,7 @@ pub unsafe fn wm_map_child_chain(node: usize) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014A5D0` at `0x8014A5D0` (136 bytes)
+/// - Symbol: `sFStateID_c<dAcPy_c>::isSameName(const char*) const`
 /// - Evidence: `work/ghidra/main-gb/export/8014a5d0_FUN_8014a5d0.c`
 ///
 /// # Arguments
@@ -730,6 +748,7 @@ pub unsafe fn wm_map_object_name_matches(object: usize, name: usize) -> bool {
 ///
 /// # Original
 /// - Ghidra: `FUN_801268F0` at `0x801268F0` (120 bytes)
+/// - Symbol: `dAcPy_c::setSpinHipAttackEffect()`
 /// - Evidence: `work/ghidra/main-gb/export/801268f0_FUN_801268f0.c`
 ///
 /// # Arguments
@@ -779,6 +798,7 @@ pub unsafe fn wm_spindown_effects(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80128830` at `0x80128830` (328 bytes)
+/// - Symbol: `dAcPy_c::setWallSlideEffect()`
 /// - Evidence: `work/ghidra/main-gb/export/80128830_FUN_80128830.c`
 ///
 /// # Arguments
@@ -845,6 +865,7 @@ pub unsafe fn wm_wallslip_effect(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80128B00` at `0x80128B00` (532 bytes)
+/// - Symbol: `dAcPy_c::initializeState_WallJump()`
 /// - Evidence: `work/ghidra/main-gb/export/80128b00_FUN_80128b00.c`
 ///
 /// # Arguments
@@ -949,6 +970,7 @@ pub unsafe fn wm_wallkick_effect(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80129220` at `0x80129220` (272 bytes)
+/// - Symbol: `dAcPy_c::setMissSpinJumpEffect(int)`
 /// - Evidence: `work/ghidra/main-gb/export/80129220_FUN_80129220.c`
 ///
 /// # Arguments
@@ -1021,6 +1043,7 @@ pub unsafe fn wm_halfspin_effect(actor: usize, force: i32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8012BBA0` at `0x8012BBA0` (384 bytes)
+/// - Symbol: `dAcPy_c::setPenguinSlideEffect()`
 /// - Evidence: `work/ghidra/main-gb/export/8012bba0_FUN_8012bba0.c`
 ///
 /// # Arguments
@@ -1128,6 +1151,7 @@ pub unsafe fn wm_water_effect(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8012FCF0` at `0x8012FCF0` (352 bytes)
+/// - Symbol: `dAcPy_c::setWaterOutEffect()`
 /// - Evidence: `work/ghidra/main-gb/export/8012fcf0_FUN_8012fcf0.c`
 ///
 /// # Arguments
@@ -1226,6 +1250,7 @@ pub unsafe fn wm_land_effect(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8012FE50` at `0x8012FE50` (156 bytes)
+/// - Symbol: `dAcPy_c::setPaddleSwimEffect()`
 /// - Evidence: `work/ghidra/main-gb/export/8012fe50_FUN_8012fe50.c`
 ///
 /// # Arguments
@@ -1289,6 +1314,7 @@ pub unsafe fn wm_swimpaddle_effects(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8012FF40` at `0x8012FF40` (252 bytes)
+/// - Symbol: `dAcPy_c::setWaterSurfaceSwimEffect()`
 /// - Evidence: `work/ghidra/main-gb/export/8012ff40_FUN_8012ff40.c`
 ///
 /// # Arguments
@@ -1350,6 +1376,7 @@ pub unsafe fn wm_waterswim_effect(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80130040` at `0x80130040` (156 bytes)
+/// - Symbol: `dAcPy_c::setFlutterKickEffect()`
 /// - Evidence: `work/ghidra/main-gb/export/80130040_FUN_80130040.c`
 ///
 /// # Arguments
@@ -1406,6 +1433,7 @@ pub unsafe fn wm_flutterkick_effects(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80130A00` at `0x80130A00` (104 bytes)
+/// - Symbol: `dAcPy_c::setSeaLandSmokeEffect()`
 /// - Evidence: `work/ghidra/main-gb/export/80130a00_FUN_80130a00.c`
 ///
 /// # Arguments
@@ -1445,6 +1473,7 @@ pub unsafe fn wm_sealand_smoke_effect(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80134C80` at `0x80134C80` (168 bytes)
+/// - Symbol: `dAcPy_c::setKaniWalkEffect()`
 /// - Evidence: `work/ghidra/main-gb/export/80134c80_FUN_80134c80.c`
 ///
 /// # Arguments
@@ -1507,6 +1536,7 @@ pub unsafe fn wm_movecliff_effect_a(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80134D30` at `0x80134D30` (168 bytes)
+/// - Symbol: `dAcPy_c::setKaniHangEffect()`
 /// - Evidence: `work/ghidra/main-gb/export/80134d30_FUN_80134d30.c`
 ///
 /// # Arguments
@@ -1571,6 +1601,7 @@ pub unsafe fn wm_movecliff_effect_b(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013D060` at `0x8013D060` (216 bytes)
+/// - Symbol: `dAcPy_c::setPropelSpinSmokeEffect()`
 /// - Evidence: `work/ghidra/main-gb/export/8013d060_FUN_8013d060.c`
 ///
 /// # Arguments
@@ -1632,6 +1663,7 @@ pub unsafe fn wm_spinsmoke_effect(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013D140` at `0x8013D140` (156 bytes)
+/// - Symbol: `dAcPy_c::setStartPropelJumpEffect()`
 /// - Evidence: `work/ghidra/main-gb/export/8013d140_FUN_8013d140.c`
 ///
 /// # Arguments
@@ -1684,6 +1716,7 @@ pub unsafe fn wm_spindepart_effect(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013D230` at `0x8013D230` (384 bytes)
+/// - Symbol: `dAcPy_c::calcPropelFallSpinEffect()`
 /// - Evidence: `work/ghidra/main-gb/export/8013d230_FUN_8013d230.c`
 ///
 /// # Arguments
@@ -1776,6 +1809,7 @@ pub unsafe fn wm_spinjump_effect(actor: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013E000` at `0x8013E000` (352 bytes)
+/// - Symbol: `dAcPy_c::initializeState_DemoFireDown()`
 /// - Evidence: `work/ghidra/main-gb/export/8013e000_FUN_8013e000.c`
 ///
 /// # Arguments
@@ -1856,6 +1890,7 @@ pub unsafe fn wm_magmawave_transition(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013E170` at `0x8013E170` (528 bytes)
+/// - Symbol: `dAcPy_c::executeState_DemoFireDown()`
 /// - Evidence: `work/ghidra/main-gb/export/8013e170_FUN_8013e170.c`
 ///
 /// # Arguments
@@ -1953,6 +1988,7 @@ pub unsafe fn wm_atitismoke_effect(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_801298B0` at `0x801298B0` (88 bytes)
+/// - Symbol: `dAcPy_c::isMissSpinEnableAnm()`
 /// - Evidence: `work/ghidra/main-gb/export/801298b0_FUN_801298b0.c`
 ///
 /// # Arguments
@@ -1988,6 +2024,7 @@ pub unsafe fn wm_action_allowed(actor: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80129910` at `0x80129910` (64 bytes)
+/// - Symbol: `dAcPy_c::getMissSpinAngle()`
 /// - Evidence: `work/ghidra/main-gb/export/80129910_FUN_80129910.c`
 ///
 /// # Arguments
@@ -2020,6 +2057,7 @@ pub unsafe fn wm_spin_timer_value(actor: usize) -> i32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80129950` at `0x80129950` (88 bytes)
+/// - Symbol: `dAcPy_c::setMissSpin()`
 /// - Evidence: `work/ghidra/main-gb/export/80129950_FUN_80129950.c`
 ///
 /// # Arguments
@@ -2054,6 +2092,7 @@ pub unsafe fn wm_spin_timer_start(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_801299C0` at `0x801299C0` (52 bytes)
+/// - Symbol: `dAcPy_c::updateMissSpin()`
 /// - Evidence: `work/ghidra/main-gb/export/801299c0_FUN_801299c0.c`
 ///
 /// # Arguments
@@ -2092,6 +2131,7 @@ pub unsafe fn wm_spin_timer_advance(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8012A0C0` at `0x8012A0C0` (176 bytes)
+/// - Symbol: `dAcPy_c::finalizeState_KaniJump()`
 /// - Evidence: `work/ghidra/main-gb/export/8012a0c0_FUN_8012a0c0.c`
 ///
 /// # Arguments
@@ -2133,6 +2173,7 @@ pub unsafe fn wm_clear_action_bits(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8012A370` at `0x8012A370` (188 bytes)
+/// - Symbol: `dAcPy_c::finalizeState_CannonJump()`
 /// - Evidence: `work/ghidra/main-gb/export/8012a370_FUN_8012a370.c`
 ///
 /// # Arguments
@@ -2177,6 +2218,7 @@ pub unsafe fn wm_clamp_slide_speed(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8012A8D0` at `0x8012A8D0` (72 bytes)
+/// - Symbol: `dAcPy_c::finalizeState_BlockJump()`
 /// - Evidence: `work/ghidra/main-gb/export/8012a8d0_FUN_8012a8d0.c`
 ///
 /// # Arguments
@@ -2206,6 +2248,7 @@ pub unsafe fn wm_clear_idle_bits(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8012D0C0` at `0x8012D0C0` (68 bytes)
+/// - Symbol: `dAcPy_c::finalizeState_Turn()`
 /// - Evidence: `work/ghidra/main-gb/export/8012d0c0_FUN_8012d0c0.c`
 ///
 /// # Arguments
@@ -2236,6 +2279,7 @@ pub unsafe fn wm_clear_sound_bits(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8012D200` at `0x8012D200` (76 bytes)
+/// - Symbol: `dAcPy_c::setTurnSmokeEffect()`
 /// - Evidence: `work/ghidra/main-gb/export/8012d200_FUN_8012d200.c`
 ///
 /// # Arguments
@@ -2273,6 +2317,7 @@ pub unsafe fn wm_copy_controller_transform(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8012DBE0` at `0x8012DBE0` (64 bytes)
+/// - Symbol: `dAcPy_c::getCarryPlayer()`
 /// - Evidence: `work/ghidra/main-gb/export/8012dbe0_FUN_8012dbe0.c`
 ///
 /// # Arguments
@@ -2303,6 +2348,7 @@ pub unsafe fn wm_find_actor_state_one(actor: usize) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_8012DC20` at `0x8012DC20` (64 bytes)
+/// - Symbol: `dAcPy_c::getCarryPropelBlock()`
 /// - Evidence: `work/ghidra/main-gb/export/8012dc20_FUN_8012dc20.c`
 ///
 /// # Arguments
@@ -2335,6 +2381,7 @@ pub unsafe fn wm_find_actor_id_19d(actor: usize) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_8012DC60` at `0x8012DC60` (92 bytes)
+/// - Symbol: `dAcPy_c::getCarryPropelActor()`
 /// - Evidence: `work/ghidra/main-gb/export/8012dc60_FUN_8012dc60.c`
 ///
 /// # Arguments
@@ -2373,6 +2420,7 @@ pub unsafe fn wm_find_selected_actor(actor: usize) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_8012DCC0` at `0x8012DCC0` (76 bytes)
+/// - Symbol: `dAcPy_c::getCarryHardBlock()`
 /// - Evidence: `work/ghidra/main-gb/export/8012dcc0_FUN_8012dcc0.c`
 ///
 /// # Arguments
@@ -2408,6 +2456,7 @@ pub unsafe fn wm_find_actor_id_19c_range(actor: usize) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_8012DDB0` at `0x8012DDB0` (104 bytes)
+/// - Symbol: `dAcPy_c::isLiftUpExceptMame()`
 /// - Evidence: `work/ghidra/main-gb/export/8012ddb0_FUN_8012ddb0.c`
 ///
 /// # Arguments
@@ -2444,6 +2493,7 @@ pub unsafe fn wm_action_finish_check(actor: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8012DE20` at `0x8012DE20` (92 bytes)
+/// - Symbol: `dAcPy_c::getLiftUpOffset()`
 /// - Evidence: `work/ghidra/main-gb/export/8012de20_FUN_8012de20.c`
 ///
 /// # Arguments
@@ -2473,6 +2523,7 @@ pub unsafe fn wm_scale_by_id_table(actor: usize) -> f64 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80134AB0` at `0x80134AB0` (92 bytes)
+/// - Symbol: `dAcPy_c::finalizeState_Pole()`
 /// - Evidence: `work/ghidra/main-gb/export/80134ab0_FUN_80134ab0.c`
 ///
 /// # Arguments
@@ -2504,6 +2555,7 @@ pub unsafe fn wm_clear_move_bits(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013D1E0` at `0x8013D1E0` (72 bytes)
+/// - Symbol: `dAcPy_c::setPropelFallSpinEffect()`
 /// - Evidence: `work/ghidra/main-gb/export/8013d1e0_FUN_8013d1e0.c`
 ///
 /// # Arguments
@@ -2535,6 +2587,7 @@ pub unsafe fn wm_spin_enter(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013D3B0` at `0x8013D3B0` (72 bytes)
+/// - Symbol: `dAcPy_c::stopPropelFallSpinEffect()`
 /// - Evidence: `work/ghidra/main-gb/export/8013d3b0_FUN_8013d3b0.c`
 ///
 /// # Arguments
@@ -2570,6 +2623,7 @@ pub unsafe fn wm_spin_release(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013D670` at `0x8013D670` (364 bytes)
+/// - Symbol: `dAcPy_c::checkRest()`
 /// - Evidence: `work/ghidra/main-gb/export/8013d670_FUN_8013d670.c`
 ///
 /// # Arguments
@@ -2626,6 +2680,7 @@ pub unsafe fn wm_spin_exit_choose(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013D8F0` at `0x8013D8F0` (256 bytes)
+/// - Symbol: `dAcPy_c::stopOtherDownDemo()`
 /// - Evidence: `work/ghidra/main-gb/export/8013d8f0_FUN_8013d8f0.c`
 ///
 /// # Arguments
@@ -2688,6 +2743,7 @@ pub unsafe fn wm_spin_clear_player_flags(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013D9F0` at `0x8013D9F0` (100 bytes)
+/// - Symbol: `dAcPy_c::playOtherDownDemo()`
 /// - Evidence: `work/ghidra/main-gb/export/8013d9f0_FUN_8013d9f0.c`
 ///
 /// # Arguments
@@ -2722,6 +2778,7 @@ pub unsafe fn wm_spin_reset_if_idle(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013E380` at `0x8013E380` (124 bytes)
+/// - Symbol: `dAcPy_c::setPlayerEatDie()`
 /// - Evidence: `work/ghidra/main-gb/export/8013e380_FUN_8013e380.c`
 ///
 /// # Arguments
@@ -2756,6 +2813,7 @@ pub unsafe fn wm_land_condition_set(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013E470` at `0x8013E470` (60 bytes)
+/// - Symbol: `dAcPy_c::finalizeState_DemoEatDie()`
 /// - Evidence: `work/ghidra/main-gb/export/8013e470_FUN_8013e470.c`
 ///
 /// # Arguments
@@ -2789,6 +2847,7 @@ pub unsafe fn wm_stop_two_states(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80129A00` at `0x80129A00` (292 bytes)
+/// - Symbol: `dAcPy_c::initializeState_RideOffJump()`
 /// - Evidence: `work/ghidra/main-gb/export/80129a00_FUN_80129a00.c`
 ///
 /// # Arguments
@@ -2842,6 +2901,7 @@ pub unsafe fn wm_slide_begin(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80129B30` at `0x80129B30` (240 bytes)
+/// - Symbol: `dAcPy_c::finalizeState_RideOffJump()`
 /// - Evidence: `work/ghidra/main-gb/export/80129b30_FUN_80129b30.c`
 ///
 /// # Arguments
@@ -2885,6 +2945,7 @@ pub unsafe fn wm_slide_cancel(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80129C20` at `0x80129C20` (124 bytes)
+/// - Symbol: `dAcPy_c::executeState_RideOffJump()`
 /// - Evidence: `work/ghidra/main-gb/export/80129c20_FUN_80129c20.c`
 ///
 /// # Arguments
@@ -2921,6 +2982,7 @@ pub unsafe fn wm_slide_update(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80129DA0` at `0x80129DA0` (252 bytes)
+/// - Symbol: `dAcPy_c::finalizeState_SitJump()`
 /// - Evidence: `work/ghidra/main-gb/export/80129da0_FUN_80129da0.c`
 ///
 /// # Arguments
@@ -2965,6 +3027,7 @@ pub unsafe fn wm_swim_cancel(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8012A000` at `0x8012A000` (192 bytes)
+/// - Symbol: `dAcPy_c::initializeState_KaniJump()`
 /// - Evidence: `work/ghidra/main-gb/export/8012a000_FUN_8012a000.c`
 ///
 /// # Arguments
@@ -3010,6 +3073,7 @@ pub unsafe fn wm_swim_begin(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8012A170` at `0x8012A170` (152 bytes)
+/// - Symbol: `dAcPy_c::executeState_KaniJump()`
 /// - Evidence: `work/ghidra/main-gb/export/8012a170_FUN_8012a170.c`
 ///
 /// # Arguments
@@ -3046,6 +3110,7 @@ pub unsafe fn wm_swim_update(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8012A920` at `0x8012A920` (264 bytes)
+/// - Symbol: `dAcPy_c::executeState_BlockJump()`
 /// - Evidence: `work/ghidra/main-gb/export/8012a920_FUN_8012a920.c`
 ///
 /// # Arguments
@@ -3094,6 +3159,7 @@ pub unsafe fn wm_swim_drift_update(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8012AC90` at `0x8012AC90` (264 bytes)
+/// - Symbol: `dAcPy_c::initializeState_RollSlip()`
 /// - Evidence: `work/ghidra/main-gb/export/8012ac90_FUN_8012ac90.c`
 ///
 /// # Arguments
@@ -3150,6 +3216,7 @@ pub unsafe fn wm_water_begin(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8012ADA0` at `0x8012ADA0` (192 bytes)
+/// - Symbol: `dAcPy_c::finalizeState_RollSlip()`
 /// - Evidence: `work/ghidra/main-gb/export/8012ada0_FUN_8012ada0.c`
 ///
 /// # Arguments
@@ -3191,6 +3258,7 @@ pub unsafe fn wm_water_cancel(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013D010` at `0x8013D010` (76 bytes)
+/// - Symbol: `dAcPy_c::endPropelFlyPartsMove()`
 /// - Evidence: `work/ghidra/main-gb/export/8013d010_FUN_8013d010.c`
 ///
 /// # Arguments
@@ -3237,6 +3305,7 @@ pub unsafe fn wm_landing_sound_stop(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013D400` at `0x8013D400` (216 bytes)
+/// - Symbol: `dAcPy_c::initDemo_DownPose()`
 /// - Evidence: `work/ghidra/main-gb/export/8013d400_FUN_8013d400.c`
 ///
 /// # Arguments
@@ -3293,6 +3362,7 @@ pub unsafe fn wm_landing_commit(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013D4E0` at `0x8013D4E0` (276 bytes)
+/// - Symbol: `dAcPy_c::initDemo_DownFall()`
 /// - Evidence: `work/ghidra/main-gb/export/8013d4e0_FUN_8013d4e0.c`
 ///
 /// # Arguments
@@ -3346,6 +3416,7 @@ pub unsafe fn wm_landing_state_sound(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013D600` at `0x8013D600` (104 bytes)
+/// - Symbol: `dAcPy_c::exeDemo_DownFall()`
 /// - Evidence: `work/ghidra/main-gb/export/8013d600_FUN_8013d600.c`
 ///
 /// # Arguments
@@ -3393,6 +3464,7 @@ pub unsafe fn wm_landing_speed_scale(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013D7E0` at `0x8013D7E0` (272 bytes)
+/// - Symbol: `dAcPy_c::initPlayerDownCommon()`
 /// - Evidence: `work/ghidra/main-gb/export/8013d7e0_FUN_8013d7e0.c`
 ///
 /// # Arguments
@@ -3448,6 +3520,7 @@ pub unsafe fn wm_spin_setup(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013DE40` at `0x8013DE40` (248 bytes)
+/// - Symbol: `dAcPy_c::initializeState_DemoFallDown()`
 /// - Evidence: `work/ghidra/main-gb/export/8013de40_FUN_8013de40.c`
 ///
 /// # Arguments
@@ -3513,6 +3586,7 @@ pub unsafe fn wm_landing_enter(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013DF50` at `0x8013DF50` (172 bytes)
+/// - Symbol: `dAcPy_c::executeState_DemoFallDown()`
 /// - Evidence: `work/ghidra/main-gb/export/8013df50_FUN_8013df50.c`
 ///
 /// # Arguments
@@ -3561,6 +3635,7 @@ pub unsafe fn wm_landing_update(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013E400` at `0x8013E400` (104 bytes)
+/// - Symbol: `dAcPy_c::initializeState_DemoEatDie()`
 /// - Evidence: `work/ghidra/main-gb/export/8013e400_FUN_8013e400.c`
 ///
 /// # Arguments
@@ -3603,6 +3678,7 @@ pub unsafe fn wm_landing_finish(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013E4B0` at `0x8013E4B0` (272 bytes)
+/// - Symbol: `dAcPy_c::executeState_DemoEatDie()`
 /// - Evidence: `work/ghidra/main-gb/export/8013e4b0_FUN_8013e4b0.c`
 ///
 /// # Arguments
@@ -3659,6 +3735,7 @@ pub unsafe fn wm_landing_state_machine(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013E5C0` at `0x8013E5C0` (104 bytes)
+/// - Symbol: `dAcPy_c::releaseEatDie()`
 /// - Evidence: `work/ghidra/main-gb/export/8013e5c0_FUN_8013e5c0.c`
 ///
 /// # Arguments
@@ -3692,6 +3769,7 @@ pub unsafe fn wm_landing_idle_release(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013E6C0` at `0x8013E6C0` (132 bytes)
+/// - Symbol: `dAcPy_c::setEatDieFadeOut()`
 /// - Evidence: `work/ghidra/main-gb/export/8013e6c0_FUN_8013e6c0.c`
 ///
 /// # Arguments
@@ -3737,6 +3815,7 @@ pub unsafe fn wm_landing_gate_test(actor: usize) -> bool {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013E7C0` at `0x8013E7C0` (136 bytes)
+/// - Symbol: `dAcPy_c::setEatDieScreamVoice()`
 /// - Evidence: `work/ghidra/main-gb/export/8013e7c0_FUN_8013e7c0.c`
 ///
 /// # Arguments
@@ -3777,6 +3856,7 @@ pub unsafe fn wm_landing_gate_timeout(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013E920` at `0x8013E920` (264 bytes)
+/// - Symbol: `dAcPy_c::initializeState_DemoInDoor()`
 /// - Evidence: `work/ghidra/main-gb/export/8013e920_FUN_8013e920.c`
 ///
 /// # Arguments
@@ -3830,6 +3910,7 @@ pub unsafe fn wm_landing_recover(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013EA50` at `0x8013EA50` (64 bytes)
+/// - Symbol: `dAcPy_c::setDemoInDoor_Walk()`
 /// - Evidence: `work/ghidra/main-gb/export/8013ea50_FUN_8013ea50.c`
 ///
 /// # Arguments
@@ -3862,6 +3943,7 @@ pub unsafe fn wm_landing_release(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013ED10` at `0x8013ED10` (216 bytes)
+/// - Symbol: `dAcPy_c::initializeState_DemoInJump()`
 /// - Evidence: `work/ghidra/main-gb/export/8013ed10_FUN_8013ed10.c`
 ///
 /// # Arguments
@@ -3917,6 +3999,7 @@ pub unsafe fn wm_landing_setup_speed(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013F100` at `0x8013F100` (188 bytes)
+/// - Symbol: `dAcPy_c::isDoorDemoEnable()`
 /// - Evidence: `work/ghidra/main-gb/export/8013f100_FUN_8013f100.c`
 ///
 /// # Arguments
@@ -3967,6 +4050,7 @@ pub unsafe fn wm_landing_gate_passed(actor: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013A920` at `0x8013A920` (168 bytes)
+/// - Symbol: `dAcPy_c::setCarryPlayerMode_Fire()`
 /// - Evidence: `work/ghidra/main-gb/export/8013a920_FUN_8013a920.c`
 ///
 /// # Arguments
@@ -4014,6 +4098,7 @@ pub unsafe fn fn_8013a920(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013A9D0` at `0x8013A9D0` (112 bytes)
+/// - Symbol: `dAcPy_c::setCarryPlayerMode_Crouch()`
 /// - Evidence: `work/ghidra/main-gb/export/8013a9d0_FUN_8013a9d0.c`
 ///
 /// # Arguments
@@ -4054,6 +4139,7 @@ pub unsafe fn fn_8013a9d0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013AA40` at `0x8013AA40` (68 bytes)
+/// - Symbol: `dAcPy_c::initRideSpinMove()`
 /// - Evidence: `work/ghidra/main-gb/export/8013aa40_FUN_8013aa40.c`
 ///
 /// # Arguments
@@ -4080,6 +4166,7 @@ pub unsafe fn fn_8013aa40(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013AA90` at `0x8013AA90` (8 bytes)
+/// - Symbol: `dAcPy_c::endRideSpinMove()`
 /// - Evidence: `work/ghidra/main-gb/export/8013aa90_FUN_8013aa90.c`
 ///
 /// # Arguments
@@ -4107,6 +4194,7 @@ pub unsafe fn fn_8013aa90(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013AAA0` at `0x8013AAA0` (72 bytes)
+/// - Symbol: `dAcPy_c::getRidePlayer()`
 /// - Evidence: `work/ghidra/main-gb/export/8013aaa0_FUN_8013aaa0.c`
 ///
 /// # Arguments
@@ -4140,6 +4228,7 @@ pub unsafe fn fn_8013aaa0(actor: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013AAF0` at `0x8013AAF0` (172 bytes)
+/// - Symbol: `dAcPy_c::setYoshiBackPos()`
 /// - Evidence: `work/ghidra/main-gb/export/8013aaf0_FUN_8013aaf0.c`
 ///
 /// # Arguments
@@ -4198,6 +4287,7 @@ pub unsafe fn fn_8013aaf0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013ABA0` at `0x8013ABA0` (172 bytes)
+/// - Symbol: `dAcPy_c::setPlayerHandPos()`
 /// - Evidence: `work/ghidra/main-gb/export/8013aba0_FUN_8013aba0.c`
 ///
 /// # Arguments
@@ -4249,6 +4339,7 @@ pub unsafe fn fn_8013aba0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013B230` at `0x8013B230` (232 bytes)
+/// - Symbol: `dAcPy_c::initializeState_PlayerEat()`
 /// - Evidence: `work/ghidra/main-gb/export/8013b230_FUN_8013b230.c`
 ///
 /// # Arguments
@@ -4300,6 +4391,7 @@ pub unsafe fn fn_8013b230(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013B320` at `0x8013B320` (164 bytes)
+/// - Symbol: `dAcPy_c::finalizeState_PlayerEat()`
 /// - Evidence: `work/ghidra/main-gb/export/8013b320_FUN_8013b320.c`
 ///
 /// # Arguments
@@ -4339,6 +4431,7 @@ pub unsafe fn fn_8013b320(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013B3D0` at `0x8013B3D0` (168 bytes)
+/// - Symbol: `dAcPy_c::executeState_PlayerEat()`
 /// - Evidence: `work/ghidra/main-gb/export/8013b3d0_FUN_8013b3d0.c`
 ///
 /// # Arguments
@@ -4381,6 +4474,7 @@ pub unsafe fn fn_8013b3d0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013B480` at `0x8013B480` (208 bytes)
+/// - Symbol: `dAcPy_c::setPlayerEatReact()`
 /// - Evidence: `work/ghidra/main-gb/export/8013b480_FUN_8013b480.c`
 ///
 /// # Arguments
@@ -4438,6 +4532,7 @@ pub unsafe fn fn_8013b480(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013B550` at `0x8013B550` (88 bytes)
+/// - Symbol: `dAcPy_c::setRideJrCrown(const dActor_c*)`
 /// - Evidence: `work/ghidra/main-gb/export/8013b550_FUN_8013b550.c`
 ///
 /// # Arguments
@@ -4468,6 +4563,7 @@ pub unsafe fn fn_8013b550(actor: usize, src: usize) -> bool {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013B610` at `0x8013B610` (164 bytes)
+/// - Symbol: `dAcPy_c::setRideJrCrownMtx(const mMtx_c*)`
 /// - Evidence: `work/ghidra/main-gb/export/8013b610_FUN_8013b610.c`
 ///
 /// # Arguments
@@ -4501,6 +4597,7 @@ pub unsafe fn fn_8013b610(actor: usize, src: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013B6C0` at `0x8013B6C0` (68 bytes)
+/// - Symbol: `dAcPy_c::setJrCrownPos()`
 /// - Evidence: `work/ghidra/main-gb/export/8013b6c0_FUN_8013b6c0.c`
 ///
 /// # Arguments
@@ -4531,6 +4628,7 @@ pub unsafe fn fn_8013b6c0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013B7A0` at `0x8013B7A0` (160 bytes)
+/// - Symbol: `dAcPy_c::initializeState_JrCrown()`
 /// - Evidence: `work/ghidra/main-gb/export/8013b7a0_FUN_8013b7a0.c`
 ///
 /// # Arguments
@@ -4577,6 +4675,7 @@ pub unsafe fn fn_8013b7a0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013B840` at `0x8013B840` (116 bytes)
+/// - Symbol: `dAcPy_c::finalizeState_JrCrown()`
 /// - Evidence: `work/ghidra/main-gb/export/8013b840_FUN_8013b840.c`
 ///
 /// # Arguments
@@ -4612,6 +4711,7 @@ pub unsafe fn fn_8013b840(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013B8C0` at `0x8013B8C0` (188 bytes)
+/// - Symbol: `dAcPy_c::executeState_JrCrown()`
 /// - Evidence: `work/ghidra/main-gb/export/8013b8c0_FUN_8013b8c0.c`
 ///
 /// # Arguments
@@ -4659,6 +4759,7 @@ pub unsafe fn fn_8013b8c0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013B980` at `0x8013B980` (64 bytes)
+/// - Symbol: `dAcPy_c::setJrCrownElecDamage()`
 /// - Evidence: `work/ghidra/main-gb/export/8013b980_FUN_8013b980.c`
 ///
 /// # Arguments
@@ -4691,6 +4792,7 @@ pub unsafe fn fn_8013b980(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013B9C0` at `0x8013B9C0` (184 bytes)
+/// - Symbol: `dAcPy_c::checkSetFireBall()`
 /// - Evidence: `work/ghidra/main-gb/export/8013b9c0_FUN_8013b9c0.c`
 ///
 /// # Arguments
@@ -4735,6 +4837,7 @@ pub unsafe fn fn_8013b9c0(actor: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013BA80` at `0x8013BA80` (116 bytes)
+/// - Symbol: `dAcPy_c::setFireBallAction()`
 /// - Evidence: `work/ghidra/main-gb/export/8013ba80_FUN_8013ba80.c`
 ///
 /// # Arguments
@@ -4771,6 +4874,7 @@ pub unsafe fn fn_8013ba80(actor: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013BB00` at `0x8013BB00` (132 bytes)
+/// - Symbol: `dAcPy_c::checkFireJump()`
 /// - Evidence: `work/ghidra/main-gb/export/8013bb00_FUN_8013bb00.c`
 ///
 /// # Arguments
@@ -4812,6 +4916,7 @@ pub unsafe fn fn_8013bb00(actor: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013BDD0` at `0x8013BDD0` (164 bytes)
+/// - Symbol: `dAcPy_c::initializeState_Fire()`
 /// - Evidence: `work/ghidra/main-gb/export/8013bdd0_FUN_8013bdd0.c`
 ///
 /// # Arguments
@@ -4855,6 +4960,7 @@ pub unsafe fn fn_8013bdd0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013BE80` at `0x8013BE80` (132 bytes)
+/// - Symbol: `dAcPy_c::finalizeState_Fire()`
 /// - Evidence: `work/ghidra/main-gb/export/8013be80_FUN_8013be80.c`
 ///
 /// # Arguments
@@ -4891,6 +4997,7 @@ pub unsafe fn fn_8013be80(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013C1B0` at `0x8013C1B0` (196 bytes)
+/// - Symbol: `dAcPy_c::setSpinFireBall()`
 /// - Evidence: `work/ghidra/main-gb/export/8013c1b0_FUN_8013c1b0.c`
 ///
 /// # Arguments
@@ -4942,6 +5049,7 @@ pub unsafe fn fn_8013c1b0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013C280` at `0x8013C280` (256 bytes)
+/// - Symbol: `dAcPy_c::setPropelAction()`
 /// - Evidence: `work/ghidra/main-gb/export/8013c280_FUN_8013c280.c`
 ///
 /// # Arguments
@@ -4989,6 +5097,7 @@ pub unsafe fn fn_8013c280(actor: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013C380` at `0x8013C380` (24 bytes)
+/// - Symbol: `dAcPy_c::resetPropelFlyTime()`
 /// - Evidence: `work/ghidra/main-gb/export/8013c380_FUN_8013c380.c`
 ///
 /// # Arguments
@@ -5016,6 +5125,7 @@ pub unsafe fn fn_8013c380(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013C3A0` at `0x8013C3A0` (76 bytes)
+/// - Symbol: `dAcPy_c::clearPropelFlyUpTime()`
 /// - Evidence: `work/ghidra/main-gb/export/8013c3a0_FUN_8013c3a0.c`
 ///
 /// # Arguments
@@ -5048,6 +5158,7 @@ pub unsafe fn fn_8013c3a0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80134DE0` at `0x80134DE0` (228 bytes)
+/// - Symbol: `dAcPy_c::setKaniCliffCatchEffect()`
 /// - Evidence: `work/ghidra/main-gb/export/80134de0_FUN_80134de0.c`
 ///
 /// # Arguments
@@ -5116,6 +5227,7 @@ pub unsafe fn fn_80134de0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80135180` at `0x80135180` (4 bytes)
+/// - Symbol: `dAcPy_c::setKaniHangStartEffect()`
 /// - Evidence: `work/ghidra/main-gb/export/80135180_FUN_80135180.c`
 ///
 /// # Arguments
@@ -5142,6 +5254,7 @@ pub unsafe fn fn_80135180(_actor: usize) {}
 ///
 /// # Original
 /// - Ghidra: `FUN_80135190` at `0x80135190` (132 bytes)
+/// - Symbol: `dAcPy_c::setKaniAction_Walk()`
 /// - Evidence: `work/ghidra/main-gb/export/80135190_FUN_80135190.c`
 ///
 /// # Arguments
@@ -5183,6 +5296,7 @@ pub unsafe fn fn_80135190(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80135220` at `0x80135220` (148 bytes)
+/// - Symbol: `dAcPy_c::setKaniAction_Hang()`
 /// - Evidence: `work/ghidra/main-gb/export/80135220_FUN_80135220.c`
 ///
 /// # Arguments
@@ -5223,6 +5337,7 @@ pub unsafe fn fn_80135220(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_801352C0` at `0x801352C0` (144 bytes)
+/// - Symbol: `dAcPy_c::setKaniAction_JumpHang()`
 /// - Evidence: `work/ghidra/main-gb/export/801352c0_FUN_801352c0.c`
 ///
 /// # Arguments
@@ -5261,6 +5376,7 @@ pub unsafe fn fn_801352c0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80135350` at `0x80135350` (92 bytes)
+/// - Symbol: `dAcPy_c::setKaniAction_HangFall()`
 /// - Evidence: `work/ghidra/main-gb/export/80135350_FUN_80135350.c`
 ///
 /// # Arguments
@@ -5294,6 +5410,7 @@ pub unsafe fn fn_80135350(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_801353B0` at `0x801353B0` (140 bytes)
+/// - Symbol: `dAcPy_c::setKaniAction_HangUp()`
 /// - Evidence: `work/ghidra/main-gb/export/801353b0_FUN_801353b0.c`
 ///
 /// # Arguments
@@ -5336,6 +5453,7 @@ pub unsafe fn fn_801353b0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80135440` at `0x80135440` (140 bytes)
+/// - Symbol: `dAcPy_c::setKaniAction_HangHand()`
 /// - Evidence: `work/ghidra/main-gb/export/80135440_FUN_80135440.c`
 ///
 /// # Arguments
@@ -5378,6 +5496,7 @@ pub unsafe fn fn_80135440(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_801354D0` at `0x801354D0` (92 bytes)
+/// - Symbol: `dAcPy_c::setKaniAction_HangUpVine()`
 /// - Evidence: `work/ghidra/main-gb/export/801354d0_FUN_801354d0.c`
 ///
 /// # Arguments
@@ -5419,6 +5538,7 @@ pub unsafe fn fn_801354d0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80135720` at `0x80135720` (140 bytes)
+/// - Symbol: `dAcPy_c::KaniAction_HangInit()`
 /// - Evidence: `work/ghidra/main-gb/export/80135720_FUN_80135720.c`
 ///
 /// # Arguments
@@ -5458,6 +5578,7 @@ pub unsafe fn fn_80135720(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80135C20` at `0x80135C20` (124 bytes)
+/// - Symbol: `dAcPy_c::KaniAction_HangFall()`
 /// - Evidence: `work/ghidra/main-gb/export/80135c20_FUN_80135c20.c`
 ///
 /// # Arguments
@@ -5500,6 +5621,7 @@ pub unsafe fn fn_80135c20(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80135E70` at `0x80135E70` (120 bytes)
+/// - Symbol: `dAcPy_c::setCatchRopeSE()`
 /// - Evidence: `work/ghidra/main-gb/export/80135e70_FUN_80135e70.c`
 ///
 /// # Arguments
@@ -5530,6 +5652,7 @@ pub unsafe fn fn_80135e70(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80135EF0` at `0x80135EF0` (44 bytes)
+/// - Symbol: `dAcPy_c::setClimbRopeSE()`
 /// - Evidence: `work/ghidra/main-gb/export/80135ef0_FUN_80135ef0.c`
 ///
 /// # Arguments
@@ -5559,6 +5682,7 @@ pub unsafe fn fn_80135ef0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80135F20` at `0x80135F20` (44 bytes)
+/// - Symbol: `dAcPy_c::setSlideRopeSE()`
 /// - Evidence: `work/ghidra/main-gb/export/80135f20_FUN_80135f20.c`
 ///
 /// # Arguments
@@ -5592,6 +5716,7 @@ pub unsafe fn fn_80135f20(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80135F50` at `0x80135F50` (104 bytes)
+/// - Symbol: `dAcPy_c::setRopeHasigoSE()`
 /// - Evidence: `work/ghidra/main-gb/export/80135f50_FUN_80135f50.c`
 ///
 /// # Arguments
@@ -5622,6 +5747,7 @@ pub unsafe fn fn_80135f50(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80135FC0` at `0x80135FC0` (56 bytes)
+/// - Symbol: `dAcPy_c::releasePoleCheck()`
 /// - Evidence: `work/ghidra/main-gb/export/80135fc0_FUN_80135fc0.c`
 ///
 /// # Arguments
@@ -5647,6 +5773,7 @@ pub unsafe fn fn_80135fc0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80136000` at `0x80136000` (388 bytes)
+/// - Symbol: `dAcPy_c::setTarzanRopeAction()`
 /// - Evidence: `work/ghidra/main-gb/export/80136000_FUN_80136000.c`
 ///
 /// # Arguments
@@ -5712,6 +5839,7 @@ pub unsafe fn fn_80136000(actor: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80136190` at `0x80136190` (428 bytes)
+/// - Symbol: `dAcPy_c::initializeState_TarzanRope()`
 /// - Evidence: `work/ghidra/main-gb/export/80136190_FUN_80136190.c`
 ///
 /// # Arguments
@@ -5792,6 +5920,7 @@ pub unsafe fn fn_80136190(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80136340` at `0x80136340` (124 bytes)
+/// - Symbol: `dAcPy_c::finalizeState_TarzanRope()`
 /// - Evidence: `work/ghidra/main-gb/export/80136340_FUN_80136340.c`
 ///
 /// # Arguments
@@ -5830,6 +5959,7 @@ pub unsafe fn fn_80136340(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80136650` at `0x80136650` (136 bytes)
+/// - Symbol: `dAcPy_c::updateRopeAngle()`
 /// - Evidence: `work/ghidra/main-gb/export/80136650_FUN_80136650.c`
 ///
 /// # Arguments
@@ -5870,6 +6000,7 @@ pub unsafe fn fn_80136650(actor: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_801366E0` at `0x801366E0` (44 bytes)
+/// - Symbol: `dAcPy_c::setRopeSwingAnm(float, float)`
 /// - Evidence: `work/ghidra/main-gb/export/801366e0_FUN_801366e0.c`
 ///
 /// # Arguments
@@ -5910,6 +6041,7 @@ pub unsafe fn fn_801366e0(a: f64, b: f64, actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80136710` at `0x80136710` (200 bytes)
+/// - Symbol: `dAcPy_c::checkStartSwingUp()`
 /// - Evidence: `work/ghidra/main-gb/export/80136710_FUN_80136710.c`
 ///
 /// # Arguments
@@ -5962,6 +6094,7 @@ pub unsafe fn fn_80136710(actor: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_801367E0` at `0x801367E0` (260 bytes)
+/// - Symbol: `dAcPy_c::checkStartSwingDown()`
 /// - Evidence: `work/ghidra/main-gb/export/801367e0_FUN_801367e0.c`
 ///
 /// # Arguments
@@ -6026,6 +6159,7 @@ pub unsafe fn fn_801367e0(actor: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_801368F0` at `0x801368F0` (616 bytes)
+/// - Symbol: `dAcPy_c::updateRopeSwingAnm()`
 /// - Evidence: `work/ghidra/main-gb/export/801368f0_FUN_801368f0.c`
 ///
 /// # Arguments
@@ -6173,6 +6307,7 @@ pub unsafe fn fn_801368f0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80136BB0` at `0x80136BB0` (88 bytes)
+/// - Symbol: `dAcPy_c::setTarzanRopeActionWait()`
 /// - Evidence: `work/ghidra/main-gb/export/80136bb0_FUN_80136bb0.c`
 ///
 /// # Arguments
@@ -6205,6 +6340,7 @@ pub unsafe fn fn_80136bb0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80136C90` at `0x80136C90` (52 bytes)
+/// - Symbol: `dAcPy_c::setTarzanRopeActionUp()`
 /// - Evidence: `work/ghidra/main-gb/export/80136c90_FUN_80136c90.c`
 ///
 /// # Arguments
@@ -6239,6 +6375,7 @@ pub unsafe fn fn_80136c90(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80136DD0` at `0x80136DD0` (52 bytes)
+/// - Symbol: `dAcPy_c::setTarzanRopeActionDown()`
 /// - Evidence: `work/ghidra/main-gb/export/80136dd0_FUN_80136dd0.c`
 ///
 /// # Arguments
@@ -6273,6 +6410,7 @@ pub unsafe fn fn_80136dd0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80136EA0` at `0x80136EA0` (12 bytes)
+/// - Symbol: `dAcPy_c::setTarzanRopeActionHasigoMove()`
 /// - Evidence: `work/ghidra/main-gb/export/80136ea0_FUN_80136ea0.c`
 ///
 /// # Arguments
@@ -6303,6 +6441,7 @@ pub unsafe fn fn_80136ea0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80137130` at `0x80137130` (256 bytes)
+/// - Symbol: `dAcPy_c::setTarzanRopeActionHasigoHangUp()`
 /// - Evidence: `work/ghidra/main-gb/export/80137130_FUN_80137130.c`
 ///
 /// # Arguments
@@ -6366,6 +6505,7 @@ pub unsafe fn fn_80137130(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80137230` at `0x80137230` (240 bytes)
+/// - Symbol: `dAcPy_c::TarzanRopeActionHasigoHangUp()`
 /// - Evidence: `work/ghidra/main-gb/export/80137230_FUN_80137230.c`
 ///
 /// # Arguments
@@ -6422,6 +6562,7 @@ pub unsafe fn fn_80137230(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80130BC0` at `0x80130BC0` (80 bytes)
+/// - Symbol: `dAcPy_c::setWaterGroundJump()`
 /// - Evidence: `work/ghidra/main-gb/export/80130bc0_FUN_80130bc0.c`
 ///
 /// # Arguments
@@ -6457,6 +6598,7 @@ pub unsafe fn fn_80130bc0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80130C10` at `0x80130C10` (196 bytes)
+/// - Symbol: `dAcPy_c::SwimAction_Walk()`
 /// - Evidence: `work/ghidra/main-gb/export/80130c10_FUN_80130c10.c`
 ///
 /// # Arguments
@@ -6509,6 +6651,7 @@ pub unsafe fn fn_80130c10(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80130DA0` at `0x80130DA0` (412 bytes)
+/// - Symbol: `dAcPy_c::setSwimAction_Penguin(daPlBase_c::AnmBlend_e)`
 /// - Evidence: `work/ghidra/main-gb/export/80130da0_FUN_80130da0.c`
 ///
 /// # Arguments
@@ -6584,6 +6727,7 @@ pub unsafe fn fn_80130da0(actor: usize, flag: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80134100` at `0x80134100` (88 bytes)
+/// - Symbol: `dAcPy_c::finalizeState_Hang()`
 /// - Evidence: `work/ghidra/main-gb/export/80134100_FUN_80134100.c`
 ///
 /// # Arguments
@@ -6615,6 +6759,7 @@ pub unsafe fn fn_80134100(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80134160` at `0x80134160` (72 bytes)
+/// - Symbol: `dAcPy_c::setPoleTurnAngle()`
 /// - Evidence: `work/ghidra/main-gb/export/80134160_FUN_80134160.c`
 ///
 /// # Arguments
@@ -6641,6 +6786,7 @@ pub unsafe fn fn_80134160(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_801380D0` at `0x801380D0` (108 bytes)
+/// - Symbol: `dAcPy_c::finalizeState_FlyDamage()`
 /// - Evidence: `work/ghidra/main-gb/export/801380d0_FUN_801380d0.c`
 ///
 /// # Arguments
@@ -6675,6 +6821,7 @@ pub unsafe fn fn_801380d0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80139180` at `0x80139180` (100 bytes)
+/// - Symbol: `dAcPy_c::checkAllBalloonFade()`
 /// - Evidence: `work/ghidra/main-gb/export/80139180_FUN_80139180.c`
 ///
 /// # Arguments
@@ -6704,6 +6851,7 @@ pub unsafe fn fn_80139180(actor: usize) -> bool {
 ///
 /// # Original
 /// - Ghidra: `FUN_801393D0` at `0x801393D0` (72 bytes)
+/// - Symbol: `dAcPy_c::setShakeIce(float)`
 /// - Evidence: `work/ghidra/main-gb/export/801393d0_FUN_801393d0.c`
 ///
 /// # Arguments
@@ -6737,6 +6885,7 @@ pub unsafe fn fn_801393d0(value: f64, actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80139A10` at `0x80139A10` (124 bytes)
+/// - Symbol: `dAcPy_c::initializeState_RideYoshi()`
 /// - Evidence: `work/ghidra/main-gb/export/80139a10_FUN_80139a10.c`
 ///
 /// # Arguments
@@ -6772,6 +6921,7 @@ pub unsafe fn fn_80139a10(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013A150` at `0x8013A150` (48 bytes)
+/// - Symbol: `dAcPy_c::checkCarryActor(dAcPy_c*)`
 /// - Evidence: `work/ghidra/main-gb/export/8013a150_FUN_8013a150.c`
 ///
 /// # Arguments
@@ -6811,6 +6961,7 @@ pub unsafe fn fn_8013a150(a: usize, b: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013C3F0` at `0x8013C3F0` (304 bytes)
+/// - Symbol: `dAcPy_c::calcPropelMoveSpeedF()`
 /// - Evidence: `work/ghidra/main-gb/export/8013c3f0_FUN_8013c3f0.c`
 ///
 /// # Arguments
@@ -6883,6 +7034,7 @@ pub unsafe fn fn_8013c3f0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013C520` at `0x8013C520` (196 bytes)
+/// - Symbol: `dAcPy_c::setPropelActionFlyInit()`
 /// - Evidence: `work/ghidra/main-gb/export/8013c520_FUN_8013c520.c`
 ///
 /// # Arguments
@@ -6930,6 +7082,7 @@ pub unsafe fn fn_8013c520(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013C5F0` at `0x8013C5F0` (104 bytes)
+/// - Symbol: `dAcPy_c::setPropelActionBigFly()`
 /// - Evidence: `work/ghidra/main-gb/export/8013c5f0_FUN_8013c5f0.c`
 ///
 /// # Arguments
@@ -6962,6 +7115,7 @@ pub unsafe fn fn_8013c5f0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013C660` at `0x8013C660` (88 bytes)
+/// - Symbol: `dAcPy_c::setPropelActionFly()`
 /// - Evidence: `work/ghidra/main-gb/export/8013c660_FUN_8013c660.c`
 ///
 /// # Arguments
@@ -6994,6 +7148,7 @@ pub unsafe fn fn_8013c660(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013C7C0` at `0x8013C7C0` (140 bytes)
+/// - Symbol: `dAcPy_c::setPropelActionFall()`
 /// - Evidence: `work/ghidra/main-gb/export/8013c7c0_FUN_8013c7c0.c`
 ///
 /// # Arguments
@@ -7038,6 +7193,7 @@ pub unsafe fn fn_8013c7c0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013CA80` at `0x8013CA80` (260 bytes)
+/// - Symbol: `dAcPy_c::initializeState_Propel()`
 /// - Evidence: `work/ghidra/main-gb/export/8013ca80_FUN_8013ca80.c`
 ///
 /// # Arguments
@@ -7095,6 +7251,7 @@ pub unsafe fn fn_8013ca80(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013CB90` at `0x8013CB90` (248 bytes)
+/// - Symbol: `dAcPy_c::finalizeState_Propel()`
 /// - Evidence: `work/ghidra/main-gb/export/8013cb90_FUN_8013cb90.c`
 ///
 /// # Arguments
@@ -7148,6 +7305,7 @@ pub unsafe fn fn_8013cb90(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013CC90` at `0x8013CC90` (368 bytes)
+/// - Symbol: `dAcPy_c::executeState_Propel()`
 /// - Evidence: `work/ghidra/main-gb/export/8013cc90_FUN_8013cc90.c`
 ///
 /// # Arguments
@@ -7225,6 +7383,7 @@ pub unsafe fn fn_8013cc90(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013CE00` at `0x8013CE00` (364 bytes)
+/// - Symbol: `dAcPy_c::updatePropelParts()`
 /// - Evidence: `work/ghidra/main-gb/export/8013ce00_FUN_8013ce00.c`
 ///
 /// # Arguments
@@ -7292,6 +7451,7 @@ pub unsafe fn fn_8013ce00(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013CF70` at `0x8013CF70` (156 bytes)
+/// - Symbol: `dAcPy_c::updatePropelFlyPartsMove()`
 /// - Evidence: `work/ghidra/main-gb/export/8013cf70_FUN_8013cf70.c`
 ///
 /// # Arguments
@@ -7337,6 +7497,7 @@ pub unsafe fn fn_8013cf70(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013F950` at `0x8013F950` (80 bytes)
+/// - Symbol: `dAcPy_c::exeDemoOutDoor_WaitEnter()`
 /// - Evidence: `work/ghidra/main-gb/export/8013f950_FUN_8013f950.c`
 ///
 /// # Arguments
@@ -7364,6 +7525,7 @@ pub unsafe fn fn_8013f950(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013F9A0` at `0x8013F9A0` (64 bytes)
+/// - Symbol: `dAcPy_c::executeState_DemoOutDoor()`
 /// - Evidence: `work/ghidra/main-gb/export/8013f9a0_FUN_8013f9a0.c`
 ///
 /// # Arguments
@@ -7399,6 +7561,7 @@ pub unsafe fn fn_8013f9a0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013FAC0` at `0x8013FAC0` (124 bytes)
+/// - Symbol: `dAcPy_c::isDokanCannonIn()`
 /// - Evidence: `work/ghidra/main-gb/export/8013fac0_FUN_8013fac0.c`
 ///
 /// # Arguments
@@ -7427,6 +7590,7 @@ pub unsafe fn fn_8013fac0(actor: usize) -> bool {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013FB40` at `0x8013FB40` (108 bytes)
+/// - Symbol: `dAcPy_c::initializeState_DemoDokanCannon()`
 /// - Evidence: `work/ghidra/main-gb/export/8013fb40_FUN_8013fb40.c`
 ///
 /// # Arguments
@@ -7464,6 +7628,7 @@ pub unsafe fn fn_8013fb40(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013FBB0` at `0x8013FBB0` (60 bytes)
+/// - Symbol: `dAcPy_c::finalizeState_DemoDokanCannon()`
 /// - Evidence: `work/ghidra/main-gb/export/8013fbb0_FUN_8013fbb0.c`
 ///
 /// # Arguments
@@ -7495,6 +7660,7 @@ pub unsafe fn fn_8013fbb0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013FBF0` at `0x8013FBF0` (228 bytes)
+/// - Symbol: `dAcPy_c::executeState_DemoDokanCannon()`
 /// - Evidence: `work/ghidra/main-gb/export/8013fbf0_FUN_8013fbf0.c`
 ///
 /// # Arguments
@@ -7552,6 +7718,7 @@ pub unsafe fn fn_8013fbf0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013FD70` at `0x8013FD70` (140 bytes)
+/// - Symbol: `dAcPy_c::setOffYoshiInGoal(daPlBase_c*)`
 /// - Evidence: `work/ghidra/main-gb/export/8013fd70_FUN_8013fd70.c`
 ///
 /// # Arguments
@@ -7583,6 +7750,7 @@ pub unsafe fn fn_8013fd70(actor: usize, source: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80126630` at `0x80126630` (128 bytes)
+/// - Symbol: `dAcPy_c::setHipAttackEffect()`
 /// - Evidence: `work/ghidra/main-gb/export/80126630_FUN_80126630.c`
 ///
 /// # Arguments
@@ -7621,6 +7789,7 @@ pub unsafe fn fn_80126630(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_801266b0` at `0x801266B0` (248 bytes)
+/// - Symbol: `dAcPy_c::setHipAttackAction()`
 /// - Evidence: `work/ghidra/main-gb/export/801266b0_FUN_801266b0.c`
 ///
 /// # Arguments
@@ -7668,6 +7837,7 @@ pub unsafe fn fn_801266b0(object: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80126e90` at `0x80126E90` (176 bytes)
+/// - Symbol: `dAcPy_c::finalizeState_SpinHipAttack()`
 /// - Evidence: `work/ghidra/main-gb/export/80126e90_FUN_80126e90.c`
 ///
 /// # Arguments
@@ -7699,6 +7869,7 @@ pub unsafe fn fn_80126e90(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_801270f0` at `0x801270F0` (124 bytes)
+/// - Symbol: `dAcPy_c::executeState_Fall()`
 /// - Evidence: `work/ghidra/main-gb/export/801270f0_FUN_801270f0.c`
 ///
 /// # Arguments
@@ -7735,6 +7906,7 @@ pub unsafe fn fn_801270f0(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80127410` at `0x80127410` (84 bytes)
+/// - Symbol: `dAcPy_c::calcJumpCount()`
 /// - Evidence: `work/ghidra/main-gb/export/80127410_FUN_80127410.c`
 ///
 /// # Arguments
@@ -7765,6 +7937,7 @@ pub unsafe fn fn_80127410(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80127f10` at `0x80127F10` (164 bytes)
+/// - Symbol: `dAcPy_c::setJumpCommonBase()`
 /// - Evidence: `work/ghidra/main-gb/export/80127f10_FUN_80127f10.c`
 ///
 /// # Arguments
@@ -7805,6 +7978,7 @@ pub unsafe fn fn_80127f10(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_801287b0` at `0x801287B0` (120 bytes)
+/// - Symbol: `dAcPy_c::finalizeState_WallSlide()`
 /// - Evidence: `work/ghidra/main-gb/export/801287b0_FUN_801287b0.c`
 ///
 /// # Arguments
@@ -7837,6 +8011,7 @@ pub unsafe fn fn_801287b0(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80128d20` at `0x80128D20` (64 bytes)
+/// - Symbol: `dAcPy_c::finalizeState_WallJump()`
 /// - Evidence: `work/ghidra/main-gb/export/80128d20_FUN_80128d20.c`
 ///
 /// # Arguments
@@ -7863,6 +8038,7 @@ pub unsafe fn fn_80128d20(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80128fc0` at `0x80128FC0` (136 bytes)
+/// - Symbol: `dAcPy_c::setSpinJumpEffect(int)`
 /// - Evidence: `work/ghidra/main-gb/export/80128fc0_FUN_80128fc0.c`
 ///
 /// # Arguments
@@ -7904,6 +8080,7 @@ pub unsafe fn fn_80128fc0(object: usize, value: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80129790` at `0x80129790` (276 bytes)
+/// - Symbol: `dAcPy_c::finalizeState_SpinJump()`
 /// - Evidence: `work/ghidra/main-gb/export/80129790_FUN_80129790.c`
 ///
 /// # Arguments
@@ -7945,6 +8122,7 @@ pub unsafe fn fn_80129790(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_801299b0` at `0x801299B0` (12 bytes)
+/// - Symbol: `dAcPy_c::resetMissSpin()`
 /// - Evidence: `work/ghidra/main-gb/export/801299b0_FUN_801299b0.c`
 ///
 /// # Arguments
@@ -7969,6 +8147,7 @@ pub unsafe fn fn_801299b0(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8012ab40` at `0x8012AB40` (52 bytes)
+/// - Symbol: `dAcPy_c::setSlipEffect()`
 /// - Evidence: `work/ghidra/main-gb/export/8012ab40_FUN_8012ab40.c`
 ///
 /// # Arguments
@@ -7995,6 +8174,7 @@ pub unsafe fn fn_8012ab40(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8012bd20` at `0x8012BD20` (76 bytes)
+/// - Symbol: `dAcPy_c::setPenguinSlideLandEffect()`
 /// - Evidence: `work/ghidra/main-gb/export/8012bd20_FUN_8012bd20.c`
 ///
 /// # Arguments
@@ -8022,6 +8202,7 @@ pub unsafe fn fn_8012bd20(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8012c5e0` at `0x8012C5E0` (96 bytes)
+/// - Symbol: `dAcPy_c::isIceSlipAnmPlay()`
 /// - Evidence: `work/ghidra/main-gb/export/8012c5e0_FUN_8012c5e0.c`
 ///
 /// # Arguments
@@ -8056,6 +8237,7 @@ pub unsafe fn fn_8012c5e0(object: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8012d490` at `0x8012D490` (276 bytes)
+/// - Symbol: `dAcPy_c::checkCrouch()`
 /// - Evidence: `work/ghidra/main-gb/export/8012d490_FUN_8012d490.c`
 ///
 /// # Arguments
@@ -8107,6 +8289,7 @@ pub unsafe fn fn_8012d490(object: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8012e140` at `0x8012E140` (176 bytes)
+/// - Symbol: `dAcPy_c::checkSpinLiftUpReserve(dCc_c*)`
 /// - Evidence: `work/ghidra/main-gb/export/8012e140_FUN_8012e140.c`
 ///
 /// # Arguments
@@ -8152,6 +8335,7 @@ pub unsafe fn fn_8012e140(object: usize, target: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8012e5a0` at `0x8012E5A0` (172 bytes)
+/// - Symbol: `dAcPy_c::releaseCarryActor()`
 /// - Evidence: `work/ghidra/main-gb/export/8012e5a0_FUN_8012e5a0.c`
 ///
 /// # Arguments
@@ -8192,6 +8376,7 @@ pub unsafe fn fn_8012e5a0(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8012e6e0` at `0x8012E6E0` (124 bytes)
+/// - Symbol: `dAcPy_c::checkEnableThrow()`
 /// - Evidence: `work/ghidra/main-gb/export/8012e6e0_FUN_8012e6e0.c`
 ///
 /// # Arguments
@@ -8227,6 +8412,7 @@ pub unsafe fn fn_8012e6e0(object: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8012e760` at `0x8012E760` (188 bytes)
+/// - Symbol: `dAcPy_c::checkCarryThrow()`
 /// - Evidence: `work/ghidra/main-gb/export/8012e760_FUN_8012e760.c`
 ///
 /// # Arguments
@@ -8267,6 +8453,7 @@ pub unsafe fn fn_8012e760(object: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8012e990` at `0x8012E990` (8 bytes)
+/// - Symbol: `dAcPy_c::finalizeThrowCommonBase()`
 /// - Evidence: `work/ghidra/main-gb/export/8012e990_FUN_8012e990.c`
 ///
 /// # Arguments
@@ -8291,6 +8478,7 @@ pub unsafe fn fn_8012e990(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8012f060` at `0x8012F060` (108 bytes)
+/// - Symbol: `dAcPy_c::executeState_Throw()`
 /// - Evidence: `work/ghidra/main-gb/export/8012f060_FUN_8012f060.c`
 ///
 /// # Arguments
@@ -8325,6 +8513,7 @@ pub unsafe fn fn_8012f060(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8012f970` at `0x8012F970` (136 bytes)
+/// - Symbol: `dAcPy_c::setUzuSwimAction()`
 /// - Evidence: `work/ghidra/main-gb/export/8012f970_FUN_8012f970.c`
 ///
 /// # Arguments
@@ -8365,6 +8554,7 @@ pub unsafe fn fn_8012f970(object: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8012fa00` at `0x8012FA00` (264 bytes)
+/// - Symbol: `dAcPy_c::setSwimAction()`
 /// - Evidence: `work/ghidra/main-gb/export/8012fa00_FUN_8012fa00.c`
 ///
 /// # Arguments
@@ -8411,6 +8601,7 @@ pub unsafe fn fn_8012fa00(object: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8012fef0` at `0x8012FEF0` (80 bytes)
+/// - Symbol: `dAcPy_c::resetPaddleSwimEffect()`
 /// - Evidence: `work/ghidra/main-gb/export/8012fef0_FUN_8012fef0.c`
 ///
 /// # Arguments
@@ -8441,6 +8632,7 @@ pub unsafe fn fn_8012fef0(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80130500` at `0x80130500` (172 bytes)
+/// - Symbol: `dAcPy_c::setSwimAction_Swim(daPlBase_c::AnmBlend_e)`
 /// - Evidence: `work/ghidra/main-gb/export/80130500_FUN_80130500.c`
 ///
 /// # Arguments
@@ -8491,6 +8683,7 @@ pub unsafe fn fn_80130500(actor: usize, mode: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80130A70` at `0x80130A70` (172 bytes)
+/// - Symbol: `dAcPy_c::setSwimActionWalkAnm()`
 /// - Evidence: `work/ghidra/main-gb/export/80130a70_FUN_80130a70.c`
 ///
 /// # Arguments
@@ -8554,6 +8747,7 @@ pub unsafe fn fn_80130a70(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80130B20` at `0x80130B20` (148 bytes)
+/// - Symbol: `dAcPy_c::setSwimAction_Walk(daPlBase_c::AnmBlend_e)`
 /// - Evidence: `work/ghidra/main-gb/export/80130b20_FUN_80130b20.c`
 ///
 /// # Arguments
@@ -8602,6 +8796,7 @@ pub unsafe fn fn_80130b20(actor: usize, flag: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_801335D0` at `0x801335D0` (112 bytes)
+/// - Symbol: `dAcPy_c::executeState_Vine()`
 /// - Evidence: `work/ghidra/main-gb/export/801335d0_FUN_801335d0.c`
 ///
 /// # Arguments
@@ -8641,6 +8836,7 @@ pub unsafe fn fn_801335d0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80133640` at `0x80133640` (160 bytes)
+/// - Symbol: `dAcPy_c::checkNetPunch()`
 /// - Evidence: `work/ghidra/main-gb/export/80133640_FUN_80133640.c`
 ///
 /// # Arguments
@@ -8688,6 +8884,7 @@ pub unsafe fn fn_80133640(actor: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_801336E0` at `0x801336E0` (248 bytes)
+/// - Symbol: `dAcPy_c::setAmiRollAction(mVec3_c*)`
 /// - Evidence: `work/ghidra/main-gb/export/801336e0_FUN_801336e0.c`
 ///
 /// # Arguments
@@ -8741,6 +8938,7 @@ pub unsafe fn fn_801336e0(actor: usize, position: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_801337E0` at `0x801337E0` (116 bytes)
+/// - Symbol: `dAcPy_c::isAmiRollAction()`
 /// - Evidence: `work/ghidra/main-gb/export/801337e0_FUN_801337e0.c`
 ///
 /// # Arguments
@@ -8768,6 +8966,7 @@ pub unsafe fn fn_801337e0(actor: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80133A60` at `0x80133A60` (124 bytes)
+/// - Symbol: `dAcPy_c::finalizeState_Vine()`
 /// - Evidence: `work/ghidra/main-gb/export/80133a60_FUN_80133a60.c`
 ///
 /// # Arguments
@@ -8802,6 +9001,7 @@ pub unsafe fn fn_80133a60(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80133AE0` at `0x80133AE0` (116 bytes)
+/// - Symbol: `dAcPy_c::setCarryPlayerHang(float)`
 /// - Evidence: `work/ghidra/main-gb/export/80133ae0_FUN_80133ae0.c`
 ///
 /// # Arguments
@@ -8833,6 +9033,7 @@ pub unsafe fn fn_80133ae0(value: f64, actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80133CB0` at `0x80133CB0` (212 bytes)
+/// - Symbol: `dAcPy_c::initializeState_Hang()`
 /// - Evidence: `work/ghidra/main-gb/export/80133cb0_FUN_80133cb0.c`
 ///
 /// # Arguments
@@ -8887,6 +9088,7 @@ pub unsafe fn fn_80133cb0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80133F50` at `0x80133F50` (244 bytes)
+/// - Symbol: `dAcPy_c::HangActionMove()`
 /// - Evidence: `work/ghidra/main-gb/export/80133f50_FUN_80133f50.c`
 ///
 /// # Arguments
@@ -8937,6 +9139,7 @@ pub unsafe fn fn_80133f50(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80134050` at `0x80134050` (172 bytes)
+/// - Symbol: `dAcPy_c::executeState_Hang()`
 /// - Evidence: `work/ghidra/main-gb/export/80134050_FUN_80134050.c`
 ///
 /// # Arguments
@@ -8978,6 +9181,7 @@ pub unsafe fn fn_80134050(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_801341B0` at `0x801341B0` (196 bytes)
+/// - Symbol: `dAcPy_c::setPoleAction()`
 /// - Evidence: `work/ghidra/main-gb/export/801341b0_FUN_801341b0.c`
 ///
 /// # Arguments
@@ -9026,6 +9230,7 @@ pub unsafe fn fn_801341b0(actor: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80134280` at `0x80134280` (396 bytes)
+/// - Symbol: `dAcPy_c::initializeState_Pole()`
 /// - Evidence: `work/ghidra/main-gb/export/80134280_FUN_80134280.c`
 ///
 /// # Arguments
@@ -9092,6 +9297,7 @@ pub unsafe fn fn_80134280(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_801344E0` at `0x801344E0` (52 bytes)
+/// - Symbol: `dAcPy_c::setPoleActionWait()`
 /// - Evidence: `work/ghidra/main-gb/export/801344e0_FUN_801344e0.c`
 ///
 /// # Arguments
@@ -9125,6 +9331,7 @@ pub unsafe fn fn_801344e0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_801345C0` at `0x801345C0` (52 bytes)
+/// - Symbol: `dAcPy_c::setPoleActionUp()`
 /// - Evidence: `work/ghidra/main-gb/export/801345c0_FUN_801345c0.c`
 ///
 /// # Arguments
@@ -9158,6 +9365,7 @@ pub unsafe fn fn_801345c0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80134700` at `0x80134700` (52 bytes)
+/// - Symbol: `dAcPy_c::setPoleActionDown()`
 /// - Evidence: `work/ghidra/main-gb/export/80134700_FUN_80134700.c`
 ///
 /// # Arguments
@@ -9191,6 +9399,7 @@ pub unsafe fn fn_80134700(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80134850` at `0x80134850` (152 bytes)
+/// - Symbol: `dAcPy_c::setPoleJump()`
 /// - Evidence: `work/ghidra/main-gb/export/80134850_FUN_80134850.c`
 ///
 /// # Arguments
@@ -9225,6 +9434,7 @@ pub unsafe fn fn_80134850(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_801348F0` at `0x801348F0` (148 bytes)
+/// - Symbol: `dAcPy_c::setPoleShakeJump()`
 /// - Evidence: `work/ghidra/main-gb/export/801348f0_FUN_801348f0.c`
 ///
 /// # Arguments
@@ -9271,6 +9481,7 @@ pub unsafe fn fn_801348f0(actor: usize) -> bool {
 ///
 /// # Original
 /// - Ghidra: `FUN_80134990` at `0x80134990` (276 bytes)
+/// - Symbol: `dAcPy_c::executeState_Pole()`
 /// - Evidence: `work/ghidra/main-gb/export/80134990_FUN_80134990.c`
 ///
 /// # Arguments
@@ -9329,6 +9540,7 @@ pub unsafe fn fn_80134990(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80134B10` at `0x80134B10` (176 bytes)
+/// - Symbol: `dAcPy_c::setKaniActionInitHangHand()`
 /// - Evidence: `work/ghidra/main-gb/export/80134b10_FUN_80134b10.c`
 ///
 /// # Arguments
@@ -9374,6 +9586,7 @@ pub unsafe fn fn_80134b10(actor: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80134BC0` at `0x80134BC0` (192 bytes)
+/// - Symbol: `dAcPy_c::setKaniHangAction()`
 /// - Evidence: `work/ghidra/main-gb/export/80134bc0_FUN_80134bc0.c`
 ///
 /// # Arguments
@@ -9417,6 +9630,7 @@ pub unsafe fn fn_80134bc0(actor: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_801376D0` at `0x801376D0` (200 bytes)
+/// - Symbol: `dAcPy_c::initializeState_Quake()`
 /// - Evidence: `work/ghidra/main-gb/export/801376d0_FUN_801376d0.c`
 ///
 /// # Arguments
@@ -9464,6 +9678,7 @@ pub unsafe fn fn_801376d0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_801377A0` at `0x801377A0` (92 bytes)
+/// - Symbol: `dAcPy_c::finalizeState_Quake()`
 /// - Evidence: `work/ghidra/main-gb/export/801377a0_FUN_801377a0.c`
 ///
 /// # Arguments
@@ -9496,6 +9711,7 @@ pub unsafe fn fn_801377a0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80137800` at `0x80137800` (168 bytes)
+/// - Symbol: `dAcPy_c::executeState_Quake()`
 /// - Evidence: `work/ghidra/main-gb/export/80137800_FUN_80137800.c`
 ///
 /// # Arguments
@@ -9534,6 +9750,7 @@ pub unsafe fn fn_80137800(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_801379B0` at `0x801379B0` (60 bytes)
+/// - Symbol: `dAcPy_c::finalizeState_ElecShock()`
 /// - Evidence: `work/ghidra/main-gb/export/801379b0_FUN_801379b0.c`
 ///
 /// # Arguments
@@ -9563,6 +9780,7 @@ pub unsafe fn fn_801379b0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_801379F0` at `0x801379F0` (156 bytes)
+/// - Symbol: `dAcPy_c::executeState_ElecShock()`
 /// - Evidence: `work/ghidra/main-gb/export/801379f0_FUN_801379f0.c`
 ///
 /// # Arguments
@@ -9602,6 +9820,7 @@ pub unsafe fn fn_801379f0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80137A90` at `0x80137A90` (132 bytes)
+/// - Symbol: `dAcPy_c::initElecShock()`
 /// - Evidence: `work/ghidra/main-gb/export/80137a90_FUN_80137a90.c`
 ///
 /// # Arguments
@@ -9636,6 +9855,7 @@ pub unsafe fn fn_80137a90(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80137B20` at `0x80137B20` (60 bytes)
+/// - Symbol: `dAcPy_c::executeElecShock()`
 /// - Evidence: `work/ghidra/main-gb/export/80137b20_FUN_80137b20.c`
 ///
 /// # Arguments
@@ -9661,6 +9881,7 @@ pub unsafe fn fn_80137b20(actor: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80140590` at `0x80140590` (72 bytes)
+/// - Symbol: `dAcPy_c::initializeDemoControl()`
 /// - Evidence: `work/ghidra/main-gb/export/80140590_FUN_80140590.c`
 ///
 /// # Arguments
@@ -9689,6 +9910,7 @@ pub unsafe fn fn_80140590(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80140670` at `0x80140670` (108 bytes)
+/// - Symbol: `dAcPy_c::initializeState_DemoCannonWarp()`
 /// - Evidence: `work/ghidra/main-gb/export/80140670_FUN_80140670.c`
 ///
 /// # Arguments
@@ -9729,6 +9951,7 @@ pub unsafe fn fn_80140670(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80140AF0` at `0x80140AF0` (312 bytes)
+/// - Symbol: `dAcPy_c::setDokanIn(daPlBase_c::DokanDir_e)`
 /// - Evidence: `work/ghidra/main-gb/export/80140af0_FUN_80140af0.c`
 ///
 /// # Arguments
@@ -9796,6 +10019,7 @@ pub unsafe fn fn_80140af0(object: usize, mode: i32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80140CD0` at `0x80140CD0` (116 bytes)
+/// - Symbol: `dAcPy_c::initialSwim()`
 /// - Evidence: `work/ghidra/main-gb/export/80140cd0_FUN_80140cd0.c`
 ///
 /// # Arguments
@@ -9829,6 +10053,7 @@ pub unsafe fn fn_80140cd0(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80140DB0` at `0x80140DB0` (96 bytes)
+/// - Symbol: `dAcPy_c::initialBlockJumpBelow()`
 /// - Evidence: `work/ghidra/main-gb/export/80140db0_FUN_80140db0.c`
 ///
 /// # Arguments
@@ -9861,6 +10086,7 @@ pub unsafe fn fn_80140db0(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80140E10` at `0x80140E10` (208 bytes)
+/// - Symbol: `dAcPy_c::setCreateAction(int)`
 /// - Evidence: `work/ghidra/main-gb/export/80140e10_FUN_80140e10.c`
 ///
 /// # Arguments
@@ -9914,6 +10140,7 @@ pub unsafe fn fn_80140e10(object: usize, arg: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80140EE0` at `0x80140EE0` (88 bytes)
+/// - Symbol: `dAcPy_c::initChangeInit()`
 /// - Evidence: `work/ghidra/main-gb/export/80140ee0_FUN_80140ee0.c`
 ///
 /// # Arguments
@@ -9949,6 +10176,7 @@ pub unsafe fn fn_80140ee0(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80141140` at `0x80141140` (476 bytes)
+/// - Symbol: `dAcPy_c::initChangeNormal()`
 /// - Evidence: `work/ghidra/main-gb/export/80141140_FUN_80141140.c`
 ///
 /// # Arguments
@@ -10026,6 +10254,7 @@ pub unsafe fn fn_80141140(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80141460` at `0x80141460` (92 bytes)
+/// - Symbol: `dAcPy_c::setChange(int)`
 /// - Evidence: `work/ghidra/main-gb/export/80141460_FUN_80141460.c`
 ///
 /// # Arguments
@@ -10064,6 +10293,7 @@ pub unsafe fn fn_80141460(object: usize, mode: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_801414C0` at `0x801414C0` (188 bytes)
+/// - Symbol: `dAcPy_c::updateChange()`
 /// - Evidence: `work/ghidra/main-gb/export/801414c0_FUN_801414c0.c`
 ///
 /// # Arguments
@@ -10114,6 +10344,7 @@ pub unsafe fn fn_801414c0(object: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80141640` at `0x80141640` (168 bytes)
+/// - Symbol: `dAcPy_c::setFireBallDamage(unsigned char)`
 /// - Evidence: `work/ghidra/main-gb/export/80141640_FUN_80141640.c`
 ///
 /// # Arguments
@@ -10162,6 +10393,7 @@ pub unsafe fn fn_80141640(object: usize, mode: i32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_801416F0` at `0x801416F0` (872 bytes)
+/// - Symbol: `dAcPy_c::ccCheckAttack(dCc_c*, dCc_c*)`
 /// - Evidence: `work/ghidra/main-gb/export/801416f0_FUN_801416f0.c`
 /// - Removed: the `0x802DCD74`/`0x802DCDC0` prologue and epilogue pair
 ///   (`_savegpr_27`/`_restgpr_27`); the incoming `r3`/`r4` are the two records
@@ -10298,6 +10530,7 @@ pub unsafe fn fn_801416f0(second: usize, first: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80141BF0` at `0x80141BF0` (212 bytes)
+/// - Symbol: `dAcPy_c::ccCheckSideHit(dCc_c*, dCc_c*)`
 /// - Evidence: `work/ghidra/main-gb/export/80141bf0_FUN_80141bf0.c`
 /// - Removed: the `0x802DCD74`/`0x802DCDC0` prologue and epilogue pair
 ///   (`_savegpr_27`/`_restgpr_27`); the incoming `r3`/`r4` are the two actor
@@ -10356,6 +10589,7 @@ pub unsafe fn fn_80141bf0(second: usize, first: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80141E30` at `0x80141E30` (96 bytes)
+/// - Symbol: `dAcPy_c::setCcDataDirect()`
 /// - Evidence: `work/ghidra/main-gb/export/80141e30_FUN_80141e30.c`
 ///
 /// # Arguments
@@ -10394,6 +10628,7 @@ pub unsafe fn fn_80141e30(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80141E90` at `0x80141E90` (80 bytes)
+/// - Symbol: `dAcPy_c::setCcAtNetPunch()`
 /// - Evidence: `work/ghidra/main-gb/export/80141e90_FUN_80141e90.c`
 ///
 /// # Arguments
@@ -10428,6 +10663,7 @@ pub unsafe fn fn_80141e90(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80141EE0` at `0x80141EE0` (96 bytes)
+/// - Symbol: `dAcPy_c::setCcAtSpin()`
 /// - Evidence: `work/ghidra/main-gb/export/80141ee0_FUN_80141ee0.c`
 ///
 /// # Arguments
@@ -10466,6 +10702,7 @@ pub unsafe fn fn_80141ee0(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80141F40` at `0x80141F40` (44 bytes)
+/// - Symbol: `dAcPy_c::setCcAtSpinFall()`
 /// - Evidence: `work/ghidra/main-gb/export/80141f40_FUN_80141f40.c`
 ///
 /// # Arguments
@@ -10497,6 +10734,7 @@ pub unsafe fn fn_80141f40(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80141F70` at `0x80141F70` (88 bytes)
+/// - Symbol: `dAcPy_c::getCcBounds(sRangeDataF* bounds)`
 /// - Evidence: `work/ghidra/main-gb/export/80141f70_FUN_80141f70.c`
 ///
 /// # Arguments
@@ -10538,6 +10776,7 @@ pub unsafe fn fn_80141f70(object: usize, out: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80141FD0` at `0x80141FD0` (96 bytes)
+/// - Symbol: `dAcPy_c::setCcAtSpinLiftUp()`
 /// - Evidence: `work/ghidra/main-gb/export/80141fd0_FUN_80141fd0.c`
 ///
 /// # Arguments
@@ -10570,6 +10809,7 @@ pub unsafe fn fn_80141fd0(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_801434C0` at `0x801434C0` (20 bytes)
+/// - Symbol: `dAcPy_c::initCcData()`
 /// - Evidence: `work/ghidra/main-gb/export/801434c0_FUN_801434c0.c`
 ///
 /// # Arguments
@@ -10599,6 +10839,7 @@ pub unsafe fn fn_801434c0(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_801434E0` at `0x801434E0` (80 bytes)
+/// - Symbol: `dAcPy_c::initBcData()`
 /// - Evidence: `work/ghidra/main-gb/export/801434e0_FUN_801434e0.c`
 ///
 /// # Arguments
@@ -10629,6 +10870,7 @@ pub unsafe fn fn_801434e0(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80143530` at `0x80143530` (72 bytes)
+/// - Symbol: `dAcPy_c::maxFallSpeedSet()`
 /// - Evidence: `work/ghidra/main-gb/export/80143530_FUN_80143530.c`
 ///
 /// # Arguments
@@ -10658,6 +10900,7 @@ pub unsafe fn fn_80143530(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_801435E0` at `0x801435E0` (272 bytes)
+/// - Symbol: `dAcPy_c::setFollowEffect(int)`
 /// - Evidence: `work/ghidra/main-gb/export/801435e0_FUN_801435e0.c`
 ///
 /// # Arguments
@@ -10731,6 +10974,7 @@ pub unsafe fn fn_801435e0(object: usize, kind: i32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_801436F0` at `0x801436F0` (156 bytes)
+/// - Symbol: `dAcPy_c::updateFollowEffect()`
 /// - Evidence: `work/ghidra/main-gb/export/801436f0_FUN_801436f0.c`
 ///
 /// # Arguments
@@ -10784,6 +11028,7 @@ pub unsafe fn fn_801436f0(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_801461D0` at `0x801461D0` (204 bytes)
+/// - Symbol: `dAcPy_c::setForcedDamage(dActor_c*, daPlBase_c::DamageType_e)`
 /// - Evidence: `work/ghidra/main-gb/export/801461d0_FUN_801461d0.c`
 ///
 /// # Arguments
@@ -10833,6 +11078,7 @@ pub unsafe fn fn_801461d0(object: usize, arg2: u32, arg3: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_801465D0` at `0x801465D0` (252 bytes)
+/// - Symbol: `dAcPy_c::setCenterOffset()`
 /// - Evidence: `work/ghidra/main-gb/export/801465d0_FUN_801465d0.c`
 ///
 /// # Arguments
@@ -10890,6 +11136,7 @@ pub unsafe fn fn_801465d0(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80126F40` at `0x80126F40` (264 bytes)
+/// - Symbol: `dAcPy_c::initializeState_Fall()`
 /// - Evidence: `work/ghidra/main-gb/export/80126f40_FUN_80126f40.c`
 ///
 /// # Arguments
@@ -10936,6 +11183,7 @@ pub unsafe fn fn_80126f40(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80127340` at `0x80127340` (196 bytes)
+/// - Symbol: `dAcPy_c::executeState_Jump()`
 /// - Evidence: `work/ghidra/main-gb/export/80127340_FUN_80127340.c`
 ///
 /// # Arguments
@@ -10987,6 +11235,7 @@ pub unsafe fn fn_80127340(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_801278E0` at `0x801278E0` (176 bytes)
+/// - Symbol: `dAcPy_c::jump_common()`
 /// - Evidence: `work/ghidra/main-gb/export/801278e0_FUN_801278e0.c`
 ///
 /// # Arguments
@@ -11033,6 +11282,7 @@ pub unsafe fn fn_801278e0(object: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80128220` at `0x80128220` (188 bytes)
+/// - Symbol: `dAcPy_c::initializeState_Land()`
 /// - Evidence: `work/ghidra/main-gb/export/80128220_FUN_80128220.c`
 ///
 /// # Arguments
@@ -11075,6 +11325,7 @@ pub unsafe fn fn_80128220(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_801284C0` at `0x801284C0` (268 bytes)
+/// - Symbol: `dAcPy_c::checkWallSlideEnable(int)`
 /// - Evidence: `work/ghidra/main-gb/export/801284c0_FUN_801284c0.c`
 ///
 /// # Arguments
@@ -11128,6 +11379,7 @@ pub unsafe fn fn_801284c0(object: usize, param2: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_801285D0` at `0x801285D0` (252 bytes)
+/// - Symbol: `dAcPy_c::checkWallJump()`
 /// - Evidence: `work/ghidra/main-gb/export/801285d0_FUN_801285d0.c`
 ///
 /// # Arguments
@@ -11178,6 +11430,7 @@ pub unsafe fn fn_801285d0(object: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80137590` at `0x80137590` (180 bytes)
+/// - Symbol: `dAcPy_c::setQuakeActionLocal(int, dAcPy_c::QuakeMode_e)`
 /// - Evidence: `work/ghidra/main-gb/export/80137590_FUN_80137590.c`
 ///
 /// # Arguments
@@ -11217,6 +11470,7 @@ pub unsafe fn fn_80137590(this: usize, delay: u32, event_value: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_801378B0` at `0x801378B0` (152 bytes)
+/// - Symbol: `dAcPy_c::setQuakeNumbEffect()`
 /// - Evidence: `work/ghidra/main-gb/export/801378b0_FUN_801378b0.c`
 ///
 /// # Arguments
@@ -11261,6 +11515,7 @@ pub unsafe fn fn_801378b0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80137950` at `0x80137950` (96 bytes)
+/// - Symbol: `dAcPy_c::initializeState_ElecShock()`
 /// - Evidence: `work/ghidra/main-gb/export/80137950_FUN_80137950.c`
 ///
 /// # Arguments
@@ -11295,6 +11550,7 @@ pub unsafe fn fn_80137950(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80137B60` at `0x80137B60` (168 bytes)
+/// - Symbol: `dAcPy_c::setElecEffect()`
 /// - Evidence: `work/ghidra/main-gb/export/80137b60_FUN_80137b60.c`
 ///
 /// # Arguments
@@ -11344,6 +11600,7 @@ pub unsafe fn fn_80137b60(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80137C10` at `0x80137C10` (528 bytes)
+/// - Symbol: `dAcPy_c::setFlyDamageAction(int, dActor_c*)`
 /// - Evidence: `work/ghidra/main-gb/export/80137c10_FUN_80137c10.c`
 ///
 /// # Arguments
@@ -11418,6 +11675,7 @@ pub unsafe fn fn_80137c10(this: usize, mode: u32, other: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80138140` at `0x80138140` (976 bytes)
+/// - Symbol: `dAcPy_c::executeState_FlyDamage()`
 /// - Evidence: `work/ghidra/main-gb/export/80138140_FUN_80138140.c`
 ///
 /// # Arguments
@@ -11561,6 +11819,7 @@ pub unsafe fn fn_80138140(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_801386B0` at `0x801386B0` (148 bytes)
+/// - Symbol: `dAcPy_c::setDrawBalloonInPlayer(mVec3_c&)`
 /// - Evidence: `work/ghidra/main-gb/export/801386b0_FUN_801386b0.c`
 ///
 /// # Arguments
@@ -11602,6 +11861,7 @@ pub unsafe fn fn_801386b0(this: usize, position: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80138750` at `0x80138750` (56 bytes)
+/// - Symbol: `dAcPy_c::isNotBalloonCourse()`
 /// - Evidence: `work/ghidra/main-gb/export/80138750_FUN_80138750.c`
 ///
 /// # Arguments
@@ -11640,6 +11900,7 @@ pub unsafe fn fn_80138750(this: usize) -> bool {
 ///
 /// # Original
 /// - Ghidra: `FUN_80138790` at `0x80138790` (512 bytes)
+/// - Symbol: `dAcPy_c::initializeState_Balloon()`
 /// - Evidence: `work/ghidra/main-gb/export/80138790_FUN_80138790.c`
 ///
 /// # Arguments
@@ -11726,6 +11987,7 @@ pub unsafe fn fn_80138790(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80138990` at `0x80138990` (256 bytes)
+/// - Symbol: `dAcPy_c::finalizeState_Balloon()`
 /// - Evidence: `work/ghidra/main-gb/export/80138990_FUN_80138990.c`
 ///
 /// # Arguments
@@ -11770,6 +12032,7 @@ pub unsafe fn fn_80138990(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80138A90` at `0x80138A90` (680 bytes)
+/// - Symbol: `dAcPy_c::executeState_Balloon()`
 /// - Evidence: `work/ghidra/main-gb/export/80138a90_FUN_80138a90.c`
 ///
 /// # Arguments
@@ -11879,6 +12142,7 @@ pub unsafe fn fn_80138a90(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80138D40` at `0x80138D40` (136 bytes)
+/// - Symbol: `dAcPy_c::setBalloonHelpVoice()`
 /// - Evidence: `work/ghidra/main-gb/export/80138d40_FUN_80138d40.c`
 ///
 /// # Arguments
@@ -11911,6 +12175,7 @@ pub unsafe fn fn_80138d40(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80138DD0` at `0x80138DD0` (144 bytes)
+/// - Symbol: `dAcPy_c::setBalloonInNextgoto()`
 /// - Evidence: `work/ghidra/main-gb/export/80138dd0_FUN_80138dd0.c`
 ///
 /// # Arguments
@@ -11944,6 +12209,7 @@ pub unsafe fn fn_80138dd0(this: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80138E60` at `0x80138E60` (224 bytes)
+/// - Symbol: `dAcPy_c::setBalloonInDamage()`
 /// - Evidence: `work/ghidra/main-gb/export/80138e60_FUN_80138e60.c`
 ///
 /// # Arguments
@@ -11986,6 +12252,7 @@ pub unsafe fn fn_80138e60(this: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80138F40` at `0x80138F40` (564 bytes)
+/// - Symbol: `dAcPy_c::setBalloonButtonA()`
 /// - Evidence: `work/ghidra/main-gb/export/80138f40_FUN_80138f40.c`
 ///
 /// # Arguments
@@ -12058,6 +12325,7 @@ pub unsafe fn fn_80138f40(this: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_801391F0` at `0x801391F0` (448 bytes)
+/// - Symbol: `dAcPy_c::setBalloonInDispOutByYoshi(int)`
 /// - Evidence: `work/ghidra/main-gb/export/801391f0_FUN_801391f0.c`
 ///
 /// # Arguments
@@ -12127,6 +12395,7 @@ pub unsafe fn fn_801391f0(this: usize, mode: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80139420` at `0x80139420` (52 bytes)
+/// - Symbol: `dAcPy_c::getIceDrawPos()`
 /// - Evidence: `work/ghidra/main-gb/export/80139420_FUN_80139420.c`
 ///
 /// # Arguments
@@ -12161,6 +12430,7 @@ pub unsafe fn fn_80139420(out: usize, source: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_801394A0` at `0x801394A0` (288 bytes)
+/// - Symbol: `dAcPy_c::initializeState_IceDamage()`
 /// - Evidence: `work/ghidra/main-gb/export/801394a0_FUN_801394a0.c`
 ///
 /// # Arguments
@@ -12220,6 +12490,7 @@ pub unsafe fn fn_801394a0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_801395C0` at `0x801395C0` (124 bytes)
+/// - Symbol: `dAcPy_c::finalizeState_IceDamage()`
 /// - Evidence: `work/ghidra/main-gb/export/801395c0_FUN_801395c0.c`
 ///
 /// # Arguments
@@ -12249,6 +12520,7 @@ pub unsafe fn fn_801395c0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80139640` at `0x80139640` (120 bytes)
+/// - Symbol: `dAcPy_c::executeState_IceDamage()`
 /// - Evidence: `work/ghidra/main-gb/export/80139640_FUN_80139640.c`
 ///
 /// # Arguments
@@ -12280,6 +12552,7 @@ pub unsafe fn fn_80139640(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_801397D0` at `0x801397D0` (372 bytes)
+/// - Symbol: `dAcPy_c::setRideOffYoshiJump(daPlBase_c*)`
 /// - Evidence: `work/ghidra/main-gb/export/801397d0_FUN_801397d0.c`
 ///
 /// # Arguments
@@ -12351,6 +12624,7 @@ pub unsafe fn fn_801397d0(this: usize, other: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80139950` at `0x80139950` (72 bytes)
+/// - Symbol: `dAcPy_c::getRideYoshi()`
 /// - Evidence: `work/ghidra/main-gb/export/80139950_FUN_80139950.c`
 ///
 /// # Arguments
@@ -12378,6 +12652,7 @@ pub unsafe fn fn_80139950(this: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_801399A0` at `0x801399A0` (100 bytes)
+/// - Symbol: `dAcPy_c::setRideOnYoshi(daYoshi_c*)`
 /// - Evidence: `work/ghidra/main-gb/export/801399a0_FUN_801399a0.c`
 ///
 /// # Arguments
@@ -12408,6 +12683,7 @@ pub unsafe fn fn_801399a0(this: usize, handle: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80139A90` at `0x80139A90` (232 bytes)
+/// - Symbol: `dAcPy_c::finalizeState_RideYoshi()`
 /// - Evidence: `work/ghidra/main-gb/export/80139a90_FUN_80139a90.c`
 ///
 /// # Arguments
@@ -12454,6 +12730,7 @@ pub unsafe fn fn_80139a90(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80139B80` at `0x80139B80` (196 bytes)
+/// - Symbol: `dAcPy_c::executeState_RideYoshi()`
 /// - Evidence: `work/ghidra/main-gb/export/80139b80_FUN_80139b80.c`
 ///
 /// # Arguments
@@ -12495,6 +12772,7 @@ pub unsafe fn fn_80139b80(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80139D00` at `0x80139D00` (128 bytes)
+/// - Symbol: `dAcPy_c::getCloudOffsetY()`
 /// - Evidence: `work/ghidra/main-gb/export/80139d00_FUN_80139d00.c`
 ///
 /// # Arguments
@@ -12538,6 +12816,7 @@ pub unsafe fn fn_80139d00(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80139D80` at `0x80139D80` (92 bytes)
+/// - Symbol: `dAcPy_c::setCloudStateMove()`
 /// - Evidence: `work/ghidra/main-gb/export/80139d80_FUN_80139d80.c`
 ///
 /// # Arguments
@@ -12578,6 +12857,7 @@ pub unsafe fn fn_80139d80(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80146E20` at `0x80146E20` (108 bytes)
+/// - Symbol: `dAcPy_c::setCannonJump(float, float, int)`
 /// - Evidence: `work/ghidra/main-gb/export/80146e20_FUN_80146e20.c`
 ///
 /// # Arguments
@@ -12619,6 +12899,7 @@ pub unsafe fn fn_80146e20(param_1: f64, param_2: f64, param_3: usize, param_4: u
 ///
 /// # Original
 /// - Ghidra: `FUN_80146F00` at `0x80146F00` (152 bytes)
+/// - Symbol: `dAcPy_c::isEnablePropelJump()`
 /// - Evidence: `work/ghidra/main-gb/export/80146f00_FUN_80146f00.c`
 ///
 /// # Arguments
@@ -12661,6 +12942,7 @@ pub unsafe fn fn_80146f00(param_1: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80146FA0` at `0x80146FA0` (156 bytes)
+/// - Symbol: `dAcPy_c::getSpinActionMode()`
 /// - Evidence: `work/ghidra/main-gb/export/80146fa0_FUN_80146fa0.c`
 ///
 /// # Arguments
@@ -12707,6 +12989,7 @@ pub unsafe fn fn_80146fa0(param_1: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80147040` at `0x80147040` (188 bytes)
+/// - Symbol: `dAcPy_c::setSpinActionReq()`
 /// - Evidence: `work/ghidra/main-gb/export/80147040_FUN_80147040.c`
 ///
 /// # Arguments
@@ -12755,6 +13038,7 @@ pub unsafe fn fn_80147040(param_1: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80147100` at `0x80147100` (324 bytes)
+/// - Symbol: `dAcPy_c::setSpinAction()`
 /// - Evidence: `work/ghidra/main-gb/export/80147100_FUN_80147100.c`
 ///
 /// # Arguments
@@ -12805,6 +13089,7 @@ pub unsafe fn fn_80147100(param_1: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_801474B0` at `0x801474B0` (20 bytes)
+/// - Symbol: `dAcPy_c::setItemGetEffect()`
 /// - Evidence: `work/ghidra/main-gb/export/801474b0_FUN_801474b0.c`
 ///
 /// # Arguments
@@ -12834,6 +13119,7 @@ pub unsafe fn fn_801474b0(param_1: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_801474F0` at `0x801474F0` (108 bytes)
+/// - Symbol: `dAcPy_c::endPowerUpEffect()`
 /// - Evidence: `work/ghidra/main-gb/export/801474f0_FUN_801474f0.c`
 ///
 /// # Arguments
@@ -12872,6 +13158,7 @@ pub unsafe fn fn_801474f0(param_1: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80147560` at `0x80147560` (276 bytes)
+/// - Symbol: `dAcPy_c::updateItemGetEffect()`
 /// - Evidence: `work/ghidra/main-gb/export/80147560_FUN_80147560.c`
 ///
 /// # Arguments
@@ -12952,6 +13239,7 @@ pub unsafe fn fn_80147560(param_1: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80147820` at `0x80147820` (608 bytes)
+/// - Symbol: `dAcPy_c::managePropelFukidashi()`
 /// - Evidence: `work/ghidra/main-gb/export/80147820_FUN_80147820.c`
 ///
 /// # Arguments
@@ -13081,6 +13369,7 @@ pub unsafe fn fn_80147820(param_1: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80147A80` at `0x80147A80` (212 bytes)
+/// - Symbol: `dAcPy_c::isDrawingFukidashi()`
 /// - Evidence: `work/ghidra/main-gb/export/80147a80_FUN_80147a80.c`
 ///
 /// # Arguments
@@ -13123,6 +13412,7 @@ pub unsafe fn fn_80147a80(param_1: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80147B60` at `0x80147B60` (96 bytes)
+/// - Symbol: `dAcPy_c::isDrawingCarryFukidashi()`
 /// - Evidence: `work/ghidra/main-gb/export/80147b60_FUN_80147b60.c`
 ///
 /// # Arguments
@@ -13165,6 +13455,7 @@ pub unsafe fn fn_80147b60(param_1: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80126970` at `0x80126970` (264 bytes)
+/// - Symbol: `dAcPy_c::initializeState_SpinHipAttack()`
 /// - Evidence: `work/ghidra/main-gb/export/80126970_FUN_80126970.c`
 ///
 /// # Arguments
@@ -13229,6 +13520,7 @@ pub unsafe fn fn_80126970(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80127FC0` at `0x80127FC0` (460 bytes)
+/// - Symbol: `dAcPy_c::_jumpSet(daPlBase_c::jmpInf_c*)`
 /// - Evidence: `work/ghidra/main-gb/export/80127fc0_FUN_80127fc0.c`
 ///
 /// # Arguments
@@ -13311,6 +13603,7 @@ pub unsafe fn fn_80127fc0(object: usize, record: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_801286D0` at `0x801286D0` (216 bytes)
+/// - Symbol: `dAcPy_c::initializeState_WallSlide()`
 /// - Evidence: `work/ghidra/main-gb/export/801286d0_FUN_801286d0.c`
 ///
 /// # Arguments
@@ -13364,6 +13657,7 @@ pub unsafe fn fn_801286d0(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80128EA0` at `0x80128EA0` (276 bytes)
+/// - Symbol: `dAcPy_c::setSpinSpeed(float, float)`
 /// - Evidence: `work/ghidra/main-gb/export/80128ea0_FUN_80128ea0.c`
 ///
 /// # Arguments
@@ -13423,6 +13717,7 @@ pub unsafe fn fn_80128ea0(object: usize, first: f32, second: f32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_801291F0` at `0x801291F0` (36 bytes)
+/// - Symbol: `dAcPy_c::endSpinJumpEffect()`
 /// - Evidence: `work/ghidra/main-gb/export/801291f0_FUN_801291f0.c`
 ///
 /// # Arguments
@@ -13460,6 +13755,7 @@ pub unsafe fn fn_801291f0(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80129330` at `0x80129330` (456 bytes)
+/// - Symbol: `dAcPy_c::initializeState_SpinJump()`
 /// - Evidence: `work/ghidra/main-gb/export/80129330_FUN_80129330.c`
 ///
 /// # Arguments
@@ -13546,6 +13842,7 @@ pub unsafe fn fn_80129330(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80129500` at `0x80129500` (652 bytes)
+/// - Symbol: `dAcPy_c::executeState_SpinJump()`
 /// - Evidence: `work/ghidra/main-gb/export/80129500_FUN_80129500.c`
 ///
 /// # Arguments
@@ -13660,6 +13957,7 @@ pub unsafe fn fn_80129500(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8012A800` at `0x8012A800` (200 bytes)
+/// - Symbol: `dAcPy_c::initializeState_BlockJump()`
 /// - Evidence: `work/ghidra/main-gb/export/8012a800_FUN_8012a800.c`
 ///
 /// # Arguments
@@ -13706,6 +14004,7 @@ pub unsafe fn fn_8012a800(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8012B3B0` at `0x8012B3B0` (144 bytes)
+/// - Symbol: `dAcPy_c::finalizeState_PenguinSlide()`
 /// - Evidence: `work/ghidra/main-gb/export/8012b3b0_FUN_8012b3b0.c`
 ///
 /// # Arguments
@@ -13746,6 +14045,7 @@ pub unsafe fn fn_8012b3b0(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8012CCD0` at `0x8012CCD0` (356 bytes)
+/// - Symbol: `dAcPy_c::executeState_Walk()`
 /// - Evidence: `work/ghidra/main-gb/export/8012ccd0_FUN_8012ccd0.c`
 ///
 /// # Arguments
@@ -13810,6 +14110,7 @@ pub unsafe fn fn_8012ccd0(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8012CF30` at `0x8012CF30` (64 bytes)
+/// - Symbol: `dAcPy_c::setRunOnWaterEffect()`
 /// - Evidence: `work/ghidra/main-gb/export/8012cf30_FUN_8012cf30.c`
 ///
 /// # Arguments
@@ -13855,6 +14156,7 @@ pub unsafe fn fn_8012cf30(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8012D110` at `0x8012D110` (240 bytes)
+/// - Symbol: `dAcPy_c::turnPowerSet()`
 /// - Evidence: `work/ghidra/main-gb/export/8012d110_FUN_8012d110.c`
 ///
 /// # Arguments
@@ -13916,6 +14218,7 @@ pub unsafe fn fn_8012d110(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8012D5B0` at `0x8012D5B0` (104 bytes)
+/// - Symbol: `dAcPy_c::setCrouchSmokeEffect()`
 /// - Evidence: `work/ghidra/main-gb/export/8012d5b0_FUN_8012d5b0.c`
 ///
 /// # Arguments
@@ -13958,6 +14261,7 @@ pub unsafe fn fn_8012d5b0(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8012E120` at `0x8012E120` (20 bytes)
+/// - Symbol: `dAcPy_c::clearSpinLiftUpReserve()`
 /// - Evidence: `work/ghidra/main-gb/export/8012e120_FUN_8012e120.c`
 ///
 /// # Arguments
@@ -13990,6 +14294,7 @@ pub unsafe fn fn_8012e120(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8012E1F0` at `0x8012E1F0` (364 bytes)
+/// - Symbol: `dAcPy_c::setSpinLiftUpReserve()`
 /// - Evidence: `work/ghidra/main-gb/export/8012e1f0_FUN_8012e1f0.c`
 ///
 /// # Arguments
@@ -14054,6 +14359,7 @@ pub unsafe fn fn_8012e1f0(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8012E510` at `0x8012E510` (144 bytes)
+/// - Symbol: `dAcPy_c::cancelCarry(dActor_c*)`
 /// - Evidence: `work/ghidra/main-gb/export/8012e510_FUN_8012e510.c`
 ///
 /// # Arguments
@@ -14096,6 +14402,7 @@ pub unsafe fn fn_8012e510(object: usize, target: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8012E650` at `0x8012E650` (136 bytes)
+/// - Symbol: `dAcPy_c::setCarryOffFall(const dAcPy_c*)`
 /// - Evidence: `work/ghidra/main-gb/export/8012e650_FUN_8012e650.c`
 ///
 /// # Arguments
@@ -14136,6 +14443,7 @@ pub unsafe fn fn_8012e650(object: usize, source: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8012E820` at `0x8012E820` (276 bytes)
+/// - Symbol: `dAcPy_c::initializeThrowCommonBase()`
 /// - Evidence: `work/ghidra/main-gb/export/8012e820_FUN_8012e820.c`
 ///
 /// # Arguments
@@ -14205,6 +14513,7 @@ pub unsafe fn fn_8012e820(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8012EE20` at `0x8012EE20` (532 bytes)
+/// - Symbol: `dAcPy_c::executeThrowCommon()`
 /// - Evidence: `work/ghidra/main-gb/export/8012ee20_FUN_8012ee20.c`
 ///
 /// # Arguments
@@ -14294,6 +14603,7 @@ pub unsafe fn fn_8012ee20(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8012F0F0` at `0x8012F0F0` (164 bytes)
+/// - Symbol: `dAcPy_c::executeState_PropelThrow()`
 /// - Evidence: `work/ghidra/main-gb/export/8012f0f0_FUN_8012f0f0.c`
 ///
 /// # Arguments
@@ -14338,6 +14648,7 @@ pub unsafe fn fn_8012f0f0(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8012F340` at `0x8012F340` (284 bytes)
+/// - Symbol: `dAcPy_c::initializeState_LiftUp()`
 /// - Evidence: `work/ghidra/main-gb/export/8012f340_FUN_8012f340.c`
 ///
 /// # Arguments
@@ -14386,6 +14697,7 @@ pub unsafe fn fn_8012f340(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8012F460` at `0x8012F460` (96 bytes)
+/// - Symbol: `dAcPy_c::finalizeState_LiftUp()`
 /// - Evidence: `work/ghidra/main-gb/export/8012f460_FUN_8012f460.c`
 ///
 /// # Arguments
@@ -14423,6 +14735,7 @@ pub unsafe fn fn_8012f460(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8012F4C0` at `0x8012F4C0` (524 bytes)
+/// - Symbol: `dAcPy_c::executeState_LiftUp()`
 /// - Evidence: `work/ghidra/main-gb/export/8012f4c0_FUN_8012f4c0.c`
 ///
 /// # Arguments
@@ -14525,6 +14838,7 @@ pub unsafe fn fn_8012f4c0(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8012F8E0` at `0x8012F8E0` (132 bytes)
+/// - Symbol: `dAcPy_c::setUzuSpeedF(float)`
 /// - Evidence: `work/ghidra/main-gb/export/8012f8e0_FUN_8012f8e0.c`
 ///
 /// # Arguments
@@ -14570,6 +14884,7 @@ pub unsafe fn fn_8012f8e0(object: usize, value: f32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80130CE0` at `0x80130CE0` (184 bytes)
+/// - Symbol: `dAcPy_c::getPenguinSwinAngleX()`
 /// - Evidence: `work/ghidra/main-gb/export/80130ce0_FUN_80130ce0.c`
 ///
 /// # Arguments
@@ -14616,6 +14931,7 @@ pub unsafe fn fn_80130ce0(this: usize) -> i32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_801313D0` at `0x801313D0` (148 bytes)
+/// - Symbol: `dAcPy_c::setPenguinPaddleSwim()`
 /// - Evidence: `work/ghidra/main-gb/export/801313d0_FUN_801313d0.c`
 ///
 /// # Arguments
@@ -14663,6 +14979,7 @@ pub unsafe fn fn_801313d0(this: usize) -> bool {
 ///
 /// # Original
 /// - Ghidra: `FUN_80131700` at `0x80131700` (144 bytes)
+/// - Symbol: `dAcPy_c::setInitSwimAction_FireBall()`
 /// - Evidence: `work/ghidra/main-gb/export/80131700_FUN_80131700.c`
 ///
 /// # Arguments
@@ -14709,6 +15026,7 @@ pub unsafe fn fn_80131700(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80132440` at `0x80132440` (232 bytes)
+/// - Symbol: `dAcPy_c::setVineAction()`
 /// - Evidence: `work/ghidra/main-gb/export/80132440_FUN_80132440.c`
 ///
 /// # Arguments
@@ -14752,6 +15070,7 @@ pub unsafe fn fn_80132440(this: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80132530` at `0x80132530` (68 bytes)
+/// - Symbol: `dAcPy_c::getHangBcOffsetY()`
 /// - Evidence: `work/ghidra/main-gb/export/80132530_FUN_80132530.c`
 ///
 /// # Arguments
@@ -14790,6 +15109,7 @@ pub unsafe fn fn_80132530(this: usize) -> f64 {
 ///
 /// # Original
 /// - Ghidra: `FUN_801326B0` at `0x801326B0` (312 bytes)
+/// - Symbol: `dAcPy_c::setVineToKaniHangAction()`
 /// - Evidence: `work/ghidra/main-gb/export/801326b0_FUN_801326b0.c`
 ///
 /// # Arguments
@@ -14861,6 +15181,7 @@ pub unsafe fn fn_801326b0(this: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_801327F0` at `0x801327F0` (644 bytes)
+/// - Symbol: `dAcPy_c::initializeState_Vine()`
 /// - Evidence: `work/ghidra/main-gb/export/801327f0_FUN_801327f0.c`
 ///
 /// # Arguments
@@ -14955,6 +15276,7 @@ pub unsafe fn fn_801327f0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80132C70` at `0x80132C70` (204 bytes)
+/// - Symbol: `dAcPy_c::checkVineEnd()`
 /// - Evidence: `work/ghidra/main-gb/export/80132c70_FUN_80132c70.c`
 ///
 /// # Arguments
@@ -15000,6 +15322,7 @@ pub unsafe fn fn_80132c70(this: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80132D40` at `0x80132D40` (176 bytes)
+/// - Symbol: `dAcPy_c::setVineWalkSE()`
 /// - Evidence: `work/ghidra/main-gb/export/80132d40_FUN_80132d40.c`
 ///
 /// # Arguments
@@ -15061,6 +15384,7 @@ pub unsafe fn fn_80132d40(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80132DF0` at `0x80132DF0` (360 bytes)
+/// - Symbol: `dAcPy_c::VineActionIvy()`
 /// - Evidence: `work/ghidra/main-gb/export/80132df0_FUN_80132df0.c`
 ///
 /// # Arguments
@@ -15144,6 +15468,7 @@ pub unsafe fn fn_80132df0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80133EC0` at `0x80133EC0` (144 bytes)
+/// - Symbol: `dAcPy_c::setHangActionMove()`
 /// - Evidence: `work/ghidra/main-gb/export/80133ec0_FUN_80133ec0.c`
 ///
 /// # Arguments
@@ -15188,6 +15513,7 @@ pub unsafe fn fn_80133ec0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80139DE0` at `0x80139DE0` (168 bytes)
+/// - Symbol: `dAcPy_c::checkCloudStateCrouch()`
 /// - Evidence: `work/ghidra/main-gb/export/80139de0_FUN_80139de0.c`
 ///
 /// # Arguments
@@ -15226,6 +15552,7 @@ pub unsafe fn fn_80139de0(this: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80139E90` at `0x80139E90` (152 bytes)
+/// - Symbol: `dAcPy_c::setCloudStateFireCreate()`
 /// - Evidence: `work/ghidra/main-gb/export/80139e90_FUN_80139e90.c`
 ///
 /// # Arguments
@@ -15270,6 +15597,7 @@ pub unsafe fn fn_80139e90(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013A180` at `0x8013A180` (688 bytes)
+/// - Symbol: `dAcPy_c::setDropCarryPlayer()`
 /// - Evidence: `work/ghidra/main-gb/export/8013a180_FUN_8013a180.c`
 ///
 /// # Arguments
@@ -15409,6 +15737,7 @@ pub unsafe fn fn_8013a180(this: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013A430` at `0x8013A430` (260 bytes)
+/// - Symbol: `dAcPy_c::initializeState_CarryPlayer()`
 /// - Evidence: `work/ghidra/main-gb/export/8013a430_FUN_8013a430.c`
 ///
 /// # Arguments
@@ -15472,6 +15801,7 @@ pub unsafe fn fn_8013a430(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013A540` at `0x8013A540` (292 bytes)
+/// - Symbol: `dAcPy_c::finalizeState_CarryPlayer()`
 /// - Evidence: `work/ghidra/main-gb/export/8013a540_FUN_8013a540.c`
 ///
 /// # Arguments
@@ -15534,6 +15864,7 @@ pub unsafe fn fn_8013a540(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013A670` at `0x8013A670` (524 bytes)
+/// - Symbol: `dAcPy_c::executeState_CarryPlayer()`
 /// - Evidence: `work/ghidra/main-gb/export/8013a670_FUN_8013a670.c`
 ///
 /// # Arguments
@@ -15641,6 +15972,7 @@ pub unsafe fn fn_8013a670(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013BF10` at `0x8013BF10` (668 bytes)
+/// - Symbol: `dAcPy_c::executeState_Fire()`
 /// - Evidence: `work/ghidra/main-gb/export/8013bf10_FUN_8013bf10.c`
 ///
 /// # Arguments
@@ -15737,6 +16069,7 @@ pub unsafe fn fn_8013bf10(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013EA90` at `0x8013EA90` (636 bytes)
+/// - Symbol: `dAcPy_c::executeState_DemoInDoor()`
 /// - Evidence: `work/ghidra/main-gb/export/8013ea90_FUN_8013ea90.c`
 ///
 /// # Arguments
@@ -15849,6 +16182,7 @@ pub unsafe fn fn_8013ea90(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013EE00` at `0x8013EE00` (324 bytes)
+/// - Symbol: `dAcPy_c::executeState_DemoInJump()`
 /// - Evidence: `work/ghidra/main-gb/export/8013ee00_FUN_8013ee00.c`
 ///
 /// # Arguments
@@ -15910,6 +16244,7 @@ pub unsafe fn fn_8013ee00(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013EF50` at `0x8013EF50` (132 bytes)
+/// - Symbol: `dAcPy_c::initializeState_DemoInVine()`
 /// - Evidence: `work/ghidra/main-gb/export/8013ef50_FUN_8013ef50.c`
 ///
 /// # Arguments
@@ -15958,6 +16293,7 @@ pub unsafe fn fn_8013ef50(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013F1C0` at `0x8013F1C0` (388 bytes)
+/// - Symbol: `dAcPy_c::setDoorDemo(dActor_c*)`
 /// - Evidence: `work/ghidra/main-gb/export/8013f1c0_FUN_8013f1c0.c`
 ///
 /// # Arguments
@@ -16043,6 +16379,7 @@ pub unsafe fn fn_8013f1c0(this: usize, param_2: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013F350` at `0x8013F350` (360 bytes)
+/// - Symbol: `dAcPy_c::initializeState_DemoOutDoor()`
 /// - Evidence: `work/ghidra/main-gb/export/8013f350_FUN_8013f350.c`
 ///
 /// # Arguments
@@ -16112,6 +16449,7 @@ pub unsafe fn fn_8013f350(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013F570` at `0x8013F570` (172 bytes)
+/// - Symbol: `dAcPy_c::initDemoOutDoor_MoveCenter()`
 /// - Evidence: `work/ghidra/main-gb/export/8013f570_FUN_8013f570.c`
 ///
 /// # Arguments
@@ -16165,6 +16503,7 @@ pub unsafe fn fn_8013f570(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013F6E0` at `0x8013F6E0` (108 bytes)
+/// - Symbol: `dAcPy_c::initDemoOutDoor_MoveInter()`
 /// - Evidence: `work/ghidra/main-gb/export/8013f6e0_FUN_8013f6e0.c`
 ///
 /// # Arguments
@@ -16206,6 +16545,7 @@ pub unsafe fn fn_8013f6e0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80131790` at `0x80131790` (220 bytes)
+/// - Symbol: `dAcPy_c::setSwimAction_FireBall()`
 /// - Evidence: `work/ghidra/main-gb/export/80131790_FUN_80131790.c`
 ///
 /// # Arguments
@@ -16258,6 +16598,7 @@ pub unsafe fn fn_80131790(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80144110` at `0x80144110` (368 bytes)
+/// - Symbol: `dAcPy_c::setPressBgDamage(int, int)`
 /// - Evidence: `work/ghidra/main-gb/export/80144110_FUN_80144110.c`
 ///
 /// # Arguments
@@ -16333,6 +16674,7 @@ pub unsafe fn fn_80144110(object: usize, arg2: u32, arg3: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_801442B0` at `0x801442B0` (1,000 bytes)
+/// - Symbol: `dAcPy_c::__ct()`
 /// - Evidence: `work/ghidra/main-gb/export/801442b0_FUN_801442b0.c`
 /// - Removed: the `0x802DCD70`/`0x802DCDBC` prologue and epilogue pair
 ///   (`_savegpr_26`/`_restgpr_26`); `r3` is moved to `r30` at entry and used as
@@ -16426,6 +16768,7 @@ pub unsafe fn fn_801442b0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_801446E0` at `0x801446E0` (956 bytes)
+/// - Symbol: `dAcPy_c::__dt()`
 /// - Evidence: `work/ghidra/main-gb/export/801446e0_FUN_801446e0.c`
 ///
 /// # Arguments
@@ -16488,6 +16831,7 @@ pub unsafe fn fn_801446e0(object: usize, free_object: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_80144B20` at `0x80144B20` (552 bytes)
+/// - Symbol: `dAcPy_c::setSceneChangeInfo()`
 /// - Evidence: `work/ghidra/main-gb/export/80144b20_FUN_80144b20.c`
 ///
 /// # Arguments
@@ -16592,6 +16936,7 @@ pub unsafe fn fn_80144b20(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80145040` at `0x80145040` (84 bytes)
+/// - Symbol: `dAcPy_c::preExecute()`
 /// - Evidence: `work/ghidra/main-gb/export/80145040_FUN_80145040.c`
 ///
 /// # Arguments
@@ -16624,6 +16969,7 @@ pub unsafe fn fn_80145040(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_801451F0` at `0x801451F0` (584 bytes)
+/// - Symbol: `dAcPy_c::selectAction()`
 /// - Evidence: `work/ghidra/main-gb/export/801451f0_FUN_801451f0.c`
 ///
 /// # Arguments
@@ -16708,6 +17054,7 @@ pub unsafe fn fn_801451f0(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80126A80` at `0x80126A80` (1,032 bytes)
+/// - Symbol: `dAcPy_c::executeState_SpinHipAttack()`
 /// - Evidence: `work/ghidra/main-gb/export/80126a80_FUN_80126a80.c`
 ///
 /// # Arguments
@@ -16851,6 +17198,7 @@ pub unsafe fn fn_80126a80(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80127470` at `0x80127470` (308 bytes)
+/// - Symbol: `dAcPy_c::getJumpSpeed()`
 /// - Evidence: `work/ghidra/main-gb/export/80127470_FUN_80127470.c`
 ///
 /// # Arguments
@@ -16919,6 +17267,7 @@ pub unsafe fn fn_80127470(object: usize) -> f64 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80127B30` at `0x80127B30` (992 bytes)
+/// - Symbol: `dAcPy_c::jumpExecAir()`
 /// - Evidence: `work/ghidra/main-gb/export/80127b30_FUN_80127b30.c`
 ///
 /// # Arguments
@@ -17069,6 +17418,7 @@ pub unsafe fn fn_80127b30(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80128980` at `0x80128980` (376 bytes)
+/// - Symbol: `dAcPy_c::executeState_WallSlide()`
 /// - Evidence: `work/ghidra/main-gb/export/80128980_FUN_80128980.c`
 ///
 /// # Arguments
@@ -17136,6 +17486,7 @@ pub unsafe fn fn_80128980(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80128D60` at `0x80128D60` (244 bytes)
+/// - Symbol: `dAcPy_c::executeState_WallJump()`
 /// - Evidence: `work/ghidra/main-gb/export/80128d60_FUN_80128d60.c`
 ///
 /// # Arguments
@@ -17193,6 +17544,7 @@ pub unsafe fn fn_80128d60(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80129050` at `0x80129050` (416 bytes)
+/// - Symbol: `dAcPy_c::setSpinJumpEffectSub(int)`
 /// - Evidence: `work/ghidra/main-gb/export/80129050_FUN_80129050.c`
 ///
 /// # Arguments
@@ -17276,6 +17628,7 @@ pub unsafe fn fn_80129050(object: usize, arg: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8012A210` at `0x8012A210` (348 bytes)
+/// - Symbol: `dAcPy_c::initializeState_CannonJump()`
 /// - Evidence: `work/ghidra/main-gb/export/8012a210_FUN_8012a210.c`
 ///
 /// # Arguments
@@ -17352,6 +17705,7 @@ pub unsafe fn fn_8012a210(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8012A430` at `0x8012A430` (972 bytes)
+/// - Symbol: `dAcPy_c::executeState_CannonJump()`
 /// - Evidence: `work/ghidra/main-gb/export/8012a430_FUN_8012a430.c`
 ///
 /// # Arguments
@@ -17494,6 +17848,7 @@ pub unsafe fn fn_8012a430(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8012AB00` at `0x8012AB00` (56 bytes)
+/// - Symbol: `dAcPy_c::setSlipSE()`
 /// - Evidence: `work/ghidra/main-gb/export/8012ab00_FUN_8012ab00.c`
 ///
 /// # Arguments
@@ -17538,6 +17893,7 @@ pub unsafe fn fn_8012ab00(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8012AE60` at `0x8012AE60` (868 bytes)
+/// - Symbol: `dAcPy_c::executeState_RollSlip()`
 /// - Evidence: `work/ghidra/main-gb/export/8012ae60_FUN_8012ae60.c`
 ///
 /// # Arguments
@@ -17678,6 +18034,7 @@ pub unsafe fn fn_8012ae60(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8012B1D0` at `0x8012B1D0` (480 bytes)
+/// - Symbol: `dAcPy_c::initializeState_PenguinSlide()`
 /// - Evidence: `work/ghidra/main-gb/export/8012b1d0_FUN_8012b1d0.c`
 ///
 /// # Arguments
@@ -17761,6 +18118,7 @@ pub unsafe fn fn_8012b1d0(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8012B440` at `0x8012B440` (368 bytes)
+/// - Symbol: `dAcPy_c::checkPenguinSlideJump()`
 /// - Evidence: `work/ghidra/main-gb/export/8012b440_FUN_8012b440.c`
 ///
 /// # Arguments
@@ -17845,6 +18203,7 @@ pub unsafe fn fn_8012b440(object: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8012B5B0` at `0x8012B5B0` (1,516 bytes)
+/// - Symbol: `dAcPy_c::executeState_PenguinSlide()`
 /// - Evidence: `work/ghidra/main-gb/export/8012b5b0_FUN_8012b5b0.c`
 ///
 /// # Arguments
@@ -18063,6 +18422,7 @@ pub unsafe fn fn_8012b5b0(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8012E360` at `0x8012E360` (160 bytes)
+/// - Symbol: `dAcPy_c::checkSpinLiftUpRoofHeight()`
 /// - Evidence: `work/ghidra/main-gb/export/8012e360_FUN_8012e360.c`
 ///
 /// # Arguments
@@ -18119,6 +18479,7 @@ pub unsafe fn fn_8012e360(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8012EA10` at `0x8012EA10` (940 bytes)
+/// - Symbol: `dAcPy_c::setThrowActor()`
 /// - Evidence: `work/ghidra/main-gb/export/8012ea10_FUN_8012ea10.c`
 ///
 /// # Arguments
@@ -18275,6 +18636,7 @@ pub unsafe fn fn_8012ea10(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8012FB10` at `0x8012FB10` (480 bytes)
+/// - Symbol: `dAcPy_c::setWaterInEffect()`
 /// - Evidence: `work/ghidra/main-gb/export/8012fb10_FUN_8012fb10.c`
 ///
 /// # Arguments
@@ -18384,6 +18746,7 @@ pub unsafe fn fn_8012fb10(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80130340` at `0x80130340` (444 bytes)
+/// - Symbol: `dAcPy_c::setWaterSurfaceJump()`
 /// - Evidence: `work/ghidra/main-gb/export/80130340_FUN_80130340.c`
 ///
 /// # Arguments
@@ -18461,6 +18824,7 @@ pub unsafe fn fn_80130340(object: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80131990` at `0x80131990` (1,096 bytes)
+/// - Symbol: `dAcPy_c::setWaterMoveSpeed()`
 /// - Evidence: `work/ghidra/main-gb/export/80131990.c`
 ///
 /// # Arguments
@@ -18614,6 +18978,7 @@ pub unsafe fn fn_80131990(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80131F20` at `0x80131F20` (780 bytes)
+/// - Symbol: `dAcPy_c::calcPenguinSwimGroundRev()`
 /// - Evidence: `work/ghidra/main-gb/export/80131f20_FUN_80131f20.c`
 ///
 /// # Arguments
@@ -18785,6 +19150,7 @@ pub unsafe fn fn_80131f20(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80132340` at `0x80132340` (244 bytes)
+/// - Symbol: `dAcPy_c::setIvyHangEffect()`
 /// - Evidence: `work/ghidra/main-gb/export/80132340_FUN_80132340.c`
 ///
 /// # Arguments
@@ -18851,6 +19217,7 @@ pub unsafe fn fn_80132340(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80132580` at `0x80132580` (292 bytes)
+/// - Symbol: `dAcPy_c::setKaniHangToVineAction()`
 /// - Evidence: `work/ghidra/main-gb/export/80132580_FUN_80132580.c`
 ///
 /// # Arguments
@@ -18903,6 +19270,7 @@ pub unsafe fn fn_80132580(object: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80132A80` at `0x80132A80` (496 bytes)
+/// - Symbol: `dAcPy_c::calcVineSpeed()`
 /// - Evidence: `work/ghidra/main-gb/export/80132a80_FUN_80132a80.c`
 ///
 /// # Arguments
@@ -18993,6 +19361,7 @@ pub unsafe fn fn_80132a80(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80133950` at `0x80133950` (136 bytes)
+/// - Symbol: `dAcPy_c::setAmiRollPos(short, float, mVec3_c&)`
 /// - Extent: `0x80133950..0x801339D8` (136 bytes), closing `blr` at `0x801339D4`.
 /// - Evidence: `work/ghidra/main-gb/export/80133950_FUN_80133950.c`
 ///
@@ -19030,6 +19399,7 @@ pub unsafe fn fn_80133950(value: f64, object: usize, angle: i16, position: *cons
 ///
 /// # Original
 /// - Ghidra: `FUN_80133B60` at `0x80133B60` (324 bytes)
+/// - Symbol: `dAcPy_c::setHangAction()`
 /// - Evidence: `work/ghidra/main-gb/export/80133b60_FUN_80133b60.c`
 ///
 /// # Arguments
@@ -19081,6 +19451,7 @@ pub unsafe fn fn_80133b60(object: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80133E10` at `0x80133E10` (76 bytes)
+/// - Symbol: `dAcPy_c::setHangActionWait()`
 /// - Evidence: `work/ghidra/main-gb/export/80133e10_FUN_80133e10.c`
 ///
 /// # Arguments
@@ -19124,6 +19495,7 @@ pub unsafe fn fn_80133e10(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80135070` at `0x80135070` (260 bytes)
+/// - Symbol: `dAcPy_c::setKaniMoveSpeed(bool)`
 /// - Evidence: `work/ghidra/main-gb/export/80135070_FUN_80135070.c`
 ///
 /// # Arguments
@@ -19181,6 +19553,7 @@ pub unsafe fn fn_80135070(object: usize, mode: i32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80135810` at `0x80135810` (196 bytes)
+/// - Symbol: `dAcPy_c::checkCliffHangFootGround()`
 /// - Evidence: `work/ghidra/main-gb/export/80135810_FUN_80135810.c`
 ///
 /// # Arguments
@@ -19235,6 +19608,7 @@ pub unsafe fn fn_80135810(object: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_801358E0` at `0x801358E0` (224 bytes)
+/// - Symbol: `dAcPy_c::checkCliffHangWater()`
 /// - Evidence: `work/ghidra/main-gb/export/801358e0_FUN_801358e0.c`
 ///
 /// # Arguments
@@ -19287,6 +19661,7 @@ pub unsafe fn fn_801358e0(object: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_801359C0` at `0x801359C0` (608 bytes)
+/// - Symbol: `dAcPy_c::KaniAction_Hang()`
 /// - Evidence: `work/ghidra/main-gb/export/801359c0_FUN_801359c0.c`
 ///
 /// # Arguments
@@ -19409,6 +19784,7 @@ pub unsafe fn fn_801359c0(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_801363C0` at `0x801363C0` (644 bytes)
+/// - Symbol: `dAcPy_c::setTarzanRopeJump()`
 /// - Evidence: `work/ghidra/main-gb/export/801363c0_FUN_801363c0.c`
 ///
 /// # Arguments
@@ -19508,6 +19884,7 @@ pub unsafe fn fn_801363c0(object: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80137550` at `0x80137550` (52 bytes)
+/// - Symbol: `dAcPy_c::setQuakeAction(int, dAcPy_c::QuakeMode_e)`
 /// - Evidence: `work/ghidra/main-gb/export/80137550_FUN_80137550.c`
 ///
 /// # Arguments
@@ -19537,6 +19914,7 @@ pub unsafe fn fn_80137550(object: usize, delay: u32, event_value: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80137E20` at `0x80137E20` (676 bytes)
+/// - Symbol: `dAcPy_c::initializeState_FlyDamage()`
 /// - Evidence: `work/ghidra/main-gb/export/80137e20_FUN_80137e20.c`
 ///
 /// # Arguments
@@ -19645,6 +20023,7 @@ pub unsafe fn fn_80137e20(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_801396C0` at `0x801396C0` (268 bytes)
+/// - Symbol: `dAcPy_c::setRideOffPlayerJump(float, float)`
 /// - Evidence: `work/ghidra/main-gb/export/801396c0_FUN_801396c0.c`
 ///
 /// # Arguments
@@ -19707,6 +20086,7 @@ pub unsafe fn fn_801396c0(height: f64, speed: f64, object: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013A880` at `0x8013A880` (160 bytes)
+/// - Symbol: `dAcPy_c::setCarryPlayerMode_Move(float)`
 /// - Evidence: `work/ghidra/main-gb/export/8013a880_FUN_8013a880.c`
 ///
 /// # Arguments
@@ -19754,6 +20134,7 @@ pub unsafe fn fn_8013a880(value: f64, object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013BB90` at `0x8013BB90` (572 bytes)
+/// - Symbol: `dAcPy_c::createFireBall(int)`
 /// - Evidence: `work/ghidra/main-gb/export/8013bb90_FUN_8013bb90.c`
 ///
 /// # Arguments
@@ -19857,6 +20238,7 @@ pub unsafe fn fn_8013bb90(object: usize, variant: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013E850` at `0x8013E850` (204 bytes)
+/// - Symbol: `dAcPy_c::searchDoorActor()`
 /// - Evidence: `work/ghidra/main-gb/export/8013e850_FUN_8013e850.c`
 ///
 /// # Arguments
@@ -19900,6 +20282,7 @@ pub unsafe fn fn_8013e850(object: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013EFF0` at `0x8013EFF0` (268 bytes)
+/// - Symbol: `dAcPy_c::executeState_DemoInVine()`
 /// - Evidence: `work/ghidra/main-gb/export/8013eff0_FUN_8013eff0.c`
 ///
 /// # Arguments
@@ -19955,6 +20338,7 @@ pub unsafe fn fn_8013eff0(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014A690` at `0x8014A690` (48 bytes)
+/// - Symbol: `sFStateID_c<dAcPy_c>::executeState(dAcPy_c&) const`
 /// - Evidence: `work/ghidra/main-gb/export/8014a690_FUN_8014a690.c`
 /// - observed: `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` /
 ///   `bl 0x802DCBFC`.
@@ -19985,6 +20369,7 @@ pub unsafe fn fn_8014a690(first: u32, second: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014A6C0` at `0x8014A6C0` (48 bytes)
+/// - Symbol: `sFStateID_c<dAcPy_c>::finalizeState(dAcPy_c&) const`
 /// - Evidence: `work/ghidra/main-gb/export/8014a6c0_FUN_8014a6c0.c`
 /// - observed: the same body with `addi r12,r5,0x24`.
 ///
@@ -20014,6 +20399,7 @@ pub unsafe fn fn_8014a6c0(first: u32, second: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_801459B0` at `0x801459B0` (168 bytes)
+/// - Symbol: `dAcPy_c::getModelScale()`
 /// - Evidence: `work/ghidra/main-gb/export/801459b0_FUN_801459b0.c`
 ///
 /// # Arguments
@@ -20059,6 +20445,7 @@ pub unsafe fn fn_801459b0(out: usize, actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_801472F0` at `0x801472F0` (244 bytes)
+/// - Symbol: `dAcPy_c::calcInvalidKeyTimer()`
 /// - Evidence: `work/ghidra/main-gb/export/801472f0_FUN_801472f0.c`
 ///
 /// # Arguments
@@ -20108,6 +20495,7 @@ pub unsafe fn fn_801472f0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80147700` at `0x80147700` (276 bytes)
+/// - Symbol: `dAcPy_c::searchKinopioNearPlayer(float*)`
 /// - Evidence: `work/ghidra/main-gb/export/80147700_FUN_80147700.c`
 /// - Removed: the `0x802DCD74`/`0x802DCDC0` prologue and epilogue pair
 ///   (`_savegpr_27`/`_restgpr_27`); the incoming `r3` is the caller actor and
@@ -20173,6 +20561,7 @@ pub unsafe fn fn_80147700(actor: usize, out: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80140FF0` at `0x80140FF0` (336 bytes)
+/// - Symbol: `dAcPy_c::change_reverse_scale_set()`
 /// - Evidence: `work/ghidra/main-gb/export/80140ff0_FUN_80140ff0.c`
 ///
 /// # Arguments
@@ -20241,6 +20630,7 @@ pub unsafe fn fn_80140ff0(this: usize) -> i32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80141A60` at `0x80141A60` (388 bytes)
+/// - Symbol: `dAcPy_c::ccCheckStamp(dCc_c*, dCc_c*)`
 /// - Evidence: `work/ghidra/main-gb/export/80141a60_FUN_80141a60.c`
 ///
 /// # Arguments
@@ -20323,6 +20713,7 @@ pub unsafe fn fn_80141a60(first: usize, second: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80142030` at `0x80142030` (1,012 bytes)
+/// - Symbol: `dAcPy_c::setCcData()`
 /// - Evidence: `work/ghidra/main-gb/export/80142030_FUN_80142030.c`
 ///
 /// # Arguments
@@ -20524,6 +20915,7 @@ pub unsafe fn fn_80142030(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_801406F0` at `0x801406F0` (828 bytes)
+/// - Symbol: `dAcPy_c::executeState_DemoCannonWarp()`
 /// - Evidence: `work/ghidra/main-gb/export/801406f0_FUN_801406f0.c`
 /// - Extent: the prologue is at `0x801406F0` and the closing `bclr 20,0` is at
 ///   `0x80140A28`, followed by one zero word and the untabled `0x80140A30`
@@ -20710,6 +21102,7 @@ pub unsafe fn fn_801406f0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80145650` at `0x80145650` (816 bytes)
+/// - Symbol: `dAcPy_c::calcModel()`
 /// - Evidence: `work/ghidra/main-gb/export/80145650_FUN_80145650.c`
 ///
 /// # Arguments
@@ -20910,6 +21303,7 @@ pub unsafe fn fn_80145650(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80142660` at `0x80142660` (2,236 bytes)
+/// - Symbol: `dAcPy_c::setBcData(int)`
 /// - Evidence: `work/ghidra/main-gb/export/80142660_FUN_80142660.c`
 ///
 /// # Arguments
@@ -21194,6 +21588,7 @@ pub unsafe fn fn_80142660(this: usize, immediate: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_801275B0` at `0x801275B0` (68 bytes)
+/// - Symbol: `dAcPy_c::setJumpSpeed()`
 /// - Evidence: `work/ghidra/main-gb/export/801275b0_FUN_801275b0.c`
 ///
 /// # Arguments
@@ -21232,6 +21627,7 @@ pub unsafe fn fn_801275b0(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80127990` at `0x80127990` (412 bytes)
+/// - Symbol: `dAcPy_c::jumpExeTakeOff()`
 /// - Evidence: `work/ghidra/main-gb/export/80127990_FUN_80127990.c`
 ///
 /// # Arguments
@@ -21327,6 +21723,7 @@ pub unsafe fn fn_80127990(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8012C640` at `0x8012C640` (824 bytes)
+/// - Symbol: `dAcPy_c::setNormalWalkAnm(daPlBase_c::AnmBlend_e, float)`
 /// - Evidence: `work/ghidra/main-gb/export/8012c640_FUN_8012c640.c`
 ///
 /// # Arguments
@@ -21465,6 +21862,7 @@ pub unsafe fn fn_8012c640(value: f64, object: usize, use_second: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8012DFB0` at `0x8012DFB0` (356 bytes)
+/// - Symbol: `dAcPy_c::getLiftUpPos()`
 /// - Evidence: `work/ghidra/main-gb/export/8012dfb0_FUN_8012dfb0.c`
 ///
 /// # Arguments
@@ -21558,6 +21956,7 @@ pub unsafe fn fn_8012dfb0(out: usize, object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8012DE80` at `0x8012DE80` (296 bytes)
+/// - Symbol: `dAcPy_c::getCarryPos()`
 /// - Evidence: `work/ghidra/main-gb/export/8012de80_FUN_8012de80.c`
 ///
 /// # Arguments
@@ -21633,6 +22032,7 @@ pub unsafe fn fn_8012de80(out: usize, object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8013B0B0` at `0x8013B0B0` (200 bytes)
+/// - Symbol: `dAcPy_c::setPlayerEatPos(dActor_c*)`
 /// - Evidence: `work/ghidra/main-gb/export/8013b0b0_FUN_8013b0b0.c`
 ///
 /// # Arguments
@@ -21698,6 +22098,7 @@ pub unsafe fn fn_8013b0b0(this: usize, target: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80138510` at `0x80138510` (416 bytes)
+/// - Symbol: `dAcPy_c::setBreakBalloonJump(unsigned char, short)`
 /// - Evidence: `work/ghidra/main-gb/export/80138510_FUN_80138510.c`
 ///
 /// # Arguments
@@ -21785,6 +22186,7 @@ pub unsafe fn fn_80138510(this: usize, _control: u32, angle: i16) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80137320` at `0x80137320` (492 bytes)
+/// - Symbol: `dAcPy_c::executeState_TarzanRope()`
 /// - Evidence: `work/ghidra/main-gb/export/80137320_FUN_80137320.c`
 ///
 /// # Arguments
@@ -21887,6 +22289,7 @@ pub unsafe fn fn_80137320(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80130F40` at `0x80130F40` (1160 bytes)
+/// - Symbol: `dAcPy_c::setPenWaterMoveSpeed(int)`
 /// - Evidence: `work/ghidra/main-gb/export/80130f40_FUN_80130f40.c`
 /// - Removed: the `0x802DCD70`/`0x802DCDBC` prologue and epilogue pair
 ///   (`_savegpr_26`/`_restgpr_26`); the incoming `r3` is the ride and `r4` the
@@ -22272,6 +22675,8 @@ fn acpy_a_fctiwz(value: f64) -> i32 {
 ///
 /// # Confidence
 /// high - every branch, call and register read from the listing.
+///
+/// Symbol: `dAcPy_c::CrouchActionGround()`
 pub unsafe fn fn_8012d850(this: usize) {
     // observed: `+0x10D4 & 0x18000000` gates the slot-0x394 call.
     if DaPlBase::at(this as usize).flags_10d4() & 0x1800_0000 != 0 && acpy_a_vcall60(this, 0x394) != 0 {
@@ -22303,6 +22708,8 @@ pub unsafe fn fn_8012d850(this: usize) {
 ///
 /// # Confidence
 /// high - every branch, call and register read from the listing.
+///
+/// Symbol: `dAcPy_c::CrouchActionWater()`
 pub unsafe fn fn_8012d940(this: usize) {
     if crate::platform::call1(0x8005_E6F0, (this + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) != 0 {
         if DaPlBase::at(this as usize).flags_10d4() & 0x1_0000 == 0 {
@@ -22340,6 +22747,8 @@ pub unsafe fn fn_8012d940(this: usize) {
 /// # Confidence
 /// high - the `r1+8` single is the original's own slot, handed to
 /// `0x8012F6D0` and read back; every float op is single precision.
+///
+/// Symbol: `dAcPy_c::setUzuSpeedY(float)`
 pub unsafe fn fn_8012f810(this: usize, speed: f32) {
     let limit = acpy_a_k(0x5918);
     // observed: `stfs f1,8(r1)` and `addi r4,r1,8` -> `0x8012F6D0`.
@@ -22387,6 +22796,8 @@ pub unsafe fn fn_8012f810(this: usize, speed: f32) {
 /// # Confidence
 /// high - every branch, call and constant from the listing; the model's
 /// `0x5C` calls take `(id, f1, f2, f3)` (see [`acpy_a_anim`]).
+///
+/// Symbol: `dAcPy_c::SwimAction_Swim()`
 pub unsafe fn fn_801305b0(this: usize) {
     let t = this as u32;
     let ea4 = (this + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32;
@@ -22492,6 +22903,8 @@ pub unsafe fn fn_801305b0(this: usize) {
 /// # Confidence
 /// high - every branch and call from the listing; the `r1+8` single is the
 /// original's slot, handed to `0x8015F470` and read back.
+///
+/// Symbol: `dAcPy_c::SwimAction_Penguin()`
 pub unsafe fn fn_80131470(this: usize) {
     let t = this as u32;
     if DaPlBase::at(this as usize).terrain_kind() != 5 || acpy_a_vcall60(this, 0x3C8) != 0 {
@@ -22574,6 +22987,8 @@ pub unsafe fn fn_80131470(this: usize) {
 ///
 /// # Confidence
 /// high - every branch and call from the listing.
+///
+/// Symbol: `dAcPy_c::SwimAction_FireBall()`
 pub unsafe fn fn_80131870(this: usize) {
     let t = this as u32;
     if crate::platform::call1(0x8013_0340, t) != 0 {
@@ -22622,6 +23037,8 @@ pub unsafe fn fn_80131870(this: usize) {
 /// high - every branch and call from the listing. The `xoris`/`0x43300000`
 /// conversion's scratch words at `r1+8`/`r1+0xC` are not written (only the
 /// value is used, as elsewhere in the port).
+///
+/// Symbol: `dAcPy_c::VineActionNet()`
 pub unsafe fn fn_80132f60(this: usize) {
     let t = this as u32;
     let ea4 = (this + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32;
@@ -22728,6 +23145,8 @@ pub unsafe fn fn_80132f60(this: usize) {
 /// high - every branch and call from the listing; the two matrices and the
 /// vector are the original's stack slots (`r1+0x48`, `r1+0x18`, `r1+8`). The
 /// `fctiwz`/`0x43300000` scratch words at `r1+0x78`/`r1+0x7C` are not written.
+///
+/// Symbol: `dAcPy_c::VineActionAttack()`
 pub unsafe fn fn_801332d0(this: usize) {
     let t = this as u32;
     let ea4 = (this + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32;
@@ -22789,6 +23208,8 @@ pub unsafe fn fn_801332d0(this: usize) {
 ///
 /// # Confidence
 /// high - every branch and call from the listing.
+///
+/// Symbol: `dAcPy_c::VineActionRoll()`
 pub unsafe fn fn_801334f0(this: usize) {
     let t = this as u32;
     crate::platform::call2(0x8005_6C70, t, 0x7A);
@@ -22820,6 +23241,8 @@ pub unsafe fn fn_801334f0(this: usize) {
 /// original's `r1+0xC` slot. `0x80237C40`/`0x80237BD0` are inferred to be
 /// cosine/sine (as in `src/actors/base/base_actor.rs`). The `sth` scratch
 /// halfwords at `r1+8`/`r1+0xA` are not written.
+///
+/// Symbol: `dAcPy_c::setAmiRollPos(short, float)`
 pub unsafe fn fn_80133860(this: usize, angle: u32, f1: f32) {
     let index = f64::from(f32::from(angle as u16));
     let cos = crate::platform::guest_fn!(0x8023_7C40usize, fn(f32) -> f64);
@@ -22857,6 +23280,8 @@ pub unsafe fn fn_80133860(this: usize, angle: u32, f1: f32) {
 /// # Confidence
 /// high - every store from the listing; r4 is still `step` at the
 /// `0x801337E0` call, so it is passed through.
+///
+/// Symbol: `dAcPy_c::endAmiRollAction(short)`
 pub unsafe fn fn_801339e0(this: usize, step: u32) {
     if crate::platform::call2(0x8013_37E0, this as u32, step) == 0 {
         return;
@@ -22881,6 +23306,8 @@ pub unsafe fn fn_801339e0(this: usize, step: u32) {
 ///
 /// # Confidence
 /// high - every branch and call from the listing.
+///
+/// Symbol: `dAcPy_c::HangActionStart()`
 pub unsafe fn fn_80133d90(this: usize) {
     let t = this as u32;
     let ea4 = (this + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32;
@@ -22904,6 +23331,8 @@ pub unsafe fn fn_80133d90(this: usize) {
 /// # Confidence
 /// high - every branch and call from the listing; the word at `r1+8` is the
 /// original's slot, filled by `0x8005E7A0` and stored as a byte.
+///
+/// Symbol: `dAcPy_c::PoleActionStart()`
 pub unsafe fn fn_80134410(this: usize) {
     let t = this as u32;
     let ea4 = (this + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32;
@@ -22934,6 +23363,8 @@ pub unsafe fn fn_80134410(this: usize) {
 ///
 /// # Confidence
 /// high - every branch and call from the listing.
+///
+/// Symbol: `dAcPy_c::PoleActionWait()`
 pub unsafe fn fn_80134520(this: usize) {
     let t = this as u32;
     let ea4 = (this + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32;
@@ -22960,6 +23391,8 @@ pub unsafe fn fn_80134520(this: usize) {
 ///
 /// # Confidence
 /// high - every branch and call from the listing.
+///
+/// Symbol: `dAcPy_c::PoleActionUp()`
 pub unsafe fn fn_80134600(this: usize) {
     let t = this as u32;
     let ea4 = (this + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32;
@@ -22996,6 +23429,8 @@ pub unsafe fn fn_80134600(this: usize) {
 ///
 /// # Confidence
 /// high - every branch and call from the listing.
+///
+/// Symbol: `dAcPy_c::PoleActionDown()`
 pub unsafe fn fn_80134740(this: usize) {
     let t = this as u32;
     let ea4 = (this + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32;
@@ -23139,6 +23574,8 @@ unsafe fn acpy_b_chase(value: usize, target: f32, step: f32) {
 /// high - every branch and float step is literal (`fsubs`, clamps, `fmuls`,
 /// `fadds` kept in `f32`); the anim call passes `f3` = `r2-0x5928` as loaded
 /// for the compare.
+///
+/// Symbol: `dAcPy_c::KaniAction_Walk()`
 pub unsafe fn fn_80135530(this: usize) {
     crate::platform::call2(0x8005_6C70, this as u32, 25);
     crate::platform::call2(0x8005_6C70, this as u32, 155);
@@ -23217,6 +23654,8 @@ pub unsafe fn fn_80135530(this: usize) {
 /// # Confidence
 /// high - a single `b 0x801353b0` with `r3` passed through (the callee
 /// reads only `r3`).
+///
+/// Symbol: `dAcPy_c::KaniAction_HangUpVine()`
 pub unsafe fn fn_80135d20(this: usize) {
     crate::platform::call1(0x8013_53B0, this as u32);
 }
@@ -23230,6 +23669,8 @@ pub unsafe fn fn_80135d20(this: usize) {
 ///
 /// # Confidence
 /// high - literal branches.
+///
+/// Symbol: `dAcPy_c::TarzanRopeActionWait()`
 pub unsafe fn fn_80136c10(this: usize) {
     crate::platform::call1(0x8004_7530, this as u32);
     crate::platform::call1(0x8013_68F0, this as u32);
@@ -23254,6 +23695,8 @@ pub unsafe fn fn_80136c10(this: usize) {
 ///
 /// # Confidence
 /// high - literal branches and constant stores.
+///
+/// Symbol: `dAcPy_c::TarzanRopeActionUp()`
 pub unsafe fn fn_80136cd0(this: usize) {
     crate::platform::call1(0x8004_7530, this as u32);
     if DAcPy::at(this as usize).unk_1dec() == 0 {
@@ -23292,6 +23735,8 @@ pub unsafe fn fn_80136cd0(this: usize) {
 /// # Confidence
 /// high - literal branches; the `+0x1DF0` store comes after the `+0x1526`
 /// byte read, as in the listing.
+///
+/// Symbol: `dAcPy_c::TarzanRopeActionDown()`
 pub unsafe fn fn_80136e10(this: usize) {
     crate::platform::call1(0x8004_7530, this as u32);
     if DAcPy::at(this as usize).unk_1dec() == 0 {
@@ -23318,6 +23763,8 @@ pub unsafe fn fn_80136e10(this: usize) {
 ///
 /// # Confidence
 /// high - literal branches; `fneg` is Rust's `-` (sign flip).
+///
+/// Symbol: `dAcPy_c::TarzanRopeActionHasigoMove()`
 pub unsafe fn fn_80136eb0(this: usize) {
     if crate::platform::call1(0x8005_E4F0, (this + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) != 0
         && DAcPy::at(this as usize).unk_1526() & 0x2 != 0
@@ -23373,6 +23820,8 @@ pub unsafe fn fn_80136eb0(this: usize) {
 /// # Confidence
 /// high - `0x80132530` returns `f1` (a table getter), subtracted from `+0xB0`
 /// with `fsubs`.
+///
+/// Symbol: `dAcPy_c::TarzanRopeActionHasigoHangDown()`
 pub unsafe fn fn_80137030(this: usize) {
     let model = DAcPy::at(this as usize).unk_2a64() as usize;
     if crate::platform::call1(0x8016_9020, (model + 0x28) as u32) == 0 {
@@ -23412,6 +23861,8 @@ pub unsafe fn fn_80137030(this: usize) {
 /// high - literal branches. The vtable `+0x278` call gets `r3` only: the
 /// `r4` there is whatever `0x80056CF0` left, which the Rust can't
 /// reproduce (the slot is a no-argument method in the other callers).
+///
+/// Symbol: `dAcPy_c::setBalloonInDispOutBase(int, int)`
 pub unsafe fn fn_80139210(this: usize, kind: u32, flag: u32) -> u32 {
     if crate::platform::call1(0x8005_0D80, this as u32) == 0 {
         return 0;
@@ -23469,6 +23920,8 @@ pub unsafe fn fn_80139210(this: usize, kind: u32, flag: u32) -> u32 {
 ///
 /// # Confidence
 /// high - literal; `+0x17CE` is a signed halfword (`lha`).
+///
+/// Symbol: `dAcPy_c::PropelActionFly()`
 pub unsafe fn fn_8013c6c0(this: usize) {
     crate::platform::call1(0x8014_1EE0, this as u32);
     crate::platform::call1(0x8013_D060, this as u32);
@@ -23513,6 +23966,8 @@ pub unsafe fn fn_8013c6c0(this: usize) {
 ///
 /// # Confidence
 /// high - literal branches; `+0x17CE` compares are signed (`lha`).
+///
+/// Symbol: `dAcPy_c::PropelActionFall()`
 pub unsafe fn fn_8013c850(this: usize) {
     let zero = crate::platform::read_f32(acpy_b_r2(0xA6D8));
     if DBaseActor::at(this as usize).speed().y() < zero {
@@ -23586,6 +24041,8 @@ pub unsafe fn fn_8013c850(this: usize) {
 ///
 /// # Confidence
 /// high - literal stores in listing order.
+///
+/// Symbol: `dAcPy_c::setFallDownDemo()`
 pub unsafe fn fn_8013ddd0(this: usize) {
     if crate::platform::call1(0x8005_0D80, this as u32) == 0 {
         return;
@@ -23612,6 +24069,8 @@ pub unsafe fn fn_8013ddd0(this: usize) {
 /// high - the state machine is embedded at `+0x1418` (its vtable at
 /// `+0x1418`); its slot `0x28` returns the state, whose slot `0x10` compares
 /// against `0x803767F0`.
+///
+/// Symbol: `dAcPy_c::setEatDieHide()`
 pub unsafe fn fn_8013e630(this: usize) -> u32 {
     let machine = this + 0x1418;
     let method = acpy_b_object_method(machine, 0x28);
@@ -23637,6 +24096,8 @@ pub unsafe fn fn_8013e630(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - same state check as `setEatDieHide`.
+///
+/// Symbol: `dAcPy_c::setEatDieSpitOut()`
 pub unsafe fn fn_8013e750(this: usize) -> u32 {
     let machine = this + 0x1418;
     let method = acpy_b_object_method(machine, 0x28);
@@ -23659,6 +24120,8 @@ pub unsafe fn fn_8013e750(this: usize) -> u32 {
 /// # Confidence
 /// high - `li r4,-32768` is `0xFFFF8000`; the distance table at
 /// `r2-0x56F8` is read with `lfsx` (4-byte floats).
+///
+/// Symbol: `dAcPy_c::exeDemoOutDoor_OpenDoor()`
 pub unsafe fn fn_8013f4d0(this: usize) {
     crate::platform::call3(0x8004_74E0, this as u32, 0xFFFF_8000, 2);
     let door = DaPlBase::at(this as usize).unk_100c();
@@ -23694,6 +24157,8 @@ pub unsafe fn fn_8013f4d0(this: usize) {
 /// # Confidence
 /// high - vtable `+0x444` returns the facing angle, sign-extended to 16 bits
 /// (`extsh r4,r0`) for `0x800474E0`.
+///
+/// Symbol: `dAcPy_c::exeDemoOutDoor_MoveCenter()`
 pub unsafe fn fn_8013f620(this: usize) {
     let near = crate::platform::read_f32(acpy_b_r2(0xA704));
     let x = DBaseActor::at(this as usize).pos().x();
@@ -23725,6 +24190,8 @@ pub unsafe fn fn_8013f620(this: usize) {
 /// # Confidence
 /// high - the `0x802DCD74`/`0x802DCDC0` calls are the register save/restore
 /// helpers (no state). The player mask byte is at `r13-0x59D8`.
+///
+/// Symbol: `dAcPy_c::exeDemoOutDoor_MoveInter()`
 pub unsafe fn fn_8013f750(this: usize) {
     crate::platform::call3(0x8004_74E0, this as u32, 0xFFFF_8000, 2);
     let target = crate::platform::read_f32(acpy_b_r2(0xA6E8));
@@ -23787,6 +24254,8 @@ pub unsafe fn fn_8013f750(this: usize) {
 ///
 /// # Confidence
 /// high - the door actor's vtable `+0x280` is the "closed" check.
+///
+/// Symbol: `dAcPy_c::exeDemoOutDoor_WaitClose()`
 pub unsafe fn fn_8013f8c0(this: usize) {
     crate::platform::call3(0x8004_74E0, this as u32, 0xFFFF_8000, 2);
     if DaPlBase::at(this as usize).unk_145c() != 0 {
@@ -23819,6 +24288,8 @@ pub unsafe fn fn_8013f8c0(this: usize) {
 /// # Confidence
 /// high - the two `lfs`/`stfs` pairs are copied as bits; the tail call
 /// passes `r6` = `0x80350000` as the listing leaves it.
+///
+/// Symbol: `dAcPy_c::endDemoDokanCannon(mVec3_c&)`
 pub unsafe fn fn_8013faa0(this: usize, position: usize) {
     DBaseActor::at(this as usize).pos().set_x(f32::from_bits(crate::platform::read_u32(position)));
     DBaseActor::at(this as usize).pos().set_y(f32::from_bits(crate::platform::read_u32(position + 4)));
@@ -23835,6 +24306,8 @@ pub unsafe fn fn_8013faa0(this: usize, position: usize) {
 /// # Confidence
 /// high - the last call's `r3` (`0x8004E040`) is the return value, as the
 /// listing falls into the epilogue; `0x80127470` returns `f1`.
+///
+/// Symbol: `dAcPy_c::executeChangeInit()`
 pub unsafe fn fn_80140f40(this: usize) -> u32 {
     let current = DaPlBase::at(this as usize).terrain_kind();
     let next = DAcPy::at(this as usize).unk_14e0();
@@ -23868,6 +24341,8 @@ pub unsafe fn fn_80140f40(this: usize) -> u32 {
 /// # Confidence
 /// high - `extsb.` tests the byte at `+0x153E`; bit 0 of `0x80140FF0`'s
 /// result picks `+0x14DC`; the last call's `r3` falls through as the return.
+///
+/// Symbol: `dAcPy_c::executeChangeNormal()`
 pub unsafe fn fn_80141320(this: usize) -> u32 {
     let tick = crate::platform::call1(0x8014_0FF0, this as u32);
     let changing = DAcPy::at(this as usize).unk_153e() as i8;
@@ -23913,6 +24388,8 @@ pub unsafe fn fn_80141320(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - a single `b 0x8004e7a0` (which is a bare `blr`).
+///
+/// Symbol: `dAcPy_c::finalizeState_DemoStartWait()`
 pub unsafe fn fn_80141630(this: usize) {
     crate::platform::call1(0x8004_E7A0, this as u32);
 }
@@ -23929,6 +24406,8 @@ pub unsafe fn fn_80141630(this: usize) {
 /// high - `r3`/`r4` are the two collider records; their owners are at
 /// `+4`. The speed table at `0x802F5130` is indexed by
 /// `(r3 << 2) & 0x3FC` (`rlwinm r0,r3,2,22,29`).
+///
+/// Symbol: `dAcPy_c::ccCallBack(dCc_c*, dCc_c*)`
 pub unsafe fn fn_80141cd0(cc: usize, other: usize) {
     let kind = crate::platform::read_u8(other + 0x2C);
     let owner = crate::platform::read_u32(cc + 4) as usize;
@@ -23984,6 +24463,8 @@ pub unsafe fn fn_80141cd0(cc: usize, other: usize) {
 /// # Confidence
 /// high - `0x8012E140` reads `r4` (the other collider), which the listing
 /// leaves set, so it is passed; the vtable `+0x3F0` call also gets that `r4`.
+///
+/// Symbol: `dAcPy_c::atCcCallBack(dCc_c*, dCc_c*)`
 pub unsafe fn fn_80142430(cc: usize, other: usize) {
     let kind = crate::platform::read_u8(cc + 0x2D);
     let owner = crate::platform::read_u32(cc + 4) as usize;
@@ -24024,6 +24505,8 @@ pub unsafe fn fn_80142430(cc: usize, other: usize) {
 /// # Confidence
 /// high - the tail call keeps `r5` (the second argument) as the listing
 /// leaves it.
+///
+/// Symbol: `dAcPy_c::setInvalidKeyTimer(int, int)`
 pub unsafe fn fn_801472b0(this: usize, timer: u32, mode: u32) {
     crate::platform::write_u32(this + 0x27F0, timer);
     crate::platform::write_u32(this + 0x27E8, mode);
@@ -24038,6 +24521,8 @@ pub unsafe fn fn_801472b0(this: usize, timer: u32, mode: u32) {
 ///
 /// # Confidence
 /// high - two literal stores.
+///
+/// Symbol: `dAcPy_c::setChukanPowerUpEffect()`
 pub unsafe fn fn_801474d0(this: usize) {
     DAcPy::at(this as usize).set_unk_27fc(90);
     DAcPy::at(this as usize).set_unk_2800(1);

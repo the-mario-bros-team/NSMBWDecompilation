@@ -19,6 +19,7 @@ use crate::game::stage::*;
 ///
 /// # Original
 /// - Ghidra: `FUN_800bd1e0` at `0x800BD1E0` (44 bytes)
+/// - Symbol: `dKinopioMdl_c::getBodyTexAnm()`
 /// - Evidence: `work/ghidra/main-gb/export/800bd1e0_FUN_800bd1e0.c`
 /// - observed: `if (*(int *)(param_1 + 0x770) == 2) return param_1 + 0x824;`,
 ///   the `== 3` arm returning `param_1 + 0x850`, and
@@ -62,6 +63,7 @@ pub unsafe fn fn_800bd1e0(this: usize) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_800bcb80` at `0x800BCB80` (180 bytes)
+/// - Symbol: `dKinopioMdl_c::__ct(unsigned char)`
 /// - Evidence: `work/ghidra/main-gb/export/800bcb80_FUN_800bcb80.c`
 /// - observed: `FUN_800d2dd0();`, `*param_1 = &DAT_80315ee8;`,
 ///   `param_1[0x209] = &DAT_803295d8;`, the two

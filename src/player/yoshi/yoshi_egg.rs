@@ -12,6 +12,7 @@ use crate::game::bases::*;
 ///
 /// # Original
 /// - Ghidra: `FUN_807a3ec0` at `0x807A3EC0` (152 bytes)
+/// - Symbol: `daYoshiEgg_c::playAnimation(int)`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/807a3ec0_FUN_807a3ec0.c`
 ///
@@ -91,6 +92,7 @@ pub unsafe fn fn_807a3f60(actor: usize) -> f32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_807a3f90` at `0x807A3F90` (104 bytes)
+/// - Symbol: `daYoshiEgg_c::spawnEggBreakEffect()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/807a3f90_FUN_807a3f90.c`
 ///
@@ -132,6 +134,7 @@ pub unsafe fn fn_807a3f90(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_807a4000` at `0x807A4000` (108 bytes)
+/// - Symbol: `daYoshiEgg_c::hatchYoshi()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/807a4000_FUN_807a4000.c`
 ///
@@ -343,6 +346,7 @@ pub unsafe fn fn_807a4230(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_807a42b0` at `0x807A42B0` (128 bytes)
+/// - Symbol: `daYoshiEgg_c::executeState_UpMove()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/807a42b0_FUN_807a42b0.c`
 ///
@@ -376,6 +380,7 @@ pub unsafe fn fn_807a42b0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_807a4360` at `0x807A4360` (240 bytes)
+/// - Symbol: `daYoshiEgg_c::executeState_DownMove()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/807a4360_FUN_807a4360.c`
 ///
@@ -426,6 +431,7 @@ pub unsafe fn fn_807a4360(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_807a4550` at `0x807A4550` (188 bytes)
+/// - Symbol: `daYoshiEgg_c::initializeState_MultiJumpDown()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/807a4550_FUN_807a4550.c`
 ///
@@ -474,6 +480,7 @@ pub unsafe fn fn_807a4550(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_807a4680` at `0x807A4680` (184 bytes)
+/// - Symbol: `daYoshiEgg_c::executeState_ItemMove()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/807a4680_FUN_807a4680.c`
 ///
@@ -517,6 +524,7 @@ pub unsafe fn fn_807a4680(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_807a4740` at `0x807A4740` (80 bytes)
+/// - Symbol: `daYoshiEgg_c::initializeState_ItemCreate()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/807a4740_FUN_807a4740.c`
 ///
@@ -551,6 +559,7 @@ pub unsafe fn fn_807a4740(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_807a47a0` at `0x807A47A0` (216 bytes)
+/// - Symbol: `daYoshiEgg_c::executeState_ItemCreate()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/807a47a0_FUN_807a47a0.c`
 ///
@@ -600,6 +609,7 @@ pub unsafe fn fn_807a47a0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_807a3d00` at `0x807A3D00` (444 bytes)
+/// - Symbol: `daYoshiEgg_c::loadModel()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/807a3d00_FUN_807a3d00.c`
 ///
@@ -729,6 +739,7 @@ pub unsafe fn fn_807a3d00(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_807a4450` at `0x807A4450` (216 bytes)
+/// - Symbol: `daYoshiEgg_c::initializeState_MultiJumpUp()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/807a4450_FUN_807a4450.c`
 /// - Raw words: `lwz r0,0x5F4(r3)`; `lfs f1,0xDC(0x807D)` + `bl 0x800B2F10`,
@@ -782,6 +793,7 @@ pub unsafe fn fn_807a4450(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_807a3880` at `0x807A3880` (188 bytes)
+/// - Symbol: `daYoshiEgg_c_classInit()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/807a3880_FUN_807a3880.c`
 ///
