@@ -9,7 +9,8 @@
 
 use crate::game::layouts::{DBaseActor};
 use crate::game::enemies::*;
-use crate::game::layouts::{DaEnIceBros, SpawnedFx};
+use crate::game::layouts::{DActor, DaEnIceBros};
+use crate::game::layouts::{SpawnedFx};
 use super::common_ag::*;
 use crate::platform::rel;
 
@@ -187,36 +188,37 @@ pub unsafe fn da_en_ice_bros_execute_state_jump_attack(actor: usize) {
 /// medium for the class label.
 pub unsafe fn da_en_ice_bros_c_class_init() -> usize {
     let actor = call1(F_BASE_NW, 0x850) as usize;
+    let bro = DaEnIceBros::at(actor);
     if actor != 0 {
         call1(D_EN_CT, actor as u32);
-        platform::write_u32(actor + 0x60, 0x8030_2414);
-        call1(D_HEAP_ALLOCATOR_CT, (actor + 0x524) as u32);
-        platform::write_u32(actor + 0x540, 0);
-        call1(MDL_CT, (actor + 0x544) as u32);
-        call1(FANM_CT, (actor + 0x584) as u32);
-        platform::write_u32(actor + 0x584, rel(0x80B3_30E0));
-        platform::write_u32(actor + 0x5BC, 0);
-        platform::write_u32(actor + 0x5C0, 0x8032_95D8);
-        platform::write_u32(actor + 0x5C4, 0);
-        platform::write_u32(actor + 0x5C8, 0);
-        call1(M_ALLOCATOR_CT, (actor + 0x5CC) as u32);
-        platform::write_u32(actor + 0x5C0, 0x8032_9548);
-        platform::write_u32(actor + 0x5E8, 0);
-        platform::write_u16(actor + 0x704, 0);
-        platform::write_u16(actor + 0x706, 0);
-        platform::write_u32(actor + 0x718, 0);
-        platform::write_u32(actor + 0x71C, 0x8030_2738);
-        platform::write_u32(actor + 0x720, actor as u32);
-        call1(EFFECT_CT, (actor + 0x724) as u32);
-        platform::write_u32(actor + 0x724, 0x8032_9958);
-        platform::write_u32(actor + 0x838, 0);
-        platform::write_u32(actor + 0x83C, 0);
-        platform::write_u8(actor + 0x840, 0);
-        platform::write_u8(actor + 0x841, 0);
-        platform::write_u32(actor + 0x844, 0);
-        platform::write_u32(actor + 0x848, 0);
-        platform::write_u32(actor + 0x60, rel(0x80B4_CD64));
-        platform::write_u32(actor + 0x84C, 3);
+        platform::write_u32(actor + DActor::OFFSET_VPTR, 0x8030_2414);
+        call1(D_HEAP_ALLOCATOR_CT, bro.heap_addr());
+        platform::write_u32(bro.unk_540_addr() as usize, 0);
+        call1(MDL_CT, bro.model_addr());
+        call1(FANM_CT, bro.anim_addr());
+        platform::write_u32(bro.anim_addr() as usize, rel(0x80B3_30E0));
+        bro.set_unk_5bc(0);
+        bro.set_unk_5c0(0x8032_95D8);
+        bro.set_unk_5c4(0);
+        bro.set_unk_5c8(0);
+        call1(M_ALLOCATOR_CT, bro.allocator_addr());
+        bro.set_unk_5c0(0x8032_9548);
+        bro.set_unk_5e8(0);
+        bro.set_unk_704(0);
+        bro.set_unk_706(0);
+        bro.set_unk_718(0);
+        bro.set_unk_71c(0x8030_2738);
+        bro.set_self_ref(actor as u32);
+        call1(EFFECT_CT, bro.effect_addr());
+        platform::write_u32(bro.effect_addr() as usize, 0x8032_9958);
+        bro.set_unk_838(0);
+        bro.set_unk_83c(0);
+        bro.set_unk_840(0);
+        bro.set_unk_841(0);
+        bro.set_unk_844(0);
+        bro.set_unk_848(0);
+        platform::write_u32(actor + DActor::OFFSET_VPTR, rel(0x80B4_CD64));
+        bro.set_unk_84c(3);
     }
     actor
 }

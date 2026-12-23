@@ -8,7 +8,8 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
-use crate::game::layouts::{DBase, DBaseActor, DEn, DaEnIcicle, IcicleContact};
+use crate::game::layouts::{DActor, DaEnIcicle};
+use crate::game::layouts::{DBase, DBaseActor, DEn, IcicleContact};
 
 /// `dEffActorMng_c::createBigBlockFragEff( mVec3_c&, unsigned long, signed char )`.
 const D_EFF_ACTOR_MNG_CREATE_BIG_BLOCK_FRAG_EFF: usize = 0x8009_2830;
@@ -573,20 +574,21 @@ pub unsafe fn fn_80a7e720(actor: usize, mode: i32) {
 /// class label comes from the `daEnIcicle_c` state table at `0x80A7EF40`.
 pub unsafe fn da_en_icicle_c_class_init() -> usize {
     let actor = call1(F_BASE_NW, 0x628) as usize;
+    let icicle = DaEnIcicle::at(actor);
     if actor != 0 {
         call1(D_EN_CT, actor as u32);
-        platform::write_u32(actor + 0x60, rel(DAT_80B4D228) as u32);
-        call1(D_HEAP_ALLOCATOR_CT, (actor + 0x528) as u32);
-        platform::write_u32(actor + 0x544, 0);
+        platform::write_u32(actor + DActor::OFFSET_VPTR, rel(DAT_80B4D228) as u32);
+        call1(D_HEAP_ALLOCATOR_CT, icicle.heap_addr());
+        icicle.set_res_file(0);
         call1(MDL_CT, (actor + 0x548) as u32);
-        call1(FANM_CT, (actor + 0x588) as u32);
-        platform::write_u32(actor + 0x588, rel(DAT_80B330E0) as u32);
-        platform::write_u32(actor + 0x5C0, ANM_BASE_VTABLE as u32);
-        platform::write_u32(actor + 0x5C4, 0);
-        platform::write_u32(actor + 0x5C8, 0);
-        call1(M_ALLOCATOR_CT, (actor + 0x5CC) as u32);
-        platform::write_u32(actor + 0x5C0, DAT_80329578 as u32);
-        platform::write_u32(actor + 0x5E8, 0);
+        call1(FANM_CT, icicle.anim_addr());
+        platform::write_u32(icicle.anim_addr() as usize, rel(DAT_80B330E0) as u32);
+        platform::write_u32(icicle.srt_addr() as usize, ANM_BASE_VTABLE as u32);
+        icicle.set_unk_5c4(0);
+        icicle.set_unk_5c8(0);
+        call1(M_ALLOCATOR_CT, icicle.allocator_addr());
+        platform::write_u32(icicle.srt_addr() as usize, DAT_80329578 as u32);
+        icicle.set_unk_5e8(0);
     }
     actor
 }

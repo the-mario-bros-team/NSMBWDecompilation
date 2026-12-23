@@ -7,9 +7,8 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
-use crate::game::layouts::{
-    DActor, DActorMultiState, DBaseActor, DEn, DaEnBigIcicle, FBase, IcicleContact, IcicleEffect, IciclePlayer, IcicleProjectile, IcicleTarget,
-};
+use crate::game::layouts::{DActor, DaEnBigIcicle};
+use crate::game::layouts::{DActorMultiState, DBaseActor, DEn, FBase, IcicleContact, IcicleEffect, IciclePlayer, IcicleProjectile, IcicleTarget};
 
 /// `dBg_ctr_c::calc( void )`.
 const D_BG_CTR_CALC: usize = 0x8007_FDA0;
@@ -563,28 +562,29 @@ pub unsafe fn da_en_big_icicle_initialize_state_die_fall(actor: usize) {
 /// high - allocation size, vtable and every sub-object offset are explicit.
 pub unsafe fn da_en_big_icicle_c_class_init() -> usize {
     let base = call1(F_BASE_NW, 0x9F0) as usize;
+    let icicle = DaEnBigIcicle::at(base);
     if base != 0 {
         call1(D_EN_CT, base as u32);
-        platform::write_u32(base + 0x60, rel(0x80B3_56C0));
-        call1(D_HEAP_ALLOCATOR_CT, (base + 0x528) as u32);
-        platform::write_u32(base + 0x544, 0);
-        call1(MDL_CT, (base + 0x548) as u32);
+        platform::write_u32(base + DActor::OFFSET_VPTR, rel(0x80B3_56C0));
+        call1(D_HEAP_ALLOCATOR_CT, icicle.heap_alloc_addr());
+        platform::write_u32(icicle.res_file_addr() as usize, 0);
+        call1(MDL_CT, icicle.body_mdl_addr());
         call5(
             CONSTRUCT_ARRAY,
-            (base + 0x588) as u32,
+            icicle.bg_ctrs().addr,
             0x8007_F7A0,
             0x8007_F810,
             0xE4,
             4,
         );
-        call1(FANM_CT, (base + 0x91C) as u32);
-        platform::write_u32(base + 0x91C, rel(0x80B3_30E0));
-        platform::write_u32(base + 0x954, 0x8032_95D8);
-        platform::write_u32(base + 0x958, 0);
-        platform::write_u32(base + 0x95C, 0);
+        call1(FANM_CT, icicle.anm_addr());
+        platform::write_u32(icicle.anm_addr() as usize, rel(0x80B3_30E0));
+        platform::write_u32(icicle.tex_anm_addr() as usize, 0x8032_95D8);
+        icicle.set_unk_958(0);
+        icicle.set_unk_95c(0);
         call1(M_ALLOCATOR_CT, (base + 0x960) as u32);
-        platform::write_u32(base + 0x954, 0x8032_9578);
-        platform::write_u32(base + 0x97C, 0);
+        platform::write_u32(icicle.tex_anm_addr() as usize, 0x8032_9578);
+        icicle.set_unk_97c(0);
     }
     base
 }

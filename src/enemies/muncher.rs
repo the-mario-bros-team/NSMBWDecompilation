@@ -8,7 +8,8 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
-use crate::game::layouts::{ConnectChild, DaEnBlackPakkun};
+use crate::game::layouts::{DActor, DaEnBlackPakkun};
+use crate::game::layouts::{ConnectChild};
 use super::common_ag::*;
 use crate::platform::rel;
 
@@ -162,20 +163,21 @@ pub unsafe fn register_black_pakkun_states() {
 /// roles are inherited from [`da_en_birikyu_c_class_init`] and [`fn_80a1b980`].
 pub unsafe fn da_en_black_pakkun_c_class_init() -> usize {
     let base = call1(F_BASE_NW, 0x600) as usize;
+    let pakkun = DaEnBlackPakkun::at(base);
     if base != 0 {
         call1(D_EN_CT, base as u32);
-        platform::write_u32(base + 0x60, rel(W100_VT_80B37FC8));
-        call1(D_HEAP_ALLOCATOR_CT, (base + 0x524) as u32);
-        platform::write_u32(base + 0x540, 0);
-        call1(MDL_CT, (base + 0x544) as u32);
-        call1(FANM_CT, (base + 0x584) as u32);
-        platform::write_u32(base + 0x584, rel(W100_VT_80B330E0));
-        platform::write_u32(base + 0x5BC, ANM_BASE_VTABLE as u32);
-        platform::write_u32(base + 0x5C0, 0);
-        platform::write_u32(base + 0x5C4, 0);
-        call1(M_ALLOCATOR_CT, (base + 0x5C8) as u32);
-        platform::write_u32(base + 0x5BC, W100_WORD_80329548);
-        platform::write_u32(base + 0x5E4, 0);
+        platform::write_u32(base + DActor::OFFSET_VPTR, rel(W100_VT_80B37FC8));
+        call1(D_HEAP_ALLOCATOR_CT, pakkun.heap_addr());
+        pakkun.set_res(0);
+        call1(MDL_CT, pakkun.model_addr());
+        call1(FANM_CT, pakkun.anim_addr());
+        platform::write_u32(pakkun.anim_addr() as usize, rel(W100_VT_80B330E0));
+        platform::write_u32(pakkun.tex_pat_addr() as usize, ANM_BASE_VTABLE as u32);
+        pakkun.set_unk_5c0(0);
+        pakkun.set_unk_5c4(0);
+        call1(M_ALLOCATOR_CT, pakkun.alloc_addr());
+        platform::write_u32(pakkun.tex_pat_addr() as usize, W100_WORD_80329548);
+        pakkun.set_unk_5e4(0);
     }
     base
 }

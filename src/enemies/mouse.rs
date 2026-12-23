@@ -9,7 +9,8 @@
 
 use crate::game::layouts::{DBaseActor};
 use crate::game::enemies::*;
-use crate::game::layouts::{DEn, DaEnMouse, MouseContact};
+use crate::game::layouts::{DActor, DaEnMouse};
+use crate::game::layouts::{DEn, MouseContact};
 
 /// `dActor_c::HasamareBgCheck( void )`.
 const D_ACTOR_HASAMARE_BG_CHECK: usize = 0x8006_5110;
@@ -867,14 +868,15 @@ pub unsafe fn s_f_state_id_da_en_mouse_finalize_state(param_1: u32, param_2: u32
 /// high - the size, the vtable and every call are literal.
 pub unsafe fn da_en_mouse_c_class_init() -> usize {
     let object = call1(F_BASE_NW, 0x5D8) as usize;
+    let mouse = DaEnMouse::at(object);
     if object != 0 {
         call1(D_EN_CT, object as u32);
-        platform::write_u32(object + 0x60, rel(EN114_VT_80B5A320));
-        call1(D_HEAP_ALLOCATOR_CT, (object + 0x528) as u32);
-        platform::write_u32(object + 0x544, 0);
+        platform::write_u32(object + DActor::OFFSET_VPTR, rel(EN114_VT_80B5A320));
+        call1(D_HEAP_ALLOCATOR_CT, mouse.heap_addr());
+        mouse.set_res_file(0);
         call1(MDL_CT, (object + 0x548) as u32);
-        call1(FANM_CT, (object + 0x588) as u32);
-        platform::write_u32(object + 0x588, rel(W102_VT_80B330E0));
+        call1(FANM_CT, mouse.clip_anm_addr());
+        platform::write_u32(mouse.clip_anm_addr() as usize, rel(W102_VT_80B330E0));
     }
     object
 }

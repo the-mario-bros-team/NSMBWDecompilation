@@ -9,7 +9,8 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
-use crate::game::layouts::{DActor, DBaseActor, DaEnMaruta, RideRecord};
+use crate::game::layouts::{DActor, DaEnMaruta};
+use crate::game::layouts::{DBaseActor, RideRecord};
 use super::common_ag::*;
 use crate::platform::rel;
 
@@ -51,24 +52,25 @@ const MATH_COS_F_IDX: usize = 0x8023_7C40;
 /// visible argument).
 pub unsafe fn da_en_maruta_c_class_init() -> usize {
     let base = call1(F_BASE_NW, 0x5E8) as usize;
+    let lift = DaEnMaruta::at(base);
     if base != 0 {
         // inferred: the base-actor constructor takes the instance in r3, as in
         // every sibling constructor; the export shows no visible argument.
         call1(D_EN_CT, base as u32);
-        platform::write_u32(base + 0x60, rel(VT_80B58720));
-        call1(D_HEAP_ALLOCATOR_CT, (base + 0x524) as u32);
-        platform::write_u32(base + 0x540, 0);
-        call1(SMDL_CT, (base + 0x544) as u32);
+        platform::write_u32(base + DActor::OFFSET_VPTR, rel(VT_80B58720));
+        call1(D_HEAP_ALLOCATOR_CT, lift.heap_addr());
+        lift.set_res(0);
+        call1(SMDL_CT, lift.anim_addr());
         call5(
             CONSTRUCT_ARRAY,
-            (base + 0x550) as u32,
+            lift.slots_addr(),
             rel(LB_80AC0700) as u32,
             rel(FN_80AC0710) as u32,
             0xC,
             0xC,
         );
-        platform::write_u16(base + 0x5E0, 0);
-        platform::write_u8(base + 0x5E2, 0);
+        lift.set_speed(0);
+        lift.set_moving(0);
     }
     base
 }

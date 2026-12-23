@@ -39,11 +39,83 @@
       "note": "holder built by the constructor fn_80af9ef0 (EGG::Effect ctor 0x802D7AA0, vtable 0x8032989C); fn_80afbd00 calls its +0xA0 slot with the smoke name; 0x114 is the gap to the next own field at 0x6B0, size not proven"
     },
     {
+      "offset": 1712,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6b0"
+    },
+    {
+      "offset": 1716,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6b4"
+    },
+    {
+      "offset": 1720,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_6b8"
+    },
+    {
+      "offset": 1721,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_6b9"
+    },
+    {
+      "offset": 1724,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6bc"
+    },
+    {
+      "offset": 1728,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6c0"
+    },
+    {
       "offset": 1748,
       "size": 276,
       "type": "EGGEffect",
       "name": "sand_emitter",
       "note": "holder built by fn_80af9ef0 (vtable 0x80329958); fn_80afbae0 calls its +0xA0 slot with the sand name and its +0x74 slot with the scale; 0x114 is the gap to 0x7E8, size not proven"
+    },
+    {
+      "offset": 2024,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_7e8"
+    },
+    {
+      "offset": 2028,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_7ec"
+    },
+    {
+      "offset": 2032,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_7f0"
+    },
+    {
+      "offset": 2033,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_7f1"
+    },
+    {
+      "offset": 2036,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_7f4"
+    },
+    {
+      "offset": 2040,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_7f8"
     }
   ]
 }

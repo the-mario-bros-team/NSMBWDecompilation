@@ -8,7 +8,8 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
-use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEn, DaEnSanbo, DaEnSanboEl, FBase};
+use crate::game::layouts::{DActor, DaEnSanbo};
+use crate::game::layouts::{DActorMultiState, DBaseActor, DEn, DaEnSanboEl, FBase};
 
 /// `dActor_c::construct( unsigned short, dBase_c*, unsigned long, const mVec3_c*, const mAng3_c*, unsigned char )`.
 const D_ACTOR_CONSTRUCT_80064680: usize = 0x8006_4680;
@@ -422,28 +423,29 @@ pub unsafe fn da_en_sanbo_execute_state_freeze_die(actor: usize) {
 /// literal.
 pub unsafe fn da_en_sanbo_c_class_init() -> usize {
     let this = call1(F_BASE_NW, 0x800) as usize;
+    let sanbo = DaEnSanbo::at(this);
     if this != 0 {
         call1(D_EN_CT, this as u32);
-        platform::write_u32(this + 0x60, rel(EN88_VT_80B64CB8) as u32);
-        call1(EFFECT_CT, (this + 0x59C) as u32);
-        platform::write_u32(this + 0x6B0, 0);
-        platform::write_u32(this + 0x6B4, 0);
-        platform::write_u8(this + 0x6B8, 0);
-        platform::write_u8(this + 0x6B9, 0);
-        platform::write_u32(this + 0x6BC, 0);
-        platform::write_u32(this + 0x6C0, 0);
-        platform::write_u32(this + 0x59C, EN88_WORD_8032989C as u32);
-        let helper_vtable = platform::read_u32(this + 0x59C) as usize;
+        platform::write_u32(this + DActor::OFFSET_VPTR, rel(EN88_VT_80B64CB8) as u32);
+        call1(EFFECT_CT, sanbo.smoke_emitter_addr());
+        sanbo.set_unk_6b0(0);
+        sanbo.set_unk_6b4(0);
+        sanbo.set_unk_6b8(0);
+        sanbo.set_unk_6b9(0);
+        sanbo.set_unk_6bc(0);
+        sanbo.set_unk_6c0(0);
+        platform::write_u32(sanbo.smoke_emitter_addr() as usize, EN88_WORD_8032989C as u32);
+        let helper_vtable = platform::read_u32(sanbo.smoke_emitter_addr() as usize) as usize;
         let helper_init = platform::read_u32(helper_vtable + 0x98) as usize;
-        call1(helper_init, (this + 0x59C) as u32);
-        call1(EFFECT_CT, (this + 0x6D4) as u32);
-        platform::write_u32(this + 0x6D4, EN88_WORD_80329958 as u32);
-        platform::write_u32(this + 0x7E8, 0);
-        platform::write_u32(this + 0x7EC, 0);
-        platform::write_u8(this + 0x7F0, 0);
-        platform::write_u8(this + 0x7F1, 0);
-        platform::write_u32(this + 0x7F4, 0);
-        platform::write_u32(this + 0x7F8, 0);
+        call1(helper_init, sanbo.smoke_emitter_addr());
+        call1(EFFECT_CT, sanbo.sand_emitter_addr());
+        platform::write_u32(sanbo.sand_emitter_addr() as usize, EN88_WORD_80329958 as u32);
+        sanbo.set_unk_7e8(0);
+        sanbo.set_unk_7ec(0);
+        sanbo.set_unk_7f0(0);
+        sanbo.set_unk_7f1(0);
+        sanbo.set_unk_7f4(0);
+        sanbo.set_unk_7f8(0);
     }
     this
 }

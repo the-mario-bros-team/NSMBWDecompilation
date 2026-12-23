@@ -8,8 +8,8 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::{DActor, DaEnJimenBigFpakkun};
 use super::common_ag::*;
-use crate::game::layouts::{DaEnJimenBigFpakkun};
 use crate::platform::rel;
 
 /// `daEnJimenPakkunBase_c::calcMdl( void )`.
@@ -41,24 +41,25 @@ const DA_EN_JIMEN_PAKKUN_BASE_CALC_CC_INFO: usize = 0x8002_F540;
 /// explicit; only the base-constructor receiver is inferred.
 pub unsafe fn da_en_jimen_big_fpakkun_c_class_init() -> usize {
     let actor = call1(F_BASE_NW, 0x780) as usize;
+    let fpakkun = DaEnJimenBigFpakkun::at(actor);
     if actor != 0 {
         call1(D_EN_CT, actor as u32);
-        platform::write_u32(actor + 0x60, VT_8030448C as u32);
-        call1(D_HEAP_ALLOCATOR_CT, (actor + 0x524) as u32);
-        platform::write_u32(actor + 0x540, 0);
-        call1(MDL_CT, (actor + 0x544) as u32);
-        call1(FANM_CT, (actor + 0x584) as u32);
-        platform::write_u32(actor + 0x584, rel(DAT_80B330E0) as u32);
-        platform::write_u32(actor + 0x5BC, VT_803295D8 as u32);
-        platform::write_u32(actor + 0x5C0, 0);
-        platform::write_u32(actor + 0x5C4, 0);
-        call1(M_ALLOCATOR_CT, (actor + 0x5C8) as u32);
-        platform::write_u32(actor + 0x5BC, VT_80329518 as u32);
+        platform::write_u32(actor + DActor::OFFSET_VPTR, VT_8030448C as u32);
+        call1(D_HEAP_ALLOCATOR_CT, fpakkun.heap_addr());
+        fpakkun.set_unk_540(0);
+        call1(MDL_CT, fpakkun.model_addr());
+        call1(FANM_CT, fpakkun.anim_addr());
+        platform::write_u32(fpakkun.anim_addr() as usize, rel(DAT_80B330E0) as u32);
+        fpakkun.set_unk_5bc(VT_803295D8 as u32);
+        fpakkun.set_unk_5c0(0);
+        fpakkun.set_unk_5c4(0);
+        call1(M_ALLOCATOR_CT, fpakkun.allocator().addr);
+        fpakkun.set_unk_5bc(VT_80329518 as u32);
         platform::write_u32(actor + 0x5E4, 0);
-        call1(D_CC_CT, (actor + 0x5E8) as u32);
-        call1(D_CC_CT, (actor + 0x68C) as u32);
-        platform::write_u32(actor + 0x60, rel(VT_80B4FB18) as u32);
-        platform::write_u16(actor + 0x77A, 3);
+        call1(D_CC_CT, fpakkun.cc_addr());
+        call1(D_CC_CT, fpakkun.cc_b_addr());
+        platform::write_u32(actor + DActor::OFFSET_VPTR, rel(VT_80B4FB18) as u32);
+        fpakkun.set_unk_77a(3);
     }
     actor
 }

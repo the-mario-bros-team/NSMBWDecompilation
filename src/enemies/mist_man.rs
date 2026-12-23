@@ -7,7 +7,8 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
-use crate::game::layouts::{DActor, DBaseActor, DEn, DaEnMistMan, EGGEffectInit, EffectInst};
+use crate::game::layouts::{DActor, DaEnMistMan};
+use crate::game::layouts::{DBaseActor, DEn, EGGEffectInit, EffectInst};
 use super::common_ag::*;
 use crate::platform::rel;
 
@@ -1721,21 +1722,22 @@ pub unsafe fn da_en_mist_man_c_class_init() -> usize {
     // observed: 0x802DCD74/0x802DCDC0 are the section prologue/epilogue
     // fragments, not functions; they only save and restore the frame.
     let object = call1(F_BASE_NW, 0xBE0) as usize;
+    let mist = DaEnMistMan::at(object);
     if object != 0 {
         call1(D_EN_CT, object as u32);
-        platform::write_u32(object + 0x60, rel(W102_VT_80B59D88));
+        platform::write_u32(object + DActor::OFFSET_VPTR, rel(W102_VT_80B59D88));
 
-        call1(D_HEAP_ALLOCATOR_CT, (object + 0x524) as u32);
-        platform::write_u32(object + 0x540, 0);
+        call1(D_HEAP_ALLOCATOR_CT, mist.heap_addr());
+        mist.set_res_file(0);
         call1(MDL_CT, (object + 0x544) as u32);
-        call1(FANM_CT, (object + 0x584) as u32);
-        platform::write_u32(object + 0x584, rel(W102_VT_80B330E0));
-        platform::write_u32(object + 0x5BC, ANM_BASE_VTABLE as u32);
-        platform::write_u32(object + 0x5C0, 0);
-        platform::write_u32(object + 0x5C4, 0);
+        call1(FANM_CT, mist.anim_addr());
+        platform::write_u32(mist.anim_addr() as usize, rel(W102_VT_80B330E0));
+        platform::write_u32(mist.mat_clr_addr() as usize, ANM_BASE_VTABLE as u32);
+        mist.set_unk_5c0(0);
+        mist.set_unk_5c4(0);
         call1(M_ALLOCATOR_CT, (object + 0x5C8) as u32);
-        platform::write_u32(object + 0x5BC, W102_WORD_80329518);
-        platform::write_u32(object + 0x5E4, 0);
+        platform::write_u32(mist.mat_clr_addr() as usize, W102_WORD_80329518);
+        mist.set_unk_5e4(0);
 
         let breath = object + 0x628;
         call1(EFFECT_CT, breath as u32);
@@ -1759,7 +1761,7 @@ pub unsafe fn da_en_mist_man_c_class_init() -> usize {
 
         // observed: the fifth slot ends 0x118 bytes before the block does,
         // so the compiler emits only the vtable store for it.
-        let breath = object + 0xAC8;
+        let breath = mist.damage_fx_addr() as usize;
         call1(EFFECT_CT, breath as u32);
         EGGEffectInit::at(breath).set_vtable(rel(W102_VT_80B4C310));
     }

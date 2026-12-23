@@ -7,8 +7,8 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::{DActor, DaEnObakeDoor};
 use super::common_ag::*;
-use crate::game::layouts::{DaEnObakeDoor};
 use crate::platform::rel;
 
 // Module data the code reads, and the addresses of its strings and state IDs.
@@ -42,16 +42,17 @@ const F_1: usize = EN65_DAT_80B308C8;
 /// high - size, offsets and vtable stores are literal.
 pub unsafe fn da_en_obake_door_c_class_init() -> usize {
     let base = call1(F_BASE_NW, 0x5E0) as usize;
+    let door = DaEnObakeDoor::at(base);
     if base != 0 {
         call1(D_EN_CT, base as u32);
-        platform::write_u32(base + 0x60, EN65_VT_80303658);
-        call1(D_HEAP_ALLOCATOR_CT, (base + 0x524) as u32);
-        platform::write_u32(base + 0x540, 0);
-        call1(MDL_CT, (base + 0x544) as u32);
-        call1(FANM_CT, (base + 0x584) as u32);
-        platform::write_u32(base + 0x584, rel(EN65_VT_80B330E0));
-        platform::write_u32(base + 0x5D0, 0);
-        platform::write_u32(base + 0x60, rel(EN65_VT_80B5B7D8));
+        platform::write_u32(base + DActor::OFFSET_VPTR, EN65_VT_80303658);
+        call1(D_HEAP_ALLOCATOR_CT, door.heap_addr());
+        platform::write_u32(door.res_file_addr() as usize, 0);
+        call1(MDL_CT, door.model_addr());
+        call1(FANM_CT, door.anim_addr());
+        platform::write_u32(door.anim_addr() as usize, rel(EN65_VT_80B330E0));
+        door.set_unk_5d0(0);
+        platform::write_u32(base + DActor::OFFSET_VPTR, rel(EN65_VT_80B5B7D8));
     }
     base
 }

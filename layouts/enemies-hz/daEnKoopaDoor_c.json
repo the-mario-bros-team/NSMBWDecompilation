@@ -11,6 +11,12 @@
       "note": "createFrmHeap/adjust path: dHeapAllocator ctor 0x80069020 at 0x524 (fn_80aafd10), dtor 0x80069060 (fn_80ab0360)"
     },
     {
+      "offset": 1344,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_540"
+    },
+    {
       "offset": 1348,
       "size": 64,
       "type": "mdl_c",
@@ -32,6 +38,18 @@
       "note": "stb 3 at 0x5B8 in fn_80ab0180 (latched mode)"
     },
     {
+      "offset": 1488,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5d0"
+    },
+    {
+      "offset": 1500,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5dc"
+    },
+    {
       "offset": 1504,
       "size": 4,
       "type": "DoorOwner_c:0x2C",
@@ -39,11 +57,47 @@
       "note": "sub-object: vtable word at +0 (0x803295D8, then 0x80329578), written in fn_80aafd10; fn_80aafe00 calls vtable slot +0x14 on it; mAllocator at +0xC"
     },
     {
+      "offset": 1508,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5e4"
+    },
+    {
+      "offset": 1512,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5e8"
+    },
+    {
+      "offset": 1544,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_608"
+    },
+    {
       "offset": 1548,
       "size": 4,
       "type": "DoorOwner_c:0x2C",
       "name": "owner_b",
       "note": "sub-object: vtable word at +0 (0x803295D8, then 0x80329518), written in fn_80aafd10; fn_80aafe00 calls vtable slot +0x14 on it; mAllocator at +0xC"
+    },
+    {
+      "offset": 1552,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_610"
+    },
+    {
+      "offset": 1556,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_614"
+    },
+    {
+      "offset": 1588,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_634"
     }
   ]
 }

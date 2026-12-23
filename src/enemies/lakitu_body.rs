@@ -8,9 +8,8 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
-use crate::game::layouts::{
-    CarriedByJugem, CarriedObj, Contact, ContactPair, ContactPartner, ContactPoint, DActor, DActorMultiState, DBaseActor, DEn, DaEnJugemBody, FBase,
-};
+use crate::game::layouts::{DActor, DaEnJugemBody};
+use crate::game::layouts::{CarriedByJugem, CarriedObj, Contact, ContactPair, ContactPartner, ContactPoint, DActorMultiState, DBaseActor, DEn, FBase};
 
 /// `dBaseActor_c::GetProfNameActorNum( unsigned short )`.
 const D_BASE_ACTOR_GET_PROF_NAME_ACTOR_NUM: usize = 0x8006_CF10;
@@ -200,6 +199,7 @@ pub unsafe fn da_en_jugem_body_execute_state_throw_actor(actor: usize) {
 /// prologue/epilogue, not calls, and are omitted.
 pub unsafe fn da_en_jugem_body_c_class_init() -> usize {
     let actor = call1(F_BASE_NW, 0x830) as usize;
+    let jugem = DaEnJugemBody::at(actor);
     if actor == 0 {
         return 0;
     }
@@ -207,28 +207,28 @@ pub unsafe fn da_en_jugem_body_c_class_init() -> usize {
     // inferred: the base constructor takes the new object in `r3`, which the
     // export does not print.
     call1(D_EN_CT, actor as u32);
-    platform::write_u32(actor + 0x60, rel(VT_80B50938) as u32);
+    platform::write_u32(actor + DActor::OFFSET_VPTR, rel(VT_80B50938) as u32);
     call1(D_HEAP_ALLOCATOR_CT, (actor + 0x528) as u32);
-    platform::write_u32(actor + 0x544, 0);
+    jugem.set_unk_544(0);
     call1(MDL_CT, (actor + 0x548) as u32);
     call1(FANM_CT, (actor + 0x588) as u32);
-    platform::write_u32(actor + 0x588, rel(DAT_80B330E0) as u32);
+    jugem.set_unk_588(rel(DAT_80B330E0) as u32);
     call1(EFFECT_CT, (actor + 0x5C0) as u32);
-    platform::write_u32(actor + 0x5C0, VT_80329958 as u32);
+    jugem.set_unk_5c0(VT_80329958 as u32);
 
-    platform::write_u32(actor + 0x6D4, 0);
-    platform::write_u32(actor + 0x6D8, 0);
-    platform::write_u8(actor + 0x6DC, 0);
-    platform::write_u8(actor + 0x6DD, 0);
-    platform::write_u32(actor + 0x6E0, 0);
-    platform::write_u32(actor + 0x6E4, 0);
+    jugem.set_unk_6d4(0);
+    jugem.set_unk_6d8(0);
+    jugem.set_unk_6dc(0);
+    jugem.set_unk_6dd(0);
+    jugem.set_unk_6e0(0);
+    jugem.set_unk_6e4(0);
 
-    platform::write_u32(actor + 0x60, rel(VT_80B50E10) as u32);
-    call1(D_HEAP_ALLOCATOR_CT, (actor + 0x72C) as u32);
-    platform::write_u32(actor + 0x748, 0);
-    call1(MDL_CT, (actor + 0x74C) as u32);
-    call1(FANM_CT, (actor + 0x78C) as u32);
-    platform::write_u32(actor + 0x78C, rel(DAT_80B330E0) as u32);
+    platform::write_u32(actor + DActor::OFFSET_VPTR, rel(VT_80B50E10) as u32);
+    call1(D_HEAP_ALLOCATOR_CT, jugem.model_heap_addr());
+    platform::write_u32(jugem.model_file_addr() as usize, 0);
+    call1(MDL_CT, jugem.model_addr());
+    call1(FANM_CT, jugem.anm_addr());
+    platform::write_u32(jugem.anm_addr() as usize, rel(DAT_80B330E0) as u32);
 
     actor
 }

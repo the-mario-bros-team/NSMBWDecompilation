@@ -8,9 +8,8 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
-use crate::game::layouts::{
-    BeansKuriboHit, DActor, DActorMultiState, DBase, DBaseActor, DEn, DaEnBeansKuribo,
-};
+use crate::game::layouts::{DActor, DaEnBeansKuribo};
+use crate::game::layouts::{BeansKuriboHit, DActorMultiState, DBase, DBaseActor, DEn};
 
 /// `daPlBase_c::onFollowMameKuribo( void )`.
 const DA_PL_BASE_ON_FOLLOW_MAME_KURIBO: usize = 0x8005_7C40;
@@ -554,20 +553,21 @@ pub unsafe fn register_beans_kuribo_states() {
 /// high - the allocation size, the class vtable and every store are literal.
 pub unsafe fn da_en_beans_kuribo_c_class_init_80a0d350() -> usize {
     let object = call1(F_BASE_NW, 0x618) as usize;
+    let kuribo = DaEnBeansKuribo::at(object);
     if object != 0 {
         call1(D_EN_CT, object as u32);
-        platform::write_u32(object + 0x60, rel(EN83_VT_80B34E08));
-        call1(D_HEAP_ALLOCATOR_CT, (object + 0x524) as u32);
-        platform::write_u32(object + 0x540, 0);
+        platform::write_u32(object + DActor::OFFSET_VPTR, rel(EN83_VT_80B34E08));
+        call1(D_HEAP_ALLOCATOR_CT, kuribo.heap_alloc_addr());
+        platform::write_u32(kuribo.res_file_addr() as usize, 0);
         call1(MDL_CT, (object + 0x544) as u32);
-        call1(FANM_CT, (object + 0x584) as u32);
-        platform::write_u32(object + 0x584, rel(EN83_VT_80B330E0));
-        platform::write_u32(object + 0x5BC, ANM_BASE_VTABLE as u32);
-        platform::write_u32(object + 0x5C0, 0);
-        platform::write_u32(object + 0x5C4, 0);
-        call1(M_ALLOCATOR_CT, (object + 0x5C8) as u32);
-        platform::write_u32(object + 0x5BC, EN83_WORD_80329548);
-        platform::write_u32(object + 0x5E4, 0);
+        call1(FANM_CT, kuribo.anm_addr());
+        platform::write_u32(kuribo.anm_addr() as usize, rel(EN83_VT_80B330E0));
+        kuribo.set_unk_5bc(ANM_BASE_VTABLE as u32);
+        kuribo.set_unk_5c0(0);
+        kuribo.set_unk_5c4(0);
+        call1(M_ALLOCATOR_CT, kuribo.allocator_addr());
+        kuribo.set_unk_5bc(EN83_WORD_80329548);
+        kuribo.set_unk_5e4(0);
     }
     object
 }

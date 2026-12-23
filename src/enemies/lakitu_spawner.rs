@@ -8,7 +8,8 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
-use crate::game::layouts::{DActor, DBaseActor, DaEnWakiJugem, WakiJugemPlayerRec, WakiMarkerObj};
+use crate::game::layouts::{DActor};
+use crate::game::layouts::{DBaseActor, DaEnWakiJugem, WakiJugemPlayerRec, WakiMarkerObj};
 use super::common_ag::*;
 use crate::platform::rel;
 
@@ -83,7 +84,7 @@ pub unsafe fn da_en_waki_jugem_c_class_init() -> usize {
     let object = call1(F_BASE_NW, 0x530) as usize;
     if object != 0 {
         call1(D_EN_CT, object as u32);
-        platform::write_u32(object + 0x60, rel(EN81_VT_80B6AAB8));
+        platform::write_u32(object + DActor::OFFSET_VPTR, rel(EN81_VT_80B6AAB8));
     }
     object
 }

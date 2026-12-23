@@ -8,9 +8,8 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
-use crate::game::layouts::{
-    DActor, DActorMultiState, DBaseActor, DEn, DaEnLandBarrel, FBase, LandBarrelTarget,
-};
+use crate::game::layouts::{DActor, DaEnLandBarrel};
+use crate::game::layouts::{DActorMultiState, DBaseActor, DEn, FBase, LandBarrelTarget};
 use super::common_ag::*;
 use crate::platform::rel;
 
@@ -420,14 +419,15 @@ pub unsafe fn da_en_land_barrel_initialize_state_air(actor: usize) {
 /// the adjacent `daEnKuribo_c` state table.
 pub unsafe fn alloc_kuribo_actor() -> usize {
     let base = call1(F_BASE_NW, 0x578) as usize;
+    let barrel = DaEnLandBarrel::at(base);
     if base != 0 {
         call1(D_EN_CT, base as u32);
-        platform::write_u32(base + 0x60, rel(0x80B5_56A8));
-        call1(D_HEAP_ALLOCATOR_CT, (base + 0x524) as u32);
-        platform::write_u32(base + 0x540, 0);
-        call1(SMDL_CT, (base + 0x544) as u32);
-        platform::write_u32(base + 0x55C, 0);
-        platform::write_u32(base + 0x560, 0);
+        platform::write_u32(base + DActor::OFFSET_VPTR, rel(0x80B5_56A8));
+        call1(D_HEAP_ALLOCATOR_CT, barrel.heap_alloc_addr());
+        platform::write_u32(barrel.res_file_addr() as usize, 0);
+        call1(SMDL_CT, barrel.smdl_addr());
+        barrel.set_unk_55c(0);
+        barrel.set_unk_560(0);
     }
     base
 }

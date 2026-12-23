@@ -8,7 +8,8 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
-use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEn, DaEnNoko, FBase};
+use crate::game::layouts::{DActor, DaEnNoko};
+use crate::game::layouts::{DActorMultiState, DBaseActor, DEn, FBase};
 
 /// `daEnShell_c::createShell( const char*, const char*, const char*, const char*, float )`.
 const DA_EN_SHELL_CREATE_SHELL: usize = 0x8003_81B0;
@@ -1748,29 +1749,30 @@ pub unsafe fn fn_80ad0960(this: usize) {
 /// still-live `r3`, which Ghidra prints as a zero-argument call.
 pub unsafe fn da_en_noko_c_class_init() -> usize {
     let actor = call1(F_BASE_NW, 0xA18) as usize;
+    let koopa = DaEnNoko::at(actor);
     if actor == 0 {
         return 0;
     }
 
     let _ = call1(W134_FN_80037EF0, actor as u32);
-    platform::write_u32(actor + 0x60, rel(W134_VT_80B5B10C));
-    let _ = call1(D_HEAP_ALLOCATOR_CT, (actor + 0x7DC) as u32);
-    platform::write_u32(actor + 0x7F8, 0);
-    let _ = call1(MDL_CT, (actor + 0x7FC) as u32);
-    let _ = call1(FANM_CT, (actor + 0x83C) as u32);
-    platform::write_u32(actor + 0x83C, rel(W134_VT_80B330E0));
+    platform::write_u32(actor + DActor::OFFSET_VPTR, rel(W134_VT_80B5B10C));
+    let _ = call1(D_HEAP_ALLOCATOR_CT, koopa.heap_addr());
+    platform::write_u32(koopa.model_file_addr() as usize, 0);
+    let _ = call1(MDL_CT, koopa.model_addr());
+    let _ = call1(FANM_CT, koopa.anm_addr());
+    platform::write_u32(koopa.anm_addr() as usize, rel(W134_VT_80B330E0));
 
-    platform::write_u32(actor + 0x874, 0);
-    platform::write_u32(actor + 0x878, ANM_BASE_VTABLE as u32);
-    platform::write_u32(actor + 0x87C, 0);
-    platform::write_u32(actor + 0x880, 0);
-    let _ = call1(M_ALLOCATOR_CT, (actor + 0x884) as u32);
+    koopa.set_tex_clip(0);
+    platform::write_u32(koopa.tex_anm_addr() as usize, ANM_BASE_VTABLE as u32);
+    koopa.set_unk_87c(0);
+    koopa.set_unk_880(0);
+    let _ = call1(M_ALLOCATOR_CT, koopa.tex_allocator_addr());
 
     // observed: `+0x878` is written twice; the first word is observable to the
     // `+0x884` constructor above.
-    platform::write_u32(actor + 0x878, W134_WORD_80329548);
-    platform::write_u32(actor + 0x8A0, 0);
-    let _ = call1(EFFECT_CT, (actor + 0x8D8) as u32);
+    platform::write_u32(koopa.tex_anm_addr() as usize, W134_WORD_80329548);
+    koopa.set_unk_8a0(0);
+    let _ = call1(EFFECT_CT, koopa.effect_addr());
 
     platform::write_u32(actor + 0x9EC, 0);
     platform::write_u32(actor + 0x9F0, 0);
@@ -1778,10 +1780,10 @@ pub unsafe fn da_en_noko_c_class_init() -> usize {
     platform::write_u8(actor + 0x9F5, 0);
     platform::write_u32(actor + 0x9F8, 0);
     platform::write_u32(actor + 0x9FC, 0);
-    platform::write_u32(actor + 0x8D8, W134_WORD_8032989C);
-    w131_vt(actor + 0x8D8, 0x98);
+    platform::write_u32(koopa.effect_addr() as usize, W134_WORD_8032989C);
+    w131_vt(koopa.effect_addr() as usize, 0x98);
 
-    platform::write_u32(actor + 0xA10, rel(W134_WORD_80B5B440));
+    platform::write_u32(koopa.model_callback_addr() as usize, rel(W134_WORD_80B5B440));
     platform::write_u32(actor + 0xA14, actor as u32);
     actor
 }

@@ -8,9 +8,8 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
-use crate::game::layouts::{
-    DActor, DActorMultiState, DBaseActor, DaEnManholeChoropu, FBase, ManholeChild, ManholePlayer,
-};
+use crate::game::layouts::{DActor, DaEnManholeChoropu};
+use crate::game::layouts::{DActorMultiState, DBaseActor, FBase, ManholeChild, ManholePlayer};
 
 /// `dBaseActor_c::calcFallSpeed( void )`.
 const D_BASE_ACTOR_CALC_FALL_SPEED: usize = 0x8006_CE70;
@@ -1285,15 +1284,16 @@ pub unsafe fn s_f_state_id_da_en_manhole_choropu_finalize_state(param_1: u32, pa
 /// `0x80169CD0` and `0x80168D10` are inferred from the binder that follows.
 pub unsafe fn da_en_manhole_choropu_c_class_init() -> usize {
     let actor = call1(F_BASE_NW, 0x710) as usize;
+    let mole = DaEnManholeChoropu::at(actor);
     if actor != 0 {
         call1(D_EN_CT, actor as u32);
-        platform::write_u32(actor + 0x60, rel(W120_VTABLE_80B580F8) as u32);
-        call1(D_HEAP_ALLOCATOR_CT, (actor + 0x528) as u32);
-        platform::write_u32(actor + 0x544, 0);
-        call1(MDL_CT, (actor + 0x548) as u32);
-        call1(FANM_CT, (actor + 0x588) as u32);
-        platform::write_u32(actor + 0x588, rel(W120_VTABLE_80B330E0) as u32);
-        call1(D_BG_CTR_CT, (actor + 0x608) as u32);
+        platform::write_u32(actor + DActor::OFFSET_VPTR, rel(W120_VTABLE_80B580F8) as u32);
+        call1(D_HEAP_ALLOCATOR_CT, mole.heap_addr());
+        mole.set_res_file(0);
+        call1(MDL_CT, mole.body_addr());
+        call1(FANM_CT, mole.anim_addr());
+        platform::write_u32(mole.anim_addr() as usize, rel(W120_VTABLE_80B330E0) as u32);
+        call1(D_BG_CTR_CT, mole.bg_ctr_addr());
     }
     actor
 }

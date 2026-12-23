@@ -9,8 +9,8 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::{DActor, DaEnKanitama};
 use super::common_ag::*;
-use crate::game::layouts::{DaEnKanitama};
 use crate::platform::rel;
 
 // Module data the code reads, and the addresses of its strings and state IDs.
@@ -48,12 +48,13 @@ const D_ACTOR_SET_KIND: usize = 0x8006_46E0;
 /// the adjacent `daEnKanibo_c` state table.
 pub unsafe fn alloc_kanibo_actor() -> usize {
     let base = call1(F_BASE_NW, 0x5B0) as usize;
+    let rock = DaEnKanitama::at(base);
     if base != 0 {
         call1(D_EN_CT, base as u32);
-        platform::write_u32(base + 0x60, rel(0x80B5_2580));
-        call1(D_HEAP_ALLOCATOR_CT, (base + 0x524) as u32);
-        platform::write_u32(base + 0x540, 0);
-        call1(MDL_CT, (base + 0x544) as u32);
+        platform::write_u32(base + DActor::OFFSET_VPTR, rel(0x80B5_2580));
+        call1(D_HEAP_ALLOCATOR_CT, rock.heap_alloc_addr());
+        rock.set_resource(0);
+        call1(MDL_CT, rock.model_addr());
     }
     base
 }

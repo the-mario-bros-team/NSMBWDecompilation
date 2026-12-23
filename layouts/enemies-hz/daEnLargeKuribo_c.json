@@ -11,6 +11,12 @@
       "note": "dHeapAllocator_c::__ct (0x80069020) called on object+0x524 in class_init (0x80ab7970); size is the gap to the field at 0x540"
     },
     {
+      "offset": 1344,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_540"
+    },
+    {
       "offset": 1348,
       "size": 64,
       "type": "mdl_c",
@@ -25,6 +31,30 @@
       "note": "m3d::fanm_c::__ct (0x80168D10) called on object+0x584 (0x80ab798c); REL vtable 0x80B330E0 stored at +0x584 right after (0x80ab7998)"
     },
     {
+      "offset": 1468,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5bc"
+    },
+    {
+      "offset": 1472,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5c0"
+    },
+    {
+      "offset": 1476,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5c4"
+    },
+    {
+      "offset": 1480,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5c8"
+    },
+    {
       "offset": 1484,
       "size": 4,
       "type": "mAllocator_c:0x1C",
@@ -32,11 +62,53 @@
       "note": "mAllocator_c::__ct (0x8016A5E0) called on object+0x5CC (0x80ab79b8); size is the gap to 0x5E8"
     },
     {
+      "offset": 1512,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5e8"
+    },
+    {
       "offset": 1520,
       "size": 276,
       "type": "EGG_Effect_c",
       "name": "effect",
       "note": "EGG::Effect::__ct (0x802D7AA0) called on object+0x5F0 (0x80ab79d4); vtable 0x80329958 stored at +0x5F0 (0x80ab79e4); size is the gap to 0x704"
+    },
+    {
+      "offset": 1796,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_704"
+    },
+    {
+      "offset": 1800,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_708"
+    },
+    {
+      "offset": 1804,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_70c"
+    },
+    {
+      "offset": 1805,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_70d"
+    },
+    {
+      "offset": 1808,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_710"
+    },
+    {
+      "offset": 1812,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_714"
     }
   ]
 }

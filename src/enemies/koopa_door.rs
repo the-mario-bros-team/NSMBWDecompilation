@@ -9,7 +9,7 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
-use crate::game::layouts::{DaEnKoopaDoor};
+use crate::game::layouts::{DActor, DaEnKoopaDoor};
 
 /// `daEnDoor_c::calcMdl( void )`.
 const DA_EN_DOOR_CALC_MDL: usize = 0x8002_B180;
@@ -239,29 +239,30 @@ pub unsafe fn fn_80ab0360(actor: usize, free_flag: i32) -> usize {
 /// high - the allocation size, both vtables and every offset are literal.
 pub unsafe fn da_en_koopa_door_c_class_init() -> usize {
     let object = call1(F_BASE_NW, 0x638) as usize;
+    let door = DaEnKoopaDoor::at(object);
     if object != 0 {
         call1(D_EN_CT, object as u32);
-        platform::write_u32(object + 0x60, W125_WORD_80303658);
-        call1(D_HEAP_ALLOCATOR_CT, (object + 0x524) as u32);
-        platform::write_u32(object + 0x540, 0);
-        call1(MDL_CT, (object + 0x544) as u32);
-        call1(FANM_CT, (object + 0x584) as u32);
-        platform::write_u32(object + 0x584, rel(W125_VT_80B330E0));
-        platform::write_u32(object + 0x5D0, 0);
-        platform::write_u32(object + 0x60, rel(W125_WORD_80B548C4));
-        platform::write_u32(object + 0x5DC, 0);
-        platform::write_u32(object + 0x5E0, ANM_BASE_VTABLE as u32);
-        platform::write_u32(object + 0x5E4, 0);
-        platform::write_u32(object + 0x5E8, 0);
+        platform::write_u32(object + DActor::OFFSET_VPTR, W125_WORD_80303658);
+        call1(D_HEAP_ALLOCATOR_CT, door.heap_alloc_addr());
+        door.set_unk_540(0);
+        call1(MDL_CT, door.model_addr());
+        call1(FANM_CT, door.anim_holder_addr());
+        platform::write_u32(door.anim_holder_addr() as usize, rel(W125_VT_80B330E0));
+        door.set_unk_5d0(0);
+        platform::write_u32(object + DActor::OFFSET_VPTR, rel(W125_WORD_80B548C4));
+        door.set_unk_5dc(0);
+        platform::write_u32(door.owner_a_addr() as usize, ANM_BASE_VTABLE as u32);
+        door.set_unk_5e4(0);
+        door.set_unk_5e8(0);
         call1(M_ALLOCATOR_CT, (object + 0x5EC) as u32);
-        platform::write_u32(object + 0x5E0, W125_WORD_80329578);
-        platform::write_u32(object + 0x608, 0);
-        platform::write_u32(object + 0x60C, ANM_BASE_VTABLE as u32);
-        platform::write_u32(object + 0x610, 0);
-        platform::write_u32(object + 0x614, 0);
+        platform::write_u32(door.owner_a_addr() as usize, W125_WORD_80329578);
+        door.set_unk_608(0);
+        platform::write_u32(door.owner_b_addr() as usize, ANM_BASE_VTABLE as u32);
+        door.set_unk_610(0);
+        door.set_unk_614(0);
         call1(M_ALLOCATOR_CT, (object + 0x618) as u32);
-        platform::write_u32(object + 0x60C, W125_WORD_80329518);
-        platform::write_u32(object + 0x634, 0);
+        platform::write_u32(door.owner_b_addr() as usize, W125_WORD_80329518);
+        door.set_unk_634(0);
     }
     object
 }

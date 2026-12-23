@@ -7,7 +7,8 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
-use crate::game::layouts::{DActor, DActorMultiState, DBase, DBaseActor, DEn, DaEnHammerBros};
+use crate::game::layouts::{DActor, DaEnHammerBros};
+use crate::game::layouts::{DActorMultiState, DBase, DBaseActor, DEn};
 
 /// `daEnBrosBase_c::setAnm( char*, m3d::playMode_e, float )`.
 const DA_EN_BROS_BASE_SET_ANM: usize = 0x8002_4E80;
@@ -204,41 +205,42 @@ pub unsafe fn da_en_hammer_bros_execute_state_air_attack(this: usize) {
 /// class label is `// inferred:` from the shared chain layout.
 pub unsafe fn da_en_hammer_bros_c_class_init_80a6ee90() -> usize {
     let base = call1(F_BASE_NW, 0x868) as usize;
+    let bro = DaEnHammerBros::at(base);
     if base != 0 {
         call1(D_EN_CT, base as u32);
         // observed: the original writes a pre-install vtable word first and
         // replaces it with the class vtable at the end of the body.
-        platform::write_u32(base + 0x60, DAT_80302414);
-        call1(D_HEAP_ALLOCATOR_CT, (base + 0x524) as u32);
-        platform::write_u32(base + 0x540, 0);
-        call1(MDL_CT, (base + 0x544) as u32);
-        call1(FANM_CT, (base + 0x584) as u32);
-        platform::write_u32(base + 0x584, rel(VTABLE_GURU_ROTATE));
+        platform::write_u32(base + DActor::OFFSET_VPTR, DAT_80302414);
+        call1(D_HEAP_ALLOCATOR_CT, bro.heap_addr());
+        bro.set_unk_540(0);
+        call1(MDL_CT, bro.model_addr());
+        call1(FANM_CT, bro.anim_addr());
+        platform::write_u32(bro.anim_addr() as usize, rel(VTABLE_GURU_ROTATE));
 
-        platform::write_u32(base + 0x5BC, 0);
-        platform::write_u32(base + 0x5C0, ANM_BASE_VTABLE as u32);
-        platform::write_u32(base + 0x5C4, 0);
-        platform::write_u32(base + 0x5C8, 0);
-        call1(M_ALLOCATOR_CT, (base + 0x5CC) as u32);
-        platform::write_u32(base + 0x5C0, DAT_80329548);
-        platform::write_u32(base + 0x5E8, 0);
+        bro.set_unk_5bc(0);
+        bro.set_unk_5c0(ANM_BASE_VTABLE as u32);
+        bro.set_unk_5c4(0);
+        bro.set_unk_5c8(0);
+        call1(M_ALLOCATOR_CT, bro.allocator_addr());
+        bro.set_unk_5c0(DAT_80329548);
+        bro.set_unk_5e8(0);
 
-        platform::write_u16(base + 0x704, 0);
-        platform::write_u16(base + 0x706, 0);
-        platform::write_u32(base + 0x718, 0);
-        platform::write_u32(base + 0x71C, DAT_80302738);
-        platform::write_u32(base + 0x720, base as u32);
-        call1(EFFECT_CT, (base + 0x724) as u32);
-        platform::write_u32(base + 0x724, DAT_80329958);
+        bro.set_sway_a(0);
+        bro.set_sway_b(0);
+        bro.set_linked_actor_id(0);
+        bro.set_unk_71c(DAT_80302738);
+        bro.set_self_ref(base as u32);
+        call1(EFFECT_CT, bro.effect_addr());
+        platform::write_u32(bro.effect_addr() as usize, DAT_80329958);
 
-        platform::write_u32(base + 0x838, 0);
-        platform::write_u32(base + 0x83C, 0);
-        platform::write_u8(base + 0x840, 0);
-        platform::write_u8(base + 0x841, 0);
-        platform::write_u32(base + 0x844, 0);
-        platform::write_u32(base + 0x848, 0);
-        platform::write_u32(base + 0x60, rel(VTABLE_SEGMENTED_868));
-        platform::write_u32(base + 0x84C, 0);
+        bro.set_unk_838(0);
+        bro.set_unk_83c(0);
+        bro.set_unk_840(0);
+        bro.set_unk_841(0);
+        bro.set_unk_844(0);
+        bro.set_unk_848(0);
+        platform::write_u32(base + DActor::OFFSET_VPTR, rel(VTABLE_SEGMENTED_868));
+        bro.set_unk_84c(0);
     }
     base
 }

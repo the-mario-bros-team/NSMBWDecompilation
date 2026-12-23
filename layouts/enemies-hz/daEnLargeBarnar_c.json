@@ -11,11 +11,23 @@
       "note": "passed by address to dHeapAllocator_c::__ct (bl 0x80069020, c_class_init, addi r3,r28,1316) and __dt (bl 0x80069060, fn_80ab7210, addi r3,r29,1316)"
     },
     {
+      "offset": 1344,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_540"
+    },
+    {
       "offset": 1348,
       "size": 64,
       "type": "mdl_c",
       "name": "model_a",
       "note": "m3d::mdl_c::__ct (bl 0x80169cd0, c_class_init, addi r3,r28,1348) and __dt (bl 0x80169d20, fn_80ab7210, addi r3,r29,1348)"
+    },
+    {
+      "offset": 1412,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_584"
     },
     {
       "offset": 1416,
@@ -25,11 +37,29 @@
       "note": "vtable word stored at 0x588 (0x803295D8 then 0x80329578, c_class_init); destructed by fn_801676A0 (fn_80ab7210, addi r3,r29,1416); size 0xC chosen so the next field at 0x594 does not overlap"
     },
     {
+      "offset": 1420,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_58c"
+    },
+    {
+      "offset": 1424,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_590"
+    },
+    {
       "offset": 1428,
       "size": 4,
       "type": "mAllocator_c:0x1C",
       "name": "alloc_a",
       "note": "mAllocator_c::__ct (bl 0x8016A5E0, c_class_init, addi r3,r28,1428)"
+    },
+    {
+      "offset": 1456,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5b0"
     },
     {
       "offset": 1460,
@@ -39,6 +69,12 @@
       "note": "m3d::mdl_c::__ct (bl 0x80169cd0, c_class_init, addi r3,r28,1460) and __dt (bl 0x80169d20, fn_80ab7210, addi r3,r29,1460)"
     },
     {
+      "offset": 1524,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5f4"
+    },
+    {
       "offset": 1528,
       "size": 4,
       "type": "anmTexSrt_c:0xC",
@@ -46,11 +82,29 @@
       "note": "vtable word stored at 0x5F8 (0x803295D8 then 0x80329578, c_class_init); passed to anmTexSrt setFrame (bl 0x80167B20, fn_80ab6f30, addi r3,r31,1528) and destructed by fn_801676A0 (fn_80ab7210, addi r3,r29,1528)"
     },
     {
+      "offset": 1532,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5fc"
+    },
+    {
+      "offset": 1536,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_600"
+    },
+    {
       "offset": 1540,
       "size": 4,
       "type": "mAllocator_c:0x1C",
       "name": "alloc_b",
       "note": "mAllocator_c::__ct (bl 0x8016A5E0, c_class_init, addi r3,r28,1540)"
+    },
+    {
+      "offset": 1568,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_620"
     },
     {
       "offset": 1580,

@@ -11,6 +11,12 @@
       "note": "dHeapAllocator_c::__ct (0x80069020) on it in fn_80adc0f0; no other use in this unit"
     },
     {
+      "offset": 1348,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_544"
+    },
+    {
       "offset": 1352,
       "size": 64,
       "type": "mdl_c",
@@ -32,11 +38,41 @@
       "note": "anmMatClr_c::setFrame (0x801662F0) receiver in fn_80adc830; vtables 0x803295D8/0x80329518 written in fn_80adc0f0; size 4 because retry_timer is listed inside it"
     },
     {
+      "offset": 1476,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5c4"
+    },
+    {
+      "offset": 1480,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5c8"
+    },
+    {
+      "offset": 1512,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5e8"
+    },
+    {
       "offset": 1516,
       "size": 4,
       "type": "u32",
       "name": "retry_timer",
       "note": "lwz/stw; tested for negative in fn_80adc830, set to 240 (0x80B2B878) there when it expires"
+    },
+    {
+      "offset": 1520,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5f0"
+    },
+    {
+      "offset": 1568,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_620"
     },
     {
       "offset": 1592,

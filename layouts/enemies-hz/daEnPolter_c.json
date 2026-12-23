@@ -47,6 +47,24 @@
       "note": "created and setAnm'd in fn_80ae3c60 (pol_light_shokudai texture animation); vtable slot 0x14 advanced in fn_80ae44c0; released in fn_80ae5110"
     },
     {
+      "offset": 1540,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_604"
+    },
+    {
+      "offset": 1544,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_608"
+    },
+    {
+      "offset": 1576,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_628"
+    },
+    {
       "offset": 1580,
       "size": 4,
       "type": "m3dAnmMatClr_c:0x2C",
@@ -54,11 +72,47 @@
       "note": "created in fn_80ae3c60 (block damage colour animation); vtable slot 0x14 advanced in fn_80ae4790, fn_80ae48e0, fn_80ae4d20, fn_80ae4e20, fn_80ae5020 and fn_80ae4a50; released in fn_80ae5110"
     },
     {
+      "offset": 1584,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_630"
+    },
+    {
+      "offset": 1588,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_634"
+    },
+    {
+      "offset": 1620,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_654"
+    },
+    {
       "offset": 1624,
       "size": 4,
       "type": "m3dAnmMatClr_c:0x2C",
       "name": "light_st_anm",
       "note": "created in fn_80ae3c60 (pol_light_st colour animation); setPlayMode and setFrame in fn_80ae3c60; vtable slot 0x14 advanced in fn_80ae4790, fn_80ae4d20, fn_80ae4e20, fn_80ae5020 and fn_80ae4a50; released in fn_80ae5110"
+    },
+    {
+      "offset": 1628,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_65c"
+    },
+    {
+      "offset": 1632,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_660"
+    },
+    {
+      "offset": 1664,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_680"
     },
     {
       "offset": 1668,

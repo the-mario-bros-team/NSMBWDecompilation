@@ -7,7 +7,8 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
-use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DaEnIgaKuribo};
+use crate::game::layouts::{DActor, DaEnIgaKuribo};
+use crate::game::layouts::{DActorMultiState, DBaseActor};
 
 /// `m3d::bmdl_c::removeAnm( nw4r::g3d::ScnMdlSimple::AnmObjType )`.
 const BMDL_REMOVE_ANM: usize = 0x8016_8520;
@@ -590,38 +591,39 @@ pub unsafe fn da_en_iga_kuribo_initialize_state_sleep(this: usize) {
 /// adjacent `daEnIcicle_c` state table.
 pub unsafe fn alloc_icicle_actor() -> usize {
     let actor = call1(F_BASE_NW, 0x798) as usize;
+    let iga = DaEnIgaKuribo::at(actor);
     if actor != 0 {
         call1(D_EN_CT, actor as u32);
-        platform::write_u32(actor + 0x60, rel(0x80B4_D7A8));
-        call1(D_HEAP_ALLOCATOR_CT, (actor + 0x524) as u32);
-        platform::write_u32(actor + 0x540, 0);
+        platform::write_u32(actor + DActor::OFFSET_VPTR, rel(0x80B4_D7A8));
+        call1(D_HEAP_ALLOCATOR_CT, iga.heap_addr());
+        platform::write_u32(iga.res_file_addr() as usize, 0);
         call1(MDL_CT, (actor + 0x544) as u32);
-        call1(FANM_CT, (actor + 0x584) as u32);
-        platform::write_u32(actor + 0x584, rel(0x80B3_30E0));
-        call1(FANM_CT, (actor + 0x5BC) as u32);
-        platform::write_u32(actor + 0x5BC, rel(0x80B3_54B8));
-        platform::write_u32(actor + 0x5F4, 0x8032_95D8);
-        platform::write_u32(actor + 0x5F8, 0);
-        platform::write_u32(actor + 0x5FC, 0);
+        call1(FANM_CT, iga.walk_anm_addr());
+        platform::write_u32(iga.walk_anm_addr() as usize, rel(0x80B3_30E0));
+        call1(FANM_CT, iga.vis_anm_addr());
+        platform::write_u32(iga.vis_anm_addr() as usize, rel(0x80B3_54B8));
+        iga.set_wake_anm(0x8032_95D8);
+        iga.set_unk_5f8(0);
+        iga.set_unk_5fc(0);
         call1(M_ALLOCATOR_CT, (actor + 0x600) as u32);
-        platform::write_u32(actor + 0x5F4, 0x8032_9518);
-        platform::write_u32(actor + 0x61C, 0);
-        platform::write_u32(actor + 0x620, 0);
-        platform::write_u32(actor + 0x624, 0x8032_95D8);
+        iga.set_wake_anm(0x8032_9518);
+        iga.set_unk_61c(0);
+        iga.set_texpat_clip(0);
+        platform::write_u32(iga.tex_anm_addr() as usize, 0x8032_95D8);
         platform::write_u32(actor + 0x628, 0);
         platform::write_u32(actor + 0x62C, 0);
         call1(M_ALLOCATOR_CT, (actor + 0x630) as u32);
-        platform::write_u32(actor + 0x624, 0x8032_9548);
-        platform::write_u32(actor + 0x64C, 0);
-        platform::write_u32(actor + 0x650, 1);
-        call1(EFFECT_CT, (actor + 0x66C) as u32);
-        platform::write_u32(actor + 0x66C, 0x8032_9958);
-        platform::write_u32(actor + 0x780, 0);
-        platform::write_u32(actor + 0x784, 0);
-        platform::write_u8(actor + 0x788, 0);
-        platform::write_u8(actor + 0x789, 0);
-        platform::write_u32(actor + 0x78C, 0);
-        platform::write_u32(actor + 0x790, 0);
+        platform::write_u32(iga.tex_anm_addr() as usize, 0x8032_9548);
+        iga.set_unk_64c(0);
+        iga.set_owner_probe_on(1);
+        call1(EFFECT_CT, iga.smoke_fx_addr());
+        platform::write_u32(iga.smoke_fx_addr() as usize, 0x8032_9958);
+        iga.set_unk_780(0);
+        iga.set_unk_784(0);
+        iga.set_unk_788(0);
+        iga.set_unk_789(0);
+        iga.set_unk_78c(0);
+        iga.set_unk_790(0);
     }
     actor
 }

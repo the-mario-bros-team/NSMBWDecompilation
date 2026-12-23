@@ -58,6 +58,18 @@
       "type": "f32",
       "name": "cached_speed",
       "note": "stfs/lfs. fn_80ab5d30 stores half the magnitude of the turn speed, capped at 1.0, when anim_mode is not 2, and uses it as the speed when anim_mode is 2"
+    },
+    {
+      "offset": 1372,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_55c"
+    },
+    {
+      "offset": 1376,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_560"
     }
   ]
 }

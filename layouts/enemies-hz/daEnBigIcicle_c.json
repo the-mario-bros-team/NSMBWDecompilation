@@ -53,6 +53,24 @@
       "note": "vtable word written twice in fn_80a11560; create, setAnm and setFrame in fn_80a11ee0; vtable slot +0x14 called in fn_80a11a10 when owns_parts is set"
     },
     {
+      "offset": 2392,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_958"
+    },
+    {
+      "offset": 2396,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_95c"
+    },
+    {
+      "offset": 2428,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_97c"
+    },
+    {
       "offset": 2444,
       "size": 4,
       "type": "Block",

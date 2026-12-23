@@ -8,7 +8,8 @@
 
 use crate::game::layouts::{DBaseActor};
 use crate::game::enemies::*;
-use crate::game::layouts::{DEn, DaEnIgaPuku};
+use crate::game::layouts::{DActor, DaEnIgaPuku};
+use crate::game::layouts::{DEn};
 use super::common_ag::*;
 use crate::platform::rel;
 
@@ -338,37 +339,38 @@ pub unsafe fn da_en_iga_puku_execute_state_jump(this: usize) {
 /// high - every size, vtable, offset and store value is literal.
 pub unsafe fn da_en_iga_puku_c_class_init() -> usize {
     let actor = call1(F_BASE_NW, 0x848) as usize;
+    let puku = DaEnIgaPuku::at(actor);
     if actor != 0 {
         call1(D_EN_CT, actor as u32);
-        platform::write_u32(actor + 0x60, rel(W108_VT_80B4DD10));
+        platform::write_u32(actor + DActor::OFFSET_VPTR, rel(W108_VT_80B4DD10));
 
-        call1(D_HEAP_ALLOCATOR_CT, (actor + 0x524) as u32);
-        platform::write_u32(actor + 0x540, 0);
-        call1(MDL_CT, (actor + 0x544) as u32);
-        call1(FANM_CT, (actor + 0x584) as u32);
-        platform::write_u32(actor + 0x584, rel(W77_VT_80B330E0));
-        platform::write_u8(actor + 0x5D4, 0);
-        platform::write_u8(actor + 0x5D5, 0);
-        platform::write_u8(actor + 0x5D6, 0);
-        platform::write_u32(actor + 0x5EC, 0);
+        call1(D_HEAP_ALLOCATOR_CT, puku.heap_addr());
+        puku.set_res_file(0);
+        call1(MDL_CT, puku.body_mdl_addr());
+        call1(FANM_CT, puku.body_anm_addr());
+        platform::write_u32(puku.body_anm_addr() as usize, rel(W77_VT_80B330E0));
+        puku.set_lift_mode(0);
+        puku.set_swim_mode(0);
+        puku.set_unk_5d6(0);
+        puku.set_swim_hold(0);
 
         call1(EFFECT_CT, (actor + 0x5F0) as u32);
-        platform::write_u32(actor + 0x5F0, W106_VT_80329958);
-        platform::write_u32(actor + 0x704, 0);
-        platform::write_u32(actor + 0x708, 0);
-        platform::write_u8(actor + 0x70C, 0);
-        platform::write_u8(actor + 0x70D, 0);
-        platform::write_u32(actor + 0x710, 0);
-        platform::write_u32(actor + 0x714, 0);
+        puku.set_water_fx_a(W106_VT_80329958);
+        puku.set_unk_704(0);
+        puku.set_unk_708(0);
+        puku.set_unk_70c(0);
+        puku.set_unk_70d(0);
+        puku.set_unk_710(0);
+        puku.set_unk_714(0);
 
         call1(EFFECT_CT, (actor + 0x718) as u32);
-        platform::write_u32(actor + 0x718, W106_VT_80329958);
-        platform::write_u32(actor + 0x82C, 0);
-        platform::write_u32(actor + 0x830, 0);
-        platform::write_u8(actor + 0x834, 0);
-        platform::write_u8(actor + 0x835, 0);
-        platform::write_u32(actor + 0x838, 0);
-        platform::write_u32(actor + 0x83C, 0);
+        puku.set_water_fx_b(W106_VT_80329958);
+        puku.set_unk_82c(0);
+        puku.set_unk_830(0);
+        puku.set_unk_834(0);
+        puku.set_unk_835(0);
+        puku.set_unk_838(0);
+        puku.set_unk_83c(0);
     }
     actor
 }

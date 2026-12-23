@@ -11,6 +11,12 @@
       "note": "dHeapAllocator_c::__ct (0x80069020) called on base+0x524 in fn_80a6ee90; size up to the next named field at 0x544"
     },
     {
+      "offset": 1344,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_540"
+    },
+    {
       "offset": 1348,
       "size": 64,
       "type": "mdl_c",
@@ -25,11 +31,41 @@
       "note": "m3d::fanm_c::__ct (0x80168D10) on +0x584 in fn_80a6ee90, then its vtable word is overwritten; getFrame (0x80168080), setRate (0x801680E0, fn_80a6f770), checkFrame (0x801690E0) and isStop (0x80169020) on it in fn_80a6fbc0; size up to the next unnamed word at 0x5BC"
     },
     {
+      "offset": 1468,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5bc"
+    },
+    {
+      "offset": 1472,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5c0"
+    },
+    {
+      "offset": 1476,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5c4"
+    },
+    {
+      "offset": 1480,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5c8"
+    },
+    {
       "offset": 1484,
       "size": 4,
       "type": "mAllocator_c:0x1C",
       "name": "allocator",
       "note": "mAllocator_c::__ct (0x8016A5E0) on +0x5CC in fn_80a6ee90"
+    },
+    {
+      "offset": 1512,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5e8"
     },
     {
       "offset": 1516,
@@ -74,6 +110,12 @@
       "note": "read in fn_80a6f3b0 and passed to fManager_c::searchBaseByID (0x80162D00); zeroed in fn_80a6ee90"
     },
     {
+      "offset": 1820,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_71c"
+    },
+    {
       "offset": 1824,
       "size": 4,
       "type": "u32",
@@ -86,6 +128,42 @@
       "type": "EGG_Effect_c",
       "name": "effect",
       "note": "EGG::Effect::__ct (0x802D7AA0) on +0x724 in fn_80a6ee90; size up to the first unnamed word at 0x838"
+    },
+    {
+      "offset": 2104,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_838"
+    },
+    {
+      "offset": 2108,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_83c"
+    },
+    {
+      "offset": 2112,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_840"
+    },
+    {
+      "offset": 2113,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_841"
+    },
+    {
+      "offset": 2116,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_844"
+    },
+    {
+      "offset": 2120,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_848"
     },
     {
       "offset": 2124,
