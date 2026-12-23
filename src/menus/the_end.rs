@@ -6,6 +6,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DTheEnd};
+use crate::game::layouts::LytPane;
 
 
 /// Constructs the screen whose interface context is `0x80827B10` in place.
@@ -39,26 +41,27 @@ use crate::game::bases::*;
 /// medium - the body is explicit; the class name is `// unknown:` and only the
 /// shared descriptor context is inferred.
 pub unsafe fn fn_80644ef0(actor: usize) -> usize {
+    let the_end = DTheEnd::at(actor);
     // observed: Ghidra drops the `this` argument of the base constructor.
     abi_call1!(0x8006_C420, actor);
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x807E_2E38));
-    abi_call1!(0x800C_8950, actor + 0x70);
-    platform::write_u32(actor + 0x208, crate::platform::rel(0x807E_2EB8));
-    platform::write_u32(actor + 0x20C, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + 0x210, crate::platform::rel(0x807E_2EE8));
-    platform::write_u32(actor + 0x214, crate::platform::rel(0x807E_2F00));
-    platform::write_u32(actor + 0x218, actor as u32);
-    platform::write_u32(actor + 0x21C, 0);
+    platform::write_u32(actor + DTheEnd::OFFSET_VPTR, crate::platform::rel(0x807E_2E38));
+    abi_call1!(0x800C_8950, actor + DTheEnd::OFFSET_LAYOUT);
+    platform::write_u32(the_end.state_mgr_addr() as usize, crate::platform::rel(0x807E_2EB8));
+    platform::write_u32(actor + DTheEnd::OFFSET_STATE_MGR + 0x4, crate::platform::rel(0x807D_1018));
+    platform::write_u32(actor + DTheEnd::OFFSET_STATE_MGR + 0x8, crate::platform::rel(0x807E_2EE8));
+    platform::write_u32(actor + DTheEnd::OFFSET_STATE_MGR + 0xC, crate::platform::rel(0x807E_2F00));
+    platform::write_u32(actor + DTheEnd::OFFSET_STATE_MGR + 0x10, actor as u32);
+    platform::write_u32(actor + DTheEnd::OFFSET_STATE_MGR + 0x14, 0);
     // unknown: 0x8015FC90 builds the NW4R interface wrapper.
     abi_call4!(
         0x8015_FC90,
-        actor + 0x220,
-        actor + 0x20C,
-        actor + 0x210,
+        actor + DTheEnd::OFFSET_STATE_MGR + 0x18,
+        actor + DTheEnd::OFFSET_STATE_MGR + 0x4,
+        actor + DTheEnd::OFFSET_STATE_MGR + 0x8,
         crate::platform::rel(0x8082_7B10u32)
     );
-    platform::write_u8(actor + 0x248, 0);
-    platform::write_u32(actor + 0x208, crate::platform::rel(0x807E_2E88));
+    the_end.set_unk_248(0);
+    platform::write_u32(the_end.state_mgr_addr() as usize, crate::platform::rel(0x807E_2E88));
     actor
 }
 
@@ -97,24 +100,25 @@ pub unsafe fn fn_80644ef0(actor: usize) -> usize {
 /// unprototyped layout calls are `// inferred:` from [`fn_80640890`], the other
 /// loader in this file with the same shape.
 pub unsafe fn fn_80645200(this: usize) -> bool {
+    let the_end = DTheEnd::at(this);
     // unknown: 0x800C8CB0 mounts an archive; the first argument is the layout
     // context, the second the archive name, the third a load-mode word.
-    let loaded = abi_call3!(0x800C_8CB0, this + 0x70, crate::platform::rel(0x807E_2E10u32), 0);
+    let loaded = abi_call3!(0x800C_8CB0, this + DTheEnd::OFFSET_LAYOUT, crate::platform::rel(0x807E_2E10u32), 0);
     if loaded != 0 {
         // observed: the layout vtable lives at `+0x78`, eight bytes past the
         // context, so the receiver stays `this + 0x70`.
-        let vtable = platform::read_u32(this + 0x78) as usize;
+        let vtable = the_end.layout().sub_vtable() as usize;
         let load_layout = platform::read_u32(vtable + 0x14) as usize;
-        abi_call3!(load_layout, this + 0x70, crate::platform::rel(0x807E_2E28u32), 0);
-        abi_call3!(0x800C_8FB0, this + 0x70, crate::platform::rel(0x807E_2DE0u32), 2);
-        abi_call4!(0x800C_90F0, this + 0x70, crate::platform::rel(0x807E_2DF8u32), crate::platform::rel(0x807C_8418u32), 2);
-        platform::write_u32(this + 0x244, abi_call1!(0x8000_7220, this + 0x70));
+        abi_call3!(load_layout, this + DTheEnd::OFFSET_LAYOUT, crate::platform::rel(0x807E_2E28u32), 0);
+        abi_call3!(0x800C_8FB0, this + DTheEnd::OFFSET_LAYOUT, crate::platform::rel(0x807E_2DE0u32), 2);
+        abi_call4!(0x800C_90F0, this + DTheEnd::OFFSET_LAYOUT, crate::platform::rel(0x807E_2DF8u32), crate::platform::rel(0x807C_8418u32), 2);
+        the_end.set_unk_244(abi_call1!(0x8000_7220, this + DTheEnd::OFFSET_LAYOUT));
         // unknown: 0x800CDC60 returns the text-encoding object; this call is
         // the only one in the file that discards it.
         call0_ret(0x800C_DC60);
         abi_call5!(
             0x800C_8F20,
-            this + 0x70,
+            this + DTheEnd::OFFSET_LAYOUT,
             crate::platform::rel(0x807E_2E0Cu32),
             crate::platform::rel(0x807C_8420u32),
             0x12F,
@@ -149,12 +153,13 @@ pub unsafe fn fn_80645200(this: usize) -> bool {
 /// # Confidence
 /// high - the pane-bit merge and both byte stores are literal.
 pub unsafe fn fn_806453e0(this: usize) {
+    let the_end = DTheEnd::at(this);
     // unknown: 0x800C9500 resets the NW4R layout animation state.
-    abi_call1!(0x800C_9500, this + 0x70);
-    let root = platform::read_u32(this + 0x244) as usize;
-    platform::write_u8(root + 0xBB, platform::read_u8(root + 0xBB) & 0xFE);
-    platform::write_u8(this + 0x24B, 0);
-    platform::write_u8(this + 0x249, 0);
+    abi_call1!(0x800C_9500, this + DTheEnd::OFFSET_LAYOUT);
+    let root = the_end.unk_244() as usize;
+    LytPane::at(root as usize).set_flags_bb(LytPane::at(root as usize).flags_bb() & 0xFE);
+    the_end.set_unk_24b(0);
+    the_end.set_unk_249(0);
 }
 
 /// Shows the ending screen and starts its draw animation.
@@ -181,10 +186,11 @@ pub unsafe fn fn_806453e0(this: usize) {
 /// # Confidence
 /// high - the animation index, the bit set and the store are literal.
 pub unsafe fn fn_80645480(this: usize) {
-    abi_call3!(0x800C_92F0, this + 0x70, 0, 0);
-    let root = platform::read_u32(this + 0x244) as usize;
-    platform::write_u8(root + 0xBB, platform::read_u8(root + 0xBB) & 0xFE | 1);
-    platform::write_u8(this + 0x24B, 1);
+    let the_end = DTheEnd::at(this);
+    abi_call3!(0x800C_92F0, this + DTheEnd::OFFSET_LAYOUT, 0, 0);
+    let root = the_end.unk_244() as usize;
+    LytPane::at(root as usize).set_flags_bb(LytPane::at(root as usize).flags_bb() & 0xFE | 1);
+    the_end.set_unk_24b(1);
 }
 
 /// Raises the "draw finished" transition once the animation has stopped.
@@ -211,8 +217,8 @@ pub unsafe fn fn_80645480(this: usize) {
 pub unsafe fn fn_806454e0(this: usize) {
     // unknown: 0x800C9610 queries an NW4R layout animation; 0xFFFFFFFF means
     // "any animation" and a zero result means it has finished.
-    if abi_call2!(0x800C_9610, this + 0x70, 0xFFFF_FFFF) == 0 {
-        vmethod1(this + 0x208, 0x18, crate::platform::rel(0x8082_7B90));
+    if abi_call2!(0x800C_9610, this + DTheEnd::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
+        vmethod1(this + DTheEnd::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_7B90));
     }
 }
 
@@ -238,8 +244,9 @@ pub unsafe fn fn_806454e0(this: usize) {
 /// # Confidence
 /// high - the animation index and the store are literal.
 pub unsafe fn fn_806455a0(this: usize) {
-    abi_call3!(0x800C_92F0, this + 0x70, 1, 0);
-    platform::write_u8(this + 0x24B, 1);
+    let the_end = DTheEnd::at(this);
+    abi_call3!(0x800C_92F0, this + DTheEnd::OFFSET_LAYOUT, 1, 0);
+    the_end.set_unk_24b(1);
 }
 
 /// Raises the "exit animation finished" transition.
@@ -264,8 +271,8 @@ pub unsafe fn fn_806455a0(this: usize) {
 /// # Confidence
 /// high - the gate, the slot and the descriptor pointer are literal.
 pub unsafe fn fn_806455e0(this: usize) {
-    if abi_call2!(0x800C_9610, this + 0x70, 0xFFFF_FFFF) == 0 {
-        vmethod1(this + 0x208, 0x18, crate::platform::rel(0x8082_7B10));
+    if abi_call2!(0x800C_9610, this + DTheEnd::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
+        vmethod1(this + DTheEnd::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_7B10));
     }
 }
 
