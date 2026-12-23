@@ -10,6 +10,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DemoInputRecordsData, PadRecordsData};
 use crate::game::layouts::{DGameKeyCore, Vec2, Vec3};
 use crate::game::stage::*;
 // Names for the tables `read` uses (the values live in `game/stage.rs`).
@@ -288,7 +289,7 @@ pub unsafe fn game_key_core_trigger_any_menu(this: usize, mask: u32) -> u32 {
     let saved_mode = core.remote_mode();
     let channel = core.channel() as usize;
     set_remote_mode_from_pad(core, channel);
-    let record = read_u32(PAD_RECORDS + channel * 4) as usize;
+    let record = PadRecordsData::at(PAD_RECORDS).unk_0(channel as usize) as usize;
     let pressed = game_key_core_set_config_key(this, read_u32(record + PAD_TRIGGER_BUTTONS)) & mask;
     core.set_remote_mode(saved_mode);
     u32::from(pressed != 0)
@@ -336,10 +337,10 @@ pub unsafe fn game_key_core_read(this: usize) {
     core.set_prev_accel_length(core.accel_length());
 
     let channel = core.channel() as usize;
-    let demo = read_u32(DEMO_INPUT_RECORDS + channel * 4) as usize;
+    let demo = DemoInputRecordsData::at(DEMO_INPUT_RECORDS).unk_0(channel as usize) as usize;
     if demo == 0 {
         set_remote_mode_from_pad(core, channel);
-        let record = read_u32(PAD_RECORDS + channel * 4) as usize;
+        let record = PadRecordsData::at(PAD_RECORDS).unk_0(channel as usize) as usize;
         core.set_raw_down(read_u32(record + PAD_DOWN_BUTTONS) & 0x7fff_ffff);
         copy_vec3_at(core.accel(), record + PAD_ACCEL);
         copy_vec2_at(core.accel_vertical(), record + PAD_ACCEL_VERTICAL);
@@ -358,7 +359,7 @@ pub unsafe fn game_key_core_read(this: usize) {
         copy_vec2_at(core.unk_6c(), demo + DEMO_UNK_6C);
     }
 
-    let record = read_u32(PAD_RECORDS + channel * 4) as usize;
+    let record = PadRecordsData::at(PAD_RECORDS).unk_0(channel as usize) as usize;
     copy_vec2_at(core.unk_74(), record + PAD_UNK_4C);
 
     let previous = game_key_core_set_config_key(this, core.prev_raw_down());

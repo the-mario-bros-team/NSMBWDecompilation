@@ -389,6 +389,7 @@
 //! Details of the original lane and its open questions:
 //! `docs/COVERAGE_r80014_80040.md`.
 
+use crate::game::layouts::{LytBlockArray, LytCurrentArray, LytNewerArray, LytNodeArray, LytOlderArray, LytTailArray, WndCommandTableData};
 use crate::game::layouts::{LytBaseArray, LytConfigArray, LytDestinationArray, LytDstArray, LytFifthArray, LytFirstArray, LytFourthArray, LytGlyphsArray, LytMaterialArray, LytMaterialArrayU32, LytObjectArray, LytObjectArrayU16, LytOutArray, LytRecordArray, LytRecordArrayF32, LytRecordArrayU16, LytSecondArray, LytSourceArray, LytSourceArrayU8, LytSrcArray, LytTableArray, LytThirdArray, U16802f5e50Data, W285TevAlphaData, W285TevColourData, WndForwardTableData, WndRateTableData, WndSlotTableData, WndStaticTableData};
 use crate::platform::{
     self, call3, read_i32, read_u8, read_u16, read_u32, write_u16, write_u32, write_u8,
@@ -1510,7 +1511,7 @@ pub unsafe fn ut_list_append(list: *mut u8, node: *mut u8) {
     let tail = list_view.unk_4() as usize;
     node_view.set_unk_0(tail as u32); // older link = old tail
     node_view.set_unk_4(0); // newest end
-    write_u32(tail + link_offset + 4, node_addr as u32); // old tail's newer link
+    LytTailArray::at(tail).set_unk_4(link_offset as usize, node_addr as u32); // old tail's newer link
     list_view.set_unk_4(node_addr as u32);
     list_view.set_unk_8(list_view.unk_8().wrapping_add(1));
 }
@@ -1559,13 +1560,13 @@ pub unsafe fn ut_list_remove(list: *mut u8, node: *mut u8) {
     if older == 0 {
         list_view_2.set_unk_0(newer as u32);
     } else {
-        write_u32(older + link_offset + 4, newer as u32);
+        LytOlderArray::at(older).set_unk_4(link_offset as usize, newer as u32);
     }
 
     if newer == 0 {
         list_view.set_unk_4(older as u32);
     } else {
-        write_u32(newer + link_offset, older as u32);
+        LytNewerArray::at(newer).set_unk_0(link_offset as usize, older as u32);
     }
 
     node_view.set_unk_0(0);
@@ -1609,7 +1610,7 @@ pub unsafe fn ut_list_get_next(list: *const u8, node: *const u8) -> *mut u8 {
     if node.is_null() {
         list_view_2.unk_0() as *mut u8
     } else {
-        read_u32(node as usize + offset + 4) as *mut u8
+        LytNodeArray::at(node as usize).unk_4(offset as usize) as *mut u8
     }
 }
 
@@ -1653,7 +1654,7 @@ pub unsafe fn ut_list_get_nth(list: *const u8, index: i32) -> *mut u8 {
         if current == 0 {
             current = list_view_2.unk_0() as usize;
         } else {
-            current = read_u32(current + offset + 4) as usize;
+            current = LytCurrentArray::at(current).unk_4(offset as usize) as usize;
         }
 
         if current == 0 {
@@ -5830,7 +5831,7 @@ pub unsafe fn picture_ct(picture: usize, resource: usize, block: usize) -> usize
     if object != 0 {
         let table = build.unk_8() as usize;
         let index = picture_data.unk_5c() as usize;
-        let offset = read_u32(table + index * 4 + 0x0C) as usize;
+        let offset = LytTableArray::at(table).unk_c(index as usize) as usize;
         let created = platform::call3(
             FN_80180780,
             p32(object),
@@ -5999,7 +6000,7 @@ pub unsafe fn text_box_ct(text_box: usize, resource: usize, block: usize) -> usi
     if object != 0 {
         let table = build.unk_8() as usize;
         let index = text_box_data.unk_50() as usize;
-        let offset = read_u32(table + index * 4 + 0x0C) as usize;
+        let offset = LytTableArray::at(table).unk_c(index as usize) as usize;
         let created = platform::call3(
             FN_80180780,
             p32(object),
@@ -6090,7 +6091,7 @@ pub unsafe fn window_ct(window: usize, resource: usize, block: usize) -> usize {
     let object = platform::call2(FN_801D5540_ALLOC, read_u32(HEAP_80378008), 0x5C) as usize;
     if object != 0 {
         let index = content.unk_10() as usize;
-        let offset = read_u32(base + index * 4) as usize;
+        let offset = LytBaseArray::at(base).unk_0(index as usize) as usize;
         let created = platform::call3(
             FN_80180780,
             p32(object),
@@ -12367,7 +12368,7 @@ pub unsafe fn hbmsyn_setup_pan(object: usize) {
     let message_object = LytMessageObject::at(object);
     let block = message_object.unk_8() as usize;
     let column = message_object.unk_c() as usize;
-    message_object.set_unk_f(read_u8(block + column + 0xEC));
+    message_object.set_unk_f(LytBlockArray::at(block).unk_ec(column as usize));
 }
 
 /// Returns the fixed-point sum at `+0x2C`/`+0x34` shifted down by 16.
@@ -12465,7 +12466,7 @@ pub unsafe fn hbmsyn_update_mix(object: usize) {
         data_view.unk_68().wrapping_add((LytRow4::at(block + column * 4).unk_6c() as i32)) >> 0x10;
     hbmmix_set_fader(record, depth as u32);
 
-    platform::in_frame(0x8019_1C60, || hbmmix_set_pan_80191c60(record, read_u8(block + column + 0xEC) as i32));
+    platform::in_frame(0x8019_1C60, || hbmmix_set_pan_80191c60(record, LytCommandData::at(block).unk_ec(column as usize) as i32));
 }
 
 /// Converts a fixed-point frame count through the percent/minute/second tables.
@@ -13311,7 +13312,7 @@ pub unsafe fn hbmseq_run_event(message: usize, command: usize) {
         }
     } else {
         let mut bytes = crate::platform::GuestLocal::new( [pending, 0, 0]);
-        match read_u8(WND_COMMAND_TABLE + pending as usize) {
+        match WndCommandTableData::at(WND_COMMAND_TABLE).unk_0(pending as usize) {
             1 => {
                 bytes[1] = UirLytCursor::at(cursor as usize).unk_0();
                 cursor = cursor.wrapping_add(1);
@@ -15802,10 +15803,10 @@ unsafe fn window_rows_a(record: usize, vector: [f32; 4], b: [f32; 2]) -> [f32; 8
     let frame_rows = LytFrameRows::at(record);
     let b8 = frame_rows.unk_8() as usize;
     let b9 = frame_rows.unk_9() as usize;
-    let o8 = read_u8(record + b8) as u32;
-    let o9 = read_u8(record + b9) as u32;
-    let da = read_u8(record + b8 + 2) as i32 - o8 as i32;
-    let db = read_u8(record + b9 + 4) as i32 - o9 as i32;
+    let o8 = LytFrameRows::at(record).unk_0(b8 as usize) as u32;
+    let o9 = LytFrameRows::at(record).unk_0(b9 as usize) as u32;
+    let da = LytFrameRows::at(record).unk_2(b8 as usize) as i32 - o8 as i32;
+    let db = LytFrameRows::at(record).unk_4(b9 as usize) as i32 - o9 as i32;
     let f8 = o8 as f32;
     let f9 = o9 as f32;
 
@@ -15837,10 +15838,10 @@ unsafe fn window_rows_b(record: usize, vector: [f32; 4], b: [f32; 2]) -> [f32; 8
     let frame_rows = LytFrameRows::at(record);
     let b8 = frame_rows.unk_8() as usize;
     let b9 = frame_rows.unk_9() as usize;
-    let p8 = read_u8(record + b8 + 2) as u32;
-    let p9 = read_u8(record + b9 + 2) as u32;
-    let da = read_u8(record + b8) as i32 - p8 as i32;
-    let db = read_u8(record + b9 + 6) as i32 - p9 as i32;
+    let p8 = LytFrameRows::at(record).unk_2(b8 as usize) as u32;
+    let p9 = LytFrameRows::at(record).unk_2(b9 as usize) as u32;
+    let da = LytFrameRows::at(record).unk_0(b8 as usize) as i32 - p8 as i32;
+    let db = LytFrameRows::at(record).unk_6(b9 as usize) as i32 - p9 as i32;
     let f8 = p8 as f32;
     let f9 = p9 as f32;
 
@@ -15872,10 +15873,10 @@ unsafe fn window_rows_c(record: usize, vector: [f32; 4], b: [f32; 2]) -> [f32; 8
     let frame_rows = LytFrameRows::at(record);
     let b8 = frame_rows.unk_8() as usize;
     let b9 = frame_rows.unk_9() as usize;
-    let o8 = read_u8(record + b8 + 6) as u32;
-    let o9 = read_u8(record + b9 + 6) as u32;
-    let da = read_u8(record + b8 + 4) as i32 - o8 as i32;
-    let db = read_u8(record + b9 + 2) as i32 - o9 as i32;
+    let o8 = LytFrameRows::at(record).unk_6(b8 as usize) as u32;
+    let o9 = LytFrameRows::at(record).unk_6(b9 as usize) as u32;
+    let da = LytFrameRows::at(record).unk_4(b8 as usize) as i32 - o8 as i32;
+    let db = LytFrameRows::at(record).unk_2(b9 as usize) as i32 - o9 as i32;
     let f8 = o8 as f32;
     let f9 = o9 as f32;
 
@@ -15907,10 +15908,10 @@ unsafe fn window_rows_d(record: usize, vector: [f32; 4], b: [f32; 2]) -> [f32; 8
     let frame_rows = LytFrameRows::at(record);
     let b8 = frame_rows.unk_8() as usize;
     let b9 = frame_rows.unk_9() as usize;
-    let o8 = read_u8(record + b8 + 4) as u32;
-    let o9 = read_u8(record + b9 + 4) as u32;
-    let da = read_u8(record + b8 + 6) as i32 - o8 as i32;
-    let db = read_u8(record + b9) as i32 - o9 as i32;
+    let o8 = LytFrameRows::at(record).unk_4(b8 as usize) as u32;
+    let o9 = LytFrameRows::at(record).unk_4(b9 as usize) as u32;
+    let da = LytFrameRows::at(record).unk_6(b8 as usize) as i32 - o8 as i32;
+    let db = LytFrameRows::at(record).unk_0(b9 as usize) as i32 - o9 as i32;
     let f8 = o8 as f32;
     let f9 = o9 as f32;
 

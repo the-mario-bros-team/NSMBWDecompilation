@@ -441,6 +441,7 @@
 //! allocator/free wrappers `0x801D5550` / `0x801D5540` is the word loaded from
 //! `0x80378008` (`lwz r3,0x80378008`), not the address that Ghidra printed.
 
+use crate::game::layouts::{Dat80377e00DataU8};
 use crate::game::layouts::{Dat80377e00Data, Dat80377fe8Data, MenuBaseArray, MenuBaseArrayI32, MenuBaseArrayU16, MenuBaseArrayU8, MenuColourArray, MenuColoursArray, MenuListArray, MenuManagerArray, MenuNameTableArray, MenuPaneTableArray, MenuSourceArray, MenuTableArray, MenuTextArray, MenuTextArrayU16, MenuThisArray, SBOptnBtn00Data, SBtryPwrData, STMsg00Data, TableBBtnl00Data, TableHomeButtonMidiData, TableP1DefBrlytData, TablePlayerWidgetData};
 use crate::boot::entry::SDA2_BASE;
 use crate::platform;
@@ -3503,7 +3504,7 @@ pub unsafe fn controller_get_battery_flag(this: usize) -> u8 {
     if index > 3 {
         return 0;
     }
-    platform::read_u8(DAT_80377E00 + index as usize)
+    Dat80377e00DataU8::at(DAT_80377E00).unk_0(index as usize)
 }
 
 /// Clears one of the four per-player home-menu bytes.
@@ -3532,7 +3533,7 @@ pub unsafe fn controller_clr_battery_flag(this: usize) {
     if index > 3 {
         return;
     }
-    platform::write_u8(DAT_80377E00 + index as usize, 0);
+    Dat80377e00DataU8::at(DAT_80377E00).set_unk_0(index as usize, 0);
 }
 
 /// Resets four 0x68-byte home-menu records.

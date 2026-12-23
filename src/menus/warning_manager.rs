@@ -1271,7 +1271,7 @@ pub unsafe fn warning_manager_connect_cut_check(object: usize) {
     manager_view.set_unk_b78((if next > 3 { 0 } else { next }) as u32);
     if previous < 4 {
         let table = platform::read_u32(W103_SDA_5658) as usize;
-        let owner = platform::read_u32(table + previous as usize * 4 + 4) as usize;
+        let owner = WarningManagerTableArray::at(table).unk_4(previous as usize) as usize;
         let owner_fields = UirWarningManagerOwner2::at(owner);
         // observed: `lwzu r12,0x5C(r3)` leaves `owner+0x5C` as the call's `r3`.
         let vtable = owner_fields.unk_5c() as usize;

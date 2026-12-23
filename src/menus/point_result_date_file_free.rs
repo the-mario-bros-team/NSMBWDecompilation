@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{PointResultDateFileFreeTableArray};
 use crate::game::layouts::{PointResultDateFileFreeBaseArray, PointResultDateFileFreeRelArray};
 use crate::game::layouts::{UiStateMgr};
 use crate::game::bases::*;
@@ -478,7 +479,7 @@ pub unsafe fn apply_point_result_player_bits_8063a8c0(this: usize, index: u32) {
 
     for member in 0..3usize {
         let table = [crate::platform::rel(0x807C_7FC0usize), crate::platform::rel(0x807C_7FD0), crate::platform::rel(0x807C_7FE0)][member];
-        let slot = platform::read_u32(table + id * 4) as usize;
+        let slot = PointResultDateFileFreeTableArray::at(table).unk_0(id as usize) as usize;
         let object = PointResultDateFileFreeRow4::at(this + slot * 4).unk_29c() as usize;
         let bit = (flags >> member) & 1;
         LytPane::at(object as usize).set_flags_bb((LytPane::at(object as usize).flags_bb() & 0xFE) | bit);

@@ -8,6 +8,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{GPlayerSlotOfIdData};
 use crate::game::layouts::{GCoinData, GCreateItemData, GPlayerModeData, GRestData};
 use crate::game::layouts::{DMj2dGame, DSaveMng};
 use crate::game::scene::*;
@@ -67,7 +68,7 @@ pub unsafe fn save_manager_init(manager: usize, file_no: i32) {
     let mut slot: u32 = 0;
     while slot < PLAYERS {
         let id = platform::call2(GET_PLR_ID, save, slot);
-        platform::write_u32(G_PLAYER_SLOT_OF_ID + id as usize * 4, slot);
+        GPlayerSlotOfIdData::at(G_PLAYER_SLOT_OF_ID).set_unk_0(id as usize, slot);
 
         let mode = platform::call2(GET_PLR_MODE, save, slot);
         GPlayerModeData::at(G_PLAYER_MODE).set_unk_0(slot as usize, mode & 0xFF);

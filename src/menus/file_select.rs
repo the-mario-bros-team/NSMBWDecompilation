@@ -2699,7 +2699,7 @@ pub unsafe fn file_select_execute_state_delete_other_disp_on(screen: usize) {
 pub unsafe fn start_file_select_anim_slot_2b4_80615cc0(this: usize) -> u32 {
     let file_select = DFileSelect::at(this);
     let index = file_select.unk_2b4() as usize;
-    let entry = platform::read_u32(crate::platform::rel(0x807C_6C0C) + index * 4);
+    let entry = FileSelectRelArray::at(crate::platform::rel(0x807C_6C0C)).unk_0(index as usize);
     file_select.set_unk_2a0(entry);
     abi_call3!(0x800C_92F0, this + DFileSelect::OFFSET_LAYOUT, entry, 0)
 }
@@ -2729,7 +2729,7 @@ pub unsafe fn start_file_select_anim_slot_2b4_80615cc0(this: usize) -> u32 {
 pub unsafe fn start_file_select_anim_slot_2b8_80615cf0(this: usize) -> u32 {
     let file_select = DFileSelect::at(this);
     let index = file_select.unk_2b8() as usize;
-    let entry = platform::read_u32(crate::platform::rel(0x807C_6C18) + index * 4);
+    let entry = FileSelectRelArray::at(crate::platform::rel(0x807C_6C18)).unk_0(index as usize);
     file_select.set_unk_2a0(entry);
     abi_call3!(0x800C_92F0, this + DFileSelect::OFFSET_LAYOUT, entry, 0)
 }

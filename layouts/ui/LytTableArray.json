@@ -11,6 +11,14 @@
       "name": "unk_0",
       "evidence": "accessed at this offset per element, 0x4 apart",
       "stride": 4
+    },
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_c",
+      "evidence": "accessed at this offset per element, 0x4 apart",
+      "stride": 4
     }
   ]
 }

@@ -454,6 +454,7 @@
 //! - **SDA / `r13` / `r2`** - PowerPC small-data areas; see [`crate::ui::lyt`].
 //! - **DOL** - the Wii executable container (`sys/main.dol`).
 
+use crate::game::layouts::{B262TableI86ee0Data, B262TableS167ce0Data, D261Table80353220Data, D261Table8042c1b0Data, Dat8042c1a0A262Data, Dat8042c1a4A262Data, TableF3279d0EData, TableF328042C1b0A268Data, TableFacing7a90EData, TableS168042B4c4A268Data, TableS16Sda27990A262Data, TableS16Sda279c4A263Data, TableS16TurnBF269Data, TableS16TurnF269Data, TableS88042c1a0A263Data, TableSda27ad8A263Data, TableSda2LaneOffsetE264Data, W203TableStateAltData, W203TableStateData};
 use crate::game::layouts::{C261Desc802ee3f0Data, C261Desc802ee430Data, D261Desc802ee558Data, D262Table80353200Data, Dat802ee710A262Data, Dat80304da8E262Data, Dat803539a0CData, Dat803539bcCData, HudSourceArray, HudThisArray, SdaErrorStateGuardData, StateBatteryDispErrorData, StateBatteryDispWaitData, StateBatteryExitAData, StateBatteryLowBatteryData, StateBatteryOpenAData, TableAngleLimitsData, TableAngleLimitsE262Data, TableS168042c1a4D264Data};
 use crate::game::layouts::{D262TableSide7c88Data, Dat8042c1b0A262Data, TableHitColoursData, TableSbyte8042c1a0EData, TableStepPairs802ee790A267Data, W292Table802fe2f0Data};
 pub(crate) use crate::game::bases::interface_call;
@@ -4052,10 +4053,10 @@ pub unsafe fn hash_b29_e855_b_0_cd80100(this: usize, info: usize, count: i32, ar
     let mut high = 0u32;
     let index = info_view.unk_10() as usize;
     let state = if info_view.unk_14() == 0 {
-        platform::read_u32(W203_TABLE_STATE + index * 4)
+        W203TableStateData::at(W203_TABLE_STATE).unk_0(index as usize)
     } else {
         high = 0x1000;
-        platform::read_u32(W203_TABLE_STATE_ALT + index * 4)
+        W203TableStateAltData::at(W203_TABLE_STATE_ALT).unk_0(index as usize)
     };
 
     if state == 0xF || state == 6 {
@@ -8498,7 +8499,7 @@ pub unsafe fn hash_62_a3_f107_942_ac5_c2(this: usize, other: usize) -> u32 {
     // `other.x < this.x` to table index 0 (+1.0) and everything else to 1
     // (-1.0), so the flag is the negation of the comparison.
     let right = (sides_view.unk_ac() >= body.pos().x()) as usize;
-    let facing = read_f32(TABLE_FACING_7A90_E + right * 4);
+    let facing = TableFacing7a90EData::at(TABLE_FACING_7A90_E).unk_0(right as usize);
     if body.speed().x() * facing < read_f32(F32_SDA2_7AD0_E) {
         0
     } else {
@@ -10850,12 +10851,12 @@ pub unsafe fn update_freeze_state_frame_80029a20(this: usize) {
     let class = act.facing();
     if (next as i32) >= 4 {
         let index = freeze_actor.unk_754() as usize;
-        let step = (platform::read_u8(B262_TABLE_I8_6EE0 + index) as i8 as i32) * 2340;
+        let step = (B262TableI86ee0Data::at(B262_TABLE_I8_6EE0).unk_0(index as usize) as i8 as i32) * 2340;
         let angle = body.angle().y() as i32;
         body.angle().set_y(angle.wrapping_add(step) as i16);
     } else {
         let target =
-            platform::read_u16(B262_TABLE_S16_7CE0 + class as usize * 2) as i16 as i32;
+            B262TableS167ce0Data::at(B262_TABLE_S16_7CE0).unk_0(class as usize) as i16 as i32;
         crate::game::task::step_short_clamped_wrap(
             (this + 0x102) as *mut i16,
             target,
@@ -11001,7 +11002,7 @@ pub unsafe fn update_pakkun_fire_attack_state_80029c20(this: usize) {
             let class = platform::call1(vtable_method(this, 0x60, 0x2EC), p32(this));
             act.set_facing(class as u8);
             let target =
-                platform::read_u16(B262_TABLE_S16_7CE0 + class as usize * 2) as i16 as i32;
+                B262TableS167ce0Data::at(B262_TABLE_S16_7CE0).unk_0(class as usize) as i16 as i32;
             crate::game::task::step_short_clamped_wrap(
                 (this + 0x102) as *mut i16,
                 target,
@@ -11021,7 +11022,7 @@ pub unsafe fn update_pakkun_fire_attack_state_80029c20(this: usize) {
             let class = platform::call1(vtable_method(this, 0x60, 0x2EC), p32(this));
             act.set_facing(class as u8);
             let target =
-                platform::read_u16(B262_TABLE_S16_7CE0 + class as usize * 2) as i16 as i32;
+                B262TableS167ce0Data::at(B262_TABLE_S16_7CE0).unk_0(class as usize) as i16 as i32;
             crate::game::task::step_short_clamped_wrap(
                 (this + 0x102) as *mut i16,
                 target,
@@ -11047,7 +11048,7 @@ pub unsafe fn update_pakkun_fire_attack_state_80029c20(this: usize) {
             let class = platform::call1(vtable_method(this, 0x60, 0x2EC), p32(this));
             act.set_facing(class as u8);
             let target =
-                platform::read_u16(B262_TABLE_S16_7CE0 + class as usize * 2) as i16 as i32;
+                B262TableS167ce0Data::at(B262_TABLE_S16_7CE0).unk_0(class as usize) as i16 as i32;
             let stepped = crate::game::task::step_short_clamped_wrap(
                 (this + 0x102) as *mut i16,
                 target,
@@ -11183,7 +11184,7 @@ pub unsafe fn update_disappear_state_frame_8002a030(this: usize) {
     crate::game::task::step_short_clamped_wrap((this + 0x6C0) as *mut i16, 0, 0x200);
 
     let class = actor.facing();
-    let step = (platform::read_u8(B262_TABLE_I8_6EE0 + class as usize) as i8 as i32) * 2340;
+    let step = (B262TableI86ee0Data::at(B262_TABLE_I8_6EE0).unk_0(class as usize) as i8 as i32) * 2340;
     let angle = body.angle().y() as i32;
     body.angle().set_y(angle.wrapping_add(step) as i16);
 
@@ -11884,7 +11885,7 @@ pub unsafe fn set_shell_popout_motion_8003e940(this: usize) {
     );
 
     let side = act.facing() as usize;
-    let gain = read_f32(F32_SDA2_699C_A261) * read_f32(TABLE_HIT_COLOURS + side * 4);
+    let gain = read_f32(F32_SDA2_699C_A261) * TableHitColoursData::at(TABLE_HIT_COLOURS).unk_0(side as usize);
     shell_actor.set_unk_7c4(1);
     body.speed().set_x(gain);
     body.speed().set_y(read_f32(F32_SDA2_6994_A261));
@@ -13270,9 +13271,9 @@ pub unsafe fn set_pakkun_death_info_8002e020(this: usize, mode: u32) {
     let entry = burst_actor.unk_6a8() as usize;
     let mut point = crate::platform::GuestLocal::new([
         burst_actor.unk_6c8()
-            + platform::read_f32(D261_TABLE_80353220 + entry * 8),
+            + D261Table80353220Data::at(D261_TABLE_80353220).unk_0(entry as usize),
         burst_actor.unk_6cc()
-            + platform::read_f32(D261_TABLE_80353220 + entry * 8 + 4),
+            + D261Table80353220Data::at(D261_TABLE_80353220).unk_4(entry as usize),
         read_f32(D261_F32_5500_7C50),
     ]);
 
@@ -13378,7 +13379,7 @@ pub unsafe fn stamp_burst_death_params_8002df30(this: usize) {
     platform::call1(D261_FN_800A8170, p32(this));
 
     let side = en.unk_459();
-    let first = read_f32(D261_TABLE_8042C1B0 + side as usize * 4);
+    let first = D261Table8042c1b0Data::at(D261_TABLE_8042C1B0).unk_0(side as usize);
 
     pakkun_actor.set_unk_6ac(1);
     en.set_death_pending(1);
@@ -17083,7 +17084,7 @@ pub unsafe fn dispatch_shell_contact_event_800389e0(this: usize, other: usize, c
             body.set_accel(read_f32(F32_SDA2_8560_A262));
 
             let side = act.facing();
-            let offset = platform::read_u8(DAT_8042C1A0_A262 + side as usize) as i8 as i32;
+            let offset = Dat8042c1a0A262Data::at(DAT_8042C1A0_A262).unk_0(side as usize) as i8 as i32;
             body.speed().set_x(read_f32(F32_SDA2_853C_A262) * offset as f32);
         }
         1 => {
@@ -17604,7 +17605,7 @@ pub unsafe fn step_die_fall_walk_angles_8003ec90(this: usize) {
     let mut x_step = platform::read_u16(S16_SDA2_925C_A262) as i16 as i32;
     let row = en.unk_459() as usize;
     let mut y_step =
-        platform::read_u16(TABLE_S16_SDA2_7990_A262 + row * 2) as i16 as i32;
+        TableS16Sda27990A262Data::at(TABLE_S16_SDA2_7990_A262).unk_0(row as usize) as i16 as i32;
 
     if en.in_water() {
         x_step = (x_step as f32 * read_f32(F32_SDA2_9144_A262)) as i32;
@@ -17771,7 +17772,7 @@ pub unsafe fn update_shell_side_flags_8003b200(this: usize) {
     if (actor.unk_12c() & 1) != 0 {
         let side = actor.unk_130();
         actor.set_facing(side);
-        let angle = platform::read_u16(DAT_8042C1A4_A262 + side as usize * 2) as i16;
+        let angle = Dat8042c1a4A262Data::at(DAT_8042C1A4_A262).unk_0(side as usize) as i16;
         body.angle().set_y((angle) as i16);
 
         if platform::call1(FN_800963B0_A262, p32(this)) != 0 {
@@ -17782,7 +17783,7 @@ pub unsafe fn update_shell_side_flags_8003b200(this: usize) {
         let side = actor.facing();
         let mask = actor.bc().unk_88();
         if ((21u32 << (side & 31)) & mask) == 0 {
-            let offset = platform::read_u8(DAT_8042C1A0_A262 + side as usize) as i8 as i32;
+            let offset = Dat8042c1a0A262Data::at(DAT_8042C1A0_A262).unk_0(side as usize) as i8 as i32;
             let x = body.pos().x();
             body.pos().set_x(x + read_f32(F32_SDA2_854C_A262) * offset as f32);
         }
@@ -19571,7 +19572,7 @@ pub unsafe fn step_angle_limit_side_reset_800345e0(this: usize) {
     let side = act.facing() as usize;
     let _ = crate::game::task::step_short_clamped_wrap(
         (this + 0x102) as *mut i16,
-        platform::read_u16(TABLE_ANGLE_LIMITS + side * 2) as i16 as i32,
+        TableAngleLimitsData::at(TABLE_ANGLE_LIMITS).unk_0(side as usize) as i16 as i32,
         0x200,
     );
 
@@ -19672,7 +19673,7 @@ pub unsafe fn step_angle_finish_flags_80034750(this: usize) {
     let side = act.facing() as usize;
     let arrived = crate::game::task::step_short_clamped_wrap(
         (this + 0x102) as *mut i16,
-        platform::read_u16(TABLE_ANGLE_LIMITS + side * 2) as i16 as i32,
+        TableAngleLimitsData::at(TABLE_ANGLE_LIMITS).unk_0(side as usize) as i16 as i32,
         0x200,
     );
 
@@ -20417,7 +20418,7 @@ pub unsafe fn enter_shell_carry_state_8003b3e0(this: usize) {
                 read_f32(F32_802EE704_A263)
             };
             let side = py_mng.unk_348();
-            let lane = platform::read_u8(TABLE_S8_8042C1A0_A263 + side as usize) as i8;
+            let lane = TableS88042c1a0A263Data::at(TABLE_S8_8042C1A0_A263).unk_0(side as usize) as i8;
             py_mng.set_unk_e8(lane as f32 * scale);
 
             let state_slot = this + 0x504 + (digit as i8 as i32 as u32) as usize * 2;
@@ -20710,7 +20711,7 @@ pub(crate) unsafe fn install_shell_reset_pose(this: usize) {
     state_slot_fields.set_unk_0(16);
 
     let side = actor.facing();
-    body.speed_target().set_x(read_f32(TABLE_SDA2_7AD8_A263 + side as usize * 4));
+    body.speed_target().set_x(TableSda27ad8A263Data::at(TABLE_SDA2_7AD8_A263).unk_0(side as usize));
 }
 
 /// Releases the `+0x7FC` pane and runs the shared shell tick.
@@ -20901,7 +20902,7 @@ pub unsafe fn tick_heading_aligned_carry_8003fb10(this: usize) {
     }
 
     let side = act.facing();
-    let target = platform::read_u16(TABLE_S16_SDA2_79C4_A263 + side as usize * 2) as i16;
+    let target = TableS16Sda279c4A263Data::at(TABLE_S16_SDA2_79C4_A263).unk_0(side as usize) as i16;
     let angle = body.angle().y();
     let mut aligned = false;
     if angle > target {
@@ -23223,7 +23224,7 @@ pub unsafe fn enter_side_speed_state_8003e2c0(this: usize) {
     let actor = DActor::at(this);
     let body = DBaseActor::at(this);
     let index = actor.facing() as usize;
-    body.speed().set_x(read_f32(TABLE_F32_79D0_E + index * 4));
+    body.speed().set_x(TableF3279d0EData::at(TABLE_F32_79D0_E).unk_0(index as usize));
     let state = vtable_method(this, 0x60, 0xD4);
     platform::call2(state, p32(this), p32(DAT_80353CA8_A263));
 }
@@ -24265,7 +24266,7 @@ pub unsafe fn start_shell_slide_from_source_8003a5d0(this: usize, source: usize)
 
     if platform::call2(FN_80056CF0, p32(source), 0x30) != 0 {
         let direction = actor.facing() as usize;
-        let lane = read_f32(TABLE_SDA2_LANE_OFFSET_E264 + direction * 4) * 2.0;
+        let lane = TableSda2LaneOffsetE264Data::at(TABLE_SDA2_LANE_OFFSET_E264).unk_0(direction as usize) * 2.0;
         body.pos().set_x(lane);
     }
 
@@ -25905,7 +25906,7 @@ pub unsafe fn update_airborne_walk_80032170(this: usize) {
     platform::call1(FN_800955F0, p32(this));
 
     let side = actor.facing() as usize;
-    let limit = platform::read_u16(TABLE_ANGLE_LIMITS + side * 2) as i16;
+    let limit = TableAngleLimitsData::at(TABLE_ANGLE_LIMITS).unk_0(side as usize) as i16;
     let _ = platform::call3(
         FN_8015F4F0_D265,
         p32(this + 0x102),
@@ -26087,7 +26088,7 @@ pub unsafe fn update_walk_state_frame_800323f0(this: usize) {
     );
 
     let side = actor.facing() as usize;
-    let limit = platform::read_u16(TABLE_ANGLE_LIMITS + side * 2) as i16;
+    let limit = TableAngleLimitsData::at(TABLE_ANGLE_LIMITS).unk_0(side as usize) as i16;
     let stepped = platform::call3(
         FN_8015F4F0_D265,
         p32(this + 0x102),
@@ -29761,7 +29762,7 @@ pub unsafe fn build_death_descriptor_80030230(this: usize) {
     platform::call1(FN_800A8170_A268, p32(this));
 
     let index = en.unk_459() as usize;
-    let scale = read_f32(TABLE_F32_8042_C1B0_A268 + index * 4);
+    let scale = TableF328042C1b0A268Data::at(TABLE_F32_8042_C1B0_A268).unk_0(index as usize);
     let descriptor = DAT_802E_E5C8_A268;
     let descriptor_fields = UirHudDescriptor::at(descriptor);
     let first = descriptor_fields.unk_10();
@@ -30066,7 +30067,7 @@ pub unsafe fn apply_side_angle_change_800307b0(this: usize) {
 
     let side = actor.facing();
     let target = this_fields.unk_459();
-    let delta = platform::read_u16(TABLE_S16_8042_B4C4_A268 + target as usize * 2) as i16 as i32;
+    let delta = TableS168042B4c4A268Data::at(TABLE_S16_8042_B4C4_A268).unk_0(target as usize) as i16 as i32;
     let yaw = body.angle().x() as i32;
     let pitch = body.angle().y() as i32;
 
@@ -31076,7 +31077,7 @@ pub unsafe fn update_turn_angle_frame_80035fa0(this: usize) {
     let animator_100 = body.angle().x();
     body.angle().set_x((animator_100.wrapping_sub(768)) as i16);
 
-    let step = platform::read_u16(TABLE_S16_TURN_F269 + side * 2) as i16;
+    let step = TableS16TurnF269Data::at(TABLE_S16_TURN_F269).unk_0(side as usize) as i16;
     let animator_102 = body.angle().y();
     if owner as usize == side {
         body.angle().set_y((animator_102.wrapping_sub(step)) as i16);
@@ -31203,7 +31204,7 @@ pub unsafe fn update_turn_scale_frame_80036120(this: usize) {
     let animator_100 = body.angle().x();
     body.angle().set_x((animator_100.wrapping_sub(1536)) as i16);
 
-    let step = platform::read_u16(TABLE_S16_TURN_B_F269 + side * 2) as i16;
+    let step = TableS16TurnBF269Data::at(TABLE_S16_TURN_B_F269).unk_0(side as usize) as i16;
     let animator_102 = body.angle().y();
     if owner as usize == side {
         body.angle().set_y((animator_102.wrapping_sub(step)) as i16);
