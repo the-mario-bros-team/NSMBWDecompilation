@@ -6,6 +6,15 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use super::common_ag::*;
+use crate::game::layouts::{DActor, DaEnBigPile, DaEnBigPileRight};
+
+/// Module data at `0x80B2_B298`.
+const REC_80B2B298: usize = 0x80B2_B298;
+/// Module data at `0x80B2_B2BC`.
+const REC_80B2B2BC: usize = 0x80B2_B2BC;
+/// Module data at `0x80B2_B2E0`.
+const PARAM_80B2B2E0: usize = 0x80B2_B2E0;
 
 
 /// Initialises the actor as block-family variant 2 (type byte `+0x6A6 = 2`).
@@ -34,33 +43,36 @@ use crate::game::enemies::*;
 /// high - the export differs from [`fn_80a17230`] only in the four constant
 /// addresses, all of which are literal.
 pub unsafe fn fn_80a176d0(this: usize) {
+    let act = DActor::at(this);
+    let right = DaEnBigPileRight::at(this);
+    let sup = DaEnBigPile::at(this);
     call3(
-        FN_8008C3E0,
-        (this + 0x148) as u32,
+        D_CC_SET,
+        act.cc().addr,
         this as u32,
-        crate::platform::rel(W68_REC_80B2B298) as u32,
+        crate::platform::rel(REC_80B2B298) as u32,
     );
     call3(
-        FN_8008C3E0,
-        (this + 0x608) as u32,
+        D_CC_SET,
+        right.record_list_addr(),
         this as u32,
-        crate::platform::rel(W68_REC_80B2B2BC) as u32,
+        crate::platform::rel(REC_80B2B2BC) as u32,
     );
 
-    platform::write_u8(this + 0x6A6, 2);
+    right.set_block_type(2);
     for (index, offset) in [0x648usize, 0x64C, 0x650, 0x654].iter().enumerate() {
         platform::write_u32(
             this + offset,
-            platform::read_u32(crate::platform::rel(W68_PARAM_80B2B2E0) + index * 4),
+            platform::read_u32(crate::platform::rel(PARAM_80B2B2E0) + index * 4),
         );
     }
 
-    call1(FN_8008C330, (this + 0x148) as u32);
-    call1(FN_8008C330, (this + 0x608) as u32);
+    call1(D_CC_ENTRY, act.cc().addr);
+    call1(D_CC_ENTRY, right.record_list_addr());
     call3_f64(
-        FN_80167B20,
-        read_f32(crate::platform::rel(W68_PARAM_80B2B2E0)) as f64,
-        (this + 0x5B8) as u32,
+        ANM_TEX_SRT_SET_FRAME,
+        read_f32(crate::platform::rel(PARAM_80B2B2E0)) as f64,
+        sup.unk_5b8_addr(),
         0,
     );
 }
@@ -88,15 +100,17 @@ pub unsafe fn fn_80a176d0(this: usize) {
 /// # Confidence
 /// high - the instruction sequence is identical to [`fn_80a17550`].
 pub unsafe fn fn_80a17950(this: usize, mode: i32) -> usize {
+    let right = DaEnBigPileRight::at(this);
+    let sup = DaEnBigPile::at(this);
     if this != 0 {
-        call2(FN_8008C260, (this + 0x608) as u32, 0xFFFF_FFFF);
-        call2(FN_801676A0, (this + 0x5B8) as u32, 0xFFFF_FFFF);
-        call2(FN_80166A70, (this + 0x588) as u32, 0xFFFF_FFFF);
-        call2(FN_80169D20, (this + 0x544) as u32, 0xFFFF_FFFF);
-        call2(FN_80069060, (this + 0x524) as u32, 0xFFFF_FFFF);
-        call2(FN_80095130, this as u32, 0);
+        call2(D_CC_DT, right.record_list_addr(), 0xFFFF_FFFF);
+        call2(ANM_TEX_SRT_DT, sup.unk_5b8_addr(), 0xFFFF_FFFF);
+        call2(ANM_TEX_PAT_DT, sup.unk_588_addr(), 0xFFFF_FFFF);
+        call2(MDL_DT, sup.unk_544_addr(), 0xFFFF_FFFF);
+        call2(D_HEAP_ALLOCATOR_DT, sup.unk_524_addr(), 0xFFFF_FFFF);
+        call2(D_EN_DT, this as u32, 0);
         if mode > 0 {
-            call1(FN_80162920, this as u32);
+            call1(F_BASE_DL, this as u32);
         }
     }
     this
