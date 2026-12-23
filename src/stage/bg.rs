@@ -15,6 +15,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::SVtableObjectS;
 use crate::game::layouts::{BgScene, BgTex, DAcPy, DAcPyStageFieldsS, DActorStageFieldsS, DBaseActor, DBg, DaPlBase, FBase, MVec3, SBgCheckCellS, SBgGlyphSlotS, SBgGridCellS, SBgLayerRecordS, SBgRectS, SBgScrollBoundsS, SBgTileMapS, SPlayerScrollTableS, SScrollAreaRecordS, SSoundManagerS, SStageInfoS, SStageObjectS, SStageSlotOwnerS, SWakuCoinS};
 use crate::game::stage::*;
 
@@ -149,7 +150,7 @@ pub unsafe fn fn_80077020() {
     if heap == 0 {
         return;
     }
-    let vtable = read_u32(heap) as usize;
+    let vtable = SVtableObjectS::at(heap as usize).vtable() as usize;
     // observed 0x80077038: a virtual call on the heap, `this` in r3.
     platform::call1(read_u32(vtable + 0x1c) as usize, heap as u32);
     write_u32(W70_G_ACTOR_HEAP, 0);
@@ -765,7 +766,7 @@ pub unsafe fn fn_80077d80(this: usize) {
     let bg = DBg::at(this);
     let node = bg.bg_tex_node() as usize;
     if node != 0 {
-        let vtable = read_u32(node) as usize;
+        let vtable = SVtableObjectS::at(node as usize).vtable() as usize;
         platform::call2(read_u32(vtable + 8) as usize, node as u32, 1);
     }
     bg.set_bg_tex_node(0);
@@ -773,7 +774,7 @@ pub unsafe fn fn_80077d80(this: usize) {
         let slot = this + DBg::OFFSET_BG_TEX_0 + layer * 4;
         let node = read_u32(slot) as usize;
         if node != 0 {
-            let vtable = read_u32(node) as usize;
+            let vtable = SVtableObjectS::at(node as usize).vtable() as usize;
             platform::call2(read_u32(vtable + 8) as usize, node as u32, 1);
         }
         write_u32(slot, 0);
@@ -1342,26 +1343,22 @@ pub unsafe fn fn_80077060(this: usize) -> usize {
     );
     // The two 0x20-byte draw blocks at +0x909D8 and +0x90A0C: four `0.0f`
     // slots, then four literal zero words.
-    for offset in [0x909d8usize, 0x909dc, 0x909e0, 0x909e4] {
+    for offset in [DBg::OFFSET_BOUNDS_MIN_X, DBg::OFFSET_BOUNDS_MAX_Z, DBg::OFFSET_BOUNDS_MAX_X, DBg::OFFSET_BOUNDS_MIN_Z] {
         write_u32(this + offset, zero);
     }
-    for offset in [0x909e8usize, 0x909ec, 0x909f0, 0x909f4] {
+    for offset in [DBg::OFFSET_UNK_909E8, DBg::OFFSET_UNK_909EC, DBg::OFFSET_UNK_909F0, DBg::OFFSET_UNK_909F4] {
         write_u32(this + offset, 0);
     }
-    for offset in [0x90a0c, 0x90a10, 0x90a14, 0x90a18] {
+    for offset in [DBg::OFFSET_SAMPLE_MIN_X, DBg::OFFSET_SAMPLE_MAX_Z, DBg::OFFSET_SAMPLE_MAX_X, DBg::OFFSET_SAMPLE_MIN_Z] {
         write_u32(this + offset, zero);
     }
-    for offset in [0x90a1c, 0x90a20, 0x90a24, 0x90a28] {
+    for offset in [DBg::OFFSET_UNK_90A1C, DBg::OFFSET_UNK_90A20, DBg::OFFSET_UNK_90A24, DBg::OFFSET_UNK_90A28] {
         write_u32(this + offset, 0);
     }
     stage_tex_manager_construct(this + DBg::OFFSET_TEX_MNG);
     write_u32(G_CAMERA_OWNER, this as u32);
     bg.set_cell_table(0);
-    for offset in [
-        0x8fe44usize, 0x8fe48, 0x8fe4c, 0x8fe50, 0x8fe54, 0x8fe58, 0x8fe5c, 0x8fe74, 0x8fe78,
-        0x8fe7c, 0x8fe80, 0x8fe84, 0x8fe88, 0x8fe8c, 0x8fe90, 0x8fe94, 0x8fe98, 0x8fe9c, 0x8fea0,
-        0x8fea4, 0x8fea8, 0x8feac, 0x8feb4, 0x8feb8, 0x8febc, 0x8fec0, 0x8fec4, 0x8fec8,
-    ] {
+    for offset in [DBg::OFFSET_LOOKAT_OFFS_X, DBg::OFFSET_LOOKAT_OFFS_Y, DBg::OFFSET_LOOKAT_LIMIT_RIGHT, DBg::OFFSET_LOOKAT_LIMIT_LEFT, DBg::OFFSET_LOOKAT_EDGE_UPPER, DBg::OFFSET_LOOKAT_EDGE_LOWER, DBg::OFFSET_UNK_8FE5C, DBg::OFFSET_UNK_8FE74, DBg::OFFSET_SCREEN_WIDTH, DBg::OFFSET_SCREEN_HEIGHT, DBg::OFFSET_UNK_8FE80, DBg::OFFSET_UNK_8FE84, DBg::OFFSET_UNK_8FE88, DBg::OFFSET_UNK_8FE8C, DBg::OFFSET_UNK_8FE90, DBg::OFFSET_UNK_8FE94, DBg::OFFSET_UNK_8FE98, DBg::OFFSET_UNK_8FE9C, DBg::OFFSET_MAX_SCREEN_WIDTH, DBg::OFFSET_MAX_SCREEN_HEIGHT, DBg::OFFSET_UNK_8FEA8, DBg::OFFSET_UNK_8FEAC, DBg::OFFSET_UNK_8FEB4, DBg::OFFSET_UNK_8FEB8, DBg::OFFSET_UNK_8FEBC, DBg::OFFSET_UNK_8FEC0, DBg::OFFSET_UNK_8FEC4, DBg::OFFSET_UNK_8FEC8] {
         write_u32(this + offset, zero);
     }
     // Two 40-word rows of the "no limit" sentinel, 0xA0 bytes apart.
@@ -1381,10 +1378,7 @@ pub unsafe fn fn_80077060(this: usize) -> usize {
     bg.set_unk_90021(0);
     bg.set_unk_90022(0);
     bg.set_unk_9002c(0);
-    for offset in [
-        0x90030usize, 0x90034, 0x90038, 0x9003c, 0x90040, 0x90044, 0x90048, 0x9004c, 0x90050,
-        0x90054, 0x90058, 0x9005c,
-    ] {
+    for offset in [DBg::OFFSET_LEFT_LIMIT_ALT, DBg::OFFSET_RIGHT_LIMIT_ALT, DBg::OFFSET_UNK_90038, DBg::OFFSET_UNK_9003C, DBg::OFFSET_LEFT_LIMIT_SINGLE, DBg::OFFSET_UNK_90044, DBg::OFFSET_UNK_90048, DBg::OFFSET_UNK_9004C, DBg::OFFSET_LEFT_LIMIT_MULTI, DBg::OFFSET_UNK_90054, DBg::OFFSET_UNK_90058, DBg::OFFSET_UNK_9005C] {
         write_u32(this + offset, zero);
     }
     bg.set_unk_90078(0);
@@ -1414,7 +1408,7 @@ pub unsafe fn fn_80077060(this: usize) -> usize {
     bg.set_multi_scroll_this_delta(read_u32(W91_WORD_8030F3E0));
     bg.set_multi_scroll_vtable_index(read_u32(W91_WORD_8030F3E4));
     bg.set_multi_scroll_function(read_u32(W91_FNPTR_8030F3E8));
-    for offset in [0x90a40usize, 0x90a44, 0x90a48, 0x90a4c] {
+    for offset in [DBg::OFFSET_BG_TEX_0, DBg::OFFSET_BG_TEX_1, DBg::OFFSET_BG_TEX_2, DBg::OFFSET_BG_TEX_NODE] {
         write_u32(this + offset, 0);
     }
     fn_80079b60(this);

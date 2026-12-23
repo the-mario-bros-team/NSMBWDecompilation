@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::SVtableObjectS;
 use crate::game::layouts::{DEffWaterSplash, SStageInfoS};
 use crate::game::stage::*;
 
@@ -37,7 +38,7 @@ use crate::game::stage::*;
 pub unsafe fn stage_block_waterwave_step(this: usize) {
     stage_block_waterwave_ground_snap(this);
     let owner = this + DEffWaterSplash::OFFSET_UNK_68;
-    let vtable = read_u32(owner) as usize;
+    let vtable = SVtableObjectS::at(owner as usize).vtable() as usize;
     let slot = read_u32(vtable + 0xB0) as usize;
     let result = platform::call4(
         slot,
@@ -110,7 +111,7 @@ pub unsafe fn stage_block_waterwave_effect(this: usize) -> u32 {
     let direct = (mode as u32).wrapping_sub(6) <= 1;
     if !direct {
         let owner = this + DEffWaterSplash::OFFSET_UNK_68;
-        let vtable = read_u32(owner) as usize;
+        let vtable = SVtableObjectS::at(owner as usize).vtable() as usize;
         let slot = read_u32(vtable + 0xA0) as usize;
         platform::call6(
             slot,

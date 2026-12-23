@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::SResLookupEntryS;
 use crate::game::layouts::{DActor, DActorState, DBaseActor, DCc, DCcStageFieldsS, DaIntermittent, FBase, SActorListNodeS, SIntermittentSlotS};
 use crate::game::bases::*;
 
@@ -992,7 +993,7 @@ pub unsafe fn fn_80694eb0(actor: usize) {
     let handle = if entry == 0 {
         0
     } else {
-        platform::read_u32(entry as usize + 0xC)
+        SResLookupEntryS::at(entry as usize).unk_c()
     };
 
     let mut transform = crate::platform::GuestLocal::new( [0u8; 60]);

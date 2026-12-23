@@ -129,7 +129,7 @@ pub unsafe fn fn_80069240(this: usize, value: u32) {
     if count >= 10 {
         return;
     }
-    platform::write_u32(this + (count as usize) * 4 + 8, value);
+    platform::write_u32(this + DAttention::OFFSET_TARGETS + (count as usize) * 4, value);
     let current = attention.unk_4();
     attention.set_unk_4(current.wrapping_add(1));
 }

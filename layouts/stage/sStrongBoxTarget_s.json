@@ -1,0 +1,14 @@
+{
+  "name": "sStrongBoxTarget_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 1176,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_498",
+      "evidence": "compared with 2 on the actor found by id"
+    }
+  ]
+}

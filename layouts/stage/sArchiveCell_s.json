@@ -1,0 +1,14 @@
+{
+  "name": "sArchiveCell_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 36,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_24",
+      "evidence": "compared with zero after the lookup at 0x8023A0B0"
+    }
+  ]
+}

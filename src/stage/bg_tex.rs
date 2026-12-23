@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::SVtableObjectS;
 use crate::game::layouts::{BGRender, DAcPyStageFieldsS, DBg, TilemapClass};
 use crate::game::stage::*;
 
@@ -138,7 +139,7 @@ pub unsafe fn bg_tilemap_init(
         platform::call3(TILEMAP_SET_FLAG, tilemap as u32, 6, 1);
         0
     } else {
-        let vtable = read_u32(allocator) as usize;
+        let vtable = SVtableObjectS::at(allocator as usize).vtable() as usize;
         let allocate = read_u32(vtable + 0x14) as usize;
         let array = platform::call3(allocate, allocator as u32, bytes, 4);
         tilemap_class.set_unk_28(array);
@@ -150,7 +151,7 @@ pub unsafe fn bg_tilemap_init(
         platform::call3(TILEMAP_SET_FLAG, tilemap as u32, 7, 1);
         0
     } else {
-        let vtable = read_u32(allocator) as usize;
+        let vtable = SVtableObjectS::at(allocator as usize).vtable() as usize;
         let allocate = read_u32(vtable + 0x14) as usize;
         let array = platform::call3(allocate, allocator as u32, bytes, 4);
         tilemap_class.set_unk_2c(array);
@@ -188,7 +189,7 @@ pub unsafe fn bg_tilemap_release(tilemap: usize) {
     if TilemapClass::at(tilemap).unk_1c() == heap_id {
         return;
     }
-    for offset in [0x28usize, 0x2c] {
+    for offset in [TilemapClass::OFFSET_UNK_28, TilemapClass::OFFSET_UNK_2C] {
         let pointer = read_u32(tilemap + offset);
         if pointer != 0 {
             platform::call2(DELETE_IMPL, pointer, 0);

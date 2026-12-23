@@ -865,6 +865,8 @@
 //! entries left because their export is built on `GQR3` fixed-point angle
 //! dequantisation, an `extraout_f1` return half or a vararg GX packet, is in
 //! `docs/COVERAGE_WAVE102_STAGE.md`.
+use crate::game::layouts::SResLookupEntryS;
+use crate::game::layouts::SVtableObjectS;
 use crate::game::layouts::DBgParameterStageFieldsS;
 use crate::game::layouts::{BgScene, DActor, DActorMultiState, DActorMultiStateStageFieldsS, DBase, DBaseActor, DBaseActorStageFieldsS, DBc, DBcStageFieldsS, DBg, DBgCtr, DBgParameter, DBgTexMng, DBgUnit, DCc, DCcStageFieldsS, DCdFile, DDvdLoader, DEnJrClownBase, DEnJrClownBaseStageFieldsS, DEnStageFieldsS, DHanaBigBody, DHanaBody, DHanaBodyBase, DHanaHead, DIggyWanKusari, DKinopioMdl, DLineMng, DMarioMdl, DPlayerMdl, DaPlBase, DfukidashiInfo, FBase, LiftGridObj, MVec2, MVec3, SActorBodyS, SActorFlagBlockS, SAnimResourceSetS, SAnimatedActorS, SBgLayerDescS, SBgLayerNodeS, SBgLayerRecordS, SBgPseudoModelDescS, SBgRectS, SBgUnitPlacementS, SBgUnitPriorityRecordS, SCharacterParamRowsS, SContactEventS, SContactRecord0560S, SContactRecord05A0S, SContactRecord05C0S, SContactRecord0600S, SContactRecord0620S, SContactRecord06A0S, SDfukidashiStateRowS, SDisplayOwnerS, SEdgeVertexS, SEffectEntryS, SEffectHandleTableS, SEffectPlacementS, SEffectSourceS, SEnBossKoopaJrStateS, SEnBossKoopaJrStateSourceS, SEnBossStateS, SEnBossStateSourceS, SEventSlotOwnerS, SFStateID, SFrameRectS, SFukidashiRootS, SGridCellS, SGridProbeS, SHanaBigHeadS, SHanaFollowSourceS, SHanaPlacementRecordS, SIcePieceGeometryS, SIcePieceRecordS, SIcePieceSetS, SIggyWanKusariStateS, SIggyWanKusariStateSourceS, SInputRecordS, SKanaamiStripS, SKinopioTuningRowsS, SLetterboxS, SLiftActorS, SLiftCellS, SLiftMirrorRecordS, SLiftModelNamesS, SLiftNodeS, SLiftSpriteSlotS, SLiftStripHostS, SLineStateS, SLineStateSourceS, SListOwnerS, SMatchedNodeS, SOverlayMaskRecordS, SOwnerRecordS, SPolygonNodeS, SRenderContextS, SRenderObjectS, SScreenInfoS, SScreenSizeS, SSection3EntryS, SSection3RecordS, SSection4bEntryS, SSnapPointS, SStageActorRecordS, SStageAnimEntryS, SStageBlockDataS, SStageBlockListNodeS, SStageBlockModelS, SStageBlockS, SStageBlockStateS, SStageCameraS, SStageDrawProjectionS, SStageDrawRecordS, SStageEffectQuadS, SStageEnvChildS, SStageEnvironmentS, SStageInfoS, SStageOwnerS, SStageSlotOwnerS, SStageSlotRecordS, SStateChildOwnerS, SStateStateMgr, STileActorRecordS, STileMethodRecordS, STileProbeS, STileSpawnDescS, STriggerRecordAltS, STriggerRecordS, SVariantNameRowS, SViewportRecordS, SViewportSourceS, SWaterWaveBlockS, SWmSubObjectS};
 pub(crate) use crate::engine::startup::SDA_BASE;
@@ -2741,7 +2743,7 @@ pub unsafe fn bg_unit_tile_write_cell(owner: usize, model: usize) {
         bg_unit_tile_collision(owner, model, read_u16(cursor.as_ptr() as usize) as u32);
     }
     let cell_table =
-        read_u32(owner + bg_unit.buffer_index() as usize * 4 + 4) as usize;
+        read_u32(owner + DBgUnit::OFFSET_BUFFERS + bg_unit.buffer_index() as usize * 4) as usize;
     if read_u16(model + DBgUnit::OFFSET_TILESET_INDEX_1) == 0x3d {
         let flags = read_u32(G_TILE_SELECT_FLAGS);
         if (flags & 0x10) == 0 || (flags & 0x40) == 0 {
@@ -3158,7 +3160,7 @@ pub unsafe fn fn_8008f380(this: usize) {
     if dvd_loader.data() == 0 {
         return;
     }
-    let vtable = read_u32(holder) as usize;
+    let vtable = SVtableObjectS::at(holder as usize).vtable() as usize;
     platform::call1(read_u32(vtable + 0x18) as usize, holder as u32);
     dvd_loader.set_data(0);
     dvd_loader.set_file_size(0xFFFF_FFFF);
@@ -3378,7 +3380,6 @@ pub(crate) const STAGE_EXTENT_C: usize = SDA2_BASE - 0x66C8;
 
 /// `0x8FE6C`: camera-owner field used as the y coordinate by
 /// [`stage_point_section_code`].
-pub(crate) const CAMERA_Y_FIELD: usize = 0x8FE6C;
 
 /// `r13 - 0x5617` → `0x8042A069`: stage-resource table selector.
 pub(crate) const G_STAGE_RESOURCE_SELECT: usize = SDA_BASE - 0x5617;
@@ -3791,13 +3792,6 @@ pub(crate) const BG_TILE_AREA_FILL: usize = 0x8008_4690;
 /// Offsets inside the pseudo-model descriptor built on the stack by
 /// [`bg_unit_tile_layer_upload`]. The descriptor is a local mirror of the
 /// BG-unit model fields that the two run builders read.
-pub(crate) const DESC_DATA: usize = 0xC00;
-pub(crate) const DESC_X: usize = 0xC0C;
-pub(crate) const DESC_Y: usize = 0xC0E;
-pub(crate) const DESC_START_X: usize = 0xC16;
-pub(crate) const DESC_START_Y: usize = 0xC18;
-pub(crate) const DESC_AUX: usize = 0xC1A;
-pub(crate) const DESC_COUNT: usize = 0xC1C;
 
 /// `r2 - 0x7178` / `r2 - 0x7174`: initial four-neighbour tile values for
 /// [`bg_unit_tile_pick_four`].
@@ -3810,7 +3804,7 @@ pub(crate) const F_TILE_NEIGHBOUR_4B: usize = SDA2_BASE - 0x7174;
 /// `obj` must have a readable vtable whose `slot` entry is a function taking
 /// the object in `r3`.
 pub(crate) unsafe fn call_vtable_slot1(obj: usize, slot: usize) {
-    let vtable = read_u32(obj) as usize;
+    let vtable = SVtableObjectS::at(obj as usize).vtable() as usize;
     let function = read_u32(vtable + slot) as usize;
     platform::call1(function, obj as u32);
 }
@@ -3821,7 +3815,7 @@ pub(crate) unsafe fn call_vtable_slot1(obj: usize, slot: usize) {
 /// `obj` must have a readable vtable whose `slot` entry is a function taking
 /// the object in `r3` and `arg` in `r4`.
 pub(crate) unsafe fn call_vtable_slot2(obj: usize, slot: usize, arg: u32) -> u32 {
-    let vtable = read_u32(obj) as usize;
+    let vtable = SVtableObjectS::at(obj as usize).vtable() as usize;
     let function = read_u32(vtable + slot) as usize;
     platform::call2(function, obj as u32, arg)
 }
@@ -3863,7 +3857,7 @@ pub(crate) unsafe fn call_vtable_slot2(obj: usize, slot: usize, arg: u32) -> u32
 /// rather than a real model block; the width/height meanings are inferred from
 /// the run counts.
 pub unsafe fn bg_tile_run_fill(owner: usize, desc: usize) {
-    let data = read_u32(desc + DESC_DATA) as usize;
+    let data = SBgPseudoModelDescS::at(desc).tile_data() as usize;
     let mut position = 0usize;
     loop {
         let byte = read_u8(data + position);
@@ -3883,10 +3877,10 @@ pub unsafe fn bg_tile_run_fill(owner: usize, desc: usize) {
     let mut end = position;
     let mut scan = data + position;
     if read_u8(scan) == 0xff {
-        write_u16(desc + DESC_X, read_u16(desc + DESC_START_X));
-        write_u16(desc + DESC_Y, read_u16(desc + DESC_START_Y));
-        let count = read_u16(desc + DESC_COUNT);
-        let aux = read_u16(desc + DESC_AUX) as u32;
+        SBgPseudoModelDescS::at(desc).set_cursor_x(SBgPseudoModelDescS::at(desc).start_x());
+        SBgPseudoModelDescS::at(desc).set_cursor_row(SBgPseudoModelDescS::at(desc).start_y());
+        let count = SBgPseudoModelDescS::at(desc).height();
+        let aux = SBgPseudoModelDescS::at(desc).width() as u32;
         let mut coord = crate::platform::GuestLocal::<i32>::new( 0i32);
         for _ in 0..count {
             platform::call4(
@@ -3933,10 +3927,10 @@ pub unsafe fn bg_tile_run_fill(owner: usize, desc: usize) {
             scan += 1;
             tail += 1;
         }
-        let count = read_u16(desc + DESC_COUNT) as i32;
-        write_u16(desc + DESC_X, read_u16(desc + DESC_START_X));
-        write_u16(desc + DESC_Y, read_u16(desc + DESC_START_Y));
-        let aux = read_u16(desc + DESC_AUX) as u32;
+        let count = SBgPseudoModelDescS::at(desc).height() as i32;
+        SBgPseudoModelDescS::at(desc).set_cursor_x(SBgPseudoModelDescS::at(desc).start_x());
+        SBgPseudoModelDescS::at(desc).set_cursor_row(SBgPseudoModelDescS::at(desc).start_y());
+        let aux = SBgPseudoModelDescS::at(desc).width() as u32;
         let mut emitted = 0i32;
         let mut coord = crate::platform::GuestLocal::<i32>::new( 0i32);
         // observed: iVar2 is captured before the first loop and used as the
@@ -4022,7 +4016,7 @@ pub unsafe fn bg_tile_run_fill(owner: usize, desc: usize) {
 /// medium - the two passes and all four direction loops are explicit; the
 /// meaning of the three x tables is inferred from the offsets written.
 pub unsafe fn bg_tile_run_fill_wide(owner: usize, desc: usize) {
-    let data = read_u32(desc + DESC_DATA) as usize;
+    let data = SBgPseudoModelDescS::at(desc).tile_data() as usize;
     let mut table = crate::platform::GuestLocal::new( [0i32;
  10]);
     let mut group = 0usize;
@@ -4097,8 +4091,8 @@ pub unsafe fn bg_tile_run_fill_wide(owner: usize, desc: usize) {
         }
     }
     let mode = read_u8(data);
-    let count = read_u16(desc + DESC_COUNT) as i32;
-    let width = read_u16(desc + DESC_AUX) as i32;
+    let count = SBgPseudoModelDescS::at(desc).height() as i32;
+    let width = SBgPseudoModelDescS::at(desc).width() as i32;
     let table_ptr = table.as_mut_ptr() as u32;
     match mode {
         0x80 | 0x90 | 0x93 => {
@@ -5349,7 +5343,7 @@ pub unsafe fn stage_block_model_dispatch(this: usize, state: usize) {
             }
         }
     }
-    let vtable = read_u32(this) as usize;
+    let vtable = SVtableObjectS::at(this as usize).vtable() as usize;
     let setter = read_u32(vtable + 0x0c) as usize;
     let mut selector = crate::platform::GuestLocal::<u32>::new( 0x0cu32);
     platform::call4(setter, this as u32, 6, 0, (selector.as_mut_ptr() as *mut u32) as u32);
@@ -6010,7 +6004,7 @@ pub(crate) unsafe fn call9(addr: usize, a: u32, b: u32, c: u32, d: u32, e: u32, 
 /// `obj` must start with a readable vtable and the chosen slot must accept
 /// `(obj, a, b, c, d)`.
 pub(crate) unsafe fn call_vtable_slot4(obj: usize, slot: usize, a: u32, b: u32, c: u32, d: u32) {
-    let vtable = read_u32(obj) as usize;
+    let vtable = SVtableObjectS::at(obj as usize).vtable() as usize;
     let function = read_u32(vtable + slot) as usize;
     platform::call5(function, obj as u32, a, b, c, d);
 }
@@ -6892,7 +6886,7 @@ pub(crate) const W38_ANGLE_CONV: usize = 0x8016_11C0;
 /// `obj + 0x6C` must point at a live interface whose vtable has slot `+0x18`.
 pub(crate) unsafe fn w38_transition(obj: usize, state: usize) {
     let iface = obj + 0x6c;
-    let vtable = read_u32(iface) as usize;
+    let vtable = SVtableObjectS::at(iface as usize).vtable() as usize;
     let function = read_u32(vtable + 0x18) as usize;
     platform::call2(function, iface as u32, state as u32);
 }
@@ -8434,11 +8428,11 @@ pub unsafe fn fn_800962a0(_unused: u32, point: usize) -> bool {
 /// receiver of the two argument-less virtual calls is inferred to be the object
 /// they are invoked on.
 pub unsafe fn fn_800980b0(this: usize) {
-    let vtable = read_u32(this) as usize;
+    let vtable = SVtableObjectS::at(this as usize).vtable() as usize;
     let state = platform::call1(read_u32(vtable + 0x38) as usize, this as u32);
     if state == 0 {
         let child = SStateStateMgr::at(this).child_state() as usize;
-        let child_vtable = read_u32(child) as usize;
+        let child_vtable = SVtableObjectS::at(child as usize).vtable() as usize;
         platform::call1(read_u32(child_vtable + 0x14) as usize, child as u32);
     } else {
         platform::call1(read_u32(vtable + 0x34) as usize, this as u32);
@@ -10519,7 +10513,7 @@ pub unsafe fn fn_800be7b0(this: usize, vector: usize) {
         // observed: the descriptor is passed by address, so the callee receives
         // a pointer to the local word that holds `0x802F8FF0`.
         let descriptor = crate::platform::GuestLocal::<u32>::new( W23_TYPE_DESC_B as u32);
-        let vtable = read_u32(node) as usize;
+        let vtable = SVtableObjectS::at(node as usize).vtable() as usize;
         if platform::call2(
             read_u32(vtable + 8) as usize,
             node as u32,
@@ -10597,7 +10591,7 @@ pub unsafe fn fn_800be880(this: usize, out: usize) {
     platform::call3(W88_MATRIX_MUL, out as u32, matrix.as_ptr() as u32, out as u32);
     platform::call2(W88_NODE_SET_MATRIX, this as u32, out as u32);
     platform::call2(W88_NODE_SET_REFERENCE, this as u32, (this + SLiftCellS::OFFSET_REFERENCE_WORD_A) as u32);
-    let vtable = read_u32(this) as usize;
+    let vtable = SVtableObjectS::at(this as usize).vtable() as usize;
     platform::call1(read_u32(vtable + 0x14) as usize, this as u32);
 }
 
@@ -13542,9 +13536,7 @@ pub(crate) unsafe fn w100_init_lift_node(node: usize, value: u32, index: u32) {
     s_lift_node_s.set_unk_80(0);
     s_lift_node_s.set_unk_84(0);
     s_lift_node_s.set_unk_88(0);
-    for offset in [
-        0x44usize, 0x48, 0x4c, 0x50, 0x54, 0x58, 0x68, 0x6c, 0x70, 0x74, 0x78, 0x7c,
-    ] {
+    for offset in [SLiftNodeS::OFFSET_UNK_44, SLiftNodeS::OFFSET_UNK_48, SLiftNodeS::OFFSET_UNK_4C, SLiftNodeS::OFFSET_UNK_50, SLiftNodeS::OFFSET_UNK_54, SLiftNodeS::OFFSET_UNK_58, SLiftNodeS::OFFSET_UNK_68, SLiftNodeS::OFFSET_UNK_6C, SLiftNodeS::OFFSET_UNK_70, SLiftNodeS::OFFSET_UNK_74, SLiftNodeS::OFFSET_UNK_78, SLiftNodeS::OFFSET_UNK_7C] {
         write_u32(node + offset, value);
     }
     s_lift_node_s.set_unk_5c(0);
@@ -18618,8 +18610,8 @@ pub(crate) unsafe fn w117_section_cell(layer: usize, slot: usize, byte_offset: i
 /// # Safety
 /// `desc` must be the live pseudo-model descriptor.
 pub(crate) unsafe fn w117_cursor_x(desc: usize, dx: i32) {
-    let origin = read_u16(desc + DESC_START_X) as i16;
-    write_u16(desc + DESC_X, origin.wrapping_add(dx as i16) as u16);
+    let origin = SBgPseudoModelDescS::at(desc).start_x() as i16;
+    SBgPseudoModelDescS::at(desc).set_cursor_x(origin.wrapping_add(dx as i16) as u16);
 }
 
 /// Writes the descriptor's y cursor as `origin_y + dy`, wrapping at 16 bits.
@@ -18627,8 +18619,8 @@ pub(crate) unsafe fn w117_cursor_x(desc: usize, dx: i32) {
 /// # Safety
 /// `desc` must be the live pseudo-model descriptor.
 pub(crate) unsafe fn w117_cursor_y(desc: usize, dy: i32) {
-    let origin = read_u16(desc + DESC_START_Y) as i16;
-    write_u16(desc + DESC_Y, origin.wrapping_add(dy as i16) as u16);
+    let origin = SBgPseudoModelDescS::at(desc).start_y() as i16;
+    SBgPseudoModelDescS::at(desc).set_cursor_row(origin.wrapping_add(dy as i16) as u16);
 }
 
 /// Runs `0x80083FC0` on a private copy of `cell` and returns the terminator
@@ -22775,7 +22767,7 @@ pub(crate) unsafe fn call_f32_u32_C(addr: usize, value: f32, element: u32) -> u3
 /// `obj` must have a readable vtable whose `slot` entry takes the object in
 /// `r3` and returns its scalar in `f1`.
 pub(crate) unsafe fn call_vtable_slot1_f32_C(obj: usize, slot: usize) -> f32 {
-    let vtable = read_u32(obj) as usize;
+    let vtable = SVtableObjectS::at(obj as usize).vtable() as usize;
     call1_f32(read_u32(vtable + slot) as usize, obj as u32)
 }
 
@@ -26048,7 +26040,7 @@ pub unsafe fn fn_800a3600(this: usize) -> u32 {
     let vtable = read_u32(this + DActorMultiState::OFFSET_STATE_MGR) as usize;
     let object = platform::call1(read_u32(vtable + 0x28) as usize, (this + DActorMultiState::OFFSET_STATE_MGR) as u32) as usize;
     if object != 0 {
-        let inner = read_u32(object) as usize;
+        let inner = SVtableObjectS::at(object as usize).vtable() as usize;
         if platform::call2(
             read_u32(inner + 0x18) as usize,
             object as u32,
@@ -27804,7 +27796,7 @@ pub unsafe fn fn_800a5bb0(this: usize) {
     let actor = DActor::at(this);
     let base_actor = DBaseActor::at(this);
     let motion = this + 0x544;
-    let motion_vtable = read_u32(motion) as usize;
+    let motion_vtable = SVtableObjectS::at(motion as usize).vtable() as usize;
     platform::call1(read_u32(motion_vtable + 0x1C) as usize, motion as u32);
     crate::platform::in_frame(0x8016_6280, || crate::resource::registry::fn_80166280(this + 0x5BC, 0));
 
@@ -27934,10 +27926,10 @@ pub unsafe fn fn_800a5bb0(this: usize) {
             let vtable = read_u32(this + DEn::OFFSET_VPTR) as usize;
             let owner = platform::call1(read_u32(vtable + 0x2DC) as usize, this as u32) as usize;
             let part = owner + DActorMultiState::OFFSET_STATE_MGR;
-            let part_vtable = read_u32(part) as usize;
+            let part_vtable = SVtableObjectS::at(part as usize).vtable() as usize;
             let child =
                 platform::call1(read_u32(part_vtable + 0x28) as usize, part as u32) as usize;
-            let child_vtable = read_u32(child) as usize;
+            let child_vtable = SVtableObjectS::at(child as usize).vtable() as usize;
             if platform::call2(
                 read_u32(child_vtable + 0x14) as usize,
                 child as u32,
@@ -28006,7 +27998,7 @@ pub unsafe fn fn_800a5b50(this: usize) {
     let vtable = read_u32(this + DEn::OFFSET_VPTR) as usize;
     let owner = platform::call1(read_u32(vtable + 0x2D8) as usize, this as u32) as usize;
     let record = DActorMultiStateStageFieldsS::at(owner).unk_5f8() as usize;
-    let record_vtable = read_u32(record) as usize;
+    let record_vtable = SVtableObjectS::at(record as usize).vtable() as usize;
     if platform::call1(read_u32(record_vtable + 0x14) as usize, record as u32) != 0 {
         crate::platform::in_frame(0x8019_BC50, || crate::audio::ax::fn_8019bc50(read_u32(W254B_G_SOUND_MANAGER), 0x800));
     }
@@ -28051,7 +28043,7 @@ pub unsafe fn fn_800a6030(this: usize) {
     let vtable = read_u32(this + DEn::OFFSET_VPTR) as usize;
     let owner = platform::call1(read_u32(vtable + 0x2DC) as usize, this as u32) as usize;
     let record = DActorMultiStateStageFieldsS::at(owner).unk_5f8() as usize;
-    let record_vtable = read_u32(record) as usize;
+    let record_vtable = SVtableObjectS::at(record as usize).vtable() as usize;
     let active = platform::call1(read_u32(record_vtable + 0x14) as usize, record as u32) != 0;
 
     let vtable = read_u32(this + DEn::OFFSET_VPTR) as usize;
@@ -28109,10 +28101,10 @@ pub unsafe fn fn_800a60f0(this: usize) {
     let vtable = read_u32(this + DEn::OFFSET_VPTR) as usize;
     let owner = platform::call1(read_u32(vtable + 0x2DC) as usize, this as u32) as usize;
     let record = DActorMultiStateStageFieldsS::at(owner).unk_5f8() as usize;
-    let record_vtable = read_u32(record) as usize;
+    let record_vtable = SVtableObjectS::at(record as usize).vtable() as usize;
     let mut active = true;
     if platform::call1(read_u32(record_vtable + 0x0C) as usize, record as u32) == 0 {
-        let record_vtable = read_u32(record) as usize;
+        let record_vtable = SVtableObjectS::at(record as usize).vtable() as usize;
         if platform::call1(read_u32(record_vtable + 0x10) as usize, record as u32) == 0 {
             active = false;
         }
@@ -28243,10 +28235,10 @@ pub unsafe fn fn_800a63e0(this: usize) {
     let vtable = read_u32(this + DEn::OFFSET_VPTR) as usize;
     let owner = platform::call1(read_u32(vtable + 0x2DC) as usize, this as u32) as usize;
     let record = DActorMultiStateStageFieldsS::at(owner).unk_5f8() as usize;
-    let record_vtable = read_u32(record) as usize;
+    let record_vtable = SVtableObjectS::at(record as usize).vtable() as usize;
     let mut active = true;
     if platform::call1(read_u32(record_vtable + 0x0C) as usize, record as u32) == 0 {
-        let record_vtable = read_u32(record) as usize;
+        let record_vtable = SVtableObjectS::at(record as usize).vtable() as usize;
         if platform::call1(read_u32(record_vtable + 0x10) as usize, record as u32) == 0 {
             active = false;
         }
@@ -28365,9 +28357,9 @@ pub unsafe fn fn_800a63d0() {}
 pub unsafe fn fn_800a6940(this: usize) -> u32 {
     let mut result = 1;
     let part = this + DActorMultiState::OFFSET_STATE_MGR;
-    let part_vtable = read_u32(part) as usize;
+    let part_vtable = SVtableObjectS::at(part as usize).vtable() as usize;
     let child = platform::call1(read_u32(part_vtable + 0x28) as usize, part as u32) as usize;
-    let child_vtable = read_u32(child) as usize;
+    let child_vtable = SVtableObjectS::at(child as usize).vtable() as usize;
     if platform::call2(
         read_u32(child_vtable + 0x14) as usize,
         child as u32,
@@ -28377,7 +28369,7 @@ pub unsafe fn fn_800a6940(this: usize) -> u32 {
         let part_vtable = read_u32(this + DActorMultiState::OFFSET_STATE_MGR) as usize;
         let child =
             platform::call1(read_u32(part_vtable + 0x28) as usize, part as u32) as usize;
-        let child_vtable = read_u32(child) as usize;
+        let child_vtable = SVtableObjectS::at(child as usize).vtable() as usize;
         if platform::call2(
             read_u32(child_vtable + 0x14) as usize,
             child as u32,
@@ -29100,11 +29092,11 @@ pub unsafe fn fn_800a4820(this: usize) -> i32 {
     let owner = platform::call1(read_u32(vtable + 0x2DC) as usize, this as u32) as usize;
     let probe = DActorMultiStateStageFieldsS::at(owner).unk_5f8() as usize;
 
-    let probe_vtable = read_u32(probe) as usize;
+    let probe_vtable = SVtableObjectS::at(probe as usize).vtable() as usize;
     let first = platform::call1(read_u32(probe_vtable + 0xC) as usize, probe as u32);
     let mut present = 1u32;
     if first == 0 {
-        let probe_vtable = read_u32(probe) as usize;
+        let probe_vtable = SVtableObjectS::at(probe as usize).vtable() as usize;
         let second = platform::call1(read_u32(probe_vtable + 0x10) as usize, probe as u32);
         if second == 0 {
             present = 0;
@@ -29387,9 +29379,7 @@ pub unsafe fn fn_800a3430(this: usize) -> u32 {
     stage_fields.set_unk_790(0);
     stage_fields.set_unk_748(0);
     stage_fields.set_unk_74c(0);
-    for offset in [
-        0x750usize, 0x754, 0x758, 0x768, 0x76C, 0x770, 0x778, 0x77C,
-    ] {
+    for offset in [DEnStageFieldsS::OFFSET_UNK_750, DEnStageFieldsS::OFFSET_UNK_754, DEnStageFieldsS::OFFSET_UNK_758, DEnStageFieldsS::OFFSET_UNK_768, DEnStageFieldsS::OFFSET_UNK_76C, DEnStageFieldsS::OFFSET_UNK_770, DEnStageFieldsS::OFFSET_UNK_778, DEnStageFieldsS::OFFSET_UNK_77C] {
         write_f32(this + offset, zero);
     }
     DActor::at(this).set_facing(0);
@@ -29643,7 +29633,7 @@ pub unsafe fn fn_800a37f0(this: usize) {
         };
         if mode != 1 && mode != 2 {
             let sub = this + index * 276 + 0x9C0;
-            let sub_vtable = read_u32(sub) as usize;
+            let sub_vtable = SVtableObjectS::at(sub as usize).vtable() as usize;
             platform::call6(
                 read_u32(sub_vtable + 0xA0) as usize,
                 sub as u32,
@@ -29658,7 +29648,7 @@ pub unsafe fn fn_800a37f0(this: usize) {
         let index = stage_fields.unk_790() as usize;
         let sub = this + index * 276 + 0x9C0;
         platform::call1(
-            read_u32(read_u32(sub) as usize + 0x14) as usize,
+            read_u32(SVtableObjectS::at(sub as usize).vtable() as usize + 0x14) as usize,
             sub as u32,
         );
         stage_fields.set_unk_790(index.wrapping_add(1) as u32 & 1);
@@ -29666,7 +29656,7 @@ pub unsafe fn fn_800a37f0(this: usize) {
 
     let mut sub = this + 0x9C0;
     for _ in 0..2 {
-        let sub_vtable = read_u32(sub) as usize;
+        let sub_vtable = SVtableObjectS::at(sub as usize).vtable() as usize;
         platform::call4(
             read_u32(sub_vtable + 0xB0) as usize,
             sub as u32,
@@ -29679,7 +29669,7 @@ pub unsafe fn fn_800a37f0(this: usize) {
 
     let index = stage_fields.unk_790() as usize;
     let sub = this + index * 276 + 0x9C0;
-    let sub_vtable = read_u32(sub) as usize;
+    let sub_vtable = SVtableObjectS::at(sub as usize).vtable() as usize;
     w257_call_u32_f32_u32(
         read_u32(sub_vtable + 0x2C) as usize,
         sub as u32,
@@ -30418,7 +30408,7 @@ pub unsafe fn fn_800a45b0(this: usize) {
     let mut entry = crate::platform::GuestLocal::new( [wink]);
     platform::call5(
         W104_ANM_ATTACH,
-        (this + 0x5EC) as u32,
+        (this + DEnJrClownBase::OFFSET_TEX_PAT_ANIM) as u32,
         (this + DEnJrClownBase::OFFSET_MODEL) as u32,
         entry.as_mut_ptr() as u32,
         0,
@@ -30428,13 +30418,13 @@ pub unsafe fn fn_800a45b0(this: usize) {
     platform::call2(
         read_u32(part_vtable + 0x18) as usize,
         (this + DEnJrClownBase::OFFSET_MODEL) as u32,
-        (this + 0x5EC) as u32,
+        (this + DEnJrClownBase::OFFSET_TEX_PAT_ANIM) as u32,
     );
 
     let zero = read_f32(W254B_F_ZERO);
     let one = read_f32(W255B_F_1_0);
-    let _ = w223b_call_f32_ptr2(FN_80166EF0_A223, zero, (this + 0x5EC) as u32, 0);
-    let _ = w223b_call_f32_ptr2(FN_80166F10_A223, one, (this + 0x5EC) as u32, 0);
+    let _ = w223b_call_f32_ptr2(FN_80166EF0_A223, zero, (this + DEnJrClownBase::OFFSET_TEX_PAT_ANIM) as u32, 0);
+    let _ = w223b_call_f32_ptr2(FN_80166F10_A223, one, (this + DEnJrClownBase::OFFSET_TEX_PAT_ANIM) as u32, 0);
     DEnJrClownBaseStageFieldsS::at(this).set_unk_784(1);
 }
 
@@ -30497,8 +30487,8 @@ pub unsafe fn fn_800a4650(this: usize) {
         }
     } else {
         let active =
-            platform::call2(W259A_FN_ANM_ACTIVE, (this + 0x5EC) as u32, 0) != 0;
-        if active || call2_f32(W259A_FN_ANM_VALUE, (this + 0x5EC) as u32, 0) == 0.0 {
+            platform::call2(W259A_FN_ANM_ACTIVE, (this + DEnJrClownBase::OFFSET_TEX_PAT_ANIM) as u32, 0) != 0;
+        if active || call2_f32(W259A_FN_ANM_VALUE, (this + DEnJrClownBase::OFFSET_TEX_PAT_ANIM) as u32, 0) == 0.0 {
             let vtable = read_u32(this + DEnJrClownBase::OFFSET_VPTR) as usize;
             platform::call2(read_u32(vtable + 0x378) as usize, this as u32, 0);
             let delay = platform::call1(W257_FN_TIMER, 300).wrapping_add(3);
@@ -30507,8 +30497,8 @@ pub unsafe fn fn_800a4650(this: usize) {
         }
     }
 
-    let node_vtable = read_u32(this + 0x5EC) as usize;
-    platform::call1(read_u32(node_vtable + 0x14) as usize, (this + 0x5EC) as u32);
+    let node_vtable = read_u32(this + DEnJrClownBase::OFFSET_TEX_PAT_ANIM) as usize;
+    platform::call1(read_u32(node_vtable + 0x14) as usize, (this + DEnJrClownBase::OFFSET_TEX_PAT_ANIM) as u32);
 }
 
 // ---------------------------------------------------------------------------
@@ -31051,7 +31041,7 @@ pub unsafe fn fn_800923d0(_this: usize) {
     let forced = read_u8(W266_G_5461) != 0;
     if !forced {
         let scene = read_u32(W50_G_SCENE) as usize;
-        let vtable = read_u32(scene) as usize;
+        let vtable = SVtableObjectS::at(scene as usize).vtable() as usize;
         let status = platform::call1(read_u32(vtable + 0x10) as usize, scene as u32);
         if status != 1 {
             return;
@@ -31229,7 +31219,7 @@ pub unsafe fn fn_800950b0(this: usize, size: i32) -> usize {
         let holder = SWmSubObjectS::at(this).holder() as usize;
         SWmSubObjectS::at(this).set_unk_0(0x8031_1E60);
         if holder != 0 {
-            let vtable = read_u32(holder) as usize;
+            let vtable = SVtableObjectS::at(holder as usize).vtable() as usize;
             platform::call2(read_u32(vtable + 8) as usize, holder as u32, 1);
         }
         if size > 0 {
@@ -31526,7 +31516,7 @@ pub(crate) const C267_FN_80166EF0: usize = 0x8016_6EF0;
 /// Calls vtable slot `slot` of `this_arg` with no extra arguments.
 #[inline]
 pub(crate) unsafe fn c267_vcall0(this_arg: usize, slot: usize) -> u32 {
-    let vtable = read_u32(this_arg) as usize;
+    let vtable = SVtableObjectS::at(this_arg as usize).vtable() as usize;
     let entry = read_u32(vtable + slot) as usize;
     platform::call1(entry, this_arg as u32)
 }
@@ -31534,7 +31524,7 @@ pub(crate) unsafe fn c267_vcall0(this_arg: usize, slot: usize) -> u32 {
 /// Calls vtable slot `slot` of `this_arg` with one word in `r4`.
 #[inline]
 pub(crate) unsafe fn c267_vcall1(this_arg: usize, slot: usize, arg: u32) -> u32 {
-    let vtable = read_u32(this_arg) as usize;
+    let vtable = SVtableObjectS::at(this_arg as usize).vtable() as usize;
     let entry = read_u32(vtable + slot) as usize;
     platform::call2(entry, this_arg as u32, arg)
 }
@@ -31806,7 +31796,7 @@ pub unsafe fn fn_800bd210(this: usize, id: u32, out: usize, skip: i32) -> u32 {
 /// Calls vtable slot `slot` of `this_arg` with no extra arguments.
 #[inline]
 pub(crate) unsafe fn d267_vcall0(this_arg: usize, slot: usize) -> u32 {
-    let vtable = read_u32(this_arg) as usize;
+    let vtable = SVtableObjectS::at(this_arg as usize).vtable() as usize;
     let entry = read_u32(vtable + slot) as usize;
     platform::call1(entry, this_arg as u32)
 }
@@ -31814,7 +31804,7 @@ pub(crate) unsafe fn d267_vcall0(this_arg: usize, slot: usize) -> u32 {
 /// Calls vtable slot `slot` of `this_arg` with one word in `r4`.
 #[inline]
 pub(crate) unsafe fn d267_vcall1(this_arg: usize, slot: usize, arg: u32) -> u32 {
-    let vtable = read_u32(this_arg) as usize;
+    let vtable = SVtableObjectS::at(this_arg as usize).vtable() as usize;
     let entry = read_u32(vtable + slot) as usize;
     platform::call2(entry, this_arg as u32, arg)
 }
@@ -31822,7 +31812,7 @@ pub(crate) unsafe fn d267_vcall1(this_arg: usize, slot: usize, arg: u32) -> u32 
 /// Calls vtable slot `slot` of `this_arg` with two words in `r4`/`r5`.
 #[inline]
 pub(crate) unsafe fn d267_vcall2(this_arg: usize, slot: usize, a: u32, b: u32) -> u32 {
-    let vtable = read_u32(this_arg) as usize;
+    let vtable = SVtableObjectS::at(this_arg as usize).vtable() as usize;
     let entry = read_u32(vtable + slot) as usize;
     platform::call3(entry, this_arg as u32, a, b)
 }
@@ -35029,7 +35019,7 @@ pub(crate) const B279_NAME_TABLE_CLIP: usize = SDA_BASE - 0x7B00;
 /// high - both loads, the CTR move and the tail `bcctr` are literal.
 pub unsafe fn fn_800b7ab0(this: usize) {
     let node = this + 0x240;
-    let vtable = read_u32(node) as usize;
+    let vtable = SVtableObjectS::at(node as usize).vtable() as usize;
     platform::call1(read_u32(vtable + 0x10) as usize, node as u32);
 }
 
@@ -35157,8 +35147,8 @@ pub unsafe fn fn_800b7a20(this: usize) {
     let zero = read_f32(B278_F_ZERO);
     let velocity_z = read_f32(B279_F_VELOCITY_Z);
     let x = hana_body_base.pos().x();
-    let y = hana_body_base.pos_y();
-    let z = hana_body_base.pos_z();
+    let y = hana_body_base.pos().y();
+    let z = hana_body_base.pos().z();
     hana_body_base.set_vel_x(zero);
     hana_body_base.set_vel_y(velocity_z);
     hana_body_base.set_vel_z(zero);
@@ -35206,8 +35196,8 @@ pub unsafe fn fn_800b7a50(this: usize) {
     let zero = read_f32(B278_F_ZERO);
     let velocity_z = read_f32(B279_F_VELOCITY_Z);
     let x = hana_body_base.pos().x();
-    let y = hana_body_base.pos_y();
-    let z = hana_body_base.pos_z();
+    let y = hana_body_base.pos().y();
+    let z = hana_body_base.pos().z();
     hana_body_base.set_vel_x(zero);
     hana_body_base.set_vel_y(velocity_z);
     hana_body_base.set_vel_z(zero);
@@ -35281,7 +35271,7 @@ pub unsafe fn fn_800b6690(this: usize) {
     let hana_body_base = DHanaBodyBase::at(this);
     let mut position = crate::platform::GuestLocal::new( [
         hana_body_base.pos().x(),
-        read_f32(B279_F_EIGHT) + hana_body_base.pos_y(),
+        read_f32(B279_F_EIGHT) + hana_body_base.pos().y(),
         read_f32(B278_F_FAR_Z),
     ]);
     platform::call5(
@@ -36013,7 +36003,7 @@ pub unsafe fn fn_800b7530(this: usize, owner: u32) {
 /// high - both loads, the CTR move and the tail `bcctr` are literal.
 pub unsafe fn fn_800b7be0(this: usize) {
     let node = this + 0x278;
-    let vtable = read_u32(node) as usize;
+    let vtable = SVtableObjectS::at(node as usize).vtable() as usize;
     platform::call1(read_u32(vtable + 0x10) as usize, node as u32);
 }
 
@@ -36288,7 +36278,7 @@ pub unsafe fn fn_800b6d50(this: usize) {
         ((resource.as_mut_ptr() as *mut u32)) as u32,
         B280_STR_FLOWER2 as u32,
     );
-    let id = if node != 0 { read_u32(node as usize + 0xC) } else { 0 };
+    let id = if node != 0 { SResLookupEntryS::at(node as usize).unk_c() } else { 0 };
     platform::call3(
         B280_FUN_80168180,
         (this + 8) as u32,
@@ -36307,7 +36297,7 @@ pub unsafe fn fn_800b6d50(this: usize) {
         ((resource.as_mut_ptr() as *mut u32)) as u32,
         B280_STR_SKL_ROOT as u32,
     );
-    let id = if node != 0 { read_u32(node as usize + 0xC) } else { 0 };
+    let id = if node != 0 { SResLookupEntryS::at(node as usize).unk_c() } else { 0 };
     platform::call3(
         B280_FUN_80168180,
         (this + 8) as u32,
@@ -37976,7 +37966,7 @@ pub unsafe fn fn_80091930(this: usize) {
     let mut object = this + 0x80;
     let mut index = 0i32;
     while index < 6 {
-        let vtable = read_u32(object) as usize;
+        let vtable = SVtableObjectS::at(object as usize).vtable() as usize;
         let slot = read_u32(vtable + 0x14) as usize;
         platform::call1(slot, object as u32);
         object += 0x0C;
@@ -38025,7 +38015,7 @@ pub unsafe fn fn_80091990(_this: usize) {}
 ///   `stfd f31,0x20(r1)`; `F3E10028 psq_st f31,0x28(r1),0,0`;
 ///   `stw r31,0x1C(r1)`; `806DA750 lwz r3,-0x58B0(r13)` ([`G_CAMERA_OWNER`]);
 ///   `3C830009 addis r4,r3,0x9`; `C3E4FE6C lfs f31,-404(r4)` (camera +
-///   [`CAMERA_Y_FIELD`] = `+0x8FE6C`); `4BFAB7DD bl 0x800789A0`
+///   `dBg_c` `area_top` = `+0x8FE6C`); `4BFAB7DD bl 0x800789A0`
 ///   ([`CAMERA_LEFT`]); `C0029910 lfs f0,-0x66F0(r2)` ([`STAGE_POINT_Z`]);
 ///   `li r31,0`; `stfs f1,8(r1)`; `stfs f31,0xC(r1)`; `stfs f0,0x10(r1)`;
 ///   loop `rlwinm r4,r31,0,16,31`; `addi r5,r1,8`; `li r3,0x25C`;
@@ -38064,7 +38054,7 @@ pub unsafe fn fn_80091990(_this: usize) {}
 /// matches the section-code reader.
 pub unsafe fn fn_800cd1a0() {
     let camera = platform::read_u32(G_CAMERA_OWNER) as usize;
-    let y = read_f32(camera + CAMERA_Y_FIELD);
+    let y = DBg::at(camera).area_top();
     let x = call1_f32(CAMERA_LEFT, camera as u32);
     let z = read_f32(STAGE_POINT_Z);
     // observed: `r1 + 8`, whose address 0x80064610 keeps in `0x80429D98`; the

@@ -30,6 +30,34 @@
       "type": "u16",
       "name": "cursor_row",
       "evidence": "u16 row cursor incremented at the end of fn_80083fc0 runs"
+    },
+    {
+      "offset": 3094,
+      "size": 2,
+      "type": "u16",
+      "name": "start_x",
+      "evidence": "descriptor field read by the tile run walkers"
+    },
+    {
+      "offset": 3096,
+      "size": 2,
+      "type": "u16",
+      "name": "start_y",
+      "evidence": "descriptor field read by the tile run walkers"
+    },
+    {
+      "offset": 3098,
+      "size": 2,
+      "type": "u16",
+      "name": "width",
+      "evidence": "descriptor field read by the tile run walkers"
+    },
+    {
+      "offset": 3100,
+      "size": 2,
+      "type": "u16",
+      "name": "height",
+      "evidence": "descriptor field read by the tile run walkers"
     }
   ]
 }

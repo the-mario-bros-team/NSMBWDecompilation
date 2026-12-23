@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::SResLookupEntryS;
 use crate::game::layouts::{DActor, DBaseActor, DaRotBarnar, FBase, SRotBarnarRecordS};
 use crate::game::bases::*;
 
@@ -357,7 +358,7 @@ pub unsafe fn fn_8072c180(actor: usize) {
     let pane_id = if entry == 0 {
         0
     } else {
-        platform::read_u32(entry as usize + 0xC)
+        SResLookupEntryS::at(entry as usize).unk_c()
     };
 
     // The C passes a 60-byte stack block to 0x80168180.

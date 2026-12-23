@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::SArchiveCellS;
+use crate::game::layouts::SVtableObjectS;
 use crate::game::layouts::{DActor, DBaseActor, DBg, DaFarBG, DaFarBGCMdlDataT, FBase, FBaseStageFieldsS, MVec2, MVec3, SFarBgCellGroupS, SFarBgCellS, SFarBgGridS, SFarBgParamNodeS, SFarBgQuadS, SFarBgRowGroupS, SFarBgTileS, SResDictNodeS, SSceneColliderS};
 use crate::game::worldmap::*;
 
@@ -635,7 +637,7 @@ pub unsafe fn fn_80118da0(object: usize) -> u32 {
 /// the address arithmetic and the byte store are literal.
 pub unsafe fn fn_801191e0(base: usize, arg: u32, index: i32) -> u8 {
     let object = base + (index as usize) * 0x114 + 0x18;
-    let vtable = platform::read_u32(object) as usize;
+    let vtable = SVtableObjectS::at(object as usize).vtable() as usize;
     let entry = platform::read_u32(vtable + 0xB0) as usize;
     let result = platform::call4(entry, object as u32, arg, 0, 0) as u8;
     platform::write_u8(base + index as usize + SFarBgTileS::OFFSET_UNK_12, result);
@@ -1744,7 +1746,7 @@ pub unsafe fn fn_80116430(
             0x18,
             far_bgc_mdl_data_t.effect(),
         );
-        if platform::read_i32(cell as usize + 0x24) == 0 {
+        if SArchiveCellS::at(cell as usize).unk_24() == 0 {
             let _ = call_f64_u32(
                 FUN_801680E0,
                 read_f32(W89_R2_5C1C_ZERO) as f64,
@@ -2016,10 +2018,8 @@ pub unsafe fn fn_80117dc0(controller: usize) {
         }
     }
     let zero = read_f32(W89_R2_5C1C_ZERO);
-    for offset in [
-        0x43Cu16, 0x438, 0x448, 0x444, 0x454, 0x450, 0x460, 0x45C, 0x46C, 0x468, 0x478, 0x474,
-    ] {
-        write_f32(controller + offset as usize, zero);
+    for offset in [DaFarBG::OFFSET_UNK_43C, DaFarBG::OFFSET_UNK_438, DaFarBG::OFFSET_UNK_448, DaFarBG::OFFSET_UNK_444, DaFarBG::OFFSET_UNK_454, DaFarBG::OFFSET_UNK_450, DaFarBG::OFFSET_UNK_460, DaFarBG::OFFSET_UNK_45C, DaFarBG::OFFSET_UNK_46C, DaFarBG::OFFSET_UNK_468, DaFarBG::OFFSET_UNK_478, DaFarBG::OFFSET_UNK_474] {
+        write_f32(controller + offset, zero);
     }
     let first_a = crate::platform::in_frame(0x8011_6A70, || fn_80116a70(controller, 0));
     let first_b = crate::platform::in_frame(0x8011_6AC0, || fn_80116ac0(controller, 0));
