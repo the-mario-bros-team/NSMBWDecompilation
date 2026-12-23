@@ -8,6 +8,7 @@
 use crate::game::enemies::*;
 use crate::game::layouts::{DActorMultiState, DBaseActor, DEn};
 use crate::game::layouts::{DaEnRedRing};
+use crate::game::layouts::{DaEnRedRingSlot};
 
 
 /// Copies the red-ring actor's `+0x544` matrix into the effect record at
@@ -83,8 +84,8 @@ pub unsafe fn fn_80af0230(actor: usize, player_index: u32) -> u32 {
     let slot = actor + player_index as usize * 8;
 
     // 0x80B312AC = 16.0 (x band), 0x80B312B0 = 24.0 (y band).
-    if read_f32(slot + 0x688).abs() <= read_f32(crate::platform::rel(0x80B3_12AC)) {
-        u32::from(read_f32(slot + 0x68C).abs() <= read_f32(crate::platform::rel(0x80B3_12B0)))
+    if (DaEnRedRingSlot::at(slot as usize).unk_688()).abs() <= read_f32(crate::platform::rel(0x80B3_12AC)) {
+        u32::from((DaEnRedRingSlot::at(slot as usize).unk_68c()).abs() <= read_f32(crate::platform::rel(0x80B3_12B0)))
     } else {
         0
     }
@@ -126,8 +127,8 @@ pub unsafe fn fn_80af02c0(actor: usize, player_index: u32) {
 
     if player == 0 {
         let sentinel = platform::read_u32(crate::platform::rel(0x80B3_12B4)); // 1000000.0
-        platform::write_u32(slot + 0x688, sentinel);
-        platform::write_u32(slot + 0x68C, sentinel);
+        DaEnRedRingSlot::at(slot as usize).set_unk_688(f32::from_bits(sentinel));
+        DaEnRedRingSlot::at(slot as usize).set_unk_68c(f32::from_bits(sentinel));
     } else {
         // observed 0x80AF02F0/0x80AF02FC: both slots are 12 bytes (`+0/+4/+8`
         // stores by 0x8006CED0) with the y terms read at `0x18`/`0xC`.
@@ -144,8 +145,8 @@ pub unsafe fn fn_80af02c0(actor: usize, player_index: u32) {
             actor as u32,
         );
         let absolute = call1_f64_ret_f64(FN_80101AA0, player_position[0] as f64);
-        write_f32(slot + 0x688, absolute as f32 - actor_position[0]);
-        write_f32(slot + 0x68C, player_position[1] - actor_position[1]);
+        DaEnRedRingSlot::at(slot as usize).set_unk_688(absolute as f32 - actor_position[0]);
+        DaEnRedRingSlot::at(slot as usize).set_unk_68c(player_position[1] - actor_position[1]);
     }
 }
 
@@ -313,8 +314,8 @@ pub unsafe fn fn_80af04a0(actor: usize) {
             && call2(FN_80056CF0, player, 4) == 0
         {
             let slot = actor + index as usize * 8;
-            platform::write_u32(slot + 0x6A8, platform::read_u32(slot + 0x688));
-            platform::write_u32(slot + 0x6AC, platform::read_u32(slot + 0x68C));
+            platform::write_u32(slot + DaEnRedRingSlot::OFFSET_UNK_6A8, DaEnRedRingSlot::at(slot as usize).unk_688().to_bits());
+            platform::write_u32(slot + DaEnRedRingSlot::OFFSET_UNK_6AC, DaEnRedRingSlot::at(slot as usize).unk_68c().to_bits());
             crate::platform::in_frame(crate::platform::rel(0x80AF_02C0u32), || fn_80af02c0(actor, index));
             if crate::platform::in_frame(crate::platform::rel(0x80AF_0230u32), || fn_80af0230(actor, index)) != 0 {
                 call3(FN_80195380, platform::read_u32(DAT_8042A488), 0xB6, 1);
