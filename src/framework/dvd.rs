@@ -221,7 +221,7 @@ pub unsafe fn ddyl_slot_poll_release(this: usize) -> u32 {
     let ok = ddyl_slot_release_if_loaded(this);
     if ok != 0 {
         let vtable = DDvdLoader::at(this).unk_0_by_1(DDvdLoader::OFFSET_VPTR) as usize;
-        let slot = read_u32(vtable + 0xc) as usize;
+        let slot = read_u32(vtable + crate::game::vslot::D_DVD_LOADER_RELEASE_RESOURCE) as usize;
         platform::call1(slot, this as u32);
         loader.set_data(0);
         loader.set_heap(0);
@@ -264,7 +264,7 @@ pub unsafe fn ddyl_slot_release_if_loaded(this: usize) -> u32 {
             return 0;
         }
         let vtable = DDvdLoader::at(this).unk_0_by_1(DDvdLoader::OFFSET_VPTR) as usize;
-        let slot = read_u32(vtable + 0xc) as usize;
+        let slot = read_u32(vtable + crate::game::vslot::D_DVD_LOADER_RELEASE_RESOURCE) as usize;
         platform::call1(slot, this as u32);
     }
     1
