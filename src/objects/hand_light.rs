@@ -8,6 +8,7 @@
 use crate::game::bases::*;
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DaHandLight};
+use crate::game::layouts::{DaHandLightCurrent};
 
 
 /// Event hook that rebuilds a caller-owned matrix for a quarter-turn pose.
@@ -57,7 +58,7 @@ pub unsafe fn fn_806907d0(this: usize, event: u32, out: usize) {
     }
 
     let source = platform::read_u32(this + 4) as usize;
-    let angle = crate::platform::GuestLocal::<u16>::new( 0x4000u16.wrapping_sub(platform::read_u16(source + 0x104)));
+    let angle = crate::platform::GuestLocal::<u16>::new( 0x4000u16.wrapping_sub(DBaseActor::at(source).angle().z() as u16));
     let target = platform::read_u32(out) as usize;
     let mut matrix = crate::platform::GuestLocal::new( [0f32; 14]);
 
@@ -467,7 +468,7 @@ pub unsafe fn fn_80691250(actor: usize) -> usize {
     let mut current = actor;
     // observed: the C unrolls five steps before recursing on the same chain.
     for _ in 0..5 {
-        let child = platform::read_u32(current + 0x30) as usize;
+        let child = DaHandLightCurrent::at(current as usize).unk_30() as usize;
         if vmethod0(child, 0xC) != 0 {
             return current;
         }
