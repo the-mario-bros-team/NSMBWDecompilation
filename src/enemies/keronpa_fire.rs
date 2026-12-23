@@ -123,7 +123,8 @@ pub unsafe fn da_keronpa_fire_execute_state_follow(this: usize) {
     let mut angle = crate::game::layouts::DaKeronpaFire::at(this as usize).unk_506() as i16 as i32;
     if angle != 0 {
         angle += 0x800;
-        if angle < 0 {
+        // `extsh.`: the sign of the low halfword.
+        if (angle as i16) < 0 {
             angle = 0;
             crate::game::layouts::DBaseActor::at(this as usize).scale().set_x(one);
             crate::game::layouts::DBaseActor::at(this as usize).scale().set_y(one);
