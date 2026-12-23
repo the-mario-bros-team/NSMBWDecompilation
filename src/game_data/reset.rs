@@ -918,9 +918,8 @@ pub unsafe fn fn_80107fc0(this: usize) {
     let buffer = platform::call3(FUN_802B9240, 0x24, count, 4) as usize;
     let mut handle = 0u32;
     if buffer != 0 {
-        let mut params = crate::platform::GuestLocal::new( [0u32; 2]);
+        let mut params = crate::platform::GuestLocal::new([0u32; 1]);
         params[0] = platform::read_u32(SDA_53D8_WORD);
-        params[1] = 0x4330_0000;
         let canvas =
             platform::read_u32(platform::read_u32(SDA_5200_OBJECT) as usize) as usize;
         let width = platform::read_u16(canvas + 4) as u32;
