@@ -1,0 +1,94 @@
+{
+  "name": "daEnJimenPakkun_c",
+  "base": "dEn_c",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1316,
+      "size": 32,
+      "type": "dHeapAllocator_c",
+      "name": "heap",
+      "note": "address passed to dHeapAllocator_c::__ct in da_en_jimen_pakkun_c_class_init"
+    },
+    {
+      "offset": 1348,
+      "size": 64,
+      "type": "mdl_c",
+      "name": "model",
+      "note": "address passed to m3d::mdl_c::__ct in da_en_jimen_pakkun_c_class_init"
+    },
+    {
+      "offset": 1412,
+      "size": 56,
+      "type": "fanm_c",
+      "name": "anim",
+      "note": "address passed to m3d::fanm_c::__ct; the code then stores DAT_80B330E0 at this address"
+    },
+    {
+      "offset": 1468,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5bc"
+    },
+    {
+      "offset": 1472,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5c0"
+    },
+    {
+      "offset": 1476,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5c4"
+    },
+    {
+      "offset": 1480,
+      "size": 4,
+      "type": "mAllocator_c:0x1C",
+      "name": "alloc",
+      "note": "address passed to mAllocator_c::__ct in da_en_jimen_pakkun_c_class_init"
+    },
+    {
+      "offset": 1508,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5e4"
+    },
+    {
+      "offset": 1512,
+      "size": 4,
+      "type": "dCc_c:0xA4",
+      "name": "cc",
+      "note": "address passed to dCc_c::__ct; size is the gap to the next sub-object"
+    },
+    {
+      "offset": 1676,
+      "size": 4,
+      "type": "CcSlot_c:0xEC",
+      "name": "cc_slot",
+      "note": "address passed to dCc_c::__ct; size is the remainder of the 0x778-byte allocation (assumed)"
+    },
+    {
+      "offset": 1876,
+      "size": 4,
+      "type": "f32",
+      "name": "fire_x",
+      "note": "lfs f1 in fn_80a90c20, passed as x to the fire effect call 0x80078470"
+    },
+    {
+      "offset": 1880,
+      "size": 4,
+      "type": "f32",
+      "name": "fire_y",
+      "note": "lfs f2 in fn_80a90c20, passed as y to the fire effect call 0x80078470"
+    },
+    {
+      "offset": 1908,
+      "size": 4,
+      "type": "u32",
+      "name": "fire_kind",
+      "note": "lwz in fn_80a90c20; times 12 it indexes the three-count table at DAT_80B2E9C0"
+    }
+  ]
+}

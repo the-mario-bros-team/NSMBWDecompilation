@@ -54,11 +54,47 @@
       "note": "create and setAnm in fn_80a771d0 and fn_80a77420; setFrame and getFrameMax in fn_80a77c30; setPlayMode in fn_80a78940 and fn_80a78a70; vtable slot +0x14 in fn_80a77e60 (variants other than 4)"
     },
     {
+      "offset": 1472,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5c0"
+    },
+    {
+      "offset": 1476,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5c4"
+    },
+    {
+      "offset": 1508,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5e4"
+    },
+    {
       "offset": 1512,
       "size": 4,
       "type": "u32",
       "name": "mat_anm",
       "note": "variant 4 only: create, setAnm and setFrame in fn_80a771d0; vtable slot +0x18 in fn_80a771d0; vtable slot +0x14 in fn_80a77f50 (variant 4)"
+    },
+    {
+      "offset": 1516,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5ec"
+    },
+    {
+      "offset": 1520,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5f0"
+    },
+    {
+      "offset": 1552,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_610"
     },
     {
       "offset": 1556,

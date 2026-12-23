@@ -8,7 +8,8 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
-use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEn, DaEnPata, FBase, RootShellNode};
+use crate::game::layouts::{DActor, DaEnPata};
+use crate::game::layouts::{DActorMultiState, DBaseActor, DEn, FBase, RootShellNode};
 use super::common_ag::*;
 use crate::platform::rel;
 
@@ -549,46 +550,47 @@ pub unsafe fn register_pata_states() {
 /// `-0x7FCD6764` literal in the export is the `0x8032989C` vtable.
 pub unsafe fn da_en_pata_c_class_init() -> usize {
     let this = call1(F_BASE_NW, 0xAB0) as usize;
+    let pata = DaEnPata::at(this);
     if this == 0 {
         return this;
     }
     call1(FN_80037EF0, this as u32);
-    platform::write_u32(this + 0x60, rel(0x80B5_B10C));
-    call1(D_HEAP_ALLOCATOR_CT, (this + 0x7DC) as u32);
-    platform::write_u32(this + 0x7F8, 0);
-    call1(MDL_CT, (this + 0x7FC) as u32);
-    call1(FANM_CT, (this + 0x83C) as u32);
-    platform::write_u32(this + 0x83C, rel(0x80B3_30E0));
-    platform::write_u32(this + 0x874, 0);
-    platform::write_u32(this + 0x878, 0x8032_95D8);
-    platform::write_u32(this + 0x87C, 0);
-    platform::write_u32(this + 0x880, 0);
-    call1(M_ALLOCATOR_CT, (this + 0x884) as u32);
-    platform::write_u32(this + 0x878, 0x8032_9548);
-    platform::write_u32(this + 0x8A0, 0);
-    call1(EFFECT_CT, (this + 0x8D8) as u32);
-    platform::write_u32(this + 0x9EC, 0);
-    platform::write_u32(this + 0x9F0, 0);
-    platform::write_u8(this + 0x9F4, 0);
-    platform::write_u8(this + 0x9F5, 0);
-    platform::write_u32(this + 0x9F8, 0);
-    platform::write_u32(this + 0x9FC, 0);
+    platform::write_u32(this + DActor::OFFSET_VPTR, rel(0x80B5_B10C));
+    call1(D_HEAP_ALLOCATOR_CT, pata.heap_addr());
+    pata.set_unk_7f8(0);
+    call1(MDL_CT, pata.model_addr());
+    call1(FANM_CT, pata.anm_addr());
+    platform::write_u32(pata.anm_addr() as usize, rel(0x80B3_30E0));
+    pata.set_unk_874(0);
+    pata.set_unk_878(0x8032_95D8);
+    pata.set_unk_87c(0);
+    pata.set_unk_880(0);
+    call1(M_ALLOCATOR_CT, pata.allocator_addr());
+    pata.set_unk_878(0x8032_9548);
+    pata.set_unk_8a0(0);
+    call1(EFFECT_CT, pata.effect_addr());
+    pata.set_unk_9ec(0);
+    pata.set_unk_9f0(0);
+    pata.set_unk_9f4(0);
+    pata.set_unk_9f5(0);
+    pata.set_unk_9f8(0);
+    pata.set_unk_9fc(0);
 
-    platform::write_u32(this + 0x8D8, 0x8032_989C);
-    let helper_vtable = platform::read_u32(this + 0x8D8) as usize;
+    platform::write_u32(pata.effect_addr() as usize, 0x8032_989C);
+    let helper_vtable = platform::read_u32(pata.effect_addr() as usize) as usize;
     let helper_init = platform::read_u32(helper_vtable + 0x98) as usize;
-    call1(helper_init, (this + 0x8D8) as u32);
+    call1(helper_init, pata.effect_addr());
 
-    platform::write_u32(this + 0xA10, rel(0x80B5_B440));
-    platform::write_u32(this + 0xA14, this as u32);
-    platform::write_u32(this + 0x60, rel(0x80B5_FED4));
-    platform::write_u32(this + 0xA18, 0);
-    call1(MDL_CT, (this + 0xA1C) as u32);
-    call1(FANM_CT, (this + 0xA5C) as u32);
-    platform::write_u32(this + 0xA5C, rel(0x80B3_30E0));
-    platform::write_u32(this + 0xAA0, 0);
-    platform::write_u32(this + 0xAA4, 0);
-    platform::write_u16(this + 0xAA8, 0);
+    pata.set_unk_a10(rel(0x80B5_B440));
+    pata.set_unk_a14(this as u32);
+    platform::write_u32(this + DActor::OFFSET_VPTR, rel(0x80B5_FED4));
+    platform::write_u32(pata.res_file_addr() as usize, 0);
+    call1(MDL_CT, pata.wing_model_addr());
+    call1(FANM_CT, pata.wing_anm_addr());
+    platform::write_u32(pata.wing_anm_addr() as usize, rel(0x80B3_30E0));
+    pata.set_unk_aa0(0);
+    pata.set_effect_latch(0);
+    pata.set_wing_angle(0);
     this
 }
 

@@ -6,7 +6,9 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ChainNode};
 use crate::game::enemies::*;
+use crate::game::layouts::{DActor};
 use crate::game::layouts::{DaEnLargeBarnar};
 use super::common_ag::*;
 use crate::platform::rel;
@@ -79,41 +81,42 @@ pub unsafe fn da_en_large_barnar_initialize_state_fire(actor: usize) {
 /// allocation in `r3`, as in every other constructor in this file.
 pub unsafe fn da_en_large_barnar_c_class_init() -> usize {
     let base = call1(F_BASE_NW, 0x0BE8) as usize;
+    let barnar = DaEnLargeBarnar::at(base);
     if base != 0 {
         call1(D_EN_CT, base as u32);
-        platform::write_u32(base + 0x60, rel(0x80B3_3F5C));
-        call1(D_HEAP_ALLOCATOR_CT, (base + 0x524) as u32);
-        platform::write_u32(base + 0x540, 0);
+        platform::write_u32(base + DActor::OFFSET_VPTR, rel(0x80B3_3F5C));
+        call1(D_HEAP_ALLOCATOR_CT, barnar.heap_addr());
+        barnar.set_unk_540(0);
 
-        call1(MDL_CT, (base + 0x544) as u32);
-        platform::write_u32(base + 0x584, 0);
-        platform::write_u32(base + 0x588, 0x8032_95D8);
-        platform::write_u32(base + 0x58C, 0);
-        platform::write_u32(base + 0x590, 0);
-        call1(M_ALLOCATOR_CT, (base + 0x594) as u32);
-        platform::write_u32(base + 0x588, 0x8032_9578);
-        platform::write_u32(base + 0x5B0, 0);
+        call1(MDL_CT, barnar.model_a_addr());
+        barnar.set_unk_584(0);
+        platform::write_u32(barnar.tex_srt_a_addr() as usize, 0x8032_95D8);
+        barnar.set_unk_58c(0);
+        barnar.set_unk_590(0);
+        call1(M_ALLOCATOR_CT, barnar.alloc_a_addr());
+        platform::write_u32(barnar.tex_srt_a_addr() as usize, 0x8032_9578);
+        barnar.set_unk_5b0(0);
 
-        call1(MDL_CT, (base + 0x5B4) as u32);
-        platform::write_u32(base + 0x5F4, 0);
-        platform::write_u32(base + 0x5F8, 0x8032_95D8);
-        platform::write_u32(base + 0x5FC, 0);
-        platform::write_u32(base + 0x600, 0);
-        call1(M_ALLOCATOR_CT, (base + 0x604) as u32);
-        platform::write_u32(base + 0x5F8, 0x8032_9578);
-        platform::write_u32(base + 0x620, 0);
+        call1(MDL_CT, barnar.model_b_addr());
+        barnar.set_unk_5f4(0);
+        platform::write_u32(barnar.tex_srt_b_addr() as usize, 0x8032_95D8);
+        barnar.set_unk_5fc(0);
+        barnar.set_unk_600(0);
+        call1(M_ALLOCATOR_CT, barnar.alloc_b_addr());
+        platform::write_u32(barnar.tex_srt_b_addr() as usize, 0x8032_9578);
+        barnar.set_unk_620(0);
 
-        call1(D_BG_CTR_CT, (base + 0x62C) as u32);
-        call1(EFFECT_CT, (base + 0x744) as u32);
-        platform::write_u32(base + 0x744, 0x8032_9958);
+        call1(D_BG_CTR_CT, barnar.bg_ctr().addr);
+        call1(EFFECT_CT, barnar.effect_a_addr());
+        platform::write_u32(barnar.effect_a_addr() as usize, 0x8032_9958);
         platform::write_u32(base + 0x858, 0);
         platform::write_u32(base + 0x85C, 0);
         platform::write_u8(base + 0x860, 0);
         platform::write_u8(base + 0x861, 0);
         platform::write_u32(base + 0x864, 0);
         platform::write_u32(base + 0x868, 0);
-        call1(EFFECT_CT, (base + 0x86C) as u32);
-        platform::write_u32(base + 0x86C, 0x8032_9958);
+        call1(EFFECT_CT, barnar.effect_b_addr());
+        platform::write_u32(barnar.effect_b_addr() as usize, 0x8032_9958);
 
         platform::write_u32(base + 0x980, 0);
         platform::write_u32(base + 0x984, 0);
@@ -121,10 +124,10 @@ pub unsafe fn da_en_large_barnar_c_class_init() -> usize {
         platform::write_u8(base + 0x989, 0);
         platform::write_u32(base + 0x98C, 0);
         platform::write_u32(base + 0x990, 0);
-        platform::write_u32(base + 0x60, rel(0x80B5_5AB0));
+        platform::write_u32(base + DActor::OFFSET_VPTR, rel(0x80B5_5AB0));
 
-        call1(EFFECT_CT, (base + 0x998) as u32);
-        platform::write_u32(base + 0x998, 0x8032_9958);
+        call1(EFFECT_CT, barnar.effect_c_addr());
+        platform::write_u32(barnar.effect_c_addr() as usize, 0x8032_9958);
         platform::write_u32(base + 0xAAC, 0);
         platform::write_u32(base + 0xAB0, 0);
         platform::write_u8(base + 0xAB4, 0);
@@ -132,8 +135,8 @@ pub unsafe fn da_en_large_barnar_c_class_init() -> usize {
         platform::write_u32(base + 0xAB8, 0);
         platform::write_u32(base + 0xABC, 0);
 
-        call1(EFFECT_CT, (base + 0xAC0) as u32);
-        platform::write_u32(base + 0xAC0, 0x8032_9958);
+        call1(EFFECT_CT, barnar.effect_d_addr());
+        platform::write_u32(barnar.effect_d_addr() as usize, 0x8032_9958);
         platform::write_u32(base + 0xBD4, 0);
         platform::write_u32(base + 0xBD8, 0);
         platform::write_u8(base + 0xBDC, 0);
@@ -361,7 +364,7 @@ pub unsafe fn fn_80ab7640() -> usize {
 pub unsafe fn fn_80ab7730(this: usize) -> usize {
     let mut node = this;
     for _ in 0..5 {
-        let child = platform::read_u32(node + 0x30) as usize;
+        let child = ChainNode::at(node).child() as usize;
         let test = platform::read_u32(platform::read_u32(child) as usize + 0xC) as usize;
         if call1(test, child as u32) != 0 {
             return node;

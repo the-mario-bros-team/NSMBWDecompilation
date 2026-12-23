@@ -8,6 +8,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ChainNode};
 use crate::game::enemies::*;
 use crate::game::layouts::{BubbleTail, DActor, DBaseActor, DaEnBubble};
 
@@ -214,26 +215,26 @@ pub unsafe fn da_en_bubble_initialize_state_die_fall(actor: usize) {
 /// unroll is kept straight-line so the returned object stays the parent.
 pub unsafe fn fn_80a2f830(this: usize) -> usize {
     let mut node = this;
-    if w133_vt0_ret(platform::read_u32(node + 0x30) as usize, 0xC) != 0 {
+    if w133_vt0_ret(ChainNode::at(node).child() as usize, 0xC) != 0 {
         return node;
     }
-    node = platform::read_u32(node + 0x30) as usize;
-    if w133_vt0_ret(platform::read_u32(node + 0x30) as usize, 0xC) != 0 {
+    node = ChainNode::at(node).child() as usize;
+    if w133_vt0_ret(ChainNode::at(node).child() as usize, 0xC) != 0 {
         return node;
     }
-    node = platform::read_u32(node + 0x30) as usize;
-    if w133_vt0_ret(platform::read_u32(node + 0x30) as usize, 0xC) != 0 {
+    node = ChainNode::at(node).child() as usize;
+    if w133_vt0_ret(ChainNode::at(node).child() as usize, 0xC) != 0 {
         return node;
     }
-    node = platform::read_u32(node + 0x30) as usize;
-    if w133_vt0_ret(platform::read_u32(node + 0x30) as usize, 0xC) != 0 {
+    node = ChainNode::at(node).child() as usize;
+    if w133_vt0_ret(ChainNode::at(node).child() as usize, 0xC) != 0 {
         return node;
     }
-    node = platform::read_u32(node + 0x30) as usize;
-    if w133_vt0_ret(platform::read_u32(node + 0x30) as usize, 0xC) != 0 {
+    node = ChainNode::at(node).child() as usize;
+    if w133_vt0_ret(ChainNode::at(node).child() as usize, 0xC) != 0 {
         return node;
     }
-    platform::in_frame(rel(0x80A2_F830u32), || fn_80a2f830(platform::read_u32(node + 0x30) as usize))
+    platform::in_frame(rel(0x80A2_F830u32), || fn_80a2f830(ChainNode::at(node).child() as usize))
 }
 
 /// Compares the part of a candidate name after its last colon with the same part of this object's

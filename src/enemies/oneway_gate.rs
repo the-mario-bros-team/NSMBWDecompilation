@@ -7,7 +7,8 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
-use crate::game::layouts::{DActor, DBaseActor, DEn, DaEnOnewayGate, OnewayGatePlayer};
+use crate::game::layouts::{DActor, DaEnOnewayGate};
+use crate::game::layouts::{DBaseActor, DEn, OnewayGatePlayer};
 
 /// `dBg_ctr_c::set( dActor_c*, float, float, float, float, void (*)( dActor_c*, dActor_c* ), void (*)( dActor_c*, dActor_c* ), void (*)( dActor_c*, dActor_c*, unsigned char ), unsigned char, unsigned char, mVec3_c* )`.
 const D_BG_CTR_SET_8007FA40: usize = 0x8007_FA40;
@@ -252,13 +253,14 @@ pub unsafe fn register_oneway_gate_states() {
 /// high - the size, the vtable and all four initialisers are literal.
 pub unsafe fn da_en_oneway_gate_c_class_init() -> usize {
     let actor = call1(F_BASE_NW, 0x640) as usize;
+    let gate = DaEnOnewayGate::at(actor);
     if actor != 0 {
         call1(D_EN_CT, actor as u32);
-        platform::write_u32(actor + 0x60, rel(EN80_VT_80B5DE40));
-        call1(D_HEAP_ALLOCATOR_CT, (actor + 0x524) as u32);
-        platform::write_u32(actor + 0x540, 0);
-        call1(SMDL_CT, (actor + 0x544) as u32);
-        call1(D_BG_CTR_CT, (actor + 0x558) as u32);
+        platform::write_u32(actor + DActor::OFFSET_VPTR, rel(EN80_VT_80B5DE40));
+        call1(D_HEAP_ALLOCATOR_CT, gate.heap_addr());
+        gate.set_res_file(0);
+        call1(SMDL_CT, gate.static_mdl_addr());
+        call1(D_BG_CTR_CT, gate.bg_ctr_addr());
     }
     actor
 }

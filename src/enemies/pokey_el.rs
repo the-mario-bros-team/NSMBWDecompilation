@@ -6,8 +6,10 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ChainNode};
 use crate::game::enemies::*;
-use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEn, DaEnSanboEl, SourceRecord};
+use crate::game::layouts::{DActor, DaEnSanboEl};
+use crate::game::layouts::{DActorMultiState, DBaseActor, DEn, SourceRecord};
 
 /// `dCc_c::clear( void )`.
 const D_CC_CLEAR: usize = 0x8008_C2C0;
@@ -671,22 +673,23 @@ pub unsafe fn register_sanbo_el_states() {
 /// are inferred from the following binder.
 pub unsafe fn da_en_sanbo_el_c_class_init() -> usize {
     let actor = call1(F_BASE_NW, 0x618) as usize;
+    let segment = DaEnSanboEl::at(actor);
     if actor != 0 {
         call1(D_EN_CT, actor as u32);
-        platform::write_u32(actor + 0x60, rel(W119_VTABLE_80B65138) as u32);
-        call1(D_HEAP_ALLOCATOR_CT, (actor + 0x524) as u32);
-        platform::write_u32(actor + 0x540, 0);
+        platform::write_u32(actor + DActor::OFFSET_VPTR, rel(W119_VTABLE_80B65138) as u32);
+        call1(D_HEAP_ALLOCATOR_CT, segment.heap_addr());
+        platform::write_u32(segment.res_file_addr() as usize, 0);
         call5(
             CONSTRUCT_ARRAY,
-            (actor + 0x544) as u32,
+            segment.models_addr(),
             MDL_CT as u32,
             MDL_DT as u32,
             0x40,
             2,
         );
-        platform::write_u32(actor + 0x5C4, 0);
-        platform::write_u16(actor + 0x5C8, 0);
-        platform::write_u32(actor + 0x5D0, 1);
+        segment.set_model_index(0);
+        segment.set_phase(0);
+        segment.set_alive(1);
     }
     actor
 }
@@ -1452,26 +1455,26 @@ pub unsafe fn fn_80afece0() -> u32 {
 /// separate function and recurses into itself.
 pub unsafe fn fn_80afedd0(this: usize) -> usize {
     let mut node = this;
-    if w133_vt0_ret(platform::read_u32(node + 0x30) as usize, 0xC) != 0 {
+    if w133_vt0_ret(ChainNode::at(node).child() as usize, 0xC) != 0 {
         return node;
     }
-    node = platform::read_u32(node + 0x30) as usize;
-    if w133_vt0_ret(platform::read_u32(node + 0x30) as usize, 0xC) != 0 {
+    node = ChainNode::at(node).child() as usize;
+    if w133_vt0_ret(ChainNode::at(node).child() as usize, 0xC) != 0 {
         return node;
     }
-    node = platform::read_u32(node + 0x30) as usize;
-    if w133_vt0_ret(platform::read_u32(node + 0x30) as usize, 0xC) != 0 {
+    node = ChainNode::at(node).child() as usize;
+    if w133_vt0_ret(ChainNode::at(node).child() as usize, 0xC) != 0 {
         return node;
     }
-    node = platform::read_u32(node + 0x30) as usize;
-    if w133_vt0_ret(platform::read_u32(node + 0x30) as usize, 0xC) != 0 {
+    node = ChainNode::at(node).child() as usize;
+    if w133_vt0_ret(ChainNode::at(node).child() as usize, 0xC) != 0 {
         return node;
     }
-    node = platform::read_u32(node + 0x30) as usize;
-    if w133_vt0_ret(platform::read_u32(node + 0x30) as usize, 0xC) != 0 {
+    node = ChainNode::at(node).child() as usize;
+    if w133_vt0_ret(ChainNode::at(node).child() as usize, 0xC) != 0 {
         return node;
     }
-    platform::in_frame(rel(0x80AF_EDD0u32), || fn_80afedd0(platform::read_u32(node + 0x30) as usize))
+    platform::in_frame(rel(0x80AF_EDD0u32), || fn_80afedd0(ChainNode::at(node).child() as usize))
 }
 
 /// Returns 1 when the text after the last colon of this object's own name matches the text after

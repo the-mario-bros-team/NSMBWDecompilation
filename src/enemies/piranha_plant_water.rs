@@ -5,8 +5,12 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ChainNode};
 use crate::game::enemies::*;
-use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEn, DaEnWaterPakkun, FBase};
+use crate::game::layouts::{DBaseActor};
+use crate::game::layouts::{DActor};
+use crate::game::layouts::{DaEnWaterPakkun};
+use crate::game::layouts::{DActorMultiState, DEn, FBase};
 
 /// `dEn_c::fumistepSE( dActor_c* )`.
 const D_EN_FUMISTEP_SE: usize = 0x8009_6CA0;
@@ -76,7 +80,7 @@ pub unsafe fn da_en_water_pakkun_execute_state_foo_rise(actor: usize) {
 
     if pakkun.contact_latched() == 0 && target != 0 {
         if ro_f32(F_40) + (ro_f32(F_48) + body.pos().y())
-            <= read_f32(target + 0xB0)
+            <= DBaseActor::at(target).pos().y()
         {
             if call2_f64(FANM_CHECK_FRAME, 0.0, pakkun.body_anm().addr) != 0 {
                 call3_f64(
@@ -183,7 +187,7 @@ pub unsafe fn da_en_water_pakkun_execute_state_foo_fall(actor: usize) {
     let target = call1(F_MANAGER_SEARCH_BASE_BY_ID, pakkun.target_id()) as usize;
 
     if pakkun.contact_latched() == 0 && target != 0 {
-        if read_f32(target + 0xB0)
+        if DBaseActor::at(target).pos().y()
             <= ro_f32(F_40) + (ro_f32(F_48) + body.pos().y())
         {
             if call2_f64(FANM_CHECK_FRAME, 0.0, pakkun.body_anm().addr) != 0 {
@@ -531,7 +535,7 @@ pub unsafe fn fn_80b24960(object: usize) -> usize {
     let mut current = object;
     let mut step = 0;
     while step < 5 {
-        let owner = platform::read_u32(current + 0x30) as usize;
+        let owner = ChainNode::at(current).child() as usize;
         let vtable = platform::read_u32(owner) as usize;
         // inferred: the +0xC slot takes the owner in r3 with no printed
         // argument.
@@ -778,35 +782,36 @@ pub unsafe fn fn_80b23610(actor: usize) {
 /// literal; the body ends with the `mr r3,r29` return of the allocation.
 pub unsafe fn da_en_water_pakkun_c_class_init() -> usize {
     let actor = call1(F_BASE_NW, 0x858) as usize;
+    let pakkun = DaEnWaterPakkun::at(actor);
 
     if actor != 0 {
         call1(D_EN_CT, actor as u32);
-        platform::write_u32(actor + 0x60, rel(W110_PAKKUN_VTABLE));
-        call1(D_HEAP_ALLOCATOR_CT, (actor + 0x524) as u32);
-        platform::write_u32(actor + 0x540, 0);
-        call1(MDL_CT, (actor + 0x544) as u32);
-        call1(FANM_CT, (actor + 0x584) as u32);
+        platform::write_u32(actor + DActor::OFFSET_VPTR, rel(W110_PAKKUN_VTABLE));
+        call1(D_HEAP_ALLOCATOR_CT, pakkun.heap_alloc_addr());
+        platform::write_u32(pakkun.res_file_addr() as usize, 0);
+        call1(MDL_CT, pakkun.body_mdl().addr);
+        call1(FANM_CT, pakkun.body_anm().addr);
         platform::write_u32(actor + 0x584, rel(W110_ANIM_VTABLE));
-        platform::write_u16(actor + 0x5BC, 0);
-        platform::write_u16(actor + 0x5BE, 0);
-        platform::write_u32(actor + 0x5E8, 0);
-        platform::write_u32(actor + 0x5F0, 0);
-        call1(EFFECT_CT, (actor + 0x600) as u32);
-        platform::write_u32(actor + 0x714, 0);
-        platform::write_u32(actor + 0x718, 0);
-        platform::write_u8(actor + 0x71C, 0);
-        platform::write_u8(actor + 0x71D, 0);
-        platform::write_u32(actor + 0x720, 0);
-        platform::write_u32(actor + 0x724, 0);
-        platform::write_u32(actor + 0x600, W110_EFFECT_VTABLE);
-        call1(EFFECT_CT, (actor + 0x728) as u32);
-        platform::write_u32(actor + 0x83C, 0);
-        platform::write_u32(actor + 0x840, 0);
-        platform::write_u8(actor + 0x844, 0);
-        platform::write_u8(actor + 0x845, 0);
-        platform::write_u32(actor + 0x848, 0);
-        platform::write_u32(actor + 0x84C, 0);
-        platform::write_u32(actor + 0x728, W110_EFFECT_VTABLE);
+        pakkun.set_height_phase(0);
+        pakkun.set_pitch_phase(0);
+        pakkun.set_unk_5e8(0);
+        pakkun.set_target_id(0);
+        call1(EFFECT_CT, pakkun.foo_fx_addr());
+        pakkun.set_unk_714(0);
+        pakkun.set_unk_718(0);
+        pakkun.set_unk_71c(0);
+        pakkun.set_unk_71d(0);
+        pakkun.set_unk_720(0);
+        pakkun.set_unk_724(0);
+        platform::write_u32(pakkun.foo_fx_addr() as usize, W110_EFFECT_VTABLE);
+        call1(EFFECT_CT, pakkun.sweat_fx_addr());
+        pakkun.set_unk_83c(0);
+        pakkun.set_unk_840(0);
+        pakkun.set_unk_844(0);
+        pakkun.set_unk_845(0);
+        pakkun.set_unk_848(0);
+        pakkun.set_unk_84c(0);
+        platform::write_u32(pakkun.sweat_fx_addr() as usize, W110_EFFECT_VTABLE);
     }
 
     actor

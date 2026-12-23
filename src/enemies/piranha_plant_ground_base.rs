@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ChainNode};
 use crate::game::layouts::{ActorManager, ContactRec, DBaseActor, DEn, DaEnJimenPakkunBase};
 use crate::platform::GuestLocal;
 use crate::enemies::common_ag::{S_STATE_ID_DT, BANM_SET_RATE, DL, STRCMP, STRRCHR};
@@ -1131,7 +1132,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_jimen_pakkun_base_super_id(this: usize)
     let mut node = this;
     let mut level = 0u32;
     loop {
-        let child = platform::read_u32(node + 0x30) as usize;
+        let child = ChainNode::at(node).child() as usize;
         let matched = platform::call1(vtable_method(child, 0x00, 0x0C), p32(child));
         if matched != 0 {
             return node;

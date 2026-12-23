@@ -1,0 +1,28 @@
+{
+  "name": "daEnKanitama_c",
+  "base": "dEn_c",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1316,
+      "size": 4,
+      "type": "dHeapAllocator_c:0x1C",
+      "name": "heap_alloc",
+      "note": "heap ctor 0x80069020 in alloc_kanibo_actor (base+0x524); createFrmHeap 0x800690C0 and adjustFrmHeap 0x800690E0 in fn_80a9de90"
+    },
+    {
+      "offset": 1344,
+      "size": 4,
+      "type": "u32",
+      "name": "resource",
+      "note": "zeroed in alloc_kanibo_actor; set to the 0x800DF180 result in fn_80a9de90 and passed by address (base+0x540) to GetResMdl 0x80239E30"
+    },
+    {
+      "offset": 1348,
+      "size": 64,
+      "type": "mdl_c",
+      "name": "model",
+      "note": "mdl ctor 0x80169CD0 in alloc_kanibo_actor; mdl create 0x80169D90, setSoftLight 0x80064BD0 in fn_80a9de90; setLocalMtx 0x8016A170, setScale 0x8016A150, calc 0x8016A1A0 in fn_80a9ddb0"
+    }
+  ]
+}

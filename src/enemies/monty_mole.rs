@@ -6,8 +6,11 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ChainNode};
 use crate::game::enemies::*;
-use crate::game::layouts::{DBaseActor, DaEnChoropu, FumiRecord};
+use crate::game::layouts::{DActor};
+use crate::game::layouts::{DaEnChoropu};
+use crate::game::layouts::{DBaseActor, FumiRecord};
 
 /// `dBg_c::CoinGetBitSet( unsigned short, unsigned short, int )`.
 const D_BG_COIN_GET_BIT_SET: usize = 0x8007_77B0;
@@ -1220,7 +1223,7 @@ pub unsafe fn return_data_80357bf4_80a38d60() -> u32 {
 pub unsafe fn fn_80a38e50(node: usize) -> usize {
     let mut current = node;
     loop {
-        let child = platform::read_u32(current + 0x30) as usize;
+        let child = ChainNode::at(current).child() as usize;
         let child_vtable = platform::read_u32(child) as usize;
         let probe = platform::read_u32(child_vtable + 0xC) as usize;
         if call1(probe, child as u32) != 0 {
@@ -1667,16 +1670,17 @@ pub unsafe fn fn_80a36a50(this: usize) -> u32 {
 /// constructors.
 pub unsafe fn da_en_choropu_c_class_init() -> usize {
     let base = call1(F_BASE_NW, 0x880) as usize;
+    let mole = DaEnChoropu::at(base);
     if base != 0 {
         // inferred: base-actor constructor, receiver in r3 (no visible args).
         call1(D_EN_CT, base as u32);
-        platform::write_u32(base + 0x60, rel(0x80B3_DE3C));
-        call1(D_HEAP_ALLOCATOR_CT, (base + 0x524) as u32);
-        platform::write_u32(base + 0x540, 0);
+        platform::write_u32(base + DActor::OFFSET_VPTR, rel(0x80B3_DE3C));
+        call1(D_HEAP_ALLOCATOR_CT, mole.heap_addr());
+        mole.set_res_file(0);
         call1(MDL_CT, (base + 0x544) as u32);
-        call1(FANM_CT, (base + 0x584) as u32);
-        platform::write_u32(base + 0x584, rel(0x80B3_30E0));
-        platform::write_u32(base + 0x5BC, 1);
+        call1(FANM_CT, mole.anim_addr());
+        platform::write_u32(mole.anim_addr() as usize, rel(0x80B3_30E0));
+        mole.set_unk_5bc(1);
         call1(EFFECT_CT, (base + 0x5E4) as u32);
         platform::write_u32(base + 0x6F8, 0);
         platform::write_u32(base + 0x6FC, 0);
@@ -1684,15 +1688,15 @@ pub unsafe fn da_en_choropu_c_class_init() -> usize {
         platform::write_u8(base + 0x701, 0);
         platform::write_u32(base + 0x704, 0);
         platform::write_u32(base + 0x708, 0);
-        platform::write_u32(base + 0x5E4, 0x8031_0ED8);
-        call1(EFFECT_CT, (base + 0x70C) as u32);
+        mole.set_effect_a(0x8031_0ED8);
+        call1(EFFECT_CT, mole.effect_b_addr());
         platform::write_u32(base + 0x820, 0);
         platform::write_u32(base + 0x824, 0);
         platform::write_u8(base + 0x828, 0);
         platform::write_u8(base + 0x829, 0);
         platform::write_u32(base + 0x82C, 0);
         platform::write_u32(base + 0x830, 0);
-        platform::write_u32(base + 0x70C, 0x8031_0ED8);
+        platform::write_u32(mole.effect_b_addr() as usize, 0x8031_0ED8);
     }
     base
 }

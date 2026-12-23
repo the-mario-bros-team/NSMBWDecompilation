@@ -1,0 +1,75 @@
+{
+  "name": "daEnOPNeedleD_c",
+  "base": "dEn_c",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1316,
+      "size": 4,
+      "type": "dHeapAllocator_c:0x1C",
+      "name": "heap",
+      "note": "heap constructor 0x80069020 on it (name from layouts/enemies-hz/daEnOPNeedleUD_c.json)"
+    },
+    {
+      "offset": 1344,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_540"
+    },
+    {
+      "offset": 1348,
+      "size": 4,
+      "type": "smdl_c:0x1C",
+      "name": "model",
+      "note": "m3d::smdl_c constructor 0x8016A2F0 (name from daEnOPNeedleUD_c.json)"
+    },
+    {
+      "offset": 1376,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_560"
+    },
+    {
+      "offset": 1380,
+      "size": 24,
+      "type": "GridCtrl_c",
+      "name": "grid_ctrl",
+      "note": "vtable words 0x80B575B8, 0x80B56E48, 0x80B575E8, 0x80B57600 and a back-pointer at +0x574, same as the shared header"
+    },
+    {
+      "offset": 1404,
+      "size": 96,
+      "type": "sStateMethodUsr_FI_c",
+      "name": "state",
+      "note": "constructor 0x8015FC90 (name from daEnOPNeedleUD_c.json)"
+    },
+    {
+      "offset": 1500,
+      "size": 4,
+      "type": "dBg_ctr_c:0xE4",
+      "name": "bg_ctr",
+      "note": "constructor 0x8007F7A0 (name from daEnOPNeedleUD_c.json)"
+    },
+    {
+      "offset": 1756,
+      "size": 4,
+      "type": "dHeapAllocator_c:0x1C",
+      "name": "heap_b",
+      "note": "heap constructor 0x80069020 (name from daEnOPNeedleUD_c.json)"
+    },
+    {
+      "offset": 1784,
+      "size": 17696,
+      "type": "NeedleArraySlot_c",
+      "name": "needles",
+      "note": "2 elements of 0x2290 bytes built by 0x802DC9A0 with constructor 0x80AD5050 and destructor 0x80AD51C0 (name from daEnOPNeedleUD_c.json)"
+    },
+    {
+      "offset": 19504,
+      "size": 4,
+      "type": "dCc_c:0xA4",
+      "name": "node",
+      "note": "constructor 0x8008C200 called on it after the vtable store (node size from the Rust doc comment; the listing gives no size)"
+    }
+  ]
+}

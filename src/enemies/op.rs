@@ -8,7 +8,9 @@
 
 use crate::game::layouts::{DBaseActor};
 use crate::game::enemies::*;
-use crate::game::layouts::{DaEnOP, OpElement};
+use crate::game::layouts::{DActor};
+use crate::game::layouts::{DaEnOP};
+use crate::game::layouts::{OpElement};
 
 /// `dBg_ctr_c::set( dActor_c*, float, float, float, float, void (*)( dActor_c*, dActor_c* ), void (*)( dActor_c*, dActor_c* ), void (*)( dActor_c*, dActor_c*, unsigned char ), unsigned char, unsigned char, mVec3_c* )`.
 const D_BG_CTR_SET_8007FA40: usize = 0x8007_FA40;
@@ -93,7 +95,7 @@ pub unsafe fn da_en_op_initialize_state_vanish(this: usize) {
 pub unsafe fn da_en_op_execute_state_vanish(this: usize) {
     let op = DaEnOP::at(this);
     let masks = platform::read_u32(0x8042_A078) as usize;
-    let first = platform::read_u32(this + 0x358) & platform::read_u32(masks);
+    let first = platform::read_u32(DActor::at(this).unk_358_addr() as usize) & platform::read_u32(masks);
     let second = platform::read_u32(this + 0x35C) & platform::read_u32(masks + 4);
     if (first | second) == 0 {
         return;
@@ -163,32 +165,33 @@ pub unsafe fn da_en_op_execute_state_vanish(this: usize) {
 /// literal.
 pub unsafe fn da_en_op_c_class_init() -> usize {
     let base = call1(F_BASE_NW, 0x4C30) as usize;
+    let op = DaEnOP::at(base);
     if base != 0 {
         call1(D_EN_CT, base as u32);
-        platform::write_u32(base + 0x60, rel(EN65_VT_80B5C250));
-        call1(D_HEAP_ALLOCATOR_CT, (base + 0x524) as u32);
-        platform::write_u32(base + 0x540, 0);
-        call1(SMDL_CT, (base + 0x544) as u32);
+        platform::write_u32(base + DActor::OFFSET_VPTR, rel(EN65_VT_80B5C250));
+        call1(D_HEAP_ALLOCATOR_CT, op.heap_addr());
+        op.set_unk_540(0);
+        call1(SMDL_CT, op.model_addr());
         platform::write_u32(base + 0x560, 0);
-        platform::write_u32(base + 0x564, rel(EN65_PTR_80B575B8));
+        platform::write_u32(op.grid_ctrl_addr() as usize, rel(EN65_PTR_80B575B8));
         platform::write_u32(base + 0x568, rel(EN65_PTR_80B56E48));
         platform::write_u32(base + 0x56C, rel(EN65_PTR_80B575E8));
         platform::write_u32(base + 0x570, rel(EN65_PTR_80B57600));
-        platform::write_u32(base + 0x574, (base + 0x564) as u32);
+        platform::write_u32(base + 0x574, op.grid_ctrl_addr());
         platform::write_u32(base + 0x578, 0);
         call4(
             S_STATE_METHOD_USR_FI_CT,
-            (base + 0x57C) as u32,
+            op.state_method_addr(),
             (base + 0x568) as u32,
             (base + 0x56C) as u32,
             EN65_FN_80377A04,
         );
-        platform::write_u32(base + 0x564, rel(EN65_PTR_80B57588));
-        call1(D_BG_CTR_CT, (base + 0x5DC) as u32);
-        call1(D_HEAP_ALLOCATOR_CT, (base + 0x6DC) as u32);
+        platform::write_u32(op.grid_ctrl_addr() as usize, rel(EN65_PTR_80B57588));
+        call1(D_BG_CTR_CT, op.bg_ctr_addr());
+        call1(D_HEAP_ALLOCATOR_CT, op.cell_heap_addr());
         call5(
             CONSTRUCT_ARRAY,
-            (base + 0x6F8) as u32,
+            op.blocks_addr(),
             rel(EN65_FN_80AD5050),
             rel(EN65_FN_80AD51C0),
             0x2290,

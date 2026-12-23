@@ -7,7 +7,8 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
-use crate::game::layouts::{DActor, DBaseActor, DaEnKaitenHoudai, KaitenKeyframe};
+use crate::game::layouts::{DActor, DaEnKaitenHoudai};
+use crate::game::layouts::{DBaseActor, KaitenKeyframe};
 
 /// `__ptmf_test`.
 const PTMF_TEST: usize = 0x802D_CB90;
@@ -50,16 +51,17 @@ const F_3000: usize = W156_F32_80B2F014;
 /// initialisation are explicit.
 pub unsafe fn da_en_kaiten_houdai_c_class_init_80a9a800() -> usize {
     let object = call1(F_BASE_NW, 0xC90) as usize;
+    let kaiten = DaEnKaitenHoudai::at(object);
     if object != 0 {
         // inferred: the base constructor takes the receiver in r3; Ghidra
         // prints it without arguments.
         call1(D_EN_CT, object as u32);
-        platform::write_u32(object + 0x60, rel(VT_80B51D10) as u32);
-        call1(D_HEAP_ALLOCATOR_CT, (object + 0x524) as u32);
-        platform::write_u32(object + 0x540, 0);
+        platform::write_u32(object + DActor::OFFSET_VPTR, rel(VT_80B51D10) as u32);
+        call1(D_HEAP_ALLOCATOR_CT, kaiten.heap_addr());
+        platform::write_u32(kaiten.res_file_addr() as usize, 0);
         call5(
             CONSTRUCT_ARRAY,
-            (object + 0x544) as u32,
+            kaiten.body_models_addr(),
             MDL_CT as u32,
             MDL_DT as u32,
             0x40,
@@ -67,13 +69,13 @@ pub unsafe fn da_en_kaiten_houdai_c_class_init_80a9a800() -> usize {
         );
         call5(
             CONSTRUCT_ARRAY,
-            (object + 0x744) as u32,
+            kaiten.anims_addr(),
             rel(FN_80A66C40) as u32,
             rel(FN_80A00360) as u32,
             0x38,
             8,
         );
-        call1(D_BG_CTR_CT, (object + 0x904) as u32);
+        call1(D_BG_CTR_CT, kaiten.bg_ctr_addr());
         call5(
             CONSTRUCT_ARRAY,
             (object + 0xB64) as u32,

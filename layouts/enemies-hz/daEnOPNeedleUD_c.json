@@ -11,11 +11,59 @@
       "note": "dHeapAllocator_c::__ct (0x80069020) on +0x524 in da_en_op_needle_ud_c_class_init; size is the gap to 0x540"
     },
     {
+      "offset": 1344,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_540"
+    },
+    {
       "offset": 1348,
       "size": 4,
       "type": "smdl_c:0x1C",
       "name": "model",
       "note": "m3d::smdl_c::__ct (0x8016A2F0) on +0x544 in da_en_op_needle_ud_c_class_init; size is the gap to 0x560"
+    },
+    {
+      "offset": 1376,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_560"
+    },
+    {
+      "offset": 1380,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_564"
+    },
+    {
+      "offset": 1384,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_568"
+    },
+    {
+      "offset": 1388,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_56c"
+    },
+    {
+      "offset": 1392,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_570"
+    },
+    {
+      "offset": 1396,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_574"
+    },
+    {
+      "offset": 1400,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_578"
     },
     {
       "offset": 1404,

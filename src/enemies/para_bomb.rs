@@ -10,7 +10,10 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
-use crate::game::layouts::{DActor, DBaseActor, DaEnParaBomhei, MdlNode};
+use crate::game::layouts::{DActor};
+use crate::game::layouts::{DBaseActor};
+use crate::game::layouts::{DaEnParaBomhei};
+use crate::game::layouts::{MdlNode};
 use super::common_ag::*;
 use crate::platform::rel;
 
@@ -310,37 +313,38 @@ pub unsafe fn da_en_para_bomhei_initialize_state_land_on(this: usize) {
 /// literal.
 pub unsafe fn da_en_para_bomhei_c_class_init_80adc0f0() -> usize {
     let actor = call1(F_BASE_NW, 0x840) as usize;
+    let para = DaEnParaBomhei::at(actor);
     if actor != 0 {
         call1(D_EN_CT, actor as u32);
-        platform::write_u32(actor + 0x60, rel(W95_VT_80B3AEF8));
-        call1(D_HEAP_ALLOCATOR_CT, (actor + 0x528) as u32);
-        platform::write_u32(actor + 0x544, 0);
-        call1(MDL_CT, (actor + 0x548) as u32);
-        call1(FANM_CT, (actor + 0x588) as u32);
-        platform::write_u32(actor + 0x588, rel(W95_DATA_80B330E0));
-        platform::write_u32(actor + 0x5C0, W95_VT_803295D8);
-        platform::write_u32(actor + 0x5C4, 0);
-        platform::write_u32(actor + 0x5C8, 0);
+        platform::write_u32(actor + DActor::OFFSET_VPTR, rel(W95_VT_80B3AEF8));
+        call1(D_HEAP_ALLOCATOR_CT, para.heap_addr());
+        para.set_unk_544(0);
+        call1(MDL_CT, para.root_model_addr());
+        call1(FANM_CT, para.walk_anm_addr());
+        platform::write_u32(para.walk_anm_addr() as usize, rel(W95_DATA_80B330E0));
+        platform::write_u32(para.clip_addr() as usize, W95_VT_803295D8);
+        para.set_unk_5c4(0);
+        para.set_unk_5c8(0);
         call1(M_ALLOCATOR_CT, (actor + 0x5CC) as u32);
-        platform::write_u32(actor + 0x5C0, W95_VT_80329518);
-        platform::write_u32(actor + 0x5E8, 0);
-        platform::write_u32(actor + 0x5EC, 0xFFFF_FFFF);
-        platform::write_u32(actor + 0x5F0, 0xFFFF_FFFF);
-        platform::write_u32(actor + 0x620, 3);
-        call1(EFFECT_CT, (actor + 0x638) as u32);
-        platform::write_u32(actor + 0x638, W95_VT_80329958);
+        platform::write_u32(para.clip_addr() as usize, W95_VT_80329518);
+        para.set_unk_5e8(0);
+        para.set_retry_timer(0xFFFF_FFFF);
+        para.set_unk_5f0(0xFFFF_FFFF);
+        para.set_unk_620(3);
+        call1(EFFECT_CT, para.effect_addr());
+        platform::write_u32(para.effect_addr() as usize, W95_VT_80329958);
         platform::write_u32(actor + 0x74C, 0);
         platform::write_u32(actor + 0x750, 0);
         platform::write_u8(actor + 0x754, 0);
         platform::write_u8(actor + 0x755, 0);
         platform::write_u32(actor + 0x758, 0);
         platform::write_u32(actor + 0x75C, 0);
-        platform::write_u32(actor + 0x60, rel(W95_VT_80B5EE08));
-        platform::write_u32(actor + 0x760, 0);
-        call1(MDL_CT, (actor + 0x764) as u32);
-        call1(FANM_CT, (actor + 0x7A4) as u32);
-        platform::write_u32(actor + 0x7A4, rel(W95_DATA_80B330E0));
-        platform::write_u32(actor + 0x7DC, 1);
+        platform::write_u32(actor + DActor::OFFSET_VPTR, rel(W95_VT_80B5EE08));
+        platform::write_u32(para.res_file_addr() as usize, 0);
+        call1(MDL_CT, para.chute_model_addr());
+        call1(FANM_CT, para.chute_anm_addr());
+        platform::write_u32(para.chute_anm_addr() as usize, rel(W95_DATA_80B330E0));
+        para.set_deployed(1);
     }
     actor
 }
@@ -567,15 +571,15 @@ pub unsafe fn fn_80adc5f0(this: usize) {
 pub unsafe fn fn_80adc720(angle: f64, this: usize) {
     let lower = ro_f32(F_NEG_0_4);
     let upper = ro_f32(F_NEG_0_32);
-    let offset = read_f32(this + 0xEC);
+    let offset = DBaseActor::at(this).speed().y();
 
     // `bc 4,1` (not greater): NaN takes this branch too.
     if !(angle.abs() > f64::from(ro_f32(F_1))) {
         let next = offset + ro_f32(F_NEG_0_04);
-        write_f32(this + 0xEC, if next < lower { lower } else { next });
+        DBaseActor::at(this).speed().set_y(if next < lower { lower } else { next });
     } else {
         let next = offset - ro_f32(F_NEG_0_005);
-        write_f32(this + 0xEC, if next > upper { upper } else { next });
+        DBaseActor::at(this).speed().set_y(if next > upper { upper } else { next });
     }
 }
 

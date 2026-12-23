@@ -6,6 +6,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DActor, DaKazanMgr, KazanGlobalMgr, KazanSpawnEntry, KazanStateIface};
 use crate::platform::GuestLocal;
 use crate::game::bases::*;
@@ -624,8 +625,8 @@ pub unsafe fn fn_806b05a0(actor: usize) -> u32 {
     loop {
         let player = abi_call1!(0x8005_F900, index) as usize;
         if player != 0 {
-            let x = platform::read_f32(player + 0xAC);
-            let y = platform::read_f32(player + 0xB0);
+            let x = DBaseActor::at(player).pos().x();
+            let y = DBaseActor::at(player).pos().y();
             if rect[0] <= x
                 && x < rect[0] + rect[2]
                 && rect[1] <= y

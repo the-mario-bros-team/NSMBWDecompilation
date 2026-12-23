@@ -7,6 +7,8 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::{DBaseActor};
+use crate::game::layouts::{DActor, DaEnLargeKuribo};
 use super::common_ag::*;
 use crate::platform::rel;
 
@@ -47,30 +49,31 @@ const DA_EN_LKURIBO_BASE_SET_TEX_ANM: usize = 0x8003_42F0;
 /// literal in the export.
 pub unsafe fn da_en_large_kuribo_c_class_init() -> usize {
     let object = call1(F_BASE_NW, 0x770) as usize;
+    let kuribo = DaEnLargeKuribo::at(object);
     if object != 0 {
         call1(D_EN_CT, object as u32);
-        platform::write_u32(object + 0x60, 0x8030_4E10);
-        call1(D_HEAP_ALLOCATOR_CT, (object + 0x524) as u32);
-        platform::write_u32(object + 0x540, 0);
-        call1(MDL_CT, (object + 0x544) as u32);
-        call1(FANM_CT, (object + 0x584) as u32);
-        platform::write_u32(object + 0x584, rel(0x80B3_30E0));
-        platform::write_u32(object + 0x5BC, 0);
-        platform::write_u32(object + 0x5C0, 0x8032_95D8);
-        platform::write_u32(object + 0x5C4, 0);
-        platform::write_u32(object + 0x5C8, 0);
-        call1(M_ALLOCATOR_CT, (object + 0x5CC) as u32);
-        platform::write_u32(object + 0x5C0, 0x8032_9548);
-        platform::write_u32(object + 0x5E8, 0);
-        call1(EFFECT_CT, (object + 0x5F0) as u32);
-        platform::write_u32(object + 0x5F0, 0x8032_9958);
-        platform::write_u32(object + 0x704, 0);
-        platform::write_u32(object + 0x708, 0);
-        platform::write_u8(object + 0x70C, 0);
-        platform::write_u8(object + 0x70D, 0);
-        platform::write_u32(object + 0x710, 0);
-        platform::write_u32(object + 0x714, 0);
-        platform::write_u32(object + 0x60, rel(0x80B5_5E98));
+        platform::write_u32(object + DActor::OFFSET_VPTR, 0x8030_4E10);
+        call1(D_HEAP_ALLOCATOR_CT, kuribo.heap_addr());
+        kuribo.set_unk_540(0);
+        call1(MDL_CT, kuribo.model_addr());
+        call1(FANM_CT, kuribo.anim_addr());
+        platform::write_u32(kuribo.anim_addr() as usize, rel(0x80B3_30E0));
+        kuribo.set_unk_5bc(0);
+        kuribo.set_unk_5c0(0x8032_95D8);
+        kuribo.set_unk_5c4(0);
+        kuribo.set_unk_5c8(0);
+        call1(M_ALLOCATOR_CT, kuribo.alloc_addr());
+        kuribo.set_unk_5c0(0x8032_9548);
+        kuribo.set_unk_5e8(0);
+        call1(EFFECT_CT, kuribo.effect_addr());
+        platform::write_u32(kuribo.effect_addr() as usize, 0x8032_9958);
+        kuribo.set_unk_704(0);
+        kuribo.set_unk_708(0);
+        kuribo.set_unk_70c(0);
+        kuribo.set_unk_70d(0);
+        kuribo.set_unk_710(0);
+        kuribo.set_unk_714(0);
+        platform::write_u32(object + DActor::OFFSET_VPTR, rel(0x80B5_5E98));
     }
     object
 }
@@ -103,9 +106,9 @@ pub unsafe fn da_en_large_kuribo_c_class_init() -> usize {
 pub unsafe fn fn_80ab7e50(actor: usize) {
     let dx = ro_f32(F_8); // 8.0
     let dy = ro_f32(F_16); // 16.0
-    let x = read_f32(actor + 0xAC);
-    let y = read_f32(actor + 0xB0);
-    let z = read_f32(actor + 0xB4);
+    let x = DBaseActor::at(actor).pos().x();
+    let y = DBaseActor::at(actor).pos().y();
+    let z = DBaseActor::at(actor).pos().z();
     let group = (platform::read_u8(actor + 0x391) as u32) << 0x10;
 
     let corners = [

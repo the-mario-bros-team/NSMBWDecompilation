@@ -6,7 +6,8 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
-use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEn, DaEnHnswich, FBase};
+use crate::game::layouts::{DActor, DaEnHnswich};
+use crate::game::layouts::{DActorMultiState, DBaseActor, DEn, FBase};
 
 /// `daPyMng_c::getYoshi( int )`.
 const DA_PY_MNG_GET_YOSHI: usize = 0x8005_FA60;
@@ -862,29 +863,30 @@ pub unsafe fn fn_80a77540(owner: usize, other: usize) {
 /// adjacent `daEnHimanBros_c` state table.
 pub unsafe fn alloc_himan_bros_actor() -> usize {
     let actor = call1(F_BASE_NW, 0x8B0) as usize;
+    let sw = DaEnHnswich::at(actor);
     if actor != 0 {
         call1(D_EN_CT, actor as u32);
-        platform::write_u32(actor + 0x60, rel(0x80B4_C090));
-        call1(D_HEAP_ALLOCATOR_CT, (actor + 0x524) as u32);
-        platform::write_u32(actor + 0x540, 0);
-        call1(MDL_CT, (actor + 0x544) as u32);
-        call1(FANM_CT, (actor + 0x584) as u32);
-        platform::write_u32(actor + 0x584, rel(0x80B3_30E0));
-        platform::write_u32(actor + 0x5BC, 0x8032_95D8);
-        platform::write_u32(actor + 0x5C0, 0);
-        platform::write_u32(actor + 0x5C4, 0);
+        platform::write_u32(actor + DActor::OFFSET_VPTR, rel(0x80B4_C090));
+        call1(D_HEAP_ALLOCATOR_CT, sw.heap_addr());
+        platform::write_u32(sw.res_file_addr() as usize, 0);
+        call1(MDL_CT, sw.switch_mdl_addr());
+        call1(FANM_CT, sw.clip_anm_addr());
+        platform::write_u32(sw.clip_anm_addr() as usize, rel(0x80B3_30E0));
+        platform::write_u32(sw.tex_anm_addr() as usize, 0x8032_95D8);
+        sw.set_unk_5c0(0);
+        sw.set_unk_5c4(0);
         call1(M_ALLOCATOR_CT, (actor + 0x5C8) as u32);
-        platform::write_u32(actor + 0x5BC, 0x8032_9578);
-        platform::write_u32(actor + 0x5E4, 0);
-        platform::write_u32(actor + 0x5E8, 0x8032_95D8);
-        platform::write_u32(actor + 0x5EC, 0);
-        platform::write_u32(actor + 0x5F0, 0);
+        platform::write_u32(sw.tex_anm_addr() as usize, 0x8032_9578);
+        sw.set_unk_5e4(0);
+        sw.set_mat_anm(0x8032_95D8);
+        sw.set_unk_5ec(0);
+        sw.set_unk_5f0(0);
         call1(M_ALLOCATOR_CT, (actor + 0x5F4) as u32);
-        platform::write_u32(actor + 0x5E8, 0x8032_9518);
-        platform::write_u32(actor + 0x610, 0);
-        call1(EFFECT_CT, (actor + 0x614) as u32);
-        platform::write_u32(actor + 0x614, rel(0x80B4_C310));
-        call1(D_BG_CTR_CT, (actor + 0x754) as u32);
+        sw.set_mat_anm(0x8032_9518);
+        sw.set_unk_610(0);
+        call1(EFFECT_CT, sw.effect_addr());
+        platform::write_u32(sw.effect_addr() as usize, rel(0x80B4_C310));
+        call1(D_BG_CTR_CT, sw.bg_ctr_addr());
     }
     actor
 }

@@ -1,22 +1,42 @@
-//! `daEnBlackPakkun_c`: 10 functions.
-//!
-//! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! Module: daEnBlackPakkun_c, the black Piranha-style plant enemy (pakkun_black model).
+//! Main class: daEnBlackPakkun_c, built on dEn_c (own fields start at 0x524).
+//! Constructor: da_en_black_pakkun_c_class_init allocates the 0x600-byte actor and builds its holders.
+//! States: IceWait (da_en_black_pakkun_execute_state_ice_wait) and Move, registered by register_black_pakkun_states.
+//! Model setup: fn_80a1b980 loads pakkun_black and binds its attack animation; fn_80a1b910 refreshes the frame.
+//! Start reading at da_en_black_pakkun_execute_state_ice_wait, then fn_80a1b980.
 
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::{DActor, DaEnBlackPakkun};
+use crate::game::layouts::{ConnectChild};
+use super::common_ag::*;
+use crate::platform::rel;
+
+// Module data the code reads, and the addresses of its strings and state IDs.
+const F_1: usize = W100_DAT_80B2B590;
+const F_0: usize = W100_DAT_80B2B58C;
+const STATE_MOVE: usize = W100_DAT_80B6F658;
+const STATE_ICE_WAIT: u32 = 0x80B6_F618;
+const STR_DA_EN_BLACK_PAKKUN_C_STATE_ID_ICE_WAIT: u32 = 0x80B3_82A8;
+const STATE_MOVE_2: u32 = 0x80B6_F658;
+const STR_DA_EN_BLACK_PAKKUN_C_STATE_ID_MOVE: u32 = 0x80B3_82D0;
+const STR_PAKKUN_BLACK: usize = W100_STR_PAKKUN_BLACK;
+const STR_G3D_PAKKUN_BLACK_BRRES: usize = W100_STR_G3D_PAKKUN_BLACK;
+const STR_ATTACK: usize = W100_STR_ATTACK;
+const F_8: usize = W100_DAT_80B2B5AC;
+const F_16: usize = W100_DAT_80B2B5A8;
+
+/// `dBg_c::CoinGetBitSet( unsigned short, unsigned short, int )`.
+const D_BG_COIN_GET_BIT_SET: usize = 0x8007_77B0;
+/// `__cvt_fp2unsigned`.
+const CVT_FP2UNSIGNED: usize = 0x802D_CC4C;
 
 
-/// Per-frame step of the `0x600`-byte actor.
-///
-/// Walks the player list (`0x801625B0`/`0x801625D0`) and classifies the last
-/// node's `+0x554` word as `2` (non-zero) or `1` (zero); an empty list leaves
-/// `0`. Classification `2` re-seeds the three `+0xDC..+0xE4` words with `1.0`
-/// and, for variant `1`, stops the `+0x5BC` animation. Classification `0`
-/// runs the scene cell submit `0x800777B0`, the probe [`fn_80a1bb30`], the
-/// frame seed [`fn_80a1b910`] and then switches to the `Move` descriptor
-/// `0x80B6F658` through the class vtable slot `+0xD4`.
+/// Each frame it looks at the connected child list and takes the flag of the last child. A non-zero
+/// flag resets the three scale components to 1.0 and, for variant 1, sets the tex_pat frame to
+/// zero. With no children at all, it submits the probe at probe_x and probe_y, refreshes the anim
+/// frame, and switches the actor to the Move state.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a1bbd0` at `0x80A1BBD0` (272 bytes)
@@ -38,26 +58,27 @@ use crate::game::enemies::*;
 /// every node (so only the last node's word survives), and that shape is kept
 /// rather than "fixed".
 pub unsafe fn da_en_black_pakkun_execute_state_ice_wait(actor: usize) {
+    let pakkun = DaEnBlackPakkun::at(actor);
     let mut classification = 0u32;
     // observed: `r3` (this) passes straight through to 0x801625B0.
-    let mut node = call1(FN_801625B0, actor as u32) as usize;
+    let mut node = call1(F_BASE_GET_CONNECT_CHILD, actor as u32) as usize;
     while node != 0 {
-        let flag = platform::read_u32(node + 0x554);
+        let flag = ConnectChild::at(node).flag();
         let sign = ((flag.wrapping_neg() | flag) as i32) >> 31;
         classification = (1 - sign) as u32;
         node = call1(W71_FN_801625D0, node as u32) as usize;
     }
 
     if classification == 2 {
-        let one = read_f32(crate::platform::rel(W100_DAT_80B2B590)).to_bits();
+        let one = ro_f32(F_1).to_bits();
         crate::game::layouts::DBaseActor::at(actor as usize).scale().set_x(f32::from_bits(one));
         crate::game::layouts::DBaseActor::at(actor as usize).scale().set_y(f32::from_bits(one));
         crate::game::layouts::DBaseActor::at(actor as usize).scale().set_z(f32::from_bits(one));
-        if platform::read_i32(actor + 0x5F4) == 1 {
+        if pakkun.variant() == 1 {
             call3_f64(
-                FN_80166EF0,
-                read_f32(crate::platform::rel(W100_DAT_80B2B58C)) as f64,
-                (actor + 0x5BC) as u32,
+                ANM_TEX_PAT_SET_FRAME,
+                ro_f32(F_0) as f64,
+                pakkun.tex_pat_addr(),
                 0,
             );
         }
@@ -65,28 +86,25 @@ pub unsafe fn da_en_black_pakkun_execute_state_ice_wait(actor: usize) {
 
     if classification == 0 {
         call4(
-            W76_FN_800777B0,
+            D_BG_COIN_GET_BIT_SET,
             platform::read_u32(DAT_80429DD0),
-            (read_f32(actor + 0x5E8) as i32 as u32) & 0xFFFF,
-            ((-read_f32(actor + 0x5EC)) as i32 as u32) & 0xFFFF,
+            (pakkun.probe_x() as i32 as u32) & 0xFFFF,
+            ((-pakkun.probe_y()) as i32 as u32) & 0xFFFF,
             crate::game::layouts::DActor::at(actor as usize).layer() as u32,
         );
-        platform::in_frame(crate::platform::rel(0x80A1_BB30u32), || fn_80a1bb30(actor));
-        platform::in_frame(crate::platform::rel(0x80A1_B910u32), || fn_80a1b910(actor));
+        platform::in_frame(rel(0x80A1_BB30u32), || fn_80a1bb30(actor));
+        platform::in_frame(rel(0x80A1_B910u32), || fn_80a1b910(actor));
 
         let vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         let switch = platform::read_u32(vtable + 0xD4) as usize;
         // inferred: the class vtable slot +0xD4 selects the state descriptor.
-        call2(switch, actor as u32, crate::platform::rel(W100_DAT_80B6F658) as u32);
+        call2(switch, actor as u32, rel(STATE_MOVE) as u32);
     }
 }
 
 
-/// Registers the two `daEnBlackPakkun_c` states.
-///
-/// Visible names: `IceWa...` (truncated at the 16-character symbol limit) and
-/// `Move`. Both share state vtable `0x80B382F0` and callback
-/// [`CB_BLACK_PAKKUN`], and neither has an extra word.
+/// Registers the IceWait and Move states, each with its name, the shared state vtable and the
+/// shared callback.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a1bda0` at `0x80A1BDA0` (448 bytes)
@@ -103,31 +121,28 @@ pub unsafe fn da_en_black_pakkun_execute_state_ice_wait(actor: usize) {
 /// high - two explicit registrations; one name is truncated.
 pub unsafe fn register_black_pakkun_states() {
     register_state(
-        crate::platform::rel(0x80B6_F608),
-        crate::platform::rel(0x80B6_F618),
-        crate::platform::rel(0x80B3_82A8),
-        crate::platform::rel(0x80B3_82F0),
-        crate::platform::rel(0x80B3_8260),
-        crate::platform::rel(CB_BLACK_PAKKUN),
+        rel(0x80B6_F608),
+        rel(STATE_ICE_WAIT as usize),
+        rel(STR_DA_EN_BLACK_PAKKUN_C_STATE_ID_ICE_WAIT as usize),
+        rel(0x80B3_82F0),
+        rel(0x80B3_8260),
+        rel(CB_BLACK_PAKKUN),
         None,
     );
     register_state(
-        crate::platform::rel(0x80B6_F648),
-        crate::platform::rel(0x80B6_F658),
-        crate::platform::rel(0x80B3_82D0),
-        crate::platform::rel(0x80B3_82F0),
-        crate::platform::rel(0x80B3_8284),
-        crate::platform::rel(CB_BLACK_PAKKUN),
+        rel(0x80B6_F648),
+        rel(STATE_MOVE_2 as usize),
+        rel(STR_DA_EN_BLACK_PAKKUN_C_STATE_ID_MOVE as usize),
+        rel(0x80B3_82F0),
+        rel(0x80B3_8284),
+        rel(CB_BLACK_PAKKUN),
         None,
     );
 }
 
-/// Allocating constructor of the `0x600`-byte actor.
-///
-/// Builds the same five holder layers as the `0x730` constructor
-/// [`da_en_birikyu_c_class_init`]: `+0x524` loader, `+0x540` model handle, `+0x544` model,
-/// `+0x584` animation holder (vtable `0x80B330E0`) and the `+0x5BC`/`+0x5C8`
-/// owner interfaces, then clears `+0x5E4`.
+/// Allocates the actor block, runs the base enemy constructor, installs the class vtable, builds
+/// the heap, model, anim and tex_pat holders and the allocator, and clears res and the trailing
+/// word. Returns the new actor, or 0 if allocation fails.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a1b560` at `0x80A1B560` (184 bytes)
@@ -147,31 +162,27 @@ pub unsafe fn register_black_pakkun_states() {
 /// high - the size, vtable and every holder offset are literal; the holder
 /// roles are inherited from [`da_en_birikyu_c_class_init`] and [`fn_80a1b980`].
 pub unsafe fn da_en_black_pakkun_c_class_init() -> usize {
-    let base = call1(FN_801628C0, 0x600) as usize;
+    let base = call1(F_BASE_NW, 0x600) as usize;
+    let pakkun = DaEnBlackPakkun::at(base);
     if base != 0 {
-        call1(FN_80094E80, base as u32);
-        platform::write_u32(base + 0x60, crate::platform::rel(W100_VT_80B37FC8));
-        call1(FN_80069020, (base + 0x524) as u32);
-        platform::write_u32(base + 0x540, 0);
-        call1(FN_80169CD0, (base + 0x544) as u32);
-        call1(FN_80168D10, (base + 0x584) as u32);
-        platform::write_u32(base + 0x584, crate::platform::rel(W100_VT_80B330E0));
-        platform::write_u32(base + 0x5BC, W100_WORD_803295D8);
-        platform::write_u32(base + 0x5C0, 0);
-        platform::write_u32(base + 0x5C4, 0);
-        call1(FN_8016A5E0, (base + 0x5C8) as u32);
-        platform::write_u32(base + 0x5BC, W100_WORD_80329548);
-        platform::write_u32(base + 0x5E4, 0);
+        call1(D_EN_CT, base as u32);
+        platform::write_u32(base + DActor::OFFSET_VPTR, rel(W100_VT_80B37FC8));
+        call1(D_HEAP_ALLOCATOR_CT, pakkun.heap_addr());
+        pakkun.set_res(0);
+        call1(MDL_CT, pakkun.model_addr());
+        call1(FANM_CT, pakkun.anim_addr());
+        platform::write_u32(pakkun.anim_addr() as usize, rel(W100_VT_80B330E0));
+        platform::write_u32(pakkun.tex_pat_addr() as usize, ANM_BASE_VTABLE as u32);
+        pakkun.set_unk_5c0(0);
+        pakkun.set_unk_5c4(0);
+        call1(M_ALLOCATOR_CT, pakkun.alloc_addr());
+        platform::write_u32(pakkun.tex_pat_addr() as usize, W100_WORD_80329548);
+        pakkun.set_unk_5e4(0);
     }
     base
 }
 
-/// Seeds the `+0x584` animation frame from the global frame counter.
-///
-/// `0x802DCC4C` converts the period at `+0x5AC` to an unsigned integer.
-/// `0x8042A200` (the game frame counter) is reduced modulo that period and
-/// converted with the `2^52` bias idiom before being written through
-/// `0x80168FE0`.
+/// Sets the anim frame from the global frame counter, wrapped by frame_period.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a1b910` at `0x80A1B910` (104 bytes)
@@ -192,25 +203,20 @@ pub unsafe fn da_en_black_pakkun_c_class_init() -> usize {
 /// medium - the arithmetic and the call are explicit; the two integer helpers
 /// are named only by address, exactly as in [`seed_fruit_frame_80a5c210`].
 pub unsafe fn fn_80a1b910(actor: usize) {
-    let period = call1_f64_ret_u32(FN_802DCC4C, read_f32(actor + 0x5AC) as f64);
+    let pakkun = DaEnBlackPakkun::at(actor);
+    let period = call1_f64_ret_u32(CVT_FP2UNSIGNED, read_f32(actor + 0x5AC) as f64);
     // observed: `divwu`/`mullw`/`subf` with no zero guard; `divwu` by zero
     // gives 0 (no trap), so a zero period leaves the counter itself.
-    let counter = platform::read_u32(DAT_8042A200);
+    let counter = platform::read_u32(FRAME_COUNTER);
     let frame = counter.checked_rem(period).unwrap_or(counter);
     let biased = f64::from_bits((0x4330_0000u64 << 32) | frame as u64);
-    let value = (biased - read_f64(crate::platform::rel(W100_DAT_80B2B598))) as f32;
-    call2_f64(FN_80168FE0, value as f64, (actor + 0x584) as u32);
+    let value = (biased - read_f64(rel(W100_DAT_80B2B598))) as f32;
+    call2_f64(FANM_SET_FRAME, value as f64, pakkun.anim_addr());
 }
 
-/// Binds the `pakkun_black` model and its `attack` clip to the `0x600` actor.
-///
-/// The `+0x524` loader is reset with `0x800690C0` (heap word `0x80377C48`,
-/// size `0x20`), `g3d/pakkun_black.brres` is opened through `0x800DF180` and
-/// stored at `+0x540`. The `pakkun_black` node is looked up with `0x80239E30`
-/// and bound to `+0x544` with the holder id from the `0x80B2B5A0` table
-/// (`0x20` or `0x23`, selected by `+0x5F4`). The `attack` clip is then bound to
-/// `+0x584`, blended at `1.0`, and, for variant `1`, a second animation object
-/// is built at `+0x5BC` with the `0x80166830`/`0x80166BD0` pair.
+/// Loads the pakkun_black model resource into res, binds the model with the holder id chosen by
+/// variant, binds the attack animation, and for variant 1 also builds the tex_pat animation.
+/// Finally it adjusts the frame heap.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a1b980` at `0x80A1B980` (432 bytes)
@@ -231,127 +237,124 @@ pub unsafe fn fn_80a1b910(actor: usize) {
 /// high - both asset strings, the holder table, the variant guard and every
 /// argument are explicit.
 pub unsafe fn fn_80a1b980(actor: usize) {
+    let pakkun = DaEnBlackPakkun::at(actor);
     call5(
-        FN_800690C0,
-        (actor + 0x524) as u32,
+        D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
+        pakkun.heap_addr(),
         0xFFFF_FFFF,
-        platform::read_u32(DAT_80377C48),
+        platform::read_u32(GAME_HEAP),
         0,
         0x20,
     );
 
     let resource = call3(
-        FN_800DF180,
-        platform::read_u32(DAT_8042A038) + 4,
-        crate::platform::rel(W100_STR_PAKKUN_BLACK) as u32,
-        crate::platform::rel(W100_STR_G3D_PAKKUN_BLACK) as u32,
+        D_RES_GET_RES,
+        platform::read_u32(RES_MANAGER) + 4,
+        rel(STR_PAKKUN_BLACK) as u32,
+        rel(STR_G3D_PAKKUN_BLACK_BRRES) as u32,
     );
-    platform::write_u32(actor + 0x540, resource);
+    pakkun.set_res(resource);
 
     let animation = call2(
-        FN_80239E30,
+        RES_FILE_GET_RES_MDL,
         (actor + 0x540) as u32,
-        crate::platform::rel(W100_STR_PAKKUN_BLACK) as u32,
+        rel(STR_PAKKUN_BLACK) as u32,
     );
-    let variant = platform::read_u32(actor + 0x5F4) as usize;
-    let holder_id = platform::read_u32(crate::platform::rel(W100_TABLE_80B2B5A0) + variant * 4);
-    let holder = crate::platform::GuestLocal::new( [animation]);
+    let variant = (pakkun.variant() as u32) as usize;
+    let holder_id = platform::read_u32(rel(W100_TABLE_80B2B5A0) + variant * 4);
+    let holder = GuestLocal::new([animation]);
     call6(
-        FN_80169D90,
-        (actor + 0x544) as u32,
+        MDL_CREATE,
+        pakkun.model_addr(),
         holder.as_ptr() as u32,
-        (actor + 0x524) as u32,
+        pakkun.heap_addr(),
         holder_id,
         1,
         0,
     );
-    call1(FN_80064BD0, (actor + 0x544) as u32);
+    call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, pakkun.model_addr());
 
-    let mut clip = call2(FN_8023A0B0,
+    let mut clip = call2(RES_FILE_GET_RES_ANM_CHR,
         (actor + 0x540) as u32,
-        crate::platform::rel(W100_STR_ATTACK) as u32,
+        rel(STR_ATTACK) as u32,
     );
     // observed: Ghidra lays the clip word below the animation word
     // (`local_2c`/`local_30`), but 0x801650D0 receives the animation first.
-    let pair = crate::platform::GuestLocal::new( [animation, clip]);
+    let pair = GuestLocal::new([animation, clip]);
     call5(
-        FN_801650D0,
-        (actor + 0x584) as u32,
+        ANM_CHR_CREATE,
+        pakkun.anim_addr(),
         pair.as_ptr() as u32,
         (pair.as_ptr() as usize + 4) as u32,
-        (actor + 0x524) as u32,
+        pakkun.heap_addr(),
         0,
     );
 
-    let clip_slot = crate::platform::GuestLocal::new( [clip]);
+    let clip_slot = GuestLocal::new([clip]);
     call4(
-        FN_801651F0,
-        (actor + 0x584) as u32,
-        (actor + 0x544) as u32,
+        ANM_CHR_SET_ANM,
+        pakkun.anim_addr(),
+        pakkun.model_addr(),
         clip_slot.as_ptr() as u32,
         0,
     );
     call3_f64(
-        FN_80169F80,
-        read_f32(crate::platform::rel(W100_DAT_80B2B590)) as f64,
-        (actor + 0x544) as u32,
-        (actor + 0x584) as u32,
+        MDL_SET_ANM,
+        ro_f32(F_1) as f64,
+        pakkun.model_addr(),
+        pakkun.anim_addr(),
     );
 
-    if platform::read_i32(actor + 0x5F4) == 1 {
+    if pakkun.variant() == 1 {
         let second = call2(
-            FN_8023A200,
+            RES_FILE_GET_RES_ANM_TEX_PAT,
             (actor + 0x540) as u32,
-            crate::platform::rel(W100_STR_PAKKUN_BLACK) as u32,
+            rel(STR_PAKKUN_BLACK) as u32,
         );
-        let first_pair = crate::platform::GuestLocal::new( [animation]);
-        let second_pair = crate::platform::GuestLocal::new( [second]);
+        let first_pair = GuestLocal::new([animation]);
+        let second_pair = GuestLocal::new([second]);
         call6(
-            FN_80166830,
-            (actor + 0x5BC) as u32,
+            ANM_TEX_PAT_CREATE,
+            pakkun.tex_pat_addr(),
             first_pair.as_ptr() as u32,
             second_pair.as_ptr() as u32,
-            (actor + 0x524) as u32,
+            pakkun.heap_addr(),
             0,
             1,
         );
 
-        let second_slot = crate::platform::GuestLocal::new( [second]);
+        let second_slot = GuestLocal::new([second]);
         call5(
-            FN_80166BD0,
-            (actor + 0x5BC) as u32,
-            (actor + 0x544) as u32,
+            ANM_TEX_PAT_SET_ANM,
+            pakkun.tex_pat_addr(),
+            pakkun.model_addr(),
             second_slot.as_ptr() as u32,
             0,
             1,
         );
 
-        let vtable = platform::read_u32(actor + 0x544) as usize;
+        let vtable = platform::read_u32(pakkun.model_addr() as usize) as usize;
         let update = platform::read_u32(vtable + 0x18) as usize;
-        call2(update, (actor + 0x544) as u32, (actor + 0x5BC) as u32);
+        call2(update, pakkun.model_addr(), pakkun.tex_pat_addr());
 
         call3_f64(
-            FN_80166EF0,
-            read_f32(crate::platform::rel(W100_DAT_80B2B590)) as f64,
-            (actor + 0x5BC) as u32,
+            ANM_TEX_PAT_SET_FRAME,
+            ro_f32(F_1) as f64,
+            pakkun.tex_pat_addr(),
             0,
         );
         call3_f64(
-            FN_80166F10,
-            read_f32(crate::platform::rel(W100_DAT_80B2B58C)) as f64,
-            (actor + 0x5BC) as u32,
+            ANM_TEX_PAT_SET_RATE,
+            ro_f32(F_0) as f64,
+            pakkun.tex_pat_addr(),
             0,
         );
     }
 
-    call1(FN_800690E0, (actor + 0x524) as u32);
+    call1(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, pakkun.heap_addr());
 }
 
-/// Emits the stage probe at the actor's `+0x5E8`/`+0x5EC` point.
-///
-/// `0x80077860` receives the scene object, the quantised `(x - 8.0)` and
-/// `-(16.0 + z)` values and the selector `0x94`. The same helper shape is used
-/// by the wave-87 effect emitters in this file.
+/// Submits the probe point to the scene with a fixed effect selector.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a1bb30` at `0x80A1BB30` (116 bytes)
@@ -371,10 +374,11 @@ pub unsafe fn fn_80a1b980(actor: usize) {
 /// medium - the two constants, the mask and the call are literal; the effect
 /// meaning of selector `0x94` is not established.
 pub unsafe fn fn_80a1bb30(actor: usize) {
-    let x = read_f32(actor + 0x5E8) - read_f32(crate::platform::rel(W100_DAT_80B2B5AC));
-    let z = read_f32(crate::platform::rel(W100_DAT_80B2B5A8)) + read_f32(actor + 0x5EC);
+    let pakkun = DaEnBlackPakkun::at(actor);
+    let x = pakkun.probe_x() - ro_f32(F_8);
+    let z = ro_f32(F_16) + pakkun.probe_y();
     call5(
-        FN_80077860,
+        D_BG_BG_UNIT_CHANGE,
         platform::read_u32(DAT_80429DD0),
         ((x as i32) as u32) & 0xFFFF,
         ((-z) as i32 as u32) & 0xFFFF,
@@ -383,12 +387,8 @@ pub unsafe fn fn_80a1bb30(actor: usize) {
     );
 }
 
-/// Destroys one `0x600`-byte actor.
-///
-/// Tears down the animation object at `+0x5BC`, the animation holder at
-/// `+0x584`, the model holder at `+0x544`, the loader at `+0x524` and the base
-/// object; when `free` is positive it releases the allocation. Returns the
-/// actor pointer.
+/// Destroys the tex_pat, anim, model and heap holders and the base object. Frees the actor when the
+/// free flag is positive. Returns the actor.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a1bd10` at `0x80A1BD10` (144 bytes)
@@ -411,27 +411,25 @@ pub unsafe fn fn_80a1bb30(actor: usize) {
 /// # Confidence
 /// high - the teardown chain is explicit, matching [`da_en_gake_noko_destruct`].
 pub unsafe fn fn_80a1bd10(actor: usize, free: i32) -> usize {
+    let pakkun = DaEnBlackPakkun::at(actor);
     if actor != 0 {
-        call2(FN_80166A70, (actor + 0x5BC) as u32, 0xFFFF_FFFF);
+        call2(ANM_TEX_PAT_DT, pakkun.tex_pat_addr(), 0xFFFF_FFFF);
         // observed: the original re-tests `actor + 0x584`; it cannot be null
         // here, so the guard is dropped.
-        call2(FN_80168D80, (actor + 0x584) as u32, 0);
-        call2(FN_80169D20, (actor + 0x544) as u32, 0xFFFF_FFFF);
-        call2(FN_80069060, (actor + 0x524) as u32, 0xFFFF_FFFF);
-        call2(FN_80095130, actor as u32, 0);
+        call2(FANM_DT, pakkun.anim_addr(), 0);
+        call2(MDL_DT, pakkun.model_addr(), 0xFFFF_FFFF);
+        call2(D_HEAP_ALLOCATOR_DT, pakkun.heap_addr(), 0xFFFF_FFFF);
+        call2(D_EN_DT, actor as u32, 0);
 
         if free > 0 {
-            call1(FN_80162920, actor as u32);
+            call1(F_BASE_DL, actor as u32);
         }
     }
     actor
 }
 
-/// Third state normaliser copy, used by the `daEnBlackPakkun_c` table.
-///
-/// The already-translated table [`register_black_pakkun_states`] passes
-/// `0x80A1BF60` as the callback of both of its records. The body is identical
-/// to [`fn_80a1a9f0`].
+/// Releases the given state descriptor when it is non-zero, and frees it too when the mode is
+/// positive. Returns the descriptor.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a1bf60` at `0x80A1BF60` (88 bytes)
@@ -456,15 +454,15 @@ pub unsafe fn fn_80a1bd10(actor: usize, free: i32) -> usize {
 /// [`fn_80a1a9f0`].
 pub unsafe fn s_f_state_virtual_id_da_en_black_pakkun_destruct(descriptor: usize, mode: i32) -> u32 {
     if descriptor != 0 {
-        call2(FN_8015F800, descriptor as u32, 0);
+        call2(S_STATE_ID_DT, descriptor as u32, 0);
         if mode > 0 {
-            call1(FN_802B9280, descriptor as u32);
+            call1(DL, descriptor as u32);
         }
     }
     descriptor as u32
 }
 
-/// First deleting-destructor forwarder of the `daEnBlackPakkun_c` class.
+/// Forwards the execute entry of the given state, with the object as receiver.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a1c080` at `0x80A1C080` (48 bytes)
@@ -489,7 +487,7 @@ pub unsafe fn s_f_state_id_da_en_black_pakkun_execute_state(state: u32, object: 
     crate::game::bases::interface_call_thunk::<u32>(state as usize, object, 0x18);
 }
 
-/// Second, byte-identical copy of [`s_f_state_id_da_en_black_pakkun_execute_state`].
+/// Forwards the finalize entry of the given state, with the object as receiver.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a1c0b0` at `0x80A1C0B0` (48 bytes)

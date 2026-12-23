@@ -8,7 +8,9 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
-use crate::game::layouts::{DActor, DBaseActor, DaEnPataMet, EffectManager};
+use crate::game::layouts::{DActor};
+use crate::game::layouts::{DaEnPataMet};
+use crate::game::layouts::{DBaseActor, EffectManager};
 use super::common_ag::*;
 use crate::platform::rel;
 
@@ -719,19 +721,20 @@ pub unsafe fn fn_80ae0780() {
 /// high - allocation size and every field are explicit.
 pub unsafe fn alloc_pata_kuribo_actor() -> usize {
     let base = call1(F_BASE_NW, 0x838) as usize;
+    let met = DaEnPataMet::at(base);
     if base != 0 {
         call1(D_EN_CT, base as u32);
-        platform::write_u32(base + 0x60, rel(0x80B5_FB48));
-        call1(D_HEAP_ALLOCATOR_CT, (base + 0x528) as u32);
-        platform::write_u32(base + 0x544, 0);
-        call1(MDL_CT, (base + 0x548) as u32);
-        call1(FANM_CT, (base + 0x588) as u32);
-        platform::write_u32(base + 0x588, rel(0x80B3_30E0));
-        call1(D_RIDE2_POINT_CT, (base + 0x5C0) as u32);
-        call1(D_RIDE2_POINT_CT, (base + 0x61C) as u32);
-        call1(D_RIDE2_POINT_CT, (base + 0x678) as u32);
-        call1(EFFECT_CT, (base + 0x6D4) as u32);
-        platform::write_u32(base + 0x6D4, 0x8032_9958);
+        platform::write_u32(base + DActor::OFFSET_VPTR, rel(0x80B5_FB48));
+        call1(D_HEAP_ALLOCATOR_CT, met.loader_addr());
+        platform::write_u32(met.res_file_addr() as usize, 0);
+        call1(MDL_CT, met.model_addr());
+        call1(FANM_CT, met.anm_addr());
+        platform::write_u32(met.anm_addr() as usize, rel(0x80B3_30E0));
+        call1(D_RIDE2_POINT_CT, met.contacts_a().addr);
+        call1(D_RIDE2_POINT_CT, met.contacts_b().addr);
+        call1(D_RIDE2_POINT_CT, met.contacts_c().addr);
+        call1(EFFECT_CT, met.effect_addr());
+        platform::write_u32(met.effect_addr() as usize, 0x8032_9958);
         platform::write_u32(base + 0x7E8, 0);
         platform::write_u32(base + 0x7EC, 0);
         platform::write_u8(base + 0x7F0, 0);

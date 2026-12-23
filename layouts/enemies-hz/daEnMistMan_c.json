@@ -40,6 +40,24 @@
       "note": "create (0x80165C30) in fn_80ac82b0; setAnm (0x80165FD0) in fn_80ac90b0; setFrame (0x801662F0) and setRate (0x80166310) in fn_80ac9ff0; the object holds an allocator at +0xC (fn_80ac7fd0) and is 0x2C bytes so that +0x28 is inside it"
     },
     {
+      "offset": 1472,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5c0"
+    },
+    {
+      "offset": 1476,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5c4"
+    },
+    {
+      "offset": 1508,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5e4"
+    },
+    {
       "offset": 1516,
       "size": 4,
       "type": "i32",

@@ -7,6 +7,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DBase};
 use crate::game::layouts::{DActor, DBaseActor, DCc, DaKazanRock, FBase, KazanRockGround, KazanRockHitTarget, KazanRockHolder};
 use crate::platform::GuestLocal;
 use crate::enemies::common_ag::{D_BASE_ACTOR_POS_MOVE, D_BC_CHECK_WATER, PSMTX_TRANS};
@@ -253,19 +254,21 @@ pub unsafe fn fn_806b23f0() {
 /// `// unknown:`.
 pub unsafe fn da_kazan_rock_c_class_init() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x480) as usize;
+    let rock = DaKazanRock::at(actor);
+    let fbase = DBase::at(actor);
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
         abi_call1!(0x8006_6FC0, actor);
-        platform::write_u32(actor + 0x60, rel(0x807F_50E8));
-        abi_call1!(0x8006_9020, actor + 0x3D0);
-        platform::write_u32(actor + 0x3EC, 0);
-        abi_call1!(0x8016_9CD0, actor + 0x3F0);
-        platform::write_u32(actor + 0x430, 0x8032_95D8);
-        platform::write_u32(actor + 0x434, 0);
-        platform::write_u32(actor + 0x438, 0);
+        fbase.set_unk_60(rel(0x807F_50E8));
+        abi_call1!(0x8006_9020, rock.unk_3d0_addr() as usize);
+        rock.set_unk_3ec(0);
+        abi_call1!(0x8016_9CD0, rock.unk_3f0_addr() as usize);
+        platform::write_u32(rock.unk_430_addr() as usize, 0x8032_95D8);
+        rock.set_unk_434(0);
+        rock.set_unk_438(0);
         abi_call1!(0x8016_A5E0, actor + 0x43C);
-        platform::write_u32(actor + 0x430, 0x8032_9518);
-        platform::write_u32(actor + 0x458, 0);
+        platform::write_u32(rock.unk_430_addr() as usize, 0x8032_9518);
+        rock.set_unk_458(0);
     }
     actor
 }

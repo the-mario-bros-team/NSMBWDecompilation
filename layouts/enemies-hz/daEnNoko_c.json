@@ -147,11 +147,29 @@
       "note": "create (0x80166830) and setAnm/setFrame/setRate in fn_80acfc20 and fn_80acf950; size is the gap to 0x884 (unproven)"
     },
     {
+      "offset": 2172,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_87c"
+    },
+    {
+      "offset": 2176,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_880"
+    },
+    {
       "offset": 2180,
       "size": 4,
       "type": "mAllocator_c:0x1C",
       "name": "tex_allocator",
       "note": "mAllocator::__ct (0x8016A5E0) in fn_80acf800; size is the gap to 0x8A0 (unproven)"
+    },
+    {
+      "offset": 2208,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_8a0"
     },
     {
       "offset": 2212,

@@ -59,10 +59,52 @@
       "name": "unk_4a0"
     },
     {
+      "offset": 1188,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4a4"
+    },
+    {
+      "offset": 1192,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4a8"
+    },
+    {
       "offset": 1224,
       "size": 4,
       "type": "Block",
       "name": "unk_4c8"
+    },
+    {
+      "offset": 1228,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4cc"
+    },
+    {
+      "offset": 1232,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4d0"
+    },
+    {
+      "offset": 1264,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4f0"
+    },
+    {
+      "offset": 1268,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4f4"
+    },
+    {
+      "offset": 1544,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_608"
     },
     {
       "offset": 1548,
@@ -275,6 +317,24 @@
       "type": "u16",
       "name": "history_index",
       "note": "yaw history ring index, masked to 0..255 in fn_806f1140 and read in fn_806f1170"
+    },
+    {
+      "offset": 2391,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_957"
+    },
+    {
+      "offset": 2392,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_958"
+    },
+    {
+      "offset": 2393,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_959"
     },
     {
       "offset": 2396,

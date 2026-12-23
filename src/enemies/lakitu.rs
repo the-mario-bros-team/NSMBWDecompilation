@@ -7,9 +7,9 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
-use crate::game::layouts::{
-    DActor, DActorMultiState, DBaseActor, DEn, DaEnJugem, DaPlBase, FBase, JugemContactRec, JugemEvent, JugemGrid, JugemNode, JugemPlayerSlot, JugemRegion,
-};
+use crate::game::layouts::{DBaseActor};
+use crate::game::layouts::{DActor, DaEnJugem};
+use crate::game::layouts::{DActorMultiState, DEn, DaPlBase, FBase, JugemContactRec, JugemEvent, JugemGrid, JugemNode, JugemPlayerSlot, JugemRegion};
 
 /// `daPlBase_c::setCloudOn( dActor_c* )`.
 const DA_PL_BASE_SET_CLOUD_ON: usize = 0x8004_A6A0;
@@ -1003,22 +1003,23 @@ pub unsafe fn da_en_jugem_execute_state_cloud_move(this: usize) {
 /// inferred from the adjacent strings.
 pub unsafe fn da_en_jugem_c_class_init() -> usize {
     let actor = call1(F_BASE_NW, 0x728) as usize;
+    let jugem = DaEnJugem::at(actor);
     if actor != 0 {
         call1(D_EN_CT, actor as u32);
-        platform::write_u32(actor + 0x60, rel(VT_80B50938) as u32);
-        call1(D_HEAP_ALLOCATOR_CT, (actor + 0x528) as u32);
-        platform::write_u32(actor + 0x544, 0);
+        platform::write_u32(actor + DActor::OFFSET_VPTR, rel(VT_80B50938) as u32);
+        call1(D_HEAP_ALLOCATOR_CT, jugem.heap_addr());
+        platform::write_u32(jugem.res_file_addr() as usize, 0);
         call1(MDL_CT, (actor + 0x548) as u32);
-        call1(FANM_CT, (actor + 0x588) as u32);
-        platform::write_u32(actor + 0x588, rel(DAT_80B330E0) as u32);
+        call1(FANM_CT, jugem.anim_addr());
+        platform::write_u32(jugem.anim_addr() as usize, rel(DAT_80B330E0) as u32);
         call1(EFFECT_CT, (actor + 0x5C0) as u32);
-        platform::write_u32(actor + 0x5C0, 0x8032_9958);
-        platform::write_u32(actor + 0x6D4, 0);
-        platform::write_u32(actor + 0x6D8, 0);
-        platform::write_u8(actor + 0x6DC, 0);
-        platform::write_u8(actor + 0x6DD, 0);
-        platform::write_u32(actor + 0x6E0, 0);
-        platform::write_u32(actor + 0x6E4, 0);
+        jugem.set_emit(0x8032_9958);
+        jugem.set_unk_6d4(0);
+        jugem.set_unk_6d8(0);
+        jugem.set_unk_6dc(0);
+        jugem.set_unk_6dd(0);
+        jugem.set_unk_6e0(0);
+        jugem.set_unk_6e4(0);
     }
     actor
 }
@@ -1411,14 +1412,14 @@ pub unsafe fn fn_80a923b0(first: f64, second: f64, actor: usize) {
             0x200,
         );
     } else {
-        let delta: i32 = if read_f32(actor + 0xE8) < ro_f32(F_0) {
+        let delta: i32 = if DBaseActor::at(actor).speed().x() < ro_f32(F_0) {
             0x4000
         } else {
             -0x4000
         };
-        let mut angle = GuestLocal::new(platform::read_u16(actor + 0x102) as i16);
+        let mut angle = GuestLocal::new(DBaseActor::at(actor).angle().y());
         call3(S_LIB_CHASE_ANGLE, ((angle.as_mut_ptr() as *mut i16)) as u32, delta as u32, 0x100);
-        platform::write_u16(actor + 0x102, *angle as u16);
+        DBaseActor::at(actor).angle().set_y((*angle) as i16);
     }
 }
 

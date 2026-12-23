@@ -7,9 +7,9 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
-use crate::game::layouts::{
-    DActor, DBaseActor, DEn, DaEnPolter, PolterContact, PolterPlayer, PolterPlayerSlot, PolterReference, PolterTarget,
-};
+use crate::game::layouts::{DActor};
+use crate::game::layouts::{DaEnPolter};
+use crate::game::layouts::{DBaseActor, DEn, PolterContact, PolterPlayer, PolterPlayerSlot, PolterReference, PolterTarget};
 
 /// `dEffActorMng_c::createBlockFragEff( mVec3_c&, unsigned long, signed char )`.
 const D_EFF_ACTOR_MNG_CREATE_BLOCK_FRAG_EFF: usize = 0x8009_25F0;
@@ -1077,37 +1077,38 @@ pub unsafe fn s_f_state_id_da_en_polter_finalize_state(actor: usize, free: u32) 
 /// base constructor had to be restored (Ghidra prints no argument).
 pub unsafe fn da_en_polter_c_class_init() -> usize {
     let actor = call1(F_BASE_NW, 0x6C8) as usize;
+    let pol = DaEnPolter::at(actor);
     if actor == 0 {
         return 0;
     }
 
     // inferred: the export prints no argument, but the fresh block is live in r3.
     call1(D_EN_CT, actor as u32);
-    platform::write_u32(actor + 0x60, rel(0x80B6_0468)); // class vtable
-    call1(D_HEAP_ALLOCATOR_CT, (actor + 0x528) as u32); // model holder
-    platform::write_u32(actor + 0x544, 0);
+    platform::write_u32(actor + DActor::OFFSET_VPTR, rel(0x80B6_0468)); // class vtable
+    call1(D_HEAP_ALLOCATOR_CT, pol.heap_alloc_addr()); // model holder
+    platform::write_u32(pol.res_file_addr() as usize, 0);
     call1(MDL_CT, (actor + 0x548) as u32); // matrix
     call1(MDL_CT, (actor + 0x588) as u32); // second matrix
-    call1(FANM_CT, (actor + 0x5C8) as u32); // animation holder
+    call1(FANM_CT, pol.light_anm().addr); // animation holder
     platform::write_u32(actor + 0x5C8, rel(0x80B3_30E0));
-    platform::write_u32(actor + 0x600, 0x8032_95D8);
-    platform::write_u32(actor + 0x604, 0);
-    platform::write_u32(actor + 0x608, 0);
+    platform::write_u32(pol.light_tex_addr() as usize, 0x8032_95D8);
+    pol.set_unk_604(0);
+    pol.set_unk_608(0);
     call1(M_ALLOCATOR_CT, (actor + 0x60C) as u32);
-    platform::write_u32(actor + 0x600, 0x8032_9578);
-    platform::write_u32(actor + 0x628, 0);
-    platform::write_u32(actor + 0x62C, 0x8032_95D8);
-    platform::write_u32(actor + 0x630, 0);
-    platform::write_u32(actor + 0x634, 0);
+    platform::write_u32(pol.light_tex_addr() as usize, 0x8032_9578);
+    pol.set_unk_628(0);
+    platform::write_u32(pol.block_anm_addr() as usize, 0x8032_95D8);
+    pol.set_unk_630(0);
+    pol.set_unk_634(0);
     call1(M_ALLOCATOR_CT, (actor + 0x638) as u32);
-    platform::write_u32(actor + 0x62C, 0x8032_9518);
-    platform::write_u32(actor + 0x654, 0);
-    platform::write_u32(actor + 0x658, 0x8032_95D8);
-    platform::write_u32(actor + 0x65C, 0);
-    platform::write_u32(actor + 0x660, 0);
+    platform::write_u32(pol.block_anm_addr() as usize, 0x8032_9518);
+    pol.set_unk_654(0);
+    platform::write_u32(pol.light_st_anm_addr() as usize, 0x8032_95D8);
+    pol.set_unk_65c(0);
+    pol.set_unk_660(0);
     call1(M_ALLOCATOR_CT, (actor + 0x664) as u32);
-    platform::write_u32(actor + 0x658, 0x8032_9518);
-    platform::write_u32(actor + 0x680, 0);
+    platform::write_u32(pol.light_st_anm_addr() as usize, 0x8032_9518);
+    pol.set_unk_680(0);
     actor
 }
 

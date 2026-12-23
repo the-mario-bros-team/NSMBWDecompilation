@@ -61,6 +61,12 @@
       "note": "zeroed in da_en_iga_puku_c_class_init; read in da_en_iga_puku_execute_state_swim (zero selects the speed gate); set to 2 in da_en_iga_puku_execute_state_jump"
     },
     {
+      "offset": 1494,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_5d6"
+    },
+    {
       "offset": 1496,
       "size": 4,
       "type": "f32",
@@ -110,11 +116,83 @@
       "note": "EGG::Effect ctor 0x802D7AA0 and vtable 0x80329958 in da_en_iga_puku_c_class_init; the slot 0xA0 emit of Wm_en_cmnwaterdash in fn_80a824c0"
     },
     {
+      "offset": 1796,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_704"
+    },
+    {
+      "offset": 1800,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_708"
+    },
+    {
+      "offset": 1804,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_70c"
+    },
+    {
+      "offset": 1805,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_70d"
+    },
+    {
+      "offset": 1808,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_710"
+    },
+    {
+      "offset": 1812,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_714"
+    },
+    {
       "offset": 1816,
       "size": 276,
       "type": "u32",
       "name": "water_fx_b",
       "note": "EGG::Effect ctor 0x802D7AA0 and vtable 0x80329958 in da_en_iga_puku_c_class_init; the slot 0xA0 emit of Wm_en_cmnwater02 in fn_80a824c0"
+    },
+    {
+      "offset": 2092,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_82c"
+    },
+    {
+      "offset": 2096,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_830"
+    },
+    {
+      "offset": 2100,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_834"
+    },
+    {
+      "offset": 2101,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_835"
+    },
+    {
+      "offset": 2104,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_838"
+    },
+    {
+      "offset": 2108,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_83c"
     }
   ]
 }

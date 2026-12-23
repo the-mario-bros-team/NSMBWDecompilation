@@ -11,6 +11,12 @@
       "note": "dHeapAllocator_c::__ct (0x80069020) on +0x524 in da_en_jimen_big_fpakkun_c_class_init; size is the gap to 0x540"
     },
     {
+      "offset": 1344,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_540"
+    },
+    {
       "offset": 1348,
       "size": 64,
       "type": "mdl_c",
@@ -23,6 +29,24 @@
       "type": "fanm_c",
       "name": "anim",
       "note": "m3d::fanm_c::__ct (0x80168D10) on +0x584 in da_en_jimen_big_fpakkun_c_class_init, then its vtable word is overwritten with 0x80B330E0; size is the gap to the word at 0x5BC"
+    },
+    {
+      "offset": 1468,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5bc"
+    },
+    {
+      "offset": 1472,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5c0"
+    },
+    {
+      "offset": 1476,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5c4"
     },
     {
       "offset": 1480,
@@ -44,6 +68,12 @@
       "type": "dCc_c:0xA4",
       "name": "cc_b",
       "note": "dCc_c::__ct (0x8008C200) on +0x68C in da_en_jimen_big_fpakkun_c_class_init; dCc_c::release (0x8008C380) on +0x68C in fn_80a8f2f0; size as dCc_c in the other units"
+    },
+    {
+      "offset": 1914,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_77a"
     }
   ]
 }

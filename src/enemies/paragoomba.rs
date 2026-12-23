@@ -9,7 +9,10 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
-use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEn, DaEnPataKuribo, WingSub};
+use crate::game::layouts::{DActor};
+use crate::game::layouts::{DBaseActor};
+use crate::game::layouts::{DaEnPataKuribo};
+use crate::game::layouts::{DActorMultiState, DEn, WingSub};
 
 /// `m3d::fanm_c::checkFrame( float ) const`.
 const FANM_CHECK_FRAME: usize = 0x8016_90E0;
@@ -309,25 +312,26 @@ pub unsafe fn da_en_pata_kuribo_execute_state_pata_turn(this: usize) {
 /// literal.
 pub unsafe fn da_en_pata_kuribo_c_class_init() -> usize {
     let actor = call1(F_BASE_NW, 0x8E8) as usize;
+    let kuri = DaEnPataKuribo::at(actor);
     if actor != 0 {
         call1(D_EN_CT, actor as u32);
-        platform::write_u32(actor + 0x60, W111_VT_INTERIM_80304938);
-        call1(D_HEAP_ALLOCATOR_CT, (actor + 0x524) as u32);
-        platform::write_u32(actor + 0x540, 0);
-        call1(MDL_CT, (actor + 0x544) as u32);
-        call1(FANM_CT, (actor + 0x584) as u32);
-        platform::write_u32(actor + 0x584, rel(W111_ANIM_BANK_80B330E0));
-        platform::write_u32(actor + 0x5BC, 0);
-        platform::write_u32(actor + 0x5C0, W111_VT_CLIP_803295D8);
+        platform::write_u32(actor + DActor::OFFSET_VPTR, W111_VT_INTERIM_80304938);
+        call1(D_HEAP_ALLOCATOR_CT, kuri.heap_addr());
+        platform::write_u32(kuri.res_file_addr() as usize, 0);
+        call1(MDL_CT, kuri.model_addr());
+        call1(FANM_CT, kuri.anm_addr());
+        platform::write_u32(kuri.anm_addr() as usize, rel(W111_ANIM_BANK_80B330E0));
+        kuri.set_unk_5bc(0);
+        platform::write_u32(kuri.clip_addr() as usize, W111_VT_CLIP_803295D8);
         platform::write_u32(actor + 0x5C4, 0);
         platform::write_u32(actor + 0x5C8, 0);
         call1(M_ALLOCATOR_CT, (actor + 0x5CC) as u32);
-        platform::write_u32(actor + 0x5C0, W111_VT_CLIP_80329548);
+        platform::write_u32(kuri.clip_addr() as usize, W111_VT_CLIP_80329548);
         platform::write_u32(actor + 0x5E8, 0);
-        call1(EFFECT_CT, (actor + 0x5F8) as u32);
-        platform::write_u32(actor + 0x5F8, W111_VT_HELPER_80329958);
+        call1(EFFECT_CT, kuri.helper_addr());
+        platform::write_u32(kuri.helper_addr() as usize, W111_VT_HELPER_80329958);
 
-        let sub = actor + 0x720;
+        let sub = kuri.sub().addr as usize;
         platform::write_u32(actor + 0x70C, 0);
         platform::write_u32(actor + 0x710, 0);
         platform::write_u8(actor + 0x714, 0);
@@ -335,23 +339,23 @@ pub unsafe fn da_en_pata_kuribo_c_class_init() -> usize {
         platform::write_u32(actor + 0x718, 0);
         platform::write_u32(actor + 0x71C, 0);
         call1(EFFECT_CT, sub as u32);
-        platform::write_u32(actor + 0x834, 0);
-        platform::write_u32(actor + 0x838, 0);
-        platform::write_u8(actor + 0x83C, 0);
-        platform::write_u8(actor + 0x83D, 0);
-        platform::write_u32(actor + 0x840, 0);
-        platform::write_u32(actor + 0x844, 0);
+        kuri.set_unk_834(0);
+        kuri.set_unk_838(0);
+        kuri.set_unk_83c(0);
+        kuri.set_unk_83d(0);
+        kuri.set_unk_840(0);
+        kuri.set_unk_844(0);
         WingSub::at(sub).set_vtable(W111_VT_SUB_8032989C);
         call1(vmethod(sub, 0, 0x98), sub as u32);
 
-        platform::write_u32(actor + 0x60, rel(W111_VT_80B5F6C0));
-        platform::write_u32(actor + 0x85C, 0);
-        call1(MDL_CT, (actor + 0x860) as u32);
-        call1(FANM_CT, (actor + 0x8A0) as u32);
-        platform::write_u32(actor + 0x8A0, rel(W111_ANIM_BANK_80B330E0));
-        platform::write_u16(actor + 0x8D8, 0);
-        platform::write_u16(actor + 0x8DA, 0);
-        platform::write_u32(actor + 0x8E0, 1);
+        platform::write_u32(actor + DActor::OFFSET_VPTR, rel(W111_VT_80B5F6C0));
+        platform::write_u32(kuri.wing_res_file_addr() as usize, 0);
+        call1(MDL_CT, kuri.wing_model_addr());
+        call1(FANM_CT, kuri.wing_anm_addr());
+        platform::write_u32(kuri.wing_anm_addr() as usize, rel(W111_ANIM_BANK_80B330E0));
+        kuri.set_facing_timer(0);
+        kuri.set_flap_phase(0);
+        kuri.set_wing_armed(1);
     }
     actor
 }
@@ -590,7 +594,7 @@ pub unsafe fn fn_80adf030(this: usize, other: usize) {
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
     let own_x = body.pos().x() + body.center_offset().x();
-    let other_x = read_f32(other + 0xAC) + read_f32(other + 0xD0);
+    let other_x = DBaseActor::at(other).pos().x() + DBaseActor::at(other).center_offset().x();
     let side = call2_f64_f64(D_ACTOR_GET_TRG_TO_SRC_DIR_MAIN, f64::from(other_x), f64::from(own_x)) & 0xFF;
     let side = side as usize;
 

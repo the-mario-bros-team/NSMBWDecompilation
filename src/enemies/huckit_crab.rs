@@ -6,8 +6,10 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ChainNode};
 use crate::game::enemies::*;
-use crate::game::layouts::{DActor, DBaseActor, DEn, DaEnKanibo};
+use crate::game::layouts::{DActor};
+use crate::game::layouts::{DBaseActor, DEn, DaEnKanibo};
 use super::common_ag::*;
 use crate::platform::rel;
 
@@ -545,7 +547,7 @@ pub unsafe fn return_data_80357bb4_80a9d6a0() -> usize {
 pub unsafe fn fn_80a9d790(node: usize) -> usize {
     let mut current = node;
     for _ in 0..5 {
-        let owner = platform::read_u32(current + 0x30) as usize;
+        let owner = ChainNode::at(current).child() as usize;
         if invoke_slot(owner, 0xC) != 0 {
             return current;
         }
@@ -1176,7 +1178,7 @@ pub unsafe fn fn_80a9c7c0(x: f64, z: f64, _actor: usize) -> u32 {
 /// addresses; the raw `fmr f31,f1` prologue confirms `f1` is the rate.
 pub unsafe fn fn_80a9c690(rate: f32, this: usize, index: usize) {
     let mut clip = GuestLocal::new([0u32; 1]);
-    if platform::read_u8(this + 0x348) == 0 {
+    if DActor::at(this).facing() == 0 {
         clip[0] = call2(
             RES_FILE_GET_RES_ANM_CHR,
             (this + 0x544) as u32,

@@ -1,0 +1,12 @@
+{
+  "name": "ConnectChild_c",
+  "fields": [
+    {
+      "offset": 1364,
+      "size": 4,
+      "type": "u32",
+      "name": "flag",
+      "note": "word of the connected child tested for zero in execute_state_ice_wait; non-zero gives classification 2"
+    }
+  ]
+}

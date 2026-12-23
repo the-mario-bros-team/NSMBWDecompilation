@@ -1,0 +1,64 @@
+{
+  "name": "daEnLw_c",
+  "base": "dActor_c",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 976,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_3d0"
+    },
+    {
+      "offset": 1008,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3f0"
+    },
+    {
+      "offset": 1076,
+      "size": 4,
+      "type": "Block",
+      "name": "unk_434"
+    },
+    {
+      "offset": 1188,
+      "size": 4,
+      "type": "Block",
+      "name": "unk_4a4"
+    },
+    {
+      "offset": 1204,
+      "size": 4,
+      "type": "Block",
+      "name": "unk_4b4"
+    },
+    {
+      "offset": 1460,
+      "size": 48,
+      "type": "ScaleSlot_c",
+      "name": "scales",
+      "note": "four 0xC elements, each written with three floats in fn_806e3fc0"
+    },
+    {
+      "offset": 1508,
+      "size": 4,
+      "type": "InterfaceSlot_c:0xC",
+      "name": "iface",
+      "note": "interface at this+0x5E4 dispatched by fn_806e3be0; size is the gap to the rails"
+    },
+    {
+      "offset": 1520,
+      "size": 384,
+      "type": "RailSlot_c",
+      "name": "rails",
+      "note": "four 0x60 rail segments built by 0x802DC9A0; see @LiftRail_c"
+    },
+    {
+      "offset": 1904,
+      "size": 4,
+      "type": "Block",
+      "name": "unk_770"
+    }
+  ]
+}

@@ -7,6 +7,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ChainNode};
 use crate::game::layouts::{ContactPlayer, ContactRecord, DBaseActor, DEn, DaEnDpakkunBase};
 use crate::platform::GuestLocal;
 use crate::enemies::common_ag::{GAME_HEAP, D_ACTOR_CHANGE_POS_ANGLE, D_ACTOR_SET_SOFT_LIGHT_ENEMY, D_HEAP_ALLOCATOR_CREATE_FRM_HEAP, D_AUDIO_CVT_SND_OBJCT_POS, D_RES_GET_RES, S_STATE_ID_DT, ANM_CHR_CREATE, BMDL_GET_NODE_WORLD_MTX, MDL_CREATE, SCN_LEAF_SET_SCALE, SCN_LEAF_SET_LOCAL_MTX, SCN_LEAF_CALC, M_MTX_XROT_M, M_MTX_YROT_M, M_MTX_ZROT_M, RES_FILE_GET_RES_MDL, RES_FILE_GET_RES_ANM_CHR, D_BASE_ACTOR_GET_CENTER_POS, D_EN_POS_MOVE, PSMTX_CONCAT, PSMTX_TRANS, DL, STRCMP, STRRCHR, D_BASE_ACTOR_CALC_SPEED_Y, DA_PY_MNG_GET_PLAYER, D_CC_DT, MDL_DT, M_EF_CREATE_EFFECT, FANM_DT, D_HEAP_ALLOCATOR_DT, D_EN_DT, F_BASE_DL};
@@ -870,7 +871,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_dpakkun_base_destruct(this: usize, flag
 pub unsafe fn s_f_state_virtual_id_da_en_dpakkun_base_super_id(this: usize) -> usize {
     let mut node = this;
     loop {
-        let child = platform::read_u32(node + 0x30) as usize;
+        let child = ChainNode::at(node).child() as usize;
         if platform::call1(vtable_method(child, 0, 0x0C), p32(child)) != 0 {
             return node;
         }

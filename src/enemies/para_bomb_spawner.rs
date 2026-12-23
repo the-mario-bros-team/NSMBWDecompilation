@@ -1,15 +1,24 @@
-//! `daWakiParabom_c`: 9 functions.
+//! `daWakiParabom_c`: the parachute-bomb spawner (waki parabom) object, 9 functions.
 //!
-//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! Derived from a base actor (constructor 0x80066FC0) whose own fields start at 0x394.
+//! It owns a state interface at 0x394 and a record of three recent drop x positions.
+//! States: the per-frame spawn loop (`da_waki_parabom_execute_state_waki`) and the
+//! interface thunks `s_f_state_id_*`. Start at `da_waki_parabom_execute_state_waki`.
+//! Spawn helpers: `fn_8074b8d0` (position), `fn_8074ba10` (clearance), `fn_8074b880` (cue 0x86).
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DBase};
+use crate::game::layouts::{DBaseActor, DaWakiParabom};
+use crate::platform::GuestLocal;
 use crate::game::bases::*;
+use crate::platform::rel;
 
 
-/// Plays the `0x86` cue at a fresh `0x8074B8D0` slot position and advances the
-/// three-slot cooldown chain at `+0x3D4`/`+0x3D8`.
+/// Runs the spawner each frame: it waits out the hold timer, then tries to drop a bomb at a free x
+/// position with cue 0x86. After a successful drop it counts down the slots left; when none remain
+/// it notifies the state interface, otherwise it re-arms the hold timer from the delay row and
+/// records the drop x.
 ///
 /// # Original
 /// - Ghidra: `FUN_8074bb00` at `0x8074BB00` (248 bytes)
@@ -43,55 +52,52 @@ use crate::game::bases::*;
 /// is emitted here directly with the identical `(0x86, 0, &point, 0, 0)`
 /// argument list instead of through that void wrapper.
 pub unsafe fn da_waki_parabom_execute_state_waki(this: usize) {
+    let waki = DaWakiParabom::at(this);
+    let body = DBaseActor::at(this);
     // observed: the four words are stored at `r1+0x18`; `lwzx` reads
     // `r1 + 0x18 + row * 4` with no bounds check.
     let delays = crate::platform::GuestLocal::at_frame(0x18, [0x3Ci32, 0x5Ai32, 0x78i32, 0x96i32]);
 
-    let hold = platform::read_i32(this + 0x3D8);
+    let hold = waki.unk_3d8();
     if hold >= 1 {
-        platform::write_i32(this + 0x3D8, hold - 1);
+        waki.set_unk_3d8(hold - 1);
         return;
     }
 
-    let x = platform::in_frame(crate::platform::rel(0x8074_B8D0u32), || fn_8074b8d0(this));
+    let x = platform::in_frame(rel(0x8074_B8D0u32), || fn_8074b8d0(this));
     // observed: the point is `r1 + 8` and goes to `bl 0x8074B880`, which
     // copies it to its own `r1 + 8` and spawns from there.
     let point = crate::platform::GuestLocal::at_frame(8, [
         x,
-        crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
-        platform::read_f32(crate::platform::rel(0x807C_E618)),
+        body.pos().y(),
+        platform::read_f32(rel(0x807C_E618)),
     ]);
     let point_ptr = point.as_ptr() as usize;
-    let played = platform::in_frame(crate::platform::rel(0x8074_B880u32), || fn_8074b880(this, point_ptr));
+    let played = platform::in_frame(rel(0x8074_B880u32), || fn_8074b880(this, point_ptr));
     if played == 0 {
         return;
     }
 
-    let old = platform::read_i32(this + 0x3D4);
-    platform::write_i32(this + 0x3D4, old - 1);
+    let old = waki.unk_3d4();
+    waki.set_unk_3d4(old - 1);
     if old - 1 < 1 {
-        let interface = platform::read_u32(this + 0x394) as usize;
+        let interface = waki.unk_394() as usize;
         abi_call2!(
             platform::read_u32(interface + 0x18) as usize,
             this + 0x394,
-            crate::platform::rel(0x8083_1910u32)
+            rel(0x8083_1910u32)
         );
     } else {
-        let row = platform::read_u32(this + 0x3E0);
-        platform::write_i32(
-            this + 0x3D8,
-            platform::read_i32((delays.as_ptr() as u32).wrapping_add(row << 2) as usize),
-        );
+        let row = waki.unk_3e0();
+        waki.set_unk_3d8(platform::read_i32((delays.as_ptr() as u32).wrapping_add(row << 2) as usize));
         let back = (3 - old).wrapping_mul(4) as usize;
         platform::write_f32(this + back + 0x3E4, x);
     }
 }
 
 
-/// Allocates and constructs a member of the `0x3F8`-byte family.
-///
-/// Requests `0x3F8` bytes from `0x801628C0`, runs the shared base constructor
-/// `0x80066FC0` and installs vtable `0x808116C0` at `+0x60`.
+/// Allocates a 0x3F8-byte spawner object, runs the base actor constructor on it and installs the
+/// class vtable, returning the object or 0.
 ///
 /// # Original
 /// - Ghidra: `FUN_8074b590` at `0x8074B590` (76 bytes)
@@ -115,21 +121,18 @@ pub unsafe fn da_waki_parabom_execute_state_waki(this: usize) {
 /// `// unknown:`.
 pub unsafe fn da_waki_parabom_c_class_init() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x3F8) as usize;
+    let fbase = DBase::at(object);
     if object != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0; the
         // sibling constructors pass the new object.
         abi_call1!(0x8006_6FC0, object);
-        platform::write_u32(object + 0x60, crate::platform::rel(0x8081_16C0));
+        fbase.set_unk_60(rel(0x8081_16C0));
     }
     object
 }
 
-/// Reports whether any active player lies inside the rectangle at `+0x3D0`.
-///
-/// The rectangle is rebuilt with `0x8008E890` using the low byte of `+0x3D0`
-/// as the player index, then indices `0..3` are tested against it. The edge
-/// tests are `left <= x < left + width` and `top <= y` with
-/// `top - height < y`.
+/// Returns 1 when any of the first four player actors lies inside the rectangle built from the
+/// spawner's player index, otherwise 0.
 ///
 /// # Original
 /// - Ghidra: `FUN_8074b770` at `0x8074B770` (268 bytes)
@@ -152,11 +155,12 @@ pub unsafe fn da_waki_parabom_c_class_init() -> usize {
 /// medium - the arithmetic is literal; the rectangle's fourth float is used as
 /// a height (`top - height`), which is inferred from the call shape.
 pub unsafe fn fn_8074b770(actor: usize) -> u32 {
-    let mut rect = crate::platform::GuestLocal::new( [0f32; 4]);
+    let waki = DaWakiParabom::at(actor);
+    let mut rect = GuestLocal::new([0f32; 4]);
     abi_call3!(
         0x8008_E890,
         stage_view(),
-        platform::read_u32(actor + 0x3D0) & 0xFF,
+        waki.unk_3d0() & 0xFF,
         rect.as_mut_ptr() as u32
     );
 
@@ -164,8 +168,8 @@ pub unsafe fn fn_8074b770(actor: usize) -> u32 {
     loop {
         let player = abi_call1!(0x8005_F900, index) as usize;
         if player != 0 {
-            let x = platform::read_f32(player + 0xAC);
-            let y = platform::read_f32(player + 0xB0);
+            let x = DBaseActor::at(player).pos().x();
+            let y = DBaseActor::at(player).pos().y();
             if rect[0] <= x
                 && x < rect[0] + rect[2]
                 && y <= rect[1]
@@ -182,10 +186,7 @@ pub unsafe fn fn_8074b770(actor: usize) -> u32 {
     }
 }
 
-/// Plays sound cue `0x86` from a position copied out of a two-argument record.
-///
-/// The three words at `record + 0`, `+4`, `+8` are copied to a stack block and
-/// passed to `0x80064610(0x86, 0, position, 0, 0)`.
+/// Plays sound cue 0x86 at the given position with no owner and returns the call's result.
 ///
 /// # Original
 /// - Ghidra: `FUN_8074b880` at `0x8074B880` (76 bytes)
@@ -217,12 +218,8 @@ pub unsafe fn fn_8074b880(_actor: usize, position: usize) -> u32 {
     abi_call5!(0x8006_4610, 0x86, 0, point.as_ptr() as u32, 0, 0)
 }
 
-/// Reports whether a position is clear of the three recorded slot distances.
-///
-/// Iterates `3 - +(0x3D4)` times over consecutive floats starting at `+0x3E4`
-/// (the loop advances the base pointer by four bytes). A value is rejected when
-/// it is at least `0x807CE610` and within `0x807CE600 * 0x807CE5E8` of the
-/// incoming x.
+/// Returns 0 when the given x lies within half a window of any recorded slot x that is at or above
+/// the floor value, otherwise 1.
 ///
 /// # Original
 /// - Ghidra: `FUN_8074ba10` at `0x8074BA10` (120 bytes)
@@ -246,11 +243,12 @@ pub unsafe fn fn_8074b880(_actor: usize, position: usize) -> u32 {
 /// medium - the loop, constants and arithmetic are literal; the meaning of the
 /// three floats (spacing offsets) is inferred from the comparison.
 pub unsafe fn fn_8074ba10(actor: usize, x: usize) -> u32 {
-    let slots = 3 - platform::read_i32(actor + 0x3D4);
+    let waki = DaWakiParabom::at(actor);
+    let slots = 3 - waki.unk_3d4();
     if slots > 0 {
         let reference = platform::read_f32(x);
-        let half = platform::read_f32(crate::platform::rel(0x807C_E600)) * platform::read_f32(crate::platform::rel(0x807C_E5E8));
-        let floor = platform::read_f32(crate::platform::rel(0x807C_E610));
+        let half = platform::read_f32(rel(0x807C_E600)) * platform::read_f32(rel(0x807C_E5E8));
+        let floor = platform::read_f32(rel(0x807C_E610));
         for slot in 0..slots as usize {
             let value = platform::read_f32(actor + slot * 4 + 0x3E4);
             if floor <= value && reference - half <= value && value <= reference + half {
@@ -262,7 +260,8 @@ pub unsafe fn fn_8074ba10(actor: usize, x: usize) -> u32 {
     1
 }
 
-/// Releases the object through `0x8015F800` and optionally frees it.
+/// Releases the state object through the state-id destructor and frees it when the caller owns the
+/// storage.
 ///
 /// # Original
 /// - Ghidra: `FUN_8074bf30` at `0x8074BF30` (88 bytes)
@@ -295,18 +294,8 @@ pub unsafe fn s_f_state_virtual_id_da_waki_parabom_destruct(state: usize, free: 
     state
 }
 
-/// Picks a random vertical slot that clears the actor's recorded distances.
-///
-/// The camera band behind `0x8042_9E00` supplies `low = +0x38` and
-/// `span = +0x40`. The body forms `base = low + 0.25 * span` and
-/// `range = (low + span - 32.0) - base` (`0x807CE5F8` = `0.25`,
-/// `0x807CE5FC` = `32.0`), truncates `range / 48.0` (`0x807CE5E8` = `48.0`),
-/// adds one and uses that as the exclusive bound of the RNG at `0x800B_2EE0`.
-/// Each of at most 50 tries draws `slot` and probes
-/// `24.0 + (base + 48.0 * slot)` (`24.0` is `0x807CE600 * 0x807CE5E8`, the same
-/// half-window `fn_8074ba10` tests with) against the actor's recorded `+0x3E4`
-/// distances; the first candidate that is not covered is returned. When all 50
-/// draws collide the band midpoint `base + 0.5 * range` is returned instead.
+/// Picks a random x position inside the camera band that is not covered by a recorded slot, trying
+/// up to 50 times and falling back to the middle of the band.
 ///
 /// # Original
 /// - Ghidra: `FUN_8074b8d0` at `0x8074B8D0` (320 bytes)
@@ -384,8 +373,7 @@ pub unsafe fn fn_8074b8d0(actor: usize) -> f32 {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x18`.
+/// Forwards the execute call to the state interface's slot at +0x18.
 ///
 /// # Original
 /// - Ghidra: `FUN_8074c050` at `0x8074C050` (48 bytes)
@@ -437,8 +425,7 @@ pub unsafe fn s_f_state_id_da_waki_parabom_execute_state(interface: usize, objec
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x24`.
+/// Forwards the finalize call to the state interface's slot at +0x24.
 ///
 /// # Original
 /// - Ghidra: `FUN_8074c080` at `0x8074C080` (48 bytes)

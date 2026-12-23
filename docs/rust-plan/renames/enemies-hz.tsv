@@ -570,7 +570,7 @@
 0x80A7F570	sFStateVirtualID_c<daEnIcicle_c>::__dt	function body: calls the state ID destructor; class from the preceding state function or classInit, also named in the file
 0x80A7F690	sFStateID_c<daEnIcicle_c>::executeState	function body: ptmf call of the state ID member; class from the preceding state function or classInit, also named in the file
 0x80A7F6C0	sFStateID_c<daEnIcicle_c>::finalizeState	function body: ptmf call of the state ID member; class from the preceding state function or classInit, also named in the file
-0x80A83A30	sFStateVirtualID_c<daEnIgaPuku_c>::__dt	function body: calls the state ID destructor; class from the preceding state function or classInit, also named in the file
+0x80A83A30	sFStateID_c<daEnIgaPuku_c>::__dt	function body: calls the state ID destructor; class from the preceding state function or classInit, also named in the file
 0x80A83CC0	sFStateID_c<daEnIgaPuku_c>::isSameName	function body: strrchr of the colon; class from the preceding state function or classInit, also named in the file
 0x80A83D80	sFStateID_c<daEnIgaPuku_c>::executeState	function body: ptmf call of the state ID member; class from the preceding state function or classInit, also named in the file
 0x80A83DB0	sFStateID_c<daEnIgaPuku_c>::finalizeState	function body: ptmf call of the state ID member; class from the preceding state function or classInit, also named in the file
@@ -578,7 +578,7 @@
 0x80A8EAB0	sFStateID_c<daEnJellyFish_c>::isSameName	function body: strrchr of the colon; class from the preceding state function or classInit, also named in the file
 0x80A8EB70	sFStateID_c<daEnJellyFish_c>::executeState	function body: ptmf call of the state ID member; class from the preceding state function or classInit, also named in the file
 0x80A8EBA0	sFStateID_c<daEnJellyFish_c>::finalizeState	function body: ptmf call of the state ID member; class from the preceding state function or classInit, also named in the file
-0x80A91280	sFStateVirtualID_c<daEnJimenPakkun_c>::__dt	function body: calls the state ID destructor; class from the preceding state function or classInit, also named in the file
+0x80A91280	sFStateID_c<daEnJimenPakkun_c>::__dt	function body: calls the state ID destructor; class from the preceding state function or classInit, also named in the file
 0x80A91520	sFStateID_c<daEnJimenPakkun_c>::isSameName	function body: strrchr of the colon; class from the preceding state function or classInit, also named in the file
 0x80A915E0	sFStateID_c<daEnJimenPakkun_c>::executeState	function body: ptmf call of the state ID member; class from the preceding state function or classInit, also named in the file
 0x80A91610	sFStateID_c<daEnJimenPakkun_c>::finalizeState	function body: ptmf call of the state ID member; class from the preceding state function or classInit, also named in the file
@@ -594,18 +594,18 @@
 0x80B1A1C0	sFStateVirtualID_c<daEnWakiJugem_c>::__dt	function body: calls the state ID destructor; class from the preceding state function or classInit, also named in the file
 0x80B1A2E0	sFStateID_c<daEnWakiJugem_c>::executeState	function body: ptmf call of the state ID member; class from the preceding state function or classInit, also named in the file
 0x80B1A310	sFStateID_c<daEnWakiJugem_c>::finalizeState	function body: ptmf call of the state ID member; class from the preceding state function or classInit, also named in the file
-0x80AB7570	sFStateVirtualID_c<daEnLargeBarnar_c>::__dt	function body: calls the state ID destructor; class from the preceding state function or classInit, also named in the file
+0x80AB7570	sFStateID_c<daEnLargeBarnar_c>::__dt	function body: calls the state ID destructor; class from the preceding state function or classInit, also named in the file
 0x80AB7810	sFStateID_c<daEnLargeBarnar_c>::isSameName	function body: strrchr of the colon; class from the preceding state function or classInit, also named in the file
 0x80AB78D0	sFStateID_c<daEnLargeBarnar_c>::executeState	function body: ptmf call of the state ID member; class from the preceding state function or classInit, also named in the file
 0x80AB7900	sFStateID_c<daEnLargeBarnar_c>::finalizeState	function body: ptmf call of the state ID member; class from the preceding state function or classInit, also named in the file
 0x806E4330	sFStateVirtualID_c<daEnLw_c>::__dt	function body: calls the state ID destructor; class from the preceding state function or classInit, also named in the file
 0x806E4450	sFStateID_c<daEnLw_c>::executeState	function body: ptmf call of the state ID member; class from the preceding state function or classInit, also named in the file
 0x806E4480	sFStateID_c<daEnLw_c>::finalizeState	function body: ptmf call of the state ID member; class from the preceding state function or classInit, also named in the file
-0x80A38C90	sFStateVirtualID_c<daEnChoropu_c>::__dt	function body: calls the state ID destructor; class from the preceding state function or classInit, also named in the file
+0x80A38C90	sFStateID_c<daEnChoropu_c>::__dt	function body: calls the state ID destructor; class from the preceding state function or classInit, also named in the file
 0x80A38F30	sFStateID_c<daEnChoropu_c>::isSameName	function body: strrchr of the colon; class from the preceding state function or classInit, also named in the file
 0x80A38FF0	sFStateID_c<daEnChoropu_c>::executeState	function body: ptmf call of the state ID member; class from the preceding state function or classInit, also named in the file
 0x80A39020	sFStateID_c<daEnChoropu_c>::finalizeState	function body: ptmf call of the state ID member; class from the preceding state function or classInit, also named in the file
-0x80ACD5E0	sFStateVirtualID_c<daEnMouse_c>::__dt	function body: calls the state ID destructor; class from the preceding state function or classInit, also named in the file
+0x80ACD5E0	sFStateID_c<daEnMouse_c>::__dt	function body: calls the state ID destructor; class from the preceding state function or classInit, also named in the file
 0x80ACD880	sFStateID_c<daEnMouse_c>::isSameName	function body: strrchr of the colon; class from the preceding state function or classInit, also named in the file
 0x80ACD940	sFStateID_c<daEnMouse_c>::executeState	function body: ptmf call of the state ID member; class from the preceding state function or classInit, also named in the file
 0x80ACD970	sFStateID_c<daEnMouse_c>::finalizeState	function body: ptmf call of the state ID member; class from the preceding state function or classInit, also named in the file
@@ -675,16 +675,16 @@
 0x80ACCE20	daEnMouse_c::executeState_PanicTurn	state table record next to the StateID name
 0x80ACCC00	daEnMouse_c::executeState_PanicRun	state table record next to the StateID name
 0x80ACC8F0	daEnMouse_c::executeState_Slave	state table record next to the StateID name
-0x80ACD640	daEnMouse_c::create	slot +0x8 of the vtable at 0x80B5A788
-0x80ACAB20	daEnMouse_c::create	slot +0x8 of the vtable at 0x80B5A2E0
+0x80ACD640	sFStateVirtualID_c<daEnMouse_c>::__dt	slot +0x8 of the vtable at 0x80B5A788
+0x80ACAB20	daEnMouse_c_classInit	slot +0x8 of the vtable at 0x80B5A2E0
 0x80ACB990	daEnMouse_c::execute	slot +0x20 of the vtable at 0x80B5A320
 0x80ACC150	daEnMouse_c::Normal_VsPlHitCheck	slot +0xF8 of the vtable at 0x80B5A320
 0x80ACCF90	daEnMouse_c::__dt	slot +0x48 of the vtable at 0x80B5A320
 0x8068FA60	daHammer_c::executeState_Wait	state table record next to the StateID name
 0x8068FC40	daHammer_c::executeState_Move	state table record next to the StateID name
-0x80690030	daHammer_c::create	slot +0x8 of the vtable at 0x807EF960
-0x80690150	daHammer_c::draw	slot +0x2C of the vtable at 0x807EF960
-0x80690180	daHammer_c::preDraw	slot +0x30 of the vtable at 0x807EF960
+0x80690030	sFStateVirtualID_c<daHammer_c>::__dt	slot +0x8 of the vtable at 0x807EF960
+0x80690150	sFStateID_c<daHammer_c>::executeState	slot +0x2C of the vtable at 0x807EF960
+0x80690180	sFStateID_c<daHammer_c>::finalizeState	slot +0x30 of the vtable at 0x807EF960
 0x80A36B10	daEnChoropu_c::executeState_Hide	state table record next to the StateID name
 0x80A36E70	daEnChoropu_c::initializeState_Appear	state table record next to the StateID name
 0x80A36F30	daEnChoropu_c::executeState_Appear	state table record next to the StateID name
@@ -696,12 +696,12 @@
 0x80A36FC0	daEnChoropu_c::initializeState_LandOn	state table record next to the StateID name
 0x80A37460	daEnChoropu_c::initializeState_Crash	state table record next to the StateID name
 0x80A372A0	daEnChoropu_c::executeState_Run	state table record next to the StateID name
-0x80A38CF0	daEnChoropu_c::create	slot +0x8 of the vtable at 0x80B3E380
-0x80A35ED0	daEnChoropu_c::create	slot +0x8 of the vtable at 0x80B3DD60
+0x80A38CF0	sFStateVirtualID_c<daEnChoropu_c>::__dt	slot +0x8 of the vtable at 0x80B3E380
+0x80A35ED0	daEnChoropu_c_classInit	slot +0x8 of the vtable at 0x80B3DD60
 0x80A365B0	daEnChoropu_c::Normal_VsPlHitCheck	slot +0xF8 of the vtable at 0x80B3DE3C
 0x80A36670	daEnChoropu_c::Normal_VsYoshiHitCheck	slot +0xFC of the vtable at 0x80B3DE3C
 0x80B19FA0	daEnWakiJugem_c::executeState_WakiMove	state table record next to the StateID name
-0x80B19BA0	daEnWakiJugem_c::postDraw	slot +0x34 of the vtable at 0x80B6AA74
+0x80B19BA0	daEnWakiJugem_c_classInit	slot +0x34 of the vtable at 0x80B6AA74
 0x80B19C60	daEnWakiJugem_c::execute	slot +0x20 of the vtable at 0x80B6AAB8
 0x80B1A050	daEnWakiJugem_c::__dt	slot +0x48 of the vtable at 0x80B6AAB8
 0x80A82D30	daEnIgaPuku_c::executeState_Swim	state table record next to the StateID name
@@ -709,13 +709,13 @@
 0x80A82FF0	daEnIgaPuku_c::initializeState_JumpReady	state table record next to the StateID name
 0x80A83080	daEnIgaPuku_c::executeState_JumpReady	state table record next to the StateID name
 0x80A83200	daEnIgaPuku_c::executeState_Jump	state table record next to the StateID name
-0x80A81D90	daEnIgaPuku_c::create	slot +0x8 of the vtable at 0x80B4DCA8
+0x80A81D90	daEnIgaPuku_c_classInit	slot +0x8 of the vtable at 0x80B4DCA8
 0x80A82300	daEnIgaPuku_c::Normal_VsYoshiHitCheck	slot +0xFC of the vtable at 0x80B4DD10
-0x80A83A90	daEnIgaPuku_c::create	slot +0x8 of the vtable at 0x80B4E0F4
+0x80A83A90	sFStateVirtualID_c<daEnIgaPuku_c>::__dt	slot +0x8 of the vtable at 0x80B4E0F4
 0x80AD9B70	daEnOnewayGate_c::executeState_Open	state table record next to the StateID name
 0x80AD9C80	daEnOnewayGate_c::executeState_OpenWait	state table record next to the StateID name
 0x80AD9D10	daEnOnewayGate_c::executeState_Close	state table record next to the StateID name
-0x80AD9010	daEnOnewayGate_c::create	slot +0x8 of the vtable at 0x80B5DDF0
+0x80AD9010	daEnOnewayGate_c_classInit	slot +0x8 of the vtable at 0x80B5DDF0
 0x8002CF80	daEnDpakkunBase_c::postExecute	slot +0x28 of the vtable at 0x80B4338C
 0x8002CFD0	daEnDpakkunBase_c::preDraw	slot +0x30 of the vtable at 0x80B4338C
 0x80A7E8E0	daEnIcicle_c::executeState_ParentWait	state table record next to the StateID name
@@ -726,30 +726,51 @@
 0x80A7ED20	daEnIcicle_c::executeState_Vibration	state table record next to the StateID name
 0x80A7EE20	daEnIcicle_c::executeState_DownMove	state table record next to the StateID name
 0x80A7ECA0	daEnIcicle_c::executeState_DownWait	state table record next to the StateID name
-0x80AB7930	daEnLargeKuribo_c::postDraw	slot +0x34 of the vtable at 0x80B55E1C
+0x80AB7930	daEnLargeKuribo_c_classInit	slot +0x34 of the vtable at 0x80B55E1C
 0x80AD5C40	daEnOP_c::initializeState_Vanish	state table record next to the StateID name
-0x80AD4F40	daEnOP_c::create	slot +0x8 of the vtable at 0x80B5C218
+0x80AD4F40	daEnOP_c_classInit	slot +0x8 of the vtable at 0x80B5C218
 0x80AD5E70	daEnOP_c::__dt	slot +0x48 of the vtable at 0x80B5C250
 0x80AD5760	daEnOP_c::create	slot +0x8 of the vtable at 0x80B5C250
 0x80A7D6B0	daEnIceBros_c::initializeState_JumpAttack	state table record next to the StateID name
 0x80A7D760	daEnIceBros_c::executeState_JumpAttack	state table record next to the StateID name
-0x80A7D330	daEnIceBros_c::create	slot +0x8 of the vtable at 0x80B4CD48
-0x80AB6BD0	daEnLargeBarnar_c::create	slot +0x8 of the vtable at 0x80B55A70
+0x80A7D330	daEnIceBros_c_classInit	slot +0x8 of the vtable at 0x80B4CD48
+0x80AB6BD0	daEnLargeBarnar_c_classInit	slot +0x8 of the vtable at 0x80B55A70
 0x80AB7210	daEnLargeBarnar_c::__dt	slot +0x48 of the vtable at 0x80B55AB0
-0x80AB75D0	daEnLargeBarnar_c::create	slot +0x8 of the vtable at 0x80B55DE8
+0x80AB75D0	sFStateVirtualID_c<daEnLargeBarnar_c>::__dt	slot +0x8 of the vtable at 0x80B55DE8
 0x806F2990	daMantaMgr2_c::executeState_Ready	state table record next to the StateID name
 0x806F2A30	daMantaMgr2_c::executeState_Run	state table record next to the StateID name
 0x806F2A90	daMantaMgr2_c::__dt	slot +0x48 of the vtable at 0x807FF1B0
-0x806F2CD0	daMantaMgr2_c::create	slot +0x8 of the vtable at 0x807FF314
-0x806F2DF0	daMantaMgr2_c::draw	slot +0x2C of the vtable at 0x807FF314
-0x806F2E20	daMantaMgr2_c::preDraw	slot +0x30 of the vtable at 0x807FF314
+0x806F2CD0	sFStateVirtualID_c<daMantaMgr2_c>::__dt	slot +0x8 of the vtable at 0x807FF314
+0x806F2DF0	sFStateID_c<daMantaMgr2_c>::executeState	slot +0x2C of the vtable at 0x807FF314
+0x806F2E20	sFStateID_c<daMantaMgr2_c>::finalizeState	slot +0x30 of the vtable at 0x807FF314
 0x806F2460	daMantaMgr2_c::create	slot +0x8 of the vtable at 0x807FF1B0
 0x806B2BB0	daKeronpaFire_c::executeState_Follow	state table record next to the StateID name
 0x806B2D10	daKeronpaFire_c::initializeState_Move	state table record next to the StateID name
 0x806B2AB0	daKeronpaFire_c::execute	slot +0x20 of the vtable at 0x807F52B8
 0x806F1D70	daMantaMgr_c::create	slot +0x8 of the vtable at 0x807FF0CC
 0x806F1E10	daMantaMgr_c::execute	slot +0x20 of the vtable at 0x807FF0CC
-0x80AD2A20	daEnObakeDoor_c::create	slot +0x8 of the vtable at 0x80B5B788
+0x80AD2A20	daEnObakeDoor_c_classInit	slot +0x8 of the vtable at 0x80B5B788
 0x80AD2E10	daEnObakeDoor_c::__dt	slot +0x48 of the vtable at 0x80B5B7D8
-0x80A8EBD0	daEnJimenBigFpakkun_c::postDraw	slot +0x34 of the vtable at 0x80B4FAD4
+0x80A8EBD0	daEnJimenBigFpakkun_c_classInit	slot +0x34 of the vtable at 0x80B4FAD4
 0x80A8F330	daEnJimenBigFpakkun_c::finalUpdate	slot +0x5C of the vtable at 0x80B4FB18
+0x80A90B40	daEnJimenPakkun_c_classInit	slot +0x34 of the vtable at 0x80B504AC
+0x80A912E0	sFStateVirtualID_c<daEnJimenPakkun_c>::__dt	slot +0x8 of the vtable at 0x80B50868
+0x806E3BE0	daEnLw_c::draw	slot +0x2C of the vtable at 0x807FCDF8
+0x80A1BBD0	daEnBlackPakkun_c::executeState_IceWait	state table record next to the StateID name
+0x80A1BD10	daEnBlackPakkun_c::__dt	slot +0x48 of the vtable at 0x80B37FC8
+0x80AC0660	daEnMaruta_c_classInit	slot +0x34 of the vtable at 0x80B586BC
+0x8074BB00	daWakiParabom_c::executeState_Waki	state table record next to the StateID name
+0x8074B590	daWakiParabom_c_classInit	slot +0x34 of the vtable at 0x8081167C
+0x80AB0360	daEnKoopaDoor_c::__dt	slot +0x48 of the vtable at 0x80B548C4
+0x80AAFD10	daEnKoopaDoor_c_classInit	slot +0x8 of the vtable at 0x80B54880
+0x80AAFE00	daEnKoopaDoor_c::execute	slot +0x20 of the vtable at 0x80B548C4
+0x806F4B10	daMegaHammer_c::executeState_Wait	state table record next to the StateID name
+0x806F4C80	daMegaHammer_c::executeState_Move	state table record next to the StateID name
+0x806F50A0	sFStateVirtualID_c<daMegaHammer_c>::__dt	slot +0x8 of the vtable at 0x808014C0
+0x806F51C0	sFStateID_c<daMegaHammer_c>::executeState	slot +0x2C of the vtable at 0x808014C0
+0x806F51F0	sFStateID_c<daMegaHammer_c>::finalizeState	slot +0x30 of the vtable at 0x808014C0
+0x80A9D990	daEnKanitama_c_classInit	slot +0x34 of the vtable at 0x80B524DC
+0x80A8BA50	daEnIwao_c_classInit	slot +0x8 of the vtable at 0x80B4F2D8
+0x80ABD000	daEnMadopu_c_classInit	slot +0x8 of the vtable at 0x80B57A90
+0x80AAB210	daEnMagnumKild_c_classInit	slot +0x34 of the vtable at 0x80B53FFC
+0x80AD6380	daEnOPNeedleL_c_classInit	slot +0x34 of the vtable at 0x80B5C6BC

@@ -1,17 +1,34 @@
-//! `daEnKanitama_c`: 7 functions.
+//! `daEnKanitama_c`: the kanitama (kanibo) rock enemy, 7 functions.
 //!
-//! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! Derived from `dEn_c` (constructor 0x80094E80); own fields start at 0x524 with a heap allocator,
+//! the archive resource word at 0x540 and a model holder at 0x544. Object size 0x5B0.
+//! Construction is `alloc_kanibo_actor`; the rock's transform is rebuilt in `fn_80a9ddb0`,
+//! its model is loaded in `fn_80a9de90`, and it breaks in `fn_80a9df40` (called from the state callback `fn_80a9e2f0`).
+//! `fn_80a9e090` is the per-frame base step, `fn_80a9e0d0` sets the mode bytes.
 
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::{DBaseActor};
+use crate::game::layouts::{DActor, DaEnKanitama};
+use super::common_ag::*;
+use crate::platform::rel;
+
+// Module data the code reads, and the addresses of its strings and state IDs.
+const STR_KANIBO: usize = W118_STR_80B52530;
+const STR_G3D_KANIBO_BRRES: usize = W118_STR_80B5251C;
+const STR_KANIBO_ROCK: usize = W118_STR_80B52538;
+const STR_WM_OB_CMNBOXSMOKE: usize = W118_STR_80B52544;
+const STR_WM_OB_CMNBOXGRAIN: usize = W118_STR_80B52558;
+const STR_WM_OB_CMNROCKPIECE: usize = W118_STR_80B5256C;
+const F_8: usize = W118_DAT_80B2F220;
+
+/// `dActor_c::setKind( unsigned char )`.
+const D_ACTOR_SET_KIND: usize = 0x8006_46E0;
 
 
-/// Allocates and constructs one `daEnKanibo_c` actor (size `0x5B0`).
-///
-/// Installs class vtable `0x80B52580`, initialises the actor sub-object at
-/// `+0x524`, zeroes `+0x540`, and constructs the embedded list at `+0x544`.
+/// Allocates a 0x5B0-byte rock actor, runs the base constructor, installs the rock vtable, and
+/// builds its heap allocator and model holder. Returns the actor or 0.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a9d990` at `0x80A9D990` (100 bytes)
@@ -31,24 +48,20 @@ use crate::game::enemies::*;
 /// high - allocation size and vtable are explicit; class identity comes from
 /// the adjacent `daEnKanibo_c` state table.
 pub unsafe fn alloc_kanibo_actor() -> usize {
-    let base = call1(FN_801628C0, 0x5B0) as usize;
+    let base = call1(F_BASE_NW, 0x5B0) as usize;
+    let rock = DaEnKanitama::at(base);
     if base != 0 {
-        call1(FN_80094E80, base as u32);
-        platform::write_u32(base + 0x60, crate::platform::rel(0x80B5_2580));
-        call1(FN_80069020, (base + 0x524) as u32);
-        platform::write_u32(base + 0x540, 0);
-        call1(FN_80169CD0, (base + 0x544) as u32);
+        call1(D_EN_CT, base as u32);
+        platform::write_u32(base + DActor::OFFSET_VPTR, rel(0x80B5_2580));
+        call1(D_HEAP_ALLOCATOR_CT, rock.heap_alloc_addr());
+        rock.set_resource(0);
+        call1(MDL_CT, rock.model_addr());
     }
     base
 }
 
-/// Rebuilds the `kanibo` rock actor's `+0x7C` matrix from its position and
-/// three angles, then commits the `+0x544` holder.
-///
-/// The position is first rotated by the angles at `+0x100..+0x104`
-/// (`0x80064AF0`), the matrix is built at `+0x7C` (`0x801C0BD0`), pitch, yaw
-/// and roll are written, and the matrix plus the `+0xDC` scale vector are
-/// committed to the holder at `+0x544`.
+/// Rebuilds the rock's transform from its position and its three angles, then applies that
+/// transform and its scale to the model.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a9ddb0` at `0x80A9DDB0` (220 bytes)
@@ -68,68 +81,65 @@ pub unsafe fn alloc_kanibo_actor() -> usize {
 /// high - the rotation, the matrix build, the three angle stores and the three
 /// holder calls are literal.
 pub unsafe fn fn_80a9ddb0(actor: usize) {
-    let mut position = crate::platform::GuestLocal::new( [
-        read_f32(actor + 0xAC),
-        read_f32(actor + 0xB0),
-        read_f32(actor + 0xB4),
+    let rock = DaEnKanitama::at(actor);
+    let mut position = GuestLocal::new([
+        DBaseActor::at(actor).pos().x(),
+        DBaseActor::at(actor).pos().y(),
+        DBaseActor::at(actor).pos().z(),
     ]);
-    let mut angles = crate::platform::GuestLocal::new( [
-        platform::read_u16(actor + 0x100),
-        platform::read_u16(actor + 0x102),
-        platform::read_u16(actor + 0x104),
+    let mut angles = GuestLocal::new([
+        (DBaseActor::at(actor).angle().x() as u16),
+        (DBaseActor::at(actor).angle().y() as u16),
+        (DBaseActor::at(actor).angle().z() as u16),
     ]);
     call3(
-        W118_FN_80064AF0,
+        D_ACTOR_CHANGE_POS_ANGLE,
         position.as_mut_ptr() as u32,
         angles.as_mut_ptr() as u32,
         1,
     );
     call4_f64x3(
-        W118_FN_801C0BD0,
+        PSMTX_TRANS,
         position[0] as f64,
         position[1] as f64,
         position[2] as f64,
-        (actor + 0x7C) as u32,
+        DBaseActor::at(actor).matrix_addr(),
     );
 
-    let mut value = crate::platform::GuestLocal::new( [angles[1]]);
+    let mut value = GuestLocal::new([angles[1]]);
     call2(
-        W118_FN_8016EDD0,
-        (actor + 0x7C) as u32,
+        M_MTX_YROT_M,
+        DBaseActor::at(actor).matrix_addr(),
         value.as_mut_ptr() as u32,
     );
-    let mut value = crate::platform::GuestLocal::new( [angles[0]]);
+    let mut value = GuestLocal::new([angles[0]]);
     call2(
-        W118_FN_8016ECB0,
-        (actor + 0x7C) as u32,
+        M_MTX_XROT_M,
+        DBaseActor::at(actor).matrix_addr(),
         value.as_mut_ptr() as u32,
     );
-    let mut value = crate::platform::GuestLocal::new( [angles[2]]);
+    let mut value = GuestLocal::new([angles[2]]);
     call2(
-        W118_FN_8016EEF0,
-        (actor + 0x7C) as u32,
+        M_MTX_ZROT_M,
+        DBaseActor::at(actor).matrix_addr(),
         value.as_mut_ptr() as u32,
     );
 
     call2(
-        W118_FN_8016A170,
-        (actor + 0x544) as u32,
-        (actor + 0x7C) as u32,
+        SCN_LEAF_SET_LOCAL_MTX,
+        rock.model_addr(),
+        DBaseActor::at(actor).matrix_addr(),
     );
     call2(
-        W118_FN_8016A150,
-        (actor + 0x544) as u32,
-        (actor + 0xDC) as u32,
+        SCN_LEAF_SET_SCALE,
+        rock.model_addr(),
+        DBaseActor::at(actor).scale().addr,
     );
-    call2(W118_FN_8016A1A0, (actor + 0x544) as u32, 0);
+    call2(SCN_LEAF_CALC, rock.model_addr(), 0);
 }
 
-/// Binds `g3d/kanibo.brres` and the `kanibo_rock` clip to the rock actor.
-///
-/// The `+0x524` holder is reset through `0x800690C0` (size `0x20`, heap word
-/// `0x80377C48`), the archive is loaded with `0x800DF180`, the resource is
-/// stored at `+0x540`, the `kanibo_rock` model is bound to the `+0x544` body
-/// holder with id `0x20`, and the holder is closed.
+/// Creates the rock's heap, loads the kanibo archive and binds the kanibo_rock model to the model
+/// holder, then closes the heap.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a9de90` at `0x80A9DE90` (172 bytes)
@@ -149,47 +159,44 @@ pub unsafe fn fn_80a9ddb0(actor: usize) {
 /// # Confidence
 /// high - the asset strings, the id and every store are literal.
 pub unsafe fn fn_80a9de90(actor: usize) {
+    let rock = DaEnKanitama::at(actor);
     call5(
-        W118_FN_800690C0,
-        (actor + 0x524) as u32,
+        D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
+        rock.heap_alloc_addr(),
         0xFFFF_FFFF,
-        platform::read_u32(DAT_80377C48),
+        platform::read_u32(GAME_HEAP),
         0,
         0x20,
     );
 
     let resource = call3(
-        W118_FN_800DF180,
-        platform::read_u32(DAT_8042A038) + 4,
-        crate::platform::rel(W118_STR_80B52530) as u32,
-        crate::platform::rel(W118_STR_80B5251C) as u32,
+        D_RES_GET_RES,
+        platform::read_u32(RES_MANAGER) + 4,
+        rel(STR_KANIBO) as u32,
+        rel(STR_G3D_KANIBO_BRRES) as u32,
     );
-    platform::write_u32(actor + 0x540, resource);
+    rock.set_resource(resource);
 
-    let mut model = crate::platform::GuestLocal::new( [call2(
-        W118_FN_80239E30,
+    let mut model = GuestLocal::new([call2(
+        RES_FILE_GET_RES_MDL,
         (actor + 0x540) as u32,
-        crate::platform::rel(W118_STR_80B52538) as u32,
+        rel(STR_KANIBO_ROCK) as u32,
     )]);
     call6(
-        W118_FN_80169D90,
-        (actor + 0x544) as u32,
+        MDL_CREATE,
+        rock.model_addr(),
         model.as_mut_ptr() as u32,
-        (actor + 0x524) as u32,
+        rock.heap_alloc_addr(),
         0x20,
         1,
         0,
     );
-    call1(W118_FN_80064BD0, (actor + 0x544) as u32);
-    call1(W118_FN_800690E0, (actor + 0x524) as u32);
+    call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, rock.model_addr());
+    call1(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, rock.heap_alloc_addr());
 }
 
-/// Breaks the rock: sound `0x2C7`, three `Wm_ob_cmn*` effects, then retires the
-/// actor.
-///
-/// The sound and the first two effects use the actor position and the uniform
-/// scale word `0x80B2F210`; the `Wm_ob_cmnrockpiece` effect is spawned without
-/// a scale. The body ends with `0x80162510(actor)`.
+/// Plays the break sound at the rock's position, spawns the three rock-break effects, and asks for
+/// the actor to be retired.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a9df40` at `0x80A9DF40` (228 bytes)
@@ -209,55 +216,55 @@ pub unsafe fn fn_80a9de90(actor: usize) {
 /// high - the sound id, the three names and the two argument shapes are
 /// literal.
 pub unsafe fn fn_80a9df40(actor: usize) {
-    let manager = platform::read_u32(DAT_80429D60);
-    let mut sound_position = crate::platform::GuestLocal::new( [0u32; 3]);
+    let manager = platform::read_u32(MAP_SOUND);
+    let mut sound_position = GuestLocal::new([0u32; 3]);
     call2(
-        W118_FN_8006A4B0,
+        D_AUDIO_CVT_SND_OBJCT_POS,
         sound_position.as_mut_ptr() as u32,
-        (actor + 0xAC) as u32,
+        DBaseActor::at(actor).pos().addr,
     );
     call4(
-        W118_FN_80198C30,
+        SND_OBJCT_CMN_MAP_START_SOUND,
         manager,
         0x2C7,
         sound_position.as_mut_ptr() as u32,
         0,
     );
 
-    let point = crate::platform::GuestLocal::new( [
-        platform::read_u32(actor + 0xAC),
-        platform::read_u32(actor + 0xB0),
-        platform::read_u32(actor + 0xB4),
+    let point = GuestLocal::new([
+        DBaseActor::at(actor).pos().x().to_bits(),
+        DBaseActor::at(actor).pos().y().to_bits(),
+        DBaseActor::at(actor).pos().z().to_bits(),
     ]);
-    let scale = crate::platform::GuestLocal::new( [platform::read_u32(crate::platform::rel(W118_DAT_80B2F210)); 3]);
+    let scale = GuestLocal::new([platform::read_u32(rel(W118_DAT_80B2F210)); 3]);
     call5(
-        W118_FN_8016C890,
-        crate::platform::rel(W118_STR_80B52544) as u32,
+        M_EF_CREATE_EFFECT,
+        rel(STR_WM_OB_CMNBOXSMOKE) as u32,
         0,
         point.as_ptr() as u32,
         0,
         scale.as_ptr() as u32,
     );
     call5(
-        W118_FN_8016C890,
-        crate::platform::rel(W118_STR_80B52558) as u32,
+        M_EF_CREATE_EFFECT,
+        rel(STR_WM_OB_CMNBOXGRAIN) as u32,
         0,
         point.as_ptr() as u32,
         0,
         scale.as_ptr() as u32,
     );
     call5(
-        W118_FN_8016C890,
-        crate::platform::rel(W118_STR_80B5256C) as u32,
+        M_EF_CREATE_EFFECT,
+        rel(STR_WM_OB_CMNROCKPIECE) as u32,
         0,
         point.as_ptr() as u32,
         0,
         0,
     );
-    call1(W118_FN_80162510, actor as u32);
+    call1(F_BASE_DELETE_REQUEST, actor as u32);
 }
 
-/// Runs the rock's base frame step and adds the constant bob to `+0xB0`.
+/// Runs the base frame step for the rock and raises its height by a fixed amount.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a9e090` at `0x80A9E090` (64 bytes)
@@ -283,11 +290,11 @@ pub unsafe fn fn_80a9e090(actor: usize, other: usize) {
     // observed: `0x80065970(actor, other)`; `r3` and `r4` reach the base step
     // unchanged.
     call2(W118_FN_80065970, actor as u32, other as u32);
-    let height = read_f32(actor + 0xB0) + read_f32(crate::platform::rel(W118_DAT_80B2F220));
-    write_f32(actor + 0xB0, height);
+    let height = DBaseActor::at(actor).pos().y() + ro_f32(F_8);
+    DBaseActor::at(actor).pos().set_y(height);
 }
 
-/// State callback: runs the break handler and reports success.
+/// State callback: runs the break routine and returns 1.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a9e2f0` at `0x80A9E2F0` (36 bytes)
@@ -310,11 +317,12 @@ pub unsafe fn fn_80a9e090(actor: usize, other: usize) {
 /// medium - the export prints the callee without arguments; the actor is passed
 /// in `r3` (`// inferred:`).
 pub unsafe fn fn_80a9e2f0(actor: usize) -> u32 {
-    platform::in_frame(crate::platform::rel(0x80A9_DF40u32), || fn_80a9df40(actor));
+    platform::in_frame(rel(0x80A9_DF40u32), || fn_80a9df40(actor));
     1
 }
 
-/// Writes the two state bytes and tail-calls `0x800646E0` with `r4 = 3`.
+/// Sets the rock's mode byte to 9 and its id word to 0x8F, then forwards to the class setter with
+/// argument 3.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a9e0d0` at `0x80A9E0D0` (24 bytes)
@@ -337,5 +345,5 @@ pub unsafe fn fn_80a9e0d0(this: usize) -> u32 {
     platform::write_u8(this + 0x175, 9);
     platform::write_u32(this + 0x178, 0x8F);
     // observed: `li r4,3` immediately precedes the tail `b 0x800646E0`.
-    call2(W135_FN_800646E0, this as u32, 3) as u32
+    call2(D_ACTOR_SET_KIND, this as u32, 3) as u32
 }

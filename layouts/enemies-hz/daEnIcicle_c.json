@@ -40,11 +40,29 @@
       "note": "vtable and two zero words written in class_init; create, setAnm and setFrame in fn_80a7e3b0"
     },
     {
+      "offset": 1476,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5c4"
+    },
+    {
+      "offset": 1480,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5c8"
+    },
+    {
       "offset": 1484,
       "size": 4,
       "type": "mAllocator_c:0x1C",
       "name": "allocator",
       "note": "mAllocator_c constructor called on it in class_init; size inferred from the next written word at 0x5E8"
+    },
+    {
+      "offset": 1512,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5e8"
     },
     {
       "offset": 1516,
