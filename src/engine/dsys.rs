@@ -2240,11 +2240,11 @@ pub unsafe fn fn_800e6d40(this: usize, value: u32, text: usize, style: u32) {
 /// # Confidence
 /// high - two stores; the clear call loses its argument in the export but the
 /// only object in scope is `this`.
-pub unsafe fn fn_800e6db0(this: usize, src: usize) {
+pub unsafe fn fn_800e6db0(this: usize, src: usize) -> u32 {
     fn_800e6970(this);
     platform::write_u16(this + 6, platform::read_u8(src + 1) as u16);
     platform::write_u16(this + 4, 1);
-    platform::call1(FN_802E441C, (this + 4) as u32);
+    platform::call1(FN_802E441C, (this + 4) as u32)
 }
 
 /// Builds a message from a counted byte string.
@@ -9151,7 +9151,7 @@ pub unsafe fn fn_800e2f10(
     mode: i32,
     count: i32,
     step: f64,
-) {
+) -> u32 {
     let start = start as usize;
     let end = end as usize;
 
@@ -9202,6 +9202,7 @@ pub unsafe fn fn_800e2f10(
         platform::write_f32(out, read_f32(dst));
         platform::write_f32(out + 4, read_f32(dst + 4));
     }
+    out as u32
 }
 
 /// Writes one transformed three-float vertex range.
@@ -12595,9 +12596,9 @@ pub unsafe fn fn_800f0ec0(param_1: usize, param_2: u32, param_3: u32) {
 ///
 /// # Confidence
 /// high - both calls and the discarded result are literal.
-pub unsafe fn fn_800f0f30(param_1: usize, param_2: u32) {
+pub unsafe fn fn_800f0f30(param_1: usize, param_2: u32) -> u32 {
     let mut key = crate::platform::GuestLocal::new( [platform::call1(FN_80168400, (param_1 + 8) as u32); 1]);
-    platform::call2(FN_80164F00_B, key.as_mut_ptr() as u32, param_2);
+    platform::call2(FN_80164F00_B, key.as_mut_ptr() as u32, param_2)
 }
 
 // ---------------------------------------------------------------------------
@@ -14109,12 +14110,12 @@ pub unsafe fn fn_800f1b70(param_1: u32) {
 /// # Confidence
 /// high - two instructions; the forwarded `r4` follows from the callee's
 /// exported two-argument shape.
-pub unsafe fn fn_800f1b80(param_1: u32, param_2: u32) {
+pub unsafe fn fn_800f1b80(param_1: u32, param_2: u32) -> u32 {
     platform::call2(
         FN_800F1E90_D,
         platform::read_u32(param_1 as usize + NODE_CHILD_OFF_D as usize),
         param_2,
-    );
+    )
 }
 
 // ---------------------------------------------------------------------------
@@ -21543,9 +21544,9 @@ pub unsafe fn fn_800f8540(param_1: u32) -> u32 {
 /// medium - both calls and their argument registers are literal, but
 /// `0x800F8770` is not translated here and its return value is dropped, so its
 /// side effects are recorded rather than reconstructed.
-pub unsafe fn fn_800f8730(param_1: u32) {
+pub unsafe fn fn_800f8730(param_1: u32) -> u32 {
     let key = platform::in_frame(0x800F_71C0, || fn_800f71c0(param_1 + 0x184));
-    platform::call2(FN_800F8770_G, param_1, key);
+    platform::call2(FN_800F8770_G, param_1, key)
 }
 
 // ===========================================================================
@@ -21912,8 +21913,8 @@ pub unsafe fn fn_800f8a80(param_1: u32) {
 ///
 /// # Confidence
 /// high - one table address, one constant and one tail branch.
-pub unsafe fn fn_800f8b70(param_1: u32) {
-    fn_800f6d60(param_1, TBL_802F3408_B, 5);
+pub unsafe fn fn_800f8b70(param_1: u32) -> u32 {
+    fn_800f6d60(param_1, TBL_802F3408_B, 5)
 }
 
 // ---------------------------------------------------------------------------
@@ -24555,9 +24556,9 @@ pub unsafe fn fn_800fab70() -> i32 {
 /// medium - the two calls and the argument forwarding are literal; that
 /// `0x800FAD40` receives the collector's code depends on the `__restgprlr_18`
 /// tail, which is `// observed:` in the callee.
-pub unsafe fn fn_800fad10(param_1: u32, param_2: u32) {
+pub unsafe fn fn_800fad10(param_1: u32, param_2: u32) -> u32 {
     let code = platform::call2(FN_800FA330_E, param_1, param_2);
-    fn_800fad40(code);
+    fn_800fad40(code)
 }
 
 // ---------------------------------------------------------------------------

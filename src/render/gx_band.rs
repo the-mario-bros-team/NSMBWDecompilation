@@ -7448,7 +7448,7 @@ unsafe fn tev_pack_color(object: usize, rgb_selector: u8, alpha_selector: u8) ->
 /// # Confidence
 /// high - all four material blocks, the scale path, the owner callback and
 /// both channel loops are raw-verified.
-pub unsafe fn fn_8029c080(object: usize, param_2: usize, param_3: usize, param_4: u32) {
+pub unsafe fn fn_8029c080(object: usize, param_2: usize, param_3: usize, param_4: u32) -> u32 {
     if platform::read_u8(object + 0xb8) != 0 {
         platform::write_u8(object + 0xc0, platform::read_u8(param_2 + 0x20));
         platform::write_u8(object + 0xc1, platform::read_u8(param_2 + 0x21));
@@ -7546,6 +7546,7 @@ pub unsafe fn fn_8029c080(object: usize, param_2: usize, param_3: usize, param_4
         }
     }
 
+    let mut changed = 0u32;
     let mut i = 0usize;
     while i < 3 {
         let selectors = param_3 + i;
@@ -7557,6 +7558,7 @@ pub unsafe fn fn_8029c080(object: usize, param_2: usize, param_3: usize, param_4
             if param_4 != 0 || *packed != platform::read_u32(cache) {
                 call2(FN_801C8430, (i + 1) as u32, (packed.as_ptr() as *const u32) as u32);
                 platform::write_u32(cache, *packed);
+                changed = 1;
             }
         }
         i += 1;
@@ -7573,10 +7575,12 @@ pub unsafe fn fn_8029c080(object: usize, param_2: usize, param_3: usize, param_4
             if param_4 != 0 || *packed != platform::read_u32(cache) {
                 call2(FN_801C8500, i as u32, (packed.as_ptr() as *const u32) as u32);
                 platform::write_u32(cache, *packed);
+                changed = 1;
             }
         }
         i += 1;
     }
+    changed
 }
 
 /// Builds a 3x4 rotation matrix from three angle bytes.
@@ -9010,18 +9014,18 @@ pub unsafe fn fn_802ac020(object: usize, arg: u32) {
 ///
 /// # Confidence
 /// high - the scratch pointer and the `r5 = param_3` argument are raw-verified.
-pub unsafe fn fn_802ad080(object: usize, param_2: u32, param_3: u32) {
+pub unsafe fn fn_802ad080(object: usize, param_2: u32, param_3: u32) -> u32 {
     let mut scratch = crate::platform::GuestLocal::new( [0u32; 4]);
     call1(FN_802B5B10, scratch.as_mut_ptr() as u32);
 
     let vtable = platform::read_u32(object) as usize;
+    let _ = param_2;
     call3(
         platform::read_u32(vtable + 0x18) as usize,
         object as u32,
         scratch.as_mut_ptr() as u32,
         param_3,
-    );
-    let _ = param_2;
+    )
 }
 
 /// Constructs a `0x5C`-byte texture/material object from a descriptor.
@@ -13162,7 +13166,7 @@ pub unsafe fn fn_802ab680(object: usize, free_flag: i32) {
 /// medium - the header layout, loop bound and insert are literal; the record
 /// and name roles are inferred from the virtual call's result being stored at
 /// node `+0x08`.
-pub unsafe fn fn_802ac550(object: usize, source: usize, handler: usize) {
+pub unsafe fn fn_802ac550(object: usize, source: usize, handler: usize) -> u32 {
     platform::write_u32(object + 0x04, 0);
     platform::write_u32(object, 0x8034_F868);
     platform::write_u32(object + 0x08, 0);
@@ -13202,6 +13206,7 @@ pub unsafe fn fn_802ac550(object: usize, source: usize, handler: usize) {
         record_offset = record_offset.wrapping_add(0x10);
         i += 1;
     }
+    object as u32
 }
 
 /// Propagates one tag through a three-level intrusive scene graph.
@@ -16786,7 +16791,7 @@ pub unsafe fn fn_80284700(
     p6: u32,
     p7: u32,
     p8: u32,
-) {
+) -> u32 {
     let manager = call0_u32(FN_8027B5F0) as usize;
     call1(FN_801B2E60, (manager + 0x354) as u32);
 
@@ -16841,7 +16846,7 @@ pub unsafe fn fn_80284700(
     platform::write_u8(this + 0xcc, 1);
 
     let manager = call0_u32(FN_8027B5F0) as usize;
-    call1(FN_801B2F40, (manager + 0x354) as u32);
+    call1(FN_801B2F40, (manager + 0x354) as u32)
 }
 
 /// Probes the material slot, then rebuilds the timeline with eight forwarded
@@ -16886,7 +16891,7 @@ pub unsafe fn fn_80283ec0(
     _slot8: u32,
     e: u32,
     f: u32,
-) {
+) -> u32 {
     call_vtable0(this, 0x20);
     let probe = call1(FN_80267380, this as u32);
     let created = call8(
@@ -16902,6 +16907,9 @@ pub unsafe fn fn_80283ec0(
     );
     if created != 0 {
         platform::write_u8(this + 0x230, 1);
+        1
+    } else {
+        0
     }
 }
 
@@ -19654,7 +19662,7 @@ pub unsafe fn fn_802ae9c0(
     start: i32,
     limit: i32,
     flag: usize,
-) {
+) -> u32 {
     let mut state = crate::platform::GuestLocal::new( [0i32; 4]);
     let resource = platform::read_u32(ctx + 0x48) as usize;
     call2(FN_8022F910, state.as_mut_ptr() as u32, resource as u32);
@@ -19693,7 +19701,7 @@ pub unsafe fn fn_802ae9c0(
     loop {
         if limit < (state[0] - start) / 2 {
             restore_box(out, flag, first_offset, &saved);
-            return;
+            return (state[0].wrapping_sub(start) / 2) as u32;
         }
 
         // observed 0x802AEAE0: the low 16 bits of the returned code are compared.
@@ -19736,10 +19744,10 @@ pub unsafe fn fn_802ae9c0(
             if max_width < read_f32(out + 0x08) - read_f32(out) {
                 platform::write_u8(flag, 1);
                 restore_box(out, flag, first_offset, &saved);
-                return;
+                return (state[0].wrapping_sub(start) / 2) as u32;
             }
             if result == 4 {
-                return;
+                return limit as u32;
             }
             if result == 1 {
                 previous_offset = 0;
@@ -19747,7 +19755,7 @@ pub unsafe fn fn_802ae9c0(
                 previous_offset = 1;
             } else if result == 3 {
                 restore_box(out, flag, first_offset, &saved);
-                return;
+                return (state[0].wrapping_sub(start) / 2) as u32;
             }
         } else {
             if previous_offset != 0 {
@@ -19773,7 +19781,7 @@ pub unsafe fn fn_802ae9c0(
             if max_width < read_f32(out + 0x08) - read_f32(out) {
                 platform::write_u8(flag, 1);
                 restore_box(out, flag, first_offset, &saved);
-                return;
+                return (state[0].wrapping_sub(start) / 2) as u32;
             }
         }
 
@@ -22721,7 +22729,7 @@ pub unsafe fn fn_8029c820(
     mask: usize,
     scene: usize,
     force: i32,
-) {
+) -> u32 {
     // observed: sdata2 0x8042EF1C = 0.0f, 0x8042EF18 = 1.0f,
     // 0x8042EF28 = 0.5f, 0x8042EF24 = -1.0f.
     let zero = read_f32(0x8042_EF1C);
@@ -22740,6 +22748,7 @@ pub unsafe fn fn_8029c820(
     let texparam = crate::platform::guest_fn!(FN_801C47D0, fn(u32, u32, u32, u32, u32, u32));
     let trig = crate::platform::guest_fn!(FN_802961E0, fn(f64, *mut f32, *mut f32));
 
+    let mut changed = 0u32;
     let mut channel = 0usize;
     while channel < 3 {
         let dst = state + channel * 0x30;
@@ -22760,6 +22769,7 @@ pub unsafe fn fn_8029c820(
                 || wrap_s != platform::read_u32(dst + 0x18)
                 || mirror_t != platform::read_u32(dst + 0x1c)
             {
+                changed = 1;
                 platform::write_u32(dst + 0x04, object as u32);
                 platform::write_u32(dst + 0x18, wrap_s);
                 platform::write_u32(dst + 0x1c, mirror_t);
@@ -22873,6 +22883,7 @@ pub unsafe fn fn_8029c820(
                 || read_f32(chan + 0x70) != read_f32(dst + 0x2c)
                 || read_f32(chan + 0x74) != read_f32(dst + 0x30)
             {
+                changed = 1;
                 write_f32(dst + 0x08, a);
                 write_f32(dst + 0x0c, b);
                 write_f32(dst + 0x10, c);
@@ -22944,6 +22955,7 @@ pub unsafe fn fn_8029c820(
 
         channel += 1;
     }
+    changed
 }
 
 /// Emits one double-sided particle with a random or copied orientation triple.

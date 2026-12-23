@@ -2954,12 +2954,12 @@ pub unsafe fn fn_80172cf0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - one call with both observed arguments.
-pub unsafe fn fn_80173860(this: usize) {
-    let _ = platform::call2(
+pub unsafe fn fn_80173860(this: usize) -> u32 {
+    platform::call2(
         FN_80174330,
         platform::read_u32(this + 0x20),
         platform::read_u32(this),
-    );
+    )
 }
 
 /// Closes one home-menu list entry when it is active.
@@ -3567,11 +3567,11 @@ pub unsafe fn fn_801744f0() {
 /// # Confidence
 /// medium - both menu fetches and the constructor call are literal; the final
 /// result query has no printed argument, so `r3` retention is inferred.
-pub unsafe fn fn_80174f60(argument: u32) {
+pub unsafe fn fn_80174f60(argument: u32) -> u32 {
     let menu = fn_80175500();
     platform::call2(FN_801769B0, menu, argument);
     let menu_again = fn_80175500();
-    let _ = menu_dialog_result(menu_again as usize);
+    menu_dialog_result(menu_again as usize) as u32
 }
 
 /// Applies the three dialog-mode bytes to the live menu object.
@@ -6069,7 +6069,7 @@ pub unsafe fn fn_80173a30() {
 /// # Confidence
 /// medium - every offset and store is literal; the argument split comes from
 /// the caller (incoming `r3`/`r4`).
-pub unsafe fn fn_80173cd0(this: usize, sound: usize) {
+pub unsafe fn fn_80173cd0(this: usize, sound: usize) -> u32 {
     platform::write_u32(this + 0x1F0, PTR_80329F38 as u32);
     platform::write_u32(DAT_80377F98, p32(this));
 
@@ -6093,6 +6093,7 @@ pub unsafe fn fn_80173cd0(this: usize, sound: usize) {
         record += 0x68;
         i += 1;
     }
+    this as u32
 }
 
 /// Arms the scrolling-text timer when the widget group's archive is ready.

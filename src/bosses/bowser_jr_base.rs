@@ -36,7 +36,7 @@ use crate::game::stage::*;
 /// high - both the slot and the `(int)` cast of the returned `short` are
 /// literal; the export prints the receiver dropped, so the body restores
 /// `r3 = this`.
-pub unsafe fn fn_8009b980(this: usize, value: u32) {
+pub unsafe fn fn_8009b980(this: usize, value: u32) -> u32 {
     let vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     let raw = platform::call1(read_u32(vtable + 0x408) as usize, this as u32) as u16;
     platform::call3(
@@ -44,7 +44,7 @@ pub unsafe fn fn_8009b980(this: usize, value: u32) {
         (this + 0x102) as u32,
         (raw as i16 as i32) as u32,
         value,
-    );
+    )
 }
 
 // ---------------------------------------------------------------------------

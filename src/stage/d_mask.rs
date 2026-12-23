@@ -38,14 +38,14 @@ use crate::game::stage::*;
 /// # Confidence
 /// medium - the call and all three arguments are literal; the callee's result
 /// is discarded, so the loaded handle is not stored here.
-pub unsafe fn fn_800cab10(index: u32) {
+pub unsafe fn fn_800cab10(index: u32) -> u32 {
     let archive = read_u32(G_ARC_MANAGER) as usize + 4;
     platform::call3(
         W85_ARC_LOAD,
         archive as u32,
         W85_CAVE_PATH as u32,
         read_u32(W85_CAVE_BTI + index as usize * 4),
-    );
+    )
 }
 
 // ---------------------------------------------------------------------------

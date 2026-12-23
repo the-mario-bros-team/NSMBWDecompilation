@@ -2322,11 +2322,11 @@ pub unsafe fn fn_80271ce0(this: usize, index: i32) -> usize {
 /// # Confidence
 /// medium - the call shape is explicit; the notify semantics are inferred from
 /// the `0x802723A0` constructor that installs the table.
-pub unsafe fn fn_80272340(this: usize, param_2: u32, param_3: u32) {
+pub unsafe fn fn_80272340(this: usize, param_2: u32, param_3: u32) -> u32 {
     let receiver = platform::read_u32(this + 0xf0) as usize;
     let vtable = platform::read_u32(receiver) as usize;
     let method = platform::read_u32(vtable + 0x0c) as usize;
-    platform::call4(method, receiver as u32, this as u32, param_2, param_3);
+    platform::call4(method, receiver as u32, this as u32, param_2, param_3)
 }
 
 // ===========================================================================
@@ -5214,8 +5214,8 @@ pub unsafe fn fn_802756e0(this: usize) {
 ///
 /// # Confidence
 /// high - one load and one call.
-pub unsafe fn fn_80275700(this: usize) {
-    platform::call1(FUN_80276940, platform::read_u32(this + 4));
+pub unsafe fn fn_80275700(this: usize) -> u32 {
+    platform::call1(FUN_80276940, platform::read_u32(this + 4))
 }
 
 // ===========================================================================
@@ -5240,8 +5240,8 @@ pub unsafe fn fn_80275700(this: usize) {
 ///
 /// # Confidence
 /// high - one load and one call.
-pub unsafe fn fn_80275710(this: usize) {
-    platform::call1(FUN_80276980, platform::read_u32(this + 4));
+pub unsafe fn fn_80275710(this: usize) -> u32 {
+    platform::call1(FUN_80276980, platform::read_u32(this + 4))
 }
 
 // ===========================================================================
@@ -5266,8 +5266,8 @@ pub unsafe fn fn_80275710(this: usize) {
 ///
 /// # Confidence
 /// high - one load and one call.
-pub unsafe fn fn_80275720(this: usize) {
-    platform::call1(FUN_802769D0, platform::read_u32(this + 4));
+pub unsafe fn fn_80275720(this: usize) -> u32 {
+    platform::call1(FUN_802769D0, platform::read_u32(this + 4))
 }
 
 // ===========================================================================
@@ -5294,9 +5294,9 @@ pub unsafe fn fn_80275720(this: usize) {
 ///
 /// # Confidence
 /// high - the two loads and the call are explicit.
-pub unsafe fn fn_80275730(this: usize, value: u32) {
+pub unsafe fn fn_80275730(this: usize, value: u32) -> u32 {
     let target = platform::read_u32(this + 4) as usize;
-    platform::call3(FUN_80276E00, target as u32, platform::read_u32(target + 0x34), value);
+    platform::call3(FUN_80276E00, target as u32, platform::read_u32(target + 0x34), value)
 }
 
 // ===========================================================================
@@ -5323,9 +5323,9 @@ pub unsafe fn fn_80275730(this: usize, value: u32) {
 ///
 /// # Confidence
 /// high - the two loads and the call are explicit.
-pub unsafe fn fn_80275740(this: usize, value: u32) {
+pub unsafe fn fn_80275740(this: usize, value: u32) -> u32 {
     let target = platform::read_u32(this + 4) as usize;
-    platform::call3(FUN_80276E00, target as u32, platform::read_u32(target + 0x38), value);
+    platform::call3(FUN_80276E00, target as u32, platform::read_u32(target + 0x38), value)
 }
 
 // ===========================================================================
@@ -12736,7 +12736,7 @@ pub unsafe fn fn_8027b1c0(object: usize, holder: usize, id: u32, extra: u32) -> 
 /// # Confidence
 /// medium - the dispatch offset and the register shuffle are literal; the
 /// return value is not visible, so none is claimed.
-pub unsafe fn fn_8027b270(object: usize, first: u32, second: u32, third: u32) {
+pub unsafe fn fn_8027b270(object: usize, first: u32, second: u32, third: u32) -> u32 {
     let vtable = platform::read_u32(object) as usize;
     platform::call5(
         platform::read_u32(vtable + 0x0c) as usize,
@@ -12745,7 +12745,7 @@ pub unsafe fn fn_8027b270(object: usize, first: u32, second: u32, third: u32) {
         second,
         0,
         third,
-    );
+    )
 }
 
 // ===========================================================================

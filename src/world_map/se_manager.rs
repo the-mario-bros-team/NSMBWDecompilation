@@ -425,11 +425,11 @@ pub unsafe fn wm_effect_pool_alloc_preset_b(
     b: u32,
     c: u32,
     d: u32,
-) {
+) -> u32 {
     // The game is given its address: keep it in guest memory.
     let mut d = crate::platform::GuestLocal::new(d);
     let d_ptr = (d.as_ptr() as *const u32) as usize;
-    wm_effect_pool_alloc_a(base, tag, a, 0, 0, b, c, d_ptr);
+    wm_effect_pool_alloc_a(base, tag, a, 0, 0, b, c, d_ptr)
 }
 
 /// Maps an effect id to the resource id used by the dispatchers.

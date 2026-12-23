@@ -16507,7 +16507,7 @@ pub(crate) unsafe fn w105_effect_matrix(colours: &[f32; 12]) -> [u32; 12] {
 /// medium - every read, store and call is literal; the three sums are recorded
 /// even though the export never reads them back.
 #[allow(unused_assignments)] // the three post-call stores are dead in the export
-pub unsafe fn fn_800963b0(this: usize) {
+pub unsafe fn fn_800963b0(this: usize) -> u32 {
     let side = read_u8(W69_SIDE_TABLE + read_u8(this + 0x348) as usize) as i8;
     let mut block = crate::platform::GuestLocal::new( [side as f32, 0.0, 0.0, 0.0]);
     platform::call2(
@@ -16521,7 +16521,7 @@ pub unsafe fn fn_800963b0(this: usize) {
     let layer = read_u8(W105_LAYER_TABLE + read_u8(this + 0x391) as usize) as u32;
     // observed: f1 = block[1] (x), f2 = block[2] (y).
     let probe = crate::platform::guest_fn!(0x8007_09C0, fn(u32, u32, u32, f32, f32) -> u32);
-    probe(read_u8(this + 0x38F) as u32, layer, 0x819, block[1], block[2]);
+    probe(read_u8(this + 0x38F) as u32, layer, 0x819, block[1], block[2])
 }
 
 // ---------------------------------------------------------------------------

@@ -1636,8 +1636,8 @@ pub unsafe fn wm_effect_slot_alloc_default(
     p5: u32,
     p6: u32,
     p7: u32,
-) {
-    wm_effect_slot_alloc(base, tag, 0, 0, p5, p6, p7);
+) -> u32 {
+    wm_effect_slot_alloc(base, tag, 0, 0, p5, p6, p7)
 }
 
 /// Reserves the first free `0x150`-byte effect slot and stores its fields.
@@ -1688,10 +1688,10 @@ pub unsafe fn wm_effect_slot_alloc(
     p5: u32,
     p6: u32,
     p7: u32,
-) {
+) -> u32 {
     let slot = fn_80103500(base);
     if slot < 0 || tag == SLOT_INITIAL_TAG {
-        return;
+        return u32::MAX;
     }
     let record = base + (slot as usize) * SLOT_STRIDE;
     platform::write_u32(record + 0x04, tag);
@@ -1701,6 +1701,7 @@ pub unsafe fn wm_effect_slot_alloc(
     platform::write_u32(record + 0x14, p7);
     platform::write_u32(record + 0x18, p5);
     platform::write_u8(record + SLOT_ACTIVE_OFFSET, 1);
+    slot as u32
 }
 
 /// Maps a Wm effect id to its C-string address.
@@ -2142,10 +2143,10 @@ pub unsafe fn wm_effect_pool_alloc_a(
     p6: u32,
     p7: u32,
     ptr: usize,
-) {
+) -> u32 {
     let index = wm_effect_pool_find_free(base);
     if index < 0 || tag == EFFECT_POOL_FREE_TAG {
-        return;
+        return u32::MAX;
     }
     // observed: the original loads `*ptr` before writing any field, so an
     // aliasing pointer would observe the old contents.
@@ -2161,6 +2162,7 @@ pub unsafe fn wm_effect_pool_alloc_a(
     platform::write_u32(entry + 0x4C, 7);
     platform::write_u8(entry + EFFECT_POOL_ACTIVE, 1);
     platform::write_u32(entry + 0x54, p7);
+    index as u32
 }
 
 /// Reserves a small-pool entry and stores a transform plus one action word.
@@ -2193,10 +2195,10 @@ pub unsafe fn wm_effect_pool_alloc_a(
 ///
 /// # Confidence
 /// high - every store is explicit.
-pub unsafe fn wm_effect_pool_alloc_b(base: usize, tag: u32, p3: u32, p4: u32, p5: u32) {
+pub unsafe fn wm_effect_pool_alloc_b(base: usize, tag: u32, p3: u32, p4: u32, p5: u32) -> u32 {
     let index = wm_effect_pool_find_free(base);
     if index < 0 || tag == EFFECT_POOL_FREE_TAG {
-        return;
+        return u32::MAX;
     }
     let entry = base + (index as usize) * EFFECT_POOL_STRIDE;
     platform::write_u32(entry + 0x24, tag);
@@ -2209,6 +2211,7 @@ pub unsafe fn wm_effect_pool_alloc_b(base: usize, tag: u32, p3: u32, p4: u32, p5
     platform::write_u32(entry + 0x4C, p5);
     platform::write_u8(entry + EFFECT_POOL_ACTIVE, 1);
     platform::write_u32(entry + 0x54, 1);
+    index as u32
 }
 
 /// Allocates a small-pool entry with the first preset field layout.
@@ -2248,11 +2251,11 @@ pub unsafe fn wm_effect_pool_alloc_preset_a(
     c: u32,
     d: u32,
     e: u32,
-) {
+) -> u32 {
     // The game is given its address: keep it in guest memory.
     let mut e = crate::platform::GuestLocal::new(e);
     let e_ptr = (e.as_ptr() as *const u32) as usize;
-    wm_effect_pool_alloc_a(base, tag, a, b, c, 0, d, e_ptr);
+    wm_effect_pool_alloc_a(base, tag, a, b, c, 0, d, e_ptr)
 }
 
 /// Maps an effect id to a render slot index.
@@ -4721,8 +4724,8 @@ pub(crate) unsafe fn call_f64x4_u32_u32_u32(
 /// high - the entry is a four-byte unconditional branch to `0x80105530`; the
 /// export prints the target body, which is the sibling already reconstructed
 /// as [`wm_effect_pool_alloc_b`].
-pub unsafe fn fn_801051c0(base: usize, tag: u32, p3: u32, p4: u32, p5: u32) {
-    wm_effect_pool_alloc_b(base, tag, p3, p4, p5);
+pub unsafe fn fn_801051c0(base: usize, tag: u32, p3: u32, p4: u32, p5: u32) -> u32 {
+    wm_effect_pool_alloc_b(base, tag, p3, p4, p5)
 }
 
 // ===========================================================================
@@ -11740,11 +11743,11 @@ pub unsafe fn fn_80103410(
     p5: u32,
     p6: u32,
     p7: u32,
-) {
+) -> u32 {
     // observed 0x80103410: `mr r9,r8 ; mr r8,r7 ; li r7,0` then the branch, so
     // the target's `p5` is zero and the incoming `p7` (r9) is dropped.
     let _ = p7;
-    wm_effect_slot_alloc(base, tag, p3, p4, 0, p5, p6);
+    wm_effect_slot_alloc(base, tag, p3, p4, 0, p5, p6)
 }
 
 /// `0x8015F7C0`: constructs a state record name.

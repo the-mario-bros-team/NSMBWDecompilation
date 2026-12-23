@@ -313,8 +313,8 @@ pub unsafe fn fn_800c8bb0(this: usize, name: u32, mode: u32, alternate: i32) -> 
 ///
 /// # Confidence
 /// high - one call with a literal zero argument.
-pub unsafe fn fn_800c8cb0(this: u32, name: u32, alternate: u32) {
-    fn_800c8bb0(this as usize, name, 0, alternate as i32);
+pub unsafe fn fn_800c8cb0(this: u32, name: u32, alternate: u32) -> u32 {
+    fn_800c8bb0(this as usize, name, 0, alternate as i32)
 }
 
 // ---------------------------------------------------------------------------

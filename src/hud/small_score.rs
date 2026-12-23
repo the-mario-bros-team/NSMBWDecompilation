@@ -765,8 +765,8 @@ pub unsafe fn fn_80015ce0(this: usize, position: usize, mode: i32, value: u32) {
 ///
 /// # Confidence
 /// high - one call with one observed argument.
-pub unsafe fn fn_800151f0(this: usize) {
-    platform::call1(FN_800C9930, p32(this + 4));
+pub unsafe fn fn_800151f0(this: usize) -> u32 {
+    platform::call1(FN_800C9930, p32(this + 4))
 }
 
 /// Refreshes one digit colour of the coin counter.

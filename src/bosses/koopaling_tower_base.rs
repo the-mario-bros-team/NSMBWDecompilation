@@ -1114,7 +1114,7 @@ pub unsafe fn fn_800aa150(this: usize) {
 ///
 /// # Confidence
 /// high - slot, table, sign extensions and the helper call are literal.
-pub unsafe fn fn_800aa620(this: usize, step: u32) {
+pub unsafe fn fn_800aa620(this: usize, step: u32) -> u32 {
     let vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     let speed = platform::call1(read_u32(vtable + 0x520) as usize, this as u32) as i32;
     let direction = read_u8(W69_SIDE_TABLE + crate::game::layouts::DActor::at(this as usize).facing() as usize) as i8 as i32;
@@ -1124,7 +1124,7 @@ pub unsafe fn fn_800aa620(this: usize, step: u32) {
         (this + 0x102) as u32,
         target as u32,
         step,
-    );
+    )
 }
 
 // ---------------------------------------------------------------------------

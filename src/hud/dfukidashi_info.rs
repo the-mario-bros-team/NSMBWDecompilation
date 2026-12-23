@@ -1067,6 +1067,6 @@ pub unsafe fn fn_800b2c30(this: usize, release: i32) -> usize {
 ///
 /// # Confidence
 /// high - the single call and its argument are literal.
-pub unsafe fn fn_800b19b0(this: usize) {
-    platform::call1(0x800C_9930, (this + 4) as u32);
+pub unsafe fn fn_800b19b0(this: usize) -> u32 {
+    platform::call1(0x800C_9930, (this + 4) as u32)
 }

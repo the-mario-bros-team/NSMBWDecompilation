@@ -567,8 +567,8 @@ pub unsafe fn fn_80018d90(this: usize, flag: i32) -> usize {
 ///
 /// # Confidence
 /// high - one observed teardown call.
-pub unsafe fn fn_80019110(this: usize) {
-    platform::call1(FN_800C9930, p32(this + 4));
+pub unsafe fn fn_80019110(this: usize) -> u32 {
+    platform::call1(FN_800C9930, p32(this + 4))
 }
 
 /// Releases one nunchuk-warning state record.

@@ -9259,12 +9259,12 @@ pub unsafe fn fn_802d9670(manager: usize, table: usize, descriptor: usize) {
 /// # Partial
 /// The `r5` pass-through is missing; the callee's real argument count is not
 /// recoverable from the export.
-pub unsafe fn fn_802d9750(object: usize, arg4: u32, index: usize) {
+pub unsafe fn fn_802d9750(object: usize, arg4: u32, index: usize) -> u32 {
     let table = platform::read_u32(object + 0x2C) as usize;
     let entry = platform::read_u32(table + index.wrapping_mul(4)) as usize;
     let vtable = platform::read_u32(entry) as usize;
     let method = platform::read_u32(vtable + 0x20) as usize;
-    platform::call2(method, entry as u32, arg4);
+    platform::call2(method, entry as u32, arg4)
 }
 
 /// Reads the entry count word at `object + 4`.
@@ -10243,8 +10243,8 @@ pub unsafe fn fn_802d6560(object: usize) {
 ///
 /// # Confidence
 /// high - single tail call with `+0xF8` offset.
-pub unsafe fn fn_802d65d0(object: usize) {
-    platform::call1(0x802D_3CE0, (object + 0xF8) as u32);
+pub unsafe fn fn_802d65d0(object: usize) -> u32 {
+    platform::call1(0x802D_3CE0, (object + 0xF8) as u32)
 }
 
 // ---------------------------------------------------------------------------
@@ -16891,11 +16891,11 @@ unsafe fn snap_even(value: f32) -> f32 {
 /// and every store are literal, but the three argument *roles* above are
 /// inferred from how [`fn_802d2310`] consumes the same slot words, and the two
 /// scale cells only exist at run time.
-pub unsafe fn fn_802d1e20(index: u32, active: u32, token: u32) {
+pub unsafe fn fn_802d1e20(index: u32, active: u32, token: u32) -> u32 {
     let panel = platform::in_frame(0x802D_17C0, || fn_802d17c0(platform::read_u32(PANEL_ROOT) as usize));
     let slot = PANEL_SLOTS + (index as usize) * PANEL_SLOT_STRIDE;
     if platform::read_u32(slot) != 0 {
-        return;
+        return platform::read_u32(slot);
     }
 
     // observed 0x802D1E88/1E8C: f31/f30 are the panel words at `+0`/`+4`,
@@ -17011,6 +17011,7 @@ pub unsafe fn fn_802d1e20(index: u32, active: u32, token: u32) {
             );
         }
     }
+    platform::read_u32(slot)
 }
 
 // ---------------------------------------------------------------------------

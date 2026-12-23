@@ -448,8 +448,8 @@ pub unsafe fn fn_80075780(out: usize) -> u32 {
 ///
 /// # Confidence
 /// high - one forwarding call, every argument visible.
-pub unsafe fn fn_800757b0(a1: u32, a2: u32, a3: u32, a4: u32, mode: u8) {
-    w33_call8(0x8007_5820, a1, a2, 0, a3, a4, mode as i8 as i32 as u32, 0, 0);
+pub unsafe fn fn_800757b0(a1: u32, a2: u32, a3: u32, a4: u32, mode: u8) -> u32 {
+    w33_call8(0x8007_5820, a1, a2, 0, a3, a4, mode as i8 as i32 as u32, 0, 0)
 }
 
 // ---------------------------------------------------------------------------
@@ -482,7 +482,7 @@ pub unsafe fn fn_800757b0(a1: u32, a2: u32, a3: u32, a4: u32, mode: u8) {
 ///
 /// # Confidence
 /// high - one forwarding call with the shuffled argument order visible.
-pub unsafe fn fn_800757e0(a1: u32, a2: u32, a3: u32, a4: u32, a5: u32, mode: u8) {
+pub unsafe fn fn_800757e0(a1: u32, a2: u32, a3: u32, a4: u32, a5: u32, mode: u8) -> u32 {
     w33_call8(
         0x8007_5820,
         a1,
@@ -493,7 +493,7 @@ pub unsafe fn fn_800757e0(a1: u32, a2: u32, a3: u32, a4: u32, a5: u32, mode: u8)
         mode as i8 as i32 as u32,
         a3,
         0,
-    );
+    )
 }
 
 // ---------------------------------------------------------------------------
@@ -523,8 +523,8 @@ pub unsafe fn fn_800757e0(a1: u32, a2: u32, a3: u32, a4: u32, a5: u32, mode: u8)
 ///
 /// # Confidence
 /// high - the constant arguments are all visible.
-pub unsafe fn fn_80075800(a1: u32, a2: u32, a3: u32, a4: u32) {
-    w33_call8(0x8007_5820, a1, a2, 0, a3, a4, 0xffff_ffff, 0, 1);
+pub unsafe fn fn_80075800(a1: u32, a2: u32, a3: u32, a4: u32) -> u32 {
+    w33_call8(0x8007_5820, a1, a2, 0, a3, a4, 0xffff_ffff, 0, 1)
 }
 
 // ---------------------------------------------------------------------------
@@ -761,12 +761,12 @@ pub unsafe fn fn_80070600(this: usize, tag: u8) -> u32 {
 ///
 /// # Confidence
 /// high - the mask test and the forward call are literal.
-pub unsafe fn fn_80070630(this: usize, candidate: u32) {
+pub unsafe fn fn_80070630(this: usize, candidate: u32) -> u32 {
     let mut value = candidate;
     if (value >> 16) & 0xff == 7 {
         value &= 0xff00_ffff;
     }
-    platform::call2(W61_CALL_80070650, this as u32, value);
+    platform::call2(W61_CALL_80070650, this as u32, value)
 }
 
 // ---------------------------------------------------------------------------

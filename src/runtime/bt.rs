@@ -9981,7 +9981,7 @@ pub unsafe fn fn_8022a1f0(object: usize, source: u32, len: u32) -> i32 {
 ///
 /// # Confidence
 /// high - the body is the cap computation plus one call.
-pub unsafe fn fn_8022a380(object: usize, source: u32, len: u32) {
+pub unsafe fn fn_8022a380(object: usize, source: u32, len: u32) -> u32 {
     let max = platform::read_u32(object + RANGE_OWNER_OFFSET) as u32;
     let cursor = platform::read_u32(object + 0x18) as u32;
     let mut want = len;
@@ -9995,7 +9995,7 @@ pub unsafe fn fn_8022a380(object: usize, source: u32, len: u32) {
         want,
         cursor,
         platform::read_u32(object + 0x68),
-    );
+    )
 }
 
 /// Forwards a seek to the embedded range.
@@ -14234,7 +14234,7 @@ pub unsafe fn fn_802202d0(a: u32, b: u32, count: i32, uuids: usize) {
 /// # Confidence
 /// medium - the unrolled block count `ceil((count - 8) / 8)` is reproduced
 /// literally; the two sender arguments are opaque.
-pub unsafe fn fn_802203a8(a: u32, count: u32, uuids: usize) {
+pub unsafe fn fn_802203a8(a: u32, count: u32, uuids: usize) -> u32 {
     // The original's buffer is `r1 + 8` (`addi r8,r1,8`), never cleared.
     let mut buffer = crate::platform::GuestLocal::at_frame_unwritten(8, [0u8; 168]);
     let base = buffer.as_mut_ptr() as usize;
@@ -14281,7 +14281,7 @@ pub unsafe fn fn_802203a8(a: u32, count: u32, uuids: usize) {
     }
 
     // r7 = `addi r7,r1,8`, the buffer (0x80220500).
-    platform::call5(SDP_SEND_PDU, a, 1, 6, cursor as u32, base as u32);
+    platform::call5(SDP_SEND_PDU, a, 1, 6, cursor as u32, base as u32)
 }
 
 /// Encodes a list of service-attribute values into an SDP data-element list.
@@ -38981,7 +38981,7 @@ pub unsafe fn fn_802281d0(header: usize) {
 /// medium - the parity selection, the alignment and the command word are
 /// literal; the three register polls and the DMA setup roles are inferred from
 /// their arguments.
-pub unsafe fn fn_8022852c(buf: usize, len: u32) {
+pub unsafe fn fn_8022852c(buf: usize, len: u32) -> u32 {
     let mask = call0_ret(OS_DEBUG_ENTER);
     let mut status = crate::platform::GuestLocal::<u32>::new( 0);
 
@@ -39026,7 +39026,7 @@ pub unsafe fn fn_8022852c(buf: usize, len: u32) {
         }
     }
 
-    platform::call1(OS_DEBUG_RESTORE, mask);
+    platform::call1(OS_DEBUG_RESTORE, mask)
 }
 
 /// Resets the EXI channel through three immediate transfers.
@@ -39907,7 +39907,7 @@ pub unsafe fn fn_80204858(request: usize, result_cb: u32, complete_cb: u32) -> u
 /// # Confidence
 /// medium - the database walk and the five arguments are literal; the second
 /// argument comes from the prologue pair.
-pub unsafe fn fn_80204a0c(bd_addr: usize, value: u32) {
+pub unsafe fn fn_80204a0c(bd_addr: usize, value: u32) -> u32 {
     if platform::read_u8(G_BTM_LOG_LEVEL) > 2 {
         call8(
             LOG_4,
@@ -39941,7 +39941,7 @@ pub unsafe fn fn_80204a0c(bd_addr: usize, value: u32) {
         record += BTM_INQ_DB_STRIDE;
     }
 
-    platform::in_frame(0x8020_58EC, || fn_802058ec(bd_addr as u32, payload, 1, 0x28, value));
+    platform::in_frame(0x8020_58EC, || fn_802058ec(bd_addr as u32, payload, 1, 0x28, value))
 }
 
 /// Returns the first occupied inquiry-database record.

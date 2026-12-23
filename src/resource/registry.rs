@@ -7478,11 +7478,11 @@ pub unsafe fn fn_80164b20(state: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the SDA load and the single call are literal.
-pub unsafe fn fn_80164b30() {
+pub unsafe fn fn_80164b30() -> u32 {
     platform::call1(
         FN_CTX_STATE_GET_CURRENT,
         platform::read_u32(G_CTX_MAIN),
-    );
+    )
 }
 
 /// Returns the context's current slot index byte at `+0xF4`.
@@ -7822,10 +7822,10 @@ pub unsafe fn fn_80166310(this: usize, index: i32) {
 /// # Confidence
 /// medium - the address arithmetic is literal; the trampoline discards the
 /// callee's boolean result.
-pub unsafe fn fn_80166320(this: usize, index: i32) {
+pub unsafe fn fn_80166320(this: usize, index: i32) -> u32 {
     let element = platform::read_u32(this + ELEMENT_OWNER) as usize
         + index as usize * ELEMENT_STRIDE;
-    platform::call1(FN_ELEMENT_TEST, element as u32);
+    platform::call1(FN_ELEMENT_TEST, element as u32)
 }
 
 /// Stores a byte in the `0x38`-stride element's `+0x34` field.
@@ -8227,9 +8227,9 @@ pub unsafe fn fn_80166f10(this: usize, index: i32) {
 ///
 /// # Confidence
 /// high - the `+0x28` load, `0x38` stride and call are literal.
-pub unsafe fn fn_80166f20(this: usize, index: i32) {
+pub unsafe fn fn_80166f20(this: usize, index: i32) -> u32 {
     let element = platform::read_u32(this + 0x28) as usize + index as usize * 0x38;
-    platform::call1(0x8016_9020, element as u32);
+    platform::call1(0x8016_9020, element as u32)
 }
 
 /// Dispatches the `index`th `0x38`-byte element to `FUN_801690E0`.
@@ -8407,9 +8407,9 @@ pub unsafe fn fn_80167b40(this: usize, index: i32) {
 ///
 /// # Confidence
 /// high - the `+0x28` load, `0x38` stride and call are literal.
-pub unsafe fn fn_80167b50(this: usize, index: i32) {
+pub unsafe fn fn_80167b50(this: usize, index: i32) -> u32 {
     let element = platform::read_u32(this + 0x28) as usize + index as usize * 0x38;
-    platform::call1(0x8016_9020, element as u32);
+    platform::call1(0x8016_9020, element as u32)
 }
 
 /// Writes the byte `value` at the `index`th element's `+0x34`.
@@ -8593,13 +8593,13 @@ pub unsafe fn fn_8016a130(x: f64, y: f64, z: f64, this: usize) {
 /// # Confidence
 /// medium - the double indirection and literal slot are clear, but the vtable
 /// type is inferred.
-pub unsafe fn fn_801636a0(this: usize, a: u32, b: u32) {
+pub unsafe fn fn_801636a0(this: usize, a: u32, b: u32) -> u32 {
     let object = platform::read_u32(this + 4) as usize;
     let vtable = platform::read_u32(object) as usize;
     let method = platform::read_u32(vtable + 0xC) as usize;
     // observed: a tail call; `r3` is the object, `r4`/`r5` pass through and
     // `r6` is cleared (`li r6,0`).
-    platform::call4(method, object as u32, a, b, 0);
+    platform::call4(method, object as u32, a, b, 0)
 }
 
 /// Calls virtual slot `+0x20` of the object at `this + 4`.
@@ -17498,10 +17498,10 @@ pub unsafe fn fn_80160d10(step: f32, current: usize, target: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the two subtractions and the argument order are literal.
-pub unsafe fn fn_80160e80(from: usize, to: usize) {
+pub unsafe fn fn_80160e80(from: usize, to: usize) -> u32 {
     let dx = platform::read_f32(to) - platform::read_f32(from);
     let dz = platform::read_f32(to + 8) - platform::read_f32(from + 8);
-    w97_call_f32x2_u32(W97_FN_801611C0, dx, dz);
+    w97_call_f32x2_u32(W97_FN_801611C0, dx, dz)
 }
 
 /// Reports the vertical angle from `from` to `to`.

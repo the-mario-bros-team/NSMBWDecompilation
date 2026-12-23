@@ -11248,10 +11248,10 @@ pub unsafe fn fn_80194f20(manager: u32, first: u32, second: u32) -> u32 {
 /// # Confidence
 /// medium - the calls and arguments are explicit; the dispatcher's virtual
 /// target is represented by `0x80195300` and not translated here.
-pub unsafe fn fn_80195760(manager: u32, first: u32, second: u32) {
+pub unsafe fn fn_80195760(manager: u32, first: u32, second: u32) -> u32 {
     let handle = manager.wrapping_add(0x910);
     platform::call1(FN_8027A200, handle);
-    platform::call4(FN_80195300, manager, handle, first, second);
+    platform::call4(FN_80195300, manager, handle, first, second)
 }
 
 /// Resets the `+0x90C` sequence handle and re-dispatches a sequence operation.

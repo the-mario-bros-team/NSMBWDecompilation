@@ -1196,10 +1196,10 @@ pub unsafe fn fn_802e9874() {
 /// # Confidence
 /// medium - the single indirect call is literal; the callee identity is
 /// `// inferred:` (Ghidra warns "Could not recover jumptable").
-pub unsafe fn fn_802e98a0() {
+pub unsafe fn fn_802e98a0() -> u32 {
     let handler = platform::read_u32(HANDLER_SLOT_804256DC) as usize;
     // observed 0x802E98A0..B0: r3 = the handler table base before `bcctr`.
-    platform::call1(handler, HANDLER_SLOT_804256D0 as u32);
+    platform::call1(handler, HANDLER_SLOT_804256D0 as u32)
 }
 
 /// Signed poll through `0x804256E0`: return `0` when the handler returns
@@ -6157,7 +6157,7 @@ pub unsafe fn fn_802e1560(fmt: u32, args: u32) -> u32 {
 /// # Confidence
 /// high - the three-word descriptor, the driver call and both terminator
 /// branches are literal.
-pub unsafe fn fn_802e15dc(buf: usize, size: u32, fmt: u32, args: u32) {
+pub unsafe fn fn_802e15dc(buf: usize, size: u32, fmt: u32, args: u32) -> u32 {
     // observed: the export builds {buf, size, 0} on the stack and passes its
     // address as the append context.
     let mut desc = crate::platform::GuestLocal::new( [0_u32; 3]);
@@ -6179,6 +6179,7 @@ pub unsafe fn fn_802e15dc(buf: usize, size: u32, fmt: u32, args: u32) {
             platform::write_u8(buf.wrapping_add(size as usize - 1), 0);
         }
     }
+    written
 }
 
 /// Unbounded `sprintf` into a caller buffer.
@@ -9375,7 +9376,7 @@ pub unsafe fn fn_802ed520(param_1: u32, spr: u32, mode: i32) {
 /// # Confidence
 /// medium - the shifted field, the two opcode constants and the eight copied
 /// words are literal; the instruction roles are `// inferred:`.
-pub unsafe fn fn_802ed5fc(param_1: u32, spr: i32, mode: i32) {
+pub unsafe fn fn_802ed5fc(param_1: u32, spr: i32, mode: i32) -> u32 {
     let mut code = crate::platform::GuestLocal::new( [0_u32; 10]);
     code[0] = ((spr as u32) << 21) | 0xE003_0000;
     for (index, slot) in code.iter_mut().enumerate().skip(1) {
@@ -9384,7 +9385,7 @@ pub unsafe fn fn_802ed5fc(param_1: u32, spr: i32, mode: i32) {
     if mode != 0 {
         code[0] = ((spr as u32) << 21) | 0xF003_0000;
     }
-    platform::in_frame(0x802E_D8B4, || fn_802ed8b4(param_1, code.as_mut_ptr() as usize, mode as u32));
+    platform::in_frame(0x802E_D8B4, || fn_802ed8b4(param_1, code.as_mut_ptr() as usize, mode as u32))
 }
 
 /// Tail branch to the MSL `log` body at `0x802E5490`.

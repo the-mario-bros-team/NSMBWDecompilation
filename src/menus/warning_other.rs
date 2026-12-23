@@ -449,8 +449,8 @@ pub unsafe fn fn_80019de0(this: usize) {
 ///
 /// # Confidence
 /// high - one call with one literal operand.
-pub unsafe fn fn_80019e00(this: usize) {
-    platform::call1(FN_800C9930, p32(this + 4));
+pub unsafe fn fn_80019e00(this: usize) -> u32 {
+    platform::call1(FN_800C9930, p32(this + 4))
 }
 
 /// Marks the nunchuk scene started, hides its layout and plays sound `0x82`.

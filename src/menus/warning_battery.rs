@@ -653,8 +653,8 @@ pub unsafe fn fn_80016e80(this: usize, flag: i32) -> usize {
 ///
 /// # Confidence
 /// high - one call with one observed argument.
-pub unsafe fn fn_800162e0(this: usize) {
-    platform::call1(FN_800C9930, p32(this + 8));
+pub unsafe fn fn_800162e0(this: usize) -> u32 {
+    platform::call1(FN_800C9930, p32(this + 8))
 }
 
 /// Refreshes the four per-player battery slots.

@@ -1494,7 +1494,7 @@ pub unsafe fn fn_80077520(
 /// # Confidence
 /// medium - the conversion chain and both calls are literal; the wrap helper's
 /// exact rounding is not visible in the export.
-pub unsafe fn fn_80077650(this: usize, index: u32, param_3: u32, param_4: u32) {
+pub unsafe fn fn_80077650(this: usize, index: u32, param_3: u32, param_4: u32) -> u32 {
     // observed: `CONCAT44(0x43300000, index) - 2^52` at `0x8042BD20` is the
     // unsigned-int-to-double bias, and `fsubs f1,f0,f1` at `0x80077688` then
     // rounds it to a single before the wrap helper sees it.
@@ -1502,7 +1502,7 @@ pub unsafe fn fn_80077650(this: usize, index: u32, param_3: u32, param_4: u32) {
     let cell_index = (widened as i32 as u32) & 0xffff;
     let cell = crate::platform::in_frame(0x8007_7520, || fn_80077520(this as u32, cell_index, param_3, param_4, 0, 0));
     let tile = read_u16(cell);
-    crate::platform::in_frame(0x8007_74A0, || fn_800774a0(this, tile as u32));
+    crate::platform::in_frame(0x8007_74A0, || fn_800774a0(this, tile as u32))
 }
 
 // ---------------------------------------------------------------------------
@@ -1542,8 +1542,8 @@ pub unsafe fn fn_80077650(this: usize, index: u32, param_3: u32, param_4: u32) {
 /// # Confidence
 /// high - the 4-byte `b 0x80077650` is verified in the ELF and the export is
 /// the target body verbatim.
-pub unsafe fn fn_800776f0(this: usize, index: u32, param_3: u32, param_4: u32) {
-    fn_80077650(this, index, param_3, param_4);
+pub unsafe fn fn_800776f0(this: usize, index: u32, param_3: u32, param_4: u32) -> u32 {
+    fn_80077650(this, index, param_3, param_4)
 }
 
 // ---------------------------------------------------------------------------

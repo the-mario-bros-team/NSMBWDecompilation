@@ -109,10 +109,12 @@ pub unsafe fn fn_8002aba0(key: u32) -> usize {
 /// # Note
 /// Ghidra prints `FUN_8002ab40()` with no argument; `r3` still holds the
 /// incoming parameter at `0x8002AC14`, so `key` is passed through.
-pub unsafe fn fn_8002ac00(key: u32) {
-    if platform::in_frame(0x8002_AB40u32, || fn_8002ab40(key)) == 0 {
-        platform::in_frame(0x8002_ABA0u32, || fn_8002aba0(key));
+pub unsafe fn fn_8002ac00(key: u32) -> u32 {
+    let found = platform::in_frame(0x8002_AB40u32, || fn_8002ab40(key)) as u32;
+    if found != 0 {
+        return found;
     }
+    platform::in_frame(0x8002_ABA0u32, || fn_8002aba0(key)) as u32
 }
 
 /// Stores `source`'s record word and the offset from `source` to `this`.

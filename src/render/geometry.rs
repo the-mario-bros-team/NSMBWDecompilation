@@ -1496,7 +1496,7 @@ pub unsafe fn fn_80006b60(this: usize, param_2: u32, param_3: u8) -> u32 {
 /// # Ghidra artefact
 /// Ghidra prints `FUN_80163690()` with no argument; `r3` still holds `this`, and
 /// `0x80163690`'s own export declares `(int param_1)`.
-pub unsafe fn fn_80006bf0(this: usize) {
+pub unsafe fn fn_80006bf0(this: usize) -> u32 {
     if platform::read_u32(this + 0xBC) != 0 {
         platform::call1(FN_80163690, this as u32);
 
@@ -1506,7 +1506,7 @@ pub unsafe fn fn_80006bf0(this: usize) {
 
         platform::write_u32(this + 0xBC, 0);
     }
-    platform::call1(FN_8008F2B0, (this + 0xC0) as u32);
+    platform::call1(FN_8008F2B0, (this + 0xC0) as u32)
 }
 
 /// Global factory for the object at `r13-0x5AC0`.
