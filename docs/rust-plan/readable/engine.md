@@ -42,10 +42,10 @@ State of this system's readability pass (rules: `../readable-guide.md`).
 
 ## Next
 
-- `src/resource/registry.rs`, the rest of its game code (about 300 functions,
-  900 raw accesses): `mDvd`, `dRes_c`, `mPad`, `mEf`, `m2d`, `mFrustum_c`,
+- `src/resource/registry.rs`, the rest of it (280 functions still have raw
+  accesses, about 1300 accesses): `mDvd`, `dRes_c`, `mPad`, `mEf`, `m2d`, `mFrustum_c`,
   `mPrint`, the free `m3d` functions' globals.
-- `src/engine/dsys.rs` (about 600 functions, 2200 raw accesses): the world map,
+- `src/engine/dsys.rs` (370 functions with raw accesses, about 1900): the world map,
   water, `dCsvData_c`, `TagProcessor_c` and switch flag classes. Then
   `globals.rs`, `display.rs`, `frame.rs`.
 - `src/resource/course.rs` (`dCdFile_c`), `src/boot/`.
