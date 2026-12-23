@@ -1,20 +1,29 @@
-//! `daEnOPNeedleUD_c`: 6 functions.
-//!
-//! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! daEnOPNeedleUD_c: the 0x4D88-byte variant of the needle container enemy, unit src/enemies/op_needle_ud.rs (segment d_enemiesNP).
+//! Its base is dEn_c: the constructor calls the dEn_c base routine, and its own fields start at 0x524.
+//! Only da_en_op_needle_ud_c_class_init (the allocating constructor) belongs to this class: it builds a heap, a model, a state object, a background-collision holder, a collision array and a 2 x 0x2290-byte element array.
+//! The other five functions take objects of other classes (a 0x4D40-byte variant and a larger sibling) and are documented in the notes.
+//! Start with da_en_op_needle_ud_c_class_init.
 
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
 
+/// `sStateMethodUsr_FI_c::__ct( sStateIDChkIf_c&, sStateFctIf_c&, const sStateIDIf_c& )`.
+const S_STATE_METHOD_USR_FI_CT: usize = 0x8015_FC90;
+use super::common_ag::*;
+use crate::platform::rel;
 
-/// Allocating constructor of the `0x4D88`-byte variant of the container.
-///
-/// The header is shared again, but the two tails differ: the `+0x4C30` region
-/// is a two-element `0xA4`-byte array created through `0x802DC9A0` with
-/// `0x8008C200`/`0x8008C260` as element constructor and destructor, and
-/// `+0x4D78` is a two-element `8`-byte array whose constructor is the bare
-/// `blr` stub `0x80A2FC30` and whose destructor is `0x80A00240`.
+// Module data the code reads, and the addresses of its strings and state IDs.
+const F_16: usize = EN80_DAT_80B309D4;
+const F_0: usize = EN80_DAT_80B309C4;
+const F_0_5: usize = W130_DAT_80B309B4;
+const F_1: usize = W130_DAT_80B309E0;
+const F_NEG_22: usize = W137_DAT_80B309C8;
+
+
+/// Allocates and builds the needle container actor: it runs the base actor constructor, sets up the
+/// heap and the model, creates the state object, the background-collision holder and the collision
+/// array, and then the two element arrays. Returns the new actor, or zero if the allocation failed.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ad69a0` at `0x80AD69A0` (344 bytes)
@@ -34,49 +43,49 @@ use crate::game::enemies::*;
 /// # Confidence
 /// high - the size, both array descriptors and the final vtable are literal.
 pub unsafe fn da_en_op_needle_ud_c_class_init() -> usize {
-    let actor = call1(EN80_FN_801628C0, 0x4D88) as usize;
+    let actor = call1(F_BASE_NW, 0x4D88) as usize;
     if actor != 0 {
-        call1(EN80_FN_80094E80, actor as u32);
-        platform::write_u32(actor + 0x60, crate::platform::rel(EN80_VT_80B5C250));
-        call1(EN80_FN_80069020, (actor + 0x524) as u32);
+        call1(D_EN_CT, actor as u32);
+        platform::write_u32(actor + 0x60, rel(EN80_VT_80B5C250));
+        call1(D_HEAP_ALLOCATOR_CT, (actor + 0x524) as u32);
         platform::write_u32(actor + 0x540, 0);
-        call1(EN80_FN_8016A2F0, (actor + 0x544) as u32);
+        call1(SMDL_CT, (actor + 0x544) as u32);
         platform::write_u32(actor + 0x560, 0);
-        platform::write_u32(actor + 0x564, crate::platform::rel(EN80_PTR_80B575B8));
-        platform::write_u32(actor + 0x568, crate::platform::rel(EN80_PTR_80B56E48));
-        platform::write_u32(actor + 0x56C, crate::platform::rel(EN80_PTR_80B575E8));
-        platform::write_u32(actor + 0x570, crate::platform::rel(EN80_PTR_80B57600));
+        platform::write_u32(actor + 0x564, rel(EN80_PTR_80B575B8));
+        platform::write_u32(actor + 0x568, rel(EN80_PTR_80B56E48));
+        platform::write_u32(actor + 0x56C, rel(EN80_PTR_80B575E8));
+        platform::write_u32(actor + 0x570, rel(EN80_PTR_80B57600));
         platform::write_u32(actor + 0x574, (actor + 0x564) as u32);
         platform::write_u32(actor + 0x578, 0);
         call4(
-            EN80_FN_8015FC90,
+            S_STATE_METHOD_USR_FI_CT,
             (actor + 0x57C) as u32,
             (actor + 0x568) as u32,
             (actor + 0x56C) as u32,
             EN80_CB_80377A04,
         );
-        platform::write_u32(actor + 0x564, crate::platform::rel(EN80_PTR_80B57588));
-        call1(EN80_FN_8007F7A0, (actor + 0x5DC) as u32);
-        call1(EN80_FN_80069020, (actor + 0x6DC) as u32);
+        platform::write_u32(actor + 0x564, rel(EN80_PTR_80B57588));
+        call1(D_BG_CTR_CT, (actor + 0x5DC) as u32);
+        call1(D_HEAP_ALLOCATOR_CT, (actor + 0x6DC) as u32);
         call5(
-            EN80_FN_802DC9A0,
+            CONSTRUCT_ARRAY,
             (actor + 0x6F8) as u32,
-            crate::platform::rel(EN65_FN_80AD5050),
-            crate::platform::rel(EN65_FN_80AD51C0),
+            rel(EN65_FN_80AD5050),
+            rel(EN65_FN_80AD51C0),
             0x2290,
             2,
         );
-        platform::write_u32(actor + 0x60, crate::platform::rel(EN80_VT_80B5C738));
+        platform::write_u32(actor + 0x60, rel(EN80_VT_80B5C738));
         call5(
-            EN80_FN_802DC9A0,
+            CONSTRUCT_ARRAY,
             (actor + 0x4C30) as u32,
-            EN80_FN_8008C200 as u32,
-            EN80_FN_8008C260 as u32,
+            D_CC_CT as u32,
+            D_CC_DT as u32,
             0xA4,
             2,
         );
         call5(
-            EN80_FN_802DC9A0,
+            CONSTRUCT_ARRAY,
             (actor + 0x4D78) as u32,
             crate::platform::rel(0x80A2_FC30),
             crate::platform::rel(0x80A0_0240),
@@ -87,13 +96,9 @@ pub unsafe fn da_en_op_needle_ud_c_class_init() -> usize {
     actor
 }
 
-/// Steps the height word of the first node from the actor's side byte.
-///
-/// The side byte at `+0x4C2C` is sign-extended through the export's
-/// `2^52 + 2^31` magic and scaled by `16.0f`, then written to `+0x4D20` with
-/// `0.0f` in `+0x4D24` (the C stores the zero *after* computing the product,
-/// so the read of the magic double happens first). The node at `+0x4CD4` is
-/// then stepped through virtual slot `+0x0C`.
+/// Sets the upper node's height from the side byte: the stored height is sixteen times the signed
+/// side value plus the model scale, and the node's update routine runs afterwards. The stored
+/// offset is cleared to zero first.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ad6ed0` at `0x80AD6ED0` (128 bytes)
@@ -114,19 +119,16 @@ pub unsafe fn da_en_op_needle_ud_c_class_init() -> usize {
 /// medium - every offset and the scale are literal; the receiver of the
 /// argument-less virtual call is `// inferred:` from the node it is taken from.
 pub unsafe fn fn_80ad6ed0(this: usize) {
-    let scale = read_f32(crate::platform::rel(EN80_DAT_80B309D4));
+    let scale = ro_f32(F_16);
     let signed = platform::read_u8(this + 0x4C2C) as i8 as f32;
-    platform::write_u32(this + 0x4D24, read_f32(crate::platform::rel(EN80_DAT_80B309C4)).to_bits());
+    platform::write_u32(this + 0x4D24, ro_f32(F_0).to_bits());
     write_f32(this + 0x4D20, scale * signed + read_f32(this + 0x5C0));
     let node = (this + 0x4CD4) as u32;
-    let vtable = platform::read_u32(node as usize) as usize;
-    call1(platform::read_u32(vtable + 0x0C) as usize, node);
+    call1(vmethod(node as usize, 0, 0x0C), node);
 }
 
-/// Second height step; it stores the raw model scale and drops the offset.
-///
-/// Here `+0x4D24` receives the word at `+0x5C0` unchanged and `+0x4D20`
-/// receives only `16.0f * signed_byte(+0x4C2C)`.
+/// Sets the stored offset to the model scale and the height to sixteen times the signed side value,
+/// then runs the node's update routine.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ad6f50` at `0x80AD6F50` (116 bytes)
@@ -148,18 +150,14 @@ pub unsafe fn fn_80ad6ed0(this: usize) {
 pub unsafe fn fn_80ad6f50(this: usize) {
     let signed = platform::read_u8(this + 0x4C2C) as i8 as f32;
     platform::write_u32(this + 0x4D24, platform::read_u32(this + 0x5C0));
-    write_f32(this + 0x4D20, read_f32(crate::platform::rel(EN80_DAT_80B309D4)) * signed);
+    write_f32(this + 0x4D20, ro_f32(F_16) * signed);
     let node = (this + 0x4CD4) as u32;
-    let vtable = platform::read_u32(node as usize) as usize;
-    call1(platform::read_u32(vtable + 0x0C) as usize, node);
+    call1(vmethod(node as usize, 0, 0x0C), node);
 }
 
-/// Steps both node heights of a larger sibling of the `0x4D40` class.
-///
-/// The first node at `+0x4D78` gets `0.0f` in `+0x4DC4` and the model word in
-/// `+0x4DC8`; the second at `+0x4DD8` gets the `16.0f` side offset in
-/// `+0x4E24` and the raw model word in `+0x4E28`. Each node is then stepped
-/// through virtual slot `+0x0C`.
+/// Updates the two nodes of the larger variant: the first node gets a zero offset and the model
+/// scale, the second gets sixteen times the signed side value and the model scale, and each node's
+/// update routine runs in turn.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ad7260` at `0x80AD7260` (176 bytes)
@@ -180,21 +178,20 @@ pub unsafe fn fn_80ad6f50(this: usize) {
 /// medium - the offsets are literal; the owner class and the first node's
 /// receiver are `// inferred:`.
 pub unsafe fn fn_80ad7260(this: usize) {
-    platform::write_u32(this + 0x4DC4, read_f32(crate::platform::rel(EN80_DAT_80B309C4)).to_bits());
+    platform::write_u32(this + 0x4DC4, ro_f32(F_0).to_bits());
     platform::write_u32(this + 0x4DC8, platform::read_u32(this + 0x5C0));
     let first = (this + 0x4D78) as u32;
-    let first_vtable = platform::read_u32(first as usize) as usize;
-    call1(platform::read_u32(first_vtable + 0x0C) as usize, first);
+    call1(vmethod(first as usize, 0, 0x0C), first);
 
     let signed = platform::read_u8(this + 0x4C2C) as i8 as f32;
     platform::write_u32(this + 0x4E28, platform::read_u32(this + 0x5C0));
-    write_f32(this + 0x4E24, read_f32(crate::platform::rel(EN80_DAT_80B309D4)) * signed);
+    write_f32(this + 0x4E24, ro_f32(F_16) * signed);
     let second = (this + 0x4DD8) as u32;
-    let second_vtable = platform::read_u32(second as usize) as usize;
-    call1(platform::read_u32(second_vtable + 0x0C) as usize, second);
+    call1(vmethod(second as usize, 0, 0x0C), second);
 }
 
-/// Scale/range installer of the `0x4C30` container actor.
+/// Installs the collision range on the first collision entry from the given scale (half of it, with
+/// fixed offsets), flushes it, and writes the matching values into the second motion record.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ad7310` at `0x80AD7310` (148 bytes)
@@ -216,23 +213,24 @@ pub unsafe fn fn_80ad7260(this: usize) {
 /// # Confidence
 /// high - the halving multiply, the four stores and the flush are literal.
 pub unsafe fn fn_80ad7310(this: usize, scale: f32) {
-    let value = scale * read_f32(crate::platform::rel(W130_DAT_80B309B4));
+    let value = scale * ro_f32(F_0_5);
     call3(
-        W130_FN_8008C3E0,
+        D_CC_SET,
         (this + 0x4C30) as u32,
         this as u32,
-        crate::platform::rel(W130_DAT_80B30988) as u32,
+        rel(W130_DAT_80B30988) as u32,
     );
     write_f32(this + 0x4C4C, value);
-    platform::write_u32(this + 0x4C50, platform::read_u32(crate::platform::rel(W130_DAT_80B309CC)));
-    write_f32(this + 0x4C54, value - read_f32(crate::platform::rel(W130_DAT_80B309E0)));
-    platform::write_u32(this + 0x4C58, platform::read_u32(crate::platform::rel(W130_DAT_80B309C0)));
-    call1(W130_FN_8008C330, (this + 0x4C30) as u32);
+    platform::write_u32(this + 0x4C50, platform::read_u32(rel(W130_DAT_80B309CC)));
+    write_f32(this + 0x4C54, value - ro_f32(F_1));
+    platform::write_u32(this + 0x4C58, platform::read_u32(rel(W130_DAT_80B309C0)));
+    call1(D_CC_ENTRY, (this + 0x4C30) as u32);
     write_f32(this + 0x4CD4, value);
-    platform::write_u32(this + 0x4CD8, platform::read_u32(crate::platform::rel(W130_DAT_80B309CC)));
+    platform::write_u32(this + 0x4CD8, platform::read_u32(rel(W130_DAT_80B309CC)));
 }
 
-/// Resets the `+0x4CD4` motion block through the ten-argument builder.
+/// Resets the motion record of the actor through two helper routines: the first sets it up with
+/// fixed bounds, and the second finishes it.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ad6ca0` at `0x80AD6CA0` (100 bytes)
@@ -253,8 +251,8 @@ pub unsafe fn fn_80ad7310(this: usize, scale: f32) {
 /// medium - every register is set by this body, but both callees are
 /// `main.dol` and unexported; their contracts come from the wave-130/133 notes.
 pub unsafe fn fn_80ad6ca0(this: usize) {
-    let zero = read_f32(crate::platform::rel(W137_DAT_80B309C4)) as f64;
-    let neg22 = read_f32(crate::platform::rel(W137_DAT_80B309C8)) as f64;
+    let zero = ro_f32(F_0) as f64;
+    let neg22 = ro_f32(F_NEG_22) as f64;
     // The five `fmr` moves copy f1 into f2..f4, so the first four floats are the
     // same 0.0 word.
     let _ = w101_call10_f64x5(

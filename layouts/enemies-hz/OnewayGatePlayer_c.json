@@ -1,0 +1,27 @@
+{
+  "name": "OnewayGatePlayer_c",
+  "size": 4148,
+  "fields": [
+    {
+      "offset": 172,
+      "size": 4,
+      "type": "f32",
+      "name": "pos_x",
+      "note": "lfs in fn_80ad98b0, compared with the gate's box edges"
+    },
+    {
+      "offset": 176,
+      "size": 4,
+      "type": "f32",
+      "name": "pos_y",
+      "note": "lfs in fn_80ad98b0, compared with the gate's box edges"
+    },
+    {
+      "offset": 4144,
+      "size": 4,
+      "type": "f32",
+      "name": "box_h",
+      "note": "lfs in fn_80ad98b0; added to pos_y to form the top of the player box"
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "name": "daEnJimenBigFpakkun_c",
+  "base": "dEn_c",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1316,
+      "size": 4,
+      "type": "dHeapAllocator_c:0x1C",
+      "name": "heap",
+      "note": "dHeapAllocator_c::__ct (0x80069020) on +0x524 in da_en_jimen_big_fpakkun_c_class_init; size is the gap to 0x540"
+    },
+    {
+      "offset": 1348,
+      "size": 64,
+      "type": "mdl_c",
+      "name": "model",
+      "note": "m3d::mdl_c::__ct (0x80169CD0) on +0x544 in da_en_jimen_big_fpakkun_c_class_init; size is the gap to 0x584"
+    },
+    {
+      "offset": 1412,
+      "size": 56,
+      "type": "fanm_c",
+      "name": "anim",
+      "note": "m3d::fanm_c::__ct (0x80168D10) on +0x584 in da_en_jimen_big_fpakkun_c_class_init, then its vtable word is overwritten with 0x80B330E0; size is the gap to the word at 0x5BC"
+    },
+    {
+      "offset": 1480,
+      "size": 32,
+      "type": "mAllocator_c",
+      "name": "allocator",
+      "note": "mAllocator_c::__ct (0x8016A5E0) on +0x5C8 in da_en_jimen_big_fpakkun_c_class_init; size is the gap to 0x5E8"
+    },
+    {
+      "offset": 1512,
+      "size": 4,
+      "type": "dCc_c:0xA4",
+      "name": "cc",
+      "note": "dCc_c::__ct (0x8008C200) on +0x5E8 in da_en_jimen_big_fpakkun_c_class_init; dCc_c::release (0x8008C380) on +0x5E8 in fn_80a8f2f0; size is the gap to 0x68C"
+    },
+    {
+      "offset": 1676,
+      "size": 4,
+      "type": "dCc_c:0xA4",
+      "name": "cc_b",
+      "note": "dCc_c::__ct (0x8008C200) on +0x68C in da_en_jimen_big_fpakkun_c_class_init; dCc_c::release (0x8008C380) on +0x68C in fn_80a8f2f0; size as dCc_c in the other units"
+    }
+  ]
+}

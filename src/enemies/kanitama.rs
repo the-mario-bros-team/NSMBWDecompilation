@@ -333,9 +333,9 @@ pub unsafe fn fn_80a9e2f0(actor: usize) -> u32 {
 /// # Confidence
 /// medium - the two stores and the tail call are literal; the role of
 /// `0x800646E0` is not established.
-pub unsafe fn fn_80a9e0d0(this: usize) {
+pub unsafe fn fn_80a9e0d0(this: usize) -> u32 {
     platform::write_u8(this + 0x175, 9);
     platform::write_u32(this + 0x178, 0x8F);
     // observed: `li r4,3` immediately precedes the tail `b 0x800646E0`.
-    let _ = call2(W135_FN_800646E0, this as u32, 3);
+    call2(W135_FN_800646E0, this as u32, 3) as u32
 }

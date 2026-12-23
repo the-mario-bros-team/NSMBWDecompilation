@@ -1,14 +1,24 @@
-//! `daHammer_c`: 9 functions.
-//!
-//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! daHammer_c: the hammer enemy actor, unit src/enemies/hammer.rs (segment d_basesNP).
+//! Its base is dActor_c: the constructor calls the dActor_c base routine, not dEn_c.
+//! States: a wait state that shrinks the scale on a countdown and probes a target handle, and a move state that spins the yaw and pitch and spawns a slide effect.
+//! The move state is entered through da_hammer_initialize_state_move, which sets the speed, speed target and gravity.
+//! fn_8068f810 builds the model transform each frame; fn_8068f960 is the ground ceiling test used by fn_8068fda0.
+//! Start with the three state functions; fn_80690030, fn_80690150 and fn_80690180 belong to other classes.
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActor, DBaseActor, DaHammer};
+use crate::platform::GuestLocal;
+use crate::enemies::common_ag::{PSMTX_TRANS};
 use crate::game::bases::*;
+use crate::platform::rel;
 
 
-/// Counts down a timer, drifts the offset triple and leaves on player contact.
+/// Counts the scale timer down while the scale steps by its per-axis deltas, and zeroes the scale
+/// once the timer runs out. When the target handle resolves to a live actor without its flag set,
+/// it asks the interface whether the target probe succeeds. On success with unk_420 clear it
+/// returns; with unk_420 set it sends the interface its two follow-up messages and returns. Every
+/// other path runs the shared teardown routine.
 ///
 /// # Original
 /// - Ghidra: `FUN_8068fa60` at `0x8068FA60` (288 bytes)
@@ -38,28 +48,30 @@ use crate::game::bases::*;
 /// medium - the arithmetic and both branches are literal; the export prints the
 /// `+0x28` dispatch without its receiver, inferred to be the interface block.
 pub unsafe fn da_hammer_execute_state_wait(actor: usize) {
-    if platform::read_i32(actor + 0x41C) < 1 {
-        let zero = platform::read_u32(crate::platform::rel(0x807C_9CDC));
-        crate::game::layouts::DBaseActor::at(actor as usize).scale().set_x(f32::from_bits(zero));
-        crate::game::layouts::DBaseActor::at(actor as usize).scale().set_y(f32::from_bits(zero));
-        crate::game::layouts::DBaseActor::at(actor as usize).scale().set_z(f32::from_bits(zero));
+    let hammer = DaHammer::at(actor);
+    let body = DBaseActor::at(actor);
+    if hammer.unk_41c() < 1 {
+        let zero = platform::read_u32(rel(0x807C_9CDC));
+        body.scale().set_x(f32::from_bits(zero));
+        body.scale().set_y(f32::from_bits(zero));
+        body.scale().set_z(f32::from_bits(zero));
     } else {
-        platform::write_i32(actor + 0x41C, platform::read_i32(actor + 0x41C) - 1);
-        crate::game::layouts::DBaseActor::at(actor as usize).scale().set_x(crate::game::layouts::DBaseActor::at(actor as usize).scale().x() + platform::read_f32(actor + 0x410));
-        crate::game::layouts::DBaseActor::at(actor as usize).scale().set_y(crate::game::layouts::DBaseActor::at(actor as usize).scale().y() + platform::read_f32(actor + 0x414));
-        crate::game::layouts::DBaseActor::at(actor as usize).scale().set_z(crate::game::layouts::DBaseActor::at(actor as usize).scale().z() + platform::read_f32(actor + 0x418));
+        hammer.set_unk_41c(hammer.unk_41c() - 1);
+        body.scale().set_x(body.scale().x() + hammer.unk_410());
+        body.scale().set_y(body.scale().y() + hammer.unk_414());
+        body.scale().set_z(body.scale().z() + hammer.unk_418());
     }
 
-    let target = abi_call1!(0x8016_2D00, platform::read_u32(actor + 0x450)) as usize;
-    if target != 0 && platform::read_u8(target + 0x390) == 0 {
+    let target = abi_call1!(0x8016_2D00, hammer.unk_450()) as usize;
+    if target != 0 && !DActor::at(target).unk_390() {
         let probe_object = vmethod0(target + 0x394, 0x28) as usize;
         let probe = vmethod1(probe_object, 0x14, 0x8035_8004);
         if probe == 0 {
-            if platform::read_u32(actor + 0x420) == 0 {
+            if hammer.unk_420() == 0 {
                 return;
             }
-            vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_AEF0));
-            vmethod0(actor + 0x394, 0x1C);
+            vmethod1(hammer.unk_394_addr() as usize, 0x18, rel(0x8082_AEF0));
+            vmethod0(hammer.unk_394_addr() as usize, 0x1C);
             return;
         }
     }
@@ -67,7 +79,9 @@ pub unsafe fn da_hammer_execute_state_wait(actor: usize) {
     abi_call1!(0x8016_2510, actor);
 }
 
-/// Resets the motion fields, the flag block and the `+0x148` sub-object.
+/// Sets the speed from the table entry for the actor's facing side, sets the speed target and
+/// gravity, and initialises the embedded sub-object. When the target handle resolves, it adds a
+/// scaled value from the target to the speed x, then clears the pitch.
 ///
 /// # Original
 /// - Ghidra: `FUN_8068fb80` at `0x8068FB80` (172 bytes)
@@ -95,27 +109,31 @@ pub unsafe fn da_hammer_execute_state_wait(actor: usize) {
 /// high - every store and the indexed table read are literal; the constants
 /// were read from the image.
 pub unsafe fn da_hammer_initialize_state_move(actor: usize) {
-    let player = crate::game::layouts::DActor::at(actor as usize).facing() as usize;
-    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(platform::read_f32(crate::platform::rel(0x807C_9CE0) + player * 4));
-    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_9CE8))));
-    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_9C8C))));
-    crate::game::layouts::DBaseActor::at(actor as usize).speed_target().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_9C8C))));
-    crate::game::layouts::DBaseActor::at(actor as usize).speed_target().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_9CB4))));
-    crate::game::layouts::DBaseActor::at(actor as usize).speed_target().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_9C8C))));
-    crate::game::layouts::DBaseActor::at(actor as usize).set_gravity(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_9CEC))));
+    let hammer = DaHammer::at(actor);
+    let act = DActor::at(actor);
+    let body = DBaseActor::at(actor);
+    let player = act.facing() as usize;
+    body.speed().set_x(platform::read_f32(rel(0x807C_9CE0) + player * 4));
+    body.speed().set_y(f32::from_bits(platform::read_u32(rel(0x807C_9CE8))));
+    body.speed().set_z(f32::from_bits(platform::read_u32(rel(0x807C_9C8C))));
+    body.speed_target().set_x(f32::from_bits(platform::read_u32(rel(0x807C_9C8C))));
+    body.speed_target().set_y(f32::from_bits(platform::read_u32(rel(0x807C_9CB4))));
+    body.speed_target().set_z(f32::from_bits(platform::read_u32(rel(0x807C_9C8C))));
+    body.set_gravity(f32::from_bits(platform::read_u32(rel(0x807C_9CEC))));
 
-    abi_call1!(0x8008_C330, actor + 0x148);
+    abi_call1!(0x8008_C330, act.cc().addr as usize);
 
-    let target = abi_call1!(0x8016_2D00, platform::read_u32(actor + 0x450)) as usize;
+    let target = abi_call1!(0x8016_2D00, hammer.unk_450()) as usize;
     if target != 0 {
-        crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(crate::game::layouts::DBaseActor::at(actor as usize).speed().x()
-                + platform::read_f32(crate::platform::rel(0x807C_9CF0)) * platform::read_f32(target + 0xC4));
+        body.speed().set_x(body.speed().x()
+                + platform::read_f32(rel(0x807C_9CF0)) * DBaseActor::at(target).pos_change().x());
     }
 
-    platform::write_u16(actor + 0x428, 0);
+    hammer.set_unk_428(0);
 }
 
-/// Spins the owner and spawns the slide effect each frame.
+/// Adds a fixed step to the yaw and advances the pitch each frame, runs two per-frame updates on
+/// the actor, then spawns a slide effect at the actor's position through the effect system.
 ///
 /// # Original
 /// - Ghidra: `FUN_8068fc40` at `0x8068FC40` (140 bytes)
@@ -142,14 +160,16 @@ pub unsafe fn da_hammer_initialize_state_move(actor: usize) {
 /// medium - the angles, the effect id and the point builder are literal; the
 /// export prints `0x8006CDE0` without arguments, inferred to receive the actor.
 pub unsafe fn da_hammer_execute_state_move(actor: usize) {
-    crate::game::layouts::DBaseActor::at(actor as usize).angle().set_x(((crate::game::layouts::DBaseActor::at(actor as usize).angle().x() as u16).wrapping_add(0xA00)) as i16);
-    platform::write_u16(actor + 0x428, platform::read_u16(actor + 0x428).wrapping_add(0x800));
+    let hammer = DaHammer::at(actor);
+    let body = DBaseActor::at(actor);
+    body.angle().set_x(((body.angle().x() as u16).wrapping_add(0xA00)) as i16);
+    hammer.set_unk_428(((hammer.unk_428() as u16).wrapping_add(0x800)) as i16);
 
     abi_call1!(0x8006_CDE0, actor);
     abi_call1!(0x8006_CD40, actor);
 
-    let mut point = crate::platform::GuestLocal::new( [0u8; 12]);
-    abi_call2!(0x8006_A4B0, point.as_mut_ptr() as u32, actor + 0xAC);
+    let mut point = GuestLocal::new([0u8; 12]);
+    abi_call2!(0x8006_A4B0, point.as_mut_ptr() as u32, body.pos().addr as usize);
     abi_call5!(
         0x8019_8660,
         platform::read_u32(0x8042_9D5C),
@@ -165,7 +185,8 @@ pub unsafe fn da_hammer_execute_state_move(actor: usize) {
 // `Mask_flashlight_obake` spawn tail (0x80690030..0x806909E0)
 // ---------------------------------------------------------------------------
 
-/// Destroys an object and optionally frees its storage.
+/// Destroys the given object when it is non-null, and also releases its storage when the free
+/// argument is positive. Returns the object.
 ///
 /// # Original
 /// - Ghidra: `FUN_80690030` at `0x80690030` (88 bytes)
@@ -197,7 +218,7 @@ pub unsafe fn fn_80690030(owner: usize, free: i32) -> usize {
     owner
 }
 
-/// Runs the generic fall transition when the ceiling test still holds.
+/// Runs the shared teardown routine on the actor only when the ground ceiling test holds.
 ///
 /// # Original
 /// - Ghidra: `FUN_8068fda0` at `0x8068FDA0` (60 bytes)
@@ -249,8 +270,7 @@ pub unsafe fn fn_8068fda0(actor: usize) {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x18`.
+/// Calls the interface's first method with the object as receiver and returns its result.
 ///
 /// # Original
 /// - Ghidra: `FUN_80690150` at `0x80690150` (48 bytes)
@@ -302,8 +322,7 @@ pub unsafe fn fn_80690150(interface: usize, object: u32) -> u32 {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x24`.
+/// Calls the interface's second method with the object as receiver and returns its result.
 ///
 /// # Original
 /// - Ghidra: `FUN_80690180` at `0x80690180` (48 bytes)
@@ -331,7 +350,9 @@ pub unsafe fn fn_80690180(interface: usize, object: u32) -> u32 {
 }
 
 
-/// Builds the `+0x404` model matrix with two extra axis rotations.
+/// Builds the actor's model transform from its position and its three angles, adds two extra
+/// rotations of plus and minus six about the second axis, applies the pitch, and binds the model
+/// context to the result and to the scale.
 ///
 /// # Original
 /// - Ghidra: `FUN_8068f810` at `0x8068F810` (328 bytes)
@@ -360,15 +381,17 @@ pub unsafe fn fn_80690180(interface: usize, object: u32) -> u32 {
 /// `0.0`, `0x807C9CB0` = `6.0`, `0x807C9CB4` = `-6.0`) and the setter order are
 /// literal.
 pub unsafe fn fn_8068f810(actor: usize) {
-    let mut position = crate::platform::GuestLocal::new( [
-        platform::read_f32(actor + 0xAC),
-        platform::read_f32(actor + 0xB0),
-        platform::read_f32(actor + 0xB4),
+    let hammer = DaHammer::at(actor);
+    let body = DBaseActor::at(actor);
+    let mut position = GuestLocal::new([
+        body.pos().x(),
+        body.pos().y(),
+        body.pos().z(),
     ]);
-    let mut angles = crate::platform::GuestLocal::new( [
-        platform::read_u16(actor + 0x100),
-        platform::read_u16(actor + 0x102),
-        platform::read_u16(actor + 0x104),
+    let mut angles = GuestLocal::new([
+        (body.angle().x() as u16),
+        (body.angle().y() as u16),
+        (body.angle().z() as u16),
     ]);
 
     abi_call3!(
@@ -378,51 +401,52 @@ pub unsafe fn fn_8068f810(actor: usize) {
         1
     );
     call_f32x3_u32(
-        0x801C_0BD0,
+        PSMTX_TRANS,
         position[0],
         position[1],
         position[2],
-        (actor + 0x7C) as u32,
+        body.matrix_addr(),
     );
 
-    let mut angle_b = crate::platform::GuestLocal::new( [angles[1]]);
-    abi_call2!(0x8016_EDD0, actor + 0x7C, angle_b.as_mut_ptr() as u32);
+    let mut angle_b = GuestLocal::new([angles[1]]);
+    abi_call2!(0x8016_EDD0, body.matrix_addr() as usize, angle_b.as_mut_ptr() as u32);
 
-    let mut positive = crate::platform::GuestLocal::new( [0u8; 0x38]);
+    let mut positive = GuestLocal::new([0u8; 0x38]);
     call_f32x3_u32(
-        0x801C_0BD0,
-        platform::read_f32(crate::platform::rel(0x807C_9C8C)),
-        platform::read_f32(crate::platform::rel(0x807C_9CB0)),
-        platform::read_f32(crate::platform::rel(0x807C_9C8C)),
+        PSMTX_TRANS,
+        platform::read_f32(rel(0x807C_9C8C)),
+        platform::read_f32(rel(0x807C_9CB0)),
+        platform::read_f32(rel(0x807C_9C8C)),
         positive.as_mut_ptr() as u32,
     );
-    abi_call3!(0x801C_0540, actor + 0x7C, positive.as_mut_ptr() as u32, actor + 0x7C);
+    abi_call3!(0x801C_0540, body.matrix_addr() as usize, positive.as_mut_ptr() as u32, body.matrix_addr() as usize);
 
-    let mut angle_a = crate::platform::GuestLocal::new( [angles[0]]);
-    abi_call2!(0x8016_ECB0, actor + 0x7C, angle_a.as_mut_ptr() as u32);
+    let mut angle_a = GuestLocal::new([angles[0]]);
+    abi_call2!(0x8016_ECB0, body.matrix_addr() as usize, angle_a.as_mut_ptr() as u32);
 
-    let mut pitch = crate::platform::GuestLocal::new( [platform::read_u16(actor + 0x428)]);
-    abi_call2!(0x8016_EDD0, actor + 0x7C, pitch.as_mut_ptr() as u32);
+    let mut pitch = GuestLocal::new([(hammer.unk_428() as u16)]);
+    abi_call2!(0x8016_EDD0, body.matrix_addr() as usize, pitch.as_mut_ptr() as u32);
 
-    let mut negative = crate::platform::GuestLocal::new( [0u8; 0x30]);
+    let mut negative = GuestLocal::new([0u8; 0x30]);
     call_f32x3_u32(
-        0x801C_0BD0,
-        platform::read_f32(crate::platform::rel(0x807C_9C8C)),
-        platform::read_f32(crate::platform::rel(0x807C_9CB4)),
-        platform::read_f32(crate::platform::rel(0x807C_9C8C)),
+        PSMTX_TRANS,
+        platform::read_f32(rel(0x807C_9C8C)),
+        platform::read_f32(rel(0x807C_9CB4)),
+        platform::read_f32(rel(0x807C_9C8C)),
         negative.as_mut_ptr() as u32,
     );
-    abi_call3!(0x801C_0540, actor + 0x7C, negative.as_mut_ptr() as u32, actor + 0x7C);
+    abi_call3!(0x801C_0540, body.matrix_addr() as usize, negative.as_mut_ptr() as u32, body.matrix_addr() as usize);
 
-    let mut angle_c = crate::platform::GuestLocal::new( [angles[2]]);
-    abi_call2!(0x8016_EEF0, actor + 0x7C, angle_c.as_mut_ptr() as u32);
+    let mut angle_c = GuestLocal::new([angles[2]]);
+    abi_call2!(0x8016_EEF0, body.matrix_addr() as usize, angle_c.as_mut_ptr() as u32);
 
-    abi_call2!(0x8016_A170, actor + 0x404, actor + 0x7C);
-    abi_call2!(0x8016_A150, actor + 0x404, actor + 0xDC);
-    abi_call2!(0x8016_A1A0, actor + 0x404, 0);
+    abi_call2!(0x8016_A170, hammer.unk_404_addr() as usize, body.matrix_addr() as usize);
+    abi_call2!(0x8016_A150, hammer.unk_404_addr() as usize, body.scale().addr as usize);
+    abi_call2!(0x8016_A1A0, hammer.unk_404_addr() as usize, 0);
 }
 
-/// Tests whether the actor is still below the ground ceiling margin.
+/// Returns whether the actor's vertical position is below the scene ground ceiling margin, computed
+/// from the scene ground table.
 ///
 /// # Original
 /// - Ghidra: `FUN_8068f960` at `0x8068F960` (52 bytes)
@@ -445,8 +469,9 @@ pub unsafe fn fn_8068f810(actor: usize) {
 /// high - the single comparison and its three terms are literal
 /// (`0x807C9CA0` = `32.0`).
 pub unsafe fn fn_8068f960(actor: usize) -> bool {
+    let body = DBaseActor::at(actor);
     let ground = platform::read_u32(0x8042_9E00) as usize;
-    platform::read_f32(actor + 0xB0)
+    body.pos().y()
         < (platform::read_f32(ground + 0x3C) - platform::read_f32(ground + 0x44))
-            - platform::read_f32(crate::platform::rel(0x807C_9CA0))
+            - platform::read_f32(rel(0x807C_9CA0))
 }

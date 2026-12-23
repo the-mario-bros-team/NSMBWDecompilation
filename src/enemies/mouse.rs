@@ -1,14 +1,47 @@
-//! `daEnMouse_c`: 35 functions.
-//!
-//! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! Module for daEnMouse_c, the mouse enemy: a dEn_c-derived actor of 0x5D8 bytes that loads g3d/mouse.brres and its mouse node.
+//! It holds a model at 0x548, a clip animator at 0x588 and a heap at 0x528, and is built by da_en_mouse_c_class_init.
+//! States are StateID_Walk, StateID_Turn, StateID_PanicRun, StateID_PanicTurn and StateID_Slave, switched through the state vtable.
+//! Walk, Turn and PanicTurn are chosen from the facing side and the sensor word at 0x274 and the chain record.
+//! Slave follows a partner mouse found through the two chain slots and copies its facing.
+//! Start reading at da_en_mouse_c_class_init, then fn_80acace0 (model load), then the da_en_mouse_execute_state_* functions.
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DBaseActor};
 use crate::game::enemies::*;
+use crate::game::layouts::{DEn, DaEnMouse, MouseContact};
+
+/// `dActor_c::HasamareBgCheck( void )`.
+const D_ACTOR_HASAMARE_BG_CHECK: usize = 0x8006_5110;
+/// `dEn_c::Normal_VsPlHitCheck( dCc_c*, dCc_c* )`.
+const D_EN_NORMAL_VS_PL_HIT_CHECK: usize = 0x8009_5C20;
+use super::common_ag::*;
+use crate::platform::rel;
+
+// Module data the code reads, and the addresses of its strings and state IDs.
+const F_0: usize = EN114_DAT_80B30648;
+const F_1: usize = EN114_DAT_80B30644;
+const F_0_5: usize = EN114_DAT_80B30720;
+const F_2: usize = EN114_DAT_80B30698;
+const F_0_2: usize = EN114_DAT_80B306B0;
+const F_264: usize = W130_DAT_80B30728;
+const STATE_PANIC_TURN: u32 = W130_TOKEN_80B76178;
+const STATE_PANIC_RUN: u32 = W130_TOKEN_80B76138;
+const STATE_TURN: u32 = W130_TOKEN_80B760B8;
+const STATE_WALK: u32 = W131_TOKEN_80B76078;
+const STR_MOUSE: usize = EN114_STR_80B5A318;
+const STR_G3D_MOUSE_BRRES: usize = EN114_STR_80B5A308;
+const STATE_WALK_2: usize = EN114_STR_80B76078;
+const STATE_TURN_2: usize = EN114_STR_80B760B8;
+const STATE_PANIC_RUN_2: usize = EN114_STR_80B76138;
+const STATE_PANIC_TURN_2: usize = EN114_STR_80B76178;
+const F_5500: usize = EN114_DAT_80B306E8;
+const STATE_SLAVE: usize = EN114_STR_80B760F8;
+const F_1_2: usize = EN114_DAT_80B306A0;
+const STATE_SLAVE_2: u32 = W141_MSG_80B760F8;
 
 
-/// Enters the first clip with the per-side speed seed.
+/// Starts the walk clip at the normal rate and sets the horizontal speed from the facing side.
 ///
 /// # Original
 /// - Ghidra: `FUN_80acc4b0` at `0x80ACC4B0` (96 bytes)
@@ -28,18 +61,18 @@ use crate::game::enemies::*;
 /// high - the clip index, both blend constants and the per-side table are
 /// literal.
 pub unsafe fn da_en_mouse_initialize_state_walk(this: usize) {
-    platform::in_frame(crate::platform::rel(0x80AC_ADD0u32), || fn_80acadd0(
-        read_f32(crate::platform::rel(EN114_DAT_80B30648)) as f64,
-        read_f32(crate::platform::rel(EN114_DAT_80B30644)) as f64,
+    platform::in_frame(rel(0x80AC_ADD0u32), || fn_80acadd0(
+        ro_f32(F_0) as f64,
+        ro_f32(F_1) as f64,
         this,
         0,
         0,
     ));
     let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
-    crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(EN114_DAT_80B30720) + side * 4)));
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(f32::from_bits(platform::read_u32(rel(F_0_5) + side * 4)));
 }
 
-/// Enters the second clip and seeds `+0xE8` with the per-side walk speed.
+/// Starts the run clip and sets the horizontal speed to plus or minus a fixed run speed by facing.
 ///
 /// # Original
 /// - Ghidra: `FUN_80accb80` at `0x80ACCB80` (112 bytes)
@@ -59,14 +92,14 @@ pub unsafe fn da_en_mouse_initialize_state_walk(this: usize) {
 /// # Confidence
 /// high - the clip index and the sign flip are literal.
 pub unsafe fn da_en_mouse_initialize_state_panic_run(this: usize) {
-    platform::in_frame(crate::platform::rel(0x80AC_ADD0u32), || fn_80acadd0(
-        read_f32(crate::platform::rel(EN114_DAT_80B30648)) as f64,
-        read_f32(crate::platform::rel(EN114_DAT_80B30644)) as f64,
+    platform::in_frame(rel(0x80AC_ADD0u32), || fn_80acadd0(
+        ro_f32(F_0) as f64,
+        ro_f32(F_1) as f64,
         this,
         1,
         0,
     ));
-    let speed = read_f32(crate::platform::rel(EN114_DAT_80B30698));
+    let speed = ro_f32(F_2);
     if crate::game::layouts::DActor::at(this as usize).facing() == 0 {
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(speed);
     } else {
@@ -74,7 +107,7 @@ pub unsafe fn da_en_mouse_initialize_state_panic_run(this: usize) {
     }
 }
 
-/// Enters the second clip, re-seeds the speed and flips the side byte.
+/// Starts the run clip, stops horizontal speed and flips the facing.
 ///
 /// # Original
 /// - Ghidra: `FUN_80accdb0` at `0x80ACCDB0` (96 bytes)
@@ -93,18 +126,20 @@ pub unsafe fn da_en_mouse_initialize_state_panic_run(this: usize) {
 /// # Confidence
 /// high - every store is literal.
 pub unsafe fn da_en_mouse_initialize_state_panic_turn(this: usize) {
-    platform::in_frame(crate::platform::rel(0x80AC_ADD0u32), || fn_80acadd0(
-        read_f32(crate::platform::rel(EN114_DAT_80B30648)) as f64,
-        read_f32(crate::platform::rel(EN114_DAT_80B30644)) as f64,
+    platform::in_frame(rel(0x80AC_ADD0u32), || fn_80acadd0(
+        ro_f32(F_0) as f64,
+        ro_f32(F_1) as f64,
         this,
         1,
         0,
     ));
-    crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(EN114_DAT_80B306B0))));
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(ro_f32(F_0_2));
     crate::game::layouts::DActor::at(this as usize).set_facing(crate::game::layouts::DActor::at(this as usize).facing() ^ 1);
 }
 
-/// Huhu per-frame step with the direction sound.
+/// Per-frame walk step: plays the direction sound, advances the animation holder, turns toward the
+/// swing target, clamps and restores the x position around the base steps, and switches to panic or
+/// turn states based on the chain and sensor checks.
 ///
 /// # Original
 /// - Ghidra: `FUN_80acc520` at `0x80ACC520` (492 bytes)
@@ -130,9 +165,11 @@ pub unsafe fn da_en_mouse_initialize_state_panic_turn(this: usize) {
 /// high - the clamp/restore pair, the counter arm and all three token branches
 /// are literal.
 pub unsafe fn da_en_mouse_execute_state_walk(this: usize) {
+    let pos = DBaseActor::at(this).pos();
+    let mouse = DaEnMouse::at(this);
     let id = platform::read_u32(this);
-    let mut record = crate::platform::GuestLocal::new( [0u32; 2]);
-    call2(W130_FN_8006A4B0, record.as_mut_ptr() as u32, (this + 0xAC) as u32);
+    let mut record = GuestLocal::new([0u32; 2]);
+    call2(D_AUDIO_CVT_SND_OBJCT_POS, record.as_mut_ptr() as u32, (this + 0xAC) as u32);
     call6(
         W130_FN_80198870,
         platform::read_u32(W130_PTR_80429D5C),
@@ -143,61 +180,63 @@ pub unsafe fn da_en_mouse_execute_state_walk(this: usize) {
         0,
     );
 
-    let vtable = crate::game::layouts::DaEnMouse::at(this as usize).unk_548() as usize;
+    let vtable = mouse.mdl() as usize;
     let _ = call1(platform::read_u32(vtable + 0x1C) as usize, (this + 0x548) as u32);
-    call1(W130_FN_8006CDE0, this as u32);
-    call1(W130_FN_800955F0, this as u32);
+    call1(D_BASE_ACTOR_CALC_SPEED_Y, this as u32);
+    call1(D_EN_POS_MOVE, this as u32);
 
     // 0x80ACC5B4: the swing entry selected by the direction byte.
-    let x = crate::game::layouts::DBaseActor::at(this as usize).pos().x();
+    let x = pos.x();
     let index = crate::game::layouts::DActor::at(this as usize).facing() as usize;
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((platform::read_u16(this + 0x5D0 + 2 * index)) as i16);
     let mut clamped = false;
-    if x <= read_f32(crate::platform::rel(W130_DAT_80B30728)) {
-        crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(read_f32(crate::platform::rel(W130_DAT_80B30728)));
+    if x <= ro_f32(F_264) {
+        pos.set_x(ro_f32(F_264));
         clamped = true;
     }
 
-    call1(W130_FN_80096F60, this as u32);
-    let flag = call1(W130_FN_80070CB0, (this + 0x1EC) as u32);
-    call2(crate::platform::rel(W130_FN_80ACAE70), this as u32, flag);
+    call1(D_EN_EN_BG_CHECK_FOOT, this as u32);
+    let flag = call1(D_BC_IS_FOOT, (this + 0x1EC) as u32);
+    call2(rel(W130_FN_80ACAE70), this as u32, flag);
     if flag != 0 {
-        let counter = crate::game::layouts::DaEnMouse::at(this as usize).unk_5d4();
-        crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(crate::platform::rel(W130_DAT_80B306B0)));
+        let counter = mouse.anim_counter();
+        crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(ro_f32(F_0_2));
         if counter != 0xFFFF {
-            crate::game::layouts::DaEnMouse::at(this as usize).set_unk_5d4(counter + 1);
+            mouse.set_anim_counter(counter + 1);
         }
     }
     call2(
-        W130_FN_8006EF40,
+        D_BC_CHECK_HEAD,
         (this + 0x1EC) as u32,
         crate::game::layouts::DActor::at(this as usize).bc().unk_88(),
     );
-    call1(W130_FN_80097050, this as u32);
+    call1(D_EN_EN_BG_CHECK_WALL, this as u32);
     if clamped {
-        crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(x);
+        pos.set_x(x);
     }
 
-    call1(crate::platform::rel(W130_FN_80ACB200), this as u32);
-    call1(crate::platform::rel(W130_FN_80ACB330), this as u32);
-    let mut side = crate::platform::GuestLocal::new( [0u32; 1]);
-    if call2(crate::platform::rel(W130_FN_80ACB280), this as u32, side.as_mut_ptr() as u32) != 0 {
+    call1(rel(W130_FN_80ACB200), this as u32);
+    call1(rel(W130_FN_80ACB330), this as u32);
+    let mut side = GuestLocal::new([0u32; 1]);
+    if call2(rel(W130_FN_80ACB280), this as u32, side.as_mut_ptr() as u32) != 0 {
         if crate::game::layouts::DActor::at(this as usize).facing() as u32 == side[0] {
-            w130_state_call(this, crate::platform::rel(W130_TOKEN_80B76178));
+            w130_state_call(this, rel(STATE_PANIC_TURN));
         } else {
-            w130_state_call(this, crate::platform::rel(W130_TOKEN_80B76138));
+            w130_state_call(this, rel(STATE_PANIC_RUN));
         }
     } else if call2(
-        crate::platform::rel(W130_FN_80ACB430),
+        rel(W130_FN_80ACB430),
         this as u32,
         crate::game::layouts::DActor::at(this as usize).facing() as u32,
     ) != 0
     {
-        w130_state_call(this, crate::platform::rel(W130_TOKEN_80B760B8));
+        w130_state_call(this, rel(STATE_TURN));
     }
 }
 
-/// Per-frame step with a same-frame temporary `+0xAC` floor and a side flip.
+/// Per-frame turn step: runs the base steps with the x position clamped, flips the facing when the
+/// chain reports a side change, and otherwise turns toward the swing target and returns to walk
+/// when the turn completes.
 ///
 /// # Original
 /// - Ghidra: `FUN_80acc740` at `0x80ACC740` (388 bytes)
@@ -220,40 +259,41 @@ pub unsafe fn da_en_mouse_execute_state_walk(this: usize) {
 /// medium - every call and store is literal; the role of `+0x5D0` and the
 /// `+0x1EC` body object is inferred from the call shapes.
 pub unsafe fn da_en_mouse_execute_state_turn(this: usize) {
+    let pos = DBaseActor::at(this).pos();
     w131_vt(this + 0x548, 0x1C);
-    call1(W131_FN_8006CDE0, this as u32);
-    call1(W131_FN_800955F0, this as u32);
+    call1(D_BASE_ACTOR_CALC_SPEED_Y, this as u32);
+    call1(D_EN_POS_MOVE, this as u32);
 
     // 0x80ACC78C: lift the actor for the nested calls, then restore it.
-    let saved = crate::game::layouts::DBaseActor::at(this as usize).pos().x();
+    let saved = pos.x();
     let mut clamped = false;
-    if saved <= read_f32(crate::platform::rel(W131_DAT_80B30728)) {
-        crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(read_f32(crate::platform::rel(W131_DAT_80B30728)));
+    if saved <= ro_f32(F_264) {
+        pos.set_x(ro_f32(F_264));
         clamped = true;
     }
 
-    call1(W131_FN_80096F60, this as u32);
-    let body = call1(W131_FN_80070CB0, (this + 0x1EC) as u32) as usize;
-    call2(crate::platform::rel(W131_FN_80ACAE70), this as u32, body as u32);
+    call1(D_EN_EN_BG_CHECK_FOOT, this as u32);
+    let body = call1(D_BC_IS_FOOT, (this + 0x1EC) as u32) as usize;
+    call2(rel(W131_FN_80ACAE70), this as u32, body as u32);
     if body != 0 {
-        crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(crate::platform::rel(W131_DAT_80B306B0)));
+        crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(ro_f32(F_0_2));
     }
     call2(
-        W131_FN_8006EF40,
+        D_BC_CHECK_HEAD,
         (this + 0x1EC) as u32,
         crate::game::layouts::DActor::at(this as usize).bc().unk_88(),
     );
-    call1(W131_FN_80097050, this as u32);
+    call1(D_EN_EN_BG_CHECK_WALL, this as u32);
     if clamped {
-        crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(saved);
+        pos.set_x(saved);
     }
 
-    call1(crate::platform::rel(W131_FN_80ACB200), this as u32);
-    call1(crate::platform::rel(W131_FN_80ACB330), this as u32);
+    call1(rel(W131_FN_80ACB200), this as u32);
+    call1(rel(W131_FN_80ACB330), this as u32);
 
-    let mut side_out = crate::platform::GuestLocal::new( [0u32; 1]);
+    let mut side_out = GuestLocal::new([0u32; 1]);
     if call2(
-        crate::platform::rel(W131_FN_80ACB280),
+        rel(W131_FN_80ACB280),
         this as u32,
         side_out.as_mut_ptr() as u32,
     ) != 0
@@ -263,34 +303,28 @@ pub unsafe fn da_en_mouse_execute_state_turn(this: usize) {
         if side as u32 != side_out[0] {
             crate::game::layouts::DActor::at(this as usize).set_facing(side ^ 1);
         }
-        w130_state_call(this, crate::platform::rel(W131_TOKEN_80B76178));
+        w130_state_call(this, rel(STATE_PANIC_TURN));
     } else {
         // 0x80ACC860: `lha` from the two-entry table indexed by the side byte.
         let index = crate::game::layouts::DActor::at(this as usize).facing() as usize;
         let target = read_i16(this + 0x5D0 + index * 2);
         if call3(
-            W131_FN_8015F4F0,
+            S_LIB_CHASE_ANGLE,
             (this + 0x102) as u32,
             target as i32 as u32,
             0x400,
         ) != 0
         {
-            w130_state_call(this, crate::platform::rel(W131_TOKEN_80B76078));
+            w130_state_call(this, rel(STATE_WALK));
         }
     }
 }
 
 // --- 127b.10 `0x80ACCE20` learner walk step ---------------------------------
 
-/// Runs the learner's walk step with a left-edge x clamp and two state probes.
-///
-/// The `+0x548` holder's `+0x1C` slot advances first, then the generic base
-/// steps run. If x is at or below `264.0` it is clamped for the duration of the
-/// body and restored at the end. The ground count from `0x80070CB0` feeds
-/// `0x80ACAE70` and, when non-zero, zeroes the vertical speed. `0x80ACB280`
-/// fills a three-word record; a facing match switches to the `0x80B76178`
-/// token. A `0x8015F4F0` step over `s16[+0x5D0 + facing*2]` with a `0x400`
-/// limit switches to `0x80B76138`.
+/// Per-frame panic turn step: runs the base steps with the x position clamped, switches to panic
+/// turn when the chain record matches the facing, and switches to panic run when the angle step
+/// reports done.
 ///
 /// # Original
 /// - Ghidra: `FUN_80acce20` at `0x80ACCE20` (368 bytes)
@@ -311,61 +345,55 @@ pub unsafe fn da_en_mouse_execute_state_turn(this: usize) {
 /// high - the `fcmpo` clamp pair, the ground branch and both token switches are
 /// literal; the callee roles come from the ledger.
 pub unsafe fn da_en_mouse_execute_state_panic_turn(this: usize) {
+    let pos = DBaseActor::at(this).pos();
     let holder = this + 0x548;
-    let vtable = platform::read_u32(holder) as usize;
-    call1(platform::read_u32(vtable + 0x1C) as usize, holder as u32);
+    call1(vmethod(holder, 0, 0x1C), holder as u32);
 
-    call1(0x8006_CDE0, this as u32);
-    call1(0x8009_55F0, this as u32);
+    call1(D_BASE_ACTOR_CALC_SPEED_Y, this as u32);
+    call1(D_EN_POS_MOVE, this as u32);
 
-    let x = crate::game::layouts::DBaseActor::at(this as usize).pos().x();
-    let clamped = x <= read_f32(crate::platform::rel(W145_F32_80B30728));
+    let x = pos.x();
+    let clamped = x <= ro_f32(F_264);
     if clamped {
-        crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(read_f32(crate::platform::rel(W145_F32_80B30728)));
+        pos.set_x(ro_f32(F_264));
     }
 
-    call1(0x8009_6F60, this as u32);
-    let ground = call1(0x8007_0CB0, (this + 0x1EC) as u32);
-    call2(crate::platform::rel(0x80AC_AE70), this as u32, ground);
+    call1(D_EN_EN_BG_CHECK_FOOT, this as u32);
+    let ground = call1(D_BC_IS_FOOT, (this + 0x1EC) as u32);
+    call2(rel(0x80AC_AE70), this as u32, ground);
     if ground != 0 {
-        crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(crate::platform::rel(W145_F32_80B306B0)));
+        crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(ro_f32(F_0_2));
     }
     call2(
-        0x8006_EF40,
+        D_BC_CHECK_HEAD,
         (this + 0x1EC) as u32,
         crate::game::layouts::DActor::at(this as usize).bc().unk_88(),
     );
-    call1(0x8009_7050, this as u32);
+    call1(D_EN_EN_BG_CHECK_WALL, this as u32);
     if clamped {
-        crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(x);
+        pos.set_x(x);
     }
 
-    call1(crate::platform::rel(0x80AC_B330), this as u32);
-    let mut record = crate::platform::GuestLocal::new( [0u32; 3]);
-    if call2(crate::platform::rel(0x80AC_B280), this as u32, record.as_mut_ptr() as u32) != 0
+    call1(rel(0x80AC_B330), this as u32);
+    let mut record = GuestLocal::new([0u32; 3]);
+    if call2(rel(0x80AC_B280), this as u32, record.as_mut_ptr() as u32) != 0
         && crate::game::layouts::DActor::at(this as usize).facing() as u32 == record[0]
     {
-        let _ = w144_actor_vcall1(this as u32, 0xD4, crate::platform::rel(W145_TOKEN_80B76178));
+        let _ = w144_actor_vcall1(this as u32, 0xD4, rel(STATE_PANIC_TURN));
     }
 
     let facing = crate::game::layouts::DActor::at(this as usize).facing() as usize;
     let limit = read_i16(this + (facing << 1) + 0x5D0) as u32;
-    if call3(0x8015_F4F0, (this + 0x102) as u32, limit, 0x400) != 0 {
-        let _ = w144_actor_vcall1(this as u32, 0xD4, crate::platform::rel(W145_TOKEN_80B76138));
+    if call3(S_LIB_CHASE_ANGLE, (this + 0x102) as u32, limit, 0x400) != 0 {
+        let _ = w144_actor_vcall1(this as u32, 0xD4, rel(STATE_PANIC_RUN));
     }
 }
 
 // --- 127b.13 `0x80ACCC00` learner breathe step ------------------------------
 
-/// Runs the learner's breathe step with a narrated SE and the walk probes.
-///
-/// `0x80198870` gets the sound manager, `0x1E8`, the class vtable word and the
-/// actor position, then the `+0x548` holder advances. The turn angle `+0x102`
-/// is re-seeded from `s16[+0x5D0 + facing*2]` before the x floor of `264.0` is
-/// applied for the duration of the body. After the three base steps the walk
-/// latch is tested twice: when `0x80ACB280` returns zero the per-facing
-/// predicate `0x80ACB430` decides, otherwise the facing must equal the record
-/// word; either match switches to the `0x80B76178` token.
+/// Per-frame panic run step: plays the running sound, advances the animation holder, turns toward
+/// the swing target, runs the base steps with the x position clamped, and switches to panic turn
+/// when the chain or sensor test says so.
 ///
 /// # Original
 /// - Ghidra: `FUN_80accc00` at `0x80ACCC00` (428 bytes)
@@ -387,15 +415,16 @@ pub unsafe fn da_en_mouse_execute_state_panic_turn(this: usize) {
 /// high - the SE argument order, the clamp pair, the ground block and both
 /// latch arms are literal in the stream.
 pub unsafe fn da_en_mouse_execute_state_panic_run(this: usize) {
-    let mut position = crate::platform::GuestLocal::new( [0u8; 16]);
+    let pos = DBaseActor::at(this).pos();
+    let mut position = GuestLocal::new([0u8; 16]);
     call2(
-        FN_8006A4B0,
+        D_AUDIO_CVT_SND_OBJCT_POS,
         position.as_mut_ptr() as u32,
         (this + 0xAC) as u32,
     );
     call6(
         W145_FN_80198870,
-        platform::read_u32(DAT_80429D5C),
+        platform::read_u32(ENEMY_SOUND),
         0x1E8,
         platform::read_u32(this),
         position.as_mut_ptr() as u32,
@@ -404,61 +433,53 @@ pub unsafe fn da_en_mouse_execute_state_panic_run(this: usize) {
     );
 
     let holder = this + 0x548;
-    let vtable = platform::read_u32(holder) as usize;
-    call1(platform::read_u32(vtable + 0x1C) as usize, holder as u32);
+    call1(vmethod(holder, 0, 0x1C), holder as u32);
 
-    call1(FN_8006CDE0, this as u32);
-    call1(FN_800955F0, this as u32);
+    call1(D_BASE_ACTOR_CALC_SPEED_Y, this as u32);
+    call1(D_EN_POS_MOVE, this as u32);
 
     let facing = crate::game::layouts::DActor::at(this as usize).facing() as usize;
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((read_i16(this + (facing << 1) + 0x5D0) as u16) as i16);
 
-    let x = crate::game::layouts::DBaseActor::at(this as usize).pos().x();
-    let clamped = x <= read_f32(crate::platform::rel(W145_F32_80B30728));
+    let x = pos.x();
+    let clamped = x <= ro_f32(F_264);
     if clamped {
-        crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(read_f32(crate::platform::rel(W145_F32_80B30728)));
+        pos.set_x(ro_f32(F_264));
     }
 
-    call1(0x8009_6F60, this as u32);
-    let ground = call1(0x8007_0CB0, (this + 0x1EC) as u32);
-    call2(crate::platform::rel(0x80AC_AE70), this as u32, ground);
+    call1(D_EN_EN_BG_CHECK_FOOT, this as u32);
+    let ground = call1(D_BC_IS_FOOT, (this + 0x1EC) as u32);
+    call2(rel(0x80AC_AE70), this as u32, ground);
     if ground != 0 {
-        crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(crate::platform::rel(W145_F32_80B306B0)));
+        crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(ro_f32(F_0_2));
     }
     call2(
-        0x8006_EF40,
+        D_BC_CHECK_HEAD,
         (this + 0x1EC) as u32,
         crate::game::layouts::DActor::at(this as usize).bc().unk_88(),
     );
-    call1(0x8009_7050, this as u32);
+    call1(D_EN_EN_BG_CHECK_WALL, this as u32);
     if clamped {
-        crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(x);
+        pos.set_x(x);
     }
 
-    call1(crate::platform::rel(0x80AC_B330), this as u32);
-    let mut record = crate::platform::GuestLocal::new( [0u32; 2]);
-    if call2(crate::platform::rel(0x80AC_B280), this as u32, record.as_mut_ptr() as u32) == 0 {
-        if call2(crate::platform::rel(W145_FN_80ACB430), this as u32, facing as u32) != 0 {
-            let _ = w144_actor_vcall1(this as u32, 0xD4, crate::platform::rel(W145_TOKEN_80B76178));
+    call1(rel(0x80AC_B330), this as u32);
+    let mut record = GuestLocal::new([0u32; 2]);
+    if call2(rel(0x80AC_B280), this as u32, record.as_mut_ptr() as u32) == 0 {
+        if call2(rel(W145_FN_80ACB430), this as u32, facing as u32) != 0 {
+            let _ = w144_actor_vcall1(this as u32, 0xD4, rel(STATE_PANIC_TURN));
         }
     } else if facing as u32 == record[0] {
-        let _ = w144_actor_vcall1(this as u32, 0xD4, crate::platform::rel(W145_TOKEN_80B76178));
+        let _ = w144_actor_vcall1(this as u32, 0xD4, rel(STATE_PANIC_TURN));
     }
 }
 
 // --- 127b.15 `0x80AC C8F0` learner co-op follower step ----------------------
 
-/// Follows the partner learner: SE selection, clip switch and the walk probes.
-///
-/// A successful `0x80ACB280` record fetch flips `+0x348` when it differs from
-/// the record word and switches to `0x80B76178`. Otherwise `0x80ACB000` looks
-/// up the partner actor in `+0x5C0`; its `+0x394` record is probed twice to
-/// choose SE `0x1E7` (`0x80B76078`) or `0x1E8` (`0x80B76138`). A `+0x5D7`
-/// mismatch runs the `0x80ACADD0` clip switch with the `0.0`/`1.0` blend pair.
-/// The rest is the shared follower body: copy the partner facing into
-/// `+0x348`, advance the `+0x548` holder, clamp x at `264.0`, run the three
-/// ground steps, set `+0x5D6` from `u32[+0x274] & (0x15 << facing)`, restore x
-/// and step `+0x102` by the per-facing turn limit.
+/// Follower step: when the mouse has a chain record it takes the facing from it and switches to
+/// panic turn; otherwise it follows a partner mouse, plays the matching sound, switches the clip
+/// when the partner's clip differs, copies the partner's facing, runs the base steps, sets the side
+/// flag from the sensor word and turns toward the swing target.
 ///
 /// # Original
 /// - Ghidra: `FUN_80acc8f0` at `0x80ACC8F0` (652 bytes)
@@ -480,31 +501,33 @@ pub unsafe fn da_en_mouse_execute_state_panic_run(this: usize) {
 /// medium - every offset, SE id and table address is literal, but the
 /// `0x80B76078` token and the partner `+0x5D7` clip semantics are external.
 pub unsafe fn da_en_mouse_execute_state_slave(this: usize) {
-    let mut record = crate::platform::GuestLocal::new( [0u32; 2]);
-    if platform::in_frame(crate::platform::rel(0x80AC_B280u32), || fn_80acb280(this, record.as_mut_ptr() as usize)) != 0 {
+    let pos = DBaseActor::at(this).pos();
+    let mouse = DaEnMouse::at(this);
+    let mut record = GuestLocal::new([0u32; 2]);
+    if platform::in_frame(rel(0x80AC_B280u32), || fn_80acb280(this, record.as_mut_ptr() as usize)) != 0 {
         if crate::game::layouts::DActor::at(this as usize).facing() as u32 != record[0] {
             crate::game::layouts::DActor::at(this as usize).set_facing(crate::game::layouts::DActor::at(this as usize).facing() ^ 1);
         }
-        let _ = w144_actor_vcall1(this as u32, 0xD4, crate::platform::rel(W145_TOKEN_80B76178));
+        let _ = w144_actor_vcall1(this as u32, 0xD4, rel(STATE_PANIC_TURN));
         return;
     }
 
-    let other = platform::in_frame(crate::platform::rel(0x80AC_B000u32), || fn_80acb000(crate::game::layouts::DaEnMouse::at(this as usize).unk_5c0() as usize)) as usize;
+    let other = platform::in_frame(rel(0x80AC_B000u32), || fn_80acb000(mouse.chain_head() as usize)) as usize;
     if other == 0 {
         return;
     }
 
     let sub = w141_vcall0((other + 0x394) as u32, 0x28) as usize;
-    if w141_vcall1(sub as u32, 0x14, crate::platform::rel(W145_TOKEN_80B76078)) != 0 {
-        let mut position = crate::platform::GuestLocal::new( [0u8; 16]);
+    if w141_vcall1(sub as u32, 0x14, rel(STATE_WALK)) != 0 {
+        let mut position = GuestLocal::new([0u8; 16]);
         call2(
-            FN_8006A4B0,
+            D_AUDIO_CVT_SND_OBJCT_POS,
             position.as_mut_ptr() as u32,
             (this + 0xAC) as u32,
         );
         call6(
             W145_FN_80198870,
-            platform::read_u32(DAT_80429D5C),
+            platform::read_u32(ENEMY_SOUND),
             0x1E7,
             platform::read_u32(this),
             position.as_mut_ptr() as u32,
@@ -513,16 +536,16 @@ pub unsafe fn da_en_mouse_execute_state_slave(this: usize) {
         );
     } else {
         let sub = w141_vcall0((other + 0x394) as u32, 0x28) as usize;
-        if w141_vcall1(sub as u32, 0x14, crate::platform::rel(W145_TOKEN_80B76138)) != 0 {
-            let mut position = crate::platform::GuestLocal::new( [0u8; 16]);
+        if w141_vcall1(sub as u32, 0x14, rel(STATE_PANIC_RUN)) != 0 {
+            let mut position = GuestLocal::new([0u8; 16]);
             call2(
-                FN_8006A4B0,
+                D_AUDIO_CVT_SND_OBJCT_POS,
                 position.as_mut_ptr() as u32,
                 (this + 0xAC) as u32,
             );
             call6(
                 W145_FN_80198870,
-                platform::read_u32(DAT_80429D5C),
+                platform::read_u32(ENEMY_SOUND),
                 0x1E8,
                 platform::read_u32(this),
                 position.as_mut_ptr() as u32,
@@ -532,11 +555,11 @@ pub unsafe fn da_en_mouse_execute_state_slave(this: usize) {
         }
     }
 
-    if crate::game::layouts::DaEnMouse::at(this as usize).unk_5d7() != platform::read_u8(other + 0x5D7) {
+    if mouse.clip_index() != platform::read_u8(other + 0x5D7) {
         call5_f64x2(
-            crate::platform::rel(0x80AC_ADD0),
-            read_f32(crate::platform::rel(W145_F32_80B30648)) as f64,
-            read_f32(crate::platform::rel(W145_F32_80B30644)) as f64,
+            rel(0x80AC_ADD0),
+            ro_f32(F_0) as f64,
+            ro_f32(F_1) as f64,
             this as u32,
             platform::read_u8(other + 0x5D7) as u32,
             0,
@@ -544,53 +567,49 @@ pub unsafe fn da_en_mouse_execute_state_slave(this: usize) {
     }
 
     let holder = this + 0x548;
-    let vtable = platform::read_u32(holder) as usize;
-    call1(platform::read_u32(vtable + 0x1C) as usize, holder as u32);
+    call1(vmethod(holder, 0, 0x1C), holder as u32);
     crate::game::layouts::DActor::at(this as usize).set_facing(platform::read_u8(other + 0x348));
 
-    call1(FN_8006CDE0, this as u32);
-    call1(FN_800955F0, this as u32);
+    call1(D_BASE_ACTOR_CALC_SPEED_Y, this as u32);
+    call1(D_EN_POS_MOVE, this as u32);
 
-    let x = crate::game::layouts::DBaseActor::at(this as usize).pos().x();
-    let clamped = x <= read_f32(crate::platform::rel(W145_F32_80B30728));
+    let x = pos.x();
+    let clamped = x <= ro_f32(F_264);
     if clamped {
-        crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(read_f32(crate::platform::rel(W145_F32_80B30728)));
+        pos.set_x(ro_f32(F_264));
     }
 
-    call1(0x8009_6F60, this as u32);
-    let ground = call1(0x8007_0CB0, (this + 0x1EC) as u32);
-    call2(crate::platform::rel(0x80AC_AE70), this as u32, ground);
+    call1(D_EN_EN_BG_CHECK_FOOT, this as u32);
+    let ground = call1(D_BC_IS_FOOT, (this + 0x1EC) as u32);
+    call2(rel(0x80AC_AE70), this as u32, ground);
     if ground != 0 {
-        crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(crate::platform::rel(W145_F32_80B306B0)));
+        crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(ro_f32(F_0_2));
     }
     call2(
-        0x8006_EF40,
+        D_BC_CHECK_HEAD,
         (this + 0x1EC) as u32,
         crate::game::layouts::DActor::at(this as usize).bc().unk_88(),
     );
-    call1(0x8009_7050, this as u32);
+    call1(D_EN_EN_BG_CHECK_WALL, this as u32);
 
     let facing = crate::game::layouts::DActor::at(this as usize).facing();
     let mask = 0x15u32 << facing;
-    crate::game::layouts::DaEnMouse::at(this as usize).set_unk_5d6(if crate::game::layouts::DActor::at(this as usize).bc().unk_88() & mask == 0 {
+    mouse.set_side_flag(if crate::game::layouts::DActor::at(this as usize).bc().unk_88() & mask == 0 {
             0
         } else {
             1
         });
 
     if clamped {
-        crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(x);
+        pos.set_x(x);
     }
 
     let limit = read_i16(this + (facing as usize) * 2 + 0x5D0) as u32;
-    call3(0x8015_F4F0, (this + 0x102) as u32, limit, 0x400);
+    call3(S_LIB_CHASE_ANGLE, (this + 0x102) as u32, limit, 0x400);
 }
 
 
-/// First normaliser of the `0x80ACD5E0` state-descriptor skeleton.
-///
-/// Same body as [`s_f_state_id_da_en_mecha_koopa_destruct`]: reset through `0x8015F800`, then release
-/// through `0x802B9280` when `mode` is positive.
+/// Resets a state descriptor and, for a positive mode, releases it.
 ///
 /// # Original
 /// - Ghidra: `FUN_80acd5e0` at `0x80ACD5E0` (88 bytes)
@@ -615,15 +634,16 @@ pub unsafe fn da_en_mouse_execute_state_slave(this: usize) {
 /// high - the guard, both calls and the argument order are literal.
 pub unsafe fn s_f_state_virtual_id_da_en_mouse_destruct(descriptor: usize, mode: i32) -> u32 {
     if descriptor != 0 {
-        call2(FN_8015F800, descriptor as u32, 0);
+        call2(S_STATE_ID_DT, descriptor as u32, 0);
         if mode > 0 {
-            call1(FN_802B9280, descriptor as u32);
+            call1(DL, descriptor as u32);
         }
     }
     descriptor as u32
 }
 
-/// Second, byte-identical copy of [`s_f_state_virtual_id_da_en_mouse_destruct`].
+/// Same behaviour as the state descriptor reset: resets the descriptor and releases it for a
+/// positive mode.
 ///
 /// # Original
 /// - Ghidra: `FUN_80acd640` at `0x80ACD640` (92 bytes)
@@ -647,17 +667,15 @@ pub unsafe fn s_f_state_virtual_id_da_en_mouse_destruct(descriptor: usize, mode:
 /// high - the instruction sequence is identical to [`s_f_state_virtual_id_da_en_mouse_destruct`].
 pub unsafe fn fn_80acd640(descriptor: usize, mode: i32) -> u32 {
     if descriptor != 0 {
-        call2(FN_8015F800, descriptor as u32, 0);
+        call2(S_STATE_ID_DT, descriptor as u32, 0);
         if mode > 0 {
-            call1(FN_802B9280, descriptor as u32);
+            call1(DL, descriptor as u32);
         }
     }
     descriptor as u32
 }
 
-/// Returns the fixed state-descriptor pointer `0x80357BF4`.
-///
-/// The same word as [`fn_80ac44d0`] and [`fn_80ac0370`].
+/// Returns the fixed state-descriptor address used by the mouse family.
 ///
 /// # Original
 /// - Ghidra: `FUN_80acd6a0` at `0x80ACD6A0` (12 bytes)
@@ -679,9 +697,7 @@ pub unsafe fn fn_80acd6a0() -> u32 {
     0x8035_7BF4
 }
 
-/// Returns the fixed state-descriptor pointer `0x80357BB4`.
-///
-/// The same word as [`fn_80ac0360`].
+/// Returns the second fixed state-descriptor address used by the mouse family.
 ///
 /// # Original
 /// - Ghidra: `FUN_80acd6b0` at `0x80ACD6B0` (12 bytes)
@@ -703,10 +719,8 @@ pub unsafe fn fn_80acd6b0() -> u32 {
     0x8035_7BB4
 }
 
-/// Walks the `+0x30` child chain while each child's vtable slot `+0xC` reports
-/// "not ready" and returns the parent of the first ready child.
-///
-/// Byte-identical to [`fn_80ac45d0`].
+/// Walks a chain of linked objects and returns the last object before the first link that reports
+/// ready.
 ///
 /// # Original
 /// - Ghidra: `FUN_80acd7a0` at `0x80ACD7A0` (224 bytes)
@@ -742,10 +756,8 @@ pub unsafe fn fn_80acd7a0(node: usize) -> usize {
     }
 }
 
-/// Tests whether this actor's type name equals `other` after both have been
-/// reduced to the part after their last `:`.
-///
-/// Byte-identical to [`s_f_state_id_da_en_mecha_koopa_is_same_name`].
+/// Compares the part of the type name after the last colon of the object's own name with the part
+/// of the given name after its last colon.
 ///
 /// # Original
 /// - Ghidra: `FUN_80acd880` at `0x80ACD880` (136 bytes)
@@ -770,7 +782,7 @@ pub unsafe fn fn_80acd7a0(node: usize) -> usize {
 /// `strcmp`; the `+0x20` name accessor is inferred from the call shape.
 pub unsafe fn s_f_state_id_da_en_mouse_is_same_name(name_object: usize, other: usize) -> bool {
     let mut tail = other as u32;
-    let colon = call2(FN_802E1C40, other as u32, 0x3A);
+    let colon = call2(STRRCHR, other as u32, 0x3A);
     if colon != 0 {
         tail = colon + 1;
     }
@@ -778,12 +790,12 @@ pub unsafe fn s_f_state_id_da_en_mouse_is_same_name(name_object: usize, other: u
     let vtable = platform::read_u32(name_object) as usize;
     let get_name = platform::read_u32(vtable + 0x20) as usize;
     let own_name = call1(get_name, name_object as u32);
-    let own_colon = call2(FN_802E1C40, own_name, 0x3A);
-    call2(FN_802E1AB4, own_colon + 1, tail) == 0
+    let own_colon = call2(STRRCHR, own_name, 0x3A);
+    call2(STRCMP, own_colon + 1, tail) == 0
 }
 
-/// Deleting-destructor forwarder; the first of this skeleton's two 48-byte
-/// thunks.
+/// Forwards a call to the shared destructor helper with the state object's secondary base subobject
+/// as this.
 ///
 /// # Original
 /// - Ghidra: `FUN_80acd940` at `0x80ACD940` (48 bytes)
@@ -808,7 +820,8 @@ pub unsafe fn s_f_state_id_da_en_mouse_execute_state(param_1: u32, param_2: u32)
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
 
-/// Second copy of the deleting-destructor forwarder [`s_f_state_id_da_en_mouse_execute_state`].
+/// Forwards a call to the shared destructor helper with the state object's other secondary base
+/// subobject as this.
 ///
 /// # Original
 /// - Ghidra: `FUN_80acd970` at `0x80ACD970` (48 bytes)
@@ -833,12 +846,8 @@ pub unsafe fn s_f_state_id_da_en_mouse_finalize_state(param_1: u32, param_2: u32
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }
 
-/// Allocates and constructs the `0x5D8`-byte mouse chain actor.
-///
-/// The class vtable is `0x80B5A320`; the constructor then initialises the
-/// animation holder at `+0x528`, clears the model handle at `+0x544`,
-/// constructs the two holders at `+0x548` and `+0x588`, and installs the
-/// `0x80B330E0` animation vtable.
+/// Allocates a mouse actor, constructs its base and holders, and installs the mouse vtable and
+/// animation vtable; returns the new actor or zero.
 ///
 /// # Original
 /// - Ghidra: `FUN_80acab20` at `0x80ACAB20` (132 bytes)
@@ -857,25 +866,21 @@ pub unsafe fn s_f_state_id_da_en_mouse_finalize_state(param_1: u32, param_2: u32
 /// # Confidence
 /// high - the size, the vtable and every call are literal.
 pub unsafe fn da_en_mouse_c_class_init() -> usize {
-    let object = call1(EN114_FN_801628C0, 0x5D8) as usize;
+    let object = call1(F_BASE_NW, 0x5D8) as usize;
     if object != 0 {
-        call1(EN114_FN_80094E80, object as u32);
-        platform::write_u32(object + 0x60, crate::platform::rel(EN114_VT_80B5A320));
-        call1(EN114_FN_80069020, (object + 0x528) as u32);
+        call1(D_EN_CT, object as u32);
+        platform::write_u32(object + 0x60, rel(EN114_VT_80B5A320));
+        call1(D_HEAP_ALLOCATOR_CT, (object + 0x528) as u32);
         platform::write_u32(object + 0x544, 0);
-        call1(EN114_FN_80169CD0, (object + 0x548) as u32);
-        call1(EN114_FN_80168D10, (object + 0x588) as u32);
-        platform::write_u32(object + 0x588, crate::platform::rel(W102_VT_80B330E0));
+        call1(MDL_CT, (object + 0x548) as u32);
+        call1(FANM_CT, (object + 0x588) as u32);
+        platform::write_u32(object + 0x588, rel(W102_VT_80B330E0));
     }
     object
 }
 
-/// Binds `g3d/mouse.brres`, resolves the `mouse` node and starts the default
-/// clip.
-///
-/// The loader `0x800DF180` opens the archive at `0x8042A038 + 4`; the model
-/// handle goes to `+0x544`, the resolved node list to `+0x548` and the
-/// two-word clip pair to the animator at `+0x588`.
+/// Loads the mouse model archive, resolves the mouse node, creates the model and its animation
+/// holder, and binds the default clip.
 ///
 /// # Original
 /// - Ghidra: `FUN_80acace0` at `0x80ACACE0` (232 bytes)
@@ -895,63 +900,60 @@ pub unsafe fn da_en_mouse_c_class_init() -> usize {
 /// high - both names, the loader, the node lookup and the clip pair are
 /// literal.
 pub unsafe fn fn_80acace0(this: usize) {
+    let mouse = DaEnMouse::at(this);
     call5(
-        EN114_FN_800690C0,
-        (this + 0x528) as u32,
+        D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
+        mouse.heap_addr(),
         0xFFFF_FFFF,
-        platform::read_u32(EN114_DAT_80377C48),
+        platform::read_u32(GAME_HEAP),
         0,
         0x20,
     );
 
     let model = call3(
-        EN114_FN_800DF180,
-        (platform::read_u32(EN114_DAT_8042A038) + 4) as u32,
-        crate::platform::rel(EN114_STR_80B5A318) as u32,
-        crate::platform::rel(EN114_STR_80B5A308) as u32,
+        D_RES_GET_RES,
+        (platform::read_u32(RES_MANAGER) + 4) as u32,
+        rel(STR_MOUSE) as u32,
+        rel(STR_G3D_MOUSE_BRRES) as u32,
     );
-    crate::game::layouts::DaEnMouse::at(this as usize).set_unk_544(model);
+    mouse.set_res_file(model);
 
-    let node = call2(EN114_FN_80239E30, (this + 0x544) as u32, crate::platform::rel(EN114_STR_80B5A318) as u32);
-    let mut node_word = crate::platform::GuestLocal::new( [node]);
+    let node = call2(RES_FILE_GET_RES_MDL, (this + 0x544) as u32, rel(STR_MOUSE) as u32);
+    let mut node_word = GuestLocal::new([node]);
     call6(
-        EN114_FN_80169D90,
+        MDL_CREATE,
         (this + 0x548) as u32,
         node_word.as_mut_ptr() as u32,
-        (this + 0x528) as u32,
+        mouse.heap_addr(),
         0x20,
         1,
         0,
     );
-    call1(EN114_FN_80064BD0, (this + 0x548) as u32);
-    crate::game::layouts::DaEnMouse::at(this as usize).set_unk_5d7(0);
+    call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, (this + 0x548) as u32);
+    mouse.set_clip_index(0);
 
     let clip = call2(
-        W102_FN_8023A0B0,
+        RES_FILE_GET_RES_ANM_CHR,
         (this + 0x544) as u32,
-        platform::read_u32(crate::platform::rel(EN114_PTR_80B30628)),
+        platform::read_u32(rel(EN114_PTR_80B30628)),
     );
     // observed: clip at r1+8, node at r1+0xC; r4 = &node, r5 = &clip,
     // r6 = this+0x528, r7 = 0.
     let pair = crate::platform::GuestLocal::at_frame(8, [clip, node]);
     let at = pair.as_ptr() as u32;
     call5(
-        EN114_FN_801650D0,
-        (this + 0x588) as u32,
+        ANM_CHR_CREATE,
+        mouse.clip_anm_addr(),
         at + 4,
         at,
-        (this + 0x528) as u32,
+        mouse.heap_addr(),
         0,
     );
-    call1(EN114_FN_800690E0, (this + 0x528) as u32);
+    call1(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, mouse.heap_addr());
 }
 
-/// Binds one clip of the mouse actor and starts it at the caller's rate and
-/// blend.
-///
-/// `+0x5D7` caches the clip index, the name word comes from the
-/// `0x80B30628` table, and the pair is bound with `0x801651F0` and played
-/// with `0x80169F80`; `0x801680E0` then sets the blend weight.
+/// Binds one clip of the mouse animation to the model, starts it at the given rate and sets its
+/// blend; also records the clip index.
 ///
 /// # Original
 /// - Ghidra: `FUN_80acadd0` at `0x80ACADD0` (156 bytes)
@@ -974,27 +976,26 @@ pub unsafe fn fn_80acace0(this: usize) {
 /// # Confidence
 /// high - the table index, the cache byte and both rate calls are literal.
 pub unsafe fn fn_80acadd0(rate: f64, blend: f64, this: usize, clip_index: usize, flags: u32) {
-    crate::game::layouts::DaEnMouse::at(this as usize).set_unk_5d7(clip_index as u8);
-    let name = platform::read_u32(crate::platform::rel(EN114_PTR_80B30628) + clip_index * 4);
-    let mut clip_word = crate::platform::GuestLocal::new( [call2(W102_FN_8023A0B0, (this + 0x544) as u32, name)]);
+    crate::game::layouts::DaEnMouse::at(this as usize).set_clip_index(clip_index as u8);
+    let name = platform::read_u32(rel(EN114_PTR_80B30628) + clip_index * 4);
+    let mut clip_word = GuestLocal::new([call2(RES_FILE_GET_RES_ANM_CHR, (this + 0x544) as u32, name)]);
     call4(
-        W102_FN_801651F0,
+        ANM_CHR_SET_ANM,
         (this + 0x588) as u32,
         (this + 0x548) as u32,
         clip_word.as_mut_ptr() as u32,
         flags,
     );
     call3_f64(
-        W102_FN_80169F80,
+        MDL_SET_ANM,
         rate,
         (this + 0x548) as u32,
         (this + 0x588) as u32,
     );
-    call2_f64(W102_FN_801680E0, blend, (this + 0x588) as u32);
+    call2_f64(BANM_SET_RATE, blend, (this + 0x588) as u32);
 }
 
-/// Shared ground-tilt step: swings `+0x100` towards half the controller's
-/// tilt, or back to zero when the tilt is disabled.
+/// Eases the ground tilt toward half the controller tilt (or zero when disabled) with a fixed step.
 ///
 /// # Original
 /// - Ghidra: `FUN_80acae70` at `0x80ACAE70` (96 bytes)
@@ -1018,19 +1019,16 @@ pub unsafe fn fn_80acae70(this: usize, enabled: i32) {
         0
     } else {
         let tilt = call2(
-            EN114_FN_800708C0,
+            D_BC_GET_SAKA_ANGLE,
             (this + 0x1EC) as u32,
             crate::game::layouts::DActor::at(this as usize).facing() as u32,
         ) as i16 as i32;
         ((-tilt) >> 1) as i16 as i32
     };
-    call3(W102_FN_8015F4F0, (this + 0x100) as u32, target as u32, 0x100);
+    call3(S_LIB_CHASE_ANGLE, (this + 0x100) as u32, target as u32, 0x100);
 }
 
-/// Name predicate over the four `0x80B76078..0x80B76178` words.
-///
-/// Each test re-resolves the child object through the `+0x394` manager, exactly
-/// as the export does.
+/// Returns non-zero when the mouse answers to any of the four mouse state names.
 ///
 /// # Original
 /// - Ghidra: `FUN_80acaed0` at `0x80ACAED0` (300 bytes)
@@ -1052,10 +1050,10 @@ pub unsafe fn fn_80acae70(this: usize, enabled: i32) {
 /// # Confidence
 /// high - all four names and the short-circuit order are literal.
 pub unsafe fn fn_80acaed0(this: usize) -> u32 {
-    if en114_has_name(this, crate::platform::rel(EN114_STR_80B76078))
-        || en114_has_name(this, crate::platform::rel(EN114_STR_80B760B8))
-        || en114_has_name(this, crate::platform::rel(EN114_STR_80B76138))
-        || en114_has_name(this, crate::platform::rel(EN114_STR_80B76178))
+    if en114_has_name(this, rel(STATE_WALK_2))
+        || en114_has_name(this, rel(STATE_TURN_2))
+        || en114_has_name(this, rel(STATE_PANIC_RUN_2))
+        || en114_has_name(this, rel(STATE_PANIC_TURN_2))
     {
         1
     } else {
@@ -1063,10 +1061,7 @@ pub unsafe fn fn_80acaed0(this: usize) -> u32 {
     }
 }
 
-/// Reports whether any link of one chain slot carries the `+0x5D6` byte.
-///
-/// Actors whose `+0x274` word already holds either bit of the `0x15` pair
-/// return `1` without walking.
+/// Returns non-zero when the mouse's side mask is set or any chained link has its side flag set.
 ///
 /// # Original
 /// - Ghidra: `FUN_80acb430` at `0x80ACB430` (128 bytes)
@@ -1094,7 +1089,7 @@ pub unsafe fn fn_80acb430(this: usize, slot: usize) -> u32 {
     }
     let mut node = platform::read_u32(this + 0x5C4 + slot * 4);
     loop {
-        let link = call1(crate::platform::rel(EN114_FN_80ACB000), node);
+        let link = call1(rel(EN114_FN_80ACB000), node);
         if link == 0 {
             return 0;
         }
@@ -1105,7 +1100,7 @@ pub unsafe fn fn_80acb430(this: usize, slot: usize) -> u32 {
     }
 }
 
-/// Deletes every link of both chain slots.
+/// Releases every link in both chains.
 ///
 /// # Original
 /// - Ghidra: `FUN_80acb540` at `0x80ACB540` (132 bytes)
@@ -1129,25 +1124,20 @@ pub unsafe fn fn_80acb540(this: usize) {
     while slot < 2 {
         let mut node = platform::read_u32(base + 0x5C4);
         loop {
-            let link = call1(crate::platform::rel(EN114_FN_80ACB000), node);
+            let link = call1(rel(EN114_FN_80ACB000), node);
             if link == 0 {
                 break;
             }
             node = platform::read_u32(link as usize + 0x5C4 + slot * 4);
-            call2(EN114_FN_80064D10, link, 0);
+            call2(D_ACTOR_DELETE_ACTOR, link, 0);
         }
         slot += 1;
         base += 4;
     }
 }
 
-/// Installs the seven-word contact template and plays sound `0x17B`.
-///
-/// The point pushed to `+0xAC` is the actor's position offset by `+0xD0`/
-/// `+0xD4` with the `0x80B306E8` z word. The template then fills
-/// `+0x414..+0x42C` from the per-side word at `0x8042C1B0` plus
-/// `0x8042C2D0..0x8042C2D8` and `0x80B306D8..0x80B306E0`, records the side at
-/// `+0x430`, the `0x80B306E4 >> 16` byte at `+0x431` and `1` at `+0x432`.
+/// Emits a hit-damage effect at a point beside the mouse, plays sound 0x17B there, and fills the
+/// death-motion fields for its side.
 ///
 /// # Original
 /// - Ghidra: `FUN_80acb690` at `0x80ACB690` (348 bytes)
@@ -1166,49 +1156,45 @@ pub unsafe fn fn_80acb540(this: usize) {
 /// # Confidence
 /// high - every source word and destination offset is literal.
 pub unsafe fn fn_80acb690(this: usize) {
-    let point = crate::platform::GuestLocal::new( [
-        crate::game::layouts::DBaseActor::at(this as usize).pos().x() + crate::game::layouts::DBaseActor::at(this as usize).center_offset().x(),
-        crate::game::layouts::DBaseActor::at(this as usize).pos().y() + crate::game::layouts::DBaseActor::at(this as usize).center_offset().y(),
-        read_f32(crate::platform::rel(EN114_DAT_80B306E8)),
+    let pos = DBaseActor::at(this).pos();
+    let en = DEn::at(this);
+    let point = GuestLocal::new([
+        pos.x() + crate::game::layouts::DBaseActor::at(this as usize).center_offset().x(),
+        pos.y() + crate::game::layouts::DBaseActor::at(this as usize).center_offset().y(),
+        ro_f32(F_5500),
     ]);
-    call2(EN114_FN_800954D0, this as u32, point.as_ptr() as u32);
+    call2(D_EN_HITDAMAGE_EFFECT, this as u32, point.as_ptr() as u32);
 
-    let mut position = crate::platform::GuestLocal::new( [0f32; 3]);
+    let mut position = GuestLocal::new([0f32; 3]);
     call2(
-        W102_FN_8006A4B0,
+        D_AUDIO_CVT_SND_OBJCT_POS,
         position.as_mut_ptr() as u32,
         (this + 0xAC) as u32,
     );
     call4(
-        W102_FN_80197F00,
-        platform::read_u32(W102_DAT_80429D5C),
+        SND_OBJCT_CMN_EMY_START_SOUND,
+        platform::read_u32(ENEMY_SOUND),
         0x17B,
         position.as_mut_ptr() as u32,
         0,
     );
 
     let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
-    crate::game::layouts::DEn::at(this as usize).set_death_pending(1);
-    crate::game::layouts::DEn::at(this as usize).set_death_speed_x(f32::from_bits(platform::read_u32(EN114_DAT_8042C1B0 + side * 4)));
-    crate::game::layouts::DEn::at(this as usize).set_death_speed_y(f32::from_bits(platform::read_u32(EN114_DAT_8042C2D4)));
-    crate::game::layouts::DEn::at(this as usize).set_death_fall_limit(f32::from_bits(platform::read_u32(EN114_DAT_8042C2D8)));
-    crate::game::layouts::DEn::at(this as usize).set_death_accel(f32::from_bits(platform::read_u32(EN114_DAT_8042C2D0)));
-    crate::game::layouts::DEn::at(this as usize).set_death_state(platform::read_u32(crate::platform::rel(EN114_DAT_80B306D8)));
-    crate::game::layouts::DEn::at(this as usize).set_death_unk_428(platform::read_u32(crate::platform::rel(EN114_DAT_80B306DC)));
-    crate::game::layouts::DEn::at(this as usize).set_death_unk_42c(platform::read_u32(crate::platform::rel(EN114_DAT_80B306E0)));
-    crate::game::layouts::DEn::at(this as usize).set_death_variant(side as u8);
-    crate::game::layouts::DEn::at(this as usize).set_death_killer_slot((platform::read_u32(crate::platform::rel(EN114_DAT_80B306E4)) >> 16) as u8);
+    en.set_death_pending(1);
+    en.set_death_speed_x(f32::from_bits(platform::read_u32(EN114_DAT_8042C1B0 + side * 4)));
+    en.set_death_speed_y(f32::from_bits(platform::read_u32(EN114_DAT_8042C2D4)));
+    en.set_death_fall_limit(f32::from_bits(platform::read_u32(EN114_DAT_8042C2D8)));
+    en.set_death_accel(f32::from_bits(platform::read_u32(EN114_DAT_8042C2D0)));
+    en.set_death_state(platform::read_u32(rel(EN114_DAT_80B306D8)));
+    en.set_death_unk_428(platform::read_u32(rel(EN114_DAT_80B306DC)));
+    en.set_death_unk_42c(platform::read_u32(rel(EN114_DAT_80B306E0)));
+    en.set_death_variant(side as u8);
+    en.set_death_killer_slot((platform::read_u32(rel(EN114_DAT_80B306E4)) >> 16) as u8);
 }
 
-/// Main step of the mouse chain actor: name test, release, then re-seed.
-///
-/// When the actor does not answer to `0x80B760F8` it first tries the
-/// `0x80ACAED0` predicate and the `0x80064F50(this, 0)` state query (or the
-/// untranslated `0x80ACB5D0`). If either reports the actor is still alive the
-/// step returns `1`. Otherwise it snaps `+0x5D0` to `0x4000`, seeds the three
-/// speed words from `0x80B3069C`/`0x80B306A0`, sets `+0x5D2` to `-0x4000`,
-/// runs the `+0x394` hook `vtable[0x10]`, and either clears `+0x5CC` or calls
-/// [`fn_80acb690`].
+/// Main step of a chain member: unless it is already a follower it checks whether it is still
+/// alive, then sets its swing targets and scale, runs its child hook, and either clears the splice
+/// head or emits the death-contact setup.
 ///
 /// # Original
 /// - Ghidra: `FUN_80acb990` at `0x80ACB990` (276 bytes)
@@ -1232,39 +1218,38 @@ pub unsafe fn fn_80acb690(this: usize) {
 /// medium - every store is literal; `0x80ACB000`/`0x80ACB5D0` stay untranslated,
 /// so their argument handling is only as good as the export's print.
 pub unsafe fn fn_80acb990(this: usize) -> u32 {
-    if !en114_has_name(this, crate::platform::rel(EN114_STR_80B760F8)) {
-        let alive = if platform::in_frame(crate::platform::rel(0x80AC_AED0u32), || fn_80acaed0(this)) == 0 {
-            call2(EN114_FN_80064F50, this as u32, 0)
+    let mouse = DaEnMouse::at(this);
+    if !en114_has_name(this, rel(STATE_SLAVE)) {
+        let alive = if platform::in_frame(rel(0x80AC_AED0u32), || fn_80acaed0(this)) == 0 {
+            call2(D_ACTOR_ACTOR_SCR_OUT_CHECK, this as u32, 0)
         } else {
-            call1(crate::platform::rel(EN114_FN_80ACB5D0), this as u32)
+            call1(rel(EN114_FN_80ACB5D0), this as u32)
         };
         if alive != 0 {
             return 1;
         }
     }
 
-    crate::game::layouts::DaEnMouse::at(this as usize).set_unk_5d0(0x4000);
-    let speed = platform::read_u32(crate::platform::rel(EN114_DAT_80B3069C));
+    mouse.set_swing_target_0(0x4000 as i16);
+    let speed = platform::read_u32(rel(EN114_DAT_80B3069C));
     crate::game::layouts::DBaseActor::at(this as usize).scale().set_x(f32::from_bits(speed));
-    crate::game::layouts::DBaseActor::at(this as usize).scale().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(EN114_DAT_80B306A0))));
+    crate::game::layouts::DBaseActor::at(this as usize).scale().set_y(ro_f32(F_1_2));
     crate::game::layouts::DBaseActor::at(this as usize).scale().set_z(f32::from_bits(speed));
-    crate::game::layouts::DaEnMouse::at(this as usize).set_unk_5d2(0xC000);
+    mouse.set_swing_target_1(0xC000u16 as i16);
 
     let owner = this + 0x394;
-    let vtable = platform::read_u32(owner) as usize;
-    call1(platform::read_u32(vtable + 0x10) as usize, owner as u32);
+    call1(vmethod(owner, 0, 0x10), owner as u32);
 
-    if call1(EN114_FN_80065110, this as u32) == 0 {
-        crate::game::layouts::DaEnMouse::at(this as usize).set_unk_5cc(0);
+    if call1(D_ACTOR_HASAMARE_BG_CHECK, this as u32) == 0 {
+        mouse.set_splice_head(0);
     } else {
-        platform::in_frame(crate::platform::rel(0x80AC_B690u32), || fn_80acb690(this));
+        platform::in_frame(rel(0x80AC_B690u32), || fn_80acb690(this));
     }
     1
 }
 
-/// Contact dispatcher of the mouse family: forwards the record to the base
-/// responder or, for contact classes `1` and `3`, to the hit responder with the
-/// actor's `+0xE8`/`+0xEC` velocity pair.
+/// Dispatches a contact record: forwards it to the base responder, or to the hit responder with the
+/// mouse's velocity for contact kinds one and three.
 ///
 /// # Original
 /// - Ghidra: `FUN_80acc150` at `0x80ACC150` (172 bytes)
@@ -1289,17 +1274,18 @@ pub unsafe fn fn_80acb990(this: usize) -> u32 {
 /// medium - the dispatch and both calls are literal; the meaning of the
 /// contact classes is inferred from the `0x800964A0` return values.
 pub unsafe fn fn_80acc150(this: usize, arg: u32, record: usize) {
-    let hit = platform::read_u32(record + 4);
-    let kind = crate::platform::call4(EN114_FN_800964A0, this as u32, arg, record as u32, 0);
+    let speed = DBaseActor::at(this).speed();
+    let hit = MouseContact::at(record).hit_id();
+    let kind = crate::platform::call4(D_EN_ENFUMI_CHECK, this as u32, arg, record as u32, 0);
     if kind == 0 {
-        call3(EN114_FN_80095C20, this as u32, arg, record as u32);
+        call3(D_EN_NORMAL_VS_PL_HIT_CHECK, this as u32, arg, record as u32);
     } else if kind == 1 || kind == 3 {
-        let velocity = crate::platform::GuestLocal::new( [
-            crate::game::layouts::DBaseActor::at(this as usize).speed().x().to_bits(),
-            crate::game::layouts::DBaseActor::at(this as usize).speed().y().to_bits(),
+        let velocity = GuestLocal::new([
+            speed.x().to_bits(),
+            speed.y().to_bits(),
         ]);
         call5(
-            EN114_FN_800A0EA0,
+            D_EN_SET_DEATH_INFO_FUMI,
             this as u32,
             hit,
             velocity.as_ptr() as u32,
@@ -1309,7 +1295,8 @@ pub unsafe fn fn_80acc150(this: usize, arg: u32, record: usize) {
     }
 }
 
-/// Releases the three holders of one mouse-family actor and returns it.
+/// Releases the mouse's animation, model and heap holders and the base object, and returns the
+/// actor; frees the block when the count is positive.
 ///
 /// # Original
 /// - Ghidra: `FUN_80accf90` at `0x80ACCF90` (132 bytes)
@@ -1334,22 +1321,22 @@ pub unsafe fn fn_80acc150(this: usize, arg: u32, record: usize) {
 /// high - the null guard, the order of the four calls and the count test are
 /// literal.
 pub unsafe fn fn_80accf90(this: usize, count: i32) -> usize {
+    let mouse = DaEnMouse::at(this);
     if this != 0 {
-        if this + 0x588 != 0 {
-            call2(EN114_FN_80168D80, (this + 0x588) as u32, 0);
+        if mouse.clip_anm_addr() as usize != 0 {
+            call2(FANM_DT, mouse.clip_anm_addr(), 0);
         }
-        call2(EN114_FN_80169D20, (this + 0x548) as u32, 0xFFFF_FFFF);
-        call2(EN114_FN_80069060, (this + 0x528) as u32, 0xFFFF_FFFF);
-        call2(EN114_FN_80095130, this as u32, 0);
+        call2(MDL_DT, (this + 0x548) as u32, 0xFFFF_FFFF);
+        call2(D_HEAP_ALLOCATOR_DT, mouse.heap_addr(), 0xFFFF_FFFF);
+        call2(D_EN_DT, this as u32, 0);
         if count > 0 {
-            call1(EN114_FN_80162920, this as u32);
+            call1(F_BASE_DL, this as u32);
         }
     }
     this
 }
 
-/// Walks the `+0x5C4` occupancy chain of one side and returns the node before
-/// the first free slot.
+/// Walks one chain slot and returns the last node before the first node that fails the kind check.
 ///
 /// # Original
 /// - Ghidra: `FUN_80acb0c0` at `0x80ACB0C0` (100 bytes)
@@ -1379,7 +1366,7 @@ pub unsafe fn fn_80acb0c0(this: usize, side: u32) -> u32 {
     let mut result: u32 = 0;
 
     loop {
-        let child = call1(crate::platform::rel(W134_FN_80ACB000), node as u32) as usize;
+        let child = call1(rel(W134_FN_80ACB000), node as u32) as usize;
         if child == 0 {
             return result;
         }
@@ -1388,7 +1375,7 @@ pub unsafe fn fn_80acb0c0(this: usize, side: u32) -> u32 {
     }
 }
 
-/// Re-splices the chain of `+0x5CC` onto the opposite side and retires it.
+/// Moves the splice chain to the opposite side when the splice head is set and a node is found.
 ///
 /// # Original
 /// - Ghidra: `FUN_80acb200` at `0x80ACB200` (120 bytes)
@@ -1412,20 +1399,21 @@ pub unsafe fn fn_80acb0c0(this: usize, side: u32) -> u32 {
 /// high - the null test, the side byte, the walk and the flipped side argument
 /// are literal; the callee that does the splice is untranslated.
 pub unsafe fn fn_80acb200(this: usize) -> u32 {
-    let head = crate::game::layouts::DaEnMouse::at(this as usize).unk_5cc();
+    let mouse = DaEnMouse::at(this);
+    let head = mouse.splice_head();
     if head == 0 {
         return 0;
     }
     let side = crate::game::layouts::DActor::at(this as usize).facing();
-    let found = call2(crate::platform::rel(W134_FN_80ACB0C0), head, side as u32);
+    let found = call2(rel(W134_FN_80ACB0C0), head, side as u32);
     if found == 0 {
         return 0;
     }
-    let _ = call3(crate::platform::rel(W134_FN_80ACB130), this as u32, found, (side ^ 1) as u32);
+    let _ = call3(rel(W134_FN_80ACB130), this as u32, found, (side ^ 1) as u32);
     1
 }
 
-/// Claims the first free slot of the two-entry `+0x5C4` table for a new node.
+/// Claims the first free chain slot for this mouse and stores its owner word in the chain head.
 ///
 /// # Original
 /// - Ghidra: `FUN_80acb280` at `0x80ACB280` (172 bytes)
@@ -1450,15 +1438,16 @@ pub unsafe fn fn_80acb200(this: usize) -> u32 {
 /// high - the two-iteration bound, the four stores and the `i ^ 1` argument are
 /// literal.
 pub unsafe fn fn_80acb280(this: usize, out: usize) -> u32 {
+    let mouse = DaEnMouse::at(this);
     let mut i: u32 = 0;
     while i < 2 {
         let base = this + 4 * i as usize;
         let candidate = platform::read_u32(base + 0x5C4);
-        if candidate != 0 && call1(crate::platform::rel(W134_FN_80ACB000), candidate) == 0 {
+        if candidate != 0 && call1(rel(W134_FN_80ACB000), candidate) == 0 {
             platform::write_u32(out, i);
-            platform::write_u32(this + 0x5C0, platform::read_u32(this));
+            mouse.set_chain_head(platform::read_u32(this));
             platform::write_u32(base + 0x5C4, 0);
-            let _ = call3(crate::platform::rel(W134_FN_80ACB130), this as u32, 0, i ^ 1);
+            let _ = call3(rel(W134_FN_80ACB130), this as u32, 0, i ^ 1);
             return 1;
         }
         i += 1;
@@ -1468,12 +1457,7 @@ pub unsafe fn fn_80acb280(this: usize, out: usize) -> u32 {
 
 // --- 123b. `0x80AC0000` planner-bucket rows ---------------------------------
 
-/// Resolves an id to a live `class 0x88` actor.
-///
-/// The id is resolved through `0x80162D00`; the actor's `+8` halfword must be
-/// `0x88`. The per-class predicate `0x80ACAED0` may accept it directly; otherwise
-/// the actor's `+0x394` slot `+0x28` yields a handle whose own slot `+0x14`,
-/// called with payload `0x80B760F8`, must return non-zero.
+/// Resolves an id to a mouse-family actor that passes the name checks, and returns it or zero.
 ///
 /// # Original
 /// - Ghidra: `FUN_80acb000` at `0x80ACB000` (180 bytes)
@@ -1508,11 +1492,11 @@ pub unsafe fn fn_80acb000(id: usize) -> u32 {
     if platform::read_u16(obj + 8) != 0x88 {
         return 0;
     }
-    if call1(crate::platform::rel(W141_FN_80ACAED0), obj as u32) != 0 {
+    if call1(rel(W141_FN_80ACAED0), obj as u32) != 0 {
         return obj as u32;
     }
     let handle = w141_vcall0((obj + 0x394) as u32, 0x28);
-    let hit = w141_vcall1(handle, 0x14, crate::platform::rel(W141_MSG_80B760F8));
+    let hit = w141_vcall1(handle, 0x14, rel(STATE_SLAVE_2));
     if hit != 0 {
         obj as u32
     } else {
@@ -1520,13 +1504,8 @@ pub unsafe fn fn_80acb000(id: usize) -> u32 {
     }
 }
 
-/// Relinks one slot of the two-slot follower chain and notifies each node.
-///
-/// Walks `this + 0x5C4 + 4*slot` to the end of the chain. Every node found gets
-/// its `+0x5C0` set to the chain head word and its *other* slot
-/// (`+0x5C4 + 4*(slot^1)`) set to the previously visited node, then receives the
-/// vtable `+0xD4` notification with payload `0x80B760F8`. When the end is
-/// reached the incoming object is appended to the last visited node's slot.
+/// Relinks one chain slot to the given object, updating the head and the neighbouring links and
+/// notifying each node with the mouse state.
 ///
 /// # Original
 /// - Ghidra: `FUN_80acb130` at `0x80ACB130` (196 bytes)
@@ -1552,19 +1531,20 @@ pub unsafe fn fn_80acb000(id: usize) -> u32 {
 /// one-shot insert guard and the vtable chain are literal; the payload's meaning
 /// is inferred from the `0x80B760F8` BSS slot.
 pub unsafe fn fn_80acb130(this: usize, object: u32, slot: u32) {
-    let head = crate::game::layouts::DaEnMouse::at(this as usize).unk_5c0();
+    let mouse = DaEnMouse::at(this);
+    let head = mouse.chain_head();
     let mut node = platform::read_u32(this + 0x5C4 + slot as usize * 4);
     let other = (slot ^ 1) as usize;
     let mut other_prev = head;
     let mut prev = this;
     let mut inserted = 0u32;
     loop {
-        let hit = platform::in_frame(crate::platform::rel(0x80AC_B000u32), || fn_80acb000(node as usize));
+        let hit = platform::in_frame(rel(0x80AC_B000u32), || fn_80acb000(node as usize));
         if hit != 0 {
             let hit = hit as usize;
             platform::write_u32(hit + 0x5C0, head);
             platform::write_u32(hit + 0x5C4 + other * 4, other_prev);
-            switch_state(hit, crate::platform::rel(W141_MSG_80B760F8) as usize);
+            switch_state(hit, rel(STATE_SLAVE_2) as usize);
             other_prev = node;
             node = platform::read_u32(hit + 0x5C4 + slot as usize * 4);
             prev = hit;
@@ -1579,12 +1559,8 @@ pub unsafe fn fn_80acb130(this: usize, object: u32, slot: u32) {
     }
 }
 
-/// Clamps the speed of every node of both follower chains.
-///
-/// For each of the two slots the chain is walked with an anchor that starts at
-/// the owner's x and advances by `{+24.0, -24.0}` per node. Each node's `+0xE8`
-/// receives `anchor - node.x` clamped to `[-3.0, +3.0]`. The anchor then becomes
-/// the node's x plus the stored speed.
+/// Sets each chained mouse's speed from the distance to a running anchor that steps out from the
+/// owner's x, clamped to a small range.
 ///
 /// # Original
 /// - Ghidra: `FUN_80acb330` at `0x80ACB330` (252 bytes)
@@ -1612,7 +1588,7 @@ pub unsafe fn fn_80acb330(this: usize) {
         let step = steps[slot];
         let mut anchor = crate::game::layouts::DBaseActor::at(this as usize).pos().x();
         loop {
-            let hit = platform::in_frame(crate::platform::rel(0x80AC_B000u32), || fn_80acb000(node as usize));
+            let hit = platform::in_frame(rel(0x80AC_B000u32), || fn_80acb000(node as usize));
             if hit == 0 {
                 break;
             }
@@ -1634,11 +1610,7 @@ pub unsafe fn fn_80acb330(this: usize) {
     }
 }
 
-/// Spawns `count` `class 0x88` followers and appends them to the chain.
-///
-/// Each object comes from `0x80064610(0x88, side & 1, this + 0xAC, 0, 0)` and is
-/// handed to [`fn_80acb130`] with the current head word and the `side ^ 1` slot.
-/// The head word then advances to the new object's `+0x5C0`.
+/// Spawns the requested number of chain members on the owner's side and links each into the chain.
 ///
 /// # Original
 /// - Ghidra: `FUN_80acb4b0` at `0x80ACB4B0` (140 bytes)
@@ -1663,14 +1635,15 @@ pub unsafe fn fn_80acb330(this: usize) {
 /// and the head advance are literal; the `+0x5C0` role is inferred from
 /// [`fn_80acb130`].
 pub unsafe fn fn_80acb4b0(this: usize, count: u32) {
-    let mut head = crate::game::layouts::DaEnMouse::at(this as usize).unk_5c0();
+    let mouse = DaEnMouse::at(this);
+    let mut head = mouse.chain_head();
     let side = crate::game::layouts::DActor::at(this as usize).facing();
     let spawn_side = (side & 1) as u32;
     let other = (side ^ 1) as u32;
     let mut i = 0u32;
     while i < count {
         let obj = call5(
-            W141_FN_80064610,
+            D_ACTOR_CONSTRUCT,
             0x88,
             spawn_side,
             (this + 0xAC) as u32,
@@ -1678,19 +1651,14 @@ pub unsafe fn fn_80acb4b0(this: usize, count: u32) {
             0,
         );
         if obj != 0 {
-            platform::in_frame(crate::platform::rel(0x80AC_B130u32), || fn_80acb130(obj as usize, head, other));
+            platform::in_frame(rel(0x80AC_B130u32), || fn_80acb130(obj as usize, head, other));
             head = platform::read_u32(obj as usize + 0x5C0);
         }
         i += 1;
     }
 }
 
-/// Gates both follower chains, then releases them.
-///
-/// `0x80064F50(x, 2)` must accept the owner and every node reached through
-/// [`fn_80acb000`]; the first rejection returns `0` without touching the chains.
-/// When every node passes, the shared release walk `0x80ACB540` runs and the
-/// owner itself is retired with `0x80064D10(this, 0)`.
+/// Checks every chained mouse, releases both chains when all pass, and retires the owner.
 ///
 /// # Original
 /// - Ghidra: `FUN_80acb5d0` at `0x80ACB5D0` (188 bytes)
@@ -1717,23 +1685,23 @@ pub unsafe fn fn_80acb4b0(this: usize, count: u32) {
 /// node and the final release pair are literal; `0x80064F50` has no export, so
 /// its accept/reject rule is not established.
 pub unsafe fn fn_80acb5d0(this: usize) -> u32 {
-    if call2(W141_FN_80064F50, this as u32, 2) == 0 {
+    if call2(D_ACTOR_ACTOR_SCR_OUT_CHECK, this as u32, 2) == 0 {
         return 0;
     }
     for slot in 0..2usize {
         let mut node = platform::read_u32(this + 0x5C4 + slot * 4);
         loop {
-            let hit = platform::in_frame(crate::platform::rel(0x80AC_B000u32), || fn_80acb000(node as usize));
+            let hit = platform::in_frame(rel(0x80AC_B000u32), || fn_80acb000(node as usize));
             if hit == 0 {
                 break;
             }
-            if call2(W141_FN_80064F50, hit, 2) == 0 {
+            if call2(D_ACTOR_ACTOR_SCR_OUT_CHECK, hit, 2) == 0 {
                 return 0;
             }
             node = platform::read_u32(hit as usize + 0x5C4 + slot * 4);
         }
     }
-    let _ = call1(crate::platform::rel(W141_FN_80ACB540), this as u32);
-    let _ = call2(W141_FN_80064D10, this as u32, 0);
+    let _ = call1(rel(W141_FN_80ACB540), this as u32);
+    let _ = call2(D_ACTOR_DELETE_ACTOR, this as u32, 0);
     1
 }

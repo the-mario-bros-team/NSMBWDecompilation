@@ -1,0 +1,84 @@
+{
+  "name": "daEnIcicle_c",
+  "base": "dEn_c",
+  "size": 1576,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1320,
+      "size": 4,
+      "type": "dHeapAllocator_c:0x1C",
+      "name": "heap",
+      "note": "dHeapAllocator_c::__ct, createFrmHeap and adjustFrmHeap all take this+0x528 in class_init and fn_80a7e3b0"
+    },
+    {
+      "offset": 1348,
+      "size": 4,
+      "type": "u32",
+      "name": "res_file",
+      "note": "dRes_c::getRes result stored here in fn_80a7e3b0, then passed as receiver to ResFile GetResMdl/GetResAnmChr/GetResAnmTexSrt; zeroed in class_init"
+    },
+    {
+      "offset": 1352,
+      "size": 64,
+      "type": "u32",
+      "name": "model",
+      "note": "m3d::mdl_c constructed in class_init, create and setAnm in fn_80a7e3b0; its first word is read as a vtable for slot +0x1C in vibration and down_move"
+    },
+    {
+      "offset": 1416,
+      "size": 56,
+      "type": "anmChr_c",
+      "name": "anim",
+      "note": "fanm_c constructor in class_init, then created and setAnm in fn_80a7e3b0; isStop is called on it in vibration"
+    },
+    {
+      "offset": 1472,
+      "size": 4,
+      "type": "anmTexSrt_c:0xC",
+      "name": "srt",
+      "note": "vtable and two zero words written in class_init; create, setAnm and setFrame in fn_80a7e3b0"
+    },
+    {
+      "offset": 1484,
+      "size": 4,
+      "type": "mAllocator_c:0x1C",
+      "name": "allocator",
+      "note": "mAllocator_c constructor called on it in class_init; size inferred from the next written word at 0x5E8"
+    },
+    {
+      "offset": 1516,
+      "size": 4,
+      "type": "u32",
+      "name": "effect_handle",
+      "note": "first word of the spawned effect, stored by fn_80a7e720; resolved and cleared in parent_wait and exec_pcd"
+    },
+    {
+      "offset": 1532,
+      "size": 4,
+      "type": "Block",
+      "name": "unk_5fc"
+    },
+    {
+      "offset": 1552,
+      "size": 4,
+      "type": "i32",
+      "name": "variant",
+      "note": "selects the clip tables in fn_80a7e3b0 and the extent tables in anm_wait and fn_80a7e780; compared with zero"
+    },
+    {
+      "offset": 1560,
+      "size": 4,
+      "type": "u32",
+      "name": "effect_mode",
+      "note": "set to 1 in create_wait; passed as the mode argument of fn_80a7e720 in parent_wait"
+    },
+    {
+      "offset": 1564,
+      "size": 4,
+      "type": "u32",
+      "name": "vibration_flag",
+      "note": "read in down_wait; when non-zero the actor's class slot +0xD4 is called with the Vibration state"
+    }
+  ]
+}

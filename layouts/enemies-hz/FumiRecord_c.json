@@ -1,0 +1,12 @@
+{
+  "name": "FumiRecord_c",
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "owner",
+      "note": "the actor word passed as the victim to the fume and yoshi death setups (fn_80a365b0 modes 1 and 3, fn_80a36670 mode 1)"
+    }
+  ]
+}

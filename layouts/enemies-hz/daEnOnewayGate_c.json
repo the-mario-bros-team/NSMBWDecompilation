@@ -1,0 +1,57 @@
+{
+  "name": "daEnOnewayGate_c",
+  "base": "dEn_c",
+  "size": 1600,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1316,
+      "size": 4,
+      "type": "dHeapAllocator_c:0x1C",
+      "name": "heap",
+      "note": "dHeapAllocator_c ctor 0x80069020 in da_en_oneway_gate_c_class_init; createFrmHeap 0x800690C0 and adjustFrmHeap 0x800690E0 on it in fn_80ad9130"
+    },
+    {
+      "offset": 1344,
+      "size": 4,
+      "type": "u32",
+      "name": "res_file",
+      "note": "zeroed in da_en_oneway_gate_c_class_init; written by the model getRes 0x800DF180 in fn_80ad9130; receiver of GetResMdl 0x80239E30 in fn_80ad9130"
+    },
+    {
+      "offset": 1348,
+      "size": 4,
+      "type": "smdl_c:0xC",
+      "name": "static_mdl",
+      "note": "smdl_c ctor 0x8016A2F0 in da_en_oneway_gate_c_class_init; create 0x8016A3A0 and setSoftLight 0x80064BF0 in fn_80ad9130; the 0xC size ends at the next field"
+    },
+    {
+      "offset": 1360,
+      "size": 4,
+      "type": "i32",
+      "name": "direction",
+      "note": "index (0 to 3) read by fn_80ad93c0 (position step), fn_80ad9450 (facing angle), fn_80ad98b0 (box slot) and the contact callbacks fn_80ad9580, fn_80ad9660, fn_80ad9740 (compared with 2 and 3, or 0 and 1)"
+    },
+    {
+      "offset": 1364,
+      "size": 2,
+      "type": "s16",
+      "name": "angle_base",
+      "note": "lha in da_en_oneway_gate_execute_state_open and da_en_oneway_gate_execute_state_close; summed with angle_swing into the actor's z angle"
+    },
+    {
+      "offset": 1366,
+      "size": 2,
+      "type": "i16",
+      "name": "angle_swing",
+      "note": "stepped by the open and close steps (lha, sth) towards the per-side limit, with the clamp at that limit"
+    },
+    {
+      "offset": 1368,
+      "size": 4,
+      "type": "dBg_ctr_c:0xE8",
+      "name": "bg_ctr",
+      "note": "dBg_ctr_c ctor 0x8007F7A0 in da_en_oneway_gate_c_class_init; set 0x8007FA40 and entry 0x8007F900 in fn_80ad9470 with the three contact callbacks; size is the rest of the 0x640 allocation"
+    }
+  ]
+}

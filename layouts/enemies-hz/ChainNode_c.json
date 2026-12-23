@@ -1,0 +1,12 @@
+{
+  "name": "ChainNode_c",
+  "fields": [
+    {
+      "offset": 48,
+      "size": 4,
+      "type": "u32",
+      "name": "child",
+      "note": "next link of the chain; its vtable slot +0xC is probed on it in fn_80a38e50"
+    }
+  ]
+}

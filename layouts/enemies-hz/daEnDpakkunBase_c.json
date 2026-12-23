@@ -1,0 +1,108 @@
+{
+  "name": "daEnDpakkunBase_c",
+  "base": "dEn_c",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1316,
+      "size": 28,
+      "type": "dHeapAllocator_c",
+      "name": "heap",
+      "note": "createFrmHeap (0x800690C0) runs on it in allocate; dHeapAllocator dtor (0x80069060) in destruct; passed as the heap to the model and anmChr creators; size is the gap to 0x540"
+    },
+    {
+      "offset": 1344,
+      "size": 4,
+      "type": "u32",
+      "name": "pakkun_res",
+      "note": "getRes result (0x800DF180, \"pakkun\", \"g3d/pakkun.brres\") stored here in create_mdl; its address is then passed to GetResMdl and GetResAnmChr"
+    },
+    {
+      "offset": 1348,
+      "size": 64,
+      "type": "mdl_c",
+      "name": "model",
+      "note": "created by mdl create (0x80169D90) with the heap, dtor 0x80169D20 in destruct, soft light set in create_mdl; size is the gap to 0x584"
+    },
+    {
+      "offset": 1412,
+      "size": 64,
+      "type": "anmChr_c",
+      "name": "anim",
+      "note": "created by anmChr create (0x801650D0) from the model and the \"dokan_attack\" clip; fanm dtor (0x80168D80) in destruct; size is the gap to 0x5C4"
+    },
+    {
+      "offset": 1476,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "node7_pos",
+      "note": "12-byte copy of model node 7 written by 0x8016F130 in calc_jnt"
+    },
+    {
+      "offset": 1488,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "node6_pos",
+      "note": "12-byte copy of model node 6 written by 0x8016F130 in calc_jnt"
+    },
+    {
+      "offset": 1500,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_5dc"
+    },
+    {
+      "offset": 1504,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_5e0"
+    },
+    {
+      "offset": 1508,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_5e4"
+    },
+    {
+      "offset": 1512,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "node5_pos",
+      "note": "12-byte copy of model node 5 written by 0x8016F130 in calc_jnt"
+    },
+    {
+      "offset": 1524,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "node6_lift_pos",
+      "note": "12-byte copy of node 6 after the 6.0 y translation and concat (0x801C0540) in calc_jnt"
+    },
+    {
+      "offset": 1536,
+      "size": 4,
+      "type": "Block",
+      "name": "unk_600"
+    },
+    {
+      "offset": 1704,
+      "size": 4,
+      "type": "u32",
+      "name": "player_index",
+      "note": "index into the corner offset table in check_quake_death (shifted by 3); also the lookup key for the offset floats"
+    },
+    {
+      "offset": 1708,
+      "size": 4,
+      "type": "u32",
+      "name": "kill_latch",
+      "note": "set to 1 by kill and set_death_info_vanish; hit_callback_fire returns 1 at once when non-zero"
+    },
+    {
+      "offset": 1748,
+      "size": 2,
+      "type": "i16",
+      "name": "rot_z",
+      "note": "signed halfword (lha); advanced each frame in execute_state_die_ice_break by the per-index step; passed to the Z rotation helper 0x8016EEF0 in calc_mdl"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "name": "ContactRec_c",
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "player",
+      "note": "the other object pointer, read in both contact callbacks"
+    }
+  ]
+}

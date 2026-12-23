@@ -1,20 +1,30 @@
-//! `daEnLargeKuribo_c`: 5 functions.
-//!
-//! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! daEnLargeKuribo_c: the large Kuribo enemy actor, one 0x770-byte object.
+//! Built by da_en_large_kuribo_c_class_init on top of dEn_c; it owns a heap, a model, an animation holder, an allocator and an effect object.
+//! Its helpers spawn break effects (id 0x33), the named effect Wm_en_kuribobigsplit, and sound 0x200.
+//! Its walk helper starts the "walk" animation through the daEnLkuriboBase_c animation setters.
+//! Start with da_en_large_kuribo_c_class_init, then fn_80ab8290 for the walk clip.
 
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use super::common_ag::*;
+use crate::platform::rel;
+
+// Module data the code reads, and the addresses of its strings and state IDs.
+const F_8: usize = 0x80B2_FE4C;
+const F_16: usize = 0x80B2_FE48;
+const STR_WM_EN_KURIBOBIGSPLIT: u32 = 0x80B5_5E80;
+const F_0: usize = 0x80B2_FE10;
+const STR_WALK: u32 = 0x80B5_6190;
+const STR_WALK_2: u32 = 0x80B5_6188;
+
+/// `daEnLkuriboBase_c::setTexAnm( char*, m3d::playMode_e )`.
+const DA_EN_LKURIBO_BASE_SET_TEX_ANM: usize = 0x8003_42F0;
 
 
-/// Allocates and constructs one `0x770`-byte actor of the `0x80AB0000`
-/// bucket: model holder, clip holder, two sub-objects and the vtable.
-///
-/// The allocator is called with size `0x770`; the class vtable is written as
-/// `0x80304E10` first and replaced with `0x80B55E98` at the end, after the
-/// embedded holders have been constructed. The class name is not printed in
-/// the export.
+/// Allocates one large Kuribo actor, runs the base constructor, builds its embedded heap, model,
+/// animation, allocator and effect members, then sets the actor vtable and clears its flag words.
+/// Returns the new actor, or zero when allocation fails, in which case nothing else is done.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ab7930` at `0x80AB7930` (248 bytes)
@@ -36,23 +46,23 @@ use crate::game::enemies::*;
 /// high - allocation size, both vtable stores and every field offset are
 /// literal in the export.
 pub unsafe fn da_en_large_kuribo_c_class_init() -> usize {
-    let object = call1(FN_801628C0, 0x770) as usize;
+    let object = call1(F_BASE_NW, 0x770) as usize;
     if object != 0 {
-        call1(FN_80094E80, object as u32);
+        call1(D_EN_CT, object as u32);
         platform::write_u32(object + 0x60, 0x8030_4E10);
-        call1(FN_80069020, (object + 0x524) as u32);
+        call1(D_HEAP_ALLOCATOR_CT, (object + 0x524) as u32);
         platform::write_u32(object + 0x540, 0);
-        call1(FN_80169CD0, (object + 0x544) as u32);
-        call1(FN_80168D10, (object + 0x584) as u32);
-        platform::write_u32(object + 0x584, crate::platform::rel(0x80B3_30E0));
+        call1(MDL_CT, (object + 0x544) as u32);
+        call1(FANM_CT, (object + 0x584) as u32);
+        platform::write_u32(object + 0x584, rel(0x80B3_30E0));
         platform::write_u32(object + 0x5BC, 0);
         platform::write_u32(object + 0x5C0, 0x8032_95D8);
         platform::write_u32(object + 0x5C4, 0);
         platform::write_u32(object + 0x5C8, 0);
-        call1(FN_8016A5E0, (object + 0x5CC) as u32);
+        call1(M_ALLOCATOR_CT, (object + 0x5CC) as u32);
         platform::write_u32(object + 0x5C0, 0x8032_9548);
         platform::write_u32(object + 0x5E8, 0);
-        call1(FN_802D7AA0, (object + 0x5F0) as u32);
+        call1(EFFECT_CT, (object + 0x5F0) as u32);
         platform::write_u32(object + 0x5F0, 0x8032_9958);
         platform::write_u32(object + 0x704, 0);
         platform::write_u32(object + 0x708, 0);
@@ -60,18 +70,14 @@ pub unsafe fn da_en_large_kuribo_c_class_init() -> usize {
         platform::write_u8(object + 0x70D, 0);
         platform::write_u32(object + 0x710, 0);
         platform::write_u32(object + 0x714, 0);
-        platform::write_u32(object + 0x60, crate::platform::rel(0x80B5_5E98));
+        platform::write_u32(object + 0x60, rel(0x80B5_5E98));
     }
     object
 }
 
-/// Spawns the `0x33` break effect at the four corners of a rectangle around
-/// the actor's position.
-///
-/// The half extents are the two constants at `0x80B2FE48` (`16.0`) and
-/// `0x80B2FE4C` (`8.0`); the effect group byte at `+0x391` is shifted into
-/// bits 16..23 of the flags word, and the low bit pair `5` plus the corner
-/// index in bits 20..23 selects the four sub-effects.
+/// Spawns four effects of id 0x33 at points offset from the actor position by plus or minus 8 in x
+/// and by 0 or plus 16 in y. Each effect carries the actor group byte and its corner index in its
+/// flag word.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ab7e50` at `0x80AB7E50` (240 bytes)
@@ -95,8 +101,8 @@ pub unsafe fn da_en_large_kuribo_c_class_init() -> usize {
 /// high - the four vectors, the four flag words and both constants are literal
 /// (the constants were read from the REL data section).
 pub unsafe fn fn_80ab7e50(actor: usize) {
-    let dx = read_f32(crate::platform::rel(0x80B2_FE4C)); // 8.0
-    let dy = read_f32(crate::platform::rel(0x80B2_FE48)); // 16.0
+    let dx = ro_f32(F_8); // 8.0
+    let dy = ro_f32(F_16); // 16.0
     let x = read_f32(actor + 0xAC);
     let y = read_f32(actor + 0xB0);
     let z = read_f32(actor + 0xB4);
@@ -113,7 +119,7 @@ pub unsafe fn fn_80ab7e50(actor: usize) {
         // 0x80064610 keeps the address in a global (`0x80429D98`).
         let corner = crate::platform::GuestLocal::at_frame([0x2C, 0x20, 0x14, 0x8][index], *corner);
         call5(
-            FN_80064610,
+            D_ACTOR_CONSTRUCT,
             0x33,
             // observed 0x80AB7ED8: `oris r4,r31,0x100` - the corner index lives
             // in bits 24..31, not 20..23.
@@ -125,7 +131,8 @@ pub unsafe fn fn_80ab7e50(actor: usize) {
     }
 }
 
-/// Spawns the `Wm_en_kuribobigsplit` effect at the actor's world position.
+/// Reads the actor centre position and spawns the named effect "Wm_en_kuribobigsplit" at that
+/// position.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ab7f40` at `0x80AB7F40` (68 bytes)
@@ -148,11 +155,11 @@ pub unsafe fn fn_80ab7e50(actor: usize) {
 /// high - the effect name at `0x80B55E80` and the five-argument call are
 /// literal (the string was read from the REL data section).
 pub unsafe fn fn_80ab7f40(actor: usize) {
-    let mut position = crate::platform::GuestLocal::new( [0f32; 3]);
-    call2(FN_8006CED0, position.as_mut_ptr() as u32, actor as u32);
+    let mut position = GuestLocal::new([0f32; 3]);
+    call2(D_BASE_ACTOR_GET_CENTER_POS, position.as_mut_ptr() as u32, actor as u32);
     call5(
-        FN_8016C890,
-        crate::platform::rel(0x80B5_5E80), // "Wm_en_kuribobigsplit"
+        M_EF_CREATE_EFFECT,
+        rel(STR_WM_EN_KURIBOBIGSPLIT), // "Wm_en_kuribobigsplit"
         0,
         position.as_mut_ptr() as u32,
         0,
@@ -160,7 +167,8 @@ pub unsafe fn fn_80ab7f40(actor: usize) {
     );
 }
 
-/// Plays sound id `0x200` at the actor's position.
+/// Converts the actor position into a sound-source position and requests sound 0x200 from the sound
+/// object manager at that position.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ab8240` at `0x80AB8240` (80 bytes)
@@ -182,22 +190,19 @@ pub unsafe fn fn_80ab7f40(actor: usize) {
 /// # Confidence
 /// high - the manager load, the id and the four-argument call are literal.
 pub unsafe fn fn_80ab8240(actor: usize) {
-    let mut position = crate::platform::GuestLocal::new( [0u32; 5]);
-    call2(FN_8006A4B0, position.as_mut_ptr() as u32, (actor + 0xAC) as u32);
+    let mut position = GuestLocal::new([0u32; 5]);
+    call2(D_AUDIO_CVT_SND_OBJCT_POS, position.as_mut_ptr() as u32, (actor + 0xAC) as u32);
     call4(
-        FN_80197F00,
-        platform::read_u32(DAT_80429D5C),
+        SND_OBJCT_CMN_EMY_START_SOUND,
+        platform::read_u32(ENEMY_SOUND),
         0x200,
         position.as_mut_ptr() as u32,
         0,
     );
 }
 
-/// Starts the `walk` clip on both clip holders of the actor.
-///
-/// The rate passed to the first binder is the `f32` at `0x80B2FE10`, which is
-/// `0.0`; both name arguments point at copies of the string `walk`
-/// (`0x80B56190` and `0x80B56188`).
+/// Starts the walk animation on the actor: once through the model animation setter with rate 0.0
+/// and play mode 0, and once through the texture animation setter, both using the name "walk".
 ///
 /// # Original
 /// - Ghidra: `FUN_80ab8290` at `0x80AB8290` (84 bytes)
@@ -220,16 +225,16 @@ pub unsafe fn fn_80ab8240(actor: usize) {
 /// high - both name addresses and the rate constant are literal.
 pub unsafe fn fn_80ab8290(actor: usize) {
     call4_f64(
-        W72_FN_80034260,
-        read_f32(crate::platform::rel(0x80B2_FE10)) as f64,
+        DA_EN_LKURIBO_BASE_SET_ANM,
+        ro_f32(F_0) as f64,
         actor as u32,
-        crate::platform::rel(0x80B5_6190), // "walk"
+        rel(STR_WALK), // "walk"
         0,
     );
     call3(
-        W72_FN_800342F0,
+        DA_EN_LKURIBO_BASE_SET_TEX_ANM,
         actor as u32,
-        crate::platform::rel(0x80B5_6188), // "walk"
+        rel(STR_WALK_2), // "walk"
         0,
     );
 }

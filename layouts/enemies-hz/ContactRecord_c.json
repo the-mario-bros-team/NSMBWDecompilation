@@ -1,0 +1,12 @@
+{
+  "name": "ContactRecord_c",
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "player",
+      "note": "contact record word at +4 is the player object pointer"
+    }
+  ]
+}
