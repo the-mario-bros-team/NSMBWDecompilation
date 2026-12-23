@@ -300,21 +300,21 @@ pub unsafe fn fn_80607120(screen: usize) {
         let row = screen + index * 4;
         let source = ptr_at(row + 0x460);
         let target = ptr_at(ptr_at(row + 0x74) + 0x238);
-        platform::write_u32(target + 0x2C, LytPane::at(source as usize).unk_90());
-        platform::write_u32(target + 0x30, LytPane::at(source as usize).unk_a0());
-        platform::write_u32(target + 0x34, height);
-        platform::write_u32(target + 0x44, LytPane::at(source as usize).unk_84());
-        platform::write_u32(target + 0x48, LytPane::at(source as usize).unk_98());
+        platform::write_u32(target + LytPane::OFFSET_UNK_2C, LytPane::at(source as usize).unk_90());
+        platform::write_u32(target + LytPane::OFFSET_UNK_30, LytPane::at(source as usize).unk_a0());
+        platform::write_u32(target + LytPane::OFFSET_UNK_34, height);
+        platform::write_u32(target + LytPane::OFFSET_UNK_44, LytPane::at(source as usize).unk_84());
+        platform::write_u32(target + LytPane::OFFSET_UNK_48, LytPane::at(source as usize).unk_98());
         platform::write_u8(ptr_at(ptr_at(row + 0x74) + 0x23C) + 0xB8, visible);
     }
 
     let source = ptr_at(screen + 0x470);
     let target = ptr_at(ptr_at(screen + 0xDC) + 0x244);
-    platform::write_u32(target + 0x2C, LytPane::at(source as usize).unk_90());
-    platform::write_u32(target + 0x30, LytPane::at(source as usize).unk_a0());
-    platform::write_u32(target + 0x34, height);
-    platform::write_u32(target + 0x44, LytPane::at(source as usize).unk_84());
-    platform::write_u32(target + 0x48, LytPane::at(source as usize).unk_98());
+    platform::write_u32(target + LytPane::OFFSET_UNK_2C, LytPane::at(source as usize).unk_90());
+    platform::write_u32(target + LytPane::OFFSET_UNK_30, LytPane::at(source as usize).unk_a0());
+    platform::write_u32(target + LytPane::OFFSET_UNK_34, height);
+    platform::write_u32(target + LytPane::OFFSET_UNK_44, LytPane::at(source as usize).unk_84());
+    platform::write_u32(target + LytPane::OFFSET_UNK_48, LytPane::at(source as usize).unk_98());
     platform::write_u8(ptr_at(ptr_at(screen + 0xDC) + 0x250) + 0xB8, visible);
 }
 
