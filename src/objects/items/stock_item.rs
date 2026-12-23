@@ -485,9 +485,9 @@ pub unsafe fn fn_80642470(this: usize) {
     DStockItem::at(this).set_anim_latch((0x1E) as i32);
     let one = platform::read_f32(crate::platform::rel(0x807C_8300));
     let pane = platform::read_u32(this + DStockItem::OFFSET_ICON_PANE + 28) as usize;
-    if platform::read_f32(pane + 0x44) != one || platform::read_f32(pane + 0x48) != one {
-        platform::write_f32(pane + 0x44, one);
-        platform::write_f32(pane + 0x48, one);
+    if platform::read_f32(pane + FBase::OFFSET_MANAGER + 52) != one || platform::read_f32(pane + FBase::OFFSET_MANAGER + 56) != one {
+        platform::write_f32(pane + FBase::OFFSET_MANAGER + 52, one);
+        platform::write_f32(pane + FBase::OFFSET_MANAGER + 56, one);
     }
 }
 
@@ -555,7 +555,7 @@ pub unsafe fn fn_80642510(this: usize, index: usize) -> u32 {
 pub unsafe fn fn_80642cc0(this: usize, value: u32, index: usize) {
     let block = DStockItem::at(this).model_block() as usize;
     DStockItemBlock::at(block).set_unk_262(1);
-    platform::write_u32(block + 0x264 + index * 4, value);
+    platform::write_u32(block + DStockItemBlock::OFFSET_UNK_264 + index * 4, value);
 }
 
 /// Reopens the item window after the close animation.
@@ -642,8 +642,8 @@ pub unsafe fn fn_80643350(screen: usize) {
             platform::write_u8(screen + DStockItem::OFFSET_PLAYER_ACTIVE + player, 1);
             let record = (screen as isize + slot * 4) as usize;
             let pane = DStockItemRecord::at(record).unk_2e4() as usize;
-            platform::write_u8(pane + 0x261, 1);
-            platform::write_u8(pane + 0x267, 1);
+            platform::write_u8(pane + DStockItem::OFFSET_USE_PANE + 21, 1);
+            platform::write_u8(pane + DStockItem::OFFSET_USE_PANE + 27, 1);
             let count = DStockItem::at(screen).used_slot_count() as u32 + 1;
             DStockItem::at(screen).set_used_slot_count((count) as i32);
         }
@@ -1708,7 +1708,7 @@ pub unsafe fn fn_80643d40(this: usize) {
         if platform::read_u8(this + DStockItem::OFFSET_PLAYER_ACTIVE + index) != 0 {
             let slot = platform::read_u32(0x8035_4E60 + index * 4) as usize;
             let pane = platform::read_u32(this + DStockItem::OFFSET_PLAYER_ACTOR + slot * 4) as usize;
-            platform::write_u8(pane + 0x269, 1);
+            platform::write_u8(pane + DStockItem::OFFSET_USE_PANE + 29, 1);
         }
         index += 1;
     }
@@ -1716,7 +1716,7 @@ pub unsafe fn fn_80643d40(this: usize) {
     let mut slot = 0usize;
     while slot < 7 {
         let pane = platform::read_u32(this + DStockItem::OFFSET_SLOT_RECORD + slot * 4) as usize;
-        platform::write_u8(pane + 0x209, 0);
+        platform::write_u8(pane + DStockItem::OFFSET_UNK_209, 0);
         // observed: r3 holds the pane pointer; the export shows no parameter.
         abi_call1!(crate::platform::rel(0x8076_78C0), pane);
         slot += 1;
