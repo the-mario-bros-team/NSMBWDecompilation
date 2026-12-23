@@ -8,6 +8,7 @@
 use crate::game::enemies::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEn, DaEnJumpdai};
+use crate::game::layouts::{FBase};
 
 
 /// Constructs the `0x670`-byte `jump_step` platform in place.
@@ -93,7 +94,7 @@ pub unsafe fn fn_80a95e70(actor: usize) -> u32 {
     DaEnJumpdai::at(actor).set_spawn_z(crate::game::layouts::DBaseActor::at(actor as usize).pos().z());
     crate::platform::in_frame(crate::platform::rel(0x80A9_68D0u32), || fn_80a968d0(actor));
 
-    let flags = platform::read_u32(actor + 4);
+    let flags = FBase::at(actor).params();
     crate::game::layouts::DActor::at(actor as usize).set_unk_364(8);
     DaEnJumpdai::at(actor).set_mode((flags >> 0x1C) as i32);
     DaEnJumpdai::at(actor).set_variant(((flags >> 8) & 0xF) as i32);
