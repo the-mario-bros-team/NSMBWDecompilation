@@ -8,6 +8,7 @@
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
+use crate::game::layouts::{DaLightBlock};
 
 
 /// Per-frame update of the carrier while the fall animation plays.
@@ -38,12 +39,12 @@ use crate::game::layouts::{DActor, DBaseActor};
 /// two-word vector is `// inferred:` from the consecutive `0x80429D08` words,
 /// and `0x806E8990` is a body Ghidra could not decode.
 pub unsafe fn fn_806e8c40(this: usize) {
-    if platform::read_u32(this + 0x6A8) == 0 {
+    if DaLightBlock::at(this).unk_6a8() == 0 {
         crate::platform::in_frame(crate::platform::rel(0x806E_89A0u32), || fn_806e89a0(this, 0));
     }
     abi_call1!(0x8006_CDE0, this);
     abi_call1!(0x8009_55F0, this);
-    if platform::read_u32(this + 0x6AC) != 0 {
+    if DaLightBlock::at(this).range_created() != 0 {
         abi_call1!(0x8007_FDA0, this + 0x5AC);
     }
 
@@ -53,16 +54,16 @@ pub unsafe fn fn_806e8c40(this: usize) {
         // `stfs f0,0xEC(r29)` before the counter test: y speed is cleared on
         // both paths.
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(f32::from_bits(zero));
-        if platform::read_i32(this + 0x694) < 1 {
+        if DaLightBlock::at(this).bounce_count() < 1 {
             let damped = crate::game::layouts::DBaseActor::at(this as usize).speed().x() * platform::read_f32(crate::platform::rel(0x807C_BDF4));
             crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(platform::read_f32(crate::platform::rel(0x807C_BDF8)));
             crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(damped);
-            if platform::read_u8(this + 0x45D) != 0 {
+            if DaLightBlock::at(this).half_speed() != 0 {
                 // observed: the C multiplies the two constants in double
                 // precision before the store.
                 crate::game::layouts::DBaseActor::at(this as usize).speed().set_y((platform::read_f32(crate::platform::rel(0x807C_BDF8)) * platform::read_f32(crate::platform::rel(0x807C_BDF4))) as f32);
             }
-            platform::write_i32(this + 0x694, platform::read_i32(this + 0x694) + 1);
+            platform::write_i32(this + DaLightBlock::OFFSET_BOUNCE_COUNT, DaLightBlock::at(this).bounce_count() + 1);
         } else {
             landed = true;
             crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(f32::from_bits(zero));
@@ -124,7 +125,7 @@ pub unsafe fn fn_806e8de0(this: usize) {
         4,
         ((crate::game::layouts::DActor::at(this as usize).owner_player() as u8) as i8 as i32) as u32
     );
-    platform::write_u32(this + 0x6AC, 0);
+    DaLightBlock::at(this).set_range_created(0);
 }
 
 /// Detaches the rider and clears the carrier's ride flags.
@@ -204,9 +205,9 @@ pub unsafe fn fn_806e8e80(this: usize) {
     } else {
         let squeezed = (state & 2) != 0;
         if squeezed {
-            platform::write_u32(this + 0x590, platform::read_u32(this + 0x590) | 0x0090_0000);
-            platform::write_u32(this + 0x59C, platform::read_u32(this + 0x59C) | 0x0090_0000);
-            platform::write_u8(this + 0x284, crate::game::layouts::DActor::at(this as usize).owner_player() as u8);
+            platform::write_u32(this + DaLightBlock::OFFSET_UNK_590, DaLightBlock::at(this).unk_590() | 0x0090_0000);
+            platform::write_u32(this + DaLightBlock::OFFSET_UNK_59C, DaLightBlock::at(this).unk_59c() | 0x0090_0000);
+            DaLightBlock::at(this).set_unk_284(crate::game::layouts::DActor::at(this as usize).owner_player() as u8);
         }
         crate::game::layouts::DActor::at(this as usize).set_facing(crate::game::layouts::DActor::at(this as usize).unk_130());
         crate::game::layouts::DBaseActor::at(this as usize).set_gravity(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_BE04))));
@@ -264,14 +265,14 @@ pub unsafe fn fn_806e8fd0(this: usize) {
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_BE1C))));
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(platform::read_f32(crate::platform::rel(0x807C_BDBC)));
     crate::platform::in_frame(crate::platform::rel(0x806E_8A30u32), || fn_806e8a30(this));
-    platform::write_u32(this + 0x690, 0x12);
-    platform::write_u32(this + 0x694, 0);
-    platform::write_u32(this + 0x698, 1);
-    platform::write_u32(this + 0x6A0, 1);
+    DaLightBlock::at(this).set_hold_timer(0x12);
+    DaLightBlock::at(this).set_bounce_count(0);
+    DaLightBlock::at(this).set_yaw_latch(1);
+    DaLightBlock::at(this).set_unk_6a0(1);
     abi_call1!(0x8007_F950, this + 0x5AC);
-    platform::write_u32(this + 0x6AC, 0);
+    DaLightBlock::at(this).set_range_created(0);
     crate::game::layouts::DActor::at(this as usize).cc().set_unk_2d(9);
-    crate::game::layouts::DBaseActor::at(this as usize).pos().set_z(f32::from_bits(platform::read_u32(this + 0x6B0)));
+    crate::game::layouts::DBaseActor::at(this as usize).pos().set_z(f32::from_bits(DaLightBlock::at(this).home_z().to_bits()));
 }
 
 /// Per-frame update of the carrier while it waits on the ground.
@@ -301,29 +302,29 @@ pub unsafe fn fn_806e8fd0(this: usize) {
 /// from the dispatch in [`fn_806e8780`] and the class itself stays
 /// `// unknown:`.
 pub unsafe fn fn_806e90e0(this: usize) {
-    if platform::read_u32(this + 0x690) != 0 {
-        platform::write_u32(this + 0x690, platform::read_u32(this + 0x690) - 1);
+    if DaLightBlock::at(this).hold_timer() != 0 {
+        platform::write_u32(this + DaLightBlock::OFFSET_HOLD_TIMER, DaLightBlock::at(this).hold_timer() - 1);
     }
-    if platform::read_u32(this + 0x690) == 0 && platform::read_u32(this + 0x6A8) == 0 {
+    if DaLightBlock::at(this).hold_timer() == 0 && DaLightBlock::at(this).unk_6a8() == 0 {
         crate::platform::in_frame(crate::platform::rel(0x806E_89A0u32), || fn_806e89a0(this, 0));
-        platform::write_u32(this + 0x67C, 0x1000);
+        DaLightBlock::at(this).set_unk_67c(0x1000);
     }
     abi_call1!(0x8006_CDE0, this);
     abi_call1!(0x8009_55F0, this);
     crate::platform::in_frame(crate::platform::rel(0x806E_8840u32), || fn_806e8840(this));
 
     if abi_call1!(0x8007_2BC0, this + DActor::OFFSET_BC) != 0 {
-        if platform::read_i32(this + 0x694) == 0 {
+        if DaLightBlock::at(this).bounce_count() == 0 {
             let damped = crate::game::layouts::DBaseActor::at(this as usize).speed().x() * platform::read_f32(crate::platform::rel(0x807C_BDF4));
             crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(platform::read_f32(crate::platform::rel(0x807C_BDF8)));
             crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(damped);
-            if platform::read_u8(this + 0x45D) != 0 {
+            if DaLightBlock::at(this).half_speed() != 0 {
                 crate::game::layouts::DBaseActor::at(this as usize).speed().set_y((platform::read_f32(crate::platform::rel(0x807C_BDF8)) * platform::read_f32(crate::platform::rel(0x807C_BDF4))) as f32);
             }
-            platform::write_i32(this + 0x694, platform::read_i32(this + 0x694) + 1);
+            platform::write_i32(this + DaLightBlock::OFFSET_BOUNCE_COUNT, DaLightBlock::at(this).bounce_count() + 1);
         } else {
             crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_BDBC))));
-            platform::write_u32(this + 0x6A0, 0);
+            DaLightBlock::at(this).set_unk_6a0(0);
             // observed: the class vtable lives at +0x60.
             actor_method1(this, 0xD4, crate::platform::rel(0x8082_E408));
         }
@@ -334,7 +335,7 @@ pub unsafe fn fn_806e90e0(this: usize) {
     if abi_call1!(0x8009_7050, this) != 0 {
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(-crate::game::layouts::DBaseActor::at(this as usize).speed().x());
     }
-    if platform::read_u32(this + 0x6AC) != 0 {
+    if DaLightBlock::at(this).range_created() != 0 {
         abi_call1!(0x8007_FDA0, this + 0x5AC);
     }
     // unknown: 0x806E8990 is a body Ghidra could not decode; kept by address.
@@ -375,16 +376,16 @@ pub unsafe fn fn_806e9250(this: usize) {
     // unknown: 0x806E8A30 resets the sub-object state; r3 still holds `this`.
     abi_call1!(crate::platform::rel(0x806E_8A30), this);
 
-    platform::write_u32(this + 0x690, 0x12);
-    platform::write_u32(this + 0x694, 0);
-    platform::write_u32(this + 0x698, 1);
-    platform::write_u32(this + 0x6A0, 1);
+    DaLightBlock::at(this).set_hold_timer(0x12);
+    DaLightBlock::at(this).set_bounce_count(0);
+    DaLightBlock::at(this).set_yaw_latch(1);
+    DaLightBlock::at(this).set_unk_6a0(1);
 
     // unknown: 0x8007F950 resets the sub-object at this+0x5AC.
     abi_call1!(0x8007_F950, this + 0x5AC);
 
-    platform::write_u32(this + 0x6AC, 0);
-    crate::game::layouts::DBaseActor::at(this as usize).pos().set_z(platform::read_f32(this + 0x6B0));
+    DaLightBlock::at(this).set_range_created(0);
+    crate::game::layouts::DBaseActor::at(this as usize).pos().set_z(DaLightBlock::at(this).home_z());
 }
 
 
@@ -655,9 +656,9 @@ pub unsafe fn fn_806e8140(actor: usize) {
         crate::platform::rel(0x807F_DC18u32),
         crate::platform::rel(0x807F_DC00u32)
     );
-    platform::write_u32(actor + 0x540, resource);
+    DaLightBlock::at(actor).set_brres_resource(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + 0x540, crate::platform::rel(0x807F_DC18u32));
+    let model = abi_call2!(0x8023_9E30, actor + DaLightBlock::OFFSET_BRRES_RESOURCE, crate::platform::rel(0x807F_DC18u32));
     let mut model_slot = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
         0x8016_9D90,
@@ -734,7 +735,7 @@ pub unsafe fn fn_806e87d0(this: usize, player: usize) {
     let vtable = platform::read_u32(player + DBase::OFFSET_VPTR) as usize;
     let character = abi_call1!(platform::read_u32(vtable + 0x6C) as usize, player) as usize;
     DActor::at(this).set_owner_player((platform::read_u8(character)) as i8);
-    platform::write_u32(this + 0x5E4, player as u32);
+    DaLightBlock::at(this).set_rider_actor(player as u32);
     // observed: this family keeps its vtable at +0x60, not at +0x00.
     actor_method1(this, 0xD4, crate::platform::rel(0x8082_E448));
 }
@@ -762,12 +763,12 @@ pub unsafe fn fn_806e87d0(this: usize, player: usize) {
 /// # Confidence
 /// high - the latch test, the wrapped call and the clear are literal.
 pub unsafe fn fn_806e8840(this: usize) {
-    if platform::read_u32(this + 0x698) != 0 {
+    if DaLightBlock::at(this).yaw_latch() != 0 {
         let mut yaw = crate::platform::GuestLocal::new( [DBaseActor::at(this).angle().y() as u16]);
         let wrapped = abi_call3!(0x8015_F4F0, yaw.as_mut_ptr(), 0, 0x800);
         DBaseActor::at(this).angle().set_y((yaw[0]) as i16);
         if wrapped != 0 {
-            platform::write_u32(this + 0x698, 0);
+            DaLightBlock::at(this).set_yaw_latch(0);
         }
     }
 }
@@ -798,7 +799,7 @@ pub unsafe fn fn_806e8840(this: usize) {
 /// # Confidence
 /// high - the guard, the six arguments and the four stores are literal.
 pub unsafe fn fn_806e89a0(this: usize, owner: u32) {
-    if platform::read_u32(this + 0x6AC) != 0 {
+    if DaLightBlock::at(this).range_created() != 0 {
         return;
     }
     let zero = platform::read_u32(crate::platform::rel(0x807C_BDFC));
@@ -812,10 +813,10 @@ pub unsafe fn fn_806e89a0(this: usize, owner: u32) {
         DActor::at(this).layer(),
         offset.as_mut_ptr()
     );
-    platform::write_u32(this + 0x67C, 0x800);
+    DaLightBlock::at(this).set_unk_67c(0x800);
     abi_call1!(0x8007_F900, this + 0x5AC);
-    platform::write_u32(this + 0x5E4, owner);
-    platform::write_u32(this + 0x6AC, 1);
+    DaLightBlock::at(this).set_rider_actor(owner);
+    DaLightBlock::at(this).set_range_created(1);
 }
 
 /// Lifts the carrier when two or more contacts overlap its range.
@@ -867,16 +868,16 @@ pub unsafe fn fn_806e8a30(this: usize) {
         saved_x
     };
 
-    platform::write_u32(this + 0x584, platform::read_u32(this + 0x584) | 0x8000_0000);
-    platform::write_u32(this + 0x590, platform::read_u32(this + 0x590) | 0x8000_0000);
-    platform::write_u32(this + 0x59C, platform::read_u32(this + 0x59C) | 0x8000_0000);
+    platform::write_u32(this + DaLightBlock::OFFSET_UNK_584, DaLightBlock::at(this).unk_584() | 0x8000_0000);
+    platform::write_u32(this + DaLightBlock::OFFSET_UNK_590, DaLightBlock::at(this).unk_590() | 0x8000_0000);
+    platform::write_u32(this + DaLightBlock::OFFSET_UNK_59C, DaLightBlock::at(this).unk_59c() | 0x8000_0000);
 
     let mut count = 0u8;
     if abi_call1!(0x8007_2BC0, this + DActor::OFFSET_BC) != 0 {
         count = 1;
     }
     let mut flags = count;
-    if abi_call2!(0x8006_EF40, this + DActor::OFFSET_BC, platform::read_u32(this + 0x274)) != 0 {
+    if abi_call2!(0x8006_EF40, this + DActor::OFFSET_BC, DaLightBlock::at(this).unk_274()) != 0 {
         flags = 2;
     }
     let mut probe = crate::platform::GuestLocal::new( [platform::read_f32(crate::platform::rel(0x807C_BE00))]);
@@ -900,13 +901,13 @@ pub unsafe fn fn_806e8a30(this: usize) {
         DBaseActor::at(this).pos().set_x(f32::from_bits(saved_x));
         DBaseActor::at(this).pos().set_y(raise + saved_y);
         if character != 0 {
-            platform::write_u32(this + 0x5E4, character as u32);
+            DaLightBlock::at(this).set_rider_actor(character as u32);
         }
     }
 
-    platform::write_u32(this + 0x584, platform::read_u32(this + 0x584) & 0x7FFF_FFFF);
-    platform::write_u32(this + 0x590, platform::read_u32(this + 0x590) & 0x7FFF_FFFF);
-    platform::write_u32(this + 0x59C, platform::read_u32(this + 0x59C) & 0x7FFF_FFFF);
+    platform::write_u32(this + DaLightBlock::OFFSET_UNK_584, DaLightBlock::at(this).unk_584() & 0x7FFF_FFFF);
+    platform::write_u32(this + DaLightBlock::OFFSET_UNK_590, DaLightBlock::at(this).unk_590() & 0x7FFF_FFFF);
+    platform::write_u32(this + DaLightBlock::OFFSET_UNK_59C, DaLightBlock::at(this).unk_59c() & 0x7FFF_FFFF);
 }
 
 /// Resets the `+0x5AC` sub-object and reports success.
@@ -969,10 +970,10 @@ pub unsafe fn fn_806e81f0(this: usize) {
     let z = DBaseActor::at(this).pos().z();
     let w = platform::read_f32(crate::platform::rel(0x807F_DBDC));
 
-    platform::write_f32(this + 0x6D4, x);
-    platform::write_f32(this + 0x6D8, y);
-    platform::write_f32(this + 0x6DC, z);
-    platform::write_f32(this + 0x6E0, w);
+    DaLightBlock::at(this).transform_pos().set_x(x);
+    DaLightBlock::at(this).transform_pos().set_y(y);
+    DaLightBlock::at(this).transform_pos().set_z(z);
+    DaLightBlock::at(this).set_unk_6e0(w);
 
     // observed: `lwzu r12,0x6D0(r3)` updates r3 to this+0x6D0 before loading
     // the vtable, so the receiver is the sub-object, not `this`.
@@ -1212,10 +1213,10 @@ pub unsafe fn fn_806e8340(this: usize, other: usize) {
         };
         if !blocked {
             let pick = abi_call1!(0x800B_2EE0, 2) as usize;
-            platform::write_u32(this + 0x694, 0);
+            DaLightBlock::at(this).set_bounce_count(0);
             let mut x = platform::read_f32(crate::platform::rel(0x807C_BDE8) + pick * 4);
             let mut y = platform::read_f32(crate::platform::rel(0x807C_BDF0));
-            if platform::read_u8(this + 0x45D) != 0 {
+            if DaLightBlock::at(this).half_speed() != 0 {
                 let half = platform::read_f32(crate::platform::rel(0x807C_BDF4));
                 x *= half;
                 y *= half;
@@ -1231,7 +1232,7 @@ pub unsafe fn fn_806e8340(this: usize, other: usize) {
         let pick = abi_call1!(0x800B_2EE0, 2) as usize;
         let y = platform::read_f32(crate::platform::rel(0x807C_BDF0));
         let x = platform::read_u32(crate::platform::rel(0x807C_BDE8) + pick * 4);
-        platform::write_u32(this + 0x694, 0);
+        DaLightBlock::at(this).set_bounce_count(0);
         DBaseActor::at(this).speed().set_x(f32::from_bits(x));
         DBaseActor::at(this).speed().set_y(y);
     }
