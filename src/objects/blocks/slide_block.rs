@@ -8,6 +8,7 @@
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
+use crate::game::layouts::{DaSlideBlock};
 
 
 /// Per-frame driver: watches for the landing motion and queues sound `0x26F`.
@@ -45,13 +46,13 @@ pub unsafe fn fn_80738f00(actor: usize) {
     let mut sample = crate::platform::GuestLocal::new( [0u32; 2]);
     let manager = platform::read_u32(0x8042_9D60);
     if abi_call1!(0x8007_2BC0, actor + DActor::OFFSET_BC) == 0 {
-        platform::write_u32(actor + 0x460, 0);
+        DaSlideBlock::at(actor).set_landing_latch(0);
     } else {
-        if platform::read_i32(actor + 0x460) == 0 {
+        if DaSlideBlock::at(actor).landing_latch() == 0 {
             abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
             abi_call4!(0x8019_8C30, manager, 0x26F, sample.as_ptr() as u32, 0);
         }
-        platform::write_u32(actor + 0x460, 1);
+        DaSlideBlock::at(actor).set_landing_latch(1);
         crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_DBE4))));
     }
 
@@ -95,11 +96,11 @@ pub unsafe fn fn_80738f00(actor: usize) {
 pub unsafe fn fn_80738ff0(actor: usize) {
     crate::platform::in_frame(crate::platform::rel(0x8073_8690u32), || fn_80738690(actor));
 
-    let half_y = 0.5f32 * platform::read_f32(actor + 0x468);
-    let half_x = 0.5f32 * platform::read_f32(actor + 0x464);
+    let half_y = 0.5f32 * DaSlideBlock::at(actor).half_extent_y();
+    let half_x = 0.5f32 * DaSlideBlock::at(actor).half_extent_x();
 
-    platform::write_u32(actor + 0x578, 2);
-    platform::write_u32(actor + 0x47C, platform::read_u32(actor + 0x47C) | 0x90_0000);
+    DaSlideBlock::at(actor).set_unk_578(2);
+    platform::write_u32(actor + DaSlideBlock::OFFSET_COLLISION_RECORD_B, DaSlideBlock::at(actor).collision_record_b() | 0x90_0000);
     crate::game::layouts::DActor::at(actor as usize).cc().set_unk_28(1.0f32 + half_y);
     crate::game::layouts::DActor::at(actor as usize).cc().set_unk_24(1.0f32 + half_x);
     abi_call3!(0x8006_5480, actor, 7, (crate::game::layouts::DActor::at(actor as usize).owner_player() as u8) as i8 as i32 as u32);
@@ -179,15 +180,15 @@ pub unsafe fn fn_80739300(actor: usize) {
     pitch += lift;
     crate::game::layouts::DBaseActor::at(actor as usize).speed_target().set_x(yaw);
 
-    let half_y = 0.5f32 * platform::read_f32(actor + 0x468);
-    let half_x = 0.5f32 * platform::read_f32(actor + 0x464);
+    let half_y = 0.5f32 * DaSlideBlock::at(actor).half_extent_y();
+    let half_x = 0.5f32 * DaSlideBlock::at(actor).half_extent_x();
     let sway = 2.0f32 * platform::read_f32(crate::platform::rel(0x807C_DBD0) + index);
     let span = 2.0f32 + half_y;
 
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(pitch);
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(-1.0f32);
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(0.0f32);
-    platform::write_u32(actor + 0x460, 0);
+    DaSlideBlock::at(actor).set_landing_latch(0);
     crate::game::layouts::DActor::at(actor as usize).cc().set_unk_1c(sway);
     crate::game::layouts::DActor::at(actor as usize).cc().set_unk_20(span);
     crate::game::layouts::DActor::at(actor as usize).cc().set_unk_24(half_x);
@@ -196,10 +197,10 @@ pub unsafe fn fn_80739300(actor: usize) {
     crate::game::layouts::DActor::at(actor as usize).cc().set_unk_30(crate::game::layouts::DActor::at(actor as usize).cc().unk_30() | 0xB0);
     crate::game::layouts::DActor::at(actor as usize).cc().set_unk_34(crate::game::layouts::DActor::at(actor as usize).cc().unk_34() | 0x200);
     abi_call1!(0x8006_5CB0, actor);
-    platform::write_u32(actor + 0x57C, platform::read_u32(actor + 0x57C) | 0x1000);
-    platform::write_u32(actor + 0x47C, platform::read_u32(actor + 0x47C) | 0x9C_0000);
-    platform::write_u32(actor + 0x46C, platform::read_u32(actor + 0x46C) | 0xC_0000);
-    platform::write_u32(actor + 0x48C, platform::read_u32(actor + 0x48C) | 0x9C_0000);
+    platform::write_u32(actor + DaSlideBlock::OFFSET_UNK_57C, DaSlideBlock::at(actor).unk_57c() | 0x1000);
+    platform::write_u32(actor + DaSlideBlock::OFFSET_COLLISION_RECORD_B, DaSlideBlock::at(actor).collision_record_b() | 0x9C_0000);
+    platform::write_u32(actor + DaSlideBlock::OFFSET_COLLISION_RECORD_A, DaSlideBlock::at(actor).collision_record_a() | 0xC_0000);
+    platform::write_u32(actor + DaSlideBlock::OFFSET_COLLISION_RECORD_C, DaSlideBlock::at(actor).collision_record_c() | 0x9C_0000);
 }
 
 /// Frame driver for the "driven" state: queues sound `0x26D` on the first
@@ -239,14 +240,14 @@ pub unsafe fn fn_807394b0(actor: usize) {
     let mut link = crate::platform::GuestLocal::new( [0u32; 2]);
     let manager = platform::read_u32(0x8042_9D60);
     if abi_call1!(0x8007_2BC0, actor + DActor::OFFSET_BC) == 0 {
-        platform::write_u32(actor + 0x460, 0);
+        DaSlideBlock::at(actor).set_landing_latch(0);
     } else {
-        if platform::read_i32(actor + 0x460) == 0 {
+        if DaSlideBlock::at(actor).landing_latch() == 0 {
             abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
             abi_call4!(0x8019_8C30, manager, 0x26F, sample.as_ptr() as u32, 0);
         }
         let owner = platform::read_u32(actor);
-        platform::write_u32(actor + 0x460, 1);
+        DaSlideBlock::at(actor).set_landing_latch(1);
         crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(0.0f32);
         abi_call2!(0x8006_A4B0, link.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
         abi_call5!(0x8019_9390, manager, 0x26D, owner, link.as_ptr() as u32, 0);
@@ -282,9 +283,9 @@ pub unsafe fn fn_807394b0(actor: usize) {
 /// medium - every call and mask is literal; the bitfield owner at `+0x590`
 /// keeps its `// unknown:` element type.
 pub unsafe fn fn_807395b0(actor: usize) {
-    platform::write_u32(actor + 0x590, platform::read_u32(actor + 0x590) & 0xFFFF_FFFD);
-    abi_call2!(0x800B_8250, actor + 0x590, 2);
-    abi_call1!(0x800B_82D0, actor + 0x590);
+    platform::write_u32(actor + DaSlideBlock::OFFSET_INTERFACE_BITS, DaSlideBlock::at(actor).interface_bits() & 0xFFFF_FFFD);
+    abi_call2!(0x800B_8250, actor + DaSlideBlock::OFFSET_INTERFACE_BITS, 2);
+    abi_call1!(0x800B_82D0, actor + DaSlideBlock::OFFSET_INTERFACE_BITS);
 
     let mut sample = crate::platform::GuestLocal::new( [0u32; 2]);
     abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
@@ -439,14 +440,14 @@ pub unsafe fn fn_80739880(actor: usize) {
     let step_y = DBaseActor::at(actor).scale().y() * step;
     let step_x = DBaseActor::at(actor).scale().z() * step;
 
-    platform::write_u32(actor + 0x49C, 0x3C);
-    platform::write_f32(actor + 0x4A0, step_z);
-    platform::write_f32(actor + 0x4A4, step_y);
-    platform::write_f32(actor + 0x4A8, step_x);
-    platform::write_u32(actor + 0x590, platform::read_u32(actor + 0x590) & 0xFFFF_FFFD);
-    abi_call2!(0x800B_8250, actor + 0x590, 4);
+    DaSlideBlock::at(actor).set_release_frames(0x3C);
+    DaSlideBlock::at(actor).set_release_step_x(step_z);
+    DaSlideBlock::at(actor).set_release_step_y(step_y);
+    DaSlideBlock::at(actor).set_release_step_z(step_x);
+    platform::write_u32(actor + DaSlideBlock::OFFSET_INTERFACE_BITS, DaSlideBlock::at(actor).interface_bits() & 0xFFFF_FFFD);
+    abi_call2!(0x800B_8250, actor + DaSlideBlock::OFFSET_INTERFACE_BITS, 4);
 
-    let fall = 0.5f32 * platform::read_f32(actor + 0x468) / 60.0f32;
+    let fall = 0.5f32 * DaSlideBlock::at(actor).half_extent_y() / 60.0f32;
     DBaseActor::at(actor).speed().set_x(0.0f32);
     DBaseActor::at(actor).speed().set_z(0.0f32);
     DBaseActor::at(actor).speed().set_y(fall);
@@ -482,14 +483,14 @@ pub unsafe fn fn_80739950(actor: usize) {
     abi_call1!(0x8007_F950, actor + 0x4AC);
     platform::call1(0x8006_CD40, actor as u32);
 
-    let remaining = platform::read_i32(actor + 0x49C) - 1;
-    let velocity_x = DBaseActor::at(actor).scale().x() - platform::read_f32(actor + 0x4A0);
-    let velocity_y = DBaseActor::at(actor).scale().y() - platform::read_f32(actor + 0x4A4);
-    let velocity_z = DBaseActor::at(actor).scale().z() - platform::read_f32(actor + 0x4A8);
+    let remaining = DaSlideBlock::at(actor).release_frames() - 1;
+    let velocity_x = DBaseActor::at(actor).scale().x() - DaSlideBlock::at(actor).release_step_x();
+    let velocity_y = DBaseActor::at(actor).scale().y() - DaSlideBlock::at(actor).release_step_y();
+    let velocity_z = DBaseActor::at(actor).scale().z() - DaSlideBlock::at(actor).release_step_z();
     DBaseActor::at(actor).scale().set_x(velocity_x);
     DBaseActor::at(actor).scale().set_y(velocity_y);
     DBaseActor::at(actor).scale().set_z(velocity_z);
-    platform::write_i32(actor + 0x49C, remaining);
+    DaSlideBlock::at(actor).set_release_frames(remaining);
     if remaining < 0 {
         abi_call2!(0x8006_4D10, actor, 1);
     }
@@ -747,9 +748,9 @@ pub unsafe fn fn_80737f30(actor: usize) {
         crate::platform::rel(0x8080_DF7Cu32),
         crate::platform::rel(0x8080_DF6Cu32)
     );
-    platform::write_u32(actor + 0x3EC, resource);
+    DaSlideBlock::at(actor).set_brres_resource(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + 0x3EC, crate::platform::rel(0x8080_DF80u32));
+    let model = abi_call2!(0x8023_9E30, actor + DaSlideBlock::OFFSET_BRRES_RESOURCE, crate::platform::rel(0x8080_DF80u32));
     let mut model_binding = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
         0x8016_9D90,
@@ -762,8 +763,8 @@ pub unsafe fn fn_80737f30(actor: usize) {
     );
     abi_call1!(0x8006_4BF0, actor + 0x3F0);
 
-    let clip = abi_call2!(0x8023_A270, actor + 0x3EC, crate::platform::rel(0x8080_DF80u32));
-    platform::write_u32(actor + 0x430, clip);
+    let clip = abi_call2!(0x8023_A270, actor + DaSlideBlock::OFFSET_BRRES_RESOURCE, crate::platform::rel(0x8080_DF80u32));
+    DaSlideBlock::at(actor).set_clip_handle(clip);
     let mut clip_model = crate::platform::GuestLocal::new( [model]);
     let mut clip_value = crate::platform::GuestLocal::new( [clip]);
     abi_call6!(
@@ -775,7 +776,7 @@ pub unsafe fn fn_80737f30(actor: usize) {
         0,
         1
     );
-    let mut clip_slot = crate::platform::GuestLocal::new( [platform::read_u32(actor + 0x430)]);
+    let mut clip_slot = crate::platform::GuestLocal::new( [DaSlideBlock::at(actor).clip_handle()]);
     abi_call5!(
         0x8016_7800,
         actor + 0x434,
@@ -832,7 +833,7 @@ pub unsafe fn fn_80738050(actor: usize) -> u32 {
     vmethod0(actor + 0x394, 0x10);
     vmethod0(actor + 0x434, 0x14);
     abi_call1!(0x8007_FDA0, actor + 0x4AC);
-    abi_call1!(0x800B_8110, actor + 0x590);
+    abi_call1!(0x800B_8110, actor + DaSlideBlock::OFFSET_INTERFACE_BITS);
     abi_call2!(0x8006_4F50, actor, 0);
     1
 }
@@ -892,7 +893,7 @@ pub unsafe fn fn_807380c0(actor: usize) -> u32 {
 pub unsafe fn fn_807383f0(actor: usize, player: usize) {
     let character = actor_method0(player, 0x6C) as usize;
     DActor::at(actor).set_owner_player((platform::read_u8(character)) as i8);
-    platform::write_u32(actor + 0x4E4, player as u32);
+    DaSlideBlock::at(actor).set_player_object(player as u32);
     vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8083_0FA8));
 }
 
@@ -927,31 +928,31 @@ pub unsafe fn fn_807383f0(actor: usize, player: usize) {
 /// `4.0f` at `0x807CDBF4`, `1.0f` at `0x807CDBA8`, `0.5f` at `0x807CDBE0`) are
 /// literal.
 pub unsafe fn fn_80738580(actor: usize) {
-    let half_x = 0.5f32 * platform::read_f32(actor + 0x464);
-    let tall_y = 1.0f32 + platform::read_f32(actor + 0x468);
-    let raw_y = platform::read_f32(actor + 0x468);
+    let half_x = 0.5f32 * DaSlideBlock::at(actor).half_extent_x();
+    let tall_y = 1.0f32 + DaSlideBlock::at(actor).half_extent_y();
+    let raw_y = DaSlideBlock::at(actor).half_extent_y();
 
-    platform::write_u32(actor + 0x478, 0);
-    platform::write_u32(actor + 0x490, 0x4000);
-    platform::write_u32(actor + 0x46C, 0x81);
-    platform::write_u32(actor + 0x47C, 0x81);
+    DaSlideBlock::at(actor).set_unk_478(0);
+    DaSlideBlock::at(actor).set_unk_490(0x4000);
+    DaSlideBlock::at(actor).set_collision_record_a(0x81);
+    DaSlideBlock::at(actor).set_collision_record_b(0x81);
 
     let span = (4096.0f32 * (half_x - 4.0f32)) as i32;
-    platform::write_u32(actor + 0x48C, 0x81);
-    platform::write_i32(actor + 0x470, span.wrapping_neg());
-    platform::write_i32(actor + 0x474, span);
-    platform::write_i32(actor + 0x480, span.wrapping_neg());
-    platform::write_i32(actor + 0x484, span);
-    platform::write_i32(actor + 0x488, (4096.0f32 * tall_y) as i32);
-    platform::write_i32(actor + 0x494, (4096.0f32 * (raw_y - 4.0f32)) as i32);
-    platform::write_i32(actor + 0x498, (4096.0f32 * (1.0f32 + half_x)) as i32);
+    DaSlideBlock::at(actor).set_collision_record_c(0x81);
+    DaSlideBlock::at(actor).set_unk_470(span.wrapping_neg());
+    DaSlideBlock::at(actor).set_unk_474(span);
+    DaSlideBlock::at(actor).set_unk_480(span.wrapping_neg());
+    DaSlideBlock::at(actor).set_unk_484(span);
+    DaSlideBlock::at(actor).set_unk_488((4096.0f32 * tall_y) as i32);
+    DaSlideBlock::at(actor).set_unk_494((4096.0f32 * (raw_y - 4.0f32)) as i32);
+    DaSlideBlock::at(actor).set_unk_498((4096.0f32 * (1.0f32 + half_x)) as i32);
     abi_call5!(
         0x8006_D090,
         actor + DActor::OFFSET_BC,
         actor,
-        actor + 0x46C,
-        actor + 0x47C,
-        actor + 0x48C
+        actor + DaSlideBlock::OFFSET_COLLISION_RECORD_A,
+        actor + DaSlideBlock::OFFSET_COLLISION_RECORD_B,
+        actor + DaSlideBlock::OFFSET_COLLISION_RECORD_C
     );
 }
 
@@ -982,31 +983,31 @@ pub unsafe fn fn_80738580(actor: usize) {
 /// # Confidence
 /// high - every store is literal; only the record layout stays `// unknown:`.
 pub unsafe fn fn_80738690(actor: usize) {
-    let tall_y = platform::read_f32(actor + 0x468);
-    let half_x = 0.5f32 * platform::read_f32(actor + 0x464);
+    let tall_y = DaSlideBlock::at(actor).half_extent_y();
+    let half_x = 0.5f32 * DaSlideBlock::at(actor).half_extent_x();
 
-    platform::write_u32(actor + 0x46C, 1);
-    platform::write_u32(actor + 0x47C, 1);
-    platform::write_u32(actor + 0x48C, 1);
-    platform::write_u32(actor + 0x478, 0);
+    DaSlideBlock::at(actor).set_collision_record_a(1);
+    DaSlideBlock::at(actor).set_collision_record_b(1);
+    DaSlideBlock::at(actor).set_collision_record_c(1);
+    DaSlideBlock::at(actor).set_unk_478(0);
 
     let extent_y = (4096.0f32 * tall_y) as i32;
-    platform::write_u32(actor + 0x490, 0);
+    DaSlideBlock::at(actor).set_unk_490(0);
     let span = (4096.0f32 * (half_x - 4.0f32)) as i32;
-    platform::write_i32(actor + 0x470, span.wrapping_neg());
-    platform::write_i32(actor + 0x474, span);
-    platform::write_i32(actor + 0x480, span.wrapping_neg());
-    platform::write_i32(actor + 0x484, span);
-    platform::write_i32(actor + 0x488, extent_y);
-    platform::write_i32(actor + 0x494, extent_y);
-    platform::write_i32(actor + 0x498, span);
+    DaSlideBlock::at(actor).set_unk_470(span.wrapping_neg());
+    DaSlideBlock::at(actor).set_unk_474(span);
+    DaSlideBlock::at(actor).set_unk_480(span.wrapping_neg());
+    DaSlideBlock::at(actor).set_unk_484(span);
+    DaSlideBlock::at(actor).set_unk_488(extent_y);
+    DaSlideBlock::at(actor).set_unk_494(extent_y);
+    DaSlideBlock::at(actor).set_unk_498(span);
     abi_call5!(
         0x8006_D090,
         actor + DActor::OFFSET_BC,
         actor,
-        actor + 0x46C,
-        actor + 0x47C,
-        actor + 0x48C
+        actor + DaSlideBlock::OFFSET_COLLISION_RECORD_A,
+        actor + DaSlideBlock::OFFSET_COLLISION_RECORD_B,
+        actor + DaSlideBlock::OFFSET_COLLISION_RECORD_C
     );
 }
 
@@ -1194,7 +1195,7 @@ pub unsafe fn fn_80738950(actor: usize, player: usize) {
         }
     }
     if !blocked
-        && ((platform::read_u32(actor + 0x584) & 0xE) != 0 || crate::platform::in_frame(crate::platform::rel(0x8073_87A0u32), || fn_807387a0(actor, player)) != 0)
+        && ((DaSlideBlock::at(actor).restart_flags() & 0xE) != 0 || crate::platform::in_frame(crate::platform::rel(0x8073_87A0u32), || fn_807387a0(actor, player)) != 0)
     {
         fn_80738780(actor);
     }
@@ -1236,7 +1237,7 @@ pub unsafe fn fn_80738a40(actor: usize, _player: usize) {
         }
     }
     if !blocked
-        && ((platform::read_u32(actor + 0x584) & 0xE) != 0 || fn_80738890() != 0)
+        && ((DaSlideBlock::at(actor).restart_flags() & 0xE) != 0 || fn_80738890() != 0)
     {
         fn_80738780(actor);
     }
@@ -1279,7 +1280,7 @@ pub unsafe fn fn_80738b30(actor: usize, player: usize, _arg: u32) {
         }
     }
     if !blocked
-        && ((platform::read_u32(actor + 0x584) & 0xE) != 0 || crate::platform::in_frame(crate::platform::rel(0x8073_88A0u32), || fn_807388a0(actor, player)) != 0)
+        && ((DaSlideBlock::at(actor).restart_flags() & 0xE) != 0 || crate::platform::in_frame(crate::platform::rel(0x8073_88A0u32), || fn_807388a0(actor, player)) != 0)
     {
         fn_80738780(actor);
     }
@@ -1314,7 +1315,7 @@ pub unsafe fn fn_80738d40(actor: usize, flag: usize) -> u32 {
         platform::write_u32(flag, 0);
     }
     let mut found = 0u32;
-    let mut node = platform::read_u32(actor + 0x4B8) as usize;
+    let mut node = DaSlideBlock::at(actor).occupant_list_head() as usize;
     while node != 0 {
         let occupant = platform::read_u32(node + 4) as usize;
         if occupant != 0 {
@@ -1365,14 +1366,14 @@ pub unsafe fn fn_80738d40(actor: usize, flag: usize) -> u32 {
 /// load, store and call target is literal, and `0x807CDBE0` is `0.5`,
 /// `0x807CDBA8`/`0x807CDBE4` are `0.0`, `0x807CDBAC` is `0.0`.
 pub unsafe fn fn_807382f0(this: usize) {
-    let half_x = 0.5f32 * platform::read_f32(this + 0x464);
-    let half_y = 0.5f32 * platform::read_f32(this + 0x468);
+    let half_x = 0.5f32 * DaSlideBlock::at(this).half_extent_x();
+    let half_y = 0.5f32 * DaSlideBlock::at(this).half_extent_y();
 
     abi_call3!(0x8008_C3E0, this + DActor::OFFSET_CC, this, crate::platform::rel(0x807C_DBACu32));
-    platform::write_f32(this + 0x164, 0.0); // 0x807CDBE4
-    platform::write_f32(this + 0x168, half_y);
-    platform::write_f32(this + 0x16C, half_x);
-    platform::write_f32(this + 0x170, 1.0 + half_y); // 0x807CDBA8
+    DaSlideBlock::at(this).set_unk_164(0.0); // 0x807CDBE4
+    DaSlideBlock::at(this).set_unk_168(half_y);
+    DaSlideBlock::at(this).set_unk_16c(half_x);
+    DaSlideBlock::at(this).set_unk_170(1.0 + half_y); // 0x807CDBA8
     abi_call1!(0x8008_C330, this + DActor::OFFSET_CC);
 
     crate::platform::in_frame(crate::platform::rel(0x8073_8580u32), || fn_80738580(this));
@@ -1380,7 +1381,7 @@ pub unsafe fn fn_807382f0(this: usize) {
     call_f32x4_u32x8(
         0x8007_FA40,
         -half_x,
-        platform::read_f32(this + 0x468),
+        DaSlideBlock::at(this).half_extent_y(),
         half_x,
         0.0, // 0x807CDBE4
         (this + 0x4AC) as u32,
@@ -1394,11 +1395,8 @@ pub unsafe fn fn_807382f0(this: usize) {
         0,
     );
 
-    platform::write_u8(
-        this + 0x58A,
-        DActor::at(this).layer(),
-    );
-    platform::write_u32(this + 0x57C, 0x964);
+    DaSlideBlock::at(this).set_layer_copy(DActor::at(this).layer());
+    DaSlideBlock::at(this).set_unk_57c(0x964);
     abi_call1!(0x8007_F900, this + 0x4AC);
 }
 
@@ -1441,7 +1439,7 @@ pub unsafe fn fn_80738db0(this: usize, side: u32, found: *mut u32) -> u32 {
     }
 
     let mut result = 0u32;
-    let mut node = platform::read_u32(this + 0x4C0) as usize;
+    let mut node = DaSlideBlock::at(this).child_list_head() as usize;
     while node != 0 {
         let object = platform::read_u32(node + 4) as usize;
         if object != 0 {
