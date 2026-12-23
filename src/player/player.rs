@@ -28,7 +28,7 @@ use crate::game::layouts::{DAcPy, DActor, DBaseActor, DaPlBase, FBase};
 /// - Evidence: `work/ghidra/main-gb/export/80142580_FUN_80142580.c`
 ///
 /// # Arguments
-/// * `wm` - world-map actor.
+/// * `wm` - player.
 ///
 /// # Returns
 /// Pointer to the selected animation table entry:
@@ -50,7 +50,7 @@ pub unsafe fn wm_motion_table(wm: usize) -> usize {
     if !flag_test(wm, 0x3C) || flag_test(wm, 0x3E) {
         if !flag_test(wm, 0x3B) {
             let controller = crate::game::layouts::DAcPy::at(wm as usize).model() as usize;
-            let buttons = platform::read_u32(controller + 0x160);
+            let buttons = DPyMdlBase::at(controller).unk_160();
             // inferred: decode the button word into a 0..=4 motion kind. The
             // priority order is exactly the original's nested if/else chain.
             let kind = if buttons & 1 == 0 {
@@ -58,7 +58,7 @@ pub unsafe fn wm_motion_table(wm: usize) -> usize {
                     if buttons & 0x10 == 0 {
                         // unknown: controller+0x154 == 0x75 selects kind 4;
                         // the field looks like a mode id but is not proven.
-                        if platform::read_u32(controller + 0x154) == 0x75 {
+                        if DPyMdlBase::at(controller).unk_154() == 0x75 {
                             4
                         } else {
                             0
@@ -69,7 +69,7 @@ pub unsafe fn wm_motion_table(wm: usize) -> usize {
                 } else {
                     2
                 }
-            } else if platform::read_u32(wm + PLAYER_INDEX) != 3 {
+            } else if crate::game::layouts::DaPlBase::at(wm).powerup() != 3 {
                 1
             } else {
                 0
@@ -77,7 +77,7 @@ pub unsafe fn wm_motion_table(wm: usize) -> usize {
             platform::call3(
                 ANIM_TABLE_SELECT,
                 wm as u32,
-                platform::read_u32(wm + PLAYER_INDEX),
+                crate::game::layouts::DaPlBase::at(wm).powerup(),
                 kind,
             ) as usize
         } else {
@@ -99,7 +99,7 @@ pub unsafe fn wm_motion_table(wm: usize) -> usize {
 /// - Evidence: `work/ghidra/main-gb/export/80145bd0_FUN_80145bd0.c`
 ///
 /// # Arguments
-/// * `wm` - world-map actor.
+/// * `wm` - player.
 /// * `immediate` - when `0`, first plays actor effect `0x37`.
 /// * `anim_id` - animation id; `0` leaves the actor untouched.
 ///
@@ -143,7 +143,7 @@ pub unsafe fn wm_start_anim(wm: usize, immediate: u32, anim_id: u32) {
 /// - Evidence: `work/ghidra/main-gb/export/80145c50_FUN_80145c50.c`
 ///
 /// # Arguments
-/// * `wm` - world-map actor.
+/// * `wm` - player.
 ///
 /// # Returns
 /// Nothing.
@@ -169,7 +169,7 @@ pub unsafe fn wm_stop_anim(wm: usize) {
 
 // ===========================================================================
 // Held-item state
-//// The world-map actor can carry another actor. `+0x244` holds a holder whose
+//// The player can carry another actor. `+0x244` holds a holder whose
 // first word is the carried actor; this helper clears the "action" flags and
 // re-derives whether the carried object still counts as active.
 // ===========================================================================
@@ -181,7 +181,7 @@ pub unsafe fn wm_stop_anim(wm: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/80144030_FUN_80144030.c`
 ///
 /// # Arguments
-/// * `wm` - world-map actor.
+/// * `wm` - player.
 ///
 /// # Returns
 /// Nothing.
@@ -200,7 +200,7 @@ pub unsafe fn wm_stop_anim(wm: usize) {
 /// medium - the flag writes are exact; the "held item" semantics of `+0x244`
 /// and the `0x97` type id are inferred from the shape. The function stayed in
 /// the staging lane until the final pass, when it was accepted as the only
-/// inferred-role member of the world-map actor group.
+/// inferred-role member of the player group.
 pub unsafe fn wm_update_held_item(wm: usize) {
     flag_clear(wm, 0xA7);
     flag_clear(wm, 0x0E);
@@ -208,7 +208,7 @@ pub unsafe fn wm_update_held_item(wm: usize) {
     let mut active = false;
     let holder = crate::game::layouts::DActor::at(wm as usize).bc().unk_58() as usize;
     if holder != 0 {
-        let actor = platform::read_u32(holder) as usize;
+        let actor = crate::game::layouts::DBgCtr::at(holder).owner() as usize;
         if actor != 0 {
             // observed: type id 0x97 at +8, and bits 0x10/0x20 at +0x120,
             // mark the held object as active.
@@ -222,7 +222,7 @@ pub unsafe fn wm_update_held_item(wm: usize) {
     if !active {
         flag_set(wm, 0xB7);
     }
-    let mode = platform::read_u8(wm + MODE_BYTE);
+    let mode = DAcPy::at(wm).unk_153c();
     if mode == 4 || mode == 2 {
         platform::call2(SET_MODE, wm as u32, 0);
     }
@@ -246,7 +246,7 @@ pub unsafe fn wm_update_held_item(wm: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/80143790_FUN_80143790.c`
 ///
 /// # Arguments
-/// * `actor` - Wm actor.
+/// * `actor` - player.
 ///
 /// # Returns
 /// Nothing.
@@ -304,7 +304,7 @@ pub unsafe fn wm_actor_reset_effects(actor: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/80145cc0_FUN_80145cc0.c`
 ///
 /// # Arguments
-/// * `actor` - Wm actor.
+/// * `actor` - player.
 ///
 /// # Returns
 /// Nothing.
@@ -330,9 +330,9 @@ pub unsafe fn wm_anim_frame_update(actor: usize) {
         return;
     }
     let shared = crate::game::layouts::DAcPy::at(actor as usize).unk_1544().to_bits();
-    platform::write_u32(controller + 0x144, shared);
-    platform::write_u32(controller + 0x148, shared);
-    platform::write_u32(controller + 0x14C, shared);
+    DPyMdlBase::at(controller).set_unk_144(shared);
+    DPyMdlBase::at(controller).set_unk_148(shared);
+    DPyMdlBase::at(controller).set_unk_14c(shared);
     let anim_id = crate::game::layouts::DaPlBase::at(actor as usize).unk_1070();
     if !flag_test(actor, 0xBB) && !flag_test(actor, 0x5E) && anim_id > 0x19 {
         let _ = vcall0(controller, 0x48);
@@ -359,7 +359,7 @@ pub unsafe fn wm_anim_frame_update(actor: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/80145e40_FUN_80145e40.c`
 ///
 /// # Arguments
-/// * `actor` - Wm actor.
+/// * `actor` - player.
 ///
 /// # Returns
 /// Nothing.
@@ -392,7 +392,7 @@ pub unsafe fn wm_set_flag_c1_if_active(actor: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/801466d0_FUN_801466d0.c`
 ///
 /// # Arguments
-/// * `actor` - Wm actor.
+/// * `actor` - player.
 ///
 /// # Returns
 /// Nothing.
@@ -423,7 +423,7 @@ pub unsafe fn wm_set_scale_constants(actor: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/80146700_FUN_80146700.c`
 ///
 /// # Arguments
-/// * `actor` - Wm actor.
+/// * `actor` - player.
 ///
 /// # Returns
 /// Nothing.
@@ -437,7 +437,7 @@ pub unsafe fn wm_set_scale_constants(actor: usize) {
 /// # Confidence
 /// high - the table lookup and stride are explicit.
 pub unsafe fn wm_set_anim_table_pointers(actor: usize) {
-    let player = platform::read_u32(actor + PLAYER_INDEX) as usize;
+    let player = crate::game::layouts::DaPlBase::at(actor).powerup() as usize;
     let offset = (platform::read_u32(ANIM_TABLE_INDEX + player * 4) & 0xFF) as usize * 0xF0;
     crate::game::layouts::DaPlBase::at(actor as usize).set_unk_1060((ANIM_TABLE_A + offset) as u32);
     crate::game::layouts::DaPlBase::at(actor as usize).set_unk_1064((ANIM_TABLE_B + offset) as u32);
@@ -454,7 +454,7 @@ pub unsafe fn wm_set_anim_table_pointers(actor: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/80146740_FUN_80146740.c`
 ///
 /// # Arguments
-/// * `actor` - Wm actor.
+/// * `actor` - player.
 ///
 /// # Returns
 /// Nothing.
@@ -468,7 +468,7 @@ pub unsafe fn wm_set_anim_table_pointers(actor: usize) {
 /// # Confidence
 /// high - one compare and one store.
 pub unsafe fn wm_set_motion_table(actor: usize) {
-    let offset = if platform::read_u32(actor + PLAYER_INDEX) == 3 {
+    let offset = if crate::game::layouts::DaPlBase::at(actor).powerup() == 3 {
         0x48
     } else {
         0
@@ -488,7 +488,7 @@ pub unsafe fn wm_set_motion_table(actor: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/80146770_FUN_80146770.c`
 ///
 /// # Arguments
-/// * `actor` - Wm actor, passed through to `0x80056BD0`.
+/// * `actor` - player, passed through to `0x80056BD0`.
 ///
 /// # Returns
 /// Address of the selected motion table.
@@ -520,7 +520,7 @@ pub unsafe fn wm_get_motion_table(actor: usize) -> usize {
 /// - Evidence: `work/ghidra/main-gb/export/80147250_FUN_80147250.c`
 ///
 /// # Arguments
-/// * `actor` - Wm actor.
+/// * `actor` - player.
 /// * `mode` - requested mode byte.
 ///
 /// # Returns
@@ -538,7 +538,7 @@ pub unsafe fn wm_set_mode_byte(actor: usize, mode: u8) {
     let vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     let entry = platform::read_u32(vtable + 0xE0) as usize;
     let veto = platform::call1(entry, actor as u32);
-    platform::write_u8(actor + MODE_BYTE, if veto == 0 { mode } else { 1 });
+    DAcPy::at(actor).set_unk_153c(if veto == 0 { mode } else { 1 });
 }
 
 /// Stores two action words and triggers the sound state.
@@ -552,7 +552,7 @@ pub unsafe fn wm_set_mode_byte(actor: usize, mode: u8) {
 /// - Evidence: `work/ghidra/main-gb/export/801472d0_FUN_801472d0.c`
 ///
 /// # Arguments
-/// * `actor` - Wm actor.
+/// * `actor` - player.
 /// * `a`, `b` - action words.
 ///
 /// # Returns
@@ -760,7 +760,7 @@ pub unsafe fn wm_map_object_name_matches(object: usize, name: usize) -> bool {
 /// - Evidence: `work/ghidra/main-gb/export/801268f0_FUN_801268f0.c`
 ///
 /// # Arguments
-/// * `actor` - WorldMap actor playing the effects.
+/// * `actor` - player playing the effects.
 ///
 /// # Returns
 /// Nothing.
@@ -810,7 +810,7 @@ pub unsafe fn wm_spindown_effects(actor: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/80128830_FUN_80128830.c`
 ///
 /// # Arguments
-/// * `actor` - WorldMap actor playing the effect.
+/// * `actor` - player playing the effect.
 ///
 /// # Returns
 /// Nothing.
@@ -877,7 +877,7 @@ pub unsafe fn wm_wallslip_effect(actor: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/80128b00_FUN_80128b00.c`
 ///
 /// # Arguments
-/// * `actor` - WorldMap actor performing the wall kick.
+/// * `actor` - player performing the wall kick.
 ///
 /// # Returns
 /// Nothing.
@@ -982,7 +982,7 @@ pub unsafe fn wm_wallkick_effect(actor: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/80129220_FUN_80129220.c`
 ///
 /// # Arguments
-/// * `actor` - WorldMap actor playing the effect.
+/// * `actor` - player playing the effect.
 /// * `force` - `1` starts a new half-spin; otherwise an existing one is polled.
 ///
 /// # Returns
@@ -1008,7 +1008,7 @@ pub unsafe fn wm_halfspin_effect(actor: usize, force: i32) {
                 1,
             );
             let controller = crate::game::layouts::DAcPy::at(actor as usize).model() as usize;
-            let index = platform::read_u8(controller + 0x152) as usize;
+            let index = DPyMdlBase::at(controller).unk_152() as usize;
             let value = platform::read_u32(G_80370DA8 + index * 4);
             let mut color = crate::platform::GuestLocal::new( [value, value, value]);
             if force == 1 {
@@ -1055,7 +1055,7 @@ pub unsafe fn wm_halfspin_effect(actor: usize, force: i32) {
 /// - Evidence: `work/ghidra/main-gb/export/8012bba0_FUN_8012bba0.c`
 ///
 /// # Arguments
-/// * `actor` - WorldMap actor playing the effect.
+/// * `actor` - player playing the effect.
 ///
 /// # Returns
 /// Nothing.
@@ -1163,7 +1163,7 @@ pub unsafe fn wm_water_effect(actor: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/8012fcf0_FUN_8012fcf0.c`
 ///
 /// # Arguments
-/// * `actor` - WorldMap actor playing the effect.
+/// * `actor` - player playing the effect.
 ///
 /// # Returns
 /// Nothing.
@@ -1179,7 +1179,7 @@ pub unsafe fn wm_water_effect(actor: usize) {
 pub unsafe fn wm_land_effect(actor: usize) {
     if (crate::game::layouts::DaPlBase::at(actor as usize).unk_10dc() & 0x40000) == 0 {
         let x = crate::game::layouts::DBaseActor::at(actor as usize).pos().x();
-        let y = read_f32(actor + 0x113C);
+        let y = f32::from_bits(DaPlBase::at(actor).unk_113c());
         let mut position = crate::platform::GuestLocal::new( [0u8; 12]);
         position[0..4].copy_from_slice(&x.to_bits().to_be_bytes());
         position[4..8].copy_from_slice(&y.to_bits().to_be_bytes());
@@ -1262,7 +1262,7 @@ pub unsafe fn wm_land_effect(actor: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/8012fe50_FUN_8012fe50.c`
 ///
 /// # Arguments
-/// * `actor` - WorldMap actor playing the effects.
+/// * `actor` - player playing the effects.
 ///
 /// # Returns
 /// Nothing.
@@ -1326,7 +1326,7 @@ pub unsafe fn wm_swimpaddle_effects(actor: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/8012ff40_FUN_8012ff40.c`
 ///
 /// # Arguments
-/// * `actor` - WorldMap actor playing the effect.
+/// * `actor` - player playing the effect.
 ///
 /// # Returns
 /// Nothing.
@@ -1388,7 +1388,7 @@ pub unsafe fn wm_waterswim_effect(actor: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/80130040_FUN_80130040.c`
 ///
 /// # Arguments
-/// * `actor` - WorldMap actor playing the effects.
+/// * `actor` - player playing the effects.
 ///
 /// # Returns
 /// Nothing.
@@ -1445,7 +1445,7 @@ pub unsafe fn wm_flutterkick_effects(actor: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/80130a00_FUN_80130a00.c`
 ///
 /// # Arguments
-/// * `actor` - WorldMap actor playing the effect.
+/// * `actor` - player playing the effect.
 ///
 /// # Returns
 /// Nothing.
@@ -1485,7 +1485,7 @@ pub unsafe fn wm_sealand_smoke_effect(actor: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/80134c80_FUN_80134c80.c`
 ///
 /// # Arguments
-/// * `actor` - WorldMap actor playing the effects.
+/// * `actor` - player playing the effects.
 ///
 /// # Returns
 /// Nothing.
@@ -1548,7 +1548,7 @@ pub unsafe fn wm_movecliff_effect_a(actor: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/80134d30_FUN_80134d30.c`
 ///
 /// # Arguments
-/// * `actor` - WorldMap actor playing the effects.
+/// * `actor` - player playing the effects.
 ///
 /// # Returns
 /// Nothing.
@@ -1613,7 +1613,7 @@ pub unsafe fn wm_movecliff_effect_b(actor: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/8013d060_FUN_8013d060.c`
 ///
 /// # Arguments
-/// * `actor` - WorldMap actor playing the effect.
+/// * `actor` - player playing the effect.
 ///
 /// # Returns
 /// Nothing.
@@ -1675,7 +1675,7 @@ pub unsafe fn wm_spinsmoke_effect(actor: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/8013d140_FUN_8013d140.c`
 ///
 /// # Arguments
-/// * `actor` - WorldMap actor playing the effect.
+/// * `actor` - player playing the effect.
 ///
 /// # Returns
 /// Nothing.
@@ -1728,7 +1728,7 @@ pub unsafe fn wm_spindepart_effect(actor: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/8013d230_FUN_8013d230.c`
 ///
 /// # Arguments
-/// * `actor` - WorldMap actor running the spin-jump action.
+/// * `actor` - player running the spin-jump action.
 ///
 /// # Returns
 /// `1` while the spin-jump is active, otherwise `0`.
@@ -1821,7 +1821,7 @@ pub unsafe fn wm_spinjump_effect(actor: usize) -> u32 {
 /// - Evidence: `work/ghidra/main-gb/export/8013e000_FUN_8013e000.c`
 ///
 /// # Arguments
-/// * `actor` - WorldMap actor running the magma action.
+/// * `actor` - player running the magma action.
 ///
 /// # Returns
 /// Nothing.
@@ -1837,19 +1837,19 @@ pub unsafe fn wm_spinjump_effect(actor: usize) -> u32 {
 /// high - the mode tests and every call are explicit; only the effect names'
 /// gameplay meaning is inferred.
 pub unsafe fn wm_magmawave_transition(actor: usize) {
-    let player = platform::read_u32(SDA_54B8_OBJECT) as usize;
+    let stage = platform::read_u32(SDA_54B8_OBJECT) as usize;
     platform::call1(FUN_8013D7E0, actor as u32);
     if crate::game::layouts::DaPlBase::at(actor as usize).unk_1149() == 7 {
         let mut position = crate::platform::GuestLocal::new( [0u8; 12]);
         position[0..4].copy_from_slice(&crate::game::layouts::DBaseActor::at(actor as usize).pos().x().to_bits().to_be_bytes());
         position[4..8].copy_from_slice(&crate::game::layouts::DaPlBase::at(actor as usize).unk_1138().to_bits().to_be_bytes());
         position[8..12].copy_from_slice(&platform::read_u32(R2_570C_6500).to_be_bytes());
-        if player != 0 {
-            let special = (DaPlBase::at(player as usize).unk_120c() == 7
-                && DaPlBase::at(player as usize).unk_120d() == 2)
-                || (DaPlBase::at(player as usize).unk_120c() == 7
-                    && DaPlBase::at(player as usize).unk_120d() == 0x17
-                    && DaPlBase::at(player as usize).unk_120e() == 3);
+        if stage != 0 {
+            let special = (crate::game::layouts::DScStage::at(stage).unk_120c() == 7
+                && crate::game::layouts::DScStage::at(stage).unk_120d() == 2)
+                || (crate::game::layouts::DScStage::at(stage).unk_120c() == 7
+                    && crate::game::layouts::DScStage::at(stage).unk_120d() == 0x17
+                    && crate::game::layouts::DScStage::at(stage).unk_120e() == 3);
             let name = if special {
                 WM_NAME_EN_CMNMAGMAWAVE_A
             } else {
@@ -1902,7 +1902,7 @@ pub unsafe fn wm_magmawave_transition(actor: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/8013e170_FUN_8013e170.c`
 ///
 /// # Arguments
-/// * `actor` - WorldMap actor running the atiti action.
+/// * `actor` - player running the atiti action.
 ///
 /// # Returns
 /// Nothing.
@@ -1953,7 +1953,7 @@ pub unsafe fn wm_atitismoke_effect(actor: usize) {
         platform::call1(FUN_8013D600, actor as u32);
         if crate::game::layouts::DAcPy::at(actor as usize).unk_1554() == 0 {
             let scene = platform::read_u32(SDA_5880_PTR) as usize;
-            let floor = read_f32(scene + 0x3C) - read_f32(scene + 0x44);
+            let floor = DBgParameter::at(scene).y() - DBgParameter::at(scene).height();
             let height = crate::game::layouts::DBaseActor::at(actor as usize).pos().y()
                 + crate::game::layouts::DActor::at(actor as usize).visible_offset().y()
                 + crate::game::layouts::DActor::at(actor as usize).visible_size().y();
@@ -1988,7 +1988,7 @@ pub unsafe fn wm_atitismoke_effect(actor: usize) {
     platform::call1(FUN_80055810, actor as u32);
 }
 
-/// Tests whether the WorldMap player may start the spin action.
+/// Tests whether the player may start the spin action.
 ///
 /// Reads the controller mode word at `controller+0x154`. Mode `0x75` always
 /// refuses, and mode `0xB` refuses while the ground probe at
@@ -2000,7 +2000,7 @@ pub unsafe fn wm_atitismoke_effect(actor: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/801298b0_FUN_801298b0.c`
 ///
 /// # Arguments
-/// * `actor` - WorldMap player actor; its controller pointer is at `+0x2A64`.
+/// * `actor` - player; its controller pointer is at `+0x2A64`.
 ///
 /// # Returns
 /// `1` when the spin action may start, otherwise `0`.
@@ -2015,7 +2015,7 @@ pub unsafe fn wm_atitismoke_effect(actor: usize) {
 /// high - every branch and call argument is explicit.
 pub unsafe fn wm_action_allowed(actor: usize) -> u32 {
     let controller = crate::game::layouts::DAcPy::at(actor as usize).model() as usize;
-    let mode = platform::read_u32(controller + 0x154);
+    let mode = DPyMdlBase::at(controller).unk_154();
     if mode == 0x75 {
         return 0;
     }
@@ -2036,7 +2036,7 @@ pub unsafe fn wm_action_allowed(actor: usize) -> u32 {
 /// - Evidence: `work/ghidra/main-gb/export/80129910_FUN_80129910.c`
 ///
 /// # Arguments
-/// * `actor` - WorldMap player actor.
+/// * `actor` - player.
 ///
 /// # Returns
 /// The timer value, or `0` when the action is not allowed.
@@ -2069,7 +2069,7 @@ pub unsafe fn wm_spin_timer_value(actor: usize) -> i32 {
 /// - Evidence: `work/ghidra/main-gb/export/80129950_FUN_80129950.c`
 ///
 /// # Arguments
-/// * `actor` - WorldMap player actor.
+/// * `actor` - player.
 ///
 /// # Returns
 /// Nothing.
@@ -2104,7 +2104,7 @@ pub unsafe fn wm_spin_timer_start(actor: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/801299c0_FUN_801299c0.c`
 ///
 /// # Arguments
-/// * `actor` - WorldMap player actor.
+/// * `actor` - player.
 ///
 /// # Returns
 /// Nothing.
@@ -2143,7 +2143,7 @@ pub unsafe fn wm_spin_timer_advance(actor: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/8012a0c0_FUN_8012a0c0.c`
 ///
 /// # Arguments
-/// * `actor` - WorldMap player actor.
+/// * `actor` - player.
 ///
 /// # Returns
 /// Nothing.
@@ -2185,7 +2185,7 @@ pub unsafe fn wm_clear_action_bits(actor: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/8012a370_FUN_8012a370.c`
 ///
 /// # Arguments
-/// * `actor` - WorldMap player actor.
+/// * `actor` - player.
 ///
 /// # Returns
 /// Nothing.
@@ -2230,7 +2230,7 @@ pub unsafe fn wm_clamp_slide_speed(actor: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/8012a8d0_FUN_8012a8d0.c`
 ///
 /// # Arguments
-/// * `actor` - WorldMap player actor.
+/// * `actor` - player.
 ///
 /// # Returns
 /// Nothing.
@@ -2260,7 +2260,7 @@ pub unsafe fn wm_clear_idle_bits(actor: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/8012d0c0_FUN_8012d0c0.c`
 ///
 /// # Arguments
-/// * `actor` - WorldMap player actor.
+/// * `actor` - player.
 ///
 /// # Returns
 /// Nothing.
@@ -2291,7 +2291,7 @@ pub unsafe fn wm_clear_sound_bits(actor: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/8012d200_FUN_8012d200.c`
 ///
 /// # Arguments
-/// * `actor` - WorldMap player actor.
+/// * `actor` - player.
 ///
 /// # Returns
 /// Nothing.
@@ -2329,7 +2329,7 @@ pub unsafe fn wm_copy_controller_transform(actor: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/8012dbe0_FUN_8012dbe0.c`
 ///
 /// # Arguments
-/// * `actor` - WorldMap player actor holding the selection handle.
+/// * `actor` - player holding the selection handle.
 ///
 /// # Returns
 /// The selected object pointer, or `0`.
@@ -2344,7 +2344,7 @@ pub unsafe fn wm_copy_controller_transform(actor: usize) {
 /// high - the two tests are explicit.
 pub unsafe fn wm_find_actor_state_one(actor: usize) -> usize {
     let selected = platform::call1(FUN_80162D00, crate::game::layouts::DAcPy::at(actor as usize).unk_2a78()) as usize;
-    if selected == 0 || platform::read_u8(selected + 0x38C) != 1 {
+    if selected == 0 || DActor::at(selected).kind() != 1 {
         return 0;
     }
     selected
@@ -2360,7 +2360,7 @@ pub unsafe fn wm_find_actor_state_one(actor: usize) -> usize {
 /// - Evidence: `work/ghidra/main-gb/export/8012dc20_FUN_8012dc20.c`
 ///
 /// # Arguments
-/// * `actor` - WorldMap player actor holding the selection handle.
+/// * `actor` - player holding the selection handle.
 ///
 /// # Returns
 /// The selected object pointer, or `0`.
@@ -2375,7 +2375,7 @@ pub unsafe fn wm_find_actor_state_one(actor: usize) -> usize {
 /// high - the id test is explicit.
 pub unsafe fn wm_find_actor_id_19d(actor: usize) -> usize {
     let selected = platform::call1(FUN_80162D00, crate::game::layouts::DAcPy::at(actor as usize).unk_2a78()) as usize;
-    if selected == 0 || platform::read_u16(selected + 8) != 0x19D {
+    if selected == 0 || FBase::at(selected).profile_name() != 0x19D {
         return 0;
     }
     selected
@@ -2393,7 +2393,7 @@ pub unsafe fn wm_find_actor_id_19d(actor: usize) -> usize {
 /// - Evidence: `work/ghidra/main-gb/export/8012dc60_FUN_8012dc60.c`
 ///
 /// # Arguments
-/// * `actor` - WorldMap player actor holding the selection handle.
+/// * `actor` - player holding the selection handle.
 ///
 /// # Returns
 /// The selected object pointer, or `0`.
@@ -2411,11 +2411,11 @@ pub unsafe fn wm_find_selected_actor(actor: usize) -> usize {
     if selected == 0 {
         return 0;
     }
-    if platform::read_u8(selected + 0x38C) == 1 {
-        if platform::read_u32(selected + 0x1090) == 4 {
+    if DActor::at(selected).kind() == 1 {
+        if DaPlBase::at(selected).powerup() == 4 {
             return selected;
         }
-    } else if platform::read_u16(selected + 8) == 0x19D {
+    } else if FBase::at(selected).profile_name() == 0x19D {
         return selected;
     }
     0
@@ -2432,7 +2432,7 @@ pub unsafe fn wm_find_selected_actor(actor: usize) -> usize {
 /// - Evidence: `work/ghidra/main-gb/export/8012dcc0_FUN_8012dcc0.c`
 ///
 /// # Arguments
-/// * `actor` - WorldMap player actor holding the selection handle.
+/// * `actor` - player holding the selection handle.
 ///
 /// # Returns
 /// The selected object pointer, or `0`.
@@ -2450,7 +2450,7 @@ pub unsafe fn wm_find_actor_id_19c_range(actor: usize) -> usize {
     if selected == 0 {
         return 0;
     }
-    let id = platform::read_u16(selected + 8).wrapping_sub(0x19C) as u16;
+    let id = FBase::at(selected).profile_name().wrapping_sub(0x19C) as u16;
     if id > 1 {
         return 0;
     }
@@ -2468,7 +2468,7 @@ pub unsafe fn wm_find_actor_id_19c_range(actor: usize) -> usize {
 /// - Evidence: `work/ghidra/main-gb/export/8012ddb0_FUN_8012ddb0.c`
 ///
 /// # Arguments
-/// * `actor` - WorldMap player actor.
+/// * `actor` - player.
 ///
 /// # Returns
 /// `1` when the action continues, otherwise `0`.
@@ -2505,7 +2505,7 @@ pub unsafe fn wm_action_finish_check(actor: usize) -> u32 {
 /// - Evidence: `work/ghidra/main-gb/export/8012de20_FUN_8012de20.c`
 ///
 /// # Arguments
-/// * `actor` - WorldMap player actor.
+/// * `actor` - player.
 ///
 /// # Returns
 /// The scaled value in `f1`, widened to `f64`.
@@ -2535,7 +2535,7 @@ pub unsafe fn wm_scale_by_id_table(actor: usize) -> f64 {
 /// - Evidence: `work/ghidra/main-gb/export/80134ab0_FUN_80134ab0.c`
 ///
 /// # Arguments
-/// * `actor` - WorldMap player actor.
+/// * `actor` - player.
 ///
 /// # Returns
 /// Nothing.
@@ -2567,7 +2567,7 @@ pub unsafe fn wm_clear_move_bits(actor: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/8013d1e0_FUN_8013d1e0.c`
 ///
 /// # Arguments
-/// * `actor` - WorldMap player actor starting the spin.
+/// * `actor` - player starting the spin.
 ///
 /// # Returns
 /// Nothing.
@@ -2599,7 +2599,7 @@ pub unsafe fn wm_spin_enter(actor: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/8013d3b0_FUN_8013d3b0.c`
 ///
 /// # Arguments
-/// * `actor` - WorldMap player actor owning the spin sub-object.
+/// * `actor` - player owning the spin sub-object.
 ///
 /// # Returns
 /// Nothing.
@@ -2635,7 +2635,7 @@ pub unsafe fn wm_spin_release(actor: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/8013d670_FUN_8013d670.c`
 ///
 /// # Arguments
-/// * `actor` - WorldMap player actor leaving the spin.
+/// * `actor` - player leaving the spin.
 ///
 /// # Returns
 /// Nothing.
@@ -2692,7 +2692,7 @@ pub unsafe fn wm_spin_exit_choose(actor: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/8013d8f0_FUN_8013d8f0.c`
 ///
 /// # Arguments
-/// * `actor` - WorldMap player actor leaving the spin.
+/// * `actor` - player leaving the spin.
 ///
 /// # Returns
 /// Nothing.
@@ -2717,7 +2717,7 @@ pub unsafe fn wm_spin_clear_player_flags(actor: usize) {
         return;
     }
     let global = platform::read_u32(SDA_59EC_PTR) as usize;
-    platform::write_u32(global + 0x84, (crate::game::layouts::DActor::at(actor as usize).owner_player() as u8) as i8 as i32 as u32);
+    DaPyDemoMng::at(global).set_unk_84((crate::game::layouts::DActor::at(actor as usize).owner_player() as u8) as i8 as i32 as u32);
     platform::write_u8(SDA_5988_BYTE, platform::read_u8(SDA_5988_BYTE) | 0x0F);
     let mut index = 0u32;
     loop {
@@ -2726,14 +2726,11 @@ pub unsafe fn wm_spin_clear_player_flags(actor: usize) {
             && platform::call2(FUN_80056CF0, primary as u32, 0x53) == 0
             && vcall60_0(primary, 0xE0) == 0
         {
-            platform::write_u8(primary + 0x38E, platform::read_u8(primary + 0x38E) & 0xFD);
+            DActor::at(primary).set_exec_stop_mask(DActor::at(primary).exec_stop_mask() & 0xFD);
         }
         let secondary = platform::call1(FUN_8005FA60, index) as usize;
         if secondary != 0 {
-            platform::write_u8(
-                secondary + 0x38E,
-                platform::read_u8(secondary + 0x38E) & 0xFD,
-            );
+            DActor::at(secondary).set_exec_stop_mask(DActor::at(secondary).exec_stop_mask() & 0xFD);
         }
         index += 1;
         if index >= 4 {
