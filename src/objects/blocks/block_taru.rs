@@ -102,7 +102,7 @@ pub unsafe fn initialize_state_carry_80655270(actor: usize) {
         0,
     );
 
-    platform::write_u32(actor + DBaseActor::OFFSET_FLAGS_120, DBaseActor::at(actor).flags_120() & !2);
+    DBaseActor::at(actor).set_flags_120(DBaseActor::at(actor).flags_120() & !2);
 }
 
 /// Detaches the rider from this platform and re-arms its own state flags.
@@ -134,8 +134,8 @@ pub unsafe fn finalize_state_carry_80655300(actor: usize) {
         DActor::at(actor).owner_player() as i32 as u32
     );
     abi_call2!(0x8012_E510, player, actor as u32);
-    platform::write_u32(actor + DActor::OFFSET_UNK_12C, DActor::at(actor).unk_12c() & 0xFFFF_FFFC);
-    platform::write_u32(actor + DBaseActor::OFFSET_FLAGS_120, DBaseActor::at(actor).flags_120() | 2);
+    DActor::at(actor).set_unk_12c(DActor::at(actor).unk_12c() & 0xFFFF_FFFC);
+    DBaseActor::at(actor).set_flags_120(DBaseActor::at(actor).flags_120() | 2);
     reset_orientation(actor);
 }
 
@@ -182,7 +182,7 @@ pub unsafe fn execute_state_carry_80655360(actor: usize) {
     if (DActor::at(actor).unk_12c() & 1) != 0 {
         // observed: the tilt table at 0x807C8810 is indexed by `+0x130`.
         let index = DActor::at(actor).unk_130() as usize;
-        platform::write_u8(actor + DActor::OFFSET_FACING, DActor::at(actor).unk_130());
+        DActor::at(actor).set_facing(DActor::at(actor).unk_130());
         let base = platform::read_f32(crate::platform::rel(0x807C_8810) + index * 4);
         let extra = platform::read_f32(crate::platform::rel(0x807C_88AC)) * DBaseActor::at(player).speed().x();
         DBaseActor::at(actor).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_88A0))));
@@ -988,7 +988,7 @@ pub unsafe fn write_anchor_pair(actor: usize, rider: usize, slot: u32) -> u32 {
     let y = DBaseActor::at(rider).prev_pos().y() + DBaseActor::at(rider).center_offset().y();
     let z = DBaseActor::at(actor).pos().z();
     let raised =
-        x + platform::read_f32(crate::platform::rel(0x807C_887C)) * platform::read_f32(rider + DActor::OFFSET_CC + 36) * step;
+        x + platform::read_f32(crate::platform::rel(0x807C_887C)) * DActor::at(rider).cc().unk_24() * step;
 
     let base = crate::platform::GuestLocal::new( [x, y, z]);
     let top = crate::platform::GuestLocal::new( [raised, y, z]);
@@ -1528,9 +1528,9 @@ pub unsafe fn check_taru_extent_80653ce0(this: usize, other: usize) -> u32 {
     };
 
     let extent = if DaBlockTaruOther::at(other).unk_2d() == 0x0B {
-        platform::read_f32(this + DBaseActor::OFFSET_ACTOR_LINK_NEXT)
+        f32::from_bits(DBaseActor::at(this).actor_link_next())
     } else {
-        platform::read_f32(this + DBaseActor::OFFSET_ACTOR_LINK_PREV)
+        f32::from_bits(DBaseActor::at(this).actor_link_prev())
     };
 
     let zero = platform::read_f32(crate::platform::rel(0x807C_8850));

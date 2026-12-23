@@ -404,7 +404,7 @@ pub unsafe fn advance_wind_spin_80a46bf0(this: usize) {
         read_f32(0x398)
     };
     let speed = DaEnCoinWind::at(this).unk_ae0() * scale;
-    write_f32(this + DBaseActor::OFFSET_POS, DBaseActor::at(this).pos().x() + speed);
+    DBaseActor::at(this).pos().set_x(DBaseActor::at(this).pos().x() + speed);
 
     // observed: the `+0x394` read happens once, after the `+0xAC` store and
     // before the `+0xE8` store.

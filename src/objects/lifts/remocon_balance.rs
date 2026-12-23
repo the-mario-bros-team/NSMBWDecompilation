@@ -70,7 +70,7 @@ pub unsafe fn init_actor(actor: usize) -> u32 {
     let colour = platform::read_u32(crate::platform::rel(0x807C_B44C));
     DaLiftRemoconMain::at(actor).set_rider_slot((0xFF as u8) as i8);
     DaRemoconBalance::at(actor).set_unk_62c(0);
-    platform::write_u8(actor + DaRemoconBalance::OFFSET_FLASH_FLAGS, DaRemoconBalance::at(actor).flash_flags() & 0x7F);
+    DaRemoconBalance::at(actor).set_flash_flags(DaRemoconBalance::at(actor).flash_flags() & 0x7F);
     crate::game::layouts::DBaseActor::at(actor as usize).scale().set_x(f32::from_bits(colour));
     crate::game::layouts::DBaseActor::at(actor as usize).scale().set_y(f32::from_bits(colour));
     crate::game::layouts::DBaseActor::at(actor as usize).scale().set_z(f32::from_bits(colour));
@@ -820,7 +820,7 @@ pub unsafe fn collect_rider_slots(actor: usize) {
     }
 
     if changed {
-        platform::write_u16(actor + DaRemoconBalance::OFFSET_POSE_LATCHED, DaRemoconBalance::at(actor).pose_target());
+        DaRemoconBalance::at(actor).set_pose_latched(DaRemoconBalance::at(actor).pose_target());
     }
 }
 
@@ -964,7 +964,7 @@ pub unsafe fn scan_child_status(this: usize, out: usize) -> u32 {
 
                 let id = DaRemoconBalanceActor::at(actor).unk_8();
                 if id == 0x85 {
-                    platform::write_u8(actor + DaRemoconBalanceActor::OFFSET_UNK_34A, DaRemoconBalanceActor::at(actor).unk_34a() | 4);
+                    DaRemoconBalanceActor::at(actor).set_unk_34a(DaRemoconBalanceActor::at(actor).unk_34a() | 4);
                 } else {
                     // observed: the C tests 0x193, then 0x191, then 0x3C.
                     let flag =
@@ -981,7 +981,7 @@ pub unsafe fn scan_child_status(this: usize, out: usize) -> u32 {
             && DaRemoconBalanceActor::at(actor).unk_8() == 0x19B
             && abi_call2!(0x8006_EF40, actor + 0x1EC, 0) != 0
         {
-            platform::write_u8(actor + DaRemoconBalanceActor::OFFSET_UNK_34A, DaRemoconBalanceActor::at(actor).unk_34a() | 4);
+            DaRemoconBalanceActor::at(actor).set_unk_34a(DaRemoconBalanceActor::at(actor).unk_34a() | 4);
         }
 
         node = DaRemoconBalanceNode::at(node).unk_c() as usize;
@@ -1572,14 +1572,14 @@ pub unsafe fn pose_angle_from_slot(this: usize) -> u32 {
 pub unsafe fn tick_flash_timer(this: usize, flags: u32) -> u8 {
     if flags & 1 != 0 {
         DaRemoconBalance::at(this).set_flash_timer(0x78);
-        platform::write_u8(this + DaRemoconBalance::OFFSET_FLASH_FLAGS, DaRemoconBalance::at(this).flash_flags() | 0x80);
+        DaRemoconBalance::at(this).set_flash_flags(DaRemoconBalance::at(this).flash_flags() | 0x80);
     }
     let timer = DaRemoconBalance::at(this).flash_timer();
     if timer != 0 {
         let next = timer.wrapping_sub(1);
         DaRemoconBalance::at(this).set_flash_timer(next);
         if next == 0 {
-            platform::write_u8(this + DaRemoconBalance::OFFSET_FLASH_FLAGS, DaRemoconBalance::at(this).flash_flags() & 0x7F);
+            DaRemoconBalance::at(this).set_flash_flags(DaRemoconBalance::at(this).flash_flags() & 0x7F);
         }
     }
     (DaRemoconBalance::at(this).flash_flags() >> 7) & 1
@@ -1700,7 +1700,7 @@ pub unsafe fn execute_806d09b0(this: usize) {
         // Settle path: the lift has no rider.
         crate::platform::in_frame(crate::platform::rel(0x806C_FF20u32), || advance_pitch(this, 0));
         DaRemoconBalance::at(this).set_flash_timer(0);
-        platform::write_u8(this + DaRemoconBalance::OFFSET_FLASH_FLAGS, DaRemoconBalance::at(this).flash_flags() & 0x7F);
+        DaRemoconBalance::at(this).set_flash_flags(DaRemoconBalance::at(this).flash_flags() & 0x7F);
         DaRemoconBalance::at(this).set_contact_hit(0);
         if DaRemoconBalance::at(this).ride_active() != 0 {
             let state = DaRemoconBalance::at(this).settle_phase();
@@ -1734,11 +1734,8 @@ pub unsafe fn execute_806d09b0(this: usize) {
                 let angle = platform::read_u16(crate::platform::rel(0x807C_B4B8) + direction * 2) as i16;
                 DBaseActor::at(this).speed().set_y(step);
                 DBaseActor::at(this).pos().set_y(current + step);
-                platform::write_u16(
-                    this + DaRemoconBalance::OFFSET_TIRE_ANGLE,
-                    (DaRemoconBalance::at(this).tire_angle())
-                        .wrapping_add(angle) as u16,
-                );
+                DaRemoconBalance::at(this).set_tire_angle(((DaRemoconBalance::at(this).tire_angle())
+                        .wrapping_add(angle)) as i16);
                 advance_sway(this, 0x40, 0x180);
                 let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
                 abi_call2!(0x8006_A4B0, position.as_mut_ptr(), this + DBaseActor::OFFSET_POS);
@@ -1759,7 +1756,7 @@ pub unsafe fn execute_806d09b0(this: usize) {
                     ActUnk806cfb30::at(this).set_unk_b0(DaRemoconBalance::at(this).target_height());
                     DaRemoconBalance::at(this).set_settle_phase(4);
                     DaRemoconBalance::at(this).set_height_pending(0);
-                    platform::write_u16(this + DaRemoconBalance::OFFSET_POSE_LATCHED, DaRemoconBalance::at(this).pose_target());
+                    DaRemoconBalance::at(this).set_pose_latched(DaRemoconBalance::at(this).pose_target());
                 }
             } else if state == 4 {
                 abi_call2!(crate::platform::rel(0x806D_0410), this, 1);
@@ -1782,7 +1779,7 @@ pub unsafe fn execute_806d09b0(this: usize) {
         let v = (0i32 - wrapped as i32) as i16 as i32 as f32;
         let target = v / 1280.0;
         let step = v * platform::read_f32(crate::platform::rel(0x807C_B418)) / 1280.0;
-        platform::write_f32(this + DaRemoconBalance::OFFSET_PREVIOUS_LEAN, DBaseActor::at(this).speed().x());
+        DaRemoconBalance::at(this).set_previous_lean(DBaseActor::at(this).speed().x());
 
         if *flags & 2 == 0 {
             if *flags & 4 == 0 {
@@ -1863,15 +1860,12 @@ pub unsafe fn execute_806d09b0(this: usize) {
             if DaRemoconBalance::at(this).contact_hit() == 0 && DaRemoconBalance::at(this).contact_cooldown() == 0 {
                 DaRemoconBalance::at(this).set_contact_cooldown(60);
                 abi_call2!(0x8004_39B0, this, mask);
-                platform::write_u16(this + DaRemoconBalance::OFFSET_POSE_LATCHED, DaRemoconBalance::at(this).pose_target());
+                DaRemoconBalance::at(this).set_pose_latched(DaRemoconBalance::at(this).pose_target());
             }
         }
         let angle = platform::read_f32(crate::platform::rel(0x807C_B4C4)) * DBaseActor::at(this).speed().x();
         DaRemoconBalance::at(this).set_contact_hit(hit);
-        platform::write_u16(
-            this + DaRemoconBalance::OFFSET_ROLL_ANGLE,
-            (DaRemoconBalance::at(this).roll_angle()).wrapping_add(angle as i32 as i16) as u16,
-        );
+        DaRemoconBalance::at(this).set_roll_angle(((DaRemoconBalance::at(this).roll_angle()).wrapping_add(angle as i32 as i16)) as i16);
     }
 
     abi_call1!(crate::platform::rel(0x806D_0780), this);
@@ -2344,7 +2338,7 @@ pub unsafe fn step_settle_height(target: f32, this: usize, flags: u32) {
     } else {
         DBaseActor::at(this).pos().set_y(limit);
         if limit != DBaseActor::at(this).prev_pos().y() {
-            platform::write_u16(this + DaRemoconBalance::OFFSET_POSE_LATCHED, DaRemoconBalance::at(this).pose_target());
+            DaRemoconBalance::at(this).set_pose_latched(DaRemoconBalance::at(this).pose_target());
         }
         abi_call3!(crate::platform::rel(0x806D_0510), this, 4, 0xC0);
     }

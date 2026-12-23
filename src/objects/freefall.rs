@@ -227,10 +227,7 @@ pub unsafe fn place_on_freefall_target_80689c10(actor: usize, target: usize) {
     // keeps exactly one bit and therefore evaluates to 0 or 1.
     let flag = (DBaseActor::at(actor).pos_change().y() <= platform::read_f32(crate::platform::rel(0x807C_9A10))) as u32;
 
-    platform::write_f32(
-        actor + DBaseActor::OFFSET_POS,
-        DBaseActor::at(target).pos().x() + DaFreefall::at(actor).unk_460(),
-    );
+    DBaseActor::at(actor).pos().set_x(DBaseActor::at(target).pos().x() + DaFreefall::at(actor).unk_460());
     ActUnk80689ab0::at(actor).set_unk_b0(DBaseActor::at(target).pos().y() + DaFreefall::at(actor).unk_464());
     ActUnk80689ab0::at(actor).set_unk_b4(DBaseActor::at(target).pos().z() + DaFreefall::at(actor).unk_468());
 

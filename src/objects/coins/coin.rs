@@ -224,7 +224,7 @@ pub unsafe fn execute_state_five_block_move(actor: usize) {
                 (actor + DBaseActor::OFFSET_POS) as u32,
             );
         } else {
-            platform::write_u16(actor + DaEnCoin::OFFSET_PHASE_TIMER, DaEnCoin::at(actor).phase_timer() - 1);
+            DaEnCoin::at(actor).set_phase_timer(DaEnCoin::at(actor).phase_timer() - 1);
         }
         if DaEnCoin::at(actor).phase_timer() == 1 {
             DEn::at(actor).set_in_water(true);
@@ -278,13 +278,13 @@ pub unsafe fn execute_state_demo_up_80a40630(actor: usize) {
         let dy = DaEnCoinVector::at(vector).unk_4();
         let y = DaEnCoin::at(actor).integrated_descent() + DBaseActor::at(actor).speed().y();
         DaEnCoin::at(actor).set_integrated_descent(y);
-        platform::write_u32(actor + DBaseActor::OFFSET_POS, DBaseActor::at(rider).pos().x().to_bits());
+        DBaseActor::at(actor).pos().set_x(DBaseActor::at(rider).pos().x());
         DBaseActor::at(actor).pos().set_y(y + dy);
     } else {
         call1(FN_800955F0, actor as u32);
     }
 
-    if platform::read_u32(actor + DaEnCoin::OFFSET_FORM) == 9 {
+    if (DaEnCoin::at(actor).form()) as u32 == 9 {
         DBaseActor::at(actor).angle().set_y(((DBaseActor::at(actor).angle().y() as u16).wrapping_add(0x800)) as i16);
     }
 
@@ -302,7 +302,7 @@ pub unsafe fn execute_state_demo_up_80a40630(actor: usize) {
         );
         call1(FN_80162510, actor as u32);
     } else {
-        platform::write_u16(actor + DaEnCoin::OFFSET_FIRE_TIMER, DaEnCoin::at(actor).fire_timer() - 1);
+        DaEnCoin::at(actor).set_fire_timer(DaEnCoin::at(actor).fire_timer() - 1);
     }
 }
 
@@ -463,7 +463,7 @@ pub unsafe fn execute_state_wait_down_80a3fcc0(this: usize) {
         0,
         1,
     );
-    if grounded == 1 && platform::read_u32(this + DaEnCoin::OFFSET_BOUNCE_PHASE) == 1 {
+    if grounded == 1 && (DaEnCoin::at(this).bounce_phase()) as u32 == 1 {
         let jitter = call1_f64_ret_f32(W117_FN_800B2F10, read_f32(crate::platform::rel(W117_DAT_80B2C584)) as f64) as f64;
         let mut speed = (read_f32(crate::platform::rel(W117_DAT_80B2C580)) as f64 + jitter) as f32;
         if crate::game::layouts::DActor::at(this as usize).facing() != 0 {
@@ -670,7 +670,7 @@ pub unsafe fn execute_state_down(this: usize) {
                 );
             }
             let speed = crate::game::layouts::DBaseActor::at(this as usize).speed().x() * read_f32(crate::platform::rel(W117_DAT_80B2C5FC));
-            let step = platform::read_u32(this + DaEnCoin::OFFSET_BOUNCE_PHASE) as usize;
+            let step = (DaEnCoin::at(this).bounce_phase()) as u32 as usize;
             crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(f32::from_bits(platform::read_u32(W117_DAT_802EE4E0 + step * 4)));
             crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(speed);
         } else if phase == 3 {
@@ -755,7 +755,7 @@ pub unsafe fn execute_state_egg_block(actor: usize) {
 
     if DaEnCoin::at(actor).pause_latch() == 0 {
         if DaEnCoin::at(actor).pause_counter() != 0 {
-            platform::write_u16(actor + DaEnCoin::OFFSET_PAUSE_COUNTER, DaEnCoin::at(actor).pause_counter() - 1);
+            DaEnCoin::at(actor).set_pause_counter(DaEnCoin::at(actor).pause_counter() - 1);
         }
         if DaEnCoin::at(actor).pause_counter() == 0 {
             DaEnCoin::at(actor).set_pause_latch(1);
@@ -818,16 +818,10 @@ pub unsafe fn initialize_state_block_jump(actor: usize) {
 
     if read_f32(crate::platform::rel(W77_DAT_80B2C53C)) <= DBaseActor::at(actor).speed().x() {
         let step = call1_f64_ret_f32(FN_800B2F10, read_f32(crate::platform::rel(W126_DAT_80B2C67C)) as f64) as f64;
-        write_f32(
-            actor + DBaseActor::OFFSET_SPEED,
-            ((DBaseActor::at(actor).speed().x() - read_f32(crate::platform::rel(W117_DAT_80B2C5FC))) as f64 + step) as f32,
-        );
+        DBaseActor::at(actor).speed().set_x(((DBaseActor::at(actor).speed().x() - read_f32(crate::platform::rel(W117_DAT_80B2C5FC))) as f64 + step) as f32);
     } else {
         let step = call1_f64_ret_f32(FN_800B2F10, read_f32(crate::platform::rel(W126_DAT_80B2C67C)) as f64) as f64;
-        write_f32(
-            actor + DBaseActor::OFFSET_SPEED,
-            ((read_f32(crate::platform::rel(W117_DAT_80B2C5FC)) + DBaseActor::at(actor).speed().x()) as f64 - step) as f32,
-        );
+        DBaseActor::at(actor).speed().set_x(((read_f32(crate::platform::rel(W117_DAT_80B2C5FC)) + DBaseActor::at(actor).speed().x()) as f64 - step) as f32);
     }
 
     call1(W77_FN_80027DD0, actor as u32);
@@ -837,10 +831,10 @@ pub unsafe fn initialize_state_block_jump(actor: usize) {
 
     if platform::read_u8(actor + DEn::OFFSET_IN_WATER) != 0 {
         let z = DBaseActor::at(actor).speed().y() * read_f32(crate::platform::rel(W117_DAT_80B2C5DC));
-        write_f32(actor + DBaseActor::OFFSET_SPEED, DBaseActor::at(actor).speed().x() * read_f32(crate::platform::rel(W126_DAT_80B2C684)));
+        DBaseActor::at(actor).speed().set_x(DBaseActor::at(actor).speed().x() * read_f32(crate::platform::rel(W126_DAT_80B2C684)));
         DBaseActor::at(actor).speed().set_y(z);
-        platform::write_u32(actor + DEn::OFFSET_SAVED_GRAVITY, DBaseActor::at(actor).gravity().to_bits());
-        platform::write_u32(actor + DEn::OFFSET_SAVED_SPEED_TARGET_Y, DBaseActor::at(actor).speed_target().y().to_bits());
+        DEn::at(actor).set_saved_gravity(DBaseActor::at(actor).gravity());
+        DEn::at(actor).set_saved_speed_target_y(DBaseActor::at(actor).speed_target().y());
     }
 
     DaEnCoin::at(actor).set_launch_speed(f32::from_bits(platform::read_u32(crate::platform::rel(W126_DAT_80B2C688))));
@@ -940,16 +934,10 @@ pub unsafe fn initialize_state_block_down_jump(actor: usize) {
 
     if read_f32(crate::platform::rel(W77_DAT_80B2C53C)) <= z {
         let step = call1_f64_ret_f32(FN_800B2F10, read_f32(crate::platform::rel(W126_DAT_80B2C570)) as f64) as f64;
-        write_f32(
-            actor + DBaseActor::OFFSET_SPEED,
-            ((DBaseActor::at(actor).speed().x() - read_f32(crate::platform::rel(W117_DAT_80B2C5FC))) as f64 + step) as f32,
-        );
+        DBaseActor::at(actor).speed().set_x(((DBaseActor::at(actor).speed().x() - read_f32(crate::platform::rel(W117_DAT_80B2C5FC))) as f64 + step) as f32);
     } else {
         let step = call1_f64_ret_f32(FN_800B2F10, read_f32(crate::platform::rel(W126_DAT_80B2C570)) as f64) as f64;
-        write_f32(
-            actor + DBaseActor::OFFSET_SPEED,
-            ((read_f32(crate::platform::rel(W117_DAT_80B2C5FC)) + DBaseActor::at(actor).speed().x()) as f64 - step) as f32,
-        );
+        DBaseActor::at(actor).speed().set_x(((read_f32(crate::platform::rel(W117_DAT_80B2C5FC)) + DBaseActor::at(actor).speed().x()) as f64 - step) as f32);
     }
 
     call1(W77_FN_80027DD0, actor as u32);
@@ -959,10 +947,10 @@ pub unsafe fn initialize_state_block_down_jump(actor: usize) {
 
     if platform::read_u8(actor + DEn::OFFSET_IN_WATER) != 0 {
         let z = DBaseActor::at(actor).speed().y() * read_f32(crate::platform::rel(W117_DAT_80B2C5DC));
-        write_f32(actor + DBaseActor::OFFSET_SPEED, DBaseActor::at(actor).speed().x() * read_f32(crate::platform::rel(W126_DAT_80B2C684)));
+        DBaseActor::at(actor).speed().set_x(DBaseActor::at(actor).speed().x() * read_f32(crate::platform::rel(W126_DAT_80B2C684)));
         DBaseActor::at(actor).speed().set_y(z);
-        platform::write_u32(actor + DEn::OFFSET_SAVED_GRAVITY, DBaseActor::at(actor).gravity().to_bits());
-        platform::write_u32(actor + DEn::OFFSET_SAVED_SPEED_TARGET_Y, DBaseActor::at(actor).speed_target().y().to_bits());
+        DEn::at(actor).set_saved_gravity(DBaseActor::at(actor).gravity());
+        DEn::at(actor).set_saved_speed_target_y(DBaseActor::at(actor).speed_target().y());
     }
 
     DaEnCoin::at(actor).set_launch_speed(f32::from_bits(platform::read_u32(crate::platform::rel(W126_DAT_80B2C688))));
@@ -1003,7 +991,7 @@ pub unsafe fn initialize_state_block_down_jump(actor: usize) {
 /// request's meaning is inferred from its position argument.
 pub unsafe fn execute_state_block_down_jump(actor: usize) {
     if DaEnCoin::at(actor).cue_countdown() != 0 {
-        platform::write_u32(actor + DaEnCoin::OFFSET_CUE_COUNTDOWN, DaEnCoin::at(actor).cue_countdown() - 1);
+        DaEnCoin::at(actor).set_cue_countdown(DaEnCoin::at(actor).cue_countdown() - 1);
     }
     if DaEnCoin::at(actor).cue_countdown() == 1 {
         DaEnCoin::at(actor).set_retired(0);
@@ -1220,7 +1208,7 @@ pub unsafe fn execute_state_water_stream(this: usize) {
         let drift = read_f32(platform::read_u32(DAT_8042A100) as usize + 0x8C0);
         crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(crate::game::layouts::DBaseActor::at(this as usize).pos().x() + drift);
 
-        let phase = read_i16(this + DaEnCoin::OFFSET_BOB_PHASE);
+        let phase = DaEnCoin::at(this).bob_phase();
         let amplitude = read_f32(crate::platform::rel(W135_DAT_80B2C56C));
         let bob = amplitude * w141_sin16((phase as u16) as f32 * read_f32(crate::platform::rel(W143_F32_80B2C60C)));
         DaEnCoin::at(this).set_bob_phase((phase.wrapping_add(0x400) as u16) as i16);
@@ -2064,10 +2052,7 @@ pub unsafe fn place_on_parent(this: usize) {
 
     let y = DBaseActor::at(parent).pos().y();
     let z = DBaseActor::at(parent).pos().z();
-    write_f32(
-        this + DBaseActor::OFFSET_POS,
-        DBaseActor::at(parent).pos().x() + DaEnCoin::at(this).unk_700() + DaEnCoin::at(this).parent_offset_x(),
-    );
+    DBaseActor::at(this).pos().set_x(DBaseActor::at(parent).pos().x() + DaEnCoin::at(this).unk_700() + DaEnCoin::at(this).parent_offset_x());
     ActUnk80a3f6d0::at(this).set_unk_b0(y + DaEnCoin::at(this).unk_704() + DaEnCoin::at(this).parent_offset_y());
     ActUnk80a3f6d0::at(this).set_unk_b4(z + DaEnCoin::at(this).unk_708() + DaEnCoin::at(this).parent_offset_z());
 }
@@ -2248,7 +2233,7 @@ pub unsafe fn place_below_parent_copy(this: usize) {
 /// high - the counter guard, the float compare and the two negated branches
 /// are literal.
 pub unsafe fn check_coin_rearm_80a3fac0(this: usize) -> u32 {
-    let stop = platform::read_u32(this + DaEnCoin::OFFSET_BOUNCE_PHASE) == 0
+    let stop = (DaEnCoin::at(this).bounce_phase()) as u32 == 0
         && DBaseActor::at(this).speed().y() > read_f32(crate::platform::rel(W117_DAT_80B2C53C));
     if stop || platform::in_frame(crate::platform::rel(0x80A3_F450u32), || can_run(this)) == 0 {
         0
@@ -2288,7 +2273,7 @@ pub unsafe fn advance_coin_x_80a3f8f0(this: usize) {
         read_f32(0x398)
     };
     let delta = scale * read_f32(crate::platform::rel(W135_DAT_80B2C56C));
-    write_f32(this + DBaseActor::OFFSET_POS, DBaseActor::at(this).pos().x() + delta);
+    DBaseActor::at(this).pos().set_x(DBaseActor::at(this).pos().x() + delta);
 
     if delta.abs() < read_f32(crate::platform::rel(W135_DAT_80B2C570)) {
         let _ = w134_class_slot2(this, 0xD4, crate::platform::rel(W135_TOKEN_80B70728));
@@ -2318,7 +2303,7 @@ pub unsafe fn advance_coin_x_80a3f8f0(this: usize) {
 /// medium - the three guards and the tail branch are literal; the callee's role
 /// is inferred (it has no `main.dol` export) from the wave-133 retire group.
 pub unsafe fn retire_coin_on_mode_80a3f630(this: usize) {
-    let mode = platform::read_u32(this + DaEnCoin::OFFSET_FORM);
+    let mode = (DaEnCoin::at(this).form()) as u32;
     // observed: `cmpwi`/`beqlr` for 0, then `cmplwi`/`beqlr` for 0xF and 0xD.
     if mode == 0 || mode == 0xF || mode == 0xD {
         return;
@@ -2411,9 +2396,9 @@ pub unsafe fn init_from_kind(this: usize, incoming_r5: u32) -> u32 {
     DaEnCoin::at(this).set_form((form) as i32);
     DaEnCoin::at(this).set_variant(variant);
     // observed: `lfs f3,172` / `lfs f2,176` / `lfs f1,180` copied to `+0x6E8`.
-    platform::write_u32(this + DaEnCoin::OFFSET_HOME_X, DBaseActor::at(this).pos().x().to_bits());
-    platform::write_u32(this + DaEnCoin::OFFSET_HOME_Y, DBaseActor::at(this).pos().y().to_bits());
-    platform::write_u32(this + DaEnCoin::OFFSET_HOME_Z, DBaseActor::at(this).pos().z().to_bits());
+    DaEnCoin::at(this).set_home_x(DBaseActor::at(this).pos().x());
+    DaEnCoin::at(this).set_home_y(DBaseActor::at(this).pos().y());
+    DaEnCoin::at(this).set_home_z(DBaseActor::at(this).pos().z());
     DaEnCoin::at(this).set_launch_speed(f32::from_bits(platform::read_u32(crate::platform::rel(W157_F32_80B2C53C))));
 
     if variant == 2 {
@@ -2458,10 +2443,7 @@ pub unsafe fn init_from_kind(this: usize, incoming_r5: u32) -> u32 {
     // `bl 0x80021690`.
     DaEnCoin::at(this).set_unk_710(0);
     ActUnk80a3de90::at(this).set_unk_b0(DBaseActor::at(this).pos().y() - read_f32(crate::platform::rel(W157_F32_80B2C540)));
-    write_f32(
-        this + DBaseActor::OFFSET_POS,
-        DBaseActor::at(this).pos().x() + read_f32(crate::platform::rel(W157_F32_80B2C540)),
-    );
+    DBaseActor::at(this).pos().set_x(DBaseActor::at(this).pos().x() + read_f32(crate::platform::rel(W157_F32_80B2C540)));
     call2_f64(W157_FN_80021690, DBaseActor::at(this).pos().y() as f64, this as u32);
 
     // observed: `lbz r0,0x38F` picks `-3000.0` when set, `500.0` otherwise.
@@ -2541,16 +2523,16 @@ pub unsafe fn init_from_kind(this: usize, incoming_r5: u32) -> u32 {
 
     /// Copies the home position (`+0x6E8..+0x6F0`) back into `+0xAC..+0xB4`.
     unsafe fn restore_home(this: usize) {
-        platform::write_u32(this + DBaseActor::OFFSET_POS, DaEnCoin::at(this).home_x().to_bits());
+        DBaseActor::at(this).pos().set_x(DaEnCoin::at(this).home_x());
         ActUnkRestoreHome::at(this).set_unk_b0(DaEnCoin::at(this).home_y().to_bits());
         ActUnkRestoreHome::at(this).set_unk_b4(DaEnCoin::at(this).home_z().to_bits());
     }
 
     /// Copies the live position into `+0x6F4..+0x6FC`.
     unsafe fn save_position(this: usize) {
-        platform::write_u32(this + DaEnCoin::OFFSET_SAVED_X, DBaseActor::at(this).pos().x().to_bits());
-        platform::write_u32(this + DaEnCoin::OFFSET_SAVED_Y, DBaseActor::at(this).pos().y().to_bits());
-        platform::write_u32(this + DaEnCoin::OFFSET_SAVED_Z, DBaseActor::at(this).pos().z().to_bits());
+        DaEnCoin::at(this).set_saved_x(DBaseActor::at(this).pos().x());
+        DaEnCoin::at(this).set_saved_y(DBaseActor::at(this).pos().y());
+        DaEnCoin::at(this).set_saved_z(DBaseActor::at(this).pos().z());
     }
 
     match form {
@@ -2576,7 +2558,7 @@ pub unsafe fn init_from_kind(this: usize, incoming_r5: u32) -> u32 {
             if variant == 0 {
                 if DaEnCoin::at(this).kind_byte3() == 0 {
                     call2_f64(W157_FN_80021690, DBaseActor::at(this).pos().y() as f64, this as u32);
-                    if platform::read_u32(this + DaEnCoin::OFFSET_FORM) == 0xD {
+                    if (DaEnCoin::at(this).form()) as u32 == 0xD {
                         w157_set_state(this, crate::platform::rel(0x80B7_06E8));
                     } else {
                         w157_set_state(this, W157_STATE_80353930);
@@ -2586,7 +2568,7 @@ pub unsafe fn init_from_kind(this: usize, incoming_r5: u32) -> u32 {
                     w157_set_state(this, W157_STATE_803537F0);
                 }
             } else if variant == 8 {
-                platform::write_u32(this + DaEnCoin::OFFSET_SAVED_KIND_BYTE3, DaEnCoin::at(this).kind_byte3());
+                DaEnCoin::at(this).set_saved_kind_byte3(DaEnCoin::at(this).kind_byte3());
                 DaEnCoin::at(this).set_kind_byte3(0);
                 call2_f64(W157_FN_80021690, DBaseActor::at(this).pos().y() as f64, this as u32);
                 w157_set_state(this, W157_STATE_80353930);
@@ -2756,7 +2738,7 @@ pub unsafe fn init_from_kind(this: usize, incoming_r5: u32) -> u32 {
 
     // observed: after the switch, form 8 uses the `320.0`/`64.0` pair and every
     // other form the `256.0`/`512.0` pair, then `+0x320 = 0.0`, `+0x324 = 8.0`.
-    if platform::read_u32(this + DaEnCoin::OFFSET_FORM) == 8 {
+    if (DaEnCoin::at(this).form()) as u32 == 8 {
         DActor::at(this).visible_size().set_x(read_f32(crate::platform::rel(W157_F32_80B2C558)));
         DActor::at(this).visible_size().set_y(read_f32(crate::platform::rel(W157_F32_80B2C55C)));
     } else {

@@ -815,13 +815,13 @@ pub unsafe fn commit_holder_offset(this: usize) {
     let y = hy + DaEnObjBlock::at(this).holder_offset_y();
     let z = hz + DaEnObjBlock::at(this).holder_offset_z();
 
-    write_f32(this + DBaseActor::OFFSET_POS, x + DaEnObjBlock::at(this).bias_x());
+    DBaseActor::at(this).pos().set_x(x + DaEnObjBlock::at(this).bias_x());
     ActUnk80ad3c10::at(this).set_unk_b0(y + DaEnObjBlock::at(this).bias_y());
     DBaseActor::at(this).pos().set_z(read_f32(crate::platform::rel(W154_F32_80B30924)));
-    write_f32(this + DaEnObjBlock::OFFSET_Y_DELTA, DaEnObjBlock::at(this).last_point_y() - y);
+    DaEnObjBlock::at(this).set_y_delta(DaEnObjBlock::at(this).last_point_y() - y);
     DaEnObjBlock::at(this).set_last_point_x(x);
     DaEnObjBlock::at(this).set_last_point_y(y);
-    write_f32(this + DaEnObjBlock::OFFSET_LAST_POINT_Z, z + DaEnObjBlock::at(this).bias_z());
+    DaEnObjBlock::at(this).set_last_point_z(z + DaEnObjBlock::at(this).bias_z());
 }
 
 // --- 136b.7 `0x80AD46C0` carrier/rail frame step -----------------------------

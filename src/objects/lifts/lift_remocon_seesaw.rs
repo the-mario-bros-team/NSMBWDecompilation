@@ -506,7 +506,7 @@ pub unsafe fn calculate_initial_angle(this: usize) -> u32 {
 /// argument pattern is reproduced (the file's `call_f64x5_u32x5` shim).
 pub unsafe fn init_remo_lift_variant_806d16b0(this: usize) -> u32 {
     // observed: the variant flag is latched before the two setup calls.
-    let tall = platform::read_u16(this + FBase::OFFSET_PROFILE_NAME) == 0x1FD;
+    let tall = FBase::at(this).profile_name() == 0x1FD;
 
     crate::platform::in_frame(crate::platform::rel(0x806D_1B10u32), || load_remo_lift_resources_806d1b10(this));
     abi_call1!(0x8004_3CA0, this);

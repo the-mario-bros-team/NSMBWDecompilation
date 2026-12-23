@@ -301,21 +301,21 @@ pub unsafe fn copy_coin_bar_panes_80607120(screen: usize) {
         let row = screen + index * 4;
         let source = ptr_at(row + 0x460);
         let target = ptr_at(ptr_at(row + 0x74) + 0x238);
-        platform::write_u32(target + LytPane::OFFSET_UNK_2C, LytPane::at(source as usize).unk_90());
-        platform::write_u32(target + LytPane::OFFSET_UNK_30, LytPane::at(source as usize).unk_a0());
-        platform::write_u32(target + LytPane::OFFSET_UNK_34, height);
-        platform::write_u32(target + LytPane::OFFSET_UNK_44, LytPane::at(source as usize).unk_84());
-        platform::write_u32(target + LytPane::OFFSET_UNK_48, LytPane::at(source as usize).unk_98());
+        LytPane::at(target).translate().set_x(f32::from_bits(LytPane::at(source as usize).unk_90()));
+        LytPane::at(target).translate().set_y(f32::from_bits(LytPane::at(source as usize).unk_a0()));
+        LytPane::at(target).translate().set_z(f32::from_bits(height));
+        LytPane::at(target).scale().set_x(f32::from_bits(LytPane::at(source as usize).unk_84()));
+        LytPane::at(target).scale().set_y(f32::from_bits(LytPane::at(source as usize).unk_98()));
         platform::write_u8(ptr_at(ptr_at(row + 0x74) + 0x23C) + 0xB8, visible);
     }
 
     let source = ptr_at(screen + 0x470);
     let target = ptr_at(ptr_at(screen + 0xDC) + 0x244);
-    platform::write_u32(target + LytPane::OFFSET_UNK_2C, LytPane::at(source as usize).unk_90());
-    platform::write_u32(target + LytPane::OFFSET_UNK_30, LytPane::at(source as usize).unk_a0());
-    platform::write_u32(target + LytPane::OFFSET_UNK_34, height);
-    platform::write_u32(target + LytPane::OFFSET_UNK_44, LytPane::at(source as usize).unk_84());
-    platform::write_u32(target + LytPane::OFFSET_UNK_48, LytPane::at(source as usize).unk_98());
+    LytPane::at(target).translate().set_x(f32::from_bits(LytPane::at(source as usize).unk_90()));
+    LytPane::at(target).translate().set_y(f32::from_bits(LytPane::at(source as usize).unk_a0()));
+    LytPane::at(target).translate().set_z(f32::from_bits(height));
+    LytPane::at(target).scale().set_x(f32::from_bits(LytPane::at(source as usize).unk_84()));
+    LytPane::at(target).scale().set_y(f32::from_bits(LytPane::at(source as usize).unk_98()));
     platform::write_u8(ptr_at(ptr_at(screen + 0xDC) + 0x250) + 0xB8, visible);
 }
 
@@ -532,11 +532,8 @@ pub unsafe fn start_coin_bar_open_806074e0(screen: usize) {
 pub unsafe fn start_world_pane_open_80607590(screen: usize, slot: usize) {
     let manager = platform::read_u32(0x8042_9F7C) as usize;
     let animation = call0_ret(0x800C_DC60);
-    platform::write_u32(
-        manager + Unk80429F7C::OFFSET_UNK_3B4,
-        (DCollectionCoin::at(screen).unk_b44() + 1) as u32,
-    );
-    platform::write_u32(manager + Unk80429F7C::OFFSET_UNK_3DC, DCollectionCoin::at(screen).unk_468());
+    Unk80429F7C::at(manager).set_unk_3b4((DCollectionCoin::at(screen).unk_b44() + 1) as u32);
+    Unk80429F7C::at(manager).set_unk_3dc(DCollectionCoin::at(screen).unk_468());
     Unk80429F7C::at(manager).set_unk_3e0((screen + 0x110) as u32);
     abi_call5!(
         0x800C_9A60,
@@ -756,7 +753,7 @@ pub unsafe fn execute_state_on_stage_setup_80607a50(screen: usize) {
     crate::platform::in_frame(crate::platform::rel(0x8060_74E0u32), || start_coin_bar_open_806074e0(screen));
 
     let pane = ptr_at(screen + DCollectionCoin::OFFSET_UNK_45C);
-    platform::write_u8(pane + LytPane::OFFSET_FLAGS_BB, (LytPane::at(pane as usize).flags_bb() & 0xFE) | 1);
+    LytPane::at(pane).set_flags_bb((LytPane::at(pane as usize).flags_bb() & 0xFE) | 1);
     platform::write_u8(ptr_at(screen + 0x74) + 0x271, 1);
 
     let row = DCollectionCoin::at(screen).unk_b44() as u32 as usize;

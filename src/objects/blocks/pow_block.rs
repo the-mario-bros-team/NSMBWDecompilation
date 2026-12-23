@@ -1247,7 +1247,7 @@ pub unsafe fn enter_pow_shock_807243f0(owner: usize, player: usize) {
     let byte_ptr = actor_method0(player, 0x6C) as usize;
     let slot = ActUnk80723c30BytePtr::at(byte_ptr).unk_0();
     if slot < 4 {
-        platform::write_u8(owner + DActor::OFFSET_OWNER_PLAYER, slot);
+        DActor::at(owner).set_owner_player(slot as i8);
     }
     vmethod1(owner + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8083_0518));
 }

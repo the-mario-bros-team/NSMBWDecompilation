@@ -1429,7 +1429,7 @@ pub unsafe fn update_scale_anim_80731d10(this: usize) {
             let unit = platform::read_f32(crate::platform::rel(0x807C_D710)); // 1.0
             DaRotDokanCannon::at(this).set_arm_scale_b(unit);
             DaRotDokanCannon::at(this).set_arm_scale_a(unit);
-            platform::write_u8(this + DaRotDokanCannon::OFFSET_DIRECTION, DaRotDokanCannon::at(this).direction() ^ 1);
+            DaRotDokanCannon::at(this).set_direction(DaRotDokanCannon::at(this).direction() ^ 1);
             DaRotDokanCannon::at(this).set_level(level);
             if level > 2 {
                 DaRotDokanCannon::at(this).set_phase((0) as i32);
@@ -1449,7 +1449,7 @@ pub unsafe fn update_scale_anim_80731d10(this: usize) {
     }
 
     // Shared tail: publish the arms and shift the four-entry ring.
-    platform::write_f32(this + DaRotDokanCannon::OFFSET_ARM_SCALE_PUBLISHED, DaRotDokanCannon::at(this).arm_scale_a());
+    DaRotDokanCannon::at(this).set_arm_scale_published(DaRotDokanCannon::at(this).arm_scale_a());
     let index = DaRotDokanCannon::at(this).ring_index();
     platform::write_f32(
         this + index as usize * 4 + 0x9B8,
@@ -1462,16 +1462,16 @@ pub unsafe fn update_scale_anim_80731d10(this: usize) {
     DaRotDokanCannon::at(this).set_ring_index(index.wrapping_add(1) & 3);
     let flags = DaRotDokanCannon::at(this).part_mask();
     if flags & 8 != 0 {
-        platform::write_f32(this + DaRotDokanCannon::OFFSET_GUN_UPPER_X, DaRotDokanCannon::at(this).arm_scale_published());
+        DaRotDokanCannon::at(this).set_gun_upper_x(DaRotDokanCannon::at(this).arm_scale_published());
         DaRotDokanCannon::at(this).set_gun_upper_y(previous);
     }
     if flags & 2 != 0 {
-        platform::write_f32(this + DaRotDokanCannon::OFFSET_GUN_LEFT_X, DaRotDokanCannon::at(this).arm_scale_published());
-        platform::write_f32(this + DaRotDokanCannon::OFFSET_GUN_LEFT_Y, DaRotDokanCannon::at(this).arm_scale_previous());
+        DaRotDokanCannon::at(this).set_gun_left_x(DaRotDokanCannon::at(this).arm_scale_published());
+        DaRotDokanCannon::at(this).set_gun_left_y(DaRotDokanCannon::at(this).arm_scale_previous());
     }
     if flags & 1 != 0 {
-        platform::write_f32(this + DaRotDokanCannon::OFFSET_GUN_RIGHT_X, DaRotDokanCannon::at(this).arm_scale_published());
-        platform::write_f32(this + DaRotDokanCannon::OFFSET_GUN_RIGHT_Y, DaRotDokanCannon::at(this).arm_scale_previous());
+        DaRotDokanCannon::at(this).set_gun_right_x(DaRotDokanCannon::at(this).arm_scale_published());
+        DaRotDokanCannon::at(this).set_gun_right_y(DaRotDokanCannon::at(this).arm_scale_previous());
     }
 }
 

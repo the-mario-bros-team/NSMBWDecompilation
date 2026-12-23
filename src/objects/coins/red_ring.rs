@@ -319,8 +319,8 @@ pub unsafe fn execute_state_wait_80af04a0(actor: usize) {
             && call2(FN_80056CF0, player, 4) == 0
         {
             let slot = actor + index as usize * 8;
-            platform::write_u32(slot + DaEnRedRingSlot::OFFSET_UNK_6A8, DaEnRedRingSlot::at(slot as usize).unk_688().to_bits());
-            platform::write_u32(slot + DaEnRedRingSlot::OFFSET_UNK_6AC, DaEnRedRingSlot::at(slot as usize).unk_68c().to_bits());
+            DaEnRedRingSlot::at(slot).set_unk_6a8(DaEnRedRingSlot::at(slot as usize).unk_688().to_bits());
+            DaEnRedRingSlot::at(slot).set_unk_6ac(DaEnRedRingSlot::at(slot as usize).unk_68c().to_bits());
             crate::platform::in_frame(crate::platform::rel(0x80AF_02C0u32), || refresh_ring_player_offsets_80af02c0(actor, index));
             if crate::platform::in_frame(crate::platform::rel(0x80AF_0230u32), || check_ring_collect_box_80af0230(actor, index)) != 0 {
                 call3(FN_80195380, platform::read_u32(DAT_8042A488), 0xB6, 1);

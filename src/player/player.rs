@@ -20659,7 +20659,7 @@ pub unsafe fn d_ac_py_cc_check_stamp(first: usize, second: usize) -> u32 {
         if lower < upper {
             let flags = DaPlBase::at(object as usize).flags_10d4();
             if (flags & 1 == 0 || flags & 0x1800_0000 != 0)
-                && platform::read_u32(partner + crate::game::layouts::DAcPy::OFFSET_UNK_1524) == 0
+                && platform::read_u32(partner + DAcPy::OFFSET_UNK_1524) == 0
             {
                 return platform::call3(W107_FUN_8014EA30, partner as u32, object as u32, 0);
             }
@@ -24429,7 +24429,7 @@ pub unsafe fn d_ac_py_cc_call_back(cc: usize, other: usize) {
     if crate::platform::call2(0x8014_1A60, cc as u32, other as u32) != 0 {
         return;
     }
-    if crate::platform::read_u32(them + crate::game::layouts::DAcPy::OFFSET_UNK_1524) == 0 {
+    if crate::platform::read_u32(them + DAcPy::OFFSET_UNK_1524) == 0 {
         return;
     }
     let method = acpy_b_actor_method(owner, 0xE8);

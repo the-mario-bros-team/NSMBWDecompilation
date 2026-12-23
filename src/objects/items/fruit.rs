@@ -442,7 +442,7 @@ pub unsafe fn fn_80a5d300(param_1: u32, param_2: u32) {
 /// `extraout_f1` is not a missing argument.
 pub unsafe fn apply_fruit_attack_masks_80a5c660(this: usize, position: usize) {
     DaEnFruit::at(this).set_unk_a4(platform::read_u32(position));
-    platform::write_u32(this + DaEnFruit::OFFSET_UNK_A8, DaEnFruitPosition::at(position).unk_4());
+    DaEnFruit::at(this).set_unk_a8(DaEnFruitPosition::at(position).unk_4());
 
     let mut slot = 0usize;
     while call2(0x8027_5560, this as u32, slot as u32) < 1 {
@@ -495,13 +495,13 @@ pub unsafe fn apply_fruit_attack_masks_80a5c660(this: usize, position: usize) {
             );
             // observed: the value is read back at `r1+0x14`, i.e. `out+0x0C`.
             let value = platform::read_i32(record.as_ptr() as usize + 0x0C);
-            let delta = platform::read_i32(this + DBase::OFFSET_KIND_STRING);
+            let delta = (DBase::at(this).kind_string()) as i32;
             let target = if delta < 0 { value + delta } else { value };
             call2(0x8026_7390, reference as u32, target as u32);
         }
 
         if (mask & 2) != 0 {
-            call2_f64(0x8026_74C0, read_f32(this + DBaseActor::OFFSET_ACTOR_LINK_PREV) as f64, reference as u32);
+            call2_f64(0x8026_74C0, f32::from_bits(DBaseActor::at(this).actor_link_prev()) as f64, reference as u32);
         }
     }
 }

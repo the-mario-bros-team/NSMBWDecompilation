@@ -353,11 +353,8 @@ pub unsafe fn class_init_806dce40() -> usize {
 pub unsafe fn place_lift_slide_planes_806dd510(actor: usize) {
     let base = platform::read_f32(crate::platform::rel(0x807C_B9C4)) + DBaseActor::at(actor).pos().y();
     let scaled = platform::read_f32(crate::platform::rel(0x807C_B9D8)) * DaLiftSlideKinoko::at(actor).cycle_phase();
-    platform::write_f32(
-        actor + DaLiftSlideKinoko::OFFSET_UNK_6EC,
-        DaLiftSlideKinoko::at(actor).cycle_phase() * platform::read_f32(crate::platform::rel(0x807C_B9CC))
-            - platform::read_f32(crate::platform::rel(0x807C_B9B0)),
-    );
+    DaLiftSlideKinoko::at(actor).set_unk_6ec(DaLiftSlideKinoko::at(actor).cycle_phase() * platform::read_f32(crate::platform::rel(0x807C_B9CC))
+            - platform::read_f32(crate::platform::rel(0x807C_B9B0)));
     DaLiftSlideKinoko::at(actor).set_plane_a_height(base + scaled);
 }
 
@@ -446,9 +443,9 @@ pub unsafe fn recompute_lift_slide_planes_806ddaf0(actor: usize) {
     );
 
     let half = platform::read_f32(crate::platform::rel(0x807C_B9EC)) + rate;
-    platform::write_u32(actor + DaLiftSlideKinoko::OFFSET_MIRROR_EXTENT_A, DaLiftSlideKinoko::at(actor).extent());
+    DaLiftSlideKinoko::at(actor).set_mirror_extent_a(DaLiftSlideKinoko::at(actor).extent());
     DaLiftSlideKinoko::at(actor).set_mirror_half_a(half);
-    platform::write_u32(actor + DaLiftSlideKinoko::OFFSET_MIRROR_EXTENT_B, DaLiftSlideKinoko::at(actor).extent());
+    DaLiftSlideKinoko::at(actor).set_mirror_extent_b(DaLiftSlideKinoko::at(actor).extent());
     DaLiftSlideKinoko::at(actor).set_mirror_half_b(-half);
 }
 
@@ -494,14 +491,14 @@ pub unsafe fn rescale_lift_slide_riders_806ddba0(actor: usize) {
         while node != 0 {
             let child = DaLiftSlideKinokoNode::at(node).unk_4() as usize;
             if crate::platform::in_frame(crate::platform::rel(0x806D_DA70u32), || test_lift_slide_child_mode_806dda70(actor, node)) != 0 {
-                platform::write_u8(node + DaLiftSlideKinokoNode::OFFSET_UNK_30, DaLiftSlideKinokoNode::at(node).unk_30() | 8);
+                DaLiftSlideKinokoNode::at(node).set_unk_30(DaLiftSlideKinokoNode::at(node).unk_30() | 8);
             }
             let kind = DActor::at(child).kind() as i8;
             if kind == 3 || kind == 0 {
-                if platform::read_u32(child + DActor::OFFSET_BC + 136) & 0x3F == 0 {
-                    platform::write_u8(node + DaLiftSlideKinokoNode::OFFSET_UNK_30, DaLiftSlideKinokoNode::at(node).unk_30() & 0xF7);
+                if DActor::at(child).bc().unk_88() & 0x3F == 0 {
+                    DaLiftSlideKinokoNode::at(node).set_unk_30(DaLiftSlideKinokoNode::at(node).unk_30() & 0xF7);
                 } else {
-                    platform::write_u8(node + DaLiftSlideKinokoNode::OFFSET_UNK_30, DaLiftSlideKinokoNode::at(node).unk_30() | 8);
+                    DaLiftSlideKinokoNode::at(node).set_unk_30(DaLiftSlideKinokoNode::at(node).unk_30() | 8);
                 }
             }
             node = DaLiftSlideKinokoNode::at(node).unk_c() as usize;
@@ -521,21 +518,21 @@ pub unsafe fn rescale_lift_slide_riders_806ddba0(actor: usize) {
             let mut rescale = true;
             let kind = DActor::at(child).kind() as i8;
             if kind == 3 || kind == 0 {
-                if platform::read_u32(child + DActor::OFFSET_BC + 136) & 0x3F == 0 {
-                    platform::write_u8(node + DaLiftSlideKinokoNode::OFFSET_UNK_30, DaLiftSlideKinokoNode::at(node).unk_30() & 0xF7);
+                if DActor::at(child).bc().unk_88() & 0x3F == 0 {
+                    DaLiftSlideKinokoNode::at(node).set_unk_30(DaLiftSlideKinokoNode::at(node).unk_30() & 0xF7);
                 } else {
                     rescale = false;
-                    platform::write_u8(node + DaLiftSlideKinokoNode::OFFSET_UNK_30, DaLiftSlideKinokoNode::at(node).unk_30() | 8);
+                    DaLiftSlideKinokoNode::at(node).set_unk_30(DaLiftSlideKinokoNode::at(node).unk_30() | 8);
                 }
             }
             if rescale {
                 // observed 0x806DDCFC..0x806DDD08: `lfs f0,0x714` / `lfs f1,0x24` /
                 // `fdivs f0,f31,f0` / `fmuls f0,f0,f1` - one rounding to binary32.
                 let factor = total / DaLiftSlideKinoko::at(actor).total_height();
-                platform::write_f32(node + DaLiftSlideKinokoNode::OFFSET_UNK_24, factor * DaLiftSlideKinokoNode::at(node).unk_24());
+                DaLiftSlideKinokoNode::at(node).set_unk_24(factor * DaLiftSlideKinokoNode::at(node).unk_24());
             }
         } else {
-            platform::write_u8(node + DaLiftSlideKinokoNode::OFFSET_UNK_30, DaLiftSlideKinokoNode::at(node).unk_30() | 8);
+            DaLiftSlideKinokoNode::at(node).set_unk_30(DaLiftSlideKinokoNode::at(node).unk_30() | 8);
         }
         node = DaLiftSlideKinokoNode::at(node).unk_c() as usize;
     }
@@ -631,7 +628,7 @@ pub unsafe fn refresh_lift_slide_presence_806ddd40(actor: usize) {
     }
 
     if changed {
-        platform::write_u16(actor + DaLiftSlideKinoko::OFFSET_LANE_STATE, DaLiftSlideKinoko::at(actor).unk_5b6());
+        DaLiftSlideKinoko::at(actor).set_lane_state(DaLiftSlideKinoko::at(actor).unk_5b6());
     }
 }
 

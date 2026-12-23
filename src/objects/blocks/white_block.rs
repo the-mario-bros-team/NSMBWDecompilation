@@ -72,7 +72,7 @@ pub unsafe fn mark_mounted_players_80b25e20(actor: usize) {
         }
         if player != 0 && call1(W110_FN_8005E6F0, (player + 0xEA4) as u32) != 0 {
             let bit = 1u8.wrapping_shl(index as u32);
-            platform::write_u8(actor + DaEnWhiteBlock::OFFSET_MOUNTED_MASK, DaEnWhiteBlock::at(actor).mounted_mask() | bit);
+            DaEnWhiteBlock::at(actor).set_mounted_mask(DaEnWhiteBlock::at(actor).mounted_mask() | bit);
         }
         index += 1;
     }
@@ -1203,22 +1203,22 @@ pub unsafe fn arm_jump_player_80b25a20(actor: usize, player: usize, mode: u32) {
     let handle: u32;
 
     if DActor::at(player).kind() == 2 {
-        platform::write_u8(actor + DaEnWhiteBlock::OFFSET_ARM_SECONDARY_MASK, DaEnWhiteBlock::at(actor).arm_secondary_mask() | bit);
-        platform::write_u8(actor + DaEnWhiteBlock::OFFSET_CONTACT_SECONDARY_MASK, DaEnWhiteBlock::at(actor).contact_secondary_mask() | bit);
-        platform::write_u8(actor + DaEnWhiteBlock::OFFSET_DONE_MASK, DaEnWhiteBlock::at(actor).done_mask() | bit);
+        DaEnWhiteBlock::at(actor).set_arm_secondary_mask(DaEnWhiteBlock::at(actor).arm_secondary_mask() | bit);
+        DaEnWhiteBlock::at(actor).set_contact_secondary_mask(DaEnWhiteBlock::at(actor).contact_secondary_mask() | bit);
+        DaEnWhiteBlock::at(actor).set_done_mask(DaEnWhiteBlock::at(actor).done_mask() | bit);
         handle = call1(FN_8005FA60, index as u32);
     } else {
-        platform::write_u8(actor + DaEnWhiteBlock::OFFSET_ARM_PRIMARY_MASK, DaEnWhiteBlock::at(actor).arm_primary_mask() | bit);
-        platform::write_u8(actor + DaEnWhiteBlock::OFFSET_CONTACT_PRIMARY_MASK, DaEnWhiteBlock::at(actor).contact_primary_mask() | bit);
-        platform::write_u8(actor + DaEnWhiteBlock::OFFSET_DONE_MASK, DaEnWhiteBlock::at(actor).done_mask() | bit);
+        DaEnWhiteBlock::at(actor).set_arm_primary_mask(DaEnWhiteBlock::at(actor).arm_primary_mask() | bit);
+        DaEnWhiteBlock::at(actor).set_contact_primary_mask(DaEnWhiteBlock::at(actor).contact_primary_mask() | bit);
+        DaEnWhiteBlock::at(actor).set_done_mask(DaEnWhiteBlock::at(actor).done_mask() | bit);
         handle = call1(FN_8005F900, index as u32);
     }
 
     if call2(FN_80056CF0, handle, 0x1C) != 0 {
-        platform::write_u8(actor + DaEnWhiteBlock::OFFSET_ABILITY_1C_MASK, DaEnWhiteBlock::at(actor).ability_1c_mask() | bit);
+        DaEnWhiteBlock::at(actor).set_ability_1c_mask(DaEnWhiteBlock::at(actor).ability_1c_mask() | bit);
     }
     if call2(FN_80056CF0, handle, 0x2B) != 0 {
-        platform::write_u8(actor + DaEnWhiteBlock::OFFSET_BOUNCE_ABILITY_MASK, DaEnWhiteBlock::at(actor).bounce_ability_mask() | bit);
+        DaEnWhiteBlock::at(actor).set_bounce_ability_mask(DaEnWhiteBlock::at(actor).bounce_ability_mask() | bit);
     }
     call1(W110_FN_800568F0, handle);
 }

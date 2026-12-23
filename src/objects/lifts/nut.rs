@@ -549,7 +549,7 @@ pub unsafe fn load_nut_model_80705fb0(actor: usize) {
 pub unsafe fn init_nut_actor_80705c60(this: usize) -> u32 {
     abi_call1!(crate::platform::rel(0x8070_5FB0), this);
 
-    let bits = platform::read_u32(this + FBase::OFFSET_PARAMS);
+    let bits = FBase::at(this).params();
     // observed: `rlwinm r5,r0,0,29,31` = bits 0-2, `rlwinm r4,r0,28,31,31` =
     // bit 4.
     let width = 16.0 * ((bits & 7) as f32 + 4.0);
@@ -591,10 +591,7 @@ pub unsafe fn init_nut_actor_80705c60(this: usize) -> u32 {
     // observed: pose block; `12.0 * [+0xE0]`, `0.5 * [+0x404]`.
     DaNut::at(this).set_unk_164(0.0);
     DaNut::at(this).set_unk_168(12.0 * DBaseActor::at(this).scale().y());
-    platform::write_f32(
-        this + DaNut::OFFSET_UNK_16C,
-        0.5 * DaNut::at(this).width(),
-    );
+    DaNut::at(this).set_unk_16c(0.5 * DaNut::at(this).width());
     DaNut::at(this).set_unk_170(2.0);
 
     // observed: the shipped sequence is `fsubs` of `(f32)(2^52 + 0x30000)` and

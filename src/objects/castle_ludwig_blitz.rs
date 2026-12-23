@@ -107,8 +107,8 @@ pub unsafe fn class_init_806ee630() -> usize {
 pub unsafe fn copy_motion_block_806ee8d0(this: usize) {
     let source = DaCastleLudwigBlitz::at(this).unk_6dc() as usize;
     DaCastleLudwigBlitz::at(this).set_unk_468(ActUnk806ee630Source::at(source).unk_0());
-    platform::write_u32(this + DaCastleLudwigBlitz::OFFSET_UNK_46C, DaCastleLudwigBlitzSource::at(source).unk_4());
-    platform::write_u32(this + DaCastleLudwigBlitz::OFFSET_UNK_470, DaCastleLudwigBlitzSource::at(source).unk_8());
+    DaCastleLudwigBlitz::at(this).set_unk_46c(DaCastleLudwigBlitzSource::at(source).unk_4());
+    DaCastleLudwigBlitz::at(this).set_unk_470(DaCastleLudwigBlitzSource::at(source).unk_8());
 }
 
 /// Copies a 0x20-byte spawn/part record into the `+0x6D8` block.

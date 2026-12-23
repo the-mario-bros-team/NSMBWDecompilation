@@ -82,7 +82,7 @@ pub unsafe fn initialize_state_move_80a8b370(actor: usize) {
 /// the receiver of the first virtual call, `r3` still carries `+0x54C`.
 pub unsafe fn execute_state_move_80a8b3f0(actor: usize) {
     if DaEnItemIvy::at(actor).unk_6f8() != 0 {
-        platform::write_u32(actor + DaEnItemIvy::OFFSET_UNK_6F8, DaEnItemIvy::at(actor).unk_6f8() - 1);
+        DaEnItemIvy::at(actor).set_unk_6f8(DaEnItemIvy::at(actor).unk_6f8() - 1);
     }
 
     let animation_vtable = DaEnItemIvy::at(actor).unk_54c() as usize;
@@ -304,7 +304,7 @@ pub unsafe fn init_item_ivy_variant_80a8aa90(actor: usize) -> u32 {
         crate::platform::in_frame(crate::platform::rel(0x80A8_ACF0u32), || rebuild_ivy_matrix_80a8acf0(actor));
         switch_state(actor, crate::platform::rel(DESC_80B73BF8));
     } else {
-        platform::write_u8(actor + DActor::OFFSET_EXEC_STOP_MASK, DActor::at(actor).exec_stop_mask() & 0xF7);
+        DActor::at(actor).set_exec_stop_mask(DActor::at(actor).exec_stop_mask() & 0xF7);
         switch_state(actor, crate::platform::rel(DESC_80B73C78));
         crate::platform::in_frame(crate::platform::rel(0x80A8_ACF0u32), || rebuild_ivy_matrix_80a8acf0(actor));
         probe[1] = (DaEnItemIvy::at(actor).unk_6dc() - DBaseActor::at(actor).pos().y()).to_bits();

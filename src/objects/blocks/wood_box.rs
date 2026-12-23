@@ -609,7 +609,7 @@ pub unsafe fn latch_wood_lift_80b297a0(this: usize) {
     } else {
         contact = 1;
         DBaseActor::at(this).speed().set_y(read_f32(crate::platform::rel(W137_DAT_80B32CE0)));
-        platform::write_u32(this + DEn::OFFSET_MOVE_OFFSET, DaEnWoodBox::at(this).unk_20c());
+        DEn::at(this).move_offset().set_x(f32::from_bits(DaEnWoodBox::at(this).unk_20c()));
         ActUnk80b28f30::at(this).set_unk_444(DaEnWoodBox::at(this).unk_210());
         ActUnk80b28f30::at(this).set_unk_448(DaEnWoodBox::at(this).unk_214());
         if DaEnWoodBox::at(this).contact_flag() == 0 {

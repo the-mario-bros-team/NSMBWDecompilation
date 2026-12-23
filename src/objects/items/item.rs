@@ -3699,7 +3699,7 @@ pub unsafe fn map_item_move_type_80a89390(actor: usize) {
 /// # Confidence
 /// high - the three comparisons are explicit.
 pub unsafe fn check_item_idle_type_80a89430(actor: usize) -> u32 {
-    let state = read_i16(actor + DaEnItem::OFFSET_ITEM_TYPE);
+    let state = (DaEnItem::at(actor).item_type()) as i16;
     if state != 0 && state != 6 && state != 0xD {
         0
     } else {

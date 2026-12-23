@@ -66,7 +66,7 @@ pub unsafe fn execute_state_wait_806e8c40(this: usize) {
                 // precision before the store.
                 crate::game::layouts::DBaseActor::at(this as usize).speed().set_y((platform::read_f32(crate::platform::rel(0x807C_BDF8)) * platform::read_f32(crate::platform::rel(0x807C_BDF4))) as f32);
             }
-            platform::write_i32(this + DaLightBlock::OFFSET_BOUNCE_COUNT, DaLightBlock::at(this).bounce_count() + 1);
+            DaLightBlock::at(this).set_bounce_count(DaLightBlock::at(this).bounce_count() + 1);
         } else {
             landed = true;
             crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(f32::from_bits(zero));
@@ -212,8 +212,8 @@ pub unsafe fn execute_state_carry_806e8e80(this: usize) {
     } else {
         let squeezed = (state & 2) != 0;
         if squeezed {
-            platform::write_u32(this + DaLightBlock::OFFSET_UNK_590, DaLightBlock::at(this).unk_590() | 0x0090_0000);
-            platform::write_u32(this + DaLightBlock::OFFSET_UNK_59C, DaLightBlock::at(this).unk_59c() | 0x0090_0000);
+            DaLightBlock::at(this).set_unk_590(DaLightBlock::at(this).unk_590() | 0x0090_0000);
+            DaLightBlock::at(this).set_unk_59c(DaLightBlock::at(this).unk_59c() | 0x0090_0000);
             DaLightBlock::at(this).set_unk_284(crate::game::layouts::DActor::at(this as usize).owner_player() as u8);
         }
         crate::game::layouts::DActor::at(this as usize).set_facing(crate::game::layouts::DActor::at(this as usize).unk_130());
@@ -313,7 +313,7 @@ pub unsafe fn initialize_state_throw_806e8fd0(this: usize) {
 /// `// unknown:`.
 pub unsafe fn execute_state_throw_806e90e0(this: usize) {
     if DaLightBlock::at(this).hold_timer() != 0 {
-        platform::write_u32(this + DaLightBlock::OFFSET_HOLD_TIMER, DaLightBlock::at(this).hold_timer() - 1);
+        DaLightBlock::at(this).set_hold_timer(DaLightBlock::at(this).hold_timer() - 1);
     }
     if DaLightBlock::at(this).hold_timer() == 0 && DaLightBlock::at(this).unk_6a8() == 0 {
         crate::platform::in_frame(crate::platform::rel(0x806E_89A0u32), || create_contact_range_806e89a0(this, 0));
@@ -331,7 +331,7 @@ pub unsafe fn execute_state_throw_806e90e0(this: usize) {
             if DaLightBlock::at(this).half_speed() != 0 {
                 crate::game::layouts::DBaseActor::at(this as usize).speed().set_y((platform::read_f32(crate::platform::rel(0x807C_BDF8)) * platform::read_f32(crate::platform::rel(0x807C_BDF4))) as f32);
             }
-            platform::write_i32(this + DaLightBlock::OFFSET_BOUNCE_COUNT, DaLightBlock::at(this).bounce_count() + 1);
+            DaLightBlock::at(this).set_bounce_count(DaLightBlock::at(this).bounce_count() + 1);
         } else {
             crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_BDBC))));
             DaLightBlock::at(this).set_unk_6a0(0);
@@ -879,9 +879,9 @@ pub unsafe fn lift_carrier_on_contacts_806e8a30(this: usize) {
         saved_x
     };
 
-    platform::write_u32(this + DaLightBlock::OFFSET_UNK_584, DaLightBlock::at(this).unk_584() | 0x8000_0000);
-    platform::write_u32(this + DaLightBlock::OFFSET_UNK_590, DaLightBlock::at(this).unk_590() | 0x8000_0000);
-    platform::write_u32(this + DaLightBlock::OFFSET_UNK_59C, DaLightBlock::at(this).unk_59c() | 0x8000_0000);
+    DaLightBlock::at(this).set_unk_584(DaLightBlock::at(this).unk_584() | 0x8000_0000);
+    DaLightBlock::at(this).set_unk_590(DaLightBlock::at(this).unk_590() | 0x8000_0000);
+    DaLightBlock::at(this).set_unk_59c(DaLightBlock::at(this).unk_59c() | 0x8000_0000);
 
     let mut count = 0u8;
     if abi_call1!(0x8007_2BC0, this + DActor::OFFSET_BC) != 0 {
@@ -916,9 +916,9 @@ pub unsafe fn lift_carrier_on_contacts_806e8a30(this: usize) {
         }
     }
 
-    platform::write_u32(this + DaLightBlock::OFFSET_UNK_584, DaLightBlock::at(this).unk_584() & 0x7FFF_FFFF);
-    platform::write_u32(this + DaLightBlock::OFFSET_UNK_590, DaLightBlock::at(this).unk_590() & 0x7FFF_FFFF);
-    platform::write_u32(this + DaLightBlock::OFFSET_UNK_59C, DaLightBlock::at(this).unk_59c() & 0x7FFF_FFFF);
+    DaLightBlock::at(this).set_unk_584(DaLightBlock::at(this).unk_584() & 0x7FFF_FFFF);
+    DaLightBlock::at(this).set_unk_590(DaLightBlock::at(this).unk_590() & 0x7FFF_FFFF);
+    DaLightBlock::at(this).set_unk_59c(DaLightBlock::at(this).unk_59c() & 0x7FFF_FFFF);
 }
 
 /// Resets the `+0x5AC` sub-object and reports success.

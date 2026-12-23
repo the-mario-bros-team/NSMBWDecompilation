@@ -702,7 +702,7 @@ pub unsafe fn initialize_state_ready_806fdcb0(this: usize) {
 /// a real register input; the value is the in/out buffer at `+0x90110`.
 pub unsafe fn execute_state_play_806fe020(this: usize) {
     let context = platform::read_u32(0x8042_9DD0) as usize;
-    let mut current = crate::platform::GuestLocal::new( platform::read_f32(context + DBg::OFFSET_UNK_90110));
+    let mut current = crate::platform::GuestLocal::new( f32::from_bits(DBg::at(context).unk_90110()));
     // observed: f4 = `fmr f4,f3` (0x806FE040), the same 0.02 as f3; the
     // callee clamps against both.
     crate::platform::guest_fn!(0x8015_F140usize, fn(u32, f32, f32, f32, f32) -> u32)(
@@ -712,7 +712,7 @@ pub unsafe fn execute_state_play_806fe020(this: usize) {
         0.02,
         0.02,
     );
-    platform::write_f32(context + DBg::OFFSET_UNK_90110, *current);
+    DBg::at(context).set_unk_90110((*current).to_bits());
 
     crate::platform::in_frame(crate::platform::rel(0x806F_D820u32), || effect_player_cursor(this));
     crate::platform::in_frame(crate::platform::rel(0x806F_D6E0u32), || step_panel_fade_806fd6e0(this));
@@ -1073,7 +1073,7 @@ pub unsafe fn update_stock_item(this: usize) {
 pub unsafe fn initialize_state_play_806fdf80(this: usize) {
     let context = platform::read_u32(0x8042_9DD0) as usize;
     DBg::at(context).set_unk_90114(0x0B);
-    platform::write_f32(context + DBg::OFFSET_UNK_90110, platform::read_f32(crate::platform::rel(0x807C_C408)));
+    DBg::at(context).set_unk_90110(platform::read_f32(crate::platform::rel(0x807C_C408)).to_bits());
 
     abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x5DD, 1);
     crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_1d4(1);
@@ -1531,12 +1531,12 @@ pub unsafe fn publish_panel_slot_806fcf90(manager: usize, panel: usize, index: u
     }
 
     if (7..9).contains(&(DaMiniGameWireMeshMgrObjSlot::at(slot as usize).unk_78() as u32)) {
-        platform::write_u32(manager + DaMiniGameWireMeshMgrObj::OFFSET_UNK_70, DaMiniGameWireMeshMgrObj::at(manager).unk_70() + 1);
+        DaMiniGameWireMeshMgrObj::at(manager).set_unk_70(DaMiniGameWireMeshMgrObj::at(manager).unk_70() + 1);
         if DaMiniGameWireMeshMgrObjSlot::at(slot as usize).unk_78() as u32 == 8 {
             DaMiniGameWireMeshMgrObj::at(manager).set_unk_704(1);
         }
     }
-    platform::write_u32(manager + DaMiniGameWireMeshMgrObj::OFFSET_UNK_700, DaMiniGameWireMeshMgrObj::at(manager).unk_700() + 1);
+    DaMiniGameWireMeshMgrObj::at(manager).set_unk_700(DaMiniGameWireMeshMgrObj::at(manager).unk_700() + 1);
 }
 
 /// Resolves a player's panel slot and plays the match effect.
@@ -1579,15 +1579,15 @@ pub unsafe fn resolve_panel_match_806fcff0(manager: usize, player: usize) -> u32
     // observed 0x806FD008: `rlwinm r30,r4,4,0,27` is `(player << 4) & ~0xF` -
     // a byte stride with no nibble mask.
     let slot = manager + (((player as u32) << 4) & 0xFFFF_FFF0) as usize;
-    platform::write_u32(manager + DaMiniGameWireMeshMgrObj::OFFSET_UNK_1D8, DaMiniGameWireMeshMgrObj::at(manager).unk_1d8() + 1);
+    DaMiniGameWireMeshMgrObj::at(manager).set_unk_1d8(DaMiniGameWireMeshMgrObj::at(manager).unk_1d8() + 1);
 
     let kind = DaMiniGameWireMeshMgrObjSlot::at(slot).unk_78();
     if kind == 7 {
-        platform::write_u32(manager + DaMiniGameWireMeshMgrObj::OFFSET_UNK_1E0, DaMiniGameWireMeshMgrObj::at(manager).unk_1e0() + 1);
+        DaMiniGameWireMeshMgrObj::at(manager).set_unk_1e0(DaMiniGameWireMeshMgrObj::at(manager).unk_1e0() + 1);
     } else if kind == 8 {
-        platform::write_u32(manager + DaMiniGameWireMeshMgrObj::OFFSET_UNK_1E4, DaMiniGameWireMeshMgrObj::at(manager).unk_1e4() + 1);
+        DaMiniGameWireMeshMgrObj::at(manager).set_unk_1e4(DaMiniGameWireMeshMgrObj::at(manager).unk_1e4() + 1);
     } else {
-        platform::write_u32(manager + DaMiniGameWireMeshMgrObj::OFFSET_UNK_1DC, DaMiniGameWireMeshMgrObj::at(manager).unk_1dc() + 1);
+        DaMiniGameWireMeshMgrObj::at(manager).set_unk_1dc(DaMiniGameWireMeshMgrObj::at(manager).unk_1dc() + 1);
     }
 
     let mut candidate = manager;
@@ -1595,7 +1595,7 @@ pub unsafe fn resolve_panel_match_806fcff0(manager: usize, player: usize) -> u32
     while DBaseActor::at(candidate as usize).actor_link_next() as i32 == -1
         || DBaseActor::at(candidate as usize).actor_link_next() as i32 == DaMiniGameWireMeshMgrObjSlot::at(slot).unk_74()
         || platform::read_u8(candidate + DBaseActor::OFFSET_MATRIX) != 0
-        || platform::read_u8(candidate + DBaseActor::OFFSET_MATRIX + 1) == 0
+        || platform::read_u8(candidate + DBaseActor::OFFSET_MATRIX + 0x1) == 0
         || DaMiniGameWireMeshMgrObjSlot::at(slot).unk_78() != DBaseActor::at(candidate as usize).actor_link_owner() as i32
     {
         candidate += 0x10;
@@ -1644,7 +1644,7 @@ pub unsafe fn resolve_panel_match_806fcff0(manager: usize, player: usize) -> u32
 
     platform::write_u8(candidate + DBaseActor::OFFSET_MATRIX, 1);
     DaMiniGameWireMeshMgrObjSlot::at(slot).set_unk_7c(1);
-    crate::platform::in_frame(crate::platform::rel(0x806F_BDC0u32), || play_panel_miss_806fbdc0(platform::read_u32(candidate + DBaseActor::OFFSET_MATRIX + 4) as usize));
+    crate::platform::in_frame(crate::platform::rel(0x806F_BDC0u32), || play_panel_miss_806fbdc0(platform::read_u32(candidate + DBaseActor::OFFSET_MATRIX + 0x4) as usize));
     crate::platform::in_frame(crate::platform::rel(0x806F_BDC0u32), || play_panel_miss_806fbdc0(DaMiniGameWireMeshMgrObjSlot::at(slot).unk_80() as usize));
 
     let kind = DaMiniGameWireMeshMgrObjSlot::at(slot).unk_78();
@@ -1716,15 +1716,15 @@ pub unsafe fn resolve_panel_match_806fcff0(manager: usize, player: usize) -> u32
 /// # Confidence
 /// high - every counter and comparison is literal.
 pub unsafe fn count_panel_match_806fd310(manager: usize, variant: u32) {
-    platform::write_u32(manager + DaMiniGameWireMeshMgrObj::OFFSET_UNK_1E8, DaMiniGameWireMeshMgrObj::at(manager).unk_1e8() as u32 + 1);
+    DaMiniGameWireMeshMgrObj::at(manager).set_unk_1e8((DaMiniGameWireMeshMgrObj::at(manager).unk_1e8() as u32 + 1) as i32);
     match variant {
-        0 => platform::write_u32(manager + DaMiniGameWireMeshMgrObj::OFFSET_UNK_1EC, DaMiniGameWireMeshMgrObj::at(manager).unk_1ec() as u32 + 1),
-        2 => platform::write_u32(manager + DaMiniGameWireMeshMgrObj::OFFSET_UNK_1F0, DaMiniGameWireMeshMgrObj::at(manager).unk_1f0() + 1),
-        5 => platform::write_u32(manager + DaMiniGameWireMeshMgrObj::OFFSET_UNK_1F4, DaMiniGameWireMeshMgrObj::at(manager).unk_1f4() + 1),
-        6 => platform::write_u32(manager + DaMiniGameWireMeshMgrObj::OFFSET_UNK_204, DaMiniGameWireMeshMgrObj::at(manager).unk_204() + 1),
-        4 => platform::write_u32(manager + DaMiniGameWireMeshMgrObj::OFFSET_UNK_1FC, DaMiniGameWireMeshMgrObj::at(manager).unk_1fc() + 1),
-        1 => platform::write_u32(manager + DaMiniGameWireMeshMgrObj::OFFSET_UNK_200, DaMiniGameWireMeshMgrObj::at(manager).unk_200() + 1),
-        3 => platform::write_u32(manager + DaMiniGameWireMeshMgrObj::OFFSET_UNK_1F8, DaMiniGameWireMeshMgrObj::at(manager).unk_1f8() + 1),
+        0 => DaMiniGameWireMeshMgrObj::at(manager).set_unk_1ec((DaMiniGameWireMeshMgrObj::at(manager).unk_1ec() as u32 + 1) as i32),
+        2 => DaMiniGameWireMeshMgrObj::at(manager).set_unk_1f0(DaMiniGameWireMeshMgrObj::at(manager).unk_1f0() + 1),
+        5 => DaMiniGameWireMeshMgrObj::at(manager).set_unk_1f4(DaMiniGameWireMeshMgrObj::at(manager).unk_1f4() + 1),
+        6 => DaMiniGameWireMeshMgrObj::at(manager).set_unk_204(DaMiniGameWireMeshMgrObj::at(manager).unk_204() + 1),
+        4 => DaMiniGameWireMeshMgrObj::at(manager).set_unk_1fc(DaMiniGameWireMeshMgrObj::at(manager).unk_1fc() + 1),
+        1 => DaMiniGameWireMeshMgrObj::at(manager).set_unk_200(DaMiniGameWireMeshMgrObj::at(manager).unk_200() + 1),
+        3 => DaMiniGameWireMeshMgrObj::at(manager).set_unk_1f8(DaMiniGameWireMeshMgrObj::at(manager).unk_1f8() + 1),
         _ => {}
     }
 }

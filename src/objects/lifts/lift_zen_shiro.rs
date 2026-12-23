@@ -191,7 +191,7 @@ pub unsafe fn execute_state_searchparent(this: usize) {
         call_f32x2_u32x2(
             crate::platform::rel(0x806E_5FE0),
             f32::from_bits(FBase::at(source).id()),
-            platform::read_f32(source + DaLiftZenShiroPoint::OFFSET_Y),
+            DaLiftZenShiroPoint::at(source).y(),
             this as u32,
             *state,
         );

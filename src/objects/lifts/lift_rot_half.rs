@@ -167,10 +167,10 @@ pub unsafe fn destroy_lift_rot_half_80aba3c0(object: usize, free: i32) -> usize 
 pub unsafe fn init_lift_rot_half_80aba630(actor: usize) -> u32 {
     let bias = read_f64(crate::platform::rel(W101_DAT_80B2FF98));
     let scale = read_f32(crate::platform::rel(W101_DAT_80B2FF88));
-    let count = ((platform::read_u32(actor + FBase::OFFSET_PARAMS) >> 8) & 0x1F) + 1;
+    let count = ((FBase::at(actor).params() >> 8) & 0x1F) + 1;
 
     crate::game::layouts::DBaseActor::at(actor as usize).pos().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(W101_DAT_80B2FF8C))));
-    platform::write_u8(actor + DaEnLiftRotHalf::OFFSET_VARIANT, platform::read_u32(actor + FBase::OFFSET_PARAMS) as u8);
+    DaEnLiftRotHalf::at(actor).set_variant(FBase::at(actor).params() as u8);
     // observed: `0x43300000` above `count` (`lfd`) minus the 2^52 double.
     DaEnLiftRotHalf::at(actor).set_period(scale * (f64::from_bits(0x4330_0000_0000_0000 | count as u64) - bias) as f32);
     crate::platform::in_frame(crate::platform::rel(0x80AB_A8A0u32), || bind_lift_rot_half_model_80aba8a0(actor));
@@ -396,9 +396,9 @@ pub unsafe fn execute_state_create_wait(actor: usize) {
 /// result is carried into `f1` exactly as the raw stream leaves it.
 pub unsafe fn execute_state_move_80abab50(this: usize) {
     let child = call1(W141_FN_80162D00, DaEnLiftRotHalf::at(this).child_id()) as usize;
-    write_f32(this + DaEnLiftRotHalf::OFFSET_CACHED_POINT_X, DBaseActor::at(child).pos().x());
-    write_f32(this + DaEnLiftRotHalf::OFFSET_CACHED_POINT_Y, DBaseActor::at(child).pos().y());
-    write_f32(this + DaEnLiftRotHalf::OFFSET_CACHED_POINT_Z, DBaseActor::at(child).pos().z());
+    DaEnLiftRotHalf::at(this).set_cached_point_x(DBaseActor::at(child).pos().x());
+    DaEnLiftRotHalf::at(this).set_cached_point_y(DBaseActor::at(child).pos().y());
+    DaEnLiftRotHalf::at(this).set_cached_point_z(DBaseActor::at(child).pos().z());
 
     let child_heading = DBaseActor::at(child).angle().z();
     DaEnLiftRotHalf::at(this).set_child_heading((child_heading as u16) as i16);
@@ -643,8 +643,8 @@ pub unsafe fn snapshot_lift_rot_half_rig_80abac40(actor: usize, record: usize) {
         target_x -= DBaseActor::at(actor).pos().x();
         DaEnLiftRotHalf::at(actor).set_cached_point_y(target_z);
         target_z -= DBaseActor::at(actor).pos().y();
-        platform::write_u32(actor + DaEnLiftRotHalf::OFFSET_CACHED_POINT_Z, DBaseActor::at(record).pos().z().to_bits());
-        platform::write_u16(actor + DaEnLiftRotHalf::OFFSET_CHILD_HEADING, DBaseActor::at(record).angle().z() as u16);
+        DaEnLiftRotHalf::at(actor).set_cached_point_z(DBaseActor::at(record).pos().z());
+        DaEnLiftRotHalf::at(actor).set_child_heading((DBaseActor::at(record).angle().z()) as i16);
 
         let distance = call1_f64_ret_f32(
             FN_802BE470,

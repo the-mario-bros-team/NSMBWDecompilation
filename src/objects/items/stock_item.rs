@@ -247,10 +247,10 @@ pub unsafe fn open_item_window(this: usize) -> u32 {
     // `+0x284` up, then the `+0x280` pane.
     for pane in 1..8 {
         let pointer = platform::read_u32(this + DStockItem::OFFSET_USE_PANE + 52 + pane * 4) as usize;
-        platform::write_u8(pointer + DStockItemPointer::OFFSET_UNK_BB, DStockItemPointer::at(pointer).unk_bb() & 0xFE);
+        DStockItemPointer::at(pointer).set_unk_bb(DStockItemPointer::at(pointer).unk_bb() & 0xFE);
     }
     let first = ActUnk80641f30::at(this).unk_280() as usize;
-    platform::write_u8(first + DStockItemFirst::OFFSET_UNK_BB, DStockItemFirst::at(first).unk_bb() & 0xFE);
+    DStockItemFirst::at(first).set_unk_bb(DStockItemFirst::at(first).unk_bb() & 0xFE);
 
     DStockItem::at(this).set_confirm_cooldown((0) as i32);
     DStockItem::at(this).set_window_initialised(1);
@@ -263,7 +263,7 @@ pub unsafe fn open_item_window(this: usize) -> u32 {
     DStockItem::at(this).set_unk_80(0xF);
 
     let root = DStockItem::at(this).root_pane() as usize;
-    platform::write_u8(root + DStockItemRoot::OFFSET_UNK_BB, DStockItemRoot::at(root).unk_bb() & 0xFE);
+    DStockItemRoot::at(root).set_unk_bb(DStockItemRoot::at(root).unk_bb() & 0xFE);
     1
 }
 
@@ -488,9 +488,9 @@ pub unsafe fn reset_icon_scale_when_anim_done(this: usize) {
     DStockItem::at(this).set_anim_latch((0x1E) as i32);
     let one = platform::read_f32(crate::platform::rel(0x807C_8300));
     let pane = ActUnk80642340::at(this).unk_2a0() as usize;
-    if platform::read_f32(pane + FBase::OFFSET_MANAGER + 52) != one || platform::read_f32(pane + FBase::OFFSET_MANAGER + 56) != one {
-        platform::write_f32(pane + FBase::OFFSET_MANAGER + 52, one);
-        platform::write_f32(pane + FBase::OFFSET_MANAGER + 56, one);
+    if f32::from_bits(FBase::at(pane).manager().search_node().prev()) != one || f32::from_bits(FBase::at(pane).manager().search_node().next()) != one {
+        FBase::at(pane).manager().search_node().set_prev(one.to_bits());
+        FBase::at(pane).manager().search_node().set_next(one.to_bits());
     }
 }
 
@@ -648,8 +648,8 @@ pub unsafe fn execute_state_window_open_init(screen: usize) {
             platform::write_u8(screen + DStockItem::OFFSET_PLAYER_ACTIVE + player, 1);
             let record = (screen as isize + slot * 4) as usize;
             let pane = DStockItemRecord::at(record).unk_2e4() as usize;
-            platform::write_u8(pane + DStockItem::OFFSET_USE_PANE + 21, 1);
-            platform::write_u8(pane + DStockItem::OFFSET_USE_PANE + 27, 1);
+            platform::write_u8(pane + DStockItem::OFFSET_USE_PANE + 0x15, 1);
+            platform::write_u8(pane + DStockItem::OFFSET_USE_PANE + 0x1B, 1);
             let count = DStockItem::at(screen).used_slot_count() as u32 + 1;
             DStockItem::at(screen).set_used_slot_count((count) as i32);
         }
@@ -800,7 +800,7 @@ pub unsafe fn execute_state_button_change_anime_end_wait(this: usize) {
     if abi_call2!(0x800C_9610, this + DStockItem::OFFSET_LAYOUT_CONTEXT, 0xFFFF_FFFF) != 0 {
         return;
     }
-    platform::write_u32(this + DStockItem::OFFSET_COMMITTED_COLUMN, DStockItem::at(this).selected_column() as u32);
+    DStockItem::at(this).set_committed_column((DStockItem::at(this).selected_column()) as i32);
     if DStockItem::at(this).succession_flag() == 0 {
         vmethod1(this + DStockItem::OFFSET_INTERFACE, 0x18, crate::platform::rel(0x8082_79A8));
     } else {
@@ -1176,7 +1176,7 @@ pub unsafe fn execute_state_succession_item_select_wait(this: usize) {
             vmethod1(this + DStockItem::OFFSET_INTERFACE, 0x18, crate::platform::rel(0x8082_7968));
         }
     } else {
-        platform::write_i32(this + DStockItem::OFFSET_REPEAT_COUNTER, DStockItem::at(this).repeat_counter() - 1);
+        DStockItem::at(this).set_repeat_counter(DStockItem::at(this).repeat_counter() - 1);
     }
 }
 
@@ -1342,7 +1342,7 @@ pub unsafe fn execute_state_window_close_wait(this: usize) {
     if DStockItem::at(this).confirm_cooldown() == 0 {
         vmethod1(this + DStockItem::OFFSET_INTERFACE, 0x18, crate::platform::rel(0x8082_7A28));
     } else {
-        platform::write_i32(this + DStockItem::OFFSET_CONFIRM_COOLDOWN, DStockItem::at(this).confirm_cooldown() - 1);
+        DStockItem::at(this).set_confirm_cooldown(DStockItem::at(this).confirm_cooldown() - 1);
     }
 }
 
@@ -1522,8 +1522,8 @@ pub unsafe fn calc_pos_scale(this: usize) {
         DStockItemDest::at(dest).set_unk_b0(position[1]);
         DStockItemDest::at(dest).set_unk_b4(position[2]);
         let link = platform::read_u32(this + DStockItem::OFFSET_ICON_PANE + 28 + pane * 4) as usize;
-        platform::write_u32(dest + DStockItemDest::OFFSET_UNK_1F4, DStockItemLink::at(link).unk_44());
-        platform::write_u32(dest + DStockItemDest::OFFSET_UNK_1F8, DStockItemLink::at(link).unk_48());
+        DStockItemDest::at(dest).set_unk_1f4(DStockItemLink::at(link).unk_44());
+        DStockItemDest::at(dest).set_unk_1f8(DStockItemLink::at(link).unk_48());
         DStockItemDest::at(dest).set_unk_1fc(one.to_bits());
         pane += 1;
     }
@@ -1531,11 +1531,11 @@ pub unsafe fn calc_pos_scale(this: usize) {
     let first = DStockItemC::at(this).unk_278() as usize;
     let second = DStockItemC::at(this).unk_27c() as usize;
     let output = platform::read_u32(DStockItem::at(this).model_block() as usize + 0x208) as usize;
-    platform::write_u32(output + DStockItemOutput::OFFSET_UNK_2C, DStockItemFirst::at(first).unk_90());
-    platform::write_u32(output + DStockItemOutput::OFFSET_UNK_30, DStockItemFirst::at(first).unk_a0());
+    DStockItemOutput::at(output).set_unk_2c(DStockItemFirst::at(first).unk_90());
+    DStockItemOutput::at(output).set_unk_30(DStockItemFirst::at(first).unk_a0());
     DStockItemOutput::at(output).set_unk_34(zero.to_bits());
-    platform::write_u32(output + DStockItemOutput::OFFSET_UNK_44, DStockItemSecond::at(second).unk_84());
-    platform::write_u32(output + DStockItemOutput::OFFSET_UNK_48, DStockItemSecond::at(second).unk_98());
+    DStockItemOutput::at(output).set_unk_44(DStockItemSecond::at(second).unk_84());
+    DStockItemOutput::at(output).set_unk_48(DStockItemSecond::at(second).unk_98());
 
     // observed: the export unrolls this seven-step copy; the stride is four
     // bytes on both sides.
@@ -1728,7 +1728,7 @@ pub unsafe fn finalize_state_window_close_anime_end_wait(this: usize) {
         if platform::read_u8(this + DStockItem::OFFSET_PLAYER_ACTIVE + index) != 0 {
             let slot = platform::read_u32(0x8035_4E60 + index * 4) as usize;
             let pane = platform::read_u32(this + DStockItem::OFFSET_PLAYER_ACTOR + slot * 4) as usize;
-            platform::write_u8(pane + DStockItem::OFFSET_USE_PANE + 29, 1);
+            platform::write_u8(pane + DStockItem::OFFSET_USE_PANE + 0x1D, 1);
         }
         index += 1;
     }
@@ -1736,7 +1736,7 @@ pub unsafe fn finalize_state_window_close_anime_end_wait(this: usize) {
     let mut slot = 0usize;
     while slot < 7 {
         let pane = platform::read_u32(this + DStockItem::OFFSET_SLOT_RECORD + slot * 4) as usize;
-        platform::write_u8(pane + DStockItem::OFFSET_UNK_209, 0);
+        DStockItem::at(pane).set_unk_209(0);
         // observed: r3 holds the pane pointer; the export shows no parameter.
         abi_call1!(crate::platform::rel(0x8076_78C0), pane);
         slot += 1;
@@ -1790,7 +1790,7 @@ pub unsafe fn initialize_state_window_open_anime_end_wait(this: usize) {
 
     let flags = DStockItem::at(this).root_pane() as usize;
     // observed: `lbz` / `rlwinm ...,0,24,30` / `ori ...,1` / `stb`.
-    platform::write_u8(flags + DStockItemFlags::OFFSET_UNK_BB, (DStockItemFlags::at(flags).unk_bb() & 0xFE) | 1);
+    DStockItemFlags::at(flags).set_unk_bb((DStockItemFlags::at(flags).unk_bb() & 0xFE) | 1);
 
     for i in 0..7usize {
         let record = platform::read_u32(this + DStockItem::OFFSET_SLOT_RECORD + 4 * i) as usize;

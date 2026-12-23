@@ -264,10 +264,7 @@ pub unsafe fn load_prop_model_80726af0(actor: usize) {
 /// `0x8008C3E0`/`0x8008C330` pair are `// unknown:` engine bookkeeping.
 pub unsafe fn init_prop_block_807263d0(actor: usize) -> u32 {
 
-    platform::write_u32(
-        actor + DaPropBlock::OFFSET_UNK_88C,
-        (FBase::at(actor).params() >> 0x1C) & 1,
-    );
+    DaPropBlock::at(actor).set_unk_88c((FBase::at(actor).params() >> 0x1C) & 1);
     DaPropBlock::at(actor).set_unk_850(crate::game::layouts::DBaseActor::at(actor as usize).pos().z().to_bits());
 
     // observed: the C prints `FUN_80726af0()` without an argument, but the same

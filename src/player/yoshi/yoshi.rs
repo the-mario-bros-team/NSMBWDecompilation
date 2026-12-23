@@ -1155,7 +1155,7 @@ pub unsafe fn wm_attach_complete(object: usize, source: usize, flag: u32) -> u32
     platform::call1(FUN_8012E5A0, source as u32);
     let name = vcall60_0(source, 0x6C) as usize;
     platform::call2(FUN_8014EC40, object as u32, platform::read_u8(name) as u32);
-    let target = platform::read_u32(object + crate::game::layouts::DaYoshi::OFFSET_UNK_14D8) as usize;
+    let target = DaYoshi::at(object).unk_14d8() as usize;
     DPyMdlBase::at(target).set_unk_24(platform::call1(FUN_80056E30, source as u32));
     DaYoshi::at(object).set_unk_1524(FBase::at(source).id());
     platform::call2(FUN_80056C70, object as u32, 0x4C);
@@ -1207,10 +1207,10 @@ pub unsafe fn wm_attach_complete(object: usize, source: usize, flag: u32) -> u32
 /// # Confidence
 /// high - every call and store is explicit.
 pub unsafe fn wm_attach_cancel(object: usize) {
-    let target = platform::read_u32(object + crate::game::layouts::DaYoshi::OFFSET_UNK_14D8) as usize;
+    let target = DaYoshi::at(object).unk_14d8() as usize;
     DPyMdlBase::at(target).set_unk_24(0);
     if call0_u32(FUN_8004DD00) == 0 {
-        let handle = platform::call1(FUN_80162D00, platform::read_u32(object + crate::game::layouts::DaYoshi::OFFSET_UNK_1520));
+        let handle = platform::call1(FUN_80162D00, DaYoshi::at(object).unk_1520());
         if handle != 0 && platform::call2(FUN_8014EFB0, object as u32, 0) != 0 {
             platform::call2(FUN_8014ED00, object as u32, WM_EVENT_80376F08 as u32);
         }
@@ -1252,18 +1252,18 @@ pub unsafe fn wm_attach_cancel(object: usize) {
 /// high - both arms and the signed comparison are explicit.
 pub unsafe fn wm_set_attach_variant(object: usize, variant: u8) {
     DActor::at(object as usize).set_owner_player((variant) as i8);
-    let target = platform::read_u32(object + crate::game::layouts::DaYoshi::OFFSET_UNK_14D8) as usize;
+    let target = DaYoshi::at(object).unk_14d8() as usize;
     DPyMdlBase::at(target).set_unk_150(variant);
     let current = (DActor::at(object as usize).owner_player() as u8) as i8;
     if current == -1 {
-        platform::write_u32(object + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4, 0xFFFF_FFFF);
+        DaPlBase::at(object).set_unk_ea4(0xFFFF_FFFF);
         DActor::at(object).bc().set_unk_98(0);
         DaPlBase::at(object as usize).set_unk_e44(platform::call1(FUN_80069530, 0));
         if platform::call2(FUN_80056CF0, object as u32, 0x65) == 0 {
             DActor::at(object as usize).set_exec_stop_mask(4);
         }
     } else {
-        platform::write_u32(object + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4, current as i32 as u32);
+        DaPlBase::at(object).set_unk_ea4(current as i32 as u32);
         DActor::at(object).bc().set_unk_98(current as u8);
         DaPlBase::at(object as usize).set_unk_e44(platform::call1(FUN_80069530, current as i32 as u32));
         DActor::at(object as usize).set_exec_stop_mask(2);
@@ -1311,7 +1311,7 @@ pub unsafe fn wm_attach_confirm(object: usize) -> u32 {
     if other != 0 {
         platform::call2(FUN_8005E3B0, other.wrapping_add(0xEA4), 6);
     }
-    if platform::call1(FUN_80162D00, platform::read_u32(object + crate::game::layouts::DaYoshi::OFFSET_UNK_1520)) != 0 {
+    if platform::call1(FUN_80162D00, DaYoshi::at(object).unk_1520()) != 0 {
         platform::call2(FUN_8014ED00, object as u32, WM_EVENT_80376F08 as u32);
         return 1;
     }
@@ -1396,7 +1396,7 @@ pub unsafe fn wm_attach_clear_flags(object: usize) {
     platform::call2(FUN_80056CB0, object as u32, 0xB0);
     platform::call2(FUN_80056CB0, object as u32, 0xB3);
     platform::call2(FUN_80056CB0, object as u32, 3);
-    let target = platform::read_u32(object + crate::game::layouts::DaYoshi::OFFSET_UNK_14D8) as usize;
+    let target = DaYoshi::at(object).unk_14d8() as usize;
     DPyMdlBase::at(target).set_unk_17c(DPyMdlBase::at(target).unk_17c() & 0xFFFF_FFF7);
     vcall_f64(target, 0x68, platform::read_f32(R2_5668_ZERO) as f64);
     platform::call1(FUN_8014F160, object as u32);
@@ -1430,7 +1430,7 @@ pub unsafe fn wm_attach_clear_flags(object: usize) {
 /// # Confidence
 /// high - both states, the timer and the return expression are explicit.
 pub unsafe fn wm_attach_target_lift(object: usize) -> u32 {
-    let target = platform::read_u32(object + crate::game::layouts::DaYoshi::OFFSET_UNK_14D8) as usize;
+    let target = DaYoshi::at(object).unk_14d8() as usize;
     let state = crate::game::layouts::DaYoshi::at(object as usize).unk_1550();
     if state == 1 {
         if call_f64_u32(
@@ -1495,7 +1495,7 @@ pub unsafe fn wm_attach_target_lift(object: usize) -> u32 {
 /// high - both float arms, the target stores and the cue are explicit.
 pub unsafe fn wm_attach_committed(object: usize) {
     platform::call2(FUN_80056C70, object as u32, 0xAF);
-    let target = platform::read_u32(object + crate::game::layouts::DaYoshi::OFFSET_UNK_14D8) as usize;
+    let target = DaYoshi::at(object).unk_14d8() as usize;
     DPyMdlBase::at(target).set_unk_17c(DPyMdlBase::at(target).unk_17c() | 8);
     if (DaPlBase::at(object as usize).flags_10d4() & 1) == 0 {
         vcall_f64_f64_f64_u32(
@@ -1550,12 +1550,12 @@ pub unsafe fn wm_attach_committed(object: usize) {
 /// high - every test, call and store is explicit.
 pub unsafe fn wm_attach_settle(object: usize) {
     platform::call2(FUN_80056CB0, object as u32, 0xB0);
-    let handle = platform::call1(FUN_80162D00, platform::read_u32(object + crate::game::layouts::DaYoshi::OFFSET_UNK_1520));
+    let handle = platform::call1(FUN_80162D00, DaYoshi::at(object).unk_1520());
     if handle != 0 {
         DActor::at(handle as usize).set_unk_36c(2);
         platform::call2(FUN_80150760, object as u32, handle);
     }
-    let target = platform::read_u32(object + crate::game::layouts::DaYoshi::OFFSET_UNK_14D8) as usize;
+    let target = DaYoshi::at(object).unk_14d8() as usize;
     DPyMdlBase::at(target).set_unk_294(2);
     platform::call2(FUN_80056CB0, object as u32, 0xAF);
     if platform::call1(FUN_80150650, object as u32) != 0 {
@@ -1597,10 +1597,10 @@ pub unsafe fn wm_attach_settle(object: usize) {
 /// printed as `void`, but every caller uses its result as a pointer, so the
 /// Rust keeps the `r3` return through `platform::call5`.
 pub unsafe fn wm_attach_follow(object: usize) {
-    let target = platform::read_u32(object + crate::game::layouts::DaYoshi::OFFSET_UNK_14D8) as usize;
-    let handle = platform::call1(FUN_80162D00, platform::read_u32(object + crate::game::layouts::DaYoshi::OFFSET_UNK_1520));
+    let target = DaYoshi::at(object).unk_14d8() as usize;
+    let handle = platform::call1(FUN_80162D00, DaYoshi::at(object).unk_1520());
     if handle == 0 {
-        platform::write_u32(object + crate::game::layouts::DaYoshi::OFFSET_UNK_1520, 0);
+        DaYoshi::at(object).set_unk_1520(0);
         platform::call2(FUN_8014ED00, object as u32, WM_EVENT_80376E88 as u32);
         return;
     }
@@ -1624,7 +1624,7 @@ pub unsafe fn wm_attach_follow(object: usize) {
     let kind = DActor::at(handle as usize).unk_36d() as i8;
     if kind == 4 {
         platform::call1(FUN_80162510, handle);
-        platform::write_u32(object + crate::game::layouts::DaYoshi::OFFSET_UNK_1520, 0);
+        DaYoshi::at(object).set_unk_1520(0);
         let next = platform::call5(
             FUN_80064610,
             0x13,
@@ -1633,10 +1633,10 @@ pub unsafe fn wm_attach_follow(object: usize) {
             0,
             0,
         ) as usize;
-        platform::write_u32(object + crate::game::layouts::DaYoshi::OFFSET_UNK_1520, FBase::at(next).id());
+        DaYoshi::at(object).set_unk_1520(FBase::at(next).id());
     } else if kind == 5 {
         platform::call1(FUN_80162510, handle);
-        platform::write_u32(object + crate::game::layouts::DaYoshi::OFFSET_UNK_1520, 0);
+        DaYoshi::at(object).set_unk_1520(0);
         let next = platform::call5(
             FUN_80064610,
             0x13,
@@ -1645,7 +1645,7 @@ pub unsafe fn wm_attach_follow(object: usize) {
             0,
             0,
         ) as usize;
-        platform::write_u32(object + crate::game::layouts::DaYoshi::OFFSET_UNK_1520, FBase::at(next).id());
+        DaYoshi::at(object).set_unk_1520(FBase::at(next).id());
     }
     platform::call2(FUN_8014ED00, object as u32, WM_EVENT_80376E88 as u32);
 }
@@ -1679,8 +1679,8 @@ pub unsafe fn wm_attach_follow(object: usize) {
 /// # Confidence
 /// high - both range branches and all call orders are explicit.
 pub unsafe fn wm_attach_range_check(object: usize) {
-    let target = platform::read_u32(object + crate::game::layouts::DaYoshi::OFFSET_UNK_14D8) as usize;
-    let handle = platform::call1(FUN_80162D00, platform::read_u32(object + crate::game::layouts::DaYoshi::OFFSET_UNK_1520));
+    let target = DaYoshi::at(object).unk_14d8() as usize;
+    let handle = platform::call1(FUN_80162D00, DaYoshi::at(object).unk_1520());
     if call_f64_u32(
         FUN_801690E0,
         read_f32(R2_55C4_44) as f64,
@@ -1736,13 +1736,13 @@ pub unsafe fn wm_attach_begin(object: usize) {
     DaYoshi::at(object).set_unk_1541((DActor::at(object as usize).owner_player() as u8));
     DaYoshi::at(object).set_unk_1540(DActor::at(object as usize).facing());
     crate::game::layouts::DaYoshi::at(object as usize).set_unk_1530(0);
-    let handle = platform::call1(FUN_80162D00, platform::read_u32(object + crate::game::layouts::DaYoshi::OFFSET_UNK_1520));
+    let handle = platform::call1(FUN_80162D00, DaYoshi::at(object).unk_1520());
     if handle != 0 {
         DActor::at(handle as usize).set_unk_368(FBase::at(object).id());
         platform::call2(FUN_801506A0, object as u32, handle);
     }
     wm_attach_settle(object);
-    let target = platform::read_u32(object + crate::game::layouts::DaYoshi::OFFSET_UNK_14D8) as usize;
+    let target = DaYoshi::at(object).unk_14d8() as usize;
     DPyMdlBase::at(target).set_unk_17c(DPyMdlBase::at(target).unk_17c() | 8);
     platform::call2(FUN_8014F630, object as u32, 1);
     if platform::call1(FUN_80150650, object as u32) == 0 {
@@ -1776,15 +1776,15 @@ pub unsafe fn wm_attach_begin(object: usize) {
 /// # Confidence
 /// high - the two handle lookups and the bit clear are explicit.
 pub unsafe fn wm_attach_release(object: usize) {
-    let target = platform::read_u32(object + crate::game::layouts::DaYoshi::OFFSET_UNK_14D8) as usize;
+    let target = DaYoshi::at(object).unk_14d8() as usize;
     DPyMdlBase::at(target).set_unk_17c(DPyMdlBase::at(target).unk_17c() & 0xFFFF_FFEF);
     vcall_f64(target, 0x68, platform::read_f32(R2_5668_ZERO) as f64);
     if DaYoshi::at(object).unk_1534() == 0
-        && platform::call1(FUN_80162D00, platform::read_u32(object + crate::game::layouts::DaYoshi::OFFSET_UNK_1520)) != 0
+        && platform::call1(FUN_80162D00, DaYoshi::at(object).unk_1520()) != 0
     {
         platform::call2(FUN_8014EFB0, object as u32, 0);
     }
-    if platform::call1(FUN_80162D00, platform::read_u32(object + crate::game::layouts::DaYoshi::OFFSET_UNK_1520)) == 0 {
+    if platform::call1(FUN_80162D00, DaYoshi::at(object).unk_1520()) == 0 {
         DPyMdlBase::at(target).set_unk_294(0);
     }
 }
@@ -1817,7 +1817,7 @@ pub unsafe fn wm_attach_release(object: usize) {
 /// high - the distance test, handle write and call order are explicit.
 pub unsafe fn wm_attach_finish(object: usize) {
     vcall60_0(object, 0x448);
-    let target = platform::read_u32(object + crate::game::layouts::DaYoshi::OFFSET_UNK_14D8) as usize;
+    let target = DaYoshi::at(object).unk_14d8() as usize;
     if call_f64_u32(
         FUN_801690E0,
         read_f32(R2_560C_EIGHT) as f64,
@@ -1825,7 +1825,7 @@ pub unsafe fn wm_attach_finish(object: usize) {
     ) != 0
     {
         DaYoshi::at(object).set_unk_1534(1);
-        let handle = platform::call1(FUN_80162D00, platform::read_u32(object + crate::game::layouts::DaYoshi::OFFSET_UNK_1520));
+        let handle = platform::call1(FUN_80162D00, DaYoshi::at(object).unk_1520());
         if handle != 0 {
             DActor::at(handle as usize).set_unk_36c(4);
             if platform::call2(FUN_801507C0, object as u32, handle) != 0 {

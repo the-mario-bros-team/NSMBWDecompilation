@@ -162,7 +162,7 @@ pub unsafe fn update_player_ami_roll(actor: usize, index: u8) {
     DaMiniGameWireMeshOffset::at(offset as usize).set_unk_764(DBaseActor::at(player).pos().z() - DBaseActor::at(actor).pos().z());
 
     let flag = actor + index as usize;
-    platform::write_u8(flag + DaMiniGameWireMeshFlag::OFFSET_UNK_8C0, DaPlBase::at(player).unk_1035());
+    DaMiniGameWireMeshFlag::at(flag).set_unk_8c0(DaPlBase::at(player).unk_1035());
     DaMiniGameWireMeshFlag::at(flag).set_unk_8c4(1);
 }
 

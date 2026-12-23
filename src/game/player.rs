@@ -6430,8 +6430,8 @@ pub unsafe fn nm_snd_object_4_start_sound(key: u32, owner: usize, cue: u32, argu
     let mut remaining = count;
     while remaining != 0 {
         let base = owner + index as usize * 8;
-        if platform::read_u32(base + crate::game::layouts::NMSndObject::OFFSET_UNK_74) == 0 {
-            write_f32(base + crate::game::layouts::NMSndObject::OFFSET_UNK_78, W87_ONE_8042B874);
+        if NMSndObject::at(base).unk_74() == 0 {
+            NMSndObject::at(base).set_unk_78(W87_ONE_8042B874.to_bits());
             slot = base + crate::game::layouts::NMSndObject::OFFSET_UNK_74;
             break;
         }
@@ -6523,7 +6523,7 @@ pub unsafe fn nm_snd_object_4_hold_sound(key: u32, owner: usize, cue: u32, argum
         while remaining != 0 {
             if NMSndObject::at(entry as usize).unk_74() == 0 {
                 let base = owner + index as usize * 8;
-                write_f32(base + crate::game::layouts::NMSndObject::OFFSET_UNK_78, W87_ONE_8042B874);
+                NMSndObject::at(base).set_unk_78(W87_ONE_8042B874.to_bits());
                 slot = base + crate::game::layouts::NMSndObject::OFFSET_UNK_74;
                 break;
             }
@@ -9525,11 +9525,11 @@ pub unsafe fn hash_c924485_f_049_a9795(player: usize, block: *const i32, mode: i
     }
     let base = record.wrapping_add(slot_tag as usize * 4);
 
-    let count = platform::read_i32(base + crate::game::layouts::PlUnkRecord3b0::OFFSET_UNK_1B0);
+    let count = (PlUnkRecord3b0::at(base).unk_1b0()) as i32;
     if count == 0 {
         return;
     }
-    let list = platform::read_u32(base + crate::game::layouts::PlUnkRecord3b0::OFFSET_UNK_B0) as usize;
+    let list = PlUnkRecord3b0::at(base).unk_b0() as usize;
     if list == 0 {
         return;
     }
@@ -9543,7 +9543,7 @@ pub unsafe fn hash_c924485_f_049_a9795(player: usize, block: *const i32, mode: i
     let dir_x = ActUnk80059030Block::at(block as usize).unk_18();
     let dir_y = ActUnk80059030Block::at(block as usize).unk_1c();
 
-    let stride = platform::read_i32(base + crate::game::layouts::PlUnkRecord3b0::OFFSET_UNK_2B0);
+    let stride = (PlUnkRecord3b0::at(base).unk_2b0()) as i32;
     let mut mask_ptr = player.wrapping_add(stride as isize as usize).wrapping_add(0x7E0);
     let mut value_ptr = player
         .wrapping_add((stride as isize as usize).wrapping_mul(2))
@@ -20294,8 +20294,8 @@ pub unsafe fn fn_80059030(this: usize, id: u32, param_3: u32) -> u32 {
     let mut index = 0u32;
     while index < count {
         let base = this + index as usize * 8;
-        if platform::read_u32(base + crate::game::layouts::NMSndObject::OFFSET_UNK_74) == 0 {
-            write_f32(base + crate::game::layouts::NMSndObject::OFFSET_UNK_78, W87_ONE_8042B874);
+        if NMSndObject::at(base).unk_74() == 0 {
+            NMSndObject::at(base).set_unk_78(W87_ONE_8042B874.to_bits());
             slot = base + crate::game::layouts::NMSndObject::OFFSET_UNK_74;
             break;
         }
@@ -20515,8 +20515,8 @@ pub unsafe fn fn_80058910(this: usize, id: u32, param_3: u32) -> u32 {
     let mut index = 0u32;
     while index < count {
         let base = this + index as usize * 8;
-        if platform::read_u32(base + crate::game::layouts::NMSndObject::OFFSET_UNK_74) == 0 {
-            write_f32(base + crate::game::layouts::NMSndObject::OFFSET_UNK_78, W87_ONE_8042B874);
+        if NMSndObject::at(base).unk_74() == 0 {
+            NMSndObject::at(base).set_unk_78(W87_ONE_8042B874.to_bits());
             slot = base + crate::game::layouts::NMSndObject::OFFSET_UNK_74;
             break;
         }
@@ -20596,8 +20596,8 @@ pub unsafe fn fn_80058c10(this: usize, id: u32, param_3: u32) -> u32 {
         let mut index = 0u32;
         while index < count {
             let base = this + index as usize * 8;
-            if platform::read_u32(base + crate::game::layouts::NMSndObject::OFFSET_UNK_74) == 0 {
-                write_f32(base + crate::game::layouts::NMSndObject::OFFSET_UNK_78, W87_ONE_8042B874);
+            if NMSndObject::at(base).unk_74() == 0 {
+                NMSndObject::at(base).set_unk_78(W87_ONE_8042B874.to_bits());
                 slot = base + crate::game::layouts::NMSndObject::OFFSET_UNK_74;
                 break;
             }
@@ -20668,8 +20668,8 @@ pub unsafe fn fn_80058a00(this: usize, id: u32, param_3: u32, param_4: u32) -> u
     let mut index = 0u32;
     while index < count {
         let base = this + index as usize * 8;
-        if platform::read_u32(base + crate::game::layouts::NMSndObject::OFFSET_UNK_74) == 0 {
-            write_f32(base + crate::game::layouts::NMSndObject::OFFSET_UNK_78, W87_ONE_8042B874);
+        if NMSndObject::at(base).unk_74() == 0 {
+            NMSndObject::at(base).set_unk_78(W87_ONE_8042B874.to_bits());
             slot = base + crate::game::layouts::NMSndObject::OFFSET_UNK_74;
             break;
         }
@@ -20767,8 +20767,8 @@ pub unsafe fn fn_80058d60(this: usize, id: u32, param_3: u32, param_4: u32) -> u
         let mut index = 0u32;
         while index < count {
             let base = this + index as usize * 8;
-            if platform::read_u32(base + crate::game::layouts::NMSndObject::OFFSET_UNK_74) == 0 {
-                write_f32(base + crate::game::layouts::NMSndObject::OFFSET_UNK_78, W87_ONE_8042B874);
+            if NMSndObject::at(base).unk_74() == 0 {
+                NMSndObject::at(base).set_unk_78(W87_ONE_8042B874.to_bits());
                 slot = base + crate::game::layouts::NMSndObject::OFFSET_UNK_74;
                 break;
             }

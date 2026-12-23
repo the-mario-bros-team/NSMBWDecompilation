@@ -397,7 +397,7 @@ pub unsafe fn advance_rot_dokan_actor_8072f9d0(this: usize) {
 
     DActor::at(this).set_facing(((flags >> 8) & 3) as u8);
     DBaseActor::at(this).angle().set_z((yaw) as i16);
-    platform::write_f32(this + DBaseActor::OFFSET_POS, DBaseActor::at(this).pos().x() + delta_x);
+    DBaseActor::at(this).pos().set_x(DBaseActor::at(this).pos().x() + delta_x);
     ActUnk8072f370::at(this).set_unk_b0(DBaseActor::at(this).pos().y() + delta_y);
 }
 
@@ -428,7 +428,7 @@ pub unsafe fn detect_rot_dokan_yaw_change_8072fc60(this: usize) -> bool {
     let watched = abi_call1!(0x8016_2D00, DaRotDokan::at(this).unk_4e8()) as usize;
     if watched != 0 {
         changed = DaRotDokan::at(this).unk_4f4() != DBaseActor::at(watched).angle().z() as u16;
-        platform::write_u16(this + DaRotDokan::OFFSET_UNK_4F4, DBaseActor::at(watched).angle().z() as u16);
+        DaRotDokan::at(this).set_unk_4f4(DBaseActor::at(watched).angle().z() as u16);
     }
     changed
 }
@@ -460,7 +460,7 @@ pub unsafe fn detect_rot_dokan_yaw_steady_8072fcc0(this: usize) -> bool {
     let watched = abi_call1!(0x8016_2D00, DaRotDokan::at(this).unk_4e8()) as usize;
     if watched != 0 {
         unchanged = DaRotDokan::at(this).unk_4f4() == DBaseActor::at(watched).angle().z() as u16;
-        platform::write_u16(this + DaRotDokan::OFFSET_UNK_4F4, DBaseActor::at(watched).angle().z() as u16);
+        DaRotDokan::at(this).set_unk_4f4(DBaseActor::at(watched).angle().z() as u16);
     }
     unchanged
 }
@@ -963,7 +963,7 @@ pub unsafe fn init_rot_dokan_target_8072fba0(this: usize, target: usize) {
     let target_aim = obj_center2_scale_signed_byte(target);
     DaRotDokan::at(this).set_unk_4f2((aim.wrapping_sub(target_aim as u32) as u16) as i16);
 
-    platform::write_u32(this + DaRotDokan::OFFSET_UNK_4F8, DaRotDokanTarget::at(target).unk_3e1() as u32);
+    DaRotDokan::at(this).set_unk_4f8((DaRotDokanTarget::at(target).unk_3e1()) as i32);
     DaRotDokan::at(this).set_unk_4f4(DBaseActor::at(target).angle().z() as u16);
 }
 

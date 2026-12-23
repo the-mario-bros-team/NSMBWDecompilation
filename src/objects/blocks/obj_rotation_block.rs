@@ -202,7 +202,7 @@ pub unsafe fn update_rotation_block_80ad83a0(this: usize) -> u32 {
     call1(EN80_FN_800217B0, this as u32);
 
     if DaEnObjRotationBlock::at(this).target_id() != 0 {
-        platform::write_u16(this + DaEnObjRotationBlock::OFFSET_TARGET_ANGLE, DaEnObjRotationBlock::at(this).cached_target_angle());
+        DaEnObjRotationBlock::at(this).set_target_angle(DaEnObjRotationBlock::at(this).cached_target_angle());
     }
 
     platform::in_frame(crate::platform::rel(0x80AD_8720u32), || place_rotation_model_80ad8720(this));
@@ -419,10 +419,7 @@ pub unsafe fn update_orbit_position_80ad8900(this: usize) {
     let x = sub_x + radius * w141_cos16(angle);
     let y = sub_y + radius * w141_sin16(angle);
 
-    write_f32(
-        this + DBaseActor::OFFSET_POS,
-        (x - DBaseActor::at(this).center_offset().x()) + DaEnObjRotationBlock::at(this).orbit_bias().x(),
-    );
+    DBaseActor::at(this).pos().set_x((x - DBaseActor::at(this).center_offset().x()) + DaEnObjRotationBlock::at(this).orbit_bias().x());
     ActUnk80ad83a0::at(this).set_unk_b0((y - DBaseActor::at(this).center_offset().y()) + DaEnObjRotationBlock::at(this).orbit_bias().y());
     ActUnk80ad83a0::at(this).set_unk_b4((sub_z - DBaseActor::at(this).center_offset().z()) + DaEnObjRotationBlock::at(this).orbit_bias().z());
 }

@@ -526,7 +526,7 @@ pub unsafe fn stamp_lift_line_hit_panel_806cc6f0(this: usize) {
 /// re-derived), and the arc keys are `span * 0.5 - 8.0` and `8.0 - span * 0.5`
 /// with the second component `0.0`.
 pub unsafe fn drive_lift_line_arc_animation_806cc530(this: usize) {
-    let selector = platform::read_u32(this + FBase::OFFSET_PARAMS);
+    let selector = FBase::at(this).params();
     let index = (((selector >> 16) & 1) * 0x18 + ((selector >> 24) & 0xF) * 4) as usize;
 
     let position = crate::platform::GuestLocal::new( [

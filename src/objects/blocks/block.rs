@@ -656,7 +656,7 @@ pub unsafe fn execute_state_egg_move(this: usize) {
         }
         if DaEnBlock::at(this).swing_angle() as i32 > 0x17FF {
             DaEnBlock::at(this).set_swing_angle(0x1800);
-            platform::write_u8(this + DaEnBlock::OFFSET_SWING_PHASE, DaEnBlock::at(this).swing_phase() + 1);
+            DaEnBlock::at(this).set_swing_phase(DaEnBlock::at(this).swing_phase() + 1);
         }
     } else {
         let angle = DaEnBlock::at(this).swing_angle() as i32 - 0x300;

@@ -381,7 +381,7 @@ pub unsafe fn rebuild_lift_spin_transform_806df1c0(actor: usize) {
     let mut position = crate::platform::GuestLocal::new( [
         DBaseActor::at(actor).pos().x() + DaLiftSpinRotation::at(actor).unk_6ec(),
         DBaseActor::at(actor).pos().y() + DaLiftSpinRotation::at(actor).unk_6f0(),
-        DBaseActor::at(actor).pos().z() + platform::read_f32(actor + DaLiftSpinRotation::OFFSET_UNK_6F4),
+        DBaseActor::at(actor).pos().z() + f32::from_bits(DaLiftSpinRotation::at(actor).unk_6f4()),
     ]);
     let mut angles = crate::platform::GuestLocal::new( [
         DBaseActor::at(actor).angle().x() as u16,

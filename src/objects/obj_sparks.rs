@@ -37,7 +37,7 @@ use crate::game::layouts::{FBase};
 /// # Confidence
 /// high - the three-way branch and all data reads are explicit.
 pub unsafe fn load_magma_sparks_8071aff0(actor: usize) -> u32 {
-    platform::write_u32(actor + DaObjSparks::OFFSET_UNK_12F8, platform::read_u32(actor + FBase::OFFSET_PARAMS) & 0xF);
+    DaObjSparks::at(actor).set_unk_12f8((FBase::at(actor).params() & 0xF) as i32);
 
     abi_call5!(
         0x8006_90C0,

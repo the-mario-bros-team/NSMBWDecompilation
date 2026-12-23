@@ -525,7 +525,7 @@ pub unsafe fn drive_lift_zen_kaihei_crossfade_806e4f30(this: usize) {
 /// small result to single. This function carries the allocated object in the
 /// incoming `r3`; Ghidra dropped it and bound `r3` to its `_savegpr` return.
 pub unsafe fn construct_lift_zen_kaihei_806e5370(this: usize) -> u32 {
-    let flags = platform::read_u32(this + FBase::OFFSET_PARAMS);
+    let flags = FBase::at(this).params();
     let index = (flags >> 12) & 0xF;
     let latch = (flags >> 24) & 1;
 

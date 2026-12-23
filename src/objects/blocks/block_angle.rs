@@ -388,7 +388,7 @@ pub unsafe fn run_block_angle_frame_80a1e2a0(this: usize) {
         DaEnBlockAngle::at(this).set_unk_689(1);
     }
 
-    platform::write_u8(this + DActor::OFFSET_OWNER_PLAYER, DaEnBlockAngle::at(this).unk_694() as u8);
+    DActor::at(this).set_owner_player((DaEnBlockAngle::at(this).unk_694()) as i8);
 
     let mut dispatched = platform::in_frame(crate::platform::rel(0x80A1_E170u32), || advance_block_angle_state_80a1e170(this)) != 0;
     if DaEnBlockAngle::at(this).unk_704() == 2 && DaEnBlockAngle::at(this).sub_state() == 0x11 {
@@ -637,10 +637,7 @@ pub unsafe fn update_orbit_position_80a1e990(this: usize) {
         // the sine takes `angle` too, not the target's own yaw.
         let sine = w147_sin16(phase);
         let radius = DaEnBlockAngle::at(this).radius();
-        write_f32(
-            this + DBaseActor::OFFSET_POS,
-            ((target_x + radius * cosine) - DBaseActor::at(this).center_offset().x()) + DaEnBlockAngle::at(this).pos_delta_x(),
-        );
+        DBaseActor::at(this).pos().set_x(((target_x + radius * cosine) - DBaseActor::at(this).center_offset().x()) + DaEnBlockAngle::at(this).pos_delta_x());
         ActUnk80a1e100::at(this).set_unk_b0(((target_y + radius * sine) - DBaseActor::at(this).center_offset().y()) + DaEnBlockAngle::at(this).pos_delta_y());
     } else {
         let yaw = target_yaw.wrapping_add(0x4000);
@@ -650,11 +647,8 @@ pub unsafe fn update_orbit_position_80a1e990(this: usize) {
         let sine = w147_sin16(phase);
         let k1 = DaEnBlockAngle::at(this).offset_x();
         let k2 = DaEnBlockAngle::at(this).offset_y();
-        write_f32(
-            this + DBaseActor::OFFSET_POS,
-            ((target_x + (k1 * cosine - k2 * sine)) - DBaseActor::at(this).center_offset().x())
-                + DaEnBlockAngle::at(this).pos_delta_x(),
-        );
+        DBaseActor::at(this).pos().set_x(((target_x + (k1 * cosine - k2 * sine)) - DBaseActor::at(this).center_offset().x())
+                + DaEnBlockAngle::at(this).pos_delta_x());
         ActUnk80a1e100::at(this).set_unk_b0(((target_y + (k1 * sine + k2 * cosine)) - DBaseActor::at(this).center_offset().y())
                 + DaEnBlockAngle::at(this).pos_delta_y());
     }
