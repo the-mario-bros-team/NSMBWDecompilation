@@ -153,7 +153,7 @@ pub unsafe fn fn_8009bd10(this: usize) -> u32 {
     if player == 0 {
         return 0;
     }
-    if read_f32(player + 0xAC) <= DBaseActor::at(this as usize).pos().x() {
+    if DBaseActor::at(player).pos().x() <= DBaseActor::at(this as usize).pos().x() {
         return 1;
     }
     0
@@ -1586,13 +1586,13 @@ pub unsafe fn fn_8009bad0(this: usize) {
     let player = platform::call1(0x8005_F900, DEnBossKoopaJrBase::at(this).unk_7a4() as u32) as usize;
     let mut first = crate::platform::GuestLocal::new( [0f32; 2]);
     let mut second = crate::platform::GuestLocal::new( [0f32; 2]);
-    let vtable = read_u32(player + 0x60) as usize;
+    let vtable = read_u32(player + DActor::OFFSET_VPTR) as usize;
     platform::call2(
         read_u32(vtable + 0x70) as usize,
         first.as_mut_ptr() as u32,
         player as u32,
     );
-    let vtable = read_u32(player + 0x60) as usize;
+    let vtable = read_u32(player + DActor::OFFSET_VPTR) as usize;
     platform::call2(
         read_u32(vtable + 0x70) as usize,
         second.as_mut_ptr() as u32,
