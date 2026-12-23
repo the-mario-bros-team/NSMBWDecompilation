@@ -421,9 +421,9 @@ pub unsafe fn bg_unit_u16(manager: usize, stage: u32, unit: u32, index: u32) -> 
 /// # Confidence
 /// high - single add.
 pub unsafe fn bg_unit_mesh_offset(manager: usize, stage: u32, unit: u32, offset: i32) -> usize {
-    let base = read_u32(manager + (stage as usize) * 0x10 + (unit as usize) * 4 + 0xa4)
-        as usize as i32;
-    (base + offset) as usize
+    let base = read_u32(manager + (stage as usize) * 0x10 + (unit as usize) * 4 + 0xa4);
+    // A 32-bit `add` (0x800818A4): the sum is a guest address.
+    base.wrapping_add(offset as u32) as usize
 }
 
 // ---------------------------------------------------------------------------
