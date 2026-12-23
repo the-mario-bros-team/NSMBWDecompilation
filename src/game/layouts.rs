@@ -23230,6 +23230,18 @@ impl StalkingPiranhaPlantHitter {
     #[inline] pub unsafe fn set_unk_ac(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_AC, v) }
 }
 
+/// `superBigPileNode_c`
+#[derive(Clone, Copy)]
+pub struct SuperBigPileNode { pub addr: u32 }
+impl SuperBigPileNode {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_30: usize = 0x30;
+    #[inline] pub unsafe fn unk_30(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_30) }
+    #[inline] pub unsafe fn set_unk_30(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_30, v) }
+}
+
 /// `teresaCarrier_c`
 #[derive(Clone, Copy)]
 pub struct TeresaCarrier { pub addr: u32 }
@@ -125636,6 +125648,11 @@ mod tests {
     #[test]
     fn stalking_piranha_plant_hitter_c_layout() {
         assert_eq!(StalkingPiranhaPlantHitter::OFFSET_UNK_AC, 0xac);
+    }
+
+    #[test]
+    fn super_big_pile_node_c_layout() {
+        assert_eq!(SuperBigPileNode::OFFSET_UNK_30, 0x30);
     }
 
     #[test]
