@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::stage::*;
+use crate::game::layouts::{DBaseActor, DCaptureCoinScreen};
 
 
 /// Fills the stage block's rectangle using its GX texture/colour descriptor.
@@ -222,9 +223,9 @@ pub unsafe fn stage_block_actor_setup(this: usize, arg: u32) {
     let target = if found { object } else { 0 };
     platform::call3(0x8025_74E0, target as u32, 0, matrix.as_ptr() as u32);
     let scale = read_u32(W23_F_ONE_AND_HALF);
-    write_u32(target + 0xdc, scale);
-    write_u32(target + 0xe0, scale);
-    write_u32(target + 0xe4, scale);
+    DBaseActor::at(target as usize).scale().set_x(f32::from_bits(scale));
+    DBaseActor::at(target as usize).scale().set_y(f32::from_bits(scale));
+    DBaseActor::at(target as usize).scale().set_z(f32::from_bits(scale));
     let vtable = read_u32(target) as usize;
     let setter = read_u32(vtable + 0x0c) as usize;
     platform::call4(setter, target as u32, 1, 0, 0);
@@ -346,7 +347,7 @@ pub unsafe fn stage_block_render_apply(this: usize) {
     stage_camera_submit(camera.as_mut_ptr() as usize);
     let screen = call0_ret(0x8024_D5D0) as usize;
     let signed_x = read_u32(this + 0x18) as i32 as f32;
-    let height = read_u16(screen + 6) as f32;
+    let height = DCaptureCoinScreen::at(screen).unk_6() as f32;
     write_f32(this + 0x1C, read_f32(W31_F_3600_B));
     write_f32(this + 0x20, read_f32(W31_F_32) + height);
     let mut projection = crate::platform::GuestLocal::new( [0u32;
