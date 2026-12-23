@@ -459,8 +459,6 @@ pub const M3D_FANM_PLAY: usize = 0x14; // name inferred from the function body
 
 // m3d::mdl_c
 pub const M3D_MDL_PUSH_BACK_BMDL: usize = 0x14; // name inferred from the function body
-pub const M3D_MDL_SET_ANIM_WITH_DEFAULT_RATE: usize = 0x18; // name inferred from the function body
-pub const M3D_MDL_PLAY_BMDL_AND_CALC_BLEND: usize = 0x1C; // name inferred from the function body
 
 // m3d::scnLeaf_c subclass
 pub const M3D_SCN_LEAF_DRAW_CAPTURED_TEXTURE: usize = 0x20; // name inferred from the function body
@@ -470,12 +468,9 @@ pub const M3D_SMDL_PUSH_BACK: usize = 0x14; // name inferred from the function b
 
 // mEf::effect_c
 pub const EGG_EFFECT_SET_EMIT_RATIO: usize = 0x2C; // name inferred from the function body
-pub const M_EF_EFFECT_CREATE_EFFECT: usize = 0xA0;
 pub const M_EF_EFFECT_CREATE_EFFECT_AT_MTX: usize = 0xA4;
-pub const M_EF_EFFECT_FOLLOW: usize = 0xB0;
 
 // mEf::levelEffect_c
-pub const M_EF_LEVEL_EFFECT_CREATE_EFFECT: usize = 0xA0;
 
 // mWipeFader_c
 pub const M_WIPE_FADER_CALC_MTX: usize = 0x28; // name inferred from the function body
