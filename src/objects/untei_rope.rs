@@ -43,7 +43,7 @@ pub unsafe fn fn_80745a80() -> usize {
         abi_call1!(0x8006_4110, object);
         platform::write_u32(object + DBase::OFFSET_VPTR, crate::platform::rel(0x8081_0AFC));
         abi_call1!(0x8006_9020, object + 0x394);
-        platform::write_u32(object + 0x3B0, 0);
+        DaUnteiRope::at(object).set_unk_3b0(0);
         abi_call1!(0x8016_9CD0, object + 0x3B4);
         // unknown: 0x802DC9A0 builds callback tables (stride 0x40 / 0xE4).
         abi_call5!(
