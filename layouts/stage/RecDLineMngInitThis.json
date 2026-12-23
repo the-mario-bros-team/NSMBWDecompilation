@@ -1,0 +1,35 @@
+{
+  "name": "RecDLineMngInitThis",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 56,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_38",
+      "evidence": "accessed as u32 in line_mng.rs"
+    },
+    {
+      "offset": 60,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3c",
+      "evidence": "accessed as u32 in line_mng.rs"
+    },
+    {
+      "offset": 72,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_48",
+      "evidence": "accessed as f32 in line_mng.rs"
+    },
+    {
+      "offset": 76,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_4c",
+      "evidence": "accessed as f32 in line_mng.rs"
+    }
+  ]
+}

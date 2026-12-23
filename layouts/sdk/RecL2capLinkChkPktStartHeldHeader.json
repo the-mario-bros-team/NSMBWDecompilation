@@ -1,0 +1,21 @@
+{
+  "name": "RecL2capLinkChkPktStartHeldHeader",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 10,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_a",
+      "evidence": "accessed as u8 in bt.rs"
+    },
+    {
+      "offset": 11,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_b",
+      "evidence": "accessed as u8 in bt.rs"
+    }
+  ]
+}

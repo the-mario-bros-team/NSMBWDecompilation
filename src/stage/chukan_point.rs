@@ -38,7 +38,7 @@ use crate::game::bases::*;
 /// medium - the tag addresses and branch direction are literal; the tag
 /// meanings are inferred from the flag-pole names at the call sites.
 pub unsafe fn chukan_point_select_anim_set(this: usize, _player: usize) {
-    let interface = platform::read_u32(this + DActorState::OFFSET_STATE_MGR) as usize;
+    let interface = crate::game::layouts::RecChukanPointSelectAnimSetThis::at(this as usize).state_mgr() as usize;
     let target = abi_call1!(
         SFStateMgr::at(interface as usize).unk_28() as usize,
         this + DActorState::OFFSET_STATE_MGR
@@ -54,7 +54,7 @@ pub unsafe fn chukan_point_select_anim_set(this: usize, _player: usize) {
     } else {
         crate::platform::rel(0x8082_9ED8)
     };
-    let interface = platform::read_u32(this + DActorState::OFFSET_STATE_MGR) as usize;
+    let interface = crate::game::layouts::RecChukanPointSelectAnimSetThis::at(this as usize).state_mgr() as usize;
     abi_call2!(
         SFStateMgr::at(interface as usize).unk_18() as usize,
         this + DActorState::OFFSET_STATE_MGR,
@@ -172,7 +172,7 @@ pub unsafe fn chukan_point_run_capture_sequence(event: usize, other: usize) {
     let actor = DCcStageFieldsS::at(event).unk_4() as usize;
 
     let mut allowed = true;
-    let interface = platform::read_u32(actor + DActorState::OFFSET_STATE_MGR) as usize;
+    let interface = crate::game::layouts::RecChukanPointRunCaptureSequenceActor::at(actor as usize).state_mgr() as usize;
     let target = abi_call1!(
         SFStateMgr::at(interface as usize).unk_28() as usize,
         actor + DActorState::OFFSET_STATE_MGR
@@ -184,7 +184,7 @@ pub unsafe fn chukan_point_run_capture_sequence(event: usize, other: usize) {
         crate::platform::rel(0x8082_9ED8u32)
     ) == 0
     {
-        let interface = platform::read_u32(actor + DActorState::OFFSET_STATE_MGR) as usize;
+        let interface = crate::game::layouts::RecChukanPointRunCaptureSequenceActor::at(actor as usize).state_mgr() as usize;
         let target = abi_call1!(
             SFStateMgr::at(interface as usize).unk_28() as usize,
             actor + DActorState::OFFSET_STATE_MGR
@@ -260,7 +260,7 @@ pub unsafe fn chukan_point_run_capture_sequence(event: usize, other: usize) {
     crate::platform::in_frame(crate::platform::rel(0x8067_52A0u32), || chukan_point_begin_capture_anim(actor, player));
     let vtable = platform::read_u32(player + DAcPy::OFFSET_VPTR) as usize;
     abi_call1!(platform::read_u32(vtable + 0x41C) as usize, player);
-    platform::write_u8(actor + DActor::OFFSET_OWNER_PLAYER, player_slot);
+    crate::game::layouts::RecChukanPointRunCaptureSequenceActor::at(actor as usize).set_owner_player( player_slot);
     abi_call5!(
         0x8016_C890,
         crate::platform::rel(0x807E_B0D4u32),

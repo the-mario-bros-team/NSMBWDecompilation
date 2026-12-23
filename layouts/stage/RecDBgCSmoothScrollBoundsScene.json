@@ -1,0 +1,35 @@
+{
+  "name": "RecDBgCSmoothScrollBoundsScene",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 589928,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_90068",
+      "evidence": "accessed as f32 in bg.rs"
+    },
+    {
+      "offset": 589932,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_9006c",
+      "evidence": "accessed as f32 in bg.rs"
+    },
+    {
+      "offset": 589936,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_90070",
+      "evidence": "accessed as f32 in bg.rs"
+    },
+    {
+      "offset": 589940,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_90074",
+      "evidence": "accessed as f32 in bg.rs"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "name": "RecSdpuExtractUidSeqEntries",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 2,
+      "size": 18,
+      "type": "u16",
+      "name": "unk_2",
+      "evidence": "accessed as u16 in bt.rs",
+      "stride": 18
+    },
+    {
+      "offset": 4,
+      "size": 18,
+      "type": "RecSdpuExtractUidSeqEntriesElem4x12",
+      "name": "unk_4",
+      "evidence": "accessed as RecSdpuExtractUidSeqEntriesElem4x12 in bt.rs",
+      "stride": 18
+    }
+  ]
+}

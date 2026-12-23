@@ -1,0 +1,28 @@
+{
+  "name": "RecDaMaskCalculateLinked",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 8,
+      "size": 2,
+      "type": "s16",
+      "name": "profile_name",
+      "evidence": "accessed as s16 in da_mask.rs"
+    },
+    {
+      "offset": 172,
+      "size": 4,
+      "type": "u32",
+      "name": "pos",
+      "evidence": "accessed as u32 in da_mask.rs"
+    },
+    {
+      "offset": 180,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_b4",
+      "evidence": "accessed as u32 in da_mask.rs"
+    }
+  ]
+}

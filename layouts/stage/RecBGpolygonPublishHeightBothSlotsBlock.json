@@ -1,0 +1,21 @@
+{
+  "name": "RecBGpolygonPublishHeightBothSlotsBlock",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 589508,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_8fec4",
+      "evidence": "accessed as f32 in b_gpolygon.rs"
+    },
+    {
+      "offset": 589512,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_8fec8",
+      "evidence": "accessed as f32 in b_gpolygon.rs"
+    }
+  ]
+}

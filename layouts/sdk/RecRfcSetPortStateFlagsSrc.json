@@ -1,0 +1,70 @@
+{
+  "name": "RecRfcSetPortStateFlagsSrc",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 10,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_a",
+      "evidence": "accessed as u8 in bt.rs"
+    },
+    {
+      "offset": 11,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_b",
+      "evidence": "accessed as u8 in bt.rs"
+    },
+    {
+      "offset": 12,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_c",
+      "evidence": "accessed as u8 in bt.rs"
+    },
+    {
+      "offset": 13,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_d",
+      "evidence": "accessed as u8 in bt.rs"
+    },
+    {
+      "offset": 14,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_e",
+      "evidence": "accessed as u8 in bt.rs"
+    },
+    {
+      "offset": 15,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_f",
+      "evidence": "accessed as u8 in bt.rs"
+    },
+    {
+      "offset": 16,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_10",
+      "evidence": "accessed as u8 in bt.rs"
+    },
+    {
+      "offset": 17,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_11",
+      "evidence": "accessed as u8 in bt.rs"
+    },
+    {
+      "offset": 18,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_12",
+      "evidence": "accessed as u16 in bt.rs"
+    }
+  ]
+}

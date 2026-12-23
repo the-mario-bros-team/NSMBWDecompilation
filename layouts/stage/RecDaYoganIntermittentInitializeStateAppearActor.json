@@ -1,0 +1,21 @@
+{
+  "name": "RecDaYoganIntermittentInitializeStateAppearActor",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 224,
+      "size": 4,
+      "type": "u32",
+      "name": "scale",
+      "evidence": "accessed as u32 in yogan_intermittent.rs"
+    },
+    {
+      "offset": 1180,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_49c",
+      "evidence": "accessed as u32 in yogan_intermittent.rs"
+    }
+  ]
+}

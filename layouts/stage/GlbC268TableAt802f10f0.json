@@ -1,0 +1,15 @@
+{
+  "name": "GlbC268TableAt802f10f0",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 8,
+      "type": "GlbC268TableAt802f10f0Elem0x8",
+      "name": "unk_0",
+      "evidence": "accessed as GlbC268TableAt802f10f0Elem0x8 in stage.rs",
+      "stride": 8
+    }
+  ]
+}

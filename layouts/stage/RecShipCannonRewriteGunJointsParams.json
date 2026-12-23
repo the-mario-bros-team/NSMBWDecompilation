@@ -1,0 +1,14 @@
+{
+  "name": "RecShipCannonRewriteGunJointsParams",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 1604,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_644",
+      "evidence": "accessed as u16 in ship_cannon.rs"
+    }
+  ]
+}

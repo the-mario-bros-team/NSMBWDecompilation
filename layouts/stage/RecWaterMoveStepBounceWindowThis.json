@@ -1,0 +1,15 @@
+{
+  "name": "RecWaterMoveStepBounceWindowThis",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 1148,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_47c",
+      "evidence": "accessed as f32 in water_move.rs",
+      "stride": 4
+    }
+  ]
+}

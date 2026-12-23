@@ -1,0 +1,15 @@
+{
+  "name": "RecW111EmitLiftRowThis",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 37416,
+      "size": 64,
+      "type": "RecW111EmitLiftRowThisElem9228x40",
+      "name": "unk_9228",
+      "evidence": "accessed as RecW111EmitLiftRowThisElem9228x40 in stage.rs",
+      "stride": 64
+    }
+  ]
+}

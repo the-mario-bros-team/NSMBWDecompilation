@@ -862,8 +862,8 @@ unsafe fn add_section_base(module: usize, section_field: usize, offset_field: us
     if index == 0 {
         return;
     }
-    let value = read_u32(module + offset_field).wrapping_add(section_address(module, index));
-    write_u32(module + offset_field, value);
+    let value = crate::game::layouts::RecAddSectionBaseModule::at(module as usize).unk_0(offset_field).wrapping_add(section_address(module, index));
+    crate::game::layouts::RecAddSectionBaseModule::at(module as usize).set_unk_0(offset_field, value);
 }
 
 /// Subtracts `base` from one of the three section-relative entry-point fields.
@@ -879,8 +879,8 @@ unsafe fn sub_section_base(module: usize, section_field: usize, offset_field: us
     if index == 0 {
         return;
     }
-    let value = read_u32(module + offset_field).wrapping_sub(section_address(module, index));
-    write_u32(module + offset_field, value);
+    let value = crate::game::layouts::RecSubSectionBaseModule::at(module as usize).unk_0(offset_field).wrapping_sub(section_address(module, index));
+    crate::game::layouts::RecSubSectionBaseModule::at(module as usize).set_unk_0(offset_field, value);
 }
 
 // ---------------------------------------------------------------------------

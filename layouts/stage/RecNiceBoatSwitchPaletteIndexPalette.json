@@ -1,0 +1,21 @@
+{
+  "name": "RecNiceBoatSwitchPaletteIndexPalette",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "f32",
+      "name": "value_g",
+      "evidence": "accessed as f32 in nice_boat.rs"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "f32",
+      "name": "value_b",
+      "evidence": "accessed as f32 in nice_boat.rs"
+    }
+  ]
+}

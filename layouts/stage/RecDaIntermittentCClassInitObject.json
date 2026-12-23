@@ -1,0 +1,14 @@
+{
+  "name": "RecDaIntermittentCClassInitObject",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 1328,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_530",
+      "evidence": "accessed as u32 in intermittent.rs"
+    }
+  ]
+}

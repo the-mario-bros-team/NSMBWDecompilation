@@ -562,9 +562,7 @@ pub unsafe fn da_flag_obj_execute_state_if_swich_move(this: usize) {
             for slot in 0..4u32 {
                 let player = abi_call1!(0x8005_F900, slot);
                 if player != 0
-                    && platform::read_u16(
-                        crate::platform::rel(0x807C_960E) + flag_obj.unk_3ef() as usize * 2,
-                    ) as u32
+                    && crate::game::layouts::RecDaFlagObjExecuteStateIfSwichMoveBlock::at(crate::platform::rel(0x807C_960E)).unk_0(flag_obj.unk_3ef() as usize) as u32
                         == DaPlBase::at(player as usize).powerup()
                 {
                     mask |= 4;
@@ -604,10 +602,7 @@ pub unsafe fn da_flag_obj_execute_state_if_swich_move(this: usize) {
                     let info = abi_call1!(ptr_at(vtable + 0x6C), player) as usize;
                     // observed 0x8067E7BC/0x8067E7C0: `lbz` + `extsb` + `cmp`.
                     if wanted as i32 == platform::read_u8(info) as i8 as i32
-                        && platform::read_u16(
-                            crate::platform::rel(0x807C_960E)
-                                + flag_obj.unk_3ef() as usize * 2,
-                        ) as u32
+                        && crate::game::layouts::RecDaFlagObjExecuteStateIfSwichMoveBlock::at(crate::platform::rel(0x807C_960E)).unk_0(flag_obj.unk_3ef() as usize) as u32
                             == DaPlBase::at(player as usize).powerup()
                     {
                         mask |= 4;

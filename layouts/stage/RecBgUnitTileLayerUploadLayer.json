@@ -1,0 +1,47 @@
+{
+  "name": "RecBgUnitTileLayerUploadLayer",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_0",
+      "evidence": "accessed as u16 in bg_unit.rs",
+      "stride": 2
+    },
+    {
+      "offset": 2,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_2",
+      "evidence": "accessed as u16 in bg_unit.rs",
+      "stride": 2
+    },
+    {
+      "offset": 4,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_4",
+      "evidence": "accessed as u16 in bg_unit.rs",
+      "stride": 2
+    },
+    {
+      "offset": 6,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_6",
+      "evidence": "accessed as u16 in bg_unit.rs",
+      "stride": 2
+    },
+    {
+      "offset": 8,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_8",
+      "evidence": "accessed as u16 in bg_unit.rs",
+      "stride": 2
+    }
+  ]
+}

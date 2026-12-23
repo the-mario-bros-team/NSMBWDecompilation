@@ -1,0 +1,23 @@
+{
+  "name": "RecStageAreaOverlapXA",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 80,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_50",
+      "evidence": "accessed as u32 in cc.rs",
+      "stride": 4
+    },
+    {
+      "offset": 112,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_70",
+      "evidence": "accessed as u32 in cc.rs",
+      "stride": 4
+    }
+  ]
+}

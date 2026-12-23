@@ -1,0 +1,28 @@
+{
+  "name": "RecCameraWriteInfoPositionsObject",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 852,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_354",
+      "evidence": "accessed as f32 in camera.rs"
+    },
+    {
+      "offset": 856,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_358",
+      "evidence": "accessed as f32 in camera.rs"
+    },
+    {
+      "offset": 860,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_35c",
+      "evidence": "accessed as f32 in camera.rs"
+    }
+  ]
+}

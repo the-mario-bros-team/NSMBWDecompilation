@@ -1,0 +1,55 @@
+{
+  "name": "RecDBgInitScrollThis",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 590288,
+      "size": 10,
+      "type": "RecDBgInitScrollThisElem901d0xa",
+      "name": "unk_901d0",
+      "evidence": "accessed as RecDBgInitScrollThisElem901d0xa in bg.rs",
+      "stride": 10
+    },
+    {
+      "offset": 590293,
+      "size": 10,
+      "type": "RecDBgInitScrollThisElem901d5xa",
+      "name": "unk_901d5",
+      "evidence": "accessed as RecDBgInitScrollThisElem901d5xa in bg.rs",
+      "stride": 10
+    },
+    {
+      "offset": 590308,
+      "size": 10,
+      "type": "RecDBgInitScrollThisElem901e4xa",
+      "name": "unk_901e4",
+      "evidence": "accessed as RecDBgInitScrollThisElem901e4xa in bg.rs",
+      "stride": 10
+    },
+    {
+      "offset": 590313,
+      "size": 10,
+      "type": "RecDBgInitScrollThisElem901e9xa",
+      "name": "unk_901e9",
+      "evidence": "accessed as RecDBgInitScrollThisElem901e9xa in bg.rs",
+      "stride": 10
+    },
+    {
+      "offset": 591928,
+      "size": 8,
+      "type": "RecDBgInitScrollThisElem90838x8",
+      "name": "unk_90838",
+      "evidence": "accessed as RecDBgInitScrollThisElem90838x8 in bg.rs",
+      "stride": 8
+    },
+    {
+      "offset": 592128,
+      "size": 8,
+      "type": "RecDBgInitScrollThisElem90900x8",
+      "name": "unk_90900",
+      "evidence": "accessed as RecDBgInitScrollThisElem90900x8 in bg.rs",
+      "stride": 8
+    }
+  ]
+}

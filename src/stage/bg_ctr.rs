@@ -102,8 +102,8 @@ pub unsafe fn bg_scene_follow_layers(scene: usize) {
     }
     // observed: the source is the 0.0f small-data float read as a word.
     let zero = read_u32(F_ZERO_WAVE18);
-    write_u32(scene + DBgCtr::OFFSET_MOVE_X, zero);
-    write_u32(scene + DBgCtr::OFFSET_MOVE_Y, zero);
+    crate::game::layouts::RecBgSceneFollowLayersScene::at(scene as usize).set_move_x( zero);
+    crate::game::layouts::RecBgSceneFollowLayersScene::at(scene as usize).set_move_y( zero);
 }
 
 /// Stores `handle` in the four-entry array at `offset` unless it is already
@@ -212,7 +212,7 @@ unsafe fn rev_check(body: DBgCtr, always_flag: u32, offset: usize) -> u32 {
     if body.flags() & always_flag != 0 {
         return 1;
     }
-    let callback = read_u32(body.addr as usize + offset) as usize;
+    let callback = crate::game::layouts::RecRevCheckAddr::at(body.addr as usize).unk_0(offset) as usize;
     if callback == 0 {
         return 0;
     }
@@ -477,8 +477,8 @@ pub unsafe fn d_bg_ctr_init(layer: usize) {
     body.set_is_entered(0);
     body.set_owner_serial(0xffff_ffff);
     let zero = read_u32(W33_F_ZERO_WORD);
-    write_u32(layer + DBgCtr::OFFSET_MOVE_X, zero);
-    write_u32(layer + DBgCtr::OFFSET_MOVE_Y, zero);
+    crate::game::layouts::RecDBgCtrInitLayer::at(layer as usize).set_move_x( zero);
+    crate::game::layouts::RecDBgCtrInitLayer::at(layer as usize).set_move_y( zero);
 }
 
 // ---------------------------------------------------------------------------
@@ -595,8 +595,8 @@ pub unsafe fn d_bg_ctr_set_common(
     body.set_owner(owner as u32);
     body.set_angle_ptr(owner as u32 + ACTOR_ANGLE_Z);
     body.set_prev_angle(DBaseActor::at(owner).angle().z() as u16);
-    write_u32(layer + DBgCtr::OFFSET_MOVE_X, zero);
-    write_u32(layer + DBgCtr::OFFSET_MOVE_Y, zero);
+    crate::game::layouts::RecDBgCtrSetCommonLayer::at(layer as usize).set_move_x( zero);
+    crate::game::layouts::RecDBgCtrSetCommonLayer::at(layer as usize).set_move_y( zero);
     body.set_contact_callback_0(a3);
     body.set_contact_callback_1(a4);
     body.set_contact_callback_2(a5);
@@ -785,7 +785,7 @@ pub unsafe fn d_bg_ctr_calc(layer: usize) {
     let mid = body.mid();
     let prev_mid = body.prev_mid();
     write_u32(prev_mid.addr as usize, read_u32(mid.addr as usize));
-    write_u32(prev_mid.addr as usize + 4, read_u32(mid.addr as usize + 4));
+    crate::game::layouts::RecDBgCtrCalcAddr::at(prev_mid.addr as usize).set_unk_4( crate::game::layouts::RecDBgCtrCalcAddr::at(mid.addr as usize).unk_4());
     if body.shape() == SHAPE_UNROTATED {
         let x = cx + body.ofs_x1();
         let y = cy + body.ofs_y1();
@@ -837,9 +837,9 @@ pub unsafe fn d_bg_ctr_calc(layer: usize) {
     let owner = body.owner() as usize;
     let last = body.last_owner_pos().addr as usize;
     let owner_pos = DBaseActor::at(owner).pos().addr as usize;
-    write_u32(last + MVec3::OFFSET_X, read_u32(owner_pos + MVec3::OFFSET_X));
-    write_u32(last + MVec3::OFFSET_Y, read_u32(owner_pos + MVec3::OFFSET_Y));
-    write_u32(last + MVec3::OFFSET_Z, read_u32(owner_pos + MVec3::OFFSET_Z));
+    crate::game::layouts::RecDBgCtrCalcLast::at(last as usize).set_x( crate::game::layouts::RecDBgCtrCalcOwnerPos::at(owner_pos as usize).x());
+    crate::game::layouts::RecDBgCtrCalcLast::at(last as usize).set_y( crate::game::layouts::RecDBgCtrCalcOwnerPos::at(owner_pos as usize).y());
+    crate::game::layouts::RecDBgCtrCalcLast::at(last as usize).set_z( crate::game::layouts::RecDBgCtrCalcOwnerPos::at(owner_pos as usize).z());
     body.set_prev_angle(angle);
 }
 

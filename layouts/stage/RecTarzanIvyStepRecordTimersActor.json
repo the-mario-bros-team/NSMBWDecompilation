@@ -1,0 +1,15 @@
+{
+  "name": "RecTarzanIvyStepRecordTimersActor",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 1232,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_4d0",
+      "evidence": "accessed as u16 in tarzan_ivy.rs",
+      "stride": 2
+    }
+  ]
+}

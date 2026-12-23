@@ -1,0 +1,23 @@
+{
+  "name": "RecCollisionAreaPairBoxCircleResolveCircle",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 80,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_50",
+      "evidence": "accessed as f32 in stage.rs",
+      "stride": 4
+    },
+    {
+      "offset": 112,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_70",
+      "evidence": "accessed as f32 in stage.rs",
+      "stride": 4
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "name": "RecScrollLayerEdgeProbeKeepHighestContactEntry",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 116,
+      "size": 4,
+      "type": "u32",
+      "name": "corner_2",
+      "evidence": "accessed as u32 in stage.rs"
+    }
+  ]
+}

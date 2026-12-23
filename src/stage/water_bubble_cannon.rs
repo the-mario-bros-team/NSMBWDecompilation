@@ -245,7 +245,7 @@ pub unsafe fn da_water_bubble_cannon_c_class_init() -> usize {
 /// high - the virtual slot, helper and release call are explicit; the
 /// 4-byte helper has no recoverable body and is called by address.
 pub unsafe fn water_bubble_cannon_advance_and_release(actor: usize) -> u32 {
-    let state = platform::read_u32(actor + DActorState::OFFSET_STATE_MGR);
+    let state = crate::game::layouts::RecWaterBubbleCannonAdvanceAndReleaseActor::at(actor as usize).state_mgr();
     let slot = SFStateMgrRef::at(state as usize).unk_10();
     abi_call1!(slot as usize, actor + DActorState::OFFSET_STATE_MGR);
     abi_call1!(crate::platform::rel(0x8075_0DA0), actor);

@@ -1,0 +1,14 @@
+{
+  "name": "RecSandPillarAgeSmokeRecordsRecord",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "f32",
+      "name": "pos_x",
+      "evidence": "accessed as f32 in intermittent.rs"
+    }
+  ]
+}

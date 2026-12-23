@@ -150,7 +150,7 @@ pub unsafe fn bg_unit_model_clear(model: usize) {
     // observed: 64 rows x 32 bytes at +0x408.
     for row in 0..0x40usize {
         for byte in 0..0x20usize {
-            write_u8(table + row * 0x20 + byte, 0);
+            crate::game::layouts::RecBgUnitModelClearTable::at(table as usize).unk_0(row).set_unk_0(byte, 0);
         }
     }
     // observed: eight blocks of 0x80 bytes plus the first dword of the next
@@ -159,7 +159,7 @@ pub unsafe fn bg_unit_model_clear(model: usize) {
     let mut cursor = model;
     for _block in 0..8usize {
         for dword in 1..0x20usize {
-            write_u32(cursor + dword * 4, 0);
+            crate::game::layouts::RecBgUnitModelClearCursor::at(cursor as usize).set_unk_0(dword, 0);
         }
         cursor += 0x80;
         write_u32(cursor, 0);
@@ -215,9 +215,9 @@ pub unsafe fn bg_unit_model_alloc_palette(model: usize, slot: i32) {
         // observed: the fill value comes from the static table at
         // PALETTE_FILL_TABLE + 10*2.
         let value = platform::call1(PALETTE_ENTRY, 10) as u16;
-        write_u16(block + index * 2, value);
+        crate::game::layouts::RecBgUnitModelAllocPaletteBlock::at(block as usize).set_unk_0(index, value);
     }
-    write_u32(model + DBgUnit::OFFSET_BUFFERS + count * 4, block as u32);
+    crate::game::layouts::RecBgUnitModelAllocPaletteModel::at(model as usize).set_buffers(count, block as u32);
     unit_model.set_buffer_count(count as u16 + 1);
 }
 
@@ -344,7 +344,7 @@ pub unsafe fn bg_unit_model_tile_index(model: usize, x: u32, y: u32) -> u8 {
     if index > 0x7ff {
         index = 0;
     }
-    read_u8(model + DBgUnit::OFFSET_BLOCK_TABLE + index as usize)
+    crate::game::layouts::RecBgUnitModelTileIndexModel::at(model as usize).block_table(index as usize)
 }
 
 /// Locates one 2-byte tile cell inside a BG-unit model.
@@ -389,7 +389,7 @@ pub unsafe fn bg_unit_model_tile_at(
     if out_index != 0 {
         write_u32(out_index, index & 0xffff);
     }
-    let block = read_u32(model + DBgUnit::OFFSET_BUFFERS + (index & 0xffff) as usize * 4) as usize;
+    let block = crate::game::layouts::RecBgUnitModelTileAtModel::at(model as usize).buffers((index & 0xffff) as usize) as usize;
     if block == 0 {
         0
     } else {
@@ -449,7 +449,7 @@ pub unsafe fn bg_unit_model_resolve_names(model: usize) {
         let name = unit_name(manager, stage, unit);
         let mut entry = 0u32;
         while entry < table.1 {
-            if platform::call2(STRCMP, name as u32, read_u32(table.0 + entry as usize * 4)) == 0 {
+            if platform::call2(STRCMP, name as u32, crate::game::layouts::RecBgUnitModelResolveNamesTable::at(table.0 as usize).unk_0(entry as usize)) == 0 {
                 write_u32(model + table.2, entry);
                 break;
             }
@@ -507,12 +507,12 @@ pub unsafe fn bg_unit_tile_layer_upload(model: usize, layer: usize) {
  0xc20]);
     let desc_ptr = desc.as_mut_ptr() as usize;
     let mut index = 0u32;
-    while read_u16(layer + (index & 0xffff) as usize * 2) != 0xffff {
-        let command = read_u16(layer + (index & 0xffff) as usize * 2);
-        let field_1 = read_u16(layer + (index & 0xffff) as usize * 2 + 2);
-        let field_2 = read_u16(layer + (index & 0xffff) as usize * 2 + 4);
-        let field_3 = read_u16(layer + (index & 0xffff) as usize * 2 + 6);
-        let field_4 = read_u16(layer + (index & 0xffff) as usize * 2 + 8);
+    while crate::game::layouts::RecBgUnitTileLayerUploadLayer::at(layer as usize).unk_0((index & 0xffff) as usize) != 0xffff {
+        let command = crate::game::layouts::RecBgUnitTileLayerUploadLayer::at(layer as usize).unk_0((index & 0xffff) as usize);
+        let field_1 = crate::game::layouts::RecBgUnitTileLayerUploadLayer::at(layer as usize).unk_2((index & 0xffff) as usize);
+        let field_2 = crate::game::layouts::RecBgUnitTileLayerUploadLayer::at(layer as usize).unk_4((index & 0xffff) as usize);
+        let field_3 = crate::game::layouts::RecBgUnitTileLayerUploadLayer::at(layer as usize).unk_6((index & 0xffff) as usize);
+        let field_4 = crate::game::layouts::RecBgUnitTileLayerUploadLayer::at(layer as usize).unk_8((index & 0xffff) as usize);
         if command != 0x7fff {
             let unit = (command >> 0xc) as u32;
             let texel = ((command & 0xfff) as i32) * 2;
@@ -593,11 +593,11 @@ pub unsafe fn bg_unit_collision_scan(model: usize) {
         let mut entry = 0usize;
         let mut cursor = entries;
         while entry < count {
-            let x0 = (read_u16(cursor + SBgCheckCellS::OFFSET_UNK_0) >> 4) as f32;
+            let x0 = (crate::game::layouts::RecBgUnitCollisionScanCursor::at(cursor as usize).unk_0() >> 4) as f32;
             let y0 = (SBgCheckCellS::at(cursor as usize).unk_2() >> 4) as f32;
-            let mut x1 = x0 + (read_u16(cursor + SBgCheckCellS::OFFSET_WORD_B) >> 4) as f32;
+            let mut x1 = x0 + (crate::game::layouts::RecBgUnitCollisionScanCursor::at(cursor as usize).word_b() >> 4) as f32;
             let mut y1 = y0 + (SBgCheckCellS::at(cursor as usize).unk_6() >> 4) as f32;
-            if read_u16(cursor + SBgCheckCellS::OFFSET_WORD_B) & 0xF != 0 {
+            if crate::game::layouts::RecBgUnitCollisionScanCursor::at(cursor as usize).word_b() & 0xF != 0 {
                 x1 += one;
             }
             if SBgCheckCellS::at(cursor as usize).unk_6() & 0xF != 0 {

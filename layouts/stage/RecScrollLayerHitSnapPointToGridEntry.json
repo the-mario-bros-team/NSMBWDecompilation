@@ -1,0 +1,14 @@
+{
+  "name": "RecScrollLayerHitSnapPointToGridEntry",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 212,
+      "size": 4,
+      "type": "i32",
+      "name": "blocker",
+      "evidence": "accessed as i32 in stage.rs"
+    }
+  ]
+}

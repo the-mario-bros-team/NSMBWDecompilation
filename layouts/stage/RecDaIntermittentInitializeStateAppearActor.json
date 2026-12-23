@@ -1,0 +1,14 @@
+{
+  "name": "RecDaIntermittentInitializeStateAppearActor",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 1332,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_534",
+      "evidence": "accessed as u32 in intermittent.rs"
+    }
+  ]
+}

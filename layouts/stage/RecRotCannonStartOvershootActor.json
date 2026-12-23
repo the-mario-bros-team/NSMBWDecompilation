@@ -1,0 +1,15 @@
+{
+  "name": "RecRotCannonStartOvershootActor",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 2220,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_8ac",
+      "evidence": "accessed as f32 in rot_cannon.rs",
+      "stride": 4
+    }
+  ]
+}

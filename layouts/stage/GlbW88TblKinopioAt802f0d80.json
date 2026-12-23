@@ -1,0 +1,15 @@
+{
+  "name": "GlbW88TblKinopioAt802f0d80",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 88,
+      "size": 1,
+      "type": "f32",
+      "name": "unk_58",
+      "evidence": "accessed as f32 in stage.rs",
+      "stride": 1
+    }
+  ]
+}

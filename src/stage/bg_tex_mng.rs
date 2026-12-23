@@ -29,7 +29,7 @@ use crate::game::stage::*;
 /// # Confidence
 /// high - one indexed load.
 pub unsafe fn palette_fill_value(index: u32) -> u16 {
-    read_u16(PALETTE_FILL_TABLE + (index & 0xffff) as usize * 2)
+    crate::game::layouts::GlbPaletteFillTableAt802ef9b8::at(PALETTE_FILL_TABLE as usize).unk_0((index & 0xffff) as usize)
 }
 
 /// Returns one of two clip depths, `2500.0f` or `3600.0f`.
@@ -185,7 +185,7 @@ pub unsafe fn stage_anim_entry_step(entry: usize) {
     }
     let index = s_stage_anim_entry_s.frame_index() as u32;
     if s_stage_anim_entry_s.paused() == 0 {
-        if read_u8(frames + index as usize) as u32 <= s_stage_anim_entry_s.frame_counter() as u32 {
+        if crate::game::layouts::RecStageAnimEntryStepFrames::at(frames as usize).unk_0(index as usize) as u32 <= s_stage_anim_entry_s.frame_counter() as u32 {
             s_stage_anim_entry_s.set_frame_counter(0);
             let mut next = index + 1;
             if read_u8(frames + next as usize) == 0 {
@@ -196,7 +196,7 @@ pub unsafe fn stage_anim_entry_step(entry: usize) {
         s_stage_anim_entry_s.set_frame_counter(s_stage_anim_entry_s.frame_counter().wrapping_add(1));
         return;
     }
-    if read_u8(frames + index as usize) as u32 <= s_stage_anim_entry_s.frame_counter() as u32 {
+    if crate::game::layouts::RecStageAnimEntryStepFrames::at(frames as usize).unk_0(index as usize) as u32 <= s_stage_anim_entry_s.frame_counter() as u32 {
         let previous = index.wrapping_sub(1);
         s_stage_anim_entry_s.set_frame_counter(0);
         let value = if (previous as i32) < 0 {
@@ -340,10 +340,10 @@ pub unsafe fn stage_tex_manager_destroy(this: usize, size: i32) -> usize {
         }
         stage_anim_list_release(this);
         for slot in [DBgTexMng::OFFSET_UNK_24, DBgTexMng::OFFSET_UNK_28, DBgTexMng::OFFSET_UNK_2C] {
-            let value = read_u32(this + slot);
+            let value = crate::game::layouts::RecStageTexManagerDestroyThis::at(this as usize).unk_0(slot);
             if value != 0 {
                 platform::call2(DELETE_IMPL, value, 0);
-                write_u32(this + slot, 0);
+                crate::game::layouts::RecStageTexManagerDestroyThis::at(this as usize).set_unk_0(slot, 0);
             }
         }
         write_u32(G_STAGE_RENDER_OWNER, 0);
@@ -466,19 +466,19 @@ pub unsafe fn stage_tex_manager_init(this: usize, allocator: usize) {
         0,
     );
     for index in 0..3usize {
-        let name = read_u32(STAGE_TEX_BELT_PTRS + index * 4);
+        let name = crate::game::layouts::GlbStageTexBeltPtrsAt8031098c::at(STAGE_TEX_BELT_PTRS as usize).unk_0(index);
         stage_tex_anim_add(this, 1, 0x140 + index as u32, name, STAGE_TEX_DATA_BELT_A as u32, 1);
     }
     for index in 0..3usize {
-        let name = read_u32(STAGE_TEX_BELT_PTRS + index * 4);
+        let name = crate::game::layouts::GlbStageTexBeltPtrsAt8031098c::at(STAGE_TEX_BELT_PTRS as usize).unk_0(index);
         stage_tex_anim_add(this, 1, 0x143 + index as u32, name, STAGE_TEX_DATA_BELT_A as u32, 0);
     }
     for index in 0..3usize {
-        let name = read_u32(STAGE_TEX_BELT_PTRS + index * 4);
+        let name = crate::game::layouts::GlbStageTexBeltPtrsAt8031098c::at(STAGE_TEX_BELT_PTRS as usize).unk_0(index);
         stage_tex_anim_add(this, 1, 0x150 + index as u32, name, STAGE_TEX_DATA_BELT_B as u32, 1);
     }
     for index in 0..3usize {
-        let name = read_u32(STAGE_TEX_BELT_PTRS + index * 4);
+        let name = crate::game::layouts::GlbStageTexBeltPtrsAt8031098c::at(STAGE_TEX_BELT_PTRS as usize).unk_0(index);
         stage_tex_anim_add(this, 1, 0x153 + index as u32, name, STAGE_TEX_DATA_BELT_B as u32, 0);
     }
     stage_tex_anim_add(this, 0, 0x2f, 0, 0, 0);
@@ -805,7 +805,7 @@ pub unsafe fn bg_unit_tile_blit(
                 let mut source = src + offset as usize;
                 for _run in 0..4 {
                     for halfword in 0..24usize {
-                        write_u16(dst_cursor + halfword * 2, read_u16(source + halfword * 2));
+                        crate::game::layouts::RecBgUnitTileBlitDstCursor::at(dst_cursor as usize).set_unk_0(halfword, crate::game::layouts::RecBgUnitTileBlitSource::at(source as usize).unk_0(halfword));
                     }
                     dst_cursor += 0x30;
                     source += 0x30;

@@ -1,0 +1,28 @@
+{
+  "name": "RecCameraConstructTwoBodyActorActor",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 876,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_36c",
+      "evidence": "accessed as u32 in camera.rs"
+    },
+    {
+      "offset": 880,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_370",
+      "evidence": "accessed as u32 in camera.rs"
+    },
+    {
+      "offset": 884,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_374",
+      "evidence": "accessed as u32 in camera.rs"
+    }
+  ]
+}

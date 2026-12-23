@@ -286,7 +286,7 @@ pub unsafe fn wire_move_load_model(actor: usize) {
     wire_move.set_unk_3ec(resource);
 
     let variant = wire_move.unk_560() as usize;
-    let pane = platform::read_u32(crate::platform::rel(0x8081_37A8) + variant * 4);
+    let pane = crate::game::layouts::RecWireMoveLoadModelBlock::at(crate::platform::rel(0x8081_37A8)).unk_0(variant);
     let mut binding = crate::platform::GuestLocal::new( [abi_call2!(0x8023_9E30, actor + DaWireMove::OFFSET_UNK_3EC, pane)]);
     abi_call6!(
         0x8016_9D90,

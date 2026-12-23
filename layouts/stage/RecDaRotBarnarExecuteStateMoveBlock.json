@@ -1,0 +1,15 @@
+{
+  "name": "RecDaRotBarnarExecuteStateMoveBlock",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 1,
+      "type": "u16",
+      "name": "unk_0",
+      "evidence": "accessed as u16 in rot_barnar.rs",
+      "stride": 1
+    }
+  ]
+}

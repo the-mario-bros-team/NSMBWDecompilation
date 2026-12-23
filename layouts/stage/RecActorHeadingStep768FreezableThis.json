@@ -1,0 +1,21 @@
+{
+  "name": "RecActorHeadingStep768FreezableThis",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 256,
+      "size": 2,
+      "type": "u16",
+      "name": "angle",
+      "evidence": "accessed as u16 in stage.rs"
+    },
+    {
+      "offset": 1117,
+      "size": 1,
+      "type": "u8",
+      "name": "in_water",
+      "evidence": "accessed as u8 in stage.rs"
+    }
+  ]
+}

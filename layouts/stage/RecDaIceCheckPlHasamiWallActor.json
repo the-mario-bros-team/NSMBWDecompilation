@@ -1,0 +1,15 @@
+{
+  "name": "RecDaIceCheckPlHasamiWallActor",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 4372,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_1114",
+      "evidence": "accessed as f32 in ice.rs",
+      "stride": 4
+    }
+  ]
+}

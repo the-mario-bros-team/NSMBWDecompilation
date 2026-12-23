@@ -1,0 +1,14 @@
+{
+  "name": "RecWaterAllRailAdvanceHeightWorld",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 589508,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_8fec4",
+      "evidence": "accessed as f32 in water_all_rail.rs"
+    }
+  ]
+}

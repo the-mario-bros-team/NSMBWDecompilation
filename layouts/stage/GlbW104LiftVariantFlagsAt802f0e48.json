@@ -1,0 +1,15 @@
+{
+  "name": "GlbW104LiftVariantFlagsAt802f0e48",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 88,
+      "type": "u32",
+      "name": "unk_0",
+      "evidence": "accessed as u32 in stage.rs",
+      "stride": 88
+    }
+  ]
+}

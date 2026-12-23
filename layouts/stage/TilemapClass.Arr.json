@@ -1,0 +1,15 @@
+{
+  "name": "TilemapClass",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 1,
+      "type": "u32",
+      "name": "unk_0_x1",
+      "evidence": "accessed as u32 in bg_tex.rs",
+      "stride": 1
+    }
+  ]
+}

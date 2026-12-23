@@ -62,7 +62,7 @@ pub unsafe fn da_remo_door_execute_state_open_ready(actor: usize) {
     // 0x80429F50.
     let index = platform::read_u32(0x8042_9CA4) as usize;
     if index < 4 {
-        let pad = platform::read_u32(platform::read_u32(0x8042_9F50) as usize + index * 4 + 4);
+        let pad = crate::game::layouts::RecDaRemoDoorExecuteStateOpenReadyBlock::at(platform::read_u32(0x8042_9F50) as usize).unk_4(index);
         // unknown: 0x800B5C50 returns a halfword that the guard compares; the
         // export loses the result register (`extraout_var`).
         let value = (abi_call1!(0x800B_5C50, pad) >> 16) as u16 as i16;
@@ -137,12 +137,12 @@ pub unsafe fn da_remo_door_execute_state_open(actor: usize) {
     if angle < 0 {
         angle = -0x8000;
     }
-    platform::write_u16(actor + DBaseActor::OFFSET_ANGLE + 2, angle as u16);
+    crate::game::layouts::RecDaRemoDoorExecuteStateOpenActor::at(actor as usize).set_angle( angle as u16);
 
     if angle == -0x8000 {
         let index = platform::read_u32(0x8042_9CA4) as usize;
         if index < 4 {
-            let pad = platform::read_u32(platform::read_u32(0x8042_9F50) as usize + index * 4 + 4);
+            let pad = crate::game::layouts::RecDaRemoDoorExecuteStateOpenBlock::at(platform::read_u32(0x8042_9F50) as usize).unk_4(index);
             // unknown: same halfword result as in da_remo_door_execute_state_open_ready.
             let value = (abi_call1!(0x800B_5C50, pad) >> 16) as u16 as i16;
             if value < 0x1001 {

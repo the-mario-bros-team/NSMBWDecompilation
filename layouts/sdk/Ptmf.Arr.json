@@ -1,0 +1,14 @@
+{
+  "name": "Ptmf",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_4_i32",
+      "evidence": "accessed as i32 in cpp.rs"
+    }
+  ]
+}

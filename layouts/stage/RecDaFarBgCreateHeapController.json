@@ -1,0 +1,45 @@
+{
+  "name": "RecDaFarBgCreateHeapController",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 1,
+      "type": "f32",
+      "name": "unk_0",
+      "evidence": "accessed as f32 in far_bg.rs",
+      "stride": 1
+    },
+    {
+      "offset": 964,
+      "size": 36,
+      "type": "RecDaFarBgCreateHeapControllerElem3c4x24",
+      "name": "unk_3c4",
+      "evidence": "accessed as RecDaFarBgCreateHeapControllerElem3c4x24 in far_bg.rs",
+      "stride": 36
+    },
+    {
+      "offset": 964,
+      "size": 36,
+      "type": "u32",
+      "name": "unk_3c4_x24",
+      "evidence": "accessed as u32 in far_bg.rs",
+      "stride": 36
+    },
+    {
+      "offset": 1076,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_434",
+      "evidence": "accessed as i32 in far_bg.rs"
+    },
+    {
+      "offset": 1508,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_5e4",
+      "evidence": "accessed as i32 in far_bg.rs"
+    }
+  ]
+}

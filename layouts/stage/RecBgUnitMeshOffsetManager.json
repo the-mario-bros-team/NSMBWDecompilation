@@ -1,0 +1,15 @@
+{
+  "name": "RecBgUnitMeshOffsetManager",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 164,
+      "size": 16,
+      "type": "RecBgUnitMeshOffsetManagerElema4x10",
+      "name": "unk_a4",
+      "evidence": "accessed as RecBgUnitMeshOffsetManagerElema4x10 in bg_global.rs",
+      "stride": 16
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "name": "RecDKaDrCalcVtxPosCursor",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_4",
+      "evidence": "accessed as f32 in ka_dr.rs"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_8",
+      "evidence": "accessed as f32 in ka_dr.rs"
+    }
+  ]
+}

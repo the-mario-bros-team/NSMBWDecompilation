@@ -51,15 +51,15 @@ pub unsafe fn ice_piece_models_load(this: usize) {
         0x20,
     );
     let archive = read_u32(G_ARC_MANAGER) as usize + 4;
-    let name = read_u32(ICE_PIECE_NAMES + selector as usize * 4);
-    let brres = read_u32(ICE_PIECE_BRRES + selector as usize * 4);
+    let name = crate::game::layouts::GlbIcePieceNamesAt803113a0::at(ICE_PIECE_NAMES as usize).unk_0(selector as usize);
+    let brres = crate::game::layouts::GlbIcePieceBrresAt803113e0::at(ICE_PIECE_BRRES as usize).unk_0(selector as usize);
     let model = platform::call3(ARC_LOAD_SUB, archive as u32, name, brres);
     eff_ice_frag.set_unk_7c(model);
     let mut slot = this + DEffIceFrag::OFFSET_UNK_80;
     let mut index = 0u32;
     loop {
         let table_index = selector as usize * 3 + (index % 3) as usize;
-        let name = read_u32(ICEPIECE_MODEL_NAMES + table_index * 4);
+        let name = crate::game::layouts::GlbIcepieceModelNamesAt80311478::at(ICEPIECE_MODEL_NAMES as usize).unk_0(table_index);
         let mut argument = crate::platform::GuestLocal::new( [0u32;
  1]);
         argument[0] = platform::call2(J3D_LOAD_ANM, (this + DEffIceFrag::OFFSET_UNK_7C) as u32, name);
@@ -196,9 +196,9 @@ pub unsafe fn stage_block_four_segment_reset(this: usize) {
     let z = eff_ice_frag.unk_c();
     let mut cursor = this + DEffIceFrag::OFFSET_UNK_B0;
     for _ in 0..4 {
-        write_u32(cursor + MVec3::OFFSET_X, x);
-        write_u32(cursor + MVec3::OFFSET_Y, y);
-        write_u32(cursor + MVec3::OFFSET_Z, z);
+        crate::game::layouts::RecStageBlockFourSegmentResetCursor::at(cursor as usize).set_x( x);
+        crate::game::layouts::RecStageBlockFourSegmentResetCursor::at(cursor as usize).set_y( y);
+        crate::game::layouts::RecStageBlockFourSegmentResetCursor::at(cursor as usize).set_z( z);
         cursor += 0x0C;
     }
 }
@@ -234,34 +234,34 @@ pub unsafe fn stage_block_four_segment_motion_init(this: usize) {
     let eff_ice_frag = DEffIceFrag::at(this);
     if read_u8(W29_F4_TABLE_INIT) == 0 {
         write_u32(W29_F4_MOTION_TABLE, read_u32(W29_F4_MOTION_0));
-        write_u32(W29_F4_MOTION_TABLE + 4, read_u32(W29_F4_MOTION_1));
-        write_u32(W29_F4_MOTION_TABLE + 0x0C, read_u32(W29_F4_MOTION_3));
-        write_u32(W29_F4_MOTION_TABLE + 0x18, read_u32(W29_F4_MOTION_5));
-        write_u32(W29_F4_MOTION_TABLE + 8, read_u32(W29_F4_MOTION_2));
-        write_u32(W29_F4_MOTION_TABLE + 0x10, read_u32(W29_F4_MOTION_4));
-        write_u32(W29_F4_MOTION_TABLE + 0x14, read_u32(W29_F4_MOTION_5));
-        write_u32(W29_F4_MOTION_TABLE + 0x1C, read_u32(W29_F4_MOTION_7));
-        write_u32(W29_F4_MOTION_TABLE + 0x20, read_u32(W29_F4_MOTION_8));
-        write_u32(W29_F4_MOTION_TABLE + 0x24, read_u32(W29_F4_MOTION_9));
-        write_u32(W29_F4_MOTION_TABLE + 0x2C, read_u32(W29_F4_MOTION_10));
-        write_u32(W29_F4_MOTION_TABLE + 0x30, read_u32(W29_F4_MOTION_11));
-        write_u32(W29_F4_MOTION_TABLE + 0x28, read_u32(W29_F4_MOTION_0));
-        write_u32(W29_F4_MOTION_TABLE + 0x34, read_u32(W29_F4_MOTION_3));
-        write_u32(W29_F4_MOTION_TABLE + 0x38, read_u32(W29_F4_MOTION_5));
-        write_u32(W29_F4_MOTION_TABLE + 0x3C, read_u32(W29_F4_MOTION_1));
+        crate::game::layouts::GlbW29F4MotionTableAt80356060::at(W29_F4_MOTION_TABLE as usize).set_unk_4( read_u32(W29_F4_MOTION_1));
+        crate::game::layouts::GlbW29F4MotionTableAt80356060::at(W29_F4_MOTION_TABLE as usize).set_unk_c( read_u32(W29_F4_MOTION_3));
+        crate::game::layouts::GlbW29F4MotionTableAt80356060::at(W29_F4_MOTION_TABLE as usize).set_unk_18( read_u32(W29_F4_MOTION_5));
+        crate::game::layouts::GlbW29F4MotionTableAt80356060::at(W29_F4_MOTION_TABLE as usize).set_unk_8( read_u32(W29_F4_MOTION_2));
+        crate::game::layouts::GlbW29F4MotionTableAt80356060::at(W29_F4_MOTION_TABLE as usize).set_unk_10( read_u32(W29_F4_MOTION_4));
+        crate::game::layouts::GlbW29F4MotionTableAt80356060::at(W29_F4_MOTION_TABLE as usize).set_unk_14( read_u32(W29_F4_MOTION_5));
+        crate::game::layouts::GlbW29F4MotionTableAt80356060::at(W29_F4_MOTION_TABLE as usize).set_unk_1c( read_u32(W29_F4_MOTION_7));
+        crate::game::layouts::GlbW29F4MotionTableAt80356060::at(W29_F4_MOTION_TABLE as usize).set_unk_20( read_u32(W29_F4_MOTION_8));
+        crate::game::layouts::GlbW29F4MotionTableAt80356060::at(W29_F4_MOTION_TABLE as usize).set_unk_24( read_u32(W29_F4_MOTION_9));
+        crate::game::layouts::GlbW29F4MotionTableAt80356060::at(W29_F4_MOTION_TABLE as usize).set_unk_2c( read_u32(W29_F4_MOTION_10));
+        crate::game::layouts::GlbW29F4MotionTableAt80356060::at(W29_F4_MOTION_TABLE as usize).set_unk_30( read_u32(W29_F4_MOTION_11));
+        crate::game::layouts::GlbW29F4MotionTableAt80356060::at(W29_F4_MOTION_TABLE as usize).set_unk_28( read_u32(W29_F4_MOTION_0));
+        crate::game::layouts::GlbW29F4MotionTableAt80356060::at(W29_F4_MOTION_TABLE as usize).set_unk_34( read_u32(W29_F4_MOTION_3));
+        crate::game::layouts::GlbW29F4MotionTableAt80356060::at(W29_F4_MOTION_TABLE as usize).set_unk_38( read_u32(W29_F4_MOTION_5));
+        crate::game::layouts::GlbW29F4MotionTableAt80356060::at(W29_F4_MOTION_TABLE as usize).set_unk_3c( read_u32(W29_F4_MOTION_1));
         write_u8(W29_F4_TABLE_INIT, 1);
     }
     let row = (eff_ice_frag.unk_44() & 1) as usize * 0x20;
     let zero = read_u32(W29_F_ZERO);
     eff_ice_frag.set_unk_e8(zero);
-    eff_ice_frag.set_unk_e0(read_u32(W29_F4_MOTION_TABLE + row));
-    let a = read_u32(W29_F4_MOTION_TABLE + row + 8);
-    let b = read_u32(W29_F4_MOTION_TABLE + row + 0x0C);
-    let c = read_u32(W29_F4_MOTION_TABLE + row + 0x10);
-    let d = read_u32(W29_F4_MOTION_TABLE + row + 0x14);
-    let e = read_u32(W29_F4_MOTION_TABLE + row + 0x18);
-    let f = read_u32(W29_F4_MOTION_TABLE + row + 0x1C);
-    eff_ice_frag.set_unk_e4(read_u32(W29_F4_MOTION_TABLE + row + 4));
+    eff_ice_frag.set_unk_e0(crate::game::layouts::GlbW29F4MotionTableAt80356060::at(W29_F4_MOTION_TABLE as usize).unk_0(row));
+    let a = crate::game::layouts::GlbW29F4MotionTableAt80356060::at(W29_F4_MOTION_TABLE as usize).unk_8_x1(row);
+    let b = crate::game::layouts::GlbW29F4MotionTableAt80356060::at(W29_F4_MOTION_TABLE as usize).unk_c_x1(row);
+    let c = crate::game::layouts::GlbW29F4MotionTableAt80356060::at(W29_F4_MOTION_TABLE as usize).unk_10_x1(row);
+    let d = crate::game::layouts::GlbW29F4MotionTableAt80356060::at(W29_F4_MOTION_TABLE as usize).unk_14_x1(row);
+    let e = crate::game::layouts::GlbW29F4MotionTableAt80356060::at(W29_F4_MOTION_TABLE as usize).unk_18_x1(row);
+    let f = crate::game::layouts::GlbW29F4MotionTableAt80356060::at(W29_F4_MOTION_TABLE as usize).unk_1c_x1(row);
+    eff_ice_frag.set_unk_e4(crate::game::layouts::GlbW29F4MotionTableAt80356060::at(W29_F4_MOTION_TABLE as usize).unk_4_x1(row));
     eff_ice_frag.set_unk_ec(a);
     eff_ice_frag.set_unk_f0(b);
     eff_ice_frag.set_unk_f4(zero);
@@ -401,8 +401,8 @@ pub unsafe fn stage_block_four_segment_construct(this: usize) {
     eff_ice_frag.set_unk_2c(one);
     eff_ice_frag.set_unk_30(one);
     eff_ice_frag.set_unk_48(0xF0);
-    write_u32(this + DEffIceFrag::OFFSET_UNK_3C, read_u32(W31_F_MINUS_01875));
-    write_u32(this + DEffIceFrag::OFFSET_UNK_20, read_u32(W31_F_MINUS_FOUR));
+    crate::game::layouts::RecStageBlockFourSegmentConstructThis::at(this as usize).set_unk_3c( read_u32(W31_F_MINUS_01875));
+    crate::game::layouts::RecStageBlockFourSegmentConstructThis::at(this as usize).set_unk_20( read_u32(W31_F_MINUS_FOUR));
     stage_block_four_segment_reset(this);
     stage_block_four_segment_motion_init(this);
     stage_block_four_segment_angles_clear(this);

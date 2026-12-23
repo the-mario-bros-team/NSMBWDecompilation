@@ -1,0 +1,54 @@
+{
+  "name": "RecMdCameraRebuildHelpBackdropThis",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 348,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_15c",
+      "evidence": "accessed as u32 in md_camera.rs",
+      "stride": 4
+    },
+    {
+      "offset": 580,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_244",
+      "evidence": "accessed as f32 in md_camera.rs",
+      "stride": 4
+    },
+    {
+      "offset": 600,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_258",
+      "evidence": "accessed as f32 in md_camera.rs"
+    },
+    {
+      "offset": 604,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_25c",
+      "evidence": "accessed as u32 in md_camera.rs",
+      "stride": 4
+    },
+    {
+      "offset": 620,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_26c",
+      "evidence": "accessed as u32 in md_camera.rs",
+      "stride": 4
+    },
+    {
+      "offset": 644,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_284",
+      "evidence": "accessed as u32 in md_camera.rs",
+      "stride": 4
+    }
+  ]
+}

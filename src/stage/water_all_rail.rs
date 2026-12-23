@@ -402,8 +402,8 @@ pub unsafe fn water_all_rail_stop_motion(actor: usize) -> u32 {
 /// high - two identical stores of the argument.
 pub unsafe fn water_all_rail_publish_height(value: f32) {
     let world = platform::read_u32(0x8042_9DD0) as usize;
-    platform::write_f32(world + DBg::OFFSET_UNK_8FEC4, value);
-    platform::write_f32(world + DBg::OFFSET_UNK_8FEC8, value);
+    crate::game::layouts::RecWaterAllRailPublishHeightWorld::at(world as usize).set_unk_8fec4( value);
+    crate::game::layouts::RecWaterAllRailPublishHeightWorld::at(world as usize).set_unk_8fec8( value);
 }
 
 /// Advances the rail height record and publishes the new value.
@@ -440,7 +440,7 @@ pub unsafe fn water_all_rail_advance_height(value: f32, actor: usize) {
             + (delta - (water_all_rail.unk_1a48c() - reference)),
     );
     DBg::at(world as usize).set_unk_8fec8(DBg::at(world as usize).unk_8fec4());
-    platform::write_f32(world + DBg::OFFSET_UNK_8FEC4, value);
+    crate::game::layouts::RecWaterAllRailAdvanceHeightWorld::at(world as usize).set_unk_8fec4( value);
 }
 
 /// Finds the actor of type `0x1DC` that owns the rail.
@@ -520,7 +520,7 @@ pub unsafe fn water_all_rail_resolve_owner_height(actor: usize) -> bool {
     let owner =
         abi_call1!(0x8016_2D00, DaWaterAllRail::at(actor).unk_1a484()) as usize;
     if owner != 0 {
-        platform::write_u32(actor + DaWaterAllRail::OFFSET_UNK_1A4AC, platform::read_u32(owner + DBaseActor::OFFSET_POS + 4));
+        crate::game::layouts::RecWaterAllRailResolveOwnerHeightActor::at(actor as usize).set_unk_1a4ac( crate::game::layouts::RecWaterAllRailResolveOwnerHeightOwner::at(owner as usize).pos());
     }
     owner != 0
 }
@@ -633,7 +633,7 @@ pub unsafe fn water_all_rail_reseat_lift(this: usize) {
     base_actor.pos().set_x(x);
     water_all_rail.set_unk_1a494(x);
     water_all_rail.set_unk_1a498(base_actor.pos().y());
-    water_all_rail.set_unk_1a49c(platform::read_u32(this + DBaseActor::OFFSET_POS + 8));
+    water_all_rail.set_unk_1a49c(crate::game::layouts::RecWaterAllRailReseatLiftThis::at(this as usize).pos());
 
     let y = base_actor.pos().y();
     call_f32_u32(crate::platform::rel(0x8075_45A0), y, this as u32);

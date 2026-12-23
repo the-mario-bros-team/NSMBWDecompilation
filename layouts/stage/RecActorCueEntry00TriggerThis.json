@@ -1,0 +1,14 @@
+{
+  "name": "RecActorCueEntry00TriggerThis",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 1888,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_760",
+      "evidence": "accessed as u32 in stage.rs"
+    }
+  ]
+}

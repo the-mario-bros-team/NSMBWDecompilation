@@ -1,0 +1,47 @@
+{
+  "name": "RecDBgCalcAutoScrollTile",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 16,
+      "type": "u16",
+      "name": "unk_0",
+      "evidence": "accessed as u16 in bg.rs",
+      "stride": 16
+    },
+    {
+      "offset": 0,
+      "size": 1,
+      "type": "u16",
+      "name": "unk_0_x1",
+      "evidence": "accessed as u16 in bg.rs",
+      "stride": 1
+    },
+    {
+      "offset": 2,
+      "size": 1,
+      "type": "u16",
+      "name": "unk_2",
+      "evidence": "accessed as u16 in bg.rs",
+      "stride": 1
+    },
+    {
+      "offset": 4,
+      "size": 1,
+      "type": "f32",
+      "name": "unk_4",
+      "evidence": "accessed as f32 in bg.rs",
+      "stride": 1
+    },
+    {
+      "offset": 8,
+      "size": 1,
+      "type": "f32",
+      "name": "unk_8",
+      "evidence": "accessed as f32 in bg.rs",
+      "stride": 1
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "name": "RecBgSceneUpdateZDirectionCamera",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 589484,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_8feac",
+      "evidence": "accessed as f32 in bg_parameter.rs"
+    }
+  ]
+}
