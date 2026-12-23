@@ -12,6 +12,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DInfo;
+use crate::game::layouts::WmWordCell;
 use crate::game::layouts::WmByteCell;
 use crate::game::layouts::Rec80630bf0Entry;
 use crate::game::layouts::{DMultiCourseSelectContents, FBase, MultiCourseSelectContentsUnk288, RecDMultiCourseSelectContentsInitializeStateClearAnimeEndWaitThis};
@@ -1211,14 +1213,14 @@ pub unsafe fn resolve_score_table_bucket_80630bf0(this: usize) -> u32 {
         index = next * 10 + 10;
         for slot in 0..10i32 {
             let candidate = next * 10 + slot;
-            if wanted == platform::read_u8(table + candidate as usize * 8 + key) {
+            if wanted == WmByteCell::at(table + DInfo::OFFSET_UNK_0 + candidate as usize * 8 + key).value() {
                 index = candidate;
                 break;
             }
         }
     }
 
-    platform::read_u32(table + index as usize * 8 + value)
+    WmWordCell::at(table + DInfo::OFFSET_UNK_0 + index as usize * 8 + value).value()
 }
 
 

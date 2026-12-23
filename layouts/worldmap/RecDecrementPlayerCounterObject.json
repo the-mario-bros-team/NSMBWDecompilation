@@ -1,0 +1,11 @@
+{
+  "name": "RecDecrementPlayerCounterObject",
+  "fields": [
+    {
+      "offset": 909,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_38d"
+    }
+  ]
+}

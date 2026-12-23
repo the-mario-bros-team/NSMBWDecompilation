@@ -398,7 +398,7 @@ pub unsafe fn update_board_frame_8075c550(this: usize) -> u32 {
     let node = board.unk_1ec() as usize;
     let node_obj = WmBoardUnk1ec::at(node);
     abi_call1!(
-        platform::read_u32(platform::read_u32(node) as usize + 0xC) as usize,
+        WmWordCell::at(platform::read_u32(node) as usize + 0xC).value() as usize,
         node
     );
     if node_obj.unk_c() != 0 {

@@ -6,6 +6,10 @@
 #![allow(unused_imports)]
 
 use crate::game::worldmap::*;
+use crate::game::layouts::RecDWmSplineCalcCurrentPointBase;
+use crate::game::layouts::RecDWmSplineCreateDummyPointBase;
+use crate::game::layouts::RecWmTransformRecordCopyBase;
+use crate::game::layouts::RecWmTransformRecordCopyDst;
 use crate::game::layouts::WmFloatCell;
 use crate::game::layouts::RecDWmSplineGetLengthToWeights;
 use crate::game::layouts::RecDWmSplineCalcCurrentPointSegments;
@@ -116,13 +120,13 @@ pub unsafe fn d_wm_spline_get_length_to(param_1: usize, param_2: usize) -> f64 {
 /// # Confidence
 /// high - every load and store is explicit.
 pub unsafe fn wm_transform_record_copy(dst: usize, base: usize, index: i32) {
-    let table = platform::read_u32(base + 4) as usize;
+    let table = RecWmTransformRecordCopyBase::at(base).unk_4() as usize;
     let src = (table as isize + ((index as isize) + 1) * 0x0C) as usize;
     let word2 = platform::read_u32(src + 8);
     let word1 = platform::read_u32(src + 4);
     platform::write_u32(dst, platform::read_u32(src));
-    platform::write_u32(dst + 4, word1);
-    platform::write_u32(dst + 8, word2);
+    RecWmTransformRecordCopyDst::at(dst).set_unk_4(word1);
+    RecWmTransformRecordCopyDst::at(dst).set_unk_8(word2);
 }
 
 /// Releases one world-map object and optionally frees its storage.
@@ -208,7 +212,7 @@ pub unsafe fn d_wm_spline_calc_current_point(mut value: f64, out: usize, track: 
             if value <= duration {
                 let base = segments + (segment as usize) * 0x14;
                 let points_count = platform::read_u32(base) as i32 - 1;
-                let points = platform::read_u32(base + 8) as usize;
+                let points = RecDWmSplineCalcCurrentPointBase::at(base).unk_8() as usize;
                 let mut point = 0u32;
                 let mut next = 0u32;
                 let mut left = points_count;
@@ -366,15 +370,9 @@ pub unsafe fn d_wm_spline_create_dummy_point(record: usize) {
     let base = RecDWmSplineCreateDummyPointRecord::at(record).unk_4() as usize;
     // observed: the first three floats are rebuilt from the 3rd, 6th and 9th
     // neighbours before the cursor is read.
-    write_f32(base, read_f32(base + 0xC) + read_f32(base + 0x18) - read_f32(base + 0x24));
-    write_f32(
-        base + 4,
-        read_f32(base + 0x10) + read_f32(base + 0x1C) - read_f32(base + 0x28),
-    );
-    write_f32(
-        base + 8,
-        read_f32(base + 0x14) + read_f32(base + 0x20) - read_f32(base + 0x2C),
-    );
+    write_f32(base, RecDWmSplineCreateDummyPointBase::at(base).unk_c() + RecDWmSplineCreateDummyPointBase::at(base).unk_18() - RecDWmSplineCreateDummyPointBase::at(base).unk_24());
+    RecDWmSplineCreateDummyPointBase::at(base).set_unk_4(read_f32(base + 0x10) + read_f32(base + 0x1C) - read_f32(base + 0x28));
+    RecDWmSplineCreateDummyPointBase::at(base).set_unk_8(read_f32(base + 0x14) + read_f32(base + 0x20) - read_f32(base + 0x2C));
     let cursor = RecDWmSplineCreateDummyPointRecord::at(record).unk_8();
     let current = (base as isize + cursor as isize * 0xC) as usize;
     let prev = (base as isize + (cursor - 1) as isize * 0xC) as usize;

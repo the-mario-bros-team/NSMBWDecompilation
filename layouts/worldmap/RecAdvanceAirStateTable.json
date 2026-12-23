@@ -1,0 +1,29 @@
+{
+  "name": "RecAdvanceAirStateTable",
+  "fields": [
+    {
+      "offset": 408,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_198"
+    },
+    {
+      "offset": 412,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_19c"
+    },
+    {
+      "offset": 416,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_1a0"
+    },
+    {
+      "offset": 420,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_1a4"
+    }
+  ]
+}

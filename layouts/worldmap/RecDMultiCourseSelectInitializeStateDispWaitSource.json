@@ -1,0 +1,17 @@
+{
+  "name": "RecDMultiCourseSelectInitializeStateDispWaitSource",
+  "fields": [
+    {
+      "offset": 1,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_1"
+    },
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4"
+    }
+  ]
+}

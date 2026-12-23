@@ -12,6 +12,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::Obj80429F50;
 use crate::game::layouts::WmWordCell;
 use crate::game::layouts::{CourseSelectMenuUnk244, DCourseSelectMenu, RecDCourseSelectMenuExecuteStatePauseDispPad};
 use super::engine::*;
@@ -551,7 +552,7 @@ pub unsafe fn d_course_select_menu_execute_state_pause_disp(actor: usize) {
     // routine takes the same screen pointer in r3.
     abi_call1!(crate::platform::rel(0x8060_D6F0), actor);
     let player = platform::read_u32(0x8042_A464) as usize;
-    let pad = platform::read_u32(frames + player * 4 + 4) as usize;
+    let pad = WmWordCell::at(frames + Obj80429F50::OFFSET_UNK_4 + player * 4).value() as usize;
     let flags = RecDCourseSelectMenuExecuteStatePauseDispPad::at(pad).unk_1c();
     if flags & 2 != 0 {
         let mut slot = menu.unk_268() - 1;

@@ -226,7 +226,7 @@ pub unsafe fn d_wm_effect_manager_get_empty_effect_slot(base: usize) -> i32 {
         // `found` mirrors Ghidra's `iVar2`, which is set before each test.
         let mut found = index;
         let mut hit = false;
-        if platform::read_u8(record + SLOT_ACTIVE_OFFSET) == 0 {
+        if WmByteCell::at(record + RecDWmEffectManagerGetEmptyEffectSlotRecord::OFFSET_UNK_0 + SLOT_ACTIVE_OFFSET).value() == 0 {
             hit = true;
         } else {
             found = index + 1;

@@ -10,6 +10,21 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::RecAddRotatedOffsetVectorAsMutPtr;
+use crate::game::layouts::RecAddRotatedOffsetVectorAsPtr;
+use crate::game::layouts::RecDaWmSubPlayerGetDistanceToAheadPlayerPtrAt0x8042A1A0;
+use crate::game::layouts::RecDaWmSubPlayerLoadModelArray;
+use crate::game::layouts::RecEnterSpawnStateTransform;
+use crate::game::layouts::RecFitArcThroughThreePointsPosition;
+use crate::game::layouts::RecNodeTrailBaseAllocRing;
+use crate::game::layouts::RecNodeTrailPopFirstRing;
+use crate::game::layouts::RecNodeTrailPushNextRing;
+use crate::game::layouts::RecPlaceActorOnPathPos;
+use crate::game::layouts::RecSampleRotatedSpreadBase;
+use crate::game::layouts::RecSampleRotatedSpreadFrom;
+use crate::game::layouts::RecSelectRiderPosePtrAt0x80429F7C;
+use crate::game::layouts::RecSetPositionAndListenerListener;
+use crate::game::layouts::RecSetPositionAndListenerPosition;
 use crate::game::layouts::WmWordCell;
 use crate::game::layouts::WmFloatCell;
 use crate::game::layouts::Rec807807e0Table;
@@ -791,17 +806,17 @@ pub unsafe fn switch_anchor_handle_80781cb0(this: usize, handle: u32) {
 /// # Confidence
 /// high - the capacity test, wrap and stride are literal.
 pub unsafe fn node_trail_push_next(ring: usize) -> usize {
-    let count = platform::read_u32(ring + 0xC);
-    let capacity = platform::read_u32(ring + 4);
+    let count = RecNodeTrailPushNextRing::at(ring).unk_c();
+    let capacity = RecNodeTrailPushNextRing::at(ring).unk_4();
     if capacity <= count {
         return 0;
     }
-    platform::write_u32(ring + 0xC, count + 1);
-    let mut index = platform::read_i32(ring + 0x10).wrapping_add(count as i32);
+    RecNodeTrailPushNextRing::at(ring).set_unk_c(count + 1);
+    let mut index = RecNodeTrailPushNextRing::at(ring).unk_10().wrapping_add(count as i32);
     if capacity as i32 <= index {
         index -= capacity as i32;
     }
-    platform::read_u32(ring + 8) as usize + index as usize * 8
+    RecNodeTrailPushNextRing::at(ring).unk_8() as usize + index as usize * 8
 }
 
 /// Releases the oldest record of an 8-byte ring buffer.
@@ -827,17 +842,17 @@ pub unsafe fn node_trail_push_next(ring: usize) -> usize {
 /// # Confidence
 /// high - the empty test, the wrap and the stride are literal.
 pub unsafe fn node_trail_pop_first(ring: usize) -> usize {
-    if platform::read_i32(ring + 0xC) == 0 {
+    if RecNodeTrailPopFirstRing::at(ring).unk_c() == 0 {
         return 0;
     }
-    let head = platform::read_i32(ring + 0x10);
+    let head = RecNodeTrailPopFirstRing::at(ring).unk_10();
     let next = head + 1;
-    platform::write_i32(ring + 0x10, next);
-    if platform::read_i32(ring + 4) <= next {
-        platform::write_i32(ring + 0x10, 0);
+    RecNodeTrailPopFirstRing::at(ring).set_unk_10(next);
+    if RecNodeTrailPopFirstRing::at(ring).unk_4() <= next {
+        RecNodeTrailPopFirstRing::at(ring).set_unk_10(0);
     }
-    platform::write_i32(ring + 0xC, platform::read_i32(ring + 0xC) - 1);
-    platform::read_u32(ring + 8) as usize + head as usize * 8
+    RecNodeTrailPopFirstRing::at(ring).set_unk_c(platform::read_i32(ring + 0xC) - 1);
+    RecNodeTrailPopFirstRing::at(ring).unk_8() as usize + head as usize * 8
 }
 
 /// Assigns the ring capacity and allocates its record storage.
@@ -866,14 +881,14 @@ pub unsafe fn node_trail_pop_first(ring: usize) -> usize {
 /// medium - the stores and the allocator call are literal; the vtable slot and
 /// the allocator's `(size, heap, align)` argument order are inferred.
 pub unsafe fn node_trail_base_alloc(ring: usize, capacity: u32, heap: u32) {
-    platform::write_u32(ring + 4, capacity);
+    RecNodeTrailBaseAllocRing::at(ring).set_unk_4(capacity);
     let arena = if heap == 0 {
         platform::read_u32(0x8042_AE10)
     } else {
         heap
     };
     let base = abi_call3!(NWA, capacity << 3, arena, 4);
-    platform::write_u32(ring + 8, base);
+    RecNodeTrailBaseAllocRing::at(ring).set_unk_8(base);
     vmethod1(ring, 0x14, arena);
 }
 
@@ -937,7 +952,7 @@ pub unsafe fn da_wm_sub_player_load_model(actor: usize) {
     let mut offset = 0usize;
     while index < count {
         let handle = abi_call1!(0x802B_9210, 0xC);
-        platform::write_u32(array + offset, handle);
+        WmWordCell::at(array + RecDaWmSubPlayerLoadModelArray::OFFSET_UNK_0 + offset).set_value(handle);
         offset += 4;
         index += 1;
     }
@@ -2122,8 +2137,8 @@ pub unsafe fn fit_arc_through_three_points_807813f0(this: usize, a: usize, b: us
         );
         let position = ptr_at(ptr_at(this + 0x28C) + index as usize * 4);
         platform::write_u32(position, result[0]);
-        platform::write_u32(position + 4, result[1]);
-        platform::write_u32(position + 8, result[2]);
+        RecFitArcThroughThreePointsPosition::at(position).set_unk_4(result[1]);
+        RecFitArcThroughThreePointsPosition::at(position).set_unk_8(result[2]);
         index += 1;
     }
 }
@@ -2194,7 +2209,7 @@ pub unsafe fn select_rider_pose_807807e0(this: usize) {
         }
     } else if index == 0x0E {
         let mut slot = 4usize;
-        if platform::read_u8(ptr_at(0x8042_9F7C) + 0x380) != 0 {
+        if RecSelectRiderPosePtrAt0x80429F7C::at(ptr_at(0x8042_9F7C)).unk_380() != 0 {
             slot = 2;
         }
         value = WmWordCell::at(table + Rec807807e0Table::OFFSET_UNK_298 + slot * 12).value();
@@ -2606,8 +2621,8 @@ pub unsafe fn sample_rotated_spread_807816b0(
     let mut basis = crate::platform::GuestLocal::new( [0u32; 12]); // unknown: 48-byte basis produced by 0x8016ED10
     let mut vector = crate::platform::GuestLocal::new( [
         platform::read_f32(from as usize) - platform::read_f32(base as usize),
-        platform::read_f32(from as usize + 4) - platform::read_f32(base as usize + 4),
-        platform::read_f32(from as usize + 8) - platform::read_f32(base as usize + 8),
+        RecSampleRotatedSpreadFrom::at(from as usize).unk_4() - RecSampleRotatedSpreadBase::at(base as usize).unk_4(),
+        RecSampleRotatedSpreadFrom::at(from as usize).unk_8() - RecSampleRotatedSpreadBase::at(base as usize).unk_8(),
     ]);
     abi_call2!(
         M_MTX_YROT_S,
@@ -2625,8 +2640,8 @@ pub unsafe fn sample_rotated_spread_807816b0(
 
     let mut difference = crate::platform::GuestLocal::new( [
         platform::read_f32(from as usize) - platform::read_f32(base as usize),
-        platform::read_f32(from as usize + 4) - platform::read_f32(base as usize + 4),
-        platform::read_f32(from as usize + 8) - platform::read_f32(base as usize + 8),
+        RecSampleRotatedSpreadFrom::at(from as usize).unk_4() - RecSampleRotatedSpreadBase::at(base as usize).unk_4(),
+        RecSampleRotatedSpreadFrom::at(from as usize).unk_8() - RecSampleRotatedSpreadBase::at(base as usize).unk_8(),
     ]);
     let length = call_f32_1(0x801C_14C0, difference.as_mut_ptr() as u32);
     let scale = (delta * index as f32) / (count - 1) as f32 + length;
@@ -2634,11 +2649,11 @@ pub unsafe fn sample_rotated_spread_807816b0(
     platform::write_f32(out as usize, vector[0] * scale + platform::read_f32(base as usize));
     platform::write_f32(
         out as usize + 4,
-        vector[1] * scale + platform::read_f32(base as usize + 4),
+        vector[1] * scale + RecSampleRotatedSpreadBase::at(base as usize).unk_4(),
     );
     platform::write_f32(
         out as usize + 8,
-        vector[2] * scale + platform::read_f32(base as usize + 8),
+        vector[2] * scale + RecSampleRotatedSpreadBase::at(base as usize).unk_8(),
     );
 }
 
@@ -2786,11 +2801,8 @@ pub unsafe fn add_rotated_offset_80780bd0(out: *mut f32, this: usize, src: *cons
         vector.as_mut_ptr() as usize,
         platform::read_f32(crate::platform::rel(0x807C_F698)), // 0.0
     );
-    platform::write_f32(
-        vector.as_mut_ptr() as usize + 4,
-        platform::read_f32(crate::platform::rel(0x807C_F698)), // 0.0
-    );
-    platform::write_f32(vector.as_mut_ptr() as usize + 8, height);
+    RecAddRotatedOffsetVectorAsMutPtr::at(vector.as_mut_ptr() as usize).set_unk_4(platform::read_f32(crate::platform::rel(0x807C_F698)),);
+    RecAddRotatedOffsetVectorAsMutPtr::at(vector.as_mut_ptr() as usize).set_unk_8(height);
 
     // unknown: 0x8016ED10(&basis48, &angle) and 0x801C1160(&basis48, &v, &v)
     // are the rotation pair; the basis is never read as anything else here.
@@ -2813,11 +2825,11 @@ pub unsafe fn add_rotated_offset_80780bd0(out: *mut f32, this: usize, src: *cons
     );
     platform::write_f32(
         out as usize + 4,
-        platform::read_f32(vector.as_ptr() as usize + 4) + platform::read_f32(src as usize + 4),
+        RecAddRotatedOffsetVectorAsPtr::at(vector.as_ptr() as usize).unk_4() + platform::read_f32(src as usize + 4),
     );
     platform::write_f32(
         out as usize + 8,
-        platform::read_f32(vector.as_ptr() as usize + 8) + platform::read_f32(src as usize + 8),
+        RecAddRotatedOffsetVectorAsPtr::at(vector.as_ptr() as usize).unk_8() + platform::read_f32(src as usize + 8),
     );
 }
 
@@ -2961,8 +2973,8 @@ pub unsafe fn place_actor_on_path_80780d00(
     );
 
     sub_player.set_unk_1d8(platform::read_f32(pos as usize));
-    sub_player.set_unk_1dc(platform::read_f32(pos as usize + 4));
-    sub_player.set_unk_1e0(platform::read_f32(pos as usize + 8));
+    sub_player.set_unk_1dc(RecPlaceActorOnPathPos::at(pos as usize).unk_4());
+    sub_player.set_unk_1e0(RecPlaceActorOnPathPos::at(pos as usize).unk_8());
 
     let reached = call_f32_1(crate::platform::rel(0x8078_0A90), this as u32);
     // observed: 70.0 * 0.5 = 35.0, the shipped two-load product.
@@ -2971,8 +2983,8 @@ pub unsafe fn place_actor_on_path_80780d00(
 
     let delta = crate::platform::GuestLocal::new( [
         platform::read_f32(pos as usize) - body.pos().x(),
-        platform::read_f32(pos as usize + 4) - body.pos().y(),
-        platform::read_f32(pos as usize + 8) - body.pos().z(),
+        RecPlaceActorOnPathPos::at(pos as usize).unk_4() - body.pos().y(),
+        RecPlaceActorOnPathPos::at(pos as usize).unk_8() - body.pos().z(),
     ]);
     let source = sub_player.unk_294() as usize;
     let sub_member_294 = WmSubPlayerUnk294::at(source);
@@ -3106,7 +3118,7 @@ pub unsafe fn da_wm_sub_player_get_distance_to_ahead_player(this: usize) -> f32 
     let count = da_wm_sub_player_get_player_order(this);
     if count == 1 {
         if (sub_player.unk_200() as u32)
-            == platform::read_u32(ptr_at(0x8042_A1A0) + 0x23C)
+            == RecDaWmSubPlayerGetDistanceToAheadPlayerPtrAt0x8042A1A0::at(ptr_at(0x8042_A1A0)).unk_23c()
         {
             d1
         } else {
@@ -3209,7 +3221,7 @@ pub unsafe fn enter_spawn_state_80781d10(this: usize, arg: usize) {
     // observed: three `lha`/`sth` pairs - the bits are copied unchanged.
     for i in 0..3usize {
         WmHalfCell::at(this + DaWmSubPlayer::OFFSET_UNK_1E4 + 2 * i).set_value(
-            platform::read_u16(transform + 0x100 + 2 * i),
+            WmHalfCell::at(transform + RecEnterSpawnStateTransform::OFFSET_UNK_100 + 2 * i).value(),
         );
     }
 
@@ -3989,8 +4001,8 @@ pub unsafe fn set_position_and_listener_8077d230(this: usize, position: usize, l
     let sub_player = DaWmSubPlayer::at(this);
     let body = DBaseActor::at(this);
     body.pos().set_x(f32::from_bits(platform::read_u32(position)));
-    body.pos().set_y(f32::from_bits(platform::read_u32(position + 4)));
-    body.pos().set_z(f32::from_bits(platform::read_u32(position + 8)));
+    body.pos().set_y(f32::from_bits(RecSetPositionAndListenerPosition::at(position).unk_4()));
+    body.pos().set_z(f32::from_bits(RecSetPositionAndListenerPosition::at(position).unk_8()));
     call_f32_u32x3(
         crate::platform::rel(0x8077_E410),
         platform::read_f32(crate::platform::rel(0x807C_F698)),
@@ -4000,8 +4012,8 @@ pub unsafe fn set_position_and_listener_8077d230(this: usize, position: usize, l
     );
 
     sub_player.set_unk_1d8(f32::from_bits(platform::read_u32(listener)));
-    sub_player.set_unk_1dc(f32::from_bits(platform::read_u32(listener + 4)));
-    sub_player.set_unk_1e0(f32::from_bits(platform::read_u32(listener + 8)));
+    sub_player.set_unk_1dc(f32::from_bits(RecSetPositionAndListenerListener::at(listener).unk_4()));
+    sub_player.set_unk_1e0(f32::from_bits(RecSetPositionAndListenerListener::at(listener).unk_8()));
 
     let mut reference = crate::platform::GuestLocal::new( [0u32; 3]);
     abi_call2!(
@@ -4021,7 +4033,7 @@ pub unsafe fn set_position_and_listener_8077d230(this: usize, position: usize, l
     }
 
     let count = abi_call1!(crate::platform::rel(0x8078_0A40), this);
-    let step = platform::read_u16(sub_player.unk_294() as usize + 0xC8) as i16;
+    let step = WmSubPlayerUnk294::at(sub_player.unk_294() as usize).unk_c8() as i16;
     sub_player.set_unk_2c0(((step as i32 * count as i32 + 1) as u32) as i32);
 }
 
@@ -4140,7 +4152,7 @@ pub unsafe fn advance_course_select_controller_8077dc80(this: usize) -> u32 {
     // observed: sound/effect submit. `0x80100CA0` takes
     // (f1 = owner+0x58, f2 = 0x80168080(owner+0x28), r3 = manager,
     //  r4 = id, r5 = owner); the second float is an `fmr f2,f1` in the image.
-    let owner = platform::read_u32(sub_player.unk_1cc() as usize + 4) as usize;
+    let owner = WmSubPlayerUnk1cc::at(sub_player.unk_1cc() as usize).unk_4() as usize;
     let mut submit = abi_call1!(D_PY_MDL_BASE_IS_FOOT_STEP_TIMING, owner) != 0;
     if !submit {
         submit = call_f32x2_u32x3(
@@ -4815,7 +4827,7 @@ pub unsafe fn run_course_scene_frame_8077b450(this: usize, state: i32, run_state
             // observed: 0x31/0x33/0x35 -> 0x8077B4B4
             0x31 | 0x33 | 0x35 => {
                 let sub =
-                    platform::read_u32(sub_player.unk_1cc() as usize + 4) as usize;
+                    WmSubPlayerUnk1cc::at(sub_player.unk_1cc() as usize).unk_4() as usize;
                 let value = abi_call1!(0x8010_0B40, sub_player.unk_1f4());
                 abi_call4!(
                     D_WM_SE_MANAGER_PLAY_PLY_VOICE,
@@ -4837,7 +4849,7 @@ pub unsafe fn run_course_scene_frame_8077b450(this: usize, state: i32, run_state
             // observed: 0x37 -> 0x8077B510
             0x37 => {
                 let sub =
-                    platform::read_u32(sub_player.unk_1cc() as usize + 4) as usize;
+                    WmSubPlayerUnk1cc::at(sub_player.unk_1cc() as usize).unk_4() as usize;
                 call_f32_u32x4(
                     D_WM_SE_MANAGER_PLAY_PLY_SOUND,
                     0.0,
@@ -4853,7 +4865,7 @@ pub unsafe fn run_course_scene_frame_8077b450(this: usize, state: i32, run_state
                 abi_call2!(0x800F_6410, this, forward.as_ptr() as usize);
                 call_f32_u32x3(crate::platform::rel(0x8077_E410), 0.0, this as u32, 11, 0xFFFF_FFFF);
                 let sub =
-                    platform::read_u32(sub_player.unk_1cc() as usize + 4) as usize;
+                    WmSubPlayerUnk1cc::at(sub_player.unk_1cc() as usize).unk_4() as usize;
                 let value = abi_call1!(0x8010_0B40, sub_player.unk_1f4());
                 abi_call4!(
                     D_WM_SE_MANAGER_PLAY_PLY_VOICE,
@@ -4894,7 +4906,7 @@ pub unsafe fn run_course_scene_frame_8077b450(this: usize, state: i32, run_state
                     call_f32_u32x3(crate::platform::rel(0x8077_E410), 0.0, this as u32, 11, 0xFFFF_FFFF);
                 }
                 let sub =
-                    platform::read_u32(sub_player.unk_1cc() as usize + 4) as usize;
+                    WmSubPlayerUnk1cc::at(sub_player.unk_1cc() as usize).unk_4() as usize;
                 let value = abi_call1!(0x8010_0B40, sub_player.unk_1f4());
                 abi_call4!(
                     D_WM_SE_MANAGER_PLAY_PLY_VOICE,
@@ -5002,7 +5014,7 @@ pub unsafe fn run_course_scene_frame_8077b450(this: usize, state: i32, run_state
                 if abi_call1!(0x800F_C9F0, this) != 0 {
                     sub_player.set_unk_2f8(1);
                     let sub =
-                        platform::read_u32(sub_player.unk_1cc() as usize + 4) as usize;
+                        WmSubPlayerUnk1cc::at(sub_player.unk_1cc() as usize).unk_4() as usize;
                     let slot = platform::read_u32(platform::read_u32(sub) as usize + 0x5C) as usize;
                     // observed: 1.0 / 5.0 / 0.0 in f1..f3, r4 = 0.
                     call_f32x3_u32x2(slot, 1.0, 5.0, 0.0, sub as u32, 0);
@@ -5210,7 +5222,7 @@ pub unsafe fn run_course_scene_frame_8077b450(this: usize, state: i32, run_state
             0x30 => {
                 if abi_call2!(F_MANAGER_SEARCH_BASE_BY_PROF_NAME, 0x284, 0) != 0 {
                     let sub =
-                        platform::read_u32(sub_player.unk_1cc() as usize + 4) as usize;
+                        WmSubPlayerUnk1cc::at(sub_player.unk_1cc() as usize).unk_4() as usize;
                     abi_call4!(
                         D_WM_SE_MANAGER_PLAY_PLY_VOICE,
                         platform::read_u32(0x8042_A27C),
@@ -5232,7 +5244,7 @@ pub unsafe fn run_course_scene_frame_8077b450(this: usize, state: i32, run_state
                         kind = 5;
                     }
                     let sub =
-                        platform::read_u32(sub_player.unk_1cc() as usize + 4) as usize;
+                        WmSubPlayerUnk1cc::at(sub_player.unk_1cc() as usize).unk_4() as usize;
                     let world = Rec8077b450Sub::at(sub).unk_151() as u32;
                     // observed: vtable at `+0`, slot `+0x28`, receiver in r3.
                     let slot = platform::read_u32(platform::read_u32(sub) as usize + 0x28) as usize;
@@ -5313,7 +5325,7 @@ pub unsafe fn run_course_scene_frame_8077b450(this: usize, state: i32, run_state
                 abi_call1!(crate::platform::rel(0x8077_CF60), this);
             } else {
                 let sub =
-                    platform::read_u32(sub_player.unk_1cc() as usize + 4) as usize;
+                    WmSubPlayerUnk1cc::at(sub_player.unk_1cc() as usize).unk_4() as usize;
                 abi_call4!(
                     D_WM_SE_MANAGER_PLAY_PLY_VOICE,
                     platform::read_u32(0x8042_A27C),
@@ -5354,7 +5366,7 @@ pub unsafe fn run_course_scene_frame_8077b450(this: usize, state: i32, run_state
                 sub_player.set_unk_2c0(count - 1);
             } else if count == 1 {
                 let sub =
-                    platform::read_u32(sub_player.unk_1cc() as usize + 4) as usize;
+                    WmSubPlayerUnk1cc::at(sub_player.unk_1cc() as usize).unk_4() as usize;
                 abi_call4!(
                     D_WM_SE_MANAGER_PLAY_PLY_VOICE,
                     platform::read_u32(0x8042_A27C),
@@ -5434,7 +5446,7 @@ pub unsafe fn run_course_scene_frame_8077b450(this: usize, state: i32, run_state
         }
         0x7B => {
             if abi_call1!(D_WM_DEMO_ACTOR_PROC_DEMO_JUMP_BASE, this) != 0 {
-                let scale = platform::read_f32(sub_player.unk_294() as usize + 0x18);
+                let scale = WmSubPlayerUnk294::at(sub_player.unk_294() as usize).unk_18();
                 body.scale().set_x(scale);
                 body.scale().set_y(scale);
                 body.scale().set_z(scale);
@@ -5475,7 +5487,7 @@ pub unsafe fn run_course_scene_frame_8077b450(this: usize, state: i32, run_state
             } else if abi_call1!(D_WM_DEMO_ACTOR_PROC_DEMO_JUMP_BASE, this) != 0 {
                 abi_call1!(crate::platform::rel(0x8077_E570), this);
                 let sub =
-                    platform::read_u32(sub_player.unk_1cc() as usize + 4) as usize;
+                    WmSubPlayerUnk1cc::at(sub_player.unk_1cc() as usize).unk_4() as usize;
                 abi_call4!(
                     crate::platform::rel(0x8079_EE70),
                     sub_player.unk_1f4(),

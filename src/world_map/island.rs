@@ -15,6 +15,9 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::RecDaWmIslandCtorMatClr;
+use crate::game::layouts::RecDaWmIslandCtorTexPat;
+use crate::game::layouts::RecDaWmIslandCtorTexSrt;
 use crate::game::layouts::{RecDaWmIslandCtorActor};
 use crate::game::layouts::DaWmIsland;
 
@@ -116,23 +119,23 @@ pub unsafe fn da_wm_island_ctor(actor: usize) -> usize {
     // then the derived vtable.
     let tex_srt = island.tex_srt_anim_addr() as usize;
     platform::write_u32(tex_srt, 0x8032_95D8);
-    platform::write_u32(tex_srt + 0x08, 0);
+    RecDaWmIslandCtorTexSrt::at(tex_srt).set_unk_8(0);
     abi_call1!(0x8016_A5E0, tex_srt + 0x0C); // mAllocator_c ctor
-    platform::write_u32(tex_srt + 0x28, 0);
+    RecDaWmIslandCtorTexSrt::at(tex_srt).set_unk_28(0);
     platform::write_u32(tex_srt, 0x8032_9578);
     let mat_clr = island.mat_clr_anim_addr() as usize;
     platform::write_u32(mat_clr, 0x8032_95D8);
-    platform::write_u32(mat_clr + 0x04, 0);
-    platform::write_u32(mat_clr + 0x08, 0);
+    RecDaWmIslandCtorMatClr::at(mat_clr).set_unk_4(0);
+    RecDaWmIslandCtorMatClr::at(mat_clr).set_unk_8(0);
     abi_call1!(0x8016_A5E0, mat_clr + 0x0C);
-    platform::write_u32(mat_clr + 0x28, 0);
+    RecDaWmIslandCtorMatClr::at(mat_clr).set_unk_28(0);
     platform::write_u32(mat_clr, 0x8032_9518);
     let tex_pat = island.tex_pat_anim_addr() as usize;
     platform::write_u32(tex_pat, 0x8032_95D8);
-    platform::write_u32(tex_pat + 0x04, 0);
-    platform::write_u32(tex_pat + 0x08, 0);
+    RecDaWmIslandCtorTexPat::at(tex_pat).set_unk_4(0);
+    RecDaWmIslandCtorTexPat::at(tex_pat).set_unk_8(0);
     abi_call1!(0x8016_A5E0, tex_pat + 0x0C);
-    platform::write_u32(tex_pat + 0x28, 0);
+    RecDaWmIslandCtorTexPat::at(tex_pat).set_unk_28(0);
     platform::write_u32(tex_pat, 0x8032_9548);
     island.set_anim_res(0);
     island.set_unk_274(0);

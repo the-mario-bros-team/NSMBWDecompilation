@@ -12,6 +12,14 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::RecCopyRowPaneTransformsBase;
+use crate::game::layouts::RecCopyRowPaneTransformsSource;
+use crate::game::layouts::RecDMultiCourseSelectFinalizeStateArrowOnStageExitAnimeEndWaitRecDMultiCourseSelectFin;
+use crate::game::layouts::RecDMultiCourseSelectInitializeStateDispWaitSource;
+use crate::game::layouts::RecDMultiCourseSelectSetContentCourseNoBase;
+use crate::game::layouts::RecDMultiCourseSelectSetPlayerPosSource;
+use crate::game::layouts::RecShiftRankingRecordsUpBase;
+use crate::game::layouts::RecShiftRankingRecordsUpDst;
 use crate::game::layouts::WmIntCell;
 use crate::game::layouts::RecDMultiCourseSelectFinalizeStateDispWaitScreen;
 use crate::game::layouts::Rec8062c650Screen;
@@ -205,7 +213,7 @@ pub unsafe fn copy_save_slot_availability_8062c5f0(screen: usize) {
     let save = platform::read_u32(0x8042_9F7C) as usize;
     select.set_unk_504(0);
     for i in 0..11 {
-        if platform::read_u8(save + i + 0xAE0) == 0 {
+        if WmByteCell::at(save + DInfo::OFFSET_UNK_AE0 + i).value() == 0 {
             WmByteCell::at(screen + DMultiCourseSelect::OFFSET_UNK_515 + i).set_value(0);
         } else {
             WmByteCell::at(screen + DMultiCourseSelect::OFFSET_UNK_515 + i).set_value(1);
@@ -296,19 +304,19 @@ pub unsafe fn shift_ranking_records_up_8062c690(screen: usize, index: i32) {
             let dst = base + 0x450 - j * 0x10;
             let src = base + 0x440 - j * 0x10;
             platform::write_u32(dst, platform::read_u32(src));
-            platform::write_u32(dst + 4, platform::read_u32(src + 4));
-            platform::write_u16(dst + 8, platform::read_u16(src + 8));
-            platform::write_u32(dst + 0xC, platform::read_u32(src + 0xC));
+            RecShiftRankingRecordsUpDst::at(dst).set_unk_4(platform::read_u32(src + 4));
+            RecShiftRankingRecordsUpDst::at(dst).set_unk_8(platform::read_u16(src + 8));
+            RecShiftRankingRecordsUpDst::at(dst).set_unk_c(platform::read_u32(src + 0xC));
         }
         base -= 0x40;
         blocks -= 1;
     }
     left &= 3;
     while left != 0 {
-        platform::write_u32(base + 0x450, platform::read_u32(base + 0x440));
-        platform::write_u32(base + 0x454, platform::read_u32(base + 0x444));
-        platform::write_u16(base + 0x458, platform::read_u16(base + 0x448));
-        platform::write_u32(base + 0x45C, platform::read_u32(base + 0x44C));
+        RecShiftRankingRecordsUpBase::at(base).set_unk_450(platform::read_u32(base + 0x440));
+        RecShiftRankingRecordsUpBase::at(base).set_unk_454(platform::read_u32(base + 0x444));
+        RecShiftRankingRecordsUpBase::at(base).set_unk_458(platform::read_u16(base + 0x448));
+        RecShiftRankingRecordsUpBase::at(base).set_unk_45c(platform::read_u32(base + 0x44C));
         base -= 0x10;
         left -= 1;
     }
@@ -384,9 +392,9 @@ pub unsafe fn d_multi_course_select_execute_state_open_anime_end_wait(screen: us
     let save = platform::read_u32(0x8042_9F7C) as usize;
     // observed: option word 0x80429F80 bit 0x40 selects the second save block.
     let progress = if (platform::read_u32(0x8042_9F80) & 0x40) == 0 {
-        platform::read_u32(save + slot * 8 + 0x774)
+        WmWordCell::at(save + DInfo::OFFSET_UNK_774 + slot * 8).value()
     } else {
-        platform::read_u32(save + slot * 8 + 0x404)
+        WmWordCell::at(save + DInfo::OFFSET_UNK_404 + slot * 8).value()
     };
     if progress == 1 || progress == 3 {
         vmethod1(screen + 0x32C, 0x18, crate::platform::rel(0x8082_6008)); // StateID_ClearWaKuAnimeEndWait
@@ -599,7 +607,7 @@ pub unsafe fn d_multi_course_select_execute_state_key_wait(screen: usize) {
 
     let cursor = select.unk_4f4();
     let player = platform::read_u32(0x8042_A464) as usize;
-    let per_player = platform::read_u32(pad + player * 4 + 4) as usize;
+    let per_player = WmWordCell::at(pad + Obj80429F50::OFFSET_UNK_4 + player * 4).value() as usize;
     if cursor >= 0
         && cursor < 5
         && (RecDMultiCourseSelectExecuteStateKeyWaitPerPlayer::at(per_player).unk_1c() & 2) != 0
@@ -682,7 +690,7 @@ pub unsafe fn d_multi_course_select_execute_state_succession_key_wait(screen: us
     let pad_obj = Obj80429F50::at(pad);
     let paused = abi_call1!(D_GAME_COM_CHK_CANCEL_BUTTON, 0);
     let player = platform::read_u32(0x8042_A464) as usize;
-    let per_player = platform::read_u32(pad + player * 4 + 4) as usize;
+    let per_player = WmWordCell::at(pad + Obj80429F50::OFFSET_UNK_4 + player * 4).value() as usize;
     if paused == 0 && (RecDMultiCourseSelectExecuteStateSuccessionKeyWaitPerPlayer::at(per_player).unk_1c() & 0x10) == 0 {
         let pad0 = pad_obj.unk_4() as usize;
     let pad0_obj = Obj80429F50Unk4::at(pad0);
@@ -896,7 +904,7 @@ pub unsafe fn d_multi_course_select_execute_state_world_select(screen: usize) {
     select.set_unk_508((pad0_obj.unk_1c() & 0xF) as i32);
     let paused = abi_call1!(D_GAME_COM_CHK_CANCEL_BUTTON, 0);
     let player = platform::read_u32(0x8042_A464) as usize;
-    let per_player = platform::read_u32(pad + player * 4 + 4) as usize;
+    let per_player = WmWordCell::at(pad + Obj80429F50::OFFSET_UNK_4 + player * 4).value() as usize;
     if paused == 0 && (RecDMultiCourseSelectExecuteStateWorldSelectPerPlayer::at(per_player).unk_1c() & 0x10) == 0 {
         let sample = select.unk_508();
         if sample == 8 && abi_call2!(crate::platform::rel(0x8062_BCF0), screen, 0xFFFF_FFFF) != 0 {
@@ -946,7 +954,7 @@ pub unsafe fn d_multi_course_select_execute_state_succession_world_select(screen
     let pad_obj = Obj80429F50::at(pad);
     let paused = abi_call1!(D_GAME_COM_CHK_CANCEL_BUTTON, 0);
     let player = platform::read_u32(0x8042_A464) as usize;
-    let per_player = platform::read_u32(pad + player * 4 + 4) as usize;
+    let per_player = WmWordCell::at(pad + Obj80429F50::OFFSET_UNK_4 + player * 4).value() as usize;
     if paused == 0 && (RecDMultiCourseSelectExecuteStateSuccessionWorldSelectPerPlayer::at(per_player).unk_1c() & 0x10) == 0 {
         let pad0 = pad_obj.unk_4() as usize;
     let pad0_obj = Obj80429F50Unk4::at(pad0);
@@ -1642,12 +1650,12 @@ pub unsafe fn d_multi_course_select_initialize_state_disp_wait(this: usize) {
         let source = bank + (100 + entry_index) * 8;
         *entry = (
             platform::read_u8(source),
-            platform::read_u8(source + 1),
-            platform::read_u32(source + 4),
+            RecDMultiCourseSelectInitializeStateDispWaitSource::at(source).unk_1(),
+            RecDMultiCourseSelectInitializeStateDispWaitSource::at(source).unk_4(),
         );
         platform::write_u8(source, 10);
-        platform::write_u8(source + 1, 0x2A);
-        platform::write_u32(source + 4, 0);
+        RecDMultiCourseSelectInitializeStateDispWaitSource::at(source).set_unk_1(0x2A);
+        RecDMultiCourseSelectInitializeStateDispWaitSource::at(source).set_unk_4(0);
     }
 
     // Step 8a: when the row seed is 10, re-resolve the column seed from the
@@ -2133,13 +2141,13 @@ pub unsafe fn d_multi_course_select_finalize_state_arrow_on_stage_exit_anime_end
     let arrows = select.layout().groups() as usize;
 
     let value = if abi_call2!(LYT_BASE_IS_ANIME, select.layout().addr(), 0xF) != 0 {
-        platform::read_f32(RecDMultiCourseSelectFinalizeStateArrowOnStageExitAnimeEndWaitArrows::at(arrows).unk_258() as usize + 8)
+        RecDMultiCourseSelectFinalizeStateArrowOnStageExitAnimeEndWaitRecDMultiCourseSelectFin::at(RecDMultiCourseSelectFinalizeStateArrowOnStageExitAnimeEndWaitArrows::at(arrows).unk_258() as usize).unk_8()
     } else if abi_call2!(LYT_BASE_IS_ANIME, select.layout().addr(), 0x10) != 0 {
-        platform::read_f32(RecDMultiCourseSelectFinalizeStateArrowOnStageExitAnimeEndWaitArrows::at(arrows).unk_280() as usize + 8)
+        RecDMultiCourseSelectFinalizeStateArrowOnStageExitAnimeEndWaitRecDMultiCourseSelectFin::at(RecDMultiCourseSelectFinalizeStateArrowOnStageExitAnimeEndWaitArrows::at(arrows).unk_280() as usize).unk_8()
     } else if abi_call2!(LYT_BASE_IS_ANIME, select.layout().addr(), 0x11) != 0 {
-        platform::read_f32(RecDMultiCourseSelectFinalizeStateArrowOnStageExitAnimeEndWaitArrows::at(arrows).unk_2a8() as usize + 8)
+        RecDMultiCourseSelectFinalizeStateArrowOnStageExitAnimeEndWaitRecDMultiCourseSelectFin::at(RecDMultiCourseSelectFinalizeStateArrowOnStageExitAnimeEndWaitArrows::at(arrows).unk_2a8() as usize).unk_8()
     } else {
-        platform::read_f32(RecDMultiCourseSelectFinalizeStateArrowOnStageExitAnimeEndWaitArrows::at(arrows).unk_2d0() as usize + 8)
+        RecDMultiCourseSelectFinalizeStateArrowOnStageExitAnimeEndWaitRecDMultiCourseSelectFin::at(RecDMultiCourseSelectFinalizeStateArrowOnStageExitAnimeEndWaitArrows::at(arrows).unk_2d0() as usize).unk_8()
     };
 
     let mirrored = select.unk_520() != 0;
@@ -2227,9 +2235,9 @@ pub unsafe fn d_multi_course_select_set_player_pos(this: usize) {
                 if source_index != 0x23 {
                     let source = ptr_at(this + source_index * 4 + 0x380);
                     let target = ptr_at(this + slot as usize * 4 + 0x380);
-                    RecDMultiCourseSelectSetPlayerPosTarget::at(target).set_unk_2c(f32::from_bits(platform::read_u32(source + 0x2C)));
-                    RecDMultiCourseSelectSetPlayerPosTarget::at(target).set_unk_30(f32::from_bits(platform::read_u32(source + 0x30)));
-                    RecDMultiCourseSelectSetPlayerPosTarget::at(target).set_unk_34(f32::from_bits(platform::read_u32(source + 0x34)));
+                    RecDMultiCourseSelectSetPlayerPosTarget::at(target).set_unk_2c(f32::from_bits(RecDMultiCourseSelectSetPlayerPosSource::at(source).unk_2c()));
+                    RecDMultiCourseSelectSetPlayerPosTarget::at(target).set_unk_30(f32::from_bits(RecDMultiCourseSelectSetPlayerPosSource::at(source).unk_30()));
+                    RecDMultiCourseSelectSetPlayerPosTarget::at(target).set_unk_34(f32::from_bits(RecDMultiCourseSelectSetPlayerPosSource::at(source).unk_34()));
                 }
                 entry += 1;
             }
@@ -2371,7 +2379,7 @@ pub unsafe fn d_multi_course_select_finalize_state_disp_wait(screen: usize) {
         // observed 0x8062d168: `lwzx r0,r31,r0` indexes the pane table with the
         // selector word, not with the loop counter.
         let pane = platform::read_i32(crate::platform::rel(TBL_807C7AE0) + selector * 4) as usize;
-        let mut value = crate::platform::GuestLocal::new( platform::read_u32(save + selector * 4 + 0x3EC));
+        let mut value = crate::platform::GuestLocal::new( WmWordCell::at(save + DInfo::OFFSET_UNK_3EC + selector * 4).value());
         let field = WmWordCell::at(screen + RecDMultiCourseSelectFinalizeStateDispWaitScreen::OFFSET_UNK_40C + pane * 4).value();
         // unknown: 0x800B3BE0 binds the progress word to the entry field.
         crate::platform::in_frame(0x800B_3BE0, || crate::game::stage::count_decimal_digits_and_dispatch((value.as_mut_ptr() as *mut u32) as usize, field, 0));
@@ -2413,15 +2421,15 @@ pub unsafe fn d_multi_course_select_finalize_state_disp_wait(screen: usize) {
 pub unsafe fn copy_row_pane_transforms_8062c270(this: usize) {
     let mut base = this;
     for _ in 0..20usize {
-        let pane = platform::read_u32(base + 0x2DC) as usize;
+        let pane = RecCopyRowPaneTransformsBase::at(base).unk_2dc() as usize;
         if Rec8062c270Pane::at(pane).unk_291() != 0 {
-            let source = platform::read_u32(base + 0x3B0) as usize;
+            let source = RecCopyRowPaneTransformsBase::at(base).unk_3b0() as usize;
             let target = Rec8062c270Pane::at(pane).unk_244() as usize;
-            Rec8062c270Target::at(target).set_unk_2c(platform::read_f32(source + 0x90));
-            Rec8062c270Target::at(target).set_unk_30(platform::read_f32(source + 0xA0));
+            Rec8062c270Target::at(target).set_unk_2c(RecCopyRowPaneTransformsSource::at(source).unk_90());
+            Rec8062c270Target::at(target).set_unk_30(RecCopyRowPaneTransformsSource::at(source).unk_a0());
             Rec8062c270Target::at(target).set_unk_34(platform::read_f32(crate::platform::rel(0x807C_7AD8)));
-            Rec8062c270Target::at(target).set_unk_44(platform::read_f32(source + 0x84));
-            Rec8062c270Target::at(target).set_unk_48(platform::read_f32(source + 0x98));
+            Rec8062c270Target::at(target).set_unk_44(RecCopyRowPaneTransformsSource::at(source).unk_84());
+            Rec8062c270Target::at(target).set_unk_48(RecCopyRowPaneTransformsSource::at(source).unk_98());
         }
         base += 4;
     }
@@ -2467,7 +2475,7 @@ pub unsafe fn d_multi_course_select_set_content_course_no(this: usize, start: i3
     let mut position = start;
     let mut slot = 0u32;
     while position < end {
-        let entry = platform::read_u32(base + 0x2DC) as usize;
+        let entry = RecDMultiCourseSelectSetContentCourseNoBase::at(base).unk_2dc() as usize;
         RecDMultiCourseSelectSetContentCourseNoEntry::at(entry).set_unk_2a0(select.unk_500() as u32);
 
         let mut page = crate::platform::GuestLocal::<u8>::new( 0u8);
@@ -2547,11 +2555,11 @@ pub unsafe fn d_multi_course_select_initialize_state_next_scene_wait(this: usize
         let index = select.unk_4f4() + select.unk_500() * 10;
         let offset = (index as u32).wrapping_mul(8) as usize;
         if platform::read_u32(0x8042_9F80) & 0x40 == 0 {
-            platform::write_u8(save + offset + 0x770, *page);
-            platform::write_u8(save + offset + 0x771, *column);
+            WmByteCell::at(save + DInfo::OFFSET_UNK_770 + offset).set_value(*page);
+            WmByteCell::at(save + DInfo::OFFSET_UNK_771 + offset).set_value(*column);
         } else {
-            platform::write_u8(save + offset + 0x400, *page);
-            platform::write_u8(save + offset + 0x401, *column);
+            WmByteCell::at(save + DInfo::OFFSET_UNK_400 + offset).set_value(*page);
+            WmByteCell::at(save + DInfo::OFFSET_UNK_401 + offset).set_value(*column);
         }
     }
 

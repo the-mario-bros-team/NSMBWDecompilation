@@ -12,6 +12,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DInfo;
+use crate::game::layouts::WmByteCell;
 use crate::game::layouts::{DBaseActor, DWmActor, DaWmKinoBalloon, FBase, Rec8076ae20Row, Rec8076ae80Candidate, RecDaWmKinoBalloonUndef808D8720Candidate};
 use super::engine::*;
 
@@ -402,7 +404,7 @@ pub unsafe fn spawn_at_player_position_8076a8b0(actor: usize) {
 
     let player_index = platform::read_u8(0x8042_A24D) as usize;
     let player_table = platform::read_u32(0x8042_9F7C) as usize;
-    let character = platform::read_u8(player_table + player_index + 0x395);
+    let character = WmByteCell::at(player_table + DInfo::OFFSET_UNK_395 + player_index).value();
 
     if character == 0x2A {
         set_unk_1f0_8076a890(actor);

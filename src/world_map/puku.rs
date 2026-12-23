@@ -11,6 +11,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::WmPukuUnk688;
 use crate::game::layouts::{DBaseActor, DWmDemoActor, DaWmPuku, FBase, RetDWmEnPathGetNextPointInfo};
 use super::engine::*;
 
@@ -395,7 +396,7 @@ pub unsafe fn spawn_effect_at_actor_807a0bd0(actor: usize, variant: i32) {
     read_offset(
         offset.as_mut_ptr() as u32,
         actor as u32,
-        platform::read_u32(puku.unk_688() as usize + 4),
+        WmPukuUnk688::at(puku.unk_688() as usize).unk_4(),
     );
 
     origin[0] = (origin[0] - offset[0]) + platform::read_f32(crate::platform::rel(0x8081_BEA4));
@@ -615,7 +616,7 @@ pub unsafe fn recompute_rail_position_807a0090(this: usize) {
         let mut offset = crate::platform::GuestLocal::new( [0.0f32; 3]);
         let vtable = platform::read_u32(this + DaWmPuku::OFFSET_VPTR) as usize;
         let function = platform::read_u32(vtable + 0xAC) as usize;
-        let node_word = platform::read_u32(puku.unk_688() as usize + 4);
+        let node_word = WmPukuUnk688::at(puku.unk_688() as usize).unk_4();
         platform::call3(function, offset.as_mut_ptr() as u32, this as u32, node_word);
         body.pos().set_x(body.pos().x() - offset[0]);
         body.pos().set_y(body.pos().y() - offset[1]);

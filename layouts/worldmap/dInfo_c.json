@@ -2,6 +2,13 @@
   "name": "dInfo_c",
   "fields": [
     {
+      "offset": 0,
+      "size": 1,
+      "type": "WmByteCell[]",
+      "name": "unk_0",
+      "note": "array; elements are read through WmByteCell"
+    },
+    {
       "offset": 109,
       "size": 1,
       "type": "u8",
@@ -12,6 +19,34 @@
       "size": 1,
       "type": "u8",
       "name": "unk_3d9"
+    },
+    {
+      "offset": 1024,
+      "size": 1,
+      "type": "WmByteCell[]",
+      "name": "unk_400",
+      "note": "array; elements are read through WmByteCell"
+    },
+    {
+      "offset": 1025,
+      "size": 1,
+      "type": "WmByteCell[]",
+      "name": "unk_401",
+      "note": "array; elements are read through WmByteCell"
+    },
+    {
+      "offset": 1904,
+      "size": 1,
+      "type": "WmByteCell[]",
+      "name": "unk_770",
+      "note": "array; elements are read through WmByteCell"
+    },
+    {
+      "offset": 1905,
+      "size": 1,
+      "type": "WmByteCell[]",
+      "name": "unk_771",
+      "note": "array; elements are read through WmByteCell"
     }
   ]
 }

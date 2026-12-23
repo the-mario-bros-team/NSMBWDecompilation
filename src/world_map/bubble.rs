@@ -12,6 +12,9 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::RecDaWmBubbleCalcModelData;
+use crate::game::layouts::RecTestActorInBoxBoxPtr;
+use crate::game::layouts::WmBubbleUnk3b4;
 use crate::game::layouts::Rec8075e530Base;
 use crate::game::layouts::WmFloatCell;
 use crate::game::layouts::{DBaseActor, DWmActor, DWmDemoActor, DaWmBubble, DaWmPlayer, FBase, Rec8075ccb0Slot, Rec8075cef0Record, Rec8075e430Record, Rec8075e430Slot, Ret802B9210};
@@ -945,14 +948,14 @@ pub unsafe fn detect_player_in_bubble_box_8075e010(actor: usize) {
 pub unsafe fn test_actor_in_box_8075e170(actor: usize, box_ptr: usize) -> u32 {
     let body = DBaseActor::at(actor);
     let scale = platform::read_f32(crate::platform::rel(0x807C_ECA4));
-    let centre_x = (platform::read_f32(box_ptr) + platform::read_f32(box_ptr + 0x0C)) * scale;
-    let centre_z = (platform::read_f32(box_ptr + 8) + platform::read_f32(box_ptr + 0x14)) * scale;
+    let centre_x = (platform::read_f32(box_ptr) + RecTestActorInBoxBoxPtr::at(box_ptr).unk_c()) * scale;
+    let centre_z = (RecTestActorInBoxBoxPtr::at(box_ptr).unk_8() + RecTestActorInBoxBoxPtr::at(box_ptr).unk_14()) * scale;
     let mut result = 0;
     if (body.pos().x() - centre_x).abs()
         < platform::read_f32(crate::platform::rel(0x8081_47A0)) * scale + (centre_x - platform::read_f32(box_ptr)).abs()
         && (body.pos().z() - centre_z).abs()
             < platform::read_f32(crate::platform::rel(0x8081_47A4)) * scale
-                + (centre_z - platform::read_f32(box_ptr + 8)).abs()
+                + (centre_z - RecTestActorInBoxBoxPtr::at(box_ptr).unk_8()).abs()
     {
         result = 1;
     }
@@ -1089,7 +1092,7 @@ pub unsafe fn da_wm_bubble_calc_model(this: usize) {
     let bubble = DaWmBubble::at(this);
     let body = DBaseActor::at(this);
     let one = platform::read_f32(crate::platform::rel(0x807C_EC88)); // 1.0
-    let f6 = one * platform::read_f32(bubble.unk_3b4() as usize + 0x0C);
+    let f6 = one * WmBubbleUnk3b4::at(bubble.unk_3b4() as usize).unk_c();
     let offset = crate::platform::GuestLocal::new( [
         body.scale().x() + f6,
         body.scale().y() + f6,
@@ -1195,8 +1198,8 @@ pub unsafe fn da_wm_bubble_calc_model(this: usize) {
         call_f32x3_u32(
             PSMTX_TRANS,
             platform::read_f32(data),
-            platform::read_f32(data + 4),
-            platform::read_f32(data + 8),
+            RecDaWmBubbleCalcModelData::at(data).unk_4(),
+            RecDaWmBubbleCalcModelData::at(data).unk_8(),
             matrix as u32,
         );
         abi_call4!(

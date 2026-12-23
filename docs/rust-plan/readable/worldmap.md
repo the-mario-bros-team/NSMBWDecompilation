@@ -18,21 +18,24 @@ are still `unk_<offset>`.
 
 ## Next
 
-1. About 125 computed addresses through other pointers are still raw: mostly
-   `member() + constant` (the pointer comes straight from an accessor), per
-   player slots in the pad and save blocks, and a few one-offs.
-2. Three accesses in two helpers of unknown class (`+0x8`, `+0x38D`).
-3. `docs/rust-plan/renames/zz-inferred-worldmap.tsv` holds 765 names inferred
-   from the bodies (proposed by a helper model, spot-checked only). They are
-   guesses about behaviour, not symbols.
+SYSTEM DONE. Object fields are read through named views; the unnamed
+functions left are one- or two-line bodies (109), which belong to ra-stage.
 
-Raw on purpose: global words, data tables (indexed ones are named `TBL_<addr>`
-or by the constant that already existed), vtable loads, stack and caller
-buffers, vectors passed by pointer, and helpers whose offset comes from the
-caller.
+What stays raw, and why (counts of `read_*`/`write_*` calls):
 
-Views named `Obj<address>`, `<Owner>Unk<offset>`, `ActorProf<n>`, `Ret<callee>`,
-`Rec<function><variable>` and `Wm*Cell` claim no class.
+- About 3,700 through global words and data tables: they are not object fields.
+- About 400 through a bare pointer with no offset: out parameters, cursors,
+  single cells, and word 0 (the vtable) of an object.
+- About 230 vtable loads for virtual calls.
+- About 180 pointer-plus-offset: out vectors (`out + 4`, `out + 8`), stack
+  records, arrays in caller buffers, vtable slots and helpers whose offset
+  comes from the caller.
+- 30 through stack buffers.
+
+Names in `docs/rust-plan/renames/zz-inferred-worldmap.tsv` are inferred from the
+bodies by a helper model and only spot-checked. Views named `Obj<address>`,
+`<Owner>Unk<offset>`, `ActorProf<n>`, `Ret<callee>`, `Rec<function><variable>`
+and `Wm*Cell` claim no class.
 
 ## Raw accesses still in `src/world_map/`
 

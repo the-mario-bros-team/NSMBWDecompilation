@@ -68,6 +68,12 @@
       "name": "unk_c0"
     },
     {
+      "offset": 200,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_c8"
+    },
+    {
       "offset": 344,
       "size": 2,
       "type": "u16",

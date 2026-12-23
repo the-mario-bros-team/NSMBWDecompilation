@@ -1,0 +1,11 @@
+{
+  "name": "RecDispatchStateHandlerCrateRel0x80834470",
+  "fields": [
+    {
+      "offset": 1290,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_50a"
+    }
+  ]
+}

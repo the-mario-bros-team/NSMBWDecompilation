@@ -53,14 +53,14 @@ use crate::game::layouts::{DWmRotater};
 pub unsafe fn d_wm_rotater_calc_rotate_core(param_1: usize) {
     let rotater = DWmRotater::at(param_1);
     // observed: signed 16-bit phase + signed 16-bit delta.
-    let mut phase = read_i16(param_1 + 0x1C) as i32 + read_i16(param_1 + 0x04) as i32;
+    let mut phase = DWmRotater::at(param_1).unk_1c() as i32 + DWmRotater::at(param_1).unk_4() as i32;
     // observed: previous position is the old current position.
     rotater.set_unk_10(rotater.unk_c().to_bits());
     if phase > 0xFFFF {
         phase = 0;
     }
     let mut accumulator = rotater.unk_38() + rotater.unk_34();
-    write_i16(param_1 + 0x04, phase as i16);
+    DWmRotater::at(param_1).set_unk_4(phase as i16);
     rotater.set_unk_38(accumulator);
     rotater.set_unk_14(0);
     // observed: wrap at 360.0 and remember that a wrap occurred.

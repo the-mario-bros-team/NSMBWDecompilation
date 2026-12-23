@@ -11,6 +11,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::Obj80429F50;
+use crate::game::layouts::RecBuildWorldSelectStateObjectsDestination;
 use crate::game::layouts::RecDWorldSelectInitializeStateIsLandSizeDownScreen;
 use crate::game::layouts::WmWordCell;
 use crate::game::layouts::WmByteCell;
@@ -871,7 +873,7 @@ pub unsafe fn d_world_select_execute_state_select(this: usize) {
         return;
     }
     let pad_index = platform::read_u32(0x8042_A464) as usize;
-    let record = platform::read_u32(pads + pad_index * 4 + 4) as usize;
+    let record = WmWordCell::at(pads + Obj80429F50::OFFSET_UNK_4 + pad_index * 4).value() as usize;
     let pad_word = RecDWorldSelectExecuteStateSelectRecord::at(record).unk_1c();
     if pad_word & 0x2000 != 0 {
         abi_call3!(SND_AUDIO_MGR_START_SYSTEM_SE, platform::read_u32(0x8042_A488), 122, 1);
@@ -900,7 +902,7 @@ pub unsafe fn d_world_select_execute_state_select(this: usize) {
 
     // Hold toggle (pad bit 3, mode 0) recomputes the pad word from memory.
     let pad_index = platform::read_u32(0x8042_A464) as usize;
-    let record = platform::read_u32(pads + pad_index * 4 + 4) as usize;
+    let record = WmWordCell::at(pads + Obj80429F50::OFFSET_UNK_4 + pad_index * 4).value() as usize;
     let pad_word = RecDWorldSelectExecuteStateSelectRecord::at(record).unk_1c();
     if pad_word & 8 != 0 {
         if abi_call3!(crate::platform::rel(0x807B_B8D0), this, pending, 0) != 0 {
@@ -914,7 +916,7 @@ pub unsafe fn d_world_select_execute_state_select(this: usize) {
 
     // Hold toggle, mode 1 (pad bit 2).
     let pad_index = platform::read_u32(0x8042_A464) as usize;
-    let record = platform::read_u32(pads + pad_index * 4 + 4) as usize;
+    let record = WmWordCell::at(pads + Obj80429F50::OFFSET_UNK_4 + pad_index * 4).value() as usize;
     if RecDWorldSelectExecuteStateSelectRecord::at(record).unk_1c() & 4 != 0
         && abi_call3!(crate::platform::rel(0x807B_B8D0), this, pending, 1) != 0
     {
@@ -1187,7 +1189,7 @@ pub unsafe fn place_world_panes_from_pose_807bba40(this: usize) {
     let select = DWorldSelect::at(this);
     let pose = select.unk_274() as usize;
     let pose_obj = WorldSelectUnk274::at(pose);
-    let flag = platform::read_u8(select.unk_268() as usize + 0x275);
+    let flag = WorldSelectUnk268::at(select.unk_268() as usize).unk_275();
     let scale = if flag == 0 {
         platform::read_f32(crate::platform::rel(0x807D_0A08))
     } else {
@@ -1323,7 +1325,7 @@ pub unsafe fn d_world_select_execute_state_island_move(this: usize) {
         select.set_unk_290(0);
         let pads = platform::read_u32(0x8042_9F50) as usize;
         let slot = platform::read_u32(0x8042_A464) as usize;
-        let record = platform::read_u32(pads + slot * 4 + 4) as usize;
+        let record = WmWordCell::at(pads + Obj80429F50::OFFSET_UNK_4 + slot * 4).value() as usize;
         let pad_word = RecDWorldSelectExecuteStateIslandMoveRecord::at(record).unk_14();
         let confirmed = if select.unk_2b4() == 0 {
             pad_word & 8 != 0
@@ -1564,7 +1566,7 @@ pub unsafe fn d_world_select_initialize_state_decision_anime_end_wait(this: usiz
 
     let speed = if selected == 8 {
         platform::read_f32(crate::platform::rel(0x807D_0A24)) // -150.0
-    } else if platform::read_u8(select.unk_268() as usize + 0x275) != 0 {
+    } else if WorldSelectUnk268::at(select.unk_268() as usize).unk_275() != 0 {
         platform::read_f32(crate::platform::rel(0x807D_0A1C)) // 25.0
     } else {
         platform::read_f32(crate::platform::rel(0x807D_0A20)) // 9.0
@@ -1692,8 +1694,8 @@ pub unsafe fn build_world_select_state_objects_807bd110() {
             let source = crate::platform::rel(0x8082_0EB8) + index * 0x24 + (2 - triple) * 0x0C;
             let destination = object + 0x0C + triple * 0x0C;
             platform::write_u32(destination, platform::read_u32(source));
-            platform::write_u32(destination + 4, platform::read_u32(source + 4));
-            platform::write_u32(destination + 8, platform::read_u32(source + 8));
+            RecBuildWorldSelectStateObjectsDestination::at(destination).set_unk_4(platform::read_u32(source + 4));
+            RecBuildWorldSelectStateObjectsDestination::at(destination).set_unk_8(platform::read_u32(source + 8));
         }
         abi_call3!(crate::platform::rel(0x8060_0160), object, crate::platform::rel(0x807B_DC70u32), object - 0x10);
     }

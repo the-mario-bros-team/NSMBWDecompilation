@@ -989,6 +989,58 @@
 //! callee identity is inferred are `medium` (fourteen of the thirty).
 pub(crate) use crate::engine::globals::SDA_BASE;
 use crate::game::layouts::WmIntCell;
+use crate::game::layouts::RecA288Vcall600Object;
+use crate::game::layouts::RecA288Vcall602Object;
+use crate::game::layouts::RecB244ElementSlotF32Element;
+use crate::game::layouts::RecB246Vcall60F32Object;
+use crate::game::layouts::RecB246Vcall60U32x3F32x2Object;
+use crate::game::layouts::RecC237SceneTableBase;
+use crate::game::layouts::RecC237SceneTableConfig;
+use crate::game::layouts::RecC237Vcall60F32Object;
+use crate::game::layouts::RecCopyRouteTransformRecordBase;
+use crate::game::layouts::RecD240PoseSettleGlobal;
+use crate::game::layouts::RecD241ElementMetricElement;
+use crate::game::layouts::RecDAcPySetWalkActionAnmCrateGamePlayerDaPl;
+use crate::game::layouts::RecDaEnHatenaBalloonHitCallbackShellSource;
+use crate::game::layouts::RecDaEnHatenaBalloonHitCallbackYoshiHipAttkSource;
+use crate::game::layouts::RecDaEnHatenaBalloonNormalVsPlHitCheckSource;
+use crate::game::layouts::RecDaPlBaseExecuteStateDemoNoneTable;
+use crate::game::layouts::RecDaPlBaseExecuteStateDemoRailDokanEntry;
+use crate::game::layouts::RecDaPlBaseExecuteStateDemoRailDokanEntry2;
+use crate::game::layouts::RecDaPlBaseExecuteStateDemoRailDokanTable;
+use crate::game::layouts::RecDaPlBaseInitializeStateDemoRailDokanEntry;
+use crate::game::layouts::RecDaPlBaseInitializeStateDemoRailDokanTable;
+use crate::game::layouts::RecDecrementPlayerCounterObject;
+use crate::game::layouts::RecDestroyIceActorMembersBase;
+use crate::game::layouts::RecE236Vcall60F32U32U32Object;
+use crate::game::layouts::RecForwardContactToHitCheckSource;
+use crate::game::layouts::RecHash9F038C8ABounds;
+use crate::game::layouts::RecInitEffectPoolEntryEntry;
+use crate::game::layouts::RecPlayIceWaitAnimationInterface;
+use crate::game::layouts::RecReadF64Addr;
+use crate::game::layouts::RecRecordContactSnapshotIfGatedSource;
+use crate::game::layouts::RecSubmitActiveEffectSlotsRecord;
+use crate::game::layouts::RecVcall600Object;
+use crate::game::layouts::RecVcall601Object;
+use crate::game::layouts::RecVcall602Object;
+use crate::game::layouts::RecVcall60F64F64U32U32U32Object;
+use crate::game::layouts::RecVcall60F64Object;
+use crate::game::layouts::RecVcall60F64U32Object;
+use crate::game::layouts::RecW100WriteCellEntry;
+use crate::game::layouts::RecW101InitRecordBase;
+use crate::game::layouts::RecW102Vcall60StageObject;
+use crate::game::layouts::RecW110FillStateRecordState;
+use crate::game::layouts::RecW110FillStateRecordTemplate;
+use crate::game::layouts::RecW111WriteF64Addr;
+use crate::game::layouts::RecW113Vcall60F64F64Object;
+use crate::game::layouts::RecW116Vcall60F32F32Object;
+use crate::game::layouts::RecW286Vcall80Object;
+use crate::game::layouts::RecW286Vcall82Object;
+use crate::game::layouts::RecW98ApplyRideVectorEntry;
+use crate::game::layouts::RecWmActorVcall0Object;
+use crate::game::layouts::RecWmActorVcall1Object;
+use crate::game::layouts::RecWmActorVcall2Object;
+use crate::game::layouts::RecWmPlayerStateMoveTailPlayer;
 use crate::game::layouts::WmFloatCell;
 use crate::game::layouts::WmByteCell;
 use crate::game::layouts::RecWriteMotionGroupBase;
@@ -1364,7 +1416,7 @@ pub unsafe fn copy_route_transform_record_80103db0(this: usize, index: i32) {
     let selected = if index >= 0 {
         index
     } else {
-        platform::read_u32(base + 8) as i32 - 1
+        RecCopyRouteTransformRecordBase::at(base).unk_8() as i32 - 1
     };
     wm_transform_record_copy(triple.as_mut_ptr() as usize, base, selected);
     d_wm_route_manager_update_end_pos(this, triple.as_mut_ptr() as usize);
@@ -1725,7 +1777,7 @@ pub unsafe fn wm_effect_slot_alloc(
     RecWmEffectSlotAllocRecord::at(record).set_unk_10(p6);
     RecWmEffectSlotAllocRecord::at(record).set_unk_14(p7);
     RecWmEffectSlotAllocRecord::at(record).set_unk_18(p5);
-    platform::write_u8(record + SLOT_ACTIVE_OFFSET, 1);
+    WmByteCell::at(record + RecWmEffectSlotAllocRecord::OFFSET_UNK_0 + SLOT_ACTIVE_OFFSET).set_value(1);
     slot as u32
 }
 
@@ -2111,16 +2163,16 @@ pub(crate) unsafe fn short_arg(addr: usize) -> u32 {
 /// high - store addresses and values are explicit.
 pub(crate) unsafe fn init_effect_pool_entry(entry: usize) {
     platform::write_u32(entry, EFFECT_POOL_FREE_TAG);
-    platform::write_u32(entry + 0x04, 0);
-    platform::write_u32(entry + 0x08, 0);
-    platform::write_u32(entry + 0x0C, 0);
-    platform::write_u32(entry + 0x1C, 0);
-    platform::write_u32(entry + 0x20, 1);
-    platform::write_u32(entry + 0x10, platform::read_u32(INIT_WORD_80377DC8));
-    platform::write_u32(entry + 0x14, platform::read_u32(INIT_WORD_80377DCC));
-    platform::write_u32(entry + 0x18, platform::read_u32(INIT_WORD_80377DD0));
-    platform::write_u8(entry + 0x2C, 0);
-    platform::write_u32(entry + 0x30, 1);
+    RecInitEffectPoolEntryEntry::at(entry).set_unk_4(0);
+    RecInitEffectPoolEntryEntry::at(entry).set_unk_8(0);
+    RecInitEffectPoolEntryEntry::at(entry).set_unk_c(0);
+    RecInitEffectPoolEntryEntry::at(entry).set_unk_1c(0);
+    RecInitEffectPoolEntryEntry::at(entry).set_unk_20(1);
+    RecInitEffectPoolEntryEntry::at(entry).set_unk_10(platform::read_u32(INIT_WORD_80377DC8));
+    RecInitEffectPoolEntryEntry::at(entry).set_unk_14(platform::read_u32(INIT_WORD_80377DCC));
+    RecInitEffectPoolEntryEntry::at(entry).set_unk_18(platform::read_u32(INIT_WORD_80377DD0));
+    RecInitEffectPoolEntryEntry::at(entry).set_unk_2c(0);
+    RecInitEffectPoolEntryEntry::at(entry).set_unk_30(1);
 }
 
 /// Reserves a small-pool entry and stores a three-word transform plus links.
@@ -2751,11 +2803,11 @@ pub unsafe fn wm_player_dispose_b(object: usize, free_flag: i32) -> usize {
 /// # Confidence
 /// high - two loads, one call and one conditional byte store.
 pub(crate) unsafe fn wm_player_state_move_tail(player: usize) {
-    let facing = platform::read_u8(player + 0x348);
-    if read_f32(player + 0x10C) != read_f32(R2_5668_ZERO)
+    let facing = RecWmPlayerStateMoveTailPlayer::at(player).unk_348();
+    if RecWmPlayerStateMoveTailPlayer::at(player).unk_10c() != read_f32(R2_5668_ZERO)
         && platform::call2(FUN_800557E0, player as u32, facing as u32) != 0
     {
-        platform::write_u8(player + 0x348, facing ^ 1);
+        RecWmPlayerStateMoveTailPlayer::at(player).set_unk_348(facing ^ 1);
     }
 }
 
@@ -2911,7 +2963,7 @@ pub(crate) unsafe fn call_u32_f32(addr: usize, a: u32) -> f32 {
 /// high - the `+0x60` load is visible in every call site.
 #[inline]
 pub(crate) unsafe fn vcall60_0(object: usize, slot: usize) -> u32 {
-    let vtable = platform::read_u32(object + 0x60) as usize;
+    let vtable = RecVcall600Object::at(object).unk_60() as usize;
     let entry = platform::read_u32(vtable + slot) as usize;
     platform::call1(entry, object as u32)
 }
@@ -2928,7 +2980,7 @@ pub(crate) unsafe fn vcall60_0(object: usize, slot: usize) -> u32 {
 /// high - mechanical wrapper.
 #[inline]
 pub(crate) unsafe fn vcall60_1(object: usize, slot: usize, a: u32) -> u32 {
-    let vtable = platform::read_u32(object + 0x60) as usize;
+    let vtable = RecVcall601Object::at(object).unk_60() as usize;
     let entry = platform::read_u32(vtable + slot) as usize;
     platform::call2(entry, object as u32, a)
 }
@@ -2946,7 +2998,7 @@ pub(crate) unsafe fn vcall60_1(object: usize, slot: usize, a: u32) -> u32 {
 /// high - mechanical wrapper.
 #[inline]
 pub(crate) unsafe fn vcall60_2(object: usize, slot: usize, a: u32, b: u32) -> u32 {
-    let vtable = platform::read_u32(object + 0x60) as usize;
+    let vtable = RecVcall602Object::at(object).unk_60() as usize;
     let entry = platform::read_u32(vtable + slot) as usize;
     platform::call3(entry, object as u32, a, b)
 }
@@ -2963,7 +3015,7 @@ pub(crate) unsafe fn vcall60_2(object: usize, slot: usize, a: u32, b: u32) -> u3
 /// high - mechanical wrapper.
 #[inline]
 pub(crate) unsafe fn vcall60_f64(object: usize, slot: usize, a: f64) -> u32 {
-    let vtable = platform::read_u32(object + 0x60) as usize;
+    let vtable = RecVcall60F64Object::at(object).unk_60() as usize;
     let entry = platform::read_u32(vtable + slot) as usize;
     let f = crate::platform::guest_fn!(entry, fn(usize, f64) -> u32);
     f(object, a)
@@ -4461,7 +4513,7 @@ pub(crate) const FUN_800929F0: usize = 0x8009_29F0;
 /// # Safety
 /// `object` must be live; the counter table is 16 bytes of BSS.
 pub(crate) unsafe fn decrement_player_counter(object: usize) {
-    let slot = (platform::read_u8(object + 0x38D) as i8 as i32) * 4;
+    let slot = (RecDecrementPlayerCounterObject::at(object).unk_38d() as i8 as i32) * 4;
     let counter = (G_80375AB8 as isize + slot as isize) as usize;
     let value = platform::read_u32(counter) as i32;
     if value > 0 {
@@ -4688,7 +4740,7 @@ pub(crate) const STRING_TABLE_80322130: usize = 0x8032_2130;
 /// `addr .. addr + 8` must be readable.
 #[inline]
 pub(crate) unsafe fn read_f64(addr: usize) -> f64 {
-    f64::from_bits(((platform::read_u32(addr) as u64) << 32) | platform::read_u32(addr + 4) as u64)
+    f64::from_bits(((platform::read_u32(addr) as u64) << 32) | RecReadF64Addr::at(addr).unk_4() as u64)
 }
 
 /// Reproduces the PowerPC compiler idiom `(double)CONCAT44(0x43300000, x ^
@@ -6157,10 +6209,10 @@ pub unsafe fn hash_9_f038_c8_a_aeac8976(
                 1,
             )
         } as usize;
-        let mut limit = platform::read_u32(bounds + 0xC) as i32;
+        let mut limit = RecHash9F038C8ABounds::at(bounds).unk_c() as i32;
         if limit < RecHash9F038C8AAeac8976Entry::at(entry).unk_2c() as i32 {
             limit = RecHash9F038C8AAeac8976Entry::at(entry).unk_2c() as i32;
-            platform::write_u32(bounds + 0xC, limit as u32);
+            RecHash9F038C8ABounds::at(bounds).set_unk_c(limit as u32);
         }
         let player_vtable = RecHash9F038C8AAeac8976Player::at(player).unk_60() as usize;
         let player_slot = crate::platform::guest_fn!(platform::read_u32(player_vtable + 0xE8) as usize, fn(usize, u32) -> u32);
@@ -6184,15 +6236,15 @@ pub unsafe fn hash_9_f038_c8_a_aeac8976(
             if candidate < y {
                 y = candidate;
             }
-            if y < platform::read_u32(bounds + 8) as i32 {
-                y = platform::read_u32(bounds + 8) as i32;
+            if y < RecHash9F038C8ABounds::at(bounds).unk_8() as i32 {
+                y = RecHash9F038C8ABounds::at(bounds).unk_8() as i32;
             }
         }
         platform::write_u32(layout, RecHash9F038C8AAeac8976Entry::at(entry).unk_10());
         RecHash9F038C8AAeac8976Layout::at(layout).set_unk_4(RecHash9F038C8AAeac8976Entry::at(entry).unk_14());
         RecHash9F038C8AAeac8976Layout::at(layout).set_unk_8(RecHash9F038C8AAeac8976Entry::at(entry).unk_18());
         RecHash9F038C8AAeac8976Layout::at(layout).set_unk_c(x as u32);
-        platform::write_u32(bounds + 8, y as u32);
+        RecHash9F038C8ABounds::at(bounds).set_unk_8(y as u32);
         if platform::call1(FUN_80056BD0, player as u32) == 0 {
             platform::write_u32(layout, 0x9C_0001);
         }
@@ -6988,7 +7040,7 @@ pub(crate) unsafe fn vcall60_f64_f64_u32_u32_u32(
     d: u32,
     e: u32,
 ) -> u32 {
-    let vtable = platform::read_u32(object + 0x60) as usize;
+    let vtable = RecVcall60F64F64U32U32U32Object::at(object).unk_60() as usize;
     let entry = platform::read_u32(vtable + slot) as usize;
     let f = crate::platform::guest_fn!(entry, fn(f64, f64, usize, u32, u32, u32) -> u32);
     f(a, b, object, c, d, e)
@@ -7424,7 +7476,7 @@ pub(crate) const W95_FUN_8016CFD0: usize = 0x8016_CFD0;
 /// `object + 0x60` must hold a live vtable and the slot must accept `(object)`.
 #[inline]
 pub(crate) unsafe fn wm_actor_vcall0(object: usize, slot: usize) -> u32 {
-    let vtable = platform::read_u32(object + 0x60) as usize;
+    let vtable = RecWmActorVcall0Object::at(object).unk_60() as usize;
     let entry = platform::read_u32(vtable + slot) as usize;
     platform::call1(entry, object as u32)
 }
@@ -7436,7 +7488,7 @@ pub(crate) unsafe fn wm_actor_vcall0(object: usize, slot: usize) -> u32 {
 /// `(object, a)`.
 #[inline]
 pub(crate) unsafe fn wm_actor_vcall1(object: usize, slot: usize, a: u32) -> u32 {
-    let vtable = platform::read_u32(object + 0x60) as usize;
+    let vtable = RecWmActorVcall1Object::at(object).unk_60() as usize;
     let entry = platform::read_u32(vtable + slot) as usize;
     platform::call2(entry, object as u32, a)
 }
@@ -7448,7 +7500,7 @@ pub(crate) unsafe fn wm_actor_vcall1(object: usize, slot: usize, a: u32) -> u32 
 /// `(object, a, b)`.
 #[inline]
 pub(crate) unsafe fn wm_actor_vcall2(object: usize, slot: usize, a: u32, b: u32) -> u32 {
-    let vtable = platform::read_u32(object + 0x60) as usize;
+    let vtable = RecWmActorVcall2Object::at(object).unk_60() as usize;
     let entry = platform::read_u32(vtable + slot) as usize;
     platform::call3(entry, object as u32, a, b)
 }
@@ -8245,7 +8297,7 @@ pub(crate) unsafe fn w98_apply_ride_vector(ride: usize, entry: usize, id: u32) {
         ride,
         0x5C,
         read_f32(entry) as f64,
-        read_f32(entry + 4) as f64,
+        RecW98ApplyRideVectorEntry::at(entry).unk_4() as f64,
         read_f32(W98_R2_5928_ZERO) as f64,
         id,
     );
@@ -8587,9 +8639,9 @@ pub(crate) unsafe fn w100_rail_step(
 /// `entry` must be a writable 16-byte cell of the grid array at `object+0x3B8`.
 pub(crate) unsafe fn w100_write_cell(entry: usize, x: f32, y: f32, z: f32, flag: u32) {
     write_f32(entry, x);
-    write_f32(entry + 4, y);
-    write_f32(entry + 8, z);
-    platform::write_u32(entry + 0xC, flag);
+    RecW100WriteCellEntry::at(entry).set_unk_4(y);
+    RecW100WriteCellEntry::at(entry).set_unk_8(z);
+    RecW100WriteCellEntry::at(entry).set_unk_c(flag);
 }
 
 /// Rebuilds `rows` grid rows from the bottom up.
@@ -9118,12 +9170,12 @@ pub(crate) const W101_FUN_8014AFC0: usize = 0x8014_AFC0;
 pub(crate) unsafe fn w101_init_record(base: usize, vtable: usize) {
     platform::call1(FUN_802D7AA0, base as u32);
     platform::write_u32(base, vtable as u32);
-    platform::write_u32(base + 0x114, 0);
-    platform::write_u32(base + 0x118, 0);
-    platform::write_u8(base + 0x11C, 0);
-    platform::write_u8(base + 0x11D, 0);
-    platform::write_u32(base + 0x120, 0);
-    platform::write_u32(base + 0x124, 0);
+    RecW101InitRecordBase::at(base).set_unk_114(0);
+    RecW101InitRecordBase::at(base).set_unk_118(0);
+    RecW101InitRecordBase::at(base).set_unk_11c(0);
+    RecW101InitRecordBase::at(base).set_unk_11d(0);
+    RecW101InitRecordBase::at(base).set_unk_120(0);
+    RecW101InitRecordBase::at(base).set_unk_124(0);
 }
 
 /// Initialises one embedded record that has no cleared fields: three of the
@@ -9963,7 +10015,7 @@ pub(crate) unsafe fn w102_call_f64_0(addr: usize) -> f64 {
 /// `(this, f64, u32)`.
 #[inline]
 pub(crate) unsafe fn vcall60_f64_u32(object: usize, slot: usize, a: f64, b: u32) -> u32 {
-    let vtable = platform::read_u32(object + 0x60) as usize;
+    let vtable = RecVcall60F64U32Object::at(object).unk_60() as usize;
     let entry = platform::read_u32(vtable + slot) as usize;
     let f = crate::platform::guest_fn!(entry, fn(usize, f64, u32) -> u32);
     f(object, a, b)
@@ -9980,7 +10032,7 @@ pub(crate) unsafe fn w102_vcall60_stage(
     e: u32,
     f: u32,
 ) -> u32 {
-    let vtable = platform::read_u32(object + 0x60) as usize;
+    let vtable = RecW102Vcall60StageObject::at(object).unk_60() as usize;
     let entry = platform::read_u32(vtable + slot) as usize;
     let call = crate::platform::guest_fn!(entry, fn(usize, f64, f64, u32, u32, u32, u32) -> u32);
     call(object, a, b, c, d, e, f)
@@ -11872,26 +11924,26 @@ pub(crate) unsafe fn w110_fill_state_record(
     handler: usize,
     descriptor: usize,
 ) {
-    let w18 = platform::read_u32(template + 0x18);
-    let w1c = platform::read_u32(template + 0x1C);
-    let w20 = platform::read_u32(template + 0x20);
-    let w0c = platform::read_u32(template + 0x0C);
-    let w10 = platform::read_u32(template + 0x10);
-    let w14 = platform::read_u32(template + 0x14);
+    let w18 = RecW110FillStateRecordTemplate::at(template).unk_18();
+    let w1c = RecW110FillStateRecordTemplate::at(template).unk_1c();
+    let w20 = RecW110FillStateRecordTemplate::at(template).unk_20();
+    let w0c = RecW110FillStateRecordTemplate::at(template).unk_c();
+    let w10 = RecW110FillStateRecordTemplate::at(template).unk_10();
+    let w14 = RecW110FillStateRecordTemplate::at(template).unk_14();
     let w00 = platform::read_u32(template);
-    let w04 = platform::read_u32(template + 0x04);
-    let w08 = platform::read_u32(template + 0x08);
+    let w04 = RecW110FillStateRecordTemplate::at(template).unk_4();
+    let w08 = RecW110FillStateRecordTemplate::at(template).unk_8();
     platform::call2(W110_FUN_8015F7C0, state as u32, name as u32);
     platform::write_u32(state, vtable as u32);
-    platform::write_u32(state + 0x0C, w18);
-    platform::write_u32(state + 0x10, w1c);
-    platform::write_u32(state + 0x14, w20);
-    platform::write_u32(state + 0x18, w0c);
-    platform::write_u32(state + 0x1C, w10);
-    platform::write_u32(state + 0x20, w14);
-    platform::write_u32(state + 0x24, w00);
-    platform::write_u32(state + 0x28, w04);
-    platform::write_u32(state + 0x2C, w08);
+    RecW110FillStateRecordState::at(state).set_unk_c(w18);
+    RecW110FillStateRecordState::at(state).set_unk_10(w1c);
+    RecW110FillStateRecordState::at(state).set_unk_14(w20);
+    RecW110FillStateRecordState::at(state).set_unk_18(w0c);
+    RecW110FillStateRecordState::at(state).set_unk_1c(w10);
+    RecW110FillStateRecordState::at(state).set_unk_20(w14);
+    RecW110FillStateRecordState::at(state).set_unk_24(w00);
+    RecW110FillStateRecordState::at(state).set_unk_28(w04);
+    RecW110FillStateRecordState::at(state).set_unk_2c(w08);
     platform::call3(
         W110_FUN_802DC780,
         state as u32,
@@ -12099,7 +12151,7 @@ pub(crate) const W111_FUN_802DC69C: usize = 0x802D_C69C;
 pub(crate) unsafe fn w111_write_f64(addr: usize, value: f64) {
     let bits = value.to_bits();
     platform::write_u32(addr, (bits >> 32) as u32);
-    platform::write_u32(addr + 4, bits as u32);
+    RecW111WriteF64Addr::at(addr).set_unk_4(bits as u32);
 }
 
 // ===========================================================================
@@ -12181,7 +12233,7 @@ pub(crate) const W113_R2_5810_NEG: usize = SDA2_BASE - 0x5810;
 /// high - mechanical wrapper.
 #[inline]
 pub(crate) unsafe fn w113_vcall60_f64_f64(object: usize, slot: usize, a: f64, b: f64) -> u32 {
-    let vtable = platform::read_u32(object + 0x60) as usize;
+    let vtable = RecW113Vcall60F64F64Object::at(object).unk_60() as usize;
     let entry = platform::read_u32(vtable + slot) as usize;
     let f = crate::platform::guest_fn!(entry, fn(usize, f64, f64) -> u32);
     f(object, a, b)
@@ -12302,7 +12354,7 @@ pub(crate) const W116_R2_5928_ZERO: usize = SDA2_BASE - 0x5928;
 /// high - mechanical wrapper.
 #[inline]
 pub(crate) unsafe fn w116_vcall60_f32_f32(object: usize, slot: usize, a: f32, b: f32) -> u32 {
-    let vtable = platform::read_u32(object + 0x60) as usize;
+    let vtable = RecW116Vcall60F32F32Object::at(object).unk_60() as usize;
     let entry = platform::read_u32(vtable + slot) as usize;
     let f = crate::platform::guest_fn!(entry, fn(usize, f32, f32) -> u32);
     f(object, a, b)
@@ -16072,7 +16124,7 @@ pub unsafe fn d_ac_py_eat_move(this: usize, other: usize) {
 
     // observed: `lha r0,0x102(other)`; `sth` into a stack halfword; the
     // `psq_l ...,0,1` stream then loads it as the unsigned `1/256` angle.
-    let yaw = read_i16(other + 0x102) as u16 as f64;
+    let yaw = RecDAcPyEatMoveOther::at(other).unk_102() as u16 as f64;
     let phase = (read_f32(C233_R2_5820_INV256) as f64 * yaw) as f32 as f64;
     let cosine = call_f64_f64(C233_FUN_80237BD0, phase) as f32;
     body.pos().set_x(RecDAcPyEatMoveOther::at(other).unk_ac() + py.unk_2774() * cosine);
@@ -17960,8 +18012,8 @@ pub unsafe fn da_pl_base_execute_state_demo_none(this: usize) {
         let table = platform::read_u32(F234_SDA_59EC_INDEX) as usize;
         let owner = act.owner_player() as i32 as u32;
         // `bc 4,2`: the -1 is stored when the two are equal.
-        if owner == platform::read_u32(table + 0x80) {
-            platform::write_u32(table + 0x80, 0xFFFF_FFFF);
+        if owner == RecDaPlBaseExecuteStateDemoNoneTable::at(table).unk_80() {
+            RecDaPlBaseExecuteStateDemoNoneTable::at(table).set_unk_80(0xFFFF_FFFF);
         }
     }
 
@@ -18716,7 +18768,7 @@ pub(crate) unsafe fn e236_vcall60_f32_u32_u32(
     b: u32,
     scale: f32,
 ) -> u32 {
-    let vtable = platform::read_u32(object + 0x60) as usize;
+    let vtable = RecE236Vcall60F32U32U32Object::at(object).unk_60() as usize;
     let entry = platform::read_u32(vtable + slot) as usize;
     let f = crate::platform::guest_fn!(entry, fn(usize, u32, u32, f32) -> u32);
     f(object, a, b, scale)
@@ -20741,7 +20793,7 @@ pub(crate) unsafe fn c237_emit_effect(object: usize, id: u32, a: f32, b: f32, c:
 /// high - mechanical wrapper.
 #[inline]
 pub(crate) unsafe fn c237_vcall60_f32(object: usize, slot: usize, value: f32) -> u32 {
-    let vtable = platform::read_u32(object + 0x60) as usize;
+    let vtable = RecC237Vcall60F32Object::at(object).unk_60() as usize;
     let entry = platform::read_u32(vtable + slot) as usize;
     let f = crate::platform::guest_fn!(entry, fn(usize, f32) -> u32);
     f(object, value)
@@ -20783,9 +20835,9 @@ pub(crate) unsafe fn c237_move(value: usize, target: f32, step: f32) -> u32 {
 pub(crate) unsafe fn c237_scene_table() -> usize {
     let config = platform::read_u32(C237_LEVEL_CONFIG) as usize;
     let table = platform::read_u32(C237_LEVEL_TABLE) as usize;
-    let index = platform::read_u8(config + 0x120E) as usize;
+    let index = RecC237SceneTableConfig::at(config).unk_120e() as usize;
     let base = table + index * 0x3B0;
-    if platform::read_u32(base + 0x2C) == 0 {
+    if RecC237SceneTableBase::at(base).unk_2c() == 0 {
         0
     } else {
         base
@@ -21076,7 +21128,7 @@ pub unsafe fn da_pl_base_initialize_state_demo_rail_dokan(this: usize) {
     let record = c237_find_record(base, pl.unk_3f8() & 0xFF);
     let node = c237_lookup_node(RecDaPlBaseInitializeStateDemoRailDokanRecord::at(record).unk_f() as u32);
     let table = c237_scene_table();
-    let nodes = platform::read_u32(table + 0x3C) as usize;
+    let nodes = RecDaPlBaseInitializeStateDemoRailDokanTable::at(table).unk_3c() as usize;
     let index = RecDaPlBaseInitializeStateDemoRailDokanNode::at(node).unk_2() as i32;
     let offset = ((index.wrapping_add(DaPlBase::at(this).unk_42c() as i32)) as u32).wrapping_shl(4) & !0xF;
     let entry = nodes + offset as usize;
@@ -21086,7 +21138,7 @@ pub unsafe fn da_pl_base_initialize_state_demo_rail_dokan(this: usize) {
     } else {
         DaPlBase::at(this).set_unk_42c(1);
     }
-    let dy = signed_to_double(-(read_i16(entry + 2) as i32), E236_R2_77C8_BIAS) as f32
+    let dy = signed_to_double(-(RecDaPlBaseInitializeStateDemoRailDokanEntry::at(entry).unk_2() as i32), E236_R2_77C8_BIAS) as f32
         - body.pos().y();
     let dx = signed_to_double(read_i16(entry) as i32, E236_R2_77C8_BIAS) as f32
         - body.pos().x();
@@ -21162,13 +21214,13 @@ pub unsafe fn da_pl_base_execute_state_demo_rail_dokan(this: usize) {
     let record = c237_find_record(base, pl.unk_3f8() & 0xFF);
     let node = c237_lookup_node(RecDaPlBaseExecuteStateDemoRailDokanRecord::at(record).unk_f() as u32);
     let table = c237_scene_table();
-    let nodes = platform::read_u32(table + 0x3C) as usize;
+    let nodes = RecDaPlBaseExecuteStateDemoRailDokanTable::at(table).unk_3c() as usize;
     let node_offset = RecDaPlBaseExecuteStateDemoRailDokanNode::at(node).unk_2() as i32;
     let index = DaPlBase::at(this).unk_42c() as i32;
     let offset = ((node_offset.wrapping_add(index)) as u32).wrapping_shl(4) & !0xF;
     let entry = nodes + offset as usize;
     body.pos().set_x(signed_to_double(read_i16(entry) as i32, E236_R2_77C8_BIAS) as f32);
-    body.pos().set_y(signed_to_double(-(read_i16(entry + 2) as i32), E236_R2_77C8_BIAS) as f32);
+    body.pos().set_y(signed_to_double(-(RecDaPlBaseExecuteStateDemoRailDokanEntry::at(entry).unk_2() as i32), E236_R2_77C8_BIAS) as f32);
     let mut finished = false;
     let next_index;
     if RecDaPlBaseExecuteStateDemoRailDokanRecord::at(record).unk_10() & 1 != 0 {
@@ -21193,7 +21245,7 @@ pub unsafe fn da_pl_base_execute_state_demo_rail_dokan(this: usize) {
     let nodes2 = platform::read_u32(c237_scene_table() + 0x3C) as usize;
     let offset2 = ((node_offset.wrapping_add(next_index)) as u32).wrapping_shl(4) & !0xF;
     let entry2 = nodes2 + offset2 as usize;
-    let dy = signed_to_double(-(read_i16(entry2 + 2) as i32), E236_R2_77C8_BIAS) as f32
+    let dy = signed_to_double(-(RecDaPlBaseExecuteStateDemoRailDokanEntry2::at(entry2).unk_2() as i32), E236_R2_77C8_BIAS) as f32
         - body.pos().y();
     let dx = signed_to_double(read_i16(entry2) as i32, E236_R2_77C8_BIAS) as f32
         - body.pos().x();
@@ -23990,8 +24042,8 @@ pub(crate) unsafe fn d240_pose_settle(this: usize) {
         return;
     }
     let global = platform::read_u32(SDA_59EC_PTR) as usize;
-    let bits = platform::read_u32(global + 0x10);
-    platform::write_u32(global + 0x10, bits | 0x20);
+    let bits = RecD240PoseSettleGlobal::at(global).unk_10();
+    RecD240PoseSettleGlobal::at(global).set_unk_10(bits | 0x20);
     if DaPlBase::at(this).unk_434() == 0 {
         crate::game::player::da_py_demo_mng_set_demo_mode(global, 2, 0);
     }
@@ -26915,7 +26967,7 @@ pub(crate) unsafe fn b244_vcall_u32_f32_f32_f32(
 /// from the caller's `f1` use.
 #[inline]
 pub(crate) unsafe fn b244_element_slot_f32(element: usize, slot: usize) -> f32 {
-    let object = platform::read_u32(element + 4) as usize;
+    let object = RecB244ElementSlotF32Element::at(element).unk_4() as usize;
     let vtable = platform::read_u32(object) as usize;
     let entry = platform::read_u32(vtable + slot) as usize;
     let f = crate::platform::guest_fn!(entry, fn(usize) -> f32);
@@ -28169,7 +28221,7 @@ pub(crate) unsafe fn b246_vcall60_u32x3_f32x2(
     first: f32,
     second: f32,
 ) -> u32 {
-    let vtable = platform::read_u32(object + 0x60) as usize;
+    let vtable = RecB246Vcall60U32x3F32x2Object::at(object).unk_60() as usize;
     let entry = platform::read_u32(vtable + slot) as usize;
     let f = crate::platform::guest_fn!(entry, fn(usize, u32, u32, u32, f32, f32) -> u32);
     f(object, a, b, c, first, second)
@@ -28190,7 +28242,7 @@ pub(crate) unsafe fn b246_vcall60_u32x3_f32x2(
 /// high - mechanical wrapper.
 #[inline]
 pub(crate) unsafe fn b246_vcall60_f32(object: usize, slot: usize, angle: f32) -> u32 {
-    let vtable = platform::read_u32(object + 0x60) as usize;
+    let vtable = RecB246Vcall60F32Object::at(object).unk_60() as usize;
     let entry = platform::read_u32(vtable + slot) as usize;
     let f = crate::platform::guest_fn!(entry, fn(usize, f32) -> u32);
     f(object, angle)
@@ -28919,7 +28971,7 @@ pub(crate) const D241_R2_6610_0_1: usize = SDA2_BASE - 0x6610;
 /// that returns a `float`.
 #[inline]
 pub(crate) unsafe fn d241_element_metric(element: usize) -> f32 {
-    let object = platform::read_u32(element + 4) as usize;
+    let object = RecD241ElementMetricElement::at(element).unk_4() as usize;
     let vtable = platform::read_u32(object) as usize;
     let entry = platform::read_u32(vtable + 0x20) as usize;
     call_u32_f64(entry, object as u32) as f32
@@ -31208,7 +31260,7 @@ pub unsafe fn d_ac_py_set_walk_action_anm(this: usize, arg: u32) {
     if sub.powerup() != 5
         && (sub.flags_10d4() & 0x0080_0000) != 0
     {
-        let ceiling = read_f32(crate::game::player::da_pl_base_get_speed_data(this) as usize + 4);
+        let ceiling = RecDAcPySetWalkActionAnmCrateGamePlayerDaPl::at(crate::game::player::da_pl_base_get_speed_data(this) as usize).unk_4();
         if speed < ceiling {
             let candidate = platform::fmuls(read_f32(D243_R2_58D0_8_0) as f64, value as f64);
             if !(candidate > limit) {
@@ -36544,7 +36596,7 @@ pub unsafe fn da_en_hatena_balloon_normal_vs_pl_hit_check(this: usize, event: us
         let component = vcall0(other + 0x394, 0x28) as usize;
         let id = vcall1(component, 0x14, DATA_80375248 as u32);
         if id == 0 {
-            let actor = platform::read_u32(source + 4) as usize;
+            let actor = RecDaEnHatenaBalloonNormalVsPlHitCheckSource::at(source).unk_4() as usize;
             crate::platform::in_frame(0x8011_0CA0, || pl_ys_hit_check(this, actor, other));
             let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
             platform::call2(
@@ -36600,7 +36652,7 @@ pub unsafe fn record_contact_snapshot_if_gated_80110ec0(this: usize, event: usiz
         let component = vcall0(other + 0x394, 0x28) as usize;
         let id = vcall1(component, 0x14, DATA_80375248 as u32);
         if id == 0 {
-            let actor = platform::read_u32(source + 4) as usize;
+            let actor = RecRecordContactSnapshotIfGatedSource::at(source).unk_4() as usize;
             if Rec80110ec0Actor::at(actor).unk_1524() != 0 {
                 crate::platform::in_frame(0x8011_0CA0, || pl_ys_hit_check(this, actor, other));
                 let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
@@ -36836,7 +36888,7 @@ pub unsafe fn da_en_hatena_balloon_hit_callback_yoshi_hip_attk(this: usize, even
     let component = vcall0(this + 0x394, 0x28) as usize;
     let id = vcall1(component, 0x14, DATA_80375248 as u32);
     if id == 0 {
-        let other = platform::read_u32(source + 4) as usize;
+        let other = RecDaEnHatenaBalloonHitCallbackYoshiHipAttkSource::at(source).unk_4() as usize;
         let scale = read_f32(C270_R2_5CD8);
         let dx = f32::from_bits(en_hatena_balloon.record_out_x()) - Rec80111660Other::at(other).unk_ac();
         let dz = f32::from_bits(en_hatena_balloon.record_out_y()) - Rec80111660Other::at(other).unk_b0();
@@ -37054,7 +37106,7 @@ pub unsafe fn return_1_80111570() -> u32 {
 pub unsafe fn da_en_hatena_balloon_hit_callback_shell(this: usize, event: usize, source: usize) -> u32 {
     let en_hatena_balloon = DaEnHatenaBalloon::at(this);
     let body = DBaseActor::at(this);
-    let actor = platform::read_u32(source + 4) as usize;
+    let actor = RecDaEnHatenaBalloonHitCallbackShellSource::at(source).unk_4() as usize;
     let target = Rec80111370Event::at(event).unk_4() as usize;
     let component = vcall0(actor + 0x394, 0x28) as usize;
     // observed: `neg`/`or`/`rlwinm. 1,31,31` answers "id != 0"; `beq` lets the
@@ -37243,7 +37295,7 @@ pub unsafe fn da_en_hatena_balloon_is_quake_damage() -> u32 {
 pub unsafe fn forward_contact_to_hit_check_80111780(this: usize, event: usize, source: usize) {
     pl_ys_hit_check(
         this,
-        platform::read_u32(source + 4) as usize,
+        RecForwardContactToHitCheckSource::at(source).unk_4() as usize,
         Rec80111780Event::at(event).unk_4() as usize,
     );
 }
@@ -37927,7 +37979,7 @@ pub unsafe fn destroy_ice_actor_members_80121df0(object: usize, free_flag: i32) 
                 platform::call2(FUN_802D7B20, (base + 0x274) as u32, 0);
             }
             if base + 0x12C != 0 && base + 0x13C != 0 {
-                platform::write_u32(base + 0x13C, VTABLE_80329958 as u32);
+                RecDestroyIceActorMembersBase::at(base).set_unk_13c(VTABLE_80329958 as u32);
                 platform::call1(FUN_8016D4B0, (base + 0x13C) as u32);
                 // observed: `cmpi r30,0` + `beq`; always false on 32-bit.
                 if base + 0x13C != 0 {
@@ -38608,7 +38660,7 @@ pub(crate) const W280_STR_WM_OB_ICEWAIT: usize = 0x8032_473C;
 pub unsafe fn play_ice_wait_animation_80122150(this: usize, arg: u32) -> u32 {
     let fbase = FBase::at(this);
     let interface = platform::read_u32(fbase.manager().addr() as usize) as usize;
-    let play = platform::read_u32(interface + 0xA0) as usize;
+    let play = RecPlayIceWaitAnimationInterface::at(interface).unk_a0() as usize;
     platform::call6(
         play,
         fbase.manager().addr(),
@@ -38802,7 +38854,7 @@ pub(crate) const W286_FUN_80163850: usize = 0x8016_3850;
 /// `object + 8`, passing `(object, a, b)`.
 #[inline]
 pub(crate) unsafe fn w286_vcall8_2(object: usize, slot: usize, a: u32, b: u32) -> u32 {
-    let vtable = platform::read_u32(object + 8) as usize;
+    let vtable = RecW286Vcall82Object::at(object).unk_8() as usize;
     let entry = platform::read_u32(vtable + slot) as usize;
     platform::call3(entry, object as u32, a, b)
 }
@@ -38810,7 +38862,7 @@ pub(crate) unsafe fn w286_vcall8_2(object: usize, slot: usize, a: u32, b: u32) -
 /// Same dispatch as [`w286_vcall8_2`] with no extra arguments.
 #[inline]
 pub(crate) unsafe fn w286_vcall8_0(object: usize, slot: usize) -> u32 {
-    let vtable = platform::read_u32(object + 8) as usize;
+    let vtable = RecW286Vcall80Object::at(object).unk_8() as usize;
     let entry = platform::read_u32(vtable + slot) as usize;
     platform::call1(entry, object as u32)
 }
@@ -40086,7 +40138,7 @@ pub unsafe fn destroy_effect_slot_records_801030e0(this: u32, release: i32) -> u
 pub unsafe fn submit_active_effect_slots_801031b0(this: usize) {
     let mut record = this;
     for index in 0..SLOT_COUNT as u32 {
-        if platform::read_u8(record + SLOT_ACTIVE_OFFSET) != 0 {
+        if WmByteCell::at(record + RecSubmitActiveEffectSlotsRecord::OFFSET_UNK_0 + SLOT_ACTIVE_OFFSET).value() != 0 {
             platform::call2(W287_FN_80103220, this as u32, index);
         }
         record += SLOT_STRIDE;
@@ -41948,7 +42000,7 @@ pub(crate) const W288_BSS_80358084: usize = 0x8035_8084;
 /// `object` must be live and the slot must accept two integer arguments.
 #[inline]
 pub(crate) unsafe fn a288_vcall60_2(object: usize, slot: usize, a: u32, b: u32) -> u32 {
-    let vtable = platform::read_u32(object + 0x60) as usize;
+    let vtable = RecA288Vcall602Object::at(object).unk_60() as usize;
     let entry = platform::read_u32(vtable + slot) as usize;
     platform::call3(entry, object as u32, a, b)
 }
@@ -41959,7 +42011,7 @@ pub(crate) unsafe fn a288_vcall60_2(object: usize, slot: usize, a: u32, b: u32) 
 /// `object` must be live and the slot must accept `(object)`.
 #[inline]
 pub(crate) unsafe fn a288_vcall60_0(object: usize, slot: usize) -> u32 {
-    let vtable = platform::read_u32(object + 0x60) as usize;
+    let vtable = RecA288Vcall600Object::at(object).unk_60() as usize;
     let entry = platform::read_u32(vtable + slot) as usize;
     platform::call1(entry, object as u32)
 }
