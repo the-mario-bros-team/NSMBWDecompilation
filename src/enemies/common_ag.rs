@@ -580,3 +580,21 @@ pub(crate) const PSVEC_MAG: usize = 0x801C_14C0;
 pub(crate) const DA_EN_JIMEN_PAKKUN_BASE_SET_ANM: usize = 0x8003_0140;
 /// `mHeapAllocator_c::__ct( void )`.
 pub(crate) const M_HEAP_ALLOCATOR_CT: usize = 0x8016_A740;
+/// `dQuake_c::startShockAll( dQuake_c::TYPE_SHOCK_e, int, int, bool )`.
+pub(crate) const D_QUAKE_START_SHOCK_ALL: usize = 0x800D_8C60;
+/// `dBg_ctr_c::__dt( void )`.
+pub(crate) const D_BG_CTR_DT: usize = 0x8007_F810;
+/// `dEffActorMng_c::createWanChainEff( mVec3_c&, unsigned long, signed char )`.
+pub(crate) const D_EFF_ACTOR_MNG_CREATE_WAN_CHAIN_EFF: usize = 0x8009_2AD0;
+/// `dGameCom::getRandom( unsigned long )`.
+pub(crate) const D_GAME_COM_GET_RANDOM: usize = 0x800B_2ED0;
+/// `mAllocatorDummyHeap_c::getInstance( void )`.
+pub(crate) const M_ALLOCATOR_DUMMY_HEAP_GET_INSTANCE: usize = 0x8016_A5D0;
+/// `dScStage_c::setNextScene( unsigned short, int, dScStage_c::Exit_e, dFader_c::fader_type_e )`.
+pub(crate) const D_SC_STAGE_SET_NEXT_SCENE: usize = 0x8010_2260;
+/// `int sLib::chaseT<float>( float*, float, float )`.
+pub(crate) const INT_S_LIB_CHASE_T: usize = 0x8015_F480;
+/// `m3d::anmChrBlend_c::attach( int, m3d::anmChr_c*, float )`.
+pub(crate) const ANM_CHR_BLEND_ATTACH: usize = 0x8016_56C0;
+/// `daEnLkuriboBase_c::setAnm( char*, m3d::playMode_e, float )`.
+pub(crate) const DA_EN_LKURIBO_BASE_SET_ANM: usize = 0x8003_4260;

@@ -8,6 +8,9 @@
 use crate::ui::hud::*;
 
 
+use super::common_ag::*;
+use crate::game::layouts::{DBaseActor, DaEnBigPile, FBase};
+
 /// Copies the eight constant fields selected by `+0x5E4`.
 ///
 /// The index word at `+0x5E4` selects one 4-word value from each of
@@ -83,103 +86,105 @@ pub unsafe fn fn_8001ff90(this: usize) {
 /// `f32` scales are unnamed SDA2 words and the roles of the two animation
 /// records are inferred from their identical binding shape.
 pub unsafe fn fn_8001fa70(this: usize) {
+    let big_pile = DaEnBigPile::at(this);
+    let fbase = FBase::at(this);
     platform::call5(
-        FN_800690C0,
-        p32(this + 0x524),
+        D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
+        p32(big_pile.unk_524_addr() as usize),
         0xFFFF_FFFF,
         platform::read_u32(DAT_80377C48 as usize),
         0,
         0x20,
     );
     let archive = platform::call3(
-        FN_800DF180,
+        D_RES_GET_RES,
         platform::read_u32(SDA_BASE - 0x5648).wrapping_add(4),
         p32(S_DAIKONBOU),
         p32(S_G3D_DAIKONBOU_BRRES),
     );
     crate::game::layouts::DaEnBigPile::at(this as usize).set_unk_540(archive);
 
-    let mut model = crate::platform::GuestLocal::new(platform::call2(FN_80239E30, p32(this + 0x540), p32(S_DAIKONBOU)));
+    let mut model = crate::platform::GuestLocal::new(platform::call2(RES_FILE_GET_RES_MDL, p32(this + DaEnBigPile::OFFSET_UNK_540), p32(S_DAIKONBOU)));
     platform::call6(
-        FN_80169D90,
-        p32(this + 0x544),
+        MDL_CREATE,
+        p32(big_pile.unk_544_addr() as usize),
         p32(model.as_mut_ptr() as usize),
-        p32(this + 0x524),
+        p32(big_pile.unk_524_addr() as usize),
         0x227,
         1,
         0,
     );
-    platform::call1(FN_80064BF0, p32(this + 0x544));
+    platform::call1(D_ACTOR_SET_SOFT_LIGHT_MAP_OBJ, p32(big_pile.unk_544_addr() as usize));
 
-    let mut animation = crate::platform::GuestLocal::new(platform::call2(FN_8023A200, p32(this + 0x540), p32(S_DAIKONBOU)));
+    let mut animation = crate::platform::GuestLocal::new(platform::call2(RES_FILE_GET_RES_ANM_TEX_PAT, p32(this + DaEnBigPile::OFFSET_UNK_540), p32(S_DAIKONBOU)));
     crate::game::layouts::DaEnBigPile::at(this as usize).set_unk_584(*animation);
     platform::call6(
-        FN_80166830,
-        p32(this + 0x588),
+        ANM_TEX_PAT_CREATE,
+        p32(big_pile.unk_588_addr() as usize),
         p32(model.as_mut_ptr() as usize),
         p32(animation.as_mut_ptr() as usize),
-        p32(this + 0x524),
+        p32(big_pile.unk_524_addr() as usize),
         0,
         1,
     );
     call_f32_2u(
-        FN_80169F80,
+        MDL_SET_ANM,
         platform::read_f32(F32_SDA2_7E28),
-        p32(this + 0x544),
-        p32(this + 0x588),
+        p32(big_pile.unk_544_addr() as usize),
+        p32(big_pile.unk_588_addr() as usize),
     );
 
     let mut handle = crate::platform::GuestLocal::new(crate::game::layouts::DaEnBigPile::at(this as usize).unk_584());
     platform::call5(
-        FN_80166BD0,
-        p32(this + 0x588),
-        p32(this + 0x544),
+        ANM_TEX_PAT_SET_ANM,
+        p32(big_pile.unk_588_addr() as usize),
+        p32(big_pile.unk_544_addr() as usize),
         p32(handle.as_mut_ptr() as usize),
         0,
         1,
     );
-    let rate = if (platform::read_u32(this + 4) >> 0x11) & 1 == 1 {
+    let rate = if (fbase.params() >> 0x11) & 1 == 1 {
         platform::read_f32(F32_SDA2_7E28)
     } else {
         platform::read_f32(F32_SDA2_7E18)
     };
-    call_f32_2u(FN_80166EF0, rate, p32(this + 0x588), 0);
+    call_f32_2u(ANM_TEX_PAT_SET_FRAME, rate, p32(big_pile.unk_588_addr() as usize), 0);
 
-    let mut second = crate::platform::GuestLocal::new(platform::call2(FN_8023A270, p32(this + 0x540), p32(S_DAIKONBOU)));
+    let mut second = crate::platform::GuestLocal::new(platform::call2(RES_FILE_GET_RES_ANM_TEX_SRT, p32(this + DaEnBigPile::OFFSET_UNK_540), p32(S_DAIKONBOU)));
     crate::game::layouts::DaEnBigPile::at(this as usize).set_unk_5b4(*second);
     platform::call6(
-        FN_80167420,
-        p32(this + 0x5B8),
+        ANM_TEX_SRT_CREATE,
+        p32(big_pile.unk_5b8_addr() as usize),
         p32(model.as_mut_ptr() as usize),
         p32(second.as_mut_ptr() as usize),
-        p32(this + 0x524),
+        p32(big_pile.unk_524_addr() as usize),
         0,
         1,
     );
-    platform::call3(FN_80167B60, p32(this + 0x5B8), 0, 0);
+    platform::call3(ANM_TEX_SRT_SET_PLAY_MODE, p32(big_pile.unk_5b8_addr() as usize), 0, 0);
     call_f32_2u(
-        FN_80169F80,
+        MDL_SET_ANM,
         platform::read_f32(F32_SDA2_7E28),
-        p32(this + 0x544),
-        p32(this + 0x5B8),
+        p32(big_pile.unk_544_addr() as usize),
+        p32(big_pile.unk_5b8_addr() as usize),
     );
 
     let mut second_handle = crate::platform::GuestLocal::new(crate::game::layouts::DaEnBigPile::at(this as usize).unk_5b4());
     platform::call5(
-        FN_80167800,
-        p32(this + 0x5B8),
-        p32(this + 0x544),
+        ANM_TEX_SRT_SET_ANM,
+        p32(big_pile.unk_5b8_addr() as usize),
+        p32(big_pile.unk_544_addr() as usize),
         p32(second_handle.as_mut_ptr() as usize),
         0,
         1,
     );
     call_f32_2u(
-        FN_80167B20,
+        ANM_TEX_SRT_SET_FRAME,
         platform::read_f32(F32_SDA2_7E18),
-        p32(this + 0x5B8),
+        p32(big_pile.unk_5b8_addr() as usize),
         0,
     );
-    platform::call1(THUNK_8016A8E0, p32(this + 0x524));
+    platform::call1(THUNK_8016A8E0, p32(big_pile.unk_524_addr() as usize));
 }
 
 /// Copies the scene position and angle triple into the sprite record.
@@ -227,9 +232,9 @@ pub unsafe fn fn_8001fd40(this: usize) {
 
     let method = vtable_method(this, 0x60, 0x298);
     platform::call3(method, p32(this), p32(position_ptr), p32(angles_ptr));
-    platform::call3(FN_80064AF0, p32(position_ptr), p32(angles_ptr), 1);
+    platform::call3(D_ACTOR_CHANGE_POS_ANGLE, p32(position_ptr), p32(angles_ptr), 1);
     call_3f_1u(
-        FN_801C0BD0,
+        PSMTX_TRANS,
         position[0],
         position[1],
         position[2],
@@ -242,28 +247,28 @@ pub unsafe fn fn_8001fd40(this: usize) {
     let mut third = crate::platform::GuestLocal::new([0u16; 2]);
     third[0] = angles[2];
     platform::call2(
-        FN_8016EEF0,
+        M_MTX_ZROT_M,
         p32(this + 0x7C),
         p32(third.as_mut_ptr() as usize),
     );
     let mut second = crate::platform::GuestLocal::new([0u16; 2]);
     second[0] = angles[1];
     platform::call2(
-        FN_8016EDD0,
+        M_MTX_YROT_M,
         p32(this + 0x7C),
         p32(second.as_mut_ptr() as usize),
     );
     let mut first = crate::platform::GuestLocal::new([0u16; 2]);
     first[0] = angles[0];
     platform::call2(
-        FN_8016ECB0,
+        M_MTX_XROT_M,
         p32(this + 0x7C),
         p32(first.as_mut_ptr() as usize),
     );
 
-    platform::call2(FN_8016A170, p32(this + 0x544), p32(this + 0x7C));
-    platform::call2(FN_8016A150, p32(this + 0x544), p32(this + 0xDC));
-    platform::call2(FN_8016A1A0, p32(this + 0x544), 0);
+    platform::call2(SCN_LEAF_SET_LOCAL_MTX, p32(this + 0x544), p32(this + 0x7C));
+    platform::call2(SCN_LEAF_SET_SCALE, p32(this + 0x544), p32(this + 0xDC));
+    platform::call2(SCN_LEAF_CALC, p32(this + 0x544), 0);
 }
 
 /// Returns the summed live count of the three twelve-slot scene tables.
@@ -325,7 +330,8 @@ pub unsafe fn fn_80020000() -> u32 {
 /// # Confidence
 /// high - the `rlwinm` bit tests, the add and every store are literal.
 pub unsafe fn fn_80020020(this: usize) {
-    let flags = platform::read_u32(this + 4);
+    let fbase = FBase::at(this);
+    let flags = fbase.params();
     if (flags >> 0x18) & 3 == 2 {
         let sum = crate::game::layouts::DaEnBigPile::at(this as usize).unk_5f4().wrapping_add(crate::game::layouts::DaEnBigPile::at(this as usize).unk_5f8());
         crate::game::layouts::DaEnBigPile::at(this as usize).set_unk_600(sum);
@@ -439,8 +445,10 @@ pub unsafe fn fn_80020070() {
 /// when the selector is outside `0..3` (unreachable for a four-entry table), so
 /// it is modelled as `0.0`.
 pub unsafe fn fn_80020100(this: usize) -> u32 {
+    let body = DBaseActor::at(this);
+    let fbase = FBase::at(this);
     let step;
-    if (platform::read_u32(this + 4) >> 0x18) & 3 == 0 {
+    if (fbase.params() >> 0x18) & 3 == 0 {
         let total = crate::game::layouts::DaEnBigPile::at(this as usize).unk_5fc()
             .wrapping_add(crate::game::layouts::DaEnBigPile::at(this as usize).unk_5f8())
             .wrapping_add(crate::game::layouts::DaEnBigPile::at(this as usize).unk_5f0())
@@ -466,22 +474,22 @@ pub unsafe fn fn_80020100(this: usize) -> u32 {
     if step == crate::game::layouts::DaEnBigPile::at(this as usize).unk_5f4().wrapping_add(crate::game::layouts::DaEnBigPile::at(this as usize).unk_5f8()) {
         fn_800204d0();
 
-        if (platform::read_u32(this + 4) >> 0x10) & 1 != 0 {
+        if (fbase.params() >> 0x10) & 1 != 0 {
             let mut spark = crate::platform::GuestLocal::new([
                 crate::game::layouts::DBaseActor::at(this as usize).pos().x(),
                 crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
                 read_f32(F32_SDA2_7E14),
             ]);
             let spark_ptr = spark.as_mut_ptr() as usize;
-            platform::call5(FN_8016C890, S_WM_OB_CMNSPARK as u32, 0, p32(spark_ptr), 0, 0);
+            platform::call5(M_EF_CREATE_EFFECT, S_WM_OB_CMNSPARK as u32, 0, p32(spark_ptr), 0, 0);
         }
 
-        if (platform::read_u32(this + 4) >> 0x12) & 1 == 0 {
+        if (fbase.params() >> 0x12) & 1 == 0 {
             let mut record = crate::platform::GuestLocal::new([0u32; 2]);
             let record_ptr = record.as_mut_ptr() as usize;
-            platform::call2(FN_8006A4B0, p32(record_ptr), p32(this + 0xAC));
+            platform::call2(D_AUDIO_CVT_SND_OBJCT_POS, p32(record_ptr), p32(body.pos().addr as usize));
             platform::call4(
-                FN_80198C30,
+                SND_OBJCT_CMN_MAP_START_SOUND,
                 platform::read_u32(SDA_BASE - 0x5920),
                 0x2DD,
                 p32(record_ptr),
@@ -563,7 +571,8 @@ pub unsafe fn fn_80020100(this: usize) -> u32 {
 /// and the six `f32` words were read from the image (`7.0`, `14.0`, `10.0`,
 /// `0.0625`).
 pub unsafe fn fn_800203c0(this: usize, value: usize) {
-    let mode = (platform::read_u32(this + 4) >> 0x14) & 0xF;
+    let fbase = FBase::at(this);
+    let mode = (fbase.params() >> 0x14) & 0xF;
     let first = if mode == 1 {
         read_f32(F32_SDA2_7E08)
     } else if mode == 2 {
@@ -651,7 +660,7 @@ pub unsafe fn fn_80020440(this: usize, out: usize, value: u32) -> i32 {
 /// export prints the call without operands because it is a tail branch).
 pub unsafe fn fn_800204d0() {
     platform::call5(
-        FN_800D8C60,
+        D_QUAKE_START_SHOCK_ALL,
         platform::read_u32(SDA_BASE - 0x5678),
         0,
         1,
