@@ -1,1101 +1,973 @@
-//! `daEnBlockMain_c`: 34 functions.
+//! `daEnBlockMain_c : dEn_c` - the base class of the hittable blocks (`?`
+//! blocks, brick blocks and friends), in `main.dol`.
 //!
-//! Moved from `src/ui/hud.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! A block registers three collision callbacks, which the game names by the
+//! side that was touched: **F** (foot: someone on top), **H** (head: someone
+//! hitting from below) and **W** (wall: someone hitting from a side). They
+//! record *which players* hit in per-player arrays on the block; the block's
+//! update then reads them in [`fn_800212c0`] (`ObjBgHitCheck`), moves the
+//! block and creates its item ([`fn_80022810`]). Start at [`fn_80020bf0`].
+//!
+//! Layout view: `crate::game::layouts::DaEnBlockMain`
+//! (`layouts/objects/daEnBlockMain_c.json`). The actor that touched the block
+//! is called `other` below. Players are numbered 0..3; `-1` means none.
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActor, DBaseActor, DEn, DaEnBlockMain, FBase};
+use crate::platform;
 use crate::ui::hud::*;
 
+/// Vtable slot returning a pointer to an actor's player number.
+const VT_PLAYER_NO: usize = 0x6C;
+/// Vtable slot that answers true for an actor whose player number is found
+/// through the player riding it.
+const VT_HAS_RIDER: usize = 0xE0;
 
-/// Notifies the manager that a child record was added.
+/// `dActor_c::kind` values.
+const KIND_PLAYER: u8 = 1;
+const KIND_YOSHI: u8 = 2;
+const KIND_ENEMY: u8 = 3;
+
+/// `daPlBase_c::isStatus` ids tested when an actor is on top of a block.
+const STATUS_1C: u32 = 0x1C;
+const STATUS_1E: u32 = 0x1E;
+const STATUS_1F: u32 = 0x1F;
+
+/// Offset of a player's power-up mode (`0` small, `3` mini).
+const PLAYER_POWERUP: usize = 0x1090;
+/// Offset of the `dEnCombo_c` score counter in an enemy.
+const ENEMY_COMBO: usize = 0x510;
+/// Offset of the flag word whose bit 0 marks a shell that hits blocks.
+const SHELL_HIT_FLAGS: usize = 0x4FC;
+/// Offset of the item actor's own state, compared by the block below.
+const ITEM_FIELD_DCA: usize = 0xDCA;
+/// Profile names of actors the block treats specially.
+const PROFILE_ITEM: u16 = 0x3C;
+const PROFILE_19B: u16 = 0x19B;
+/// Flag bit in `dBaseActor_c` flags: this enemy already counted for the combo.
+const FLAG_COUNTED: u32 = 4;
+/// Longest score combo.
+const COMBO_MAX: u32 = 8;
+
+/// `+0x284`, inside the block's `dBc_c`: the player number of the last hit.
+const BC_PLAYER_NO: usize = 0x284;
+
+/// Values of `hit_type` (which side was touched).
+const HIT_HEAD: u8 = 1;
+const HIT_FOOT: u8 = 2;
+const HIT_WALL: u8 = 3;
+/// Values of `move_dir`.
+const MOVE_UP: u8 = 2;
+const MOVE_DOWN: u8 = 3;
+
+/// Item requests of `ItemRequest::item_kind` after table lookup.
+const ITEM_COIN: u32 = 5;
+const ITEM_NONE_F: u32 = 0xF;
+const ITEM_NONE_6: u32 = 6;
+const ITEM_IVY: u32 = 0xA;
+const ITEM_YOSHI_EGG: u32 = 0xC;
+const ITEM_SPRING: u32 = 0xD;
+
+/// Actor profile names the block constructs.
+const PROFILE_YOSHI_EGG: u32 = 0x14A;
+const PROFILE_SPRING: u32 = 0x1F1;
+const PROFILE_IVY: u32 = 0x237;
+
+/// Sound ids.
+const SE_SPRING: u32 = 0x296;
+const SE_YOSHI_EGG: u32 = 0x25C;
+const SE_COIN: u32 = 0x238;
+const SE_ITEM_REMOTE: u32 = 0x237;
+const SE_ITEM_GHOST: u32 = 600;
+const SE_ITEM_BIG: u32 = 0x25A;
+const SE_ITEM: u32 = 599;
+/// SDA word holding the pointer to the stage's `SndObjctCmnMap`.
+const SOUND_MAP_SDA: usize = 0x5920;
+
+/// Callees by their symbol names.
+const PLAYER_CARRY_CHECK: usize = FN_800979B0; // dEn_c::PlayerCarryCheck(dActor_c*)
+const SET_SCORE: usize = FN_8009F770; // dEnCombo_c::setScore
+const TRG_TO_SRC_DIR: usize = FN_80064A30; // dActor_c::getTrgToSrcDir_Main
+const IS_STATUS: usize = FN_80056CF0; // daPlBase_c::isStatus(int)
+const GET_PLAYER: usize = FN_8005F900; // daPyMng_c::getPlayer(int)
+const GET_RIDE_PLAYER: usize = FN_8013AAA0; // dAcPy_c::getRidePlayer()
+const COMMON_CALLBACK_H: usize = FN_80020AA0;
+const BC_SET: usize = FN_8006D090; // dBc_c::set
+const BC_CHECK_HEAD: usize = FN_8006EF40; // dBc_c::checkHead(unsigned long)
+const CREATE_EFFECT: usize = FN_8016C890; // mEf::createEffect
+const CVT_SND_POS: usize = FN_8006A4B0; // dAudio::cvtSndObjctPos(const mVec3_c&)
+const START_SOUND: usize = FN_80198C30; // SndObjctCmnMap::startSound
+const CONSTRUCT: usize = FN_80064610; // dActor_c::construct
+const GET_YOSHI: usize = FN_8005FB70; // daPyMng_c::getYoshiDirectP(int)
+const GET_MODEL: usize = FN_80056E30; // daPlBase_c::getModel()
+const GET_YOSHI_NUM: usize = FN_8005FB00; // daPyMng_c::getYoshiNum()
+
+/// An item the block was asked to produce.
+#[derive(Clone, Copy)]
+struct ItemRequest(usize);
+
+impl ItemRequest {
+    unsafe fn pos_x(self) -> f32 {
+        platform::read_f32(self.0)
+    }
+    unsafe fn pos_y(self) -> f32 {
+        platform::read_f32(self.0 + 4)
+    }
+    /// The player who gets it (`0xFF` = none).
+    unsafe fn player(self) -> u8 {
+        platform::read_u8(self.0 + 0xC)
+    }
+    /// Index into the item tables.
+    unsafe fn item(self) -> u32 {
+        platform::read_u32(self.0 + 0x10)
+    }
+    /// Nonzero selects the second item table.
+    unsafe fn alt_table(self) -> u8 {
+        platform::read_u8(self.0 + 0x14)
+    }
+    unsafe fn role(self) -> u8 {
+        platform::read_u8(self.0 + 0x15)
+    }
+    unsafe fn extra(self) -> u8 {
+        platform::read_u8(self.0 + 0x16)
+    }
+}
+
+/// Calls the player-number slot of `actor` and reads the number.
+unsafe fn player_no_of(actor: usize) -> u8 {
+    let slot = vtable_method(actor, 0x60, VT_PLAYER_NO);
+    platform::read_u8(platform::call1(slot, actor as u32) as usize)
+}
+
+/// The block's position as a guest temporary.
+unsafe fn pos_words(block: usize) -> [f32; 3] {
+    let pos = DBaseActor::at(block).pos();
+    [pos.x(), pos.y(), pos.z()]
+}
+
+/// An enemy standing on a block that was just hit from below is knocked: it
+/// takes a combo score and is told which way it flies.
 ///
-/// Two paths, selected by the child's state byte `+0x38C`:
-///
-/// - **State `3`.** Entered only while `0x800979B0` answers `0` and the
-///   manager is neither started (`+0x689 == 0`) nor gated (`+0x67F != 0`).
-///   The digit comes from the manager's virtual slot `+0x6C`, is written to
-///   `+0x38D`, and the child's `+0x120` flag word is armed with bit `2`
-///   (`| 4`) exactly once: the child counter `+0x134` is incremented, clamped
-///   to `8`, and the new value plus the digit are handed to `0x8009F770` with
-///   the child's animation record at `+0x510`. Then `+0x366` is set, the
-///   `+0xAC`/`+0xD0` sums of both objects go to `0x80064A30` and its answer is
-///   stored at `+0x458`. A child whose id (`+8`) is `0x3C` and whose animation
-///   (`+0xDCA`) is `0xE`, `0xB` or `1` also sets the manager byte `+0x667`.
-/// - **State `0x19B`.** For a non-started, non-gated manager: write the digit
-///   of the manager's slot `+0x6C` to `+0x38D` and set `+0x366`. No counter
-///   and no sort key.
+/// For an enemy (`kind` 3) that nobody is carrying, on a block that has been
+/// hit from below (`head_hit`) and is not busy (`unk_689 == 0`): record the
+/// block's player number on it, count it once into the combo, mark its
+/// `block_hit_pending`, and set its knock direction. For the actor with
+/// profile `0x19B` it only records the player number and marks the hit.
 ///
 /// # Original
-/// - Ghidra: `FUN_80020910` at `0x80020910` (396 bytes)
+/// - `daEnBlockMain_c::common_callBackF_enemy(dActor_c*, dActor_c*)`,
+///   `0x80020910` (396 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/80020910_FUN_80020910.c`
 ///
 /// # Arguments
-/// - `this`: manager object (flags `+0x667`/`+0x67F`/`+0x689`, position
-///   `+0xAC`/`+0xD0`, vtable at `+0x60`).
-/// - `child`: added record (state `+0x38C`, digit `+0x38D`, flags `+0x120`,
-///   counter `+0x134`, id `+8`, animation `+0xDCA`, `+0x366`, sort key
-///   `+0x458`, slot player record at `+0x510`, vtable at `+0x60`).
-///
-/// # Returns
-/// Nothing.
+/// - `this`: the block. `other`: the actor on it.
 ///
 /// # Side effects
-/// Writes up to six child fields and one manager byte, invokes the `+0x6C`
-/// virtual slot of both objects (the child's twice), and calls `0x8009F770`
-/// and `0x80064A30`.
+/// Writes the other actor's player number, flags, combo count, hit flag and
+/// direction, may set the block's `unk_667`, calls `dEnCombo_c::setScore`.
 ///
 /// # Safety
-/// Both objects must be live, both `+0x60` vtables must expose `+0x6C`, and
-/// `child + 0x510` must be a record accepted by `0x8009F770`.
+/// Both actors must be live.
 ///
 /// # Confidence
-/// high - every guard, offset, clamp and store is literal in the raw words; the
-/// only interpretation is the role of the two records, which follows
-/// [`fn_80020bf0`] and the wave-101 panel bodies.
-pub unsafe fn fn_80020910(this: usize, child: usize) {
-    if platform::read_u8(child + 0x38C) == 3 {
-        let idle = platform::call1(FN_800979B0, p32(child)) == 0;
-        let not_started = crate::game::layouts::DaEnBlockMain::at(this as usize).unk_689() == 0;
-        let gated = crate::game::layouts::DaEnBlockMain::at(this as usize).unk_67f() != 0;
-        if idle && not_started && gated {
-            let digit_slot = vtable_method(this, 0x60, 0x6C);
-            let digit = platform::read_u8(platform::call1(digit_slot, p32(this)) as usize);
-            platform::write_u8(child + 0x38D, digit);
+/// high - every guard, offset, clamp and store is literal in the listing.
+pub unsafe fn fn_80020910(this: usize, other: usize) {
+    let block = DaEnBlockMain::at(this);
+    if DActor::at(other).kind() == KIND_ENEMY {
+        let idle = platform::call1(PLAYER_CARRY_CHECK, other as u32) == 0;
+        let not_busy = block.unk_689() == 0;
+        let head_hit = block.head_hit() != 0;
+        if idle && not_busy && head_hit {
+            let player_no = player_no_of(this);
+            DActor::at(other).set_owner_player(player_no as i8);
 
-            let flags = platform::read_u32(child + 0x120);
-            if flags & 4 == 0 {
-                platform::write_u32(child + 0x120, flags | 4);
-                let next = platform::read_u32(child + 0x134).wrapping_add(1);
-                platform::write_u32(child + 0x134, next);
-                if next > 7 {
-                    platform::write_u32(child + 0x134, 8);
+            let flags = DBaseActor::at(other).flags_120();
+            if flags & FLAG_COUNTED == 0 {
+                DBaseActor::at(other).set_flags_120(flags | FLAG_COUNTED);
+                let actor = DActor::at(other);
+                let next = actor.unk_134().wrapping_add(1);
+                actor.set_unk_134(next);
+                if next > COMBO_MAX - 1 {
+                    actor.set_unk_134(COMBO_MAX);
                 }
-                let index = platform::read_u32(child + 0x134);
-                let slot = vtable_method(child, 0x60, 0x6C);
-                let played = platform::read_u8(platform::call1(slot, p32(child)) as usize);
+                let combo = actor.unk_134();
+                let played = player_no_of(other);
                 platform::call4(
-                    FN_8009F770,
-                    p32(child + 0x510),
-                    p32(child),
-                    index,
+                    SET_SCORE,
+                    (other + ENEMY_COMBO) as u32,
+                    other as u32,
+                    combo,
                     played as u32,
                 );
             }
 
-            platform::write_u8(child + 0x366, 1);
+            DActor::at(other).set_block_hit_pending(true);
             // observed: the original promotes the two `fadds` sums to `double`
             // for the call; the integer argument registers are unused.
-            let key = call_2f_2u(
-                FN_80064A30,
-                platform::read_f32(child + 0xAC) + platform::read_f32(child + 0xD0),
-                crate::game::layouts::DBaseActor::at(this as usize).pos().x() + crate::game::layouts::DBaseActor::at(this as usize).center_offset().x(),
-                0,
-                0,
-            );
-            platform::write_u8(child + 0x458, key as u8);
+            let other_x = DBaseActor::at(other).pos().x() + DBaseActor::at(other).center_offset().x();
+            let block_x = DBaseActor::at(this).pos().x() + DBaseActor::at(this).center_offset().x();
+            let dir = call_2f_2u(TRG_TO_SRC_DIR, other_x, block_x, 0, 0);
+            DEn::at(other).set_unk_458(dir as u8);
 
-            if platform::read_u16(child + 8) == 0x3C {
-                let animation = platform::read_u16(child + 0xDCA);
-                if animation == 0xE || animation == 0xB || animation == 1 {
-                    crate::game::layouts::DaEnBlockMain::at(this as usize).set_unk_667(1);
+            if FBase::at(other).profile_name() == PROFILE_ITEM {
+                let state = platform::read_u16(other + ITEM_FIELD_DCA);
+                if state == 0xE || state == 0xB || state == 1 {
+                    block.set_unk_667(1);
                 }
             }
         }
-    } else if platform::read_u16(child + 8) == 0x19B
-        && crate::game::layouts::DaEnBlockMain::at(this as usize).unk_689() == 0
-        && crate::game::layouts::DaEnBlockMain::at(this as usize).unk_67f() != 0
+    } else if FBase::at(other).profile_name() == PROFILE_19B
+        && block.unk_689() == 0
+        && block.head_hit() != 0
     {
-        let slot = vtable_method(this, 0x60, 0x6C);
-        let digit = platform::read_u8(platform::call1(slot, p32(this)) as usize);
-        platform::write_u8(child + 0x38D, digit);
-        platform::write_u8(child + 0x366, 1);
+        let player_no = player_no_of(this);
+        DActor::at(other).set_owner_player(player_no as i8);
+        DActor::at(other).set_block_hit_pending(true);
     }
 }
 
-/// Maps one controller input bit onto the manager's button state.
+/// Head callback shared by all blocks: notes the player who hit from below.
 ///
-/// The body only runs for children whose `+0x38C` byte is `1` or `2`. The
-/// manager's input word `+0x60C` is tested for bit `3` (`0x8`) and bit `5`
-/// (`0x20`); if neither is set the call answers `0`.
-///
-/// - Bit `3` also stores `1` at `+0x64C`.
-/// - A set count word `+0x660` together with the started byte `+0x689 == 1`
-///   raises bit `1` of the manager mask `+0x68A`.
-/// - The current digit comes from the child's virtual slot `+0x6C`. A digit of
-///   `-1` (`0xFF`) returns the manager unchanged.
-/// - Otherwise the digit is re-resolved through the child's virtual slot
-///   `+0xE0` and, when that answers non-zero, through `0x8005F900(digit)` and
-///   `0x8013AAA0()`; the last of those answers replaces the digit with the
-///   current controller object's own slot `+0x6C` byte.
-/// - The final digit is stored in the per-digit record `this + 0x66C + digit`,
-///   `+0x680` is set to `1`, and `+0x38D` receives the digit.
+/// Only for a player or Yoshi, and only if the block's `hit_mask` accepts it
+/// (bit 3 also sets `unk_64c`). The player number is taken from the actor, or
+/// from its rider when it has one.
 ///
 /// # Original
-/// - Ghidra: `FUN_80020aa0` at `0x80020AA0` (308 bytes)
+/// - `daEnBlockMain_c::common_callBackH(dActor_c*, dActor_c*)`, `0x80020AA0`
+///   (308 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/80020aa0_FUN_80020aa0.c`
 ///
 /// # Arguments
-/// - `this`: manager object (input `+0x60C`, `+0x64C`, count `+0x660`,
-///   started `+0x689`, mask `+0x68A`, digits `+0x66C`, button `+0x680`,
-///   digit byte `+0x38D`).
-/// - `child`: controller record (state `+0x38C`, vtable at `+0x60`).
+/// - `this`: the block. `other`: the actor that hit it.
 ///
 /// # Returns
-/// `this` when the input bit was consumed, `0` when the child state or the
-/// input word does not match.
+/// `this` when the hit was accepted, `0` when it was rejected.
 ///
 /// # Side effects
-/// Stores into the manager and its per-digit record; up to four indirect
-/// calls, one of them through the current controller object.
+/// Sets `head_players[n]`, `hit_type`, the actor's `owner_player` on the block
+/// and possibly `unk_64c` and `foot_flags`; up to four indirect calls.
 ///
 /// # Safety
-/// `child + 0x60` must be a live vtable with slots `+0x6C` and `+0xE0`, and the
-/// resolved `+0x66C + digit` address must be writable.
+/// `other` must be a live actor.
 ///
 /// # Confidence
-/// high - the two input bits, the digit fallback chain and every store are
-/// literal; only the field roles are named.
-pub unsafe fn fn_80020aa0(this: usize, child: usize) -> usize {
-    let state = platform::read_u8(child + 0x38C);
-    if state != 1 && state != 2 {
+/// high - the two hit bits, the rider fallback and every store are literal.
+pub unsafe fn fn_80020aa0(this: usize, other: usize) -> usize {
+    let block = DaEnBlockMain::at(this);
+    let kind = DActor::at(other).kind();
+    if kind != KIND_PLAYER && kind != KIND_YOSHI {
         return 0;
     }
 
-    let input = crate::game::layouts::DaEnBlockMain::at(this as usize).unk_60c();
-    let primary = input & 8 != 0;
-    let secondary = input & 0x20 != 0;
+    let hit_mask = block.hit_mask();
+    let primary = hit_mask & 8 != 0;
+    let secondary = hit_mask & 0x20 != 0;
     if !primary && !secondary {
         return 0;
     }
 
     if primary {
-        crate::game::layouts::DaEnBlockMain::at(this as usize).set_unk_64c(1);
+        block.set_unk_64c(1);
     }
-    if crate::game::layouts::DaEnBlockMain::at(this as usize).unk_660() != 0 && crate::game::layouts::DaEnBlockMain::at(this as usize).unk_689() == 1 {
-        let mask = crate::game::layouts::DaEnBlockMain::at(this as usize).unk_68a();
-        crate::game::layouts::DaEnBlockMain::at(this as usize).set_unk_68a(mask | 2);
+    if block.unk_660() != 0 && block.unk_689() == 1 {
+        let flags = block.foot_flags();
+        block.set_foot_flags(flags | 2);
     }
 
-    let slot = vtable_method(child, 0x60, 0x6C);
-    let mut digit = platform::read_u8(platform::call1(slot, p32(child)) as usize) as i8;
-    if digit == -1 {
+    let mut player_no = player_no_of(other) as i8;
+    if player_no == -1 {
         return this;
     }
 
-    if child != 0 {
-        let owner_slot = vtable_method(child, 0x60, 0xE0);
-        if platform::call1(owner_slot, p32(child)) != 0 {
-            // observed: the digit is sign-extended into `r3` (`extsb`).
-            let player = platform::call1(FN_8005F900, digit as i32 as u32);
-            if player != 0 {
-                // observed: the player is still in r3 for 0x8013AAA0.
-                let controller = platform::call1(FN_8013AAA0, player) as usize;
-                if controller != 0 {
-                    let controller_slot = vtable_method(controller, 0x60, 0x6C);
-                    digit =
-                        platform::read_u8(platform::call1(controller_slot, p32(controller)) as usize)
-                            as i8;
+    if other != 0 {
+        let has_rider = vtable_method(other, 0x60, VT_HAS_RIDER);
+        if platform::call1(has_rider, other as u32) != 0 {
+            // observed: the number is sign-extended into `r3` (`extsb`).
+            let mount = platform::call1(GET_PLAYER, player_no as i32 as u32);
+            if mount != 0 {
+                // observed: the player is still in r3 for getRidePlayer.
+                let rider = platform::call1(GET_RIDE_PLAYER, mount) as usize;
+                if rider != 0 {
+                    player_no = player_no_of(rider) as i8;
                 }
             }
         }
     }
 
-    // observed: `add` with the sign-extended digit, then the fixup stores.
-    let record = this.wrapping_add(0x66C).wrapping_add(digit as i32 as isize as usize);
-    platform::write_u8(record, digit as u8);
-    crate::game::layouts::DaEnBlockMain::at(this as usize).set_unk_680(1);
-    crate::game::layouts::DActor::at(this as usize).set_owner_player((digit as u8) as i8);
+    // observed: `add` with the sign-extended number, then the fixup stores.
+    let record = (block.head_players_addr() as usize).wrapping_add(player_no as i32 as isize as usize);
+    platform::write_u8(record, player_no as u8);
+    block.set_hit_type(HIT_HEAD);
+    DActor::at(this).set_owner_player(player_no);
     this
 }
 
-/// Controller-side button gate, ending in the shared child notification.
+/// Foot callback: notes a player on top of the block, then runs the enemy
+/// check.
 ///
-/// For children whose `+0x38C` byte is `1` or `2`:
-///
-/// - While the manager has not started (`+0x689 == 0`) and the count word
-///   `+0x660` is set, `0x80056CF0(child, 0x1C)` is asked first and
-///   `0x80056CF0(child, 0x1F)` only if the first answered `0`; a hit raises bit
-///   `0` of the mask `+0x68A`.
-/// - The current digit (child's slot `+0x6C`) is written to
-///   `this + 0x668 + digit` and `this + 0x685 + digit` is set to `1`, unless
-///   the digit is `-1`.
-/// - The idle flag is `child[+0x1090] == 0 || child[+0x1090] == 3`. Input
-///   `0x1F` sets `+0x680 = 2` unconditionally; afterwards the "held" branch
-///   uses `0x1E` when `+0x68B == 1` and the child is not idle, and `0x1C`
-///   otherwise, again setting `+0x680 = 2` on a hit.
-///
-/// The body always finishes with a tail call to [`fn_80020910`].
+/// While the block is not busy and `unk_660` is set, a hip-attack status
+/// (`isStatus` `0x1C` or `0x1F`) marks `foot_flags`. The player is recorded in
+/// `foot_players`/`foot_seen`. `isStatus(0x1F)` marks a foot hit; then `0x1C`
+/// (or `0x1E` for a big player on a block with `unk_68b == 1`) does too. It
+/// always ends in [`fn_80020910`].
 ///
 /// # Original
-/// - Ghidra: `FUN_80020bf0` at `0x80020BF0` (364 bytes)
+/// - `daEnBlockMain_c::callBackF(dActor_c*, dActor_c*)`, `0x80020BF0`
+///   (364 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/80020bf0_FUN_80020bf0.c`
 ///
 /// # Arguments
-/// - `this`: manager object (`+0x660`, `+0x668`, `+0x680`, `+0x685`, `+0x689`,
-///   `+0x68A`, `+0x68B`).
-/// - `child`: controller record (state `+0x38C`, `+0x1090`, vtable `+0x60`).
-///
-/// # Returns
-/// Nothing.
+/// - `this`: the block. `other`: the actor on top.
 ///
 /// # Side effects
-/// Two or three input tests, two stores per digit record, and the
-/// [`fn_80020910`] call which writes the child and the manager.
+/// Status tests, `foot_*` and `hit_type` stores, and everything
+/// [`fn_80020910`] does.
 ///
 /// # Safety
-/// `child + 0x60` must expose slot `+0x6C`; the `+0x668`/`+0x685` records must
-/// be writable for any digit the child reports.
+/// `other` must be a live actor.
 ///
 /// # Confidence
-/// high - the input ids, the branch order and the tail call are literal.
-pub unsafe fn fn_80020bf0(this: usize, child: usize) {
-    let state = platform::read_u8(child + 0x38C);
-    if (state == 1 || state == 2) && child != 0 {
-        if crate::game::layouts::DaEnBlockMain::at(this as usize).unk_689() == 0 && crate::game::layouts::DaEnBlockMain::at(this as usize).unk_660() != 0 {
-            let pressed = if platform::call2(FN_80056CF0, p32(child), 0x1C) != 0 {
+/// high - the status ids, the branch order and the tail call are literal.
+pub unsafe fn fn_80020bf0(this: usize, other: usize) {
+    let block = DaEnBlockMain::at(this);
+    let kind = DActor::at(other).kind();
+    if (kind == KIND_PLAYER || kind == KIND_YOSHI) && other != 0 {
+        if block.unk_689() == 0 && block.unk_660() != 0 {
+            let attacking = if platform::call2(IS_STATUS, other as u32, STATUS_1C) != 0 {
                 true
             } else {
-                platform::call2(FN_80056CF0, p32(child), 0x1F) != 0
+                platform::call2(IS_STATUS, other as u32, STATUS_1F) != 0
             };
-            if pressed {
-                let mask = crate::game::layouts::DaEnBlockMain::at(this as usize).unk_68a();
-                crate::game::layouts::DaEnBlockMain::at(this as usize).set_unk_68a(mask | 1);
+            if attacking {
+                let flags = block.foot_flags();
+                block.set_foot_flags(flags | 1);
             }
         }
 
-        let slot = vtable_method(child, 0x60, 0x6C);
-        let digit = platform::read_u8(platform::call1(slot, p32(child)) as usize) as i8;
-        if digit != -1 {
-            // observed: one signed index shared by the two record fields.
-            let record = this.wrapping_add(digit as i32 as isize as usize);
-            platform::write_u8(record + 0x668, digit as u8);
-            platform::write_u8(record + 0x685, 1);
+        let player_no = player_no_of(other) as i8;
+        if player_no != -1 {
+            let index = player_no as i32 as isize as usize;
+            platform::write_u8((block.foot_players_addr() as usize).wrapping_add(index), player_no as u8);
+            platform::write_u8((block.foot_seen_addr() as usize).wrapping_add(index), 1);
         }
 
-        let mode = platform::read_u32(child + 0x1090);
-        let idle = mode == 0 || mode == 3;
-
-        if platform::call2(FN_80056CF0, p32(child), 0x1F) != 0 {
-            crate::game::layouts::DaEnBlockMain::at(this as usize).set_unk_680(2);
+        let powerup = platform::read_u32(other + PLAYER_POWERUP);
+        let small = powerup == 0 || powerup == 3;
+        if platform::call2(IS_STATUS, other as u32, STATUS_1F) != 0 {
+            block.set_hit_type(HIT_FOOT);
         }
-
-        if crate::game::layouts::DaEnBlockMain::at(this as usize).unk_68b() != 1 || idle {
-            if platform::call2(FN_80056CF0, p32(child), 0x1C) != 0 {
-                crate::game::layouts::DaEnBlockMain::at(this as usize).set_unk_680(2);
+        if block.unk_68b() != 1 || small {
+            if platform::call2(IS_STATUS, other as u32, STATUS_1C) != 0 {
+                block.set_hit_type(HIT_FOOT);
             }
-        } else if platform::call2(FN_80056CF0, p32(child), 0x1E) != 0 {
-            crate::game::layouts::DaEnBlockMain::at(this as usize).set_unk_680(2);
+        } else if platform::call2(IS_STATUS, other as u32, STATUS_1E) != 0 {
+            block.set_hit_type(HIT_FOOT);
         }
     }
 
-    crate::platform::in_frame(0x8002_0910, || fn_80020910(this, child));
+    crate::platform::in_frame(0x8002_0910, || fn_80020910(this, other));
 }
 
-/// Sets the manager's notification gate when [`fn_80020aa0`] succeeds.
-///
-/// The two operand registers of this body are forwarded unchanged to
-/// `0x80020AA0`, which is why Ghidra types the callee's arguments as absent:
-/// the wrapper only tests the returned object and stores `1` at `+0x67F`.
+/// Head callback: [`fn_80020aa0`], and on success marks `head_hit`.
 ///
 /// # Original
-/// - Ghidra: `FUN_80020e70` at `0x80020E70` (48 bytes)
+/// - `daEnBlockMain_c::callBackH(dActor_c*, dActor_c*)`, `0x80020E70`
+///   (48 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/80020e70_FUN_80020e70.c`
 ///
 /// # Arguments
-/// - `this`: manager object; forwarded to [`fn_80020aa0`].
-/// - `child`: controller record; forwarded to [`fn_80020aa0`].
-///
-/// # Returns
-/// Nothing.
+/// - `this`: the block. `other`: the actor that hit it.
 ///
 /// # Side effects
-/// One indirect call and, on success, the store `this[+0x67F] = 1`.
+/// Those of `common_callBackH`, plus `head_hit = 1`.
 ///
 /// # Safety
-/// The pair must satisfy [`fn_80020aa0`]'s requirements.
+/// As [`fn_80020aa0`].
 ///
 /// # Confidence
-/// high - the call, the null test and the store are literal; the pass-through
-/// argument pair is proven by [`fn_80020bf0`], which reads the same two
-/// objects' fields.
-pub unsafe fn fn_80020e70(this: usize, child: usize) {
-    let manager = platform::call2(FN_80020AA0, p32(this), p32(child)) as usize;
-    if manager != 0 {
-        platform::write_u8(manager + 0x67F, 1);
+/// high - a two-instruction wrapper.
+pub unsafe fn fn_80020e70(this: usize, other: usize) {
+    let accepted = platform::call2(COMMON_CALLBACK_H, this as u32, other as u32) as usize;
+    if accepted != 0 {
+        DaEnBlockMain::at(accepted).set_head_hit(1);
     }
 }
 
-/// Second copy of [`fn_80020e70`].
-///
-/// Byte-identical to `0x80020E70`: forward the two operands to `0x80020AA0`
-/// and set `+0x67F = 1` on a non-null answer.
+/// Head callback of the plain blocks: the same code as [`fn_80020e70`].
 ///
 /// # Original
-/// - Ghidra: `FUN_80020ea0` at `0x80020EA0` (48 bytes)
+/// - `daEnBlockMain_c::nomal_callBackH(dActor_c*, dActor_c*)`, `0x80020EA0`
+///   (48 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/80020ea0_FUN_80020ea0.c`
 ///
 /// # Arguments
-/// - `this`: manager object; forwarded to [`fn_80020aa0`].
-/// - `child`: controller record; forwarded to [`fn_80020aa0`].
-///
-/// # Returns
-/// Nothing.
+/// - `this`: the block. `other`: the actor that hit it.
 ///
 /// # Side effects
-/// One indirect call and, on success, the store `this[+0x67F] = 1`.
+/// Those of `common_callBackH`, plus `head_hit = 1`.
 ///
 /// # Safety
-/// The pair must satisfy [`fn_80020aa0`]'s requirements.
+/// As [`fn_80020aa0`].
 ///
 /// # Confidence
-/// high - byte-identical to [`fn_80020e70`]; both bodies are listed as separate
-/// vtable entries by `crate::game::enemies`.
-pub unsafe fn fn_80020ea0(this: usize, child: usize) {
-    let manager = platform::call2(FN_80020AA0, p32(this), p32(child)) as usize;
-    if manager != 0 {
-        platform::write_u8(manager + 0x67F, 1);
+/// high - a two-instruction wrapper.
+pub unsafe fn fn_80020ea0(this: usize, other: usize) {
+    let accepted = platform::call2(COMMON_CALLBACK_H, this as u32, other as u32) as usize;
+    if accepted != 0 {
+        DaEnBlockMain::at(accepted).set_head_hit(1);
     }
 }
 
-/// Hands one child's current digit to the active manager group.
-///
-/// The child's virtual slot `+0x6C` (vtable at `child + 0x60`) answers the
-/// current digit byte. When that byte is not `0xFF`, it is stored into
-/// `this + 0x670 + digit` and mirrored at `this + 0x674`. The button state
-/// `+0x680` is forced to `3` first, and the caller's mode byte is written to
-/// `+0x68D`.
+/// Records a side hit: who hit, and which way the block bounces.
 ///
 /// # Original
-/// - Ghidra: `FUN_80020ed0` at `0x80020ED0` (112 bytes)
+/// - `daEnBlockMain_c::side_block_moveset(daEnBlockMain_c*, dActor_c*,
+///   unsigned char)`, `0x80020ED0` (108 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/80020ed0_FUN_80020ed0.c`
 ///
 /// # Arguments
-/// - `this`: manager object (digit group `+0x670`, mirror `+0x674`, button
-///   state `+0x680`, mode `+0x68D`).
-/// - `child`: record whose `+0x60` vtable exposes the digit at `+0x6C`.
-/// - `mode`: value copied to `+0x68D`.
-///
-/// # Returns
-/// Nothing.
+/// - `this`: the block. `other`: the actor. `move_dir`: bounce direction.
 ///
 /// # Side effects
-/// Writes `+0x680 = 3`, one digit slot, `+0x674` and `+0x68D`.
+/// `hit_type = 3`, `wall_players[n]`, `last_wall_player`, `move_dir`.
 ///
 /// # Safety
-/// `child + 0x60` must be a live vtable; `this` must be writable through
-/// `+0x68D` and the selected digit slot.
+/// `other` must be a live actor.
 ///
 /// # Confidence
-/// high - the virtual chain, the `0xFF` sentinel test and all three stores are
-/// literal in the raw words and the export.
-pub unsafe fn fn_80020ed0(this: usize, child: usize, mode: u8) {
-    crate::game::layouts::DaEnBlockMain::at(this as usize).set_unk_680(3);
-
-    let digit_slot = vtable_method(child, 0x60, 0x6C);
-    let digit = platform::read_u8(platform::call1(digit_slot, p32(child)) as usize);
-    if digit != 0xFF {
-        platform::write_u8(this + 0x670 + digit as usize, digit);
-        crate::game::layouts::DaEnBlockMain::at(this as usize).set_unk_674(digit);
+/// high - every store is literal.
+pub unsafe fn fn_80020ed0(this: usize, other: usize, move_dir: u8) {
+    let block = DaEnBlockMain::at(this);
+    block.set_hit_type(HIT_WALL);
+    let player_no = player_no_of(other);
+    if player_no != 0xFF {
+        platform::write_u8(block.wall_players_addr() as usize + player_no as usize, player_no);
+        block.set_last_wall_player(player_no);
     }
-
-    crate::game::layouts::DaEnBlockMain::at(this as usize).set_unk_68d(mode);
+    block.set_move_dir(move_dir);
 }
 
-/// Consumes a state-`3` child when the owner test accepts it.
+/// Wall callback for a kicked shell.
 ///
-/// Two guards are required: the child's state byte `+0x38C` equals `3`, and
-/// bit `0` of the child's word `+0x4FC` is set. The child's owner object at
-/// `+0x394` then answers through virtual slot `+0x28`; the returned object's
-/// virtual slot `+0x14` is called with the descriptor `0x80353A64`. A non-zero
-/// answer forwards to [`fn_80020ed0`].
+/// If `other` is an enemy whose shell flag is set and it is in the state at
+/// `0x80353A64`, records a side hit ([`fn_80020ed0`]).
 ///
 /// # Original
-/// - Ghidra: `FUN_80020f40` at `0x80020F40` (176 bytes)
+/// - `daEnBlockMain_c::shell_callBackW(dActor_c*, dActor_c*, unsigned char)`,
+///   `0x80020F40` (192 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/80020f40_FUN_80020f40.c`
 ///
 /// # Arguments
-/// - `this`: manager object, forwarded to [`fn_80020ed0`].
-/// - `child`: candidate record (state `+0x38C`, flags `+0x4FC`, owner
-///   `+0x394`).
-/// - `mode`: value forwarded to [`fn_80020ed0`].
+/// - `this`: the block. `other`: the enemy. `move_dir`: bounce direction.
 ///
 /// # Returns
-/// `1` when the child was consumed, `0` otherwise.
+/// `1` if the shell hit, else `0`.
 ///
 /// # Side effects
-/// Two virtual calls; [`fn_80020ed0`] runs only on success.
+/// Virtual calls on the enemy's state manager, then [`fn_80020ed0`].
 ///
 /// # Safety
-/// The `+0x394` owner chain must expose live vtables; `this` and `child` must
-/// be readable/writable as used.
+/// `other` must be a live `dActorMultiState_c`.
 ///
 /// # Confidence
-/// medium - the guards and both virtual offsets are literal, but the owner
-/// object type and the `0x80353A64` descriptor are not identified.
-pub unsafe fn fn_80020f40(this: usize, child: usize, mode: u8) -> u32 {
-    if platform::read_u8(child + 0x38C) != 3 {
+/// high - both guards and both slots are literal.
+pub unsafe fn fn_80020f40(this: usize, other: usize, move_dir: u8) -> u32 {
+    if DActor::at(other).kind() != KIND_ENEMY {
         return 0;
     }
-    if (platform::read_u32(child + 0x4FC) & 1) == 0 {
+    if (platform::read_u32(other + SHELL_HIT_FLAGS) & 1) == 0 {
         return 0;
     }
-
-    let owner_slot = vtable_method(child + 0x394, 0, 0x28);
-    let owner = platform::call1(owner_slot, p32(child + 0x394)) as usize;
-    let test_slot = vtable_method(owner, 0, 0x14);
-    if platform::call2(test_slot, p32(owner), p32(DAT_80353A64)) != 0 {
-        crate::platform::in_frame(0x8002_0ED0, || fn_80020ed0(this, child, mode));
+    let state_mgr = other + 0x394;
+    let get_state = vtable_method(state_mgr, 0, 0x28);
+    let state = platform::call1(get_state, state_mgr as u32) as usize;
+    let is_state = vtable_method(state, 0, 0x14);
+    if platform::call2(is_state, state as u32, DAT_80353A64 as u32) != 0 {
+        crate::platform::in_frame(0x8002_0ED0, || fn_80020ed0(this, other, move_dir));
         return 1;
     }
-
     0
 }
 
-/// Latches the manager's button/flag markers from the input word.
+/// Wall callback for enemies only.
 ///
-/// Bit `1` of `+0x60C` sets the pending marker `+0x67D = 1` and stores `flag`
-/// at `+0x67E`. Otherwise, when any of bits `3`/`5` (`0x28`) is set, the
-/// general marker `+0x67F = 1` is set. A null `this` returns immediately.
+/// With `hit_mask` bit 1 set, queues `wall_hit_pending` with `arg`; otherwise
+/// bits 3 or 5 count as a hit from below.
 ///
 /// # Original
-/// - Ghidra: `FUN_80021100` at `0x80021100` (56 bytes)
+/// - `daEnBlockMain_c::enemy_only_callBackW(dActor_c*, dActor_c*, unsigned
+///   char)`, `0x80021100` (80 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/80021100_FUN_80021100.c`
 ///
 /// # Arguments
-/// - `this`: manager object, or `0` to do nothing.
-/// - `_arg2`: unused; the original overwrites `r4` with the `+0x60C` load.
-/// - `flag`: byte stored at `+0x67E` on the bit-`1` path.
-///
-/// # Returns
-/// Nothing.
+/// - `this`: the block. `_other`: unused. `arg`: stored with the pending hit.
 ///
 /// # Side effects
-/// Writes `+0x67D`/`+0x67E` or `+0x67F`.
+/// `wall_hit_pending`/`wall_hit_arg` or `head_hit`.
 ///
 /// # Safety
-/// A non-null `this` must be writable through `+0x67F`.
+/// `this` must be `0` or a live block.
 ///
 /// # Confidence
-/// high - the null test, the two bit masks and the three stores are literal.
-pub unsafe fn fn_80021100(this: usize, _arg2: u32, flag: u8) {
+/// high - the two masks are literal.
+pub unsafe fn fn_80021100(this: usize, _other: u32, arg: u8) {
     if this == 0 {
         return;
     }
-
-    let input = crate::game::layouts::DaEnBlockMain::at(this as usize).unk_60c();
-    if (input & 2) != 0 {
-        crate::game::layouts::DaEnBlockMain::at(this as usize).set_unk_67d(1);
-        crate::game::layouts::DaEnBlockMain::at(this as usize).set_unk_67e(flag);
+    let block = DaEnBlockMain::at(this);
+    let hit_mask = block.hit_mask();
+    if (hit_mask & 2) != 0 {
+        block.set_wall_hit_pending(1);
+        block.set_wall_hit_arg(arg);
         return;
     }
-    if (input & 0x28) == 0 {
+    if (hit_mask & 0x28) == 0 {
         return;
     }
-    crate::game::layouts::DaEnBlockMain::at(this as usize).set_unk_67f(1);
+    block.set_head_hit(1);
 }
 
-/// Selects the active manager digit group and returns its mode.
+/// Reads the recorded hits once per update and decides what happened.
 ///
-/// Three groups are read left to right, each with the same `0xFF` sentinel
-/// rule, and the selected byte is mirrored to `+0x694` (and, for two groups,
-/// to `+0x284`):
-///
-/// - **Pending/primary (`+0x67F != 0` or `+0x64C != 0`).** Copies
-///   `+0x66C..+0x66F` to `+0x694`/`+0x284`, sets `+0x68D = 2`, and answers
-///   `1`, or `3` when `+0x64C` is non-zero.
-/// - **Button state `2`.** Copies `+0x668..+0x66B` to `+0x694` only, sets
-///   `+0x68D = 3`, and answers `2`.
-/// - **Button state `3`.** Copies `+0x670..+0x673` to `+0x694`/`+0x284`, sets
-///   `+0x68D = 2`, and answers `1`, or `3` when `+0x64C` is non-zero.
+/// A hit from below (`head_hit`/`unk_64c`) picks the last player of
+/// `head_players`, then `hit_type` 2 (top) or 3 (side) overrides it. Each case
+/// writes `hit_player` and the bounce direction `move_dir`.
 ///
 /// # Original
-/// - Ghidra: `FUN_800212c0` at `0x800212C0` (424 bytes)
+/// - `daEnBlockMain_c::ObjBgHitCheck()`, `0x800212C0` (556 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/800212c0_FUN_800212c0.c`
 ///
-/// # Arguments
-/// - `this`: manager object (groups `+0x668`/`+0x66C`/`+0x670`, markers
-///   `+0x64C`/`+0x67F`, button state `+0x680`, outputs `+0x68D`/`+0x694`,
-///   mirror `+0x284`).
-///
 /// # Returns
-/// `0` when no group was selected, `1`/`3` for the first and third groups, or
-/// `2` for the button-state-`2` group.
+/// `0` no hit, `1` a hit from below or from a side, `2` a hit from above, `3`
+/// the same as `1` with `unk_64c` set.
 ///
 /// # Side effects
-/// Writes the selected digit, its mirror and the mode byte.
+/// Writes `hit_player`, `move_dir` and the player number in the block's `dBc_c`.
 ///
 /// # Safety
-/// `this` must be readable and writable through `+0x694`.
+/// `this` must be a live block.
 ///
 /// # Confidence
-/// high - the three groups, their sentinel tests, the mode rule and every
-/// store order are literal; only the mode meanings are unnamed.
+/// high - the order of the three cases and every store are literal.
 pub unsafe fn fn_800212c0(this: usize) -> u32 {
-    let mut mode: u32 = 0;
+    let block = DaEnBlockMain::at(this);
+    let mut result: u32 = 0;
 
-    if crate::game::layouts::DaEnBlockMain::at(this as usize).unk_67f() != 0 || crate::game::layouts::DaEnBlockMain::at(this as usize).unk_64c() != 0 {
-        crate::game::layouts::DaEnBlockMain::at(this as usize).set_unk_694(0);
-        for offset in [0x66Cusize, 0x66D, 0x66E, 0x66F] {
-            let digit = platform::read_u8(this + offset);
-            if digit != 0xFF {
-                crate::game::layouts::DaEnBlockMain::at(this as usize).set_unk_694(digit);
-                platform::write_u8(this + 0x284, digit);
+    if block.head_hit() != 0 || block.unk_64c() != 0 {
+        block.set_hit_player(0);
+        let head = block.head_players_addr() as usize;
+        for index in 0..4usize {
+            let player_no = platform::read_u8(head + index);
+            if player_no != 0xFF {
+                block.set_hit_player(player_no);
+                platform::write_u8(this + BC_PLAYER_NO, player_no);
             }
         }
-        crate::game::layouts::DaEnBlockMain::at(this as usize).set_unk_68d(2);
-        mode = 1;
-        if crate::game::layouts::DaEnBlockMain::at(this as usize).unk_64c() != 0 {
-            mode = 3;
+        block.set_move_dir(MOVE_UP);
+        result = 1;
+        if block.unk_64c() != 0 {
+            result = 3;
         }
     }
 
-    let button = crate::game::layouts::DaEnBlockMain::at(this as usize).unk_680();
-    if button == 2 {
-        crate::game::layouts::DaEnBlockMain::at(this as usize).set_unk_694(0);
-        for offset in [0x668usize, 0x669, 0x66A, 0x66B] {
-            let digit = platform::read_u8(this + offset);
-            if digit != 0xFF {
-                crate::game::layouts::DaEnBlockMain::at(this as usize).set_unk_694(digit);
+    let hit_type = block.hit_type();
+    if hit_type == HIT_FOOT {
+        block.set_hit_player(0);
+        let foot = block.foot_players_addr() as usize;
+        for index in 0..4usize {
+            let player_no = platform::read_u8(foot + index);
+            if player_no != 0xFF {
+                block.set_hit_player(player_no);
             }
         }
-        crate::game::layouts::DaEnBlockMain::at(this as usize).set_unk_68d(3);
-        mode = 2;
-    } else if button == 3 {
-        crate::game::layouts::DaEnBlockMain::at(this as usize).set_unk_694(0);
-        mode = 1;
-        if crate::game::layouts::DaEnBlockMain::at(this as usize).unk_64c() != 0 {
-            mode = 3;
+        block.set_move_dir(MOVE_DOWN);
+        result = 2;
+    } else if hit_type == HIT_WALL {
+        block.set_hit_player(0);
+        result = 1;
+        if block.unk_64c() != 0 {
+            result = 3;
         }
-        crate::game::layouts::DaEnBlockMain::at(this as usize).set_unk_68d(2);
-        for offset in [0x670usize, 0x671, 0x672, 0x673] {
-            let digit = platform::read_u8(this + offset);
-            if digit != 0xFF {
-                crate::game::layouts::DaEnBlockMain::at(this as usize).set_unk_694(digit);
-                platform::write_u8(this + 0x284, digit);
+        block.set_move_dir(MOVE_UP);
+        let wall = block.wall_players_addr() as usize;
+        for index in 0..4usize {
+            let player_no = platform::read_u8(wall + index);
+            if player_no != 0xFF {
+                block.set_hit_player(player_no);
+                platform::write_u8(this + BC_PLAYER_NO, player_no);
             }
         }
     }
 
-    mode
+    result
 }
 
-/// Scans the four pending slots once per frame.
+/// Common body of the two "bounce pushes players off" checks.
 ///
-/// The scan only runs while the frame/time float at `SDA2_BASE - 0x7DEC` is
-/// strictly below `this + 0xEC` and `+0x689` is not `1`. For each of the four
-/// slots, a clear done flag (`this + i + 0x675 == 0`) and a slot byte
-/// (`this + i + 0x668`) other than `0xFF` invoke [`fn_80021470`] with that
-/// slot byte.
+/// While the block is moving up (`speed.y` above the constant) and is not
+/// busy, calls `push` for every player recorded on top whose `foot_handled`
+/// entry is clear.
+unsafe fn for_each_player_on_top(this: usize, push: impl Fn(u8)) {
+    let block = DaEnBlockMain::at(this);
+    if read_f32(SDA2_BASE - 0x7DEC) < DBaseActor::at(this).speed().y() && block.unk_689() != 1 {
+        for index in 0..4usize {
+            if platform::read_u8(block.foot_handled_addr() as usize + index) == 0 {
+                let player_no = platform::read_u8(block.foot_players_addr() as usize + index);
+                if player_no != 0xFF {
+                    push(player_no);
+                }
+            }
+        }
+    }
+}
+
+/// Pops the players standing on the bouncing block.
 ///
 /// # Original
-/// - Ghidra: `FUN_800214f0` at `0x800214F0` (136 bytes)
-/// - Extent: `0x800214F0..0x80021578` (136 bytes), closing `blr` at `0x80021574`.
+/// - `daEnBlockMain_c::ObjBg_PonCheck()`, `0x800214F0` (132 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/800214f0_FUN_800214f0.c`
 ///
-/// # Arguments
-/// - `this`: manager object (deadline `+0xEC`, gate `+0x689`, flags `+0x675`,
-///   pending slots `+0x668`).
-///
-/// # Returns
-/// Nothing.
-///
 /// # Side effects
-/// Up to four [`fn_80021470`] calls.
+/// [`fn_80021470`] for each player on top.
 ///
 /// # Safety
-/// Same requirements as [`fn_80021470`].
+/// `this` must be a live block.
 ///
 /// # Confidence
-/// high - the strict float gate, the `1` sentinel and the four-iteration loop
-/// are literal; the original passes the slot byte (not the loop index) in `r4`.
+/// high - the gate and the loop are literal.
 pub unsafe fn fn_800214f0(this: usize) {
-    if read_f32(SDA2_BASE - 0x7DEC) < crate::game::layouts::DBaseActor::at(this as usize).speed().y()
-        && crate::game::layouts::DaEnBlockMain::at(this as usize).unk_689() != 1
-    {
-        for index in 0..4usize {
-            if platform::read_u8(this + index + 0x675) == 0 {
-                let player = platform::read_u8(this + index + 0x668);
-                if player != 0xFF {
-                    crate::platform::in_frame(0x8002_1470, || fn_80021470(this, player));
-                }
-            }
-        }
-    }
+    for_each_player_on_top(this, |player_no| {
+        crate::platform::in_frame(0x8002_1470, || fn_80021470(this, player_no));
+    });
 }
 
-/// Scans the four pending slots through [`fn_80021580`].
-///
-/// Same guards, slot tests and loop as [`fn_800214f0`]; only the position
-/// callee differs.
+/// The same as [`fn_800214f0`], calling the jump variant.
 ///
 /// # Original
-/// - Ghidra: `FUN_80021600` at `0x80021600` (136 bytes)
+/// - `daEnBlockMain_c::ObjBg_PonCheck_jump()`, `0x80021600` (132 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/80021600_FUN_80021600.c`
 ///
-/// # Arguments
-/// Same as [`fn_800214f0`].
-///
-/// # Returns
-/// Nothing.
-///
 /// # Side effects
-/// Up to four [`fn_80021580`] calls.
+/// [`fn_80021580`] for each player on top.
 ///
 /// # Safety
-/// Same as [`fn_80021580`].
+/// `this` must be a live block.
 ///
 /// # Confidence
-/// high - the body is the same as [`fn_800214f0`] with the alternate callee.
+/// high - the gate and the loop are literal.
 pub unsafe fn fn_80021600(this: usize) {
-    if read_f32(SDA2_BASE - 0x7DEC) < crate::game::layouts::DBaseActor::at(this as usize).speed().y()
-        && crate::game::layouts::DaEnBlockMain::at(this as usize).unk_689() != 1
-    {
-        for index in 0..4usize {
-            if platform::read_u8(this + index + 0x675) == 0 {
-                let player = platform::read_u8(this + index + 0x668);
-                if player != 0xFF {
-                    crate::platform::in_frame(0x8002_1580, || fn_80021580(this, player));
-                }
-            }
-        }
-    }
+    for_each_player_on_top(this, |player_no| {
+        crate::platform::in_frame(0x8002_1580, || fn_80021580(this, player_no));
+    });
 }
 
-/// Installs the five-word physics descriptor at `+0x524`.
-///
-/// The descriptor is `{ 0x80020001, 0xFFFF9000, 0x00007000, 0x00010000 }` at
-/// `+0x524..+0x530`. The body then tail-calls `0x8006D090` with
-/// `(this + 0x1EC, this, 0, this + 0x524, 0)`.
+/// Sets up the head sensor the block uses to find coins above it.
 ///
 /// # Original
-/// - Ghidra: `FUN_80021740` at `0x80021740` (60 bytes)
+/// - `daEnBlockMain_c::HopCoinBgcheckSet()`, `0x80021740` (64 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/80021740_FUN_80021740.c`
 ///
-/// # Arguments
-/// - `this`: object whose `+0x1EC` physics block receives the descriptor.
-///
-/// # Returns
-/// Nothing; the final `b` is a tail call.
-///
 /// # Side effects
-/// Writes four words at `+0x524..+0x530` and runs `0x8006D090`.
+/// Writes the sensor line and calls `dBc_c::set` with it as the head sensor.
 ///
 /// # Safety
-/// `+0x1EC` must be a physics block accepted by `0x8006D090` and `this` must
-/// be writable through `+0x530`.
+/// `this` must be a live block.
 ///
 /// # Confidence
-/// high - the four constants, the argument order and the tail branch are
-/// literal.
+/// high - four literal words and one call.
 pub unsafe fn fn_80021740(this: usize) {
-    platform::write_u32(this + 0x524, 0x8002_0001);
-    crate::game::layouts::DaEnBlockMain::at(this as usize).set_unk_528(0xFFFF_9000);
-    crate::game::layouts::DaEnBlockMain::at(this as usize).set_unk_52c(0x0000_7000);
-    crate::game::layouts::DaEnBlockMain::at(this as usize).set_unk_530(0x0001_0000);
+    let block = DaEnBlockMain::at(this);
+    block.set_head_sensor_flags(0x8002_0001);
+    block.set_head_sensor_left(-0x7000);
+    block.set_head_sensor_right(0x7000);
+    block.set_head_sensor_height(0x1_0000);
     platform::call5(
-        FN_8006D090,
-        p32(this + 0x1EC),
-        p32(this),
+        BC_SET,
+        DActor::at(this).bc().addr(),
+        this as u32,
         0,
-        p32(this + 0x524),
+        block.addr() + DaEnBlockMain::OFFSET_HEAD_SENSOR_FLAGS as u32,
         0,
     );
 }
 
-/// Post-step validator: enables the `+0x1F8` contact flag when present.
-///
-/// A zero word at `+0x1F8` answers `0` without calling anything. Otherwise the
-/// `+0x1EC` physics block is passed to `0x8006EF40` with mask `0`, and its
-/// answer is returned.
+/// Asks the head sensor whether anything is above the block.
 ///
 /// # Original
-/// - Ghidra: `FUN_80021780` at `0x80021780` (32 bytes)
+/// - `daEnBlockMain_c::HopCoinBgcheck()`, `0x80021780` (48 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/80021780_FUN_80021780.c`
 ///
-/// # Arguments
-/// - `this`: actor object (flag word `+0x1F8`, physics block `+0x1EC`).
-///
 /// # Returns
-/// `0` when `+0x1F8` is zero, otherwise the answer of `0x8006EF40`.
-///
-/// # Side effects
-/// `0x8006EF40` mutates the physics block.
+/// The result of `dBc_c::checkHead`, or `0` when the block has no sensor.
 ///
 /// # Safety
-/// A non-zero `+0x1F8` requires a live `+0x1EC` physics block.
+/// `this` must be a live block.
 ///
 /// # Confidence
-/// high - the guard, the two operands and the tail return are literal.
+/// high - one guard and one call.
 pub unsafe fn fn_80021780(this: usize) -> u32 {
-    if crate::game::layouts::DActor::at(this as usize).bc().unk_c() == 0 {
+    if DActor::at(this).bc().unk_c() == 0 {
         return 0;
     }
-    platform::call2(FN_8006EF40, p32(this + 0x1EC), 0)
+    platform::call2(BC_CHECK_HEAD, DActor::at(this).bc().addr(), 0)
 }
-/// `0x8016C890`: spawns a named effect `(name, 0, vector, 0, 0)`.
 
-/// Emits the small burst of one defeated map enemy at a slot-dependent offset.
-///
-/// The body builds two vectors around the scene position `+0xAC`/`+0xB0`/
-/// `+0xB4`. The spawn vector is `{+0xAC, +0xB0 + TABLE_BURST_SPAWN_LIFT[b],
-/// F32_SDA2_BURST_SPAWN_Z}` and goes to `0x8016C890` with the name
-/// `"Wm_en_burst_s"`; the record vector is `{+0xAC, +0xB0 +
-/// TABLE_BURST_RECORD_LIFT[b], z}` and is projected by `0x8006A4B0`, played by
-/// `0x80198C30` (id `0x296`) and used as the position of effect `0x1F1` with the
-/// flag word `0x10000000` and the scene's `+0x38F` selector. `z` is
-/// `F32_SDA2_BURST_Z`, or `F32_SDA2_BURST_Z_ALT` when `+0x690 == 2` or `+0x38F`
-/// is non-zero.
+/// Produces a spring (the jumping platform item): effect, sound and actor.
 ///
 /// # Original
-/// - Ghidra: `FUN_800217f0` at `0x800217F0` (276 bytes)
+/// - `daEnBlockMain_c::jumpdai_set()`, `0x800217F0` (548 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/800217f0_FUN_800217f0.c`
 ///
-/// # Arguments
-/// - `this`: scene with the position at `+0xAC..+0xB4`, the slot byte at
-///   `+0x68D`, the mode at `+0x690` and the selector byte at `+0x38F`.
-///
-/// # Returns
-/// Nothing.
-///
 /// # Side effects
-/// One `0x8016C890` spawn, one `0x8006A4B0` projection, one `0x80198C30` sound
-/// and one `0x80064610` effect trigger.
+/// Creates the `Wm_en_burst_s` effect, plays a sound and constructs the actor
+/// above or below the block according to `move_dir`.
 ///
 /// # Safety
-/// `this` must be readable/writable at the listed offsets and the effect
-/// manager at `SDA_BASE - 0x5920` must be initialised.
+/// `this` must be a live block; the tables and SDA data must be readable.
 ///
 /// # Confidence
-/// medium - every load, store, immediate and table index is literal; the two
-/// lift tables and the three `z` constants are read from the shipped `.sdata2`
-/// (`24/-8/16/-16`, `1500/-2500/5500/0`, `1500/-2500/5500`) but their meaning is
-/// unknown.
+/// high - the calls and the offset tables are literal.
 pub unsafe fn fn_800217f0(this: usize) {
-    // observed: `b = (+0x68D - 2) & 0xFF`, sign-extended; a negative value is
-    // replaced by `1`, and `b * 4` indexes both lift tables.
-    let mut bias = crate::game::layouts::DaEnBlockMain::at(this as usize).unk_68d().wrapping_sub(2) as i8;
-    if bias < 0 {
-        bias = 1;
+    let block = DaEnBlockMain::at(this);
+    let mut row = block.move_dir().wrapping_sub(MOVE_UP) as i8;
+    if row < 0 {
+        row = 1;
     }
-    let row = bias as usize;
+    let row = row as usize;
 
-    // observed: the third component is chosen before the vectors are built.
-    let z = if (crate::game::layouts::DaEnBlockMain::at(this as usize).unk_690() as i32) == 2 || crate::game::layouts::DActor::at(this as usize).layer() != 0 {
+    let z = if (block.unk_690() as i32) == 2 || DActor::at(this).layer() != 0 {
         platform::read_f32(F32_SDA2_BURST_Z_ALT)
     } else {
         platform::read_f32(F32_SDA2_BURST_Z)
     };
 
-    let x = crate::game::layouts::DBaseActor::at(this as usize).pos().x();
-    let y = crate::game::layouts::DBaseActor::at(this as usize).pos().y();
-
-    // observed: the spawn vector is a fresh read of `+0xAC`/`+0xB0`, so it does
-    // not see the record vector's lift.
-    let mut spawn = crate::platform::GuestLocal::new([
+    let x = DBaseActor::at(this).pos().x();
+    let y = DBaseActor::at(this).pos().y();
+    let mut effect_pos = crate::platform::GuestLocal::new([
         x,
         y + platform::read_f32(TABLE_BURST_SPAWN_LIFT + row * 4),
         platform::read_f32(F32_SDA2_BURST_SPAWN_Z),
     ]);
-    let spawn_ptr = spawn.as_mut_ptr() as usize;
-    platform::call5(
-        FN_8016C890,
-        p32(S_WM_EN_BURST_S),
-        0,
-        p32(spawn_ptr),
-        0,
-        0,
-    );
+    let effect_pos_ptr = effect_pos.as_mut_ptr() as usize;
+    platform::call5(CREATE_EFFECT, S_WM_EN_BURST_S as u32, 0, effect_pos_ptr as u32, 0, 0);
 
-    // observed: the position is `r1 + 0x1C`; 0x80064610 keeps its address in
-    // a global (`0x80429D98`), so it must be the same slot.
     let mut position = crate::platform::GuestLocal::at_frame(0x1C, [
         x,
         y + platform::read_f32(TABLE_BURST_RECORD_LIFT + row * 4),
         z,
     ]);
     let position_ptr = position.as_mut_ptr() as usize;
-    let mut record = crate::platform::GuestLocal::new([0u32; 2]);
-    let record_ptr = record.as_mut_ptr() as usize;
-    platform::call2(FN_8006A4B0, p32(record_ptr), p32(position_ptr));
+    let mut sound_pos = crate::platform::GuestLocal::new([0u32; 2]);
+    let sound_pos_ptr = sound_pos.as_mut_ptr() as usize;
+    platform::call2(CVT_SND_POS, sound_pos_ptr as u32, position_ptr as u32);
     platform::call4(
-        FN_80198C30,
-        platform::read_u32(SDA_BASE - 0x5920),
-        0x296,
-        p32(record_ptr),
+        START_SOUND,
+        platform::read_u32(SDA_BASE - SOUND_MAP_SDA),
+        SE_SPRING,
+        sound_pos_ptr as u32,
         0,
     );
-    // observed: the effect trigger receives the un-projected vector, not the
-    // eight-byte record.
     platform::call5(
-        FN_80064610,
-        0x1F1,
+        CONSTRUCT,
+        PROFILE_SPRING,
         0x1000_0000,
-        p32(position_ptr),
+        position_ptr as u32,
         0,
-        crate::game::layouts::DActor::at(this as usize).layer() as u32,
+        DActor::at(this).layer() as u32,
     );
 }
 
-/// Emits effect `0x237` for one slot with a byte-packed argument pair.
-///
-/// The position is `{+0xAC, +0xB0, +0xB4}`, lifted by `F32_SDA2_MODE_LIFT`
-/// when the second argument is `2`. The third component becomes
-/// `F32_SDA2_TRIGGER_Z` when the first argument is `0`, and `+0xB4 -
-/// F32_SDA2_TRIGGER_DELTA` otherwise. The packed argument is
-/// `((first & 0xFF) << 8) | ((second & 0xFF) << 4)`.
+/// Produces a vine from the block.
 ///
 /// # Original
-/// - Ghidra: `FUN_80021a20` at `0x80021A20` (140 bytes)
+/// - `daEnBlockMain_c::item_ivy_set(unsigned char, unsigned char)`,
+///   `0x80021A20` (136 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/80021a20_FUN_80021a20.c`
 ///
 /// # Arguments
-/// - `this`: scene with the position at `+0xAC..+0xB4` and `+0x38F`.
-/// - `first`: outer index of the packed argument, kept in bits 8..15.
-/// - `second`: inner index of the packed argument, kept in bits 4..11.
-///
-/// # Returns
-/// Nothing.
+/// - `flag`: nonzero keeps the vine slightly behind the block's depth.
+/// - `move_dir`: `2` raises the start position.
 ///
 /// # Side effects
-/// One `0x80064610` effect trigger.
+/// Constructs the vine actor with `flag` and `move_dir` in its parameter word.
 ///
 /// # Safety
-/// `this` must be readable at the listed offsets.
+/// `this` must be a live block.
 ///
 /// # Confidence
-/// high - the six field reads, the two `rlwinm` byte extracts and the two
-/// conditional third components are literal, and the call passes the scene's
-/// `+0x38F` byte as the selector.
-pub unsafe fn fn_80021a20(this: usize, first: u32, second: u32) {
-    // observed: `r1 + 8`, whose address 0x80064610 keeps in `0x80429D98`.
-    let mut position = crate::platform::GuestLocal::at_frame(8, [
-        crate::game::layouts::DBaseActor::at(this as usize).pos().x(),
-        crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
-        crate::game::layouts::DBaseActor::at(this as usize).pos().z(),
-    ]);
-    if second == 2 {
+/// high - both branches and the parameter word are literal.
+pub unsafe fn fn_80021a20(this: usize, flag: u32, move_dir: u32) {
+    let mut position = crate::platform::GuestLocal::at_frame(8, pos_words(this));
+    if move_dir == MOVE_UP as u32 {
         position[1] += platform::read_f32(F32_SDA2_MODE_LIFT);
     }
-    if first == 0 {
+    if flag == 0 {
         position[2] = platform::read_f32(F32_SDA2_TRIGGER_Z);
     } else {
         position[2] -= platform::read_f32(F32_SDA2_TRIGGER_DELTA);
     }
     let position_ptr = position.as_mut_ptr() as usize;
     platform::call5(
-        FN_80064610,
-        0x237,
-        ((first & 0xFF) << 8) | ((second & 0xFF) << 4),
-        p32(position_ptr),
+        CONSTRUCT,
+        PROFILE_IVY,
+        ((flag & 0xFF) << 8) | ((move_dir & 0xFF) << 4),
+        position_ptr as u32,
         0,
-        crate::game::layouts::DActor::at(this as usize).layer() as u32,
+        DActor::at(this).layer() as u32,
     );
 }
 
-/// Reports whether the id of slot `slot` is still owned by a live player.
-///
-/// The wanted id is `TABLE_SLOT_IDS[slot & 0xFFFF]`. Every index `0..3` is
-/// resolved through `0x8005FB70`; a non-null player is followed through
-/// `0x80056E30` to its link record, and the word at `+0x24C` of that record is
-/// compared against the wanted id.
+/// Whether some Yoshi on the field already has the colour of `slot`.
 ///
 /// # Original
-/// - Ghidra: `FUN_80021ab0` at `0x80021AB0` (120 bytes)
+/// - `daEnBlockMain_c::isYossyColor(unsigned short)`, `0x80021AB0` (116 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/80021ab0_FUN_80021ab0.c`
 ///
-/// # Arguments
-/// - `this`: unused by the body; it survives because callers pass the scene
-///   pointer in `r3`.
-/// - `slot`: slot number `0..3`; only its low halfword is used.
-///
 /// # Returns
-/// `true` when one live player still owns the id.
-///
-/// # Side effects
-/// Up to four lookups and four link reads.
+/// `true` if one of the four Yoshi slots has the wanted model colour.
 ///
 /// # Safety
-/// The id table, the four-entry slot table and every resolved link must be
-/// readable.
+/// The colour table must be readable.
 ///
 /// # Confidence
-/// high - the `rlwinm` halfword mask, the four-iteration bound and the `+0x24C`
-/// compare are literal; only the meaning of the id tables is inferred from the
-/// neighbouring allocator.
+/// high - the loop and the compare are literal.
 pub unsafe fn fn_80021ab0(this: usize, slot: u32) -> bool {
     let _ = this;
     let wanted = platform::read_u32(TABLE_SLOT_IDS + (slot & 0xFFFF) as usize * 4);
-    let mut index = 0usize;
-    while index < 4 {
-        let player = platform::call1(FN_8005FB70, index as u32) as usize;
-        if player != 0 {
-            let link = platform::call1(FN_80056E30, p32(player)) as usize;
-            if wanted == platform::read_u32(link + 0x24C) {
+    for index in 0..4u32 {
+        let yoshi = platform::call1(GET_YOSHI, index) as usize;
+        if yoshi != 0 {
+            let model = platform::call1(GET_MODEL, yoshi as u32) as usize;
+            if wanted == platform::read_u32(model + 0x24C) {
                 return true;
             }
         }
-        index += 1;
     }
     false
 }
 
-/// Allocates the next free slot from the round-robin cursor at
-/// `[SDA_BASE - 0x5938] + 0xBC8`.
-///
-/// The cursor starts at the stored halfword; up to four candidates
-/// `cursor, cursor + 1, ...` (modulo `4`) are tested with [`fn_80021ab0`]. On
-/// success the cursor is written back as the winning slot and then advanced to
-/// `(slot + 1) & 3`, and the winning slot is returned.
+/// Picks the next Yoshi colour nobody has and advances the round-robin cursor.
 ///
 /// # Original
-/// - Ghidra: `FUN_80021b30` at `0x80021B30` (152 bytes)
+/// - `daEnBlockMain_c::yossy_color_search()`, `0x80021B30` (156 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/80021b30_FUN_80021b30.c`
 ///
-/// # Arguments
-/// - `this`: scene pointer forwarded to [`fn_80021ab0`].
-///
 /// # Returns
-/// The slot number `0..3`, or `0xFFFF` when all four slots are in use.
+/// The colour slot `0..3`, or `0xFFFF` when all four are taken.
 ///
 /// # Side effects
-/// Up to two halfword writes to the cursor and up to four ownership probes.
+/// Advances the cursor at `+0xBC8` of the global colour owner.
 ///
 /// # Safety
-/// `SDA_BASE - 0x5938` must hold a live object with a readable `+0xBC8`
-/// halfword.
+/// The global at `G_SDA_SLOT_OWNER` must be valid.
 ///
 /// # Confidence
-/// high - the cursor read/write pair, the `& 3` wrap and the `0xFFFF` failure
-/// value are literal. The two successive stores on the success path are
-/// reproduced verbatim: the cursor is first set to the slot, then re-read and
-/// advanced.
+/// high - the loop, the mask and the two cursor stores are literal.
 pub unsafe fn fn_80021b30(this: usize) -> u32 {
-    let mut index = 0usize;
+    const CURSOR: usize = 0xBC8;
+    let mut tries = 0usize;
     let owner = platform::read_u32(G_SDA_SLOT_OWNER) as usize;
-    let mut slot = platform::read_u16(owner + 0xBC8) as u32;
+    let mut slot = platform::read_u16(owner + CURSOR) as u32;
     loop {
         if !crate::platform::in_frame(0x8002_1AB0, || fn_80021ab0(this, slot)) {
             let owner = platform::read_u32(G_SDA_SLOT_OWNER) as usize;
-            platform::write_u16(owner + 0xBC8, slot as u16);
+            platform::write_u16(owner + CURSOR, slot as u16);
             let owner = platform::read_u32(G_SDA_SLOT_OWNER) as usize;
-            let advanced = (platform::read_u16(owner + 0xBC8) + 1) & 3;
-            platform::write_u16(owner + 0xBC8, advanced);
+            let advanced = (platform::read_u16(owner + CURSOR) + 1) & 3;
+            platform::write_u16(owner + CURSOR, advanced);
             return slot;
         }
-        index += 1;
+        tries += 1;
         slot = (slot + 1) & 3;
-        if index >= 4 {
+        if tries >= 4 {
             return 0xFFFF;
         }
     }
 }
 
-/// Emits effect `0x14A` for one freshly allocated slot.
-///
-/// The slot comes from [`fn_80021b30`]; the position is `{+0xAC, +0xB0,
-/// +0xB4}` lifted by `F32_SDA2_MODE_LIFT` when the mode is `2`. The packed
-/// argument is `(slot & 0xFFFF) | ((mode << 4) & 0x0FFFFFFF)`.
+/// Plays the egg sound at `position`.
+unsafe fn play_yoshi_egg_sound(position_ptr: usize) {
+    let mut sound_pos = crate::platform::GuestLocal::new([0u32; 2]);
+    let sound_pos_ptr = sound_pos.as_mut_ptr() as usize;
+    platform::call2(CVT_SND_POS, sound_pos_ptr as u32, position_ptr as u32);
+    platform::call4(
+        START_SOUND,
+        platform::read_u32(SDA_BASE - SOUND_MAP_SDA),
+        SE_YOSHI_EGG,
+        sound_pos_ptr as u32,
+        0,
+    );
+}
+
+/// Produces one Yoshi egg of the next free colour.
 ///
 /// # Original
-/// - Ghidra: `FUN_80021bd0` at `0x80021BD0` (172 bytes)
+/// - `daEnBlockMain_c::yossy_set(unsigned long)`, `0x80021BD0` (172 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/80021bd0_FUN_80021bd0.c`
 ///
 /// # Arguments
-/// - `this`: scene with the position at `+0xAC..+0xB4`.
-/// - `mode`: effect variant, kept in bits 4..27 of the packed argument.
-///
-/// # Returns
-/// Nothing.
+/// - `mode`: `2` raises the egg; also stored in its parameter word.
 ///
 /// # Side effects
-/// One slot allocation, one `0x8006A4B0` projection, one `0x80198C30` sound
-/// (id `0x25C`) and one `0x80064610` effect trigger.
+/// Sound and egg actor.
 ///
 /// # Safety
-/// Same as [`fn_80021b30`]; the effect manager must be initialised.
+/// `this` must be a live block.
 ///
 /// # Confidence
-/// high - the call order, the projection operand and both `rlwinm` masks are
-/// literal.
+/// high - the calls are literal.
 pub unsafe fn fn_80021bd0(this: usize, mode: u32) {
     let slot = crate::platform::in_frame(0x8002_1B30, || fn_80021b30(this));
-    // observed: `r1 + 0x10`, whose address 0x80064610 keeps in `0x80429D98`.
-    let mut position = crate::platform::GuestLocal::at_frame(0x10, [
-        crate::game::layouts::DBaseActor::at(this as usize).pos().x(),
-        crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
-        crate::game::layouts::DBaseActor::at(this as usize).pos().z(),
-    ]);
+    let mut position = crate::platform::GuestLocal::at_frame(0x10, pos_words(this));
     if mode == 2 {
         position[1] += platform::read_f32(F32_SDA2_MODE_LIFT);
     }
     let position_ptr = position.as_mut_ptr() as usize;
-    let mut record = crate::platform::GuestLocal::new([0u32; 2]);
-    let record_ptr = record.as_mut_ptr() as usize;
-    platform::call2(FN_8006A4B0, p32(record_ptr), p32(position_ptr));
-    platform::call4(
-        FN_80198C30,
-        platform::read_u32(SDA_BASE - 0x5920),
-        0x25C,
-        p32(record_ptr),
-        0,
-    );
+    play_yoshi_egg_sound(position_ptr);
     platform::call5(
-        FN_80064610,
-        0x14A,
+        CONSTRUCT,
+        PROFILE_YOSHI_EGG,
         (slot & 0xFFFF) | ((mode << 4) & 0x0FFF_FFFF),
-        p32(position_ptr),
+        position_ptr as u32,
         0,
         0,
     );
 }
 
-/// Emits effect `0x14A` for `(last player index + 1 - live actors)` slots, then
-/// for the remaining live actors with the `0x2000` bit set.
-///
-/// The first loop allocates a slot per iteration through [`fn_80021b30`] and
-/// stops early (without emitting) when the allocator reports `0xFFFF`. The
-/// second loop reuses the allocator cursor without probing it, walking the two
-/// bit tables from the index after the first loop's last entry. The packed
-/// argument is `TABLE_BURST_BIT_31[i] << 31 | (TABLE_BURST_BIT_28[i] << 28) |
-/// slot | ((mode << 4) & 0x0FFFFFFF) | 0x01000000`, with `0x2000` added in the
-/// second loop.
+/// The two parameter bits each egg of a multiplayer block gets, by its index.
+unsafe fn egg_table_bits(index: usize) -> u32 {
+    (platform::read_u32(TABLE_BURST_BIT_31 + index * 4) << 31)
+        | ((platform::read_u32(TABLE_BURST_BIT_28 + index * 4) << 28) & 0xF000_0000)
+}
+
+/// Multiplayer block: one egg for every player without a Yoshi, then one more
+/// for each player who already rides one.
 ///
 /// # Original
-/// - Ghidra: `FUN_80021c80` at `0x80021C80` (544 bytes)
+/// - `daEnBlockMain_c::multi_yossy_set(unsigned long)`, `0x80021C80`
+///   (540 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/80021c80_FUN_80021c80.c`
 ///
 /// # Arguments
-/// - `this`: scene with the position at `+0xAC..+0xB4`.
-/// - `mode`: effect variant, kept in bits 4..27 of the packed argument.
-///
-/// # Returns
-/// Nothing.
+/// - `mode`: `2` raises the eggs; also in their parameter words.
 ///
 /// # Side effects
-/// `0x8005FB00` is called three times, `0x80022390` once, and one
-/// `0x80064610` trigger plus one `0x80198C30` sound and one `0x8006A4B0`
-/// projection are issued per emitted slot.
+/// A sound and an egg actor per egg.
 ///
 /// # Safety
-/// Same as [`fn_80021bd0`]; the two bit tables must be readable past their
-/// fourth entry because the second loop indexes them from the first loop's
-/// last index.
+/// `this` must be a live block.
 ///
 /// # Confidence
-/// medium - the loop bounds, the early exits and both packed words are literal,
-/// and the `GQR0`/`ldexpf` block Ghidra prints in the prologue was checked
-/// against the shipped words: it is the `stfd f31` / `psq_st f31` register save,
-/// not arithmetic. The roles of the two bit tables are inferred.
+/// high - the loop bounds and parameter words are literal.
 pub unsafe fn fn_80021c80(this: usize, mode: u32) {
-    let players = platform::call1(FN_80022390, p32(this)) as i32 + 1;
-    let live_first = platform::call1(FN_8005FB00, 0) as i32;
-    let missing = players - live_first;
+    let players = platform::call1(FN_80022390, this as u32) as i32 + 1;
+    let yoshis_first = platform::call1(GET_YOSHI_NUM, 0) as i32;
+    let missing = players - yoshis_first;
     if missing <= 0 {
         return;
     }
-    // observed: the count is recomputed instead of reusing `live_first`.
-    let live = platform::call1(FN_8005FB00, 0) as i32;
+    let yoshis = platform::call1(GET_YOSHI_NUM, 0) as i32;
     let lift = platform::read_f32(F32_SDA2_MODE_LIFT);
     let mut index = 0usize;
     let mut last = 0usize;
@@ -1105,171 +977,101 @@ pub unsafe fn fn_80021c80(this: usize, mode: u32) {
         if slot & 0xFFFF == 0xFFFF {
             return;
         }
-        // observed: `r1 + 0x24`, whose address 0x80064610 keeps in `0x80429D98`.
-        let mut position = crate::platform::GuestLocal::at_frame(0x24, [
-            crate::game::layouts::DBaseActor::at(this as usize).pos().x(),
-            crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
-            crate::game::layouts::DBaseActor::at(this as usize).pos().z(),
-        ]);
+        let mut position = crate::platform::GuestLocal::at_frame(0x24, pos_words(this));
         if mode == 2 {
             position[1] += lift;
         }
         let position_ptr = position.as_mut_ptr() as usize;
-        // observed: `bit 31 = TABLE_BURST_BIT_31[i]`, `bit 28 = remark column`.
-        let packed = (platform::read_u32(TABLE_BURST_BIT_31 + index * 4) << 31)
-            | ((platform::read_u32(TABLE_BURST_BIT_28 + index * 4) << 28) & 0xF000_0000)
+        let params = egg_table_bits(index)
             | (slot & 0xFFFF)
             | ((mode << 4) & 0x0FFF_FFFF)
             | 0x0100_0000;
-        let mut record = crate::platform::GuestLocal::new([0u32; 2]);
-        let record_ptr = record.as_mut_ptr() as usize;
-        platform::call2(FN_8006A4B0, p32(record_ptr), p32(position_ptr));
-        platform::call4(
-            FN_80198C30,
-            platform::read_u32(SDA_BASE - 0x5920),
-            0x25C,
-            p32(record_ptr),
-            0,
-        );
-        platform::call5(FN_80064610, 0x14A, packed, p32(position_ptr), 0, 0);
+        play_yoshi_egg_sound(position_ptr);
+        platform::call5(CONSTRUCT, PROFILE_YOSHI_EGG, params, position_ptr as u32, 0, 0);
         last = index;
         index += 1;
     }
 
-    if platform::call1(FN_8005FB00, 0) == 0 {
+    if platform::call1(GET_YOSHI_NUM, 0) == 0 {
         return;
     }
-    if live <= 0 {
+    if yoshis <= 0 {
         return;
     }
-    // observed: the second loop continues the bit tables at `last + 1` and the
-    // slot cursor at the last allocated slot.
     let base = last + 1;
     let mut index = 0usize;
-    while (index as i32) < live {
+    while (index as i32) < yoshis {
         slot = (slot + 1) & 3;
-        // observed: `r1 + 0x18`, whose address 0x80064610 keeps in `0x80429D98`.
-        let mut position = crate::platform::GuestLocal::at_frame(0x18, [
-            crate::game::layouts::DBaseActor::at(this as usize).pos().x(),
-            crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
-            crate::game::layouts::DBaseActor::at(this as usize).pos().z(),
-        ]);
+        let mut position = crate::platform::GuestLocal::at_frame(0x18, pos_words(this));
         if mode == 2 {
             position[1] += lift;
         }
         let position_ptr = position.as_mut_ptr() as usize;
-        let packed = (platform::read_u32(TABLE_BURST_BIT_31 + (base + index) * 4) << 31)
-            | ((platform::read_u32(TABLE_BURST_BIT_28 + (base + index) * 4) << 28)
-                & 0xF000_0000)
+        let params = egg_table_bits(base + index)
             | slot
             | ((mode << 4) & 0x0FFF_FFFF)
             | 0x0100_2000;
-        let mut record = crate::platform::GuestLocal::new([0u32; 2]);
-        let record_ptr = record.as_mut_ptr() as usize;
-        platform::call2(FN_8006A4B0, p32(record_ptr), p32(position_ptr));
-        platform::call4(
-            FN_80198C30,
-            platform::read_u32(SDA_BASE - 0x5920),
-            0x25C,
-            p32(record_ptr),
-            0,
-        );
-        platform::call5(FN_80064610, 0x14A, packed, p32(position_ptr), 0, 0);
+        play_yoshi_egg_sound(position_ptr);
+        platform::call5(CONSTRUCT, PROFILE_YOSHI_EGG, params, position_ptr as u32, 0, 0);
         index += 1;
     }
 }
 
-/// Emits effect `0x14A` for one freshly allocated slot with the `0x2000` bit.
-///
-/// Same shape as [`fn_80021bd0`] but the packed argument also carries `0x2000`:
-/// `(slot & 0xFFFF) | ((mode << 4) & 0x0FFFFFFF) | 0x2000`.
+/// Produces one egg that holds an item instead of a Yoshi.
 ///
 /// # Original
-/// - Ghidra: `FUN_80021ea0` at `0x80021EA0` (176 bytes)
+/// - `daEnBlockMain_c::eggitem_set(unsigned long)`, `0x80021EA0` (176 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/80021ea0_FUN_80021ea0.c`
 ///
 /// # Arguments
-/// - `this`: scene with the position at `+0xAC..+0xB4`.
-/// - `mode`: effect variant, kept in bits 4..27 of the packed argument.
-///
-/// # Returns
-/// Nothing.
+/// - `mode`: as [`fn_80021bd0`].
 ///
 /// # Side effects
-/// One slot allocation, one `0x8006A4B0` projection, one `0x80198C30` sound
-/// (id `0x25C`) and one `0x80064610` effect trigger.
+/// Sound and egg actor, with parameter bit `0x2000` set.
 ///
 /// # Safety
-/// Same as [`fn_80021bd0`].
+/// `this` must be a live block.
 ///
 /// # Confidence
-/// high - byte-for-byte the same body as [`fn_80021bd0`] with `ori r0,r0,0x2000`
-/// inserted and the two `rlwinm` masks exchanged; the operand order is
-/// unchanged.
+/// high - the calls are literal.
 pub unsafe fn fn_80021ea0(this: usize, mode: u32) {
     let slot = crate::platform::in_frame(0x8002_1B30, || fn_80021b30(this));
-    // observed: `r1 + 0x10`, whose address 0x80064610 keeps in `0x80429D98`.
-    let mut position = crate::platform::GuestLocal::at_frame(0x10, [
-        crate::game::layouts::DBaseActor::at(this as usize).pos().x(),
-        crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
-        crate::game::layouts::DBaseActor::at(this as usize).pos().z(),
-    ]);
+    let mut position = crate::platform::GuestLocal::at_frame(0x10, pos_words(this));
     if mode == 2 {
         position[1] += platform::read_f32(F32_SDA2_MODE_LIFT);
     }
     let position_ptr = position.as_mut_ptr() as usize;
-    let mut record = crate::platform::GuestLocal::new([0u32; 2]);
-    let record_ptr = record.as_mut_ptr() as usize;
-    platform::call2(FN_8006A4B0, p32(record_ptr), p32(position_ptr));
-    platform::call4(
-        FN_80198C30,
-        platform::read_u32(SDA_BASE - 0x5920),
-        0x25C,
-        p32(record_ptr),
-        0,
-    );
+    play_yoshi_egg_sound(position_ptr);
     platform::call5(
-        FN_80064610,
-        0x14A,
+        CONSTRUCT,
+        PROFILE_YOSHI_EGG,
         (slot & 0xFFFF) | ((mode << 4) & 0x0FFF_FFFF) | 0x2000,
-        p32(position_ptr),
+        position_ptr as u32,
         0,
         0,
     );
 }
 
-/// Emits effect `0x14A` with the `0x2000` bit for every player index.
-///
-/// The slot cursor is allocated once through [`fn_80021b30`] and then advanced
-/// with `& 3` before each of the `0x80022390() + 1` emissions; this loop never
-/// probes the cursor, so it cannot fail. The packed argument is
-/// `TABLE_BURST_BIT_31[i] << 31 | (TABLE_BURST_BIT_28[i] << 28) | slot |
-/// ((mode << 4) & 0x0FFFFFFF) | 0x01002000`.
+/// Multiplayer version of [`fn_80021ea0`]: one item egg per player.
 ///
 /// # Original
-/// - Ghidra: `FUN_80021f50` at `0x80021F50` (292 bytes)
+/// - `daEnBlockMain_c::multi_eggitem_set(unsigned long)`, `0x80021F50`
+///   (368 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/80021f50_FUN_80021f50.c`
 ///
 /// # Arguments
-/// - `this`: scene with the position at `+0xAC..+0xB4`.
-/// - `mode`: effect variant, kept in bits 4..27 of the packed argument.
-///
-/// # Returns
-/// Nothing.
+/// - `mode`: as [`fn_80021bd0`].
 ///
 /// # Side effects
-/// One slot allocation, then one `0x8006A4B0` projection, one `0x80198C30`
-/// sound (id `0x25C`) and one `0x80064610` effect trigger per player index.
+/// A sound and an egg actor per player.
 ///
 /// # Safety
-/// Same as [`fn_80021bd0`].
+/// `this` must be a live block.
 ///
 /// # Confidence
-/// medium - the loop bound, the pre-loop allocation and both packed words are
-/// literal, and the `GQR0`/`ldexpf` prologue block was verified to be the
-/// `stfd f31` / `psq_st f31` register save. The bit tables' roles are inferred.
+/// high - the loop and parameter words are literal.
 pub unsafe fn fn_80021f50(this: usize, mode: u32) {
-    let players = platform::call1(FN_80022390, p32(this)) as i32 + 1;
+    let players = platform::call1(FN_80022390, this as u32) as i32 + 1;
     let mut slot = crate::platform::in_frame(0x8002_1B30, || fn_80021b30(this));
     if players <= 0 {
         return;
@@ -1278,121 +1080,82 @@ pub unsafe fn fn_80021f50(this: usize, mode: u32) {
     let mut index = 0usize;
     while (index as i32) < players {
         slot = (slot + 1) & 3;
-        // observed: `r1 + 0x10`, whose address 0x80064610 keeps in `0x80429D98`.
-        let mut position = crate::platform::GuestLocal::at_frame(0x10, [
-            crate::game::layouts::DBaseActor::at(this as usize).pos().x(),
-            crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
-            crate::game::layouts::DBaseActor::at(this as usize).pos().z(),
-        ]);
+        let mut position = crate::platform::GuestLocal::at_frame(0x10, pos_words(this));
         if mode == 2 {
             position[1] += lift;
         }
         let position_ptr = position.as_mut_ptr() as usize;
-        let packed = (platform::read_u32(TABLE_BURST_BIT_31 + index * 4) << 31)
-            | ((platform::read_u32(TABLE_BURST_BIT_28 + index * 4) << 28) & 0xF000_0000)
+        let params = egg_table_bits(index)
             | slot
             | ((mode << 4) & 0x0FFF_FFFF)
             | 0x0100_2000;
-        let mut record = crate::platform::GuestLocal::new([0u32; 2]);
-        let record_ptr = record.as_mut_ptr() as usize;
-        platform::call2(FN_8006A4B0, p32(record_ptr), p32(position_ptr));
-        platform::call4(
-            FN_80198C30,
-            platform::read_u32(SDA_BASE - 0x5920),
-            0x25C,
-            p32(record_ptr),
-            0,
-        );
-        platform::call5(FN_80064610, 0x14A, packed, p32(position_ptr), 0, 0);
+        play_yoshi_egg_sound(position_ptr);
+        platform::call5(CONSTRUCT, PROFILE_YOSHI_EGG, params, position_ptr as u32, 0, 0);
         index += 1;
     }
 }
 
-/// Reports whether player `index` is in one of the "ready" states.
-///
-/// The player is resolved through `0x8005F900`; a null result is false. The
-/// state byte is the sign-extended word at `+0x1090`, reduced to `u8`. The body
-/// answers true for the values `4, 5, 6` and `1, 2`.
+/// Whether player `player_no` has a power-up (not small and not mini).
 ///
 /// # Original
-/// - Ghidra: `FUN_80022180` at `0x80022180` (96 bytes)
+/// - `daEnBlockMain_c::player_bigmario_check(signed char)`, `0x80022180`
+///   (88 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/80022180_FUN_80022180.c`
 ///
-/// # Arguments
-/// - `this`: unused by the body; callers pass the scene pointer in `r3`.
-/// - `index`: player index, truncated to a signed byte before the lookup.
-///
 /// # Returns
-/// `true` for the five accepted state values.
-///
-/// # Side effects
-/// One player lookup.
+/// `true` for power-up modes `1, 2, 4, 5, 6`, `false` for no player.
 ///
 /// # Safety
-/// The player table at `0x80354E10` and the resolved player must be readable.
+/// The player manager must be valid.
 ///
 /// # Confidence
-/// high - both `rlwinm` byte masks, the two `cmpli` bounds and the `extsb` of
-/// `+0x1090` are literal; the state names are unknown.
-pub unsafe fn fn_80022180(this: usize, index: i8) -> bool {
+/// high - the two range tests are literal.
+pub unsafe fn fn_80022180(this: usize, player_no: i8) -> bool {
     let _ = this;
-    let player = platform::call1(FN_8005F900, index as i32 as u32) as usize;
+    let player = platform::call1(GET_PLAYER, player_no as i32 as u32) as usize;
     if player == 0 {
         return false;
     }
-    let state = platform::read_i32(player + 0x1090) as i8 as u8;
-    state.wrapping_sub(4) <= 2 || state.wrapping_sub(1) <= 1
+    let powerup = platform::read_i32(player + PLAYER_POWERUP) as i8 as u8;
+    powerup.wrapping_sub(4) <= 2 || powerup.wrapping_sub(1) <= 1
 }
 
-/// Stores the mode word into the per-player slots at `+0x650`.
+/// Fills `player_item_mode` from the block's item kind, counting how many
+/// players qualify for a power-up.
 ///
-/// Four words `+0x650..+0x65C` are filled with `mode` when the mode is `1`,
-/// `0x1B` or `7` (the body then returns), and with the literal `8` otherwise. A
-/// single-player session overwrites `+0x650` with the mode and returns.
-/// Otherwise every index `0..players` is tested with [`fn_80022180`]; a zero
-/// mode becomes `9`, and the `+0x650` array is then either given the mode word
-/// once (no ready player) or filled for the number of ready players.
+/// Every player slot gets `mode` for the kinds `1`, `0x1B` and `7`, else `8`;
+/// otherwise the first `n` slots get `mode` (`0` becomes `9`), where `n` is the
+/// number of powered-up players, and slot 0 always gets it.
 ///
 /// # Original
-/// - Ghidra: `FUN_800221e0` at `0x800221E0` (392 bytes)
+/// - `0x800221E0` (400 bytes), `daEnBlockMain_c`
 /// - Evidence: `work/ghidra/main-gb/export/800221e0_FUN_800221e0.c`
 ///
 /// # Arguments
-/// - `this`: scene whose `+0x650` array is written.
-/// - `mode`: mode word, also used as the fill value after the zero-to-nine
-///   replacement.
-///
-/// # Returns
-/// Nothing.
+/// - `mode`: the item kind.
 ///
 /// # Side effects
-/// Up to `players` writes to the `+0x650` array, one `0x80022390` call and one
-/// [`fn_80022180`] call per player index.
+/// Writes `player_item_mode`.
 ///
 /// # Safety
-/// `this` must be writable at `+0x650..+0x65C + players * 4`.
+/// `this` must be a live block.
 ///
 /// # Confidence
-/// medium - every store and bound is literal, including the `8` default and the
-/// `9` replacement; Ghidra prints the `8`-at-a-time fill loop as `memset`-like
-/// unrolled stores, but the shipped words at `0x80022300..0x8002234C` are eight
-/// `stw` per iteration plus a `bdnz` tail loop, which is a plain
-/// `for k in 0..count` fill with stride `4` from `+0x650`.
+/// high - every store and both loops are literal.
 pub unsafe fn fn_800221e0(this: usize, mode: i32) {
+    let block = DaEnBlockMain::at(this);
+    let modes = block.player_item_mode_addr() as usize;
     let special = mode == 1 || mode == 0x1B || mode == 7;
-    let default_word = if special { mode } else { 8 };
-    let mut offset = 0usize;
-    while offset < 4 {
-        platform::write_i32(this + 0x650 + offset * 4, default_word);
-        offset += 1;
+    let default_mode = if special { mode } else { 8 };
+    for index in 0..4usize {
+        platform::write_i32(modes + index * 4, default_mode);
     }
     if special {
         return;
     }
-
-    let players = platform::call1(FN_80022390, p32(this)) as i32 + 1;
+    let players = platform::call1(FN_80022390, this as u32) as i32 + 1;
     if players == 1 {
-        crate::game::layouts::DaEnBlockMain::at(this as usize).set_unk_650(mode);
+        platform::write_i32(modes, mode);
         return;
     }
 
@@ -1404,78 +1167,54 @@ pub unsafe fn fn_800221e0(this: usize, mode: i32) {
         }
         index += 1;
     }
-
-    // observed: the zero mode becomes `9` only after the ready-player scan.
     let mode = if mode == 0 { 9 } else { mode };
     if ready == 0 {
-        crate::game::layouts::DaEnBlockMain::at(this as usize).set_unk_650(mode);
+        platform::write_i32(modes, mode);
         return;
     }
     let mut written = 0usize;
     while written < ready {
-        platform::write_i32(this + 0x650 + written * 4, mode);
+        platform::write_i32(modes + written * 4, mode);
         written += 1;
     }
 }
 
-/// Forwards to the owner filter only for sound kind `4`.
-///
-/// The body compares the kind word with `4`; for any other value it returns
-/// zero without calling anything. For kind `4` it sign-extends the record's
-/// `+0x0C` byte into `r4` (`extsb r4,r5` at `0x80022378`) and tail-branches to
-/// `0x80022180`, so the result is that filter's result unchanged.
+/// For item kind `4` (propeller mushroom), [`fn_80022180`] for `player_no`.
 ///
 /// # Original
-/// - Ghidra: `FUN_80022370` at `0x80022370` (24 bytes)
+/// - `daEnBlockMain_c::propeller_kinoko_check(int, signed char)`,
+///   `0x80022370` (28 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/80022370_FUN_80022370.c`
 ///
-/// # Arguments
-/// * `this` - actor/scene passed through to `0x80022180`.
-/// * `kind` - sound kind; only `4` is accepted.
-/// * `owner` - signed player index from `info + 0x0C`.
-///
 /// # Returns
-/// `0x80022180(this, owner)` for kind `4`, otherwise `0`.
-///
-/// # Side effects
-/// Only those of `0x80022180` (read-only table walk).
+/// The check's answer for kind `4`, else `0`.
 ///
 /// # Safety
-/// `this` must be a live actor object for kind `4`.
+/// As [`fn_80022180`].
 ///
 /// # Confidence
-/// high - the single compare, the `extsb` and the tail branch are literal.
-pub unsafe fn fn_80022370(this: usize, kind: i32, owner: u8) -> u32 {
+/// high - one compare and a tail call.
+pub unsafe fn fn_80022370(this: usize, kind: i32, player_no: u8) -> u32 {
     if kind == 4 {
-        return platform::call2(W203_FN_80022180, p32(this), owner as i8 as u32);
+        return platform::call2(W203_FN_80022180, this as u32, player_no as i8 as u32);
     }
     0
 }
 
-/// Returns the highest active player index, never below zero.
-///
-/// `0x8005FEF0` counts the active slots of the player table; the original
-/// substitutes `1` when that count is zero and then subtracts one, so the
-/// result is `count - 1` clamped at `0`.
+/// The highest player number in play (`0` when none).
 ///
 /// # Original
-/// - Ghidra: `FUN_80022390` at `0x80022390` (48 bytes)
+/// - `daEnBlockMain_c::playernumber_set()`, `0x80022390` (48 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/80022390_FUN_80022390.c`
 ///
-/// # Arguments
-/// None (the incoming `r3` is ignored by the body).
-///
 /// # Returns
-/// `max(active_players, 1) - 1`.
-///
-/// # Side effects
-/// None.
+/// `daPyMng_c::getNumInGame()`, at least `1`, minus `1`.
 ///
 /// # Safety
-/// The player table read by `0x8005FEF0` must be initialised.
+/// The player manager must be valid.
 ///
 /// # Confidence
-/// high - three instructions of arithmetic around one call.
+/// high - one call and two adjustments.
 pub unsafe fn fn_80022390() -> i32 {
     let mut count = call0_r(W203_FN_8005FEF0) as i32;
     if count == 0 {
@@ -1484,574 +1223,425 @@ pub unsafe fn fn_80022390() -> i32 {
     count - 1
 }
 
-/// Starts or stops the owner's sound loop and reports which happened.
+/// Decides between Yoshi eggs and item eggs, and produces them.
 ///
-/// The `player == 0` case gates on `0x80060AB0()`; every other index compares
-/// the active player count with `0x80088270(*(r13 - 0x5868))` and treats
-/// `engaged >= players` as the stop condition. On stop the body calls the
-/// `0x80021EA0`/`0x80021F50` pair (owner 0 / non-zero) and returns `0`; on
-/// start it calls `0x80021BD0`/`0x80021C80` and returns `1`. Both branches pass
-/// the literal `2` in `r4`.
+/// When no more Yoshis fit (single player: the off-screen Yoshi could not be
+/// removed; multiplayer: there are already as many as players), item eggs are
+/// made instead.
 ///
 /// # Original
-/// - Ghidra: `FUN_800223c0` at `0x800223C0` (208 bytes)
+/// - `daEnBlockMain_c::YoshiEggCreateCheck(int)`, `0x800223C0` (204 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/800223c0_FUN_800223c0.c`
 ///
 /// # Arguments
-/// * `this` - actor whose sound loop is switched.
-/// * `player` - owner index; `0` selects the single-player variants.
+/// - `multi`: nonzero for the multiplayer block.
 ///
 /// # Returns
-/// `0` when the loop was stopped, `1` when it was started.
+/// `0` for item eggs, `1` for Yoshi eggs.
 ///
 /// # Side effects
-/// Calls one of four sound-loop helpers and reads the global player count.
+/// One of the four egg functions, mode `2`.
 ///
 /// # Safety
-/// `this` must be a live actor and the player table initialised.
+/// `this` must be a live block.
 ///
 /// # Confidence
-/// medium - the branch structure and the returned `0`/`1` are exact; the roles
-/// of `0x80060AB0`/`0x80088270` (per-player predicates) are inferred from
-/// their bodies, not from a symbol.
-pub unsafe fn fn_800223c0(this: usize, player: u32) -> u32 {
-    let mut stop = false;
-    if player == 0 {
+/// high - the branches and calls are literal.
+pub unsafe fn fn_800223c0(this: usize, multi: u32) -> u32 {
+    let mut no_room = false;
+    if multi == 0 {
         if call0_r(W203_FN_80060AB0) == 0 {
-            stop = true;
+            no_room = true;
         }
     } else {
-        let state = platform::read_u32(W203_PLAYER_STATE);
+        let block_mng = platform::read_u32(W203_PLAYER_STATE);
         let players = call0_r(W203_FN_8005FEF0) as i32;
-        let engaged = platform::call1(W203_FN_80088270, state) as i32;
-        if engaged >= players {
-            stop = true;
+        let yoshis_out = platform::call1(W203_FN_80088270, block_mng) as i32;
+        if yoshis_out >= players {
+            no_room = true;
         }
     }
 
-    if stop {
-        if player == 0 {
-            platform::call2(W203_FN_80021EA0, p32(this), 2);
+    if no_room {
+        if multi == 0 {
+            platform::call2(W203_FN_80021EA0, this as u32, 2);
         } else {
-            platform::call2(W203_FN_80021F50, p32(this), 2);
+            platform::call2(W203_FN_80021F50, this as u32, 2);
         }
         0
     } else {
-        if player == 0 {
-            platform::call2(W203_FN_80021BD0, p32(this), 2);
+        if multi == 0 {
+            platform::call2(W203_FN_80021BD0, this as u32, 2);
         } else {
-            platform::call2(W203_FN_80021C80, p32(this), 2);
+            platform::call2(W203_FN_80021C80, this as u32, 2);
         }
         1
     }
 }
 
-/// Posts the sound event for one `(kind, owner)` pair at a record position.
+/// Plays the sound of an item coming out of a block.
 ///
-/// Kinds `2` and `4` take the early path: with a valid owner the body resolves
-/// the controller through `0x80069530`, copies the record's x/y through
-/// `0x8006A4B0` and posts sound `0x237`. Every other kind first checks the
-/// input gate: `gate == 0` or `0x80066570(*(r13 - 0x5940)) == 0` opens it,
-/// otherwise sound `600` is posted and the body ends. Inside the open gate,
-/// kind `0x15` posts sound `0x25A` when either the `forced` word is non-zero
-/// or `0x80022180(this, owner)` accepts the owner, and sound `599` otherwise.
+/// Kinds `2` and `4` play only for a remote controller (`player_no` not
+/// `-1`); otherwise the ghost-house sound, the big-item sound (kind `0x15` for
+/// a powered-up player or `forced`), or the usual one.
 ///
 /// # Original
-/// - Ghidra: `FUN_80022490` at `0x80022490` (356 bytes)
+/// - `daEnBlockMain_c::item_sound_set(mVec3_c&, int, signed char, unsigned
+///   char, unsigned char)`, `0x80022490` (316 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/80022490_FUN_80022490.c`
 ///
 /// # Arguments
-/// * `this` - actor passed to the owner filter.
-/// * `info` - two-float position record (`x`, `y`).
-/// * `kind` - sound kind (state id from the table at `0x802EE320`).
-/// * `owner` - signed player index from `info + 0x0C`.
-/// * `forced` - non-zero short-circuits the kind-`0x15` owner filter.
-/// * `gate` - non-zero enables the `0x80066570` input check.
-///
-/// # Returns
-/// Nothing; the caller ignores `r3`.
+/// - `position`: where the sound is. `kind`: item kind. `player_no`: the
+///   player. `forced`: play the big sound. `ghost_check`: test for a ghost
+///   house first.
 ///
 /// # Side effects
-/// Posts one sound event through `0x80198C30` with the sound manager at
-/// `0x80429D60`.
+/// One `startSound`.
 ///
 /// # Safety
-/// `info` must be readable for `8` bytes; the sound system must be up.
+/// The sound managers must be valid.
 ///
 /// # Confidence
-/// high - every id (`0x237`, `0x257`, `0x258`, `0x25A`) and every comparison is
-/// literal; the original reaches the `0x25A` call through two `b` gotos, which
-/// collapse into the condition used here.
+/// high - the guards and ids are literal.
 pub unsafe fn fn_80022490(
     this: usize,
-    info: usize,
+    position: usize,
     kind: u32,
-    owner: u8,
+    player_no: u8,
     forced: u32,
-    gate: u32,
+    ghost_check: u32,
 ) {
-    let mut vector = crate::platform::GuestLocal::new([0u32; 2]);
-    let vector_ptr = vector.as_mut_ptr() as usize;
+    let mut sound_pos = crate::platform::GuestLocal::new([0u32; 2]);
+    let sound_pos_ptr = sound_pos.as_mut_ptr() as usize;
 
     if kind == 2 || kind == 4 {
-        if owner != 0xFF {
-            let handle = platform::call1(W203_FN_80069530, owner as i8 as i32 as u32);
-            let manager = platform::read_u32(W203_SOUND_MANAGER);
-            platform::call2(W203_FN_8006A4B0, p32(vector_ptr), p32(info));
-            call4(W203_FN_80198C30, manager, 0x237, p32(vector_ptr), handle);
+        if player_no != 0xFF {
+            let remote = platform::call1(W203_FN_80069530, player_no as i8 as i32 as u32);
+            let sound_map = platform::read_u32(W203_SOUND_MANAGER);
+            platform::call2(W203_FN_8006A4B0, sound_pos_ptr as u32, position as u32);
+            call4(W203_FN_80198C30, sound_map, SE_ITEM_REMOTE, sound_pos_ptr as u32, remote);
         }
         return;
     }
 
-    if gate != 0 && platform::call1(W203_FN_80066570, platform::read_u32(W203_SFX_INPUT)) != 0 {
-        let manager = platform::read_u32(W203_SOUND_MANAGER);
-        platform::call2(W203_FN_8006A4B0, p32(vector_ptr), p32(info));
-        call4(W203_FN_80198C30, manager, 600, p32(vector_ptr), 0);
+    if ghost_check != 0
+        && platform::call1(W203_FN_80066570, platform::read_u32(W203_SFX_INPUT)) != 0
+    {
+        let sound_map = platform::read_u32(W203_SOUND_MANAGER);
+        platform::call2(W203_FN_8006A4B0, sound_pos_ptr as u32, position as u32);
+        call4(W203_FN_80198C30, sound_map, SE_ITEM_GHOST, sound_pos_ptr as u32, 0);
         return;
     }
 
-    // observed: kind `0x15` reaches `0x25A` from two different `b` targets; the
-    // condition below is the merge of both.
     let sound = if kind == 0x15
         && (forced != 0
-            || platform::call2(W203_FN_80022180, p32(this), owner as i8 as u32) != 0)
+            || platform::call2(W203_FN_80022180, this as u32, player_no as i8 as u32) != 0)
     {
-        0x25A
+        SE_ITEM_BIG
     } else {
-        599
+        SE_ITEM
     };
-
-    let manager = platform::read_u32(W203_SOUND_MANAGER);
-    platform::call2(W203_FN_8006A4B0, p32(vector_ptr), p32(info));
-    call4(W203_FN_80198C30, manager, sound, p32(vector_ptr), 0);
+    let sound_map = platform::read_u32(W203_SOUND_MANAGER);
+    platform::call2(W203_FN_8006A4B0, sound_pos_ptr as u32, position as u32);
+    call4(W203_FN_80198C30, sound_map, sound, sound_pos_ptr as u32, 0);
 }
 
-/// Emits the single-owner sound event described by `info`.
+/// Creates the item the block holds (the dispatcher for every block).
 ///
-/// The `+0x648` latch is consumed once per frame. The state comes from
-/// `0x802EE320` indexed by `info + 0x10`, or from `0x802EE368` when
-/// `info + 0x14 != 0` (which also sets the `0x1000` mask bit). States `6` and
-/// `0xF` return immediately. Record index `0xE` additionally requires a valid
-/// owner and, when [`fn_80022390`] reports zero players, a passing
-/// `0x80022180` filter, which rewrites the state to `2`.
-///
-/// * `0xC` - [`fn_800223c0`] with owner `0`, then latch.
-/// * `0xD` - `0x800217F0(this)`, then latch.
-/// * `5` - copies `this+0xAC..+0xB4`, raises `y` by `16.0` (mode byte
-///   `+0x68D == 2`) and posts `0x80066740`/sound `0x238`, or lowers `y` by
-///   `8.0` and posts `0x800667B0`; then latch.
-/// * `0xA` - `0x80021A20(this, 1, +0x68D)`, then latch.
-/// * default - builds a three-float position (x/y from `info`, depth `0.0` or
-///   `-3580.0`), packs the spawn mask, calls the actor factory `0x80064610`
-///   with type `0x3C`, optionally stamps `created + 0xBD0 = *this`, then calls
-///   [`fn_80022490`] with `forced = 0`, `gate = 0`. The latch is written unless
-///   the state is `4`.
-///
-/// The mask layout is `(this[0x68D] << 18) | (info[0xC] << 16) | state |
-/// high | 0x80000 | (info[0x16] << 20)` for a zero role byte, and
-/// `(info[0xC] << 16) | state | high | 0xA000000` otherwise; `0x800` is added
-/// at the call site.
+/// Looks the item up in one of two tables, then handles Yoshi eggs, springs,
+/// coins and vines itself and builds any other item actor with its parameter
+/// word and sound.
 ///
 /// # Original
-/// - Ghidra: `FUN_80022810` at `0x80022810` (764 bytes)
+/// - `0x80022810` (no symbol name), `daEnBlockMain_c`
 /// - Evidence: `work/ghidra/main-gb/export/80022810_FUN_80022810.c`
 ///
 /// # Arguments
-/// * `this` - actor; `+0x648` latch, `+0x68D` mode, `+0x690` variant,
-///   `+0x38F` flag, position at `+0xAC`.
-/// * `info` - sound-event record.
-/// * `flag` - caller flag used by the index-`0xE` path.
-///
-/// # Returns
-/// Nothing.
+/// - `this`: the block.
+/// - `request`: position, player, item index and table flags
+///   ([`ItemRequest`]).
+/// - `force`: create it even for the one-player checks of item `0xE`.
 ///
 /// # Side effects
-/// May write `+0x648`, call the factory, stamp `created + 0xBD0`, post sounds
-/// `0x238`, and emit through [`fn_80022490`].
+/// Constructs actors, plays sounds, sets `item_created`.
 ///
 /// # Safety
-/// `this` and `info` must be live; the state tables must be readable.
+/// `request` must be readable to `+0x16`.
 ///
 /// # Confidence
-/// medium - the control flow, offsets, constants and mask shifts are literal;
-/// the meaning of the state ids and of `+0x68D`/`+0x690` is inferred from the
-/// surrounding sound block, and the pair of `0x80066740`/`0x800667B0` calls is
-/// reproduced without knowing whether they drive rumble or a camera shake.
-pub unsafe fn fn_80022810(this: usize, info: usize, flag: u32) {
-    if crate::game::layouts::DaEnBlockMain::at(this as usize).unk_648() != 0 {
+/// medium - transcribed from the listing; not re-checked line by line in this
+/// pass.
+pub unsafe fn fn_80022810(this: usize, request: usize, force: u32) {
+    let block = DaEnBlockMain::at(this);
+    if block.item_created() != 0 {
         return;
     }
-
-    let mut high = 0u32;
-    let index = platform::read_u32(info + 0x10) as usize;
-    let mut state = if platform::read_u8(info + 0x14) == 0 {
+    let request = ItemRequest(request);
+    let mut table_bit = 0u32;
+    let index = request.item() as usize;
+    let mut item = if request.alt_table() == 0 {
         platform::read_u32(W203_TABLE_STATE + index * 4)
     } else {
-        high = 0x1000;
+        table_bit = 0x1000;
         platform::read_u32(W203_TABLE_STATE_ALT + index * 4)
     };
-
-    if state == 0xF || state == 6 {
+    if item == ITEM_NONE_F || item == ITEM_NONE_6 {
         return;
     }
 
-    let sound_index = platform::read_u32(info + 0x10);
-    if sound_index == 0xE {
-        if platform::read_u8(info + 0xC) == 0xFF {
+    if request.item() == 0xE {
+        if request.player() == 0xFF {
             return;
         }
         let players = crate::platform::in_frame(0x8002_2390, || fn_80022390());
         if players == 0 {
-            if flag == 0 {
-                if platform::call2(
-                    W203_FN_80022180,
-                    p32(this),
-                    platform::read_u8(info + 0xC) as i8 as u32,
-                ) == 0
-                {
+            if force == 0 {
+                if platform::call2(W203_FN_80022180, this as u32, request.player() as i8 as u32) == 0 {
                     return;
                 }
-                state = 2;
+                item = 2;
             }
-        } else if flag == 0 {
+        } else if force == 0 {
             return;
         }
     }
 
-    match state {
-        0xC => {
+    match item {
+        ITEM_YOSHI_EGG => {
             platform::in_frame(0x8002_23C0, || fn_800223c0(this, 0));
-            crate::game::layouts::DaEnBlockMain::at(this as usize).set_unk_648(1);
+            block.set_item_created(1);
         }
-        0xD => {
-            platform::call1(W203_FN_800217F0, p32(this));
-            crate::game::layouts::DaEnBlockMain::at(this as usize).set_unk_648(1);
+        ITEM_SPRING => {
+            platform::call1(W203_FN_800217F0, this as u32);
+            block.set_item_created(1);
         }
-        5 => {
-            // observed: the position is `r1 + 0x1C`, the vector `r1 + 8`.
-            let mut position = crate::platform::GuestLocal::at_frame(0x1C, [
-                crate::game::layouts::DBaseActor::at(this as usize).pos().x(),
-                crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
-                crate::game::layouts::DBaseActor::at(this as usize).pos().z(),
-            ]);
+        ITEM_COIN => {
+            let mut position = crate::platform::GuestLocal::at_frame(0x1C, pos_words(this));
             let position_ptr = position.as_mut_ptr() as usize;
-            let mut vector = crate::platform::GuestLocal::at_frame(8, [0u32; 2]);
-            let vector_ptr = vector.as_mut_ptr() as usize;
-
-            if crate::game::layouts::DaEnBlockMain::at(this as usize).unk_68d() == 2 {
-                // observed: `lfs`/`fadds`/`stfs` on the y word at `+0xB0`.
+            let mut sound_pos = crate::platform::GuestLocal::at_frame(8, [0u32; 2]);
+            let sound_pos_ptr = sound_pos.as_mut_ptr() as usize;
+            if block.move_dir() == MOVE_UP {
                 platform::write_f32(
                     position_ptr + 4,
-                    crate::game::layouts::DBaseActor::at(this as usize).pos().y() + platform::read_f32(W203_F32_RAISE),
+                    DBaseActor::at(this).pos().y() + platform::read_f32(W203_F32_RAISE),
                 );
                 call4(
-                    W203_FN_80066740,
+                    W203_FN_80066740, // dActorMng_c::createJumpCoin
                     platform::read_u32(W203_SFX_INPUT),
-                    p32(position_ptr),
+                    position_ptr as u32,
                     5,
                     0,
                 );
-                let manager = platform::read_u32(W203_SOUND_MANAGER);
-                platform::call2(W203_FN_8006A4B0, p32(vector_ptr), p32(info));
-                call4(W203_FN_80198C30, manager, 0x238, p32(vector_ptr), 0);
+                let sound_map = platform::read_u32(W203_SOUND_MANAGER);
+                platform::call2(W203_FN_8006A4B0, sound_pos_ptr as u32, request.0 as u32);
+                call4(W203_FN_80198C30, sound_map, SE_COIN, sound_pos_ptr as u32, 0);
             } else {
                 platform::write_f32(
                     position_ptr + 4,
-                    crate::game::layouts::DBaseActor::at(this as usize).pos().y() - platform::read_f32(W203_F32_LOWER),
+                    DBaseActor::at(this).pos().y() - platform::read_f32(W203_F32_LOWER),
                 );
                 call4(
-                    W203_FN_800667B0,
+                    W203_FN_800667B0, // dActorMng_c::createBlockDownCoin
                     platform::read_u32(W203_SFX_INPUT),
-                    p32(position_ptr),
+                    position_ptr as u32,
                     5,
                     0,
                 );
             }
-            crate::game::layouts::DaEnBlockMain::at(this as usize).set_unk_648(1);
+            block.set_item_created(1);
         }
-        0xA => {
-            platform::call3(
-                W203_FN_80021A20,
-                p32(this),
-                1,
-                crate::game::layouts::DaEnBlockMain::at(this as usize).unk_68d() as u32,
-            );
-            crate::game::layouts::DaEnBlockMain::at(this as usize).set_unk_648(1);
+        ITEM_IVY => {
+            platform::call3(W203_FN_80021A20, this as u32, 1, block.move_dir() as u32);
+            block.set_item_created(1);
         }
         _ => {
-            let mut role = platform::read_u8(info + 0x15);
-            if state == 2 || state == 4 {
+            let mut role = request.role();
+            if item == 2 || item == 4 {
                 role = 0;
             }
-            // observed: the position is `r1 + 0x10`; 0x80064610 keeps its
-            // address in a global (`0x80429D98`), so it must be the same slot.
             let mut position = crate::platform::GuestLocal::at_frame(0x10, [
-                platform::read_f32(info),
-                platform::read_f32(info + 4),
+                request.pos_x(),
+                request.pos_y(),
                 platform::read_f32(W203_F32_ZERO),
             ]);
             let position_ptr = position.as_mut_ptr() as usize;
-            if crate::game::layouts::DaEnBlockMain::at(this as usize).unk_690() == 2
-                || crate::game::layouts::DActor::at(this as usize).layer() != 0
-            {
+            if block.unk_690() == 2 || DActor::at(this).layer() != 0 {
                 platform::write_f32(position_ptr + 8, platform::read_f32(W203_F32_DEPTH));
             }
-
-            let owner = platform::read_u8(info + 0xC) as i8;
-            if owner == -1 {
+            let player_no = request.player() as i8;
+            if player_no == -1 {
                 return;
             }
-
-            // `extsb` then `rlwinm 16,0,15`: the owner is sign-extended.
-            let owner_bits = (owner as i32 as u32) << 16;
-            let mut mask = if role == 0 {
-                ((crate::game::layouts::DaEnBlockMain::at(this as usize).unk_68d() as u32) << 18)
-                    | owner_bits
-                    | state
-                    | high
-                    | 0x8_0000
+            let player_bits = (player_no as i32 as u32) << 16;
+            let mut params = if role == 0 {
+                ((block.move_dir() as u32) << 18) | player_bits | item | table_bit | 0x8_0000
             } else {
-                owner_bits | state | high | 0xA00_0000
+                player_bits | item | table_bit | 0xA00_0000
             };
-            let extra = platform::read_u8(info + 0x16) as u32;
+            let extra = request.extra() as u32;
             if role == 0 && extra != 0 {
-                mask |= extra << 20;
+                params |= extra << 20;
             }
-
             let created = platform::call5(
                 W203_FN_80064610,
-                0x3C,
-                mask | 0x800,
-                p32(position_ptr),
+                PROFILE_ITEM as u32,
+                params | 0x800,
+                position_ptr as u32,
                 0,
-                crate::game::layouts::DActor::at(this as usize).layer() as u32,
+                DActor::at(this).layer() as u32,
             );
             if created != 0 && extra != 0 {
-                platform::write_u32(created as usize + 0xBD0, platform::read_u32(this));
+                platform::write_u32(created as usize + 0xBD0, FBase::at(this).id());
             }
-
-            let owner_byte = platform::read_u8(info + 0xC);
+            let player_byte = request.player();
             platform::in_frame(0x8002_2490, || {
-                fn_80022490(this, position_ptr, state, owner_byte, 0, 0)
+                fn_80022490(this, position_ptr, item, player_byte, 0, 0)
             });
-
-            if state != 4 {
-                crate::game::layouts::DaEnBlockMain::at(this as usize).set_unk_648(1);
+            if item != 4 {
+                block.set_item_created(1);
             }
         }
     }
 }
 
-/// Deleting-destructor wrapper: destroy then conditionally free.
-///
-/// With a non-null object the body calls the generic destructor
-/// `0x8015F800(object, 0)` and, when the caller's flag is strictly positive,
-/// releases the object through `0x802B9280`. The object pointer is returned
-/// unchanged in all cases, including the null case.
+/// Destructor of the block's `sFStateID_c`.
 ///
 /// # Original
-/// - Ghidra: `FUN_800238c0` at `0x800238C0` (88 bytes)
+/// - `sFStateID_c<daEnBlockMain_c>` destructor, `0x800238C0` (84 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/800238c0_FUN_800238c0.c`
 ///
-/// # Arguments
-/// * `object` - object to tear down.
-/// * `free` - strictly positive releases the allocation.
-///
 /// # Returns
 /// `object`.
 ///
 /// # Side effects
-/// May free `object` through `0x802B9280`. Note that `0x8015F800` with a zero
-/// flag performs no free itself, so the literal `(object, 0)` call is a no-op
-/// in the current image.
+/// Strips the object, and deletes it when `free > 0`.
 ///
 /// # Safety
-/// A non-null `object` must be a live object accepted by both callees.
+/// `object` must be `0` or a live state ID.
 ///
 /// # Confidence
-/// high - the null test, the sign test and both calls are literal.
+/// high - both calls are literal.
 pub unsafe fn fn_800238c0(object: usize, free: i32) -> usize {
     if object != 0 {
-        let _ = platform::call2(W203_FN_8015F800, p32(object), 0);
+        let _ = platform::call2(W203_FN_8015F800, object as u32, 0);
         if free > 0 {
-            platform::call1(W203_FN_802B9280, p32(object));
+            platform::call1(W203_FN_802B9280, object as u32);
         }
     }
     object
 }
 
-/// Second deleting-destructor wrapper, byte-identical in effect to
+/// Destructor of the block's `sFStateVirtualID_c`; same code as
 /// [`fn_800238c0`].
 ///
-/// The body contains one extra, dead `cmpi cr0,3,r3,0` / `beq` pair at
-/// `0x80023944`: both tests read the same `cr0` bits, so the second branch can
-/// never be taken when the first falls through. The observable behaviour is
-/// therefore the same destroy-then-free sequence as `0x800238C0`.
-///
 /// # Original
-/// - Ghidra: `FUN_80023920` at `0x80023920` (92 bytes; the last four bytes are
-///   padding)
+/// - `sFStateVirtualID_c<daEnBlockMain_c>` destructor, `0x80023920`
+///   (84 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/80023920_FUN_80023920.c`
-///
-/// # Arguments
-/// * `object` - object to tear down.
-/// * `free` - strictly positive releases the allocation.
 ///
 /// # Returns
 /// `object`.
 ///
 /// # Side effects
-/// May free `object` through `0x802B9280`.
+/// Strips the object, and deletes it when `free > 0`.
 ///
 /// # Safety
-/// A non-null `object` must be a live object accepted by both callees.
+/// `object` must be `0` or a live state ID.
 ///
 /// # Confidence
-/// high - the duplicated null test is visible in the raw stream and cannot
-/// change behaviour, because no instruction writes `cr0` between the two
-/// branches.
+/// high - both calls are literal.
 pub unsafe fn fn_80023920(object: usize, free: i32) -> usize {
     if object != 0 {
-        let _ = platform::call2(W203_FN_8015F800, p32(object), 0);
+        let _ = platform::call2(W203_FN_8015F800, object as u32, 0);
         if free > 0 {
-            platform::call1(W203_FN_802B9280, p32(object));
+            platform::call1(W203_FN_802B9280, object as u32);
         }
     }
     object
 }
 
-/// Walks up to five `+0x30` child links and returns the first node whose child
-/// answers non-zero to virtual slot `+0xC`.
-///
-/// Each step loads `child = *(node + 0x30)`, resolves `child`'s vtable and
-/// calls method `+0xC` with `child` in `r3`. A non-zero answer returns the
-/// *parent* node; a zero answer descends into the child. After five in-frame
-/// steps the body recurses on the sixth child, so the walk continues without a
-/// per-frame limit but each frame consumes at most five links.
+/// `superID()` of the virtual state ID: the last ID in the override chain.
 ///
 /// # Original
-/// - Ghidra: `FUN_80023a60` at `0x80023A60` (224 bytes)
+/// - `sFStateVirtualID_c<daEnBlockMain_c>::superID() const`, `0x80023A60`
+///   (216 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/80023a60_FUN_80023a60.c`
 ///
-/// # Arguments
-/// * `this` - root node; the child pointer lives at `+0x30`.
-///
 /// # Returns
-/// The deepest node whose child predicate is non-zero, or the recursive
-/// result when every inspected child answers zero.
-///
-/// # Side effects
-/// Five virtual calls per frame; none of them may mutate the chain.
+/// The last node whose successor accepts the query.
 ///
 /// # Safety
-/// Every `+0x30` link must be a readable node with a readable vtable and a
-/// valid `+0xC` slot.
+/// The chain at `+0x30` must be readable.
 ///
 /// # Confidence
-/// medium - the five unrolled steps and the tail recursion are literal; the
-/// virtual slot's meaning ("has a live child"?) is inferred from the return
-/// convention only.
+/// high - the loop and recursion are literal.
 pub unsafe fn fn_80023a60(this: usize) -> usize {
     let mut node = this;
     for _ in 0..5 {
-        let child = platform::read_u32(node + 0x30) as usize;
-        let method = vtable_method(child, 0, 0xC);
-        if platform::call1(method, p32(child)) != 0 {
+        let next = platform::read_u32(node + 0x30) as usize;
+        let method = vtable_method(next, 0, 0xC);
+        if platform::call1(method, next as u32) != 0 {
             return node;
         }
-        node = child;
+        node = next;
     }
     crate::platform::in_frame(0x8002_3A60, || fn_80023a60(node))
 }
 
-/// Compares a name against the current animation name.
-///
-/// Both strings are searched for `':'` (`0x3A`); the tail after the separator is
-/// kept, with an empty tail replaced by the byte after the separator. The two
-/// tails are then compared through `0x802E1AB4`.
+/// `isSameName(name)` of the state ID: compares the part after `:`.
 ///
 /// # Original
-/// - Ghidra: `FUN_80023b40` at `0x80023B40` (136 bytes)
+/// - `sFStateID_c<daEnBlockMain_c>::isSameName(const char*) const`,
+///   `0x80023B40` (180 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/80023b40_FUN_80023b40.c`
 ///
-/// # Arguments
-/// - `this`: object whose virtual slot `+0x20` returns the current name.
-/// - `name`: name to compare.
-///
 /// # Returns
-/// `true` when the two tails compare equal.
-///
-/// # Side effects
-/// One virtual call through `+0x20`; no writes.
+/// `true` when the two names match.
 ///
 /// # Safety
-/// `name` and the returned name must be readable strings.
+/// `name` must be a C string.
 ///
 /// # Confidence
-/// high - the 34 words are identical to [`fn_8001d930`] apart from the two
-/// `bl` displacements: `li r4,58` / `cmpi` / virtual `+0x20` /
-/// `addi r3,r3,1` / `bl 0x802e1ab4` all map one-to-one.
+/// high - `strrchr`, the name slot and `strcmp`.
 pub unsafe fn fn_80023b40(this: usize, name: usize) -> bool {
     let mut key = name;
-    let hit = platform::call2(FN_802E1C40, key as u32, 0x3A);
-    if hit != 0 {
-        key = hit as usize + 1;
+    let colon = platform::call2(FN_802E1C40, key as u32, ':' as u32);
+    if colon != 0 {
+        key = colon as usize + 1;
     }
-    let current = platform::call1(vtable_method(this, 0, 0x20), p32(this));
-    let tail = platform::call2(FN_802E1C40, current, 0x3A);
-    platform::call2(FN_802E1AB4, tail.wrapping_add(1), key as u32) == 0
+    let own_name = platform::call1(vtable_method(this, 0, 0x20), this as u32);
+    let own_colon = platform::call2(FN_802E1C40, own_name, ':' as u32);
+    platform::call2(FN_802E1AB4, own_colon.wrapping_add(1), key as u32) == 0
 }
 
-/// Forwards `(b, b, a)` to the unresolved dispatch stub `0x802DCBFC`, with the
-/// embedded interface at `a + 0x18` in `r12`.
+/// `executeState(block)`: calls the state's execute member function.
 ///
 /// # Original
-/// - Ghidra: `FUN_80023c00` at `0x80023C00` (48 bytes)
+/// - `sFStateID_c<daEnBlockMain_c>::executeState(daEnBlockMain_c&) const`,
+///   `0x80023C00` (44 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/80023c00_FUN_80023c00.c`
 ///
-/// # Arguments
-/// - `a`: object whose embedded descriptor supplies the `r12` interface.
-/// - `b`: receiver forwarded to the dispatched method.
-///
-/// # Returns
-/// Nothing.
-///
-/// # Side effects
-/// Whatever `0x802DCBFC` does; its jump table is not recovered.
-///
 /// # Safety
-/// `a` must be an object with a live descriptor at `+0x18`.
+/// Both arguments must be live.
 ///
 /// # Confidence
-/// high - the twelve instructions are identical to [`fn_80016a20`], including
-/// the `addi r12,r5,0x18` interface selector.
-pub unsafe fn fn_80023c00(a: u32, b: u32) {
-    crate::game::bases::interface_call_thunk::<u32>(a as usize, b, 0x18);
+/// medium - a pointer-to-member call through the shared thunk.
+pub unsafe fn fn_80023c00(state_id: u32, block: u32) {
+    crate::game::bases::interface_call_thunk::<u32>(state_id as usize, block, 0x18);
 }
 
-/// Forwards `(b, b, a)` to the unresolved dispatch stub `0x802DCBFC`, with the
-/// embedded interface at `a + 0x24` in `r12`.
+/// `finalizeState(block)`: calls the state's finalize member function.
 ///
 /// # Original
-/// - Ghidra: `FUN_80023c30` at `0x80023C30` (48 bytes)
+/// - `sFStateID_c<daEnBlockMain_c>::finalizeState(daEnBlockMain_c&) const`,
+///   `0x80023C30` (44 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/80023c30_FUN_80023c30.c`
 ///
-/// # Arguments
-/// - `a`: object whose embedded descriptor supplies the `r12` interface.
-/// - `b`: receiver forwarded to the dispatched method.
-///
-/// # Returns
-/// Nothing.
-///
-/// # Side effects
-/// Whatever `0x802DCBFC` does; its jump table is not recovered.
-///
 /// # Safety
-/// `a` must be an object with a live descriptor at `+0x24`.
+/// Both arguments must be live.
 ///
 /// # Confidence
-/// high - same shape as [`fn_80023c00`]; only the `addi r12,r5,0x24`
-/// interface selector differs, and the decompiled argument list is identical.
-pub unsafe fn fn_80023c30(a: u32, b: u32) {
-    crate::game::bases::interface_call_thunk::<u32>(a as usize, b, 0x24);
+/// medium - a pointer-to-member call through the shared thunk.
+pub unsafe fn fn_80023c30(state_id: u32, block: u32) {
+    crate::game::bases::interface_call_thunk::<u32>(state_id as usize, block, 0x24);
 }
