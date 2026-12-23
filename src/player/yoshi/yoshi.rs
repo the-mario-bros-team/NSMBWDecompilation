@@ -9,6 +9,7 @@ pub use from_worldmap::*;
 
 /// The functions that came from `src/game/worldmap.rs`.
 mod from_worldmap {
+    use crate::game::layouts::{DaYoshi};
     use crate::game::layouts::{DAcPy, DActor, DBaseActor, DaPlBase};
     use crate::game::worldmap::*;
 
@@ -1218,7 +1219,7 @@ pub unsafe fn wm_attach_cancel(object: usize) {
     platform::call2(FUN_8014EC40, object as u32, 0xFF);
     platform::call1(FUN_80060FE0, object as u32);
     platform::call2(FUN_80056CB0, object as u32, 0x4C);
-    platform::write_u32(object + 0x1524, 0);
+    DaYoshi::at(object).set_unk_1524(0);
 }
 
 /// Stores the attach variant byte and its mirror in the target.
@@ -1256,14 +1257,14 @@ pub unsafe fn wm_set_attach_variant(object: usize, variant: u8) {
     let current = (DActor::at(object as usize).owner_player() as u8) as i8;
     if current == -1 {
         platform::write_u32(object + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4, 0xFFFF_FFFF);
-        platform::write_u8(object + 0x284, 0);
+        DActor::at(object).bc().set_unk_98(0);
         DaPlBase::at(object as usize).set_unk_e44(platform::call1(FUN_80069530, 0));
         if platform::call2(FUN_80056CF0, object as u32, 0x65) == 0 {
             DActor::at(object as usize).set_exec_stop_mask(4);
         }
     } else {
         platform::write_u32(object + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4, current as i32 as u32);
-        platform::write_u8(object + 0x284, current as u8);
+        DActor::at(object).bc().set_unk_98(current as u8);
         DaPlBase::at(object as usize).set_unk_e44(platform::call1(FUN_80069530, current as i32 as u32));
         DActor::at(object as usize).set_exec_stop_mask(2);
     }
@@ -1349,14 +1350,14 @@ pub unsafe fn wm_attach_confirm(object: usize) -> u32 {
 /// # Confidence
 /// high - the comparison and both branches are explicit.
 pub unsafe fn wm_attach_choose_result(object: usize) {
-    platform::write_u8(object + 0x1541, (DActor::at(object as usize).owner_player() as u8));
+    DaYoshi::at(object).set_unk_1541((DActor::at(object as usize).owner_player() as u8));
     platform::call2(FUN_80056C70, object as u32, 0xB0);
-    platform::write_u8(object + 0x1540, DActor::at(object as usize).facing());
+    DaYoshi::at(object).set_unk_1540(DActor::at(object as usize).facing());
     let saved = platform::call1(
         FUN_802DE514,
         DBaseActor::at(object as usize).angle().y() as i32 as u32,
     ) as i32;
-    let current = vcall60_1(object, 0x444, platform::read_u8(object + 0x1540) as u32) as u16 as i16;
+    let current = vcall60_1(object, 0x444, DaYoshi::at(object).unk_1540() as u32) as u16 as i16;
     let converted = platform::call1(FUN_802DE514, current as i32 as u32) as i32;
     if saved < converted {
         platform::call1(FUN_8014F3D0, object as u32);
@@ -1364,7 +1365,7 @@ pub unsafe fn wm_attach_choose_result(object: usize) {
         platform::call1(FUN_8014F470, object as u32);
     }
     DAcPy::at(object as usize).set_unk_1530(10);
-    platform::write_u32(object + 0x17BC, 0);
+    DaYoshi::at(object).set_unk_17bc(0);
 }
 
 /// Clears four attach action bits and releases the target's lift flag.
@@ -1443,7 +1444,7 @@ pub unsafe fn wm_attach_target_lift(object: usize) -> u32 {
         {
             DAcPy::at(object as usize).set_unk_1550(2);
             let height = call_u32_f32(FUN_801680C0, (target + 0x60) as u32);
-            write_f32(object + 0x1554, height);
+            DaYoshi::at(object).set_unk_1554(height);
             if platform::call1(FUN_800D5BE0, target as u32) == 0 {
                 vcall_f64(target, 0x8C, 0.0);
             } else {
@@ -1456,7 +1457,7 @@ pub unsafe fn wm_attach_target_lift(object: usize) -> u32 {
         }
         if DAcPy::at(object as usize).unk_154c() == 0 {
             DAcPy::at(object as usize).set_unk_1550(0);
-            let height = read_f32(object + 0x1554) as f64;
+            let height = DaYoshi::at(object).unk_1554() as f64;
             if platform::call1(FUN_800D5BE0, target as u32) == 0 {
                 vcall_f64(target, 0x8C, height);
             } else {
@@ -1520,7 +1521,7 @@ pub unsafe fn wm_attach_committed(object: usize) {
     }
     platform::write_u32(target + 0x294, 1);
     platform::write_u32(target + 0x298, platform::read_u32(R2_6028_70));
-    platform::write_u32(object + 0x151C, 1);
+    DaYoshi::at(object).set_unk_151c(1);
     platform::call3(FUN_80057E70, object as u32, 0x15A, 0);
 }
 
@@ -1735,8 +1736,8 @@ pub unsafe fn wm_attach_range_check(object: usize) {
 /// fields used by the other attach helpers; every store is explicit.
 pub unsafe fn wm_attach_begin(object: usize) {
     platform::call2(FUN_80056C70, object as u32, 0xB4);
-    platform::write_u8(object + 0x1541, (DActor::at(object as usize).owner_player() as u8));
-    platform::write_u8(object + 0x1540, platform::read_u8(object + 0xD2));
+    DaYoshi::at(object).set_unk_1541((DActor::at(object as usize).owner_player() as u8));
+    DaYoshi::at(object).set_unk_1540(platform::read_u8(object + DBaseActor::OFFSET_CENTER_OFFSET + 0x2));
     DAcPy::at(object as usize).set_unk_1530(0);
     let handle = platform::call1(FUN_80162D00, platform::read_u32(object + crate::game::layouts::DAcPy::OFFSET_UNK_1520));
     if handle != 0 {
@@ -1784,7 +1785,7 @@ pub unsafe fn wm_attach_release(object: usize) {
         platform::read_u32(target + 0x17C) & 0xFFFF_FFEF,
     );
     vcall_f64(target, 0x68, platform::read_f32(R2_5668_ZERO) as f64);
-    if platform::read_u32(object + 0x1534) == 0
+    if DaYoshi::at(object).unk_1534() == 0
         && platform::call1(FUN_80162D00, platform::read_u32(object + crate::game::layouts::DAcPy::OFFSET_UNK_1520)) != 0
     {
         platform::call2(FUN_8014EFB0, object as u32, 0);
@@ -1829,7 +1830,7 @@ pub unsafe fn wm_attach_finish(object: usize) {
         (target + 0x60) as u32,
     ) != 0
     {
-        platform::write_u32(object + 0x1534, 1);
+        DaYoshi::at(object).set_unk_1534(1);
         let handle = platform::call1(FUN_80162D00, platform::read_u32(object + crate::game::layouts::DAcPy::OFFSET_UNK_1520));
         if handle != 0 {
             platform::write_u8(handle as usize + 0x36C, 4);
@@ -1872,7 +1873,7 @@ pub unsafe fn wm_attach_finish(object: usize) {
 /// # Confidence
 /// high - the nested status tests and both virtual calls are explicit.
 pub unsafe fn wm_attach_secondary_update(object: usize) {
-    if platform::read_u32(object + 0x1524) == 0 {
+    if DaYoshi::at(object).unk_1524() == 0 {
         return;
     }
     if platform::call2(FUN_80056CF0, object as u32, 0x8B) == 0 {
@@ -3613,6 +3614,7 @@ pub use from_yoshi::*;
 
 /// The functions that came from `src/game/yoshi.rs`.
 mod from_yoshi {
+    use crate::game::layouts::{DActor, DaYoshi};
     use crate::game::yoshi::*;
 
 
@@ -3649,7 +3651,7 @@ mod from_yoshi {
 pub unsafe fn fn_80152480(this: usize, out: usize) -> u32 {
     // observed: the local block is 12 words (0x30 bytes).
     let mut block = crate::platform::GuestLocal::new( [0u8; 48]);
-    let owner = read_word(this, 0x14D8);
+    let owner = DaYoshi::at(this).unk_14d8();
     let _ = call2(FN_800FF680, block.as_mut_ptr() as u32, owner);
 
     let mut i = 0;
@@ -3686,7 +3688,7 @@ pub unsafe fn fn_80152480(this: usize, out: usize) -> u32 {
 /// # Confidence
 /// high - the slot, selector and return value are explicit.
 pub unsafe fn fn_80152520(this: usize, param_2: u32) -> u32 {
-    let owner = read_word(this, 0x14D8) as usize;
+    let owner = DaYoshi::at(this).unk_14d8() as usize;
     let vtable = read_word(owner, 0) as usize;
     let entry = read_word(vtable, 0x50) as usize;
     let _ = call3(entry, owner as u32, param_2, 0x10);
@@ -3737,7 +3739,7 @@ pub unsafe fn fn_801525a0(this: usize, param_2: u32, param_3: u32) {
         return;
     }
 
-    let primary = call1(ACTOR_LOOKUP, read_word(this, 0x1520)) as usize;
+    let primary = call1(ACTOR_LOOKUP, DaYoshi::at(this).unk_1520()) as usize;
     if primary == 0 {
         return;
     }
@@ -3813,16 +3815,16 @@ pub unsafe fn fn_80152750(this: usize, param_2: u32) -> u32 {
 /// high - the string address, latch and sound id are explicit; the three
 /// halfwords are copied as observed.
 pub unsafe fn fn_80152880(this: usize, param_2: u32) {
-    if read_word(this, 0x17BC) != 0 {
+    if DaYoshi::at(this).unk_17bc() != 0 {
         return;
     }
-    write_word(this, 0x17BC, 1);
+    DaYoshi::at(this).set_unk_17bc(1);
 
     // observed: three `u16` on the stack, all zero except the middle one.
     // The original passes big-endian halfwords; keep byte-level stores so the
     // host endianness cannot change the payload.
     let mut position = crate::platform::GuestLocal::new( [0u8; 6]);
-    if read_byte(this, 0x348) == 1 {
+    if DActor::at(this).facing() == 1 {
         platform::write_u16(position.as_mut_ptr() as usize + 2, 0x8000);
     }
 
