@@ -773,7 +773,7 @@ pub unsafe fn fn_80a18800(this: usize) {
 /// high - the single compare and the `leading_zeros` idiom are exact.
 pub unsafe fn fn_80a18860() -> u32 {
     let owner = platform::read_u32(EN85_DAT_80429F10) as usize;
-    let value = platform::read_i32(owner + 0x160);
+    let value = platform::read_i32(owner + DActor::OFFSET_CC + 0x18);
     value.wrapping_sub(1).leading_zeros() >> 5
 }
 
@@ -801,7 +801,7 @@ pub unsafe fn fn_80a18860() -> u32 {
 /// high - identical to [`fn_80a18860`] with the constant `2`.
 pub unsafe fn fn_80a18880() -> u32 {
     let owner = platform::read_u32(EN85_DAT_80429F10) as usize;
-    let value = platform::read_i32(owner + 0x160);
+    let value = platform::read_i32(owner + DActor::OFFSET_CC + 0x18);
     value.wrapping_sub(2).leading_zeros() >> 5
 }
 
