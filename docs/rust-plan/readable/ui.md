@@ -1,6 +1,6 @@
 # Readable Rust: UI, menus, HUD, scenes and save data (`ui`)
 
-State after the tenth batch. Layouts are in `layouts/ui/`, suggested names in
+State after the eleventh batch. Layouts are in `layouts/ui/`, suggested names in
 `docs/rust-plan/renames/ui.tsv`. Everything here is type-checked only; the gate
 and the game have not been run.
 
@@ -37,6 +37,18 @@ of the second run. Six earlier library rows (`nw4hbm::lyt::Window` and
 destructor) were applied before that check existed and cannot be checked by it.
 Unnamed functions have no symbol, no checkable vtable slot and no state
 registration.
+
+`renames/zz-inferred-ui.tsv` holds 572 names read off the function bodies
+(`verb_object_<address>`). They are inferred, not proven: two Haiku helpers
+wrote them and only a sample was checked. Trivial functions were left to the
+script-named pass.
+
+## The `Uir...` views
+
+`gen_batch13.js` made one view per distinct binding (file, variable, value) for
+every remaining field access at a non-zero offset: `Uir<File><Variable>`. The
+name says where the pointer is held, not what the object is. Two bindings of
+one object can have two views; merge and rename them as the class is found.
 
 ## Views shared with other systems
 
@@ -83,12 +95,12 @@ objects still to be typed.
 
 | Folder | Global | Pointer |
 |---|---|---|
-| `src/game_data/` | 77 | 180 |
-| `src/scenes/` | 462 | 168 |
+| `src/game_data/` | 77 | 132 |
+| `src/scenes/` | 462 | 91 |
 | `src/game/` (boot_scene, scene) | 11 | 20 |
-| `src/hud/` | 202 | 147 |
-| `src/menus/` | 470 | 638 |
-| `src/ui/` | 912 | 1057 |
+| `src/hud/` | 202 | 106 |
+| `src/menus/` | 470 | 527 |
+| `src/ui/` | 912 | 800 |
 
 Known gaps with no view yet: the scissor words inside `LytBase_c`
 (+0x90..+0xA0), the point-result and player records, and remote-control state.
@@ -119,7 +131,8 @@ In the shared scratch folder, `readable/ui/`:
   without changing it.
 
 - `gen_lyt.js`, `gen_hud2.js`, `gen_menu3.js`, `gen_lets.js`, `gen_lets2.js`,
-  run in that order by `run_batch6.sh`; `gen_batch7.js` by `run_batch7.sh`; `gen_batch8.js` by `run_batch8.sh`; `gen_batch9.js` by `run_batch9.sh`; `gen_batch10.js`, `gen_batch11.js` likewise. A spec with `lets` uses a view on a
+  run in that order by `run_batch6.sh`; `gen_batch7.js` by `run_batch7.sh`; `gen_batch8.js` by `run_batch8.sh`; `gen_batch9.js` by `run_batch9.sh`; `gen_batch10.js` to `gen_batch13.js` likewise (`part_imports.py` adds the
+imports inside submodules). A spec with `lets` uses a view on a
   local, found by the expression that binds it.
 
 Run `shadow_views.py` from the shared work folder before each commit. It does
