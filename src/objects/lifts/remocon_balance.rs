@@ -10,6 +10,7 @@ use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DActorState, DBaseActor, DaLiftRemoconMain, DaRemoconBalance};
 use crate::game::layouts::{FBase};
 use crate::game::layouts::{DBgParameter, DaPlBase, DaRemoconBalanceActor, DaRemoconBalanceNode, DaRemoconBalanceSlotAddress};
+use crate::game::layouts::{DaRemoconBalanceConfig, DaRemoconBalanceEntry, DaRemoconBalanceRecord};
 
 
 /// Initialises the `remo_lift_up` actor, loads its three parts and selects the
@@ -776,7 +777,7 @@ pub unsafe fn fn_806cfd00(actor: usize) {
 
     let mut entry = DaLiftRemoconMain::at(actor).rider_list_head() as usize;
     while entry != 0 {
-        let entity = platform::read_u32(entry + 4) as usize;
+        let entity = DaRemoconBalanceEntry::at(entry).unk_4() as usize;
         let status = DActor::at(entity).kind() as i8;
         if status == 1 || status == 2 {
             // observed: `lwz r12,0x60(r3)` with r3 = the entity: its own
@@ -789,7 +790,7 @@ pub unsafe fn fn_806cfd00(actor: usize) {
                 }
             }
         }
-        entry = platform::read_u32(entry + 0x0C) as usize;
+        entry = DaRemoconBalanceEntry::at(entry).unk_c() as usize;
     }
 
     let mut changed = false;
@@ -938,7 +939,7 @@ pub unsafe fn fn_806cfb30(this: usize, out: usize) -> u32 {
     let mut node = DaLiftRemoconMain::at(this).rider_list_head() as usize;
 
     while node != 0 {
-        let actor = platform::read_u32(node + 4) as usize;
+        let actor = DaRemoconBalanceNode::at(node).unk_4() as usize;
         let kind = DaRemoconBalanceActor::at(actor).unk_38c();
         if kind == 1 || kind == 2 {
             count += 1;
@@ -954,7 +955,7 @@ pub unsafe fn fn_806cfb30(this: usize, out: usize) -> u32 {
             }
         } else if kind == 3 {
             if abi_call2!(0x8006_EF40, actor + 0x1EC, 0) != 0 {
-                let height = platform::read_f32(node + 0x24) + bias;
+                let height = DaRemoconBalanceNode::at(node).unk_24() + bias;
                 DaRemoconBalanceActor::at(actor).set_unk_459((height < zero) as u8);
 
                 let id = DaRemoconBalanceActor::at(actor).unk_8();
@@ -979,7 +980,7 @@ pub unsafe fn fn_806cfb30(this: usize, out: usize) -> u32 {
             platform::write_u8(actor + DaRemoconBalanceActor::OFFSET_UNK_34A, DaRemoconBalanceActor::at(actor).unk_34a() | 4);
         }
 
-        node = platform::read_u32(node + 0xC) as usize;
+        node = DaRemoconBalanceNode::at(node).unk_c() as usize;
     }
 
     count
@@ -1033,7 +1034,7 @@ pub unsafe fn fn_806cf400(this: usize, _unused: usize, transform: usize, model: 
         let config = FBase::at(this).params() as usize;
         // observed: the original also loads the signed halfwords at `+0x100`
         // and `+0x102` into a stack record that is never read again.
-        let angle = platform::read_u16(config + 0x104) as i16 as i32;
+        let angle = DaRemoconBalanceConfig::at(config).unk_104() as i32;
         // observed: `(-90 * angle) / 16384`, truncated toward zero, then
         // converted to f32 (the `0x43300000` magic-double pair).
         let delta = ((-90 * angle) / 16384) as f32;
@@ -1056,7 +1057,7 @@ pub unsafe fn fn_806cf400(this: usize, _unused: usize, transform: usize, model: 
 
     if kind != 0 {
         let config = FBase::at(this).params() as usize;
-        let raw = platform::read_u16(config + 0x656) as i16 as i32;
+        let raw = DaRemoconBalanceConfig::at(config).unk_656() as i32;
         // observed: `neg` + `extsh`, i.e. the 16-bit negation `tire_L` needs.
         let angle = if kind == 2 { (-raw) as i16 as i32 } else { raw };
         let delta = ((-90 * angle) / 16384) as f32;
@@ -1986,9 +1987,9 @@ pub unsafe fn fn_806d0780(this: usize) {
     } else if DaRemoconBalance::at(this).achievement_pending() != 0 {
         let players = platform::read_u32(0x8042_A320) as usize;
         let record = players + slot as i32 as usize * 0x23C;
-        if platform::read_u8(record + 0x381) == 0 {
+        if DaRemoconBalanceRecord::at(record as usize).unk_381() == 0 {
             release = true;
-        } else if platform::read_u32(record + 0x368) == 0xC {
+        } else if DaRemoconBalanceRecord::at(record as usize).unk_368() == 0xC {
             release = true;
         }
     }
