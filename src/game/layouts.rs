@@ -13627,6 +13627,30 @@ impl AnkouStateHolder {
     #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
 }
 
+/// `banzaiBillEffect_c`
+#[derive(Clone, Copy)]
+pub struct BanzaiBillEffect { pub addr: u32 }
+impl BanzaiBillEffect {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_A0: usize = 0xa0;
+    #[inline] pub unsafe fn unk_a0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_A0) }
+    #[inline] pub unsafe fn set_unk_a0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_A0, v) }
+}
+
+/// `banzaiBillHolder_c`
+#[derive(Clone, Copy)]
+pub struct BanzaiBillHolder { pub addr: u32 }
+impl BanzaiBillHolder {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_14: usize = 0x14;
+    #[inline] pub unsafe fn unk_14(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_14) }
+    #[inline] pub unsafe fn set_unk_14(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_14, v) }
+}
+
 /// `baramakiCannon_c`
 #[derive(Clone, Copy)]
 pub struct BaramakiCannon { pub addr: u32 }
@@ -52737,6 +52761,16 @@ mod tests {
 
     #[test]
     fn ankou_state_holder_c_layout() {
+    }
+
+    #[test]
+    fn banzai_bill_effect_c_layout() {
+        assert_eq!(BanzaiBillEffect::OFFSET_UNK_A0, 0xa0);
+    }
+
+    #[test]
+    fn banzai_bill_holder_c_layout() {
+        assert_eq!(BanzaiBillHolder::OFFSET_UNK_14, 0x14);
     }
 
     #[test]

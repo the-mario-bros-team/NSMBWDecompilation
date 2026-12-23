@@ -1,0 +1,11 @@
+{
+  "name": "banzaiBillHolder_c",
+  "fields": [
+    {
+      "offset": 20,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_14"
+    }
+  ]
+}
