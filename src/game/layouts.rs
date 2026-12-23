@@ -13772,6 +13772,19 @@ impl BounceBallSupport {
     #[inline] pub fn member_sub_addr(&self) -> u32 { self.addr + Self::OFFSET_MEMBER_SUB as u32 }
 }
 
+/// `bubbleAccessor_c`
+#[derive(Clone, Copy)]
+pub struct BubbleAccessor { pub addr: u32 }
+impl BubbleAccessor {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_SELF_OFFSET: usize = 0x3c;
+    #[inline] pub unsafe fn self_offset(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_SELF_OFFSET) }
+    #[inline] pub unsafe fn set_self_offset(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_SELF_OFFSET, v) }
+}
+
 /// `cheepCameraView_c`
 #[derive(Clone, Copy)]
 pub struct CheepCameraView { pub addr: u32 }
@@ -15114,6 +15127,44 @@ impl DaEnBounceBall {
     pub const OFFSET_ONE_SHOT_VALUE: usize = 0x6f8;
     #[inline] pub unsafe fn one_shot_value(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_ONE_SHOT_VALUE) }
     #[inline] pub unsafe fn set_one_shot_value(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_ONE_SHOT_VALUE, v) }
+}
+
+/// `daEnBubbleCtrl_c` : `dEn_c`
+#[derive(Clone, Copy)]
+pub struct DaEnBubbleCtrl { pub addr: u32 }
+impl DaEnBubbleCtrl {
+    pub const SIZE: usize = 0x6950;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
+    pub const OFFSET_MODEL_HOLDER: usize = 0x524;
+    #[inline] pub fn model_holder_addr(&self) -> u32 { self.addr + Self::OFFSET_MODEL_HOLDER as u32 }
+    pub const OFFSET_SCENE_HANDLE: usize = 0x538;
+    #[inline] pub unsafe fn scene_handle(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_SCENE_HANDLE) }
+    #[inline] pub unsafe fn set_scene_handle(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_SCENE_HANDLE, v) }
+    pub const OFFSET_MODEL: usize = 0x540;
+    #[inline] pub unsafe fn model(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_MODEL) }
+    #[inline] pub unsafe fn set_model(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_MODEL, v) }
+    pub const OFFSET_HOLDER: usize = 0x544;
+    #[inline] pub fn holder_addr(&self) -> u32 { self.addr + Self::OFFSET_HOLDER as u32 }
+    pub const OFFSET_UNK_56C: usize = 0x56c;
+    #[inline] pub fn unk_56c_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_56C as u32 }
+    pub const OFFSET_UNK_150C: usize = 0x150c;
+    #[inline] pub fn unk_150c_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_150C as u32 }
+    pub const OFFSET_UNK_2C7C: usize = 0x2c7c;
+    #[inline] pub fn unk_2c7c_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_2C7C as u32 }
+    pub const OFFSET_UNK_344C: usize = 0x344c;
+    #[inline] pub fn unk_344c_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_344C as u32 }
+    pub const OFFSET_UNK_4BBC: usize = 0x4bbc;
+    #[inline] pub fn unk_4bbc_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_4BBC as u32 }
+    pub const OFFSET_EMITTER_BLOCK: usize = 0x6910;
+    #[inline] pub fn emitter_block_addr(&self) -> u32 { self.addr + Self::OFFSET_EMITTER_BLOCK as u32 }
+    pub const OFFSET_NODE_SLOT_A: usize = 0x6940;
+    #[inline] pub fn node_slot_a_addr(&self) -> u32 { self.addr + Self::OFFSET_NODE_SLOT_A as u32 }
+    pub const OFFSET_NODE_SLOT_B: usize = 0x6944;
+    #[inline] pub fn node_slot_b_addr(&self) -> u32 { self.addr + Self::OFFSET_NODE_SLOT_B as u32 }
 }
 
 /// `daEnBuku_c` : `dEn_c`
@@ -52461,6 +52512,11 @@ mod tests {
     }
 
     #[test]
+    fn bubble_accessor_c_layout() {
+        assert_eq!(BubbleAccessor::OFFSET_SELF_OFFSET, 0x3c);
+    }
+
+    #[test]
     fn cheep_camera_view_c_layout() {
         assert_eq!(CheepCameraView::OFFSET_UNK_38, 0x38);
         assert_eq!(CheepCameraView::OFFSET_UNK_3C, 0x3c);
@@ -52955,6 +53011,23 @@ mod tests {
         assert_eq!(DaEnBounceBall::OFFSET_UNK_6D8, 0x6d8);
         assert_eq!(DaEnBounceBall::OFFSET_ONE_SHOT, 0x6f7);
         assert_eq!(DaEnBounceBall::OFFSET_ONE_SHOT_VALUE, 0x6f8);
+    }
+
+    #[test]
+    fn da_en_bubble_ctrl_c_layout() {
+        assert_eq!(DaEnBubbleCtrl::SIZE, 0x6950);
+        assert_eq!(DaEnBubbleCtrl::OFFSET_MODEL_HOLDER, 0x524);
+        assert_eq!(DaEnBubbleCtrl::OFFSET_SCENE_HANDLE, 0x538);
+        assert_eq!(DaEnBubbleCtrl::OFFSET_MODEL, 0x540);
+        assert_eq!(DaEnBubbleCtrl::OFFSET_HOLDER, 0x544);
+        assert_eq!(DaEnBubbleCtrl::OFFSET_UNK_56C, 0x56c);
+        assert_eq!(DaEnBubbleCtrl::OFFSET_UNK_150C, 0x150c);
+        assert_eq!(DaEnBubbleCtrl::OFFSET_UNK_2C7C, 0x2c7c);
+        assert_eq!(DaEnBubbleCtrl::OFFSET_UNK_344C, 0x344c);
+        assert_eq!(DaEnBubbleCtrl::OFFSET_UNK_4BBC, 0x4bbc);
+        assert_eq!(DaEnBubbleCtrl::OFFSET_EMITTER_BLOCK, 0x6910);
+        assert_eq!(DaEnBubbleCtrl::OFFSET_NODE_SLOT_A, 0x6940);
+        assert_eq!(DaEnBubbleCtrl::OFFSET_NODE_SLOT_B, 0x6944);
     }
 
     #[test]
