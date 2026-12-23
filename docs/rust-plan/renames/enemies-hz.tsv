@@ -109,3 +109,15 @@
 0x80AA6180	daEnKeronpa_c::postDelete	slot +0x1C of the vtable at 0x80B538C4
 0x80AA6240	daEnKeronpa_c::draw	slot +0x2C of the vtable at 0x80B538C4
 0x80AA6270	daEnKeronpa_c::preDraw	slot +0x30 of the vtable at 0x80B538C4
+0x80A95150	daEnJugemBody_c::executeState_Move	state table record next to the StateID name
+0x80A95280	daEnJugemBody_c::initializeState_ThrowActor	state table record next to the StateID name
+0x80A952D0	daEnJugemBody_c::executeState_ThrowActor	state table record next to the StateID name
+0x80A93B10	daEnJugemBody_c::create	slot +0x8 of the vtable at 0x80B50D90
+0x80A93E20	daEnJugemBody_c::doDelete	slot +0x14 of the vtable at 0x80B50E10
+0x80A940A0	daEnJugemBody_c::hitCallback_YoshiHipAttk	slot +0x11C of the vtable at 0x80B50E10
+0x80A959A0	daEnJugemBody_c::create	slot +0x8 of the vtable at 0x80B511F8
+0x80A95A00	daEnJugemBody_c::create	slot +0x8 of the vtable at 0x80B511C4
+0x80A95C40	daEnJugemBody_c::postDelete	slot +0x1C of the vtable at 0x80B511C4
+0x80A95D00	daEnJugemBody_c::draw	slot +0x2C of the vtable at 0x80B511C4
+0x80A95D30	daEnJugemBody_c::preDraw	slot +0x30 of the vtable at 0x80B511C4
+0x80A94100	daEnJugemBody_c::hitCallback_Shell	slot +0x12C of the vtable at 0x80B50E10
