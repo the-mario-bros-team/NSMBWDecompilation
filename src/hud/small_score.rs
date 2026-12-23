@@ -10,6 +10,8 @@ pub use from_actor::*;
 /// The functions that came from `src/game/actor.rs`.
 mod from_actor {
     use crate::game::actor::*;
+    use crate::game::layouts::{DSmallScore};
+    use crate::game::layouts::{LytPane};
 
 
 // ===========================================================================
@@ -45,6 +47,7 @@ mod from_actor {
 /// medium - the arithmetic is exact, but the Ghidra C inverts the branch and
 /// the `+0xA4` boolean; this body follows the instruction stream.
 pub unsafe fn fn_800156b0(this: usize) {
+    let score = DSmallScore::at(this);
     let zero = read_f32(SDA_ZERO_F32);
     // observed 0x800156E0: call through the 0x800B54B0 thunk; no arguments.
     let active = call0_r(FN_801DD1D0) as u8 != 0;
@@ -59,20 +62,20 @@ pub unsafe fn fn_800156b0(this: usize) {
     if !active {
         let counter_object = platform::read_u32(SDA_FRAME_COUNTER_PTR) as usize;
         let counter = platform::read_u16(counter_object + 0x06) as f32;
-        local_1c = read_f32(this + 0x1C8);
-        local_20 = read_f32(this + 0x1C4);
+        local_1c = score.unk_1c8();
+        local_20 = score.unk_1c4();
         // observed: 0.5 * (counter - this[+0x1C8]), computed in single
         // precision after the 0x43300000 integer conversion.
-        local_24 = read_f32(SDA_HALF_F32) * (counter - read_f32(this + 0x1C8));
+        local_24 = read_f32(SDA_HALF_F32) * (counter - score.unk_1c8());
         flag = 1;
     }
 
     // observed 0x8001573C..0x80015760: common store block.
-    write_f32(this + 0x94, zero);
-    write_f32(this + 0x98, local_24);
-    write_f32(this + 0x9C, local_20);
-    write_f32(this + 0xA0, local_1c);
-    platform::write_u8(this + 0xA4, flag);
+    write_f32(this + DSmallScore::OFFSET_LAYOUT + 0x90, zero);
+    write_f32(this + DSmallScore::OFFSET_LAYOUT + 0x94, local_24);
+    write_f32(this + DSmallScore::OFFSET_LAYOUT + 0x98, local_20);
+    write_f32(this + DSmallScore::OFFSET_LAYOUT + 0x9C, local_1c);
+    platform::write_u8(this + DSmallScore::OFFSET_LAYOUT + 0xA0, flag);
 }
 
 /// Advances a coin-pane fade: step the scale, clamp the screen point and push
@@ -111,29 +114,30 @@ pub unsafe fn fn_800156b0(this: usize) {
 /// high for the flow and offsets; medium for the projection role of
 /// `0x800B33D0`.
 pub unsafe fn fn_80015c10(this: usize) {
-    let pane = platform::read_u32(this + 0x1D4) as usize;
+    let score = DSmallScore::at(this);
+    let pane = score.unk_1d4() as usize;
     // observed 0x80015C1C..0x80015C2C: `lbz +0xBB; rlwinm 0,31,31; beq`.
-    if (platform::read_u8(pane + 0xBB) & 1) == 0 {
+    if (LytPane::at(pane as usize).flags_bb() & 1) == 0 {
         return;
     }
 
     let zero = read_f32(SDA_ZERO_F32);
-    let mut step = read_f32(this + 0x1A8);
+    let mut step = score.unk_1a8();
     // observed 0x80015C34..0x80015C5C.
     if zero < step {
-        let offset = read_f32(this + 0x1B8);
-        write_f32(this + 0x1B8, offset + step);
-        let decrement = read_f32(this + 0x1B0);
-        write_f32(this + 0x1A8, step - decrement);
+        let offset = score.unk_1b8();
+        score.set_unk_1b8(offset + step);
+        let decrement = score.unk_1b0();
+        score.set_unk_1a8(step - decrement);
     } else {
-        write_f32(this + 0x1A8, zero);
+        score.set_unk_1a8(zero);
     }
 
     // observed 0x80015C60..0x80015C80: build the 2-float point.
     let mut point = crate::platform::GuestLocal::new( [0.0f32; 2]);
-    point[0] = read_f32(this + 0x19C);
-    point[1] = read_f32(this + 0x1A0) + read_f32(this + 0x1B8);
-    let maximum = read_f32(this + 0x1F4);
+    point[0] = score.unk_19c();
+    point[1] = score.unk_1a0() + score.unk_1b8();
+    let maximum = score.unk_1f4();
     if maximum <= point[1] {
         point[1] = maximum;
     }
@@ -142,10 +146,10 @@ pub unsafe fn fn_80015c10(this: usize) {
     let _ = call1(FN_800B33D0, point.as_mut_ptr() as u32);
 
     // observed 0x80015C8C..0x80015CB8: reload the pane pointer, then store.
-    let pane = platform::read_u32(this + 0x1D4) as usize;
-    write_f32(pane + 0x2C, point[0]);
-    write_f32(pane + 0x30, point[1]);
-    write_f32(pane + 0x34, zero);
+    let pane = score.unk_1d4() as usize;
+    LytPane::at(pane as usize).translate().set_x(point[0]);
+    LytPane::at(pane as usize).translate().set_y(point[1]);
+    LytPane::at(pane as usize).translate().set_z(zero);
 }
 }
 
@@ -154,6 +158,8 @@ pub use from_hud::*;
 /// The functions that came from `src/ui/hud.rs`.
 mod from_hud {
     use crate::ui::hud::*;
+    use crate::game::layouts::{DSmallScore};
+    use crate::game::layouts::{LytPane};
 
 
 // ===========================================================================
@@ -194,6 +200,7 @@ mod from_hud {
 ///
 /// Ghidra: 80014f10 80014f10_FUN_80014f10.c
 pub unsafe fn fn_80014f10(this: usize) -> usize {
+    let score = DSmallScore::at(this);
     // +0x00: scene vtable (data address 0x802FF738).
     platform::write_u32(this, VT_POINT_GET);
 
@@ -201,21 +208,21 @@ pub unsafe fn fn_80014f10(this: usize) -> usize {
     platform::call1(FN_800C8950, p32(this + 4));
 
     // +0x19C..+0x1A8: four copies of the SDA2 float 0.0f.
-    write_f32(this + 0x19C, read_f32(F32_SDA2_ZERO));
-    write_f32(this + 0x1A0, read_f32(F32_SDA2_ZERO));
-    write_f32(this + 0x1A4, read_f32(F32_SDA2_ZERO));
-    write_f32(this + 0x1A8, read_f32(F32_SDA2_ZERO));
+    score.set_unk_19c(read_f32(F32_SDA2_ZERO));
+    score.set_unk_1a0(read_f32(F32_SDA2_ZERO));
+    score.set_unk_1a4(read_f32(F32_SDA2_ZERO));
+    score.set_unk_1a8(read_f32(F32_SDA2_ZERO));
 
     // +0x1BC/+0x1C0: two copies of the SDA2 float 1.0f.
-    write_f32(this + 0x1BC, read_f32(F32_SDA2_ONE));
-    write_f32(this + 0x1C0, read_f32(F32_SDA2_ONE));
+    score.set_unk_1bc(read_f32(F32_SDA2_ONE));
+    score.set_unk_1c0(read_f32(F32_SDA2_ONE));
 
     // +0x21C/+0x21D: build flag and motion flag.
-    platform::write_u8(this + 0x21C, 0);
-    platform::write_u8(this + 0x21D, 0);
+    score.set_unk_21c(0);
+    score.set_unk_21d(0);
 
     // +0x208: zero word (role unknown).
-    platform::write_u32(this + 0x208, 0);
+    score.set_unk_208(0);
 
     this
 }
@@ -262,9 +269,10 @@ pub unsafe fn fn_80014f10(this: usize) -> usize {
 ///
 /// Ghidra: 80014ff0 80014ff0_FUN_80014ff0.c
 pub unsafe fn fn_80014ff0(this: usize, arg: u32) -> u32 {
-    if platform::read_u8(this + 0x21D) == 0 {
+    let score = DSmallScore::at(this);
+    if score.unk_21d() == 0 {
         // +0x88: caller-supplied value (role unknown).
-        platform::write_u32(this + 0x88, arg);
+        score.layout().set_resource_accessor(arg);
 
         // Virtual method layout+0x14: load "pointGet_02.brlyt" into the layout.
         let load = vtable_method(this, 0x0C, 0x14);
@@ -272,7 +280,7 @@ pub unsafe fn fn_80014ff0(this: usize, arg: u32) -> u32 {
 
         // +0x1D4: layout animation handle (0x80007220 = *(layout + 0x20)).
         let anim = platform::call1(FN_80007220, p32(this + 4));
-        platform::write_u32(this + 0x1D4, anim);
+        score.set_unk_1d4(anim);
 
         // +0x1D8..+0x1EF: six counter panes (T_100_00 .. T_coinPoint_00).
         call4(
@@ -288,7 +296,7 @@ pub unsafe fn fn_80014ff0(this: usize, arg: u32) -> u32 {
         let handle = call0_r(FN_800CDC60);
         call5(
             FN_800C9A60,
-            platform::read_u32(this + 0x1E8),
+            score.unk_1e8(),
             handle,
             0x67,
             0x32,
@@ -312,14 +320,14 @@ pub unsafe fn fn_80014ff0(this: usize, arg: u32) -> u32 {
         }
 
         // +0x10: layout mode/state byte; +0x1F8: scene state 4 = ready.
-        platform::write_u8(this + 0x10, 7);
-        platform::write_u32(this + 0x1F8, 4);
+        platform::write_u8(this + DSmallScore::OFFSET_LAYOUT + 0xC, 7);
+        score.set_unk_1f8(4);
 
         // +0x21D: built flag; +0x21E/+0x21F/+0x221: cleared sub-state flags.
-        platform::write_u8(this + 0x21D, 1);
-        platform::write_u8(this + 0x21E, 0);
-        platform::write_u8(this + 0x21F, 0);
-        platform::write_u8(this + 0x221, 0);
+        score.set_unk_21d(1);
+        score.set_unk_21e(0);
+        score.set_unk_21f(0);
+        score.set_unk_221(0);
     }
     1
 }
@@ -353,7 +361,8 @@ pub unsafe fn fn_80014ff0(this: usize, arg: u32) -> u32 {
 ///
 /// Ghidra: 80015160 80015160_FUN_80015160.c
 pub unsafe fn fn_80015160(this: usize) {
-    let state = platform::read_i32(this + 0x1F8);
+    let score = DSmallScore::at(this);
+    let state = (score.unk_1f8() as i32);
     if state != 4 {
         // observed: `mulli r0,r0,12`; `addi r4,0x802EDDA0`; `add r12,r4,r0`.
         let descriptor = DAT_802EDDA0.wrapping_add(state as usize * 12);
@@ -394,7 +403,8 @@ pub unsafe fn fn_80015160(this: usize) {
 ///
 /// Ghidra: 800151d0 800151d0_FUN_800151d0.c
 pub unsafe fn fn_800151d0(this: usize) {
-    let state = platform::read_i32(this + 0x1F8);
+    let score = DSmallScore::at(this);
+    let state = (score.unk_1f8() as i32);
     if state == 4 {
         return;
     }
@@ -471,6 +481,7 @@ pub unsafe fn fn_80014f80(this: usize, flag: i32) -> usize {
 /// medium - the stores and both virtual calls are exact; the `0..=4` table
 /// bound is inferred from the five initialisers.
 pub unsafe fn fn_80015210(this: usize, index: u32) {
+    let score = DSmallScore::at(this);
     if platform::read_u8(SDA_BASE - 0x5A74) == 0 {
         for (offset, value) in [
             0xFFu8, 0x78, 0x00, 0xFF, 0x32, 0xFA, 0x32, 0xFF, 0x00, 0xB9, 0xDC, 0xFF, 0xFF,
@@ -497,7 +508,7 @@ pub unsafe fn fn_80015210(this: usize, index: u32) {
         platform::write_u8(SDA_BASE - 0x5A73, 1);
     }
 
-    let owner = platform::read_u32(this + 0x1DC) as usize;
+    let owner = score.unk_1dc() as usize;
     let setter = vtable_method(owner, 0, 0x28);
 
     let mut first = crate::platform::GuestLocal::new( [0u32; 1]);
@@ -538,6 +549,7 @@ pub unsafe fn fn_80015210(this: usize, index: u32) {
 /// medium - the table and stores are exact; the callee's return type is
 /// inferred from the immediate `+0x18` writes.
 pub unsafe fn fn_800153b0(this: usize, index: u32) {
+    let score = DSmallScore::at(this);
     if platform::read_u8(SDA_BASE - 0x5A72) == 0 {
         for (offset, value) in [
             0xFFu8, 0x96, 0x55, 0xFF, 0x46, 0xFA, 0x46, 0xFF, 0x46, 0xC8, 0xE6, 0xFF, 0xFA,
@@ -551,7 +563,7 @@ pub unsafe fn fn_800153b0(this: usize, index: u32) {
         platform::write_u8(SDA_BASE - 0x5A72, 1);
     }
 
-    let owner = platform::read_u32(this + 0x1D8) as usize;
+    let owner = score.unk_1d8() as usize;
     // observed 0x80015454..0x80015464: `r3` is still `owner` at the `bctrl`.
     let record = platform::call1(vtable_method(owner, 0, 0x68), owner as u32) as usize;
     let entry = DAT_80351ED0 + index as usize * 4;
@@ -591,18 +603,19 @@ pub unsafe fn fn_800153b0(this: usize, index: u32) {
 /// # Confidence
 /// high - the counter, scan and call order are all literal.
 pub unsafe fn fn_800154e0(this: usize) {
-    if platform::read_u8(this + 0x21E) == 0 {
+    let score = DSmallScore::at(this);
+    if score.unk_21e() == 0 {
         return;
     }
 
-    let mut tick = platform::read_i32(this + 0x20C) + 1;
-    platform::write_i32(this + 0x20C, tick);
+    let mut tick = (score.unk_20c() as i32) + 1;
+    score.set_unk_20c((tick) as u32);
     if tick <= 9 {
         return;
     }
 
-    platform::write_i32(this + 0x20C, 0);
-    let mut index = platform::read_i32(this + 0x210);
+    score.set_unk_20c((0) as u32);
+    let mut index = (score.unk_210() as i32);
     let base = platform::read_u32(SDA_BASE - 0x5704) as usize;
     let mut slot = base + index as usize * 4;
 
@@ -620,7 +633,7 @@ pub unsafe fn fn_800154e0(this: usize) {
     }
 
     platform::call2(FN_80015200, p32(this), index as u32);
-    platform::write_i32(this + 0x210, index);
+    score.set_unk_210((index) as u32);
 }
 
 /// Flashes the coin-pop-up counter colour.
@@ -650,6 +663,7 @@ pub unsafe fn fn_800154e0(this: usize) {
 /// # Confidence
 /// high - the guards, table selection and call shapes are literal.
 pub unsafe fn fn_80015580(this: usize) {
+    let score = DSmallScore::at(this);
     if platform::read_u8(SDA_BASE - 0x5A71) == 0 {
         for (offset, value) in [0xFFu8, 0x0A, 0x0A, 0xFF, 0x3C, 0x78, 0xFF, 0xFF]
             .iter()
@@ -670,13 +684,13 @@ pub unsafe fn fn_80015580(this: usize) {
         platform::write_u8(SDA_BASE - 0x5A68, 1);
     }
 
-    let selected = platform::read_u8(this + 0x221) != 0;
+    let selected = score.unk_221() != 0;
     if selected {
-        platform::write_u8(this + 0x221, 0);
+        score.set_unk_221(0);
     }
     let offset = if selected { 4usize } else { 0 };
 
-    let owner = platform::read_u32(this + 0x1E0) as usize;
+    let owner = score.unk_1e0() as usize;
     let setter = vtable_method(owner, 0, 0x28);
 
     let mut first = crate::platform::GuestLocal::new( [0u32; 1]);
@@ -719,8 +733,9 @@ pub unsafe fn fn_80015580(this: usize) {
 /// # Confidence
 /// high - every load and store is observed; the flag bit is unnamed.
 pub unsafe fn fn_80015ce0(this: usize, position: usize, mode: i32, value: u32) {
-    let pane = platform::read_u32(this + 0x1D4) as usize;
-    platform::write_u8(pane + 0xBB, platform::read_u8(pane + 0xBB) & 0xFE);
+    let score = DSmallScore::at(this);
+    let pane = score.unk_1d4() as usize;
+    LytPane::at(pane as usize).set_flags_bb(LytPane::at(pane as usize).flags_bb() & 0xFE);
 
     if (platform::read_u32(SDA_BASE - 0x5700) & 0x40) != 0 && mode < 8 {
         return;
@@ -730,16 +745,16 @@ pub unsafe fn fn_80015ce0(this: usize, position: usize, mode: i32, value: u32) {
     let x = platform::read_u32(position);
     let y = platform::read_u32(position + 4);
 
-    platform::write_i32(this + 0x1FC, mode);
-    platform::write_u32(this + 0x208, value);
-    platform::write_u32(this + 0x19C, x);
-    platform::write_u32(this + 0x1A0, y);
-    platform::write_u32(this + 0x1A4, zero);
-    platform::write_u32(this + 0x1A8, zero);
-    platform::write_u32(this + 0x1B4, zero);
-    platform::write_u32(this + 0x1B8, zero);
-    platform::write_u8(this + 0x21C, 0);
-    platform::write_u32(this + 0x1F8, 0);
+    score.set_unk_1fc((mode) as u32);
+    score.set_unk_208(value);
+    score.set_unk_19c(f32::from_bits(x));
+    score.set_unk_1a0(f32::from_bits(y));
+    score.set_unk_1a4(f32::from_bits(zero));
+    score.set_unk_1a8(f32::from_bits(zero));
+    score.set_unk_1b4(zero);
+    score.set_unk_1b8(f32::from_bits(zero));
+    score.set_unk_21c(0);
+    score.set_unk_1f8(0);
 }
 
 /// Destroys the embedded layout of a `pointGet` counter record.
@@ -798,7 +813,8 @@ pub unsafe fn fn_800151f0(this: usize) {
 /// argument is recovered from the caller because Ghidra dropped it from this
 /// eight-byte body.
 pub unsafe fn fn_80015200(this: usize, digit: u32) {
-    platform::call2(FN_800B4730, platform::read_u32(this + 0x1E4), digit);
+    let score = DSmallScore::at(this);
+    platform::call2(FN_800B4730, score.unk_1e4(), digit);
 }
 
 /// Advances the coin-pop-up position and flashes its two offsets.
@@ -829,36 +845,37 @@ pub unsafe fn fn_80015200(this: usize, digit: u32) {
 /// # Confidence
 /// high - every load, arithmetic operation and store is literal.
 pub unsafe fn fn_80015780(this: usize) {
+    let score = DSmallScore::at(this);
     let step = platform::read_f32(F32_SDA2_POSITION_STEP);
-    let base_x = platform::read_f32(this + 0x1BC);
-    let base_y = platform::read_f32(this + 0x1C0);
-    let offset_x = platform::read_f32(this + 0x1CC);
-    let offset_y = platform::read_f32(this + 0x1D0);
-    let index = platform::read_i32(this + 0x218) as usize;
+    let base_x = score.unk_1bc();
+    let base_y = score.unk_1c0();
+    let offset_x = score.unk_1cc();
+    let offset_y = score.unk_1d0();
+    let index = (score.unk_218() as i32) as usize;
     let pane = platform::read_u32(this + 0x1D8 + index * 4) as usize;
 
-    platform::write_f32(pane + 0x44, base_x + offset_x);
-    platform::write_f32(pane + 0x48, base_y + offset_y);
+    LytPane::at(pane as usize).scale().set_x(base_x + offset_x);
+    LytPane::at(pane as usize).scale().set_y(base_y + offset_y);
 
-    let mut tick = platform::read_i32(this + 0x214) + 1;
-    platform::write_i32(this + 0x214, tick);
+    let mut tick = (score.unk_214() as i32) + 1;
+    score.set_unk_214((tick) as u32);
     if tick > 9 {
-        platform::write_i32(this + 0x214, 0);
-        let next = if platform::read_u8(this + 0x220) == 0 { 1 } else { 0 };
-        platform::write_u8(this + 0x220, next);
+        score.set_unk_214((0) as u32);
+        let next = if score.unk_220() == 0 { 1 } else { 0 };
+        score.set_unk_220(next);
     }
 
-    let mut new_x = platform::read_f32(this + 0x1CC);
-    let mut new_y = platform::read_f32(this + 0x1D0);
-    if platform::read_u8(this + 0x220) == 0 {
+    let mut new_x = score.unk_1cc();
+    let mut new_y = score.unk_1d0();
+    if score.unk_220() == 0 {
         new_x += step;
         new_y += step;
     } else {
         new_x -= step;
         new_y -= step;
     }
-    platform::write_f32(this + 0x1CC, new_x);
-    platform::write_f32(this + 0x1D0, new_y);
+    score.set_unk_1cc(new_x);
+    score.set_unk_1d0(new_y);
 }
 }
 
