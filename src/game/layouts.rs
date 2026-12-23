@@ -8957,6 +8957,263 @@ impl DaEnJellyFish {
     #[inline] pub unsafe fn set_unk_8c4(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_8C4, v) }
 }
 
+/// `daEnKild_c` : `dEn_c`
+#[derive(Clone, Copy)]
+pub struct DaEnKild { pub addr: u32 }
+impl DaEnKild {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
+    pub const OFFSET_ALLOCATOR: usize = 0x528;
+    #[inline] pub fn allocator_addr(&self) -> u32 { self.addr + Self::OFFSET_ALLOCATOR as u32 }
+    pub const OFFSET_RES_FILE: usize = 0x544;
+    #[inline] pub fn res_file_addr(&self) -> u32 { self.addr + Self::OFFSET_RES_FILE as u32 }
+    pub const OFFSET_RES_FILE_2: usize = 0x548;
+    #[inline] pub fn res_file_2_addr(&self) -> u32 { self.addr + Self::OFFSET_RES_FILE_2 as u32 }
+    pub const OFFSET_SEGMENT_RES: usize = 0x54c;
+    #[inline] pub fn segment_res_addr(&self) -> u32 { self.addr + Self::OFFSET_SEGMENT_RES as u32 }
+    pub const OFFSET_TOP_MODEL: usize = 0x58c;
+    #[inline] pub fn top_model_addr(&self) -> u32 { self.addr + Self::OFFSET_TOP_MODEL as u32 }
+    pub const OFFSET_BASE_MODEL: usize = 0x5cc;
+    #[inline] pub fn base_model_addr(&self) -> u32 { self.addr + Self::OFFSET_BASE_MODEL as u32 }
+    pub const OFFSET_SEGMENT_MODELS: usize = 0x60c;
+    #[inline] pub fn segment_models_addr(&self) -> u32 { self.addr + Self::OFFSET_SEGMENT_MODELS as u32 }
+    pub const OFFSET_SHOT_ANIM: usize = 0xa0c;
+    #[inline] pub fn shot_anim_addr(&self) -> u32 { self.addr + Self::OFFSET_SHOT_ANIM as u32 }
+    pub const OFFSET_LIFT_COLLISION: usize = 0xa60;
+    #[inline] pub fn lift_collision_addr(&self) -> u32 { self.addr + Self::OFFSET_LIFT_COLLISION as u32 }
+    pub const OFFSET_SHOTS: usize = 0xb44;
+    #[inline] pub fn shots_addr(&self) -> u32 { self.addr + Self::OFFSET_SHOTS as u32 }
+    pub const OFFSET_BODY_X: usize = 0xba0;
+    #[inline] pub unsafe fn body_x(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_BODY_X) }
+    #[inline] pub unsafe fn set_body_x(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_BODY_X, v) }
+    pub const OFFSET_BODY_Y: usize = 0xba4;
+    #[inline] pub unsafe fn body_y(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_BODY_Y) }
+    #[inline] pub unsafe fn set_body_y(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_BODY_Y, v) }
+    pub const OFFSET_BODY_Z: usize = 0xba8;
+    #[inline] pub unsafe fn body_z(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_BODY_Z) }
+    #[inline] pub unsafe fn set_body_z(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_BODY_Z, v) }
+    pub const OFFSET_BASE_X: usize = 0xbac;
+    #[inline] pub unsafe fn base_x(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_BASE_X) }
+    #[inline] pub unsafe fn set_base_x(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_BASE_X, v) }
+    pub const OFFSET_BASE_Y: usize = 0xbb0;
+    #[inline] pub unsafe fn base_y(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_BASE_Y) }
+    #[inline] pub unsafe fn set_base_y(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_BASE_Y, v) }
+    pub const OFFSET_BASE_Z: usize = 0xbb4;
+    #[inline] pub unsafe fn base_z(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_BASE_Z) }
+    #[inline] pub unsafe fn set_base_z(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_BASE_Z, v) }
+    pub const OFFSET_SEGMENT_POS: usize = 0xbb8;
+    #[inline] pub fn segment_pos_addr(&self) -> u32 { self.addr + Self::OFFSET_SEGMENT_POS as u32 }
+    pub const OFFSET_BODY_SPEED_X: usize = 0xc78;
+    #[inline] pub unsafe fn body_speed_x(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_BODY_SPEED_X) }
+    #[inline] pub unsafe fn set_body_speed_x(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_BODY_SPEED_X, v) }
+    pub const OFFSET_BODY_SPEED_Y: usize = 0xc7c;
+    #[inline] pub unsafe fn body_speed_y(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_BODY_SPEED_Y) }
+    #[inline] pub unsafe fn set_body_speed_y(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_BODY_SPEED_Y, v) }
+    pub const OFFSET_BODY_SPEED_Z: usize = 0xc80;
+    #[inline] pub unsafe fn body_speed_z(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_BODY_SPEED_Z) }
+    #[inline] pub unsafe fn set_body_speed_z(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_BODY_SPEED_Z, v) }
+    pub const OFFSET_BASE_SPEED_X: usize = 0xc84;
+    #[inline] pub unsafe fn base_speed_x(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_BASE_SPEED_X) }
+    #[inline] pub unsafe fn set_base_speed_x(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_BASE_SPEED_X, v) }
+    pub const OFFSET_BASE_SPEED_Y: usize = 0xc88;
+    #[inline] pub unsafe fn base_speed_y(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_BASE_SPEED_Y) }
+    #[inline] pub unsafe fn set_base_speed_y(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_BASE_SPEED_Y, v) }
+    pub const OFFSET_BASE_SPEED_Z: usize = 0xc8c;
+    #[inline] pub unsafe fn base_speed_z(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_BASE_SPEED_Z) }
+    #[inline] pub unsafe fn set_base_speed_z(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_BASE_SPEED_Z, v) }
+    pub const OFFSET_SEGMENT_SPEED: usize = 0xc90;
+    #[inline] pub fn segment_speed_addr(&self) -> u32 { self.addr + Self::OFFSET_SEGMENT_SPEED as u32 }
+    pub const OFFSET_BODY_ANGLE: usize = 0xd50;
+    #[inline] pub fn body_angle(&self) -> Ang3 { Ang3 { addr: self.addr + Self::OFFSET_BODY_ANGLE as u32 } }
+    pub const OFFSET_BASE_ANGLE: usize = 0xd56;
+    #[inline] pub fn base_angle(&self) -> Ang3 { Ang3 { addr: self.addr + Self::OFFSET_BASE_ANGLE as u32 } }
+    pub const OFFSET_SEGMENT_ANGLE: usize = 0xd5c;
+    #[inline] pub fn segment_angle_addr(&self) -> u32 { self.addr + Self::OFFSET_SEGMENT_ANGLE as u32 }
+    pub const OFFSET_TOP_SCALE: usize = 0xdbc;
+    #[inline] pub fn top_scale(&self) -> Vec3 { Vec3 { addr: self.addr + Self::OFFSET_TOP_SCALE as u32 } }
+    pub const OFFSET_SNAPSHOT_POS: usize = 0xdc8;
+    #[inline] pub fn snapshot_pos(&self) -> Vec3 { Vec3 { addr: self.addr + Self::OFFSET_SNAPSHOT_POS as u32 } }
+    pub const OFFSET_SNAPSHOT_SCALE: usize = 0xdd4;
+    #[inline] pub fn snapshot_scale(&self) -> Vec3 { Vec3 { addr: self.addr + Self::OFFSET_SNAPSHOT_SCALE as u32 } }
+    pub const OFFSET_MUZZLE_POS: usize = 0xde0;
+    #[inline] pub fn muzzle_pos(&self) -> Vec3 { Vec3 { addr: self.addr + Self::OFFSET_MUZZLE_POS as u32 } }
+    pub const OFFSET_SWAY_SEED: usize = 0xdf8;
+    #[inline] pub unsafe fn sway_seed(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_SWAY_SEED) }
+    #[inline] pub unsafe fn set_sway_seed(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_SWAY_SEED, v) }
+    pub const OFFSET_SLIDE_TOP: usize = 0xdfc;
+    #[inline] pub unsafe fn slide_top(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_SLIDE_TOP) }
+    #[inline] pub unsafe fn set_slide_top(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_SLIDE_TOP, v) }
+    pub const OFFSET_SLIDE_BOTTOM: usize = 0xe00;
+    #[inline] pub unsafe fn slide_bottom(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_SLIDE_BOTTOM) }
+    #[inline] pub unsafe fn set_slide_bottom(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_SLIDE_BOTTOM, v) }
+    pub const OFFSET_HEIGHT: usize = 0xe04;
+    #[inline] pub unsafe fn height(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_HEIGHT) }
+    #[inline] pub unsafe fn set_height(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_HEIGHT, v) }
+    pub const OFFSET_SLIDE_SPEED: usize = 0xe08;
+    #[inline] pub unsafe fn slide_speed(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_SLIDE_SPEED) }
+    #[inline] pub unsafe fn set_slide_speed(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_SLIDE_SPEED, v) }
+    pub const OFFSET_SHOT_DELAY_RELOAD: usize = 0xe0c;
+    #[inline] pub unsafe fn shot_delay_reload(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_SHOT_DELAY_RELOAD) }
+    #[inline] pub unsafe fn set_shot_delay_reload(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_SHOT_DELAY_RELOAD, v) }
+    pub const OFFSET_SHOT_VARIANT: usize = 0xe10;
+    #[inline] pub unsafe fn shot_variant(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_SHOT_VARIANT) }
+    #[inline] pub unsafe fn set_shot_variant(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_SHOT_VARIANT, v) }
+    pub const OFFSET_SHOT_VARIANT_TAG: usize = 0xe14;
+    #[inline] pub unsafe fn shot_variant_tag(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_SHOT_VARIANT_TAG) }
+    #[inline] pub unsafe fn set_shot_variant_tag(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_SHOT_VARIANT_TAG, v) }
+    pub const OFFSET_SIZE_TYPE: usize = 0xe18;
+    #[inline] pub unsafe fn size_type(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_SIZE_TYPE) }
+    #[inline] pub unsafe fn set_size_type(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_SIZE_TYPE, v) }
+    pub const OFFSET_SHOT_DELAY: usize = 0xe1c;
+    #[inline] pub unsafe fn shot_delay(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_SHOT_DELAY) }
+    #[inline] pub unsafe fn set_shot_delay(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_SHOT_DELAY, v) }
+    pub const OFFSET_SEGMENT_COUNT: usize = 0xe20;
+    #[inline] pub unsafe fn segment_count(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_SEGMENT_COUNT) }
+    #[inline] pub unsafe fn set_segment_count(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_SEGMENT_COUNT, v) }
+    pub const OFFSET_AIM_MODE: usize = 0xe24;
+    #[inline] pub unsafe fn aim_mode(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_AIM_MODE) }
+    #[inline] pub unsafe fn set_aim_mode(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_AIM_MODE, v) }
+    pub const OFFSET_SHOT_LIMIT: usize = 0xe28;
+    #[inline] pub unsafe fn shot_limit(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_SHOT_LIMIT) }
+    #[inline] pub unsafe fn set_shot_limit(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_SHOT_LIMIT, v) }
+    pub const OFFSET_SLIDE_WAIT: usize = 0xe2c;
+    #[inline] pub unsafe fn slide_wait(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_SLIDE_WAIT) }
+    #[inline] pub unsafe fn set_slide_wait(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_SLIDE_WAIT, v) }
+    pub const OFFSET_LAUNCH_LATCH: usize = 0xe30;
+    #[inline] pub unsafe fn launch_latch(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_LAUNCH_LATCH) }
+    #[inline] pub unsafe fn set_launch_latch(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_LAUNCH_LATCH, v) }
+    pub const OFFSET_SHOT_IN_FLIGHT: usize = 0xe34;
+    #[inline] pub unsafe fn shot_in_flight(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_SHOT_IN_FLIGHT) }
+    #[inline] pub unsafe fn set_shot_in_flight(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_SHOT_IN_FLIGHT, v) }
+    pub const OFFSET_FALL_TIMER: usize = 0xe36;
+    #[inline] pub unsafe fn fall_timer(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_FALL_TIMER) }
+    #[inline] pub unsafe fn set_fall_timer(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_FALL_TIMER, v) }
+    pub const OFFSET_SLIDE_PHASE: usize = 0xe38;
+    #[inline] pub unsafe fn slide_phase(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_SLIDE_PHASE) }
+    #[inline] pub unsafe fn set_slide_phase(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_SLIDE_PHASE, v) }
+    pub const OFFSET_FALLING_SEEDED: usize = 0xe3a;
+    #[inline] pub unsafe fn falling_seeded(&self) -> bool { platform::read_u8(self.addr as usize + Self::OFFSET_FALLING_SEEDED) != 0 }
+    #[inline] pub unsafe fn set_falling_seeded(&self, v: bool) { platform::write_u8(self.addr as usize + Self::OFFSET_FALLING_SEEDED, if v { 1 } else { 0 }) }
+    pub const OFFSET_SIDE: usize = 0xe3e;
+    #[inline] pub unsafe fn side(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_SIDE) }
+    #[inline] pub unsafe fn set_side(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_SIDE, v) }
+    pub const OFFSET_LAUNCH_FLAGS: usize = 0xe3f;
+    #[inline] pub unsafe fn launch_flags(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_LAUNCH_FLAGS) }
+    #[inline] pub unsafe fn set_launch_flags(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_LAUNCH_FLAGS, v) }
+}
+
+/// `daEnKopone_c` : `dEn_c`
+#[derive(Clone, Copy)]
+pub struct DaEnKopone { pub addr: u32 }
+impl DaEnKopone {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
+    pub const OFFSET_ALLOCATOR: usize = 0x524;
+    #[inline] pub fn allocator_addr(&self) -> u32 { self.addr + Self::OFFSET_ALLOCATOR as u32 }
+    pub const OFFSET_RES_FILE: usize = 0x540;
+    #[inline] pub fn res_file_addr(&self) -> u32 { self.addr + Self::OFFSET_RES_FILE as u32 }
+    pub const OFFSET_MODEL: usize = 0x544;
+    #[inline] pub fn model_addr(&self) -> u32 { self.addr + Self::OFFSET_MODEL as u32 }
+    pub const OFFSET_PIECE_MODELS: usize = 0x584;
+    #[inline] pub fn piece_models_addr(&self) -> u32 { self.addr + Self::OFFSET_PIECE_MODELS as u32 }
+    pub const OFFSET_LIGHT_MASK_MODEL: usize = 0x684;
+    #[inline] pub fn light_mask_model_addr(&self) -> u32 { self.addr + Self::OFFSET_LIGHT_MASK_MODEL as u32 }
+    pub const OFFSET_LIGHT_MODEL: usize = 0x6c4;
+    #[inline] pub fn light_model_addr(&self) -> u32 { self.addr + Self::OFFSET_LIGHT_MODEL as u32 }
+    pub const OFFSET_BODY_ANIM: usize = 0x704;
+    #[inline] pub fn body_anim_addr(&self) -> u32 { self.addr + Self::OFFSET_BODY_ANIM as u32 }
+    pub const OFFSET_LIGHT_ANIM: usize = 0x73c;
+    #[inline] pub fn light_anim_addr(&self) -> u32 { self.addr + Self::OFFSET_LIGHT_ANIM as u32 }
+    pub const OFFSET_PIECES_ANIM: usize = 0x768;
+    #[inline] pub fn pieces_anim_addr(&self) -> u32 { self.addr + Self::OFFSET_PIECES_ANIM as u32 }
+    pub const OFFSET_LIGHT_MASK_ANIM: usize = 0x794;
+    #[inline] pub fn light_mask_anim_addr(&self) -> u32 { self.addr + Self::OFFSET_LIGHT_MASK_ANIM as u32 }
+    pub const OFFSET_CC_2: usize = 0x7c0;
+    #[inline] pub fn cc_2(&self) -> DCc { DCc { addr: self.addr + Self::OFFSET_CC_2 as u32 } }
+    pub const OFFSET_UNK_864: usize = 0x864;
+    #[inline] pub fn unk_864_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_864 as u32 }
+    pub const OFFSET_UNK_874: usize = 0x874;
+    #[inline] pub fn unk_874_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_874 as u32 }
+    pub const OFFSET_LIGHT_EFFECT_POS: usize = 0x884;
+    #[inline] pub fn light_effect_pos(&self) -> Vec3 { Vec3 { addr: self.addr + Self::OFFSET_LIGHT_EFFECT_POS as u32 } }
+    pub const OFFSET_ANCHOR_POS: usize = 0x890;
+    #[inline] pub fn anchor_pos(&self) -> Vec3 { Vec3 { addr: self.addr + Self::OFFSET_ANCHOR_POS as u32 } }
+    pub const OFFSET_NODE_POS: usize = 0x89c;
+    #[inline] pub fn node_pos(&self) -> Vec3 { Vec3 { addr: self.addr + Self::OFFSET_NODE_POS as u32 } }
+    pub const OFFSET_SPLASH_POS: usize = 0x8a8;
+    #[inline] pub fn splash_pos(&self) -> Vec3 { Vec3 { addr: self.addr + Self::OFFSET_SPLASH_POS as u32 } }
+    pub const OFFSET_AIM_DIR: usize = 0x8b4;
+    #[inline] pub fn aim_dir(&self) -> Vec3 { Vec3 { addr: self.addr + Self::OFFSET_AIM_DIR as u32 } }
+    pub const OFFSET_PIECE_POS: usize = 0x8cc;
+    #[inline] pub fn piece_pos_addr(&self) -> u32 { self.addr + Self::OFFSET_PIECE_POS as u32 }
+    pub const OFFSET_PIECE_SPEED: usize = 0x908;
+    #[inline] pub fn piece_speed_addr(&self) -> u32 { self.addr + Self::OFFSET_PIECE_SPEED as u32 }
+    pub const OFFSET_PIECE_ANGLE: usize = 0x93e;
+    #[inline] pub fn piece_angle_addr(&self) -> u32 { self.addr + Self::OFFSET_PIECE_ANGLE as u32 }
+    pub const OFFSET_SPEED_SCALE: usize = 0x958;
+    #[inline] pub unsafe fn speed_scale(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_SPEED_SCALE) }
+    #[inline] pub unsafe fn set_speed_scale(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_SPEED_SCALE, v) }
+    pub const OFFSET_PIECE_DRAG: usize = 0x95c;
+    #[inline] pub unsafe fn piece_drag(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_PIECE_DRAG) }
+    #[inline] pub unsafe fn set_piece_drag(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_PIECE_DRAG, v) }
+    pub const OFFSET_PIECE_GRAVITY: usize = 0x960;
+    #[inline] pub unsafe fn piece_gravity(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_PIECE_GRAVITY) }
+    #[inline] pub unsafe fn set_piece_gravity(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_PIECE_GRAVITY, v) }
+    pub const OFFSET_UNK_964: usize = 0x964;
+    #[inline] pub unsafe fn unk_964(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_964) }
+    #[inline] pub unsafe fn set_unk_964(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_964, v) }
+    pub const OFFSET_PIECE_TARGET_SPEED: usize = 0x968;
+    #[inline] pub fn piece_target_speed_addr(&self) -> u32 { self.addr + Self::OFFSET_PIECE_TARGET_SPEED as u32 }
+    pub const OFFSET_PIECE_FALL_LIMIT: usize = 0x978;
+    #[inline] pub unsafe fn piece_fall_limit(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_PIECE_FALL_LIMIT) }
+    #[inline] pub unsafe fn set_piece_fall_limit(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_PIECE_FALL_LIMIT, v) }
+    pub const OFFSET_SPAN_LEFT: usize = 0x97c;
+    #[inline] pub unsafe fn span_left(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_SPAN_LEFT) }
+    #[inline] pub unsafe fn set_span_left(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_SPAN_LEFT, v) }
+    pub const OFFSET_SPAN_RIGHT: usize = 0x980;
+    #[inline] pub unsafe fn span_right(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_SPAN_RIGHT) }
+    #[inline] pub unsafe fn set_span_right(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_SPAN_RIGHT, v) }
+    pub const OFFSET_LIGHT_EFFECT_TIMER: usize = 0x984;
+    #[inline] pub unsafe fn light_effect_timer(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_LIGHT_EFFECT_TIMER) }
+    #[inline] pub unsafe fn set_light_effect_timer(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_LIGHT_EFFECT_TIMER, v) }
+    pub const OFFSET_HAS_EYE_LIGHT: usize = 0x988;
+    #[inline] pub unsafe fn has_eye_light(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_HAS_EYE_LIGHT) }
+    #[inline] pub unsafe fn set_has_eye_light(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_HAS_EYE_LIGHT, v) }
+    pub const OFFSET_ANIM_INDEX: usize = 0x98c;
+    #[inline] pub unsafe fn anim_index(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_ANIM_INDEX) }
+    #[inline] pub unsafe fn set_anim_index(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_ANIM_INDEX, v) }
+    pub const OFFSET_SWEEP_REVERSED: usize = 0x990;
+    #[inline] pub unsafe fn sweep_reversed(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_SWEEP_REVERSED) }
+    #[inline] pub unsafe fn set_sweep_reversed(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_SWEEP_REVERSED, v) }
+    pub const OFFSET_UNK_994: usize = 0x994;
+    #[inline] pub unsafe fn unk_994(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_994) }
+    #[inline] pub unsafe fn set_unk_994(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_994, v) }
+    pub const OFFSET_FRAME_TIMER: usize = 0x998;
+    #[inline] pub unsafe fn frame_timer(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_FRAME_TIMER) }
+    #[inline] pub unsafe fn set_frame_timer(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_FRAME_TIMER, v) }
+    pub const OFFSET_CONTACT_ARMED: usize = 0x99a;
+    #[inline] pub unsafe fn contact_armed(&self) -> bool { platform::read_u8(self.addr as usize + Self::OFFSET_CONTACT_ARMED) != 0 }
+    #[inline] pub unsafe fn set_contact_armed(&self, v: bool) { platform::write_u8(self.addr as usize + Self::OFFSET_CONTACT_ARMED, if v { 1 } else { 0 }) }
+    pub const OFFSET_BROKEN: usize = 0x99b;
+    #[inline] pub unsafe fn broken(&self) -> bool { platform::read_u8(self.addr as usize + Self::OFFSET_BROKEN) != 0 }
+    #[inline] pub unsafe fn set_broken(&self, v: bool) { platform::write_u8(self.addr as usize + Self::OFFSET_BROKEN, if v { 1 } else { 0 }) }
+    pub const OFFSET_TARGET_PLAYER: usize = 0x99c;
+    #[inline] pub unsafe fn target_player(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_TARGET_PLAYER) }
+    #[inline] pub unsafe fn set_target_player(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_TARGET_PLAYER, v) }
+    pub const OFFSET_SWEEP_COUNT: usize = 0x99d;
+    #[inline] pub unsafe fn sweep_count(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_SWEEP_COUNT) }
+    #[inline] pub unsafe fn set_sweep_count(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_SWEEP_COUNT, v) }
+    pub const OFFSET_LIGHT_LEVEL: usize = 0x9a0;
+    #[inline] pub unsafe fn light_level(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_LIGHT_LEVEL) }
+    #[inline] pub unsafe fn set_light_level(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_LIGHT_LEVEL, v) }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -12065,5 +12322,105 @@ mod tests {
         assert_eq!(DaEnJellyFish::OFFSET_UNK_8BC, 0x8bc);
         assert_eq!(DaEnJellyFish::OFFSET_UNK_8C0, 0x8c0);
         assert_eq!(DaEnJellyFish::OFFSET_UNK_8C4, 0x8c4);
+    }
+
+    #[test]
+    fn da_en_kild_c_layout() {
+        assert_eq!(DaEnKild::OFFSET_ALLOCATOR, 0x528);
+        assert_eq!(DaEnKild::OFFSET_RES_FILE, 0x544);
+        assert_eq!(DaEnKild::OFFSET_RES_FILE_2, 0x548);
+        assert_eq!(DaEnKild::OFFSET_SEGMENT_RES, 0x54c);
+        assert_eq!(DaEnKild::OFFSET_TOP_MODEL, 0x58c);
+        assert_eq!(DaEnKild::OFFSET_BASE_MODEL, 0x5cc);
+        assert_eq!(DaEnKild::OFFSET_SEGMENT_MODELS, 0x60c);
+        assert_eq!(DaEnKild::OFFSET_SHOT_ANIM, 0xa0c);
+        assert_eq!(DaEnKild::OFFSET_LIFT_COLLISION, 0xa60);
+        assert_eq!(DaEnKild::OFFSET_SHOTS, 0xb44);
+        assert_eq!(DaEnKild::OFFSET_BODY_X, 0xba0);
+        assert_eq!(DaEnKild::OFFSET_BODY_Y, 0xba4);
+        assert_eq!(DaEnKild::OFFSET_BODY_Z, 0xba8);
+        assert_eq!(DaEnKild::OFFSET_BASE_X, 0xbac);
+        assert_eq!(DaEnKild::OFFSET_BASE_Y, 0xbb0);
+        assert_eq!(DaEnKild::OFFSET_BASE_Z, 0xbb4);
+        assert_eq!(DaEnKild::OFFSET_SEGMENT_POS, 0xbb8);
+        assert_eq!(DaEnKild::OFFSET_BODY_SPEED_X, 0xc78);
+        assert_eq!(DaEnKild::OFFSET_BODY_SPEED_Y, 0xc7c);
+        assert_eq!(DaEnKild::OFFSET_BODY_SPEED_Z, 0xc80);
+        assert_eq!(DaEnKild::OFFSET_BASE_SPEED_X, 0xc84);
+        assert_eq!(DaEnKild::OFFSET_BASE_SPEED_Y, 0xc88);
+        assert_eq!(DaEnKild::OFFSET_BASE_SPEED_Z, 0xc8c);
+        assert_eq!(DaEnKild::OFFSET_SEGMENT_SPEED, 0xc90);
+        assert_eq!(DaEnKild::OFFSET_BODY_ANGLE, 0xd50);
+        assert_eq!(DaEnKild::OFFSET_BASE_ANGLE, 0xd56);
+        assert_eq!(DaEnKild::OFFSET_SEGMENT_ANGLE, 0xd5c);
+        assert_eq!(DaEnKild::OFFSET_TOP_SCALE, 0xdbc);
+        assert_eq!(DaEnKild::OFFSET_SNAPSHOT_POS, 0xdc8);
+        assert_eq!(DaEnKild::OFFSET_SNAPSHOT_SCALE, 0xdd4);
+        assert_eq!(DaEnKild::OFFSET_MUZZLE_POS, 0xde0);
+        assert_eq!(DaEnKild::OFFSET_SWAY_SEED, 0xdf8);
+        assert_eq!(DaEnKild::OFFSET_SLIDE_TOP, 0xdfc);
+        assert_eq!(DaEnKild::OFFSET_SLIDE_BOTTOM, 0xe00);
+        assert_eq!(DaEnKild::OFFSET_HEIGHT, 0xe04);
+        assert_eq!(DaEnKild::OFFSET_SLIDE_SPEED, 0xe08);
+        assert_eq!(DaEnKild::OFFSET_SHOT_DELAY_RELOAD, 0xe0c);
+        assert_eq!(DaEnKild::OFFSET_SHOT_VARIANT, 0xe10);
+        assert_eq!(DaEnKild::OFFSET_SHOT_VARIANT_TAG, 0xe14);
+        assert_eq!(DaEnKild::OFFSET_SIZE_TYPE, 0xe18);
+        assert_eq!(DaEnKild::OFFSET_SHOT_DELAY, 0xe1c);
+        assert_eq!(DaEnKild::OFFSET_SEGMENT_COUNT, 0xe20);
+        assert_eq!(DaEnKild::OFFSET_AIM_MODE, 0xe24);
+        assert_eq!(DaEnKild::OFFSET_SHOT_LIMIT, 0xe28);
+        assert_eq!(DaEnKild::OFFSET_SLIDE_WAIT, 0xe2c);
+        assert_eq!(DaEnKild::OFFSET_LAUNCH_LATCH, 0xe30);
+        assert_eq!(DaEnKild::OFFSET_SHOT_IN_FLIGHT, 0xe34);
+        assert_eq!(DaEnKild::OFFSET_FALL_TIMER, 0xe36);
+        assert_eq!(DaEnKild::OFFSET_SLIDE_PHASE, 0xe38);
+        assert_eq!(DaEnKild::OFFSET_FALLING_SEEDED, 0xe3a);
+        assert_eq!(DaEnKild::OFFSET_SIDE, 0xe3e);
+        assert_eq!(DaEnKild::OFFSET_LAUNCH_FLAGS, 0xe3f);
+    }
+
+    #[test]
+    fn da_en_kopone_c_layout() {
+        assert_eq!(DaEnKopone::OFFSET_ALLOCATOR, 0x524);
+        assert_eq!(DaEnKopone::OFFSET_RES_FILE, 0x540);
+        assert_eq!(DaEnKopone::OFFSET_MODEL, 0x544);
+        assert_eq!(DaEnKopone::OFFSET_PIECE_MODELS, 0x584);
+        assert_eq!(DaEnKopone::OFFSET_LIGHT_MASK_MODEL, 0x684);
+        assert_eq!(DaEnKopone::OFFSET_LIGHT_MODEL, 0x6c4);
+        assert_eq!(DaEnKopone::OFFSET_BODY_ANIM, 0x704);
+        assert_eq!(DaEnKopone::OFFSET_LIGHT_ANIM, 0x73c);
+        assert_eq!(DaEnKopone::OFFSET_PIECES_ANIM, 0x768);
+        assert_eq!(DaEnKopone::OFFSET_LIGHT_MASK_ANIM, 0x794);
+        assert_eq!(DaEnKopone::OFFSET_CC_2, 0x7c0);
+        assert_eq!(DaEnKopone::OFFSET_UNK_864, 0x864);
+        assert_eq!(DaEnKopone::OFFSET_UNK_874, 0x874);
+        assert_eq!(DaEnKopone::OFFSET_LIGHT_EFFECT_POS, 0x884);
+        assert_eq!(DaEnKopone::OFFSET_ANCHOR_POS, 0x890);
+        assert_eq!(DaEnKopone::OFFSET_NODE_POS, 0x89c);
+        assert_eq!(DaEnKopone::OFFSET_SPLASH_POS, 0x8a8);
+        assert_eq!(DaEnKopone::OFFSET_AIM_DIR, 0x8b4);
+        assert_eq!(DaEnKopone::OFFSET_PIECE_POS, 0x8cc);
+        assert_eq!(DaEnKopone::OFFSET_PIECE_SPEED, 0x908);
+        assert_eq!(DaEnKopone::OFFSET_PIECE_ANGLE, 0x93e);
+        assert_eq!(DaEnKopone::OFFSET_SPEED_SCALE, 0x958);
+        assert_eq!(DaEnKopone::OFFSET_PIECE_DRAG, 0x95c);
+        assert_eq!(DaEnKopone::OFFSET_PIECE_GRAVITY, 0x960);
+        assert_eq!(DaEnKopone::OFFSET_UNK_964, 0x964);
+        assert_eq!(DaEnKopone::OFFSET_PIECE_TARGET_SPEED, 0x968);
+        assert_eq!(DaEnKopone::OFFSET_PIECE_FALL_LIMIT, 0x978);
+        assert_eq!(DaEnKopone::OFFSET_SPAN_LEFT, 0x97c);
+        assert_eq!(DaEnKopone::OFFSET_SPAN_RIGHT, 0x980);
+        assert_eq!(DaEnKopone::OFFSET_LIGHT_EFFECT_TIMER, 0x984);
+        assert_eq!(DaEnKopone::OFFSET_HAS_EYE_LIGHT, 0x988);
+        assert_eq!(DaEnKopone::OFFSET_ANIM_INDEX, 0x98c);
+        assert_eq!(DaEnKopone::OFFSET_SWEEP_REVERSED, 0x990);
+        assert_eq!(DaEnKopone::OFFSET_UNK_994, 0x994);
+        assert_eq!(DaEnKopone::OFFSET_FRAME_TIMER, 0x998);
+        assert_eq!(DaEnKopone::OFFSET_CONTACT_ARMED, 0x99a);
+        assert_eq!(DaEnKopone::OFFSET_BROKEN, 0x99b);
+        assert_eq!(DaEnKopone::OFFSET_TARGET_PLAYER, 0x99c);
+        assert_eq!(DaEnKopone::OFFSET_SWEEP_COUNT, 0x99d);
+        assert_eq!(DaEnKopone::OFFSET_LIGHT_LEVEL, 0x9a0);
     }
 }

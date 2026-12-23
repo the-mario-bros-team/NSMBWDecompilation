@@ -13,7 +13,7 @@
 
 use crate::game::enemies::*;
 use crate::game::layouts::{
-    DActor, DActorMultiState, DBaseActor, DEn, DaEnJellyFish, DaEnJellyFishLight, FBase,
+    DActor, DBaseActor, DEn, DaEnJellyFish, DaEnJellyFishLight, FBase,
 };
 use crate::platform::rel;
 
@@ -617,19 +617,7 @@ pub unsafe fn fn_80a8d580(actor: usize) {
 /// inferred from the surrounding call sites.
 pub unsafe fn fn_80a8d970(actor: usize) {
     let jelly = DaEnJellyFish::at(actor);
-    let owner = platform::read_u32(DActorMultiState::at(actor).state_mgr_addr() as usize) as usize;
-    let queried = call1(
-        platform::read_u32(owner + 0x28) as usize,
-        DActorMultiState::at(actor).state_mgr_addr(),
-    ) as usize;
-    let queried_vtable = platform::read_u32(queried) as usize;
-    let result = call2(
-        platform::read_u32(queried_vtable + 0x14) as usize,
-        queried as u32,
-        rel(STATE_WAIT) as u32,
-    );
-
-    if result != 0 {
+    if actor_state_is(actor, STATE_WAIT) != 0 {
         let found = platform::in_frame(rel(0x80A8_DB70u32), || fn_80a8db70(actor));
         jelly.set_has_target(found != 0);
     } else {

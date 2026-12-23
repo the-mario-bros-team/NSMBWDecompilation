@@ -1887,13 +1887,28 @@ pub(crate) unsafe fn ro_u32(addr: usize) -> u32 {
 
 /// Asks the actor to switch to the state whose state ID object is at
 /// `state_id` (the actor's virtual at vtable `+0xD4`).
-pub(crate) unsafe fn change_actor_state(actor: usize, state_id: usize) {
+pub(crate) unsafe fn change_actor_state(actor: usize, state_id: impl platform::RelWord) {
     let vtable = platform::read_u32(actor + 0x60) as usize;
     call2(
         platform::read_u32(vtable + 0xD4) as usize,
         actor as u32,
-        platform::rel(state_id) as u32,
+        platform::rel(state_id).to_u32(),
     );
+}
+
+/// Whether the actor is in the state whose ID object is at `state_id`: asks its state manager
+/// for the current state ID (manager at `+0x394`, virtual `+0x28`) and compares it (virtual
+/// `+0x14` of the ID). Returns what the comparison returns.
+pub(crate) unsafe fn actor_state_is(actor: usize, state_id: impl platform::RelWord) -> u32 {
+    let manager = actor + 0x394;
+    let manager_vtable = platform::read_u32(manager) as usize;
+    let current = call1(platform::read_u32(manager_vtable + 0x28) as usize, manager as u32) as usize;
+    let current_vtable = platform::read_u32(current) as usize;
+    call2(
+        platform::read_u32(current_vtable + 0x14) as usize,
+        current as u32,
+        platform::rel(state_id).to_u32(),
+    )
 }
 
 /// Looks the character clip `name` up in a resource file, attaches it to the
