@@ -450,10 +450,11 @@ pub unsafe fn rect_overlaps(_unused: u32, a: usize, b: usize) -> u32 {
     // width/height are read as `ushort`.
     let dx = (read_u16(a) as i16 as i32 + (read_u16(a + 4) as u32 >> 1) as i32)
         - (read_u16(b) as i16 as i32 + (read_u16(b + 4) as u32 >> 1) as i32);
-    let dx = (dx as i16 as i32).abs();
+    // `neg` then `extsh` in the original: -32768 stays negative.
+    let dx = (dx as i16).wrapping_abs() as i32;
     let dy = (read_u16(a + 2) as i16 as i32 + (read_u16(a + 6) as u32 >> 1) as i32)
         - (read_u16(b + 2) as i16 as i32 + (read_u16(b + 6) as u32 >> 1) as i32);
-    let dy = (dy as i16 as i32).abs();
+    let dy = (dy as i16).wrapping_abs() as i32;
     let width_limit =
         (((read_u16(a + 4) as u32 + read_u16(b + 4) as u32) >> 1) as i16 as i32) + 0x80;
     let height_limit =
