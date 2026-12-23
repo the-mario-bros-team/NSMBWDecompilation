@@ -36,7 +36,7 @@ const F32_80B313D4: usize = 0x80B3_13D4;
 const F32_80B313B0: usize = 0x80B3_13B0;
 /// Module data at `0x80B7_79F0`.
 const STATE_80B779F0: u32 = 0x80B7_79F0;
-use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEn, DaEnRemoconCannon, DaPlBase, RemoconCannonOwner, RemoconCannonProbe, RemoconCannonSrc, RemoconCannonTarget, RemoconGuide, RemoconPart};
+use crate::game::layouts::{AgModelNode, DActor, DActorMultiState, DBaseActor, DEn, DaEnRemoconCannon, DaPlBase, RemoconCannonOwner, RemoconCannonProbe, RemoconCannonSrc, RemoconCannonTarget, RemoconGuide, RemoconPart};
 
 /// `daPlBase_c::onStatus( int )`.
 const DA_PL_BASE_ON_STATUS: usize = 0x8005_6C70;
@@ -2274,10 +2274,11 @@ pub unsafe fn remocon_cannon_mark_node_position_80af45b0(out: usize, actor: usiz
         holder.as_mut_ptr() as u32,
         rel(BURST_NAME_MARK),
     ) as usize;
+    let rec_node = AgModelNode::at(node as usize);
     let index = if node == 0 {
         0
     } else {
-        platform::read_u32(node + 0xC)
+        rec_node.unk_c()
     };
     let mut matrix = GuestLocal::new([0u32; 13]);
     call3(

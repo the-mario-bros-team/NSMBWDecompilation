@@ -7,7 +7,7 @@
 
 use crate::game::enemies::*;
 use super::common_ag::*;
-use crate::game::layouts::{AgOwnerChainNode, DaEnWalkPakkun, StalkingPiranhaPlantClass, StalkingPiranhaPlantHitter};
+use crate::game::layouts::{AgModelNode, AgOwnerChainNode, DaEnWalkPakkun, StalkingPiranhaPlantClass, StalkingPiranhaPlantHitter};
 
 /// Module data at `0x80B7_9178`.
 const NAME_80B79178: u32 = 0x80B7_9178;
@@ -1326,10 +1326,11 @@ pub unsafe fn walk_pakkun_store_model_node_height_80b1a9a0(this: usize) {
         name.as_mut_ptr() as u32,
         crate::platform::rel(STR_80B6ADF0),
     ) as usize;
+    let rec_node = AgModelNode::at(node as usize);
     let frame = if node == 0 {
         0
     } else {
-        platform::read_u32(node + 0xC)
+        rec_node.unk_c()
     };
 
     let mut matrix = crate::platform::GuestLocal::new( [0u32; 12]);

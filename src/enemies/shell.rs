@@ -6,7 +6,7 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEn, DaEnShell, DaPlBase, ShellBounds, ShellNode, ShellOther, ShellParam2, ShellSource};
+use crate::game::layouts::{AgShellCullRecord, AgShellFound, AgShellHitArg, AgShellManager, DActor, DActorMultiState, DBaseActor, DEn, DaEnShell, DaPlBase, ShellBounds, ShellNode, ShellOther, ShellParam2, ShellSource};
 use crate::platform::GuestLocal;
 use crate::enemies::common_ag::{GAME_HEAP, D_ACTOR_CHANGE_POS_ANGLE, D_ACTOR_SET_SOFT_LIGHT_ENEMY, D_HEAP_ALLOCATOR_CREATE_FRM_HEAP, D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, D_AUDIO_CVT_SND_OBJCT_POS, D_RES_GET_RES, S_STATE_ID_DT, ANM_CHR_CREATE, MDL_CREATE, SCN_LEAF_SET_SCALE, SCN_LEAF_SET_LOCAL_MTX, SCN_LEAF_CALC, M_MTX_XROT_M, M_MTX_YROT_M, M_MTX_ZROT_M, RES_FILE_GET_RES_MDL, RES_FILE_GET_RES_ANM_CHR, D_ACTOR_GET_TRG_TO_SRC_DIR_MAIN, D_BASE_ACTOR_GET_CENTER_POS, D_EN_POS_MOVE, ANM_TEX_PAT_CREATE, ANM_TEX_PAT_SET_ANM, ANM_TEX_PAT_SET_FRAME, PSMTX_CONCAT, PSMTX_TRANS, RES_FILE_GET_RES_ANM_TEX_PAT, DL, STRCMP, STRRCHR, D_BASE_ACTOR_CALC_SPEED_Y, D_BC_SET, DA_PY_MNG_GET_PLAYER, MDL_DT, LEVEL_EFFECT_CLEANUP, EFFECT_DT, FANM_DT, D_HEAP_ALLOCATOR_DT, D_EN_DT, F_BASE_DL};
 use crate::ui::hud::*;
@@ -61,10 +61,11 @@ pub unsafe fn da_en_shell_destruct(this: usize, flag: i32) -> usize {
         let mut index = 0u32;
         while index < 4 {
             let actor = platform::call1(DA_PY_MNG_GET_PLAYER, index);
+            let rec_actor = AgShellManager::at(actor as usize);
             if actor != 0 {
                 let owner = platform::call1(
                     FN_80162D00_A,
-                    platform::read_u32(actor as usize + 0x2A78),
+                    rec_actor.unk_2a78(),
                 ) as usize;
                 if owner == this {
                     platform::call2(FN_8012E510_D, actor, p32(this));
@@ -697,12 +698,13 @@ pub unsafe fn da_en_shell_check_mugen_combo(this: usize, other: usize) -> u32 {
 /// # Confidence
 /// high - the gate, the record indirection and all four slots are literal.
 pub unsafe fn da_en_shell_hit_callback_spin(this: usize, _param_2: u32, param_3: usize) -> u32 {
+    let rec_param_3 = AgShellHitArg::at(param_3);
     let gate = vtable_method(this, 0x60, 0x2DC);
     if platform::call1(gate, p32(this)) != 0 {
         return 0;
     }
 
-    let partner = platform::read_u32(param_3 + 0x04) as usize;
+    let partner = rec_param_3.unk_4() as usize;
     let reset = vtable_method(this, 0x60, 0x158);
     platform::call1(reset, p32(this));
     let bind = vtable_method(this, 0x60, 0x20C);
@@ -745,7 +747,8 @@ pub unsafe fn da_en_shell_hit_callback_spin(this: usize, _param_2: u32, param_3:
 /// medium - the branch shape, the two constants and the state value are
 /// literal; the meaning of the `+0x3FC` place arguments is not identified.
 pub unsafe fn da_en_shell_hit_callback_yoshi_hip_attk(this: usize, param_2: usize, param_3: usize) -> u32 {
-    let partner = platform::read_u32(param_3 + 0x04) as usize;
+    let rec_param_3 = AgShellHitArg::at(param_3);
+    let partner = rec_param_3.unk_4() as usize;
     let gate = vtable_method(this, 0x60, 0x2DC);
     if platform::call1(gate, p32(this)) == 0 {
         platform::call3(FN_800A02D0_E, p32(this), p32(param_2), p32(param_3));
@@ -877,9 +880,11 @@ pub unsafe fn da_en_shell_cull_check_shell(this: usize) -> bool {
 
     if act.bc().unk_88() & 0x0000_8000 != 0 {
         let found = platform::call1(FN_800D9900_E, p32(act.rc().addr as usize)) as usize;
+        let rec_found = AgShellFound::at(found as usize);
         if found != 0 {
-            let record = platform::read_u32(found + 0x04) as usize;
-            if record != 0 && platform::read_u16(record + 0x08) == 0x261 {
+            let record = rec_found.unk_4() as usize;
+            let rec_record = AgShellCullRecord::at(record as usize);
+            if record != 0 && rec_record.unk_8() == 0x261 {
                 padding = read_f32(F32_SDA2_7A60_E);
             }
         }

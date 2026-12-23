@@ -7,7 +7,7 @@
 
 use crate::game::enemies::*;
 use super::common_ag::*;
-use crate::game::layouts::{AgOwnerChainNode, DActor, DBaseActor, DaEnDosun};
+use crate::game::layouts::{AgBgStage, AgOwnerChainNode, DActor, DBaseActor, DaEnDosun};
 
 /// Module data at `0x80B4_550C`.
 const STR_DOSSUN: usize = 0x80B4_550C;
@@ -645,9 +645,10 @@ pub unsafe fn da_en_dosun_s_809_f6530(this: usize) {
 
     let mut flags: u8 = if kind == 1 { 1 } else { 0 };
     let stage = platform::read_u32(0x8042_9DD0) as usize;
+    let rec_stage = AgBgStage::at(stage as usize);
     let mut surface = 0f32;
-    if platform::read_u8(stage + 0x9002C) == 3 {
-        surface = read_f32(stage + 0x8FEC4);
+    if rec_stage.unk_9002c() == 3 {
+        surface = rec_stage.unk_8fec4();
         flags |= 2;
     }
 

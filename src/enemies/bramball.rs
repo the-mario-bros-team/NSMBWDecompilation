@@ -62,7 +62,7 @@ const F32_80B2E0D8: usize = 0x80B2_E0D8;
 /// Module data at `0x80B2_E100`.
 const U8_80B2E100: usize = 0x80B2_E100;
 use super::common_ag::*;
-use crate::game::layouts::{AgContactRecord, AgHolder, AgOwnerChainNode, DActor, DBaseActor, DaEnIbaramushi, DaEnIbaramushiBox, DaEnIbaramushiMotion, DaEnIbaramushiSmoke, FBase};
+use crate::game::layouts::{AgContactRecord, AgHolder, AgOwnerChainNode, AgPlacementRow, DActor, DBaseActor, DaEnIbaramushi, DaEnIbaramushiBox, DaEnIbaramushiMotion, DaEnIbaramushiSmoke, FBase};
 
 /// The float 0.0 (neutral value for rates, speeds and angles).
 const ZERO: usize = 0x80B2_DE20;
@@ -3041,8 +3041,8 @@ pub unsafe fn ibaramushi_place_boxes_along_placement_rows_80a7a460(actor: usize)
                 cursor = DaEnIbaramushiBox::at(at as usize).unk_a4_addr() as usize;
                 let from = (count - k) as f32 / units;
                 let to = k as f32 / units;
-                DaEnIbaramushiBox::at(at as usize).set_rel_x(from * read_f32(row) + to * read_f32(row + 0xC) - body.pos().x());
-                DaEnIbaramushiBox::at(at as usize).set_rel_y(from * read_f32(row + 4) + to * read_f32(row + 0x10)
+                DaEnIbaramushiBox::at(at as usize).set_rel_x(from * read_f32(row) + to * AgPlacementRow::at(row as usize).unk_c() - body.pos().x());
+                DaEnIbaramushiBox::at(at as usize).set_rel_y(from * AgPlacementRow::at(row as usize).unk_4() + to * AgPlacementRow::at(row as usize).unk_10()
                         - body.pos().y());
                 if cursor == end {
                     break;
