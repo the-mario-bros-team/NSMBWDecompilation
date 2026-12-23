@@ -6,6 +6,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DBase};
 use crate::game::layouts::{DActor, DaMantaMgr, MantaSpawnRecord, SpawnedRecordActor};
 use crate::platform::GuestLocal;
 use crate::game::bases::*;
@@ -39,13 +40,15 @@ use crate::platform::rel;
 /// identity is `// unknown:`.
 pub unsafe fn da_manta_mgr_c_class_init() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x4A0) as usize;
+    let mgr = DaMantaMgr::at(object);
+    let fbase = DBase::at(object);
     if object != 0 {
         abi_call1!(0x8006_4110, object);
-        platform::write_u32(object + 0x60, rel(0x807F_F0CC));
+        fbase.set_unk_60(rel(0x807F_F0CC));
         // unknown: 0x802DC9A0 builds a callback table (stride 0x10, 0x10 entries).
         abi_call5!(
             0x802D_C9A0,
-            object + 0x39C,
+            mgr.unk_39c_addr() as usize,
             rel(0x806F_1D20u32),
             rel(0x806F_1D30u32),
             0x10,

@@ -8,6 +8,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DBase};
 use crate::game::layouts::{DBaseActor, DaWakiParabom};
 use crate::platform::GuestLocal;
 use crate::game::bases::*;
@@ -120,11 +121,12 @@ pub unsafe fn da_waki_parabom_execute_state_waki(this: usize) {
 /// `// unknown:`.
 pub unsafe fn da_waki_parabom_c_class_init() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x3F8) as usize;
+    let fbase = DBase::at(object);
     if object != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0; the
         // sibling constructors pass the new object.
         abi_call1!(0x8006_6FC0, object);
-        platform::write_u32(object + 0x60, rel(0x8081_16C0));
+        fbase.set_unk_60(rel(0x8081_16C0));
     }
     object
 }

@@ -6,6 +6,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DBase};
 use crate::game::layouts::{DActor, DBaseActor, DaManta, WheelNode, WheelRecord};
 use crate::platform::GuestLocal;
 use crate::enemies::common_ag::{MDL_SET_ANM, PSMTX_TRANS, ANM_CHR_BLEND_ATTACH};
@@ -247,40 +248,42 @@ pub unsafe fn da_manta_initialize_state_fly_rise(this: usize) {
 /// high - allocation size, vtables and table geometries are explicit.
 pub unsafe fn da_manta_c_class_init_806efef0() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x968) as usize;
+    let manta = DaManta::at(actor);
+    let fbase = DBase::at(actor);
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
         abi_call1!(0x8006_6FC0, actor);
-        platform::write_u32(actor + 0x60, rel(0x807F_ED90));
-        abi_call1!(0x8006_9020, actor + 0x3D0);
-        platform::write_u32(actor + 0x3EC, 0);
-        abi_call1!(0x8016_9CD0, actor + 0x3F0);
+        fbase.set_unk_60(rel(0x807F_ED90));
+        abi_call1!(0x8006_9020, manta.unk_3d0_addr() as usize);
+        manta.set_unk_3ec(0);
+        abi_call1!(0x8016_9CD0, manta.unk_3f0_addr() as usize);
         // unknown: 0x802DC9A0 builds callback tables (stride / count).
         abi_call5!(
             0x802D_C9A0,
-            actor + 0x430,
+            manta.unk_430_addr() as usize,
             rel(0x806F_0060u32),
             rel(0x8064_B270u32),
             0x38,
             2
         );
-        platform::write_u32(actor + 0x4A0, 0x8032_95D8);
-        platform::write_u32(actor + 0x4A4, 0);
-        platform::write_u32(actor + 0x4A8, 0);
+        platform::write_u32(manta.unk_4a0_addr() as usize, 0x8032_95D8);
+        manta.set_unk_4a4(0);
+        manta.set_unk_4a8(0);
         abi_call1!(0x8016_A5E0, actor + 0x4AC);
-        platform::write_u32(actor + 0x4A0, rel(0x807F_EF40));
-        platform::write_u32(actor + 0x4C8, 0x8032_95D8);
-        platform::write_u32(actor + 0x4CC, 0);
-        platform::write_u32(actor + 0x4D0, 0);
+        platform::write_u32(manta.unk_4a0_addr() as usize, rel(0x807F_EF40));
+        platform::write_u32(manta.unk_4c8_addr() as usize, 0x8032_95D8);
+        manta.set_unk_4cc(0);
+        manta.set_unk_4d0(0);
         abi_call1!(0x8016_A5E0, actor + 0x4D4);
-        platform::write_u32(actor + 0x4C8, 0x8032_9578);
-        platform::write_u32(actor + 0x4F0, 0);
+        platform::write_u32(manta.unk_4c8_addr() as usize, 0x8032_9578);
+        manta.set_unk_4f0(0);
         abi_call1!(0x802D_7AA0, actor + 0x4F4);
-        platform::write_u32(actor + 0x4F4, rel(0x807E_2740));
-        platform::write_u32(actor + 0x608, rel(0x807F_EE70));
-        platform::write_u32(actor + 0x60C, actor as u32);
+        manta.set_unk_4f4(rel(0x807E_2740));
+        manta.set_unk_608(rel(0x807F_EE70));
+        manta.set_self_ref(actor as u32);
         abi_call5!(
             0x802D_C9A0,
-            actor + 0x610,
+            manta.wheels_addr() as usize,
             0x800D_B450,
             rel(0x8069_48F0u32),
             0x5C,
@@ -294,13 +297,13 @@ pub unsafe fn da_manta_c_class_init_806efef0() -> usize {
             8,
             3
         );
-        platform::write_u8(actor + 0x957, 0);
-        platform::write_u8(actor + 0x958, 0);
-        platform::write_u8(actor + 0x959, 0);
-        platform::write_u16(actor + 0x74A, 0);
-        platform::write_u16(actor + 0x74C, 0);
-        platform::write_u16(actor + 0x74E, 0);
-        platform::write_u16(actor + 0x750, 0);
+        manta.set_unk_957(0);
+        manta.set_unk_958(0);
+        manta.set_unk_959(0);
+        manta.set_angle_delta_0(0);
+        manta.set_angle_delta_1(0);
+        manta.set_angle_delta_2(0);
+        manta.set_angle_delta_3(0);
     }
     actor
 }

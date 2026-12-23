@@ -7,6 +7,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DBase};
 use crate::game::layouts::{DBaseActor, DaEnLw, LiftRail, ScaleEntry};
 use crate::platform::GuestLocal;
 use crate::game::bases::*;
@@ -40,13 +41,15 @@ use crate::platform::rel;
 /// `// inferred:` from the adjacent state table.
 pub unsafe fn da_en_lw_c_class_init() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x778) as usize;
+    let lift = DaEnLw::at(actor);
+    let fbase = DBase::at(actor);
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
         abi_call1!(0x8006_6FC0, actor);
-        platform::write_u8(actor + 0x3D0, 0);
-        platform::write_u32(actor + 0x60, rel(0x807F_CDF8));
+        lift.set_unk_3d0(0);
+        fbase.set_unk_60(rel(0x807F_CDF8));
         abi_call1!(0x8006_9020, actor + 0x3D4);
-        platform::write_u32(actor + 0x3F0, 0);
+        lift.set_unk_3f0(0);
         // unknown: 0x80169CD0 initialises an embedded motion sub-object.
         abi_call1!(0x8016_9CD0, actor + 0x3F4);
 
@@ -54,7 +57,7 @@ pub unsafe fn da_en_lw_c_class_init() -> usize {
         // destructor passed to the array builder 0x802DC9A0.
         abi_call5!(
             0x802D_C9A0,
-            actor + 0x434,
+            lift.unk_434_addr() as usize,
             0x8016_A740,
             0x8016_A780,
             0x1C,
@@ -62,8 +65,8 @@ pub unsafe fn da_en_lw_c_class_init() -> usize {
         );
 
         let mut cursor = actor + 0x4A8;
-        platform::write_u32(actor + 0x4A4, 0);
-        if cursor < actor + 0x4B4 {
+        platform::write_u32(lift.unk_4a4_addr() as usize, 0);
+        if cursor < lift.unk_4b4_addr() as usize {
             let mut count = ((actor + 0x4B7) - cursor) >> 2;
             while count != 0 {
                 platform::write_u32(cursor, 0);
@@ -76,7 +79,7 @@ pub unsafe fn da_en_lw_c_class_init() -> usize {
         // destructor passed to the array builder 0x802DC9A0.
         abi_call5!(
             0x802D_C9A0,
-            actor + 0x4B4,
+            lift.unk_4b4_addr() as usize,
             0x8016_9CD0,
             0x8016_9D20,
             0x40,
@@ -86,7 +89,7 @@ pub unsafe fn da_en_lw_c_class_init() -> usize {
         // destructor passed to the array builder 0x802DC9A0.
         abi_call5!(
             0x802D_C9A0,
-            actor + 0x5B4,
+            lift.scales_addr() as usize,
             rel(0x8060_1E60u32),
             rel(0x8060_1CD0u32),
             0xC,
@@ -96,7 +99,7 @@ pub unsafe fn da_en_lw_c_class_init() -> usize {
         // destructor passed to the array builder 0x802DC9A0.
         abi_call5!(
             0x802D_C9A0,
-            actor + 0x5F0,
+            lift.rails_addr() as usize,
             0x800D_B130,
             rel(0x8066_91D0u32),
             0x60,

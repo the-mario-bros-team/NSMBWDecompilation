@@ -6,6 +6,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DBase};
 use crate::game::layouts::{DActor, DBaseActor, DaKeronpaFire};
 use crate::platform::GuestLocal;
 use crate::game::bases::*;
@@ -254,19 +255,21 @@ pub unsafe fn da_keronpa_fire_initialize_state_move(this: usize) {
 /// high - every allocation, call, vtable and cleared field is explicit.
 pub unsafe fn da_keronpa_fire_c_class_init() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x510) as usize;
+    let fire = DaKeronpaFire::at(actor);
+    let fbase = DBase::at(actor);
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
         abi_call1!(0x8006_6FC0, actor);
-        platform::write_u32(actor + 0x60, rel(0x807F_52B8));
+        fbase.set_unk_60(rel(0x807F_52B8));
         abi_call1!(0x802D_7AA0, actor + 0x3DC);
-        platform::write_u32(actor + 0x3DC, 0x8032_9958);
-        platform::write_u32(actor + 0x4F0, 0);
-        platform::write_u32(actor + 0x4F4, 0);
-        platform::write_u8(actor + 0x4F8, 0);
-        platform::write_u8(actor + 0x4F9, 0);
-        platform::write_u32(actor + 0x4FC, 0);
-        platform::write_u32(actor + 0x500, 0);
-        platform::write_u8(actor + 0x50B, 0);
+        fire.set_unk_3dc(0x8032_9958);
+        fire.set_unk_4f0(0);
+        fire.set_unk_4f4(0);
+        fire.set_unk_4f8(0);
+        fire.set_unk_4f9(0);
+        fire.set_unk_4fc(0);
+        fire.set_unk_500(0);
+        fire.set_unk_50b(0);
     }
     actor
 }

@@ -7,7 +7,8 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
-use crate::game::layouts::{DActor, DaEnOPNeedleL};
+use crate::game::layouts::{DActor};
+use crate::game::layouts::{DaEnOPNeedleL};
 use super::common_ag::*;
 use crate::platform::rel;
 
