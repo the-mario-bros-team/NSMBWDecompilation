@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::{DActor, DBaseActor};
+use crate::game::layouts::{DaObjSpinAshiba};
 
 
 /// Loads `g3d/lift_turi_ashiba.brres` and binds its three cable panes.
@@ -55,7 +56,7 @@ pub unsafe fn fn_8071b8e0(this: usize, rate: f32) {
         crate::platform::rel(0x8080_9244u32),
         crate::platform::rel(0x8080_9228u32)
     );
-    platform::write_u32(this + 0x4E0, resource);
+    DaObjSpinAshiba::at(this).set_unk_4e0(resource);
 
     call_f32x2_u32x4(
         0x800B_C5D0,
@@ -63,7 +64,7 @@ pub unsafe fn fn_8071b8e0(this: usize, rate: f32) {
         platform::read_f32(crate::platform::rel(0x807C_CF60)),
         (this + 0x4E4) as u32,
         (this + 0x4C4) as u32,
-        (this + 0x4E0) as u32,
+        (this + DaObjSpinAshiba::OFFSET_UNK_4E0) as u32,
         crate::platform::rel(0x807C_CF50),
     );
     abi_call1!(0x8006_90E0, this + 0x4C4);
