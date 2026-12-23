@@ -12,6 +12,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::WmByteCell;
 use super::engine::*;
 use crate::game::layouts::{DBaseActor, DWmDemoActor, DaWmGhost};
 
@@ -608,8 +609,7 @@ pub unsafe fn da_wm_ghost_create_model(this: usize) {
             this + 0x18C,
             0
         );
-        platform::write_u8(
-            this + 0x1E8 + i * 0x38,
+        WmByteCell::at(this + DaWmGhost::OFFSET_UNK_1E8 + i * 0x38).set_value(
             platform::read_u32(crate::platform::rel(0x807C_EE88) + i * 4) as u8,
         );
         call_f32_u32(BANM_SET_RATE, platform::read_f32(crate::platform::rel(0x807C_EEA0)), slot as u32);

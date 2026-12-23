@@ -12,6 +12,9 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::WmWordCell;
+use crate::game::layouts::WmFloatCell;
+use crate::game::layouts::WmByteCell;
 use crate::game::layouts::{DBaseActor, DWmDemoActor, DaWmHanachan, Rec80764e00Entry, Rec80765ba0Slot, RecDaWmHanachanCalcModel80764c80Element, RecDaWmHanachanCalcModel80765a90Record};
 use super::engine::*;
 
@@ -246,9 +249,9 @@ pub unsafe fn fn_80765770(actor: usize) {
     loop {
         let mut vector = crate::platform::GuestLocal::new( [0f32; 3]);
         crate::platform::in_frame(crate::platform::rel(0x8076_57F0u32), || fn_807657f0(vector.as_mut_ptr() as usize, actor));
-        platform::write_f32(actor + 0x484 + record, vector[0]);
-        platform::write_f32(actor + 0x488 + record, vector[1]);
-        platform::write_f32(actor + 0x48C + record, vector[2]);
+        WmFloatCell::at(actor + DaWmHanachan::OFFSET_UNK_484 + record).set_value(vector[0]);
+        WmFloatCell::at(actor + DaWmHanachan::OFFSET_UNK_488 + record).set_value(vector[1]);
+        WmFloatCell::at(actor + DaWmHanachan::OFFSET_UNK_48C + record).set_value(vector[2]);
         index += 1;
         if index >= 200 {
             break;
@@ -527,7 +530,7 @@ pub unsafe fn da_wm_hanachan_create_model(actor: usize) {
             0
         );
 
-        platform::write_u8(actor + 0x2DC + i * 0x38, 0);
+        WmByteCell::at(actor + DaWmHanachan::OFFSET_UNK_2DC + i * 0x38).set_value(0);
         call_f32_u32(
             BANM_SET_RATE,
             platform::read_f32(crate::platform::rel(0x807C_EF08)),
@@ -1087,7 +1090,7 @@ pub unsafe fn fn_80765980(this: usize) {
             abi_call1!(SCN_LEAF_CT, object);
             platform::write_u32(object, 0x8031_BC14);
         }
-        platform::write_u32(this + 0x440 + slot * 4, object as u32);
+        WmWordCell::at(this + DWmDemoActor::OFFSET_UNK_440 + slot * 4).set_value(object as u32);
 
         let vtable = platform::read_u32(object) as usize;
         let function = platform::read_u32(vtable + 0x20) as usize;

@@ -12,6 +12,9 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::WmWordCell;
+use crate::game::layouts::WmFloatCell;
+use crate::game::layouts::WmByteCell;
 use crate::game::layouts::{DInfo, DMultiCourseSelect, Obj80429F50, Obj80429F50Unk4, Obj8042A040, Rec8062b5c0Pane, Rec8062b5c0Screen, Rec8062c270Pane, Rec8062c270Target, Rec8062c4b0Context, RecDMultiCourseSelectExecuteStateDispWaitPane, RecDMultiCourseSelectExecuteStateExitAnimeEndWaitPane, RecDMultiCourseSelectExecuteStateKeyWaitPerPlayer, RecDMultiCourseSelectExecuteStateNextPageBeforeButtonReturnPane, RecDMultiCourseSelectExecuteStateSuccessionKeyWaitPerPlayer, RecDMultiCourseSelectExecuteStateSuccessionWorldSelectPerPlayer, RecDMultiCourseSelectExecuteStateWorldSelectBeforeButtonReturnPane, RecDMultiCourseSelectExecuteStateWorldSelectPerPlayer, RecDMultiCourseSelectFinalizeStateArrowOnStageExitAnimeEndWaitArrows, RecDMultiCourseSelectFinalizeStateCrossMarkToReturnArrowArrows, RecDMultiCourseSelectFinalizeStateNextPageScrollEntry, RecDMultiCourseSelectFinalizeStateNextPageScrollFirst, RecDMultiCourseSelectFinalizeStateNextPageScrollPane, RecDMultiCourseSelectFinalizeStateNextPageScrollSecond, RecDMultiCourseSelectFinalizeStateWorldSelectBeforeButtonReturnArrows, RecDMultiCourseSelectGetContentCourseNoRecord, RecDMultiCourseSelectInitializeStateArrowOnStageExitAnimeEndWaitPane, RecDMultiCourseSelectInitializeStateChangeAnimeEndWaitPane, RecDMultiCourseSelectInitializeStateCrossMarkToReturnArrowArrow, RecDMultiCourseSelectInitializeStateCrossMarkToReturnArrowArrows, RecDMultiCourseSelectInitializeStateDispWaitCell, RecDMultiCourseSelectInitializeStateDispWaitRecord, RecDMultiCourseSelectInitializeStateDispWaitSelected, RecDMultiCourseSelectInitializeStateNextPageBeforeButtonReturnPane, RecDMultiCourseSelectInitializeStateWorldSelectBeforeButtonReturnArrow, RecDMultiCourseSelectInitializeStateWorldSelectBeforeButtonReturnArrows, RecDMultiCourseSelectInitializeStateWorldSelectBeforeButtonReturnPane, RecDMultiCourseSelectSetContentCourseNoEntry, RecDMultiCourseSelectSetFavoriteCourseRecord, RecDMultiCourseSelectSetFavoriteCourseSlot, RecDMultiCourseSelectSetPlayerPosPane, RecDMultiCourseSelectSetPlayerPosTarget};
 use super::engine::*;
 
@@ -1818,7 +1821,7 @@ pub unsafe fn fn_8062be20(this: usize, index: u32, dir: u32) -> u32 {
     } else if dir == 1 {
         // Left: only cross onto page 2 when that cell exists.
         if cursor < 5 {
-            let cell = platform::read_u32(this + (cursor as usize + 5) * 4 + 0x2DC);
+            let cell = WmWordCell::at(this + DMultiCourseSelect::OFFSET_UNK_2DC + (cursor as usize + 5) * 4).value();
             if course_cell_present(cell) {
                 cursor += 5;
             }
@@ -1861,7 +1864,7 @@ pub unsafe fn fn_8062be20(this: usize, index: u32, dir: u32) -> u32 {
         } else {
             cursor += 1;
             if cursor < 10 {
-                let cell = platform::read_u32(this + cursor as usize * 4 + 0x2DC);
+                let cell = WmWordCell::at(this + DMultiCourseSelect::OFFSET_UNK_2DC + cursor as usize * 4).value();
                 if !course_cell_present(cell) {
                     cursor = 10;
                 }
@@ -1941,7 +1944,7 @@ pub unsafe fn fn_8062c360(this: usize, player: u32, entry: u32) {
     }
 
     let mut first = crate::platform::GuestLocal::new( platform::read_u32(crate::platform::rel(TABLE_A) + 4 + entry as usize * 4));
-    let renderer = platform::read_u32(this + player as usize * 4 + 0x40C) as usize;
+    let renderer = WmWordCell::at(this + DMultiCourseSelect::OFFSET_UNK_40C + player as usize * 4).value() as usize;
     vmethod2(renderer, 0x28, 0, (first.as_mut_ptr() as *mut u32) as u32);
     let mut second = crate::platform::GuestLocal::new( platform::read_u32(crate::platform::rel(TABLE_B) + 4 + entry as usize * 4));
     let renderer = platform::read_u32(this + player as usize * 4 + 0x40C) as usize;
@@ -1987,7 +1990,7 @@ pub unsafe fn fn_8062c4b0(this: usize, player: u32) {
         info.set_entry_index(2);
     }
     let mode = select.unk_500() as u32;
-    let renderer = platform::read_u32(this + selector as usize * 4 + 0x40C);
+    let renderer = WmWordCell::at(this + DMultiCourseSelect::OFFSET_UNK_40C + selector as usize * 4).value();
     match mode {
         10 => {
             abi_call5!(LYT_TEXT_BOX_SET_MESSAGE, renderer, sound, 0x32, 0x1B, 0);
@@ -2206,7 +2209,7 @@ pub unsafe fn d_multi_course_select_set_player_pos(this: usize) {
             let pane_index = fn_8062ba30(player as i32) as usize;
             let source = ptr_at(this + pane_index * 4 + 0x380);
             let target = ptr_at(this + pane_index * 4 + 0x380);
-            RecDMultiCourseSelectSetPlayerPosTarget::at(target).set_unk_2c(platform::read_f32(this + 0x4E0 + player * 4));
+            RecDMultiCourseSelectSetPlayerPosTarget::at(target).set_unk_2c(WmFloatCell::at(this + DMultiCourseSelect::OFFSET_UNK_4E0 + player * 4).value());
             RecDMultiCourseSelectSetPlayerPosTarget::at(target).set_unk_30(platform::read_f32(source + 0x30));
             RecDMultiCourseSelectSetPlayerPosTarget::at(target).set_unk_34(platform::read_f32(source + 0x34));
         }
@@ -2627,7 +2630,7 @@ pub unsafe fn fn_8062bcf0(this: usize, direction: i32) -> bool {
         }
         loop {
             index -= 1;
-            if platform::read_u8(this + index as usize + 0x515) != 0 {
+            if WmByteCell::at(this + DMultiCourseSelect::OFFSET_UNK_515 + index as usize).value() != 0 {
                 break;
             }
             remaining -= 1;
@@ -2655,7 +2658,7 @@ pub unsafe fn fn_8062bcf0(this: usize, direction: i32) -> bool {
         if index < 11 {
             loop {
                 index += 1;
-                if platform::read_u8(this + index as usize + 0x515) != 0 {
+                if WmByteCell::at(this + DMultiCourseSelect::OFFSET_UNK_515 + index as usize).value() != 0 {
                     break;
                 }
                 remaining -= 1;
@@ -2713,7 +2716,7 @@ pub unsafe fn d_multi_course_select_execute_state_disp_wait(this: usize) {
         return;
     }
     for slot in 0..20usize {
-        let pane = platform::read_u32(this + 0x2DC + slot * 4) as usize;
+        let pane = WmWordCell::at(this + DMultiCourseSelect::OFFSET_UNK_2DC + slot * 4).value() as usize;
         RecDMultiCourseSelectExecuteStateDispWaitPane::at(pane).set_unk_291(1);
     }
     if platform::read_u32(0x8042_9F80) & 0x40 != 0 {

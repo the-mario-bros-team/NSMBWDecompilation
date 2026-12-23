@@ -11,6 +11,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::WmWordCell;
+use crate::game::layouts::WmByteCell;
 use crate::game::layouts::{DWorldSelect, Rec807bb9f0Pane, Rec807bba40Pane, Rec807bbc30Pane, RecDWorldSelectExecuteStateIsLandSizeDownEntry, RecDWorldSelectExecuteStateIslandMovePane, RecDWorldSelectExecuteStateIslandMoveRecord, RecDWorldSelectExecuteStateOnStageWaitPane, RecDWorldSelectExecuteStateOnStageWaitReference, RecDWorldSelectExecuteStateSelectExpandSub, RecDWorldSelectExecuteStateSelectRecord, RecDWorldSelectGetIslandMoveAngleFirst, RecDWorldSelectGetIslandMoveAngleSecond, RecDWorldSelectInitializeStateDecisionAnimeEndWaitPane, RecDWorldSelectInitializeStateIsLandSizeDownPane, RecDWorldSelectInitializeStateOpenAnimeEndWaitSelected, WorldSelectUnk20c, WorldSelectUnk268, WorldSelectUnk26c, WorldSelectUnk26cUnk208, WorldSelectUnk26cUnk220, WorldSelectUnk26cUnk224, WorldSelectUnk270, WorldSelectUnk274, WorldSelectUnk278};
 use super::engine::*;
 
@@ -954,7 +956,7 @@ pub unsafe fn d_world_select_execute_state_is_land_size_down(this: usize) {
     let select = DWorldSelect::at(this);
     let index = select.unk_27c() as u32;
     let entry_offset = (index.wrapping_mul(4) & 0xFFFF_FFFC) as usize;
-    let entry = platform::read_u32(this + 0x248 + entry_offset) as usize;
+    let entry = WmWordCell::at(this + DWorldSelect::OFFSET_UNK_248 + entry_offset).value() as usize;
     let value = RecDWorldSelectExecuteStateIsLandSizeDownEntry::at(entry).unk_2a0() - 0.2;
     // observed: `fcmpo` + `cror 2,0,2` + `bne` runs the block only when
     // `value <= 1.0`, so an unordered value takes the store path.
@@ -983,7 +985,7 @@ pub unsafe fn d_world_select_execute_state_is_land_size_down(this: usize) {
     abi_call2!(slot, receiver, crate::platform::rel(0x8083_4238u32));
     let index = select.unk_27c() as u32;
     let entry_offset = (index.wrapping_mul(4) & 0xFFFF_FFFC) as usize;
-    let entry = platform::read_u32(this + 0x248 + entry_offset) as usize;
+    let entry = WmWordCell::at(this + DWorldSelect::OFFSET_UNK_248 + entry_offset).value() as usize;
     RecDWorldSelectExecuteStateIsLandSizeDownEntry::at(entry).set_unk_2a0(1.0);
 }
 
@@ -1204,7 +1206,7 @@ pub unsafe fn fn_807bba40(this: usize) {
     let count = select.unk_294() + 1;
     let mut index = 0i32;
     while index < count {
-        let pane = platform::read_u32(this + 0x248 + index as usize * 4) as usize;
+        let pane = WmWordCell::at(this + DWorldSelect::OFFSET_UNK_248 + index as usize * 4).value() as usize;
 
         let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
         abi_call2!(
@@ -1274,7 +1276,7 @@ pub unsafe fn d_world_select_execute_state_island_move(this: usize) {
     let count = select.unk_294();
     let mut index = 0;
     while index < count {
-        let pane = platform::read_u32(this + 0x248 + index as usize * 4) as usize;
+        let pane = WmWordCell::at(this + DWorldSelect::OFFSET_UNK_248 + index as usize * 4).value() as usize;
         let angle = RecDWorldSelectExecuteStateIslandMovePane::at(pane).unk_2c6() as i16;
         let delta = select.unk_2a6() as i16;
         RecDWorldSelectExecuteStateIslandMovePane::at(pane).set_unk_2c6(angle.wrapping_add(delta) as u16);
@@ -1408,7 +1410,7 @@ pub unsafe fn d_world_select_execute_state_select_expand(this: usize) {
     let step = platform::read_f32(crate::platform::rel(0x807D_0A18)); // 0.2
 
     let index = (select.unk_27c() as u32) as usize;
-    let sub = platform::read_u32(this + 0x248 + index * 4) as usize;
+    let sub = WmWordCell::at(this + DWorldSelect::OFFSET_UNK_248 + index * 4).value() as usize;
     let mut value = RecDWorldSelectExecuteStateSelectExpandSub::at(sub).unk_2a0() + step;
     if limit <= value {
         let vtable = select.unk_20c() as usize;
@@ -1475,7 +1477,7 @@ pub unsafe fn d_world_select_check_island_move(this: usize, index: i32, directio
     let mut current = d_world_select_wrap_island(this, step);
     select.set_unk_284(0);
 
-    while platform::read_u8(this + current as usize + 0x2A8) == 0 {
+    while WmByteCell::at(this + DWorldSelect::OFFSET_UNK_2A8 + current as usize).value() == 0 {
         let next = if direction != 0 {
             current + 1
         } else {
@@ -1553,7 +1555,7 @@ pub unsafe fn d_world_select_initialize_state_decision_anime_end_wait(this: usiz
     let selected = select.unk_27c();
     let count = select.unk_294() + 1;
     for index in 0..count {
-        let pane = platform::read_u32(this + index as usize * 4 + 0x248) as usize;
+        let pane = WmWordCell::at(this + DWorldSelect::OFFSET_UNK_248 + index as usize * 4).value() as usize;
         RecDWorldSelectInitializeStateDecisionAnimeEndWaitPane::at(pane).set_unk_26c(if index == selected { 3 } else { 2 });
     }
 
@@ -1567,7 +1569,7 @@ pub unsafe fn d_world_select_initialize_state_decision_anime_end_wait(this: usiz
         platform::read_f32(crate::platform::rel(0x807D_0A20)) // 9.0
     };
 
-    let pane = platform::read_u32(this + selected as usize * 4 + 0x248) as usize;
+    let pane = WmWordCell::at(this + DWorldSelect::OFFSET_UNK_248 + selected as usize * 4).value() as usize;
     RecDWorldSelectInitializeStateDecisionAnimeEndWaitPane::at(pane).set_unk_2b0(speed);
     RecDWorldSelectInitializeStateDecisionAnimeEndWaitPane::at(pane).set_unk_2a8(speed / 25.0);
 }

@@ -988,6 +988,7 @@
 //! clear are `high`; the bodies whose virtual receiver, `r13` object role or
 //! callee identity is inferred are `medium` (fourteen of the thirty).
 pub(crate) use crate::engine::globals::SDA_BASE;
+use crate::game::layouts::WmWordCell;
 pub(crate) use crate::game::bases::{interface_call2, interface_call3};
 pub(crate) use crate::platform;
 use crate::game::layouts::{DAcCursor, DActor, DBaseActor, DBgGm, DLogoScreen, DSmallScoreManager, DWarningManager, DWmRouteManager, DaEnHatenaBalloon, DaFarBG, DaFireBallPlayer, DaIce, DaMask, DaPlBase, DaYoshi, FBase, Rec80065cc0Emit, Rec80065ec0Emit, Rec80101110Manager, Rec80101110Record, Rec80108770This, Rec801087f0This, Rec8010c200Node, Rec8010c200Record, Rec8010c200This, Rec8010c380Record, Rec8010cb40Record, Rec8010f3f0Object, Rec8010f4e0Record, Rec8010f4e0This, Rec8010f730Selected, Rec8010f860Object, Rec8010f8d0This, Rec801105e0Manager, Rec80110de0Event, Rec80110ec0Actor, Rec80110ec0Event, Rec80111370Event, Rec80111370Target, Rec80111660Event, Rec80111660Other, Rec80111660Target, Rec80111780Event, Rec8011a570This, Rec8011a5f0This, Rec8011bb30State, Rec8011bfb0Candidate, Rec80123330This, Rec801235e0This, Rec801236d0This, Rec80124e80This, Rec80124f80This, Rec80125000This, Rec8014c570This, Rec8014c780This, Rec8014cc30Controller, Rec8014cc30Record, Rec8014d4a0Record, Rec8014de00Controller, Rec8014e370This, Rec8014e570This, Rec8014e570Values, Rec801508a0This, Rec801508a0World, Rec80150e10Target, Rec80151270Target, Rec80151470Target, Rec80152c20Target, Rec80152fb0Interface, Rec80152fb0Model, Rec80152fb0Target, Rec80153240This, Rec801532b0This, Rec801532d0This, Rec801532f0This, Rec801546c0Object, Rec80154d50Record, Rec80154f60Active, Rec80154f60Camera, Rec80154f60Gate, Rec80154f60Info, Rec80154f60Masks, Rec80154f60Mode, Rec80154f60ModeObject, Rec80154f60Object, Rec80154f60Player, Rec80154f60Record, Rec80154f60RecordBase, Rec80154f60Scene, RecDLastActorCClassInitObject, RecDaEnHatenaBalloonCClassInitObject, RecDaEnemyIceCClassInitObject, RecDaIceBallCClassInitActor, RecDaIceCClassInitObject, RecHash58221C0B6C1B8B4FObject, RecHash62041090F2Deebf6Param1, RecHash7Dfba83EB0F5976CCell, RecHash9055A3813A83830CCamera, RecHash9055A3813A83830CScene, RecHashA7C33Ff9119556CbParam1, RecHashB3515D0F72C66CcfPlayer, RecUnnamedDHbmCppCaptureCaptureBufferObject, RecUnnamedDHbmCppDrawCaptureBuffer80108f70Object};
@@ -7935,7 +7936,7 @@ pub unsafe fn fn_8010e600(this: usize, slot: u32) {
     }
     let index = warning_manager.unk_b74();
     let offset = index.wrapping_shl(2) & 0x3FFF_FFFF;
-    platform::write_u32(this + 0xB7C + offset as usize, slot);
+    WmWordCell::at(this + DWarningManager::OFFSET_UNK_B7C + offset as usize).set_value(slot);
     let mut next = index.wrapping_add(1);
     if next >= 4 {
         next = 0;
@@ -40313,7 +40314,7 @@ pub unsafe fn d_bg_gm_draw(this: usize) -> u32 {
 
     let mut index = 0u32;
     while index < 3 {
-        let record = platform::read_u32(this + 0x90A40 + index as usize * 4) as usize;
+        let record = WmWordCell::at(this + DBgGm::OFFSET_UNK_90A40 + index as usize * 4).value() as usize;
         if record != 0 {
             Rec80154d50Record::at(record).set_unk_36(1);
             let vtable = platform::read_u32(record) as usize;

@@ -10,6 +10,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::WmWordCell;
 use crate::game::layouts::{DCourseSelectManager, DWCamera, DWmDemoActor, DaWmPlayer, FBase, Rec807be750Row, Rec807bea40State, Rec807bef60Frame, Rec807bf760Offset, Rec807bffa0Area, Rec807c0600Pad, Rec807c0a80Record, Rec807c1130Display, RetFManagerSearchBaseById, SceneA18C, WCameraUnk71c, WmPlayerUnk29c};
 use super::engine::*;
 
@@ -608,15 +609,15 @@ pub unsafe fn fn_807bef60(this: usize) {
     for index in 0..9usize {
         let source = this + 0x4C8 + ((index + 3) % 9) * 4;
         let word = platform::read_u32(source);
-        platform::write_u32(this + 0x1E8 + index * 4, word);
+        WmWordCell::at(this + DWCamera::OFFSET_UNK_1E8 + index * 4).set_value(word);
     }
     for index in 0..6usize {
-        let word = platform::read_u32(this + 0x628 + index * 4);
-        platform::write_u32(this + 0x2F8 + index * 4, word);
+        let word = WmWordCell::at(this + DWCamera::OFFSET_UNK_628 + index * 4).value();
+        WmWordCell::at(this + DWCamera::OFFSET_UNK_2F8 + index * 4).set_value(word);
     }
     for index in 0..3usize {
-        let word = platform::read_u32(this + 0x4C8 + index * 4);
-        platform::write_u32(this + 0x310 + index * 4, word);
+        let word = WmWordCell::at(this + DWCamera::OFFSET_UNK_4C8 + index * 4).value();
+        WmWordCell::at(this + DWCamera::OFFSET_UNK_310 + index * 4).set_value(word);
     }
 
     let mut handle = crate::platform::GuestLocal::new( [abi_call1!(M3D_GET_CAMERA, camera.unk_4a8())]);

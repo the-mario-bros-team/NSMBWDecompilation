@@ -12,6 +12,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::WmFloatCell;
 use crate::game::layouts::{DBaseActor, DWmActor, DWmDemoActor, DaWmBubble, DaWmPlayer, FBase, Rec8075ccb0Slot, Rec8075cef0Record, Rec8075e430Record, Rec8075e430Slot, Ret802B9210};
 use super::engine::*;
 
@@ -1174,7 +1175,7 @@ pub unsafe fn da_wm_bubble_calc_model(this: usize) {
     let divisor = platform::read_u16(crate::platform::rel(0x8081_47C0)) as i16 as f32; // 20
     for index in 0..10usize {
         // observed: pane data +0x3B8+i*0x7C is the matrix translation (f1..f3).
-        let scale = platform::read_f32(this + 0x3C4 + index * 0x7C) / divisor;
+        let scale = WmFloatCell::at(this + DaWmBubble::OFFSET_UNK_3C4 + index * 0x7C).value() / divisor;
         let position = crate::platform::GuestLocal::new( [
             (body.scale().x() + f6) * scale,
             (body.scale().y() + f6) * scale,

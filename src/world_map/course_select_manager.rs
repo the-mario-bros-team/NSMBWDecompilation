@@ -12,6 +12,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::WmWordCell;
+use crate::game::layouts::WmByteCell;
 use crate::game::layouts::{CourseSelectManagerUnk52c, CourseSelectManagerUnk530, CourseSelectManagerUnk70, CourseSelectManagerUnkac, CourseSelectManagerUnkb0, CourseSelectManagerUnkb4, CourseSelectManagerUnkc0, CourseSelectManagerUnkc0Unk26c, DCourseSelectManager, DInfo, RecDCourseSelectManagerExecuteStateCharacterChangeWaitPad, RecDCourseSelectManagerExecuteStatePushAnimeEndWaitSub, RecDCourseSelectManagerExecuteStateTitleConfirmationButtonSelectPad, RecDCourseSelectManagerGetPlayerPowerupObject, RetDSaveMngGetSaveGame, RetManageGetInstance};
 use super::engine::*;
 
@@ -241,15 +243,15 @@ pub unsafe fn d_course_select_manager_execute_state_key_wait(this: usize) {
     // 2. four-player resync. `slot` is a word index for both tables and for
     // `this`, with no bound check.
     for i in 0..4usize {
-        if platform::read_u8(this + 0x549 + i) != 0 {
-            platform::write_u8(this + 0x549 + i, 0);
+        if WmByteCell::at(this + DCourseSelectManager::OFFSET_UNK_549 + i).value() != 0 {
+            WmByteCell::at(this + DCourseSelectManager::OFFSET_UNK_549 + i).set_value(0);
             if abi_call1!(D_GAME_COM_PLAYER_ENTER_CHECK, i as u32) != 0 {
                 let slot = platform::read_u32(0x8035_4E60 + i * 4) as usize;
-                let value = platform::read_u32(this + 0x560 + i * 4);
+                let value = WmWordCell::at(this + DCourseSelectManager::OFFSET_UNK_560 + i * 4).value();
                 platform::write_u32(0x8035_4E70 + slot * 4, value);
                 abi_call2!(
                     crate::platform::rel(0x8075_9770),
-                    platform::read_u32(this + 0x518 + slot * 4),
+                    WmWordCell::at(this + DCourseSelectManager::OFFSET_UNK_518 + slot * 4).value(),
                     value
                 );
             }
@@ -614,7 +616,7 @@ pub unsafe fn fn_807c3b40(this: usize) {
 /// high - the two dependent loads and the null test are literal.
 pub unsafe fn d_course_select_manager_get_player_powerup(this: usize, player: u32) -> u32 {
     let slot_index = platform::read_u32(0x8035_4E60 + player as usize * 4) as usize;
-    let object = platform::read_u32(this + slot_index * 4 + 0x518) as usize;
+    let object = WmWordCell::at(this + DCourseSelectManager::OFFSET_UNK_518 + slot_index * 4).value() as usize;
     if object == 0 {
         return 0;
     }

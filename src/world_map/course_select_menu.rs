@@ -12,6 +12,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::WmWordCell;
 use crate::game::layouts::{CourseSelectMenuUnk244, DCourseSelectMenu, RecDCourseSelectMenuExecuteStatePauseDispPad};
 use super::engine::*;
 
@@ -606,7 +607,7 @@ pub unsafe fn fn_8060d6f0(this: usize) -> u32 {
     }
     let index = (menu.unk_268() as u32) as usize;
     let offset = platform::read_u32(crate::platform::rel(0x807C_69C0) + index * 4) << 2;
-    let pane = platform::read_u32(this + offset as usize + 0x248) as usize;
+    let pane = WmWordCell::at(this + DCourseSelectMenu::OFFSET_UNK_248 + offset as usize).value() as usize;
     abi_call3!(D_GAME_COM_SELECT_CURSOR_SETUP, pane, 4, 0)
 }
 
