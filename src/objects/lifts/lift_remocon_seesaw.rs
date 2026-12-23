@@ -8,6 +8,7 @@
 use crate::game::bases::*;
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DaLiftRemoconSeesaw};
+use crate::game::layouts::{DaPlBase};
 
 
 /// Constructs the `0x560`-byte `remo_lift` actor in place.
@@ -314,7 +315,7 @@ pub unsafe fn fn_806d1d30(actor: usize) {
     if rider != -1 {
         // observed: the C drops the index argument of 0x8005F900.
         let player = abi_call1!(0x8005_F900, rider as i32 as u32) as usize;
-        let raw = platform::read_u32(player + 0x14D4) as u8 as i8;
+        let raw = DaPlBase::at(player).unk_14d4() as u8 as i8;
         count = raw.wrapping_add(1) as u32;
     }
 
