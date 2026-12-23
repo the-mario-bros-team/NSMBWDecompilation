@@ -1,0 +1,12 @@
+{
+  "name": "IcicleProjectile_c",
+  "fields": [
+    {
+      "offset": 2496,
+      "size": 4,
+      "type": "u32",
+      "name": "hit_flag",
+      "note": "set to 1 by fn_80a124d0 when the search finds the projectile"
+    }
+  ]
+}

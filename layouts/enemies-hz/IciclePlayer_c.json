@@ -1,0 +1,26 @@
+{
+  "name": "IciclePlayer_c",
+  "fields": [
+    {
+      "offset": 172,
+      "size": 4,
+      "type": "f32",
+      "name": "pos_x",
+      "note": "read in fn_80a12120 and compared with the actor X"
+    },
+    {
+      "offset": 176,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_b0",
+      "note": "loaded in fn_80a12120; value unused"
+    },
+    {
+      "offset": 180,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_b4",
+      "note": "loaded in fn_80a12120; value unused"
+    }
+  ]
+}
