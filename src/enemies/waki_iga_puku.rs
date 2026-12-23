@@ -6,6 +6,8 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use super::common_ag::*;
+use crate::game::layouts::{DActor, DaEnWakiIgaPuku, DaEnWakiIgaPukuShot, WakiIgaPukuWindowRec};
 
 
 /// Releases the live projectile held at `+0x524`.
@@ -31,10 +33,12 @@ use crate::game::enemies::*;
 /// medium - the three steps are literal; the resolver's "still alive" result
 /// is inferred from the null check.
 pub unsafe fn da_en_waki_iga_puku_initialize_state_wait(this: usize) {
-    let projectile = call1(FN_80162D00, platform::read_u32(this + 0x524)) as usize;
+    let puku = DaEnWakiIgaPuku::at(this);
+    let projectile = call1(F_MANAGER_SEARCH_BASE_BY_ID, puku.projectile_handle()) as usize;
+    let projectile_shot = DaEnWakiIgaPukuShot::at(projectile as usize);
     if projectile != 0 {
-        platform::write_u32(projectile + 0x5EC, 1);
-        platform::write_u32(this + 0x524, 0);
+        projectile_shot.set_release_flag(1);
+        puku.set_projectile_handle(0);
     }
 }
 
@@ -63,8 +67,9 @@ pub unsafe fn da_en_waki_iga_puku_initialize_state_wait(this: usize) {
 /// medium - the state descriptors are literal; which name each descriptor
 /// carries is inferred from the slot role.
 pub unsafe fn da_en_waki_iga_puku_execute_state_wait(this: usize) {
+    let puku = DaEnWakiIgaPuku::at(this);
     if platform::in_frame(crate::platform::rel(0x80B1_9250u32), || fn_80b19250(this, 0)) != 0 {
-        if platform::read_u32(this + 0x524) == 0 {
+        if puku.projectile_handle() == 0 {
             switch_state(this, crate::platform::rel(DAT_80B79078));
         } else {
             switch_state(this, crate::platform::rel(DAT_80B790B8));
@@ -98,24 +103,25 @@ pub unsafe fn da_en_waki_iga_puku_execute_state_wait(this: usize) {
 /// medium - the countdown and the reload formula are literal; the role of the
 /// `0x80429D40 + 0x24` gate and the despawn path is inferred.
 pub unsafe fn da_en_waki_iga_puku_execute_state_waki(this: usize) {
+    let puku = DaEnWakiIgaPuku::at(this);
     if platform::in_frame(crate::platform::rel(0x80B1_9250u32), || fn_80b19250(this, 0)) != 0
         && platform::read_u32(platform::read_u32(DAT_80429D40) as usize + 0x24) == 0
     {
-        let remaining = read_i16(this + 0x528) - 1;
-        platform::write_u16(this + 0x528, remaining as u16);
+        let remaining = (puku.launch_timer() as i16) - 1;
+        puku.set_launch_timer(remaining as u16);
         if remaining != 0 {
             return;
         }
         let projectile = platform::in_frame(crate::platform::rel(0x80B1_93A0u32), || fn_80b193a0(this));
-        platform::write_u32(this + 0x524, projectile);
-        let delay = ((platform::read_u32(this + 4) >> 8) & 0xFF) as u16;
-        platform::write_u16(this + 0x528, delay.wrapping_add(1).wrapping_mul(0x1E));
+        puku.set_projectile_handle(projectile);
+        let delay = ((puku.unk_4() >> 8) & 0xFF) as u16;
+        puku.set_launch_timer(delay.wrapping_add(1).wrapping_mul(0x1E));
         switch_state(this, crate::platform::rel(DAT_80B790B8));
         return;
     }
 
-    let delay = ((platform::read_u32(this + 4) >> 8) & 0xFF) as u16;
-    platform::write_u16(this + 0x528, delay.wrapping_add(1).wrapping_mul(0x1E));
+    let delay = ((puku.unk_4() >> 8) & 0xFF) as u16;
+    puku.set_launch_timer(delay.wrapping_add(1).wrapping_mul(0x1E));
     switch_state(this, crate::platform::rel(DAT_80B79038));
 }
 
@@ -144,12 +150,13 @@ pub unsafe fn da_en_waki_iga_puku_execute_state_waki(this: usize) {
 /// medium - the branches are literal; the state roles are inferred from the
 /// same descriptors used by [`da_en_waki_iga_puku_execute_state_wait`].
 pub unsafe fn da_en_waki_iga_puku_execute_state_watch(this: usize) {
+    let puku = DaEnWakiIgaPuku::at(this);
     if platform::in_frame(crate::platform::rel(0x80B1_9250u32), || fn_80b19250(this, 0)) == 0 {
-        let delay = ((platform::read_u32(this + 4) >> 8) & 0xFF) as u16;
-        platform::write_u16(this + 0x528, delay.wrapping_add(1).wrapping_mul(0x1E));
+        let delay = ((puku.unk_4() >> 8) & 0xFF) as u16;
+        puku.set_launch_timer(delay.wrapping_add(1).wrapping_mul(0x1E));
         switch_state(this, crate::platform::rel(DAT_80B79038));
     } else {
-        let projectile = call1(FN_80162D00, platform::read_u32(this + 0x524)) as usize;
+        let projectile = call1(F_MANAGER_SEARCH_BASE_BY_ID, puku.projectile_handle()) as usize;
         if projectile == 0 {
             switch_state(this, crate::platform::rel(DAT_80B79078));
         }
@@ -182,9 +189,9 @@ pub unsafe fn da_en_waki_iga_puku_execute_state_watch(this: usize) {
 /// high - the guard, the two calls and the returned pointer are literal.
 pub unsafe fn s_f_state_virtual_id_da_en_waki_iga_puku_destruct(this: usize, mode: i32) -> usize {
     if this != 0 {
-        call2(EN81_FN_8015F800, this as u32, 0);
+        call2(S_STATE_ID_DT, this as u32, 0);
         if mode > 0 {
-            call1(EN81_FN_802B9280, this as u32);
+            call1(DL, this as u32);
         }
     }
     this
@@ -279,11 +286,12 @@ pub unsafe fn s_f_state_id_da_en_waki_iga_puku_finalize_state(first: u32, second
 /// medium - the flow is explicit; the controller step is modelled through
 /// [`controller_slot`] and the retire call's meaning is inferred.
 pub unsafe fn fn_80b19140(this: usize) -> u32 {
-    controller_slot(this + 0x394, 0x10);
+    let puku = DaEnWakiIgaPuku::at(this);
+    controller_slot(this + STATE_MGR, 0x10);
     if fn_80b19390() == 0 {
-        write_f32(this + 0x53C, call0_ret_f32(FN_800B30C0));
+        puku.set_spawn_clock(call0_ret_f32(D_GAME_COM_GET_DISP_CENTER_X));
     } else {
-        call2(FN_80064D10, this as u32, 0);
+        call2(D_ACTOR_DELETE_ACTOR, this as u32, 0);
     }
     1
 }
@@ -313,10 +321,11 @@ pub unsafe fn fn_80b19140(this: usize) -> u32 {
 /// medium - the index/store flow is literal; which extent is width and which
 /// is height is inferred from the arithmetic.
 pub unsafe fn fn_80b191b0(this: usize) {
+    let puku = DaEnWakiIgaPuku::at(this);
     let player_index =
         platform::read_u8(platform::read_u32(DAT_8042A1C8) as usize + 0x120E) as usize;
     let mut player = platform::read_u32(DAT_80429E98) as usize + player_index * 0x3B0;
-    if platform::read_u32(player + 0x2C) == 0 {
+    if WakiIgaPukuWindowRec::at(player as usize).unk_2c() == 0 {
         player = 0;
     }
 
@@ -324,7 +333,7 @@ pub unsafe fn fn_80b191b0(this: usize) {
     call3(
         FN_8008E890,
         player as u32,
-        platform::read_u8(this + 0x52A) as u32,
+        puku.window_player() as u32,
         extent.as_mut_ptr() as u32,
     );
 
@@ -332,10 +341,10 @@ pub unsafe fn fn_80b191b0(this: usize) {
     let y = f32::from_bits(extent[1]);
     let width = f32::from_bits(extent[2]);
     let height = f32::from_bits(extent[3]);
-    write_f32(this + 0x52C, x);
-    write_f32(this + 0x530, y);
-    write_f32(this + 0x538, y - height);
-    write_f32(this + 0x534, x + width);
+    puku.set_window_left(x);
+    puku.set_window_top(y);
+    puku.set_window_bottom(y - height);
+    puku.set_window_right(x + width);
 }
 
 /// Scans up to four player slots and reports whether any player lies inside
@@ -372,7 +381,7 @@ pub unsafe fn fn_80b19250(this: usize, first: usize) -> u32 {
     let mut player = first;
     let mut index = 0u32;
     loop {
-        player = call2(FN_8005FB90, index, player as u32) as usize;
+        player = call2(DA_PY_MNG_GET_CTRL_PLAYER, index, player as u32) as usize;
         if player != 0 && (mask & (1 << index)) != 0 {
             if platform::in_frame(crate::platform::rel(0x80B1_92F0u32), || fn_80b192f0(this, player)) != 0 {
                 return 1;
@@ -412,9 +421,10 @@ pub unsafe fn fn_80b19250(this: usize, first: usize) -> u32 {
 /// medium - the comparison is literal; the export prints the second argument
 /// of the callers without it, so the player receiver is inferred.
 pub unsafe fn fn_80b192f0(this: usize, player: usize) -> u32 {
-    let x = call1_f64_ret_f64(FN_80101AA0, read_f32(player + 0xAC) as f64);
-    let low = read_f32(this + 0x52C) as f64;
-    let high = read_f32(this + 0x534) as f64;
+    let puku = DaEnWakiIgaPuku::at(this);
+    let x = call1_f64_ret_f64(D_SC_STAGE_GET_LOOP_POS_X, read_f32(player + 0xAC) as f64);
+    let low = puku.window_left() as f64;
+    let high = puku.window_right() as f64;
     if x < low || high < x {
         0
     } else {
@@ -444,8 +454,9 @@ pub unsafe fn fn_80b192f0(this: usize, player: usize) -> u32 {
 /// # Confidence
 /// high - the subtraction and the two float conversions are literal.
 pub unsafe fn fn_80b19350(this: usize) -> f64 {
-    let now = call0_ret_f32(FN_800B30C0) as f64;
-    (now - read_f32(this + 0x53C) as f64) as f32 as f64
+    let puku = DaEnWakiIgaPuku::at(this);
+    let now = call0_ret_f32(D_GAME_COM_GET_DISP_CENTER_X) as f64;
+    (now - puku.spawn_clock() as f64) as f32 as f64
 }
 
 /// Empty predicate: always reports "not ready".
@@ -504,6 +515,7 @@ pub unsafe fn fn_80b19390() -> u32 {
 /// the three scale constants are reconstructed from the `2^52` conversion, and
 /// their gameplay meaning is unknown.
 pub unsafe fn fn_80b193a0(this: usize) -> u32 {
+    let puku = DaEnWakiIgaPuku::at(this);
     let elapsed = platform::in_frame(crate::platform::rel(0x80B1_9350u32), || fn_80b19350(this));
     let table_index = if elapsed >= read_f32(crate::platform::rel(DAT_80B32420)) as f64 {
         0
@@ -518,22 +530,24 @@ pub unsafe fn fn_80b193a0(this: usize) -> u32 {
 
     // `addi r5,r1,8`: `0x80064610` keeps this slot's address in `0x80429D98`.
     let mut position = crate::platform::GuestLocal::at_frame(8, [0u32; 3]);
-    position[0] = (call0_ret_f32(FN_800B30C0) + signed_offset * scale).to_bits();
-    position[1] = platform::read_u32(this + 0xB0);
+    position[0] = (call0_ret_f32(D_GAME_COM_GET_DISP_CENTER_X) + signed_offset * scale).to_bits();
+    position[1] = puku.unk_b0();
     position[2] = platform::read_u32(crate::platform::rel(DAT_80B3242C));
 
     let spawned = call5(
-        FN_80064610,
+        D_ACTOR_CONSTRUCT,
         0xC0,
         0x10,
         position.as_mut_ptr() as u32,
         0,
         0,
     ) as usize;
+    let spawned_act = DActor::at(spawned as usize);
+    let spawned_shot = DaEnWakiIgaPukuShot::at(spawned as usize);
     if spawned == 0 {
         return 0;
     }
-    platform::write_u32(spawned + 0x5BC, platform::read_u32(this));
-    platform::write_u8(spawned + 0x349, platform::read_u8(this + 0x349));
+    spawned_shot.set_owner(platform::read_u32(this));
+    spawned_act.set_unk_349(puku.unk_349());
     platform::read_u32(spawned)
 }
