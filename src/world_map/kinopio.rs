@@ -618,9 +618,9 @@ pub unsafe fn fn_8076c580(this: usize) {
     position[2] = body.pos().z();
 
     let mut angles = crate::platform::GuestLocal::new( [0u16; 3]);
-    angles[0] = (body.angle().x() as u16);
-    angles[1] = (body.angle().y() as u16);
-    angles[2] = (body.angle().z() as u16);
+    angles[0] = body.angle().x() as u16;
+    angles[1] = body.angle().y() as u16;
+    angles[2] = body.angle().z() as u16;
 
     let mut scale = crate::platform::GuestLocal::new( [0f32; 3]);
     scale[0] = body.scale().x();

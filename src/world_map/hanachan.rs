@@ -698,9 +698,9 @@ pub unsafe fn fn_80764c80(this: usize) {
         // observed: `cntlzw`/`rlwinm` yields 1 for index 0 and 0 otherwise.
         let first = if index == 0 { 1.0f32 } else { 0.0f32 };
 
-        let angle_x = (body.angle().x() as u16);
+        let angle_x = body.angle().x() as u16;
         let angle_y = platform::read_u32(element + 0xE08) as u16;
-        let angle_z = (body.angle().z() as u16);
+        let angle_z = body.angle().z() as u16;
 
         let x = platform::read_f32(element + 0xDF8) + platform::read_f32(crate::platform::rel(0x8081_599C)) * first;
         let y = platform::read_f32(element + 0xDFC) + platform::read_f32(crate::platform::rel(0x8081_59A0)) * first;

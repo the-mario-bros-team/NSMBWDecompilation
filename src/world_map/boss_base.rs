@@ -819,7 +819,7 @@ pub unsafe fn fn_807886e0(this: usize, command: i32, run_first: i32) {
                 platform::read_u16(record + 0x24) as i16 as i32 as u32
             );
             // observed: the angle mirror is written before the zero test.
-            let angle = (body.angle().y() as u16);
+            let angle = body.angle().y() as u16;
             body.move_angle().set_y((angle) as i16);
             if angle == 0 {
                 demo.set_unk_139(1);

@@ -248,9 +248,9 @@ pub unsafe fn fn_8076a560(actor: usize) {
 pub unsafe fn fn_8076a6a0(actor: usize) {
     let kino_balloon = DaWmKinoBalloon::at(actor);
     let body = DBaseActor::at(actor);
-    let source_x = (body.angle().x() as u16);
-    let source_y = (body.angle().y() as u16);
-    let source_z = (body.angle().z() as u16);
+    let source_x = body.angle().x() as u16;
+    let source_y = body.angle().y() as u16;
+    let source_z = body.angle().z() as u16;
 
     // observed: the three position words the C loads are the lost arguments of
     // 0x801C0BD0; Ghidra printed only the matrix.

@@ -426,8 +426,8 @@ pub unsafe fn fn_80762010(this: usize, part: usize) {
     let body = DBaseActor::at(this);
     let fbase = FBase::at(this);
     let variant = (fbase.params() & 0xFF) as usize;
-    let angle_x = (body.angle().x() as u16);
-    let angle_z = (body.angle().z() as u16);
+    let angle_x = body.angle().x() as u16;
+    let angle_z = body.angle().z() as u16;
 
     let ratio = call_f32_1(BANM_GET_FRAME, (this + 0x22C) as u32)
         / (dance_pakkun.unk_254() - platform::read_f32(crate::platform::rel(0x807C_EE08)));

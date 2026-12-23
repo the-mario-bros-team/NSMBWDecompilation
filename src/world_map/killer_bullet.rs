@@ -277,9 +277,9 @@ pub unsafe fn fn_80768e40(actor: usize) {
     let mut x = crate::platform::GuestLocal::new( [0u16; 2]);
     let mut y = crate::platform::GuestLocal::new( [0u16; 2]);
     let mut z = crate::platform::GuestLocal::new( [0u16; 2]);
-    x[0] = (body.angle().x() as u16);
-    y[0] = (body.angle().y() as u16);
-    z[0] = (body.angle().z() as u16);
+    x[0] = body.angle().x() as u16;
+    y[0] = body.angle().y() as u16;
+    z[0] = body.angle().z() as u16;
     abi_call4!(
         M_MTX_ZX_YROT_M,
         body.matrix_addr(),
@@ -1321,9 +1321,9 @@ pub unsafe fn fn_80769f00(actor: usize) {
         0x8037_7DE0,
     );
 
-    let x = (body.move_angle().x() as u16);
-    let y = (body.move_angle().y() as u16);
-    let z = (body.move_angle().z() as u16);
+    let x = body.move_angle().x() as u16;
+    let y = body.move_angle().y() as u16;
+    let z = body.move_angle().z() as u16;
     abi_call2!(0x800F_6410, actor, crate::platform::rel(0x8083_2720u32));
     body.move_angle().set_x((x) as i16);
     body.move_angle().set_y((y) as i16);

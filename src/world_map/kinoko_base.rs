@@ -395,9 +395,9 @@ pub unsafe fn fn_8076b9b0(this: usize) {
     let mut x = crate::platform::GuestLocal::new( [0u16; 2]);
     let mut y = crate::platform::GuestLocal::new( [0u16; 2]);
     let mut z = crate::platform::GuestLocal::new( [0u16; 2]);
-    x[0] = (body.angle().x() as u16);
-    y[0] = (body.angle().y() as u16);
-    z[0] = (body.angle().z() as u16);
+    x[0] = body.angle().x() as u16;
+    y[0] = body.angle().y() as u16;
+    z[0] = body.angle().z() as u16;
     abi_call4!(
         M_MTX_ZX_YROT_M,
         body.matrix_addr(),

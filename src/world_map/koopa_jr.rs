@@ -763,9 +763,9 @@ pub unsafe fn fn_8076d620(this: usize) -> u32 {
 /// unnamed.
 pub unsafe fn fn_8076d7f0(this: usize) {
     let body = DBaseActor::at(this);
-    let source_x = (body.angle().x() as u16);
-    let source_y = (body.angle().y() as u16);
-    let source_z = (body.angle().z() as u16);
+    let source_x = body.angle().x() as u16;
+    let source_y = body.angle().y() as u16;
+    let source_z = body.angle().z() as u16;
 
     // observed: the three float locals in the C body are the position
     // arguments of 0x801C0BD0; Ghidra printed only the matrix pointer.
