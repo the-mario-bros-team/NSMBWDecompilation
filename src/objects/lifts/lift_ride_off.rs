@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DActor, DBaseActor};
 
 
 /// Switches state when a rider joins the chain.
@@ -568,14 +569,14 @@ pub unsafe fn fn_806d5580(slot: usize) -> u32 {
 /// this file; the float arguments are single precision.
 pub unsafe fn fn_806d58b0(actor: usize) {
     let mut position = crate::platform::GuestLocal::new( [
-        platform::read_f32(actor + 0xAC),
-        platform::read_f32(actor + 0xB0),
-        platform::read_f32(actor + 0xB4),
+        DBaseActor::at(actor).pos().x(),
+        DBaseActor::at(actor).pos().y(),
+        DBaseActor::at(actor).pos().z(),
     ]);
     let mut angles = crate::platform::GuestLocal::new( [
-        platform::read_u16(actor + 0x100),
-        platform::read_u16(actor + 0x102),
-        platform::read_u16(actor + 0x104),
+        DBaseActor::at(actor).angle().x() as u16,
+        DBaseActor::at(actor).angle().y() as u16,
+        DBaseActor::at(actor).angle().z() as u16,
     ]);
 
     abi_call3!(
@@ -589,14 +590,14 @@ pub unsafe fn fn_806d58b0(actor: usize) {
         position[0],
         position[1],
         position[2],
-        (actor + 0x7C) as u32,
+        (actor + DBaseActor::OFFSET_MATRIX) as u32,
     );
 
     // observed: only the third angle halfword is copied to the local.
     let mut angle_z = crate::platform::GuestLocal::new( [angles[2]]);
-    abi_call2!(0x8016_EEF0, actor + 0x7C, angle_z.as_mut_ptr() as u32);
-    abi_call2!(0x8016_A170, actor + 0x3F4, actor + 0x7C);
-    abi_call2!(0x8016_A150, actor + 0x3F4, actor + 0xDC);
+    abi_call2!(0x8016_EEF0, actor + DBaseActor::OFFSET_MATRIX, angle_z.as_mut_ptr() as u32);
+    abi_call2!(0x8016_A170, actor + 0x3F4, actor + DBaseActor::OFFSET_MATRIX);
+    abi_call2!(0x8016_A150, actor + 0x3F4, actor + DBaseActor::OFFSET_SCALE);
     abi_call2!(0x8016_A1A0, actor + 0x3F4, 0);
 }
 
@@ -762,7 +763,7 @@ pub unsafe fn fn_806d5c60(actor: usize, index: u8) {
 
     let sound = platform::read_u32(0x8042_9D60);
     let mut position = crate::platform::GuestLocal::new( [0u32; 2]);
-    abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + 0xAC);
+    abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
     abi_call4!(0x8019_8C30, sound, 0x2AA, position.as_ptr() as u32, 0);
 }
 
@@ -1116,8 +1117,8 @@ pub unsafe fn fn_806d6270(actor: usize) {
 /// # Confidence
 /// high - the four comparisons and the two bound constants are literal.
 pub unsafe fn fn_806d64d0(actor: usize) -> bool {
-    let x = platform::read_f32(actor + 0xAC);
-    let y = platform::read_f32(actor + 0xB0);
+    let x = DBaseActor::at(actor).pos().x();
+    let y = DBaseActor::at(actor).pos().y();
     if x < platform::read_f32(crate::platform::rel(0x807C_B6FC)) {
         return true;
     }
@@ -1583,10 +1584,7 @@ pub unsafe fn fn_806d65a0(this: usize) {
         phase as f32 * platform::read_f32(crate::platform::rel(0x807C_B704)),
     );
     // observed: `fmuls` by 128.0, `fctiwz`, then `lwz` of the low word.
-    platform::write_u16(
-        this + 0x104,
-        (sine * platform::read_f32(crate::platform::rel(0x807C_B6BC))) as i32 as u16,
-    );
+    DBaseActor::at(this).angle().set_z(((sine * platform::read_f32(crate::platform::rel(0x807C_B6BC))) as i32 as u16) as i16);
 }
 
 /// Oscillates the base height around `+0xEF8` with amplitude `2.0`.
@@ -1621,7 +1619,7 @@ pub unsafe fn fn_806d6530(this: usize) {
         phase as f32 * platform::read_f32(crate::platform::rel(0x807C_B704)),
     );
     platform::write_f32(
-        this + 0xB0,
+        this + DBaseActor::OFFSET_POS + 4,
         platform::read_f32(this + 0xEF8) + platform::read_f32(crate::platform::rel(0x807C_B6B8)) * sine,
     );
 }
@@ -1727,7 +1725,7 @@ pub unsafe fn fn_806d6680(this: usize, index: u32) {
             // unknown: 0x8006_A4B0 copies the three-float position at +0xAC
             // into the stack sample consumed by the sound call.
             let mut position = crate::platform::GuestLocal::new( [0u8; 12]);
-            abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, this + 0xAC);
+            abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, this + DBaseActor::OFFSET_POS);
             abi_call4!(
                 0x8019_8C30,
                 platform::read_u32(0x8042_9D60),
@@ -1740,7 +1738,7 @@ pub unsafe fn fn_806d6680(this: usize, index: u32) {
 
     if index >= 5 {
         let mut position = crate::platform::GuestLocal::new( [0u8; 12]);
-        abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, this + 0xAC);
+        abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, this + DBaseActor::OFFSET_POS);
         abi_call5!(
             0x8019_9390,
             platform::read_u32(0x8042_9D60),
@@ -1949,8 +1947,8 @@ pub unsafe fn fn_806d5fb0(actor: usize) {
     let mut sample = crate::platform::GuestLocal::new( [0f32; 3]);
 
     // observed: the frame slots `+0x48..+0x50` hold the negated actor origin.
-    let offset_x = -platform::read_f32(actor + 0xAC);
-    let offset_y = platform::read_f32(crate::platform::rel(0x807C_B6EC)) - platform::read_f32(actor + 0xB0);
+    let offset_x = -DBaseActor::at(actor).pos().x();
+    let offset_y = platform::read_f32(crate::platform::rel(0x807C_B6EC)) - DBaseActor::at(actor).pos().y();
 
     abi_call3!(0x8016_8180, actor + 0x3F4, 1, transform.as_mut_ptr());
     abi_call2!(0x8016_F130, transform.as_mut_ptr(), sample.as_mut_ptr());
@@ -2046,7 +2044,7 @@ pub unsafe fn fn_806d62c0(this: usize) {
         let mut node = platform::read_u32(record + 0x10) as usize;
         while node != 0 {
             let actor = platform::read_u32(node + 4) as usize;
-            let class = platform::read_u8(actor + 0x38C);
+            let class = DActor::at(actor).kind();
             let mut target = 0usize;
             if class == 1 || class == 2 {
                 let id = actor_method0(actor, 0x6C) as usize;
@@ -2055,7 +2053,7 @@ pub unsafe fn fn_806d62c0(this: usize) {
                 }
             }
             if target != 0 {
-                let dx = platform::read_f32(target + 0xAC) - platform::read_f32(this + 0xAC);
+                let dx = DBaseActor::at(target).pos().x() - DBaseActor::at(this).pos().x();
                 let mut band = 0usize;
                 let mut threshold = base;
                 loop {
@@ -2072,7 +2070,7 @@ pub unsafe fn fn_806d62c0(this: usize) {
                 if band == 7 {
                     counts[7] += 1;
                 }
-                if platform::read_u8(target + 0x38C) == 1 {
+                if DActor::at(target).kind() == 1 {
                     let id = actor_method0(target, 0x6C) as usize;
                     // observed: `extsb` then an unsigned compare, so only the
                     // bytes `0..4` reach the body.

@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DActor, DBaseActor};
 
 
 /// Releases `+0x3FC` and then runs `0x806E6FE0(this)`.
@@ -250,9 +251,9 @@ pub unsafe fn fn_806e6f00(actor: usize) {
 pub unsafe fn fn_806e6fb0(this: usize) {
     // inferred: `+0x471` selects between the two candidate axes.
     let value = if platform::read_u8(this + 0x471) == 0 {
-        platform::read_f32(this + 0xAC)
+        DBaseActor::at(this).pos().x()
     } else {
-        platform::read_f32(this + 0xB0)
+        DBaseActor::at(this).pos().y()
     };
     platform::write_f32(this + 0x558, value);
 }
@@ -284,9 +285,9 @@ pub unsafe fn fn_806e6fe0(this: usize) {
     // the branch, so both arms share the sum.
     let sum = platform::read_f32(this + 0x558) + platform::read_f32(this + 0x458);
     if platform::read_u8(this + 0x471) == 0 {
-        platform::write_f32(this + 0xAC, sum);
+        DBaseActor::at(this).pos().set_x(sum);
     } else {
-        platform::write_f32(this + 0xB0, sum);
+        DBaseActor::at(this).pos().set_y(sum);
     }
 }
 
@@ -399,13 +400,13 @@ pub unsafe fn fn_806e7080(this: usize) -> u32 {
         2 => (base_x, base_z + step_16 * s, off_x, off_z - step_8 * s),
         _ => (base_x, base_z + step_16 * s, off_x, off_z + step_8 * s),
     };
-    platform::write_f32(this + 0x318, x1);
-    platform::write_f32(this + 0x31C, z1);
-    platform::write_f32(this + 0x320, x2);
-    platform::write_f32(this + 0x324, z2);
-    platform::write_f32(this + 0xD0, off_x);
-    platform::write_f32(this + 0xD4, off_z);
-    platform::write_f32(this + 0xD8, platform::read_f32(crate::platform::rel(0x807C_BD58))); // 0.0
+    DActor::at(this).visible_size().set_x(x1);
+    DActor::at(this).visible_size().set_y(z1);
+    DActor::at(this).visible_offset().set_x(x2);
+    DActor::at(this).visible_offset().set_y(z2);
+    DBaseActor::at(this).center_offset().set_x(off_x);
+    DBaseActor::at(this).center_offset().set_y(off_z);
+    DBaseActor::at(this).center_offset().set_z(platform::read_f32(crate::platform::rel(0x807C_BD58))); // 0.0
 
     crate::platform::in_frame(crate::platform::rel(0x806E_6F00u32), || fn_806e6f00(this));
 
@@ -469,10 +470,10 @@ pub unsafe fn fn_806e7350(actor: usize) -> u32 {
         position[0],
         position[1],
         position[2],
-        (actor + 0x7C) as u32,
+        (actor + DBaseActor::OFFSET_MATRIX) as u32,
     );
-    abi_call2!(0x8016_A170, actor + 0x3F0, actor + 0x7C);
-    abi_call2!(0x8016_A150, actor + 0x3F0, actor + 0xDC);
+    abi_call2!(0x8016_A170, actor + 0x3F0, actor + DBaseActor::OFFSET_MATRIX);
+    abi_call2!(0x8016_A150, actor + 0x3F0, actor + DBaseActor::OFFSET_SCALE);
     vmethod0(actor + 0x3F0, 0x14);
     1
 }

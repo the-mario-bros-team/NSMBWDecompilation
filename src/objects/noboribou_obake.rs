@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DBaseActor};
 
 
 /// Allocates `0x408` bytes and constructs the `noboribou_obake` actor whose
@@ -176,9 +177,9 @@ pub unsafe fn fn_80705b00(this: usize, free: i32) -> usize {
 /// is the literal `16.0` at `0x807CC620`, and the line id is `0x92`.
 pub unsafe fn fn_80705890(this: usize, count: u32) {
     let gfx = platform::read_u32(0x8042_9DD0);
-    let x = platform::read_f32(this + 0xAC) as i32;
+    let x = DBaseActor::at(this).pos().x() as i32;
     let step = platform::read_f32(crate::platform::rel(0x807C_C620)); // 16.0
-    let mut y = platform::read_f32(this + 0xB0);
+    let mut y = DBaseActor::at(this).pos().y();
     let mut remaining = count;
     loop {
         draw_screen_line(gfx, x, (-y) as i32, 0x92);

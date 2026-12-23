@@ -7,6 +7,7 @@
 
 use crate::game::enemies::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DBaseActor};
 
 
 /// Rank-3 sibling of [`fn_80aedd40`]: the same waypoint chase over the `+0x670`
@@ -95,7 +96,7 @@ pub unsafe fn fn_80aef130(this: usize) {
     let speed_target = read_f32(rec + 4);
     let speed_deadband = read_f32(rec + 8);
     let _ = w141_step_f32(
-        (this + 0xE8) as u32,
+        (this + DBaseActor::OFFSET_SPEED) as u32,
         speed_target,
         1.0,
         speed_deadband,
@@ -169,7 +170,7 @@ pub unsafe fn fn_80aeea30(this: usize) {
     // read from the original's own slot.
     let leftover = crate::platform::GuestLocal::at_frame_unwritten(0x10, 0u32);
     let leftover_at = leftover.as_ptr() as usize;
-    platform::write_u32(this + 0xE4, platform::read_u32(leftover_at));
+    DBaseActor::at(this).scale().set_z(f32::from_bits(platform::read_u32(leftover_at)));
     let word = platform::read_u32(this + 4);
     let low = (word & 0xF) as f32;
     let high = ((word >> 4) & 0xF) as f32;
@@ -178,8 +179,8 @@ pub unsafe fn fn_80aeea30(this: usize) {
 
     // observed: the conversion is exact for both nibbles, so the stored values
     // are `0.5 * (1.0 + nibble)`.
-    write_f32(this + 0xDC, half * (one + low));
-    write_f32(this + 0xE0, half * (one + high));
+    DBaseActor::at(this).scale().set_x(half * (one + low));
+    DBaseActor::at(this).scale().set_y(half * (one + high));
 }
 
 // --- 126c.2 `0x80AEEFA0` `+0x544` record list rebuild ------------------------

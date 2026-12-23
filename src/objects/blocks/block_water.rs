@@ -7,6 +7,7 @@
 
 use crate::game::enemies::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DBaseActor};
 
 
 /// Allocates and initialises block B's `0x720`-byte actor.
@@ -74,16 +75,16 @@ pub unsafe fn fn_80a24040() -> usize {
 pub unsafe fn fn_80a24490(actor: usize) {
     call4_f64x3(
         W76_FN_800146B0,
-        (read_f32(actor + 0xAC) - read_f32(crate::platform::rel(W76_DAT_80B2B824))) as f64,
-        -(read_f32(crate::platform::rel(W76_DAT_80B2B838)) + read_f32(actor + 0xB0)) as f64,
-        read_f32(actor + 0xB4) as f64,
+        (DBaseActor::at(actor).pos().x() - read_f32(crate::platform::rel(W76_DAT_80B2B824))) as f64,
+        -(read_f32(crate::platform::rel(W76_DAT_80B2B838)) + DBaseActor::at(actor).pos().y()) as f64,
+        DBaseActor::at(actor).pos().z() as f64,
         (actor + 0x698) as u32,
     );
     call3_f64(
         W76_FN_800146F0,
-        read_f32(actor + 0xDC) as f64,
+        DBaseActor::at(actor).scale().x() as f64,
         (actor + 0x698) as u32,
-        (-(read_i16(actor + 0x104) as i32)) as u32,
+        (-(read_i16(actor + DBaseActor::OFFSET_ANGLE + 4) as i32)) as u32,
     );
 }
 
@@ -113,7 +114,7 @@ pub unsafe fn fn_80a24490(actor: usize) {
 /// # Confidence
 /// high - both limits, the `0x10` step and the two clamps are literal.
 pub unsafe fn fn_80a24500(actor: usize, side: u32) {
-    let roll = read_i16(actor + 0x104);
+    let roll = read_i16(actor + DBaseActor::OFFSET_ANGLE + 4);
     let release = if side == 0 {
         roll > 0x3FF
     } else {
@@ -166,14 +167,14 @@ pub unsafe fn fn_80a24580(actor: usize) {
 
     let band = read_i16(actor + 0x714);
     if platform::read_u8(actor + 0x716) == 0 {
-        let roll = read_i16(actor + 0x104).wrapping_add(band);
-        platform::write_u16(actor + 0x104, roll as u16);
+        let roll = read_i16(actor + DBaseActor::OFFSET_ANGLE + 4).wrapping_add(band);
+        DBaseActor::at(actor).angle().set_z((roll as u16) as i16);
         if band == 0 {
             platform::write_u8(actor + 0x716, 1);
         }
     } else {
-        let roll = read_i16(actor + 0x104).wrapping_sub(band);
-        platform::write_u16(actor + 0x104, roll as u16);
+        let roll = read_i16(actor + DBaseActor::OFFSET_ANGLE + 4).wrapping_sub(band);
+        DBaseActor::at(actor).angle().set_z((roll as u16) as i16);
         if band == 0 {
             platform::write_u8(actor + 0x716, 0);
         }
@@ -214,8 +215,8 @@ pub unsafe fn fn_80a24600(actor: usize) -> bool {
     if armed {
         // observed: two floats, a mode byte and two zero bytes.
         let mut record = crate::platform::GuestLocal::new( [0u32; 3]);
-        record[0] = (read_f32(actor + 0xAC) - read_f32(crate::platform::rel(W76_DAT_80B2B824))).to_bits();
-        record[1] = (read_f32(crate::platform::rel(W76_DAT_80B2B824)) + read_f32(actor + 0xB0)).to_bits();
+        record[0] = (DBaseActor::at(actor).pos().x() - read_f32(crate::platform::rel(W76_DAT_80B2B824))).to_bits();
+        record[1] = (read_f32(crate::platform::rel(W76_DAT_80B2B824)) + DBaseActor::at(actor).pos().y()).to_bits();
         record[2] = (platform::read_u8(actor + 0x67E) as u32) << 24;
 
         call3(
@@ -266,7 +267,7 @@ pub unsafe fn fn_80a24600(actor: usize) -> bool {
 /// medium - every constant, index and offset is literal; the roles of the item
 /// gate, the handle query and the mode word are inferred from the flow.
 pub unsafe fn fn_80a248e0(actor: usize, param_2: u32) {
-    platform::write_u32(actor + 0xB4, platform::read_u32(actor + 0x700));
+    platform::write_u32(actor + DBaseActor::OFFSET_POS + 8, platform::read_u32(actor + 0x700));
     platform::write_u8(actor + 0x675, 0);
     platform::write_u8(actor + 0x676, 0);
     platform::write_u8(actor + 0x677, 0);
@@ -283,9 +284,9 @@ pub unsafe fn fn_80a248e0(actor: usize, param_2: u32) {
         // observed: position (3 words), the +0x694 byte, the item id and three
         // trailing zero bytes.
         let mut request = crate::platform::GuestLocal::new( [0u32; 6]);
-        request[0] = platform::read_u32(actor + 0xAC);
-        request[1] = platform::read_u32(actor + 0xB0);
-        request[2] = platform::read_u32(actor + 0xB4);
+        request[0] = DBaseActor::at(actor).pos().x().to_bits();
+        request[1] = DBaseActor::at(actor).pos().y().to_bits();
+        request[2] = DBaseActor::at(actor).pos().z().to_bits();
         request[3] = (platform::read_u8(actor + 0x694) as u32) << 24;
         request[4] = item;
         call4(
@@ -293,7 +294,7 @@ pub unsafe fn fn_80a248e0(actor: usize, param_2: u32) {
             actor as u32,
             request.as_mut_ptr() as u32,
             handle,
-            (read_i16(actor + 0x104) > 0) as u32,
+            (read_i16(actor + DBaseActor::OFFSET_ANGLE + 4) > 0) as u32,
         );
     }
 
@@ -476,7 +477,7 @@ pub unsafe fn fn_80a24ad0(this: usize) {
             * w141_sin16(platform::read_u16(this + 0x712) as f32 * (1.0 / 256.0));
     }
 
-    write_f32(this + 0xB0, bob + (rise + read_f32(this + 0x61C)));
+    write_f32(this + DBaseActor::OFFSET_POS + 4, bob + (rise + read_f32(this + 0x61C)));
     crate::platform::in_frame(crate::platform::rel(0x80A2_4580u32), || fn_80a24580(this));
     platform::write_u32(this + 0x718, platform::read_u32(manager as usize + 0x2C));
 }

@@ -7,6 +7,7 @@
 
 use crate::game::enemies::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DBaseActor};
 
 
 /// Advances the four-step blink timer at `+0x674`/`+0x67C` and re-seeds the
@@ -447,14 +448,14 @@ pub unsafe fn fn_80a5c660(this: usize, position: usize) {
     call4(
         0x8019_ECE0,
         platform::read_u32(this + 0x5C),
-        (this + 0x64) as u32,
+        (this + DBase::OFFSET_OWNER_SET) as u32,
         (this + 0xA4) as u32,
         0,
     );
 
     let count = platform::read_u32(this + 0x54) as usize;
     for index in 0..count {
-        let reference = platform::read_u32(this + 0x74 + index * 8) as usize;
+        let reference = platform::read_u32(this + DBaseActor::OFFSET_ACTOR_LINK_NEXT + index * 8) as usize;
         if reference == 0 {
             continue;
         }
@@ -473,7 +474,7 @@ pub unsafe fn fn_80a5c660(this: usize, position: usize) {
                     && platform::read_u32(mode + 0x10) == 3);
         }
         if hit {
-            call3_f64(0x8026_7420, read_f32(this + 0x64) as f64, reference as u32, 0);
+            call3_f64(0x8026_7420, read_f32(this + DBase::OFFSET_OWNER_SET) as f64, reference as u32, 0);
         }
 
         if (mask & 8) != 0 {
@@ -487,13 +488,13 @@ pub unsafe fn fn_80a5c660(this: usize, position: usize) {
             );
             // observed: the value is read back at `r1+0x14`, i.e. `out+0x0C`.
             let value = platform::read_i32(record.as_ptr() as usize + 0x0C);
-            let delta = platform::read_i32(this + 0x68);
+            let delta = platform::read_i32(this + DBase::OFFSET_KIND_STRING);
             let target = if delta < 0 { value + delta } else { value };
             call2(0x8026_7390, reference as u32, target as u32);
         }
 
         if (mask & 2) != 0 {
-            call2_f64(0x8026_74C0, read_f32(this + 0x70) as f64, reference as u32);
+            call2_f64(0x8026_74C0, read_f32(this + DBaseActor::OFFSET_ACTOR_LINK_PREV) as f64, reference as u32);
         }
     }
 }

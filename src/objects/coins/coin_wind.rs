@@ -7,6 +7,7 @@
 
 use crate::game::enemies::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DActor, DBaseActor};
 
 
 /// Per-frame update for the second `0xAE8` actor: holder, ground contact,
@@ -86,7 +87,7 @@ pub unsafe fn fn_80a46d10(actor: usize) {
     platform::write_u32(actor + 0xAD8, 0x8000);
     call5(
         FN_8006D090,
-        (actor + 0x1EC) as u32,
+        (actor + DActor::OFFSET_BC) as u32,
         actor as u32,
         (actor + 0xAC4) as u32,
         0,
@@ -148,15 +149,15 @@ pub unsafe fn fn_80a46df0(actor: usize) {
     if platform::read_u32(actor + 0xADC) == 0 {
         let mut first = crate::platform::GuestLocal::new( [platform::read_u32(crate::platform::rel(W77_DAT_80B2C7E0))]);
         let mut second = crate::platform::GuestLocal::new( platform::read_u32(crate::platform::rel(W77_DAT_80B2C814)));
-        let free = call1(FN_80072BC0, (actor + 0x1EC) as u32) == 0
+        let free = call1(FN_80072BC0, (actor + DActor::OFFSET_BC) as u32) == 0
             && call2(
                 FN_8006FA40,
-                (actor + 0x1EC) as u32,
+                (actor + DActor::OFFSET_BC) as u32,
                 first.as_mut_ptr() as u32,
             ) == 0
             && call2(
                 FN_8006FA40,
-                (actor + 0x1EC) as u32,
+                (actor + DActor::OFFSET_BC) as u32,
                 (second.as_mut_ptr() as *mut u32) as u32,
             ) == 0;
         if free {
@@ -397,7 +398,7 @@ pub unsafe fn fn_80a46bf0(this: usize) {
         read_f32(0x398)
     };
     let speed = read_f32(this + 0xAE0) * scale;
-    write_f32(this + 0xAC, read_f32(this + 0xAC) + speed);
+    write_f32(this + DBaseActor::OFFSET_POS, DBaseActor::at(this).pos().x() + speed);
 
     // observed: the `+0x394` read happens once, after the `+0xAC` store and
     // before the `+0xE8` store.
@@ -406,9 +407,9 @@ pub unsafe fn fn_80a46bf0(this: usize) {
     } else {
         read_f32(0x394)
     };
-    write_f32(this + 0xE8, speed);
+    DBaseActor::at(this).speed().set_x(speed);
 
     let step = (read_f32(crate::platform::rel(W135_DAT_80B2C7E8)) * (read_f32(crate::platform::rel(W135_DAT_80B2C7EC)) + ramp)) as i32 as i16;
-    let angle = (platform::read_u16(this + 0x102) as i16).wrapping_add(step);
-    platform::write_u16(this + 0x102, angle as u16);
+    let angle = (DBaseActor::at(this).angle().y()).wrapping_add(step);
+    DBaseActor::at(this).angle().set_y((angle as u16) as i16);
 }

@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DBaseActor};
 
 
 /// Notifies the ride state machine when the player count reaches the target.
@@ -227,7 +228,7 @@ pub unsafe fn fn_806c76a0(actor: usize) -> u32 {
         || timer as i16 > 0x7F
         || ((timer as i16 as i32 as u32) >> 2) & 1 == 0
     {
-        let matrix = actor + 0x7C;
+        let matrix = actor + DBaseActor::OFFSET_MATRIX;
         call_f32x3_u32(
             0x801C_0BD0,
             crate::game::layouts::DBaseActor::at(actor as usize).pos().x(),
@@ -238,7 +239,7 @@ pub unsafe fn fn_806c76a0(actor: usize) -> u32 {
         let mut yaw = crate::platform::GuestLocal::new( crate::game::layouts::DBaseActor::at(actor as usize).angle().z() as u16);
         abi_call2!(0x8016_EEF0, matrix, (yaw.as_mut_ptr() as *mut u16) as u32);
         abi_call2!(0x8016_A170, actor + 0x3F0, matrix);
-        abi_call2!(0x8016_A150, actor + 0x3F0, actor + 0xDC);
+        abi_call2!(0x8016_A150, actor + 0x3F0, actor + DBaseActor::OFFSET_SCALE);
         abi_call2!(0x8016_A1A0, actor + 0x3F0, 0);
         vmethod0(actor + 0x3F0, 0x14);
     }
@@ -323,7 +324,7 @@ pub unsafe fn fn_806c77e0(actor: usize) {
 /// # Confidence
 /// high - both branches and the `0x100` step are explicit.
 pub unsafe fn fn_806c7a20(actor: usize, target: i16) {
-    let current = platform::read_u16(actor + 0x104) as i16;
+    let current = DBaseActor::at(actor).angle().z();
     let next = if target.wrapping_sub(current) < 0 {
         let lower = current.wrapping_sub(0x100);
         if target.wrapping_sub(lower) > 0 {
@@ -339,7 +340,7 @@ pub unsafe fn fn_806c7a20(actor: usize, target: i16) {
             upper
         }
     };
-    platform::write_u16(actor + 0x104, next as u16);
+    DBaseActor::at(actor).angle().set_z((next as u16) as i16);
 }
 
 /// Attaches a player object to the `test_lift` platform.

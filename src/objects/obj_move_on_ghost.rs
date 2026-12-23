@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DBaseActor};
 
 
 /// Initialises the `+0x40..+0x68` sub-object of a screen/actor object.
@@ -40,7 +41,7 @@ pub unsafe fn fn_80717c10(this: usize) -> usize {
     platform::write_u32(this + 0x44, 0);
     platform::write_u32(this + 0x48, 0);
     abi_call1!(0x8016_A5E0, this + 0x4C);
-    platform::write_u32(this + 0x68, 0);
+    DBase::at(this).set_kind_string(0);
     platform::write_u32(this + 0x40, 0x8032_9548);
     this
 }
@@ -110,9 +111,9 @@ pub unsafe fn fn_80717ef0(this: usize) -> u32 {
     if abi_call2!(0x8006_4F50, this, 0) == 0 {
         let interface = platform::read_u32(this + 0x394) as usize;
         abi_call1!(platform::read_u32(interface + 0x10) as usize, this + 0x394);
-        platform::write_f32(this + 0x49FC, platform::read_f32(this + 0xAC));
-        platform::write_f32(this + 0x4A00, platform::read_f32(this + 0xB0));
-        platform::write_f32(this + 0x4A04, platform::read_f32(this + 0xB4));
+        platform::write_f32(this + 0x49FC, DBaseActor::at(this).pos().x());
+        platform::write_f32(this + 0x4A00, DBaseActor::at(this).pos().y());
+        platform::write_f32(this + 0x4A04, DBaseActor::at(this).pos().z());
         abi_call1!(0x8004_5450, this)
     } else {
         1

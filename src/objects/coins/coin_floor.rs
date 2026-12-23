@@ -7,6 +7,7 @@
 
 use crate::game::enemies::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DBaseActor};
 
 
 /// Finds a target, validates it and switches to the tracked state.
@@ -222,15 +223,15 @@ pub unsafe fn fn_80a432d0() -> usize {
 pub unsafe fn fn_80a43910(actor: usize) {
     call4_f64x3(
         0x8001_46B0,
-        (read_f32(actor + 0xAC) - read_f32(crate::platform::rel(0x80B2_C70C))) as f64,
-        -(read_f32(crate::platform::rel(0x80B2_C70C)) + read_f32(actor + 0xB0)) as f64,
-        read_f32(actor + 0xB4) as f64,
+        (DBaseActor::at(actor).pos().x() - read_f32(crate::platform::rel(0x80B2_C70C))) as f64,
+        -(read_f32(crate::platform::rel(0x80B2_C70C)) + DBaseActor::at(actor).pos().y()) as f64,
+        DBaseActor::at(actor).pos().z() as f64,
         (actor + 0x8D0) as u32,
     );
-    let yaw = -(platform::read_u16(actor + 0x104) as i16) as i32;
+    let yaw = -(DBaseActor::at(actor).angle().z()) as i32;
     call3_f64(
         0x8001_46F0,
-        read_f32(actor + 0xDC) as f64,
+        DBaseActor::at(actor).scale().x() as f64,
         (actor + 0x8D0) as u32,
         yaw as u32,
     );
@@ -454,15 +455,15 @@ pub unsafe fn fn_80a43810(this: usize) {
     let angle = (angle16 as u16) as f32 * read_f32(crate::platform::rel(W143_F32_80B2C718));
 
     write_f32(
-        this + 0xAC,
+        this + DBaseActor::OFFSET_POS,
         read_f32(sub + 0x4B8) + radius * w141_cos16(angle),
     );
     write_f32(
-        this + 0xB0,
+        this + DBaseActor::OFFSET_POS + 4,
         read_f32(sub + 0x4BC) + radius * w141_sin16(angle),
     );
-    write_f32(this + 0xB4, read_f32(sub + 0x4C0));
-    platform::write_u16(this + 0x104, angle16.wrapping_sub(0x4000) as u16);
+    write_f32(this + DBaseActor::OFFSET_POS + 8, read_f32(sub + 0x4C0));
+    DBaseActor::at(this).angle().set_z((angle16.wrapping_sub(0x4000) as u16) as i16);
 }
 
 // --- 137e.4 `0x80A43EE0` `Wm_ob_coin` destructor thunk, `+0x18` ------------

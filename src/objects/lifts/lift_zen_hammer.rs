@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DActor};
 
 
 /// Loads `g3d/lift_zen_hammer.brres` and its hammer pane.
@@ -143,10 +144,10 @@ pub unsafe fn fn_806e44b0() -> usize {
 pub unsafe fn fn_806e4670(this: usize) -> u32 {
     let shared_318 = platform::read_u32(crate::platform::rel(0x807C_BC68));
     let shared_31c = platform::read_u32(crate::platform::rel(0x807C_BC6C));
-    platform::write_u32(this + 0x320, platform::read_u32(crate::platform::rel(0x807C_BC60)));
-    platform::write_u32(this + 0x324, platform::read_u32(crate::platform::rel(0x807C_BC64)));
-    platform::write_u32(this + 0x318, shared_318);
-    platform::write_u32(this + 0x31C, shared_31c);
+    DActor::at(this).visible_offset().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_BC60))));
+    DActor::at(this).visible_offset().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_BC64))));
+    DActor::at(this).visible_size().set_x(f32::from_bits(shared_318));
+    DActor::at(this).visible_size().set_y(f32::from_bits(shared_31c));
     abi_call1!(crate::platform::rel(0x806E_4540), this);
     // observed: the range +0x418..+0x5E0 is exactly two 0xE4-byte parts.
     abi_call4!(0x8006_2600, this, this + 0x418, this + 0x5E0, crate::platform::rel(0x8082_E180u32));

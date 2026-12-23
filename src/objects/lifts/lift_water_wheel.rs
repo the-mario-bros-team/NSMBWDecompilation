@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DActor, DBase, DBaseActor};
 
 
 /// Restores the `lift_suisha` spawn position, clears the tilt and re-binds the
@@ -112,7 +113,7 @@ pub unsafe fn fn_806e3090(this: usize) {
         let mask = platform::read_u32(0x8042_A078) as usize;
         // observed: the upper mask word is tested against `+0x35C` first.
         let hit = (platform::read_u32(mask + 4) & platform::read_u32(this + 0x35C)) != 0
-            || (platform::read_u32(mask) & platform::read_u32(this + 0x358)) != 0;
+            || (platform::read_u32(mask) & platform::read_u32(this + DActor::OFFSET_UNK_358)) != 0;
         if !hit {
             vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8082_E0B0));
             return;
@@ -185,7 +186,7 @@ pub unsafe fn fn_806e3090(this: usize) {
             platform::write_u32(this + 0x8C0, 16);
             // observed: `r1 + 0x10`, two floats written by 0x8006A4B0.
             let mut out = crate::platform::GuestLocal::at_frame(0x10, [0u8; 8]);
-            abi_call2!(0x8006_A4B0, out.as_mut_ptr(), this + 0xAC);
+            abi_call2!(0x8006_A4B0, out.as_mut_ptr(), this + DBaseActor::OFFSET_POS);
             abi_call4!(
                 0x8019_8C30,
                 platform::read_u32(0x8042_9D60),
@@ -204,7 +205,7 @@ pub unsafe fn fn_806e3090(this: usize) {
     if delta != 0 && platform::read_u32(this + 0x8B8) == 0 {
         // observed: `r1 + 8`.
         let mut out = crate::platform::GuestLocal::at_frame(8, [0u8; 8]);
-        abi_call2!(0x8006_A4B0, out.as_mut_ptr(), this + 0xAC);
+        abi_call2!(0x8006_A4B0, out.as_mut_ptr(), this + DBaseActor::OFFSET_POS);
         abi_call6!(
             0x8019_95A0,
             platform::read_u32(0x8042_9D60),
@@ -385,8 +386,8 @@ pub unsafe fn fn_806e3480(block: usize) {
 /// but the raw words are float loads and stores.
 pub unsafe fn fn_806e3380(this: usize, src: usize) {
     platform::write_f32(this + 0x60, platform::read_f32(src));
-    platform::write_f32(this + 0x64, platform::read_f32(src + 4));
-    platform::write_f32(this + 0x68, platform::read_f32(src + 8));
+    platform::write_f32(this + DBase::OFFSET_OWNER_SET, platform::read_f32(src + 4));
+    platform::write_f32(this + DBase::OFFSET_KIND_STRING, platform::read_f32(src + 8));
 }
 
 /// Tail-branches to [`fn_806e3480`].
@@ -447,8 +448,8 @@ pub unsafe fn fn_806e33a0(this: usize) {
     call_f32x3_u32(
         0x801C_0BD0,
         platform::read_f32(this + 0x60),
-        platform::read_f32(this + 0x64),
-        platform::read_f32(this + 0x68),
+        platform::read_f32(this + DBase::OFFSET_OWNER_SET),
+        platform::read_f32(this + DBase::OFFSET_KIND_STRING),
         transform.as_mut_ptr() as u32,
     );
 
@@ -807,9 +808,9 @@ pub unsafe fn fn_806e2180(actor: usize) -> u32 {
     // 0x80068CE0 returns a double in f1, rounded by `frsp` for the height.
     let query = crate::platform::guest_fn!(0x8006_8CE0usize, fn(u32) -> f64);
     let height = query(platform::read_u32(0x8042_9D48)) as f32;
-    platform::write_f32(actor + 0xB4, height);
-    platform::write_u32(actor + 0x8A8, platform::read_u32(actor + 0xAC));
-    platform::write_u32(actor + 0x8AC, platform::read_u32(actor + 0xB0));
+    DBaseActor::at(actor).pos().set_z(height);
+    platform::write_u32(actor + 0x8A8, DBaseActor::at(actor).pos().x().to_bits());
+    platform::write_u32(actor + 0x8AC, DBaseActor::at(actor).pos().y().to_bits());
     platform::write_f32(actor + 0x8B0, height);
     platform::write_u16(actor + 0x8C4, 0xF000);
     platform::write_u16(actor + 0x8C6, 0);
@@ -834,8 +835,8 @@ pub unsafe fn fn_806e2180(actor: usize) -> u32 {
 
     crate::platform::in_frame(crate::platform::rel(0x806E_2560u32), || fn_806e2560(actor));
     let idle = platform::read_u32(crate::platform::rel(0x807C_BBD0));
-    platform::write_u32(actor + 0x320, idle);
-    platform::write_u32(actor + 0x324, idle);
+    DActor::at(actor).visible_offset().set_x(f32::from_bits(idle));
+    DActor::at(actor).visible_offset().set_y(f32::from_bits(idle));
     1
 }
 
@@ -922,8 +923,8 @@ pub unsafe fn fn_806e2460(actor: usize) {
             0,
         );
 
-        let y = platform::read_u32(actor + 0xB0);
-        let x = platform::read_u32(actor + 0xAC);
+        let y = DBaseActor::at(actor).pos().y().to_bits();
+        let x = DBaseActor::at(actor).pos().x().to_bits();
         platform::write_u32(plank + 0xCC, x);
         platform::write_u32(plank + 0xD0, y);
         platform::write_u32(plank + 0xD4, x);
@@ -999,7 +1000,7 @@ pub unsafe fn fn_806e2560(actor: usize) {
         let mut offset = crate::platform::GuestLocal::new( [
             platform::read_u32(plank + 0xCC),
             platform::read_u32(plank + 0xD0),
-            platform::read_u32(actor + 0xB4),
+            DBaseActor::at(actor).pos().z().to_bits(),
         ]);
         abi_call2!(crate::platform::rel(0x806E_3380), plank, offset.as_mut_ptr());
         plank += 0xE0;
@@ -1038,7 +1039,7 @@ pub unsafe fn fn_806e25d0(actor: usize) {
         let mut offset = crate::platform::GuestLocal::new( [
             platform::read_u32(plank + 0xCC),
             platform::read_u32(plank + 0xD0),
-            platform::read_u32(actor + 0xB4),
+            DBaseActor::at(actor).pos().z().to_bits(),
         ]);
         abi_call2!(crate::platform::rel(0x806E_3380), plank, offset.as_mut_ptr());
         plank += 0xE0;
@@ -1378,23 +1379,23 @@ pub unsafe fn fn_806e2ca0(actor: usize) {
 pub unsafe fn fn_806e2d00(actor: usize) {
     crate::platform::in_frame(crate::platform::rel(0x806E_2660u32), || fn_806e2660(actor));
 
-    let x = platform::read_f32(actor + 0xAC);
-    let y = platform::read_f32(actor + 0xB0);
-    let z = platform::read_f32(actor + 0xB4)
+    let x = DBaseActor::at(actor).pos().x();
+    let y = DBaseActor::at(actor).pos().y();
+    let z = DBaseActor::at(actor).pos().z()
         - platform::read_f32(0x8042_BB90) * platform::read_f32(crate::platform::rel(0x807C_BBEC));
     // observed: the C prints `func_0x801c0bd0(param_1 + 0x7c)`; the three
     // position floats are stored to the stack immediately before the call.
-    call_f32x3_u32(0x801C_0BD0, x, y, z, (actor + 0x7C) as u32);
+    call_f32x3_u32(0x801C_0BD0, x, y, z, (actor + DBaseActor::OFFSET_MATRIX) as u32);
 
     // observed: each angle setter receives a pointer to one halfword copy.
-    let mut angle_x = crate::platform::GuestLocal::new( [platform::read_u16(actor + 0x100)]);
-    abi_call2!(0x8016_ECB0, actor + 0x7C, angle_x.as_mut_ptr());
-    let mut angle_y = crate::platform::GuestLocal::new( [platform::read_u16(actor + 0x102)]);
-    abi_call2!(0x8016_EDD0, actor + 0x7C, angle_y.as_mut_ptr());
+    let mut angle_x = crate::platform::GuestLocal::new( [DBaseActor::at(actor).angle().x() as u16]);
+    abi_call2!(0x8016_ECB0, actor + DBaseActor::OFFSET_MATRIX, angle_x.as_mut_ptr());
+    let mut angle_y = crate::platform::GuestLocal::new( [DBaseActor::at(actor).angle().y() as u16]);
+    abi_call2!(0x8016_EDD0, actor + DBaseActor::OFFSET_MATRIX, angle_y.as_mut_ptr());
     let mut angle_z = crate::platform::GuestLocal::new( [platform::read_u16(actor + 0x8C4)]);
-    abi_call2!(0x8016_EEF0, actor + 0x7C, angle_z.as_mut_ptr());
+    abi_call2!(0x8016_EEF0, actor + DBaseActor::OFFSET_MATRIX, angle_z.as_mut_ptr());
 
-    abi_call2!(0x8016_A170, actor + 0x3F0, actor + 0x7C);
+    abi_call2!(0x8016_A170, actor + 0x3F0, actor + DBaseActor::OFFSET_MATRIX);
     if platform::read_u8(crate::platform::rel(0x8082_E120)) == 0 {
         let one = platform::read_u32(crate::platform::rel(0x807C_BBF0));
         platform::write_u32(crate::platform::rel(0x8082_E124), one);
@@ -1581,9 +1582,9 @@ pub unsafe fn fn_806e26b0(this: usize) {
         platform::write_f32(node + 0xBC, sine);
         platform::write_f32(
             node + 0xCC,
-            platform::read_f32(node + 0xCC) + platform::read_f32(this + 0xAC),
+            platform::read_f32(node + 0xCC) + DBaseActor::at(this).pos().x(),
         );
-        platform::write_f32(node + 0xD0, sine + platform::read_f32(this + 0xB0));
+        platform::write_f32(node + 0xD0, sine + DBaseActor::at(this).pos().y());
         platform::write_u16(node + 0xDC, angle);
         node += 0xE0;
         angle = angle.wrapping_add(0x4000);

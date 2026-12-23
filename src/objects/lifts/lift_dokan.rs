@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DActor, DBaseActor};
 
 
 /// Advances the `lift_dokan` offset and rotation.
@@ -191,22 +192,22 @@ pub unsafe fn fn_806c85d0(actor: usize) {
 /// locals are computed immediately before it.
 pub unsafe fn fn_806c86b0(actor: usize) {
     let edge = platform::read_f32(crate::platform::rel(0x807C_B154));
-    let mut x = platform::read_f32(actor + 0xAC) + edge;
-    let mut y = platform::read_f32(actor + 0xB0) - edge;
-    let z = platform::read_f32(actor + 0xB4);
+    let mut x = DBaseActor::at(actor).pos().x() + edge;
+    let mut y = DBaseActor::at(actor).pos().y() - edge;
+    let z = DBaseActor::at(actor).pos().z();
 
-    let matrix = actor + 0x7C;
+    let matrix = actor + DBaseActor::OFFSET_MATRIX;
     call_f32x3_u32(0x801C_0BD0, x, y, z, matrix as u32);
     abi_call2!(0x8016_A170, actor + 0x3F0, matrix);
-    abi_call2!(0x8016_A150, actor + 0x3F0, actor + 0xDC);
+    abi_call2!(0x8016_A150, actor + 0x3F0, actor + DBaseActor::OFFSET_SCALE);
     vmethod0(actor + 0x3F0, 0x14);
 
     y -= platform::read_f32(crate::platform::rel(0x807C_B158));
     call_f32x3_u32(0x801C_0BD0, x, y, z, matrix as u32);
-    let mut yaw = crate::platform::GuestLocal::new( platform::read_u16(actor + 0x102));
+    let mut yaw = crate::platform::GuestLocal::new( DBaseActor::at(actor).angle().y() as u16);
     abi_call2!(0x8016_EDD0, matrix, (yaw.as_mut_ptr() as *mut u16) as u32);
     abi_call2!(0x8016_A170, actor + 0x3FC, matrix);
-    abi_call2!(0x8016_A150, actor + 0x3FC, actor + 0xDC);
+    abi_call2!(0x8016_A150, actor + 0x3FC, actor + DBaseActor::OFFSET_SCALE);
     vmethod0(actor + 0x3FC, 0x14);
 }
 
@@ -233,9 +234,9 @@ pub unsafe fn fn_806c86b0(actor: usize) {
 /// high - both branches are one store each.
 pub unsafe fn fn_806c87b0(actor: usize) {
     if platform::read_u8(actor + 0x47D) == 0 {
-        platform::write_u32(actor + 0x564, platform::read_u32(actor + 0xAC));
+        platform::write_u32(actor + 0x564, DBaseActor::at(actor).pos().x().to_bits());
     } else {
-        platform::write_u32(actor + 0x564, platform::read_u32(actor + 0xB0));
+        platform::write_u32(actor + 0x564, DBaseActor::at(actor).pos().y().to_bits());
     }
 }
 
@@ -265,9 +266,9 @@ pub unsafe fn fn_806c87b0(actor: usize) {
 pub unsafe fn fn_806c87e0(actor: usize) {
     let sum = platform::read_f32(actor + 0x564) + platform::read_f32(actor + 0x464);
     if platform::read_u8(actor + 0x47D) == 0 {
-        platform::write_f32(actor + 0xAC, sum);
+        DBaseActor::at(actor).pos().set_x(sum);
     } else {
-        platform::write_f32(actor + 0xB0, sum);
+        DBaseActor::at(actor).pos().set_y(sum);
     }
 }
 
@@ -477,10 +478,10 @@ pub unsafe fn fn_806c8880(this: usize) -> u32 {
         (word >> 8) & 3
     );
     fn_806c87b0(this);
-    platform::write_f32(this + 0x320, 16.0);
-    platform::write_f32(this + 0x324, -312.0 + 8.0 * kind as f32);
-    platform::write_f32(this + 0x318, 48.0);
-    platform::write_f32(this + 0x31C, 624.0 + 16.0 * kind as f32);
+    DActor::at(this).visible_offset().set_x(16.0);
+    DActor::at(this).visible_offset().set_y(-312.0 + 8.0 * kind as f32);
+    DActor::at(this).visible_size().set_x(48.0);
+    DActor::at(this).visible_size().set_y(624.0 + 16.0 * kind as f32);
     crate::platform::in_frame(crate::platform::rel(0x806C_85D0u32), || fn_806c85d0(this));
     call_f32x4_u32x8(
         0x8007_FA40,

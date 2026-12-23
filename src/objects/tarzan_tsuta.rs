@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DActor};
 
 
 // ---------------------------------------------------------------------------
@@ -491,7 +492,7 @@ pub unsafe fn fn_8073f9e0(board: usize, lanes: usize) {
     let mut node = platform::read_u32(board + 0x40C) as usize;
     while node != 0 {
         let actor = platform::read_u32(node + 4) as usize;
-        if actor != 0 && platform::read_u8(actor + 0x38C) == 1 {
+        if actor != 0 && DActor::at(actor).kind() == 1 {
             // observed: the export drops the receiver; r3 still holds the actor.
             let function = ptr_at(ptr_at(actor + 0x60) + 0x6C);
             let descriptor = abi_call1!(function, actor) as usize;

@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DBaseActor};
 
 
 /// Advances the three quantised pose angles and refreshes three sine outputs.
@@ -49,10 +50,7 @@ pub unsafe fn fn_80691860(this: usize) {
             0x8023_7BD0,
             phase as f32 * platform::read_f32(crate::platform::rel(0x807C_9D9C)),
         );
-        platform::write_u16(
-            this + 0x100,
-            (sine * platform::read_f32(crate::platform::rel(0x807C_9D88))) as i32 as u16,
-        );
+        DBaseActor::at(this).angle().set_x(((sine * platform::read_f32(crate::platform::rel(0x807C_9D88))) as i32 as u16) as i16);
     }
 
     let phase = platform::read_u16(this + 0x532).wrapping_add(0x400);
@@ -61,10 +59,7 @@ pub unsafe fn fn_80691860(this: usize) {
         0x8023_7BD0,
         phase as f32 * platform::read_f32(crate::platform::rel(0x807C_9D9C)),
     );
-    platform::write_u16(
-        this + 0x102,
-        (sine * platform::read_f32(crate::platform::rel(0x807C_9D8C))) as i32 as u16,
-    );
+    DBaseActor::at(this).angle().set_y(((sine * platform::read_f32(crate::platform::rel(0x807C_9D8C))) as i32 as u16) as i16);
 
     if enabled {
         let phase = platform::read_u16(this + 0x534).wrapping_add(0x200);
@@ -73,9 +68,6 @@ pub unsafe fn fn_80691860(this: usize) {
             0x8023_7BD0,
             phase as f32 * platform::read_f32(crate::platform::rel(0x807C_9D9C)),
         );
-        platform::write_u16(
-            this + 0x104,
-            (sine * platform::read_f32(crate::platform::rel(0x807C_9D90))) as i32 as u16,
-        );
+        DBaseActor::at(this).angle().set_z(((sine * platform::read_f32(crate::platform::rel(0x807C_9D90))) as i32 as u16) as i16);
     }
 }

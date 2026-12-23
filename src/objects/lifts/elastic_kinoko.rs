@@ -6,6 +6,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DActor};
+use crate::game::layouts::{DBaseActor};
 
 
 /// Steps the left-hand pane towards its target while the actor is low enough.
@@ -37,8 +39,8 @@ use crate::game::bases::*;
 pub unsafe fn fn_80678a10(actor: usize) {
     // observed: Ghidra drops the `this` argument of 0x8006CD40.
     abi_call1!(0x8006_CD40, actor);
-    if platform::read_f32(actor + 0xB0) < platform::read_f32(actor + 0x4B4) {
-        let mut current = platform::read_f32(actor + 0xDC);
+    if DBaseActor::at(actor).pos().y() < platform::read_f32(actor + 0x4B4) {
+        let mut current = DBaseActor::at(actor).scale().x();
         let limit = platform::read_f32(actor + 0x4AC);
         let step = platform::read_f32(actor + 0x4BC);
         if current <= limit {
@@ -54,7 +56,7 @@ pub unsafe fn fn_80678a10(actor: usize) {
                 current = limit;
             }
         }
-        platform::write_f32(actor + 0xDC, current);
+        DBaseActor::at(actor).scale().set_x(current);
     } else {
         set_actor_state(actor, crate::platform::rel(0x8082_A018));
     }
@@ -88,9 +90,9 @@ pub unsafe fn fn_80678a10(actor: usize) {
 /// the `(0, -1, 0)` reading of `+0xE8..+0xF0` is `// inferred:`.
 pub unsafe fn fn_80678b20(actor: usize) {
     // observed: DAT_807C93CC decodes to 0.0 and DAT_807C93A0 to 1.0.
-    platform::write_f32(actor + 0xE8, 0.0);
-    platform::write_f32(actor + 0xEC, -1.0);
-    platform::write_f32(actor + 0xF0, 0.0);
+    DBaseActor::at(actor).speed().set_x(0.0);
+    DBaseActor::at(actor).speed().set_y(-1.0);
+    DBaseActor::at(actor).speed().set_z(0.0);
 
     let frames = platform::read_f32(actor + 0x4C0) as i32;
     let span = (platform::read_f32(actor + 0x4AC) - platform::read_f32(actor + 0x4B0)).abs();
@@ -124,8 +126,8 @@ pub unsafe fn fn_80678b20(actor: usize) {
 pub unsafe fn fn_80678bb0(actor: usize) {
     // observed: Ghidra drops the `this` argument of 0x8006CD40.
     abi_call1!(0x8006_CD40, actor);
-    if platform::read_f32(actor + 0x4B8) < platform::read_f32(actor + 0xB0) {
-        let mut current = platform::read_f32(actor + 0xDC);
+    if platform::read_f32(actor + 0x4B8) < DBaseActor::at(actor).pos().y() {
+        let mut current = DBaseActor::at(actor).scale().x();
         let limit = platform::read_f32(actor + 0x4B0);
         let step = platform::read_f32(actor + 0x4BC);
         if current <= limit {
@@ -141,7 +143,7 @@ pub unsafe fn fn_80678bb0(actor: usize) {
                 current = limit;
             }
         }
-        platform::write_f32(actor + 0xDC, current);
+        DBaseActor::at(actor).scale().set_x(current);
     } else {
         set_actor_state(actor, crate::platform::rel(0x8082_A098));
     }
@@ -239,12 +241,12 @@ pub unsafe fn fn_80678e10(actor: usize) {
     if partner == 0 {
         platform::write_u8(actor + 0x52D, 1);
     } else {
-        platform::write_f32(actor + 0xDC, platform::read_f32(actor + 0x4AC));
+        platform::write_f32(actor + DBaseActor::OFFSET_SCALE, platform::read_f32(actor + 0x4AC));
         let mut y = platform::read_f32(actor + 0x4C4);
         if platform::read_u8(actor + 0x52E) == 0 {
             y += platform::read_f32(partner + 0x3D0);
         }
-        platform::write_f32(actor + 0xB0, y);
+        DBaseActor::at(actor).pos().set_y(y);
     }
 }
 
@@ -370,12 +372,12 @@ pub unsafe fn fn_80679050(actor: usize) {
     if partner == 0 {
         platform::write_u8(actor + 0x52D, 1);
     } else {
-        platform::write_f32(actor + 0xDC, platform::read_f32(actor + 0x4B0));
+        platform::write_f32(actor + DBaseActor::OFFSET_SCALE, platform::read_f32(actor + 0x4B0));
         let mut y = platform::read_f32(actor + 0x4C4);
         if platform::read_u8(actor + 0x52E) != 0 {
             y -= platform::read_f32(partner + 0x3D0);
         }
-        platform::write_f32(actor + 0xB0, y);
+        DBaseActor::at(actor).pos().set_y(y);
     }
 }
 
@@ -901,8 +903,8 @@ pub unsafe fn fn_806780c0(actor: usize, partner: usize) {
         }
     }
 
-    platform::write_f32(actor + 0xB0, y);
-    platform::write_f32(actor + 0xDC, current);
+    DBaseActor::at(actor).pos().set_y(y);
+    DBaseActor::at(actor).scale().set_x(current);
 }
 
 /// Mirror of [`fn_806780c0`]: approaches the right-hand side of the partner.
@@ -954,8 +956,8 @@ pub unsafe fn fn_806781a0(actor: usize, partner: usize) {
         }
     }
 
-    platform::write_f32(actor + 0xB0, y);
-    platform::write_f32(actor + 0xDC, current);
+    DBaseActor::at(actor).pos().set_y(y);
+    DBaseActor::at(actor).scale().set_x(current);
 }
 
 /// Tests whether the owner is a grounded player in the `0x80353A64` state.
@@ -983,7 +985,7 @@ pub unsafe fn fn_806781a0(actor: usize, partner: usize) {
 /// is `// inferred:` to be the grounded player state.
 pub unsafe fn fn_80678280(actor: usize) -> u32 {
     let other = platform::read_u32(actor + 4) as usize;
-    if platform::read_u8(other + 0x38C) == 3
+    if DActor::at(other).kind() == 3
         && platform::read_u32(other + 0x4FC) & 1 != 0
         && actor_state_is(other, 0x8035_3A64)
     {
@@ -1039,7 +1041,7 @@ pub unsafe fn fn_806787c0(this: usize) -> u32 {
     };
     // observed: 0x807C93E0 is 0.25 and 0x807C93CC is 0.0.
     let span = limit - offset;
-    let travel = platform::read_f32(this + 0xDC) - offset;
+    let travel = DBaseActor::at(this).scale().x() - offset;
     let unit = platform::read_f32(crate::platform::rel(0x807C_93C0)); // 16.0
     let mut step = platform::read_f32(crate::platform::rel(0x807C_93CC));
     if span >= platform::read_f32(crate::platform::rel(0x807C_93E0)) {
@@ -1049,7 +1051,7 @@ pub unsafe fn fn_806787c0(this: usize) -> u32 {
 
     let count = platform::read_u8(this + 0x530) as u32;
     let mut pane = this + 0x3F0;
-    let mut z = platform::read_f32(this + 0xB4);
+    let mut z = DBaseActor::at(this).pos().z();
     let mut index = 0u32;
 
     // observed: body-first do/while; the bottom `cmpl`/`bc` tests `index < count`.
@@ -1057,20 +1059,20 @@ pub unsafe fn fn_806787c0(this: usize) -> u32 {
         // observed: stw/lfd/fsubs of the `2^52` magic = `index >> 1` as f32.
         let slide = (index >> 1) as f32 * step;
         let x = if index & 1 == 0 {
-            (platform::read_f32(this + 0xAC) + wide) - slide
+            (DBaseActor::at(this).pos().x() + wide) - slide
         } else {
-            (platform::read_f32(this + 0xAC) - wide) + slide
+            (DBaseActor::at(this).pos().x() - wide) + slide
         };
 
         call_f32x3_u32(
             0x801C_0BD0,
             x,
-            platform::read_f32(this + 0xB0),
+            DBaseActor::at(this).pos().y(),
             z,
-            (this + 0x7C) as u32,
+            (this + DBaseActor::OFFSET_MATRIX) as u32,
         );
         // observed: 0x8016A170 copies the transform into the pane adapter.
-        abi_call2!(0x8016_A170, pane, this + 0x7C);
+        abi_call2!(0x8016_A170, pane, this + DBaseActor::OFFSET_MATRIX);
         let scale = platform::read_f32(crate::platform::rel(0x807C_93DC)); // 1.0
         call_f32x3_u32(0x8016_A130, scale, scale, scale, pane as u32);
         vmethod0(pane, 0x14);
@@ -1116,7 +1118,7 @@ pub unsafe fn fn_80678400(this: usize) {
     // observed: the callee is not translated in this module; call by address.
     abi_call1!(crate::platform::rel(0x8067_8300), this);
 
-    let scale = platform::read_f32(this + 0xDC);
+    let scale = DBaseActor::at(this).scale().x();
     let low = platform::read_f32(crate::platform::rel(0x807C_93B8)) * scale - platform::read_f32(crate::platform::rel(0x807C_93BC));
     let high = platform::read_f32(crate::platform::rel(0x807C_93BC)) + platform::read_f32(crate::platform::rel(0x807C_93C0)) * scale;
     call_f32x2_u32(0x800D_B2B0, low, high, (this + 0x4CC) as u32);
@@ -1152,7 +1154,7 @@ pub unsafe fn fn_80678400(this: usize) {
 /// high - the `32.0`/`8.0` constants, the `0x3F`/`0xF7` masks, the branch order
 /// and the ratio arithmetic are all read from the raw words.
 pub unsafe fn fn_80678300(this: usize) {
-    let scaled = platform::read_f32(crate::platform::rel(0x807C_93B0)) * platform::read_f32(this + 0xDC)
+    let scaled = platform::read_f32(crate::platform::rel(0x807C_93B0)) * DBaseActor::at(this).scale().x()
         + platform::read_f32(crate::platform::rel(0x807C_93B4));
 
     let mut node = platform::read_u32(this + 0x4DC) as usize;
@@ -1163,7 +1165,7 @@ pub unsafe fn fn_80678300(this: usize) {
         } else {
             let actor = platform::read_u32(node + 4) as usize;
             let mut apply = true;
-            let state = platform::read_u8(actor + 0x38C);
+            let state = DActor::at(actor).kind();
             if state == 3 || state == 0 {
                 if platform::read_u32(actor + 0x274) & 0x3F != 0 {
                     apply = false;

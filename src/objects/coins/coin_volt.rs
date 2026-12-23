@@ -7,6 +7,7 @@
 
 use crate::game::enemies::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DActor, DBaseActor};
 
 
 /// Re-scans for a class-`0x23C` match and, if one exists, re-applies its
@@ -159,15 +160,15 @@ pub unsafe fn fn_80a45100() -> usize {
 /// spawn-word fields and the two state descriptors are named from their use,
 /// not from symbols.
 pub unsafe fn fn_80a45280(this: usize) -> u32 {
-    write_f32(this + 0x6E8, read_f32(this + 0xAC));
-    write_f32(this + 0x6EC, read_f32(this + 0xB0));
-    platform::write_u32(this + 0x6F0, platform::read_u32(this + 0xB4));
+    write_f32(this + 0x6E8, DBaseActor::at(this).pos().x());
+    write_f32(this + 0x6EC, DBaseActor::at(this).pos().y());
+    platform::write_u32(this + 0x6F0, DBaseActor::at(this).pos().z().to_bits());
 
     let grid = call4(
         EN59_FN_80077810,
         platform::read_u32(EN59_DAT_80429DD0),
-        (read_f32(this + 0xAC) as i32 as u32) & 0xFFFF,
-        ((-read_f32(this + 0xB0)) as i32 as u32) & 0xFFFF,
+        (DBaseActor::at(this).pos().x() as i32 as u32) & 0xFFFF,
+        ((-DBaseActor::at(this).pos().y()) as i32 as u32) & 0xFFFF,
         platform::read_u8(EN59_DAT_80429D28) as u32,
     );
     if grid != 0 {
@@ -182,34 +183,34 @@ pub unsafe fn fn_80a45280(this: usize) -> u32 {
     let lane = word & 0xF;
     let above = (word >> 8) & 1;
     let lift = (word >> 4) & 7;
-    let y = read_f32(this + 0xB0) - read_f32(crate::platform::rel(EN59_DAT_80B2C780));
-    write_f32(this + 0xAC, read_f32(this + 0xAC) + read_f32(crate::platform::rel(EN59_DAT_80B2C780)));
-    write_f32(this + 0xB0, y);
+    let y = DBaseActor::at(this).pos().y() - read_f32(crate::platform::rel(EN59_DAT_80B2C780));
+    write_f32(this + DBaseActor::OFFSET_POS, DBaseActor::at(this).pos().x() + read_f32(crate::platform::rel(EN59_DAT_80B2C780)));
+    DBaseActor::at(this).pos().set_y(y);
     platform::write_u32(this + 0x710, 0);
     platform::write_u32(this + 0xAD0, lane);
     write_f32(this + 0xAD8, lift as f32);
     platform::write_u8(this + 0xADC, (word >> 0x1C) as u8);
     platform::write_u32(this + 0xACC, 0);
     if platform::read_u8(EN59_DAT_80429D28) == 0 {
-        write_f32(this + 0xB4, read_f32(crate::platform::rel(EN59_DAT_80B2C788)));
+        DBaseActor::at(this).pos().set_z(read_f32(crate::platform::rel(EN59_DAT_80B2C788)));
     } else {
-        write_f32(this + 0xB4, read_f32(crate::platform::rel(EN59_DAT_80B2C784)));
+        DBaseActor::at(this).pos().set_z(read_f32(crate::platform::rel(EN59_DAT_80B2C784)));
     }
     if above != 0 {
-        write_f32(this + 0xB4, read_f32(crate::platform::rel(EN59_DAT_80B2C784)));
+        DBaseActor::at(this).pos().set_z(read_f32(crate::platform::rel(EN59_DAT_80B2C784)));
         write_f32(this + 0x6F0, read_f32(crate::platform::rel(EN59_DAT_80B2C784)));
     }
     if lane < 2 {
-        platform::write_u32(this + 0xAD4, platform::read_u32(this + 0xAC));
+        platform::write_u32(this + 0xAD4, DBaseActor::at(this).pos().x().to_bits());
     } else {
-        platform::write_u32(this + 0xAD4, platform::read_u32(this + 0xB0));
+        platform::write_u32(this + 0xAD4, DBaseActor::at(this).pos().y().to_bits());
     }
 
-    platform::write_u8(this + 0x36D, 0);
+    DActor::at(this).set_unk_36d(0);
     let previous = platform::read_u32(this + 0xAC4) as usize;
-    write_f32(this + 0xDC, read_f32(crate::platform::rel(EN59_DAT_80B2C78C)));
-    write_f32(this + 0xE0, read_f32(crate::platform::rel(EN59_DAT_80B2C78C)));
-    write_f32(this + 0xE4, read_f32(crate::platform::rel(EN59_DAT_80B2C78C)));
+    DBaseActor::at(this).scale().set_x(read_f32(crate::platform::rel(EN59_DAT_80B2C78C)));
+    DBaseActor::at(this).scale().set_y(read_f32(crate::platform::rel(EN59_DAT_80B2C78C)));
+    DBaseActor::at(this).scale().set_z(read_f32(crate::platform::rel(EN59_DAT_80B2C78C)));
     let current = platform::read_u32(EN59_DAT_80429DD0) as usize;
     if current != previous {
         if previous != 0 {
@@ -243,7 +244,7 @@ pub unsafe fn fn_80a45280(this: usize) -> u32 {
         EN59_FN_800146B0,
         read_f32(this + 0x6E8) as f64,
         -(read_f32(this + 0x6EC) as f64),
-        read_f32(this + 0xB4) as f64,
+        DBaseActor::at(this).pos().z() as f64,
         (this + 0x698) as u32,
     );
     let mode = if above == 0 {
@@ -260,9 +261,9 @@ pub unsafe fn fn_80a45280(this: usize) -> u32 {
     platform::write_u32(this + 0x578, crate::platform::rel(EN59_FN_80A3F360) as u32);
     platform::write_u32(this + 0x57C, 0);
     platform::write_u32(this + 800, platform::read_u32(crate::platform::rel(EN59_DAT_80B2C790)));
-    write_f32(this + 0x324, read_f32(crate::platform::rel(EN59_DAT_80B2C780)));
-    platform::write_u32(this + 0x318, platform::read_u32(crate::platform::rel(EN59_DAT_80B2C794)));
-    platform::write_u32(this + 0x31C, platform::read_u32(crate::platform::rel(EN59_DAT_80B2C794)));
+    DActor::at(this).visible_offset().set_y(read_f32(crate::platform::rel(EN59_DAT_80B2C780)));
+    DActor::at(this).visible_size().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(EN59_DAT_80B2C794))));
+    DActor::at(this).visible_size().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(EN59_DAT_80B2C794))));
 
     let found = crate::platform::in_frame(crate::platform::rel(0x80A4_5650u32), || fn_80a45650(this));
     let set_state =
@@ -366,10 +367,10 @@ pub unsafe fn fn_80a456c0(this: usize) {
         let lane = platform::read_i32(this + 0xAD0);
         let delta = read_f32(target + 0x434) * read_f32(this + 0xAD8);
         match lane {
-            0 => write_f32(this + 0xAC, read_f32(this + 0xAD4) + delta),
-            1 => write_f32(this + 0xAC, read_f32(this + 0xAD4) - delta),
-            2 => write_f32(this + 0xB0, read_f32(this + 0xAD4) + delta),
-            _ => write_f32(this + 0xB0, read_f32(this + 0xAD4) - delta),
+            0 => write_f32(this + DBaseActor::OFFSET_POS, read_f32(this + 0xAD4) + delta),
+            1 => write_f32(this + DBaseActor::OFFSET_POS, read_f32(this + 0xAD4) - delta),
+            2 => write_f32(this + DBaseActor::OFFSET_POS + 4, read_f32(this + 0xAD4) + delta),
+            _ => write_f32(this + DBaseActor::OFFSET_POS + 4, read_f32(this + 0xAD4) - delta),
         }
     }
 }

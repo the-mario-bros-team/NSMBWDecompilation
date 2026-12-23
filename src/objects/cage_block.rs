@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DActor, DBaseActor};
 
 
 /// Loads the `lift_zen_kaiten` BRRES and binds the pane named by the caller.
@@ -94,17 +95,17 @@ pub unsafe fn fn_80668670(actor: usize, pane: u32) {
 pub unsafe fn fn_80668720(actor: usize) -> u32 {
     call_f32x3_u32(
         0x801C_0BD0,
-        platform::read_f32(actor + 0xAC),
-        platform::read_f32(actor + 0xB0),
-        platform::read_f32(actor + 0xB4),
-        (actor + 0x7C) as u32,
+        DBaseActor::at(actor).pos().x(),
+        DBaseActor::at(actor).pos().y(),
+        DBaseActor::at(actor).pos().z(),
+        (actor + DBaseActor::OFFSET_MATRIX) as u32,
     );
 
-    let mut angle_z = crate::platform::GuestLocal::new( [platform::read_u16(actor + 0x104)]);
-    abi_call2!(0x8016_EEF0, actor + 0x7C, angle_z.as_mut_ptr() as u32);
+    let mut angle_z = crate::platform::GuestLocal::new( [DBaseActor::at(actor).angle().z() as u16]);
+    abi_call2!(0x8016_EEF0, actor + DBaseActor::OFFSET_MATRIX, angle_z.as_mut_ptr() as u32);
 
-    abi_call2!(0x8016_A170, actor + 0x40C, actor + 0x7C);
-    abi_call2!(0x8016_A150, actor + 0x40C, actor + 0xDC);
+    abi_call2!(0x8016_A170, actor + 0x40C, actor + DBaseActor::OFFSET_MATRIX);
+    abi_call2!(0x8016_A150, actor + 0x40C, actor + DBaseActor::OFFSET_SCALE);
     vmethod0(actor + 0x40C, 0x14);
     1
 }
@@ -139,11 +140,11 @@ pub unsafe fn fn_806687a0(actor: usize) -> u32 {
     let shared_b = platform::read_u32(crate::platform::rel(0x807C_8D80));
     let shared_a = platform::read_u32(crate::platform::rel(0x807C_8D7C));
 
-    platform::write_u32(actor + 0x320, shared_a);
+    DActor::at(actor).visible_offset().set_x(f32::from_bits(shared_a));
     let mut variant = (platform::read_u32(actor + 4) >> 8) & 7;
-    platform::write_u32(actor + 0x324, shared_a);
-    platform::write_u32(actor + 0x318, shared_b);
-    platform::write_u32(actor + 0x31C, shared_b);
+    DActor::at(actor).visible_offset().set_y(f32::from_bits(shared_a));
+    DActor::at(actor).visible_size().set_x(f32::from_bits(shared_b));
+    DActor::at(actor).visible_size().set_y(f32::from_bits(shared_b));
     if variant > 4 {
         variant = 0;
     }

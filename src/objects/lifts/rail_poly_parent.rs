@@ -7,6 +7,7 @@
 
 use crate::game::enemies::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DActorMultiState, DBaseActor};
 
 
 // --- 123a. `docs/SPEC_WAVE140_ENEMIES.md` ready ranks 2-12 -------------------
@@ -114,7 +115,7 @@ pub unsafe fn fn_80aedd40(this: usize) {
     let speed_target = read_f32(rec + 4);
     let speed_deadband = read_f32(rec + 8);
     let _ = w141_step_f32(
-        (this + 0xE8) as u32,
+        (this + DBaseActor::OFFSET_SPEED) as u32,
         speed_target,
         1.0,
         speed_deadband,
@@ -147,7 +148,7 @@ pub unsafe fn fn_80aedd40(this: usize) {
             let word = read_i16(rec + 0xC);
             platform::write_u16(this + 0x3D8, word as u16);
             if word != 0 {
-                w141_vcall((this + 0x394) as u32, 0x18, crate::platform::rel(W141_MSG_80B77650));
+                w141_vcall((this + DActorMultiState::OFFSET_STATE_MGR) as u32, 0x18, crate::platform::rel(W141_MSG_80B77650));
             }
         }
         platform::write_u32(this + 0x3E0, 1);
@@ -157,9 +158,9 @@ pub unsafe fn fn_80aedd40(this: usize) {
         if (platform::read_u16(obj + 4) as i32) <= next as i32 {
             // observed: `rlwinm r0,0x04,16,30,31` keeps `(flags >> 16) & 3`.
             match (flags >> 16) & 3 {
-                0 => w141_vcall((this + 0x394) as u32, 0x18, crate::platform::rel(W141_MSG_80B776D0)),
+                0 => w141_vcall((this + DActorMultiState::OFFSET_STATE_MGR) as u32, 0x18, crate::platform::rel(W141_MSG_80B776D0)),
                 1 => next = (flags >> 8) & 0xF,
-                2 => w141_vcall((this + 0x394) as u32, 0x18, crate::platform::rel(W141_MSG_80B77710)),
+                2 => w141_vcall((this + DActorMultiState::OFFSET_STATE_MGR) as u32, 0x18, crate::platform::rel(W141_MSG_80B77710)),
                 _ => {}
             }
         }
@@ -226,7 +227,7 @@ pub unsafe fn fn_80aee6d0(this: usize, free_count: i32) -> usize {
 /// literal, but slot `+0x10`'s argument list is not established: the port
 /// passes only the receiver and cannot model the original's live `r4..r10`.
 pub unsafe fn fn_80aedc90(this: usize) -> u32 {
-    let sub = this + 0x394;
+    let sub = this + DActorMultiState::OFFSET_STATE_MGR;
     // observed: `lwzu r12,0x394(r3)` loads the pointer and leaves r3 = this+0x394.
     let object = platform::read_u32(sub) as usize;
     let slot = platform::read_u32(object + 0x10) as usize;

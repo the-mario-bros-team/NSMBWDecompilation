@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DActor, DBaseActor};
 
 
 /// Snaps the second model back and enters the reset state when the frame
@@ -149,7 +150,7 @@ pub unsafe fn fn_806dfdb0(actor: usize) {
             if variant == 0 {
                 // observed: this branch fills the 16-byte slot at r1+0x10.
                 let mut sample = crate::platform::GuestLocal::new( [0u32; 4]);
-                abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, actor + 0xAC);
+                abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
                 abi_call5!(
                     0x8019_9390,
                     sound,
@@ -161,7 +162,7 @@ pub unsafe fn fn_806dfdb0(actor: usize) {
             } else {
                 // observed: this branch fills the 8-byte slot at r1+0x8.
                 let mut sample = crate::platform::GuestLocal::new( [0u32; 2]);
-                abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, actor + 0xAC);
+                abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
                 abi_call5!(
                     0x8019_9390,
                     sound,
@@ -283,7 +284,7 @@ pub unsafe fn fn_806e0110(this: usize) {
         if crate::game::layouts::DaLiftSpinRotation::at(this as usize).unk_6a9() == 0 {
             if crate::game::layouts::DaLiftSpinRotation::at(this as usize).unk_654() == 0 {
                 let mut position = crate::platform::GuestLocal::new( [0u8; 12]);
-                abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, this + 0xAC);
+                abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, this + DBaseActor::OFFSET_POS);
                 abi_call5!(
                     0x8019_9390,
                     platform::read_u32(0x8042_9D60),
@@ -368,14 +369,14 @@ pub unsafe fn fn_806dec80() -> usize {
 /// high - the position sums, the angle slots and the seven calls are literal.
 pub unsafe fn fn_806df1c0(actor: usize) {
     let mut position = crate::platform::GuestLocal::new( [
-        platform::read_f32(actor + 0xAC) + platform::read_f32(actor + 0x6EC),
-        platform::read_f32(actor + 0xB0) + platform::read_f32(actor + 0x6F0),
-        platform::read_f32(actor + 0xB4) + platform::read_f32(actor + 0x6F4),
+        DBaseActor::at(actor).pos().x() + platform::read_f32(actor + 0x6EC),
+        DBaseActor::at(actor).pos().y() + platform::read_f32(actor + 0x6F0),
+        DBaseActor::at(actor).pos().z() + platform::read_f32(actor + 0x6F4),
     ]);
     let mut angles = crate::platform::GuestLocal::new( [
-        platform::read_u16(actor + 0x100),
-        platform::read_u16(actor + 0x102),
-        platform::read_u16(actor + 0x104),
+        DBaseActor::at(actor).angle().x() as u16,
+        DBaseActor::at(actor).angle().y() as u16,
+        DBaseActor::at(actor).angle().z() as u16,
     ]);
     abi_call3!(
         0x8006_4AF0,
@@ -388,19 +389,19 @@ pub unsafe fn fn_806df1c0(actor: usize) {
         position[0],
         position[1],
         position[2],
-        (actor + 0x7C) as u32,
+        (actor + DBaseActor::OFFSET_MATRIX) as u32,
     );
 
     // observed: the C applies the 0x102 component first, then 0x100, then 0x104.
     let mut angle_102 = crate::platform::GuestLocal::new( [angles[1]]);
-    abi_call2!(0x8016_EDD0, actor + 0x7C, angle_102.as_mut_ptr() as u32);
+    abi_call2!(0x8016_EDD0, actor + DBaseActor::OFFSET_MATRIX, angle_102.as_mut_ptr() as u32);
     let mut angle_100 = crate::platform::GuestLocal::new( [angles[0]]);
-    abi_call2!(0x8016_ECB0, actor + 0x7C, angle_100.as_mut_ptr() as u32);
+    abi_call2!(0x8016_ECB0, actor + DBaseActor::OFFSET_MATRIX, angle_100.as_mut_ptr() as u32);
     let mut angle_104 = crate::platform::GuestLocal::new( [angles[2]]);
-    abi_call2!(0x8016_EEF0, actor + 0x7C, angle_104.as_mut_ptr() as u32);
+    abi_call2!(0x8016_EEF0, actor + DBaseActor::OFFSET_MATRIX, angle_104.as_mut_ptr() as u32);
 
-    abi_call2!(0x8016_A170, actor + 0x6AC, actor + 0x7C);
-    abi_call2!(0x8016_A150, actor + 0x6AC, actor + 0xDC);
+    abi_call2!(0x8016_A170, actor + 0x6AC, actor + DBaseActor::OFFSET_MATRIX);
+    abi_call2!(0x8016_A150, actor + 0x6AC, actor + DBaseActor::OFFSET_SCALE);
     abi_call2!(0x8016_A1A0, actor + 0x6AC, 0);
 }
 
@@ -431,8 +432,8 @@ pub unsafe fn fn_806df1c0(actor: usize) {
 pub unsafe fn fn_806df2c0(actor: usize) {
     let mut position = crate::platform::GuestLocal::new( [
         platform::read_f32(actor + 0x608),
-        platform::read_f32(actor + 0xB0) - platform::read_f32(crate::platform::rel(0x807C_BA40)),
-        platform::read_f32(actor + 0xB4),
+        DBaseActor::at(actor).pos().y() - platform::read_f32(crate::platform::rel(0x807C_BA40)),
+        DBaseActor::at(actor).pos().z(),
     ]);
     let mut angles = crate::platform::GuestLocal::new( [platform::read_u16(actor + 0x5F6), 0u16, 0u16]);
     abi_call3!(
@@ -446,17 +447,17 @@ pub unsafe fn fn_806df2c0(actor: usize) {
         position[0],
         position[1],
         position[2],
-        (actor + 0x7C) as u32,
+        (actor + DBaseActor::OFFSET_MATRIX) as u32,
     );
 
     let mut angle_102 = crate::platform::GuestLocal::new( [angles[1]]);
-    abi_call2!(0x8016_EDD0, actor + 0x7C, angle_102.as_mut_ptr() as u32);
+    abi_call2!(0x8016_EDD0, actor + DBaseActor::OFFSET_MATRIX, angle_102.as_mut_ptr() as u32);
     let mut angle_100 = crate::platform::GuestLocal::new( [angles[0]]);
-    abi_call2!(0x8016_ECB0, actor + 0x7C, angle_100.as_mut_ptr() as u32);
+    abi_call2!(0x8016_ECB0, actor + DBaseActor::OFFSET_MATRIX, angle_100.as_mut_ptr() as u32);
     let mut angle_104 = crate::platform::GuestLocal::new( [angles[2]]);
-    abi_call2!(0x8016_EEF0, actor + 0x7C, angle_104.as_mut_ptr() as u32);
+    abi_call2!(0x8016_EEF0, actor + DBaseActor::OFFSET_MATRIX, angle_104.as_mut_ptr() as u32);
 
-    abi_call2!(0x8016_A170, actor + 0x3F4, actor + 0x7C);
+    abi_call2!(0x8016_A170, actor + 0x3F4, actor + DBaseActor::OFFSET_MATRIX);
     abi_call2!(0x8016_A150, actor + 0x3F4, actor + 0x614);
     abi_call2!(0x8016_A1A0, actor + 0x3F4, 0);
 }
@@ -488,8 +489,8 @@ pub unsafe fn fn_806df2c0(actor: usize) {
 pub unsafe fn fn_806df3b0(actor: usize) {
     let mut position = crate::platform::GuestLocal::new( [
         platform::read_f32(actor + 0x608),
-        platform::read_f32(actor + 0xB0) - platform::read_f32(crate::platform::rel(0x807C_BA70)),
-        platform::read_f32(actor + 0xB4),
+        DBaseActor::at(actor).pos().y() - platform::read_f32(crate::platform::rel(0x807C_BA70)),
+        DBaseActor::at(actor).pos().z(),
     ]);
     let mut angles = crate::platform::GuestLocal::new( [
         platform::read_u16(actor + 0x638),
@@ -507,17 +508,17 @@ pub unsafe fn fn_806df3b0(actor: usize) {
         position[0],
         position[1],
         position[2],
-        (actor + 0x7C) as u32,
+        (actor + DBaseActor::OFFSET_MATRIX) as u32,
     );
 
     let mut angle_102 = crate::platform::GuestLocal::new( [angles[1]]);
-    abi_call2!(0x8016_EDD0, actor + 0x7C, angle_102.as_mut_ptr() as u32);
+    abi_call2!(0x8016_EDD0, actor + DBaseActor::OFFSET_MATRIX, angle_102.as_mut_ptr() as u32);
     let mut angle_100 = crate::platform::GuestLocal::new( [angles[0]]);
-    abi_call2!(0x8016_ECB0, actor + 0x7C, angle_100.as_mut_ptr() as u32);
+    abi_call2!(0x8016_ECB0, actor + DBaseActor::OFFSET_MATRIX, angle_100.as_mut_ptr() as u32);
     let mut angle_104 = crate::platform::GuestLocal::new( [angles[2]]);
-    abi_call2!(0x8016_EEF0, actor + 0x7C, angle_104.as_mut_ptr() as u32);
+    abi_call2!(0x8016_EEF0, actor + DBaseActor::OFFSET_MATRIX, angle_104.as_mut_ptr() as u32);
 
-    abi_call2!(0x8016_A170, actor + 0x434, actor + 0x7C);
+    abi_call2!(0x8016_A170, actor + 0x434, actor + DBaseActor::OFFSET_MATRIX);
     abi_call2!(0x8016_A150, actor + 0x434, actor + 0x614);
     abi_call2!(0x8016_A1A0, actor + 0x434, 0);
 }
@@ -711,15 +712,15 @@ pub unsafe fn fn_806df770(actor: usize) {
 /// high - both branches and all four halfword updates are literal.
 pub unsafe fn fn_806dfc40(actor: usize, delta: i16) {
     if platform::read_u32(actor + 0x654) == 0 {
-        let heading = platform::read_u16(actor + 0x102);
-        if platform::read_u8(actor + 0x348) == 1 {
-            platform::write_u16(actor + 0x102, heading.wrapping_add(delta as u16));
+        let heading = DBaseActor::at(actor).angle().y() as u16;
+        if DActor::at(actor).facing() == 1 {
+            DBaseActor::at(actor).angle().set_y((heading.wrapping_add(delta as u16)) as i16);
         } else {
-            platform::write_u16(actor + 0x102, heading.wrapping_sub(delta as u16));
+            DBaseActor::at(actor).angle().set_y((heading.wrapping_sub(delta as u16)) as i16);
         }
     }
     let tilt = platform::read_u16(actor + 0x63A);
-    if platform::read_u8(actor + 0x348) == 1 {
+    if DActor::at(actor).facing() == 1 {
         platform::write_u16(actor + 0x63A, tilt.wrapping_add(delta as u16));
     } else {
         platform::write_u16(actor + 0x63A, tilt.wrapping_sub(delta as u16));
@@ -1152,7 +1153,7 @@ pub unsafe fn fn_806dfa60(this: usize) {
         let mut node = platform::read_u32(this + slot * 0x60 + 0x484) as usize;
         while node != 0 {
             let actor = platform::read_u32(node + 4) as usize;
-            let kind = platform::read_u8(actor + 0x38C);
+            let kind = DActor::at(actor).kind();
             if kind == 1 || kind == 2 {
                 let index = platform::read_u8(actor_method0(actor, 0x6C) as usize) as i8;
                 if index != -1 {
@@ -1166,7 +1167,7 @@ pub unsafe fn fn_806dfa60(this: usize) {
     let mut node = crate::game::layouts::DaLiftSpinRotation::at(this as usize).unk_4e4() as usize;
     while node != 0 {
         let actor = platform::read_u32(node + 4) as usize;
-        let kind = platform::read_u8(actor + 0x38C);
+        let kind = DActor::at(actor).kind();
         if kind == 1 || kind == 2 {
             let index = platform::read_u8(actor_method0(actor, 0x6C) as usize) as i8;
             if index != -1 {

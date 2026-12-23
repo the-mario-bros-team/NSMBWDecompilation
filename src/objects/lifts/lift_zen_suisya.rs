@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DActor, DBaseActor};
 
 
 /// Constructs a `daLiftZenShiroYogan_c` lift actor (`0x890` bytes).
@@ -153,11 +154,11 @@ pub unsafe fn fn_806e7a30(this: usize) -> u32 {
     let b = platform::read_f32(crate::platform::rel(0x807C_BD90));
     let c = platform::read_f32(crate::platform::rel(0x807C_BD94));
 
-    platform::write_f32(this + 0xB4, a);
-    platform::write_f32(this + 0x320, b);
-    platform::write_f32(this + 0x324, b);
-    platform::write_f32(this + 0x318, c);
-    platform::write_f32(this + 0x31C, c);
+    DBaseActor::at(this).pos().set_z(a);
+    DActor::at(this).visible_offset().set_x(b);
+    DActor::at(this).visible_offset().set_y(b);
+    DActor::at(this).visible_size().set_x(c);
+    DActor::at(this).visible_size().set_y(c);
 
     // unknown: 0x806E7900 resets the sub-object state; r3 still holds `this`.
     abi_call1!(crate::platform::rel(0x806E_7900), this);

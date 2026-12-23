@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DBaseActor};
 
 
 /// Allocates and constructs the `lift_huriko` axle actor (`0x550` bytes).
@@ -648,9 +649,9 @@ pub unsafe fn fn_806cbaf0(actor: usize, free: i32) -> usize {
 pub unsafe fn fn_806cb050(this: usize, other: usize) {
     let height =
         platform::read_f32(crate::platform::rel(0x807C_B258) + platform::read_u8(this + 0x54C) as usize * 4);
-    let dx = platform::read_f32(this + 0xAC) - platform::read_f32(other + 0xAC);
-    let dy = platform::read_f32(this + 0xB0) - platform::read_f32(other + 0xB0);
-    let dz = height - platform::read_f32(this + 0xB4);
+    let dx = DBaseActor::at(this).pos().x() - DBaseActor::at(other).pos().x();
+    let dy = DBaseActor::at(this).pos().y() - DBaseActor::at(other).pos().y();
+    let dz = height - DBaseActor::at(this).pos().z();
 
     platform::write_u32(this + 0x40C, platform::read_u32(other));
     platform::write_f32(this + 0x53C, dx);
@@ -704,8 +705,8 @@ pub unsafe fn fn_806cb050(this: usize, other: usize) {
 /// the sine helper; all four `fmuls`/`fadds`/`fsubs` operand registers were
 /// checked against the raw words.
 pub unsafe fn fn_806cb140(this: usize, other: usize) {
-    let angle = platform::read_u16(other + 0x104).wrapping_add(0x4000);
-    platform::write_u16(this + 0x104, angle);
+    let angle = (DBaseActor::at(other).angle().z() as u16).wrapping_add(0x4000);
+    DBaseActor::at(this).angle().set_z((angle) as i16);
 
     let radians = angle as f32 * platform::read_f32(crate::platform::rel(0x807C_B250)); // 0.00390625
     let cosine = f32_of_f32(0x8023_7C40, radians);
@@ -713,17 +714,11 @@ pub unsafe fn fn_806cb140(this: usize, other: usize) {
 
     let dx = platform::read_f32(this + 0x53C);
     let dy = platform::read_f32(this + 0x540);
-    let origin_x = platform::read_f32(other + 0xAC);
-    let origin_y = platform::read_f32(other + 0xB0);
+    let origin_x = DBaseActor::at(other).pos().x();
+    let origin_y = DBaseActor::at(other).pos().y();
 
-    platform::write_f32(
-        this + 0xAC,
-        origin_x + (dx * cosine - dy * sine),
-    );
-    platform::write_f32(
-        this + 0xB0,
-        origin_y + (dx * sine + dy * cosine),
-    );
+    DBaseActor::at(this).pos().set_x(origin_x + (dx * cosine - dy * sine));
+    DBaseActor::at(this).pos().set_y(origin_y + (dx * sine + dy * cosine));
 }
 
 /// Rotates a position by a 16-bit angle and pushes it through the model nodes.

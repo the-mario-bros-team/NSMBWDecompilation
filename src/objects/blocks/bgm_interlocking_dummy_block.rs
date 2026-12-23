@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DBaseActor};
 
 
 /// Runs the `daBgmInterlockingDummyBlock_c` animation attach / clip poll.
@@ -924,12 +925,12 @@ pub unsafe fn fn_8064e870(actor: usize) {
 /// high - every store and the shared constant are literal.
 pub unsafe fn fn_8064e7d0(this: usize) {
     let colour = platform::read_u32(crate::platform::rel(0x807C_8704));
-    platform::write_u32(this + 0xDC, colour);
-    platform::write_u32(this + 0xE0, colour);
-    platform::write_u32(this + 0xE4, colour);
-    platform::write_u16(this + 0x100, 0);
-    platform::write_u16(this + 0x102, 0);
-    platform::write_u16(this + 0x104, 0);
+    DBaseActor::at(this).scale().set_x(f32::from_bits(colour));
+    DBaseActor::at(this).scale().set_y(f32::from_bits(colour));
+    DBaseActor::at(this).scale().set_z(f32::from_bits(colour));
+    DBaseActor::at(this).angle().set_x((0) as i16);
+    DBaseActor::at(this).angle().set_y((0) as i16);
+    DBaseActor::at(this).angle().set_z((0) as i16);
 }
 
 /// Rebuilds a prop's matrix and model transform from its position and rotation.
@@ -966,14 +967,14 @@ pub unsafe fn fn_8064e7d0(this: usize) {
 /// prints come from the unprototyped callee while the loads are `lfs`.
 pub unsafe fn fn_8064eb50(this: usize) {
     let mut position = crate::platform::GuestLocal::new( [
-        platform::read_f32(this + 0xAC),
-        platform::read_f32(this + 0xB0),
-        platform::read_f32(this + 0xB4),
+        DBaseActor::at(this).pos().x(),
+        DBaseActor::at(this).pos().y(),
+        DBaseActor::at(this).pos().z(),
     ]);
     let mut angles = crate::platform::GuestLocal::new( [
-        platform::read_u16(this + 0x100),
-        platform::read_u16(this + 0x102),
-        platform::read_u16(this + 0x104),
+        DBaseActor::at(this).angle().x() as u16,
+        DBaseActor::at(this).angle().y() as u16,
+        DBaseActor::at(this).angle().z() as u16,
     ]);
 
     abi_call3!(
@@ -987,20 +988,20 @@ pub unsafe fn fn_8064eb50(this: usize) {
         position[0],
         position[1],
         position[2],
-        (this + 0x7C) as u32,
+        (this + DBaseActor::OFFSET_MATRIX) as u32,
     );
 
     // observed: each setter receives a pointer to one halfword copy; the
     // Y setter is `0x8016EDD0`, X is `0x8016ECB0`, Z is `0x8016EEF0`.
     let mut angle_y = crate::platform::GuestLocal::new( [angles[1]]);
-    abi_call2!(0x8016_EDD0, this + 0x7C, angle_y.as_mut_ptr() as u32);
+    abi_call2!(0x8016_EDD0, this + DBaseActor::OFFSET_MATRIX, angle_y.as_mut_ptr() as u32);
     let mut angle_x = crate::platform::GuestLocal::new( [angles[0]]);
-    abi_call2!(0x8016_ECB0, this + 0x7C, angle_x.as_mut_ptr() as u32);
+    abi_call2!(0x8016_ECB0, this + DBaseActor::OFFSET_MATRIX, angle_x.as_mut_ptr() as u32);
     let mut angle_z = crate::platform::GuestLocal::new( [angles[2]]);
-    abi_call2!(0x8016_EEF0, this + 0x7C, angle_z.as_mut_ptr() as u32);
+    abi_call2!(0x8016_EEF0, this + DBaseActor::OFFSET_MATRIX, angle_z.as_mut_ptr() as u32);
 
-    abi_call2!(0x8016_A170, this + 0x544, this + 0x7C);
-    abi_call2!(0x8016_A150, this + 0x544, this + 0xDC);
+    abi_call2!(0x8016_A170, this + 0x544, this + DBaseActor::OFFSET_MATRIX);
+    abi_call2!(0x8016_A150, this + 0x544, this + DBaseActor::OFFSET_SCALE);
     abi_call2!(0x8016_A1A0, this + 0x544, 0);
 }
 

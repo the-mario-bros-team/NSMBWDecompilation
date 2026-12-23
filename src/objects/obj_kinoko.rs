@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DBaseActor};
 
 
 /// Allocates `0x650` bytes and constructs the actor whose vtable is
@@ -267,20 +268,20 @@ pub unsafe fn fn_80712130(owner: usize) -> u32 {
 pub unsafe fn fn_80712610(actor: usize) -> u32 {
     call_f32x3_u32(
         0x801C_0BD0,
-        platform::read_f32(actor + 0xAC),
-        platform::read_f32(actor + 0xB0),
-        platform::read_f32(actor + 0xB4),
-        (actor + 0x7C) as u32,
+        DBaseActor::at(actor).pos().x(),
+        DBaseActor::at(actor).pos().y(),
+        DBaseActor::at(actor).pos().z(),
+        (actor + DBaseActor::OFFSET_MATRIX) as u32,
     );
     let mut angle = crate::platform::GuestLocal::new( [platform::read_u16(actor + 0x626)]);
-    abi_call2!(0x8016_ECB0, actor + 0x7C, angle.as_mut_ptr() as u32);
+    abi_call2!(0x8016_ECB0, actor + DBaseActor::OFFSET_MATRIX, angle.as_mut_ptr() as u32);
     let mut angle = crate::platform::GuestLocal::new( [platform::read_u16(actor + 0x63A)]);
-    abi_call2!(0x8016_EEF0, actor + 0x7C, angle.as_mut_ptr() as u32);
+    abi_call2!(0x8016_EEF0, actor + DBaseActor::OFFSET_MATRIX, angle.as_mut_ptr() as u32);
     call_f32_u32x2(
         0x800B_C6B0,
         platform::read_f32(crate::platform::rel(0x807C_CB64)),
         (actor + 0x3B4) as u32,
-        (actor + 0x7C) as u32,
+        (actor + DBaseActor::OFFSET_MATRIX) as u32,
     );
     1
 }

@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DActor, DBaseActor};
 
 
 /// Resets the lift model and the attached sub-object.
@@ -99,7 +100,7 @@ pub unsafe fn fn_806cc990(actor: usize) {
         let input_a = platform::read_u32(masks + 4);
         let input_b = platform::read_u32(masks);
         if (input_a & platform::read_u32(actor + 0x35C)) == 0
-            && (input_b & platform::read_u32(actor + 0x358)) == 0
+            && (input_b & platform::read_u32(actor + DActor::OFFSET_UNK_358)) == 0
         {
             vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_D310));
             return;
@@ -144,7 +145,7 @@ pub unsafe fn fn_806cc990(actor: usize) {
 pub unsafe fn fn_806cca70(this: usize) {
     if platform::read_u32(this + 0x674) != 0 {
         let masks = platform::read_u32(0x8042_A078) as usize;
-        let hit = (platform::read_u32(masks) & platform::read_u32(this + 0x358)) != 0
+        let hit = (platform::read_u32(masks) & platform::read_u32(this + DActor::OFFSET_UNK_358)) != 0
             || (platform::read_u32(masks + 4) & platform::read_u32(this + 0x35C)) != 0;
         if !hit {
             let vtable = platform::read_u32(this + 0x394) as usize;
@@ -426,7 +427,7 @@ pub unsafe fn fn_806cc480(actor: usize) -> u32 {
 pub unsafe fn fn_806cc620(this: usize, position: *const f32) {
     let fill = platform::read_f32(crate::platform::rel(0x807C_B328));
     let mut record = crate::platform::GuestLocal::new( [fill; 6]); // observed: six identical float stores
-    let key = ((platform::read_u8(this + 0x38F) as u32) << 16) | 4;
+    let key = ((DActor::at(this).layer() as u32) << 16) | 4;
     abi_call5!(
         0x8009_29F0,
         platform::read_u32(0x8042_9EE8),
@@ -439,9 +440,9 @@ pub unsafe fn fn_806cc620(this: usize, position: *const f32) {
     let x = platform::read_f32(position as usize);
     let y = platform::read_f32(position as usize + (1) * 4);
     // observed: both `bne`/`bge` forms also select 0xE when the compare is unordered
-    let id = if !(platform::read_f32(this + 0xBC) <= y) {
+    let id = if !(DBaseActor::at(this).prev_pos().y() <= y) {
         0xEu32
-    } else if !(y < platform::read_f32(this + 0xB0)) {
+    } else if !(y < DBaseActor::at(this).pos().y()) {
         0xEu32
     } else {
         0xFu32
@@ -493,8 +494,8 @@ pub unsafe fn fn_806cc620(this: usize, position: *const f32) {
 /// `x - 56.0 + 112.0`.
 pub unsafe fn fn_806cc6f0(this: usize) {
     let mut point = crate::platform::GuestLocal::new( [
-        platform::read_f32(this + 0xAC),
-        platform::read_f32(this + 0xB0),
+        DBaseActor::at(this).pos().x(),
+        DBaseActor::at(this).pos().y(),
     ]);
     let mut extent = crate::platform::GuestLocal::new( [0f32; 2]);
     let mut height = crate::platform::GuestLocal::<f32>::new( 0f32);
@@ -506,7 +507,7 @@ pub unsafe fn fn_806cc6f0(this: usize) {
         extent.as_mut_ptr(),
         (height.as_mut_ptr() as *mut f32),
         scratch.as_mut_ptr(),
-        platform::read_u8(this + 0x38F)
+        DActor::at(this).layer()
     );
 
     let mut flags = if (probe as i8) == 1 { 1u32 } else { 0u32 };
@@ -524,11 +525,11 @@ pub unsafe fn fn_806cc6f0(this: usize) {
     }
 
     if flags != 0 {
-        let current = platform::read_f32(this + 0xB0);
-        let edge = platform::read_f32(this + 0xBC);
+        let current = DBaseActor::at(this).pos().y();
+        let edge = DBaseActor::at(this).prev_pos().y();
         if (edge <= *height && *height < current) || (current <= *height && *height < edge) {
             let mut panel = crate::platform::GuestLocal::new( [
-                platform::read_f32(this + 0xAC),
+                DBaseActor::at(this).pos().x(),
                 *height,
                 platform::read_f32(crate::platform::rel(0x807C_B32C)),
             ]);
@@ -574,8 +575,8 @@ pub unsafe fn fn_806cc530(this: usize) {
     let index = (((selector >> 16) & 1) * 0x18 + ((selector >> 24) & 0xF) * 4) as usize;
 
     let position = crate::platform::GuestLocal::new( [
-        platform::read_f32(this + 0xAC),
-        platform::read_f32(this + 0xB0),
+        DBaseActor::at(this).pos().x(),
+        DBaseActor::at(this).pos().y(),
     ]);
     call_f32_u32x4(
         0x800C_10F0,

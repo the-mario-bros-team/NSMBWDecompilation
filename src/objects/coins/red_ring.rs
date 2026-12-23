@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::{DActorMultiState, DBaseActor, DEn};
 
 
 /// Copies the red-ring actor's `+0x544` matrix into the effect record at
@@ -330,7 +331,7 @@ pub unsafe fn fn_80af04a0(actor: usize) {
                     actor as u32,
                     crate::platform::rel(0x80B7_77C8),
                 );
-                invoke_slot(actor + 0x394, 0x1C);
+                invoke_slot(actor + DActorMultiState::OFFSET_STATE_MGR, 0x1C);
                 break;
             }
         }
@@ -378,7 +379,7 @@ pub unsafe fn fn_80af0660(actor: usize) {
         crate::game::layouts::DBaseActor::at(actor as usize).scale().set_z(next);
         let step = platform::read_u16(actor + 0x6D4);
         crate::game::layouts::DBaseActor::at(actor as usize).angle().set_y(((crate::game::layouts::DBaseActor::at(actor as usize).angle().y() as u16).wrapping_add(step)) as i16);
-        if platform::read_u16(actor + 0x500) == 0 {
+        if DEn::at(actor).timer_0() == 0 {
             // observed: the signed table byte is scaled by 0x300 and truncated
             // to a 16-bit angle before the 0x8015F340 call.
             let side = crate::game::layouts::DActor::at(actor as usize).facing() ^ 1;
@@ -393,7 +394,7 @@ pub unsafe fn fn_80af0660(actor: usize) {
             actor as u32,
             crate::platform::rel(0x80B7_7890),
         );
-        invoke_slot(actor + 0x394, 0x1C);
+        invoke_slot(actor + DActorMultiState::OFFSET_STATE_MGR, 0x1C);
     }
 }
 
@@ -560,14 +561,14 @@ pub unsafe fn fn_80af0cc0(first: u32, second: u32) {
 /// use elsewhere in this file.
 pub unsafe fn fn_80af0010(actor: usize) {
     let mut position = crate::platform::GuestLocal::new( [
-        read_f32(actor + 0xAC),
-        read_f32(actor + 0xB0),
-        read_f32(actor + 0xB4),
+        DBaseActor::at(actor).pos().x(),
+        DBaseActor::at(actor).pos().y(),
+        DBaseActor::at(actor).pos().z(),
     ]);
     let mut angles = crate::platform::GuestLocal::new( [
-        platform::read_u16(actor + 0x100),
-        platform::read_u16(actor + 0x102),
-        platform::read_u16(actor + 0x104),
+        DBaseActor::at(actor).angle().x() as u16,
+        DBaseActor::at(actor).angle().y() as u16,
+        DBaseActor::at(actor).angle().z() as u16,
     ]);
     call2(
         FN_80064AF0,
@@ -579,27 +580,27 @@ pub unsafe fn fn_80af0010(actor: usize) {
         position[0] as f64,
         position[1] as f64,
         position[2] as f64,
-        (actor + 0x7C) as u32,
+        (actor + DBaseActor::OFFSET_MATRIX) as u32,
     );
 
     // observed: the export writes angle 1 (pitch), angle 0 (yaw), then angle 2
     // (roll), each through a pointer to one `u16`.
     let mut pitch = crate::platform::GuestLocal::new( [angles[1]]);
-    call2(FN_8016EDD0, (actor + 0x7C) as u32, pitch.as_mut_ptr() as u32);
+    call2(FN_8016EDD0, (actor + DBaseActor::OFFSET_MATRIX) as u32, pitch.as_mut_ptr() as u32);
     let mut yaw = crate::platform::GuestLocal::new( [angles[0]]);
-    call2(FN_8016ECB0, (actor + 0x7C) as u32, yaw.as_mut_ptr() as u32);
+    call2(FN_8016ECB0, (actor + DBaseActor::OFFSET_MATRIX) as u32, yaw.as_mut_ptr() as u32);
     let mut roll = crate::platform::GuestLocal::new( [angles[2]]);
-    call2(FN_8016EEF0, (actor + 0x7C) as u32, roll.as_mut_ptr() as u32);
+    call2(FN_8016EEF0, (actor + DBaseActor::OFFSET_MATRIX) as u32, roll.as_mut_ptr() as u32);
 
-    call2(FN_8016A170, (actor + 0x544) as u32, (actor + 0x7C) as u32);
-    call2(FN_8016A150, (actor + 0x544) as u32, (actor + 0xDC) as u32);
+    call2(FN_8016A170, (actor + 0x544) as u32, (actor + DBaseActor::OFFSET_MATRIX) as u32);
+    call2(FN_8016A150, (actor + 0x544) as u32, (actor + DBaseActor::OFFSET_SCALE) as u32);
     call2(FN_8016A1A0, (actor + 0x544) as u32, 0);
     platform::in_frame(crate::platform::rel(0x80AF_01E0u32), || fn_80af01e0(actor));
 
     let mut position = crate::platform::GuestLocal::new( [
-        read_f32(actor + 0xAC),
-        read_f32(actor + 0xB0),
-        read_f32(actor + 0xB4),
+        DBaseActor::at(actor).pos().x(),
+        DBaseActor::at(actor).pos().y(),
+        DBaseActor::at(actor).pos().z(),
     ]);
     call2(FN_80064AF0, position.as_mut_ptr() as u32, 0);
     call4_f64_f64_f64(
@@ -608,10 +609,10 @@ pub unsafe fn fn_80af0010(actor: usize) {
         position[1] as f64,
         // 0x80B312A8 = 20.0: the effect sits twenty units below the actor.
         (position[2] - read_f32(crate::platform::rel(0x80B3_12A8))) as f64,
-        (actor + 0x7C) as u32,
+        (actor + DBaseActor::OFFSET_MATRIX) as u32,
     );
-    call2(FN_8016A170, (actor + 0x5EC) as u32, (actor + 0x7C) as u32);
-    call2(FN_8016A150, (actor + 0x5EC) as u32, (actor + 0xDC) as u32);
+    call2(FN_8016A170, (actor + 0x5EC) as u32, (actor + DBaseActor::OFFSET_MATRIX) as u32);
+    call2(FN_8016A150, (actor + 0x5EC) as u32, (actor + DBaseActor::OFFSET_SCALE) as u32);
     call2(FN_8016A1A0, (actor + 0x5EC) as u32, 0);
 }
 

@@ -7,6 +7,7 @@
 
 use crate::game::enemies::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DActor, DBaseActor};
 
 
 /// Binds the collectible to the first matching class object and enters the
@@ -112,7 +113,7 @@ pub unsafe fn fn_80b07ed0(this: usize) {
         block[2] = (read_f32(crate::platform::rel(EN82_DAT_80B31BB8)) * crate::game::layouts::DActor::at(this as usize).visible_size().x()).to_bits();
         block[3] = platform::read_u32(crate::platform::rel(EN82_DAT_80B31BBC));
 
-        if fn_80b07c20(this as u32, this + 0xAC, block.as_ptr() as usize) {
+        if fn_80b07c20(this as u32, this + DBaseActor::OFFSET_POS, block.as_ptr() as usize) {
             crate::game::layouts::DaEnStarCoin::at(this as usize).set_unk_6be(0);
             call1(EN82_FN_80162510, this as u32);
         }
@@ -141,7 +142,7 @@ pub unsafe fn fn_80b07ed0(this: usize) {
 pub unsafe fn fn_80b08020(this: usize) {
     call5(
         EN82_FN_8006D090,
-        (this + 0x1EC) as u32,
+        (this + DActor::OFFSET_BC) as u32,
         this as u32,
         crate::platform::rel(EN82_DAT_80B31AD8) as u32,
         0,
@@ -762,7 +763,7 @@ pub unsafe fn fn_80b07650(this: usize) {
             call2(
                 EN82_FN_8006A4B0,
                 point.as_mut_ptr() as u32,
-                (this + 0xAC) as u32,
+                (this + DBaseActor::OFFSET_POS) as u32,
             );
             call4(
                 EN82_FN_80198C30,
@@ -779,7 +780,7 @@ pub unsafe fn fn_80b07650(this: usize) {
     call2(
         EN82_FN_8006A4B0,
         point.as_mut_ptr() as u32,
-        (this + 0xAC) as u32,
+        (this + DBaseActor::OFFSET_POS) as u32,
     );
     call4(
         EN82_FN_80198C30,
@@ -817,7 +818,7 @@ pub unsafe fn fn_80b07650(this: usize) {
         0,
         0,
     );
-    call1(EN82_FN_8008C380, (this + 0x148) as u32);
+    call1(EN82_FN_8008C380, (this + DActor::OFFSET_CC) as u32);
 
     if crate::game::layouts::DaEnStarCoin::at(this as usize).unk_6a8() == 0 {
         let class = platform::read_u32(this + crate::game::layouts::DaEnStarCoin::OFFSET_VPTR) as usize;

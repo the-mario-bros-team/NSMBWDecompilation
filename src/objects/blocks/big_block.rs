@@ -7,6 +7,7 @@
 
 use crate::game::enemies::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DActor, DActorMultiState, DBaseActor};
 
 
 /// Emits the effect that belongs to the brick's current type.
@@ -124,7 +125,7 @@ pub unsafe fn fn_80a16410(this: usize) {
 pub unsafe fn fn_80a16760(this: usize) {
     if platform::read_u8(this + 0x81A) != 0
         && (platform::read_u32(platform::read_u32(DAT_8042A078) as usize + 4) & platform::read_u32(this + 0x35C) == 0
-            && platform::read_u32(platform::read_u32(DAT_8042A078) as usize) & platform::read_u32(this + 0x358) == 0)
+            && platform::read_u32(platform::read_u32(DAT_8042A078) as usize) & platform::read_u32(this + DActor::OFFSET_UNK_358) == 0)
     {
         call1(FN_8007F950, (this + 0x534) as u32);
         switch_state(this, crate::platform::rel(W68_STATE_80B6F318));
@@ -163,7 +164,7 @@ pub unsafe fn fn_80a16760(this: usize) {
 /// high - the masks, the two stores and the three calls are literal.
 pub unsafe fn fn_80a16820(this: usize) {
     if platform::read_u32(platform::read_u32(DAT_8042A078) as usize + 4) & platform::read_u32(this + 0x35C) != 0
-        || platform::read_u32(platform::read_u32(DAT_8042A078) as usize) & platform::read_u32(this + 0x358) != 0
+        || platform::read_u32(platform::read_u32(DAT_8042A078) as usize) & platform::read_u32(this + DActor::OFFSET_UNK_358) != 0
     {
         platform::write_u32(this + 0x810, 1);
         call1(FN_8007F900, (this + 0x534) as u32);
@@ -288,9 +289,9 @@ pub unsafe fn fn_80a15cb0(this: usize) -> u32 {
     platform::write_u8(this + 0x815, count);
     platform::write_u8(this + 0x816, count.wrapping_sub(1));
 
-    platform::write_u32(this + 0x804, platform::read_u32(this + 0xAC));
-    platform::write_u32(this + 0x808, platform::read_u32(this + 0xB0));
-    platform::write_u32(this + 0x80C, platform::read_u32(this + 0xB4));
+    platform::write_u32(this + 0x804, DBaseActor::at(this).pos().x().to_bits());
+    platform::write_u32(this + 0x808, DBaseActor::at(this).pos().y().to_bits());
+    platform::write_u32(this + 0x80C, DBaseActor::at(this).pos().z().to_bits());
     platform::write_u8(this + 0x817, 0);
 
     crate::platform::in_frame(crate::platform::rel(0x80A1_60D0u32), || fn_80a160d0(this));
@@ -306,18 +307,18 @@ pub unsafe fn fn_80a15cb0(this: usize) -> u32 {
         this as u32,
         crate::platform::rel(W68_STR_80B363CC) as u32,
         3,
-        platform::read_u8(this + 0x38F) as u32,
+        DActor::at(this).layer() as u32,
         (this + 0x7F8) as u32,
     );
 
     platform::write_u32(this + 0x604, 0x260);
-    call2_f64(W68_FN_80021690, read_f32(this + 0xB0) as f64, this as u32);
+    call2_f64(W68_FN_80021690, DBaseActor::at(this).pos().y() as f64, this as u32);
 
     let zero = platform::read_u32(crate::platform::rel(W68_DAT_80B2B168));
     for offset in [0xD0usize, 0xD4, 0xD8, 0x320] {
         platform::write_u32(this + offset, zero);
     }
-    platform::write_u32(this + 0x324, platform::read_u32(crate::platform::rel(W68_DAT_80B2B16C)));
+    DActor::at(this).visible_offset().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(W68_DAT_80B2B16C))));
 
     let scene = platform::read_u8(DAT_80429D19);
     platform::write_u8(this + 0x81A, scene);
@@ -467,7 +468,7 @@ pub unsafe fn fn_80a161b0(this: usize) -> u32 {
         call4(
             FN_80092830,
             platform::read_u32(DAT_80429EE8),
-            (this + 0xAC) as u32,
+            (this + DBaseActor::OFFSET_POS) as u32,
             0,
             0xFFFF_FFFF,
         );
@@ -484,7 +485,7 @@ pub unsafe fn fn_80a161b0(this: usize) -> u32 {
     }
 
     // inferred: `+0x394` is the controller object and `+0x28` its active slot.
-    let controller = this + 0x394;
+    let controller = this + DActorMultiState::OFFSET_STATE_MGR;
     let controller_vtable = platform::read_u32(controller) as usize;
     let slot = call1(platform::read_u32(controller_vtable + 0x28) as usize, controller as u32) as usize;
     let slot_vtable = platform::read_u32(slot) as usize;
@@ -530,7 +531,7 @@ pub unsafe fn fn_80a161b0(this: usize) -> u32 {
         call4(
             FN_80092830,
             platform::read_u32(DAT_80429EE8),
-            (this + 0xAC) as u32,
+            (this + DBaseActor::OFFSET_POS) as u32,
             0,
             0xFFFF_FFFF,
         );

@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DActor, DBaseActor};
 
 
 /// Runs the `daFloorDokanEight_c::StateID_Move` state.
@@ -448,15 +449,15 @@ pub unsafe fn fn_80681480(this: usize, count: i32) -> usize {
 pub unsafe fn fn_80680720(this: usize, actor: usize, angle: i32) {
     // observed: `lfs` trio at the head, then three `lha` halfwords from the actor
     // and the signed `+0x104` angle; `h4` adds the two signed halfwords.
-    let x = platform::read_f32(this + 0xAC);
-    let y = platform::read_f32(this + 0xB0);
-    let z = platform::read_f32(this + 0xB4);
+    let x = DBaseActor::at(this).pos().x();
+    let y = DBaseActor::at(this).pos().y();
+    let z = DBaseActor::at(this).pos().z();
     let y_off = platform::read_f32(crate::platform::rel(0x807C_9660));
     let z_off = platform::read_f32(crate::platform::rel(0x807C_96A0));
     let radius1 = platform::read_f32(crate::platform::rel(0x807C_96A4));
     let radius2 = radius1 - platform::read_f32(crate::platform::rel(0x807C_96A8));
     let inv_scale = platform::read_f32(crate::platform::rel(0x807C_96AC));
-    let base = platform::read_u16(this + 0x104) as i16 as i32;
+    let base = DBaseActor::at(this).angle().z() as i32;
     let h7 = platform::read_u16(actor + 0x80) as i16 as i32;
     let h6 = platform::read_u16(actor + 0x82) as i16 as i32;
     let h4 = (platform::read_u16(actor + 0x84) as i16 as i32) + base;
@@ -482,22 +483,22 @@ pub unsafe fn fn_80680720(this: usize, actor: usize, angle: i32) {
         tx1,
         ty1,
         base_z,
-        (this + 0x7C) as u32,
+        (this + DBaseActor::OFFSET_MATRIX) as u32,
     );
 
     // Block D: the three mount angles on the `this+0x7C` object, in the order
     // h6, h7, h4 (r1+36, r1+32, r1+28 in the stream).
     let mut mount = crate::platform::GuestLocal::new( [0u16; 1]);
     mount[0] = h6 as u16;
-    abi_call2!(0x8016_EDD0, this + 0x7C, mount.as_mut_ptr() as usize);
+    abi_call2!(0x8016_EDD0, this + DBaseActor::OFFSET_MATRIX, mount.as_mut_ptr() as usize);
     mount[0] = h7 as u16;
-    abi_call2!(0x8016_ECB0, this + 0x7C, mount.as_mut_ptr() as usize);
+    abi_call2!(0x8016_ECB0, this + DBaseActor::OFFSET_MATRIX, mount.as_mut_ptr() as usize);
     mount[0] = h4 as u16;
-    abi_call2!(0x8016_EEF0, this + 0x7C, mount.as_mut_ptr() as usize);
+    abi_call2!(0x8016_EEF0, this + DBaseActor::OFFSET_MATRIX, mount.as_mut_ptr() as usize);
 
     // Block E: bind the transform, the 1.0 scale vector and a null, then run the
     // actor's own `+0x14` slot.
-    abi_call2!(0x8016_A170, actor, this + 0x7C);
+    abi_call2!(0x8016_A170, actor, this + DBaseActor::OFFSET_MATRIX);
     abi_call2!(0x8016_A150, actor, scale.as_mut_ptr() as usize);
     abi_call2!(0x8016_A1A0, actor, 0);
     vmethod0(actor, 0x14);
@@ -513,19 +514,19 @@ pub unsafe fn fn_80680720(this: usize, actor: usize, angle: i32) {
         tx2,
         ty2,
         base_z,
-        (this + 0x7C) as u32,
+        (this + DBaseActor::OFFSET_MATRIX) as u32,
     );
 
     // Block G: the same three mount angles plus the same three binders, but on
     // the sibling object at `actor+0x40`.
     let sibling = actor + 0x40;
     mount[0] = h6 as u16;
-    abi_call2!(0x8016_EDD0, this + 0x7C, mount.as_mut_ptr() as usize);
+    abi_call2!(0x8016_EDD0, this + DBaseActor::OFFSET_MATRIX, mount.as_mut_ptr() as usize);
     mount[0] = h7 as u16;
-    abi_call2!(0x8016_ECB0, this + 0x7C, mount.as_mut_ptr() as usize);
+    abi_call2!(0x8016_ECB0, this + DBaseActor::OFFSET_MATRIX, mount.as_mut_ptr() as usize);
     mount[0] = h4 as u16;
-    abi_call2!(0x8016_EEF0, this + 0x7C, mount.as_mut_ptr() as usize);
-    abi_call2!(0x8016_A170, sibling, this + 0x7C);
+    abi_call2!(0x8016_EEF0, this + DBaseActor::OFFSET_MATRIX, mount.as_mut_ptr() as usize);
+    abi_call2!(0x8016_A170, sibling, this + DBaseActor::OFFSET_MATRIX);
     abi_call2!(0x8016_A150, sibling, scale.as_mut_ptr() as usize);
     abi_call2!(0x8016_A1A0, sibling, 0);
     vmethod0(sibling, 0x14);
@@ -568,9 +569,9 @@ pub unsafe fn fn_80680e80(this: usize) {
     let index = platform::read_u32(this + 0x3750) as usize;
     let radius = platform::read_f32(this + 0x3724);
     let inverse256 = platform::read_f32(crate::platform::rel(0x807C_96AC));
-    let x = platform::read_f32(this + 0xAC);
-    let y = platform::read_f32(this + 0xB0) - platform::read_f32(crate::platform::rel(0x807C_9660));
-    let z = platform::read_f32(this + 0xB4);
+    let x = DBaseActor::at(this).pos().x();
+    let y = DBaseActor::at(this).pos().y() - platform::read_f32(crate::platform::rel(0x807C_9660));
+    let z = DBaseActor::at(this).pos().z();
 
     // observed: the same phase is recomputed for the two calls.
     let raw_phase = platform::read_u16(this + 0x36F4 + index * 2) as i16;
@@ -642,23 +643,23 @@ pub unsafe fn fn_8067fc80(this: usize) -> u32 {
     // observed: (10.0 * (1.0 / 25.0)) * 32.0 * (1.0 + d), truncated to `s16`.
     let height = (10.0f32 * (1.0 / 25.0)) * 32.0 * (1.0 + vertical);
 
-    platform::write_u8(this + 0x348, (word & 1) as u8);
+    DActor::at(this).set_facing((word & 1) as u8);
     platform::write_u8(this + 0x374C, ((word >> 8) & 0xF) as u8);
     // observed: ((word >> 24) & 0xF) << 12, negated and kept as `s16`.
     let ring = ((((word >> 24) & 0xF) << 12) as u16).wrapping_neg();
     platform::write_u16(this + 0x3730, ring);
-    platform::write_u16(this + 0x104, ring);
-    platform::write_f32(this + 0xDC, 1.0);
-    platform::write_f32(this + 0xE0, 1.0);
-    platform::write_f32(this + 0xE4, 1.0);
-    platform::write_f32(this + 0xB4, -10.0);
+    DBaseActor::at(this).angle().set_z((ring) as i16);
+    DBaseActor::at(this).scale().set_x(1.0);
+    DBaseActor::at(this).scale().set_y(1.0);
+    DBaseActor::at(this).scale().set_z(1.0);
+    DBaseActor::at(this).pos().set_z(-10.0);
     platform::write_u16(this + 0x3732, height as i32 as u16);
-    if platform::read_u8(this + 0x38F) == 1 {
-        platform::write_f32(this + 0xB4, -3490.0);
+    if DActor::at(this).layer() == 1 {
+        DBaseActor::at(this).pos().set_z(-3490.0);
     }
     platform::write_f32(
-        this + 0xB4,
-        platform::read_f32(this + 0xB4) - 10.0 * (((word >> 16) & 0xF) as f32),
+        this + DBaseActor::OFFSET_POS + 8,
+        DBaseActor::at(this).pos().z() - 10.0 * (((word >> 16) & 0xF) as f32),
     );
 
     abi_call1!(crate::platform::rel(0x8068_0560), this);
@@ -696,16 +697,16 @@ pub unsafe fn fn_8067fc80(this: usize) -> u32 {
     // Eight node records at `+0x7F4`, stride 0x88.
     for index in 0..8usize {
         let record = this + 0x7F4 + index * 0x88;
-        platform::write_u16(record + 0x80, platform::read_u16(this + 0x100));
-        platform::write_u16(record + 0x82, platform::read_u16(this + 0x102));
-        let offset = (platform::read_u16(this + 0x104) as i16)
+        platform::write_u16(record + 0x80, DBaseActor::at(this).angle().x() as u16);
+        platform::write_u16(record + 0x82, DBaseActor::at(this).angle().y() as u16);
+        let offset = (DBaseActor::at(this).angle().z())
             .wrapping_sub((index as i32 * 0x2000) as i16);
         platform::write_u16(record + 0x84, offset as u16);
     }
 
-    platform::write_f32(this + 0xD4, -400.0);
-    platform::write_f32(this + 0xD0, 0.0);
-    platform::write_f32(this + 0xD8, 0.0);
+    DBaseActor::at(this).center_offset().set_y(-400.0);
+    DBaseActor::at(this).center_offset().set_x(0.0);
+    DBaseActor::at(this).center_offset().set_z(0.0);
 
     // observed: the three UV pairs each node array cycles through, read from
     // the `0x807C9670..0x807C9690` block.
@@ -724,7 +725,7 @@ pub unsafe fn fn_8067fc80(this: usize) -> u32 {
         let node_b = this + 0x2194 + node * 0xE4;
         let transform = this + 0x36F4 + node * 2;
         let table = crate::platform::rel(0x807E_CB48) + node * 12;
-        let facing = platform::read_u8(this + 0x38F) as u32;
+        let facing = DActor::at(this).layer() as u32;
         let triple = [
             platform::read_u32(table),
             platform::read_u32(table + 4),
@@ -794,8 +795,8 @@ pub unsafe fn fn_8067fc80(this: usize) -> u32 {
 
     platform::write_u8(this + 0x374D, 0xFF);
     let position = crate::platform::GuestLocal::new( [
-        platform::read_f32(this + 0xAC),
-        platform::read_f32(this + 0xB0) - 400.0,
+        DBaseActor::at(this).pos().x(),
+        DBaseActor::at(this).pos().y() - 400.0,
         400.0,
         0.0,
     ]);
@@ -976,7 +977,7 @@ pub unsafe fn fn_80680cd0(this: usize) {
             let sample = platform::read_u16(this + 0x3732) as f32;
             let angle = call_f32_f32(0x8023_7BD0, quant * sample);
             let mut value = scale * angle;
-            if platform::read_u8(this + 0x348) == 0 {
+            if DActor::at(this).facing() == 0 {
                 value = -value;
             }
             platform::write_f32(this + 0x3734 + index * 4, half * value);
@@ -1024,7 +1025,7 @@ pub unsafe fn fn_80680cd0(this: usize) {
 /// the two `0xE4` strides and the `0.0` threshold are all literal. The two dead
 /// component subtractions at `+0xCD4`/`+0xCDC` are not reproduced.
 pub unsafe fn fn_80680ab0(index: u32, table: usize, actor: usize) {
-    let state = platform::read_u8(actor + 0x38C);
+    let state = DActor::at(actor).kind();
     if state != 1 && state != 2 {
         return;
     }

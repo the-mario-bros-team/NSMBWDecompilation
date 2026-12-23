@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DBaseActor};
 
 
 /// Loads `g3d/MG_balloon.brres` for the balloon pole or its centre model.
@@ -509,19 +510,19 @@ pub unsafe fn fn_806f7830(this: usize) {
         position[0],
         position[1],
         position[2],
-        (this + 0x7C) as u32,
+        (this + DBaseActor::OFFSET_MATRIX) as u32,
     );
 
     // observed: each setter receives a pointer to one halfword copy.
     let mut angle_y = crate::platform::GuestLocal::new( [angles[1]]);
-    abi_call2!(0x8016_EDD0, this + 0x7C, angle_y.as_mut_ptr() as u32);
+    abi_call2!(0x8016_EDD0, this + DBaseActor::OFFSET_MATRIX, angle_y.as_mut_ptr() as u32);
     let mut angle_x = crate::platform::GuestLocal::new( [angles[0]]);
-    abi_call2!(0x8016_ECB0, this + 0x7C, angle_x.as_mut_ptr() as u32);
+    abi_call2!(0x8016_ECB0, this + DBaseActor::OFFSET_MATRIX, angle_x.as_mut_ptr() as u32);
     let mut angle_z = crate::platform::GuestLocal::new( [angles[2]]);
-    abi_call2!(0x8016_EEF0, this + 0x7C, angle_z.as_mut_ptr() as u32);
+    abi_call2!(0x8016_EEF0, this + DBaseActor::OFFSET_MATRIX, angle_z.as_mut_ptr() as u32);
 
-    abi_call2!(0x8016_A170, this + 0x5B0, this + 0x7C);
-    abi_call2!(0x8016_A150, this + 0x5B0, this + 0xDC);
+    abi_call2!(0x8016_A170, this + 0x5B0, this + DBaseActor::OFFSET_MATRIX);
+    abi_call2!(0x8016_A150, this + 0x5B0, this + DBaseActor::OFFSET_SCALE);
     abi_call2!(0x8016_A1A0, this + 0x5B0, 0);
 }
 
@@ -911,24 +912,24 @@ pub unsafe fn fn_806f8160(this: usize) {
         return;
     }
 
-    platform::write_u16(target + 0x100, crate::game::layouts::DBaseActor::at(this as usize).angle().x() as u16);
-    platform::write_u16(target + 0x102, crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16);
-    platform::write_u16(target + 0x104, crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16);
+    DBaseActor::at(target).angle().set_x((crate::game::layouts::DBaseActor::at(this as usize).angle().x() as u16) as i16);
+    DBaseActor::at(target).angle().set_y((crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16) as i16);
+    DBaseActor::at(target).angle().set_z((crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16) as i16);
 
     if (crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).unk_574() as i32) != 0 {
-        platform::write_f32(target + 0xAC, crate::game::layouts::DBaseActor::at(this as usize).pos().x());
-        platform::write_f32(target + 0xB0, crate::game::layouts::DBaseActor::at(this as usize).pos().y());
-        platform::write_f32(target + 0xB4, crate::game::layouts::DBaseActor::at(this as usize).pos().z());
+        DBaseActor::at(target).pos().set_x(crate::game::layouts::DBaseActor::at(this as usize).pos().x());
+        DBaseActor::at(target).pos().set_y(crate::game::layouts::DBaseActor::at(this as usize).pos().y());
+        DBaseActor::at(target).pos().set_z(crate::game::layouts::DBaseActor::at(this as usize).pos().z());
     } else {
         let x = crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).unk_52c()
-            - (platform::read_f32(target + 0x714) - platform::read_f32(target + 0xAC));
+            - (platform::read_f32(target + 0x714) - DBaseActor::at(target).pos().x());
         let y = crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).unk_530()
-            - (platform::read_f32(target + 0x718) - platform::read_f32(target + 0xB0));
+            - (platform::read_f32(target + 0x718) - DBaseActor::at(target).pos().y());
         let z = crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).unk_534()
-            - (platform::read_f32(target + 0x71C) - platform::read_f32(target + 0xB4));
-        platform::write_f32(target + 0xAC, x);
-        platform::write_f32(target + 0xB0, y);
-        platform::write_f32(target + 0xB4, z);
+            - (platform::read_f32(target + 0x71C) - DBaseActor::at(target).pos().z());
+        DBaseActor::at(target).pos().set_x(x);
+        DBaseActor::at(target).pos().set_y(y);
+        DBaseActor::at(target).pos().set_z(z);
     }
 }
 

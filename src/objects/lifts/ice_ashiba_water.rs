@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DActor, DBaseActor};
 
 
 /// Clears the per-frame record and switches to the reach state when it is hit.
@@ -33,7 +34,7 @@ use crate::game::layouts::DBase;
 /// medium - the call, gate and state address are literal, but the descriptor
 /// at `0x8082AFD0` is filled at runtime, so its state name is unknown.
 pub unsafe fn fn_80692030(actor: usize) {
-    abi_call2!(0x8006_FA40, actor + 0x1EC, 0);
+    abi_call2!(0x8006_FA40, actor + DActor::OFFSET_BC, 0);
     if fn_80691c30(actor) {
         // unknown: state descriptor; `0x8082AFD0` holds the name at runtime.
         vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_AFD0));
@@ -65,15 +66,15 @@ pub unsafe fn fn_80692030(actor: usize) {
 /// `this` argument of `0x80691CA0` and the descriptor names are unknown.
 pub unsafe fn fn_806920b0(actor: usize) {
     platform::write_f32(
-        actor + 0xAC,
-        platform::read_f32(actor + 0xAC) + platform::read_f32(actor + 0xE8),
+        actor + DBaseActor::OFFSET_POS,
+        DBaseActor::at(actor).pos().x() + DBaseActor::at(actor).speed().x(),
     );
     // inferred: Ghidra prints `0x80691CA0()` with no arguments.
     if fn_80691ca0(actor) {
         vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_B010));
     }
-    abi_call2!(0x8006_FA40, actor + 0x1EC, 0);
-    if platform::read_f32(actor + 0xAC) <= platform::read_f32(actor + 0x4F8) {
+    abi_call2!(0x8006_FA40, actor + DActor::OFFSET_BC, 0);
+    if DBaseActor::at(actor).pos().x() <= platform::read_f32(actor + 0x4F8) {
         vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_B050));
     }
 }
@@ -103,15 +104,15 @@ pub unsafe fn fn_806920b0(actor: usize) {
 /// argument of `0x80691C30` is dropped by Ghidra.
 pub unsafe fn fn_80692170(actor: usize) {
     platform::write_f32(
-        actor + 0xAC,
-        platform::read_f32(actor + 0xAC) + platform::read_f32(actor + 0xE8),
+        actor + DBaseActor::OFFSET_POS,
+        DBaseActor::at(actor).pos().x() + DBaseActor::at(actor).speed().x(),
     );
     // inferred: Ghidra prints `0x80691C30()` with no arguments.
     if fn_80691c30(actor) {
         vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_AFD0));
     }
-    abi_call2!(0x8006_FA40, actor + 0x1EC, 0);
-    if platform::read_f32(actor + 0xAC) <= platform::read_f32(actor + 0x4F8) {
+    abi_call2!(0x8006_FA40, actor + DActor::OFFSET_BC, 0);
+    if DBaseActor::at(actor).pos().x() <= platform::read_f32(actor + 0x4F8) {
         vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_B050));
     }
 }
@@ -143,9 +144,9 @@ pub unsafe fn fn_80692170(actor: usize) {
 /// `0x80691CA0` and of `0x80162510` are dropped by Ghidra and are inferred.
 pub unsafe fn fn_80692230(actor: usize) {
     fn_80691ca0(actor);
-    abi_call2!(0x8006_FA40, actor + 0x1EC, 0);
+    abi_call2!(0x8006_FA40, actor + DActor::OFFSET_BC, 0);
     let world = platform::read_u32(0x8042_9DD0) as usize;
-    if platform::read_f32(actor + 0xB0) + platform::read_f32(actor + 0x4FC)
+    if DBaseActor::at(actor).pos().y() + platform::read_f32(actor + 0x4FC)
         <= platform::read_f32(world + 0x9003C)
     {
         if platform::read_u8(actor + 0x506) == 0 {
@@ -323,16 +324,16 @@ pub unsafe fn fn_806928f0(interface: usize, object: u32) -> u32 {
 /// high - the clamp, both stores and the comparison are literal; the constants
 /// are `0.0125` (`0x807C9DE4`), `+/-0.5` (`0x807C9DE8`, `0x807C9DEC`).
 pub unsafe fn fn_80691c30(actor: usize) -> bool {
-    let mut step = platform::read_f32(actor + 0xEC) + 0.0125;
+    let mut step = DBaseActor::at(actor).speed().y() + 0.0125;
     if step > 0.5 {
         step = 0.5;
     } else if step < -0.5 {
         step = -0.5;
     }
-    platform::write_f32(actor + 0xEC, step);
+    DBaseActor::at(actor).speed().set_y(step);
 
-    let height = platform::read_f32(actor + 0xB0) + step;
-    platform::write_f32(actor + 0xB0, height);
+    let height = DBaseActor::at(actor).pos().y() + step;
+    DBaseActor::at(actor).pos().set_y(height);
     let world = platform::read_u32(0x8042_9DD0) as usize;
     platform::read_f32(world + 0x8FEC4) < height + platform::read_f32(actor + 0x4F4)
 }
@@ -359,16 +360,16 @@ pub unsafe fn fn_80691c30(actor: usize) -> bool {
 /// # Confidence
 /// high - mirror of [`fn_80691c30`] with a negated step and a `<=` test.
 pub unsafe fn fn_80691ca0(actor: usize) -> bool {
-    let mut step = platform::read_f32(actor + 0xEC) - 0.0125;
+    let mut step = DBaseActor::at(actor).speed().y() - 0.0125;
     if step > 0.5 {
         step = 0.5;
     } else if step < -0.5 {
         step = -0.5;
     }
-    platform::write_f32(actor + 0xEC, step);
+    DBaseActor::at(actor).speed().set_y(step);
 
-    let height = platform::read_f32(actor + 0xB0) + step;
-    platform::write_f32(actor + 0xB0, height);
+    let height = DBaseActor::at(actor).pos().y() + step;
+    DBaseActor::at(actor).pos().set_y(height);
     let world = platform::read_u32(0x8042_9DD0) as usize;
     height + platform::read_f32(actor + 0x4F4) <= platform::read_f32(world + 0x8FEC4)
 }
@@ -474,24 +475,15 @@ pub unsafe fn fn_80691d20(this: usize) {
     let phase_x = (platform::read_u16(this + 0x500) as i16).wrapping_add(0x200);
     platform::write_u16(this + 0x500, phase_x as u16);
     let sine = f32_of_f32(0x8023_7BD0, (phase_x as u16) as f32 * scale);
-    platform::write_u16(
-        this + 0x100,
-        (sine * platform::read_f32(crate::platform::rel(0x807C_9DD0))) as i32 as u16,
-    );
+    DBaseActor::at(this).angle().set_x(((sine * platform::read_f32(crate::platform::rel(0x807C_9DD0))) as i32 as u16) as i16);
 
     let phase_y = (platform::read_u16(this + 0x502) as i16).wrapping_add(0x400);
     platform::write_u16(this + 0x502, phase_y as u16);
     let sine = f32_of_f32(0x8023_7BD0, (phase_y as u16) as f32 * scale);
-    platform::write_u16(
-        this + 0x102,
-        (sine * platform::read_f32(crate::platform::rel(0x807C_9DD4))) as i32 as u16,
-    );
+    DBaseActor::at(this).angle().set_y(((sine * platform::read_f32(crate::platform::rel(0x807C_9DD4))) as i32 as u16) as i16);
 
     let phase_z = (platform::read_u16(this + 0x504) as i16).wrapping_add(0x200);
     platform::write_u16(this + 0x504, phase_z as u16);
     let sine = f32_of_f32(0x8023_7BD0, (phase_z as u16) as f32 * scale);
-    platform::write_u16(
-        this + 0x104,
-        (sine * platform::read_f32(crate::platform::rel(0x807C_9DD8))) as i32 as u16,
-    );
+    DBaseActor::at(this).angle().set_z(((sine * platform::read_f32(crate::platform::rel(0x807C_9DD8))) as i32 as u16) as i16);
 }

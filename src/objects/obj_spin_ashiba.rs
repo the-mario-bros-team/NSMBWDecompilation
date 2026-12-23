@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DActor, DBaseActor};
 
 
 /// Loads `g3d/lift_turi_ashiba.brres` and binds its three cable panes.
@@ -93,10 +94,10 @@ pub unsafe fn fn_8071b8e0(this: usize, rate: f32) {
 /// literal.
 pub unsafe fn fn_8071b990(this: usize) {
     let base = crate::platform::rel(0x807C_CF50);
-    platform::write_f32(this + 0x320, platform::read_f32(base + 0x14));
-    platform::write_f32(this + 0x324, platform::read_f32(base + 0x18));
-    platform::write_f32(this + 0x318, platform::read_f32(base + 0x1C));
-    platform::write_f32(this + 0x31C, platform::read_f32(base + 0x20));
+    platform::write_f32(this + DActor::OFFSET_VISIBLE_OFFSET, platform::read_f32(base + 0x14));
+    platform::write_f32(this + DActor::OFFSET_VISIBLE_OFFSET + 4, platform::read_f32(base + 0x18));
+    platform::write_f32(this + DActor::OFFSET_VISIBLE_SIZE, platform::read_f32(base + 0x1C));
+    platform::write_f32(this + DActor::OFFSET_VISIBLE_SIZE + 4, platform::read_f32(base + 0x20));
 }
 
 /// Initialises the four `+0xB4`/`+0xD0..+0xD8` shaping fields from the `+4`
@@ -129,13 +130,13 @@ pub unsafe fn fn_8071ba20(this: usize) -> u32 {
     let id = platform::read_u32(this + 4);
     let low = id & 0xF;
 
-    platform::write_f32(this + 0xB4, platform::read_f32(crate::platform::rel(0x807C_CF78))); // 420.0
+    DBaseActor::at(this).pos().set_z(platform::read_f32(crate::platform::rel(0x807C_CF78))); // 420.0
     crate::platform::in_frame(crate::platform::rel(0x8071_B8E0u32), || fn_8071b8e0(this, (low * 8) as f32));
     fn_8071b990(this);
 
-    platform::write_f32(this + 0xD0, ((low + 2) * 8) as f32);
-    platform::write_f32(this + 0xD4, platform::read_f32(crate::platform::rel(0x807C_CF68))); // -8.0
-    platform::write_f32(this + 0xD8, platform::read_f32(crate::platform::rel(0x807C_CF74))); // 0.0
+    DBaseActor::at(this).center_offset().set_x(((low + 2) * 8) as f32);
+    DBaseActor::at(this).center_offset().set_y(platform::read_f32(crate::platform::rel(0x807C_CF68))); // -8.0
+    DBaseActor::at(this).center_offset().set_z(platform::read_f32(crate::platform::rel(0x807C_CF74))); // 0.0
 
     let mut zeros = crate::platform::GuestLocal::new( [0.0f32; 2]);
     let mut vector = crate::platform::GuestLocal::new( [((low + 2) * 16) as f32, platform::read_f32(crate::platform::rel(0x807C_CF7C))]);

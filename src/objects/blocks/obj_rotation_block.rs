@@ -6,6 +6,8 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::{DBaseActor};
+use crate::game::layouts::{DActorMultiState};
 
 
 /// Retargets the actor and re-enters the follow state.
@@ -174,7 +176,7 @@ pub unsafe fn fn_80ad83a0(this: usize) -> u32 {
         call1(crate::platform::rel(EN80_FN_80AD8900), this as u32);
     }
 
-    let sub = (this + 0x394) as u32;
+    let sub = (this + DActorMultiState::OFFSET_STATE_MGR) as u32;
     let sub_vtable = platform::read_u32(sub as usize) as usize;
     call1(platform::read_u32(sub_vtable + 0x10) as usize, sub);
 
@@ -200,7 +202,7 @@ pub unsafe fn fn_80ad83a0(this: usize) -> u32 {
 
     platform::in_frame(crate::platform::rel(0x80AD_8720u32), || fn_80ad8720(this));
 
-    let sub = (this + 0x394) as u32;
+    let sub = (this + DActorMultiState::OFFSET_STATE_MGR) as u32;
     let sub_vtable = platform::read_u32(sub as usize) as usize;
     let child = call1(platform::read_u32(sub_vtable + 0x28) as usize, sub) as usize;
     let child_vtable = platform::read_u32(child) as usize;
@@ -242,15 +244,15 @@ pub unsafe fn fn_80ad83a0(this: usize) -> u32 {
 pub unsafe fn fn_80ad8720(this: usize) {
     call4_f64x3(
         EN80_FN_800146B0,
-        (read_f32(this + 0xAC) - read_f32(crate::platform::rel(EN80_DAT_80B309F0))) as f64,
-        -(read_f32(crate::platform::rel(EN80_DAT_80B309F8)) + read_f32(this + 0xB0)) as f64,
-        read_f32(this + 0xB4) as f64,
+        (DBaseActor::at(this).pos().x() - read_f32(crate::platform::rel(EN80_DAT_80B309F0))) as f64,
+        -(read_f32(crate::platform::rel(EN80_DAT_80B309F8)) + DBaseActor::at(this).pos().y()) as f64,
+        DBaseActor::at(this).pos().z() as f64,
         (this + 0x698) as u32,
     );
-    let pitch = -(read_i16(this + 0x104) as i32);
+    let pitch = -(read_i16(this + DBaseActor::OFFSET_ANGLE + 4) as i32);
     call3_f64(
         EN80_FN_800146F0,
-        read_f32(this + 0xDC) as f64,
+        DBaseActor::at(this).scale().x() as f64,
         (this + 0x698) as u32,
         pitch as u32,
     );
@@ -337,8 +339,8 @@ pub unsafe fn fn_80ad8790(this: usize) -> usize {
 pub unsafe fn fn_80ad8820(this: usize, target: usize) {
     platform::write_u32(this + 0x6FC, platform::read_u32(target));
 
-    let target_x = read_f32(target + 0xAC);
-    let target_z = read_f32(target + 0xB0);
+    let target_x = DBaseActor::at(target).pos().x();
+    let target_z = DBaseActor::at(target).pos().y();
 
     // observed 0x8006CED0: it stores three floats at `+0/+4/+8`, and the call sites
     // put the target triple 12 bytes past the destination.
@@ -360,10 +362,10 @@ pub unsafe fn fn_80ad8820(this: usize, target: usize) {
     platform::write_u16(this + 0x706, corrected);
 
     let second = call1(crate::platform::rel(EN80_FN_807073D0), target as u32) as u16;
-    let pitch = platform::read_u16(this + 0x104).wrapping_sub(second);
+    let pitch = (DBaseActor::at(this).angle().z() as u16).wrapping_sub(second);
     platform::write_u16(this + 0x704, pitch);
 
-    platform::write_u16(this + 0x6F4, platform::read_u16(target + 0x104));
+    platform::write_u16(this + 0x6F4, DBaseActor::at(target).angle().z() as u16);
 }
 
 // --- 125a. `0x80AD8900` orbit offset around a resolved sub-actor -------------
@@ -404,10 +406,7 @@ pub unsafe fn fn_80ad8900(this: usize) {
     let base = read_i16(sub + 0x104);
 
     platform::write_u16(this + 0x6F6, base as u16);
-    platform::write_u16(
-        this + 0x104,
-        base.wrapping_add(read_i16(this + 0x704)) as u16,
-    );
+    DBaseActor::at(this).angle().set_z((base.wrapping_add(read_i16(this + 0x704)) as u16) as i16);
 
     let phase = base.wrapping_add(read_i16(this + 0x706));
     let radius = read_f32(this + 0x700);
@@ -416,15 +415,15 @@ pub unsafe fn fn_80ad8900(this: usize) {
     let y = sub_y + radius * w141_sin16(angle);
 
     write_f32(
-        this + 0xAC,
-        (x - read_f32(this + 0xD0)) + read_f32(this + 0x618),
+        this + DBaseActor::OFFSET_POS,
+        (x - DBaseActor::at(this).center_offset().x()) + read_f32(this + 0x618),
     );
     write_f32(
-        this + 0xB0,
-        (y - read_f32(this + 0xD4)) + read_f32(this + 0x61C),
+        this + DBaseActor::OFFSET_POS + 4,
+        (y - DBaseActor::at(this).center_offset().y()) + read_f32(this + 0x61C),
     );
     write_f32(
-        this + 0xB4,
-        (sub_z - read_f32(this + 0xD8)) + read_f32(this + 0x620),
+        this + DBaseActor::OFFSET_POS + 8,
+        (sub_z - DBaseActor::at(this).center_offset().z()) + read_f32(this + 0x620),
     );
 }

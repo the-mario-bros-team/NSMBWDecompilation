@@ -8,6 +8,7 @@
 use crate::game::enemies::*;
 use crate::game::layouts::{DActor, DBaseActor, DEn, DaEnItem};
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DActorMultiState};
 
 /// Sound ids.
 const SE_ITEM_BURST: u32 = 0x259;
@@ -130,7 +131,7 @@ pub unsafe fn fn_80a85a20(actor: usize) {
     call2(
         CVT_SND_POS,
         out.as_mut_ptr() as usize as u32,
-        (actor + 0xAC) as u32,
+        (actor + DBaseActor::OFFSET_POS) as u32,
     );
     call4(
         START_SOUND,
@@ -179,7 +180,7 @@ pub unsafe fn fn_80a85ad0(actor: usize) {
     // observed: f1/f2 are the x and y just stored to the triple.
     let probe = crate::platform::guest_fn!(PROBE_ITEM_HIT, fn(u32, f32, f32) -> u32);
     if probe(DActor::at(actor).layer() as u32, read_f32(base), read_f32(base + 4)) != 0 {
-        call1(CC_RELEASE, (actor + 0x148) as u32);
+        call1(CC_RELEASE, (actor + DActor::OFFSET_CC) as u32);
         DActor::at(actor).set_unk_390(true);
 
         let mut index = 0u32;
@@ -211,7 +212,7 @@ pub unsafe fn fn_80a85ad0(actor: usize) {
         call2(
             CVT_SND_POS,
             out.as_mut_ptr() as usize as u32,
-            (actor + 0xAC) as u32,
+            (actor + DBaseActor::OFFSET_POS) as u32,
         );
         call4(
             START_SOUND,
@@ -459,7 +460,7 @@ pub unsafe fn fn_80a85f10(actor: usize) {
             0,
             base as u32,
             0,
-            (actor + 0xDC) as u32,
+            (actor + DBaseActor::OFFSET_SCALE) as u32,
         );
     } else if phase == 1 {
         let hook = platform::read_u32(actor + 0xABC) as usize;
@@ -468,7 +469,7 @@ pub unsafe fn fn_80a85f10(actor: usize) {
             (actor + 0xABC) as u32,
             base as u32,
             0,
-            (actor + 0xDC) as u32,
+            (actor + DBaseActor::OFFSET_SCALE) as u32,
         );
         if finished == 0 {
             DaEnItem::at(actor).set_appear_phase(2);
@@ -507,7 +508,7 @@ pub unsafe fn fn_80a86070(actor: usize) {
     write_f32(base + 8, DBaseActor::at(actor).pos().z() + read_f32(crate::platform::rel(DAT_80B2E628)));
 
     let mut kind = 0usize;
-    let surface = call1(FN_80070720, (actor + 0x1EC) as u32) as u16;
+    let surface = call1(FN_80070720, (actor + DActor::OFFSET_BC) as u32) as u16;
     if surface == 3 || surface == 0xC || surface == 0xF {
         kind = 1;
     }
@@ -597,8 +598,8 @@ pub unsafe fn fn_80a861e0(actor: usize) {
         return;
     }
 
-    let root = (actor + 0x394) as u32;
-    let vtable = platform::read_u32(actor + 0x394) as usize;
+    let root = (actor + DActorMultiState::OFFSET_STATE_MGR) as u32;
+    let vtable = platform::read_u32(actor + DActorMultiState::OFFSET_STATE_MGR) as usize;
     let object = call1(platform::read_u32(vtable + 0x28) as usize, root) as usize;
     let object_vtable = platform::read_u32(object) as usize;
     let result = call2(
@@ -647,8 +648,8 @@ pub unsafe fn fn_80a86280(actor: usize) {
         return;
     }
 
-    let root = (actor + 0x394) as u32;
-    let vtable = platform::read_u32(actor + 0x394) as usize;
+    let root = (actor + DActorMultiState::OFFSET_STATE_MGR) as u32;
+    let vtable = platform::read_u32(actor + DActorMultiState::OFFSET_STATE_MGR) as usize;
     let object = call1(platform::read_u32(vtable + 0x28) as usize, root) as usize;
     let object_vtable = platform::read_u32(object) as usize;
     let result = call2(
@@ -740,7 +741,7 @@ pub unsafe fn fn_80a86330(actor: usize) {
 /// # Confidence
 /// high - the single call, the store and the return value are explicit.
 pub unsafe fn fn_80a86420(actor: usize) -> bool {
-    let hit = call2(WATER_FLAG_CHECK, actor as u32, (actor + 0xAC) as u32);
+    let hit = call2(WATER_FLAG_CHECK, actor as u32, (actor + DBaseActor::OFFSET_POS) as u32);
     if hit != 0 {
         DEn::at(actor).set_in_water(true);
     }
@@ -775,7 +776,7 @@ pub unsafe fn fn_80a86470(actor: usize) {
         WATER_MOVE,
         read_f32(crate::platform::rel(DAT_80B2E590)) as f64,
         actor as u32,
-        (actor + 0xAC) as u32,
+        (actor + DBaseActor::OFFSET_POS) as u32,
     );
 
     if !DEn::at(actor).in_water() {
@@ -1094,7 +1095,7 @@ pub unsafe fn fn_80a86750(actor: usize) {
         call2(
             CVT_SND_POS,
             out.as_mut_ptr() as usize as u32,
-            (actor + 0xAC) as u32,
+            (actor + DBaseActor::OFFSET_POS) as u32,
         );
         call5(
             HOLD_SOUND,
@@ -1378,7 +1379,7 @@ pub unsafe fn fn_80a86e40(actor: usize) {
 
     let player = call1(GET_PLAYER, DaEnItem::at(actor).owner_player()) as usize;
     if player != 0 {
-        DBaseActor::at(actor).pos().set_x(f32::from_bits(platform::read_u32(player + 0xAC)));
+        DBaseActor::at(actor).pos().set_x(f32::from_bits(DBaseActor::at(player).pos().x().to_bits()));
         let reference = platform::read_u32(DAT_80429E00) as usize;
         DBaseActor::at(actor).pos().set_y(read_f32(reference + 0x3C) - read_f32(crate::platform::rel(DAT_80B2E6A0)));
     }
@@ -1410,7 +1411,7 @@ pub unsafe fn fn_80a86e40(actor: usize) {
 pub unsafe fn fn_80a86ed0(actor: usize) {
     let player = call1(GET_PLAYER, DaEnItem::at(actor).owner_player()) as usize;
     if player != 0 {
-        DBaseActor::at(actor).pos().set_x(f32::from_bits(platform::read_u32(player + 0xAC)));
+        DBaseActor::at(actor).pos().set_x(f32::from_bits(DBaseActor::at(player).pos().x().to_bits()));
         let reference = platform::read_u32(DAT_80429E00) as usize;
         DBaseActor::at(actor).pos().set_y(read_f32(reference + 0x3C) - read_f32(crate::platform::rel(DAT_80B2E6A0)));
     }
@@ -1609,7 +1610,7 @@ pub unsafe fn fn_80a875b0(actor: usize) {
         WATER_MOVE,
         read_f32(crate::platform::rel(DAT_80B2E590)) as f64,
         actor as u32,
-        (actor + 0xAC) as u32,
+        (actor + DBaseActor::OFFSET_POS) as u32,
     );
     crate::platform::in_frame(crate::platform::rel(0x80A8_6420u32), || fn_80a86420(actor));
 }
@@ -1667,7 +1668,7 @@ pub unsafe fn fn_80a87640(actor: usize) {
                 call2(
                     CVT_SND_POS,
                     out.as_mut_ptr() as usize as u32,
-                    (actor + 0xAC) as u32,
+                    (actor + DBaseActor::OFFSET_POS) as u32,
                 );
                 call4(
                     START_SOUND,
@@ -2262,7 +2263,7 @@ pub unsafe fn fn_80a88090(actor: usize) {
     DaEnItem::at(actor).set_unk_bdc(0);
     call5(
         FN_8006D090,
-        (actor + 0x1EC) as u32,
+        (actor + DActor::OFFSET_BC) as u32,
         actor as u32,
         (actor + 0xBD4) as u32,
         crate::platform::rel(DAT_80B2E518) as u32,
@@ -2338,7 +2339,7 @@ pub unsafe fn fn_80a881d0(actor: usize) {
         DaEnItem::at(actor).set_pop_phase(1);
         call5(
             FN_8006D090,
-            (actor + 0x1EC) as u32,
+            (actor + DActor::OFFSET_BC) as u32,
             actor as u32,
             0,
             crate::platform::rel(DAT_80B2E524) as u32,
@@ -2358,7 +2359,7 @@ pub unsafe fn fn_80a881d0(actor: usize) {
         DaEnItem::at(actor).set_unk_bdc(0);
         call5(
             FN_8006D090,
-            (actor + 0x1EC) as u32,
+            (actor + DActor::OFFSET_BC) as u32,
             actor as u32,
             (actor + 0xBD4) as u32,
             crate::platform::rel(DAT_80B2E524) as u32,
@@ -2430,12 +2431,12 @@ pub unsafe fn fn_80a88300(actor: usize) {
         if DaEnItem::at(actor).state_timer() == 0 {
             call2(crate::platform::rel(0x80A8_5260), actor as u32, 0);
             carry = call1(FN_80096F60, actor as u32);
-            if call1(FN_80070CB0, (actor + 0x1EC) as u32) != 0 {
+            if call1(FN_80070CB0, (actor + DActor::OFFSET_BC) as u32) != 0 {
                 flags = 1;
                 DBaseActor::at(actor).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E4B4))));
             }
         }
-        if call2(FN_8006EF40, (actor + 0x1EC) as u32, carry) != 0 {
+        if call2(FN_8006EF40, (actor + DActor::OFFSET_BC) as u32, carry) != 0 {
             flags |= 2;
         }
         if call1(FN_80097050, actor as u32) != 0 {
@@ -2710,7 +2711,7 @@ pub unsafe fn fn_80a888c0(actor: usize) {
         WATER_MOVE,
         read_f32(crate::platform::rel(DAT_80B2E590)) as f64,
         actor as u32,
-        (actor + 0xAC) as u32,
+        (actor + DBaseActor::OFFSET_POS) as u32,
     );
     DBaseActor::at(actor).pos().set_z(fn_80a85d20(actor));
     DEn::at(actor).set_in_water(false);
@@ -3006,7 +3007,7 @@ pub unsafe fn fn_80a86510() -> i32 {
 /// the ledgered `0x8008C380`.
 pub unsafe fn fn_80a85ef0(this: usize) {
     DActor::at(this).cc().set_unk_34(DActor::at(this).cc().unk_34() | 0x8000);
-    let _ = call1(W139_FN_8008C330, (this + 0x148) as u32);
+    let _ = call1(W139_FN_8008C330, (this + DActor::OFFSET_CC) as u32);
 }
 
 /// Effect-band thunk with a signed player byte (`+0xDFF`).
@@ -3223,7 +3224,7 @@ pub unsafe fn fn_80a85650(this: usize) -> u32 {
         call2(
             0x8006_A4B0,
             position.as_mut_ptr() as u32,
-            (this + 0xAC) as u32,
+            (this + DBaseActor::OFFSET_POS) as u32,
         );
         call4(
             0x8019_8C30,
@@ -4141,7 +4142,7 @@ pub unsafe fn fn_80a85200(this: usize, mirror: u32) {
 
     let _ = call5(
         W139_FN_8006D090,
-        (this + 0x1EC) as u32,
+        (this + DActor::OFFSET_BC) as u32,
         this as u32,
         (this + 0xBD4) as u32,
         (this + 0xBE0) as u32,
@@ -4179,7 +4180,7 @@ pub unsafe fn fn_80a85470(this: usize) {
         return;
     }
 
-    let record = (this + 0x1EC) as u32;
+    let record = (this + DActor::OFFSET_BC) as u32;
     // observed: r4 = r1+8, a float slot set to `0x80B2E5E8` for the first
     // probe and `0x80B2E590` for the second (and kept for the third); the third
     // result is OR'd into the second (`or r30,r30,r3`).
@@ -4494,7 +4495,7 @@ pub unsafe fn fn_80a84a00(this: usize) -> u32 {
 
         // observed: the node rotation uses the *second* angle of the triple.
         let mut yaw = crate::platform::GuestLocal::new( [angles[1]]);
-        call2(0x8016_EDD0, (this + 0x7C) as u32, yaw.as_mut_ptr() as u32);
+        call2(0x8016_EDD0, (this + DBaseActor::OFFSET_MATRIX) as u32, yaw.as_mut_ptr() as u32);
 
         let node = this + 0x584 + i * 0x40;
         call2(0x8016_A170, node as u32, matrix.as_ptr() as u32);
@@ -4557,8 +4558,8 @@ pub unsafe fn fn_80a85260(this: usize, param_2: u32) {
             DaEnItem::at(this).set_unk_dfa(1);
         }
     } else if state == 1 {
-        let polled = call1(FN_80072BC0, (this + 0x1EC) as u32);
-        if call2(W155_FN_800976B0, this as u32, (this + 0xAC) as u32) == 0 {
+        let polled = call1(FN_80072BC0, (this + DActor::OFFSET_BC) as u32);
+        if call2(W155_FN_800976B0, this as u32, (this + DBaseActor::OFFSET_POS) as u32) == 0 {
             DBaseActor::at(this).speed_target().set_y(read_f32(crate::platform::rel(W155_F32_80B2E5B0)));
         }
         // observed: `andi. r0,r30,0x8000` selects the constant zero; otherwise
@@ -4568,7 +4569,7 @@ pub unsafe fn fn_80a85260(this: usize, param_2: u32) {
         } else {
             (polled.leading_zeros() >> 5) & 0xFF
         };
-        if param_2 != 0 && call2(FN_8006EF40, (this + 0x1EC) as u32, 0) != 0 {
+        if param_2 != 0 && call2(FN_8006EF40, (this + DActor::OFFSET_BC) as u32, 0) != 0 {
             alive = 0;
         }
         if alive != 0 {
@@ -4582,8 +4583,8 @@ pub unsafe fn fn_80a85260(this: usize, param_2: u32) {
             DaEnItem::at(this).set_unk_dfa(2);
         }
     } else if state == 2 {
-        let polled = call1(FN_80072BC0, (this + 0x1EC) as u32);
-        if call2(W155_FN_800976B0, this as u32, (this + 0xAC) as u32) == 0 {
+        let polled = call1(FN_80072BC0, (this + DActor::OFFSET_BC) as u32);
+        if call2(W155_FN_800976B0, this as u32, (this + DBaseActor::OFFSET_POS) as u32) == 0 {
             DBaseActor::at(this).speed_target().set_y(read_f32(crate::platform::rel(W155_F32_80B2E5B0)));
         }
         // observed: the bit test and the `cmpwi r30,0` arm both set the flag.
@@ -4591,7 +4592,7 @@ pub unsafe fn fn_80a85260(this: usize, param_2: u32) {
         if polled == 0 {
             alive = true;
         }
-        if param_2 != 0 && call2(FN_8006EF40, (this + 0x1EC) as u32, 0) != 0 {
+        if param_2 != 0 && call2(FN_8006EF40, (this + DActor::OFFSET_BC) as u32, 0) != 0 {
             alive = false;
         }
         if alive {
@@ -4602,7 +4603,7 @@ pub unsafe fn fn_80a85260(this: usize, param_2: u32) {
             }
             DaEnItem::at(this).set_unk_df4(0);
         }
-    } else if call1(FN_80072BC0, (this + 0x1EC) as u32) != 0 {
+    } else if call1(FN_80072BC0, (this + DActor::OFFSET_BC) as u32) != 0 {
         if DaEnItem::at(this).unk_df4() == 0 {
             DaEnItem::at(this).set_unk_df4(1);
             crate::platform::in_frame(crate::platform::rel(0x80A8_6070u32), || fn_80a86070(this));

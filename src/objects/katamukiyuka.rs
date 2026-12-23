@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DBaseActor};
 
 
 /// Allocates `0x498` bytes and constructs an actor with a model holder and a
@@ -263,10 +264,7 @@ pub unsafe fn fn_806afaf0(this: usize, source: usize) {
 /// # Confidence
 /// high - the offset and the single store are literal.
 pub unsafe fn fn_806afb00(this: usize, other: usize) {
-    platform::write_u16(
-        this + 0x104,
-        platform::read_u16(other + 0x104).wrapping_add(0x4000),
-    );
+    DBaseActor::at(this).angle().set_z(((DBaseActor::at(other).angle().z() as u16).wrapping_add(0x4000)) as i16);
 }
 
 /// Re-reads the stored target pointer and refreshes the heading.
@@ -360,7 +358,7 @@ pub unsafe fn fn_806afd00(this: usize) -> u32 {
     let target = platform::read_u32(this + 0x430);
     if target == 0 || crate::platform::in_frame(crate::platform::rel(0x806A_FB10u32), || fn_806afb10(this)) != 0 {
         vmethod0(this + 0x394, 0x10);
-        platform::write_u16(this + 0x474, platform::read_u16(this + 0x104));
+        platform::write_u16(this + 0x474, DBaseActor::at(this).angle().z() as u16);
         vmethod0(this + 0x434, 0xC);
     } else {
         abi_call2!(0x8006_4D10, this, 1);

@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DActor};
 
 
 /// Tears down the `+0x57C` motion block and the `+0x508` holder.
@@ -67,7 +68,7 @@ pub unsafe fn fn_806d4b50(actor: usize) {
     let input_a = platform::read_u32(masks + 4);
     let input_b = platform::read_u32(masks);
     if (input_a & platform::read_u32(actor + 0x35C)) != 0
-        || (input_b & platform::read_u32(actor + 0x358)) != 0
+        || (input_b & platform::read_u32(actor + DActor::OFFSET_UNK_358)) != 0
     {
         abi_call1!(0x800B_FF90, actor + 0x57C);
         vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_D6D0));
@@ -130,7 +131,7 @@ pub unsafe fn fn_806d4c10(actor: usize) {
         let input_a = platform::read_u32(masks + 4);
         let input_b = platform::read_u32(masks);
         if (input_a & platform::read_u32(actor + 0x35C)) == 0
-            && (input_b & platform::read_u32(actor + 0x358)) == 0
+            && (input_b & platform::read_u32(actor + DActor::OFFSET_UNK_358)) == 0
         {
             vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_D690));
             abi_call1!(crate::platform::rel(0x806D_4A20), actor);

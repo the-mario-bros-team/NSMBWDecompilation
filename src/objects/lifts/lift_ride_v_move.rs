@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DActor, DBaseActor};
 
 
 /// Tears down the `+0x56C` motion block and the `+0x508` holder.
@@ -63,7 +64,7 @@ pub unsafe fn fn_806d7b70(actor: usize) {
     let input_a = platform::read_u32(masks + 4);
     let input_b = platform::read_u32(masks);
     if (input_a & platform::read_u32(actor + 0x35C)) != 0
-        || (input_b & platform::read_u32(actor + 0x358)) != 0
+        || (input_b & platform::read_u32(actor + DActor::OFFSET_UNK_358)) != 0
     {
         vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_D8A8));
         abi_call1!(crate::platform::rel(0x806D_7A30), actor);
@@ -140,7 +141,7 @@ pub unsafe fn fn_806d7c40(actor: usize) {
         0x800C_0260,
         actor + 0x568,
         command.as_mut_ptr() as u32,
-        actor + 0xB0
+        actor + DBaseActor::OFFSET_POS + 4
     ) != 0
     {
         platform::write_u8(actor + 0x598, next & 1);
@@ -152,7 +153,7 @@ pub unsafe fn fn_806d7c40(actor: usize) {
         let input_a = platform::read_u32(input + 4);
         let input_b = platform::read_u32(input);
         if (input_a & platform::read_u32(actor + 0x35C)) == 0
-            && (input_b & platform::read_u32(actor + 0x358)) == 0
+            && (input_b & platform::read_u32(actor + DActor::OFFSET_UNK_358)) == 0
         {
             vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_D868));
             abi_call1!(crate::platform::rel(0x806D_7A30), actor);
@@ -303,9 +304,9 @@ pub unsafe fn fn_806d7a30(this: usize) {
     let count = (platform::read_f32(this + 0x58C) * platform::read_f32(crate::platform::rel(0x807C_B788))) as i32;
     let step = platform::read_f32(crate::platform::rel(0x807C_B794)); // 16.0
     let mut position = crate::platform::GuestLocal::new( [
-        platform::read_f32(this + 0xAC) + platform::read_f32(crate::platform::rel(0x807C_B78C)), // +8.0
-        platform::read_f32(this + 0xB0),
-        platform::read_f32(this + 0xB4) + platform::read_f32(crate::platform::rel(0x807C_B790)), // +32.0
+        DBaseActor::at(this).pos().x() + platform::read_f32(crate::platform::rel(0x807C_B78C)), // +8.0
+        DBaseActor::at(this).pos().y(),
+        DBaseActor::at(this).pos().z() + platform::read_f32(crate::platform::rel(0x807C_B790)), // +32.0
     ]);
 
     let mut index = 0i32;

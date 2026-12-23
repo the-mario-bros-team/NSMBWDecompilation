@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DActor};
 
 /// Constructs the unnamed `0x410`-byte `lift_turi_ashiba_wire` actor.
 ///
@@ -125,8 +126,8 @@ pub unsafe fn fn_8073c310(actor: usize) {
 /// # Confidence
 /// high - all four addresses and the constant words are literal.
 pub unsafe fn fn_8073c3c0(actor: usize) {
-    platform::write_u32(actor + 0x320, platform::read_u32(crate::platform::rel(0x807C_DD38))); // 0.0f
-    platform::write_u32(actor + 0x324, platform::read_u32(crate::platform::rel(0x807C_DD38))); // 0.0f
-    platform::write_u32(actor + 0x318, platform::read_u32(crate::platform::rel(0x807C_DD3C))); // 16.0f
-    platform::write_u32(actor + 0x31C, platform::read_u32(crate::platform::rel(0x807C_DD40))); // 736.0f
+    DActor::at(actor).visible_offset().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_DD38)))); // 0.0f
+    DActor::at(actor).visible_offset().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_DD38)))); // 0.0f
+    DActor::at(actor).visible_size().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_DD3C)))); // 16.0f
+    DActor::at(actor).visible_size().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_DD40)))); // 736.0f
 }

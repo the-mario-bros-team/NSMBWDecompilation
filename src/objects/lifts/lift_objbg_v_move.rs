@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DActor, DBaseActor};
 
 
 /// Resets the `remo_lift_up` activation flag and colour words.
@@ -78,18 +79,18 @@ pub unsafe fn fn_806ce4b0(actor: usize) {
         0x800C_0260,
         actor + 0x9A0C,
         selection.as_mut_ptr() as u32,
-        actor + 0xB0
+        actor + DBaseActor::OFFSET_POS + 4
     ) != 0
     {
         platform::write_u8(actor + 0x9B15, (next & 1) as u8);
     }
-    platform::write_u32(actor + 0xEC, platform::read_u32(actor + 0x9A0C));
+    platform::write_u32(actor + DBaseActor::OFFSET_SPEED + 4, platform::read_u32(actor + 0x9A0C));
     if platform::read_u32(actor + 0x9B08) != 0 {
         let masks = platform::read_u32(0x8042_A078) as usize;
         let input_a = platform::read_u32(masks + 4);
         let input_b = platform::read_u32(masks);
         if (input_a & platform::read_u32(actor + 0x35C)) == 0
-            && (input_b & platform::read_u32(actor + 0x358)) == 0
+            && (input_b & platform::read_u32(actor + DActor::OFFSET_UNK_358)) == 0
         {
             vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_D450));
         }

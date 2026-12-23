@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DActor, DBaseActor};
 
 
 /// Recolours the `uWm_mg_cursor_2d` pane for the panel's character colour.
@@ -304,7 +305,7 @@ pub unsafe fn fn_806fd820(this: usize) {
     abi_call5!(channel, draw, *primary & 0xFF, *secondary & 0xFF, 0, 3);
 
     if crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).unk_460() == 0 {
-        let standby = this + 0x34C;
+        let standby = this + DActor::OFFSET_SPAWN_FLAGS_PTR;
         let place = ptr_at(ptr_at(standby) + 0xA0);
         abi_call6!(
             place,
@@ -716,7 +717,7 @@ pub unsafe fn fn_806fe020(this: usize) {
         let actor = abi_call1!(0x8005_F900, index) as usize;
         if actor != 0 && abi_call2!(0x8005_6CF0, actor, 0x49) != 0 {
             let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
-            abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, (actor + 0xAC) as u32);
+            abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, (actor + DBaseActor::OFFSET_POS) as u32);
             abi_call4!(0x8019_8C30, sound, 0x5E9, position.as_ptr() as u32, 0);
         }
     }
@@ -769,7 +770,7 @@ pub unsafe fn fn_806fe860(this: usize) {
                     slot += 1;
                 }
             }
-            abi_call1!(0x800B_4AD0, this + 0x1EC);
+            abi_call1!(0x800B_4AD0, this + DActor::OFFSET_BC);
             if crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).unk_1e8() < 1 {
                 abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x5F3, 1);
                 abi_call2!(0x8019_BED0, platform::read_u32(0x8042_A4A8), 9);
@@ -1008,7 +1009,7 @@ pub unsafe fn fn_806fdbb0(this: usize) {
         return;
     }
     for row in 0..7usize {
-        let bound = platform::read_i32(this + 0x1EC + row * 4);
+        let bound = platform::read_i32(this + DActor::OFFSET_BC + row * 4);
         let mut column = 0i32;
         while column < bound {
             let next = platform::read_u8(handle as usize + row + 9).wrapping_add(1);
@@ -1406,7 +1407,7 @@ pub unsafe fn fn_806fcae0(actor: usize) {
     platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(0x8080_3408));
     abi_call5!(
         0x802D_C9A0,
-        actor + 0x74,
+        actor + DBaseActor::OFFSET_ACTOR_LINK_NEXT,
         crate::platform::rel(0x806F_CC30u32),
         crate::platform::rel(0x806F_CC60u32),
         0x10,
@@ -1429,15 +1430,15 @@ pub unsafe fn fn_806fcae0(actor: usize) {
     platform::write_u32(actor + 0x194, crate::platform::rel(0x8080_3458));
     // unknown: 0x802D7AA0 initialises a small tag/vector helper.
     abi_call1!(0x802D_7AA0, actor + 0x224);
-    platform::write_u32(actor + 0x338, 0);
-    platform::write_u32(actor + 0x33C, 0);
-    platform::write_u8(actor + 0x340, 0);
+    DActor::at(actor).set_unk_338(f32::from_bits(0));
+    DActor::at(actor).set_unk_33c(f32::from_bits(0));
+    platform::write_u8(actor + DActor::OFFSET_UNK_340, 0);
     platform::write_u8(actor + 0x341, 0);
-    platform::write_u32(actor + 0x344, 0);
-    platform::write_u32(actor + 0x348, 0);
+    DActor::at(actor).set_unk_344(f32::from_bits(0));
+    platform::write_u32(actor + DActor::OFFSET_FACING, 0);
     platform::write_u32(actor + 0x224, 0x8031_0ED8);
-    abi_call1!(0x802D_7AA0, actor + 0x34C);
-    platform::write_u32(actor + 0x34C, 0x8032_9A20);
+    abi_call1!(0x802D_7AA0, actor + DActor::OFFSET_SPAWN_FLAGS_PTR);
+    DActor::at(actor).set_spawn_flags_ptr(0x8032_9A20);
     abi_call1!(0x802D_7AA0, actor + 0x464);
     platform::write_u32(actor + 0x578, 0);
     platform::write_u32(actor + 0x57C, 0);

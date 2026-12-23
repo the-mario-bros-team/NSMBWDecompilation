@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DActor, DBaseActor};
 
 
 /// Restores the lift's steering constants and clears its steering state.
@@ -112,7 +113,7 @@ pub unsafe fn fn_806dc850(this: usize) {
 
     if platform::read_u32(this + 0x49C) != 0 {
         let quiet = (platform::read_u32(platform::read_u32(0x8042_A078) as usize + 4) & platform::read_u32(this + 0x35C)) == 0
-            && (platform::read_u32(platform::read_u32(0x8042_A078) as usize) & platform::read_u32(this + 0x358)) == 0;
+            && (platform::read_u32(platform::read_u32(0x8042_A078) as usize) & platform::read_u32(this + DActor::OFFSET_UNK_358)) == 0;
         if quiet {
             vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8082_DC68));
         }
@@ -148,15 +149,15 @@ pub unsafe fn fn_806dc850(this: usize) {
 pub unsafe fn fn_806dc9e0(this: usize) {
     call_f32x3_u32(
         0x801C_0BD0,
-        platform::read_f32(this + 0xAC),
-        platform::read_f32(this + 0xB0),
-        platform::read_f32(this + 0xB4),
-        (this + 0x7C) as u32,
+        DBaseActor::at(this).pos().x(),
+        DBaseActor::at(this).pos().y(),
+        DBaseActor::at(this).pos().z(),
+        (this + DBaseActor::OFFSET_MATRIX) as u32,
     );
-    let mut yaw = crate::platform::GuestLocal::new( [platform::read_u16(this + 0x104)]);
-    abi_call2!(0x8016_EEF0, this + 0x7C, yaw.as_mut_ptr() as u32);
-    abi_call2!(0x8016_A170, this + 0x3F0, this + 0x7C);
-    abi_call2!(0x8016_A150, this + 0x3F0, this + 0xDC);
+    let mut yaw = crate::platform::GuestLocal::new( [DBaseActor::at(this).angle().z() as u16]);
+    abi_call2!(0x8016_EEF0, this + DBaseActor::OFFSET_MATRIX, yaw.as_mut_ptr() as u32);
+    abi_call2!(0x8016_A170, this + 0x3F0, this + DBaseActor::OFFSET_MATRIX);
+    abi_call2!(0x8016_A150, this + 0x3F0, this + DBaseActor::OFFSET_SCALE);
     abi_call2!(0x8016_A1A0, this + 0x3F0, 0);
     vmethod0(this + 0x3F0, 0x14);
 }
@@ -389,11 +390,11 @@ pub unsafe fn fn_806dc660(this: usize) -> i32 {
     let mut node = platform::read_u32(this + 0x440) as usize;
     while node != 0 {
         let other = platform::read_u32(node + 4) as usize;
-        let kind = platform::read_u8(other + 0x38C);
+        let kind = DActor::at(other).kind();
         if kind == 1 || kind == 2 {
             seen = 0;
             let distance =
-                (platform::read_f32(this + 0xAC) - platform::read_f32(other + 0xAC)).abs();
+                (DBaseActor::at(this).pos().x() - DBaseActor::at(other).pos().x()).abs();
             let near = platform::read_f32(crate::platform::rel(0x807C_B950));
             let far = platform::read_f32(crate::platform::rel(0x807C_B980));
             if distance <= near || far < distance {
@@ -403,7 +404,7 @@ pub unsafe fn fn_806dc660(this: usize) -> i32 {
             } else {
                 seen = 1;
             }
-            if platform::read_f32(other + 0xAC) < platform::read_f32(this + 0xAC) {
+            if DBaseActor::at(other).pos().x() < DBaseActor::at(this).pos().x() {
                 seen = -seen;
             }
             vote += seen;

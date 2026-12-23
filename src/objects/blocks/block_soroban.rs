@@ -7,6 +7,7 @@
 
 use crate::game::enemies::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DActor, DBaseActor};
 
 
 /// Class-Y allocating constructor: `0x798` bytes, two animation holders, the
@@ -91,10 +92,10 @@ pub unsafe fn fn_80a21470(this: usize) -> u32 {
     crate::platform::in_frame(crate::platform::rel(0x80A2_17B0u32), || fn_80a217b0(this));
 
     let one = platform::read_u32(crate::platform::rel(EN58_DAT_80B2B784));
-    platform::write_u32(this + 0xDC, one);
-    platform::write_u32(this + 0xE0, one);
-    platform::write_u32(this + 0xE4, one);
-    call2_f64(EN58_FN_80021690, read_f32(this + 0xB0) as f64, this as u32);
+    DBaseActor::at(this).scale().set_x(f32::from_bits(one));
+    DBaseActor::at(this).scale().set_y(f32::from_bits(one));
+    DBaseActor::at(this).scale().set_z(f32::from_bits(one));
+    call2_f64(EN58_FN_80021690, DBaseActor::at(this).pos().y() as f64, this as u32);
 
     let minus_eight = platform::read_u32(crate::platform::rel(EN58_DAT_80B2B788));
     let eight = platform::read_u32(crate::platform::rel(EN58_DAT_80B2B78C));
@@ -114,7 +115,7 @@ pub unsafe fn fn_80a21470(this: usize) -> u32 {
         this as u32,
         (this + 0x760) as u32,
         3,
-        platform::read_u8(this + 0x38F) as u32,
+        DActor::at(this).layer() as u32,
         (this + 0x77C) as u32,
     );
 
@@ -225,14 +226,14 @@ pub unsafe fn fn_80a21670(this: usize) -> u32 {
 /// roles of the three writer helpers in this file.
 pub unsafe fn fn_80a216a0(this: usize) {
     let mut position = crate::platform::GuestLocal::new( [
-        read_f32(this + 0xAC),
-        read_f32(this + 0xB0),
-        read_f32(this + 0xB4),
+        DBaseActor::at(this).pos().x(),
+        DBaseActor::at(this).pos().y(),
+        DBaseActor::at(this).pos().z(),
     ]);
     let mut rotation = crate::platform::GuestLocal::new( [
-        platform::read_u16(this + 0x100),
-        platform::read_u16(this + 0x102),
-        platform::read_u16(this + 0x104),
+        DBaseActor::at(this).angle().x() as u16,
+        DBaseActor::at(this).angle().y() as u16,
+        DBaseActor::at(this).angle().z() as u16,
     ]);
     call3(
         FN_80064AF0,
@@ -245,7 +246,7 @@ pub unsafe fn fn_80a216a0(this: usize) {
         position[0] as f64,
         position[1] as f64,
         position[2] as f64,
-        (this + 0x7C) as u32,
+        (this + DBaseActor::OFFSET_MATRIX) as u32,
     );
 
     // observed: the export feeds `+0x102` to 0x8016EDD0, `+0x100` to
@@ -253,24 +254,24 @@ pub unsafe fn fn_80a216a0(this: usize) {
     let mut component_a = crate::platform::GuestLocal::new( [rotation[1]]);
     call2(
         FN_8016EDD0,
-        (this + 0x7C) as u32,
+        (this + DBaseActor::OFFSET_MATRIX) as u32,
         component_a.as_mut_ptr() as u32,
     );
     let mut component_b = crate::platform::GuestLocal::new( [rotation[0]]);
     call2(
         FN_8016ECB0,
-        (this + 0x7C) as u32,
+        (this + DBaseActor::OFFSET_MATRIX) as u32,
         component_b.as_mut_ptr() as u32,
     );
     let mut component_c = crate::platform::GuestLocal::new( [rotation[2]]);
     call2(
         FN_8016EEF0,
-        (this + 0x7C) as u32,
+        (this + DBaseActor::OFFSET_MATRIX) as u32,
         component_c.as_mut_ptr() as u32,
     );
 
-    call2(FN_8016A170, (this + 0x6B8) as u32, (this + 0x7C) as u32);
-    call2(FN_8016A150, (this + 0x6B8) as u32, (this + 0xDC) as u32);
+    call2(FN_8016A170, (this + 0x6B8) as u32, (this + DBaseActor::OFFSET_MATRIX) as u32);
+    call2(FN_8016A150, (this + 0x6B8) as u32, (this + DBaseActor::OFFSET_SCALE) as u32);
     call2(FN_8016A1A0, (this + 0x6B8) as u32, 0);
 
     let mut matrix = crate::platform::GuestLocal::new( [0u32; 12]);

@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DActor, DBaseActor};
 
 
 /// Refreshes the actor position from the `+0x4F4` driver and re-checks the owner.
@@ -254,7 +255,7 @@ pub unsafe fn fn_80729770(actor: usize) {
     // observed: the export prints `FUN_80728ed0()` without the `this` argument.
     if fn_80728ed0(actor) != 0 {
         let mut position = crate::platform::GuestLocal::new( [0u32; 4]);
-        abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + 0xAC);
+        abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
         abi_call4!(
             0x8019_8C30,
             platform::read_u32(0x8042_9D60),
@@ -362,7 +363,7 @@ pub unsafe fn fn_80729820(actor: usize) {
         // observed: `FUN_80728ed0(param_1)` here keeps its argument.
         if fn_80728ed0(actor) != 0 {
             let mut position = crate::platform::GuestLocal::new( [0u32; 4]);
-            abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + 0xAC);
+            abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
             abi_call4!(
                 0x8019_8C30,
                 platform::read_u32(0x8042_9D60),
@@ -458,13 +459,13 @@ pub unsafe fn fn_80728bf0() -> usize {
 pub unsafe fn fn_80728e70(actor: usize) {
     call_f32x3_u32(
         0x801C_0BD0,
-        platform::read_f32(actor + 0xAC),
-        platform::read_f32(actor + 0xB0),
-        platform::read_f32(actor + 0xB4),
-        (actor + 0x7C) as u32,
+        DBaseActor::at(actor).pos().x(),
+        DBaseActor::at(actor).pos().y(),
+        DBaseActor::at(actor).pos().z(),
+        (actor + DBaseActor::OFFSET_MATRIX) as u32,
     );
-    abi_call2!(0x8016_A170, actor + 0x3F0, actor + 0x7C);
-    abi_call2!(0x8016_A150, actor + 0x3F0, actor + 0xDC);
+    abi_call2!(0x8016_A170, actor + 0x3F0, actor + DBaseActor::OFFSET_MATRIX);
+    abi_call2!(0x8016_A150, actor + 0x3F0, actor + DBaseActor::OFFSET_SCALE);
     abi_call2!(0x8016_A1A0, actor + 0x3F0, 0);
 }
 
@@ -497,7 +498,7 @@ pub unsafe fn fn_80728ed0(actor: usize) -> u32 {
     // +0x40 its width.
     let camera = platform::read_u32(0x8042_9E00) as usize;
     let margin = platform::read_f32(crate::platform::rel(0x807C_D340));
-    let x = platform::read_f32(actor + 0xAC);
+    let x = DBaseActor::at(actor).pos().x();
 
     if x < platform::read_f32(camera + 0x38) - margin {
         return 0;
@@ -631,7 +632,7 @@ pub unsafe fn fn_80728fe0(actor: usize, mask: u32) -> u32 {
     }
 
     if children == 0 {
-        if platform::read_u8(actor + 0x38C) as i8 == 1 {
+        if DActor::at(actor).kind() as i8 == 1 {
             // observed: the vtable slot returns a pointer whose first byte is
             // the player index.
             let player = platform::read_u8(actor_method0(actor, 0x6C) as usize) as i8 as i32;

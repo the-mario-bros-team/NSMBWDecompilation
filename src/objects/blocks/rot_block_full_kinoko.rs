@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DActor, DBaseActor};
 
 /// Constructs the unnamed `0x510`-byte `cube_kinoko` actor.
 ///
@@ -186,12 +187,12 @@ pub unsafe fn fn_8072d450(object: usize, free: i32) -> usize {
 /// high - the branch, the table and the two loads are literal.
 pub unsafe fn fn_8072d3b0(actor: usize) -> u32 {
     let manager = platform::read_u32(0x8042_9D48);
-    let gravity = if platform::read_u8(actor + 0x38F) == 0 {
+    let gravity = if DActor::at(actor).layer() == 0 {
         call_f32_1(0x8006_8CE0, manager)
     } else {
         call_f32_1(0x8006_8D70, manager)
     };
-    platform::write_f32(actor + 0xB4, gravity);
+    DBaseActor::at(actor).pos().set_z(gravity);
 
     let mut variant = (platform::read_u32(actor + 4) >> 8) & 1;
     if variant > 1 {

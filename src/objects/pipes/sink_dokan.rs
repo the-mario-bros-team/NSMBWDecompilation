@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::player::*;
+use crate::game::layouts::{DBaseActor};
 
 
 // ---------------------------------------------------------------------------
@@ -101,7 +102,7 @@ pub unsafe fn fn_80062f00(this: usize) -> u32 {
     platform::call2(
         W97_POSITION_COPY_8006A4B0,
         screen.as_mut_ptr() as u32,
-        (this + 0xAC) as u32,
+        (this + DBaseActor::OFFSET_POS) as u32,
     );
     platform::call4(
         W97_DESCRIPTOR_BIND_80198C30,

@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DActor, DBaseActor};
 
 
 /// Allocates and constructs the `0xBEC0`-byte actor with vtable `0x80801210`.
@@ -55,7 +56,7 @@ pub unsafe fn fn_806f2e50() -> usize {
     crate::platform::in_frame(0x800C_D710, || fn_800cd710(this));
     platform::write_u32(this + DBase::OFFSET_VPTR, crate::platform::rel(0x8080_1210));
     // unknown: 0x80069020 initialises the +0x138 animation holder.
-    abi_call1!(0x8006_9020, this + 0x138);
+    abi_call1!(0x8006_9020, this + DActor::OFFSET_UNK_138);
     platform::write_u32(this + 0x154, 0);
     // observed: the two CTR loops clear this exact 0x9C-byte span.
     let mut cursor = this + 0x158;
@@ -145,7 +146,7 @@ pub unsafe fn fn_806f3350(this: usize) {
 
     abi_call5!(
         0x8006_90C0,
-        this + 0x138,
+        this + DActor::OFFSET_UNK_138,
         0xFFFF_FFFF,
         platform::read_u32(0x8037_7C48),
         0,
@@ -206,7 +207,7 @@ pub unsafe fn fn_806f3350(this: usize) {
                 0x8016_9D90,
                 pane_object,
                 binding_pair.as_mut_ptr() as u32,
-                this + 0x138,
+                this + DActor::OFFSET_UNK_138,
                 0x736F,
                 1,
                 0
@@ -238,7 +239,7 @@ pub unsafe fn fn_806f3350(this: usize) {
                         chain_a + slot * 0x38,
                         pair.as_mut_ptr() as u32,
                         (pair.as_ptr() as usize + 4) as u32,
-                        this + 0x138,
+                        this + DActor::OFFSET_UNK_138,
                         0
                     );
                     if slot == 0 {
@@ -265,7 +266,7 @@ pub unsafe fn fn_806f3350(this: usize) {
                         chain_b + slot * 0x2C,
                         pair.as_mut_ptr() as u32,
                         (pair.as_ptr() as usize + 4) as u32,
-                        this + 0x138,
+                        this + DActor::OFFSET_UNK_138,
                         0,
                         1
                     );
@@ -294,7 +295,7 @@ pub unsafe fn fn_806f3350(this: usize) {
                         chain_c + slot * 0x2C,
                         pair.as_mut_ptr() as u32,
                         (pair.as_ptr() as usize + 4) as u32,
-                        this + 0x138,
+                        this + DActor::OFFSET_UNK_138,
                         0,
                         1
                     );
@@ -323,7 +324,7 @@ pub unsafe fn fn_806f3350(this: usize) {
                         chain_d + slot * 0x2C,
                         pair.as_mut_ptr() as u32,
                         (pair.as_ptr() as usize + 4) as u32,
-                        this + 0x138,
+                        this + DActor::OFFSET_UNK_138,
                         0,
                         1
                     );
@@ -367,7 +368,7 @@ pub unsafe fn fn_806f3350(this: usize) {
     }
 
     platform::write_u8(this + 0xBEB5, 0);
-    abi_call1!(0x8006_90E0, this + 0x138);
+    abi_call1!(0x8006_90E0, this + DActor::OFFSET_UNK_138);
 }
 
 /// Rebuilds the `+0x7C` transform and its `0x40`-strided `+0x1F4` child nodes
@@ -420,25 +421,25 @@ pub unsafe fn fn_806f42f0(this: usize) -> u32 {
                 origin[0],
                 origin[1],
                 origin[2],
-                (this + 0x7C) as u32,
+                (this + DBaseActor::OFFSET_MATRIX) as u32,
             );
             let mut angles = crate::platform::GuestLocal::new( [0u16; 3]);
             abi_call2!(
                 0x8016_EDD0,
-                this + 0x7C,
+                this + DBaseActor::OFFSET_MATRIX,
                 (angles.as_mut_ptr().add(0) as *mut u16) as u32
             );
             abi_call2!(
                 0x8016_ECB0,
-                this + 0x7C,
+                this + DBaseActor::OFFSET_MATRIX,
                 (angles.as_mut_ptr().add(1) as *mut u16) as u32
             );
             abi_call2!(
                 0x8016_EEF0,
-                this + 0x7C,
+                this + DBaseActor::OFFSET_MATRIX,
                 (angles.as_mut_ptr().add(2) as *mut u16) as u32
             );
-            abi_call2!(0x8016_A170, node, this + 0x7C);
+            abi_call2!(0x8016_A170, node, this + DBaseActor::OFFSET_MATRIX);
             let mut scale = crate::platform::GuestLocal::new( [
                 platform::read_f32(crate::platform::rel(0x807C_C110)),
                 platform::read_f32(crate::platform::rel(0x807C_C110)),

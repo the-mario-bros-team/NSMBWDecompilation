@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DActor, DBaseActor};
 
 
 /// Destroys and optionally frees a `0x8016A740`-based object.
@@ -89,11 +90,11 @@ pub unsafe fn fn_80701390(player: usize) {
     }
 
     // observed: `[0x8042A078]` is a pointer to the two input-mask words.
-    let mut active = platform::read_u16(player + 0x354) == 0;
+    let mut active = platform::read_u16(player + DActor::OFFSET_UNK_354) == 0;
     if !active {
         let input = ptr_at(0x8042_A078);
         let pressed = (platform::read_u32(input + 4) & platform::read_u32(player + 0x35C))
-            | (platform::read_u32(input) & platform::read_u32(player + 0x358));
+            | (platform::read_u32(input) & platform::read_u32(player + DActor::OFFSET_UNK_358));
         active = pressed != 0;
     }
     if !active {
@@ -129,7 +130,7 @@ pub unsafe fn fn_80701390(player: usize) {
                     abi_call4!(0x8010_2260, 3, 0, 2, 5);
                 }
                 // observed: `0x807CC528` is 64.0, subtracted from the slot height.
-                let mut height = crate::platform::GuestLocal::new( [platform::read_f32(player + 0xAC) - 64.0f32]);
+                let mut height = crate::platform::GuestLocal::new( [DBaseActor::at(player).pos().x() - 64.0f32]);
                 abi_call3!(
                     0x8005_2080,
                     handle as u32,

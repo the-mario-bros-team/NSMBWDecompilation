@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DBaseActor};
 
 
 /// Counts down the ambient effect timer and posts a `2/0/1` effect record.
@@ -236,8 +237,8 @@ pub unsafe fn fn_80707f40(this: usize) -> u32 {
 
     let result = call_f32x2_u32(
         0x8007_0BA0,
-        platform::read_f32(this + 0xAC),
-        platform::read_f32(this + 0xB0),
+        DBaseActor::at(this).pos().x(),
+        DBaseActor::at(this).pos().y(),
         0,
     );
     result.leading_zeros() >> 5

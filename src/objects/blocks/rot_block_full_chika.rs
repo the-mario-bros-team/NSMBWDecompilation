@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DBaseActor};
 
 
 /// Loads `g3d/lift_zen_chika_pori.brres` and its indexed `S` pane.
@@ -125,7 +126,7 @@ pub unsafe fn fn_8072cab0(actor: usize, index: usize) {
 /// # Confidence
 /// high - the mask, clamp, table base and both calls are literal.
 pub unsafe fn fn_8072cc60(this: usize) -> u32 {
-    platform::write_f32(this + 0xB4, platform::read_f32(crate::platform::rel(0x807C_D528)));
+    DBaseActor::at(this).pos().set_z(platform::read_f32(crate::platform::rel(0x807C_D528)));
     let mut variant = (platform::read_u32(this + 4) >> 8) & 3;
     if variant > 2 {
         variant = 2;

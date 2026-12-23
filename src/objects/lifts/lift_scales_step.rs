@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DActor};
 
 
 /// Constructs the actor whose class vtable is `0x807FBA7C`.
@@ -131,7 +132,7 @@ pub unsafe fn fn_806db6e0(this: usize) {
     let mut node = crate::game::layouts::DaLiftScalesStep::at(this as usize).unk_500() as usize;
     while node != 0 {
         let rider = platform::read_u32(node + 4) as usize;
-        let kind = platform::read_u8(rider + 0x38C);
+        let kind = DActor::at(rider).kind();
         if kind == 1 || kind == 2 {
             let pointer = actor_method0(rider, 0x6C) as usize;
             // observed: `*pcVar4` is a signed char, so `-1` becomes

@@ -7,6 +7,7 @@
 
 use crate::game::enemies::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DBaseActor, DEn};
 
 
 /// Sends the `0x3C` message for the given player slot at the actor position.
@@ -465,7 +466,7 @@ pub unsafe fn fn_80a1d130(this: usize) {
                     0,
                 );
                 let mut point = crate::platform::GuestLocal::new( [0u32; 4]);
-                call2(FN_8006A4B0, point.as_mut_ptr() as u32, (this + 0xAC) as u32);
+                call2(FN_8006A4B0, point.as_mut_ptr() as u32, (this + DBaseActor::OFFSET_POS) as u32);
                 call4(
                     FN_80198C30,
                     platform::read_u32(DAT_80429D60),
@@ -940,7 +941,7 @@ pub unsafe fn fn_80a1c790(index: usize) -> u8 {
 /// the effect chain.
 pub unsafe fn fn_80a1c7a0(this: usize) -> u32 {
     if platform::read_u8(this + 0x680) == 1
-        && platform::read_u16(this + 0x500) == 0
+        && DEn::at(this).timer_0() == 0
         && platform::read_u32(this + 0x800) == 4
         && platform::read_u16(this + 0x812) == 0
     {
@@ -955,7 +956,7 @@ pub unsafe fn fn_80a1c7a0(this: usize) -> u32 {
         if crate::platform::in_frame(crate::platform::rel(0x80A1_CB70u32), || fn_80a1cb70(this, player as i8 as i32)) == 0 {
             let colour = call1(EN116_FN_80069530, player as i8 as i32 as u32);
             let mut point = crate::platform::GuestLocal::new( [0u32; 4]);
-            call2(FN_8006A4B0, point.as_mut_ptr() as u32, (this + 0xAC) as u32);
+            call2(FN_8006A4B0, point.as_mut_ptr() as u32, (this + DBaseActor::OFFSET_POS) as u32);
             call4(
                 FN_80198C30,
                 platform::read_u32(DAT_80429D60),
@@ -964,10 +965,10 @@ pub unsafe fn fn_80a1c7a0(this: usize) -> u32 {
                 colour,
             );
             let limit = read_f32(crate::platform::rel(EN116_DAT_80B2B624));
-            platform::write_u16(this + 0x500, 8);
-            let vertical = read_f32(this + 0xEC);
+            DEn::at(this).set_timer_0(8);
+            let vertical = DBaseActor::at(this).speed().y();
             if vertical < limit {
-                write_f32(this + 0xEC, -vertical);
+                DBaseActor::at(this).speed().set_y(-vertical);
             }
         }
     }

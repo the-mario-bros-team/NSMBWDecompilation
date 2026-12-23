@@ -7,6 +7,8 @@
 
 use crate::game::enemies::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DActor};
+use crate::game::layouts::{DBaseActor, DEn};
 
 
 /// Spawns the balloon's burst effect.
@@ -272,14 +274,14 @@ pub unsafe fn fn_80a6ba60() -> usize {
 pub unsafe fn fn_80a6bd30(actor: usize) {
     let mut vector = crate::platform::GuestLocal::new( [0u32; 3]);
     let base = vector.as_mut_ptr() as usize;
-    write_f32(base, read_f32(actor + 0xAC));
-    write_f32(base + 4, read_f32(actor + 0xB0));
-    write_f32(base + 8, read_f32(actor + 0xB4));
+    write_f32(base, DBaseActor::at(actor).pos().x());
+    write_f32(base + 4, DBaseActor::at(actor).pos().y());
+    write_f32(base + 8, DBaseActor::at(actor).pos().z());
 
     let mut angles = crate::platform::GuestLocal::new( [0u16; 3]);
-    angles[0] = platform::read_u16(actor + 0x100);
-    angles[1] = platform::read_u16(actor + 0x102);
-    angles[2] = platform::read_u16(actor + 0x104);
+    angles[0] = DBaseActor::at(actor).angle().x() as u16;
+    angles[1] = DBaseActor::at(actor).angle().y() as u16;
+    angles[2] = DBaseActor::at(actor).angle().z() as u16;
     call3(
         FN_80064AF0,
         base as u32,
@@ -291,35 +293,35 @@ pub unsafe fn fn_80a6bd30(actor: usize) {
         read_f32(base) as f64,
         (read_f32(crate::platform::rel(DAT_80B2D880)) + read_f32(base + 4)) as f64,
         read_f32(base + 8) as f64,
-        (actor + 0x7C) as u32,
+        (actor + DBaseActor::OFFSET_MATRIX) as u32,
     );
 
     let mut angle = crate::platform::GuestLocal::new( [0u16; 1]);
     angle[0] = angles[1];
     call2(
         FN_8016EDD0,
-        (actor + 0x7C) as u32,
+        (actor + DBaseActor::OFFSET_MATRIX) as u32,
         angle.as_ptr() as usize as u32,
     );
     angle[0] = angles[0];
     call2(
         FN_8016ECB0,
-        (actor + 0x7C) as u32,
+        (actor + DBaseActor::OFFSET_MATRIX) as u32,
         angle.as_ptr() as usize as u32,
     );
     angle[0] = angles[2];
     call2(
         FN_8016EEF0,
-        (actor + 0x7C) as u32,
+        (actor + DBaseActor::OFFSET_MATRIX) as u32,
         angle.as_ptr() as usize as u32,
     );
-    call2(FN_8016A170, (actor + 0x544) as u32, (actor + 0x7C) as u32);
+    call2(FN_8016A170, (actor + 0x544) as u32, (actor + DBaseActor::OFFSET_MATRIX) as u32);
 
     let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
     let position_base = position.as_mut_ptr() as usize;
-    platform::write_u32(position_base, platform::read_u32(actor + 0x464));
-    platform::write_u32(position_base + 4, platform::read_u32(actor + 0x468));
-    platform::write_u32(position_base + 8, platform::read_u32(actor + 0x46C));
+    platform::write_u32(position_base, DEn::at(actor).boyo_scale().x().to_bits());
+    platform::write_u32(position_base + 4, DEn::at(actor).boyo_scale().y().to_bits());
+    platform::write_u32(position_base + 8, DEn::at(actor).boyo_scale().z().to_bits());
     call2(
         FN_8016A150,
         (actor + 0x544) as u32,
@@ -355,7 +357,7 @@ pub unsafe fn fn_80a6bd30(actor: usize) {
 /// the two indirections.
 pub unsafe fn fn_80a6be30(owner: usize, target: usize) {
     let other = platform::read_u32(target + 4) as usize;
-    let state = platform::read_u8(other + 0x38C);
+    let state = DActor::at(other).kind();
     if state == 1 || state == 2 {
         let destination = platform::read_u32(owner + 4) as usize;
         let vtable = platform::read_u32(other + DBase::OFFSET_VPTR) as usize;
@@ -416,8 +418,8 @@ pub unsafe fn fn_80a6be90(actor: usize) -> u32 {
     }
 
     let mut sparkle = crate::platform::GuestLocal::new( [0u32; 3]);
-    write_f32(sparkle.as_mut_ptr() as usize, read_f32(actor + 0xAC));
-    write_f32(sparkle.as_mut_ptr() as usize + 4, read_f32(actor + 0xB0));
+    write_f32(sparkle.as_mut_ptr() as usize, DBaseActor::at(actor).pos().x());
+    write_f32(sparkle.as_mut_ptr() as usize + 4, DBaseActor::at(actor).pos().y());
     platform::write_u32(
         sparkle.as_mut_ptr() as usize + 8,
         platform::read_u32(crate::platform::rel(DAT_80B2D8A8)),
@@ -433,9 +435,9 @@ pub unsafe fn fn_80a6be90(actor: usize) -> u32 {
 
     let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
     let base = position.as_mut_ptr() as usize;
-    platform::write_u32(base, platform::read_u32(actor + 0xAC));
-    write_f32(base + 4, read_f32(actor + 0xB0) + read_f32(crate::platform::rel(DAT_80B2D8AC)));
-    platform::write_u32(base + 8, platform::read_u32(actor + 0xB4));
+    platform::write_u32(base, DBaseActor::at(actor).pos().x().to_bits());
+    write_f32(base + 4, DBaseActor::at(actor).pos().y() + read_f32(crate::platform::rel(DAT_80B2D8AC)));
+    platform::write_u32(base + 8, DBaseActor::at(actor).pos().z().to_bits());
     call3(
         FN_800B34D0,
         base as u32,
@@ -452,7 +454,7 @@ pub unsafe fn fn_80a6be90(actor: usize) -> u32 {
         call2(
             FN_8006A4B0,
             out.as_mut_ptr() as usize as u32,
-            (actor + 0xAC) as u32,
+            (actor + DBaseActor::OFFSET_POS) as u32,
         );
         call4(
             FN_80198C30,
@@ -499,7 +501,7 @@ pub unsafe fn fn_80a6be90(actor: usize) -> u32 {
         call2(
             FN_8006A4B0,
             out.as_mut_ptr() as usize as u32,
-            (actor + 0xAC) as u32,
+            (actor + DBaseActor::OFFSET_POS) as u32,
         );
         call4(
             FN_80198C30,

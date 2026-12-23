@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DBaseActor};
 
 
 /// Steps a downward probe until both side probes hit, then stores the swept
@@ -38,9 +39,9 @@ pub unsafe fn fn_80736890(this: usize) {
     // 0x807CDA48 = 16.0 (step and result scale), 0x807CDA54 = 24.0,
     // 0x807CDA58 = 8.0.
     let count = (platform::read_u32(this + 4) >> 16) & 0xFF;
-    let lateral = platform::read_f32(this + 0xB0);
+    let lateral = DBaseActor::at(this).pos().y();
 
-    let mut vertical = platform::read_f32(this + 0xAC) - 8.0;
+    let mut vertical = DBaseActor::at(this).pos().x() - 8.0;
     let mut steps = 0u32;
     while steps < count {
         let left = call_f32x2_u32(0x8007_0BA0, vertical, lateral + 24.0, 0);

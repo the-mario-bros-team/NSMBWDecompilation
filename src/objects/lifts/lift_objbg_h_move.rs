@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DActor, DBaseActor};
 
 
 /// Selects the next pose from the two-word table and republishes the default
@@ -37,7 +38,7 @@ use crate::game::layouts::DBase;
 /// # Confidence
 /// high - both table reads, the index write and the input test are explicit.
 pub unsafe fn fn_806cd950(actor: usize) {
-    let index = platform::read_u8(actor + 0x348) & 1;
+    let index = DActor::at(actor).facing() & 1;
     let next = index as u32 + 1;
     let mut selection = crate::platform::GuestLocal::new( [
         index as u32,
@@ -52,14 +53,14 @@ pub unsafe fn fn_806cd950(actor: usize) {
         actor + 0x9B10
     ) != 0
     {
-        platform::write_u8(actor + 0x348, (next & 1) as u8);
+        DActor::at(actor).set_facing((next & 1) as u8);
     }
     if platform::read_u32(actor + 0x9B30) != 0 {
         let masks = platform::read_u32(0x8042_A078) as usize;
         let input_a = platform::read_u32(masks + 4);
         let input_b = platform::read_u32(masks);
         if (input_a & platform::read_u32(actor + 0x35C)) == 0
-            && (input_b & platform::read_u32(actor + 0x358)) == 0
+            && (input_b & platform::read_u32(actor + DActor::OFFSET_UNK_358)) == 0
         {
             vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_D3D0));
         }
@@ -357,9 +358,9 @@ pub unsafe fn fn_806cde30(interface: usize, object: u32) -> u32 {
 /// high - the probe inputs and the nonzero normalisation are explicit.
 pub unsafe fn fn_806cd760(actor: usize) -> u32 {
     let mut position = crate::platform::GuestLocal::new( [
-        platform::read_f32(actor + 0xAC) + platform::read_f32(actor + 0x9B10),
-        platform::read_f32(actor + 0xB0),
-        platform::read_f32(actor + 0xB4),
+        DBaseActor::at(actor).pos().x() + platform::read_f32(actor + 0x9B10),
+        DBaseActor::at(actor).pos().y(),
+        DBaseActor::at(actor).pos().z(),
     ]);
     let mut extents = crate::platform::GuestLocal::new( [
         platform::read_f32(crate::platform::rel(0x807C_B374)),
@@ -374,7 +375,7 @@ pub unsafe fn fn_806cd760(actor: usize) -> u32 {
         position.as_mut_ptr() as u32,
         actor + 0x9AF0,
         extents.as_mut_ptr() as u32,
-        platform::read_u8(actor + 0x349)
+        DActor::at(actor).unk_349()
     );
     if hit != 0 {
         1

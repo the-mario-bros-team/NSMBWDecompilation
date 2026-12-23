@@ -7,6 +7,8 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DActor};
+use crate::game::layouts::{DBaseActor};
 
 
 /// Sets the bolt position from its second mover and raises the release event.
@@ -135,7 +137,7 @@ pub unsafe fn fn_806eb6b0(actor: usize) {
         if flag == 0 {
             let owner_word = platform::read_u32(actor);
             crate::game::layouts::DBaseActor::at(actor as usize).angle().set_y(((crate::game::layouts::DBaseActor::at(actor as usize).angle().y() as u16).wrapping_sub(slot[0])) as i16);
-            abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + 0xAC);
+            abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
             abi_call5!(
                 0x8019_9390,
                 platform::read_u32(0x8042_9D60),
@@ -156,7 +158,7 @@ pub unsafe fn fn_806eb6b0(actor: usize) {
         if flag == 0 {
             let owner_word = platform::read_u32(actor);
             crate::game::layouts::DBaseActor::at(actor as usize).angle().set_y(((crate::game::layouts::DBaseActor::at(actor as usize).angle().y() as u16).wrapping_sub(0x333)) as i16);
-            abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + 0xAC);
+            abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
             abi_call5!(
                 0x8019_9390,
                 platform::read_u32(0x8042_9D60),
@@ -485,7 +487,7 @@ pub unsafe fn fn_806eae50(actor: usize, out_slot: u32, out_mask: u32, out_held: 
     let mut entry = platform::read_u32(actor + 0x5A4) as usize;
     while entry != 0 {
         let other = platform::read_u32(entry + 4) as usize;
-        if platform::read_u8(other + 0x38C) == 1 {
+        if DActor::at(other).kind() == 1 {
             let character = platform::read_u8(actor_method0(other, 0x6C) as usize);
             // observed 0x806EAEB0 `extsb r24` + 0x806EAEB4 `cmpli 4` + `bc 4,0`: the
             // unsigned compare rejects 0x80..0xFF, so the byte < 4 test is the guard.
@@ -495,7 +497,7 @@ pub unsafe fn fn_806eae50(actor: usize, out_slot: u32, out_mask: u32, out_held: 
             {
                 let bit = 1u32 << (character as u32 & 0x1F);
                 platform::write_u32(out_mask, platform::read_u32(out_mask) | bit);
-                call_f32_u32(0x8012_8E60, platform::read_f32(actor + 0xAC), other as u32);
+                call_f32_u32(0x8012_8E60, DBaseActor::at(actor).pos().x(), other as u32);
 
                 if abi_call2!(0x8005_6CF0, other, 0x2B) != 0 {
                     let carried = platform::read_u16(other + 0x2520) as i16;
@@ -548,7 +550,7 @@ pub unsafe fn fn_806eaf80(actor: usize) {
         let mut entry = platform::read_u32(block + 0x10) as usize;
         while entry != 0 {
             let other = platform::read_u32(entry + 4) as usize;
-            if platform::read_u8(other + 0x38C) == 1 {
+            if DActor::at(other).kind() == 1 {
                 abi_call3!(0x8005_6370, other, actor, 9);
             }
             entry = platform::read_u32(entry + 0xC) as usize;

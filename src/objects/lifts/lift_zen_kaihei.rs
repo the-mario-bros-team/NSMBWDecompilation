@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DActor, DBaseActor};
 
 
 /// Per-frame composite for the `lift_zen_kaihei` actor.
@@ -325,9 +326,9 @@ pub unsafe fn fn_806e4e90(actor: usize, mode: u32) {
 /// high - the one flag and the two word copies are literal.
 pub unsafe fn fn_806e52a0(actor: usize) {
     if platform::read_u8(actor + 0x49D) == 0 {
-        platform::write_u32(actor + 0x584, platform::read_u32(actor + 0xAC));
+        platform::write_u32(actor + 0x584, DBaseActor::at(actor).pos().x().to_bits());
     } else {
-        platform::write_u32(actor + 0x584, platform::read_u32(actor + 0xB0));
+        platform::write_u32(actor + 0x584, DBaseActor::at(actor).pos().y().to_bits());
     }
 }
 
@@ -358,9 +359,9 @@ pub unsafe fn fn_806e52a0(actor: usize) {
 pub unsafe fn fn_806e52d0(actor: usize) {
     let position = platform::read_f32(actor + 0x584) + platform::read_f32(actor + 0x484);
     if platform::read_u8(actor + 0x49D) == 0 {
-        platform::write_f32(actor + 0xAC, position);
+        DBaseActor::at(actor).pos().set_x(position);
     } else {
-        platform::write_f32(actor + 0xB0, position);
+        DBaseActor::at(actor).pos().set_y(position);
     }
 }
 
@@ -591,16 +592,13 @@ pub unsafe fn fn_806e5370(this: usize) -> u32 {
     let base = platform::read_f32(crate::platform::rel(0x807C_BCB8)); // -16.0
     let height = if latch == 0 { base - step } else { base + step };
 
-    platform::write_f32(this + 0x320, platform::read_f32(crate::platform::rel(0x807C_BCC0))); // 24.0
-    platform::write_f32(this + 0x324, height);
-    platform::write_f32(this + 0x318, platform::read_f32(crate::platform::rel(0x807C_BCC4))); // 48.0
-    platform::write_f32(
-        this + 0x31C,
-        platform::read_f32(crate::platform::rel(0x807C_BCC8)) + platform::read_f32(crate::platform::rel(0x807C_BCCC)) * index as f32,
-    );
-    platform::write_f32(this + 0xD0, platform::read_f32(crate::platform::rel(0x807C_BCC0))); // 24.0
-    platform::write_f32(this + 0xD4, platform::read_f32(crate::platform::rel(0x807C_BCB8))); // -16.0
-    platform::write_f32(this + 0xD8, platform::read_f32(crate::platform::rel(0x807C_BCA4))); // 0.0
+    DActor::at(this).visible_offset().set_x(platform::read_f32(crate::platform::rel(0x807C_BCC0))); // 24.0
+    DActor::at(this).visible_offset().set_y(height);
+    DActor::at(this).visible_size().set_x(platform::read_f32(crate::platform::rel(0x807C_BCC4))); // 48.0
+    DActor::at(this).visible_size().set_y(platform::read_f32(crate::platform::rel(0x807C_BCC8)) + platform::read_f32(crate::platform::rel(0x807C_BCCC)) * index as f32);
+    DBaseActor::at(this).center_offset().set_x(platform::read_f32(crate::platform::rel(0x807C_BCC0))); // 24.0
+    DBaseActor::at(this).center_offset().set_y(platform::read_f32(crate::platform::rel(0x807C_BCB8))); // -16.0
+    DBaseActor::at(this).center_offset().set_z(platform::read_f32(crate::platform::rel(0x807C_BCA4))); // 0.0
 
     abi_call1!(crate::platform::rel(0x806E_4DA0), this);
     call_f32x4_u32x8(
@@ -670,10 +668,10 @@ pub unsafe fn fn_806e5580(actor: usize) -> u32 {
         position[0],
         position[1],
         position[2],
-        (actor + 0x7C) as u32,
+        (actor + DBaseActor::OFFSET_MATRIX) as u32,
     );
-    abi_call2!(0x8016_A170, actor + 0x3F0, actor + 0x7C);
-    abi_call2!(0x8016_A150, actor + 0x3F0, actor + 0xDC);
+    abi_call2!(0x8016_A170, actor + 0x3F0, actor + DBaseActor::OFFSET_MATRIX);
+    abi_call2!(0x8016_A150, actor + 0x3F0, actor + DBaseActor::OFFSET_SCALE);
     vmethod0(actor + 0x3F0, 0x14);
     1
 }

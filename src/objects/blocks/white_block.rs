@@ -7,6 +7,7 @@
 
 use crate::game::enemies::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DActor, DBaseActor};
 
 
 /// Clears the twelve per-player record bytes at `+0x744..+0x74F` and the two
@@ -150,7 +151,7 @@ pub unsafe fn fn_80b25eb0(actor: usize, mode: i32, slot: i32) -> f64 {
 pub unsafe fn fn_80b25f40(actor: usize, player: usize, mode: u32, slot: u32) {
     let sound = platform::read_u32(DAT_80429D60);
     let mut point = crate::platform::GuestLocal::new( [0u32; 2]);
-    call2(FN_8006A4B0, point.as_mut_ptr() as u32, (actor + 0xAC) as u32);
+    call2(FN_8006A4B0, point.as_mut_ptr() as u32, (actor + DBaseActor::OFFSET_POS) as u32);
     call4(FN_80198C30, sound, 0x279, point.as_ptr() as u32, 0);
 
     let rate = fn_80b25eb0(actor, mode as i32, slot as i32);
@@ -159,7 +160,7 @@ pub unsafe fn fn_80b25f40(actor: usize, player: usize, mode: u32, slot: u32) {
     call6_f64x2(
         blend,
         rate,
-        read_f32(player + 0x10C) as f64,
+        DBaseActor::at(player).forward_speed() as f64,
         player as u32,
         1,
         1,
@@ -193,7 +194,7 @@ pub unsafe fn fn_80b25fe0(actor: usize, player: usize, mode: u32, slot: u32) {
     call4_f64x2(
         W110_FN_80146D00,
         rate,
-        read_f32(player + 0x10C) as f64,
+        DBaseActor::at(player).forward_speed() as f64,
         player as u32,
         1,
     );
@@ -225,7 +226,7 @@ pub unsafe fn fn_80b25fe0(actor: usize, player: usize, mode: u32, slot: u32) {
 pub unsafe fn fn_80b26030(actor: usize, player: usize, mode: u32) {
     let sound = platform::read_u32(DAT_80429D60);
     let mut point = crate::platform::GuestLocal::new( [0u32; 2]);
-    call2(FN_8006A4B0, point.as_mut_ptr() as u32, (actor + 0xAC) as u32);
+    call2(FN_8006A4B0, point.as_mut_ptr() as u32, (actor + DBaseActor::OFFSET_POS) as u32);
     call4(FN_80198C30, sound, 0x278, point.as_ptr() as u32, 0);
 
     let rate = read_f32(crate::platform::rel(W110_FLATTEN_RATE) + (mode & 0xFF) as usize * 4);
@@ -234,7 +235,7 @@ pub unsafe fn fn_80b26030(actor: usize, player: usize, mode: u32) {
     call6_f64x2(
         blend,
         rate as f64,
-        read_f32(player + 0x10C) as f64,
+        DBaseActor::at(player).forward_speed() as f64,
         player as u32,
         1,
         2,
@@ -305,7 +306,7 @@ pub unsafe fn fn_80b260d0(actor: usize) {
 
                     let sound = platform::read_u32(DAT_80429D60);
                     let mut point = crate::platform::GuestLocal::new( [0u32; 2]);
-                    call2(FN_8006A4B0, point.as_mut_ptr() as u32, (actor + 0xAC) as u32);
+                    call2(FN_8006A4B0, point.as_mut_ptr() as u32, (actor + DBaseActor::OFFSET_POS) as u32);
                     call4(FN_80198C30, sound, 0x278, point.as_ptr() as u32, 0);
 
                     let mode = kind.wrapping_sub(1);
@@ -1031,14 +1032,14 @@ pub unsafe fn fn_80b25650() -> u32 {
 /// high - the position/angle copy, the `8.0` lift and every call are literal.
 pub unsafe fn fn_80b25830(actor: usize) -> u32 {
     let mut position = crate::platform::GuestLocal::new( [
-        read_f32(actor + 0xAC),
-        read_f32(actor + 0xB0),
-        read_f32(actor + 0xB4),
+        DBaseActor::at(actor).pos().x(),
+        DBaseActor::at(actor).pos().y(),
+        DBaseActor::at(actor).pos().z(),
     ]);
     let angles = crate::platform::GuestLocal::new( [
-        platform::read_u16(actor + 0x100),
-        platform::read_u16(actor + 0x102),
-        platform::read_u16(actor + 0x104),
+        DBaseActor::at(actor).angle().x() as u16,
+        DBaseActor::at(actor).angle().y() as u16,
+        DBaseActor::at(actor).angle().z() as u16,
     ]);
 
     call3(
@@ -1052,18 +1053,18 @@ pub unsafe fn fn_80b25830(actor: usize) -> u32 {
         position[0] as f64,
         (read_f32(crate::platform::rel(W110_PLACE_LIFT)) + position[1]) as f64,
         position[2] as f64,
-        (actor + 0x7C) as u32,
+        (actor + DBaseActor::OFFSET_MATRIX) as u32,
     );
 
-    let mut pitch = crate::platform::GuestLocal::new( [platform::read_u16(actor + 0x102), 0u16]);
-    call2(FN_8016EDD0, (actor + 0x7C) as u32, pitch.as_ptr() as u32);
-    let mut yaw = crate::platform::GuestLocal::new( [platform::read_u16(actor + 0x100), 0u16]);
-    call2(FN_8016ECB0, (actor + 0x7C) as u32, yaw.as_ptr() as u32);
-    let mut roll = crate::platform::GuestLocal::new( [platform::read_u16(actor + 0x104), 0u16]);
-    call2(FN_8016EEF0, (actor + 0x7C) as u32, roll.as_ptr() as u32);
+    let mut pitch = crate::platform::GuestLocal::new( [DBaseActor::at(actor).angle().y() as u16, 0u16]);
+    call2(FN_8016EDD0, (actor + DBaseActor::OFFSET_MATRIX) as u32, pitch.as_ptr() as u32);
+    let mut yaw = crate::platform::GuestLocal::new( [DBaseActor::at(actor).angle().x() as u16, 0u16]);
+    call2(FN_8016ECB0, (actor + DBaseActor::OFFSET_MATRIX) as u32, yaw.as_ptr() as u32);
+    let mut roll = crate::platform::GuestLocal::new( [DBaseActor::at(actor).angle().z() as u16, 0u16]);
+    call2(FN_8016EEF0, (actor + DBaseActor::OFFSET_MATRIX) as u32, roll.as_ptr() as u32);
 
-    call2(FN_8016A170, (actor + 0x6B8) as u32, (actor + 0x7C) as u32);
-    call2(FN_8016A150, (actor + 0x6B8) as u32, (actor + 0xDC) as u32);
+    call2(FN_8016A170, (actor + 0x6B8) as u32, (actor + DBaseActor::OFFSET_MATRIX) as u32);
+    call2(FN_8016A150, (actor + 0x6B8) as u32, (actor + DBaseActor::OFFSET_SCALE) as u32);
     call2(FN_8016A1A0, (actor + 0x6B8) as u32, 0);
     invoke_slot(actor + 0x6B8, 0x14);
     1
@@ -1197,7 +1198,7 @@ pub unsafe fn fn_80b25a20(actor: usize, player: usize, mode: u32) {
     let bit = 1u8.wrapping_shl(index as u32);
     let handle: u32;
 
-    if platform::read_u8(player + 0x38C) == 2 {
+    if DActor::at(player).kind() == 2 {
         platform::write_u8(actor + 0x72E, platform::read_u8(actor + 0x72E) | bit);
         platform::write_u8(actor + 0x730, platform::read_u8(actor + 0x730) | bit);
         platform::write_u8(actor + 0x734, platform::read_u8(actor + 0x734) | bit);
@@ -1269,10 +1270,7 @@ pub unsafe fn fn_80b25ca0(actor: usize, child: usize) {
 pub unsafe fn fn_80b25d10(actor: usize, child: usize) {
     let id = platform::read_u8(child + 0x38C);
     if id == 1 || id == 2 {
-        platform::write_u8(
-            actor + 0x38D,
-            platform::read_u8(w110_player_index(child)),
-        );
+        DActor::at(actor).set_owner_player((platform::read_u8(w110_player_index(child))) as i8);
         platform::write_u8(actor + 0x67F, 1);
         platform::in_frame(crate::platform::rel(0x80B2_5A20u32), || fn_80b25a20(actor, child, 2));
     }

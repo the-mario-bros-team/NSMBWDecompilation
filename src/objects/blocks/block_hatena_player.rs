@@ -7,6 +7,8 @@
 
 use crate::game::enemies::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DBaseActor};
+use crate::game::layouts::{DActorMultiState};
 
 
 /// Class-X per-frame step: runs the contact handler while the actor has not
@@ -177,8 +179,8 @@ pub unsafe fn fn_80a207e0(delta: usize) -> i32 {
 /// the four byte stores.
 pub unsafe fn fn_80a20b10(this: usize) {
     let mut request = crate::platform::GuestLocal::new( [0u32; 4]);
-    request[0] = (read_f32(this + 0xAC) - read_f32(crate::platform::rel(EN58_DAT_80B2B75C))).to_bits();
-    request[1] = (read_f32(crate::platform::rel(EN58_DAT_80B2B75C)) + read_f32(this + 0xB0)).to_bits();
+    request[0] = (DBaseActor::at(this).pos().x() - read_f32(crate::platform::rel(EN58_DAT_80B2B75C))).to_bits();
+    request[1] = (read_f32(crate::platform::rel(EN58_DAT_80B2B75C)) + DBaseActor::at(this).pos().y()).to_bits();
     request[2] = ((platform::read_u8(this + 0x68D) as u32) << 24)
         | (1 << 16)
         | (1 << 8)
@@ -239,7 +241,7 @@ pub unsafe fn fn_80a20bd0(this: usize) {
         return;
     }
 
-    let owner = this + 0x394;
+    let owner = this + DActorMultiState::OFFSET_STATE_MGR;
     let getter = platform::read_u32(platform::read_u32(owner) as usize + 0x28) as usize;
     let state = call1(getter, owner as u32) as usize;
     let test = platform::read_u32(platform::read_u32(state) as usize + 0x14) as usize;
@@ -276,9 +278,9 @@ pub unsafe fn fn_80a20bd0(this: usize) {
         // observed: six-word stack block; word 3 carries one byte in its top
         // position, word 4 is the literal `1`, word 5 is zero.
         let mut spawn = crate::platform::GuestLocal::new( [0u32; 6]);
-        spawn[0] = platform::read_u32(this + 0xAC);
-        spawn[1] = platform::read_u32(this + 0xB0);
-        spawn[2] = platform::read_u32(this + 0xB4);
+        spawn[0] = DBaseActor::at(this).pos().x().to_bits();
+        spawn[1] = DBaseActor::at(this).pos().y().to_bits();
+        spawn[2] = DBaseActor::at(this).pos().z().to_bits();
         spawn[3] = (platform::read_u8(this + 0x694) as u32) << 24;
         spawn[4] = 1;
         spawn[5] = 0;
@@ -500,8 +502,8 @@ pub unsafe fn fn_80a20810(_this: usize, radius: f32, vec: *const f32, angle: i16
 /// state tokens are literal; the `s16` truncations are the two `fctiwz` folds.
 pub unsafe fn fn_80a20900(this: usize) {
     let limit = read_f32(crate::platform::rel(0x80B2_B768));
-    let this_x = read_f32(this + 0xAC);
-    let this_y = read_f32(this + 0xB0);
+    let this_x = DBaseActor::at(this).pos().x();
+    let this_y = DBaseActor::at(this).pos().y();
     let mut bit: u8 = 1;
 
     for i in 0..4usize {
@@ -510,15 +512,15 @@ pub unsafe fn fn_80a20900(this: usize) {
             if player != 0 {
                 let vtable = platform::read_u32(player + DBase::OFFSET_VPTR) as usize;
                 if call1(platform::read_u32(vtable + 0xE0) as usize, player as u32) == 0 {
-                    let px = read_f32(player + 0xAC);
-                    let py = read_f32(player + 0xB0);
+                    let px = DBaseActor::at(player).pos().x();
+                    let py = DBaseActor::at(player).pos().y();
                     let mut rec = crate::platform::GuestLocal::new( [0u32; 5]);
                     let base = rec.as_mut_ptr() as usize;
                     write_f32(base, (px - this_x).abs());
                     write_f32(base + 4, (py - this_y).abs());
                     write_f32(base + 8, px);
                     write_f32(base + 0x0C, py);
-                    platform::write_u32(base + 0x10, platform::read_u32(player + 0xB4));
+                    platform::write_u32(base + 0x10, DBaseActor::at(player).pos().z().to_bits());
 
                     let angle = crate::platform::in_frame(crate::platform::rel(0x80A2_07E0u32), || fn_80a207e0(base)) as i16;
                     if crate::platform::in_frame(crate::platform::rel(0x80A2_0810u32), || fn_80a20810(this, limit, rec.as_ptr() as *const f32, angle)) {
@@ -531,7 +533,7 @@ pub unsafe fn fn_80a20900(this: usize) {
                         call2(
                             0x8006_A4B0,
                             packed.as_mut_ptr() as usize as u32,
-                            (this + 0xAC) as u32,
+                            (this + DBaseActor::OFFSET_POS) as u32,
                         );
                         call6(
                             0x8019_95A0,

@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DActor, DBaseActor};
 
 
 /// Enters the loading state when a player steps onto the lift.
@@ -37,7 +38,7 @@ use crate::game::layouts::DBase;
 /// literal.
 pub unsafe fn fn_806da220(this: usize) {
     let pressed = (platform::read_u32(platform::read_u32(0x8042_A078) as usize + 4) & platform::read_u32(this + 0x35C)) != 0
-        || (platform::read_u32(platform::read_u32(0x8042_A078) as usize) & platform::read_u32(this + 0x358)) != 0;
+        || (platform::read_u32(platform::read_u32(0x8042_A078) as usize) & platform::read_u32(this + DActor::OFFSET_UNK_358)) != 0;
     if pressed {
         crate::game::layouts::DaLiftScales::at(this as usize).set_unk_5ac(f32::from_bits(crate::game::layouts::DaLiftScales::at(this as usize).unk_5a0()));
         crate::platform::in_frame(crate::platform::rel(0x806D_9E80u32), || fn_806d9e80(this));
@@ -77,7 +78,7 @@ pub unsafe fn fn_806da220(this: usize) {
 /// [`fn_806da220`].
 pub unsafe fn fn_806da2e0(this: usize) {
     let quiet = (platform::read_u32(platform::read_u32(0x8042_A078) as usize + 4) & platform::read_u32(this + 0x35C)) == 0
-        && (platform::read_u32(platform::read_u32(0x8042_A078) as usize) & platform::read_u32(this + 0x358)) == 0;
+        && (platform::read_u32(platform::read_u32(0x8042_A078) as usize) & platform::read_u32(this + DActor::OFFSET_UNK_358)) == 0;
     if crate::game::layouts::DaLiftScales::at(this as usize).unk_5b4() != 0 && quiet {
         crate::platform::in_frame(crate::platform::rel(0x806D_9F70u32), || fn_806d9f70(this));
         vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8082_D9E8));
@@ -129,7 +130,7 @@ pub unsafe fn fn_806da2e0(this: usize) {
 /// literal; `0x806D9FC0` is called by address, see [`fn_806da220`].
 pub unsafe fn fn_806da410(this: usize) {
     let quiet = (platform::read_u32(platform::read_u32(0x8042_A078) as usize + 4) & platform::read_u32(this + 0x35C)) == 0
-        && (platform::read_u32(platform::read_u32(0x8042_A078) as usize) & platform::read_u32(this + 0x358)) == 0;
+        && (platform::read_u32(platform::read_u32(0x8042_A078) as usize) & platform::read_u32(this + DActor::OFFSET_UNK_358)) == 0;
     if crate::game::layouts::DaLiftScales::at(this as usize).unk_5b4() != 0 && quiet {
         crate::platform::in_frame(crate::platform::rel(0x806D_9F70u32), || fn_806d9f70(this));
         vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8082_D9E8));
@@ -179,7 +180,7 @@ pub unsafe fn fn_806da410(this: usize) {
 pub unsafe fn fn_806da890(this: usize) {
     if crate::game::layouts::DaLiftScales::at(this as usize).unk_5b4() != 0 {
         let quiet = (platform::read_u32(platform::read_u32(0x8042_A078) as usize + 4) & platform::read_u32(this + 0x35C)) == 0
-            && (platform::read_u32(platform::read_u32(0x8042_A078) as usize) & platform::read_u32(this + 0x358)) == 0;
+            && (platform::read_u32(platform::read_u32(0x8042_A078) as usize) & platform::read_u32(this + DActor::OFFSET_UNK_358)) == 0;
         if quiet {
             crate::platform::in_frame(crate::platform::rel(0x806D_9F70u32), || fn_806d9f70(this));
             vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8082_D9E8));
@@ -246,7 +247,7 @@ pub unsafe fn fn_806da520(this: usize) {
     if present != 0 {
         // `0x8042A078` holds a pointer to a two-word rider mask in main.dol BSS.
         let mask = platform::read_u32(0x8042_A078) as usize;
-        hit = (platform::read_u32(mask) & platform::read_u32(this + 0x358)) != 0
+        hit = (platform::read_u32(mask) & platform::read_u32(this + DActor::OFFSET_UNK_358)) != 0
             || (platform::read_u32(mask + 4) & platform::read_u32(this + 0x35C)) != 0;
     }
     if present != 0 && !hit {
@@ -784,12 +785,12 @@ pub unsafe fn fn_806d99d0(this: usize) {
         position[0],
         position[1],
         position[2],
-        (this + 0x7C) as u32,
+        (this + DBaseActor::OFFSET_MATRIX) as u32,
     );
     let mut yaw = crate::platform::GuestLocal::new( [angles[2]]);
-    abi_call2!(0x8016_EEF0, this + 0x7C, yaw.as_mut_ptr() as u32);
-    abi_call2!(0x8016_A170, this + 0x3F0, this + 0x7C);
-    abi_call2!(0x8016_A150, this + 0x3F0, this + 0xDC);
+    abi_call2!(0x8016_EEF0, this + DBaseActor::OFFSET_MATRIX, yaw.as_mut_ptr() as u32);
+    abi_call2!(0x8016_A170, this + 0x3F0, this + DBaseActor::OFFSET_MATRIX);
+    abi_call2!(0x8016_A150, this + 0x3F0, this + DBaseActor::OFFSET_SCALE);
     abi_call2!(0x8016_A1A0, this + 0x3F0, 0);
     vmethod0(this + 0x3F0, 0x14);
 
@@ -811,12 +812,12 @@ pub unsafe fn fn_806d99d0(this: usize) {
         position[0],
         position[1],
         position[2],
-        (this + 0x7C) as u32,
+        (this + DBaseActor::OFFSET_MATRIX) as u32,
     );
     let mut yaw_second = crate::platform::GuestLocal::new( [angles_second[2]]);
-    abi_call2!(0x8016_EEF0, this + 0x7C, yaw_second.as_mut_ptr() as u32);
-    abi_call2!(0x8016_A170, this + 0x430, this + 0x7C);
-    abi_call2!(0x8016_A150, this + 0x430, this + 0xDC);
+    abi_call2!(0x8016_EEF0, this + DBaseActor::OFFSET_MATRIX, yaw_second.as_mut_ptr() as u32);
+    abi_call2!(0x8016_A170, this + 0x430, this + DBaseActor::OFFSET_MATRIX);
+    abi_call2!(0x8016_A150, this + 0x430, this + DBaseActor::OFFSET_SCALE);
     abi_call2!(0x8016_A1A0, this + 0x430, 0);
     vmethod0(this + 0x430, 0x14);
 }
@@ -878,12 +879,12 @@ pub unsafe fn fn_806d9bf0(this: usize) {
             position[0],
             position[1],
             position[2],
-            (this + 0x7C) as u32,
+            (this + DBaseActor::OFFSET_MATRIX) as u32,
         );
-        abi_call2!(0x8016_EDD0, this + 0x7C, (angles.as_mut_ptr().add(1) as *mut u16) as u32);
-        abi_call2!(0x8016_ECB0, this + 0x7C, (angles.as_mut_ptr().add(0) as *mut u16) as u32);
-        abi_call2!(0x8016_EEF0, this + 0x7C, (angles.as_mut_ptr().add(2) as *mut u16) as u32);
-        abi_call2!(0x8016_A170, this + part, this + 0x7C);
+        abi_call2!(0x8016_EDD0, this + DBaseActor::OFFSET_MATRIX, (angles.as_mut_ptr().add(1) as *mut u16) as u32);
+        abi_call2!(0x8016_ECB0, this + DBaseActor::OFFSET_MATRIX, (angles.as_mut_ptr().add(0) as *mut u16) as u32);
+        abi_call2!(0x8016_EEF0, this + DBaseActor::OFFSET_MATRIX, (angles.as_mut_ptr().add(2) as *mut u16) as u32);
+        abi_call2!(0x8016_A170, this + part, this + DBaseActor::OFFSET_MATRIX);
         abi_call2!(0x8016_A150, this + part, this + source);
         abi_call2!(0x8016_A1A0, this + part, 0);
         vmethod0(this + part, 0x14);
@@ -1136,11 +1137,11 @@ pub unsafe fn fn_806da9b0(this: usize, free: i32) -> usize {
 pub unsafe fn fn_806d9fc0(actor: usize) {
     let lift = platform::read_f32(crate::platform::rel(0x807C_B884));
     let height_a =
-        lift + (platform::read_f32(actor + 0xB0) - platform::read_f32(actor + 0x5AC));
+        lift + (DBaseActor::at(actor).pos().y() - platform::read_f32(actor + 0x5AC));
     // observed: `fadds f0,+0x5AC,(+0xB0 - +0x5A8)` first, `lift` added last.
     let height_b = lift
         + (platform::read_f32(actor + 0x5AC)
-            + (platform::read_f32(actor + 0xB0) - platform::read_f32(actor + 0x5A8)));
+            + (DBaseActor::at(actor).pos().y() - platform::read_f32(actor + 0x5A8)));
 
     let mut node = abi_call1!(0x8016_25B0, actor) as usize;
     while node != 0 {

@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DBaseActor};
 
 
 /// Constructs the `0x650`-byte `remo_lift_line` actor in place.
@@ -92,7 +93,7 @@ pub unsafe fn fn_806d2870(actor: usize) -> usize {
 /// high - the transform chain and the three cached words are explicit;
 /// `0x80168180` is the same transform sampler used by the wave-25 lifts.
 pub unsafe fn fn_806d2f80(actor: usize) {
-    let matrix = actor + 0x7C;
+    let matrix = actor + DBaseActor::OFFSET_MATRIX;
     call_f32x3_u32(
         0x801C_0BD0,
         crate::game::layouts::DBaseActor::at(actor as usize).pos().x(),
@@ -103,7 +104,7 @@ pub unsafe fn fn_806d2f80(actor: usize) {
     let mut yaw = crate::platform::GuestLocal::new( [(crate::game::layouts::DBaseActor::at(actor as usize).angle().z() as u16)]);
     abi_call2!(0x8016_EEF0, matrix, yaw.as_mut_ptr() as u32);
     abi_call2!(0x8016_A170, actor + 0x480, matrix);
-    abi_call2!(0x8016_A150, actor + 0x480, actor + 0xDC);
+    abi_call2!(0x8016_A150, actor + 0x480, actor + DBaseActor::OFFSET_SCALE);
     abi_call2!(0x8016_A1A0, actor + 0x480, 0);
 
     // observed: the C's `auStack_40[12]` plus `local_34`/`local_24`/`local_14`
@@ -399,7 +400,7 @@ pub unsafe fn fn_806d39e0(actor: usize) {
     let handle = abi_call1!(0x8006_9530, slot as i32 as u32);
     let sound = platform::read_u32(0x8042_9D60);
     let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
-    abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + 0xAC);
+    abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
     abi_call4!(
         0x8019_8C30,
         sound,
@@ -753,7 +754,7 @@ pub unsafe fn fn_806d3900(actor: usize, slot: i8) -> u32 {
             let handle = abi_call1!(0x8006_9530, slot as i32 as u32);
             let sound = platform::read_u32(0x8042_9D60);
             let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
-            abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + 0xAC);
+            abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
             abi_call4!(
                 0x8019_8C30,
                 sound,
@@ -860,10 +861,10 @@ pub unsafe fn fn_806d3c20(this: usize) {
     {
         fraction = floor;
     }
-    if call_f32x2_u32(0x8015_F470, requested, fraction.abs(), (this + 0xE8) as u32) == 0
+    if call_f32x2_u32(0x8015_F470, requested, fraction.abs(), (this + DBaseActor::OFFSET_SPEED) as u32) == 0
         && fraction == zero
     {
-        call_f32x2_u32(0x8015_F470, requested, floor, (this + 0xE8) as u32);
+        call_f32x2_u32(0x8015_F470, requested, floor, (this + DBaseActor::OFFSET_SPEED) as u32);
     }
 
     let limit =

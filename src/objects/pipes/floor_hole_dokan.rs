@@ -7,6 +7,8 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DActor};
+use crate::game::layouts::{DBaseActor};
 
 
 /// Runs one frame of the pendulum actor's pivot update.
@@ -342,7 +344,7 @@ pub unsafe fn fn_80682120() -> usize {
 /// medium - every guard, both offsets and the event call are literal; the
 /// `0xA4` query through `0x80056CF0` is `// unknown:`.
 pub unsafe fn fn_80682d30(slot: i32, board: usize, player: usize) {
-    let kind = platform::read_u8(player + 0x38C);
+    let kind = DActor::at(player).kind();
     if kind != 1 && kind != 2 {
         return;
     }
@@ -393,7 +395,7 @@ pub unsafe fn fn_80682d30(slot: i32, board: usize, player: usize) {
 /// # Confidence
 /// high - the state guard, the slot arithmetic and the single call are literal.
 pub unsafe fn fn_80682e20(slot: i32, board: usize, player: usize) {
-    let kind = platform::read_u8(player + 0x38C);
+    let kind = DActor::at(player).kind();
     if kind != 1 && kind != 2 {
         return;
     }
@@ -478,14 +480,14 @@ pub unsafe fn fn_806822b0(this: usize) -> u32 {
     // the 0x?000 angle range.
     let angle = (-(((((spawn >> 12) as u16) & 0xF000) as i32))) as i16;
 
-    platform::write_f32(this + 0xDC, one);
-    platform::write_f32(this + 0xE0, one);
-    platform::write_f32(this + 0xE4, one);
-    platform::write_u8(this + 0x348, (spawn & 1) as u8);
+    DBaseActor::at(this).scale().set_x(one);
+    DBaseActor::at(this).scale().set_y(one);
+    DBaseActor::at(this).scale().set_z(one);
+    DActor::at(this).set_facing((spawn & 1) as u8);
     platform::write_u8(this + 0xAD4, ((spawn >> 8) & 0xF) as u8);
     platform::write_u32(this + 0xAAC, (spawn >> 20) & 0xF);
     platform::write_u16(this + 0xAB0, angle as u16);
-    platform::write_u16(this + 0x104, angle as u16);
+    DBaseActor::at(this).angle().set_z((angle as u16) as i16);
     platform::write_u16(
         this + 0xAB2,
         (ratio
@@ -498,13 +500,13 @@ pub unsafe fn fn_806822b0(this: usize) -> u32 {
     // 0xB4 store at 0x80682370 uses the -10.0 word reloaded at 0x8068232C
     // (`lfs r0,0x34(r30)` = 0x807C974C). The 25.0 reading is rejected.
     let mut depth = platform::read_u32(crate::platform::rel(0x807C_974C)); // -10.0
-    if platform::read_u8(this + 0x38F) == 1 {
+    if DActor::at(this).layer() == 1 {
         depth = platform::read_u32(crate::platform::rel(0x807C_9750)); // -3490.0
     }
-    platform::write_u32(this + 0xB4, depth);
+    DBaseActor::at(this).pos().set_z(f32::from_bits(depth));
     platform::write_f32(
-        this + 0xB4,
-        platform::read_f32(this + 0xB4) - tenth * ((spawn >> 16) & 0xF) as f32,
+        this + DBaseActor::OFFSET_POS + 8,
+        DBaseActor::at(this).pos().z() - tenth * ((spawn >> 16) & 0xF) as f32,
     );
 
     // unknown: 0x80682900 and 0x806829C0 are REL-local initialisers.
@@ -539,9 +541,9 @@ pub unsafe fn fn_806822b0(this: usize) -> u32 {
     abi_call1!(0x800D_AE80, this + 0x92C);
 
     platform::write_f32(this + 0xAA0, radius - platform::read_f32(crate::platform::rel(0x807C_975C))); // 400 - 48
-    platform::write_f32(this + 0xD0, origin);
-    platform::write_f32(this + 0xD4, -radius);
-    platform::write_f32(this + 0xD8, origin);
+    DBaseActor::at(this).center_offset().set_x(origin);
+    DBaseActor::at(this).center_offset().set_y(-radius);
+    DBaseActor::at(this).center_offset().set_z(origin);
 
     // observed: the nine-pane grid. The compiler built two six-float tables
     // from the pool at 0x807C9760..0x807C9784 and duplicated three entries;
@@ -583,7 +585,7 @@ pub unsafe fn fn_806822b0(this: usize) -> u32 {
             platform::read_u32(table + 4),
             platform::read_u32(table + 8),
             1,
-            platform::read_u8(this + 0x38F) as u32,
+            DActor::at(this).layer() as u32,
             scale.as_ptr() as u32,
         );
         let mut vec_a2 = crate::platform::GuestLocal::new( [pairs_a2[pane].0, pairs_a2[pane].1]);
@@ -598,7 +600,7 @@ pub unsafe fn fn_806822b0(this: usize) -> u32 {
             platform::read_u32(table + 4),
             platform::read_u32(table + 8),
             1,
-            platform::read_u8(this + 0x38F) as u32,
+            DActor::at(this).layer() as u32,
             scale.as_ptr() as u32,
         );
 
@@ -635,8 +637,8 @@ pub unsafe fn fn_806822b0(this: usize) -> u32 {
     // observed: four-word effect descriptor at r1+0x30: position x, position y
     // minus the 400.0 radius, the radius itself and a zero field.
     let mut descriptor = crate::platform::GuestLocal::new( [0u32; 4]);
-    descriptor[0] = platform::read_u32(this + 0xAC);
-    descriptor[1] = (platform::read_f32(this + 0xB0) - radius).to_bits();
+    descriptor[0] = DBaseActor::at(this).pos().x().to_bits();
+    descriptor[1] = (DBaseActor::at(this).pos().y() - radius).to_bits();
     descriptor[2] = radius.to_bits();
     descriptor[3] = 0;
     let effect = abi_call2!(
@@ -686,12 +688,12 @@ pub unsafe fn fn_806822b0(this: usize) -> u32 {
 /// `cos`/`sin` pair is called through the `f64` prototype already used elsewhere
 /// in this tree while the export leaves it unprototyped.
 pub unsafe fn fn_80682aa0(this: usize) {
-    let x = platform::read_f32(this + 0xAC);
-    let y = platform::read_f32(this + 0xB0);
-    let z = platform::read_f32(this + 0xB4);
-    let a1 = platform::read_u16(this + 0x100) as i16;
-    let a2 = platform::read_u16(this + 0x102) as i16;
-    let a3 = platform::read_u16(this + 0x104) as i16;
+    let x = DBaseActor::at(this).pos().x();
+    let y = DBaseActor::at(this).pos().y();
+    let z = DBaseActor::at(this).pos().z();
+    let a1 = DBaseActor::at(this).angle().x();
+    let a2 = DBaseActor::at(this).angle().y();
+    let a3 = DBaseActor::at(this).angle().z();
 
     let one = crate::platform::GuestLocal::new( [1.0f32; 3]);
     let ybase = y - 400.0;
@@ -711,12 +713,12 @@ pub unsafe fn fn_80682aa0(this: usize) {
     let s = call_f64_f64(0x8023_7BD0, angle as f64) as f32;
     let py = ybase + rad1 * s;
     // unknown: 0x801C0BD0 writes an identity-with-translation matrix into `out`.
-    call_f32x3_u32(0x801C_0BD0, px, py, zbase, (this + 0x7C) as u32);
+    call_f32x3_u32(0x801C_0BD0, px, py, zbase, (this + DBaseActor::OFFSET_MATRIX) as u32);
 
-    abi_call2!(0x8016_EDD0, this + 0x7C, (s2.as_mut_ptr() as *mut u16) as usize);
-    abi_call2!(0x8016_ECB0, this + 0x7C, (s1.as_mut_ptr() as *mut u16) as usize);
-    abi_call2!(0x8016_EEF0, this + 0x7C, (s3.as_mut_ptr() as *mut u16) as usize);
-    abi_call2!(0x8016_A170, this + 0xA20, this + 0x7C);
+    abi_call2!(0x8016_EDD0, this + DBaseActor::OFFSET_MATRIX, (s2.as_mut_ptr() as *mut u16) as usize);
+    abi_call2!(0x8016_ECB0, this + DBaseActor::OFFSET_MATRIX, (s1.as_mut_ptr() as *mut u16) as usize);
+    abi_call2!(0x8016_EEF0, this + DBaseActor::OFFSET_MATRIX, (s3.as_mut_ptr() as *mut u16) as usize);
+    abi_call2!(0x8016_A170, this + 0xA20, this + DBaseActor::OFFSET_MATRIX);
     abi_call2!(0x8016_A150, this + 0xA20, one.as_ptr() as usize);
     abi_call2!(0x8016_A1A0, this + 0xA20, 0);
     vmethod0(this + 0xA20, 0x14);
@@ -725,12 +727,12 @@ pub unsafe fn fn_80682aa0(this: usize) {
     let px = x + rad2 * c;
     let s = call_f64_f64(0x8023_7BD0, angle as f64) as f32;
     let py = ybase + rad2 * s;
-    call_f32x3_u32(0x801C_0BD0, px, py, zbase, (this + 0x7C) as u32);
+    call_f32x3_u32(0x801C_0BD0, px, py, zbase, (this + DBaseActor::OFFSET_MATRIX) as u32);
 
-    abi_call2!(0x8016_EDD0, this + 0x7C, (s2.as_mut_ptr() as *mut u16) as usize);
-    abi_call2!(0x8016_ECB0, this + 0x7C, (s1.as_mut_ptr() as *mut u16) as usize);
-    abi_call2!(0x8016_EEF0, this + 0x7C, (s3.as_mut_ptr() as *mut u16) as usize);
-    abi_call2!(0x8016_A170, this + 0xA60, this + 0x7C);
+    abi_call2!(0x8016_EDD0, this + DBaseActor::OFFSET_MATRIX, (s2.as_mut_ptr() as *mut u16) as usize);
+    abi_call2!(0x8016_ECB0, this + DBaseActor::OFFSET_MATRIX, (s1.as_mut_ptr() as *mut u16) as usize);
+    abi_call2!(0x8016_EEF0, this + DBaseActor::OFFSET_MATRIX, (s3.as_mut_ptr() as *mut u16) as usize);
+    abi_call2!(0x8016_A170, this + 0xA60, this + DBaseActor::OFFSET_MATRIX);
     abi_call2!(0x8016_A150, this + 0xA60, one.as_ptr() as usize);
     abi_call2!(0x8016_A1A0, this + 0xA60, 0);
     vmethod0(this + 0xA60, 0x14);
@@ -791,7 +793,7 @@ pub unsafe fn fn_80682f40(this: usize) {
     while node != 0 {
         let actor = platform::read_u32(node + 4) as usize;
         if actor != 0 {
-            let kind = platform::read_u8(actor + 0x38C);
+            let kind = DActor::at(actor).kind();
             if kind == 1 || kind == 2 {
                 // observed: the vtable lives at +0x60 and slot +0x6C returns a
                 // pointer whose first byte is the player slot (0xFF = none).
@@ -813,7 +815,7 @@ pub unsafe fn fn_80682f40(this: usize) {
         {
             let raw = platform::read_u16(this + 0xAB2) as f32;
             let mut value = f32_of_f32(0x8023_7BD0, raw * scale) * amplitude;
-            if platform::read_u8(this + 0x348) == 0 {
+            if DActor::at(this).facing() == 0 {
                 value = -value;
             }
             platform::write_f32(this + 0xABC + index * 4, value * half);
@@ -867,9 +869,9 @@ pub unsafe fn fn_806830d0(this: usize) {
         return;
     }
 
-    let x = platform::read_f32(this + 0xAC);
-    let y = platform::read_f32(this + 0xB0);
-    let z = platform::read_f32(this + 0xB4);
+    let x = DBaseActor::at(this).pos().x();
+    let y = DBaseActor::at(this).pos().y();
+    let z = DBaseActor::at(this).pos().z();
 
     // observed: `angle + 0x4000` is materialised as `addis -1` / `addi 0x4000`
     // and then truncated by `sth`, so the halfword is `angle + 0x4000`.

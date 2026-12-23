@@ -7,6 +7,7 @@
 
 use crate::game::enemies::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DActorMultiState, DBaseActor};
 
 
 /// Per-frame animator step: advances the `+0x550` sub-object and re-applies the
@@ -433,9 +434,9 @@ pub unsafe fn fn_80abb7d0(actor: usize, clip: u32) {
 /// [`fn_80abb8b0`], not from the export.
 pub unsafe fn fn_80abb880(actor: usize) {
     if platform::read_u8(actor + 0x5C5) == 0 {
-        platform::write_u32(actor + 0x6AC, platform::read_u32(actor + 0xAC));
+        platform::write_u32(actor + 0x6AC, DBaseActor::at(actor).pos().x().to_bits());
     } else {
-        platform::write_u32(actor + 0x6AC, platform::read_u32(actor + 0xB0));
+        platform::write_u32(actor + 0x6AC, DBaseActor::at(actor).pos().y().to_bits());
     }
 }
 
@@ -468,9 +469,9 @@ pub unsafe fn fn_80abb880(actor: usize) {
 pub unsafe fn fn_80abb8b0(actor: usize) {
     let travelled = read_f32(actor + 0x6AC) + read_f32(actor + 0x5AC);
     if platform::read_u8(actor + 0x5C5) == 0 {
-        write_f32(actor + 0xAC, travelled);
+        DBaseActor::at(actor).pos().set_x(travelled);
     } else {
-        write_f32(actor + 0xB0, travelled);
+        DBaseActor::at(actor).pos().set_y(travelled);
     }
 }
 
@@ -666,7 +667,7 @@ pub unsafe fn fn_80abb950(owner: usize) -> u32 {
 /// `0x80064F50` is taken from its documented use elsewhere in this file.
 pub unsafe fn fn_80abbb40(actor: usize) -> u32 {
     if call2(FN_80064F50, actor as u32, 0) == 0 {
-        let sub = actor + 0x394;
+        let sub = actor + DActorMultiState::OFFSET_STATE_MGR;
         let vtable = platform::read_u32(sub) as usize;
         call1(platform::read_u32(vtable + 0x10) as usize, sub as u32);
         call1(FN_8007FDA0, (actor + 0x5C8) as u32);
@@ -706,10 +707,10 @@ pub unsafe fn fn_80abbba0(actor: usize) -> u32 {
         position[0] as f64,
         position[1] as f64,
         position[2] as f64,
-        (actor + 0x7C) as u32,
+        (actor + DBaseActor::OFFSET_MATRIX) as u32,
     );
-    call2(FN_8016A170, (actor + 0x544) as u32, (actor + 0x7C) as u32);
-    call2(FN_8016A150, (actor + 0x544) as u32, (actor + 0xDC) as u32);
+    call2(FN_8016A170, (actor + 0x544) as u32, (actor + DBaseActor::OFFSET_MATRIX) as u32);
+    call2(FN_8016A150, (actor + 0x544) as u32, (actor + DBaseActor::OFFSET_SCALE) as u32);
 
     let vtable = platform::read_u32(actor + 0x544) as usize;
     call1(platform::read_u32(vtable + 0x14) as usize, (actor + 0x544) as u32);

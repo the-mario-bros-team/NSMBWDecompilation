@@ -7,6 +7,7 @@
 
 use crate::game::enemies::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DActorMultiState, DEn};
 
 
 /// State entry: decodes the `+0x8DC` mode word into three tables, probes the
@@ -59,12 +60,12 @@ pub unsafe fn fn_80a44ba0(this: usize) {
         probe.as_mut_ptr() as u32,
     );
     if status.wrapping_sub(1) < 2 {
-        platform::write_u8(this + 0x45D, 1);
-        platform::write_u32(this + 0x4F0, crate::game::layouts::DBaseActor::at(this as usize).gravity().to_bits());
-        platform::write_u32(this + 0x4F4, crate::game::layouts::DBaseActor::at(this as usize).speed_target().y().to_bits());
+        DEn::at(this).set_in_water(true);
+        DEn::at(this).set_saved_gravity(crate::game::layouts::DBaseActor::at(this as usize).gravity());
+        DEn::at(this).set_saved_speed_target_y(crate::game::layouts::DBaseActor::at(this as usize).speed_target().y());
         call1(EN59_FN_80027710, this as u32);
     } else {
-        platform::write_u8(this + 0x45D, 0);
+        DEn::at(this).set_in_water(false);
     }
     platform::write_u8(this + 0x74A, 0);
     call1(EN59_FN_80027A70, this as u32);
@@ -210,10 +211,10 @@ pub unsafe fn fn_80a44a40(this: usize) -> u32 {
             platform::read_u32(this + 0x8D8).wrapping_sub(1),
         );
     }
-    let owner = platform::read_u32(this + 0x394) as usize;
+    let owner = platform::read_u32(this + DActorMultiState::OFFSET_STATE_MGR) as usize;
     call1(
         platform::read_u32(owner + 0x10) as usize,
-        (this + 0x394) as u32,
+        (this + DActorMultiState::OFFSET_STATE_MGR) as u32,
     );
     call2(EN59_FN_80064F50, this as u32, 0);
     1

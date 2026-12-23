@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::player::*;
+use crate::game::layouts::{DActor, DBaseActor};
 
 
 // ---------------------------------------------------------------------------
@@ -199,7 +200,7 @@ pub unsafe fn fn_80040de0(this: usize) -> u32 {
     let owner = crate::game::layouts::DActor::at(this as usize).unk_349() as u32;
     let first = platform::call4(
         W92_HIT_TEST_800B56E0,
-        (this + 0xAC) as u32,
+        (this + DBaseActor::OFFSET_POS) as u32,
         W92_HIT_DESC_802EE868 as u32,
         box_addr as u32,
         owner,
@@ -210,7 +211,7 @@ pub unsafe fn fn_80040de0(this: usize) -> u32 {
     let second = platform::call4(
         W92_HIT_VERIFY_80064DA0,
         this as u32,
-        (this + 0xAC) as u32,
+        (this + DBaseActor::OFFSET_POS) as u32,
         W92_HIT_DESC_802EE868 as u32,
         owner,
     );
@@ -251,13 +252,13 @@ pub unsafe fn fn_80040de0(this: usize) -> u32 {
 pub unsafe fn fn_80040e70(this: usize) {
     platform::call5(
         W92_ANIM_BIND_8006D090,
-        (this + 0x1EC) as u32,
+        (this + DActor::OFFSET_BC) as u32,
         this as u32,
         W92_ANIM_DESC_802EE840 as u32,
         W92_ANIM_DESC_802EE84C as u32,
         W92_ANIM_DESC_802EE858 as u32,
     );
-    crate::game::layouts::DActor::at(this as usize).bc().set_unk_50((this + 0x2DC) as u32);
+    crate::game::layouts::DActor::at(this as usize).bc().set_unk_50((this + DActor::OFFSET_RC) as u32);
 }
 
 // ---------------------------------------------------------------------------
@@ -290,7 +291,7 @@ pub unsafe fn fn_80040ec0(this: usize) {
         W92_EFFECT_SPAWN_8008F9F0,
         W92_HIT_EFFECT_NAME_80306A08 as u32,
         0,
-        (this + 0xAC) as u32,
+        (this + DBaseActor::OFFSET_POS) as u32,
         0,
         0,
     );
@@ -395,7 +396,7 @@ pub unsafe fn fn_800410f0(value: f64, this: usize) {
     platform::call2(
         W97_POSITION_COPY_8006A4B0,
         position_addr as u32,
-        (this + 0xAC) as u32,
+        (this + DBaseActor::OFFSET_POS) as u32,
     );
     platform::call4(
         W97_DESCRIPTOR_BIND_80198C30,

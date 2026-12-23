@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DActor, DBaseActor};
 
 
 /// Counts the riders latched in the `+0x1393` mask.
@@ -345,7 +346,7 @@ pub unsafe fn fn_806ede70(this: usize) {
     let manager = platform::read_u32(0x8042_9D5C);
     let owner = platform::read_u32(this);
     let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
-    abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, this + 0xAC);
+    abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, this + DBaseActor::OFFSET_POS);
     abi_call6!(
         0x8019_8870,
         manager,
@@ -662,8 +663,8 @@ pub unsafe fn fn_806ebf10(this: usize) -> usize {
 /// `observed:` the `!= -0xNNN` forms are the `+0xNNN != 0` guards.
 pub unsafe fn fn_806ebf90(this: usize, free_flag: i32) -> usize {
     if this != 0 {
-        abi_call2!(0x8015_F9F0, this + 0x144, 0);
-        abi_call2!(0x8015_F9F0, this + 0x108, 0);
+        abi_call2!(0x8015_F9F0, this + DActor::OFFSET_UNK_144, 0);
+        abi_call2!(0x8015_F9F0, this + DBaseActor::OFFSET_MOVE_ANGLE + 2, 0);
         abi_call4!(0x802D_CA98, this + 0x80, crate::platform::rel(0x8060_1D10u32), 8, 7);
         abi_call2!(0x8016_8D80, this + 0x48, 0);
         abi_call2!(0x8016_9D20, this + 8, 0xFFFF_FFFF);
@@ -913,7 +914,7 @@ pub unsafe fn fn_806ec4a0(this: usize) {
     abi_call1!(platform::read_u32(vtable + 0x10) as usize, this);
 
     // `lwz r12,0xEC(r31)`: the holder is embedded; its first word is the vtable.
-    let holder = this + 0xEC;
+    let holder = this + DBaseActor::OFFSET_SPEED + 4;
     let holder_vtable = platform::read_u32(holder) as usize;
     let target =
         abi_call1!(platform::read_u32(holder_vtable + 0x28) as usize, holder) as usize;

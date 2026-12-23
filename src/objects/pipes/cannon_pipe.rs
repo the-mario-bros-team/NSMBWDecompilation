@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DActor, DBaseActor};
 
 
 // ---------------------------------------------------------------------------
@@ -115,7 +116,7 @@ pub unsafe fn fn_8066a0b0(actor: usize) {
         // unknown: 0x8006A4B0 copies a three-float vector from actor+0xAC into
         // the 40-byte stack buffer consumed by the sound call.
         let mut sample = crate::platform::GuestLocal::new( [0u8; 40]);
-        abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, actor + 0xAC);
+        abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
         abi_call5!(
             0x8019_9390,
             platform::read_u32(0x8042_9D60),
@@ -537,8 +538,8 @@ pub unsafe fn fn_806692b0(actor: usize, other: usize) -> u32 {
         half_width = platform::read_f32(crate::platform::rel(0x807C_8E10));
     }
     let margin = platform::read_f32(crate::platform::rel(0x807C_8E18));
-    let own_x = platform::read_f32(actor + 0xAC);
-    let other_x = platform::read_f32(other + 0xAC);
+    let own_x = DBaseActor::at(actor).pos().x();
+    let other_x = DBaseActor::at(other).pos().x();
 
     if margin + own_x < half_width + other_x || other_x - half_width < own_x - margin {
         0
@@ -736,7 +737,7 @@ pub unsafe fn fn_80669530(actor: usize) {
 /// medium - the five gates and the offset vector are literal; the box and
 /// transform helpers are unprototyped.
 pub unsafe fn fn_80669dc0(actor: usize, other: usize) {
-    if platform::read_u8(other + 0x38C) != 1 {
+    if DActor::at(other).kind() != 1 {
         return;
     }
 
@@ -758,9 +759,9 @@ pub unsafe fn fn_80669dc0(actor: usize, other: usize) {
     }
 
     let mut point = crate::platform::GuestLocal::new( [
-        platform::read_f32(actor + 0xAC) + platform::read_f32(actor + 0x394),
-        platform::read_f32(actor + 0xB0) + platform::read_f32(actor + 0x398),
-        platform::read_f32(actor + 0xB4) + platform::read_f32(actor + 0x39C),
+        DBaseActor::at(actor).pos().x() + platform::read_f32(actor + 0x394),
+        DBaseActor::at(actor).pos().y() + platform::read_f32(actor + 0x398),
+        DBaseActor::at(actor).pos().z() + platform::read_f32(actor + 0x39C),
     ]);
     let inside = abi_call3!(
         0x8013_F9E0,

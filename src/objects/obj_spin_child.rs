@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DActor};
 
 
 /// Allocates and constructs the `0x4A18`-byte cable actor with the `0x80809354`
@@ -117,10 +118,10 @@ pub unsafe fn fn_8071bc50(this: usize, variant: i32) {
         ),
     };
 
-    platform::write_f32(this + 0x320, w320);
-    platform::write_f32(this + 0x324, w324);
-    platform::write_f32(this + 0x318, w318);
-    platform::write_f32(this + 0x31C, w31c);
+    DActor::at(this).visible_offset().set_x(w320);
+    DActor::at(this).visible_offset().set_y(w324);
+    DActor::at(this).visible_size().set_x(w318);
+    DActor::at(this).visible_size().set_y(w31c);
 }
 
 /// Resizes the `+0x4C4` area from the `+4` player nibbles and rebinds the

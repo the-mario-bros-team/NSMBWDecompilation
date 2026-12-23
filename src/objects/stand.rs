@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DBaseActor};
 
 
 /// Releases the board actor's `+0x430` model holder.
@@ -65,14 +66,14 @@ pub unsafe fn fn_8073c700(actor: usize) -> u32 {
 /// the `+0x100`, `+0x102`, `+0x104` order.
 pub unsafe fn fn_8073c730(this: usize) {
     let mut position = crate::platform::GuestLocal::new( [
-        platform::read_f32(this + 0xAC),
-        platform::read_f32(this + 0xB0),
-        platform::read_f32(this + 0xB4),
+        DBaseActor::at(this).pos().x(),
+        DBaseActor::at(this).pos().y(),
+        DBaseActor::at(this).pos().z(),
     ]);
     let mut rotation = crate::platform::GuestLocal::new( [
-        platform::read_u16(this + 0x100),
-        platform::read_u16(this + 0x102),
-        platform::read_u16(this + 0x104),
+        DBaseActor::at(this).angle().x() as u16,
+        DBaseActor::at(this).angle().y() as u16,
+        DBaseActor::at(this).angle().z() as u16,
     ]);
 
     abi_call3!(
@@ -86,13 +87,13 @@ pub unsafe fn fn_8073c730(this: usize) {
         position[0],
         position[1],
         position[2],
-        (this + 0x7C) as u32,
+        (this + DBaseActor::OFFSET_MATRIX) as u32,
     );
-    abi_call2!(0x8016_ECB0, (this + 0x7C) as u32, rotation.as_ptr() as u32);
-    abi_call2!(0x8016_EDD0, (this + 0x7C) as u32, rotation.as_ptr().add(1) as u32);
-    abi_call2!(0x8016_EEF0, (this + 0x7C) as u32, rotation.as_ptr().add(2) as u32);
-    abi_call2!(0x8016_A170, (this + 0x3F0) as u32, (this + 0x7C) as u32);
-    abi_call2!(0x8016_A150, (this + 0x3F0) as u32, (this + 0xDC) as u32);
+    abi_call2!(0x8016_ECB0, (this + DBaseActor::OFFSET_MATRIX) as u32, rotation.as_ptr() as u32);
+    abi_call2!(0x8016_EDD0, (this + DBaseActor::OFFSET_MATRIX) as u32, rotation.as_ptr().add(1) as u32);
+    abi_call2!(0x8016_EEF0, (this + DBaseActor::OFFSET_MATRIX) as u32, rotation.as_ptr().add(2) as u32);
+    abi_call2!(0x8016_A170, (this + 0x3F0) as u32, (this + DBaseActor::OFFSET_MATRIX) as u32);
+    abi_call2!(0x8016_A150, (this + 0x3F0) as u32, (this + DBaseActor::OFFSET_SCALE) as u32);
     abi_call2!(0x8016_A1A0, (this + 0x3F0) as u32, 0);
 }
 

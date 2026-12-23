@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DActor, DBaseActor};
 
 
 /// Finishes the mini-game gun battery setup after the model is bound.
@@ -37,9 +38,9 @@ use crate::game::bases::*;
 /// from the adjacent state table.
 pub unsafe fn fn_806fa270(actor: usize) {
     let motion_time = platform::read_f32(crate::platform::rel(0x807C_C360));
-    platform::write_u32(actor + 0x63C, platform::read_u32(actor + 0xAC));
-    platform::write_u32(actor + 0x640, platform::read_u32(actor + 0xB0));
-    platform::write_u32(actor + 0x644, platform::read_u32(actor + 0xB4));
+    platform::write_u32(actor + 0x63C, DBaseActor::at(actor).pos().x().to_bits());
+    platform::write_u32(actor + 0x640, DBaseActor::at(actor).pos().y().to_bits());
+    platform::write_u32(actor + 0x644, DBaseActor::at(actor).pos().z().to_bits());
 
     // observed: the C prints `(double)` for these f32 constants; 0x80166EF0
     // and 0x80166F10 load single-precision values.
@@ -154,9 +155,9 @@ pub unsafe fn fn_806fa310(actor: usize) {
 /// medium - the branches and constants are literal; the role of the mode word
 /// and of `0x800B4D70` is `// unknown:`.
 pub unsafe fn fn_806fa3d0(actor: usize) {
-    platform::write_u32(actor + 0x63C, platform::read_u32(actor + 0xAC));
-    platform::write_u32(actor + 0x640, platform::read_u32(actor + 0xB0));
-    platform::write_u32(actor + 0x644, platform::read_u32(actor + 0xB4));
+    platform::write_u32(actor + 0x63C, DBaseActor::at(actor).pos().x().to_bits());
+    platform::write_u32(actor + 0x640, DBaseActor::at(actor).pos().y().to_bits());
+    platform::write_u32(actor + 0x644, DBaseActor::at(actor).pos().z().to_bits());
 
     let mut layout = 0xFFFF_FFFFu32;
     let mode = platform::read_u32(0x8042_A220);
@@ -229,10 +230,10 @@ pub unsafe fn fn_806fa3d0(actor: usize) {
 /// two-argument `0x80166F10` call is not printed by Ghidra, so it reuses the
 /// `0x807CC358` speed of the same branch (marked `// inferred:`).
 pub unsafe fn fn_806fa500(actor: usize) {
-    let variant = abi_call2!(0x8009_6240, actor, actor + 0xAC) as u8;
-    platform::write_u8(actor + 0x348, variant);
+    let variant = abi_call2!(0x8009_6240, actor, actor + DBaseActor::OFFSET_POS) as u8;
+    DActor::at(actor).set_facing(variant);
     let limit = platform::read_u16(0x8042_C1A4 + variant as usize * 2) as i16 as i32 as u32;
-    abi_call3!(0x8015_F4F0, actor + 0x102, limit, 0x400);
+    abi_call3!(0x8015_F4F0, actor + DBaseActor::OFFSET_ANGLE + 2, limit, 0x400);
 
     let speed = platform::read_f32(crate::platform::rel(0x807C_C358));
     if platform::read_f32(actor + 0x638) < speed {
@@ -416,23 +417,23 @@ pub unsafe fn fn_806f9d50(actor: usize) -> u32 {
     crate::platform::in_frame(crate::platform::rel(0x806F_9E20u32), || fn_806f9e20(actor));
 
     let speed = platform::read_u32(crate::platform::rel(0x807C_C358));
-    platform::write_u32(actor + 0xDC, speed);
-    platform::write_u32(actor + 0xE0, speed);
-    platform::write_u32(actor + 0xE4, speed);
+    DBaseActor::at(actor).scale().set_x(f32::from_bits(speed));
+    DBaseActor::at(actor).scale().set_y(f32::from_bits(speed));
+    DBaseActor::at(actor).scale().set_z(f32::from_bits(speed));
 
-    let index = abi_call2!(0x8009_6240, actor, actor + 0xAC) as u8;
+    let index = abi_call2!(0x8009_6240, actor, actor + DBaseActor::OFFSET_POS) as u8;
     let limit = platform::read_u16(0x8042_C1A4 + index as usize * 2);
-    platform::write_u8(actor + 0x348, index);
-    platform::write_u32(actor + 0xB4, platform::read_u32(crate::platform::rel(0x807C_C35C)));
-    platform::write_u16(actor + 0x102, limit);
+    DActor::at(actor).set_facing(index);
+    DBaseActor::at(actor).pos().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_C35C))));
+    DBaseActor::at(actor).angle().set_y((limit) as i16);
 
     let forward = platform::read_u32(crate::platform::rel(0x807C_C360));
-    platform::write_u32(actor + 0xD0, forward);
-    platform::write_u32(actor + 0xD4, platform::read_u32(crate::platform::rel(0x807C_C364)));
-    platform::write_u32(actor + 0xD8, forward);
-    platform::write_u8(actor + 0x36D, 2);
-    platform::write_u32(actor + 0x63C, platform::read_u32(actor + 0xAC));
-    platform::write_u32(actor + 0x640, platform::read_u32(actor + 0xB0));
+    DBaseActor::at(actor).center_offset().set_x(f32::from_bits(forward));
+    DBaseActor::at(actor).center_offset().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_C364))));
+    DBaseActor::at(actor).center_offset().set_z(f32::from_bits(forward));
+    DActor::at(actor).set_unk_36d(2);
+    platform::write_u32(actor + 0x63C, DBaseActor::at(actor).pos().x().to_bits());
+    platform::write_u32(actor + 0x640, DBaseActor::at(actor).pos().y().to_bits());
     platform::write_u32(actor + 0x644, platform::read_u32(crate::platform::rel(0x807C_C35C)));
 
     // observed: the C dispatches through the class vtable stored at actor +0x60

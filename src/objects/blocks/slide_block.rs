@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DActor, DBaseActor};
 
 
 /// Per-frame driver: watches for the landing motion and queues sound `0x26F`.
@@ -43,18 +44,18 @@ pub unsafe fn fn_80738f00(actor: usize) {
 
     let mut sample = crate::platform::GuestLocal::new( [0u32; 2]);
     let manager = platform::read_u32(0x8042_9D60);
-    if abi_call1!(0x8007_2BC0, actor + 0x1EC) == 0 {
+    if abi_call1!(0x8007_2BC0, actor + DActor::OFFSET_BC) == 0 {
         platform::write_u32(actor + 0x460, 0);
     } else {
         if platform::read_i32(actor + 0x460) == 0 {
-            abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, actor + 0xAC);
+            abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
             abi_call4!(0x8019_8C30, manager, 0x26F, sample.as_ptr() as u32, 0);
         }
         platform::write_u32(actor + 0x460, 1);
         crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_DBE4))));
     }
 
-    if abi_call2!(0x8006_FA40, actor + 0x1EC, 0) != 0 {
+    if abi_call2!(0x8006_FA40, actor + DActor::OFFSET_BC, 0) != 0 {
         crate::game::layouts::DBaseActor::at(actor as usize).pos().set_x(f32::from_bits(crate::game::layouts::DBaseActor::at(actor as usize).prev_pos().x().to_bits()));
     }
 
@@ -237,21 +238,21 @@ pub unsafe fn fn_807394b0(actor: usize) {
     let mut sample = crate::platform::GuestLocal::new( [0u32; 2]);
     let mut link = crate::platform::GuestLocal::new( [0u32; 2]);
     let manager = platform::read_u32(0x8042_9D60);
-    if abi_call1!(0x8007_2BC0, actor + 0x1EC) == 0 {
+    if abi_call1!(0x8007_2BC0, actor + DActor::OFFSET_BC) == 0 {
         platform::write_u32(actor + 0x460, 0);
     } else {
         if platform::read_i32(actor + 0x460) == 0 {
-            abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, actor + 0xAC);
+            abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
             abi_call4!(0x8019_8C30, manager, 0x26F, sample.as_ptr() as u32, 0);
         }
         let owner = platform::read_u32(actor);
         platform::write_u32(actor + 0x460, 1);
         crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(0.0f32);
-        abi_call2!(0x8006_A4B0, link.as_mut_ptr() as u32, actor + 0xAC);
+        abi_call2!(0x8006_A4B0, link.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
         abi_call5!(0x8019_9390, manager, 0x26D, owner, link.as_ptr() as u32, 0);
     }
 
-    if abi_call2!(0x8006_FA40, actor + 0x1EC, 0) != 0 {
+    if abi_call2!(0x8006_FA40, actor + DActor::OFFSET_BC, 0) != 0 {
         fn_80738780(actor);
     }
 }
@@ -286,7 +287,7 @@ pub unsafe fn fn_807395b0(actor: usize) {
     abi_call1!(0x800B_82D0, actor + 0x590);
 
     let mut sample = crate::platform::GuestLocal::new( [0u32; 2]);
-    abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, actor + 0xAC);
+    abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
     abi_call4!(
         0x8019_8C30,
         platform::read_u32(0x8042_9D60),
@@ -320,7 +321,7 @@ pub unsafe fn fn_807395b0(actor: usize) {
 /// # Confidence
 /// high - three literal calls.
 pub unsafe fn fn_80739650(actor: usize) {
-    abi_call1!(0x8008_C380, actor + 0x148);
+    abi_call1!(0x8008_C380, actor + DActor::OFFSET_CC);
     abi_call1!(0x8007_F950, actor + 0x4AC);
     abi_call2!(0x8006_4D10, actor, 1);
 }
@@ -355,8 +356,8 @@ pub unsafe fn fn_807396f0(actor: usize) {
     platform::call1(0x8006_CDE0, actor as u32);
     platform::call1(0x8006_CD40, actor as u32);
 
-    if abi_call1!(0x8007_2BC0, actor + 0x1EC) == 0 {
-        if abi_call2!(0x8006_FA40, actor + 0x1EC, 0) != 0 {
+    if abi_call1!(0x8007_2BC0, actor + DActor::OFFSET_BC) == 0 {
+        if abi_call2!(0x8006_FA40, actor + DActor::OFFSET_BC, 0) != 0 {
             crate::game::layouts::DActor::at(actor as usize).set_facing(crate::game::layouts::DActor::at(actor as usize).facing() ^ 1);
             crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(-crate::game::layouts::DBaseActor::at(actor as usize).speed().x());
         }
@@ -394,8 +395,8 @@ pub unsafe fn fn_807397e0(actor: usize) {
     platform::call1(0x8006_CDE0, actor as u32);
     platform::call1(0x8006_CD40, actor as u32);
 
-    if abi_call1!(0x8007_2BC0, actor + 0x1EC) == 0 {
-        if abi_call2!(0x8006_FA40, actor + 0x1EC, 0) != 0 {
+    if abi_call1!(0x8007_2BC0, actor + DActor::OFFSET_BC) == 0 {
+        if abi_call2!(0x8006_FA40, actor + DActor::OFFSET_BC, 0) != 0 {
             crate::game::layouts::DActor::at(actor as usize).set_facing(crate::game::layouts::DActor::at(actor as usize).facing() ^ 1);
             crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(-crate::game::layouts::DBaseActor::at(actor as usize).speed().x());
         }
@@ -434,9 +435,9 @@ pub unsafe fn fn_807397e0(actor: usize) {
 /// (`0.0166667f` at `0x807CDC4C`, `60.0f` at `0x807CDC50`) are literal.
 pub unsafe fn fn_80739880(actor: usize) {
     let step = 1.0f32 / 60.0f32;
-    let step_z = platform::read_f32(actor + 0xDC) * step;
-    let step_y = platform::read_f32(actor + 0xE0) * step;
-    let step_x = platform::read_f32(actor + 0xE4) * step;
+    let step_z = DBaseActor::at(actor).scale().x() * step;
+    let step_y = DBaseActor::at(actor).scale().y() * step;
+    let step_x = DBaseActor::at(actor).scale().z() * step;
 
     platform::write_u32(actor + 0x49C, 0x3C);
     platform::write_f32(actor + 0x4A0, step_z);
@@ -446,9 +447,9 @@ pub unsafe fn fn_80739880(actor: usize) {
     abi_call2!(0x800B_8250, actor + 0x590, 4);
 
     let fall = 0.5f32 * platform::read_f32(actor + 0x468) / 60.0f32;
-    platform::write_f32(actor + 0xE8, 0.0f32);
-    platform::write_f32(actor + 0xF0, 0.0f32);
-    platform::write_f32(actor + 0xEC, fall);
+    DBaseActor::at(actor).speed().set_x(0.0f32);
+    DBaseActor::at(actor).speed().set_z(0.0f32);
+    DBaseActor::at(actor).speed().set_y(fall);
     abi_call3!(0x8006_5480, actor, 7, 0xFFFF_FFFF);
 }
 
@@ -477,17 +478,17 @@ pub unsafe fn fn_80739880(actor: usize) {
 /// # Confidence
 /// high - the subtraction order and the `iVar1 < 0` test are literal.
 pub unsafe fn fn_80739950(actor: usize) {
-    abi_call1!(0x8008_C380, actor + 0x148);
+    abi_call1!(0x8008_C380, actor + DActor::OFFSET_CC);
     abi_call1!(0x8007_F950, actor + 0x4AC);
     platform::call1(0x8006_CD40, actor as u32);
 
     let remaining = platform::read_i32(actor + 0x49C) - 1;
-    let velocity_x = platform::read_f32(actor + 0xDC) - platform::read_f32(actor + 0x4A0);
-    let velocity_y = platform::read_f32(actor + 0xE0) - platform::read_f32(actor + 0x4A4);
-    let velocity_z = platform::read_f32(actor + 0xE4) - platform::read_f32(actor + 0x4A8);
-    platform::write_f32(actor + 0xDC, velocity_x);
-    platform::write_f32(actor + 0xE0, velocity_y);
-    platform::write_f32(actor + 0xE4, velocity_z);
+    let velocity_x = DBaseActor::at(actor).scale().x() - platform::read_f32(actor + 0x4A0);
+    let velocity_y = DBaseActor::at(actor).scale().y() - platform::read_f32(actor + 0x4A4);
+    let velocity_z = DBaseActor::at(actor).scale().z() - platform::read_f32(actor + 0x4A8);
+    DBaseActor::at(actor).scale().set_x(velocity_x);
+    DBaseActor::at(actor).scale().set_y(velocity_y);
+    DBaseActor::at(actor).scale().set_z(velocity_z);
     platform::write_i32(actor + 0x49C, remaining);
     if remaining < 0 {
         abi_call2!(0x8006_4D10, actor, 1);
@@ -534,7 +535,7 @@ pub unsafe fn fn_807390d0(this: usize) {
     // character record.
     let character = (crate::game::layouts::DActor::at(this as usize).owner_player() as u8) as i8;
     let target = abi_call1!(0x8005_F900, character as i32 as u32) as usize;
-    let direction = platform::read_u8(target + 0x348) as usize;
+    let direction = DActor::at(target).facing() as usize;
     // observed: 0x807CDC00 is `{-1, 1}`; one table unit is 0x3000 (half turn).
     let mirror = platform::read_i32(crate::platform::rel(0x807C_DC00) + direction * 4);
     // unknown: 0x80129910 returns the character's own `s16` angle.
@@ -542,7 +543,7 @@ pub unsafe fn fn_807390d0(this: usize) {
     let yaw = mirror
         .wrapping_mul(0x3000)
         .wrapping_add(own_angle as i32)
-        .wrapping_add(platform::read_u16(target + 0x102) as i16 as i32);
+        .wrapping_add(DBaseActor::at(target).angle().y() as i32);
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((yaw as u16) as i16);
 
     let flags = crate::game::layouts::DActor::at(this as usize).unk_12c();
@@ -553,7 +554,7 @@ pub unsafe fn fn_807390d0(this: usize) {
         if flags & 2 != 0 {
             vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8083_0FE8));
         } else {
-            crate::game::layouts::DActor::at(this as usize).set_facing(platform::read_u8(target + 0x348) ^ 1);
+            crate::game::layouts::DActor::at(this as usize).set_facing(DActor::at(target).facing() ^ 1);
             vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8083_10A8));
         }
         return;
@@ -562,17 +563,17 @@ pub unsafe fn fn_807390d0(this: usize) {
     // observed: the vector is the character's `+0xC4..+0xCC`; 0x807CDBE4 is 0.0f
     // and the `cntlzw` chain materialises `x < 0.0` into the direction bit.
     let mut sample = crate::platform::GuestLocal::new( [
-        platform::read_f32(target + 0xC4),
-        platform::read_f32(target + 0xC8),
-        platform::read_f32(target + 0xCC),
+        DBaseActor::at(target).pos_change().x(),
+        DBaseActor::at(target).pos_change().y(),
+        DBaseActor::at(target).pos_change().z(),
     ]);
-    let below_x = platform::read_f32(target + 0xC4) < 0.0;
+    let below_x = DBaseActor::at(target).pos_change().x() < 0.0;
 
-    if platform::read_f32(target + 0xC8) > 0.0 {
+    if DBaseActor::at(target).pos_change().y() > 0.0 {
         // observed: 0x807CDC08 is 3.0f.
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(3.0);
         // unknown: 0x8006EF40 queries the motion object at `+0x1EC`.
-        let hit = abi_call2!(0x8006_EF40, this + 0x1EC, 0);
+        let hit = abi_call2!(0x8006_EF40, this + DActor::OFFSET_BC, 0);
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(0.0);
         if hit != 0 {
             fn_80738780(this);
@@ -593,7 +594,7 @@ pub unsafe fn fn_807390d0(this: usize) {
 
     crate::game::layouts::DActor::at(this as usize).cc().set_unk_2d(9);
     // unknown: 0x8006FA40 is the point-in-motion test at the character position.
-    let hit = abi_call2!(0x8006_FA40, this + 0x1EC, sample.as_mut_ptr() as u32);
+    let hit = abi_call2!(0x8006_FA40, this + DActor::OFFSET_BC, sample.as_mut_ptr() as u32);
     if hit != 0 {
         crate::game::layouts::DActor::at(this as usize).set_facing((below_x as u8) ^ 1);
         vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8083_1068));
@@ -940,7 +941,7 @@ pub unsafe fn fn_807380c0(actor: usize) -> u32 {
 /// and later fed to `0x8005F900`.
 pub unsafe fn fn_807383f0(actor: usize, player: usize) {
     let character = actor_method0(player, 0x6C) as usize;
-    platform::write_u8(actor + 0x38D, platform::read_u8(character));
+    DActor::at(actor).set_owner_player((platform::read_u8(character)) as i8);
     platform::write_u32(actor + 0x4E4, player as u32);
     vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8083_0FA8));
 }
@@ -996,7 +997,7 @@ pub unsafe fn fn_80738580(actor: usize) {
     platform::write_i32(actor + 0x498, (4096.0f32 * (1.0f32 + half_x)) as i32);
     abi_call5!(
         0x8006_D090,
-        actor + 0x1EC,
+        actor + DActor::OFFSET_BC,
         actor,
         actor + 0x46C,
         actor + 0x47C,
@@ -1051,7 +1052,7 @@ pub unsafe fn fn_80738690(actor: usize) {
     platform::write_i32(actor + 0x498, span);
     abi_call5!(
         0x8006_D090,
-        actor + 0x1EC,
+        actor + DActor::OFFSET_BC,
         actor,
         actor + 0x46C,
         actor + 0x47C,
@@ -1117,8 +1118,8 @@ pub unsafe fn fn_80738780(actor: usize) {
 /// meaning of the `0x800D8B00` argument tuple is `// inferred:` and the
 /// character-id slot is inferred as in [`fn_807383f0`].
 pub unsafe fn fn_807387a0(actor: usize, player: usize) -> u32 {
-    let state = platform::read_u8(player + 0x38C);
-    if platform::read_f32(actor + 0xEC) < 0.0 && (state == 1 || state == 2) {
+    let state = DActor::at(player).kind();
+    if DBaseActor::at(actor).speed().y() < 0.0 && (state == 1 || state == 2) {
         let character = actor_method0(player, 0x6C) as usize;
         let manager = platform::read_u32(0x8042_A008);
         if platform::read_u8(character) < 4 {
@@ -1198,7 +1199,7 @@ pub unsafe fn fn_80738890() -> u32 {
 pub unsafe fn fn_807388a0(actor: usize, player: usize) -> u32 {
     let state = vmethod0(actor + 0x394, 0x28) as usize;
     let playing = vmethod1(state, 0x14, crate::platform::rel(0x8083_0FE8));
-    let player_state = platform::read_u8(player + 0x38C);
+    let player_state = DActor::at(player).kind();
     if playing != 0 && (player_state == 1 || player_state == 2) {
         let vtable = platform::read_u32(player + DBase::OFFSET_VPTR) as usize;
         let report = platform::read_u32(vtable + 0x3F4) as usize;
@@ -1417,12 +1418,12 @@ pub unsafe fn fn_807382f0(this: usize) {
     let half_x = 0.5f32 * platform::read_f32(this + 0x464);
     let half_y = 0.5f32 * platform::read_f32(this + 0x468);
 
-    abi_call3!(0x8008_C3E0, this + 0x148, this, crate::platform::rel(0x807C_DBACu32));
+    abi_call3!(0x8008_C3E0, this + DActor::OFFSET_CC, this, crate::platform::rel(0x807C_DBACu32));
     platform::write_f32(this + 0x164, 0.0); // 0x807CDBE4
     platform::write_f32(this + 0x168, half_y);
     platform::write_f32(this + 0x16C, half_x);
     platform::write_f32(this + 0x170, 1.0 + half_y); // 0x807CDBA8
-    abi_call1!(0x8008_C330, this + 0x148);
+    abi_call1!(0x8008_C330, this + DActor::OFFSET_CC);
 
     crate::platform::in_frame(crate::platform::rel(0x8073_8580u32), || fn_80738580(this));
 
@@ -1445,7 +1446,7 @@ pub unsafe fn fn_807382f0(this: usize) {
 
     platform::write_u8(
         this + 0x58A,
-        platform::read_u8(this + 0x38F),
+        DActor::at(this).layer(),
     );
     platform::write_u32(this + 0x57C, 0x964);
     abi_call1!(0x8007_F900, this + 0x4AC);
@@ -1497,13 +1498,13 @@ pub unsafe fn fn_80738db0(this: usize, side: u32, found: *mut u32) -> u32 {
             let kind = platform::read_u8(object + 0x38C);
             if kind == 1 || kind == 2 {
                 if side == 0 {
-                    if platform::read_f32(this + 0xAC) <= platform::read_f32(object + 0xAC) {
+                    if DBaseActor::at(this).pos().x() <= platform::read_f32(object + 0xAC) {
                         if !found.is_null() && (platform::read_u32(object + 0x10D4) & 0x40) != 0 {
                             platform::write_u32(found as usize, 1);
                         }
                         result = 1;
                     }
-                } else if platform::read_f32(object + 0xAC) <= platform::read_f32(this + 0xAC) {
+                } else if platform::read_f32(object + 0xAC) <= DBaseActor::at(this).pos().x() {
                     if !found.is_null() && (platform::read_u32(object + 0x10D4) & 0x20) != 0 {
                         platform::write_u32(found as usize, 1);
                     }
@@ -1547,7 +1548,7 @@ pub unsafe fn fn_80738db0(this: usize, side: u32, found: *mut u32) -> u32 {
 /// documented.
 pub unsafe fn fn_80738460(out: usize, actor: usize) {
     // 0x807CDBE4 = 0.0, used as the uniform scale of the second transform.
-    let id = platform::read_u8(actor + 0x38D) as i8;
+    let id = DActor::at(actor).owner_player();
     let object = abi_call1!(0x8005_F900, id as i32 as u32) as usize;
 
     if abi_call2!(0x8005_6CF0, object, 4) == 0 {
@@ -1584,8 +1585,8 @@ pub unsafe fn fn_80738460(out: usize, actor: usize) {
         platform::write_f32(out + 4, position[1]);
         platform::write_f32(out + 8, position[2]);
     } else {
-        platform::write_f32(out, platform::read_f32(actor + 0xAC));
-        platform::write_f32(out + 4, platform::read_f32(actor + 0xB0));
-        platform::write_f32(out + 8, platform::read_f32(actor + 0xB4));
+        platform::write_f32(out, DBaseActor::at(actor).pos().x());
+        platform::write_f32(out + 4, DBaseActor::at(actor).pos().y());
+        platform::write_f32(out + 8, DBaseActor::at(actor).pos().z());
     }
 }

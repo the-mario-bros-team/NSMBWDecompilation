@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::ui::hud::*;
+use crate::game::layouts::{DActor};
 
 
 /// Probes the world-map terrain under the scene and spawns the quicksand
@@ -89,8 +90,8 @@ pub unsafe fn fn_800275f0(this: usize) {
 /// meaning of the flag word is unknown.
 pub unsafe fn fn_80027a70(this: usize) -> u32 {
     if platform::read_u8(this + 0x74A) == 0 {
-        let handle = platform::call1(FN_80072BC0, p32(this + 0x1EC));
-        let armed = platform::call2(FN_8006EF40, p32(this + 0x1EC), handle);
+        let handle = platform::call1(FN_80072BC0, p32(this + DActor::OFFSET_BC));
+        let armed = platform::call2(FN_8006EF40, p32(this + DActor::OFFSET_BC), handle);
         if handle != 0 || armed != 0 {
             return 1;
         }

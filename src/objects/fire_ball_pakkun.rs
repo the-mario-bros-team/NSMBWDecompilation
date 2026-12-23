@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DActor, DBaseActor};
 
 
 /// Returns the shared global block at `0x80353F0C` (twin entry).
@@ -65,13 +66,13 @@ pub unsafe fn fn_8067d200() -> u32 {
 pub unsafe fn fn_8067c9c0(actor: usize) {
     abi_call5!(
         0x8006_D090,
-        actor + 0x1EC,
+        actor + DActor::OFFSET_BC,
         actor,
         crate::platform::rel(0x807C_9580u32),
         crate::platform::rel(0x807C_958Cu32),
         crate::platform::rel(0x807C_9598u32),
     );
-    platform::write_u32(actor + 0x23C, (actor + 0x2DC) as u32);
+    platform::write_u32(actor + 0x23C, (actor + DActor::OFFSET_RC) as u32);
 }
 
 /// Dispatches the fire effect with a scale taken from a two-entry table.
@@ -120,7 +121,7 @@ pub unsafe fn fn_8067caa0(actor: usize) {
         actor + 0x42C,
         crate::platform::rel(0x807E_C5BCu32),
         0,
-        actor + 0xAC,
+        actor + DBaseActor::OFFSET_POS,
         0,
         size.as_mut_ptr(),
     );
@@ -152,9 +153,9 @@ pub unsafe fn fn_8067caa0(actor: usize) {
 /// # Confidence
 /// high - the three calls and the single return load are explicit.
 pub unsafe fn fn_8067cd10(actor: usize) -> u32 {
-    abi_call1!(0x8006_DB30, actor + 0x1EC);
-    abi_call2!(0x8006_FA40, actor + 0x1EC, 0);
-    abi_call2!(0x8006_EF40, actor + 0x1EC, 0);
+    abi_call1!(0x8006_DB30, actor + DActor::OFFSET_BC);
+    abi_call2!(0x8006_FA40, actor + DActor::OFFSET_BC, 0);
+    abi_call2!(0x8006_EF40, actor + DActor::OFFSET_BC, 0);
 
     platform::read_u32(actor + 0x274)
 }
@@ -249,7 +250,7 @@ pub unsafe fn fn_8067d1a0(actor: usize, free: i32) -> usize {
 pub unsafe fn fn_8067cd60(this: usize) -> bool {
     let flags = platform::read_u32(this + 0x274);
     if flags & 0x0020_0000 == 0 {
-        if abi_call1!(0x8007_0CB0, this + 0x1EC) != 0 {
+        if abi_call1!(0x8007_0CB0, this + DActor::OFFSET_BC) != 0 {
             return true;
         }
         if flags & 0x3F != 0 || flags & 0x3C00_0000 != 0 {
@@ -257,7 +258,7 @@ pub unsafe fn fn_8067cd60(this: usize) -> bool {
         }
     }
     // observed: `rlwinm r0,r3,0,16,31` keeps only the low 16 bits.
-    (abi_call1!(0x8007_0720, this + 0x1EC) & 0xFFFF) == 3
+    (abi_call1!(0x8007_0720, this + DActor::OFFSET_BC) & 0xFFFF) == 3
 }
 
 /// Third copy of [`fn_80673c80`].

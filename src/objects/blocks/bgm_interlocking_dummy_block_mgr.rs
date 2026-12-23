@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DBaseActor};
 
 
 // ---------------------------------------------------------------------------
@@ -96,8 +97,8 @@ pub unsafe fn fn_806501d0(actor: usize) -> usize {
 /// high - two resource registrations and the constant stores are explicit.
 pub unsafe fn fn_806503d0(actor: usize) -> u32 {
     // unknown: 0x80064680 registers an actor resource (type 0x178) for ids 2/3.
-    abi_call6!(0x8006_4680, 0x178, actor as u32, 2, (actor + 0xAC) as u32, 0, 0);
-    abi_call6!(0x8006_4680, 0x178, actor as u32, 3, (actor + 0xAC) as u32, 0, 0);
+    abi_call6!(0x8006_4680, 0x178, actor as u32, 2, (actor + DBaseActor::OFFSET_POS) as u32, 0, 0);
+    abi_call6!(0x8006_4680, 0x178, actor as u32, 3, (actor + DBaseActor::OFFSET_POS) as u32, 0, 0);
 
     // observed: shared timing constants in REL data.
     let first = platform::read_u32(crate::platform::rel(0x807C_8710));

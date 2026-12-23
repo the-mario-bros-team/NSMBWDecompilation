@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DActor};
 
 
 /// Loads the `circle_ground` model selected by the actor's variant index.
@@ -237,7 +238,7 @@ pub unsafe fn fn_80681c50(this: usize) {
             let angle = platform::read_u16(this + 0x4D0);
             let sine = f32_of_f32(0x8023_7BD0, angle as f32 * inverse256);
             let mut value = platform::read_f32(this + 0x4D4) * sine;
-            if platform::read_u8(this + 0x348) == 0 {
+            if DActor::at(this).facing() == 0 {
                 value = -value;
             }
             platform::write_f32(this + 0x4DC + slot * 4, half * value);

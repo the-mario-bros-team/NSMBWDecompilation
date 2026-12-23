@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DBaseActor};
 
 
 /// Copies the transform block into the layout block, then re-applies the two
@@ -46,7 +47,7 @@ pub unsafe fn fn_8073a6e0(actor: usize) {
 
     for offset in 0..12usize {
         let value = platform::read_u32(actor + 0x430 + offset * 4);
-        platform::write_u32(actor + 0x7C + offset * 4, value);
+        platform::write_u32(actor + DBaseActor::OFFSET_MATRIX + offset * 4, value);
     }
     platform::write_u32(actor + 0x88, crate::game::layouts::DBaseActor::at(actor as usize).pos().x().to_bits());
 
@@ -55,11 +56,11 @@ pub unsafe fn fn_8073a6e0(actor: usize) {
 
     platform::write_u32(actor + 0x98, crate::game::layouts::DBaseActor::at(actor as usize).pos().y().to_bits());
     platform::write_u32(actor + 0xA8, crate::game::layouts::DBaseActor::at(actor as usize).pos().z().to_bits());
-    abi_call2!(0x8016_EDD0, actor + 0x7C, pitch.as_ptr() as u32);
+    abi_call2!(0x8016_EDD0, actor + DBaseActor::OFFSET_MATRIX, pitch.as_ptr() as u32);
 
     let mut yaw = crate::platform::GuestLocal::new( [0u16; 2]);
     yaw[0] = crate::game::layouts::DBaseActor::at(actor as usize).angle().z() as u16;
-    abi_call2!(0x8016_EEF0, actor + 0x7C, yaw.as_ptr() as u32);
+    abi_call2!(0x8016_EEF0, actor + DBaseActor::OFFSET_MATRIX, yaw.as_ptr() as u32);
 }
 
 

@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DActor, DBaseActor};
 
 
 /// Allocates `0x528` bytes and constructs the `hashigo` actor whose vtable is
@@ -472,22 +473,22 @@ pub unsafe fn fn_806c13b0(this: usize) -> u32 {
     crate::platform::in_frame(crate::platform::rel(0x806C_0E10u32), || fn_806c0e10(this, variant));
 
     let one = platform::read_f32(crate::platform::rel(0x807C_AF84)); // 1.0
-    platform::write_f32(this + 0xDC, one);
-    platform::write_f32(this + 0xE0, one);
-    platform::write_f32(this + 0xE4, one);
+    DBaseActor::at(this).scale().set_x(one);
+    DBaseActor::at(this).scale().set_y(one);
+    DBaseActor::at(this).scale().set_z(one);
 
     abi_call1!(crate::platform::rel(0x806C_0F00), this);
-    fn_806c1020(this, platform::read_u16(this + 0x104));
+    fn_806c1020(this, DBaseActor::at(this).angle().z() as u16);
 
     // observed: 0x807CAF80 holds [8, 12, 16, 0]; only the clamped variants
     // 0..2 are reachable.
     let panes = [8u8, 12, 16, 0];
     let pane = panes[variant as usize];
 
-    platform::write_f32(this + 0x318, platform::read_f32(crate::platform::rel(0x807C_AF74))); // 512.0
-    platform::write_f32(this + 0x31C, platform::read_f32(crate::platform::rel(0x807C_AF8C))); // 256.0
-    platform::write_f32(this + 0x320, platform::read_f32(crate::platform::rel(0x807C_AF68))); // 0.0
-    platform::write_f32(this + 0x324, platform::read_f32(crate::platform::rel(0x807C_AF88))); // -128.0
+    DActor::at(this).visible_size().set_x(platform::read_f32(crate::platform::rel(0x807C_AF74))); // 512.0
+    DActor::at(this).visible_size().set_y(platform::read_f32(crate::platform::rel(0x807C_AF8C))); // 256.0
+    DActor::at(this).visible_offset().set_x(platform::read_f32(crate::platform::rel(0x807C_AF68))); // 0.0
+    DActor::at(this).visible_offset().set_y(platform::read_f32(crate::platform::rel(0x807C_AF88))); // -128.0
     platform::write_u8(this + 0x526, pane);
 
     // observed: r3..r10 hold the eight integer arguments and the ninth, a
@@ -568,7 +569,7 @@ pub unsafe fn fn_806c0f00(this: usize) -> f32 {
         (phase as u16) as f32 * platform::read_f32(crate::platform::rel(0x807C_AF78)),
     );
     let value = platform::read_f32(crate::platform::rel(0x807C_AF7C)) * scale + swing * sine;
-    platform::write_u16(this + 0x104, value as i32 as u16);
+    DBaseActor::at(this).angle().set_z((value as i32 as u16) as i16);
 
     scale
 }

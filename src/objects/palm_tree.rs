@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DActor, DBaseActor};
 
 /// Allocates `0x560` bytes and constructs the `obj_yashi` actor whose vtable
 /// is `0x80809A04`.
@@ -264,13 +265,13 @@ pub unsafe fn fn_8071f340(this: usize) {
 pub unsafe fn fn_8071f050(this: usize) {
     call_f32x3_u32(
         0x801C_0BD0,
-        platform::read_f32(this + 0xAC),
-        platform::read_f32(this + 0xB0),
-        platform::read_f32(this + 0xB4),
-        (this + 0x7C) as u32,
+        DBaseActor::at(this).pos().x(),
+        DBaseActor::at(this).pos().y(),
+        DBaseActor::at(this).pos().z(),
+        (this + DBaseActor::OFFSET_MATRIX) as u32,
     );
-    abi_call2!(0x8016_A170, this + 0x3B4, this + 0x7C);
-    abi_call2!(0x8016_A150, this + 0x3B4, this + 0xDC);
+    abi_call2!(0x8016_A170, this + 0x3B4, this + DBaseActor::OFFSET_MATRIX);
+    abi_call2!(0x8016_A150, this + 0x3B4, this + DBaseActor::OFFSET_SCALE);
     abi_call2!(0x8016_A1A0, this + 0x3B4, 0);
 }
 
@@ -482,7 +483,7 @@ pub unsafe fn fn_8071f390(this: usize, out: usize) -> u32 {
             let actor = platform::read_u32(node + 4) as usize;
             let mut index = 0i32;
             let mut selected = 0usize;
-            let kind = platform::read_u8(actor + 0x38C);
+            let kind = DActor::at(actor).kind();
             if kind == 1 {
                 index = platform::read_u8(actor_method0(actor, 0x6C) as usize) as i8 as i32;
                 if (index as u32) < 4 && abi_call1!(0x8013_AAA0, actor as u32) == 0 {

@@ -6,6 +6,8 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DActor};
+use crate::game::layouts::{DBaseActor};
 
 /// Allocates `0x790` bytes and constructs an unnamed actor with two
 /// transform blocks.
@@ -93,16 +95,16 @@ pub unsafe fn fn_806a8590() -> usize {
 pub unsafe fn fn_806a8dd0(actor: usize) {
     let scale = platform::read_f32(crate::platform::rel(0x807C_A4DC));
     let mut offset = crate::platform::GuestLocal::new( [
-        platform::read_f32(actor + 0xDC) * scale,
-        platform::read_f32(actor + 0xE0) * scale,
-        platform::read_f32(actor + 0xE4) * scale,
+        DBaseActor::at(actor).scale().x() * scale,
+        DBaseActor::at(actor).scale().y() * scale,
+        DBaseActor::at(actor).scale().z() * scale,
     ]);
 
     abi_call5!(
         0x8016_C890,
         crate::platform::rel(0x807F_3230u32), // "Wm_en_burst_m"
         0,
-        actor + 0xAC,
+        actor + DBaseActor::OFFSET_POS,
         0,
         offset.as_mut_ptr() as u32
     );
@@ -110,13 +112,13 @@ pub unsafe fn fn_806a8dd0(actor: usize) {
         0x8016_C890,
         crate::platform::rel(0x807F_3240u32), // "Wm_en_firesnk_icehitsmk_h"
         0,
-        actor + 0xAC,
+        actor + DBaseActor::OFFSET_POS,
         0,
         offset.as_mut_ptr() as u32
     );
 
     let mut record = crate::platform::GuestLocal::new( [0u8; 8]);
-    abi_call2!(0x8006_A4B0, record.as_mut_ptr() as u32, actor + 0xAC);
+    abi_call2!(0x8006_A4B0, record.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
     abi_call4!(
         0x8019_8C30,
         platform::read_u32(0x8042_9D60),
@@ -162,18 +164,18 @@ pub unsafe fn fn_806a8ee0(actor: usize) {
     if platform::read_u32(actor + 4) & 1 != 0 {
         abi_call1!(0x8006_CDE0, actor);
         abi_call1!(0x8009_55F0, actor);
-        if abi_call1!(0x8007_2BC0, actor + 0x1EC) != 0
-            && platform::read_f32(actor + 0xEC) < platform::read_f32(crate::platform::rel(0x807C_A4E0))
+        if abi_call1!(0x8007_2BC0, actor + DActor::OFFSET_BC) != 0
+            && DBaseActor::at(actor).speed().y() < platform::read_f32(crate::platform::rel(0x807C_A4E0))
         {
-            platform::write_f32(actor + 0xEC, platform::read_f32(crate::platform::rel(0x807C_A4E0)));
+            DBaseActor::at(actor).speed().set_y(platform::read_f32(crate::platform::rel(0x807C_A4E0)));
         }
     }
 
     // observed: the 12-byte point is the position with the Y adjusted upward.
     let mut point = crate::platform::GuestLocal::new( [0u32; 3]);
-    point[0] = platform::read_u32(actor + 0xAC);
-    point[1] = (platform::read_f32(actor + 0xB0) + platform::read_f32(crate::platform::rel(0x807C_A4A4))).to_bits();
-    point[2] = platform::read_u32(actor + 0xB4);
+    point[0] = DBaseActor::at(actor).pos().x().to_bits();
+    point[1] = (DBaseActor::at(actor).pos().y() + platform::read_f32(crate::platform::rel(0x807C_A4A4))).to_bits();
+    point[2] = DBaseActor::at(actor).pos().z().to_bits();
 
     let model = platform::read_u32(actor + 0x524) as usize;
     abi_call6!(
@@ -183,7 +185,7 @@ pub unsafe fn fn_806a8ee0(actor: usize) {
         0,
         point.as_mut_ptr() as u32,
         0,
-        actor + 0xDC
+        actor + DBaseActor::OFFSET_SCALE
     );
     let other = platform::read_u32(actor + 0x64C) as usize;
     abi_call6!(
@@ -193,14 +195,14 @@ pub unsafe fn fn_806a8ee0(actor: usize) {
         0,
         point.as_mut_ptr() as u32,
         0,
-        actor + 0xDC
+        actor + DBaseActor::OFFSET_SCALE
     );
 
     if platform::read_i32(actor + 0x778) != 0 {
         platform::write_i32(actor + 0x778, platform::read_i32(actor + 0x778) - 1);
     }
     if platform::read_i32(actor + 0x778) == 0 {
-        abi_call1!(0x8008_C330, actor + 0x148);
+        abi_call1!(0x8008_C330, actor + DActor::OFFSET_CC);
     }
 
     let remaining = platform::read_i32(actor + 0x774) - 1;
@@ -335,7 +337,7 @@ pub unsafe fn fn_806a8b90(record: usize, event: usize) {
     let other = platform::read_u32(event + 4) as usize;
     let owner = platform::read_u32(record + 4) as usize;
 
-    if platform::read_u8(other + 0x38C) == 1 {
+    if DActor::at(other).kind() == 1 {
         let other_vtable = platform::read_u32(other + DBase::OFFSET_VPTR) as usize;
         abi_call3!(
             platform::read_u32(other_vtable + 0x3F4) as usize,

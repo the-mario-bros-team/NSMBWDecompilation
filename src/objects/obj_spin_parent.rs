@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DActor, DBaseActor};
 
 
 /// Loads `g3d/bolt.brres` and its single pane.
@@ -347,17 +348,17 @@ pub unsafe fn fn_8071c380(this: usize) {
 /// # Confidence
 /// high - every offset, store and call argument is literal.
 pub unsafe fn fn_8071c620(this: usize) -> u32 {
-    let mut half = crate::platform::GuestLocal::new( [platform::read_u16(this + 0x102)]);
+    let mut half = crate::platform::GuestLocal::new( [DBaseActor::at(this).angle().y() as u16]);
     call_f32x3_u32(
         0x801C_0BD0,
-        platform::read_f32(this + 0xAC),
-        platform::read_f32(this + 0xB0),
-        platform::read_f32(this + 0xB4),
-        (this + 0x7C) as u32,
+        DBaseActor::at(this).pos().x(),
+        DBaseActor::at(this).pos().y(),
+        DBaseActor::at(this).pos().z(),
+        (this + DBaseActor::OFFSET_MATRIX) as u32,
     );
-    abi_call2!(0x8016_EDD0, this + 0x7C, half.as_mut_ptr() as usize);
-    abi_call2!(0x8016_A170, this + 0x3B4, this + 0x7C);
-    abi_call2!(0x8016_A150, this + 0x3B4, this + 0xDC);
+    abi_call2!(0x8016_EDD0, this + DBaseActor::OFFSET_MATRIX, half.as_mut_ptr() as usize);
+    abi_call2!(0x8016_A170, this + 0x3B4, this + DBaseActor::OFFSET_MATRIX);
+    abi_call2!(0x8016_A150, this + 0x3B4, this + DBaseActor::OFFSET_SCALE);
     vmethod0(this + 0x3B4, 0x14);
     1
 }
@@ -436,7 +437,7 @@ pub unsafe fn fn_8071c180(this: usize, out: usize, mask_a: usize, mask_b: usize)
 
     while child != 0 {
         let actor = platform::read_u32(child + 4) as usize;
-        if platform::read_u8(actor + 0x38C) == 1 {
+        if DActor::at(actor).kind() == 1 {
             let tag_pointer = actor_method0(actor, 0x6C) as usize;
             let tag = platform::read_u8(tag_pointer) as i8 as i32;
 
@@ -446,7 +447,7 @@ pub unsafe fn fn_8071c180(this: usize, out: usize, mask_a: usize, mask_b: usize)
             {
                 let bit = 1u32 << tag;
                 platform::write_u32(mask_a, platform::read_u32(mask_a) | bit);
-                call_f32_u32(0x8012_8E60, platform::read_f32(this + 0xAC), actor as u32);
+                call_f32_u32(0x8012_8E60, DBaseActor::at(this).pos().x(), actor as u32);
 
                 if abi_call2!(0x8005_6CF0, actor, 0x2B) != 0 {
                     let value = platform::read_u16(actor + 0x2520) as i16;

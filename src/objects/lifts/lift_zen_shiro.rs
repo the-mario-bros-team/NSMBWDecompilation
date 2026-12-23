@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DBaseActor};
 
 
 /// Follows the captured actor and switches to the `Vanish` descriptor when it
@@ -543,12 +544,12 @@ pub unsafe fn fn_806e5f30(this: usize) {
         position[0],
         position[1],
         position[2],
-        (this + 0x7C) as u32,
+        (this + DBaseActor::OFFSET_MATRIX) as u32,
     );
     let mut angle = crate::platform::GuestLocal::new( [crate::game::layouts::DaLiftZenShiro::at(this as usize).unk_590()]);
-    abi_call2!(0x8016_EEF0, this + 0x7C, angle.as_mut_ptr() as u32);
-    abi_call2!(0x8016_A170, this + 0x3F0, this + 0x7C);
-    abi_call2!(0x8016_A150, this + 0x3F0, this + 0xDC);
+    abi_call2!(0x8016_EEF0, this + DBaseActor::OFFSET_MATRIX, angle.as_mut_ptr() as u32);
+    abi_call2!(0x8016_A170, this + 0x3F0, this + DBaseActor::OFFSET_MATRIX);
+    abi_call2!(0x8016_A150, this + 0x3F0, this + DBaseActor::OFFSET_SCALE);
     vmethod0(this + 0x3F0, 0x14);
 }
 

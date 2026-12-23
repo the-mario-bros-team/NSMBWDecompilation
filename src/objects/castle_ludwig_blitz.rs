@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DActor};
 
 
 /// Constructs a `daLineTrain_c` train actor (`0x6F8` bytes).
@@ -141,7 +142,7 @@ pub unsafe fn fn_806ee8f0(this: usize, record: usize) {
     let seventh = platform::read_u32(record + 0x18);
 
     platform::write_u32(this + 0x6D8, platform::read_u32(record));
-    platform::write_u8(this + 0x348, first as u8);
+    DActor::at(this).set_facing(first as u8);
     platform::write_u32(this + 0x6DC, second);
     platform::write_u16(this + 0x6E0, third);
     platform::write_u32(this + 0x6E4, fourth);

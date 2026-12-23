@@ -7,6 +7,7 @@
 
 use crate::game::enemies::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DBaseActor};
 
 
 /// Emits the `Wm_ob_coin` effect and runs the four-stage teardown of the actor.
@@ -249,15 +250,15 @@ pub unsafe fn fn_80a441e0(this: usize) {
         return;
     }
 
-    write_f32(this + 0xAC, read_f32(source + 0x7F8));
+    write_f32(this + DBaseActor::OFFSET_POS, read_f32(source + 0x7F8));
     let bias = read_f32(W136_DAT_8042B354);
     let y = read_f32(source + 0x7FC);
-    write_f32(this + 0xB0, y);
-    write_f32(this + 0xB4, read_f32(source + 0x800));
+    DBaseActor::at(this).pos().set_y(y);
+    write_f32(this + DBaseActor::OFFSET_POS + 8, read_f32(source + 0x800));
     // observed: `+0xB0` is written twice in the shipped stream; the biased
     // value wins and the first store is kept for parity.
-    write_f32(this + 0xB0, y - bias);
-    platform::write_u16(this + 0x102, platform::read_u16(source + 0x102));
+    DBaseActor::at(this).pos().set_y(y - bias);
+    platform::write_u16(this + DBaseActor::OFFSET_ANGLE + 2, platform::read_u16(source + 0x102));
 }
 
 /// Deleting destructor of the CoinJugem class vtable.

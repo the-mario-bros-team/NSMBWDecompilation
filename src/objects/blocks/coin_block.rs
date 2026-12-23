@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::ui::hud::*;
+use crate::game::layouts::{DActorMultiState};
 
 
 // ---------------------------------------------------------------------------
@@ -236,8 +237,8 @@ pub unsafe fn fn_80036a70(this: usize) -> u32 {
 /// literal; the meaning of the modes and of the palette byte is unknown.
 pub unsafe fn fn_80036ab0(this: usize) {
     let query = platform::call1(
-        vtable_method(this + 0x394, 0, 0x28),
-        p32(this + 0x394),
+        vtable_method(this + DActorMultiState::OFFSET_STATE_MGR, 0, 0x28),
+        p32(this + DActorMultiState::OFFSET_STATE_MGR),
     ) as usize;
     let armed = platform::call2(
         vtable_method(query, 0, 0x14),
@@ -487,8 +488,8 @@ pub unsafe fn fn_80036e20(this: usize) {
         }
         if platform::read_u32(this + 0x710) == 1 {
             let query = platform::call1(
-                vtable_method(this + 0x394, 0, 0x28),
-                p32(this + 0x394),
+                vtable_method(this + DActorMultiState::OFFSET_STATE_MGR, 0, 0x28),
+                p32(this + DActorMultiState::OFFSET_STATE_MGR),
             ) as usize;
             if platform::call2(vtable_method(query, 0, 0x14), p32(query), p32(DAT_80353970_B))
                 == 0
@@ -508,8 +509,8 @@ pub unsafe fn fn_80036e20(this: usize) {
             );
         } else {
             let query = platform::call1(
-                vtable_method(this + 0x394, 0, 0x28),
-                p32(this + 0x394),
+                vtable_method(this + DActorMultiState::OFFSET_STATE_MGR, 0, 0x28),
+                p32(this + DActorMultiState::OFFSET_STATE_MGR),
             ) as usize;
             if platform::call2(vtable_method(query, 0, 0x14), p32(query), p32(DAT_80353930_B))
                 == 0
@@ -531,8 +532,8 @@ pub unsafe fn fn_80036e20(this: usize) {
     } else if probe == 0 {
         if platform::read_u32(this + 0x710) == 1 {
             let query = platform::call1(
-                vtable_method(this + 0x394, 0, 0x28),
-                p32(this + 0x394),
+                vtable_method(this + DActorMultiState::OFFSET_STATE_MGR, 0, 0x28),
+                p32(this + DActorMultiState::OFFSET_STATE_MGR),
             ) as usize;
             if platform::call2(vtable_method(query, 0, 0x14), p32(query), p32(DAT_80353930_B))
                 == 0
@@ -552,8 +553,8 @@ pub unsafe fn fn_80036e20(this: usize) {
             );
         } else {
             let query = platform::call1(
-                vtable_method(this + 0x394, 0, 0x28),
-                p32(this + 0x394),
+                vtable_method(this + DActorMultiState::OFFSET_STATE_MGR, 0, 0x28),
+                p32(this + DActorMultiState::OFFSET_STATE_MGR),
             ) as usize;
             if platform::call2(vtable_method(query, 0, 0x14), p32(query), p32(DAT_80353970_B))
                 == 0

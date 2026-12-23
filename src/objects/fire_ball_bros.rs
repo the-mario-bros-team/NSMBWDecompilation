@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DActor, DBaseActor};
 
 
 /// Constructs a `daFireBlitz_c` actor (`0x558` bytes).
@@ -131,14 +132,14 @@ pub unsafe fn fn_8067c3a0() -> u32 {
 /// high - the four calls, the `0x8000` bit and the offset set are explicit in
 /// the raw words, and the shape matches the already-translated [`fn_80667d00`].
 pub unsafe fn fn_8067bc30(actor: usize) -> u32 {
-    let probe = abi_call1!(0x8006_DB30, actor + 0x1EC);
-    let hit = abi_call4!(0x800D_9940, actor + 0x2DC, probe, 0, 0);
+    let probe = abi_call1!(0x8006_DB30, actor + DActor::OFFSET_BC);
+    let hit = abi_call4!(0x800D_9940, actor + DActor::OFFSET_RC, probe, 0, 0);
     if hit != 0 {
         let flags = platform::read_u32(actor + 0x274);
         platform::write_u32(actor + 0x274, flags | 0x8000);
     }
-    abi_call2!(0x8006_FA40, actor + 0x1EC, 0);
-    abi_call2!(0x8006_EF40, actor + 0x1EC, 0);
+    abi_call2!(0x8006_FA40, actor + DActor::OFFSET_BC, 0);
+    abi_call2!(0x8006_EF40, actor + DActor::OFFSET_BC, 0);
 
     platform::read_u32(actor + 0x274)
 }
@@ -206,7 +207,7 @@ pub unsafe fn fn_8067c340(actor: usize, free: i32) -> usize {
 /// literal; the signed-byte conversion is the same `2^52 + 2^31` idiom already
 /// decoded in [`fn_806b5a80`].
 pub unsafe fn fn_8067bd00(this: usize, row: u32, variant: u32) {
-    let index = platform::read_u8(this + 0x348);
+    let index = DActor::at(this).facing();
     // observed: `rlwinm r4,r4,3,21,28` keeps eight bits, and the equality
     // result contributes the low 4-byte half of the row.
     let half = if index as u32 == variant { 4usize } else { 0 };
@@ -215,12 +216,9 @@ pub unsafe fn fn_8067bd00(this: usize, row: u32, variant: u32) {
     // observed: `(&DAT_8042c1a0)[+0x348]` is a signed byte converted through
     // the `0x43300000` magic and the `2^52 + 2^31` double at `0x807C9560`.
     let character = platform::read_u8(0x8042_C1A0 + index as usize) as i8;
-    platform::write_f32(
-        this + 0xE8,
-        (character as f32) * platform::read_f32(crate::platform::rel(0x807C_9510) + offset),
-    );
-    platform::write_f32(this + 0xEC, platform::read_f32(crate::platform::rel(0x807C_9538) + offset));
-    platform::write_f32(this + 0xF0, platform::read_f32(crate::platform::rel(0x807C_94D8)));
+    DBaseActor::at(this).speed().set_x((character as f32) * platform::read_f32(crate::platform::rel(0x807C_9510) + offset));
+    DBaseActor::at(this).speed().set_y(platform::read_f32(crate::platform::rel(0x807C_9538) + offset));
+    DBaseActor::at(this).speed().set_z(platform::read_f32(crate::platform::rel(0x807C_94D8)));
 }
 
 /// Second copy of [`fn_80673c80`].

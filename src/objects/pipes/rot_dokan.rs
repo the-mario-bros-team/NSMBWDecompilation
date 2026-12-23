@@ -7,6 +7,8 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DBaseActor};
+use crate::game::layouts::{DActor};
 
 
 /// Same hit-test step as [`fn_80730440`], then switches to the second state.
@@ -385,10 +387,10 @@ pub unsafe fn fn_8072f9d0(this: usize) {
     let delta_x = platform::read_f32(crate::platform::rel(0x8083_0B50) + pair);
     let yaw = platform::read_u16(crate::platform::rel(0x807C_D658) + ((flags >> 7) & 6) as usize);
 
-    platform::write_u8(this + 0x348, ((flags >> 8) & 3) as u8);
-    platform::write_u16(this + 0x104, yaw);
-    platform::write_f32(this + 0xAC, platform::read_f32(this + 0xAC) + delta_x);
-    platform::write_f32(this + 0xB0, platform::read_f32(this + 0xB0) + delta_y);
+    DActor::at(this).set_facing(((flags >> 8) & 3) as u8);
+    DBaseActor::at(this).angle().set_z((yaw) as i16);
+    platform::write_f32(this + DBaseActor::OFFSET_POS, DBaseActor::at(this).pos().x() + delta_x);
+    platform::write_f32(this + DBaseActor::OFFSET_POS + 4, DBaseActor::at(this).pos().y() + delta_y);
 }
 
 /// Reports whether the watched actor's yaw changed, caching the new value.
@@ -487,8 +489,8 @@ pub unsafe fn fn_8072fd20(this: usize) {
     let index = platform::read_i32(this + 0x4F8) as usize;
     // observed 0x8072FD58: `lwzx` + `mullw`, i.e. the whole table word.
     let scale = platform::read_u32(crate::platform::rel(0x807C_D670) + index * 4) as i32;
-    let current = platform::read_u8(this + 0x348) as i8 as i32;
-    platform::write_u8(this + 0x348, ((current + step * scale) & 3) as u8);
+    let current = DActor::at(this).facing() as i8 as i32;
+    DActor::at(this).set_facing(((current + step * scale) & 3) as u8);
 }
 
 // ---------------------------------------------------------------------------
@@ -770,14 +772,14 @@ pub unsafe fn fn_8072fd90(this: usize) {
     let reference = abi_call1!(crate::platform::rel(0x8070_73D0), target) as i16;
 
     let delta =
-        (platform::read_u16(target + 0x104) as i16 as i32).wrapping_sub(reference as i32);
+        (DBaseActor::at(target).angle().z() as i32).wrapping_sub(reference as i32);
     let step = ((delta.wrapping_neg() as u32) >> 0xE) & 3;
     // observed 0x8072FDD4/0x8072FDE4: `lwzx` + `mullw` on the whole table word.
     let sign =
         platform::read_u32(crate::platform::rel(0x807C_D678) + platform::read_i32(this + 0x4F8) as usize * 4) as i32;
     let direction =
-        platform::read_u8(this + 0x348).wrapping_add((step as i32).wrapping_mul(sign) as u8) & 3;
-    platform::write_u8(this + 0x348, direction);
+        DActor::at(this).facing().wrapping_add((step as i32).wrapping_mul(sign) as u8) & 3;
+    DActor::at(this).set_facing(direction);
 }
 
 /// Draws the per-player cross-hair box around the base actor.
@@ -861,9 +863,9 @@ pub unsafe fn fn_8072fe10(this: usize) {
         platform::write_u8(crate::platform::rel(0x8083_0BB8), 1);
     }
 
-    let player = platform::read_u8(this + 0x348) as usize;
-    let fx = platform::read_f32(this + 0xAC);
-    let fy = platform::read_f32(this + 0xB0);
+    let player = DActor::at(this).facing() as usize;
+    let fx = DBaseActor::at(this).pos().x();
+    let fy = DBaseActor::at(this).pos().y();
     let corner = crate::platform::rel(CORNER_TABLE) + player * 16;
     let mut x0 = fx + platform::read_f32(corner);
     let mut y0 = fy + platform::read_f32(corner + 4);
@@ -877,7 +879,7 @@ pub unsafe fn fn_8072fe10(this: usize) {
     while count < platform::read_u32(this + 0x400) {
         draw_screen_line(gfx, x0 as i32, (-y0) as i32, id0);
         draw_screen_line(gfx, x1 as i32, (-y1) as i32, id1);
-        let player = platform::read_u8(this + 0x348) as usize;
+        let player = DActor::at(this).facing() as usize;
         let dx = platform::read_f32(crate::platform::rel(STEP_TABLE) + player * 8);
         let dy = platform::read_f32(crate::platform::rel(STEP_TABLE) + player * 8 + 4);
         x0 += dx;
@@ -889,7 +891,7 @@ pub unsafe fn fn_8072fe10(this: usize) {
 
     // observed: the closing block re-reads the same player byte and masks it
     // with `& 0x3F` before indexing the 8-word closing-id table.
-    let player = platform::read_u8(this + 0x348) as usize;
+    let player = DActor::at(this).facing() as usize;
     let closing = (player & 0x3F) * 8;
     draw_screen_line(
         gfx,
@@ -940,13 +942,13 @@ pub unsafe fn fn_8072fe10(this: usize) {
 pub unsafe fn fn_8072fba0(this: usize, target: usize) {
     platform::write_u32(this + 0x4E8, platform::read_u32(target));
 
-    let dx = platform::read_f32(this + 0xAC) - platform::read_f32(target + 0xAC);
-    let dy = platform::read_f32(this + 0xB0) - platform::read_f32(target + 0xB0);
+    let dx = DBaseActor::at(this).pos().x() - DBaseActor::at(target).pos().x();
+    let dy = DBaseActor::at(this).pos().y() - DBaseActor::at(target).pos().y();
     let distance = call_f32_f32(0x802B_E470, dx * dx + dy * dy);
     platform::write_f32(this + 0x4EC, distance);
 
     let target_yaw = fn_807073d0(target);
-    let this_yaw = platform::read_u16(this + 0x104) as i16 as i32;
+    let this_yaw = DBaseActor::at(this).angle().z() as i32;
     platform::write_u16(this + 0x4F0, this_yaw.wrapping_sub(target_yaw) as u16);
 
     let aim = call_f32x2(0x8016_11C0, dy, dx);
@@ -954,7 +956,7 @@ pub unsafe fn fn_8072fba0(this: usize, target: usize) {
     platform::write_u16(this + 0x4F2, aim.wrapping_sub(target_aim as u32) as u16);
 
     platform::write_u32(this + 0x4F8, platform::read_u8(target + 0x3E1) as u32);
-    platform::write_u16(this + 0x4F4, platform::read_u16(target + 0x104));
+    platform::write_u16(this + 0x4F4, DBaseActor::at(target).angle().z() as u16);
 }
 
 /// Places this part on a circle around the object resolved from `+0x4E8`.
@@ -992,26 +994,20 @@ pub unsafe fn fn_8072fba0(this: usize, target: usize) {
 /// `// inferred:` (same helper pair as the translated [`fn_80734e30`]).
 pub unsafe fn fn_80730360(this: usize) {
     let parent = abi_call1!(0x8016_2D00, platform::read_u32(this + 0x4E8)) as usize;
-    let facing = platform::read_u16(parent + 0x104) as i16 as i32
+    let facing = DBaseActor::at(parent).angle().z() as i32
         + platform::read_u16(this + 0x4F0) as i16 as i32;
-    platform::write_u16(this + 0x104, facing as u16);
+    DBaseActor::at(this).angle().set_z((facing as u16) as i16);
 
     let raw_angle = platform::read_u16(this + 0x4F2) as i16 as i32
-        + platform::read_u16(parent + 0x104) as i16 as i32;
+        + DBaseActor::at(parent).angle().z() as i32;
     let radians = platform::read_f32(crate::platform::rel(0x807C_D644)) * (raw_angle as u16) as f32;
     let radius = platform::read_f32(this + 0x4EC);
     // inferred: 0x80237C40 is cosine (x term), 0x80237BD0 is sine (z term).
     let offset_x = radius * f32_of_f32(0x8023_7C40, radians);
     let offset_z = radius * f32_of_f32(0x8023_7BD0, radians);
 
-    platform::write_f32(
-        this + 0xAC,
-        offset_x + platform::read_f32(parent + 0xAC),
-    );
-    platform::write_f32(
-        this + 0xB0,
-        offset_z + platform::read_f32(parent + 0xB0),
-    );
+    DBaseActor::at(this).pos().set_x(offset_x + DBaseActor::at(parent).pos().x());
+    DBaseActor::at(this).pos().set_y(offset_z + DBaseActor::at(parent).pos().y());
 }
 
 /// Forwards both register arguments to the interface embedded at

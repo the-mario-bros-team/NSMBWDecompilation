@@ -7,6 +7,7 @@
 
 use crate::game::enemies::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DActor, DBaseActor};
 
 
 /// Frame step that integrates the three offsets into the position block.
@@ -207,8 +208,8 @@ pub unsafe fn fn_80adeac0(first: u32, second: u32) {
 /// `0x8042BB08`/`0x8042BB0C` live in `main.dol` and their values are outside
 /// this REL. The `+0x348` byte is `(task >> 8) & 1` (`rlwinm r11,r0,24,31,31`).
 pub unsafe fn fn_80add350(this: usize) -> i32 {
-    let x = read_f32(this + 0xAC);
-    let y = read_f32(this + 0xB0);
+    let x = DBaseActor::at(this).pos().x();
+    let y = DBaseActor::at(this).pos().y();
     let hit = call4(
         W130_FN_80077810,
         platform::read_u32(W130_PTR_80429DD0),
@@ -221,26 +222,26 @@ pub unsafe fn fn_80add350(this: usize) -> i32 {
         return 0;
     }
 
-    write_f32(this + 0xB4, read_f32(crate::platform::rel(W130_DAT_80B30B30)));
+    DBaseActor::at(this).pos().set_z(read_f32(crate::platform::rel(W130_DAT_80B30B30)));
     call1(crate::platform::rel(W130_FN_80ADD570), this as u32);
 
     let task = platform::read_u32(this + 4);
     let one = read_f32(crate::platform::rel(W130_DAT_80B30B34));
     let zero = read_f32(crate::platform::rel(W130_DAT_80B30B38));
-    write_f32(this + 0xDC, one);
-    write_f32(this + 0xE0, one);
-    write_f32(this + 0xE4, one);
-    write_f32(this + 0x320, zero);
-    write_f32(this + 0x324, read_f32(crate::platform::rel(W130_DAT_80B30B3C)));
-    write_f32(this + 0x318, zero);
-    write_f32(this + 0x31C, zero);
-    write_f32(this + 0x328, read_f32(W130_DAT_EXT_8042BB08));
-    write_f32(this + 0x32C, read_f32(W130_DAT_EXT_8042BB0C));
-    platform::write_u8(this + 0x348, ((task >> 8) & 1) as u8);
+    DBaseActor::at(this).scale().set_x(one);
+    DBaseActor::at(this).scale().set_y(one);
+    DBaseActor::at(this).scale().set_z(one);
+    DActor::at(this).visible_offset().set_x(zero);
+    DActor::at(this).visible_offset().set_y(read_f32(crate::platform::rel(W130_DAT_80B30B3C)));
+    DActor::at(this).visible_size().set_x(zero);
+    DActor::at(this).visible_size().set_y(zero);
+    DActor::at(this).unk_328().set_x(read_f32(W130_DAT_EXT_8042BB08));
+    DActor::at(this).unk_328().set_y(read_f32(W130_DAT_EXT_8042BB0C));
+    DActor::at(this).set_facing(((task >> 8) & 1) as u8);
     platform::write_u32(this + 0x878, task & 0xF);
 
     // 0x80ADD474: both position triples are copies of `+0xAC..+0xB4`.
-    let z = read_f32(this + 0xB4);
+    let z = DBaseActor::at(this).pos().z();
     write_f32(this + 0x888, x);
     write_f32(this + 0x88C, y);
     write_f32(this + 0x890, z);
@@ -270,7 +271,7 @@ pub unsafe fn fn_80add350(this: usize) -> i32 {
         W130_FN_80075270,
         x as f64,
         y as f64,
-        platform::read_u8(this + 0x38F) as u32,
+        DActor::at(this).layer() as u32,
         0,
     );
     let clip = if sea == 0 {
@@ -471,7 +472,7 @@ pub unsafe fn fn_80addb40(actor: usize, contact: usize) {
     }
     let vtable = platform::read_u32(contact + 0x60) as usize;
     let byte = call1(platform::read_u32(vtable + 0x6C) as usize, contact as u32) as usize;
-    platform::write_u8(actor + 0x38D, platform::read_u8(byte));
+    DActor::at(actor).set_owner_player((platform::read_u8(byte)) as i8);
     call2(crate::platform::rel(W130_FN_80ADDE10), actor as u32, 1);
 }
 
@@ -526,7 +527,7 @@ pub unsafe fn fn_80addbd0(actor: usize, contact: usize) {
         }
     }
     if byte >= 0 {
-        platform::write_u8(actor + 0x38D, byte as u8);
+        DActor::at(actor).set_owner_player((byte as u8) as i8);
         call2(crate::platform::rel(W130_FN_80ADDE10), actor as u32, 0);
     }
 }
@@ -581,7 +582,7 @@ pub unsafe fn fn_80addd10(actor: usize, contact: usize) {
     if fire {
         let vtable = platform::read_u32(contact + 0x60) as usize;
         let cell = call1(platform::read_u32(vtable + 0x6C) as usize, contact as u32) as usize;
-        platform::write_u8(actor + 0x38D, platform::read_u8(cell));
+        DActor::at(actor).set_owner_player((platform::read_u8(cell)) as i8);
         call2(crate::platform::rel(W130_FN_80ADDE10), actor as u32, 0);
     }
 }
@@ -642,14 +643,14 @@ pub unsafe fn fn_80adda10(this: usize) {
 /// literal.
 pub unsafe fn fn_80add930(this: usize) {
     let mut position = crate::platform::GuestLocal::new( [
-        platform::read_u32(this + 0xAC),
-        platform::read_u32(this + 0xB0),
-        platform::read_u32(this + 0xB4),
+        DBaseActor::at(this).pos().x().to_bits(),
+        DBaseActor::at(this).pos().y().to_bits(),
+        DBaseActor::at(this).pos().z().to_bits(),
     ]);
     let mut angles = crate::platform::GuestLocal::new( [
-        platform::read_u16(this + 0x100),
-        platform::read_u16(this + 0x102),
-        platform::read_u16(this + 0x104),
+        DBaseActor::at(this).angle().x() as u16,
+        DBaseActor::at(this).angle().y() as u16,
+        DBaseActor::at(this).angle().z() as u16,
     ]);
     call3(
         W130_FN_80064AF0,
@@ -662,13 +663,13 @@ pub unsafe fn fn_80add930(this: usize) {
         f32::from_bits(position[0]) as f64,
         f32::from_bits(position[1]) as f64,
         f32::from_bits(position[2]) as f64,
-        (this + 0x7C) as u32,
+        (this + DBaseActor::OFFSET_MATRIX) as u32,
     );
-    w130_rotate(this + 0x7C, W130_FN_8016EDD0, angles[1]);
-    w130_rotate(this + 0x7C, W130_FN_8016ECB0, angles[0]);
-    w130_rotate(this + 0x7C, W130_FN_8016EEF0, angles[2]);
-    call2(W130_FN_8016A170, (this + 0x6B8) as u32, (this + 0x7C) as u32);
-    call2(W130_FN_8016A150, (this + 0x6B8) as u32, (this + 0xDC) as u32);
+    w130_rotate(this + DBaseActor::OFFSET_MATRIX, W130_FN_8016EDD0, angles[1]);
+    w130_rotate(this + DBaseActor::OFFSET_MATRIX, W130_FN_8016ECB0, angles[0]);
+    w130_rotate(this + DBaseActor::OFFSET_MATRIX, W130_FN_8016EEF0, angles[2]);
+    call2(W130_FN_8016A170, (this + 0x6B8) as u32, (this + DBaseActor::OFFSET_MATRIX) as u32);
+    call2(W130_FN_8016A150, (this + 0x6B8) as u32, (this + DBaseActor::OFFSET_SCALE) as u32);
     call2(W130_FN_8016A1A0, (this + 0x6B8) as u32, 0);
 }
 
@@ -757,10 +758,10 @@ pub unsafe fn fn_80adda40(this: usize) {
     platform::write_u16(this + 0x78C, phase as u16);
     let bob = w141_sin16((phase as u16) as f32 * read_f32(crate::platform::rel(W144_F32_80B30B50)));
 
-    write_f32(this + 0xAC, read_f32(this + 0x888));
-    write_f32(this + 0xB4, read_f32(this + 0x890));
+    write_f32(this + DBaseActor::OFFSET_POS, read_f32(this + 0x888));
+    write_f32(this + DBaseActor::OFFSET_POS + 8, read_f32(this + 0x890));
     write_f32(
-        this + 0xB0,
+        this + DBaseActor::OFFSET_POS + 4,
         read_f32(this + 0x88C) + read_f32(crate::platform::rel(W130_DAT_80B30B3C)) * bob,
     );
 }
@@ -853,7 +854,7 @@ pub unsafe fn fn_80adde10(this: usize, variant: u32) {
         return;
     }
 
-    platform::write_u8(this + 0x390, 1);
+    DActor::at(this).set_unk_390(true);
 
     if platform::read_u32(this + 0x878) == 0xB {
         let x = (read_f32(this + 0x87C) as i32 as u16) as u32;
@@ -863,7 +864,7 @@ pub unsafe fn fn_80adde10(this: usize, variant: u32) {
             platform::read_u32(DAT_80429DD0),
             x,
             y,
-            platform::read_u8(this + 0x38F) as u32,
+            DActor::at(this).layer() as u32,
         );
     }
 
@@ -882,14 +883,14 @@ pub unsafe fn fn_80adde10(this: usize, variant: u32) {
 
     let bias = read_f32(crate::platform::rel(0x80B3_0B44));
     platform::write_u16(this + 0x768, 50);
-    write_f32(this + 0x76C, read_f32(this + 0xAC) - bias);
-    write_f32(this + 0x770, -(read_f32(this + 0xB0) + bias));
-    write_f32(this + 0x774, read_f32(this + 0xB4));
+    write_f32(this + 0x76C, DBaseActor::at(this).pos().x() - bias);
+    write_f32(this + 0x770, -(DBaseActor::at(this).pos().y() + bias));
+    write_f32(this + 0x774, DBaseActor::at(this).pos().z());
 
     let zero = platform::read_u32(crate::platform::rel(0x80B3_0B38));
-    platform::write_u32(this + 0xE8, zero);
-    platform::write_u32(this + 0xEC, zero);
-    platform::write_u32(this + 0xF0, zero);
+    DBaseActor::at(this).speed().set_x(f32::from_bits(zero));
+    DBaseActor::at(this).speed().set_y(f32::from_bits(zero));
+    DBaseActor::at(this).speed().set_z(f32::from_bits(zero));
 
     switch_state(
         this,
@@ -933,9 +934,9 @@ pub unsafe fn fn_80adde10(this: usize, variant: u32) {
 /// literal; `0x80022810`/`0x80022B10` are outside this REL and only their
 /// argument shape is established, with `r6`/`r7` staged explicitly.
 pub unsafe fn fn_80ade060(actor: usize, mode: i8) {
-    let x = read_f32(actor + 0xAC);
-    let y = read_f32(actor + 0xB0) - read_f32(crate::platform::rel(W152_F32_80B30B44));
-    let z = read_f32(actor + 0xB4) + read_f32(crate::platform::rel(W152_F32_80B30B3C));
+    let x = DBaseActor::at(actor).pos().x();
+    let y = DBaseActor::at(actor).pos().y() - read_f32(crate::platform::rel(W152_F32_80B30B44));
+    let z = DBaseActor::at(actor).pos().z() + read_f32(crate::platform::rel(W152_F32_80B30B3C));
 
     let players = call0_ret_u32(W152_FN_8005FEF0);
     let selector = platform::read_u32(actor + 0x878);
@@ -946,7 +947,7 @@ pub unsafe fn fn_80ade060(actor: usize, mode: i8) {
     record[0..4].copy_from_slice(&x.to_bits().to_be_bytes());
     record[4..8].copy_from_slice(&y.to_bits().to_be_bytes());
     record[8..12].copy_from_slice(&z.to_bits().to_be_bytes());
-    record[12] = platform::read_u8(actor + 0x38D);
+    record[12] = DActor::at(actor).owner_player() as u8;
     record[16..20].copy_from_slice(&id.to_be_bytes());
 
     if selector == 1 || players < 2 {

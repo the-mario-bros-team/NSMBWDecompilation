@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DBaseActor};
 
 
 /// Loads the `lift_freehole` model.
@@ -184,9 +185,9 @@ pub unsafe fn fn_80689bc0(actor: usize, target: usize) {
     let offset_x = platform::read_f32(target + 0x3EC);
     let offset_y = platform::read_f32(target + 0x3F0);
     let offset_z = platform::read_f32(target + 0x3F4);
-    platform::write_f32(actor + 0x460, platform::read_f32(actor + 0xAC) - offset_x);
-    platform::write_f32(actor + 0x464, platform::read_f32(actor + 0xB0) - offset_y);
-    platform::write_f32(actor + 0x468, platform::read_f32(actor + 0xB4) - offset_z);
+    platform::write_f32(actor + 0x460, DBaseActor::at(actor).pos().x() - offset_x);
+    platform::write_f32(actor + 0x464, DBaseActor::at(actor).pos().y() - offset_y);
+    platform::write_f32(actor + 0x468, DBaseActor::at(actor).pos().z() - offset_z);
 }
 
 /// Places the actor on its claimed target and spawns effect `0x2F0` there.
@@ -220,23 +221,23 @@ pub unsafe fn fn_80689c10(actor: usize, target: usize) {
     // observed: the C builds the argument with
     // `(ushort)(((uint)(byte)((fVar1 <= fVar3) << 1) << 0x1c) >> 0x1d)`, which
     // keeps exactly one bit and therefore evaluates to 0 or 1.
-    let flag = (platform::read_f32(actor + 0xC8) <= platform::read_f32(crate::platform::rel(0x807C_9A10))) as u32;
+    let flag = (DBaseActor::at(actor).pos_change().y() <= platform::read_f32(crate::platform::rel(0x807C_9A10))) as u32;
 
     platform::write_f32(
-        actor + 0xAC,
-        platform::read_f32(target + 0xAC) + platform::read_f32(actor + 0x460),
+        actor + DBaseActor::OFFSET_POS,
+        DBaseActor::at(target).pos().x() + platform::read_f32(actor + 0x460),
     );
     platform::write_f32(
-        actor + 0xB0,
-        platform::read_f32(target + 0xB0) + platform::read_f32(actor + 0x464),
+        actor + DBaseActor::OFFSET_POS + 4,
+        DBaseActor::at(target).pos().y() + platform::read_f32(actor + 0x464),
     );
     platform::write_f32(
-        actor + 0xB4,
-        platform::read_f32(target + 0xB4) + platform::read_f32(actor + 0x468),
+        actor + DBaseActor::OFFSET_POS + 8,
+        DBaseActor::at(target).pos().z() + platform::read_f32(actor + 0x468),
     );
 
     let mut sample = crate::platform::GuestLocal::new( [0u32; 2]);
-    abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, actor + 0xAC);
+    abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
     abi_call6!(
         0x8019_95A0,
         platform::read_u32(0x8042_9D60),
@@ -340,13 +341,13 @@ pub unsafe fn fn_80689d40(actor: usize, variant: u32) -> usize {
 pub unsafe fn fn_80689f40(actor: usize) -> u32 {
     call_f32x3_u32(
         0x801C_0BD0,
-        platform::read_f32(actor + 0xAC),
-        platform::read_f32(actor + 0xB0),
-        platform::read_f32(actor + 0xB4),
-        (actor + 0x7C) as u32,
+        DBaseActor::at(actor).pos().x(),
+        DBaseActor::at(actor).pos().y(),
+        DBaseActor::at(actor).pos().z(),
+        (actor + DBaseActor::OFFSET_MATRIX) as u32,
     );
-    abi_call2!(0x8016_A170, actor + 0x3F0, actor + 0x7C);
-    abi_call2!(0x8016_A150, actor + 0x3F0, actor + 0xDC);
+    abi_call2!(0x8016_A170, actor + 0x3F0, actor + DBaseActor::OFFSET_MATRIX);
+    abi_call2!(0x8016_A150, actor + 0x3F0, actor + DBaseActor::OFFSET_SCALE);
     vmethod0(actor + 0x3F0, 0x14);
     1
 }

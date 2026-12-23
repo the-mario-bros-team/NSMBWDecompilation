@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DActor, DBaseActor};
 
 
 /// Constructs a `daCastleLemmyThrowBall_c` actor (`0x3C0` bytes).
@@ -73,7 +74,7 @@ pub unsafe fn fn_80673da0() -> usize {
 /// the `0x80673F50` prototype are inferred.
 pub unsafe fn fn_806741e0(this: usize) {
     let masks = platform::read_u32(0x8042_A078) as usize;
-    let first = platform::read_u32(this + 0x358) & platform::read_u32(masks);
+    let first = platform::read_u32(this + DActor::OFFSET_UNK_358) & platform::read_u32(masks);
     let second = platform::read_u32(this + 0x35C) & platform::read_u32(masks + 4);
     let changed = second != platform::read_u32(this + 0x39C)
         || first != platform::read_u32(this + 0x398);
@@ -144,8 +145,8 @@ pub unsafe fn fn_806741e0(this: usize) {
 pub unsafe fn fn_80673f50(this: usize, flag: usize, mode: i32) {
     // observed: `fctiwz` of the position, then `rlwinm ...,0,16,27` (mask the
     // low four bits) before the loop. The y term is the negated position.
-    let x_base = (platform::read_f32(this + 0xAC) as i32) & !0xF;
-    let mut y = (-(platform::read_f32(this + 0xB0)) as i32) & !0xF;
+    let x_base = (DBaseActor::at(this).pos().x() as i32) & !0xF;
+    let mut y = (-(DBaseActor::at(this).pos().y()) as i32) & !0xF;
     let toggled = platform::read_u32(this + 0x3B4) != 2;
     let mut row_toggle = if toggled { 1u32 } else { 0 };
     let mut cell_toggle = row_toggle;
@@ -173,7 +174,7 @@ pub unsafe fn fn_80673f50(this: usize, flag: usize, mode: i32) {
                             let vec = crate::platform::GuestLocal::new( [
                                 eight + (x as u16) as f32,
                                 (neg_y as f32) - eight,
-                                platform::read_f32(this + 0xB4),
+                                DBaseActor::at(this).pos().z(),
                             ]);
                             abi_call5!(
                                 0x8016_C890,
@@ -201,7 +202,7 @@ pub unsafe fn fn_80673f50(this: usize, flag: usize, mode: i32) {
                         let vec = crate::platform::GuestLocal::new( [
                             eight + (x as u16) as f32,
                             eight + neg_y as f32,
-                            platform::read_f32(this + 0xB4),
+                            DBaseActor::at(this).pos().z(),
                         ]);
                         if platform::read_u32(this + 0x3AC) != 2 {
                             abi_call5!(

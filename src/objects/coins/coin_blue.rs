@@ -7,6 +7,7 @@
 
 use crate::game::enemies::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DBaseActor};
 
 
 /// Arms the blue coin's collect response in the ending scene.
@@ -99,7 +100,7 @@ pub unsafe fn fn_80a25950(actor: usize) {
     call2(
         FN_8006A4B0,
         position.as_mut_ptr() as u32,
-        (actor + 0xAC) as u32,
+        (actor + DBaseActor::OFFSET_POS) as u32,
     );
     call4(
         FN_80198C30,

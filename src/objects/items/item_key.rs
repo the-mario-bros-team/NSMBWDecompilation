@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DActor};
 
 
 /// Runs the class update tail and, when the impact probe hit, emits the
@@ -266,8 +267,8 @@ pub unsafe fn fn_80697550(object: usize, free: i32) -> usize {
 /// with the extra `+0x443` flag store; the independent `probe != 0` arm and the
 /// `0x8000` mask are literal.
 pub unsafe fn fn_80696e00(this: usize) {
-    let probe = abi_call1!(0x8006_DB30, this + 0x1EC);
-    let hit = abi_call4!(0x800D_9940, this + 0x2DC, probe, 0, 0);
+    let probe = abi_call1!(0x8006_DB30, this + DActor::OFFSET_BC);
+    let hit = abi_call4!(0x800D_9940, this + DActor::OFFSET_RC, probe, 0, 0);
 
     if hit != 0 {
         crate::game::layouts::DaItemKey::at(this as usize).set_unk_443(1);

@@ -7,6 +7,7 @@
 
 use crate::game::enemies::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DActorMultiState, DBaseActor};
 
 
 /// Class-Z allocating constructor: `0x808` bytes, four animation holders and
@@ -103,7 +104,7 @@ pub unsafe fn fn_80a223f0(this: usize) -> u32 {
 
     // Both objects are embedded: `addi r3,r31,0x394` / `0x76C`, vtable at
     // their first word.
-    let owner = this + 0x394;
+    let owner = this + DActorMultiState::OFFSET_STATE_MGR;
     let owner_step = platform::read_u32(platform::read_u32(owner) as usize + 0x10) as usize;
     call1(owner_step, owner as u32);
 
@@ -114,7 +115,7 @@ pub unsafe fn fn_80a223f0(this: usize) -> u32 {
     let player = call1(FN_80162590, this as u32) as usize;
     let height = read_f32(this + 0x7D0) + read_f32(player + 0x3F8);
     write_f32(this + 0x7D0, height);
-    write_f32(this + 0xB0, height + read_f32(this + 0x61C));
+    write_f32(this + DBaseActor::OFFSET_POS + 4, height + read_f32(this + 0x61C));
 
     call1(FN_8007FDA0, (this + 0x534) as u32);
     platform::in_frame(crate::platform::rel(0x80A2_25A0u32), || fn_80a225a0(this));
@@ -150,7 +151,7 @@ pub unsafe fn fn_80a223f0(this: usize) -> u32 {
 /// the state word at `0x80B6F968` is a BSS descriptor, so its `StateID` name
 /// is not recoverable.
 pub unsafe fn fn_80a224c0(this: usize) -> u32 {
-    let owner = this + 0x394;
+    let owner = this + DActorMultiState::OFFSET_STATE_MGR;
     let getter = platform::read_u32(platform::read_u32(owner) as usize + 0x28) as usize;
     let state = call1(getter, owner as u32) as usize;
     let test = platform::read_u32(platform::read_u32(state) as usize + 0x14) as usize;
@@ -196,14 +197,14 @@ pub unsafe fn fn_80a225a0(this: usize) {
     // observed: position `r1 + 0x20`, angles `r1 + 0x18`, the three components
     // `r1 + 0x10`/`0xC`/`8`, the colour word `r1 + 0x14`.
     let mut position = crate::platform::GuestLocal::at_frame(0x20, [
-        read_f32(this + 0xAC),
-        read_f32(this + 0xB0),
-        read_f32(this + 0xB4),
+        DBaseActor::at(this).pos().x(),
+        DBaseActor::at(this).pos().y(),
+        DBaseActor::at(this).pos().z(),
     ]);
     let mut rotation = crate::platform::GuestLocal::at_frame(0x18, [
-        platform::read_u16(this + 0x100),
-        platform::read_u16(this + 0x102),
-        platform::read_u16(this + 0x104),
+        DBaseActor::at(this).angle().x() as u16,
+        DBaseActor::at(this).angle().y() as u16,
+        DBaseActor::at(this).angle().z() as u16,
     ]);
     call3(
         FN_80064AF0,
@@ -216,39 +217,39 @@ pub unsafe fn fn_80a225a0(this: usize) {
         position[0] as f64,
         position[1] as f64,
         position[2] as f64,
-        (this + 0x7C) as u32,
+        (this + DBaseActor::OFFSET_MATRIX) as u32,
     );
 
     let mut component_a = crate::platform::GuestLocal::at_frame(0x10, [rotation[1]]);
     call2(
         FN_8016EDD0,
-        (this + 0x7C) as u32,
+        (this + DBaseActor::OFFSET_MATRIX) as u32,
         component_a.as_mut_ptr() as u32,
     );
     let mut component_b = crate::platform::GuestLocal::at_frame(0xC, [rotation[0]]);
     call2(
         FN_8016ECB0,
-        (this + 0x7C) as u32,
+        (this + DBaseActor::OFFSET_MATRIX) as u32,
         component_b.as_mut_ptr() as u32,
     );
     let mut component_c = crate::platform::GuestLocal::at_frame(8, [rotation[2]]);
     call2(
         FN_8016EEF0,
-        (this + 0x7C) as u32,
+        (this + DBaseActor::OFFSET_MATRIX) as u32,
         component_c.as_mut_ptr() as u32,
     );
 
-    let owner = this + 0x394;
+    let owner = this + DActorMultiState::OFFSET_STATE_MGR;
     let getter = platform::read_u32(platform::read_u32(owner) as usize + 0x28) as usize;
     let state = call1(getter, owner as u32) as usize;
     let test = platform::read_u32(platform::read_u32(state) as usize + 0x14) as usize;
     if call2(test, state as u32, crate::platform::rel(EN58_STATE_Z2)) != 0 {
-        call2(FN_8016A170, (this + 0x6FC) as u32, (this + 0x7C) as u32);
-        call2(FN_8016A150, (this + 0x6FC) as u32, (this + 0xDC) as u32);
+        call2(FN_8016A170, (this + 0x6FC) as u32, (this + DBaseActor::OFFSET_MATRIX) as u32);
+        call2(FN_8016A150, (this + 0x6FC) as u32, (this + DBaseActor::OFFSET_SCALE) as u32);
         call2(FN_8016A1A0, (this + 0x6FC) as u32, 0);
     } else {
-        call2(FN_8016A170, (this + 0x6BC) as u32, (this + 0x7C) as u32);
-        call2(FN_8016A150, (this + 0x6BC) as u32, (this + 0xDC) as u32);
+        call2(FN_8016A170, (this + 0x6BC) as u32, (this + DBaseActor::OFFSET_MATRIX) as u32);
+        call2(FN_8016A150, (this + 0x6BC) as u32, (this + DBaseActor::OFFSET_SCALE) as u32);
         call2(FN_8016A1A0, (this + 0x6BC) as u32, 0);
         let index = platform::read_i32(this + 0x7EC) as usize;
         let mut colour = crate::platform::GuestLocal::at_frame(0x14, [platform::read_u32(crate::platform::rel(EN58_DAT_80B2B7C0) + index * 4)]);
@@ -531,7 +532,7 @@ pub unsafe fn fn_80a232d0(param_1: u32, param_2: u32) {
 pub unsafe fn fn_80a22b20(this: usize) {
     let owner = platform::read_u32(W138_PTR_80429E00) as usize;
     let threshold = read_f32(crate::platform::rel(W138_DAT_80B2B7BC)) + read_f32(owner + 0x3C);
-    let height = read_f32(this + 0xB0);
+    let height = DBaseActor::at(this).pos().y();
 
     // observed 0x80A22B40: `cror 2,1,2` (word 4c411382) sets CR0.EQ = GT|EQ and
     // `0x80A22B44 bclr 4,2` returns on LT and unordered, so the tail runs for

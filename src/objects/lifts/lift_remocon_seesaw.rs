@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DBaseActor};
 
 
 /// Constructs the `0x560`-byte `remo_lift` actor in place.
@@ -107,7 +108,7 @@ pub unsafe fn fn_806d18c0(actor: usize) -> u32 {
 /// # Confidence
 /// high - all four calls and the five source offsets are explicit.
 pub unsafe fn fn_806d1a90(actor: usize) {
-    let matrix = actor + 0x7C;
+    let matrix = actor + DBaseActor::OFFSET_MATRIX;
     call_f32x3_u32(
         0x801C_0BD0,
         crate::game::layouts::DBaseActor::at(actor as usize).pos().x(),
@@ -118,7 +119,7 @@ pub unsafe fn fn_806d1a90(actor: usize) {
     let mut yaw = crate::platform::GuestLocal::new( [(crate::game::layouts::DBaseActor::at(actor as usize).angle().z() as u16)]);
     abi_call2!(0x8016_EEF0, matrix, yaw.as_mut_ptr() as u32);
     abi_call2!(0x8016_A170, actor + 0x480, matrix);
-    abi_call2!(0x8016_A150, actor + 0x480, actor + 0xDC);
+    abi_call2!(0x8016_A150, actor + 0x480, actor + DBaseActor::OFFSET_SCALE);
     abi_call2!(0x8016_A1A0, actor + 0x480, 0);
 }
 
@@ -596,7 +597,7 @@ pub unsafe fn fn_806d21d0(actor: usize, riders: i8) -> u32 {
             let handle = abi_call1!(0x8006_9530, riders as i32 as u32);
             let sound = platform::read_u32(0x8042_9D60);
             let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
-            abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + 0xAC);
+            abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
             abi_call4!(
                 0x8019_8C30,
                 sound,
@@ -771,7 +772,7 @@ pub unsafe fn fn_806d1ef0(this: usize, players: u32) {
             platform::write_u16(this + 0x552, 3);
             platform::write_u32(this + 0x530, 0);
             let mut p = crate::platform::GuestLocal::new( [0f32; 3]);
-            abi_call2!(0x8006_A4B0, (p.as_mut_ptr() as *mut [f32; 3]) as usize, this + 0xAC);
+            abi_call2!(0x8006_A4B0, (p.as_mut_ptr() as *mut [f32; 3]) as usize, this + DBaseActor::OFFSET_POS);
             abi_call4!(
                 0x8019_8C30,
                 platform::read_u32(0x8042_9D60),
@@ -805,7 +806,7 @@ pub unsafe fn fn_806d1ef0(this: usize, players: u32) {
     }
 
     platform::write_u16(
-        this + 0x104,
+        this + DBaseActor::OFFSET_ANGLE + 4,
         (platform::read_u16(this + 0x54A) as i16).wrapping_neg() as u16,
     );
 }
@@ -920,7 +921,7 @@ pub unsafe fn fn_806d2390(this: usize) {
             );
             let sound = platform::read_u32(0x8042_9D60);
             let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
-            abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, this + 0xAC);
+            abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, this + DBaseActor::OFFSET_POS);
             abi_call4!(
                 0x8019_8C30,
                 sound,

@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DActor, DBaseActor};
 
 
 /// Kills the owner once none of the four spawned handles resolves.
@@ -286,7 +287,7 @@ pub unsafe fn fn_807423e0(actor: usize, position: usize, flags: u32, variant: i3
         flags,
         position,
         0,
-        platform::read_u8(actor + 0x38F)
+        DActor::at(actor).layer()
     );
     if spawned != 0 {
         platform::write_u32(actor + slot * 4 + 0x3D0, platform::read_u32(spawned as usize));
@@ -378,9 +379,9 @@ pub unsafe fn fn_80742470(this: usize, mode: u32) {
 
     for slot in 0..4usize {
         let word = crate::platform::in_frame(crate::platform::rel(0x8074_22F0u32), || fn_807422f0(this));
-        let mut x = platform::read_f32(this + 0xAC);
-        let mut y = platform::read_f32(this + 0xB0);
-        let z = platform::read_f32(this + 0xB4);
+        let mut x = DBaseActor::at(this).pos().x();
+        let mut y = DBaseActor::at(this).pos().y();
+        let z = DBaseActor::at(this).pos().z();
 
         if mode == 0 {
             x += platform::read_f32(base + 0x10 + slot * 4);
@@ -397,7 +398,7 @@ pub unsafe fn fn_80742470(this: usize, mode: u32) {
         position[1] = y;
         position[2] = z;
 
-        let flags = ((platform::read_u8(this + 0x348) as u32 & 1) << 31)
+        let flags = ((DActor::at(this).facing() as u32 & 1) << 31)
             | 0x4000_0000
             | ((slot as u32) << 4)
             | ((word & 0xFFF) << 12);

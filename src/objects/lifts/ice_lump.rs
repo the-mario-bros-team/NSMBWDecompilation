@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DBaseActor};
 
 
 /// Rebinds the model and latches the owner record for the current state.
@@ -365,7 +366,7 @@ pub unsafe fn fn_80693be0(this: usize) {
             abi_call5!(0x8016_C890, crate::platform::rel(0x807F_071Cu32), 0, target + 0x62C, 0, 0);
 
             let mut sample = crate::platform::GuestLocal::new( [0u32; 2]);
-            abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, target + 0xAC);
+            abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, target + DBaseActor::OFFSET_POS);
             abi_call4!(
                 0x8019_7F00,
                 platform::read_u32(0x8042_9D5C),
@@ -383,7 +384,7 @@ pub unsafe fn fn_80693be0(this: usize) {
     }
 
     let mut sample = crate::platform::GuestLocal::new( [0u32; 2]);
-    abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, this + 0xAC);
+    abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, this + DBaseActor::OFFSET_POS);
     abi_call4!(
         0x8019_8C30,
         platform::read_u32(0x8042_9D60),
@@ -393,8 +394,8 @@ pub unsafe fn fn_80693be0(this: usize) {
     );
 
     let mut position = crate::platform::GuestLocal::new( [
-        platform::read_f32(this + 0xAC),
-        platform::read_f32(crate::platform::rel(0x807C_9E6C)) + platform::read_f32(this + 0xB0),
+        DBaseActor::at(this).pos().x(),
+        platform::read_f32(crate::platform::rel(0x807C_9E6C)) + DBaseActor::at(this).pos().y(),
         platform::read_f32(crate::platform::rel(0x807C_9E70)),
     ]);
     let variant = abi_call1!(0x800B_2EE0, 2) | 0x20;
@@ -661,14 +662,14 @@ pub unsafe fn fn_806944c0(this: usize, free: i32) -> usize {
 /// loads immediately before the call.
 pub unsafe fn fn_80693a50(this: usize) {
     let mut position = crate::platform::GuestLocal::new( [
-        platform::read_f32(this + 0xAC),
-        platform::read_f32(this + 0xB0),
-        platform::read_f32(this + 0xB4),
+        DBaseActor::at(this).pos().x(),
+        DBaseActor::at(this).pos().y(),
+        DBaseActor::at(this).pos().z(),
     ]);
     let mut angles = crate::platform::GuestLocal::new( [
-        platform::read_u16(this + 0x100),
-        platform::read_u16(this + 0x102),
-        platform::read_u16(this + 0x104),
+        DBaseActor::at(this).angle().x() as u16,
+        DBaseActor::at(this).angle().y() as u16,
+        DBaseActor::at(this).angle().z() as u16,
     ]);
 
     // unknown: 0x80064AF0(position, angles, 1) adjusts the pair in place; both
@@ -685,19 +686,19 @@ pub unsafe fn fn_80693a50(this: usize) {
         position[0],
         position[1],
         position[2],
-        (this + 0x7C) as u32,
+        (this + DBaseActor::OFFSET_MATRIX) as u32,
     );
 
     let mut value = crate::platform::GuestLocal::new( angles[0]);
-    abi_call2!(0x8016_ECB0, this + 0x7C, (value.as_mut_ptr() as *mut u16) as u32);
+    abi_call2!(0x8016_ECB0, this + DBaseActor::OFFSET_MATRIX, (value.as_mut_ptr() as *mut u16) as u32);
     *value = angles[1];
-    abi_call2!(0x8016_EDD0, this + 0x7C, (value.as_mut_ptr() as *mut u16) as u32);
+    abi_call2!(0x8016_EDD0, this + DBaseActor::OFFSET_MATRIX, (value.as_mut_ptr() as *mut u16) as u32);
     *value = angles[2];
-    abi_call2!(0x8016_EEF0, this + 0x7C, (value.as_mut_ptr() as *mut u16) as u32);
+    abi_call2!(0x8016_EEF0, this + DBaseActor::OFFSET_MATRIX, (value.as_mut_ptr() as *mut u16) as u32);
 
     let part = this + platform::read_u32(this + 0x4A0) as usize * 0x40 + 0x3F0;
-    abi_call2!(0x8016_A170, part as u32, (this + 0x7C) as u32);
-    abi_call2!(0x8016_A150, part as u32, (this + 0xDC) as u32);
+    abi_call2!(0x8016_A170, part as u32, (this + DBaseActor::OFFSET_MATRIX) as u32);
+    abi_call2!(0x8016_A150, part as u32, (this + DBaseActor::OFFSET_SCALE) as u32);
     abi_call2!(0x8016_A1A0, part as u32, 0);
 }
 

@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::{DBaseActor};
 
 
 /// `test_lift` actor constructor body.
@@ -379,8 +380,8 @@ pub unsafe fn fn_80af5ee0(this: usize, target: usize) {
 
     let sample_x = read_f32(sample.as_ptr() as usize);
     let sample_y = read_f32(sample.as_ptr() as usize + 4);
-    write_f32(this + 0x648, sample_y - read_f32(target + 0xB0));
-    write_f32(this + 0x644, sample_x - read_f32(target + 0xAC));
+    write_f32(this + 0x648, sample_y - DBaseActor::at(target).pos().y());
+    write_f32(this + 0x644, sample_x - DBaseActor::at(target).pos().x());
 }
 
 /// Deleting-destructor forwarder of the `daEnRotBlock_c` block.

@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::{DActor, DBaseActor};
 
 
 /// Creates the sibling lift object that binds `g3d/test_lift.brres`.
@@ -631,9 +632,9 @@ pub unsafe fn fn_80abac40(actor: usize, record: usize) {
         let mut target_x = read_f32(record + 0xAC);
         write_f32(actor + 0x5E4, target_x);
         let mut target_z = read_f32(record + 0xB0);
-        target_x -= read_f32(actor + 0xAC);
+        target_x -= DBaseActor::at(actor).pos().x();
         write_f32(actor + 0x5E8, target_z);
-        target_z -= read_f32(actor + 0xB0);
+        target_z -= DBaseActor::at(actor).pos().y();
         platform::write_u32(actor + 0x5EC, platform::read_u32(record + 0xB4));
         platform::write_u16(actor + 0x5FE, platform::read_u16(record + 0x104));
 
@@ -651,10 +652,10 @@ pub unsafe fn fn_80abac40(actor: usize, record: usize) {
         platform::write_u16(actor + 0x5FC, relative as u16);
 
         let period = read_f32(actor + 0x5F4) * read_f32(crate::platform::rel(W101_DAT_80B2FF90));
-        platform::write_u16(actor + 0x100, 0);
-        platform::write_u16(actor + 0x102, 0);
-        platform::write_u16(actor + 0x104, absolute as u16);
-        platform::write_u8(actor + 0x5CE, platform::read_u8(actor + 0x38F));
+        DBaseActor::at(actor).angle().set_x((0) as i16);
+        DBaseActor::at(actor).angle().set_y((0) as i16);
+        DBaseActor::at(actor).angle().set_z((absolute as u16) as i16);
+        platform::write_u8(actor + 0x5CE, DActor::at(actor).layer());
         w101_call10_f64x5(
             W101_FN_800DB180,
             read_f32(crate::platform::rel(W101_DAT_80B2FFA4)) as f64,

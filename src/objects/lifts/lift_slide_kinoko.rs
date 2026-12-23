@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DBaseActor};
 
 
 /// Steps one bite/gear countdown and re-applies the plane heights.
@@ -48,7 +49,7 @@ pub unsafe fn fn_806ddf50(actor: usize) {
         let sound = platform::read_u32(0x8042_9D60);
         let id = platform::read_u32(actor);
         let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
-        abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + 0xAC);
+        abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
         abi_call5!(
             0x8019_9390,
             sound,
@@ -102,7 +103,7 @@ pub unsafe fn fn_806de1c0(actor: usize) {
         let sound = platform::read_u32(0x8042_9D60);
         let id = platform::read_u32(actor);
         let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
-        abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + 0xAC);
+        abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
         abi_call5!(
             0x8019_9390,
             sound,
@@ -341,7 +342,7 @@ pub unsafe fn fn_806dce40() -> usize {
 /// # Confidence
 /// high - the two `f32` expressions and the four constants are literal.
 pub unsafe fn fn_806dd510(actor: usize) {
-    let base = platform::read_f32(crate::platform::rel(0x807C_B9C4)) + platform::read_f32(actor + 0xB0);
+    let base = platform::read_f32(crate::platform::rel(0x807C_B9C4)) + DBaseActor::at(actor).pos().y();
     let scaled = platform::read_f32(crate::platform::rel(0x807C_B9D8)) * platform::read_f32(actor + 0x704);
     platform::write_f32(
         actor + 0x6EC,

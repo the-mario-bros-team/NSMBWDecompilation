@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DActor, DBaseActor};
 
 
 /// Triggers the warp-cannon all-players event.
@@ -72,11 +73,11 @@ pub unsafe fn fn_8074fa80(actor: usize) {
 /// high - the position copy and all four sound arguments are explicit.
 pub unsafe fn fn_8074fb70(actor: usize) {
     let mut position = crate::platform::GuestLocal::new( [
-        platform::read_f32(actor + 0xAC),
-        platform::read_f32(actor + 0xB0),
-        platform::read_f32(actor + 0xB4),
+        DBaseActor::at(actor).pos().x(),
+        DBaseActor::at(actor).pos().y(),
+        DBaseActor::at(actor).pos().z(),
     ]);
-    abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + 0xAC);
+    abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
     abi_call4!(
         0x8019_8C30,
         platform::read_u32(0x8042_9D60),
@@ -180,11 +181,11 @@ pub unsafe fn fn_8074fc90(actor: usize) {
 /// high - identical shape to [`fn_8074fb70`] with a different sound id.
 pub unsafe fn fn_8074fd00(actor: usize) {
     let mut position = crate::platform::GuestLocal::new( [
-        platform::read_f32(actor + 0xAC),
-        platform::read_f32(actor + 0xB0),
-        platform::read_f32(actor + 0xB4),
+        DBaseActor::at(actor).pos().x(),
+        DBaseActor::at(actor).pos().y(),
+        DBaseActor::at(actor).pos().z(),
     ]);
-    abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + 0xAC);
+    abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
     abi_call4!(
         0x8019_8C30,
         platform::read_u32(0x8042_9D60),
@@ -326,11 +327,11 @@ pub unsafe fn fn_8074fe60(actor: usize) {
 /// high - identical shape to [`fn_8074fb70`] with a different sound id.
 pub unsafe fn fn_8074fed0(actor: usize) {
     let mut position = crate::platform::GuestLocal::new( [
-        platform::read_f32(actor + 0xAC),
-        platform::read_f32(actor + 0xB0),
-        platform::read_f32(actor + 0xB4),
+        DBaseActor::at(actor).pos().x(),
+        DBaseActor::at(actor).pos().y(),
+        DBaseActor::at(actor).pos().z(),
     ]);
-    abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + 0xAC);
+    abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
     abi_call4!(
         0x8019_8C30,
         platform::read_u32(0x8042_9D60),
@@ -769,14 +770,14 @@ pub unsafe fn fn_80750bc0(interface: usize, object: u32) -> u32 {
 /// high - the condition chain, probe point and mask update are explicit; the
 /// role of the vtable call is `// inferred:` from its use as a character id.
 pub unsafe fn fn_8074f0d0(actor: usize, target: usize) {
-    if platform::read_u8(target + 0x38C) == 1
+    if DActor::at(target).kind() == 1
         && abi_call1!(0x8005_E500, target + 0xEA4) != 0
         && crate::platform::in_frame(crate::platform::rel(0x8074_F410u32), || fn_8074f410(actor, target)) != 0
     {
         let mut position = crate::platform::GuestLocal::new( [
-            platform::read_f32(actor + 0xAC) + platform::read_f32(actor + 0x678),
-            platform::read_f32(actor + 0xB0) + platform::read_f32(actor + 0x67C),
-            platform::read_f32(actor + 0xB4) + platform::read_f32(actor + 0x680),
+            DBaseActor::at(actor).pos().x() + platform::read_f32(actor + 0x678),
+            DBaseActor::at(actor).pos().y() + platform::read_f32(actor + 0x67C),
+            DBaseActor::at(actor).pos().z() + platform::read_f32(actor + 0x680),
         ]);
         if abi_call3!(0x8013_F9E0, target, position.as_mut_ptr() as u32, 2) != 0 {
             // observed: the returned pointer is dereferenced as a character id.
@@ -923,13 +924,13 @@ pub unsafe fn fn_8074f1a0(start_time: f32, end_time: f32, actor: usize) {
 pub unsafe fn fn_8074f360(actor: usize) {
     call_f32x3_u32(
         0x801C_0BD0,
-        platform::read_f32(actor + 0xAC),
-        platform::read_f32(actor + 0xB0),
-        platform::read_f32(actor + 0xB4),
-        (actor + 0x7C) as u32,
+        DBaseActor::at(actor).pos().x(),
+        DBaseActor::at(actor).pos().y(),
+        DBaseActor::at(actor).pos().z(),
+        (actor + DBaseActor::OFFSET_MATRIX) as u32,
     );
-    abi_call2!(0x8016_A170, actor + 0x3F0, actor + 0x7C);
-    abi_call2!(0x8016_A150, actor + 0x3F0, actor + 0xDC);
+    abi_call2!(0x8016_A170, actor + 0x3F0, actor + DBaseActor::OFFSET_MATRIX);
+    abi_call2!(0x8016_A150, actor + 0x3F0, actor + DBaseActor::OFFSET_SCALE);
     abi_call2!(0x8016_A1A0, actor + 0x3F0, 0);
 }
 
@@ -964,7 +965,7 @@ pub unsafe fn fn_8074f410(actor: usize, target: usize) -> u32 {
     let result = vmethod1(interface, 0x14, crate::platform::rel(0x8083_1AB8));
     // observed: `(int)(-v | v) < 0` is the compiler's `v != 0` test.
     if result != 0 {
-        if platform::read_u8(target + 0x38C) == 1 {
+        if DActor::at(target).kind() == 1 {
             // observed: the virtual call returns a pointer to the character id.
             let character_address = actor_method0(target, 0x6C) as usize;
             let character = platform::read_u8(character_address) as i8 as i32;
@@ -974,8 +975,8 @@ pub unsafe fn fn_8074f410(actor: usize, target: usize) -> u32 {
                     if platform::read_i32(target + 0x1090) == 3 {
                         range = platform::read_f32(crate::platform::rel(0x807C_E704));
                     }
-                    let actor_x = platform::read_f32(actor + 0xAC);
-                    let target_x = platform::read_f32(target + 0xAC);
+                    let actor_x = DBaseActor::at(actor).pos().x();
+                    let target_x = DBaseActor::at(target).pos().x();
                     let reach = platform::read_f32(crate::platform::rel(0x807C_E70C));
                     if (reach + actor_x < range + target_x)
                         || (target_x - range < actor_x - reach)
@@ -1183,7 +1184,7 @@ pub unsafe fn fn_8074f600(this: usize) {
     // observed: the 0x30-byte stack frame holds a three-float position sample at
     // r1+8, filled from this+0xAC and handed to the sound helper.
     let mut sample = crate::platform::GuestLocal::new( [0u32; 3]);
-    abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, this + 0xAC);
+    abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, this + DBaseActor::OFFSET_POS);
     abi_call4!(
         0x8019_8C30,
         platform::read_u32(0x8042_9D60),

@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::{DActor};
 
 
 /// Binds the `jump_st` clip to the actor's second holder and resets its scale.
@@ -226,7 +227,7 @@ pub unsafe fn fn_80ab8a60(actor: usize) -> u32 {
 /// medium - the two reads are literal; the role of the handle is inferred from
 /// the `0x800D9900` body.
 pub unsafe fn fn_80ab8d50(actor: usize) -> u32 {
-    let handle = call1(W72_FN_800D9900, (actor + 0x2DC) as u32) as usize;
+    let handle = call1(W72_FN_800D9900, (actor + DActor::OFFSET_RC) as u32) as usize;
     if handle == 0 {
         0
     } else {
@@ -342,7 +343,7 @@ pub unsafe fn fn_80ab8fe0(actor: usize) {
     call5(
         FN_80064610,
         0x73,
-        (platform::read_u8(actor + 0x348) | 0x10) as u32,
+        (DActor::at(actor).facing() | 0x10) as u32,
         buffer.as_mut_ptr() as u32,
         0,
         0,

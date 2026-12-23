@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::{DBaseActor};
 
 
 /// Constructor of the `0x730`-byte actor: installs the class vtable and builds
@@ -363,10 +364,10 @@ pub unsafe fn fn_80aec8e0(actor: usize) {
         call1(0x8016_2510, actor as u32);
     }
 
-    let target_x = read_f32(target + 0xAC);
-    write_f32(actor + 0xB0, read_f32(target + 0xB0) + read_f32(actor + 0x704));
-    write_f32(actor + 0xAC, target_x + read_f32(actor + 0x700));
-    write_f32(actor + 0xB4, read_f32(crate::platform::rel(0x80B3_11C4))); // -10.0
+    let target_x = DBaseActor::at(target).pos().x();
+    write_f32(actor + DBaseActor::OFFSET_POS + 4, DBaseActor::at(target).pos().y() + read_f32(actor + 0x704));
+    write_f32(actor + DBaseActor::OFFSET_POS, target_x + read_f32(actor + 0x700));
+    DBaseActor::at(actor).pos().set_z(read_f32(crate::platform::rel(0x80B3_11C4))); // -10.0
 }
 
 // --- 126c. The two conditional table-walk twins ------------------------------

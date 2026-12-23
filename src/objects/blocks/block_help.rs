@@ -7,6 +7,7 @@
 
 use crate::game::enemies::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DActorMultiState, DBaseActor};
 
 
 /// Registers the single `daEnBlockHelp_c` state `Wait`, with vtable
@@ -177,13 +178,13 @@ pub unsafe fn fn_80b20e60(actor: usize) -> u32 {
 /// axis setters and the `+0x10` slot are addressed but not named.
 pub unsafe fn fn_80b20e90(actor: usize) {
     let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
-    position[0] = platform::read_u32(actor + 0xAC);
-    position[1] = platform::read_u32(actor + 0xB0);
-    position[2] = platform::read_u32(actor + 0xB4);
+    position[0] = DBaseActor::at(actor).pos().x().to_bits();
+    position[1] = DBaseActor::at(actor).pos().y().to_bits();
+    position[2] = DBaseActor::at(actor).pos().z().to_bits();
     let angles = crate::platform::GuestLocal::new( [
-        platform::read_u16(actor + 0x100),
-        platform::read_u16(actor + 0x102),
-        platform::read_u16(actor + 0x104),
+        DBaseActor::at(actor).angle().x() as u16,
+        DBaseActor::at(actor).angle().y() as u16,
+        DBaseActor::at(actor).angle().z() as u16,
     ]);
     call3(
         W94_FN_80064AF0,
@@ -196,30 +197,30 @@ pub unsafe fn fn_80b20e90(actor: usize) {
         f32::from_bits(position[0]) as f64,
         f32::from_bits(position[1]) as f64,
         f32::from_bits(position[2]) as f64,
-        (actor + 0x7C) as u32,
+        (actor + DBaseActor::OFFSET_MATRIX) as u32,
     );
 
     let mut angle_y = crate::platform::GuestLocal::new( [angles[1]]);
     call2(
         W94_FN_8016EDD0,
-        (actor + 0x7C) as u32,
+        (actor + DBaseActor::OFFSET_MATRIX) as u32,
         angle_y.as_mut_ptr() as u32,
     );
     let mut angle_x = crate::platform::GuestLocal::new( [angles[0]]);
     call2(
         W94_FN_8016ECB0,
-        (actor + 0x7C) as u32,
+        (actor + DBaseActor::OFFSET_MATRIX) as u32,
         angle_x.as_mut_ptr() as u32,
     );
     let mut angle_z = crate::platform::GuestLocal::new( [angles[2]]);
     call2(
         W94_FN_8016EEF0,
-        (actor + 0x7C) as u32,
+        (actor + DBaseActor::OFFSET_MATRIX) as u32,
         angle_z.as_mut_ptr() as u32,
     );
 
-    call2(W94_FN_8016A170, (actor + 0x6B8) as u32, (actor + 0x7C) as u32);
-    call2(W94_FN_8016A150, (actor + 0x6B8) as u32, (actor + 0xDC) as u32);
+    call2(W94_FN_8016A170, (actor + 0x6B8) as u32, (actor + DBaseActor::OFFSET_MATRIX) as u32);
+    call2(W94_FN_8016A150, (actor + 0x6B8) as u32, (actor + DBaseActor::OFFSET_SCALE) as u32);
     call2(W94_FN_8016A1A0, (actor + 0x6B8) as u32, 0);
 
     let vtable = platform::read_u32(actor + 0x774) as usize;
@@ -337,7 +338,7 @@ pub unsafe fn fn_80b20f80(actor: usize) {
 /// medium - both modes and every store are literal; `0x800212C0`'s return
 /// meaning and `0x8005FB90`'s object role are `// inferred:` from the branch.
 pub unsafe fn fn_80b210d0(actor: usize) {
-    let embedded = actor + 0x394;
+    let embedded = actor + DActorMultiState::OFFSET_STATE_MGR;
     let getter = platform::read_u32(platform::read_u32(embedded) as usize + 0x28) as usize;
     let object = call1(getter, embedded as u32) as usize;
     let test = platform::read_u32(platform::read_u32(object) as usize + 0x14) as usize;

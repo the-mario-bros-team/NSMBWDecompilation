@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DBaseActor};
 
 
 /// Registers the `daBigShell` "Wait" state.
@@ -326,22 +327,22 @@ pub unsafe fn fn_80650d40(
         position_x,
         position_y,
         position_z,
-        (actor + 0x7C) as u32,
+        (actor + DBaseActor::OFFSET_MATRIX) as u32,
     );
 
     let mut local = crate::platform::GuestLocal::new( angle_x);
     // unknown: 0x8016ECB0/0x8016EDD0/0x8016EEF0 set one Euler angle each.
-    abi_call2!(0x8016_ECB0, actor + 0x7C, (local.as_mut_ptr() as *mut u16) as u32);
+    abi_call2!(0x8016_ECB0, actor + DBaseActor::OFFSET_MATRIX, (local.as_mut_ptr() as *mut u16) as u32);
     *local = angle_y;
-    abi_call2!(0x8016_EDD0, actor + 0x7C, (local.as_mut_ptr() as *mut u16) as u32);
+    abi_call2!(0x8016_EDD0, actor + DBaseActor::OFFSET_MATRIX, (local.as_mut_ptr() as *mut u16) as u32);
     *local = angle_z;
-    abi_call2!(0x8016_EEF0, actor + 0x7C, (local.as_mut_ptr() as *mut u16) as u32);
+    abi_call2!(0x8016_EEF0, actor + DBaseActor::OFFSET_MATRIX, (local.as_mut_ptr() as *mut u16) as u32);
 
     let part_object = actor + part as usize * 0x40 + 0x3F4;
     // unknown: 0x8016A170/0x8016A150/0x8016A1A0 copy transforms and enable a
     // draw adapter.
-    abi_call2!(0x8016_A170, part_object as u32, (actor + 0x7C) as u32);
-    abi_call2!(0x8016_A150, part_object as u32, (actor + 0xDC) as u32);
+    abi_call2!(0x8016_A170, part_object as u32, (actor + DBaseActor::OFFSET_MATRIX) as u32);
+    abi_call2!(0x8016_A150, part_object as u32, (actor + DBaseActor::OFFSET_SCALE) as u32);
     abi_call2!(0x8016_A1A0, part_object as u32, 0);
 
     if platform::read_u32(actor + 0x5DC) != 0 && (part == 0 || part == 3) {

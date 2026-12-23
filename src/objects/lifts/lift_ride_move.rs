@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DActor};
 
 
 /// Attaches every standing rider to the `0x590`-byte lift and flags the rest.
@@ -39,15 +40,15 @@ pub unsafe fn fn_806d8860(actor: usize) -> u32 {
 
     while node != 0 {
         let rider = platform::read_u32(node + 4) as usize;
-        let state = platform::read_u8(rider + 0x38C);
+        let state = DActor::at(rider).kind();
         if state == 1 || state == 2 {
             if crate::game::layouts::DaLiftRideMove::at(actor as usize).unk_58c() == 0 {
                 abi_call3!(0x8005_6370, rider, actor, 1);
                 attached = 1;
             }
         } else {
-            let flags = platform::read_u8(rider + 0x34A);
-            platform::write_u8(rider + 0x34A, flags | 4);
+            let flags = DActor::at(rider).unk_34a();
+            DActor::at(rider).set_unk_34a(flags | 4);
         }
         node = platform::read_u32(node + 0x0C) as usize;
     }
@@ -125,7 +126,7 @@ pub unsafe fn fn_806d8a40(actor: usize) {
     let input_b = platform::read_u32(masks);
     if crate::game::layouts::DaLiftRideMove::at(actor as usize).unk_588() != 0
         && (input_a & platform::read_u32(actor + 0x35C)) == 0
-        && (input_b & platform::read_u32(actor + 0x358)) == 0
+        && (input_b & platform::read_u32(actor + DActor::OFFSET_UNK_358)) == 0
     {
         abi_call1!(0x800D_AED0, actor + 0x508);
         vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_D928));
@@ -230,7 +231,7 @@ pub unsafe fn fn_806d8b90(this: usize) {
         // observed: 0x8042A078 holds two mask words tested against
         // `+0x358`/`+0x35C`.
         let masks = platform::read_u32(0x8042_A078) as usize;
-        if (platform::read_u32(masks) & platform::read_u32(this + 0x358)) == 0
+        if (platform::read_u32(masks) & platform::read_u32(this + DActor::OFFSET_UNK_358)) == 0
             && (platform::read_u32(masks + 4) & platform::read_u32(this + 0x35C)) == 0
         {
             // unknown: 0x800DAED0 unlinks the intrusive-list node at `+0x508`.

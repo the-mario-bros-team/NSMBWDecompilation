@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DBaseActor};
 
 
 /// Paints a vertical run of 16x16 tiles for the `0x8080DF54` draw slot.
@@ -39,8 +40,8 @@ use crate::game::bases::*;
 /// `+0x550`/`+0x644`/`+0x648` are `// inferred:`. The four `qr0` brackets are
 /// `f28..f31` register saves only, retiring the wave-30/101 rejection.
 pub unsafe fn fn_807373b0(this: usize) {
-    let x = platform::read_f32(this + 0xAC) - 8.0;
-    let mut y = platform::read_f32(this + 0xB0) - 8.0;
+    let x = DBaseActor::at(this).pos().x() - 8.0;
+    let mut y = DBaseActor::at(this).pos().y() - 8.0;
     let idx = (platform::read_i32(this + 0x63C) as usize) * 4;
 
     // observed: the blit takes `(manager, x, -y, 0, tile_id & 0xFFFF)`; `x` and
@@ -130,9 +131,9 @@ pub unsafe fn fn_80737270(this: usize) {
     // 0x807CDB00 = 16.0 (step and result scale), 0x807CDB04 = 24.0,
     // 0x807CDB08 = 8.0.
     let count = (platform::read_u32(this + 4) >> 16) & 0xFF;
-    let lateral = platform::read_f32(this + 0xAC);
+    let lateral = DBaseActor::at(this).pos().x();
 
-    let mut vertical = platform::read_f32(this + 0xB0) - 8.0;
+    let mut vertical = DBaseActor::at(this).pos().y() - 8.0;
     let mut steps = 0u32;
     while steps < count {
         let left = call_f32x2_u32(0x8007_0BA0, lateral - 24.0, vertical, 0);

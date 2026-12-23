@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DActor, DBaseActor};
 
 
 /// Allocates `0x640` bytes and constructs the `untei_rope` actor whose
@@ -222,14 +223,14 @@ pub unsafe fn fn_80745dc0(actor: usize) -> u32 {
     let segments = (flags & 0x3F) + 1;
     let n = segments as f32;
 
-    platform::write_f32(actor + 0xB4, 400.0);
-    platform::write_f32(actor + 0xDC, 1.0);
-    platform::write_f32(actor + 0xE0, 1.0);
-    platform::write_f32(actor + 0xE4, 1.0);
-    platform::write_f32(actor + 0x320, 520.0);
-    platform::write_f32(actor + 0x324, 0.0);
-    platform::write_f32(actor + 0x318, 1056.0);
-    platform::write_f32(actor + 0x31C, 16.0);
+    DBaseActor::at(actor).pos().set_z(400.0);
+    DBaseActor::at(actor).scale().set_x(1.0);
+    DBaseActor::at(actor).scale().set_y(1.0);
+    DBaseActor::at(actor).scale().set_z(1.0);
+    DActor::at(actor).visible_offset().set_x(520.0);
+    DActor::at(actor).visible_offset().set_y(0.0);
+    DActor::at(actor).visible_size().set_x(1056.0);
+    DActor::at(actor).visible_size().set_y(16.0);
 
     // unknown: 0x80745B30 opens `g3d/untei_rope.brres` into `+0x3B0` and binds
     // the three `untei_rope*` elements.
@@ -283,12 +284,12 @@ pub unsafe fn fn_80745dc0(actor: usize) -> u32 {
     // element 1: x + 8n + 8, scale (n, 1, 1).
     call_f32x3_u32(
         0x801C_0BD0,
-        platform::read_f32(actor + 0xAC) + 8.0 * n + 8.0,
-        platform::read_f32(actor + 0xB0),
-        platform::read_f32(actor + 0xB4),
-        (actor + 0x7C) as u32,
+        DBaseActor::at(actor).pos().x() + 8.0 * n + 8.0,
+        DBaseActor::at(actor).pos().y(),
+        DBaseActor::at(actor).pos().z(),
+        (actor + DBaseActor::OFFSET_MATRIX) as u32,
     );
-    abi_call2!(0x8016_A170, actor + 0x3B4, actor + 0x7C);
+    abi_call2!(0x8016_A170, actor + 0x3B4, actor + DBaseActor::OFFSET_MATRIX);
     let mut scale1 = crate::platform::GuestLocal::new( [n, 1.0, 1.0]);
     abi_call2!(0x8016_A150, actor + 0x3B4, scale1.as_mut_ptr() as u32);
     abi_call2!(0x8016_A1A0, actor + 0x3B4, 0);
@@ -296,25 +297,25 @@ pub unsafe fn fn_80745dc0(actor: usize) -> u32 {
     // element 2: the actor position, scale `+0xDC`.
     call_f32x3_u32(
         0x801C_0BD0,
-        platform::read_f32(actor + 0xAC),
-        platform::read_f32(actor + 0xB0),
-        platform::read_f32(actor + 0xB4),
-        (actor + 0x7C) as u32,
+        DBaseActor::at(actor).pos().x(),
+        DBaseActor::at(actor).pos().y(),
+        DBaseActor::at(actor).pos().z(),
+        (actor + DBaseActor::OFFSET_MATRIX) as u32,
     );
-    abi_call2!(0x8016_A170, actor + 0x3F4, actor + 0x7C);
-    abi_call2!(0x8016_A150, actor + 0x3F4, actor + 0xDC);
+    abi_call2!(0x8016_A170, actor + 0x3F4, actor + DBaseActor::OFFSET_MATRIX);
+    abi_call2!(0x8016_A150, actor + 0x3F4, actor + DBaseActor::OFFSET_SCALE);
     abi_call2!(0x8016_A1A0, actor + 0x3F4, 0);
 
     // element 3: x + 16n + 16, scale `+0xDC`.
     call_f32x3_u32(
         0x801C_0BD0,
-        platform::read_f32(actor + 0xAC) + 16.0 * n + 16.0,
-        platform::read_f32(actor + 0xB0),
-        platform::read_f32(actor + 0xB4),
-        (actor + 0x7C) as u32,
+        DBaseActor::at(actor).pos().x() + 16.0 * n + 16.0,
+        DBaseActor::at(actor).pos().y(),
+        DBaseActor::at(actor).pos().z(),
+        (actor + DBaseActor::OFFSET_MATRIX) as u32,
     );
-    abi_call2!(0x8016_A170, actor + 0x434, actor + 0x7C);
-    abi_call2!(0x8016_A150, actor + 0x434, actor + 0xDC);
+    abi_call2!(0x8016_A170, actor + 0x434, actor + DBaseActor::OFFSET_MATRIX);
+    abi_call2!(0x8016_A150, actor + 0x434, actor + DBaseActor::OFFSET_SCALE);
     abi_call2!(0x8016_A1A0, actor + 0x434, 0);
 
     1
@@ -350,9 +351,9 @@ pub unsafe fn fn_80745dc0(actor: usize) -> u32 {
 /// compiler bookkeeping and is not semantic. A non-positive `count` would spin
 /// in the original `do/while`; it is modelled as an empty range here.
 pub unsafe fn fn_80745d10(this: usize, count: i32) {
-    let y = platform::read_f32(this + 0xB0);
+    let y = DBaseActor::at(this).pos().y();
     let step = platform::read_f32(crate::platform::rel(0x807C_E378));
-    let mut x = step + platform::read_f32(this + 0xAC);
+    let mut x = step + DBaseActor::at(this).pos().x();
     let y_word = ((-y) as i32) as u32 & 0xFFFF;
     let emitter = platform::read_u32(0x8042_9DD0);
 
