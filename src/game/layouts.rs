@@ -13879,6 +13879,18 @@ impl BlooperNannyTarget {
     #[inline] pub unsafe fn set_unk_5c0(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_5C0, v) }
 }
 
+/// `boomerangbrosChild_c`
+#[derive(Clone, Copy)]
+pub struct BoomerangbrosChild { pub addr: u32 }
+impl BoomerangbrosChild {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_410: usize = 0x410;
+    #[inline] pub unsafe fn unk_410(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_410) }
+    #[inline] pub unsafe fn set_unk_410(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_410, v) }
+}
+
 /// `bounceBallDeadPos_c`
 #[derive(Clone, Copy)]
 pub struct BounceBallDeadPos { pub addr: u32 }
@@ -52956,6 +52968,11 @@ mod tests {
     fn blooper_nanny_target_c_layout() {
         assert_eq!(BlooperNannyTarget::OFFSET_UNK_5BC, 0x5bc);
         assert_eq!(BlooperNannyTarget::OFFSET_UNK_5C0, 0x5c0);
+    }
+
+    #[test]
+    fn boomerangbros_child_c_layout() {
+        assert_eq!(BoomerangbrosChild::OFFSET_UNK_410, 0x410);
     }
 
     #[test]
