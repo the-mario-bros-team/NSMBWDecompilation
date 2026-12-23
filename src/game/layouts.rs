@@ -16352,6 +16352,30 @@ impl DaEnDokanPakkunUp {
     #[inline] pub unsafe fn set_unk_6dc(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_6DC, v) }
 }
 
+/// `daEnDoorObj_c` : `daEnDoor_c`
+#[derive(Clone, Copy)]
+pub struct DaEnDoorObj { pub addr: u32 }
+impl DaEnDoorObj {
+    pub const SIZE: usize = 0x5e0;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_da_en_door(&self) -> DaEnDoor { DaEnDoor { addr: self.addr } }
+    pub const OFFSET_MODEL_HOLDER: usize = 0x524;
+    #[inline] pub fn model_holder_addr(&self) -> u32 { self.addr + Self::OFFSET_MODEL_HOLDER as u32 }
+    pub const OFFSET_MODEL: usize = 0x540;
+    #[inline] pub unsafe fn model(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_MODEL) }
+    #[inline] pub unsafe fn set_model(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_MODEL, v) }
+    pub const OFFSET_OWNER_HOLDER: usize = 0x544;
+    #[inline] pub fn owner_holder_addr(&self) -> u32 { self.addr + Self::OFFSET_OWNER_HOLDER as u32 }
+    pub const OFFSET_BLEND_HOLDER: usize = 0x584;
+    #[inline] pub fn blend_holder_addr(&self) -> u32 { self.addr + Self::OFFSET_BLEND_HOLDER as u32 }
+    pub const OFFSET_PHASE: usize = 0x5b8;
+    #[inline] pub unsafe fn phase(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_PHASE) }
+    #[inline] pub unsafe fn set_phase(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_PHASE, v) }
+}
+
 /// `daEnEatJugem_c` : `dEn_c`
 #[derive(Clone, Copy)]
 pub struct DaEnEatJugem { pub addr: u32 }
@@ -53505,6 +53529,16 @@ mod tests {
         assert_eq!(DaEnDokanPakkunUp::OFFSET_UNK_600, 0x600);
         assert_eq!(DaEnDokanPakkunUp::OFFSET_UNK_6D8, 0x6d8);
         assert_eq!(DaEnDokanPakkunUp::OFFSET_UNK_6DC, 0x6dc);
+    }
+
+    #[test]
+    fn da_en_door_obj_c_layout() {
+        assert_eq!(DaEnDoorObj::SIZE, 0x5e0);
+        assert_eq!(DaEnDoorObj::OFFSET_MODEL_HOLDER, 0x524);
+        assert_eq!(DaEnDoorObj::OFFSET_MODEL, 0x540);
+        assert_eq!(DaEnDoorObj::OFFSET_OWNER_HOLDER, 0x544);
+        assert_eq!(DaEnDoorObj::OFFSET_BLEND_HOLDER, 0x584);
+        assert_eq!(DaEnDoorObj::OFFSET_PHASE, 0x5b8);
     }
 
     #[test]
