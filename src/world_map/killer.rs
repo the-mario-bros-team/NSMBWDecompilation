@@ -12,8 +12,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
-use super::engine::*;
 use crate::game::layouts::{DBaseActor, DWmActor, DWmDemoActor, DaWmKiller, FBase, WmAnmChr};
+use super::engine::*;
 
 /// `"cobKiller"`
 const STR_COBKILLER: usize = 0x8081_5EB8;
@@ -443,28 +443,30 @@ pub unsafe fn fn_80768150(actor: usize, button: i32, pressed: i32) {
 /// # Confidence
 /// high - every step and both string addresses are explicit.
 pub unsafe fn fn_807681e0(out: usize, actor: usize) {
-    let mut holder = crate::platform::GuestLocal::new( [abi_call1!(BMDL_GET_RES_MDL, actor + 0x1A8)]);
+    let killer = DaWmKiller::at(actor);
+    let body = DBaseActor::at(actor);
+    let mut holder = crate::platform::GuestLocal::new( [abi_call1!(BMDL_GET_RES_MDL, killer.model_addr())]);
     let node = abi_call2!(M3D_GET_NODE_ID, holder.as_mut_ptr() as u32, crate::platform::rel(STR_KILLER)) as i32;
 
     let mut position = [
-        platform::read_f32(actor + 0xAC),
-        platform::read_f32(crate::platform::rel(0x807C_EFD8)) + platform::read_f32(actor + 0xB0),
-        platform::read_f32(actor + 0xB4),
+        body.pos().x(),
+        platform::read_f32(crate::platform::rel(0x807C_EFD8)) + body.pos().y(),
+        body.pos().z(),
     ];
     if node >= 0 {
         let mut node_position = crate::platform::GuestLocal::new( [0f32; 3]);
         abi_call3!(
             D_WM_LIB_GET_MODEL_NODE_POS,
             node_position.as_mut_ptr() as u32,
-            actor + 0x1A8,
+            killer.model_addr(),
             crate::platform::rel(STR_KILLER)
         );
         position = *node_position;
     }
 
-    platform::write_f32(actor + 0x1EC, position[0]);
-    platform::write_f32(actor + 0x1F0, position[1]);
-    platform::write_f32(actor + 0x1F4, position[2]);
+    killer.set_unk_1ec(position[0]);
+    killer.set_unk_1f0(position[1]);
+    killer.set_unk_1f4(position[2]);
     platform::write_f32(out, position[0]);
     platform::write_f32(out + 4, position[1]);
     platform::write_f32(out + 8, position[2]);
@@ -499,13 +501,15 @@ pub unsafe fn fn_807681e0(out: usize, actor: usize) {
 /// medium - the memcpy and key composition are literal, but the key semantics
 /// of `0x801006E0` are inferred from its transform output.
 pub unsafe fn fn_807682b0(out: usize, actor: usize) {
+    let killer = DaWmKiller::at(actor);
+    let fbase = FBase::at(actor);
     let template = platform::read_u32(crate::platform::rel(0x8081_5E6C)) as usize;
     let mut key = crate::platform::GuestLocal::new( [0u8; 5]);
     for index in 0..4 {
         key[index] = platform::read_u8(template + index);
     }
     // observed: the C adds the low type byte to the last copied byte.
-    key[3] = key[3].wrapping_add((platform::read_u32(actor + 4) & 0xFF) as u8);
+    key[3] = key[3].wrapping_add((fbase.params() & 0xFF) as u8);
     key[4] = 0;
 
     let mut position = crate::platform::GuestLocal::new( [0f32; 3]);
@@ -516,9 +520,9 @@ pub unsafe fn fn_807682b0(out: usize, actor: usize) {
         position.as_mut_ptr() as u32
     );
 
-    platform::write_f32(actor + 0x1F8, position[0]);
-    platform::write_f32(actor + 0x1FC, position[1]);
-    platform::write_f32(actor + 0x200, position[2]);
+    killer.set_unk_1f8(position[0]);
+    killer.set_unk_1fc(position[1]);
+    killer.set_unk_200(position[2]);
     platform::write_f32(out, position[0]);
     platform::write_f32(out + 4, position[1]);
     platform::write_f32(out + 8, position[2]);

@@ -421,3 +421,51 @@ pub(crate) const CHR_ANM_RESULT_SET_ROTATE_DEG: usize = 0x8024_1AA0;
 pub(crate) const CHR_ANM_RESULT_SET_TRANSLATE: usize = 0x8024_1BE0;
 /// `fBase_c::__nw( unsigned long )`.
 pub(crate) const F_BASE_NW: usize = 0x8016_28C0;
+/// `dInfo_c::startGame( const dInfo_c::StartGameInfo_s& )`.
+pub(crate) const D_INFO_START_GAME: usize = 0x800B_B780;
+/// `dInfo_c::SetWorldMapEnemy( int, int, const dInfo_c::enemy_s& )`.
+pub(crate) const D_INFO_SET_WORLD_MAP_ENEMY: usize = 0x800B_BB70;
+/// `dInfo_c::GetWorldMapEnemy( int, int )`.
+pub(crate) const D_INFO_GET_WORLD_MAP_ENEMY: usize = 0x800B_BBB0;
+/// `dMj2dGame_c::isCourseDataFlag( int, int, unsigned long ) const`.
+pub(crate) const D_MJ2D_GAME_IS_COURSE_DATA_FLAG: usize = 0x800C_E3C0;
+/// `dWmMapModel_c::GetStartNodeType( void )`.
+pub(crate) const D_WM_MAP_MODEL_GET_START_NODE_TYPE: usize = 0x800F_0FC0;
+/// `dWmConnect_c::GetDir( int, int )`.
+pub(crate) const D_WM_CONNECT_GET_DIR: usize = 0x800F_3330;
+/// `dCsvData_c::initRouteStruct( dCsvData_c::Route_s*, int )`.
+pub(crate) const D_CSV_DATA_INIT_ROUTE_STRUCT: usize = 0x800F_59E0;
+/// `dCsvData_c::destroyRouteStruct( dCsvData_c::Route_s* )`.
+pub(crate) const D_CSV_DATA_DESTROY_ROUTE_STRUCT: usize = 0x800F_5A80;
+/// `dCsvData_c::appendChildFromSubRoute( const char*, const char*, dCsvData_c::Route_s*, int, bool )`.
+pub(crate) const D_CSV_DATA_APPEND_CHILD_FROM_SUB_ROUTE: usize = 0x800F_5A90;
+/// `dCsvData_c::adjustChildInfo( dCsvData_c::Route_s* )`.
+pub(crate) const D_CSV_DATA_ADJUST_CHILD_INFO: usize = 0x800F_5E60;
+/// `dWmDemoActor_c::InitJumpParam( const mVec3_c&, const mVec3_c&, int, float, float )`.
+pub(crate) const D_WM_DEMO_ACTOR_INIT_JUMP_PARAM: usize = 0x800F_6110;
+/// `dWmDemoActor_c::CrrPosSimple( int, float )`.
+pub(crate) const D_WM_DEMO_ACTOR_CRR_POS_SIMPLE: usize = 0x800F_6C40;
+/// `dWmLib::SearchMapObjFromCourseNo( int, int )`.
+pub(crate) const D_WM_LIB_SEARCH_MAP_OBJ_FROM_COURSE_NO: usize = 0x800F_9BA0;
+/// `dWmLib::CheckHalfAreaY( const mVec3_c& )`.
+pub(crate) const D_WM_LIB_CHECK_HALF_AREA_Y: usize = 0x800F_A0E0;
+/// `dWmLib::GetCurrentPlayResultStatus( int, int, int )`.
+pub(crate) const D_WM_LIB_GET_CURRENT_PLAY_RESULT_STATUS: usize = 0x800F_A9C0;
+/// `dWmLib::getPointDir( const mVec3_c&, const mVec3_c& )`.
+pub(crate) const D_WM_LIB_GET_POINT_DIR: usize = 0x800F_C1F0;
+/// `dWmLib::getSpecialWorldMessageId( int )`.
+pub(crate) const D_WM_LIB_GET_SPECIAL_WORLD_MESSAGE_ID: usize = 0x800F_D130;
+/// `daWmPlayer_c::checkWalkPlayers( void )`.
+pub(crate) const DA_WM_PLAYER_CHECK_WALK_PLAYERS: usize = 0x8010_0900;
+/// `dScWMap_c::setNextWorldScene( unsigned char, unsigned char, unsigned char )`.
+pub(crate) const D_SC_W_MAP_SET_NEXT_WORLD_SCENE: usize = 0x8010_2690;
+/// `dWmSeManager_c::playPlyVoice( WmPlyVoice_e voice, dPyMdlMng_c::ModelType_e player, PLAYER_MODE_e playerMode )`.
+pub(crate) const D_WM_SE_MANAGER_PLAY_PLY_VOICE: usize = 0x8010_4FD0;
+/// `mVec3_c::normalize( void )`.
+pub(crate) const M_VEC3_NORMALIZE: usize = 0x8017_0980;
+/// `daWmPlayer_c::getSubPlayerNum( void )`.
+pub(crate) const DA_WM_PLAYER_GET_SUB_PLAYER_NUM: usize = 0x8010_0940;
+/// `mMtx_c::YrotS( mAng )`.
+pub(crate) const M_MTX_YROT_S: usize = 0x8016_ED10;
+/// `__nwa( unsigned long, EGG::Heap*, int )`.
+pub(crate) const NWA: usize = 0x802B_9270;

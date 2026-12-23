@@ -12,8 +12,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
-use super::engine::*;
 use crate::game::layouts::{DBaseActor, DWmActor, DWmDemoActor, DaWmBossBase, FBase};
+use super::engine::*;
 
 /// `"?fff?"`
 const STR_FFF: usize = 0x807C_FA64;
@@ -481,30 +481,25 @@ pub unsafe fn fn_80789b10(index: i32) -> u32 {
 /// medium - the export drops the first argument of `0x80168FE0`; the value is
 /// recovered from the otherwise unused `DAT_807CFA08` load.
 pub unsafe fn fn_80789b80(duration: f32, actor: usize, slot: i32) {
+    let boss_base = DaWmBossBase::at(actor);
     let name = platform::read_u32(
-        platform::read_u32(actor + 0x438) as usize + (slot as usize) * 4,
+        boss_base.unk_438() as usize + (slot as usize) * 4,
     );
     let mut index = slot;
     if abi_call2!(RES_FILE_GET_RES_ANM_CHR, actor + 0x1A0, name) == 0 {
         index = 5;
     }
-    if index != platform::read_i32(actor + 0x3EC) {
+    if index != boss_base.unk_3ec() {
         let mut length = duration;
         if length == platform::read_f32(crate::platform::rel(0x807C_FA08)) {
             length = platform::read_f32(crate::platform::rel(0x807C_FA50));
         }
-        platform::write_u32(actor + 0x3F8, platform::read_u32(actor + 0x3EC));
-        platform::write_f32(actor + 0x3FC, platform::read_f32(crate::platform::rel(0x807C_FA50)));
-        platform::write_i32(actor + 0x3EC, index);
-        platform::write_f32(
-            actor + 0x400,
-            (platform::read_f32(crate::platform::rel(0x807C_FA9C)) as f64 / length as f64) as f32,
-        );
-        platform::write_f32(actor + 0x3F0, platform::read_f32(crate::platform::rel(0x807C_FA08)));
-        platform::write_f32(
-            actor + 0x3F4,
-            (platform::read_f32(crate::platform::rel(0x807C_FA50)) as f64 / length as f64) as f32,
-        );
+        boss_base.set_unk_3f8((boss_base.unk_3ec() as u32) as i32);
+        boss_base.set_unk_3fc(platform::read_f32(crate::platform::rel(0x807C_FA50)));
+        boss_base.set_unk_3ec(index);
+        boss_base.set_unk_400((platform::read_f32(crate::platform::rel(0x807C_FA9C)) as f64 / length as f64) as f32);
+        boss_base.set_unk_3f0(platform::read_f32(crate::platform::rel(0x807C_FA08)));
+        boss_base.set_unk_3f4(((platform::read_f32(crate::platform::rel(0x807C_FA50)) as f64 / length as f64) as f32).to_bits());
         call_f32_u32(
             FANM_SET_FRAME,
             platform::read_f32(crate::platform::rel(0x807C_FA08)),
@@ -1400,6 +1395,8 @@ pub unsafe fn fn_80788b50(
     _param5: u32,
     mode: u32,
 ) {
+    let boss_base = DaWmBossBase::at(this);
+    let body = DBaseActor::at(this);
     let _ = first;
     let mut target = crate::platform::GuestLocal::new( [
         platform::read_f32(position),
@@ -1416,37 +1413,37 @@ pub unsafe fn fn_80788b50(
 
     // observed: the comparisons re-read `position` (`lfs f1,0x0(r30)`), not the
     // stack copy handed to 0x800F6320.
-    if platform::read_f32(position) == platform::read_f32(this + 0xAC)
-        && platform::read_f32(position + 8) == platform::read_f32(this + 0xB4)
+    if platform::read_f32(position) == body.pos().x()
+        && platform::read_f32(position + 8) == body.pos().z()
     {
         abi_call2!(0x800F_6410, this, 0x8037_7DEC);
     } else {
         let mut delta = crate::platform::GuestLocal::new( [
-            platform::read_f32(position) - platform::read_f32(this + 0xAC),
-            platform::read_f32(position + 4) - platform::read_f32(this + 0xB0),
-            platform::read_f32(position + 8) - platform::read_f32(this + 0xB4),
+            platform::read_f32(position) - body.pos().x(),
+            platform::read_f32(position + 4) - body.pos().y(),
+            platform::read_f32(position + 8) - body.pos().z(),
         ]);
         abi_call2!(0x800F_6410, this, delta.as_mut_ptr() as u32);
     }
 
-    platform::write_u32(this + 0x3CC, mode);
-    if platform::read_u32(this + 0x334) != 2 {
+    boss_base.set_unk_3cc((mode) as i32);
+    if (boss_base.unk_334() as u32) != 2 {
         abi_call4!(
             D_WM_SE_MANAGER_PLAY_SOUND,
             platform::read_u32(0x8042_A27C),
             0x48,
-            (this + 0xAC) as u32,
+            body.pos().addr,
             1
         );
     }
-    platform::write_f32(this + 0x3C4, speed_a);
-    platform::write_f32(this + 0x3C8, speed_b);
+    boss_base.set_unk_3c4(speed_a);
+    boss_base.set_unk_3c8(speed_b);
     // observed: the three target words are re-read from `position`, not from the
     // stack copy that the two calls above received.
-    platform::write_f32(this + 0x40C, platform::read_f32(position));
-    platform::write_f32(this + 0x410, platform::read_f32(position + 4));
-    platform::write_f32(this + 0x414, platform::read_f32(position + 8));
-    platform::write_u32(this + 0x338, 0);
+    boss_base.set_unk_40c(platform::read_f32(position));
+    boss_base.set_unk_410(platform::read_f32(position + 4));
+    boss_base.set_unk_414(platform::read_f32(position + 8));
+    boss_base.set_unk_338((0) as i32);
 }
 
 /// Appears the `Wm_ro_pipeappear` object and drives it to the finished state.
