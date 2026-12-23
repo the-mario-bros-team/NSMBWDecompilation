@@ -20039,9 +20039,19 @@ impl DaEnKuriboBase {
     /// The view of the object at `addr`.
     #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
     #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
+    pub const OFFSET_UNK_540: usize = 0x540;
+    #[inline] pub fn unk_540_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_540 as u32 }
+    pub const OFFSET_UNK_544: usize = 0x544;
+    #[inline] pub fn unk_544_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_544 as u32 }
+    pub const OFFSET_UNK_584: usize = 0x584;
+    #[inline] pub fn unk_584_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_584 as u32 }
+    pub const OFFSET_UNK_5C0: usize = 0x5c0;
+    #[inline] pub fn unk_5c0_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_5C0 as u32 }
     pub const OFFSET_UNK_5EC: usize = 0x5ec;
     #[inline] pub unsafe fn unk_5ec(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_5EC) }
     #[inline] pub unsafe fn set_unk_5ec(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_5EC, v) }
+    pub const OFFSET_UNK_720: usize = 0x720;
+    #[inline] pub fn unk_720_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_720 as u32 }
 }
 
 /// `daEnKuribo_c` : `dEn_c`
@@ -70839,7 +70849,12 @@ mod tests {
 
     #[test]
     fn da_en_kuribo_base_c_layout() {
+        assert_eq!(DaEnKuriboBase::OFFSET_UNK_540, 0x540);
+        assert_eq!(DaEnKuriboBase::OFFSET_UNK_544, 0x544);
+        assert_eq!(DaEnKuriboBase::OFFSET_UNK_584, 0x584);
+        assert_eq!(DaEnKuriboBase::OFFSET_UNK_5C0, 0x5c0);
         assert_eq!(DaEnKuriboBase::OFFSET_UNK_5EC, 0x5ec);
+        assert_eq!(DaEnKuriboBase::OFFSET_UNK_720, 0x720);
     }
 
     #[test]
