@@ -8,6 +8,7 @@
 use crate::game::enemies::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DBaseActor};
+use crate::game::layouts::{DaEnCoinFloor};
 
 
 /// Finds a target, validates it and switches to the tracked state.
@@ -90,8 +91,8 @@ pub unsafe fn fn_80a43a40(actor: usize) {
         call4(
             0x8007_77B0,
             platform::read_u32(0x8042_9DD0),
-            ((read_f32(actor + 0x908) as i32) & 0xFFFF) as u32,
-            (((-read_f32(actor + 0x90C)) as i32) & 0xFFFF) as u32,
+            ((DaEnCoinFloor::at(actor).unk_908() as i32) & 0xFFFF) as u32,
+            (((-DaEnCoinFloor::at(actor).unk_90c()) as i32) & 0xFFFF) as u32,
             crate::game::layouts::DActor::at(actor as usize).layer() as u32,
         );
     }
@@ -303,7 +304,7 @@ pub unsafe fn fn_80a43660(actor: usize) -> usize {
         if found == 0 {
             return 0;
         }
-        if platform::read_u8(actor + 0x912) == platform::read_u8(found as usize + 0x4F4) {
+        if DaEnCoinFloor::at(actor).unk_912() == platform::read_u8(found as usize + 0x4F4) {
             return found as usize;
         }
         index = found;
@@ -381,18 +382,18 @@ pub unsafe fn fn_80a43dc0(this: usize, free_count: i32) -> usize {
 /// `fneg` of the y term and the inverted return are literal.
 pub unsafe fn fn_80a436c0(this: usize, other: usize) -> u32 {
     // observed: `subfic r0,r0,0x4000` then `extsh`.
-    let angle = 0x4000u16.wrapping_sub(read_i16(this + 0x910) as u16);
-    platform::write_u32(this + 0x900, platform::read_u32(other));
+    let angle = 0x4000u16.wrapping_sub(DaEnCoinFloor::at(this).unk_910() as u16);
+    DaEnCoinFloor::at(this).set_unk_900(platform::read_u32(other));
     // observed: `fadds f1,+0x8FC,other+0x4D4` first, then `8.0 +`.
-    let radius = 8.0 + (read_f32(this + 0x8FC) + read_f32(other + 0x4D4));
-    write_f32(this + 0x904, radius);
+    let radius = 8.0 + (DaEnCoinFloor::at(this).unk_8fc() + read_f32(other + 0x4D4));
+    DaEnCoinFloor::at(this).set_unk_904(radius);
 
     let cos = w141_cos16(angle as f32 * (1.0 / 256.0));
     let sin = w141_sin16(angle as f32 * (1.0 / 256.0));
     let x = read_f32(other + 0x4B8) + radius * cos;
     let y = read_f32(other + 0x4BC) + radius * sin;
-    write_f32(this + 0x908, x);
-    write_f32(this + 0x90C, y);
+    DaEnCoinFloor::at(this).set_unk_908(x);
+    DaEnCoinFloor::at(this).set_unk_90c(y);
 
     let manager = platform::read_u32(W141_PTR_80429DD0);
     let layer = platform::read_u8(W141_DAT_80429D28) as u32;
@@ -442,7 +443,7 @@ pub unsafe fn fn_80a436c0(this: usize, other: usize) -> u32 {
 /// high - the id test, the `+0x4000` arithmetic and both trig calls are literal
 /// in the export; the z copy is a raw 32-bit store.
 pub unsafe fn fn_80a43810(this: usize) {
-    let sub = call1(W141_FN_80162D00, platform::read_u32(this + 0x900)) as usize;
+    let sub = call1(W141_FN_80162D00, DaEnCoinFloor::at(this).unk_900()) as usize;
     if sub == 0 {
         let _ = call2(W140_FN_80064D10, this as u32, 0);
         return;
@@ -450,8 +451,8 @@ pub unsafe fn fn_80a43810(this: usize) {
 
     let angle16 = read_i16(sub + 0x104)
         .wrapping_add(0x4000)
-        .wrapping_sub(read_i16(this + 0x910));
-    let radius = read_f32(this + 0x904);
+        .wrapping_sub(DaEnCoinFloor::at(this).unk_910());
+    let radius = DaEnCoinFloor::at(this).unk_904();
     let angle = (angle16 as u16) as f32 * read_f32(crate::platform::rel(W143_F32_80B2C718));
 
     write_f32(
