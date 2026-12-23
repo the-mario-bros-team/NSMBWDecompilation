@@ -14300,6 +14300,18 @@ impl CliffChikuwaOwner {
     #[inline] pub unsafe fn set_anchor_y(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_ANCHOR_Y, v) }
 }
 
+/// `cliffKoopaSound_c`
+#[derive(Clone, Copy)]
+pub struct CliffKoopaSound { pub addr: u32 }
+impl CliffKoopaSound {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_A0: usize = 0xa0;
+    #[inline] pub unsafe fn unk_a0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_A0) }
+    #[inline] pub unsafe fn set_unk_a0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_A0, v) }
+}
+
 /// `cliffVec3_c`
 #[derive(Clone, Copy)]
 pub struct CliffVec3 { pub addr: u32 }
@@ -53324,6 +53336,11 @@ mod tests {
         assert_eq!(CliffChikuwaOwner::OFFSET_FORCE_STATE3, 0x5f4);
         assert_eq!(CliffChikuwaOwner::OFFSET_ANCHOR_X, 0x5f8);
         assert_eq!(CliffChikuwaOwner::OFFSET_ANCHOR_Y, 0x5fc);
+    }
+
+    #[test]
+    fn cliff_koopa_sound_c_layout() {
+        assert_eq!(CliffKoopaSound::OFFSET_UNK_A0, 0xa0);
     }
 
     #[test]
