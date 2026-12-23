@@ -9,6 +9,7 @@ use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
 use crate::game::layouts::{DaLightBlock};
+use crate::game::layouts::{DaLightBlockCurrent, DaLightBlockOther};
 
 
 /// Per-frame update of the carrier while the fall animation plays.
@@ -549,7 +550,7 @@ pub unsafe fn fn_806e9c10(this: usize) -> usize {
     let mut current = this;
     let mut step = 0;
     while step < 5 {
-        let next = platform::read_u32(current + 0x30) as usize;
+        let next = DaLightBlockCurrent::at(current as usize).unk_30() as usize;
         if vmethod0(next, 0x0C) != 0 {
             return current;
         }
@@ -860,10 +861,10 @@ pub unsafe fn fn_806e8a30(this: usize) {
     ) as usize;
 
     if character != 0 {
-        saved_y = platform::read_f32(character + 0xB0);
+        saved_y = DBaseActor::at(character).pos().y();
     }
     let saved_x = if character != 0 {
-        platform::read_u32(character + 0xAC)
+        DBaseActor::at(character).pos().x().to_bits()
     } else {
         saved_x
     };
@@ -1228,7 +1229,7 @@ pub unsafe fn fn_806e8340(this: usize, other: usize) {
                 abi_call3!(function, other, this, 0x11);
             }
         }
-    } else if state == 3 && platform::read_u16(other + 8).wrapping_sub(0x19C) < 2 {
+    } else if state == 3 && DaLightBlockOther::at(other).unk_8().wrapping_sub(0x19C) < 2 {
         let pick = abi_call1!(0x800B_2EE0, 2) as usize;
         let y = platform::read_f32(crate::platform::rel(0x807C_BDF0));
         let x = platform::read_u32(crate::platform::rel(0x807C_BDE8) + pick * 4);
