@@ -7,6 +7,7 @@
 
 use crate::ui::hud::*;
 use crate::game::layouts::{DActorMultiState};
+use crate::game::layouts::{DaEnObjCoinBlock};
 
 
 // ---------------------------------------------------------------------------
@@ -52,7 +53,7 @@ pub unsafe fn fn_80036930(this: usize) {
         if record == 0 {
             break;
         }
-        if platform::read_u32(this + 0x724) == platform::read_u32(record + 0x3D0) {
+        if DaEnObjCoinBlock::at(this).unk_724() == platform::read_u32(record + 0x3D0) {
             let count = platform::read_u32(record + 0x3E4).wrapping_add(1);
             platform::write_u32(record + 0x3E4, count);
             return;
@@ -66,7 +67,7 @@ pub unsafe fn fn_80036930(this: usize) {
         if record == 0 {
             return;
         }
-        if platform::read_u32(this + 0x724) == platform::read_u32(record + 0x3D0) {
+        if DaEnObjCoinBlock::at(this).unk_724() == platform::read_u32(record + 0x3D0) {
             let count = platform::read_u32(record + 0x3E4).wrapping_add(1);
             platform::write_u32(record + 0x3E4, count);
             return;
@@ -114,18 +115,18 @@ pub unsafe fn fn_80036930(this: usize) {
 /// high - both paths and the `fctiwz`/mask sequence are literal; only the
 /// "publish the position" reading of the pair is inferred.
 pub unsafe fn fn_800369d0(this: usize) {
-    if platform::read_u32(this + 0x710) == 1 {
+    if DaEnObjCoinBlock::at(this).mode() == 1 {
         platform::call5(
             FN_800D0470_B,
             platform::read_u32(G_SDA_56B8_B),
-            p32(this + 0x6E8),
+            p32(this + DaEnObjCoinBlock::OFFSET_PUBLISH_POS),
             platform::read_u8(platform::read_u32(G_SDA_54B8) as usize + 0x120E) as u32,
             3,
             2,
         );
     } else {
-        let x = (platform::read_f32(this + 0x6E8) as i32 as u32) & 0xFFFF;
-        let y = ((-platform::read_f32(this + 0x6EC)) as i32 as u32) & 0xFFFF;
+        let x = (DaEnObjCoinBlock::at(this).publish_pos().x() as i32 as u32) & 0xFFFF;
+        let y = ((-DaEnObjCoinBlock::at(this).publish_pos().y()) as i32 as u32) & 0xFFFF;
         platform::call4(
             FN_800777B0_B,
             platform::read_u32(SDA_BASE - 0x58B0),
@@ -133,7 +134,7 @@ pub unsafe fn fn_800369d0(this: usize) {
             y,
             crate::game::layouts::DActor::at(this as usize).layer() as u32,
         );
-        if platform::read_u32(this + 0x718) == 8 {
+        if DaEnObjCoinBlock::at(this).unk_718() == 8 {
             crate::platform::in_frame(0x8003_6930, || fn_80036930(this));
         }
     }
@@ -172,7 +173,7 @@ pub unsafe fn fn_800369d0(this: usize) {
 /// the export names the callee's role from `0x8007F900`'s insert body while the
 /// body reads like a retire/re-arm pair; the "held" reading is inferred.
 pub unsafe fn fn_80036a70(this: usize) -> u32 {
-    if platform::read_u32(this + 0x60C) & 1 == 0 {
+    if DaEnObjCoinBlock::at(this).flags() & 1 == 0 {
         platform::call1(FN_8007F900_B, p32(this + 0x534));
         0
     } else {
@@ -256,7 +257,7 @@ pub unsafe fn fn_80036ab0(this: usize) {
 
     let record = platform::call1(
         FN_8005F900,
-        platform::read_u8(this + 0x694) as i8 as i32 as u32,
+        DaEnObjCoinBlock::at(this).palette() as i32 as u32,
     ) as usize;
     let mut commit = mode == 3;
     if !commit {
@@ -273,19 +274,19 @@ pub unsafe fn fn_80036ab0(this: usize) {
         let eight = platform::read_f32(F32_SDA2_7AF8_B);
         platform::write_f32(
             base,
-            (crate::game::layouts::DBaseActor::at(this as usize).pos().x() - eight) + platform::read_f32(this + 0x624),
+            (crate::game::layouts::DBaseActor::at(this as usize).pos().x() - eight) + DaEnObjCoinBlock::at(this).offset_x(),
         );
         platform::write_f32(
             base + 4,
-            (eight + crate::game::layouts::DBaseActor::at(this as usize).pos().y()) + platform::read_f32(this + 0x628),
+            (eight + crate::game::layouts::DBaseActor::at(this as usize).pos().y()) + DaEnObjCoinBlock::at(this).offset_y(),
         );
-        platform::write_u8(base + 8, platform::read_u8(this + 0x68D));
+        platform::write_u8(base + 8, DaEnObjCoinBlock::at(this).unk_68d());
         platform::write_u8(base + 9, 1);
         platform::write_u8(base + 10, 1);
-        let palette = if platform::read_u32(this + 0x64C) == 0
-            || platform::read_u8(this + 0x674) as i8 != -1
+        let palette = if DaEnObjCoinBlock::at(this).unk_64c() == 0
+            || DaEnObjCoinBlock::at(this).unk_674() != -1
         {
-            platform::read_u8(this + 0x694)
+            DaEnObjCoinBlock::at(this).palette() as u8
         } else {
             0xFF
         };
@@ -306,16 +307,16 @@ pub unsafe fn fn_80036ab0(this: usize) {
             p32(this),
             p32(DAT_80352AF4_B),
         );
-        platform::write_u8(this + 0x68A, 2);
-        platform::write_u8(this + 0x689, 0);
+        DaEnObjCoinBlock::at(this).set_unk_68a(2);
+        DaEnObjCoinBlock::at(this).set_unk_689(0);
     } else {
         platform::call2(
             vtable_method(this, 0x60, 0xD4),
             p32(this),
             p32(DAT_80352B34_B),
         );
-        platform::write_u8(this + 0x68A, 1);
-        platform::write_u8(this + 0x689, 1);
+        DaEnObjCoinBlock::at(this).set_unk_68a(1);
+        DaEnObjCoinBlock::at(this).set_unk_689(1);
     }
 }
 
@@ -351,7 +352,7 @@ pub unsafe fn fn_80036ab0(this: usize) {
 /// # Confidence
 /// high - two literal arms, four stores, byte semantics proven by `stb`.
 pub unsafe fn fn_80036c90(this: usize, param_2: u32, param_3: u32) {
-    let descriptor = if platform::read_u32(this + 0x710) == 1 {
+    let descriptor = if DaEnObjCoinBlock::at(this).mode() == 1 {
         DAT_803539BC_B
     } else {
         DAT_803539A0_B
@@ -365,10 +366,10 @@ pub unsafe fn fn_80036c90(this: usize, param_2: u32, param_3: u32) {
         0,
         0,
     );
-    platform::write_u8(this + 0x611, param_2 as u8);
-    platform::write_u8(this + 0x612, param_3 as u8);
-    platform::write_u32(this + 0x600, 5);
-    platform::write_u32(this + 0x604, 0);
+    DaEnObjCoinBlock::at(this).set_unk_611(param_2 as u8);
+    DaEnObjCoinBlock::at(this).set_unk_612(param_3 as u8);
+    DaEnObjCoinBlock::at(this).set_unk_600(5);
+    DaEnObjCoinBlock::at(this).set_unk_604(0);
 }
 
 /// Registers the `+0x534` transform with the `+0x6C0` float quad, the
@@ -410,38 +411,38 @@ pub unsafe fn fn_80036c90(this: usize, param_2: u32, param_3: u32) {
 /// callbacks are unknown.
 pub unsafe fn fn_80036d40(this: usize, param_2: u32, param_3: u32) {
     let one = platform::read_f32(F32_SDA2_7AF4_B);
-    platform::write_f32(this + 0x6DC, one);
-    platform::write_f32(this + 0x6E0, one);
-    platform::write_f32(this + 0x6E4, one);
+    DaEnObjCoinBlock::at(this).extra_vec().set_x(one);
+    DaEnObjCoinBlock::at(this).extra_vec().set_y(one);
+    DaEnObjCoinBlock::at(this).extra_vec().set_z(one);
 
-    if platform::read_u32(this + 0x710) == 1 {
-        platform::write_f32(this + 0x6C0, platform::read_f32(F32_SDA2_7AF0_B));
-        platform::write_f32(this + 0x6C4, platform::read_f32(F32_SDA2_7AEC_B));
-        platform::write_f32(this + 0x6C8, platform::read_f32(F32_SDA2_7AF8_B));
-        platform::write_f32(this + 0x6CC, platform::read_f32(F32_SDA2_7AE8_B));
+    if DaEnObjCoinBlock::at(this).mode() == 1 {
+        DaEnObjCoinBlock::at(this).set_transform_quad(platform::read_f32(F32_SDA2_7AF0_B));
+        DaEnObjCoinBlock::at(this).set_unk_6c4(platform::read_f32(F32_SDA2_7AEC_B));
+        DaEnObjCoinBlock::at(this).set_unk_6c8(platform::read_f32(F32_SDA2_7AF8_B));
+        DaEnObjCoinBlock::at(this).set_unk_6cc(platform::read_f32(F32_SDA2_7AE8_B));
     } else {
-        platform::write_f32(this + 0x6C0, platform::read_f32(F32_SDA2_7AEC_B));
-        platform::write_f32(this + 0x6C4, platform::read_f32(F32_SDA2_7AF8_B));
-        platform::write_f32(this + 0x6C8, platform::read_f32(F32_SDA2_7AF8_B));
-        platform::write_f32(this + 0x6CC, platform::read_f32(F32_SDA2_7AE4_B));
+        DaEnObjCoinBlock::at(this).set_transform_quad(platform::read_f32(F32_SDA2_7AEC_B));
+        DaEnObjCoinBlock::at(this).set_unk_6c4(platform::read_f32(F32_SDA2_7AF8_B));
+        DaEnObjCoinBlock::at(this).set_unk_6c8(platform::read_f32(F32_SDA2_7AF8_B));
+        DaEnObjCoinBlock::at(this).set_unk_6cc(platform::read_f32(F32_SDA2_7AE4_B));
     }
 
-    platform::write_u32(this + 0x6D0, p32(FN_80020BF0_B));
-    platform::write_u32(this + 0x6D4, p32(FN_80020E70_B));
-    platform::write_u32(this + 0x6D8, p32(FN_800210F0_B));
+    DaEnObjCoinBlock::at(this).set_unk_6d0(p32(FN_80020BF0_B));
+    DaEnObjCoinBlock::at(this).set_unk_6d4(p32(FN_80020E70_B));
+    DaEnObjCoinBlock::at(this).set_unk_6d8(p32(FN_800210F0_B));
 
     platform::call6(
         FN_8007FB10_B,
         p32(this + 0x534),
         p32(this),
-        p32(this + 0x6C0),
+        p32(this + DaEnObjCoinBlock::OFFSET_TRANSFORM_QUAD),
         param_2 & 0xFF,
         param_3,
-        p32(this + 0x6DC),
+        p32(this + DaEnObjCoinBlock::OFFSET_EXTRA_VEC),
     );
 
-    platform::write_u32(this + 0x600, 0);
-    platform::write_u32(this + 0x604, 0xE0);
+    DaEnObjCoinBlock::at(this).set_unk_600(0);
+    DaEnObjCoinBlock::at(this).set_unk_604(0xE0);
 }
 
 /// Toggles between the two transform registrations while the `0x800D87B0`
@@ -482,11 +483,11 @@ pub unsafe fn fn_80036d40(this: usize, param_2: u32, param_3: u32) {
 pub unsafe fn fn_80036e20(this: usize) {
     let probe = platform::call2(FN_800D87B0_B, platform::read_u32(G_SDA_5680_B), 0);
 
-    if platform::read_u32(this + 0x714) == 0 {
+    if DaEnObjCoinBlock::at(this).latch() == 0 {
         if probe == 0 {
             return;
         }
-        if platform::read_u32(this + 0x710) == 1 {
+        if DaEnObjCoinBlock::at(this).mode() == 1 {
             let query = platform::call1(
                 vtable_method(this + DActorMultiState::OFFSET_STATE_MGR, 0, 0x28),
                 p32(this + DActorMultiState::OFFSET_STATE_MGR),
@@ -496,10 +497,10 @@ pub unsafe fn fn_80036e20(this: usize) {
             {
                 return;
             }
-            platform::write_u32(this + 0x714, 1);
+            DaEnObjCoinBlock::at(this).set_latch(1);
             crate::platform::in_frame(0x8003_6C90, || fn_80036c90(
                 this,
-                platform::read_u32(this + 0x690),
+                DaEnObjCoinBlock::at(this).unk_690(),
                 crate::game::layouts::DActor::at(this as usize).layer() as u32,
             ));
             platform::call2(
@@ -517,10 +518,10 @@ pub unsafe fn fn_80036e20(this: usize) {
             {
                 return;
             }
-            platform::write_u32(this + 0x714, 1);
+            DaEnObjCoinBlock::at(this).set_latch(1);
             crate::platform::in_frame(0x8003_6D40, || fn_80036d40(
                 this,
-                platform::read_u32(this + 0x690),
+                DaEnObjCoinBlock::at(this).unk_690(),
                 crate::game::layouts::DActor::at(this as usize).layer() as u32,
             ));
             platform::call2(
@@ -530,7 +531,7 @@ pub unsafe fn fn_80036e20(this: usize) {
             );
         }
     } else if probe == 0 {
-        if platform::read_u32(this + 0x710) == 1 {
+        if DaEnObjCoinBlock::at(this).mode() == 1 {
             let query = platform::call1(
                 vtable_method(this + DActorMultiState::OFFSET_STATE_MGR, 0, 0x28),
                 p32(this + DActorMultiState::OFFSET_STATE_MGR),
@@ -540,10 +541,10 @@ pub unsafe fn fn_80036e20(this: usize) {
             {
                 return;
             }
-            platform::write_u32(this + 0x714, 0);
+            DaEnObjCoinBlock::at(this).set_latch(0);
             crate::platform::in_frame(0x8003_6D40, || fn_80036d40(
                 this,
-                platform::read_u32(this + 0x690),
+                DaEnObjCoinBlock::at(this).unk_690(),
                 crate::game::layouts::DActor::at(this as usize).layer() as u32,
             ));
             platform::call2(
@@ -561,10 +562,10 @@ pub unsafe fn fn_80036e20(this: usize) {
             {
                 return;
             }
-            platform::write_u32(this + 0x714, 0);
+            DaEnObjCoinBlock::at(this).set_latch(0);
             crate::platform::in_frame(0x8003_6C90, || fn_80036c90(
                 this,
-                platform::read_u32(this + 0x690),
+                DaEnObjCoinBlock::at(this).unk_690(),
                 crate::game::layouts::DActor::at(this as usize).layer() as u32,
             ));
             platform::call2(
@@ -616,19 +617,19 @@ pub unsafe fn fn_80037060(this: usize) -> u32 {
         if candidate == 0 {
             return 0;
         }
-        if platform::read_u32(this + 0x71C) == (platform::read_u32(candidate + 4) >> 4) & 0xF {
+        if DaEnObjCoinBlock::at(this).record_id() == (platform::read_u32(candidate + 4) >> 4) & 0xF {
             record = candidate;
             break;
         }
     }
 
-    platform::write_u32(this + 0x6BC, platform::read_u32(record + 0));
+    platform::write_u32(this + DaEnObjCoinBlock::OFFSET_RECORD_HANDLE, platform::read_u32(record + 0));
     let x = platform::read_f32(record + 0x3EC);
     let y = platform::read_f32(record + 0x3F0);
     let z = platform::read_f32(record + 0x3F4);
-    platform::write_f32(this + 0x700, platform::read_f32(this + 0x6F4) - x);
-    platform::write_f32(this + 0x704, platform::read_f32(this + 0x6F8) - y);
-    platform::write_f32(this + 0x708, platform::read_f32(this + 0x6FC) - z);
+    platform::write_f32(this + DaEnObjCoinBlock::OFFSET_RECORD_OFFSET, DaEnObjCoinBlock::at(this).anchor_pos().x() - x);
+    platform::write_f32(this + DaEnObjCoinBlock::OFFSET_RECORD_OFFSET + 4, DaEnObjCoinBlock::at(this).anchor_pos().y() - y);
+    platform::write_f32(this + DaEnObjCoinBlock::OFFSET_RECORD_OFFSET + 8, DaEnObjCoinBlock::at(this).anchor_pos().z() - z);
     1
 }
 
@@ -669,15 +670,15 @@ pub unsafe fn fn_80037110(this: usize) -> u32 {
         if candidate == 0 {
             return 0;
         }
-        if platform::read_u32(this + 0x71C) == platform::read_u32(candidate + 4) >> 24 {
+        if DaEnObjCoinBlock::at(this).record_id() == platform::read_u32(candidate + 4) >> 24 {
             record = candidate;
             break;
         }
     }
 
-    platform::write_u32(this + 0x6BC, platform::read_u32(record + 0));
-    platform::write_f32(this + 0x70C, platform::read_f32(record + 0x524));
-    platform::write_u32(this + 0x720, platform::read_u8(record + 0x5A1) as u32);
+    platform::write_u32(this + DaEnObjCoinBlock::OFFSET_RECORD_HANDLE, platform::read_u32(record + 0));
+    platform::write_f32(this + DaEnObjCoinBlock::OFFSET_UNK_70C, platform::read_f32(record + 0x524));
+    platform::write_u32(this + DaEnObjCoinBlock::OFFSET_UNK_720, platform::read_u8(record + 0x5A1) as u32);
     1
 }
 
@@ -719,16 +720,16 @@ pub unsafe fn fn_80037190(this: usize) -> u32 {
         if candidate == 0 {
             return 0;
         }
-        if platform::read_u32(this + 0x71C) == platform::read_u32(candidate + 0x4AC) {
+        if DaEnObjCoinBlock::at(this).record_id() == platform::read_u32(candidate + 0x4AC) {
             record = candidate;
             break;
         }
     }
 
-    platform::write_u32(this + 0x6BC, platform::read_u32(record + 0));
-    platform::write_f32(this + 0x700, platform::read_f32(record + 0x470));
-    platform::write_f32(this + 0x704, platform::read_f32(record + 0x474));
-    platform::write_f32(this + 0x708, platform::read_f32(record + 0x478));
+    platform::write_u32(this + DaEnObjCoinBlock::OFFSET_RECORD_HANDLE, platform::read_u32(record + 0));
+    platform::write_f32(this + DaEnObjCoinBlock::OFFSET_RECORD_OFFSET, platform::read_f32(record + 0x470));
+    platform::write_f32(this + DaEnObjCoinBlock::OFFSET_RECORD_OFFSET + 4, platform::read_f32(record + 0x474));
+    platform::write_f32(this + DaEnObjCoinBlock::OFFSET_RECORD_OFFSET + 8, platform::read_f32(record + 0x478));
     1
 }
 
@@ -768,12 +769,12 @@ pub unsafe fn fn_80037220(this: usize) -> u32 {
     loop {
         let record = platform::call2(FN_80162D50, 0x1F7, previous as u32) as usize;
         if record != 0
-            && platform::read_u32(this + 0x71C) == platform::read_u32(record + 0x6F8)
+            && DaEnObjCoinBlock::at(this).record_id() == platform::read_u32(record + 0x6F8)
         {
-            platform::write_u32(this + 0x6BC, platform::read_u32(record));
-            write_f32(this + 0x700, read_f32(record + 0x62C));
-            write_f32(this + 0x704, read_f32(record + 0x630));
-            write_f32(this + 0x708, read_f32(record + 0x634));
+            DaEnObjCoinBlock::at(this).set_record_handle(platform::read_u32(record));
+            write_f32(this + DaEnObjCoinBlock::OFFSET_RECORD_OFFSET, read_f32(record + 0x62C));
+            write_f32(this + DaEnObjCoinBlock::OFFSET_RECORD_OFFSET + 4, read_f32(record + 0x630));
+            write_f32(this + DaEnObjCoinBlock::OFFSET_RECORD_OFFSET + 8, read_f32(record + 0x634));
             return 1;
         }
         if record == 0 {
@@ -813,12 +814,12 @@ pub unsafe fn fn_800372b0(this: usize) -> u32 {
     loop {
         let record = platform::call2(FN_80162D50, 0x1F8, previous as u32) as usize;
         if record != 0
-            && platform::read_u32(this + 0x71C) == platform::read_u32(record + 0x6FC)
+            && DaEnObjCoinBlock::at(this).record_id() == platform::read_u32(record + 0x6FC)
         {
-            platform::write_u32(this + 0x6BC, platform::read_u32(record));
-            write_f32(this + 0x700, read_f32(record + 0x62C));
-            write_f32(this + 0x704, read_f32(record + 0x630));
-            write_f32(this + 0x708, read_f32(record + 0x634));
+            DaEnObjCoinBlock::at(this).set_record_handle(platform::read_u32(record));
+            write_f32(this + DaEnObjCoinBlock::OFFSET_RECORD_OFFSET, read_f32(record + 0x62C));
+            write_f32(this + DaEnObjCoinBlock::OFFSET_RECORD_OFFSET + 4, read_f32(record + 0x630));
+            write_f32(this + DaEnObjCoinBlock::OFFSET_RECORD_OFFSET + 8, read_f32(record + 0x634));
             return 1;
         }
         if record == 0 {
@@ -860,7 +861,7 @@ pub unsafe fn fn_800372b0(this: usize) -> u32 {
 /// incoming `this` at the `bl`, so the probe is modelled with `this`.
 pub unsafe fn fn_80037360(this: usize) {
     if platform::call1(FN_80037060_C, p32(this)) != 0 {
-        if platform::read_u32(this + 0x710) == 1 {
+        if DaEnObjCoinBlock::at(this).mode() == 1 {
             let dispatch = vtable_method(this, 0x60, 0xD4);
             platform::call2(
                 dispatch,
@@ -899,7 +900,7 @@ pub unsafe fn fn_80037360(this: usize) {
 /// changed instruction (`bl` displacement `4bfffced` -> `4bfffd11`).
 pub unsafe fn fn_80037400(this: usize) {
     if platform::call1(FN_80037110_C, p32(this)) != 0 {
-        if platform::read_u32(this + 0x710) == 1 {
+        if DaEnObjCoinBlock::at(this).mode() == 1 {
             let dispatch = vtable_method(this, 0x60, 0xD4);
             platform::call2(
                 dispatch,
@@ -937,7 +938,7 @@ pub unsafe fn fn_80037400(this: usize) {
 /// high - identical to [`fn_80037360`] with `bl 0x80037190`.
 pub unsafe fn fn_800374a0(this: usize) {
     if platform::call1(FN_80037190_C, p32(this)) != 0 {
-        if platform::read_u32(this + 0x710) == 1 {
+        if DaEnObjCoinBlock::at(this).mode() == 1 {
             let dispatch = vtable_method(this, 0x60, 0xD4);
             platform::call2(
                 dispatch,
@@ -976,7 +977,7 @@ pub unsafe fn fn_800374a0(this: usize) {
 /// `this` at that `bl`, so the probe receives it.
 pub unsafe fn fn_80037540(this: usize) {
     if crate::platform::in_frame(0x8003_7220, || fn_80037220(this)) != 0 {
-        if platform::read_u32(this + 0x710) == 1 {
+        if DaEnObjCoinBlock::at(this).mode() == 1 {
             let dispatch = vtable_method(this, 0x60, 0xD4);
             platform::call2(
                 dispatch,
@@ -1014,7 +1015,7 @@ pub unsafe fn fn_80037540(this: usize) {
 /// high - identical to [`fn_80037360`] with `bl 0x800372b0`.
 pub unsafe fn fn_800375e0(this: usize) {
     if crate::platform::in_frame(0x8003_72B0, || fn_800372b0(this)) != 0 {
-        if platform::read_u32(this + 0x710) == 1 {
+        if DaEnObjCoinBlock::at(this).mode() == 1 {
             let dispatch = vtable_method(this, 0x60, 0xD4);
             platform::call2(
                 dispatch,
@@ -1090,7 +1091,7 @@ pub unsafe fn fn_80037690(this: u32) {
 pub unsafe fn fn_80037700(this: usize) {
     platform::call1(FN_80036AB0_C, p32(this));
     platform::call1(FN_80036E20_C, p32(this));
-    if platform::read_u32(this + 0x710) == 0 {
+    if DaEnObjCoinBlock::at(this).mode() == 0 {
         platform::call1(FN_8007F900_C, p32(this + 0x534));
     }
     fn_80021780(this);
