@@ -1475,10 +1475,10 @@ pub unsafe fn fn_80aa4300(actor: usize) -> u32 {
         let vtable = platform::read_u32(sub) as usize;
         call1(platform::read_u32(vtable + 0x10) as usize, sub as u32);
         if (platform::read_u8(actor + 0xA53) as i8) >= 0 && keronpa_child_is(actor, 0x8035_8084) {
-            if !keronpa_child_is(actor, crate::platform::rel(0x80B7_4A10))
-                && !keronpa_child_is(actor, crate::platform::rel(0x80B7_4A50))
-                && !keronpa_child_is(actor, crate::platform::rel(0x80B7_4A90))
-                && !keronpa_child_is(actor, crate::platform::rel(0x80B7_4AD0))
+            if keronpa_child_is(actor, crate::platform::rel(0x80B7_4A10))
+                && keronpa_child_is(actor, crate::platform::rel(0x80B7_4A50))
+                && keronpa_child_is(actor, crate::platform::rel(0x80B7_4A90))
+                && keronpa_child_is(actor, crate::platform::rel(0x80B7_4AD0))
             {
                 fn_80aa37b0(actor);
             }
