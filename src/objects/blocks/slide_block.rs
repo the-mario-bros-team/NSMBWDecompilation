@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
 
 
 /// Per-frame driver: watches for the landing motion and queues sound `0x26F`.
@@ -1134,7 +1135,7 @@ pub unsafe fn fn_807387a0(actor: usize, player: usize) -> u32 {
                 0
             );
         }
-        let vtable = platform::read_u32(player + 0x60) as usize;
+        let vtable = platform::read_u32(player + DBase::OFFSET_VPTR) as usize;
         let report = platform::read_u32(vtable + 0x3F4) as usize;
         abi_call3!(report, player as u32, actor as u32, 0x11);
         1
@@ -1199,7 +1200,7 @@ pub unsafe fn fn_807388a0(actor: usize, player: usize) -> u32 {
     let playing = vmethod1(state, 0x14, crate::platform::rel(0x8083_0FE8));
     let player_state = platform::read_u8(player + 0x38C);
     if playing != 0 && (player_state == 1 || player_state == 2) {
-        let vtable = platform::read_u32(player + 0x60) as usize;
+        let vtable = platform::read_u32(player + DBase::OFFSET_VPTR) as usize;
         let report = platform::read_u32(vtable + 0x3F4) as usize;
         abi_call3!(report, player as u32, actor as u32, 3);
         1

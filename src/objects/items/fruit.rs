@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::DBase;
 
 
 /// Advances the four-step blink timer at `+0x674`/`+0x67C` and re-seeds the
@@ -94,7 +95,7 @@ pub unsafe fn alloc_fixation_icicle_actor() -> usize {
     let actor = call1(FN_801628C0, 0x680) as usize;
     if actor != 0 {
         call1(FN_80094E80, actor as u32);
-        platform::write_u32(actor + 0x60, crate::platform::rel(DAT_80B474A0) as u32);
+        platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(DAT_80B474A0) as u32);
         call1(FN_80069020, (actor + 0x524) as u32);
         platform::write_u32(actor + 0x540, 0);
         call1(FN_80169CD0, (actor + 0x544) as u32);

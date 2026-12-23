@@ -1,0 +1,49 @@
+{
+  "name": "daEnDokanPakkunDown_c",
+  "base": "dEn_c",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1316,
+      "size": 1,
+      "type": "sub",
+      "name": "heap_allocator"
+    },
+    {
+      "offset": 1344,
+      "size": 4,
+      "type": "u32",
+      "name": "res_file"
+    },
+    {
+      "offset": 1348,
+      "size": 1,
+      "type": "sub",
+      "name": "model"
+    },
+    {
+      "offset": 1412,
+      "size": 1,
+      "type": "sub",
+      "name": "anm_chr"
+    },
+    {
+      "offset": 1536,
+      "size": 1,
+      "type": "sub",
+      "name": "unk_600"
+    },
+    {
+      "offset": 1752,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6d8"
+    },
+    {
+      "offset": 1756,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6dc"
+    }
+  ]
+}

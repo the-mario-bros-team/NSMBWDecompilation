@@ -1,0 +1,21 @@
+{
+  "name": "daWmPlayer_c",
+  "base": "dWmDemoActor_c",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 556,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_22c",
+      "note": "compared against the picked point (0x807727D0)"
+    },
+    {
+      "offset": 668,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_29c",
+      "note": "object with virtual functions, see WmPlayerUnk29c"
+    }
+  ]
+}

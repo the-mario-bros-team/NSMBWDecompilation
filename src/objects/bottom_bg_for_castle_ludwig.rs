@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
 
 
 /// Allocates the `0x768`-byte screen, constructs it and installs the derived
@@ -36,7 +37,7 @@ pub unsafe fn fn_806f5250() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x768) as usize;
     if object != 0 {
         crate::platform::in_frame(crate::platform::rel(0x806F_52B0u32), || fn_806f52b0(object));
-        platform::write_u32(object + 0x60, crate::platform::rel(0x8080_1598));
+        platform::write_u32(object + DBase::OFFSET_VPTR, crate::platform::rel(0x8080_1598));
     }
     object
 }

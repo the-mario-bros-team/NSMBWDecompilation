@@ -1,0 +1,66 @@
+{
+  "name": "daPlyIce_c",
+  "base": "dActor_c",
+  "fields": [
+    {
+      "offset": 944,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3b0"
+    },
+    {
+      "offset": 1012,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3f4"
+    },
+    {
+      "offset": 1268,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4f4"
+    },
+    {
+      "offset": 1288,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_508"
+    },
+    {
+      "offset": 1292,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_50c"
+    },
+    {
+      "offset": 1296,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_510"
+    },
+    {
+      "offset": 1300,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_514"
+    },
+    {
+      "offset": 1304,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_518"
+    },
+    {
+      "offset": 1308,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_51c"
+    },
+    {
+      "offset": 1312,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_520"
+    }
+  ]
+}

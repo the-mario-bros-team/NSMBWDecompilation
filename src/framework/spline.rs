@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::Spline;
 use crate::game::stage::*;
 
 
@@ -48,22 +49,24 @@ use crate::game::stage::*;
 /// medium - every store and call is literal; the two float parameters are
 /// printed as `double`, so they are reconstructed from the `f1`/`f2` slots.
 pub unsafe fn fn_800cb0f0(first: f32, second: f32, this: usize, source: usize) -> usize {
+    let spline = Spline::at(this);
+    let point = spline.point_addr() as usize;
     write_u32(this, W85_VT_803177E0 as u32);
-    write_u32(this + 8, read_u32(source));
-    write_u32(this + 0xc, read_u32(source + 4));
-    write_u32(this + 0x10, read_u32(source + 8));
-    write_f32(this + 0x64, first);
-    write_f32(this + 0x68, second);
+    write_u32(point, read_u32(source));
+    write_u32(point + 4, read_u32(source + 4));
+    write_u32(point + 8, read_u32(source + 8));
+    spline.set_unk_64(first);
+    spline.set_unk_68(second);
     let child = platform::call1(W85_ALLOC_SMALL, 0x10);
     let built = if child != 0 {
         platform::call4(W85_CAVE_BUILD, child, 10, 8, 0)
     } else {
         0
     };
-    write_u32(this + 4, built);
+    spline.set_builder(built);
     let zero = read_u32(W85_F_6738);
     // observed: the twenty stores cover +0x14..+0x60 without a gap.
-    for offset in (0x14..=0x60).step_by(4) {
+    for offset in (Spline::OFFSET_WORK..Spline::OFFSET_UNK_64).step_by(4) {
         write_u32(this + offset, zero);
     }
     this
@@ -106,13 +109,15 @@ pub unsafe fn fn_800cb0f0(first: f32, second: f32, this: usize, source: usize) -
 /// medium - the save/draw/restore order is literal; the `GQR0` prologue is a
 /// rounding-mode barrier with no effect on the visible body.
 pub unsafe fn fn_800cb1c0(value: f32, this: usize, flag: u32) {
-    let saved = read_f32(this + 0x10);
-    write_f32(this + 0x10, value);
+    let spline = Spline::at(this);
+    let point = spline.point_addr() as usize;
+    let saved = read_f32(point + 8);
+    write_f32(point + 8, value);
     platform::call3(
         0x800C_ACB0,
-        read_u32(this + 4),
-        (this + 8) as u32,
+        spline.builder(),
+        spline.point_addr(),
         flag,
     );
-    write_f32(this + 0x10, saved);
+    write_f32(point + 8, saved);
 }

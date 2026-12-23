@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
 
 
 /// Runs the armed-arm countdown and releases the actor at its end.
@@ -212,7 +213,7 @@ pub unsafe fn fn_80730af0() -> usize {
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
         abi_call1!(0x8006_6FC0, actor);
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x8080_D0F8));
+        platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(0x8080_D0F8));
         platform::write_u32(actor + 0x3D0, crate::platform::rel(0x8080_D1D8));
         platform::write_u32(actor + 0x3D4, actor as u32);
         abi_call1!(0x8006_9020, actor + 0x3D8);

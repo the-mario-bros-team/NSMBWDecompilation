@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
 
 
 /// Tears down the `+0x56C` motion block and the `+0x508` holder.
@@ -226,7 +227,7 @@ pub unsafe fn fn_806d7570() -> usize {
     if actor != 0 {
         abi_call1!(0x8006_6FC0, actor);
         platform::write_u8(actor + 0x3D0, 0);
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x807F_B32C));
+        platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(0x807F_B32C));
         abi_call1!(0x8006_9020, actor + 0x3D4);
         platform::write_u32(actor + 0x3F0, 0);
         abi_call5!(

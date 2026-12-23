@@ -1842,7 +1842,6 @@ pub unsafe fn fn_8000ab50(this: usize) {
     let no_args = crate::platform::guest_fn!(0x8016_4B30usize, fn() -> u32);
     platform::write_u32(at(0x14) as usize, no_args());
     platform::call2(0x8025_40B0, at(0x14), at(0x48));
-    platform::call2(0x801C_07A0, at(0x48), at(0x48));
     platform::write_f32(at(0x54) as usize, 0.0);
     platform::write_f32(at(0x64) as usize, 0.0);
     platform::write_f32(at(0x74) as usize, 0.0);
@@ -2880,7 +2879,7 @@ pub unsafe fn fn_80010290(this: usize) -> u32 {
 /// - Observed: `0x802DCD5C` returns the band object; two
 ///   `0x801C74C0(g+8/g+0x28, 0/1)` stages; the 4-stage GX block with
 ///   channels 9/11/13/14 and two `0x801C47D0` viewports; the colour/model
-///   sequence; then `*(u32*)(g+0x1CE90)` passes over four `Vec3` arrays at
+///   sequence; then `*(u32*)(g+0xCE90)` passes over four `Vec3` arrays at
 ///   `g+0x48`, `+0x33D8`, `+0x6768`, `+0x9AF8`, grouped eleven to a tile
 ///   (`i % 11`, magic `0x2E8BA2E9`), with colour bytes at
 ///   `g+0xCE88..0xCE8F` and texture coordinates based at
@@ -2893,7 +2892,7 @@ pub unsafe fn fn_80010290(this: usize) -> u32 {
 /// Nothing; `0x801C9D60(0)` runs last.
 ///
 /// # Safety
-/// `0x802DCD5C` must return a live band object with `g+0x1CE90` entries.
+/// `0x802DCD5C` must return a live band object with `g+0xCE90` entries.
 ///
 /// # Confidence
 /// medium - the group count, strides, magic divisor, colour bytes and FIFO
@@ -2946,7 +2945,6 @@ pub unsafe fn fn_8000b530(this: usize) {
     let no_args = crate::platform::guest_fn!(0x8016_4B30usize, fn() -> u32);
     platform::write_u32(at(0x0C) as usize, no_args());
     platform::call2(0x8025_40B0, at(0x0C), at(0x40));
-    platform::call2(0x801C_07A0, at(0x40), at(0x40));
     platform::write_f32(at(0x4C) as usize, 0.0);
     platform::write_f32(at(0x5C) as usize, 0.0);
     platform::write_f32(at(0x6C) as usize, 0.0);
@@ -2954,12 +2952,12 @@ pub unsafe fn fn_8000b530(this: usize) {
     platform::call3(0x801C_0540, at(0x10), at(0x40), at(0x10));
     platform::call2(0x801C_9940, at(0x10), 0);
     platform::call1(0x801C_9A60, 0);
-    let count = platform::read_u32(g + 0x1CE90) as usize;
+    let count = platform::read_i32(g + 0xCE90).max(0) as usize;
     if count == 0 {
         platform::call1(0x801C_9D60, 0);
         return;
     }
-    let emit = |pos: usize, colour_ptr: usize, u1: i32, u2: i32, v: u16| {
+    let emit = |pos: usize, colour_ptr: usize, u1: i32, slot2: u16, u2: i32, v: u16| {
         platform::write_f32(0xCC00_8000, platform::read_f32(pos));
         platform::write_f32(0xCC00_8000, platform::read_f32(pos + 4));
         platform::write_f32(0xCC00_8000, platform::read_f32(pos + 8));
@@ -2968,7 +2966,7 @@ pub unsafe fn fn_8000b530(this: usize) {
         platform::write_u8(0xCC00_8000, platform::read_u8(colour_ptr + 2));
         platform::write_u8(0xCC00_8000, platform::read_u8(colour_ptr + 3));
         platform::write_u16(0xCC00_8000, u1 as u16);
-        platform::write_u16(0xCC00_8000, 0);
+        platform::write_u16(0xCC00_8000, slot2);
         platform::write_u16(0xCC00_8000, u2 as u16);
         platform::write_u16(0xCC00_8000, v);
     };
@@ -2979,10 +2977,10 @@ pub unsafe fn fn_8000b530(this: usize) {
         let group = (i % 11) as i32 * 93;
         let base = group + 92;
         platform::call3(0x801C_5570, 128, 0, 4);
-        emit(g + 0x48 + i * 12, g + 0xCE88, tile_u + group, tile_v + group, 0);
-        emit(g + 0x33D8 + i * 12, g + 0xCE88, tile_u + base, tile_v + base, 0);
-        emit(g + 0x6768 + i * 12, g + 0xCE8C, tile_u + base, tile_v + base, 1023);
-        emit(g + 0x9AF8 + i * 12, g + 0xCE8C, tile_u + group, tile_v + group, 1023);
+        emit(g + 0x48 + i * 12, g + 0xCE88, tile_u + group, 0, tile_v + group, 0);
+        emit(g + 0x33D8 + i * 12, g + 0xCE88, tile_u + base, 0, tile_v + base, 0);
+        emit(g + 0x6768 + i * 12, g + 0xCE8C, tile_u + base, 1023, tile_v + base, 1023);
+        emit(g + 0x9AF8 + i * 12, g + 0xCE8C, tile_u + group, 1023, tile_v + group, 1023);
         i += 1;
     }
     platform::call1(0x801C_9D60, 0);
@@ -2998,7 +2996,7 @@ pub unsafe fn fn_8000b530(this: usize) {
 ///   start; the preceding word is zero).
 /// - Observed: `0x802DCD54` returns the band object; two
 ///   `0x801C74C0(g+8/g+0x28, 0/1)` stages; the 4-channel GX block; the
-///   colour/model sequence; then `*(u32*)(g+0x1CE90)` passes over four `Vec3`
+///   colour/model sequence; then `*(u32*)(g+0xCE90)` passes over four `Vec3`
 ///   arrays at `g+0x48`, `+0x33D8`, `+0x6768`, `+0x9AF8`, six quads to a tile
 ///   (`i % 6`, magic `0x2AAAAAAB`, tile width 170), two texcoords per quad with
 ///   the `g+0xCE98` signed offset, and the last two quads' `y` reduced by the
@@ -3011,7 +3009,7 @@ pub unsafe fn fn_8000b530(this: usize) {
 /// Nothing; `0x801C9D60(0)` runs last.
 ///
 /// # Safety
-/// `0x802DCD54` must return a live band object with `g+0x1CE90` entries.
+/// `0x802DCD54` must return a live band object with `g+0xCE90` entries.
 ///
 /// # Confidence
 /// medium - every call, stride, tile width and FIFO word is observed; the
@@ -3068,7 +3066,6 @@ pub unsafe fn fn_8000ba70(this: usize) {
     let no_args = crate::platform::guest_fn!(0x8016_4B30usize, fn() -> u32);
     platform::write_u32(at(0x14) as usize, no_args());
     platform::call2(0x8025_40B0, at(0x14), at(0x48));
-    platform::call2(0x801C_07A0, at(0x48), at(0x48));
     platform::write_f32(at(0x54) as usize, 0.0);
     platform::write_f32(at(0x64) as usize, 0.0);
     platform::write_f32(at(0x74) as usize, 0.0);
@@ -3076,7 +3073,7 @@ pub unsafe fn fn_8000ba70(this: usize) {
     platform::call3(0x801C_0540, at(0x18), at(0x48), at(0x18));
     platform::call2(0x801C_9940, at(0x18), 0);
     platform::call1(0x801C_9A60, 0);
-    let count = platform::read_u32(g + 0x1CE90) as usize;
+    let count = platform::read_i32(g + 0xCE90).max(0) as usize;
     if count == 0 {
         platform::call1(0x801C_9D60, 0);
         return;
@@ -3097,12 +3094,7 @@ pub unsafe fn fn_8000ba70(this: usize) {
         platform::write_u16(0xCC00_8000, v2 as u16);
     };
     let tile_v = platform::read_u16(g + 0xCE98) as i16 as i32;
-    let colour_a = [
-        platform::read_u8(g + 0xCE88),
-        platform::read_u8(g + 0xCE89),
-        platform::read_u8(g + 0xCE8A),
-        platform::read_u8(g + 0xCE8B),
-    ];
+    let colour_a = [0u8, 0, 0, 255];
     let mut i = 0usize;
     while i < count {
         let group = (i % 6) as i32 * 170;
@@ -3130,7 +3122,7 @@ pub unsafe fn fn_8000ba70(this: usize) {
 ///   start; the preceding word is zero).
 /// - Observed: `0x802DCD58` returns the band object; two
 ///   `0x801C74C0(g+8/g+0x28, 0/1)` stages; the 4-channel GX block; the
-///   colour/model sequence; then `*(u32*)(g+0x1CE90)` passes over four `Vec3`
+///   colour/model sequence; then `*(u32*)(g+0xCE90)` passes over four `Vec3`
 ///   arrays at `g+0x48`, `+0x33D8`, `+0x6768`, `+0x9AF8`, six vertices to a
 ///   tile, grouped by `i & 3` (`group = (i&3)*1024`, second u `group+255`),
 ///   with two texcoords per vertex based on `g+0xCE98` and the last two
@@ -3143,7 +3135,7 @@ pub unsafe fn fn_8000ba70(this: usize) {
 /// Nothing; `0x801C9D60(0)` runs last.
 ///
 /// # Safety
-/// `0x802DCD58` must return a live band object with `g+0x1CE90` entries.
+/// `0x802DCD58` must return a live band object with `g+0xCE90` entries.
 ///
 /// # Confidence
 /// medium - every call, stride, group size and FIFO word is observed; the
@@ -3200,7 +3192,6 @@ pub unsafe fn fn_8000c020(this: usize) {
     let no_args = crate::platform::guest_fn!(0x8016_4B30usize, fn() -> u32);
     platform::write_u32(at(0x14) as usize, no_args());
     platform::call2(0x8025_40B0, at(0x14), at(0x48));
-    platform::call2(0x801C_07A0, at(0x48), at(0x48));
     platform::write_f32(at(0x54) as usize, 0.0);
     platform::write_f32(at(0x64) as usize, 0.0);
     platform::write_f32(at(0x74) as usize, 0.0);
@@ -3208,7 +3199,7 @@ pub unsafe fn fn_8000c020(this: usize) {
     platform::call3(0x801C_0540, at(0x18), at(0x48), at(0x18));
     platform::call2(0x801C_9940, at(0x18), 0);
     platform::call1(0x801C_9A60, 0);
-    let count = platform::read_u32(g + 0x1CE90) as usize;
+    let count = platform::read_i32(g + 0xCE90).max(0) as usize;
     if count == 0 {
         platform::call1(0x801C_9D60, 0);
         return;

@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DBaseActor};
+use crate::game::layouts::{DActor, DaFloorJrCMgr};
 use crate::game::bases::*;
 
 
@@ -50,65 +52,65 @@ pub unsafe fn fn_806856e0(actor: usize) {
     // observed: 0x802DCD60 is a compiler save/restore helper that returns
     // `this`; it has no Rust-visible effect beyond supplying `actor`.
     abi_call1!(0x8006_4110, actor);
-    platform::write_u32(actor + 0x394, crate::platform::rel(0x807E_DFE8));
-    platform::write_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR, 0x8030_EBB8);
-    platform::write_u32(actor + 0x398, crate::platform::rel(0x807E_E058));
-    platform::write_u32(actor + 0x39C, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + 0x3A0, crate::platform::rel(0x807E_E088));
-    platform::write_u32(actor + 0x3A4, crate::platform::rel(0x807E_E0A0));
-    platform::write_u32(actor + 0x3A8, actor as u32);
-    platform::write_u32(actor + 0x3AC, 0);
+    DaFloorJrCMgr::at(actor).set_unk_394(crate::platform::rel(0x807E_DFE8));
+    platform::write_u32(actor + DActor::OFFSET_VPTR, 0x8030_EBB8);
+    DaFloorJrCMgr::at(actor).set_unk_398(crate::platform::rel(0x807E_E058));
+    DaFloorJrCMgr::at(actor).set_unk_39c(crate::platform::rel(0x807D_1018));
+    DaFloorJrCMgr::at(actor).set_unk_3a0(crate::platform::rel(0x807E_E088));
+    DaFloorJrCMgr::at(actor).set_unk_3a4(crate::platform::rel(0x807E_E0A0));
+    DaFloorJrCMgr::at(actor).set_unk_3a8(actor as u32);
+    DaFloorJrCMgr::at(actor).set_unk_3ac(0);
     // unknown: 0x8015FC90 builds the NW4R interface wrapper.
     abi_call4!(
         0x8015_FC90,
-        actor + 0x3B0,
-        actor + 0x39C,
-        actor + 0x3A0,
+        actor + DaFloorJrCMgr::OFFSET_UNK_3B0,
+        actor + DaFloorJrCMgr::OFFSET_UNK_39C,
+        actor + DaFloorJrCMgr::OFFSET_UNK_3A0,
         0x8037_7A04
     );
 
-    platform::write_u32(actor + 0x3D4, crate::platform::rel(0x807E_E058));
-    platform::write_u32(actor + 0x398, crate::platform::rel(0x807E_E028));
-    platform::write_u32(actor + 0x3D8, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + 0x3DC, crate::platform::rel(0x807E_E088));
-    platform::write_u32(actor + 0x3E0, crate::platform::rel(0x807E_E0A0));
-    platform::write_u32(actor + 0x3E4, actor as u32);
-    platform::write_u32(actor + 0x3E8, 0);
+    DaFloorJrCMgr::at(actor).set_unk_3d4(crate::platform::rel(0x807E_E058));
+    DaFloorJrCMgr::at(actor).set_unk_398(crate::platform::rel(0x807E_E028));
+    DaFloorJrCMgr::at(actor).set_unk_3d8(crate::platform::rel(0x807D_1018));
+    DaFloorJrCMgr::at(actor).set_unk_3dc(crate::platform::rel(0x807E_E088));
+    DaFloorJrCMgr::at(actor).set_unk_3e0(crate::platform::rel(0x807E_E0A0));
+    DaFloorJrCMgr::at(actor).set_unk_3e4(actor as u32);
+    DaFloorJrCMgr::at(actor).set_unk_3e8(0);
     abi_call4!(
         0x8015_FC90,
-        actor + 0x3EC,
-        actor + 0x3D8,
-        actor + 0x3DC,
+        actor + DaFloorJrCMgr::OFFSET_UNK_3EC,
+        actor + DaFloorJrCMgr::OFFSET_UNK_3D8,
+        actor + DaFloorJrCMgr::OFFSET_UNK_3DC,
         0x8037_7A04
     );
 
-    platform::write_u32(actor + 0x410, (actor + 0x398) as u32);
-    platform::write_u32(actor + 0x394, crate::platform::rel(0x807E_DFA8));
-    platform::write_u32(actor + 0x3D4, crate::platform::rel(0x807E_E028));
-    platform::write_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR, crate::platform::rel(0x807E_DE64));
-    platform::write_u32(actor + 0x464, 0x8035_0068);
-    platform::write_u32(actor + 0x460, (actor + 0x464) as u32);
-    platform::write_u32(actor + 0x45C, 0);
-    platform::write_u32(actor + 0x468, (actor + 0x458) as u32);
-    platform::write_u32(actor + 0x46C, 0);
-    platform::write_u32(actor + 0x470, 0);
-    platform::write_u32(actor + 0x458, crate::platform::rel(0x807E_DF98));
+    DaFloorJrCMgr::at(actor).set_unk_410((actor + DaFloorJrCMgr::OFFSET_UNK_398) as u32);
+    DaFloorJrCMgr::at(actor).set_unk_394(crate::platform::rel(0x807E_DFA8));
+    DaFloorJrCMgr::at(actor).set_unk_3d4(crate::platform::rel(0x807E_E028));
+    platform::write_u32(actor + DActor::OFFSET_VPTR, crate::platform::rel(0x807E_DE64));
+    DaFloorJrCMgr::at(actor).set_unk_464(0x8035_0068);
+    DaFloorJrCMgr::at(actor).set_unk_460((actor + DaFloorJrCMgr::OFFSET_UNK_464) as u32);
+    DaFloorJrCMgr::at(actor).set_unk_45c(0);
+    DaFloorJrCMgr::at(actor).set_unk_468((actor + DaFloorJrCMgr::OFFSET_UNK_458) as u32);
+    DaFloorJrCMgr::at(actor).set_unk_46c(0);
+    DaFloorJrCMgr::at(actor).set_unk_470(0);
+    DaFloorJrCMgr::at(actor).set_unk_458(crate::platform::rel(0x807E_DF98));
     // unknown: 0x802DC9A0 builds a callback table (stride 0x18, 4 entries).
     abi_call5!(
         0x802D_C9A0,
-        actor + 0x474,
+        actor + DaFloorJrCMgr::OFFSET_UNK_474,
         crate::platform::rel(0x8068_5B50u32),
         crate::platform::rel(0x8068_5BA0u32),
         0x18,
         4
     );
-    platform::write_u32(actor + 0x4D8, 0);
-    platform::write_u32(actor + 0x4DC, 0);
-    platform::write_u32(actor + 0x4D4, crate::platform::rel(0x807E_DF48));
-    platform::write_u32(actor + 0x4E0, crate::platform::rel(0x807E_E144));
-    platform::write_u32(actor + 0x4E4, 0);
-    platform::write_u32(actor + 0x4E8, 0);
-    platform::write_u32(actor + 0x4EC, 0);
+    DaFloorJrCMgr::at(actor).set_unk_4d8(0);
+    DaFloorJrCMgr::at(actor).set_unk_4dc(0);
+    DaFloorJrCMgr::at(actor).set_unk_4d4(crate::platform::rel(0x807E_DF48));
+    DaFloorJrCMgr::at(actor).set_unk_4e0(crate::platform::rel(0x807E_E144));
+    DaFloorJrCMgr::at(actor).set_unk_4e4(0);
+    DaFloorJrCMgr::at(actor).set_unk_4e8(0);
+    DaFloorJrCMgr::at(actor).set_unk_4ec(0);
     // observed: 0x802DCDAC is a compiler save/restore thunk; omitted.
 }
 
@@ -274,24 +276,24 @@ pub unsafe fn fn_80685db0(actor: usize, free: i32) -> usize {
     if actor != 0 {
         // observed: `param_1 != -0x4E0` in the C is the null test of the
         // embedded block address, which is always true for a live object.
-        platform::write_u32(actor + 0x4E0, crate::platform::rel(0x807E_E144));
-        let owned = platform::read_u32(actor + 0x4E8);
+        DaFloorJrCMgr::at(actor).set_unk_4e0(crate::platform::rel(0x807E_E144));
+        let owned = DaFloorJrCMgr::at(actor).unk_4e8();
         if owned != 0 {
             abi_call1!(0x802B_9290, owned - 0x10);
-            platform::write_u32(actor + 0x4E8, 0);
+            DaFloorJrCMgr::at(actor).set_unk_4e8(0);
         }
 
-        platform::write_u32(actor + 0x4D4, crate::platform::rel(0x807E_DF70));
-        let owned = platform::read_u32(actor + 0x4DC);
+        DaFloorJrCMgr::at(actor).set_unk_4d4(crate::platform::rel(0x807E_DF70));
+        let owned = DaFloorJrCMgr::at(actor).unk_4dc();
         if owned != 0 {
             // observed: the C prints this call without an argument.
             abi_call1!(0x802B_9290, owned);
-            platform::write_u32(actor + 0x4DC, 0);
+            DaFloorJrCMgr::at(actor).set_unk_4dc(0);
         }
 
-        abi_call4!(0x802D_CA98, actor + 0x474, crate::platform::rel(0x8068_5BA0u32), 0x18, 4);
-        abi_call2!(0x802B_E7C0, actor + 0x464, 0xFFFF_FFFF);
-        abi_call2!(0x802B_E7C0, actor + 0x458, 0);
+        abi_call4!(0x802D_CA98, actor + DaFloorJrCMgr::OFFSET_UNK_474, crate::platform::rel(0x8068_5BA0u32), 0x18, 4);
+        abi_call2!(0x802B_E7C0, actor + DaFloorJrCMgr::OFFSET_UNK_464, 0xFFFF_FFFF);
+        abi_call2!(0x802B_E7C0, actor + DaFloorJrCMgr::OFFSET_UNK_458, 0);
         abi_call2!(0x8006_7270, actor, 0);
         if free > 0 {
             abi_call1!(0x8016_2920, actor);
@@ -337,7 +339,7 @@ pub unsafe fn fn_80686550(this: usize) {
 
     let mut slot = 0usize;
     while slot < 0x0E {
-        let object = platform::read_u32(this + 0x420 + slot * 4) as usize;
+        let object = platform::read_u32(this + DaFloorJrCMgr::OFFSET_UNK_420 + slot * 4) as usize;
         if object != 0 {
             // observed: r3 still holds the object at the `bl`; the export
             // prints no argument because the callee has no prototype.
@@ -346,11 +348,11 @@ pub unsafe fn fn_80686550(this: usize) {
         slot += 1;
     }
 
-    let array = this + 0x4D4;
+    let array = this + DaFloorJrCMgr::OFFSET_UNK_4D4;
     let mut current = scan_collision_flags(array, 0);
 
     loop {
-        let found = scan_collision_flags(array, crate::game::layouts::DaFloorJrCMgr::at(this as usize).unk_4d8());
+        let found = scan_collision_flags(array, DaFloorJrCMgr::at(this as usize).unk_4d8());
         if current != found {
             // Not the element we were parked on: shift it and re-park.
             if !(-1 < current && current < platform::read_i32(array + 4)) {
@@ -368,11 +370,11 @@ pub unsafe fn fn_80686550(this: usize) {
                 platform::read_f32(element) + weight * five,
             );
             current = advance_collision_flags(array, current);
-            if platform::read_f32(element) < crate::game::layouts::DaFloorJrCMgr::at(this as usize).unk_4f4()
-                || crate::game::layouts::DaFloorJrCMgr::at(this as usize).unk_4f0() < platform::read_f32(element)
+            if platform::read_f32(element) < DaFloorJrCMgr::at(this as usize).unk_4f4()
+                || DaFloorJrCMgr::at(this as usize).unk_4f0() < platform::read_f32(element)
             {
-                let notify = ptr_at(crate::game::layouts::DaFloorJrCMgr::at(this as usize).unk_4d4() as usize + 0x24);
-                abi_call2!(notify, this + 0x4D4, element);
+                let notify = ptr_at(DaFloorJrCMgr::at(this as usize).unk_4d4() as usize + 0x24);
+                abi_call2!(notify, this + DaFloorJrCMgr::OFFSET_UNK_4D4, element);
             }
             continue;
         }
@@ -384,11 +386,11 @@ pub unsafe fn fn_80686550(this: usize) {
         let ceiling = platform::read_f32(crate::platform::rel(0x807C_98E0)); // 255.0
         let mut player = 0usize;
         loop {
-            let player_object = platform::read_u32(this + 0x420 + player * 4) as usize;
+            let player_object = platform::read_u32(this + DaFloorJrCMgr::OFFSET_UNK_420 + player * 4) as usize;
             let mut height = platform::read_f32(crate::platform::rel(0x807C_98C0)); // 0.0
             let mut inner = scan_collision_flags(array, 0);
             loop {
-                let resume = scan_collision_flags(array, crate::game::layouts::DaFloorJrCMgr::at(this as usize).unk_4d8());
+                let resume = scan_collision_flags(array, DaFloorJrCMgr::at(this as usize).unk_4d8());
                 if inner != resume {
                     let element = platform::read_u32(array + 8) as usize + inner as usize * 0x14;
                     let anchor = platform::read_f32(player_object + 0xAC);
@@ -403,7 +405,7 @@ pub unsafe fn fn_80686550(this: usize) {
                         let gain = call_f32_ret_u32(
                             0x800E_85A0,
                             delta,
-                            (this + 0x458) as u32,
+                            (this + DaFloorJrCMgr::OFFSET_UNK_458) as u32,
                         );
                         height += gain;
                         if (close - band) < delta && delta < (close + band) {
@@ -468,7 +470,7 @@ pub unsafe fn fn_80686550(this: usize) {
                 // observed: the tail sweeps the same fourteen slots twice.
                 let mut first = 0usize;
                 while first < 0x0E {
-                    let object = platform::read_u32(this + 0x420 + first * 4) as usize;
+                    let object = platform::read_u32(this + DaFloorJrCMgr::OFFSET_UNK_420 + first * 4) as usize;
                     if object != 0 {
                         abi_call1!(crate::platform::rel(0x8068_5090), object);
                         abi_call1!(crate::platform::rel(0x8068_5150), object);
@@ -477,7 +479,7 @@ pub unsafe fn fn_80686550(this: usize) {
                 }
                 let mut second = 0usize;
                 while second < 0x0E {
-                    let object = platform::read_u32(this + 0x420 + second * 4) as usize;
+                    let object = platform::read_u32(this + DaFloorJrCMgr::OFFSET_UNK_420 + second * 4) as usize;
                     if object != 0 {
                         abi_call1!(crate::platform::rel(0x8068_5260), object);
                     }
@@ -561,7 +563,7 @@ pub unsafe fn fn_80685ba0(element: usize, free: i32) -> usize {
 /// labels the return `double` only because of the `lfd` pair; the value is
 /// produced by `fsubs f1,f0,f1`, so it is returned as `f32`.
 pub unsafe fn fn_806861e0(this: usize, out: usize) -> f32 {
-    let index = crate::game::layouts::DActor::at(this as usize).facing() as usize;
+    let index = DActor::at(this as usize).facing() as usize;
     let offset = platform::read_u8(0x8042_C1A0 + index) as i8 as f32;
     platform::read_f32(out) - offset * 48.0
 }
@@ -593,23 +595,23 @@ pub unsafe fn fn_806861e0(this: usize, out: usize) -> f32 {
 pub unsafe fn fn_806860e0(this: usize) {
     // observed: one shared `0.0` value is reused for four of the stores.
     let zero = platform::read_f32(crate::platform::rel(0x807C_98C0));
-    crate::game::layouts::DaFloorJrCMgr::at(this as usize).set_unk_488(zero);
-    crate::game::layouts::DaFloorJrCMgr::at(this as usize).set_unk_480(zero);
-    crate::game::layouts::DaFloorJrCMgr::at(this as usize).set_unk_4a0(platform::read_f32(crate::platform::rel(0x807C_98D8)));
-    crate::game::layouts::DaFloorJrCMgr::at(this as usize).set_unk_498(zero);
-    crate::game::layouts::DaFloorJrCMgr::at(this as usize).set_unk_4b8(platform::read_f32(crate::platform::rel(0x807C_989C)));
-    crate::game::layouts::DaFloorJrCMgr::at(this as usize).set_unk_4b0(platform::read_f32(crate::platform::rel(0x807C_98C4)));
-    crate::game::layouts::DaFloorJrCMgr::at(this as usize).set_unk_4d0(platform::read_f32(crate::platform::rel(0x807C_98DC)));
-    crate::game::layouts::DaFloorJrCMgr::at(this as usize).set_unk_4c8(zero);
+    DaFloorJrCMgr::at(this as usize).set_unk_488(zero);
+    DaFloorJrCMgr::at(this as usize).set_unk_480(zero);
+    DaFloorJrCMgr::at(this as usize).set_unk_4a0(platform::read_f32(crate::platform::rel(0x807C_98D8)));
+    DaFloorJrCMgr::at(this as usize).set_unk_498(zero);
+    DaFloorJrCMgr::at(this as usize).set_unk_4b8(platform::read_f32(crate::platform::rel(0x807C_989C)));
+    DaFloorJrCMgr::at(this as usize).set_unk_4b0(platform::read_f32(crate::platform::rel(0x807C_98C4)));
+    DaFloorJrCMgr::at(this as usize).set_unk_4d0(platform::read_f32(crate::platform::rel(0x807C_98DC)));
+    DaFloorJrCMgr::at(this as usize).set_unk_4c8(zero);
 
     for index in 0..4u32 {
         abi_call2!(
             0x802B_E800,
-            this + 0x464,
-            this + 0x474 + index as usize * 0x18
+            this + DaFloorJrCMgr::OFFSET_UNK_464,
+            this + DaFloorJrCMgr::OFFSET_UNK_474 + index as usize * 0x18
         );
-        let count = crate::game::layouts::DaFloorJrCMgr::at(this as usize).unk_470();
-        crate::game::layouts::DaFloorJrCMgr::at(this as usize).set_unk_470(count + 1);
+        let count = DaFloorJrCMgr::at(this as usize).unk_470();
+        DaFloorJrCMgr::at(this as usize).set_unk_470(count + 1);
     }
 }
 
@@ -644,7 +646,7 @@ pub unsafe fn fn_806860e0(this: usize) {
 /// (`r3` handle, `f1` speed, `r4` owner, `r5` index, `r6` flag).
 pub unsafe fn fn_80686350(this: usize, value: f32, owner: u32, index: u32, flag: u8) -> bool {
     // observed: `lwzu r12,0x4d4(r3)` makes the receiver `this+0x4D4` itself.
-    let record = vmethod0(this + 0x4D4, 0x1C) as usize;
+    let record = vmethod0(this + DaFloorJrCMgr::OFFSET_UNK_4D4, 0x1C) as usize;
     if record == 0 {
         return false;
     }
@@ -698,10 +700,10 @@ pub unsafe fn fn_80686240(this: usize, other: usize, state: usize) -> u32 {
     let index = platform::read_u32(state + 0x8) as usize;
     let variant = platform::read_u8(0x8042_C1A0 + index) as i8;
 
-    let dx = platform::read_f32(other + 0xAC) - platform::read_f32(state + 0x4);
+    let dx = DBaseActor::at(other).pos().x() - platform::read_f32(state + 0x4);
     if 0.0 <= variant as f32 * dx {
         let previous = fn_806861e0(this, state);
-        if 0.0 <= variant as f32 * (previous - platform::read_f32(other + 0xAC)) {
+        if 0.0 <= variant as f32 * (previous - DBaseActor::at(other).pos().x()) {
             let accepted = platform::read_u32(state + 0x10) as usize;
             let delta = platform::read_u32(other + 0x668)
                 .wrapping_sub(platform::read_u32(accepted + 0x668));

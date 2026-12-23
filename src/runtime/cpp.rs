@@ -9220,7 +9220,7 @@ pub unsafe fn fn_802d9670(manager: usize, table: usize, descriptor: usize) {
             0x8029_5090,
             target_word.as_mut_ptr() as usize as u32,
             owner,
-            (table + 0x0C) as u32,
+            (manager + 0x0C) as u32,
             platform::read_u32(entry + 0x14),
         );
 

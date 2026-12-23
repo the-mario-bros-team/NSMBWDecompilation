@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::DBase;
 
 
 /// Emits the `Wm_ob_coin` effect and runs the four-stage teardown of the actor.
@@ -135,11 +136,11 @@ pub unsafe fn fn_80a43f40() -> usize {
     let base = call1(FN_801628C0, 0xA00) as usize;
     if base != 0 {
         call1(FN_80094E80, base as u32);
-        platform::write_u32(base + 0x60, 0x8030_1EA8);
+        platform::write_u32(base + DBase::OFFSET_VPTR, 0x8030_1EA8);
         call1(FN_8007F7A0, (base + 0x534) as u32);
-        platform::write_u32(base + 0x60, crate::platform::rel(0x80B3_A828));
+        platform::write_u32(base + DBase::OFFSET_VPTR, crate::platform::rel(0x80B3_A828));
         call1(FN_800145B0, (base + 0x698) as u32);
-        platform::write_u32(base + 0x60, 0x8030_2D78);
+        platform::write_u32(base + DBase::OFFSET_VPTR, 0x8030_2D78);
         call1(FN_80069020, (base + 0x74C) as u32);
         platform::write_u32(base + 0x768, 0);
         call1(FN_80169CD0, (base + 0x76C) as u32);
@@ -155,7 +156,7 @@ pub unsafe fn fn_80a43f40() -> usize {
         call1(FN_8016A5E0, (base + 0x8A8) as u32);
         platform::write_u32(base + 0x89C, 0x8032_9578);
         platform::write_u32(base + 0x8C4, 0);
-        platform::write_u32(base + 0x60, crate::platform::rel(0x80B4_0708));
+        platform::write_u32(base + DBase::OFFSET_VPTR, crate::platform::rel(0x80B4_0708));
         call1(FN_802D7AA0, (base + 0x8D0) as u32);
         platform::write_u32(base + 0x8D0, 0x8032_9958);
         platform::write_u32(base + 0x9E4, 0);

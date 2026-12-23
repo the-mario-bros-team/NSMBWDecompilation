@@ -9,6 +9,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActorMultiState};
 use crate::game::layouts::{DActor, DBaseActor, DEnBoss};
 use crate::game::stage::*;
 
@@ -391,7 +392,7 @@ pub unsafe fn fn_80098ad0(this: usize) -> u32 {
     if DEnBoss::at(this).quake_taken() != 0 {
         return 0;
     }
-    let state_manager = this + 0x394;
+    let state_manager = this + DActorMultiState::OFFSET_STATE_MGR;
     let vtable = read_u32(state_manager) as usize;
     let state = platform::call1(read_u32(vtable + 0x28) as usize, state_manager as u32) as usize;
     let state_vtable = read_u32(state) as usize;
@@ -403,7 +404,7 @@ pub unsafe fn fn_80098ad0(this: usize) -> u32 {
     if tagged != 0 {
         return 0;
     }
-    platform::call1(0x8007_0CB0, (this + 0x1EC) as u32)
+    platform::call1(0x8007_0CB0, (this + DActor::OFFSET_BC) as u32)
 }
 
 // ---------------------------------------------------------------------------

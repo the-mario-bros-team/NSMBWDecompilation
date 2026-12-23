@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
 
 
 /// Triggers the warp-cannon all-players event.
@@ -1197,7 +1198,7 @@ pub unsafe fn fn_8074f600(this: usize) {
             let player = abi_call1!(0x8005_F900, i) as usize;
             if player != 0 {
                 abi_call2!(0x8013_FAA0, player, this + 0x684);
-                let vtable = platform::read_u32(player + 0x60) as usize;
+                let vtable = platform::read_u32(player + DBase::OFFSET_VPTR) as usize;
                 let method = platform::read_u32(vtable + 0x134) as usize;
                 abi_call4!(method, player, i * 5, 0, 0);
             }

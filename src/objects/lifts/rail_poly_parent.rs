@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::DBase;
 
 
 // --- 123a. `docs/SPEC_WAVE140_ENEMIES.md` ready ranks 2-12 -------------------
@@ -262,7 +263,7 @@ pub unsafe fn fn_80aedb90() -> usize {
     let object = call1(FN_801628C0, 0x408) as usize;
     if object != 0 {
         call1(FN_80066FC0, object as u32);
-        platform::write_u32(object + 0x60, crate::platform::rel(W154_VT_80B61BA8));
+        platform::write_u32(object + DBase::OFFSET_VPTR, crate::platform::rel(W154_VT_80B61BA8));
     }
     object
 }

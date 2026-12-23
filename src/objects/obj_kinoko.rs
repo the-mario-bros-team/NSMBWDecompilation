@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
 
 
 /// Allocates `0x650` bytes and constructs the actor whose vtable is
@@ -38,7 +39,7 @@ pub unsafe fn fn_80711e90() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x650) as usize;
     if object != 0 {
         abi_call1!(0x8006_4110, object);
-        platform::write_u32(object + 0x60, crate::platform::rel(0x8080_6B9C));
+        platform::write_u32(object + DBase::OFFSET_VPTR, crate::platform::rel(0x8080_6B9C));
         abi_call1!(0x8006_9020, object + 0x394);
         platform::write_u32(object + 0x3B0, 0);
         // unknown: 0x802DC9A0 builds callback tables (stride 0x40 / 0x2C / 0x60).
@@ -208,14 +209,14 @@ pub unsafe fn fn_80712130(owner: usize) -> u32 {
             if kind == 1 {
                 // observed: the class vtable is read from +0x60 but the receiver
                 // passed to slot +0x6C is the object itself.
-                let vtable = platform::read_u32(object + 0x60) as usize;
+                let vtable = platform::read_u32(object + DBase::OFFSET_VPTR) as usize;
                 let name = abi_call1!(platform::read_u32(vtable + 0x6C) as usize, object) as usize;
                 let index = platform::read_u8(name) as i8 as i32;
                 if (index as u32) < 4 && abi_call1!(0x8013_AAA0, object) == 0 {
                     mask |= 1u32 << index;
                     let rider = abi_call1!(0x8012_DBE0, object) as usize;
                     if rider != 0 {
-                        let vtable = platform::read_u32(rider + 0x60) as usize;
+                        let vtable = platform::read_u32(rider + DBase::OFFSET_VPTR) as usize;
                         let name =
                             abi_call1!(platform::read_u32(vtable + 0x6C) as usize, rider) as usize;
                         let index = platform::read_u8(name) as i8 as i32;
@@ -225,7 +226,7 @@ pub unsafe fn fn_80712130(owner: usize) -> u32 {
                     }
                 }
             } else if kind == 2 {
-                let vtable = platform::read_u32(object + 0x60) as usize;
+                let vtable = platform::read_u32(object + DBase::OFFSET_VPTR) as usize;
                 let name = abi_call1!(platform::read_u32(vtable + 0x6C) as usize, object) as usize;
                 let index = platform::read_u8(name) as i8 as i32;
                 if (index as u32) < 4 {

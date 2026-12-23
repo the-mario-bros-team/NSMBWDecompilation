@@ -9,6 +9,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActorState};
 use crate::game::player::*;
 
 
@@ -45,13 +46,13 @@ use crate::game::player::*;
 pub unsafe fn fn_80066fc0(this: usize) -> usize {
     platform::call1(W92_BASE_CTOR_80064110, this as u32);
 
-    platform::write_u32(this + 0x60, VTABLE_8030ECA0_B);
-    platform::write_u32(this + 0x394, VTABLE_8030EDB0_B);
-    platform::write_u32(this + 0x398, W92_INTERFACE_DESC_802FEAF8);
-    platform::write_u32(this + 0x39C, VTABLE_8030EDE0_B);
-    platform::write_u32(this + 0x3A0, VTABLE_8030EDF8_B);
-    platform::write_u32(this + 0x3A4, this as u32);
-    platform::write_u32(this + 0x3A8, 0);
+    platform::write_u32(this + DActorState::OFFSET_VPTR, VTABLE_8030ECA0_B);
+    platform::write_u32(this + DActorState::OFFSET_STATE_MGR, VTABLE_8030EDB0_B);
+    platform::write_u32(this + DActorState::OFFSET_STATE_MGR + 0x4, W92_INTERFACE_DESC_802FEAF8);
+    platform::write_u32(this + DActorState::OFFSET_STATE_MGR + 0x8, VTABLE_8030EDE0_B);
+    platform::write_u32(this + DActorState::OFFSET_STATE_MGR + 0xC, VTABLE_8030EDF8_B);
+    platform::write_u32(this + DActorState::OFFSET_STATE_MGR + 0x10, this as u32);
+    platform::write_u32(this + DActorState::OFFSET_STATE_MGR + 0x14, 0);
 
     platform::call4(
         W92_INTERFACE_BUILD_8015FC90,
@@ -61,7 +62,7 @@ pub unsafe fn fn_80066fc0(this: usize) -> usize {
         W92_DEFAULT_HANDLER_80377A04 as u32,
     );
 
-    platform::write_u32(this + 0x394, VTABLE_8030ED80_B);
+    platform::write_u32(this + DActorState::OFFSET_STATE_MGR, VTABLE_8030ED80_B);
     this
 }
 

@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::DBase;
 
 
 /// Initialises the motion/holder block of the `0xA95`-state actor.
@@ -257,7 +258,7 @@ pub unsafe fn fn_80a40630(actor: usize) {
     if platform::read_u8(actor + 0x348) == 1 {
         let slot = platform::read_u8(actor + 0xA99) as i8;
         let rider = call1(FN_8005F900, slot as i32 as u32) as usize;
-        let vtable = platform::read_u32(rider + 0x60) as usize;
+        let vtable = platform::read_u32(rider + DBase::OFFSET_VPTR) as usize;
         // inferred: the +0x3C0 slot takes the ridden object in r3 and returns
         // the address of its position vector.
         let vector = call1(platform::read_u32(vtable + 0x3C0) as usize, rider as u32) as usize;
@@ -1100,7 +1101,7 @@ pub unsafe fn fn_80a40d90(actor: usize) {
             (actor + 0x698) as u32,
         );
         platform::write_u32(actor + 0xA7C, 0);
-        let vtable = platform::read_u32(actor + 0x60) as usize;
+        let vtable = platform::read_u32(actor + DBase::OFFSET_VPTR) as usize;
         call2(
             platform::read_u32(vtable + 0xD4) as usize,
             actor as u32,
@@ -1851,7 +1852,7 @@ pub unsafe fn fn_80a3f360(this: usize, other: usize) {
         return;
     }
 
-    let vtable = platform::read_u32(other + 0x60) as usize;
+    let vtable = platform::read_u32(other + DBase::OFFSET_VPTR) as usize;
     let slot = call1(platform::read_u32(vtable + 0x6C) as usize, other as u32) as usize;
     // observed: `extsb r4` - the signed byte stays in r4 for 0x80A40FA0.
     let player = platform::read_u8(slot) as i8 as i32;
@@ -1946,7 +1947,7 @@ pub unsafe fn fn_80a3f450(this: usize) -> u32 {
 /// roles of `0x80060250`/`0x80060690` follow the existing comments for those
 /// addresses in this file.
 pub unsafe fn fn_80a3f530(this: usize, other: usize) -> u32 {
-    let vtable = platform::read_u32(other + 0x60) as usize;
+    let vtable = platform::read_u32(other + DBase::OFFSET_VPTR) as usize;
     let slot = call1(platform::read_u32(vtable + 0x6C) as usize, other as u32) as usize;
     let player = platform::read_u8(slot) as i8 as i32;
     call1(W117_FN_80060250, player as u32);

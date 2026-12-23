@@ -1,0 +1,40 @@
+{
+  "name": "dCaptureDrawProc",
+  "base": null,
+  "size": 40,
+  "vptr": 0,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "vptr",
+      "name": "vtable",
+      "note": "the small proc objects dCaptureMng_c::create allocates; size and fields vary with the vtable"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_08"
+    },
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_0c"
+    },
+    {
+      "offset": 16,
+      "size": 4,
+      "type": "u32",
+      "name": "color",
+      "note": "GXColor in the 0x18-byte procs"
+    },
+    {
+      "offset": 36,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_24"
+    }
+  ]
+}

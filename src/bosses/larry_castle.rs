@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEnBoss, DEnTorideKokoopa, DaEnBossCastleLarry};
 use crate::game::bosses::*;
 
 
@@ -38,25 +39,25 @@ use crate::game::bosses::*;
 /// takes an `f64` first argument and is modelled with
 /// [`vcall_f64_1`].
 pub unsafe fn fn_80c05d80(actor: usize) {
-    vcall1(actor + 0x604, 0x1C, (actor + 0x604) as u32);
-    vcall1(actor + 0x6AC, 0x14, (actor + 0x6AC) as u32);
+    vcall1(actor + DEnTorideKokoopa::OFFSET_MODEL, 0x1C, (actor + DEnTorideKokoopa::OFFSET_MODEL) as u32);
+    vcall1(actor + DaEnBossCastleLarry::OFFSET_UNK_6AC, 0x14, (actor + DaEnBossCastleLarry::OFFSET_UNK_6AC) as u32);
     platform::call1(0x8006_CDE0, actor as u32);
     platform::call1(0x8009_55F0, actor as u32);
-    vcall1(actor + 0x60, 0x54C, actor as u32);
+    vcall1(actor + DaEnBossCastleLarry::OFFSET_VPTR, 0x54C, actor as u32);
 
-    let state = crate::game::layouts::DActor::at(actor as usize).action_state() as i32;
+    let state = DActor::at(actor as usize).action_state() as i32;
     if state == 1 {
-        if crate::game::layouts::DBaseActor::at(actor as usize).speed().y() < platform::read_f32(crate::platform::rel(0x80C5_72D8))
-            && platform::call1(0x8007_2BC0, (actor + 0x1EC) as u32) != 0
+        if DBaseActor::at(actor as usize).speed().y() < platform::read_f32(crate::platform::rel(0x80C5_72D8))
+            && platform::call1(0x8007_2BC0, (actor + DActor::OFFSET_BC) as u32) != 0
         {
             let impulse = platform::read_f32(crate::platform::rel(0x80C5_7310)) as f64;
-            let velocity = platform::read_f32(crate::platform::rel(0x80C5_A274)) * -crate::game::layouts::DBaseActor::at(actor as usize).speed().y();
-            crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(velocity);
-            crate::game::layouts::DBaseActor::at(actor as usize).set_gravity(f32::from_bits(platform::read_u32(crate::platform::rel(0x80C5_A278))));
-            crate::game::layouts::DActor::at(actor as usize).bc().set_unk_88(0);
-            vcall_f64_1(actor + 0x60, 0x550, impulse, actor as u32);
-            vcall3(actor + 0x544, 0x24, (actor + 0x544) as u32, 0x523, 0);
-            crate::game::layouts::DActor::at(actor as usize).set_action_state(2);
+            let velocity = platform::read_f32(crate::platform::rel(0x80C5_A274)) * -DBaseActor::at(actor as usize).speed().y();
+            DBaseActor::at(actor as usize).speed().set_y(velocity);
+            DBaseActor::at(actor as usize).set_gravity(f32::from_bits(platform::read_u32(crate::platform::rel(0x80C5_A278))));
+            DActor::at(actor as usize).bc().set_unk_88(0);
+            vcall_f64_1(actor + DaEnBossCastleLarry::OFFSET_VPTR, 0x550, impulse, actor as u32);
+            vcall3(actor + DEnBoss::OFFSET_SOUND, 0x24, (actor + DEnBoss::OFFSET_SOUND) as u32, 0x523, 0);
+            DActor::at(actor as usize).set_action_state(2);
         }
     } else if state == 2 {
         platform::call2(0x8006_4F50, actor as u32, 0);
@@ -127,7 +128,7 @@ pub unsafe fn fn_80c05cb0(t: f64, low: usize, high: usize) -> f64 {
 /// by the already-translated wave-12 effect teardowns.
 pub unsafe fn fn_80c05380(this: usize) {
     platform::call1(0x800A_E420, this as u32);
-    platform::call1(0x8008_C380, (this + 0x148) as u32);
+    platform::call1(0x8008_C380, (this + DActor::OFFSET_CC) as u32);
 }
 
 
@@ -163,12 +164,12 @@ pub unsafe fn fn_80c04b30() -> usize {
     if object != 0 {
         let this = object as u32;
         platform::call1(0x800A_88A0, object as u32);
-        platform::write_u32(object + 0x0E74, crate::platform::rel(0x80C6_5B68));
-        platform::write_u32(object + 0x0E78, this);
-        platform::write_u32(object + 0x60, crate::platform::rel(0x80C5_A280));
+        DaEnBossCastleLarry::at(object).set_unk_e74(crate::platform::rel(0x80C6_5B68));
+        DaEnBossCastleLarry::at(object).set_unk_e78(this);
+        platform::write_u32(object + DaEnBossCastleLarry::OFFSET_VPTR, crate::platform::rel(0x80C5_A280));
         platform::call5(
             0x802D_C9A0,
-            this + 0x0EC0,
+            this + (DaEnBossCastleLarry::OFFSET_UNK_EC0) as u32,
             crate::platform::rel(0x80C0_4C80),
             crate::platform::rel(0x80C0_4CC0),
             0x114,
@@ -176,7 +177,7 @@ pub unsafe fn fn_80c04b30() -> usize {
         );
         platform::call5(
             0x802D_C9A0,
-            this + 0x10E8,
+            this + (DaEnBossCastleLarry::OFFSET_UNK_10E8) as u32,
             crate::platform::rel(0x80C0_4C70),
             crate::platform::rel(0x80C0_0200),
             0x0C,
@@ -362,8 +363,8 @@ pub unsafe fn fn_80c067c0(this: usize, free_it: i32) -> usize {
 /// exact.
 pub unsafe fn fn_80c050d0(actor: usize, list: usize) -> i32 {
     let mut steps = 0i32;
-    let mut height = platform::read_f32(actor + 0xB0);
-    let mut speed = platform::read_f32(actor + 0xEC) as f64;
+    let mut height = DBaseActor::at(actor).pos().y();
+    let mut speed = DBaseActor::at(actor).speed().y() as f64;
     let floor = platform::read_f32(crate::platform::rel(0x80C5_72D8)) as f64; // 0.0
 
     loop {
@@ -380,8 +381,8 @@ pub unsafe fn fn_80c050d0(actor: usize, list: usize) -> i32 {
             break;
         }
 
-        speed = ((speed + platform::read_f32(actor + 0x114) as f64) as f32) as f64;
-        let minimum = platform::read_f32(actor + 0xF8) as f64;
+        speed = ((speed + DBaseActor::at(actor).gravity() as f64) as f32) as f64;
+        let minimum = DBaseActor::at(actor).speed_target().y() as f64;
         if speed < minimum {
             speed = minimum;
         }
@@ -491,16 +492,16 @@ pub unsafe fn fn_80c05200(manager: usize) -> u32 {
 /// medium - the two-slot loop and every offset are literal; the probe's
 /// in/out argument split is reconstructed from the stack layout.
 pub unsafe fn fn_80c04ef0(actor: usize) -> u32 {
-    let tick_table = platform::read_u32(actor + 0x394) as usize;
+    let tick_table = platform::read_u32(actor + DActorMultiState::OFFSET_STATE_MGR) as usize;
     let tick = platform::read_u32(tick_table + 0x10) as usize;
-    platform::call1(tick, (actor + 0x394) as u32);
+    platform::call1(tick, (actor + DActorMultiState::OFFSET_STATE_MGR) as u32);
 
     let probe_height = platform::read_f32(crate::platform::rel(0x80C5_72F8)); // 1500.0
     let manager = platform::read_u32(0x8042_9E00) as usize;
 
     let mut record = actor;
-    let mut position = actor + 0x10E8;
-    let mut owner = actor + 0xEC0;
+    let mut position = actor + DaEnBossCastleLarry::OFFSET_UNK_10E8;
+    let mut owner = actor + DaEnBossCastleLarry::OFFSET_UNK_EC0;
 
     for _ in 0..2 {
         let mut input = crate::platform::GuestLocal::new( [
@@ -519,7 +520,7 @@ pub unsafe fn fn_80c04ef0(actor: usize) -> u32 {
             0x8007_57B0,
             input.as_mut_ptr() as u32,
             output.as_mut_ptr() as u32,
-            platform::read_u8(actor + 0x38F) as u32,
+            DActor::at(actor).layer() as u32,
             1,
             0xFFFF_FFFF,
         );
@@ -532,7 +533,7 @@ pub unsafe fn fn_80c04ef0(actor: usize) -> u32 {
         record += 0x0C;
     }
 
-    platform::write_i32(actor + 0xEBC, platform::read_i32(actor + 0xEBC) + 1);
+    DaEnBossCastleLarry::at(actor).set_unk_ebc(DaEnBossCastleLarry::at(actor).unk_ebc() + 1);
     1
 }
 

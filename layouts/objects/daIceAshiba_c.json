@@ -1,0 +1,22 @@
+{
+  "name": "daIceAshiba_c",
+  "base": "daIceAshibaBase_c",
+  "size": 1288,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1020,
+      "size": 4,
+      "type": "dBg_ctr_c",
+      "name": "bg_ctr",
+      "note": "constructed by 0x8007F7A0"
+    },
+    {
+      "offset": 1280,
+      "size": 2,
+      "type": "u16",
+      "name": "wobble_phase",
+      "note": "advanced by 0x4B0 each step, then fed to SinFIdx"
+    }
+  ]
+}

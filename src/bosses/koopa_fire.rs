@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActor, DActorState, DBaseActor, DaKoopaFire};
 use crate::game::bases::*;
 
 
@@ -60,7 +61,7 @@ use crate::game::bases::*;
 /// `0x80237BD0`/`0x80237C40` is sine is `// inferred:` from the sibling
 /// translations [`fn_807669b0`] and [`fn_80766a70`].
 pub unsafe fn fn_806bbb90(this: usize) {
-    let target = abi_call1!(0x8016_2D00, platform::read_u32(this + 0x6D8));
+    let target = abi_call1!(0x8016_2D00, DaKoopaFire::at(this).unk_6d8());
     if target != 0 {
         // observed: 0x8006CED0 writes a three-float position; only the first
         // two lanes are read here.
@@ -69,11 +70,11 @@ pub unsafe fn fn_806bbb90(this: usize) {
 
         // observed: f1 = sample[1] - [+0xB0], f2 = sample[0] - [+0xAC]; the
         // sibling 0x806B9800 feeds the same (y, x) order to 0x801611C0.
-        let delta_y = sample[1] - crate::game::layouts::DBaseActor::at(this as usize).pos().y();
-        let delta_x = sample[0] - crate::game::layouts::DBaseActor::at(this as usize).pos().x();
+        let delta_y = sample[1] - DBaseActor::at(this as usize).pos().y();
+        let delta_x = sample[0] - DBaseActor::at(this as usize).pos().x();
         let aim = call_f32x2(0x8016_11C0, delta_y, delta_x) as u16 as i16;
 
-        let mut angle = crate::platform::GuestLocal::new( (crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16).wrapping_add(0x4000));
+        let mut angle = crate::platform::GuestLocal::new( (DBaseActor::at(this as usize).angle().z() as u16).wrapping_add(0x4000));
         // observed: 0x8015F4F0 reads `*(i16*)r3`, compares it with the target
         // in r4 and steps it by at most r5, writing the result in place.
         abi_call3!(
@@ -93,12 +94,12 @@ pub unsafe fn fn_806bbb90(this: usize) {
             crate::platform::rel(0x807F_6678) + (platform::read_u32(this + 4) & 0xF) as usize * 4,
         );
 
-        crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(scale * sine);
-        crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(scale * cosine);
-        crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(platform::read_f32(crate::platform::rel(0x807C_ACB0)));
-        crate::game::layouts::DBaseActor::at(this as usize).angle().set_x((0) as i16);
-        crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((0) as i16);
-        crate::game::layouts::DBaseActor::at(this as usize).angle().set_z((angle.wrapping_sub(0x4000)) as i16);
+        DBaseActor::at(this as usize).speed().set_y(scale * sine);
+        DBaseActor::at(this as usize).speed().set_x(scale * cosine);
+        DBaseActor::at(this as usize).speed().set_z(platform::read_f32(crate::platform::rel(0x807C_ACB0)));
+        DBaseActor::at(this as usize).angle().set_x((0) as i16);
+        DBaseActor::at(this as usize).angle().set_y((0) as i16);
+        DBaseActor::at(this as usize).angle().set_z((angle.wrapping_sub(0x4000)) as i16);
     }
 
     // observed: the tail call is `(**(this+0x60+0xF0))(this)`.
@@ -137,38 +138,38 @@ pub unsafe fn fn_806ba9a0() -> usize {
     if actor != 0 {
         // observed: Ghidra lost the `this` argument of 0x80066FC0.
         abi_call1!(0x8006_6FC0, actor);
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x807F_7D88));
-        abi_call1!(0x8006_9020, actor + 0x3D0);
-        platform::write_u32(actor + 0x3EC, 0);
-        abi_call1!(0x8016_9CD0, actor + 0x3F0);
-        platform::write_u32(actor + 0x430, 0);
-        platform::write_u32(actor + 0x434, 0x8032_95D8);
-        platform::write_u32(actor + 0x438, 0);
-        platform::write_u32(actor + 0x43C, 0);
-        abi_call1!(0x8016_A5E0, actor + 0x440);
-        platform::write_u32(actor + 0x434, 0x8032_9578);
-        platform::write_u32(actor + 0x45C, 0);
-        platform::write_u32(actor + 0x460, 0);
+        platform::write_u32(actor + DaKoopaFire::OFFSET_VPTR, crate::platform::rel(0x807F_7D88));
+        abi_call1!(0x8006_9020, actor + DaKoopaFire::OFFSET_UNK_3D0);
+        DaKoopaFire::at(actor).set_unk_3ec(0);
+        abi_call1!(0x8016_9CD0, actor + DaKoopaFire::OFFSET_UNK_3F0);
+        DaKoopaFire::at(actor).set_unk_430(0);
+        platform::write_u32(actor + DaKoopaFire::OFFSET_UNK_434, 0x8032_95D8);
+        DaKoopaFire::at(actor).set_unk_438(0);
+        DaKoopaFire::at(actor).set_unk_43c(0);
+        abi_call1!(0x8016_A5E0, actor + DaKoopaFire::OFFSET_UNK_440);
+        platform::write_u32(actor + DaKoopaFire::OFFSET_UNK_434, 0x8032_9578);
+        DaKoopaFire::at(actor).set_unk_45c(0);
+        DaKoopaFire::at(actor).set_unk_460(0);
 
         // unknown: 0x802D7AA0 is a shared transform-block constructor.
-        abi_call1!(0x802D_7AA0, actor + 0x488);
-        platform::write_u32(actor + 0x488, 0x8032_9958);
-        platform::write_u32(actor + 0x59C, 0);
-        platform::write_u32(actor + 0x5A0, 0);
-        platform::write_u8(actor + 0x5A4, 0);
-        platform::write_u8(actor + 0x5A5, 0);
-        platform::write_u32(actor + 0x5A8, 0);
-        platform::write_u32(actor + 0x5AC, 0);
+        abi_call1!(0x802D_7AA0, actor + DaKoopaFire::OFFSET_UNK_488);
+        DaKoopaFire::at(actor).set_unk_488(0x8032_9958);
+        DaKoopaFire::at(actor).set_unk_59c(0);
+        DaKoopaFire::at(actor).set_unk_5a0(0);
+        DaKoopaFire::at(actor).set_unk_5a4(0);
+        DaKoopaFire::at(actor).set_unk_5a5(0);
+        DaKoopaFire::at(actor).set_unk_5a8(0);
+        DaKoopaFire::at(actor).set_unk_5ac(0);
 
-        abi_call1!(0x802D_7AA0, actor + 0x5B0);
-        platform::write_u32(actor + 0x5B0, 0x8032_9958);
-        platform::write_u32(actor + 0x6C4, 0);
-        platform::write_u32(actor + 0x6C8, 0);
-        platform::write_u8(actor + 0x6CC, 0);
-        platform::write_u8(actor + 0x6CD, 0);
-        platform::write_u32(actor + 0x6D0, 0);
-        platform::write_u32(actor + 0x6D4, 0);
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x807F_66C8));
+        abi_call1!(0x802D_7AA0, actor + DaKoopaFire::OFFSET_UNK_5B0);
+        DaKoopaFire::at(actor).set_unk_5b0(0x8032_9958);
+        DaKoopaFire::at(actor).set_unk_6c4(0);
+        DaKoopaFire::at(actor).set_unk_6c8(0);
+        DaKoopaFire::at(actor).set_unk_6cc(0);
+        DaKoopaFire::at(actor).set_unk_6cd(0);
+        DaKoopaFire::at(actor).set_unk_6d0(0);
+        DaKoopaFire::at(actor).set_unk_6d4(0);
+        platform::write_u32(actor + DaKoopaFire::OFFSET_VPTR, crate::platform::rel(0x807F_66C8));
     }
     // observed: 0x802DCDC0 is a compiler register-restore thunk; omitted.
     actor // r3: the new actor, or 0 (`mr r3,r29`)
@@ -202,7 +203,7 @@ pub unsafe fn fn_806ba9a0() -> usize {
 pub unsafe fn fn_806babc0(actor: usize) {
     abi_call5!(
         0x8006_90C0,
-        actor + 0x3D0,
+        actor + DaKoopaFire::OFFSET_UNK_3D0,
         0xFFFF_FFFF,
         platform::read_u32(0x8037_7C48),
         0,
@@ -214,50 +215,50 @@ pub unsafe fn fn_806babc0(actor: usize) {
         crate::platform::rel(0x807F_6610u32),
         crate::platform::rel(0x807F_65F4u32)
     );
-    platform::write_u32(actor + 0x3EC, resource);
+    DaKoopaFire::at(actor).set_unk_3ec(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + 0x3EC, crate::platform::rel(0x807F_6620u32));
+    let model = abi_call2!(0x8023_9E30, actor + DaKoopaFire::OFFSET_UNK_3EC, crate::platform::rel(0x807F_6620u32));
     let mut binding = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
         0x8016_9D90,
-        actor + 0x3F0,
+        actor + DaKoopaFire::OFFSET_UNK_3F0,
         binding.as_mut_ptr() as u32,
-        actor + 0x3D0,
+        actor + DaKoopaFire::OFFSET_UNK_3D0,
         0x224,
         1,
         0
     );
-    abi_call1!(0x8006_4BE0, actor + 0x3F0);
+    abi_call1!(0x8006_4BE0, actor + DaKoopaFire::OFFSET_UNK_3F0);
 
-    let mut clip = crate::platform::GuestLocal::new( abi_call2!(0x8023_A270, actor + 0x3EC, crate::platform::rel(0x807F_6620u32)));
-    platform::write_u32(actor + 0x430, *clip);
+    let mut clip = crate::platform::GuestLocal::new( abi_call2!(0x8023_A270, actor + DaKoopaFire::OFFSET_UNK_3EC, crate::platform::rel(0x807F_6620u32)));
+    DaKoopaFire::at(actor).set_unk_430(*clip);
     let mut pair_model = crate::platform::GuestLocal::new( model);
     abi_call6!(
         0x8016_7420,
-        actor + 0x434,
+        actor + DaKoopaFire::OFFSET_UNK_434,
         (pair_model.as_mut_ptr() as *mut u32) as u32,
         (clip.as_mut_ptr() as *mut u32) as u32,
-        actor + 0x3D0,
+        actor + DaKoopaFire::OFFSET_UNK_3D0,
         0,
         1
     );
-    let mut clip_ref = crate::platform::GuestLocal::new( [platform::read_u32(actor + 0x430)]);
+    let mut clip_ref = crate::platform::GuestLocal::new( [DaKoopaFire::at(actor).unk_430()]);
     abi_call5!(
         0x8016_7800,
-        actor + 0x434,
-        actor + 0x3F0,
+        actor + DaKoopaFire::OFFSET_UNK_434,
+        actor + DaKoopaFire::OFFSET_UNK_3F0,
         clip_ref.as_mut_ptr() as u32,
         0,
         0
     );
-    abi_call3!(0x8016_7B60, actor + 0x434, 0, 0);
+    abi_call3!(0x8016_7B60, actor + DaKoopaFire::OFFSET_UNK_434, 0, 0);
     call_f32_u32x2(
         0x8016_9F80,
         platform::read_f32(crate::platform::rel(0x807C_ACB4)),
-        (actor + 0x3F0) as u32,
-        (actor + 0x434) as u32,
+        (actor + DaKoopaFire::OFFSET_UNK_3F0) as u32,
+        (actor + DaKoopaFire::OFFSET_UNK_434) as u32,
     );
-    abi_call1!(0x8006_90E0, actor + 0x3D0);
+    abi_call1!(0x8006_90E0, actor + DaKoopaFire::OFFSET_UNK_3D0);
 }
 
 /// Advances the effect actor one frame and counts two timers.
@@ -283,10 +284,10 @@ pub unsafe fn fn_806babc0(actor: usize) {
 /// # Confidence
 /// high - the virtual slot, helper call and both increments are explicit.
 pub unsafe fn fn_806bacf0(actor: usize) -> u32 {
-    vmethod0(actor + 0x394, 0x10);
+    vmethod0(actor + DActorState::OFFSET_STATE_MGR, 0x10);
     abi_call2!(0x8006_4F50, actor, 4);
-    platform::write_u32(actor + 0x6E0, platform::read_u32(actor + 0x6E0) + 1);
-    platform::write_u32(actor + 0x710, platform::read_u32(actor + 0x710) + 1);
+    DaKoopaFire::at(actor).set_unk_6e0(DaKoopaFire::at(actor).unk_6e0() + 1);
+    DaKoopaFire::at(actor).set_unk_710(DaKoopaFire::at(actor).unk_710() + 1);
     1
 }
 
@@ -320,45 +321,27 @@ pub unsafe fn fn_806bacf0(actor: usize) -> u32 {
 /// scale is applied.
 pub unsafe fn fn_806baed0(actor: usize) {
     let scale = platform::read_f32(crate::platform::rel(0x807C_ACB8));
-    let scale_x = platform::read_f32(actor + 0xDC);
-    let scale_y = platform::read_f32(actor + 0xE0);
+    let scale_x = DBaseActor::at(actor).scale().x();
+    let scale_y = DBaseActor::at(actor).scale().y();
     let roundtrip = |value: i32| scale * ((value as f32) / scale);
 
-    platform::write_u32(actor + 0x6E4, platform::read_u32(crate::platform::rel(0x807F_65B8)));
-    platform::write_i32(
-        actor + 0x6E8,
-        (roundtrip(platform::read_i32(crate::platform::rel(0x807F_65BC))) * scale_x) as i32,
-    );
-    platform::write_i32(
-        actor + 0x6EC,
-        (roundtrip(platform::read_i32(crate::platform::rel(0x807F_65C0))) * scale_y) as i32,
-    );
-    platform::write_u32(actor + 0x6F0, platform::read_u32(crate::platform::rel(0x807F_65AC)));
-    platform::write_i32(
-        actor + 0x6F4,
-        (roundtrip(platform::read_i32(crate::platform::rel(0x807F_65B0))) * scale_x) as i32,
-    );
-    platform::write_i32(
-        actor + 0x6F8,
-        (roundtrip(platform::read_i32(crate::platform::rel(0x807F_65B4))) * scale_y) as i32,
-    );
-    platform::write_u32(actor + 0x6FC, platform::read_u32(crate::platform::rel(0x807F_65C4)));
-    platform::write_i32(
-        actor + 0x700,
-        (roundtrip(platform::read_i32(crate::platform::rel(0x807F_65C8))) * scale_y) as i32,
-    );
-    platform::write_i32(
-        actor + 0x704,
-        (roundtrip(platform::read_i32(crate::platform::rel(0x807F_65CC))) * scale_x) as i32,
-    );
+    DaKoopaFire::at(actor).set_unk_6e4(platform::read_u32(crate::platform::rel(0x807F_65B8)));
+    DaKoopaFire::at(actor).set_unk_6e8((roundtrip(platform::read_i32(crate::platform::rel(0x807F_65BC))) * scale_x) as i32);
+    DaKoopaFire::at(actor).set_unk_6ec((roundtrip(platform::read_i32(crate::platform::rel(0x807F_65C0))) * scale_y) as i32);
+    DaKoopaFire::at(actor).set_unk_6f0(platform::read_u32(crate::platform::rel(0x807F_65AC)));
+    DaKoopaFire::at(actor).set_unk_6f4((roundtrip(platform::read_i32(crate::platform::rel(0x807F_65B0))) * scale_x) as i32);
+    DaKoopaFire::at(actor).set_unk_6f8((roundtrip(platform::read_i32(crate::platform::rel(0x807F_65B4))) * scale_y) as i32);
+    DaKoopaFire::at(actor).set_unk_6fc(platform::read_u32(crate::platform::rel(0x807F_65C4)));
+    DaKoopaFire::at(actor).set_unk_700((roundtrip(platform::read_i32(crate::platform::rel(0x807F_65C8))) * scale_y) as i32);
+    DaKoopaFire::at(actor).set_unk_704((roundtrip(platform::read_i32(crate::platform::rel(0x807F_65CC))) * scale_x) as i32);
 
     abi_call5!(
         0x8006_D090,
-        actor + 0x1EC,
+        actor + DActor::OFFSET_BC,
         actor,
-        actor + 0x6E4,
-        actor + 0x6F0,
-        actor + 0x6FC
+        actor + DaKoopaFire::OFFSET_UNK_6E4,
+        actor + DaKoopaFire::OFFSET_UNK_6F0,
+        actor + DaKoopaFire::OFFSET_UNK_6FC
     );
 }
 
@@ -395,7 +378,7 @@ pub unsafe fn fn_806bb230(actor: usize) {
         abi_call4!(
             0x800E_78E0,
             sample.as_mut_ptr() as u32,
-            actor + 0x3F0,
+            actor + DaKoopaFire::OFFSET_UNK_3F0,
             crate::platform::rel(0x807F_6620u32),
             0x8037_7DC8
         );
@@ -403,20 +386,20 @@ pub unsafe fn fn_806bb230(actor: usize) {
         sample[2] = pitch.to_bits();
 
         let mut angles = crate::platform::GuestLocal::new( [0u16; 3]);
-        angles[0] = platform::read_u16(actor + 0x100);
-        angles[1] = platform::read_u16(actor + 0x102);
-        angles[2] = platform::read_u16(actor + 0x104);
+        angles[0] = DBaseActor::at(actor).angle().x() as u16;
+        angles[1] = DBaseActor::at(actor).angle().y() as u16;
+        angles[2] = DBaseActor::at(actor).angle().z() as u16;
         let mut position = crate::platform::GuestLocal::new( [
-            platform::read_u32(actor + 0xDC),
-            platform::read_u32(actor + 0xE0),
-            platform::read_u32(actor + 0xE4),
+            DBaseActor::at(actor).scale().x().to_bits(),
+            DBaseActor::at(actor).scale().y().to_bits(),
+            DBaseActor::at(actor).scale().z().to_bits(),
         ]);
 
-        let vtable = platform::read_u32(actor + 0x5B0) as usize;
+        let vtable = DaKoopaFire::at(actor).unk_5b0() as usize;
         let function = platform::read_u32(vtable + 0xA0) as usize;
         abi_call6!(
             function,
-            (actor + 0x5B0) as u32,
+            (actor + DaKoopaFire::OFFSET_UNK_5B0) as u32,
             crate::platform::rel(0x807F_6630u32),
             0,
             sample.as_mut_ptr() as u32,
@@ -623,8 +606,8 @@ pub unsafe fn fn_806bb220() {}
 /// high - `sth`, `lwzu`, the recomputed `-0x3844` descriptor and `bctr` are
 /// literal.
 pub unsafe fn fn_806baeb0(this: usize, value: u16) -> u32 {
-    platform::write_u16(this + 0x6DC, value);
-    vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8082_C7BC))
+    DaKoopaFire::at(this).set_unk_6dc(value);
+    vmethod1(this + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_C7BC))
 }
 
 /// Deleting destructor with a doubled null test before the teardown.

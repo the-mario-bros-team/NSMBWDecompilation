@@ -1,0 +1,33 @@
+{
+  "name": "m3dAnmMatClr_c",
+  "base": null,
+  "size": 44,
+  "vptr": 0,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_8"
+    },
+    {
+      "offset": 12,
+      "size": 28,
+      "type": "u8[28]",
+      "name": "buffer_owner",
+      "note": "constructed in place"
+    },
+    {
+      "offset": 40,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_28"
+    }
+  ]
+}

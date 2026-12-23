@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::DBase;
 
 
 /// Allocates and initialises block A's `0x700`-byte actor.
@@ -45,9 +46,9 @@ pub unsafe fn fn_80a23300() -> usize {
     let actor = call1(FN_801628C0, 0x700) as usize;
     if actor != 0 {
         call1(FN_80094E80, actor as u32);
-        platform::write_u32(actor + 0x60, W76_VT_CLASS_BASE);
+        platform::write_u32(actor + DBase::OFFSET_VPTR, W76_VT_CLASS_BASE);
         call1(FN_8007F7A0, (actor + 0x534) as u32);
-        platform::write_u32(actor + 0x60, crate::platform::rel(W76_VT_SWICH));
+        platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(W76_VT_SWICH));
         call1(FN_800145B0, (actor + 0x698) as u32);
         platform::write_u32(actor + 0x6BC, 0);
         platform::write_u32(actor + 0x6C0, 0);

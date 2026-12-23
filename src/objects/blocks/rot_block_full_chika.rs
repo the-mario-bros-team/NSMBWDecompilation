@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
 
 
 /// Loads `g3d/lift_zen_chika_pori.brres` and its indexed `S` pane.
@@ -171,7 +172,7 @@ pub unsafe fn fn_8072c9b0() -> usize {
     if actor != 0 {
         // observed: the export drops the `this` argument of 0x80066FC0.
         abi_call1!(0x8006_6FC0, actor);
-        platform::write_u32(actor + 0x60, 0x8030_9938);
+        platform::write_u32(actor + DBase::OFFSET_VPTR, 0x8030_9938);
         abi_call5!(
             0x802D_C9A0,
             actor + 0x3EC,
@@ -188,7 +189,7 @@ pub unsafe fn fn_8072c9b0() -> usize {
             0x10,
             1
         );
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x8080_C680));
+        platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(0x8080_C680));
         abi_call1!(0x8006_9020, actor + 0x4E0);
         platform::write_u32(actor + 0x4FC, 0);
         abi_call1!(0x8016_9CD0, actor + 0x500);

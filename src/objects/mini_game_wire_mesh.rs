@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
 
 
 /// Loads `g3d/MG_RotatePanel.brres` and its rotating-panel animation.
@@ -1060,7 +1061,7 @@ pub unsafe fn fn_806fab30() -> usize {
     if object != 0 {
         // unknown: 0x80094E80 is the common base constructor.
         platform::call1(0x8009_4E80, object as u32);
-        platform::write_u32(object + 0x60, crate::platform::rel(0x8080_2E78));
+        platform::write_u32(object + DBase::OFFSET_VPTR, crate::platform::rel(0x8080_2E78));
 
         abi_call1!(0x8006_9020, object + 0x524);
         platform::write_u32(object + 0x540, 0);

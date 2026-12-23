@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::DBase;
 
 
 /// Clears the twelve per-player record bytes at `+0x744..+0x74F` and the two
@@ -153,7 +154,7 @@ pub unsafe fn fn_80b25f40(actor: usize, player: usize, mode: u32, slot: u32) {
     call4(FN_80198C30, sound, 0x279, point.as_ptr() as u32, 0);
 
     let rate = fn_80b25eb0(actor, mode as i32, slot as i32);
-    let vtable = platform::read_u32(player + 0x60) as usize;
+    let vtable = platform::read_u32(player + DBase::OFFSET_VPTR) as usize;
     let blend = platform::read_u32(vtable + 0x3FC) as usize;
     call6_f64x2(
         blend,
@@ -228,7 +229,7 @@ pub unsafe fn fn_80b26030(actor: usize, player: usize, mode: u32) {
     call4(FN_80198C30, sound, 0x278, point.as_ptr() as u32, 0);
 
     let rate = read_f32(crate::platform::rel(W110_FLATTEN_RATE) + (mode & 0xFF) as usize * 4);
-    let vtable = platform::read_u32(player + 0x60) as usize;
+    let vtable = platform::read_u32(player + DBase::OFFSET_VPTR) as usize;
     let blend = platform::read_u32(vtable + 0x3FC) as usize;
     call6_f64x2(
         blend,
@@ -1299,7 +1300,7 @@ pub unsafe fn fn_80b25d10(actor: usize, child: usize) {
 /// "unrecovered jumptable" warning is Ghidra refusing to fold a tail call.
 pub unsafe fn fn_80b25d90(this: usize) {
     if platform::read_u8(this + 0x72C) == 2 {
-        let vtable = platform::read_u32(this + 0x60) as usize;
+        let vtable = platform::read_u32(this + DBase::OFFSET_VPTR) as usize;
         let _ = call2(
             platform::read_u32(vtable + 0xD4) as usize,
             this as u32,
@@ -1310,7 +1311,7 @@ pub unsafe fn fn_80b25d90(this: usize) {
     if platform::read_u8(this + 0x72C) != 1 {
         return;
     }
-    let vtable = platform::read_u32(this + 0x60) as usize;
+    let vtable = platform::read_u32(this + DBase::OFFSET_VPTR) as usize;
     let _ = call2(
         platform::read_u32(vtable + 0xD4) as usize,
         this as u32,

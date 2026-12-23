@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
 
 /// Allocates `0x560` bytes and constructs the `obj_yashi` actor whose vtable
 /// is `0x80809A04`.
@@ -36,7 +37,7 @@ pub unsafe fn fn_8071ec20() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x560) as usize;
     if object != 0 {
         abi_call1!(0x8006_4110, object);
-        platform::write_u32(object + 0x60, crate::platform::rel(0x8080_9A04));
+        platform::write_u32(object + DBase::OFFSET_VPTR, crate::platform::rel(0x8080_9A04));
         abi_call1!(0x8006_9020, object + 0x394);
         platform::write_u32(object + 0x3B0, 0);
         abi_call1!(0x8016_9CD0, object + 0x3B4);

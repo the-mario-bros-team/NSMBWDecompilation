@@ -1,0 +1,43 @@
+{
+  "name": "spline_c",
+  "base": null,
+  "size": 108,
+  "vptr": 0,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "builder",
+      "note": "built by 0x800CA???; draws the curve"
+    },
+    {
+      "offset": 8,
+      "size": 12,
+      "type": "u8[12]",
+      "name": "point",
+      "note": "mVec3_c copied from the constructor argument"
+    },
+    {
+      "offset": 20,
+      "size": 80,
+      "type": "u8[80]",
+      "name": "work",
+      "note": "20 words cleared by the constructor"
+    },
+    {
+      "offset": 100,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_64",
+      "note": "first constructor float"
+    },
+    {
+      "offset": 104,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_68",
+      "note": "second constructor float"
+    }
+  ]
+}

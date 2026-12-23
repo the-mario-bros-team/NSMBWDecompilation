@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
 
 
 /// Allocates and constructs the `0x4A18`-byte cable actor with the `0x80809354`
@@ -43,9 +44,9 @@ pub unsafe fn fn_8071bbb0() -> usize {
     }
 
     abi_call1!(0x8006_6FC0, object);
-    platform::write_u32(object + 0x60, 0x8030_7B48);
+    platform::write_u32(object + DBase::OFFSET_VPTR, 0x8030_7B48);
     abi_call1!(0x8007_F7A0, object + 0x3E0);
-    platform::write_u32(object + 0x60, crate::platform::rel(0x8080_9354));
+    platform::write_u32(object + DBase::OFFSET_VPTR, crate::platform::rel(0x8080_9354));
     abi_call1!(0x8006_9020, object + 0x4C4);
     abi_call5!(
         0x802D_C9A0,
