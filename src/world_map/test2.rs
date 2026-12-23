@@ -13,6 +13,9 @@ use crate::game::bases::*;
 use crate::game::layouts::{DaWmTest2, RetFBaseNw};
 use super::engine::*;
 
+/// Data table at `0x8035_4E70`, indexed by `fn_807c5ea0`.
+const TBL_80354E70: usize = 0x8035_4E70;
+
 
 /// Zeroes the `+0xAC`, `+0xB0` and `+0xB4` floats, then runs `0x807C5EA0`.
 ///
@@ -127,7 +130,7 @@ pub unsafe fn da_wm_test2_ctor() -> usize {
 pub unsafe fn fn_807c5ea0(this: usize) {
     let test2 = DaWmTest2::at(this);
     let slot0_character = platform::read_u32(0x8035_4E60) as usize;
-    let model_id = platform::read_u32(0x8035_4E70 + slot0_character * 4) & 0xFF;
+    let model_id = platform::read_u32(TBL_80354E70 + slot0_character * 4) & 0xFF;
     abi_call4!(D_PY_MDL_MNG_CREATE, this + 0x154, 0, model_id, 0);
 
     let model = test2.unk_158() as usize;

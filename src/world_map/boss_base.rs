@@ -12,8 +12,16 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::WmWordCell;
+use crate::game::layouts::RecDaWmBossBaseCreateModelNames;
 use crate::game::layouts::{DBaseActor, DWCamera, DWmActor, DWmDemoActor, DaWmBossBase, FBase, Rec80789c60Record, RecDaWmBossBaseCreateModelPart, RecDaWmBossBaseCtorCursor, Ret802B9210, WmBossBaseUnk420};
 use super::engine::*;
+
+/// Data table at `0x807C_FA38`, indexed by `da_wm_boss_base_create_model`.
+const TBL_807CFA38: usize = 0x807C_FA38;
+
+/// Data table at `0x807C_FAA0`, indexed by `fn_80789d90`.
+const TBL_807CFAA0: usize = 0x807C_FAA0;
 
 /// `"?fff?"`
 const STR_FFF: usize = 0x807C_FA64;
@@ -1229,7 +1237,7 @@ pub unsafe fn da_wm_boss_base_create_model(actor: usize) {
         let anim = abi_call2!(
             RES_FILE_GET_RES_ANM_CHR,
             actor + 0x1A0,
-            platform::read_u32(names + i * 4)
+            WmWordCell::at(names + RecDaWmBossBaseCreateModelNames::OFFSET_UNK_0 + i * 4).value()
         );
         if anim != 0 {
             let part = actor + 0x1E4 + i * 0x38;
@@ -1245,7 +1253,7 @@ pub unsafe fn da_wm_boss_base_create_model(actor: usize) {
             );
             // observed: `0x807CFA38` holds five words {0,0,1,1,1}; the body
             // stores the low byte of each.
-            RecDaWmBossBaseCreateModelPart::at(part).set_unk_34(platform::read_u32(crate::platform::rel(0x807C_FA38) + i * 4) as u8);
+            RecDaWmBossBaseCreateModelPart::at(part).set_unk_34(platform::read_u32(crate::platform::rel(TBL_807CFA38) + i * 4) as u8);
             call_f32_u32(BANM_SET_RATE, platform::read_f32(crate::platform::rel(0x807C_FA50)), part as u32);
         }
     }
@@ -1756,7 +1764,7 @@ pub unsafe fn fn_80789d90() -> u32 {
     let id = abi_call1!(D_CS_SEQ_MNG_GET_CUT_NAME, platform::read_u32(0x8042_A1AC));
     let mut matched = 0u32;
     for index in 0..8usize {
-        if platform::read_u32(crate::platform::rel(0x807C_FAA0) + index * 4) == id {
+        if platform::read_u32(crate::platform::rel(TBL_807CFAA0) + index * 4) == id {
             matched = 1;
         }
     }

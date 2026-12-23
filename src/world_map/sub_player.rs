@@ -10,9 +10,36 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::WmWordCell;
+use crate::game::layouts::WmFloatCell;
+use crate::game::layouts::Rec807807e0Table;
 use crate::game::layouts::WmHalfCell;
 use crate::game::layouts::{ActorProf284, DBaseActor, DCsSeqMng, DWmDemoActor, DaWmPlayer, DaWmSubPlayer, FBase, Rec8077b450Manager, Rec8077b450Primary, Rec8077b450Sub, Rec8077c670Screen, Rec8077cd80Offset, Rec8077cd80Target, Rec8077ced0Record, Rec8077dc80Owner, Rec8077dc80This, Rec8077dc80Vertex, Rec8077e410Record, Rec8077ede0Target, Rec8077f4a0Spawned, Rec807807e0Model, Rec80780f50Slot, Rec807816b0Ctx, RecDaWmSubPlayerGetAheadPlayerNode, RecDaWmSubPlayerGetDistanceToAheadPlayerOther, RecDaWmSubPlayerGetPlayerOrderNode, SceneA18C, WmSubPlayerUnk1cc, WmSubPlayerUnk1ccUnk4, WmSubPlayerUnk294};
 use super::engine::*;
+
+/// Data table at `0x8035_4E60`, indexed by `da_wm_sub_player_load_model`.
+const TBL_80354E60: usize = 0x8035_4E60;
+
+/// Data table at `0x8035_4E70`, indexed by `da_wm_sub_player_load_model`.
+const TBL_80354E70: usize = 0x8035_4E70;
+
+/// Data table at `0x8035_4E80`, indexed by `da_wm_sub_player_is_player_star`.
+const TBL_80354E80: usize = 0x8035_4E80;
+
+/// Data table at `0x807C_F628`, indexed by `da_wm_sub_player_get_player_order_angle`.
+const TBL_807CF628: usize = 0x807C_F628;
+
+/// Data table at `0x807C_F63C`, indexed by `da_wm_sub_player_get_player_order_distance`.
+const TBL_807CF63C: usize = 0x807C_F63C;
+
+/// Data table at `0x807C_F770`, indexed by `da_wm_sub_player_load_model`.
+const TBL_807CF770: usize = 0x807C_F770;
+
+/// Data table at `0x807C_F7C4`, indexed by `fn_80780d00`.
+const TBL_807CF7C4: usize = 0x807C_F7C4;
+
+/// Data table at `0x8081_84A0`, indexed by `fn_8077dc80`.
+const TBL_808184A0: usize = 0x8081_84A0;
 
 /// `"character_SV"`
 const STR_CHARACTER_SV: usize = 0x8081_84A8;
@@ -443,7 +470,7 @@ pub unsafe fn fn_807811c0(this: usize) {
 pub unsafe fn da_wm_sub_player_get_player_order_distance(this: usize) -> f32 {
     let level = da_wm_sub_player_get_player_order(this);
     let index = crate::platform::in_frame(crate::platform::rel(0x8078_1380u32), || da_wm_sub_player_get_player_order_table_index(this, level));
-    platform::read_f32(crate::platform::rel(0x807C_F63C) + index as usize * 4)
+    platform::read_f32(crate::platform::rel(TBL_807CF63C) + index as usize * 4)
 }
 
 /// Returns the animation angle entry selected for this actor.
@@ -471,7 +498,7 @@ pub unsafe fn da_wm_sub_player_get_player_order_distance(this: usize) -> f32 {
 pub unsafe fn da_wm_sub_player_get_player_order_angle(this: usize) -> i32 {
     let level = da_wm_sub_player_get_player_order(this);
     let index = crate::platform::in_frame(crate::platform::rel(0x8078_1380u32), || da_wm_sub_player_get_player_order_table_index(this, level));
-    platform::read_u16(crate::platform::rel(0x807C_F628) + index as usize * 2) as i16 as i32
+    platform::read_u16(crate::platform::rel(TBL_807CF628) + index as usize * 2) as i16 as i32
 }
 
 /// Adds the character-mode offset table entry to a base index.
@@ -696,7 +723,7 @@ pub unsafe fn da_wm_sub_player_is_player_star(this: usize) -> u32 {
     let object = sub_member_1cc.unk_4() as usize;
     let object_obj = WmSubPlayerUnk1ccUnk4::at(object);
     let character = object_obj.unk_151() as usize;
-    platform::read_u32(0x8035_4E80 + character * 4) & 1
+    platform::read_u32(TBL_80354E80 + character * 4) & 1
 }
 
 /// Switches the actor to a new anchor handle and copies its position.
@@ -885,8 +912,8 @@ pub unsafe fn da_wm_sub_player_load_model(actor: usize) {
     let slot = (flags & 0xF) as usize;
     // unknown: 0x80354E60 maps the slot to an index into 0x80354E70; the byte
     // taken from the second table selects the view variant.
-    let table_index = platform::read_u32(0x8035_4E60 + slot * 4) as usize;
-    let variant = platform::read_u32(0x8035_4E70 + table_index * 4) & 0xFF;
+    let table_index = platform::read_u32(TBL_80354E60 + slot * 4) as usize;
+    let variant = platform::read_u32(TBL_80354E70 + table_index * 4) & 0xFF;
 
     let storage = abi_call1!(0x802B_9210, 0xC);
     let mut view = 0u32;
@@ -896,7 +923,7 @@ pub unsafe fn da_wm_sub_player_load_model(actor: usize) {
         view = abi_call2!(
             D_PY_MDL_MNG_CT,
             storage,
-            platform::read_u32(crate::platform::rel(0x807C_F770) + slot * 4)
+            platform::read_u32(crate::platform::rel(TBL_807CF770) + slot * 4)
         );
     }
     sub_player.set_unk_1cc(view);
@@ -2139,7 +2166,7 @@ pub unsafe fn fn_807807e0(this: usize) {
         (sub_player.unk_200() as u32)
     ) as i32;
     let table = sub_player.unk_294() as usize;
-    let mut value = platform::read_u32(table + index as usize * 12 + 0x298);
+    let mut value = WmWordCell::at(table + Rec807807e0Table::OFFSET_UNK_298 + index as usize * 12).value();
 
     if platform::call1(0x8010_0F70, index as u32) != 0 {
         let mut first = crate::platform::GuestLocal::new( [0f32; 3]);
@@ -2170,12 +2197,12 @@ pub unsafe fn fn_807807e0(this: usize) {
         if platform::read_u8(ptr_at(0x8042_9F7C) + 0x380) != 0 {
             slot = 2;
         }
-        value = platform::read_u32(table + slot * 12 + 0x298);
+        value = WmWordCell::at(table + Rec807807e0Table::OFFSET_UNK_298 + slot * 12).value();
     }
 
     let model = ptr_at(ptr_at(this + 0x1CC) + 4);
     let current = Rec807807e0Model::at(model).unk_154();
-    let height = platform::read_f32(table + current as usize * 12 + 0x29C);
+    let height = WmFloatCell::at(table + Rec807807e0Table::OFFSET_UNK_29C + current as usize * 12).value();
     if value != current || call_f32_1(BANM_GET_RATE, (model + 0x28) as u32) != height {
         call_f32_u32x3(
             crate::platform::rel(0x8077_E410),
@@ -2924,7 +2951,7 @@ pub unsafe fn fn_80780d00(
     let body = DBaseActor::at(this);
     sub_player.set_unk_270(kind);
     // observed: the {4, 9, 10} path-type table at 0x807CF7C4, indexed by kind.
-    let type_id = platform::read_u32(crate::platform::rel(0x807C_F7C4) + kind as usize * 4);
+    let type_id = platform::read_u32(crate::platform::rel(TBL_807CF7C4) + kind as usize * 4);
     call_f32_u32x3(
         crate::platform::rel(0x8077_E410),
         platform::read_f32(crate::platform::rel(0x807C_F698)), // 0.0
@@ -4089,7 +4116,7 @@ pub unsafe fn fn_8077dc80(this: usize) -> u32 {
             body.pos().z(),
         ]);
         for index in 0..2usize {
-            let name = platform::read_u32(crate::platform::rel(0x8081_84A0) + index * 4);
+            let name = platform::read_u32(crate::platform::rel(TBL_808184A0) + index * 4);
             if abi_call2!(0x8010_0700, scene, name) == 0 {
                 continue;
             }

@@ -12,10 +12,20 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::FBase;
 use crate::game::layouts::WmWordCell;
 use crate::game::layouts::WmByteCell;
 use crate::game::layouts::{CourseSelectManagerUnk52c, CourseSelectManagerUnk530, CourseSelectManagerUnk70, CourseSelectManagerUnkac, CourseSelectManagerUnkb0, CourseSelectManagerUnkb4, CourseSelectManagerUnkc0, CourseSelectManagerUnkc0Unk26c, DCourseSelectManager, DInfo, RecDCourseSelectManagerExecuteStateCharacterChangeWaitPad, RecDCourseSelectManagerExecuteStatePushAnimeEndWaitSub, RecDCourseSelectManagerExecuteStateTitleConfirmationButtonSelectPad, RecDCourseSelectManagerGetPlayerPowerupObject, RetDSaveMngGetSaveGame, RetManageGetInstance};
 use super::engine::*;
+
+/// Data table at `0x8035_4E60`, indexed by `d_course_select_manager_execute_state_key_wait`.
+const TBL_80354E60: usize = 0x8035_4E60;
+
+/// Data table at `0x8035_4E70`, indexed by `d_course_select_manager_execute_state_key_wait`.
+const TBL_80354E70: usize = 0x8035_4E70;
+
+/// Data table at `0x807D_0B88`, indexed by `d_course_select_manager_execute_state_continue_end_wait`.
+const TBL_807D0B88: usize = 0x807D_0B88;
 
 /// `"dCourseSelectManager_c::StateID_FadeEndWait"`
 const STR_DCOURSESELECTMANAGER_C_STATEID_FADEENDWAIT: usize = 0x8082_1FD4;
@@ -246,9 +256,9 @@ pub unsafe fn d_course_select_manager_execute_state_key_wait(this: usize) {
         if WmByteCell::at(this + DCourseSelectManager::OFFSET_UNK_549 + i).value() != 0 {
             WmByteCell::at(this + DCourseSelectManager::OFFSET_UNK_549 + i).set_value(0);
             if abi_call1!(D_GAME_COM_PLAYER_ENTER_CHECK, i as u32) != 0 {
-                let slot = platform::read_u32(0x8035_4E60 + i * 4) as usize;
+                let slot = platform::read_u32(TBL_80354E60 + i * 4) as usize;
                 let value = WmWordCell::at(this + DCourseSelectManager::OFFSET_UNK_560 + i * 4).value();
-                platform::write_u32(0x8035_4E70 + slot * 4, value);
+                platform::write_u32(TBL_80354E70 + slot * 4, value);
                 abi_call2!(
                     crate::platform::rel(0x8075_9770),
                     WmWordCell::at(this + DCourseSelectManager::OFFSET_UNK_518 + slot * 4).value(),
@@ -615,7 +625,7 @@ pub unsafe fn fn_807c3b40(this: usize) {
 /// # Confidence
 /// high - the two dependent loads and the null test are literal.
 pub unsafe fn d_course_select_manager_get_player_powerup(this: usize, player: u32) -> u32 {
-    let slot_index = platform::read_u32(0x8035_4E60 + player as usize * 4) as usize;
+    let slot_index = platform::read_u32(TBL_80354E60 + player as usize * 4) as usize;
     let object = WmWordCell::at(this + DCourseSelectManager::OFFSET_UNK_518 + slot_index * 4).value() as usize;
     if object == 0 {
         return 0;
@@ -1635,7 +1645,7 @@ pub unsafe fn fn_807c1c80(this: usize) -> u32 {
     manager.set_unk_554(0);
     manager.set_unk_558(0);
     for offset in 0x53D..=0x54D {
-        platform::write_u8(this + offset, 0);
+        WmByteCell::at(this + FBase::OFFSET_ID + offset).set_value(0);
     }
 
     let course = platform::read_u32(0x8042_9F7C) as usize;
@@ -1691,9 +1701,9 @@ pub unsafe fn d_course_select_manager_execute_state_continue_end_wait(this: usiz
     abi_call3!(LYT_BASE_REVERSE_ANIME_START_SETUP, player + 0x70, 0, 0);
 
     for slot in 0..4usize {
-        let handle = platform::read_u32(crate::platform::rel(0x807D_0B88) + slot * 4);
+        let handle = platform::read_u32(crate::platform::rel(TBL_807D0B88) + slot * 4);
         let index = abi_call1!(DA_PY_MNG_GET_PLAYER_INDEX, handle) as usize;
-        let target = platform::read_u32(0x8035_4E60 + index * 4) as usize;
+        let target = platform::read_u32(TBL_80354E60 + index * 4) as usize;
         let source = manager.unk_52c() as usize + slot * 4;
         platform::write_u32(
             0x8035_4E90 + target * 4,

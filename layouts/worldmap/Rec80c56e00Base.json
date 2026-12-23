@@ -1,0 +1,68 @@
+{
+  "name": "Rec80c56e00Base",
+  "fields": [
+    {
+      "offset": 404,
+      "size": 4,
+      "type": "WmIntCell[]",
+      "name": "unk_194",
+      "note": "array; elements are read through WmIntCell"
+    },
+    {
+      "offset": 436,
+      "size": 1,
+      "type": "WmByteCell[]",
+      "name": "unk_1b4",
+      "note": "array; elements are read through WmByteCell"
+    },
+    {
+      "offset": 444,
+      "size": 4,
+      "type": "WmFloatCell[]",
+      "name": "unk_1bc",
+      "note": "array; elements are read through WmFloatCell"
+    },
+    {
+      "offset": 448,
+      "size": 4,
+      "type": "WmFloatCell[]",
+      "name": "unk_1c0",
+      "note": "array; elements are read through WmFloatCell"
+    },
+    {
+      "offset": 452,
+      "size": 4,
+      "type": "WmFloatCell[]",
+      "name": "unk_1c4",
+      "note": "array; elements are read through WmFloatCell"
+    },
+    {
+      "offset": 540,
+      "size": 4,
+      "type": "WmFloatCell[]",
+      "name": "unk_21c",
+      "note": "array; elements are read through WmFloatCell"
+    },
+    {
+      "offset": 544,
+      "size": 4,
+      "type": "WmFloatCell[]",
+      "name": "unk_220",
+      "note": "array; elements are read through WmFloatCell"
+    },
+    {
+      "offset": 548,
+      "size": 4,
+      "type": "WmFloatCell[]",
+      "name": "unk_224",
+      "note": "array; elements are read through WmFloatCell"
+    },
+    {
+      "offset": 636,
+      "size": 1,
+      "type": "WmByteCell[]",
+      "name": "unk_27c",
+      "note": "array; elements are read through WmByteCell"
+    }
+  ]
+}

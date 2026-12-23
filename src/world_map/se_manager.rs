@@ -11,6 +11,10 @@
 #![allow(unused_imports)]
 
 use crate::game::worldmap::*;
+use crate::game::layouts::WmWordCell;
+use crate::game::layouts::RecWmEffectRecordPlayPositionBase;
+use crate::game::layouts::RecWmEffectRecordPlayBase;
+use crate::game::layouts::RecWmEffectManagerDestroyManager;
 use crate::game::layouts::{DWmSeManager, RecWmEffectPoolFindFreeCursor, RecWmEffectPoolInitManager, RecWmEffectRecordDispatchObject, RecWmEffectRecordDispatchRecord, RecWmEffectRecordPlayObject, RecWmEffectRecordPlayPositionObject, RetFun802b9210};
 
 
@@ -83,13 +87,13 @@ pub unsafe fn wm_effect_manager_destroy() {
         return;
     }
     for offset in [0x10usize, 0x14, 0x18, 0x1C] {
-        let child = platform::read_u32(manager + offset) as usize;
+        let child = WmWordCell::at(manager + RecWmEffectManagerDestroyManager::OFFSET_UNK_0 + offset).value() as usize;
         if child != 0 {
             let _ = vcall1(child, 0x08, 1);
         }
     }
     for offset in [0x20usize, 0x04, 0x08, 0x0C] {
-        let child = platform::read_u32(manager + offset) as usize;
+        let child = WmWordCell::at(manager + RecWmEffectManagerDestroyManager::OFFSET_UNK_0 + offset).value() as usize;
         if child != 0 {
             let _ = vcall1(child, 0x08, 1);
         }
@@ -846,7 +850,7 @@ pub unsafe fn wm_effect_record_dispatch(base: usize, index: i32) {
             );
         } else {
             let slot = RecWmEffectRecordDispatchRecord::at(record).unk_48() as usize;
-            let object = platform::read_u32(base + slot * 4 + 0x10) as usize;
+            let object = WmWordCell::at(base + DWmSeManager::OFFSET_UNK_10 + slot * 4).value() as usize;
             let channel = wm_effect_channel(base, RecWmEffectRecordDispatchRecord::at(record).unk_4c());
             RecWmEffectRecordDispatchObject::at(object).set_unk_b0(channel);
             let vtable = platform::read_u32(object) as usize;
@@ -967,7 +971,7 @@ pub unsafe fn wm_effect_record_play(base: usize, tag: u32, index: i32, action: u
     let voice = wm_effect_voice_id(base, tag);
     if voice != 0x47 {
         let channel = wm_effect_channel(base, action);
-        let object = platform::read_u32(base + (index as usize) * 4 + 0x10) as usize;
+        let object = WmWordCell::at(base + RecWmEffectRecordPlayBase::OFFSET_UNK_10 + (index as usize) * 4).value() as usize;
         RecWmEffectRecordPlayObject::at(object).set_unk_b0(channel);
         platform::call3(FUN_8019A970, object as u32, voice, 0);
     }
@@ -1016,7 +1020,7 @@ pub unsafe fn wm_effect_record_play_position(
         return;
     }
     let channel = wm_effect_channel(base, action);
-    let object = platform::read_u32(base + (index as usize) * 4 + 0x10) as usize;
+    let object = WmWordCell::at(base + RecWmEffectRecordPlayPositionBase::OFFSET_UNK_10 + (index as usize) * 4).value() as usize;
     RecWmEffectRecordPlayPositionObject::at(object).set_unk_b0(channel);
     let kind = wm_effect_kind(base, tag);
     if kind == 0 {

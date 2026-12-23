@@ -1,0 +1,12 @@
+{
+  "name": "RecDAcPySetVirusStarThis",
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "WmIntCell[]",
+      "name": "unk_0",
+      "note": "array; elements are read through WmIntCell"
+    }
+  ]
+}

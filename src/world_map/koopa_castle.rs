@@ -16,6 +16,12 @@ use crate::game::layouts::WmByteCell;
 use crate::game::layouts::{DBaseActor, DWmActor, DaWmKoopaCastle, FBase, Rec80791ce0Actor, RecDaWmKoopaCastleCtorObject};
 use super::engine::*;
 
+/// Data table at `0x807C_FE70`, indexed by `da_wm_koopa_castle_create_model`.
+const TBL_807CFE70: usize = 0x807C_FE70;
+
+/// Data table at `0x8081_AF3C`, indexed by `da_wm_koopa_castle_create_model`.
+const TBL_8081AF3C: usize = 0x8081_AF3C;
+
 /// `"cobKoopaCastle"`
 const STR_COBKOOPACASTLE: usize = 0x8081_AF58;
 /// `"g3d/model.brres"`
@@ -173,7 +179,7 @@ pub unsafe fn da_wm_koopa_castle_create_model(this: usize) {
         let mut clip = crate::platform::GuestLocal::new( abi_call2!(
             RES_FILE_GET_RES_ANM_CHR,
             this + 0x1A8,
-            platform::read_u32(crate::platform::rel(0x8081_AF3C) + index * 4) // observed: pane names
+            platform::read_u32(crate::platform::rel(TBL_8081AF3C) + index * 4) // observed: pane names
         ));
         let mut pair = crate::platform::GuestLocal::new( [*model, *clip]);
         abi_call5!(
@@ -185,7 +191,7 @@ pub unsafe fn da_wm_koopa_castle_create_model(this: usize) {
             0
         );
         WmByteCell::at(this + DaWmKoopaCastle::OFFSET_UNK_1EC + index * 0x38).set_value(
-            platform::read_u32(crate::platform::rel(0x807C_FE70) + index * 4) as u8,
+            platform::read_u32(crate::platform::rel(TBL_807CFE70) + index * 4) as u8,
         );
         call_f32_u32(
             BANM_SET_RATE,

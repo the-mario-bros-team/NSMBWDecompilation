@@ -11,8 +11,16 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::WmWordCell;
+use crate::game::layouts::WmIntCell;
 use crate::game::layouts::{DBaseActor, DaWmCloud, RetResMdlGetResNode8023b2a0};
 use super::engine::*;
+
+/// Data table at `0x807C_ED30`, indexed by `fn_807603d0`.
+const TBL_807CED30: usize = 0x807C_ED30;
+
+/// Data table at `0x8081_4E60`, indexed by `fn_80760340`.
+const TBL_80814E60: usize = 0x8081_4E60;
 
 /// `"g3d/model.brres"`
 const STR_G3D_MODEL_BRRES: usize = 0x8081_4ED0;
@@ -325,15 +333,15 @@ pub unsafe fn fn_807602d0(lift: usize) {
 pub unsafe fn fn_80760340(lift: usize) {
     let cloud = DaWmCloud::at(lift);
     for index in 0..20usize {
-        let name = platform::read_u32(crate::platform::rel(0x8081_4E60) + index * 4);
+        let name = platform::read_u32(crate::platform::rel(TBL_80814E60) + index * 4);
         if name == 0 {
-            platform::write_u32(lift + 0x1F8 + index * 4, 0xFFFF_FFFF);
+            WmWordCell::at(lift + DaWmCloud::OFFSET_UNK_1F8 + index * 4).set_value(0xFFFF_FFFF);
         } else {
             // unknown: 0x80168400 returns the animation handle of the part and
             // 0x80164F00 resolves one clip name against it.
             let mut part = crate::platform::GuestLocal::new( [abi_call1!(BMDL_GET_RES_MDL, cloud.model_addr())]);
             let clip = abi_call2!(M3D_GET_NODE_ID, part.as_mut_ptr() as u32, name);
-            platform::write_u32(lift + 0x1F8 + index * 4, clip);
+            WmWordCell::at(lift + DaWmCloud::OFFSET_UNK_1F8 + index * 4).set_value(clip);
         }
     }
 }
@@ -370,7 +378,7 @@ pub unsafe fn fn_807603d0(lift: usize) {
     let cloud = DaWmCloud::at(lift);
     let collision = platform::read_u32(0x8042_A284) as usize;
     for index in 0..20usize {
-        let clip_id = platform::read_i32(lift + 0x1F8 + index * 4);
+        let clip_id = WmIntCell::at(lift + DaWmCloud::OFFSET_UNK_1F8 + index * 4).value();
         if clip_id < 0 {
             break;
         }
@@ -389,7 +397,7 @@ pub unsafe fn fn_807603d0(lift: usize) {
         cloud.set_unk_250(position[2]);
         // observed: the fourth word comes from the walk table at 0x807CED30,
         // one entry per slot, starting at +4.
-        cloud.set_unk_254(platform::read_u32(crate::platform::rel(0x807C_ED30) + index * 4 + 4));
+        cloud.set_unk_254(platform::read_u32(crate::platform::rel(TBL_807CED30) + index * 4 + 4));
 
         let mut part = crate::platform::GuestLocal::new( [abi_call1!(BMDL_GET_RES_MDL, cloud.model_addr())]);
         let clip_object = abi_call2!(RES_MDL_GET_RES_NODE_8023B2A0, part.as_mut_ptr() as u32, clip_id as u32) as usize;

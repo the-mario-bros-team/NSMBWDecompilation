@@ -12,8 +12,20 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::WmWordCell;
+use crate::game::layouts::Rec80762890Target;
+use crate::game::layouts::Rec80762890Slots;
 use crate::game::layouts::{DBaseActor, DCsSeqMng, DInfo, DaWmDokanRoute, FBase};
 use super::engine::*;
+
+/// Data table at `0x807C_EE40`, indexed by `fn_80762fe0`.
+const TBL_807CEE40: usize = 0x807C_EE40;
+
+/// Data table at `0x8081_5470`, indexed by `fn_80762fe0`.
+const TBL_80815470: usize = 0x8081_5470;
+
+/// Data table at `0x8081_5494`, indexed by `fn_80762fe0`.
+const TBL_80815494: usize = 0x8081_5494;
 
 /// `"cobDokanRoute"`
 const STR_COBDOKANROUTE: usize = 0x8081_5550;
@@ -170,8 +182,8 @@ pub unsafe fn fn_80762890(actor: usize) -> u32 {
     let function = if index < 0 {
         table as usize
     } else {
-        let slots = platform::read_u32(target as usize + table as usize) as usize;
-        platform::read_u32(slots + index as usize) as usize
+        let slots = WmWordCell::at(target as usize + Rec80762890Target::OFFSET_UNK_0 + table as usize).value() as usize;
+        WmWordCell::at(slots + Rec80762890Slots::OFFSET_UNK_0 + index as usize).value() as usize
     };
     abi_call1!(function, target);
 
@@ -710,12 +722,12 @@ pub unsafe fn fn_80762fe0(this: usize) {
     let fbase = FBase::at(this);
     let state = fbase.params();
     let index = state as u8;
-    let name = platform::read_u32(crate::platform::rel(0x8081_5470) + index as usize * 4);
+    let name = platform::read_u32(crate::platform::rel(TBL_80815470) + index as usize * 4);
     let resolved = abi_call1!(D_WM_LIB_GET_COURSE_NO_FROM_POINT_NAME, name);
     let manager = platform::read_u32(0x8042_9F7C) as usize;
     let info = DInfo::at(manager);
     let owner = info.unk_44();
-    let flag = platform::read_u8(crate::platform::rel(0x807C_EE40) + index as usize);
+    let flag = platform::read_u8(crate::platform::rel(TBL_807CEE40) + index as usize);
     let mode = platform::read_u8(0x8042_A24D);
     dokan_route.set_unk_25c(0);
     let matched = if flag != 0 {
@@ -724,7 +736,7 @@ pub unsafe fn fn_80762fe0(this: usize) {
         abi_call3!(D_WM_LIB_IS_COURSE_FIRST_URA_CLEAR, mode, resolved, owner) != 0
     };
     if matched {
-        let value = platform::read_u16(crate::platform::rel(0x8081_5494) + index as usize * 0x18 + 0x14) as i16;
+        let value = platform::read_u16(crate::platform::rel(TBL_80815494) + index as usize * 0x18 + 0x14) as i16;
         dokan_route.set_unk_258(value as i32 as u32);
         dokan_route.set_unk_25c(1);
     }
@@ -771,13 +783,13 @@ pub unsafe fn fn_80762ea0(this: usize) {
     let variant = (fbase.params() & 0xFF) as usize;
     let name = abi_call1!(
         D_WM_LIB_GET_COURSE_NO_FROM_POINT_NAME,
-        platform::read_u32(crate::platform::rel(0x8081_5470) + variant * 4)
+        platform::read_u32(crate::platform::rel(TBL_80815470) + variant * 4)
     );
     let mut value = platform::read_f32(crate::platform::rel(0x807C_EE5C));
     let board = platform::read_u32(0x8042_9F7C) as usize;
     let info = DInfo::at(board);
     let player = platform::read_u8(0x8042_A24D) as u32;
-    let kind = platform::read_u8(crate::platform::rel(0x807C_EE40) + variant);
+    let kind = platform::read_u8(crate::platform::rel(TBL_807CEE40) + variant);
     if kind == 1 {
         if abi_call2!(D_WM_LIB_IS_COURSE_OMOTE_CLEAR, player, name) != 0
             && abi_call3!(D_WM_LIB_IS_COURSE_FIRST_OMOTE_CLEAR, player, name, info.unk_44()) == 0

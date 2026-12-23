@@ -15,6 +15,12 @@ use crate::game::layouts::WmByteCell;
 use crate::game::layouts::{DBaseActor, DWmActor, DaWmCastle, FBase};
 use super::engine::*;
 
+/// Data table at `0x807C_ECF8`, indexed by `da_wm_castle_create_model`.
+const TBL_807CECF8: usize = 0x807C_ECF8;
+
+/// Data table at `0x8081_4C70`, indexed by `da_wm_castle_create_model`.
+const TBL_80814C70: usize = 0x8081_4C70;
+
 /// `"cobCastle"`
 const STR_COBCASTLE: usize = 0x8081_4C90;
 /// `"g3d/model.brres"`
@@ -200,7 +206,7 @@ pub unsafe fn da_wm_castle_create_model(actor: usize) {
         0
     );
     for index in 0..4usize {
-        let name = platform::read_u32(crate::platform::rel(0x8081_4C70) + index * 4);
+        let name = platform::read_u32(crate::platform::rel(TBL_80814C70) + index * 4);
         let mut binding = crate::platform::GuestLocal::new( model[0]);
         let mut pane = crate::platform::GuestLocal::new( abi_call2!(RES_FILE_GET_RES_ANM_CHR, actor + 0x1A8, name));
         let slot = actor + 0x1B8 + index * 0x38;
@@ -213,7 +219,7 @@ pub unsafe fn da_wm_castle_create_model(actor: usize) {
             0
         );
         WmByteCell::at(actor + DaWmCastle::OFFSET_UNK_1EC + index * 0x38).set_value(
-            platform::read_u8(crate::platform::rel(0x807C_ECF8) + index),
+            platform::read_u8(crate::platform::rel(TBL_807CECF8) + index),
         );
         call_f32_u32(BANM_SET_RATE, platform::read_f32(crate::platform::rel(0x807C_ED08)), slot as u32);
         call_f32_u32(FANM_SET_FRAME, platform::read_f32(crate::platform::rel(0x807C_ED08)), slot as u32);

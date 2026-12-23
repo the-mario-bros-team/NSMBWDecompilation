@@ -14,6 +14,15 @@ use crate::game::bases::*;
 use super::engine::*;
 use crate::game::layouts::{DBaseActor, DaWmSmallCloud, FBase};
 
+/// Data table at `0x8081_7EE0`, indexed by `da_wm_small_cloud_create_model`.
+const TBL_80817EE0: usize = 0x8081_7EE0;
+
+/// Data table at `0x8081_7F38`, indexed by `fn_8077a000`.
+const TBL_80817F38: usize = 0x8081_7F38;
+
+/// Data table at `0x8083_2BB0`, indexed by `da_wm_small_cloud_create_model`.
+const TBL_80832BB0: usize = 0x8083_2BB0;
+
 /// `"g3d/model.brres"`
 const STR_G3D_MODEL_BRRES: usize = 0x8081_7EF8;
 /// `daWmSmallCloud_c`'s vtable.
@@ -125,7 +134,7 @@ pub unsafe fn fn_8077a000(this: usize, _r4: u32, _r5: u32, r6: u32) -> u32 {
     abi_call4!(
         DA_WM_MAP_GET_NODE_POS,
         platform::read_u32(0x8042_A18C),
-        platform::read_u32(crate::platform::rel(0x8081_7F38) + index * 4),
+        platform::read_u32(crate::platform::rel(TBL_80817F38) + index * 4),
         body.pos().addr,
         r6
     )
@@ -198,7 +207,7 @@ pub unsafe fn da_wm_small_cloud_create_model(this: usize) {
     let mut model = crate::platform::GuestLocal::new( [abi_call2!(
         RES_FILE_GET_RES_MDL,
         this + 0x1A8,
-        platform::read_u32(crate::platform::rel(0x8081_7EE0) + variant * 4)
+        platform::read_u32(crate::platform::rel(TBL_80817EE0) + variant * 4)
     )]);
     abi_call6!(
         SMDL_CREATE,
@@ -215,7 +224,7 @@ pub unsafe fn da_wm_small_cloud_create_model(this: usize) {
         for index in 0..4 {
             platform::write_u32(
                 crate::platform::rel(0x8083_2BB0) + index * 4,
-                platform::read_u32(crate::platform::rel(0x8081_7EE0) + index * 4),
+                platform::read_u32(crate::platform::rel(TBL_80817EE0) + index * 4),
             );
         }
         platform::write_u8(crate::platform::rel(0x8083_2BC0), 1);
@@ -224,7 +233,7 @@ pub unsafe fn da_wm_small_cloud_create_model(this: usize) {
     let mut clip = crate::platform::GuestLocal::new( [abi_call2!(
         RES_FILE_GET_RES_ANM_CHR,
         this + 0x1A8,
-        platform::read_u32(crate::platform::rel(0x8083_2BB0) + variant * 4)
+        platform::read_u32(crate::platform::rel(TBL_80832BB0) + variant * 4)
     )]);
     let mut model_copy = crate::platform::GuestLocal::new( [model[0]]);
     abi_call5!(

@@ -15,6 +15,12 @@ use crate::game::layouts::WmByteCell;
 use super::engine::*;
 use crate::game::layouts::{DBaseActor, DWmActor, DWmDemoActor, DaWmSurrender};
 
+/// Data table at `0x807D_02D8`, indexed by `da_wm_surrender_create_model`.
+const TBL_807D02D8: usize = 0x807D_02D8;
+
+/// Data table at `0x8081_C148`, indexed by `da_wm_surrender_create_model`.
+const TBL_8081C148: usize = 0x8081_C148;
+
 /// `"cobSurrender"`
 const STR_COBSURRENDER: usize = 0x8081_C160;
 /// `"g3d/model.brres"`
@@ -202,7 +208,7 @@ pub unsafe fn da_wm_surrender_create_model(actor: usize) {
         let clip = abi_call2!(
             RES_FILE_GET_RES_ANM_CHR,
             actor + 0x1A4,
-            platform::read_u32(crate::platform::rel(0x8081_C148) + slot * 4)
+            platform::read_u32(crate::platform::rel(TBL_8081C148) + slot * 4)
         );
         let mut model_word = crate::platform::GuestLocal::new( [model]);
         let mut clip_word = crate::platform::GuestLocal::new( [clip]);
@@ -218,7 +224,7 @@ pub unsafe fn da_wm_surrender_create_model(actor: usize) {
         // observed: 0x807D02D8 = 1, 0x807D02DC = 0 - the first slot starts
         // enabled, the second disabled.
         WmByteCell::at(actor + DaWmSurrender::OFFSET_UNK_21C + slot * 0x38).set_value(
-            platform::read_u32(crate::platform::rel(0x807D_02D8) + slot * 4) as u8,
+            platform::read_u32(crate::platform::rel(TBL_807D02D8) + slot * 4) as u8,
         );
         call_f32_u32(
             BANM_SET_RATE,

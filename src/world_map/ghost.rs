@@ -16,6 +16,12 @@ use crate::game::layouts::WmByteCell;
 use super::engine::*;
 use crate::game::layouts::{DBaseActor, DWmDemoActor, DaWmGhost};
 
+/// Data table at `0x807C_EE88`, indexed by `da_wm_ghost_create_model`.
+const TBL_807CEE88: usize = 0x807C_EE88;
+
+/// Data table at `0x8081_5738`, indexed by `da_wm_ghost_create_model`.
+const TBL_80815738: usize = 0x8081_5738;
+
 /// `"cobGhost"`
 const STR_COBGHOST: usize = 0x8081_5760;
 /// `"g3d/model.brres"`
@@ -598,7 +604,7 @@ pub unsafe fn da_wm_ghost_create_model(this: usize) {
         let mut part = crate::platform::GuestLocal::new( abi_call2!(
             RES_FILE_GET_RES_ANM_CHR,
             holder.as_mut_ptr() as u32,
-            platform::read_u32(crate::platform::rel(0x8081_5738) + i * 4)
+            platform::read_u32(crate::platform::rel(TBL_80815738) + i * 4)
         ));
         let mut model_value = crate::platform::GuestLocal::new( model[0]);
         abi_call5!(
@@ -610,7 +616,7 @@ pub unsafe fn da_wm_ghost_create_model(this: usize) {
             0
         );
         WmByteCell::at(this + DaWmGhost::OFFSET_UNK_1E8 + i * 0x38).set_value(
-            platform::read_u32(crate::platform::rel(0x807C_EE88) + i * 4) as u8,
+            platform::read_u32(crate::platform::rel(TBL_807CEE88) + i * 4) as u8,
         );
         call_f32_u32(BANM_SET_RATE, platform::read_f32(crate::platform::rel(0x807C_EEA0)), slot as u32);
         call_f32_u32(FANM_SET_FRAME, platform::read_f32(crate::platform::rel(0x807C_EEA0)), slot as u32);

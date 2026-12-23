@@ -1,0 +1,12 @@
+{
+  "name": "Rec8010c420This",
+  "fields": [
+    {
+      "offset": 772,
+      "size": 1,
+      "type": "WmByteCell[]",
+      "name": "unk_304",
+      "note": "array; elements are read through WmByteCell"
+    }
+  ]
+}

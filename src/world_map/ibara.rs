@@ -16,6 +16,12 @@ use crate::game::layouts::WmIntCell;
 use crate::game::layouts::{DBaseActor, DInfo, DWmDemoActor, DaWmIbara, Rec80790280ClipObject};
 use super::engine::*;
 
+/// Data table at `0x8081_A938`, indexed by `da_wm_ibara_create_model`.
+const TBL_8081A938: usize = 0x8081_A938;
+
+/// Data table at `0x8081_ABA0`, indexed by `fn_807901e0`.
+const TBL_8081ABA0: usize = 0x8081_ABA0;
+
 /// `"g3d/model.brres"`
 const STR_G3D_MODEL_BRRES: usize = 0x8081_A950;
 /// `"CS_W5_Ibara"`
@@ -195,7 +201,7 @@ pub unsafe fn fn_80790160(this: usize) {
 pub unsafe fn fn_807901e0(this: usize) {
     let mut slot = 0usize;
     while slot < 0x15 {
-        let name = platform::read_u32(crate::platform::rel(0x8081_ABA0) + slot * 4);
+        let name = platform::read_u32(crate::platform::rel(TBL_8081ABA0) + slot * 4);
         if abi_call2!(0x802E_1AB4, name, crate::platform::rel(0x8081_AB94u32)) == 0 {
             WmWordCell::at(this + DaWmIbara::OFFSET_UNK_260 + slot * 4).set_value(0xFFFF_FFFF);
         } else {
@@ -364,7 +370,7 @@ pub unsafe fn da_wm_ibara_create_model(actor: usize) {
     let variant = (ibara.unk_214() as u32) as usize;
     // observed: `0x8081A938` is `{0x8081A8E8, 0x8081A8F8, 0x8081A908,
     // 0x8081A918, 0x8081A928}`; variant 0 is `CS_W5_Ibara_AB`.
-    let clip_name = platform::read_u32(crate::platform::rel(0x8081_A938) + variant * 4);
+    let clip_name = platform::read_u32(crate::platform::rel(TBL_8081A938) + variant * 4);
 
     // The model/resource name is `CS_W5_Ibara`; the factories take the address
     // of the word holding the resource pointer.

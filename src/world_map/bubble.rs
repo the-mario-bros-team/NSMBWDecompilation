@@ -12,9 +12,19 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::Rec8075e530Base;
 use crate::game::layouts::WmFloatCell;
 use crate::game::layouts::{DBaseActor, DWmActor, DWmDemoActor, DaWmBubble, DaWmPlayer, FBase, Rec8075ccb0Slot, Rec8075cef0Record, Rec8075e430Record, Rec8075e430Slot, Ret802B9210};
 use super::engine::*;
+
+/// Data table at `0x8081_49BC`, indexed by `da_wm_bubble_create_model`.
+const TBL_808149BC: usize = 0x8081_49BC;
+
+/// Data table at `0x8081_49C8`, indexed by `da_wm_bubble_create_model`.
+const TBL_808149C8: usize = 0x8081_49C8;
+
+/// Data table at `0x8081_49D4`, indexed by `da_wm_bubble_create_model`.
+const TBL_808149D4: usize = 0x8081_49D4;
 
 /// `"bubble"`
 const STR_BUBBLE: usize = 0x8081_49F4;
@@ -354,7 +364,7 @@ pub unsafe fn da_wm_bubble_create_model(actor: usize) {
         let surface = actor + 0x1AC + index * 0x40;
         let animation = actor + 0x314 + index * 0x2C;
         let material = actor + 0x26C + index * 0x38;
-        let name = platform::read_u32(crate::platform::rel(0x8081_49BC) + index * 4);
+        let name = platform::read_u32(crate::platform::rel(TBL_808149BC) + index * 4);
         let mut pane = crate::platform::GuestLocal::new( abi_call2!(RES_FILE_GET_RES_MDL, archive.as_mut_ptr() as u32, name));
         abi_call6!(
             MDL_CREATE,
@@ -366,8 +376,8 @@ pub unsafe fn da_wm_bubble_create_model(actor: usize) {
             0
         );
         abi_call1!(0x800F_2A30, surface);
-        if platform::read_u32(crate::platform::rel(0x8081_49C8) + index * 4) != 0 {
-            let mut clip = crate::platform::GuestLocal::new( abi_call2!(RES_FILE_GET_RES_ANM_TEX_SRT, archive.as_mut_ptr() as u32, platform::read_u32(crate::platform::rel(0x8081_49C8) + index * 4)));
+        if platform::read_u32(crate::platform::rel(TBL_808149C8) + index * 4) != 0 {
+            let mut clip = crate::platform::GuestLocal::new( abi_call2!(RES_FILE_GET_RES_ANM_TEX_SRT, archive.as_mut_ptr() as u32, platform::read_u32(crate::platform::rel(TBL_808149C8) + index * 4)));
             let mut pair = crate::platform::GuestLocal::new( [*pane, *clip]);
             abi_call6!(
                 ANM_TEX_SRT_CREATE,
@@ -394,8 +404,8 @@ pub unsafe fn da_wm_bubble_create_model(actor: usize) {
             );
             vmethod1(surface, 0x18, animation as u32);
         }
-        if platform::read_u32(crate::platform::rel(0x8081_49D4) + index * 4) != 0 {
-            let mut second = crate::platform::GuestLocal::new( abi_call2!(RES_FILE_GET_RES_ANM_CHR, archive.as_mut_ptr() as u32, platform::read_u32(crate::platform::rel(0x8081_49D4) + index * 4)));
+        if platform::read_u32(crate::platform::rel(TBL_808149D4) + index * 4) != 0 {
+            let mut second = crate::platform::GuestLocal::new( abi_call2!(RES_FILE_GET_RES_ANM_CHR, archive.as_mut_ptr() as u32, platform::read_u32(crate::platform::rel(TBL_808149D4) + index * 4)));
             let mut pair = crate::platform::GuestLocal::new( [*pane, *second]);
             abi_call5!(
                 ANM_CHR_CREATE,
@@ -1030,8 +1040,8 @@ pub unsafe fn fn_8075e530(actor: usize) {
     let mut base = actor;
     for _ in 0..2usize {
         for offset in [0x3C4usize, 0x440, 0x4BC, 0x538, 0x5B4] {
-            let aged = platform::read_f32(base + offset) - step;
-            platform::write_f32(base + offset, if aged < floor { floor } else { aged });
+            let aged = WmFloatCell::at(base + Rec8075e530Base::OFFSET_UNK_0 + offset).value() - step;
+            WmFloatCell::at(base + Rec8075e530Base::OFFSET_UNK_0 + offset).set_value(if aged < floor { floor } else { aged });
         }
         base += 0x26C;
     }

@@ -3,6 +3,12 @@
   "base": "daPlBase_c",
   "fields": [
     {
+      "offset": 4148,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_1034"
+    },
+    {
       "offset": 5420,
       "size": 4,
       "type": "f32",

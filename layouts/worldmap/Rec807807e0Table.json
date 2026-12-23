@@ -1,0 +1,19 @@
+{
+  "name": "Rec807807e0Table",
+  "fields": [
+    {
+      "offset": 664,
+      "size": 4,
+      "type": "WmWordCell[]",
+      "name": "unk_298",
+      "note": "array; elements are read through WmWordCell"
+    },
+    {
+      "offset": 668,
+      "size": 4,
+      "type": "WmFloatCell[]",
+      "name": "unk_29c",
+      "note": "array; elements are read through WmFloatCell"
+    }
+  ]
+}

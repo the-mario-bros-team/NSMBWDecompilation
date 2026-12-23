@@ -11,8 +11,19 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::WmFloatCell;
+use crate::game::layouts::Rec80770970Probe;
 use crate::game::layouts::{ActorProf272, ActorProf280, DBaseActor, DWCamera, DWmDemoActor, DaWmKoopaShip, DaWmPlayer, FBase, Obj808327E0, Obj808327EC, Rec8076e660Found, Rec8076eaa0Manager, Rec8076ef80First, Rec8076ef80Object, Rec8076ef80Second, Rec8076ff80Record, Rec807706b0Owner, Rec80770aa0Actor, Rec80770c50Owner, RecDaWmKoopaShipSetupActor, WmKoopaShipUnk1e0, WmKoopaShipUnk4b4};
 use super::engine::*;
+
+/// Data table at `0x8081_6D30`, indexed by `fn_8076ecf0`.
+const TBL_80816D30: usize = 0x8081_6D30;
+
+/// Data table at `0x8083_2800`, indexed by `fn_8076ef80`.
+const TBL_80832800: usize = 0x8083_2800;
+
+/// Data table at `0x8083_2880`, indexed by `fn_8076ef80`.
+const TBL_80832880: usize = 0x8083_2880;
 
 /// `"cobKoopaShip"`
 const STR_COBKOOPASHIP: usize = 0x8081_6D68;
@@ -573,7 +584,7 @@ pub unsafe fn fn_80770970(actor: usize, probe: *const f32) -> u32 {
     let mut result = 0u32;
     let side = call0_ret(0x800F_C040);
     if side == 0 {
-        if body.pos().z() < platform::read_f32(probe as usize + (2) * 4) {
+        if body.pos().z() < WmFloatCell::at(probe as usize + Rec80770970Probe::OFFSET_UNK_0 + (2) * 4).value() {
             result = 1;
         }
     } else if side == 1 && platform::read_f32(probe as usize) < body.pos().x() {
@@ -1128,7 +1139,7 @@ pub unsafe fn fn_8076ecf0(this: usize) {
         let part = crate::platform::GuestLocal::new( abi_call2!(
             RES_FILE_GET_RES_ANM_CHR,
             (holder.as_ptr() as *const u32) as u32,
-            platform::read_u32(crate::platform::rel(0x8081_6D30) + i * 4),
+            platform::read_u32(crate::platform::rel(TBL_80816D30) + i * 4),
         ));
         let record = this + 0x3D8 + i * 0x38;
         // observed: the C's overlapping `local_34`/`local_38` pair is just
@@ -1841,7 +1852,7 @@ pub unsafe fn fn_8076ef80(this: usize, state: i32, flag: i32) {
                 0x807C_F2AC, 0x807C_F2B4, 0x807C_F2B8,
             ];
             for (index, source) in SOURCES.iter().enumerate() {
-                platform::write_u32(crate::platform::rel(0x8083_2800) + index * 4, platform::read_u32(crate::platform::rel(*source)));
+                platform::write_u32(crate::platform::rel(TBL_80832800) + index * 4, platform::read_u32(crate::platform::rel(*source)));
             }
             platform::write_u8(crate::platform::rel(0x8083_27FC), 1);
         }
@@ -1859,7 +1870,7 @@ pub unsafe fn fn_8076ef80(this: usize, state: i32, flag: i32) {
                 0x807C_F2C8, 0x807C_F2B4, 0x807C_F2CC,
             ];
             for (index, source) in SOURCES.iter().enumerate() {
-                platform::write_u32(crate::platform::rel(0x8083_2880) + index * 4, platform::read_u32(crate::platform::rel(*source)));
+                platform::write_u32(crate::platform::rel(TBL_80832880) + index * 4, platform::read_u32(crate::platform::rel(*source)));
             }
             platform::write_u8(crate::platform::rel(0x8083_2878), 1);
         }

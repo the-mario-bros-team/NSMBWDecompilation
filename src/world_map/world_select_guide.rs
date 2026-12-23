@@ -12,6 +12,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::WmWordCell;
+use crate::game::layouts::FBase;
 use crate::game::layouts::{DWorldSelectGuide, Rec807be160Child, WorldSelectGuideUnk210};
 use super::engine::*;
 
@@ -98,7 +100,7 @@ pub unsafe fn fn_807be160(this: usize) {
     first_obj.set_unk_bb(first_obj.unk_bb() & 0xFE);
 
     for offset in [0x214usize, 0x218, 0x21C] {
-        let child = platform::read_u32(this + offset) as usize;
+        let child = WmWordCell::at(this + FBase::OFFSET_ID + offset).value() as usize;
         Rec807be160Child::at(child).set_unk_bb(Rec807be160Child::at(child).unk_bb() & 0xFE);
     }
 

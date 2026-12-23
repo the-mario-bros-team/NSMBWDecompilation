@@ -4,6 +4,13 @@
   "vptr": 0,
   "fields": [
     {
+      "offset": 0,
+      "size": 4,
+      "type": "WmWordCell[]",
+      "name": "unk_0",
+      "note": "array; elements are read through WmWordCell"
+    },
+    {
       "offset": 152,
       "size": 4,
       "type": "f32",

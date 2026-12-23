@@ -14,6 +14,30 @@ use crate::game::bases::*;
 use crate::game::layouts::{DBaseActor, DWmActor, DaWmSandPillar, FBase, Rec80778a50Owner};
 use super::engine::*;
 
+/// Data table at `0x807C_F510`, indexed by `da_wm_sand_pillar_execute_state_move_ready`.
+const TBL_807CF510: usize = 0x807C_F510;
+
+/// Data table at `0x807C_F51C`, indexed by `fn_80777ba0`.
+const TBL_807CF51C: usize = 0x807C_F51C;
+
+/// Data table at `0x807C_F528`, indexed by `da_wm_sand_pillar_initialize_state_bottom_wait`.
+const TBL_807CF528: usize = 0x807C_F528;
+
+/// Data table at `0x807C_F534`, indexed by `da_wm_sand_pillar_execute_state_move_up`.
+const TBL_807CF534: usize = 0x807C_F534;
+
+/// Data table at `0x807C_F540`, indexed by `da_wm_sand_pillar_execute_state_move_ready`.
+const TBL_807CF540: usize = 0x807C_F540;
+
+/// Data table at `0x807C_F54C`, indexed by `da_wm_sand_pillar_execute_state_move_up`.
+const TBL_807CF54C: usize = 0x807C_F54C;
+
+/// Data table at `0x807C_F564`, indexed by `da_wm_sand_pillar_initialize_state_bottom_wait`.
+const TBL_807CF564: usize = 0x807C_F564;
+
+/// Data table at `0x807C_F570`, indexed by `da_wm_sand_pillar_initialize_state_top_wait`.
+const TBL_807CF570: usize = 0x807C_F570;
+
 /// `"cobSandpillar"`
 const STR_COBSANDPILLAR: usize = 0x8081_7830;
 /// `"g3d/model.brres"`
@@ -299,8 +323,8 @@ pub unsafe fn da_wm_sand_pillar_execute_state_move_up(this: usize) {
     let body = DBaseActor::at(this);
     let fbase = FBase::at(this);
     let index = (fbase.params() & 0xFF) as usize * 4;
-    let lower = platform::read_f32(crate::platform::rel(0x807C_F534) + index);
-    let upper = platform::read_f32(crate::platform::rel(0x807C_F54C) + index);
+    let lower = platform::read_f32(crate::platform::rel(TBL_807CF534) + index);
+    let upper = platform::read_f32(crate::platform::rel(TBL_807CF54C) + index);
     platform::call1(crate::platform::rel(0x8077_7F60), this as u32);
 
     let height = body.scale().y() + sand_pillar.unk_4f4();
@@ -356,8 +380,8 @@ pub unsafe fn da_wm_sand_pillar_execute_state_move_ready(this: usize) {
     let body = DBaseActor::at(this);
     let fbase = FBase::at(this);
     let index = (fbase.params() & 0xFF) as usize * 4;
-    let upper = platform::read_f32(crate::platform::rel(0x807C_F540) + index);
-    let limit = platform::read_f32(crate::platform::rel(0x807C_F54C) + index);
+    let upper = platform::read_f32(crate::platform::rel(TBL_807CF540) + index);
+    let limit = platform::read_f32(crate::platform::rel(TBL_807CF54C) + index);
 
     if sand_pillar.unk_4ec() == 1 {
         let previous = body.scale().y();
@@ -370,9 +394,9 @@ pub unsafe fn da_wm_sand_pillar_execute_state_move_ready(this: usize) {
         body.scale().set_y(body.scale().y() + step);
         if zero == step {
             if old_step > zero {
-                sand_pillar.set_unk_4f8(-platform::read_f32(crate::platform::rel(0x807C_F510) + index));
+                sand_pillar.set_unk_4f8(-platform::read_f32(crate::platform::rel(TBL_807CF510) + index));
             } else if old_step < zero {
-                sand_pillar.set_unk_4f8(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_F510) + index)));
+                sand_pillar.set_unk_4f8(f32::from_bits(platform::read_u32(crate::platform::rel(TBL_807CF510) + index)));
             }
         }
         let current = body.scale().y();
@@ -603,7 +627,7 @@ pub unsafe fn da_wm_sand_pillar_initialize_state_top_wait(this: usize) {
         sand_pillar.chr_anim_addr(),
     );
     let index = (fbase.params() & 0xFF) as usize;
-    sand_pillar.set_unk_4f0(platform::read_u32(crate::platform::rel(0x807C_F570) + index * 4));
+    sand_pillar.set_unk_4f0(platform::read_u32(crate::platform::rel(TBL_807CF570) + index * 4));
 }
 
 /// Resets a per-type float object to rate `1.0`, clears its start value and
@@ -641,7 +665,7 @@ pub unsafe fn da_wm_sand_pillar_initialize_state_top_wait_forever(this: usize) {
     );
     sand_pillar.set_unk_4f4(platform::read_f32(crate::platform::rel(0x807C_F584)));
     let index = (fbase.params() & 0xFF) as usize;
-    sand_pillar.set_unk_4f0(platform::read_u32(crate::platform::rel(0x807C_F570) + index * 4));
+    sand_pillar.set_unk_4f0(platform::read_u32(crate::platform::rel(TBL_807CF570) + index * 4));
 }
 
 /// Resets a per-type float object to rate `0.0` and stores the negated table
@@ -681,7 +705,7 @@ pub unsafe fn da_wm_sand_pillar_initialize_state_move_down(this: usize) {
     );
     sand_pillar.set_unk_4f4(platform::read_f32(crate::platform::rel(0x807C_F584)));
     let index = (fbase.params() & 0xFF) as usize;
-    sand_pillar.set_unk_4f8(-platform::read_f32(crate::platform::rel(0x807C_F510) + index * 4));
+    sand_pillar.set_unk_4f8(-platform::read_f32(crate::platform::rel(TBL_807CF510) + index * 4));
 }
 
 /// Runs the spawn initialisation of the sand pillar.
@@ -726,7 +750,7 @@ pub unsafe fn fn_80777ba0(this: usize) -> u32 {
     crate::platform::in_frame(crate::platform::rel(0x8077_7D20u32), || da_wm_sand_pillar_calc_model(this));
 
     let index = (fbase.params() & 0xFF) as usize * 4;
-    let height = platform::read_f32(crate::platform::rel(0x807C_F51C) + index); // -320.0
+    let height = platform::read_f32(crate::platform::rel(TBL_807CF51C) + index); // -320.0
     sand_pillar.set_unk_254(body.pos().x());
     body.pos().set_y(height);
     sand_pillar.set_unk_258(height);
@@ -813,8 +837,8 @@ pub unsafe fn da_wm_sand_pillar_initialize_state_bottom_wait(this: usize) {
     let body = DBaseActor::at(this);
     let fbase = FBase::at(this);
     let index = (fbase.params() & 0xFF) as usize * 4;
-    sand_pillar.set_unk_4f0(platform::read_u32(crate::platform::rel(0x807C_F564) + index));
-    body.scale().set_y(platform::read_f32(crate::platform::rel(0x807C_F528) + index));
+    sand_pillar.set_unk_4f0(platform::read_u32(crate::platform::rel(TBL_807CF564) + index));
+    body.scale().set_y(platform::read_f32(crate::platform::rel(TBL_807CF528) + index));
 
     let clip = abi_call2!(RES_FILE_GET_RES_ANM_CHR, this + 0x1A8, crate::platform::rel(STR_COBSANDPILLAR)); // "cobSandPillar"
     let mut local = crate::platform::GuestLocal::new( [clip]);
@@ -867,7 +891,7 @@ pub unsafe fn da_wm_sand_pillar_initialize_state_bottom_wait_forever(this: usize
     let body = DBaseActor::at(this);
     let fbase = FBase::at(this);
     let index = (fbase.params() & 0xFF) as usize * 4;
-    body.scale().set_y(platform::read_f32(crate::platform::rel(0x807C_F528) + index));
+    body.scale().set_y(platform::read_f32(crate::platform::rel(TBL_807CF528) + index));
 
     let clip = abi_call2!(RES_FILE_GET_RES_ANM_CHR, this + 0x1A8, crate::platform::rel(STR_COBSANDPILLAR)); // "cobSandPillar"
     let mut local = crate::platform::GuestLocal::new( [clip]);
@@ -924,7 +948,7 @@ pub unsafe fn da_wm_sand_pillar_execute_state_move_down(this: usize) {
     let body = DBaseActor::at(this);
     let fbase = FBase::at(this);
     let index = (fbase.params() & 0xFF) as usize * 4;
-    let limit = platform::read_f32(crate::platform::rel(0x807C_F528) + index); // 0.5
+    let limit = platform::read_f32(crate::platform::rel(TBL_807CF528) + index); // 0.5
 
     fn_80777f60(this);
 
@@ -989,7 +1013,7 @@ pub unsafe fn da_wm_sand_pillar_initialize_state_top_wait_from_the_start(this: u
     );
 
     let index = (fbase.params() & 0xFF) as usize * 4;
-    body.scale().set_y(platform::read_f32(crate::platform::rel(0x807C_F534) + index)); // 2.0
+    body.scale().set_y(platform::read_f32(crate::platform::rel(TBL_807CF534) + index)); // 2.0
 }
 
 

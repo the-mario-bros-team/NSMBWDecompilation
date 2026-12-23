@@ -15,6 +15,12 @@ use crate::game::bases::*;
 use crate::game::layouts::{DBaseActor, DaWmBros, FBase, SceneA18C};
 use super::engine::*;
 
+/// Data table at `0x8031_BEFC`, indexed by `fn_8078c840`.
+const TBL_8031BEFC: usize = 0x8031_BEFC;
+
+/// Data table at `0x8081_A1E8`, indexed by `fn_8078c840`.
+const TBL_8081A1E8: usize = 0x8081_A1E8;
+
 /// `"bros"`
 const STR_BROS: usize = 0x8081_A274;
 /// `"g3d/bros.brres"`
@@ -210,10 +216,10 @@ pub unsafe fn d_mini_game_cannon_do_walk(object: usize) -> i32 {
 pub unsafe fn fn_8078c840(this: usize) -> i32 {
     let fbase = FBase::at(this);
     let class_word = fbase.params();
-    let names = platform::read_u32(0x8031_BEFC + (((class_word >> 2) & 0x3C) as usize));
+    let names = platform::read_u32(TBL_8031BEFC + (((class_word >> 2) & 0x3C) as usize));
     let mut index = 0u32;
     while index < 0x16 {
-        let name = platform::read_u32(crate::platform::rel(0x8081_A1E8) + (index as usize) * 4);
+        let name = platform::read_u32(crate::platform::rel(TBL_8081A1E8) + (index as usize) * 4);
         let length = abi_call1!(0x802D_C69C, name);
         if abi_call3!(0x802E_1BD0, names, name, length) == 0 {
             return index as i32;

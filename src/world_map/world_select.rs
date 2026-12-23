@@ -11,6 +11,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::RecDWorldSelectInitializeStateIsLandSizeDownScreen;
 use crate::game::layouts::WmWordCell;
 use crate::game::layouts::WmByteCell;
 use crate::game::layouts::{DWorldSelect, Rec807bb9f0Pane, Rec807bba40Pane, Rec807bbc30Pane, RecDWorldSelectExecuteStateIsLandSizeDownEntry, RecDWorldSelectExecuteStateIslandMovePane, RecDWorldSelectExecuteStateIslandMoveRecord, RecDWorldSelectExecuteStateOnStageWaitPane, RecDWorldSelectExecuteStateOnStageWaitReference, RecDWorldSelectExecuteStateSelectExpandSub, RecDWorldSelectExecuteStateSelectRecord, RecDWorldSelectGetIslandMoveAngleFirst, RecDWorldSelectGetIslandMoveAngleSecond, RecDWorldSelectInitializeStateDecisionAnimeEndWaitPane, RecDWorldSelectInitializeStateIsLandSizeDownPane, RecDWorldSelectInitializeStateOpenAnimeEndWaitSelected, WorldSelectUnk20c, WorldSelectUnk268, WorldSelectUnk26c, WorldSelectUnk26cUnk208, WorldSelectUnk26cUnk220, WorldSelectUnk26cUnk224, WorldSelectUnk270, WorldSelectUnk274, WorldSelectUnk278};
@@ -543,7 +544,7 @@ pub unsafe fn d_world_select_initialize_state_open_anime_end_wait(screen: usize)
     select.set_unk_2b5(0);
 
     let selection = select.unk_27c();
-    let selected = platform::read_u32(screen + selection as usize * 4 + 0x248) as usize;
+    let selected = WmWordCell::at(screen + DWorldSelect::OFFSET_UNK_248 + selection as usize * 4).value() as usize;
     if select.unk_2b7() == 0 {
         RecDWorldSelectInitializeStateOpenAnimeEndWaitSelected::at(selected).set_unk_2a0(platform::read_u32(crate::platform::rel(0x807D_0A14)));
     }
@@ -623,7 +624,7 @@ pub unsafe fn d_world_select_initialize_state_is_land_size_down(screen: usize) {
         0x248, 0x24C, 0x250, 0x254, 0x258, 0x25C, 0x260, 0x264, 0x268,
     ];
     for slot in PANE_SLOTS {
-        let pane = platform::read_u32(screen + slot) as usize;
+        let pane = WmWordCell::at(screen + RecDWorldSelectInitializeStateIsLandSizeDownScreen::OFFSET_UNK_0 + slot).value() as usize;
         RecDWorldSelectInitializeStateIsLandSizeDownPane::at(pane).set_unk_277(0);
     }
 }
@@ -1029,7 +1030,7 @@ pub unsafe fn d_world_select_execute_state_on_stage_wait(screen: usize) {
     let save = abi_call2!(D_SAVE_MNG_GET_SAVE_GAME, platform::read_u32(0x8042_A040), 0xFFFF_FFFF);
     for i in 0..10usize {
         let unlock = abi_call3!(D_MJ2D_GAME_IS_WORLD_DATA_FLAG, save, i as u32, 1);
-        platform::write_u8(screen + 0x2A8 + i, (unlock != 0) as u8);
+        WmByteCell::at(screen + DWorldSelect::OFFSET_UNK_2A8 + i).set_value((unlock != 0) as u8);
     }
 
     // 2. mark the `+0x270` object visible and set sound group state 3.
@@ -1067,11 +1068,11 @@ pub unsafe fn d_world_select_execute_state_on_stage_wait(screen: usize) {
     // 5. per-pane state. `raw_sel` is the unclamped selection; the reference
     // float comes from the clamped pane's `+0x294` and is taken before the loop.
     let raw_sel = select.unk_27c() as u32;
-    let reference = platform::read_u32(screen + 0x248 + sel as usize * 4) as usize;
+    let reference = WmWordCell::at(screen + DWorldSelect::OFFSET_UNK_248 + sel as usize * 4).value() as usize;
     let ref_pos = RecDWorldSelectExecuteStateOnStageWaitReference::at(reference).unk_294();
     let count = select.unk_294() + 1;
     for i in 0..count {
-        let pane = platform::read_u32(screen + 0x248 + i as usize * 4) as usize;
+        let pane = WmWordCell::at(screen + DWorldSelect::OFFSET_UNK_248 + i as usize * 4).value() as usize;
         let state = if i as u32 == raw_sel {
             if select.unk_2b7() != 0 {
                 3
@@ -1080,7 +1081,7 @@ pub unsafe fn d_world_select_execute_state_on_stage_wait(screen: usize) {
             }
         } else {
             // `bit31((-b) | b)` is 1 exactly when the unlock byte is non-zero.
-            2 + (platform::read_u8(screen + 0x2A8 + i as usize) != 0) as u32
+            2 + (WmByteCell::at(screen + DWorldSelect::OFFSET_UNK_2A8 + i as usize).value() != 0) as u32
         };
         RecDWorldSelectExecuteStateOnStageWaitPane::at(pane).set_unk_284(state);
         RecDWorldSelectExecuteStateOnStageWaitPane::at(pane).set_unk_298(ref_pos);

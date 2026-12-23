@@ -16,6 +16,15 @@ use crate::game::layouts::WmByteCell;
 use crate::game::layouts::{ActorProf284, DBaseActor, DaWmKoopaJr, DaWmPlayer};
 use super::engine::*;
 
+/// Data table at `0x807C_F1A0`, indexed by `da_wm_koopa_jr_create_model`.
+const TBL_807CF1A0: usize = 0x807C_F1A0;
+
+/// Data table at `0x807C_F238`, indexed by `fn_8076da10`.
+const TBL_807CF238: usize = 0x807C_F238;
+
+/// Data table at `0x8081_6A50`, indexed by `da_wm_koopa_jr_create_model`.
+const TBL_80816A50: usize = 0x8081_6A50;
+
 /// `"koopaJr_all_root"`
 const STR_KOOPAJR_ALL_ROOT: usize = 0x8081_6AB0;
 /// `"koopaJr"`
@@ -526,7 +535,7 @@ pub unsafe fn fn_8076d8b0(this: usize) {
 /// entries read `0, 5, 7, 0xB`.
 pub unsafe fn fn_8076da10(this: usize, index: u32) {
     let koopa_jr = DaWmKoopaJr::at(this);
-    let value = platform::read_u32(crate::platform::rel(0x807C_F238) + index as usize * 4);
+    let value = platform::read_u32(crate::platform::rel(TBL_807CF238) + index as usize * 4);
     koopa_jr.set_unk_340((value) as i32);
 }
 
@@ -654,7 +663,7 @@ pub unsafe fn da_wm_koopa_jr_create_model(this: usize) {
         let clip = abi_call2!(
             RES_FILE_GET_RES_ANM_CHR,
             this + 0x1A4,
-            platform::read_u32(crate::platform::rel(0x8081_6A50) + slot * 4)
+            platform::read_u32(crate::platform::rel(TBL_80816A50) + slot * 4)
         );
         let mut binding = crate::platform::GuestLocal::new( [*model]);
         let mut source = crate::platform::GuestLocal::new( [clip]);
@@ -670,7 +679,7 @@ pub unsafe fn da_wm_koopa_jr_create_model(this: usize) {
         );
         // observed: the six bytes at 0x807CF1A0 are all zero.
         WmByteCell::at(this + DaWmKoopaJr::OFFSET_UNK_21C + slot * 0x38).set_value(
-            platform::read_u8(crate::platform::rel(0x807C_F1A0) + slot),
+            platform::read_u8(crate::platform::rel(TBL_807CF1A0) + slot),
         );
         // observed: 0x807CF230 is 0.0f.
         call_f32_u32(BANM_SET_RATE, platform::read_f32(crate::platform::rel(0x807C_F230)), record as u32);
@@ -837,7 +846,7 @@ pub unsafe fn fn_8076e490(this: usize, index: usize, f1: f32, f2: f32, f3: f32) 
         binding[0] = abi_call2!(
             RES_FILE_GET_RES_ANM_CHR,
             this + 0x1A4,
-            platform::read_u32(crate::platform::rel(0x8081_6A50) + index * 4)
+            platform::read_u32(crate::platform::rel(TBL_80816A50) + index * 4)
         );
         let slot = this + index * 0x38 + 0x1E8;
         abi_call4!(
@@ -845,7 +854,7 @@ pub unsafe fn fn_8076e490(this: usize, index: usize, f1: f32, f2: f32, f3: f32) 
             slot,
             this + 0x1A8,
             binding.as_mut_ptr() as u32,
-            platform::read_u32(crate::platform::rel(0x807C_F1A0) + index * 4)
+            platform::read_u32(crate::platform::rel(TBL_807CF1A0) + index * 4)
         );
         call_f32_u32x2(MDL_SET_ANM, f1, (this + 0x1A8) as u32, slot as u32);
         call_f32_u32(BANM_SET_RATE, f2, slot as u32);

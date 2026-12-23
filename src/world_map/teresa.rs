@@ -15,6 +15,12 @@ use crate::game::layouts::WmByteCell;
 use crate::game::layouts::{DBaseActor, DWmDemoActor, DaWmTeresa, FBase, Rec807836f0State, RetResMdlGetResNode8023b300, WmTeresaUnk430, WmTeresaUnk434};
 use super::engine::*;
 
+/// Data table at `0x807C_F85C`, indexed by `da_wm_teresa_create_model`.
+const TBL_807CF85C: usize = 0x807C_F85C;
+
+/// Data table at `0x807C_F868`, indexed by `da_wm_teresa_create_model`.
+const TBL_807CF868: usize = 0x807C_F868;
+
 /// `"skl_root"`
 const STR_SKL_ROOT: usize = 0x8081_8884;
 /// `"teresaA"`
@@ -784,7 +790,7 @@ pub unsafe fn da_wm_teresa_create_model(this: usize) {
         let pane = crate::platform::GuestLocal::new( abi_call2!(RES_FILE_GET_RES_MDL, this + 0x1AC, pane_names[i] as u32));
         let pane_ptr = (pane.as_ptr() as *const u32) as u32;
         // observed: `[0x807CF85C + i*4]` is zero for i = 0..2 in the image.
-        let index = platform::read_u32(crate::platform::rel(0x807C_F85C) + i * 4);
+        let index = platform::read_u32(crate::platform::rel(TBL_807CF85C) + i * 4);
 
         let chr = abi_call2!(RES_FILE_GET_RES_ANM_CHR, this + 0x1AC, name);
         if chr != 0 {
@@ -841,7 +847,7 @@ pub unsafe fn da_wm_teresa_create_model(this: usize) {
         let name = anim_names[i] as u32;
         let pane = this + 0x1B0 + i * 0x40;
         // observed: `[0x807CF868 + i*4]` is zero for i = 0..2.
-        let index = platform::read_u32(crate::platform::rel(0x807C_F868) + i * 4) as usize;
+        let index = platform::read_u32(crate::platform::rel(TBL_807CF868) + i * 4) as usize;
 
         if abi_call2!(RES_FILE_GET_RES_ANM_CLR, this + 0x1AC, name) != 0 {
             call_f32_u32x2(

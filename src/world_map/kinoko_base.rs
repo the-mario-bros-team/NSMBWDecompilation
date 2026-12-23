@@ -12,6 +12,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::WmWordCell;
+use crate::game::layouts::RecDaWmKinokoBaseCreateModelIds;
 use super::engine::*;
 use crate::game::layouts::{DBaseActor, DWmActor, DWmDemoActor, DaWmKinokoBase, FBase};
 
@@ -211,7 +213,7 @@ pub unsafe fn da_wm_kinoko_base_create_model(this: usize) {
         let mut clip = crate::platform::GuestLocal::new( abi_call2!(
             RES_FILE_GET_RES_ANM_CHR,
             this + 0x280,
-            platform::read_u32(ids + i * 4),
+            WmWordCell::at(ids + RecDaWmKinokoBaseCreateModelIds::OFFSET_UNK_0 + i * 4).value(),
         ));
         let mut model = crate::platform::GuestLocal::new( *body);
         abi_call5!(

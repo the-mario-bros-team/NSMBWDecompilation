@@ -15,6 +15,9 @@ use crate::game::bases::*;
 use super::engine::*;
 use crate::game::layouts::{DBaseActor, DWmDemoActor, DaWmDancePakkun, FBase};
 
+/// Data table at `0x8081_51D4`, indexed by `da_wm_dance_pakkun_calc_model_80762010`.
+const TBL_808151D4: usize = 0x8081_51D4;
+
 /// `"pakkun"`
 const STR_PAKKUN: usize = 0x8081_5240;
 /// `"g3d/pakkun.brres"`
@@ -432,7 +435,7 @@ pub unsafe fn da_wm_dance_pakkun_calc_model_80762010(this: usize, part: usize) {
     let ratio = call_f32_1(BANM_GET_FRAME, (this + 0x22C) as u32)
         / (dance_pakkun.unk_254() - platform::read_f32(crate::platform::rel(0x807C_EE08)));
     let y = body.pos().y()
-        + ratio * platform::read_f32(crate::platform::rel(0x8081_51D4) + variant * 8);
+        + ratio * platform::read_f32(crate::platform::rel(TBL_808151D4) + variant * 8);
 
     let ratio = call_f32_1(BANM_GET_FRAME, (this + 0x22C) as u32)
         / (dance_pakkun.unk_254() - platform::read_f32(crate::platform::rel(0x807C_EE08)));
