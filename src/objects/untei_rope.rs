@@ -8,6 +8,7 @@
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
+use crate::game::layouts::{DaUnteiRope, FBase};
 
 
 /// Allocates `0x640` bytes and constructs the `untei_rope` actor whose
@@ -107,9 +108,9 @@ pub unsafe fn fn_80745b30(actor: usize) {
         crate::platform::rel(0x8081_0ADCu32),
         crate::platform::rel(0x8081_0AC4u32)
     );
-    platform::write_u32(actor + 0x3B0, resource);
+    DaUnteiRope::at(actor).set_unk_3b0(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + 0x3B0, crate::platform::rel(0x8081_0ADCu32));
+    let model = abi_call2!(0x8023_9E30, actor + DaUnteiRope::OFFSET_UNK_3B0, crate::platform::rel(0x8081_0ADCu32));
     let mut binding = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
         0x8016_9D90,
@@ -125,7 +126,7 @@ pub unsafe fn fn_80745b30(actor: usize) {
     // observed: the C uses a do/while loop from +0x3F4 up to +0x474.
     let mut cursor = actor + 0x3F4;
     loop {
-        let pane = abi_call2!(0x8023_9E30, actor + 0x3B0, crate::platform::rel(0x8081_0AE8u32));
+        let pane = abi_call2!(0x8023_9E30, actor + DaUnteiRope::OFFSET_UNK_3B0, crate::platform::rel(0x8081_0AE8u32));
         let mut pane_binding = crate::platform::GuestLocal::new( [pane]);
         abi_call6!(
             0x8016_9D90,
@@ -219,7 +220,7 @@ pub unsafe fn fn_80745dc0(actor: usize) -> u32 {
     // observed: 400.0f is `0x807CE37C`, 1.0f `0x807CE380`, 520.0f
     // `0x807CE384`, 0.0f `0x807CE388`, 1056.0f `0x807CE38C`, 16.0f
     // `0x807CE378`.
-    let flags = platform::read_u32(actor + 4);
+    let flags = FBase::at(actor).params();
     let segments = (flags & 0x3F) + 1;
     let n = segments as f32;
 
@@ -407,7 +408,7 @@ pub unsafe fn fn_80745d10(this: usize, count: i32) {
 /// `point` argument list.
 pub unsafe fn fn_80745c40(this: usize, point: *const f32) {
     let mut type_word = crate::platform::GuestLocal::<u32>::new( 0x802F_8FF0);
-    let mut object = platform::read_u32(this + 0x3B8) as usize;
+    let mut object = DaUnteiRope::at(this).unk_3b8() as usize;
     let accepted =
         object != 0 && vmethod1(object, 0x08, (type_word.as_mut_ptr() as *mut u32) as u32) != 0;
     if !accepted {
