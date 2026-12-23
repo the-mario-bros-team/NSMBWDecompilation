@@ -9,6 +9,7 @@ use crate::game::enemies::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DaEnCoinJugem};
+use crate::game::layouts::{DaEnCoinJugemBase, DaEnCoinJugemSource};
 
 
 /// Emits the `Wm_ob_coin` effect and runs the four-stage teardown of the actor.
@@ -144,29 +145,29 @@ pub unsafe fn fn_80a43f40() -> usize {
         call1(FN_800145B0, (base + 0x698) as u32);
         platform::write_u32(base + DBase::OFFSET_VPTR, 0x8030_2D78);
         call1(FN_80069020, (base + 0x74C) as u32);
-        platform::write_u32(base + 0x768, 0);
+        DaEnCoinJugemBase::at(base).set_unk_768(0);
         call1(FN_80169CD0, (base + 0x76C) as u32);
         call1(FN_80169CD0, (base + 0x7AC) as u32);
         call1(FN_80169CD0, (base + 0x7EC) as u32);
-        call1(FN_80168D10, (base + 0x82C) as u32);
-        platform::write_u32(base + 0x82C, crate::platform::rel(0x80B3_30E0));
-        call1(FN_80168D10, (base + 0x864) as u32);
-        platform::write_u32(base + 0x864, crate::platform::rel(0x80B3_30E0));
-        platform::write_u32(base + 0x89C, 0x8032_95D8);
-        platform::write_u32(base + 0x8A0, 0);
-        platform::write_u32(base + 0x8A4, 0);
+        call1(FN_80168D10, (base + DaEnCoinJugemBase::OFFSET_UNK_82C) as u32);
+        DaEnCoinJugemBase::at(base).set_unk_82c(crate::platform::rel(0x80B3_30E0));
+        call1(FN_80168D10, (base + DaEnCoinJugemBase::OFFSET_UNK_864) as u32);
+        DaEnCoinJugemBase::at(base).set_unk_864(crate::platform::rel(0x80B3_30E0));
+        DaEnCoinJugemBase::at(base).set_unk_89c(0x8032_95D8);
+        DaEnCoinJugemBase::at(base).set_unk_8a0(0);
+        DaEnCoinJugemBase::at(base).set_unk_8a4(0);
         call1(FN_8016A5E0, (base + 0x8A8) as u32);
-        platform::write_u32(base + 0x89C, 0x8032_9578);
-        platform::write_u32(base + 0x8C4, 0);
+        DaEnCoinJugemBase::at(base).set_unk_89c(0x8032_9578);
+        DaEnCoinJugemBase::at(base).set_unk_8c4(0);
         platform::write_u32(base + DBase::OFFSET_VPTR, crate::platform::rel(0x80B4_0708));
-        call1(FN_802D7AA0, (base + 0x8D0) as u32);
-        platform::write_u32(base + 0x8D0, 0x8032_9958);
-        platform::write_u32(base + 0x9E4, 0);
-        platform::write_u32(base + 0x9E8, 0);
-        platform::write_u8(base + 0x9EC, 0);
-        platform::write_u8(base + 0x9ED, 0);
-        platform::write_u32(base + 0x9F0, 0);
-        platform::write_u32(base + 0x9F4, 0);
+        call1(FN_802D7AA0, (base + DaEnCoinJugemBase::OFFSET_UNK_8D0) as u32);
+        DaEnCoinJugemBase::at(base).set_unk_8d0(0x8032_9958);
+        DaEnCoinJugemBase::at(base).set_unk_9e4(0);
+        DaEnCoinJugemBase::at(base).set_unk_9e8(0);
+        DaEnCoinJugemBase::at(base).set_unk_9ec(0);
+        DaEnCoinJugemBase::at(base).set_unk_9ed(0);
+        DaEnCoinJugemBase::at(base).set_unk_9f0(0);
+        DaEnCoinJugemBase::at(base).set_unk_9f4(0);
     }
     base
 }
@@ -251,15 +252,15 @@ pub unsafe fn fn_80a441e0(this: usize) {
         return;
     }
 
-    write_f32(this + DBaseActor::OFFSET_POS, read_f32(source + 0x7F8));
+    write_f32(this + DBaseActor::OFFSET_POS, DaEnCoinJugemSource::at(source).unk_7f8());
     let bias = read_f32(W136_DAT_8042B354);
-    let y = read_f32(source + 0x7FC);
+    let y = DaEnCoinJugemSource::at(source).unk_7fc();
     DBaseActor::at(this).pos().set_y(y);
-    write_f32(this + DBaseActor::OFFSET_POS + 8, read_f32(source + 0x800));
+    write_f32(this + DBaseActor::OFFSET_POS + 8, DaEnCoinJugemSource::at(source).unk_800());
     // observed: `+0xB0` is written twice in the shipped stream; the biased
     // value wins and the first store is kept for parity.
     DBaseActor::at(this).pos().set_y(y - bias);
-    platform::write_u16(this + DBaseActor::OFFSET_ANGLE + 2, platform::read_u16(source + 0x102));
+    platform::write_u16(this + DBaseActor::OFFSET_ANGLE + 2, DaEnCoinJugemSource::at(source).unk_102());
 }
 
 /// Deleting destructor of the CoinJugem class vtable.
