@@ -9,6 +9,7 @@ use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DActorState, DaKatamukiyuka};
+use crate::game::layouts::{DaKatamukiyukaActor};
 
 
 /// Allocates `0x498` bytes and constructs an actor with a model holder and a
@@ -143,7 +144,7 @@ pub unsafe fn fn_806af9f0(tag: u32) -> usize {
         if actor == 0 {
             return 0;
         }
-        if tag == platform::read_u8(actor + 0x39C) as u32 {
+        if tag == DaKatamukiyukaActor::at(actor as usize).unk_39c() as u32 {
             return actor;
         }
     }
@@ -178,7 +179,7 @@ pub unsafe fn fn_806afa50(tag: u32) -> usize {
         if actor == 0 {
             return 0;
         }
-        if tag == platform::read_u8(actor + 0x3E2) as u32 {
+        if tag == DaKatamukiyukaActor::at(actor as usize).unk_3e2() as u32 {
             return actor;
         }
     }
