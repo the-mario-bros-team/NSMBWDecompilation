@@ -1232,7 +1232,7 @@ pub unsafe fn fn_80a98c10(actor: usize) {
 
     let model = call2(
         RES_FILE_GET_RES_MDL,
-        (actor + 0x540) as u32,
+        (actor + DaEnJumpPuku::OFFSET_BRRES) as u32,
         crate::platform::rel(STR_80B51708) as u32,
     );
     let mut model_word = crate::platform::GuestLocal::new( [model]);
@@ -1249,7 +1249,7 @@ pub unsafe fn fn_80a98c10(actor: usize) {
 
     let clip = call2(
         RES_FILE_GET_RES_ANM_CHR,
-        (actor + 0x540) as u32,
+        (actor + DaEnJumpPuku::OFFSET_BRRES) as u32,
         crate::platform::rel(STR_80B51714) as u32,
     );
     // unknown: 0x801650D0 receives adjacent stack slots; the callee may read
@@ -1285,7 +1285,7 @@ pub unsafe fn fn_80a98c10(actor: usize) {
 
     let part = call2(
         RES_FILE_GET_RES_ANM_TEX_PAT,
-        (actor + 0x540) as u32,
+        (actor + DaEnJumpPuku::OFFSET_BRRES) as u32,
         crate::platform::rel(STR_80B51708) as u32,
     );
     puku.set_anim_part(part);
