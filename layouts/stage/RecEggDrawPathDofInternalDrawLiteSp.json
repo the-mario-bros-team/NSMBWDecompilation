@@ -1,0 +1,162 @@
+{
+  "name": "RecEggDrawPathDofInternalDrawLiteSp",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_8",
+      "evidence": "accessed as u32 in archive.rs"
+    },
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_c",
+      "evidence": "accessed as u32 in archive.rs"
+    },
+    {
+      "offset": 16,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_10",
+      "evidence": "accessed as f32 in archive.rs"
+    },
+    {
+      "offset": 20,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_14",
+      "evidence": "accessed as f32 in archive.rs"
+    },
+    {
+      "offset": 24,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_18",
+      "evidence": "accessed as f32 in archive.rs"
+    },
+    {
+      "offset": 24,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_18_f32",
+      "evidence": "accessed as f32 in archive.rs",
+      "stride": 4
+    },
+    {
+      "offset": 28,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_1c",
+      "evidence": "accessed as f32 in archive.rs"
+    },
+    {
+      "offset": 32,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_20",
+      "evidence": "accessed as f32 in archive.rs"
+    },
+    {
+      "offset": 36,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_24",
+      "evidence": "accessed as f32 in archive.rs"
+    },
+    {
+      "offset": 40,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_28",
+      "evidence": "accessed as f32 in archive.rs"
+    },
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_60",
+      "evidence": "accessed as u32 in archive.rs"
+    },
+    {
+      "offset": 100,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_64",
+      "evidence": "accessed as u32 in archive.rs"
+    },
+    {
+      "offset": 104,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_68",
+      "evidence": "accessed as u32 in archive.rs"
+    },
+    {
+      "offset": 132,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_84",
+      "evidence": "accessed as f32 in archive.rs"
+    },
+    {
+      "offset": 136,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_88",
+      "evidence": "accessed as u32 in archive.rs"
+    },
+    {
+      "offset": 152,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_98",
+      "evidence": "accessed as u32 in archive.rs"
+    },
+    {
+      "offset": 192,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_c0",
+      "evidence": "accessed as f32 in archive.rs"
+    },
+    {
+      "offset": 196,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_c4",
+      "evidence": "accessed as f32 in archive.rs"
+    },
+    {
+      "offset": 200,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_c8",
+      "evidence": "accessed as f32 in archive.rs"
+    },
+    {
+      "offset": 204,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_cc",
+      "evidence": "accessed as f32 in archive.rs"
+    },
+    {
+      "offset": 208,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_d0",
+      "evidence": "accessed as f32 in archive.rs"
+    },
+    {
+      "offset": 212,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_d4",
+      "evidence": "accessed as u16 in archive.rs"
+    }
+  ]
+}

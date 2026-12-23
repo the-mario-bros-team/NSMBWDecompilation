@@ -12030,7 +12030,7 @@ pub unsafe fn esp_get_title_id(out: usize) -> u32 {
     let result = platform::call5(IOS_IOCTLV_CALL_A, platform::read_u32(SDA_DVD_PROBE_FD), 0x20, 0, 1, vec.as_ptr() as u32);
     if result == 0 {
         platform::write_u32(out, words[0]);
-        platform::write_u32(out + 4, words[1]);
+        crate::game::layouts::RecEspGetTitleIdOut::at(out as usize).set_unk_4( words[1]);
     }
     result
 }
@@ -15050,7 +15050,7 @@ pub unsafe fn gx_get_cpu_fifo(out: usize) -> bool {
         // observed: the C emits the copy as nine explicit word pairs; the
         // source words are consecutive, so a loop is equivalent.
         while i < 9 {
-            platform::write_u32(out + i * 4, crate::game::layouts::GxTokenBlockRecord::at(GX_TOKEN_BLOCK).entry(i));
+            crate::game::layouts::RecGxGetCpuFifoOut::at(out as usize).set_unk_0(i, crate::game::layouts::GxTokenBlockRecord::at(GX_TOKEN_BLOCK).entry(i));
             i += 1;
         }
     }
@@ -20026,18 +20026,18 @@ unsafe fn mtx_sqrt(value: f64) -> f64 {
 pub unsafe fn psmtx_identity(out: usize) {
     let zero = sda_f32(MTX_ZERO);
     let one = sda_f32(MTX_ONE);
-    platform::write_f32(out + 0x00, one);
-    platform::write_f32(out + 0x04, zero);
-    platform::write_f32(out + 0x08, zero);
-    platform::write_f32(out + 0x0C, zero);
-    platform::write_f32(out + 0x10, zero);
-    platform::write_f32(out + 0x14, one);
-    platform::write_f32(out + 0x18, zero);
-    platform::write_f32(out + 0x1C, zero);
-    platform::write_f32(out + 0x20, zero);
-    platform::write_f32(out + 0x24, zero);
-    platform::write_f32(out + 0x28, one);
-    platform::write_f32(out + 0x2C, zero);
+    crate::game::layouts::RecPsmtxIdentityOut::at(out as usize).set_unk_0( one);
+    crate::game::layouts::RecPsmtxIdentityOut::at(out as usize).set_unk_4( zero);
+    crate::game::layouts::RecPsmtxIdentityOut::at(out as usize).set_unk_8( zero);
+    crate::game::layouts::RecPsmtxIdentityOut::at(out as usize).set_unk_c( zero);
+    crate::game::layouts::RecPsmtxIdentityOut::at(out as usize).set_unk_10( zero);
+    crate::game::layouts::RecPsmtxIdentityOut::at(out as usize).set_unk_14( one);
+    crate::game::layouts::RecPsmtxIdentityOut::at(out as usize).set_unk_18( zero);
+    crate::game::layouts::RecPsmtxIdentityOut::at(out as usize).set_unk_1c( zero);
+    crate::game::layouts::RecPsmtxIdentityOut::at(out as usize).set_unk_20( zero);
+    crate::game::layouts::RecPsmtxIdentityOut::at(out as usize).set_unk_24( zero);
+    crate::game::layouts::RecPsmtxIdentityOut::at(out as usize).set_unk_28( one);
+    crate::game::layouts::RecPsmtxIdentityOut::at(out as usize).set_unk_2c( zero);
 }
 
 /// Copies a 3x4 float matrix.
@@ -20065,7 +20065,7 @@ pub unsafe fn psmtx_identity(out: usize) {
 pub unsafe fn psmtx_copy(src: usize, dst: usize) {
     let mut i = 0usize;
     while i < 12 {
-        platform::write_f32(dst + i * 4, platform::read_f32(src + i * 4));
+        crate::game::layouts::RecPsmtxCopyDst::at(dst as usize).set_unk_0(i, crate::game::layouts::RecPsmtxCopySrc::at(src as usize).unk_0(i));
         i += 1;
     }
 }
@@ -20114,20 +20114,20 @@ pub unsafe fn c_mtx_look_at(out: usize, eye: usize, up: usize, target: usize) {
     let ey = platform::read_f32(eye + 4);
     let ez = platform::read_f32(eye + 8);
 
-    platform::write_f32(out + 0x00, right[0]);
-    platform::write_f32(out + 0x04, right[1]);
-    platform::write_f32(out + 0x08, right[2]);
+    crate::game::layouts::RecCMtxLookAtOut::at(out as usize).set_unk_0( right[0]);
+    crate::game::layouts::RecCMtxLookAtOut::at(out as usize).set_unk_4( right[1]);
+    crate::game::layouts::RecCMtxLookAtOut::at(out as usize).set_unk_8( right[2]);
     // observed 0x801C0E58..0x801C0E6C: `fmuls` x, `fmuls` y, `fmuls` z, then
     // `fadds f0,f1,f0` and `fadds f0,f2,f0` - (x + y) + z.
-    platform::write_f32(out + 0x0C, -(ex * right[0] + ey * right[1] + ez * right[2]));
-    platform::write_f32(out + 0x10, upv[0]);
-    platform::write_f32(out + 0x14, upv[1]);
-    platform::write_f32(out + 0x18, upv[2]);
-    platform::write_f32(out + 0x1C, -(ex * upv[0] + ey * upv[1] + ez * upv[2]));
-    platform::write_f32(out + 0x20, dir[0]);
-    platform::write_f32(out + 0x24, dir[1]);
-    platform::write_f32(out + 0x28, dir[2]);
-    platform::write_f32(out + 0x2C, -(ex * dir[0] + ey * dir[1] + ez * dir[2]));
+    crate::game::layouts::RecCMtxLookAtOut::at(out as usize).set_unk_c( -(ex * right[0] + ey * right[1] + ez * right[2]));
+    crate::game::layouts::RecCMtxLookAtOut::at(out as usize).set_unk_10( upv[0]);
+    crate::game::layouts::RecCMtxLookAtOut::at(out as usize).set_unk_14( upv[1]);
+    crate::game::layouts::RecCMtxLookAtOut::at(out as usize).set_unk_18( upv[2]);
+    crate::game::layouts::RecCMtxLookAtOut::at(out as usize).set_unk_1c( -(ex * upv[0] + ey * upv[1] + ez * upv[2]));
+    crate::game::layouts::RecCMtxLookAtOut::at(out as usize).set_unk_20( dir[0]);
+    crate::game::layouts::RecCMtxLookAtOut::at(out as usize).set_unk_24( dir[1]);
+    crate::game::layouts::RecCMtxLookAtOut::at(out as usize).set_unk_28( dir[2]);
+    crate::game::layouts::RecCMtxLookAtOut::at(out as usize).set_unk_2c( -(ex * dir[0] + ey * dir[1] + ez * dir[2]));
 }
 
 /// Builds a scaled projection matrix from nine scalar terms.
@@ -20173,20 +20173,20 @@ pub unsafe fn c_mtx_light_frustum(
     let one = sda_f32(MTX_ONE);
     let shared = sda_f32(-0x4F40);
     let inv_nf = one / (far - near);
-    platform::write_f32(out + 0x28, sda_f32(-0x4F3C));
-    platform::write_f32(out + 0x04, zero);
-    platform::write_f32(out + 0x0C, zero);
-    platform::write_f32(out + 0x10, zero);
-    platform::write_f32(out + 0x1C, zero);
-    platform::write_f32(out + 0x20, zero);
-    platform::write_f32(out + 0x24, zero);
-    platform::write_f32(out + 0x2C, zero);
+    crate::game::layouts::RecCMtxLightFrustumOut::at(out as usize).set_unk_28( sda_f32(-0x4F3C));
+    crate::game::layouts::RecCMtxLightFrustumOut::at(out as usize).set_unk_4( zero);
+    crate::game::layouts::RecCMtxLightFrustumOut::at(out as usize).set_unk_c( zero);
+    crate::game::layouts::RecCMtxLightFrustumOut::at(out as usize).set_unk_10( zero);
+    crate::game::layouts::RecCMtxLightFrustumOut::at(out as usize).set_unk_1c( zero);
+    crate::game::layouts::RecCMtxLightFrustumOut::at(out as usize).set_unk_20( zero);
+    crate::game::layouts::RecCMtxLightFrustumOut::at(out as usize).set_unk_24( zero);
+    crate::game::layouts::RecCMtxLightFrustumOut::at(out as usize).set_unk_2c( zero);
     let scaled = shared * a5;
     let inv_ab = one / (a1 - a2);
-    platform::write_f32(out + 0x00, a6 * (scaled * inv_nf));
-    platform::write_f32(out + 0x08, a6 * (inv_nf * (far + near)) - a8);
-    platform::write_f32(out + 0x14, a7 * (scaled * inv_ab));
-    platform::write_f32(out + 0x18, a7 * (inv_ab * (a1 + a2)) - a9);
+    crate::game::layouts::RecCMtxLightFrustumOut::at(out as usize).set_unk_0( a6 * (scaled * inv_nf));
+    crate::game::layouts::RecCMtxLightFrustumOut::at(out as usize).set_unk_8( a6 * (inv_nf * (far + near)) - a8);
+    crate::game::layouts::RecCMtxLightFrustumOut::at(out as usize).set_unk_14( a7 * (scaled * inv_ab));
+    crate::game::layouts::RecCMtxLightFrustumOut::at(out as usize).set_unk_18( a7 * (inv_ab * (a1 + a2)) - a9);
 }
 
 /// Builds an orthogonal projection matrix from eight scalar terms.
@@ -20231,18 +20231,18 @@ pub unsafe fn c_mtx_light_ortho(
     let shared = sda_f32(-0x4F40);
     let inv_v = one / (a4 - a3);
     let inv_h = one / (a1 - a2);
-    platform::write_f32(out + 0x04, zero);
-    platform::write_f32(out + 0x08, zero);
-    platform::write_f32(out + 0x10, zero);
-    platform::write_f32(out + 0x18, zero);
-    platform::write_f32(out + 0x20, zero);
-    platform::write_f32(out + 0x24, zero);
-    platform::write_f32(out + 0x28, zero);
-    platform::write_f32(out + 0x2C, one);
-    platform::write_f32(out + 0x00, shared * inv_v * a5);
-    platform::write_f32(out + 0x0C, a7 + (a5 * (inv_v * -(a4 + a3))));
-    platform::write_f32(out + 0x14, shared * inv_h * a6);
-    platform::write_f32(out + 0x1C, a8 + (a6 * (inv_h * -(a1 + a2))));
+    crate::game::layouts::RecCMtxLightOrthoOut::at(out as usize).set_unk_4( zero);
+    crate::game::layouts::RecCMtxLightOrthoOut::at(out as usize).set_unk_8( zero);
+    crate::game::layouts::RecCMtxLightOrthoOut::at(out as usize).set_unk_10( zero);
+    crate::game::layouts::RecCMtxLightOrthoOut::at(out as usize).set_unk_18( zero);
+    crate::game::layouts::RecCMtxLightOrthoOut::at(out as usize).set_unk_20( zero);
+    crate::game::layouts::RecCMtxLightOrthoOut::at(out as usize).set_unk_24( zero);
+    crate::game::layouts::RecCMtxLightOrthoOut::at(out as usize).set_unk_28( zero);
+    crate::game::layouts::RecCMtxLightOrthoOut::at(out as usize).set_unk_2c( one);
+    crate::game::layouts::RecCMtxLightOrthoOut::at(out as usize).set_unk_0( shared * inv_v * a5);
+    crate::game::layouts::RecCMtxLightOrthoOut::at(out as usize).set_unk_c( a7 + (a5 * (inv_v * -(a4 + a3))));
+    crate::game::layouts::RecCMtxLightOrthoOut::at(out as usize).set_unk_14( shared * inv_h * a6);
+    crate::game::layouts::RecCMtxLightOrthoOut::at(out as usize).set_unk_1c( a8 + (a6 * (inv_h * -(a1 + a2))));
 }
 
 /// Builds a light-style 4x4 projection matrix from six scalar terms.
@@ -20280,22 +20280,22 @@ pub unsafe fn c_mtx_frustum(a1: f32, a2: f32, a3: f32, a4: f32, a5: f32, a6: f32
     let inv_h = base2 / (a1 - a2);
     let scaled = shared * a5;
     let inv_d = base2 / (a6 - a5);
-    platform::write_f32(out + 0x38, tail);
-    platform::write_f32(out + 0x04, base1);
-    platform::write_f32(out + 0x0C, base1);
-    platform::write_f32(out + 0x10, base1);
-    platform::write_f32(out + 0x1C, base1);
-    platform::write_f32(out + 0x20, base1);
-    platform::write_f32(out + 0x24, base1);
-    platform::write_f32(out + 0x30, base1);
-    platform::write_f32(out + 0x34, base1);
-    platform::write_f32(out + 0x3C, base1);
-    platform::write_f32(out + 0x18, inv_h * (a1 + a2));
-    platform::write_f32(out + 0x14, scaled * inv_h);
-    platform::write_f32(out + 0x00, scaled * inv_v);
-    platform::write_f32(out + 0x08, inv_v * (a4 + a3));
-    platform::write_f32(out + 0x28, -a5 * inv_d);
-    platform::write_f32(out + 0x2C, inv_d * -(a6 * a5));
+    crate::game::layouts::RecCMtxFrustumOut::at(out as usize).set_unk_38( tail);
+    crate::game::layouts::RecCMtxFrustumOut::at(out as usize).set_unk_4( base1);
+    crate::game::layouts::RecCMtxFrustumOut::at(out as usize).set_unk_c( base1);
+    crate::game::layouts::RecCMtxFrustumOut::at(out as usize).set_unk_10( base1);
+    crate::game::layouts::RecCMtxFrustumOut::at(out as usize).set_unk_1c( base1);
+    crate::game::layouts::RecCMtxFrustumOut::at(out as usize).set_unk_20( base1);
+    crate::game::layouts::RecCMtxFrustumOut::at(out as usize).set_unk_24( base1);
+    crate::game::layouts::RecCMtxFrustumOut::at(out as usize).set_unk_30( base1);
+    crate::game::layouts::RecCMtxFrustumOut::at(out as usize).set_unk_34( base1);
+    crate::game::layouts::RecCMtxFrustumOut::at(out as usize).set_unk_3c( base1);
+    crate::game::layouts::RecCMtxFrustumOut::at(out as usize).set_unk_18( inv_h * (a1 + a2));
+    crate::game::layouts::RecCMtxFrustumOut::at(out as usize).set_unk_14( scaled * inv_h);
+    crate::game::layouts::RecCMtxFrustumOut::at(out as usize).set_unk_0( scaled * inv_v);
+    crate::game::layouts::RecCMtxFrustumOut::at(out as usize).set_unk_8( inv_v * (a4 + a3));
+    crate::game::layouts::RecCMtxFrustumOut::at(out as usize).set_unk_28( -a5 * inv_d);
+    crate::game::layouts::RecCMtxFrustumOut::at(out as usize).set_unk_2c( inv_d * -(a6 * a5));
 }
 
 /// Three-pair variant of the light projection builder.
@@ -20331,22 +20331,22 @@ pub unsafe fn c_mtx_ortho(a1: f32, a2: f32, a3: f32, a4: f32, a5: f32, a6: f32, 
     let inv_v = base2 / (a4 - a3);
     let inv_h = base2 / (a1 - a2);
     let inv_d = base2 / (a6 - a5);
-    platform::write_f32(out + 0x04, base1);
-    platform::write_f32(out + 0x08, base1);
-    platform::write_f32(out + 0x10, base1);
-    platform::write_f32(out + 0x18, base1);
-    platform::write_f32(out + 0x20, base1);
-    platform::write_f32(out + 0x24, base1);
-    platform::write_f32(out + 0x30, base1);
-    platform::write_f32(out + 0x34, base1);
-    platform::write_f32(out + 0x38, base1);
-    platform::write_f32(out + 0x3C, base2);
-    platform::write_f32(out + 0x00, shared * inv_v);
-    platform::write_f32(out + 0x2C, -a6 * inv_d);
-    platform::write_f32(out + 0x14, shared * inv_h);
-    platform::write_f32(out + 0x0C, inv_v * -(a4 + a3));
-    platform::write_f32(out + 0x1C, inv_h * -(a1 + a2));
-    platform::write_f32(out + 0x28, tail * inv_d);
+    crate::game::layouts::RecCMtxOrthoOut::at(out as usize).set_unk_4( base1);
+    crate::game::layouts::RecCMtxOrthoOut::at(out as usize).set_unk_8( base1);
+    crate::game::layouts::RecCMtxOrthoOut::at(out as usize).set_unk_10( base1);
+    crate::game::layouts::RecCMtxOrthoOut::at(out as usize).set_unk_18( base1);
+    crate::game::layouts::RecCMtxOrthoOut::at(out as usize).set_unk_20( base1);
+    crate::game::layouts::RecCMtxOrthoOut::at(out as usize).set_unk_24( base1);
+    crate::game::layouts::RecCMtxOrthoOut::at(out as usize).set_unk_30( base1);
+    crate::game::layouts::RecCMtxOrthoOut::at(out as usize).set_unk_34( base1);
+    crate::game::layouts::RecCMtxOrthoOut::at(out as usize).set_unk_38( base1);
+    crate::game::layouts::RecCMtxOrthoOut::at(out as usize).set_unk_3c( base2);
+    crate::game::layouts::RecCMtxOrthoOut::at(out as usize).set_unk_0( shared * inv_v);
+    crate::game::layouts::RecCMtxOrthoOut::at(out as usize).set_unk_2c( -a6 * inv_d);
+    crate::game::layouts::RecCMtxOrthoOut::at(out as usize).set_unk_14( shared * inv_h);
+    crate::game::layouts::RecCMtxOrthoOut::at(out as usize).set_unk_c( inv_v * -(a4 + a3));
+    crate::game::layouts::RecCMtxOrthoOut::at(out as usize).set_unk_1c( inv_h * -(a1 + a2));
+    crate::game::layouts::RecCMtxOrthoOut::at(out as usize).set_unk_28( tail * inv_d);
 }
 
 /// Adds two 3-vectors component-wise.
@@ -20374,8 +20374,8 @@ pub unsafe fn c_mtx_ortho(a1: f32, a2: f32, a3: f32, a4: f32, a5: f32, a6: f32, 
 /// reproduced (see the GQR0 note above).
 pub unsafe fn psvec_add(a: usize, b: usize, out: usize) {
     platform::write_f32(out, platform::read_f32(a) + platform::read_f32(b));
-    platform::write_f32(out + 4, platform::read_f32(a + 4) + platform::read_f32(b + 4));
-    platform::write_f32(out + 8, platform::read_f32(a + 8) + platform::read_f32(b + 8));
+    crate::game::layouts::RecPsvecAddOut::at(out as usize).set_unk_4( platform::read_f32(a + 4) + platform::read_f32(b + 4));
+    crate::game::layouts::RecPsvecAddOut::at(out as usize).set_unk_8( platform::read_f32(a + 8) + platform::read_f32(b + 8));
 }
 
 /// Subtracts one 3-vector from another component-wise.
@@ -20403,8 +20403,8 @@ pub unsafe fn psvec_add(a: usize, b: usize, out: usize) {
 /// are not reproduced (see the GQR0 note above).
 pub unsafe fn psvec_subtract(a: usize, b: usize, out: usize) {
     platform::write_f32(out, platform::read_f32(a) - platform::read_f32(b));
-    platform::write_f32(out + 4, platform::read_f32(a + 4) - platform::read_f32(b + 4));
-    platform::write_f32(out + 8, platform::read_f32(a + 8) - platform::read_f32(b + 8));
+    crate::game::layouts::RecPsvecSubtractOut::at(out as usize).set_unk_4( platform::read_f32(a + 4) - platform::read_f32(b + 4));
+    crate::game::layouts::RecPsvecSubtractOut::at(out as usize).set_unk_8( platform::read_f32(a + 8) - platform::read_f32(b + 8));
 }
 
 /// Multiplies a 3-vector by a scalar.
@@ -20432,11 +20432,11 @@ pub unsafe fn psvec_subtract(a: usize, b: usize, out: usize) {
 /// not reproduced (see the GQR0 note above).
 pub unsafe fn psvec_scale(scale: f32, src: usize, out: usize) {
     let x = platform::read_f32(src) * scale;
-    let y = platform::read_f32(src + 4) * scale;
-    let z = platform::read_f32(src + 8) * scale;
+    let y = crate::game::layouts::RecPsvecScaleSrc::at(src as usize).unk_4() * scale;
+    let z = crate::game::layouts::RecPsvecScaleSrc::at(src as usize).unk_8() * scale;
     platform::write_f32(out, x);
-    platform::write_f32(out + 4, y);
-    platform::write_f32(out + 8, z);
+    crate::game::layouts::RecPsvecScaleOut::at(out as usize).set_unk_4( y);
+    crate::game::layouts::RecPsvecScaleOut::at(out as usize).set_unk_8( z);
 }
 
 /// Normalises a 3-vector with one Newton-Raphson refinement.
@@ -20464,8 +20464,8 @@ pub unsafe fn psvec_scale(scale: f32, src: usize, out: usize) {
 /// (`3.0`, `0.5`) are inferred from the Newton-Raphson form.
 pub unsafe fn psvec_normalize(src: usize, out: usize) {
     let x = platform::read_f32(src);
-    let y = platform::read_f32(src + 4);
-    let z = platform::read_f32(src + 8);
+    let y = crate::game::layouts::RecPsvecNormalizeSrc::at(src as usize).unk_4();
+    let z = crate::game::layouts::RecPsvecNormalizeSrc::at(src as usize).unk_8();
     // observed 0x801C1478: `ps_mul` [x*x, y*y], fused `ps_madd` z*z + x*x,
     // `ps_sum0` adds y*y, then an inline `frsqrte`, `fmuls` est*est and
     // est*[-0x4F18], fused `fnmsubs`, `fmuls`, and `ps_muls0` by the scale.
@@ -20478,8 +20478,8 @@ pub unsafe fn psvec_normalize(src: usize, out: usize) {
     let step = platform::fnmsubs(square, mag, sda_f32(-0x4F14) as f64) as f64;
     let refine = platform::fmuls(step, half) as f64;
     platform::write_f32(out, platform::fmuls(x as f64, refine));
-    platform::write_f32(out + 4, platform::fmuls(y as f64, refine));
-    platform::write_f32(out + 8, platform::fmuls(z as f64, refine));
+    crate::game::layouts::RecPsvecNormalizeOut::at(out as usize).set_unk_4( platform::fmuls(y as f64, refine));
+    crate::game::layouts::RecPsvecNormalizeOut::at(out as usize).set_unk_8( platform::fmuls(z as f64, refine));
 }
 
 /// Returns the squared length of a 3-vector.
@@ -20597,8 +20597,8 @@ pub unsafe fn psvec_cross_product(a: usize, b: usize, out: usize) {
         platform::fmsubs(a as f64, c as f64, platform::fmuls(b as f64, d as f64) as f64)
     };
     platform::write_f32(out, msub(ay, bz, by, az));
-    platform::write_f32(out + 4, -msub(ax, bz, bx, az));
-    platform::write_f32(out + 8, -msub(ay, bx, by, ax));
+    crate::game::layouts::RecPsvecCrossProductOut::at(out as usize).set_unk_4( -msub(ax, bz, bx, az));
+    crate::game::layouts::RecPsvecCrossProductOut::at(out as usize).set_unk_8( -msub(ay, bx, by, ax));
 }
 
 /// Builds a unit normal from two points.
@@ -20643,8 +20643,8 @@ pub unsafe fn c_vec_half_angle(a: usize, b: usize, out: usize) {
     let len = psvec_dot_product(cross.as_ptr() as usize, cross.as_ptr() as usize);
     if len <= sda_f32(-0x4F10) {
         platform::write_f32(out, cross[0]);
-        platform::write_f32(out + 4, cross[1]);
-        platform::write_f32(out + 8, cross[2]);
+        crate::game::layouts::RecCVecHalfAngleOut::at(out as usize).set_unk_4( cross[1]);
+        crate::game::layouts::RecCVecHalfAngleOut::at(out as usize).set_unk_8( cross[2]);
     } else {
         psvec_normalize(cross.as_ptr() as usize, out);
     }
@@ -21013,15 +21013,15 @@ pub unsafe fn gx_set_projection_801c9840(src: usize, mode: u32) {
     let state = gx_state_base();
     GXRenderState801c1b10::at(state as usize).set_unk_528(mode);
     GXRenderState801c1b10::at(state as usize).set_unk_52c(f32::from_bits(platform::read_u32(src)));
-    platform::write_u32(state + GXRenderState801c1b10::OFFSET_UNK_534, platform::read_u32(src + 0x14));
-    platform::write_u32(state + GXRenderState801c1b10::OFFSET_UNK_53C, platform::read_u32(src + 0x28));
-    platform::write_u32(state + GXRenderState801c1b10::OFFSET_UNK_540, platform::read_u32(src + 0x2C));
+    platform::write_u32(state + GXRenderState801c1b10::OFFSET_UNK_534, crate::game::layouts::RecGxSetProjection801c9840Src::at(src as usize).unk_14());
+    platform::write_u32(state + GXRenderState801c1b10::OFFSET_UNK_53C, crate::game::layouts::RecGxSetProjection801c9840Src::at(src as usize).unk_28());
+    platform::write_u32(state + GXRenderState801c1b10::OFFSET_UNK_540, crate::game::layouts::RecGxSetProjection801c9840Src::at(src as usize).unk_2c());
     if mode == 1 {
-        platform::write_u32(state + GXRenderState801c1b10::OFFSET_UNK_530, platform::read_u32(src + 0x0C));
-        platform::write_u32(state + GXRenderState801c1b10::OFFSET_UNK_538, platform::read_u32(src + 0x1C));
+        platform::write_u32(state + GXRenderState801c1b10::OFFSET_UNK_530, crate::game::layouts::RecGxSetProjection801c9840Src::at(src as usize).unk_c());
+        platform::write_u32(state + GXRenderState801c1b10::OFFSET_UNK_538, crate::game::layouts::RecGxSetProjection801c9840Src::at(src as usize).unk_1c());
     } else {
-        platform::write_u32(state + GXRenderState801c1b10::OFFSET_UNK_530, platform::read_u32(src + 0x08));
-        platform::write_u32(state + GXRenderState801c1b10::OFFSET_UNK_538, platform::read_u32(src + 0x18));
+        platform::write_u32(state + GXRenderState801c1b10::OFFSET_UNK_530, crate::game::layouts::RecGxSetProjection801c9840Src::at(src as usize).unk_8());
+        platform::write_u32(state + GXRenderState801c1b10::OFFSET_UNK_538, crate::game::layouts::RecGxSetProjection801c9840Src::at(src as usize).unk_18());
     }
     let marker = GXRenderState801c1b10::at(state as usize).unk_5fc();
     GXRenderState801c1b10::at(state as usize).set_unk_5fc(marker | 0x0800_0000);
@@ -21055,12 +21055,12 @@ pub unsafe fn gx_set_projectionv(src: usize) {
     let state = gx_state_base();
     let flag = (sda_f32(-0x4DD8) != platform::read_f32(src)) as u32;
     GXRenderState801c1b10::at(state as usize).set_unk_528(flag);
-    platform::write_f32(state + GXRenderState801c1b10::OFFSET_UNK_52C, platform::read_f32(src + 0x04));
-    platform::write_f32(state + GXRenderState801c1b10::OFFSET_UNK_530, platform::read_f32(src + 0x08));
-    platform::write_f32(state + GXRenderState801c1b10::OFFSET_UNK_534, platform::read_f32(src + 0x0C));
-    platform::write_f32(state + GXRenderState801c1b10::OFFSET_UNK_538, platform::read_f32(src + 0x10));
-    platform::write_f32(state + GXRenderState801c1b10::OFFSET_UNK_53C, platform::read_f32(src + 0x14));
-    platform::write_f32(state + GXRenderState801c1b10::OFFSET_UNK_540, platform::read_f32(src + 0x18));
+    platform::write_f32(state + GXRenderState801c1b10::OFFSET_UNK_52C, crate::game::layouts::RecGxSetProjectionvSrc::at(src as usize).unk_4());
+    platform::write_f32(state + GXRenderState801c1b10::OFFSET_UNK_530, crate::game::layouts::RecGxSetProjectionvSrc::at(src as usize).unk_8());
+    platform::write_f32(state + GXRenderState801c1b10::OFFSET_UNK_534, crate::game::layouts::RecGxSetProjectionvSrc::at(src as usize).unk_c());
+    platform::write_f32(state + GXRenderState801c1b10::OFFSET_UNK_538, crate::game::layouts::RecGxSetProjectionvSrc::at(src as usize).unk_10());
+    platform::write_f32(state + GXRenderState801c1b10::OFFSET_UNK_53C, crate::game::layouts::RecGxSetProjectionvSrc::at(src as usize).unk_14());
+    platform::write_f32(state + GXRenderState801c1b10::OFFSET_UNK_540, crate::game::layouts::RecGxSetProjectionvSrc::at(src as usize).unk_18());
     let marker = GXRenderState801c1b10::at(state as usize).unk_5fc();
     GXRenderState801c1b10::at(state as usize).set_unk_5fc(marker | 0x0800_0000);
 }
@@ -21095,12 +21095,12 @@ pub unsafe fn gx_get_projectionv(out: usize) {
         platform::read_u32(sda2(GX_PROJECTION_WORD_A_SDA))
     };
     platform::write_u32(out, word);
-    platform::write_f32(out + 0x04, GXRenderState801c1b10::at(state as usize).unk_52c());
-    platform::write_f32(out + 0x08, GXRenderState801c1b10::at(state as usize).unk_530());
-    platform::write_f32(out + 0x0C, GXRenderState801c1b10::at(state as usize).unk_534());
-    platform::write_f32(out + 0x10, GXRenderState801c1b10::at(state as usize).unk_538());
-    platform::write_f32(out + 0x14, GXRenderState801c1b10::at(state as usize).unk_53c());
-    platform::write_f32(out + 0x18, GXRenderState801c1b10::at(state as usize).unk_540());
+    crate::game::layouts::RecGxGetProjectionvOut::at(out as usize).set_unk_4( GXRenderState801c1b10::at(state as usize).unk_52c());
+    crate::game::layouts::RecGxGetProjectionvOut::at(out as usize).set_unk_8( GXRenderState801c1b10::at(state as usize).unk_530());
+    crate::game::layouts::RecGxGetProjectionvOut::at(out as usize).set_unk_c( GXRenderState801c1b10::at(state as usize).unk_534());
+    crate::game::layouts::RecGxGetProjectionvOut::at(out as usize).set_unk_10( GXRenderState801c1b10::at(state as usize).unk_538());
+    crate::game::layouts::RecGxGetProjectionvOut::at(out as usize).set_unk_14( GXRenderState801c1b10::at(state as usize).unk_53c());
+    crate::game::layouts::RecGxGetProjectionvOut::at(out as usize).set_unk_18( GXRenderState801c1b10::at(state as usize).unk_540());
 }
 
 /// Packs a two-field texture command word and emits it.
@@ -21212,11 +21212,11 @@ pub unsafe fn gx_set_current_mtx(value: u32) {
 pub unsafe fn gx_get_viewportv(out: usize) {
     let state = gx_state_base();
     platform::write_f32(out, GXRenderState801c1b10::at(state as usize).unk_544());
-    platform::write_f32(out + 0x04, GXRenderState801c1b10::at(state as usize).unk_548());
-    platform::write_f32(out + 0x08, GXRenderState801c1b10::at(state as usize).unk_54c());
-    platform::write_f32(out + 0x0C, GXRenderState801c1b10::at(state as usize).unk_550());
-    platform::write_f32(out + 0x10, GXRenderState801c1b10::at(state as usize).unk_554());
-    platform::write_f32(out + 0x14, GXRenderState801c1b10::at(state as usize).unk_558());
+    crate::game::layouts::RecGxGetViewportvOut::at(out as usize).set_unk_4( GXRenderState801c1b10::at(state as usize).unk_548());
+    crate::game::layouts::RecGxGetViewportvOut::at(out as usize).set_unk_8( GXRenderState801c1b10::at(state as usize).unk_54c());
+    crate::game::layouts::RecGxGetViewportvOut::at(out as usize).set_unk_c( GXRenderState801c1b10::at(state as usize).unk_550());
+    crate::game::layouts::RecGxGetViewportvOut::at(out as usize).set_unk_10( GXRenderState801c1b10::at(state as usize).unk_554());
+    crate::game::layouts::RecGxGetViewportvOut::at(out as usize).set_unk_14( GXRenderState801c1b10::at(state as usize).unk_558());
 }
 
 // ---------------------------------------------------------------------------
@@ -22450,7 +22450,7 @@ pub unsafe fn sc_check_status() -> u8 {
             platform::call3(MEMSET, buffer, 0, 0x4000);
             platform::call3(MEMCPY, buffer, SDA_SYSCONF_HEAD as u32, 4);
             platform::call3(MEMCPY, buffer + 0x3FFC, SDA_SYSCONF_TAIL as u32, 4);
-            platform::write_u16(buffer as usize + 6, 8);
+            crate::game::layouts::RecScCheckStatusBuffer::at(buffer as usize).set_unk_6( 8);
             platform::write_u8(SETTINGS_DIRTY, 0);
             restore_interrupts(token);
         }
@@ -22507,7 +22507,7 @@ pub unsafe fn sc_reload_conf_file_async(buffer: u32, size: u32, callback: u32) -
     platform::call3(MEMSET, buffer, 0, 0x4000);
     platform::call3(MEMCPY, buffer, SDA_SYSCONF_HEAD as u32, 4);
     platform::call3(MEMCPY, buffer + 0x3FFC, SDA_SYSCONF_TAIL as u32, 4);
-    platform::write_u16(buffer as usize + 6, 8);
+    crate::game::layouts::RecScReloadConfFileAsyncBuffer::at(buffer as usize).set_unk_6( 8);
 
     platform::write_u8(SYSCONF_READING, 0);
     platform::write_u32(SETTINGS_DIR_PTR, 0);
@@ -22701,7 +22701,7 @@ pub unsafe fn finish_from_reload() {
                 platform::call3(MEMSET, buffer, 0, 0x4000);
                 platform::call3(MEMCPY, buffer, SDA_SYSCONF_HEAD as u32, 4);
                 platform::call3(MEMCPY, buffer + 0x3FFC, SDA_SYSCONF_TAIL as u32, 4);
-                platform::write_u16(buffer as usize + 6, 8);
+                crate::game::layouts::RecFinishFromReloadBuffer::at(buffer as usize).set_unk_6( 8);
                 platform::write_u32(SYSCONF_DONE, platform::read_u32(SYSCONF_SIZES));
             }
             platform::write_u8(SYSCONF_BOOT_FLAG, 0);
@@ -22879,18 +22879,18 @@ unsafe fn fp_to_u32(value: f64) -> u32 {
 pub unsafe fn psmtx_trans(x: f32, y: f32, z: f32, out: usize) {
     let zero = sda_f32(MTX_ZERO);
     let one = sda_f32(MTX_ONE);
-    platform::write_f32(out + 0x00, one);
-    platform::write_f32(out + 0x04, zero);
-    platform::write_f32(out + 0x08, zero);
-    platform::write_f32(out + 0x0C, x);
-    platform::write_f32(out + 0x10, zero);
-    platform::write_f32(out + 0x14, one);
-    platform::write_f32(out + 0x18, zero);
-    platform::write_f32(out + 0x1C, y);
-    platform::write_f32(out + 0x20, zero);
-    platform::write_f32(out + 0x24, zero);
-    platform::write_f32(out + 0x28, one);
-    platform::write_f32(out + 0x2C, z);
+    crate::game::layouts::RecPsmtxTransOut::at(out as usize).set_unk_0( one);
+    crate::game::layouts::RecPsmtxTransOut::at(out as usize).set_unk_4( zero);
+    crate::game::layouts::RecPsmtxTransOut::at(out as usize).set_unk_8( zero);
+    crate::game::layouts::RecPsmtxTransOut::at(out as usize).set_unk_c( x);
+    crate::game::layouts::RecPsmtxTransOut::at(out as usize).set_unk_10( zero);
+    crate::game::layouts::RecPsmtxTransOut::at(out as usize).set_unk_14( one);
+    crate::game::layouts::RecPsmtxTransOut::at(out as usize).set_unk_18( zero);
+    crate::game::layouts::RecPsmtxTransOut::at(out as usize).set_unk_1c( y);
+    crate::game::layouts::RecPsmtxTransOut::at(out as usize).set_unk_20( zero);
+    crate::game::layouts::RecPsmtxTransOut::at(out as usize).set_unk_24( zero);
+    crate::game::layouts::RecPsmtxTransOut::at(out as usize).set_unk_28( one);
+    crate::game::layouts::RecPsmtxTransOut::at(out as usize).set_unk_2c( z);
 }
 
 /// Copies a 3x4 matrix and adds a translation to its last column.
@@ -22920,12 +22920,12 @@ pub unsafe fn psmtx_trans(x: f32, y: f32, z: f32, out: usize) {
 pub unsafe fn psmtx_trans_apply(dx: f32, dy: f32, dz: f32, src: usize, dst: usize) {
     let mut i = 0usize;
     while i < 12 {
-        platform::write_f32(dst + i * 4, platform::read_f32(src + i * 4));
+        crate::game::layouts::RecPsmtxTransApplyDst::at(dst as usize).set_unk_0(i, crate::game::layouts::RecPsmtxTransApplySrc::at(src as usize).unk_0(i));
         i += 1;
     }
-    platform::write_f32(dst + 0x0C, platform::read_f32(src + 0x0C) + dx);
-    platform::write_f32(dst + 0x1C, platform::read_f32(src + 0x1C) + dy);
-    platform::write_f32(dst + 0x2C, platform::read_f32(src + 0x2C) + dz);
+    crate::game::layouts::RecPsmtxTransApplyDst::at(dst as usize).set_unk_c( crate::game::layouts::RecPsmtxTransApplySrc::at(src as usize).unk_c() + dx);
+    crate::game::layouts::RecPsmtxTransApplyDst::at(dst as usize).set_unk_1c( crate::game::layouts::RecPsmtxTransApplySrc::at(src as usize).unk_1c() + dy);
+    crate::game::layouts::RecPsmtxTransApplyDst::at(dst as usize).set_unk_2c( crate::game::layouts::RecPsmtxTransApplySrc::at(src as usize).unk_2c() + dz);
 }
 
 /// Builds a 3x4 scale matrix with a zero last column.
@@ -22953,18 +22953,18 @@ pub unsafe fn psmtx_trans_apply(dx: f32, dy: f32, dz: f32, src: usize, dst: usiz
 /// reproduced (see the GQR0 note above).
 pub unsafe fn psmtx_scale(sx: f32, sy: f32, sz: f32, out: usize) {
     let zero = sda_f32(MTX_ZERO);
-    platform::write_f32(out + 0x00, sx);
-    platform::write_f32(out + 0x04, zero);
-    platform::write_f32(out + 0x08, zero);
-    platform::write_f32(out + 0x0C, zero);
-    platform::write_f32(out + 0x10, zero);
-    platform::write_f32(out + 0x14, sy);
-    platform::write_f32(out + 0x18, zero);
-    platform::write_f32(out + 0x1C, zero);
-    platform::write_f32(out + 0x20, zero);
-    platform::write_f32(out + 0x24, zero);
-    platform::write_f32(out + 0x28, sz);
-    platform::write_f32(out + 0x2C, zero);
+    crate::game::layouts::RecPsmtxScaleOut::at(out as usize).set_unk_0( sx);
+    crate::game::layouts::RecPsmtxScaleOut::at(out as usize).set_unk_4( zero);
+    crate::game::layouts::RecPsmtxScaleOut::at(out as usize).set_unk_8( zero);
+    crate::game::layouts::RecPsmtxScaleOut::at(out as usize).set_unk_c( zero);
+    crate::game::layouts::RecPsmtxScaleOut::at(out as usize).set_unk_10( zero);
+    crate::game::layouts::RecPsmtxScaleOut::at(out as usize).set_unk_14( sy);
+    crate::game::layouts::RecPsmtxScaleOut::at(out as usize).set_unk_18( zero);
+    crate::game::layouts::RecPsmtxScaleOut::at(out as usize).set_unk_1c( zero);
+    crate::game::layouts::RecPsmtxScaleOut::at(out as usize).set_unk_20( zero);
+    crate::game::layouts::RecPsmtxScaleOut::at(out as usize).set_unk_24( zero);
+    crate::game::layouts::RecPsmtxScaleOut::at(out as usize).set_unk_28( sz);
+    crate::game::layouts::RecPsmtxScaleOut::at(out as usize).set_unk_2c( zero);
 }
 
 /// Copies a 3x4 matrix while scaling each row by one factor.
@@ -22991,18 +22991,18 @@ pub unsafe fn psmtx_scale(sx: f32, sy: f32, sz: f32, out: usize) {
 /// medium - all twelve products are literal; the row grouping follows the four
 /// floats per row of the 3x4 layout.
 pub unsafe fn psmtx_scale_apply(sx: f32, sy: f32, sz: f32, src: usize, dst: usize) {
-    platform::write_f32(dst + 0x00, platform::read_f32(src + 0x00) * sx);
-    platform::write_f32(dst + 0x04, platform::read_f32(src + 0x04) * sx);
-    platform::write_f32(dst + 0x08, platform::read_f32(src + 0x08) * sx);
-    platform::write_f32(dst + 0x0C, platform::read_f32(src + 0x0C) * sx);
-    platform::write_f32(dst + 0x10, platform::read_f32(src + 0x10) * sy);
-    platform::write_f32(dst + 0x14, platform::read_f32(src + 0x14) * sy);
-    platform::write_f32(dst + 0x18, platform::read_f32(src + 0x18) * sy);
-    platform::write_f32(dst + 0x1C, platform::read_f32(src + 0x1C) * sy);
-    platform::write_f32(dst + 0x20, platform::read_f32(src + 0x20) * sz);
-    platform::write_f32(dst + 0x24, platform::read_f32(src + 0x24) * sz);
-    platform::write_f32(dst + 0x28, platform::read_f32(src + 0x28) * sz);
-    platform::write_f32(dst + 0x2C, platform::read_f32(src + 0x2C) * sz);
+    crate::game::layouts::RecPsmtxScaleApplyDst::at(dst as usize).set_unk_0( crate::game::layouts::RecPsmtxScaleApplySrc::at(src as usize).unk_0() * sx);
+    crate::game::layouts::RecPsmtxScaleApplyDst::at(dst as usize).set_unk_4( crate::game::layouts::RecPsmtxScaleApplySrc::at(src as usize).unk_4() * sx);
+    crate::game::layouts::RecPsmtxScaleApplyDst::at(dst as usize).set_unk_8( crate::game::layouts::RecPsmtxScaleApplySrc::at(src as usize).unk_8() * sx);
+    crate::game::layouts::RecPsmtxScaleApplyDst::at(dst as usize).set_unk_c( crate::game::layouts::RecPsmtxScaleApplySrc::at(src as usize).unk_c() * sx);
+    crate::game::layouts::RecPsmtxScaleApplyDst::at(dst as usize).set_unk_10( crate::game::layouts::RecPsmtxScaleApplySrc::at(src as usize).unk_10() * sy);
+    crate::game::layouts::RecPsmtxScaleApplyDst::at(dst as usize).set_unk_14( crate::game::layouts::RecPsmtxScaleApplySrc::at(src as usize).unk_14() * sy);
+    crate::game::layouts::RecPsmtxScaleApplyDst::at(dst as usize).set_unk_18( crate::game::layouts::RecPsmtxScaleApplySrc::at(src as usize).unk_18() * sy);
+    crate::game::layouts::RecPsmtxScaleApplyDst::at(dst as usize).set_unk_1c( crate::game::layouts::RecPsmtxScaleApplySrc::at(src as usize).unk_1c() * sy);
+    crate::game::layouts::RecPsmtxScaleApplyDst::at(dst as usize).set_unk_20( crate::game::layouts::RecPsmtxScaleApplySrc::at(src as usize).unk_20() * sz);
+    crate::game::layouts::RecPsmtxScaleApplyDst::at(dst as usize).set_unk_24( crate::game::layouts::RecPsmtxScaleApplySrc::at(src as usize).unk_24() * sz);
+    crate::game::layouts::RecPsmtxScaleApplyDst::at(dst as usize).set_unk_28( crate::game::layouts::RecPsmtxScaleApplySrc::at(src as usize).unk_28() * sz);
+    crate::game::layouts::RecPsmtxScaleApplyDst::at(dst as usize).set_unk_2c( crate::game::layouts::RecPsmtxScaleApplySrc::at(src as usize).unk_2c() * sz);
 }
 
 /// Builds a 3x4 rotation matrix from a quaternion.
@@ -23053,19 +23053,19 @@ pub unsafe fn psmtx_quat(out: usize, quat: usize) {
     let (xw, yw, zw) = (mul(xd, wd), mul(yd, wd), mul(zd, wd));
     let xz_yw = platform::fmadds(xd, zd, yw) as f64;
     let yz_xw = platform::fmadds(yd, zd, xw) as f64;
-    platform::write_f32(out + 0x00, platform::fnmsubs(platform::fadds(mul(zd, zd), yy) as f64, scale, one));
-    platform::write_f32(out + 0x04, platform::fmuls(platform::fmsubs(xd, yd, zw) as f64, scale));
-    platform::write_f32(out + 0x08, platform::fmuls(xz_yw, scale));
-    platform::write_f32(out + 0x0C, zero);
-    platform::write_f32(out + 0x10, platform::fmuls(platform::fmadds(xd, yd, zw) as f64, scale));
-    platform::write_f32(out + 0x14, platform::fnmsubs(zx, scale, one));
+    crate::game::layouts::RecPsmtxQuatOut::at(out as usize).set_unk_0( platform::fnmsubs(platform::fadds(mul(zd, zd), yy) as f64, scale, one));
+    crate::game::layouts::RecPsmtxQuatOut::at(out as usize).set_unk_4( platform::fmuls(platform::fmsubs(xd, yd, zw) as f64, scale));
+    crate::game::layouts::RecPsmtxQuatOut::at(out as usize).set_unk_8( platform::fmuls(xz_yw, scale));
+    crate::game::layouts::RecPsmtxQuatOut::at(out as usize).set_unk_c( zero);
+    crate::game::layouts::RecPsmtxQuatOut::at(out as usize).set_unk_10( platform::fmuls(platform::fmadds(xd, yd, zw) as f64, scale));
+    crate::game::layouts::RecPsmtxQuatOut::at(out as usize).set_unk_14( platform::fnmsubs(zx, scale, one));
     // observed: `ps_nmsub` (y*z + x*w) - 2*x*w, and likewise for `+0x20`.
-    platform::write_f32(out + 0x18, platform::fmuls(platform::fnmsubs(xw, two, yz_xw) as f64, scale));
-    platform::write_f32(out + 0x1C, zero);
-    platform::write_f32(out + 0x20, platform::fmuls(platform::fnmsubs(yw, two, xz_yw) as f64, scale));
-    platform::write_f32(out + 0x24, platform::fmuls(yz_xw, scale));
-    platform::write_f32(out + 0x28, platform::fnmsubs(platform::fadds(xx, yy) as f64, scale, one));
-    platform::write_f32(out + 0x2C, zero);
+    crate::game::layouts::RecPsmtxQuatOut::at(out as usize).set_unk_18( platform::fmuls(platform::fnmsubs(xw, two, yz_xw) as f64, scale));
+    crate::game::layouts::RecPsmtxQuatOut::at(out as usize).set_unk_1c( zero);
+    crate::game::layouts::RecPsmtxQuatOut::at(out as usize).set_unk_20( platform::fmuls(platform::fnmsubs(yw, two, xz_yw) as f64, scale));
+    crate::game::layouts::RecPsmtxQuatOut::at(out as usize).set_unk_24( platform::fmuls(yz_xw, scale));
+    crate::game::layouts::RecPsmtxQuatOut::at(out as usize).set_unk_28( platform::fnmsubs(platform::fadds(xx, yy) as f64, scale, one));
+    crate::game::layouts::RecPsmtxQuatOut::at(out as usize).set_unk_2c( zero);
 }
 
 /// Builds a skewed 4x4 projection matrix from six scalar terms.
@@ -23102,18 +23102,18 @@ pub unsafe fn c_mtx_light_perspective(a1: f32, a2: f32, a3: f32, a4: f32, a5: f3
     // observed: tan(r2-0x4F38 * (r2-0x4F48 * a1)), then 1/tan.
     let tan_half = fp_tan((sda_f32(-0x4F38) * (sda_f32(-0x4F48) * a1)) as f64) as f32;
     let inv = one / tan_half;
-    platform::write_f32(out + 0x18, -a6);
-    platform::write_f32(out + 0x28, tail);
-    platform::write_f32(out + 0x04, zero);
-    platform::write_f32(out + 0x08, -a5);
-    platform::write_f32(out + 0x0C, zero);
-    platform::write_f32(out + 0x10, zero);
-    platform::write_f32(out + 0x1C, zero);
-    platform::write_f32(out + 0x20, zero);
-    platform::write_f32(out + 0x24, zero);
-    platform::write_f32(out + 0x2C, zero);
-    platform::write_f32(out + 0x00, a3 * (inv / a2));
-    platform::write_f32(out + 0x14, inv * a4);
+    crate::game::layouts::RecCMtxLightPerspectiveOut::at(out as usize).set_unk_18( -a6);
+    crate::game::layouts::RecCMtxLightPerspectiveOut::at(out as usize).set_unk_28( tail);
+    crate::game::layouts::RecCMtxLightPerspectiveOut::at(out as usize).set_unk_4( zero);
+    crate::game::layouts::RecCMtxLightPerspectiveOut::at(out as usize).set_unk_8( -a5);
+    crate::game::layouts::RecCMtxLightPerspectiveOut::at(out as usize).set_unk_c( zero);
+    crate::game::layouts::RecCMtxLightPerspectiveOut::at(out as usize).set_unk_10( zero);
+    crate::game::layouts::RecCMtxLightPerspectiveOut::at(out as usize).set_unk_1c( zero);
+    crate::game::layouts::RecCMtxLightPerspectiveOut::at(out as usize).set_unk_20( zero);
+    crate::game::layouts::RecCMtxLightPerspectiveOut::at(out as usize).set_unk_24( zero);
+    crate::game::layouts::RecCMtxLightPerspectiveOut::at(out as usize).set_unk_2c( zero);
+    crate::game::layouts::RecCMtxLightPerspectiveOut::at(out as usize).set_unk_0( a3 * (inv / a2));
+    crate::game::layouts::RecCMtxLightPerspectiveOut::at(out as usize).set_unk_14( inv * a4);
 }
 
 /// Transforms a 3-vector by a 3x4 matrix.
@@ -23152,7 +23152,7 @@ pub unsafe fn psmtx_mult_vec(m: usize, v: usize, out: usize) {
         let first = platform::fmadds(at(0x08), vz as f64, platform::fmuls(at(0x00), vx as f64) as f64);
         let second = platform::fmadds(at(0x0C), 1.0, platform::fmuls(at(0x04), vy as f64) as f64);
         let value = platform::fadds(first as f64, second as f64);
-        platform::write_f32(out + row * 4, value);
+        crate::game::layouts::RecPsmtxMultVecOut::at(out as usize).set_unk_0(row, value);
         row += 1;
     }
 }
@@ -23192,22 +23192,22 @@ pub unsafe fn c_mtx_perspective(fov: f32, aspect: f32, near: f32, far: f32, out:
     let tan_half = fp_tan((sda_f32(-0x4F1C) * (sda_f32(-0x4F20) * fov)) as f64) as f32;
     let scale = one / tan_half;
     let inv_depth = (one / (far - near)) as f64;
-    platform::write_f32(out + 0x38, tail);
-    platform::write_f32(out + 0x04, placeholder);
-    platform::write_f32(out + 0x08, placeholder);
-    platform::write_f32(out + 0x0C, placeholder);
-    platform::write_f32(out + 0x10, placeholder);
-    platform::write_f32(out + 0x18, placeholder);
-    platform::write_f32(out + 0x1C, placeholder);
-    platform::write_f32(out + 0x20, placeholder);
-    platform::write_f32(out + 0x24, placeholder);
-    platform::write_f32(out + 0x30, placeholder);
-    platform::write_f32(out + 0x34, placeholder);
-    platform::write_f32(out + 0x3C, placeholder);
-    platform::write_f32(out + 0x14, scale);
-    platform::write_f32(out + 0x00, (scale as f64 / aspect as f64) as f32);
-    platform::write_f32(out + 0x28, (-(near as f64) * inv_depth) as f32);
-    platform::write_f32(out + 0x2C, (-(far as f64 * near as f64) * inv_depth) as f32);
+    crate::game::layouts::RecCMtxPerspectiveOut::at(out as usize).set_unk_38( tail);
+    crate::game::layouts::RecCMtxPerspectiveOut::at(out as usize).set_unk_4( placeholder);
+    crate::game::layouts::RecCMtxPerspectiveOut::at(out as usize).set_unk_8( placeholder);
+    crate::game::layouts::RecCMtxPerspectiveOut::at(out as usize).set_unk_c( placeholder);
+    crate::game::layouts::RecCMtxPerspectiveOut::at(out as usize).set_unk_10( placeholder);
+    crate::game::layouts::RecCMtxPerspectiveOut::at(out as usize).set_unk_18( placeholder);
+    crate::game::layouts::RecCMtxPerspectiveOut::at(out as usize).set_unk_1c( placeholder);
+    crate::game::layouts::RecCMtxPerspectiveOut::at(out as usize).set_unk_20( placeholder);
+    crate::game::layouts::RecCMtxPerspectiveOut::at(out as usize).set_unk_24( placeholder);
+    crate::game::layouts::RecCMtxPerspectiveOut::at(out as usize).set_unk_30( placeholder);
+    crate::game::layouts::RecCMtxPerspectiveOut::at(out as usize).set_unk_34( placeholder);
+    crate::game::layouts::RecCMtxPerspectiveOut::at(out as usize).set_unk_3c( placeholder);
+    crate::game::layouts::RecCMtxPerspectiveOut::at(out as usize).set_unk_14( scale);
+    crate::game::layouts::RecCMtxPerspectiveOut::at(out as usize).set_unk_0( (scale as f64 / aspect as f64) as f32);
+    crate::game::layouts::RecCMtxPerspectiveOut::at(out as usize).set_unk_28( (-(near as f64) * inv_depth) as f32);
+    crate::game::layouts::RecCMtxPerspectiveOut::at(out as usize).set_unk_2c( (-(far as f64 * near as f64) * inv_depth) as f32);
 }
 
 /// Estimates a mip level count from a texel ratio and a size limit.
@@ -23974,13 +23974,13 @@ pub unsafe fn gx_load_tlut(src: usize, which: u32) {
     let target = platform::call1(GXRenderState801c1b10::at(state as usize).unk_51c() as usize, which) as usize;
     gx_flush_texture_state();
     // observed: `src + 4` goes first, then `*target`, each after `0x61`.
-    gx_bp_write(platform::read_u32(src + 4));
+    gx_bp_write(crate::game::layouts::RecGxLoadTlutSrc::at(src as usize).unk_4());
     gx_bp_write(platform::read_u32(target));
     gx_flush_texture_state();
     let word = (platform::read_u32(target) & 0x3FF) | (platform::read_u32(src) & 0xFFFF_FC00);
     GXTlutObject801c7350::at(target).set_unk_4(word);
-    platform::write_u32(target + GXTlutObject801c7350::OFFSET_UNK_8, platform::read_u32(src + 4));
-    platform::write_u32(target + GXTlutObject801c7350::OFFSET_UNK_C, platform::read_u32(src + 8));
+    platform::write_u32(target + GXTlutObject801c7350::OFFSET_UNK_8, crate::game::layouts::RecGxLoadTlutSrc::at(src as usize).unk_4());
+    platform::write_u32(target + GXTlutObject801c7350::OFFSET_UNK_C, crate::game::layouts::RecGxLoadTlutSrc::at(src as usize).unk_8());
     platform::write_u32(src, word);
 }
 
@@ -26020,7 +26020,7 @@ pub unsafe fn nand_simple_safe_cancel(file: usize) -> u32 {
 pub unsafe fn nand_remove_tail_token(out: usize, path: usize) {
     if platform::read_u8(path) == b'/' && platform::read_u8(path + 1) == 0 {
         platform::write_u8(out, b'/');
-        platform::write_u8(out + 1, 0);
+        crate::game::layouts::RecNandRemoveTailTokenOut::at(out as usize).set_unk_1( 0);
         return;
     }
     let length = platform::call1(STRLEN, path as u32) as i32;
@@ -26032,11 +26032,11 @@ pub unsafe fn nand_remove_tail_token(out: usize, path: usize) {
             if platform::read_u8(cursor as usize) == b'/' {
                 if index != 0 {
                     platform::call3(STRNCPY, out as u32, path as u32, index as u32);
-                    platform::write_u8(out + index as usize, 0);
+                    crate::game::layouts::RecNandRemoveTailTokenOut::at(out as usize).set_unk_0(index as usize, 0);
                     return;
                 }
                 platform::write_u8(out, b'/');
-                platform::write_u8(out + 1, 0);
+                crate::game::layouts::RecNandRemoveTailTokenOut::at(out as usize).set_unk_1( 0);
                 return;
             }
             index -= 1;
@@ -26206,7 +26206,7 @@ pub unsafe fn nand_get_parent_directory(out: usize, path: usize) {
         platform::call2(STRCPY, out as u32, SDA_ISFS_ROOT as u32);
     } else {
         platform::call3(STRNCPY, out as u32, path as u32, index as u32);
-        platform::write_u8(out + index as usize, 0);
+        crate::game::layouts::RecNandGetParentDirectoryOut::at(out as usize).set_unk_0(index as usize, 0);
     }
 }
 
@@ -26322,7 +26322,7 @@ pub unsafe fn nand_get_type_801dab90(
             platform::call3(ISFS_PATH_RESOLVE, path_buffer as u32, ISFS_PATH_FORMAT as u32, path);
         }
         if allow_shared2 == 0 {
-            let deeper = platform::read_u8(path_buffer + 9) != 0;
+            let deeper = crate::game::layouts::RecNandGetType801dab90PathBuffer::at(path_buffer as usize).unk_9() != 0;
             if platform::call3(STRNCMP, path_buffer as u32, ISFS_SHARED2_SLASH as u32, 9) == 0
                 && deeper
             {
@@ -26468,9 +26468,9 @@ pub unsafe fn psmtx_concat(a: usize, b: usize, out: usize) {
     while row < 3 {
         let src = a + row * 0x10;
         let a0 = platform::read_f32(src);
-        let a1 = platform::read_f32(src + 0x04);
-        let a2 = platform::read_f32(src + 0x08);
-        let a3 = platform::read_f32(src + 0x0C);
+        let a1 = crate::game::layouts::RecPsmtxConcatSrc::at(src as usize).unk_4();
+        let a2 = crate::game::layouts::RecPsmtxConcatSrc::at(src as usize).unk_8();
+        let a3 = crate::game::layouts::RecPsmtxConcatSrc::at(src as usize).unk_c();
         let dst = out + row * 0x10;
         // observed: the products run backwards (column 2 first), as the export's
         // `dVar17 * dVar8 + dVar15 * dVar22 + dVar13 * dVar7` shows: `ps_muls0`
@@ -26482,9 +26482,9 @@ pub unsafe fn psmtx_concat(a: usize, b: usize, out: usize) {
             platform::fmadds(platform::read_f32(b + Mtx34::OFFSET_M20 + o) as f64, a2 as f64, p)
         };
         platform::write_f32(dst, column(0x00));
-        platform::write_f32(dst + 0x04, column(0x04));
-        platform::write_f32(dst + 0x08, platform::fmadds(c0 as f64, a3 as f64, column(0x08) as f64));
-        platform::write_f32(dst + 0x0C, platform::fmadds(c1 as f64, a3 as f64, column(0x0C) as f64));
+        crate::game::layouts::RecPsmtxConcatDst::at(dst as usize).set_unk_4( column(0x04));
+        crate::game::layouts::RecPsmtxConcatDst::at(dst as usize).set_unk_8( platform::fmadds(c0 as f64, a3 as f64, column(0x08) as f64));
+        crate::game::layouts::RecPsmtxConcatDst::at(dst as usize).set_unk_c( platform::fmadds(c1 as f64, a3 as f64, column(0x0C) as f64));
         row += 1;
     }
 }
@@ -26516,17 +26516,17 @@ pub unsafe fn psmtx_concat(a: usize, b: usize, out: usize) {
 /// arithmetic is evaluated in `f32` (`// inferred:` from the paired singles).
 pub unsafe fn psmtx_inverse(src: usize, dst: usize) -> u32 {
     let a00 = platform::read_f32(src);
-    let a01 = platform::read_f32(src + 0x04);
-    let a02 = platform::read_f32(src + 0x08);
-    let tx = platform::read_f32(src + 0x0C);
-    let a10 = platform::read_f32(src + 0x10);
-    let a11 = platform::read_f32(src + 0x14);
-    let a12 = platform::read_f32(src + 0x18);
-    let ty = platform::read_f32(src + 0x1C);
-    let a20 = platform::read_f32(src + 0x20);
-    let a21 = platform::read_f32(src + 0x24);
-    let a22 = platform::read_f32(src + 0x28);
-    let tz = platform::read_f32(src + 0x2C);
+    let a01 = crate::game::layouts::RecPsmtxInverseSrc::at(src as usize).unk_4();
+    let a02 = crate::game::layouts::RecPsmtxInverseSrc::at(src as usize).unk_8();
+    let tx = crate::game::layouts::RecPsmtxInverseSrc::at(src as usize).unk_c();
+    let a10 = crate::game::layouts::RecPsmtxInverseSrc::at(src as usize).unk_10();
+    let a11 = crate::game::layouts::RecPsmtxInverseSrc::at(src as usize).unk_14();
+    let a12 = crate::game::layouts::RecPsmtxInverseSrc::at(src as usize).unk_18();
+    let ty = crate::game::layouts::RecPsmtxInverseSrc::at(src as usize).unk_1c();
+    let a20 = crate::game::layouts::RecPsmtxInverseSrc::at(src as usize).unk_20();
+    let a21 = crate::game::layouts::RecPsmtxInverseSrc::at(src as usize).unk_24();
+    let a22 = crate::game::layouts::RecPsmtxInverseSrc::at(src as usize).unk_28();
+    let tz = crate::game::layouts::RecPsmtxInverseSrc::at(src as usize).unk_2c();
 
     // observed: cofactors of column 0 (c20/c10/c00) build the determinant.
     // Each cofactor is a `ps_mul` product (rounded) taken from a fused
@@ -26563,23 +26563,23 @@ pub unsafe fn psmtx_inverse(src: usize, dst: usize) -> u32 {
     let m22 = c22 * inv;
 
     platform::write_f32(dst, m00);
-    platform::write_f32(dst + 0x04, m01);
-    platform::write_f32(dst + 0x08, m02);
+    crate::game::layouts::RecPsmtxInverseDst::at(dst as usize).set_unk_4( m01);
+    crate::game::layouts::RecPsmtxInverseDst::at(dst as usize).set_unk_8( m02);
     // observed: -(m02*tz + m01*ty + m00*tx), in that term order: `ps_muls0`
     // by tx, fused `ps_madds0` by ty, fused `ps_nmadd` by tz.
     let translate = |a: f32, b: f32, c: f32| {
         let xy = platform::fmadds(b as f64, ty as f64, platform::fmuls(a as f64, tx as f64) as f64);
         platform::fnmadds(c as f64, tz as f64, xy as f64)
     };
-    platform::write_f32(dst + 0x0C, translate(m00, m01, m02));
-    platform::write_f32(dst + 0x10, m10);
-    platform::write_f32(dst + 0x14, m11);
-    platform::write_f32(dst + 0x18, m12);
-    platform::write_f32(dst + 0x1C, translate(m10, m11, m12));
-    platform::write_f32(dst + 0x20, m20);
-    platform::write_f32(dst + 0x24, m21);
-    platform::write_f32(dst + 0x28, m22);
-    platform::write_f32(dst + 0x2C, translate(m20, m21, m22));
+    crate::game::layouts::RecPsmtxInverseDst::at(dst as usize).set_unk_c( translate(m00, m01, m02));
+    crate::game::layouts::RecPsmtxInverseDst::at(dst as usize).set_unk_10( m10);
+    crate::game::layouts::RecPsmtxInverseDst::at(dst as usize).set_unk_14( m11);
+    crate::game::layouts::RecPsmtxInverseDst::at(dst as usize).set_unk_18( m12);
+    crate::game::layouts::RecPsmtxInverseDst::at(dst as usize).set_unk_1c( translate(m10, m11, m12));
+    crate::game::layouts::RecPsmtxInverseDst::at(dst as usize).set_unk_20( m20);
+    crate::game::layouts::RecPsmtxInverseDst::at(dst as usize).set_unk_24( m21);
+    crate::game::layouts::RecPsmtxInverseDst::at(dst as usize).set_unk_28( m22);
+    crate::game::layouts::RecPsmtxInverseDst::at(dst as usize).set_unk_2c( translate(m20, m21, m22));
     1
 }
 
@@ -26610,14 +26610,14 @@ pub unsafe fn psmtx_inverse(src: usize, dst: usize) -> u32 {
 /// is evaluated in `f32` (`// inferred:` from the paired singles).
 pub unsafe fn psmtx_inv_xpose(src: usize, dst: usize) -> u32 {
     let a00 = platform::read_f32(src);
-    let a01 = platform::read_f32(src + 0x04);
-    let a02 = platform::read_f32(src + 0x08);
-    let a10 = platform::read_f32(src + 0x10);
-    let a11 = platform::read_f32(src + 0x14);
-    let a12 = platform::read_f32(src + 0x18);
-    let a20 = platform::read_f32(src + 0x20);
-    let a21 = platform::read_f32(src + 0x24);
-    let a22 = platform::read_f32(src + 0x28);
+    let a01 = crate::game::layouts::RecPsmtxInvXposeSrc::at(src as usize).unk_4();
+    let a02 = crate::game::layouts::RecPsmtxInvXposeSrc::at(src as usize).unk_8();
+    let a10 = crate::game::layouts::RecPsmtxInvXposeSrc::at(src as usize).unk_10();
+    let a11 = crate::game::layouts::RecPsmtxInvXposeSrc::at(src as usize).unk_14();
+    let a12 = crate::game::layouts::RecPsmtxInvXposeSrc::at(src as usize).unk_18();
+    let a20 = crate::game::layouts::RecPsmtxInvXposeSrc::at(src as usize).unk_20();
+    let a21 = crate::game::layouts::RecPsmtxInvXposeSrc::at(src as usize).unk_24();
+    let a22 = crate::game::layouts::RecPsmtxInvXposeSrc::at(src as usize).unk_28();
 
     // observed: each cofactor is a `ps_mul` product (rounded) taken from a
     // fused `ps_msub`; the determinant is a `ps_mul` and two fused `ps_madd`s;
@@ -26635,9 +26635,9 @@ pub unsafe fn psmtx_inv_xpose(src: usize, dst: usize) -> u32 {
         return 0;
     }
     let i0 = 1.0f32 / det;
-    platform::write_f32(dst + 0x0C, zero);
-    platform::write_f32(dst + 0x1C, zero);
-    platform::write_f32(dst + 0x2C, zero);
+    crate::game::layouts::RecPsmtxInvXposeDst::at(dst as usize).set_unk_c( zero);
+    crate::game::layouts::RecPsmtxInvXposeDst::at(dst as usize).set_unk_1c( zero);
+    crate::game::layouts::RecPsmtxInvXposeDst::at(dst as usize).set_unk_2c( zero);
     let inv = platform::fnmsubs(i0 as f64, (det * i0) as f64, (i0 + i0) as f64);
     let c01 = msub(a12, a20, a22, a10);
     let c02 = msub(a10, a21, a11, a20);
@@ -26647,14 +26647,14 @@ pub unsafe fn psmtx_inv_xpose(src: usize, dst: usize) -> u32 {
     let c22 = msub(a00, a11, a01, a10);
 
     platform::write_f32(dst, c00 * inv);
-    platform::write_f32(dst + 0x04, c01 * inv);
-    platform::write_f32(dst + 0x10, c10 * inv);
-    platform::write_f32(dst + 0x14, c11 * inv);
-    platform::write_f32(dst + 0x20, c20 * inv);
-    platform::write_f32(dst + 0x24, c21 * inv);
-    platform::write_f32(dst + 0x08, c02 * inv);
-    platform::write_f32(dst + 0x18, c12 * inv);
-    platform::write_f32(dst + 0x28, c22 * inv);
+    crate::game::layouts::RecPsmtxInvXposeDst::at(dst as usize).set_unk_4( c01 * inv);
+    crate::game::layouts::RecPsmtxInvXposeDst::at(dst as usize).set_unk_10( c10 * inv);
+    crate::game::layouts::RecPsmtxInvXposeDst::at(dst as usize).set_unk_14( c11 * inv);
+    crate::game::layouts::RecPsmtxInvXposeDst::at(dst as usize).set_unk_20( c20 * inv);
+    crate::game::layouts::RecPsmtxInvXposeDst::at(dst as usize).set_unk_24( c21 * inv);
+    crate::game::layouts::RecPsmtxInvXposeDst::at(dst as usize).set_unk_8( c02 * inv);
+    crate::game::layouts::RecPsmtxInvXposeDst::at(dst as usize).set_unk_18( c12 * inv);
+    crate::game::layouts::RecPsmtxInvXposeDst::at(dst as usize).set_unk_28( c22 * inv);
     1
 }
 
@@ -26718,28 +26718,25 @@ pub unsafe fn c_quat_mtx(out: usize, m: usize) {
         q[k] = scale
             * (platform::read_f32(m + i * 0x10 + k * 0x04)
                 + platform::read_f32(m + k * 0x10 + i * 0x04));
-        platform::write_f32(
-            out + 0x0C,
+        crate::game::layouts::RecCQuatMtxOut::at(out as usize).set_unk_c(
             scale * (platform::read_f32(m + k * 0x10 + j * 0x04)
                 - platform::read_f32(m + j * 0x10 + k * 0x04)),
         );
         platform::write_f32(out, q[0]);
-        platform::write_f32(out + 0x04, q[1]);
-        platform::write_f32(out + 0x08, q[2]);
+        crate::game::layouts::RecCQuatMtxOut::at(out as usize).set_unk_4( q[1]);
+        crate::game::layouts::RecCQuatMtxOut::at(out as usize).set_unk_8( q[2]);
     } else {
         let root = mtx_sqrt((one + trace) as f64) as f32;
         let scale = half / root;
-        platform::write_f32(out + 0x0C, half * root);
+        crate::game::layouts::RecCQuatMtxOut::at(out as usize).set_unk_c( half * root);
         platform::write_f32(
             out,
             scale * (platform::read_f32(m + Mtx34::OFFSET_M21) - platform::read_f32(m + Mtx34::OFFSET_M12)),
         );
-        platform::write_f32(
-            out + 0x04,
+        crate::game::layouts::RecCQuatMtxOut::at(out as usize).set_unk_4(
             scale * (platform::read_f32(m + Mtx34::OFFSET_M02) - platform::read_f32(m + Mtx34::OFFSET_M20)),
         );
-        platform::write_f32(
-            out + 0x08,
+        crate::game::layouts::RecCQuatMtxOut::at(out as usize).set_unk_8(
             scale * (platform::read_f32(m + Mtx34::OFFSET_M10) - platform::read_f32(m + Mtx34::OFFSET_M01)),
         );
     }
@@ -26803,9 +26800,9 @@ pub unsafe fn c_quat_slerp(t: f32, a: usize, b: usize, out: usize) {
         w *= fp_sin(t * theta) / sin_theta;
     }
     platform::write_f32(out, s1 * a0 + w * b0);
-    platform::write_f32(out + 0x04, s1 * a1 + w * b1);
-    platform::write_f32(out + 0x08, s1 * a2 + w * b2);
-    platform::write_f32(out + 0x0C, s1 * a3 + w * b3);
+    crate::game::layouts::RecCQuatSlerpOut::at(out as usize).set_unk_4( s1 * a1 + w * b1);
+    crate::game::layouts::RecCQuatSlerpOut::at(out as usize).set_unk_8( s1 * a2 + w * b2);
+    crate::game::layouts::RecCQuatSlerpOut::at(out as usize).set_unk_c( s1 * a3 + w * b3);
 }
 
 /// Builds a 3x4 rotation matrix from a rotation axis and its sine/cosine.
@@ -26868,17 +26865,17 @@ pub unsafe fn psmtx_rot_axis_rad_internal(s: f32, c: f32, out: usize, axis: usiz
     // observed 0x801C0B08/0x801C0B10: `+0x04` and `+0x10` are the fused
     // `fnmsubs f0,f2,f12,f5` (xy - z*s) and `fmadds f8,f2,f12,f5` (z*s + xy).
     platform::write_f32(out, xt * x + c);
-    platform::write_f32(out + 0x04, platform::fnmsubs(z as f64, s as f64, xy as f64));
-    platform::write_f32(out + 0x08, xz + y * s);
-    platform::write_f32(out + 0x0C, zero);
-    platform::write_f32(out + 0x10, (z as f64 * s as f64 + xy as f64) as f32);
-    platform::write_f32(out + 0x14, yt * y + c);
-    platform::write_f32(out + 0x18, yz - x * s);
-    platform::write_f32(out + 0x1C, zero);
-    platform::write_f32(out + 0x20, xz - y * s);
-    platform::write_f32(out + 0x24, x * s + yz);
-    platform::write_f32(out + 0x28, zt * z + c);
-    platform::write_f32(out + 0x2C, zero);
+    crate::game::layouts::RecPsmtxRotAxisRadInternalOut::at(out as usize).set_unk_4( platform::fnmsubs(z as f64, s as f64, xy as f64));
+    crate::game::layouts::RecPsmtxRotAxisRadInternalOut::at(out as usize).set_unk_8( xz + y * s);
+    crate::game::layouts::RecPsmtxRotAxisRadInternalOut::at(out as usize).set_unk_c( zero);
+    crate::game::layouts::RecPsmtxRotAxisRadInternalOut::at(out as usize).set_unk_10( (z as f64 * s as f64 + xy as f64) as f32);
+    crate::game::layouts::RecPsmtxRotAxisRadInternalOut::at(out as usize).set_unk_14( yt * y + c);
+    crate::game::layouts::RecPsmtxRotAxisRadInternalOut::at(out as usize).set_unk_18( yz - x * s);
+    crate::game::layouts::RecPsmtxRotAxisRadInternalOut::at(out as usize).set_unk_1c( zero);
+    crate::game::layouts::RecPsmtxRotAxisRadInternalOut::at(out as usize).set_unk_20( xz - y * s);
+    crate::game::layouts::RecPsmtxRotAxisRadInternalOut::at(out as usize).set_unk_24( x * s + yz);
+    crate::game::layouts::RecPsmtxRotAxisRadInternalOut::at(out as usize).set_unk_28( zt * z + c);
+    crate::game::layouts::RecPsmtxRotAxisRadInternalOut::at(out as usize).set_unk_2c( zero);
 }
 
 /// Sets the "dirty/ready" bits of the three GX channel-control word pairs.
@@ -27149,7 +27146,7 @@ pub unsafe fn gx_load_pos_mtx_imm(src: usize, index: u32) {
     platform::write_u32(GX_FIFO, (index << 2) | 0x000B_0000);
     let mut offset = 0usize;
     while offset < 0x30 {
-        platform::write_u32(GX_FIFO, platform::read_u32(src + offset));
+        platform::write_u32(GX_FIFO, crate::game::layouts::RecGxLoadPosMtxImmSrc::at(src as usize).unk_0(offset));
         offset += 4;
     }
 }
@@ -27871,7 +27868,7 @@ pub unsafe fn gx_init_fog_adj_table(out: usize, count: u32, proj: usize) {
         let sample = (((index + 1) * 0x20) as f32 * step) * gain;
         let root = mtx_sqrt((z_min + (sample * sample) / denom) as f64) as f32;
         let word = fp_to_u32((gain_out * root) as f64);
-        platform::write_u16(out + index as usize * 2, (word & 0xFFF) as u16);
+        crate::game::layouts::RecGxInitFogAdjTableOut::at(out as usize).set_unk_0(index as usize, (word & 0xFFF) as u16);
         index += 1;
     }
 }
@@ -31319,48 +31316,48 @@ pub unsafe fn psmtx_rot_trig(sine: f32, cosine: f32, out: usize, axis: u32) {
     match axis | 0x20 {
         0x78 => {
             // [1 0 0 0; 0 c -s 0; 0 s c 0]
-            platform::write_f32(out + 0x00, one);
-            platform::write_f32(out + 0x04, zero);
-            platform::write_f32(out + 0x08, zero);
-            platform::write_f32(out + 0x0C, zero);
-            platform::write_f32(out + 0x10, zero);
-            platform::write_f32(out + 0x14, cosine);
-            platform::write_f32(out + 0x18, -sine);
-            platform::write_f32(out + 0x1C, zero);
-            platform::write_f32(out + 0x20, zero);
-            platform::write_f32(out + 0x24, sine);
-            platform::write_f32(out + 0x28, cosine);
-            platform::write_f32(out + 0x2C, zero);
+            crate::game::layouts::RecPsmtxRotTrigOut::at(out as usize).set_unk_0( one);
+            crate::game::layouts::RecPsmtxRotTrigOut::at(out as usize).set_unk_4( zero);
+            crate::game::layouts::RecPsmtxRotTrigOut::at(out as usize).set_unk_8( zero);
+            crate::game::layouts::RecPsmtxRotTrigOut::at(out as usize).set_unk_c( zero);
+            crate::game::layouts::RecPsmtxRotTrigOut::at(out as usize).set_unk_10( zero);
+            crate::game::layouts::RecPsmtxRotTrigOut::at(out as usize).set_unk_14( cosine);
+            crate::game::layouts::RecPsmtxRotTrigOut::at(out as usize).set_unk_18( -sine);
+            crate::game::layouts::RecPsmtxRotTrigOut::at(out as usize).set_unk_1c( zero);
+            crate::game::layouts::RecPsmtxRotTrigOut::at(out as usize).set_unk_20( zero);
+            crate::game::layouts::RecPsmtxRotTrigOut::at(out as usize).set_unk_24( sine);
+            crate::game::layouts::RecPsmtxRotTrigOut::at(out as usize).set_unk_28( cosine);
+            crate::game::layouts::RecPsmtxRotTrigOut::at(out as usize).set_unk_2c( zero);
         }
         0x79 => {
             // [c 0 s 0; 0 1 0 0; -s 0 c 0]
-            platform::write_f32(out + 0x00, cosine);
-            platform::write_f32(out + 0x04, zero);
-            platform::write_f32(out + 0x08, sine);
-            platform::write_f32(out + 0x0C, zero);
-            platform::write_f32(out + 0x10, zero);
-            platform::write_f32(out + 0x14, one);
-            platform::write_f32(out + 0x18, zero);
-            platform::write_f32(out + 0x1C, zero);
-            platform::write_f32(out + 0x20, -sine);
-            platform::write_f32(out + 0x24, zero);
-            platform::write_f32(out + 0x28, cosine);
-            platform::write_f32(out + 0x2C, zero);
+            crate::game::layouts::RecPsmtxRotTrigOut::at(out as usize).set_unk_0( cosine);
+            crate::game::layouts::RecPsmtxRotTrigOut::at(out as usize).set_unk_4( zero);
+            crate::game::layouts::RecPsmtxRotTrigOut::at(out as usize).set_unk_8( sine);
+            crate::game::layouts::RecPsmtxRotTrigOut::at(out as usize).set_unk_c( zero);
+            crate::game::layouts::RecPsmtxRotTrigOut::at(out as usize).set_unk_10( zero);
+            crate::game::layouts::RecPsmtxRotTrigOut::at(out as usize).set_unk_14( one);
+            crate::game::layouts::RecPsmtxRotTrigOut::at(out as usize).set_unk_18( zero);
+            crate::game::layouts::RecPsmtxRotTrigOut::at(out as usize).set_unk_1c( zero);
+            crate::game::layouts::RecPsmtxRotTrigOut::at(out as usize).set_unk_20( -sine);
+            crate::game::layouts::RecPsmtxRotTrigOut::at(out as usize).set_unk_24( zero);
+            crate::game::layouts::RecPsmtxRotTrigOut::at(out as usize).set_unk_28( cosine);
+            crate::game::layouts::RecPsmtxRotTrigOut::at(out as usize).set_unk_2c( zero);
         }
         0x7A => {
             // [c -s 0 0; s c 0 0; 0 0 1 0]
-            platform::write_f32(out + 0x00, cosine);
-            platform::write_f32(out + 0x04, -sine);
-            platform::write_f32(out + 0x08, zero);
-            platform::write_f32(out + 0x0C, zero);
-            platform::write_f32(out + 0x10, sine);
-            platform::write_f32(out + 0x14, cosine);
-            platform::write_f32(out + 0x18, zero);
-            platform::write_f32(out + 0x1C, zero);
-            platform::write_f32(out + 0x20, zero);
-            platform::write_f32(out + 0x24, zero);
-            platform::write_f32(out + 0x28, one);
-            platform::write_f32(out + 0x2C, zero);
+            crate::game::layouts::RecPsmtxRotTrigOut::at(out as usize).set_unk_0( cosine);
+            crate::game::layouts::RecPsmtxRotTrigOut::at(out as usize).set_unk_4( -sine);
+            crate::game::layouts::RecPsmtxRotTrigOut::at(out as usize).set_unk_8( zero);
+            crate::game::layouts::RecPsmtxRotTrigOut::at(out as usize).set_unk_c( zero);
+            crate::game::layouts::RecPsmtxRotTrigOut::at(out as usize).set_unk_10( sine);
+            crate::game::layouts::RecPsmtxRotTrigOut::at(out as usize).set_unk_14( cosine);
+            crate::game::layouts::RecPsmtxRotTrigOut::at(out as usize).set_unk_18( zero);
+            crate::game::layouts::RecPsmtxRotTrigOut::at(out as usize).set_unk_1c( zero);
+            crate::game::layouts::RecPsmtxRotTrigOut::at(out as usize).set_unk_20( zero);
+            crate::game::layouts::RecPsmtxRotTrigOut::at(out as usize).set_unk_24( zero);
+            crate::game::layouts::RecPsmtxRotTrigOut::at(out as usize).set_unk_28( one);
+            crate::game::layouts::RecPsmtxRotTrigOut::at(out as usize).set_unk_2c( zero);
         }
         _ => {}
     }

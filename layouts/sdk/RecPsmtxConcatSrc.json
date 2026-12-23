@@ -1,0 +1,28 @@
+{
+  "name": "RecPsmtxConcatSrc",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_4",
+      "evidence": "accessed as f32 in dvd.rs"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_8",
+      "evidence": "accessed as f32 in dvd.rs"
+    },
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_c",
+      "evidence": "accessed as f32 in dvd.rs"
+    }
+  ]
+}

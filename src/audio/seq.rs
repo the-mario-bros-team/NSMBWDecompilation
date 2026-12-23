@@ -5790,14 +5790,14 @@ pub unsafe fn nw4r_snd_sound_archive_file_reader_init(dst: usize, src: usize) {
     if platform::read_u32(src) != RSAR_MAGIC {
         return;
     }
-    let version = platform::read_u16(src + 6) as u32;
+    let version = crate::game::layouts::RecNw4rSndSoundArchiveFileReaderInitSrc::at(src as usize).unk_6() as u32;
     if version < 0x100 {
         return;
     }
 
     let mut word = 0usize;
     while word < 10 {
-        platform::write_u32(dst + word * 4, platform::read_u32(src + word * 4));
+        crate::game::layouts::RecNw4rSndSoundArchiveFileReaderInitDst::at(dst as usize).set_unk_0(word, crate::game::layouts::RecNw4rSndSoundArchiveFileReaderInitSrc::at(src as usize).unk_0(word));
         word += 1;
     }
 }
@@ -6661,9 +6661,9 @@ pub unsafe fn nw4r_snd_sound_archive_file_reader_read_sound3_d_param(this: usize
     }
 
     platform::write_u32(out, platform::read_u32(record));
-    platform::write_u8(out + 4, RecNw4rSndSoundArchiveFileReaderReadSound3DParamRecord::at(record).unk_4());
-    platform::write_u8(out + 5, RecNw4rSndSoundArchiveFileReaderReadSound3DParamRecord::at(record).unk_5());
-    platform::write_u8(out + 6, RecNw4rSndSoundArchiveFileReaderReadSound3DParamRecord::at(record).unk_6());
+    crate::game::layouts::RecNw4rSndSoundArchiveFileReaderReadSound3DParamOut::at(out as usize).set_unk_4( RecNw4rSndSoundArchiveFileReaderReadSound3DParamRecord::at(record).unk_4());
+    crate::game::layouts::RecNw4rSndSoundArchiveFileReaderReadSound3DParamOut::at(out as usize).set_unk_5( RecNw4rSndSoundArchiveFileReaderReadSound3DParamRecord::at(record).unk_5());
+    crate::game::layouts::RecNw4rSndSoundArchiveFileReaderReadSound3DParamOut::at(out as usize).set_unk_6( RecNw4rSndSoundArchiveFileReaderReadSound3DParamRecord::at(record).unk_6());
     1
 }
 
@@ -6802,10 +6802,10 @@ pub unsafe fn nw4r_snd_sound_archive_file_reader_read_strm_sound_info(this: usiz
     }
 
     platform::write_u32(out, platform::read_u32(record));
-    platform::write_u16(out + 6, RecNw4rSndSoundArchiveFileReaderReadStrmSoundInfoRecord::at(record).unk_6());
+    crate::game::layouts::RecNw4rSndSoundArchiveFileReaderReadStrmSoundInfoOut::at(out as usize).set_unk_6( RecNw4rSndSoundArchiveFileReaderReadStrmSoundInfoRecord::at(record).unk_6());
 
     if (Nw4rSndSoundArchiveFileReader::at(this).unk_6() as u32) < 0x104 {
-        platform::write_u16(out + 4, 0);
+        crate::game::layouts::RecNw4rSndSoundArchiveFileReaderReadStrmSoundInfoOut::at(out as usize).set_unk_4( 0);
         let mut bits = RecNw4rSndSoundArchiveFileReaderReadStrmSoundInfoRecord::at(record).unk_4() as u32;
         let mut count: u16 = 0;
         while bits != 0 {
@@ -6815,9 +6815,9 @@ pub unsafe fn nw4r_snd_sound_archive_file_reader_read_strm_sound_info(this: usiz
             count += 1;
             bits >>= 1;
         }
-        platform::write_u16(out + 4, count);
+        crate::game::layouts::RecNw4rSndSoundArchiveFileReaderReadStrmSoundInfoOut::at(out as usize).set_unk_4( count);
     } else {
-        platform::write_u16(out + 4, RecNw4rSndSoundArchiveFileReaderReadStrmSoundInfoRecord::at(record).unk_4());
+        crate::game::layouts::RecNw4rSndSoundArchiveFileReaderReadStrmSoundInfoOut::at(out as usize).set_unk_4( RecNw4rSndSoundArchiveFileReaderReadStrmSoundInfoRecord::at(record).unk_4());
     }
     1
 }
@@ -6881,12 +6881,12 @@ pub unsafe fn nw4r_snd_sound_archive_file_reader_read_wave_sound_info(this: usiz
     }
 
     platform::write_u32(out, platform::read_u32(record));
-    platform::write_u32(out + 4, RecNw4rSndSoundArchiveFileReaderReadWaveSoundInfoRecord::at(record).unk_8() as u32);
+    crate::game::layouts::RecNw4rSndSoundArchiveFileReaderReadWaveSoundInfoOut::at(out as usize).set_unk_4( RecNw4rSndSoundArchiveFileReaderReadWaveSoundInfoRecord::at(record).unk_8() as u32);
 
     if (Nw4rSndSoundArchiveFileReader::at(this).unk_6() as u32) < 0x103 {
-        platform::write_u8(out + 8, 0);
+        crate::game::layouts::RecNw4rSndSoundArchiveFileReaderReadWaveSoundInfoOut::at(out as usize).set_unk_8( 0);
     } else {
-        platform::write_u8(out + 8, u8::from(RecNw4rSndSoundArchiveFileReaderReadWaveSoundInfoRecord::at(record).unk_9() != 0));
+        crate::game::layouts::RecNw4rSndSoundArchiveFileReaderReadWaveSoundInfoOut::at(out as usize).set_unk_8( u8::from(RecNw4rSndSoundArchiveFileReaderReadWaveSoundInfoRecord::at(record).unk_9() != 0));
     }
     1
 }
@@ -7016,7 +7016,7 @@ pub unsafe fn nw4r_snd_sound_archive_file_reader_read_player_info(this: usize, i
     }
 
     platform::write_u32(out, RecNw4rSndSoundArchiveFileReaderReadPlayerInfoEntry::at(entry).unk_4() as u32);
-    platform::write_u32(out + 4, RecNw4rSndSoundArchiveFileReaderReadPlayerInfoEntry::at(entry).unk_8());
+    crate::game::layouts::RecNw4rSndSoundArchiveFileReaderReadPlayerInfoOut::at(out as usize).set_unk_4( RecNw4rSndSoundArchiveFileReaderReadPlayerInfoEntry::at(entry).unk_8());
     1
 }
 
@@ -7843,7 +7843,7 @@ pub unsafe fn nw4r_snd_sound_archive_file_reader_read_file_pos(this: usize, id: 
     }
 
     platform::write_u32(out, platform::read_u32(record));
-    platform::write_u32(out + 4, RecNw4rSndSoundArchiveFileReaderReadFilePosRecord::at(record).unk_4());
+    crate::game::layouts::RecNw4rSndSoundArchiveFileReaderReadFilePosOut::at(out as usize).set_unk_4( RecNw4rSndSoundArchiveFileReaderReadFilePosRecord::at(record).unk_4());
     1
 }
 
@@ -7985,9 +7985,9 @@ pub unsafe fn nw4r_snd_sound_archive_file_reader_impl_get_sound_info_offset(this
     let slot = table + id as usize * 8;
     if Nw4rSndSoundArchiveFileReader::at(this).unk_6() < 0x101 {
         platform::write_u8(out, RecNw4rSndSoundArchiveFileReaderImplGetSoundInfoOffsetSlot::at(slot).unk_4());
-        platform::write_u8(out + 1, RecNw4rSndSoundArchiveFileReaderImplGetSoundInfoOffsetSlot::at(slot).unk_5());
-        platform::write_u16(out + 2, tag);
-        platform::write_u32(out + 4, RecNw4rSndSoundArchiveFileReaderImplGetSoundInfoOffsetSlot::at(slot).unk_8().wrapping_add(0x1c));
+        crate::game::layouts::RecNw4rSndSoundArchiveFileReaderImplGetSoundInfoOffsetOut::at(out as usize).set_unk_1( RecNw4rSndSoundArchiveFileReaderImplGetSoundInfoOffsetSlot::at(slot).unk_5());
+        crate::game::layouts::RecNw4rSndSoundArchiveFileReaderImplGetSoundInfoOffsetOut::at(out as usize).set_unk_2( tag);
+        crate::game::layouts::RecNw4rSndSoundArchiveFileReaderImplGetSoundInfoOffsetOut::at(out as usize).set_unk_4( RecNw4rSndSoundArchiveFileReaderImplGetSoundInfoOffsetSlot::at(slot).unk_8().wrapping_add(0x1c));
         return 1;
     }
 
@@ -8001,9 +8001,9 @@ pub unsafe fn nw4r_snd_sound_archive_file_reader_impl_get_sound_info_offset(this
         return 0;
     }
     platform::write_u8(out, Nw4rSndSoundArchiveSoundCommonInfo::at(entry).detail_ref_type());
-    platform::write_u8(out + 1, Nw4rSndSoundArchiveSoundCommonInfo::at(entry).detail_data_type());
-    platform::write_u16(out + 2, Nw4rSndSoundArchiveSoundCommonInfo::at(entry).unk_1a());
-    platform::write_u32(out + 4, Nw4rSndSoundArchiveSoundCommonInfo::at(entry).detail_offset());
+    crate::game::layouts::RecNw4rSndSoundArchiveFileReaderImplGetSoundInfoOffsetOut::at(out as usize).set_unk_1( Nw4rSndSoundArchiveSoundCommonInfo::at(entry).detail_data_type());
+    crate::game::layouts::RecNw4rSndSoundArchiveFileReaderImplGetSoundInfoOffsetOut::at(out as usize).set_unk_2( Nw4rSndSoundArchiveSoundCommonInfo::at(entry).unk_1a());
+    crate::game::layouts::RecNw4rSndSoundArchiveFileReaderImplGetSoundInfoOffsetOut::at(out as usize).set_unk_4( Nw4rSndSoundArchiveSoundCommonInfo::at(entry).detail_offset());
     1
 }
 
@@ -11248,8 +11248,7 @@ pub unsafe fn nw4r_snd_strm_file_reader_read_strm_info(this: usize, out: usize) 
     Nw4rSndStrmFileStrmInfo::at(out).set_unk_10(RecNw4rSndStrmFileReaderReadStrmInfoEntry::at(entry).unk_6());
     let mut word = 0usize;
     while word < 11 {
-        platform::write_u32(
-            out + Nw4rSndStrmFileStrmInfo::OFFSET_UNK_14 + word * 4,
+        crate::game::layouts::Nw4rSndStrmFileStrmInfo::at(out as usize).set_unk_14_u32(word,
             RecNw4rSndStrmFileReaderReadStrmInfoEntry::at(entry).unk_8(word),
         );
         word += 1;
@@ -11331,13 +11330,13 @@ pub unsafe fn nw4r_snd_strm_file_reader_read_strm_track_info(this: usize, out: u
             return 0;
         }
         platform::write_u8(out, 0x7f);
-        platform::write_u8(out + 1, 0x40);
+        crate::game::layouts::RecNw4rSndStrmFileReaderReadStrmTrackInfoOut::at(out as usize).set_unk_1( 0x40);
         let count = platform::read_u8(entry) as u32;
-        platform::write_u32(out + 4, count);
+        crate::game::layouts::RecNw4rSndStrmFileReaderReadStrmTrackInfoOut::at(out as usize).set_unk_4( count);
         let copied = if count < 0x21 { count } else { 0x20 };
         let mut i = 0usize;
         while i < copied as usize {
-            platform::write_u8(out + 8 + i, RecNw4rSndStrmFileReaderReadStrmTrackInfoEntry::at(entry).unk_1(i));
+            crate::game::layouts::RecNw4rSndStrmFileReaderReadStrmTrackInfoOut::at(out as usize).set_unk_8(i, RecNw4rSndStrmFileReaderReadStrmTrackInfoEntry::at(entry).unk_1(i));
             i += 1;
         }
     } else if layout == 1 {
@@ -11351,13 +11350,13 @@ pub unsafe fn nw4r_snd_strm_file_reader_read_strm_track_info(this: usize, out: u
             return 0;
         }
         platform::write_u8(out, platform::read_u8(entry));
-        platform::write_u8(out + 1, RecNw4rSndStrmFileReaderReadStrmTrackInfoEntry::at(entry).unk_1_u8());
+        crate::game::layouts::RecNw4rSndStrmFileReaderReadStrmTrackInfoOut::at(out as usize).set_unk_1( RecNw4rSndStrmFileReaderReadStrmTrackInfoEntry::at(entry).unk_1_u8());
         let count = RecNw4rSndStrmFileReaderReadStrmTrackInfoEntry::at(entry).unk_8() as u32;
-        platform::write_u32(out + 4, count);
+        crate::game::layouts::RecNw4rSndStrmFileReaderReadStrmTrackInfoOut::at(out as usize).set_unk_4( count);
         let copied = if count < 0x21 { count } else { 0x20 };
         let mut i = 0usize;
         while i < copied as usize {
-            platform::write_u8(out + 8 + i, RecNw4rSndStrmFileReaderReadStrmTrackInfoEntry::at(entry).unk_9(i));
+            crate::game::layouts::RecNw4rSndStrmFileReaderReadStrmTrackInfoOut::at(out as usize).set_unk_8(i, RecNw4rSndStrmFileReaderReadStrmTrackInfoEntry::at(entry).unk_9(i));
             i += 1;
         }
     }
@@ -11757,12 +11756,12 @@ pub unsafe fn nw4r_snd_strm_player_voice_callback_func(this: u32, mode: u32, out
 
     if mode < 2 {
         platform::call1(FUN_802810A0, this);
-        platform::write_u32(out + 4, 0);
+        crate::game::layouts::RecNw4rSndStrmPlayerVoiceCallbackFuncOut::at(out as usize).set_unk_4( 0);
     } else if mode.wrapping_sub(2) > 1 {
         platform::call1(FUN_801B1180, token);
         return;
     } else {
-        platform::write_u32(out + 4, 0);
+        crate::game::layouts::RecNw4rSndStrmPlayerVoiceCallbackFuncOut::at(out as usize).set_unk_4( 0);
     }
 
     platform::call1(FUN_801B1180, token);
@@ -13114,11 +13113,11 @@ pub unsafe fn nw4r_snd_strm_file_loader_read_adpcm_info(handle: usize, out: usiz
 
             let mut word = 0usize;
             while word < 8 {
-                platform::write_u32(out + word * 4, RecNw4rSndStrmFileLoaderReadAdpcmInfoRecord::at(record).unk_0(word));
+                crate::game::layouts::RecNw4rSndStrmFileLoaderReadAdpcmInfoOut::at(out as usize).set_unk_0(word, RecNw4rSndStrmFileLoaderReadAdpcmInfoRecord::at(record).unk_0(word));
                 word += 1;
             }
             for offset in [0x20usize, 0x22, 0x24, 0x26] {
-                platform::write_u16(out + offset, platform::read_u16(record + offset));
+                crate::game::layouts::RecNw4rSndStrmFileLoaderReadAdpcmInfoOut::at(out as usize).set_unk_0_x1(offset, platform::read_u16(record + offset));
             }
             for offset in [0x00usize, 0x02, 0x04] {
                 platform::write_u16(tail + offset, platform::read_u16(record + Nw4rSndStrmFileAdpcmInfo::OFFSET_UNK_28 + offset));

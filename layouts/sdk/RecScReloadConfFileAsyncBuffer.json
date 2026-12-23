@@ -1,0 +1,14 @@
+{
+  "name": "RecScReloadConfFileAsyncBuffer",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 6,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_6",
+      "evidence": "accessed as u16 in dvd.rs"
+    }
+  ]
+}

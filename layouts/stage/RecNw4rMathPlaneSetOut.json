@@ -1,0 +1,14 @@
+{
+  "name": "RecNw4rMathPlaneSetOut",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_c",
+      "evidence": "accessed as f32 in bres.rs"
+    }
+  ]
+}

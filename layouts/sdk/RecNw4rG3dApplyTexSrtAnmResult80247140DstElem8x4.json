@@ -1,0 +1,15 @@
+{
+  "name": "RecNw4rG3dApplyTexSrtAnmResult80247140DstElem8x4",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 1,
+      "type": "u32",
+      "name": "unk_0",
+      "evidence": "accessed as u32 in os.rs",
+      "stride": 1
+    }
+  ]
+}

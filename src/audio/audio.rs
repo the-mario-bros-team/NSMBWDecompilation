@@ -1288,7 +1288,7 @@ pub unsafe fn d_audio_cvt_snd_objct_pos(out: usize, point: usize) {
     // stored at `out+0`, then `f1 = 2.0f * (y - centre_y) / scene[0x44]` at
     // `out+4`. The compiler keeps both divisions until the very end.
     write_f32(out, W213C_TWO_C * (x - centre_x) / width);
-    write_f32(out + 4, W213C_TWO_C * (y - centre_y) / height);
+    crate::game::layouts::RecDAudioCvtSndObjctPosOut::at(out as usize).set_unk_4( W213C_TWO_C * (y - centre_y) / height);
 }
 
 // ---------------------------------------------------------------------------
@@ -1346,9 +1346,9 @@ pub unsafe fn d_audio_cvt_snd_objct_pos_8006a4b0(dst: usize, src: usize) {
     let xoff = projected + read_f32(F32_8042BBFC_D) * sx;
     let yctr = w213d_call0_f32(FN_800B30E0_D);
 
-    let y = read_f32(src + 4);
+    let y = crate::game::layouts::RecDAudioCvtSndObjctPos8006a4b0Src::at(src as usize).unk_4();
     let k = read_f32(F32_8042BC00_D);
-    write_f32(dst + 4, k * (y - yctr) / sy);
+    crate::game::layouts::RecDAudioCvtSndObjctPos8006a4b0Dst::at(dst as usize).set_unk_4( k * (y - yctr) / sy);
     write_f32(dst, k * (x - xoff) / sx);
 }
 

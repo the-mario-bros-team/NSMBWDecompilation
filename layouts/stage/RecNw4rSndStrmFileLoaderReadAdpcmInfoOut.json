@@ -1,0 +1,23 @@
+{
+  "name": "RecNw4rSndStrmFileLoaderReadAdpcmInfoOut",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_0",
+      "evidence": "accessed as u32 in seq.rs",
+      "stride": 4
+    },
+    {
+      "offset": 0,
+      "size": 1,
+      "type": "u16",
+      "name": "unk_0_x1",
+      "evidence": "accessed as u16 in seq.rs",
+      "stride": 1
+    }
+  ]
+}

@@ -1463,12 +1463,12 @@ unsafe fn arc_warning_dir(handle: usize, out: usize) -> u32 {
 
     if len == 0x80 {
         // observed: `local_19` is the byte at index 0x7F of the 128-byte buffer.
-        platform::write_u8(out + 0x7F, 0);
+        crate::game::layouts::RecArcWarningDirOut::at(out as usize).set_unk_7f( 0);
     } else {
         if platform::read_u32(nodes + directory as usize * U8_NODE_SIZE) & U8_DIRECTORY_MASK != 0
         {
             if len == 0x7F {
-                platform::write_u8(out + 0x7F, 0);
+                crate::game::layouts::RecArcWarningDirOut::at(out as usize).set_unk_7f( 0);
                 return len;
             }
             platform::write_u8(out + len as usize, b'/');
@@ -2165,8 +2165,7 @@ pub unsafe fn egg_archive_get_file(object: usize, path: usize, size_out: usize) 
                 size_out,
                 platform::call1(ARC_FILE_OFFSET_GET, info.as_ptr() as u32),
             );
-            platform::write_u32(
-                size_out + 4,
+            crate::game::layouts::RecEggArchiveGetFileSizeOut::at(size_out as usize).set_unk_4(
                 platform::call1(ARC_FILE_SIZE_GET, info.as_ptr() as u32),
             );
         }
@@ -2245,8 +2244,7 @@ pub unsafe fn egg_archive_get_file_fast(object: usize, index: u32, size_out: usi
                     size_out,
                     platform::call1(ARC_FILE_OFFSET_GET, info.as_ptr() as u32),
                 );
-                platform::write_u32(
-                    size_out + 4,
+                crate::game::layouts::RecEggArchiveGetFileFastSizeOut::at(size_out as usize).set_unk_4(
                     platform::call1(ARC_FILE_SIZE_GET, info.as_ptr() as u32),
                 );
             }
@@ -5684,7 +5682,7 @@ pub unsafe fn res_record_copy_40(this: usize, out: usize) -> u32 {
     let src = platform::read_u32(this) as usize;
     let mut index = 0usize;
     while index < 10 {
-        platform::write_u32(out + index * 4, platform::read_u32(src + index * 4));
+        crate::game::layouts::RecResRecordCopy40Out::at(out as usize).set_unk_0(index, crate::game::layouts::RecResRecordCopy40Src::at(src as usize).unk_0(index));
         index += 1;
     }
     out as u32
@@ -5799,7 +5797,7 @@ pub unsafe fn res_palette_table_copy(context: usize, dst: usize) {
 
     let mut bits = platform::read_u32(src);
     platform::write_u32(dst, bits);
-    platform::write_u32(dst + 4, src_view.unk_4());
+    crate::game::layouts::RecResPaletteTableCopyDst::at(dst as usize).set_unk_4( src_view.unk_4());
 
     let mut src_words = src + 8;
     let mut dst_words = dst + 8;
@@ -5809,17 +5807,15 @@ pub unsafe fn res_palette_table_copy(context: usize, dst: usize) {
         if (bits & 0xF) != 0 {
             let mut word = 0usize;
             while word < 5 {
-                platform::write_u32(
-                    dst_words + word * 4,
-                    platform::read_u32(src_words + word * 4),
+                crate::game::layouts::RecResPaletteTableCopyDstWords::at(dst_words as usize).set_unk_0(word,
+                    crate::game::layouts::RecResPaletteTableCopySrcWords::at(src_words as usize).unk_0(word),
                 );
                 word += 1;
             }
             platform::write_u8(dst_bytes, platform::read_u8(src_bytes));
-            platform::write_u8(dst_bytes + 1, platform::read_u8(src_bytes + 1));
-            platform::write_u8(dst_bytes + 2, platform::read_u8(src_bytes + 2));
-            platform::write_u8(
-                dst_bytes + 3,
+            crate::game::layouts::RecResPaletteTableCopyDstBytes::at(dst_bytes as usize).set_unk_1( crate::game::layouts::RecResPaletteTableCopySrcBytes::at(src_bytes as usize).unk_1());
+            crate::game::layouts::RecResPaletteTableCopyDstBytes::at(dst_bytes as usize).set_unk_2( crate::game::layouts::RecResPaletteTableCopySrcBytes::at(src_bytes as usize).unk_2());
+            crate::game::layouts::RecResPaletteTableCopyDstBytes::at(dst_bytes as usize).set_unk_3(
                 (platform::read_u32(src_bytes) & 0xFF) as u8,
             );
             platform::call2(
@@ -6056,11 +6052,11 @@ pub unsafe fn res_texcoord_copy(this: usize, out: usize) -> u32 {
     let record_view = Nw4rG3dResMatMisc::at(record);
     let mut index = 0usize;
     while index < 4 {
-        platform::write_u8(out + index, platform::read_u8(record + index));
+        crate::game::layouts::RecResTexcoordCopyOut::at(out as usize).set_unk_0(index, platform::read_u8(record + index));
         index += 1;
     }
-    platform::write_u32(out + 4, record_view.unk_4());
-    platform::write_u32(out + 8, record_view.unk_8());
+    crate::game::layouts::RecResTexcoordCopyOut::at(out as usize).set_unk_4( record_view.unk_4());
+    crate::game::layouts::RecResTexcoordCopyOut::at(out as usize).set_unk_8( record_view.unk_8());
     out as u32
 }
 
@@ -6154,13 +6150,11 @@ pub unsafe fn res_texcoord_get(this: usize, index: i32, out: usize) -> bool {
         let high1 = record_view.unk_2();
         let low1 = record_view.unk_3();
         platform::write_u8(out, record_view.unk_4());
-        platform::write_u8(
-            out + 1,
+        crate::game::layouts::RecResTexcoordGetOut::at(out as usize).set_unk_1(
             (((high0 as u32) << 16 | (low0 as u32) << 8) >> 12) as u8,
         );
-        platform::write_u8(out + 2, record_view.unk_9());
-        platform::write_u8(
-            out + 3,
+        crate::game::layouts::RecResTexcoordGetOut::at(out as usize).set_unk_2( record_view.unk_9());
+        crate::game::layouts::RecResTexcoordGetOut::at(out as usize).set_unk_3(
             (((high1 as u32) << 16 | (low1 as u32) << 8) >> 12) as u8,
         );
     }
@@ -6245,13 +6239,11 @@ pub unsafe fn res_color_get(this: usize, index: i32, out: usize) -> bool {
         let high1 = record_view.unk_42();
         let low1 = record_view.unk_43();
         platform::write_u8(out, record_view.unk_44());
-        platform::write_u8(
-            out + 1,
+        crate::game::layouts::RecResColorGetOut::at(out as usize).set_unk_1(
             (((high0 as u32) << 16 | (low0 as u32) << 8) >> 12) as u8,
         );
-        platform::write_u8(out + 2, record_view.unk_49());
-        platform::write_u8(
-            out + 3,
+        crate::game::layouts::RecResColorGetOut::at(out as usize).set_unk_2( record_view.unk_49());
+        crate::game::layouts::RecResColorGetOut::at(out as usize).set_unk_3(
             (((high1 as u32) << 16 | (low1 as u32) << 8) >> 12) as u8,
         );
     }
@@ -6791,8 +6783,8 @@ pub unsafe fn res_block_copy_200(this: usize, dst: usize) -> u32 {
     let src = platform::read_u32(this) as usize;
     platform::call3(MEMCPY_BLOCKS_32, dst as u32, src as u32, 0x200);
     let delta = (dst as i32).wrapping_sub(src as i32) as u32;
-    let rebased = platform::read_u32(dst + 4).wrapping_sub(delta);
-    platform::write_u32(dst + 4, rebased);
+    let rebased = crate::game::layouts::RecResBlockCopy200Dst::at(dst as usize).unk_4().wrapping_sub(delta);
+    crate::game::layouts::RecResBlockCopy200Dst::at(dst as usize).set_unk_4( rebased);
     let size = platform::read_u32(dst);
     platform::call2(DC_STORE, dst as u32, size);
     dst as u32
@@ -7276,10 +7268,10 @@ pub unsafe fn res_record_copy_8(this: usize, dst: usize) -> u32 {
     let src_view = Nw4rG3dResGenMode::at(src);
     let mut index = 0usize;
     while index < 4 {
-        platform::write_u8(dst + index, platform::read_u8(src + index));
+        crate::game::layouts::RecResRecordCopy8Dst::at(dst as usize).set_unk_0(index, crate::game::layouts::RecResRecordCopy8Src::at(src as usize).unk_0(index));
         index += 1;
     }
-    platform::write_u32(dst + 4, src_view.unk_4());
+    crate::game::layouts::RecResRecordCopy8Dst::at(dst as usize).set_unk_4( src_view.unk_4());
     dst as u32
 }
 
@@ -7417,7 +7409,7 @@ pub unsafe fn res_texcoord_variant_copy(this: usize, selector: u32, dst: usize) 
     let record = platform::read_u32(this).wrapping_add((selector & 1).wrapping_mul(0x14)) as usize;
     let mut index = 0usize;
     while index < 4 {
-        platform::write_u8(dst + index, platform::read_u8(record + 4 + index));
+        crate::game::layouts::RecResTexcoordVariantCopyDst::at(dst as usize).set_unk_0(index, platform::read_u8(record + 4 + index));
         index += 1;
     }
     1
@@ -8118,8 +8110,8 @@ pub unsafe fn nw4r_math_vec3_transform_normal(out: usize, matrix: usize, vector:
     // observed 0x80238464..0x80238494: `x*m0 + y*m1` is summed first, then the
     // `z` term is added to it.
     platform::write_f32(out, m2 * vz + (m0 * vx + m1 * vy));
-    platform::write_f32(out + 4, m6 * vz + (m4 * vx + m5 * vy));
-    platform::write_f32(out + 8, m10 * vz + (m8 * vx + m9 * vy));
+    crate::game::layouts::RecNw4rMathVec3TransformNormalOut::at(out as usize).set_unk_4( m6 * vz + (m4 * vx + m5 * vy));
+    crate::game::layouts::RecNw4rMathVec3TransformNormalOut::at(out as usize).set_unk_8( m10 * vz + (m8 * vx + m9 * vy));
 }
 
 /// `0x80238690` - expand an axis-aligned box over an array of points.
@@ -8147,11 +8139,11 @@ pub unsafe fn nw4r_math_aabb_set(out: usize, points: usize, count: u32) {
     let y = points_view.unk_4();
     let z = points_view.unk_8();
     platform::write_f32(out, x);
-    platform::write_f32(out + 4, y);
-    platform::write_f32(out + 8, z);
-    platform::write_f32(out + 0x0C, x);
-    platform::write_f32(out + 0x10, y);
-    platform::write_f32(out + 0x14, z);
+    crate::game::layouts::RecNw4rMathAabbSetOut::at(out as usize).set_unk_4( y);
+    crate::game::layouts::RecNw4rMathAabbSetOut::at(out as usize).set_unk_8( z);
+    crate::game::layouts::RecNw4rMathAabbSetOut::at(out as usize).set_unk_c( x);
+    crate::game::layouts::RecNw4rMathAabbSetOut::at(out as usize).set_unk_10( y);
+    crate::game::layouts::RecNw4rMathAabbSetOut::at(out as usize).set_unk_14( z);
     if count < 2 {
         return;
     }
@@ -8160,27 +8152,27 @@ pub unsafe fn nw4r_math_aabb_set(out: usize, points: usize, count: u32) {
     while remaining != 0 {
         let px = Nw4rMathVEC3::at(point).unk_0();
         if platform::read_f32(out) <= px {
-            if platform::read_f32(out + 0x0C) < px {
-                platform::write_f32(out + 0x0C, px);
+            if crate::game::layouts::RecNw4rMathAabbSetOut::at(out as usize).unk_c() < px {
+                crate::game::layouts::RecNw4rMathAabbSetOut::at(out as usize).set_unk_c( px);
             }
         } else {
             platform::write_f32(out, px);
         }
         let py = Nw4rMathVEC3::at(point).unk_4();
-        if platform::read_f32(out + 4) <= py {
-            if platform::read_f32(out + 0x10) < py {
-                platform::write_f32(out + 0x10, py);
+        if crate::game::layouts::RecNw4rMathAabbSetOut::at(out as usize).unk_4() <= py {
+            if crate::game::layouts::RecNw4rMathAabbSetOut::at(out as usize).unk_10() < py {
+                crate::game::layouts::RecNw4rMathAabbSetOut::at(out as usize).set_unk_10( py);
             }
         } else {
-            platform::write_f32(out + 4, py);
+            crate::game::layouts::RecNw4rMathAabbSetOut::at(out as usize).set_unk_4( py);
         }
         let pz = Nw4rMathVEC3::at(point).unk_8();
-        if platform::read_f32(out + 8) <= pz {
-            if platform::read_f32(out + 0x14) < pz {
-                platform::write_f32(out + 0x14, pz);
+        if crate::game::layouts::RecNw4rMathAabbSetOut::at(out as usize).unk_8() <= pz {
+            if crate::game::layouts::RecNw4rMathAabbSetOut::at(out as usize).unk_14() < pz {
+                crate::game::layouts::RecNw4rMathAabbSetOut::at(out as usize).set_unk_14( pz);
             }
         } else {
-            platform::write_f32(out + 8, pz);
+            crate::game::layouts::RecNw4rMathAabbSetOut::at(out as usize).set_unk_8( pz);
         }
         remaining -= 1;
         point += 0x0C;
@@ -8243,11 +8235,11 @@ pub unsafe fn nw4r_math_aabb_set_80238750(out: usize, box_ptr: usize, matrix: us
     }
 
     platform::write_f32(out, minimums[0]);
-    platform::write_f32(out + 4, minimums[1]);
-    platform::write_f32(out + 8, minimums[2]);
-    platform::write_f32(out + 0x0C, maximums[0]);
-    platform::write_f32(out + 0x10, maximums[1]);
-    platform::write_f32(out + 0x14, maximums[2]);
+    crate::game::layouts::RecNw4rMathAabbSet80238750Out::at(out as usize).set_unk_4( minimums[1]);
+    crate::game::layouts::RecNw4rMathAabbSet80238750Out::at(out as usize).set_unk_8( minimums[2]);
+    crate::game::layouts::RecNw4rMathAabbSet80238750Out::at(out as usize).set_unk_c( maximums[0]);
+    crate::game::layouts::RecNw4rMathAabbSet80238750Out::at(out as usize).set_unk_10( maximums[1]);
+    crate::game::layouts::RecNw4rMathAabbSet80238750Out::at(out as usize).set_unk_14( maximums[2]);
 }
 
 /// `0x80239710` - tests two axis-aligned boxes for overlap.
@@ -8724,17 +8716,17 @@ pub unsafe fn nw4r_g3d_res_mat_ind_mtx_and_scale_gxget_ind_tex_mtx(this: usize, 
     }
 
     platform::write_f32(out, scale * fields[0] as f32);
-    platform::write_f32(out + 4, scale * fields[2] as f32);
-    platform::write_f32(out + 8, scale * fields[4] as f32);
-    platform::write_f32(out + 0x0C, 0.0);
-    platform::write_f32(out + 0x10, scale * fields[1] as f32);
-    platform::write_f32(out + 0x14, scale * fields[3] as f32);
-    platform::write_f32(out + 0x18, scale * fields[5] as f32);
-    platform::write_f32(out + 0x1C, 0.0);
-    platform::write_f32(out + 0x20, 0.0);
-    platform::write_f32(out + 0x24, 0.0);
-    platform::write_f32(out + 0x28, 1.0);
-    platform::write_f32(out + 0x2C, 0.0);
+    crate::game::layouts::RecNw4rG3dResMatIndMtxAndScaleGxgetIndTexMtxOut::at(out as usize).set_unk_4( scale * fields[2] as f32);
+    crate::game::layouts::RecNw4rG3dResMatIndMtxAndScaleGxgetIndTexMtxOut::at(out as usize).set_unk_8( scale * fields[4] as f32);
+    crate::game::layouts::RecNw4rG3dResMatIndMtxAndScaleGxgetIndTexMtxOut::at(out as usize).set_unk_c( 0.0);
+    crate::game::layouts::RecNw4rG3dResMatIndMtxAndScaleGxgetIndTexMtxOut::at(out as usize).set_unk_10( scale * fields[1] as f32);
+    crate::game::layouts::RecNw4rG3dResMatIndMtxAndScaleGxgetIndTexMtxOut::at(out as usize).set_unk_14( scale * fields[3] as f32);
+    crate::game::layouts::RecNw4rG3dResMatIndMtxAndScaleGxgetIndTexMtxOut::at(out as usize).set_unk_18( scale * fields[5] as f32);
+    crate::game::layouts::RecNw4rG3dResMatIndMtxAndScaleGxgetIndTexMtxOut::at(out as usize).set_unk_1c( 0.0);
+    crate::game::layouts::RecNw4rG3dResMatIndMtxAndScaleGxgetIndTexMtxOut::at(out as usize).set_unk_20( 0.0);
+    crate::game::layouts::RecNw4rG3dResMatIndMtxAndScaleGxgetIndTexMtxOut::at(out as usize).set_unk_24( 0.0);
+    crate::game::layouts::RecNw4rG3dResMatIndMtxAndScaleGxgetIndTexMtxOut::at(out as usize).set_unk_28( 1.0);
+    crate::game::layouts::RecNw4rG3dResMatIndMtxAndScaleGxgetIndTexMtxOut::at(out as usize).set_unk_2c( 0.0);
     1
 }
 
@@ -8777,17 +8769,17 @@ pub unsafe fn nw4r_g3d_res_mat_ind_mtx_and_scale_gxget_ind_tex_mtx_8023d8b0(this
     if out != 0 {
         let scale = PACKED_MTX_DECODE_SCALE;
         platform::write_f32(out, scale * fields[0] as f32);
-        platform::write_f32(out + 4, scale * fields[2] as f32);
-        platform::write_f32(out + 8, scale * fields[4] as f32);
-        platform::write_f32(out + 0x0C, 0.0);
-        platform::write_f32(out + 0x10, scale * fields[1] as f32);
-        platform::write_f32(out + 0x14, scale * fields[3] as f32);
-        platform::write_f32(out + 0x18, scale * fields[5] as f32);
-        platform::write_f32(out + 0x1C, 0.0);
-        platform::write_f32(out + 0x20, 0.0);
-        platform::write_f32(out + 0x24, 0.0);
-        platform::write_f32(out + 0x28, 1.0);
-        platform::write_f32(out + 0x2C, 0.0);
+        crate::game::layouts::RecNw4rG3dResMatIndMtxAndScaleGxgetIndTexMtx8023d8b0Out::at(out as usize).set_unk_4( scale * fields[2] as f32);
+        crate::game::layouts::RecNw4rG3dResMatIndMtxAndScaleGxgetIndTexMtx8023d8b0Out::at(out as usize).set_unk_8( scale * fields[4] as f32);
+        crate::game::layouts::RecNw4rG3dResMatIndMtxAndScaleGxgetIndTexMtx8023d8b0Out::at(out as usize).set_unk_c( 0.0);
+        crate::game::layouts::RecNw4rG3dResMatIndMtxAndScaleGxgetIndTexMtx8023d8b0Out::at(out as usize).set_unk_10( scale * fields[1] as f32);
+        crate::game::layouts::RecNw4rG3dResMatIndMtxAndScaleGxgetIndTexMtx8023d8b0Out::at(out as usize).set_unk_14( scale * fields[3] as f32);
+        crate::game::layouts::RecNw4rG3dResMatIndMtxAndScaleGxgetIndTexMtx8023d8b0Out::at(out as usize).set_unk_18( scale * fields[5] as f32);
+        crate::game::layouts::RecNw4rG3dResMatIndMtxAndScaleGxgetIndTexMtx8023d8b0Out::at(out as usize).set_unk_1c( 0.0);
+        crate::game::layouts::RecNw4rG3dResMatIndMtxAndScaleGxgetIndTexMtx8023d8b0Out::at(out as usize).set_unk_20( 0.0);
+        crate::game::layouts::RecNw4rG3dResMatIndMtxAndScaleGxgetIndTexMtx8023d8b0Out::at(out as usize).set_unk_24( 0.0);
+        crate::game::layouts::RecNw4rG3dResMatIndMtxAndScaleGxgetIndTexMtx8023d8b0Out::at(out as usize).set_unk_28( 1.0);
+        crate::game::layouts::RecNw4rG3dResMatIndMtxAndScaleGxgetIndTexMtx8023d8b0Out::at(out as usize).set_unk_2c( 0.0);
     }
     1
 }
@@ -9189,7 +9181,7 @@ pub unsafe fn nw4r_g3d_res_anm_clr_get_anm_result(context: usize, out: usize, in
             if (remaining & 1) != 0 {
                 let bits = platform::read_u32(out);
                 platform::write_u32(out, bits | (1 << index));
-                platform::write_u32(dst + 0x30, G3dClrAnmTrack::at(block).unk_0());
+                crate::game::layouts::RecNw4rG3dResAnmClrGetAnmResultDst::at(dst as usize).set_unk_30( G3dClrAnmTrack::at(block).unk_0());
                 let value = if (remaining & 2) == 0 {
                     let offset = G3dClrAnmTrack::at(block).unk_4() as usize;
                     let key = block + offset + 4;
@@ -9197,7 +9189,7 @@ pub unsafe fn nw4r_g3d_res_anm_clr_get_anm_result(context: usize, out: usize, in
                 } else {
                     G3dClrAnmTrack::at(block).unk_4()
                 };
-                platform::write_u32(dst + 4, value);
+                crate::game::layouts::RecNw4rG3dResAnmClrGetAnmResultDst::at(dst as usize).set_unk_4( value);
                 block += 8;
             }
             index += 1;
@@ -9248,7 +9240,7 @@ pub unsafe fn nw4r_g3d_res_anm_tex_pat_get_anm_result(context: usize, out: usize
     let palette_table = section_or_zero(model, 0x20);
 
     platform::write_u8(out, 0);
-    platform::write_u8(out + 1, 0);
+    crate::game::layouts::RecNw4rG3dResAnmTexPatGetAnmResultOut::at(out as usize).set_unk_1( 0);
 
     let mut remaining = mask;
     let mut slot = 0usize;
@@ -9276,15 +9268,15 @@ pub unsafe fn nw4r_g3d_res_anm_tex_pat_get_anm_result(context: usize, out: usize
             if (remaining & 4) != 0 {
                 let handle = platform::read_u32(texture_table + texture_index as usize * 4);
                 if handle != 0 {
-                    platform::write_u32(dst + 4, handle);
+                    crate::game::layouts::RecNw4rG3dResAnmTexPatGetAnmResultDst::at(dst as usize).set_unk_4( handle);
                     platform::write_u8(out, platform::read_u8(out) | bit);
                 }
             }
             if (remaining & 8) != 0 {
                 let handle = platform::read_u32(palette_table + palette_index as usize * 4);
                 if handle != 0 {
-                    platform::write_u32(dst + 0x24, handle);
-                    platform::write_u8(out + 1, platform::read_u8(out + 1) | bit);
+                    crate::game::layouts::RecNw4rG3dResAnmTexPatGetAnmResultDst::at(dst as usize).set_unk_24( handle);
+                    crate::game::layouts::RecNw4rG3dResAnmTexPatGetAnmResultOut::at(out as usize).set_unk_1( crate::game::layouts::RecNw4rG3dResAnmTexPatGetAnmResultOut::at(out as usize).unk_1() | bit);
                 }
             }
             block += 4;
@@ -9896,7 +9888,7 @@ pub unsafe fn nw4r_db_draw_string_line_to_xfb(x: i32, y: i32, text: usize, max_c
     }
 
     // `// observed:` `if (param_3[1] == '\n') param_3 = param_3 + 1;`
-    if platform::read_u8(src + 1) == b'\n' {
+    if crate::game::layouts::RecNw4rDbDrawStringLineToXfbSrc::at(src as usize).unk_1() == b'\n' {
         src += 1;
     }
     src as u32
@@ -10195,7 +10187,7 @@ pub unsafe fn nw4r_db_print_to_buffer(record: usize, text: usize) {
                     record_view.set_cursor_col((cursor + width) as u16);
                     let mut index = 0usize;
                     while index < width {
-                        platform::write_u8(pen + index, platform::read_u8(src + index));
+                        platform::write_u8(pen + index, crate::game::layouts::RecNw4rDbPrintToBufferSrc::at(src as usize).unk_0(index));
                         index += 1;
                     }
                 }
@@ -14366,7 +14358,7 @@ pub unsafe fn nw4r_math_plane_set(out: usize, a: usize, b: usize, c: usize, _gqr
     let zz = platform::fmuls(nz as f64, az as f64) as f64;
     let distance = -platform::fadds(platform::fmadds(nx as f64, ax as f64, yy) as f64, zz);
     // observed: the plane offset is a plain f32 store, not a quantised one.
-    platform::write_f32(out + 12, distance);
+    crate::game::layouts::RecNw4rMathPlaneSetOut::at(out as usize).set_unk_c( distance);
 }
 
 /// Classifies an axis-aligned box against six planes.
@@ -14829,8 +14821,8 @@ pub unsafe fn nw4r_g3d_g3d_resanmchr_cpp_get_anm_scale(time: f64, out: usize, de
         }
     }
     platform::write_f32(out, values[0]);
-    platform::write_f32(out + 4, values[1]);
-    platform::write_f32(out + 8, values[2]);
+    crate::game::layouts::RecNw4rG3dG3dResanmchrCppGetAnmScaleOut::at(out as usize).set_unk_4( values[1]);
+    crate::game::layouts::RecNw4rG3dG3dResanmchrCppGetAnmScaleOut::at(out as usize).set_unk_8( values[2]);
     ptr
 }
 
@@ -15532,8 +15524,8 @@ pub unsafe fn nw4r_g3d_res_anm_tex_srt_get_anm_result(time: f64, resource: usize
     let mut offsets = node + 0x0C;
 
     platform::write_u32(out, 0);
-    platform::write_u32(out + 4, 0);
-    platform::write_u32(out + 8, root_view.unk_24());
+    crate::game::layouts::RecNw4rG3dResAnmTexSrtGetAnmResultOut::at(out as usize).set_unk_4( 0);
+    crate::game::layouts::RecNw4rG3dResAnmTexSrtGetAnmResultOut::at(out as usize).set_unk_8( root_view.unk_24());
     let mut dst = out + 12;
     let mut shift = 0_u32;
     let mut mask = mask_a;
@@ -15568,14 +15560,14 @@ pub unsafe fn nw4r_g3d_res_anm_tex_srt_get_anm_result(time: f64, resource: usize
                     } else {
                         platform::read_f32(at)
                     };
-                    platform::write_f32(dst + 4, second);
+                    crate::game::layouts::RecNw4rG3dResAnmTexSrtGetAnmResultDst::at(dst as usize).set_unk_4( second);
                     lane = 2;
                 } else {
-                    platform::write_f32(dst + 4, value);
+                    crate::game::layouts::RecNw4rG3dResAnmTexSrtGetAnmResultDst::at(dst as usize).set_unk_4( value);
                 }
             } else {
                 platform::write_f32(dst, zero);
-                platform::write_f32(dst + 4, zero);
+                crate::game::layouts::RecNw4rG3dResAnmTexSrtGetAnmResultDst::at(dst as usize).set_unk_4( zero);
             }
             if flags & 4 == 0 {
                 let at = record + lane * 4 + 4;
@@ -15588,10 +15580,10 @@ pub unsafe fn nw4r_g3d_res_anm_tex_srt_get_anm_result(time: f64, resource: usize
                 } else {
                     platform::read_f32(at)
                 };
-                platform::write_f32(dst + 8, value);
+                crate::game::layouts::RecNw4rG3dResAnmTexSrtGetAnmResultDst::at(dst as usize).set_unk_8( value);
                 lane += 1;
             } else {
-                platform::write_f32(dst + 8, one);
+                crate::game::layouts::RecNw4rG3dResAnmTexSrtGetAnmResultDst::at(dst as usize).set_unk_8( one);
             }
             if flags & 8 == 0 {
                 let at = record + lane * 4 + 4;
@@ -15604,7 +15596,7 @@ pub unsafe fn nw4r_g3d_res_anm_tex_srt_get_anm_result(time: f64, resource: usize
                 } else {
                     platform::read_f32(at)
                 };
-                platform::write_f32(dst + 12, value);
+                crate::game::layouts::RecNw4rG3dResAnmTexSrtGetAnmResultDst::at(dst as usize).set_unk_c( value);
                 let at = record + (lane + 1) * 4 + 4;
                 let second = if (flags >> 9) & 1 == 0 {
                     nw4r_g3d_detail_get_res_key_frame_anm_result(
@@ -15615,10 +15607,10 @@ pub unsafe fn nw4r_g3d_res_anm_tex_srt_get_anm_result(time: f64, resource: usize
                 } else {
                     platform::read_f32(at)
                 };
-                platform::write_f32(dst + 16, second);
+                crate::game::layouts::RecNw4rG3dResAnmTexSrtGetAnmResultDst::at(dst as usize).set_unk_10( second);
             } else {
-                platform::write_f32(dst + 12, one);
-                platform::write_f32(dst + 16, one);
+                crate::game::layouts::RecNw4rG3dResAnmTexSrtGetAnmResultDst::at(dst as usize).set_unk_c( one);
+                crate::game::layouts::RecNw4rG3dResAnmTexSrtGetAnmResultDst::at(dst as usize).set_unk_10( one);
             }
             platform::write_u32(
                 out,
@@ -15718,9 +15710,8 @@ pub unsafe fn nw4r_g3d_res_anm_tex_srt_get_anm_result(time: f64, resource: usize
                 platform::write_f32(out + (row * 5 + 6) * 4, one);
                 platform::write_f32(out + (row * 5 + 7) * 4, one);
             }
-            platform::write_u32(
-                out + 4,
-                platform::read_u32(out + 4) | (flags & 0xF).wrapping_shl(shift),
+            crate::game::layouts::RecNw4rG3dResAnmTexSrtGetAnmResultOut::at(out as usize).set_unk_4(
+                crate::game::layouts::RecNw4rG3dResAnmTexSrtGetAnmResultOut::at(out as usize).unk_4() | (flags & 0xF).wrapping_shl(shift),
             );
         }
         shift += 4;
@@ -15838,10 +15829,10 @@ const CONSOLE_FRAME_MILLISECONDS: u64 = 200;
 /// expressed as a byte loop instead of the export's mixed word/u16/byte stores.
 unsafe fn copy_text_stream_without_pen(dst: usize, src: usize) {
     for offset in 0..0x64 {
-        platform::write_u8(dst + offset, platform::read_u8(src + offset));
+        crate::game::layouts::RecCopyTextStreamWithoutPenDst::at(dst as usize).set_unk_0(offset, crate::game::layouts::RecCopyTextStreamWithoutPenSrc::at(src as usize).unk_0(offset));
     }
-    platform::write_f32(dst + TEXT_STREAM_PEN_X, platform::read_f32(SDA2_TEXT_ZERO));
-    platform::write_f32(dst + TEXT_STREAM_PEN_Y, platform::read_f32(SDA2_TEXT_ZERO));
+    crate::game::layouts::RecCopyTextStreamWithoutPenDst::at(dst as usize).set_text_stream_pen_x( platform::read_f32(SDA2_TEXT_ZERO));
+    crate::game::layouts::RecCopyTextStreamWithoutPenDst::at(dst as usize).set_text_stream_pen_y( platform::read_f32(SDA2_TEXT_ZERO));
 }
 
 /// Anchors a measured engine-text run in its box and publishes the pen.
@@ -17602,13 +17593,13 @@ unsafe fn build_plane(out: usize, base: usize, first: usize, second: usize) {
     platform::call2(G3D_NORMALIZE3, cross.as_ptr() as u32, out as u32);
 
     let nx = platform::read_f32(out);
-    let ny = platform::read_f32(out + 0x04);
-    let nz = platform::read_f32(out + 0x08);
+    let ny = crate::game::layouts::RecBuildPlaneOut::at(out as usize).unk_4();
+    let nz = crate::game::layouts::RecBuildPlaneOut::at(out as usize).unk_8();
     // observed: `ps_mul`/`ps_madd`/`ps_sum0`, then `fneg` and a plain `stfs`;
     // the `ps_madd` is fused (one rounding).
     let yy = platform::fmuls(ny as f64, by as f64) as f64;
     let zz = platform::fmuls(nz as f64, bz as f64) as f64;
-    platform::write_f32(out + 0x0C, -platform::fadds(platform::fmadds(nx as f64, bx as f64, yy) as f64, zz));
+    crate::game::layouts::RecBuildPlaneOut::at(out as usize).set_unk_c( -platform::fadds(platform::fmadds(nx as f64, bx as f64, yy) as f64, zz));
 }
 
 /// Fills the beam / shadow-volume record from a matrix and six parameters.
