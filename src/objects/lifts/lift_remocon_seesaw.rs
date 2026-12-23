@@ -575,7 +575,8 @@ pub unsafe fn fn_806d16b0(this: usize) -> u32 {
 /// `0` while `+0x52C` is still non-zero.
 ///
 /// # Side effects
-/// When the gate passes it clears `+0x52C`, calls `0x800B3750(riders, 0, 0x14)`,
+/// When `riders >= 0` and the gate at `0x80043A30` passes, it clears `+0x52C`.
+/// Once `+0x52C` is zero and `riders != -1`, it calls `0x800B3750(riders, 0, 0x14)`,
 /// posts sound `0x2A7` through `0x80198C30`, and resets `+0x534`/`+0x53C`.
 ///
 /// # Safety
@@ -651,8 +652,8 @@ pub unsafe fn fn_806d2330(actor: usize) {
 /// three-frame debounce it computes the pointer angle through `0x806D1ED0`,
 /// checks it against a `±910` band around the centre `+0x54C`, and then walks
 /// the current angle `+0x54A` toward the clamped target (`±0x1A2C`) one `0x600`
-/// quantum at a time. Each completed move plays cue `683`, resets the
-/// eight-tick counter and rumbles every player in the incoming mask. The angle
+/// quantum at a time. Each completed move plays cue `683` and rumbles every player in the
+/// incoming mask. The angle
 /// is mirrored, negated, into the model yaw `+0x104`.
 ///
 /// # Original

@@ -144,7 +144,7 @@ pub unsafe fn fn_800369d0(this: usize) {
 /// Reports whether the actor is still "held", retiring or re-arming itself.
 ///
 /// Bit 0 of `+0x60C` selects the branch. While it is clear, the `+0x534` node
-/// is removed from its list by `0x8007F900`... which is the *insert* body, so
+/// is passed to `0x8007F900`, which is the *insert* body, so
 /// the body actually re-links (and therefore re-arms) the node; when the bit is
 /// set, the scene is simply marked active through `0x80162510` and the node is
 /// left alone. The return value is the inverted bit: `0` when the node was
@@ -192,10 +192,10 @@ pub unsafe fn fn_80036a70(this: usize) -> u32 {
 /// reads the digit mode from `fn_800212c0(this)`:
 ///
 /// * mode `3` always commits.
-/// * mode `1`/`2`/`4`..`6` commit when the record returned by
+/// * any other non-zero mode commits when the record returned by
 ///   `0x8005F900(+0x694)` has `+0x1090` (as a signed byte) equal to `1`, `2`,
 ///   `4`, `5` or `6`.
-/// * any other mode leaves the two `+0x68A`/`+0x689` bytes untouched.
+/// * mode `0` leaves the two `+0x68A`/`+0x689` bytes untouched.
 ///
 /// Committing builds a 16-byte stack record - `x = (+0xAC - 8.0) + +0x624`,
 /// `y = (8.0 + +0xB0) + +0x628`, the `+0x68D` mode byte, two constant `1`
@@ -321,8 +321,8 @@ pub unsafe fn fn_80036ab0(this: usize) {
     }
 }
 
-/// Registers the `+0x534` transform with a constant descriptor and a zeroed
-/// extra vector, then resets the two animation cursors.
+/// Registers the `+0x534` transform with a constant descriptor and two trailing
+/// zero operands, then resets the two animation cursors.
 ///
 /// The descriptor depends only on `+0x710`: `0x803539BC` when it is `1`,
 /// else `0x803539A0`. The two byte arguments are copied verbatim into `+0x611`
@@ -401,7 +401,7 @@ pub unsafe fn fn_80036c90(this: usize, param_2: u32, param_3: u32) {
 /// Nothing.
 ///
 /// # Side effects
-/// Eight `f32` stores, three callback installs, one `0x8007FB10` registration
+/// Seven `f32` stores, three callback installs, one `0x8007FB10` registration
 /// and two cursor stores.
 ///
 /// # Safety
@@ -578,7 +578,7 @@ pub unsafe fn fn_80036e20(this: usize) {
     }
 }
 
-/// Resolves the `0x1E9` pool record selected by bits `4..7` of `+0x71C` and
+/// Resolves the `0x1E9` pool record whose bits `4..7` of `+0x04` equal `+0x71C` and
 /// copies its `+0x3EC..+0x3F4` triple, relative to the actor's own
 /// `+0x6F4..+0x6FC` triple, into `+0x700..+0x708`.
 ///

@@ -485,7 +485,7 @@ pub unsafe fn fn_80a21a30(this: usize) {
 /// `this`, or `0` for a null input.
 ///
 /// # Side effects
-/// Releases the four holders through `0x8015F800` and returns the block to the
+/// Tears down the object through `0x8015F800` and returns the block to the
 /// heap when the flag is positive.
 ///
 /// # Safety

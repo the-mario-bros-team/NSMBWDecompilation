@@ -29,7 +29,8 @@ use crate::game::layouts::{DaLiftZenShiroCaptured, DaLiftZenShiroFound, DaLiftZe
 /// # Side effects
 /// Resolves `+0x468` through `0x80162D00`; when it is gone, retires the actor via
 /// `0x80064D10(this, 1)`. Otherwise it may advance the model slot `+0x1C`,
-/// copies the capture's `+0x524` height into `+0xAC` or `+0xB0` (side `+0x593`),
+/// sets `+0xAC` to `+0x560` plus the capture's `+0x524` height, or `+0xB0` to
+/// `+0x564` plus it (side `+0x593`),
 /// copies `+0x528` into `+0x57C`, dispatches `0x8082E2D0` when the capture is in
 /// `0x80B76B68`, and refreshes the range at `+0x46C`.
 ///
@@ -168,8 +169,8 @@ pub unsafe fn fn_806e66a0(this: usize) {
 ///
 /// # Confidence
 /// medium - all three call sites, the stack out-parameter and both virtual
-/// words are literal; `0x806E5D60`'s export takes no argument (it never reads
-/// `r3`), and `0x8082E290` is a zero-fill cell.
+/// words are literal; `0x806E5D60` reads the `+0x592` kind from its argument `r3`
+/// (see [`fn_806e5d60`]), and `0x8082E290` is a zero-fill cell.
 pub unsafe fn fn_806e6450(this: usize) {
     // unknown: 0x806E5D60 returns the peer/sub-object pointer or 0. The callee
     // never reads r3, so the register still holds `this` here.
@@ -432,8 +433,8 @@ pub unsafe fn fn_806e5d60(actor: usize) -> usize {
     }
 }
 
-/// Copies a spawn descriptor into the `lift_zen_shiro` actor and returns its
-/// four-bit kind.
+/// Copies a spawn descriptor into the `lift_zen_shiro` actor and writes its
+/// four-bit kind to `kind_out`.
 ///
 /// # Original
 /// - Ghidra: `FUN_806E5DC0` at `0x806E5DC0` (40 bytes)
@@ -492,7 +493,7 @@ pub unsafe fn fn_806e5dc0(actor: usize, source: usize, kind_out: usize) {
 /// The allocator and the three constructors must be initialised.
 ///
 /// # Confidence
-/// high - the size, vtable, offsets and all four constructor calls are literal;
+/// high - the size, vtable, offsets and all five constructor calls are literal;
 /// only the `this` of the argument-less `0x80066FC0` is inferred.
 pub unsafe fn fn_806e5ac0() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x598) as usize;
@@ -515,8 +516,8 @@ pub unsafe fn fn_806e5ac0() -> usize {
 ///
 /// The world position is read through `0x8006CED0`, the transform is built at
 /// `+0x7C`, the animation angle comes from the actor's own `+0x590` word, and the
-/// model object at `+0x3F0` receives both the matrix and the rotation before its
-/// update slot `+0x14` runs.
+/// model object at `+0x3F0` receives the matrix and the `+0xDC` scale before its
+/// update slot `+0x14` runs. The angle goes to the matrix first, through `0x8016EEF0`.
 ///
 /// # Original
 /// - Ghidra: `FUN_806e5f30` at `0x806E5F30` (136 bytes)

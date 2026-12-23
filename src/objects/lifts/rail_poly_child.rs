@@ -97,7 +97,7 @@ pub unsafe fn fn_80aeba30(actor: usize) -> usize {
 ///
 /// # Arguments
 /// * `actor` - block to free; may be null.
-/// * `free` - non-zero to release the memory.
+/// * `free` - positive (as `i32`) to release the memory.
 ///
 /// # Returns
 /// The `actor` pointer.
@@ -129,7 +129,7 @@ pub unsafe fn fn_80aebb90(actor: usize, free: u32) -> usize {
 ///
 /// # Arguments
 /// * `actor` - `this` pointer; may be null.
-/// * `free` - non-zero to release the memory after the sub-object.
+/// * `free` - positive (as `i32`) to release the memory after the sub-object.
 ///
 /// # Returns
 /// The `actor` pointer.
@@ -161,7 +161,7 @@ pub unsafe fn fn_80aebbd0(actor: usize, free: u32) -> usize {
 ///
 /// # Arguments
 /// * `actor` - `this` pointer; may be null.
-/// * `free` - non-zero to release the memory after the sub-object.
+/// * `free` - positive (as `i32`) to release the memory after the sub-object.
 ///
 /// # Returns
 /// The `actor` pointer.
@@ -335,7 +335,8 @@ pub unsafe fn fn_80aec850(actor: usize) {
     }
 }
 
-/// Applies the cached offset triple to the live effect object's position.
+/// Places the owner at the live effect object's position plus the cached offset,
+/// with z fixed at `-10.0`.
 ///
 /// When the handle no longer resolves, `0x80162510(actor)` runs first (the
 /// original then still reads the object, which is the "the call does not
@@ -351,7 +352,7 @@ pub unsafe fn fn_80aec850(actor: usize) {
 /// * `actor` - owner with the cache at `+0x700..+0x708`.
 ///
 /// # Side effects
-/// Writes the target's `+0xAC..+0xB4`, or releases the owner.
+/// Writes the owner's `+0xAC..+0xB4`, or releases the owner.
 ///
 /// # Safety
 /// The resolve must succeed, or `0x80162510` must not return.
@@ -397,7 +398,7 @@ pub unsafe fn fn_80aec8e0(actor: usize) {
 ///   The incoming `r3` is never read, so the port drops it.
 ///
 /// # Side effects
-/// Calls nine `main.dol` helpers and one vtable slot; the descriptors reach the
+/// Calls eight `main.dol` helpers and one vtable slot; the descriptors reach the
 /// resource layer through `0x8023DC10`.
 ///
 /// # Safety

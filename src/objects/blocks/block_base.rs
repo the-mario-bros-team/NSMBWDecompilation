@@ -248,7 +248,7 @@ pub unsafe fn fn_80020910(this: usize, other: usize) {
 ///
 /// # Side effects
 /// Sets `head_players[n]`, `hit_type`, the actor's `owner_player` on the block
-/// and possibly `unk_64c` and `foot_flags`; up to four indirect calls.
+/// and possibly `unk_64c` and `foot_flags`; up to five indirect calls.
 ///
 /// # Safety
 /// `other` must be a live actor.
@@ -492,7 +492,7 @@ pub unsafe fn fn_80020f40(this: usize, other: usize, move_dir: u8) -> u32 {
     0
 }
 
-/// Wall callback for enemies only.
+/// Wall callback. The hitting actor is not checked; only the `hit_mask` decides.
 ///
 /// With `hit_mask` bit 1 set, queues `wall_hit_pending` with `arg`; otherwise
 /// bits 3 or 5 count as a hit from below.
@@ -1126,8 +1126,8 @@ pub unsafe fn fn_80022180(this: usize, player_no: i8) -> bool {
 /// players qualify for a power-up.
 ///
 /// Every player slot gets `mode` for the kinds `1`, `0x1B` and `7`, else `8`;
-/// otherwise the first `n` slots get `mode` (`0` becomes `9`), where `n` is the
-/// number of powered-up players, and slot 0 always gets it.
+/// otherwise the first `n` slots get `mode` (`0` becomes `9` when there are two or
+/// more players), where `n` is the number of powered-up players; slot 0 always gets it.
 ///
 /// # Original
 /// - `0x800221E0` (400 bytes), `daEnBlockMain_c`

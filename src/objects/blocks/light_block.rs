@@ -21,7 +21,7 @@ use crate::game::layouts::{DaLightBlockCurrent, DaLightBlockOther};
 ///
 /// # Arguments
 /// * `this` - carrier; `+0x6A8` gate, `+0x1EC` range, `+0xE8..+0xF0` velocity,
-///   `+0x694` bounce counter, `+0x274` collision mask.
+///   `+0x694` bounce counter.
 ///
 /// # Returns
 /// Nothing.
@@ -175,12 +175,13 @@ pub unsafe fn fn_806e8e30(this: usize) {
 ///
 /// # Side effects
 /// Arms or drops the range at `+0x5AC`, copies the rider's yaw plus the
-/// `0x80129910` offset, mirrors the rider's velocity at `+0x114`, and switches to
+/// `0x80129910` offset, sets the carrier's x speed from `0x807CBDBC` when not squeezed,
+/// and switches to
 /// state `0x8082E488` when the ride ends.
 ///
 /// # Safety
-/// `this` must be live; the state id is the descriptor compared by
-/// [`fn_806e87d0`]'s dispatch.
+/// `this` must be live; this function dispatches the state descriptor
+/// `0x8082E488` itself.
 ///
 /// # Confidence
 /// medium - every branch, constant and call is literal; the ride-bit meanings
@@ -240,8 +241,9 @@ pub unsafe fn fn_806e8e80(this: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Sets the velocity from the `0x807CBE10` lane table (or `0x807CBDBC` when no
-/// player exists), arms the three timers `+0x690`/`+0x694`/`+0x698`/`+0x6A0`,
+/// Sets the x velocity from the `0x807CBE10` lane table plus `0x807CBE18` times the
+/// player's x speed (or `0x807CBDBC` when no
+/// player exists), writes the four words `+0x690`/`+0x694`/`+0x698`/`+0x6A0`,
 /// refreshes the range at `+0x5AC`, clears `+0x6AC`, sets animation id `9` and
 /// copies `+0x6B0` to `+0xB4`.
 ///
@@ -741,7 +743,7 @@ pub unsafe fn fn_806e87d0(this: usize, player: usize) {
     actor_method1(this, 0xD4, crate::platform::rel(0x8082_E448));
 }
 
-/// Advances the rider's yaw by the `0x800` unit step once the latch is armed.
+/// Advances the carrier's yaw by the `0x800` unit step once the latch is armed.
 ///
 /// # Original
 /// - Ghidra: `FUN_806e8840` at `0x806E8840` (100 bytes)
@@ -798,7 +800,7 @@ pub unsafe fn fn_806e8840(this: usize) {
 /// `this` must be live and `+0x5AC` writable.
 ///
 /// # Confidence
-/// high - the guard, the six arguments and the four stores are literal.
+/// high - the guard, the six arguments and the three stores are literal.
 pub unsafe fn fn_806e89a0(this: usize, owner: u32) {
     if DaLightBlock::at(this).range_created() != 0 {
         return;
@@ -822,7 +824,7 @@ pub unsafe fn fn_806e89a0(this: usize, owner: u32) {
 
 /// Lifts the carrier when two or more contacts overlap its range.
 ///
-/// The three probes are literal: `0x80072BC0` (any contact), `0x8006EF40` with
+/// The four probes are literal: `0x80072BC0` (any contact), `0x8006EF40` with
 /// the actor mask at `+0x274` (rider contact), and two `0x80072CB0` sphere tests
 /// with the constants `0x807CBE00` and `0x807CBDFC`. The contact count is summed
 /// and, when above one, the carrier's y position is raised by `0x807CBDFC` and
@@ -1190,7 +1192,7 @@ pub unsafe fn fn_806e7f50(this: usize) {
 /// # Side effects
 /// For state `1`/`2` (and only when `this` is null or
 /// `0x8007_0CB0(this + 0x1EC)` returns `0`) it picks the `0x807C_BDE8` table
-/// entry `0x800B_2EE0(2)` times `0x807C_BDF0`, halves both components when
+/// entry `0x800B_2EE0(2)` and sets y to `0x807C_BDF0`, halving both components when
 /// `+0x45D` is set, clears `+0x694` and posts pane event `0x11` through virtual
 /// `+0x3F4` of `other`. For state `3` with pane word `0x19C`/`0x19D` it stores a
 /// fresh table entry with the `0x807C_BDF0` height and clears `+0x694`.

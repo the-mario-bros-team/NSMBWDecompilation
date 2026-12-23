@@ -203,7 +203,7 @@ pub unsafe fn fn_80aeea30(this: usize) {
 /// - `rec`: `r4`, the record head whose `+0x04` word is the object pointer.
 ///
 /// # Side effects
-/// Same nine helpers and one vtable slot as [`fn_80aec4e0`].
+/// Same eight helpers and one vtable slot as [`fn_80aec4e0`].
 ///
 /// # Safety
 /// Same requirements as [`fn_80aec4e0`]; the two records are distinct, so a
@@ -267,11 +267,11 @@ pub unsafe fn fn_80aeefa0(rec: usize) {
 /// After `fn_801628c0(0x718)` and the base constructor `0x80094E80`, vtable
 /// `0x80B61E1C` is stored at `+0x60`, the `+0x524` block and the `+0x544` owner
 /// are initialised, `+0x584` is set up by `0x8007F7A0`, and two five-word
-/// animator records are bound: the first at `+0x698` (vtable `0x80B61A48`,
+/// animator records are bound: the first at `+0x694` (vtable `0x80B61A48`,
 /// slots `0x80B61AB8`/`0x80B56E48`/`0x80B61AE8`/`0x80B61B00`, owner `this`)
 /// installed through `0x8015FC90` into `+0x6B0`, the second at `+0x6D4` built
 /// the same way into `+0x6EC`. The first record's own vtable is then raised to
-/// `0x80B61A88`, the second is linked into `+0x710`, and `+0x694` finally carries
+/// `0x80B61A88`, the address of `+0x698` is stored at `+0x710`, and `+0x694` finally carries
 /// `0x80B61A08`.
 ///
 /// # Original

@@ -205,8 +205,8 @@ pub unsafe fn fn_80a23850(actor: usize) -> u32 {
 /// plays one sound.
 ///
 /// # Safety
-/// `actor` must be a live actor with `+0x6F8` in `0..3` and a readable `+0x38F`
-/// player byte.
+/// `actor` must be a live actor with `+0x6F8` in `0..3`; the spawn latch globals
+/// `0x80429D18`/`0x80429D20`/`0x80429D24` must be writable.
 ///
 /// # Confidence
 /// medium - every constant, index and call is literal; the five-argument shape

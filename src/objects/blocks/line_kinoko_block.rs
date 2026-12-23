@@ -220,7 +220,7 @@ pub unsafe fn fn_806e9e90(actor: usize) {
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 ///
 /// # Arguments
-/// * `actor` - owner object passed through to the character-id virtual.
+/// * `actor` - unused; the character-id virtual is called on the entry actor and its rider.
 /// * `entry` - collision entry; its actor pointer sits at `+0x04`.
 ///
 /// # Returns
@@ -439,7 +439,7 @@ pub unsafe fn fn_806ea110(actor: usize) -> u32 {
 /// # Side effects
 /// Reads the owner position with `0x8006CED0`, builds the matrix at `+0x7C`
 /// with `0x801C0BD0`, sets its halfword angle from `+0x104` with `0x8016EEF0`,
-/// copies the matrix and the `+0xDC` offset word into the model holder
+/// copies the matrix and the scale block (`DBaseActor::OFFSET_SCALE`) into the model holder
 /// `+0x3F0`, and invokes its `+0x14` virtual.
 ///
 /// # Safety

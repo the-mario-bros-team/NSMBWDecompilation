@@ -316,7 +316,8 @@ pub unsafe fn fn_80706980(this: usize, count: i32) -> usize {
 /// resolved actor behind `+0` is in state `1`/`2` and its `+0xEC` timer is
 /// non-positive, the angle is fed through `0x80237C40` and the actor is snapped
 /// with `0x80057D30` to `owner[+0xB0] + 0.5 * owner[+0x408] * cos(angle/256)`.
-/// Every failure path clears the record's `+0` handle.
+/// The angle and timer rejections clear the record's `+0` handle; the other
+/// failures leave it unchanged.
 ///
 /// # Original
 /// - Ghidra: `FUN_80706850` at `0x8070_6850` (304 bytes)
@@ -337,7 +338,7 @@ pub unsafe fn fn_80706980(this: usize, count: i32) -> usize {
 /// Nothing.
 ///
 /// # Side effects
-/// Writes `+0` (`0` on every rejection) and, on success, calls `0x80057D30`.
+/// Writes `+0` (`0` on the angle and timer rejections) and, on success, calls `0x80057D30`.
 ///
 /// # Safety
 /// `this` must be a live record and both `0x80162D00` handles must resolve to
@@ -622,8 +623,8 @@ pub unsafe fn fn_80705c60(this: usize) -> u32 {
     1
 }
 
-/// A-type destructor: releases `this` through `0x802B9280` when both
-/// `this` and `count` are non-zero, then returns `this`.
+/// A-type destructor: releases `this` through `0x802B9280` when `this` is
+/// non-null and `count` is positive as a signed value, then returns `this`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80705c20` at `0x80705C20` (64 bytes)
@@ -632,7 +633,7 @@ pub unsafe fn fn_80705c60(this: usize) -> u32 {
 ///
 /// # Arguments
 /// * `this` - candidate object pointer.
-/// * `count` - release count; the call is skipped when it is `0`.
+/// * `count` - release count; the call is skipped when it is `0` or negative.
 ///
 /// # Returns
 /// `this`, unchanged.
@@ -656,7 +657,7 @@ pub unsafe fn fn_80705c20(this: usize, count: u32) -> usize {
     this
 }
 
-/// Releases the first empty slot among twelve 12-byte records at `+0x438`.
+/// Rebinds the first empty slot among twelve 12-byte records at `+0x438`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80706410` at `0x80706410` (44 bytes)
@@ -670,7 +671,7 @@ pub unsafe fn fn_80705c20(this: usize, count: u32) -> usize {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls `0x807067F0(slot)` on the first record whose first word is zero.
+/// Calls `0x807067F0(slot, other)` on the first record whose first word is zero.
 ///
 /// # Safety
 /// `this + 0x438..+0x4C4` must be readable.
@@ -897,7 +898,7 @@ pub unsafe fn fn_80706110(this: usize) {
     abi_call2!(0x8016_A1A0, this + 0x3F0, 0);
 }
 
-/// Snaps two objects' x separation when the second is a state-1/2 tile.
+/// Tests two objects' x and y windows when the second is a state-1/2 tile.
 ///
 /// # Original
 /// - Ghidra: `FUN_80706280` at `0x8070_6280` (224 bytes)
@@ -912,7 +913,7 @@ pub unsafe fn fn_80706110(this: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// May call [`fn_80706410`] on the first object, which releases a table slot.
+/// May call [`fn_80706410`] on the first object, which binds the second object into a free table slot.
 ///
 /// # Safety
 /// Both `+4` words must resolve to live objects with the `+0x38C` state byte

@@ -183,15 +183,17 @@ pub unsafe fn fn_806dfdb0(actor: usize) {
     }
 }
 
-/// Per-frame step of the `0x760`-byte flipper actor: timer, slide, and the
+/// Per-frame step of the `0x700`-byte flipper actor: timer, slide, and the
 /// three-state capture/warning machine.
 ///
 /// Counts `+0x660` down, slides `+0xEC` towards `+0x64C` at `0.08` per frame
 /// (`+0x658` selects the direction) and then runs the base step `0x8006_CD40`
 /// plus virtual `+0xE4`. When the actor has arrived it snaps `+0xB0` to
 /// `+0x624` and enters the `0x8082_DEE8` state; when `+0xE4` reports `2` it
-/// re-aims by the negated `+0x6AA` angle and enters `0x8082_DF28`; otherwise the
-/// `+0x6A9` debounce counts down, posts `0x2C2` and re-aims by `-819`.
+/// re-aims by the negated `+0x6AA` angle when `+0x6A9` is zero, then enters
+/// `0x8082_DF28`; otherwise the
+/// `+0x6A9` debounce counts down, posts `0x2C2` when `+0x654` is zero, and re-aims by `-819` once
+/// the debounce is zero.
 ///
 /// # Original
 /// - Ghidra: `FUN_806e0110` at `0x806E_0110` (532 bytes)
@@ -729,7 +731,7 @@ pub unsafe fn fn_806dfc40(actor: usize, delta: i16) {
     }
 }
 
-/// Initialises the `0x760`-byte flipper actor from its spawn word.
+/// Initialises the `0x700`-byte flipper actor from its spawn word.
 ///
 /// # Original
 /// - Ghidra: `FUN_806ded20` at `0x806DED20` (688 bytes)

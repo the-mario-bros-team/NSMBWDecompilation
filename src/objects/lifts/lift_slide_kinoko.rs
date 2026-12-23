@@ -628,7 +628,7 @@ pub unsafe fn fn_806ddd40(actor: usize) {
     }
 }
 
-/// Tears down the `0x700`-byte lift object and optionally frees it.
+/// Tears down the `0x728`-byte lift object and optionally frees it.
 ///
 /// # Original
 /// - Ghidra: `FUN_806de400` at `0x806DE400` (204 bytes)
@@ -636,7 +636,7 @@ pub unsafe fn fn_806ddd40(actor: usize) {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806de400_FUN_806de400.c`
 ///
 /// # Arguments
-/// * `object` - object built by [`fn_806dec80`]; may be null.
+/// * `object` - object built by [`fn_806dce40`]; may be null.
 /// * `free` - when positive, the storage is released after teardown.
 ///
 /// # Returns
@@ -673,7 +673,7 @@ pub unsafe fn fn_806de400(object: usize, free: i32) -> usize {
     object
 }
 
-/// Destroys the rider table and optionally frees the actor.
+/// Tears down the actor through `0x8015F800` and optionally frees it.
 ///
 /// # Original
 /// - Ghidra: `FUN_806deb00` at `0x806DEB00` (88 bytes)
@@ -837,8 +837,8 @@ pub unsafe fn fn_806dda10(this: usize, angle: i16) -> f32 {
     amplitude - amplitude * cosine
 }
 
-/// Re-runs the `+0x394` base reset, the three sub-movers and the four `+0x5A8`
-/// sub-objects, then re-seats the seat vector at `+0x474`.
+/// Re-runs the `+0x394` base reset, the three sub-movers and the `+0x5A8` lane
+/// state, read through `0x800DF890`, then re-seats the seat vector at `+0x474`.
 ///
 /// # Original
 /// - Ghidra: `FUN_806dd1a0` at `0x806DD1A0` (332 bytes)

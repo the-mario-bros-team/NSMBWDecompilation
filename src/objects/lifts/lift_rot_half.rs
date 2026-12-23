@@ -603,11 +603,11 @@ pub unsafe fn fn_80abb3d0(this: usize, free_flag: i32) -> usize {
 /// Snapshot of the followed rig into the `+0x5E4` block, with the model
 /// re-placed toward it.
 ///
-/// Copies the record's x/z/y at `+0xAC..+0xB4`, stores the record pointer at
+/// Copies the record's x/z/y at `+0xAC..+0xB4`, stores the record's first word (its id) at
 /// `+0x5F0`, copies its heading `+0x104` into `+0x5FE`, and computes the
 /// horizontal distance at `+0x5F8`. The heading at `+0x104` is the `atan2` of
-/// the negated delta pair minus the copied heading, and `+0x5FC` keeps the
-/// relative angle. The `0x800DB180` animator receives `0.0`, `0.0`,
+/// the negated delta pair, and `+0x5FC` keeps the relative angle (the
+/// result minus the copied heading). The `0x800DB180` animator receives `0.0`, `0.0`,
 /// `8.0 + distance`, half the `+0x5F4` period as rate, `-1.0` times that rate,
 /// the `+0x584` holder, the actor and the new heading.
 ///

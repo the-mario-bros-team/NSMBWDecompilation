@@ -460,7 +460,7 @@ pub unsafe fn fn_806eada0(actor: usize) {
 /// * `out_held` - output word receiving the bits of riders carrying an item.
 ///
 /// # Returns
-/// `2` when at least one candidate was carrying something at `+0x2520`, `1`
+/// `2` when at least one candidate passes the carry test `0x8005_6CF0(other, 0x2B)`, `1`
 /// when a candidate was seen but none carried an item, `0` when the list held
 /// no candidate.
 ///
@@ -531,8 +531,8 @@ pub unsafe fn fn_806eae50(actor: usize, out_slot: u32, out_mask: u32, out_held: 
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 ///
 /// # Arguments
-/// * `actor` - the `0x700`-byte bolt actor; six `0x60`-byte blocks at
-///   `+0x534..+0x5F4`.
+/// * `actor` - the `0x700`-byte bolt actor; two `0x60`-byte blocks at
+///   `+0x534` and `+0x594`.
 ///
 /// # Returns
 /// Nothing.

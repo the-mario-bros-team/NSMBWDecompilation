@@ -45,7 +45,7 @@ pub unsafe fn fn_8072ac00(this: usize) {
     }
 }
 
-/// Flips one 8-byte slot's owner flag when the slot disagrees with the actor.
+/// Updates the rider's flag byte from one 8-byte slot when the slot disagrees with the actor.
 ///
 /// # Original
 /// - Ghidra: `FUN_8072ad60` at `0x8072AD60` (100 bytes)
@@ -63,7 +63,7 @@ pub unsafe fn fn_8072ac00(this: usize) {
 /// # Side effects
 /// Reads the slot words `+0x584 + slot*8` and `+0x588 + slot*8`. When the second
 /// word is zero and the first is non-zero while the rider flag is already `1`,
-/// the rider flag is written back as `1`; when the second word is non-zero and
+/// the rider flag is written back as `0`; when the second word is non-zero and
 /// the rider flag is `0`, it is written as `1`. Otherwise nothing is written.
 ///
 /// # Safety

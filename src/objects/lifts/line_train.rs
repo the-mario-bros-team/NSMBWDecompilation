@@ -360,8 +360,8 @@ pub unsafe fn fn_806ede70(this: usize) {
     );
 }
 
-/// Nudges a ring of actors apart until the two nearest motion samples are more
-/// than 32 units apart.
+/// Nudges a ring of actors apart until the two nearest motion samples are within 32 units
+/// of each other.
 ///
 /// # Original
 /// - Ghidra: `FUN_806ed340` at `0x806E_D340` (288 bytes)
@@ -379,7 +379,7 @@ pub unsafe fn fn_806ede70(this: usize) {
 /// Snap-steps the first actor once, then for every pointer in
 /// `(this+0x1028)..end` copies the actor's two-float sample at `+0x80` through
 /// `0x800C_12B0` and calls [`fn_806ec380`] up to 16 times until the squared
-/// distance from the previous actor's sample exceeds `0x807C_BF80` (1024.0).
+/// distance from the previous actor's sample is at most `0x807C_BF80` (1024.0).
 /// The previous sample is then replaced by the current one.
 ///
 /// # Safety
@@ -780,7 +780,7 @@ pub unsafe fn fn_806ec0d0(a: f32, b: f32, this: usize, mode: u32, flag: u32) {
 /// Nothing.
 ///
 /// # Side effects
-/// Writes the four flag bytes `+0x17A..+0x17E` and plays sound `0x235` through
+/// Writes the flag bytes `+0x17A` and `+0x17B` and plays sound `0x235` through
 /// `0x80197F00`.
 ///
 /// # Safety
@@ -1237,7 +1237,8 @@ pub unsafe fn fn_806ed010(kind: u32) -> usize {
     }
 }
 
-/// Stores the actor found by [`fn_806ed010`] in `+0x1380` and starts its
+/// Stores the handle (first word) of the actor found by [`fn_806ed010`] in
+/// `+0x1380` and starts its
 /// WaitParent state.
 ///
 /// # Original
@@ -1530,7 +1531,7 @@ pub unsafe fn fn_806ed260(this: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Loads `g3d/bolt.brres` through [`fn_806ec080`], calls the actor's `virtual
+/// Loads `g3d/lift_torokko.brres` through [`fn_806ec080`], calls the actor's `virtual
 /// +0x08`, sets the animation pair with `0x800C10F0(this+0x80, pair, 1, 0)`,
 /// commits it with `0x800C1580`, and clears `+0x17A..+0x17E`.
 ///

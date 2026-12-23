@@ -45,8 +45,8 @@ pub unsafe fn register_block_help_states() {
 /// `0x80301EA8` at `+0x60`, the `+0x534` helper reset, then the class vtable
 /// `0x80B6BFC0`. The body then builds the `+0x698` model block, the `+0x6B8`
 /// holder, the `+0x6F8` sub-object (vtable swapped to `0x80329518`), the
-/// `+0x758` sub-object and the `+0x774` sub-object, and finally clears the
-/// `+0x784`..`+0x78C` triple.
+/// `+0x758` sub-object and the `+0x774` sub-object, and finally writes `+0x784` from
+/// a constant and clears `+0x788` and `+0x78C`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80b209e0` at `0x80B209E0` (212 bytes)
@@ -428,7 +428,7 @@ pub unsafe fn fn_80b21600(first: u32, second: u32) {
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
-/// Second argument-swapping forwarder, identical to [`fn_80b21600`].
+/// Second argument-swapping forwarder, like [`fn_80b21600`] with a different adjustor.
 ///
 /// # Original
 /// - Ghidra: `FUN_80b21630` at `0x80B21630` (48 bytes)
@@ -446,7 +446,7 @@ pub unsafe fn fn_80b21600(first: u32, second: u32) {
 /// Both values must be valid for the target.
 ///
 /// # Confidence
-/// low - same literal reshuffle as [`fn_80b21600`]; only the address differs.
+/// low - same literal reshuffle as [`fn_80b21600`]; only the adjustor differs (`0x24`).
 pub unsafe fn fn_80b21630(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);

@@ -19,7 +19,7 @@ use crate::game::layouts::{DaRotBlock, DaRotBlockFullChika, FBase};
 /// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
 ///
 /// # Arguments
-/// * `actor` - underground-pori lift object from [`fn_8072cdb0`]; accessor
+/// * `actor` - the `0x570`-byte chika object (`this` in [`fn_8072cc60`]); accessor
 ///   `+0x4E0`, resource `+0x4FC`, model `+0x500`, clip `+0x540`.
 /// * `index` - selects the pane name from the pointer table at
 ///   `0x807CD500`.
@@ -166,7 +166,7 @@ pub unsafe fn fn_8072cc60(this: usize) -> u32 {
 /// The heap and `0x80066FC0` must be ready.
 ///
 /// # Confidence
-/// high - allocation size, vtables and all three `0x802DC9A0` records are
+/// high - allocation size, vtables and both `0x802DC9A0` records are
 /// explicit; `// inferred:` the pairing with [`fn_8072cab0`] from the shared
 /// `+0x3EC`/`+0x4D0`/`+0x4E0` layout.
 pub unsafe fn fn_8072c9b0() -> usize {
