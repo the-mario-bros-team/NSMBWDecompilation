@@ -12431,14 +12431,14 @@ impl DaLemmyBall {
     #[inline] pub fn as_d_actor(&self) -> DActor { DActor { addr: self.addr } }
     pub const OFFSET_UNK_394: usize = 0x394;
     #[inline] pub fn unk_394_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_394 as u32 }
-    pub const OFFSET_UNK_540: usize = 0x540;
-    #[inline] pub fn unk_540_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_540 as u32 }
-    pub const OFFSET_UNK_544: usize = 0x544;
-    #[inline] pub fn unk_544_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_544 as u32 }
-    pub const OFFSET_UNK_584: usize = 0x584;
-    #[inline] pub fn unk_584_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_584 as u32 }
-    pub const OFFSET_UNK_5E0: usize = 0x5e0;
-    #[inline] pub fn unk_5e0_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_5E0 as u32 }
+    pub const OFFSET_RES_FILE: usize = 0x540;
+    #[inline] pub fn res_file_addr(&self) -> u32 { self.addr + Self::OFFSET_RES_FILE as u32 }
+    pub const OFFSET_MODEL: usize = 0x544;
+    #[inline] pub fn model_addr(&self) -> u32 { self.addr + Self::OFFSET_MODEL as u32 }
+    pub const OFFSET_CHR_ANIM: usize = 0x584;
+    #[inline] pub fn chr_anim_addr(&self) -> u32 { self.addr + Self::OFFSET_CHR_ANIM as u32 }
+    pub const OFFSET_BG_COLLISION_5E0: usize = 0x5e0;
+    #[inline] pub fn bg_collision_5e0_addr(&self) -> u32 { self.addr + Self::OFFSET_BG_COLLISION_5E0 as u32 }
     pub const OFFSET_UNK_6C4: usize = 0x6c4;
     #[inline] pub unsafe fn unk_6c4(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_6C4) }
     #[inline] pub unsafe fn set_unk_6c4(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_6C4, v) }
@@ -12456,12 +12456,12 @@ impl DaLemmyBall {
     pub const OFFSET_UNK_824: usize = 0x824;
     #[inline] pub unsafe fn unk_824(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_824) }
     #[inline] pub unsafe fn set_unk_824(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_824, v) }
-    pub const OFFSET_UNK_828: usize = 0x828;
-    #[inline] pub unsafe fn unk_828(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_828) }
-    #[inline] pub unsafe fn set_unk_828(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_828, v) }
-    pub const OFFSET_UNK_82C: usize = 0x82c;
-    #[inline] pub unsafe fn unk_82c(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_82C) }
-    #[inline] pub unsafe fn set_unk_82c(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_82C, v) }
+    pub const OFFSET_BG_COLLISION_828: usize = 0x828;
+    #[inline] pub unsafe fn bg_collision_828(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_BG_COLLISION_828) }
+    #[inline] pub unsafe fn set_bg_collision_828(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_BG_COLLISION_828, v) }
+    pub const OFFSET_BG_COLLISION_82C: usize = 0x82c;
+    #[inline] pub unsafe fn bg_collision_82c(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_BG_COLLISION_82C) }
+    #[inline] pub unsafe fn set_bg_collision_82c(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_BG_COLLISION_82C, v) }
     pub const OFFSET_UNK_830: usize = 0x830;
     #[inline] pub unsafe fn unk_830(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_830) }
     #[inline] pub unsafe fn set_unk_830(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_830, v) }
@@ -23510,18 +23510,18 @@ mod tests {
     #[test]
     fn da_lemmy_ball_c_layout() {
         assert_eq!(DaLemmyBall::OFFSET_UNK_394, 0x394);
-        assert_eq!(DaLemmyBall::OFFSET_UNK_540, 0x540);
-        assert_eq!(DaLemmyBall::OFFSET_UNK_544, 0x544);
-        assert_eq!(DaLemmyBall::OFFSET_UNK_584, 0x584);
-        assert_eq!(DaLemmyBall::OFFSET_UNK_5E0, 0x5e0);
+        assert_eq!(DaLemmyBall::OFFSET_RES_FILE, 0x540);
+        assert_eq!(DaLemmyBall::OFFSET_MODEL, 0x544);
+        assert_eq!(DaLemmyBall::OFFSET_CHR_ANIM, 0x584);
+        assert_eq!(DaLemmyBall::OFFSET_BG_COLLISION_5E0, 0x5e0);
         assert_eq!(DaLemmyBall::OFFSET_UNK_6C4, 0x6c4);
         assert_eq!(DaLemmyBall::OFFSET_UNK_6D0, 0x6d0);
         assert_eq!(DaLemmyBall::OFFSET_UNK_6F4, 0x6f4);
         assert_eq!(DaLemmyBall::OFFSET_UNK_6F8, 0x6f8);
         assert_eq!(DaLemmyBall::OFFSET_UNK_6FC, 0x6fc);
         assert_eq!(DaLemmyBall::OFFSET_UNK_824, 0x824);
-        assert_eq!(DaLemmyBall::OFFSET_UNK_828, 0x828);
-        assert_eq!(DaLemmyBall::OFFSET_UNK_82C, 0x82c);
+        assert_eq!(DaLemmyBall::OFFSET_BG_COLLISION_828, 0x828);
+        assert_eq!(DaLemmyBall::OFFSET_BG_COLLISION_82C, 0x82c);
         assert_eq!(DaLemmyBall::OFFSET_UNK_830, 0x830);
         assert_eq!(DaLemmyBall::OFFSET_UNK_834, 0x834);
         assert_eq!(DaLemmyBall::OFFSET_UNK_86C, 0x86c);
