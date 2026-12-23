@@ -9,6 +9,7 @@ use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActorState, DaKinokoLift, FBase};
 use crate::game::layouts::{DaKinokoLiftActor, DaKinokoLiftBucket, DaKinokoLiftElement, DaKinokoLiftLinked, DaKinokoLiftRecord};
+use crate::game::layouts::{DaKinokoLiftNode, DaKinokoLiftPos};
 
 
 /// Refreshes the cached halfword from the actor named by `+0x1328`.
@@ -477,7 +478,7 @@ pub unsafe fn fn_806b3b50(kind: u32) -> usize {
 /// `bcctr` through slot `+0x18` are literal; the "jump table" Ghidra reported
 /// at `0x806B3BD4` is this indirect call, not a table.
 pub unsafe fn fn_806b3bb0(actor: usize, record: usize) {
-    let value = platform::read_u16(record + 0x394);
+    let value = DaKinokoLiftRecord::at(record).unk_394();
     DaKinokoLift::at(actor).set_unk_1328(platform::read_u32(record));
     DaKinokoLift::at(actor).set_unk_1356(value);
     vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_C2D8));
@@ -547,7 +548,7 @@ pub unsafe fn fn_806b39b0(this: usize) -> u32 {
     while bucket < this + 0x510 {
         let mut node = DaKinokoLiftBucket::at(bucket as usize).unk_10() as usize;
         while node != 0 {
-            let element = platform::read_u32(node + 4) as usize;
+            let element = DaKinokoLiftNode::at(node).unk_4() as usize;
             let state = DaKinokoLiftElement::at(element).unk_38c();
             if state == 1 {
                 let vtable = platform::read_u32(element + DBase::OFFSET_VPTR) as usize;
@@ -576,7 +577,7 @@ pub unsafe fn fn_806b39b0(this: usize) -> u32 {
                     mask |= 1u32 << id;
                 }
             }
-            node = platform::read_u32(node + 0xC) as usize;
+            node = DaKinokoLiftNode::at(node).unk_c() as usize;
         }
         bucket += 0x60;
     }
@@ -681,7 +682,7 @@ pub unsafe fn fn_806b3770(this: usize, pos: *const f32, angle: i16) {
     // observed: `lfs` pair at entry; the position is re-read after the trig
     // calls, so both reads are kept.
     let input_x = platform::read_f32(pos as usize);
-    let input_z = platform::read_f32(pos as usize + 4);
+    let input_z = DaKinokoLiftPos::at(pos as usize).unk_4();
 
     // observed: a plain `f32` copy, not a pointer store.
     platform::write_f32(this + DaKinokoLift::OFFSET_UNK_444, DaKinokoLift::at(this).unk_134c());
@@ -703,7 +704,7 @@ pub unsafe fn fn_806b3770(this: usize, pos: *const f32, angle: i16) {
     DaKinokoLift::at(this).set_unk_4f0((angle as u16).wrapping_add(0x2000));
 
     let x = platform::read_f32(pos as usize);
-    let z = platform::read_f32(pos as usize + 4);
+    let z = DaKinokoLiftPos::at(pos as usize).unk_4();
     // observed: `fneg` on the width word, then the four `fmuls`/`fadds` pairs.
     DaKinokoLift::at(this).set_unk_49c(x + (width * cosine - radius * sine));
     DaKinokoLift::at(this).set_unk_4a0(z + (width * sine + radius * cosine));

@@ -1,0 +1,12 @@
+{
+  "name": "daTarzanTsuta_pad",
+  "fields": [
+    {
+      "offset": 20,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_14"
+    }
+  ],
+  "note": "Record reached through a pointer in src/objects/tarzan_tsuta.rs."
+}

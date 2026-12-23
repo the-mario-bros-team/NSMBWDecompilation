@@ -1,0 +1,18 @@
+{
+  "name": "daTarzanTsuta_pointer",
+  "fields": [
+    {
+      "offset": 2,
+      "size": 2,
+      "type": "i16",
+      "name": "unk_2"
+    },
+    {
+      "offset": 20,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_14"
+    }
+  ],
+  "note": "Record reached through a pointer in src/objects/tarzan_tsuta.rs."
+}

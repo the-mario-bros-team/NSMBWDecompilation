@@ -12,6 +12,7 @@ use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DActorState, DaRotDokanCannon};
 use crate::game::layouts::{FBase};
 use crate::game::layouts::{DBgParameter, DaRotDokanCannonBudget, DaRotDokanCannonObject, DaRotDokanCannonSource, Unk80429FC0};
+use crate::game::layouts::{DaRotDokanCannonState};
 
 
 /// Runs the armed-arm countdown.
@@ -1191,7 +1192,7 @@ pub unsafe fn fn_80731380(this: usize, _unused: u32, node: usize, resource: usiz
     if abi_call2!(0x802E_1AB4, name, crate::platform::rel(0x8080_D044u32)) == 0 {
         let state = FBase::at(this).params() as usize;
         // observed: `lha` of the signed halfword at `+0x9D4`.
-        let angle = platform::read_u16(state + 0x9D4) as i16 as i32;
+        let angle = DaRotDokanCannonState::at(state).unk_9d4() as i32;
         // observed: `neg`, `mulli 90`, `srawi 14`, `addze` -> truncation toward
         // zero of `(-angle * 90) / 16384`.
         let scaled = angle.wrapping_neg().wrapping_mul(90);
@@ -1208,8 +1209,8 @@ pub unsafe fn fn_80731380(this: usize, _unused: u32, node: usize, resource: usiz
     } else if abi_call2!(0x802E_1AB4, name, crate::platform::rel(0x8080_D05Cu32)) == 0 {
         let state = FBase::at(this).params() as usize;
         let offset = crate::platform::GuestLocal::new( [
-            platform::read_f32(state + 0x958),
-            platform::read_f32(state + 0x95C),
+            DaRotDokanCannonState::at(state).unk_958(),
+            DaRotDokanCannonState::at(state).unk_95c(),
             platform::read_f32(crate::platform::rel(0x807C_D710)),
         ]);
         // unknown: 0x80241A00(node, &[f32; 3]) writes the translation vector.
@@ -1217,16 +1218,16 @@ pub unsafe fn fn_80731380(this: usize, _unused: u32, node: usize, resource: usiz
     } else if abi_call2!(0x802E_1AB4, name, crate::platform::rel(0x8080_D068u32)) == 0 {
         let state = FBase::at(this).params() as usize;
         let offset = crate::platform::GuestLocal::new( [
-            platform::read_f32(state + 0x968),
-            platform::read_f32(state + 0x96C),
+            DaRotDokanCannonState::at(state).unk_968(),
+            DaRotDokanCannonState::at(state).unk_96c(),
             platform::read_f32(crate::platform::rel(0x807C_D710)),
         ]);
         abi_call2!(0x8024_1A00, node, offset.as_ptr());
     } else if abi_call2!(0x802E_1AB4, name, crate::platform::rel(0x8080_D074u32)) == 0 {
         let state = FBase::at(this).params() as usize;
         let offset = crate::platform::GuestLocal::new( [
-            platform::read_f32(state + 0x970),
-            platform::read_f32(state + 0x974),
+            DaRotDokanCannonState::at(state).unk_970(),
+            DaRotDokanCannonState::at(state).unk_974(),
             platform::read_f32(crate::platform::rel(0x807C_D710)),
         ]);
         abi_call2!(0x8024_1A00, node, offset.as_ptr());

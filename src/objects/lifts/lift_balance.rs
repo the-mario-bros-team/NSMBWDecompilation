@@ -10,6 +10,7 @@ use crate::game::layouts::DBase;
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DActorState, DaLiftBalance};
 use crate::game::layouts::{DAcPy, DaLiftBalanceLift, DaLiftBalanceObject};
+use crate::game::layouts::{DaLiftBalanceNode};
 
 
 /// Notifies the ride state machine when the player count reaches the target.
@@ -485,12 +486,12 @@ pub unsafe fn fn_806c7890(
     let mut node = crate::game::layouts::DaLiftBalance::at(this as usize).unk_440() as usize;
 
     while node != 0 {
-        let object = platform::read_u32(node + 4) as usize;
+        let object = DaLiftBalanceNode::at(node).unk_4() as usize;
         let kind = DaLiftBalanceObject::at(object).unk_38c();
 
         if kind == 1 || kind == 2 {
             count += 1;
-            let distance = platform::read_f32(node + 0x24) + bias;
+            let distance = DaLiftBalanceNode::at(node).unk_24() + bias;
             platform::write_f32(total as usize, platform::read_f32(total as usize) + distance);
 
             let state = DaLiftBalanceObject::at(object).unk_10d4();
@@ -508,12 +509,12 @@ pub unsafe fn fn_806c7890(
         } else if kind == 3
             && platform::call2(0x8006_EF40, (object + 0x1EC) as u32, 0) != 0
         {
-            let distance = platform::read_f32(node + 0x24) + bias;
+            let distance = DaLiftBalanceNode::at(node).unk_24() + bias;
             DaLiftBalanceObject::at(object).set_unk_459((distance < platform::read_f32(crate::platform::rel(0x807C_B104))) as u8);
             crate::platform::in_frame(crate::platform::rel(0x806C_7A70u32), || fn_806c7a70(this, object));
         }
 
-        node = platform::read_u32(node + 0xC) as usize;
+        node = DaLiftBalanceNode::at(node).unk_c() as usize;
     }
 
     if timer != 0 {

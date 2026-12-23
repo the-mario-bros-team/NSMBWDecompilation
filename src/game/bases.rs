@@ -2333,6 +2333,7 @@
 
 use crate::game::layouts::{DBasesNP};
 use crate::game::layouts::{DBaseActor, Da2DPlayerBlock, Da2DPlayerController, Da2DPlayerFrame, LytPane, Unk8042A1A0};
+use crate::game::layouts::{Da2DPlayerAddr, Da2DPlayerBase, Da2DPlayerCell, Da2DPlayerDesc, Da2DPlayerDst, Da2DPlayerNode, Da2DPlayerParams, Da2DPlayerRecord, Da2DPlayerSrc, Da2DPlayerSub, Unk80503900};
 pub(crate) use crate::platform;
 
 // The `interface_call_desc*` family takes the already-resolved descriptor
@@ -2531,8 +2532,8 @@ pub unsafe fn fn_806000f0() {
 pub unsafe fn fn_80600160(context: u32, callback: u32, node: usize) {
     let previous_head = platform::read_u32(crate::platform::rel(STATE_LIST_HEAD));
     platform::write_u32(node, previous_head);
-    platform::write_u32(node + 4, callback);
-    platform::write_u32(node + 8, context);
+    Da2DPlayerNode::at(node).set_unk_4(callback);
+    Da2DPlayerNode::at(node).set_unk_8(context);
     platform::write_u32(crate::platform::rel(STATE_LIST_HEAD), node as u32);
 }
 
@@ -2566,8 +2567,8 @@ pub unsafe fn fn_80600180() {
     let mut node = platform::read_u32(crate::platform::rel(STATE_LIST_HEAD)) as usize;
     while node != 0 {
         let next = platform::read_u32(node) as usize;
-        let callback = platform::read_u32(node + 4) as usize;
-        let context = platform::read_u32(node + 8);
+        let callback = Unk80503900::at(node).unk_4() as usize;
+        let context = Unk80503900::at(node).unk_8();
         platform::write_u32(crate::platform::rel(STATE_LIST_HEAD), next as u32);
         abi_call2!(callback, context, 0xFFFF_FFFF);
         node = next;
@@ -2713,7 +2714,7 @@ pub(crate) fn elem(base: usize, index: i32, stride: usize) -> usize {
 #[inline]
 pub(crate) unsafe fn read_f64(addr: usize) -> f64 {
     let high = platform::read_u32(addr) as u64;
-    let low = platform::read_u32(addr + 4) as u64;
+    let low = Da2DPlayerAddr::at(addr).unk_4() as u64;
     f64::from_bits((high << 32) | low)
 }
 
@@ -2759,29 +2760,29 @@ pub(crate) unsafe fn register_state_desc(
     node: usize,
 ) {
     let p0 = platform::read_u32(params);
-    let p1 = platform::read_u32(params + 0x04);
-    let p2 = platform::read_u32(params + 0x08);
-    let p3 = platform::read_u32(params + 0x0C);
-    let p4 = platform::read_u32(params + 0x10);
-    let p5 = platform::read_u32(params + 0x14);
-    let p6 = platform::read_u32(params + 0x18);
-    let p7 = platform::read_u32(params + 0x1C);
-    let p8 = platform::read_u32(params + 0x20);
+    let p1 = Da2DPlayerParams::at(params).unk_4();
+    let p2 = Da2DPlayerParams::at(params).unk_8();
+    let p3 = Da2DPlayerParams::at(params).unk_c();
+    let p4 = Da2DPlayerParams::at(params).unk_10();
+    let p5 = Da2DPlayerParams::at(params).unk_14();
+    let p6 = Da2DPlayerParams::at(params).unk_18();
+    let p7 = Da2DPlayerParams::at(params).unk_1c();
+    let p8 = Da2DPlayerParams::at(params).unk_20();
 
     // unknown: 0x8015F7C0 is the main.dol state-name constructor; it writes
     // the name vtable, the string pointer, and a unique id at desc +0/+4/+8.
     abi_call2!(0x8015_F7C0, desc, name);
 
     platform::write_u32(desc, vtable);
-    platform::write_u32(desc + 0x0C, p6);
-    platform::write_u32(desc + 0x10, p7);
-    platform::write_u32(desc + 0x14, p8);
-    platform::write_u32(desc + 0x18, p3);
-    platform::write_u32(desc + 0x1C, p4);
-    platform::write_u32(desc + 0x20, p5);
-    platform::write_u32(desc + 0x24, p0);
-    platform::write_u32(desc + 0x28, p1);
-    platform::write_u32(desc + 0x2C, p2);
+    Da2DPlayerDesc::at(desc).set_unk_c(p6);
+    Da2DPlayerDesc::at(desc).set_unk_10(p7);
+    Da2DPlayerDesc::at(desc).set_unk_14(p8);
+    Da2DPlayerDesc::at(desc).set_unk_18(p3);
+    Da2DPlayerDesc::at(desc).set_unk_1c(p4);
+    Da2DPlayerDesc::at(desc).set_unk_20(p5);
+    Da2DPlayerDesc::at(desc).set_unk_24(p0);
+    Da2DPlayerDesc::at(desc).set_unk_28(p1);
+    Da2DPlayerDesc::at(desc).set_unk_2c(p2);
 
     fn_80600160(desc as u32, callback, node);
 }
@@ -4291,12 +4292,12 @@ pub(crate) unsafe fn call_f64x5_u32x7(
 /// high - the four loops are byte-identical in the export.
 pub(crate) unsafe fn scan_collision_flags(base: usize, start: i32) -> i32 {
     let mut index = start;
-    while index < platform::read_i32(base + 4) {
-        if !(-1 < index && index < platform::read_i32(base + 0x10)) {
-            let notify = ptr_at(ptr_at(base + 0xC) + 0x18);
-            abi_call1!(notify, base + 0xC);
+    while index < Da2DPlayerBase::at(base).unk_4() {
+        if !(-1 < index && index < Da2DPlayerBase::at(base).unk_10()) {
+            let notify = ptr_at(ptr_at(base + Da2DPlayerBase::OFFSET_UNK_C) + 0x18);
+            abi_call1!(notify, base + Da2DPlayerBase::OFFSET_UNK_C);
         }
-        let flags = platform::read_u32(base + 0x14) as usize;
+        let flags = Da2DPlayerBase::at(base).unk_14() as usize;
         if platform::read_u8(flags + index as usize) & 1 != 0 {
             break;
         }
@@ -4324,14 +4325,14 @@ pub(crate) unsafe fn advance_collision_flags(base: usize, from: i32) -> i32 {
     let mut index = from;
     loop {
         index += 1;
-        if platform::read_i32(base + 4) <= index {
+        if Da2DPlayerBase::at(base).unk_4() <= index {
             break;
         }
-        if !(-1 < index && index < platform::read_i32(base + 0x10)) {
-            let notify = ptr_at(platform::read_u32(base + 0xC) as usize + 0x18);
-            abi_call1!(notify, base + 0xC);
+        if !(-1 < index && index < Da2DPlayerBase::at(base).unk_10()) {
+            let notify = ptr_at(Da2DPlayerBase::at(base).unk_c() as usize + 0x18);
+            abi_call1!(notify, base + Da2DPlayerBase::OFFSET_UNK_C);
         }
-        let flags = platform::read_u32(base + 0x14) as usize;
+        let flags = Da2DPlayerBase::at(base).unk_14() as usize;
         if platform::read_u8(flags + index as usize) & 1 != 0 {
             break;
         }
@@ -5279,7 +5280,7 @@ pub(crate) unsafe fn course_ramp_mean(kind: u32, table: usize, stride: usize, va
     let n = platform::read_u16(record + value_offset + 4) as i16 as i32;
     let a = platform::read_u16(record + value_offset) as i16 as i32;
     let b = platform::read_u16(record + value_offset + 2) as i16 as i32;
-    let scale = platform::read_f32(record + 0x10);
+    let scale = Da2DPlayerRecord::at(record as usize).unk_10();
 
     // observed: the subtraction and the multiply are all `fadds`/`fsubs`/
     // `fmuls` in single precision; the `0x43300000` pairs are the `2^52 + 2^31`
@@ -5492,8 +5493,8 @@ pub(crate) unsafe fn vmethod2(obj: usize, slot: usize, a: u32, b: u32) -> u32 {
 /// high - the two dereferences and both bit-0 masks are literal.
 #[inline]
 pub(crate) unsafe fn course_cell_present(cell: u32) -> bool {
-    let left = platform::read_u32(cell as usize + 0x248) as usize;
-    let right = platform::read_u32(cell as usize + 0x24C) as usize;
+    let left = Da2DPlayerCell::at(cell as usize).unk_248() as usize;
+    let right = Da2DPlayerCell::at(cell as usize).unk_24c() as usize;
     LytPane::at(left).flags_bb() & 1 != 0 || LytPane::at(right).flags_bb() & 1 != 0
 }
 
@@ -5582,8 +5583,8 @@ pub(crate) unsafe fn copy_player_record_short(dst: usize, src: usize) {
     for off in [0x04usize, 0x08, 0x0C, 0x10, 0x14] {
         platform::write_u32(dst + off, platform::read_u32(src + off));
     }
-    platform::write_u8(dst + 0x18, platform::read_u8(src + 0x18));
-    platform::write_u8(dst + 0x19, platform::read_u8(src + 0x19));
+    platform::write_u8(dst + Da2DPlayerDst::OFFSET_UNK_18, Da2DPlayerSrc::at(src).unk_18());
+    platform::write_u8(dst + Da2DPlayerDst::OFFSET_UNK_19, Da2DPlayerSrc::at(src).unk_19());
 }
 
 // ---------------------------------------------------------------------------
@@ -5730,29 +5731,29 @@ pub unsafe fn fn_806001f0() {}
 /// Same as [`fn_807c2a00`].
 pub(crate) unsafe fn fn_807c2a_like(this: usize, descriptor: u32) {
     let sub = DBasesNP::at(this).unk_530() as usize;
-    if platform::read_u8(sub + 0x297) != 0 {
+    if Da2DPlayerSub::at(sub).unk_297() != 0 {
         return;
     }
     let world = platform::read_u32(0x8042_9F50) as usize;
     let index = platform::read_u32(0x8042_A464) as usize;
     let record = platform::read_u32(world + index * 4 + 4) as usize;
-    let flags = platform::read_u32(record + 0x1C);
+    let flags = Da2DPlayerRecord::at(record).unk_1c();
     if flags & 8 != 0 {
-        platform::write_u32(sub + 0x284, 1);
+        Da2DPlayerSub::at(sub).set_unk_284(1);
         return;
     }
     if flags & 4 != 0 {
-        platform::write_u32(sub + 0x284, 0);
+        Da2DPlayerSub::at(sub).set_unk_284(0);
         return;
     }
 
     let allocator = platform::read_u32(0x8042_A468) as usize;
     let allocated = vmethod1(allocator, 0x20, 0x900);
     if allocated != 0 {
-        platform::write_u8(sub + 0x296, 1);
+        Da2DPlayerSub::at(sub).set_unk_296(1);
         vmethod1(this + 0x70, 0x18, descriptor);
-        if platform::read_u32(sub + 0x284) != 1 {
-            platform::write_u8(sub + 0x29A, 1);
+        if Da2DPlayerSub::at(sub).unk_284() != 1 {
+            Da2DPlayerSub::at(sub).set_unk_29a(1);
             let frame = call0_ret(0x8010_9340) as usize;
             platform::write_u32(frame + Da2DPlayerFrame::OFFSET_UNK_1D8, Da2DPlayerFrame::at(frame).unk_1d8() | 0x20);
             let handle = call0_ret(0x8010_7F10);
@@ -5760,8 +5761,8 @@ pub(crate) unsafe fn fn_807c2a_like(this: usize, descriptor: u32) {
         }
     } else if abi_call1!(0x800B_53A0, 0u32) != 0 {
         // observed: `li r3,0` before the call; 0x800B53A0 indexes by r3.
-        platform::write_u8(sub + 0x299, 1);
-        platform::write_u32(sub + 0x284, 1);
+        Da2DPlayerSub::at(sub).set_unk_299(1);
+        Da2DPlayerSub::at(sub).set_unk_284(1);
         vmethod1(this + 0x70, 0x18, descriptor);
     }
 }

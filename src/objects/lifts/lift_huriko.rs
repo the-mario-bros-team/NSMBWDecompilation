@@ -10,6 +10,7 @@ use crate::game::layouts::DBase;
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DActorState, DaLiftHuriko, FBase};
 use crate::game::layouts::{DaLiftHurikoCandidate, DaLiftHurikoObject};
+use crate::game::layouts::{DaLiftHurikoBase, DaLiftHurikoNames, DaLiftHurikoNode, DaLiftHurikoPosition};
 
 
 /// Allocates and constructs the `lift_huriko` axle actor (`0x550` bytes).
@@ -210,7 +211,7 @@ pub unsafe fn fn_806cae40(actor: usize, names: usize) {
     binding[0] = abi_call2!(
         0x8023_9E30,
         actor + DaLiftHuriko::OFFSET_UNK_3F0,
-        platform::read_u32(names + 4)
+        DaLiftHurikoNames::at(names).unk_4()
     );
     abi_call6!(
         0x8016_A3A0,
@@ -356,7 +357,7 @@ pub unsafe fn fn_806cb2f0(actor: usize) -> u32 {
     let mut mask = 0u32;
     let mut node = DaLiftHuriko::at(actor).unk_420() as usize;
     while node != 0 {
-        let object = platform::read_u32(node + 4) as usize;
+        let object = DaLiftHurikoNode::at(node).unk_4() as usize;
         let kind = DaLiftHurikoObject::at(object).unk_38c();
         if kind == 1 {
             let name = actor_method0(object, 0x6C) as usize;
@@ -379,7 +380,7 @@ pub unsafe fn fn_806cb2f0(actor: usize) -> u32 {
                 mask |= 1u32 << slot;
             }
         }
-        node = platform::read_u32(node + 0xC) as usize;
+        node = DaLiftHurikoNode::at(node).unk_c() as usize;
     }
     mask
 }
@@ -663,8 +664,8 @@ pub unsafe fn fn_806cb050(this: usize, other: usize) {
     for index in 0..2usize {
         let base = points + index * 8;
         let position = crate::platform::GuestLocal::new( [
-            platform::read_f32(base + 8),
-            platform::read_f32(base + 12),
+            DaLiftHurikoBase::at(base as usize).unk_8(),
+            DaLiftHurikoBase::at(base as usize).unk_c(),
             dz,
         ]);
         let mut offset = crate::platform::GuestLocal::new( [dx, dy]);
@@ -775,10 +776,10 @@ pub unsafe fn fn_806cad10(this: usize, position: usize, angle: i16) {
 
     let x = platform::read_f32(position) + (rot_x * cosine - rot_y * sine);
     platform::write_f32(position, x);
-    let y = platform::read_f32(position + 4) + (rot_x * sine + rot_y * cosine);
-    platform::write_f32(position + 4, y);
-    let z = platform::read_f32(position + 8) + advance;
-    platform::write_f32(position + 8, z);
+    let y = DaLiftHurikoPosition::at(position).unk_4() + (rot_x * sine + rot_y * cosine);
+    DaLiftHurikoPosition::at(position).set_unk_4(y);
+    let z = DaLiftHurikoPosition::at(position).unk_8() + advance;
+    DaLiftHurikoPosition::at(position).set_unk_8(z);
 
     let spin = platform::read_u16(this + FBase::OFFSET_MANAGER + 72) as i16;
     let mut matrix = crate::platform::GuestLocal::new( [0u32; 12]);

@@ -10,6 +10,7 @@ use crate::game::layouts::DBase;
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DaObjKinoko};
 use crate::game::layouts::{DActor, DaObjKinokoSlot};
+use crate::game::layouts::{DaObjKinokoNode};
 
 
 /// Allocates `0x650` bytes and constructs the actor whose vtable is
@@ -207,7 +208,7 @@ pub unsafe fn fn_80712130(owner: usize) -> u32 {
     while slot < owner + 0x624 {
         let mut node = DaObjKinokoSlot::at(slot as usize).unk_10() as usize;
         while node != 0 {
-            let object = platform::read_u32(node + 4) as usize;
+            let object = DaObjKinokoNode::at(node).unk_4() as usize;
             let kind = DActor::at(object).kind();
             if kind == 1 {
                 // observed: the class vtable is read from +0x60 but the receiver
@@ -236,7 +237,7 @@ pub unsafe fn fn_80712130(owner: usize) -> u32 {
                     mask |= 1u32 << index;
                 }
             }
-            node = platform::read_u32(node + 0xC) as usize;
+            node = DaObjKinokoNode::at(node).unk_c() as usize;
         }
         slot += 0x60;
     }

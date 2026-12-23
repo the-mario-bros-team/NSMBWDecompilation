@@ -9,6 +9,7 @@ use crate::game::bases::*;
 use crate::game::layouts::{DActor, DBaseActor};
 use crate::game::layouts::{DActorState, DaBlockTaru};
 use crate::game::layouts::{DaBlockTaruOther, DaBlockTaruRider, DaBlockTaruSubObject, FBase};
+use crate::game::layouts::{DaBlockTaruNode, DaBlockTaruOut};
 
 
 /// Advances the mover, snaps the position after a teleport and reports the
@@ -744,7 +745,7 @@ pub unsafe fn fn_80654670(actor: usize) -> u32 {
             return 0;
         }
 
-        let rider = platform::read_u32(node + 4) as usize;
+        let rider = DaBlockTaruNode::at(node).unk_4() as usize;
         if rider != 0 {
             let state = DActor::at(rider).kind();
             if state == 1 || state == 2 {
@@ -757,7 +758,7 @@ pub unsafe fn fn_80654670(actor: usize) -> u32 {
             }
         }
 
-        node = platform::read_u32(node + 0x6C) as usize;
+        node = DaBlockTaruNode::at(node).unk_6c() as usize;
     }
 }
 
@@ -901,12 +902,12 @@ pub unsafe fn fn_80654880(out: usize, actor: usize) {
             position.as_mut_ptr() as u32
         );
         platform::write_u32(out, position[0]);
-        platform::write_u32(out + 4, position[1]);
-        platform::write_u32(out + 8, position[2]);
+        DaBlockTaruOut::at(out).set_unk_4(position[1]);
+        DaBlockTaruOut::at(out).set_unk_8(position[2]);
     } else {
         platform::write_u32(out, DBaseActor::at(actor).pos().x().to_bits());
-        platform::write_u32(out + 4, DBaseActor::at(actor).pos().y().to_bits());
-        platform::write_u32(out + 8, DBaseActor::at(actor).pos().z().to_bits());
+        DaBlockTaruOut::at(out).set_unk_4(DBaseActor::at(actor).pos().y().to_bits());
+        DaBlockTaruOut::at(out).set_unk_8(DBaseActor::at(actor).pos().z().to_bits());
     }
 }
 
@@ -1037,7 +1038,7 @@ pub unsafe fn fn_80654a50(actor: usize, slot: u32, out: usize) -> u32 {
     let mut claimed = 0u32;
     let mut node = DaBlockTaru::at(actor).rider_chain_b() as usize;
     while node != 0 {
-        let rider = platform::read_u32(node + 4) as usize;
+        let rider = DaBlockTaruNode::at(node).unk_4() as usize;
         if rider != 0 {
             let state = DActor::at(rider).kind();
             if state == 1 || state == 2 {

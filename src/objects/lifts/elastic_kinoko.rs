@@ -10,6 +10,7 @@ use crate::game::layouts::{DActor};
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DaElasticKinoko};
 use crate::game::layouts::{DaElasticKinokoObject, DaElasticKinokoOther, DaElasticKinokoPartner};
+use crate::game::layouts::{DaElasticKinokoActor, DaElasticKinokoNode};
 
 
 /// Steps the left-hand pane towards its target while the actor is low enough.
@@ -936,7 +937,7 @@ pub unsafe fn fn_806781a0(actor: usize, partner: usize) {
 /// medium - the gate, the bit test and the query are literal; `+0x38C == 3`
 /// is `// inferred:` to be the grounded player state.
 pub unsafe fn fn_80678280(actor: usize) -> u32 {
-    let other = platform::read_u32(actor + 4) as usize;
+    let other = DaElasticKinokoActor::at(actor).unk_4() as usize;
     if DActor::at(other).kind() == 3
         && DaElasticKinokoOther::at(other).unk_4fc() & 1 != 0
         && actor_state_is(other, 0x8035_3A64)
@@ -1113,28 +1114,28 @@ pub unsafe fn fn_80678300(this: usize) {
     while node != 0 {
         if crate::platform::in_frame(crate::platform::rel(0x8067_8280u32), || fn_80678280(node)) != 0 {
             // observed: a grounded player always stops the entry from scaling.
-            platform::write_u8(node + 0x30, platform::read_u8(node + 0x30) | 8);
+            platform::write_u8(node + DaElasticKinokoNode::OFFSET_UNK_30, DaElasticKinokoNode::at(node).unk_30() | 8);
         } else {
-            let actor = platform::read_u32(node + 4) as usize;
+            let actor = DaElasticKinokoNode::at(node).unk_4() as usize;
             let mut apply = true;
             let state = DActor::at(actor).kind();
             if state == 3 || state == 0 {
                 if platform::read_u32(actor + DActor::OFFSET_BC + 136) & 0x3F != 0 {
                     apply = false;
-                    platform::write_u8(node + 0x30, platform::read_u8(node + 0x30) | 8);
+                    platform::write_u8(node + DaElasticKinokoNode::OFFSET_UNK_30, DaElasticKinokoNode::at(node).unk_30() | 8);
                 } else {
-                    platform::write_u8(node + 0x30, platform::read_u8(node + 0x30) & 0xF7);
+                    platform::write_u8(node + DaElasticKinokoNode::OFFSET_UNK_30, DaElasticKinokoNode::at(node).unk_30() & 0xF7);
                 }
             }
             if apply {
                 let previous = DaElasticKinoko::at(this).unk_4c8();
                 platform::write_f32(
-                    node + 0x24,
-                    scaled / previous * platform::read_f32(node + 0x24),
+                    node + DaElasticKinokoNode::OFFSET_UNK_24,
+                    scaled / previous * DaElasticKinokoNode::at(node).unk_24(),
                 );
             }
         }
-        node = platform::read_u32(node + 0xC) as usize;
+        node = DaElasticKinokoNode::at(node).unk_c() as usize;
     }
     DaElasticKinoko::at(this).set_unk_4c8(scaled);
 }

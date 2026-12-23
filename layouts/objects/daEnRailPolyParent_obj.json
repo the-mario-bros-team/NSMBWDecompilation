@@ -1,0 +1,18 @@
+{
+  "name": "daEnRailPolyParent_obj",
+  "fields": [
+    {
+      "offset": 2,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_2"
+    },
+    {
+      "offset": 4,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_4"
+    }
+  ],
+  "note": "Record reached through a pointer in src/objects/lifts/rail_poly_parent.rs."
+}

@@ -10,6 +10,7 @@ use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor};
 use crate::game::layouts::{DActorState, DaLiftRideMove, FBase};
 use crate::game::layouts::{DaLiftRideMoveObject};
+use crate::game::layouts::{DaLiftRideMoveNode};
 
 
 /// Attaches every standing rider to the `0x590`-byte lift and flags the rest.
@@ -41,7 +42,7 @@ pub unsafe fn fn_806d8860(actor: usize) -> u32 {
     let mut node = crate::game::layouts::DaLiftRideMove::at(actor as usize).unk_518() as usize;
 
     while node != 0 {
-        let rider = platform::read_u32(node + 4) as usize;
+        let rider = DaLiftRideMoveNode::at(node).unk_4() as usize;
         let state = DActor::at(rider).kind();
         if state == 1 || state == 2 {
             if crate::game::layouts::DaLiftRideMove::at(actor as usize).unk_58c() == 0 {
@@ -52,7 +53,7 @@ pub unsafe fn fn_806d8860(actor: usize) -> u32 {
             let flags = DActor::at(rider).unk_34a();
             DActor::at(rider).set_unk_34a(flags | 4);
         }
-        node = platform::read_u32(node + 0x0C) as usize;
+        node = DaLiftRideMoveNode::at(node).unk_c() as usize;
     }
 
     // observed: `(uint)-iVar2 >> 0x1f` is the compiler's `attached != 0` test.
@@ -295,7 +296,7 @@ pub unsafe fn fn_806d86e0(this: usize) -> u32 {
     let mut mask = 0u32;
     let mut node = crate::game::layouts::DaLiftRideMove::at(this as usize).unk_518() as usize;
     while node != 0 {
-        let object = platform::read_u32(node + 4) as usize;
+        let object = DaLiftRideMoveNode::at(node).unk_4() as usize;
         if object != 0 {
             let kind = DaLiftRideMoveObject::at(object).unk_38c();
             if kind == 1 {
@@ -319,7 +320,7 @@ pub unsafe fn fn_806d86e0(this: usize) -> u32 {
                 }
             }
         }
-        node = platform::read_u32(node + 0xC) as usize;
+        node = DaLiftRideMoveNode::at(node).unk_c() as usize;
     }
     mask &= 0xFF;
 

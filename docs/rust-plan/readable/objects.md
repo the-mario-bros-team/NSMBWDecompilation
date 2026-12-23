@@ -1,10 +1,9 @@
 # Readability state: objects (`src/objects/`, `src/game/bases.rs`)
 
-Every access through an object now goes through a named view, except five that
-read past the size a layout states (see below). The rest of the raw accesses
-are to non-object memory and are listed in [`objects-raw.md`](objects-raw.md).
-Not yet "done": field names are mostly `unk_<offset>`, and most functions have
-no rename row.
+Every access to an object or a record now goes through a named view. The raw
+accesses left (vtables, stack blocks, static and global data) are listed in
+[`objects-raw.md`](objects-raw.md). Not finished: field names are mostly
+`unk_<offset>`, and most functions have no rename row.
 
 ## Done
 
@@ -29,10 +28,9 @@ no rename row.
 
 ## Left
 
-- `warp_cannon.rs` and `tag_scroll.rs` read `+0x58`/`+0x7C` of the object at
-  `0x80429E00`, past `dBgParameter_c`'s stated size (`0x48`): the engine
-  layout's owner has to settle the size. `lift_scales_step.rs` `fn_806da520`
-  and `warp_cannon.rs` `fn_8074fa80` have one each of the same kind.
+- `Unk80429E00` holds `+0x58`/`+0x7C` of the object behind the pointer global
+  `0x80429E00`, which lies past the `0x48` bytes `dBgParameter_c` covers. The
+  engine layout's owner can fold the two together.
 - Wrong doc sentences in `coins/`, `pipes/`, `items/` and the root of
   `objects/` have not been looked for.
 - Field names, and rename rows for functions the symbol map does not name.

@@ -11,6 +11,7 @@ use crate::game::layouts::{DActor};
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DActorState, DaFloorHoleDokan, FBase};
 use crate::game::layouts::{DaFloorHoleDokanBase, DaFloorHoleDokanRecord};
+use crate::game::layouts::{DaFloorHoleDokanNode};
 
 
 /// Runs one frame of the pendulum actor's pivot update.
@@ -790,7 +791,7 @@ pub unsafe fn fn_80682f40(this: usize) {
 
     let mut node = DaFloorHoleDokan::at(this).unk_93c() as usize;
     while node != 0 {
-        let actor = platform::read_u32(node + 4) as usize;
+        let actor = DaFloorHoleDokanNode::at(node).unk_4() as usize;
         if actor != 0 {
             let kind = DActor::at(actor).kind();
             if kind == 1 || kind == 2 {
@@ -802,7 +803,7 @@ pub unsafe fn fn_80682f40(this: usize) {
                 }
             }
         }
-        node = platform::read_u32(node + 0xC) as usize;
+        node = DaFloorHoleDokanNode::at(node).unk_c() as usize;
     }
 
     let scale = platform::read_f32(crate::platform::rel(0x807C_979C)); // 1/256

@@ -10,6 +10,7 @@ use crate::game::layouts::DBase;
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DActorMultiState};
 use crate::game::layouts::{DaEnBlockHatenaPlayer, DaEnBlockMain};
+use crate::game::layouts::{DaEnBlockHatenaPlayerDelta};
 
 
 /// Class-X per-frame step: runs the contact handler while the actor has not
@@ -148,7 +149,7 @@ pub unsafe fn fn_80a20770() -> u32 {
 /// literal.
 pub unsafe fn fn_80a207e0(delta: usize) -> i32 {
     let x = read_f32(delta) as f64;
-    let y = read_f32(delta + 4) as f64;
+    let y = DaEnBlockHatenaPlayerDelta::at(delta).unk_4() as f64;
     (call2_f64_f64(FN_801611C0, x, y) as u16 as i16) as i32
 }
 

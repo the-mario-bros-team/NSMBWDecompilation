@@ -10,6 +10,7 @@ use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DaEnRailPolyChild, FBase};
 use crate::game::layouts::{DActor, DaEnRailPolyChildRec, DaEnRailPolyChildRecord, DaEnRailPolyChildTarget};
 use crate::game::layouts::{DBase};
+use crate::game::layouts::{DaEnRailPolyChildChild};
 
 
 /// Constructor of the `0x730`-byte actor: installs the class vtable and builds
@@ -239,7 +240,7 @@ pub unsafe fn fn_80aec610(actor: usize) {
 
     let mut child = DaEnRailPolyChild::at(actor).child_list_head() as usize;
     while child != 0 {
-        let slot = platform::read_u32(child + 4) as usize;
+        let slot = DaEnRailPolyChildChild::at(child).unk_4() as usize;
         if slot != 0 {
             let kind = DActor::at(slot).kind();
             if kind == 1 || kind == 2 {
@@ -251,7 +252,7 @@ pub unsafe fn fn_80aec610(actor: usize) {
                 platform::write_u8((actor as isize + 0x722 + index) as usize, 1);
             }
         }
-        child = platform::read_u32(child + 0x6C) as usize;
+        child = DaEnRailPolyChildChild::at(child).unk_6c() as usize;
     }
 
     for i in 0..4usize {

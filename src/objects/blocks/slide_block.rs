@@ -10,6 +10,7 @@ use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
 use crate::game::layouts::{DaSlideBlock};
 use crate::game::layouts::{DaSlideBlockObject, DaSlideBlockOccupant};
+use crate::game::layouts::{DaSlideBlockNode, DaSlideBlockOut};
 
 
 /// Per-frame driver: watches for the landing motion and queues sound `0x26F`.
@@ -1317,7 +1318,7 @@ pub unsafe fn fn_80738d40(actor: usize, flag: usize) -> u32 {
     let mut found = 0u32;
     let mut node = DaSlideBlock::at(actor).occupant_list_head() as usize;
     while node != 0 {
-        let occupant = platform::read_u32(node + 4) as usize;
+        let occupant = DaSlideBlockNode::at(node).unk_4() as usize;
         if occupant != 0 {
             let state = DaSlideBlockOccupant::at(occupant).unk_38c();
             if state == 1 || state == 2 {
@@ -1327,7 +1328,7 @@ pub unsafe fn fn_80738d40(actor: usize, flag: usize) -> u32 {
                 found = 1;
             }
         }
-        node = platform::read_u32(node + 0x6C) as usize;
+        node = DaSlideBlockNode::at(node).unk_6c() as usize;
     }
     found
 }
@@ -1441,7 +1442,7 @@ pub unsafe fn fn_80738db0(this: usize, side: u32, found: *mut u32) -> u32 {
     let mut result = 0u32;
     let mut node = DaSlideBlock::at(this).child_list_head() as usize;
     while node != 0 {
-        let object = platform::read_u32(node + 4) as usize;
+        let object = DaSlideBlockNode::at(node).unk_4() as usize;
         if object != 0 {
             let kind = DaSlideBlockObject::at(object).unk_38c();
             if kind == 1 || kind == 2 {
@@ -1530,11 +1531,11 @@ pub unsafe fn fn_80738460(out: usize, actor: usize) {
         let mut position = crate::platform::GuestLocal::new( [0f32; 3]);
         abi_call2!(0x8016_F130, matrix.as_mut_ptr(), position.as_mut_ptr());
         platform::write_f32(out, position[0]);
-        platform::write_f32(out + 4, position[1]);
-        platform::write_f32(out + 8, position[2]);
+        DaSlideBlockOut::at(out).set_unk_4(position[1]);
+        DaSlideBlockOut::at(out).set_unk_8(position[2]);
     } else {
         platform::write_f32(out, DBaseActor::at(actor).pos().x());
-        platform::write_f32(out + 4, DBaseActor::at(actor).pos().y());
-        platform::write_f32(out + 8, DBaseActor::at(actor).pos().z());
+        DaSlideBlockOut::at(out).set_unk_4(DBaseActor::at(actor).pos().y());
+        DaSlideBlockOut::at(out).set_unk_8(DBaseActor::at(actor).pos().z());
     }
 }

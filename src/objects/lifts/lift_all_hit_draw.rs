@@ -9,6 +9,7 @@ use crate::game::stage::*;
 use crate::game::layouts::{DaLiftAllHitDraw};
 use crate::game::layouts::{DaLiftAllHitDrawBase, DaLiftAllHitDrawCell};
 use crate::game::layouts::{FBase};
+use crate::game::layouts::{DaLiftAllHitDrawPoint};
 
 
 // ---------------------------------------------------------------------------
@@ -279,8 +280,8 @@ pub unsafe fn fn_800be000(this: usize) {
 /// `0x8016EEF0` exactly as the export shows.
 pub unsafe fn fn_800be390(this: usize, point: usize) {
     let px = read_f32(point) + DaLiftAllHitDraw::at(this).unk_9020();
-    let py = read_f32(point + 4) + DaLiftAllHitDraw::at(this).unk_9024();
-    let pz = read_f32(point + 8);
+    let py = DaLiftAllHitDrawPoint::at(point).unk_4() + DaLiftAllHitDraw::at(this).unk_9024();
+    let pz = DaLiftAllHitDrawPoint::at(point).unk_8();
     let bias = read_f32(W104_F_6914);
     let scale = read_f32(W104_F_6918);
     let z = read_f32(W104_F_690C);

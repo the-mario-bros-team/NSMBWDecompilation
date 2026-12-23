@@ -10,6 +10,7 @@ use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
 use crate::game::layouts::{DActorState, DaFloorDokanEight, FBase};
 use crate::game::layouts::{DaFloorDokanEightEntry, DaFloorDokanEightRecord, DaFloorDokanEightStatus};
+use crate::game::layouts::{DaFloorDokanEightNode};
 
 
 /// Runs the `daFloorDokanEight_c::StateID_Move` state.
@@ -942,7 +943,7 @@ pub unsafe fn fn_80680cd0(this: usize) {
     while block < 8 {
         let mut node = platform::read_u32(this + block * 0x74 + 0x3E4) as usize;
         while node != 0 {
-            let element = platform::read_u32(node + 4) as usize;
+            let element = DaFloorDokanEightNode::at(node).unk_4() as usize;
             if element != 0 {
                 let kind = DActor::at(element).kind();
                 if kind == 1 || kind == 2 {
@@ -959,7 +960,7 @@ pub unsafe fn fn_80680cd0(this: usize) {
                     }
                 }
             }
-            node = platform::read_u32(node + 0xC) as usize;
+            node = DaFloorDokanEightNode::at(node).unk_c() as usize;
         }
         block += 1;
     }

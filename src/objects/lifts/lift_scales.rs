@@ -338,7 +338,7 @@ pub unsafe fn fn_806da520(this: usize) {
         let mut node = abi_call1!(0x8016_25B0, this) as usize;
         while node != 0 {
             for slot in 0..4usize {
-                if platform::read_u8(node + 0x584 + slot) != 0 {
+                if platform::read_u8(node + DaLiftScalesNode::OFFSET_UNK_584 + slot) != 0 {
                     let x = DaLiftScalesNode::at(node).unk_ac();
                     let y = DaLiftScalesNode::at(node).unk_b0();
                     let z = DaLiftScalesNode::at(node).unk_b4();

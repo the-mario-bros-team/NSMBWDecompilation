@@ -9,6 +9,7 @@ use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
 use crate::game::layouts::{DaUnteiRope, FBase};
+use crate::game::layouts::{DaUnteiRopePoint};
 
 
 /// Allocates `0x640` bytes and constructs the `untei_rope` actor whose
@@ -423,8 +424,8 @@ pub unsafe fn fn_80745c40(this: usize, point: *const f32) {
     call_f32x3_u32(
         0x801C_0C60,
         platform::read_f32(point as usize),
-        platform::read_f32(point as usize + 4),
-        platform::read_f32(point as usize + 8),
+        DaUnteiRopePoint::at(point as usize).unk_4(),
+        DaUnteiRopePoint::at(point as usize).unk_8(),
         matrix.as_mut_ptr() as u32,
     );
     abi_call3!(

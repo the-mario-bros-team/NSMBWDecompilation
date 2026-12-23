@@ -10,6 +10,7 @@ use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
 use crate::game::layouts::{DActorState, DaRemoLineLift};
 use crate::game::layouts::{DBgParameter, DaRemoLineLiftActor, DaRemoLineLiftChildren};
+use crate::game::layouts::{DaRemoLineLiftLink};
 
 
 /// Refreshes the actor position from the `+0x4F4` driver and re-checks the owner.
@@ -649,8 +650,8 @@ pub unsafe fn fn_80728fe0(actor: usize, mask: u32) -> u32 {
     } else {
         let mut link = DaRemoLineLiftChildren::at(children as usize).unk_c() as usize;
         while link != 0 {
-            mask = crate::platform::in_frame(crate::platform::rel(0x8072_8FE0u32), || fn_80728fe0(platform::read_u32(link + 4) as usize, mask));
-            link = platform::read_u32(link + 0x6C) as usize;
+            mask = crate::platform::in_frame(crate::platform::rel(0x8072_8FE0u32), || fn_80728fe0(DaRemoLineLiftLink::at(link).unk_4() as usize, mask));
+            link = DaRemoLineLiftLink::at(link).unk_6c() as usize;
         }
     }
     mask
@@ -684,8 +685,8 @@ pub unsafe fn fn_807290d0(actor: usize) -> u32 {
     let mut mask = 0u32;
     let mut link = DaRemoLineLift::at(actor).child_list_head() as usize;
     while link != 0 {
-        mask = crate::platform::in_frame(crate::platform::rel(0x8072_8FE0u32), || fn_80728fe0(platform::read_u32(link + 4) as usize, mask));
-        link = platform::read_u32(link + 0xC) as usize;
+        mask = crate::platform::in_frame(crate::platform::rel(0x8072_8FE0u32), || fn_80728fe0(DaRemoLineLiftLink::at(link).unk_4() as usize, mask));
+        link = DaRemoLineLiftLink::at(link).unk_c() as usize;
     }
     mask
 }

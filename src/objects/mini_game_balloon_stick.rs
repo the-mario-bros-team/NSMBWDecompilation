@@ -10,6 +10,7 @@ use crate::game::layouts::DBase;
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DaMiniGameBalloonStick, FBase};
 use crate::game::layouts::{DaMiniGameBalloonStickCreated, DaMiniGameBalloonStickCurrent, DaMiniGameBalloonStickTarget, Unk8082ED60};
+use crate::game::layouts::{DaMiniGameBalloonStickEntry};
 
 
 /// Loads `g3d/MG_balloon.brres` for the balloon pole or its centre model.
@@ -563,7 +564,7 @@ pub unsafe fn fn_806f80d0(actor: usize) {
     let value = if entry == 0 {
         0
     } else {
-        platform::read_u32(entry as usize + 0xC)
+        DaMiniGameBalloonStickEntry::at(entry as usize).unk_c()
     };
     abi_call3!(0x8016_8180, actor + 0x5B0, value, actor + 0x538);
     abi_call2!(0x8016_F130, actor + 0x538, actor + DaMiniGameBalloonStick::OFFSET_UNK_52C);

@@ -10,6 +10,7 @@ use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
 use crate::game::layouts::{DActorState, DaLiftSpinRotation, FBase};
 use crate::game::layouts::{DaLiftSpinRotationFirst, DaLiftSpinRotationSubject};
+use crate::game::layouts::{DaLiftSpinRotationChild, DaLiftSpinRotationNode, DaLiftSpinRotationRecord};
 
 
 /// Snaps the second model back and enters the reset state when the frame
@@ -676,9 +677,9 @@ pub unsafe fn fn_806df770(actor: usize) {
         let mut reset = false;
         if platform::read_u32(actor + slot * 4 + 0x698) != 0 {
             let record = platform::read_u32(0x8042_A320) as usize + slot * 0x23C;
-            if platform::read_u8(record + 0x381) == 0 {
+            if DaLiftSpinRotationRecord::at(record as usize).unk_381() == 0 {
                 reset = true;
-            } else if platform::read_u32(record + 0x368) == 9 {
+            } else if DaLiftSpinRotationRecord::at(record as usize).unk_368() == 9 {
                 reset = true;
             }
         }
@@ -1040,7 +1041,7 @@ pub unsafe fn fn_806df820(actor: usize) -> u32 {
     let mut child = crate::game::layouts::DaLiftSpinRotation::at(actor as usize).unk_484() as usize;
 
     while child != 0 {
-        let subject = platform::read_u32(child + 4) as usize;
+        let subject = DaLiftSpinRotationChild::at(child).unk_4() as usize;
         if DaLiftSpinRotationSubject::at(subject).unk_38c() == 1
             && subject != 0
             && abi_call1!(0x8013_AAA0, subject) == 0
@@ -1077,7 +1078,7 @@ pub unsafe fn fn_806df820(actor: usize) -> u32 {
                 }
             }
         }
-        child = platform::read_u32(child + 0xC) as usize;
+        child = DaLiftSpinRotationChild::at(child).unk_c() as usize;
     }
 
     for i in 0..4usize {
@@ -1156,7 +1157,7 @@ pub unsafe fn fn_806dfa60(this: usize) {
         let slot = platform::read_u32(crate::platform::rel(0x807C_BA88) + table_index * 4) as usize;
         let mut node = platform::read_u32(this + slot * 0x60 + 0x484) as usize;
         while node != 0 {
-            let actor = platform::read_u32(node + 4) as usize;
+            let actor = DaLiftSpinRotationNode::at(node).unk_4() as usize;
             let kind = DActor::at(actor).kind();
             if kind == 1 || kind == 2 {
                 let index = platform::read_u8(actor_method0(actor, 0x6C) as usize) as i8;
@@ -1164,13 +1165,13 @@ pub unsafe fn fn_806dfa60(this: usize) {
                     *occupied.get_unchecked_mut(index as u32 as usize) = 1;
                 }
             }
-            node = platform::read_u32(node + 0xC) as usize;
+            node = DaLiftSpinRotationNode::at(node).unk_c() as usize;
         }
     }
 
     let mut node = crate::game::layouts::DaLiftSpinRotation::at(this as usize).unk_4e4() as usize;
     while node != 0 {
-        let actor = platform::read_u32(node + 4) as usize;
+        let actor = DaLiftSpinRotationNode::at(node).unk_4() as usize;
         let kind = DActor::at(actor).kind();
         if kind == 1 || kind == 2 {
             let index = platform::read_u8(actor_method0(actor, 0x6C) as usize) as i8;
@@ -1178,7 +1179,7 @@ pub unsafe fn fn_806dfa60(this: usize) {
                 *occupied.get_unchecked_mut(index as u32 as usize) = 1;
             }
         }
-        node = platform::read_u32(node + 0xC) as usize;
+        node = DaLiftSpinRotationNode::at(node).unk_c() as usize;
     }
 
     // observed: the shipped loop is `ctr = 2` over `this + 8*k` and

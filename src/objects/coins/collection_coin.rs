@@ -575,13 +575,13 @@ pub unsafe fn fn_80607590(screen: usize, slot: usize) {
 /// `// inferred:` from the `0xC0`/`0x10` strides of the caller's tables.
 pub unsafe fn fn_80607620(screen: usize, slot: usize, row: usize, column: usize) {
     let record = ptr_at(screen + slot * 4 + 0x7C);
-    platform::write_u8(record + 0x289, 1);
-    platform::write_u8(record + 0x28B, 1);
-    platform::write_u8(record + 0x28A, 0);
+    DCollectionCoinRecord::at(record as usize).set_unk_289(1);
+    DCollectionCoinRecord::at(record as usize).set_unk_28b(1);
+    DCollectionCoinRecord::at(record as usize).set_unk_28a(0);
     let source = screen + row * 0xC0 + column * 0x10;
-    platform::write_u32(record + 0x27C, DCollectionCoinSource::at(source as usize).unk_47c());
-    platform::write_u32(record + 0x280, DCollectionCoinSource::at(source as usize).unk_480());
-    platform::write_u32(record + 0x284, DCollectionCoinSource::at(source as usize).unk_484());
+    DCollectionCoinRecord::at(record as usize).set_unk_27c(DCollectionCoinSource::at(source as usize).unk_47c());
+    DCollectionCoinRecord::at(record as usize).set_unk_280(DCollectionCoinSource::at(source as usize).unk_480());
+    DCollectionCoinRecord::at(record as usize).set_unk_284(DCollectionCoinSource::at(source as usize).unk_484());
 }
 
 /// Refreshes all 24 coin-column pane records from the selected column.
@@ -879,7 +879,7 @@ pub unsafe fn fn_80607c50(screen: usize) {
     let frames = platform::read_u32(0x8042_9F50) as usize;
     let index = platform::read_u32(0x8042_A464) as usize;
     let record = ptr_at(frames + index * 4 + 4);
-    let flags = platform::read_u32(record + 0x1C);
+    let flags = DCollectionCoinRecord::at(record as usize).unk_1c();
 
     if flags & 8 != 0 {
         crate::platform::in_frame(crate::platform::rel(0x8060_7380u32), || fn_80607380(screen));

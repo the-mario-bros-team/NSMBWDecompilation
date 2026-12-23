@@ -9,6 +9,7 @@ use crate::game::bases::*;
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DActorState, DaLiftSlideKinoko, FBase};
 use crate::game::layouts::{DActor, DaLiftSlideKinokoChild};
+use crate::game::layouts::{DaLiftSlideKinokoNode};
 
 
 /// Steps one bite/gear countdown and re-applies the plane heights.
@@ -386,7 +387,7 @@ pub unsafe fn fn_806dd510(actor: usize) {
 /// literal; only the meaning of `0x80353A64` is `// unknown:`.
 pub unsafe fn fn_806dda70(owner: usize, node: usize) -> u32 {
     let _ = owner;
-    let child = platform::read_u32(node + 4) as usize;
+    let child = DaLiftSlideKinokoNode::at(node).unk_4() as usize;
     if DaLiftSlideKinokoChild::at(child).unk_38c() == 3 && (DaLiftSlideKinokoChild::at(child).unk_4fc() & 1) != 0 {
         let queried = vmethod0(child + 0x394, 0x28) as usize;
         // observed: the C's `(-value | value) < 0` is the sign test of the
@@ -485,19 +486,19 @@ pub unsafe fn fn_806ddba0(actor: usize) {
         let offset = platform::read_u32(crate::platform::rel(0x807C_B9F0) + index * 4) as usize * 0x60 + 0x5CC;
         let mut node = platform::read_u32(actor + offset) as usize;
         while node != 0 {
-            let child = platform::read_u32(node + 4) as usize;
+            let child = DaLiftSlideKinokoNode::at(node).unk_4() as usize;
             if crate::platform::in_frame(crate::platform::rel(0x806D_DA70u32), || fn_806dda70(actor, node)) != 0 {
-                platform::write_u8(node + 0x30, platform::read_u8(node + 0x30) | 8);
+                platform::write_u8(node + DaLiftSlideKinokoNode::OFFSET_UNK_30, DaLiftSlideKinokoNode::at(node).unk_30() | 8);
             }
             let kind = DActor::at(child).kind() as i8;
             if kind == 3 || kind == 0 {
                 if platform::read_u32(child + DActor::OFFSET_BC + 136) & 0x3F == 0 {
-                    platform::write_u8(node + 0x30, platform::read_u8(node + 0x30) & 0xF7);
+                    platform::write_u8(node + DaLiftSlideKinokoNode::OFFSET_UNK_30, DaLiftSlideKinokoNode::at(node).unk_30() & 0xF7);
                 } else {
-                    platform::write_u8(node + 0x30, platform::read_u8(node + 0x30) | 8);
+                    platform::write_u8(node + DaLiftSlideKinokoNode::OFFSET_UNK_30, DaLiftSlideKinokoNode::at(node).unk_30() | 8);
                 }
             }
-            node = platform::read_u32(node + 0x0C) as usize;
+            node = DaLiftSlideKinokoNode::at(node).unk_c() as usize;
         }
         index += 1;
     }
@@ -509,28 +510,28 @@ pub unsafe fn fn_806ddba0(actor: usize) {
 
     let mut node = DaLiftSlideKinoko::at(actor).rider_list_head() as usize;
     while node != 0 {
-        let child = platform::read_u32(node + 4) as usize;
+        let child = DaLiftSlideKinokoNode::at(node).unk_4() as usize;
         if crate::platform::in_frame(crate::platform::rel(0x806D_DA70u32), || fn_806dda70(actor, node)) == 0 {
             let mut rescale = true;
             let kind = DActor::at(child).kind() as i8;
             if kind == 3 || kind == 0 {
                 if platform::read_u32(child + DActor::OFFSET_BC + 136) & 0x3F == 0 {
-                    platform::write_u8(node + 0x30, platform::read_u8(node + 0x30) & 0xF7);
+                    platform::write_u8(node + DaLiftSlideKinokoNode::OFFSET_UNK_30, DaLiftSlideKinokoNode::at(node).unk_30() & 0xF7);
                 } else {
                     rescale = false;
-                    platform::write_u8(node + 0x30, platform::read_u8(node + 0x30) | 8);
+                    platform::write_u8(node + DaLiftSlideKinokoNode::OFFSET_UNK_30, DaLiftSlideKinokoNode::at(node).unk_30() | 8);
                 }
             }
             if rescale {
                 // observed 0x806DDCFC..0x806DDD08: `lfs f0,0x714` / `lfs f1,0x24` /
                 // `fdivs f0,f31,f0` / `fmuls f0,f0,f1` - one rounding to binary32.
                 let factor = total / DaLiftSlideKinoko::at(actor).total_height();
-                platform::write_f32(node + 0x24, factor * platform::read_f32(node + 0x24));
+                platform::write_f32(node + DaLiftSlideKinokoNode::OFFSET_UNK_24, factor * DaLiftSlideKinokoNode::at(node).unk_24());
             }
         } else {
-            platform::write_u8(node + 0x30, platform::read_u8(node + 0x30) | 8);
+            platform::write_u8(node + DaLiftSlideKinokoNode::OFFSET_UNK_30, DaLiftSlideKinokoNode::at(node).unk_30() | 8);
         }
-        node = platform::read_u32(node + 0x0C) as usize;
+        node = DaLiftSlideKinokoNode::at(node).unk_c() as usize;
     }
 
     DaLiftSlideKinoko::at(actor).set_total_height(total);
@@ -576,7 +577,7 @@ pub unsafe fn fn_806ddd40(actor: usize) {
         let offset = platform::read_u32(crate::platform::rel(0x807C_B9F0) + index * 4) as usize * 0x60 + 0x5CC;
         let mut node = platform::read_u32(actor + offset) as usize;
         while node != 0 {
-            let child = platform::read_u32(node + 4) as usize;
+            let child = DaLiftSlideKinokoNode::at(node).unk_4() as usize;
             let kind = DActor::at(child).kind() as i8;
             if kind == 1 || kind == 2 {
                 let result = actor_method0(child, 0x6C) as usize;
@@ -585,7 +586,7 @@ pub unsafe fn fn_806ddd40(actor: usize) {
                     presence[slot as usize] = 1;
                 }
             }
-            node = platform::read_u32(node + 0x0C) as usize;
+            node = DaLiftSlideKinokoNode::at(node).unk_c() as usize;
         }
         index += 1;
     }
@@ -593,7 +594,7 @@ pub unsafe fn fn_806ddd40(actor: usize) {
     // observed: the C repeats the scan over the first list a second time.
     let mut node = DaLiftSlideKinoko::at(actor).rider_list_head() as usize;
     while node != 0 {
-        let child = platform::read_u32(node + 4) as usize;
+        let child = DaLiftSlideKinokoNode::at(node).unk_4() as usize;
         let kind = DActor::at(child).kind() as i8;
         if kind == 1 || kind == 2 {
             let result = actor_method0(child, 0x6C) as usize;
@@ -602,7 +603,7 @@ pub unsafe fn fn_806ddd40(actor: usize) {
                 presence[slot as usize] = 1;
             }
         }
-        node = platform::read_u32(node + 0x0C) as usize;
+        node = DaLiftSlideKinokoNode::at(node).unk_c() as usize;
     }
 
     let mut changed = false;

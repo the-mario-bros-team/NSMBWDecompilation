@@ -9,6 +9,7 @@ use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor};
 use crate::game::layouts::{DaCastleLudwigBlitz};
+use crate::game::layouts::{DaCastleLudwigBlitzRecord, DaCastleLudwigBlitzSource};
 
 
 /// Constructs a `daLineTrain_c` train actor (`0x6F8` bytes).
@@ -105,8 +106,8 @@ pub unsafe fn fn_806ee630() -> usize {
 pub unsafe fn fn_806ee8d0(this: usize) {
     let source = DaCastleLudwigBlitz::at(this).unk_6dc() as usize;
     DaCastleLudwigBlitz::at(this).set_unk_468(platform::read_u32(source));
-    platform::write_u32(this + DaCastleLudwigBlitz::OFFSET_UNK_46C, platform::read_u32(source + 4));
-    platform::write_u32(this + DaCastleLudwigBlitz::OFFSET_UNK_470, platform::read_u32(source + 8));
+    platform::write_u32(this + DaCastleLudwigBlitz::OFFSET_UNK_46C, DaCastleLudwigBlitzSource::at(source).unk_4());
+    platform::write_u32(this + DaCastleLudwigBlitz::OFFSET_UNK_470, DaCastleLudwigBlitzSource::at(source).unk_8());
 }
 
 /// Copies a 0x20-byte spawn/part record into the `+0x6D8` block.
@@ -133,14 +134,14 @@ pub unsafe fn fn_806ee8d0(this: usize) {
 /// # Confidence
 /// high - every load width and store offset is literal.
 pub unsafe fn fn_806ee8f0(this: usize, record: usize) {
-    let last = platform::read_u32(record + 0x1C);
-    let first = platform::read_u32(record + 4);
-    let second = platform::read_u32(record + 8);
-    let third = platform::read_u16(record + 0xC);
-    let fourth = platform::read_u32(record + 0x10);
-    let fifth = platform::read_u16(record + 0x14);
-    let sixth = platform::read_u16(record + 0x16);
-    let seventh = platform::read_u32(record + 0x18);
+    let last = DaCastleLudwigBlitzRecord::at(record).unk_1c();
+    let first = DaCastleLudwigBlitzRecord::at(record).unk_4();
+    let second = DaCastleLudwigBlitzRecord::at(record).unk_8();
+    let third = DaCastleLudwigBlitzRecord::at(record).unk_c();
+    let fourth = DaCastleLudwigBlitzRecord::at(record).unk_10();
+    let fifth = DaCastleLudwigBlitzRecord::at(record).unk_14();
+    let sixth = DaCastleLudwigBlitzRecord::at(record).unk_16();
+    let seventh = DaCastleLudwigBlitzRecord::at(record).unk_18();
 
     DaCastleLudwigBlitz::at(this).set_unk_6d8(platform::read_u32(record));
     DActor::at(this).set_facing(first as u8);

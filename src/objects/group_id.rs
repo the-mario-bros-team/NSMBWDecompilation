@@ -8,6 +8,7 @@
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DaGroupIDNew};
+use crate::game::layouts::{DaGroupIDSpec};
 
 
 /// Allocates and constructs the `0x398`-byte object with vtable `0x807E_F664`.
@@ -93,7 +94,7 @@ pub unsafe fn fn_8068f220(this: usize, spec: usize, flags: usize, extra: u32) {
     }
 
     let screen = platform::read_u32(0x8042_9D48) as usize;
-    let selector = platform::read_u8(spec + 0x0D) != 0;
+    let selector = DaGroupIDSpec::at(spec).unk_d() != 0;
     if platform::read_u16(record + 0x24) & 8 != 0 {
         if selector {
             abi_call1!(0x8006_8D70, screen);
@@ -109,13 +110,13 @@ pub unsafe fn fn_8068f220(this: usize, spec: usize, flags: usize, extra: u32) {
     // observed: two signed-`s32` -> `f64` conversions against
     // `0x807C9C58` (`2^52 + 2^31`), narrowed by `fsubs`. The `neg` after
     // `subf r5,r7,r5` turns `spec[4] - record[8]` into `record[8] - spec[4]`.
-    let dy = (platform::read_u32(record + 8) as i32 - platform::read_u16(spec + 4) as i32) as f32;
-    let dx = (platform::read_u32(record + 4) as i32 + platform::read_u16(spec + 2) as i32) as f32;
+    let dy = (platform::read_u32(record + 8) as i32 - DaGroupIDSpec::at(spec).unk_4() as i32) as f32;
+    let dx = (platform::read_u32(record + 4) as i32 + DaGroupIDSpec::at(spec).unk_2() as i32) as f32;
     // `addi r6,r1,8`: 0x80064680 keeps this slot's address in `0x80429D98`.
     let mut pair = crate::platform::GuestLocal::at_frame(8, [dx, dy]);
 
-    platform::write_u16(0x8042_9D18, platform::read_u16(spec + 6));
-    platform::write_u8(0x8042_9D28, platform::read_u8(spec + 0x0D));
+    platform::write_u16(0x8042_9D18, DaGroupIDSpec::at(spec).unk_6());
+    platform::write_u8(0x8042_9D28, DaGroupIDSpec::at(spec).unk_d());
     let hi = platform::read_u8(0x8042_9D19);
     let lo = platform::read_u8(0x8042_9D18);
     platform::write_u32(0x8042_9D20, 0);
@@ -140,10 +141,10 @@ pub unsafe fn fn_8068f220(this: usize, spec: usize, flags: usize, extra: u32) {
         0x8006_4680,
         id,
         this,
-        platform::read_u32(spec + 8),
+        DaGroupIDSpec::at(spec).unk_8(),
         pair.as_mut_ptr() as usize,
         0,
-        platform::read_u8(spec + 0x0D)
+        DaGroupIDSpec::at(spec).unk_d()
     ) as usize;
     if new == 0 {
         return;

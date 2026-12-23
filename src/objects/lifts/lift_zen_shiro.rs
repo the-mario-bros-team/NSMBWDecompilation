@@ -9,7 +9,7 @@ use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DActorState, DaLiftZenShiro};
-use crate::game::layouts::{DaLiftZenShiroCaptured, DaLiftZenShiroFound, DaLiftZenShiroSource};
+use crate::game::layouts::{DaLiftZenShiroCaptured, DaLiftZenShiroFound, DaLiftZenShiroPoint, DaLiftZenShiroSource};
 
 
 /// Follows the captured actor and switches to the `Vanish` descriptor when it
@@ -186,7 +186,7 @@ pub unsafe fn fn_806e6450(this: usize) {
         call_f32x2_u32x2(
             crate::platform::rel(0x806E_5FE0),
             platform::read_f32(source),
-            platform::read_f32(source + 4),
+            platform::read_f32(source + DaLiftZenShiroPoint::OFFSET_Y),
             this as u32,
             *state,
         );

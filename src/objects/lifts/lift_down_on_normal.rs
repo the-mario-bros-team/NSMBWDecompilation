@@ -8,6 +8,7 @@
 use crate::game::bases::*;
 use crate::game::layouts::{DActor, DActorState, DBaseActor, DaLiftDownOnNormal, FBase};
 use crate::game::layouts::{DaLiftDownOnNormalGroup, DaLiftDownOnNormalPart, DaLiftDownOnNormalThis};
+use crate::game::layouts::{DaLiftDownOnNormalNode};
 
 
 /// Allocates and constructs the `0x628`-byte lift actor.
@@ -248,7 +249,7 @@ pub unsafe fn fn_806c9940(this: usize) -> u32 {
     // ids collected from earlier elements are still there for the next one.
     let mut buffer = crate::platform::GuestLocal::new([0u8; 76]);
     while node != 0 {
-        let element = platform::read_u32(node + 4) as usize;
+        let element = DaLiftDownOnNormalNode::at(node).unk_4() as usize;
         let state = DActor::at(element).kind();
         if state != 1 || abi_call1!(0x8013_AAA0, element) == 0 {
             result = abi_call3!(
@@ -258,7 +259,7 @@ pub unsafe fn fn_806c9940(this: usize) -> u32 {
                 result
             );
         }
-        node = platform::read_u32(node + 0xC) as usize;
+        node = DaLiftDownOnNormalNode::at(node).unk_c() as usize;
     }
     result
 }
@@ -317,8 +318,8 @@ pub unsafe fn fn_806c97d0(this: usize, entries: usize, count: u32) -> u32 {
 
             let mut node = DaLiftDownOnNormalGroup::at(group as usize).unk_c() as usize;
             while node != 0 {
-                count = crate::platform::in_frame(crate::platform::rel(0x806C_97D0u32), || fn_806c97d0(platform::read_u32(node + 4) as usize, entries, count));
-                node = platform::read_u32(node + 0x6C) as usize;
+                count = crate::platform::in_frame(crate::platform::rel(0x806C_97D0u32), || fn_806c97d0(DaLiftDownOnNormalNode::at(node).unk_4() as usize, entries, count));
+                node = DaLiftDownOnNormalNode::at(node).unk_6c() as usize;
             }
         }
     } else if DActor::at(this).kind() == 1 {

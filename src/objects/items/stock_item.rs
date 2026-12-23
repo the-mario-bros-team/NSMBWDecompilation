@@ -1863,8 +1863,8 @@ pub unsafe fn fn_80642d20(this: usize) {
 /// high - the `26.0` constant (`0x807C8350`), the `mulli 0x114`, the five
 /// register moves and the seven call arguments are raw-byte verified.
 pub unsafe fn fn_80642ce0(this: usize, owner: u32, record: usize, slot: u32) {
-    let value = platform::read_f32(record + 4) + 26.0;
-    platform::write_f32(record + 4, value);
+    let value = DStockItemRecord::at(record).unk_4() + 26.0;
+    DStockItemRecord::at(record).set_unk_4(value);
     platform::call7(
         0x8008_FBF0,
         owner,
