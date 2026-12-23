@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::{DBaseActor};
+use crate::game::layouts::{DActorState, DaLiftSlideKinoko, FBase};
 
 
 /// Steps one bite/gear countdown and re-applies the plane heights.
@@ -39,7 +40,7 @@ pub unsafe fn fn_806ddf50(actor: usize) {
     let remaining = crate::game::layouts::DaLiftSlideKinoko::at(actor as usize).unk_724().wrapping_sub(1);
     crate::game::layouts::DaLiftSlideKinoko::at(actor as usize).set_unk_724(remaining);
     if remaining == 0 {
-        vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_DD28));
+        vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_DD28));
     } else {
         let phase = crate::game::layouts::DaLiftSlideKinoko::at(actor as usize).unk_720().wrapping_add(0x2C8);
         crate::game::layouts::DaLiftSlideKinoko::at(actor as usize).set_unk_720(phase);
@@ -93,7 +94,7 @@ pub unsafe fn fn_806de1c0(actor: usize) {
     let remaining = crate::game::layouts::DaLiftSlideKinoko::at(actor as usize).unk_724().wrapping_sub(1);
     crate::game::layouts::DaLiftSlideKinoko::at(actor as usize).set_unk_724(remaining);
     if remaining == 0 {
-        vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_DE28));
+        vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_DE28));
     } else {
         let phase = crate::game::layouts::DaLiftSlideKinoko::at(actor as usize).unk_720().wrapping_add(0x2C8);
         crate::game::layouts::DaLiftSlideKinoko::at(actor as usize).set_unk_720(phase);
@@ -151,7 +152,7 @@ pub unsafe fn fn_806de0b0(this: usize) {
 
     if remaining == 0 {
         // observed: `lwzu r12,916(r3)` moves the receiver to `this+0x394`.
-        vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8082_DDA8));
+        vmethod1(this + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_DDA8));
     } else {
         let phase = crate::game::layouts::DaLiftSlideKinoko::at(this as usize).unk_722();
         let _discarded = f32_of_f32(
@@ -192,7 +193,7 @@ pub unsafe fn fn_806de320(this: usize) {
     crate::game::layouts::DaLiftSlideKinoko::at(this as usize).set_unk_724(remaining);
 
     if remaining == 0 {
-        vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8082_DEA8));
+        vmethod1(this + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_DEA8));
     } else {
         let phase = crate::game::layouts::DaLiftSlideKinoko::at(this as usize).unk_722();
         let _discarded = f32_of_f32(
@@ -245,9 +246,9 @@ pub unsafe fn fn_806dd650(actor: usize) {
         crate::platform::rel(0x807F_BFC8u32),
         crate::platform::rel(0x807F_BFACu32)
     );
-    platform::write_u32(actor + 0x3F0, resource);
+    DaLiftSlideKinoko::at(actor).set_brres_resource(resource);
 
-    let stalk_u = abi_call2!(0x8023_9E30, actor + 0x3F0, crate::platform::rel(0x807F_BFE0u32));
+    let stalk_u = abi_call2!(0x8023_9E30, actor + DaLiftSlideKinoko::OFFSET_BRRES_RESOURCE, crate::platform::rel(0x807F_BFE0u32));
     let mut stalk_u_slot = crate::platform::GuestLocal::new( [stalk_u]);
     abi_call6!(
         0x8016_9D90,
@@ -260,7 +261,7 @@ pub unsafe fn fn_806dd650(actor: usize) {
     );
     abi_call1!(0x8006_4BF0, actor + 0x3F4);
 
-    let stalk_t = abi_call2!(0x8023_9E30, actor + 0x3F0, crate::platform::rel(0x807F_BFF8u32));
+    let stalk_t = abi_call2!(0x8023_9E30, actor + DaLiftSlideKinoko::OFFSET_BRRES_RESOURCE, crate::platform::rel(0x807F_BFF8u32));
     let mut stalk_t_slot = crate::platform::GuestLocal::new( [stalk_t]);
     abi_call6!(
         0x8016_9D90,
@@ -308,11 +309,11 @@ pub unsafe fn fn_806dce40() -> usize {
         abi_call1!(0x8006_6FC0, this);
         platform::write_u32(this + crate::game::layouts::DaLiftSlideKinoko::OFFSET_VPTR, crate::platform::rel(0x807F_C010));
         abi_call1!(0x8006_9020, this + 0x3D4);
-        platform::write_u32(this + 0x3F0, 0);
+        DaLiftSlideKinoko::at(this).set_brres_resource(0);
         abi_call1!(0x8016_9CD0, this + 0x3F4);
         abi_call1!(0x8016_9CD0, this + 0x434);
         abi_call1!(0x8006_9020, this + 0x474);
-        platform::write_u32(this + 0x490, 0);
+        DaLiftSlideKinoko::at(this).set_unk_490(0);
         abi_call5!(0x802D_C9A0, this + 0x494, 0x8016_9CD0, 0x8016_9D20, 0x40, 3);
         abi_call5!(0x802D_C9A0, this + 0x5BC, 0x800D_B130, crate::platform::rel(0x8066_91D0u32), 0x60, 3);
     }
@@ -343,13 +344,13 @@ pub unsafe fn fn_806dce40() -> usize {
 /// high - the two `f32` expressions and the four constants are literal.
 pub unsafe fn fn_806dd510(actor: usize) {
     let base = platform::read_f32(crate::platform::rel(0x807C_B9C4)) + DBaseActor::at(actor).pos().y();
-    let scaled = platform::read_f32(crate::platform::rel(0x807C_B9D8)) * platform::read_f32(actor + 0x704);
+    let scaled = platform::read_f32(crate::platform::rel(0x807C_B9D8)) * DaLiftSlideKinoko::at(actor).cycle_phase();
     platform::write_f32(
-        actor + 0x6EC,
-        platform::read_f32(actor + 0x704) * platform::read_f32(crate::platform::rel(0x807C_B9CC))
+        actor + DaLiftSlideKinoko::OFFSET_UNK_6EC,
+        DaLiftSlideKinoko::at(actor).cycle_phase() * platform::read_f32(crate::platform::rel(0x807C_B9CC))
             - platform::read_f32(crate::platform::rel(0x807C_B9B0)),
     );
-    platform::write_f32(actor + 0x6E0, base + scaled);
+    DaLiftSlideKinoko::at(actor).set_plane_a_height(base + scaled);
 }
 
 // ---------------------------------------------------------------------------
@@ -427,7 +428,7 @@ pub unsafe fn fn_806ddaf0(actor: usize) {
     crate::platform::in_frame(crate::platform::rel(0x806D_DBA0u32), || fn_806ddba0(actor));
 
     let span = platform::read_f32(crate::platform::rel(0x807C_B98C));
-    let rate = platform::read_f32(crate::platform::rel(0x807C_B9D8)) * platform::read_f32(actor + 0x710);
+    let rate = platform::read_f32(crate::platform::rel(0x807C_B9D8)) * DaLiftSlideKinoko::at(actor).unk_710();
     call_f32x3_u32(
         0x800D_B2D0,
         platform::read_f32(crate::platform::rel(0x807C_B9E8)),
@@ -437,10 +438,10 @@ pub unsafe fn fn_806ddaf0(actor: usize) {
     );
 
     let half = platform::read_f32(crate::platform::rel(0x807C_B9EC)) + rate;
-    platform::write_u32(actor + 0x66C, platform::read_u32(actor + 0x71C));
-    platform::write_f32(actor + 0x668, half);
-    platform::write_u32(actor + 0x6CC, platform::read_u32(actor + 0x71C));
-    platform::write_f32(actor + 0x6C8, -half);
+    platform::write_u32(actor + DaLiftSlideKinoko::OFFSET_MIRROR_EXTENT_A, DaLiftSlideKinoko::at(actor).extent());
+    DaLiftSlideKinoko::at(actor).set_mirror_half_a(half);
+    platform::write_u32(actor + DaLiftSlideKinoko::OFFSET_MIRROR_EXTENT_B, DaLiftSlideKinoko::at(actor).extent());
+    DaLiftSlideKinoko::at(actor).set_mirror_half_b(-half);
 }
 
 /// Flags the riders of both player lists and rescales their heights.
@@ -501,11 +502,11 @@ pub unsafe fn fn_806ddba0(actor: usize) {
     }
 
     let span = platform::read_f32(crate::platform::rel(0x807C_B98C));
-    let ratio = (platform::read_f32(crate::platform::rel(0x807C_B9D8)) * platform::read_f32(actor + 0x710) + span)
+    let ratio = (platform::read_f32(crate::platform::rel(0x807C_B9D8)) * DaLiftSlideKinoko::at(actor).unk_710() + span)
         / span;
     let total = platform::read_f32(crate::platform::rel(0x807C_B9F8)) * ratio;
 
-    let mut node = platform::read_u32(actor + 0x5CC) as usize;
+    let mut node = DaLiftSlideKinoko::at(actor).rider_list_head() as usize;
     while node != 0 {
         let child = platform::read_u32(node + 4) as usize;
         if crate::platform::in_frame(crate::platform::rel(0x806D_DA70u32), || fn_806dda70(actor, node)) == 0 {
@@ -522,7 +523,7 @@ pub unsafe fn fn_806ddba0(actor: usize) {
             if rescale {
                 // observed 0x806DDCFC..0x806DDD08: `lfs f0,0x714` / `lfs f1,0x24` /
                 // `fdivs f0,f31,f0` / `fmuls f0,f0,f1` - one rounding to binary32.
-                let factor = total / platform::read_f32(actor + 0x714);
+                let factor = total / DaLiftSlideKinoko::at(actor).total_height();
                 platform::write_f32(node + 0x24, factor * platform::read_f32(node + 0x24));
             }
         } else {
@@ -531,7 +532,7 @@ pub unsafe fn fn_806ddba0(actor: usize) {
         node = platform::read_u32(node + 0x0C) as usize;
     }
 
-    platform::write_f32(actor + 0x714, total);
+    DaLiftSlideKinoko::at(actor).set_total_height(total);
 }
 
 /// Refreshes the four per-player presence words and rebases the plane when one
@@ -589,7 +590,7 @@ pub unsafe fn fn_806ddd40(actor: usize) {
     }
 
     // observed: the C repeats the scan over the first list a second time.
-    let mut node = platform::read_u32(actor + 0x5CC) as usize;
+    let mut node = DaLiftSlideKinoko::at(actor).rider_list_head() as usize;
     while node != 0 {
         let child = platform::read_u32(node + 4) as usize;
         let kind = platform::read_u8(child + 0x38C) as i8;
@@ -622,7 +623,7 @@ pub unsafe fn fn_806ddd40(actor: usize) {
     }
 
     if changed {
-        platform::write_u16(actor + 0x5A8, platform::read_u16(actor + 0x5B6));
+        platform::write_u16(actor + DaLiftSlideKinoko::OFFSET_LANE_STATE, DaLiftSlideKinoko::at(actor).unk_5b6());
     }
 }
 
@@ -735,7 +736,7 @@ pub unsafe fn fn_806dd730(this: usize) {
     // observed: main.dol frame counter at 0x8042A200; bit 4 of the flags word
     // at `+4` (`0x806DD760 rlwinm 28,31,31`) adds 174 before the `% 348` reduction.
     let mut counter = platform::read_u32(0x8042_A200);
-    if (platform::read_u32(this + 4) >> 4) & 1 != 0 {
+    if (FBase::at(this).params() >> 4) & 1 != 0 {
         counter = counter.wrapping_add(174);
     }
     let step = (counter % 348) as i32;
@@ -794,7 +795,7 @@ pub unsafe fn fn_806dd730(this: usize) {
     // observed: the shared tail advances r3 to `this+0x394` with `lwzu` (or the
     // explicit `addi`/`lwz` pair in the two middle cases) and passes the case
     // descriptor in r4.
-    vmethod1(this + 0x394, 0x18, descriptor);
+    vmethod1(this + DActorState::OFFSET_STATE_MGR, 0x18, descriptor);
 
     // observed: `lhz r4,0x720` then `fn_806DDA10(this, half)`, whose f32 result
     // lands in `+0x710`. 0x806DDA10 is still untranslated, hence `abi`-style.
@@ -866,8 +867,8 @@ pub unsafe fn fn_806dda10(this: usize, angle: i16) -> f32 {
 pub unsafe fn fn_806dd1a0(this: usize) -> u32 {
     // `lwz r12,0x394(r3)`: the interface is embedded at `+0x394`; that word is
     // its vtable.
-    let vtable = platform::read_u32(this + 0x394) as usize;
-    abi_call1!(platform::read_u32(vtable + 0x10) as usize, this + 0x394);
+    let vtable = platform::read_u32(this + DActorState::OFFSET_STATE_MGR) as usize;
+    abi_call1!(platform::read_u32(vtable + 0x10) as usize, this + DActorState::OFFSET_STATE_MGR);
     // observed: `FUN_806ddd40` is a `_savegpr`-style body whose Rust twin takes
     // no argument; the raw stream passes this actor in `r3`, so call the
     // original address with the live receiver.
@@ -884,7 +885,7 @@ pub unsafe fn fn_806dd1a0(this: usize) -> u32 {
     crate::game::layouts::DaLiftSlideKinoko::at(this as usize).set_unk_5b2(0x20);
     crate::game::layouts::DaLiftSlideKinoko::at(this as usize).set_unk_5b4(0x10);
 
-    let state = platform::call1(0x800D_F890, (this + 0x5A8) as u32);
+    let state = platform::call1(0x800D_F890, (this + DaLiftSlideKinoko::OFFSET_LANE_STATE) as u32);
     let radius = crate::game::layouts::DaLiftSlideKinoko::at(this as usize).unk_710();
     let raised = platform::read_f32(crate::platform::rel(0x807C_B9C8)) + radius;
     let scaled = radius * platform::read_f32(crate::platform::rel(0x807C_B9CC));
