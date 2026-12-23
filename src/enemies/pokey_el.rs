@@ -82,7 +82,7 @@ pub unsafe fn fn_80afde80(actor: usize) {
         0
     };
     crate::game::layouts::DActor::at(actor as usize).set_facing(side);
-    let landing = if crate::game::layouts::DBaseActor::at(actor as usize).speed().x() < read_f32(crate::platform::rel(W119_DAT_80B317A8)) {
+    let landing = if !(crate::game::layouts::DBaseActor::at(actor as usize).speed().x() >= read_f32(crate::platform::rel(W119_DAT_80B317A8))) {
         1
     } else {
         0
@@ -116,7 +116,7 @@ pub unsafe fn fn_80afdf20(actor: usize) {
         0
     };
     crate::game::layouts::DActor::at(actor as usize).set_facing(side);
-    let landing = if crate::game::layouts::DBaseActor::at(actor as usize).speed().x() < read_f32(crate::platform::rel(W119_DAT_80B317A8)) {
+    let landing = if !(crate::game::layouts::DBaseActor::at(actor as usize).speed().x() >= read_f32(crate::platform::rel(W119_DAT_80B317A8))) {
         1
     } else {
         0
@@ -321,7 +321,7 @@ pub unsafe fn fn_80afdac0(this: usize) {
                     manager,
                     0x1B5,
                     pos.as_mut_ptr() as u32,
-                    index as u32,
+                    index as i16 as u32,
                     0,
                 );
             }
@@ -1096,7 +1096,7 @@ pub unsafe fn fn_80afd500(rate: f64, actor: usize, code: u32) {
     write_f32(actor + 0xE8, rest);
     write_f32(actor + 0xEC, rate as f32);
     platform::write_u32(actor + 0x5D4, code);
-    if (rate as f32) <= rest {
+    if !(rate as f32 > rest) {
         platform::write_u32(actor + 0x5D8, 1);
     } else {
         platform::write_u32(actor + 0x5D8, 0);
@@ -1194,7 +1194,7 @@ pub unsafe fn fn_80afd590(actor: usize, index: u32) {
 /// medium - the arithmetic is literal; the virtual slot `+0x1C` role is
 /// inferred.
 pub unsafe fn fn_80afd670(actor: usize, source: usize, count: u32) {
-    if read_f32(source + 0xAC) < read_f32(actor + 0xAC) {
+    if !(read_f32(source + 0xAC) >= read_f32(actor + 0xAC)) {
         platform::write_u32(actor + 0x600, 1);
     } else {
         platform::write_u32(actor + 0x600, 0);
@@ -1405,7 +1405,6 @@ pub unsafe fn fn_80afedd0(this: usize) -> usize {
     if w133_vt0_ret(platform::read_u32(node + 0x30) as usize, 0xC) != 0 {
         return node;
     }
-    node = platform::read_u32(node + 0x30) as usize;
     platform::in_frame(crate::platform::rel(0x80AF_EDD0u32), || fn_80afedd0(platform::read_u32(node + 0x30) as usize))
 }
 
