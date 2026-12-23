@@ -8,6 +8,7 @@
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
+use crate::game::layouts::{DaLiftObjbgVMove};
 
 
 /// Resets the `remo_lift_up` activation flag and colour words.
@@ -34,7 +35,7 @@ use crate::game::layouts::{DActor, DBaseActor};
 /// # Confidence
 /// high - every store and call is explicit.
 pub unsafe fn fn_806ce430(actor: usize) {
-    platform::write_u8(actor + 0x9B14, 0);
+    DaLiftObjbgVMove::at(actor).set_unk_9b14(0);
     abi_call1!(0x8007_F900, actor + 0x9A10);
     let colour = platform::read_u32(crate::platform::rel(0x807C_B3A0));
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(colour));
@@ -67,29 +68,29 @@ pub unsafe fn fn_806ce430(actor: usize) {
 /// # Confidence
 /// high - the table arithmetic, the copy and the input test are explicit.
 pub unsafe fn fn_806ce4b0(actor: usize) {
-    let index = platform::read_u8(actor + 0x9B15) & 1;
+    let index = DaLiftObjbgVMove::at(actor).unk_9b15() & 1;
     let next = index as u32 + 1;
     let mut selection = crate::platform::GuestLocal::new( [
         index as u32,
-        platform::read_u32(actor + 0x9B00),
+        DaLiftObjbgVMove::at(actor).unk_9b00(),
         platform::read_u32(actor + 0x9AF4 + index as usize * 4),
         platform::read_u32(actor + 0x9AF4 + ((next as usize * 4) & 4)),
     ]);
     if abi_call3!(
         0x800C_0260,
-        actor + 0x9A0C,
+        actor + DaLiftObjbgVMove::OFFSET_UNK_9A0C,
         selection.as_mut_ptr() as u32,
         actor + DBaseActor::OFFSET_POS + 4
     ) != 0
     {
-        platform::write_u8(actor + 0x9B15, (next & 1) as u8);
+        DaLiftObjbgVMove::at(actor).set_unk_9b15((next & 1) as u8);
     }
-    platform::write_u32(actor + DBaseActor::OFFSET_SPEED + 4, platform::read_u32(actor + 0x9A0C));
-    if platform::read_u32(actor + 0x9B08) != 0 {
+    platform::write_u32(actor + DBaseActor::OFFSET_SPEED + 4, DaLiftObjbgVMove::at(actor).unk_9a0c());
+    if DaLiftObjbgVMove::at(actor).unk_9b08() != 0 {
         let masks = platform::read_u32(0x8042_A078) as usize;
         let input_a = platform::read_u32(masks + 4);
         let input_b = platform::read_u32(masks);
-        if (input_a & platform::read_u32(actor + 0x35C)) == 0
+        if (input_a & DaLiftObjbgVMove::at(actor).unk_35c()) == 0
             && (input_b & platform::read_u32(actor + DActor::OFFSET_UNK_358)) == 0
         {
             vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_D450));
@@ -249,7 +250,7 @@ pub unsafe fn fn_806cde60() -> usize {
 /// # Confidence
 /// high - the one branch and the constant return are explicit.
 pub unsafe fn fn_806ce290(actor: usize) -> u32 {
-    if platform::read_u8(actor + 0x9B14) == 0 {
+    if DaLiftObjbgVMove::at(actor).unk_9b14() == 0 {
         abi_call1!(0x800B_E550, actor + 0x3D4);
     }
     1
