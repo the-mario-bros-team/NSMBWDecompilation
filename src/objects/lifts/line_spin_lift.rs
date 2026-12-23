@@ -9,6 +9,7 @@ use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor};
 use crate::game::layouts::{DBaseActor};
+use crate::game::layouts::{DActorState, DaLineSpinLift};
 
 
 /// Sets the bolt position from its second mover and raises the release event.
@@ -44,7 +45,7 @@ pub unsafe fn fn_806eb540(actor: usize) {
 
     let owner = vmethod0(actor + 0x670, 0x28) as usize;
     if vmethod1(owner, 0x10, 0x8035_8E50) == 0 {
-        vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_E648));
+        vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_E648));
     }
 }
 
@@ -82,7 +83,7 @@ pub unsafe fn fn_806eb600(actor: usize) {
     ));
     crate::platform::in_frame(crate::platform::rel(0x806E_B060u32), || fn_806eb060(actor, *mask, *held));
     if result == 2 {
-        vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_E688));
+        vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_E688));
     }
 }
 
@@ -116,7 +117,7 @@ pub unsafe fn fn_806eb600(actor: usize) {
 /// `0x80199390`'s owner word and event ids are kept by address, and the
 /// `ldexpf` noise around the float fields is the paired-single artifact.
 pub unsafe fn fn_806eb6b0(actor: usize) {
-    let flag = platform::read_u8(actor + 0x66E);
+    let flag = DaLineSpinLift::at(actor).suppress_event();
     let mut slot = crate::platform::GuestLocal::new( [0u16; 2]);
     let mut mask = crate::platform::GuestLocal::<u32>::new( 0u32);
     let mut held = crate::platform::GuestLocal::<u32>::new( 0u32);
@@ -132,8 +133,8 @@ pub unsafe fn fn_806eb6b0(actor: usize) {
     crate::platform::in_frame(crate::platform::rel(0x806E_B060u32), || fn_806eb060(actor, *mask, *held));
 
     if result == 2 {
-        let speed = platform::read_f32(actor + 0x6F4);
-        platform::write_f32(actor + 0x6F0, speed);
+        let speed = DaLineSpinLift::at(actor).carried_speed();
+        DaLineSpinLift::at(actor).set_carry_speed(speed);
         if flag == 0 {
             let owner_word = platform::read_u32(actor);
             crate::game::layouts::DBaseActor::at(actor as usize).angle().set_y(((crate::game::layouts::DBaseActor::at(actor as usize).angle().y() as u16).wrapping_sub(slot[0])) as i16);
@@ -147,11 +148,11 @@ pub unsafe fn fn_806eb6b0(actor: usize) {
                 0
             );
         }
-        platform::write_u8(actor + 0x66E, 0);
+        DaLineSpinLift::at(actor).set_suppress_event(0);
         call_f32_u32(0x800C_1510, speed, (actor + 0x604) as u32);
     } else {
-        let mut speed = platform::read_f32(actor + 0x6F0) + platform::read_f32(crate::platform::rel(0x807C_BED4));
-        let floor = platform::read_f32(actor + 0x6F8);
+        let mut speed = DaLineSpinLift::at(actor).carry_speed() + platform::read_f32(crate::platform::rel(0x807C_BED4));
+        let floor = DaLineSpinLift::at(actor).speed_floor();
         if speed <= floor {
             speed = floor;
         }
@@ -170,8 +171,8 @@ pub unsafe fn fn_806eb6b0(actor: usize) {
         } else if platform::read_f32(crate::platform::rel(0x807C_BE98)) <= speed {
             speed = platform::read_f32(crate::platform::rel(0x807C_BE98));
         }
-        platform::write_f32(actor + 0x6F0, speed);
-        platform::write_u8(actor + 0x66E, 0);
+        DaLineSpinLift::at(actor).set_carry_speed(speed);
+        DaLineSpinLift::at(actor).set_suppress_event(0);
         call_f32_u32(0x800C_1510, speed, (actor + 0x604) as u32);
     }
 
@@ -211,10 +212,10 @@ pub unsafe fn fn_806eab20() -> usize {
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
         abi_call1!(0x8006_6FC0, actor);
-        platform::write_u8(actor + 0x3D0, 0);
+        DaLineSpinLift::at(actor).set_unk_3d0(0);
         platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(0x807F_E2CC));
         abi_call1!(0x8006_9020, actor + 0x3D4);
-        platform::write_u32(actor + 0x3F0, 0);
+        DaLineSpinLift::at(actor).set_unk_3f0(0);
         abi_call5!(
             0x802D_C9A0,
             actor + 0x3F4,
@@ -224,7 +225,7 @@ pub unsafe fn fn_806eab20() -> usize {
             3
         );
         abi_call1!(0x8016_A740, actor + 0x508);
-        platform::write_u32(actor + 0x524, 0);
+        DaLineSpinLift::at(actor).set_bolt_resource(0);
         abi_call1!(0x8016_A2F0, actor + 0x528);
         abi_call5!(
             0x802D_C9A0,
@@ -427,9 +428,9 @@ pub unsafe fn fn_806eada0(actor: usize) {
         crate::platform::rel(0x807F_E2C4u32),
         crate::platform::rel(0x807F_E2B4u32)
     );
-    platform::write_u32(actor + 0x524, resource);
+    DaLineSpinLift::at(actor).set_bolt_resource(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + 0x524, crate::platform::rel(0x807F_E2C4u32));
+    let model = abi_call2!(0x8023_9E30, actor + DaLineSpinLift::OFFSET_BOLT_RESOURCE, crate::platform::rel(0x807F_E2C4u32));
     let mut model_slot = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
         0x8016_A3A0,
@@ -484,7 +485,7 @@ pub unsafe fn fn_806eae50(actor: usize, out_slot: u32, out_mask: u32, out_held: 
     let mut best_slot = 0i16;
     let mut result = 0i32;
 
-    let mut entry = platform::read_u32(actor + 0x5A4) as usize;
+    let mut entry = DaLineSpinLift::at(actor).rider_list_head() as usize;
     while entry != 0 {
         let other = platform::read_u32(entry + 4) as usize;
         if DActor::at(other).kind() == 1 {
