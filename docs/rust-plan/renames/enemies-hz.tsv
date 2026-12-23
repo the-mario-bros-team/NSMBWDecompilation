@@ -21,3 +21,19 @@
 0x80AAD7C0	daEnKild_c::initializeState_Slide	handler table record 0x80B543EC
 0x80AADC50	daEnKild_c::executeState_Fall	handler table record 0x80B54404
 0x80AAD9B0	daEnKild_c::initializeState_Fall	handler table record 0x80B54410
+0x80A71D60	daEnHanachan_c::executeState_Angry	state table record next to the StateID name
+0x80A72150	daEnHanachan_c::initializeState_Down	state table record next to the StateID name
+0x80A721F0	daEnHanachan_c::executeState_Down	state table record next to the StateID name
+0x80A723F0	daEnHanachan_c::executeState_Recover	state table record next to the StateID name
+0x80A72500	daEnHanachan_c::initializeState_DieFall	slot +0x178 of the vtable at 0x80B4B000
+0x80A71AA0	daEnHanachan_c::executeState_Walk	state table record next to the StateID name
+0x80A71C60	daEnHanachan_c::initializeState_Angry	state table record next to the StateID name
+0x80A71F40	daEnHanachan_c::executeState_Dush	state table record next to the StateID name
+0x80A70500	daEnHanachan_c::postDraw	slot +0x34 of the vtable at 0x80B4AFBC
+0x80A70BD0	daEnHanachan_c::postExecute	slot +0x28 of the vtable at 0x80B4B000
+0x80A71290	daEnHanachan_c::Normal_VsYoshiHitCheck	slot +0xFC of the vtable at 0x80B4B000
+0x80A72EB0	daEnHanachan_c::create	slot +0x8 of the vtable at 0x80B4B47C
+0x80A72F10	daEnHanachan_c::create	slot +0x8 of the vtable at 0x80B4B448
+0x80A73140	daEnHanachan_c::postDelete	slot +0x1C of the vtable at 0x80B4B448
+0x80A73200	daEnHanachan_c::draw	slot +0x2C of the vtable at 0x80B4B448
+0x80A73230	daEnHanachan_c::preDraw	slot +0x30 of the vtable at 0x80B4B448
