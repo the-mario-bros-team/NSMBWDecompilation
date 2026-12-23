@@ -9,6 +9,7 @@ use crate::game::enemies::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
 use crate::game::layouts::{DaEnCoinWind};
+use crate::game::layouts::{DaEnCoinWindBase};
 
 
 /// Per-frame update for the second `0xAE8` actor: holder, ground contact,
@@ -224,41 +225,41 @@ pub unsafe fn fn_80a46870() -> usize {
         call1(EN59_FN_800145B0, (actor + 0x698) as u32);
         platform::write_u32(actor + DBase::OFFSET_VPTR, EN59_VT_80302D78);
         call1(EN59_FN_80069020, (actor + 0x74C) as u32);
-        platform::write_u32(actor + 0x768, 0);
+        DaEnCoinWind::at(actor).set_unk_768(0);
         call1(EN59_FN_80169CD0, (actor + 0x76C) as u32);
         call1(EN59_FN_80169CD0, (actor + 0x7AC) as u32);
         call1(EN59_FN_80169CD0, (actor + 0x7EC) as u32);
-        call1(EN59_FN_80168D10, (actor + 0x82C) as u32);
-        platform::write_u32(actor + 0x82C, crate::platform::rel(EN59_VT_80B330E0));
-        call1(EN59_FN_80168D10, (actor + 0x864) as u32);
-        platform::write_u32(actor + 0x864, crate::platform::rel(EN59_VT_80B330E0));
-        platform::write_u32(actor + 0x89C, EN59_VT_803295D8);
-        platform::write_u32(actor + 0x8A0, 0);
-        platform::write_u32(actor + 0x8A4, 0);
+        call1(EN59_FN_80168D10, (actor + DaEnCoinWind::OFFSET_UNK_82C) as u32);
+        DaEnCoinWind::at(actor).set_unk_82c(crate::platform::rel(EN59_VT_80B330E0));
+        call1(EN59_FN_80168D10, (actor + DaEnCoinWind::OFFSET_UNK_864) as u32);
+        DaEnCoinWind::at(actor).set_unk_864(crate::platform::rel(EN59_VT_80B330E0));
+        DaEnCoinWind::at(actor).set_unk_89c(EN59_VT_803295D8);
+        DaEnCoinWind::at(actor).set_unk_8a0(0);
+        DaEnCoinWind::at(actor).set_unk_8a4(0);
         call1(EN59_FN_8016A5E0, (actor + 0x8A8) as u32);
-        platform::write_u32(actor + 0x89C, EN59_VT_80329578);
-        platform::write_u32(actor + 0x8C4, 0);
+        DaEnCoinWind::at(actor).set_unk_89c(EN59_VT_80329578);
+        DaEnCoinWind::at(actor).set_unk_8c4(0);
         platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(EN59_VT_80B3EED4));
         call1(EN59_FN_80069020, (actor + 0x8D0) as u32);
-        platform::write_u32(actor + 0x8EC, 0);
+        DaEnCoinWind::at(actor).set_unk_8ec(0);
         call1(EN59_FN_80169CD0, (actor + 0x8F0) as u32);
         call1(EN59_FN_80169CD0, (actor + 0x930) as u32);
         call1(EN59_FN_80169CD0, (actor + 0x970) as u32);
-        call1(EN59_FN_80168D10, (actor + 0x9B0) as u32);
-        platform::write_u32(actor + 0x9B0, crate::platform::rel(EN59_VT_80B330E0));
-        call1(EN59_FN_80168D10, (actor + 0x9E8) as u32);
-        platform::write_u32(actor + 0x9E8, crate::platform::rel(EN59_VT_80B330E0));
-        platform::write_u32(actor + 0xA20, EN59_VT_803295D8);
-        platform::write_u32(actor + 0xA24, 0);
-        platform::write_u32(actor + 0xA28, 0);
+        call1(EN59_FN_80168D10, (actor + DaEnCoinWind::OFFSET_UNK_9B0) as u32);
+        DaEnCoinWind::at(actor).set_unk_9b0(crate::platform::rel(EN59_VT_80B330E0));
+        call1(EN59_FN_80168D10, (actor + DaEnCoinWind::OFFSET_UNK_9E8) as u32);
+        DaEnCoinWind::at(actor).set_unk_9e8(crate::platform::rel(EN59_VT_80B330E0));
+        DaEnCoinWind::at(actor).set_unk_a20(EN59_VT_803295D8);
+        DaEnCoinWind::at(actor).set_unk_a24(0);
+        DaEnCoinWind::at(actor).set_unk_a28(0);
         call1(EN59_FN_8016A5E0, (actor + 0xA2C) as u32);
-        platform::write_u32(actor + 0xA20, EN59_VT_80329578);
-        platform::write_u32(actor + 0xA48, 0);
-        platform::write_u32(actor + 0xA4C, 0);
-        platform::write_u32(actor + 0xA50, 0);
+        DaEnCoinWind::at(actor).set_unk_a20(EN59_VT_80329578);
+        DaEnCoinWind::at(actor).set_unk_a48(0);
+        DaEnCoinWind::at(actor).set_unk_a4c(0);
+        DaEnCoinWind::at(actor).set_unk_a50(0);
         platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(EN59_VT_80B4213C));
-        platform::write_u32(actor + 0xAC4, 0);
-        platform::write_u32(actor + 0xAC8, 0);
+        DaEnCoinWind::at(actor).set_unk_ac4(0);
+        DaEnCoinWind::at(actor).set_unk_ac8(0);
     }
     actor
 }
@@ -394,7 +395,7 @@ pub unsafe fn fn_80a47420(first: u32, second: u32) {
 pub unsafe fn fn_80a46bf0(this: usize) {
     let base = call2(W135_FN_80162D50, 0x79, 0) as usize;
     let scale = if base != 0 {
-        read_f32(base + 0x398)
+        DaEnCoinWindBase::at(base).unk_398()
     } else {
         read_f32(0x398)
     };
@@ -404,7 +405,7 @@ pub unsafe fn fn_80a46bf0(this: usize) {
     // observed: the `+0x394` read happens once, after the `+0xAC` store and
     // before the `+0xE8` store.
     let ramp = if base != 0 {
-        read_f32(base + 0x394)
+        DaEnCoinWindBase::at(base).unk_394()
     } else {
         read_f32(0x394)
     };
