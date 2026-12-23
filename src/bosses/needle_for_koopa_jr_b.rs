@@ -35,7 +35,7 @@ use crate::game::bases::*;
 pub unsafe fn fn_806ffdb0(actor: usize) {
     abi_call5!(
         0x8006_90C0,
-        actor + DaNeedleForKoopaJrB::OFFSET_UNK_524,
+        actor + DaNeedleForKoopaJrB::OFFSET_ALLOCATOR_524,
         0xFFFF_FFFF,
         platform::read_u32(0x8037_7C48),
         0,
@@ -49,9 +49,9 @@ pub unsafe fn fn_806ffdb0(actor: usize) {
         crate::platform::rel(0x8080_3A5Cu32),
         crate::platform::rel(0x8080_3A40u32)
     );
-    DaNeedleForKoopaJrB::at(actor).set_unk_540(resource);
+    DaNeedleForKoopaJrB::at(actor).set_res_file(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + DaNeedleForKoopaJrB::OFFSET_UNK_540, crate::platform::rel(0x8080_3A5Cu32));
+    let model = abi_call2!(0x8023_9E30, actor + DaNeedleForKoopaJrB::OFFSET_RES_FILE, crate::platform::rel(0x8080_3A5Cu32));
     let mut part = actor + DaNeedleForKoopaJrB::OFFSET_UNK_544;
     let mut index = 0usize;
     loop {
@@ -60,7 +60,7 @@ pub unsafe fn fn_806ffdb0(actor: usize) {
             0x8016_9D90,
             part,
             model_binding.as_mut_ptr() as u32,
-            actor + DaNeedleForKoopaJrB::OFFSET_UNK_524,
+            actor + DaNeedleForKoopaJrB::OFFSET_ALLOCATOR_524,
             0x20,
             1,
             0
@@ -73,19 +73,19 @@ pub unsafe fn fn_806ffdb0(actor: usize) {
         }
     }
 
-    let animation = abi_call2!(0x8023_A190, actor + DaNeedleForKoopaJrB::OFFSET_UNK_540, crate::platform::rel(0x8080_3A5Cu32));
+    let animation = abi_call2!(0x8023_A190, actor + DaNeedleForKoopaJrB::OFFSET_RES_FILE, crate::platform::rel(0x8080_3A5Cu32));
     let mut animation_model = crate::platform::GuestLocal::new( [model]);
     let mut animation_source = crate::platform::GuestLocal::new( [animation]);
     abi_call6!(
         0x8016_5C30,
-        actor + DaNeedleForKoopaJrB::OFFSET_UNK_8C4,
+        actor + DaNeedleForKoopaJrB::OFFSET_MAT_CLR_ANIM,
         animation_model.as_mut_ptr() as u32,
         animation_source.as_mut_ptr() as u32,
-        actor + DaNeedleForKoopaJrB::OFFSET_UNK_524,
+        actor + DaNeedleForKoopaJrB::OFFSET_ALLOCATOR_524,
         0,
         1
     );
-    abi_call1!(0x8006_90E0, actor + DaNeedleForKoopaJrB::OFFSET_UNK_524);
+    abi_call1!(0x8006_90E0, actor + DaNeedleForKoopaJrB::OFFSET_ALLOCATOR_524);
 }
 
 // ---------------------------------------------------------------------------
@@ -181,7 +181,7 @@ pub unsafe fn fn_80700820(owner: usize) {
     let mut lights = owner + DaNeedleForKoopaJrB::OFFSET_UNK_192C;
     let mut extras = owner + DaNeedleForKoopaJrB::OFFSET_UNK_295C;
     for index in 0..4 {
-        abi_call2!(0x8016_6110, owner + DaNeedleForKoopaJrB::OFFSET_UNK_8C4, 0);
+        abi_call2!(0x8016_6110, owner + DaNeedleForKoopaJrB::OFFSET_MAT_CLR_ANIM, 0);
         vmethod0(sun, 0x10);
         vmethod0(lights, 0x10);
         if index > 0 {
@@ -229,9 +229,9 @@ pub unsafe fn fn_80700820(owner: usize) {
 pub unsafe fn fn_806ffb50(this: usize) -> usize {
     abi_call1!(0x8009_4E80, this);
     platform::write_u32(this + DActor::OFFSET_VPTR, crate::platform::rel(0x8080_3AC0));
-    abi_call1!(0x8006_9020, this + DaNeedleForKoopaJrB::OFFSET_UNK_524);
+    abi_call1!(0x8006_9020, this + DaNeedleForKoopaJrB::OFFSET_ALLOCATOR_524);
 
-    DaNeedleForKoopaJrB::at(this).set_unk_540(0);
+    DaNeedleForKoopaJrB::at(this).set_res_file(0);
     abi_call5!(
         0x802D_C9A0,
         this + DaNeedleForKoopaJrB::OFFSET_UNK_544,
@@ -242,10 +242,10 @@ pub unsafe fn fn_806ffb50(this: usize) -> usize {
     );
 
     DaNeedleForKoopaJrB::at(this).set_unk_8c8(0);
-    DaNeedleForKoopaJrB::at(this).set_unk_8c4(0x8032_95D8);
+    DaNeedleForKoopaJrB::at(this).set_mat_clr_anim(0x8032_95D8);
     DaNeedleForKoopaJrB::at(this).set_unk_8cc(0);
-    abi_call1!(0x8016_A5E0, this + DaNeedleForKoopaJrB::OFFSET_UNK_8D0);
-    DaNeedleForKoopaJrB::at(this).set_unk_8c4(0x8032_9518);
+    abi_call1!(0x8016_A5E0, this + DaNeedleForKoopaJrB::OFFSET_ALLOCATOR_8D0);
+    DaNeedleForKoopaJrB::at(this).set_mat_clr_anim(0x8032_9518);
 
     DaNeedleForKoopaJrB::at(this).set_unk_8ec(0);
     abi_call5!(
@@ -313,7 +313,7 @@ pub unsafe fn fn_806ffb50(this: usize) -> usize {
 /// `// inferred:` from its single call site.
 pub unsafe fn fn_807005c0(this: usize) {
     // 1. commit the host (no argument beyond the object itself).
-    vmethod0(this + DaNeedleForKoopaJrB::OFFSET_UNK_8C4, 0x14);
+    vmethod0(this + DaNeedleForKoopaJrB::OFFSET_MAT_CLR_ANIM, 0x14);
 
     // 2. one positional SE per frame.
     let mut sample = crate::platform::GuestLocal::new( [0u32; 2]);
@@ -451,7 +451,7 @@ pub unsafe fn fn_807003c0(this: usize) {
 
     let animation = abi_call2!(
         0x8023_A190,
-        this + DaNeedleForKoopaJrB::OFFSET_UNK_540,
+        this + DaNeedleForKoopaJrB::OFFSET_RES_FILE,
         crate::platform::rel(0x8080_3A5Cu32) // observed: "boss_koopaJr_toge"
     );
     let mut handle = crate::platform::GuestLocal::new( [animation]);
@@ -459,13 +459,13 @@ pub unsafe fn fn_807003c0(this: usize) {
     for _ in 0..4 {
         abi_call5!(
             0x8016_5FD0,
-            this + DaNeedleForKoopaJrB::OFFSET_UNK_8C4,
+            this + DaNeedleForKoopaJrB::OFFSET_MAT_CLR_ANIM,
             object,
             handle.as_mut_ptr(),
             0,
             0,
         );
-        vmethod1(object, 0x18, (this + DaNeedleForKoopaJrB::OFFSET_UNK_8C4) as u32);
+        vmethod1(object, 0x18, (this + DaNeedleForKoopaJrB::OFFSET_MAT_CLR_ANIM) as u32);
         object += 0x40;
     }
 }
@@ -542,9 +542,9 @@ pub unsafe fn fn_806ffc50(this: usize, free_flag: i32) -> usize {
         abi_call4!(0x802D_CA98, this + DaNeedleForKoopaJrB::OFFSET_UNK_295C, crate::platform::rel(0x8065_7200u32), 0x128, 0x0E);
         abi_call4!(0x802D_CA98, this + DaNeedleForKoopaJrB::OFFSET_UNK_192C, crate::platform::rel(0x8065_7200u32), 0x128, 0x0E);
         abi_call4!(0x802D_CA98, this + DaNeedleForKoopaJrB::OFFSET_UNK_8FC, crate::platform::rel(0x8065_7200u32), 0x128, 0x0E);
-        abi_call2!(0x8016_5E70, this + DaNeedleForKoopaJrB::OFFSET_UNK_8C4, 0xFFFF_FFFF);
+        abi_call2!(0x8016_5E70, this + DaNeedleForKoopaJrB::OFFSET_MAT_CLR_ANIM, 0xFFFF_FFFF);
         abi_call4!(0x802D_CA98, this + DaNeedleForKoopaJrB::OFFSET_UNK_544, 0x8016_9D20, 0x40, 0x0E);
-        abi_call2!(0x8006_9060, this + DaNeedleForKoopaJrB::OFFSET_UNK_524, 0xFFFF_FFFF);
+        abi_call2!(0x8006_9060, this + DaNeedleForKoopaJrB::OFFSET_ALLOCATOR_524, 0xFFFF_FFFF);
         abi_call2!(0x8009_5130, this, 0);
         if free_flag > 0 {
             abi_call1!(0x8016_2920, this);
