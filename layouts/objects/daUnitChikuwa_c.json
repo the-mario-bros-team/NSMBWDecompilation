@@ -1,0 +1,50 @@
+{
+  "name": "daUnitChikuwa_c",
+  "base": "dBaseActor_c",
+  "size": 396,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 336,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_150"
+    },
+    {
+      "offset": 340,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_154"
+    },
+    {
+      "offset": 344,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_158"
+    },
+    {
+      "offset": 376,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_178"
+    },
+    {
+      "offset": 380,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_17c"
+    },
+    {
+      "offset": 384,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_180"
+    },
+    {
+      "offset": 388,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_184"
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "name": "daHandLight_c",
+  "base": "",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 976,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3d0"
+    },
+    {
+      "offset": 1032,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_408"
+    },
+    {
+      "offset": 1220,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_4c4"
+    },
+    {
+      "offset": 1224,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_4c8"
+    },
+    {
+      "offset": 1228,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_4cc"
+    },
+    {
+      "offset": 1232,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_4d0"
+    },
+    {
+      "offset": 1468,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_5bc"
+    },
+    {
+      "offset": 1472,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_5c0"
+    },
+    {
+      "offset": 1476,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_5c4"
+    }
+  ]
+}

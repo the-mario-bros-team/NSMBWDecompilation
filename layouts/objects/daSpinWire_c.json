@@ -1,0 +1,14 @@
+{
+  "name": "daSpinWire_c",
+  "base": "dActorState_c",
+  "size": 1040,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1020,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3fc"
+    }
+  ]
+}
