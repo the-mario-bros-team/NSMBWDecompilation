@@ -1570,7 +1570,7 @@ pub unsafe fn fn_80abdcc0(actor: usize) {
         BMDL_GET_NODE_WORLD_MTX,
         mole.body_addr(),
         frame,
-        mole.hand_mtx_addr(),
+        mole.hand_mtx().addr,
     );
 }
 
@@ -1728,7 +1728,7 @@ pub unsafe fn fn_80abe0b0(actor: usize) -> u32 {
     let mut translation = GuestLocal::new([0u32; 3]);
     call2(
         M_MTX_MULT_VEC_ZERO,
-        mole.hand_mtx_addr(),
+        mole.hand_mtx().addr,
         translation.as_mut_ptr() as u32,
     );
     let spawned = call5(
@@ -1835,7 +1835,7 @@ pub unsafe fn fn_80abe130(actor: usize, offset: usize) {
     let mut unused = GuestLocal::new([0u32; 3]);
     call2(
         M_MTX_MULT_VEC_ZERO,
-        mole.hand_mtx_addr(),
+        mole.hand_mtx().addr,
         unused.as_mut_ptr() as u32,
     );
 
@@ -1955,7 +1955,7 @@ pub unsafe fn fn_80abe3c0(actor: usize) -> u32 {
     let mut translation = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 3]);
     call2(
         M_MTX_MULT_VEC_ZERO,
-        mole.hand_mtx_addr(),
+        mole.hand_mtx().addr,
         translation.as_mut_ptr() as u32,
     );
     let spawned = call5(
@@ -2097,7 +2097,7 @@ pub unsafe fn fn_80abe4a0(actor: usize, value: u32, mode: i32) {
     let mut base = GuestLocal::new([0f32; 3]);
     call2(
         M_MTX_MULT_VEC_ZERO,
-        mole.hand_mtx_addr(),
+        mole.hand_mtx().addr,
         base.as_mut_ptr() as u32,
     );
     ManholeChild::at(child).set_pos_x(base[0] + translation[0]);

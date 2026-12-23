@@ -37076,11 +37076,11 @@ impl DBg {
     #[inline] pub unsafe fn unk_8feb0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_8FEB0) }
     #[inline] pub unsafe fn set_unk_8feb0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_8FEB0, v) }
     pub const OFFSET_UNK_8FEC4: usize = 0x8fec4;
-    #[inline] pub unsafe fn unk_8fec4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_8FEC4) }
-    #[inline] pub unsafe fn set_unk_8fec4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_8FEC4, v) }
+    #[inline] pub unsafe fn unk_8fec4(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_8FEC4) }
+    #[inline] pub unsafe fn set_unk_8fec4(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_8FEC4, v) }
     pub const OFFSET_UNK_8FEC8: usize = 0x8fec8;
-    #[inline] pub unsafe fn unk_8fec8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_8FEC8) }
-    #[inline] pub unsafe fn set_unk_8fec8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_8FEC8, v) }
+    #[inline] pub unsafe fn unk_8fec8(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_8FEC8) }
+    #[inline] pub unsafe fn set_unk_8fec8(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_8FEC8, v) }
     pub const OFFSET_NO_LIMIT_ROWS: usize = 0x8fecc;
     #[inline] pub unsafe fn no_limit_rows(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_NO_LIMIT_ROWS) }
     #[inline] pub unsafe fn set_no_limit_rows(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_NO_LIMIT_ROWS, v) }
