@@ -9,6 +9,7 @@ use crate::game::bases::*;
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DActorState, DaLiftRemoconXline, FBase};
 use crate::game::layouts::{DBg, DBgParameter, DaLiftRemoconXlineChild, DaPlBase, Unk80429F7C};
+use crate::game::layouts::{DaLiftRemoconXlineNode, DaLiftRemoconXlineRecord};
 
 
 /// Constructs the `0x778`-byte `remo_lift_line` actor in place.
@@ -572,7 +573,7 @@ pub unsafe fn fn_806d3680(actor: usize) -> i32 {
     let mut count = 0i32;
     let mut node = DaLiftRemoconXline::at(actor).child_list() as usize;
     while node != 0 {
-        let child = platform::read_u32(node + 4) as usize;
+        let child = DaLiftRemoconXlineNode::at(node).unk_4() as usize;
         let kind = DaLiftRemoconXlineChild::at(child).unk_38c();
         if kind == 1 {
             if actor_method0(child, 0xE0) == 0 {
@@ -583,7 +584,7 @@ pub unsafe fn fn_806d3680(actor: usize) -> i32 {
             count += 1;
         } else if kind == 3 && abi_call2!(0x8006_EF40, child + 0x1EC, 0) != 0 {
             let height =
-                platform::read_f32(node + 0x24) + DaLiftRemoconXline::at(actor).unk_774();
+                DaLiftRemoconXlineNode::at(node).unk_24() + DaLiftRemoconXline::at(actor).unk_774();
             DaLiftRemoconXlineChild::at(child).set_unk_459((height < threshold) as u8);
 
             // observed: the C tests 0x193, then 0x191, then 0x3C.
@@ -600,7 +601,7 @@ pub unsafe fn fn_806d3680(actor: usize) -> i32 {
                 flag
             );
         }
-        node = platform::read_u32(node + 0x0C) as usize;
+        node = DaLiftRemoconXlineNode::at(node).unk_c() as usize;
     }
     count
 }
@@ -1107,9 +1108,9 @@ pub unsafe fn fn_806d3ac0(this: usize) {
     } else if crate::game::layouts::DaLiftRemoconXline::at(this as usize).unk_75c() != 0 {
         let players = platform::read_u32(0x8042_A320) as usize;
         let record = players + slot as i32 as usize * 0x23C;
-        if platform::read_u8(record + 0x381) == 0 {
+        if DaLiftRemoconXlineRecord::at(record as usize).unk_381() == 0 {
             release = true;
-        } else if platform::read_u32(record + 0x368) == 0xD {
+        } else if DaLiftRemoconXlineRecord::at(record as usize).unk_368() == 0xD {
             release = true;
         }
     }
