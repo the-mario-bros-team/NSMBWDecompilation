@@ -6,6 +6,45 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use super::common_ag::*;
+use crate::game::layouts::{ChikuwaPoint, DActor, DBaseActor, DaEnChikuwa};
+
+/// daEnChikuwa_c::StateID_Wait (states.txt).
+const STATE_CHIKUWA_WAIT: usize = 0x80B7_0110;
+/// daEnChikuwa_c::StateID_DownMove (states.txt).
+const STATE_CHIKUWA_DOWNMOVE: usize = 0x80B7_0150;
+/// daEnChikuwa_c::StateID_ZoomUp (states.txt).
+const STATE_CHIKUWA_ZOOMUP: usize = 0x80B7_0190;
+/// Module data at `0x80B2_BF3C`.
+const FLOAT_80B2BF3C: usize = 0x80B2_BF3C;
+/// Module data at `0x80B2_BF28`.
+const FLOAT_80B2BF28: usize = 0x80B2_BF28;
+/// Module data at `0x80B2_BF20`.
+const FLOAT_80B2BF20: usize = 0x80B2_BF20;
+/// Module data at `0x80B2_BF40`.
+const FLOAT_80B2BF40: usize = 0x80B2_BF40;
+/// Module data at `0x80B2_BF1C`.
+const FLOAT_80B2BF1C: usize = 0x80B2_BF1C;
+/// Module data at `0x80B2_BF18`.
+const FLOAT_80B2BF18: usize = 0x80B2_BF18;
+/// Module data at `0x80B2_BF24`.
+const FLOAT_80B2BF24: usize = 0x80B2_BF24;
+/// Module data at `0x80B2_BF0C`.
+const FLOAT_80B2BF0C: usize = 0x80B2_BF0C;
+/// Module data at `0x80B2_BF10`.
+const FLOAT_80B2BF10: usize = 0x80B2_BF10;
+/// Module data at `0x80B2_BF14`.
+const FLOAT_80B2BF14: usize = 0x80B2_BF14;
+/// Module data at `0x80B2_BF2C`.
+const FLOAT_80B2BF2C: usize = 0x80B2_BF2C;
+/// Module data at `0x80B2_BF08`.
+const FLOAT_80B2BF08: usize = 0x80B2_BF08;
+/// Module data at `0x80B3_D168`.
+const STR_80B3D168: usize = 0x80B3_D168;
+/// Module data at `0x80B3_D14C`.
+const STR_80B3D14C: usize = 0x80B3_D14C;
+/// Module data at `0x80B2_BF38`.
+const HALF_80B2BF38: usize = 0x80B2_BF38;
 
 
 /// Main per-frame handler of the door: ticks the machine, the `+0x6AC`
@@ -30,34 +69,34 @@ use crate::game::enemies::*;
 /// high - every branch, constant and call is literal; the two empty argument
 /// lists of the export are the original `r3` receiver.
 pub unsafe fn fn_80a327c0(this: usize) {
+    let chikuwa = DaEnChikuwa::at(this);
     platform::in_frame(crate::platform::rel(0x80A3_24E0u32), || fn_80a324e0(this));
-    call1(FN_8006CDE0, this as u32);
-    call1(FN_800955F0, this as u32);
-    if platform::read_i32(this + 0x6AC) != 0 {
-        platform::write_i32(this + 0x6AC, platform::read_i32(this + 0x6AC) - 1);
+    call1(D_BASE_ACTOR_CALC_SPEED_Y, this as u32);
+    call1(D_EN_POS_MOVE, this as u32);
+    if chikuwa.countdown() != 0 {
+        chikuwa.set_countdown(chikuwa.countdown() - 1);
     }
-    if platform::read_i32(this + 0x6AC) < 2 {
-        if platform::read_i32(this + 0x6AC) == 1 {
-            platform::write_u16(this + 0x6B0, 0);
-            platform::write_u32(this + 0x6A4, 0);
+    if chikuwa.countdown() < 2 {
+        if chikuwa.countdown() == 1 {
+            chikuwa.set_palette_value(0);
+            chikuwa.set_palette_index(0);
         }
     } else {
         fn_80a32750(this);
     }
 
-    if platform::read_u16(this + 0x6B2) < 0x50 {
-        if platform::read_u16(this + 0x6B2) == 0x40 {
-            crate::game::layouts::DBaseActor::at(this as usize).set_gravity(f32::from_bits(platform::read_u32(crate::platform::rel(EN87_FLOAT_80B2BF3C))));
+    if chikuwa.phase() < 0x50 {
+        if chikuwa.phase() == 0x40 {
+            crate::game::layouts::DBaseActor::at(this as usize).set_gravity(f32::from_bits(platform::read_u32(crate::platform::rel(FLOAT_80B2BF3C))));
         }
-        if crate::game::layouts::DBaseActor::at(this as usize).gravity() == read_f32(crate::platform::rel(EN87_FLOAT_80B2BF28)) {
+        if crate::game::layouts::DBaseActor::at(this as usize).gravity() == read_f32(crate::platform::rel(FLOAT_80B2BF28)) {
             if platform::read_u32(DAT_8042A200) & 2 != 0 {
-                platform::write_u32(this + 0x6A4, platform::read_u32(this + 0x6A4) ^ 1);
+                chikuwa.set_palette_index(chikuwa.palette_index() ^ 1);
             }
         } else {
-            platform::write_u32(this + 0x6A4, 0);
-            let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-            let dispatch = platform::read_u32(vtable + 0xD4) as usize;
-            call2(dispatch, this as u32, crate::platform::rel(EN87_WORD_80B70150) as u32);
+            chikuwa.set_palette_index(0);
+            let dispatch = vmethod(this, VPTR, 0xD4);
+            call2(dispatch, this as u32, crate::platform::rel(STATE_CHIKUWA_DOWNMOVE) as u32);
         }
     }
 }
@@ -85,31 +124,32 @@ pub unsafe fn fn_80a327c0(this: usize) {
 /// high - the contact query, the five stores and the dispatch are literal; the
 /// `0x80097170` call takes `1.0` as its double argument.
 pub unsafe fn fn_80a328d0(this: usize) {
-    call1(FN_8006CDE0, this as u32);
-    call1(FN_800955F0, this as u32);
+    let body = DBaseActor::at(this);
+    let chikuwa = DaEnChikuwa::at(this);
+    call1(D_BASE_ACTOR_CALC_SPEED_Y, this as u32);
+    call1(D_EN_POS_MOVE, this as u32);
     call3_f64(
-        FN_80097170,
-        read_f32(crate::platform::rel(EN87_FLOAT_80B2BF20)) as f64,
+        DO_STUFF_AND_MARK_DEAD,
+        read_f32(crate::platform::rel(FLOAT_80B2BF20)) as f64,
         this as u32,
-        (this + 0xAC) as u32,
+        body.pos().addr,
     );
-    if call2(FN_80064F50, this as u32, 2) != 0 {
-        call1(FN_8007F950, (this + 0x5B4) as u32);
+    if call2(D_ACTOR_ACTOR_SCR_OUT_CHECK, this as u32, 2) != 0 {
+        call1(D_BG_CTR_RELEASE, chikuwa.collision_addr());
         call3_f64(
-            FN_80166EF0,
-            read_f32(crate::platform::rel(EN87_FLOAT_80B2BF28)) as f64,
-            (this + 0x584) as u32,
+            ANM_TEX_PAT_SET_FRAME,
+            read_f32(crate::platform::rel(FLOAT_80B2BF28)) as f64,
+            chikuwa.prop_holder_addr(),
             0,
         );
-        let zero = read_f32(crate::platform::rel(EN87_FLOAT_80B2BF28)).to_bits();
-        platform::write_u32(this + 0x6B8, zero);
+        let zero = read_f32(crate::platform::rel(FLOAT_80B2BF28)).to_bits();
+        chikuwa.set_timer(f32::from_bits(zero));
         crate::game::layouts::DBaseActor::at(this as usize).scale().set_x(f32::from_bits(zero));
         crate::game::layouts::DBaseActor::at(this as usize).scale().set_y(f32::from_bits(zero));
         crate::game::layouts::DBaseActor::at(this as usize).scale().set_z(f32::from_bits(zero));
-        crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(f32::from_bits(platform::read_u32(this + 0x69C)));
-        let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-        let dispatch = platform::read_u32(vtable + 0xD4) as usize;
-        call2(dispatch, this as u32, crate::platform::rel(EN87_WORD_80B70190) as u32);
+        crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(chikuwa.spawn_y());
+        let dispatch = vmethod(this, VPTR, 0xD4);
+        call2(dispatch, this as u32, crate::platform::rel(STATE_CHIKUWA_ZOOMUP) as u32);
     }
 }
 
@@ -135,16 +175,17 @@ pub unsafe fn fn_80a328d0(this: usize) {
 /// high - the step, the comparison, the two fixed-point conversions and the
 /// three mirrored stores are literal.
 pub unsafe fn fn_80a329b0(this: usize) {
-    let one = read_f32(crate::platform::rel(EN87_FLOAT_80B2BF20));
-    let timer = read_f32(this + 0x6B8) + read_f32(crate::platform::rel(EN87_FLOAT_80B2BF40));
-    write_f32(this + 0x6B8, timer);
+    let chikuwa = DaEnChikuwa::at(this);
+    let one = read_f32(crate::platform::rel(FLOAT_80B2BF20));
+    let timer = chikuwa.timer() + read_f32(crate::platform::rel(FLOAT_80B2BF40));
+    chikuwa.set_timer(timer);
     if one <= timer {
-        let y = read_f32(crate::platform::rel(EN87_FLOAT_80B2BF1C)) + read_f32(this + 0x69C);
-        write_f32(this + 0x6B8, one);
+        let y = read_f32(crate::platform::rel(FLOAT_80B2BF1C)) + chikuwa.spawn_y();
+        chikuwa.set_timer(one);
         let stage = platform::read_u32(DAT_80429DD0);
-        let x = read_f32(this + 0x698) - read_f32(crate::platform::rel(EN87_FLOAT_80B2BF18));
+        let x = chikuwa.spawn_x() - read_f32(crate::platform::rel(FLOAT_80B2BF18));
         call5(
-            FN_80077860,
+            D_BG_BG_UNIT_CHANGE,
             stage,
             (x as i32 as u32) & 0xFFFF,
             ((-y) as i32 as u32) & 0xFFFF,
@@ -152,9 +193,9 @@ pub unsafe fn fn_80a329b0(this: usize) {
             7,
         );
         platform::in_frame(crate::platform::rel(0x80A3_26F0u32), || fn_80a326f0(this, 1));
-        call1(FN_80162510, this as u32);
+        call1(F_BASE_DELETE_REQUEST, this as u32);
     }
-    let value = platform::read_u32(this + 0x6B8);
+    let value = chikuwa.timer().to_bits();
     crate::game::layouts::DBaseActor::at(this as usize).scale().set_x(f32::from_bits(value));
     crate::game::layouts::DBaseActor::at(this as usize).scale().set_y(f32::from_bits(value));
     crate::game::layouts::DBaseActor::at(this as usize).scale().set_z(f32::from_bits(value));
@@ -183,9 +224,9 @@ pub unsafe fn fn_80a329b0(this: usize) {
 /// only the class name is inferred from the adjacent constructor.
 pub unsafe fn fn_80a32d90(object: usize, mode: i32) -> usize {
     if object != 0 {
-        call2(FN_8015F800, object as u32, 0);
+        call2(S_STATE_ID_DT, object as u32, 0);
         if mode > 0 {
-            call1(FN_802B9280, object as u32);
+            call1(DL, object as u32);
         }
     }
     object
@@ -269,86 +310,88 @@ pub unsafe fn fn_80a32ee0(first: u32, second: u32) {
 /// is reconstructed field by field from the stack slots, and the first word of
 /// the `0x80B2BF2C` block (`-2.0`) is reused as a float.
 pub unsafe fn fn_80a31f80(this: usize) -> u32 {
+    let act = DActor::at(this);
+    let body = DBaseActor::at(this);
+    let chikuwa = DaEnChikuwa::at(this);
     platform::in_frame(crate::platform::rel(0x80A3_2320u32), || fn_80a32320(this));
 
-    let one = read_f32(crate::platform::rel(EN87_FLOAT_80B2BF20));
-    let half_extent = read_f32(crate::platform::rel(EN87_FLOAT_80B2BF1C));
-    let small = read_f32(crate::platform::rel(EN87_FLOAT_80B2BF18));
-    let x = read_f32(this + 0xAC) + small;
-    let y = read_f32(this + 0xB0) - half_extent;
-    platform::write_u32(this + 0x5B0, 0);
-    write_f32(this + 0xAC, x);
-    write_f32(this + 0xB0, y);
-    write_f32(this + 0xB8, x);
-    write_f32(this + 0xBC, y);
-    platform::write_u32(this + 0xC0, platform::read_u32(this + 0xB4));
-    write_f32(this + 0x698, x);
-    write_f32(this + 0x69C, y);
-    platform::write_u32(this + 0x6A0, platform::read_u32(this + 0xB4));
+    let one = read_f32(crate::platform::rel(FLOAT_80B2BF20));
+    let half_extent = read_f32(crate::platform::rel(FLOAT_80B2BF1C));
+    let small = read_f32(crate::platform::rel(FLOAT_80B2BF18));
+    let x = body.pos().x() + small;
+    let y = body.pos().y() - half_extent;
+    chikuwa.set_found_handle(0);
+    body.pos().set_x(x);
+    body.pos().set_y(y);
+    body.prev_pos().set_x(x);
+    body.prev_pos().set_y(y);
+    body.prev_pos().set_z(body.pos().z());
+    chikuwa.set_spawn_x(x);
+    chikuwa.set_spawn_y(y);
+    chikuwa.set_spawn_z(body.pos().z());
 
-    platform::write_u32(this + 0xDC, one.to_bits());
-    platform::write_u32(this + 0xE0, one.to_bits());
-    platform::write_u32(this + 0xE4, one.to_bits());
+    body.scale().set_x(one);
+    body.scale().set_y(one);
+    body.scale().set_z(one);
 
     // observed: the export keeps `local_20` (16.0) but never reads it again.
     let mut record = crate::platform::GuestLocal::new( [
-        read_f32(crate::platform::rel(EN87_FLOAT_80B2BF24)).to_bits(),
-        read_f32(crate::platform::rel(EN87_FLOAT_80B2BF1C)).to_bits(),
-        read_f32(crate::platform::rel(EN87_FLOAT_80B2BF18)).to_bits(),
-        read_f32(crate::platform::rel(EN87_FLOAT_80B2BF18)).to_bits(),
+        read_f32(crate::platform::rel(FLOAT_80B2BF24)).to_bits(),
+        read_f32(crate::platform::rel(FLOAT_80B2BF1C)).to_bits(),
+        read_f32(crate::platform::rel(FLOAT_80B2BF18)).to_bits(),
+        read_f32(crate::platform::rel(FLOAT_80B2BF18)).to_bits(),
         crate::platform::rel(0x80A3_2470usize) as u32,
         0,
         0,
     ]);
     let mut favour = crate::platform::GuestLocal::new( [one.to_bits(); 3]);
     call6(
-        FN_8007FB10,
-        (this + 0x5B4) as u32,
+        D_BG_CTR_SET,
+        chikuwa.collision_addr(),
         this as u32,
         record.as_mut_ptr() as u32,
         3,
-        platform::read_u8(this + 0x38F) as u32,
+        act.layer() as u32,
         favour.as_mut_ptr() as u32,
     );
-    platform::write_u32(this + 0x684, 0xC000_0000);
-    call1(FN_8007F900, (this + 0x5B4) as u32);
+    chikuwa.set_unk_684(0xC000_0000);
+    call1(D_BG_CTR_ENTRY, chikuwa.collision_addr());
 
-    let zero = read_f32(crate::platform::rel(EN87_FLOAT_80B2BF28));
-    let eight = read_f32(crate::platform::rel(EN87_FLOAT_80B2BF0C));
-    let sixteen = read_f32(crate::platform::rel(EN87_FLOAT_80B2BF10));
-    let sixteen_b = read_f32(crate::platform::rel(EN87_FLOAT_80B2BF14));
-    let minus_two = read_f32(crate::platform::rel(EN87_FLOAT_80B2BF2C));
+    let zero = read_f32(crate::platform::rel(FLOAT_80B2BF28));
+    let eight = read_f32(crate::platform::rel(FLOAT_80B2BF0C));
+    let sixteen = read_f32(crate::platform::rel(FLOAT_80B2BF10));
+    let sixteen_b = read_f32(crate::platform::rel(FLOAT_80B2BF14));
+    let minus_two = read_f32(crate::platform::rel(FLOAT_80B2BF2C));
 
-    platform::write_u8(this + 0x6BC, 0xFF);
-    platform::write_u8(this + 0x6BD, 0xFF);
-    platform::write_u8(this + 0x6BE, 0xFF);
-    platform::write_u8(this + 0x6BF, 0xFF);
+    chikuwa.set_colour_0(0xFF);
+    chikuwa.set_colour_1(0xFF);
+    chikuwa.set_colour_2(0xFF);
+    chikuwa.set_colour_3(0xFF);
 
-    platform::write_u32(this + 0xE8, zero.to_bits());
-    platform::write_u32(this + 0xEC, zero.to_bits());
-    platform::write_u32(this + 0xF0, zero.to_bits());
-    platform::write_u32(this + 0xF4, zero.to_bits());
-    platform::write_u32(this + 0xF8, minus_two.to_bits());
-    platform::write_u32(this + 0xFC, zero.to_bits());
-    platform::write_u32(this + 0x114, zero.to_bits());
-    platform::write_u16(this + 0x6B4, 4);
+    body.speed().set_x(zero);
+    body.speed().set_y(zero);
+    body.speed().set_z(zero);
+    body.speed_target().set_x(zero);
+    body.speed_target().set_y(minus_two);
+    body.speed_target().set_z(zero);
+    body.set_gravity(zero);
+    chikuwa.set_guard(4);
 
-    platform::write_u32(this + 0x320, read_f32(crate::platform::rel(EN87_FLOAT_80B2BF08)).to_bits());
-    platform::write_u32(this + 0x324, eight.to_bits());
-    platform::write_u32(this + 0x318, sixteen.to_bits());
-    platform::write_u32(this + 0x31C, sixteen_b.to_bits());
+    act.visible_offset().set_x(read_f32(crate::platform::rel(FLOAT_80B2BF08)));
+    act.visible_offset().set_y(eight);
+    act.visible_size().set_x(sixteen);
+    act.visible_size().set_y(sixteen_b);
 
     let mut point = crate::platform::GuestLocal::new( [
-        read_f32(this + 0x698) - eight,
-        half_extent + read_f32(this + 0x69C),
+        chikuwa.spawn_x() - eight,
+        half_extent + chikuwa.spawn_y(),
     ]);
     if platform::in_frame(crate::platform::rel(0x80A3_2660u32), || fn_80a32660(this, point.as_mut_ptr() as usize)) != 0 {
         platform::in_frame(crate::platform::rel(0x80A3_26F0u32), || fn_80a326f0(this, 0));
     }
 
-    let vtable = platform::read_u32(this + 0x60) as usize;
-    let dispatch = platform::read_u32(vtable + 0xD4) as usize;
-    call2(dispatch, this as u32, crate::platform::rel(EN87_WORD_80B70110) as u32);
+    let dispatch = vmethod(this, VPTR, 0xD4);
+    call2(dispatch, this as u32, crate::platform::rel(STATE_CHIKUWA_WAIT) as u32);
     1
 }
 
@@ -375,74 +418,75 @@ pub unsafe fn fn_80a31f80(this: usize) -> u32 {
 /// # Confidence
 /// high - both strings, the record sizes and every call argument are literal.
 pub unsafe fn fn_80a32320(this: usize) {
+    let chikuwa = DaEnChikuwa::at(this);
     call5(
-        FN_800690C0,
-        (this + 0x524) as u32,
+        D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
+        chikuwa.model_loader_addr(),
         0xFFFF_FFFF,
         platform::read_u32(DAT_80377C48),
         0,
         0x20,
     );
     let resource = call3(
-        FN_800DF180,
+        D_RES_GET_RES,
         platform::read_u32(DAT_8042A038) + 4,
-        crate::platform::rel(EN87_STR_80B3D168) as u32,
-        crate::platform::rel(EN87_STR_80B3D14C) as u32,
+        crate::platform::rel(STR_80B3D168) as u32,
+        crate::platform::rel(STR_80B3D14C) as u32,
     );
-    platform::write_u32(this + 0x540, resource);
+    chikuwa.set_model(resource);
 
-    let model = call2(FN_80239E30, (this + 0x540) as u32, crate::platform::rel(EN87_STR_80B3D168) as u32);
+    let model = call2(RES_FILE_GET_RES_MDL, (this + DaEnChikuwa::OFFSET_MODEL) as u32, crate::platform::rel(STR_80B3D168) as u32);
     let mut model_record = crate::platform::GuestLocal::new( [model]);
     call6(
-        FN_80169D90,
-        (this + 0x544) as u32,
+        MDL_CREATE,
+        chikuwa.anim_holder_addr(),
         model_record.as_mut_ptr() as u32,
-        (this + 0x524) as u32,
+        chikuwa.model_loader_addr(),
         0x23,
         1,
         0,
     );
-    call1(FN_80064BF0, (this + 0x544) as u32);
+    call1(D_ACTOR_SET_SOFT_LIGHT_MAP_OBJ, chikuwa.anim_holder_addr());
 
-    let clip = call2(FN_8023A200, (this + 0x540) as u32, crate::platform::rel(EN87_STR_80B3D168) as u32);
+    let clip = call2(RES_FILE_GET_RES_ANM_TEX_PAT, (this + DaEnChikuwa::OFFSET_MODEL) as u32, crate::platform::rel(STR_80B3D168) as u32);
     let mut pair = crate::platform::GuestLocal::new( [model, clip]);
     let mut clip_record = crate::platform::GuestLocal::new( [clip]);
     call6(
-        FN_80166830,
-        (this + 0x584) as u32,
+        ANM_TEX_PAT_CREATE,
+        chikuwa.prop_holder_addr(),
         pair.as_mut_ptr() as u32,
         clip_record.as_mut_ptr() as u32,
-        (this + 0x524) as u32,
+        chikuwa.model_loader_addr(),
         0,
         1,
     );
     call5(
-        FN_80166BD0,
-        (this + 0x584) as u32,
-        (this + 0x544) as u32,
+        ANM_TEX_PAT_SET_ANM,
+        chikuwa.prop_holder_addr(),
+        chikuwa.anim_holder_addr(),
         clip_record.as_mut_ptr() as u32,
         0,
         1,
     );
-    let vtable = platform::read_u32(this + 0x544) as usize;
+    let vtable = platform::read_u32(chikuwa.anim_holder_addr() as usize) as usize;
     call2(
         platform::read_u32(vtable + 0x18) as usize,
-        (this + 0x544) as u32,
-        (this + 0x584) as u32,
+        chikuwa.anim_holder_addr(),
+        chikuwa.prop_holder_addr(),
     );
     call3_f64(
-        FN_80166EF0,
-        read_f32(crate::platform::rel(EN87_FLOAT_80B2BF20)) as f64,
-        (this + 0x584) as u32,
+        ANM_TEX_PAT_SET_FRAME,
+        read_f32(crate::platform::rel(FLOAT_80B2BF20)) as f64,
+        chikuwa.prop_holder_addr(),
         0,
     );
     call3_f64(
-        FN_80166F10,
-        read_f32(crate::platform::rel(EN87_FLOAT_80B2BF28)) as f64,
-        (this + 0x584) as u32,
+        ANM_TEX_PAT_SET_RATE,
+        read_f32(crate::platform::rel(FLOAT_80B2BF28)) as f64,
+        chikuwa.prop_holder_addr(),
         0,
     );
-    call1(FN_800690E0, (this + 0x524) as u32);
+    call1(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, chikuwa.model_loader_addr());
 }
 
 /// Per-slot colour callback: copies the animation slot byte into the
@@ -468,16 +512,17 @@ pub unsafe fn fn_80a32320(this: usize) {
 /// literal; the returned byte is both index and value, which is why the slot is
 /// read once.
 pub unsafe fn fn_80a32470(this: usize, actor: usize) {
-    let slot = platform::read_u8(actor + 0x38C);
+    let callback_actor = DActor::at(actor);
+    let chikuwa = DaEnChikuwa::at(this);
+    let slot = callback_actor.kind();
     if slot == 1 || slot == 2 {
-        let vtable = platform::read_u32(actor + 0x60) as usize;
-        let get_slot = platform::read_u32(vtable + 0x6C) as usize;
+        let get_slot = vmethod(actor, VPTR, 0x6C);
         let index_ptr = call1(get_slot, actor as u32) as usize;
         let index = platform::read_u8(index_ptr);
         // observed 0x80A324B4: `extsb r3,r4` before `add r3,r31,r3` — the
         // index is sign-extended.
-        platform::write_u8(this + (index as i8 as isize) as usize + 0x6BC, index);
-        platform::write_u16(this + 0x6B4, 4);
+        platform::write_u8(this + (index as i8 as isize) as usize + DaEnChikuwa::OFFSET_COLOUR_0, index);
+        chikuwa.set_guard(4);
     }
 }
 
@@ -504,36 +549,38 @@ pub unsafe fn fn_80a32470(this: usize, actor: usize) {
 /// medium - the nested guards, the stores and the three calls are literal; the
 /// effect helper `0x80077860` is only known by its argument shape.
 pub unsafe fn fn_80a324e0(this: usize) {
-    let c0 = platform::read_u8(this + 0x6BC) as i8;
-    let c1 = platform::read_u8(this + 0x6BD) as i8;
-    let c2 = platform::read_u8(this + 0x6BE) as i8;
-    let c3 = platform::read_u8(this + 0x6BF) as i8;
+    let body = DBaseActor::at(this);
+    let chikuwa = DaEnChikuwa::at(this);
+    let c0 = chikuwa.colour_0() as i8;
+    let c1 = chikuwa.colour_1() as i8;
+    let c2 = chikuwa.colour_2() as i8;
+    let c3 = chikuwa.colour_3() as i8;
     if c0 >= 0 || c1 >= 0 || c2 >= 0 || c3 >= 0 {
-        platform::write_u16(this + 0x6B4, 4);
+        chikuwa.set_guard(4);
     }
 
     if c0 == -1
         && c1 == -1
         && c2 == -1
         && c3 == -1
-        && read_f32(this + 0x114) == read_f32(crate::platform::rel(EN87_FLOAT_80B2BF28))
+        && body.gravity() == read_f32(crate::platform::rel(FLOAT_80B2BF28))
     {
-        if platform::read_u16(this + 0x6B4) == 0 {
+        if chikuwa.guard() == 0 {
             platform::in_frame(crate::platform::rel(0x80A3_26F0u32), || fn_80a326f0(this, 1));
             let stage = platform::read_u32(DAT_80429DD0);
-            let x = read_f32(this + 0xAC) - read_f32(crate::platform::rel(EN87_FLOAT_80B2BF18));
-            let y = -(read_f32(crate::platform::rel(EN87_FLOAT_80B2BF1C)) + read_f32(this + 0xB0));
+            let x = body.pos().x() - read_f32(crate::platform::rel(FLOAT_80B2BF18));
+            let y = -(read_f32(crate::platform::rel(FLOAT_80B2BF1C)) + body.pos().y());
             call5(
-                FN_80077860,
+                D_BG_BG_UNIT_CHANGE,
                 stage,
                 (x as i32 as u32) & 0xFFFF,
                 (y as i32 as u32) & 0xFFFF,
                 0,
                 7,
             );
-            call1(FN_80162510, this as u32);
+            call1(F_BASE_DELETE_REQUEST, this as u32);
         } else {
-            platform::write_u16(this + 0x6B4, platform::read_u16(this + 0x6B4) - 1);
+            chikuwa.set_guard(chikuwa.guard() - 1);
         }
     }
 }
@@ -564,19 +611,21 @@ pub unsafe fn fn_80a324e0(this: usize) {
 /// comparisons are literal. The export renders the two loads as
 /// `(float)puVar1[0x2B]`/`[0x2C]`, i.e. the f32 words at `+0xAC`/`+0xB0`.
 pub unsafe fn fn_80a32660(this: usize, target: usize) -> u32 {
+    let chikuwa = DaEnChikuwa::at(this);
+    let point = ChikuwaPoint::at(target);
     let mut node: usize = 0;
     loop {
-        node = call2(FN_80162D50, 0x18E, node as u32) as usize;
+        node = call2(F_MANAGER_SEARCH_BASE_BY_PROF_NAME, 0x18E, node as u32) as usize;
         if node == 0 {
             return 0;
         }
-        if read_f32(node + 0xAC) == read_f32(target)
-            && read_f32(node + 0xB0) == read_f32(target + 4)
+        if DBaseActor::at(node as usize).pos().x() == read_f32(target)
+            && DBaseActor::at(node as usize).pos().y() == point.y()
         {
             break;
         }
     }
-    platform::write_u32(this + 0x5B0, platform::read_u32(node));
+    chikuwa.set_found_handle(platform::read_u32(node));
     node as u32
 }
 
@@ -601,9 +650,10 @@ pub unsafe fn fn_80a32660(this: usize, target: usize) -> u32 {
 /// high - the handle lookup, the null guard and the two stored values are
 /// literal.
 pub unsafe fn fn_80a326f0(this: usize, enable: i32) {
-    let object = call1(FN_80162D00, platform::read_u32(this + 0x5B0)) as usize;
+    let chikuwa = DaEnChikuwa::at(this);
+    let object = call1(F_MANAGER_SEARCH_BASE_BY_ID, chikuwa.found_handle()) as usize;
     if object != 0 {
-        platform::write_u8(object + 0x124, if enable == 0 { 0 } else { 1 });
+        platform::write_u8(object + DBaseActor::OFFSET_DRAW_ENABLED, if enable == 0 { 0 } else { 1 });
     }
 }
 
@@ -629,13 +679,11 @@ pub unsafe fn fn_80a326f0(this: usize, enable: i32) {
 /// `0x8042A200` is treated as a controller word, as in [`fn_80ab1b10`]'s
 /// siblings, but its exact owner is not printed.
 pub unsafe fn fn_80a32750(this: usize) {
+    let chikuwa = DaEnChikuwa::at(this);
     if platform::read_u32(DAT_8042A200) & 2 == 0 {
         return;
     }
-    let index = platform::read_u32(this + 0x6A4) ^ 1;
-    platform::write_u32(this + 0x6A4, index);
-    platform::write_u16(
-        this + 0x6B0,
-        platform::read_u16(crate::platform::rel(EN87_HALF_80B2BF38) + index as usize * 2),
-    );
+    let index = chikuwa.palette_index() ^ 1;
+    chikuwa.set_palette_index(index);
+    chikuwa.set_palette_value(platform::read_u16(crate::platform::rel(HALF_80B2BF38) + index as usize * 2));
 }

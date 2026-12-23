@@ -13360,6 +13360,22 @@ impl CheepCheepStage {
     #[inline] pub unsafe fn set_unk_8fec4(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_8FEC4, v) }
 }
 
+/// `chikuwaPoint_c`
+#[derive(Clone, Copy)]
+pub struct ChikuwaPoint { pub addr: u32 }
+impl ChikuwaPoint {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_X: usize = 0x0;
+    #[inline] pub unsafe fn x(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_X) }
+    #[inline] pub unsafe fn set_x(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_X, v) }
+    pub const OFFSET_Y: usize = 0x4;
+    #[inline] pub unsafe fn y(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_Y) }
+    #[inline] pub unsafe fn set_y(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_Y, v) }
+}
+
 /// `cliffChikuwaOwner_c` : `dActor_c`
 #[derive(Clone, Copy)]
 pub struct CliffChikuwaOwner { pub addr: u32 }
@@ -14158,6 +14174,73 @@ impl DaEnBuku {
     pub const OFFSET_PITCH_INDEX: usize = 0x6e2;
     #[inline] pub unsafe fn pitch_index(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_PITCH_INDEX) }
     #[inline] pub unsafe fn set_pitch_index(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_PITCH_INDEX, v) }
+}
+
+/// `daEnChikuwa_c` : `dEn_c`
+#[derive(Clone, Copy)]
+pub struct DaEnChikuwa { pub addr: u32 }
+impl DaEnChikuwa {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
+    pub const OFFSET_MODEL_LOADER: usize = 0x524;
+    #[inline] pub fn model_loader_addr(&self) -> u32 { self.addr + Self::OFFSET_MODEL_LOADER as u32 }
+    pub const OFFSET_MODEL: usize = 0x540;
+    #[inline] pub unsafe fn model(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_MODEL) }
+    #[inline] pub unsafe fn set_model(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_MODEL, v) }
+    pub const OFFSET_ANIM_HOLDER: usize = 0x544;
+    #[inline] pub fn anim_holder_addr(&self) -> u32 { self.addr + Self::OFFSET_ANIM_HOLDER as u32 }
+    pub const OFFSET_PROP_HOLDER: usize = 0x584;
+    #[inline] pub fn prop_holder_addr(&self) -> u32 { self.addr + Self::OFFSET_PROP_HOLDER as u32 }
+    pub const OFFSET_FOUND_HANDLE: usize = 0x5b0;
+    #[inline] pub unsafe fn found_handle(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_FOUND_HANDLE) }
+    #[inline] pub unsafe fn set_found_handle(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_FOUND_HANDLE, v) }
+    pub const OFFSET_COLLISION: usize = 0x5b4;
+    #[inline] pub fn collision_addr(&self) -> u32 { self.addr + Self::OFFSET_COLLISION as u32 }
+    pub const OFFSET_UNK_684: usize = 0x684;
+    #[inline] pub unsafe fn unk_684(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_684) }
+    #[inline] pub unsafe fn set_unk_684(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_684, v) }
+    pub const OFFSET_SPAWN_X: usize = 0x698;
+    #[inline] pub unsafe fn spawn_x(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_SPAWN_X) }
+    #[inline] pub unsafe fn set_spawn_x(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_SPAWN_X, v) }
+    pub const OFFSET_SPAWN_Y: usize = 0x69c;
+    #[inline] pub unsafe fn spawn_y(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_SPAWN_Y) }
+    #[inline] pub unsafe fn set_spawn_y(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_SPAWN_Y, v) }
+    pub const OFFSET_SPAWN_Z: usize = 0x6a0;
+    #[inline] pub unsafe fn spawn_z(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_SPAWN_Z) }
+    #[inline] pub unsafe fn set_spawn_z(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_SPAWN_Z, v) }
+    pub const OFFSET_PALETTE_INDEX: usize = 0x6a4;
+    #[inline] pub unsafe fn palette_index(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_PALETTE_INDEX) }
+    #[inline] pub unsafe fn set_palette_index(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_PALETTE_INDEX, v) }
+    pub const OFFSET_COUNTDOWN: usize = 0x6ac;
+    #[inline] pub unsafe fn countdown(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_COUNTDOWN) }
+    #[inline] pub unsafe fn set_countdown(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_COUNTDOWN, v) }
+    pub const OFFSET_PALETTE_VALUE: usize = 0x6b0;
+    #[inline] pub unsafe fn palette_value(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_PALETTE_VALUE) }
+    #[inline] pub unsafe fn set_palette_value(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_PALETTE_VALUE, v) }
+    pub const OFFSET_PHASE: usize = 0x6b2;
+    #[inline] pub unsafe fn phase(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_PHASE) }
+    #[inline] pub unsafe fn set_phase(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_PHASE, v) }
+    pub const OFFSET_GUARD: usize = 0x6b4;
+    #[inline] pub unsafe fn guard(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_GUARD) }
+    #[inline] pub unsafe fn set_guard(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_GUARD, v) }
+    pub const OFFSET_TIMER: usize = 0x6b8;
+    #[inline] pub unsafe fn timer(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_TIMER) }
+    #[inline] pub unsafe fn set_timer(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_TIMER, v) }
+    pub const OFFSET_COLOUR_0: usize = 0x6bc;
+    #[inline] pub unsafe fn colour_0(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_COLOUR_0) }
+    #[inline] pub unsafe fn set_colour_0(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_COLOUR_0, v) }
+    pub const OFFSET_COLOUR_1: usize = 0x6bd;
+    #[inline] pub unsafe fn colour_1(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_COLOUR_1) }
+    #[inline] pub unsafe fn set_colour_1(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_COLOUR_1, v) }
+    pub const OFFSET_COLOUR_2: usize = 0x6be;
+    #[inline] pub unsafe fn colour_2(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_COLOUR_2) }
+    #[inline] pub unsafe fn set_colour_2(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_COLOUR_2, v) }
+    pub const OFFSET_COLOUR_3: usize = 0x6bf;
+    #[inline] pub unsafe fn colour_3(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_COLOUR_3) }
+    #[inline] pub unsafe fn set_colour_3(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_COLOUR_3, v) }
 }
 
 /// `daEnCloud_c` : `dEn_c`
@@ -26350,6 +26433,12 @@ mod tests {
     }
 
     #[test]
+    fn chikuwa_point_c_layout() {
+        assert_eq!(ChikuwaPoint::OFFSET_X, 0x0);
+        assert_eq!(ChikuwaPoint::OFFSET_Y, 0x4);
+    }
+
+    #[test]
     fn cliff_chikuwa_owner_c_layout() {
         assert_eq!(CliffChikuwaOwner::OFFSET_FORCE_STATE3, 0x5f4);
         assert_eq!(CliffChikuwaOwner::OFFSET_ANCHOR_X, 0x5f8);
@@ -26636,6 +26725,30 @@ mod tests {
         assert_eq!(DaEnBuku::OFFSET_TURN_IN_PROGRESS, 0x6e0);
         assert_eq!(DaEnBuku::OFFSET_SAVED_FACING, 0x6e1);
         assert_eq!(DaEnBuku::OFFSET_PITCH_INDEX, 0x6e2);
+    }
+
+    #[test]
+    fn da_en_chikuwa_c_layout() {
+        assert_eq!(DaEnChikuwa::OFFSET_MODEL_LOADER, 0x524);
+        assert_eq!(DaEnChikuwa::OFFSET_MODEL, 0x540);
+        assert_eq!(DaEnChikuwa::OFFSET_ANIM_HOLDER, 0x544);
+        assert_eq!(DaEnChikuwa::OFFSET_PROP_HOLDER, 0x584);
+        assert_eq!(DaEnChikuwa::OFFSET_FOUND_HANDLE, 0x5b0);
+        assert_eq!(DaEnChikuwa::OFFSET_COLLISION, 0x5b4);
+        assert_eq!(DaEnChikuwa::OFFSET_UNK_684, 0x684);
+        assert_eq!(DaEnChikuwa::OFFSET_SPAWN_X, 0x698);
+        assert_eq!(DaEnChikuwa::OFFSET_SPAWN_Y, 0x69c);
+        assert_eq!(DaEnChikuwa::OFFSET_SPAWN_Z, 0x6a0);
+        assert_eq!(DaEnChikuwa::OFFSET_PALETTE_INDEX, 0x6a4);
+        assert_eq!(DaEnChikuwa::OFFSET_COUNTDOWN, 0x6ac);
+        assert_eq!(DaEnChikuwa::OFFSET_PALETTE_VALUE, 0x6b0);
+        assert_eq!(DaEnChikuwa::OFFSET_PHASE, 0x6b2);
+        assert_eq!(DaEnChikuwa::OFFSET_GUARD, 0x6b4);
+        assert_eq!(DaEnChikuwa::OFFSET_TIMER, 0x6b8);
+        assert_eq!(DaEnChikuwa::OFFSET_COLOUR_0, 0x6bc);
+        assert_eq!(DaEnChikuwa::OFFSET_COLOUR_1, 0x6bd);
+        assert_eq!(DaEnChikuwa::OFFSET_COLOUR_2, 0x6be);
+        assert_eq!(DaEnChikuwa::OFFSET_COLOUR_3, 0x6bf);
     }
 
     #[test]
