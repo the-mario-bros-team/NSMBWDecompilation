@@ -1,19 +1,23 @@
 # Readable Rust: UI, menus, HUD, scenes and save data (`ui`)
 
-State after the second batch (round 1 of all systems merged). Layouts are in
-`layouts/ui/`, suggested names in `docs/rust-plan/renames/ui.tsv`. Everything
-here is type-checked only; the gate and the game have not been run.
+State after the third batch. Layouts are in `layouts/ui/`, suggested names in
+`docs/rust-plan/renames/ui.tsv`. Everything here is type-checked only; the gate
+and the game have not been run.
 
-**Not done.** `src/hud/`, `src/menus/` and `src/ui/` are untouched, and
-`src/scenes/` still has raw accesses.
+**Not done.** `src/ui/` is untouched, 30 of the 40 files in `src/menus/` are
+untouched, and `src/scenes/` still has raw accesses.
 
 ## Done
 
-- `src/game_data/`: every class is typed, `dReset::Manage_c` included.
+- `src/game_data/`: every class.
 - `src/scenes/`, `src/game/boot_scene.rs`, `src/game/scene.rs`: the scene
-  objects' own fields, and accesses through the `dInfo_c`, `dScStage_c`,
-  `dReset::Manage_c`, `dNandThread_c` and course-file singletons. Most of these
-  fields are still `unk_<offset>`, and the functions keep their long docs.
+  objects' own fields and accesses through the singletons.
+- `src/hud/`: every class.
+- `src/menus/`: the letter, message, info and yes/no windows and the six warning
+  files (`dWarningBattery_c`, `dWarningErrorInfo_c`, `dWarningManager_c`,
+  `dWarningNunchuk_c`, `dWarningOther_c`, `dWarningYoKo_c`).
+
+Most fields are still `unk_<offset>`, and the functions keep their long docs.
 
 ## Rename table
 
@@ -21,33 +25,57 @@ One row for each function that `docs/rust-plan/phase1-name-table.tsv` names.
 1,379 functions in these folders have no entry there; the raw symbol maps have
 not been matched against them.
 
+## Views shared with other systems
+
+Fields were added to views other folders own, rather than defining a second one:
+
+- `layouts/engine/lytPane.json`: `translate` (+0x2C), `scale` (+0x44).
+- `layouts/engine/dfukidashiInfo_c.json`: the object's own fields. The fields it
+  already had (+0x368 and up, used by `framework/game_com.rs`) are past the end
+  of the 0x23C-byte object, so that caller views it from a different base.
+- `layouts/actor/dWarningManager_c.json`: the words the menu functions use.
+
+`sFStateMgr_c` is left as bytes here (`state_mgr`); the stage system has a view
+for it that can replace these.
+
 ## Raw accesses left
 
 Counted outside comments, excluding array elements addressed through a view.
 "Global" is a fixed address (not an object). "Pointer" is through a pointer:
-objects still to be typed, plus vtables, tables, stack locals and file data.
+vtable slots, constructor vtable words, tables, stack locals, file data, and
+objects still to be typed.
 
 | Folder | Global | Pointer |
 |---|---|---|
 | `src/game_data/` | 77 | 180 |
-| `src/scenes/` | 462 | 222 |
+| `src/scenes/` | 462 | 204 |
 | `src/game/` (boot_scene, scene) | 11 | 20 |
-| `src/hud/` | 200 | 678 |
-| `src/menus/` | 470 | 3205 |
+| `src/hud/` | 202 | 253 |
+| `src/menus/` | 470 | 2906 |
 | `src/ui/` | 910 | 4978 |
+
+Known gaps with no view yet: a pane's global matrix (+0x84..+0xB4), the scissor
+words inside `LytBase_c` (+0x90..+0xA0), and player and remote-control records.
 
 ## Next
 
-1. `src/scenes/`: the objects reached through other objects (layout panes, the
-   light manager, goto/area records, state managers at `+0xB0`), and vtable
-   calls.
-2. `src/hud/` (209 functions), `src/menus/` (828), `src/ui/` (1,267).
+1. The rest of `src/menus/`, then `src/ui/` (1,267 functions).
+2. `src/scenes/`: goto/area records, state managers at `+0xB0`, vtable calls.
 
 ## Tools
 
-In the shared scratch folder, `readable/ui/`: `typify_ui.js` (receiver fields
-from a per-class spec), `typify_locals.js` (accesses through a singleton
-pointer), `gen_renames.js`, and the specs under `spec/`.
+In the shared scratch folder, `readable/ui/`:
+
+- `typify_ui.js <spec>`: receiver fields from a per-class spec (`extend: true`
+  adds to another folder's view).
+- `typify_locals.js <spec>`: accesses through a pointer named by its source.
+- `name_offsets.js <spec...>`: constructor and call offsets as `OFFSET_` names.
+- `panes.js`, `mod_imports.js`, `deparen.js`: pane fields, imports for files
+  with modules, redundant parentheses.
+- `gen_hud.js`, `gen_menu_specs.js`, `gen_renames.js`, and the specs under
+  `spec/`.
+
+Run `node tools/gen-layout-views.mjs` after any of the typing tools.
 
 ## Open questions
 
