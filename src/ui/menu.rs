@@ -9186,10 +9186,10 @@ pub unsafe fn home_button_calc(menu: usize, records: usize) {
         0x0A => {
             let index = home_button.unk_18() as i32;
             if read_word(indexed_word(menu, 0x106 + index) as usize, 0x14) != 1 {
-                platform::write_u32(menu + 0x1B, 0);
-                home_button.set_unk_1c(0);
-                platform::write_u32(menu + 0x1D, 0);
-                platform::write_u32(menu + 0x1E, 0);
+                home_button.set_unk_6c(0);
+                home_button.set_unk_70(0);
+                home_button.set_unk_74(0);
+                home_button.set_unk_78(0);
                 if (home_button.unk_0() as i32) == 1 {
                     home_button.set_unk_18(10);
                     activate_slot(menu, 0x110);
@@ -9460,7 +9460,7 @@ pub unsafe fn home_button_calc(menu: usize, records: usize) {
         _ => {}
     }
 
-    let pending = platform::read_i32(menu + 0x1B);
+    let pending = (home_button.unk_6c() as i32);
     if pending != 0 {
         let mut apply = true;
         if (home_button.unk_14() as i32) != 2
@@ -9470,17 +9470,17 @@ pub unsafe fn home_button_calc(menu: usize, records: usize) {
             apply = false;
         }
         if apply {
-            if pending != platform::read_i32(menu + 0x1D) {
+            if pending != (home_button.unk_74() as i32) {
                 let pane = indexed_word(menu, 0x106 + pending) as usize;
                 let _ = platform::call1(FN_80171400, pane as u32);
                 platform::write_u32(pane + 0x14, 1);
-                platform::write_u32(menu + 0x1D, platform::read_u32(menu + 0x1B));
+                home_button.set_unk_74(home_button.unk_6c());
             }
-            platform::write_u32(menu + 0x1B, 0);
+            home_button.set_unk_6c(0);
         }
     }
 
-    let pending = home_button.unk_1c() as i32;
+    let pending = home_button.unk_70() as i32;
     if pending != 0 {
         let first = find_menu_pair(4, 2);
         let second = find_menu_pair(5, 3);
@@ -9496,13 +9496,13 @@ pub unsafe fn home_button_calc(menu: usize, records: usize) {
             apply = false;
         }
         if apply {
-            if pending != platform::read_i32(menu + 0x1E) {
+            if pending != (home_button.unk_78() as i32) {
                 let pane = indexed_word(menu, 0xBC + pending) as usize;
                 let _ = platform::call1(FN_80171400, pane as u32);
                 platform::write_u32(pane + 0x14, 1);
-                platform::write_u32(menu + 0x1E, home_button.unk_1c());
+                home_button.set_unk_78(home_button.unk_70());
             }
-            home_button.set_unk_1c(0);
+            home_button.set_unk_70(0);
         }
     }
 
@@ -10016,15 +10016,15 @@ pub unsafe fn home_button_start_point_event(menu: usize, button_table: usize, se
                             || read_word(indexed_word(menu, 0x109) as usize, 0x14) == 1;
                         if !blocked {
                             activate_slot(menu, 0x109);
-                            platform::write_u32(menu + 0x1D, 3);
-                            platform::write_u32(menu + 0x1B, 0);
-                            if platform::read_i32(menu + 0x1A) > 2 {
+                            home_button.set_unk_74(3);
+                            home_button.set_unk_6c(0);
+                            if (home_button.unk_68() as i32) > 2 {
                                 menu_sound_event(menu, 4);
                             }
-                            platform::write_u32(menu + 0x1A, 0);
+                            home_button.set_unk_68(0);
                             changed = true;
                         } else {
-                            platform::write_u32(menu + 0x1B, 3);
+                            home_button.set_unk_6c(3);
                         }
                     }
                 }
@@ -10056,15 +10056,15 @@ pub unsafe fn home_button_start_point_event(menu: usize, button_table: usize, se
                             let pane_view = HbmLytPane::at(pane);
                             let _ = platform::call1(FN_80171400, pane as u32);
                             pane_view.set_unk_14(1);
-                            platform::write_u32(menu + 0x1E, first as u32);
-                            home_button.set_unk_1c(0);
-                            if platform::read_i32(menu + 0x1A) > 2 {
+                            home_button.set_unk_78(first as u32);
+                            home_button.set_unk_70(0);
+                            if (home_button.unk_68() as i32) > 2 {
                                 menu_sound_event(menu, 4);
                             }
-                            platform::write_u32(menu + 0x1A, 0);
+                            home_button.set_unk_68(0);
                             changed = true;
                         } else {
-                            home_button.set_unk_1c(first as u32);
+                            home_button.set_unk_70(first as u32);
                         }
                     } else if mode == 1 {
                         // observed 0x8017A62C/0x8017A638: the mode==1 arm starts with (4, 0x13).
@@ -10094,15 +10094,15 @@ pub unsafe fn home_button_start_point_event(menu: usize, button_table: usize, se
                             let pane_view_2 = HbmLytPane::at(pane);
                             let _ = platform::call1(FN_80171400, pane as u32);
                             pane_view_2.set_unk_14(1);
-                            platform::write_u32(menu + 0x1E, first as u32);
-                            home_button.set_unk_1c(0);
-                            if platform::read_i32(menu + 0x1A) > 2 {
+                            home_button.set_unk_78(first as u32);
+                            home_button.set_unk_70(0);
+                            if (home_button.unk_68() as i32) > 2 {
                                 menu_sound_event(menu, 4);
                             }
-                            platform::write_u32(menu + 0x1A, 0);
+                            home_button.set_unk_68(0);
                             changed = true;
                         } else {
-                            home_button.set_unk_1c(first as u32);
+                            home_button.set_unk_70(first as u32);
                         }
                     }
                 }
@@ -10113,10 +10113,10 @@ pub unsafe fn home_button_start_point_event(menu: usize, button_table: usize, se
                         let pane_view_3 = HbmLytPane::at(pane);
                         let _ = platform::call1(FN_80171400, pane as u32);
                         pane_view_3.set_unk_14(1);
-                        if platform::read_i32(menu + 0x1A) > 2 {
+                        if (home_button.unk_68() as i32) > 2 {
                             menu_sound_event(menu, 4);
                         }
-                        platform::write_u32(menu + 0x1A, 0);
+                        home_button.set_unk_68(0);
                         changed = true;
                     }
                 }
@@ -10127,10 +10127,10 @@ pub unsafe fn home_button_start_point_event(menu: usize, button_table: usize, se
                         let pane_view_4 = HbmLytPane::at(pane);
                         let _ = platform::call1(FN_80171400, pane as u32);
                         pane_view_4.set_unk_14(1);
-                        if platform::read_i32(menu + 0x1A) > 2 {
+                        if (home_button.unk_68() as i32) > 2 {
                             menu_sound_event(menu, 4);
                         }
-                        platform::write_u32(menu + 0x1A, 0);
+                        home_button.set_unk_68(0);
                         changed = true;
                     }
                 }
@@ -10141,10 +10141,10 @@ pub unsafe fn home_button_start_point_event(menu: usize, button_table: usize, se
                         let pane_view_5 = HbmLytPane::at(pane);
                         let _ = platform::call1(FN_80171400, pane as u32);
                         pane_view_5.set_unk_14(1);
-                        if platform::read_i32(menu + 0x1A) > 2 {
+                        if (home_button.unk_68() as i32) > 2 {
                             menu_sound_event(menu, 4);
                         }
-                        platform::write_u32(menu + 0x1A, 0);
+                        home_button.set_unk_68(0);
                         changed = true;
                     }
                 }
@@ -10156,10 +10156,10 @@ pub unsafe fn home_button_start_point_event(menu: usize, button_table: usize, se
             let _ = platform::call1(FN_80171400, pane as u32);
             platform::write_u32(pane + 0x14, 1);
             if (home_button.unk_0() as i32) == 0 {
-                if platform::read_i32(menu + 0x1A) > 2 {
+                if (home_button.unk_68() as i32) > 2 {
                     menu_sound_event(menu, 4);
                 }
-                platform::write_u32(menu + 0x1A, 0);
+                home_button.set_unk_68(0);
                 changed = true;
             }
         }
@@ -10248,10 +10248,10 @@ pub unsafe fn home_button_start_left_event(menu: usize, button_table: usize) {
                             || read_word(indexed_word(menu, 0x109) as usize, 0x14) == 1;
                         if !blocked {
                             activate_slot(menu, 0x112);
-                            platform::write_u32(menu + 0x1D, 0xC);
-                            platform::write_u32(menu + 0x1B, 0);
+                            home_button.set_unk_74(0xC);
+                            home_button.set_unk_6c(0);
                         } else {
-                            platform::write_u32(menu + 0x1B, 0xC);
+                            home_button.set_unk_6c(0xC);
                         }
                     }
                 }
@@ -10283,10 +10283,10 @@ pub unsafe fn home_button_start_left_event(menu: usize, button_table: usize) {
                             let pane_view = HbmLytPane::at(pane);
                             let _ = platform::call1(FN_80171400, pane as u32);
                             pane_view.set_unk_14(1);
-                            platform::write_u32(menu + 0x1E, first as u32);
-                            home_button.set_unk_1c(0);
+                            home_button.set_unk_78(first as u32);
+                            home_button.set_unk_70(0);
                         } else {
-                            home_button.set_unk_1c(first as u32);
+                            home_button.set_unk_70(first as u32);
                         }
                     } else if mode == 1 {
                         // observed 0x8017A62C/0x8017A638: the mode==1 arm starts with (4, 0x13).
@@ -10316,10 +10316,10 @@ pub unsafe fn home_button_start_left_event(menu: usize, button_table: usize) {
                             let pane_view_2 = HbmLytPane::at(pane);
                             let _ = platform::call1(FN_80171400, pane as u32);
                             pane_view_2.set_unk_14(1);
-                            platform::write_u32(menu + 0x1E, first as u32);
-                            home_button.set_unk_1c(0);
+                            home_button.set_unk_78(first as u32);
+                            home_button.set_unk_70(0);
                         } else {
-                            home_button.set_unk_1c(first as u32);
+                            home_button.set_unk_70(first as u32);
                         }
                     }
                 }
