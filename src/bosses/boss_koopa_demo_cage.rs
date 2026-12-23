@@ -180,13 +180,13 @@ pub unsafe fn fn_80c295c0() -> usize {
     let this = platform::call1(0x8016_28C0, 0x6B0) as usize;
     if this != 0 {
         platform::call1(0x8009_4E80, this as u32);
-        platform::write_u32(this + 0x60, crate::platform::rel(0x80C6_2900));
-        platform::call1(0x8006_9020, (this + 0x524) as u32);
-        platform::write_u32(this + 0x544, 0);
-        platform::call1(0x8016_9CD0, (this + 0x548) as u32);
-        platform::call1(0x8016_8D10, (this + 0x588) as u32);
-        platform::write_u32(this + 0x588, crate::platform::rel(0x80C6_0960));
-        platform::call1(0x8007_F7A0, (this + 0x5C4) as u32);
+        platform::write_u32(this + DaEnBossKoopaDemoCage::OFFSET_VPTR, crate::platform::rel(0x80C6_2900));
+        platform::call1(0x8006_9020, (this + DaEnBossKoopaDemoCage::OFFSET_UNK_524) as u32);
+        DaEnBossKoopaDemoCage::at(this).set_unk_544(0);
+        platform::call1(0x8016_9CD0, (this + DaEnBossKoopaDemoCage::OFFSET_UNK_548) as u32);
+        platform::call1(0x8016_8D10, (this + DaEnBossKoopaDemoCage::OFFSET_UNK_588) as u32);
+        DaEnBossKoopaDemoCage::at(this).set_unk_588(crate::platform::rel(0x80C6_0960));
+        platform::call1(0x8007_F7A0, (this + DaEnBossKoopaDemoCage::OFFSET_UNK_5C4) as u32);
     }
     this
 }
