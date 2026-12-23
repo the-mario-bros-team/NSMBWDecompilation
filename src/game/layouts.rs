@@ -13241,6 +13241,35 @@ impl AgOwnerChainNode {
     #[inline] pub unsafe fn set_owner(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_OWNER, v) }
 }
 
+/// `cheepCheepPointSource_c`
+#[derive(Clone, Copy)]
+pub struct CheepCheepPointSource { pub addr: u32 }
+impl CheepCheepPointSource {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_90: usize = 0x90;
+    #[inline] pub unsafe fn unk_90(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_90) }
+    #[inline] pub unsafe fn set_unk_90(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_90, v) }
+    pub const OFFSET_UNK_94: usize = 0x94;
+    #[inline] pub unsafe fn unk_94(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_94) }
+    #[inline] pub unsafe fn set_unk_94(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_94, v) }
+}
+
+/// `cheepCheepStage_c`
+#[derive(Clone, Copy)]
+pub struct CheepCheepStage { pub addr: u32 }
+impl CheepCheepStage {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_8FEC4: usize = 0x8fec4;
+    #[inline] pub unsafe fn unk_8fec4(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_8FEC4) }
+    #[inline] pub unsafe fn set_unk_8fec4(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_8FEC4, v) }
+}
+
 /// `cliffChikuwaOwner_c` : `dActor_c`
 #[derive(Clone, Copy)]
 pub struct CliffChikuwaOwner { pub addr: u32 }
@@ -15767,6 +15796,17 @@ impl DaEnKingKiller {
     #[inline] pub unsafe fn set_pose_frozen(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_POSE_FROZEN, v) }
 }
 
+/// `daEnPukuPartner_c` : `dActor_c`
+#[derive(Clone, Copy)]
+pub struct DaEnPukuPartner { pub addr: u32 }
+impl DaEnPukuPartner {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor(&self) -> DActor { DActor { addr: self.addr } }
+}
+
 /// `daEnPuku_c` : `dEn_c`
 #[derive(Clone, Copy)]
 pub struct DaEnPuku { pub addr: u32 }
@@ -15777,6 +15817,8 @@ impl DaEnPuku {
     /// The view of the object at `addr`.
     #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
     #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
+    pub const OFFSET_UNK_484: usize = 0x484;
+    #[inline] pub fn unk_484_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_484 as u32 }
     pub const OFFSET_HEAP_ALLOCATOR: usize = 0x524;
     #[inline] pub fn heap_allocator_addr(&self) -> u32 { self.addr + Self::OFFSET_HEAP_ALLOCATOR as u32 }
     pub const OFFSET_RES_FILE: usize = 0x540;
@@ -26001,6 +26043,17 @@ mod tests {
     }
 
     #[test]
+    fn cheep_cheep_point_source_c_layout() {
+        assert_eq!(CheepCheepPointSource::OFFSET_UNK_90, 0x90);
+        assert_eq!(CheepCheepPointSource::OFFSET_UNK_94, 0x94);
+    }
+
+    #[test]
+    fn cheep_cheep_stage_c_layout() {
+        assert_eq!(CheepCheepStage::OFFSET_UNK_8FEC4, 0x8fec4);
+    }
+
+    #[test]
     fn cliff_chikuwa_owner_c_layout() {
         assert_eq!(CliffChikuwaOwner::OFFSET_FORCE_STATE3, 0x5f4);
         assert_eq!(CliffChikuwaOwner::OFFSET_ANCHOR_X, 0x5f8);
@@ -26918,8 +26971,13 @@ mod tests {
     }
 
     #[test]
+    fn da_en_puku_partner_c_layout() {
+    }
+
+    #[test]
     fn da_en_puku_c_layout() {
         assert_eq!(DaEnPuku::SIZE, 0xec8);
+        assert_eq!(DaEnPuku::OFFSET_UNK_484, 0x484);
         assert_eq!(DaEnPuku::OFFSET_HEAP_ALLOCATOR, 0x524);
         assert_eq!(DaEnPuku::OFFSET_RES_FILE, 0x540);
         assert_eq!(DaEnPuku::OFFSET_MODEL, 0x544);
