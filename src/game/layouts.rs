@@ -14117,6 +14117,33 @@ impl SlipPenguinIce {
     #[inline] pub unsafe fn set_phase(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_PHASE, v) }
 }
 
+/// `KeronpaChild_c`
+#[derive(Clone, Copy)]
+pub struct KeronpaChild { pub addr: u32 }
+impl KeronpaChild {
+    pub const SIZE: usize = 0x50c;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_VTABLE: usize = 0x60;
+    #[inline] pub unsafe fn vtable(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_VTABLE) }
+    #[inline] pub unsafe fn set_vtable(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_VTABLE, v) }
+    pub const OFFSET_POS: usize = 0xac;
+    #[inline] pub fn pos(&self) -> Vec3 { Vec3 { addr: self.addr + Self::OFFSET_POS as u32 } }
+    pub const OFFSET_LIGHT_YAW: usize = 0x504;
+    #[inline] pub unsafe fn light_yaw(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_LIGHT_YAW) as i16 }
+    #[inline] pub unsafe fn set_light_yaw(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_LIGHT_YAW, v as u16) }
+    pub const OFFSET_NEXT_STEP: usize = 0x508;
+    #[inline] pub unsafe fn next_step(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_NEXT_STEP) }
+    #[inline] pub unsafe fn set_next_step(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_NEXT_STEP, v) }
+    pub const OFFSET_BACK_STEP: usize = 0x509;
+    #[inline] pub unsafe fn back_step(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_BACK_STEP) }
+    #[inline] pub unsafe fn set_back_step(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_BACK_STEP, v) }
+    pub const OFFSET_AIM_FLAG: usize = 0x50b;
+    #[inline] pub unsafe fn aim_flag(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_AIM_FLAG) }
+    #[inline] pub unsafe fn set_aim_flag(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_AIM_FLAG, v) }
+}
+
 /// `SnakeBlockHead_c` : `SnakeBlockSegment_c`
 #[derive(Clone, Copy)]
 pub struct SnakeBlockHead { pub addr: u32 }
@@ -14681,6 +14708,91 @@ impl DaEnJellyFish {
     pub const OFFSET_UNK_8C4: usize = 0x8c4;
     #[inline] pub unsafe fn unk_8c4(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_8C4) }
     #[inline] pub unsafe fn set_unk_8c4(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_8C4, v) }
+}
+
+/// `daEnKeronpa_c` : `dEn_c`
+#[derive(Clone, Copy)]
+pub struct DaEnKeronpa { pub addr: u32 }
+impl DaEnKeronpa {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
+    pub const OFFSET_RENDER_HEAP: usize = 0x524;
+    #[inline] pub fn render_heap_addr(&self) -> u32 { self.addr + Self::OFFSET_RENDER_HEAP as u32 }
+    pub const OFFSET_MODEL: usize = 0x540;
+    #[inline] pub unsafe fn model(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_MODEL) }
+    #[inline] pub unsafe fn set_model(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_MODEL, v) }
+    pub const OFFSET_BODY: usize = 0x544;
+    #[inline] pub fn body_addr(&self) -> u32 { self.addr + Self::OFFSET_BODY as u32 }
+    pub const OFFSET_ANIM: usize = 0x584;
+    #[inline] pub fn anim_addr(&self) -> u32 { self.addr + Self::OFFSET_ANIM as u32 }
+    pub const OFFSET_TEX_PAT: usize = 0x5bc;
+    #[inline] pub fn tex_pat_addr(&self) -> u32 { self.addr + Self::OFFSET_TEX_PAT as u32 }
+    pub const OFFSET_UNK_5C0: usize = 0x5c0;
+    #[inline] pub unsafe fn unk_5c0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_5C0) }
+    #[inline] pub unsafe fn set_unk_5c0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_5C0, v) }
+    pub const OFFSET_UNK_5C4: usize = 0x5c4;
+    #[inline] pub unsafe fn unk_5c4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_5C4) }
+    #[inline] pub unsafe fn set_unk_5c4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_5C4, v) }
+    pub const OFFSET_UNK_5C8: usize = 0x5c8;
+    #[inline] pub fn unk_5c8_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_5C8 as u32 }
+    pub const OFFSET_UNK_5E4: usize = 0x5e4;
+    #[inline] pub unsafe fn unk_5e4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_5E4) }
+    #[inline] pub unsafe fn set_unk_5e4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_5E4, v) }
+    pub const OFFSET_MAT_CLR: usize = 0x5e8;
+    #[inline] pub fn mat_clr_addr(&self) -> u32 { self.addr + Self::OFFSET_MAT_CLR as u32 }
+    pub const OFFSET_UNK_610: usize = 0x610;
+    #[inline] pub unsafe fn unk_610(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_610) }
+    #[inline] pub unsafe fn set_unk_610(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_610, v) }
+    pub const OFFSET_TRAIL: usize = 0x614;
+    #[inline] pub fn trail_addr(&self) -> u32 { self.addr + Self::OFFSET_TRAIL as u32 }
+    pub const OFFSET_SAMPLES: usize = 0x814;
+    #[inline] pub fn samples_addr(&self) -> u32 { self.addr + Self::OFFSET_SAMPLES as u32 }
+    pub const OFFSET_CHILD_IDS: usize = 0x914;
+    #[inline] pub fn child_ids_addr(&self) -> u32 { self.addr + Self::OFFSET_CHILD_IDS as u32 }
+    pub const OFFSET_EFFECT: usize = 0x924;
+    #[inline] pub fn effect_addr(&self) -> u32 { self.addr + Self::OFFSET_EFFECT as u32 }
+    pub const OFFSET_UNK_A38: usize = 0xa38;
+    #[inline] pub unsafe fn unk_a38(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_A38) }
+    #[inline] pub unsafe fn set_unk_a38(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_A38, v) }
+    pub const OFFSET_UNK_A3C: usize = 0xa3c;
+    #[inline] pub unsafe fn unk_a3c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_A3C) }
+    #[inline] pub unsafe fn set_unk_a3c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_A3C, v) }
+    pub const OFFSET_UNK_A40: usize = 0xa40;
+    #[inline] pub unsafe fn unk_a40(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_A40) }
+    #[inline] pub unsafe fn set_unk_a40(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_A40, v) }
+    pub const OFFSET_UNK_A41: usize = 0xa41;
+    #[inline] pub unsafe fn unk_a41(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_A41) }
+    #[inline] pub unsafe fn set_unk_a41(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_A41, v) }
+    pub const OFFSET_UNK_A44: usize = 0xa44;
+    #[inline] pub unsafe fn unk_a44(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_A44) }
+    #[inline] pub unsafe fn set_unk_a44(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_A44, v) }
+    pub const OFFSET_UNK_A48: usize = 0xa48;
+    #[inline] pub unsafe fn unk_a48(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_A48) }
+    #[inline] pub unsafe fn set_unk_a48(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_A48, v) }
+    pub const OFFSET_HEADING: usize = 0xa4e;
+    #[inline] pub unsafe fn heading(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_HEADING) as i16 }
+    #[inline] pub unsafe fn set_heading(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_HEADING, v as u16) }
+    pub const OFFSET_MOVE_TIMER: usize = 0xa50;
+    #[inline] pub unsafe fn move_timer(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_MOVE_TIMER) }
+    #[inline] pub unsafe fn set_move_timer(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_MOVE_TIMER, v) }
+    pub const OFFSET_PINCH_FLAG: usize = 0xa52;
+    #[inline] pub unsafe fn pinch_flag(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_PINCH_FLAG) }
+    #[inline] pub unsafe fn set_pinch_flag(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_PINCH_FLAG, v) }
+    pub const OFFSET_CHILD_INDEX: usize = 0xa53;
+    #[inline] pub unsafe fn child_index(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_CHILD_INDEX) }
+    #[inline] pub unsafe fn set_child_index(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_CHILD_INDEX, v) }
+    pub const OFFSET_SAVED_CHILD_INDEX: usize = 0xa54;
+    #[inline] pub unsafe fn saved_child_index(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_SAVED_CHILD_INDEX) }
+    #[inline] pub unsafe fn set_saved_child_index(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_SAVED_CHILD_INDEX, v) }
+    pub const OFFSET_EXPLODE_COUNT: usize = 0xa55;
+    #[inline] pub unsafe fn explode_count(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_EXPLODE_COUNT) }
+    #[inline] pub unsafe fn set_explode_count(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_EXPLODE_COUNT, v) }
+    pub const OFFSET_TRAIL_COUNT: usize = 0xa56;
+    #[inline] pub unsafe fn trail_count(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_TRAIL_COUNT) }
+    #[inline] pub unsafe fn set_trail_count(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_TRAIL_COUNT, v) }
 }
 
 /// `daEnKild_c` : `dEn_c`
@@ -24674,6 +24786,17 @@ mod tests {
     }
 
     #[test]
+    fn keronpa_child_c_layout() {
+        assert_eq!(KeronpaChild::SIZE, 0x50c);
+        assert_eq!(KeronpaChild::OFFSET_VTABLE, 0x60);
+        assert_eq!(KeronpaChild::OFFSET_POS, 0xac);
+        assert_eq!(KeronpaChild::OFFSET_LIGHT_YAW, 0x504);
+        assert_eq!(KeronpaChild::OFFSET_NEXT_STEP, 0x508);
+        assert_eq!(KeronpaChild::OFFSET_BACK_STEP, 0x509);
+        assert_eq!(KeronpaChild::OFFSET_AIM_FLAG, 0x50b);
+    }
+
+    #[test]
     fn snake_block_head_c_layout() {
         assert_eq!(SnakeBlockHead::SIZE, 0x1bc);
         assert_eq!(SnakeBlockHead::OFFSET_SCALE_INDEX, 0x1b8);
@@ -24884,6 +25007,38 @@ mod tests {
         assert_eq!(DaEnJellyFish::OFFSET_UNK_8BC, 0x8bc);
         assert_eq!(DaEnJellyFish::OFFSET_UNK_8C0, 0x8c0);
         assert_eq!(DaEnJellyFish::OFFSET_UNK_8C4, 0x8c4);
+    }
+
+    #[test]
+    fn da_en_keronpa_c_layout() {
+        assert_eq!(DaEnKeronpa::OFFSET_RENDER_HEAP, 0x524);
+        assert_eq!(DaEnKeronpa::OFFSET_MODEL, 0x540);
+        assert_eq!(DaEnKeronpa::OFFSET_BODY, 0x544);
+        assert_eq!(DaEnKeronpa::OFFSET_ANIM, 0x584);
+        assert_eq!(DaEnKeronpa::OFFSET_TEX_PAT, 0x5bc);
+        assert_eq!(DaEnKeronpa::OFFSET_UNK_5C0, 0x5c0);
+        assert_eq!(DaEnKeronpa::OFFSET_UNK_5C4, 0x5c4);
+        assert_eq!(DaEnKeronpa::OFFSET_UNK_5C8, 0x5c8);
+        assert_eq!(DaEnKeronpa::OFFSET_UNK_5E4, 0x5e4);
+        assert_eq!(DaEnKeronpa::OFFSET_MAT_CLR, 0x5e8);
+        assert_eq!(DaEnKeronpa::OFFSET_UNK_610, 0x610);
+        assert_eq!(DaEnKeronpa::OFFSET_TRAIL, 0x614);
+        assert_eq!(DaEnKeronpa::OFFSET_SAMPLES, 0x814);
+        assert_eq!(DaEnKeronpa::OFFSET_CHILD_IDS, 0x914);
+        assert_eq!(DaEnKeronpa::OFFSET_EFFECT, 0x924);
+        assert_eq!(DaEnKeronpa::OFFSET_UNK_A38, 0xa38);
+        assert_eq!(DaEnKeronpa::OFFSET_UNK_A3C, 0xa3c);
+        assert_eq!(DaEnKeronpa::OFFSET_UNK_A40, 0xa40);
+        assert_eq!(DaEnKeronpa::OFFSET_UNK_A41, 0xa41);
+        assert_eq!(DaEnKeronpa::OFFSET_UNK_A44, 0xa44);
+        assert_eq!(DaEnKeronpa::OFFSET_UNK_A48, 0xa48);
+        assert_eq!(DaEnKeronpa::OFFSET_HEADING, 0xa4e);
+        assert_eq!(DaEnKeronpa::OFFSET_MOVE_TIMER, 0xa50);
+        assert_eq!(DaEnKeronpa::OFFSET_PINCH_FLAG, 0xa52);
+        assert_eq!(DaEnKeronpa::OFFSET_CHILD_INDEX, 0xa53);
+        assert_eq!(DaEnKeronpa::OFFSET_SAVED_CHILD_INDEX, 0xa54);
+        assert_eq!(DaEnKeronpa::OFFSET_EXPLODE_COUNT, 0xa55);
+        assert_eq!(DaEnKeronpa::OFFSET_TRAIL_COUNT, 0xa56);
     }
 
     #[test]
