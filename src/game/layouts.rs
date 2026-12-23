@@ -25537,6 +25537,9 @@ impl DaEnTogeMet {
     /// The view of the object at `addr`.
     #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
     #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
+    pub const OFFSET_UNK_B: usize = 0xb;
+    #[inline] pub unsafe fn unk_b(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_B) }
+    #[inline] pub unsafe fn set_unk_b(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_B, v) }
     pub const OFFSET_HEAP: usize = 0x524;
     #[inline] pub fn heap_addr(&self) -> u32 { self.addr + Self::OFFSET_HEAP as u32 }
     pub const OFFSET_RES_FILE: usize = 0x540;
@@ -124404,6 +124407,7 @@ mod tests {
     #[test]
     fn da_en_toge_met_c_layout() {
         assert_eq!(DaEnTogeMet::SIZE, 0x7f8);
+        assert_eq!(DaEnTogeMet::OFFSET_UNK_B, 0xb);
         assert_eq!(DaEnTogeMet::OFFSET_HEAP, 0x524);
         assert_eq!(DaEnTogeMet::OFFSET_RES_FILE, 0x540);
         assert_eq!(DaEnTogeMet::OFFSET_MODEL, 0x544);
