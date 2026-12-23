@@ -7,7 +7,8 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
-use crate::game::layouts::{DActor, DaEnPolter};
+use crate::game::layouts::{DActor};
+use crate::game::layouts::{DaEnPolter};
 use crate::game::layouts::{DBaseActor, DEn, PolterContact, PolterPlayer, PolterPlayerSlot, PolterReference, PolterTarget};
 
 /// `dEffActorMng_c::createBlockFragEff( mVec3_c&, unsigned long, signed char )`.

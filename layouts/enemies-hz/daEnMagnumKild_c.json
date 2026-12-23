@@ -11,6 +11,24 @@
       "note": "passed to the heap constructor 0x80069020 in alloc_killer_actor"
     },
     {
+      "offset": 1348,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_544"
+    },
+    {
+      "offset": 1352,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_548"
+    },
+    {
+      "offset": 1356,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_54c"
+    },
+    {
       "offset": 1420,
       "size": 64,
       "type": "mdl_c",

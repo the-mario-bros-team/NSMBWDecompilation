@@ -7,6 +7,7 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::{DActor, DaEnMagnumKild};
 use super::common_ag::*;
 use crate::platform::rel;
 
@@ -36,34 +37,35 @@ use crate::platform::rel;
 /// explicit; class identity comes from the adjacent `daEnKiller_c` table.
 pub unsafe fn alloc_killer_actor() -> usize {
     let base = call1(F_BASE_NW, 0xE48) as usize;
+    let kild = DaEnMagnumKild::at(base);
     if base != 0 {
         call1(D_EN_CT, base as u32);
-        platform::write_u32(base + 0x60, crate::platform::rel(0x80B5_4118));
-        call1(D_HEAP_ALLOCATOR_CT, (base + 0x528) as u32);
-        platform::write_u32(base + 0x544, 0);
-        platform::write_u32(base + 0x548, 0);
-        platform::write_u32(base + 0x54C, 0);
+        platform::write_u32(base + DActor::OFFSET_VPTR, crate::platform::rel(0x80B5_4118));
+        call1(D_HEAP_ALLOCATOR_CT, kild.heap_addr());
+        kild.set_unk_544(0);
+        kild.set_unk_548(0);
+        kild.set_unk_54c(0);
         let mut off = 0x550;
         while off < 0x58C {
             platform::write_u32(base + off, 0);
             off += 4;
         }
-        call1(MDL_CT, (base + 0x58C) as u32);
-        call1(MDL_CT, (base + 0x5CC) as u32);
+        call1(MDL_CT, kild.model_a_addr());
+        call1(MDL_CT, kild.model_b_addr());
         call5(
             CONSTRUCT_ARRAY,
-            (base + 0x60C) as u32,
+            kild.model_pool_addr(),
             0x8016_9CD0,
             0x8016_9D20,
             0x40,
             0x10,
         );
-        call1(FANM_CT, (base + 0xA0C) as u32);
-        platform::write_u32(base + 0xA0C, crate::platform::rel(0x80B3_30E0));
-        call1(D_BG_CTR_CT, (base + 0xA60) as u32);
+        call1(FANM_CT, kild.anim_addr());
+        platform::write_u32(kild.anim_addr() as usize, crate::platform::rel(0x80B3_30E0));
+        call1(D_BG_CTR_CT, kild.bg_ctr().addr);
         call5(
             CONSTRUCT_ARRAY,
-            (base + 0xBB8) as u32,
+            kild.slots_a_addr(),
             crate::platform::rel(0x80A2_FC50),
             crate::platform::rel(0x80A0_0200),
             0x0C,
@@ -71,7 +73,7 @@ pub unsafe fn alloc_killer_actor() -> usize {
         );
         call5(
             CONSTRUCT_ARRAY,
-            (base + 0xC90) as u32,
+            kild.slots_b_addr(),
             crate::platform::rel(0x80A2_FC50),
             crate::platform::rel(0x80A0_0200),
             0x0C,

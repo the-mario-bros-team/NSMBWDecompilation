@@ -7,7 +7,8 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
-use crate::game::layouts::{DActor, DaEnChoropu};
+use crate::game::layouts::{DActor};
+use crate::game::layouts::{DaEnChoropu};
 use crate::game::layouts::{DBaseActor, FumiRecord};
 
 /// `dBg_c::CoinGetBitSet( unsigned short, unsigned short, int )`.

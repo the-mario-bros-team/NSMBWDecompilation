@@ -25462,6 +25462,15 @@ impl DaEnMagnumKild {
     #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
     pub const OFFSET_HEAP: usize = 0x528;
     #[inline] pub fn heap_addr(&self) -> u32 { self.addr + Self::OFFSET_HEAP as u32 }
+    pub const OFFSET_UNK_544: usize = 0x544;
+    #[inline] pub unsafe fn unk_544(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_544) }
+    #[inline] pub unsafe fn set_unk_544(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_544, v) }
+    pub const OFFSET_UNK_548: usize = 0x548;
+    #[inline] pub unsafe fn unk_548(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_548) }
+    #[inline] pub unsafe fn set_unk_548(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_548, v) }
+    pub const OFFSET_UNK_54C: usize = 0x54c;
+    #[inline] pub unsafe fn unk_54c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_54C) }
+    #[inline] pub unsafe fn set_unk_54c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_54C, v) }
     pub const OFFSET_MODEL_A: usize = 0x58c;
     #[inline] pub fn model_a_addr(&self) -> u32 { self.addr + Self::OFFSET_MODEL_A as u32 }
     pub const OFFSET_MODEL_B: usize = 0x5cc;
@@ -25842,8 +25851,14 @@ impl DaEnOPNeedleD {
     #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
     pub const OFFSET_HEAP: usize = 0x524;
     #[inline] pub fn heap_addr(&self) -> u32 { self.addr + Self::OFFSET_HEAP as u32 }
+    pub const OFFSET_UNK_540: usize = 0x540;
+    #[inline] pub unsafe fn unk_540(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_540) }
+    #[inline] pub unsafe fn set_unk_540(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_540, v) }
     pub const OFFSET_MODEL: usize = 0x544;
     #[inline] pub fn model_addr(&self) -> u32 { self.addr + Self::OFFSET_MODEL as u32 }
+    pub const OFFSET_UNK_560: usize = 0x560;
+    #[inline] pub unsafe fn unk_560(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_560) }
+    #[inline] pub unsafe fn set_unk_560(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_560, v) }
     pub const OFFSET_GRID_CTRL: usize = 0x564;
     #[inline] pub fn grid_ctrl_addr(&self) -> u32 { self.addr + Self::OFFSET_GRID_CTRL as u32 }
     pub const OFFSET_STATE: usize = 0x57c;
@@ -25869,8 +25884,14 @@ impl DaEnOPNeedleL {
     #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
     pub const OFFSET_HEAP: usize = 0x524;
     #[inline] pub fn heap_addr(&self) -> u32 { self.addr + Self::OFFSET_HEAP as u32 }
+    pub const OFFSET_UNK_540: usize = 0x540;
+    #[inline] pub unsafe fn unk_540(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_540) }
+    #[inline] pub unsafe fn set_unk_540(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_540, v) }
     pub const OFFSET_MODEL: usize = 0x544;
     #[inline] pub fn model_addr(&self) -> u32 { self.addr + Self::OFFSET_MODEL as u32 }
+    pub const OFFSET_UNK_560: usize = 0x560;
+    #[inline] pub unsafe fn unk_560(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_560) }
+    #[inline] pub unsafe fn set_unk_560(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_560, v) }
     pub const OFFSET_GRID_CTRL: usize = 0x564;
     #[inline] pub fn grid_ctrl_addr(&self) -> u32 { self.addr + Self::OFFSET_GRID_CTRL as u32 }
     pub const OFFSET_STATE: usize = 0x57c;
@@ -26122,6 +26143,9 @@ impl DaEnObjPolToride {
     #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
     pub const OFFSET_HEAP: usize = 0x524;
     #[inline] pub fn heap_addr(&self) -> u32 { self.addr + Self::OFFSET_HEAP as u32 }
+    pub const OFFSET_UNK_540: usize = 0x540;
+    #[inline] pub unsafe fn unk_540(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_540) }
+    #[inline] pub unsafe fn set_unk_540(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_540, v) }
     pub const OFFSET_MODEL: usize = 0x544;
     #[inline] pub fn model_addr(&self) -> u32 { self.addr + Self::OFFSET_MODEL as u32 }
     pub const OFFSET_GRID_CTRL: usize = 0x564;
@@ -126017,6 +126041,9 @@ mod tests {
     #[test]
     fn da_en_magnum_kild_c_layout() {
         assert_eq!(DaEnMagnumKild::OFFSET_HEAP, 0x528);
+        assert_eq!(DaEnMagnumKild::OFFSET_UNK_544, 0x544);
+        assert_eq!(DaEnMagnumKild::OFFSET_UNK_548, 0x548);
+        assert_eq!(DaEnMagnumKild::OFFSET_UNK_54C, 0x54c);
         assert_eq!(DaEnMagnumKild::OFFSET_MODEL_A, 0x58c);
         assert_eq!(DaEnMagnumKild::OFFSET_MODEL_B, 0x5cc);
         assert_eq!(DaEnMagnumKild::OFFSET_MODEL_POOL, 0x60c);
@@ -126162,7 +126189,9 @@ mod tests {
     #[test]
     fn da_en_op_needle_d_c_layout() {
         assert_eq!(DaEnOPNeedleD::OFFSET_HEAP, 0x524);
+        assert_eq!(DaEnOPNeedleD::OFFSET_UNK_540, 0x540);
         assert_eq!(DaEnOPNeedleD::OFFSET_MODEL, 0x544);
+        assert_eq!(DaEnOPNeedleD::OFFSET_UNK_560, 0x560);
         assert_eq!(DaEnOPNeedleD::OFFSET_GRID_CTRL, 0x564);
         assert_eq!(DaEnOPNeedleD::OFFSET_STATE, 0x57c);
         assert_eq!(DaEnOPNeedleD::OFFSET_BG_CTR, 0x5dc);
@@ -126174,7 +126203,9 @@ mod tests {
     #[test]
     fn da_en_op_needle_l_c_layout() {
         assert_eq!(DaEnOPNeedleL::OFFSET_HEAP, 0x524);
+        assert_eq!(DaEnOPNeedleL::OFFSET_UNK_540, 0x540);
         assert_eq!(DaEnOPNeedleL::OFFSET_MODEL, 0x544);
+        assert_eq!(DaEnOPNeedleL::OFFSET_UNK_560, 0x560);
         assert_eq!(DaEnOPNeedleL::OFFSET_GRID_CTRL, 0x564);
         assert_eq!(DaEnOPNeedleL::OFFSET_STATE, 0x57c);
         assert_eq!(DaEnOPNeedleL::OFFSET_BG_CTR, 0x5dc);
@@ -126270,6 +126301,7 @@ mod tests {
     #[test]
     fn da_en_obj_pol_toride_c_layout() {
         assert_eq!(DaEnObjPolToride::OFFSET_HEAP, 0x524);
+        assert_eq!(DaEnObjPolToride::OFFSET_UNK_540, 0x540);
         assert_eq!(DaEnObjPolToride::OFFSET_MODEL, 0x544);
         assert_eq!(DaEnObjPolToride::OFFSET_GRID_CTRL, 0x564);
         assert_eq!(DaEnObjPolToride::OFFSET_STATE_METHOD, 0x57c);

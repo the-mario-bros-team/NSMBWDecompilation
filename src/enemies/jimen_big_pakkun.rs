@@ -8,7 +8,8 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
-use crate::game::layouts::{DActor, DaEnJimenBigPakkun};
+use crate::game::layouts::{DActor};
+use crate::game::layouts::{DaEnJimenBigPakkun};
 use crate::platform::rel;
 use super::common_ag::*;
 

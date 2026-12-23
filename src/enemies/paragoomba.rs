@@ -9,8 +9,9 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::{DActor};
 use crate::game::layouts::{DBaseActor};
-use crate::game::layouts::{DActor, DaEnPataKuribo};
+use crate::game::layouts::{DaEnPataKuribo};
 use crate::game::layouts::{DActorMultiState, DEn, WingSub};
 
 /// `m3d::fanm_c::checkFrame( float ) const`.

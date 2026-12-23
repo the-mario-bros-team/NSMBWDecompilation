@@ -6,7 +6,8 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
-use crate::game::layouts::{DActor, DaEnWaterPakkun};
+use crate::game::layouts::{DActor};
+use crate::game::layouts::{DaEnWaterPakkun};
 use crate::game::layouts::{DActorMultiState, DBaseActor, DEn, FBase};
 
 /// `dEn_c::fumistepSE( dActor_c* )`.

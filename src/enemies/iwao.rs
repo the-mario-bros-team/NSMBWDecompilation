@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::{DActor};
 use super::common_ag::*;
 use crate::platform::rel;
 
@@ -33,7 +34,7 @@ pub unsafe fn da_en_iwao_c_class_init() -> usize {
     let base = call1(F_BASE_NW, 0x528) as usize;
     if base != 0 {
         call1(D_EN_CT, base as u32);
-        platform::write_u32(base + 0x60, rel(VT_80B4F2F0) as u32);
+        platform::write_u32(base + DActor::OFFSET_VPTR, rel(VT_80B4F2F0) as u32);
     }
     base
 }

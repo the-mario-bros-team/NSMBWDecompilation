@@ -8,8 +8,9 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::{DActor};
 use crate::game::layouts::{DBaseActor};
-use crate::game::layouts::{DActor, DaEnNoko};
+use crate::game::layouts::{DaEnNoko};
 use crate::game::layouts::{DActorMultiState, DEn, FBase};
 
 /// `daEnShell_c::createShell( const char*, const char*, const char*, const char*, float )`.

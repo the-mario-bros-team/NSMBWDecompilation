@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::{DActor};
 use super::common_ag::*;
 use crate::platform::rel;
 
@@ -33,7 +34,7 @@ pub unsafe fn alloc_hanachan_actor() -> usize {
     let base = call1(F_BASE_NW, 0x528) as usize;
     if base != 0 {
         call1(D_EN_CT, base as u32);
-        platform::write_u32(base + 0x60, crate::platform::rel(0x80B4_B4E4));
+        platform::write_u32(base + DActor::OFFSET_VPTR, crate::platform::rel(0x80B4_B4E4));
     }
     base
 }

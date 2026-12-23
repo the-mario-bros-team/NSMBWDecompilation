@@ -7,6 +7,7 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::{DActor, DaEnOPNeedleD};
 use super::common_ag::*;
 use crate::platform::rel;
 
@@ -38,39 +39,40 @@ const S_STATE_METHOD_USR_FI_CT: usize = 0x8015_FC90;
 /// high - the size, the shared header and the final vtable are literal.
 pub unsafe fn da_en_op_needle_d_c_class_init() -> usize {
     let actor = call1(F_BASE_NW, 0x4CE0) as usize;
+    let needle = DaEnOPNeedleD::at(actor);
     if actor != 0 {
         call1(D_EN_CT, actor as u32);
-        platform::write_u32(actor + 0x60, rel(EN80_VT_80B5C250));
-        call1(D_HEAP_ALLOCATOR_CT, (actor + 0x524) as u32);
-        platform::write_u32(actor + 0x540, 0);
-        call1(SMDL_CT, (actor + 0x544) as u32);
-        platform::write_u32(actor + 0x560, 0);
-        platform::write_u32(actor + 0x564, rel(EN80_PTR_80B575B8));
+        platform::write_u32(actor + DActor::OFFSET_VPTR, rel(EN80_VT_80B5C250));
+        call1(D_HEAP_ALLOCATOR_CT, needle.heap_addr());
+        needle.set_unk_540(0);
+        call1(SMDL_CT, needle.model_addr());
+        needle.set_unk_560(0);
+        platform::write_u32(needle.grid_ctrl_addr() as usize, rel(EN80_PTR_80B575B8));
         platform::write_u32(actor + 0x568, rel(EN80_PTR_80B56E48));
         platform::write_u32(actor + 0x56C, rel(EN80_PTR_80B575E8));
         platform::write_u32(actor + 0x570, rel(EN80_PTR_80B57600));
-        platform::write_u32(actor + 0x574, (actor + 0x564) as u32);
+        platform::write_u32(actor + 0x574, needle.grid_ctrl_addr());
         platform::write_u32(actor + 0x578, 0);
         call4(
             S_STATE_METHOD_USR_FI_CT,
-            (actor + 0x57C) as u32,
+            needle.state_addr(),
             (actor + 0x568) as u32,
             (actor + 0x56C) as u32,
             EN80_CB_80377A04,
         );
-        platform::write_u32(actor + 0x564, rel(EN80_PTR_80B57588));
-        call1(D_BG_CTR_CT, (actor + 0x5DC) as u32);
-        call1(D_HEAP_ALLOCATOR_CT, (actor + 0x6DC) as u32);
+        platform::write_u32(needle.grid_ctrl_addr() as usize, rel(EN80_PTR_80B57588));
+        call1(D_BG_CTR_CT, needle.bg_ctr_addr());
+        call1(D_HEAP_ALLOCATOR_CT, needle.heap_b_addr());
         call5(
             CONSTRUCT_ARRAY,
-            (actor + 0x6F8) as u32,
+            needle.needles_addr(),
             rel(EN65_FN_80AD5050),
             rel(EN65_FN_80AD51C0),
             0x2290,
             2,
         );
-        platform::write_u32(actor + 0x60, rel(EN80_VT_80B5C9E4));
-        call1(D_CC_CT, (actor + 0x4C30) as u32);
+        platform::write_u32(actor + DActor::OFFSET_VPTR, rel(EN80_VT_80B5C9E4));
+        call1(D_CC_CT, needle.node_addr());
     }
     actor
 }

@@ -7,7 +7,8 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
-use crate::game::layouts::{DActor, DaEnIgaKuribo};
+use crate::game::layouts::{DActor};
+use crate::game::layouts::{DaEnIgaKuribo};
 use crate::game::layouts::{DActorMultiState, DBaseActor};
 
 /// `m3d::bmdl_c::removeAnm( nw4r::g3d::ScnMdlSimple::AnmObjType )`.

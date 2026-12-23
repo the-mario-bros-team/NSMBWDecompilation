@@ -10,8 +10,9 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::{DActor};
 use crate::game::layouts::{DBaseActor};
-use crate::game::layouts::{DActor, DaEnParaBomhei};
+use crate::game::layouts::{DaEnParaBomhei};
 use crate::game::layouts::{MdlNode};
 use super::common_ag::*;
 use crate::platform::rel;

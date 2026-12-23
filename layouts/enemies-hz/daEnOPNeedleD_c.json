@@ -11,11 +11,23 @@
       "note": "heap constructor 0x80069020 on it (name from layouts/enemies-hz/daEnOPNeedleUD_c.json)"
     },
     {
+      "offset": 1344,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_540"
+    },
+    {
       "offset": 1348,
       "size": 4,
       "type": "smdl_c:0x1C",
       "name": "model",
       "note": "m3d::smdl_c constructor 0x8016A2F0 (name from daEnOPNeedleUD_c.json)"
+    },
+    {
+      "offset": 1376,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_560"
     },
     {
       "offset": 1380,

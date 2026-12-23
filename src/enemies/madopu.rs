@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::{DActor};
 use super::common_ag::*;
 use crate::platform::rel;
 
@@ -34,7 +35,7 @@ pub unsafe fn da_en_madopu_c_class_init() -> usize {
     let object = call1(F_BASE_NW, 0x528) as usize;
     if object != 0 {
         call1(D_EN_CT, object as u32);
-        platform::write_u32(object + 0x60, rel(W101_VT_80B57AA8));
+        platform::write_u32(object + DActor::OFFSET_VPTR, rel(W101_VT_80B57AA8));
     }
     object
 }
