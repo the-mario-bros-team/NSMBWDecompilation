@@ -16365,6 +16365,46 @@ impl DaEnGakeNoko {
     #[inline] pub unsafe fn set_unk_718(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_718, v) }
 }
 
+/// `daEnGessoChild_c` : `dEn_c`
+#[derive(Clone, Copy)]
+pub struct DaEnGessoChild { pub addr: u32 }
+impl DaEnGessoChild {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
+    pub const OFFSET_UNK_524: usize = 0x524;
+    #[inline] pub fn unk_524_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_524 as u32 }
+    pub const OFFSET_UNK_540: usize = 0x540;
+    #[inline] pub unsafe fn unk_540(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_540) }
+    #[inline] pub unsafe fn set_unk_540(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_540, v) }
+    pub const OFFSET_UNK_544: usize = 0x544;
+    #[inline] pub unsafe fn unk_544(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_544) }
+    #[inline] pub unsafe fn set_unk_544(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_544, v) }
+    pub const OFFSET_UNK_584: usize = 0x584;
+    #[inline] pub unsafe fn unk_584(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_584) }
+    #[inline] pub unsafe fn set_unk_584(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_584, v) }
+    pub const OFFSET_UNK_5BC: usize = 0x5bc;
+    #[inline] pub unsafe fn unk_5bc(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_5BC) }
+    #[inline] pub unsafe fn set_unk_5bc(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_5BC, v) }
+    pub const OFFSET_UNK_5BD: usize = 0x5bd;
+    #[inline] pub unsafe fn unk_5bd(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_5BD) }
+    #[inline] pub unsafe fn set_unk_5bd(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_5BD, v) }
+    pub const OFFSET_UNK_5BE: usize = 0x5be;
+    #[inline] pub unsafe fn unk_5be(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_5BE) }
+    #[inline] pub unsafe fn set_unk_5be(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_5BE, v) }
+    pub const OFFSET_UNK_5BF: usize = 0x5bf;
+    #[inline] pub unsafe fn unk_5bf(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_5BF) }
+    #[inline] pub unsafe fn set_unk_5bf(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_5BF, v) }
+    pub const OFFSET_UNK_5C0: usize = 0x5c0;
+    #[inline] pub unsafe fn unk_5c0(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_5C0) }
+    #[inline] pub unsafe fn set_unk_5c0(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_5C0, v) }
+    pub const OFFSET_UNK_5C1: usize = 0x5c1;
+    #[inline] pub unsafe fn unk_5c1(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_5C1) }
+    #[inline] pub unsafe fn set_unk_5c1(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_5C1, v) }
+}
+
 /// `daEnGessoOther_c` : `dActor_c`
 #[derive(Clone, Copy)]
 pub struct DaEnGessoOther { pub addr: u32 }
@@ -52649,6 +52689,20 @@ mod tests {
         assert_eq!(DaEnGakeNoko::OFFSET_UNK_711, 0x711);
         assert_eq!(DaEnGakeNoko::OFFSET_UNK_714, 0x714);
         assert_eq!(DaEnGakeNoko::OFFSET_UNK_718, 0x718);
+    }
+
+    #[test]
+    fn da_en_gesso_child_c_layout() {
+        assert_eq!(DaEnGessoChild::OFFSET_UNK_524, 0x524);
+        assert_eq!(DaEnGessoChild::OFFSET_UNK_540, 0x540);
+        assert_eq!(DaEnGessoChild::OFFSET_UNK_544, 0x544);
+        assert_eq!(DaEnGessoChild::OFFSET_UNK_584, 0x584);
+        assert_eq!(DaEnGessoChild::OFFSET_UNK_5BC, 0x5bc);
+        assert_eq!(DaEnGessoChild::OFFSET_UNK_5BD, 0x5bd);
+        assert_eq!(DaEnGessoChild::OFFSET_UNK_5BE, 0x5be);
+        assert_eq!(DaEnGessoChild::OFFSET_UNK_5BF, 0x5bf);
+        assert_eq!(DaEnGessoChild::OFFSET_UNK_5C0, 0x5c0);
+        assert_eq!(DaEnGessoChild::OFFSET_UNK_5C1, 0x5c1);
     }
 
     #[test]

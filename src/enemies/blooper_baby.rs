@@ -6,6 +6,8 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use super::common_ag::*;
+use crate::game::layouts::{DBaseActor, DaEnGessoChild};
 
 
 /// Binds the `swim` clip at frame `1.0` and raises the `+0x5BD` flag.
@@ -30,30 +32,31 @@ use crate::game::enemies::*;
 /// # Confidence
 /// high - the clip name, both rates and the flag store are explicit.
 pub unsafe fn fn_80a65e80(actor: usize) {
-    let mut clip = call2(FN_8023A0B0,
-        (actor + 0x540) as u32,
+    let gesso_child = DaEnGessoChild::at(actor);
+    let mut clip = call2(RES_FILE_GET_RES_ANM_CHR,
+        (actor + DaEnGessoChild::OFFSET_UNK_540) as u32,
         crate::platform::rel(STR_SWIM_80B48C74) as u32,
     ) as usize;
     let mut clip_slot = crate::platform::GuestLocal::new( [clip as u32]);
     call4(
-        FN_801651F0,
-        (actor + 0x584) as u32,
-        (actor + 0x544) as u32,
+        ANM_CHR_SET_ANM,
+        (actor + DaEnGessoChild::OFFSET_UNK_584) as u32,
+        (actor + DaEnGessoChild::OFFSET_UNK_544) as u32,
         clip_slot.as_mut_ptr() as u32,
         0,
     );
     call3_f64(
-        FN_80169F80,
+        MDL_SET_ANM,
         read_f32(crate::platform::rel(DAT_80B2D4E8)) as f64,
-        (actor + 0x544) as u32,
-        (actor + 0x584) as u32,
+        (actor + DaEnGessoChild::OFFSET_UNK_544) as u32,
+        (actor + DaEnGessoChild::OFFSET_UNK_584) as u32,
     );
     call2_f64(
-        FN_801680E0,
+        BANM_SET_RATE,
         read_f32(crate::platform::rel(DAT_80B2D4E8)) as f64,
-        (actor + 0x584) as u32,
+        (actor + DaEnGessoChild::OFFSET_UNK_584) as u32,
     );
-    platform::write_u8(actor + 0x5BD, 1);
+    gesso_child.set_unk_5bd(1);
 }
 
 /// Main `gessoMini` frame handler.
@@ -86,27 +89,28 @@ pub unsafe fn fn_80a65e80(actor: usize) {
 /// medium - every branch and table index is explicit; the exact meaning of
 /// the two direction bytes is inferred from the table contents.
 pub unsafe fn fn_80a65f90(actor: usize) {
+    let gesso_child = DaEnGessoChild::at(actor);
     if (platform::read_u32(DAT_8042A200) & 7) == 0 {
-        let y_index = platform::read_u8(actor + 0x5BF) as usize;
+        let y_index = gesso_child.unk_5bf() as usize;
         let y_limit = read_f32(crate::platform::rel(DAT_80B2D4C0) + y_index * 4);
         let y_speed = crate::game::layouts::DBaseActor::at(actor as usize).speed().y() - read_f32(crate::platform::rel(DAT_80B2D4B8) + y_index * 4);
         crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(y_speed);
         if y_speed == -y_limit {
-            let next = platform::read_u8(actor + 0x5BF).wrapping_add(1) & 1;
-            platform::write_u8(actor + 0x5BF, next);
+            let next = gesso_child.unk_5bf().wrapping_add(1) & 1;
+            gesso_child.set_unk_5bf(next);
         }
 
-        let x_index = platform::read_u8(actor + 0x5BE) as usize;
+        let x_index = gesso_child.unk_5be() as usize;
         let x_limit = read_f32(crate::platform::rel(DAT_80B2D4C0) + x_index * 4);
         let x_speed = crate::game::layouts::DBaseActor::at(actor as usize).speed().x() + read_f32(crate::platform::rel(DAT_80B2D4B8) + x_index * 4);
         crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(x_speed);
         if x_speed == x_limit {
-            let next = platform::read_u8(actor + 0x5BE).wrapping_add(1) & 1;
-            platform::write_u8(actor + 0x5BE, next);
+            let next = gesso_child.unk_5be().wrapping_add(1) & 1;
+            gesso_child.set_unk_5be(next);
         }
     }
 
-    call1(FN_8006CD40, actor as u32);
+    call1(D_BASE_ACTOR_POS_MOVE, actor as u32);
 
     // observed: the export keeps the `s16` sign test and only clamps the
     // negative branch to zero after adding the half-turn step.
@@ -121,16 +125,16 @@ pub unsafe fn fn_80a65f90(actor: usize) {
         crate::game::layouts::DBaseActor::at(actor as usize).angle().set_y((angle.wrapping_add(0x800) as u16) as i16);
     }
 
-    let holder = platform::read_u32(actor + 0x544) as usize;
+    let holder = gesso_child.unk_544() as usize;
     call1(
         platform::read_u32(holder + 0x1C) as usize,
-        (actor + 0x544) as u32,
+        (actor + DaEnGessoChild::OFFSET_UNK_544) as u32,
     );
 
-    let next = platform::read_u8(actor + 0x5C1).wrapping_sub(1);
-    platform::write_u8(actor + 0x5C1, next);
+    let next = gesso_child.unk_5c1().wrapping_sub(1);
+    gesso_child.set_unk_5c1(next);
     if next == 0 {
-        call1(FN_80162510, actor as u32);
+        call1(F_BASE_DELETE_REQUEST, actor as u32);
     }
 }
 
@@ -162,18 +166,19 @@ pub unsafe fn fn_80a65f90(actor: usize) {
 /// high - size, table, holder offsets and all three seeded bytes are
 /// explicit; the `gessoMini` label comes from [`fn_80a65850`].
 pub unsafe fn fn_80a65700() -> usize {
-    let actor = call1(FN_801628C0, 0x5C8) as usize;
+    let actor = call1(F_BASE_NW, 0x5C8) as usize;
+    let gesso_child = DaEnGessoChild::at(actor as usize);
     if actor != 0 {
-        call1(FN_80094E80, actor as u32);
-        platform::write_u32(actor + 0x60, crate::platform::rel(DAT_80B48C98) as u32);
-        call1(FN_80069020, (actor + 0x524) as u32);
-        platform::write_u32(actor + 0x540, 0);
-        call1(FN_80169CD0, (actor + 0x544) as u32);
-        call1(FN_80168D10, (actor + 0x584) as u32);
-        platform::write_u32(actor + 0x584, crate::platform::rel(DAT_80B330E0) as u32);
-        platform::write_u8(actor + 0x5BC, 1);
-        platform::write_u8(actor + 0x5BD, 1);
-        platform::write_u8(actor + 0x5C1, 0xFF);
+        call1(D_EN_CT, actor as u32);
+        platform::write_u32(actor + VPTR, crate::platform::rel(DAT_80B48C98) as u32);
+        call1(D_HEAP_ALLOCATOR_CT, gesso_child.unk_524_addr());
+        gesso_child.set_unk_540(0);
+        call1(MDL_CT, (actor + DaEnGessoChild::OFFSET_UNK_544) as u32);
+        call1(FANM_CT, (actor + DaEnGessoChild::OFFSET_UNK_584) as u32);
+        gesso_child.set_unk_584(crate::platform::rel(DAT_80B330E0) as u32);
+        gesso_child.set_unk_5bc(1);
+        gesso_child.set_unk_5bd(1);
+        gesso_child.set_unk_5c1(0xFF);
     }
     actor
 }
@@ -204,9 +209,10 @@ pub unsafe fn fn_80a65700() -> usize {
 /// # Confidence
 /// high - both asset names, the clip names and every bind call are explicit.
 pub unsafe fn fn_80a65850(actor: usize) {
+    let gesso_child = DaEnGessoChild::at(actor);
     call5(
-        FN_800690C0,
-        (actor + 0x524) as u32,
+        D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
+        gesso_child.unk_524_addr(),
         0xFFFF_FFFF,
         platform::read_u32(DAT_80377C48),
         0,
@@ -214,42 +220,42 @@ pub unsafe fn fn_80a65850(actor: usize) {
     );
 
     let model = call3(
-        FN_800DF180,
+        D_RES_GET_RES,
         platform::read_u32(DAT_8042A038) + 4,
         crate::platform::rel(STR_GESSOMINI) as u32,
         crate::platform::rel(STR_G3D_GESSOMINI_BRRES) as u32,
     ) as usize;
-    platform::write_u32(actor + 0x540, model as u32);
+    gesso_child.set_unk_540(model as u32);
 
-    let body_clip = call2(FN_80239E30, (actor + 0x540) as u32, crate::platform::rel(STR_GESSOMINI) as u32) as usize;
+    let body_clip = call2(RES_FILE_GET_RES_MDL, (actor + DaEnGessoChild::OFFSET_UNK_540) as u32, crate::platform::rel(STR_GESSOMINI) as u32) as usize;
     let mut body_slot = crate::platform::GuestLocal::new( [body_clip as u32]);
     call6(
-        FN_80169D90,
-        (actor + 0x544) as u32,
+        MDL_CREATE,
+        (actor + DaEnGessoChild::OFFSET_UNK_544) as u32,
         body_slot.as_mut_ptr() as u32,
-        (actor + 0x524) as u32,
+        gesso_child.unk_524_addr(),
         0x20,
         1,
         0,
     );
-    call1(FN_80064BD0, (actor + 0x544) as u32);
+    call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, (actor + DaEnGessoChild::OFFSET_UNK_544) as u32);
 
     let swim_clip = call2(
-        FN_8023A0B0,
-        (actor + 0x540) as u32,
+        RES_FILE_GET_RES_ANM_CHR,
+        (actor + DaEnGessoChild::OFFSET_UNK_540) as u32,
         crate::platform::rel(STR_SWIM_80B48C74) as u32,
     ) as usize;
     let mut body_slot = crate::platform::GuestLocal::new( [body_clip as u32]);
     let mut swim_slot = crate::platform::GuestLocal::new( [swim_clip as u32]);
     call5(
-        FN_801650D0,
-        (actor + 0x584) as u32,
+        ANM_CHR_CREATE,
+        (actor + DaEnGessoChild::OFFSET_UNK_584) as u32,
         body_slot.as_mut_ptr() as u32,
         swim_slot.as_mut_ptr() as u32,
-        (actor + 0x524) as u32,
+        gesso_child.unk_524_addr(),
         0,
     );
-    call1(FN_800690E0, (actor + 0x524) as u32);
+    call1(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, gesso_child.unk_524_addr());
 }
 
 /// Copies a spawn position into `+0xAC..+0xB4` with a per-index z offset.
@@ -277,11 +283,13 @@ pub unsafe fn fn_80a65850(actor: usize) {
 /// # Confidence
 /// high - the copies, the index and the `10.0` scale are explicit.
 pub unsafe fn fn_80a65ce0(actor: usize, position: usize) {
-    platform::write_u32(actor + 0xAC, platform::read_u32(position));
-    platform::write_u32(actor + 0xB0, platform::read_u32(position + 4));
-    let index = platform::read_u8(actor + 0x5C0) as f64;
+    let body = DBaseActor::at(actor);
+    let gesso_child = DaEnGessoChild::at(actor);
+    body.pos().set_x(f32::from_bits(platform::read_u32(position)));
+    body.pos().set_y(f32::from_bits(platform::read_u32(position + 4)));
+    let index = gesso_child.unk_5c0() as f64;
     let z = read_f32(position + 8) - read_f32(crate::platform::rel(DAT_80B2D4D8)) * ((index + 1.0) as f32);
-    write_f32(actor + 0xB4, z);
+    body.pos().set_z(z);
 }
 
 /// Binds the `dead` clip at frame `0.0` and blend `1.0`.
@@ -306,26 +314,26 @@ pub unsafe fn fn_80a65ce0(actor: usize, position: usize) {
 /// # Confidence
 /// high - the clip name, frame, blend and both calls are explicit.
 pub unsafe fn fn_80a65d40(actor: usize) {
-    let mut clip = call2(FN_8023A0B0,
+    let mut clip = call2(RES_FILE_GET_RES_ANM_CHR,
         (actor + 0x540) as u32,
         crate::platform::rel(STR_DEAD_80B48C7C) as u32,
     ) as usize;
     let mut clip_slot = crate::platform::GuestLocal::new( [clip as u32]);
     call4(
-        FN_801651F0,
+        ANM_CHR_SET_ANM,
         (actor + 0x584) as u32,
         (actor + 0x544) as u32,
         clip_slot.as_mut_ptr() as u32,
         0,
     );
     call3_f64(
-        FN_80169F80,
+        MDL_SET_ANM,
         read_f32(crate::platform::rel(DAT_80B2D4C8)) as f64,
         (actor + 0x544) as u32,
         (actor + 0x584) as u32,
     );
     call2_f64(
-        FN_801680E0,
+        BANM_SET_RATE,
         read_f32(crate::platform::rel(DAT_80B2D4E8)) as f64,
         (actor + 0x584) as u32,
     );
@@ -362,13 +370,13 @@ pub unsafe fn fn_80a65d40(actor: usize) {
 pub unsafe fn fn_80a66110(actor: usize, mode: i32) -> usize {
     if actor != 0 {
         if actor + 0x584 != 0 {
-            call2(FN_80168D80, (actor + 0x584) as u32, 0);
+            call2(FANM_DT, (actor + 0x584) as u32, 0);
         }
-        call2(FN_80169D20, (actor + 0x544) as u32, 0xFFFF_FFFF);
-        call2(FN_80069060, (actor + 0x524) as u32, 0xFFFF_FFFF);
-        call2(FN_80095130, actor as u32, 0);
+        call2(MDL_DT, (actor + 0x544) as u32, 0xFFFF_FFFF);
+        call2(D_HEAP_ALLOCATOR_DT, (actor + 0x524) as u32, 0xFFFF_FFFF);
+        call2(D_EN_DT, actor as u32, 0);
         if mode > 0 {
-            call1(FN_80162920, actor as u32);
+            call1(F_BASE_DL, actor as u32);
         }
     }
     actor
@@ -401,9 +409,9 @@ pub unsafe fn fn_80a66110(actor: usize, mode: i32) -> usize {
 /// high - the body is identical to [`fn_80a65350`].
 pub unsafe fn fn_80a665c0(state: usize, mode: i32) -> usize {
     if state != 0 {
-        call2(FN_8015F800, state as u32, 0);
+        call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
-            call1(FN_802B9280, state as u32);
+            call1(DL, state as u32);
         }
     }
     state
@@ -435,9 +443,9 @@ pub unsafe fn fn_80a665c0(state: usize, mode: i32) -> usize {
 /// high - the body is identical to [`fn_80a65350`].
 pub unsafe fn fn_80a66620(state: usize, mode: i32) -> usize {
     if state != 0 {
-        call2(FN_8015F800, state as u32, 0);
+        call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
-            call1(FN_802B9280, state as u32);
+            call1(DL, state as u32);
         }
     }
     state
@@ -564,15 +572,15 @@ pub unsafe fn fn_80a66780(object: usize) -> usize {
 /// high - the two trims, the slot and the compare are literal.
 pub unsafe fn fn_80a66860(object: usize, name: usize) -> u32 {
     let mut candidate = name;
-    let found = call2(W124_FN_802E1C40, name as u32, 0x3A) as usize;
+    let found = call2(STRRCHR, name as u32, 0x3A) as usize;
     if found != 0 {
         candidate = found + 1;
     }
     let vtable = platform::read_u32(object) as usize;
     let own_name = call1(platform::read_u32(vtable + 0x20) as usize, object as u32) as usize;
-    let own_suffix = call2(W124_FN_802E1C40, own_name as u32, 0x3A) as usize;
+    let own_suffix = call2(STRRCHR, own_name as u32, 0x3A) as usize;
     // observed: the export adds 1 unconditionally, even when the search failed.
-    let result = call2(W124_FN_802E1AB4, (own_suffix + 1) as u32, candidate as u32);
+    let result = call2(STRCMP, (own_suffix + 1) as u32, candidate as u32);
     (result == 0) as u32
 }
 
