@@ -407,6 +407,7 @@ unsafe fn copy_vec3(to: Vec3, from: Vec3) {
     copy_vec3_at(to, from.addr as usize);
 }
 
+/// Copies the three words at address `from` into `to`.
 unsafe fn copy_vec3_at(to: Vec3, from: usize) {
     let to = to.addr as usize;
     write_u32(to, read_u32(from));
@@ -419,6 +420,7 @@ unsafe fn copy_vec2(to: Vec2, from: Vec2) {
     copy_vec2_at(to, from.addr as usize);
 }
 
+/// Copies the two words at address `from` into `to`.
 unsafe fn copy_vec2_at(to: Vec2, from: usize) {
     let to = to.addr as usize;
     write_u32(to, read_u32(from));

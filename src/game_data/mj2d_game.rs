@@ -79,6 +79,7 @@ impl DMj2dGame {
     }
 }
 
+/// The save slot view of the record at `record`.
 fn save(record: usize) -> DMj2dGame {
     DMj2dGame::at(record)
 }
