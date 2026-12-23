@@ -16526,6 +16526,22 @@ impl DaEnFireBar {
     #[inline] pub unsafe fn set_mirror(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_MIRROR, v) }
 }
 
+/// `daEnFireBros_c` : `dEn_c`
+#[derive(Clone, Copy)]
+pub struct DaEnFireBros { pub addr: u32 }
+impl DaEnFireBros {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
+    pub const OFFSET_SAMPLE_SOURCE: usize = 0x5ec;
+    #[inline] pub fn sample_source_addr(&self) -> u32 { self.addr + Self::OFFSET_SAMPLE_SOURCE as u32 }
+    pub const OFFSET_COUNTDOWN: usize = 0x6dc;
+    #[inline] pub unsafe fn countdown(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_COUNTDOWN) }
+    #[inline] pub unsafe fn set_countdown(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_COUNTDOWN, v) }
+}
+
 /// `daEnFireSnake_c` : `dEn_c`
 #[derive(Clone, Copy)]
 pub struct DaEnFireSnake { pub addr: u32 }
@@ -53666,6 +53682,12 @@ mod tests {
         assert_eq!(DaEnFireBar::OFFSET_SPIN_STEP, 0x2482);
         assert_eq!(DaEnFireBar::OFFSET_SEGMENT_COUNT, 0x2484);
         assert_eq!(DaEnFireBar::OFFSET_MIRROR, 0x2486);
+    }
+
+    #[test]
+    fn da_en_fire_bros_c_layout() {
+        assert_eq!(DaEnFireBros::OFFSET_SAMPLE_SOURCE, 0x5ec);
+        assert_eq!(DaEnFireBros::OFFSET_COUNTDOWN, 0x6dc);
     }
 
     #[test]
