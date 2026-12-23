@@ -8305,6 +8305,31 @@ impl DaBombJrC {
     pub const OFFSET_UNK_608: usize = 0x608;
     #[inline] pub unsafe fn unk_608(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_608) }
     #[inline] pub unsafe fn set_unk_608(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_608, v) }
+    pub const OFFSET_UNK_618: usize = 0x618;
+    #[inline] pub unsafe fn unk_618(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_618) }
+    #[inline] pub unsafe fn set_unk_618(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_618, v) }
+    pub const OFFSET_UNK_61C: usize = 0x61c;
+    #[inline] pub unsafe fn unk_61c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_61C) }
+    #[inline] pub unsafe fn set_unk_61c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_61C, v) }
+    pub const OFFSET_UNK_620: usize = 0x620;
+    #[inline] pub unsafe fn unk_620(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_620) }
+    #[inline] pub unsafe fn set_unk_620(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_620, v) }
+    pub const OFFSET_UNK_624: usize = 0x624;
+    #[inline] pub unsafe fn unk_624(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_624) }
+    #[inline] pub unsafe fn set_unk_624(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_624, v) }
+    pub const OFFSET_UNK_628: usize = 0x628;
+    #[inline] pub unsafe fn unk_628(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_628) }
+    #[inline] pub unsafe fn set_unk_628(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_628, v) }
+    pub const OFFSET_UNK_62C: usize = 0x62c;
+    #[inline] pub unsafe fn unk_62c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_62C) }
+    #[inline] pub unsafe fn set_unk_62c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_62C, v) }
+    pub const OFFSET_UNK_630: usize = 0x630;
+    #[inline] pub unsafe fn unk_630(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_630) }
+    #[inline] pub unsafe fn set_unk_630(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_630, v) }
+    pub const OFFSET_UNK_634: usize = 0x634;
+    #[inline] pub fn unk_634_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_634 as u32 }
+    pub const OFFSET_UNK_664: usize = 0x664;
+    #[inline] pub fn unk_664_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_664 as u32 }
     pub const OFFSET_UNK_67C: usize = 0x67c;
     #[inline] pub unsafe fn unk_67c(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_67C) }
     #[inline] pub unsafe fn set_unk_67c(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_67C, v) }
@@ -8313,6 +8338,24 @@ impl DaBombJrC {
     #[inline] pub unsafe fn set_unk_680(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_680, v) }
     pub const OFFSET_UNK_684: usize = 0x684;
     #[inline] pub fn unk_684_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_684 as u32 }
+    pub const OFFSET_UNK_798: usize = 0x798;
+    #[inline] pub unsafe fn unk_798(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_798) }
+    #[inline] pub unsafe fn set_unk_798(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_798, v) }
+    pub const OFFSET_UNK_79C: usize = 0x79c;
+    #[inline] pub unsafe fn unk_79c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_79C) }
+    #[inline] pub unsafe fn set_unk_79c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_79C, v) }
+    pub const OFFSET_UNK_7A0: usize = 0x7a0;
+    #[inline] pub unsafe fn unk_7a0(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_7A0) }
+    #[inline] pub unsafe fn set_unk_7a0(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_7A0, v) }
+    pub const OFFSET_UNK_7A1: usize = 0x7a1;
+    #[inline] pub unsafe fn unk_7a1(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_7A1) }
+    #[inline] pub unsafe fn set_unk_7a1(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_7A1, v) }
+    pub const OFFSET_UNK_7A4: usize = 0x7a4;
+    #[inline] pub unsafe fn unk_7a4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_7A4) }
+    #[inline] pub unsafe fn set_unk_7a4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_7A4, v) }
+    pub const OFFSET_UNK_7A8: usize = 0x7a8;
+    #[inline] pub unsafe fn unk_7a8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_7A8) }
+    #[inline] pub unsafe fn set_unk_7a8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_7A8, v) }
 }
 
 /// `daBossKameckDemo_c` : `dActorState_c`
@@ -22132,9 +22175,24 @@ mod tests {
         assert_eq!(DaBombJrC::OFFSET_UNK_5F9, 0x5f9);
         assert_eq!(DaBombJrC::OFFSET_UNK_5FA, 0x5fa);
         assert_eq!(DaBombJrC::OFFSET_UNK_608, 0x608);
+        assert_eq!(DaBombJrC::OFFSET_UNK_618, 0x618);
+        assert_eq!(DaBombJrC::OFFSET_UNK_61C, 0x61c);
+        assert_eq!(DaBombJrC::OFFSET_UNK_620, 0x620);
+        assert_eq!(DaBombJrC::OFFSET_UNK_624, 0x624);
+        assert_eq!(DaBombJrC::OFFSET_UNK_628, 0x628);
+        assert_eq!(DaBombJrC::OFFSET_UNK_62C, 0x62c);
+        assert_eq!(DaBombJrC::OFFSET_UNK_630, 0x630);
+        assert_eq!(DaBombJrC::OFFSET_UNK_634, 0x634);
+        assert_eq!(DaBombJrC::OFFSET_UNK_664, 0x664);
         assert_eq!(DaBombJrC::OFFSET_UNK_67C, 0x67c);
         assert_eq!(DaBombJrC::OFFSET_UNK_680, 0x680);
         assert_eq!(DaBombJrC::OFFSET_UNK_684, 0x684);
+        assert_eq!(DaBombJrC::OFFSET_UNK_798, 0x798);
+        assert_eq!(DaBombJrC::OFFSET_UNK_79C, 0x79c);
+        assert_eq!(DaBombJrC::OFFSET_UNK_7A0, 0x7a0);
+        assert_eq!(DaBombJrC::OFFSET_UNK_7A1, 0x7a1);
+        assert_eq!(DaBombJrC::OFFSET_UNK_7A4, 0x7a4);
+        assert_eq!(DaBombJrC::OFFSET_UNK_7A8, 0x7a8);
     }
 
     #[test]
