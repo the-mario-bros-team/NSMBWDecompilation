@@ -1,11 +1,17 @@
-//! `dWmRotater_c`: 1 function.
+//! `dWmRotater_c`: the helper that turns a map actor toward a heading, 1
+//! function.
 //!
-//! Moved from `src/game/worldmap.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! Start at [`fn_80103840`] (its first function). The fields are typed by the
+//! [`DWmRotater`] view of guest memory (`layouts/worldmap/dWmRotater_c.json`);
+//! engine calls are named in [`super::engine`].
+//!
+//! Moved here by the file layout pass (docs/LAYOUT.md); helpers shared with the
+//! old files are `use`d below.
 
 #![allow(unused_imports)]
 
 use crate::game::worldmap::*;
+use crate::game::layouts::{DWmRotater};
 
 
 /// Advances an angle-based motion state by one step.
@@ -45,26 +51,27 @@ use crate::game::worldmap::*;
 /// high for the body and constants (360.0 and 0.7111111 are resolved r2
 /// floats); the motion role is inferred.
 pub unsafe fn fn_80103840(param_1: usize) {
+    let rotater = DWmRotater::at(param_1);
     // observed: signed 16-bit phase + signed 16-bit delta.
     let mut phase = read_i16(param_1 + 0x1C) as i32 + read_i16(param_1 + 0x04) as i32;
     // observed: previous position is the old current position.
-    platform::write_u32(param_1 + 0x10, platform::read_u32(param_1 + 0x0C));
+    rotater.set_unk_10(rotater.unk_c().to_bits());
     if phase > 0xFFFF {
         phase = 0;
     }
-    let mut accumulator = read_f32(param_1 + 0x38) + read_f32(param_1 + 0x34);
+    let mut accumulator = rotater.unk_38() + rotater.unk_34();
     write_i16(param_1 + 0x04, phase as i16);
-    write_f32(param_1 + 0x38, accumulator);
-    platform::write_u8(param_1 + 0x14, 0);
+    rotater.set_unk_38(accumulator);
+    rotater.set_unk_14(0);
     // observed: wrap at 360.0 and remember that a wrap occurred.
     if 360.0f32 < accumulator {
-        platform::write_u8(param_1 + 0x14, 1);
+        rotater.set_unk_14(1);
         accumulator -= 360.0;
-        write_f32(param_1 + 0x38, accumulator);
+        rotater.set_unk_38(accumulator);
     }
     let angle = read_f32(R2_5EDC_0_7111111) * accumulator;
     let wave = call_f64_f64(FUN_80237BD0, angle as f64);
     // observed: `(float)((double)*(float *)(p + 8) * dVar4)`.
-    let scale = (read_f32(param_1 + 0x08) as f64 * wave) as f32;
-    write_f32(param_1 + 0x0C, read_f32(param_1 + 0x2C) + scale);
+    let scale = (rotater.unk_8() as f64 * wave) as f32;
+    rotater.set_unk_c(rotater.unk_2c() + scale);
 }
