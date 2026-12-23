@@ -8,6 +8,7 @@
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DBaseActor};
+use crate::game::layouts::{DActorState, DaFreefall};
 
 
 /// Loads the `lift_freehole` model.
@@ -50,9 +51,9 @@ pub unsafe fn fn_80689ab0(actor: usize) {
         crate::platform::rel(0x807E_EAA0u32),
         crate::platform::rel(0x807E_EA88u32)
     );
-    platform::write_u32(actor + 0x3EC, resource);
+    DaFreefall::at(actor).set_unk_3ec(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + 0x3EC, crate::platform::rel(0x807E_EAA0u32));
+    let model = abi_call2!(0x8023_9E30, actor + DaFreefall::OFFSET_UNK_3EC, crate::platform::rel(0x807E_EAA0u32));
     let mut binding = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
         0x8016_A3A0,
@@ -181,13 +182,13 @@ pub unsafe fn fn_80689b60(variant: u32) -> usize {
 /// source's `+0x3EC` triple is `// inferred:` from [`fn_80689c10`], which adds
 /// it to the same three fields.
 pub unsafe fn fn_80689bc0(actor: usize, target: usize) {
-    platform::write_u32(actor + 0x3FC, platform::read_u32(target));
+    DaFreefall::at(actor).set_unk_3fc(platform::read_u32(target));
     let offset_x = platform::read_f32(target + 0x3EC);
     let offset_y = platform::read_f32(target + 0x3F0);
     let offset_z = platform::read_f32(target + 0x3F4);
-    platform::write_f32(actor + 0x460, DBaseActor::at(actor).pos().x() - offset_x);
-    platform::write_f32(actor + 0x464, DBaseActor::at(actor).pos().y() - offset_y);
-    platform::write_f32(actor + 0x468, DBaseActor::at(actor).pos().z() - offset_z);
+    DaFreefall::at(actor).set_unk_460(DBaseActor::at(actor).pos().x() - offset_x);
+    DaFreefall::at(actor).set_unk_464(DBaseActor::at(actor).pos().y() - offset_y);
+    DaFreefall::at(actor).set_unk_468(DBaseActor::at(actor).pos().z() - offset_z);
 }
 
 /// Places the actor on its claimed target and spawns effect `0x2F0` there.
@@ -225,15 +226,15 @@ pub unsafe fn fn_80689c10(actor: usize, target: usize) {
 
     platform::write_f32(
         actor + DBaseActor::OFFSET_POS,
-        DBaseActor::at(target).pos().x() + platform::read_f32(actor + 0x460),
+        DBaseActor::at(target).pos().x() + DaFreefall::at(actor).unk_460(),
     );
     platform::write_f32(
         actor + DBaseActor::OFFSET_POS + 4,
-        DBaseActor::at(target).pos().y() + platform::read_f32(actor + 0x464),
+        DBaseActor::at(target).pos().y() + DaFreefall::at(actor).unk_464(),
     );
     platform::write_f32(
         actor + DBaseActor::OFFSET_POS + 8,
-        DBaseActor::at(target).pos().z() + platform::read_f32(actor + 0x468),
+        DBaseActor::at(target).pos().z() + DaFreefall::at(actor).unk_468(),
     );
 
     let mut sample = crate::platform::GuestLocal::new( [0u32; 2]);
@@ -272,7 +273,7 @@ pub unsafe fn fn_80689c10(actor: usize, target: usize) {
 /// medium - the guard and the two calls are literal; the resolver address is
 /// the one already used for handle lookups elsewhere in this file.
 pub unsafe fn fn_80689ce0(actor: usize) -> usize {
-    let target = abi_call1!(0x8016_2D00, platform::read_u32(actor + 0x3FC)) as usize;
+    let target = abi_call1!(0x8016_2D00, DaFreefall::at(actor).unk_3fc()) as usize;
     if target != 0 {
         crate::platform::in_frame(crate::platform::rel(0x8068_9C10u32), || fn_80689c10(actor, target));
     }
@@ -309,7 +310,7 @@ pub unsafe fn fn_80689d40(actor: usize, variant: u32) -> usize {
     if target != 0 {
         fn_80689bc0(actor, target);
         crate::platform::in_frame(crate::platform::rel(0x8068_9C10u32), || fn_80689c10(actor, target));
-        vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_AB70));
+        vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_AB70));
     }
     target
 }
