@@ -37,8 +37,8 @@ pub unsafe fn fn_80c32380(this: usize) -> usize {
     platform::write_u32(this + DActor::OFFSET_VPTR, crate::platform::rel(0x80C6_4A58));
     DEnBossKoopaJrBase::at(this).set_unk_6a8(crate::platform::rel(0x80C6_4964));
     DEnBossKoopaJrBase::at(this).set_unk_6ac(crate::platform::rel(0x80C6_497C));
-    DEnBossKoopaJrBase::at(this).set_unk_6b0(crate::platform::rel(0x80C6_497C));
-    DEnBossKoopaJrBase::at(this).set_unk_6b4(crate::platform::rel(0x80C6_497C));
+    DEnBossKoopaJrBase::at(this).set_tex_srt_name(crate::platform::rel(0x80C6_497C));
+    DEnBossKoopaJrBase::at(this).set_clr_anim_name(crate::platform::rel(0x80C6_497C));
     this
 }
 
@@ -1010,7 +1010,7 @@ pub unsafe fn fn_80c32680(actor: usize) {
         platform::read_u32(crate::platform::rel(0x80C5_81E4)),
     ]);
     let partner = platform::call5(0x8006_4610, 0x12A, 0, second.as_ptr() as u32, 0, 0) as usize;
-    DEnBossKoopaJrBase::at(actor).set_unk_7a8(partner as u32);
+    DEnBossKoopaJrBase::at(actor).set_partner(partner as u32);
     platform::write_u32(partner + 0x738, actor as u32);
     platform::write_f32(
         partner + 0xAC,
