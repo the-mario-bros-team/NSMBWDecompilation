@@ -10,6 +10,7 @@ use crate::game::layouts::{DActor};
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DaJrFloorFire};
 use crate::game::layouts::{FBase};
+use crate::game::layouts::{DaJrFloorFireEvent, DaJrFloorFireRecord};
 
 /// Allocates `0x790` bytes and constructs an unnamed actor with two
 /// transform blocks.
@@ -336,8 +337,8 @@ pub unsafe fn fn_806a9580(interface: usize, object: u32) -> u32 {
 /// medium - every offset and call slot is literal; that `+0x38C == 1` means
 /// "hit by a player" is inferred from the identical test in [`fn_806a6450`].
 pub unsafe fn fn_806a8b90(record: usize, event: usize) {
-    let other = platform::read_u32(event + 4) as usize;
-    let owner = platform::read_u32(record + 4) as usize;
+    let other = DaJrFloorFireEvent::at(event).unk_4() as usize;
+    let owner = DaJrFloorFireRecord::at(record).unk_4() as usize;
 
     if DActor::at(other).kind() == 1 {
         let other_vtable = platform::read_u32(other + DBase::OFFSET_VPTR) as usize;
@@ -353,8 +354,8 @@ pub unsafe fn fn_806a8b90(record: usize, event: usize) {
             owner,
             crate::platform::rel(0x8082_BBC8u32)
         );
-    } else if platform::read_u8(event + 0x2D) == 2 {
-        platform::write_u8(record + 0xA1, platform::read_u8(record + 0xA1) | 2);
+    } else if DaJrFloorFireEvent::at(event).unk_2d() == 2 {
+        platform::write_u8(record + DaJrFloorFireRecord::OFFSET_UNK_A1, DaJrFloorFireRecord::at(record).unk_a1() | 2);
         crate::platform::in_frame(crate::platform::rel(0x806A_8DD0u32), || fn_806a8dd0(owner));
     }
 }
