@@ -9423,9 +9423,9 @@ impl DaEnBossIggy {
     pub const OFFSET_UNK_750: usize = 0x750;
     #[inline] pub unsafe fn unk_750(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_750) }
     #[inline] pub unsafe fn set_unk_750(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_750, v) }
-    pub const OFFSET_UNK_760: usize = 0x760;
-    #[inline] pub unsafe fn unk_760(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_760) }
-    #[inline] pub unsafe fn set_unk_760(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_760, v) }
+    pub const OFFSET_CLIP_TABLE: usize = 0x760;
+    #[inline] pub unsafe fn clip_table(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_CLIP_TABLE) }
+    #[inline] pub unsafe fn set_clip_table(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_CLIP_TABLE, v) }
     pub const OFFSET_UNK_794: usize = 0x794;
     #[inline] pub unsafe fn unk_794(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_794) }
     #[inline] pub unsafe fn set_unk_794(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_794, v) }
@@ -9436,11 +9436,11 @@ impl DaEnBossIggy {
     pub const OFFSET_UNK_E6C: usize = 0xe6c;
     #[inline] pub unsafe fn unk_e6c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_E6C) }
     #[inline] pub unsafe fn set_unk_e6c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_E6C, v) }
-    pub const OFFSET_UNK_E74: usize = 0xe74;
-    #[inline] pub fn unk_e74_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_E74 as u32 }
-    pub const OFFSET_UNK_E78: usize = 0xe78;
-    #[inline] pub unsafe fn unk_e78(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_E78) }
-    #[inline] pub unsafe fn set_unk_e78(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_E78, v) }
+    pub const OFFSET_MODEL_CALLBACK: usize = 0xe74;
+    #[inline] pub fn model_callback_addr(&self) -> u32 { self.addr + Self::OFFSET_MODEL_CALLBACK as u32 }
+    pub const OFFSET_SELF_PTR: usize = 0xe78;
+    #[inline] pub unsafe fn self_ptr(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_SELF_PTR) }
+    #[inline] pub unsafe fn set_self_ptr(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_SELF_PTR, v) }
 }
 
 /// `daEnBossKameck_c` : `dEnTorideKokoopa_c`
@@ -22437,13 +22437,13 @@ mod tests {
         assert_eq!(DaEnBossIggy::OFFSET_UNK_6A8, 0x6a8);
         assert_eq!(DaEnBossIggy::OFFSET_TEX_PAT_ANIM, 0x6ac);
         assert_eq!(DaEnBossIggy::OFFSET_UNK_750, 0x750);
-        assert_eq!(DaEnBossIggy::OFFSET_UNK_760, 0x760);
+        assert_eq!(DaEnBossIggy::OFFSET_CLIP_TABLE, 0x760);
         assert_eq!(DaEnBossIggy::OFFSET_UNK_794, 0x794);
         assert_eq!(DaEnBossIggy::OFFSET_UNK_C1C, 0xc1c);
         assert_eq!(DaEnBossIggy::OFFSET_UNK_D44, 0xd44);
         assert_eq!(DaEnBossIggy::OFFSET_UNK_E6C, 0xe6c);
-        assert_eq!(DaEnBossIggy::OFFSET_UNK_E74, 0xe74);
-        assert_eq!(DaEnBossIggy::OFFSET_UNK_E78, 0xe78);
+        assert_eq!(DaEnBossIggy::OFFSET_MODEL_CALLBACK, 0xe74);
+        assert_eq!(DaEnBossIggy::OFFSET_SELF_PTR, 0xe78);
     }
 
     #[test]
