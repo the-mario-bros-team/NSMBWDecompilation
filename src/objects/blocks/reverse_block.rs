@@ -8,6 +8,7 @@
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor};
+use crate::game::layouts::{DaReverseBlock};
 
 
 // ---------------------------------------------------------------------------
@@ -39,7 +40,7 @@ use crate::game::layouts::{DActor};
 /// the constructor size.
 pub unsafe fn fn_8072ac00(this: usize) {
     for index in 0..8usize {
-        platform::write_u32(this + 0x584 + index * 4, 0);
+        platform::write_u32(this + DaReverseBlock::OFFSET_UNK_584 + index * 4, 0);
     }
 }
 
