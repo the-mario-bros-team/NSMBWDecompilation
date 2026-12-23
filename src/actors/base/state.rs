@@ -151,6 +151,7 @@ pub use from_task::*;
 
 /// The functions that came from `src/game/task.rs`.
 mod from_task {
+    use crate::game::layouts::{SStateMethod};
     use crate::game::task::*;
 
 
@@ -354,18 +355,18 @@ pub unsafe fn state_descriptor_id(this: usize) -> u32 {
 /// # Confidence
 /// high - the byte/word split is visible in the C's pointer arithmetic.
 pub unsafe fn state_object_init(this: usize, name: u32, value: u32, sub: u32) {
-    platform::write_u32(this + 4, name);
+    SStateMethod::at(this).set_unk_4(name);
     platform::write_u32(this, VTABLE_STATE_OBJECT);
-    platform::write_u32(this + 8, value);
-    platform::write_u8(this + 0x0C, 0);
-    platform::write_u8(this + 0x0D, 0);
-    platform::write_u8(this + 0x0E, 0);
-    platform::write_u8(this + 0x0F, 0);
-    platform::write_u8(this + 0x10, 0);
-    platform::write_u32(this + 0x14, sub);
-    platform::write_u32(this + 0x18, STATE_OBJECT_SUB);
-    platform::write_u32(this + 0x1C, sub);
-    platform::write_u32(this + 0x20, 0);
+    SStateMethod::at(this).set_unk_8(value);
+    SStateMethod::at(this).set_unk_c(0);
+    SStateMethod::at(this).set_unk_d(0);
+    SStateMethod::at(this).set_unk_e(0);
+    SStateMethod::at(this).set_unk_f(0);
+    SStateMethod::at(this).set_unk_10(0);
+    SStateMethod::at(this).set_unk_14(sub);
+    SStateMethod::at(this).set_unk_18(STATE_OBJECT_SUB);
+    SStateMethod::at(this).set_unk_1c(sub);
+    SStateMethod::at(this).set_unk_20(0);
 }
 
 /// Destructs an `sStateMethod_c`, freeing it when `free` is positive.

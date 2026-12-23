@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
 
 /// Allocates and constructs the `0x5C8`-byte actor with the `0x808088B0`
 /// vtable.
@@ -41,7 +42,7 @@ pub unsafe fn fn_80719d00() -> usize {
     }
 
     abi_call1!(0x8009_4E80, object);
-    platform::write_u32(object + 0x60, crate::platform::rel(0x8080_88B0));
+    platform::write_u32(object + DBase::OFFSET_VPTR, crate::platform::rel(0x8080_88B0));
     abi_call1!(0x8006_9020, object + 0x524);
     platform::write_u32(object + 0x540, 0);
     abi_call1!(0x8016_9CD0, object + 0x544);

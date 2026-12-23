@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::DBase;
 
 
 /// Scans the four players and selects the red-coin item they should receive.
@@ -54,7 +55,7 @@ pub unsafe fn fn_80af15b0(owner: usize) {
         if call2(FN_80056CF0, player, 0x53) != 0 {
             continue;
         }
-        let player_vtable = platform::read_u32(player as usize + 0x60) as usize;
+        let player_vtable = platform::read_u32(player as usize + DBase::OFFSET_VPTR) as usize;
         if call1(platform::read_u32(player_vtable + 0xE0) as usize, player) != 0 {
             continue;
         }
@@ -263,7 +264,7 @@ pub unsafe fn fn_80af16a0(this: usize) {
         if call2(FN_80056CF0, player as u32, 83) != 0 {
             continue;
         }
-        let player_vtable = platform::read_u32(player + 0x60) as usize;
+        let player_vtable = platform::read_u32(player + DBase::OFFSET_VPTR) as usize;
         if call1(
             platform::read_u32(player_vtable + 0xE0) as usize,
             player as u32,
@@ -391,7 +392,7 @@ pub unsafe fn fn_80af0cf0() -> usize {
     let object = call1(FN_801628C0, 0x6A8) as usize;
     if object != 0 {
         call1(FN_80094E80, object as u32);
-        platform::write_u32(object + 0x60, crate::platform::rel(0x80B6_27A8)); // class vtable
+        platform::write_u32(object + DBase::OFFSET_VPTR, crate::platform::rel(0x80B6_27A8)); // class vtable
         call1(FN_80069020, (object + 0x524) as u32);
         platform::write_u32(object + 0x540, 0);
         call1(FN_80169CD0, (object + 0x544) as u32);
@@ -606,7 +607,7 @@ pub unsafe fn fn_80af1200(actor: usize) -> u32 {
         );
     }
 
-    let class_vtable = platform::read_u32(actor + 0x60) as usize;
+    let class_vtable = platform::read_u32(actor + DBase::OFFSET_VPTR) as usize;
     call2(
         platform::read_u32(class_vtable + 0xD4) as usize,
         actor as u32,

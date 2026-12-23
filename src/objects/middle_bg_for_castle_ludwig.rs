@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
 
 
 /// Allocates the `0x768`-byte screen and constructs its base part.
@@ -234,7 +235,7 @@ pub unsafe fn fn_806f6210(interface: usize, object: u32) -> u32 {
 /// are literal.
 pub unsafe fn fn_806f52b0(this: usize) -> usize {
     platform::call1(0x8009_4E80, this as u32);
-    platform::write_u32(this + 0x60, crate::platform::rel(0x8080_183C));
+    platform::write_u32(this + DBase::OFFSET_VPTR, crate::platform::rel(0x8080_183C));
     abi_call1!(0x8006_9020, this + 0x524);
     platform::write_u32(this + 0x540, 0);
     abi_call1!(0x8016_9CD0, this + 0x544);

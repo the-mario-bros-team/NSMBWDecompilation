@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
 
 
 /// Advances the `lift_dokan` offset and rotation.
@@ -69,7 +70,7 @@ pub unsafe fn fn_806c8380() -> usize {
     if object != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
         abi_call1!(0x8006_6FC0, object);
-        platform::write_u32(object + 0x60, crate::platform::rel(0x807F_93C8));
+        platform::write_u32(object + DBase::OFFSET_VPTR, crate::platform::rel(0x807F_93C8));
         abi_call1!(0x8006_9020, object + 0x3D0);
         platform::write_u32(object + 0x3EC, 0);
         // unknown: 0x802DC9A0 builds a callback table (stride 0xC, 2 entries).

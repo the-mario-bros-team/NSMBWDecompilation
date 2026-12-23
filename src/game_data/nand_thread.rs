@@ -45,16 +45,22 @@ const FILE_INFO_SIZE: usize = 0x90;
 
 /// `command`: check that the save files exist.
 const CMD_EXIST_CHECK: u32 = 1;
+/// `command`: check the free space.
+pub(crate) const CMD_SPACE_CHECK: u32 = 2;
+/// `command`: delete the save files.
+pub(crate) const CMD_DELETE: u32 = 3;
+/// `command`: load the save.
+pub(crate) const CMD_LOAD: u32 = 5;
 /// `command`: write the save.
 const CMD_SAVE: u32 = 4;
 
 // `nand_error` values, from [`save_result_to_state`].
-const ERROR_NONE: u32 = 0;
-const ERROR_CORRUPT: u32 = 1;
+pub(crate) const ERROR_NONE: u32 = 0;
+pub(crate) const ERROR_CORRUPT: u32 = 1;
 const ERROR_MAX_BLOCKS: u32 = 2;
 const ERROR_MAX_FILES: u32 = 3;
 const ERROR_BUSY: u32 = 4;
-const ERROR_FATAL: u32 = 5;
+pub(crate) const ERROR_FATAL: u32 = 5;
 /// The file fails its authentication; the banner and saves are redone.
 const ERROR_BROKEN_FILE: u32 = 6;
 const ERROR_NO_FREE_BLOCKS: u32 = 7;

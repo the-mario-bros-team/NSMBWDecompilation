@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
 
 
 /// Allocates a `0x84`-byte helper object and installs vtable `0x807F8068`.
@@ -35,7 +36,7 @@ pub unsafe fn fn_806c3010() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x84) as usize;
     if object != 0 {
         abi_call1!(0x8006_C420, object);
-        platform::write_u32(object + 0x60, crate::platform::rel(0x807F_8068));
+        platform::write_u32(object + DBase::OFFSET_VPTR, crate::platform::rel(0x807F_8068));
     }
     object
 }

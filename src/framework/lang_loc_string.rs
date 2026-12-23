@@ -5,8 +5,15 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::LangLocString;
 use crate::game::worldmap::*;
 
+impl LangLocString {
+    /// Stores the `i`-th of the 45 name pointers.
+    pub unsafe fn set_name(&self, i: usize, name: u32) {
+        platform::write_u32(self.names_addr() as usize + i * 4, name);
+    }
+}
 
 /// Installs the 45 static pointers of the message record.
 ///
@@ -41,7 +48,7 @@ pub unsafe fn fn_80107ad0(table: usize) {
     ];
     let mut i = 0usize;
     while i < offsets.len() {
-        platform::write_u32(table + i * 4, (SDA_BASE - offsets[i] as usize) as u32);
+        LangLocString::at(table).set_name(i, (SDA_BASE - offsets[i] as usize) as u32);
         i += 1;
     }
 }

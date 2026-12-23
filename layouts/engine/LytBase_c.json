@@ -1,0 +1,75 @@
+{
+  "name": "LytBase_c",
+  "base": null,
+  "size": 408,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "sub_vtable"
+    },
+    {
+      "offset": 16,
+      "size": 116,
+      "type": "u8[116]",
+      "name": "layout",
+      "note": "embedded m2d::Layout_c"
+    },
+    {
+      "offset": 132,
+      "size": 4,
+      "type": "u32",
+      "name": "resource_accessor",
+      "note": "set to &accessor once the archive loads"
+    },
+    {
+      "offset": 172,
+      "size": 212,
+      "type": "u8[212]",
+      "name": "accessor",
+      "note": "embedded d2d::ResAccMultLoader_c"
+    },
+    {
+      "offset": 384,
+      "size": 4,
+      "type": "u32",
+      "name": "anims",
+      "note": "m2d::AnmResV2_c array"
+    },
+    {
+      "offset": 388,
+      "size": 4,
+      "type": "u32",
+      "name": "groups",
+      "note": "m2d::AnmGroup_c array"
+    },
+    {
+      "offset": 392,
+      "size": 4,
+      "type": "u32",
+      "name": "group_active",
+      "note": "one bool per group"
+    },
+    {
+      "offset": 396,
+      "size": 4,
+      "type": "i32",
+      "name": "anim_count"
+    },
+    {
+      "offset": 400,
+      "size": 4,
+      "type": "i32",
+      "name": "group_count"
+    },
+    {
+      "offset": 404,
+      "size": 4,
+      "type": "i32",
+      "name": "current_group",
+      "note": "last group started"
+    }
+  ]
+}

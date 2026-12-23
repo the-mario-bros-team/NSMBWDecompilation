@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DScMovie, DScene};
 
 
 /// Constructs the movie-scene screen in place.
@@ -40,9 +41,11 @@ use crate::game::bases::*;
 /// [`fn_807b5c60`], which calls this constructor's neighbours), and the meaning
 /// of `0x802DC9A0` (callback-array builder) is `// inferred:`.
 pub unsafe fn fn_807b4de0(actor: usize) -> usize {
+    let movie = DScMovie::at(actor);
+    let scene_base = DScene::at(actor);
     // observed: Ghidra drops the `this` argument of the base constructor.
     abi_call1!(0x800E_19B0, actor);
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x8081_FC90));
+    platform::write_u32(actor + DScene::OFFSET_VPTR, crate::platform::rel(0x8081_FC90));
     abi_call3!(0x8015_F600, actor + 0x74, crate::platform::rel(0x8081_FB00u32), 8);
     platform::write_u32(0x8042_A008, (actor + 0x7C) as u32);
 
@@ -53,7 +56,7 @@ pub unsafe fn fn_807b4de0(actor: usize) -> usize {
         1,
         platform::read_u32(sound + 0x5BC)
     );
-    platform::write_u32(actor + 0xCC, crate::platform::rel(0x8081_FD40));
+    movie.set_unk_cc(crate::platform::rel(0x8081_FD40));
     abi_call5!(
         0x802D_C9A0,
         actor + 0x130,
@@ -63,11 +66,11 @@ pub unsafe fn fn_807b4de0(actor: usize) -> usize {
         7
     );
     abi_call3!(0x8027_5570, actor + 0xCC, 0, 5);
-    platform::write_u32(actor + 0x120, 7);
-    platform::write_u32(actor + 0x124, 1);
-    platform::write_u32(actor + 0xCC, crate::platform::rel(0x8081_FCE0));
+    movie.set_unk_120(7);
+    movie.set_unk_124(1);
+    movie.set_unk_cc(crate::platform::rel(0x8081_FCE0));
     platform::write_u32(0x8042_A1B8, actor as u32);
-    platform::write_u32(actor + 0x70, (actor + 0x74) as u32);
+    scene_base.set_unk_70((actor + 0x74) as u32);
     actor
 }
 
@@ -276,10 +279,11 @@ pub unsafe fn fn_807b5c60(this: usize, index: u32) {
 /// shipped name is 27 bytes. The export drops `param_2`; the raw `mr r27,r4`
 /// and the two `mr r3,r27` prove the second argument is the movie index.
 pub unsafe fn fn_807b5d20(this: usize, index: u32) {
+    let movie = DScMovie::at(this);
     let mut light = crate::platform::GuestLocal::new( [0u8; 64]);
     let mut light_map = crate::platform::GuestLocal::new( [0u8; 64]);
 
-    let mode = platform::read_u32(this + 0x198);
+    let mode = movie.mode();
     let fog = if mode.wrapping_sub(2) < 2 {
         abi_call2!(0x802E_17DC, light.as_mut_ptr() as u32, crate::platform::rel(0x8081_FC0Cu32));
         abi_call2!(0x802E_17DC, light_map.as_mut_ptr() as u32, crate::platform::rel(0x8081_FC28u32));

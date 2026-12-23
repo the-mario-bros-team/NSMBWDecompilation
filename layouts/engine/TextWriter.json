@@ -1,0 +1,89 @@
+{
+  "name": "TextWriter",
+  "base": null,
+  "size": 128,
+  "vptr": 24,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "color",
+      "note": "RGBA"
+    },
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_04"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_08"
+    },
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_0c"
+    },
+    {
+      "offset": 16,
+      "size": 4,
+      "type": "f32",
+      "name": "x",
+      "note": "0x80106fa0"
+    },
+    {
+      "offset": 20,
+      "size": 4,
+      "type": "f32",
+      "name": "y"
+    },
+    {
+      "offset": 24,
+      "size": 4,
+      "type": "vptr",
+      "name": "vtable"
+    },
+    {
+      "offset": 28,
+      "size": 24,
+      "type": "u8[24]",
+      "name": "writer",
+      "note": "start of the embedded nw4r::ut::TextWriter (0x64 bytes)"
+    },
+    {
+      "offset": 52,
+      "size": 4,
+      "type": "u32",
+      "name": "writer_color"
+    },
+    {
+      "offset": 72,
+      "size": 4,
+      "type": "u32",
+      "name": "writer_scale_x"
+    },
+    {
+      "offset": 76,
+      "size": 4,
+      "type": "u32",
+      "name": "writer_scale_y"
+    },
+    {
+      "offset": 94,
+      "size": 1,
+      "type": "u8",
+      "name": "writer_alpha"
+    },
+    {
+      "offset": 100,
+      "size": 4,
+      "type": "u32",
+      "name": "writer_font"
+    }
+  ]
+}

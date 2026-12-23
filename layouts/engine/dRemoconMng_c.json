@@ -1,0 +1,15 @@
+{
+  "name": "dRemoconMng_c",
+  "base": null,
+  "size": 20,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 16,
+      "type": "u32[4]",
+      "name": "connects",
+      "note": "one dRemoconMng_c::dConnect_c per channel"
+    }
+  ]
+}

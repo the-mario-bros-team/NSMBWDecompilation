@@ -1,0 +1,36 @@
+{
+  "name": "daLiftDownOn_c",
+  "base": "dActorState_c",
+  "size": 1264,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 988,
+      "size": 4,
+      "type": "dBg_ctr_c",
+      "name": "bg_ctr",
+      "note": "constructed by 0x8007F7A0; set 0x8007FB10, entry 0x8007F900"
+    },
+    {
+      "offset": 1216,
+      "size": 4,
+      "type": "dHeapAllocator_c",
+      "name": "heap_allocator",
+      "note": "constructed by 0x80069020; createFrmHeap 0x800690C0"
+    },
+    {
+      "offset": 1244,
+      "size": 4,
+      "type": "u32",
+      "name": "res_file",
+      "note": "dRes_c::getRes result passed to GetResMdl"
+    },
+    {
+      "offset": 1248,
+      "size": 4,
+      "type": "m3d::smdl_c",
+      "name": "model",
+      "note": "constructed by 0x8016A2F0, created from the ResMdl"
+    }
+  ]
+}

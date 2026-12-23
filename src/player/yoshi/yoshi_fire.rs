@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActor, DaPlBase, DaYoshiFire};
 use crate::game::bases::*;
 
 /// Constructs the main `daYoshiEgg_c` actor.
@@ -44,20 +45,20 @@ pub unsafe fn fn_807a4f60() -> usize {
         // observed: Ghidra drops the `this` argument of 0x80064110; the actor
         // is the incoming r3 and the sibling constructors pass it explicitly.
         abi_call1!(0x8006_4110, actor);
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x8081_CC0C));
+        platform::write_u32(actor + DActor::OFFSET_VPTR, crate::platform::rel(0x8081_CC0C));
         abi_call1!(0x8006_9020, actor + 0x394);
-        platform::write_u32(actor + 0x3B0, 0x8031_7860);
-        platform::write_u32(actor + 0x3C0, platform::read_u32(crate::platform::rel(0x807D_04D0)));
-        platform::write_u32(actor + 0x3C4, 0);
-        platform::write_u32(actor + 0x3C8, 0);
+        DaYoshiFire::at(actor).set_unk_3b0(0x8031_7860);
+        DaYoshiFire::at(actor).set_unk_3c0(platform::read_u32(crate::platform::rel(0x807D_04D0)));
+        DaYoshiFire::at(actor).set_unk_3c4(0);
+        DaYoshiFire::at(actor).set_unk_3c8(0);
         abi_call1!(0x802D_7AA0, actor + 0x3D4);
-        platform::write_u32(actor + 0x3D4, 0x8032_9958);
-        platform::write_u32(actor + 0x4E8, 0);
-        platform::write_u32(actor + 0x4EC, 0);
-        platform::write_u8(actor + 0x4F0, 0);
-        platform::write_u8(actor + 0x4F1, 0);
-        platform::write_u32(actor + 0x4F4, 0);
-        platform::write_u32(actor + 0x4F8, 0);
+        DaYoshiFire::at(actor).set_unk_3d4(0x8032_9958);
+        DaYoshiFire::at(actor).set_unk_4e8(0);
+        DaYoshiFire::at(actor).set_unk_4ec(0);
+        DaYoshiFire::at(actor).set_unk_4f0(0);
+        DaYoshiFire::at(actor).set_unk_4f1(0);
+        DaYoshiFire::at(actor).set_unk_4f4(0);
+        DaYoshiFire::at(actor).set_unk_4f8(0);
     }
     actor
 }
@@ -103,7 +104,7 @@ pub unsafe fn fn_807a5230(record: usize, other_record: usize) {
         platform::read_u8(record + 0xA1) | 2,
     );
 
-    if platform::read_u8(other_actor + 0x38C).wrapping_sub(1) < 2 {
+    if DActor::at(other_actor).kind().wrapping_sub(1) < 2 {
         let other_name = actor_method0(other_actor, 0x6C) as usize;
         let other_first = platform::read_u8(other_name);
         let self_name = actor_method0(self_actor, 0x6C) as usize;
@@ -114,7 +115,7 @@ pub unsafe fn fn_807a5230(record: usize, other_record: usize) {
                 platform::read_u16(record + 0x98) & 0xFFFE,
             );
         } else if actor_method0(other_actor, 0x3F0) == 0 {
-            if platform::read_i32(other_actor + 0x1090) != 3 {
+            if (DaPlBase::at(other_actor).powerup()) as i32 != 3 {
                 crate::platform::in_frame(crate::platform::rel(0x807A_5410u32), || fn_807a5410(self_actor));
             }
         } else {

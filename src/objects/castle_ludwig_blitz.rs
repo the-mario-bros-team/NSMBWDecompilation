@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
 
 
 /// Constructs a `daLineTrain_c` train actor (`0x6F8` bytes).
@@ -43,7 +44,7 @@ pub unsafe fn fn_806ee630() -> usize {
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
         abi_call1!(0x8006_6FC0, actor);
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x807F_7D88));
+        platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(0x807F_7D88));
         abi_call1!(0x8006_9020, actor + 0x3D0);
         platform::write_u32(actor + 0x3EC, 0);
         // unknown: 0x80169CD0 initialises an embedded motion sub-object.
@@ -73,7 +74,7 @@ pub unsafe fn fn_806ee630() -> usize {
         platform::write_u8(actor + 0x6CD, 0);
         platform::write_u32(actor + 0x6D0, 0);
         platform::write_u32(actor + 0x6D4, 0);
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x8080_E8B8));
+        platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(0x8080_E8B8));
     }
     actor
 }

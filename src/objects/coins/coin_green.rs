@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::DBase;
 
 
 /// Spawns the balloon's burst effect.
@@ -221,7 +222,7 @@ pub unsafe fn fn_80a6ba60() -> usize {
     let actor = call1(FN_801628C0, 0x630) as usize;
     if actor != 0 {
         call1(FN_80094E80, actor as u32);
-        platform::write_u32(actor + 0x60, crate::platform::rel(DAT_80B4A110) as u32);
+        platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(DAT_80B4A110) as u32);
         call1(FN_80069020, (actor + 0x524) as u32);
         platform::write_u32(actor + 0x540, 0);
         call1(FN_80169CD0, (actor + 0x544) as u32);
@@ -357,7 +358,7 @@ pub unsafe fn fn_80a6be30(owner: usize, target: usize) {
     let state = platform::read_u8(other + 0x38C);
     if state == 1 || state == 2 {
         let destination = platform::read_u32(owner + 4) as usize;
-        let vtable = platform::read_u32(other + 0x60) as usize;
+        let vtable = platform::read_u32(other + DBase::OFFSET_VPTR) as usize;
         let type_ptr = call1(
             platform::read_u32(vtable + 0x6C) as usize,
             other as u32,

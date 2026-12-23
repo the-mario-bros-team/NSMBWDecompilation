@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::scene::*;
+use crate::game::layouts::DResetManage;
 
 
 // ===========================================================================
@@ -339,8 +340,10 @@ pub unsafe fn scene_request(scene_id: i32, argument: u32, force: i32) {
     }
 
     let fade = call0_ret(0x8010_7F10) as usize;
-    let fade_b = platform::read_i32(fade + 0x08);
-    let fade_c = platform::read_i32(fade + 0x0C);
+    // `0x80107F10` is `dReset::Manage_c::GetInstance`; mode 1 is a soft reset.
+    let reset = DResetManage::at(fade);
+    let fade_b = reset.mode() as i32;
+    let fade_c = reset.mode_pending() as i32;
 
     let in_fade = if fade_c == 1 || fade_b == 1 {
         true

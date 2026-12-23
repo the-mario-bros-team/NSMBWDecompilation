@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
 
 
 /// Allocates `0x420` bytes and constructs the small effect-tracker actor.
@@ -39,7 +40,7 @@ pub unsafe fn fn_80676220() -> usize {
     if object != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
         abi_call1!(0x8006_6FC0, object);
-        platform::write_u32(object + 0x60, crate::platform::rel(0x807E_B0F4));
+        platform::write_u32(object + DBase::OFFSET_VPTR, crate::platform::rel(0x807E_B0F4));
         abi_call1!(0x8016_A740, object + 0x3E8);
         platform::write_u32(object + 0x404, 0x8031_7860);
         platform::write_u32(object + 0x414, platform::read_u32(crate::platform::rel(0x807C_9288)));

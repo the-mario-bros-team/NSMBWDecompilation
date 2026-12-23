@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
 
 
 /// Allocates `0x398` bytes and constructs the `BGM_anim_dummy` actor whose
@@ -35,7 +36,7 @@ pub unsafe fn fn_8064e5f0() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x398) as usize;
     if object != 0 {
         abi_call1!(0x8006_4110, object);
-        platform::write_u32(object + 0x60, crate::platform::rel(0x807E_483C));
+        platform::write_u32(object + DBase::OFFSET_VPTR, crate::platform::rel(0x807E_483C));
     }
     object
 }

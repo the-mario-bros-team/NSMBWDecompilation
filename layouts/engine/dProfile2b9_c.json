@@ -1,0 +1,28 @@
+{
+  "name": "dProfile2b9_c",
+  "base": null,
+  "size": 636,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 633,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_279"
+    },
+    {
+      "offset": 634,
+      "size": 1,
+      "type": "u8",
+      "name": "armed",
+      "note": "cleared when the event is cancelled"
+    },
+    {
+      "offset": 635,
+      "size": 1,
+      "type": "u8",
+      "name": "completed",
+      "note": "set to finish the event"
+    }
+  ]
+}

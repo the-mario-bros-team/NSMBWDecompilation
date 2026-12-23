@@ -68,6 +68,7 @@
 pub(crate) use crate::platform;
 pub(crate) use crate::platform::{call1, call2, call3, call4, call5, call6};
 pub(crate) use crate::game::layouts::DActor;
+use crate::game::layouts::{DaBullet, Unk802FF670};
 
 // ---------------------------------------------------------------------------
 // Cross-lane callees (opaque here).
@@ -750,7 +751,8 @@ pub(crate) unsafe fn actor_hit_state_step(
     scale_mode: u32,
     next_state: u32,
 ) -> u32 {
-    platform::write_u32(this + 0x3F0, flag);
+    let bullet = DaBullet::at(this);
+    bullet.set_unk_3f0(flag);
 
     // observed: `fabs f2`/`frsp f5` for |height|, `lfsx` from the ±1 table.
     let mut scale = crate::platform::GuestLocal::new( [0.0f32; 3]);
@@ -761,7 +763,7 @@ pub(crate) unsafe fn actor_hit_state_step(
     scale[1] = y_scale;
     scale[2] = read_f32(SDA_ZERO_F32_B);
 
-    let vtable = platform::read_u32(this + 0x60) as usize;
+    let vtable = platform::read_u32(this + DaBullet::OFFSET_VPTR) as usize;
     let set_scale = platform::read_u32(vtable + 0x150) as usize;
     let _ = call3(
         set_scale,
@@ -772,8 +774,10 @@ pub(crate) unsafe fn actor_hit_state_step(
 
     // observed: the effect position is +0x1D8/+0x1DC with 5504.0 as Z.
     let mut effect_position = crate::platform::GuestLocal::new( [0.0f32; 3]);
-    effect_position[0] = read_f32(this + 0x1D8);
-    effect_position[1] = read_f32(this + 0x1DC);
+    // `+0x90`/`+0x94` of the actor's `dCc_c`: not fields of that layout yet.
+    let cc = DActor::at(this).cc().addr as usize;
+    effect_position[0] = read_f32(cc + 0x90);
+    effect_position[1] = read_f32(cc + 0x94);
     effect_position[2] = read_f32(SDA_ACTOR_EFFECT_Y);
     let _ = call5(
         FN_8016C890,
@@ -796,7 +800,7 @@ pub(crate) unsafe fn actor_hit_state_step(
         0,
     );
 
-    platform::write_u32(this + 0x3F4, next_state);
+    bullet.set_unk_3f4(next_state);
     1
 }
 
@@ -862,8 +866,9 @@ pub(crate) const W273_VTABLE_802FF670: u32 = 0x802F_F670;
 pub unsafe fn fn_80014b30(this: usize) -> usize {
     // observed 0x80014B44: Ghidra prints no argument, but r3 is still `this`.
     let _ = call1(FN_8016A010, this as u32);
-    platform::write_u32(this, W273_VTABLE_802FF670);
-    platform::write_u32(this + 0x08, 0);
+    let object = Unk802FF670::at(this);
+    platform::write_u32(this + Unk802FF670::OFFSET_VPTR, W273_VTABLE_802FF670);
+    object.set_unk_08(0);
     this
 }
 

@@ -6,6 +6,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DScMulti, DScene};
+use crate::game::layouts::{GXRenderModeObj};
 
 
 /// Constructs a `dScMulti_c` screen in place.
@@ -40,16 +42,18 @@ use crate::game::bases::*;
 /// medium - the body is explicit; the class attribution is `// inferred:` from
 /// the adjacent `dScMulti_c` table and vtable family.
 pub unsafe fn fn_807ad000(actor: usize) -> usize {
+    let multi = DScMulti::at(actor);
+    let scene_base = DScene::at(actor);
     // inferred: Ghidra renders the base-constructor call 0x800E19B0 without
     // its `this`; the new object is passed here, as with 0x8006C420 above.
     abi_call1!(0x800E_19B0, actor);
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x8081_E0D0));
-    platform::write_u32(actor + 0x74, crate::platform::rel(0x8081_E150));
-    platform::write_u32(actor + 0x78, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + 0x7C, crate::platform::rel(0x8081_E180));
-    platform::write_u32(actor + 0x80, crate::platform::rel(0x8081_E198));
-    platform::write_u32(actor + 0x84, actor as u32);
-    platform::write_u32(actor + 0x88, 0);
+    platform::write_u32(actor + DScene::OFFSET_VPTR, crate::platform::rel(0x8081_E0D0));
+    multi.set_unk_74(crate::platform::rel(0x8081_E150));
+    multi.set_unk_78(crate::platform::rel(0x807D_1018));
+    multi.set_unk_7c(crate::platform::rel(0x8081_E180));
+    multi.set_unk_80(crate::platform::rel(0x8081_E198));
+    multi.set_unk_84(actor as u32);
+    multi.set_unk_88(0);
     // unknown: 0x8015FC90 builds the NW4R interface wrapper.
     abi_call4!(
         0x8015_FC90,
@@ -58,7 +62,7 @@ pub unsafe fn fn_807ad000(actor: usize) -> usize {
         actor + 0x7C,
         crate::platform::rel(0x8083_38A0u32)
     );
-    platform::write_u32(actor + 0x74, crate::platform::rel(0x8081_E120));
+    multi.set_unk_74(crate::platform::rel(0x8081_E120));
     // unknown: 0x8015F600 constructs a fixed callback table at +0xB0.
     abi_call3!(0x8015_F600, actor + 0xB0, crate::platform::rel(0x8081_E038u32), 10);
     // unknown: 0x802BF3D0 constructs the sub-object at +0xD8.
@@ -66,22 +70,22 @@ pub unsafe fn fn_807ad000(actor: usize) -> usize {
     let v0 = platform::read_u32(crate::platform::rel(0x807D_0768));
     let v1 = platform::read_u32(crate::platform::rel(0x807D_076C));
     let v2 = platform::read_u32(crate::platform::rel(0x807D_0770));
-    platform::write_u32(actor + 0x138, 0x8035_0078);
-    platform::write_u32(actor + 0x19C, v0);
-    platform::write_u32(actor + 0x1A0, v1);
-    platform::write_u32(actor + 0x1A4, v0);
-    platform::write_u32(actor + 0x1A8, v0);
-    platform::write_u32(actor + 0x1AC, v0);
-    platform::write_u32(actor + 0x1B0, v0);
-    platform::write_u32(actor + 0x1B4, v0);
-    platform::write_u32(actor + 0x1B8, v2);
-    platform::write_u32(actor + 0x1BC, v0);
+    multi.set_unk_138(0x8035_0078);
+    multi.set_unk_19c(f32::from_bits(v0));
+    multi.set_unk_1a0(f32::from_bits(v1));
+    multi.set_unk_1a4(f32::from_bits(v0));
+    multi.set_unk_1a8(f32::from_bits(v0));
+    multi.set_unk_1ac(f32::from_bits(v0));
+    multi.set_unk_1b0(f32::from_bits(v0));
+    multi.set_unk_1b4(f32::from_bits(v0));
+    multi.set_unk_1b8(f32::from_bits(v2));
+    multi.set_unk_1bc(f32::from_bits(v0));
     // unknown: 0x802BFF30 constructs the sub-object at +0x1C0.
     abi_call1!(0x802B_FF30, actor + 0x1C0);
     let v3 = platform::read_u32(crate::platform::rel(0x807D_0778));
-    platform::write_u32(actor + 0x120, platform::read_u32(crate::platform::rel(0x807D_0774)));
-    platform::write_u32(actor + 0x124, v3);
-    platform::write_u32(actor + 0x70, (actor + 0xB0) as u32);
+    multi.set_unk_120(f32::from_bits(platform::read_u32(crate::platform::rel(0x807D_0774))));
+    multi.set_unk_124(f32::from_bits(v3));
+    scene_base.set_unk_70((actor + 0xB0) as u32);
     platform::write_u32(crate::platform::rel(0x8083_3890), actor as u32);
     actor
 }
@@ -270,10 +274,11 @@ pub unsafe fn fn_807ad4f0(screen: usize) {
 /// medium - every branch, mask and descriptor is literal; the `+0x295`/`+0x296`
 /// flag roles are inferred from the branch order.
 pub unsafe fn fn_807ad720(screen: usize) {
-    let owner = platform::read_u32(screen + 0xC0) as usize;
+    let multi = DScMulti::at(screen);
+    let owner = multi.owner() as usize;
 
     if platform::read_u8(owner + 0x295) == 0 {
-        platform::write_u8(platform::read_u32(screen + 0xBC) as usize + 0x510, 0);
+        platform::write_u8(multi.holder() as usize + 0x510, 0);
         vmethod1(screen + 0x74, 0x18, crate::platform::rel(0x8083_38E0));
         abi_call1!(0x8019_CC70, platform::read_u32(0x8042_A4A8));
         return;
@@ -290,12 +295,12 @@ pub unsafe fn fn_807ad720(screen: usize) {
     ) as usize;
     let input = platform::read_u32(pad + 0x1C);
 
-    if platform::read_i32(screen + 0xD0) == 1 && (input & 4) != 0 {
-        platform::write_u32(screen + 0xD0, 0);
+    if (multi.selected_row() as i32) == 1 && (input & 4) != 0 {
+        multi.set_selected_row(0);
         platform::write_u32(owner + 0x284, 0);
-    } else if platform::read_i32(screen + 0xD0) == 0 && (input & 8) != 0 {
-        platform::write_u32(screen + 0xD0, 1);
-        platform::write_u32(platform::read_u32(screen + 0xC0) as usize + 0x284, 1);
+    } else if (multi.selected_row() as i32) == 0 && (input & 8) != 0 {
+        multi.set_selected_row(1);
+        platform::write_u32(multi.owner() as usize + 0x284, 1);
     } else {
         let confirm = vmethod1(platform::read_u32(0x8042_A468) as usize, 0x20, 0x900);
         if confirm == 0 {
@@ -305,7 +310,7 @@ pub unsafe fn fn_807ad720(screen: usize) {
             }
         } else {
             platform::write_u8(owner + 0x296, 1);
-            if platform::read_i32(screen + 0xD0) == 0 {
+            if (multi.selected_row() as i32) == 0 {
                 platform::write_u8(owner + 0x298, 1);
                 vmethod1(screen + 0x74, 0x18, crate::platform::rel(0x8083_3960));
             }
@@ -337,7 +342,8 @@ pub unsafe fn fn_807ad720(screen: usize) {
 /// # Confidence
 /// high - the gate, the call order and the two mode words are literal.
 pub unsafe fn fn_807ad8c0(screen: usize) {
-    if platform::read_u8(platform::read_u32(screen + 0xC0) as usize + 0x297) == 0 {
+    let multi = DScMulti::at(screen);
+    if platform::read_u8(multi.owner() as usize + 0x297) == 0 {
         abi_call1!(crate::platform::rel(0x8061_4D40), 0x10);
         abi_call1!(0x800B_B560, platform::read_u32(0x8042_9F7C));
         abi_call1!(0x800B_0DB0, 0);
@@ -427,10 +433,11 @@ pub unsafe fn fn_807ad210(state: usize, free: i32) -> usize {
 /// mistaken); the only save/restore helpers are `0x802DCD68`/`0x802DCDB4`,
 /// which are dropped per the brief.
 pub unsafe fn fn_807ad590(this: usize) {
-    let holder = platform::read_u32(this + 0xBC) as usize;
+    let multi = DScMulti::at(this);
+    let holder = multi.holder() as usize;
 
     if platform::read_u8(holder + 0x510) != 0 {
-        platform::write_u32(this + 0xD4, 0);
+        multi.set_unk_d4(0);
         vmethod1(this + 0x74, 0x18, crate::platform::rel(0x8083_3920));
     } else if platform::read_u8(holder + 0x50F) != 0 {
         let mut bytes = crate::platform::GuestLocal::new( [0u8; 2]);
@@ -627,12 +634,13 @@ pub unsafe fn fn_807adbf0(_this: usize, value: u32) -> u32 {
 /// stores and both virtual slots are literal; `0x800B54B0`'s result is only
 /// tested for non-zero.
 pub unsafe fn fn_807adc00(this: usize) {
+    let multi = DScMulti::at(this);
     let mut record = crate::platform::GuestLocal::new( [0u32; 2]); // observed: `undefined4 local_48[2]` at `r1+8`
     record[0] = abi_call1!(0x8016_4B20, 1);
 
     let screen = platform::read_u32(platform::read_u32(0x8042_A480) as usize) as usize;
-    let width = platform::read_u16(screen + 6) as f32;
-    let raw_height = platform::read_u16(screen + 4) as f32;
+    let width = GXRenderModeObj::at(screen).efb_height() as f32;
+    let raw_height = GXRenderModeObj::at(screen).fb_width() as f32;
     let mut height = raw_height;
     if call0_ret(0x800B_54B0) as u8 != 0 {
         // observed: `0x802DCC4C` is the compiler's float-to-int helper and the
@@ -656,20 +664,20 @@ pub unsafe fn fn_807adc00(this: usize) {
     // observed: `lfs` of the `0.0` / `6000.0` / `1.0` pool words at
     // `0x807D0768`, `0x807D077C` and `0x807D0770`.
     let zero = platform::read_f32(crate::platform::rel(0x807D_0768));
-    platform::write_f32(this + 0x19C, zero);
-    platform::write_f32(this + 0x1A0, zero);
-    platform::write_f32(this + 0x1A4, platform::read_f32(crate::platform::rel(0x807D_077C)));
-    platform::write_f32(this + 0x1A8, zero);
-    platform::write_f32(this + 0x1AC, zero);
-    platform::write_f32(this + 0x1B0, zero);
-    platform::write_f32(this + 0x1B4, zero);
-    platform::write_f32(this + 0x1B8, platform::read_f32(crate::platform::rel(0x807D_0770)));
-    platform::write_f32(this + 0x1BC, zero);
+    multi.set_unk_19c(zero);
+    multi.set_unk_1a0(zero);
+    multi.set_unk_1a4(platform::read_f32(crate::platform::rel(0x807D_077C)));
+    multi.set_unk_1a8(zero);
+    multi.set_unk_1ac(zero);
+    multi.set_unk_1b0(zero);
+    multi.set_unk_1b4(zero);
+    multi.set_unk_1b8(platform::read_f32(crate::platform::rel(0x807D_0770)));
+    multi.set_unk_1bc(zero);
 
     abi_call2!(0x802C_0150, this + 0x1C0, record.as_mut_ptr());
-    let vtable = platform::read_u32(this + 0xD8) as usize;
+    let vtable = multi.unk_d8() as usize;
     abi_call2!(ptr_at(vtable + 0x28), this + 0xD8, record.as_mut_ptr());
-    let vtable = platform::read_u32(this + 0x138) as usize;
+    let vtable = multi.unk_138() as usize;
     abi_call1!(ptr_at(vtable + 0x14), this + 0x138);
     abi_call2!(0x802B_E880, this + 0x138, record.as_mut_ptr());
 }

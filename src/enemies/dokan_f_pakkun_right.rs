@@ -6,6 +6,11 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use super::common_ag::*;
+use crate::game::layouts::{AgOwnerChainNode, DBaseActor};
+
+/// Module data at `0x80B4_3AFC`.
+const VTABLE_80B43AFC: u32 = 0x80B4_3AFC;
 
 
 /// Allocates and constructs the second `0x760`-byte actor of this run.
@@ -30,12 +35,12 @@ use crate::game::enemies::*;
 /// medium - the size and the vtable store are literal; the base constructor's
 /// receiver is only implicit in `r3`.
 pub unsafe fn fn_80a4e400() -> usize {
-    let actor = call1(FN_801628C0, 0x760) as usize;
+    let actor = call1(F_BASE_NW, 0x760) as usize;
     if actor != 0 {
         // inferred: 0x800281C0 receives the new actor in r3 with no printed
         // argument.
-        call1(0x8002_81C0, actor as u32);
-        platform::write_u32(actor + 0x60, crate::platform::rel(EN93_VT_80B43AFC));
+        call1(DA_EN_DFPAKKUN_CT, actor as u32);
+        platform::write_u32(actor + VPTR, crate::platform::rel(VTABLE_80B43AFC));
     }
     actor
 }
@@ -69,9 +74,10 @@ pub unsafe fn fn_80a4e400() -> usize {
 /// high - the call, the point and the `^ 1` are literal, and the helper's role is
 /// now read from its own translated body.
 pub unsafe fn fn_80a4ea00(this: usize) -> u32 {
+    let body = DBaseActor::at(this);
     u32::from(platform::in_frame(0x8009_62A0u32, || crate::game::stage::fn_800962a0(
         this as u32,
-        this + 0xAC,
+        body.pos().addr as usize,
     ))) ^ 1
 }
 
@@ -98,9 +104,9 @@ pub unsafe fn fn_80a4ea00(this: usize) -> u32 {
 /// high - the guard and both calls are literal.
 pub unsafe fn fn_80a4ec30(state: usize, mode: i32) -> usize {
     if state != 0 {
-        call2(FN_8015F800, state as u32, 0);
+        call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
-            call1(FN_802B9280, state as u32);
+            call1(DL, state as u32);
         }
     }
     state
@@ -131,7 +137,7 @@ pub unsafe fn fn_80a4ed80(object: usize) -> usize {
     let mut current = object;
     let mut step = 0;
     while step < 5 {
-        let owner = platform::read_u32(current + 0x30) as usize;
+        let owner = AgOwnerChainNode::at(current as usize).owner() as usize;
         let vtable = platform::read_u32(owner) as usize;
         // inferred: the +0xC slot takes the owner in r3 with no printed
         // argument.
@@ -168,16 +174,16 @@ pub unsafe fn fn_80a4ed80(object: usize) -> usize {
 /// medium - identical to [`fn_80a4d7c0`].
 pub unsafe fn fn_80a4ee60(object: usize, name: usize) -> bool {
     let mut suffix = name;
-    let colon = call2(FN_802E1C40, name as u32, 0x3A);
+    let colon = call2(STRRCHR, name as u32, 0x3A);
     if colon != 0 {
         suffix = colon as usize + 1;
     }
 
     let vtable = platform::read_u32(object) as usize;
     let own = call1(platform::read_u32(vtable + 0x20) as usize, object as u32) as usize;
-    let colon = call2(FN_802E1C40, own as u32, 0x3A);
+    let colon = call2(STRRCHR, own as u32, 0x3A);
 
-    call2(FN_802E1AB4, colon.wrapping_add(1), suffix as u32) == 0
+    call2(STRCMP, colon.wrapping_add(1), suffix as u32) == 0
 }
 
 /// First argument-swapping forwarder of the third skeleton.
