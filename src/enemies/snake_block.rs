@@ -307,8 +307,7 @@ pub unsafe fn fn_80b058a0(this: usize) {
 
         let word = platform::read_u32(this + 4);
         let divisor = read_f32(crate::platform::rel(0x80B3_1A84) + ((word >> 6) & 0xC) as usize);
-        // observed: `fctiw` rounds to nearest; the four table entries give
-        // 32, 16, 11 and 16 under either rounding mode, so the cast is exact.
+        // observed: `fctiwz` truncates toward zero, as `as i32` does.
         let step = (read_f32(crate::platform::rel(0x80B3_1A74)) / divisor) as i32;
 
         let mut time = 0u32;
@@ -318,7 +317,7 @@ pub unsafe fn fn_80b058a0(this: usize) {
             platform::in_frame(crate::platform::rel(0x80B0_4120u32), || fn_80b04120(segment, crate::platform::rel(0x80B6_6490u32)));
             call3_f64(
                 0x8016_62F0,
-                time as f32 as f64,
+                time as i32 as f32 as f64,
                 (segment + 0x48) as u32,
                 0,
             );
@@ -408,7 +407,7 @@ pub unsafe fn fn_80b05740(this: usize) {
     crate::game::layouts::DaEnSnakeBlock::at(this as usize).set_unk_2b34(0);
 
     let frame = call2_ret_f32(W150_FN_80166360, (this + 0x588) as u32, 0);
-    crate::game::layouts::DaEnSnakeBlock::at(this as usize).set_unk_2b38((frame as f64 / (step as f32) as f64) as i32);
+    crate::game::layouts::DaEnSnakeBlock::at(this as usize).set_unk_2b38((frame / step as f32) as i32);
 }
 
 // --- 136b.10 `0x80B05A80` `daEnSnakeBlock_c` clip binder ---------------------
@@ -448,7 +447,7 @@ pub unsafe fn fn_80b05a80(this: usize) {
     call3_f64(FN_80166310, read_f32(crate::platform::rel(W154_F32_80B31A58)) as f64, (this + 0x744) as u32, 0);
 
     let mut k = 0u32;
-    while k < crate::game::layouts::DaEnSnakeBlock::at(this as usize).unk_2b18() {
+    while (k as i32) < crate::game::layouts::DaEnSnakeBlock::at(this as usize).unk_2b18() as i32 {
         let segment = this + 0x8B8 + k as usize * 0x1B8;
         platform::in_frame(crate::platform::rel(0x80B0_4120u32), || fn_80b04120(segment, crate::platform::rel(0x80B6_6478u32)));
         call3_f64(
@@ -460,7 +459,7 @@ pub unsafe fn fn_80b05a80(this: usize) {
         k += 1;
     }
 
-    crate::game::layouts::DaEnSnakeBlock::at(this as usize).set_unk_2b24(crate::game::layouts::DaEnSnakeBlock::at(this as usize).unk_2b18().wrapping_add(60) as u16);
+    crate::game::layouts::DaEnSnakeBlock::at(this as usize).set_unk_2b24(60);
 }
 
 // --- 136c.1 `0x80B05B80` snake-block binder without the timer ----------------
@@ -498,7 +497,7 @@ pub unsafe fn fn_80b05b80(this: usize) {
     call3_f64(FN_80166310, read_f32(crate::platform::rel(W154_F32_80B31A58)) as f64, (this + 0x744) as u32, 0);
 
     let mut k = 0u32;
-    while k < crate::game::layouts::DaEnSnakeBlock::at(this as usize).unk_2b18() {
+    while (k as i32) < crate::game::layouts::DaEnSnakeBlock::at(this as usize).unk_2b18() as i32 {
         let segment = this + 0x8B8 + k as usize * 0x1B8;
         platform::in_frame(crate::platform::rel(0x80B0_4120u32), || fn_80b04120(segment, crate::platform::rel(0x80B6_6478u32)));
         call3_f64(
@@ -960,10 +959,9 @@ pub unsafe fn fn_80b043c0(owner: usize) {
     let minimum = read_f32(crate::platform::rel(0x80B3_1A68));
     let speed = read_f32(owner + 0xB4) + read_f32(crate::platform::rel(0x80B3_1A64));
     write_f32(owner + 0xB4, speed);
-    if minimum <= speed {
-        return;
+    if speed < minimum {
+        write_f32(owner + 0xB4, minimum);
     }
-    write_f32(owner + 0xB4, minimum);
 }
 
 /// Advances the rail actor one step along its byte rail.
@@ -1133,11 +1131,11 @@ pub unsafe fn fn_80b04580(owner: usize, other: usize) {
 pub unsafe fn fn_80b04680(owner: usize, rail: usize) -> u32 {
     let threshold = read_f32(crate::platform::rel(0x80B3_1A74));
     let index = platform::read_u32(owner + 0x1AC) as usize;
-    let direction = platform::read_u8(rail + index) as usize;
+    let direction = platform::read_u8(rail + index) as i8 as usize;
     let scale = read_f32(crate::platform::rel(0x80B3_1A84) + platform::read_u32(owner + 0x1B8) as usize * 4);
 
-    let x = read_f32(owner + 0xA4) + scale * read_f32(crate::platform::rel(0x80B7_8460) + direction * 8);
-    let y = read_f32(owner + 0xA8) + scale * read_f32(crate::platform::rel(0x80B7_8464) + direction * 8);
+    let x = read_f32(owner + 0xA4) + scale * read_f32(crate::platform::rel(0x80B7_8460usize).wrapping_add(direction.wrapping_mul(8)));
+    let y = read_f32(owner + 0xA8) + scale * read_f32(crate::platform::rel(0x80B7_8464usize).wrapping_add(direction.wrapping_mul(8)));
     write_f32(owner + 0xA4, x);
     write_f32(owner + 0xA8, y);
 
@@ -1180,11 +1178,11 @@ pub unsafe fn fn_80b04680(owner: usize, rail: usize) -> u32 {
 pub unsafe fn fn_80b04740(owner: usize, rail: usize) -> u32 {
     let next_index = platform::read_u32(owner + 0x1AC) + 1;
     let index = platform::read_u32(owner + 0x1AC) as usize;
-    let direction = platform::read_u8(rail + index) as usize;
+    let direction = platform::read_u8(rail + index) as i8 as usize;
     let step = read_f32(crate::platform::rel(0x80B3_1A74));
 
-    let mut step_x = step * read_f32(crate::platform::rel(0x80B7_8460) + direction * 8);
-    let mut step_y = step * read_f32(crate::platform::rel(0x80B7_8464) + direction * 8);
+    let mut step_x = step * read_f32(crate::platform::rel(0x80B7_8460usize).wrapping_add(direction.wrapping_mul(8)));
+    let mut step_y = step * read_f32(crate::platform::rel(0x80B7_8464usize).wrapping_add(direction.wrapping_mul(8)));
 
     platform::write_u32(owner + 0xC4, platform::read_u32(owner + 0xAC));
     step_x = read_f32(owner + 0xBC) + step_x;
