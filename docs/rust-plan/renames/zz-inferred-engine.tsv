@@ -36,7 +36,7 @@
 0x80014B30	init_base_object_80014b30
 0x80014BF0	draw_extent_quad_80014bf0
 0x80015AD0	cycle_text_boxes_80015ad0
-0x800168B0	store_object_if_admitted_800168b0
+0x800168B0	store_object_if_refused_800168b0
 0x80016EE0	compare_name_after_colon_80016ee0
 0x80017CE0	test_mask_bits_80017ce0
 0x80018180	store_object_if_refused_80018180
