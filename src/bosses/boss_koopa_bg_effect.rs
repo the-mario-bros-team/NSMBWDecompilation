@@ -137,10 +137,10 @@ pub unsafe fn fn_8065b520() -> usize {
         // observed: `func_0x80066fc0()` prints no argument; the sibling
         // constructors pass the new object as `this`.
         abi_call1!(0x8006_6FC0, object);
-        platform::write_u32(object + 0x60, crate::platform::rel(0x807E_6C88));
-        abi_call1!(0x8006_9020, object + 0x3D0);
-        platform::write_u32(object + 0x3EC, 0);
-        abi_call1!(0x8016_A2F0, object + 0x3F0);
+        platform::write_u32(object + DaBossKoopaBGEffect::OFFSET_VPTR, crate::platform::rel(0x807E_6C88));
+        abi_call1!(0x8006_9020, object + DaBossKoopaBGEffect::OFFSET_UNK_3D0);
+        DaBossKoopaBGEffect::at(object).set_unk_3ec(0);
+        abi_call1!(0x8016_A2F0, object + DaBossKoopaBGEffect::OFFSET_UNK_3F0);
     }
     object
 }
