@@ -23650,6 +23650,15 @@ impl WakiKeronpaStageRec {
     #[inline] pub unsafe fn set_unk_2c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_2C, v) }
 }
 
+/// `wakiKokoopaFireObject_c`
+#[derive(Clone, Copy)]
+pub struct WakiKokoopaFireObject { pub addr: u32 }
+impl WakiKokoopaFireObject {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+}
+
 /// `zoomModeMgr_c`
 #[derive(Clone, Copy)]
 pub struct ZoomModeMgr { pub addr: u32 }
@@ -126084,6 +126093,10 @@ mod tests {
     #[test]
     fn waki_keronpa_stage_rec_c_layout() {
         assert_eq!(WakiKeronpaStageRec::OFFSET_UNK_2C, 0x2c);
+    }
+
+    #[test]
+    fn waki_kokoopa_fire_object_c_layout() {
     }
 
     #[test]

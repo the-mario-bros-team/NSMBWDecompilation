@@ -456,7 +456,7 @@ pub unsafe fn da_waki_kokoopa_fire_c_class_init() -> usize {
         // unknown: 0x80066FC0 is the class base constructor; Ghidra drops the
         // receiver, which is the freshly allocated object.
         platform::call1(D_ACTOR_STATE_CT, object as u32);
-        platform::write_u32(object + 0x60, rel(0x8081_1358));
+        platform::write_u32(object + VPTR, rel(0x8081_1358));
     }
     object
 }
