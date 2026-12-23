@@ -1,0 +1,38 @@
+{
+  "name": "Obj_8009da80Holder",
+  "base": null,
+  "size": 1975,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 1882,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_75a"
+    },
+    {
+      "offset": 1884,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_75c"
+    },
+    {
+      "offset": 1972,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_7b4"
+    },
+    {
+      "offset": 1973,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_7b5"
+    },
+    {
+      "offset": 1974,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_7b6"
+    }
+  ]
+}

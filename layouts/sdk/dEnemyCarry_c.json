@@ -1,0 +1,62 @@
+{
+  "name": "dEnemyCarry_c",
+  "base": null,
+  "size": 910,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_60"
+    },
+    {
+      "offset": 172,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_ac"
+    },
+    {
+      "offset": 176,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_b0"
+    },
+    {
+      "offset": 258,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_102"
+    },
+    {
+      "offset": 300,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_12c"
+    },
+    {
+      "offset": 304,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_130"
+    },
+    {
+      "offset": 628,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_274"
+    },
+    {
+      "offset": 840,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_348"
+    },
+    {
+      "offset": 909,
+      "size": 1,
+      "type": "u8",
+      "name": "player_slot"
+    }
+  ]
+}

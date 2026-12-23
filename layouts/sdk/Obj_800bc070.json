@@ -1,0 +1,14 @@
+{
+  "name": "Obj_800bc070",
+  "base": null,
+  "size": 286,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 284,
+      "size": 2,
+      "type": "u16",
+      "name": "angle"
+    }
+  ]
+}

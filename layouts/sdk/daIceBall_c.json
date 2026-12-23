@@ -1,0 +1,14 @@
+{
+  "name": "daIceBall_c",
+  "base": null,
+  "size": 984,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 980,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3d4"
+    }
+  ]
+}

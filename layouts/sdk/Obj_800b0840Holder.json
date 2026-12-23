@@ -1,0 +1,38 @@
+{
+  "name": "Obj_800b0840Holder",
+  "base": null,
+  "size": 4244,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 176,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_b0"
+    },
+    {
+      "offset": 236,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_ec"
+    },
+    {
+      "offset": 4212,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1074"
+    },
+    {
+      "offset": 4216,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1078"
+    },
+    {
+      "offset": 4240,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1090"
+    }
+  ]
+}

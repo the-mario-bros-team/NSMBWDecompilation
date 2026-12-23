@@ -1,0 +1,38 @@
+{
+  "name": "dEnJrClownBase_c",
+  "base": null,
+  "size": 3381,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 3376,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_d30"
+    },
+    {
+      "offset": 3377,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_d31"
+    },
+    {
+      "offset": 3378,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_d32"
+    },
+    {
+      "offset": 3379,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_d33"
+    },
+    {
+      "offset": 3380,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_d34"
+    }
+  ]
+}

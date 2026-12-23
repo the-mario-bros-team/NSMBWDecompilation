@@ -1,0 +1,26 @@
+{
+  "name": "Obj_8016b960",
+  "base": null,
+  "size": 24,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "u32",
+      "name": "callback_target"
+    },
+    {
+      "offset": 16,
+      "size": 4,
+      "type": "u32",
+      "name": "callback_arg"
+    },
+    {
+      "offset": 20,
+      "size": 4,
+      "type": "u32",
+      "name": "callback_result"
+    }
+  ]
+}

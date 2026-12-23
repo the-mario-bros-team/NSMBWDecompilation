@@ -1,0 +1,56 @@
+{
+  "name": "RfcChan",
+  "base": null,
+  "size": 114,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 104,
+      "size": 2,
+      "type": "u16",
+      "name": "cid"
+    },
+    {
+      "offset": 106,
+      "size": 2,
+      "type": "u16",
+      "name": "mtu"
+    },
+    {
+      "offset": 108,
+      "size": 1,
+      "type": "u8",
+      "name": "state"
+    },
+    {
+      "offset": 109,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_6d"
+    },
+    {
+      "offset": 110,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_6e"
+    },
+    {
+      "offset": 111,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_6f"
+    },
+    {
+      "offset": 112,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_70"
+    },
+    {
+      "offset": 113,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_71"
+    }
+  ]
+}

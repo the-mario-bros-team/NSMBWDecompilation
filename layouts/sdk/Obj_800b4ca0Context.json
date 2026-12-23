@@ -1,0 +1,38 @@
+{
+  "name": "Obj_800b4ca0Context",
+  "base": null,
+  "size": 4623,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 4584,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_11e8"
+    },
+    {
+      "offset": 4588,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_11ec"
+    },
+    {
+      "offset": 4620,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_120c"
+    },
+    {
+      "offset": 4621,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_120d"
+    },
+    {
+      "offset": 4622,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_120e"
+    }
+  ]
+}

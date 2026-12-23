@@ -1,0 +1,26 @@
+{
+  "name": "Obj_80230840",
+  "base": null,
+  "size": 88,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 40,
+      "size": 4,
+      "type": "f32",
+      "name": "step"
+    },
+    {
+      "offset": 72,
+      "size": 4,
+      "type": "u32",
+      "name": "source"
+    },
+    {
+      "offset": 84,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_54"
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "name": "Obj_update_sound_handles",
+  "base": null,
+  "size": 120,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 84,
+      "size": 4,
+      "type": "u32",
+      "name": "handle_count"
+    },
+    {
+      "offset": 92,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5c"
+    },
+    {
+      "offset": 100,
+      "size": 4,
+      "type": "f32",
+      "name": "volume"
+    },
+    {
+      "offset": 104,
+      "size": 4,
+      "type": "u32",
+      "name": "priority_delta"
+    },
+    {
+      "offset": 112,
+      "size": 4,
+      "type": "f32",
+      "name": "pan"
+    },
+    {
+      "offset": 116,
+      "size": 4,
+      "type": "u32",
+      "name": "sound_handle"
+    }
+  ]
+}

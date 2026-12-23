@@ -16949,24 +16949,28 @@ unsafe fn p13_seq_manager() -> u32 {
     crate::platform::call_registers(0x8027_B5F0, &[], &[]).expect("seq manager").r3
 }
 
+/// Returns the sequence manager from the guest getter at `0x8027B5F0`.
 #[cfg(not(feature = "guest-memory"))]
 unsafe fn p13_seq_manager() -> u32 {
     let function: extern "C" fn() -> u32 = core::mem::transmute(0x8027_B5F0usize);
     function()
 }
 
+/// Locks the sequence manager mutex at `+0x354`.
 #[inline]
 unsafe fn p13_seq_lock() {
     let manager = p13_seq_manager();
     platform::call1(0x801B_2E60, manager.wrapping_add(0x354));
 }
 
+/// Unlocks the sequence manager mutex at `+0x354`.
 #[inline]
 unsafe fn p13_seq_unlock() {
     let manager = p13_seq_manager();
     platform::call1(0x801B_2F40, manager.wrapping_add(0x354));
 }
 
+/// Adds two priority values and clamps the sum to the priority range.
 #[inline]
 fn p13_clamp_priority(a: u32, b: u32) -> u32 {
     let value = a.wrapping_add(b) as i32;

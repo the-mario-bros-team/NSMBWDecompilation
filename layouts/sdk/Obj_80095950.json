@@ -1,0 +1,50 @@
+{
+  "name": "Obj_80095950",
+  "base": null,
+  "size": 1280,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "actor"
+    },
+    {
+      "offset": 24,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_18"
+    },
+    {
+      "offset": 161,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_a1"
+    },
+    {
+      "offset": 176,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_b0"
+    },
+    {
+      "offset": 1074,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_432"
+    },
+    {
+      "offset": 1076,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_434"
+    },
+    {
+      "offset": 1276,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4fc"
+    }
+  ]
+}

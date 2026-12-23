@@ -1,0 +1,14 @@
+{
+  "name": "L2capLcb",
+  "base": null,
+  "size": 42,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 40,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_28"
+    }
+  ]
+}

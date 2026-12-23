@@ -1,0 +1,14 @@
+{
+  "name": "Obj_8017fab0_pane",
+  "base": null,
+  "size": 16,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_c"
+    }
+  ]
+}

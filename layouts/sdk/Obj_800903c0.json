@@ -1,0 +1,14 @@
+{
+  "name": "Obj_800903c0",
+  "base": null,
+  "size": 724,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 720,
+      "size": 4,
+      "type": "u32",
+      "name": "sub_object_count"
+    }
+  ]
+}

@@ -1,13 +1,44 @@
 {
   "name": "nw4rSndSoundArchiveSoundInfo",
   "base": null,
-  "size": null,
+  "size": 32,
   "vptr": null,
   "fields": [
-    {"offset":0,"size":4,"type":"u32","name":"unk_0"},
-    {"offset":16,"size":4,"type":"u32","name":"unk_10"},
-    {"offset":20,"size":4,"type":"u32","name":"unk_14"},
-    {"offset":24,"size":4,"type":"u32","name":"unk_18"},
-    {"offset":28,"size":4,"type":"u32","name":"unk_1c"}
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_0"
+    },
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "u32",
+      "name": "base_priority"
+    },
+    {
+      "offset": 16,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_10"
+    },
+    {
+      "offset": 20,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_14"
+    },
+    {
+      "offset": 24,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_18"
+    },
+    {
+      "offset": 28,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1c"
+    }
   ]
 }

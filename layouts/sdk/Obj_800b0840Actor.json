@@ -1,0 +1,20 @@
+{
+  "name": "Obj_800b0840Actor",
+  "base": null,
+  "size": 240,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 176,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_b0"
+    },
+    {
+      "offset": 236,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_ec"
+    }
+  ]
+}

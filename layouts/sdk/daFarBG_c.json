@@ -1,0 +1,20 @@
+{
+  "name": "daFarBG_c",
+  "base": null,
+  "size": 948,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 920,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_398"
+    },
+    {
+      "offset": 944,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3b0"
+    }
+  ]
+}
