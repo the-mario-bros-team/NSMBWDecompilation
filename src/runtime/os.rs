@@ -275,6 +275,310 @@ use crate::platform::{call_frame_with_scratch, call_registers, call_registers_wi
 #[cfg(feature = "guest-memory")]
 use guest_cpu::GuestWord::{Immediate, ScratchOffset};
 
+// Static data and hardware locations, named from how this file uses them.
+const OS_IPC_BUFFER_LO_SDA: isize = -0x6148;
+const PLAY_RECORD_STATE_SDA: isize = -0x6140;
+const OS_PLAY_TIME_CONTEXT_SDA: isize = -0x6130;
+const EXI_INIT_CONTEXT_SDA: isize = -0x6128;
+const SI_INIT_CONTEXT_SDA: isize = -0x6120;
+const VI_INIT_CONTEXT_SDA: isize = -0x6118;
+const OS_SHUTDOWN_LATCH_SDA: isize = -0x6114;
+const VI_CLOCK_LAST_SDA: isize = -0x6110;
+const VI_REGION_LAST_SDA: isize = -0x610c;
+const VI_DIMMING_ENABLED_LAST_SDA: isize = -0x6108;
+const VI_DIMMING_PENDING_LAST_SDA: isize = -0x6104;
+const VI_ASSERT_CONTEXT_SDA: isize = -0x6100;
+const VI_ENCODER_POWER_LEVEL_SDA: isize = -0x60f8;
+const VI_MACROVISION_MODE_SDA: isize = -0x60f0;
+const VI_CGMS_BYTE_C_SDA: isize = -0x60ec;
+const VI_CGMS_BYTE_B_SDA: isize = -0x60eb;
+const VI_CGMS_BYTE_A_SDA: isize = -0x60ea;
+const VI_WSS_BYTE_9_SDA: isize = -0x60e9;
+const VI_WSS_BYTE_8_SDA: isize = -0x60e8;
+const VI_WSS_BYTE_7_SDA: isize = -0x60e7;
+const VI_WSS_BYTE_6_SDA: isize = -0x60e6;
+const VI_CC_BYTE_0_SDA: isize = -0x60e5;
+const VI_CC_BYTE_1_SDA: isize = -0x60e4;
+const VI_CC_BYTE_2_SDA: isize = -0x60e3;
+const VI_CC_BYTE_3_SDA: isize = -0x60e2;
+const VI_TRAP_FILTER_FLAG_SDA: isize = -0x60e1;
+const NW4R_G3D_IND_MTX_OP_SDA: isize = -0x5c6c;
+const NW4R_G3D_SORT12_CMP_SLOT_SDA: isize = -0x5c5c;
+const NW4R_G3D_ANM_SCN_LIMIT_B_SDA: isize = -0x5c58;
+const NW4R_G3D_ANM_SCN_LIMIT_A_SDA: isize = -0x5c54;
+const NW4R_G3D_SORT_CMP_SLOT_SDA: isize = -0x5c4c;
+const NW4R_G3D_SCN_MDL_NAME_1_SDA: isize = -0x5c48;
+const NW4R_G3D_SCN_MDL_NAME_2_SDA: isize = -0x5c40;
+const NW4R_G3D_SCN_MDL_NAME_3_SDA: isize = -0x5c38;
+const NW4R_G3D_INIT_ARG_SDA: isize = -0x5c30;
+const OS_NET_INIT_FLAG_SDA: isize = -0x5048;
+const OS_RESET_STATE_A_SDA: isize = -0x5044;
+const OS_REBOOT_CODE_SDA: isize = -0x4fe0;
+const OS_RESET_STATE_B_SDA: isize = -0x4fd4;
+const OS_INTERRUPT_CONTEXT_WORD_SDA: isize = -0x4fb8;
+const OS_INTERRUPT_LEADING_ZEROS_SDA: isize = -0x4fb4;
+const OS_INTERRUPT_TICKS_HIGH_SDA: isize = -0x4fb0;
+const OS_SAVE_REGION_FIRST_SDA: isize = -0x4f98;
+const OS_SAVE_REGION_SECOND_SDA: isize = -0x4f94;
+const OS_RESTART_ARG_SDA: isize = -0x4f90;
+const OS_SHUTDOWN_REQUESTED_SDA: isize = -0x4f8c;
+const OS_IPC_BUFFER_HI_SDA: isize = -0x4f70;
+const OS_SDA_4F6C: isize = -0x4f6c;
+const OS_SDA_4F40: isize = -0x4f40;
+const OS_SDA_4F3C: isize = -0x4f3c;
+const PLAY_RECORD_STOP_REQUEST_SDA: isize = -0x4f38;
+const PLAY_RECORD_ACK_SDA: isize = -0x4f34;
+const PLAY_RECORD_ACTIVE_SDA: isize = -0x4f30;
+const PLAY_RECORD_EVENT_SDA: isize = -0x4f2c;
+const PLAY_RECORD_SNAPSHOT_HIGH_SDA: isize = -0x4f28;
+const PLAY_RECORD_SNAPSHOT_LOW_SDA: isize = -0x4f24;
+const OS_PLAY_TIME_FADE_OBJECT_SDA: isize = -0x4f10;
+const OS_PLAY_TIME_EXPIRED_FLAG_SDA: isize = -0x4f0c;
+const OS_PLAY_TIME_ALARM_HOOK_SDA: isize = -0x4f08;
+const OS_PLAY_TIME_LIMIT_0_SDA: isize = -0x4f00;
+const OS_PLAY_TIME_LIMIT_1_SDA: isize = -0x4efc;
+const EXI_DEVICE_ID_RESULT_SDA: isize = -0x4ef8;
+const OS_BARNACLE_MAGIC_B_SDA: isize = -0x4ef0;
+const OS_BARNACLE_MAGIC_A_SDA: isize = -0x4eec;
+const OS_BARNACLE_DEVICE_SDA: isize = -0x4ee8;
+const OS_BARNACLE_CHANNEL_SDA: isize = -0x4ee4;
+const SI_INTERRUPT_STATE_BUFFER_SDA: isize = -0x4ee0;
+const SI_INIT_DONE_SDA: isize = -0x4edc;
+const SI_TYPE_BUFFER_SDA: isize = -0x4ed8;
+const SI_TYPE_CHANGE_MASK_SDA: isize = -0x4ed4;
+const VI_INIT_DONE_SDA: isize = -0x4ec0;
+const VI_LINE_MISS_COUNT_SDA: isize = -0x4ebc;
+const VI_LINE_MISS_TRACKING_SDA: isize = -0x4eb8;
+const VI_PORT_RESET_PENDING_SDA: isize = -0x4eb4;
+const VI_FRAME_LIMIT_A_SDA: isize = -0x4eb0;
+const VI_FRAME_TIMEOUT_A_SDA: isize = -0x4eac;
+const VI_FRAME_TIMEOUT_B_SDA: isize = -0x4ea8;
+const VI_FRAME_COUNT_A_SDA: isize = -0x4ea4;
+const VI_FRAME_COUNT_B_SDA: isize = -0x4ea0;
+const VI_PORT_SELECT_SDA: isize = -0x4e9c;
+const VI_POSITION_CALLBACK_SDA: isize = -0x4e98;
+const VI_PANEL_OFFSET_LINES_SDA: isize = -0x4e94;
+const VI_EXTRA_LINES_SDA: isize = -0x4e92;
+const VI_FIELD_CHANGED_SDA: isize = -0x4e90;
+const VI_FIELD_CHANGE_LATCH_SDA: isize = -0x4e80;
+const VI_FBB_ENABLED_SDA: isize = -0x4e70;
+const VI_CUSTOM_TIMING_RECORD_SDA: isize = -0x4e6c;
+const VI_RETRACE_COUNT_SNAPSHOT_SDA: isize = -0x4e68;
+const VI_PORT1_PENDING_SDA: isize = -0x4e64;
+const VI_PORT0_PENDING_SDA: isize = -0x4e60;
+const VI_SDA_4E5C: isize = -0x4e5c;
+const VI_CURRENT_FRAME_BUFFER_SDA: isize = -0x4e58;
+const VI_FRAME_TRIGGER_SDA: isize = -0x4e54;
+const VI_TV_FORMAT_SDA: isize = -0x4e50;
+const VI_CURRENT_TIMING_RECORD_SDA: isize = -0x4e4c;
+const VI_SDA_4E48: isize = -0x4e48;
+const VI_RETRACE_THREAD_QUEUE_SDA: isize = -0x4e38;
+const VI_RF_IDLE_FLAG_B_SDA: isize = -0x4e30;
+const VI_RF_IDLE_FLAG_A_SDA: isize = -0x4e2c;
+const VI_RETRACE_TIMEOUT_SELECT_SDA: isize = -0x4e28;
+const VI_DIMMING_PENDING_SDA: isize = -0x4e24;
+const VI_DIMMING_ENABLED_SDA: isize = -0x4e20;
+const VI_IMM_FLUSH_REQUEST_SDA: isize = -0x4e1c;
+const VI_UPLOAD_FLUSH_REQUEST_SDA: isize = -0x4e18;
+const VI_RETRACE_COUNT_SDA: isize = -0x4e14;
+const VI_I2C_INIT_FLAG_SDA: isize = -0x4e10;
+const VI_IMM_PENDING_MASK_SDA: isize = -0x4e08;
+const VI_OVER_DRIVE_VALUE_SDA: isize = -0x4e00;
+const VI_GAMMA_INDEX_SDA: isize = -0x4dfc;
+const VI_YUVSEL_MODE_SDA: isize = -0x4df4;
+const NW4R_G3D_VIS_NEUTRAL_A_SDA: isize = -0x4a90;
+const NW4R_G3D_VIS_NEUTRAL_B_SDA: isize = -0x4a8c;
+const NW4R_G3D_MATCLR_SCALE_A_SDA: isize = -0x4a80;
+const NW4R_G3D_MATCLR_SCALE_B_SDA: isize = -0x4a7c;
+const NW4R_G3D_TEXPAT_SCALE_A_SDA: isize = -0x4a70;
+const NW4R_G3D_TEXPAT_SCALE_B_SDA: isize = -0x4a6c;
+const NW4R_G3D_TEXSRT_SCALE_A_SDA: isize = -0x4a60;
+const NW4R_G3D_TEXSRT_SCALE_B_SDA: isize = -0x4a5c;
+const NW4R_G3D_F32_NAN_SDA: isize = -0x4a38;
+const NW4R_G3D_TMEM_COUNT_SDA: isize = -0x49dc;
+const NW4R_G3D_TMEM_LAYOUT_PREVIOUS_SDA: isize = -0x49d4;
+const NW4R_SDA2_4900_SDA: isize = -0x4900;
+const NW4R_G3D_SCN_MDL_FILLER_SDA: isize = -0x48f8;
+const NW4R_G3D_LIGHT_CONSTANT_SDA: isize = -0x48d4;
+const NW4R_G3D_LIGHT_PAYLOAD_SDA: isize = -0x48d0;
+const NW4R_G3D_LIGHT_SCALE_SDA: isize = -0x48cc;
+const NW4R_SDA2_48C8_SDA: isize = -0x48c8;
+const NW4R_SDA2_48C4_SDA: isize = -0x48c4;
+const NW4R_SDA2_48C0_SDA: isize = -0x48c0;
+const NW4R_SDA2_48BC_SDA: isize = -0x48bc;
+const NW4R_SDA2_48B8_SDA: isize = -0x48b8;
+const OS_DATA_800030C4: usize = 0x8000_30c4;
+const OS_DATA_800030E6: usize = 0x8000_30e6;
+const OS_DATA_80003128: usize = 0x8000_3128;
+const OS_BOOT_IPC_BUFFER_LO: usize = 0x8000_3130;
+const OS_BOOT_IPC_BUFFER_HI: usize = 0x8000_3134;
+const OS_BOOT_REBOOT_CODE: usize = 0x8000_3194;
+const NW4R_DATA_802F8EC0: usize = 0x802f_8ec0;
+const VI_TIMING_HSY: usize = 0x8034_0254;
+const VI_DATA_80340256: usize = 0x8034_0256;
+const VI_DATA_80340258: usize = 0x8034_0258;
+const VI_DATA_8034025A: usize = 0x8034_025a;
+const VI_DATA_8034025C: usize = 0x8034_025c;
+const VI_DATA_8034025E: usize = 0x8034_025e;
+const VI_DATA_80340260: usize = 0x8034_0260;
+const VI_DATA_80340262: usize = 0x8034_0262;
+const VI_DATA_80340264: usize = 0x8034_0264;
+const VI_DATA_80340266: usize = 0x8034_0266;
+const VI_DATA_80340268: usize = 0x8034_0268;
+const VI_DATA_8034026A: usize = 0x8034_026a;
+const VI_DATA_8034026C: usize = 0x8034_026c;
+const VI_DATA_8034026E: usize = 0x8034_026e;
+const VI_DATA_80340270: usize = 0x8034_0270;
+const VI_DATA_80340272: usize = 0x8034_0272;
+const VI_DATA_80340274: usize = 0x8034_0274;
+const VI_DATA_80340276: usize = 0x8034_0276;
+const VI_DATA_80340278: usize = 0x8034_0278;
+const VI_DATA_8034027A: usize = 0x8034_027a;
+const VI_DATA_8034027C: usize = 0x8034_027c;
+const VI_DATA_8034027E: usize = 0x8034_027e;
+const VI_DATA_80340280: usize = 0x8034_0280;
+const VI_DATA_80340282: usize = 0x8034_0282;
+const VI_DATA_80340284: usize = 0x8034_0284;
+const NW4R_G3D_ANM_VIS_BASE_CTOR_PTR: usize = 0x8034_e218;
+const NW4R_G3D_ANM_MATCLR_NODE_DTOR_PTR: usize = 0x8034_e2fc;
+const NW4R_G3D_ANM_MATCLR_RES_CTOR_TABLE: usize = 0x8034_e300;
+const NW4R_G3D_ANM_MATCLR_OVERRIDE_HOOK: usize = 0x8034_e334;
+const NW4R_G3D_ANM_TEXPAT_RES_CTOR_TABLE: usize = 0x8034_e420;
+const NW4R_G3D_ANM_TEXPAT_OVERRIDE_CTOR_PTR: usize = 0x8034_e454;
+const NW4R_G3D_ANM_TEXSRT_RES_CTOR_TABLE: usize = 0x8034_e540;
+const NW4R_G3D_ANM_TEXSRT_OVERRIDE_CTOR_PTR: usize = 0x8034_e574;
+const NW4R_G3D_ANM_CHR_BLEND_BASE_CTOR_PTR: usize = 0x8034_e6c4;
+const SRAM_FORMAT: usize = 0x8038_e91c;
+const OS_DATA_8038EC34: usize = 0x8038_ec34;
+const OS_DATA_8038EC38: usize = 0x8038_ec38;
+const PLAY_RECORD_SUM: usize = 0x8038_f400;
+const PLAY_RECORD_TICK_HIGH: usize = 0x8038_f460;
+const PLAY_RECORD_TICK_LOW: usize = 0x8038_f464;
+const NWC24_RECORD_HANDLER: usize = 0x8038_f620;
+const NWC24_RECORD_ARG: usize = 0x8038_f624;
+const NWC24_SCHEDULER_STATUS: usize = 0x8038_f640;
+const NWC24_SHUTDOWN_ARG: usize = 0x8038_f660;
+const NWC24_RTC_SECONDS: usize = 0x8038_f6a0;
+const NWC24_RTC_FRACTION: usize = 0x8038_f6a4;
+const NWC24_RTC_STATUS: usize = 0x8038_f6c0;
+const OS_PLAY_TIME_SOURCE_0: usize = 0x8038_f6e8;
+const OS_PLAY_TIME_SOURCE_1: usize = 0x8038_f6ec;
+const EXI_CHANNEL_0_BUSY: usize = 0x8038_f730;
+const EXI_CHANNEL_1_BUSY: usize = 0x8038_f770;
+const EXI_DATA_8038F790: usize = 0x8038_f790;
+const SI_CHANNEL_1_DESC: usize = 0x8038_f7f0;
+const SI_CHANNEL_2_DESC: usize = 0x8038_f810;
+const SI_CHANNEL_3_DESC: usize = 0x8038_f830;
+const SI_CHANNEL_REPLY_TABLE: usize = 0x8038_f950;
+const SI_CHANNEL_ARMED_TABLE: usize = 0x8038_f970;
+const SI_CHANNEL_STAMP_0: usize = 0x8038_f980;
+const SI_CHANNEL_STAMP_1: usize = 0x8038_f984;
+const SI_CHANNEL_STAMP_2: usize = 0x8038_f988;
+const SI_CHANNEL_STAMP_3: usize = 0x8038_f98c;
+const SI_CALLBACK_TABLE: usize = 0x8038_f990;
+const VI_DISPLAY_CONFIG_SHADOW: usize = 0x8038_fa6a;
+const VI_DATA_8038FA6C: usize = 0x8038_fa6c;
+const VI_DATA_8038FA6E: usize = 0x8038_fa6e;
+const VI_DATA_8038FA70: usize = 0x8038_fa70;
+const VI_DATA_8038FA72: usize = 0x8038_fa72;
+const VI_DATA_8038FA74: usize = 0x8038_fa74;
+const VI_DATA_8038FA76: usize = 0x8038_fa76;
+const VI_DATA_8038FA78: usize = 0x8038_fa78;
+const VI_DATA_8038FA7A: usize = 0x8038_fa7a;
+const VI_DATA_8038FA7C: usize = 0x8038_fa7c;
+const VI_DATA_8038FA7E: usize = 0x8038_fa7e;
+const VI_DATA_8038FA80: usize = 0x8038_fa80;
+const VI_DATA_8038FA82: usize = 0x8038_fa82;
+const VI_DATA_8038FA84: usize = 0x8038_fa84;
+const VI_DATA_8038FA86: usize = 0x8038_fa86;
+const VI_DATA_8038FA88: usize = 0x8038_fa88;
+const VI_DATA_8038FA8A: usize = 0x8038_fa8a;
+const VI_DATA_8038FA8C: usize = 0x8038_fa8c;
+const VI_DATA_8038FA8E: usize = 0x8038_fa8e;
+const VI_DATA_8038FA90: usize = 0x8038_fa90;
+const VI_DATA_8038FA92: usize = 0x8038_fa92;
+const VI_DATA_8038FA98: usize = 0x8038_fa98;
+const VI_DATA_8038FA9A: usize = 0x8038_fa9a;
+const VI_DATA_8038FAB0: usize = 0x8038_fab0;
+const VI_HORIZONTAL_SCALE_SHADOW: usize = 0x8038_fab2;
+const VI_FIELD_ENABLE_SHADOW: usize = 0x8038_fad4;
+const VI_SCALED_WIDTH_SHADOW: usize = 0x8038_fad8;
+const VI_DATA_8038FAE0: usize = 0x8038_fae0;
+const VI_INTERLACE_FLAG: usize = 0x8038_fae2;
+const VI_FRAME_HEIGHT: usize = 0x8038_fae4;
+const VI_FIELD_HEIGHT: usize = 0x8038_fae6;
+const VI_VISIBLE_LINES: usize = 0x8038_fae8;
+const VI_TOP_SCANLINE: usize = 0x8038_faea;
+const VI_BOTTOM_SCANLINE: usize = 0x8038_faec;
+const VI_DATA_8038FAEE: usize = 0x8038_faee;
+const VI_DATA_8038FAF0: usize = 0x8038_faf0;
+const VI_VISIBLE_WIDTH: usize = 0x8038_faf2;
+const VI_DATA_8038FAF4: usize = 0x8038_faf4;
+const VI_PAN_X: usize = 0x8038_faf6;
+const VI_PREVIOUS_TOP: usize = 0x8038_faf8;
+const VI_VISIBLE_HEIGHT: usize = 0x8038_fafa;
+const VI_PREVIOUS_BOTTOM: usize = 0x8038_fafc;
+const VI_DOUBLING_WORD: usize = 0x8038_fb00;
+const VI_FIELD_MODE: usize = 0x8038_fb04;
+const VI_TV_FORMAT_SHADOW: usize = 0x8038_fb08;
+const VI_CLOCK_SELECT_A: usize = 0x8038_fb0c;
+const VI_DOUBLED_FLAG: usize = 0x8038_fb0d;
+const VI_CLOCK_SELECT_B: usize = 0x8038_fb0e;
+const VI_FRAME_COUNTER: usize = 0x8038_fb10;
+const VI_PAN_X_FRACTION: usize = 0x8038_fb1c;
+const VI_DATA_8038FB20: usize = 0x8038_fb20;
+const VI_SCALED_FLAG: usize = 0x8038_fb24;
+const VI_DISPLAY_RECORD: usize = 0x8038_fb34;
+const VI_FRAME_READY_FLAGS: usize = 0x8038_fb38;
+const NW4R_DATA_803DF148: usize = 0x803d_f148;
+const NW4R_DATA_803DF14C: usize = 0x803d_f14c;
+const NW4R_DATA_803DF154: usize = 0x803d_f154;
+const NW4R_DATA_803DF158: usize = 0x803d_f158;
+const NW4R_DATA_803DF15C: usize = 0x803d_f15c;
+const NW4R_DATA_803DF160: usize = 0x803d_f160;
+const NW4R_DATA_803DF164: usize = 0x803d_f164;
+const NW4R_DATA_803DF168: usize = 0x803d_f168;
+const NW4R_DATA_803DF16C: usize = 0x803d_f16c;
+const NW4R_G3D_VIEW_NRM_MTX_THIRD: usize = 0x803d_f178;
+const NW4R_DATA_803DFF98: usize = 0x803d_ff98;
+const NW4R_DATA_803DFF9C: usize = 0x803d_ff9c;
+const NW4R_DATA_803DFFA0: usize = 0x803d_ffa0;
+const NW4R_DATA_803DFFA4: usize = 0x803d_ffa4;
+const NW4R_DATA_803DFFA8: usize = 0x803d_ffa8;
+const NW4R_DATA_803DFFAC: usize = 0x803d_ffac;
+const NW4R_DATA_803DFFAD: usize = 0x803d_ffad;
+const NW4R_DATA_803DFFAE: usize = 0x803d_ffae;
+const NW4R_DATA_803DFFAF: usize = 0x803d_ffaf;
+const NW4R_DATA_803DFFB0: usize = 0x803d_ffb0;
+const NW4R_DATA_803DFFB1: usize = 0x803d_ffb1;
+const NW4R_DATA_803DFFB2: usize = 0x803d_ffb2;
+const NW4R_DATA_803DFFB3: usize = 0x803d_ffb3;
+const NW4R_DATA_803E43E8: usize = 0x803e_43e8;
+const NW4R_DATA_803E43EC: usize = 0x803e_43ec;
+const NW4R_DATA_803E43EE: usize = 0x803e_43ee;
+const NW4R_DATA_803E43F0: usize = 0x803e_43f0;
+const NW4R_DATA_803E43F2: usize = 0x803e_43f2;
+const NW4R_DATA_803E43F4: usize = 0x803e_43f4;
+const NW4R_DATA_803E43F6: usize = 0x803e_43f6;
+const NW4R_DATA_803E43F8: usize = 0x803e_43f8;
+const NW4R_DATA_803E43FC: usize = 0x803e_43fc;
+const NW4R_DATA_803E4400: usize = 0x803e_4400;
+const NW4R_DATA_803E4401: usize = 0x803e_4401;
+const NW4R_DATA_803E4402: usize = 0x803e_4402;
+const NW4R_DATA_803E4406: usize = 0x803e_4406;
+const NW4R_DATA_803E440A: usize = 0x803e_440a;
+const NW4R_DATA_803E440E: usize = 0x803e_440e;
+const NW4R_DATA_803E4412: usize = 0x803e_4412;
+const NW4R_DATA_803E4416: usize = 0x803e_4416;
+const NW4R_DATA_803E441A: usize = 0x803e_441a;
+const NW4R_DATA_803E441E: usize = 0x803e_441e;
+const NW4R_DATA_803E4420: usize = 0x803e_4420;
+const OS_DATA_8042FC3C: usize = 0x8042_fc3c;
+const VI_DISPLAY_CONFIG: usize = 0xcc00_2002;
+const SI_COMCSR: usize = 0xcd00_6434;
+const SI_STATUS: usize = 0xcd00_6438;
+const SI_BUFFER: usize = 0xcd00_6480;
+
 // ---------------------------------------------------------------------------
 // Small-data (SDA) addressing
 
@@ -593,7 +897,7 @@ pub unsafe fn read_time_base() -> u64 {
 pub unsafe fn get_time() -> u64 {
     let was_enabled = disable_interrupts();
     let ticks = read_time_base();
-    let base = ((read_u32(0x8000_30d8) as u64) << 32) | read_u32(0x8000_30dc) as u64;
+    let base = ((read_u32(OS_TIME_HIGH) as u64) << 32) | read_u32(OS_TIME_LOW) as u64;
     restore_interrupts(was_enabled);
     ticks.wrapping_add(base)
 }
@@ -3763,7 +4067,7 @@ pub unsafe fn init_thread_system() {
     install_context(context);
     OSContext::at(context as usize).set_unk_304(0x8043_fc40);
     OSContext::at(context as usize).set_unk_308(0x8042_fc3c);
-    write_u32(0x8042_fc3c, 0xdead_babe);
+    write_u32(OS_DATA_8042FC3C, 0xdead_babe);
     let handler = read_u32(sda(SWITCH_HANDLER_OFFSET)) as usize;
     call2(handler, read_u32(CURRENT_THREAD), context as u32);
     write_u32(CURRENT_THREAD, context as u32);
@@ -3783,8 +4087,8 @@ pub unsafe fn init_thread_system() {
         queue += 4;
     }
     write_u32(ACTIVE_THREAD_HEAD, context as u32);
-    write_u32(0x8038_ec34, 0);
-    write_u32(0x8038_ec38, 0);
+    write_u32(OS_DATA_8038EC34, 0);
+    write_u32(OS_DATA_8038EC38, 0);
     write_u32(ACTIVE_THREAD_TAIL, context as u32);
     clear_context(IDLE_CONTEXT);
     write_u32(sda(SCHEDULER_LOCK), 0);
@@ -4204,7 +4508,7 @@ pub unsafe fn hot_reset_panic_path() {
     call0(0x801a_e770);
     scheduler_lock();
     call0(0x801b_ffd0);
-    if read_u32(sda(-0x5044)) != 0 || read_u32(sda(-0x4fd4)) != 0 {
+    if read_u32(sda(OS_RESET_STATE_A_SDA)) != 0 || read_u32(sda(OS_RESET_STATE_B_SDA)) != 0 {
         call0(0x801b_6820);
     }
     call0(0x801b_69c0);
@@ -4333,11 +4637,11 @@ pub unsafe fn write_stm_register(index: u32, value: u16) {
 /// # Confidence
 /// high - the ioctl code, buffers and infinite loop are explicit.
 pub unsafe fn stm_shutdown_hot_reset() -> !{
-    write_u16(0xcc00_2002, 0);
+    write_u16(VI_DISPLAY_CONFIG, 0);
     if read_u32(sda(STM_READY)) == 0 {
         call3(0x801a_d4e0, 0x8033_fc28, 0x15c, 0x8033_fc34);
     }
-    write_u32(0x8038_f380, 0);
+    write_u32(STM_EVENT_REQUEST, 0);
     call6(0x8022_5640, read_u32(sda(STM_FD)), 0x2003, 0x8038_f380, 0x20, 0x8038_f3a0, 0x20, );
     disable_interrupts();
     invalidate_icache();
@@ -4366,7 +4670,7 @@ pub unsafe fn stm_shutdown_hot_reset() -> !{
 /// # Confidence
 /// high.
 pub unsafe fn stm_shutdown_normal_reset() -> !{
-    write_u16(0xcc00_2002, 0);
+    write_u16(VI_DISPLAY_CONFIG, 0);
     if read_u32(sda(STM_READY)) == 0 {
         call3(0x801a_d4e0, 0x8033_fc28, 0x19c, 0x8033_fc6c);
     }
@@ -5149,7 +5453,7 @@ pub unsafe fn nw4r_g3d_anm_obj_mat_clr_node_dt(object: usize) -> usize {
     if object != 0 {
         write_u32(object, 0x8034_e2b8);
 // unknown: 0x8034E2FC holds a code pointer with no recovered name.
-        let teardown = read_u32(0x8034_e2fc) as usize;
+        let teardown = read_u32(NW4R_G3D_ANM_MATCLR_NODE_DTOR_PTR) as usize;
         call0(teardown);
         if object != 0 {
             call2(0x8024_9a70, object as u32, 0);
@@ -6683,11 +6987,11 @@ pub unsafe fn os_dispatch_interrupt(arg: u32, ctx: usize) {
                 let handler = read_u32(table + index as usize * 4) as usize;
                 if handler != 0 {
                     if 4 < index {
-                        write_u16(sda(-0x4fb4), clz as u16);
+                        write_u16(sda(OS_INTERRUPT_LEADING_ZEROS_SDA), clz as u16);
                         let ticks = read_time_base();
-                        write_u32(sda(-0x4fb0), (ticks >> 32) as u32);
+                        write_u32(sda(OS_INTERRUPT_TICKS_HIGH_SDA), (ticks >> 32) as u32);
                         write_u32(sda(-0x4fb0 + 4), ticks as u32);
-                        write_u32(sda(-0x4fb8), OSContext::at(ctx).unk_198());
+                        write_u32(sda(OS_INTERRUPT_CONTEXT_WORD_SDA), OSContext::at(ctx).unk_198());
                     }
                     scheduler_lock();
                     call2(handler, index as u32, ctx as u32);
@@ -8479,7 +8783,7 @@ const STM_IMMEDIATE_REPLY: usize = 0x8038_f3e0;
 /// # Confidence
 /// high - one load; the field's meaning is `// unknown:`.
 pub unsafe fn os_get_ipc_buffer_hi() -> u32 {
-    read_u32(sda(-0x4f70))
+    read_u32(sda(OS_IPC_BUFFER_HI_SDA))
 }
 
 /// Returns the second cached low-memory word.
@@ -8500,7 +8804,7 @@ pub unsafe fn os_get_ipc_buffer_hi() -> u32 {
 /// # Confidence
 /// high - one load; the field's meaning is `// unknown:`.
 pub unsafe fn os_get_ipc_buffer_lo() -> u32 {
-    read_u32(sda(-0x6148))
+    read_u32(sda(OS_IPC_BUFFER_LO_SDA))
 }
 
 /// Copies the two low-memory words `0x80003130`/`0x80003134` into their SDA
@@ -8527,8 +8831,8 @@ pub unsafe fn os_get_ipc_buffer_lo() -> u32 {
 /// high - two loads, two stores, offsets explicit. The words themselves are
 /// bootstrap values set by the DOL entry code (`// unknown:` which).
 pub unsafe fn os_init_ipc_buffer() {
-    write_u32(sda(-0x6148), read_u32(0x8000_3130));
-    write_u32(sda(-0x4f70), read_u32(0x8000_3134));
+    write_u32(sda(OS_IPC_BUFFER_LO_SDA), read_u32(OS_BOOT_IPC_BUFFER_LO));
+    write_u32(sda(OS_IPC_BUFFER_HI_SDA), read_u32(OS_BOOT_IPC_BUFFER_HI));
 }
 
 /// Installs the hot-plug hook and arms the event channel if it is not armed.
@@ -8828,7 +9132,7 @@ pub unsafe fn os_state_event_handler(error: i32) -> u32 {
     let event = read_u32(STM_EVENT_BUFFER);
     write_u32(sda(STM_EVENT_READY), 0);
     if event == 0x2_0000 {
-        if read_u32(0xcc00_3000) & 0x1_0000 == 0 {
+        if read_u32(WAVE38_IOS_PENDING) & 0x1_0000 == 0 {
             let was_enabled = disable_interrupts();
             let hook = read_u32(sda(STM_HOOK_A));
             write_u32(sda(STM_SHUTDOWN), 1);
@@ -9031,7 +9335,7 @@ pub unsafe fn os_init_net() {
     }
     // observed 0x801B7704..0C: the sda(-0x5048) override is tested before the
     // 0x801B7810 call and a non-zero value jumps straight to the epilogue.
-    if read_u32(sda(-0x5048)) != 0 {
+    if read_u32(sda(OS_NET_INIT_FLAG_SDA)) != 0 {
         return;
     }
     let sync = call1(0x801b_7810, 0) as i32;
@@ -9090,7 +9394,7 @@ pub unsafe fn nwc24_suspend_scheduler() -> i32 {
                 0
             };
             if status >= 0 {
-                status = read_i32(0x8038_f640);
+                status = read_i32(NWC24_SCHEDULER_STATUS);
             }
             let raw_close = call1(0x8022_4e60, descriptor as u32) as i32;
             let close_status = if raw_close < 0 {
@@ -9131,7 +9435,7 @@ pub unsafe fn nwc24_suspend_scheduler() -> i32 {
 /// medium - the ioctl, the flag and the error code are literal; the callback's
 /// argument shape is taken from the eight-argument call site.
 pub unsafe fn nwc24i_request_shutdown(argument: u32, context: u32) -> u32 {
-    write_u32(0x8038_f660, argument);
+    write_u32(NWC24_SHUTDOWN_ARG, argument);
     let result = call8(0x8022_5500, read_u32(sda(NWC24_REQUEST_FD)), 0x28, 0x8038_f660, 0x20,
         0x8038_f680, 0x20, 0x801b_7c10, context, ) as i32;
     if result < 0 {
@@ -9438,7 +9742,7 @@ const STM_STATUS_WORD: usize = 0x8038_e92c;
 /// # Confidence
 /// high - the two flags, the three calls and the assert arguments are literal.
 pub unsafe fn os_hot_reset_for_error() {
-    if read_u32(sda(-0x5044)) != 0 || read_u32(sda(-0x4fd4)) != 0 {
+    if read_u32(sda(OS_RESET_STATE_A_SDA)) != 0 || read_u32(sda(OS_RESET_STATE_B_SDA)) != 0 {
         crate::platform::in_frame(0x801B_6820, || os_init_stm());
     }
 // observed: 0x801B69C0 ends in an infinite loop, so it is dispatched by
@@ -11595,17 +11899,17 @@ pub unsafe fn nw4r_g3d_light_obj_dt(object: u32, count: i32) -> u32 {
 /// `// unknown:` (it takes an id and a size, which suggests a table
 /// registration).
 pub unsafe fn nw4r_g3d_g3_d_state_set_view_pos_nrm_mtx_array(first: u32, second: u32, third: u32) {
-    write_u32(0x803d_f170, first);
-    write_u32(0x803d_f174, second);
-    write_u32(0x803d_f178, third);
+    write_u32(WAVE96_TABLE_SMALL, first);
+    write_u32(WAVE96_TABLE_BIG, second);
+    write_u32(NW4R_G3D_VIEW_NRM_MTX_THIRD, third);
     if first != 0 {
         call3(0x801c_4780, 0x15, first, 0x30);
     }
-    if read_u32(0x803d_f174) != 0 {
-        call3(0x801c_4780, 0x16, read_u32(0x803d_f174), 0x24);
+    if read_u32(WAVE96_TABLE_BIG) != 0 {
+        call3(0x801c_4780, 0x16, read_u32(WAVE96_TABLE_BIG), 0x24);
     }
-    if read_u32(0x803d_f178) != 0 {
-        call3(0x801c_4780, 0x17, read_u32(0x803d_f178), 0x30);
+    if read_u32(NW4R_G3D_VIEW_NRM_MTX_THIRD) != 0 {
+        call3(0x801c_4780, 0x17, read_u32(NW4R_G3D_VIEW_NRM_MTX_THIRD), 0x30);
     }
 }
 
@@ -11630,7 +11934,7 @@ pub unsafe fn nw4r_g3d_g3_d_state_set_view_pos_nrm_mtx_array(first: u32, second:
 /// # Confidence
 /// high - one load through `r13`, and [`SDA_BASE`] makes the address concrete.
 pub unsafe fn nw4r_g3d_g3_d_state_get_ind_mtx_op() -> u32 {
-    read_u32(sda(-0x5c6c))
+    read_u32(sda(NW4R_G3D_IND_MTX_OP_SDA))
 }
 
 /// Forwards one value to `0x8024B0E0` on the `0x803DFF88` descriptor.
@@ -11711,7 +12015,7 @@ pub unsafe fn nw4r_g3d_g3_d_state_load_light_set(a: u32, b: u32, c: u32, d: u32,
 /// high - the base, the halfword load, the `0x30` stride and the add are
 /// literal.
 pub unsafe fn nw4r_g3d_g3_d_state_get_camera_mtx_ptr() -> usize {
-    0x803e_29e8 + read_u16(0x803e_29b6) as usize * 0x30
+    0x803e_29e8 + read_u16(WAVE96_MATRIX_INDEX) as usize * 0x30
 }
 
 /// Returns the address of the `0x803E43E8` report block.
@@ -11919,14 +12223,14 @@ pub unsafe fn nwc24i_set_rtc_counter(seconds: u32, fraction: u32) -> i32 {
         0
     };
     if status >= 0 {
-        write_u32(0x8038_f6a0, seconds);
-        write_u32(0x8038_f6a4, fraction);
+        write_u32(NWC24_RTC_SECONDS, seconds);
+        write_u32(NWC24_RTC_FRACTION, fraction);
         let reply_status = call6(0x8022_5640, fd as u32, 0x17, 0x8038_f6a0, 0x20, 0x8038_f6c0, 0x20) as i32;
         if reply_status < 0 {
             status = -0x2a;
         }
         if status >= 0 {
-            status = read_i32(0x8038_f6c0);
+            status = read_i32(NWC24_RTC_STATUS);
         }
         let close_status = call1(0x8022_4e60, fd as u32) as i32;
         let close_status = if close_status < 0 {
@@ -11962,7 +12266,7 @@ pub unsafe fn nwc24i_set_rtc_counter(seconds: u32, fraction: u32) -> i32 {
 /// # Confidence
 /// high - two loads, one `or` and the boolean collapse are literal.
 pub unsafe fn os_play_time_is_limited() -> bool {
-    read_u32(sda(-0x4efc)) != 0 || read_u32(sda(-0x4f00)) != 0
+    read_u32(sda(OS_PLAY_TIME_LIMIT_1_SDA)) != 0 || read_u32(sda(OS_PLAY_TIME_LIMIT_0_SDA)) != 0
 }
 
 /// Tests the `shared2/expired` ticket record against this console.
@@ -12051,7 +12355,7 @@ pub unsafe fn os_write_expired_flag() -> bool {
 /// # Confidence
 /// high - one guard, one call and the zero default are literal.
 pub unsafe fn os_write_expired_flag_if_set() -> u32 {
-    if read_u32(sda(-0x4f0c)) != 0 {
+    if read_u32(sda(OS_PLAY_TIME_EXPIRED_FLAG_SDA)) != 0 {
         os_write_expired_flag() as u32
     } else {
         0
@@ -12091,7 +12395,7 @@ pub unsafe fn os_write_expired_flag_if_set() -> u32 {
 pub unsafe fn set_exi_interrupt_mask(mode: u32, block: usize) {
     match mode {
         0 => {
-            let idle = read_u32(block) == 0 && read_u32(0x8038_f790) == 0;
+            let idle = read_u32(block) == 0 && read_u32(EXI_DATA_8038F790) == 0;
             if idle || OSExiControl::at(block).cr() & 0x10 != 0 {
                 crate::platform::in_frame(0x801B_1510, || os_mask_interrupts(0x0041_0000));
             } else {
@@ -12216,10 +12520,10 @@ pub unsafe fn alarm_handler(param: u32) {
 /// literal; the callee is the already-translated `0x801B5C90`.
 pub unsafe fn vi_wait_for_retrace() {
     let was_enabled = disable_interrupts();
-    let observed = read_u32(sda(-0x4e14));
+    let observed = read_u32(sda(VI_RETRACE_COUNT_SDA));
     loop {
-        sleep_thread(sda(-0x4e38));
-        if read_u32(sda(-0x4e14)) != observed {
+        sleep_thread(sda(VI_RETRACE_THREAD_QUEUE_SDA));
+        if read_u32(sda(VI_RETRACE_COUNT_SDA)) != observed {
             break;
         }
     }
@@ -12252,7 +12556,7 @@ pub unsafe fn vi_wait_for_retrace() {
 /// # Confidence
 /// high - one `r13`-relative load and `blr`.
 pub unsafe fn vi_get_current_frame_buffer() -> u32 {
-    read_u32(sda(-0x4e58))
+    read_u32(sda(VI_CURRENT_FRAME_BUFFER_SDA))
 }
 
 /// Returns the sequence word at `sda(-0x4E14)`.
@@ -12280,7 +12584,7 @@ pub unsafe fn vi_get_current_frame_buffer() -> u32 {
 /// high - one `r13`-relative load and `blr`; the pairing with `0x801BCCF0` is
 /// `// inferred:` from the shared address.
 pub unsafe fn vi_get_retrace_count() -> u32 {
-    read_u32(sda(-0x4e14))
+    read_u32(sda(VI_RETRACE_COUNT_SDA))
 }
 
 /// Maps the current TV-format word to the two-value form used by the game.
@@ -12311,7 +12615,7 @@ pub unsafe fn vi_get_retrace_count() -> u32 {
 /// back explicitly (`// inferred:` the register, not the value, is lost).
 pub unsafe fn vi_get_tv_format() -> u32 {
     let was_enabled = disable_interrupts();
-    let format = read_u32(sda(-0x4e50));
+    let format = read_u32(sda(VI_TV_FORMAT_SDA));
     let value = match format {
         0 | 3 | 6 | 7 | 8 => 0, 1 | 4 => 1, other => other,
     };
@@ -12343,7 +12647,7 @@ pub unsafe fn vi_get_tv_format() -> u32 {
 /// drive-interface window at `0xCC002000`".
 pub unsafe fn vi_get_dtv_status() -> u16 {
     let was_enabled = disable_interrupts();
-    let value = read_u16(0xcc00_206e);
+    let value = read_u16(WAVE38_CLOCK_SOURCE);
     restore_interrupts(was_enabled);
     value & 1
 }
@@ -12375,12 +12679,12 @@ pub unsafe fn vi_get_dtv_status() -> u16 {
 /// medium - the decimal displacement, the `1` special case and the store order
 /// are literal; `0x801DD3F0` is unnamed, so only its yes/no role is known.
 pub unsafe fn vi_enable_dimming(value: u32) -> u32 {
-    let previous = read_u32(sda(-0x4e20));
+    let previous = read_u32(sda(VI_DIMMING_ENABLED_SDA));
     let mut next = value;
     if next == 1 && (call0_ret(0x801d_d3f0) & 0xff) == 0 {
         next = 0;
     }
-    write_u32(sda(-0x4e20), next);
+    write_u32(sda(VI_DIMMING_ENABLED_SDA), next);
     previous
 }
 
@@ -12406,7 +12710,7 @@ pub unsafe fn vi_enable_dimming(value: u32) -> u32 {
 /// # Confidence
 /// high - a single store, a constant return and `blr`.
 pub unsafe fn vi_reset_dimming_count() -> u32 {
-    write_u32(0x8038_fb38, 0);
+    write_u32(VI_FRAME_READY_FLAGS, 0);
     1
 }
 
@@ -12431,7 +12735,7 @@ pub unsafe fn vi_reset_dimming_count() -> u32 {
 /// # Confidence
 /// high - a single `r13`-relative store, a constant return and `blr`.
 pub unsafe fn vi_reset_rf_idle() -> u32 {
-    write_u32(sda(-0x4e2c), 0);
+    write_u32(sda(VI_RF_IDLE_FLAG_A_SDA), 0);
     1
 }
 
@@ -12503,11 +12807,11 @@ unsafe fn wave86_send_channel_request<const N: usize>(request: &[u8; N]) {
 /// medium - the mapping table, the shift and the request bytes are literal;
 /// `0x800000CC` is unnamed, so it is described by its three values only.
 pub unsafe fn vi_set_yuvsel(level: u8) {
-    let state = read_u32(0x8000_00cc);
+    let state = read_u32(W102_BOOT_FORMAT);
     let mode = match state {
         1 | 5 => 2u32, 2 => 1, _ => 0,
     };
-    write_u32(sda(-0x4df4), mode);
+    write_u32(sda(VI_YUVSEL_MODE_SDA), mode);
     let request = [1u8, ((level << 5) | mode as u8) & 0xff];
     wave86_send_channel_request(&crate::platform::GuestLocal::new(request));
 }
@@ -12562,8 +12866,8 @@ pub unsafe fn vi_set_filter4_eurgb60(value: u8) {
 /// high - the masks, the shift and the byte order are literal; the field names
 /// are `// inferred:` from the bit widths.
 pub unsafe fn vi_set_cgms() {
-    let request = [5, ((read_u8(sda(-0x60eb)) & 0x0f) << 2) | (read_u8(sda(-0x60ec)) & 0x03),
-        read_u8(sda(-0x60ea)), ];
+    let request = [5, ((read_u8(sda(VI_CGMS_BYTE_B_SDA)) & 0x0f) << 2) | (read_u8(sda(VI_CGMS_BYTE_C_SDA)) & 0x03),
+        read_u8(sda(VI_CGMS_BYTE_A_SDA)), ];
     wave86_send_channel_request(&crate::platform::GuestLocal::new(request));
 }
 
@@ -12593,7 +12897,7 @@ pub unsafe fn vi_set_cgms() {
 /// prints `sda(-0x60E8)` as a signed byte, so it is read unsigned here and the
 /// truncation after the shift matches the C store.
 pub unsafe fn vi_set_wss() {
-    let request = [8, (read_u8(sda(-0x60e8)) << 4) | (read_u8(sda(-0x60e9)) & 0x0f), ((read_u8(sda(-0x60e6)) & 0x07) << 3) | (read_u8(sda(-0x60e7)) & 0x07),
+    let request = [8, (read_u8(sda(VI_WSS_BYTE_8_SDA)) << 4) | (read_u8(sda(VI_WSS_BYTE_9_SDA)) & 0x0f), ((read_u8(sda(VI_WSS_BYTE_6_SDA)) & 0x07) << 3) | (read_u8(sda(VI_WSS_BYTE_7_SDA)) & 0x07),
         ];
     wave86_send_channel_request(&crate::platform::GuestLocal::new(request));
 }
@@ -12619,8 +12923,8 @@ pub unsafe fn vi_set_wss() {
 /// # Confidence
 /// high - the command byte, the four masks and the length are literal.
 pub unsafe fn vi_set_closed_caption() {
-    let request = [0x7a, read_u8(sda(-0x60e5)) & 0x7f, read_u8(sda(-0x60e4)) & 0x7f, read_u8(sda(-0x60e3)) & 0x7f,
-        read_u8(sda(-0x60e2)) & 0x7f, ];
+    let request = [0x7a, read_u8(sda(VI_CC_BYTE_0_SDA)) & 0x7f, read_u8(sda(VI_CC_BYTE_1_SDA)) & 0x7f, read_u8(sda(VI_CC_BYTE_2_SDA)) & 0x7f,
+        read_u8(sda(VI_CC_BYTE_3_SDA)) & 0x7f, ];
     wave86_send_channel_request(&crate::platform::GuestLocal::new(request));
 }
 
@@ -12671,7 +12975,7 @@ pub unsafe fn vi_set_gamma1_0() {
 /// medium - the base, the `0x22` stride and the call are literal; the index word
 /// at `sda(-0x4DFC)` has no recovered meaning.
 pub unsafe fn vi_set_gamma() {
-    let index = read_i32(sda(-0x4dfc));
+    let index = read_i32(sda(VI_GAMMA_INDEX_SDA));
     let record = 0x8034_05c0usize.wrapping_add((index as isize as usize).wrapping_mul(0x22));
     call1(0x801b_fd40, record as u32);
 }
@@ -12700,7 +13004,7 @@ pub unsafe fn vi_set_gamma() {
 /// # Confidence
 /// high - the comparison, the inverted byte and the call are literal.
 pub unsafe fn vi_set_trap_filter() {
-    let request = [3u8, (read_u8(sda(-0x60e1)) != 1) as u8];
+    let request = [3u8, (read_u8(sda(VI_TRAP_FILTER_FLAG_SDA)) != 1) as u8];
     wave86_send_channel_request(&crate::platform::GuestLocal::new(request));
 }
 
@@ -12728,8 +13032,8 @@ pub unsafe fn vi_set_trap_filter() {
 /// # Confidence
 /// high - the mode test, the shift, the `| 1` and the zero branch are literal.
 pub unsafe fn vi_set_rgb_over_drive() {
-    let value = if read_i32(sda(-0x4df4)) == 3 {
-        ((read_u32(sda(-0x4e00)) << 1) as u8) | 1
+    let value = if read_i32(sda(VI_YUVSEL_MODE_SDA)) == 3 {
+        ((read_u32(sda(VI_OVER_DRIVE_VALUE_SDA)) << 1) as u8) | 1
     } else {
         0
     };
@@ -12758,7 +13062,7 @@ pub unsafe fn vi_set_rgb_over_drive() {
 /// # Confidence
 /// high - the address, the `0x80` bit and the read-modify-write are literal.
 pub unsafe fn vi_set_rgb_mode_imm_801bffc0() {
-    write_u32(sda(-0x4e08), read_u32(sda(-0x4e08)) | 0x80);
+    write_u32(sda(VI_IMM_PENDING_MASK_SDA), read_u32(sda(VI_IMM_PENDING_MASK_SDA)) | 0x80);
 }
 
 /// Stores mode `3` and sends the two-byte request `{1, 3}`.
@@ -12782,7 +13086,7 @@ pub unsafe fn vi_set_rgb_mode_imm_801bffc0() {
 /// # Confidence
 /// high - the stored `3`, both request bytes and the call are literal.
 pub unsafe fn vi_set_rgb_mode_imm_801bffd0() {
-    write_u32(sda(-0x4df4), 3);
+    write_u32(sda(VI_YUVSEL_MODE_SDA), 3);
     let request = [1u8, 3];
     wave86_send_channel_request(&crate::platform::GuestLocal::new(request));
 }
@@ -14165,7 +14469,7 @@ pub unsafe fn nw4r_g3d_scn_mdl_copied_vis_access_ct(out: usize, owner: usize, ke
 /// own export but is printed with the table address, which is passed as printed
 /// (`// unknown:` which of the two readings the linker actually used).
 pub unsafe fn nw4r_g3d_g3d_init(mode: i32) {
-    call1(0x801a_b1c0, read_u32(sda(-0x5c30)));
+    call1(0x801a_b1c0, read_u32(sda(NW4R_G3D_INIT_ARG_SDA)));
     if mode == 0 {
         call0(0x8022_b290);
     } else {
@@ -15066,24 +15370,24 @@ pub unsafe fn nw4r_g3d_fifo_gd_load_tex_mtx_imm3x3(source: usize, arg: u32) {
 /// the second `0x801C7710`/`0x801C7730` calls without arguments; the listing
 /// passes each the value the first returned.
 pub unsafe fn nw4r_g3d_tmem_set_t_mem_layout(mode: u32) {
-    if read_u32(sda(-0x49d8)) == 0 {
+    if read_u32(sda(W115_ONE)) == 0 {
         // observed 0x8024A204..0x8024A220: each setter returns the previous
         // callback, which is stored and then passed straight back in (`r3`
         // is unchanged), so the old callback stays installed.
         let previous = call1(0x801c_7710, 0x8024_a2d0);
-        write_u32(sda(-0x49d8), previous);
+        write_u32(sda(W115_ONE), previous);
         call1(0x801c_7710, previous);
         let previous = call1(0x801c_7730, 0x8024_a3a0);
-        write_u32(sda(-0x49d4), previous);
+        write_u32(sda(NW4R_G3D_TMEM_LAYOUT_PREVIOUS_SDA), previous);
         call1(0x801c_7730, previous);
     }
-    if read_u32(sda(-0x49d8)) != 0 {
-        write_u32(sda(-0x49e0), mode);
+    if read_u32(sda(W115_ONE)) != 0 {
+        write_u32(sda(WAVE96_FIXED_BIAS), mode);
 // observed: the mode is passed on, although 0x8024A3D0's own export
 // declares no parameters.
         call1(0x8024_a3d0, mode);
         if mode < 2 {
-            call1(0x801c_7730, read_u32(sda(-0x49d4)));
+            call1(0x801c_7730, read_u32(sda(NW4R_G3D_TMEM_LAYOUT_PREVIOUS_SDA)));
         } else if mode == 2 {
             let mut address = 0x803d_ee00usize;
             let mut id = 0x000f_0000u32;
@@ -15099,7 +15403,7 @@ pub unsafe fn nw4r_g3d_tmem_set_t_mem_layout(mode: u32) {
                     break;
                 }
             }
-            write_u32(sda(-0x49dc), count);
+            write_u32(sda(NW4R_G3D_TMEM_COUNT_SDA), count);
             call1(0x801c_7730, 0x8024_a3a0);
         }
     }
@@ -15138,7 +15442,7 @@ pub unsafe fn nw4r_g3d_tmem_set_t_mem_layout(mode: u32) {
 /// table index is proven.
 pub unsafe fn set_tex_region(index: i32) {
     if index == 0 {
-        call1(0x801c_7710, read_u32(sda(-0x49d8)));
+        call1(0x801c_7710, read_u32(sda(W115_ONE)));
     } else {
         let step = (index - 1) as usize * 0x140;
         let first_table = 0x802f_8710usize + step;
@@ -15247,12 +15551,12 @@ pub unsafe fn nw4r_g3d_g3_d_state_load_res_mat_misc(record: usize) {
     if read_u32(record) != 0 {
         // observed 0x8024B6C8: `bl 0x8023d100` with r3 still the entry record.
         let channel = call1(0x8023_d100, record as u32) as u8;
-        let latch = read_u32(sda(-0x49b8));
-        if latch & 1 == 0 || read_u8(sda(-0x49b4)) != channel {
-            write_u8(sda(-0x49b4), channel);
-            write_u32(sda(-0x49b8), latch | 1);
+        let latch = read_u32(sda(W108_NORMAL_W));
+        if latch & 1 == 0 || read_u8(sda(W100_SEPARATION_LIMIT)) != channel {
+            write_u8(sda(W100_SEPARATION_LIMIT), channel);
+            write_u32(sda(W108_NORMAL_W), latch | 1);
             call1(0x801c_8eb0, channel as u32);
-            write_u8(sda(-0x49d0), 1);
+            write_u8(sda(WAVE96_DIRTY), 1);
         }
     }
 }
@@ -15294,8 +15598,8 @@ pub unsafe fn nw4r_g3d_g3_d_state_load_res_mat_pix(record: usize) {
         write_u32(WAVE92_GX_FIFO, wave92_state_word());
         write_u32(WAVE92_STATE_LATCH, latch | 0x01);
     }
-    let dirty = read_u8(sda(-0x49d0));
-    write_u8(sda(-0x49d0), 0);
+    let dirty = read_u8(sda(WAVE96_DIRTY));
+    write_u8(sda(WAVE96_DIRTY), 0);
     call2(0x8023_cb00, record as u32, dirty as u32);
 }
 
@@ -15330,8 +15634,8 @@ pub unsafe fn nw4r_g3d_g3_d_state_load_res_mat_tev_color(record: usize) {
         write_u32(WAVE92_GX_FIFO, wave92_state_word());
         write_u32(WAVE92_STATE_LATCH, latch | 0x01);
     }
-    let dirty = read_u8(sda(-0x49d0));
-    write_u8(sda(-0x49d0), 0);
+    let dirty = read_u8(sda(WAVE96_DIRTY));
+    write_u8(sda(WAVE96_DIRTY), 0);
     call2(0x8023_cb30, record as u32, dirty as u32);
 }
 
@@ -15368,8 +15672,8 @@ pub unsafe fn nw4r_g3d_g3_d_state_load_res_mat_ind_mtx_and_scale_8024c020(record
         write_u32(WAVE92_GX_FIFO, wave92_state_word());
         write_u32(WAVE92_STATE_LATCH, latch | 0x01);
     }
-    let dirty = read_u8(sda(-0x49d0));
-    write_u8(sda(-0x49d0), 0);
+    let dirty = read_u8(sda(WAVE96_DIRTY));
+    write_u8(sda(WAVE96_DIRTY), 0);
     let field_3 = read_u8(WAVE92_STATE_FIELDS + 3) as u32;
     call3(0x8023_d5b0, record as u32, field_3, dirty as u32);
 }
@@ -15405,8 +15709,8 @@ pub unsafe fn nw4r_g3d_g3_d_state_load_res_mat_ind_mtx_and_scale_8024c020(record
 pub unsafe fn nw4r_g3d_g3_d_state_load_res_mat_tex_coord_gen(record: usize) {
     let field_0 = read_u8(WAVE92_STATE_FIELDS);
     if read_u32(record) != 0 {
-        let dirty = read_u8(sda(-0x49d0));
-        write_u8(sda(-0x49d0), 0);
+        let dirty = read_u8(sda(WAVE96_DIRTY));
+        write_u8(sda(WAVE96_DIRTY), 0);
         call3(0x8023_ddd0, record as u32, field_0 as u32, dirty as u32);
         let latch = read_u32(WAVE92_STATE_LATCH);
         if latch & 0x04 != 0 && latch & 0x03 != 0x03 {
@@ -15449,11 +15753,11 @@ pub unsafe fn nw4r_g3d_g3_d_state_load_res_mat_tex_coord_gen(record: usize) {
 /// high - both strides, the two globals, the copy call and the returned
 /// address are literal.
 pub unsafe fn nw4r_g3d_g3_d_state_get_view_nrm_mtx_ptr(index: i32) -> usize {
-    if read_u32(0x803d_f174) == 0 {
-        if read_u8(sda(-0x49c0)) == 0 {
-            write_u8(sda(-0x49c0), 1);
+    if read_u32(WAVE96_TABLE_BIG) == 0 {
+        if read_u8(sda(WAVE96_MATRIX_IN_USE)) == 0 {
+            write_u8(sda(WAVE96_MATRIX_IN_USE), 1);
         }
-        let source = read_u32(0x803d_f170);
+        let source = read_u32(WAVE96_TABLE_SMALL);
         let slot = if source == 0 {
             0
         } else {
@@ -15462,7 +15766,7 @@ pub unsafe fn nw4r_g3d_g3_d_state_get_view_nrm_mtx_ptr(index: i32) -> usize {
         call2(0x8024_2840, 0x803e_44c0, slot as u32);
         0x803e_44c0
     } else {
-        (read_u32(0x803d_f174) as isize + index as isize * 0x24) as usize
+        (read_u32(WAVE96_TABLE_BIG) as isize + index as isize * 0x24) as usize
     }
 }
 
@@ -15500,11 +15804,11 @@ pub unsafe fn nw4r_g3d_g3_d_state_set_fog(holder: usize, slot: u32) {
         return;
     }
     let table = 0x803d_f988 + slot as usize * 0x30;
-    if read_u32(0x803d_f984) == slot {
+    if read_u32(WAVE96_SLOT_INDEX) == slot {
         if call3(0x802d_f098, pointer, table as u32, 0x30) == 0 {
             return;
         }
-        write_u32(0x803d_f980, 0);
+        write_u32(WAVE96_SLOT_LATCH, 0);
     }
     let mut local = crate::platform::GuestLocal::new( [pointer]);
     call2(0x8025_f330, local.as_mut_ptr() as u32, table as u32);
@@ -15541,26 +15845,26 @@ pub unsafe fn nw4r_g3d_g3_d_state_set_fog(holder: usize, slot: u32) {
 /// high - each source offset and each destination address is literal, and the
 /// two gaps are visible in the export.
 pub unsafe fn nw4r_g3d_g3_d_state_set_render_mode_obj(source: usize) {
-    write_u32(0x803e_43e8, read_u32(source));
-    write_u16(0x803e_43ec, read_u16(source + 0x04));
-    write_u16(0x803e_43ee, read_u16(source + 0x06));
-    write_u16(0x803e_43f0, read_u16(source + 0x08));
-    write_u16(0x803e_43f2, read_u16(source + 0x0a));
-    write_u16(0x803e_43f4, read_u16(source + 0x0c));
-    write_u16(0x803e_43f6, read_u16(source + 0x0e));
-    write_u16(0x803e_43f8, read_u16(source + 0x10));
-    write_u32(0x803e_43fc, read_u32(source + 0x14));
-    write_u8(0x803e_4400, read_u8(source + 0x18));
-    write_u8(0x803e_4401, read_u8(source + 0x19));
-    write_u32(0x803e_4402, read_u32(source + 0x1a));
-    write_u32(0x803e_4406, read_u32(source + 0x1e));
-    write_u32(0x803e_440a, read_u32(source + 0x22));
-    write_u32(0x803e_440e, read_u32(source + 0x26));
-    write_u32(0x803e_4412, read_u32(source + 0x2a));
-    write_u32(0x803e_4416, read_u32(source + 0x2e));
-    write_u32(0x803e_441a, read_u32(source + 0x32));
-    write_u16(0x803e_441e, read_u16(source + 0x36));
-    write_u8(0x803e_4420, read_u8(source + 0x38));
+    write_u32(NW4R_DATA_803E43E8, read_u32(source));
+    write_u16(NW4R_DATA_803E43EC, read_u16(source + 0x04));
+    write_u16(NW4R_DATA_803E43EE, read_u16(source + 0x06));
+    write_u16(NW4R_DATA_803E43F0, read_u16(source + 0x08));
+    write_u16(NW4R_DATA_803E43F2, read_u16(source + 0x0a));
+    write_u16(NW4R_DATA_803E43F4, read_u16(source + 0x0c));
+    write_u16(NW4R_DATA_803E43F6, read_u16(source + 0x0e));
+    write_u16(NW4R_DATA_803E43F8, read_u16(source + 0x10));
+    write_u32(NW4R_DATA_803E43FC, read_u32(source + 0x14));
+    write_u8(NW4R_DATA_803E4400, read_u8(source + 0x18));
+    write_u8(NW4R_DATA_803E4401, read_u8(source + 0x19));
+    write_u32(NW4R_DATA_803E4402, read_u32(source + 0x1a));
+    write_u32(NW4R_DATA_803E4406, read_u32(source + 0x1e));
+    write_u32(NW4R_DATA_803E440A, read_u32(source + 0x22));
+    write_u32(NW4R_DATA_803E440E, read_u32(source + 0x26));
+    write_u32(NW4R_DATA_803E4412, read_u32(source + 0x2a));
+    write_u32(NW4R_DATA_803E4416, read_u32(source + 0x2e));
+    write_u32(NW4R_DATA_803E441A, read_u32(source + 0x32));
+    write_u16(NW4R_DATA_803E441E, read_u16(source + 0x36));
+    write_u8(NW4R_DATA_803E4420, read_u8(source + 0x38));
 }
 
 /// Clears the render state selected by a ten-bit mask.
@@ -15596,15 +15900,15 @@ pub unsafe fn nw4r_g3d_g3_d_state_set_render_mode_obj(source: usize) {
 /// `sth` at `0x803DF140`.
 pub unsafe fn nw4r_g3d_g3_d_state_invalidate(mask: u32) {
     if mask & 0x001 != 0 {
-        write_u8(0x803d_f0c0, 0);
+        write_u8(WAVE96_CACHE_BIG_MASK, 0);
         write_u32(WAVE92_STATE_AUX, 0);
     }
     if mask & 0x002 != 0 {
-        write_u16(0x803d_f140, 0);
+        write_u16(WAVE96_CACHE_SMALL_MASK, 0);
     }
     if mask & 0x004 != 0 {
         write_u32(WAVE92_STATE_AUX, 0);
-        write_u32(sda(-0x49c4), 0);
+        write_u32(sda(WAVE96_LAST_RECORD), 0);
     }
     if mask & 0x008 != 0 {
         write_u8(WAVE92_STATE_FIELDS, 1);
@@ -15615,52 +15919,52 @@ pub unsafe fn nw4r_g3d_g3_d_state_invalidate(mask: u32) {
         write_u32(WAVE92_STATE_LATCH, 0);
     }
     if mask & 0x010 != 0 {
-        write_u32(0x803d_f14c, 0);
-        write_u32(0x803d_f148, 0);
-        write_u32(0x803d_f144, 0);
+        write_u32(NW4R_DATA_803DF14C, 0);
+        write_u32(NW4R_DATA_803DF148, 0);
+        write_u32(WAVE96_CACHE_WORDS, 0);
     }
     if mask & 0x020 != 0 {
-        write_u8(sda(-0x49cc), 0);
+        write_u8(sda(WAVE96_BLANKED), 0);
     }
     if mask & 0x040 != 0 {
-        write_u32(0x803d_f16c, 0);
-        write_u32(0x803d_f168, 0);
-        write_u32(0x803d_f164, 0);
-        write_u32(0x803d_f160, 0);
-        write_u32(0x803d_f15c, 0);
-        write_u32(0x803d_f158, 0);
-        write_u32(0x803d_f154, 0);
-        write_u32(0x803d_f150, 0);
-        write_u32(sda(-0x49c8), 0);
+        write_u32(NW4R_DATA_803DF16C, 0);
+        write_u32(NW4R_DATA_803DF168, 0);
+        write_u32(NW4R_DATA_803DF164, 0);
+        write_u32(NW4R_DATA_803DF160, 0);
+        write_u32(NW4R_DATA_803DF15C, 0);
+        write_u32(NW4R_DATA_803DF158, 0);
+        write_u32(NW4R_DATA_803DF154, 0);
+        write_u32(WAVE96_CHANNEL_MODE, 0);
+        write_u32(sda(W115_UV_SCALE), 0);
     }
     if mask & 0x080 != 0 {
-        let latch = read_u32(sda(-0x49b8));
-        write_u32(sda(-0x49b8), latch & 0xffff_fffe);
+        let latch = read_u32(sda(W108_NORMAL_W));
+        write_u32(sda(W108_NORMAL_W), latch & 0xffff_fffe);
     }
     if mask & 0x100 != 0 {
-        write_u32(0x803d_f980, 0);
+        write_u32(WAVE96_SLOT_LATCH, 0);
     }
     if mask & 0x200 != 0 {
-        write_u32(0x803d_ff98, 0xffff_ffff);
-        write_u32(0x803d_ff9c, 0);
-        write_u32(0x803d_ffa0, 0);
-        write_u32(0x803d_ffa4, 0);
-        write_u32(0x803d_ffa8, 0);
-        write_u8(0x803d_ffb3, 0xff);
-        write_u8(0x803d_ffb2, 0xff);
-        write_u8(0x803d_ffb1, 0xff);
-        write_u8(0x803d_ffb0, 0xff);
-        write_u8(0x803d_ffaf, 0xff);
-        write_u8(0x803d_ffae, 0xff);
-        write_u8(0x803d_ffad, 0xff);
-        write_u8(0x803d_ffac, 0xff);
+        write_u32(NW4R_DATA_803DFF98, 0xffff_ffff);
+        write_u32(NW4R_DATA_803DFF9C, 0);
+        write_u32(NW4R_DATA_803DFFA0, 0);
+        write_u32(NW4R_DATA_803DFFA4, 0);
+        write_u32(NW4R_DATA_803DFFA8, 0);
+        write_u8(NW4R_DATA_803DFFB3, 0xff);
+        write_u8(NW4R_DATA_803DFFB2, 0xff);
+        write_u8(NW4R_DATA_803DFFB1, 0xff);
+        write_u8(NW4R_DATA_803DFFB0, 0xff);
+        write_u8(NW4R_DATA_803DFFAF, 0xff);
+        write_u8(NW4R_DATA_803DFFAE, 0xff);
+        write_u8(NW4R_DATA_803DFFAD, 0xff);
+        write_u8(NW4R_DATA_803DFFAC, 0xff);
     }
     if mask & 0x400 != 0 {
-        write_u32(0x803d_f170, 0);
-        write_u32(0x803d_f174, 0);
-        write_u32(0x803d_f178, 0);
+        write_u32(WAVE96_TABLE_SMALL, 0);
+        write_u32(WAVE96_TABLE_BIG, 0);
+        write_u32(NW4R_G3D_VIEW_NRM_MTX_THIRD, 0);
     }
-    write_u8(sda(-0x49d0), 1);
+    write_u8(sda(WAVE96_DIRTY), 1);
 }
 
 // ===========================================================================
@@ -15826,7 +16130,7 @@ pub unsafe fn os_reboot(entry: u32, boot_arg: u32) {
     call1(0x801a_bee0, 0x812f_0000);
     let mut scratch = crate::platform::GuestLocal::new( [0u32; 4]);
     scratch[0] = 0;
-    write_u32(sda(-0x4fe0), read_u32(0x8000_3194));
+    write_u32(sda(OS_REBOOT_CODE_SDA), read_u32(OS_BOOT_REBOOT_CODE));
     call3(0x801a_efa0, boot_arg, entry | 0x8000_0000, scratch.as_mut_ptr() as u32, );
 }
 
@@ -15854,8 +16158,8 @@ pub unsafe fn os_reboot(entry: u32, boot_arg: u32) {
 /// themselves are never written in this address window, so their role is
 /// `// unknown:`.
 pub unsafe fn os_get_save_region(first: usize, second: usize) {
-    write_u32(first, read_u32(sda(-0x4f98)));
-    write_u32(second, read_u32(sda(-0x4f94)));
+    write_u32(first, read_u32(sda(OS_SAVE_REGION_FIRST_SDA)));
+    write_u32(second, read_u32(sda(OS_SAVE_REGION_SECOND_SDA)));
 }
 
 /// Stops every registered device callback, then drains the ready threads.
@@ -15899,7 +16203,7 @@ pub unsafe fn os_shutdown_devices(reason: u32) {
         saved_context = call1(0x801d_d9d0, 1);
     }
     loop {
-        let mut entry = read_u32(sda(-0x4f88)) as usize;
+        let mut entry = read_u32(sda(POWER_CALLBACK_HEAD)) as usize;
         let mut failed = 0u32;
         let mut previous = 0u32;
         while entry != 0 && (failed == 0 || previous == OSDeviceCallback::at(entry).unk_4()) {
@@ -15917,7 +16221,7 @@ pub unsafe fn os_shutdown_devices(reason: u32) {
     while call0_ret(0x801b_4300) == 0 {
     }
     call0_ret(0x801b_1140);
-    let mut entry = read_u32(sda(-0x4f88)) as usize;
+    let mut entry = read_u32(sda(POWER_CALLBACK_HEAD)) as usize;
     let mut failed = 0u32;
     let mut previous = 0u32;
     while entry != 0 && (failed == 0 || previous == OSDeviceCallback::at(entry).unk_4()) {
@@ -15929,10 +16233,10 @@ pub unsafe fn os_shutdown_devices(reason: u32) {
     }
     call0_ret(0x801b_4300);
     call0(0x801a_c6e0);
-    let mut thread = read_u32(0x8000_00dc) as usize;
+    let mut thread = read_u32(ACTIVE_THREAD_HEAD) as usize;
     if !keep_context {
         call1(0x801d_d9d0, saved_context);
-        thread = read_u32(0x8000_00dc) as usize;
+        thread = read_u32(ACTIVE_THREAD_HEAD) as usize;
     }
     while thread != 0 {
         let state = OSThread::at(thread).state();
@@ -15996,7 +16300,7 @@ pub unsafe fn os_reboot_system() {
     call1(0x801b_7470, record.as_mut_ptr() as u32);
     call0(0x801b_4b70);
     call1(0x801b_3410, 1);
-    if read_u32(sda(-0x5044)) != 0 || read_u32(sda(-0x4fd4)) != 0 {
+    if read_u32(sda(OS_RESET_STATE_A_SDA)) != 0 || read_u32(sda(OS_RESET_STATE_B_SDA)) != 0 {
         call0(0x801b_6820);
     }
     call0(0x801b_69c0);
@@ -16067,7 +16371,7 @@ pub unsafe fn os_shutdown_system() {
     call1(0x801b_7470, record.as_mut_ptr() as u32);
     call1(0x801a_9e70, scratch.as_mut_ptr() as u32);
     if status[0] == 1 {
-        write_u32(sda(-0x4f8c), 1);
+        write_u32(sda(OS_SHUTDOWN_REQUESTED_SDA), 1);
         call0(0x801b_4b70);
         call1(0x801b_3410, 5);
         call0(0x801b_4bb0);
@@ -16117,11 +16421,11 @@ pub unsafe fn os_restart(raw_0x0: u32) {
         call0(0x801b_4b70);
         call1(0x801b_3410, 4);
         call0(0x801b_4bb0);
-        call2(0x801b_3240, raw_0x0, read_u32(sda(-0x4f90)));
+        call2(0x801b_3240, raw_0x0, read_u32(sda(OS_RESTART_ARG_SDA)));
     }
     call0(0x801b_4b70);
     call1(0x801b_3410, 1);
-    if read_u32(sda(-0x5044)) != 0 || read_u32(sda(-0x4fd4)) != 0 {
+    if read_u32(sda(OS_RESET_STATE_A_SDA)) != 0 || read_u32(sda(OS_RESET_STATE_B_SDA)) != 0 {
         call0(0x801b_6820);
     }
     call0(0x801b_69c0);
@@ -16444,13 +16748,13 @@ pub unsafe fn os_clear_rtc_flags() -> u32 {
 /// high - the compare, the two stores and the mask round-trip are literal.
 pub unsafe fn os_set_switch_thread_callback(handler: u32) -> u32 {
     let mask = call0_ret(0x801b_1140);
-    let previous = read_u32(sda(-0x6150));
+    let previous = read_u32(sda(SWITCH_HANDLER_OFFSET));
     let installed = if handler == 0 {
         0x801b_4810
     } else {
         handler
     };
-    write_u32(sda(-0x6150), installed);
+    write_u32(sda(SWITCH_HANDLER_OFFSET), installed);
     call1(0x801b_1180, mask);
     if previous == 0x801b_4810 {
         0
@@ -16929,8 +17233,8 @@ pub unsafe fn exi_init() {
     call2(0x801b_11b0, 0x0e, 0x801b_9ad0);
     call2(0x801b_11b0, 0x0f, 0x801b_97f0);
     call2(0x801b_11b0, 0x10, 0x801b_98b0);
-    call3(0x801b_9f80, 0, 2, sda(-0x4ef8) as u32);
-    if read_u32(sda(-0x5048)) == 0 {
+    call3(0x801b_9f80, 0, 2, sda(EXI_DEVICE_ID_RESULT_SDA) as u32);
+    if read_u32(sda(OS_NET_INIT_FLAG_SDA)) == 0 {
         let mut value = crate::platform::GuestLocal::new( [0u32; 2]);
         let first = call3(0x801b_9f80, 0, 0, value.as_mut_ptr() as u32);
         if first == 0 || value[0] != 0x0701_0000 {
@@ -16942,14 +17246,14 @@ pub unsafe fn exi_init() {
             call2(0x801b_a4b0, 1, 0);
         }
     } else {
-        write_u32(0x8000_30c4, 0);
-        write_u32(0x8000_30c0, 0);
-        write_u32(0x8038_f770, 0);
-        write_u32(0x8038_f730, 0);
+        write_u32(OS_DATA_800030C4, 0);
+        write_u32(W98_SI_COUNTER, 0);
+        write_u32(EXI_CHANNEL_1_BUSY, 0);
+        write_u32(EXI_CHANNEL_0_BUSY, 0);
         call1(0x801b_9260, 0);
         call1(0x801b_9260, 1);
     }
-    call1(0x801a_b1c0, read_u32(sda(-0x6128)));
+    call1(0x801a_b1c0, read_u32(sda(EXI_INIT_CONTEXT_SDA)));
 }
 
 // ---------------------------------------------------------------------------
@@ -16983,13 +17287,13 @@ pub unsafe fn exi_init() {
 /// words' individual roles are `// unknown:` beyond "play-time state".
 pub unsafe fn os_start_play_record() {
     if call0_ret(0x801d_a860) == 0 {
-        write_u32(sda(-0x4f38), 0);
-        write_u32(sda(-0x4f40), 0);
-        write_u32(sda(-0x6140), 0);
-        write_u32(sda(-0x4f3c), 0);
-        write_u32(sda(-0x4f30), 0);
-        write_u32(sda(-0x4f34), 0);
-        write_u32(sda(-0x4f2c), 0);
+        write_u32(sda(PLAY_RECORD_STOP_REQUEST_SDA), 0);
+        write_u32(sda(OS_SDA_4F40), 0);
+        write_u32(sda(PLAY_RECORD_STATE_SDA), 0);
+        write_u32(sda(OS_SDA_4F3C), 0);
+        write_u32(sda(PLAY_RECORD_ACTIVE_SDA), 0);
+        write_u32(sda(PLAY_RECORD_ACK_SDA), 0);
+        write_u32(sda(PLAY_RECORD_EVENT_SDA), 0);
         call2(0x801b_6d60, 0, 0);
     }
 }
@@ -17022,15 +17326,15 @@ pub unsafe fn os_start_play_record() {
 /// literal; `0x80003128` is treated as the stack top because the same word is
 /// both the base and the create call's fourth argument.
 pub unsafe fn os_play_time_alarm_expired() {
-    let mut thread = read_u32(0x8000_00dc) as usize;
-    let hook = sda(-0x4f08);
+    let mut thread = read_u32(ACTIVE_THREAD_HEAD) as usize;
+    let hook = sda(OS_PLAY_TIME_ALARM_HOOK_SDA);
     if read_u32(hook) == 0 {
         while thread != 0 {
             call1(0x801b_5b00, thread as u32);
             thread = OSThread::at(thread).active_next() as usize;
         }
-        let base = read_u32(0x8000_3128).wrapping_sub(0x1320);
-        let created = call7(0x801b_5130, base, 0x801b_8160, 0, read_u32(0x8000_3128), 0x1000, 0, 0,
+        let base = read_u32(OS_DATA_80003128).wrapping_sub(0x1320);
+        let created = call7(0x801b_5130, base, 0x801b_8160, 0, read_u32(OS_DATA_80003128), 0x1000, 0, 0,
             );
         if created == 0 {
             call0(0x801b_3c30);
@@ -17074,10 +17378,10 @@ pub unsafe fn os_play_time_alarm_expired() {
 /// record's internal layout belongs to `0x801B82F0` and stays `// unknown:`
 /// here.
 pub unsafe fn os_init_play_time() {
-    write_u32(sda(-0x4efc), 0);
-    write_u32(sda(-0x4f00), 0);
-    write_u32(sda(-0x4f08), 0);
-    write_u32(sda(-0x4f0c), 1);
+    write_u32(sda(OS_PLAY_TIME_LIMIT_1_SDA), 0);
+    write_u32(sda(OS_PLAY_TIME_LIMIT_0_SDA), 0);
+    write_u32(sda(OS_PLAY_TIME_ALARM_HOOK_SDA), 0);
+    write_u32(sda(OS_PLAY_TIME_EXPIRED_FLAG_SDA), 1);
     if call0_ret(0x801d_6230) == 0 {
         let mut record = crate::platform::GuestLocal::new( [0u8; 0x100]);
         let mut kind = crate::platform::GuestLocal::new( [0u32; 1]);
@@ -17089,15 +17393,15 @@ pub unsafe fn os_init_play_time() {
         }
         if status == 0 && kind[0] == 1 {
             if seconds[0] == 0 {
-                call3(0x801a_d4e0, 0x8033_fed4, 0x2e1, sda(-0x6130) as u32);
+                call3(0x801a_d4e0, 0x8033_fed4, 0x2e1, sda(OS_PLAY_TIME_CONTEXT_SDA) as u32);
             }
             call1(0x801a_b2e0, 0x8038_f6e0);
-            let ticks_per_second = read_u32(0x8000_00f8) >> 2;
+            let ticks_per_second = read_u32(W98_BUS_CLOCK) >> 2;
             let ticks = (seconds[0] as u64 + 0x14) * ticks_per_second as u64;
             call5(0x801a_b540, 0x8038_f6e0, (ticks >> 32) as u32, (ticks >> 32) as u32, ticks as u32,
                 0x801b_8250, );
-            write_u32(sda(-0x4efc), read_u32(0x8038_f6ec));
-            write_u32(sda(-0x4f00), read_u32(0x8038_f6e8));
+            write_u32(sda(OS_PLAY_TIME_LIMIT_1_SDA), read_u32(OS_PLAY_TIME_SOURCE_1));
+            write_u32(sda(OS_PLAY_TIME_LIMIT_0_SDA), read_u32(OS_PLAY_TIME_SOURCE_0));
             call2(0x8015_f730, 0x8033_fee4, seconds[0]);
         }
     }
@@ -17195,26 +17499,26 @@ pub unsafe fn os_calc_crc32(data: usize, len: u32) -> u32 {
 /// medium - every address and literal is explicit; the four `0x801BB680`
 /// calls are channel polls by `// inferred:` from their `0..3` arguments.
 pub unsafe fn si_init() {
-    if read_u32(sda(-0x4edc)) != 0 {
+    if read_u32(sda(SI_INIT_DONE_SDA)) != 0 {
         return;
     }
-    call1(0x801a_b1c0, read_u32(sda(-0x6120)));
-    write_u32(0x8038_f830, 0xffff_ffff);
-    write_u32(0x8038_f810, 0xffff_ffff);
-    write_u32(0x8038_f7f0, 0xffff_ffff);
-    write_u32(0x8038_f7d0, 0xffff_ffff);
-    write_u32(0x8033_ff94, 0);
+    call1(0x801a_b1c0, read_u32(sda(SI_INIT_CONTEXT_SDA)));
+    write_u32(SI_CHANNEL_3_DESC, 0xffff_ffff);
+    write_u32(SI_CHANNEL_2_DESC, 0xffff_ffff);
+    write_u32(SI_CHANNEL_1_DESC, 0xffff_ffff);
+    write_u32(W98_SI_DESC, 0xffff_ffff);
+    write_u32(W98_SI_CONTROL, 0);
     call1(0x801b_b840, 0);
-    while read_u32(0xcd00_6434) & 1 != 0 {
+    while read_u32(SI_COMCSR) & 1 != 0 {
     }
-    write_u32(0xcd00_6434, 0x8000_0000);
+    write_u32(SI_COMCSR, 0x8000_0000);
     call2(0x801b_11b0, 0x14, 0x801b_ab00);
     call1(0x801b_1590, 0x800);
     call1(0x801b_b680, 0);
     call1(0x801b_b680, 1);
     call1(0x801b_b680, 2);
     call1(0x801b_b680, 3);
-    write_u32(sda(-0x4edc), 1);
+    write_u32(sda(SI_INIT_DONE_SDA), 1);
 }
 
 // ===========================================================================
@@ -17653,10 +17957,10 @@ pub unsafe fn nw4r_g3d_anm_obj_vis_res_construct(heap: u32, size_out: usize, src
     // observed 0x80242CC4/0x80242CF0: `addi r4,r3,0x30` is what `+0x14` gets.
     NW4RAnmObjVis::at(block).set_unk_14((block + 0x30) as u32);
 // vtable 0x8034E1E4, slot +0x34 = 0x8034E218; the ctor reads only r3.
-    let base_ctor = crate::platform::guest_fn!(read_u32(0x8034_e218) as usize, fn(usize));
+    let base_ctor = crate::platform::guest_fn!(read_u32(NW4R_G3D_ANM_VIS_BASE_CTOR_PTR) as usize, fn(usize));
     base_ctor(block);
-    let neutral = read_u32(sda2(-0x4a90));
-    let neutral_b = read_u32(sda2(-0x4a8c));
+    let neutral = read_u32(sda2(NW4R_G3D_VIS_NEUTRAL_A_SDA));
+    let neutral_b = read_u32(sda2(NW4R_G3D_VIS_NEUTRAL_B_SDA));
     let samples = read_u16(record + NW4RAnmResVis::OFFSET_UNK_20);
     let table = read_u32((sda(WAVE96_RECORD_TABLE) as isize + NW4RAnmResVis::at(record).unk_24().to_bits() as isize * 4) as usize);
     NW4RAnmObjVis::at(block).set_unk_18(neutral);
@@ -18018,7 +18322,7 @@ pub unsafe fn nw4r_g3d_anm_obj_chr_blend_construct(_param_1: u32, _param_2: u32,
                 NW4RAnmObjChrBlend::at(block).set_unk_14((block + 0x24) as u32);
                 // observed 0x8024827C `lwz r12,0x34(r12)` with r12 = 0x8034E690;
                 // slot +0x34 = 0x8034E6C4. The ctor (0x80247700) reads only r3.
-                let base_ctor = crate::platform::guest_fn!(read_u32(0x8034_e6c4) as usize, fn(usize));
+                let base_ctor = crate::platform::guest_fn!(read_u32(NW4R_G3D_ANM_CHR_BLEND_BASE_CTOR_PTR) as usize, fn(usize));
                 base_ctor(block);
                 write_u32(block, 0x8034_e638);
                 NW4RAnmObjChrBlend::at(block).set_unk_18(count);
@@ -21439,22 +21743,22 @@ pub unsafe fn os_unlock_all_mutex(this: usize) {
 /// inferred lock/unlock pair.
 pub unsafe fn os_stop_play_record() {
     let mask = call0_ret(0x801b_1140);
-    let state = read_i32(sda(-0x6140));
-    write_u32(sda(-0x4f38), 1);
+    let state = read_i32(sda(PLAY_RECORD_STATE_SDA));
+    write_u32(sda(PLAY_RECORD_STOP_REQUEST_SDA), 1);
 // observed 0x801B72D8 and 0x801B7344: the four settled states and state 4 jump
 // straight to the 0x801B744C tail, so they skip the second dispatch entirely;
 // 0x801B73D8 (the timed-out wait) returns before the tail and leaves state 8.
     if state == 7 || state == 0 || state == 9 || state == 8 {
         call1(0x801b_1180, mask);
-        write_u32(sda(-0x6140), 9);
+        write_u32(sda(PLAY_RECORD_STATE_SDA), 9);
         return;
     }
     if state == 4 {
         call1(0x801a_b640, 0x8038_f480);
         call1(0x801b_1180, mask);
         let now = get_time();
-        write_u32(0x8038_f460, (now >> 32) as u32);
-        write_u32(0x8038_f464, now as u32);
+        write_u32(PLAY_RECORD_TICK_HIGH, (now >> 32) as u32);
+        write_u32(PLAY_RECORD_TICK_LOW, now as u32);
         let mut sum = 0u32;
         let mut cursor = 0x8038_f404usize;
         let mut remaining = 0x1f;
@@ -21463,21 +21767,21 @@ pub unsafe fn os_stop_play_record() {
             cursor += 4;
             remaining -= 1;
         }
-        write_u32(0x8038_f400, sum);
+        write_u32(PLAY_RECORD_SUM, sum);
         call3(0x801d_8ae0, 0x8038_f4b0, 0x8038_f400, 0x80);
         call1(0x801d_9850, 0x8038_f4b0);
-        write_u32(sda(-0x6140), 9);
+        write_u32(sda(PLAY_RECORD_STATE_SDA), 9);
         return;
     }
-    if read_u32(sda(-0x4f30)) == 0 {
+    if read_u32(sda(PLAY_RECORD_ACTIVE_SDA)) == 0 {
 // observed: the export prints `FUN_801b1180()` without the saved mask.
         call1(0x801b_1180, mask);
         let start = get_time();
         let limit = (read_u32(W98_BUS_CLOCK) / 4000 * 500) as u64;
-        while read_u32(sda(-0x4f34)) == 0 {
+        while read_u32(sda(PLAY_RECORD_ACK_SDA)) == 0 {
             let now = get_time();
             if now.wrapping_sub(start) >= limit {
-                write_u32(sda(-0x6140), 8);
+                write_u32(sda(PLAY_RECORD_STATE_SDA), 8);
                 return;
             }
         }
@@ -21485,25 +21789,25 @@ pub unsafe fn os_stop_play_record() {
         call1(0x801a_b640, 0x8038_f480);
         call1(0x801b_1180, mask);
     }
-    let state = read_i32(sda(-0x6140));
+    let state = read_i32(sda(PLAY_RECORD_STATE_SDA));
     if state != 4 {
         if state < 4 {
             if state == 1 {
-                if read_u32(sda(-0x4f2c)) == 0 && read_u32(sda(-0x4f30)) == 0 {
+                if read_u32(sda(PLAY_RECORD_EVENT_SDA)) == 0 && read_u32(sda(PLAY_RECORD_ACTIVE_SDA)) == 0 {
                     call1(0x801d_9850, 0x8038_f4b0);
                 }
             } else if state > 0 {
                 call1(0x801d_9850, 0x8038_f4b0);
             }
         } else if state == 6 {
-            if read_u32(sda(-0x4f30)) != 0 {
+            if read_u32(sda(PLAY_RECORD_ACTIVE_SDA)) != 0 {
                 call1(0x801d_9850, 0x8038_f4b0);
             }
         } else if state < 6 {
             call1(0x801d_9850, 0x8038_f4b0);
         }
     }
-    write_u32(sda(-0x6140), 9);
+    write_u32(sda(PLAY_RECORD_STATE_SDA), 9);
 }
 
 /// Opens `/dev/net/kd` and marks the play-time layer ready.
@@ -21537,16 +21841,16 @@ pub unsafe fn os_stop_play_record() {
 /// `unaff_r13 == 0x6138` test is a decompiler artifact (the SDA base is
 /// `0x8042F680`) and is recorded as `// unknown:` rather than reproduced.
 pub unsafe fn nwc24i_prepare_shutdown() -> i32 {
-    write_u32(0x8038_f620, 0x801b_7a20);
-    write_u32(0x8038_f624, 0x6e);
+    write_u32(NWC24_RECORD_HANDLER, 0x801b_7a20);
+    write_u32(NWC24_RECORD_ARG, 0x6e);
     // observed 0x801B7764: `r3` is the record just filled.
     call1(0x801b_32d0, 0x8038_f620);
     let mut result = 0i32;
-    if read_i32(sda(-0x6138)) < 0 {
+    if read_i32(sda(NWC24_REQUEST_FD)) < 0 {
 // unknown: the export also tests `unaff_r13 == 0x6138`, which cannot
 // hold because r13 is 0x8042F680.
         let fd = call2(0x8022_4c70, 0x8034_fdf8, 1) as i32;
-        write_u32(sda(-0x6138), fd as u32);
+        write_u32(sda(NWC24_REQUEST_FD), fd as u32);
         result = if fd < 0 {
             if fd == -6 {
                 -0x1d
@@ -21557,7 +21861,7 @@ pub unsafe fn nwc24i_prepare_shutdown() -> i32 {
             0
         };
     }
-    write_u32(sda(-0x4f20), 5);
+    write_u32(sda(NWC24_RETRIES), 5);
     if result == 0 {
         1
     } else {
@@ -21659,7 +21963,7 @@ pub unsafe fn os_write_nandboot_info(record: usize) -> u32 {
 /// literal; the two scale constants at `sda2(-0x4F60)`/`sda2(-0x4F68)` are
 /// read as `f64`/`f32` and their meaning stays `// unknown:`.
 pub unsafe fn os_play_time_fade_last_aid_callback() {
-    let object = read_u32(sda(-0x4f10)) as usize;
+    let object = read_u32(sda(OS_PLAY_TIME_FADE_OBJECT_SDA)) as usize;
     let callback = OsPlayTimeFadeState::at(object).unk_490() as usize;
     if callback != 0 {
         // observed: r3 = object (`lwz r3,-0x4f10(r13)`) at the `bctrl`.
@@ -21679,8 +21983,8 @@ pub unsafe fn os_play_time_fade_last_aid_callback() {
     let count = call0_ret(0x8019_f1d0) as i32;
     if OsPlayTimeFadeState::at(object).unk_488() != 0 {
         let mut destination = object + OsPlayTimeFadeState::at(object).unk_480() as usize * 0x240;
-        let scale = read_f32(sda2(-0x4f68));
-        let bias = f64::from_bits(read_u64(sda2(-0x4f60)));
+        let scale = read_f32(sda2(STM_SHUTDOWN));
+        let bias = f64::from_bits(read_u64(sda2(STM_FD)));
         let mut remaining = count;
         while remaining != 0 {
             let x = OsPlayTimeFadeState::at(object).unk_48c();
@@ -22096,7 +22400,7 @@ pub unsafe fn exi_sync(channel: u32) -> u32 {
         let short_reply = reply == 0x0101_0000 || reply == 0x0507_0000 || reply == 0x0422_0001;
         if probe != 0xff || (call0_ret(0x801a_9ee0) & 0xf000_0000) == 0x2000_0000 || read_u32(exi_control(channel, EXI_PENDING_LEN)) != 4 || read_u32(exi_reg(channel, EXI_CSR)) & 0x70 != 0 || !short_reply
 // observed: `lhz 0x30E6(0x80000000)` then `cmplwi 0x8200` (a halfword).
-        || read_u16(0x8000_30e6) == 0x8200 {
+        || read_u16(OS_DATA_800030E6) == 0x8200 {
             result = 1;
         }
     }
@@ -22415,9 +22719,9 @@ pub unsafe fn exi_get_id(raw_0x0: u32, raw_0x4: u32, answer: usize) -> u32 {
     let channel = (pair >> 32) as u32;
     let low = pair as u32;
     let record = exi_control(channel, 0);
-    let fast = pair == 2 && read_u32(sda(-0x4ef8)) != 0;
+    let fast = pair == 2 && read_u32(sda(EXI_DEVICE_ID_RESULT_SDA)) != 0;
     if fast {
-        write_u32(answer, read_u32(sda(-0x4ef8)));
+        write_u32(answer, read_u32(sda(EXI_DEVICE_ID_RESULT_SDA)));
         return 1;
     }
     let mut saved = 0u32;
@@ -22628,10 +22932,10 @@ pub unsafe fn os_enable_barnacle(channel: u32, device: u32) {
         }
     }
     if crate::platform::in_frame(0x801B_A330, || probe_barnacle(channel, device, answer.as_mut_ptr() as usize)) != 0 {
-        write_u32(sda(-0x4ee4), channel);
-        write_u32(sda(-0x4ee8), device);
-        write_u32(sda(-0x4eec), 0xa5ff_005a);
-        write_u32(sda(-0x4ef0), 0xa5ff_005a);
+        write_u32(sda(OS_BARNACLE_CHANNEL_SDA), channel);
+        write_u32(sda(OS_BARNACLE_DEVICE_SDA), device);
+        write_u32(sda(OS_BARNACLE_MAGIC_A_SDA), 0xa5ff_005a);
+        write_u32(sda(OS_BARNACLE_MAGIC_B_SDA), 0xa5ff_005a);
     }
 }
 
@@ -22728,10 +23032,10 @@ pub unsafe fn exi_write_reg(channel: u32, device: u32, command: u32, source: usi
 /// store are literal; the tail's exported unrolled byte writes are the
 /// big-endian store idiom and are modelled as such.
 pub unsafe fn complete_transfer() -> u32 {
-    let saved_out = read_u32(0xcd00_6438);
-    let status = read_u32(0xcd00_6434);
-    write_u32(0xcd00_6434, (status & !1) | 0x8000_0000);
-    let after = read_u32(0xcd00_6438);
+    let saved_out = read_u32(SI_STATUS);
+    let status = read_u32(SI_COMCSR);
+    write_u32(SI_COMCSR, (status & !1) | 0x8000_0000);
+    let after = read_u32(SI_STATUS);
     let channel = read_u32(W98_SI_INDEX);
     if channel == 0xffff_ffff {
         return after;
@@ -22744,12 +23048,12 @@ pub unsafe fn complete_transfer() -> u32 {
     let words = length >> 2;
     let mut word = 0u32;
     while word < words {
-        write_u32(buffer + word as usize * 4, read_u32(0xcd00_6480 + word as usize * 4), );
+        write_u32(buffer + word as usize * 4, read_u32(SI_BUFFER + word as usize * 4), );
         word += 1;
     }
     length &= 3;
     if length != 0 {
-        let tail = read_u32(0xcd00_6480 + words as usize * 4);
+        let tail = read_u32(SI_BUFFER + words as usize * 4);
         let mut index = 0u32;
         while index < length {
             write_u8(buffer + (words as usize * 4 + index as usize), (tail >> ((3 - index) * 8)) as u8,
@@ -22758,7 +23062,7 @@ pub unsafe fn complete_transfer() -> u32 {
         }
     }
     let result;
-    if read_u32(0xcd00_6434) & 0x2000_0000 == 0 {
+    if read_u32(SI_COMCSR) & 0x2000_0000 == 0 {
         write_u64(W98_SI_LAST + channel as usize * 8, get_time());
         result = 0;
     } else {
@@ -22825,7 +23129,7 @@ pub unsafe fn complete_transfer() -> u32 {
         call1(0x801b_1180, mask);
         return 0;
     }
-    write_u32(0xcd00_6438, read_u32(0xcd00_6438) & (0x0f00_0000u32 >> ((channel & 7) << 3)), );
+    write_u32(SI_STATUS, read_u32(SI_STATUS) & (0x0f00_0000u32 >> ((channel & 7) << 3)), );
     let words = send_length.wrapping_add(3) >> 2;
     write_u32(W98_SI_INDEX, channel);
     write_u32(W98_SI_LENGTH, receive_length);
@@ -22833,7 +23137,7 @@ pub unsafe fn complete_transfer() -> u32 {
     write_u32(W98_SI_CALLBACK_PTR, callback);
     let mut index = 0u32;
     while index < words {
-        write_u32(0xcd00_6480 + index as usize * 4, read_u32(source + index as usize * 4), );
+        write_u32(SI_BUFFER + index as usize * 4, read_u32(source + index as usize * 4), );
         index += 1;
     }
     let mut status = (channel & 3) << 1;
@@ -22852,9 +23156,9 @@ pub unsafe fn complete_transfer() -> u32 {
     if callback != 0 {
         status |= 0x4000_0000;
     }
-    status |= read_u32(0xcd00_6434) & 0xbf80_80f9;
+    status |= read_u32(SI_COMCSR) & 0xbf80_80f9;
     status |= 0x8000_0000 | 1;
-    write_u32(0xcd00_6434, status);
+    write_u32(SI_COMCSR, status);
     call1(0x801b_1180, mask);
     1
 }
@@ -22970,9 +23274,9 @@ pub unsafe fn get_type_callback(_arg0: u32, _arg1: u32) {
     write_u32(state, (read_u32(state) & !0x80) | raw);
     let now = get_time();
     let state_word = read_u32(state);
-    let mask_word = read_u32(sda(-0x4ed4));
+    let mask_word = read_u32(sda(SI_TYPE_CHANGE_MASK_SDA));
     write_u64(W98_SI_LAST + channel as usize * 8, now);
-    write_u32(sda(-0x4ed4), mask_word & !(0x8000_0000u32 >> channel));
+    write_u32(sda(SI_TYPE_CHANGE_MASK_SDA), mask_word & !(0x8000_0000u32 >> channel));
     if raw & 0xf == 0 && state_word & 0x1800_0000 == 0x0800_0000 && state_word & 0x8000_0000 != 0 && state_word & 0x0400_0000 == 0 {
         let port = call1(0x801b_4440, channel) << 8;
         let command = W98_SI_CMD + channel as usize * 4;
@@ -23077,7 +23381,7 @@ pub unsafe fn si_get_type(_arg0: u32, _arg1: u32) {
         write_u32(state, 0x80);
     }
     write_u64(last, get_time());
-    wave98_call8(0x801b_b250, channel, sda(-0x4ed8) as u32, 1, state as u32, 3, 0x801b_b3c0, 0,
+    wave98_call8(0x801b_b250, channel, sda(SI_TYPE_BUFFER_SDA) as u32, 1, state as u32, 3, 0x801b_b3c0, 0,
         wave98_si_timeout(), );
     call1(0x801b_1180, mask);
 }
@@ -23119,8 +23423,8 @@ pub unsafe fn on_shutdown_801bba30(_arg0: u32, _arg1: u32) {
         return;
     }
     if channel.wrapping_sub(1) < 3 {
-        if read_u32(sda(-0x6114)) == 0 {
-            let _ = if read_u32(sda(-0x4e68)) != read_u32(sda(-0x4e14)) {
+        if read_u32(sda(OS_SHUTDOWN_LATCH_SDA)) == 0 {
+            let _ = if read_u32(sda(VI_RETRACE_COUNT_SNAPSHOT_SDA)) != read_u32(sda(VI_RETRACE_COUNT_SDA)) {
                 1
             } else {
                 0
@@ -23128,32 +23432,32 @@ pub unsafe fn on_shutdown_801bba30(_arg0: u32, _arg1: u32) {
         } else {
             call0(0x801b_ffc0);
             let mask = call0_ret(0x801b_1140);
-            write_u32(sda(-0x4e80), read_u32(sda(-0x4e80)) | read_u32(sda(-0x4e90)), );
-            write_u32(sda(-0x4e90), 0);
-            write_u32(sda(-0x4e74), read_u32(sda(-0x4e74)) | read_u32(sda(-0x4e84)), );
-            write_u32(sda(-0x4e78), read_u32(sda(-0x4e78)) | read_u32(sda(-0x4e88)), );
+            write_u32(sda(VI_FIELD_CHANGE_LATCH_SDA), read_u32(sda(VI_FIELD_CHANGE_LATCH_SDA)) | read_u32(sda(VI_FIELD_CHANGED_SDA)), );
+            write_u32(sda(VI_FIELD_CHANGED_SDA), 0);
+            write_u32(sda(W102_VI_UPLOAD_LO), read_u32(sda(W102_VI_UPLOAD_LO)) | read_u32(sda(W102_VI_PENDING_LO)), );
+            write_u32(sda(W102_VI_UPLOAD_HI), read_u32(sda(W102_VI_UPLOAD_HI)) | read_u32(sda(W102_VI_PENDING_HI)), );
             let mut saved;
             while {
-                saved = read_u32(0x8038_fb10);
-                read_u32(sda(-0x4e84)) != 0 || read_u32(sda(-0x4e88)) != 0
+                saved = read_u32(VI_FRAME_COUNTER);
+                read_u32(sda(W102_VI_PENDING_LO)) != 0 || read_u32(sda(W102_VI_PENDING_HI)) != 0
             }
             {
-                let mut bit = count_leading_zeros(read_u32(sda(-0x4e88)));
+                let mut bit = count_leading_zeros(read_u32(sda(W102_VI_PENDING_HI)));
                 if bit > 0x1f {
-                    bit = count_leading_zeros(read_u32(sda(-0x4e84))) + 0x20;
+                    bit = count_leading_zeros(read_u32(sda(W102_VI_PENDING_LO))) + 0x20;
                 }
                 write_u16(W98_SI_SCAN + bit as usize * 2, read_u16(W98_SI_SCAN_VALUE + bit as usize * 2),
                     );
                 let cleared = wave98_shift64(0x802d_d1ec, 0, 1, 0x3f - bit);
-                write_u32(sda(-0x4e84), read_u32(sda(-0x4e84)) & !(cleared as u32), );
-                write_u32(sda(-0x4e88), read_u32(sda(-0x4e88)) & !((cleared >> 32) as u32), );
+                write_u32(sda(W102_VI_PENDING_LO), read_u32(sda(W102_VI_PENDING_LO)) & !(cleared as u32), );
+                write_u32(sda(W102_VI_PENDING_HI), read_u32(sda(W102_VI_PENDING_HI)) & !((cleared >> 32) as u32), );
             }
-            write_u32(sda(-0x4e18), 1);
-            write_u32(sda(-0x4e1c), 1);
-            write_u32(sda(-0x4e54), saved);
+            write_u32(sda(VI_UPLOAD_FLUSH_REQUEST_SDA), 1);
+            write_u32(sda(VI_IMM_FLUSH_REQUEST_SDA), 1);
+            write_u32(sda(VI_FRAME_TRIGGER_SDA), saved);
             call1(0x801b_1180, mask);
-            write_u32(sda(-0x4e68), read_u32(sda(-0x4e14)));
-            write_u32(sda(-0x6114), 0);
+            write_u32(sda(VI_RETRACE_COUNT_SNAPSHOT_SDA), read_u32(sda(VI_RETRACE_COUNT_SDA)));
+            write_u32(sda(OS_SHUTDOWN_LATCH_SDA), 0);
         }
     } else if channel.wrapping_sub(4) < 3 || channel == 0 {
         call0(0x801b_fea0);
@@ -23197,7 +23501,7 @@ pub unsafe fn on_shutdown_801bba30(_arg0: u32, _arg1: u32) {
 pub unsafe fn si_interrupt_handler(_arg0: u32, _arg1: u32) {
     let pair = ((_arg0 as u64) << 32) | _arg1 as u64;
     let low = pair as u32;
-    let status = read_u32(0xcd00_6434);
+    let status = read_u32(SI_COMCSR);
     let index = read_u32(W98_SI_INDEX);
     if status & 0xc000_0000 == 0xc000_0000 {
         let received = crate::platform::in_frame(0x801B_A800, || complete_transfer());
@@ -23228,11 +23532,11 @@ pub unsafe fn si_interrupt_handler(_arg0: u32, _arg1: u32) {
         if callback != 0 {
             call3(callback, index, received, low);
         }
-        write_u32(0xcd00_6438, read_u32(0xcd00_6438) & (0x0f00_0000u32 >> ((index & 7) << 3)), );
+        write_u32(SI_STATUS, read_u32(SI_STATUS) & (0x0f00_0000u32 >> ((index & 7) << 3)), );
         if read_u32(wave98_si_state(index)) == 0x80 {
             let occupied = read_u32(wave98_si_desc(index, 0)) != 0xffff_ffff || read_u32(W98_SI_INDEX) == index;
             if !occupied {
-                wave98_call8(0x801b_b250, index, sda(-0x4ee0) as u32, 1, wave98_si_state(index) as u32, 3,
+                wave98_call8(0x801b_b250, index, sda(SI_INTERRUPT_STATE_BUFFER_SDA) as u32, 1, wave98_si_state(index) as u32, 3,
                     0x801b_b3c0, 0, wave98_si_timeout(), );
             }
         }
@@ -23244,17 +23548,17 @@ pub unsafe fn si_interrupt_handler(_arg0: u32, _arg1: u32) {
         let mut channel = 0u32;
         while channel < 4 {
             let mask = call0_ret(0x801b_1140);
-            let byte = read_u32(0xcd00_6438) >> ((3 - channel) * 8);
+            let byte = read_u32(SI_STATUS) >> ((3 - channel) * 8);
             let state = wave98_si_state(channel);
             if byte & 8 != 0 && read_u32(state) & 0x80 == 0 {
                 write_u32(state, 8);
             }
             call1(0x801b_1180, mask);
             if byte & 0x20 != 0 {
-                write_u32(0x8038_f950 + channel as usize * 8, read_u32(registers + 4), );
-                write_u32(0x8038_f950 + channel as usize * 8 + 4, read_u32(registers + 8), );
-                write_u32(0x8038_f970 + channel as usize * 4, 1);
-                write_u32(0x8038_f980 + channel as usize * 4, stamp);
+                write_u32(SI_CHANNEL_REPLY_TABLE + channel as usize * 8, read_u32(registers + 4), );
+                write_u32(SI_CHANNEL_REPLY_TABLE + channel as usize * 8 + 4, read_u32(registers + 8), );
+                write_u32(SI_CHANNEL_ARMED_TABLE + channel as usize * 4, 1);
+                write_u32(SI_CHANNEL_STAMP_0 + channel as usize * 4, stamp);
             }
             let _ = index;
             index += 1;
@@ -23264,18 +23568,18 @@ pub unsafe fn si_interrupt_handler(_arg0: u32, _arg1: u32) {
         let _ = index;
         let limit = (read_u32(W98_SI_CONTROL) >> 16 & 0x3ff) >> 1;
         let control = read_u32(W98_SI_CONTROL);
-        let first_ok = control & 0x80 == 0 || (read_u32(0x8038_f980) != 0 && stamp <= limit.wrapping_add(read_u32(0x8038_f980)));
-        let second_ok = control & 0x40 == 0 || (read_u32(0x8038_f984) != 0 && stamp <= limit.wrapping_add(read_u32(0x8038_f984)));
-        let third_ok = control & 0x20 == 0 || (read_u32(0x8038_f988) != 0 && stamp <= limit.wrapping_add(read_u32(0x8038_f988)));
-        let fourth_ok = control & 0x10 == 0 || (read_u32(0x8038_f98c) != 0 && stamp <= limit.wrapping_add(read_u32(0x8038_f98c)));
+        let first_ok = control & 0x80 == 0 || (read_u32(SI_CHANNEL_STAMP_0) != 0 && stamp <= limit.wrapping_add(read_u32(SI_CHANNEL_STAMP_0)));
+        let second_ok = control & 0x40 == 0 || (read_u32(SI_CHANNEL_STAMP_1) != 0 && stamp <= limit.wrapping_add(read_u32(SI_CHANNEL_STAMP_1)));
+        let third_ok = control & 0x20 == 0 || (read_u32(SI_CHANNEL_STAMP_2) != 0 && stamp <= limit.wrapping_add(read_u32(SI_CHANNEL_STAMP_2)));
+        let fourth_ok = control & 0x10 == 0 || (read_u32(SI_CHANNEL_STAMP_3) != 0 && stamp <= limit.wrapping_add(read_u32(SI_CHANNEL_STAMP_3)));
         if first_ok && second_ok && third_ok && fourth_ok {
-            write_u32(0x8038_f980, 0);
-            write_u32(0x8038_f984, 0);
-            write_u32(0x8038_f988, 0);
-            write_u32(0x8038_f98c, 0);
+            write_u32(SI_CHANNEL_STAMP_0, 0);
+            write_u32(SI_CHANNEL_STAMP_1, 0);
+            write_u32(SI_CHANNEL_STAMP_2, 0);
+            write_u32(SI_CHANNEL_STAMP_3, 0);
             let mut slot = 0usize;
             while slot < 4 {
-                let callback = read_u32(0x8038_f990 + slot * 4) as usize;
+                let callback = read_u32(SI_CALLBACK_TABLE + slot * 4) as usize;
                 if callback != 0 {
                     call2(callback, (pair >> 32) as u32, low);
                 }
@@ -23940,7 +24244,7 @@ pub unsafe fn nw4r_g3d_anm_obj_mat_clr_override_construct(raw_0x0: u32, raw_0x4:
                 NW4RAnmObjMatClr::at(block).set_unk_14((block + NW4RAnmObjMatClr::OFFSET_UNK_20) as u32);
 // unknown: `PTR_FUN_8034E334` is called with no printed
 // argument list; the object base is the conventional receiver.
-                let hook = read_u32(0x8034_e334) as usize;
+                let hook = read_u32(NW4R_G3D_ANM_MATCLR_OVERRIDE_HOOK) as usize;
                 call1(hook, block as u32);
                 write_u32(block, 0x8034_e2b8);
                 NW4RAnmObjMatClr::at(block).set_unk_18(f32::from_bits(extra));
@@ -25799,7 +26103,7 @@ pub unsafe fn nw4r_g3d_scn_mdl_simple_ct(this: usize, heap: u32, list: usize, p4
     let this_word = this as u32;
     let this = this_word as usize;
     call2(0x8025_7100, this as u32, heap);
-    let filler = read_u32(sda2(-0x48f8));
+    let filler = read_u32(sda2(NW4R_G3D_SCN_MDL_FILLER_SDA));
     NW4RScnMdlSimple::at(this).set_unk_dc(filler);
     NW4RScnMdlSimple::at(this).set_unk_e0(filler);
     NW4RScnMdlSimple::at(this).set_unk_e4(filler);
@@ -25814,7 +26118,7 @@ pub unsafe fn nw4r_g3d_scn_mdl_simple_ct(this: usize, heap: u32, list: usize, p4
     NW4RScnMdlSimple::at(this).set_unk_101(0);
     NW4RScnMdlSimple::at(this).set_unk_102(p10 as u16);
     NW4RScnMdlSimple::at(this).set_unk_104(0);
-    let names: [usize; 4] = [0x8034_e898, sda(-0x5c48), sda(-0x5c40), sda(-0x5c38), ];
+    let names: [usize; 4] = [0x8034_e898, sda(NW4R_G3D_SCN_MDL_NAME_1_SDA), sda(NW4R_G3D_SCN_MDL_NAME_2_SDA), sda(NW4R_G3D_SCN_MDL_NAME_3_SDA), ];
     for (position, name) in names.iter().enumerate() {
         let value = call2(0x8023_b1b0, list as u32, *name as u32);
         write_u32(this + NW4RScnMdlSimple::OFFSET_UNK_108 + position * 4, value);
@@ -26269,7 +26573,7 @@ pub unsafe fn nw4r_g3d_scn_root_calc_anm_scn(this: usize) {
         call2(0x8024_9740, child as u32, this as u32 + 0x2878);
     }
     if second_count != 0 {
-        let limit = read_u32(sda(-0x5c58));
+        let limit = read_u32(sda(NW4R_G3D_ANM_SCN_LIMIT_B_SDA));
         let count = if second_count < limit {
             second_count
         } else {
@@ -26288,7 +26592,7 @@ pub unsafe fn nw4r_g3d_scn_root_calc_anm_scn(this: usize) {
         }
     }
     if first_count != 0 {
-        let limit = read_u32(sda(-0x5c54));
+        let limit = read_u32(sda(NW4R_G3D_ANM_SCN_LIMIT_A_SDA));
         let count = if first_count < limit {
             first_count
         } else {
@@ -26590,7 +26894,7 @@ pub unsafe fn nw4r_g3d_scn_root_set_glb_settings(context: usize) {
                 // `psq_st ..,1,3` + `lhz`: GQR3 truncates and saturates to u16;
                 // the second key is `a + sda2(-0x4900) * b` (`fmuls`, `fadds`).
                 key0 = *b as u16;
-                key1 = (*a + read_f32(sda2(-0x4900)) * *b) as u16;
+                key1 = (*a + read_f32(sda2(NW4R_SDA2_4900_SDA)) * *b) as u16;
                 have_keys = true;
             }
             call4(
@@ -26991,40 +27295,40 @@ pub unsafe fn nw4r_g3d_light_setting_ct(_param_1: u32, _param_2: u32, table: usi
     write_u8(records, 0);
     write_u8(records + 1, 2);
     write_u8(records + 8, 0xff);
-    let payload = read_u32(sda2(-0x48d0));
+    let payload = read_u32(sda2(NW4R_G3D_LIGHT_PAYLOAD_SDA));
     let mut record = crate::platform::GuestLocal::new( [[0u32; 17]; 4]);
-    let mut constant = crate::platform::GuestLocal::new( read_u32(sda2(-0x48d4)));
+    let mut constant = crate::platform::GuestLocal::new( read_u32(sda2(NW4R_G3D_LIGHT_CONSTANT_SDA)));
     call2(0x801c_6870, record.elem_ptr(0).add(1) as u32, (constant.as_mut_ptr() as *mut u32) as u32,
         );
-    let scale = read_f32(sda2(-0x48cc)) as f64;
+    let scale = read_f32(sda2(NW4R_G3D_LIGHT_SCALE_SDA)) as f64;
     wave101_call_f3p(0x801c_66e0, scale, scale, scale, record.elem_ptr(0).add(1) as u32, );
     record[0][0] &= !2;
-    wave101_call_f3p(0x801c_6710, read_f32(sda2(-0x48e0)) as f64, read_f32(sda2(-0x48c8)) as f64,
-        read_f32(sda2(-0x48e0)) as f64, record.elem_ptr(0).add(1) as u32, );
+    wave101_call_f3p(0x801c_6710, read_f32(sda2(SDA2_MODEL_A)) as f64, read_f32(sda2(NW4R_SDA2_48C8_SDA)) as f64,
+        read_f32(sda2(SDA2_MODEL_A)) as f64, record.elem_ptr(0).add(1) as u32, );
     record[0][0] = record[0][0] & !2 | 1;
-    wave101_call_f1p1(0x801c_6470, read_f32(sda2(-0x48c4)) as f64, record.elem_ptr(0).add(1) as u32,
+    wave101_call_f1p1(0x801c_6470, read_f32(sda2(NW4R_SDA2_48C4_SDA)) as f64, record.elem_ptr(0).add(1) as u32,
         0, );
     record[0][0] = record[0][0] & !2 | 1;
-    wave101_call_f2p1(0x801c_6610, read_f32(sda2(-0x48c0)) as f64, read_f32(sda2(-0x48d8)) as f64,
+    wave101_call_f2p1(0x801c_6610, read_f32(sda2(NW4R_SDA2_48C0_SDA)) as f64, read_f32(sda2(SDA2_MODEL_B)) as f64,
         record.elem_ptr(0).add(1) as u32, 0, );
     record[0][0] = record[0][0] & !2 | 5;
-    let mut constant = crate::platform::GuestLocal::new( read_u32(sda2(-0x48d4)));
+    let mut constant = crate::platform::GuestLocal::new( read_u32(sda2(NW4R_G3D_LIGHT_CONSTANT_SDA)));
     call2(0x801c_6870, record.elem_ptr(1).add(1) as u32, (constant.as_mut_ptr() as *mut u32) as u32,
         );
     wave101_call_f3p(0x801c_66e0, scale, scale, scale, record.elem_ptr(1).add(1) as u32, );
     record[1][0] = record[1][0] & !2 | 4;
-    let mut constant = crate::platform::GuestLocal::new( read_u32(sda2(-0x48d4)));
+    let mut constant = crate::platform::GuestLocal::new( read_u32(sda2(NW4R_G3D_LIGHT_CONSTANT_SDA)));
     call2(0x801c_6870, record.elem_ptr(2).add(1) as u32, (constant.as_mut_ptr() as *mut u32) as u32,
         );
     wave101_call_f3p(0x801c_66e0, scale, scale, scale, record.elem_ptr(2).add(1) as u32, );
     record[2][0] &= !2;
-    wave101_call_f3p(0x801c_6710, read_f32(sda2(-0x48e0)) as f64, read_f32(sda2(-0x48c8)) as f64,
-        read_f32(sda2(-0x48e0)) as f64, record.elem_ptr(2).add(1) as u32, );
+    wave101_call_f3p(0x801c_6710, read_f32(sda2(SDA2_MODEL_A)) as f64, read_f32(sda2(NW4R_SDA2_48C8_SDA)) as f64,
+        read_f32(sda2(SDA2_MODEL_A)) as f64, record.elem_ptr(2).add(1) as u32, );
     // observed 0x8025F8EC..0x8025F8F8: `& !1 | 0xA` before the `0x801C6430` call.
     record[2][0] = record[2][0] & !1 | 0xa;
-    wave101_call_f6p(0x801c_6430, read_f32(sda2(-0x48e0)) as f64, read_f32(sda2(-0x48e0)) as f64,
-    read_f32(sda2(-0x48dc)) as f64, read_f32(sda2(-0x48bc)) as f64, read_f32(sda2(-0x48e0)) as f64,
-        read_f32(sda2(-0x48b8)) as f64, record.elem_ptr(2).add(1) as u32, );
+    wave101_call_f6p(0x801c_6430, read_f32(sda2(SDA2_MODEL_A)) as f64, read_f32(sda2(SDA2_MODEL_A)) as f64,
+    read_f32(sda2(SDA2_MODEL_C)) as f64, read_f32(sda2(NW4R_SDA2_48BC_SDA)) as f64, read_f32(sda2(SDA2_MODEL_A)) as f64,
+        read_f32(sda2(NW4R_SDA2_48B8_SDA)) as f64, record.elem_ptr(2).add(1) as u32, );
     record[2][0] = record[2][0] & !1 | 6;
     record[3][0] &= !4;
     let total = read_u16(descriptor) as u32;
@@ -27131,7 +27435,7 @@ pub unsafe fn nw4r_g3d_calc_view_lc(_param_1: u32, _param_2: u32, table: usize, 
     }
     let matrices = call0_ret(0x8025_0de0) as usize;
     call1(0x801a_c820, 0);
-    let epsilon = read_f32(sda2(-0x49b8));
+    let epsilon = read_f32(sda2(W108_NORMAL_W));
     let mut offset = 0u32;
     let mut entry_offset = 0usize;
     let mut matrix_offset = 0usize;
@@ -27186,7 +27490,7 @@ pub unsafe fn nw4r_g3d_calc_view_lc(_param_1: u32, _param_2: u32, table: usize, 
                 }
             } else {
                 let mut scene_word = crate::platform::GuestLocal::new( read_u32(scene));
-                let handler = read_u32(0x802f_8ed0 + code as usize * 4) as usize;
+                let handler = read_u32(W108_ELEMENT_HANDLERS + code as usize * 4) as usize;
                 call6(handler, matrix_cursor, table as u32, (format >> 29) & 1, vertex as u32, (scene_word.as_mut_ptr() as *mut u32) as u32,
                     entry_index, );
                 let header = read_u32(scene) as usize;
@@ -27339,7 +27643,7 @@ pub unsafe fn nw4r_g3d_calc_view_lc_dma_model_mtx(_param_1: u32, _param_2: u32, 
             call0(0x801b_50f0);
         }
     }
-    let epsilon = read_f32(sda2(-0x49b8));
+    let epsilon = read_f32(sda2(W108_NORMAL_W));
     let mut offset = 0u32;
     let mut entry_offset = 0usize;
     let mut matrix_offset = 0usize;
@@ -27402,7 +27706,7 @@ pub unsafe fn nw4r_g3d_calc_view_lc_dma_model_mtx(_param_1: u32, _param_2: u32, 
                 }
             } else {
                 let mut scene_word = crate::platform::GuestLocal::new( read_u32(scene));
-                let handler = read_u32(0x802f_8ed0 + code as usize * 4) as usize;
+                let handler = read_u32(W108_ELEMENT_HANDLERS + code as usize * 4) as usize;
                 call6(handler, matrix_cursor, table as u32, (format >> 29) & 1, vertex as u32, (scene_word.as_mut_ptr() as *mut u32) as u32,
                     entry_index, );
                 let header = read_u32(scene) as usize;
@@ -27674,14 +27978,14 @@ pub unsafe fn parse_string_w(mode: u32, text: usize, out_font: usize, out_glyph:
     match mode {
         0 => {
             value = read_u8(cursor) as u32;
-            font = read_u32(sda(-0x4fbc));
+            font = read_u32(sda(WAVE38_FONT_BASE0));
             if value != 0 {
                 cursor += 1;
             }
         }
         1 => {
             value = read_u8(cursor) as u32;
-            font = read_u32(sda(-0x4fc0));
+            font = read_u32(sda(WAVE38_FONT_BASE1));
             if value != 0 {
                 cursor += 1;
                 let lead_ok = (value > 0x80 && value < 0xa0) || (value > 0xdf && value < 0xfd);
@@ -27710,15 +28014,15 @@ pub unsafe fn parse_string_w(mode: u32, text: usize, out_font: usize, out_glyph:
         }
     }
     if code[0] != 0 {
-        font = read_u32(sda(-0x4fbc));
+        font = read_u32(sda(WAVE38_FONT_BASE0));
         flag = 0;
         value = call1(0x801b_6540, code[0]) & 0xff;
-        if value == 0 || (read_u32(sda(-0x4fc4)) != 0 && code[0] < 0x80) {
+        if value == 0 || (read_u32(sda(WAVE38_FONT_FLAG)) != 0 && code[0] < 0x80) {
             let mapped = call1(0x801b_65c0, code[0]);
             if mapped != 0 {
                 value = mapped;
                 flag = 1;
-                font = read_u32(sda(-0x4fc0));
+                font = read_u32(sda(WAVE38_FONT_BASE1));
             }
         }
     }
@@ -27830,7 +28134,7 @@ pub unsafe fn os_return_to_menu(flag: u8) {
     call0(0x801a_e770);
     call0(0x801b_4b70);
     call0(0x801b_ffd0);
-    if read_u32(sda(-0x5044)) != 0 || read_u32(sda(-0x4fd4)) != 0 {
+    if read_u32(sda(OS_RESET_STATE_A_SDA)) != 0 || read_u32(sda(OS_RESET_STATE_B_SDA)) != 0 {
         call0(0x801b_6820);
     }
     call0(0x801b_69c0);
@@ -27864,7 +28168,7 @@ unsafe fn wave102_power_down(source: u32, hot_reset: u32, menu: u32) {
     call0(0x801a_e770);
     call0(0x801b_4b70);
     call0(0x801b_ffd0);
-    if read_u32(sda(-0x5044)) != 0 || read_u32(sda(-0x4fd4)) != 0 {
+    if read_u32(sda(OS_RESET_STATE_A_SDA)) != 0 || read_u32(sda(OS_RESET_STATE_B_SDA)) != 0 {
         call0(0x801b_6820);
     }
     call0(0x801b_69c0);
@@ -27899,7 +28203,7 @@ unsafe fn wave102_power_down(source: u32, hot_reset: u32, menu: u32) {
 /// high - the whole body is the exported switch, case for case.
 pub unsafe fn get_timing(mode: u32) -> usize {
     match mode {
-        0 | 0x14 => 0x8034_00b0, 1 | 0x15 => 0x8034_00d6, 2 | 10 | 0x16 => 0x8034_0194, 3 => 0x8034_01ba, 4 | 0x10 => 0x8034_00fc, 5 | 0x11 => 0x8034_0122, 6 => 0x8034_022c, 8 => 0x8034_0148, 9 => 0x8034_016e, 0x18 => 0x8034_01e0, 0x1a => 0x8034_0206, 0x1c | 0x1d | 0x1e | 0x22 => read_u32(sda(-0x4e6c)) as usize, _ => 0,
+        0 | 0x14 => 0x8034_00b0, 1 | 0x15 => 0x8034_00d6, 2 | 10 | 0x16 => 0x8034_0194, 3 => 0x8034_01ba, 4 | 0x10 => 0x8034_00fc, 5 | 0x11 => 0x8034_0122, 6 => 0x8034_022c, 8 => 0x8034_0148, 9 => 0x8034_016e, 0x18 => 0x8034_01e0, 0x1a => 0x8034_0206, 0x1c | 0x1d | 0x1e | 0x22 => read_u32(sda(VI_CUSTOM_TIMING_RECORD_SDA)) as usize, _ => 0,
     }
 }
 
@@ -27953,7 +28257,7 @@ pub unsafe fn vi_init_801bc5a0(mode: u32) {
     write_u16(W102_VI_BASE + 0x0a, ViTimingRecord::at(record).unk_1c() as u16 | (ViTimingRecord::at(record).unk_1f() as u16) << 7,
         );
     write_u16(W102_VI_BASE + 0x08, ViTimingRecord::at(record).unk_20().wrapping_shl(1));
-    if read_u32(sda(-0x4e48)) == 0 {
+    if read_u32(sda(VI_SDA_4E48)) == 0 {
         write_u16(W102_VI_BASE + 0x72, ViTimingRecord::at(record).unk_22() as u16 | 0x8000);
         write_u16(W102_VI_BASE + 0x74, ViTimingRecord::at(record).unk_24());
     }
@@ -28030,60 +28334,60 @@ pub unsafe fn vi_init_801bc5a0(mode: u32) {
 /// `0x801BD950` rewrites exactly those. `// unknown:` the two ID
 /// classifications at `0x801DD230`/`0x801DD3F0`.
 pub unsafe fn vi_init_801bc7a0() {
-    if read_u32(sda(-0x4ec0)) != 0 {
+    if read_u32(sda(VI_INIT_DONE_SDA)) != 0 {
         return;
     }
-    call1(0x801a_b1c0, read_u32(sda(-0x6118)));
-    write_u32(sda(-0x4ec0), 1);
+    call1(0x801a_b1c0, read_u32(sda(VI_INIT_CONTEXT_SDA)));
+    write_u32(sda(VI_INIT_DONE_SDA), 1);
     if read_u16(W102_VI_BASE + 0x02) & 1 == 0 {
         crate::platform::in_frame(0x801B_C5A0, || vi_init_801bc5a0(0));
     }
-    write_u32(sda(-0x4e14), 0);
+    write_u32(sda(VI_RETRACE_COUNT_SDA), 0);
 // The two field-timing tables. `0x80340254` is the `HSY` word, then one
 // halfword (`lhz`) per field for the burst/blanking pairs.
-    let hsy = read_u16(0x8034_0254);
-    let byte_256 = read_u16(0x8034_0256) as u16;
+    let hsy = read_u16(VI_TIMING_HSY);
+    let byte_256 = read_u16(VI_DATA_80340256) as u16;
     write_u16(W102_VI_BASE + 0x4e, hsy);
     write_u32(sda(W102_VI_PENDING_LO), 0);
     write_u16(W102_VI_BASE + 0x4e, hsy | byte_256 << 10);
     write_u32(sda(W102_VI_PENDING_HI), 0);
     write_u32(sda(W102_VI_UPLOAD_LO), 0);
     write_u32(sda(W102_VI_UPLOAD_HI), 0);
-    write_u32(sda(-0x4e90), 0);
-    write_u32(sda(-0x4e80), 0);
-    write_u32(sda(-0x4e18), 0);
-    write_u32(sda(-0x4e1c), 0);
-    write_u16(W102_VI_BASE + 0x4c, ((byte_256 as i16) >> 6) as u16 | (read_u16(0x8034_0258) as u16) << 4,
+    write_u32(sda(VI_FIELD_CHANGED_SDA), 0);
+    write_u32(sda(VI_FIELD_CHANGE_LATCH_SDA), 0);
+    write_u32(sda(VI_UPLOAD_FLUSH_REQUEST_SDA), 0);
+    write_u32(sda(VI_IMM_FLUSH_REQUEST_SDA), 0);
+    write_u16(W102_VI_BASE + 0x4c, ((byte_256 as i16) >> 6) as u16 | (read_u16(VI_DATA_80340258) as u16) << 4,
         );
-    write_u16(W102_VI_BASE + 0x52, read_u16(0x8034_025a) as u16 | (read_u16(0x8034_025c) as u16) << 10,
+    write_u16(W102_VI_BASE + 0x52, read_u16(VI_DATA_8034025A) as u16 | (read_u16(VI_DATA_8034025C) as u16) << 10,
         );
-    write_u16(W102_VI_BASE + 0x50, ((read_u16(0x8034_025c) as i16) >> 6) as u16 | (read_u16(0x8034_025e) as u16) << 4,
+    write_u16(W102_VI_BASE + 0x50, ((read_u16(VI_DATA_8034025C) as i16) >> 6) as u16 | (read_u16(VI_DATA_8034025E) as u16) << 4,
         );
-    write_u16(W102_VI_BASE + 0x56, read_u16(0x8034_0260) as u16 | (read_u16(0x8034_0262) as u16) << 10,
+    write_u16(W102_VI_BASE + 0x56, read_u16(VI_DATA_80340260) as u16 | (read_u16(VI_DATA_80340262) as u16) << 10,
         );
-    write_u16(W102_VI_BASE + 0x54, ((read_u16(0x8034_0262) as i16) >> 6) as u16 | (read_u16(0x8034_0264) as u16) << 4,
+    write_u16(W102_VI_BASE + 0x54, ((read_u16(VI_DATA_80340262) as i16) >> 6) as u16 | (read_u16(VI_DATA_80340264) as u16) << 4,
         );
-    write_u16(W102_VI_BASE + 0x5a, read_u16(0x8034_0266) as u16 | (read_u16(0x8034_0268) as u16) << 8,
+    write_u16(W102_VI_BASE + 0x5a, read_u16(VI_DATA_80340266) as u16 | (read_u16(VI_DATA_80340268) as u16) << 8,
         );
-    write_u16(W102_VI_BASE + 0x58, read_u16(0x8034_026a) as u16 | (read_u16(0x8034_026c) as u16) << 8,
+    write_u16(W102_VI_BASE + 0x58, read_u16(VI_DATA_8034026A) as u16 | (read_u16(VI_DATA_8034026C) as u16) << 8,
         );
-    write_u16(W102_VI_BASE + 0x5e, read_u16(0x8034_026e) as u16 | (read_u16(0x8034_0270) as u16) << 8,
+    write_u16(W102_VI_BASE + 0x5e, read_u16(VI_DATA_8034026E) as u16 | (read_u16(VI_DATA_80340270) as u16) << 8,
         );
-    write_u16(W102_VI_BASE + 0x5c, read_u16(0x8034_0272) as u16 | (read_u16(0x8034_0274) as u16) << 8,
+    write_u16(W102_VI_BASE + 0x5c, read_u16(VI_DATA_80340272) as u16 | (read_u16(VI_DATA_80340274) as u16) << 8,
         );
-    write_u16(W102_VI_BASE + 0x62, read_u16(0x8034_0276) as u16 | (read_u16(0x8034_0278) as u16) << 8,
+    write_u16(W102_VI_BASE + 0x62, read_u16(VI_DATA_80340276) as u16 | (read_u16(VI_DATA_80340278) as u16) << 8,
         );
-    write_u16(W102_VI_BASE + 0x60, read_u16(0x8034_027a) as u16 | (read_u16(0x8034_027c) as u16) << 8,
+    write_u16(W102_VI_BASE + 0x60, read_u16(VI_DATA_8034027A) as u16 | (read_u16(VI_DATA_8034027C) as u16) << 8,
         );
-    write_u16(W102_VI_BASE + 0x66, read_u16(0x8034_027e) as u16 | (read_u16(0x8034_0280) as u16) << 8,
+    write_u16(W102_VI_BASE + 0x66, read_u16(VI_DATA_8034027E) as u16 | (read_u16(VI_DATA_80340280) as u16) << 8,
         );
-    write_u16(W102_VI_BASE + 0x64, read_u16(0x8034_0282) as u16 | (read_u16(0x8034_0284) as u16) << 8,
+    write_u16(W102_VI_BASE + 0x64, read_u16(VI_DATA_80340282) as u16 | (read_u16(VI_DATA_80340284) as u16) << 8,
         );
     write_u16(W102_VI_BASE + 0x70, 0x280);
 // unknown: `0x801DD230` returns the panel's vertical offset in lines.
     let panel_offset = call0_ret(0x801d_d230) as u8 as i8 as i16;
-    write_u16(sda(-0x4e94), panel_offset as u16);
-    write_u16(sda(-0x4e92), 0);
+    write_u16(sda(VI_PANEL_OFFSET_LINES_SDA), panel_offset as u16);
+    write_u16(sda(VI_EXTRA_LINES_SDA), 0);
     let control = read_u16(W102_VI_BASE + 0x02);
     let boot_format = read_u32(W102_BOOT_FORMAT);
     let mask = call0_ret(0x801b_1140);
@@ -28097,8 +28401,8 @@ pub unsafe fn vi_init_801bc7a0() {
     if boot_format == 5 || (boot_format == 1 && format == 0) {
         format = 5;
     }
-    write_u32(0x8038_fb08, format);
-    write_u32(0x8038_fb04, field);
+    write_u32(VI_TV_FORMAT_SHADOW, format);
+    write_u32(VI_FIELD_MODE, field);
     let index = if format == 3 {
         0
     } else {
@@ -28106,77 +28410,77 @@ pub unsafe fn vi_init_801bc7a0() {
     }
     * 4 + field;
     let record = get_timing(index) as usize;
-    write_u16(0x8038_fa6a, control);
-    let two_lines = (read_u16(sda(-0x4e94)) as i32 + 0x28) as u16;
-    write_u16(0x8038_fae8, 0x50);
-    write_u32(0x8038_fb34, record as u32);
-    write_u32(sda(-0x4e4c), record as u32);
-    write_u32(sda(-0x4e50), format);
-    write_u16(0x8038_fae4, 0x280);
-    write_u16(0x8038_fae6, (ViTimingRecord::at(record).unk_2() as u16).wrapping_shl(1));
-    write_u16(0x8038_fae0, 0x28);
-    write_u16(0x8038_fae2, 0);
+    write_u16(VI_DISPLAY_CONFIG_SHADOW, control);
+    let two_lines = (read_u16(sda(VI_PANEL_OFFSET_LINES_SDA)) as i32 + 0x28) as u16;
+    write_u16(VI_VISIBLE_LINES, 0x50);
+    write_u32(VI_DISPLAY_RECORD, record as u32);
+    write_u32(sda(VI_CURRENT_TIMING_RECORD_SDA), record as u32);
+    write_u32(sda(VI_TV_FORMAT_SDA), format);
+    write_u16(VI_FRAME_HEIGHT, 0x280);
+    write_u16(VI_FIELD_HEIGHT, (ViTimingRecord::at(record).unk_2() as u16).wrapping_shl(1));
+    write_u16(VI_DATA_8038FAE0, 0x28);
+    write_u16(VI_INTERLACE_FLAG, 0);
     if (two_lines as i16) < 0x51 {
-        write_u16(0x8038_fae8, if (two_lines as i16) > 0 {
+        write_u16(VI_VISIBLE_LINES, if (two_lines as i16) > 0 {
             two_lines
         } else {
             0
         });
     }
-    let visible = read_u16(sda(-0x4e92));
+    let visible = read_u16(sda(VI_EXTRA_LINES_SDA));
     let visible_signed = visible as i16 as i32;
     let step ={
-        let leading = count_leading_zeros(read_u32(0x8038_fb00));
+        let leading = count_leading_zeros(read_u32(VI_DOUBLING_WORD));
         (leading >> 5) as i32 + 1
     };
-    write_u16(0x8038_faea, 0);
+    write_u16(VI_TOP_SCANLINE, 0);
     if visible_signed > 0 {
-        write_u16(0x8038_faea, visible);
+        write_u16(VI_TOP_SCANLINE, visible);
     }
     // observed: `0x8038FAE6` is read signed (`lhz`+`extsh`, `lha`).
-    let bottom = read_u16(0x8038_fae6) as i16 as i32 + visible_signed - (ViTimingRecord::at(record).unk_2() as i32) * 2;
-    let top = read_u16(0x8038_fae6) as i16 as i32 + (if visible_signed < 0 {
+    let bottom = read_u16(VI_FIELD_HEIGHT) as i16 as i32 + visible_signed - (ViTimingRecord::at(record).unk_2() as i32) * 2;
+    let top = read_u16(VI_FIELD_HEIGHT) as i16 as i32 + (if visible_signed < 0 {
         visible_signed
     } else {
         0
     });
-    write_u16(0x8038_faec, (top - if bottom > 0 {
+    write_u16(VI_BOTTOM_SCANLINE, (top - if bottom > 0 {
         bottom
     } else {
         0
     }) as u16, );
-    write_u16(0x8038_faf2, 0x280);
+    write_u16(VI_VISIBLE_WIDTH, 0x280);
     let clamped = if visible_signed < 0 {
         visible_signed
     } else {
         0
     };
-    let previous_top = read_u16(0x8038_faf8) as i16 as i32;
-    let previous_bottom = read_u16(0x8038_fafc) as i16 as i32;
-    write_u16(0x8038_faee, (previous_top - clamped / step) as u16);
+    let previous_top = read_u16(VI_PREVIOUS_TOP) as i16 as i32;
+    let previous_bottom = read_u16(VI_PREVIOUS_BOTTOM) as i16 as i32;
+    write_u16(VI_DATA_8038FAEE, (previous_top - clamped / step) as u16);
     let bottom_clamped = if bottom < 0 {
         bottom
     } else {
         0
     };
-    write_u16(0x8038_faf0, (previous_bottom + clamped / step - bottom_clamped / step) as u16, );
-    write_u16(0x8038_faf4, (ViTimingRecord::at(record).unk_2() as u16).wrapping_shl(1));
-    write_u16(0x8038_faf6, 0);
-    write_u16(0x8038_faf8, 0);
-    write_u16(0x8038_fafa, 0x280);
-    write_u16(0x8038_fafc, (ViTimingRecord::at(record).unk_2() as u16).wrapping_shl(1));
-    write_u32(0x8038_fb00, 0);
-    write_u8(0x8038_fb0c, 0x28);
-    write_u8(0x8038_fb0d, 0x28);
-    write_u8(0x8038_fb0e, 0x28);
-    write_u8(0x8038_fb1c, 0);
-    write_u32(0x8038_fb20, 1);
-    write_u32(0x8038_fb24, 0);
-    init_thread_queue(sda(-0x4e38));
+    write_u16(VI_DATA_8038FAF0, (previous_bottom + clamped / step - bottom_clamped / step) as u16, );
+    write_u16(VI_DATA_8038FAF4, (ViTimingRecord::at(record).unk_2() as u16).wrapping_shl(1));
+    write_u16(VI_PAN_X, 0);
+    write_u16(VI_PREVIOUS_TOP, 0);
+    write_u16(VI_VISIBLE_HEIGHT, 0x280);
+    write_u16(VI_PREVIOUS_BOTTOM, (ViTimingRecord::at(record).unk_2() as u16).wrapping_shl(1));
+    write_u32(VI_DOUBLING_WORD, 0);
+    write_u8(VI_CLOCK_SELECT_A, 0x28);
+    write_u8(VI_DOUBLED_FLAG, 0x28);
+    write_u8(VI_CLOCK_SELECT_B, 0x28);
+    write_u8(VI_PAN_X_FRACTION, 0);
+    write_u32(VI_DATA_8038FB20, 1);
+    write_u32(VI_SCALED_FLAG, 0);
+    init_thread_queue(sda(VI_RETRACE_THREAD_QUEUE_SDA));
     write_u16(W102_VI_BASE + 0x30, read_u16(W102_VI_BASE + 0x30) & 0x7fff);
     write_u16(W102_VI_BASE + 0x34, read_u16(W102_VI_BASE + 0x34) & 0x7fff);
-    write_u32(sda(-0x4e40), 0);
-    write_u32(sda(-0x4e44), 0);
+    write_u32(sda(SWAP_WORD_A), 0);
+    write_u32(sda(SWAP_WORD_B), 0);
     call2(0x801b_11b0, 0x18, 0x801b_bbd0);
     call1(0x801b_1590, 0x80);
     call1(0x801b_32d0, 0x8034_0340);
@@ -28186,23 +28490,23 @@ pub unsafe fn vi_init_801bc7a0() {
     };
     call1(0x801b_1180, mask);
     if region == 1 {
-        write_u32(sda(-0x4eb0), 15000);
-        write_u32(sda(-0x4eac), 15000);
-        write_u32(sda(-0x4ea8), 90000);
+        write_u32(sda(VI_FRAME_LIMIT_A_SDA), 15000);
+        write_u32(sda(VI_FRAME_TIMEOUT_A_SDA), 15000);
+        write_u32(sda(VI_FRAME_TIMEOUT_B_SDA), 90000);
     } else {
-        write_u32(sda(-0x4eb0), 18000);
-        write_u32(sda(-0x4eac), 18000);
-        write_u32(sda(-0x4ea8), 0x1a5e0);
+        write_u32(sda(VI_FRAME_LIMIT_A_SDA), 18000);
+        write_u32(sda(VI_FRAME_TIMEOUT_A_SDA), 18000);
+        write_u32(sda(VI_FRAME_TIMEOUT_B_SDA), 0x1a5e0);
     }
-    write_u32(sda(-0x4ea4), 0);
-    write_u32(sda(-0x4ea0), 0);
-    write_u32(sda(-0x4e28), 0);
-    write_u32(sda(-0x4eb4), 1);
-    write_u32(sda(-0x4e9c), 0);
+    write_u32(sda(VI_FRAME_COUNT_A_SDA), 0);
+    write_u32(sda(VI_FRAME_COUNT_B_SDA), 0);
+    write_u32(sda(VI_RETRACE_TIMEOUT_SELECT_SDA), 0);
+    write_u32(sda(VI_PORT_RESET_PENDING_SDA), 1);
+    write_u32(sda(VI_PORT_SELECT_SDA), 0);
 // unknown: `0x801DD3F0` reports whether the console is a kiosk unit.
-    write_u32(sda(-0x4e20), (call0_ret(0x801d_d3f0) as u8 != 0) as u32);
-    let previous = read_u32(sda(-0x4e24));
-    write_u32(sda(-0x4e24), 0);
+    write_u32(sda(VI_DIMMING_ENABLED_SDA), (call0_ret(0x801d_d3f0) as u8 != 0) as u32);
+    let previous = read_u32(sda(VI_DIMMING_PENDING_SDA));
+    write_u32(sda(VI_DIMMING_PENDING_SDA), 0);
     call1(0x801c_0020, previous);
 }
 
@@ -28338,26 +28642,26 @@ pub unsafe fn set_fbb_regs(window: usize, top_left: usize, bottom_left: usize, t
         write_u32(bottom_right, read_u32(bottom_right) >> 5);
     }
     let left = read_u32(top_left);
-    write_u16(0x8038_fa86, left as u16);
+    write_u16(VI_DATA_8038FA86, left as u16);
     wave102_publish(0x0001_0000);
     let format_byte = ViScanWindow::at(window).unk_3c() as u16;
-    write_u16(0x8038_fa84, (scaled as u16) << 0x0c | (left >> 0x10) as u16 | format_byte << 8,
+    write_u16(VI_DATA_8038FA84, (scaled as u16) << 0x0c | (left >> 0x10) as u16 | format_byte << 8,
         );
     wave102_publish(0x0002_0000);
     let left_bottom = read_u32(bottom_left);
-    write_u16(0x8038_fa8e, left_bottom as u16);
-    write_u16(0x8038_fa8c, (left_bottom >> 0x10) as u16);
+    write_u16(VI_DATA_8038FA8E, left_bottom as u16);
+    write_u16(VI_DATA_8038FA8C, (left_bottom >> 0x10) as u16);
     wave102_publish(0x0000_1000);
     wave102_publish(0x0000_2000);
     if ViScanWindow::at(window).unk_44() != 0 {
         let right = read_u32(top_right);
-        write_u16(0x8038_fa88, (right >> 0x10) as u16);
+        write_u16(VI_DATA_8038FA88, (right >> 0x10) as u16);
         wave102_publish(0x0000_4000);
-        write_u16(0x8038_fa8a, right as u16);
+        write_u16(VI_DATA_8038FA8A, right as u16);
         wave102_publish(0x0000_8000);
         let right_bottom = read_u32(bottom_right);
-        write_u16(0x8038_fa92, right_bottom as u16);
-        write_u16(0x8038_fa90, (right_bottom >> 0x10) as u16);
+        write_u16(VI_DATA_8038FA92, right_bottom as u16);
+        write_u16(VI_DATA_8038FA90, (right_bottom >> 0x10) as u16);
         wave102_publish(0x0000_0400);
         wave102_publish(0x0000_0800);
     }
@@ -28395,10 +28699,10 @@ pub unsafe fn set_fbb_regs(window: usize, top_left: usize, bottom_left: usize, t
 /// argument is never set by `0x801BD280`, so `0x2D0 - height` cannot be
 /// verified.
 pub unsafe fn set_horizontal_regs(record: usize, origin: u32, height: u32) {
-    let format = read_u32(0x8038_fb08);
-    write_u16(0x8038_fa6e, ViTvFormatRecord::at(record).unk_1a());
+    let format = read_u32(VI_TV_FORMAT_SHADOW);
+    write_u16(VI_DATA_8038FA6E, ViTvFormatRecord::at(record).unk_1a());
     wave102_publish(0x1000_0000);
-    write_u16(0x8038_fa6c, ViTvFormatRecord::at(record).unk_1d());
+    write_u16(VI_DATA_8038FA6C, ViTvFormatRecord::at(record).unk_1d());
     wave102_publish(0x2000_0000);
     let (mut top, mut bottom);
     if format == 8 {
@@ -28409,9 +28713,9 @@ pub unsafe fn set_horizontal_regs(record: usize, origin: u32, height: u32) {
         bottom = origin .wrapping_add(ViTvFormatRecord::at(record).unk_20() as u32) .wrapping_add(0x28) .wrapping_sub(0x2d0u32.wrapping_sub(height));
     }
     let format_byte = ViTvFormatRecord::at(record).unk_1c() as u16;
-    write_u16(0x8038_fa72, format_byte | (top << 7) as u16);
+    write_u16(VI_DATA_8038FA72, format_byte | (top << 7) as u16);
     wave102_publish(0x0400_0000);
-    write_u16(0x8038_fa70, (top >> 9) as u16 | (bottom << 1) as u16);
+    write_u16(VI_DATA_8038FA70, (top >> 9) as u16 | (bottom << 1) as u16);
     wave102_publish(0x0800_0000);
 }
 
@@ -28452,7 +28756,7 @@ pub unsafe fn set_horizontal_regs(record: usize, origin: u32, height: u32) {
 /// literal; `// inferred:` the corner role names from the record layout.
 pub unsafe fn set_vertical_regs(phase: u32, origin: i32, format: u16, top: i16, right: i16, bottom: i16,
     left: i16, alternate: i16, mirror: i32,) {
-    let (multiplier, sign) = if read_u32(0x8038_fb04).wrapping_sub(2) < 2 {
+    let (multiplier, sign) = if read_u32(VI_FIELD_MODE).wrapping_sub(2) < 2 {
         (1i16, 2i16)
     } else {
         (2i16, 1i16)
@@ -28462,27 +28766,27 @@ pub unsafe fn set_vertical_regs(phase: u32, origin: i32, format: u16, top: i16, 
     let offset = sign.wrapping_mul(step);
     let shift = sign.wrapping_mul(phase16);
     if phase & 1 == 0 {
-        write_u16(0x8038_fa74, left.wrapping_add(offset) as u16);
-        write_u16(0x8038_fa76, right.wrapping_add(shift) as u16);
-        write_u16(0x8038_fa78, alternate.wrapping_add(offset) as u16);
-        write_u16(0x8038_fa7a, bottom.wrapping_add(shift) as u16);
+        write_u16(VI_DATA_8038FA74, left.wrapping_add(offset) as u16);
+        write_u16(VI_DATA_8038FA76, right.wrapping_add(shift) as u16);
+        write_u16(VI_DATA_8038FA78, alternate.wrapping_add(offset) as u16);
+        write_u16(VI_DATA_8038FA7A, bottom.wrapping_add(shift) as u16);
     } else {
-        write_u16(0x8038_fa74, alternate.wrapping_add(offset) as u16);
-        write_u16(0x8038_fa76, bottom.wrapping_add(shift) as u16);
-        write_u16(0x8038_fa7a, right.wrapping_add(shift) as u16);
-        write_u16(0x8038_fa78, left.wrapping_add(offset) as u16);
+        write_u16(VI_DATA_8038FA74, alternate.wrapping_add(offset) as u16);
+        write_u16(VI_DATA_8038FA76, bottom.wrapping_add(shift) as u16);
+        write_u16(VI_DATA_8038FA7A, right.wrapping_add(shift) as u16);
+        write_u16(VI_DATA_8038FA78, left.wrapping_add(offset) as u16);
     }
     let mut phase_scale = (origin / multiplier as i32) as u32 & 0xffff;
     if mirror != 0 {
-        write_u16(0x8038_fa74, read_u16(0x8038_fa74).wrapping_add(2));
+        write_u16(VI_DATA_8038FA74, read_u16(VI_DATA_8038FA74).wrapping_add(2));
         let trim = (origin / multiplier as i32) as i16 * 2 - 2;
         phase_scale = 0;
-        write_u16(0x8038_fa78, read_u16(0x8038_fa78).wrapping_add(2));
-        write_u16(0x8038_fa76, read_u16(0x8038_fa76).wrapping_add(trim as u16));
-        write_u16(0x8038_fa7a, read_u16(0x8038_fa7a).wrapping_add(trim as u16));
+        write_u16(VI_DATA_8038FA78, read_u16(VI_DATA_8038FA78).wrapping_add(2));
+        write_u16(VI_DATA_8038FA76, read_u16(VI_DATA_8038FA76).wrapping_add(trim as u16));
+        write_u16(VI_DATA_8038FA7A, read_u16(VI_DATA_8038FA7A).wrapping_add(trim as u16));
     }
     wave102_publish(0x8000_0000);
-    write_u16(0x8038_fa68, format | (phase_scale << 4) as u16);
+    write_u16(W102_VI_VALUE, format | (phase_scale << 4) as u16);
     wave102_publish(0x0100_0000);
     wave102_publish(0x0200_0000);
     wave102_publish(0x0040_0000);
@@ -28530,14 +28834,14 @@ pub unsafe fn set_vertical_regs(phase: u32, origin: i32, format: u16, top: i16, 
 pub unsafe fn vi_configure(record: usize) {
     let mask = call0_ret(0x801b_1140);
     let mut format = read_u32(record);
-    if read_u32(0x8038_fb04) != format & 3 {
-        write_u32(sda(-0x4e90), 1);
-        write_u32(0x8038_fb04, format & 3);
+    if read_u32(VI_FIELD_MODE) != format & 3 {
+        write_u32(sda(VI_FIELD_CHANGED_SDA), 1);
+        write_u32(VI_FIELD_MODE, format & 3);
     }
     let boot_format = read_u32(W102_BOOT_FORMAT);
     format >>= 2;
-    if format == 4 && read_u32(sda(-0x4e5c)) == 0 {
-        write_u32(sda(-0x4e5c), 1);
+    if format == 4 && read_u32(sda(VI_SDA_4E5C)) == 0 {
+        write_u32(sda(VI_SDA_4E5C), 1);
         for line in [0x8034_0424u32, 0x8034_0450, 0x8034_047c, 0x8034_04a8, 0x8034_04d4, 0x8034_0500,
             0x8034_0424, ] {
             call1(0x8015_f730, line);
@@ -28547,61 +28851,61 @@ pub unsafe fn vi_configure(record: usize) {
     let pal_format = format == 1 || format == 5;
     if pal_boot != pal_format {
         // `0x8034052c` is "VIConfigure: Tried to change m...".
-        call5(0x801a_d4e0, sda(-0x6100) as u32, 0xa5b, 0x8034_052c,
+        call5(0x801a_d4e0, sda(VI_ASSERT_CONTEXT_SDA) as u32, 0xa5b, 0x8034_052c,
             boot_format, format, );
     }
     let mut tv_format = format;
     if tv_format == 0 || tv_format == 2 {
         tv_format = boot_format;
     }
-    write_u32(0x8038_fb08, tv_format);
-    write_u16(0x8038_fae0, ViTvFormatRecord::at(record).unk_a());
-    if read_u32(0x8038_fb04) == 1 {
-        write_u16(0x8038_fae2, (ViTvFormatRecord::at(record).unk_c() as u16) << 1);
+    write_u32(VI_TV_FORMAT_SHADOW, tv_format);
+    write_u16(VI_DATA_8038FAE0, ViTvFormatRecord::at(record).unk_a());
+    if read_u32(VI_FIELD_MODE) == 1 {
+        write_u16(VI_INTERLACE_FLAG, (ViTvFormatRecord::at(record).unk_c() as u16) << 1);
     } else {
-        write_u16(0x8038_fae2, ViTvFormatRecord::at(record).unk_c() as u16);
+        write_u16(VI_INTERLACE_FLAG, ViTvFormatRecord::at(record).unk_c() as u16);
     }
-    write_u16(0x8038_fae4, ViTvFormatRecord::at(record).unk_e());
-    write_u16(0x8038_faf2, ViTvFormatRecord::at(record).unk_4());
-    write_u16(0x8038_faf4, ViTvFormatRecord::at(record).unk_8());
-    write_u32(0x8038_fb00, read_u32(record + ViTvFormatRecord::OFFSET_UNK_14));
-    write_u16(0x8038_faf6, 0);
-    write_u16(0x8038_faf8, 0);
-    let mut field_height = read_u16(0x8038_faf4);
-    write_u16(0x8038_fae6, field_height);
-    let field = read_u32(0x8038_fb04);
-    if field != 2 && field != 3 && read_u32(0x8038_fb00) == 0 {
+    write_u16(VI_FRAME_HEIGHT, ViTvFormatRecord::at(record).unk_e());
+    write_u16(VI_VISIBLE_WIDTH, ViTvFormatRecord::at(record).unk_4());
+    write_u16(VI_DATA_8038FAF4, ViTvFormatRecord::at(record).unk_8());
+    write_u32(VI_DOUBLING_WORD, read_u32(record + ViTvFormatRecord::OFFSET_UNK_14));
+    write_u16(VI_PAN_X, 0);
+    write_u16(VI_PREVIOUS_TOP, 0);
+    let mut field_height = read_u16(VI_DATA_8038FAF4);
+    write_u16(VI_FIELD_HEIGHT, field_height);
+    let field = read_u32(VI_FIELD_MODE);
+    if field != 2 && field != 3 && read_u32(VI_DOUBLING_WORD) == 0 {
         field_height = field_height.wrapping_shl(1);
-        write_u16(0x8038_fae6, field_height);
+        write_u16(VI_FIELD_HEIGHT, field_height);
     }
-    write_u32(0x8038_fb24, count_leading_zeros(field.wrapping_sub(3)) >> 5);
-    write_u16(0x8038_fafa, read_u16(0x8038_faf2));
-    write_u16(0x8038_fafc, read_u16(0x8038_faf4));
+    write_u32(VI_SCALED_FLAG, count_leading_zeros(field.wrapping_sub(3)) >> 5);
+    write_u16(VI_VISIBLE_HEIGHT, read_u16(VI_VISIBLE_WIDTH));
+    write_u16(VI_PREVIOUS_BOTTOM, read_u16(VI_DATA_8038FAF4));
     let record_ptr = get_timing(tv_format * 4 + field) as usize;
-    let limit = 0x2d0u32.wrapping_sub(read_u16(0x8038_fae4) as u32);
-    let wanted = (read_u16(0x8038_fae0) as i16 as i32 + read_u16(sda(-0x4e94)) as i16 as i32) as u32;
+    let limit = 0x2d0u32.wrapping_sub(read_u16(VI_FRAME_HEIGHT) as u32);
+    let wanted = (read_u16(VI_DATA_8038FAE0) as i16 as i32 + read_u16(sda(VI_PANEL_OFFSET_LINES_SDA)) as i16 as i32) as u32;
     let visible = if wanted as i32 <= limit as i32 {
         wanted & (!((wanted as i32) >> 31) as u32)
     } else {
         limit
     };
-    let extra = read_u16(sda(-0x4e92)) as i16 as i32;
-    let interlace = (read_u16(0x8038_fae2) & 1) as i32;
-    write_u16(0x8038_fae8, visible as u16);
-    let step = (count_leading_zeros(read_u32(0x8038_fb00)) >> 5) as i32 + 1;
+    let extra = read_u16(sda(VI_EXTRA_LINES_SDA)) as i16 as i32;
+    let interlace = (read_u16(VI_INTERLACE_FLAG) & 1) as i32;
+    write_u16(VI_VISIBLE_LINES, visible as u16);
+    let step = (count_leading_zeros(read_u32(VI_DOUBLING_WORD)) >> 5) as i32 + 1;
     let mut top = interlace;
-    let stacked = read_u16(0x8038_fae2) as i16 as i32 + extra;
+    let stacked = read_u16(VI_INTERLACE_FLAG) as i16 as i32 + extra;
     if top < stacked {
         top = stacked;
     }
-    write_u16(0x8038_faea, top as u16);
+    write_u16(VI_TOP_SCANLINE, top as u16);
     let bottom = extra + stacked + (field_height as i16 as i32) - ((ViTimingRecord::at(record_ptr).unk_2() as i32) * 2 - interlace);
     let span = (stacked + extra) - interlace;
-    write_u16(0x8038_faec, ((field_height as i16 as i32) + span.min(0) - bottom.max(0)) as u16,
+    write_u16(VI_BOTTOM_SCANLINE, ((field_height as i16 as i32) + span.min(0) - bottom.max(0)) as u16,
         );
-    write_u16(0x8038_faee, (read_u16(0x8038_faf8) as i16 as i32 - span.min(0) / step) as u16,
+    write_u16(VI_DATA_8038FAEE, (read_u16(VI_PREVIOUS_TOP) as i16 as i32 - span.min(0) / step) as u16,
         );
-    write_u16(0x8038_faf0, ((read_u16(0x8038_fafc) as i16 as i32 + span.min(0) / step) - bottom.max(0) / step) as u16,
+    write_u16(VI_DATA_8038FAF0, ((read_u16(VI_PREVIOUS_BOTTOM) as i16 as i32 + span.min(0) / step) - bottom.max(0) / step) as u16,
         );
     let descriptor = ViTimingRecord::at(record_ptr).unk_18();
     let line = if descriptor & 1 != 0 {
@@ -28609,84 +28913,84 @@ pub unsafe fn vi_configure(record: usize) {
     } else {
         0
     };
-    write_u32(0x8038_fb34, record_ptr as u32);
+    write_u32(VI_DISPLAY_RECORD, record_ptr as u32);
     wave102_publish(0x0000_0040);
-    write_u16(0x8038_fa9a, line.wrapping_add(1));
-    write_u16(0x8038_fa98, (descriptor >> 1).wrapping_add(1) | 0x1000, );
+    write_u16(VI_DATA_8038FA9A, line.wrapping_add(1));
+    write_u16(VI_DATA_8038FA98, (descriptor >> 1).wrapping_add(1) | 0x1000, );
     wave102_publish(0x0000_0080);
-    let scaled = read_u32(0x8038_fb24);
-    let mut flags = read_u16(0x8038_fa6a);
+    let scaled = read_u32(VI_SCALED_FLAG);
+    let mut flags = read_u16(VI_DISPLAY_CONFIG_SHADOW);
     if field.wrapping_sub(2) < 2 {
         flags = flags & 0xfffb | 4;
         if tv_format == 8 {
-            write_u16(0x8038_fad4, read_u16(0x8038_fad4) & 0xfffe);
+            write_u16(VI_FIELD_ENABLE_SHADOW, read_u16(VI_FIELD_ENABLE_SHADOW) & 0xfffe);
         } else {
-            write_u16(0x8038_fad4, read_u16(0x8038_fad4) & 0xfffe | 1);
+            write_u16(VI_FIELD_ENABLE_SHADOW, read_u16(VI_FIELD_ENABLE_SHADOW) & 0xfffe | 1);
         }
     } else {
-        write_u16(0x8038_fad4, read_u16(0x8038_fad4) & 0xfffe);
+        write_u16(VI_FIELD_ENABLE_SHADOW, read_u16(VI_FIELD_ENABLE_SHADOW) & 0xfffe);
         flags = ((field & 1) as u16) << 2 | flags & 0xfffb;
     }
     let mut control = (flags & 0xfff7 | (scaled as u16) << 3) & 0xfcff;
     if tv_format.wrapping_sub(1) < 3 {
         control |= (tv_format as u16) << 8;
     }
-    write_u16(0x8038_fa6a, control);
+    write_u16(VI_DISPLAY_CONFIG_SHADOW, control);
     wave102_publish(0x4000_0000);
     write_u32(sda(W102_VI_PENDING_LO), read_u32(sda(W102_VI_PENDING_LO)) | 0x200);
-    let mut width = read_u16(0x8038_fafa);
-    let frame_height = read_u16(0x8038_fae4) as u32;
+    let mut width = read_u16(VI_VISIBLE_HEIGHT);
+    let frame_height = read_u16(VI_FRAME_HEIGHT) as u32;
     if scaled != 0 {
         width = width.wrapping_shl(1);
     }
     if (width as u32) < frame_height {
         write_u32(sda(W102_VI_PENDING_LO), read_u32(sda(W102_VI_PENDING_LO)) | 0x0400_0000);
-        write_u16(0x8038_fab2, (frame_height.wrapping_add(width as u32 * 0x100).wrapping_sub(1) / frame_height) as u16 | 0x1000,
+        write_u16(VI_HORIZONTAL_SCALE_SHADOW, (frame_height.wrapping_add(width as u32 * 0x100).wrapping_sub(1) / frame_height) as u16 | 0x1000,
             );
         write_u32(sda(W102_VI_PENDING_LO), read_u32(sda(W102_VI_PENDING_LO)) | 0x80);
-        write_u16(0x8038_fad8, width);
+        write_u16(VI_SCALED_WIDTH_SHADOW, width);
     } else {
-        write_u16(0x8038_fab2, 0x100);
+        write_u16(VI_HORIZONTAL_SCALE_SHADOW, 0x100);
         write_u32(sda(W102_VI_PENDING_LO), read_u32(sda(W102_VI_PENDING_LO)) | 0x0400_0000);
     }
-    set_horizontal_regs(record_ptr, read_u16(0x8038_fae8) as u32, 0);
+    set_horizontal_regs(record_ptr, read_u16(VI_VISIBLE_LINES) as u32, 0);
     let horizontal = ViTimingRecord::at(record_ptr).unk_10() as i32;
-    write_u16(0x8038_fa7e, ViTimingRecord::at(record_ptr).unk_c() as u16 | ((horizontal << 5) as u16), );
-    let visible_width = read_u16(0x8038_faf2) as u32;
+    write_u16(VI_DATA_8038FA7E, ViTimingRecord::at(record_ptr).unk_c() as u16 | ((horizontal << 5) as u16), );
+    let visible_width = read_u16(VI_VISIBLE_WIDTH) as u32;
     wave102_publish(0x0010_0000);
-    let offset = read_u16(0x8038_faf6) as u32;
+    let offset = read_u16(VI_PAN_X) as u32;
     let mut clock = (visible_width + 0xf) >> 4;
     let vertical = ViTimingRecord::at(record_ptr).unk_14() as i32;
-    write_u16(0x8038_fa7c, ViTimingRecord::at(record_ptr).unk_e() as u16 | ((vertical << 5) as u16), );
-    let visible_height = read_u16(0x8038_fafa) as u32;
+    write_u16(VI_DATA_8038FA7C, ViTimingRecord::at(record_ptr).unk_e() as u16 | ((vertical << 5) as u16), );
+    let visible_height = read_u16(VI_VISIBLE_HEIGHT) as u32;
     wave102_publish(0x0020_0000);
     let right = ViTimingRecord::at(record_ptr).unk_12() as i32;
-    write_u16(0x8038_fa82, ViTimingRecord::at(record_ptr).unk_d() as u16 | ((right << 5) as u16), );
+    write_u16(VI_DATA_8038FA82, ViTimingRecord::at(record_ptr).unk_d() as u16 | ((right << 5) as u16), );
     wave102_publish(0x0004_0000);
     let left = ViTimingRecord::at(record_ptr).unk_16() as i32;
-    write_u16(0x8038_fa80, ViTimingRecord::at(record_ptr).unk_f() as u16 | ((left << 5) as u16), );
+    write_u16(VI_DATA_8038FA80, ViTimingRecord::at(record_ptr).unk_f() as u16 | ((left << 5) as u16), );
     wave102_publish(0x0008_0000);
-    write_u8(0x8038_fb0c, clock as u8);
+    write_u8(VI_CLOCK_SELECT_A, clock as u8);
     let mut doubled = clock as u16;
-    if read_u32(0x8038_fb00) == 0 {
+    if read_u32(VI_DOUBLING_WORD) == 0 {
         doubled &= 0xff;
     } else {
         doubled = doubled.wrapping_mul(2) & 0xfe;
     }
-    write_u8(0x8038_fb0d, doubled as u8);
+    write_u8(VI_DOUBLED_FLAG, doubled as u8);
     clock = (visible_height + (offset & 0xf) + 0xf) >> 4;
     write_u32(sda(W102_VI_PENDING_LO), read_u32(sda(W102_VI_PENDING_LO)) | 0x0800_0000);
-    write_u16(0x8038_fab0, ((clock as i16 as i32) * 0x100 | doubled as i32) as u16, );
-    write_u8(0x8038_fb1c, (offset.wrapping_mul(0x1000_0000) >> 0x1c) as u8);
-    write_u8(0x8038_fb0e, clock as u8);
-    if read_u32(sda(-0x4e70)) != 0 {
+    write_u16(VI_DATA_8038FAB0, ((clock as i16 as i32) * 0x100 | doubled as i32) as u16, );
+    write_u8(VI_PAN_X_FRACTION, (offset.wrapping_mul(0x1000_0000) >> 0x1c) as u8);
+    write_u8(VI_CLOCK_SELECT_B, clock as u8);
+    if read_u32(sda(VI_FBB_ENABLED_SDA)) != 0 {
         set_fbb_regs(0x8038_fae0, 0x8038_fb14, 0x8038_fb18, 0x8038_fb2c, 0x8038_fb30, );
     }
     // observed: `lhz` (zero-extended) for r4 and `lbz` for the record's first field (r5).
-    wave102_call9(0x801b_d0e0, read_u16(0x8038_faea) as u32, read_u16(0x8038_faec) as u32,
+    wave102_call9(0x801b_d0e0, read_u16(VI_TOP_SCANLINE) as u32, read_u16(VI_BOTTOM_SCANLINE) as u32,
     read_u8(record_ptr) as u32, ViTimingRecord::at(record_ptr).unk_2() as u16 as u32, ViTimingRecord::at(record_ptr).unk_4() as u16 as u32,
     ViTimingRecord::at(record_ptr).unk_6() as u16 as u32, ViTimingRecord::at(record_ptr).unk_8() as u16 as u32, ViTimingRecord::at(record_ptr).unk_a() as u16 as u32,
-        read_u32(0x8038_fb20), );
+        read_u32(VI_DATA_8038FB20), );
     call1(0x801b_1180, mask);
 }
 
@@ -28731,81 +29035,81 @@ pub unsafe fn vi_configure(record: usize) {
 /// caller passes `0`.
 pub unsafe fn vi_configure_pan(origin_x: u32, origin_y: u32, width: u16, height: u32) {
     let mask = call0_ret(0x801b_1140);
-    let record = read_u32(0x8038_fb34) as usize;
-    write_u16(0x8038_fafc, height as u16);
-    let mut field_height = read_u16(0x8038_fafc);
-    write_u16(0x8038_fae6, field_height);
-    let field = read_u32(0x8038_fb04);
-    if field != 2 && field != 3 && read_u32(0x8038_fb00) == 0 {
+    let record = read_u32(VI_DISPLAY_RECORD) as usize;
+    write_u16(VI_PREVIOUS_BOTTOM, height as u16);
+    let mut field_height = read_u16(VI_PREVIOUS_BOTTOM);
+    write_u16(VI_FIELD_HEIGHT, field_height);
+    let field = read_u32(VI_FIELD_MODE);
+    if field != 2 && field != 3 && read_u32(VI_DOUBLING_WORD) == 0 {
         field_height = (height as u16 & 0x7fff).wrapping_shl(1);
-        write_u16(0x8038_fae6, field_height);
+        write_u16(VI_FIELD_HEIGHT, field_height);
     }
-    let limit = 0x2d0u32.wrapping_sub(read_u16(0x8038_fae4) as u32);
-    let wanted = read_u16(0x8038_fae0) as i16 as i32 + read_u16(sda(-0x4e94)) as i16 as i32;
+    let limit = 0x2d0u32.wrapping_sub(read_u16(VI_FRAME_HEIGHT) as u32);
+    let wanted = read_u16(VI_DATA_8038FAE0) as i16 as i32 + read_u16(sda(VI_PANEL_OFFSET_LINES_SDA)) as i16 as i32;
     let visible = if wanted as i32 <= limit as i32 {
         (wanted & !((wanted as i32) >> 31)) as u32
     } else {
         limit
     };
-    let extra = read_u16(sda(-0x4e92)) as i16 as i32;
-    let interlace = (read_u16(0x8038_fae2) & 1) as i32;
-    write_u16(0x8038_fae8, visible as u16);
-    let step = (count_leading_zeros(read_u32(0x8038_fb00)) >> 5) as i32 + 1;
-    let stacked = read_u16(0x8038_fae2) as i16 as i32 + extra;
+    let extra = read_u16(sda(VI_EXTRA_LINES_SDA)) as i16 as i32;
+    let interlace = (read_u16(VI_INTERLACE_FLAG) & 1) as i32;
+    write_u16(VI_VISIBLE_LINES, visible as u16);
+    let step = (count_leading_zeros(read_u32(VI_DOUBLING_WORD)) >> 5) as i32 + 1;
+    let stacked = read_u16(VI_INTERLACE_FLAG) as i16 as i32 + extra;
     let top = if interlace < stacked {
         stacked
     } else {
         interlace
     };
-    write_u16(0x8038_faea, top as u16);
-    let span = (read_u16(0x8038_fae2) as i16 as i32 + extra) - interlace;
-    let bottom = (field_height as i16 as i32) + (extra + (read_u16(0x8038_fae2) as i16 as i32)) - ((ViTvFormatRecord::at(record).unk_2() as i32) * 2 - interlace);
-    write_u16(0x8038_faec, ((field_height as i16 as i32) + span.min(0) - bottom.max(0)) as u16,
+    write_u16(VI_TOP_SCANLINE, top as u16);
+    let span = (read_u16(VI_INTERLACE_FLAG) as i16 as i32 + extra) - interlace;
+    let bottom = (field_height as i16 as i32) + (extra + (read_u16(VI_INTERLACE_FLAG) as i16 as i32)) - ((ViTvFormatRecord::at(record).unk_2() as i32) * 2 - interlace);
+    write_u16(VI_BOTTOM_SCANLINE, ((field_height as i16 as i32) + span.min(0) - bottom.max(0)) as u16,
         );
-    write_u16(0x8038_faee, (origin_y as i16 as i32 - span.min(0) / step) as u16);
-    write_u16(0x8038_faf0, ((read_u16(0x8038_fafc) as i16 as i32 + span.min(0) / step) - bottom.max(0) / step) as u16,
+    write_u16(VI_DATA_8038FAEE, (origin_y as i16 as i32 - span.min(0) / step) as u16);
+    write_u16(VI_DATA_8038FAF0, ((read_u16(VI_PREVIOUS_BOTTOM) as i16 as i32 + span.min(0) / step) - bottom.max(0) / step) as u16,
         );
     let mut scaled_width = width;
-    if read_u32(0x8038_fb24) != 0 {
+    if read_u32(VI_SCALED_FLAG) != 0 {
         scaled_width = width.wrapping_shl(1);
     }
-    write_u16(0x8038_faf6, origin_x as u16);
-    write_u16(0x8038_faf8, origin_y as u16);
-    write_u16(0x8038_fafa, width);
-    let frame_height = read_u16(0x8038_fae4) as u32;
+    write_u16(VI_PAN_X, origin_x as u16);
+    write_u16(VI_PREVIOUS_TOP, origin_y as u16);
+    write_u16(VI_VISIBLE_HEIGHT, width);
+    let frame_height = read_u16(VI_FRAME_HEIGHT) as u32;
     if (scaled_width as u32) < frame_height {
         write_u32(sda(W102_VI_PENDING_LO), read_u32(sda(W102_VI_PENDING_LO)) | 0x0400_0000);
-        write_u16(0x8038_fab2, (frame_height .wrapping_add(scaled_width as u32 * 0x100) .wrapping_sub(1) / frame_height) as u16 | 0x1000,
+        write_u16(VI_HORIZONTAL_SCALE_SHADOW, (frame_height .wrapping_add(scaled_width as u32 * 0x100) .wrapping_sub(1) / frame_height) as u16 | 0x1000,
             );
         write_u32(sda(W102_VI_PENDING_LO), read_u32(sda(W102_VI_PENDING_LO)) | 0x80);
-        write_u16(0x8038_fad8, scaled_width);
+        write_u16(VI_SCALED_WIDTH_SHADOW, scaled_width);
     } else {
-        write_u16(0x8038_fab2, 0x100);
+        write_u16(VI_HORIZONTAL_SCALE_SHADOW, 0x100);
         write_u32(sda(W102_VI_PENDING_LO), read_u32(sda(W102_VI_PENDING_LO)) | 0x0400_0000);
     }
-    let visible_width = read_u16(0x8038_faf2) as u32;
+    let visible_width = read_u16(VI_VISIBLE_WIDTH) as u32;
     let mut clock = (visible_width + 0xf) >> 4;
-    write_u8(0x8038_fb0c, clock as u8);
+    write_u8(VI_CLOCK_SELECT_A, clock as u8);
     let mut doubled = clock as u16;
-    if read_u32(0x8038_fb00) == 0 {
+    if read_u32(VI_DOUBLING_WORD) == 0 {
         doubled &= 0xff;
     } else {
         doubled = doubled.wrapping_mul(2) & 0xfe;
     }
-    let offset = read_u16(0x8038_faf6) as u32;
-    clock = (read_u16(0x8038_fafa) as u32 + (offset & 0xf) + 0xf) >> 4;
+    let offset = read_u16(VI_PAN_X) as u32;
+    clock = (read_u16(VI_VISIBLE_HEIGHT) as u32 + (offset & 0xf) + 0xf) >> 4;
     write_u32(sda(W102_VI_PENDING_LO), read_u32(sda(W102_VI_PENDING_LO)) | 0x0800_0000);
-    write_u8(0x8038_fb0d, doubled as u8);
-    write_u16(0x8038_fab0, ((clock as i16 as i32) * 0x100 | doubled as i32) as u16, );
-    write_u8(0x8038_fb1c, (offset.wrapping_mul(0x1000_0000) >> 0x1c) as u8);
-    write_u8(0x8038_fb0e, clock as u8);
-    if read_u32(sda(-0x4e70)) != 0 {
+    write_u8(VI_DOUBLED_FLAG, doubled as u8);
+    write_u16(VI_DATA_8038FAB0, ((clock as i16 as i32) * 0x100 | doubled as i32) as u16, );
+    write_u8(VI_PAN_X_FRACTION, (offset.wrapping_mul(0x1000_0000) >> 0x1c) as u8);
+    write_u8(VI_CLOCK_SELECT_B, clock as u8);
+    if read_u32(sda(VI_FBB_ENABLED_SDA)) != 0 {
         set_fbb_regs(0x8038_fae0, 0x8038_fb14, 0x8038_fb18, 0x8038_fb2c, 0x8038_fb30, );
     }
     // observed: `lhz` (zero-extended) for r4 and `lbz` for the record's first field (r5).
-    wave102_call9(0x801b_d0e0, read_u16(0x8038_faea) as u32, read_u16(0x8038_fae6) as u32,
+    wave102_call9(0x801b_d0e0, read_u16(VI_TOP_SCANLINE) as u32, read_u16(VI_FIELD_HEIGHT) as u32,
     read_u8(record) as u32, ViTvFormatRecord::at(record).unk_2() as u16 as u32, ViTvFormatRecord::at(record).unk_4() as u32, ViTvFormatRecord::at(record).unk_6() as u32,
-        ViTvFormatRecord::at(record).unk_8() as u32, ViTvFormatRecord::at(record).unk_a() as u32, read_u32(0x8038_fb20), );
+        ViTvFormatRecord::at(record).unk_8() as u32, ViTvFormatRecord::at(record).unk_a() as u32, read_u32(VI_DATA_8038FB20), );
     call1(0x801b_1180, mask);
     let _ = origin_x;
 }
@@ -28844,15 +29148,15 @@ pub unsafe fn vi_configure_pan(origin_x: u32, origin_y: u32, width: u16, height:
 /// every mask, table and shift is literal here.
 pub unsafe fn vi_flush() {
     let mask = call0_ret(0x801b_1140);
-    write_u32(sda(-0x4e80), read_u32(sda(-0x4e80)) | read_u32(sda(-0x4e90)), );
-    write_u32(sda(-0x4e90), 0);
+    write_u32(sda(VI_FIELD_CHANGE_LATCH_SDA), read_u32(sda(VI_FIELD_CHANGE_LATCH_SDA)) | read_u32(sda(VI_FIELD_CHANGED_SDA)), );
+    write_u32(sda(VI_FIELD_CHANGED_SDA), 0);
     write_u32(sda(W102_VI_UPLOAD_LO), read_u32(sda(W102_VI_UPLOAD_LO)) | read_u32(sda(W102_VI_PENDING_LO)),
         );
     write_u32(sda(W102_VI_UPLOAD_HI), read_u32(sda(W102_VI_UPLOAD_HI)) | read_u32(sda(W102_VI_PENDING_HI)),
         );
     let mut trigger;
     loop {
-        trigger = read_u32(0x8038_fb10);
+        trigger = read_u32(VI_FRAME_COUNTER);
         if read_u32(sda(W102_VI_PENDING_LO)) == 0 && read_u32(sda(W102_VI_PENDING_HI)) == 0 {
             break;
         }
@@ -28867,9 +29171,9 @@ pub unsafe fn vi_flush() {
         write_u32(sda(W102_VI_PENDING_HI), read_u32(sda(W102_VI_PENDING_HI)) & !((cleared >> 32) as u32),
             );
     }
-    write_u32(sda(-0x4e18), 1);
-    write_u32(sda(-0x4e1c), 1);
-    write_u32(sda(-0x4e54), trigger);
+    write_u32(sda(VI_UPLOAD_FLUSH_REQUEST_SDA), 1);
+    write_u32(sda(VI_IMM_FLUSH_REQUEST_SDA), 1);
+    write_u32(sda(VI_FRAME_TRIGGER_SDA), trigger);
     call1(0x801b_1180, mask);
 }
 
@@ -28902,8 +29206,8 @@ pub unsafe fn vi_flush() {
 /// literal.
 pub unsafe fn vi_set_next_frame_buffer(counter: u32) {
     let mask = call0_ret(0x801b_1140);
-    write_u32(0x8038_fb10, counter);
-    write_u32(sda(-0x4e70), 1);
+    write_u32(VI_FRAME_COUNTER, counter);
+    write_u32(sda(VI_FBB_ENABLED_SDA), 1);
     set_fbb_regs(0x8038_fae0, 0x8038_fb14, 0x8038_fb18, 0x8038_fb2c, 0x8038_fb30, );
     call1(0x801b_1180, mask);
 }
@@ -28935,10 +29239,10 @@ pub unsafe fn vi_set_next_frame_buffer(counter: u32) {
 /// high - the store and the nine-argument call are literal.
 pub unsafe fn vi_set_black(alternate: u32) {
     let mask = call0_ret(0x801b_1140);
-    write_u32(0x8038_fb20, alternate);
-    let record = read_u32(0x8038_fb34) as usize;
+    write_u32(VI_DATA_8038FB20, alternate);
+    let record = read_u32(VI_DISPLAY_RECORD) as usize;
     // observed: `lhz` (zero-extended) for r4 and `lbz` for the record's first field (r5).
-    wave102_call9(0x801b_d0e0, read_u16(0x8038_faea) as u32, read_u16(0x8038_fae6) as u32,
+    wave102_call9(0x801b_d0e0, read_u16(VI_TOP_SCANLINE) as u32, read_u16(VI_FIELD_HEIGHT) as u32,
     read_u8(record) as u32, ViTvFormatRecord::at(record).unk_2() as u16 as u32, ViTvFormatRecord::at(record).unk_4() as u32, ViTvFormatRecord::at(record).unk_6() as u32,
         ViTvFormatRecord::at(record).unk_8() as u32, ViTvFormatRecord::at(record).unk_a() as u32, alternate, );
     call1(0x801b_1180, mask);
@@ -28973,7 +29277,7 @@ pub unsafe fn vi_set_black(alternate: u32) {
 /// literal; the interrupt restore is called with the saved mask, which the
 /// export prints as a zero-argument call.
 pub unsafe fn vi_get_current_line() -> u32 {
-    let record = read_u32(sda(-0x4e4c)) as usize;
+    let record = read_u32(sda(VI_CURRENT_TIMING_RECORD_SDA)) as usize;
     let mask = call0_ret(0x801b_1140);
     let mut vertical = read_u16(W102_VI_BASE + 0x2c) & 0x7ff;
     loop {
@@ -29027,9 +29331,9 @@ pub unsafe fn vi_get_current_line() -> u32 {
 /// medium - all three field arms and the four `0xFFFE` masks are literal; the
 /// mask's meaning (which line of the interleaved field) is `// inferred:`.
 pub unsafe fn vi_display_position_to_xy(x: u32, y: i32, line_out: usize, mask_out: usize) {
-    let record = read_u32(sda(-0x4e4c)) as usize;
+    let record = read_u32(sda(VI_CURRENT_TIMING_RECORD_SDA)) as usize;
     let mut line = (y as u32) .wrapping_sub(1) .wrapping_mul(2) .wrapping_add(x.wrapping_sub(1) / ViTvFormatRecord::at(record).unk_1a() as u32);
-    let field = read_u32(0x8038_fb04);
+    let field = read_u32(VI_FIELD_MODE);
     if field == 0 {
         let frame = ViTvFormatRecord::at(record).unk_18() as u32;
         if line < frame {
@@ -29168,7 +29472,7 @@ pub unsafe fn wait_micro_time(threshold: u32) {
 /// literal; `// inferred:` bit `0x8000` is the data line and `0x4000` the clock,
 /// from the direction word the body programs at the end.
 pub unsafe fn send_slave_addr(value: u32) -> u32 {
-    let power_low = read_u32(sda(-0x60f8)) != 0;
+    let power_low = read_u32(sda(VI_ENCODER_POWER_LEVEL_SDA)) != 0;
     if power_low {
         write_u32(W102_GPIO_OUT, read_u32(W102_GPIO_OUT) & 0xffff_7fff, );
     } else {
@@ -29179,7 +29483,7 @@ pub unsafe fn send_slave_addr(value: u32) -> u32 {
     let mut bits = value;
     let mut index = 0u32;
     while index < 8 {
-        let low = read_u32(sda(-0x60f8)) != 0;
+        let low = read_u32(sda(VI_ENCODER_POWER_LEVEL_SDA)) != 0;
         let set = (bits & 0x80 != 0) == low;
         if set {
             write_u32(W102_GPIO_OUT, (read_u32(W102_GPIO_OUT) & 0xffff_7fff) | 0x8000, );
@@ -29197,8 +29501,8 @@ pub unsafe fn send_slave_addr(value: u32) -> u32 {
     wait_micro_time(2);
     write_u32(W102_GPIO_OUT, (read_u32(W102_GPIO_OUT) & 0xffff_bfff) | 0x4000, );
     wait_micro_time(2);
-    if !(read_u32(sda(-0x60f8)) == 1 && (read_u32(W102_GPIO_IN) >> 0x0f) & 1 != 0) {
-        if read_u32(sda(-0x60f8)) != 0 {
+    if !(read_u32(sda(VI_ENCODER_POWER_LEVEL_SDA)) == 1 && (read_u32(W102_GPIO_IN) >> 0x0f) & 1 != 0) {
+        if read_u32(sda(VI_ENCODER_POWER_LEVEL_SDA)) != 0 {
             write_u32(W102_GPIO_OUT, read_u32(W102_GPIO_OUT) & 0xffff_7fff, );
         } else {
             write_u32(W102_GPIO_OUT, (read_u32(W102_GPIO_OUT) & 0xffff_7fff) | 0x8000, );
@@ -29245,7 +29549,7 @@ pub unsafe fn vi_set_macrovision() {
     if mode != 2 && mode != 3 && mode != 4 {
         return;
     }
-    let table = match (mode, read_u32(sda(-0x60f0))) {
+    let table = match (mode, read_u32(sda(VI_MACROVISION_MODE_SDA))) {
         (2, 0) => 0x8034_09e0,
         (2, 1) => 0x8034_0a34,
         (2, 2) => 0x8034_0adc,
@@ -29383,14 +29687,14 @@ pub unsafe fn vi_set_gamma_imm(record: usize) {
 /// are literal. `// inferred:` the region at `+0x14` of `0x8038E8F4` is the
 /// TV-format word, because the two masks are its PAL selection fields.
 pub unsafe fn os_init_sram() {
-    write_u32(0x8038_e924, 0);
-    write_u32(0x8038_e928, 0);
+    write_u32(SRAM_IRQ_MASK, 0);
+    write_u32(SRAM_CLAIMED, 0);
     call2(0x801a_c440, 0x8038_e8e0, 0x40);
     if call3(0x801b_9d70, 0, 1, 0) == 0 {
-        write_u32(0x8038_e92c, 0);
+        write_u32(SRAM_RESULT, 0);
     } else if call3(0x801b_95c0, 0, 1, 3) == 0 {
         call1(0x801b_9e70, 0);
-        write_u32(0x8038_e92c, 0);
+        write_u32(SRAM_RESULT, 0);
     } else {
         let mut request = crate::platform::GuestLocal::new( [0x2000_0100u32]);
         let a = count_leading_zeros(call5(0x801b_8b20, 0, request.as_mut_ptr() as u32, 4, 1, 0, ));
@@ -29399,34 +29703,34 @@ pub unsafe fn os_init_sram() {
         let d = count_leading_zeros(call1(0x801b_8f50, 0));
         let e = count_leading_zeros(call1(0x801b_96f0, 0));
         call1(0x801b_9e70, 0);
-        write_u32(0x8038_e92c, count_leading_zeros((a | b | c | d | e) >> 5) >> 5);
+        write_u32(SRAM_RESULT, count_leading_zeros((a | b | c | d | e) >> 5) >> 5);
     }
-    write_u32(0x8038_e920, 0x40);
+    write_u32(SRAM_VALID, 0x40);
 // Both blocks take the same interrupt lock: `0x8038E928` records that the
 // mask in `0x8038E924` is live.
     let mask = call0_ret(0x801b_1140);
-    if read_u32(0x8038_e928) == 0 {
-        write_u32(0x8038_e928, 1);
-        write_u32(0x8038_e924, mask);
+    if read_u32(SRAM_CLAIMED) == 0 {
+        write_u32(SRAM_CLAIMED, 1);
+        write_u32(SRAM_IRQ_MASK, mask);
     } else {
         call1(0x801b_1180, mask);
     }
-    let mut format = read_u16(0x8038_e91c);
+    let mut format = read_u16(SRAM_FORMAT);
     call2(0x801b_4020, 0, 0x14);
     if format & 0x7c00 == 0x5000 || format & 0xc0 == 0xc0 {
         format = 0;
     }
     let mask = call0_ret(0x801b_1140);
-    if read_u32(0x8038_e928) == 0 {
-        write_u32(0x8038_e928, 1);
-        write_u32(0x8038_e924, mask);
+    if read_u32(SRAM_CLAIMED) == 0 {
+        write_u32(SRAM_CLAIMED, 1);
+        write_u32(SRAM_IRQ_MASK, mask);
     } else {
         call1(0x801b_1180, mask);
     }
-    if format == read_u16(0x8038_e91c) {
+    if format == read_u16(SRAM_FORMAT) {
         call2(0x801b_4020, 0, 0x14);
     } else {
-        write_u16(0x8038_e91c, format);
+        write_u16(SRAM_FORMAT, format);
         call2(0x801b_4020, 1, 0x14);
     }
 }
@@ -29541,103 +29845,103 @@ pub unsafe fn play_record_callback(event: i32) {
     const STEP: u32 = 0x801b_6d60;
     const NAME: u32 = 0x8033_fcc8;
 // "s__title_00000001_00000002_data_pl..."
-    write_u32(sda(-0x4f2c), event as u32);
-    if read_u32(sda(-0x4f38)) != 0 {
-        write_u32(sda(-0x4f34), 1);
+    write_u32(sda(PLAY_RECORD_EVENT_SDA), event as u32);
+    if read_u32(sda(PLAY_RECORD_STOP_REQUEST_SDA)) != 0 {
+        write_u32(sda(PLAY_RECORD_ACK_SDA), 1);
         return;
     }
     let mut step_event = event;
-    if read_u32(sda(-0x4f30)) == 0 {
-        match read_u32(sda(-0x6140)) {
+    if read_u32(sda(PLAY_RECORD_ACTIVE_SDA)) == 0 {
+        match read_u32(sda(PLAY_RECORD_STATE_SDA)) {
             1 => {
                 if step_event == -10 {
-                    write_u32(sda(-0x4f30), 1);
+                    write_u32(sda(PLAY_RECORD_ACTIVE_SDA), 1);
                     wave102_arm_play_alarm(1);
                     return;
                 }
                 if step_event != 0 {
-                    write_u32(sda(-0x4f3c), 1);
-                    write_u32(sda(-0x6140), 7);
+                    write_u32(sda(OS_SDA_4F3C), 1);
+                    write_u32(sda(PLAY_RECORD_STATE_SDA), 7);
                     return;
                 }
-                let next = if read_u32(sda(-0x4f40)) == 0 {
+                let next = if read_u32(sda(OS_SDA_4F40)) == 0 {
                     2
                 } else {
                     4
                 };
-                write_u32(sda(-0x6140), next);
+                write_u32(sda(PLAY_RECORD_STATE_SDA), next);
             }
             2 => {
                 if step_event == 0x80 {
                     let ticks = read_u32(TICK_LOW);
-                    write_u32(sda(-0x4f40), 1);
-                    write_u32(sda(-0x4f24), ticks);
-                    write_u32(sda(-0x4f28), read_u32(TICK_HIGH));
-                    write_u32(sda(-0x6140), 3);
+                    write_u32(sda(OS_SDA_4F40), 1);
+                    write_u32(sda(PLAY_RECORD_SNAPSHOT_LOW_SDA), ticks);
+                    write_u32(sda(PLAY_RECORD_SNAPSHOT_HIGH_SDA), read_u32(TICK_HIGH));
+                    write_u32(sda(PLAY_RECORD_STATE_SDA), 3);
                     step_event = read_u32(TICK_HIGH) as i32;
                 } else {
                     step_event = 1;
-                    write_u32(sda(-0x4f3c), 1);
-                    write_u32(sda(-0x6140), 6);
+                    write_u32(sda(OS_SDA_4F3C), 1);
+                    write_u32(sda(PLAY_RECORD_STATE_SDA), 6);
                 }
             }
             3 => {
                 if step_event == 0 {
-                    write_u32(sda(-0x6140), 4);
+                    write_u32(sda(PLAY_RECORD_STATE_SDA), 4);
                 } else {
-                    write_u32(sda(-0x4f3c), 1);
-                    write_u32(sda(-0x6140), 6);
+                    write_u32(sda(OS_SDA_4F3C), 1);
+                    write_u32(sda(PLAY_RECORD_STATE_SDA), 6);
                     step_event = 1;
                 }
             }
             4 => {
-                write_u32(sda(-0x6140), 5);
+                write_u32(sda(PLAY_RECORD_STATE_SDA), 5);
             }
             5 => {
                 if step_event == 0x80 {
-                    let snapshot = ((read_u32(sda(-0x4f28)) as u64) << 32) | read_u32(sda(-0x4f24)) as u64;
+                    let snapshot = ((read_u32(sda(PLAY_RECORD_SNAPSHOT_HIGH_SDA)) as u64) << 32) | read_u32(sda(PLAY_RECORD_SNAPSHOT_LOW_SDA)) as u64;
                     // observed 0x801B6ED8: `bl 0x801B5F80` (OSGetTime).
                     let elapsed = call_u64(0x801b_5f80).wrapping_sub(snapshot);
                     let limit = (read_u32(W98_BUS_CLOCK) >> 2) as u64 * 300;
                     step_event = (limit as i64).wrapping_sub(elapsed as i64) as i32;
                     if (limit as i64) < (elapsed as i64) {
-                        write_u32(sda(-0x6140), 6);
+                        write_u32(sda(PLAY_RECORD_STATE_SDA), 6);
                     } else {
-                        write_u32(sda(-0x6140), 3);
+                        write_u32(sda(PLAY_RECORD_STATE_SDA), 3);
                     }
                 } else {
-                    write_u32(sda(-0x4f3c), 1);
-                    write_u32(sda(-0x6140), 6);
+                    write_u32(sda(OS_SDA_4F3C), 1);
+                    write_u32(sda(PLAY_RECORD_STATE_SDA), 6);
                     step_event = 1;
                 }
             }
             6 => {
-                if read_u32(sda(-0x4f3c)) != 0 {
-                    write_u32(sda(-0x6140), 7);
+                if read_u32(sda(OS_SDA_4F3C)) != 0 {
+                    write_u32(sda(PLAY_RECORD_STATE_SDA), 7);
                     return;
                 }
                 if step_event != 0 {
-                    write_u32(sda(-0x6140), 7);
-                    write_u32(sda(-0x4f3c), 1);
+                    write_u32(sda(PLAY_RECORD_STATE_SDA), 7);
+                    write_u32(sda(OS_SDA_4F3C), 1);
                     return;
                 }
-                write_u32(sda(-0x4f24), read_u32(TICK_LOW));
-                write_u32(sda(-0x4f28), read_u32(TICK_HIGH));
-                write_u32(sda(-0x6140), 1);
+                write_u32(sda(PLAY_RECORD_SNAPSHOT_LOW_SDA), read_u32(TICK_LOW));
+                write_u32(sda(PLAY_RECORD_SNAPSHOT_HIGH_SDA), read_u32(TICK_HIGH));
+                write_u32(sda(PLAY_RECORD_STATE_SDA), 1);
                 step_event = read_u32(TICK_HIGH) as i32;
             }
             0 => {
-                write_u32(sda(-0x6140), 1);
+                write_u32(sda(PLAY_RECORD_STATE_SDA), 1);
             }
             _ => {
-                write_u32(sda(-0x6140), 7);
-                write_u32(sda(-0x4f3c), 1);
+                write_u32(sda(PLAY_RECORD_STATE_SDA), 7);
+                write_u32(sda(OS_SDA_4F3C), 1);
                 return;
             }
         }
     }
-    let state = read_u32(sda(-0x6140));
-    write_u32(sda(-0x4f30), 0);
+    let state = read_u32(sda(PLAY_RECORD_STATE_SDA));
+    write_u32(sda(PLAY_RECORD_ACTIVE_SDA), 0);
     let mut status = 0u32;
     if state == 4 {
         call1(0x801a_b2e0, ALARM);
@@ -29674,31 +29978,31 @@ pub unsafe fn play_record_callback(event: i32) {
         status = call5(0x801d_8b50, RECORD, SUM as u32, 0x80, STEP, CALLBACK_PARAM);
     }
     if status == 0 {
-        write_u32(sda(-0x4f2c), 0);
+        write_u32(sda(PLAY_RECORD_EVENT_SDA), 0);
         return;
     }
     if status == 0xffff_fffd {
-        write_u32(sda(-0x4f30), 1);
+        write_u32(sda(PLAY_RECORD_ACTIVE_SDA), 1);
         call1(0x801a_b2e0, ALARM);
         call5(0x801a_b540, ALARM, 0, 0, read_u32(W98_BUS_CLOCK) >> 2, 0x801b_6d50, );
-        write_u32(sda(-0x4f2c), status);
+        write_u32(sda(PLAY_RECORD_EVENT_SDA), status);
         return;
     }
-    let state = read_u32(sda(-0x6140));
-    write_u32(sda(-0x4f3c), 1);
+    let state = read_u32(sda(PLAY_RECORD_STATE_SDA));
+    write_u32(sda(OS_SDA_4F3C), 1);
     let close = state != 4 && ((state < 4 && state > 1) || (state >= 4 && state < 6));
     if close {
-        write_u32(sda(-0x6140), 6);
+        write_u32(sda(PLAY_RECORD_STATE_SDA), 6);
         status = call3(0x801d_98c0, RECORD, STEP, CALLBACK_PARAM);
         if status == 0xffff_fffd {
-            write_u32(sda(-0x4f30), 1);
+            write_u32(sda(PLAY_RECORD_ACTIVE_SDA), 1);
             call1(0x801a_b2e0, ALARM);
             call5(0x801a_b540, ALARM, 0, 0, read_u32(W98_BUS_CLOCK) >> 2, 0x801b_6d50, );
         }
     } else {
-        write_u32(sda(-0x6140), 7);
+        write_u32(sda(PLAY_RECORD_STATE_SDA), 7);
     }
-    write_u32(sda(-0x4f2c), status);
+    write_u32(sda(PLAY_RECORD_EVENT_SDA), status);
     let _ = step_event;
 }
 
@@ -29795,33 +30099,33 @@ pub unsafe fn vi_retrace_handler(interrupted_context: u32) {
     if asserted[2] || asserted[3] {
         call1(0x801a_cf80, context.as_mut_ptr() as u32);
         call1(0x801a_cd40, context.as_mut_ptr() as u32);
-        if read_u32(sda(-0x4e98)) != 0 {
+        if read_u32(sda(VI_POSITION_CALLBACK_SDA)) != 0 {
             let mut line = crate::platform::GuestLocal::new( [0i16; 1]);
             let mut mask = crate::platform::GuestLocal::new( [0i16; 1]);
             vi_display_position_to_xy((read_u16(W102_VI_BASE + 0x2e) & 0x7ff) as u32, (read_u16(W102_VI_BASE + 0x2c) & 0x7ff) as i32,
                 line.as_mut_ptr() as usize, mask.as_mut_ptr() as usize, );
-            let callback = crate::platform::guest_fn!(read_u32(sda(-0x4e98)) as usize, fn(u32, u32));
+            let callback = crate::platform::guest_fn!(read_u32(sda(VI_POSITION_CALLBACK_SDA)) as usize, fn(u32, u32));
             callback(line[0] as u32, mask[0] as u32);
         }
         call1(0x801a_cf80, context.as_mut_ptr() as u32);
         call1(0x801a_cd40, interrupted_context);
         return;
     }
-    let frame = read_u32(sda(-0x4e14)).wrapping_add(1);
-    write_u32(sda(-0x4e14), frame);
+    let frame = read_u32(sda(VI_RETRACE_COUNT_SDA)).wrapping_add(1);
+    write_u32(sda(VI_RETRACE_COUNT_SDA), frame);
     call1(0x801a_cf80, context.as_mut_ptr() as u32);
     call1(0x801a_cd40, context.as_mut_ptr() as u32);
-    if read_u32(sda(-0x4e40)) != 0 {
-        let callback = crate::platform::guest_fn!(read_u32(sda(-0x4e40)) as usize, fn(u32));
+    if read_u32(sda(SWAP_WORD_A)) != 0 {
+        let callback = crate::platform::guest_fn!(read_u32(sda(SWAP_WORD_A)) as usize, fn(u32));
         callback(frame);
     }
-    let record = read_u32(sda(-0x4e4c)) as usize;
-    if read_u32(sda(-0x4eb8)) != 0 && read_u16(W102_VI_BASE + 0x2c) & 0x7ff != 1 && read_u16(W102_VI_BASE + 0x2c) & 0x7ff != (ViTvFormatRecord::at(record).unk_18() >> 1).wrapping_add(1) {
-        write_u32(sda(-0x4ebc), read_u32(sda(-0x4ebc)).wrapping_add(1));
+    let record = read_u32(sda(VI_CURRENT_TIMING_RECORD_SDA)) as usize;
+    if read_u32(sda(VI_LINE_MISS_TRACKING_SDA)) != 0 && read_u16(W102_VI_BASE + 0x2c) & 0x7ff != 1 && read_u16(W102_VI_BASE + 0x2c) & 0x7ff != (ViTvFormatRecord::at(record).unk_18() >> 1).wrapping_add(1) {
+        write_u32(sda(VI_LINE_MISS_COUNT_SDA), read_u32(sda(VI_LINE_MISS_COUNT_SDA)).wrapping_add(1));
     }
-    if read_u32(sda(-0x4e18)) != 0 {
+    if read_u32(sda(VI_UPLOAD_FLUSH_REQUEST_SDA)) != 0 {
         let mut upload = true;
-        if read_u32(sda(-0x4e80)) == 1 {
+        if read_u32(sda(VI_FIELD_CHANGE_LATCH_SDA)) == 1 {
             let mut previous = read_u16(W102_VI_BASE + 0x2c) & 0x7ff;
             loop {
                 let next = read_u16(W102_VI_BASE + 0x2c) & 0x7ff;
@@ -29840,8 +30144,8 @@ pub unsafe fn vi_retrace_handler(interrupted_context: u32) {
             let mut record_now;
             let mut format_now;
             loop {
-                record_now = read_u32(0x8038_fb34);
-                format_now = read_u32(0x8038_fb08);
+                record_now = read_u32(VI_DISPLAY_RECORD);
+                format_now = read_u32(VI_TV_FORMAT_SHADOW);
                 if read_u32(sda(W102_VI_UPLOAD_LO)) == 0 && read_u32(sda(W102_VI_UPLOAD_HI)) == 0 {
                     break;
                 }
@@ -29855,67 +30159,67 @@ pub unsafe fn vi_retrace_handler(interrupted_context: u32) {
                 write_u32(sda(W102_VI_UPLOAD_HI), read_u32(sda(W102_VI_UPLOAD_HI)) & !((cleared >> 32) as u32),
                     );
             }
-            write_u32(sda(-0x4e80), 0);
-            write_u32(sda(-0x4e4c), record_now);
-            write_u32(sda(-0x4e50), format_now);
-            write_u32(sda(-0x4e58), read_u32(sda(-0x4e54)));
-            write_u32(sda(-0x4e18), 0);
+            write_u32(sda(VI_FIELD_CHANGE_LATCH_SDA), 0);
+            write_u32(sda(VI_CURRENT_TIMING_RECORD_SDA), record_now);
+            write_u32(sda(VI_TV_FORMAT_SDA), format_now);
+            write_u32(sda(VI_CURRENT_FRAME_BUFFER_SDA), read_u32(sda(VI_FRAME_TRIGGER_SDA)));
+            write_u32(sda(VI_UPLOAD_FLUSH_REQUEST_SDA), 0);
             call0(0x801b_b920);
         }
     }
     let mask = call0_ret(0x801b_1140);
     let clock = read_u16(W102_VI_BASE + 0x6e) as u32 & 1;
     call1(0x801b_1180, mask);
-    if clock != read_u32(sda(-0x6110)) {
+    if clock != read_u32(sda(VI_CLOCK_LAST_SDA)) {
         call1(0x801b_eda0, clock);
     }
-    write_u32(sda(-0x6110), clock);
+    write_u32(sda(VI_CLOCK_LAST_SDA), clock);
     let mask = call0_ret(0x801b_1140);
-    let region = match read_u32(sda(-0x4e50)) {
+    let region = match read_u32(sda(VI_TV_FORMAT_SDA)) {
         1 | 4 => 1u32, 2 => 2, 5 => 5, _ => 0,
     };
     call1(0x801b_1180, mask);
-    if region != read_u32(sda(-0x610c)) {
+    if region != read_u32(sda(VI_REGION_LAST_SDA)) {
         call1(0x801b_ee40, (region == 5) as u32);
         if region == 1 {
-            let timeout = match read_u32(sda(-0x4e28)) {
+            let timeout = match read_u32(sda(VI_RETRACE_TIMEOUT_SELECT_SDA)) {
                 1 => 30000, 2 => 45000, _ => 15000,
             };
-            write_u32(sda(-0x4eac), timeout);
-            write_u32(sda(-0x4ea8), 90000);
+            write_u32(sda(VI_FRAME_TIMEOUT_A_SDA), timeout);
+            write_u32(sda(VI_FRAME_TIMEOUT_B_SDA), 90000);
         } else {
-            let timeout = match read_u32(sda(-0x4e28)) {
+            let timeout = match read_u32(sda(VI_RETRACE_TIMEOUT_SELECT_SDA)) {
                 1 => 36000, 2 => 54000, _ => 18000,
             };
-            write_u32(sda(-0x4eac), timeout);
-            write_u32(sda(-0x4ea8), 0x1a5e0);
+            write_u32(sda(VI_FRAME_TIMEOUT_A_SDA), timeout);
+            write_u32(sda(VI_FRAME_TIMEOUT_B_SDA), 0x1a5e0);
         }
-        write_u32(sda(-0x4ea4), 0);
-        write_u32(sda(-0x4ea0), 0);
+        write_u32(sda(VI_FRAME_COUNT_A_SDA), 0);
+        write_u32(sda(VI_FRAME_COUNT_B_SDA), 0);
     }
-    write_u32(sda(-0x610c), region);
-    if read_u32(sda(-0x4e1c)) != 0 {
-        while read_u32(sda(-0x4e08)) != 0 {
-            let bit = 1u32 << (0x1f - count_leading_zeros(read_u32(sda(-0x4e08))));
+    write_u32(sda(VI_REGION_LAST_SDA), region);
+    if read_u32(sda(VI_IMM_FLUSH_REQUEST_SDA)) != 0 {
+        while read_u32(sda(VI_IMM_PENDING_MASK_SDA)) != 0 {
+            let bit = 1u32 << (0x1f - count_leading_zeros(read_u32(sda(VI_IMM_PENDING_MASK_SDA))));
             match bit {
                 0x10 => call0(0x801b_feb0), 4 => call0(0x801b_ef50), 2 => call0(0x801b_eee0), 1 => call0(0x801b_ee80), 8 => call0(0x801b_efc0), 0x40 => call0(0x801b_ff30), 0x20 => call0(0x801b_fed0), 0x80 => call0(0x801b_ffd0), _ => {
                 }
             }
-            write_u32(sda(-0x4e08), read_u32(sda(-0x4e08)) & !bit, );
+            write_u32(sda(VI_IMM_PENDING_MASK_SDA), read_u32(sda(VI_IMM_PENDING_MASK_SDA)) & !bit, );
         }
-        write_u32(sda(-0x4e1c), 0);
+        write_u32(sda(VI_IMM_FLUSH_REQUEST_SDA), 0);
     }
-    if read_u32(sda(-0x4e44)) != 0 {
+    if read_u32(sda(SWAP_WORD_B)) != 0 {
         call1(0x801a_cf80, context.as_mut_ptr() as u32);
-        let callback = crate::platform::guest_fn!(read_u32(sda(-0x4e44)) as usize, fn(u32));
-        callback(read_u32(sda(-0x4e14)));
+        let callback = crate::platform::guest_fn!(read_u32(sda(SWAP_WORD_B)) as usize, fn(u32));
+        callback(read_u32(sda(VI_RETRACE_COUNT_SDA)));
     }
-    wake_all(sda(-0x4e38));
+    wake_all(sda(VI_RETRACE_THREAD_QUEUE_SDA));
     call1(0x801a_cf80, context.as_mut_ptr() as u32);
         call1(0x801a_cd40, interrupted_context);
-    if read_u32(sda(-0x4eb4)) == 1 && call3(0x801b_6a40, 0, 0, 0) == 1 {
-        write_u32(sda(-0x4eb4), 0);
-        write_u32(sda(-0x4ea4), 0);
+    if read_u32(sda(VI_PORT_RESET_PENDING_SDA)) == 1 && call3(0x801b_6a40, 0, 0, 0) == 1 {
+        write_u32(sda(VI_PORT_RESET_PENDING_SDA), 0);
+        write_u32(sda(VI_FRAME_COUNT_A_SDA), 0);
     }
 // The ten words at `0x8038FB38`..`0x8038FB5C` are the frame-deadline
 // "ready" flags; the export walks them only to force the first one clear.
@@ -29923,7 +30227,7 @@ pub unsafe fn vi_retrace_handler(interrupted_context: u32) {
     let mut remaining = 10;
     loop {
         if read_u32(cursor) == 0 {
-            write_u32(0x8038_fb38, 0);
+            write_u32(VI_FRAME_READY_FLAGS, 0);
             break;
         }
         cursor += 4;
@@ -29932,53 +30236,53 @@ pub unsafe fn vi_retrace_handler(interrupted_context: u32) {
             break;
         }
     }
-    if read_u32(sda(-0x4e2c)) == 0 || read_u32(sda(-0x4e30)) == 0 || read_u32(0x8038_fb38) == 0 {
-        if read_u32(sda(-0x4eb0)) <= read_u32(sda(-0x4ea4)) {
-            write_u32(sda(-0x4e60), 1);
+    if read_u32(sda(VI_RF_IDLE_FLAG_A_SDA)) == 0 || read_u32(sda(VI_RF_IDLE_FLAG_B_SDA)) == 0 || read_u32(VI_FRAME_READY_FLAGS) == 0 {
+        if read_u32(sda(VI_FRAME_LIMIT_A_SDA)) <= read_u32(sda(VI_FRAME_COUNT_A_SDA)) {
+            write_u32(sda(VI_PORT0_PENDING_SDA), 1);
         }
-        if read_u32(sda(-0x4ea8)) <= read_u32(sda(-0x4ea0)) {
+        if read_u32(sda(VI_FRAME_TIMEOUT_B_SDA)) <= read_u32(sda(VI_FRAME_COUNT_B_SDA)) {
             call0(0x801c_fa60);
         }
-        write_u32(sda(-0x4ea4), 0);
-        write_u32(sda(-0x4ea0), 0);
-        write_u32(sda(-0x4eb0), read_u32(sda(-0x4eac)));
+        write_u32(sda(VI_FRAME_COUNT_A_SDA), 0);
+        write_u32(sda(VI_FRAME_COUNT_B_SDA), 0);
+        write_u32(sda(VI_FRAME_LIMIT_A_SDA), read_u32(sda(VI_FRAME_TIMEOUT_A_SDA)));
     } else {
-        if read_u32(sda(-0x4e20)) == 1 && read_u32(sda(-0x4ea4)) != 0xffff_ffff {
-            write_u32(sda(-0x4ea4), read_u32(sda(-0x4ea4)).wrapping_add(1));
+        if read_u32(sda(VI_DIMMING_ENABLED_SDA)) == 1 && read_u32(sda(VI_FRAME_COUNT_A_SDA)) != 0xffff_ffff {
+            write_u32(sda(VI_FRAME_COUNT_A_SDA), read_u32(sda(VI_FRAME_COUNT_A_SDA)).wrapping_add(1));
         }
-        if read_u32(sda(-0x4e24)) == 1 && read_u32(sda(-0x4ea0)) != 0xffff_ffff {
-            write_u32(sda(-0x4ea0), read_u32(sda(-0x4ea0)).wrapping_add(1));
+        if read_u32(sda(VI_DIMMING_PENDING_SDA)) == 1 && read_u32(sda(VI_FRAME_COUNT_B_SDA)) != 0xffff_ffff {
+            write_u32(sda(VI_FRAME_COUNT_B_SDA), read_u32(sda(VI_FRAME_COUNT_B_SDA)).wrapping_add(1));
         }
     }
-    if read_u32(sda(-0x6108)) != read_u32(sda(-0x4e20)) {
-        if read_u32(sda(-0x4e20)) == 0 && read_u32(sda(-0x4eb0)) <= read_u32(sda(-0x4ea4)) {
-            write_u32(sda(-0x4e60), 1);
+    if read_u32(sda(VI_DIMMING_ENABLED_LAST_SDA)) != read_u32(sda(VI_DIMMING_ENABLED_SDA)) {
+        if read_u32(sda(VI_DIMMING_ENABLED_SDA)) == 0 && read_u32(sda(VI_FRAME_LIMIT_A_SDA)) <= read_u32(sda(VI_FRAME_COUNT_A_SDA)) {
+            write_u32(sda(VI_PORT0_PENDING_SDA), 1);
         }
-        write_u32(sda(-0x4ea4), 0);
-        write_u32(sda(-0x4eb0), read_u32(sda(-0x4eac)));
+        write_u32(sda(VI_FRAME_COUNT_A_SDA), 0);
+        write_u32(sda(VI_FRAME_LIMIT_A_SDA), read_u32(sda(VI_FRAME_TIMEOUT_A_SDA)));
     }
-    if read_u32(sda(-0x4ea4)) == read_u32(sda(-0x4eb0)) {
-        write_u32(sda(-0x4e64), 1);
+    if read_u32(sda(VI_FRAME_COUNT_A_SDA)) == read_u32(sda(VI_FRAME_LIMIT_A_SDA)) {
+        write_u32(sda(VI_PORT1_PENDING_SDA), 1);
     }
-    if read_u32(sda(-0x4e60)) != 0 && call3(0x801b_6a40, 0, 2, 2) == 1 {
-        write_u32(sda(-0x4e60), 0);
-        write_u32(sda(-0x4e9c), 0);
+    if read_u32(sda(VI_PORT0_PENDING_SDA)) != 0 && call3(0x801b_6a40, 0, 2, 2) == 1 {
+        write_u32(sda(VI_PORT0_PENDING_SDA), 0);
+        write_u32(sda(VI_PORT_SELECT_SDA), 0);
     }
-    if read_u32(sda(-0x4e64)) != 0 && call3(0x801b_6a40, 1, 2, 2) == 1 {
-        write_u32(sda(-0x4e64), 0);
-        write_u32(sda(-0x4e9c), 1);
+    if read_u32(sda(VI_PORT1_PENDING_SDA)) != 0 && call3(0x801b_6a40, 1, 2, 2) == 1 {
+        write_u32(sda(VI_PORT1_PENDING_SDA), 0);
+        write_u32(sda(VI_PORT_SELECT_SDA), 1);
     }
-    if read_u32(sda(-0x6104)) != read_u32(sda(-0x4e24)) {
-        if read_u32(sda(-0x4e24)) == 0 && read_u32(sda(-0x4ea8)) <= read_u32(sda(-0x4ea0)) {
+    if read_u32(sda(VI_DIMMING_PENDING_LAST_SDA)) != read_u32(sda(VI_DIMMING_PENDING_SDA)) {
+        if read_u32(sda(VI_DIMMING_PENDING_SDA)) == 0 && read_u32(sda(VI_FRAME_TIMEOUT_B_SDA)) <= read_u32(sda(VI_FRAME_COUNT_B_SDA)) {
             call0(0x801c_fa60);
         }
-        write_u32(sda(-0x4ea0), 0);
+        write_u32(sda(VI_FRAME_COUNT_B_SDA), 0);
     }
-    if read_u32(sda(-0x4ea0)) == read_u32(sda(-0x4ea8)) {
+    if read_u32(sda(VI_FRAME_COUNT_B_SDA)) == read_u32(sda(VI_FRAME_TIMEOUT_B_SDA)) {
         call2(0x801c_fa50, 0x8039_5850, 0);
     }
-    write_u32(sda(-0x4e2c), 1);
-    write_u32(sda(-0x4e30), 1);
+    write_u32(sda(VI_RF_IDLE_FLAG_A_SDA), 1);
+    write_u32(sda(VI_RF_IDLE_FLAG_B_SDA), 1);
     let mut flag_cursor = 0x8038_fb38usize;
     let mut index = 0;
     while index < 10 {
@@ -29986,10 +30290,10 @@ pub unsafe fn vi_retrace_handler(interrupted_context: u32) {
         flag_cursor += 4;
         index += 1;
     }
-    write_u32(sda(-0x6108), read_u32(sda(-0x4e20)));
-    write_u32(sda(-0x6104), read_u32(sda(-0x4e24)));
-    if read_u32(sda(-0x4ea4)) < read_u32(sda(-0x4eac)) && read_u32(sda(-0x4e9c)) == 0 {
-        write_u32(sda(-0x4eb0), read_u32(sda(-0x4eac)));
+    write_u32(sda(VI_DIMMING_ENABLED_LAST_SDA), read_u32(sda(VI_DIMMING_ENABLED_SDA)));
+    write_u32(sda(VI_DIMMING_PENDING_LAST_SDA), read_u32(sda(VI_DIMMING_PENDING_SDA)));
+    if read_u32(sda(VI_FRAME_COUNT_A_SDA)) < read_u32(sda(VI_FRAME_TIMEOUT_A_SDA)) && read_u32(sda(VI_PORT_SELECT_SDA)) == 0 {
+        write_u32(sda(VI_FRAME_LIMIT_A_SDA), read_u32(sda(VI_FRAME_TIMEOUT_A_SDA)));
     }
 }
 
@@ -30778,14 +31082,14 @@ pub unsafe fn nw4r_g3d_anm_obj_mat_clr_res_construct(_param_1: u32, _param_2: u3
                 write_u32(block, 0x8034_e300);
                 NW4RAnmObjMatClr::at(block).set_unk_10(count);
                 NW4RAnmObjMatClr::at(block).set_unk_14((block + selected as usize * 0x5c + 0x34) as u32);
-                let ctor = crate::platform::guest_fn!(read_u32(0x8034_e300 + 0x34) as usize, fn(usize));
+                let ctor = crate::platform::guest_fn!(read_u32(NW4R_G3D_ANM_MATCLR_RES_CTOR_TABLE + 0x34) as usize, fn(usize));
                 ctor(block);
                 let samples = read_u16(record + NW4RAnmResMatClr::OFFSET_UNK_20);
                 let table = read_u32(
                     (sda(WAVE96_RECORD_TABLE) as isize + NW4RAnmResMatClr::at(record).unk_24().to_bits() as isize * 4)
                         as usize, );
-                let scale_a = read_u32(sda2(-0x4a80));
-                let scale_b = read_u32(sda2(-0x4a7c));
+                let scale_a = read_u32(sda2(NW4R_G3D_MATCLR_SCALE_A_SDA));
+                let scale_b = read_u32(sda2(NW4R_G3D_MATCLR_SCALE_B_SDA));
                 NW4RAnmObjMatClr::at(block).set_unk_18(f32::from_bits(scale_a));
                 NW4RAnmObjMatClr::at(block).set_unk_1c(scale_b);
                 NW4RAnmObjMatClr::at(block).set_unk_20(scale_a);
@@ -30869,14 +31173,14 @@ pub unsafe fn nw4r_g3d_anm_obj_tex_pat_res_construct(_param_1: u32, _param_2: u3
                 write_u32(block, 0x8034_e420);
                 NW4RAnmObjTexPat::at(block).set_unk_10(count);
                 NW4RAnmObjTexPat::at(block).set_unk_14((block + selected as usize * 0x44 + 0x34) as u32);
-                let ctor = crate::platform::guest_fn!(read_u32(0x8034_e420 + 0x34) as usize, fn(usize));
+                let ctor = crate::platform::guest_fn!(read_u32(NW4R_G3D_ANM_TEXPAT_RES_CTOR_TABLE + 0x34) as usize, fn(usize));
                 ctor(block);
                 let samples = NW4RAnmResTexPat::at(record).unk_30();
                 let table = read_u32(
                     (sda(WAVE96_RECORD_TABLE) as isize + NW4RAnmResTexPat::at(record).unk_38() as isize * 4)
                         as usize, );
-                let scale_a = read_u32(sda2(-0x4a70));
-                let scale_b = read_u32(sda2(-0x4a6c));
+                let scale_a = read_u32(sda2(NW4R_G3D_TEXPAT_SCALE_A_SDA));
+                let scale_b = read_u32(sda2(NW4R_G3D_TEXPAT_SCALE_B_SDA));
                 NW4RAnmObjTexPat::at(block).set_unk_18(f32::from_bits(scale_a));
                 NW4RAnmObjTexPat::at(block).set_unk_1c(scale_b);
                 NW4RAnmObjTexPat::at(block).set_unk_20(scale_a);
@@ -30960,14 +31264,14 @@ pub unsafe fn nw4r_g3d_anm_obj_tex_srt_res_construct(_param_1: u32, _param_2: u3
                 write_u32(block, 0x8034_e540);
                 NW4RAnmObjTexSrt::at(block).set_unk_10(count);
                 NW4RAnmObjTexSrt::at(block).set_unk_14((block + selected as usize * 0xe8 + 0x34) as u32);
-                let ctor = crate::platform::guest_fn!(read_u32(0x8034_e540 + 0x34) as usize, fn(usize));
+                let ctor = crate::platform::guest_fn!(read_u32(NW4R_G3D_ANM_TEXSRT_RES_CTOR_TABLE + 0x34) as usize, fn(usize));
                 ctor(block);
                 let samples = read_u16(record + NW4RAnmResTexSrt::OFFSET_UNK_20);
                 let table = read_u32(
                     (sda(WAVE96_RECORD_TABLE) as isize + NW4RAnmResTexSrt::at(record).unk_28() as isize * 4)
                         as usize, );
-                let scale_a = read_u32(sda2(-0x4a60));
-                let scale_b = read_u32(sda2(-0x4a5c));
+                let scale_a = read_u32(sda2(NW4R_G3D_TEXSRT_SCALE_A_SDA));
+                let scale_b = read_u32(sda2(NW4R_G3D_TEXSRT_SCALE_B_SDA));
                 NW4RAnmObjTexSrt::at(block).set_unk_18(f32::from_bits(scale_a));
                 NW4RAnmObjTexSrt::at(block).set_unk_1c(scale_b);
                 NW4RAnmObjTexSrt::at(block).set_unk_20(scale_a);
@@ -31049,7 +31353,7 @@ pub unsafe fn nw4r_g3d_anm_obj_tex_pat_override_construct(_param_1: u32, _param_
                 NW4RAnmObjTexPat::at(block).set_unk_14((block + NW4RAnmObjTexPat::OFFSET_UNK_20) as u32);
                 // observed: same shape as 0x80246900 - `mr r3,r26` + `bl 0x801d5540`
                 // keep the block in r3 for the 0x34-slot constructor.
-                let ctor = crate::platform::guest_fn!(read_u32(0x8034_e454) as usize, fn(usize));
+                let ctor = crate::platform::guest_fn!(read_u32(NW4R_G3D_ANM_TEXPAT_OVERRIDE_CTOR_PTR) as usize, fn(usize));
                 ctor(block);
                 write_u32(block, 0x8034_e3d8);
                 NW4RAnmObjTexPat::at(block).set_unk_18(f32::from_bits(entries));
@@ -31115,7 +31419,7 @@ pub unsafe fn nw4r_g3d_anm_obj_tex_srt_override_construct(_param_1: u32, _param_
                 NW4RAnmObjTexSrt::at(block).set_unk_14((block + NW4RAnmObjTexSrt::OFFSET_UNK_20) as u32);
                 // observed 0x80246978 `mr r3,r26` + `bl 0x801d5540`, then the
                 // 0x34-slot `bcctr` with r3 still the block: the ctor takes `this`.
-                let ctor = crate::platform::guest_fn!(read_u32(0x8034_e574) as usize, fn(usize));
+                let ctor = crate::platform::guest_fn!(read_u32(NW4R_G3D_ANM_TEXSRT_OVERRIDE_CTOR_PTR) as usize, fn(usize));
                 ctor(block);
                 write_u32(block, 0x8034_e4f8);
                 NW4RAnmObjTexSrt::at(block).set_unk_18(f32::from_bits(entries));
@@ -31950,7 +32254,7 @@ unsafe fn wave107_swap_words(left: usize, right: usize) {
 pub unsafe fn void_std_sort_nw4r_g3d_scn_obj_bool_80259ae0(begin: usize, end: usize, cmp_slot: usize) {
     // observed 0x80259B9C: this body's counter is `sda(-0x5C4C)`; the
     // [`void_std_sort_nw4r_g3d_scn_obj_bool_80259760`] twin keeps its own at `sda(-0x5C50)`.
-    w107_sort_words(begin, end, cmp_slot, sda(-0x5c4c));
+    w107_sort_words(begin, end, cmp_slot, sda(NW4R_G3D_SORT_CMP_SLOT_SDA));
 }
 
 /// Shared body of [`void_std_sort_nw4r_g3d_scn_obj_bool_80259ae0`] and [`void_std_sort_nw4r_g3d_scn_obj_bool_80259760`]: the two listings are the
@@ -32162,7 +32466,7 @@ pub unsafe fn void_std_sort_nw4r_g3d_scn_obj_bool_80259760(begin: usize, end: us
 pub unsafe fn void_std_sort_nw4r_g3d_detail_workmem_mdl_z_bool_80252fb0(begin: usize, end: usize, cmp_slot: usize) {
     // observed 0x802530D4: this body's counter is `sda(-0x5C5C)`; the
     // [`void_std_sort_nw4r_g3d_detail_workmem_mdl_z_bool_802529f0`] twin keeps its own at `sda(-0x5C60)`.
-    w107_sort12(begin, end, cmp_slot, sda(-0x5c5c));
+    w107_sort12(begin, end, cmp_slot, sda(NW4R_G3D_SORT12_CMP_SLOT_SDA));
 }
 
 /// Shared body of [`void_std_sort_nw4r_g3d_detail_workmem_mdl_z_bool_80252fb0`] and [`void_std_sort_nw4r_g3d_detail_workmem_mdl_z_bool_802529f0`]: the two listings are the
@@ -33967,8 +34271,8 @@ pub unsafe fn read_font(source: usize, mode: u32, font: usize) -> u32 {
     if size != 0 {
         call2(0x801a_fef0, source as u32, font as u32);
         if mode == 1 {
-            let first = read_u32(sda(-0x4f70));
-            let second = read_u32(sda(-0x4f6c));
+            let first = read_u32(sda(OS_IPC_BUFFER_HI_SDA));
+            let second = read_u32(sda(OS_SDA_4F6C));
             let glyph = call2(0x801a_fdb0, 1, 0x54) as i32;
             let grid_w = OsFont::at(font).unk_1a() as i32;
             let grid_h = OsFont::at(font).unk_1c() as i32;
@@ -34301,13 +34605,13 @@ pub unsafe fn os_ticks_to_calendar_time(time: i64, cal: usize) {
 pub unsafe fn vi_send_i2_c_data(first: u32, buffer: usize, count: u32) {
     let mut cursor = buffer;
     let mut remaining = count;
-    if read_u32(sda(-0x4e10)) == 0 {
-        write_u32(sda(-0x60f8), 1);
-        write_u32(sda(-0x4e10), 1);
+    if read_u32(sda(VI_I2C_INIT_FLAG_SDA)) == 0 {
+        write_u32(sda(VI_ENCODER_POWER_LEVEL_SDA), 1);
+        write_u32(sda(VI_I2C_INIT_FLAG_SDA), 1);
     }
     let was_enabled = disable_interrupts();
     write_u32(W102_GPIO_DIR, (read_u32(W102_GPIO_DIR) & 0xffff_7fff) | 0xc000);
-    if read_u32(sda(-0x60f8)) == 0 {
+    if read_u32(sda(VI_ENCODER_POWER_LEVEL_SDA)) == 0 {
         write_u32(W102_GPIO_OUT, (read_u32(W102_GPIO_OUT) & 0xffff_bfff) | 0x4000);
     } else {
         write_u32(W102_GPIO_OUT, (read_u32(W102_GPIO_OUT) & 0xffff_bfff) | 0xc000);
@@ -34320,7 +34624,7 @@ pub unsafe fn vi_send_i2_c_data(first: u32, buffer: usize, count: u32) {
             write_u32(W102_GPIO_DIR, dir | 0xc000);
             if remaining == 0 {
                 write_u32(W102_GPIO_DIR, dir | 0xc000);
-                if read_u32(sda(-0x60f8)) == 0 {
+                if read_u32(sda(VI_ENCODER_POWER_LEVEL_SDA)) == 0 {
                     write_u32(W102_GPIO_OUT,
                         (read_u32(W102_GPIO_OUT) & 0xffff_7fff) | 0x8000, );
                 } else {
@@ -34330,7 +34634,7 @@ pub unsafe fn vi_send_i2_c_data(first: u32, buffer: usize, count: u32) {
                 write_u32(W102_GPIO_OUT,
                     (read_u32(W102_GPIO_OUT) & 0xffff_bfff) | 0x4000, );
                 wait_micro_time(2);
-                if read_u32(sda(-0x60f8)) == 0 {
+                if read_u32(sda(VI_ENCODER_POWER_LEVEL_SDA)) == 0 {
                     write_u32(W102_GPIO_OUT, read_u32(W102_GPIO_OUT) & 0xffff_7fff);
                 } else {
                     write_u32(W102_GPIO_OUT,
@@ -34343,7 +34647,7 @@ pub unsafe fn vi_send_i2_c_data(first: u32, buffer: usize, count: u32) {
             cursor = cursor.wrapping_add(1);
             let mut index = 0u32;
             while index < 8 {
-                let low = read_u32(sda(-0x60f8)) == 0;
+                let low = read_u32(sda(VI_ENCODER_POWER_LEVEL_SDA)) == 0;
                 if bits & 0x80 == 0 {
                     if low {
                         write_u32(W102_GPIO_OUT,
@@ -34369,11 +34673,11 @@ pub unsafe fn vi_send_i2_c_data(first: u32, buffer: usize, count: u32) {
             wait_micro_time(2);
             write_u32(W102_GPIO_OUT, (read_u32(W102_GPIO_OUT) & 0xffff_bfff) | 0x4000);
             wait_micro_time(2);
-            if read_u32(sda(-0x60f8)) == 1 && (read_u32(W102_GPIO_IN) >> 0x0f) & 1 != 0 {
+            if read_u32(sda(VI_ENCODER_POWER_LEVEL_SDA)) == 1 && (read_u32(W102_GPIO_IN) >> 0x0f) & 1 != 0 {
                 restore_interrupts(was_enabled);
                 break;
             }
-            if read_u32(sda(-0x60f8)) == 0 {
+            if read_u32(sda(VI_ENCODER_POWER_LEVEL_SDA)) == 0 {
                 write_u32(W102_GPIO_OUT,
                     (read_u32(W102_GPIO_OUT) & 0xffff_7fff) | 0x8000, );
             } else {
@@ -34768,7 +35072,7 @@ pub unsafe fn nw4r_g3d_draw1_mat1_shp_directly(_param_1: u32, _param_2: u32, par
             // four-byte stride from `+0x78`.
             let mut table = 0usize;
             while table < 4 {
-                write_u32(at(0x80 + table * 4), read_u32(0x802f_8ec0 + table * 4));
+                write_u32(at(0x80 + table * 4), read_u32(NW4R_DATA_802F8EC0 + table * 4));
                 table += 1;
             }
 
@@ -34956,15 +35260,15 @@ pub unsafe fn nw4r_g3d_draw1_mat1_shp_directly(_param_1: u32, _param_2: u32, par
 
                         // Nine-byte CP register write: 0x10, register number
                         // 0x100C/0x100D, then the four assembled bytes.
-                        write_u8(0xcc00_8000, 0x10);
-                        write_u16(0xcc00_8000, 0);
-                        write_u16(0xcc00_8000,
+                        write_u8(WAVE92_GX_FIFO, 0x10);
+                        write_u16(WAVE92_GX_FIFO, 0);
+                        write_u16(WAVE92_GX_FIFO,
                             0x100c + (read_u32(at(0x80 + vertex * 8)) & 1) as u16, );
                         write_u8(at(0x44), b0);
                         write_u8(at(0x45), b1);
                         write_u8(at(0x46), b2);
                         write_u8(at(0x47), b3);
-                        write_u32(0xcc00_8000, read_u32(at(0x44)));
+                        write_u32(WAVE92_GX_FIFO, read_u32(at(0x44)));
                     }
                     vertex += 1;
                 }
@@ -35762,9 +36066,9 @@ pub unsafe fn fn_80247f20(object: usize) {
 /// GQR state consumed by `0x80237A60`/`0x80237B00` is implicit in the original
 /// and is not threaded through the Rust signature.
 pub unsafe fn fn_80248330(object: usize, out: usize, index: u32) -> usize {
-    let zero = read_f32(sda2(-0x4a40));
-    let one = read_f32(sda2(-0x4a3c));
-    let nan = read_f32(sda2(-0x4a38));
+    let zero = read_f32(sda2(W278_NEUTRAL));
+    let one = read_f32(sda2(WAVE96_ENTRY_SCALE_B));
+    let nan = read_f32(sda2(NW4R_G3D_F32_NAN_SDA));
     let cell_offset = index as usize * 2;
 
     let mut weight_sum = zero;
@@ -36363,7 +36667,7 @@ pub unsafe fn fn_80247bc0(object: usize) -> f32 {
         }
         index += 1;
     }
-    read_f32(sda2(-0x4a40))
+    read_f32(sda2(W278_NEUTRAL))
 }
 
 /// Returns the first live child's `+0x2C` float, or `1.0` when there is none.
@@ -36409,7 +36713,7 @@ pub unsafe fn fn_80247cb0(object: usize) -> f32 {
         }
         index += 1;
     }
-    read_f32(sda2(-0x4a3c))
+    read_f32(sda2(WAVE96_ENTRY_SCALE_B))
 }
 
 /// Stores one weight into the container's `f32` weight array.
@@ -37199,7 +37503,7 @@ pub unsafe fn fn_802437a0(object: usize) -> f32 {
         }
         index += 1;
     }
-    read_f32(sda2(-0x4a80))
+    read_f32(sda2(NW4R_G3D_MATCLR_SCALE_A_SDA))
 }
 
 /// Returns the first live child's `+0x2C` float, or `1.0` when there is none.
@@ -37245,7 +37549,7 @@ pub unsafe fn fn_80243890(object: usize) -> f32 {
         }
         index += 1;
     }
-    read_f32(sda2(-0x4a7c))
+    read_f32(sda2(NW4R_G3D_MATCLR_SCALE_B_SDA))
 }
 
 // ===========================================================================
@@ -37917,7 +38221,7 @@ pub unsafe fn fn_80244f70(object: usize) -> f32 {
         }
         index += 1;
     }
-    read_f32(sda2(-0x4a70))
+    read_f32(sda2(NW4R_G3D_TEXPAT_SCALE_A_SDA))
 }
 
 /// Returns the first live child's `+0x2C` float, or `1.0f` when there is none.
@@ -37962,7 +38266,7 @@ pub unsafe fn fn_80245060(object: usize) -> f32 {
         }
         index += 1;
     }
-    read_f32(sda2(-0x4a6c))
+    read_f32(sda2(NW4R_G3D_TEXPAT_SCALE_B_SDA))
 }
 
 // ===========================================================================
@@ -38636,7 +38940,7 @@ pub unsafe fn fn_80246570(object: usize) -> f32 {
         }
         index += 1;
     }
-    read_f32(sda2(-0x4a60))
+    read_f32(sda2(NW4R_G3D_TEXSRT_SCALE_A_SDA))
 }
 
 /// Forwards to the first live child's slot `+0x2C`, else returns `1.0f`.
@@ -38675,7 +38979,7 @@ pub unsafe fn fn_80246660(object: usize) -> f32 {
         }
         index += 1;
     }
-    read_f32(sda2(-0x4a5c))
+    read_f32(sda2(NW4R_G3D_TEXSRT_SCALE_B_SDA))
 }
 
 // ===========================================================================
@@ -42093,7 +42397,7 @@ pub unsafe fn fn_801b2620(_exception: u32, context: u32) {
 /// # Confidence
 /// high - transcribed from the listing.
 pub unsafe fn fn_801b6bc0() -> u32 {
-    crate::platform::write_u32(crate::runtime::os::sda(-0x4F54), 0);
+    crate::platform::write_u32(crate::runtime::os::sda(STM_IMMEDIATE_ARMED), 0);
     0
 }
 
@@ -42125,7 +42429,7 @@ pub unsafe fn fn_801b7c10(value: u32, out: usize) -> u32 {
     if out != 0 {
         crate::platform::write_u32(out, value);
     }
-    crate::platform::write_u32(crate::runtime::os::sda(-0x4F1C), 0);
+    crate::platform::write_u32(crate::runtime::os::sda(NWC24_COMPLETE), 0);
     0
 }
 
@@ -42142,7 +42446,7 @@ pub unsafe fn fn_801b7c10(value: u32, out: usize) -> u32 {
 pub unsafe fn fn_801b8160() -> u32 {
     const WORK_SIZE: usize = 1172;
     let mut work = crate::platform::GuestLocal::new([0u8; WORK_SIZE]);
-    let work_slot = crate::runtime::os::sda(-0x4F10);
+    let work_slot = crate::runtime::os::sda(OS_PLAY_TIME_FADE_OBJECT_SDA);
     let address = work.as_mut_ptr() as u32;
     crate::platform::write_u32(work_slot, address);
     crate::platform::call3(0x8000_46B4, address, 0, WORK_SIZE as u32);
@@ -42158,7 +42462,7 @@ pub unsafe fn fn_801b8160() -> u32 {
     crate::platform::call1(0x801B_DE50, 1);
     crate::platform::call0(0x801B_DCB0);
     let token = crate::runtime::os::disable_interrupts();
-    if crate::platform::read_u32(crate::runtime::os::sda(-0x4F0C)) != 0 {
+    if crate::platform::read_u32(crate::runtime::os::sda(OS_PLAY_TIME_EXPIRED_FLAG_SDA)) != 0 {
         crate::platform::call0(0x801B_8020);
     }
     crate::runtime::os::restore_interrupts(token);
@@ -42315,7 +42619,7 @@ pub unsafe fn fn_80249580(_this: usize, type_info: usize) -> bool {
 /// # Confidence
 /// high - transcribed from the listing.
 pub unsafe fn fn_8024a3a0(index: u32) -> u32 {
-    if index < crate::platform::read_u32(crate::runtime::os::sda(-0x49DC)) {
+    if index < crate::platform::read_u32(crate::runtime::os::sda(NW4R_G3D_TMEM_COUNT_SDA)) {
         0x803D_EE00u32.wrapping_add(index << 4)
     } else {
         0

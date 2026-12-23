@@ -528,6 +528,29 @@ use crate::runtime::os::{
     call0_ret, disable_interrupts, enable_interrupts, get_time, restore_interrupts, sda2, SDA_BASE,
 };
 
+// Static data and hardware locations, named from how this file uses them.
+const DVD_SLOT_VALUE_B_SET_SDA: isize = -0x6048;
+const DVD_SLOT_VALUE_A_SET_SDA: isize = -0x6040;
+const DVD_SLOT_FLAG_C_SDA: isize = -0x603C;
+const GX_STATE_WORD_A_SDA: isize = -0x4EF4;
+const GX_PROJECTION_WORD_B_SDA: isize = -0x4DD8;
+const GX_PROJECTION_WORD_A_SDA: isize = -0x4DD4;
+const GX_VIEWPORT_SCALE_SDA: isize = -0x4DD0;
+const GX_VIEWPORT_BIAS_SDA: isize = -0x4DCC;
+const DVD_REPORT_ERROR_VALUE_SDA: isize = -0x4DC8;
+const DVD_REPORT_UNAUTHORIZED_VALUE_SDA: isize = -0x4DC0;
+const DVD_SDA_4D88: isize = -0x4D88;
+const DVD_COVER_REGS_PREPARED_SDA: isize = -0x4D2C;
+const DVD_SDA_4D20: isize = -0x4D20;
+const DVD_SDA_4D1C: isize = -0x4D1C;
+const DVD_RESULT_HOOK_SDA: isize = -0x4CC0;
+const DVD_SLOT_VALUE_B_SDA: isize = -0x4CB0;
+const DVD_SLOT_VALUE_A_SDA: isize = -0x4CA8;
+const NW4R_DATA_802F6AD0: usize = 0x802F_6AD0;
+const NW4R_DATA_802F6AD4: usize = 0x802F_6AD4;
+const NW4R_DATA_802F6AD8: usize = 0x802F_6AD8;
+const DVD_LOWERCASE_TABLE_ROOT: usize = 0x8035_0E68;
+
 // ---------------------------------------------------------------------------
 // DVD / FST constants
 // ---------------------------------------------------------------------------
@@ -875,7 +898,7 @@ pub unsafe fn dvd_convert_path_to_entrynum_801ca680(path: *const u8) -> i32 {
 /// # Confidence
 /// high - the table lookup is transcribed exactly.
 unsafe fn dvd_tolower(c: u8) -> u8 {
-    let table_root = platform::read_u32(0x8035_0E68) as usize;
+    let table_root = platform::read_u32(DVD_LOWERCASE_TABLE_ROOT) as usize;
     let table = DVDCaseTableRoot::at(table_root).unk_10() as usize;
     platform::read_u8(table + c as usize)
 }
@@ -6576,7 +6599,7 @@ pub unsafe fn dvd_compare_disc_header_801d0710(a: *const u8, b: *const u8) -> u3
 /// medium - the tables and string pointers are explicit; the meaning of the
 /// reported value is not established.
 pub unsafe fn dvd_report_error_801d0800() {
-    let value = platform::read_u32(sda2(-0x4DC8));
+    let value = platform::read_u32(sda2(DVD_REPORT_ERROR_VALUE_SDA));
 
     let kind = call0_ret(DVD_GET_ERROR_KIND) as u8;
     platform::call1(DVD_SET_VIDEO_MODE, if kind == 0 { 1 } else { 0 });
@@ -6663,7 +6686,7 @@ pub unsafe fn dvd_set_error_reporter_801d08d0(enable: u32) -> u32 {
 /// # Confidence
 /// high - the branch-to-table selection is transcribed literally.
 unsafe fn dvd_report_unauthorized() -> u32 {
-    let value = platform::read_u32(sda2(-0x4DC0));
+    let value = platform::read_u32(sda2(DVD_REPORT_UNAUTHORIZED_VALUE_SDA));
 
     let kind = call0_ret(DVD_GET_ERROR_KIND) as u8;
     platform::call1(DVD_SET_VIDEO_MODE, if kind == 0 { 1 } else { 0 });
@@ -14607,7 +14630,7 @@ pub unsafe fn gx_set_viewport_801c9b40() {
     // `fmuls`/`fadds`, single rounding per op) built from `+0x544`..`+0x560`
     // and the SDA2 floats at `r2 - 0x4DD0` (scale) and `r2 - 0x4DCC` (bias).
     let state = gx_state_base();
-    let scale = platform::read_f32(sda2(-0x4DD0));
+    let scale = platform::read_f32(sda2(GX_VIEWPORT_SCALE_SDA));
     let x = GXRenderState801c1b10::at(state as usize).unk_544();
     let y = GXRenderState801c1b10::at(state as usize).unk_548();
     let w = GXRenderState801c1b10::at(state as usize).unk_54c();
@@ -14616,7 +14639,7 @@ pub unsafe fn gx_set_viewport_801c9b40() {
     let far = GXRenderState801c1b10::at(state as usize).unk_558();
     let offset = GXRenderState801c1b10::at(state as usize).unk_55c();
     let depth = GXRenderState801c1b10::at(state as usize).unk_560();
-    let bias = platform::read_f32(sda2(-0x4DCC));
+    let bias = platform::read_f32(sda2(GX_VIEWPORT_BIAS_SDA));
     let sx = w * scale;
     let sy = -h * scale;
     let far_depth = far * depth;
@@ -14657,7 +14680,7 @@ pub unsafe fn gx_set_viewport_801c9b40() {
 pub unsafe fn gx_set_viewport_jitter(a: f64, b: f64, c: f64, d: f64, e: f64, f: f64, adjust: i32) {
     let state = gx_state_base();
     let b = if adjust == 0 {
-        (b - platform::read_f32(sda2(-0x4DD0)) as f64) as f32
+        (b - platform::read_f32(sda2(GX_VIEWPORT_SCALE_SDA)) as f64) as f32
     } else {
         b as f32
     };
@@ -21069,9 +21092,9 @@ pub unsafe fn gx_set_projectionv(src: usize) {
 pub unsafe fn gx_get_projectionv(out: usize) {
     let state = gx_state_base();
     let word = if GXRenderState801c1b10::at(state as usize).unk_528() == 0 {
-        platform::read_u32(sda2(-0x4DD8))
+        platform::read_u32(sda2(GX_PROJECTION_WORD_B_SDA))
     } else {
-        platform::read_u32(sda2(-0x4DD4))
+        platform::read_u32(sda2(GX_PROJECTION_WORD_A_SDA))
     };
     platform::write_u32(out, word);
     platform::write_f32(out + 0x04, GXRenderState801c1b10::at(state as usize).unk_52c());
@@ -26679,9 +26702,9 @@ pub unsafe fn c_quat_mtx(out: usize, m: usize) {
         }
         // observed: the two indices come from the `0x802F6AD0` word table.
         let table = [
-            platform::read_u32(0x802F_6AD0) as usize,
-            platform::read_u32(0x802F_6AD4) as usize,
-            platform::read_u32(0x802F_6AD8) as usize,
+            platform::read_u32(NW4R_DATA_802F6AD0) as usize,
+            platform::read_u32(NW4R_DATA_802F6AD4) as usize,
+            platform::read_u32(NW4R_DATA_802F6AD8) as usize,
         ];
         let j = table[i];
         let k = table[j];
@@ -28032,10 +28055,10 @@ pub unsafe fn gx_init(base: u32, size: u32) -> u32 {
     GXRenderState801c1b10::at(state as usize).set_unk_148(pack | 0x2000_0000);
     let pack = GXRenderState801c1b10::at(state as usize).unk_14c() & 0xFF_FFFF;
     GXRenderState801c1b10::at(state as usize).set_unk_14c(pack | 0x2100_0000);
-    let word_a = platform::read_u32(sda2(-0x4EF4));
+    let word_a = platform::read_u32(sda2(GX_STATE_WORD_A_SDA));
     let pack = GXRenderState801c1b10::at(state as usize).unk_220() & 0xFF_FFFF;
     GXRenderState801c1b10::at(state as usize).set_unk_220(pack | 0x4100_0000);
-    let word_b = platform::read_u32(sda2(-0x4EF0));
+    let word_b = platform::read_u32(sda2(SDA_GX_MATRIX_OFF));
     let pack = GXRenderState801c1b10::at(state as usize).unk_224() & 0xFF_FFFF;
     GXRenderState801c1b10::at(state as usize).set_unk_224(pack | 0x4200_0000);
     let pack = GXRenderState801c1b10::at(state as usize).unk_228() & 0xFF_FFFF;
@@ -33295,7 +33318,7 @@ pub unsafe fn fn_801c1ae0(index: u32) -> u32 {
     if index >= 0x14 {
         return 0;
     }
-    let base = crate::platform::read_u32(crate::runtime::os::sda2(-0x4EF8));
+    let base = crate::platform::read_u32(crate::runtime::os::sda2(GX_STATE_SLOT));
     base.wrapping_add(index << 4).wrapping_add(0x3D8)
 }
 
@@ -33327,7 +33350,7 @@ pub unsafe fn fn_801cab00(result: u32, block: usize) {
 /// # Confidence
 /// high - transcribed from the listing.
 pub unsafe fn fn_801cac50() {
-    crate::platform::call1(0x801B_5D80, crate::runtime::os::sda(-0x4D88) as u32);
+    crate::platform::call1(0x801B_5D80, crate::runtime::os::sda(DVD_SDA_4D88) as u32);
 }
 
 /// Forwards to the error reporter call at `0x801D0950`.
@@ -33369,10 +33392,10 @@ pub unsafe fn fn_801cb2c0() {
 /// # Confidence
 /// high - transcribed from the listing.
 pub unsafe fn fn_801cd9e0() {
-    if crate::platform::read_u32(crate::runtime::os::sda(-0x4D2C)) != 0 {
+    if crate::platform::read_u32(crate::runtime::os::sda(DVD_COVER_REGS_PREPARED_SDA)) != 0 {
         return;
     }
-    crate::platform::write_u32(crate::runtime::os::sda(-0x4D2C), 1);
+    crate::platform::write_u32(crate::runtime::os::sda(DVD_COVER_REGS_PREPARED_SDA), 1);
     crate::platform::call1(0x801D_3280, 0x801C_D850);
 }
 
@@ -33387,7 +33410,7 @@ pub unsafe fn fn_801cd9e0() {
 /// # Confidence
 /// high - transcribed from the listing.
 pub unsafe fn fn_801cf490() {
-    crate::platform::call1(0x801B_5D80, crate::runtime::os::sda(-0x4D88) as u32);
+    crate::platform::call1(0x801B_5D80, crate::runtime::os::sda(DVD_SDA_4D88) as u32);
 }
 
 /// Stores the word at `r13-0x4D20`.
@@ -33401,7 +33424,7 @@ pub unsafe fn fn_801cf490() {
 /// # Confidence
 /// high - transcribed from the listing.
 pub unsafe fn fn_801cf4a0(value: u32) {
-    crate::platform::write_u32(crate::runtime::os::sda(-0x4D20), value);
+    crate::platform::write_u32(crate::runtime::os::sda(DVD_SDA_4D20), value);
 }
 
 /// Sets the flag at `r13-0x4D1C`.
@@ -33415,7 +33438,7 @@ pub unsafe fn fn_801cf4a0(value: u32) {
 /// # Confidence
 /// high - transcribed from the listing.
 pub unsafe fn fn_801cf8e0() {
-    crate::platform::write_u32(crate::runtime::os::sda(-0x4D1C), 1);
+    crate::platform::write_u32(crate::runtime::os::sda(DVD_SDA_4D1C), 1);
 }
 
 /// Calls the hook at `r13-0x4CC0`, if set, with 1 for a zero result and 2 otherwise.
@@ -33429,7 +33452,7 @@ pub unsafe fn fn_801cf8e0() {
 /// # Confidence
 /// high - transcribed from the listing.
 pub unsafe fn fn_801cfcf0(result: u32) {
-    let hook = crate::platform::read_u32(crate::runtime::os::sda(-0x4CC0)) as usize;
+    let hook = crate::platform::read_u32(crate::runtime::os::sda(DVD_RESULT_HOOK_SDA)) as usize;
     if hook != 0 {
         crate::platform::call2(hook, if result == 0 { 1 } else { 2 }, 0);
     }
@@ -33446,8 +33469,8 @@ pub unsafe fn fn_801cfcf0(result: u32) {
 /// # Confidence
 /// high - transcribed from the listing.
 pub unsafe fn fn_801d0970(value: u32) {
-    crate::platform::write_u32(crate::runtime::os::sda(-0x4CB0), value);
-    crate::platform::write_u32(crate::runtime::os::sda(-0x6048), 1);
+    crate::platform::write_u32(crate::runtime::os::sda(DVD_SLOT_VALUE_B_SDA), value);
+    crate::platform::write_u32(crate::runtime::os::sda(DVD_SLOT_VALUE_B_SET_SDA), 1);
 }
 
 /// Forwards to `0x801D0F20`.
@@ -33475,8 +33498,8 @@ pub unsafe fn fn_801d0c00() {
 /// # Confidence
 /// high - transcribed from the listing.
 pub unsafe fn fn_801d0c10(value: u32) {
-    crate::platform::write_u32(crate::runtime::os::sda(-0x4CA8), value);
-    crate::platform::write_u32(crate::runtime::os::sda(-0x6040), 1);
+    crate::platform::write_u32(crate::runtime::os::sda(DVD_SLOT_VALUE_A_SDA), value);
+    crate::platform::write_u32(crate::runtime::os::sda(DVD_SLOT_VALUE_A_SET_SDA), 1);
 }
 
 /// Sets the flag at `r13-0x603C`.
@@ -33490,7 +33513,7 @@ pub unsafe fn fn_801d0c10(value: u32) {
 /// # Confidence
 /// high - transcribed from the listing.
 pub unsafe fn fn_801d0c20() {
-    crate::platform::write_u32(crate::runtime::os::sda(-0x603C), 1);
+    crate::platform::write_u32(crate::runtime::os::sda(DVD_SLOT_FLAG_C_SDA), 1);
 }
 
 /// Allocates from the heap an allocator wraps (`+4`) with its direction word (`+8`), through `0x801D4460`.
