@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::{DActor, DBaseActor};
+use crate::game::layouts::{DaCageBlock};
 
 
 /// Loads the `lift_zen_kaiten` BRRES and binds the pane named by the caller.
@@ -50,9 +51,9 @@ pub unsafe fn fn_80668670(actor: usize, pane: u32) {
         crate::platform::rel(0x807E_8750u32),
         crate::platform::rel(0x807E_8730u32)
     );
-    platform::write_u32(actor + 0x408, resource);
+    DaCageBlock::at(actor).set_unk_408(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + 0x408, pane);
+    let model = abi_call2!(0x8023_9E30, actor + DaCageBlock::OFFSET_UNK_408, pane);
     let mut binding = crate::platform::GuestLocal::new( [0u32; 4]);
     binding[0] = model;
     abi_call6!(
