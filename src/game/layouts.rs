@@ -14669,6 +14669,20 @@ impl DaEnFireSnake {
     #[inline] pub unsafe fn set_self_ptr(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_SELF_PTR, v) }
 }
 
+/// `daEnGessoOther_c` : `dActor_c`
+#[derive(Clone, Copy)]
+pub struct DaEnGessoOther { pub addr: u32 }
+impl DaEnGessoOther {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor(&self) -> DActor { DActor { addr: self.addr } }
+    pub const OFFSET_UNK_1030: usize = 0x1030;
+    #[inline] pub unsafe fn unk_1030(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_1030) }
+    #[inline] pub unsafe fn set_unk_1030(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_1030, v) }
+}
+
 /// `daEnGesso_c` : `dEn_c`
 #[derive(Clone, Copy)]
 pub struct DaEnGesso { pub addr: u32 }
@@ -26562,6 +26576,11 @@ mod tests {
         assert_eq!(DaEnFireSnake::OFFSET_UNK_14CC, 0x14cc);
         assert_eq!(DaEnFireSnake::OFFSET_UNK_14D0, 0x14d0);
         assert_eq!(DaEnFireSnake::OFFSET_SELF_PTR, 0x14d4);
+    }
+
+    #[test]
+    fn da_en_gesso_other_c_layout() {
+        assert_eq!(DaEnGessoOther::OFFSET_UNK_1030, 0x1030);
     }
 
     #[test]

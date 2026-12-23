@@ -7,7 +7,7 @@
 
 use crate::game::enemies::*;
 use super::common_ag::*;
-use crate::game::layouts::{AgOwnerChainNode, DActor, DBaseActor, DEn, DaEnGesso, FBase};
+use crate::game::layouts::{AgHolder, AgOwnerChainNode, DActor, DBaseActor, DEn, DaEnGesso, DaEnGessoOther, FBase};
 
 /// The float 0.0.
 const ZERO: usize = 0x80B2_D3D8;
@@ -126,8 +126,9 @@ pub unsafe fn fn_80a627f0(actor: usize) {
     platform::in_frame(crate::platform::rel(0x80A6_1B60u32), || fn_80a61b60(actor));
     fn_80a61b20(actor);
     let holder = platform::read_u32(crate::game::layouts::DaEnGesso::at(actor as usize).body_holder_addr() as usize) as usize;
+    let holder_holder_obj = AgHolder::at(holder as usize);
     call1(
-        platform::read_u32(holder + 0x1C) as usize,
+        holder_holder_obj.unk_1c() as usize,
         gesso.body_holder_addr(),
     );
     fn_80a61e60(actor);
@@ -219,8 +220,9 @@ pub unsafe fn fn_80a62c10(actor: usize) {
     platform::in_frame(crate::platform::rel(0x80A6_1B60u32), || fn_80a61b60(actor));
     fn_80a61b20(actor);
     let holder = platform::read_u32(crate::game::layouts::DaEnGesso::at(actor as usize).body_holder_addr() as usize) as usize;
+    let holder_holder_obj = AgHolder::at(holder as usize);
     call1(
-        platform::read_u32(holder + 0x1C) as usize,
+        holder_holder_obj.unk_1c() as usize,
         gesso.body_holder_addr(),
     );
     call1(D_BASE_ACTOR_CALC_SPEED_X, actor as u32);
@@ -331,8 +333,9 @@ pub unsafe fn fn_80a62e20(actor: usize) {
     platform::in_frame(crate::platform::rel(0x80A6_1B60u32), || fn_80a61b60(actor));
     fn_80a61b20(actor);
     let holder = platform::read_u32(crate::game::layouts::DaEnGesso::at(actor as usize).body_holder_addr() as usize) as usize;
+    let holder_holder_obj = AgHolder::at(holder as usize);
     call1(
-        platform::read_u32(holder + 0x1C) as usize,
+        holder_holder_obj.unk_1c() as usize,
         gesso.body_holder_addr(),
     );
     call1(D_BASE_ACTOR_CALC_SPEED_X, actor as u32);
@@ -397,8 +400,9 @@ pub unsafe fn fn_80a62f80(actor: usize) {
     platform::in_frame(crate::platform::rel(0x80A6_1B60u32), || fn_80a61b60(actor));
     fn_80a61b20(actor);
     let holder = platform::read_u32(crate::game::layouts::DaEnGesso::at(actor as usize).body_holder_addr() as usize) as usize;
+    let holder_holder_obj = AgHolder::at(holder as usize);
     call1(
-        platform::read_u32(holder + 0x1C) as usize,
+        holder_holder_obj.unk_1c() as usize,
         gesso.body_holder_addr(),
     );
     call1(D_BASE_ACTOR_CALC_SPEED_X, actor as u32);
@@ -458,8 +462,9 @@ pub unsafe fn fn_80a630d0(actor: usize) {
     platform::in_frame(crate::platform::rel(0x80A6_1B60u32), || fn_80a61b60(actor));
     fn_80a61b20(actor);
     let holder = platform::read_u32(crate::game::layouts::DaEnGesso::at(actor as usize).body_holder_addr() as usize) as usize;
+    let holder_holder_obj = AgHolder::at(holder as usize);
     call1(
-        platform::read_u32(holder + 0x1C) as usize,
+        holder_holder_obj.unk_1c() as usize,
         gesso.body_holder_addr(),
     );
     call1(D_BASE_ACTOR_CALC_SPEED_X, actor as u32);
@@ -560,8 +565,9 @@ pub unsafe fn fn_80a63270(actor: usize) {
     platform::in_frame(crate::platform::rel(0x80A6_1B60u32), || fn_80a61b60(actor));
     fn_80a61b20(actor);
     let holder = platform::read_u32(crate::game::layouts::DaEnGesso::at(actor as usize).body_holder_addr() as usize) as usize;
+    let holder_holder_obj = AgHolder::at(holder as usize);
     call1(
-        platform::read_u32(holder + 0x1C) as usize,
+        holder_holder_obj.unk_1c() as usize,
         gesso.body_holder_addr(),
     );
     fn_80a61e60(actor);
@@ -688,8 +694,9 @@ pub unsafe fn fn_80a63480(actor: usize) {
     platform::in_frame(crate::platform::rel(0x80A6_1B60u32), || fn_80a61b60(actor));
     fn_80a61b20(actor);
     let holder = platform::read_u32(crate::game::layouts::DaEnGesso::at(actor as usize).body_holder_addr() as usize) as usize;
+    let holder_holder_obj = AgHolder::at(holder as usize);
     call1(
-        platform::read_u32(holder + 0x1C) as usize,
+        holder_holder_obj.unk_1c() as usize,
         gesso.body_holder_addr(),
     );
 
@@ -698,7 +705,7 @@ pub unsafe fn fn_80a63480(actor: usize) {
     let masks = platform::read_u32(DAT_8042A078) as usize;
     let low_mask = platform::read_u32(masks);
     let high_mask = platform::read_u32(masks + 4);
-    if (platform::read_u32(actor + 0x35C) & high_mask) != 0
+    if (platform::read_u32(actor + DActor::OFFSET_UNK_358 + 4) & high_mask) != 0
         || (platform::read_u32(act.unk_358_addr() as usize) & low_mask) != 0
     {
         if crate::game::layouts::DaEnGesso::at(actor as usize).grow_latch() == 0 {
@@ -748,12 +755,13 @@ pub unsafe fn fn_80a63b70(actor: usize) {
     let gesso = DaEnGesso::at(actor);
     fn_80a61b20(actor);
     let holder = platform::read_u32(crate::game::layouts::DaEnGesso::at(actor as usize).body_holder_addr() as usize) as usize;
+    let holder_holder_obj = AgHolder::at(holder as usize);
     call1(
-        platform::read_u32(holder + 0x1C) as usize,
+        holder_holder_obj.unk_1c() as usize,
         gesso.body_holder_addr(),
     );
     let target = (crate::game::layouts::DaEnGesso::at(actor as usize).turn_target() as i16) as i32;
-    if call3(S_LIB_CHASE_ANGLE, (actor + 0x104) as u32, target as u32, 0x80) != 0 {
+    if call3(S_LIB_CHASE_ANGLE, (actor + DBaseActor::OFFSET_ANGLE + 4) as u32, target as u32, 0x80) != 0 {
         call2(
             vmethod(actor, VPTR, 0xD4),
             actor as u32,
@@ -791,12 +799,13 @@ pub unsafe fn fn_80a63c10(actor: usize) {
     let gesso = DaEnGesso::at(actor);
     fn_80a61b20(actor);
     let holder = platform::read_u32(crate::game::layouts::DaEnGesso::at(actor as usize).body_holder_addr() as usize) as usize;
+    let holder_holder_obj = AgHolder::at(holder as usize);
     call1(
-        platform::read_u32(holder + 0x1C) as usize,
+        holder_holder_obj.unk_1c() as usize,
         gesso.body_holder_addr(),
     );
     let target = (crate::game::layouts::DaEnGesso::at(actor as usize).turn_target() as i16) as i32;
-    let arrived = call3(S_LIB_CHASE_ANGLE, (actor + 0x104) as u32, target as u32, 0x80) != 0;
+    let arrived = call3(S_LIB_CHASE_ANGLE, (actor + DBaseActor::OFFSET_ANGLE + 4) as u32, target as u32, 0x80) != 0;
 
     let moved = crate::game::layouts::DBaseActor::at(actor as usize).pos().x() + read_f32(crate::platform::rel(DAT_80B2D480));
     crate::game::layouts::DBaseActor::at(actor as usize).pos().set_x(moved);
@@ -840,12 +849,13 @@ pub unsafe fn fn_80a63ce0(actor: usize) {
     let gesso = DaEnGesso::at(actor);
     fn_80a61b20(actor);
     let holder = platform::read_u32(crate::game::layouts::DaEnGesso::at(actor as usize).body_holder_addr() as usize) as usize;
+    let holder_holder_obj = AgHolder::at(holder as usize);
     call1(
-        platform::read_u32(holder + 0x1C) as usize,
+        holder_holder_obj.unk_1c() as usize,
         gesso.body_holder_addr(),
     );
     let target = (crate::game::layouts::DaEnGesso::at(actor as usize).turn_target() as i16) as i32;
-    let arrived = call3(S_LIB_CHASE_ANGLE, (actor + 0x104) as u32, target as u32, 0x80) != 0;
+    let arrived = call3(S_LIB_CHASE_ANGLE, (actor + DBaseActor::OFFSET_ANGLE + 4) as u32, target as u32, 0x80) != 0;
 
     let moved = crate::game::layouts::DBaseActor::at(actor as usize).pos().x() - read_f32(crate::platform::rel(DAT_80B2D480));
     crate::game::layouts::DBaseActor::at(actor as usize).pos().set_x(moved);
@@ -884,8 +894,9 @@ pub unsafe fn fn_80a63dd0(actor: usize) {
     let gesso = DaEnGesso::at(actor);
     fn_80a61b20(actor);
     let holder = platform::read_u32(crate::game::layouts::DaEnGesso::at(actor as usize).body_holder_addr() as usize) as usize;
+    let holder_holder_obj = AgHolder::at(holder as usize);
     call1(
-        platform::read_u32(holder + 0x1C) as usize,
+        holder_holder_obj.unk_1c() as usize,
         gesso.body_holder_addr(),
     );
     let next = crate::game::layouts::DaEnGesso::at(actor as usize).timer().wrapping_sub(1);
@@ -925,12 +936,13 @@ pub unsafe fn fn_80a63e60(actor: usize) {
     let gesso = DaEnGesso::at(actor);
     fn_80a61b20(actor);
     let holder = platform::read_u32(crate::game::layouts::DaEnGesso::at(actor as usize).body_holder_addr() as usize) as usize;
+    let holder_holder_obj = AgHolder::at(holder as usize);
     call1(
-        platform::read_u32(holder + 0x1C) as usize,
+        holder_holder_obj.unk_1c() as usize,
         gesso.body_holder_addr(),
     );
     let target = (crate::game::layouts::DaEnGesso::at(actor as usize).turn_target() as i16) as i32;
-    if call3(S_LIB_CHASE_ANGLE, (actor + 0x104) as u32, target as u32, 0x80) != 0 {
+    if call3(S_LIB_CHASE_ANGLE, (actor + DBaseActor::OFFSET_ANGLE + 4) as u32, target as u32, 0x80) != 0 {
         call2(
             vmethod(actor, VPTR, 0xD4),
             actor as u32,
@@ -1291,7 +1303,7 @@ pub unsafe fn fn_80a641f0(this: usize) {
     }
     crate::game::layouts::DBaseActor::at(this as usize).set_forward_speed(next);
 
-    let arrived = call3(S_LIB_CHASE_ANGLE, (this + 0x104) as u32, 0, 0x80);
+    let arrived = call3(S_LIB_CHASE_ANGLE, (this + DBaseActor::OFFSET_ANGLE + 4) as u32, 0, 0x80);
     if arrived != 0
         && crate::game::layouts::DBaseActor::at(this as usize).forward_speed() <= floor
         && call1(FANM_IS_STOP, gesso.anim_holder_addr()) != 0
@@ -1417,7 +1429,7 @@ pub unsafe fn fn_80a638f0(this: usize) {
     call4_f64(
         S_LIB_CHASE_ANGLE,
         base as f64,
-        (this + 0x104) as u32,
+        (this + DBaseActor::OFFSET_ANGLE + 4) as u32,
         crate::game::layouts::DaEnGesso::at(this as usize).turn_target() as i16 as i32 as u32,
         0x80,
     );
@@ -1474,7 +1486,7 @@ pub unsafe fn fn_80a63a30(this: usize) {
     call4_f64(
         S_LIB_CHASE_ANGLE,
         base as f64,
-        (this + 0x104) as u32,
+        (this + DBaseActor::OFFSET_ANGLE + 4) as u32,
         crate::game::layouts::DaEnGesso::at(this as usize).turn_target() as i16 as i32 as u32,
         0x80,
     );
@@ -1520,10 +1532,11 @@ pub unsafe fn fn_80a637e0(this: usize) {
     let gesso = DaEnGesso::at(this);
     fn_80a61b20(this);
     let owner = platform::read_u32(crate::game::layouts::DaEnGesso::at(this as usize).body_holder_addr() as usize) as usize;
-    call1(platform::read_u32(owner + 0x1C) as usize, gesso.body_holder_addr());
+    let owner_holder_obj = AgHolder::at(owner as usize);
+    call1(owner_holder_obj.unk_1c() as usize, gesso.body_holder_addr());
 
     let target = (crate::game::layouts::DaEnGesso::at(this as usize).turn_target() as i16) as i32;
-    call3(S_LIB_CHASE_ANGLE, (this + 0x104) as u32, target as u32, 0x80);
+    call3(S_LIB_CHASE_ANGLE, (this + DBaseActor::OFFSET_ANGLE + 4) as u32, target as u32, 0x80);
 
     let near = read_f32(crate::platform::rel(W154_F32_80B2D2E4));
     let far = read_f32(crate::platform::rel(W154_F32_80B2D47C)) + near;
@@ -1656,7 +1669,7 @@ pub unsafe fn fn_80a61830(actor: usize) {
     ) as usize;
     gesso.set_model(model as u32);
 
-    let body_clip = call2(RES_FILE_GET_RES_MDL, (actor + 0x540) as u32, crate::platform::rel(STR_GESSO) as u32) as usize;
+    let body_clip = call2(RES_FILE_GET_RES_MDL, (actor + DaEnGesso::OFFSET_MODEL) as u32, crate::platform::rel(STR_GESSO) as u32) as usize;
     let mut body_slot = crate::platform::GuestLocal::new( [body_clip as u32]);
     call6(
         MDL_CREATE,
@@ -1671,7 +1684,7 @@ pub unsafe fn fn_80a61830(actor: usize) {
 
     let break_clip = call2(
         RES_FILE_GET_RES_ANM_CHR,
-        (actor + 0x540) as u32,
+        (actor + DaEnGesso::OFFSET_MODEL) as u32,
         platform::read_u32(crate::platform::rel(PTR_BREAK_80B2D360)),
     ) as usize;
     let mut body_slot = crate::platform::GuestLocal::new( [body_clip as u32]);
@@ -1746,7 +1759,7 @@ pub unsafe fn fn_80a61a80(frame: f64, blend: f64, actor: usize, index: u32, flag
     let gesso = DaEnGesso::at(actor);
     gesso.set_clip_index(index as u8);
     let mut clip = call2(RES_FILE_GET_RES_ANM_CHR,
-        (actor + 0x540) as u32,
+        (actor + DaEnGesso::OFFSET_MODEL) as u32,
         platform::read_u32(crate::platform::rel(PTR_BREAK_80B2D360) + index as usize * 4),
     ) as usize;
     let mut clip_slot = crate::platform::GuestLocal::new( [clip as u32]);
@@ -1868,7 +1881,7 @@ pub unsafe fn fn_80a61bb0(actor: usize) {
     call2(
         M_MTX_MULT_VEC_ZERO,
         matrix.as_ptr() as u32,
-        (actor + 0x710) as u32,
+        (actor + DaEnGesso::OFFSET_SNAPSHOT_X) as u32,
     );
 }
 
@@ -2109,12 +2122,13 @@ pub unsafe fn fn_80a61eb0(actor: usize) -> bool {
     let body = DBaseActor::at(actor);
     let mut scratch = crate::platform::GuestLocal::new( [0u32; 5]);
     let other = call2(D_ACTOR_SEARCH_NEAR_PLAYER, actor as u32, scratch.as_mut_ptr() as u32) as usize;
+    let other_obj = DaEnGessoOther::at(other as usize);
     let other_body = DBaseActor::at(other as usize);
     if other == 0 {
         false
     } else {
         body.pos().y()
-            < other_body.pos().y() + read_f32(other + 0x1030) + read_f32(crate::platform::rel(DAT_80B2D2DC))
+            < other_body.pos().y() + other_obj.unk_1030() + read_f32(crate::platform::rel(DAT_80B2D2DC))
     }
 }
 
@@ -2147,12 +2161,13 @@ pub unsafe fn fn_80a61f20(actor: usize) -> bool {
     let body = DBaseActor::at(actor);
     let mut scratch = crate::platform::GuestLocal::new( [0u32; 5]);
     let other = call2(D_ACTOR_SEARCH_NEAR_PLAYER, actor as u32, scratch.as_mut_ptr() as u32) as usize;
+    let other_obj = DaEnGessoOther::at(other as usize);
     let other_body = DBaseActor::at(other as usize);
     if other == 0 {
         false
     } else {
         body.pos().y()
-            < other_body.pos().y() + read_f32(other + 0x1030) + read_f32(crate::platform::rel(DAT_80B2D2E0))
+            < other_body.pos().y() + other_obj.unk_1030() + read_f32(crate::platform::rel(DAT_80B2D2E0))
     }
 }
 
