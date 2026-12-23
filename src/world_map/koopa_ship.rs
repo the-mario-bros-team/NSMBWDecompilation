@@ -821,7 +821,7 @@ pub unsafe fn fn_8076fc60(this: usize) {
             platform::read_f32(crate::platform::rel(0x8081_6C4C)),
             object as u32,
             routes as u32,
-            platform::read_u32(crate::platform::rel(0x8081_6C44)),
+            u32::from(platform::read_u8(crate::platform::rel(0x8081_6C44))),
         );
     }
     config[1] = platform::read_u32(crate::platform::rel(0x8081_6C34));
