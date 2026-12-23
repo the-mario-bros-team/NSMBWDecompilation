@@ -369,7 +369,7 @@ pub unsafe fn fn_80c1a650(actor: usize) {
     DaEnBossIggy::at(actor).set_unk_6a8(secondary[0]);
     platform::call5(
         0x8016_6BD0,
-        (actor + DaEnBossIggy::OFFSET_UNK_6AC) as u32,
+        (actor + DaEnBossIggy::OFFSET_TEX_PAT_ANIM) as u32,
         (actor + DEnTorideKokoopa::OFFSET_MODEL) as u32,
         secondary.as_mut_ptr() as u32,
         0,
@@ -379,12 +379,12 @@ pub unsafe fn fn_80c1a650(actor: usize) {
         0x8016_9F80,
         platform::read_f32(crate::platform::rel(0x80C5_7A1C)) as f64,
         (actor + DEnTorideKokoopa::OFFSET_MODEL) as u32,
-        (actor + DaEnBossIggy::OFFSET_UNK_6AC) as u32,
+        (actor + DaEnBossIggy::OFFSET_TEX_PAT_ANIM) as u32,
     );
     call_f64_2(
         0x8016_6F10,
         platform::read_f32(crate::platform::rel(0x80C5_7A18)) as f64,
-        (actor + DaEnBossIggy::OFFSET_UNK_6AC) as u32,
+        (actor + DaEnBossIggy::OFFSET_TEX_PAT_ANIM) as u32,
         0,
     );
     DBaseActor::at(actor as usize).pos().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(0x80C5_7A80))));

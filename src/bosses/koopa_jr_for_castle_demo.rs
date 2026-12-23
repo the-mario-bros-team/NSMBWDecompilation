@@ -107,24 +107,24 @@ pub unsafe fn fn_806bca10(actor: usize) {
 /// # Confidence
 /// high - the animation name, constants and angle-table lookup are explicit.
 pub unsafe fn fn_806bcc20(actor: usize) {
-    let mut clip = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, actor + DaKoopaJrForCastleDemo::OFFSET_UNK_600, crate::platform::rel(0x807F_69BCu32))]);
+    let mut clip = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, actor + DaKoopaJrForCastleDemo::OFFSET_RES_FILE, crate::platform::rel(0x807F_69BCu32))]);
     abi_call4!(
         0x8016_51F0,
-        actor + DaKoopaJrForCastleDemo::OFFSET_UNK_644,
-        actor + DaKoopaJrForCastleDemo::OFFSET_UNK_604,
+        actor + DaKoopaJrForCastleDemo::OFFSET_CHR_ANIM,
+        actor + DaKoopaJrForCastleDemo::OFFSET_MODEL,
         clip.as_mut_ptr() as u32,
         1
     );
     call_f32_u32x2(
         0x8016_9F80,
         platform::read_f32(crate::platform::rel(0x807C_AD84)),
-        (actor + DaKoopaJrForCastleDemo::OFFSET_UNK_604) as u32,
-        (actor + DaKoopaJrForCastleDemo::OFFSET_UNK_644) as u32,
+        (actor + DaKoopaJrForCastleDemo::OFFSET_MODEL) as u32,
+        (actor + DaKoopaJrForCastleDemo::OFFSET_CHR_ANIM) as u32,
     );
     call_f32_u32(
         0x8016_80E0,
         platform::read_f32(crate::platform::rel(0x807C_AD80)),
-        (actor + DaKoopaJrForCastleDemo::OFFSET_UNK_644) as u32,
+        (actor + DaKoopaJrForCastleDemo::OFFSET_CHR_ANIM) as u32,
     );
 
     let variant = abi_call2!(0x8009_6240, actor, actor + DBaseActor::OFFSET_POS) as u8;
@@ -158,7 +158,7 @@ pub unsafe fn fn_806bcc20(actor: usize) {
 /// # Confidence
 /// high - every call and store is explicit.
 pub unsafe fn fn_806bccf0(actor: usize) {
-    vmethod0(actor + DaKoopaJrForCastleDemo::OFFSET_UNK_604, 0x1C);
+    vmethod0(actor + DaKoopaJrForCastleDemo::OFFSET_MODEL, 0x1C);
     abi_call1!(0x8006_CDE0, actor);
     abi_call1!(0x8009_55F0, actor);
     if abi_call1!(0x8007_2BC0, actor + DActor::OFFSET_BC) != 0 {
@@ -166,7 +166,7 @@ pub unsafe fn fn_806bccf0(actor: usize) {
     }
     let angle = actor_method0(actor, 0x40C) as u16 as i16;
     abi_call2!(0x8009_B980, actor, angle as i32 as u32);
-    if abi_call1!(0x8016_9020, actor + DaKoopaJrForCastleDemo::OFFSET_UNK_644) != 0 {
+    if abi_call1!(0x8016_9020, actor + DaKoopaJrForCastleDemo::OFFSET_CHR_ANIM) != 0 {
         actor_method1(actor, 0xD4, crate::platform::rel(0x8082_C908));
     }
 }
@@ -196,24 +196,24 @@ pub unsafe fn fn_806bccf0(actor: usize) {
 /// # Confidence
 /// high - the name, constants and all three stores are explicit.
 pub unsafe fn fn_806bcdb0(actor: usize) {
-    let mut clip = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, actor + DaKoopaJrForCastleDemo::OFFSET_UNK_600, crate::platform::rel(0x807F_69B4u32))]);
+    let mut clip = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, actor + DaKoopaJrForCastleDemo::OFFSET_RES_FILE, crate::platform::rel(0x807F_69B4u32))]);
     abi_call4!(
         0x8016_51F0,
-        actor + DaKoopaJrForCastleDemo::OFFSET_UNK_644,
-        actor + DaKoopaJrForCastleDemo::OFFSET_UNK_604,
+        actor + DaKoopaJrForCastleDemo::OFFSET_CHR_ANIM,
+        actor + DaKoopaJrForCastleDemo::OFFSET_MODEL,
         clip.as_mut_ptr() as u32,
         0
     );
     call_f32_u32x2(
         0x8016_9F80,
         platform::read_f32(crate::platform::rel(0x807C_AD84)),
-        (actor + DaKoopaJrForCastleDemo::OFFSET_UNK_604) as u32,
-        (actor + DaKoopaJrForCastleDemo::OFFSET_UNK_644) as u32,
+        (actor + DaKoopaJrForCastleDemo::OFFSET_MODEL) as u32,
+        (actor + DaKoopaJrForCastleDemo::OFFSET_CHR_ANIM) as u32,
     );
     call_f32_u32(
         0x8016_80E0,
         platform::read_f32(crate::platform::rel(0x807C_AD80)),
-        (actor + DaKoopaJrForCastleDemo::OFFSET_UNK_644) as u32,
+        (actor + DaKoopaJrForCastleDemo::OFFSET_CHR_ANIM) as u32,
     );
 
     DActor::at(actor as usize).set_facing(DActor::at(actor as usize).facing() ^ 1);
@@ -253,7 +253,7 @@ pub unsafe fn fn_806bcdb0(actor: usize) {
 /// is reproduced literally; the signed-integer conversion through
 /// `0x807CAD90` is modelled as `i32 as f32`.
 pub unsafe fn fn_806bce60(actor: usize) {
-    vmethod0(actor + DaKoopaJrForCastleDemo::OFFSET_UNK_604, 0x1C);
+    vmethod0(actor + DaKoopaJrForCastleDemo::OFFSET_MODEL, 0x1C);
     abi_call1!(0x8006_CDE0, actor);
     abi_call1!(0x8009_55F0, actor);
     if abi_call1!(0x8007_2BC0, actor + DActor::OFFSET_BC) != 0 {
@@ -266,46 +266,46 @@ pub unsafe fn fn_806bce60(actor: usize) {
             DActor::at(actor as usize).set_action_state(DActor::at(actor as usize).action_state() + 1);
         }
     } else if state == 2 {
-        let mut clip = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, actor + DaKoopaJrForCastleDemo::OFFSET_UNK_600, crate::platform::rel(0x807F_69C8u32))]);
+        let mut clip = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, actor + DaKoopaJrForCastleDemo::OFFSET_RES_FILE, crate::platform::rel(0x807F_69C8u32))]);
         abi_call4!(
             0x8016_51F0,
-            actor + DaKoopaJrForCastleDemo::OFFSET_UNK_644,
-            actor + DaKoopaJrForCastleDemo::OFFSET_UNK_604,
+            actor + DaKoopaJrForCastleDemo::OFFSET_CHR_ANIM,
+            actor + DaKoopaJrForCastleDemo::OFFSET_MODEL,
             clip.as_mut_ptr() as u32,
             1
         );
         call_f32_u32x2(
             0x8016_9F80,
             platform::read_f32(crate::platform::rel(0x807C_AD74)),
-            (actor + DaKoopaJrForCastleDemo::OFFSET_UNK_604) as u32,
-            (actor + DaKoopaJrForCastleDemo::OFFSET_UNK_644) as u32,
+            (actor + DaKoopaJrForCastleDemo::OFFSET_MODEL) as u32,
+            (actor + DaKoopaJrForCastleDemo::OFFSET_CHR_ANIM) as u32,
         );
         call_f32_u32(
             0x8016_80E0,
             platform::read_f32(crate::platform::rel(0x807C_AD80)),
-            (actor + DaKoopaJrForCastleDemo::OFFSET_UNK_644) as u32,
+            (actor + DaKoopaJrForCastleDemo::OFFSET_CHR_ANIM) as u32,
         );
         DActor::at(actor as usize).set_action_state(DActor::at(actor as usize).action_state() + 1);
     } else if state == 3 {
-        if abi_call1!(0x8016_9020, actor + DaKoopaJrForCastleDemo::OFFSET_UNK_644) != 0 {
-            let mut clip = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, actor + DaKoopaJrForCastleDemo::OFFSET_UNK_600, crate::platform::rel(0x807F_69D0u32))]);
+        if abi_call1!(0x8016_9020, actor + DaKoopaJrForCastleDemo::OFFSET_CHR_ANIM) != 0 {
+            let mut clip = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, actor + DaKoopaJrForCastleDemo::OFFSET_RES_FILE, crate::platform::rel(0x807F_69D0u32))]);
             abi_call4!(
                 0x8016_51F0,
-                actor + DaKoopaJrForCastleDemo::OFFSET_UNK_644,
-                actor + DaKoopaJrForCastleDemo::OFFSET_UNK_604,
+                actor + DaKoopaJrForCastleDemo::OFFSET_CHR_ANIM,
+                actor + DaKoopaJrForCastleDemo::OFFSET_MODEL,
                 clip.as_mut_ptr() as u32,
                 1
             );
             call_f32_u32x2(
                 0x8016_9F80,
                 platform::read_f32(crate::platform::rel(0x807C_AD74)),
-                (actor + DaKoopaJrForCastleDemo::OFFSET_UNK_604) as u32,
-                (actor + DaKoopaJrForCastleDemo::OFFSET_UNK_644) as u32,
+                (actor + DaKoopaJrForCastleDemo::OFFSET_MODEL) as u32,
+                (actor + DaKoopaJrForCastleDemo::OFFSET_CHR_ANIM) as u32,
             );
             call_f32_u32(
                 0x8016_80E0,
                 platform::read_f32(crate::platform::rel(0x807C_AD80)),
-                (actor + DaKoopaJrForCastleDemo::OFFSET_UNK_644) as u32,
+                (actor + DaKoopaJrForCastleDemo::OFFSET_CHR_ANIM) as u32,
             );
             DBaseActor::at(actor as usize).speed().set_y(platform::read_f32(crate::platform::rel(0x807C_AD54)));
 
@@ -398,24 +398,24 @@ pub unsafe fn fn_806bce60(actor: usize) {
                 DBaseActor::at(actor as usize).pos().set_y(transform[1]);
                 DBaseActor::at(actor as usize).speed().set_y(platform::read_f32(crate::platform::rel(0x807C_AD74)));
 
-                let mut clip = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, actor + DaKoopaJrForCastleDemo::OFFSET_UNK_600, crate::platform::rel(0x807F_69D8u32))]);
+                let mut clip = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, actor + DaKoopaJrForCastleDemo::OFFSET_RES_FILE, crate::platform::rel(0x807F_69D8u32))]);
                 abi_call4!(
                     0x8016_51F0,
-                    actor + DaKoopaJrForCastleDemo::OFFSET_UNK_644,
-                    actor + DaKoopaJrForCastleDemo::OFFSET_UNK_604,
+                    actor + DaKoopaJrForCastleDemo::OFFSET_CHR_ANIM,
+                    actor + DaKoopaJrForCastleDemo::OFFSET_MODEL,
                     clip.as_mut_ptr() as u32,
                     1
                 );
                 call_f32_u32x2(
                     0x8016_9F80,
                     platform::read_f32(crate::platform::rel(0x807C_AD74)),
-                    (actor + DaKoopaJrForCastleDemo::OFFSET_UNK_604) as u32,
-                    (actor + DaKoopaJrForCastleDemo::OFFSET_UNK_644) as u32,
+                    (actor + DaKoopaJrForCastleDemo::OFFSET_MODEL) as u32,
+                    (actor + DaKoopaJrForCastleDemo::OFFSET_CHR_ANIM) as u32,
                 );
                 call_f32_u32(
                     0x8016_80E0,
                     platform::read_f32(crate::platform::rel(0x807C_AD80)),
-                    (actor + DaKoopaJrForCastleDemo::OFFSET_UNK_644) as u32,
+                    (actor + DaKoopaJrForCastleDemo::OFFSET_CHR_ANIM) as u32,
                 );
                 abi_call1!(0x8009_C810, actor);
                 vmethod2(actor + DaKoopaJrForCastleDemo::OFFSET_UNK_544, 0x24, 0x5A4, 0);
@@ -479,29 +479,29 @@ pub unsafe fn fn_806bd2a0(actor: usize) {
 /// # Confidence
 /// high - every gate, animation name and state transition is explicit.
 pub unsafe fn fn_806bd2f0(actor: usize) {
-    vmethod0(actor + DaKoopaJrForCastleDemo::OFFSET_UNK_604, 0x1C);
+    vmethod0(actor + DaKoopaJrForCastleDemo::OFFSET_MODEL, 0x1C);
 
     let state = DActor::at(actor as usize).action_state();
     if state == 1 {
-        if abi_call1!(0x8016_9020, actor + DaKoopaJrForCastleDemo::OFFSET_UNK_644) != 0 {
-            let mut clip = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, actor + DaKoopaJrForCastleDemo::OFFSET_UNK_600, crate::platform::rel(0x807F_69B4u32))]);
+        if abi_call1!(0x8016_9020, actor + DaKoopaJrForCastleDemo::OFFSET_CHR_ANIM) != 0 {
+            let mut clip = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, actor + DaKoopaJrForCastleDemo::OFFSET_RES_FILE, crate::platform::rel(0x807F_69B4u32))]);
             abi_call4!(
                 0x8016_51F0,
-                actor + DaKoopaJrForCastleDemo::OFFSET_UNK_644,
-                actor + DaKoopaJrForCastleDemo::OFFSET_UNK_604,
+                actor + DaKoopaJrForCastleDemo::OFFSET_CHR_ANIM,
+                actor + DaKoopaJrForCastleDemo::OFFSET_MODEL,
                 clip.as_mut_ptr() as u32,
                 0
             );
             call_f32_u32x2(
                 0x8016_9F80,
                 platform::read_f32(crate::platform::rel(0x807C_AD74)),
-                (actor + DaKoopaJrForCastleDemo::OFFSET_UNK_604) as u32,
-                (actor + DaKoopaJrForCastleDemo::OFFSET_UNK_644) as u32,
+                (actor + DaKoopaJrForCastleDemo::OFFSET_MODEL) as u32,
+                (actor + DaKoopaJrForCastleDemo::OFFSET_CHR_ANIM) as u32,
             );
             call_f32_u32(
                 0x8016_80E0,
                 platform::read_f32(crate::platform::rel(0x807C_AD80)),
-                (actor + DaKoopaJrForCastleDemo::OFFSET_UNK_644) as u32,
+                (actor + DaKoopaJrForCastleDemo::OFFSET_CHR_ANIM) as u32,
             );
             DActor::at(actor as usize).set_action_state(DActor::at(actor as usize).action_state() + 1);
         }
@@ -512,54 +512,54 @@ pub unsafe fn fn_806bd2f0(actor: usize) {
             DActor::at(actor as usize).set_action_state(DActor::at(actor as usize).action_state() + 1);
         }
     } else if state == 3 {
-        let mut clip = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, actor + DaKoopaJrForCastleDemo::OFFSET_UNK_600, crate::platform::rel(0x807F_69E0u32))]);
+        let mut clip = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, actor + DaKoopaJrForCastleDemo::OFFSET_RES_FILE, crate::platform::rel(0x807F_69E0u32))]);
         abi_call4!(
             0x8016_51F0,
-            actor + DaKoopaJrForCastleDemo::OFFSET_UNK_644,
-            actor + DaKoopaJrForCastleDemo::OFFSET_UNK_604,
+            actor + DaKoopaJrForCastleDemo::OFFSET_CHR_ANIM,
+            actor + DaKoopaJrForCastleDemo::OFFSET_MODEL,
             clip.as_mut_ptr() as u32,
             1
         );
         call_f32_u32x2(
             0x8016_9F80,
             platform::read_f32(crate::platform::rel(0x807C_AD74)),
-            (actor + DaKoopaJrForCastleDemo::OFFSET_UNK_604) as u32,
-            (actor + DaKoopaJrForCastleDemo::OFFSET_UNK_644) as u32,
+            (actor + DaKoopaJrForCastleDemo::OFFSET_MODEL) as u32,
+            (actor + DaKoopaJrForCastleDemo::OFFSET_CHR_ANIM) as u32,
         );
         call_f32_u32(
             0x8016_80E0,
             platform::read_f32(crate::platform::rel(0x807C_AD80)),
-            (actor + DaKoopaJrForCastleDemo::OFFSET_UNK_644) as u32,
+            (actor + DaKoopaJrForCastleDemo::OFFSET_CHR_ANIM) as u32,
         );
         DActor::at(actor as usize).set_action_state(DActor::at(actor as usize).action_state() + 1);
     } else if state == 4 {
         if call_f32_u32(
             0x8016_90E0,
             platform::read_f32(crate::platform::rel(0x807C_AD98)),
-            (actor + DaKoopaJrForCastleDemo::OFFSET_UNK_644) as u32,
+            (actor + DaKoopaJrForCastleDemo::OFFSET_CHR_ANIM) as u32,
         ) != 0
         {
             vmethod2(actor + DaKoopaJrForCastleDemo::OFFSET_UNK_544, 0x24, 0x4E6, 0);
         }
-        if abi_call1!(0x8016_9020, actor + DaKoopaJrForCastleDemo::OFFSET_UNK_644) != 0 {
-            let mut clip = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, actor + DaKoopaJrForCastleDemo::OFFSET_UNK_600, crate::platform::rel(0x807F_69E8u32))]);
+        if abi_call1!(0x8016_9020, actor + DaKoopaJrForCastleDemo::OFFSET_CHR_ANIM) != 0 {
+            let mut clip = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, actor + DaKoopaJrForCastleDemo::OFFSET_RES_FILE, crate::platform::rel(0x807F_69E8u32))]);
             abi_call4!(
                 0x8016_51F0,
-                actor + DaKoopaJrForCastleDemo::OFFSET_UNK_644,
-                actor + DaKoopaJrForCastleDemo::OFFSET_UNK_604,
+                actor + DaKoopaJrForCastleDemo::OFFSET_CHR_ANIM,
+                actor + DaKoopaJrForCastleDemo::OFFSET_MODEL,
                 clip.as_mut_ptr() as u32,
                 0
             );
             call_f32_u32x2(
                 0x8016_9F80,
                 platform::read_f32(crate::platform::rel(0x807C_AD74)),
-                (actor + DaKoopaJrForCastleDemo::OFFSET_UNK_604) as u32,
-                (actor + DaKoopaJrForCastleDemo::OFFSET_UNK_644) as u32,
+                (actor + DaKoopaJrForCastleDemo::OFFSET_MODEL) as u32,
+                (actor + DaKoopaJrForCastleDemo::OFFSET_CHR_ANIM) as u32,
             );
             call_f32_u32(
                 0x8016_80E0,
                 platform::read_f32(crate::platform::rel(0x807C_AD80)),
-                (actor + DaKoopaJrForCastleDemo::OFFSET_UNK_644) as u32,
+                (actor + DaKoopaJrForCastleDemo::OFFSET_CHR_ANIM) as u32,
             );
 
             let player = abi_call2!(0x8016_2D50, 0x1B, 0);
@@ -594,24 +594,24 @@ pub unsafe fn fn_806bd2f0(actor: usize) {
 /// # Confidence
 /// high - the animation name, interface state and table lookup are explicit.
 pub unsafe fn fn_806bd510(actor: usize) {
-    let mut clip = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, actor + DaKoopaJrForCastleDemo::OFFSET_UNK_600, crate::platform::rel(0x807F_69BCu32))]);
+    let mut clip = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, actor + DaKoopaJrForCastleDemo::OFFSET_RES_FILE, crate::platform::rel(0x807F_69BCu32))]);
     abi_call4!(
         0x8016_51F0,
-        actor + DaKoopaJrForCastleDemo::OFFSET_UNK_644,
-        actor + DaKoopaJrForCastleDemo::OFFSET_UNK_604,
+        actor + DaKoopaJrForCastleDemo::OFFSET_CHR_ANIM,
+        actor + DaKoopaJrForCastleDemo::OFFSET_MODEL,
         clip.as_mut_ptr() as u32,
         1
     );
     call_f32_u32x2(
         0x8016_9F80,
         platform::read_f32(crate::platform::rel(0x807C_AD84)),
-        (actor + DaKoopaJrForCastleDemo::OFFSET_UNK_604) as u32,
-        (actor + DaKoopaJrForCastleDemo::OFFSET_UNK_644) as u32,
+        (actor + DaKoopaJrForCastleDemo::OFFSET_MODEL) as u32,
+        (actor + DaKoopaJrForCastleDemo::OFFSET_CHR_ANIM) as u32,
     );
     call_f32_u32(
         0x8016_80E0,
         platform::read_f32(crate::platform::rel(0x807C_AD80)),
-        (actor + DaKoopaJrForCastleDemo::OFFSET_UNK_644) as u32,
+        (actor + DaKoopaJrForCastleDemo::OFFSET_CHR_ANIM) as u32,
     );
 
     let variant = abi_call2!(0x8009_6240, actor, actor + DBaseActor::OFFSET_POS) as u8;
@@ -651,7 +651,7 @@ pub unsafe fn fn_806bd510(actor: usize) {
 /// # Confidence
 /// high - all six timing constants and every branch are explicit.
 pub unsafe fn fn_806bd610(actor: usize) {
-    vmethod0(actor + DaKoopaJrForCastleDemo::OFFSET_UNK_604, 0x1C);
+    vmethod0(actor + DaKoopaJrForCastleDemo::OFFSET_MODEL, 0x1C);
     abi_call1!(0x8006_CDE0, actor);
     abi_call1!(0x8009_55F0, actor);
     if abi_call1!(0x8007_2BC0, actor + DActor::OFFSET_BC) != 0 {
@@ -662,25 +662,25 @@ pub unsafe fn fn_806bd610(actor: usize) {
 
     let state = DActor::at(actor as usize).action_state();
     if state == 1 {
-        if abi_call1!(0x8016_9020, actor + DaKoopaJrForCastleDemo::OFFSET_UNK_644) != 0 {
-            let mut clip = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, actor + DaKoopaJrForCastleDemo::OFFSET_UNK_600, crate::platform::rel(0x807F_69F0u32))]);
+        if abi_call1!(0x8016_9020, actor + DaKoopaJrForCastleDemo::OFFSET_CHR_ANIM) != 0 {
+            let mut clip = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, actor + DaKoopaJrForCastleDemo::OFFSET_RES_FILE, crate::platform::rel(0x807F_69F0u32))]);
             abi_call4!(
                 0x8016_51F0,
-                actor + DaKoopaJrForCastleDemo::OFFSET_UNK_644,
-                actor + DaKoopaJrForCastleDemo::OFFSET_UNK_604,
+                actor + DaKoopaJrForCastleDemo::OFFSET_CHR_ANIM,
+                actor + DaKoopaJrForCastleDemo::OFFSET_MODEL,
                 clip.as_mut_ptr() as u32,
                 1
             );
             call_f32_u32x2(
                 0x8016_9F80,
                 platform::read_f32(crate::platform::rel(0x807C_AD84)),
-                (actor + DaKoopaJrForCastleDemo::OFFSET_UNK_604) as u32,
-                (actor + DaKoopaJrForCastleDemo::OFFSET_UNK_644) as u32,
+                (actor + DaKoopaJrForCastleDemo::OFFSET_MODEL) as u32,
+                (actor + DaKoopaJrForCastleDemo::OFFSET_CHR_ANIM) as u32,
             );
             call_f32_u32(
                 0x8016_80E0,
                 platform::read_f32(crate::platform::rel(0x807C_AD80)),
-                (actor + DaKoopaJrForCastleDemo::OFFSET_UNK_644) as u32,
+                (actor + DaKoopaJrForCastleDemo::OFFSET_CHR_ANIM) as u32,
             );
             vmethod2(actor + DaKoopaJrForCastleDemo::OFFSET_UNK_544, 0x24, 0x4E4, 0);
             DActor::at(actor as usize).set_action_state(DActor::at(actor as usize).action_state() + 1);
@@ -689,27 +689,27 @@ pub unsafe fn fn_806bd610(actor: usize) {
         if call_f32_u32(
             0x8016_90E0,
             platform::read_f32(crate::platform::rel(0x807C_AD98)),
-            (actor + DaKoopaJrForCastleDemo::OFFSET_UNK_644) as u32,
+            (actor + DaKoopaJrForCastleDemo::OFFSET_CHR_ANIM) as u32,
         ) != 0
             || call_f32_u32(
                 0x8016_90E0,
                 platform::read_f32(crate::platform::rel(0x807C_ADA0)),
-                (actor + DaKoopaJrForCastleDemo::OFFSET_UNK_644) as u32,
+                (actor + DaKoopaJrForCastleDemo::OFFSET_CHR_ANIM) as u32,
             ) != 0
             || call_f32_u32(
                 0x8016_90E0,
                 platform::read_f32(crate::platform::rel(0x807C_ADA4)),
-                (actor + DaKoopaJrForCastleDemo::OFFSET_UNK_644) as u32,
+                (actor + DaKoopaJrForCastleDemo::OFFSET_CHR_ANIM) as u32,
             ) != 0
             || call_f32_u32(
                 0x8016_90E0,
                 platform::read_f32(crate::platform::rel(0x807C_ADA8)),
-                (actor + DaKoopaJrForCastleDemo::OFFSET_UNK_644) as u32,
+                (actor + DaKoopaJrForCastleDemo::OFFSET_CHR_ANIM) as u32,
             ) != 0
         {
             vmethod2(actor + DaKoopaJrForCastleDemo::OFFSET_UNK_544, 0x24, 0x5A4, 0);
         }
-        if abi_call1!(0x8016_9020, actor + DaKoopaJrForCastleDemo::OFFSET_UNK_644) != 0 {
+        if abi_call1!(0x8016_9020, actor + DaKoopaJrForCastleDemo::OFFSET_CHR_ANIM) != 0 {
             actor_method1(actor, 0xD4, crate::platform::rel(0x8082_C9C8));
         }
     }
@@ -738,24 +738,24 @@ pub unsafe fn fn_806bd610(actor: usize) {
 /// # Confidence
 /// high - the animation name, constants and both stores are explicit.
 pub unsafe fn fn_806bd7e0(actor: usize) {
-    let mut clip = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, actor + DaKoopaJrForCastleDemo::OFFSET_UNK_600, crate::platform::rel(0x807F_69B4u32))]);
+    let mut clip = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, actor + DaKoopaJrForCastleDemo::OFFSET_RES_FILE, crate::platform::rel(0x807F_69B4u32))]);
     abi_call4!(
         0x8016_51F0,
-        actor + DaKoopaJrForCastleDemo::OFFSET_UNK_644,
-        actor + DaKoopaJrForCastleDemo::OFFSET_UNK_604,
+        actor + DaKoopaJrForCastleDemo::OFFSET_CHR_ANIM,
+        actor + DaKoopaJrForCastleDemo::OFFSET_MODEL,
         clip.as_mut_ptr() as u32,
         0
     );
     call_f32_u32x2(
         0x8016_9F80,
         platform::read_f32(crate::platform::rel(0x807C_AD84)),
-        (actor + DaKoopaJrForCastleDemo::OFFSET_UNK_604) as u32,
-        (actor + DaKoopaJrForCastleDemo::OFFSET_UNK_644) as u32,
+        (actor + DaKoopaJrForCastleDemo::OFFSET_MODEL) as u32,
+        (actor + DaKoopaJrForCastleDemo::OFFSET_CHR_ANIM) as u32,
     );
     call_f32_u32(
         0x8016_80E0,
         platform::read_f32(crate::platform::rel(0x807C_AD80)),
-        (actor + DaKoopaJrForCastleDemo::OFFSET_UNK_644) as u32,
+        (actor + DaKoopaJrForCastleDemo::OFFSET_CHR_ANIM) as u32,
     );
     DActor::at(actor as usize).set_action_state(1);
     DActor::at(actor as usize).set_facing(DActor::at(actor as usize).facing() ^ 1);
@@ -787,7 +787,7 @@ pub unsafe fn fn_806bd7e0(actor: usize) {
 /// # Confidence
 /// high - every constant, short-circuit test and interface state is explicit.
 pub unsafe fn fn_806bd880(actor: usize) {
-    vmethod0(actor + DaKoopaJrForCastleDemo::OFFSET_UNK_604, 0x1C);
+    vmethod0(actor + DaKoopaJrForCastleDemo::OFFSET_MODEL, 0x1C);
     abi_call1!(0x8006_CDE0, actor);
     abi_call1!(0x8009_55F0, actor);
     if abi_call1!(0x8007_2BC0, actor + DActor::OFFSET_BC) != 0 {
@@ -797,24 +797,24 @@ pub unsafe fn fn_806bd880(actor: usize) {
     let state = DActor::at(actor as usize).action_state();
     if state == 1 {
         if abi_call3!(0x8015_F4F0, actor + DBaseActor::OFFSET_ANGLE + 0x2, 0x5600, 0xB00) != 0 {
-            let mut clip = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, actor + DaKoopaJrForCastleDemo::OFFSET_UNK_600, crate::platform::rel(0x807F_69F8u32))]);
+            let mut clip = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, actor + DaKoopaJrForCastleDemo::OFFSET_RES_FILE, crate::platform::rel(0x807F_69F8u32))]);
             abi_call4!(
                 0x8016_51F0,
-                actor + DaKoopaJrForCastleDemo::OFFSET_UNK_644,
-                actor + DaKoopaJrForCastleDemo::OFFSET_UNK_604,
+                actor + DaKoopaJrForCastleDemo::OFFSET_CHR_ANIM,
+                actor + DaKoopaJrForCastleDemo::OFFSET_MODEL,
                 clip.as_mut_ptr() as u32,
                 1
             );
             call_f32_u32x2(
                 0x8016_9F80,
                 platform::read_f32(crate::platform::rel(0x807C_AD84)),
-                (actor + DaKoopaJrForCastleDemo::OFFSET_UNK_604) as u32,
-                (actor + DaKoopaJrForCastleDemo::OFFSET_UNK_644) as u32,
+                (actor + DaKoopaJrForCastleDemo::OFFSET_MODEL) as u32,
+                (actor + DaKoopaJrForCastleDemo::OFFSET_CHR_ANIM) as u32,
             );
             call_f32_u32(
                 0x8016_80E0,
                 platform::read_f32(crate::platform::rel(0x807C_AD80)),
-                (actor + DaKoopaJrForCastleDemo::OFFSET_UNK_644) as u32,
+                (actor + DaKoopaJrForCastleDemo::OFFSET_CHR_ANIM) as u32,
             );
             DActor::at(actor as usize).set_action_state(DActor::at(actor as usize).action_state() + 1);
         }
@@ -822,47 +822,47 @@ pub unsafe fn fn_806bd880(actor: usize) {
         if call_f32_u32(
             0x8016_90E0,
             platform::read_f32(crate::platform::rel(0x807C_ADAC)),
-            (actor + DaKoopaJrForCastleDemo::OFFSET_UNK_644) as u32,
+            (actor + DaKoopaJrForCastleDemo::OFFSET_CHR_ANIM) as u32,
         ) != 0
         {
             vmethod2(actor + DaKoopaJrForCastleDemo::OFFSET_UNK_544, 0x24, 0x4E8, 0);
         } else if call_f32_u32(
             0x8016_90E0,
             platform::read_f32(crate::platform::rel(0x807C_ADB0)),
-            (actor + DaKoopaJrForCastleDemo::OFFSET_UNK_644) as u32,
+            (actor + DaKoopaJrForCastleDemo::OFFSET_CHR_ANIM) as u32,
         ) != 0
         {
             vmethod2(actor + DaKoopaJrForCastleDemo::OFFSET_UNK_544, 0x24, 0x4E7, 0);
         } else if call_f32_u32(
             0x8016_90E0,
             platform::read_f32(crate::platform::rel(0x807C_ADB4)),
-            (actor + DaKoopaJrForCastleDemo::OFFSET_UNK_644) as u32,
+            (actor + DaKoopaJrForCastleDemo::OFFSET_CHR_ANIM) as u32,
         ) == 0
             && call_f32_u32(
                 0x8016_90E0,
                 platform::read_f32(crate::platform::rel(0x807C_ADB8)),
-                (actor + DaKoopaJrForCastleDemo::OFFSET_UNK_644) as u32,
+                (actor + DaKoopaJrForCastleDemo::OFFSET_CHR_ANIM) as u32,
             ) == 0
             && call_f32_u32(
                 0x8016_90E0,
                 platform::read_f32(crate::platform::rel(0x807C_ADBC)),
-                (actor + DaKoopaJrForCastleDemo::OFFSET_UNK_644) as u32,
+                (actor + DaKoopaJrForCastleDemo::OFFSET_CHR_ANIM) as u32,
             ) == 0
         {
             if call_f32_u32(
                 0x8016_90E0,
                 platform::read_f32(crate::platform::rel(0x807C_ADC0)),
-                (actor + DaKoopaJrForCastleDemo::OFFSET_UNK_644) as u32,
+                (actor + DaKoopaJrForCastleDemo::OFFSET_CHR_ANIM) as u32,
             ) != 0
                 || call_f32_u32(
                     0x8016_90E0,
                     platform::read_f32(crate::platform::rel(0x807C_ADC4)),
-                    (actor + DaKoopaJrForCastleDemo::OFFSET_UNK_644) as u32,
+                    (actor + DaKoopaJrForCastleDemo::OFFSET_CHR_ANIM) as u32,
                 ) != 0
                 || call_f32_u32(
                     0x8016_90E0,
                     platform::read_f32(crate::platform::rel(0x807C_ADC8)),
-                    (actor + DaKoopaJrForCastleDemo::OFFSET_UNK_644) as u32,
+                    (actor + DaKoopaJrForCastleDemo::OFFSET_CHR_ANIM) as u32,
                 ) != 0
             {
                 vmethod2(actor + DaKoopaJrForCastleDemo::OFFSET_UNK_544, 0x24, 0x5A4, 0);
@@ -870,7 +870,7 @@ pub unsafe fn fn_806bd880(actor: usize) {
         } else {
             vmethod2(actor + DaKoopaJrForCastleDemo::OFFSET_UNK_544, 0x24, 0x59D, 0);
         }
-        if abi_call1!(0x8016_9020, actor + DaKoopaJrForCastleDemo::OFFSET_UNK_644) != 0 {
+        if abi_call1!(0x8016_9020, actor + DaKoopaJrForCastleDemo::OFFSET_CHR_ANIM) != 0 {
             actor_method1(actor, 0xD4, crate::platform::rel(0x8082_CA08));
         }
     }
@@ -901,7 +901,7 @@ pub unsafe fn fn_806bd880(actor: usize) {
 /// # Confidence
 /// high - every gate, speed constant and state transition is explicit.
 pub unsafe fn fn_806bdb70(actor: usize) {
-    vmethod0(actor + DaKoopaJrForCastleDemo::OFFSET_UNK_604, 0x1C);
+    vmethod0(actor + DaKoopaJrForCastleDemo::OFFSET_MODEL, 0x1C);
     abi_call1!(0x8006_CDE0, actor);
     abi_call1!(0x8009_55F0, actor);
     if abi_call1!(0x8007_2BC0, actor + DActor::OFFSET_BC) != 0 {
@@ -914,25 +914,25 @@ pub unsafe fn fn_806bdb70(actor: usize) {
 
     let state = DActor::at(actor as usize).action_state();
     if state == 1 {
-        if abi_call1!(0x8016_9020, actor + DaKoopaJrForCastleDemo::OFFSET_UNK_644) != 0 {
-            let mut clip = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, actor + DaKoopaJrForCastleDemo::OFFSET_UNK_600, crate::platform::rel(0x807F_69D0u32))]);
+        if abi_call1!(0x8016_9020, actor + DaKoopaJrForCastleDemo::OFFSET_CHR_ANIM) != 0 {
+            let mut clip = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, actor + DaKoopaJrForCastleDemo::OFFSET_RES_FILE, crate::platform::rel(0x807F_69D0u32))]);
             abi_call4!(
                 0x8016_51F0,
-                actor + DaKoopaJrForCastleDemo::OFFSET_UNK_644,
-                actor + DaKoopaJrForCastleDemo::OFFSET_UNK_604,
+                actor + DaKoopaJrForCastleDemo::OFFSET_CHR_ANIM,
+                actor + DaKoopaJrForCastleDemo::OFFSET_MODEL,
                 clip.as_mut_ptr() as u32,
                 1
             );
             call_f32_u32x2(
                 0x8016_9F80,
                 platform::read_f32(crate::platform::rel(0x807C_AD84)),
-                (actor + DaKoopaJrForCastleDemo::OFFSET_UNK_604) as u32,
-                (actor + DaKoopaJrForCastleDemo::OFFSET_UNK_644) as u32,
+                (actor + DaKoopaJrForCastleDemo::OFFSET_MODEL) as u32,
+                (actor + DaKoopaJrForCastleDemo::OFFSET_CHR_ANIM) as u32,
             );
             call_f32_u32(
                 0x8016_80E0,
                 platform::read_f32(crate::platform::rel(0x807C_AD80)),
-                (actor + DaKoopaJrForCastleDemo::OFFSET_UNK_644) as u32,
+                (actor + DaKoopaJrForCastleDemo::OFFSET_CHR_ANIM) as u32,
             );
             DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_AD58))));
             DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_AD5C))));
@@ -1008,26 +1008,26 @@ pub unsafe fn fn_806bc640(this: usize) -> usize {
 /// translated in [`fn_806f9e20`], and the constants are the Ghidra symbols
 /// `0x807CADCC` (5.0), `0x807CAD80` (1.0) and `0x807CAD60` (0.185).
 pub unsafe fn fn_806bdac0(this: usize) {
-    let clip = abi_call2!(0x8023_A0B0, this + DaKoopaJrForCastleDemo::OFFSET_UNK_600, crate::platform::rel(0x807F_69C8u32));
+    let clip = abi_call2!(0x8023_A0B0, this + DaKoopaJrForCastleDemo::OFFSET_RES_FILE, crate::platform::rel(0x807F_69C8u32));
     let mut binding = crate::platform::GuestLocal::new( [0u32; 4]);
     binding[0] = clip;
     abi_call4!(
         0x8016_51F0,
-        this + DaKoopaJrForCastleDemo::OFFSET_UNK_644,
-        this + DaKoopaJrForCastleDemo::OFFSET_UNK_604,
+        this + DaKoopaJrForCastleDemo::OFFSET_CHR_ANIM,
+        this + DaKoopaJrForCastleDemo::OFFSET_MODEL,
         binding.as_mut_ptr(),
         1
     );
     call_f32_u32x2(
         0x8016_9F80,
         platform::read_f32(crate::platform::rel(0x807C_ADCC)),
-        (this + DaKoopaJrForCastleDemo::OFFSET_UNK_604) as u32,
-        (this + DaKoopaJrForCastleDemo::OFFSET_UNK_644) as u32,
+        (this + DaKoopaJrForCastleDemo::OFFSET_MODEL) as u32,
+        (this + DaKoopaJrForCastleDemo::OFFSET_CHR_ANIM) as u32,
     );
     call_f32_u32(
         0x8016_80E0,
         platform::read_f32(crate::platform::rel(0x807C_AD80)),
-        (this + DaKoopaJrForCastleDemo::OFFSET_UNK_644) as u32,
+        (this + DaKoopaJrForCastleDemo::OFFSET_CHR_ANIM) as u32,
     );
     DActor::at(this as usize).set_action_state(1);
     DBaseActor::at(this as usize).set_gravity(-platform::read_f32(crate::platform::rel(0x807C_AD60)));

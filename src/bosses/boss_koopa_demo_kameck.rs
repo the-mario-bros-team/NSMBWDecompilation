@@ -195,7 +195,7 @@ pub unsafe fn fn_80c2a390() -> usize {
         // constructor 0x8066B010 passes the actor in r3.
         platform::call1(0x8009_4E80, object as u32);
         platform::write_u32(object + DaEnBossKoopaDemoKameck::OFFSET_VPTR, crate::platform::rel(0x80C6_2F70));
-        platform::call1(0x8006_9020, (object + DaEnBossKoopaDemoKameck::OFFSET_UNK_524) as u32);
+        platform::call1(0x8006_9020, (object + DaEnBossKoopaDemoKameck::OFFSET_ALLOCATOR) as u32);
         DaEnBossKoopaDemoKameck::at(object).set_unk_544(0);
         // observed: the export zeroes the single word at +0x548.
         let mut cursor = object + DaEnBossKoopaDemoKameck::OFFSET_UNK_548;

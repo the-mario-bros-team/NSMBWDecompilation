@@ -516,14 +516,14 @@ pub unsafe fn fn_80c37cb0() -> usize {
         DaEnBossLemmy::at(this).set_unk_e74(0);
         platform::write_u32(this + DaEnBossLemmy::OFFSET_UNK_EBC, crate::platform::rel(0x80C6_6A50));
         DaEnBossLemmy::at(this).set_unk_ec0(this as u32);
-        platform::call1(0x802D_7AA0, (this + DaEnBossLemmy::OFFSET_UNK_EC4) as u32);
+        platform::call1(0x802D_7AA0, (this + DaEnBossLemmy::OFFSET_EFFECT) as u32);
         DaEnBossLemmy::at(this).set_unk_fd8(0);
         DaEnBossLemmy::at(this).set_unk_fdc(0);
         DaEnBossLemmy::at(this).set_unk_fe0(0);
         DaEnBossLemmy::at(this).set_unk_fe1(0);
         DaEnBossLemmy::at(this).set_unk_fe4(0);
         DaEnBossLemmy::at(this).set_unk_fe8(0);
-        platform::write_u32(this + DaEnBossLemmy::OFFSET_UNK_EC4, 0x8031_0ED8);
+        platform::write_u32(this + DaEnBossLemmy::OFFSET_EFFECT, 0x8031_0ED8);
     }
     this
 }
@@ -916,7 +916,7 @@ pub unsafe fn fn_80c38ee0(actor: usize) {
 /// medium - the slot and receiver shape are literal; the receiver follows the
 /// embedded-object convention used by [`fn_80c477b0`] and [`fn_80c43fd0`].
 pub unsafe fn fn_80c38fc0(actor: usize) {
-    vcall1(actor + DaEnBossLemmy::OFFSET_UNK_EC4, 0x10, (actor + DaEnBossLemmy::OFFSET_UNK_EC4) as u32);
+    vcall1(actor + DaEnBossLemmy::OFFSET_EFFECT, 0x10, (actor + DaEnBossLemmy::OFFSET_EFFECT) as u32);
 }
 
 /// Starts the `Wm_le_magicattack_st` state through the `+0xEC4` controller.
@@ -942,7 +942,7 @@ pub unsafe fn fn_80c38fc0(actor: usize) {
 /// medium - the slot, string and five arguments are literal; Ghidra could not
 /// recover the jump table and reports the indirect call as a call.
 pub unsafe fn fn_80c38fd0(this: usize) {
-    let controller = this + DaEnBossLemmy::OFFSET_UNK_EC4;
+    let controller = this + DaEnBossLemmy::OFFSET_EFFECT;
     let vtable = platform::read_u32(controller) as usize;
     let function = platform::read_u32(vtable + 0xA0) as usize;
     platform::call6(
@@ -1024,9 +1024,9 @@ pub unsafe fn fn_80c3d3a0(node: usize) -> usize {
 /// high - the string address, slot and all six arguments are literal.
 pub unsafe fn fn_80c39000(this: usize) {
     vcall6(
-        this + DaEnBossLemmy::OFFSET_UNK_EC4,
+        this + DaEnBossLemmy::OFFSET_EFFECT,
         0xA0,
-        (this + DaEnBossLemmy::OFFSET_UNK_EC4) as u32,
+        (this + DaEnBossLemmy::OFFSET_EFFECT) as u32,
         crate::platform::rel(0x80C6_63B0),
         0,
         (this + DEnTorideKokoopa::OFFSET_BLITZ_POS) as u32,

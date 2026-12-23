@@ -417,9 +417,9 @@ pub unsafe fn fn_80c07870(actor: usize) {
         platform::read_f32(crate::platform::rel(0x80C5_73C0)),
     ]);
     vcall6(
-        actor + DaEnBossCastleLemmy::OFFSET_UNK_1008,
+        actor + DaEnBossCastleLemmy::OFFSET_EFFECT_1008,
         0xA0,
-        (actor + DaEnBossCastleLemmy::OFFSET_UNK_1008) as u32,
+        (actor + DaEnBossCastleLemmy::OFFSET_EFFECT_1008) as u32,
         crate::platform::rel(0x80C5_AD58), // s_Wm_ob_witchcraft
         0,
         position.as_mut_ptr() as u32,
@@ -435,18 +435,18 @@ pub unsafe fn fn_80c07870(actor: usize) {
 
     let mut pair = crate::platform::GuestLocal::new( [first, second, platform::read_f32(crate::platform::rel(0x80C5_73BC))]);
     vcall4(
-        actor + DaEnBossCastleLemmy::OFFSET_UNK_1008,
+        actor + DaEnBossCastleLemmy::OFFSET_EFFECT_1008,
         0x74,
-        (actor + DaEnBossCastleLemmy::OFFSET_UNK_1008) as u32,
+        (actor + DaEnBossCastleLemmy::OFFSET_EFFECT_1008) as u32,
         pair.as_mut_ptr() as u32,
         0,
         3,
     );
     vcall_f64_2(
-        actor + DaEnBossCastleLemmy::OFFSET_UNK_1008,
+        actor + DaEnBossCastleLemmy::OFFSET_EFFECT_1008,
         0x2C,
         platform::read_f32(crate::platform::rel(0x80C5_73C4)) as f64,
-        (actor + DaEnBossCastleLemmy::OFFSET_UNK_1008) as u32,
+        (actor + DaEnBossCastleLemmy::OFFSET_EFFECT_1008) as u32,
         3,
     );
 }
@@ -492,23 +492,23 @@ pub unsafe fn fn_80c06b80() -> usize {
         DaEnBossCastleLemmy::at(this).set_unk_e74(0);
         DaEnBossCastleLemmy::at(this).set_unk_ebc(crate::platform::rel(0x80C6_6A50));
         DaEnBossCastleLemmy::at(this).set_unk_ec0(this as u32);
-        platform::call1(0x802D_7AA0, (this + DaEnBossCastleLemmy::OFFSET_UNK_EC4) as u32);
+        platform::call1(0x802D_7AA0, (this + DaEnBossCastleLemmy::OFFSET_EFFECT_EC4) as u32);
         DaEnBossCastleLemmy::at(this).set_unk_fd8(0);
         DaEnBossCastleLemmy::at(this).set_unk_fdc(0);
         DaEnBossCastleLemmy::at(this).set_unk_fe0(0);
         DaEnBossCastleLemmy::at(this).set_unk_fe1(0);
         DaEnBossCastleLemmy::at(this).set_unk_fe4(0);
         DaEnBossCastleLemmy::at(this).set_unk_fe8(0);
-        platform::write_u32(this + DaEnBossCastleLemmy::OFFSET_UNK_EC4, 0x8031_0ED8);
+        platform::write_u32(this + DaEnBossCastleLemmy::OFFSET_EFFECT_EC4, 0x8031_0ED8);
         platform::write_u32(this + DaEnBossCastleLemmy::OFFSET_VPTR, crate::platform::rel(0x80C5_AD98));
-        platform::call1(0x802D_7AA0, (this + DaEnBossCastleLemmy::OFFSET_UNK_1008) as u32);
+        platform::call1(0x802D_7AA0, (this + DaEnBossCastleLemmy::OFFSET_EFFECT_1008) as u32);
         DaEnBossCastleLemmy::at(this).set_unk_111c(0);
         DaEnBossCastleLemmy::at(this).set_unk_1120(0);
         DaEnBossCastleLemmy::at(this).set_unk_1124(0);
         DaEnBossCastleLemmy::at(this).set_unk_1125(0);
         DaEnBossCastleLemmy::at(this).set_unk_1128(0);
         DaEnBossCastleLemmy::at(this).set_unk_112c(0);
-        platform::write_u32(this + DaEnBossCastleLemmy::OFFSET_UNK_1008, 0x8031_0ED8);
+        platform::write_u32(this + DaEnBossCastleLemmy::OFFSET_EFFECT_1008, 0x8031_0ED8);
     }
     this
 }
@@ -543,7 +543,7 @@ pub unsafe fn fn_80c06b80() -> usize {
 /// only `0x8016D4B0` is printed without its receiver.
 pub unsafe fn fn_80c06c90(this: usize, free_it: i32) -> usize {
     if this != 0 {
-        let sub = this + DaEnBossCastleLemmy::OFFSET_UNK_EC4;
+        let sub = this + DaEnBossCastleLemmy::OFFSET_EFFECT_EC4;
         platform::write_u32(sub, 0x8032_9958);
         // observed: the export prints this call with no argument; the receiver
         // is the sub-object address passed in `r3`.

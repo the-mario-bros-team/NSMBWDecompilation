@@ -282,9 +282,9 @@ pub unsafe fn fn_80c012e0(actor: usize) {
     position[2] = platform::read_f32(crate::platform::rel(0x80C5_7230));
 
     vcall6(
-        actor + DaEnBossCastleIggy::OFFSET_UNK_F78,
+        actor + DaEnBossCastleIggy::OFFSET_EFFECT,
         0xA0,
-        (actor + DaEnBossCastleIggy::OFFSET_UNK_F78) as u32,
+        (actor + DaEnBossCastleIggy::OFFSET_EFFECT) as u32,
         crate::platform::rel(0x80C5_94D8), // s_Wm_ob_witchcraft
         0,
         position.as_mut_ptr() as u32,
@@ -297,20 +297,20 @@ pub unsafe fn fn_80c012e0(actor: usize) {
     args[1] = call_f32_1(crate::platform::rel(0x8070_C320), rider as u32);
     args[2] = platform::read_f32(crate::platform::rel(0x80C5_722C));
 
-    let vtable = DaEnBossCastleIggy::at(actor).unk_f78() as usize;
+    let vtable = DaEnBossCastleIggy::at(actor).effect() as usize;
     let function = platform::read_u32(vtable + 0x74) as usize;
     platform::call4(
         function,
-        (actor + DaEnBossCastleIggy::OFFSET_UNK_F78) as u32,
+        (actor + DaEnBossCastleIggy::OFFSET_EFFECT) as u32,
         args.as_ptr() as u32,
         0,
         3,
     );
     vcall_f64_2(
-        actor + DaEnBossCastleIggy::OFFSET_UNK_F78,
+        actor + DaEnBossCastleIggy::OFFSET_EFFECT,
         0x2C,
         platform::read_f32(crate::platform::rel(0x80C5_7234)) as f64,
-        (actor + DaEnBossCastleIggy::OFFSET_UNK_F78) as u32,
+        (actor + DaEnBossCastleIggy::OFFSET_EFFECT) as u32,
         3,
     );
 }
@@ -1342,14 +1342,14 @@ pub unsafe fn fn_80c00240() -> usize {
             6,
         );
         platform::call1(0x800E_8130, (actor + DaEnBossCastleIggy::OFFSET_UNK_F5C) as u32);
-        platform::call1(0x802D_7AA0, (actor + DaEnBossCastleIggy::OFFSET_UNK_F78) as u32);
+        platform::call1(0x802D_7AA0, (actor + DaEnBossCastleIggy::OFFSET_EFFECT) as u32);
         DaEnBossCastleIggy::at(actor).set_unk_108c(0);
         DaEnBossCastleIggy::at(actor).set_unk_1090(0);
         DaEnBossCastleIggy::at(actor).set_unk_1094(0);
         DaEnBossCastleIggy::at(actor).set_unk_1095(0);
         DaEnBossCastleIggy::at(actor).set_unk_1098(0);
         DaEnBossCastleIggy::at(actor).set_unk_109c(0);
-        DaEnBossCastleIggy::at(actor).set_unk_f78(0x8031_0ED8);
+        DaEnBossCastleIggy::at(actor).set_effect(0x8031_0ED8);
     }
     actor
 }

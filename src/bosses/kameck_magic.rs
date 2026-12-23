@@ -107,27 +107,27 @@ pub unsafe fn fn_806ae130() -> usize {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
         abi_call1!(0x8006_6FC0, actor);
         platform::write_u32(actor + DaKameckMagic::OFFSET_VPTR, crate::platform::rel(0x807F_7D88));
-        abi_call1!(0x8006_9020, actor + DaKameckMagic::OFFSET_UNK_3D0);
-        DaKameckMagic::at(actor).set_unk_3ec(0);
-        abi_call1!(0x8016_9CD0, actor + DaKameckMagic::OFFSET_UNK_3F0);
+        abi_call1!(0x8006_9020, actor + DaKameckMagic::OFFSET_ALLOCATOR_3D0);
+        DaKameckMagic::at(actor).set_res_file(0);
+        abi_call1!(0x8016_9CD0, actor + DaKameckMagic::OFFSET_MODEL);
         DaKameckMagic::at(actor).set_unk_430(0);
         DaKameckMagic::at(actor).set_unk_434(0x8032_95D8);
         DaKameckMagic::at(actor).set_unk_438(0);
         DaKameckMagic::at(actor).set_unk_43c(0);
-        abi_call1!(0x8016_A5E0, actor + DaKameckMagic::OFFSET_UNK_440);
+        abi_call1!(0x8016_A5E0, actor + DaKameckMagic::OFFSET_ALLOCATOR_440);
         DaKameckMagic::at(actor).set_unk_434(0x8032_9578);
         DaKameckMagic::at(actor).set_unk_45c(0);
         DaKameckMagic::at(actor).set_unk_460(0);
-        abi_call1!(0x802D_7AA0, actor + DaKameckMagic::OFFSET_UNK_488);
-        DaKameckMagic::at(actor).set_unk_488(0x8032_9958);
+        abi_call1!(0x802D_7AA0, actor + DaKameckMagic::OFFSET_EFFECT_488);
+        DaKameckMagic::at(actor).set_effect_488(0x8032_9958);
         DaKameckMagic::at(actor).set_unk_59c(0);
         DaKameckMagic::at(actor).set_unk_5a0(0);
         DaKameckMagic::at(actor).set_unk_5a4(0);
         DaKameckMagic::at(actor).set_unk_5a5(0);
         DaKameckMagic::at(actor).set_unk_5a8(0);
         DaKameckMagic::at(actor).set_unk_5ac(0);
-        abi_call1!(0x802D_7AA0, actor + DaKameckMagic::OFFSET_UNK_5B0);
-        DaKameckMagic::at(actor).set_unk_5b0(0x8032_9958);
+        abi_call1!(0x802D_7AA0, actor + DaKameckMagic::OFFSET_EFFECT_5B0);
+        DaKameckMagic::at(actor).set_effect_5b0(0x8032_9958);
         DaKameckMagic::at(actor).set_unk_6c4(0);
         DaKameckMagic::at(actor).set_unk_6c8(0);
         DaKameckMagic::at(actor).set_unk_6cc(0);
@@ -169,7 +169,7 @@ pub unsafe fn fn_806ae130() -> usize {
 pub unsafe fn fn_806ae2f0(actor: usize) {
     abi_call5!(
         0x8006_90C0,
-        actor + DaKameckMagic::OFFSET_UNK_3D0,
+        actor + DaKameckMagic::OFFSET_ALLOCATOR_3D0,
         0xFFFF_FFFF,
         platform::read_u32(0x8037_7C48),
         0,
@@ -183,21 +183,21 @@ pub unsafe fn fn_806ae2f0(actor: usize) {
         crate::platform::rel(0x807F_45F0u32),
         crate::platform::rel(0x807F_45D4u32)
     );
-    DaKameckMagic::at(actor).set_unk_3ec(resource);
+    DaKameckMagic::at(actor).set_res_file(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + DaKameckMagic::OFFSET_UNK_3EC, crate::platform::rel(0x807F_4600u32));
+    let model = abi_call2!(0x8023_9E30, actor + DaKameckMagic::OFFSET_RES_FILE, crate::platform::rel(0x807F_4600u32));
     let mut model_binding = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
         0x8016_9D90,
-        actor + DaKameckMagic::OFFSET_UNK_3F0,
+        actor + DaKameckMagic::OFFSET_MODEL,
         model_binding.as_mut_ptr() as u32,
-        actor + DaKameckMagic::OFFSET_UNK_3D0,
+        actor + DaKameckMagic::OFFSET_ALLOCATOR_3D0,
         0x20,
         1,
         0
     );
-    abi_call1!(0x8006_4BE0, actor + DaKameckMagic::OFFSET_UNK_3F0);
-    abi_call1!(0x8006_90E0, actor + DaKameckMagic::OFFSET_UNK_3D0);
+    abi_call1!(0x8006_4BE0, actor + DaKameckMagic::OFFSET_MODEL);
+    abi_call1!(0x8006_90E0, actor + DaKameckMagic::OFFSET_ALLOCATOR_3D0);
 }
 
 /// Returns the shared object at `0x8082_CB44`.

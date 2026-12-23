@@ -72,9 +72,9 @@ pub unsafe fn fn_80c32380(this: usize) -> usize {
 /// every other call site.
 pub unsafe fn fn_80c331c0(actor: usize) {
     let a = actor as u32;
-    let model = actor + DEnBossKoopaJrBase::OFFSET_UNK_604;
-    let anim = actor + DEnBossKoopaJrBase::OFFSET_UNK_644;
-    let root = actor + DEnBossKoopaJrBase::OFFSET_UNK_600;
+    let model = actor + DEnBossKoopaJrBase::OFFSET_MODEL_604;
+    let anim = actor + DEnBossKoopaJrBase::OFFSET_CHR_ANIM;
+    let root = actor + DEnBossKoopaJrBase::OFFSET_RES_FILE_600;
 
     // observed: unlike 0x80C2F0C0, this listing makes no `+0x1C` model call
     // before the dispatch.
@@ -319,9 +319,9 @@ pub unsafe fn fn_80c331c0(actor: usize) {
 /// medium - every case and store is exact; object roles remain inferred.
 pub unsafe fn fn_80c32800(actor: usize) {
     let a = actor as u32;
-    let model = actor + DEnBossKoopaJrBase::OFFSET_UNK_604;
-    let anim = actor + DEnBossKoopaJrBase::OFFSET_UNK_644;
-    let root = actor + DEnBossKoopaJrBase::OFFSET_UNK_600;
+    let model = actor + DEnBossKoopaJrBase::OFFSET_MODEL_604;
+    let anim = actor + DEnBossKoopaJrBase::OFFSET_CHR_ANIM;
+    let root = actor + DEnBossKoopaJrBase::OFFSET_RES_FILE_600;
     let floor = platform::read_f32(crate::platform::rel(0x80C5_81D8));
     let step = platform::read_f32(crate::platform::rel(0x80C5_81FC));
 
@@ -803,26 +803,26 @@ pub unsafe fn fn_80c33a20(actor: usize) {
 pub unsafe fn fn_80c34130(actor: usize) {
     let mut clip_word = crate::platform::GuestLocal::new( [platform::call2(
         0x8023_A0B0,
-        (actor + DEnBossKoopaJrBase::OFFSET_UNK_600) as u32,
+        (actor + DEnBossKoopaJrBase::OFFSET_RES_FILE_600) as u32,
         crate::platform::rel(0x80C6_4990), // observed: "prov"
     )]);
     platform::call4(
         0x8016_51F0,
-        (actor + DEnBossKoopaJrBase::OFFSET_UNK_644) as u32,
-        (actor + DEnBossKoopaJrBase::OFFSET_UNK_604) as u32,
+        (actor + DEnBossKoopaJrBase::OFFSET_CHR_ANIM) as u32,
+        (actor + DEnBossKoopaJrBase::OFFSET_MODEL_604) as u32,
         clip_word.as_mut_ptr() as u32,
         1,
     );
     call_f64_2(
         0x8016_9F80,
         platform::read_f32(crate::platform::rel(0x80C5_81F8)) as f64,
-        (actor + DEnBossKoopaJrBase::OFFSET_UNK_604) as u32,
-        (actor + DEnBossKoopaJrBase::OFFSET_UNK_644) as u32,
+        (actor + DEnBossKoopaJrBase::OFFSET_MODEL_604) as u32,
+        (actor + DEnBossKoopaJrBase::OFFSET_CHR_ANIM) as u32,
     );
     call_f64_1(
         0x8016_80E0,
         platform::read_f32(crate::platform::rel(0x80C5_81FC)) as f64,
-        (actor + DEnBossKoopaJrBase::OFFSET_UNK_644) as u32,
+        (actor + DEnBossKoopaJrBase::OFFSET_CHR_ANIM) as u32,
     );
 
     let side = platform::call2(0x8009_6240, actor as u32, (actor + DBaseActor::OFFSET_POS) as u32) as u8;
@@ -886,9 +886,9 @@ pub unsafe fn fn_80c33a90(actor: usize) {
     selector[0] = DBaseActor::at(actor as usize).angle().y() as u16;
     platform::call2(0x8016_EDD0, (actor + DBaseActor::OFFSET_MATRIX) as u32, selector.as_mut_ptr() as u32);
 
-    platform::call2(0x8016_A170, (actor + DEnBossKoopaJrBase::OFFSET_UNK_604) as u32, (actor + DBaseActor::OFFSET_MATRIX) as u32);
-    platform::call2(0x8016_A150, (actor + DEnBossKoopaJrBase::OFFSET_UNK_604) as u32, (actor + DBaseActor::OFFSET_SCALE) as u32);
-    platform::call2(0x8016_A1A0, (actor + DEnBossKoopaJrBase::OFFSET_UNK_604) as u32, 0);
+    platform::call2(0x8016_A170, (actor + DEnBossKoopaJrBase::OFFSET_MODEL_604) as u32, (actor + DBaseActor::OFFSET_MATRIX) as u32);
+    platform::call2(0x8016_A150, (actor + DEnBossKoopaJrBase::OFFSET_MODEL_604) as u32, (actor + DBaseActor::OFFSET_SCALE) as u32);
+    platform::call2(0x8016_A1A0, (actor + DEnBossKoopaJrBase::OFFSET_MODEL_604) as u32, 0);
     platform::call1(0x8009_BEB0, actor as u32);
 }
 
@@ -920,7 +920,7 @@ pub unsafe fn fn_80c33880(point: usize, actor: usize) {
     let mut transform = crate::platform::GuestLocal::new( [0u64; 6]);
     platform::call3(
         0x8016_8180,
-        (actor + DEnBossKoopaJrBase::OFFSET_UNK_604) as u32,
+        (actor + DEnBossKoopaJrBase::OFFSET_MODEL_604) as u32,
         0x1E,
         transform.as_mut_ptr() as u32,
     );
@@ -1049,16 +1049,16 @@ pub unsafe fn fn_80c32680(actor: usize) {
 /// high - the clip name and both constants are literal.
 pub unsafe fn fn_80c34280(actor: usize) {
     let mut handle = crate::platform::GuestLocal::new( [0u32; 1]);
-    handle[0] = platform::call2(0x8023_A0B0, (actor + DEnBossKoopaJrBase::OFFSET_UNK_600) as u32, crate::platform::rel(0x80C6_49E8));
+    handle[0] = platform::call2(0x8023_A0B0, (actor + DEnBossKoopaJrBase::OFFSET_RES_FILE_600) as u32, crate::platform::rel(0x80C6_49E8));
     platform::call4(
         0x8016_51F0,
-        (actor + DEnBossKoopaJrBase::OFFSET_UNK_644) as u32,
-        (actor + DEnBossKoopaJrBase::OFFSET_UNK_604) as u32,
+        (actor + DEnBossKoopaJrBase::OFFSET_CHR_ANIM) as u32,
+        (actor + DEnBossKoopaJrBase::OFFSET_MODEL_604) as u32,
         handle.as_ptr() as u32,
         0,
     );
-    call_f64_2(0x8016_9F80, 3.0, (actor + DEnBossKoopaJrBase::OFFSET_UNK_604) as u32, (actor + DEnBossKoopaJrBase::OFFSET_UNK_644) as u32);
-    call_f64_1(0x8016_80E0, 1.0, (actor + DEnBossKoopaJrBase::OFFSET_UNK_644) as u32);
+    call_f64_2(0x8016_9F80, 3.0, (actor + DEnBossKoopaJrBase::OFFSET_MODEL_604) as u32, (actor + DEnBossKoopaJrBase::OFFSET_CHR_ANIM) as u32);
+    call_f64_1(0x8016_80E0, 1.0, (actor + DEnBossKoopaJrBase::OFFSET_CHR_ANIM) as u32);
 }
 
 /// Per-frame dispatch between the two Castle Iggy action runners.
@@ -1083,7 +1083,7 @@ pub unsafe fn fn_80c34280(actor: usize) {
 /// # Confidence
 /// high - the slot, the test and the two translated callees are literal.
 pub unsafe fn fn_80c34220(actor: usize) {
-    vcall1(actor + DEnBossKoopaJrBase::OFFSET_UNK_604, 0x1C, (actor + DEnBossKoopaJrBase::OFFSET_UNK_604) as u32);
+    vcall1(actor + DEnBossKoopaJrBase::OFFSET_MODEL_604, 0x1C, (actor + DEnBossKoopaJrBase::OFFSET_MODEL_604) as u32);
     if platform::call1(crate::platform::rel(0x8066_3290), actor as u32) == 0 {
         platform::in_frame(crate::platform::rel(0x80C3_2800u32), || fn_80c32800(actor));
     } else {
@@ -1154,10 +1154,10 @@ pub unsafe fn fn_80c34360(actor: usize) {
 /// medium - the guard, the copy and the call are literal; the partner lookup
 /// is printed without arguments, following [`fn_80c2ef60`].
 pub unsafe fn fn_80c339a0(actor: usize, point: usize) {
-    let partner = if DEnBossKoopaJrBase::at(actor).unk_7b0() == 0 {
+    let partner = if DEnBossKoopaJrBase::at(actor).base_id() == 0 {
         0
     } else {
-        platform::call1(0x8016_2D00, DEnBossKoopaJrBase::at(actor).unk_7b0()) as usize
+        platform::call1(0x8016_2D00, DEnBossKoopaJrBase::at(actor).base_id()) as usize
     };
     if partner != 0 {
         let local = crate::platform::GuestLocal::new( [

@@ -5,15 +5,15 @@
   "vptr": 96,
   "fields": [
     {"offset":96,"size":4,"type":"vptr","name":"vtable"},
-    {"offset":1316,"size":null,"type":"object","name":"unk_524"},
-    {"offset":1344,"size":4,"type":"u32","name":"unk_540"},
-    {"offset":1348,"size":4,"type":"u32","name":"unk_544"},
-    {"offset":1412,"size":4,"type":"u32","name":"unk_584"},
-    {"offset":1468,"size":4,"type":"u32","name":"unk_5bc"},
-    {"offset":1532,"size":4,"type":"u32","name":"unk_5fc"},
+    {"offset":1316,"size":null,"type":"object","name":"allocator","note":"passed to dHeapAllocator_c::__ct, dHeapAllocator_c::__dt"},
+    {"offset":1344,"size":4,"type":"u32","name":"res_file","note":"passed to nw4r::g3d::ResFile::GetResAnmChr"},
+    {"offset":1348,"size":4,"type":"u32","name":"model_544","note":"passed to m3d::mdl_c::__ct, m3d::mdl_c::__dt"},
+    {"offset":1412,"size":4,"type":"u32","name":"chr_anim_584","note":"passed to m3d::anmChr_c::setAnm"},
+    {"offset":1468,"size":4,"type":"u32","name":"model_5bc","note":"passed to m3d::mdl_c::__ct, m3d::mdl_c::__dt"},
+    {"offset":1532,"size":4,"type":"u32","name":"chr_anim_5fc","note":"passed to m3d::anmChr_c::setAnm"},
     {"offset":1588,"size":4,"type":"u32","name":"unk_634"},
-    {"offset":1592,"size":4,"type":"u32","name":"unk_638"},
-    {"offset":1656,"size":4,"type":"u32","name":"unk_678"},
+    {"offset":1592,"size":4,"type":"u32","name":"model_638","note":"passed to m3d::mdl_c::__ct, m3d::mdl_c::__dt"},
+    {"offset":1656,"size":4,"type":"u32","name":"anim","note":"passed to m3d::fanm_c::__ct, m3d::fanm_c::__dt"},
     {"offset":1712,"size":4,"type":"f32","name":"unk_6b0"},
     {"offset":1716,"size":4,"type":"f32","name":"unk_6b4"},
     {"offset":1720,"size":4,"type":"f32","name":"unk_6b8"},
@@ -38,7 +38,7 @@
     {"offset":1848,"size":4,"type":"f32","name":"unk_738"},
     {"offset":1852,"size":4,"type":"f32","name":"unk_73c"},
     {"offset":1856,"size":4,"type":"f32","name":"unk_740"},
-    {"offset":1860,"size":4,"type":"u32","name":"unk_744"},
+    {"offset":1860,"size":4,"type":"u32","name":"effect","note":"passed to EGG::Effect::__ct, EGG::Effect::__dt"},
     {"offset":2136,"size":4,"type":"f32","name":"unk_858"}
   ]
 }
