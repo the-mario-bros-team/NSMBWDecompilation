@@ -2062,7 +2062,7 @@ pub unsafe fn fn_800086c0(this: usize) {
         // `(i & 7)`; 0.1f at 0x8042B0B0 and 1.0f at 0x8042B0A4.
         let scale = platform::fadds(
             1.0,
-            platform::fmuls(0.1, (i & 7) as f64) as f64,
+            platform::fmuls(0.1_f32 as f64, (i & 7) as f64) as f64,
         );
         let tri = this + 0x580 + i * 12;
         let f3 = platform::read_f32(tri + 8);
