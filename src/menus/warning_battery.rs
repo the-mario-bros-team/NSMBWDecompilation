@@ -6,6 +6,8 @@
 #![allow(unused_imports)]
 
 use crate::ui::hud::*;
+use crate::game::layouts::{DWarningBattery};
+use crate::game::layouts::LytPane;
 
 
 // ===========================================================================
@@ -47,6 +49,7 @@ use crate::ui::hud::*;
 ///
 /// Ghidra: 80015d60 80015d60_FUN_80015d60.c
 pub unsafe fn fn_80015d60(this: usize) -> usize {
+    let warning = DWarningBattery::at(this);
     // +0x00: scene vtable.
     platform::write_u32(this, VT_BATTERY_SCENE);
 
@@ -54,27 +57,27 @@ pub unsafe fn fn_80015d60(this: usize) -> usize {
     platform::call1(FN_800C8950, p32(this + 8));
 
     // +0x1A0..+0x1AC: four member sub-object vtables.
-    platform::write_u32(this + 0x1A0, VT_BATTERY_MEMBER_A_FIRST);
-    platform::write_u32(this + 0x1A4, VT_SHARED_MEMBER_1A4);
-    platform::write_u32(this + 0x1A8, VT_BATTERY_MEMBER_A8);
-    platform::write_u32(this + 0x1AC, VT_BATTERY_MEMBER_AC);
+    platform::write_u32(warning.state_mgr_addr() as usize, VT_BATTERY_MEMBER_A_FIRST);
+    platform::write_u32(this + DWarningBattery::OFFSET_STATE_MGR + 0x4, VT_SHARED_MEMBER_1A4);
+    platform::write_u32(this + DWarningBattery::OFFSET_STATE_MGR + 0x8, VT_BATTERY_MEMBER_A8);
+    platform::write_u32(this + DWarningBattery::OFFSET_STATE_MGR + 0xC, VT_BATTERY_MEMBER_AC);
 
     // +0x1B0/+0x1B4: back-pointer to the scene and a zero word.
-    platform::write_u32(this + 0x1B0, p32(this));
-    platform::write_u32(this + 0x1B4, 0);
+    platform::write_u32(this + DWarningBattery::OFFSET_STATE_MGR + 0x10, p32(this));
+    platform::write_u32(this + DWarningBattery::OFFSET_STATE_MGR + 0x14, 0);
 
     // +0x1B8: base sub-object; Ghidra shows a 1-argument prototype but the
     // call site passes four arguments, so all four are forwarded here.
     call4(
         FN_8015FC90,
-        p32(this + 0x1B8),
-        p32(this + 0x1A4),
-        p32(this + 0x1A8),
+        p32(this + DWarningBattery::OFFSET_STATE_MGR + 0x18),
+        p32(this + DWarningBattery::OFFSET_STATE_MGR + 0x4),
+        p32(this + DWarningBattery::OFFSET_STATE_MGR + 0x8),
         p32(DAT_80351EF8),
     );
 
     // +0x1A0: vtable after base construction.
-    platform::write_u32(this + 0x1A0, VT_BATTERY_MEMBER_A);
+    platform::write_u32(warning.state_mgr_addr() as usize, VT_BATTERY_MEMBER_A);
 
     // +0x254..+0x283: four 12-byte records (ctor 0x80015E30, dtor 0x8000FBF0).
     call5(
@@ -87,7 +90,7 @@ pub unsafe fn fn_80015d60(this: usize) -> usize {
     );
 
     // +0x284: build flag.
-    platform::write_u8(this + 0x284, 0);
+    warning.set_unk_284(0);
 
     this
 }
@@ -163,7 +166,7 @@ pub unsafe fn fn_80015f90(this: usize, flag: i32) -> usize {
         // observed: `this != -0x1A0` and `this + 0x1B8 != 0` guards. The first
         // is a Ghidra artifact of pointer arithmetic; both are preserved.
         if p32(this) != 0xFFFF_FE60 && this.wrapping_add(0x1B8) != 0 {
-            platform::call2(FN_8015F9F0, p32(this + 0x1B8), 0);
+            platform::call2(FN_8015F9F0, p32(this + DWarningBattery::OFFSET_STATE_MGR + 0x18), 0);
         }
 
         // Destroy the embedded layout with flag -1 (no free).
@@ -215,8 +218,9 @@ pub unsafe fn fn_80015f90(this: usize, flag: i32) -> usize {
 ///
 /// Ghidra: 80016020 80016020_FUN_80016020.c
 pub unsafe fn fn_80016020(this: usize) -> u32 {
+    let warning = DWarningBattery::at(this);
     // +0x284: build flag. Already built -> success.
-    if platform::read_u8(this + 0x284) != 0 {
+    if warning.unk_284() != 0 {
         return 1;
     }
 
@@ -249,7 +253,7 @@ pub unsafe fn fn_80016020(this: usize) -> u32 {
 
     // +0x1DC: layout animation handle.
     let anim = platform::call1(FN_80007220, p32(this + 8));
-    platform::write_u32(this + 0x1DC, anim);
+    warning.set_unk_1dc(anim);
 
     // +0x1E0..+0x1FF: 9 node names (N_batt_00 .. Null_battPos4P .. N_batt).
     call4(
@@ -280,7 +284,7 @@ pub unsafe fn fn_80016020(this: usize) -> u32 {
     );
 
     // Show the animation handle (set visibility bit 0).
-    let anim_ptr = platform::read_u32(this + 0x1DC) as usize;
+    let anim_ptr = warning.unk_1dc() as usize;
     platform::write_u8(
         anim_ptr + 0xBB,
         (platform::read_u8(anim_ptr + 0xBB) & 0xFE) | 1,
@@ -288,29 +292,29 @@ pub unsafe fn fn_80016020(this: usize) -> u32 {
 
     // +0x284: built. The following flag clears are interleaved exactly as in
     // the Ghidra output (pane loads happen between them).
-    platform::write_u8(this + 0x284, 1);
+    warning.set_unk_284(1);
 
-    let pane0 = platform::read_u32(this + 0x1E0) as usize;
-    platform::write_u8(this + 0x285, 0);
+    let pane0 = warning.unk_1e0() as usize;
+    warning.set_unk_285(0);
 
-    let pane1 = platform::read_u32(this + 0x1E4) as usize;
-    platform::write_u8(this + 0x28A, 0);
+    let pane1 = warning.unk_1e4() as usize;
+    warning.set_unk_28a(0);
 
-    let pane2 = platform::read_u32(this + 0x1E8) as usize;
-    platform::write_u8(this + 0x286, 0);
+    let pane2 = warning.unk_1e8() as usize;
+    warning.set_unk_286(0);
 
-    let pane3 = platform::read_u32(this + 0x1EC) as usize;
+    let pane3 = warning.unk_1ec() as usize;
 
     // Copy the four node translations (pane +0x2C/+0x30/+0x34) into the four
     // 12-byte records at +0x254, +0x260, +0x26C, +0x278.
     copy_vec3(pane0 + 0x2C, this + 0x254);
-    platform::write_u8(this + 0x287, 0);
+    warning.set_unk_287(0);
 
     copy_vec3(pane1 + 0x2C, this + 0x260);
-    platform::write_u8(this + 0x288, 0);
+    warning.set_unk_288(0);
 
     copy_vec3(pane2 + 0x2C, this + 0x26C);
-    platform::write_u8(this + 0x289, 0);
+    warning.set_unk_289(0);
 
     copy_vec3(pane3 + 0x2C, this + 0x278);
 
@@ -324,7 +328,7 @@ pub unsafe fn fn_80016020(this: usize) -> u32 {
     platform::call1(FN_800C9500, p32(this + 8));
 
     // +0x14: page/mode id (0x97 = 151).
-    platform::write_u8(this + 0x14, 0x97);
+    platform::write_u8(this + DWarningBattery::OFFSET_LAYOUT + 0xC, 0x97);
     1
 }
 
@@ -354,18 +358,19 @@ pub unsafe fn fn_80016020(this: usize) -> u32 {
 ///
 /// Ghidra: 80016210 80016210_FUN_80016210.c
 pub unsafe fn fn_80016210(this: usize) {
-    if platform::read_u8(this + 0x28A) != 0 {
+    let warning = DWarningBattery::at(this);
+    if warning.unk_28a() != 0 {
         platform::call1(FN_800C9500, p32(this + 8));
-        platform::write_u8(this + 0x28A, 0);
+        warning.set_unk_28a(0);
 
         // Virtual +0x18 on the member at +0x1A0 (animation/state argument).
         let notify = vtable_method(this, 0x1A0, 0x18);
-        platform::call2(notify, p32(this + 0x1A0), p32(DAT_80351EF8));
+        platform::call2(notify, p32(this + DWarningBattery::OFFSET_STATE_MGR), p32(DAT_80351EF8));
     }
 
     // Virtual +0x10 on the member at +0x1A0.
     let member_close = vtable_method(this, 0x1A0, 0x10);
-    platform::call1(member_close, p32(this + 0x1A0));
+    platform::call1(member_close, p32(this + DWarningBattery::OFFSET_STATE_MGR));
 
     platform::call1(FN_800C9560, p32(this + 8));
 
@@ -399,7 +404,8 @@ pub unsafe fn fn_80016210(this: usize) {
 ///
 /// Ghidra: 800162c0 800162c0_FUN_800162c0.c
 pub unsafe fn fn_800162c0(this: usize) {
-    if platform::read_u8(this + 0x285) != 0 {
+    let warning = DWarningBattery::at(this);
+    if warning.unk_285() != 0 {
         platform::call1(THUNK_80163850, p32(this + 8));
     }
 }
@@ -428,8 +434,9 @@ pub unsafe fn fn_800162c0(this: usize) {
 ///
 /// Ghidra: 800163f0 800163f0_FUN_800163f0.c
 pub unsafe fn fn_800163f0(this: usize) {
+    let warning = DWarningBattery::at(this);
     platform::call3(FN_800C92F0, p32(this + 8), 0, 0);
-    platform::write_u8(this + 0x28A, 0);
+    warning.set_unk_28a(0);
 }
 
 /// Refreshes the battery widget's pane set after the layout animation ends:
@@ -481,7 +488,7 @@ pub unsafe fn fn_800166b0(this: usize) {
         }
 
         let notify = vtable_method(this, 0x1A0, 0x18);
-        platform::call2(notify, p32(this + 0x1A0), p32(DAT_80351FB8));
+        platform::call2(notify, p32(this + DWarningBattery::OFFSET_STATE_MGR), p32(DAT_80351FB8));
     }
 }
 
@@ -538,15 +545,16 @@ pub unsafe fn fn_800167b0(this: usize) {
 ///
 /// Ghidra: 800167f0 800167f0_FUN_800167f0.c
 pub unsafe fn fn_800167f0(this: usize) {
+    let warning = DWarningBattery::at(this);
     let finished = platform::call2(FN_800C9610, p32(this + 8), 0xFFFF_FFFF);
     if finished == 0 {
-        platform::write_u8(this + 0x285, 0);
+        warning.set_unk_285(0);
 
-        let pane = platform::read_u32(this + 0x1DC) as usize;
-        platform::write_u8(pane + 0xBB, platform::read_u8(pane + 0xBB) & 0xFE);
+        let pane = warning.unk_1dc() as usize;
+        LytPane::at(pane as usize).set_flags_bb(LytPane::at(pane as usize).flags_bb() & 0xFE);
 
         let notify = vtable_method(this, 0x1A0, 0x18);
-        platform::call2(notify, p32(this + 0x1A0), p32(DAT_80351EF8));
+        platform::call2(notify, p32(this + DWarningBattery::OFFSET_STATE_MGR), p32(DAT_80351EF8));
     }
 }
 
@@ -579,21 +587,22 @@ pub unsafe fn fn_800167f0(this: usize) {
 ///
 /// Ghidra: 80016870 80016870_FUN_80016870.c
 pub unsafe fn fn_80016870(this: usize, mask: u32) {
-    platform::write_u8(this + 0x285, 1);
+    let warning = DWarningBattery::at(this);
+    warning.set_unk_285(1);
 
     if mask & 1 != 0 {
-        platform::write_u8(this + 0x286, 1);
+        warning.set_unk_286(1);
     }
     if mask & 2 != 0 {
-        platform::write_u8(this + 0x287, 1);
+        warning.set_unk_287(1);
     }
     if mask & 4 != 0 {
-        platform::write_u8(this + 0x288, 1);
+        warning.set_unk_288(1);
     }
     if mask & 8 == 0 {
         return;
     }
-    platform::write_u8(this + 0x289, 1);
+    warning.set_unk_289(1);
 }
 
 /// Releases an `errorInfo` warning object.
@@ -702,7 +711,7 @@ pub unsafe fn fn_80016300(param_1: usize) {
 
         while index < 4 {
             let pane = platform::read_u32(slot + 0x1E0) as usize;
-            platform::write_u8(pane + 0xBB, platform::read_u8(pane + 0xBB) & 0xFE);
+            LytPane::at(pane as usize).set_flags_bb(LytPane::at(pane as usize).flags_bb() & 0xFE);
 
             if platform::call1(FN_800B4710, index) != 0 {
                 platform::write_u8(base + index as usize + 0x286, 0);
@@ -725,10 +734,7 @@ pub unsafe fn fn_80016300(param_1: usize) {
 
         if !aborted {
             let pane = platform::read_u32(base + 0x1DC) as usize;
-            platform::write_u8(
-                pane + 0xBB,
-                platform::read_u8(pane + 0xBB) & 0xFE | 1,
-            );
+            LytPane::at(pane as usize).set_flags_bb(LytPane::at(pane as usize).flags_bb() & 0xFE | 1);
             let notify = vtable_method(base, 0x1A0, 0x18);
             platform::call2(notify, p32(base + 0x1A0), p32(DAT_80351F38));
         }
@@ -779,7 +785,7 @@ pub unsafe fn fn_80016430(param_1: usize) {
         for _ in 0..2 {
             for index in 0..9 {
                 let pane = platform::read_u32(block + 0x204 + index * 4) as usize;
-                platform::write_u8(pane + 0xBB, platform::read_u8(pane + 0xBB) & 0xFE);
+                LytPane::at(pane as usize).set_flags_bb(LytPane::at(pane as usize).flags_bb() & 0xFE);
             }
             let last = platform::read_u32(block + 0x228) as usize;
             platform::write_u8(last + 0xBB, platform::read_u8(last + 0xBB) & 0xFE);
@@ -794,20 +800,11 @@ pub unsafe fn fn_80016430(param_1: usize) {
         for player in 0..4usize {
             if platform::call1(FN_800B4710, player as u32) != 0 {
                 let pane = platform::read_u32(player_slot + 0x1E0) as usize;
-                platform::write_u8(pane + 0xBB, platform::read_u8(pane + 0xBB) & 0xFE | 1);
+                LytPane::at(pane as usize).set_flags_bb(LytPane::at(pane as usize).flags_bb() & 0xFE | 1);
 
-                platform::write_u32(
-                    pane + 0x2C,
-                    platform::read_u32(base + record_offset + 0x254),
-                );
-                platform::write_u32(
-                    pane + 0x30,
-                    platform::read_u32(base + record_offset + 0x258),
-                );
-                platform::write_u32(
-                    pane + 0x34,
-                    platform::read_u32(base + record_offset + 0x25C),
-                );
+                LytPane::at(pane as usize).translate().set_x(f32::from_bits(platform::read_u32(base + record_offset + 0x254)));
+                LytPane::at(pane as usize).translate().set_y(f32::from_bits(platform::read_u32(base + record_offset + 0x258)));
+                LytPane::at(pane as usize).translate().set_z(f32::from_bits(platform::read_u32(base + record_offset + 0x25C)));
 
                 platform::call3(FN_800C92F0, p32(base + 8), player as u32 + 1, 0);
 
