@@ -16444,7 +16444,7 @@ const PANEL_SLOT_STRIDE: usize = 12;
 
 /// `r13 - 0x5AFC`: the slot index a draw request is waiting on, `-1` when
 /// idle.
-const PENDING_PANEL_SLOT: usize = 0x8042_A084;
+const PENDING_PANEL_SLOT: usize = 0x8042_9B84;
 
 /// `r13 - 0x4750`: the counter [`fn_802d2310`] bumps after a successful
 /// commit.
@@ -17139,7 +17139,8 @@ pub unsafe fn fn_802d2310(inactive: u32, token: u32) {
         to_scratch(
             platform::read_f32(root + 8),
             platform::read_f32(root + 0xC),
-            floor,
+            // `lfs f3,-0x3AC8(r2)` at 0x802D2490.
+            fill,
             scratch_ptr,
         );
 
