@@ -8,6 +8,7 @@
 use crate::game::bases::*;
 use crate::game::layouts::{DCollectionCoinDate};
 use crate::game::layouts::{LytPane};
+use crate::game::layouts::{DCollectionCoinDateOwner};
 
 
 // ---------------------------------------------------------------------------
@@ -698,7 +699,7 @@ pub unsafe fn fn_80609b70() {
 pub unsafe fn fn_806099a0(owner: usize, item: usize) -> usize {
     // observed: r3 = item for the virtual call; the result is compared to 0.
     if vmethod0(item, 0xC) == 0 {
-        platform::write_u32(owner + 0xC, item as u32);
+        DCollectionCoinDateOwner::at(owner).set_unk_c(item as u32);
         owner + 4
     } else {
         0
