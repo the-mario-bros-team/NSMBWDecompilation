@@ -9,7 +9,7 @@ use crate::ui::hud::*;
 
 
 use super::common_ag::*;
-use crate::game::layouts::{DActor};
+use crate::game::layouts::{AgOwnerChainNode, DActor};
 
 /// Probes the ground under the scene and reports whether the quicksand cell is
 /// there.
@@ -514,7 +514,7 @@ pub unsafe fn fn_80032e90(this: usize, mode: i32) -> usize {
 pub unsafe fn fn_80032fe0(node: usize) -> usize {
     let mut current = node;
     for _ in 0..5 {
-        let child = platform::read_u32(current + 0x30) as usize;
+        let child = AgOwnerChainNode::at(current as usize).owner() as usize;
         let keep = platform::call1(vtable_method(child, 0, 0x0C), p32(child));
         if keep != 0 {
             return current;
@@ -524,7 +524,7 @@ pub unsafe fn fn_80032fe0(node: usize) -> usize {
 
     // Recursion head: the child of the fifth node, matching `lwz r3,0x30(r31)`
     // at `0x80033094` followed by `bl 0x80032fe0`.
-    let child = platform::read_u32(current + 0x30) as usize;
+    let child = AgOwnerChainNode::at(current as usize).owner() as usize;
     platform::in_frame(0x8003_2FE0u32, || fn_80032fe0(child))
 }
 
