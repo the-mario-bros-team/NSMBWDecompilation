@@ -1,0 +1,36 @@
+{
+  "name": "baramakiSpawnRecord_c",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_4"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_8"
+    },
+    {
+      "offset": 12,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_c"
+    },
+    {
+      "offset": 14,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_e"
+    },
+    {
+      "offset": 16,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_10"
+    }
+  ]
+}

@@ -518,3 +518,39 @@ pub(crate) const D_BASE_ACTOR_CALC_FALL_SPEED: usize = 0x8006_CE70;
 pub(crate) const D_EN_COMBO_CALC_PL_FUMI_CNT: usize = 0x8009_F5F0;
 /// `m3d::anmTexPat_c::__dt( void )`.
 pub(crate) const ANM_TEX_PAT_DT: usize = 0x8016_6A70;
+/// `dActorState_c::__ct( void )`.
+pub(crate) const D_ACTOR_STATE_CT: usize = 0x8006_6FC0;
+/// `dActorState_c::__dt( void )`.
+pub(crate) const D_ACTOR_STATE_DT: usize = 0x8006_71B0;
+/// `dRide_ctr_c::__dt( void )`.
+pub(crate) const D_RIDE_CTR_DT: usize = 0x800D_AE00;
+/// `m3d::smdl_c::__ct( void )`.
+pub(crate) const SMDL_CT: usize = 0x8016_A2F0;
+/// `m3d::smdl_c::__dt( void )`.
+pub(crate) const SMDL_DT: usize = 0x8016_A340;
+/// `m3d::smdl_c::create( nw4r::g3d::ResMdl, mAllocator_c*, unsigned long, int, unsigned long* )`.
+pub(crate) const SMDL_CREATE: usize = 0x8016_A3A0;
+/// `SndObjctCmnMap::holdSound( unsigned long, int, const nw4r::math::VEC2&, unsigned long )`.
+pub(crate) const SND_OBJCT_CMN_MAP_HOLD_SOUND: usize = 0x8019_9390;
+/// `dBg_c::BgUnitChange( unsigned short, unsigned short, int, unsigned short )`.
+pub(crate) const D_BG_BG_UNIT_CHANGE: usize = 0x8007_7860;
+/// `dBg_ctr_c::set( dActor_c*, const sBgSetInfo*, unsigned char, unsigned char, mVec3_c* )`.
+pub(crate) const D_BG_CTR_SET: usize = 0x8007_FB10;
+/// `fManager_c::searchBaseByProfName( unsigned short, const fBase_c* )`.
+pub(crate) const F_MANAGER_SEARCH_BASE_BY_PROF_NAME: usize = 0x8016_2D50;
+/// `dBc_c::getFootAttr( void )`.
+pub(crate) const D_BC_GET_FOOT_ATTR: usize = 0x8007_0720;
+/// `dBc_c::getSakaType( void )`.
+pub(crate) const D_BC_GET_SAKA_TYPE: usize = 0x8007_0760;
+/// `dBc_c::getSakaDir( void )`.
+pub(crate) const D_BC_GET_SAKA_DIR: usize = 0x8007_07E0;
+/// `dBg_c::setWaterInWave( float, float, unsigned char )`.
+pub(crate) const D_BG_SET_WATER_IN_WAVE: usize = 0x8007_8410;
+/// `dActor_c::searchNearPlayer_Main( mVec2_c&, const mVec2_c& )`.
+pub(crate) const D_ACTOR_SEARCH_NEAR_PLAYER_MAIN: usize = 0x8006_4790;
+/// `dEn_c::EnWaterCheck( const mVec3_c& )`.
+pub(crate) const D_EN_EN_WATER_CHECK: usize = 0x8009_76B0;
+/// `daEnTogezoBase_c::createIceActor( void )`.
+pub(crate) const DA_EN_TOGEZO_BASE_CREATE_ICE_ACTOR: usize = 0x8003_E6E0;
+/// `dBc_c::checkTenjou( const mVec3_c*, float*, unsigned char, unsigned char )`.
+pub(crate) const D_BC_CHECK_TENJOU: usize = 0x8007_5CA0;

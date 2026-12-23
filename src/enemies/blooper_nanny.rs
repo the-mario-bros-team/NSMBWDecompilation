@@ -6,6 +6,37 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use super::common_ag::*;
+use crate::game::layouts::{AgOwnerChainNode, BaramakiCannon, BaramakiRecordTable, BaramakiSpawnRecord, BaramakiTiming, DBaseActor, DaEnBaramakiGesso};
+
+/// daEnBaramakiGesso_c::StateID_Attack (states.txt).
+const STATE_BARAMAKI_GESSO_ATTACK: usize = 0x80B6_E8F4;
+/// Class vtable written at +0x60 by the 0x1168-byte constructor, after the sub-objects are built.
+const VT_BARAMAKI_GESSO: usize = 0x80B3_3B18;
+/// Vtable of the +0x584 holder.
+const VT_HOLDER: usize = 0x80B3_30E0;
+/// Data object returned by fn_80a06f90 as the extra state word. Not a state.
+const DATA_BARAMAKI_GESSO_EXTRA: usize = 0x80B7_238C;
+/// Multiplier that turns a u16 angle into the circle phase used by the placement step (fn_80a06560).
+const PHASE_PER_ANGLE: usize = 0x80B2_AA9C;
+/// The 16.0 radius of the placement circle (fn_80a06560).
+const CIRCLE_RADIUS: usize = 0x80B2_AA98;
+/// The 0.125 rate and dead-band of the placement step (fn_80a06560).
+const PLACEMENT_RATE: usize = 0x80B2_AAA0;
+/// Initial value of the +0x1154 and +0x1158 step limits (fn_80a06b00).
+const STEP_LIMIT_INIT: usize = 0x80B2_AAA8;
+/// Per-slot i16 angle offsets added to the base angle (fn_80a06560).
+const SLOT_ANGLE_TABLE: usize = 0x80B2_AA90;
+/// First float argument of the 0x80A61A80 call in fn_80a06b00.
+const CLIP_ARG_FIRST: usize = 0x80B2_D384;
+/// Second float argument of the 0x80A61A80 call in fn_80a06b00.
+const CLIP_ARG_SECOND: usize = 0x80B2_D380;
+/// Module data at `0x80B7_2490`.
+const TOKEN_80B72490: u32 = 0x80B7_2490;
+/// Module data at `0x80B2_AA84`.
+const F32_80B2AA84: usize = 0x80B2_AA84;
+/// Module data at `0x8032_9958`.
+const VTABLE_80329958: u32 = 0x8032_9958;
 
 
 /// Binds the `3` entry clip and seeds the `+0x115C` state block of the
@@ -30,21 +61,22 @@ use crate::game::enemies::*;
 /// high - the `fctiwz` + `slwi 8` conversion, the `0xFFFF` store and the four
 /// constants are literal.
 pub unsafe fn fn_80a06b00(this: usize) {
+    let gesso = DaEnBaramakiGesso::at(this);
     platform::in_frame(crate::platform::rel(0x80A6_1A80u32), || fn_80a61a80(
-        read_f32(crate::platform::rel(W132_DAT_80B2D384)) as f64,
-        read_f32(crate::platform::rel(W132_DAT_80B2D380)) as f64,
+        read_f32(crate::platform::rel(CLIP_ARG_FIRST)) as f64,
+        read_f32(crate::platform::rel(CLIP_ARG_SECOND)) as f64,
         this,
         3,
         1,
     ));
 
-    platform::write_u16(this + 0x115C, 0xFFFF);
-    platform::write_u8(this + 0x1162, 0);
+    gesso.set_countdown(0xFFFFu16 as i16);
+    gesso.set_placement_mode(0);
     // 0x80A06B40 `fctiwz` then `slwi r0,r3,8`.
-    let shifted = (read_f32(this + 0x5AC) as i32) << 8;
-    platform::write_u16(this + 0x115E, shifted as u16);
-    write_f32(this + 0x1154, read_f32(crate::platform::rel(W132_DAT_80B2AAA8)));
-    write_f32(this + 0x1158, read_f32(crate::platform::rel(W132_DAT_80B2AAA8)));
+    let shifted = (gesso.base_angle_source() as i32) << 8;
+    gesso.set_base_angle((shifted) as i16);
+    gesso.set_step_limit_x(read_f32(crate::platform::rel(STEP_LIMIT_INIT)));
+    gesso.set_step_limit_y(read_f32(crate::platform::rel(STEP_LIMIT_INIT)));
 }
 
 
@@ -71,7 +103,7 @@ pub unsafe fn fn_80a06b00(this: usize) {
 pub unsafe fn register_baramaki_gesso_states() {
     register_state(
         crate::platform::rel(0x80B6_E8E8),
-        crate::platform::rel(0x80B6_E8F4),
+        crate::platform::rel(STATE_BARAMAKI_GESSO_ATTACK),
         crate::platform::rel(0x80B3_3E0C),
         crate::platform::rel(0x80B3_3E30),
         crate::platform::rel(0x80B3_3DE8),
@@ -124,43 +156,44 @@ pub unsafe fn register_baramaki_gesso_states() {
 /// high - allocation size, vtable stores and field offsets are explicit; the
 /// class label comes from the adjacent `daEnBuku_c` state table.
 pub unsafe fn alloc_buku_actor() -> usize {
-    let base = call1(FN_801628C0, 0x1168) as usize;
+    let base = call1(F_BASE_NW, 0x1168) as usize;
+    let base_gesso = DaEnBaramakiGesso::at(base as usize);
     if base != 0 {
-        call1(FN_80094E80, base as u32);
-        platform::write_u32(base + 0x60, crate::platform::rel(0x80B4_8348));
-        call1(FN_80069020, (base + 0x524) as u32);
-        platform::write_u32(base + 0x540, 0);
-        call1(FN_80169CD0, (base + 0x544) as u32);
-        call1(FN_80168D10, (base + 0x584) as u32);
-        platform::write_u32(base + 0x584, crate::platform::rel(0x80B3_30E0));
-        call1(FN_802D7AA0, (base + 0x5BC) as u32);
-        platform::write_u32(base + 0x5BC, 0x8032_9958);
-        platform::write_u32(base + 0x6D0, 0);
-        platform::write_u32(base + 0x6D4, 0);
-        platform::write_u8(base + 0x6D8, 0);
-        platform::write_u8(base + 0x6D9, 0);
-        platform::write_u32(base + 0x6DC, 0);
-        platform::write_u32(base + 0x6E0, 0);
-        platform::write_u8(base + 0x732, 0);
-        platform::write_u32(base + 0x60, crate::platform::rel(0x80B3_3B18));
-        platform::write_u32(base + 0x748, base as u32);
-        platform::write_u32(base + 0x738, 0);
-        platform::write_u32(base + 0x73C, 0);
-        platform::write_u32(base + 0x740, 0);
-        platform::write_u32(base + 0x744, 0);
+        call1(D_EN_CT, base as u32);
+        platform::write_u32(base + VPTR, crate::platform::rel(0x80B4_8348));
+        call1(D_HEAP_ALLOCATOR_CT, base_gesso.sub_object_addr());
+        base_gesso.set_unk_540(0);
+        call1(MDL_CT, base_gesso.sub_list_addr());
+        call1(FANM_CT, base_gesso.holder_addr());
+        platform::write_u32(base_gesso.holder_addr() as usize, crate::platform::rel(VT_HOLDER as u32));
+        call1(EFFECT_CT, base_gesso.helper_addr());
+        platform::write_u32(base_gesso.helper_addr() as usize, 0x8032_9958);
+        base_gesso.set_unk_6d0(0);
+        base_gesso.set_unk_6d4(0);
+        base_gesso.set_unk_6d8(0);
+        base_gesso.set_unk_6d9(0);
+        base_gesso.set_unk_6dc(0);
+        base_gesso.set_unk_6e0(0);
+        base_gesso.set_unk_732(0);
+        platform::write_u32(base + VPTR, crate::platform::rel(VT_BARAMAKI_GESSO as u32));
+        base_gesso.set_self_ref(base as u32);
+        base_gesso.set_occupant_0(0);
+        base_gesso.set_occupant_1(0);
+        base_gesso.set_occupant_2(0);
+        base_gesso.set_occupant_3(0);
         call5(
-            FN_802DC9A0,
-            (base + 0x74C) as u32,
+            CONSTRUCT_ARRAY,
+            base_gesso.record_table_addr(),
             crate::platform::rel(0x80A0_5F30), // observed: record constructor word
             crate::platform::rel(0x80A0_5F40), // observed: record destructor
             0x14,
             0x80,
         );
-        platform::write_u8(base + 0x1151, 0);
-        platform::write_u16(base + 0x115C, 0xFFFF);
-        platform::write_u8(base + 0x1160, 0);
-        platform::write_u8(base + 0x1161, 0);
-        platform::write_u8(base + 0x1162, 1);
+        base_gesso.set_unk_1151(0);
+        base_gesso.set_countdown(0xFFFFu16 as i16);
+        base_gesso.set_unk_1160(0);
+        base_gesso.set_unk_1161(0);
+        base_gesso.set_placement_mode(1);
     }
     base
 }
@@ -192,22 +225,25 @@ pub unsafe fn alloc_buku_actor() -> usize {
 /// # Confidence
 /// high - loop bounds, record layout and seed values are explicit.
 pub unsafe fn fn_80a05f80(table: usize, sample: usize, timing: usize) {
+    let records = BaramakiRecordTable::at(table);
+    let sample_rec = BaramakiSpawnRecord::at(sample);
+    let timing_view = BaramakiTiming::at(timing);
     let word0 = platform::read_u32(sample);
-    let word1 = platform::read_u32(sample + 4);
-    let word2 = platform::read_u32(sample + 8);
+    let word1 = sample_rec.unk_4().to_bits();
+    let word2 = sample_rec.unk_8().to_bits();
     let half0 = platform::read_u16(timing);
-    let half1 = platform::read_u16(timing + 2);
-    let half2 = platform::read_u16(timing + 4);
+    let half1 = timing_view.unk_2();
+    let half2 = timing_view.unk_4();
 
     // observed: 0x280 word-pointers in steps of five words = 128 records.
     let mut offset = 0usize;
     while offset < 0xA00 {
         platform::write_u32(table + offset, word0);
-        platform::write_u32(table + offset + 4, word1);
-        platform::write_u32(table + offset + 8, word2);
-        platform::write_u16(table + offset + 0x0C, half0);
-        platform::write_u16(table + offset + 0x0E, half1);
-        platform::write_u16(table + offset + 0x10, half2);
+        platform::write_u32(table + offset + BaramakiRecordTable::OFFSET_UNK_4, word1);
+        platform::write_u32(table + offset + BaramakiRecordTable::OFFSET_UNK_8, word2);
+        platform::write_u16(table + offset + BaramakiRecordTable::OFFSET_UNK_C, half0);
+        platform::write_u16(table + offset + BaramakiRecordTable::OFFSET_UNK_E, half1);
+        platform::write_u16(table + offset + BaramakiRecordTable::OFFSET_UNK_10, half2);
         offset += 0x14;
     }
 
@@ -218,7 +254,7 @@ pub unsafe fn fn_80a05f80(table: usize, sample: usize, timing: usize) {
         seed = seed.wrapping_add(0x0C);
         cursor += 1;
     }
-    platform::write_u8(table + 0xA05, 0);
+    records.set_record_head(0);
 }
 
 /// Appends one `0x14`-byte record at the rotating index in `+0xA05`.
@@ -246,24 +282,26 @@ pub unsafe fn fn_80a05f80(table: usize, sample: usize, timing: usize) {
 /// # Confidence
 /// high - index mask, stride and field order are explicit.
 pub unsafe fn fn_80a06030(table: usize, sample: usize) {
+    let records = BaramakiRecordTable::at(table);
+    let sample_rec = BaramakiSpawnRecord::at(sample);
     let first = platform::read_u32(sample);
-    let counter = platform::read_u8(table + 0xA05).wrapping_add(1);
-    platform::write_u8(table + 0xA05, counter);
+    let counter = records.record_head().wrapping_add(1);
+    records.set_record_head(counter);
 
-    let second = platform::read_u32(sample + 4);
+    let second = sample_rec.unk_4().to_bits();
     let index = ((counter & 0x7F) as usize) * 0x14;
-    let third = platform::read_u32(sample + 8);
-    let half0 = platform::read_u16(sample + 0x0C);
-    let half1 = platform::read_u16(sample + 0x0E);
+    let third = sample_rec.unk_8().to_bits();
+    let half0 = sample_rec.unk_c();
+    let half1 = sample_rec.unk_e();
 
     let dst = table + index;
     platform::write_u32(dst, first);
-    let half2 = platform::read_u16(sample + 0x10);
-    platform::write_u32(dst + 4, second);
-    platform::write_u32(dst + 8, third);
-    platform::write_u16(dst + 0x0C, half0);
-    platform::write_u16(dst + 0x0E, half1);
-    platform::write_u16(dst + 0x10, half2);
+    let half2 = sample_rec.unk_10();
+    platform::write_u32(dst + BaramakiRecordTable::OFFSET_UNK_4, second);
+    platform::write_u32(dst + BaramakiRecordTable::OFFSET_UNK_8, third);
+    platform::write_u16(dst + BaramakiRecordTable::OFFSET_UNK_C, half0);
+    platform::write_u16(dst + BaramakiRecordTable::OFFSET_UNK_E, half1);
+    platform::write_u16(dst + BaramakiRecordTable::OFFSET_UNK_10, half2);
 }
 
 /// Ages the four selection counters at `+0xA01..+0xA04` toward staggered
@@ -290,15 +328,16 @@ pub unsafe fn fn_80a06030(table: usize, sample: usize) {
 /// # Confidence
 /// high - the loop and the four staggered limits are explicit.
 pub unsafe fn fn_80a06080(table: usize) {
-    let mut age = platform::read_u8(table + 0xA06);
+    let records = BaramakiRecordTable::at(table);
+    let mut age = records.record_age();
     if age < 0x80 {
         age += 1;
-        platform::write_u8(table + 0xA06, age);
+        records.set_record_age(age);
     }
 
-    let mut cursor = table + 0xA01;
+    let mut cursor = records.unk_a01_addr() as usize;
     let mut limit: u32 = 0x24;
-    while cursor < table + 0xA05 {
+    while cursor < table + BaramakiRecordTable::OFFSET_RECORD_HEAD {
         let value = platform::read_u8(cursor);
         if (value as u32) < (age as u32) {
             let next = (value as u32 + 1).min(limit);
@@ -333,9 +372,10 @@ pub unsafe fn fn_80a06080(table: usize) {
 /// # Confidence
 /// high - the signed comparison and staggered targets are explicit.
 pub unsafe fn fn_80a060e0(table: usize) {
-    let mut cursor = table + 0xA01;
+    let records = BaramakiRecordTable::at(table);
+    let mut cursor = records.unk_a01_addr() as usize;
     let mut target: i32 = 0x12;
-    while cursor < table + 0xA05 {
+    while cursor < table + BaramakiRecordTable::OFFSET_RECORD_HEAD {
         let value = platform::read_u8(cursor);
         let delta = value as i32 - target;
         if delta < 1 {
@@ -377,17 +417,19 @@ pub unsafe fn fn_80a060e0(table: usize) {
 /// # Confidence
 /// high - the masked subtraction and field layout are explicit.
 pub unsafe fn fn_80a06130(out: usize, table: usize, index: usize) {
-    let head = platform::read_u8(table + 0xA05);
-    let slot = platform::read_u8(table + index + 0xA00);
+    let out_rec = BaramakiSpawnRecord::at(out);
+    let records = BaramakiRecordTable::at(table);
+    let head = records.record_head();
+    let slot = platform::read_u8(table + index + BaramakiRecordTable::OFFSET_UNK_A00);
     let record = (((head.wrapping_sub(slot)) & 0x7F) as usize) * 0x14;
     let src = table + record;
 
     platform::write_u32(out, platform::read_u32(src));
-    platform::write_u32(out + 4, platform::read_u32(src + 4));
-    platform::write_u32(out + 8, platform::read_u32(src + 8));
-    platform::write_u16(out + 0x0C, platform::read_u16(src + 0x0C));
-    platform::write_u16(out + 0x0E, platform::read_u16(src + 0x0E));
-    platform::write_u16(out + 0x10, platform::read_u16(src + 0x10));
+    out_rec.set_unk_4(f32::from_bits(platform::read_u32(src + BaramakiRecordTable::OFFSET_UNK_4)));
+    out_rec.set_unk_8(f32::from_bits(platform::read_u32(src + BaramakiRecordTable::OFFSET_UNK_8)));
+    out_rec.set_unk_c(platform::read_u16(src + BaramakiRecordTable::OFFSET_UNK_C));
+    out_rec.set_unk_e(platform::read_u16(src + BaramakiRecordTable::OFFSET_UNK_E));
+    out_rec.set_unk_10(platform::read_u16(src + BaramakiRecordTable::OFFSET_UNK_10));
 }
 
 /// Counts up to four live slots of a chain, returning `-1` when all four are
@@ -430,7 +472,7 @@ pub unsafe fn fn_80a06190(slots: usize) -> u32 {
         }
         // unknown: no arguments are printed at this call site; the callee is
         // treated as a parameterless query returning an object pointer.
-        let object = call1(0x8016_2D00, platform::read_u32(cursor)) as usize;
+        let object = call1(F_MANAGER_SEARCH_BASE_BY_ID, platform::read_u32(cursor)) as usize;
         if object == 0 {
             return count;
         }
@@ -480,9 +522,9 @@ pub unsafe fn fn_80a06190(slots: usize) -> u32 {
 /// high - the guard and both calls are explicit.
 pub unsafe fn fn_80a06f30(state: usize, mode: i32) -> usize {
     if state != 0 {
-        call2(FN_8015F800, state as u32, 0);
+        call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
-            call1(FN_802B9280, state as u32);
+            call1(DL, state as u32);
         }
     }
     state
@@ -510,7 +552,7 @@ pub unsafe fn fn_80a06f30(state: usize, mode: i32) -> usize {
 /// # Confidence
 /// high - the return value is the whole body.
 pub unsafe fn fn_80a06f90() -> usize {
-    crate::platform::rel(0x80B7_238C)
+    crate::platform::rel(DATA_BARAMAKI_GESSO_EXTRA)
 }
 
 // --- 0x80A00000 bucket rows -------------------------------------------------
@@ -535,16 +577,17 @@ pub unsafe fn fn_80a06f90() -> usize {
 /// # Confidence
 /// high - the `s16` load, the two early returns and the clamp are literal.
 pub unsafe fn fn_80a06480(this: usize) {
-    let value = platform::read_u16(this + 0x115C) as i16;
+    let gesso = DaEnBaramakiGesso::at(this);
+    let value = gesso.countdown();
     if value < 0 {
         return;
     }
     let left = value.wrapping_sub(1);
-    platform::write_u16(this + 0x115C, left as u16);
+    gesso.set_countdown((left) as i16);
     if left >= 0 {
         return;
     }
-    platform::write_u16(this + 0x115C, 0);
+    gesso.set_countdown(0);
 }
 
 /// Walks the `+0x30` owner chain until the owner's vtable slot 3 answers
@@ -575,13 +618,13 @@ pub unsafe fn fn_80a06480(this: usize) {
 pub unsafe fn fn_80a07080(this: usize) -> usize {
     let mut node = this;
     loop {
-        let owner = platform::read_u32(node + 0x30) as usize;
+        let owner = AgOwnerChainNode::at(node as usize).owner() as usize;
         let vtable = platform::read_u32(owner) as usize;
         if call1(platform::read_u32(vtable + 0x0C) as usize, owner as u32) != 0 {
             return node;
         }
         // 0x80A070B0: the recursion argument is the next `+0x30` word.
-        node = platform::read_u32(node + 0x30) as usize;
+        node = AgOwnerChainNode::at(node as usize).owner() as usize;
     }
 }
 
@@ -611,17 +654,17 @@ pub unsafe fn fn_80a07080(this: usize) -> usize {
 /// exact names are inferred from the `':'` operand and the `== 0` result test.
 pub unsafe fn fn_80a07160(this: usize, name: usize) -> bool {
     let mut suffix = name;
-    let found = call2(W132_FN_802E1C40, name as u32, 0x3A);
+    let found = call2(STRRCHR, name as u32, 0x3A);
     if found != 0 {
         suffix = (found as usize).wrapping_add(1);
     }
 
     let vtable = platform::read_u32(this) as usize;
     let own_name = call1(platform::read_u32(vtable + 0x20) as usize, this as u32);
-    let own_tail = call2(W132_FN_802E1C40, own_name, 0x3A);
+    let own_tail = call2(STRRCHR, own_name, 0x3A);
     // observed: the original advances the result without a null test.
     call2(
-        W132_FN_802E1AB4,
+        STRCMP,
         own_tail.wrapping_add(1),
         suffix as u32,
     ) == 0
@@ -650,12 +693,13 @@ pub unsafe fn fn_80a07160(this: usize, name: usize) -> bool {
 /// high - the loop bound, the occupant load, the `+0x5BC` gate, the dispatch
 /// and the trailing byte clear are literal (the receiver is the slot word).
 pub unsafe fn fn_80a06760(this: usize) {
+    let gesso = DaEnBaramakiGesso::at(this);
     for index in 0..4 {
-        let occupant = platform::read_u32(this + 0x738 + index * 4);
+        let occupant = platform::read_u32(this + DaEnBaramakiGesso::OFFSET_OCCUPANT_0 + index * 4);
         if occupant == 0 {
             continue;
         }
-        let object = call1(W132_FN_80162D00, occupant);
+        let object = call1(F_MANAGER_SEARCH_BASE_BY_ID, occupant);
         if object == 0 {
             continue;
         }
@@ -663,9 +707,9 @@ pub unsafe fn fn_80a06760(this: usize) {
         if platform::read_u8(object + 0x5BC) == 0 {
             continue;
         }
-        w130_state_call(object, crate::platform::rel(W132_TOKEN_80B72490));
+        w130_state_call(object, crate::platform::rel(TOKEN_80B72490));
     }
-    platform::write_u8(this + 0x1160, 0);
+    gesso.set_unk_1160(0);
 }
 
 /// Releases every live occupant of the four `+0x738` slots.
@@ -690,21 +734,22 @@ pub unsafe fn fn_80a06760(this: usize) {
 /// high - the loop, the gate and the receiver are the same shape as
 /// [`fn_80a06760`] and literal in the export.
 pub unsafe fn fn_80a06800(this: usize) {
+    let gesso = DaEnBaramakiGesso::at(this);
     for index in 0..4 {
-        let occupant = platform::read_u32(this + 0x738 + index * 4);
+        let occupant = platform::read_u32(this + DaEnBaramakiGesso::OFFSET_OCCUPANT_0 + index * 4);
         if occupant == 0 {
             continue;
         }
-        let object = call1(W132_FN_80162D00, occupant);
+        let object = call1(F_MANAGER_SEARCH_BASE_BY_ID, occupant);
         if object == 0 {
             continue;
         }
         if platform::read_u8(object as usize + 0x5BC) == 0 {
             continue;
         }
-        call1(W132_FN_80162510, object);
+        call1(F_BASE_DELETE_REQUEST, object);
     }
-    platform::write_u8(this + 0x1160, 0);
+    gesso.set_unk_1160(0);
 }
 
 /// Third `0x802DCBFC` forwarder, byte-identical to [`fn_80a03270`].
@@ -788,7 +833,7 @@ pub unsafe fn fn_80a05f40(ptr: usize, count: i32) -> usize {
     if ptr != 0 && count > 0 {
         // observed: `r4` still holds `count` at the `bl`, but the callee takes
         // the block in `r3` only.
-        let _ = call2(0x802B_9280, ptr as u32, count as u32);
+        let _ = call2(DL, ptr as u32, count as u32);
     }
     ptr
 }
@@ -825,19 +870,22 @@ pub unsafe fn fn_80a05f40(ptr: usize, count: i32) -> usize {
 /// `0x80A065E4` confirms `+0x1162 == 0` is the circle mode, the reverse of the
 /// export's branch nesting.
 pub unsafe fn fn_80a06560(this: usize) {
-    let unit = read_f32(crate::platform::rel(0x80B2_AA9C));
-    let radius = read_f32(crate::platform::rel(0x80B2_AA98));
-    let rate = read_f32(crate::platform::rel(0x80B2_AAA0));
-    let this_x = read_f32(this + 0xAC);
-    let this_y = read_f32(this + 0xB0);
-    let this_z = read_f32(this + 0xB4);
+    let body = DBaseActor::at(this);
+    let gesso = DaEnBaramakiGesso::at(this);
+    let unit = read_f32(crate::platform::rel(PHASE_PER_ANGLE));
+    let radius = read_f32(crate::platform::rel(CIRCLE_RADIUS));
+    let rate = read_f32(crate::platform::rel(PLACEMENT_RATE));
+    let this_x = body.pos().x();
+    let this_y = body.pos().y();
+    let this_z = body.pos().z();
 
     for i in 0..4usize {
-        let id = platform::read_u32(this + 0x738 + i * 4);
+        let id = platform::read_u32(this + DaEnBaramakiGesso::OFFSET_OCCUPANT_0 + i * 4);
         if id == 0 {
             continue;
         }
-        let target = call1(FN_80162D00, id) as usize;
+        let target = call1(F_MANAGER_SEARCH_BASE_BY_ID, id) as usize;
+        let target_body = DBaseActor::at(target as usize);
         if target == 0 {
             continue;
         }
@@ -845,10 +893,10 @@ pub unsafe fn fn_80a06560(this: usize) {
             continue;
         }
 
-        if platform::read_u8(this + 0x1162) == 0 {
+        if gesso.placement_mode() == 0 {
             let slot = platform::read_u8(target + 0x5C0) as usize;
             let angle =
-                read_i16(this + 0x115E).wrapping_add(read_i16(crate::platform::rel(0x80B2_AA90) + slot * 2));
+                gesso.base_angle().wrapping_add(read_i16(crate::platform::rel(SLOT_ANGLE_TABLE) + slot * 2));
             let phase = (angle as u16) as f32 * unit;
             let cosine = w147_cos16(phase);
             let sine = w147_sin16(phase);
@@ -857,21 +905,21 @@ pub unsafe fn fn_80a06560(this: usize) {
 
             let mut stepped_x = crate::platform::GuestLocal::new( [0u32; 1]);
             let mut stepped_y = crate::platform::GuestLocal::new( [0u32; 1]);
-            write_f32(stepped_x.as_mut_ptr() as usize, read_f32(target + 0xAC));
-            write_f32(stepped_y.as_mut_ptr() as usize, read_f32(target + 0xB0));
+            write_f32(stepped_x.as_mut_ptr() as usize, target_body.pos().x());
+            write_f32(stepped_y.as_mut_ptr() as usize, target_body.pos().y());
             call5_f64x4(
-                FN_8015F140,
+                S_LIB_ADD_CALC,
                 circle_x as f64,
                 rate as f64,
-                read_f32(this + 0x1154) as f64,
+                gesso.step_limit_x() as f64,
                 rate as f64,
                 stepped_x.as_mut_ptr() as usize as u32,
             );
             call5_f64x4(
-                FN_8015F140,
+                S_LIB_ADD_CALC,
                 circle_y as f64,
                 rate as f64,
-                read_f32(this + 0x1158) as f64,
+                gesso.step_limit_y() as f64,
                 rate as f64,
                 stepped_y.as_mut_ptr() as usize as u32,
             );
@@ -879,23 +927,23 @@ pub unsafe fn fn_80a06560(this: usize) {
             let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
             let base = position.as_mut_ptr() as usize;
             platform::write_u32(base, platform::read_u32(stepped_x.as_ptr() as usize));
-            platform::write_u32(base + 4, platform::read_u32(stepped_y.as_ptr() as usize));
-            write_f32(base + 8, this_z);
+            BaramakiSpawnRecord::at(base as usize).set_unk_4(f32::from_bits(platform::read_u32(stepped_y.as_ptr() as usize)));
+            BaramakiSpawnRecord::at(base as usize).set_unk_8(this_z);
             fn_80a65ce0(target, base);
 
-            platform::write_u16(target + 0x100, platform::read_u16(this + 0x100));
-            platform::write_u16(target + 0x102, platform::read_u16(this + 0x102));
-            platform::write_u16(target + 0x104, platform::read_u16(this + 0x104));
+            target_body.angle().set_x((body.angle().x()) as i16);
+            target_body.angle().set_y((body.angle().y()) as i16);
+            target_body.angle().set_z((body.angle().z()) as i16);
         } else {
             let index = platform::read_u8(target + 0x5C0) as usize + 1;
             let mut record = crate::platform::GuestLocal::new( [0u32; 5]);
             let base = record.as_mut_ptr() as usize;
-            fn_80a06130(base, this + 0x74C, index);
+            fn_80a06130(base, gesso.record_table_addr() as usize, index);
             fn_80a65ce0(target, base);
-            platform::write_u16(target + 0x100, platform::read_u16(base + 0x0C));
-            platform::write_u16(target + 0x102, platform::read_u16(base + 0x0E));
-            platform::write_u16(target + 0x104, platform::read_u16(base + 0x10));
-            platform::write_u16(target + 0x102, platform::read_u16(this + 0x102));
+            target_body.angle().set_x((BaramakiSpawnRecord::at(base as usize).unk_c()) as i16);
+            target_body.angle().set_y((BaramakiSpawnRecord::at(base as usize).unk_e()) as i16);
+            target_body.angle().set_z((BaramakiSpawnRecord::at(base as usize).unk_10()) as i16);
+            target_body.angle().set_y((body.angle().y()) as i16);
         }
     }
 }
@@ -935,6 +983,7 @@ pub unsafe fn fn_80a06560(this: usize) {
 /// fold and the `stwx` are literal; the spawn wrapper is documented in the
 /// specification.
 pub unsafe fn fn_80a06220(this: usize) -> usize {
+    let cannon = BaramakiCannon::at(this);
     let index = platform::in_frame(crate::platform::rel(0x80A0_6190u32), || fn_80a06190(this)) as i32;
     if index < 0 {
         return 0;
@@ -944,18 +993,19 @@ pub unsafe fn fn_80a06220(this: usize) -> usize {
     // the angles are its halfwords at `+0xC` (`addi r6,r1,0x20`): 0x80064610
     // keeps both addresses in globals (`0x80429D98`/`0x80429D9C`).
     let mut record = crate::platform::GuestLocal::at_frame_unwritten(0x14, [0u32; 5]);
-    let table = platform::read_u32(this + 0x10) as usize + 0x74C;
+    let table = cannon.table_owner() as usize + 0x74C;
     fn_80a06130(record.as_mut_ptr() as usize, table, index as usize);
 
     let base = record.as_ptr() as usize;
+    let base_rec = BaramakiSpawnRecord::at(base as usize);
     let x = read_f32(base);
-    let y = read_f32(base + 4);
-    let z = read_f32(base + 8);
-    let drop = read_f32(crate::platform::rel(W154_F32_80B2AA84)) * (index + 1) as f32;
+    let y = base_rec.unk_4();
+    let z = base_rec.unk_8();
+    let drop = read_f32(crate::platform::rel(F32_80B2AA84)) * (index + 1) as f32;
 
     let mut position = crate::platform::GuestLocal::at_frame(8, [x.to_bits(), y.to_bits(), (z - drop).to_bits()]);
     let spawned = call5(
-        FN_80064610,
+        D_ACTOR_CONSTRUCT,
         0x98,
         index as u32,
         position.as_mut_ptr() as u32,
@@ -1001,13 +1051,13 @@ pub unsafe fn fn_80a06220(this: usize) -> usize {
 /// literal; the class that owns `0x80329958` is not named by this module.
 pub unsafe fn fn_80a05df0(object: usize, mode: i32) -> usize {
     if object != 0 {
-        platform::write_u32(object, W154_VT_80329958);
-        call1(FN_8016D4B0, object as u32);
+        platform::write_u32(object, VTABLE_80329958);
+        call1(LEVEL_EFFECT_CLEANUP, object as u32);
         if object != 0 {
-            call2(FN_802D7B20, object as u32, 0);
+            call2(EFFECT_DT, object as u32, 0);
         }
         if mode > 0 {
-            call1(FN_802B9280, object as u32);
+            call1(DL, object as u32);
         }
     }
     object
