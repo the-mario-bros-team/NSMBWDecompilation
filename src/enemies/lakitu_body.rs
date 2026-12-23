@@ -7,6 +7,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ChainNode};
 use crate::game::enemies::*;
 use crate::game::layouts::{DActor, DaEnJugemBody};
 use crate::game::layouts::{CarriedByJugem, CarriedObj, Contact, ContactPair, ContactPartner, ContactPoint, DActorMultiState, DBaseActor, DEn, FBase};
@@ -912,7 +913,7 @@ pub unsafe fn fn_80a95a70() -> u32 {
 pub unsafe fn fn_80a95b60(node: usize) -> usize {
     let mut current = node;
     for _ in 0..5 {
-        let owner = platform::read_u32(current + 0x30) as usize;
+        let owner = ChainNode::at(current).child() as usize;
         if call1(vmethod(owner, 0, 0xC), owner as u32) != 0 {
             return current;
         }

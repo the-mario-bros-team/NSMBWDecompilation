@@ -6,6 +6,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ChainNode};
 use crate::game::layouts::{DaEnDpakkun};
 use crate::platform::GuestLocal;
 use crate::enemies::common_ag::{S_STATE_ID_DT, ANM_CHR_SET_ANM, BANM_SET_RATE, MDL_SET_ANM, RES_FILE_GET_RES_ANM_CHR, DL, STRCMP, STRRCHR, D_CC_DT, MDL_DT, FANM_DT, FANM_SET_FRAME, D_HEAP_ALLOCATOR_DT, D_EN_DT, F_BASE_DL};
@@ -189,7 +190,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_dpakkun_destruct(this: usize, free: i32
 pub unsafe fn s_f_state_virtual_id_da_en_dpakkun_super_id(node: usize) -> usize {
     let mut current = node;
     for _ in 0..5 {
-        let child = platform::read_u32(current + 0x30) as usize;
+        let child = ChainNode::at(current).child() as usize;
         let keep = platform::call1(vtable_method(child, 0, 0x0C), p32(child));
         if keep != 0 {
             return current;

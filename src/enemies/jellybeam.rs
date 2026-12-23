@@ -11,6 +11,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ChainNode};
 use crate::game::enemies::*;
 use crate::game::layouts::{
     DActor, DBaseActor, DEn, DaEnJellyFish, DaEnJellyFishLight, FBase,
@@ -1313,7 +1314,7 @@ pub unsafe fn fn_80a8e8e0() -> u32 {
 pub unsafe fn fn_80a8e9d0(node: usize) -> usize {
     let mut current = node;
     for _ in 0..5 {
-        let parent = platform::read_u32(current + 0x30) as usize;
+        let parent = ChainNode::at(current).child() as usize;
         let vtable = platform::read_u32(parent) as usize;
         if call1(
             platform::read_u32(vtable + 0xC) as usize,

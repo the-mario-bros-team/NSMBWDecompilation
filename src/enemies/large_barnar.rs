@@ -6,6 +6,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ChainNode};
 use crate::game::enemies::*;
 use crate::game::layouts::{DActor};
 use crate::game::layouts::{DaEnLargeBarnar};
@@ -363,7 +364,7 @@ pub unsafe fn fn_80ab7640() -> usize {
 pub unsafe fn fn_80ab7730(this: usize) -> usize {
     let mut node = this;
     for _ in 0..5 {
-        let child = platform::read_u32(node + 0x30) as usize;
+        let child = ChainNode::at(node).child() as usize;
         let test = platform::read_u32(platform::read_u32(child) as usize + 0xC) as usize;
         if call1(test, child as u32) != 0 {
             return node;

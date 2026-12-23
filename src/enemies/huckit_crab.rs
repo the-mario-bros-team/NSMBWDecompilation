@@ -6,6 +6,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ChainNode};
 use crate::game::enemies::*;
 use crate::game::layouts::{DActor};
 use crate::game::layouts::{DBaseActor, DEn, DaEnKanibo};
@@ -546,7 +547,7 @@ pub unsafe fn fn_80a9d6a0() -> usize {
 pub unsafe fn fn_80a9d790(node: usize) -> usize {
     let mut current = node;
     for _ in 0..5 {
-        let owner = platform::read_u32(current + 0x30) as usize;
+        let owner = ChainNode::at(current).child() as usize;
         if invoke_slot(owner, 0xC) != 0 {
             return current;
         }

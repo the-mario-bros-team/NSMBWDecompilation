@@ -6,6 +6,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ChainNode};
 use crate::game::enemies::*;
 use crate::game::layouts::{DActor, DaEnSanboEl};
 use crate::game::layouts::{DActorMultiState, DBaseActor, DEn, SourceRecord};
@@ -1454,26 +1455,26 @@ pub unsafe fn fn_80afece0() -> u32 {
 /// separate function and recurses into itself.
 pub unsafe fn fn_80afedd0(this: usize) -> usize {
     let mut node = this;
-    if w133_vt0_ret(platform::read_u32(node + 0x30) as usize, 0xC) != 0 {
+    if w133_vt0_ret(ChainNode::at(node).child() as usize, 0xC) != 0 {
         return node;
     }
-    node = platform::read_u32(node + 0x30) as usize;
-    if w133_vt0_ret(platform::read_u32(node + 0x30) as usize, 0xC) != 0 {
+    node = ChainNode::at(node).child() as usize;
+    if w133_vt0_ret(ChainNode::at(node).child() as usize, 0xC) != 0 {
         return node;
     }
-    node = platform::read_u32(node + 0x30) as usize;
-    if w133_vt0_ret(platform::read_u32(node + 0x30) as usize, 0xC) != 0 {
+    node = ChainNode::at(node).child() as usize;
+    if w133_vt0_ret(ChainNode::at(node).child() as usize, 0xC) != 0 {
         return node;
     }
-    node = platform::read_u32(node + 0x30) as usize;
-    if w133_vt0_ret(platform::read_u32(node + 0x30) as usize, 0xC) != 0 {
+    node = ChainNode::at(node).child() as usize;
+    if w133_vt0_ret(ChainNode::at(node).child() as usize, 0xC) != 0 {
         return node;
     }
-    node = platform::read_u32(node + 0x30) as usize;
-    if w133_vt0_ret(platform::read_u32(node + 0x30) as usize, 0xC) != 0 {
+    node = ChainNode::at(node).child() as usize;
+    if w133_vt0_ret(ChainNode::at(node).child() as usize, 0xC) != 0 {
         return node;
     }
-    platform::in_frame(rel(0x80AF_EDD0u32), || fn_80afedd0(platform::read_u32(node + 0x30) as usize))
+    platform::in_frame(rel(0x80AF_EDD0u32), || fn_80afedd0(ChainNode::at(node).child() as usize))
 }
 
 /// Returns 1 when the text after the last colon of this object's own name matches the text after

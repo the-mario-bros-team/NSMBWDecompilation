@@ -6,6 +6,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ChainNode};
 use crate::game::enemies::*;
 use crate::game::layouts::{DActor, DaEnHammerBros};
 use crate::game::layouts::{DActorMultiState, DBase, DBaseActor, DEn};
@@ -629,19 +630,19 @@ pub unsafe fn fn_80a70300(node: usize) -> usize {
     let mut current = node;
     let mut taken = chain_probe_80a70300(current);
     if taken == 0 {
-        current = platform::read_u32(current + 0x30) as usize;
+        current = ChainNode::at(current).child() as usize;
         taken = chain_probe_80a70300(current);
         if taken == 0 {
-            current = platform::read_u32(current + 0x30) as usize;
+            current = ChainNode::at(current).child() as usize;
             taken = chain_probe_80a70300(current);
             if taken == 0 {
-                current = platform::read_u32(current + 0x30) as usize;
+                current = ChainNode::at(current).child() as usize;
                 taken = chain_probe_80a70300(current);
                 if taken == 0 {
-                    current = platform::read_u32(current + 0x30) as usize;
+                    current = ChainNode::at(current).child() as usize;
                     taken = chain_probe_80a70300(current);
                     if taken == 0 {
-                        current = platform::in_frame(rel(0x80A7_0300u32), || fn_80a70300(platform::read_u32(current + 0x30) as usize));
+                        current = platform::in_frame(rel(0x80A7_0300u32), || fn_80a70300(ChainNode::at(current).child() as usize));
                     }
                 }
             }

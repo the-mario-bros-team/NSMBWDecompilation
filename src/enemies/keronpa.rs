@@ -7,6 +7,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ChainNode};
 use crate::game::enemies::*;
 use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEn, DaEnKeronpa, FBase, KeronpaChild};
 
@@ -1682,7 +1683,7 @@ pub unsafe fn fn_80aa5fb0() -> u32 {
 pub unsafe fn fn_80aa60a0(node: usize) -> usize {
     let mut current = node;
     for _ in 0..5 {
-        let child = platform::read_u32(current + 0x30) as usize;
+        let child = ChainNode::at(current).child() as usize;
         let vtable = platform::read_u32(child) as usize;
         let predicate = platform::read_u32(vtable + 0xC) as usize;
         if call1(predicate, child as u32) != 0 {

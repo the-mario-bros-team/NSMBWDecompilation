@@ -7,6 +7,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ChainNode};
 use crate::game::enemies::*;
 use crate::game::layouts::{DActor};
 use crate::game::layouts::{DBaseActor};
@@ -1579,7 +1580,7 @@ pub unsafe fn fn_80ad2820(object: usize) -> usize {
     // observed: five inlined predicate checks, then one tail recursion.
     let mut current = object;
     for _ in 0..5 {
-        let child = platform::read_u32(current + 0x30) as usize;
+        let child = ChainNode::at(current).child() as usize;
         let vtable = platform::read_u32(child) as usize;
         let predicate = platform::read_u32(vtable + 0x0C) as usize;
         if call1(predicate, child as u32) != 0 {
