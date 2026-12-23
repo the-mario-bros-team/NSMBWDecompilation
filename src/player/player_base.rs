@@ -951,10 +951,11 @@ pub unsafe fn fn_8004cd80(player: usize, param_2: u32) {
 /// `player` must be live and its vtable must provide slot `+0x414`.
 ///
 /// # Confidence
-/// medium - the vtable call has no printed argument; `player` is passed from
-/// the live `r3`, as in the sibling functions.
+/// high - both calls and the guards are literal in the listing.
 pub unsafe fn fn_8004ce00(player: usize, param_2: u32) {
-    call_actor_slot(player, 0x414, player as u32);
+    // `r4` is still `param_2` at the virtual call (`0x8004CE10 mr r31,r4`;
+    // nothing writes `r4` before `0x8004CE28 bcctr`).
+    call_actor_slot(player, 0x414, param_2);
     if !fn_8004cd20(player) && param_2 == 1 {
         platform::call1(0x8004_CC10, player as u32);
     }
