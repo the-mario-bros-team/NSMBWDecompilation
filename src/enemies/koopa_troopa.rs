@@ -1896,7 +1896,7 @@ pub unsafe fn fn_80acf950(this: usize) -> u32 {
     platform::write_u32(this + 0x638, 0x9000);
     platform::write_u32(this + 0x63C, 0x6000);
     platform::write_u32(this + 0x620, 1);
-    platform::write_u32(this + 0x624, 0xC000);
+    platform::write_u32(this + 0x624, 0xFFFF_C000);
     platform::write_u32(this + 0x628, 0x4000);
     platform::write_u32(this + 0x62C, 0);
 
