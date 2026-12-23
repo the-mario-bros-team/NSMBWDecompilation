@@ -825,7 +825,7 @@ pub unsafe fn king_killer_aim_cable_angles_80aaf1c0(actor: usize) {
 /// high - the fifteen stores and the `0xF0` stride are literal.
 pub unsafe fn king_killer_clear_15_record_words_80aaf320(actor: usize) {
     for segment in 0..15 {
-        platform::write_u32(actor + DaEnKingKiller::OFFSET_UNK_994 + segment * 0xF0, 0);
+        crate::game::layouts::DaEnKingKiller::at(actor).set_unk_994_at_byf0(segment, 0);
     }
 }
 

@@ -404,8 +404,8 @@ pub unsafe fn da_en_chochin_ankoh_c_class_init() -> usize {
         ankou.set_unk_658(0);
 
         ankou.set_jitter_x(f32::from_bits(platform::read_u32(crate::platform::rel(JITTER_SEED))));
-        ankou.set_jitter_y(f32::from_bits(platform::read_u32(crate::platform::rel(JITTER_SEED) + 4)));
-        ankou.set_jitter_z(f32::from_bits(platform::read_u32(crate::platform::rel(JITTER_SEED) + 8)));
+        ankou.set_jitter_y(f32::from_bits(crate::game::layouts::AgTblJitterSeed::at(crate::platform::rel(JITTER_SEED)).word_4()));
+        ankou.set_jitter_z(f32::from_bits(crate::game::layouts::AgTblJitterSeed::at(crate::platform::rel(JITTER_SEED)).word_8()));
 
         call1(M_HEAP_ALLOCATOR_CT, ankou.unk_684_addr());
         ankou.set_step_object(VTABLE_80317860);
@@ -536,9 +536,9 @@ pub unsafe fn chochin_ankoh_bind_model_clip_and_fog_80a33230(this: usize) {
 pub unsafe fn da_en_chochin_ankoh_execute(this: usize) -> u32 {
     let fbase = FBase::at(this);
     write_f32(crate::platform::rel(TABLE_80B3D510), read_f32(crate::platform::rel(F32_80B2BF58)));
-    write_f32(crate::platform::rel(TABLE_80B3D510) + 4, -read_f32(crate::platform::rel(F32_80B2BF58)));
+    crate::game::layouts::AgTblTable80b3d510::at(crate::platform::rel(TABLE_80B3D510)).set_word_4_f32(-read_f32(crate::platform::rel(F32_80B2BF58)));
     write_f32(crate::platform::rel(TABLE_80B3D518), read_f32(crate::platform::rel(F32_80B2BF5C)));
-    write_f32(crate::platform::rel(TABLE_80B3D518) + 4, -read_f32(crate::platform::rel(F32_80B2BF5C)));
+    crate::game::layouts::AgTblTable80b3d518::at(crate::platform::rel(TABLE_80B3D518)).set_word_4_f32(-read_f32(crate::platform::rel(F32_80B2BF5C)));
 
     invoke_slot(this + STATE_MGR, 0x10);
 

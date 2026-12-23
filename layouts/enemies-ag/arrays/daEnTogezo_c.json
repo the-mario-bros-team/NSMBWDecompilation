@@ -1,0 +1,13 @@
+{
+  "name": "daEnTogezo_c",
+  "base": null,
+  "fields": [
+    {
+      "offset": 1556,
+      "size": 4,
+      "type": "u32",
+      "name": "bc_sensor_2_at",
+      "stride": 4
+    }
+  ]
+}

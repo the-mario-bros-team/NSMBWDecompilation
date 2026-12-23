@@ -173,7 +173,7 @@ pub unsafe fn bubble_ctrl_bind_model_and_seed_emitter_80a2fd40(this: usize) -> u
 
     let sentinel = read_f32(crate::platform::rel(SENTINEL));
     for index in 0..12 {
-        write_f32(this + DaEnBubbleCtrl::OFFSET_EMITTER_BLOCK + index * 4, sentinel);
+        crate::game::layouts::DaEnBubbleCtrl::at(this).set_emitter_block_at_f32(index, sentinel);
     }
 
     call1(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, bubble.model_holder_addr());

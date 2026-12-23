@@ -2687,7 +2687,7 @@ pub unsafe fn damage_step(actor: usize, _unused: u32, contact: usize) -> u32 {
     );
 
     seed_hit_record(
-        read_f32(crate::platform::rel(SIDE_SPEED_X) + side as usize * 4) as f64,
+        crate::game::layouts::AgTblSideSpeedX::at(crate::platform::rel(SIDE_SPEED_X)).item_0_f32(side as usize) as f64,
         read_f32(0x8042_C1BC) as f64,
         read_f32(0x8042_C1C0) as f64,
         read_f32(0x8042_C1B8) as f64,
@@ -3123,7 +3123,7 @@ pub unsafe fn fill_contact_record(this: usize, point_src: usize, pair: usize) {
     let slot = call1(D_EN_COMBO_CALC_PL_STAR_CNT, partner as u32);
 
     en.set_death_pending(1);
-    en.set_death_speed_x(f32::from_bits(platform::read_u32(crate::platform::rel(SIDE_SPEED_X) + side as usize * 4)));
+    en.set_death_speed_x(f32::from_bits(crate::game::layouts::AgTblSideSpeedX::at(crate::platform::rel(SIDE_SPEED_X)).item_0(side as usize)));
     en.set_death_speed_y(f32::from_bits(platform::read_u32(0x8042_C1BC)));
     en.set_death_fall_limit(f32::from_bits(platform::read_u32(0x8042_C1C0)));
     en.set_death_accel(f32::from_bits(platform::read_u32(0x8042_C1B8)));

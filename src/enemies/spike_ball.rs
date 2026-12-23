@@ -1563,7 +1563,7 @@ pub unsafe fn gabon_rock_fill_matrix_from_target_8068b9f0(out: usize, actor: usi
     let target = abi_call1!(0x8016_2D00, gabon_rock.unk_468()) as usize;
     if target != 0 {
         for index in 0..12 {
-            platform::write_u32(out + index * 4, platform::read_u32(target + SpikeBallTarget::OFFSET_UNK_7C + index * 4));
+            platform::write_u32(out + index * 4, crate::game::layouts::SpikeBallTarget::at(target).unk_7c_at(index));
         }
     }
 }

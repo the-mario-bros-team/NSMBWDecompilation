@@ -1,0 +1,13 @@
+{
+  "name": "daEnKingKiller_c",
+  "base": null,
+  "fields": [
+    {
+      "offset": 2452,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_994_at_byf0",
+      "stride": 240
+    }
+  ]
+}

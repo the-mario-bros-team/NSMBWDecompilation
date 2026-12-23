@@ -87,7 +87,7 @@ pub unsafe fn da_en_net_noko_lr_execute_state_turn(this: usize) {
 
     if remaining == 0 {
         let side2 = platform::read_u8(this + DActor::OFFSET_UNK_391);
-        let yaw = platform::read_u16(TABLE_8042B540 + 2 * side2 as usize);
+        let yaw = crate::game::layouts::AgTblTable8042b540::at(TABLE_8042B540).item_0_u16((side2) as usize);
         crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((yaw) as i16);
         let _ = w134_class_slot2(this, 0xD4, crate::platform::rel(TOKEN_80B761E0));
     } else if remaining == net_noko_l_r.unk_5fc() >> 1 {

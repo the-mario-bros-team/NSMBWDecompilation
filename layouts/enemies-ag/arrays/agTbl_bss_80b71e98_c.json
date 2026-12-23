@@ -1,0 +1,24 @@
+{
+  "name": "agTbl_bss_80b71e98_c",
+  "base": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "f32",
+      "name": "word_4_f32"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "f32",
+      "name": "word_8_f32"
+    },
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "f32",
+      "name": "word_c_f32"
+    }
+  ]
+}

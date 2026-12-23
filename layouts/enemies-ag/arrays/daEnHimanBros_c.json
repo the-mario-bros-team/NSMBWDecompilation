@@ -1,0 +1,13 @@
+{
+  "name": "daEnHimanBros_c",
+  "base": null,
+  "fields": [
+    {
+      "offset": 1684,
+      "size": 1,
+      "type": "u8",
+      "name": "quake_slots_at_u8",
+      "stride": 1
+    }
+  ]
+}

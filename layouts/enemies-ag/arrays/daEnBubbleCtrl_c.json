@@ -1,0 +1,13 @@
+{
+  "name": "daEnBubbleCtrl_c",
+  "base": null,
+  "fields": [
+    {
+      "offset": 26896,
+      "size": 4,
+      "type": "f32",
+      "name": "emitter_block_at_f32",
+      "stride": 4
+    }
+  ]
+}

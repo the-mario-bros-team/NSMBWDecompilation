@@ -1212,12 +1212,12 @@ pub unsafe fn da_en_shell_set_death_info_carry_bg_in(this: usize, source: usize)
 
     en.set_death_pending(1);
     en.set_death_speed_x(f32::from_bits(platform::read_u32(DAT_802EE750_F)));
-    en.set_death_speed_y(f32::from_bits(platform::read_u32(DAT_802EE750_F + 0x04)));
-    en.set_death_fall_limit(f32::from_bits(platform::read_u32(DAT_802EE750_F + 0x08)));
-    en.set_death_accel(f32::from_bits(platform::read_u32(DAT_802EE750_F + 0x0C)));
-    en.set_death_state(platform::read_u32(DAT_802EE750_F + 0x10));
-    en.set_death_unk_428(platform::read_u32(DAT_802EE750_F + 0x14));
-    en.set_death_unk_42c(platform::read_u32(DAT_802EE750_F + 0x18));
+    en.set_death_speed_y(f32::from_bits(crate::game::layouts::AgTblDat802ee750F::at(DAT_802EE750_F).word_4()));
+    en.set_death_fall_limit(f32::from_bits(crate::game::layouts::AgTblDat802ee750F::at(DAT_802EE750_F).word_8()));
+    en.set_death_accel(f32::from_bits(crate::game::layouts::AgTblDat802ee750F::at(DAT_802EE750_F).word_c()));
+    en.set_death_state(crate::game::layouts::AgTblDat802ee750F::at(DAT_802EE750_F).word_10());
+    en.set_death_unk_428(crate::game::layouts::AgTblDat802ee750F::at(DAT_802EE750_F).word_14());
+    en.set_death_unk_42c(crate::game::layouts::AgTblDat802ee750F::at(DAT_802EE750_F).word_18());
     en.set_death_variant(direction);
     en.set_death_killer_slot(source_byte);
 }
@@ -1503,11 +1503,11 @@ pub unsafe fn da_en_shell_set_death_info_hasami(this: usize) {
     en.set_death_speed_y(read_f32(F32_SDA2_6DAC));
     en.set_death_fall_limit(read_f32(F32_SDA2_6DA8));
     en.set_death_accel(read_f32(F32_SDA2_6DB0));
-    en.set_death_state(platform::read_u32(DAT_802EE770_F + 0x10));
-    en.set_death_unk_428(platform::read_u32(DAT_802EE770_F + 0x14));
-    en.set_death_unk_42c(platform::read_u32(DAT_802EE770_F + 0x18));
+    en.set_death_state(crate::game::layouts::AgTblDat802ee770F::at(DAT_802EE770_F).word_10());
+    en.set_death_unk_428(crate::game::layouts::AgTblDat802ee770F::at(DAT_802EE770_F).word_14());
+    en.set_death_unk_42c(crate::game::layouts::AgTblDat802ee770F::at(DAT_802EE770_F).word_18());
     en.set_death_variant(side as u8);
-    en.set_death_killer_slot((platform::read_u32(DAT_802EE770_F + 0x1C) >> 16) as u8);
+    en.set_death_killer_slot((crate::game::layouts::AgTblDat802ee770F::at(DAT_802EE770_F).word_1c() >> 16) as u8);
 }
 
 // ---------------------------------------------------------------------------

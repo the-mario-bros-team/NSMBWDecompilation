@@ -1137,14 +1137,14 @@ pub unsafe fn kanon_bind_clip_by_index_80a9fd50(actor: usize, index: usize) {
     let mut clip = crate::platform::GuestLocal::new( [call2(
         RES_FILE_GET_RES_ANM_CHR,
         (actor + DaEnKanon::OFFSET_BRRES) as u32,
-        platform::read_u32(crate::platform::rel(PTR_80B528F0) + index * 4),
+        crate::game::layouts::AgTblPtr80b528f0::at(crate::platform::rel(PTR_80B528F0)).item_0(index),
     )]);
     call4(
         ANM_CHR_SET_ANM,
         kanon.anim_driver_addr(),
         kanon.holder_addr(),
         clip.as_mut_ptr() as u32,
-        platform::read_u32(crate::platform::rel(DATA_80B2F340) + index * 4),
+        crate::game::layouts::AgTblData80b2f340::at(crate::platform::rel(DATA_80B2F340)).item_0(index),
     );
     call3_f64(
         MDL_SET_ANM,
@@ -1517,7 +1517,7 @@ pub unsafe fn kanon_spawn_landsmoke_at_actor_80aa01d0(actor: usize) {
 pub unsafe fn kanon_step_joint_toward_target_80aa0270(actor: usize, index: usize) {
     let kanon = DaEnKanon::at(actor);
     let joint = actor + index * 0xC;
-    let target = read_f32(actor + index * 4 + DaEnKanon::OFFSET_UNK_81C);
+    let target = crate::game::layouts::DaEnKanon::at(actor).unk_81c_at_f32(index);
     let mut value = read_f32(joint + DaEnKanon::OFFSET_UNK_7B0);
 
     if target <= value {

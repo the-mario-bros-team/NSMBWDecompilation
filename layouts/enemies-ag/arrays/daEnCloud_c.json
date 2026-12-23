@@ -1,0 +1,20 @@
+{
+  "name": "daEnCloud_c",
+  "base": null,
+  "fields": [
+    {
+      "offset": 7456,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_1d20_at_u8",
+      "stride": 1
+    },
+    {
+      "offset": 31472,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_7af0_at_f32",
+      "stride": 4
+    }
+  ]
+}

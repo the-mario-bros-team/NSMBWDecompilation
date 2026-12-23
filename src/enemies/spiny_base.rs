@@ -654,10 +654,10 @@ pub unsafe fn da_en_togezo_base_create_ice_actor(this: usize) -> u32 {
         let outer = read_f32(F32_SDA2_79A0_D);
         let inner = read_f32(F32_SDA2_79AC_D);
         for i in 0..6 {
-            write_f32(DAT_80353ED8_D + i * 4, outer);
+            crate::game::layouts::AgTblDat80353ed8D::at(DAT_80353ED8_D).set_item_0_f32(i, outer);
         }
         for i in 0..3 {
-            write_f32(DAT_80353ED8_D + 0x18 + i * 4, inner);
+            crate::game::layouts::AgTblDat80353ed8D::at(DAT_80353ED8_D).set_item_18_f32(i, inner);
         }
         platform::write_u8(G_SDA_5A10_D, 1);
     }

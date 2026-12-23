@@ -301,7 +301,7 @@ pub unsafe fn da_en_big_pile_calc_mdl(this: usize) {
 pub unsafe fn da_en_big_pile_get_all_pile_num() -> u32 {
     let mut total = 0u32;
     for index in 0..3usize {
-        total = total.wrapping_add(platform::read_u32(TABLE_SCENE_REGISTRY + index * 0x3C + 4));
+        total = total.wrapping_add(crate::game::layouts::AgTblTableSceneRegistry::at(TABLE_SCENE_REGISTRY).item_4_by3c(index));
     }
     total
 }

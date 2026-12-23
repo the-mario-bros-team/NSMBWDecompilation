@@ -1091,7 +1091,7 @@ pub unsafe fn da_en_gesso_initialize_state_swim_up(this: usize) {
     let side = platform::in_frame(crate::platform::rel(0x80A6_1F90u32), || gesso_choose_facing_variant_80a61f90(this)) as u8;
     // **(ext)** `main.dol` byte table (`01 ff`): `lbzx`, `extsb r4,r4`, then the
     // signed `xoris 0x8000` int-to-float, so side 1 is `-1.0`.
-    let count = platform::read_u8(W132_TABLE_8042C1A0 + side as usize) as i8 as f32;
+    let count = crate::game::layouts::AgTblW132Table8042c1a0::at(W132_TABLE_8042C1A0).item_0_u8((side) as usize) as i8 as f32;
     let speed = count * read_f32(crate::platform::rel(DATA_80B2D2B0));
 
     crate::game::layouts::DActor::at(this as usize).set_facing(side);
@@ -1760,7 +1760,7 @@ pub unsafe fn gesso_set_clip_by_index_with_frame_and_rate_80a61a80(frame: f64, b
     gesso.set_clip_index(index as u8);
     let mut clip = call2(RES_FILE_GET_RES_ANM_CHR,
         (actor + DaEnGesso::OFFSET_MODEL) as u32,
-        platform::read_u32(crate::platform::rel(PTR_BREAK_80B2D360) + index as usize * 4),
+        crate::game::layouts::AgTblPtrBreak80b2d360::at(crate::platform::rel(PTR_BREAK_80B2D360)).item_0(index as usize),
     ) as usize;
     let mut clip_slot = crate::platform::GuestLocal::new( [clip as u32]);
     call4(

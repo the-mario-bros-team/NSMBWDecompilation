@@ -1,0 +1,12 @@
+{
+  "name": "agTbl_e254_list2_sentinel_c",
+  "base": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "word_4"
+    }
+  ]
+}

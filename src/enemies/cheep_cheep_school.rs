@@ -80,11 +80,11 @@ pub unsafe fn da_en_puku_puku_parent_execute_state_move(this: usize) {
     if n < 1 {
         return;
     }
-    let theta = (wave as u16) as f32 * read_f32(crate::platform::rel(TABLE_80B31150) + 0x68);
+    let theta = (wave as u16) as f32 * crate::game::layouts::AgTblTable80b31150::at(crate::platform::rel(TABLE_80B31150)).word_68_f32();
     let y = crate::game::layouts::DBaseActor::at(this as usize).pos().y();
     let amp_base = crate::platform::rel(TABLE_80B31150) + 0x0C;
-    let half = read_f32(crate::platform::rel(TABLE_80B31150) + 0x64);
-    let zero = read_f32(crate::platform::rel(TABLE_80B31150) + 0x60);
+    let half = crate::game::layouts::AgTblTable80b31150::at(crate::platform::rel(TABLE_80B31150)).word_64_f32();
+    let zero = crate::game::layouts::AgTblTable80b31150::at(crate::platform::rel(TABLE_80B31150)).word_60_f32();
 
     if state < 2 {
         // 0, 1: travelling wave.
@@ -102,7 +102,7 @@ pub unsafe fn da_en_puku_puku_parent_execute_state_move(this: usize) {
         }
     } else if state == 2 || state == 4 {
         // 2, 4: hang down.
-        let step = read_f32(crate::platform::rel(TABLE_80B31150) + 0x6C);
+        let step = crate::game::layouts::AgTblTable80b31150::at(crate::platform::rel(TABLE_80B31150)).word_6c_f32();
         let s = w141_sin16(theta);
         let mut i = 1i32;
         while i <= n {
@@ -117,7 +117,7 @@ pub unsafe fn da_en_puku_puku_parent_execute_state_move(this: usize) {
         }
     } else if state == 3 {
         // 3: stand up.
-        let step = read_f32(crate::platform::rel(TABLE_80B31150) + 0x54);
+        let step = crate::game::layouts::AgTblTable80b31150::at(crate::platform::rel(TABLE_80B31150)).word_54_f32();
         let s = w141_sin16(theta);
         let mut i = 1i32;
         while i <= n {
@@ -353,7 +353,7 @@ pub unsafe fn cheep_cheep_school_spawn_child_fan_rows_80aeadb0(actor: usize) {
     let count = puku.segment_count();
 
     for i in 0..=count {
-        let offset = read_f32(crate::platform::rel(FAN_OFFSET_TABLE) + i as usize * 4);
+        let offset = crate::game::layouts::AgTblFanOffsetTable::at(crate::platform::rel(FAN_OFFSET_TABLE)).item_0_f32(i as usize);
         let mut point = crate::platform::GuestLocal::new( [0f32; 3]);
         point[2] = body.pos().z();
         point[0] = if puku.mirror() == 0 {
@@ -506,7 +506,7 @@ pub unsafe fn cheep_cheep_school_delete_self_when_all_children_gone_80aeb330(act
     let slots = puku.slot_count() as u32;
     let mut retired = 0u32;
     for i in 0..slots as usize {
-        let handle = platform::read_u32(actor + DaEnPukuPukuParent::OFFSET_CHILD_IDS + i * 4);
+        let handle = crate::game::layouts::DaEnPukuPukuParent::at(actor).child_ids_at(i);
         if handle != 0 && call1(F_MANAGER_SEARCH_BASE_BY_ID, handle) == 0 {
             retired += 1;
         }
@@ -749,7 +749,7 @@ pub unsafe fn cheep_cheep_school_spawn_child_offset_fan_rows_80aeaed0(actor: usi
         if (index & 1) != 0 {
             id -= 1;
         }
-        let offset = read_f32(crate::platform::rel(F32_80B31158) + table * 4);
+        let offset = crate::game::layouts::AgTblF3280b31158::at(crate::platform::rel(F32_80B31158)).item_0_f32((table) as usize);
         let mut point = crate::platform::GuestLocal::new( [0f32; 3]);
         point[2] = body.pos().z();
         point[0] = if puku.mirror() == 0 {
