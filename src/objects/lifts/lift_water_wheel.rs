@@ -9,6 +9,7 @@ use crate::game::bases::*;
 use crate::game::layouts::{DActor, DBase, DBaseActor};
 use crate::game::layouts::{DaLiftWaterWheel};
 use crate::game::layouts::{DaLiftWaterWheelBlock, DaLiftWaterWheelNode, DaLiftWaterWheelPlank};
+use crate::game::layouts::{FBase};
 
 
 /// Restores the `lift_suisha` spawn position, clears the tilt and re-binds the
@@ -775,14 +776,14 @@ pub unsafe fn fn_806e2180(actor: usize) -> u32 {
     abi_call1!(crate::platform::rel(0x806E_26B0), actor);
     fn_806e27a0(actor);
 
-    let flags = platform::read_u32(actor + 4);
+    let flags = platform::read_u32(actor + FBase::OFFSET_PARAMS);
     let variant = (flags >> 0x1C) & 1;
     platform::write_u8(actor + DaLiftWaterWheel::OFFSET_USES_GEOMETRY, ((flags >> 0x14) & 1) as u8);
     DaLiftWaterWheel::at(actor).set_rider_gate(variant);
     if variant == 0 {
-        vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_E0F0));
+        vmethod1(actor + DaLiftWaterWheel::OFFSET_UNK_394, 0x18, crate::platform::rel(0x8082_E0F0));
     } else {
-        vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_E0B0));
+        vmethod1(actor + DaLiftWaterWheel::OFFSET_UNK_394, 0x18, crate::platform::rel(0x8082_E0B0));
     }
 
     crate::platform::in_frame(crate::platform::rel(0x806E_2560u32), || fn_806e2560(actor));
