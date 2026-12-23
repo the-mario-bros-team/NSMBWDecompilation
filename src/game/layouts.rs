@@ -13913,6 +13913,25 @@ impl CliffVec3 {
     #[inline] pub unsafe fn set_z(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_Z, v) }
 }
 
+/// `cloudLightVec3_c`
+#[derive(Clone, Copy)]
+pub struct CloudLightVec3 { pub addr: u32 }
+impl CloudLightVec3 {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_X: usize = 0x0;
+    #[inline] pub unsafe fn x(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_X) }
+    #[inline] pub unsafe fn set_x(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_X, v) }
+    pub const OFFSET_Y: usize = 0x4;
+    #[inline] pub unsafe fn y(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_Y) }
+    #[inline] pub unsafe fn set_y(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_Y, v) }
+    pub const OFFSET_Z: usize = 0x8;
+    #[inline] pub unsafe fn z(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_Z) }
+    #[inline] pub unsafe fn set_z(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_Z, v) }
+}
+
 /// `cooliganEffect_c`
 #[derive(Clone, Copy)]
 pub struct CooliganEffect { pub addr: u32 }
@@ -15589,6 +15608,36 @@ impl DaEnCliffChikuwa {
     pub const OFFSET_UNK_62F: usize = 0x62f;
     #[inline] pub unsafe fn unk_62f(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_62F) }
     #[inline] pub unsafe fn set_unk_62f(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_62F, v) }
+}
+
+/// `daEnCloudLight_c` : `dEn_c`
+#[derive(Clone, Copy)]
+pub struct DaEnCloudLight { pub addr: u32 }
+impl DaEnCloudLight {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
+    pub const OFFSET_MODEL_BLOCK: usize = 0x524;
+    #[inline] pub fn model_block_addr(&self) -> u32 { self.addr + Self::OFFSET_MODEL_BLOCK as u32 }
+    pub const OFFSET_OWNER: usize = 0x538;
+    #[inline] pub unsafe fn owner(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_OWNER) }
+    #[inline] pub unsafe fn set_owner(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_OWNER, v) }
+    pub const OFFSET_HOLDER: usize = 0x544;
+    #[inline] pub fn holder_addr(&self) -> u32 { self.addr + Self::OFFSET_HOLDER as u32 }
+    pub const OFFSET_UNK_5B0: usize = 0x5b0;
+    #[inline] pub fn unk_5b0_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_5B0 as u32 }
+    pub const OFFSET_UNK_934: usize = 0x934;
+    #[inline] pub fn unk_934_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_934 as u32 }
+    pub const OFFSET_UNK_A60: usize = 0xa60;
+    #[inline] pub fn unk_a60_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_A60 as u32 }
+    pub const OFFSET_UNK_F10: usize = 0xf10;
+    #[inline] pub fn unk_f10_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_F10 as u32 }
+    pub const OFFSET_UNK_1294: usize = 0x1294;
+    #[inline] pub fn unk_1294_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_1294 as u32 }
+    pub const OFFSET_UNK_189C: usize = 0x189c;
+    #[inline] pub fn unk_189c_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_189C as u32 }
 }
 
 /// `daEnCloud_c` : `dEn_c`
@@ -52464,6 +52513,13 @@ mod tests {
     }
 
     #[test]
+    fn cloud_light_vec3_c_layout() {
+        assert_eq!(CloudLightVec3::OFFSET_X, 0x0);
+        assert_eq!(CloudLightVec3::OFFSET_Y, 0x4);
+        assert_eq!(CloudLightVec3::OFFSET_Z, 0x8);
+    }
+
+    #[test]
     fn cooligan_effect_c_layout() {
         assert_eq!(CooliganEffect::OFFSET_UNK_7C, 0x7c);
     }
@@ -53076,6 +53132,19 @@ mod tests {
         assert_eq!(DaEnCliffChikuwa::OFFSET_UNK_62D, 0x62d);
         assert_eq!(DaEnCliffChikuwa::OFFSET_UNK_62E, 0x62e);
         assert_eq!(DaEnCliffChikuwa::OFFSET_UNK_62F, 0x62f);
+    }
+
+    #[test]
+    fn da_en_cloud_light_c_layout() {
+        assert_eq!(DaEnCloudLight::OFFSET_MODEL_BLOCK, 0x524);
+        assert_eq!(DaEnCloudLight::OFFSET_OWNER, 0x538);
+        assert_eq!(DaEnCloudLight::OFFSET_HOLDER, 0x544);
+        assert_eq!(DaEnCloudLight::OFFSET_UNK_5B0, 0x5b0);
+        assert_eq!(DaEnCloudLight::OFFSET_UNK_934, 0x934);
+        assert_eq!(DaEnCloudLight::OFFSET_UNK_A60, 0xa60);
+        assert_eq!(DaEnCloudLight::OFFSET_UNK_F10, 0xf10);
+        assert_eq!(DaEnCloudLight::OFFSET_UNK_1294, 0x1294);
+        assert_eq!(DaEnCloudLight::OFFSET_UNK_189C, 0x189c);
     }
 
     #[test]
