@@ -37,3 +37,13 @@
 0x80A73140	daEnHanachan_c::postDelete	slot +0x1C of the vtable at 0x80B4B448
 0x80A73200	daEnHanachan_c::draw	slot +0x2C of the vtable at 0x80B4B448
 0x80A73230	daEnHanachan_c::preDraw	slot +0x30 of the vtable at 0x80B4B448
+0x80A107B0	daEnBigHanachan_c::initializeState_Dush	state table record next to the StateID name
+0x80A10880	daEnBigHanachan_c::executeState_Dush	state table record next to the StateID name
+0x80A111B0	daEnBigHanachan_c::create	slot +0x8 of the vtable at 0x80B355C0
+0x80A11210	daEnBigHanachan_c::create	slot +0x8 of the vtable at 0x80B3558C
+0x80A11440	daEnBigHanachan_c::postDelete	slot +0x1C of the vtable at 0x80B3558C
+0x80A11500	daEnBigHanachan_c::draw	slot +0x2C of the vtable at 0x80B3558C
+0x80A11530	daEnBigHanachan_c::preDraw	slot +0x30 of the vtable at 0x80B3558C
+0x80A0F220	daEnBigHanachan_c::postDraw	slot +0x34 of the vtable at 0x80B351EC
+0x80A0F970	daEnBigHanachan_c::execute	slot +0x20 of the vtable at 0x80B35238
+0x80A0F490	daEnBigHanachan_c::create	slot +0x8 of the vtable at 0x80B35238
