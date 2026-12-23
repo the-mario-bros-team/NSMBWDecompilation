@@ -52793,7 +52793,7 @@ pub unsafe fn tail_dispatch_vslot_18_802d4690(this: usize) -> u32 {
 /// # Confidence
 /// high - the handle arithmetic, the call and the `clz`-based boolean are
 /// literal.
-pub unsafe fn start_sound_succeeded_802d45e0(this: usize, name: u32, mode: u32) -> u32 {
+pub unsafe fn start_sound_failed_802d45e0(this: usize, name: u32, mode: u32) -> u32 {
     let handle = ArcUnk802d01b0::at(this).unk_4c4();
     let result = platform::call4(FN_8027B160_F246, handle + 0x0C, name, mode, 0);
     (result == 0) as u32
@@ -52821,7 +52821,7 @@ pub unsafe fn start_sound_succeeded_802d45e0(this: usize, name: u32, mode: u32) 
 ///   `cntlzw r0,r3` / `rlwinm r3,r0,27,5,31`; `blr` at `0x802D468C`.
 /// - extent: 112 bytes; the next body `0x802D4690` starts immediately.
 /// - table evidence: the `+0x40` slot of [`VTABLE_80350538_F246`], word
-///   `0x80350578`, between [`start_sound_succeeded_802d45e0`] (`+0x3C`) and the thunk
+///   `0x80350578`, between [`start_sound_failed_802d45e0`] (`+0x3C`) and the thunk
 ///   [`tail_dispatch_vslot_18_802d4690`] (`+0x1C` is the same table's earlier forwarder).
 /// - observed: `+0x08` is the view's busy pointer, the same word
 ///   `0x802D3810` clears and `egg_arc_player_set_steam_blocks` guards.
@@ -52894,7 +52894,7 @@ pub unsafe fn resolve_id_then_start_sound_802d4620(this: usize, name: u32, value
 /// # Confidence
 /// high - the handle arithmetic, the call and the `clz`-based boolean are
 /// literal.
-pub unsafe fn prepare_sound_succeeded_802d44f0(this: usize, name: u32, mode: u32) -> u32 {
+pub unsafe fn prepare_sound_failed_802d44f0(this: usize, name: u32, mode: u32) -> u32 {
     let handle = ArcUnk802d01b0::at(this).unk_4c4();
     let result = platform::call4(FN_8027B270_F246, handle + 0x0C, name, mode, 0);
     (result == 0) as u32
@@ -52922,8 +52922,8 @@ pub unsafe fn prepare_sound_succeeded_802d44f0(this: usize, name: u32, mode: u32
 // The first three words close the `0x4D4`-byte view table wave 246 was filling:
 // `+0x4C`/`+0x54`/`+0x58` are the third member of each lookup triple, next to
 // the already translated `+0x50` (`crate::runtime::cpp::egg_arc_player_hold_sound`, direct via
-// `0x8027B1C0`), `+0x48` ([`prepare_sound_succeeded_802d44f0`], direct via `0x8027B270`), `+0x40`
-// ([`resolve_id_then_start_sound_802d4620`], target via `0x8027B160`) and `+0x3C` ([`start_sound_succeeded_802d45e0`]).
+// `0x8027B1C0`), `+0x48` ([`prepare_sound_failed_802d44f0`], direct via `0x8027B270`), `+0x40`
+// ([`resolve_id_then_start_sound_802d4620`], target via `0x8027B160`) and `+0x3C` ([`start_sound_failed_802d45e0`]).
 //
 // The other seven words belong to the `0x8AC`-byte sound/voice archive object
 // [`crate::runtime::cpp::egg_exp_audio_mgr_construct`] builds. That constructor installs three
@@ -53006,7 +53006,7 @@ const OS_RECEIVE_MESSAGE_F247: usize = 0x801B_24C0;
 /// - extent: 112 bytes; the next body `0x802D45A0` (translated in
 ///   `crate::runtime::cpp`) starts immediately.
 /// - table evidence: the `+0x4C` slot of `0x80350538`, word `0x80350584`,
-///   between the already translated `0x802D43C0` (`+0x50`) and [`hold_sound_succeeded_802d4400`]
+///   between the already translated `0x802D43C0` (`+0x50`) and [`hold_sound_failed_802d4400`]
 ///   (`+0x54`).
 /// - verified: `rlwinm r3,r0,27,5,31` is `clz(result) >> 5`, i.e. `1` exactly
 ///   when the lookup returned zero.
@@ -53080,7 +53080,7 @@ pub unsafe fn resolve_id_then_prepare_sound_802d4530(this: usize, name: u32, val
 /// # Confidence
 /// high - the handle arithmetic, the call and the `clz`-based boolean are
 /// literal.
-pub unsafe fn hold_sound_succeeded_802d4400(this: usize, name: u32, mode: u32) -> u32 {
+pub unsafe fn hold_sound_failed_802d4400(this: usize, name: u32, mode: u32) -> u32 {
     let handle = ArcUnk802d01b0::at(this).unk_4c4();
     let result = platform::call4(FN_8027B1C0_F247, handle + 0x0C, name, mode, 0);
     (result == 0) as u32

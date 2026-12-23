@@ -13868,7 +13868,7 @@ pub unsafe fn post_contact_effect_at_point_80065cc0(this: usize, point: usize, s
 /// # Confidence
 /// medium - all ids, the compare and the branch direction are literal; the
 /// scale role is inferred from the sibling bodies.
-pub unsafe fn forward_80065dc0(this: usize, point: usize, scale: f32) {
+pub unsafe fn post_effect_and_sound_at_point_80065dc0(this: usize, point: usize, scale: f32) {
     let x = MVec2::at(point).x();
     let y = MVec2::at(point).y();
     let mut position = crate::platform::GuestLocal::new( [x, y, E_EFFECT_Z_8042BB80_B233]);
@@ -13912,7 +13912,7 @@ pub unsafe fn forward_80065dc0(this: usize, point: usize, scale: f32) {
 /// `0x17` when the incoming `f32` is below `1.0`, `0x15` otherwise (verified:
 /// `fcmpo` at `0x80065F60` / `bf cr0.lt` at `0x80065F64`).
 ///
-/// The third member of the [`post_contact_effect_at_point_80065cc0`] / [`forward_80065dc0`] family; only the
+/// The third member of the [`post_contact_effect_at_point_80065cc0`] / [`post_effect_and_sound_at_point_80065dc0`] family; only the
 /// effect id, the variant word (`4` -> `6`) and the two sound tags differ.
 ///
 /// # Original (untabled)
@@ -17305,7 +17305,7 @@ pub unsafe fn da_pl_base_set_ride_jr_crown_mtx() {}
 // `+0x1082`; slot 247 clears `+0x1081` and slot 248 reads it sign-extended.
 // The bump for `+0x1081` is `0x800581E0` (slot 249, still uncovered) and gates
 // its increment on `vcall(actor, 0x3D4)` answering nonzero - that is slot 243's
-// [`forward_80022170`], the `+0x1070` word getter used elsewhere as the "reached the
+// [`get_unk_1070_80022170`], the `+0x1070` word getter used elsewhere as the "reached the
 // limit" flag.
 //
 // # Sharing
@@ -17579,7 +17579,7 @@ pub unsafe fn da_pl_base_is_lift_up_except_mame() -> u32 {
 ///
 /// # Confidence
 /// high - the load and its literal offset are explicit.
-pub unsafe fn forward_80022170(player: usize) -> u32 {
+pub unsafe fn get_unk_1070_80022170(player: usize) -> u32 {
     crate::game::layouts::DaPlBase::at(player as usize).unk_1070()
 }
 
@@ -17700,7 +17700,7 @@ pub unsafe fn da_pl_base_set_virus_star() {}
 /// The `+0x1081` twin of [`da_pl_base_clear_tread_count`] and [`da_pl_base_clear_combo_count`] (which clear
 /// `+0x1080` and `+0x1082`). Its bump partner is `0x800581E0` (slot 249,
 /// uncovered), which increments the byte only while `vcall(actor, 0x3D4)` -
-/// [`forward_80022170`] - answers nonzero, and the byte is read back by
+/// [`get_unk_1070_80022170`] - answers nonzero, and the byte is read back by
 /// [`get_field_1081_8002d970`] (slot 248).
 ///
 /// # Original (untabled)
@@ -22276,7 +22276,7 @@ pub unsafe fn noop_8006c650() {}
 /// high - the four-slot bound, the null guard, the two byte loads and both
 /// returns are literal; `+0x349` is the documented character byte used by the
 /// `d_basesNP` duplicate-character checks.
-pub unsafe fn any_player_in_same_area_80064b50(this: usize) -> u32 {
+pub unsafe fn any_player_uses_same_character_80064b50(this: usize) -> u32 {
     let character = DActor::at(this as usize).unk_349();
     for index in 0..4u32 {
         let player = da_py_mng_get_player(index as usize) as usize;
@@ -23034,7 +23034,7 @@ pub unsafe fn destroy_member_arrays_and_free_800621c0(this: usize, destroy: i32)
 /// # Confidence
 /// high - every slot, guard and call is literal; the interface slot's unused
 /// argument is `// inferred:` from the untouched `r4`.
-pub unsafe fn execute_following_actor_3d8_800626a0(this: usize) -> u32 {
+pub unsafe fn execute_hooks_and_delete_on_rot_move_fail_800626a0(this: usize) -> u32 {
     if call_actor_slot1(this, 0xE4) != 0 {
         return 1;
     }
@@ -23077,7 +23077,7 @@ pub unsafe fn execute_following_actor_3d8_800626a0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the predicate call and the non-zero idiom are literal.
-pub unsafe fn check_pre_draw_and_actor_id_3d8_80062750(this: usize) -> u32 {
+pub unsafe fn check_pre_draw_and_model_3d8_80062750(this: usize) -> u32 {
     if d_actor_pre_draw_80064540(this) == 0 {
         return 0;
     }

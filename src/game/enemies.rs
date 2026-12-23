@@ -29839,7 +29839,7 @@ pub unsafe fn play_se_379_80095580(this: usize) {
 /// # Confidence
 /// high - the constant value, the single-precision add and the target offset
 /// are literal.
-pub unsafe fn call_at_800955d0(this: usize) {
+pub unsafe fn add_2_0_to_speed_y_800955d0(this: usize) {
     DBaseActor::at(this).speed().set_y(DBaseActor::at(this).speed().y() + read_f32(F32_8042_C1DC_C241));
 }
 

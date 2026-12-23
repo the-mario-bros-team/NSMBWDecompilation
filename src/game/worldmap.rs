@@ -15122,10 +15122,10 @@ pub unsafe fn post_contact_effect_at_point_80065cc0(this: usize, emit: usize, sc
 /// # Confidence
 /// high - literal transcription of the 61-instruction body; the three raw-`f1`
 /// stores at `sp+0x1C..0x24` are dead and omitted.
-/// Delegates to [`crate::game::player::forward_80065dc0`], the canonical owner of this address.
-pub unsafe fn forward_80065dc0(this: usize, emit: usize, scale: f32) {
-    // canonical: crate::game::player::forward_80065dc0 owns this address.
-    crate::game::player::forward_80065dc0(this, emit, scale);
+/// Delegates to [`crate::game::player::post_effect_and_sound_at_point_80065dc0`], the canonical owner of this address.
+pub unsafe fn post_effect_and_sound_at_point_80065dc0(this: usize, emit: usize, scale: f32) {
+    // canonical: crate::game::player::post_effect_and_sound_at_point_80065dc0 owns this address.
+    crate::game::player::post_effect_and_sound_at_point_80065dc0(this, emit, scale);
 }
 
 // ---------------------------------------------------------------------------
@@ -32039,10 +32039,10 @@ pub unsafe fn d_ac_py_is_lift_up(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the field is the documented long-animation id.
-/// Delegates to [`crate::game::player::forward_80022170`], the canonical owner of this address.
-pub unsafe fn forward_80022170(this: usize) -> u32 {
-    // canonical: crate::game::player::forward_80022170 owns this address.
-    crate::game::player::forward_80022170(this)
+/// Delegates to [`crate::game::player::get_unk_1070_80022170`], the canonical owner of this address.
+pub unsafe fn get_unk_1070_80022170(this: usize) -> u32 {
+    // canonical: crate::game::player::get_unk_1070_80022170 owns this address.
+    crate::game::player::get_unk_1070_80022170(this)
 }
 
 // ---------------------------------------------------------------------------
