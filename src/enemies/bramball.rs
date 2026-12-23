@@ -2825,7 +2825,7 @@ pub unsafe fn fn_80a7ab90(this: usize) -> u32 {
 pub unsafe fn da_en_ibaramushi_normal_vs_yoshi_hit_check(this: usize, slot: usize, collision: usize) {
     let act = DActor::at(this);
     let contact_record = AgContactRecord::at(collision);
-    let other = contact_record.unk_4();
+    let other = contact_record.owner();
 
     if act.cc().addr as usize != slot {
         call3(D_EN_NORMAL_VS_YOSHI_HIT_CHECK, this as u32, slot as u32, collision as u32);

@@ -9,7 +9,7 @@ use crate::ui::hud::*;
 
 
 use super::common_ag::*;
-use crate::game::layouts::{BroBaseObject, DActor, DBaseActor, DEn, DaEnBrosBase};
+use crate::game::layouts::{AgContactRecord, BroBaseObject, DActor, DBaseActor, DEn, DaEnBrosBase};
 
 /// Builds the `bros` model and its two animation records.
 ///
@@ -321,7 +321,8 @@ pub unsafe fn da_en_bros_base_calc_jnt_mtx(this: usize) {
 /// medium - every call, offset and store is literal, but the colour table and
 /// the two shared `0x802EE4xx` words have inferred roles.
 pub unsafe fn da_en_bros_base_hit_callback_hip_attk(this: usize, _arg: u32, target: usize) -> u32 {
-    let player = platform::read_u32(target + 4) as usize;
+    let hit_record = AgContactRecord::at(target);
+    let player = hit_record.owner() as usize;
     let player_body = DBaseActor::at(player as usize);
     let side = call_2f_2u(
         D_ACTOR_GET_TRG_TO_SRC_DIR_MAIN,

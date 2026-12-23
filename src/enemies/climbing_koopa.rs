@@ -9,7 +9,7 @@ use crate::ui::hud::*;
 
 
 use super::common_ag::*;
-use crate::game::layouts::{ClimbingKoopaChild, ClimbingKoopaNode, ClimbingKoopaOther, ClimbingKoopaSpawned, DActor, DEn, DaEnNetNoko, FBase};
+use crate::game::layouts::{AgContactRecord, ClimbingKoopaChild, ClimbingKoopaNode, ClimbingKoopaOther, ClimbingKoopaSpawned, DActor, DEn, DaEnNetNoko, FBase};
 
 /// Builds the `nokonokoB` actor: model and animation records first, then the
 /// per-variant field set-up.
@@ -408,7 +408,8 @@ pub unsafe fn da_en_net_noko_set_eat_spit_out(this: usize, other: usize) -> u32 
 ///
 /// Ghidra: 80035dc0 80035dc0_FUN_80035dc0.c
 pub unsafe fn da_en_net_noko_normal_vs_pl_hit_check(this: usize, arg2: u32, contact: usize) {
-    let object = platform::read_u32(contact + 4);
+    let contact_record = AgContactRecord::at(contact);
+    let object = contact_record.owner();
     let mode = platform::call4(FN_800964A0_D, p32(this), arg2, p32(contact), 0);
 
     if mode == 0 {

@@ -14034,9 +14034,9 @@ impl AgContactRecord {
     #[inline] pub fn addr(&self) -> u32 { self.addr }
     /// The view of the object at `addr`.
     #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
-    pub const OFFSET_UNK_4: usize = 0x4;
-    #[inline] pub unsafe fn unk_4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_4) }
-    #[inline] pub unsafe fn set_unk_4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_4, v) }
+    pub const OFFSET_OWNER: usize = 0x4;
+    #[inline] pub unsafe fn owner(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_OWNER) }
+    #[inline] pub unsafe fn set_owner(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_OWNER, v) }
 }
 
 /// `agEffect_c`
@@ -14063,6 +14063,21 @@ impl AgHolder {
     pub const OFFSET_UNK_1C: usize = 0x1c;
     #[inline] pub unsafe fn unk_1c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_1C) }
     #[inline] pub unsafe fn set_unk_1c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_1C, v) }
+}
+
+/// `agListNode_c`
+#[derive(Clone, Copy)]
+pub struct AgListNode { pub addr: u32 }
+impl AgListNode {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_OCCUPANT: usize = 0x4;
+    #[inline] pub unsafe fn occupant(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_OCCUPANT) }
+    #[inline] pub unsafe fn set_occupant(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_OCCUPANT, v) }
+    pub const OFFSET_NEXT: usize = 0xc;
+    #[inline] pub unsafe fn next(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_NEXT) }
+    #[inline] pub unsafe fn set_next(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_NEXT, v) }
 }
 
 /// `agOwnerChainNode_c`
@@ -21100,6 +21115,18 @@ impl DoorSource {
     /// The view of the object at `addr`.
     #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
     #[inline] pub fn as_d_actor(&self) -> DActor { DActor { addr: self.addr } }
+}
+
+/// `endingMainCursor_c`
+#[derive(Clone, Copy)]
+pub struct EndingMainCursor { pub addr: u32 }
+impl EndingMainCursor {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_4: usize = 0x4;
+    #[inline] pub unsafe fn unk_4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_4) }
+    #[inline] pub unsafe fn set_unk_4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_4, v) }
 }
 
 /// `endingMainScene_c`
@@ -79613,7 +79640,7 @@ mod tests {
 
     #[test]
     fn ag_contact_record_c_layout() {
-        assert_eq!(AgContactRecord::OFFSET_UNK_4, 0x4);
+        assert_eq!(AgContactRecord::OFFSET_OWNER, 0x4);
     }
 
     #[test]
@@ -79624,6 +79651,12 @@ mod tests {
     #[test]
     fn ag_holder_c_layout() {
         assert_eq!(AgHolder::OFFSET_UNK_1C, 0x1c);
+    }
+
+    #[test]
+    fn ag_list_node_c_layout() {
+        assert_eq!(AgListNode::OFFSET_OCCUPANT, 0x4);
+        assert_eq!(AgListNode::OFFSET_NEXT, 0xc);
     }
 
     #[test]
@@ -82241,6 +82274,11 @@ mod tests {
 
     #[test]
     fn door_source_c_layout() {
+    }
+
+    #[test]
+    fn ending_main_cursor_c_layout() {
+        assert_eq!(EndingMainCursor::OFFSET_UNK_4, 0x4);
     }
 
     #[test]

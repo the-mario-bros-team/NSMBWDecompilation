@@ -12,7 +12,7 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
-use crate::game::layouts::{AgOwnerChainNode, CooliganEffect, CooliganEvent, CooliganEventLog, CooliganListNode, CooliganViewArea, DActor, DBaseActor, DEn, DaEnSlipPenguin2, DaEnSlipPenguinOther, FBase};
+use crate::game::layouts::{AgContactRecord, AgOwnerChainNode, CooliganEffect, CooliganEvent, CooliganEventLog, CooliganListNode, CooliganViewArea, DActor, DBaseActor, DEn, DaEnSlipPenguin2, DaEnSlipPenguinOther, FBase};
 
 /// State IDs, from the module's static initialiser (name string and record).
 const STATE_ID_WAIT: usize = 0x80B7_8200;
@@ -2557,6 +2557,7 @@ pub unsafe fn emit_sweat_effect(actor: usize) {
 /// high - the instruction stream resolves the two prologue-lost pointers:
 /// `r3` is the penguin and `r4` is the other participant.
 pub unsafe fn fn_80b017a0(actor: usize, other: usize, record: usize) {
+    let contact_record = AgContactRecord::at(record);
     let other_fbase = FBase::at(other);
     let penguin = DaEnSlipPenguin2::at(actor);
     let act = DActor::at(actor);
@@ -2590,8 +2591,8 @@ pub unsafe fn fn_80b017a0(actor: usize, other: usize, record: usize) {
         }
     } else if in_third {
         // observed: the third state inspects the colliding actor first.
-        let target = platform::read_u32(record + 4) as usize;
-        if platform::read_u16(target + 8) == 0xC6 {
+        let target = contact_record.owner() as usize;
+        if crate::game::layouts::FBase::at(target).profile_name() == 0xC6 {
             let target_first =
                 is_same_state(state_id(target), crate::platform::rel(STATE_ID_DAMAGE) as u32);
             let target_second = if target_first {
