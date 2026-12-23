@@ -459,6 +459,7 @@ use crate::game::layouts::{HbmLytTexCoordAry};
 use crate::game::layouts::{MTexBase};
 use crate::game::layouts::{UtCharWriter};
 use crate::game::layouts::{HbmEntryController};
+use crate::game::layouts::LytPane;
 
 // ---------------------------------------------------------------------------
 // Name tables and callees (called by address; definitions live outside)
@@ -7840,9 +7841,9 @@ pub unsafe fn fn_80175f70(this: usize) {
             platform::read_u32(S_N_TRANS),
             1,
         ) as usize;
-        platform::write_f32(pane + 0x2C, read_f32(DAT_802F5DA8));
-        platform::write_f32(pane + 0x30, read_f32(DAT_802F5DA8));
-        platform::write_f32(pane + 0x34, read_f32(DAT_802F5D90));
+        LytPane::at(pane as usize).translate().set_x(read_f32(DAT_802F5DA8));
+        LytPane::at(pane as usize).translate().set_y(read_f32(DAT_802F5DA8));
+        LytPane::at(pane as usize).translate().set_z(read_f32(DAT_802F5D90));
     }
 
     let control = home_button.unk_250() as usize;
@@ -9730,9 +9731,9 @@ pub unsafe fn fn_80178c50(menu: usize, records: usize) {
                         home_button.unk_238(),
                     );
                     let pane = layout_pane(menu, 0x23C, platform::read_u32(S_N_TRANS) as usize);
-                    platform::write_f32(pane + 0x2C, read_f32(widget_record + 8) * rect[2]);
-                    platform::write_f32(pane + 0x30, read_f32(widget_record + 0xC) * rect[3]);
-                    platform::write_f32(pane + 0x34, read_f32(DAT_802F5D90));
+                    LytPane::at(pane as usize).translate().set_x(read_f32(widget_record + 8) * rect[2]);
+                    LytPane::at(pane as usize).translate().set_y(read_f32(widget_record + 0xC) * rect[3]);
+                    LytPane::at(pane as usize).translate().set_z(read_f32(DAT_802F5D90));
                 }
             }
 

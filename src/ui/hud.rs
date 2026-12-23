@@ -465,7 +465,7 @@ pub(crate) use super::lyt::{
 };
 pub(crate) use crate::game::bases::{interface_call_desc, Descriptor};
 pub(crate) use crate::platform;
-use crate::game::layouts::{DActor, DBaseActor, DBc, DEn, DIceMng, DRes, DScoreMng, DSmallScore, DWipeDokan, DaEnBigPile, DaEnBlockMain, DaEnDfpakkun, DaEnDoor, DaEnJimenPakkunBase, DaPyMng, FBase, HudBurstActor, HudDemoActor, HudFirePakkunActor, HudShellActor};
+use crate::game::layouts::{DActor, DBaseActor, DBc, DEn, DIceMng, DRes, DScoreMng, DSmallScore, DWipeDokan, DaEnBigPile, DaEnBlockMain, DaEnDfpakkun, DaEnDoor, DaEnJimenPakkunBase, DaPyMng, FBase, HudBurstActor, HudDemoActor, HudFirePakkunActor, HudShellActor, LytPane};
 
 // ===========================================================================
 // Small-data anchors used only by these scenes
@@ -35668,7 +35668,7 @@ pub unsafe fn fn_8001c000(this: usize, mode: i32) {
         platform::write_u8(alpha + 0xB8, 0xFF);
         platform::call3(FN_800C93D0, p32(this + 0x14), 1, 0);
         let pane = platform::read_u32(this + 0x1AC) as usize;
-        platform::write_u8(pane + 0xBB, platform::read_u8(pane + 0xBB) & 0xFE | 1);
+        LytPane::at(pane as usize).set_flags_bb(LytPane::at(pane as usize).flags_bb() & 0xFE | 1);
         platform::call1(FN_800C9560, p32(this + 0x14));
         let reset = vtable_method(this, 0x1C, 0x10);
         platform::call1(reset, p32(this + 0x14));
@@ -35678,7 +35678,7 @@ pub unsafe fn fn_8001c000(this: usize, mode: i32) {
         platform::write_u8(alpha + 0xB8, 0);
         platform::call3(FN_800C93D0, p32(this + 0x14), 0, 0);
         let pane = platform::read_u32(this + 0x1AC) as usize;
-        platform::write_u8(pane + 0xBB, platform::read_u8(pane + 0xBB) & 0xFE | 1);
+        LytPane::at(pane as usize).set_flags_bb(LytPane::at(pane as usize).flags_bb() & 0xFE | 1);
         platform::call1(FN_800C9560, p32(this + 0x14));
         let reset = vtable_method(this, 0x1C, 0x10);
         platform::call1(reset, p32(this + 0x14));

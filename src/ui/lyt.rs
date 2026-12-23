@@ -407,6 +407,7 @@ use crate::game::layouts::{LytMessageObject};
 use crate::game::layouts::{LytTableRecord};
 use crate::game::layouts::{LytWindowManager};
 use crate::game::layouts::{LytWindowRecord};
+use crate::game::layouts::LytPane;
 
 // ===========================================================================
 // Small-data anchors
@@ -15853,7 +15854,7 @@ pub unsafe fn fn_80183c40(pane: usize, draw_info: usize) {
         return;
     }
 
-    let mut scale_xy = [read_f32(pane + 0x44), read_f32(pane + 0x48)];
+    let mut scale_xy = [LytPane::at(pane as usize).scale().x(), LytPane::at(pane as usize).scale().y()];
     if (draw_flags & 0x10) != 0 && (control & 4) != 0 {
         scale_xy[0] *= read_f32(draw_info + 0x44);
         scale_xy[1] *= read_f32(draw_info + 0x48);
@@ -15899,9 +15900,9 @@ pub unsafe fn fn_80183c40(pane: usize, draw_info: usize) {
         composed.as_mut_ptr() as usize,
     );
     crate::runtime::dvd::fn_801c0c10(
-        read_f32(pane + 0x2C),
-        read_f32(pane + 0x30),
-        read_f32(pane + 0x34),
+        LytPane::at(pane as usize).translate().x(),
+        LytPane::at(pane as usize).translate().y(),
+        LytPane::at(pane as usize).translate().z(),
         composed.as_ptr() as usize,
         pane + 0x54,
     );
