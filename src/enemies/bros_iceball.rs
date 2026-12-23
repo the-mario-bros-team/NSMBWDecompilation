@@ -347,7 +347,8 @@ pub unsafe fn fn_80667e20(actor: usize) {
 /// # Confidence
 /// high - `addi r3,r3,0xAC` and the tail `b` are literal.
 pub unsafe fn fn_80667cf0(this: usize) -> u32 {
-    abi_call1!(0x8009_4560, this + 0xAC)
+    let body = DBaseActor::at(this);
+    abi_call1!(0x8009_4560, body.pos().addr as usize)
 }
 
 /// Tail-branches to [`fn_80667de0`].
