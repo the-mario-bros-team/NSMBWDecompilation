@@ -576,10 +576,10 @@ pub unsafe fn fn_80680e80(this: usize) {
     let z = DBaseActor::at(this).pos().z();
 
     // observed: the same phase is recomputed for the two calls.
-    let raw_phase = platform::read_u16(this + 0x36F4 + index * 2) as i16;
+    let raw_phase = platform::read_u16(this + DaFloorDokanEight::OFFSET_UNK_36F4 + index * 2) as i16;
     let cosine_phase = raw_phase.wrapping_add(0x4000) as u16;
     let cosine = f32_of_f32(0x8023_7C40, cosine_phase as f32 * inverse256);
-    let sine_phase = (platform::read_u16(this + 0x36F4 + index * 2) as i16)
+    let sine_phase = (platform::read_u16(this + DaFloorDokanEight::OFFSET_UNK_36F4 + index * 2) as i16)
         .wrapping_add(0x4000) as u16;
     let sine = f32_of_f32(0x8023_7BD0, sine_phase as f32 * inverse256);
 
@@ -598,7 +598,7 @@ pub unsafe fn fn_80680e80(this: usize) {
     abi_call4!(
         0x8005_0D40,
         player,
-        this + 0x2194 + index * 0xE4,
+        this + DaFloorDokanEight::OFFSET_UNK_2194 + index * 0xE4,
         position.as_ptr() as u32,
         DaFloorDokanEight::at(this).unk_374c()
     );
