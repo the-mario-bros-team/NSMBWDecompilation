@@ -9,6 +9,7 @@ use crate::game::bases::*;
 use crate::game::layouts::{DActor, DBaseActor};
 use crate::game::layouts::{DaCannonPipe};
 use crate::game::layouts::{DaCannonPipeOther};
+use crate::game::layouts::{FBase};
 
 
 // ---------------------------------------------------------------------------
@@ -653,7 +654,7 @@ pub unsafe fn fn_806694c0(actor: usize) {
 /// medium - the mask, the bound and the store are literal; the table contents
 /// are `// unknown:`.
 pub unsafe fn fn_80669530(actor: usize) {
-    let variant = (platform::read_u32(actor + 4) & 0xF) as usize;
+    let variant = (platform::read_u32(actor + FBase::OFFSET_PARAMS) & 0xF) as usize;
     let table = if variant < 7 {
         crate::platform::rel(0x807C_8DC0) + variant * 8
     } else {
