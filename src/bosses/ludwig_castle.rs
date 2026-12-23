@@ -537,14 +537,14 @@ pub unsafe fn fn_80c0a0d0() -> usize {
         DaEnBossCastleLudwig::at(this).set_unk_119c(0);
         DaEnBossCastleLudwig::at(this).set_unk_11a0(0);
         platform::write_u32(this + DaEnBossCastleLudwig::OFFSET_UNK_1198, crate::platform::rel(0x80C5_C01C));
-        platform::call1(0x802D_7AA0, (this + DaEnBossCastleLudwig::OFFSET_UNK_11BC) as u32);
+        platform::call1(0x802D_7AA0, (this + DaEnBossCastleLudwig::OFFSET_EFFECT) as u32);
         DaEnBossCastleLudwig::at(this).set_unk_12d0(0);
         DaEnBossCastleLudwig::at(this).set_unk_12d4(0);
         DaEnBossCastleLudwig::at(this).set_unk_12d8(0);
         DaEnBossCastleLudwig::at(this).set_unk_12d9(0);
         DaEnBossCastleLudwig::at(this).set_unk_12dc(0);
         DaEnBossCastleLudwig::at(this).set_unk_12e0(0);
-        platform::write_u32(this + DaEnBossCastleLudwig::OFFSET_UNK_11BC, 0x8031_0ED8);
+        platform::write_u32(this + DaEnBossCastleLudwig::OFFSET_EFFECT, 0x8031_0ED8);
     }
     this
 }
@@ -904,9 +904,9 @@ pub unsafe fn fn_80c0b520(actor: usize) {
         DaEnBossCastleLudwig::at(actor).unk_1120().to_bits(),
     ]);
     vcall6(
-        actor + DaEnBossCastleLudwig::OFFSET_UNK_11BC,
+        actor + DaEnBossCastleLudwig::OFFSET_EFFECT,
         0xA0,
-        (actor + DaEnBossCastleLudwig::OFFSET_UNK_11BC) as u32,
+        (actor + DaEnBossCastleLudwig::OFFSET_EFFECT) as u32,
         crate::platform::rel(0x80C5_B944), // s_Wm_ob_witchcraftup
         0,
         position.as_mut_ptr() as u32,
@@ -920,18 +920,18 @@ pub unsafe fn fn_80c0b520(actor: usize) {
         platform::read_u32(crate::platform::rel(0x80C5_74B0)),
     ]);
     vcall4(
-        actor + DaEnBossCastleLudwig::OFFSET_UNK_11BC,
+        actor + DaEnBossCastleLudwig::OFFSET_EFFECT,
         0x74,
-        (actor + DaEnBossCastleLudwig::OFFSET_UNK_11BC) as u32,
+        (actor + DaEnBossCastleLudwig::OFFSET_EFFECT) as u32,
         scale.as_mut_ptr() as u32,
         0,
         3,
     );
     vcall_f64_2(
-        actor + DaEnBossCastleLudwig::OFFSET_UNK_11BC,
+        actor + DaEnBossCastleLudwig::OFFSET_EFFECT,
         0x2C,
         platform::read_f32(crate::platform::rel(0x80C5_B8CC)) as f64,
-        (actor + DaEnBossCastleLudwig::OFFSET_UNK_11BC) as u32,
+        (actor + DaEnBossCastleLudwig::OFFSET_EFFECT) as u32,
         3,
     );
 }

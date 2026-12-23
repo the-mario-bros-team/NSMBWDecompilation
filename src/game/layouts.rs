@@ -9222,8 +9222,8 @@ impl DaEnBossCastleLudwig {
     pub const OFFSET_UNK_11B8: usize = 0x11b8;
     #[inline] pub unsafe fn unk_11b8(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_11B8) }
     #[inline] pub unsafe fn set_unk_11b8(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_11B8, v) }
-    pub const OFFSET_UNK_11BC: usize = 0x11bc;
-    #[inline] pub fn unk_11bc_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_11BC as u32 }
+    pub const OFFSET_EFFECT: usize = 0x11bc;
+    #[inline] pub fn effect_addr(&self) -> u32 { self.addr + Self::OFFSET_EFFECT as u32 }
     pub const OFFSET_UNK_12D0: usize = 0x12d0;
     #[inline] pub unsafe fn unk_12d0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_12D0) }
     #[inline] pub unsafe fn set_unk_12d0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_12D0, v) }
@@ -22367,7 +22367,7 @@ mod tests {
         assert_eq!(DaEnBossCastleLudwig::OFFSET_UNK_11B0, 0x11b0);
         assert_eq!(DaEnBossCastleLudwig::OFFSET_UNK_11B4, 0x11b4);
         assert_eq!(DaEnBossCastleLudwig::OFFSET_UNK_11B8, 0x11b8);
-        assert_eq!(DaEnBossCastleLudwig::OFFSET_UNK_11BC, 0x11bc);
+        assert_eq!(DaEnBossCastleLudwig::OFFSET_EFFECT, 0x11bc);
         assert_eq!(DaEnBossCastleLudwig::OFFSET_UNK_12D0, 0x12d0);
         assert_eq!(DaEnBossCastleLudwig::OFFSET_UNK_12D4, 0x12d4);
         assert_eq!(DaEnBossCastleLudwig::OFFSET_UNK_12D8, 0x12d8);
