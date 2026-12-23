@@ -12984,15 +12984,15 @@ impl DaObjKameck {
     pub const OFFSET_UNK_694: usize = 0x694;
     #[inline] pub unsafe fn unk_694(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_UNK_694) }
     #[inline] pub unsafe fn set_unk_694(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_UNK_694, v) }
-    pub const OFFSET_UNK_6A4: usize = 0x6a4;
-    #[inline] pub unsafe fn unk_6a4(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_6A4) }
-    #[inline] pub unsafe fn set_unk_6a4(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_6A4, v) }
-    pub const OFFSET_UNK_6A8: usize = 0x6a8;
-    #[inline] pub unsafe fn unk_6a8(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_6A8) }
-    #[inline] pub unsafe fn set_unk_6a8(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_6A8, v) }
-    pub const OFFSET_UNK_6AC: usize = 0x6ac;
-    #[inline] pub unsafe fn unk_6ac(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_6AC) }
-    #[inline] pub unsafe fn set_unk_6ac(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_6AC, v) }
+    pub const OFFSET_VELOCITY_X: usize = 0x6a4;
+    #[inline] pub unsafe fn velocity_x(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_VELOCITY_X) }
+    #[inline] pub unsafe fn set_velocity_x(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_VELOCITY_X, v) }
+    pub const OFFSET_VELOCITY_Y: usize = 0x6a8;
+    #[inline] pub unsafe fn velocity_y(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_VELOCITY_Y) }
+    #[inline] pub unsafe fn set_velocity_y(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_VELOCITY_Y, v) }
+    pub const OFFSET_VELOCITY_Z: usize = 0x6ac;
+    #[inline] pub unsafe fn velocity_z(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_VELOCITY_Z) }
+    #[inline] pub unsafe fn set_velocity_z(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_VELOCITY_Z, v) }
     pub const OFFSET_UNK_7B0: usize = 0x7b0;
     #[inline] pub unsafe fn unk_7b0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_7B0) }
     #[inline] pub unsafe fn set_unk_7b0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_7B0, v) }
@@ -13001,9 +13001,9 @@ impl DaObjKameck {
     #[inline] pub unsafe fn set_unk_7c0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_7C0, v) }
     pub const OFFSET_UNK_8D4: usize = 0x8d4;
     #[inline] pub fn unk_8d4_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_8D4 as u32 }
-    pub const OFFSET_UNK_9FC: usize = 0x9fc;
-    #[inline] pub unsafe fn unk_9fc(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_UNK_9FC) }
-    #[inline] pub unsafe fn set_unk_9fc(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_UNK_9FC, v) }
+    pub const OFFSET_SLOT_COUNT: usize = 0x9fc;
+    #[inline] pub unsafe fn slot_count(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_SLOT_COUNT) }
+    #[inline] pub unsafe fn set_slot_count(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_SLOT_COUNT, v) }
     pub const OFFSET_UNK_A00: usize = 0xa00;
     #[inline] pub fn unk_a00_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_A00 as u32 }
     pub const OFFSET_UNK_15DC: usize = 0x15dc;
@@ -23712,13 +23712,13 @@ mod tests {
         assert_eq!(DaObjKameck::OFFSET_UNK_680, 0x680);
         assert_eq!(DaObjKameck::OFFSET_UNK_688, 0x688);
         assert_eq!(DaObjKameck::OFFSET_UNK_694, 0x694);
-        assert_eq!(DaObjKameck::OFFSET_UNK_6A4, 0x6a4);
-        assert_eq!(DaObjKameck::OFFSET_UNK_6A8, 0x6a8);
-        assert_eq!(DaObjKameck::OFFSET_UNK_6AC, 0x6ac);
+        assert_eq!(DaObjKameck::OFFSET_VELOCITY_X, 0x6a4);
+        assert_eq!(DaObjKameck::OFFSET_VELOCITY_Y, 0x6a8);
+        assert_eq!(DaObjKameck::OFFSET_VELOCITY_Z, 0x6ac);
         assert_eq!(DaObjKameck::OFFSET_UNK_7B0, 0x7b0);
         assert_eq!(DaObjKameck::OFFSET_UNK_7C0, 0x7c0);
         assert_eq!(DaObjKameck::OFFSET_UNK_8D4, 0x8d4);
-        assert_eq!(DaObjKameck::OFFSET_UNK_9FC, 0x9fc);
+        assert_eq!(DaObjKameck::OFFSET_SLOT_COUNT, 0x9fc);
         assert_eq!(DaObjKameck::OFFSET_UNK_A00, 0xa00);
         assert_eq!(DaObjKameck::OFFSET_UNK_15DC, 0x15dc);
         assert_eq!(DaObjKameck::OFFSET_UNK_1608, 0x1608);
