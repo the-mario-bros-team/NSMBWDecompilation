@@ -104,7 +104,8 @@ pub unsafe fn fn_80772ad0(owner: usize, slot: usize) -> i32 {
     let span = abi_call2!(0x8010_0720, owner, slot);
     let mut record = crate::platform::GuestLocal::new( [0u32; 2]);
 
-    if abi_call3!(0x800C_E450, window, 2, other) == 0 {
+    // 0x80772B34: only the low byte of the result (a `bool`) is tested.
+    if abi_call3!(0x800C_E450, window, 2, other) & 0xFF == 0 {
         abi_call4!(0x800B_BC10, menu, 2, other, record.as_mut_ptr() as u32);
         let shifted = record[1] as i32 + span as i32 / 2;
         // `divw` by zero gives -1 for a negative dividend, 0 otherwise (no trap).
