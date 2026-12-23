@@ -13375,20 +13375,20 @@ impl DaObjWendy {
     pub const OFFSET_UNK_1A498: usize = 0x1a498;
     #[inline] pub unsafe fn unk_1a498(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_1A498) }
     #[inline] pub unsafe fn set_unk_1a498(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_1A498, v) }
-    pub const OFFSET_UNK_1A49C: usize = 0x1a49c;
-    #[inline] pub fn unk_1a49c_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_1A49C as u32 }
-    pub const OFFSET_UNK_1A4B8: usize = 0x1a4b8;
-    #[inline] pub unsafe fn unk_1a4b8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_1A4B8) }
-    #[inline] pub unsafe fn set_unk_1a4b8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_1A4B8, v) }
-    pub const OFFSET_UNK_1A4BC: usize = 0x1a4bc;
-    #[inline] pub unsafe fn unk_1a4bc(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_1A4BC) }
-    #[inline] pub unsafe fn set_unk_1a4bc(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_1A4BC, v) }
-    pub const OFFSET_UNK_1A4C0: usize = 0x1a4c0;
-    #[inline] pub fn unk_1a4c0_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_1A4C0 as u32 }
-    pub const OFFSET_UNK_1A500: usize = 0x1a500;
-    #[inline] pub fn unk_1a500_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_1A500 as u32 }
-    pub const OFFSET_UNK_1A540: usize = 0x1a540;
-    #[inline] pub fn unk_1a540_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_1A540 as u32 }
+    pub const OFFSET_ALLOCATOR: usize = 0x1a49c;
+    #[inline] pub fn allocator_addr(&self) -> u32 { self.addr + Self::OFFSET_ALLOCATOR as u32 }
+    pub const OFFSET_RES_FILE_1A4B8: usize = 0x1a4b8;
+    #[inline] pub unsafe fn res_file_1a4b8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_RES_FILE_1A4B8) }
+    #[inline] pub unsafe fn set_res_file_1a4b8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_RES_FILE_1A4B8, v) }
+    pub const OFFSET_RES_FILE_1A4BC: usize = 0x1a4bc;
+    #[inline] pub unsafe fn res_file_1a4bc(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_RES_FILE_1A4BC) }
+    #[inline] pub unsafe fn set_res_file_1a4bc(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_RES_FILE_1A4BC, v) }
+    pub const OFFSET_MODEL_1A4C0: usize = 0x1a4c0;
+    #[inline] pub fn model_1a4c0_addr(&self) -> u32 { self.addr + Self::OFFSET_MODEL_1A4C0 as u32 }
+    pub const OFFSET_MODEL_1A500: usize = 0x1a500;
+    #[inline] pub fn model_1a500_addr(&self) -> u32 { self.addr + Self::OFFSET_MODEL_1A500 as u32 }
+    pub const OFFSET_TEX_SRT_ANIM: usize = 0x1a540;
+    #[inline] pub fn tex_srt_anim_addr(&self) -> u32 { self.addr + Self::OFFSET_TEX_SRT_ANIM as u32 }
     pub const OFFSET_UNK_1A599: usize = 0x1a599;
     #[inline] pub unsafe fn unk_1a599(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_1A599) }
     #[inline] pub unsafe fn set_unk_1a599(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_1A599, v) }
@@ -23852,12 +23852,12 @@ mod tests {
         assert_eq!(DaObjWendy::OFFSET_UNK_1A490, 0x1a490);
         assert_eq!(DaObjWendy::OFFSET_UNK_1A494, 0x1a494);
         assert_eq!(DaObjWendy::OFFSET_UNK_1A498, 0x1a498);
-        assert_eq!(DaObjWendy::OFFSET_UNK_1A49C, 0x1a49c);
-        assert_eq!(DaObjWendy::OFFSET_UNK_1A4B8, 0x1a4b8);
-        assert_eq!(DaObjWendy::OFFSET_UNK_1A4BC, 0x1a4bc);
-        assert_eq!(DaObjWendy::OFFSET_UNK_1A4C0, 0x1a4c0);
-        assert_eq!(DaObjWendy::OFFSET_UNK_1A500, 0x1a500);
-        assert_eq!(DaObjWendy::OFFSET_UNK_1A540, 0x1a540);
+        assert_eq!(DaObjWendy::OFFSET_ALLOCATOR, 0x1a49c);
+        assert_eq!(DaObjWendy::OFFSET_RES_FILE_1A4B8, 0x1a4b8);
+        assert_eq!(DaObjWendy::OFFSET_RES_FILE_1A4BC, 0x1a4bc);
+        assert_eq!(DaObjWendy::OFFSET_MODEL_1A4C0, 0x1a4c0);
+        assert_eq!(DaObjWendy::OFFSET_MODEL_1A500, 0x1a500);
+        assert_eq!(DaObjWendy::OFFSET_TEX_SRT_ANIM, 0x1a540);
         assert_eq!(DaObjWendy::OFFSET_UNK_1A599, 0x1a599);
         assert_eq!(DaObjWendy::OFFSET_UNK_1A59A, 0x1a59a);
         assert_eq!(DaObjWendy::OFFSET_UNK_1A59C, 0x1a59c);
