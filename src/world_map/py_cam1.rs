@@ -11,7 +11,7 @@
 
 use crate::game::bosses::*;
 use super::engine::*;
-use crate::game::layouts::{DBaseActor, DWmDemoActor, DWmPyCam1, DWmPyCamBase, DaWmPlayer};
+use crate::game::layouts::{DBaseActor, DWmDemoActor, DWmPyCam1, DWmPyCamBase, DaWmPlayer, WmPyCamBaseUnk4};
 
 
 /// Returns the scenario-dependent boss phase id.
@@ -107,7 +107,8 @@ pub unsafe fn fn_80c52730(actor: usize, enabled: i32, from: usize, to: usize) {
             && (mode != 1 || cam_base.unk_24() <= from_x)
         {
             let vtable = cam_base.unk_4() as usize;
-            let function = platform::read_u32(vtable + 0x24) as usize;
+    let vtable_obj = WmPyCamBaseUnk4::at(vtable);
+            let function = vtable_obj.unk_24() as usize;
             let accepted =
                 platform::call3(function, actor as u32, from as u32, to as u32) as u8;
             cam.set_unk_140(accepted);

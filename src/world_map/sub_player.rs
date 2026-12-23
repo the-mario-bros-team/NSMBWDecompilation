@@ -10,7 +10,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
-use crate::game::layouts::{DBaseActor, DCsSeqMng, DWmDemoActor, DaWmPlayer, DaWmSubPlayer, FBase, SceneA18C, WmSubPlayerUnk1cc, WmSubPlayerUnk294};
+use crate::game::layouts::{DBaseActor, DCsSeqMng, DWmDemoActor, DaWmPlayer, DaWmSubPlayer, FBase, SceneA18C, WmSubPlayerUnk1cc, WmSubPlayerUnk1ccUnk4, WmSubPlayerUnk294};
 use super::engine::*;
 
 /// `"character_SV"`
@@ -662,7 +662,8 @@ pub unsafe fn da_wm_sub_player_is_player_type(this: usize, expected: u32) -> u32
     let view = sub_player.unk_1cc() as usize;
     let sub_member_1cc = WmSubPlayerUnk1cc::at(view);
     let object = sub_member_1cc.unk_4() as usize;
-    let character = platform::read_u8(object + 0x151) as u32;
+    let object_obj = WmSubPlayerUnk1ccUnk4::at(object);
+    let character = object_obj.unk_151() as u32;
     character.wrapping_sub(expected).leading_zeros() >> 5
 }
 
@@ -692,7 +693,8 @@ pub unsafe fn da_wm_sub_player_is_player_star(this: usize) -> u32 {
     let view = sub_player.unk_1cc() as usize;
     let sub_member_1cc = WmSubPlayerUnk1cc::at(view);
     let object = sub_member_1cc.unk_4() as usize;
-    let character = platform::read_u8(object + 0x151) as usize;
+    let object_obj = WmSubPlayerUnk1ccUnk4::at(object);
+    let character = object_obj.unk_151() as usize;
     platform::read_u32(0x8035_4E80 + character * 4) & 1
 }
 
@@ -944,9 +946,10 @@ pub unsafe fn fn_8077e570(actor: usize) {
     let view = sub_player.unk_1cc() as usize;
     let sub_member_1cc = WmSubPlayerUnk1cc::at(view);
     let model = sub_member_1cc.unk_4() as usize;
+    let model_obj = WmSubPlayerUnk1ccUnk4::at(model);
     f32_of_f32(
         0x800B_2F10,
-        platform::read_f32(model + 0x50) - platform::read_f32(crate::platform::rel(0x807C_F69C)),
+        model_obj.unk_50() - platform::read_f32(crate::platform::rel(0x807C_F69C)),
     );
     let refresh = platform::read_u32(platform::read_u32(model) as usize + 0x84) as usize;
     // observed: the export prints no argument, but the model is still in `r3`.
@@ -984,6 +987,7 @@ pub unsafe fn fn_8077e5e0(actor: usize) {
     let view = sub_player.unk_1cc() as usize;
     let sub_member_1cc = WmSubPlayerUnk1cc::at(view);
     let model = sub_member_1cc.unk_4() as usize;
+    let model_obj = WmSubPlayerUnk1ccUnk4::at(model);
     let set_pose = platform::read_u32(platform::read_u32(model) as usize + 0x5C) as usize;
     call_f32x3_u32x2(
         set_pose,
@@ -995,7 +999,7 @@ pub unsafe fn fn_8077e5e0(actor: usize) {
     );
     f32_of_f32(
         0x800B_2F10,
-        platform::read_f32(model + 0x50) - platform::read_f32(crate::platform::rel(0x807C_F69C)),
+        model_obj.unk_50() - platform::read_f32(crate::platform::rel(0x807C_F69C)),
     );
     let refresh = platform::read_u32(platform::read_u32(model) as usize + 0x84) as usize;
     abi_call1!(refresh, model);
@@ -1234,20 +1238,21 @@ pub unsafe fn fn_8077ede0(actor: usize, target: usize) {
     let view = sub_player.unk_1cc() as usize;
     let sub_member_1cc = WmSubPlayerUnk1cc::at(view);
     let model = sub_member_1cc.unk_4() as usize;
+    let model_obj = WmSubPlayerUnk1ccUnk4::at(model);
     abi_call4!(
         D_WM_SE_MANAGER_PLAY_PLY_VOICE,
         platform::read_u32(0x8042_A27C),
         0,
-        platform::read_u8(model + 0x151) as u32,
-        platform::read_u8(model + 0x152) as u32
+        model_obj.unk_151() as u32,
+        model_obj.unk_152() as u32
     );
     call_f32_u32x4(
         D_WM_SE_MANAGER_PLAY_PLY_SOUND,
         platform::read_f32(crate::platform::rel(0x807C_F698)),
         platform::read_u32(0x8042_A27C),
         1,
-        platform::read_u8(model + 0x151) as u32,
-        platform::read_u8(model + 0x152) as u32,
+        model_obj.unk_151() as u32,
+        model_obj.unk_152() as u32,
     );
     sub_player.set_unk_20c(0);
     sub_player.set_unk_2d4(-1);
@@ -1350,20 +1355,21 @@ pub unsafe fn fn_8077f270(actor: usize) {
     let view = sub_player.unk_1cc() as usize;
     let sub_member_1cc = WmSubPlayerUnk1cc::at(view);
     let model = sub_member_1cc.unk_4() as usize;
+    let model_obj = WmSubPlayerUnk1ccUnk4::at(model);
     abi_call4!(
         crate::platform::rel(0x8079_EE70),
         sub_player.unk_1f4(),
         body.pos().addr,
-        platform::read_u8(model + 0x151) as u32,
-        platform::read_u8(model + 0x152) as u32
+        model_obj.unk_151() as u32,
+        model_obj.unk_152() as u32
     );
     call_f32_u32x4(
         D_WM_SE_MANAGER_PLAY_PLY_SOUND,
         platform::read_f32(crate::platform::rel(0x807C_F698)),
         platform::read_u32(0x8042_A27C),
         7,
-        platform::read_u8(model + 0x151) as u32,
-        platform::read_u8(model + 0x152) as u32,
+        model_obj.unk_151() as u32,
+        model_obj.unk_152() as u32,
     );
     sub_player.set_unk_1d0(9);
 }
@@ -1441,13 +1447,14 @@ pub unsafe fn fn_8077f4a0(actor: usize) {
     let view = sub_player.unk_1cc() as usize;
     let sub_member_1cc = WmSubPlayerUnk1cc::at(view);
     let model = sub_member_1cc.unk_4() as usize;
+    let model_obj = WmSubPlayerUnk1ccUnk4::at(model);
     call_f32_u32x4(
         D_WM_SE_MANAGER_PLAY_PLY_SOUND,
         platform::read_f32(crate::platform::rel(0x807C_F698)),
         platform::read_u32(0x8042_A27C),
         7,
-        platform::read_u8(model + 0x151) as u32,
-        platform::read_u8(model + 0x152) as u32,
+        model_obj.unk_151() as u32,
+        model_obj.unk_152() as u32,
     );
     sub_player.set_unk_204(sub_player.unk_200() as u32);
 
@@ -3183,13 +3190,14 @@ pub unsafe fn fn_80781d10(this: usize, arg: usize) {
     let entity = sub_player.unk_1cc() as usize;
     let sub_member_1cc = WmSubPlayerUnk1cc::at(entity);
     let sub = sub_member_1cc.unk_4() as usize;
+    let sub_obj = WmSubPlayerUnk1ccUnk4::at(sub);
     // unknown: 0x80104FD0(camera_owner, 12, sub[0x151], sub[0x152]).
     abi_call4!(
         D_WM_SE_MANAGER_PLAY_PLY_VOICE,
         ptr_at(0x8042_A27C),
         12,
-        platform::read_u8(sub + 0x151),
-        platform::read_u8(sub + 0x152)
+        sub_obj.unk_151(),
+        sub_obj.unk_152()
     );
 }
 
@@ -3250,12 +3258,13 @@ pub unsafe fn fn_80781c90(this: usize) -> u32 {
     let record = sub_player.unk_1cc() as usize;
     let sub_member_1cc = WmSubPlayerUnk1cc::at(record);
     let entry = sub_member_1cc.unk_4() as usize;
+    let entry_obj = WmSubPlayerUnk1ccUnk4::at(entry);
     abi_call4!(
         D_WM_SE_MANAGER_PLAY_PLY_VOICE,
         platform::read_u32(0x8042_A27C),
         9,
-        platform::read_u8(entry + 0x151),
-        platform::read_u8(entry + 0x152)
+        entry_obj.unk_151(),
+        entry_obj.unk_152()
     )
 }
 
@@ -3333,6 +3342,7 @@ pub unsafe fn fn_8077e410(value: f32, this: usize, index: u32, mode: u32) {
     let view = sub_player.unk_1cc() as usize;
     let sub_member_1cc = WmSubPlayerUnk1cc::at(view);
     let model = sub_member_1cc.unk_4() as usize;
+    let model_obj = WmSubPlayerUnk1ccUnk4::at(model);
 
     // observed: `fcmpu` + `beq` keeps the `==` sense; an unordered pair falls
     // through into the body, exactly like the raw words.
@@ -3349,7 +3359,7 @@ pub unsafe fn fn_8077e410(value: f32, this: usize, index: u32, mode: u32) {
         }
         frame = f32_of_f32(
             0x800B_2F10,
-            platform::read_f32(model + 0x50) - platform::read_f32(crate::platform::rel(0x807C_F69C)),
+            model_obj.unk_50() - platform::read_f32(crate::platform::rel(0x807C_F69C)),
         );
     }
     sub_player.set_unk_1f0((mode) as i32);
@@ -3495,12 +3505,13 @@ pub unsafe fn fn_8077cf60(actor: usize) {
         let view = sub_player.unk_1cc() as usize;
     let sub_member_1cc = WmSubPlayerUnk1cc::at(view);
         let model = sub_member_1cc.unk_4() as usize;
+    let model_obj = WmSubPlayerUnk1ccUnk4::at(model);
         abi_call4!(
             crate::platform::rel(0x8079_EE70),
             sub_player.unk_1f8(),
             body.pos().addr,
-            platform::read_u8(model + 0x151) as u32,
-            platform::read_u8(model + 0x152) as u32
+            model_obj.unk_151() as u32,
+            model_obj.unk_152() as u32
         );
         let scale = platform::read_u32(sub_player.unk_294() as usize + 0x18);
         body.scale().set_x(f32::from_bits(scale));
@@ -3585,7 +3596,8 @@ pub unsafe fn fn_8077cfe0(actor: usize) {
         let view = sub_player.unk_1cc() as usize;
     let sub_member_1cc = WmSubPlayerUnk1cc::at(view);
         let model = sub_member_1cc.unk_4() as usize;
-        let character = platform::read_u8(model + 0x151);
+    let model_obj = WmSubPlayerUnk1ccUnk4::at(model);
+        let character = model_obj.unk_151();
         let lookup = platform::read_u32(platform::read_u32(model) as usize + 0x28) as usize;
         let origin = abi_call1!(lookup, model);
         let player_scale = abi_call1!(0x8010_0A50, character as u32);
@@ -3739,21 +3751,22 @@ pub unsafe fn fn_8077d680(actor: usize) {
     let view = sub_player.unk_1cc() as usize;
     let sub_member_1cc = WmSubPlayerUnk1cc::at(view);
     let model = sub_member_1cc.unk_4() as usize;
+    let model_obj = WmSubPlayerUnk1ccUnk4::at(model);
     // observed: r3 = the manager, r4 = 5, r5/r6 = the two bytes, f1 = the
     // `0x807CF698` float.
     crate::platform::guest_fn!(0x8010_5060usize, fn(u32, u32, u32, u32, f32) -> u32)(
         platform::read_u32(0x8042_A27C),
         5,
-        platform::read_u8(model + 0x151) as u32,
-        platform::read_u8(model + 0x152) as u32,
+        model_obj.unk_151() as u32,
+        model_obj.unk_152() as u32,
         platform::read_f32(crate::platform::rel(0x807C_F698)),
     );
     abi_call4!(
         D_WM_SE_MANAGER_PLAY_PLY_VOICE,
         platform::read_u32(0x8042_A27C),
         1,
-        platform::read_u8(model + 0x151) as u32,
-        platform::read_u8(model + 0x152) as u32
+        model_obj.unk_151() as u32,
+        model_obj.unk_152() as u32
     );
 
     let mut position = crate::platform::GuestLocal::new( [0f32; 3]);

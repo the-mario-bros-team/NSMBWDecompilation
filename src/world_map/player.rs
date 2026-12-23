@@ -14,7 +14,7 @@ pub use from_bases::*;
 /// The functions that came from `src/game/bases.rs`.
 mod from_bases {
     use crate::game::bases::*;
-use crate::game::layouts::{DBaseActor, DCourseSelectManager, DCsSeqMng, DInfo, DWCamera, DWmDemoActor, DaWmPlayer, SceneA18C, WmPlayerUnk1d0, WmPlayerUnk29c};
+use crate::game::layouts::{DBaseActor, DCourseSelectManager, DCsSeqMng, DInfo, DWCamera, DWmDemoActor, DaWmPlayer, Obj80429C30, SceneA18C, WmPlayerUnk1d0, WmPlayerUnk29c, WmPlayerUnk2a0};
 use crate::world_map::engine::*;
 
 /// `"character_SV"`
@@ -5279,9 +5279,10 @@ pub unsafe fn fn_8079f5f0(this: usize) -> u32 {
     let mut published = crate::platform::GuestLocal::new( [0f32; 2]);
     abi_call2!(0x8010_0D90, published.as_mut_ptr() as u32, this as u32);
     let transition = platform::read_u32(0x8042_9C30) as usize;
-    platform::write_f32(transition + 0x1B4, published[0]);
-    platform::write_f32(transition + 0x1B8, published[1]);
-    platform::write_u8(transition + 0x1C2, 1);
+    let transition_obj = Obj80429C30::at(transition);
+    transition_obj.set_unk_1b4(published[0]);
+    transition_obj.set_unk_1b8(published[1]);
+    transition_obj.set_unk_1c2(1);
 
     abi_call1!(D_FADER_SET_FADER, 5);
     abi_call1!(D_FADER_START_FADE_IN, 0x3C);
@@ -5600,9 +5601,10 @@ pub unsafe fn da_wm_player_init_demo(this: usize) {
             );
 
             let info = platform::read_u32(0x8042_9C30) as usize;
-            platform::write_f32(info + 0x1B4, out[0]);
-            platform::write_f32(info + 0x1B8, out[1]);
-            platform::write_u8(info + 0x1C2, 1);
+    let info_obj = Obj80429C30::at(info);
+            info_obj.set_unk_1b4(out[0]);
+            info_obj.set_unk_1b8(out[1]);
+            info_obj.set_unk_1c2(1);
         }
         2 => {
             // observed: `+0xB0 - 0x8042D0BC` is computed once, stored to the
@@ -5761,9 +5763,10 @@ pub unsafe fn fn_8079f040(this: usize) -> u32 {
                         point.as_mut_ptr() as u32
                     );
                     let transition = platform::read_u32(0x8042_9C30) as usize;
-                    platform::write_f32(transition + 0x1B4, projected[0]);
-                    platform::write_f32(transition + 0x1B8, projected[1]);
-                    platform::write_u8(transition + 0x1C2, 1);
+    let transition_obj = Obj80429C30::at(transition);
+                    transition_obj.set_unk_1b4(projected[0]);
+                    transition_obj.set_unk_1b8(projected[1]);
+                    transition_obj.set_unk_1c2(1);
                     abi_call1!(D_FADER_SET_FADER, 5);
                     abi_call1!(D_FADER_START_FADE_IN, 0x3C);
                 }
@@ -6616,10 +6619,11 @@ pub unsafe fn fn_807985c0(this: usize) {
     let player = DaWmPlayer::at(this);
     let body = DBaseActor::at(this);
     let anchor = player.unk_2a0() as usize;
+    let anchor_obj = WmPlayerUnk2a0::at(anchor);
     let point = crate::platform::GuestLocal::new( [
-        platform::read_f32(anchor + 0xAC),
-        platform::read_f32(anchor + 0xB0) + platform::read_f32(crate::platform::rel(0x807D_01A4)),
-        platform::read_f32(anchor + 0xB4),
+        anchor_obj.unk_ac(),
+        anchor_obj.unk_b0() + platform::read_f32(crate::platform::rel(0x807D_01A4)),
+        anchor_obj.unk_b4(),
     ]);
 
     platform::call1(D_BASE_ACTOR_CALC_SPEED, this as u32);
@@ -9135,9 +9139,10 @@ pub unsafe fn fn_8079f900(this: usize, mode: u32) {
     );
 
     let transition = platform::read_u32(0x8042_9C30) as usize;
-    platform::write_f32(transition + 0x1B4, pair[0]);
-    platform::write_f32(transition + 0x1B8, pair[1]);
-    platform::write_u8(transition + 0x1C2, 1);
+    let transition_obj = Obj80429C30::at(transition);
+    transition_obj.set_unk_1b4(pair[0]);
+    transition_obj.set_unk_1b8(pair[1]);
+    transition_obj.set_unk_1c2(1);
 
     abi_call1!(D_FADER_SET_FADER, 5);
     abi_call1!(D_FADER_START_FADE_IN, 0x3C);

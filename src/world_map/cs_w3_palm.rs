@@ -12,8 +12,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DBaseActor, DaWmCsW3Palm, WmCsW3PalmUnk1f4};
 use super::engine::*;
-use crate::game::layouts::{DBaseActor, DaWmCsW3Palm};
 
 /// `"g3d/model.brres"`
 const STR_G3D_MODEL_BRRES: usize = 0x8081_A3F8;
@@ -220,7 +220,8 @@ pub unsafe fn da_wm_cs_w3_palm_create_model(this: usize) {
 pub unsafe fn fn_8078d7c0(this: usize) {
     let cs_w3_palm = DaWmCsW3Palm::at(this);
     let node = cs_w3_palm.unk_1f4() as usize;
-    if platform::read_u8(node + 0x0C) != 0 {
+    let node_obj = WmCsW3PalmUnk1f4::at(node);
+    if node_obj.unk_c() != 0 {
         call_f64_u32(
             D_WM_BGM_SYNC_GET_ANM_RATE,
             platform::read_f32(this + 0x1E0) as f64,

@@ -11,7 +11,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
-use crate::game::layouts::{DBaseActor, DWCamera, DWmDemoActor, DaWmPlayer, DaWmStart, FBase};
+use crate::game::layouts::{DBaseActor, DWCamera, DWmDemoActor, DaWmPlayer, DaWmStart, FBase, WmStartUnk1e4};
 use super::engine::*;
 
 /// `"cobStart"`
@@ -306,7 +306,8 @@ pub unsafe fn fn_8077ac30(this: usize, command: i32, run_first: i32) {
                     0u32
                 );
                 let third = start.unk_1e4() as usize;
-                platform::write_u8(third + 0x124, 1);
+    let third_obj = WmStartUnk1e4::at(third);
+                third_obj.set_unk_124(1);
                 start.set_unk_1fc(0);
             }
         } else if command == 0x3C {

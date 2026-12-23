@@ -11,7 +11,7 @@
 
 use crate::game::bosses::*;
 use super::engine::*;
-use crate::game::layouts::{DBaseActor, DWmDemoActor, DWmPyCam2, DWmPyCamBase, DaWmPlayer, SceneA18C};
+use crate::game::layouts::{DBaseActor, DWmDemoActor, DWmPyCam2, DWmPyCamBase, DaWmPlayer, SceneA18C, WmPyCamBaseUnk4};
 
 
 /// Per-frame update for the `0x80C53C60` effect body.
@@ -317,7 +317,8 @@ pub unsafe fn fn_80c53f90(actor: usize, notify: i32) {
 
     if notify != 0 {
         let vtable = cam_base.unk_4() as usize;
-        let function = platform::read_u32(vtable + 0x4C) as usize;
+    let vtable_obj = WmPyCamBaseUnk4::at(vtable);
+        let function = vtable_obj.unk_4c() as usize;
         platform::call1(function, actor as u32);
     }
 }
@@ -604,7 +605,8 @@ pub unsafe fn fn_80c54050(actor: usize, enabled: i32, from: usize, to: usize) {
                 true
             } else {
                 let vtable = cam_base.unk_4() as usize;
-                let function = platform::read_u32(vtable + 0x24) as usize;
+    let vtable_obj = WmPyCamBaseUnk4::at(vtable);
+                let function = vtable_obj.unk_24() as usize;
                 let verdict =
                     platform::call3(function, actor as u32, from as u32, to as u32) as u8;
                 cam.set_unk_140(verdict);

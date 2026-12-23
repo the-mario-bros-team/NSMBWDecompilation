@@ -12,8 +12,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DMultiCourseSelectContents, FBase, MultiCourseSelectContentsUnk288};
 use super::engine::*;
-use crate::game::layouts::{DMultiCourseSelectContents, FBase};
 
 /// `"MultiCourseSelectContents_03.brlyt"`
 const STR_MULTICOURSESELECTCONTENTS_03_BRLYT: usize = 0x807D_CFB0;
@@ -497,25 +497,26 @@ pub unsafe fn fn_80630de0(this: usize) {
 pub unsafe fn fn_80630e60(this: usize) {
     let contents = DMultiCourseSelectContents::at(this);
     let source = contents.unk_288() as usize;
+    let source_obj = MultiCourseSelectContentsUnk288::at(source);
     // observed 0x80630e84: `addi r3,r1,8`; word 3 (`r1+0x14`) is never stored, so
     // keep the original frame slot's leftover bytes there.
     let mut record = crate::platform::GuestLocal::at_frame_unwritten(0x8, [0u32; 16]);
-    record[0] = platform::read_u32(source + 0x90);
-    record[1] = platform::read_u32(source + 0xA0);
+    record[0] = source_obj.unk_90();
+    record[1] = source_obj.unk_a0();
     record[2] = platform::read_u32(crate::platform::rel(0x807C_7B88));
     // unknown: slot 3 (stack `local_3C`) is never assigned by the export.
-    record[4] = platform::read_u32(source + 0x84);
-    record[5] = platform::read_u32(source + 0x88);
-    record[6] = platform::read_u32(source + 0x8C);
+    record[4] = source_obj.unk_84();
+    record[5] = source_obj.unk_88();
+    record[6] = source_obj.unk_8c();
     record[7] = record[0];
-    record[8] = platform::read_u32(source + 0x94);
-    record[9] = platform::read_u32(source + 0x98);
-    record[10] = platform::read_u32(source + 0x9C);
+    record[8] = source_obj.unk_94();
+    record[9] = source_obj.unk_98();
+    record[10] = source_obj.unk_9c();
     record[11] = record[1];
-    record[12] = platform::read_u32(source + 0xA4);
-    record[13] = platform::read_u32(source + 0xA8);
-    record[14] = platform::read_u32(source + 0xAC);
-    record[15] = platform::read_u32(source + 0xB0);
+    record[12] = source_obj.unk_a4();
+    record[13] = source_obj.unk_a8();
+    record[14] = source_obj.unk_ac();
+    record[15] = source_obj.unk_b0();
     abi_call2!(D_GAME_COM_GET_LYT_TO2_D_EFF, record.as_mut_ptr(), 0);
     abi_call5!(M_EF_CREATE_EFFECT, crate::platform::rel(STR_WM_2D_MULTICLEAR), 0, record.as_mut_ptr(), 0, 0);
 }

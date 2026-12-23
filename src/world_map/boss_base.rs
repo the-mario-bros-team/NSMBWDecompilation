@@ -1125,14 +1125,15 @@ pub unsafe fn fn_80787bd0(this: usize) -> u32 {
         platform::write_u32(record + 0x18, 0);
     }
     let src = boss_base.unk_420() as usize;
+    let src_obj = WmBossBaseUnk420::at(src);
     boss_base.set_unk_428(record as u32);
     if record != 0 {
         // observed: the shipped body writes these three words even when the
         // allocator returned 0 (a null-store fault on hardware); guarded here.
         platform::write_u32(record + 0x18, (src + 0x26) as u32);
-        let count = platform::read_u16(src + 0x26) as i16 as i32 - 1;
+        let count = src_obj.unk_26() as i16 as i32 - 1;
         platform::write_u32(record + 4, count as u32);
-        let other = platform::read_u16(src + 0x28) as i16 as i32;
+        let other = src_obj.unk_28() as i16 as i32;
         platform::write_u32(record + 8, other as u32);
     }
     1

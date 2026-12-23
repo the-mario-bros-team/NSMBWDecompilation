@@ -11,8 +11,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DBaseActor, DWmActor, DaWmYoganPillar, FBase, WmYoganPillarUnk2b8};
 use super::engine::*;
-use crate::game::layouts::{DBaseActor, DWmActor, DaWmYoganPillar, FBase};
 
 /// `"cobfirepillar"`
 const STR_COBFIREPILLAR: usize = 0x8081_8E78;
@@ -552,6 +552,7 @@ pub unsafe fn da_wm_yogan_pillar_execute_state_wait(this: usize) {
     let fbase = FBase::at(this);
     let index = (fbase.params() & 0xFF) as usize;
     let object = yogan_pillar.unk_2b8() as usize;
+    let object_obj = WmYoganPillarUnk2b8::at(object);
 
     // observed: spin - run to the per-index target angle, or step by the speed.
     if yogan_pillar.unk_515() != 0 {
@@ -570,11 +571,11 @@ pub unsafe fn da_wm_yogan_pillar_execute_state_wait(this: usize) {
     abi_call1!(0x8010_37C0, object);
     let position = crate::platform::GuestLocal::new( [
         body.scale().x(),
-        body.scale().y() + platform::read_f32(object + 0x0C),
+        body.scale().y() + object_obj.unk_c(),
         body.scale().z(),
     ]);
     abi_call2!(SCN_LEAF_SET_SCALE, yogan_pillar.model_addr(), position.as_ptr());
-    if platform::read_u8(object + 0x14) != 0 {
+    if object_obj.unk_14() != 0 {
         let frame = yogan_pillar.unk_510() + 1;
         yogan_pillar.set_unk_510(frame);
     }
@@ -584,8 +585,8 @@ pub unsafe fn da_wm_yogan_pillar_execute_state_wait(this: usize) {
         if yogan_pillar.unk_50c() == 0 {
             // observed: 270-degree window, angle A (0.8 / 1.0 / 2.25).
             let threshold = platform::read_f32(crate::platform::rel(0x807C_F9E8));
-            let top = platform::read_f32(object + 0x38);
-            let low = platform::read_f32(object + 0x34);
+            let top = object_obj.unk_38();
+            let low = object_obj.unk_34();
             if top - low < threshold && threshold <= top {
                 call_f32_u32(0x8010_3A10, base_angle, object as u32);
                 yogan_pillar.set_unk_514(0);
@@ -598,8 +599,8 @@ pub unsafe fn da_wm_yogan_pillar_execute_state_wait(this: usize) {
         } else {
             // observed: 90-degree window, angle B (2.0 / 2.5 / 3.25).
             let threshold = platform::read_f32(crate::platform::rel(0x807C_F9E4));
-            let top = platform::read_f32(object + 0x38);
-            let low = platform::read_f32(object + 0x34);
+            let top = object_obj.unk_38();
+            let low = object_obj.unk_34();
             if top - low < threshold && threshold <= top {
                 call_f32_u32(0x8010_3A10, base_angle, object as u32);
                 yogan_pillar.set_unk_514(0);
@@ -622,8 +623,8 @@ pub unsafe fn da_wm_yogan_pillar_execute_state_wait(this: usize) {
                 == platform::read_u32(crate::platform::rel(0x807C_F9B4) + index * 4) as i32
             {
                 let threshold = platform::read_f32(crate::platform::rel(0x807C_F9E4));
-                let top = platform::read_f32(object + 0x38);
-                let low = platform::read_f32(object + 0x34);
+                let top = object_obj.unk_38();
+                let low = object_obj.unk_34();
                 if top - low < threshold && threshold <= top {
                     call_f32_u32(0x8010_3A10, step + base_angle, object as u32);
                     yogan_pillar.set_unk_510(0);
@@ -642,8 +643,8 @@ pub unsafe fn da_wm_yogan_pillar_execute_state_wait(this: usize) {
                 == platform::read_u32(crate::platform::rel(0x807C_F9C0) + index * 4) as i32
             {
                 let threshold = platform::read_f32(crate::platform::rel(0x807C_F9E8));
-                let top = platform::read_f32(object + 0x38);
-                let low = platform::read_f32(object + 0x34);
+                let top = object_obj.unk_38();
+                let low = object_obj.unk_34();
                 if top - low < threshold && threshold <= top {
                     call_f32_u32(0x8010_3A10, step + base_angle, object as u32);
                     yogan_pillar.set_unk_510(0);

@@ -11,7 +11,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
-use crate::game::layouts::{DBaseActor, DCsSeqMng, DWmDemoActor, DaWmBoard, FBase};
+use crate::game::layouts::{DBaseActor, DCsSeqMng, DWmDemoActor, DaWmBoard, FBase, WmBoardUnk1ac, WmBoardUnk1b8, WmBoardUnk1ec};
 use super::engine::*;
 
 /// `"cobBoard"`
@@ -396,11 +396,12 @@ pub unsafe fn fn_8075c550(this: usize) -> u32 {
     let board = DaWmBoard::at(this);
     let body = DBaseActor::at(this);
     let node = board.unk_1ec() as usize;
+    let node_obj = WmBoardUnk1ec::at(node);
     abi_call1!(
         platform::read_u32(platform::read_u32(node) as usize + 0xC) as usize,
         node
     );
-    if platform::read_u8(node + 0xC) != 0 {
+    if node_obj.unk_c() != 0 {
         // observed: each call's f1 result is the next call's f1 (frame count,
         // then the scaled frame the holder is set to).
         let count = crate::platform::guest_fn!(0x8016_7B80usize, fn(u32, u32) -> f32)((this + 0x1B8) as u32, 0);
@@ -459,9 +460,11 @@ pub unsafe fn fn_8075c550(this: usize) -> u32 {
     }
 
     let surface = board.unk_1ac() as usize;
-    abi_call1!(platform::read_u32(surface + 0x1C) as usize, this + 0x1AC);
+    let surface_obj = WmBoardUnk1ac::at(surface);
+    abi_call1!(surface_obj.unk_1c() as usize, this + 0x1AC);
     let effect = board.unk_1b8() as usize;
-    abi_call1!(platform::read_u32(effect + 0x14) as usize, this + 0x1B8);
+    let effect_obj = WmBoardUnk1b8::at(effect);
+    abi_call1!(effect_obj.unk_14() as usize, this + 0x1B8);
 
     crate::platform::in_frame(crate::platform::rel(0x8075_C930u32), || da_wm_board_calc_model(this));
     1

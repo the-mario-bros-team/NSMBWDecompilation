@@ -12,7 +12,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
-use crate::game::layouts::{DBaseActor, DWmDemoActor, DaWmKillerBullet, FBase, WmKillerBulletUnk1b4};
+use crate::game::layouts::{DBaseActor, DWmDemoActor, DaWmKillerBullet, FBase, WmKillerBulletUnk1b4, WmKillerBulletUnk1fc};
 use super::engine::*;
 
 /// `"killer"`
@@ -258,7 +258,8 @@ pub unsafe fn da_wm_killer_bullet_calc_model(actor: usize) {
     let killer_bullet = DaWmKillerBullet::at(actor);
     let body = DBaseActor::at(actor);
     let model = killer_bullet.unk_1fc() as usize;
-    let scale = platform::read_f32(crate::platform::rel(0x807C_F034)) * platform::read_f32(model + 0xC);
+    let model_obj = WmKillerBulletUnk1fc::at(model);
+    let scale = platform::read_f32(crate::platform::rel(0x807C_F034)) * model_obj.unk_c();
 
     let mut colour = crate::platform::GuestLocal::new( [
         body.scale().x() + scale,

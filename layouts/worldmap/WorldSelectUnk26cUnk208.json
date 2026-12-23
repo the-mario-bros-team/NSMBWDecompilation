@@ -1,0 +1,17 @@
+{
+  "name": "WorldSelectUnk26cUnk208",
+  "fields": [
+    {
+      "offset": 68,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_44"
+    },
+    {
+      "offset": 72,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_48"
+    }
+  ]
+}

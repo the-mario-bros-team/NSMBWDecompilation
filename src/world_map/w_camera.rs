@@ -10,7 +10,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
-use crate::game::layouts::{DWCamera, DWmDemoActor, DaWmPlayer, FBase, SceneA18C};
+use crate::game::layouts::{DWCamera, DWmDemoActor, DaWmPlayer, FBase, SceneA18C, WCameraUnk71c};
 use super::engine::*;
 
 
@@ -1014,6 +1014,7 @@ pub unsafe fn fn_807bf860(this: usize) {
 
     if (camera.unk_5f4() as u32) != 0 {
         let anchor = camera.unk_71c() as usize;
+    let anchor_obj = WCameraUnk71c::at(anchor);
         let distance = if anchor == 0 {
             call_f32x3_u32x2_f64(
                 0x8016_0AE0,
@@ -1027,8 +1028,8 @@ pub unsafe fn fn_807bf860(this: usize) {
             call_f32x3_u32x2_f64(
                 0x8016_0AE0,
                 platform::read_f32(anchor),
-                platform::read_f32(anchor + 4),
-                platform::read_f32(anchor + 8),
+                anchor_obj.unk_4(),
+                anchor_obj.unk_8(),
                 (this + 0x4BC) as u32,
                 camera.unk_5f4() as u32,
             )
@@ -1371,6 +1372,7 @@ pub unsafe fn fn_807bfd00(this: usize) {
 
     if (camera.unk_5f4() as u32) != 0 {
         let target = camera.unk_71c() as usize;
+    let target_obj = WCameraUnk71c::at(target);
         let mut anchor = crate::platform::GuestLocal::new( [
             camera.unk_610(),
             camera.unk_614(),
@@ -1389,8 +1391,8 @@ pub unsafe fn fn_807bfd00(this: usize) {
             call_f32x3_u32x2_f64(
                 0x8016_0AE0,
                 platform::read_f32(target),
-                platform::read_f32(target + 4),
-                platform::read_f32(target + 8),
+                target_obj.unk_4(),
+                target_obj.unk_8(),
                 (this + 0x4BC) as u32,
                 anchor.as_mut_ptr() as u32,
             )

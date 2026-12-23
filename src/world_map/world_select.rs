@@ -11,8 +11,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DWorldSelect, WorldSelectUnk20c, WorldSelectUnk268, WorldSelectUnk26c, WorldSelectUnk26cUnk208, WorldSelectUnk26cUnk220, WorldSelectUnk26cUnk224, WorldSelectUnk270, WorldSelectUnk274, WorldSelectUnk278};
 use super::engine::*;
-use crate::game::layouts::{DWorldSelect};
 
 /// `"worldSelectMap/worldSelectMap.arc"`
 const STR_WORLDSELECTMAP_WORLDSELECTMAP_ARC: usize = 0x8082_0D0C;
@@ -482,12 +482,13 @@ pub unsafe fn fn_807bbca0(screen: usize) {
 pub unsafe fn fn_807bbd20(screen: usize) {
     let select = DWorldSelect::at(screen);
     let world = select.unk_268() as usize;
+    let world_obj = WorldSelectUnk268::at(world);
     // observed: the C copies `+0xAC..+0xB4` into `local_18..local_10` in
     // descending order; it is one three-word position vector.
     let position = crate::platform::GuestLocal::new( [
-        platform::read_u32(world + 0xAC),
-        platform::read_u32(world + 0xB0),
-        platform::read_u32(world + 0xB4),
+        world_obj.unk_ac(),
+        world_obj.unk_b0(),
+        world_obj.unk_b4(),
     ]);
     abi_call6!(
         D_EF_CREATE_PLAYER_EFFECT,
@@ -685,9 +686,11 @@ pub unsafe fn d_world_select_execute_state_exit_anime_end_wait(screen: usize) {
     if abi_call2!(LYT_BASE_IS_ANIME, select.layout().addr(), 0xFFFF_FFFF) == 0 {
         select.set_unk_2b3(0);
         let sub = select.unk_26c() as usize;
-        platform::write_u8(sub + 0x229, 0);
+    let sub_obj = WorldSelectUnk26c::at(sub);
+        sub_obj.set_unk_229(0);
         let pane = select.unk_270() as usize;
-        platform::write_u8(pane + 0xBB, platform::read_u8(pane + 0xBB) & 0xFE);
+    let pane_obj = WorldSelectUnk270::at(pane);
+        pane_obj.set_unk_bb(pane_obj.unk_bb() & 0xFE);
         crate::platform::in_frame(crate::platform::rel(0x807B_BC30u32), || fn_807bbc30(screen, 0));
         vmethod1(screen + 0x20C, 0x18, crate::platform::rel(0x8083_40F8));
     }
@@ -760,7 +763,8 @@ pub unsafe fn d_world_select_execute_state_decision_anime_end_wait(screen: usize
 pub unsafe fn d_world_select_initialize_state_world9_on_stage_anime_end_wait(screen: usize) {
     let select = DWorldSelect::at(screen);
     let world = select.unk_268() as usize;
-    platform::write_u32(world + 0x2A4, platform::read_u32(crate::platform::rel(0x807D_0A28)));
+    let world_obj = WorldSelectUnk268::at(world);
+    world_obj.set_unk_2a4(platform::read_u32(crate::platform::rel(0x807D_0A28)));
     call_f32_u32(
         BANM_SET_RATE,
         platform::read_f32(crate::platform::rel(0x807D_0A10)),
@@ -964,7 +968,8 @@ pub unsafe fn d_world_select_execute_state_is_land_size_down(this: usize) {
         let next = select.unk_280() as u32;
         select.set_unk_27c((next) as i32);
         let holder = select.unk_26c() as usize;
-        platform::write_u32(holder + 0x230, next.wrapping_add(1));
+    let holder_obj = WorldSelectUnk26c::at(holder);
+        holder_obj.set_unk_230(next.wrapping_add(1));
         let receiver = this + 0x20C;
         let vtable = platform::read_u32(receiver) as usize;
         let slot = platform::read_u32(vtable + 0x18) as usize;
@@ -1027,10 +1032,8 @@ pub unsafe fn d_world_select_execute_state_on_stage_wait(screen: usize) {
 
     // 2. mark the `+0x270` object visible and set sound group state 3.
     let visible = select.unk_270() as usize;
-    platform::write_u8(
-        visible + 0xBB,
-        (platform::read_u8(visible + 0xBB) & 0xFE) | 1,
-    );
+    let visible_obj = WorldSelectUnk270::at(visible);
+    visible_obj.set_unk_bb((visible_obj.unk_bb() & 0xFE) | 1);
     abi_call1!(0x8019_C9E0, platform::read_u32(0x8042_A4A8));
 
     // 3. pane row spacing; the clamped index is only used for the product.
@@ -1045,16 +1048,18 @@ pub unsafe fn d_world_select_execute_state_on_stage_wait(screen: usize) {
 
     // 4. the selected pane object.
     let pane0 = select.unk_268() as usize;
+    let pane0_obj = WorldSelectUnk268::at(pane0);
     if select.unk_2b7() == 0 {
-        platform::write_u8(pane0 + 0x275, select.unk_2b0());
+        pane0_obj.set_unk_275(select.unk_2b0());
         crate::platform::in_frame(crate::platform::rel(0x8076_6F20u32), || da_wm_island_calc_model(pane0));
     } else {
         let mode_obj = select.unk_274() as usize;
-        platform::write_u8(mode_obj + 0xB8, 0);
-        platform::write_u32(pane0 + 0x26C, 4);
-        platform::write_u8(pane0 + 0x275, 1);
+    let mode_obj_obj = WorldSelectUnk274::at(mode_obj);
+        mode_obj_obj.set_unk_b8(0);
+        pane0_obj.set_unk_26c(4);
+        pane0_obj.set_unk_275(1);
         crate::platform::in_frame(crate::platform::rel(0x8076_6F20u32), || da_wm_island_calc_model(pane0));
-        platform::write_f32(pane0 + 0x2A4, platform::read_f32(crate::platform::rel(0x807D_0A0C)));
+        pane0_obj.set_unk_2a4((platform::read_f32(crate::platform::rel(0x807D_0A0C))).to_bits());
     }
 
     // 5. per-pane state. `raw_sel` is the unclamped selection; the reference
@@ -1082,11 +1087,12 @@ pub unsafe fn d_world_select_execute_state_on_stage_wait(screen: usize) {
 
     // 6. tail.
     if select.unk_2b7() != 0 {
-        platform::write_u32(pane0 + 0x284, 0);
+        pane0_obj.set_unk_284(0);
     }
-    platform::write_f32(pane0 + 0x2A0, platform::read_f32(crate::platform::rel(0x807D_0A10)));
+    pane0_obj.set_unk_2a0(platform::read_f32(crate::platform::rel(0x807D_0A10)));
     let count_obj = select.unk_26c() as usize;
-    platform::write_i32(count_obj + 0x230, raw_sel as i32 + 1);
+    let count_obj_obj = WorldSelectUnk26c::at(count_obj);
+    count_obj_obj.set_unk_230((raw_sel as i32 + 1) as u32);
     abi_call1!(LYT_BASE_ALL_ANIME_END_SETUP, select.layout().addr());
     vmethod1(screen + 0x20C, 0x18, crate::platform::rel(0x8083_4138));
 }
@@ -1118,22 +1124,25 @@ pub unsafe fn d_world_select_execute_state_on_stage_wait(screen: usize) {
 pub unsafe fn fn_807bb710(this: usize) {
     let select = DWorldSelect::at(this);
     let pose = select.unk_274() as usize;
+    let pose_obj = WorldSelectUnk274::at(pose);
     let owner = select.unk_26c() as usize;
+    let owner_obj = WorldSelectUnk26c::at(owner);
     let source = select.unk_278() as usize;
-    let mut visible = platform::read_u8(source + 0xB8);
-    let target = platform::read_u32(owner + 0x208) as usize;
-    platform::write_f32(target + 0x44, platform::read_f32(pose + 0x84));
-    platform::write_f32(target + 0x48, platform::read_f32(pose + 0x98));
+    let source_obj = WorldSelectUnk278::at(source);
+    let mut visible = source_obj.unk_b8();
+    let target = owner_obj.unk_208() as usize;
+    let target_obj = WorldSelectUnk26cUnk208::at(target);
+    target_obj.set_unk_44(pose_obj.unk_84());
+    target_obj.set_unk_48(pose_obj.unk_98());
     if select.unk_2b7() != 0 {
         visible = 0;
     }
-    let flag_holder = platform::read_u32(owner + 0x220) as usize;
-    platform::write_u8(flag_holder + 0xB8, visible);
-    let motion = platform::read_u32(owner + 0x224) as usize;
-    platform::write_f32(
-        motion + 0x30,
-        platform::read_f32(pose + 0x30) + platform::read_f32(owner + 0x234),
-    );
+    let flag_holder = owner_obj.unk_220() as usize;
+    let flag_holder_obj = WorldSelectUnk26cUnk220::at(flag_holder);
+    flag_holder_obj.set_unk_b8(visible);
+    let motion = owner_obj.unk_224() as usize;
+    let motion_obj = WorldSelectUnk26cUnk224::at(motion);
+    motion_obj.set_unk_30(pose_obj.unk_30() + owner_obj.unk_234());
 }
 
 /// Places every world pane from the shared `+0x274` pose matrix.
@@ -1174,6 +1183,7 @@ pub unsafe fn fn_807bb710(this: usize) {
 pub unsafe fn fn_807bba40(this: usize) {
     let select = DWorldSelect::at(this);
     let pose = select.unk_274() as usize;
+    let pose_obj = WorldSelectUnk274::at(pose);
     let flag = platform::read_u8(select.unk_268() as usize + 0x275);
     let scale = if flag == 0 {
         platform::read_f32(crate::platform::rel(0x807D_0A08))
@@ -1184,8 +1194,8 @@ pub unsafe fn fn_807bba40(this: usize) {
     // observed: only the two matrix words at `+0x90`/`+0xA0` survive the dead
     // twelve-word copy; the third component is the `0.0` constant.
     let input = crate::platform::GuestLocal::new( [
-        platform::read_u32(pose + 0x90),
-        platform::read_u32(pose + 0xA0),
+        pose_obj.unk_90(),
+        pose_obj.unk_a0(),
         platform::read_f32(crate::platform::rel(0x807D_0A00)).to_bits(),
     ]);
 
@@ -1402,8 +1412,9 @@ pub unsafe fn d_world_select_execute_state_select_expand(this: usize) {
     let mut value = platform::read_f32(sub + 0x2A0) + step;
     if limit <= value {
         let vtable = select.unk_20c() as usize;
+    let vtable_obj = WorldSelectUnk20c::at(vtable);
         abi_call2!(
-            platform::read_u32(vtable + 0x18) as usize,
+            vtable_obj.unk_18() as usize,
             this + 0x20C,
             crate::platform::rel(0x8083_41B8u32)
         );
