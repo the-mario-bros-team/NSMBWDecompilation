@@ -590,12 +590,12 @@ pub unsafe fn fn_806b5a80(actor: usize) {
         let y = (angle as f32) + (table_char as f32) * scale;
         DBaseActor::at(actor).angle().set_y(((y as i32 as i16) as u16) as i16);
     } else {
-        let index = platform::read_u8(player + 0x348) as usize;
+        let index = DActor::at(player).facing() as usize;
         let table_char = platform::read_u8(0x8042_C1A0 + index) as i8;
-        let previous = platform::read_u16(player + 0x102) as i16;
+        let previous = (DBaseActor::at(player).angle().y() as u16) as i16;
 
         DActor::at(actor).set_facing(index as u8);
-        DBaseActor::at(actor).angle().set_x(platform::read_u16(player + 0x100) as i16);
+        DBaseActor::at(actor).angle().set_x((DBaseActor::at(player).angle().x() as u16) as i16);
 
         let y = (previous as f32) + (table_char as f32) * scale;
         DBaseActor::at(actor).angle().set_y(((y as i32 as i16) as u16) as i16);
@@ -1024,21 +1024,21 @@ pub unsafe fn fn_806b4ec0() -> u32 {
 /// `bc 4,1` min fold were all decoded by hand. The reaction's meaning is
 /// `// inferred:` from the shared skeleton with [`fn_806c3790`].
 pub unsafe fn fn_806b4ba0(this: usize, other: usize) {
-    if platform::read_u8(other + 0x38C) != 1 {
+    if DActor::at(other).kind() != 1 {
         return;
     }
 
     abi_call2!(crate::platform::rel(0x806B_4ED0), this, 0);
 
-    let dx = platform::read_f32(other + 0xAC) - DBaseActor::at(this).pos().x();
-    let dy = platform::read_f32(other + 0xB0) - DBaseActor::at(this).pos().y();
+    let dx = DBaseActor::at(other).pos().x() - DBaseActor::at(this).pos().x();
+    let dy = DBaseActor::at(other).pos().y() - DBaseActor::at(this).pos().y();
     let zero = platform::read_f32(crate::platform::rel(0x807C_AA64)); // 0.0
     let mut vector = crate::platform::GuestLocal::new( [dx, if dy > zero { dy } else { zero }, zero]);
     abi_call1!(0x8017_0980, vector.as_mut_ptr() as u32);
 
     let base = DaKokoopaBall::at(this).unk_6c4();
     let gain = actor_method0_f32(this, 0x2A0);
-    vector[1] += gain * (platform::read_f32(other + 0xB0) - base);
+    vector[1] += gain * (DBaseActor::at(other).pos().y() - base);
 
     let scale = actor_method0_f32(this, 0x294);
     vector[0] *= scale;
@@ -1056,7 +1056,7 @@ pub unsafe fn fn_806b4ba0(this: usize, other: usize) {
 
     actor_method0(this, 0x2B8);
     let kinematic = fn_806b4f40();
-    let slot = platform::read_u32(platform::read_u32(other + 0x60) as usize + 0x3FC) as usize;
+    let slot = actor_method(other, 0x3FC);
     call_f32x2_u32x4(slot, vector[1], vector[0], other as u32, 1, kinematic, 0);
 }
 
@@ -1093,9 +1093,9 @@ pub unsafe fn fn_806b4ba0(this: usize, other: usize) {
 /// (r5) is computed for `fn_806b4ba0`, which never reads r5 (its whole body
 /// uses only r3, r4, r12, r0 and the float registers), so it is not forwarded.
 pub unsafe fn fn_806b4b20(this: usize, other: usize) {
-    if platform::read_u8(other + 0x38C) == 1 {
+    if DActor::at(other).kind() == 1 {
         crate::platform::in_frame(crate::platform::rel(0x806B_4ED0u32), || fn_806b4ed0(this, 1));
-        let delta = DBaseActor::at(this).pos().x() - platform::read_f32(other + 0xAC);
+        let delta = DBaseActor::at(this).pos().x() - DBaseActor::at(other).pos().x();
         // observed: `cntlzw(0.0 < delta) >> 5`, i.e. 1 unless the delta is positive.
         // `fn_806b4ba0` has no third parameter and never reads r5.
         let _flag = (delta <= 0.0) as u32;
@@ -1178,13 +1178,13 @@ pub unsafe fn fn_806b4ed0(this: usize, value: u16) {
 /// `0x806B4EC0` returns 0) are literal. The three stack floats are the player
 /// speed vector; only `+0xE8` survives as the second float.
 pub unsafe fn fn_806b4a10(this: usize, player: usize) {
-    if platform::read_u8(player + 0x38C) != 1 {
+    if DActor::at(player).kind() != 1 {
         return;
     }
 
     abi_call2!(crate::platform::rel(0x806B_4ED0), this, 1);
 
-    let x = platform::read_f32(player + 0xE8);
+    let x = DBaseActor::at(player).speed().x();
     let height = if platform::read_u32(player + 0x1090) == 3 {
         actor_method0_f32(this, 0x29C)
     } else {
@@ -1192,7 +1192,7 @@ pub unsafe fn fn_806b4a10(this: usize, player: usize) {
     };
     let kinematic = abi_call1!(crate::platform::rel(0x806B_4F40), this);
 
-    let vtable = platform::read_u32(player + 0x60) as usize;
+    let vtable = platform::read_u32(player + DActor::OFFSET_VPTR) as usize;
     let method = platform::read_u32(vtable + 0x3FC) as usize;
     call_f32x2_u32x4(method, height, x, player as u32, 1, kinematic, 0);
 
