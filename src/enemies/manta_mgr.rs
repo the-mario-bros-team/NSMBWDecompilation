@@ -305,10 +305,10 @@ pub unsafe fn fn_806f1f40(this: usize) {
 pub unsafe fn fn_806f1fd0(actor: usize) {
     // observed: 0x807CC0D4 is 2.0f.
     let scale = platform::read_f32(crate::platform::rel(0x807C_C0D4));
-    let count = platform::read_i32(actor + 0x398);
     let mut record = actor + 0x39C;
     let mut index = 0;
-    while index < count {
+    // the listing re-reads the count at every test (0x806F20C0).
+    while index < platform::read_i32(actor + 0x398) {
         // `addi r6,r1,8`: 0x80064680 keeps this slot's address in `0x80429D98`.
         let mut position = crate::platform::GuestLocal::at_frame(8, [
             platform::read_u32(record),

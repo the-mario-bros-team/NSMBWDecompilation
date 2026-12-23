@@ -239,7 +239,7 @@ pub unsafe fn da_en_iga_puku_execute_state_jump(this: usize) {
     call1(FN_8006CD40, this as u32);
     call1(FN_8006CE70, this as u32);
 
-    if crate::game::layouts::DBaseActor::at(this as usize).speed().y() <= read_f32(crate::platform::rel(0x80B2_E3CC)) {
+    if !(crate::game::layouts::DBaseActor::at(this as usize).speed().y() > read_f32(crate::platform::rel(0x80B2_E3CC))) {
         // 1.5
         platform::in_frame(crate::platform::rel(0x80A8_2A30u32), || fn_80a82a30(this, 0x60));
     } else {

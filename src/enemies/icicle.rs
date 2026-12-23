@@ -585,6 +585,8 @@ pub unsafe fn fn_80a7e190(actor: usize, contact: usize) {
     if other != 0 {
         let vtable = platform::read_u32(other + 0x60) as usize;
         if call1(platform::read_u32(vtable + 0x3F0) as usize, other as u32) == 0 {
+            // the listing re-reads the vtable word (0x80A7E1D0).
+            let vtable = platform::read_u32(other + 0x60) as usize;
             call3(
                 platform::read_u32(vtable + 0x3F4) as usize,
                 other as u32,
