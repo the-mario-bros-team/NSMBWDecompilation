@@ -13367,6 +13367,19 @@ impl BarrelRiderNode {
     #[inline] pub unsafe fn set_next(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_NEXT, v) }
 }
 
+/// `birikyuMakerSpawn_c`
+#[derive(Clone, Copy)]
+pub struct BirikyuMakerSpawn { pub addr: u32 }
+impl BirikyuMakerSpawn {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_PARENT_STATE: usize = 0x820;
+    #[inline] pub unsafe fn parent_state(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_PARENT_STATE) }
+    #[inline] pub unsafe fn set_parent_state(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_PARENT_STATE, v) }
+}
+
 /// `bounceBallDeadPos_c`
 #[derive(Clone, Copy)]
 pub struct BounceBallDeadPos { pub addr: u32 }
@@ -14212,6 +14225,43 @@ impl DaEnBigTogetekkyu {
     pub const OFFSET_UNK_780: usize = 0x780;
     #[inline] pub unsafe fn unk_780(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_780) }
     #[inline] pub unsafe fn set_unk_780(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_780, v) }
+}
+
+/// `daEnBirikyuMaker_c` : `dEn_c`
+#[derive(Clone, Copy)]
+pub struct DaEnBirikyuMaker { pub addr: u32 }
+impl DaEnBirikyuMaker {
+    pub const SIZE: usize = 0x630;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
+    pub const OFFSET_MODEL_TRANSFORM: usize = 0x524;
+    #[inline] pub fn model_transform_addr(&self) -> u32 { self.addr + Self::OFFSET_MODEL_TRANSFORM as u32 }
+    pub const OFFSET_STATE: usize = 0x610;
+    #[inline] pub unsafe fn state(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_STATE) }
+    #[inline] pub unsafe fn set_state(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_STATE, v) }
+    pub const OFFSET_ACTIVE_SLOTS_A: usize = 0x614;
+    #[inline] pub unsafe fn active_slots_a(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_ACTIVE_SLOTS_A) }
+    #[inline] pub unsafe fn set_active_slots_a(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_ACTIVE_SLOTS_A, v) }
+    pub const OFFSET_ACTIVE_SLOTS_B: usize = 0x616;
+    #[inline] pub unsafe fn active_slots_b(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_ACTIVE_SLOTS_B) }
+    #[inline] pub unsafe fn set_active_slots_b(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_ACTIVE_SLOTS_B, v) }
+    pub const OFFSET_SPAWN_COUNT: usize = 0x618;
+    #[inline] pub unsafe fn spawn_count(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_SPAWN_COUNT) }
+    #[inline] pub unsafe fn set_spawn_count(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_SPAWN_COUNT, v) }
+    pub const OFFSET_SPAWN_COUNT_RELOAD: usize = 0x61a;
+    #[inline] pub unsafe fn spawn_count_reload(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_SPAWN_COUNT_RELOAD) }
+    #[inline] pub unsafe fn set_spawn_count_reload(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_SPAWN_COUNT_RELOAD, v) }
+    pub const OFFSET_SPAWN_TIMER: usize = 0x61c;
+    #[inline] pub unsafe fn spawn_timer(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_SPAWN_TIMER) }
+    #[inline] pub unsafe fn set_spawn_timer(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_SPAWN_TIMER, v) }
+    pub const OFFSET_SPAWN_PERIOD: usize = 0x620;
+    #[inline] pub unsafe fn spawn_period(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_SPAWN_PERIOD) }
+    #[inline] pub unsafe fn set_spawn_period(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_SPAWN_PERIOD, v) }
+    pub const OFFSET_SPAWN_POINT: usize = 0x624;
+    #[inline] pub fn spawn_point(&self) -> Vec3 { Vec3 { addr: self.addr + Self::OFFSET_SPAWN_POINT as u32 } }
 }
 
 /// `daEnBirikyu_c` : `dEn_c`
@@ -27711,6 +27761,11 @@ mod tests {
     }
 
     #[test]
+    fn birikyu_maker_spawn_c_layout() {
+        assert_eq!(BirikyuMakerSpawn::OFFSET_PARENT_STATE, 0x820);
+    }
+
+    #[test]
     fn bounce_ball_dead_pos_c_layout() {
         assert_eq!(BounceBallDeadPos::OFFSET_A_X, 0x0);
         assert_eq!(BounceBallDeadPos::OFFSET_A_Y, 0x4);
@@ -28018,6 +28073,20 @@ mod tests {
         assert_eq!(DaEnBigTogetekkyu::OFFSET_UNK_779, 0x779);
         assert_eq!(DaEnBigTogetekkyu::OFFSET_UNK_77C, 0x77c);
         assert_eq!(DaEnBigTogetekkyu::OFFSET_UNK_780, 0x780);
+    }
+
+    #[test]
+    fn da_en_birikyu_maker_c_layout() {
+        assert_eq!(DaEnBirikyuMaker::SIZE, 0x630);
+        assert_eq!(DaEnBirikyuMaker::OFFSET_MODEL_TRANSFORM, 0x524);
+        assert_eq!(DaEnBirikyuMaker::OFFSET_STATE, 0x610);
+        assert_eq!(DaEnBirikyuMaker::OFFSET_ACTIVE_SLOTS_A, 0x614);
+        assert_eq!(DaEnBirikyuMaker::OFFSET_ACTIVE_SLOTS_B, 0x616);
+        assert_eq!(DaEnBirikyuMaker::OFFSET_SPAWN_COUNT, 0x618);
+        assert_eq!(DaEnBirikyuMaker::OFFSET_SPAWN_COUNT_RELOAD, 0x61a);
+        assert_eq!(DaEnBirikyuMaker::OFFSET_SPAWN_TIMER, 0x61c);
+        assert_eq!(DaEnBirikyuMaker::OFFSET_SPAWN_PERIOD, 0x620);
+        assert_eq!(DaEnBirikyuMaker::OFFSET_SPAWN_POINT, 0x624);
     }
 
     #[test]
