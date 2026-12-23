@@ -6938,15 +6938,13 @@ pub unsafe fn fn_801a2b10(voice_base: u32) -> u32 {
             }
 
             if read_u16(n + 0x38) == 1 {
-                // observed 0x801A2BD4 `bc 4,2` skips the +309 at 0x801A2BD8
-                // when [node+0xE2] != 0, and 0x801A2BE4 `bc 4,2` skips the
-                // +0x400 at 0x801A2BE8 when [node+0xEA] != 0: both adds fire
-                // on a zero field, not a non-zero one.
+                // 0x801A2BD4 and 0x801A2BE4 are `beq` (41820008): each add
+                // is skipped on a zero field.
                 let mut extra = cost.wrapping_add(0x183);
-                if read_u16(n + 0xE2) == 0 {
+                if read_u16(n + 0xE2) != 0 {
                     extra = extra.wrapping_add(0x135);
                 }
-                if read_u16(n + 0xEA) == 0 {
+                if read_u16(n + 0xEA) != 0 {
                     extra = extra.wrapping_add(0x400);
                 }
                 if read_u16(n + 0x6C) == 1 {

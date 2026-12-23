@@ -15,7 +15,7 @@
 mod flat;
 pub mod snap;
 
-use std::sync::atomic::{AtomicU32, AtomicU8, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU8, Ordering};
 
 pub const MEM1_SIZE: usize = 24 << 20;
 pub const MEM2_SIZE: usize = 64 << 20;
@@ -99,7 +99,8 @@ fn page_table() -> Box<[u32; 1024]> {
 struct RamBuf {
     ptr: *mut u8,
     _backing: flat::Backing,
-    /// Per 4 KiB page of RAM: [`PAGE_CODE`], [`PAGE_WATCHED`].
+    /// Per 4 KiB page of RAM: [`PAGE_CODE`], [`PAGE_WATCHED`],
+    /// [`PAGE_TRACKED`].
     flags: Box<[AtomicU8]>,
     /// Per [`CHUNK`] of RAM: bumped by every write to a watched page in it
     /// ([`RamView::chunk_gen`]).
@@ -111,6 +112,8 @@ const PAGE_CODE: u8 = 1;
 /// A reader on another thread caches something read from this page (the GX
 /// thread: a large texture): writes to it bump its chunk's generation.
 const PAGE_WATCHED: u8 = 2;
+/// Writes to the page are recorded ([`Mem::track_writes`]).
+const PAGE_TRACKED: u8 = 4;
 /// Bytes per write generation of watched memory ([`RamView::chunk_gen`]).
 pub const CHUNK: usize = 64 << 10;
 
@@ -229,6 +232,9 @@ pub struct Mem {
     code_epoch: u32,
     /// RAM at every guest address it appears at (`flat` module), or null.
     flat: *mut u8,
+    /// Per 4 KiB of `ram`: written since the last [`Mem::clear_dirty`].
+    /// Empty until [`Mem::track_writes`].
+    dirty: Box<[AtomicBool]>,
 }
 
 /// Granularity of code-write tracking.
@@ -251,7 +257,40 @@ impl Mem {
         let ram = unsafe { std::slice::from_raw_parts_mut(ptr, size) };
         let flags = unsafe { std::slice::from_raw_parts(buf.flags.as_ptr(), code_pages) };
         let code_lines = vec![0; (size / CODE_LINE).div_ceil(64)];
-        Self { ram, buf, pages: page_table(), mmio, flags, code_gen: vec![0; code_pages], handed_out: Vec::new(), code_lines, code_epoch: 0, flat }
+        Self { ram, buf, pages: page_table(), mmio, flags, code_gen: vec![0; code_pages], handed_out: Vec::new(), code_lines, code_epoch: 0, flat, dirty: Box::default() }
+    }
+
+    /// Records from now on which 4 KiB pages of RAM are written, so two
+    /// machines that were equal can be synced and compared by those pages
+    /// alone (the lockstep checker). The first call marks every page as
+    /// written. It also turns the flat mapping off for good: its stores
+    /// ([`Mem::raw_write_u32`] and co.) would not be recorded.
+    pub fn track_writes(&mut self) {
+        if !self.dirty.is_empty() {
+            return;
+        }
+        for f in self.flags {
+            f.fetch_or(PAGE_TRACKED, Ordering::Relaxed);
+        }
+        self.dirty = (0..self.ram.len() >> CODE_PAGE_SHIFT).map(|_| AtomicBool::new(true)).collect();
+        self.flat = std::ptr::null_mut();
+    }
+
+    /// Whether the page holding the RAM address `addr` may have been written
+    /// since the last [`Mem::clear_dirty`]. Always true without
+    /// [`Mem::track_writes`], and for addresses that are not RAM.
+    pub fn is_dirty(&self, addr: u32) -> bool {
+        match locate(addr, 1) {
+            Some(Loc::Ram(off)) => self.dirty.get(off >> CODE_PAGE_SHIFT).is_none_or(|d| d.load(Ordering::Relaxed)),
+            _ => true,
+        }
+    }
+
+    /// Forgets the recorded writes.
+    pub fn clear_dirty(&self) {
+        for d in self.dirty.iter() {
+            d.store(false, Ordering::Relaxed);
+        }
     }
 
     /// Whether guest addresses map straight to host memory ([`Mem::raw_read_u32`] and co.).
@@ -363,6 +402,10 @@ impl Mem {
         let page = 1usize << CODE_PAGE_SHIFT;
         for p in off >> CODE_PAGE_SHIFT..=(end - 1) >> CODE_PAGE_SHIFT {
             let flags = self.flags[p].load(Ordering::Relaxed);
+            if flags & PAGE_TRACKED != 0 {
+                // Only pages of a `Mem` with `dirty` carry the flag.
+                self.dirty[p].store(true, Ordering::Relaxed);
+            }
             if flags & PAGE_WATCHED != 0 {
                 let chunk = p * page / CHUNK;
                 self.buf.chunk_gen[chunk].fetch_add(1, Ordering::Release);
@@ -526,7 +569,7 @@ impl Mem {
         };
         let first = off >> CODE_PAGE_SHIFT;
         let last = (off + len - 1) >> CODE_PAGE_SHIFT;
-        self.flags[first..=last].iter().all(|f| f.load(Ordering::Relaxed) == 0)
+        self.flags[first..=last].iter().all(|f| f.load(Ordering::Relaxed) & !PAGE_TRACKED == 0)
     }
 
     /// Copies two disjoint RAM ranges, tracking writes across the destination.
@@ -966,6 +1009,29 @@ mod tests {
         m.write_u16(0xCD00_0004, 0xBEEF).unwrap();
         assert!(m.ram(0xCC00_0000, 4).is_none());
     }
+
+    #[test]
+    fn tracked_writes_mark_their_pages() {
+        let mut m = Mem::new(Box::new(NullMmio));
+        assert!(m.is_dirty(0x8000_0000));
+        m.track_writes();
+        assert!(m.is_dirty(0x9000_0000));
+        m.clear_dirty();
+        // Across a page boundary, through the flat accessor, a bulk
+        // hand-out and a fill.
+        m.write_u32(0x8000_1FFE, 1).unwrap();
+        assert!(m.is_dirty(0x8000_1000) && m.is_dirty(0x8000_2000) && !m.is_dirty(0x8000_3000));
+        m.clear_dirty();
+        m.raw_write_u32(0x9000_4000, 1);
+        m.ram_mut(0x8000_5000, 1).unwrap()[0] = 1;
+        assert!(m.fill_ram(0x8000_7000, 1, 4));
+        for addr in [0x9000_4000u32, 0x8000_5000, 0x8000_7000] {
+            assert!(m.is_dirty(addr), "{addr:#x}");
+        }
+        assert!(!m.is_dirty(0x8000_1000));
+        // Tracking alone does not make a range "watched".
+        assert!(m.is_untracked_ram_range(0x8000_0000, 32));
+    }
 }
 
 /// RAM's bytes. Loading counts as a write to every code page, so decoded
@@ -975,6 +1041,9 @@ impl snap::Snapshot for Mem {
         s.tag(b"RAM ");
         s.bytes(self.ram);
         if s.loading() {
+            for d in self.dirty.iter() {
+                d.store(true, Ordering::Relaxed);
+            }
             for g in &mut self.code_gen {
                 *g = g.wrapping_add(1);
             }
