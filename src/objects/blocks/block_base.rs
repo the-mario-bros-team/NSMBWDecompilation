@@ -17,6 +17,7 @@
 use crate::game::layouts::{DActor, DBaseActor, DEn, DaEnBlockMain, FBase};
 use crate::platform;
 use crate::ui::hud::*;
+use crate::game::layouts::{BlockBaseCreated, BlockBaseModel, BlockBaseNode};
 
 /// Vtable slot returning a pointer to an actor's player number.
 const VT_PLAYER_NO: usize = 0x6C;
@@ -247,7 +248,7 @@ pub unsafe fn fn_80020910(this: usize, other: usize) {
 ///
 /// # Side effects
 /// Sets `head_players[n]`, `hit_type`, the actor's `owner_player` on the block
-/// and possibly `unk_64c` and `foot_flags`; up to four indirect calls.
+/// and possibly `unk_64c` and `foot_flags`; up to five indirect calls.
 ///
 /// # Safety
 /// `other` must be a live actor.
@@ -491,7 +492,7 @@ pub unsafe fn fn_80020f40(this: usize, other: usize, move_dir: u8) -> u32 {
     0
 }
 
-/// Wall callback for enemies only.
+/// Wall callback. The hitting actor is not checked; only the `hit_mask` decides.
 ///
 /// With `hit_mask` bit 1 set, queues `wall_hit_pending` with `arg`; otherwise
 /// bits 3 or 5 count as a hit from below.
@@ -840,7 +841,7 @@ pub unsafe fn fn_80021ab0(this: usize, slot: u32) -> bool {
         let yoshi = platform::call1(GET_YOSHI, index) as usize;
         if yoshi != 0 {
             let model = platform::call1(GET_MODEL, yoshi as u32) as usize;
-            if wanted == platform::read_u32(model + 0x24C) {
+            if wanted == BlockBaseModel::at(model).unk_24c() {
                 return true;
             }
         }
@@ -1125,8 +1126,8 @@ pub unsafe fn fn_80022180(this: usize, player_no: i8) -> bool {
 /// players qualify for a power-up.
 ///
 /// Every player slot gets `mode` for the kinds `1`, `0x1B` and `7`, else `8`;
-/// otherwise the first `n` slots get `mode` (`0` becomes `9`), where `n` is the
-/// number of powered-up players, and slot 0 always gets it.
+/// otherwise the first `n` slots get `mode` (`0` becomes `9` when there are two or
+/// more players), where `n` is the number of powered-up players; slot 0 always gets it.
 ///
 /// # Original
 /// - `0x800221E0` (400 bytes), `daEnBlockMain_c`
@@ -1492,7 +1493,7 @@ pub unsafe fn fn_80022810(this: usize, request: usize, force: u32) {
                 DActor::at(this).layer() as u32,
             );
             if created != 0 && extra != 0 {
-                platform::write_u32(created as usize + 0xBD0, FBase::at(this).id());
+                BlockBaseCreated::at(created as usize).set_unk_bd0(FBase::at(this).id());
             }
             let player_byte = request.player();
             platform::in_frame(0x8002_2490, || {
@@ -1579,7 +1580,7 @@ pub unsafe fn fn_80023920(object: usize, free: i32) -> usize {
 pub unsafe fn fn_80023a60(this: usize) -> usize {
     let mut node = this;
     for _ in 0..5 {
-        let next = platform::read_u32(node + 0x30) as usize;
+        let next = BlockBaseNode::at(node as usize).unk_30() as usize;
         let method = vtable_method(next, 0, 0xC);
         if platform::call1(method, next as u32) != 0 {
             return node;

@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::SVtableObjectS;
 use crate::game::layouts::{SFaderLayoutS};
 use crate::game::stage::*;
 
@@ -49,7 +50,7 @@ pub unsafe fn fn_800b0a20(value: u32) {
     } else {
         platform::call2(0x8016_DCE0, scene, 1);
     }
-    let vtable = read_u32(scene as usize) as usize;
+    let vtable = SVtableObjectS::at(scene as usize).vtable() as usize;
     platform::call1(read_u32(vtable + 0x14) as usize, scene);
 }
 
@@ -86,7 +87,7 @@ pub unsafe fn fn_800b0a90(value: u32) {
     } else {
         platform::call2(0x8016_DCE0, scene, 1);
     }
-    let vtable = read_u32(scene as usize) as usize;
+    let vtable = SVtableObjectS::at(scene as usize).vtable() as usize;
     platform::call1(read_u32(vtable + 0x18) as usize, scene);
 }
 
@@ -123,7 +124,7 @@ pub unsafe fn fn_800b0a90(value: u32) {
 /// is a jump table Ghidra could not recover.
 pub unsafe fn fn_800b0b00() {
     let scene = read_u32(W50_G_SCENE);
-    let vtable = read_u32(scene as usize) as usize;
+    let vtable = SVtableObjectS::at(scene as usize).vtable() as usize;
     platform::call1(read_u32(vtable + 0x1C) as usize, scene);
 }
 

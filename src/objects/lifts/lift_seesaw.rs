@@ -60,8 +60,8 @@ pub unsafe fn fn_806dc7e0(this: usize) {
 /// # Side effects
 /// Sums the two steering bytes into a step, clamps it to `-0x7F..0x7F`, adds it
 /// to the heading, arrests and halves the step at the `+0x4A0` limit, and - when
-/// [`fn_806dc660`] reports no contact - raises the step to at least `0x10` inside
-/// the `-0x3FF..0x3FF` heading window or latches a `-1`/`-2`/`1`/`2` direction
+/// [`fn_806dc660`] reports no contact - sets a step of `0..0xF` to `0x10` and a step of
+/// `-0xF..-1` to `-0x10` inside the `-0x3FF..0x3FF` heading window or latches a `-1`/`-2`/`1`/`2` direction
 /// byte into `+0x4A4`. Stores the step in `+0x4A5` and the heading in `+0x104`;
 /// when `+0x49C` is set and no pad input is active it switches to `0x8082DC68`.
 ///
@@ -320,13 +320,15 @@ pub unsafe fn fn_806dc5b0(this: usize) {
 ///   `+0x4A4`.
 ///
 /// # Returns
-/// `1` when at least one player kind was seen, `0` otherwise.
+/// `1` when at least one player kind was seen and the vote sum is non-zero,
+/// `0` otherwise.
 ///
 /// # Side effects
 /// For every player child, compares the horizontal distance against the two
 /// thresholds `0x807CB950` and `0x807CB980` (`1` = far, `2` = very far, sign
 /// from the x order), sums the votes, clamps the sum to `-2..2` and stores
-/// `-2 * sum` into `+0x4A4` when the sum is non-zero.
+/// `-2 * sum` into `+0x4A4` when at least one player was seen
+/// (0 for a zero sum).
 ///
 /// # Safety
 /// `this` must be live and the child list consistent.

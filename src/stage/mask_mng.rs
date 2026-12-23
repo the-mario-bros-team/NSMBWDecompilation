@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::DBg;
+use crate::game::layouts::SVtableObjectS;
 use crate::game::layouts::{DCamera, DMaskMng, SMaskMngObjS, SStageInfoS, SStageObjectS};
 use crate::game::stage::*;
 
@@ -236,7 +238,7 @@ pub unsafe fn camera_word_c0() -> u32 {
 /// high - the vtable, the subobject constructor and the global store are
 /// explicit.
 pub unsafe fn camera_manager_construct(this: usize) -> usize {
-    write_u32(this, CAMERA_VTABLE as u32);
+    DMaskMng::at(this).set_unk_0(CAMERA_VTABLE as u32);
     platform::call1(CAMERA_BASE_CONSTRUCT, (this + DMaskMng::OFFSET_UNK_4) as u32);
     write_u32(G_CAMERA_MANAGER, this as u32);
     this
@@ -269,7 +271,7 @@ pub unsafe fn camera_manager_construct(this: usize) -> usize {
 /// [`stage_object_delete`].
 pub unsafe fn camera_manager_destroy(this: usize, size: i32) -> usize {
     if this != 0 {
-        write_u32(this, CAMERA_VTABLE as u32);
+        DMaskMng::at(this).set_unk_0(CAMERA_VTABLE as u32);
         let current = call0_ret(CAMERA_CURRENT_QUERY);
         if DMaskMng::at(this).unk_18() != current {
             platform::call1(CAMERA_CHILD_RELEASE, (this + DMaskMng::OFFSET_UNK_4) as u32);
@@ -315,7 +317,7 @@ pub unsafe fn stage_point_section_code(this: usize) {
         stage = 0;
     }
     let camera = read_u32(G_CAMERA_OWNER) as usize;
-    let y = read_f32(camera + CAMERA_Y_FIELD);
+    let y = DBg::at(camera).area_top();
     let x = call1_f32(CAMERA_LEFT, camera as u32);
     let z = read_f32(STAGE_POINT_Z);
     let mut point = crate::platform::GuestLocal::new( [x, y, z]);
@@ -481,7 +483,7 @@ pub unsafe fn fn_800cd610(this: usize) {
     SMaskMngObjS::at(first as usize).set_far_a(zero);
     SMaskMngObjS::at(first as usize).set_far_b(zero);
     SMaskMngObjS::at(first as usize).set_far(far);
-    let vtable = read_u32(first) as usize;
+    let vtable = SVtableObjectS::at(first as usize).vtable() as usize;
     platform::call1(read_u32(vtable + 0x14) as usize, first as u32);
     let byte = crate::game::actor::call0_r(W85_MASK_CELL_BYTE) as u8;
     let second = mask_mng.unk_28() as usize;
@@ -489,7 +491,7 @@ pub unsafe fn fn_800cd610(this: usize) {
     SMaskMngObjS::at(second as usize).set_far_a(zero);
     SMaskMngObjS::at(second as usize).set_far_b(zero);
     SMaskMngObjS::at(second as usize).set_far(far);
-    let vtable = read_u32(second) as usize;
+    let vtable = SVtableObjectS::at(second as usize).vtable() as usize;
     platform::call1(read_u32(vtable + 0x14) as usize, second as u32);
 }
 

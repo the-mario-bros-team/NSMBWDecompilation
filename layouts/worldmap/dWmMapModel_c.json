@@ -123,6 +123,18 @@
       "note": "16 elements of 0x48 bytes (constructor 0x807716F0)"
     },
     {
+      "offset": 220,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_dc"
+    },
+    {
+      "offset": 256,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_100"
+    },
+    {
       "offset": 1996,
       "size": 4,
       "type": "i32",
@@ -164,6 +176,12 @@
       "size": 4,
       "type": "i32",
       "name": "unk_b68"
+    },
+    {
+      "offset": 2924,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_b6c"
     },
     {
       "offset": 3032,

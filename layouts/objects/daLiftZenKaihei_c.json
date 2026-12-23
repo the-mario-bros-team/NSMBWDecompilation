@@ -11,6 +11,12 @@
       "note": "fn_806e4da0 stores the 0x800DF180 BRRES result here; fn_806e4e90 and fn_806e4f30 look up the clip on it"
     },
     {
+      "offset": 1064,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_428"
+    },
+    {
       "offset": 1156,
       "size": 4,
       "type": "f32",
@@ -37,6 +43,12 @@
       "type": "u8",
       "name": "axis_y_flag",
       "note": "fn_806e52a0 and fn_806e52d0 use the pos.x axis when it is zero and pos.y when set"
+    },
+    {
+      "offset": 1184,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_4a0"
     },
     {
       "offset": 1260,

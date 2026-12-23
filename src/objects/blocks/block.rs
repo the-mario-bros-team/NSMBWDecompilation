@@ -9,6 +9,7 @@ use crate::game::enemies::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DBaseActor, DEn};
 use crate::game::layouts::{DaEnBlock, DaEnBlockMain, FBase};
+use crate::game::layouts::{DaEnBlockBase};
 
 
 /// Sends the `0x3C` message for the given player slot at the actor position.
@@ -126,8 +127,8 @@ pub unsafe fn fn_80a1cbd0(this: usize) {
     );
 }
 
-/// Drains the `+0x80C` hit counter: sends one `0x191` message per remaining
-/// slot and hands every returning object to `0x80A40F30`.
+/// Drains one step of the `+0x80C` hit counter: sends one `0x191` message per
+/// call and hands a non-zero reply to `0x80A40F30`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a1cce0` at `0x80A1CCE0` (136 bytes)
@@ -422,7 +423,8 @@ pub unsafe fn fn_80a1cfe0(this: usize) {
 /// - `this`: the actor.
 ///
 /// # Side effects
-/// One branch of the per-state chain, plus the `0x238` sound in state `5`.
+/// One branch of the per-state chain. In state `5` the `0x238` sound plays only when
+/// `+0x81C` is non-zero or the variant index (`+0x824`) is `2`.
 ///
 /// # Safety
 /// `this` must be live and every called interface valid.
@@ -845,7 +847,7 @@ pub unsafe fn fn_80a1c8f0(this: usize, arg: u32) -> u32 {
 }
 
 
-/// Allocates and constructs one `daEnBlackPakkun_c` actor (size `0x828`).
+/// Allocates and constructs one `daEnBlock_c` actor (size `0x828`).
 ///
 /// Observed layout: temporary class vtable `0x80301EA8` at `+0x060`, an
 /// animation object at `+0x534`, then the final vtable `0x80B3843C`, an
@@ -869,7 +871,7 @@ pub unsafe fn fn_80a1c8f0(this: usize, arg: u32) -> u32 {
 ///
 /// # Confidence
 /// high - allocation size and every store are explicit; the class label comes
-/// from the adjacent `daEnBlackPakkun_c` state table.
+/// from the `daEnBlock_c` class-table entry (size `0x828`).
 pub unsafe fn alloc_black_pakkun_actor() -> usize {
     let base = call1(FN_801628C0, 0x828) as usize;
     if base != 0 {
@@ -878,8 +880,8 @@ pub unsafe fn alloc_black_pakkun_actor() -> usize {
         call1(FN_8007F7A0, (base + 0x534) as u32);
         platform::write_u32(base + DBase::OFFSET_VPTR, crate::platform::rel(0x80B3_843C));
         call1(FN_800145B0, (base + 0x698) as u32);
-        platform::write_u32(base + 0x6BC, 0);
-        platform::write_u32(base + 0x6C0, 0);
+        DaEnBlockBase::at(base).set_unk_6bc(0);
+        DaEnBlockBase::at(base).set_unk_6c0(0);
         call1(FN_8007F7A0, (base + 0x6C4) as u32);
     }
     base

@@ -9,6 +9,7 @@ use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
 use crate::game::layouts::{DaFireBallPakkun, FBase};
+use crate::game::layouts::{DaFireBallBase, DaFireBallPakkunNode};
 
 
 /// Returns the shared global block at `0x80353F0C` (twin entry).
@@ -336,24 +337,24 @@ pub unsafe fn fn_8067c690() -> usize {
     platform::write_u32(object + DBase::OFFSET_VPTR, 0x8030_6A20);
 
     abi_call1!(0x8006_9020, object + 0x3D0);
-    platform::write_u32(object + 0x3EC, 0x8031_7860);
-    platform::write_f32(object + 0x3FC, platform::read_f32(crate::platform::rel(0x807C_9570)));
+    DaFireBallPakkun::at(object).set_unk_3ec(0x8031_7860);
+    DaFireBallBase::at(object).set_unk_3fc(platform::read_f32(crate::platform::rel(0x807C_9570)));
 
-    platform::write_u32(object + 0x400, 0);
-    platform::write_u32(object + 0x404, 0);
-    platform::write_u32(object + 0x408, 0);
-    platform::write_u32(object + 0x410, 0);
-    platform::write_u32(object + 0x414, 1);
-    platform::write_u32(object + 0x428, 0);
+    DaFireBallPakkun::at(object).set_unk_400(0);
+    DaFireBallPakkun::at(object).set_unk_404(0);
+    DaFireBallBase::at(object).set_unk_408(0);
+    DaFireBallPakkun::at(object).set_unk_410(0);
+    DaFireBallPakkun::at(object).set_unk_414(1);
+    DaFireBallPakkun::at(object).set_unk_428(0);
 
-    abi_call1!(0x802D_7AA0, object + 0x42C);
-    platform::write_u32(object + 0x42C, 0x8032_9958);
-    platform::write_u32(object + 0x540, 0);
-    platform::write_u32(object + 0x544, 0);
-    platform::write_u8(object + 0x548, 0);
-    platform::write_u8(object + 0x549, 0);
-    platform::write_u32(object + 0x54C, 0);
-    platform::write_u32(object + 0x550, 0);
+    abi_call1!(0x802D_7AA0, object + DaFireBallPakkun::OFFSET_UNK_42C);
+    DaFireBallPakkun::at(object).set_unk_42c(0x8032_9958);
+    DaFireBallPakkun::at(object).set_unk_540(0);
+    DaFireBallPakkun::at(object).set_unk_544(0);
+    DaFireBallPakkun::at(object).set_unk_548(0);
+    DaFireBallPakkun::at(object).set_unk_549(0);
+    DaFireBallPakkun::at(object).set_unk_54c(0);
+    DaFireBallPakkun::at(object).set_unk_550(0);
 
     platform::write_u32(object + DBase::OFFSET_VPTR, crate::platform::rel(0x807E_C5D0));
     object
@@ -390,7 +391,7 @@ pub unsafe fn fn_8067c690() -> usize {
 pub unsafe fn fn_8067d2f0(this: usize) -> usize {
     let mut node = this;
     loop {
-        let child = platform::read_u32(node + 0x30) as usize;
+        let child = DaFireBallPakkunNode::at(node as usize).unk_30() as usize;
         if vmethod0(child, 0xC) != 0 {
             return node;
         }

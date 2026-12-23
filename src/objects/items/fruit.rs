@@ -9,6 +9,7 @@ use crate::game::enemies::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DaEnFruit, FBase};
+use crate::game::layouts::{DaEnFruitActor, DaEnFruitReference, Unk8042A008};
 
 
 /// Advances the four-step blink timer at `+0x674`/`+0x67C` and re-seeds the
@@ -43,7 +44,7 @@ use crate::game::layouts::{DaEnFruit, FBase};
 /// high - the branch, table mask and both stores are explicit.
 pub unsafe fn fn_80a5c4b0(actor: usize) {
     let reference = platform::read_u32(DAT_8042A008) as usize;
-    if platform::read_u8(reference + 0x38) == 0 {
+    if Unk8042A008::at(reference).unk_38() == 0 {
         DaEnFruit::at(actor).set_unk_67c(0);
         DaEnFruit::at(actor).set_unk_674(platform::read_u32(crate::platform::rel(DAT_80B2D0C8)));
     } else {
@@ -99,21 +100,21 @@ pub unsafe fn alloc_fixation_icicle_actor() -> usize {
         call1(FN_80094E80, actor as u32);
         platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(DAT_80B474A0) as u32);
         call1(FN_80069020, (actor + 0x524) as u32);
-        platform::write_u32(actor + 0x540, 0);
+        DaEnFruitActor::at(actor).set_unk_540(0);
         call1(FN_80169CD0, (actor + 0x544) as u32);
-        call1(FN_80168D10, (actor + 0x584) as u32);
-        platform::write_u32(actor + 0x584, crate::platform::rel(DAT_80B330E0) as u32);
+        call1(FN_80168D10, (actor + DaEnFruitActor::OFFSET_UNK_584) as u32);
+        DaEnFruitActor::at(actor).set_unk_584(crate::platform::rel(DAT_80B330E0) as u32);
         call3(
             FN_80197300,
-            (actor + 0x5BC) as u32,
+            (actor + DaEnFruitActor::OFFSET_UNK_5BC) as u32,
             0,
             platform::read_u32(platform::read_u32(DAT_8042A488) as usize + 0x5BC),
         );
-        platform::write_u32(actor + 0x5BC, crate::platform::rel(DAT_80B47760) as u32);
-        platform::write_u32(actor + 0x620, platform::read_u32(crate::platform::rel(DAT_80B2D0C4)));
-        platform::write_u32(actor + 0x624, 0);
-        platform::write_u32(actor + 0x628, platform::read_u32(crate::platform::rel(DAT_80B2D0C4)));
-        platform::write_u32(actor + 0x62C, platform::read_u32(crate::platform::rel(DAT_80B2D0C8)));
+        DaEnFruitActor::at(actor).set_unk_5bc(crate::platform::rel(DAT_80B47760) as u32);
+        DaEnFruitActor::at(actor).set_unk_620(platform::read_u32(crate::platform::rel(DAT_80B2D0C4)));
+        DaEnFruitActor::at(actor).set_unk_624(0);
+        DaEnFruitActor::at(actor).set_unk_628(platform::read_u32(crate::platform::rel(DAT_80B2D0C4)));
+        DaEnFruitActor::at(actor).set_unk_62c(platform::read_u32(crate::platform::rel(DAT_80B2D0C8)));
         call5(
             FN_802DC9A0,
             (actor + 0x630) as u32,
@@ -122,10 +123,10 @@ pub unsafe fn alloc_fixation_icicle_actor() -> usize {
             8,
             6,
         );
-        call3(FN_80275570, (actor + 0x5BC) as u32, 0, 4);
-        platform::write_u32(actor + 0x610, 6);
-        platform::write_u32(actor + 0x614, 1);
-        platform::write_u32(actor + 0x5BC, crate::platform::rel(DAT_80B47720) as u32);
+        call3(FN_80275570, (actor + DaEnFruitActor::OFFSET_UNK_5BC) as u32, 0, 4);
+        DaEnFruitActor::at(actor).set_unk_610(6);
+        DaEnFruitActor::at(actor).set_unk_614(1);
+        DaEnFruitActor::at(actor).set_unk_5bc(crate::platform::rel(DAT_80B47720) as u32);
     }
     actor
 }
@@ -463,7 +464,7 @@ pub unsafe fn fn_80a5c660(this: usize, position: usize) {
         let mask = !call2(
             0x8019_6660,
             platform::read_u32(0x8042_A488),
-            platform::read_u32(reference + 0x9C),
+            DaEnFruitReference::at(reference).unk_9c(),
         );
 
         let mut hit = (mask & 1) != 0;
@@ -479,7 +480,7 @@ pub unsafe fn fn_80a5c660(this: usize, position: usize) {
         }
 
         if (mask & 8) != 0 {
-            let id = platform::read_u32(reference + 0x9C);
+            let id = DaEnFruitReference::at(reference).unk_9c();
             let mut record = crate::platform::GuestLocal::new( [0u32; 4]);
             call3(
                 0x8027_5780,

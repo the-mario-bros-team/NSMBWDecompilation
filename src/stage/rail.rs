@@ -5,7 +5,7 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::{SStageInfoS, SStageObjectS};
+use crate::game::layouts::{SStageInfoS, SStageObjectS, SStageSectionEntryS};
 use crate::game::stage::*;
 
 
@@ -39,7 +39,7 @@ pub unsafe fn stage_object_section_entry(id: u32) -> usize {
     let mut count = SStageObjectS::at(stage as usize).unk_a8() as i32;
     let mut entry = SStageObjectS::at(stage as usize).unk_38() as usize;
     while count != 0 {
-        if read_u8(entry) as u32 == id {
+        if SStageSectionEntryS::at(entry).unk_0() as u32 == id {
             return entry;
         }
         entry += 8;

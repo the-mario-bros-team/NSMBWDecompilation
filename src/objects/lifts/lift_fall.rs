@@ -7,6 +7,8 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::{DaLiftFall};
+use crate::game::layouts::{DaLiftFallObject};
+use crate::game::layouts::{FBase};
 
 
 /// Counts the riders attached to the `lift_huriko` axle actor and compares the
@@ -43,15 +45,15 @@ pub unsafe fn fn_806ca130(actor: usize) -> u32 {
     let mut node = DaLiftFall::at(actor).unk_518() as usize;
     while node != 0 {
         let object = platform::read_u32(node + 4) as usize;
-        let kind = platform::read_u8(object + 0x38C);
+        let kind = DaLiftFallObject::at(object).unk_38c();
         if kind == 1 {
             let rider = abi_call1!(0x8012_DBE0, object);
             count += if rider != 0 { 2 } else { 1 };
         } else if kind == 2 {
-            if platform::read_u32(object + 0x1524) != 0 {
+            if DaLiftFallObject::at(object).unk_1524() != 0 {
                 count += 1;
             }
-        } else if platform::read_u16(object + 8) == 0x19B {
+        } else if DaLiftFallObject::at(object).unk_8() == 0x19B {
             let rider = abi_call2!(0x8011_EE80, object, 0);
             if rider != 0 {
                 count += 1;
@@ -60,7 +62,7 @@ pub unsafe fn fn_806ca130(actor: usize) -> u32 {
         node = platform::read_u32(node + 0xC) as usize;
     }
 
-    let flags = platform::read_u32(actor + 4);
+    let flags = platform::read_u32(actor + FBase::OFFSET_PARAMS);
     let players = call0_ret(0x8005_FFB0) as i32;
     let capacity = players - (3 - ((flags >> 12) & 0xF) as i32);
     let threshold = if capacity > 0 { capacity } else { 1 };
@@ -94,10 +96,10 @@ pub unsafe fn fn_806ca130(actor: usize) -> u32 {
 /// (`0x806CA250`), so the dropped receiver is recovered.
 pub unsafe fn fn_806ca240(actor: usize) {
     if crate::platform::in_frame(crate::platform::rel(0x806C_A130u32), || fn_806ca130(actor)) != 0 {
-        if (platform::read_u32(actor + 4) >> 4) & 0xF == 0 {
-            vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_D208));
+        if (platform::read_u32(actor + FBase::OFFSET_PARAMS) >> 4) & 0xF == 0 {
+            vmethod1(actor + DaLiftFall::OFFSET_UNK_394, 0x18, crate::platform::rel(0x8082_D208));
         } else {
-            vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_D248));
+            vmethod1(actor + DaLiftFall::OFFSET_UNK_394, 0x18, crate::platform::rel(0x8082_D248));
         }
     }
 }

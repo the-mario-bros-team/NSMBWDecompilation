@@ -226,7 +226,7 @@ pub unsafe fn fn_80732b90(actor: usize, param: u32, slot: i32) {
     );
     if record != 0 {
         platform::write_u32(
-            actor + slot as usize * 4 + 0x3D0,
+            actor + slot as usize * 4 + DaRotarionGhostParent::OFFSET_UNK_3D0,
             platform::read_u32(record as usize),
         );
     }

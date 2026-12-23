@@ -1,11 +1,16 @@
-//! `dWmPyCam5_c`: 2 functions.
+//! `dWmPyCam5_c`: player-following camera mode 5, 2 functions.
 //!
-//! Moved from `src/game/bosses.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! Start at [`fn_80c55490`] (its first function). The fields are typed by the
+//! [`DWmPyCam5`] view of guest memory (`layouts/worldmap/dWmPyCam5_c.json`);
+//! engine calls are named in [`super::engine`].
+//!
+//! Moved here by the file layout pass (docs/LAYOUT.md); helpers shared with the
+//! old files are `use`d below.
 
 #![allow(unused_imports)]
 
 use crate::game::bosses::*;
+use crate::game::layouts::{DWmPyCamBase};
 
 
 /// Constructs the `owner == 5` effect object.
@@ -33,8 +38,9 @@ use crate::game::bosses::*;
 /// # Confidence
 /// high - the owner constant and the vtable word are literal.
 pub unsafe fn fn_80c55490(this: usize) -> usize {
+    let cam_base = DWmPyCamBase::at(this);
     platform::in_frame(crate::platform::rel(0x80C5_5DB0u32), || fn_80c55db0(this, 5));
-    platform::write_u32(this + 0x04, crate::platform::rel(0x80C6_C540));
+    cam_base.set_unk_4(crate::platform::rel(0x80C6_C540));
     this
 }
 

@@ -1,0 +1,56 @@
+{
+  "name": "CourseSec4bEntry",
+  "base": null,
+  "size": 20,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_0"
+    },
+    {
+      "offset": 2,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_2"
+    },
+    {
+      "offset": 4,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_4"
+    },
+    {
+      "offset": 6,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_6"
+    },
+    {
+      "offset": 12,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_c"
+    },
+    {
+      "offset": 13,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_d"
+    },
+    {
+      "offset": 18,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_12"
+    },
+    {
+      "offset": 19,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_13"
+    }
+  ]
+}

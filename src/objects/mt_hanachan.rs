@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DaMtHanachanManager};
 
 
 /// Constructs a `daMiniGameWireMeshMgrObj_c` manager (`0x3D0` bytes).
@@ -38,7 +39,7 @@ pub unsafe fn fn_806ff7b0() -> usize {
     if manager != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
         abi_call1!(0x8006_6FC0, manager);
-        platform::write_u32(manager + 0x60, crate::platform::rel(0x8080_3930));
+        DaMtHanachanManager::at(manager).set_unk_60(crate::platform::rel(0x8080_3930));
     }
     manager
 }

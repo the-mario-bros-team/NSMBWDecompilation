@@ -1,0 +1,36 @@
+{
+  "name": "daEnPataBlock_contact",
+  "fields": [
+    {
+      "offset": 8,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_8"
+    },
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_60"
+    },
+    {
+      "offset": 288,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_120"
+    },
+    {
+      "offset": 373,
+      "size": 1,
+      "type": "i8",
+      "name": "unk_175"
+    },
+    {
+      "offset": 916,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_394"
+    }
+  ],
+  "note": "Record reached through a pointer in src/objects/blocks/pata_block.rs."
+}

@@ -5,7 +5,8 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::{DActor, DActorState, DBaseActor, DaStrongBox, SPeachCastlePoolS};
+use crate::game::layouts::SStrongBoxTargetS;
+use crate::game::layouts::{DActor, DActorMng, DActorState, DBaseActor, DaStrongBox, SPeachCastlePoolS, SSceneStepManagerS, SValueObjectS};
 use crate::game::bases::*;
 
 
@@ -35,7 +36,7 @@ use crate::game::bases::*;
 /// # Confidence
 /// high - the guard, the constant, the id and the descriptor are literal.
 pub unsafe fn fn_8073db80(actor: usize) {
-    if platform::read_i32(platform::read_u32(0x8042_9F10) as usize + 0x134) == 8 {
+    if SSceneStepManagerS::at(platform::read_u32(0x8042_9F10) as usize).unk_134() == 8 {
         platform::write_u32(actor + DBaseActor::OFFSET_SPEED + 4, platform::read_u32(crate::platform::rel(0x807C_DE94)));
         DaStrongBox::at(actor).set_unk_902(0);
         let mut sample = crate::platform::GuestLocal::new( [0u32; 4]);
@@ -126,9 +127,9 @@ pub unsafe fn fn_8073dc50(actor: usize) {
                 platform::read_u32(0x8042_9C94),
                 strong_box.unk_8ff() as i8 as i32 as u32
             );
-            platform::write_u32(platform::read_u32(0x8042_9F10) as usize + 0x15C, 1);
-            platform::write_u8(platform::read_u32(0x8042_A070) as usize + 0x0C, 1);
-            platform::write_u32(platform::read_u32(0x8042_9D40) as usize + 0x38, 0);
+            SSceneStepManagerS::at(platform::read_u32(0x8042_9F10) as usize).set_unk_15c(1);
+            SValueObjectS::at(platform::read_u32(0x8042_A070) as usize).set_unk_c(1);
+            DActorMng::at(platform::read_u32(0x8042_9D40) as usize).set_unk_38(0);
 
             let mut sample = crate::platform::GuestLocal::new( [0u32; 2]);
             abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
@@ -324,7 +325,7 @@ pub unsafe fn fn_8073dfe0(actor: usize) {
 /// `0x8073DA10` is translated in wave 167.
 pub unsafe fn fn_8073e080(actor: usize) {
     let target = abi_call1!(0x8016_2D00, DaStrongBox::at(actor).unk_8d4());
-    if target != 0 && platform::read_i32(target as usize + 0x498) == 2 {
+    if target != 0 && SStrongBoxTargetS::at(target as usize).unk_498() == 2 {
         vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8083_1408));
     }
     vmethod0(actor + DaStrongBox::OFFSET_UNK_410, 0x1C);

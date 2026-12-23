@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DaGroupIDNew};
 
 
 /// Allocates and constructs the `0x398`-byte object with vtable `0x807E_F664`.
@@ -148,16 +149,13 @@ pub unsafe fn fn_8068f220(this: usize, spec: usize, flags: usize, extra: u32) {
         return;
     }
 
-    platform::write_u8(
-        new + 0x349,
-        platform::read_u8(platform::read_u32(0x8042_A1C8) as usize + 0x120F),
-    );
-    platform::write_u32(new + 0x34C, flags as u32);
-    platform::write_u32(new + 0x350, extra);
-    platform::write_u16(new + 0x354, platform::read_u16(0x8042_9D18));
-    platform::write_u32(new + 0x358, platform::read_u32(0x8042_9D20));
-    platform::write_u32(new + 0x35C, platform::read_u32(0x8042_9D24));
-    platform::write_u16(new + 0x364, platform::read_u16(record + 0x24));
+    DaGroupIDNew::at(new).set_unk_349(platform::read_u8(platform::read_u32(0x8042_A1C8) as usize + 0x120F));
+    DaGroupIDNew::at(new).set_unk_34c(flags as u32);
+    DaGroupIDNew::at(new).set_unk_350(extra);
+    DaGroupIDNew::at(new).set_unk_354(platform::read_u16(0x8042_9D18));
+    DaGroupIDNew::at(new).set_unk_358(platform::read_u32(0x8042_9D20));
+    DaGroupIDNew::at(new).set_unk_35c(platform::read_u32(0x8042_9D24));
+    platform::write_u16(new + DaGroupIDNew::OFFSET_UNK_364, platform::read_u16(record + 0x24));
 
     // observed: `record+0x14`/`+0x18` are read with `lwz` + `xoris` + `lfd`, so
     // they are signed integers, not floats.
@@ -165,8 +163,8 @@ pub unsafe fn fn_8068f220(this: usize, spec: usize, flags: usize, extra: u32) {
     let sx = platform::read_u32(record + 0x14) as i32 as f32;
     let sy = if sy < 512.0 { 512.0 } else { sy };
     let sx = if sx < 512.0 { 512.0 } else { sx };
-    platform::write_f32(new + 0x318, sx * 2.0);
-    platform::write_f32(new + 0x31C, sy * 2.0);
+    DaGroupIDNew::at(new).set_unk_318(sx * 2.0);
+    DaGroupIDNew::at(new).set_unk_31c(sy * 2.0);
 
     platform::write_u8(flags, platform::read_u8(flags) | 1);
 }

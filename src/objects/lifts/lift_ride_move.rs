@@ -9,6 +9,7 @@ use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor};
 use crate::game::layouts::{DActorState, DaLiftRideMove, FBase};
+use crate::game::layouts::{DaLiftRideMoveObject};
 
 
 /// Attaches every standing rider to the `0x590`-byte lift and flags the rest.
@@ -158,7 +159,7 @@ pub unsafe fn fn_806d8a40(actor: usize) {
 /// # Side effects
 /// Moves the position, sets the latch, attaches marked riders through
 /// [`fn_806d8860`], sets bit `4` of a rider's `+0x34A`, may unlink and dispatch
-/// `+0x508`, and calls vtable slot `+0xE0` in mode `2`.
+/// `+0x508`, and calls vtable slot `+0xE0` when `(flags >> 12) & 0xF` is `2`.
 ///
 /// # Safety
 /// `this` must be live with both interfaces initialised; `0x8042A078` must hold
@@ -296,7 +297,7 @@ pub unsafe fn fn_806d86e0(this: usize) -> u32 {
     while node != 0 {
         let object = platform::read_u32(node + 4) as usize;
         if object != 0 {
-            let kind = platform::read_u8(object + 0x38C);
+            let kind = DaLiftRideMoveObject::at(object).unk_38c();
             if kind == 1 {
                 let name = actor_method0(object, 0x6C) as usize;
                 let slot = platform::read_u8(name) as i8 as i32;
@@ -309,7 +310,7 @@ pub unsafe fn fn_806d86e0(this: usize) -> u32 {
                     mask |=
                         platform::read_u8(crate::platform::rel(0x807C_B7D0u32).wrapping_add(slot as u32) as usize) as u32;
                 }
-            } else if kind == 2 && platform::read_u32(object + 0x1524) != 0 {
+            } else if kind == 2 && DaLiftRideMoveObject::at(object).unk_1524() != 0 {
                 let name = actor_method0(object, 0x6C) as usize;
                 let slot = platform::read_u8(name) as i8 as i32;
                 if slot != -1 {

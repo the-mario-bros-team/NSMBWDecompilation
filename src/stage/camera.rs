@@ -31,7 +31,7 @@ use crate::game::bases::*;
 /// # Confidence
 /// high - a single store, literal in the export.
 pub unsafe fn fn_807a6780(object: usize) {
-    platform::write_u32(object, crate::platform::rel(0x8081_D290));
+    DCamera::at(object).set_unk_0(crate::platform::rel(0x8081_D290));
 }
 
 /// Releases an object through `0x802B9280` when a positive free flag is given.

@@ -1,0 +1,125 @@
+{
+  "name": "ManholeChild_c",
+  "size": 1112,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "id",
+      "note": "fBase id (fBase_c offset 0); returned as spawned_id by fn_80abe3c0 and fn_80abe0b0"
+    },
+    {
+      "offset": 172,
+      "size": 4,
+      "type": "f32",
+      "name": "pos_x",
+      "note": "written as the spawn point plus the composed offset in fn_80abe130 and fn_80abe4a0"
+    },
+    {
+      "offset": 176,
+      "size": 4,
+      "type": "f32",
+      "name": "pos_y",
+      "note": "same as pos_x"
+    },
+    {
+      "offset": 180,
+      "size": 4,
+      "type": "f32",
+      "name": "pos_z",
+      "note": "same as pos_x"
+    },
+    {
+      "offset": 232,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_e8",
+      "note": "first word of the offset triple copied in fn_80abe130"
+    },
+    {
+      "offset": 236,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_ec",
+      "note": "second word of the offset triple copied in fn_80abe130"
+    },
+    {
+      "offset": 240,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_f0",
+      "note": "third word of the offset triple copied in fn_80abe130"
+    },
+    {
+      "offset": 256,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_100",
+      "note": "yaw; rewritten with its own value in fn_80abe130 and fn_80abe4a0"
+    },
+    {
+      "offset": 258,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_102",
+      "note": "middle angle copied from the actor (fn_80abe130; fn_80abe4a0 mode 0) or cleared to 0 (fn_80abe4a0 mode != 0)"
+    },
+    {
+      "offset": 260,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_104",
+      "note": "roll; rewritten with its own value in fn_80abe130 and fn_80abe4a0"
+    },
+    {
+      "offset": 1040,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_410",
+      "note": "set to 1 in fn_80abe130"
+    },
+    {
+      "offset": 1076,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_434",
+      "note": "set to 1 in fn_80abe450"
+    },
+    {
+      "offset": 1080,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_438",
+      "note": "player centre point copied in fn_80abe630"
+    },
+    {
+      "offset": 1084,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_43c",
+      "note": "player centre point copied in fn_80abe630"
+    },
+    {
+      "offset": 1088,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_440",
+      "note": "player centre point copied in fn_80abe630"
+    },
+    {
+      "offset": 1092,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_444",
+      "note": "owner word, set to the actor's id (word 0) when empty in fn_80abe0b0 and fn_80abe3c0"
+    },
+    {
+      "offset": 1108,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_454",
+      "note": "side or value written in fn_80abe130, fn_80abe450 and fn_80abe4a0"
+    }
+  ]
+}

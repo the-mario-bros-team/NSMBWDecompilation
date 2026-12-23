@@ -9,13 +9,14 @@ use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEn};
 use crate::game::layouts::{DaPropBlock, FBase};
+use crate::game::layouts::{DaPropBlockOwner};
 
 
-/// Constructs a `daPowBlock_c` actor in caller-provided storage.
+/// Constructs a `daPropBlock_c` actor in caller-provided storage.
 ///
 /// Runs the shared base constructor `0x80094E80`, installs vtable `0x8080AF40`
 /// at `+0x60`, installs the model/animation vtable `0x8080B1C0` at `+0x524`,
-/// stores the self pointer at `+0x528`, initialises three sub-objects, and
+/// stores the self pointer at `+0x528`, initialises five sub-objects, and
 /// overwrites `+0x58C` with the class vtable `0x807E3E98`.
 ///
 /// # Original
@@ -105,7 +106,7 @@ pub unsafe fn fn_807276d0(actor: usize) {
 ///
 /// Clears the velocity, resets the state timers at `+0x864..+0x888`, clears the
 /// carried/collision flags and the model flags, restarts the collision object,
-/// and copies the fallback velocity at `+0x850` into `+0xB4`.
+/// and copies the fallback value at `+0x850` into the position z (`+0xB4`).
 ///
 /// # Original
 /// `FUN_80727BD0`, `0x80727BD0`, 160 bytes,
@@ -249,7 +250,7 @@ pub unsafe fn fn_80726af0(actor: usize) {
 /// # Side effects
 /// Copies the spawn height `+0xB4` to `+0x850`, loads the `block_fly` model
 /// through [`fn_80726af0`], resets the collision sub-object `+0x5C4`, the
-/// interface block `+0x148`, the fall speeds `+0xD0..+0xD8`, the three
+/// interface block `+0x148`, the three
 /// collision records `+0x818..+0x840` and the mover block `+0x1EC`, and builds
 /// the effect block `+0x734`.
 ///
@@ -355,7 +356,7 @@ pub unsafe fn fn_80726640(this: usize) -> u32 {
     1
 }
 
-/// Places the engine block at the carrying player's position and orientation.
+/// Sets the carried actor's position from the carrying player's position and orientation.
 ///
 /// # Original
 /// - Ghidra: `FUN_807266B0` at `0x807266b0` (160 bytes)
@@ -371,7 +372,8 @@ pub unsafe fn fn_80726640(this: usize) -> u32 {
 /// # Side effects
 /// When the carrying player exists and is not riding (kind `4`), reads the
 /// player position through `0x8012DE80`, builds a matrix, concatenates the
-/// player's `+0x108` transform, and copies the actor position into the result
+/// vehicle's `+0x108` transform (`0x80056E30(player)`), and copies the actor position
+/// into the result
 /// through `0x8016F130`.
 ///
 /// # Safety
@@ -521,7 +523,7 @@ pub unsafe fn fn_80726750(this: usize) {
 /// medium - all constants and branches are literal; `0x800B2EE0` is an
 /// unnamed two-way random/side selector.
 pub unsafe fn fn_80726c90(this: usize, source: usize) {
-    let kind = platform::read_u8(source + 0x38C) as i8;
+    let kind = DActor::at(source).kind() as i8;
     if kind == 1 || kind == 2 {
         if this == 0 || abi_call1!(0x8007_0CB0, this + DActor::OFFSET_BC) == 0 {
             let side = abi_call1!(0x800B_2EE0, 2) as usize;
@@ -542,7 +544,7 @@ pub unsafe fn fn_80726c90(this: usize, source: usize) {
             }
         }
     } else if kind == 3 {
-        let contact = platform::read_u16(source + 8).wrapping_sub(0x19C);
+        let contact = FBase::at(source).profile_name().wrapping_sub(0x19C);
         if contact < 2 {
             let side = abi_call1!(0x800B_2EE0, 2) as usize;
             let horizontal = platform::read_u32(crate::platform::rel(0x807C_D290) + side * 4);
@@ -583,7 +585,7 @@ pub unsafe fn fn_80726c90(this: usize, source: usize) {
 /// # Confidence
 /// high - the three stores and both virtual slots are literal.
 pub unsafe fn fn_80726fc0(this: usize, holder: usize) {
-    let holder_vtable = platform::read_u32(holder + 0x60) as usize;
+    let holder_vtable = platform::read_u32(holder + DBase::OFFSET_VPTR) as usize;
     let character_of = platform::read_u32(holder_vtable + 0x6C) as usize;
     let character = abi_call1!(character_of, holder) as usize;
     crate::game::layouts::DActor::at(this as usize).set_owner_player((platform::read_u8(character)) as i8);
@@ -753,8 +755,8 @@ pub unsafe fn fn_807272c0(this: usize) {
 
     let carrier = abi_call1!(0x8005_F900, (crate::game::layouts::DActor::at(this as usize).owner_player() as u8) as i8 as i32 as u32) as usize;
     if carrier != 0 {
-        x = platform::read_u32(carrier + 0xAC);
-        y = platform::read_f32(carrier + 0xB0);
+        x = DBaseActor::at(carrier).pos().x().to_bits();
+        y = DBaseActor::at(carrier).pos().y();
     }
 
     crate::game::layouts::DaPropBlock::at(this as usize).set_unk_818(crate::game::layouts::DaPropBlock::at(this as usize).unk_818() | 0x8000_0000);
@@ -817,8 +819,8 @@ pub unsafe fn fn_807272c0(this: usize) {
 ///
 /// # Side effects
 /// Rebuilds the engine block when `+0x87C` is clear, runs the base updates
-/// `0x8006CDE0`/`0x800955F0`, halves the horizontal speed and doubles the
-/// vertical speed once on ground contact (`0x80072BC0`) while `+0x868` is
+/// `0x8006CDE0`/`0x800955F0`, halves the horizontal speed and sets the
+/// vertical speed to `2.0` once on ground contact (`0x80072BC0`) while `+0x868` is
 /// zero, raises `0x800651C0(this, 3, impulse)` when the bounce finished, and
 /// ORs the two contact probes into `+0x274` (negating the horizontal speed
 /// when either hits).
@@ -942,11 +944,12 @@ pub unsafe fn fn_80727670(this: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// When the slot exists and does not hold kind `0x46`, builds the engine block
-/// and holds the block at the carrier. Otherwise, when neither flag bit
+/// When the carrier holds kind `0x46`, builds the engine block and holds the block at
+/// the carrier, else clears `cc +0x2D`. When neither flag bit
 /// (`+0x12C & 3`) is set and kind `4` is absent, follows the carrier's pitch;
-/// in all other cases marks the two collision records (`| 0x900000`), copies
-/// slot and variant bytes, dispatches `+0xD4` with `0x80830618`, and clears
+/// in all other cases, when the block is thrown, marks the two collision records
+/// (`| 0x900000`) and copies the slot byte to `+0x284`; then dispatches `+0xD4`
+/// with `0x80830618` and clears
 /// `+0xE8` when the block was not thrown.
 ///
 /// # Safety
@@ -967,7 +970,7 @@ pub unsafe fn fn_80727720(this: usize) {
     let flags = crate::game::layouts::DActor::at(this as usize).unk_12c();
     if flags & 2 == 0 && flags & 1 == 0 && abi_call2!(0x8005_6CF0, carrier, 4) == 0 {
         let pitch = abi_call1!(0x8012_9910, carrier) as i16;
-        crate::game::layouts::DBaseActor::at(this as usize).angle().set_y(((platform::read_u16(carrier + 0x102) as i16).wrapping_add(pitch) as u16) as i16);
+        crate::game::layouts::DBaseActor::at(this as usize).angle().set_y(((DBaseActor::at(carrier).angle().y()).wrapping_add(pitch) as u16) as i16);
     } else {
         let thrown = flags & 2 != 0;
         if thrown {
@@ -1053,7 +1056,7 @@ pub unsafe fn fn_807278f0(this: usize) {
     // 0x807CD2B8 = { 2.5f, -2.5f }, 0x807CD2C0 = 0.75f, 0x807CD2C4 = -1.5f.
     let direction = crate::game::layouts::DActor::at(this as usize).facing() as usize;
     let launch = platform::read_f32(crate::platform::rel(0x807C_D2B8) + direction * 4)
-        + platform::read_f32(crate::platform::rel(0x807C_D2C0)) * platform::read_f32(carrier + 0xE8);
+        + platform::read_f32(crate::platform::rel(0x807C_D2C0)) * DBaseActor::at(carrier).speed().x();
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(platform::read_f32(crate::platform::rel(0x807C_D2C4)));
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(0.0);
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(launch);
@@ -1190,7 +1193,7 @@ pub unsafe fn fn_80727a30(this: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Four calls on `transform` and one on `model`; writes the scale vector and
+/// Three calls on `transform` and one on `model`; writes the scale vector and
 /// the second transform component.
 ///
 /// # Safety
@@ -1217,7 +1220,7 @@ pub unsafe fn fn_807268c0(this: usize, node_index: u32, transform: usize, model:
 
     let owner = platform::read_u32(this + 4) as usize;
     // observed: `lha` of the signed halfword at +0x854.
-    let angle = platform::read_u16(owner + 0x854) as i16 as i32;
+    let angle = DaPropBlockOwner::at(owner).unk_854() as i32;
     // observed: mulli 90, srawi 14, addze -> truncation toward zero.
     let scaled = angle * 90;
     let mut degrees = scaled >> 14;
@@ -1235,7 +1238,7 @@ pub unsafe fn fn_807268c0(this: usize, node_index: u32, transform: usize, model:
     abi_call2!(0x8024_1AA0, transform, components.as_ptr());
 
     let scale = crate::platform::GuestLocal::new( [
-        platform::read_f32(owner + 0x84C),
+        DaPropBlockOwner::at(owner).unk_84c(),
         1.0f32, // observed: 0x807CD278
         1.0f32,
     ]);
@@ -1385,7 +1388,7 @@ pub unsafe fn fn_807280e0(state: usize, free: i32) -> usize {
 /// None.
 ///
 /// # Returns
-/// Nothing; the allocated object is not returned.
+/// The allocated object pointer, or `0` when the allocation fails.
 ///
 /// # Side effects
 /// Calls `0x801628C0(0x890)` and, when the result is non-null, calls

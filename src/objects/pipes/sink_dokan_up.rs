@@ -8,6 +8,7 @@
 use crate::game::bases::*;
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DaSinkDokanUp};
+use crate::game::layouts::{FBase};
 
 
 /// Paints a vertical run of 16x16 tiles for the `0x8080DF54` draw slot.
@@ -131,7 +132,7 @@ pub unsafe fn fn_807373b0(this: usize) {
 pub unsafe fn fn_80737270(this: usize) {
     // 0x807CDB00 = 16.0 (step and result scale), 0x807CDB04 = 24.0,
     // 0x807CDB08 = 8.0.
-    let count = (platform::read_u32(this + 4) >> 16) & 0xFF;
+    let count = (platform::read_u32(this + FBase::OFFSET_PARAMS) >> 16) & 0xFF;
     let lateral = DBaseActor::at(this).pos().x();
 
     let mut vertical = DBaseActor::at(this).pos().y() - 8.0;

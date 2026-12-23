@@ -1,0 +1,60 @@
+{
+  "name": "daGroupID_new",
+  "fields": [
+    {
+      "offset": 792,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_318"
+    },
+    {
+      "offset": 796,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_31c"
+    },
+    {
+      "offset": 841,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_349"
+    },
+    {
+      "offset": 844,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_34c"
+    },
+    {
+      "offset": 848,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_350"
+    },
+    {
+      "offset": 852,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_354"
+    },
+    {
+      "offset": 856,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_358"
+    },
+    {
+      "offset": 860,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_35c"
+    },
+    {
+      "offset": 868,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_364"
+    }
+  ],
+  "note": "Record reached through a pointer in src/objects/group_id.rs."
+}

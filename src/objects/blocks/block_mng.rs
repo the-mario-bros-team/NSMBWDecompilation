@@ -77,7 +77,7 @@ pub unsafe fn stage_effect_position(state: usize, position: usize) {
 /// bits `4..11`, byte `+0x09` bits `8..15`, byte `+0x0A & 3` bits `24..25`,
 /// the signed byte `+0x0B` (clamped) bits `16..17`, its `-1` test bit `18`,
 /// and the `u16` at `+0x0C` bits `20..31`. The 3-float position is
-/// `{record[0], record[1], 0.0f}`.
+/// `{record[0], record[1], the word at F_EFFECT_WORD}`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80087f40` at `0x80087F40` (228 bytes)

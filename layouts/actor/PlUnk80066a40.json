@@ -1,0 +1,12 @@
+{
+  "name": "PlUnk80066a40",
+  "base": "dActor_c",
+  "fields": [
+    {
+      "offset": 1074,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_432"
+    }
+  ]
+}

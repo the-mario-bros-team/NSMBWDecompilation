@@ -1,0 +1,36 @@
+{
+  "name": "daLiftWaterWheel_node",
+  "fields": [
+    {
+      "offset": 184,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_b8"
+    },
+    {
+      "offset": 188,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_bc"
+    },
+    {
+      "offset": 204,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_cc"
+    },
+    {
+      "offset": 208,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_d0"
+    },
+    {
+      "offset": 220,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_dc"
+    }
+  ],
+  "note": "Record reached through a pointer in src/objects/lifts/lift_water_wheel.rs."
+}

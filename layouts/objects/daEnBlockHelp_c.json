@@ -19,6 +19,30 @@
       "note": "fn_80b20e90 attaches the matrix to it via 0x8016A170; fn_80b20f80 binds it via 0x80169D90"
     },
     {
+      "offset": 1784,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6f8"
+    },
+    {
+      "offset": 1788,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6fc"
+    },
+    {
+      "offset": 1792,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_700"
+    },
+    {
+      "offset": 1824,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_720"
+    },
+    {
       "offset": 1872,
       "size": 4,
       "type": "u32",
@@ -38,6 +62,24 @@
       "type": "u32",
       "name": "pose_sub",
       "note": "fn_80b209e0 sets its vtable; fn_80b20e90 calls the sub-object vtable slot +0x10"
+    },
+    {
+      "offset": 1924,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_784"
+    },
+    {
+      "offset": 1928,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_788"
+    },
+    {
+      "offset": 1932,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_78c"
     }
   ]
 }

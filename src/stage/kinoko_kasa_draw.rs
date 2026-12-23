@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::SVtableObjectS;
 use crate::game::layouts::{DKinokoKasaDraw};
 use crate::game::stage::*;
 
@@ -51,7 +52,7 @@ pub unsafe fn fn_800bc4c0(value: f32, this: usize) {
     let mut accepted = false;
     if node != 0 {
         let mut descriptor = crate::platform::GuestLocal::<u32>::new( W23_TYPE_DESC_B as u32);
-        let vtable = read_u32(node) as usize;
+        let vtable = SVtableObjectS::at(node as usize).vtable() as usize;
         if platform::call2(
             read_u32(vtable + 8) as usize,
             node as u32,

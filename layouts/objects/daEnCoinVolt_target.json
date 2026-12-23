@@ -1,0 +1,12 @@
+{
+  "name": "daEnCoinVolt_target",
+  "fields": [
+    {
+      "offset": 1076,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_434"
+    }
+  ],
+  "note": "Record reached through a pointer in src/objects/coins/coin_volt.rs."
+}

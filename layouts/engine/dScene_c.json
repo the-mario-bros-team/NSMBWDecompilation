@@ -1,0 +1,26 @@
+{
+  "name": "dScene_c",
+  "base": null,
+  "size": 4623,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 4620,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_120c"
+    },
+    {
+      "offset": 4621,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_120d"
+    },
+    {
+      "offset": 4622,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_120e"
+    }
+  ]
+}

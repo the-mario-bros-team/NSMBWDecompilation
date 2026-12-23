@@ -446,7 +446,7 @@ pub unsafe fn fn_80c30240(actor: usize) -> i32 {
 
     let reference_x = DaEnBossKoopaJrB::at(actor).unk_77c() - platform::read_f32(crate::platform::rel(0x80C5_8090));
     DaEnBossKoopaJrB::at(actor).set_unk_78c(platform::read_f32(crate::platform::rel(0x80C5_8094)) + DaEnBossKoopaJrB::at(actor).unk_780());
-    DEnBossKoopaJrBase::at(actor).set_unk_788(reference_x);
+    DEnBossKoopaJrBase::at(actor).set_spawn_x(reference_x);
     DaEnBossKoopaJrB::at(actor).set_unk_7a0(DaEnBossKoopaJrB::at(actor).unk_780());
     DaEnBossKoopaJrB::at(actor).set_flight_time(platform::read_f32(crate::platform::rel(0x80C5_8098)));
 
@@ -457,7 +457,7 @@ pub unsafe fn fn_80c30240(actor: usize) -> i32 {
         0x8006_4610,
         0x136,
         0,
-        (actor + DEnBossKoopaJrBase::OFFSET_UNK_788) as u32,
+        (actor + DEnBossKoopaJrBase::OFFSET_SPAWN_X) as u32,
         0,
         0,
     );
@@ -552,7 +552,7 @@ pub unsafe fn fn_80c316d0(actor: usize) {
 /// high - both points and the two index arguments are literal.
 pub unsafe fn fn_80c30760(actor: usize) {
     let offset = platform::read_f32(crate::platform::rel(0x80C5_80B0)); // 224
-    let x = DEnBossKoopaJrBase::at(actor).unk_788();
+    let x = DEnBossKoopaJrBase::at(actor).spawn_x();
     let y = DaEnBossKoopaJrB::at(actor).unk_78c().to_bits();
     let z = platform::read_u32(crate::platform::rel(0x80C5_80B4)); // -3500.0 bits
 
@@ -594,7 +594,7 @@ pub unsafe fn fn_80c30760(actor: usize) {
 pub unsafe fn fn_80c30820(actor: usize) {
     let step = platform::read_f32(crate::platform::rel(0x80C5_80BC)); // 64
     let start = step * platform::read_f32(crate::platform::rel(0x80C5_80A4)); // 32
-    let base_x = DEnBossKoopaJrBase::at(actor).unk_788() - platform::read_f32(crate::platform::rel(0x80C5_80B0));
+    let base_x = DEnBossKoopaJrBase::at(actor).spawn_x() - platform::read_f32(crate::platform::rel(0x80C5_80B0));
     let y = DaEnBossKoopaJrB::at(actor).unk_78c() - platform::read_f32(crate::platform::rel(0x80C5_8090));
     let z = platform::read_f32(crate::platform::rel(0x80C5_80B8)); // 0
 
@@ -739,7 +739,7 @@ pub unsafe fn fn_80c301d0(this: usize, free_it: i32) -> usize {
 pub unsafe fn fn_80c30560(actor: usize) {
     // `addi r6,r1,0x14`: 0x80064680 keeps this slot's address in `0x80429D98`.
     let mut position = crate::platform::GuestLocal::at_frame(0x14, [0f32; 3]);
-    position[0] = DEnBossKoopaJrBase::at(actor).unk_788();
+    position[0] = DEnBossKoopaJrBase::at(actor).spawn_x();
     position[1] = DaEnBossKoopaJrB::at(actor).unk_78c();
     position[2] = platform::read_f32(crate::platform::rel(0x80C5_809C)); // 3064.0
 
@@ -769,7 +769,7 @@ pub unsafe fn fn_80c30560(actor: usize) {
     let denominator =
         platform::read_f32(crate::platform::rel(0x80C5_8098)) + int_to_double(count, bias) as f32;
     let step = (spread as f64 / denominator as f64) as f32;
-    let base = DEnBossKoopaJrBase::at(actor).unk_788() + platform::read_f32(crate::platform::rel(0x80C5_8080))
+    let base = DEnBossKoopaJrBase::at(actor).spawn_x() + platform::read_f32(crate::platform::rel(0x80C5_8080))
         - spread * platform::read_f32(crate::platform::rel(0x80C5_80A4));
 
     // observed: the loop's position is a second slot, `addi r5,r1,8`;
@@ -777,7 +777,7 @@ pub unsafe fn fn_80c30560(actor: usize) {
     let mut point = crate::platform::GuestLocal::at_frame(8, [0f32; 3]);
     let mut index = 0i32;
     while index < count as i32 {
-        point[0] = DEnBossKoopaJrBase::at(actor).unk_788();
+        point[0] = DEnBossKoopaJrBase::at(actor).spawn_x();
         point[1] = DaEnBossKoopaJrB::at(actor).unk_78c();
         point[2] = platform::read_f32(crate::platform::rel(0x80C5_809C));
         let effect =

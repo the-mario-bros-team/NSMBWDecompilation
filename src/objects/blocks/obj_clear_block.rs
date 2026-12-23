@@ -207,7 +207,7 @@ pub unsafe fn fn_807082d0(this: usize, free: i32) -> usize {
     this
 }
 
-/// Reports whether the actor's horizontal position is exactly zero.
+/// Reports whether both displacement words are zero or the position query returns zero.
 ///
 /// # Original
 /// - Ghidra: `FUN_80707f40` at `0x8070_7F40` (272 bytes)

@@ -10,6 +10,8 @@ use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor};
 use crate::game::layouts::{DBaseActor, DEn};
 use crate::game::layouts::{DaEnGreenCoin};
+use crate::game::layouts::{DaEnGreenCoinDestination, Unk80429D40, Unk80429F10};
+use crate::game::layouts::{FBase};
 
 
 /// Spawns the balloon's burst effect.
@@ -227,22 +229,22 @@ pub unsafe fn fn_80a6ba60() -> usize {
         call1(FN_80094E80, actor as u32);
         platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(DAT_80B4A110) as u32);
         call1(FN_80069020, (actor + 0x524) as u32);
-        platform::write_u32(actor + 0x540, 0);
-        call1(FN_80169CD0, (actor + 0x544) as u32);
-        call1(FN_80168D10, (actor + 0x584) as u32);
-        platform::write_u32(actor + 0x584, crate::platform::rel(DAT_80B330E0) as u32);
-        platform::write_u32(actor + 0x5BC, DAT_803295D8 as u32);
-        platform::write_u32(actor + 0x5C0, 0);
-        platform::write_u32(actor + 0x5C4, 0);
+        DaEnGreenCoin::at(actor).set_unk_540(0);
+        call1(FN_80169CD0, (actor + DaEnGreenCoin::OFFSET_UNK_544) as u32);
+        call1(FN_80168D10, (actor + DaEnGreenCoin::OFFSET_UNK_584) as u32);
+        DaEnGreenCoin::at(actor).set_unk_584(crate::platform::rel(DAT_80B330E0) as u32);
+        DaEnGreenCoin::at(actor).set_unk_5bc(DAT_803295D8 as u32);
+        DaEnGreenCoin::at(actor).set_unk_5c0(0);
+        DaEnGreenCoin::at(actor).set_unk_5c4(0);
         call1(FN_8016A5E0, (actor + 0x5C8) as u32);
-        platform::write_u32(actor + 0x5BC, DAT_80329548 as u32);
-        platform::write_u32(actor + 0x5E4, 0);
-        platform::write_u32(actor + 0x5E8, DAT_803295D8 as u32);
-        platform::write_u32(actor + 0x5EC, 0);
-        platform::write_u32(actor + 0x5F0, 0);
+        DaEnGreenCoin::at(actor).set_unk_5bc(DAT_80329548 as u32);
+        DaEnGreenCoin::at(actor).set_unk_5e4(0);
+        DaEnGreenCoin::at(actor).set_unk_5e8(DAT_803295D8 as u32);
+        DaEnGreenCoin::at(actor).set_unk_5ec(0);
+        DaEnGreenCoin::at(actor).set_unk_5f0(0);
         call1(FN_8016A5E0, (actor + 0x5F4) as u32);
-        platform::write_u32(actor + 0x5E8, DAT_80329518 as u32);
-        platform::write_u32(actor + 0x610, 0);
+        DaEnGreenCoin::at(actor).set_unk_5e8(DAT_80329518 as u32);
+        DaEnGreenCoin::at(actor).set_unk_610(0);
     }
     actor
 }
@@ -366,7 +368,7 @@ pub unsafe fn fn_80a6be30(owner: usize, target: usize) {
             platform::read_u32(vtable + 0x6C) as usize,
             other as u32,
         ) as usize;
-        platform::write_u8(destination + 0x622, platform::read_u8(type_ptr));
+        DaEnGreenCoinDestination::at(destination).set_unk_622(platform::read_u8(type_ptr));
     }
 }
 
@@ -409,8 +411,8 @@ pub unsafe fn fn_80a6be90(actor: usize) -> u32 {
     }
 
     let counter_manager = platform::read_u32(DAT_80429F10) as usize;
-    let counter = platform::read_u32(counter_manager + 0x134).wrapping_add(1);
-    platform::write_u32(counter_manager + 0x134, counter);
+    let counter = Unk80429F10::at(counter_manager).unk_134().wrapping_add(1);
+    Unk80429F10::at(counter_manager).set_unk_134(counter);
     let mut slot = counter as u16;
     DaEnGreenCoin::at(actor).set_unk_620(slot);
     if slot > 7 {
@@ -465,12 +467,12 @@ pub unsafe fn fn_80a6be90(actor: usize) -> u32 {
             0,
         );
         let event_manager = platform::read_u32(DAT_80429D40) as usize;
-        platform::write_u32(event_manager + 0x24, 1);
+        Unk80429D40::at(event_manager).set_unk_24(1);
         if call2(FN_80066A40, event_manager as u32, 2) != 0 {
             let scene = platform::read_u32(DAT_80429E00) as usize;
             let mut burst = crate::platform::GuestLocal::new( [0u32; 3]);
-            burst[0] = platform::read_u32(scene + 0x48);
-            burst[1] = platform::read_u32(scene + 0x4C);
+            burst[0] = platform::read_u32(scene + FBase::OFFSET_MANAGER + 56);
+            burst[1] = platform::read_u32(scene + FBase::OFFSET_MANAGER + 60);
             burst[2] = platform::read_u32(crate::platform::rel(DAT_80B2D87C));
             let mut burst_out = crate::platform::GuestLocal::new( [0u32; 2]);
             call2(

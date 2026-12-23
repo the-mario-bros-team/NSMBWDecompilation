@@ -9,6 +9,7 @@ use crate::game::enemies::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEn, DaEnJumpdai};
 use crate::game::layouts::{FBase};
+use crate::game::layouts::{DaEnJumpdaiArrays, DaEnJumpdaiBase, DaEnJumpdaiCurrent, DaEnJumpdaiFlags, DaPlBase};
 
 
 /// Constructs the `0x670`-byte `jump_step` platform in place.
@@ -44,16 +45,16 @@ pub unsafe fn fn_80a95d90(object: usize) -> usize {
     // inferred: the base constructor takes the new object in `r3`.
     call1(FN_8009EB10, object as u32);
     platform::write_u32(object + crate::game::layouts::DActor::OFFSET_VPTR, crate::platform::rel(VT_80B51274) as u32);
-    platform::write_u32(object + 0x528, crate::platform::rel(VT_80B51518) as u32);
-    platform::write_u32(object + 0x52C, object as u32);
-    call1(FN_80069020, (object + 0x530) as u32);
-    platform::write_u32(object + 0x54C, 0);
-    call1(FN_80169CD0, (object + 0x550) as u32);
+    platform::write_u32(object + DaEnJumpdai::OFFSET_OWNER_PAIR, crate::platform::rel(VT_80B51518) as u32);
+    platform::write_u32(object + DaEnJumpdai::OFFSET_OWNER_PAIR_BACK, object as u32);
+    call1(FN_80069020, (object + DaEnJumpdai::OFFSET_MODEL_HOLDER) as u32);
+    DaEnJumpdai::at(object).set_resource_handle(0);
+    call1(FN_80169CD0, (object + DaEnJumpdai::OFFSET_ANIM_HOLDER) as u32);
     call1(FN_8016A740, (object + 0x638) as u32);
-    platform::write_u32(object + 0x654, VT_80317860 as u32);
-    platform::write_u32(object + 0x664, platform::read_u32(crate::platform::rel(DAT_80B2ECD4)));
-    platform::write_u32(object + 0x668, 0);
-    platform::write_u32(object + 0x66C, 0);
+    DaEnJumpdai::at(object).set_anim_controller(VT_80317860 as u32);
+    DaEnJumpdai::at(object).set_unk_664(platform::read_u32(crate::platform::rel(DAT_80B2ECD4)));
+    DaEnJumpdai::at(object).set_unk_668(0);
+    DaEnJumpdai::at(object).set_unk_66c(0);
     object
 }
 
@@ -480,10 +481,10 @@ pub unsafe fn fn_80a968d0(actor: usize) {
 /// high - the stride and all four stores are explicit.
 pub unsafe fn fn_80a96990(actor: usize, slot: i32) {
     let base = actor + slot as usize * 2;
-    platform::write_u16(base + 0x624, 0);
-    platform::write_u16(base + 0x61C, 0);
-    platform::write_u16(base + 0x608, 0);
-    platform::write_u16(base + 0x612, 8);
+    DaEnJumpdaiBase::at(base as usize).set_unk_624(0);
+    DaEnJumpdaiBase::at(base as usize).set_unk_61c(0);
+    DaEnJumpdaiBase::at(base as usize).set_unk_608(0);
+    DaEnJumpdaiBase::at(base as usize).set_unk_612(8);
 }
 
 /// Steps the platform yaw toward zero while the drift flag is set.
@@ -1035,7 +1036,7 @@ pub unsafe fn fn_80a96dc0(this: usize, mode: u32, slot: i32) {
         call1(W146_FN_8005FA60, slot as u32) as usize
     };
 
-    if platform::read_u32(player + 0x274) & 0x3C00_0000 != 0
+    if platform::read_u32(player + DActor::OFFSET_BC + 136) & 0x3C00_0000 != 0
         || call2(FN_80056CF0, player as u32, 4) != 0
         || call2(FN_80056CF0, player as u32, 6) != 0
     {
@@ -1048,7 +1049,7 @@ pub unsafe fn fn_80a96dc0(this: usize, mode: u32, slot: i32) {
     let index = slot as usize;
     let mut armed = false;
 
-    if call1(W146_FN_8005E6F0, (player + 0xEA4) as u32) != 0 {
+    if call1(W146_FN_8005E6F0, (player + DaPlBase::OFFSET_UNK_EA4) as u32) != 0 {
         if read_i16(this + index * 2 + 0x624) != 3 {
             let speed = if DaEnJumpdai::at(this).collapse_timer() < 7 {
                 let difference =
@@ -1466,21 +1467,21 @@ pub unsafe fn fn_80a965d0(rec_a: usize, rec_b: usize) {
         return;
     }
     let flags = this.wrapping_add(pair_offset);
-    if platform::read_u16(flags + 0x61C) != 0 || platform::read_u16(flags + 0x612) != 0 {
+    if DaEnJumpdaiFlags::at(flags as usize).unk_61c() != 0 || DaEnJumpdaiFlags::at(flags as usize).unk_612() != 0 {
         return;
     }
     if crate::platform::in_frame(crate::platform::rel(0x80A9_6500u32), || fn_80a96500(this, rec_a, player)) == 0 {
         return;
     }
 
-    platform::write_u16(flags + 0x61C, mark);
+    DaEnJumpdaiFlags::at(flags as usize).set_unk_61c(mark);
     let arrays = this.wrapping_add(word_offset);
-    platform::write_u32(arrays + 0x5C0, DBaseActor::at(player).pos().x().to_bits());
-    platform::write_u32(arrays + 0x5DC, crate::game::layouts::DBaseActor::at(this as usize).pos().x().to_bits());
+    DaEnJumpdaiArrays::at(arrays as usize).set_unk_5c0(DBaseActor::at(player).pos().x().to_bits());
+    DaEnJumpdaiArrays::at(arrays as usize).set_unk_5dc(crate::game::layouts::DBaseActor::at(this as usize).pos().x().to_bits());
     DaEnJumpdai::at(this).set_hit_flag((1) as i16);
     DBaseActor::at(player).set_forward_speed(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2ECD4))));
     if call1(W153_FN_8005E740, (player + 0xEA4) as u32) != 0 {
-        platform::write_u16(flags + 0x608, 1);
+        DaEnJumpdaiFlags::at(flags as usize).set_unk_608(1);
     }
 }
 
@@ -1640,7 +1641,7 @@ pub unsafe fn fn_80a97f60() -> usize {
 pub unsafe fn fn_80a98050(node: usize) -> usize {
     let mut current = node;
     for _ in 0..5 {
-        let owner = platform::read_u32(current + 0x30) as usize;
+        let owner = DaEnJumpdaiCurrent::at(current as usize).unk_30() as usize;
         let vtable = platform::read_u32(owner) as usize;
         if call1(platform::read_u32(vtable + 0xC) as usize, owner as u32) != 0 {
             return current;

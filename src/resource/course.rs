@@ -85,6 +85,7 @@
 //!
 //! `GX`, `BRRES` and `r13` are defined in `docs/GLOSSARY.md`.
 
+use crate::game::layouts::{CourseSec1Entry, CourseSec2Entry, CourseSec2bEntry, CourseSec3Entry, CourseSec4bEntry, CourseStage};
 use crate::engine::startup::SDA_BASE;
 use crate::platform::{
     self, read_i32, read_u16, read_u32, read_u8, write_f32, write_u16,
@@ -514,16 +515,17 @@ pub unsafe fn object_tile_id(id: u32, remap: u32) -> u32 {
 /// medium - the loop is certain; the section number is inferred from the
 /// [`crate::game::stage::parse_course_file`] layout.
 pub unsafe fn section1_entry_by_id(stage: usize, id: u32) -> usize {
+    let stage_view = CourseStage::at(stage);
     // inferred: the five section numbers below follow the pointer/count pairs
     // written by crate::game::stage::parse_course_file.
-    let mut remaining = read_i32(stage + 0x80);
-    let base = read_u32(stage + 0x10) as usize;
+    let mut remaining = stage_view.unk_80();
+    let base = stage_view.unk_10() as usize;
     let mut entry = base;
     loop {
         if remaining == 0 {
             return base;
         }
-        if (read_u16(entry + 0x10) & 0xff) as u32 == id {
+        if (CourseSec1Entry::at(entry).unk_10() & 0xff) as u32 == id {
             return entry;
         }
         entry += 0x18;
@@ -560,13 +562,14 @@ pub unsafe fn section1_entry_by_id(stage: usize, id: u32) -> usize {
 /// # Confidence
 /// medium - loop observed; section number inferred from the course layout.
 pub unsafe fn section2_entry_by_id(stage: usize, id: u32) -> usize {
-    let mut remaining = read_i32(stage + 0x88);
-    let mut entry = read_u32(stage + 0x18) as usize;
+    let stage_view = CourseStage::at(stage);
+    let mut remaining = stage_view.unk_88();
+    let mut entry = stage_view.unk_18() as usize;
     loop {
         if remaining == 0 {
             return 0;
         }
-        if read_u16(entry) as u32 == id {
+        if CourseSec2Entry::at(entry).unk_0() as u32 == id {
             return entry;
         }
         entry += 0x18;
@@ -597,13 +600,14 @@ pub unsafe fn section2_entry_by_id(stage: usize, id: u32) -> usize {
 /// # Confidence
 /// medium - loop observed; section number inferred from the course layout.
 pub unsafe fn section2b_entry_by_id(stage: usize, id: u32) -> usize {
-    let mut remaining = read_i32(stage + 0x8c);
-    let mut entry = read_u32(stage + 0x1c) as usize;
+    let stage_view = CourseStage::at(stage);
+    let mut remaining = stage_view.unk_8c();
+    let mut entry = stage_view.unk_1c() as usize;
     loop {
         if remaining == 0 {
             return 0;
         }
-        if read_u16(entry) as u32 == id {
+        if CourseSec2bEntry::at(entry).unk_0() as u32 == id {
             return entry;
         }
         entry += 0x18;
@@ -639,13 +643,14 @@ pub unsafe fn section2b_entry_by_id(stage: usize, id: u32) -> usize {
 /// # Confidence
 /// medium - loop observed; section number inferred from the course layout.
 pub unsafe fn section3_entry_by_id(stage: usize, id: u32) -> usize {
-    let mut remaining = read_i32(stage + 0x90);
-    let mut entry = read_u32(stage + 0x20) as usize;
+    let stage_view = CourseStage::at(stage);
+    let mut remaining = stage_view.unk_90();
+    let mut entry = stage_view.unk_20() as usize;
     if remaining <= 0 {
         return 0;
     }
     loop {
-        if read_u8(entry + 8) as u32 == id {
+        if CourseSec3Entry::at(entry).unk_8() as u32 == id {
             return entry;
         }
         entry += 0x14;
@@ -696,13 +701,14 @@ pub unsafe fn section3_entry_by_id(stage: usize, id: u32) -> usize {
 /// medium - the scan is certain; the fixed-point layout and the float
 /// conversion are observed but the coordinate's unit is unknown.
 pub unsafe fn section4b_entry_by_id(stage: usize, id: u32, out: usize) -> usize {
-    let mut remaining = read_i32(stage + 0x9c);
-    let mut entry = read_u32(stage + 0x2c) as usize;
+    let stage_view = CourseStage::at(stage);
+    let mut remaining = (stage_view.unk_9c() as i32);
+    let mut entry = stage_view.unk_2c() as usize;
     loop {
         if remaining == 0 {
             return 0;
         }
-        if read_u8(entry + 0xc) as u32 == id {
+        if CourseSec4bEntry::at(entry).unk_c() as u32 == id {
             break;
         }
         entry += 0x18;
@@ -716,11 +722,11 @@ pub unsafe fn section4b_entry_by_id(stage: usize, id: u32, out: usize) -> usize 
         let bias_x = read_f64(D_FIXED_BIAS_X);
         let bias_z = read_f64(D_FIXED_BIAS_Z);
 
-        let x = k + read_u16(entry) as u32 as f64 - bias_x;
-        let neg_y = 0u32.wrapping_sub(read_u16(entry + 2) as u32) ^ 0x8000_0000;
+        let x = k + CourseSec4bEntry::at(entry).unk_0() as u32 as f64 - bias_x;
+        let neg_y = 0u32.wrapping_sub(CourseSec4bEntry::at(entry).unk_2() as u32) ^ 0x8000_0000;
         let y = k + neg_y as f64 - bias_z;
-        let z = k + read_u16(entry + 4) as u32 as f64 - bias_x;
-        let w = k + read_u16(entry + 6) as u32 as f64 - bias_x;
+        let z = k + CourseSec4bEntry::at(entry).unk_4() as u32 as f64 - bias_x;
+        let w = k + CourseSec4bEntry::at(entry).unk_6() as u32 as f64 - bias_x;
 
         write_f32(out, x as f32);
         write_f32(out + 4, y as f32);
@@ -755,7 +761,8 @@ pub unsafe fn section4b_entry_by_id(stage: usize, id: u32, out: usize) -> usize 
 /// high - direct call and load.
 pub unsafe fn section4b_byte_c(stage: usize, id: u32) -> u8 {
     let entry = section4b_entry_by_id(stage, id, 0);
-    read_u8(entry + 0xc)
+    let entry_view = CourseSec4bEntry::at(entry);
+    entry_view.unk_c()
 }
 
 /// Returns byte `+0xD` of the section-4B entry with byte id `id`.
@@ -779,7 +786,8 @@ pub unsafe fn section4b_byte_c(stage: usize, id: u32) -> u8 {
 /// high - direct call and load.
 pub unsafe fn section4b_byte_d(stage: usize, id: u32) -> u8 {
     let entry = section4b_entry_by_id(stage, id, 0);
-    read_u8(entry + 0xd)
+    let entry_view = CourseSec4bEntry::at(entry);
+    entry_view.unk_d()
 }
 
 /// Returns byte `+0x12` of the section-4B entry with byte id `id`.
@@ -803,7 +811,8 @@ pub unsafe fn section4b_byte_d(stage: usize, id: u32) -> u8 {
 /// high - direct call and load.
 pub unsafe fn section4b_byte_12(stage: usize, id: u32) -> u8 {
     let entry = section4b_entry_by_id(stage, id, 0);
-    read_u8(entry + 0x12)
+    let entry_view = CourseSec4bEntry::at(entry);
+    entry_view.unk_12()
 }
 
 /// Returns byte `+0x13` of the section-4B entry with byte id `id`.
@@ -827,7 +836,8 @@ pub unsafe fn section4b_byte_12(stage: usize, id: u32) -> u8 {
 /// high - direct call and load.
 pub unsafe fn section4b_byte_13(stage: usize, id: u32) -> u8 {
     let entry = section4b_entry_by_id(stage, id, 0);
-    read_u8(entry + 0x13)
+    let entry_view = CourseSec4bEntry::at(entry);
+    entry_view.unk_13()
 }
 
 // ---------------------------------------------------------------------------
@@ -865,10 +875,11 @@ pub unsafe fn section4b_byte_13(stage: usize, id: u32) -> u8 {
 /// medium - the scan is certain; the helper's rectangle convention and the
 /// "area id" meaning of `+0xC` are inferred.
 pub unsafe fn section4b_entry_at_point(stage: usize, position: usize) -> u8 {
+    let stage_view = CourseStage::at(stage);
     let mut index = 0u32;
-    let mut entry = read_u32(stage + 0x2c) as usize;
+    let mut entry = stage_view.unk_2c() as usize;
     loop {
-        if read_u32(stage + 0x9c) <= index {
+        if stage_view.unk_9c() <= index {
             return 0xff;
         }
         let found = platform::call3(
@@ -883,7 +894,7 @@ pub unsafe fn section4b_entry_at_point(stage: usize, position: usize) -> u8 {
         entry += 0x18;
         index += 1;
     }
-    read_u8(entry + 0xc)
+    CourseSec4bEntry::at(entry).unk_c()
 }
 
 /// Finds the section-4B entry whose rectangle overlaps a short box.
@@ -914,10 +925,11 @@ pub unsafe fn section4b_entry_at_point(stage: usize, position: usize) -> u8 {
 /// medium - the scan is certain; the box layout comes from the caller
 /// `0x80068320` (`puVar17[1]`, `puVar17[2]`, two table-scaled `u16`s).
 pub unsafe fn section4b_entry_overlapping(stage: usize, box_addr: usize) -> u8 {
+    let stage_view = CourseStage::at(stage);
     let mut index = 0u32;
-    let mut entry = read_u32(stage + 0x2c) as usize;
+    let mut entry = stage_view.unk_2c() as usize;
     loop {
-        if read_u32(stage + 0x9c) <= index {
+        if stage_view.unk_9c() <= index {
             return 0;
         }
         let found = platform::call3(
@@ -932,5 +944,5 @@ pub unsafe fn section4b_entry_overlapping(stage: usize, box_addr: usize) -> u8 {
         entry += 0x18;
         index += 1;
     }
-    read_u8(entry + 0xc)
+    CourseSec4bEntry::at(entry).unk_c()
 }

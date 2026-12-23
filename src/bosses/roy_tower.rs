@@ -478,7 +478,7 @@ pub unsafe fn fn_80c4a4b0(this: usize, free_it: i32) -> usize {
 /// # Confidence
 /// medium - stores and calls are exact; field roles are inferred.
 pub unsafe fn fn_80c46970(actor: usize) -> u32 {
-    platform::call2(0x8016_A000, (actor + DEnTorideKokoopa::OFFSET_MODEL) as u32, (actor + DaEnBossRoy::OFFSET_UNK_E74) as u32);
+    platform::call2(0x8016_A000, (actor + DEnTorideKokoopa::OFFSET_MODEL) as u32, (actor + DaEnBossRoy::OFFSET_MODEL_CALLBACK) as u32);
 
     let light = platform::read_u32(crate::platform::rel(0x80C5_8D30));
     let base = platform::read_u32(crate::platform::rel(0x80C5_8D34));
@@ -581,8 +581,8 @@ pub unsafe fn fn_80c46840() -> usize {
     if this != 0 {
         platform::call1(0x800A_88A0, this as u32);
         platform::write_u32(this + DaEnBossRoy::OFFSET_VPTR, crate::platform::rel(0x80C6_9A00));
-        platform::write_u32(this + DaEnBossRoy::OFFSET_UNK_E74, crate::platform::rel(0x80C6_A058));
-        DaEnBossRoy::at(this).set_unk_e78(this as u32);
+        platform::write_u32(this + DaEnBossRoy::OFFSET_MODEL_CALLBACK, crate::platform::rel(0x80C6_A058));
+        DaEnBossRoy::at(this).set_self_ptr(this as u32);
         platform::call5(
             0x802D_C9A0,
             (this + DaEnBossRoy::OFFSET_UNK_EA8) as u32,

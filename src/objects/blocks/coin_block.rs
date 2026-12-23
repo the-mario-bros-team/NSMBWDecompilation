@@ -8,6 +8,7 @@
 use crate::ui::hud::*;
 use crate::game::layouts::{DActorMultiState};
 use crate::game::layouts::{DaEnObjCoinBlock};
+use crate::game::layouts::{DaEnObjCoinBlockCandidate, DaEnObjCoinBlockRecord, DaPlBase};
 
 
 // ---------------------------------------------------------------------------
@@ -53,9 +54,9 @@ pub unsafe fn fn_80036930(this: usize) {
         if record == 0 {
             break;
         }
-        if DaEnObjCoinBlock::at(this).unk_724() == platform::read_u32(record + 0x3D0) {
-            let count = platform::read_u32(record + 0x3E4).wrapping_add(1);
-            platform::write_u32(record + 0x3E4, count);
+        if DaEnObjCoinBlock::at(this).unk_724() == DaEnObjCoinBlockRecord::at(record).unk_3d0() {
+            let count = DaEnObjCoinBlockRecord::at(record).unk_3e4().wrapping_add(1);
+            DaEnObjCoinBlockRecord::at(record).set_unk_3e4(count);
             return;
         }
     }
@@ -67,9 +68,9 @@ pub unsafe fn fn_80036930(this: usize) {
         if record == 0 {
             return;
         }
-        if DaEnObjCoinBlock::at(this).unk_724() == platform::read_u32(record + 0x3D0) {
-            let count = platform::read_u32(record + 0x3E4).wrapping_add(1);
-            platform::write_u32(record + 0x3E4, count);
+        if DaEnObjCoinBlock::at(this).unk_724() == DaEnObjCoinBlockRecord::at(record).unk_3d0() {
+            let count = DaEnObjCoinBlockRecord::at(record).unk_3e4().wrapping_add(1);
+            DaEnObjCoinBlockRecord::at(record).set_unk_3e4(count);
             return;
         }
     }
@@ -143,7 +144,7 @@ pub unsafe fn fn_800369d0(this: usize) {
 /// Reports whether the actor is still "held", retiring or re-arming itself.
 ///
 /// Bit 0 of `+0x60C` selects the branch. While it is clear, the `+0x534` node
-/// is removed from its list by `0x8007F900`... which is the *insert* body, so
+/// is passed to `0x8007F900`, which is the *insert* body, so
 /// the body actually re-links (and therefore re-arms) the node; when the bit is
 /// set, the scene is simply marked active through `0x80162510` and the node is
 /// left alone. The return value is the inverted bit: `0` when the node was
@@ -191,10 +192,10 @@ pub unsafe fn fn_80036a70(this: usize) -> u32 {
 /// reads the digit mode from `fn_800212c0(this)`:
 ///
 /// * mode `3` always commits.
-/// * mode `1`/`2`/`4`..`6` commit when the record returned by
+/// * any other non-zero mode commits when the record returned by
 ///   `0x8005F900(+0x694)` has `+0x1090` (as a signed byte) equal to `1`, `2`,
 ///   `4`, `5` or `6`.
-/// * any other mode leaves the two `+0x68A`/`+0x689` bytes untouched.
+/// * mode `0` leaves the two `+0x68A`/`+0x689` bytes untouched.
 ///
 /// Committing builds a 16-byte stack record - `x = (+0xAC - 8.0) + +0x624`,
 /// `y = (8.0 + +0xB0) + +0x628`, the `+0x68D` mode byte, two constant `1`
@@ -261,7 +262,7 @@ pub unsafe fn fn_80036ab0(this: usize) {
     ) as usize;
     let mut commit = mode == 3;
     if !commit {
-        let variant = platform::read_u32(record + 0x1090) as i8 as i32;
+        let variant = DaPlBase::at(record).powerup() as i8 as i32;
         let window = (variant.wrapping_sub(4) as u32) & 0xFF;
         if variant == 1 || variant == 2 || window <= 2 {
             commit = true;
@@ -320,8 +321,8 @@ pub unsafe fn fn_80036ab0(this: usize) {
     }
 }
 
-/// Registers the `+0x534` transform with a constant descriptor and a zeroed
-/// extra vector, then resets the two animation cursors.
+/// Registers the `+0x534` transform with a constant descriptor and two trailing
+/// zero operands, then resets the two animation cursors.
 ///
 /// The descriptor depends only on `+0x710`: `0x803539BC` when it is `1`,
 /// else `0x803539A0`. The two byte arguments are copied verbatim into `+0x611`
@@ -400,7 +401,7 @@ pub unsafe fn fn_80036c90(this: usize, param_2: u32, param_3: u32) {
 /// Nothing.
 ///
 /// # Side effects
-/// Eight `f32` stores, three callback installs, one `0x8007FB10` registration
+/// Seven `f32` stores, three callback installs, one `0x8007FB10` registration
 /// and two cursor stores.
 ///
 /// # Safety
@@ -577,7 +578,7 @@ pub unsafe fn fn_80036e20(this: usize) {
     }
 }
 
-/// Resolves the `0x1E9` pool record selected by bits `4..7` of `+0x71C` and
+/// Resolves the `0x1E9` pool record whose bits `4..7` of `+0x04` equal `+0x71C` and
 /// copies its `+0x3EC..+0x3F4` triple, relative to the actor's own
 /// `+0x6F4..+0x6FC` triple, into `+0x700..+0x708`.
 ///
@@ -617,16 +618,16 @@ pub unsafe fn fn_80037060(this: usize) -> u32 {
         if candidate == 0 {
             return 0;
         }
-        if DaEnObjCoinBlock::at(this).record_id() == (platform::read_u32(candidate + 4) >> 4) & 0xF {
+        if DaEnObjCoinBlock::at(this).record_id() == (DaEnObjCoinBlockCandidate::at(candidate).unk_4() >> 4) & 0xF {
             record = candidate;
             break;
         }
     }
 
-    platform::write_u32(this + DaEnObjCoinBlock::OFFSET_RECORD_HANDLE, platform::read_u32(record + 0));
-    let x = platform::read_f32(record + 0x3EC);
-    let y = platform::read_f32(record + 0x3F0);
-    let z = platform::read_f32(record + 0x3F4);
+    platform::write_u32(this + DaEnObjCoinBlock::OFFSET_RECORD_HANDLE, DaEnObjCoinBlockRecord::at(record as usize).unk_0());
+    let x = DaEnObjCoinBlockRecord::at(record as usize).unk_3ec();
+    let y = DaEnObjCoinBlockRecord::at(record as usize).unk_3f0();
+    let z = DaEnObjCoinBlockRecord::at(record as usize).unk_3f4();
     platform::write_f32(this + DaEnObjCoinBlock::OFFSET_RECORD_OFFSET, DaEnObjCoinBlock::at(this).anchor_pos().x() - x);
     platform::write_f32(this + DaEnObjCoinBlock::OFFSET_RECORD_OFFSET + 4, DaEnObjCoinBlock::at(this).anchor_pos().y() - y);
     platform::write_f32(this + DaEnObjCoinBlock::OFFSET_RECORD_OFFSET + 8, DaEnObjCoinBlock::at(this).anchor_pos().z() - z);
@@ -670,15 +671,15 @@ pub unsafe fn fn_80037110(this: usize) -> u32 {
         if candidate == 0 {
             return 0;
         }
-        if DaEnObjCoinBlock::at(this).record_id() == platform::read_u32(candidate + 4) >> 24 {
+        if DaEnObjCoinBlock::at(this).record_id() == DaEnObjCoinBlockCandidate::at(candidate).unk_4() >> 24 {
             record = candidate;
             break;
         }
     }
 
-    platform::write_u32(this + DaEnObjCoinBlock::OFFSET_RECORD_HANDLE, platform::read_u32(record + 0));
-    platform::write_f32(this + DaEnObjCoinBlock::OFFSET_UNK_70C, platform::read_f32(record + 0x524));
-    platform::write_u32(this + DaEnObjCoinBlock::OFFSET_UNK_720, platform::read_u8(record + 0x5A1) as u32);
+    platform::write_u32(this + DaEnObjCoinBlock::OFFSET_RECORD_HANDLE, DaEnObjCoinBlockRecord::at(record as usize).unk_0());
+    platform::write_f32(this + DaEnObjCoinBlock::OFFSET_UNK_70C, DaEnObjCoinBlockRecord::at(record as usize).unk_524());
+    platform::write_u32(this + DaEnObjCoinBlock::OFFSET_UNK_720, DaEnObjCoinBlockRecord::at(record as usize).unk_5a1() as u32);
     1
 }
 
@@ -720,16 +721,16 @@ pub unsafe fn fn_80037190(this: usize) -> u32 {
         if candidate == 0 {
             return 0;
         }
-        if DaEnObjCoinBlock::at(this).record_id() == platform::read_u32(candidate + 0x4AC) {
+        if DaEnObjCoinBlock::at(this).record_id() == DaEnObjCoinBlockCandidate::at(candidate).unk_4ac() {
             record = candidate;
             break;
         }
     }
 
-    platform::write_u32(this + DaEnObjCoinBlock::OFFSET_RECORD_HANDLE, platform::read_u32(record + 0));
-    platform::write_f32(this + DaEnObjCoinBlock::OFFSET_RECORD_OFFSET, platform::read_f32(record + 0x470));
-    platform::write_f32(this + DaEnObjCoinBlock::OFFSET_RECORD_OFFSET + 4, platform::read_f32(record + 0x474));
-    platform::write_f32(this + DaEnObjCoinBlock::OFFSET_RECORD_OFFSET + 8, platform::read_f32(record + 0x478));
+    platform::write_u32(this + DaEnObjCoinBlock::OFFSET_RECORD_HANDLE, DaEnObjCoinBlockRecord::at(record as usize).unk_0());
+    platform::write_f32(this + DaEnObjCoinBlock::OFFSET_RECORD_OFFSET, DaEnObjCoinBlockRecord::at(record as usize).unk_470());
+    platform::write_f32(this + DaEnObjCoinBlock::OFFSET_RECORD_OFFSET + 4, DaEnObjCoinBlockRecord::at(record as usize).unk_474());
+    platform::write_f32(this + DaEnObjCoinBlock::OFFSET_RECORD_OFFSET + 8, DaEnObjCoinBlockRecord::at(record as usize).unk_478());
     1
 }
 
@@ -769,12 +770,12 @@ pub unsafe fn fn_80037220(this: usize) -> u32 {
     loop {
         let record = platform::call2(FN_80162D50, 0x1F7, previous as u32) as usize;
         if record != 0
-            && DaEnObjCoinBlock::at(this).record_id() == platform::read_u32(record + 0x6F8)
+            && DaEnObjCoinBlock::at(this).record_id() == DaEnObjCoinBlockRecord::at(record).unk_6f8()
         {
             DaEnObjCoinBlock::at(this).set_record_handle(platform::read_u32(record));
-            write_f32(this + DaEnObjCoinBlock::OFFSET_RECORD_OFFSET, read_f32(record + 0x62C));
-            write_f32(this + DaEnObjCoinBlock::OFFSET_RECORD_OFFSET + 4, read_f32(record + 0x630));
-            write_f32(this + DaEnObjCoinBlock::OFFSET_RECORD_OFFSET + 8, read_f32(record + 0x634));
+            write_f32(this + DaEnObjCoinBlock::OFFSET_RECORD_OFFSET, DaEnObjCoinBlockRecord::at(record).unk_62c());
+            write_f32(this + DaEnObjCoinBlock::OFFSET_RECORD_OFFSET + 4, DaEnObjCoinBlockRecord::at(record).unk_630());
+            write_f32(this + DaEnObjCoinBlock::OFFSET_RECORD_OFFSET + 8, DaEnObjCoinBlockRecord::at(record).unk_634());
             return 1;
         }
         if record == 0 {
@@ -814,12 +815,12 @@ pub unsafe fn fn_800372b0(this: usize) -> u32 {
     loop {
         let record = platform::call2(FN_80162D50, 0x1F8, previous as u32) as usize;
         if record != 0
-            && DaEnObjCoinBlock::at(this).record_id() == platform::read_u32(record + 0x6FC)
+            && DaEnObjCoinBlock::at(this).record_id() == DaEnObjCoinBlockRecord::at(record).unk_6fc()
         {
             DaEnObjCoinBlock::at(this).set_record_handle(platform::read_u32(record));
-            write_f32(this + DaEnObjCoinBlock::OFFSET_RECORD_OFFSET, read_f32(record + 0x62C));
-            write_f32(this + DaEnObjCoinBlock::OFFSET_RECORD_OFFSET + 4, read_f32(record + 0x630));
-            write_f32(this + DaEnObjCoinBlock::OFFSET_RECORD_OFFSET + 8, read_f32(record + 0x634));
+            write_f32(this + DaEnObjCoinBlock::OFFSET_RECORD_OFFSET, DaEnObjCoinBlockRecord::at(record).unk_62c());
+            write_f32(this + DaEnObjCoinBlock::OFFSET_RECORD_OFFSET + 4, DaEnObjCoinBlockRecord::at(record).unk_630());
+            write_f32(this + DaEnObjCoinBlock::OFFSET_RECORD_OFFSET + 8, DaEnObjCoinBlockRecord::at(record).unk_634());
             return 1;
         }
         if record == 0 {

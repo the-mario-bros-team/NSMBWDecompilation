@@ -137,6 +137,13 @@
       "evidence": "calc"
     },
     {
+      "offset": 108,
+      "size": 4,
+      "type": "u32",
+      "name": "next_rider",
+      "evidence": "link followed when walking the bodies riding a layer"
+    },
+    {
       "offset": 112,
       "size": 8,
       "type": "mVec2_c",

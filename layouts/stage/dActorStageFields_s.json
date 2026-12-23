@@ -1,0 +1,84 @@
+{
+  "name": "dActorStageFields_s",
+  "base": "dActor_c",
+  "size": null,
+  "fields": [
+    {
+      "offset": 916,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_394",
+      "evidence": "accessed as f32 in block_wind_tag.rs"
+    },
+    {
+      "offset": 920,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_398",
+      "evidence": "accessed as f32 in block_wind_tag.rs"
+    },
+    {
+      "offset": 988,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_3dc",
+      "evidence": "accessed as u8 in water_bubble_cannon.rs"
+    },
+    {
+      "offset": 1004,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_3ec",
+      "evidence": "accessed as f32 in light_base.rs"
+    },
+    {
+      "offset": 1008,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_3f0",
+      "evidence": "accessed as f32 in light_base.rs"
+    },
+    {
+      "offset": 1012,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_3f4",
+      "evidence": "accessed as f32 in light_base.rs"
+    },
+    {
+      "offset": 1076,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_434",
+      "evidence": "accessed as f32 in spin_child_base.rs"
+    },
+    {
+      "offset": 1316,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_524",
+      "evidence": "accessed as f32 in light_base.rs"
+    },
+    {
+      "offset": 1441,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_5a1",
+      "evidence": "accessed as u8 in light_base.rs"
+    },
+    {
+      "offset": 1892,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_764",
+      "evidence": "accessed as u32 in auto_scrool_swich.rs"
+    },
+    {
+      "offset": 5424,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_1530",
+      "evidence": "accessed as f32 in bg.rs"
+    }
+  ]
+}

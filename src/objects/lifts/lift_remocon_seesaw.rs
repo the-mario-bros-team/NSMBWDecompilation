@@ -8,6 +8,8 @@
 use crate::game::bases::*;
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DaLiftRemoconSeesaw};
+use crate::game::layouts::{DaPlBase};
+use crate::game::layouts::{FBase};
 
 
 /// Constructs the `0x560`-byte `remo_lift` actor in place.
@@ -314,7 +316,7 @@ pub unsafe fn fn_806d1d30(actor: usize) {
     if rider != -1 {
         // observed: the C drops the index argument of 0x8005F900.
         let player = abi_call1!(0x8005_F900, rider as i32 as u32) as usize;
-        let raw = platform::read_u32(player + 0x14D4) as u8 as i8;
+        let raw = DaPlBase::at(player).unk_14d4() as u8 as i8;
         count = raw.wrapping_add(1) as u32;
     }
 
@@ -501,7 +503,7 @@ pub unsafe fn fn_806d1ed0(this: usize) -> u32 {
 /// argument pattern is reproduced (the file's `call_f64x5_u32x5` shim).
 pub unsafe fn fn_806d16b0(this: usize) -> u32 {
     // observed: the variant flag is latched before the two setup calls.
-    let tall = platform::read_u16(this + 8) == 0x1FD;
+    let tall = platform::read_u16(this + FBase::OFFSET_PROFILE_NAME) == 0x1FD;
 
     crate::platform::in_frame(crate::platform::rel(0x806D_1B10u32), || fn_806d1b10(this));
     abi_call1!(0x8004_3CA0, this);
@@ -530,7 +532,7 @@ pub unsafe fn fn_806d16b0(this: usize) -> u32 {
         platform::read_f32(crate::platform::rel(0x807C_B520)) as f64,
         height as f64,
         -(height as f64),
-        (this + 0x3D0) as u32,
+        (this + DaLiftRemoconSeesaw::OFFSET_UNK_3D0) as u32,
         this as u32,
         0,
         1,
@@ -541,7 +543,7 @@ pub unsafe fn fn_806d16b0(this: usize) -> u32 {
     DaLiftRemoconSeesaw::at(this).set_unk_438(platform::read_f32(crate::platform::rel(0x807C_B524)) + height);
     DaLiftRemoconSeesaw::at(this).set_unk_434(3);
     DaLiftRemoconSeesaw::at(this).set_unk_43c(0);
-    vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8082_D590));
+    vmethod1(this + DaLiftRemoconSeesaw::OFFSET_UNK_394, 0x18, crate::platform::rel(0x8082_D590));
 
     // observed: `lfs f2,0xffffbb08(r4)` with `lis r4,0x8043` is the main.dol
     // float 0x8042BB08, added to both upper bounds.
@@ -573,7 +575,8 @@ pub unsafe fn fn_806d16b0(this: usize) -> u32 {
 /// `0` while `+0x52C` is still non-zero.
 ///
 /// # Side effects
-/// When the gate passes it clears `+0x52C`, calls `0x800B3750(riders, 0, 0x14)`,
+/// When `riders >= 0` and the gate at `0x80043A30` passes, it clears `+0x52C`.
+/// Once `+0x52C` is zero and `riders != -1`, it calls `0x800B3750(riders, 0, 0x14)`,
 /// posts sound `0x2A7` through `0x80198C30`, and resets `+0x534`/`+0x53C`.
 ///
 /// # Safety
@@ -649,8 +652,8 @@ pub unsafe fn fn_806d2330(actor: usize) {
 /// three-frame debounce it computes the pointer angle through `0x806D1ED0`,
 /// checks it against a `±910` band around the centre `+0x54C`, and then walks
 /// the current angle `+0x54A` toward the clamped target (`±0x1A2C`) one `0x600`
-/// quantum at a time. Each completed move plays cue `683`, resets the
-/// eight-tick counter and rumbles every player in the incoming mask. The angle
+/// quantum at a time. Each completed move plays cue `683` and rumbles every player in the
+/// incoming mask. The angle
 /// is mirrored, negated, into the model yaw `+0x104`.
 ///
 /// # Original

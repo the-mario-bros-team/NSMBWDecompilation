@@ -113,7 +113,7 @@ pub unsafe fn fn_80681600() -> usize {
 
     abi_call1!(0x800D_B6F0, object + 0x3E4);
     abi_call1!(0x8006_9020, object + 0x458);
-    platform::write_u32(object + 0x474, 0);
+    DaFloorGyration::at(object).set_unk_474(0);
     abi_call1!(0x8016_9CD0, object + 0x478);
 
     object
@@ -205,8 +205,8 @@ pub unsafe fn fn_80681c50(this: usize) {
     let zero = platform::read_f32(crate::platform::rel(0x807C_96FC));
     DaFloorGyration::at(this).set_unk_4cc(0);
     for slot in 0..4usize {
-        platform::write_f32(this + 0x4DC + slot * 4, zero);
-        platform::write_u8(this + 0x4EC + slot, 0);
+        platform::write_f32(this + DaFloorGyration::OFFSET_UNK_4DC + slot * 4, zero);
+        platform::write_u8(this + DaFloorGyration::OFFSET_UNK_4EC + slot, 0);
     }
 
     // observed: the node walk reads `next` at +0x00 and the child at +0x04.
@@ -214,7 +214,7 @@ pub unsafe fn fn_80681c50(this: usize) {
     while node != 0 {
         let child = platform::read_u32(node + 4) as usize;
         if child != 0 {
-            let kind = platform::read_u8(child + 0x38C);
+            let kind = DActor::at(child).kind();
             if kind == 1 || kind == 2 {
                 // inferred: the virtual returns a pointer to a one-byte slot
                 // index; -1 means "no slot".
@@ -222,7 +222,7 @@ pub unsafe fn fn_80681c50(this: usize) {
                     abi_call1!(ptr_at(ptr_at(child + 0x60) + 0x6C), child as u32) as usize;
                 let index = platform::read_u8(slot_ptr) as i8;
                 if index != -1 {
-                    platform::write_u8(this + 0x4EC + index as usize, 1);
+                    platform::write_u8(this + DaFloorGyration::OFFSET_UNK_4EC + index as usize, 1);
                 }
             }
         }
@@ -232,8 +232,8 @@ pub unsafe fn fn_80681c50(this: usize) {
     let inverse256 = platform::read_f32(crate::platform::rel(0x807C_970C));
     let half = platform::read_f32(crate::platform::rel(0x807C_9710));
     for slot in 0..4usize {
-        if platform::read_u8(this + 0x4F0 + slot) == 1
-            && platform::read_u8(this + 0x4EC + slot) == 0
+        if platform::read_u8(this + DaFloorGyration::OFFSET_UNK_4F0 + slot) == 1
+            && platform::read_u8(this + DaFloorGyration::OFFSET_UNK_4EC + slot) == 0
         {
             // observed: `lha 0x4D0` -> `sth` -> `psq_l ...,qr3`.
             let angle = DaFloorGyration::at(this).unk_4d0();
@@ -242,7 +242,7 @@ pub unsafe fn fn_80681c50(this: usize) {
             if DActor::at(this).facing() == 0 {
                 value = -value;
             }
-            platform::write_f32(this + 0x4DC + slot * 4, half * value);
+            platform::write_f32(this + DaFloorGyration::OFFSET_UNK_4DC + slot * 4, half * value);
             DaFloorGyration::at(this).set_unk_4cc(1);
         }
     }
@@ -250,8 +250,8 @@ pub unsafe fn fn_80681c50(this: usize) {
     // observed: four byte copies, no clear of the source array.
     for slot in 0..4usize {
         platform::write_u8(
-            this + 0x4F0 + slot,
-            platform::read_u8(this + 0x4EC + slot),
+            this + DaFloorGyration::OFFSET_UNK_4F0 + slot,
+            platform::read_u8(this + DaFloorGyration::OFFSET_UNK_4EC + slot),
         );
     }
 }

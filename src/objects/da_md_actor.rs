@@ -9,6 +9,7 @@ use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
 use crate::game::layouts::{DaMdActor};
+use crate::game::layouts::{DaMdActorEntry, DaMdActorThis};
 
 
 /// Allocates and constructs the `0xBEC0`-byte actor with vtable `0x80801210`.
@@ -407,10 +408,10 @@ pub unsafe fn fn_806f42f0(this: usize) -> u32 {
     let mut node = this + 0x1F4;
     let mut index = 0i32;
     while index < count {
-        if platform::read_u32(entry + 0xBC34) != 0
-            || platform::read_u32(entry + 0xBCD4) != 0
-            || platform::read_u32(entry + 0xBD74) != 0
-            || platform::read_u32(entry + 0xBE14) != 0
+        if DaMdActorEntry::at(entry as usize).unk_bc34() != 0
+            || DaMdActorEntry::at(entry as usize).unk_bcd4() != 0
+            || DaMdActorEntry::at(entry as usize).unk_bd74() != 0
+            || DaMdActorEntry::at(entry as usize).unk_be14() != 0
         {
             let mut origin = [
                 platform::read_f32(crate::platform::rel(0x807C_C114)),
@@ -488,11 +489,11 @@ pub unsafe fn fn_806f42f0(this: usize) -> u32 {
 /// final vtable differs.
 pub unsafe fn fn_806f3010(this: usize) -> usize {
     platform::write_u32(this, 0x8032_95D8);
-    platform::write_u32(this + 0x04, 0);
-    platform::write_u32(this + 0x08, 0);
+    DaMdActorThis::at(this).set_unk_4(0);
+    DaMdActorThis::at(this).set_unk_8(0);
     // unknown: 0x8016A5E0 constructs the embedded sub-object at +0x0C.
     abi_call1!(0x8016_A5E0, this + 0x0C);
-    platform::write_u32(this + 0x28, 0);
+    DaMdActorThis::at(this).set_unk_28(0);
     platform::write_u32(this, 0x8032_9578);
     this
 }
@@ -523,10 +524,10 @@ pub unsafe fn fn_806f3010(this: usize) -> usize {
 /// `0x80329518` in place of `0x80329578`.
 pub unsafe fn fn_806f3080(this: usize) -> usize {
     platform::write_u32(this, 0x8032_95D8);
-    platform::write_u32(this + 0x04, 0);
-    platform::write_u32(this + 0x08, 0);
+    DaMdActorThis::at(this).set_unk_4(0);
+    DaMdActorThis::at(this).set_unk_8(0);
     abi_call1!(0x8016_A5E0, this + 0x0C);
-    platform::write_u32(this + 0x28, 0);
+    DaMdActorThis::at(this).set_unk_28(0);
     platform::write_u32(this, 0x8032_9518);
     this
 }

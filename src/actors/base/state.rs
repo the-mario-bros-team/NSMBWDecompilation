@@ -20,7 +20,9 @@ mod from_path {
 
 
 /// Destructs an `sStateIDChkIf_c` (nothing to release), freeing it when
-/// `release` is positive. Returns `this`.
+/// `release` is positive.
+///
+/// Returns `this`.
 ///
 /// # Original
 /// - Ghidra: `FUN_8000FE90` at `0x8000FE90` (64 bytes)
@@ -51,7 +53,9 @@ pub unsafe fn fn_8000fe90(this: usize, release: i32) -> usize {
     this
 }
 
-/// Destructs an `sStateIDChk_c`, freeing it when `release` is positive. Returns
+/// Destructs an `sStateIDChk_c`, freeing it when `release` is positive.
+///
+/// Returns
 /// `this`.
 ///
 /// # Original
@@ -82,7 +86,9 @@ pub unsafe fn fn_8000fed0(this: usize, release: i32) -> usize {
 }
 
 /// Destructs an `sStateMethodUsr_FI_c` (the method runner with three member
-/// callbacks), freeing it when `release` is positive. Returns `this`.
+/// callbacks), freeing it when `release` is positive.
+///
+/// Returns `this`.
 ///
 /// # Original
 /// - Ghidra: `FUN_8000FF10` at `0x8000FF10` (88 bytes)
@@ -116,7 +122,9 @@ pub unsafe fn fn_8000ff10(this: usize, release: i32) -> usize {
     this
 }
 
-/// Destructs an `sStateIf_c`, freeing it when `release` is positive. Returns
+/// Destructs an `sStateIf_c`, freeing it when `release` is positive.
+///
+/// Returns
 /// `this`.
 ///
 /// # Original
@@ -151,13 +159,16 @@ pub use from_task::*;
 
 /// The functions that came from `src/game/task.rs`.
 mod from_task {
+    use crate::game::layouts::{SStateID};
     use crate::game::layouts::{SStateMethod};
     use crate::game::task::*;
 
 
 /// Runs a phase's steps (`sPhase_c::callMethod`) from where it stopped last
 /// time: each step returns 1 when done; the first other result is returned and
-/// that step is retried next call. Returns 2 when all steps are done.
+/// that step is retried next call.
+///
+/// Returns 2 when all steps are done.
 ///
 /// # Original
 /// - Ghidra: `FUN_8015f620` at `0x8015f620` (164 bytes)
@@ -235,7 +246,9 @@ pub unsafe fn keys_equal(a: usize, b: usize) -> u32 {
 }
 
 /// Constructs an `sStateID_c` with a name like `"dActorState_c::StateID_Wait"`
-/// and gives it the next state number. A null name gets number 0, the "no
+/// and gives it the next state number.
+///
+/// A null name gets number 0, the "no
 /// state" ID.
 ///
 /// # Original
@@ -261,7 +274,7 @@ pub unsafe fn keys_equal(a: usize, b: usize) -> u32 {
 /// high - the counter increment and the `name == 0` bypass are explicit.
 pub unsafe fn state_descriptor_init(this: usize, name: u32) {
     platform::write_u32(this, VTABLE_STATE_DESCRIPTOR);
-    platform::write_u32(this + 4, name);
+    SStateID::at(this).set_name(name);
 
     let id = if name == 0 {
         0
@@ -270,7 +283,7 @@ pub unsafe fn state_descriptor_init(this: usize, name: u32) {
         platform::write_i32(G_STATE_DESCRIPTOR_COUNTER, next);
         next
     };
-    platform::write_u32(this + 8, id as u32);
+    SStateID::at(this).set_number(id as u32);
 }
 
 /// Destructs an `sStateID_c`, freeing it when `free` is positive.
@@ -325,7 +338,7 @@ pub unsafe fn state_descriptor_release(this: usize, free: i32) -> usize {
 /// # Confidence
 /// high - single load.
 pub unsafe fn state_descriptor_id(this: usize) -> u32 {
-    platform::read_u32(this + 8)
+    SStateID::at(this).number()
 }
 
 /// Constructs an `sStateMethod_c`, the state machine runner: it keeps the ID

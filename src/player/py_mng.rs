@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{PlUnk8008e3d0, PlUnk8042a008, PlUnk8042a070};
+use crate::game::layouts::{DBgParameter, DInfo, DScStage, PlUnk80429fc0, PlUnkRecord3b0};
 use crate::game::layouts::{DAcPy, DActor, DBaseActor, DaPlBase, FBase};
 use crate::game::player::*;
 
@@ -1017,7 +1019,9 @@ pub unsafe fn fn_8005ffb0() -> u8 {
 
 /// Resolves the stage-area record for `index`/`slot`, takes its `+0x00`/`+0x02`
 /// halfwords as the base X and (negated) Y, then adds the `0xC`-stride nudge
-/// selected by the record's `+0x0B` byte. A clear bit `0x40` in `+0x10` adds a
+/// selected by the record's `+0x0B` byte.
+///
+/// A clear bit `0x40` in `+0x10` adds a
 /// third X nudge.
 ///
 /// # Original
@@ -1047,7 +1051,7 @@ pub unsafe fn fn_8005ffb0() -> u8 {
 pub unsafe fn fn_8005ed90(out: usize, index: u32, slot: u32) {
     let table = platform::read_u32(W18_STAGE_TABLE_80429E98) as usize;
     let entry = table + index as usize * 0x3B0;
-    let area = if platform::read_u32(entry + 0x2C) == 0 {
+    let area = if PlUnkRecord3b0::at(entry as usize).unk_2c() == 0 {
         0
     } else {
         entry
@@ -1056,15 +1060,15 @@ pub unsafe fn fn_8005ed90(out: usize, index: u32, slot: u32) {
 
     // observed: `(double)CONCAT44(0x43300000, half) - 2^52` is a plain
     // unsigned-halfword to float conversion.
-    let x = u32::from(platform::read_u16(record)) as f32;
-    let y = -(u32::from(platform::read_u16(record + 2)) as f32);
+    let x = u32::from(PlUnk8008e3d0::at(record).unk_0()) as f32;
+    let y = -(u32::from(PlUnk8008e3d0::at(record).unk_2()) as f32);
 
     write_f32(out + 8, W98_PLACEMENT_Z_8042BA68);
     write_f32(out + 4, y);
     write_f32(out, x);
 
-    let flags = platform::read_u16(record + 0x10);
-    let nudge = platform::read_u8(record + 0xB) as usize * 0x0C;
+    let flags = PlUnk8008e3d0::at(record).unk_10();
+    let nudge = PlUnk8008e3d0::at(record).unk_b() as usize * 0x0C;
     let dx = read_f32(W98_NUDGE_X_802EF188 + nudge);
     let dy = read_f32(W98_NUDGE_Y_802EF18C + nudge);
     let placed_x = x + dx;
@@ -1108,8 +1112,8 @@ pub unsafe fn fn_8005ed90(out: usize, index: u32, slot: u32) {
 pub unsafe fn fn_8005ee90() -> u8 {
     let players = platform::read_u32(PLAYER_ARRAY_8042A1C8) as usize;
     let table = platform::read_u32(W18_STAGE_TABLE_80429E98) as usize;
-    let entry = table + u32::from(platform::read_u8(players + 0x120E)) as usize * 0x3B0;
-    let area = if platform::read_u32(entry + 0x2C) == 0 {
+    let entry = table + u32::from(DScStage::at(players).unk_120e()) as usize * 0x3B0;
+    let area = if PlUnkRecord3b0::at(entry as usize).unk_2c() == 0 {
         0
     } else {
         entry
@@ -1117,9 +1121,9 @@ pub unsafe fn fn_8005ee90() -> u8 {
     let record = platform::call2(
         0x8008_E3D0,
         area as u32,
-        u32::from(platform::read_u8(players + 0x1211)),
+        u32::from(DScStage::at(players).unk_1211()),
     ) as usize;
-    platform::read_u8(record + 0xB)
+    PlUnk8008e3d0::at(record).unk_b()
 }
 
 // ---------------------------------------------------------------------------
@@ -1295,7 +1299,7 @@ pub unsafe fn fn_8005f5c0() {
     }
 
     let ui = platform::read_u32(UI_80429FC0) as usize;
-    if platform::read_u8(ui + 0x18) != 0 {
+    if PlUnk80429fc0::at(ui).unk_18() != 0 {
         let mut any = false;
         for slot in 0..4u32 {
             if platform::read_u8(SDA_SLOT_MASK_80429CA8) & (1u8 << (slot & 0xFF)) == 0 {
@@ -1310,12 +1314,12 @@ pub unsafe fn fn_8005f5c0() {
             }
         }
         if !any {
-            platform::write_u16(ui + 0x1C, 0);
+            PlUnk80429fc0::at(ui).set_unk_1c(0);
         }
     }
 
     let input = platform::read_u32(W103_INPUT_80429FE8) as usize;
-    if platform::read_u32(input + 0x30) & 0x38 == 0 {
+    if PlUnk8042a008::at(input).unk_30() & 0x38 == 0 {
         platform::write_u32(W103_LATCH_80429CE0, 0);
     } else {
         if platform::read_u32(W103_LATCH_80429CE0) == 0 {
@@ -1324,7 +1328,7 @@ pub unsafe fn fn_8005f5c0() {
                 if actor == 0 {
                     continue;
                 }
-                let buttons = platform::read_u32(input + 0x30);
+                let buttons = PlUnk8042a008::at(input).unk_30();
                 if buttons & 0x20 != 0 {
                     fn_80056c70(actor, 0x8B);
                 } else if buttons & 8 != 0 {
@@ -1355,7 +1359,7 @@ pub unsafe fn fn_8005f5c0() {
     if mask != platform::read_u32(W103_CACHED_80429CDC) {
         let page = platform::read_u32(PAGE_OBJECT_8042A070) as usize;
         let value = if mask == 0 { 0u8 } else { 1u8 };
-        platform::write_u8(page + 0xC, value);
+        PlUnk8042a070::at(page).set_unk_c(value);
         platform::write_u32(W103_CACHED_80429CDC, mask);
     }
 
@@ -1418,8 +1422,8 @@ pub unsafe fn fn_8005ef50() {
     let manager = platform::read_u32(MANAGER_80429C94) as usize;
     // observed: all three branches read the two area bytes from the player
     // array, so they are resolved before the mode test.
-    let index = platform::read_u8(players + 0x120E);
-    let selector = platform::read_u8(players + 0x1211);
+    let index = DScStage::at(players).unk_120e();
+    let selector = DScStage::at(players).unk_1211();
 
     if mode == 0 || mode == 1 || mode == 0x17 {
         fn_8005b4a0(manager);
@@ -1434,11 +1438,11 @@ pub unsafe fn fn_8005ef50() {
                 platform::read_u8(platform::read_u32(record + 0xC) as usize + 0x11);
             if platform::read_u8(W88_BYTE_8042A21C) != 0 {
                 let notice = platform::read_u32(W98_NOTICE_80429F7C) as usize;
-                if platform::read_i32(notice + 0xAF4) >= 0 {
-                    base[0] = read_f32(notice + 0x10);
-                    base[1] = read_f32(notice + 0x14);
-                    base[2] = read_f32(notice + 0x18);
-                    facing = (platform::read_u32(notice + 0x1C) & 1) as u8;
+                if (DInfo::at(notice).unk_af4()) as i32 >= 0 {
+                    base[0] = read_f32(notice + DInfo::OFFSET_SLOT + 0x8);
+                    base[1] = read_f32(notice + DInfo::OFFSET_SLOT + 0xC);
+                    base[2] = read_f32(notice + DInfo::OFFSET_SLOT + 0x10);
+                    facing = (platform::read_u32(notice + DInfo::OFFSET_SLOT + 0x14) & 1) as u8;
                 }
             }
 
@@ -1773,9 +1777,9 @@ pub unsafe fn fn_80060250(slot: u32) {
         let scale = W210_HALF_8042BA98_A;
         let mut corner = crate::platform::GuestLocal::new( [0f32; 2]);
         corner[0] =
-            read_f32(scene + W210_SCENE_X) + read_f32(scene + W210_SCENE_HALF_W) * scale;
+            DBgParameter::at(scene).x() + DBgParameter::at(scene).width() * scale;
         corner[1] =
-            read_f32(scene + W210_SCENE_Y) - read_f32(scene + W210_SCENE_HALF_H) * scale;
+            DBgParameter::at(scene).y() - DBgParameter::at(scene).height() * scale;
 
         let mut mask = 0u32;
         let mut index = 0usize;
@@ -1893,9 +1897,9 @@ pub unsafe fn fn_80060460(slot: u32, amount: i32, flag: i32) {
         let scale = W210_HALF_8042BA98_A;
         let mut corner = crate::platform::GuestLocal::new( [0f32; 2]);
         corner[0] =
-            read_f32(scene + W210_SCENE_X) + read_f32(scene + W210_SCENE_HALF_W) * scale;
+            DBgParameter::at(scene).x() + DBgParameter::at(scene).width() * scale;
         corner[1] =
-            read_f32(scene + W210_SCENE_Y) - read_f32(scene + W210_SCENE_HALF_H) * scale;
+            DBgParameter::at(scene).y() - DBgParameter::at(scene).height() * scale;
 
         let mut first = crate::platform::GuestLocal::new( [0f32; 2]);
         let mask = platform::call1(W210_SLOT_MASK_80069530_A, handle);
@@ -2448,8 +2452,8 @@ pub unsafe fn fn_800608e0() {
 pub unsafe fn fn_80060ab0() -> bool {
     let scale = read_f32(W210_HALF_EXTENT_8042BA98_B);
     let scene = platform::read_u32(W22_SCENE_80429E00) as usize;
-    let target_x = read_f32(scene + 0x38) + read_f32(scene + 0x40) * scale;
-    let target_y = read_f32(scene + 0x3C) - read_f32(scene + 0x44) * scale;
+    let target_x = DBgParameter::at(scene).x() + DBgParameter::at(scene).width() * scale;
+    let target_y = DBgParameter::at(scene).y() - DBgParameter::at(scene).height() * scale;
     let mut best = read_f32(W210_BEST_START_8042BA68_B) as f64;
     let mut found = 0usize;
     let mut slot = 0usize;
@@ -2769,7 +2773,7 @@ pub unsafe fn fn_80060f20(this: usize) {
     let mut slot = 0usize;
     while slot < 4 {
         let id = platform::read_u32(W210_SLOT_IDS_80354E20_B + slot * 4);
-        if id != platform::read_u32(this) {
+        if id != FBase::at(this).id() {
             let actor = crate::resource::registry::fn_80162d00(id) as usize;
             if actor != 0 {
                 taken[DaPlBase::at(actor).unk_1036() as usize] = 1;
@@ -2780,7 +2784,7 @@ pub unsafe fn fn_80060f20(this: usize) {
     let mut index = 0usize;
     while index < 4 {
         if taken[index] == 0 {
-            platform::write_u8(this + 0x1036, index as u8);
+            DaPlBase::at(this).set_unk_1036(index as u8);
             let _ = platform::call1(FN_80060FE0_B, this as u32);
             break;
         }
@@ -2824,9 +2828,9 @@ pub unsafe fn fn_80060f20(this: usize) {
 /// high - the loop count (4), the self-id skip, the null check and the
 /// `saved > current` gate are all literal (`cmpl` + "branch if GT false").
 pub unsafe fn fn_80060fe0(player: usize) {
-    let saved = platform::read_u8(player + 0x1036);
-    platform::write_u8(player + 0x1036, 0);
-    let own_id = platform::read_u32(player);
+    let saved = DaPlBase::at(player).unk_1036();
+    DaPlBase::at(player).set_unk_1036(0);
+    let own_id = FBase::at(player).id();
 
     for slot in 0..4 {
         let id = platform::read_u32(W88_SLOT_TABLE_B_80354E20 + slot * 4);
@@ -2883,7 +2887,7 @@ pub unsafe fn fn_80060fe0(player: usize) {
 /// SDA byte against the same `+0x38E` actor flag.
 pub unsafe fn fn_80061080(index: u32) -> u32 {
     let notice = platform::read_u32(W98_NOTICE_80429F7C) as usize;
-    if platform::read_u8(notice + 0x0AFC) != 0 {
+    if DInfo::at(notice).unk_afc() != 0 {
         return 0;
     }
 
@@ -3170,7 +3174,7 @@ pub unsafe fn fn_8005eb10() {
             break 'start;
         }
         let info = crate::platform::read_u32(0x8042_9F7C) as usize; // r13-0x5704
-        if crate::platform::read_i32(info + 0xAF4) < 0 {
+        if ((DInfo::at(info).unk_af4()) as i32) < 0 {
             break 'start;
         }
         let count = crate::platform::guest_fn!(0x8005_FFB0, fn() -> u32)();
@@ -3178,7 +3182,7 @@ pub unsafe fn fn_8005eb10() {
             break 'start;
         }
         let info = crate::platform::read_u32(0x8042_9F7C) as usize;
-        if crate::platform::read_u8(info + 0x24) == 0 {
+        if crate::platform::read_u8(info + DInfo::OFFSET_SLOT + 0x1C) == 0 {
             break 'start;
         }
         for i in 0..4u32 {

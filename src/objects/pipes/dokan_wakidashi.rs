@@ -9,6 +9,7 @@ use crate::game::enemies::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
 use crate::game::layouts::{DaDokanWakidashi, FBase};
+use crate::game::layouts::{DaDokanWakidashiProbe, Unk80429F10};
 
 
 // ---------------------------------------------------------------------------
@@ -54,10 +55,10 @@ pub unsafe fn fn_80b18940() -> usize {
     call1(FN_80064110, actor as u32);
     platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(VTABLE_80B6A63C) as u32);
     platform::write_u16(actor + DActor::OFFSET_UNK_392, 0x3C);
-    platform::write_u16(actor + 0x394, 0);
-    platform::write_u32(actor + 0x3B0, platform::read_u32(0x802F_D328));
-    platform::write_u32(actor + 0x3B4, platform::read_u32(0x802F_D32C));
-    platform::write_u32(actor + 0x3B8, platform::read_u32(0x802F_D330));
+    DaDokanWakidashi::at(actor).set_unk_394(0);
+    DaDokanWakidashi::at(actor).set_unk_3b0(platform::read_u32(0x802F_D328));
+    DaDokanWakidashi::at(actor).set_unk_3b4(platform::read_u32(0x802F_D32C));
+    DaDokanWakidashi::at(actor).set_unk_3b8(platform::read_u32(0x802F_D330));
     actor
 }
 
@@ -89,7 +90,7 @@ pub unsafe fn fn_80b18940() -> usize {
 /// the meaning of the `0x150` counter and of the `2` flag is inferred.
 pub unsafe fn fn_80b189c0(this: usize) {
     let manager = platform::read_u32(DAT_80429F10) as usize;
-    if platform::read_i32(manager + 0x150) >= 8 {
+    if Unk80429F10::at(manager).unk_150() >= 8 {
         return;
     }
 
@@ -138,7 +139,7 @@ pub unsafe fn fn_80b189c0(this: usize) {
 /// the meaning of the `0x14C` counter and of the `0x10000000` bit is inferred.
 pub unsafe fn fn_80b18a60(this: usize) {
     let manager = platform::read_u32(DAT_80429F10) as usize;
-    if platform::read_i32(manager + 0x14C) >= 8 {
+    if Unk80429F10::at(manager).unk_14c() >= 8 {
         return;
     }
 
@@ -318,11 +319,11 @@ pub unsafe fn fn_80b18f20(this: usize, cursor: u32) -> u32 {
         return 0;
     }
 
-    let half = read_f32(crate::platform::rel(W134_DAT_80B32418)) * read_f32(probe + 0x5B4);
-    let pmaxx = read_f32(probe + 0xAC) + half;
-    let pminx = read_f32(probe + 0xAC) - half;
-    let pmaxy = read_f32(probe + 0xB0) + read_f32(probe + 0x5B8);
-    let pcy = read_f32(probe + 0xB0);
+    let half = read_f32(crate::platform::rel(W134_DAT_80B32418)) * DaDokanWakidashiProbe::at(probe).unk_5b4();
+    let pmaxx = DaDokanWakidashiProbe::at(probe).unk_ac() + half;
+    let pminx = DaDokanWakidashiProbe::at(probe).unk_ac() - half;
+    let pmaxy = DaDokanWakidashiProbe::at(probe).unk_b0() + DaDokanWakidashiProbe::at(probe).unk_5b8();
+    let pcy = DaDokanWakidashiProbe::at(probe).unk_b0();
 
     let tminx = DBaseActor::at(this).pos().x() + DaDokanWakidashi::at(this).unk_398();
     let tmaxx = DBaseActor::at(this).pos().x() + DaDokanWakidashi::at(this).unk_3a0();

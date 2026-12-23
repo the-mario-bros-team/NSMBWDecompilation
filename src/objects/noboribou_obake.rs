@@ -41,11 +41,11 @@ pub unsafe fn fn_80705540() -> usize {
         abi_call1!(0x8006_4110, object);
         platform::write_u32(object + DBase::OFFSET_VPTR, crate::platform::rel(0x8080_4568));
         abi_call1!(0x8006_9020, object + 0x394);
-        platform::write_u32(object + 0x3B0, 0);
+        DaNoboribouObake::at(object).set_unk_3b0(0);
         abi_call1!(0x8016_9CD0, object + 0x3B4);
         // observed: an interface half at +0x3F4 points back to the object.
-        platform::write_u32(object + 0x3F4, crate::platform::rel(0x8080_4640));
-        platform::write_u32(object + 0x3F8, object as u32);
+        DaNoboribouObake::at(object).set_unk_3f4(crate::platform::rel(0x8080_4640));
+        DaNoboribouObake::at(object).set_unk_3f8(object as u32);
     }
     object
 }

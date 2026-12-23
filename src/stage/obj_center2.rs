@@ -54,7 +54,7 @@ pub unsafe fn fn_80707620(this: usize) {
     let base_actor = DBaseActor::at(this);
     let f_base = FBase::at(this);
     let inputs = platform::read_u32(0x8042_A078) as usize;
-    let mask_b = platform::read_u32(inputs) & platform::read_u32(this + DActor::OFFSET_UNK_358);
+    let mask_b = SSelectionRecordS::at(inputs).unk_0() & platform::read_u32(this + DActor::OFFSET_UNK_358);
     let mask_a = SSelectionRecordS::at(inputs as usize).hi() & obj_center2.unk_35c();
     let any = mask_b != 0 || mask_a != 0;
 
@@ -132,7 +132,7 @@ pub unsafe fn fn_807074b0(this: usize) {
     let obj_center2 = DaObjCenter2::at(this);
     let base_actor = DBaseActor::at(this);
     let inputs = platform::read_u32(0x8042_A078) as usize;
-    let any = (platform::read_u32(inputs) & platform::read_u32(this + DActor::OFFSET_UNK_358)) != 0
+    let any = (SSelectionRecordS::at(inputs).unk_0() & platform::read_u32(this + DActor::OFFSET_UNK_358)) != 0
         || (SSelectionRecordS::at(inputs as usize).hi() & obj_center2.unk_35c()) != 0;
 
     if any {
@@ -189,7 +189,7 @@ pub unsafe fn fn_807074b0(this: usize) {
 pub unsafe fn fn_80707800(this: usize) {
     let obj_center2 = DaObjCenter2::at(this);
     let inputs = platform::read_u32(0x8042_A078) as usize;
-    let any = (platform::read_u32(inputs) & platform::read_u32(this + DActor::OFFSET_UNK_358)) != 0
+    let any = (SSelectionRecordS::at(inputs).unk_0() & platform::read_u32(this + DActor::OFFSET_UNK_358)) != 0
         || (SSelectionRecordS::at(inputs as usize).hi() & obj_center2.unk_35c()) != 0;
 
     let amplitude = obj_center2.unk_3d8() as i16 as i32;

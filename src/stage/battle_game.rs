@@ -257,7 +257,7 @@ pub unsafe fn fn_8064bc60(this: usize) {
         if actor == 0 {
             break;
         }
-        platform::write_u32(actor as usize + 0x628, 1);
+        DaBattleGame::at(actor as usize).set_unk_628(1);
         prev = actor;
     }
 }

@@ -151,7 +151,7 @@ pub unsafe fn fn_80743bf0(actor: usize, free: i32) -> usize {
         let sub_object = actor + DaTorchiLight::OFFSET_UNK_4A8;
         // observed: Ghidra keeps both null tests even though the address is
         // computed and can never be 0.
-        platform::write_u32(sub_object, 0x8032_9958);
+        STorchiLightSubS::at(sub_object).set_unk_0(0x8032_9958);
         abi_call1!(0x8016_D4B0, sub_object);
         // observed: the export passes a second word to `0x802D7B20`; every
         // sibling teardown in this file calls it with `delete_flag = 0`.

@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{FBase};
 use crate::bosses::boss::actor_method;
 use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEn, DaBombJrC};
 use crate::game::bases::*;
@@ -147,45 +148,45 @@ pub unsafe fn fn_80656f60(object: usize) -> usize {
     // constructors pass the new object in `r3`.
     abi_call1!(0x8009_4E80, object);
     platform::write_u32(object + DActor::OFFSET_VPTR, crate::platform::rel(0x807E_6144));
-    abi_call1!(0x8006_9020, object + 0x524);
-    platform::write_u32(object + 0x540, 0);
-    abi_call1!(0x8016_9CD0, object + 0x544);
-    abi_call1!(0x8016_8D10, object + 0x584);
-    platform::write_u32(object + 0x584, crate::platform::rel(0x807E_3E98));
+    abi_call1!(0x8006_9020, object + DaBombJrC::OFFSET_ALLOCATOR);
+    DaBombJrC::at(object).set_res_file(0);
+    abi_call1!(0x8016_9CD0, object + DaBombJrC::OFFSET_MODEL);
+    abi_call1!(0x8016_8D10, object + DaBombJrC::OFFSET_CHR_ANIM);
+    platform::write_u32(object + DaBombJrC::OFFSET_CHR_ANIM, crate::platform::rel(0x807E_3E98));
 
     // observed: the +0x618 block publishes its own vtable and two pointers to
     // the +0x624 / +0x618 heads, exactly as the C stores them.
-    platform::write_u32(object + 0x624, 0x8035_0068);
-    platform::write_u32(object + 0x620, (object + 0x624) as u32);
-    platform::write_u32(object + 0x61C, 0);
-    platform::write_u32(object + 0x628, (object + 0x618) as u32);
-    platform::write_u32(object + 0x62C, 0);
-    platform::write_u32(object + 0x630, 0);
-    platform::write_u32(object + 0x618, crate::platform::rel(0x807E_63F4));
+    DaBombJrC::at(object).set_unk_624(0x8035_0068);
+    DaBombJrC::at(object).set_unk_620((object + DaBombJrC::OFFSET_UNK_624) as u32);
+    DaBombJrC::at(object).set_unk_61c(0);
+    DaBombJrC::at(object).set_unk_628((object + DaBombJrC::OFFSET_UNK_618) as u32);
+    DaBombJrC::at(object).set_unk_62c(0);
+    DaBombJrC::at(object).set_unk_630(0);
+    DaBombJrC::at(object).set_unk_618(crate::platform::rel(0x807E_63F4));
 
     // unknown: 0x802DC9A0 builds the inline array at +0x634 from the element
     // constructor 0x80657150, the element destructor fn_806571a0, a 0x18 stride
     // and two elements.
     abi_call5!(
         0x802D_C9A0,
-        object + 0x634,
+        object + DaBombJrC::OFFSET_UNK_634,
         crate::platform::rel(0x8065_7150u32),
         crate::platform::rel(0x8065_71A0u32),
         0x18,
         2
     );
 
-    abi_call1!(0x800E_8130, object + 0x664);
+    abi_call1!(0x800E_8130, object + DaBombJrC::OFFSET_UNK_664);
     // observed: `func_0x802d7aa0((undefined4 *)(param_1 + 0x684))` keeps its
     // pointer argument.
-    abi_call1!(0x802D_7AA0, object + 0x684);
-    platform::write_u32(object + 0x798, 0);
-    platform::write_u32(object + 0x79C, 0);
-    platform::write_u8(object + 0x7A0, 0);
-    platform::write_u8(object + 0x7A1, 0);
-    platform::write_u32(object + 0x7A4, 0);
-    platform::write_u32(object + 0x7A8, 0);
-    platform::write_u32(object + 0x684, 0x8031_0ED8);
+    abi_call1!(0x802D_7AA0, object + DaBombJrC::OFFSET_UNK_684);
+    DaBombJrC::at(object).set_unk_798(0);
+    DaBombJrC::at(object).set_unk_79c(0);
+    DaBombJrC::at(object).set_unk_7a0(0);
+    DaBombJrC::at(object).set_unk_7a1(0);
+    DaBombJrC::at(object).set_unk_7a4(0);
+    DaBombJrC::at(object).set_unk_7a8(0);
+    platform::write_u32(object + DaBombJrC::OFFSET_UNK_684, 0x8031_0ED8);
     object
 }
 
@@ -289,9 +290,8 @@ pub unsafe fn fn_80657200(object: usize, free: i32) -> usize {
 /// medium - the slot, the argument address and the receiver are literal; the
 /// descriptor's contents and the slot's role are `// unknown:`.
 pub unsafe fn fn_80657390(actor: usize) {
-    let vtable = platform::read_u32(actor + DaBombJrC::OFFSET_VPTR) as usize;
     abi_call2!(
-        platform::read_u32(vtable + 0xD4) as usize,
+        actor_method(actor, 0xD4),
         actor,
         crate::platform::rel(0x8082_8AA0u32)
     );
@@ -443,9 +443,8 @@ pub unsafe fn fn_80657bb0(actor: usize) {
 /// `+0x298` slot with no arguments, so `this = actor` is inferred from the
 /// surrounding calls.
 pub unsafe fn fn_80657b30(actor: usize) {
-    let class_vtable = platform::read_u32(actor + DaBombJrC::OFFSET_VPTR) as usize;
     abi_call1!(
-        platform::read_u32(class_vtable + 0x298) as usize,
+        actor_method(actor, 0x298),
         actor as u32
     );
     abi_call2!(0x8016_A1A0, actor + DaBombJrC::OFFSET_MODEL, 0);
@@ -596,9 +595,8 @@ pub unsafe fn fn_80658280(actor: usize) {
     platform::in_frame(crate::platform::rel(0x8065_7B30u32), || fn_80657b30(actor));
 
     if DEn::at(actor as usize).timer_0() == 0 {
-        let class_vtable = platform::read_u32(actor + DaBombJrC::OFFSET_VPTR) as usize;
         abi_call2!(
-            platform::read_u32(class_vtable + 0xD4) as usize,
+            actor_method(actor, 0xD4),
             actor as u32,
             crate::platform::rel(0x8082_8AA0u32)
         );
@@ -623,9 +621,8 @@ pub unsafe fn fn_80658280(actor: usize) {
             position.as_ptr() as u32,
             0
         );
-        let class_vtable = platform::read_u32(actor + DaBombJrC::OFFSET_VPTR) as usize;
         abi_call2!(
-            platform::read_u32(class_vtable + 0xD4) as usize,
+            actor_method(actor, 0xD4),
             actor as u32,
             crate::platform::rel(0x8082_8A20u32)
         );
@@ -709,9 +706,8 @@ pub unsafe fn fn_806584b0(actor: usize) {
     platform::in_frame(crate::platform::rel(0x8065_7EA0u32), || fn_80657ea0(actor));
 
     if DEn::at(actor as usize).timer_0() == 0 {
-        let class_vtable = platform::read_u32(actor + DaBombJrC::OFFSET_VPTR) as usize;
         abi_call2!(
-            platform::read_u32(class_vtable + 0xD4) as usize,
+            actor_method(actor, 0xD4),
             actor as u32,
             crate::platform::rel(0x8082_8AA0u32)
         );
@@ -1498,12 +1494,11 @@ pub unsafe fn fn_80656eb0(record: usize, entry: usize) {
     let other = platform::read_u32(entry + 4) as usize;
     let owner = platform::read_u32(record + 4) as usize;
 
-    if platform::read_u8(other + 0x38C).wrapping_sub(1) < 2 {
-        let vtable = platform::read_u32(other + 0x60) as usize;
-        let function = platform::read_u32(vtable + 0x3F4) as usize;
+    if DActor::at(other).kind().wrapping_sub(1) < 2 {
+        let function = actor_method(other, 0x3F4);
         abi_call3!(function, other, owner, 0);
     }
-    if platform::read_u16(other + 8) == 0x12A {
+    if FBase::at(other).profile_name() == 0x12A {
         let name = actor_method0(owner, 0x6C) as usize;
         let first = platform::read_u8(name) as i8 as i32;
         abi_call2!(crate::platform::rel(0x8069_EA30), other as u32, first as u32);

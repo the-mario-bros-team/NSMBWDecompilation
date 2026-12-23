@@ -27,6 +27,12 @@
       "name": "unk_3c8"
     },
     {
+      "offset": 972,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_3cc"
+    },
+    {
       "offset": 980,
       "size": 4,
       "type": "u32",

@@ -129,10 +129,10 @@ pub unsafe fn fn_80a1f510() -> u32 {
     // observed: the class block replaces the base word written above.
     platform::write_u32(this + DBase::OFFSET_VPTR, crate::platform::rel(W133_VT_80B38C44) as u32);
     call1(W133_FN_80069020, (this + 0x698) as u32);
-    platform::write_u32(this + 0x6B4, 0);
+    DaEnBlockCloud::at(this).set_resource(0);
     call1(W133_FN_80169CD0, (this + 0x6B8) as u32);
-    call1(W133_FN_80168D10, (this + 0x6F8) as u32);
-    platform::write_u32(this + 0x6F8, crate::platform::rel(W133_VT_80B330E0) as u32);
+    call1(W133_FN_80168D10, (this + DaEnBlockCloud::OFFSET_UNK_6F8) as u32);
+    DaEnBlockCloud::at(this).set_unk_6f8(crate::platform::rel(W133_VT_80B330E0) as u32);
     object
 }
 

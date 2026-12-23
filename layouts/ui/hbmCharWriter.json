@@ -1,0 +1,98 @@
+{
+  "name": "hbmCharWriter",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 32,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_20"
+    },
+    {
+      "offset": 36,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_24"
+    },
+    {
+      "offset": 40,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_28"
+    },
+    {
+      "offset": 44,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_2c"
+    },
+    {
+      "offset": 48,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_30"
+    },
+    {
+      "offset": 52,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_34"
+    },
+    {
+      "offset": 66,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_42"
+    },
+    {
+      "offset": 67,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_43"
+    },
+    {
+      "offset": 68,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_44"
+    },
+    {
+      "offset": 72,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_48"
+    },
+    {
+      "offset": 76,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4c"
+    },
+    {
+      "offset": 80,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_50"
+    },
+    {
+      "offset": 84,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_54"
+    },
+    {
+      "offset": 88,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_58"
+    },
+    {
+      "offset": 92,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5c"
+    }
+  ]
+}

@@ -73,8 +73,8 @@ pub unsafe fn fn_806ce4b0(actor: usize) {
     let mut selection = crate::platform::GuestLocal::new( [
         index as u32,
         DaLiftObjbgVMove::at(actor).unk_9b00(),
-        platform::read_u32(actor + 0x9AF4 + index as usize * 4),
-        platform::read_u32(actor + 0x9AF4 + ((next as usize * 4) & 4)),
+        platform::read_u32(actor + DaLiftObjbgVMove::OFFSET_UNK_9AF4 + index as usize * 4),
+        platform::read_u32(actor + DaLiftObjbgVMove::OFFSET_UNK_9AF4 + ((next as usize * 4) & 4)),
     ]);
     if abi_call3!(
         0x800C_0260,
@@ -93,7 +93,7 @@ pub unsafe fn fn_806ce4b0(actor: usize) {
         if (input_a & DaLiftObjbgVMove::at(actor).unk_35c()) == 0
             && (input_b & platform::read_u32(actor + DActor::OFFSET_UNK_358)) == 0
         {
-            vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_D450));
+            vmethod1(actor + DaLiftObjbgVMove::OFFSET_UNK_394, 0x18, crate::platform::rel(0x8082_D450));
         }
     }
 }
@@ -203,7 +203,7 @@ pub unsafe fn fn_806cde60() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x9B18) as usize;
     if object != 0 {
         abi_call1!(0x8006_6FC0, object);
-        platform::write_u8(object + 0x3D0, 0);
+        DaLiftObjbgVMove::at(object).set_unk_3d0(0);
         platform::write_u32(object + DBase::OFFSET_VPTR, crate::platform::rel(0x807F_A3C4));
         abi_call1!(0x8006_9020, object + 0x3D4);
         abi_call5!(
@@ -214,7 +214,7 @@ pub unsafe fn fn_806cde60() -> usize {
             0x60,
             0x100
         );
-        platform::write_u32(object + 0x63F0, 0);
+        DaLiftObjbgVMove::at(object).set_unk_63f0(0);
         abi_call5!(
             0x802D_C9A0,
             object + 0x63F4,

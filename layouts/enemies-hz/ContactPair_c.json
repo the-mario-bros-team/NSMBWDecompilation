@@ -1,0 +1,12 @@
+{
+  "name": "ContactPair_c",
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "partner",
+      "note": "read in fn_80a94100 as the partner actor"
+    }
+  ]
+}

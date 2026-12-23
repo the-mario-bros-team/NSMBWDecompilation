@@ -269,6 +269,24 @@
       "name": "unk_664"
     },
     {
+      "offset": 1656,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_678"
+    },
+    {
+      "offset": 1672,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_688"
+    },
+    {
+      "offset": 1688,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_698"
+    },
+    {
       "offset": 1704,
       "size": 1,
       "type": "u8",

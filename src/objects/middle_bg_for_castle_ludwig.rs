@@ -8,6 +8,7 @@
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DaMiddleBGForCastleLudwig};
+use crate::game::layouts::{DaMiddleBGForCastleLudwigCurrent};
 
 
 /// Allocates the `0x768`-byte screen and constructs its base part.
@@ -101,7 +102,7 @@ pub unsafe fn fn_806f6040(this: usize) -> usize {
     let mut current = this;
     let mut step = 0;
     while step < 5 {
-        let next = platform::read_u32(current + 0x30) as usize;
+        let next = DaMiddleBGForCastleLudwigCurrent::at(current as usize).unk_30() as usize;
         if vmethod0(next, 0x0C) != 0 {
             return current;
         }

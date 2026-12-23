@@ -1,0 +1,55 @@
+{
+  "name": "BubbleTail_c",
+  "size": 1930,
+  "fields": [
+    {
+      "offset": 1904,
+      "size": 4,
+      "type": "f32",
+      "name": "pos_x",
+      "note": "fn_80a2e970 writes it: bubble x minus 4.0 plus a random amount"
+    },
+    {
+      "offset": 1908,
+      "size": 4,
+      "type": "f32",
+      "name": "pos_y",
+      "note": "fn_80a2e970 copies the bubble's y"
+    },
+    {
+      "offset": 1912,
+      "size": 4,
+      "type": "f32",
+      "name": "pos_z",
+      "note": "fn_80a2e970 copies the bubble's z"
+    },
+    {
+      "offset": 1916,
+      "size": 4,
+      "type": "f32",
+      "name": "scale_x",
+      "note": "fn_80a2e970 sets it to 1.2; fn_80a2ea60 uses it as the countdown (step 0.06)"
+    },
+    {
+      "offset": 1920,
+      "size": 4,
+      "type": "f32",
+      "name": "scale_y",
+      "note": "fn_80a2e970 sets 1.2; fn_80a2ea60 mirrors the countdown here while it is above zero"
+    },
+    {
+      "offset": 1924,
+      "size": 4,
+      "type": "f32",
+      "name": "scale_z",
+      "note": "fn_80a2e970 sets 1.2; fn_80a2ea60 mirrors the countdown here while it is above zero"
+    },
+    {
+      "offset": 1928,
+      "size": 2,
+      "type": "u16",
+      "name": "live",
+      "note": "fn_80a2e970 sets 1 on spawn; fn_80a2ea60 clears it when the countdown runs out"
+    }
+  ]
+}

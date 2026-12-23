@@ -74,7 +74,7 @@ pub unsafe fn fn_806c8380() -> usize {
         abi_call1!(0x8006_6FC0, object);
         platform::write_u32(object + DBase::OFFSET_VPTR, crate::platform::rel(0x807F_93C8));
         abi_call1!(0x8006_9020, object + 0x3D0);
-        platform::write_u32(object + 0x3EC, 0);
+        DaLiftDokan::at(object).set_unk_3ec(0);
         // unknown: 0x802DC9A0 builds a callback table (stride 0xC, 2 entries).
         abi_call5!(
             0x802D_C9A0,
@@ -84,20 +84,20 @@ pub unsafe fn fn_806c8380() -> usize {
             0xC,
             2
         );
-        platform::write_u32(object + 0x408, crate::platform::rel(0x807F_94D8));
-        platform::write_u32(object + 0x40C, crate::platform::rel(0x807D_1018));
-        platform::write_u32(object + 0x410, crate::platform::rel(0x807F_9508));
-        platform::write_u32(object + 0x414, crate::platform::rel(0x807F_9520));
-        platform::write_u32(object + 0x418, (object + 0x408) as u32);
-        platform::write_u32(object + 0x41C, 0);
+        DaLiftDokan::at(object).set_unk_408(crate::platform::rel(0x807F_94D8));
+        DaLiftDokan::at(object).set_unk_40c(crate::platform::rel(0x807D_1018));
+        DaLiftDokan::at(object).set_unk_410(crate::platform::rel(0x807F_9508));
+        DaLiftDokan::at(object).set_unk_414(crate::platform::rel(0x807F_9520));
+        DaLiftDokan::at(object).set_unk_418((object + DaLiftDokan::OFFSET_UNK_408) as u32);
+        DaLiftDokan::at(object).set_unk_41c(0);
         abi_call4!(
             0x8015_FC90,
             object + 0x420,
-            object + 0x40C,
-            object + 0x410,
+            object + DaLiftDokan::OFFSET_UNK_40C,
+            object + DaLiftDokan::OFFSET_UNK_410,
             0x8037_7A04
         );
-        platform::write_u32(object + 0x408, crate::platform::rel(0x807F_94A8));
+        DaLiftDokan::at(object).set_unk_408(crate::platform::rel(0x807F_94A8));
         abi_call1!(0x8007_F7A0, object + 0x480);
     }
     object

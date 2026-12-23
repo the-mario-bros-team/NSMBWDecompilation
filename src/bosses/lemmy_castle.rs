@@ -252,12 +252,12 @@ pub unsafe fn fn_80c07b90(actor: usize) {
     );
 
     let zero = platform::read_u32(crate::platform::rel(0x80C5_7390));
-    DaEnBossCastleLemmy::at(actor).set_unk_ff8(1);
+    DaEnBossCastleLemmy::at(actor).set_x_speed_frozen(1);
     DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(zero));
     DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(zero));
     DBaseActor::at(actor as usize).speed().set_z(f32::from_bits(zero));
     DaEnBossCastleLemmy::at(actor).set_unk_ffc(0);
-    DActor::at(actor as usize).set_facing((DaEnBossCastleLemmy::at(actor).unk_e84() < DBaseActor::at(actor as usize).pos().x()) as u8);
+    DActor::at(actor as usize).set_facing((DaEnBossCastleLemmy::at(actor).anchor_x() < DBaseActor::at(actor as usize).pos().x()) as u8);
 
     let phase = vcall1(actor + DaEnBossCastleLemmy::OFFSET_VPTR, 0x658, actor as u32) as usize;
     if phase != 0 {
@@ -297,8 +297,8 @@ pub unsafe fn fn_80c07b90(actor: usize) {
 /// role of `0x80C38900` are not claimed.
 pub unsafe fn fn_80c081b0(actor: usize) {
     vcall1(actor + DEnTorideKokoopa::OFFSET_MODEL, 0x1C, (actor + DEnTorideKokoopa::OFFSET_MODEL) as u32);
-    if DaEnBossCastleLemmy::at(actor).unk_ff8() == 0 {
-        DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(DaEnBossCastleLemmy::at(actor).unk_1000()));
+    if DaEnBossCastleLemmy::at(actor).x_speed_frozen() == 0 {
+        DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(DaEnBossCastleLemmy::at(actor).chase_speed_x()));
     } else {
         DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(0x80C5_7390))));
     }
@@ -306,7 +306,7 @@ pub unsafe fn fn_80c081b0(actor: usize) {
     platform::call1(crate::platform::rel(0x80C3_8900), actor as u32);
 
     if platform::call1(0x8016_9020, (actor + DEnTorideKokoopa::OFFSET_ANIM) as u32) != 0
-        && DaEnBossCastleLemmy::at(actor).unk_ff8() != 0
+        && DaEnBossCastleLemmy::at(actor).x_speed_frozen() != 0
     {
         vcall1(actor + DaEnBossCastleLemmy::OFFSET_VPTR, 0x678, actor as u32);
         let scale = vcall1(actor + DaEnBossCastleLemmy::OFFSET_VPTR, 0x520, actor as u32) as u16 as i16;
@@ -350,7 +350,7 @@ pub unsafe fn fn_80c081b0(actor: usize) {
             platform::read_f32(crate::platform::rel(0x80C5_73BC)) as f64,
             (actor + DEnTorideKokoopa::OFFSET_ANIM) as u32,
         );
-        DaEnBossCastleLemmy::at(actor).set_unk_ff8(1);
+        DaEnBossCastleLemmy::at(actor).set_x_speed_frozen(1);
         vcall2(actor + DaEnBossCastleLemmy::OFFSET_VPTR, 0xD4, actor as u32, crate::platform::rel(0x80C6_D09C));
     }
 }
@@ -491,7 +491,7 @@ pub unsafe fn fn_80c06b80() -> usize {
         platform::write_u32(this + DaEnBossCastleLemmy::OFFSET_VPTR, crate::platform::rel(0x80C6_63E0));
         DaEnBossCastleLemmy::at(this).set_unk_e74(0);
         DaEnBossCastleLemmy::at(this).set_unk_ebc(crate::platform::rel(0x80C6_6A50));
-        DaEnBossCastleLemmy::at(this).set_unk_ec0(this as u32);
+        DaEnBossCastleLemmy::at(this).set_self_ptr(this as u32);
         platform::call1(0x802D_7AA0, (this + DaEnBossCastleLemmy::OFFSET_EFFECT_EC4) as u32);
         DaEnBossCastleLemmy::at(this).set_unk_fd8(0);
         DaEnBossCastleLemmy::at(this).set_unk_fdc(0);
@@ -583,9 +583,9 @@ pub unsafe fn fn_80c06c90(this: usize, free_it: i32) -> usize {
 /// high - ids, offsets and store order are exact.
 pub unsafe fn fn_80c06eb0(actor: usize) {
     let scale = platform::read_f32(crate::platform::rel(0x80C5_8590));
-    let x = DaEnBossCastleLemmy::at(actor).unk_e84();
-    let y = DaEnBossCastleLemmy::at(actor).unk_e88();
-    let z = DaEnBossCastleLemmy::at(actor).unk_e8c();
+    let x = DaEnBossCastleLemmy::at(actor).anchor_x();
+    let y = DaEnBossCastleLemmy::at(actor).anchor_y();
+    let z = DaEnBossCastleLemmy::at(actor).anchor_z();
     let side = platform::read_f32(crate::platform::rel(0x80C5_738C)) * scale;
     let zero = platform::read_f32(crate::platform::rel(0x80C5_7390));
 
@@ -602,14 +602,14 @@ pub unsafe fn fn_80c06eb0(actor: usize) {
         first[2],
     ]);
     let effect = platform::call5(0x8006_4610, 0x1F, 0, first.as_mut_ptr() as u32, 0, 0);
-    DaEnBossCastleLemmy::at(actor).set_unk_ff0(effect);
+    DaEnBossCastleLemmy::at(actor).set_effect_ff0(effect);
     let effect = platform::call5(0x8006_4610, 0x1F, 0, second.as_mut_ptr() as u32, 0, 0);
-    DaEnBossCastleLemmy::at(actor).set_unk_ff4(effect);
+    DaEnBossCastleLemmy::at(actor).set_effect_ff4(effect);
     // observed: the third point reloads +0xE84/+0xE88/+0xE8C after the two spawns.
     let mut third = crate::platform::GuestLocal::at_frame(8, [
-        zero + DaEnBossCastleLemmy::at(actor).unk_e84(),
-        -side + DaEnBossCastleLemmy::at(actor).unk_e88(),
-        zero + DaEnBossCastleLemmy::at(actor).unk_e8c(),
+        zero + DaEnBossCastleLemmy::at(actor).anchor_x(),
+        -side + DaEnBossCastleLemmy::at(actor).anchor_y(),
+        zero + DaEnBossCastleLemmy::at(actor).anchor_z(),
     ]);
     platform::call5(0x8006_4610, 0x20, 0, third.as_mut_ptr() as u32, 0, 0);
 }

@@ -9,6 +9,8 @@ use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
 use crate::game::layouts::{DaWarpCannon};
+use crate::game::layouts::{DBg, DBgParameter, DaPlBase, DaWarpCannonPart};
+use crate::game::layouts::{FBase};
 
 
 /// Triggers the warp-cannon all-players event.
@@ -41,11 +43,11 @@ pub unsafe fn fn_8074fa80(actor: usize) {
     let required = platform::read_i32(0x8042_9CA0);
     if required > 0 && crate::platform::in_frame(crate::platform::rel(0x8074_F580u32), || fn_8074f580(actor)) >= required as u32 {
         let manager = platform::read_u32(0x8042_9E00) as usize;
-        platform::write_u32(manager + 0x58, platform::read_u32(manager + 0x38));
+        platform::write_u32(manager + 0x58, DBgParameter::at(manager).x().to_bits());
 
         let state = platform::read_u32(0x8042_9DD0) as usize;
-        platform::write_u8(state + 0x90114, 0x0E);
-        platform::write_u32(state + 0x90110, platform::read_u32(crate::platform::rel(0x807C_E6C8)));
+        DBg::at(state).set_unk_90114(0x0E);
+        DBg::at(state).set_unk_90110(platform::read_u32(crate::platform::rel(0x807C_E6C8)));
         vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8083_1AF8));
     }
 }
@@ -491,7 +493,7 @@ pub unsafe fn fn_80750090(actor: usize) {
     platform::write_u32(scene + 0x58, *scene_value);
 
     let world = platform::read_u32(0x8042_9DD0) as usize;
-    let mut world_value = crate::platform::GuestLocal::new( platform::read_u32(world + 0x90110));
+    let mut world_value = crate::platform::GuestLocal::new( DBg::at(world).unk_90110());
     call_f32x4_u32(
         0x8015_F140,
         platform::read_f32(crate::platform::rel(0x807C_E700)),
@@ -500,7 +502,7 @@ pub unsafe fn fn_80750090(actor: usize) {
         platform::read_f32(crate::platform::rel(0x807C_E768)),
         ((world_value.as_mut_ptr() as *mut u32)) as u32,
     );
-    platform::write_u32(world + 0x90110, *world_value);
+    DBg::at(world).set_unk_90110(*world_value);
 
     let countdown = DaWarpCannon::at(actor).unk_6a5().wrapping_sub(1);
     DaWarpCannon::at(actor).set_unk_6a5(countdown);
@@ -923,7 +925,7 @@ pub unsafe fn fn_8074f410(actor: usize, target: usize) -> u32 {
             if (character as u32) < 4 {
                 if (DaWarpCannon::at(actor).unk_6a4() & (1u8 << (character as u32))) == 0 {
                     let mut range = platform::read_f32(crate::platform::rel(0x807C_E708));
-                    if platform::read_i32(target + 0x1090) == 3 {
+                    if DaPlBase::at(target).powerup() as i32 == 3 {
                         range = platform::read_f32(crate::platform::rel(0x807C_E704));
                     }
                     let actor_x = DBaseActor::at(actor).pos().x();
@@ -1194,14 +1196,14 @@ pub unsafe fn fn_8074f600(this: usize) {
 /// (the same choice as `fn_806907D0`): `*out` first, scratch second.
 pub unsafe fn fn_8074eff0(this: usize, mode: u32, out: usize) {
     let target = platform::read_u32(out) as usize;
-    let part = platform::read_u32(this + 4) as usize;
+    let part = platform::read_u32(this + FBase::OFFSET_PARAMS) as usize;
 
     if mode == 1 {
         let mut matrix = crate::platform::GuestLocal::new( [0u32; 12]);
         let mut rotation = crate::platform::GuestLocal::new( [0u32; 12]);
 
         abi_call2!(0x801C_0500, target, rotation.as_mut_ptr() as u32);
-        let mut angle = crate::platform::GuestLocal::new( [platform::read_u16(part + 0x6A0)]);
+        let mut angle = crate::platform::GuestLocal::new( [DaWarpCannonPart::at(part).unk_6a0()]);
         abi_call2!(
             0x8016_EDD0,
             rotation.as_mut_ptr() as u32,
@@ -1210,7 +1212,7 @@ pub unsafe fn fn_8074eff0(this: usize, mode: u32, out: usize) {
         call_f32x3_u32(
             0x801C_0BD0,
             platform::read_f32(crate::platform::rel(0x807C_E6C8)),
-            platform::read_f32(part + 0x69C),
+            DaWarpCannonPart::at(part).unk_69c(),
             platform::read_f32(crate::platform::rel(0x807C_E6C8)),
             matrix.as_mut_ptr() as u32,
         );
@@ -1225,7 +1227,7 @@ pub unsafe fn fn_8074eff0(this: usize, mode: u32, out: usize) {
         let mut rotation = crate::platform::GuestLocal::new( [0u32; 12]);
 
         abi_call2!(0x801C_0500, target, rotation.as_mut_ptr() as u32);
-        let mut angle = crate::platform::GuestLocal::new( [platform::read_u16(part + 0x6A2)]);
+        let mut angle = crate::platform::GuestLocal::new( [DaWarpCannonPart::at(part).unk_6a2()]);
         abi_call2!(
             0x8016_EEF0,
             rotation.as_mut_ptr() as u32,

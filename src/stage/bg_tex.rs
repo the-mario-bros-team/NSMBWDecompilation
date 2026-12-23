@@ -5,7 +5,8 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::{BGRender, DBg, TilemapClass};
+use crate::game::layouts::SVtableObjectS;
+use crate::game::layouts::{BGRender, DAcPyStageFieldsS, DBg, TilemapClass};
 use crate::game::stage::*;
 
 
@@ -47,7 +48,7 @@ pub unsafe fn bg_tilemap_construct(tilemap: usize) -> usize {
     // 0x44-byte allocation and the +0x28/+0x2C cell arrays come from the only
     // caller, 0x80077EB0.
     platform::call1(BUFFER_BASE_CTOR, tilemap as u32);
-    write_u32(tilemap, BG_TILEMAP_VTABLE as u32);
+    tilemap_class.set_unk_0(BG_TILEMAP_VTABLE as u32);
     platform::call1(BUFFER_OWNER_CTOR, (tilemap + TilemapClass::OFFSET_UNK_8) as u32);
     tilemap_class.set_unk_28(0);
     tilemap_class.set_unk_2c(0);
@@ -138,7 +139,7 @@ pub unsafe fn bg_tilemap_init(
         platform::call3(TILEMAP_SET_FLAG, tilemap as u32, 6, 1);
         0
     } else {
-        let vtable = read_u32(allocator) as usize;
+        let vtable = SVtableObjectS::at(allocator as usize).vtable() as usize;
         let allocate = read_u32(vtable + 0x14) as usize;
         let array = platform::call3(allocate, allocator as u32, bytes, 4);
         tilemap_class.set_unk_28(array);
@@ -150,7 +151,7 @@ pub unsafe fn bg_tilemap_init(
         platform::call3(TILEMAP_SET_FLAG, tilemap as u32, 7, 1);
         0
     } else {
-        let vtable = read_u32(allocator) as usize;
+        let vtable = SVtableObjectS::at(allocator as usize).vtable() as usize;
         let allocate = read_u32(vtable + 0x14) as usize;
         let array = platform::call3(allocate, allocator as u32, bytes, 4);
         tilemap_class.set_unk_2c(array);
@@ -188,7 +189,7 @@ pub unsafe fn bg_tilemap_release(tilemap: usize) {
     if TilemapClass::at(tilemap).unk_1c() == heap_id {
         return;
     }
-    for offset in [0x28usize, 0x2c] {
+    for offset in [TilemapClass::OFFSET_UNK_28, TilemapClass::OFFSET_UNK_2C] {
         let pointer = read_u32(tilemap + offset);
         if pointer != 0 {
             platform::call2(DELETE_IMPL, pointer, 0);
@@ -406,8 +407,8 @@ pub unsafe fn fn_80082740(record: usize, tiles: usize) {
     // observed 0x80082868 `fctiwz` + 0x80082884 `xoris r3,r3,0x8000`: a signed
     // int32, like cell_x on the line above.
     let cell_z = (DBg::at(camera as usize).area_top() / scale) as i32;
-    let world_x = (DBg::at(scene as usize).unk_38() + read_f32(player + 0x28)) as f64;
-    let world_z = (DBg::at(scene as usize).unk_3c() + read_f32(player + 0x2c)) as f64;
+    let world_x = (DBg::at(scene as usize).unk_38() + DAcPyStageFieldsS::at(player).unk_28()) as f64;
+    let world_z = (DBg::at(scene as usize).unk_3c() + DAcPyStageFieldsS::at(player).unk_2c()) as f64;
     // observed: `CONCAT44(0x43300000, word ^ 0x80000000) - (2^52 + 2^31)`.
     let base_x = (scale * (cell_x as f32)) as f64;
     let base_z = (scale * (cell_z as f32)) as f64;

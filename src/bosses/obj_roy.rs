@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::bosses::boss::actor_method;
 use crate::game::layouts::{DActor, DBaseActor, DaObjRoy};
 use crate::game::bases::*;
 
@@ -169,7 +170,7 @@ pub unsafe fn fn_807195a0(this: usize) {
             abi_call1!(0x800D_8A80, platform::read_u32(0x8042_A008));
             DaObjRoy::at(this).set_unk_a08(platform::read_f32(crate::platform::rel(0x807C_CE00)));
             abi_call2!(
-                platform::read_u32(platform::read_u32(this + DActor::OFFSET_VPTR) as usize + 0xD4) as usize,
+                actor_method(this, 0xD4),
                 this,
                 crate::platform::rel(0x8082_FFA8u32)
             );

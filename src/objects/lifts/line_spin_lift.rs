@@ -10,6 +10,7 @@ use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor};
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DActorState, DaLineSpinLift};
+use crate::game::layouts::{DaLineSpinLiftBlock, DaLineSpinLiftOther, DaLineSpinLiftState};
 
 
 /// Sets the bolt position from its second mover and raises the release event.
@@ -264,9 +265,9 @@ pub unsafe fn fn_806eab20() -> usize {
 /// # Confidence
 /// high - the guard, the call and the store are literal.
 pub unsafe fn fn_806eabf0(state: usize, pad: usize) {
-    if platform::read_u8(state + 2) == 0 {
+    if DaLineSpinLiftState::at(state).unk_2() == 0 {
         abi_call2!(0x800B_3600, pad, 0x10);
-        platform::write_u8(state + 2, 1);
+        DaLineSpinLiftState::at(state).set_unk_2(1);
     }
 }
 
@@ -296,9 +297,9 @@ pub unsafe fn fn_806eabf0(state: usize, pad: usize) {
 /// # Confidence
 /// high - the guard, the call and the store are literal.
 pub unsafe fn fn_806eac40(state: usize, pad: usize, frames: u32) {
-    if platform::read_u8(state + 2) != 0 {
+    if DaLineSpinLiftState::at(state).unk_2() != 0 {
         abi_call3!(0x800B_3750, pad, 0x10, frames);
-        platform::write_u8(state + 2, 0);
+        DaLineSpinLiftState::at(state).set_unk_2(0);
     }
 }
 
@@ -325,9 +326,9 @@ pub unsafe fn fn_806eac40(state: usize, pad: usize, frames: u32) {
 /// high - all four stores are explicit.
 pub unsafe fn fn_806eac90(state: usize) {
     platform::write_u8(state, 0);
-    platform::write_u8(state + 1, 0);
-    platform::write_u8(state + 2, 0);
-    platform::write_u8(state + 3, 0);
+    DaLineSpinLiftState::at(state).set_unk_1(0);
+    DaLineSpinLiftState::at(state).set_unk_2(0);
+    DaLineSpinLiftState::at(state).set_unk_3(0);
 }
 
 /// Updates one player's latch from the pressed and held pad words.
@@ -360,11 +361,11 @@ pub unsafe fn fn_806eac90(state: usize) {
 /// explicit; `observed:` `li r5,60` before the `0x806EAC40` call, which
 /// hands it on to `0x800B3750`.
 pub unsafe fn fn_806eacb0(state: usize, pad: usize, pressed: u32, held: u32) {
-    if platform::read_u8(state + 3) < 2 {
+    if DaLineSpinLiftState::at(state).unk_3() < 2 {
         let mut proceed = true;
-        if held != 0 && platform::read_u8(state + 1) == 0 {
-            let counter = platform::read_u8(state + 3).wrapping_add(1);
-            platform::write_u8(state + 3, counter);
+        if held != 0 && DaLineSpinLiftState::at(state).unk_1() == 0 {
+            let counter = DaLineSpinLiftState::at(state).unk_3().wrapping_add(1);
+            DaLineSpinLiftState::at(state).set_unk_3(counter);
             proceed = counter < 2;
         }
 
@@ -377,10 +378,10 @@ pub unsafe fn fn_806eacb0(state: usize, pad: usize, pressed: u32, held: u32) {
                 crate::platform::in_frame(crate::platform::rel(0x806E_ABF0u32), || fn_806eabf0(state, pad));
             }
             platform::write_u8(state, (pressed != 0) as u8);
-            platform::write_u8(state + 1, (held != 0) as u8);
+            DaLineSpinLiftState::at(state).set_unk_1((held != 0) as u8);
         } else {
             abi_call3!(0x800B_3720, pad, 0x10, 0);
-            platform::write_u8(state + 2, 0);
+            DaLineSpinLiftState::at(state).set_unk_2(0);
         }
     }
 }
@@ -459,7 +460,7 @@ pub unsafe fn fn_806eada0(actor: usize) {
 /// * `out_held` - output word receiving the bits of riders carrying an item.
 ///
 /// # Returns
-/// `2` when at least one candidate was carrying something at `+0x2520`, `1`
+/// `2` when at least one candidate passes the carry test `0x8005_6CF0(other, 0x2B)`, `1`
 /// when a candidate was seen but none carried an item, `0` when the list held
 /// no candidate.
 ///
@@ -501,7 +502,7 @@ pub unsafe fn fn_806eae50(actor: usize, out_slot: u32, out_mask: u32, out_held: 
                 call_f32_u32(0x8012_8E60, DBaseActor::at(actor).pos().x(), other as u32);
 
                 if abi_call2!(0x8005_6CF0, other, 0x2B) != 0 {
-                    let carried = platform::read_u16(other + 0x2520) as i16;
+                    let carried = DaLineSpinLiftOther::at(other).unk_2520();
                     if abi_call1!(0x802D_E514, best_slot as i32 as u32)
                         <= abi_call1!(0x802D_E514, carried as i32 as u32)
                     {
@@ -530,8 +531,8 @@ pub unsafe fn fn_806eae50(actor: usize, out_slot: u32, out_mask: u32, out_held: 
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 ///
 /// # Arguments
-/// * `actor` - the `0x700`-byte bolt actor; six `0x60`-byte blocks at
-///   `+0x534..+0x5F4`.
+/// * `actor` - the `0x700`-byte bolt actor; two `0x60`-byte blocks at
+///   `+0x534` and `+0x594`.
 ///
 /// # Returns
 /// Nothing.
@@ -548,7 +549,7 @@ pub unsafe fn fn_806eae50(actor: usize, out_slot: u32, out_mask: u32, out_held: 
 pub unsafe fn fn_806eaf80(actor: usize) {
     let mut block = actor + 0x534;
     while block < actor + 0x5F4 {
-        let mut entry = platform::read_u32(block + 0x10) as usize;
+        let mut entry = DaLineSpinLiftBlock::at(block as usize).unk_10() as usize;
         while entry != 0 {
             let other = platform::read_u32(entry + 4) as usize;
             if DActor::at(other).kind() == 1 {

@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::SVtableObjectS;
 use crate::game::layouts::{DActor, DBaseActor, DBg, DaBGpolygon, FBase, SSceneColliderS, SSelectionRecordS};
 use crate::game::bases::*;
 
@@ -261,7 +262,7 @@ pub unsafe fn fn_806488e0(this: usize) {
 
     if DBg::at(screen as usize).unk_9002c() == 3 && b_gpolygon.unk_1a4b4() != 0.0 {
         let driver = platform::read_u32(0x8042_9D64) as usize;
-        let vtable = platform::read_u32(driver) as usize;
+        let vtable = SVtableObjectS::at(driver as usize).vtable() as usize;
         let play = platform::read_u32(vtable + 0x2C) as usize;
         let cue_height = DBg::at(camera as usize).unk_4c()
             - (b_gpolygon.unk_1a49c() - b_gpolygon.unk_1a4bc());
@@ -310,7 +311,7 @@ pub unsafe fn fn_80648aa0(this: usize) {
     let limit = platform::read_f32(crate::platform::rel(0x807C_850C));
     let cue = |id: u32| {
         let driver = platform::read_u32(0x8042_9D64) as usize;
-        let vtable = platform::read_u32(driver) as usize;
+        let vtable = SVtableObjectS::at(driver as usize).vtable() as usize;
         let play = platform::read_u32(vtable + 0x2C) as usize;
         let camera = platform::read_u32(0x8042_9E00) as usize;
         let height = DBg::at(camera as usize).unk_4c()
@@ -881,7 +882,7 @@ pub unsafe fn fn_80648260(this: usize, flags: u32) {
     if b_gpolygon.unk_1a4d0() == 0 {
         let entry = platform::read_u16(crate::platform::rel(0x807C_84EC) + ((flags >> 7) & 6) as usize);
         // observed: the C adds the offset to the symbol address directly.
-        platform::write_u8(platform::read_u32(0x8042_9DD0) as usize + 0x9002C, 1);
+        DBg::at(platform::read_u32(0x8042_9DD0) as usize).set_unk_9002c(1);
         b_gpolygon.set_unk_1a4dc(entry as u32);
         let vtable = platform::read_u32(this + DActor::OFFSET_VPTR) as usize;
         let restart = platform::read_u32(vtable + 0x20) as usize;
@@ -923,7 +924,7 @@ pub unsafe fn fn_80648300(this: usize, flags: u32) {
     if b_gpolygon.unk_1a4d0() == 0 {
         b_gpolygon.set_unk_1a4bc(lift);
         fn_80648440((DBaseActor::at(this).pos().y() - lift) as f64, this);
-        platform::write_u8(platform::read_u32(0x8042_9DD0) as usize + 0x9002C, 3);
+        DBg::at(platform::read_u32(0x8042_9DD0) as usize).set_unk_9002c(3);
         b_gpolygon.set_unk_1a4dc(0x1F);
         let vtable = platform::read_u32(this + DActor::OFFSET_VPTR) as usize;
         let restart = platform::read_u32(vtable + 0x20) as usize;
@@ -964,7 +965,7 @@ pub unsafe fn fn_806483b0(this: usize, flags: u32) {
     if b_gpolygon.unk_1a4d0() == 0 {
         b_gpolygon.set_unk_1a4bc(drop);
         fn_80648440((DBaseActor::at(this).pos().y() - drop) as f64, this);
-        platform::write_u8(platform::read_u32(0x8042_9DD0) as usize + 0x9002C, 4);
+        DBg::at(platform::read_u32(0x8042_9DD0) as usize).set_unk_9002c(4);
         let vtable = platform::read_u32(this + DActor::OFFSET_VPTR) as usize;
         let restart = platform::read_u32(vtable + 0x20) as usize;
         abi_call1!(restart, this);
@@ -999,8 +1000,8 @@ pub unsafe fn fn_80648440(value: f64, this: usize) {
     }
     // observed: the C casts the double argument back to single precision.
     let single = value as f32;
-    platform::write_f32(platform::read_u32(0x8042_9DD0) as usize + 0x8FEC4, single);
-    platform::write_f32(platform::read_u32(0x8042_9DD0) as usize + 0x8FEC8, single);
+    platform::write_f32(platform::read_u32(0x8042_9DD0) as usize + DBg::OFFSET_UNK_8FEC4, single);
+    platform::write_f32(platform::read_u32(0x8042_9DD0) as usize + DBg::OFFSET_UNK_8FEC8, single);
 }
 
 /// Classifies the actor's `+0x1A4F7` byte against the two pad masks.
@@ -1037,7 +1038,7 @@ pub unsafe fn fn_80648550(this: usize) -> u32 {
     let low = mask as u32;
     let high = (mask >> 32) as u32;
     let masks = platform::read_u32(0x8042_A078) as usize;
-    if SSelectionRecordS::at(masks as usize).hi() & low == 0 && platform::read_u32(masks) & high == 0 {
+    if SSelectionRecordS::at(masks as usize).hi() & low == 0 && SSelectionRecordS::at(masks).unk_0() & high == 0 {
         1
     } else {
         2
@@ -1076,9 +1077,9 @@ pub unsafe fn fn_806485c0(this: usize, silent: u32) -> u32 {
     let limit = platform::read_f32(crate::platform::rel(0x807C_850C));
     let cue = |id: u32| {
         let driver = platform::read_u32(0x8042_9D64) as usize;
-        let vtable = platform::read_u32(driver) as usize;
+        let vtable = SVtableObjectS::at(driver as usize).vtable() as usize;
         let play = platform::read_u32(vtable + 0x2C) as usize;
-        let height = platform::read_f32(platform::read_u32(0x8042_9E00) as usize + 0x4C)
+        let height = DBg::at(platform::read_u32(0x8042_9E00) as usize).unk_4c()
             - (b_gpolygon.unk_1a49c() - b_gpolygon.unk_1a4bc());
         abi_call4!(play, driver, id, (height as i32) as i16 as i32, 0);
     };
@@ -1242,7 +1243,7 @@ pub unsafe fn fn_80648770(this: usize) {
         let mask_hi = b_gpolygon.unk_1a494();
 
         if (mask_lo & input_hi) | (mask_hi & input_lo) == 0 {
-            let sel_lo = platform::read_u32(selection);
+            let sel_lo = SSelectionRecordS::at(selection).unk_0();
             let sel_hi = SSelectionRecordS::at(selection as usize).hi();
             if (input_hi & sel_lo) | (input_lo & sel_hi) != 0 {
                 // Mask bit set and selection agrees: shift the 64-bit word left.
@@ -1256,7 +1257,7 @@ pub unsafe fn fn_80648770(this: usize) {
                 return;
             }
         } else {
-            let sel_lo = platform::read_u32(selection);
+            let sel_lo = SSelectionRecordS::at(selection).unk_0();
             let sel_hi = SSelectionRecordS::at(selection as usize).hi();
             if (input_hi & sel_lo) | (input_lo & sel_hi) == 0 {
                 // Mask bit set but selection disagrees: shift the word right.

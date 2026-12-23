@@ -9,6 +9,7 @@ use crate::game::enemies::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DaEnRailPoly, FBase};
+use crate::game::layouts::{DaEnRailPolyRec};
 
 
 /// Rank-3 sibling of [`fn_80aedd40`]: the same waypoint chase over the `+0x670`
@@ -202,7 +203,7 @@ pub unsafe fn fn_80aeea30(this: usize) {
 /// - `rec`: `r4`, the record head whose `+0x04` word is the object pointer.
 ///
 /// # Side effects
-/// Same nine helpers and one vtable slot as [`fn_80aec4e0`].
+/// Same eight helpers and one vtable slot as [`fn_80aec4e0`].
 ///
 /// # Safety
 /// Same requirements as [`fn_80aec4e0`]; the two records are distinct, so a
@@ -217,7 +218,7 @@ pub unsafe fn fn_80aeefa0(rec: usize) {
     let mut index: u32 = 0;
 
     while index < call1(0x8023_B8C0, (iterator.as_mut_ptr() as *mut u32) as u32) {
-        let object = platform::read_u32(rec + 4) as usize;
+        let object = DaEnRailPolyRec::at(rec).unk_4() as usize;
         let mut accepted = false;
         if object != 0 {
             let mut functor = crate::platform::GuestLocal::new( W144_FUNCTOR_802F8FF0 as u32);
@@ -266,11 +267,11 @@ pub unsafe fn fn_80aeefa0(rec: usize) {
 /// After `fn_801628c0(0x718)` and the base constructor `0x80094E80`, vtable
 /// `0x80B61E1C` is stored at `+0x60`, the `+0x524` block and the `+0x544` owner
 /// are initialised, `+0x584` is set up by `0x8007F7A0`, and two five-word
-/// animator records are bound: the first at `+0x698` (vtable `0x80B61A48`,
+/// animator records are bound: the first at `+0x694` (vtable `0x80B61A48`,
 /// slots `0x80B61AB8`/`0x80B56E48`/`0x80B61AE8`/`0x80B61B00`, owner `this`)
 /// installed through `0x8015FC90` into `+0x6B0`, the second at `+0x6D4` built
 /// the same way into `+0x6EC`. The first record's own vtable is then raised to
-/// `0x80B61A88`, the second is linked into `+0x710`, and `+0x694` finally carries
+/// `0x80B61A88`, the address of `+0x698` is stored at `+0x710`, and `+0x694` finally carries
 /// `0x80B61A08`.
 ///
 /// # Original
@@ -302,44 +303,44 @@ pub unsafe fn fn_80aee850() -> usize {
     call1(FN_80094E80, actor as u32);
     platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(0x80B6_1E1C));
     call1(FN_80069020, (actor + 0x524) as u32);
-    platform::write_u32(actor + 0x540, 0);
+    DaEnRailPoly::at(actor).set_unk_540(0);
     call1(FN_80169CD0, (actor + 0x544) as u32);
     call1(FN_8007F7A0, (actor + 0x584) as u32);
 
     // inferred: the two five-word records are animator/controller bindings.
-    platform::write_u32(actor + 0x694, crate::platform::rel(0x80B6_1A48));
-    platform::write_u32(actor + 0x698, crate::platform::rel(0x80B6_1AB8));
-    platform::write_u32(actor + 0x69C, crate::platform::rel(0x80B5_6E48));
-    platform::write_u32(actor + 0x6A0, crate::platform::rel(0x80B6_1AE8));
-    platform::write_u32(actor + 0x6A4, crate::platform::rel(0x80B6_1B00));
-    platform::write_u32(actor + 0x6A8, actor as u32);
-    platform::write_u32(actor + 0x6AC, 0);
+    DaEnRailPoly::at(actor).set_unk_694(crate::platform::rel(0x80B6_1A48));
+    DaEnRailPoly::at(actor).set_unk_698(crate::platform::rel(0x80B6_1AB8));
+    DaEnRailPoly::at(actor).set_unk_69c(crate::platform::rel(0x80B5_6E48));
+    DaEnRailPoly::at(actor).set_unk_6a0(crate::platform::rel(0x80B6_1AE8));
+    DaEnRailPoly::at(actor).set_unk_6a4(crate::platform::rel(0x80B6_1B00));
+    DaEnRailPoly::at(actor).set_unk_6a8(actor as u32);
+    DaEnRailPoly::at(actor).set_unk_6ac(0);
     call4(
         W95_FN_8015FC90,
         (actor + 0x6B0) as u32,
-        (actor + 0x69C) as u32,
-        (actor + 0x6A0) as u32,
+        (actor + DaEnRailPoly::OFFSET_UNK_69C) as u32,
+        (actor + DaEnRailPoly::OFFSET_UNK_6A0) as u32,
         0x8037_7A04,
     );
 
-    platform::write_u32(actor + 0x698, crate::platform::rel(0x80B6_1A88));
-    platform::write_u32(actor + 0x6D4, crate::platform::rel(0x80B6_1AB8));
-    platform::write_u32(actor + 0x6D8, crate::platform::rel(0x80B5_6E48));
-    platform::write_u32(actor + 0x6DC, crate::platform::rel(0x80B6_1AE8));
-    platform::write_u32(actor + 0x6E0, crate::platform::rel(0x80B6_1B00));
-    platform::write_u32(actor + 0x6E4, actor as u32);
-    platform::write_u32(actor + 0x6E8, 0);
+    DaEnRailPoly::at(actor).set_unk_698(crate::platform::rel(0x80B6_1A88));
+    DaEnRailPoly::at(actor).set_unk_6d4(crate::platform::rel(0x80B6_1AB8));
+    DaEnRailPoly::at(actor).set_unk_6d8(crate::platform::rel(0x80B5_6E48));
+    DaEnRailPoly::at(actor).set_unk_6dc(crate::platform::rel(0x80B6_1AE8));
+    DaEnRailPoly::at(actor).set_unk_6e0(crate::platform::rel(0x80B6_1B00));
+    DaEnRailPoly::at(actor).set_unk_6e4(actor as u32);
+    DaEnRailPoly::at(actor).set_unk_6e8(0);
     call4(
         W95_FN_8015FC90,
         (actor + 0x6EC) as u32,
-        (actor + 0x6D8) as u32,
-        (actor + 0x6DC) as u32,
+        (actor + DaEnRailPoly::OFFSET_UNK_6D8) as u32,
+        (actor + DaEnRailPoly::OFFSET_UNK_6DC) as u32,
         0x8037_7A04,
     );
 
-    platform::write_u32(actor + 0x6D4, crate::platform::rel(0x80B6_1A88));
-    platform::write_u32(actor + 0x710, (actor + 0x698) as u32);
-    platform::write_u32(actor + 0x694, crate::platform::rel(0x80B6_1A08));
+    DaEnRailPoly::at(actor).set_unk_6d4(crate::platform::rel(0x80B6_1A88));
+    DaEnRailPoly::at(actor).set_unk_710((actor + DaEnRailPoly::OFFSET_UNK_698) as u32);
+    DaEnRailPoly::at(actor).set_unk_694(crate::platform::rel(0x80B6_1A08));
     actor
 }
 

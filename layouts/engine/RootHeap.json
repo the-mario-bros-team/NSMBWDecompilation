@@ -1,0 +1,14 @@
+{
+  "name": "RootHeap",
+  "base": null,
+  "size": 30,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 28,
+      "size": 2,
+      "type": "u16",
+      "name": "flags"
+    }
+  ]
+}

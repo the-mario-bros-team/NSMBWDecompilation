@@ -5,7 +5,8 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::{DAcPy, DActor, DActorState, DBaseActor, DBg, DaChukanPoint, DaPlBase, FBase, SDisplayOwnerS, SFStateMgr, SStageInfoS};
+use crate::game::layouts::SVtableObjectS;
+use crate::game::layouts::{DAcPy, DActor, DActorState, DBaseActor, DBg, DCcStageFieldsS, DaChukanPoint, DaPlBase, FBase, FBaseStageFieldsS, SDisplayOwnerS, SFStateMgr, SStageInfoS};
 use crate::game::bases::*;
 
 
@@ -42,7 +43,7 @@ pub unsafe fn fn_806751f0(this: usize, _player: usize) {
         SFStateMgr::at(interface as usize).unk_28() as usize,
         this + DActorState::OFFSET_STATE_MGR
     ) as usize;
-    let target_vtable = platform::read_u32(target) as usize;
+    let target_vtable = SVtableObjectS::at(target as usize).vtable() as usize;
     let selected: u32 = if abi_call2!(
         platform::read_u32(target_vtable + 0x14) as usize,
         target,
@@ -115,7 +116,7 @@ pub unsafe fn fn_806752a0(this: usize, player: usize) {
         crate::game::layouts::DBaseActor::at(this as usize).pos().x(),
         crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
         platform::read_u32(0x8042_9F30),
-        platform::read_u8(platform::read_u32(0x8042_A1C8) as usize + 0x120E) as u32,
+        SStageInfoS::at(platform::read_u32(0x8042_A1C8) as usize).stage_index() as u32,
         (slot as u32).wrapping_add(1) & 0xFFFF,
     );
 
@@ -162,13 +163,13 @@ pub unsafe fn fn_806752a0(this: usize, player: usize) {
 /// medium - the guards, tags and stores are literal; two arguments dropped by
 /// Ghidra (`0x8005F900`) are restored from the surrounding slot byte.
 pub unsafe fn fn_806753b0(event: usize, other: usize) {
-    let player = platform::read_u32(other + 4) as usize;
+    let player = DCcStageFieldsS::at(other).unk_4() as usize;
     let state = DActor::at(player as usize).kind();
     if state.wrapping_sub(1) >= 2 {
         return;
     }
 
-    let actor = platform::read_u32(event + 4) as usize;
+    let actor = DCcStageFieldsS::at(event).unk_4() as usize;
 
     let mut allowed = true;
     let interface = platform::read_u32(actor + DActorState::OFFSET_STATE_MGR) as usize;
@@ -176,7 +177,7 @@ pub unsafe fn fn_806753b0(event: usize, other: usize) {
         SFStateMgr::at(interface as usize).unk_28() as usize,
         actor + DActorState::OFFSET_STATE_MGR
     ) as usize;
-    let target_vtable = platform::read_u32(target) as usize;
+    let target_vtable = SVtableObjectS::at(target as usize).vtable() as usize;
     if abi_call2!(
         platform::read_u32(target_vtable + 0x14) as usize,
         target,
@@ -188,7 +189,7 @@ pub unsafe fn fn_806753b0(event: usize, other: usize) {
             SFStateMgr::at(interface as usize).unk_28() as usize,
             actor + DActorState::OFFSET_STATE_MGR
         ) as usize;
-        let target_vtable = platform::read_u32(target) as usize;
+        let target_vtable = SVtableObjectS::at(target as usize).vtable() as usize;
         if abi_call2!(
             platform::read_u32(target_vtable + 0x14) as usize,
             target,
@@ -1143,7 +1144,7 @@ pub unsafe fn fn_80674f90(this: usize) {
 pub unsafe fn fn_80674ff0() -> f32 {
     let player = abi_call2!(0x8016_2D50, 0x79, 0) as usize;
     if player != 0 {
-        platform::read_f32(player + 0x394).abs()
+        FBaseStageFieldsS::at(player).unk_394().abs()
     } else {
         platform::read_f32(crate::platform::rel(0x807C_924C))
     }

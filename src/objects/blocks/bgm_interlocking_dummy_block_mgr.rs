@@ -35,7 +35,7 @@ use crate::game::layouts::{DaBgmInterlockingDummyBlockMgr};
 /// the global at `0x808283E8`.
 ///
 /// # Safety
-/// `actor` must be writable for at least the class object size (`0x3E0` bytes
+/// `actor` must be writable for at least the class object size (`0x400` bytes
 /// in the neighbouring factory) and zero-initialised enough for the helper
 /// constructor.
 ///
@@ -88,7 +88,7 @@ pub unsafe fn fn_806501d0(actor: usize) -> usize {
 ///
 /// # Side effects
 /// Registers two actor resources with `0x80064680` (ids 2 and 3), then writes
-/// the state id, timers, and five flag bytes.
+/// the state id, timers, and six flag bytes (`+0x3F4`..`+0x3F9`).
 ///
 /// # Safety
 /// `actor` must be a live actor; `actor + 0xAC` must be a valid resource
@@ -269,7 +269,7 @@ pub unsafe fn fn_80650980(actor: usize, free: i32) -> usize {
 /// None.
 ///
 /// # Returns
-/// Nothing; the constructor's result is discarded, matching the C.
+/// The allocated object pointer, or `0`; the constructor's result is discarded.
 ///
 /// # Side effects
 /// Allocates through `0x801628C0` and, on success, calls [`fn_806501d0`].
@@ -350,7 +350,7 @@ pub unsafe fn fn_80650390(object: usize, free: i32) -> usize {
 /// Returns `3600.0` divided by a fresh unsigned 16-bit timer sample.
 ///
 /// Calls `0x8006A230` twice, discards the first result, masks the second to its
-/// low halfword, widens it through the `0x43300000`/`2^52` ladder and divides
+/// low halfword, converts it to `f32` and divides
 /// `0x807C8718` (`3600.0`) by it.
 ///
 /// # Original

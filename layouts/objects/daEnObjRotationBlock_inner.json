@@ -1,0 +1,12 @@
+{
+  "name": "daEnObjRotationBlock_inner",
+  "fields": [
+    {
+      "offset": 994,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_3e2"
+    }
+  ],
+  "note": "Record reached through a pointer in src/objects/blocks/obj_rotation_block.rs."
+}

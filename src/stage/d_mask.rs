@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::SVtableObjectS;
 use crate::game::layouts::{DMask};
 use crate::game::stage::*;
 
@@ -76,7 +77,7 @@ pub unsafe fn fn_800cab10(index: u32) {
 /// high - three literal stores.
 pub unsafe fn fn_800cb470(this: usize) {
     let mask = DMask::at(this);
-    write_u32(this, 0x8031_7768);
+    mask.set_unk_0(0x8031_7768);
     mask.set_unk_4(0);
     mask.set_unk_8(0);
 }
@@ -225,7 +226,7 @@ pub unsafe fn fn_800cb5b0(this: usize) {
     // r3 = the object at `*(this+4)+0xC`; its vtable's slot 8, tail-called
     // with that object as `this`.
     let object = read_u32(DMask::at(this).unk_4() as usize + 0xc);
-    let vtable = read_u32(object as usize) as usize;
+    let vtable = SVtableObjectS::at(object as usize).vtable() as usize;
     let function = read_u32(vtable + 8) as usize;
     platform::call1(function, object);
 }

@@ -32,7 +32,7 @@ use crate::game::layouts::{DActor, DBaseActor, DaRotBlock};
 /// - Evidence: `work/ghidra/main-gb/export/800620f0_FUN_800620f0.c`
 ///
 /// # Arguments
-/// - `object`: player-like object; `+0xAC`/`+0xB0` are the `f32` x/z position.
+/// - `object`: the actor; `+0xAC`/`+0xB0` are the `f32` x/y position.
 /// - `a`: first extent (`f1`), the second `fcmpu` operand.
 /// - `b`: second extent (`f2`).
 ///

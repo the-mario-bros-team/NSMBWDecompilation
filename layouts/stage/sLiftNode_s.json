@@ -4,6 +4,13 @@
   "size": null,
   "fields": [
     {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_0",
+      "evidence": "accessed as u32 in stage.rs"
+    },
+    {
       "offset": 4,
       "size": 4,
       "type": "u32",
@@ -60,6 +67,48 @@
       "evidence": "accessed as u8 in stage.rs"
     },
     {
+      "offset": 68,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_44",
+      "evidence": "cleared or updated by w100_init_lift_node"
+    },
+    {
+      "offset": 72,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_48",
+      "evidence": "cleared or updated by w100_init_lift_node"
+    },
+    {
+      "offset": 76,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4c",
+      "evidence": "cleared or updated by w100_init_lift_node"
+    },
+    {
+      "offset": 80,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_50",
+      "evidence": "cleared or updated by w100_init_lift_node"
+    },
+    {
+      "offset": 84,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_54",
+      "evidence": "cleared or updated by w100_init_lift_node"
+    },
+    {
+      "offset": 88,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_58",
+      "evidence": "cleared or updated by w100_init_lift_node"
+    },
+    {
       "offset": 92,
       "size": 2,
       "type": "u16",
@@ -86,6 +135,48 @@
       "type": "u32",
       "name": "index",
       "evidence": "w100_init_lift_node stores the index word here"
+    },
+    {
+      "offset": 104,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_68",
+      "evidence": "cleared or updated by w100_init_lift_node"
+    },
+    {
+      "offset": 108,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6c",
+      "evidence": "cleared or updated by w100_init_lift_node"
+    },
+    {
+      "offset": 112,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_70",
+      "evidence": "cleared or updated by w100_init_lift_node"
+    },
+    {
+      "offset": 116,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_74",
+      "evidence": "cleared or updated by w100_init_lift_node"
+    },
+    {
+      "offset": 120,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_78",
+      "evidence": "cleared or updated by w100_init_lift_node"
+    },
+    {
+      "offset": 124,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_7c",
+      "evidence": "cleared or updated by w100_init_lift_node"
     },
     {
       "offset": 128,

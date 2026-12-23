@@ -10,6 +10,7 @@ use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor};
 use crate::game::layouts::{DBaseActor, DEn};
 use crate::game::layouts::{DaEnBlockMain, DaEnWoodBox};
+use crate::game::layouts::{DaEnWoodBoxBase, DaEnWoodBoxOther};
 
 
 /// Clears the velocity triple and arms the first `+0x738` contact step.
@@ -80,7 +81,7 @@ pub unsafe fn fn_80b299a0(this: usize) {
 }
 
 
-/// Allocates and constructs one `daEnWrturn_c` actor (size `0x748`).
+/// Allocates and constructs one `daEnWoodBox_c` actor (size `0x748`).
 ///
 /// Observed layout: temporary vtable `0x80301EA8`, animation object at
 /// `+0x534`, final vtable `0x80B6DB9C`, model at `+0x698`, and an
@@ -110,7 +111,7 @@ pub unsafe fn alloc_wrturn_actor() -> usize {
         call1(FN_8007F7A0, (base + 0x534) as u32);
         platform::write_u32(base + DBase::OFFSET_VPTR, crate::platform::rel(0x80B6_DB9C));
         call1(FN_80069020, (base + 0x698) as u32);
-        platform::write_u32(base + 0x6B4, 0);
+        DaEnWoodBoxBase::at(base).set_unk_6b4(0);
         call1(FN_80169CD0, (base + 0x6B8) as u32);
     }
     base
@@ -194,12 +195,12 @@ pub unsafe fn fn_80b29100(this: usize, other: usize) {
     if DActor::at(other).kind() != 3 {
         return;
     }
-    if platform::read_u16(other + 8) != 0x21B {
+    if DaEnWoodBoxOther::at(other).unk_8() != 0x21B {
         return;
     }
-    platform::write_u32(other + 0x704, DEn::at(this).move_offset().x().to_bits());
-    platform::write_u32(other + 0x708, DEn::at(this).move_offset().y().to_bits());
-    platform::write_u32(other + 0x70C, DEn::at(this).move_offset().z().to_bits());
+    DaEnWoodBoxOther::at(other).set_unk_704(DEn::at(this).move_offset().x().to_bits());
+    DaEnWoodBoxOther::at(other).set_unk_708(DEn::at(this).move_offset().y().to_bits());
+    DaEnWoodBoxOther::at(other).set_unk_70c(DEn::at(this).move_offset().z().to_bits());
 }
 
 /// Raw vtable forwarder of the `+0x6B8` model node.
@@ -217,14 +218,14 @@ pub unsafe fn fn_80b29100(this: usize, other: usize) {
 ///
 /// # Side effects
 /// Calls the node's `+0x14` vtable slot. Ghidra prints no argument because
-/// `r3` is not reloaded, so the receiver stays `this`.
+/// `r3` is reloaded to `this + 0x6B8`, so the receiver is the node.
 ///
 /// # Safety
 /// The `+0x6B8` node and its vtable must be live.
 ///
 /// # Confidence
 /// medium - the slot and the constant return are literal, but the receiver of
-/// the indirect call is inferred from the unchanged `r3`.
+/// the indirect call is `this + 0x6B8`, set by the `lwzu` that updates `r3`.
 pub unsafe fn fn_80b28f30(this: usize) -> u32 {
     // `lwzu r12,0x6B8(r3)`: the node is embedded at `+0x6B8` (its vtable is
     // its first word) and `r3` becomes `this + 0x6B8`, the receiver.
@@ -576,11 +577,12 @@ pub unsafe fn fn_80b29450(this: usize) {
 ///
 /// # Side effects
 /// When the latch is clear, arms `+0x710 = 0xC1` and `+0x728 = 1` if
-/// `0x80072BC0` reports free; otherwise copies `+0x20C..+0x214` into
-/// `+0x440..+0x448`, and (for `+0x724 == 0`) plays the `0x280`/`0x27E` effect.
+/// `0x80072BC0` reports free and otherwise returns; with the latch set, a contact copies
+/// `+0x20C..+0x214` into `+0x440..+0x448` and (for `+0x724 == 0`) plays the `0x280`/`0x27E`
+/// effect.
 ///
 /// # Safety
-/// The actor, the `+0x584` holder and the effect manager must be live.
+/// The actor and the effect manager must be live.
 ///
 /// # Confidence
 /// medium - the two branches, every store and each effect id are literal; the
@@ -678,9 +680,9 @@ pub unsafe fn fn_80b29da0(first: u32, second: u32) {
 ///
 /// The position and the three `s16` angles are copied to the stack, `d` is
 /// `16.0 * *(f32 *)(this + 0x6FC)`, and `0x80064AF0` builds the angle frame.
-/// The matrix is then translated by `+d` on Y, rotated Y, translated by `-d`
-/// on Y, rotated X, rotated Z, and handed to the `+0x6B8` node wrapper together
-/// with the `+0xDC` point, which is finalised in mode `(2, 1)`.
+/// The matrix is then translated by `+d` on Y, rotated Y, translated by `+d` on Y again,
+/// rotated X, translated by `-d` on Y, rotated Z, and handed to the `+0x6B8` node
+/// wrapper together with the `+0xDC` point, which is finalised in mode `(2, 1)`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80b28f90` at `0x80B28F90` (356 bytes)

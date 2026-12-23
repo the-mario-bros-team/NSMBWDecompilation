@@ -9,6 +9,7 @@ use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DActorState, DaLiftHuriko, FBase};
+use crate::game::layouts::{DaLiftHurikoCandidate, DaLiftHurikoObject};
 
 
 /// Allocates and constructs the `lift_huriko` axle actor (`0x550` bytes).
@@ -41,7 +42,7 @@ pub unsafe fn fn_806ca9a0() -> usize {
         abi_call1!(0x8006_6FC0, object);
         platform::write_u32(object + DBase::OFFSET_VPTR, crate::platform::rel(0x807F_9C10));
         abi_call1!(0x8006_9020, object + 0x3D4);
-        platform::write_u32(object + 0x3F0, 0);
+        DaLiftHuriko::at(object).set_unk_3f0(0);
         abi_call1!(0x8016_A2F0, object + 0x3F4);
         abi_call1!(0x8016_A2F0, object + 0x400);
         abi_call1!(0x800D_B130, object + 0x410);
@@ -258,7 +259,7 @@ pub unsafe fn fn_806caf50(kind: u32) -> usize {
         if candidate == 0 {
             return 0;
         }
-        if kind == platform::read_u8(candidate + 0x39C) as u32 {
+        if kind == DaLiftHurikoCandidate::at(candidate as usize).unk_39c() as u32 {
             return candidate;
         }
     }
@@ -292,7 +293,7 @@ pub unsafe fn fn_806cafb0(kind: u32) -> usize {
         if candidate == 0 {
             return 0;
         }
-        if kind == platform::read_u8(candidate + 0x3E2) as u32 {
+        if kind == DaLiftHurikoCandidate::at(candidate as usize).unk_3e2() as u32 {
             return candidate;
         }
     }
@@ -356,7 +357,7 @@ pub unsafe fn fn_806cb2f0(actor: usize) -> u32 {
     let mut node = DaLiftHuriko::at(actor).unk_420() as usize;
     while node != 0 {
         let object = platform::read_u32(node + 4) as usize;
-        let kind = platform::read_u8(object + 0x38C);
+        let kind = DaLiftHurikoObject::at(object).unk_38c();
         if kind == 1 {
             let name = actor_method0(object, 0x6C) as usize;
             let slot = platform::read_u8(name) as i8 as i32;

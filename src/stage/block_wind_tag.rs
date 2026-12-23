@@ -5,7 +5,8 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::{DActorState, DBaseActor, DBg, DaBlockWindTag, SStageInfoS, SStageObjectS};
+use crate::game::layouts::SVtableObjectS;
+use crate::game::layouts::{DActorStageFieldsS, DActorState, DBaseActor, DBg, DaBlockWindTag, SStageInfoS, SStageObjectS};
 use crate::game::bases::*;
 
 
@@ -50,7 +51,7 @@ pub unsafe fn fn_806566f0(actor: usize) {
         return;
     }
 
-    let sample = platform::read_f32(record + 0x394);
+    let sample = DActorStageFieldsS::at(record).unk_394();
     crate::game::layouts::DaBlockWindTag::at(actor as usize).set_unk_3ec(sample);
     if sample != zero && crate::game::layouts::DaBlockWindTag::at(actor as usize).unk_3f0() == zero {
         crate::game::layouts::DaBlockWindTag::at(actor as usize).set_unk_3e0(0);
@@ -63,7 +64,7 @@ pub unsafe fn fn_806566f0(actor: usize) {
     }
     crate::game::layouts::DaBlockWindTag::at(actor as usize).set_unk_3f0(crate::game::layouts::DaBlockWindTag::at(actor as usize).unk_3ec());
 
-    let limit = platform::read_f32(record + 0x398);
+    let limit = DActorStageFieldsS::at(record).unk_398();
     if crate::game::layouts::DaBlockWindTag::at(actor as usize).unk_3ec() == limit {
         crate::game::layouts::DaBlockWindTag::at(actor as usize).set_unk_3f8(1);
     }
@@ -142,7 +143,7 @@ pub unsafe fn fn_80656570(this: usize) {
     // observed: `0x394(r31)` is the interface pointer and `0x18(r12)` its slot,
     // so the receiver is the embedded object at `this + 0x394`.
     let interface = this + DActorState::OFFSET_STATE_MGR;
-    let vtable = platform::read_u32(interface) as usize;
+    let vtable = SVtableObjectS::at(interface as usize).vtable() as usize;
     let entry = platform::read_u32(vtable + 0x18) as usize;
     let tag = if crate::game::layouts::DaBlockWindTag::at(this as usize).unk_3e8() == 1 {
         crate::platform::rel(0x8082_8920u32)

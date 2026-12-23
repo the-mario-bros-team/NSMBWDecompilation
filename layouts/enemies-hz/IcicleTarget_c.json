@@ -1,0 +1,26 @@
+{
+  "name": "IcicleTarget_c",
+  "fields": [
+    {
+      "offset": 1952,
+      "size": 4,
+      "type": "f32",
+      "name": "pos_x",
+      "note": "compared with the actor X in fn_80a12240"
+    },
+    {
+      "offset": 1956,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_7a4",
+      "note": "loaded in fn_80a12240; value only spilled, no effect"
+    },
+    {
+      "offset": 1960,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_7a8",
+      "note": "loaded in fn_80a12240; value only spilled, no effect"
+    }
+  ]
+}

@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::bosses::boss::object_method;
 use crate::game::layouts::{DActor, DBaseActor, DaEnMortonBigPile};
 use crate::game::enemies::*;
 
@@ -134,8 +135,7 @@ pub unsafe fn fn_80a19650(node: usize) -> usize {
     let mut current = node;
     loop {
         let child = platform::read_u32(current + 0x30) as usize;
-        let child_vtable = platform::read_u32(child) as usize;
-        let probe = platform::read_u32(child_vtable + 0xC) as usize;
+        let probe = object_method(child, 0xC);
         if call1(probe, child as u32) != 0 {
             return current;
         }
@@ -175,8 +175,7 @@ pub unsafe fn fn_80a19730(name_object: usize, other: u32) -> bool {
         tail = colon + 1;
     }
 
-    let vtable = platform::read_u32(name_object) as usize;
-    let get_name = platform::read_u32(vtable + 0x20) as usize;
+    let get_name = object_method(name_object, 0x20);
     let own_name = call1(get_name, name_object as u32);
     let own_colon = call2(FN_802E1C40, own_name, 0x3A);
     call2(FN_802E1AB4, own_colon + 1, tail) == 0
@@ -539,8 +538,7 @@ pub unsafe fn fn_80a18280(this: usize) {
 /// is inferred from the other `+0x14` call sites in this module.
 pub unsafe fn fn_80a184a0(this: usize) -> u32 {
     let holder = this + DaEnMortonBigPile::OFFSET_UNK_544;
-    let vtable = platform::read_u32(holder) as usize;
-    call1(platform::read_u32(vtable + 0x14) as usize, holder as u32);
+    call1(object_method(holder, 0x14), holder as u32);
     1
 }
 

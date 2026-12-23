@@ -1,0 +1,14 @@
+{
+  "name": "CourseSec1Entry",
+  "base": null,
+  "size": 18,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 16,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_10"
+    }
+  ]
+}

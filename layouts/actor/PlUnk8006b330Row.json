@@ -1,0 +1,35 @@
+{
+  "name": "PlUnk8006b330Row",
+  "fields": [
+    {
+      "offset": 100,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_64"
+    },
+    {
+      "offset": 104,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_68"
+    },
+    {
+      "offset": 108,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6c"
+    },
+    {
+      "offset": 112,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_70"
+    },
+    {
+      "offset": 116,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_74"
+    }
+  ]
+}

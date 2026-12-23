@@ -1,0 +1,14 @@
+{
+  "name": "sResLookupEntry_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_c",
+      "evidence": "word read from a record returned by the name lookup at 0x8023B200"
+    }
+  ]
+}

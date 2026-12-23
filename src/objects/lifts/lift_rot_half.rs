@@ -8,6 +8,8 @@
 use crate::game::enemies::*;
 use crate::game::layouts::{DActor, DBaseActor};
 use crate::game::layouts::{DaEnLiftRotHalf};
+use crate::game::layouts::{DaEnLiftRotHalfCandidate, DaEnLiftRotHalfFallback};
+use crate::game::layouts::{FBase};
 
 
 /// Creates the sibling lift object that binds `g3d/test_lift.brres`.
@@ -163,10 +165,10 @@ pub unsafe fn fn_80aba3c0(object: usize, free: i32) -> usize {
 pub unsafe fn fn_80aba630(actor: usize) -> u32 {
     let bias = read_f64(crate::platform::rel(W101_DAT_80B2FF98));
     let scale = read_f32(crate::platform::rel(W101_DAT_80B2FF88));
-    let count = ((platform::read_u32(actor + 4) >> 8) & 0x1F) + 1;
+    let count = ((platform::read_u32(actor + FBase::OFFSET_PARAMS) >> 8) & 0x1F) + 1;
 
     crate::game::layouts::DBaseActor::at(actor as usize).pos().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(W101_DAT_80B2FF8C))));
-    platform::write_u8(actor + DaEnLiftRotHalf::OFFSET_VARIANT, platform::read_u32(actor + 4) as u8);
+    platform::write_u8(actor + DaEnLiftRotHalf::OFFSET_VARIANT, platform::read_u32(actor + FBase::OFFSET_PARAMS) as u8);
     // observed: `0x43300000` above `count` (`lfd`) minus the 2^52 double.
     DaEnLiftRotHalf::at(actor).set_period(scale * (f64::from_bits(0x4330_0000_0000_0000 | count as u64) - bias) as f32);
     crate::platform::in_frame(crate::platform::rel(0x80AB_A8A0u32), || fn_80aba8a0(actor));
@@ -285,12 +287,12 @@ pub unsafe fn fn_80aba9f0(actor: usize) -> usize {
                 if fallback == 0 {
                     return 0;
                 }
-                if keyword == platform::read_u8(fallback + 0x3E2) {
+                if keyword == DaEnLiftRotHalfFallback::at(fallback as usize).unk_3e2() {
                     return fallback;
                 }
             }
         }
-        if keyword == platform::read_u8(candidate + 0x39C) {
+        if keyword == DaEnLiftRotHalfCandidate::at(candidate as usize).unk_39c() {
             return candidate;
         }
     }
@@ -389,11 +391,11 @@ pub unsafe fn fn_80abaad0(actor: usize) {
 /// result is carried into `f1` exactly as the raw stream leaves it.
 pub unsafe fn fn_80abab50(this: usize) {
     let child = call1(W141_FN_80162D00, DaEnLiftRotHalf::at(this).child_id()) as usize;
-    write_f32(this + DaEnLiftRotHalf::OFFSET_CACHED_POINT_X, read_f32(child + 0xAC));
-    write_f32(this + DaEnLiftRotHalf::OFFSET_CACHED_POINT_Y, read_f32(child + 0xB0));
-    write_f32(this + DaEnLiftRotHalf::OFFSET_CACHED_POINT_Z, read_f32(child + 0xB4));
+    write_f32(this + DaEnLiftRotHalf::OFFSET_CACHED_POINT_X, DBaseActor::at(child).pos().x());
+    write_f32(this + DaEnLiftRotHalf::OFFSET_CACHED_POINT_Y, DBaseActor::at(child).pos().y());
+    write_f32(this + DaEnLiftRotHalf::OFFSET_CACHED_POINT_Z, DBaseActor::at(child).pos().z());
 
-    let child_heading = read_i16(child + 0x104);
+    let child_heading = DBaseActor::at(child).angle().z();
     DaEnLiftRotHalf::at(this).set_child_heading((child_heading as u16) as i16);
     let heading = child_heading.wrapping_add(DaEnLiftRotHalf::at(this).heading_offset());
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_z((heading as u16) as i16);
@@ -601,11 +603,11 @@ pub unsafe fn fn_80abb3d0(this: usize, free_flag: i32) -> usize {
 /// Snapshot of the followed rig into the `+0x5E4` block, with the model
 /// re-placed toward it.
 ///
-/// Copies the record's x/z/y at `+0xAC..+0xB4`, stores the record pointer at
+/// Copies the record's x/z/y at `+0xAC..+0xB4`, stores the record's first word (its id) at
 /// `+0x5F0`, copies its heading `+0x104` into `+0x5FE`, and computes the
 /// horizontal distance at `+0x5F8`. The heading at `+0x104` is the `atan2` of
-/// the negated delta pair minus the copied heading, and `+0x5FC` keeps the
-/// relative angle. The `0x800DB180` animator receives `0.0`, `0.0`,
+/// the negated delta pair, and `+0x5FC` keeps the relative angle (the
+/// result minus the copied heading). The `0x800DB180` animator receives `0.0`, `0.0`,
 /// `8.0 + distance`, half the `+0x5F4` period as rate, `-1.0` times that rate,
 /// the `+0x584` holder, the actor and the new heading.
 ///
@@ -630,14 +632,14 @@ pub unsafe fn fn_80abb3d0(this: usize, free_flag: i32) -> usize {
 pub unsafe fn fn_80abac40(actor: usize, record: usize) {
     if record != 0 {
         DaEnLiftRotHalf::at(actor).set_child_id(platform::read_u32(record));
-        let mut target_x = read_f32(record + 0xAC);
+        let mut target_x = DBaseActor::at(record).pos().x();
         DaEnLiftRotHalf::at(actor).set_cached_point_x(target_x);
-        let mut target_z = read_f32(record + 0xB0);
+        let mut target_z = DBaseActor::at(record).pos().y();
         target_x -= DBaseActor::at(actor).pos().x();
         DaEnLiftRotHalf::at(actor).set_cached_point_y(target_z);
         target_z -= DBaseActor::at(actor).pos().y();
-        platform::write_u32(actor + DaEnLiftRotHalf::OFFSET_CACHED_POINT_Z, platform::read_u32(record + 0xB4));
-        platform::write_u16(actor + DaEnLiftRotHalf::OFFSET_CHILD_HEADING, platform::read_u16(record + 0x104));
+        platform::write_u32(actor + DaEnLiftRotHalf::OFFSET_CACHED_POINT_Z, DBaseActor::at(record).pos().z().to_bits());
+        platform::write_u16(actor + DaEnLiftRotHalf::OFFSET_CHILD_HEADING, DBaseActor::at(record).angle().z() as u16);
 
         let distance = call1_f64_ret_f32(
             FN_802BE470,

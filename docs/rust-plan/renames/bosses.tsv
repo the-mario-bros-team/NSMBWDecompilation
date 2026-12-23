@@ -189,6 +189,7 @@ address	new_name	evidence
 0x80671bd0	daCastleLemmyBall_c::executeState_Jump()	phase1-name-table (singleSource, community-reference-explicit-state-comment)
 0x80671cd0	daCastleLemmyBall_c::initializeState_Jump_Ed()	phase1-name-table (singleSource, community-reference-explicit-state-comment)
 0x80671d70	daCastleLemmyBall_c::executeState_Jump_Ed()	phase1-name-table (singleSource, community-reference-explicit-state-comment)
+0x80672390	daCastleLemmyBall_c::__dt( void )	slot +0x48 of vtable 0x807e9f00 (written by daCastleLemmyBall_c); slot named by the base-class vtable
 0x80673020	daCastleLemmyThrowBall_c_classInit()	phase1-name-table (singleSource, community-reference-explicit-ordinary-or-factory-comment)
 0x80683720	daFloorJrA_c_classInit()	phase1-name-table (singleSource, community-reference-explicit-ordinary-or-factory-comment)
 0x80683750	daFloorJrA_c::daFloorJrA_c()	phase1-name-table (singleSource, community-reference-explicit-ordinary-or-factory-comment)

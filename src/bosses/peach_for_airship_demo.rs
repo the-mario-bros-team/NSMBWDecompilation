@@ -704,12 +704,12 @@ pub unsafe fn fn_80722000(this: usize) {
 pub unsafe fn fn_80722110(this: usize) {
     vmethod0(this + DaPeachForAirshipDemo::OFFSET_MODEL, 0x1C);
     let target = DaPeachForAirshipDemo::at(this).carry_target() as usize;
-    DBaseActor::at(this as usize).pos().set_x(f32::from_bits(platform::read_u32(target + 0xAC)));
-    DBaseActor::at(this as usize).pos().set_y(f32::from_bits(platform::read_u32(target + 0xB0)));
-    DBaseActor::at(this as usize).pos().set_z(f32::from_bits(platform::read_u32(target + 0xB4)));
-    DBaseActor::at(this as usize).angle().set_x((platform::read_u16(target + 0x100)) as i16);
-    DBaseActor::at(this as usize).angle().set_y((platform::read_u16(target + 0x102)) as i16);
-    DBaseActor::at(this as usize).angle().set_z((platform::read_u16(target + 0x104)) as i16);
+    DBaseActor::at(this as usize).pos().set_x(f32::from_bits(DBaseActor::at(target).pos().x().to_bits()));
+    DBaseActor::at(this as usize).pos().set_y(f32::from_bits(DBaseActor::at(target).pos().y().to_bits()));
+    DBaseActor::at(this as usize).pos().set_z(f32::from_bits(DBaseActor::at(target).pos().z().to_bits()));
+    DBaseActor::at(this as usize).angle().set_x(((DBaseActor::at(target).angle().x() as u16)) as i16);
+    DBaseActor::at(this as usize).angle().set_y(((DBaseActor::at(target).angle().y() as u16)) as i16);
+    DBaseActor::at(this as usize).angle().set_z(((DBaseActor::at(target).angle().z() as u16)) as i16);
 }
 
 /// Stores the `+0x63C` word and forwards it through slot `+0xD4`.

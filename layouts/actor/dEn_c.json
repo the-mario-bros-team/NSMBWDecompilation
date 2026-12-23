@@ -192,6 +192,24 @@
       "note": "dIceMng_c starts here; this word is set to the actor"
     },
     {
+      "offset": 1152,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_480"
+    },
+    {
+      "offset": 1168,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_490"
+    },
+    {
+      "offset": 1204,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4b4"
+    },
+    {
       "offset": 1264,
       "size": 4,
       "type": "f32",

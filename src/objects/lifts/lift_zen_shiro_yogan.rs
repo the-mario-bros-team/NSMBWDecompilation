@@ -259,7 +259,8 @@ pub unsafe fn fn_806e6fb0(this: usize) {
     DaLiftZenShiroYogan::at(this).set_latched_axis_pos(value);
 }
 
-/// Adds the `+0x458` delta to the `+0x558` scratch float and stores it back.
+/// Adds the `+0x458` delta to the `+0x558` latched value and stores the sum
+/// into `+0xAC` (x) or `+0xB0` (y).
 ///
 /// # Original
 /// - Ghidra: `FUN_806e6fe0` at `0x806E6FE0` (40 bytes)
@@ -292,7 +293,8 @@ pub unsafe fn fn_806e6fe0(this: usize) {
     }
 }
 
-/// Swaps the model shown at `+0x394` when a flag nibble is clear.
+/// Dispatches a state through the interface at `+0x394`, first releasing the
+/// model at `+0x3FC` when the flag nibble is set.
 ///
 /// # Original
 /// - Ghidra: `FUN_806e7010` at `0x806E7010` (112 bytes)

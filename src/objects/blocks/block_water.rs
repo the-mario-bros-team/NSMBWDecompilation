@@ -9,6 +9,7 @@ use crate::game::enemies::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DaEnBlockMain, DaEnBlockWater};
+use crate::game::layouts::{Unk80429D40};
 
 
 /// Allocates and initialises block B's `0x720`-byte actor.
@@ -45,8 +46,8 @@ pub unsafe fn fn_80a24040() -> usize {
         call1(FN_8007F7A0, (actor + 0x534) as u32);
         platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(W76_VT_WATER));
         call1(FN_800145B0, (actor + 0x698) as u32);
-        platform::write_u32(actor + 0x6BC, 0);
-        platform::write_u32(actor + 0x6C0, 0);
+        DaEnBlockWater::at(actor).set_unk_6bc(0);
+        DaEnBlockWater::at(actor).set_unk_6c0(0);
     }
     actor
 }
@@ -91,9 +92,8 @@ pub unsafe fn fn_80a24490(actor: usize) {
 
 /// Steps block B's turn band `+0x714` towards or away from the Ã‚±`0x3FF` limit.
 ///
-/// `param_2` selects the side. On the side-0 path the band grows towards the
-/// positive limit when the roll `+0x104` exceeds `0x3FF`; on the side-1 path
-/// it grows towards the negative limit when the roll is below `-0x3FF`. When
+/// `param_2` selects the side. On the side-0 path the test is the roll `+0x104`
+/// above `0x3FF`; on the side-1 path it is the roll below `-0x3FF`. When
 /// the condition holds the band falls by `0x10` and clamps at `0`; otherwise
 /// it rises by `0x10` and clamps at `0x100`.
 ///
@@ -185,7 +185,7 @@ pub unsafe fn fn_80a24580(actor: usize) {
 /// Block B vanish predicate: raises the actor's effect record and retires it.
 ///
 /// When the flag byte `+0x67D` is set the body copies the actor position
-/// offset by `(8.0, 8.0)` into a 12-byte record whose ninth byte is `+0x67E`,
+/// offset by `(-8.0, +8.0)` into a 12-byte record whose ninth byte is `+0x67E`,
 /// submits it through `0x80088030` with the `0x80429E18` context, advances the
 /// animation holder `+0x534` (`0x8007F950`) and retires the actor with
 /// `0x80064D10(actor, 1)`.
@@ -234,7 +234,7 @@ pub unsafe fn fn_80a24600(actor: usize) -> bool {
 
 /// Block B state step: chooses the clip and arms the item request.
 ///
-/// The actor's height `+0xB4` is copied from `+0x700` and the four bytes at
+/// The actor's z position `+0xB4` is copied from `+0x700` and the four bytes at
 /// `+0x675..+0x678` are cleared. When the mode word `+0x704` is `2` and the
 /// item id `+0x70C` is zero the `Wait` record `0x80B6FA28` is entered.
 ///
@@ -244,7 +244,7 @@ pub unsafe fn fn_80a24600(actor: usize) -> bool {
 /// submitted through `0x80022780` with the roll side `+0x104 > 0`. The id
 /// `0x11` returns to `Wait` and clears the id, the id `10` plays
 /// `0x80352B74` when `param_2` is 1 and `Wait` otherwise, and every other id
-/// enters `0x80B6FA68` with mode `3`, timer `0x32`, three zeroed effect words,
+/// enters `0x80B6FA68` with mode `3`, timer `0x32`, four zeroed effect words,
 /// the `0x80021100` callbacks and `+0x604` bit 9 cleared.
 ///
 /// # Original
@@ -326,7 +326,7 @@ pub unsafe fn fn_80a248e0(actor: usize, param_2: u32) {
     DaEnBlockMain::at(actor).set_foot_flags(0);
 }
 
-/// Deleting destructor of the blue coin's state class.
+/// Deleting destructor of the `daEnBlockWater_c` state class.
 ///
 /// The two-stage state destructor already seen twice in this run: the engine
 /// callback `0x8015F800` for any non-null record and the free callback
@@ -362,7 +362,7 @@ pub unsafe fn fn_80a24f20(state: usize, free_flag: i32) -> usize {
     state
 }
 
-/// First `0x802DCBFC` this-adjusting forwarder of the blue coin.
+/// First `0x802DCBFC` this-adjusting forwarder of `daEnBlockWater_c`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a25040` at `0x80A25040` (48 bytes)
@@ -405,7 +405,8 @@ pub unsafe fn fn_80a25040(param_1: u32, param_2: u32) {
 /// Same modelled `r12` convention as [`fn_80aa6240`].
 ///
 /// # Confidence
-/// medium - identical to [`fn_80a25040`]; the call itself is literal.
+/// medium - same shape as [`fn_80a25040`], with adjustor `0x24` instead of `0x18`;
+/// the call itself is literal.
 pub unsafe fn fn_80a25070(param_1: u32, param_2: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
@@ -424,7 +425,7 @@ pub unsafe fn fn_80a25070(param_1: u32, param_2: u32) {
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
 /// # Arguments
-/// - `this`: the balloon; `+0x61C` is its y offset, `+0x710` the phase, `+0x712`
+/// - `this`: the water block; `+0x61C` is its y offset, `+0x710` the phase, `+0x712`
 ///   the bob angle, `+0x718` the one-frame manager shadow and `+0x71C` the signed
 ///   bob direction.
 ///
@@ -433,7 +434,7 @@ pub unsafe fn fn_80a25070(param_1: u32, param_2: u32) {
 /// [`fn_80a24580`].
 ///
 /// # Safety
-/// The manager pointer (`0x80429DD0`), the record manager (`0x80429D40`) and the
+/// The player pointer (`0x80429DD0`), the record manager (`0x80429D40`) and the
 /// actor must be live.
 ///
 /// # Confidence
@@ -447,7 +448,7 @@ pub unsafe fn fn_80a24ad0(this: usize) {
     let rise = (player_y - 4.0) - 4.0;
 
     let manager = platform::read_u32(W141_PTR_80429D40);
-    if platform::read_u32(manager as usize + 0x2C) == 0
+    if Unk80429D40::at(manager as usize).unk_2c() == 0
         && DaEnBlockWater::at(this).manager_shadow() != 0
     {
         platform::write_u32(this + DaEnBlockWater::OFFSET_BOB_DIRECTION, DaEnBlockWater::at(this).manager_shadow());
@@ -480,5 +481,5 @@ pub unsafe fn fn_80a24ad0(this: usize) {
 
     write_f32(this + DBaseActor::OFFSET_POS + 4, bob + (rise + DaEnBlockWater::at(this).y_offset()));
     crate::platform::in_frame(crate::platform::rel(0x80A2_4580u32), || fn_80a24580(this));
-    platform::write_u32(this + DaEnBlockWater::OFFSET_MANAGER_SHADOW, platform::read_u32(manager as usize + 0x2C));
+    platform::write_u32(this + DaEnBlockWater::OFFSET_MANAGER_SHADOW, Unk80429D40::at(manager as usize).unk_2c());
 }

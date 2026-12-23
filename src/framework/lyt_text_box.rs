@@ -5,7 +5,7 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::{LytPane, LytTextBox};
+use crate::game::layouts::{DInfo, LytPane, LytTextBox};
 use crate::game::stage::*;
 
 
@@ -162,8 +162,8 @@ pub unsafe fn fn_800c9a60(
     ]);
 
     let state = read_u32(W112_G_MESSAGE_STATE) as usize;
-    write_u32(state + 0x3D0, start);
-    write_u32(state + 0x3D4, end);
+    DInfo::at(state).set_unk_3d0(start);
+    DInfo::at(state).set_unk_3d4(end);
 
     platform::call6(
         W112_CALL_800C9B50,

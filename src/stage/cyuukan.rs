@@ -29,7 +29,7 @@ use crate::game::stage::*;
 /// # Confidence
 /// high - constructor shape and vtable are observed.
 pub unsafe fn stage_slot_construct(this: usize) -> usize {
-    write_u32(this, STAGE_SLOT_VTABLE as u32);
+    DCyuukan::at(this).set_unk_0(STAGE_SLOT_VTABLE as u32);
     platform::call1(STAGE_SLOT_RESET, this as u32);
     this
 }
@@ -181,7 +181,7 @@ pub unsafe fn stage_slot_matches(this: usize, slot: u32, id_x: u32, id_y: u32) -
         return 0;
     }
     if id_x != 0xff && id_y != 0xff {
-        if read_u32(this + slot as usize * 4 + 0x2c) != 4
+        if read_u32(this + slot as usize * 4 + DCyuukan::OFFSET_UNK_2C) != 4
             && id_y == cyuukan.unk_19() as u32
             && id_x == cyuukan.unk_18() as u32
         {

@@ -9,6 +9,7 @@ use crate::game::enemies::*;
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DActor, DActorMultiState};
 use crate::game::layouts::{DaEnBlockAngle};
+use crate::game::layouts::{DaEnBlockAngleFound, DaEnBlockAngleSecond};
 
 
 /// Resolves and captures the follow target, then enters the "left ground"
@@ -45,8 +46,8 @@ pub unsafe fn fn_80a1edf0(this: usize) {
     w130_state_call(this, crate::platform::rel(W133_TOKEN_80B6F718));
 }
 
-/// Runs the frame handler only while the captured angle is still one of the
-/// four cardinal directions.
+/// Runs the frame handler when there is no target or the tracked flag is clear. With
+/// the tracked flag set, it runs only while the captured angle is a cardinal direction.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a1ee80` at `0x80A1EE80` (144 bytes)
@@ -307,7 +308,7 @@ pub unsafe fn fn_80a1e200(this: usize) -> u32 {
 /// Otherwise it may emit the impact record and retire the actor, always rises
 /// `+0xB4` by `1.0`, dispatches the `+0xD4` class slot for controller modes 1
 /// and 2, copies `+0x694` to `+0x38D`, runs [`fn_80a1e170`], dispatches the
-/// effect row and finally submits a 20-byte position record.
+/// effect row and finally submits a 24-byte position record.
 ///
 /// # Safety
 /// The `+0x394` holder, the actor's class vtable and both external managers
@@ -419,7 +420,7 @@ pub unsafe fn fn_80a1e2a0(this: usize) {
     call2(W133_FN_80022600, this as u32, record.as_mut_ptr() as u32);
 }
 
-/// Finds the nearest actor of kind `0x1A3` or `0x1A4` whose side byte matches
+/// Finds the first actor of kind `0x1A3` or `0x1A4` in list order whose side byte
 /// `+0x728`.
 ///
 /// # Original
@@ -455,14 +456,14 @@ pub unsafe fn fn_80a1e7e0(this: usize) -> u32 {
                 if second == 0 {
                     return 0;
                 }
-                if wanted == platform::read_u8(second as usize + 0x3E2) {
+                if wanted == DaEnBlockAngleSecond::at(second as usize).unk_3e2() {
                     break;
                 }
             }
             DaEnBlockAngle::at(this).set_found_kind(1);
             return second;
         }
-        if wanted == platform::read_u8(found as usize + 0x39C) {
+        if wanted == DaEnBlockAngleFound::at(found as usize).unk_39c() {
             break;
         }
     }

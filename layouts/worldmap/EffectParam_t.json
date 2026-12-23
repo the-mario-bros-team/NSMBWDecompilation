@@ -1,0 +1,42 @@
+{
+  "name": "EffectParam_t",
+  "vptr": 0,
+  "fields": [
+    {
+      "offset": 312,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_138"
+    },
+    {
+      "offset": 316,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_13c"
+    },
+    {
+      "offset": 320,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_140"
+    },
+    {
+      "offset": 321,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_141"
+    },
+    {
+      "offset": 324,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_144"
+    },
+    {
+      "offset": 328,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_148"
+    }
+  ]
+}

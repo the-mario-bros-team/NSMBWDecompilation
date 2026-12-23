@@ -37,7 +37,7 @@ use crate::game::stage::*;
 /// high - the base call, the vtable and the byte store are literal.
 pub unsafe fn fn_800cc250(this: usize) -> usize {
     platform::call0(W85_BASE_CTOR);
-    write_u32(this, W85_VT_80317728 as u32);
+    DDarkSettingMask::at(this).set_unk_0(W85_VT_80317728 as u32);
     DDarkSettingMask::at(this).set_unk_14(0);
     this
 }

@@ -9,6 +9,7 @@ use crate::game::enemies::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActorMultiState, DBaseActor};
 use crate::game::layouts::{DaEnBlockStaffRoll};
+use crate::game::layouts::{DBgParameter, DaEnBlockStaffRollNode, DaEnBlockStaffRollPlayer};
 
 
 /// Class-Z allocating constructor: `0x808` bytes, four animation holders and
@@ -43,29 +44,29 @@ pub unsafe fn fn_80a22110() -> usize {
         call1(FN_8007F7A0, (actor + 0x534) as u32);
         platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(EN58_VT_CLASS_Z));
         call1(FN_80069020, (actor + 0x698) as u32);
-        platform::write_u32(actor + 0x6B4, 0);
-        platform::write_u32(actor + 0x6B8, 0);
-        call1(FN_80169CD0, (actor + 0x6BC) as u32);
-        call1(FN_80169CD0, (actor + 0x6FC) as u32);
-        platform::write_u32(actor + 0x73C, 0);
-        platform::write_u32(actor + 0x740, EN58_VT_ANIM_TEMP);
-        platform::write_u32(actor + 0x744, 0);
-        platform::write_u32(actor + 0x748, 0);
+        DaEnBlockStaffRoll::at(actor).set_model_handle(0);
+        DaEnBlockStaffRoll::at(actor).set_broken_model_handle(0);
+        call1(FN_80169CD0, (actor + DaEnBlockStaffRoll::OFFSET_MODEL_HOLDER_A) as u32);
+        call1(FN_80169CD0, (actor + DaEnBlockStaffRoll::OFFSET_MODEL_HOLDER_B) as u32);
+        DaEnBlockStaffRoll::at(actor).set_unk_73c(0);
+        DaEnBlockStaffRoll::at(actor).set_unk_740(EN58_VT_ANIM_TEMP);
+        DaEnBlockStaffRoll::at(actor).set_unk_744(0);
+        DaEnBlockStaffRoll::at(actor).set_unk_748(0);
         call1(FN_8016A5E0, (actor + 0x74C) as u32);
-        platform::write_u32(actor + 0x740, EN58_VT_ANIM_Z);
-        platform::write_u32(actor + 0x768, 0);
-        platform::write_u32(actor + 0x76C, EN58_VT_ANIM_TEMP);
-        platform::write_u32(actor + 0x770, 0);
-        platform::write_u32(actor + 0x774, 0);
+        DaEnBlockStaffRoll::at(actor).set_unk_740(EN58_VT_ANIM_Z);
+        DaEnBlockStaffRoll::at(actor).set_unk_768(0);
+        DaEnBlockStaffRoll::at(actor).set_unk_76c(EN58_VT_ANIM_TEMP);
+        DaEnBlockStaffRoll::at(actor).set_unk_770(0);
+        DaEnBlockStaffRoll::at(actor).set_unk_774(0);
         call1(FN_8016A5E0, (actor + 0x778) as u32);
-        platform::write_u32(actor + 0x76C, EN58_VT_ANIM_SECOND);
-        platform::write_u32(actor + 0x794, 0);
+        DaEnBlockStaffRoll::at(actor).set_unk_76c(EN58_VT_ANIM_SECOND);
+        DaEnBlockStaffRoll::at(actor).set_unk_794(0);
     }
     actor
 }
 
-/// Class-Z main per-frame handler: retires the two side holders, advances the
-/// owner and the animation, integrates the ride height and runs the three
+/// Class-Z main per-frame handler: sets loop mode `0xB` on the latched side holders,
+/// advances the owner and the animation, integrates the ride height and runs the three
 /// sub-steps.
 ///
 /// # Original
@@ -84,7 +85,7 @@ pub unsafe fn fn_80a22110() -> usize {
 /// # Side effects
 /// Applies loop mode `0xB` to the active side holders, advances the owner
 /// (vtable `+0x10`) and the `+0x76C` holder (vtable `+0x14`), adds the player
-/// object's `+0x3F8` to `+0x7D0`, writes `+0xD0` as accumulator plus
+/// object's `+0x3F8` to `+0x7D0`, writes the y position (`OFFSET_POS + 4`) as accumulator plus
 /// `+0x61C`, advances `+0x534`, and calls [`fn_80a225a0`], `0x800217B0` and
 /// `0x80A22B20`.
 ///
@@ -114,7 +115,7 @@ pub unsafe fn fn_80a223f0(this: usize) -> u32 {
     call1(animation_step, animation as u32);
 
     let player = call1(FN_80162590, this as u32) as usize;
-    let height = DaEnBlockStaffRoll::at(this).height_accumulator() + read_f32(player + 0x3F8);
+    let height = DaEnBlockStaffRoll::at(this).height_accumulator() + DaEnBlockStaffRollPlayer::at(player).unk_3f8();
     DaEnBlockStaffRoll::at(this).set_height_accumulator(height);
     write_f32(this + DBaseActor::OFFSET_POS + 4, height + DaEnBlockStaffRoll::at(this).base_height());
 
@@ -169,7 +170,7 @@ pub unsafe fn fn_80a224c0(this: usize) -> u32 {
 }
 
 /// Rebuilds the class-Z transform, commits it to the active holder and patches
-/// the per-node material colour of the inactive one.
+/// the per-node material colour of the active one.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a225a0` at `0x80A225A0` (360 bytes)
@@ -295,10 +296,10 @@ pub unsafe fn fn_80a22710(this: usize, mode: u32, patch: usize) {
     // observed: the export re-reads the node count on every iteration.
     while index < call1(EN58_FN_8023B8C0, holder.as_mut_ptr() as u32) {
         let node = call2(EN58_FN_80168480, (this + DaEnBlockStaffRoll::OFFSET_MODEL_HOLDER_A) as u32, index) as usize;
-        let payload = if platform::read_u32(node + 0x3C) == 0 {
+        let payload = if DaEnBlockStaffRollNode::at(node).unk_3c() == 0 {
             0
         } else {
-            node + platform::read_u32(node + 0x3C) as usize
+            node + DaEnBlockStaffRollNode::at(node).unk_3c() as usize
         } + 0x20;
 
         let mut node_ref = crate::platform::GuestLocal::at_frame(0x10, [payload as u32]);
@@ -389,9 +390,8 @@ pub unsafe fn fn_80a22ae0(this: usize, free_flag: i32) -> usize {
 ///   `+0x804`.
 ///
 /// # Returns
-/// `1` while the mode is not `10` or while the query result is outside
-/// `2..=3`; `0` when the query reports `2` or `3` (and the mode is reset to
-/// `1`).
+/// `1` while the mode is not `10` or when the query result is `2` or `3` (the mode
+/// is then reset to `1`); `0` while the result is outside `2..=3`.
 ///
 /// # Side effects
 /// One four-argument collision query through `0x800E76A0` and a mode write.
@@ -518,7 +518,7 @@ pub unsafe fn fn_80a232d0(param_1: u32, param_2: u32) {
 /// - `this`: the actor; `+0xB0` is its height.
 ///
 /// # Side effects
-/// Returns immediately unless `*(f32*)(this + 0xB0)` is greater than
+/// Returns immediately unless `*(f32*)(this + 0xB0)` is at least
 /// `8.0 + *(f32*)(*(u32*)0x80429E00 + 0x3C)`; otherwise tail-branches to
 /// `0x80162510(this)`.
 ///
@@ -527,12 +527,12 @@ pub unsafe fn fn_80a232d0(param_1: u32, param_2: u32) {
 ///
 /// # Confidence
 /// medium - the `fcmpo` + `cror 2,1,1` + `bnelr` sequence is the exact
-/// "return unless greater" form (unordered also returns), and the tail branch
+/// "return unless greater-or-equal" form (unordered also returns), and the tail branch
 /// resolves to `0x80162510`; that callee reads only `r3`, so the live `f1`
 /// threshold is not part of its signature.
 pub unsafe fn fn_80a22b20(this: usize) {
     let owner = platform::read_u32(W138_PTR_80429E00) as usize;
-    let threshold = read_f32(crate::platform::rel(W138_DAT_80B2B7BC)) + read_f32(owner + 0x3C);
+    let threshold = read_f32(crate::platform::rel(W138_DAT_80B2B7BC)) + DBgParameter::at(owner).y();
     let height = DBaseActor::at(this).pos().y();
 
     // observed 0x80A22B40: `cror 2,1,2` (word 4c411382) sets CR0.EQ = GT|EQ and
@@ -553,7 +553,7 @@ pub unsafe fn fn_80a22b20(this: usize) {
 /// allocations, and the usual `0x80239E30`/`0x80169D90`/`0x80167420`/
 /// `0x80167800`/`0x80166830`/`0x80166BD0` chain that installs a model, its
 /// animation element, its SRT element and its pattern element. The variant
-/// index is `q = (+0x7FC >> 4) & 0xFFFFF`, written by the initialiser at
+/// index is `q = (s32)(+0x7FC) / 16` (a signed divide), written by the initialiser at
 /// `0x80A22258` from the constructor word; each of the three 14-pointer arrays
 /// at `0x80B398B8`/`0x80B398F0`/`0x80B39928` supplies one name per variant.
 ///

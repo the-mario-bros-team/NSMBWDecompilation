@@ -1,11 +1,18 @@
-//! `dWmCameraMove_c`: 3 functions.
+//! `dWmCameraMove_c`: the eased camera movement state the map cameras embed, 3
+//! functions.
 //!
-//! Moved from `src/game/bosses.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! Start at [`fn_80c509b0`] (its first function). The fields are typed by the
+//! [`DWmCameraMove`] view of guest memory
+//! (`layouts/worldmap/dWmCameraMove_c.json`); engine calls are named in
+//! [`super::engine`].
+//!
+//! Moved here by the file layout pass (docs/LAYOUT.md); helpers shared with the
+//! old files are `use`d below.
 
 #![allow(unused_imports)]
 
 use crate::game::bosses::*;
+use crate::game::layouts::{DWmCameraMove};
 
 
 /// Computes the frame velocity, the travel vector and its length.
@@ -38,40 +45,41 @@ use crate::game::bosses::*;
 /// `0x801C14C0` are unresolved helpers whose roles are inferred from their
 /// argument shapes.
 pub unsafe fn fn_80c509b0(object: usize) {
-    let previous_x = platform::read_f32(object + 0x0C);
-    let previous_y = platform::read_f32(object + 0x10);
-    let previous_z = platform::read_f32(object + 0x14);
+    let camera_move = DWmCameraMove::at(object);
+    let previous_x = camera_move.unk_c();
+    let previous_y = camera_move.unk_10();
+    let previous_z = camera_move.unk_14();
 
     call_fff_uu(
         0x8016_0AE0,
-        platform::read_f32(object + 0x2C) as f64,
-        platform::read_f32(object + 0x30) as f64,
-        platform::read_f32(object + 0x34) as f64,
+        camera_move.unk_2c() as f64,
+        camera_move.unk_30() as f64,
+        camera_move.unk_34() as f64,
         (object + 0x0C) as u32,
         object as u32,
     );
 
-    let delta_x = platform::read_f32(object + 0x0C) - previous_x;
-    let delta_y = platform::read_f32(object + 0x10) - previous_y;
-    let delta_z = platform::read_f32(object + 0x14) - previous_z;
+    let delta_x = camera_move.unk_c() - previous_x;
+    let delta_y = camera_move.unk_10() - previous_y;
+    let delta_z = camera_move.unk_14() - previous_z;
 
     let travel = crate::platform::GuestLocal::new( [
-        platform::read_f32(object + 0x0C) - platform::read_f32(object + 0x00),
-        platform::read_f32(object + 0x10) - platform::read_f32(object + 0x04),
-        platform::read_f32(object + 0x14) - platform::read_f32(object + 0x08),
+        camera_move.unk_c() - camera_move.unk_0(),
+        camera_move.unk_10() - camera_move.unk_4(),
+        camera_move.unk_14() - camera_move.unk_8(),
     ]);
 
-    platform::write_f32(object + 0x18, delta_x);
-    platform::write_f32(object + 0x1C, delta_y);
-    platform::write_f32(object + 0x20, delta_z);
+    camera_move.set_unk_18(delta_x);
+    camera_move.set_unk_1c(delta_y);
+    camera_move.set_unk_20(delta_z);
 
     let length = call_f32_1(0x801C_14C0, travel.as_ptr() as u32) as f64;
-    let limit = (platform::read_f32(object + 0x24) * platform::read_f32(object + 0x38)) as f64;
+    let limit = (camera_move.unk_24() * camera_move.unk_38()) as f64;
     // observed 0x80C50A68..0x80C50A80: `cror 2,1,2` sets CR0.EQ = (limit >=
     // length); `rlwinm ...3,31,31` extracts that EQ and the `rc` + `beq` skips
     // the store when it is zero, i.e. when limit < length (or unordered).
     if length <= limit {
-        platform::write_u8(object + 0x28, 0);
+        camera_move.set_unk_28(0);
     }
 }
 
@@ -99,16 +107,17 @@ pub unsafe fn fn_80c509b0(object: usize) {
 /// # Confidence
 /// high - the guard and every index are literal.
 pub unsafe fn fn_80c508f0(a: f64, b: f64, c: f64, d: f64, block: usize) {
-    if platform::read_u8(block + 0x29) == 0 {
+    let camera_move = DWmCameraMove::at(block);
+    if camera_move.unk_29() == 0 {
         let zero = platform::read_u32(crate::platform::rel(0x80C5_9298));
         for index in [0usize, 1, 2, 3, 4, 5, 9] {
             platform::write_u32(block + index * 4, zero);
         }
-        platform::write_f32(block + 0x2C, a as f32);
-        platform::write_f32(block + 0x30, b as f32);
-        platform::write_f32(block + 0x34, c as f32);
-        platform::write_f32(block + 0x38, d as f32);
-        platform::write_u8(block + 0x29, 1);
+        camera_move.set_unk_2c(a as f32);
+        camera_move.set_unk_30(b as f32);
+        camera_move.set_unk_34(c as f32);
+        camera_move.set_unk_38(d as f32);
+        camera_move.set_unk_29(1);
     }
 }
 
@@ -135,13 +144,14 @@ pub unsafe fn fn_80c508f0(a: f64, b: f64, c: f64, d: f64, block: usize) {
 /// # Confidence
 /// high - every store offset is literal.
 pub unsafe fn fn_80c508a0(block: usize) {
+    let camera_move = DWmCameraMove::at(block);
     let zero = platform::read_u32(crate::platform::rel(0x80C5_9298));
     platform::write_u32(block, zero);
-    platform::write_u32(block + 4, zero);
-    platform::write_u32(block + 8, zero);
-    platform::write_u32(block + 0x0C, zero);
-    platform::write_u32(block + 0x10, zero);
-    platform::write_u32(block + 0x14, zero);
-    platform::write_u32(block + 0x24, zero);
-    platform::write_u8(block + 0x29, 0);
+    camera_move.set_unk_4(f32::from_bits(zero));
+    camera_move.set_unk_8(f32::from_bits(zero));
+    camera_move.set_unk_c(f32::from_bits(zero));
+    camera_move.set_unk_10(f32::from_bits(zero));
+    camera_move.set_unk_14(f32::from_bits(zero));
+    camera_move.set_unk_24(f32::from_bits(zero));
+    camera_move.set_unk_29(0);
 }

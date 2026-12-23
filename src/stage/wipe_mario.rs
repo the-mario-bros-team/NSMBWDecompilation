@@ -43,7 +43,7 @@ pub unsafe fn fn_8001c690(this: usize, colour: usize, status: u32) -> usize {
         p32(copied.as_mut_ptr() as usize),
         status,
     );
-    platform::write_u32(this, VT_WIPE_MARIO);
+    DWipeMario::at(this).set_unk_0(VT_WIPE_MARIO);
     platform::call1(FN_800C8950, p32(this + DWipeMario::OFFSET_UNK_14));
     platform::write_u32(SDA_BASE - 0x5A38, p32(this));
     DWipeMario::at(this).set_unk_1b8(0);

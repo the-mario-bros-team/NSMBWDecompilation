@@ -9,6 +9,7 @@ use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
 use crate::game::layouts::{DActorState, DaPowBlock};
+use crate::game::layouts::{DaPowBlockChild, DaPowBlockEvent};
 
 
 // ---------------------------------------------------------------------------
@@ -236,9 +237,10 @@ pub unsafe fn fn_80724c80(actor: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Adds the signed halfword `0x807CD1F0[facing]` to the yaw. On ground it
-/// toggles the facing byte and negates the horizontal speed; on the ceiling it
-/// clears the vertical speed and dispatches `Shock` (`0x80830518`).
+/// Adds the signed halfword `0x807CD1F0[facing]` to the yaw. When `0x80072BC0` reports
+/// no ground and `0x8006FA40` hits, it toggles the facing byte and negates the horizontal
+/// speed. When it reports ground, it clears the vertical speed and dispatches `Shock`
+/// (`0x80830518`).
 ///
 /// # Safety
 /// `actor` and its collision object must be live.
@@ -793,8 +795,8 @@ pub unsafe fn fn_80724cd0(this: usize) {
 ///
 /// Looks up the object for the character id at `+0x38D`, builds a height from a
 /// four-entry `f32` table indexed by `+0x348` plus `0.75 * object->+0xE8`,
-/// clears the sub-object word at `+0x134`, then stamps a fixed rotation (three
-/// floats), a fixed height, two flag words and a zero counter.
+/// clears the sub-object word at `+0x134`, then writes a velocity triple (x from the
+/// table and speed, y `-1.5`, z `0.0`), gravity `-0.2`, two flag words and a zero counter.
 ///
 /// # Original
 /// - Ghidra: `FUN_80725170` at `0x80725170` (196 bytes)
@@ -1112,7 +1114,7 @@ pub unsafe fn fn_80723e00(actor: usize) {
 ///
 /// # Side effects
 /// Queries the `+0x394` interface for the `Drop` state (`0x80830418`); when it
-/// is not current, asks `0x80724460` for a placement and writes it back to
+/// is current, asks `0x80724460` for a placement and writes it back to
 /// `+0xAC`/`+0xB0`. Rebuilds `+0x7C` from position and angles, applies the
 /// three Euler angles, and copies the transform into the model.
 ///
@@ -1220,7 +1222,8 @@ pub unsafe fn fn_80724170(actor: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Writes the player's byte when it is below 4, then dispatches the `Shock`
+/// Writes the player's slot byte to the owner's `+0x38D` when it is below 4, then
+/// dispatches the `Shock`
 /// state (`0x80830518`) through the owner's interface.
 ///
 /// # Safety
@@ -1269,9 +1272,9 @@ pub unsafe fn fn_80724580(owner: usize, flagged: usize) -> u32 {
     while node != 0 {
         let child = platform::read_u32(node + 4) as usize;
         if child != 0 {
-            let kind = platform::read_u8(child + 0x38C);
+            let kind = DaPowBlockChild::at(child).unk_38c();
             if kind == 1 || kind == 2 {
-                if flagged != 0 && (platform::read_u32(child + 0x10D4) & 2) != 0 {
+                if flagged != 0 && (DaPowBlockChild::at(child).unk_10d4() & 2) != 0 {
                     platform::write_u32(flagged, 1);
                 }
                 found = 1;
@@ -1376,7 +1379,7 @@ pub unsafe fn fn_807246d0(owner: usize, event: usize) {
     }
 
     if !matched {
-        if platform::read_u16(event + 8) == 0x15A {
+        if DaPowBlockEvent::at(event).unk_8() == 0x15A {
             DaPowBlock::at(owner).set_unk_5a4(0);
             abi_call1!(crate::platform::rel(0x806B_1B10), event);
         } else if (DaPowBlock::at(owner).unk_5a4() & 0xE) != 0 {
@@ -1451,7 +1454,7 @@ pub unsafe fn fn_807247d0(this: usize, owner: usize, slot: u32) {
             if flip {
                 crate::game::layouts::DActor::at(this as usize).set_facing(crate::game::layouts::DActor::at(this as usize).facing() ^ 1);
                 crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(-crate::game::layouts::DBaseActor::at(this as usize).speed().x());
-                if platform::read_u8(owner + 0x38C) == 1 {
+                if DActor::at(owner).kind() == 1 {
                     let vtable = platform::read_u32(owner + DBase::OFFSET_VPTR) as usize;
                     abi_call3!(platform::read_u32(vtable + 0x3F4) as usize, owner, this, 3);
                 }
@@ -1460,7 +1463,7 @@ pub unsafe fn fn_807247d0(this: usize, owner: usize, slot: u32) {
         }
 
         if (crate::game::layouts::DaPowBlock::at(this as usize).unk_5a4() & 0xE) != 0 {
-            if platform::read_u8(owner + 0x38C) == 1
+            if DActor::at(owner).kind() == 1
                 && abi_call2!(0x8005_6CF0, owner, 0x3C) != 0
             {
                 let vtable = platform::read_u32(owner + DBase::OFFSET_VPTR) as usize;
@@ -1493,7 +1496,7 @@ pub unsafe fn fn_807247d0(this: usize, owner: usize, slot: u32) {
 /// Nothing.
 ///
 /// # Side effects
-/// Six calls and three output stores.
+/// Two calls before the early return and nine on the fallback path; three output stores.
 ///
 /// # Safety
 /// `out` must be valid for three floats, the player slot must be live and the

@@ -11,8 +11,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
-use super::engine::*;
 use crate::game::layouts::{DBaseActor, DWmDemoActor, DaWmTeresa, FBase};
+use super::engine::*;
 
 /// `"skl_root"`
 const STR_SKL_ROOT: usize = 0x8081_8884;
@@ -209,10 +209,11 @@ pub unsafe fn fn_80783540(actor: usize) {
 /// # Confidence
 /// high - every load, constant and store is literal.
 pub unsafe fn fn_80783890(out: *mut f32, actor: usize) {
-    let model = platform::read_u32(actor + 0x430) as usize;
+    let teresa = DaWmTeresa::at(actor);
+    let model = teresa.unk_430() as usize;
     let x = platform::read_f32(model + 0xAC);
     let z = platform::read_f32(model + 0xB4) - platform::read_f32(crate::platform::rel(0x8081_87C0));
-    let y = platform::read_f32(platform::read_u32(actor + 0x430) as usize + 0xB0)
+    let y = platform::read_f32(teresa.unk_430() as usize + 0xB0)
         + platform::read_f32(crate::platform::rel(0x8081_87BC));
     platform::write_f32(out as usize, x);
     platform::write_f32(out as usize + (1) * 4, y);

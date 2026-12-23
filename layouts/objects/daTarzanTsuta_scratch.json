@@ -1,0 +1,12 @@
+{
+  "name": "daTarzanTsuta_scratch",
+  "fields": [
+    {
+      "offset": 1868,
+      "size": 2,
+      "type": "i16",
+      "name": "unk_74c"
+    }
+  ],
+  "note": "Record reached through a pointer in src/objects/tarzan_tsuta.rs."
+}

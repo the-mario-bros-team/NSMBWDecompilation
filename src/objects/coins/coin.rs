@@ -9,6 +9,7 @@ use crate::game::enemies::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor, DEn, DaEnCoin};
 use crate::game::layouts::{FBase};
+use crate::game::layouts::{DBg, DaEnCoinBase, DaEnCoinCurrent, DaEnCoinNode, DaEnCoinOther, DaEnCoinParent};
 
 
 /// Initialises the motion/holder block of the `0xA95`-state actor.
@@ -366,8 +367,8 @@ pub unsafe fn fn_80a3fb80(this: usize) {
 
     let stage = platform::read_u32(W117_DAT_80429DD0) as usize;
     if platform::read_u32(W117_DAT_80429CA0) != 2
-        && platform::read_u8(stage + 0x9002C) == 3
-        && crate::game::layouts::DBaseActor::at(this as usize).pos().y() <= read_f32(stage + 0x8FEC4)
+        && DBg::at(stage).unk_9002c() == 3
+        && crate::game::layouts::DBaseActor::at(this as usize).pos().y() <= DBg::at(stage).unk_8fec4()
     {
         call1(W117_FN_8007F950, (this + DaEnCoin::OFFSET_BG_CTR) as u32);
         call2(W117_FN_80064D10, this as u32, 1);
@@ -1044,7 +1045,7 @@ pub unsafe fn fn_80a40d90(actor: usize) {
     let mut node = call1(FN_801625B0, actor as u32);
 
     while node != 0 {
-        let word = platform::read_u32(node as usize + 0x554);
+        let word = DaEnCoinNode::at(node as usize).unk_554();
         // observed: 1 - ((-x | x) >> 31) is 2 when the word is non-zero and 1
         // when it is zero.
         let negative = ((word.wrapping_neg() | word) as i32) >> 31;
@@ -1467,7 +1468,7 @@ pub unsafe fn fn_80a41dc0(state: usize, mode: i32) -> usize {
 pub unsafe fn fn_80a41f80(actor: usize) -> usize {
     let mut current = actor;
     for _ in 0..5 {
-        let owner = platform::read_u32(current + 0x30) as usize;
+        let owner = DaEnCoinCurrent::at(current as usize).unk_30() as usize;
         let vtable = platform::read_u32(owner) as usize;
         if call1(platform::read_u32(vtable + 0xC) as usize, owner as u32) != 0 {
             return current;
@@ -1835,7 +1836,7 @@ pub unsafe fn fn_80a3f360(this: usize, other: usize) {
     if DActor::at(other).kind() != 3 {
         return;
     }
-    let kind = read_i16(other + 8);
+    let kind = DaEnCoinOther::at(other).unk_8();
     if kind != 0x200
         && kind != 0x202
         && kind != 0x205
@@ -2085,7 +2086,7 @@ pub unsafe fn fn_80a3f7a0(this: usize) {
     } else if DaEnCoin::at(this).horizontal_clamp() == 0 {
         let x = call1_f64_ret_f32(
             W117_FN_80101AA0,
-            (DaEnCoin::at(this).saved_x() + read_f32(parent + 0x524)) as f64,
+            (DaEnCoin::at(this).saved_x() + DaEnCoinParent::at(parent).unk_524()) as f64,
         );
         DBaseActor::at(this).pos().set_x(x);
         write_f32(this + DBaseActor::OFFSET_POS + 4, DaEnCoin::at(this).saved_y() + DaEnCoin::at(this).parent_offset_y());
@@ -2094,7 +2095,7 @@ pub unsafe fn fn_80a3f7a0(this: usize) {
             this + DBaseActor::OFFSET_POS + 4,
             // observed 0x80A3F810..0x80A3F820: `(0x6F8 + parent) + 0x61C` —
             // the parent term joins the 0x6F8 term first.
-            DaEnCoin::at(this).saved_y() + read_f32(parent + 0x524) + DaEnCoin::at(this).parent_offset_y(),
+            DaEnCoin::at(this).saved_y() + DaEnCoinParent::at(parent).unk_524() + DaEnCoin::at(this).parent_offset_y(),
         );
     }
 }
@@ -2131,16 +2132,16 @@ pub unsafe fn fn_80a3f840(this: usize) {
         return;
     }
 
-    let z = DaEnCoin::at(this).saved_z() + read_f32(parent + 0x478);
-    let x = DaEnCoin::at(this).saved_x() + read_f32(parent + 0x470);
-    let y = DaEnCoin::at(this).saved_y() + read_f32(parent + 0x474);
+    let z = DaEnCoin::at(this).saved_z() + DaEnCoinParent::at(parent).unk_478();
+    let x = DaEnCoin::at(this).saved_x() + DaEnCoinParent::at(parent).unk_470();
+    let y = DaEnCoin::at(this).saved_y() + DaEnCoinParent::at(parent).unk_474();
     DaEnCoin::at(this).set_pos_mirror_z(z);
     DaEnCoin::at(this).set_pos_mirror_y(y);
     DaEnCoin::at(this).set_pos_mirror_x(x);
     DBaseActor::at(this).pos().set_x(x);
     DBaseActor::at(this).pos().set_y(y);
     DBaseActor::at(this).pos().set_z(z);
-    write_f32(this + DBaseActor::OFFSET_POS + 4, y + read_f32(parent + 0x49C));
+    write_f32(this + DBaseActor::OFFSET_POS + 4, y + DaEnCoinParent::at(parent).unk_49c());
 }
 
 /// Drops the actor's `+0xB0` to the parent offset minus the parent's `+0x630`
@@ -2172,7 +2173,7 @@ pub unsafe fn fn_80a3f9a0(this: usize) {
         call1(W117_FN_80162510, this as u32);
         return;
     }
-    write_f32(this + DBaseActor::OFFSET_POS + 4, DaEnCoin::at(this).saved_y() - read_f32(parent + 0x630));
+    write_f32(this + DBaseActor::OFFSET_POS + 4, DaEnCoin::at(this).saved_y() - DaEnCoinParent::at(parent).unk_630());
 }
 
 /// Byte-identical copy of [`fn_80a3f9a0`]: drops `+0xB0` by the parent's
@@ -2204,7 +2205,7 @@ pub unsafe fn fn_80a3fa30(this: usize) {
         call1(W117_FN_80162510, this as u32);
         return;
     }
-    write_f32(this + DBaseActor::OFFSET_POS + 4, DaEnCoin::at(this).saved_y() - read_f32(parent + 0x630));
+    write_f32(this + DBaseActor::OFFSET_POS + 4, DaEnCoin::at(this).saved_y() - DaEnCoinParent::at(parent).unk_630());
 }
 
 /// Re-arm guard: returns `1` only while the trample counter is armed (or the
@@ -2266,7 +2267,7 @@ pub unsafe fn fn_80a3fac0(this: usize) -> u32 {
 pub unsafe fn fn_80a3f8f0(this: usize) {
     let base = call2(W135_FN_80162D50, 0x79, 0) as usize;
     let scale = if base != 0 {
-        read_f32(base + 0x398)
+        DaEnCoinBase::at(base).unk_398()
     } else {
         read_f32(0x398)
     };

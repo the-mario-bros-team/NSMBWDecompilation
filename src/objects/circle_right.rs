@@ -44,10 +44,10 @@ pub unsafe fn fn_80676220() -> usize {
         abi_call1!(0x8006_6FC0, object);
         platform::write_u32(object + DBase::OFFSET_VPTR, crate::platform::rel(0x807E_B0F4));
         abi_call1!(0x8016_A740, object + 0x3E8);
-        platform::write_u32(object + 0x404, 0x8031_7860);
-        platform::write_u32(object + 0x414, platform::read_u32(crate::platform::rel(0x807C_9288)));
-        platform::write_u32(object + 0x418, 0);
-        platform::write_u32(object + 0x41C, 0);
+        DaCircleRight::at(object).set_unk_404(0x8031_7860);
+        DaCircleRight::at(object).set_unk_414(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_9288))));
+        DaCircleRight::at(object).set_unk_418(0);
+        DaCircleRight::at(object).set_unk_41c(0);
     }
     object
 }

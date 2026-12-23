@@ -1,0 +1,18 @@
+{
+  "name": "daMiniGameWireMesh_flag",
+  "fields": [
+    {
+      "offset": 2240,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_8c0"
+    },
+    {
+      "offset": 2244,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_8c4"
+    }
+  ],
+  "note": "Record reached through a pointer in src/objects/mini_game_wire_mesh.rs."
+}

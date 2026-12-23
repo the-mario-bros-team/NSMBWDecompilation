@@ -5,7 +5,8 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::{DActor, DBaseActor, DaLightBase, SFStateVirtualID};
+use crate::game::layouts::SVtableObjectS;
+use crate::game::layouts::{DActor, DActorStageFieldsS, DBaseActor, DaLightBase, FBase, SFStateVirtualID};
 use crate::game::player::*;
 
 
@@ -95,23 +96,24 @@ pub unsafe fn fn_80061540(kind: u32, selector: u32) -> usize {
 /// whose three-float result is used directly; the `(float)param_2[...]` casts in
 /// the export are its `u32` typing of `lfs` words.
 pub unsafe fn fn_80061590(this: usize, anchor: usize) {
+    let actor_stage_fields = DActorStageFieldsS::at(anchor);
     let base_actor_view = DBaseActor::at(anchor);
     let light_base = DaLightBase::at(this);
     let base_actor = DBaseActor::at(this);
     let mode = light_base.unk_3e4();
-    light_base.set_unk_3d0(platform::read_u32(anchor));
+    light_base.set_unk_3d0(FBase::at(anchor).id());
 
     match mode {
         0 => {
-            light_base.set_unk_3d4(base_actor.pos().x() - read_f32(anchor + 0x3EC));
-            light_base.set_unk_3d8(base_actor.pos().y() - read_f32(anchor + 0x3F0));
-            light_base.set_unk_3dc(base_actor.pos().z() - read_f32(anchor + 0x3F4));
+            light_base.set_unk_3d4(base_actor.pos().x() - actor_stage_fields.unk_3ec());
+            light_base.set_unk_3d8(base_actor.pos().y() - actor_stage_fields.unk_3f0());
+            light_base.set_unk_3dc(base_actor.pos().z() - actor_stage_fields.unk_3f4());
         }
         1 => {
             light_base.set_unk_3d4(base_actor.pos().x());
             light_base.set_unk_3d8(base_actor.pos().y());
             light_base.set_unk_3dc(base_actor.pos().z());
-            light_base.set_unk_3e5(platform::read_u8(anchor + 0x5A1));
+            light_base.set_unk_3e5(actor_stage_fields.unk_5a1());
         }
         2 | 3 => {
             let mut probe = crate::platform::GuestLocal::new( [0.0f32; 3]);
@@ -174,6 +176,7 @@ pub unsafe fn fn_80061590(this: usize, anchor: usize) {
 /// (`0x80237C40` cosine, `0x80237BD0` sine); the `1/256` factor is the `lfs`
 /// from `r2 - 0x75E0`.
 pub unsafe fn fn_800616a0(this: usize, anchor: usize) {
+    let actor_stage_fields = DActorStageFieldsS::at(anchor);
     let base_actor_view = DBaseActor::at(anchor);
     let light_base = DaLightBase::at(this);
     let base_actor = DBaseActor::at(this);
@@ -187,9 +190,9 @@ pub unsafe fn fn_800616a0(this: usize, anchor: usize) {
         }
         1 => {
             if light_base.unk_3e5() == 0 {
-                base_actor.pos().set_x(light_base.unk_3d4() + read_f32(anchor + 0x524));
+                base_actor.pos().set_x(light_base.unk_3d4() + actor_stage_fields.unk_524());
             } else {
-                base_actor.pos().set_y(light_base.unk_3d8() + read_f32(anchor + 0x524));
+                base_actor.pos().set_y(light_base.unk_3d8() + actor_stage_fields.unk_524());
             }
         }
         2 | 3 => {
@@ -331,7 +334,7 @@ pub unsafe fn fn_80061950(object: usize) -> u32 {
 pub unsafe fn fn_80061a80(object: usize) {
     if crate::platform::in_frame(0x8006_1950, || fn_80061950(object)) != 0 {
         let receiver = object + DaLightBase::OFFSET_UNK_394;
-        let vtable = platform::read_u32(receiver) as usize;
+        let vtable = SVtableObjectS::at(receiver as usize).vtable() as usize;
         let method = platform::read_u32(vtable + 0x18) as usize;
         platform::call2(method, receiver as u32, DAT_80355D0C_D as u32);
     }
@@ -448,7 +451,7 @@ pub unsafe fn fn_80061ef0(object: usize) -> usize {
     let mut stage = 0u32;
     while stage < 5 {
         let child = SFStateVirtualID::at(parent as usize).unk_30() as usize;
-        let vtable = platform::read_u32(child) as usize;
+        let vtable = SVtableObjectS::at(child as usize).vtable() as usize;
         let method = platform::read_u32(vtable + 0xC) as usize;
         if platform::call1(method, child as u32) != 0 {
             return parent;
@@ -497,7 +500,7 @@ pub unsafe fn fn_80061fd0(object: usize, name: usize) -> bool {
     if colon != 0 {
         reference = colon + 1;
     }
-    let vtable = platform::read_u32(object) as usize;
+    let vtable = SVtableObjectS::at(object as usize).vtable() as usize;
     let method = platform::read_u32(vtable + 0x20) as usize;
     let own_name = platform::call1(method, object as u32) as usize;
     let own_colon = platform::call2(FN_802E1C40_D, own_name as u32, 0x3A) as usize;

@@ -1,0 +1,29 @@
+{
+  "name": "PlUnkRecord3b0",
+  "fields": [
+    {
+      "offset": 44,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2c"
+    },
+    {
+      "offset": 176,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_b0"
+    },
+    {
+      "offset": 432,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1b0"
+    },
+    {
+      "offset": 688,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2b0"
+    }
+  ]
+}

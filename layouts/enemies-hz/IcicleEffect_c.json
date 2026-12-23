@@ -1,0 +1,12 @@
+{
+  "name": "IcicleEffect_c",
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "first_word",
+      "note": "read in fn_80a122f0 and stored as projectile_ref"
+    }
+  ]
+}

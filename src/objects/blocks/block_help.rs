@@ -45,8 +45,8 @@ pub unsafe fn register_block_help_states() {
 /// `0x80301EA8` at `+0x60`, the `+0x534` helper reset, then the class vtable
 /// `0x80B6BFC0`. The body then builds the `+0x698` model block, the `+0x6B8`
 /// holder, the `+0x6F8` sub-object (vtable swapped to `0x80329518`), the
-/// `+0x758` sub-object and the `+0x774` sub-object, and finally clears the
-/// `+0x784`..`+0x78C` triple.
+/// `+0x758` sub-object and the `+0x774` sub-object, and finally writes `+0x784` from
+/// a constant and clears `+0x788` and `+0x78C`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80b209e0` at `0x80B209E0` (212 bytes)
@@ -73,19 +73,19 @@ pub unsafe fn fn_80b209e0() -> usize {
         call1(W94_FN_8007F7A0, (actor + 0x534) as u32);
         platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(W94_VT_80B6BFC0) as u32);
         call1(W94_FN_80069020, (actor + 0x698) as u32);
-        platform::write_u32(actor + 0x6B4, 0);
-        call1(W94_FN_80169CD0, (actor + 0x6B8) as u32);
-        platform::write_u32(actor + 0x6F8, W94_VT_803295D8 as u32);
-        platform::write_u32(actor + 0x6FC, 0);
-        platform::write_u32(actor + 0x700, 0);
+        DaEnBlockHelp::at(actor).set_model_handle(0);
+        call1(W94_FN_80169CD0, (actor + DaEnBlockHelp::OFFSET_MODEL_NODE) as u32);
+        DaEnBlockHelp::at(actor).set_unk_6f8(W94_VT_803295D8 as u32);
+        DaEnBlockHelp::at(actor).set_unk_6fc(0);
+        DaEnBlockHelp::at(actor).set_unk_700(0);
         call1(W94_FN_8016A5E0, (actor + 0x704) as u32);
-        platform::write_u32(actor + 0x6F8, W94_VT_80329518 as u32);
-        platform::write_u32(actor + 0x720, 0);
+        DaEnBlockHelp::at(actor).set_unk_6f8(W94_VT_80329518 as u32);
+        DaEnBlockHelp::at(actor).set_unk_720(0);
         call1(W94_FN_8016A740, (actor + 0x758) as u32);
-        platform::write_u32(actor + 0x774, W94_VT_80317860 as u32);
-        platform::write_u32(actor + 0x784, platform::read_u32(crate::platform::rel(W94_F32_80B32780)));
-        platform::write_u32(actor + 0x788, 0);
-        platform::write_u32(actor + 0x78C, 0);
+        DaEnBlockHelp::at(actor).set_pose_sub(W94_VT_80317860 as u32);
+        DaEnBlockHelp::at(actor).set_unk_784(platform::read_u32(crate::platform::rel(W94_F32_80B32780)));
+        DaEnBlockHelp::at(actor).set_unk_788(0);
+        DaEnBlockHelp::at(actor).set_unk_78c(0);
     }
     actor
 }
@@ -428,7 +428,7 @@ pub unsafe fn fn_80b21600(first: u32, second: u32) {
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
-/// Second argument-swapping forwarder, identical to [`fn_80b21600`].
+/// Second argument-swapping forwarder, like [`fn_80b21600`] with a different adjustor.
 ///
 /// # Original
 /// - Ghidra: `FUN_80b21630` at `0x80B21630` (48 bytes)
@@ -446,7 +446,7 @@ pub unsafe fn fn_80b21600(first: u32, second: u32) {
 /// Both values must be valid for the target.
 ///
 /// # Confidence
-/// low - same literal reshuffle as [`fn_80b21600`]; only the address differs.
+/// low - same literal reshuffle as [`fn_80b21600`]; only the adjustor differs (`0x24`).
 pub unsafe fn fn_80b21630(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);

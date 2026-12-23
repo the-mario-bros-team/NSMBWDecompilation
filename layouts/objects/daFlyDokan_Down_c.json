@@ -3,5 +3,12 @@
   "base": "dActor_c",
   "size": 1376,
   "vptr": 96,
-  "fields": []
+  "fields": [
+    {
+      "offset": 944,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3b0"
+    }
+  ]
 }

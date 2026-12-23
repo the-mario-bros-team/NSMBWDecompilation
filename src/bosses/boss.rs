@@ -68,7 +68,15 @@ mod slot {
 /// # Safety
 /// `actor` must be a live actor.
 pub(crate) unsafe fn actor_method(actor: usize, slot: usize) -> usize {
-    read_u32(read_u32(actor + DActor::OFFSET_VPTR) as usize + slot) as usize
+    actor_method(actor, slot)
+}
+
+/// Function address in slot `slot` of an object whose vtable pointer is its first word.
+///
+/// # Safety
+/// `object` must be a live object with a vtable at `+0`.
+pub(crate) unsafe fn object_method(object: usize, slot: usize) -> usize {
+    read_u32(read_u32(object) as usize + slot) as usize
 }
 
 // ---------------------------------------------------------------------------
@@ -136,8 +144,7 @@ pub unsafe fn fn_8009aaa0(this: usize) -> usize {
     let mut node = this;
     for _ in 0..5 {
         let parent = read_u32(node + 0x30) as usize;
-        let vtable = read_u32(parent) as usize;
-        if platform::call1(read_u32(vtable + 0x0C) as usize, parent as u32) != 0 {
+        if platform::call1(object_method(parent, 0x0C), parent as u32) != 0 {
             return node;
         }
         node = parent;
@@ -176,8 +183,7 @@ pub unsafe fn fn_8009ab80(this: usize, path: usize) -> bool {
     if colon != 0 {
         wanted = colon as usize + 1;
     }
-    let vtable = read_u32(this) as usize;
-    let name = platform::call1(read_u32(vtable + 0x20) as usize, this as u32);
+    let name = platform::call1(object_method(this, 0x20), this as u32);
     let name_colon = platform::call2(0x802E_1C40, name, b':' as u32);
     platform::call2(0x802E_1AB4, name_colon + 1, wanted as u32) == 0
 }
@@ -393,11 +399,9 @@ pub unsafe fn fn_80098ad0(this: usize) -> u32 {
         return 0;
     }
     let state_manager = this + DActorMultiState::OFFSET_STATE_MGR;
-    let vtable = read_u32(state_manager) as usize;
-    let state = platform::call1(read_u32(vtable + 0x28) as usize, state_manager as u32) as usize;
-    let state_vtable = read_u32(state) as usize;
+    let state = platform::call1(object_method(state_manager, 0x28), state_manager as u32) as usize;
     let tagged = platform::call2(
-        read_u32(state_vtable + 0x14) as usize,
+        object_method(state, 0x14),
         state as u32,
         W84_DESC_803576B4 as u32,
     );

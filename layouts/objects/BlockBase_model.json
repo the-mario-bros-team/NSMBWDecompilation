@@ -1,0 +1,12 @@
+{
+  "name": "BlockBase_model",
+  "fields": [
+    {
+      "offset": 588,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_24c"
+    }
+  ],
+  "note": "Record reached through a pointer in src/objects/blocks/block_base.rs."
+}

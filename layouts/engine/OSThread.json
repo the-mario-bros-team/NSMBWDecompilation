@@ -1,0 +1,20 @@
+{
+  "name": "OSThread",
+  "base": null,
+  "size": 780,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 772,
+      "size": 4,
+      "type": "u32",
+      "name": "stack_end"
+    },
+    {
+      "offset": 776,
+      "size": 4,
+      "type": "u32",
+      "name": "stack_start"
+    }
+  ]
+}

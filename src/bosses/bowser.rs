@@ -31,7 +31,7 @@ use crate::game::bosses::*;
 ///   reads the manager from the incoming `r3` (`mr r15,r3`) and has no return.
 ///
 /// # Arguments
-/// * `manager` - the manager/actor object; the incoming `r3`.
+/// * `actor` - the manager/actor object; the incoming `r3`.
 /// * `0x80162D50(0x17, 0)`
 /// supplies a related actor used by the collision sweep.
 ///
@@ -52,14 +52,14 @@ use crate::game::bosses::*;
 /// and carry no game state (noted inside the body), and the vtable-slot
 /// prototypes and the `0x8065C9A0` `double` arguments are inferred conventions
 /// rather than missing code, so the row is `translated`.
-pub unsafe fn fn_80c22ca0(manager: usize) {
+pub unsafe fn fn_80c22ca0(actor: usize) {
     // unknown: the export's first ~90 lines are paired-single register spills
     // and `ldexpf` GQR scaling (`unaff_GQR0`, `in_f27..in_f31`). They are
     // Ghidra's representation of the PPC register save area, not game state, so
     // they are not translated. The gameplay body starts here.
 
-    let a = manager as u32;
-    let model = manager + 0x604;
+    let a = actor as u32;
+    let model = actor + DaEnBossKoopa::OFFSET_MODEL;
 
     // observed: ten spawn positions (3 floats each) and their animation handles.
     let mut positions = crate::platform::GuestLocal::new( [0f32; 30]);
@@ -83,7 +83,7 @@ pub unsafe fn fn_80c22ca0(manager: usize) {
     // value from 0x80C61D9C when no spawn branch runs.
     let mut hit_count = platform::read_u32(crate::platform::rel(0x80C6_1D9C));
 
-    let mut slot = manager;
+    let mut slot = actor;
     let mut index = 0;
     while index < count {
         let entry = table + (index as usize) * 0x0C;
@@ -98,11 +98,11 @@ pub unsafe fn fn_80c22ca0(manager: usize) {
                 0x8037_7DC8,
             );
             // inferred: the second table word is a float radius multiplier.
-            let radius = platform::read_f32(manager + 0xDC)
+            let radius = DBaseActor::at(actor).scale().x()
                 * f32::from_bits(platform::read_u32(entry + 0x428));
             let radius64 = radius as f64;
 
-            let list = vcall1(manager + 0x394, 0x28, a + 0x394) as usize;
+            let list = vcall1(actor + DActorMultiState::OFFSET_STATE_MGR, 0x28, a + 0x394) as usize;
             let tag = vcall2(list, 0x14, list as u32, crate::platform::rel(0x80C6_EF0C));
             // observed: `-tag | tag` has its sign bit clear only when tag == 0.
             if tag == 0 {
@@ -200,7 +200,7 @@ pub unsafe fn fn_80c22ca0(manager: usize) {
                         }
                     } else if kind == 0x105 {
                         if DBaseActor::at(other).pos().x()
-                            < platform::read_f32(manager + 0xAC)
+                            < DBaseActor::at(actor).pos().x()
                                 + platform::read_f32(crate::platform::rel(0x80C6_1478))
                         {
                             let list = vcall1(other + 0x394, 0x28, (other + 0x394) as u32)
@@ -217,7 +217,7 @@ pub unsafe fn fn_80c22ca0(manager: usize) {
                         }
                     } else if kind == 0x1C9 {
                         if DBaseActor::at(other).pos().x()
-                            < platform::read_f32(manager + 0xAC)
+                            < DBaseActor::at(actor).pos().x()
                                 + platform::read_f32(crate::platform::rel(0x80C6_1474))
                         {
                             let list = vcall1(other + 0x394, 0x28, (other + 0x394) as u32)
@@ -234,7 +234,7 @@ pub unsafe fn fn_80c22ca0(manager: usize) {
                         }
                     } else if kind == 0x1B0
                         && DBaseActor::at(other).pos().x()
-                            < platform::read_f32(manager + 0xAC)
+                            < DBaseActor::at(actor).pos().x()
                                 + platform::read_f32(crate::platform::rel(0x80C6_1474))
                     {
                         let list =
@@ -266,32 +266,32 @@ pub unsafe fn fn_80c22ca0(manager: usize) {
     let table_z = platform::read_f32(crate::platform::rel(0x80C5_7CE8));
     let decay_scale = platform::read_f32(crate::platform::rel(0x80C5_7CE8) + 0x18) as f64;
     let delta_scale =
-        (decay_scale / platform::read_f32(manager + 0xDC) as f64) as f32 as f64;
+        (decay_scale / DBaseActor::at(actor).scale().x() as f64) as f32 as f64;
     let distance_limit = platform::read_f32(crate::platform::rel(0x80C6_1DA0)) as f64;
 
     let mut trail = crate::platform::GuestLocal::new( [0f32; 12]);
     for record in 0..4 {
-        let rec = manager + record * 0x140;
-        let counter = platform::read_i32(rec + 0x10C0) + 1;
-        platform::write_u32(rec + 0x10C0, counter as u32);
+        let rec = actor + record * 0x140;
+        let counter = platform::read_i32(rec + DaEnBossKoopa::OFFSET_UNK_10C0) + 1;
+        platform::write_u32(rec + DaEnBossKoopa::OFFSET_UNK_10C0, counter as u32);
         if counter < hit_count as i32 {
             let mut pos = crate::platform::GuestLocal::new( [0f32; 3]);
             platform::call4(
                 0x800E_7880,
                 pos.as_mut_ptr() as u32,
                 model as u32,
-                platform::read_u32(rec + 0x10C4),
-                (rec + 0x10C8) as u32,
+                platform::read_u32(rec + DaEnBossKoopa::OFFSET_UNK_10C4),
+                (rec + DaEnBossKoopa::OFFSET_UNK_10C8) as u32,
             );
             trail[record * 3] = pos[0];
             trail[record * 3 + 1] = pos[1];
             trail[record * 3 + 2] = pos[2];
-            if max_index <= platform::read_i32(rec + 0x10D4) {
+            if max_index <= platform::read_i32(rec + DaEnBossKoopa::OFFSET_UNK_10D4) {
                 let trail_pos = (trail.as_ptr() as u32) + (record * 3 * 4) as u32;
                 vcall6(
-                    rec + 0x10D8,
+                    rec + DaEnBossKoopa::OFFSET_UNK_10D8,
                     0xA0,
-                    (rec + 0x10D8) as u32,
+                    (rec + DaEnBossKoopa::OFFSET_UNK_10D8) as u32,
                     crate::platform::rel(0x80C6_1194),
                     0,
                     trail_pos,
@@ -317,15 +317,15 @@ pub unsafe fn fn_80c22ca0(manager: usize) {
 
         let mut matched = false;
         for record in 0..4 {
-            let rec = manager + record * 0x140;
-            if platform::read_i32(rec + 0x10C0) < hit_count as i32 {
+            let rec = actor + record * 0x140;
+            if platform::read_i32(rec + DaEnBossKoopa::OFFSET_UNK_10C0) < hit_count as i32 {
                 let dx = positions[consumed * 3] - trail[record * 3];
                 let dy = positions[consumed * 3 + 1] - trail[record * 3 + 1];
                 let mut delta = crate::platform::GuestLocal::new( [dx, dy, table_z]);
                 let dist = call_f32_1(0x801C_14C0, delta.as_mut_ptr() as u32) as f64;
                 if dist <= distance_limit {
-                    let rec = manager + record * 0x140;
-                    if platform::read_i32(rec + 0x10D4) < max_index {
+                    let rec = actor + record * 0x140;
+                    if platform::read_i32(rec + DaEnBossKoopa::OFFSET_UNK_10D4) < max_index {
                         if platform::read_u8(crate::platform::rel(0x80C6_1DAC)) == 0 {
                             let mut matrix = crate::platform::GuestLocal::new( [0u32; 12]);
                             platform::call3(
@@ -365,45 +365,45 @@ pub unsafe fn fn_80c22ca0(manager: usize) {
                                 angle2.as_mut_ptr() as u32,
                             );
 
-                            let age = platform::read_i32(rec + 0x10D4);
+                            let age = platform::read_i32(rec + DaEnBossKoopa::OFFSET_UNK_10D4);
                             let age_f = int_to_double(age as u32, bias) as f32;
                             let inv_age = (decay_scale / int_to_double((age + 1) as u32, bias))
                                 as f32;
-                            let vx = platform::read_f32(rec + 0x10C8) * age_f
+                            let vx = platform::read_f32(rec + DaEnBossKoopa::OFFSET_UNK_10C8) * age_f
                                 + (velocity[0] as f64 * delta_scale) as f32;
-                            let vy = platform::read_f32(rec + 0x10CC) * age_f
+                            let vy = platform::read_f32(rec + DaEnBossKoopa::OFFSET_UNK_10CC) * age_f
                                 + (velocity[1] as f64 * delta_scale) as f32;
-                            let vz = platform::read_f32(rec + 0x10D0) * age_f
+                            let vz = platform::read_f32(rec + DaEnBossKoopa::OFFSET_UNK_10D0) * age_f
                                 + (velocity[2] as f64 * delta_scale) as f32;
-                            platform::write_f32(rec + 0x10C8, vx * inv_age);
-                            platform::write_f32(rec + 0x10CC, vy * inv_age);
-                            platform::write_f32(rec + 0x10D0, vz * inv_age);
+                            platform::write_f32(rec + DaEnBossKoopa::OFFSET_UNK_10C8, vx * inv_age);
+                            platform::write_f32(rec + DaEnBossKoopa::OFFSET_UNK_10CC, vy * inv_age);
+                            platform::write_f32(rec + DaEnBossKoopa::OFFSET_UNK_10D0, vz * inv_age);
 
                             let mut out = crate::platform::GuestLocal::new( [0f32; 3]);
                             platform::call4(
                                 0x800E_7880,
                                 out.as_mut_ptr() as u32,
                                 model as u32,
-                                platform::read_u32(rec + 0x10C4),
-                                (rec + 0x10C8) as u32,
+                                platform::read_u32(rec + DaEnBossKoopa::OFFSET_UNK_10C4),
+                                (rec + DaEnBossKoopa::OFFSET_UNK_10C8) as u32,
                             );
                             trail[record * 3] = out[0];
                             trail[record * 3 + 1] = out[1];
                             trail[record * 3 + 2] = out[2];
                         }
                         // observed: saturate the counter at zero.
-                        let value = platform::read_i32(rec + 0x10C0) - trail_offset;
+                        let value = platform::read_i32(rec + DaEnBossKoopa::OFFSET_UNK_10C0) - trail_offset;
                         platform::write_u32(
-                            rec + 0x10C0,
+                            rec + DaEnBossKoopa::OFFSET_UNK_10C0,
                             if value > 0 { value as u32 } else { 0 },
                         );
                     } else {
-                        platform::write_u32(rec + 0x10C0, 0xFFFF_FFFF);
+                        platform::write_u32(rec + DaEnBossKoopa::OFFSET_UNK_10C0, 0xFFFF_FFFF);
                     }
                     matched = true;
                     platform::write_u32(
-                        rec + 0x10D4,
-                        (platform::read_i32(rec + 0x10D4) + 1) as u32,
+                        rec + DaEnBossKoopa::OFFSET_UNK_10D4,
+                        (platform::read_i32(rec + DaEnBossKoopa::OFFSET_UNK_10D4) + 1) as u32,
                     );
                     break;
                 }
@@ -412,8 +412,8 @@ pub unsafe fn fn_80c22ca0(manager: usize) {
 
         if !matched {
             for record in 0..4 {
-                let rec = manager + record * 0x140;
-                if hit_count as i32 <= platform::read_i32(rec + 0x10C0) {
+                let rec = actor + record * 0x140;
+                if hit_count as i32 <= platform::read_i32(rec + DaEnBossKoopa::OFFSET_UNK_10C0) {
                     let mut matrix = crate::platform::GuestLocal::new( [0u32; 12]);
                     platform::call3(
                         0x8016_8180,
@@ -453,20 +453,20 @@ pub unsafe fn fn_80c22ca0(manager: usize) {
                     );
 
                     let handle = handles[consumed];
-                    platform::write_u32(rec + 0x10D4, 1);
-                    platform::write_u32(rec + 0x10C0, count_minus_offset as u32);
-                    platform::write_u32(rec + 0x10C4, handle);
+                    platform::write_u32(rec + DaEnBossKoopa::OFFSET_UNK_10D4, 1);
+                    platform::write_u32(rec + DaEnBossKoopa::OFFSET_UNK_10C0, count_minus_offset as u32);
+                    platform::write_u32(rec + DaEnBossKoopa::OFFSET_UNK_10C4, handle);
 
                     platform::write_f32(
-                        rec + 0x10C8,
+                        rec + DaEnBossKoopa::OFFSET_UNK_10C8,
                         (velocity[0] as f64 * delta_scale) as f32,
                     );
                     platform::write_f32(
-                        rec + 0x10CC,
+                        rec + DaEnBossKoopa::OFFSET_UNK_10CC,
                         (velocity[1] as f64 * delta_scale) as f32,
                     );
                     platform::write_f32(
-                        rec + 0x10D0,
+                        rec + DaEnBossKoopa::OFFSET_UNK_10D0,
                         (velocity[2] as f64 * delta_scale) as f32,
                     );
 
@@ -475,8 +475,8 @@ pub unsafe fn fn_80c22ca0(manager: usize) {
                         0x800E_7880,
                         out.as_mut_ptr() as u32,
                         model as u32,
-                        platform::read_u32(rec + 0x10C4),
-                        (rec + 0x10C8) as u32,
+                        platform::read_u32(rec + DaEnBossKoopa::OFFSET_UNK_10C4),
+                        (rec + DaEnBossKoopa::OFFSET_UNK_10C8) as u32,
                     );
                     trail[record * 3] = out[0];
                     trail[record * 3 + 1] = out[1];
@@ -960,7 +960,7 @@ pub unsafe fn fn_80c239c0(actor: usize) {
 ///   from the incoming `r3` (`mr r27,r3`) and returns `best` (`mr r3,r29`).
 ///
 /// # Arguments
-/// * `manager` - the boss object; the incoming `r3`.
+/// * `actor` - the boss object; the incoming `r3`.
 /// * players come from `0x8005F900(port)`.
 ///
 /// # Returns
@@ -975,7 +975,7 @@ pub unsafe fn fn_80c239c0(actor: usize) {
 /// # Confidence
 /// medium - the loop, mask and comparisons are exact; the boss/player roles
 /// are inferred from the castle spawn manager's use of the result.
-pub unsafe fn fn_80c23b60(manager: usize) -> u32 {
+pub unsafe fn fn_80c23b60(actor: usize) -> u32 {
     let fixed = platform::read_f32(crate::platform::rel(0x80C5_7CE8)) as f64;
     let mut best: usize = 0;
     let mut best_delta = fixed;
@@ -985,8 +985,8 @@ pub unsafe fn fn_80c23b60(manager: usize) -> u32 {
         if platform::read_u8(0x8042_9CA8) as u32 & ((1u64 << ((port & 0xFF) & 63)) as u32) != 0 {
             let other = platform::call1(0x8005_F900, port) as usize;
             let delta = (DBaseActor::at(other).pos().x()
-                - platform::read_f32(manager + 0xAC)) as f64;
-            if platform::read_i32(manager + 0x76C) == 0 {
+                - DBaseActor::at(actor).pos().x()) as f64;
+            if DaEnBossKoopa::at(actor).phase() == 0 {
                 // observed 0x80C23C18..0x80C23C34: f29/f30 are `fmr` copies of f28
                 // (0x80C23BB4/BC/C0/C4), so this path is only reached with
                 // delta < fixed and always branches to 0x80C23C38; the

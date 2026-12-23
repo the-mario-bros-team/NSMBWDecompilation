@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::bosses::boss::{actor_method, object_method};
 use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEn, DEnBoss, DEnTorideKokoopa, DaEnBossWendy};
 use crate::game::bosses::*;
 
@@ -184,8 +185,7 @@ pub unsafe fn fn_80c4d570(actor: usize) {
     DBaseActor::at(actor).speed().set_y(f32::from_bits(zero_velocity));
     DBaseActor::at(actor).speed().set_z(f32::from_bits(zero_velocity));
 
-    let vtable = platform::read_u32(actor + DaEnBossWendy::OFFSET_VPTR) as usize;
-    let impulse = platform::read_u32(vtable + 0x550) as usize;
+    let impulse = actor_method(actor, 0x550);
     call_f64_1(
         impulse,
         platform::read_f32(crate::platform::rel(0x80C5_8F74)) as f64,
@@ -206,8 +206,7 @@ pub unsafe fn fn_80c4d570(actor: usize) {
         platform::write_u32(camera + 0x3D4, 1);
     }
 
-    let class_vtable = platform::read_u32(actor + DaEnBossWendy::OFFSET_VPTR) as usize;
-    let class_fn = platform::read_u32(class_vtable + 0x59C) as usize;
+    let class_fn = actor_method(actor, 0x59C);
     platform::call1(class_fn, actor as u32);
     DBaseActor::at(actor).pos().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(0x80C5_8FF8))));
     DActor::at(actor).set_action_state(1);
@@ -445,8 +444,7 @@ pub unsafe fn fn_80c4aad0(this: usize) {
         2,
     );
 
-    let body_vtable = platform::read_u32(this + DEnTorideKokoopa::OFFSET_MODEL) as usize;
-    let body_slot = platform::read_u32(body_vtable + 0x18) as usize;
+    let body_slot = object_method(this + DEnTorideKokoopa::OFFSET_MODEL, 0x18);
     platform::call2(body_slot, a + 0x604, a + 0x67C);
     platform::call3(0x8016_6340, a + 0x67C, 0, 0);
 
@@ -505,7 +503,7 @@ pub unsafe fn fn_80c4aad0(this: usize) {
 /// # Confidence
 /// medium - stores and calls are exact; field roles are inferred.
 pub unsafe fn fn_80c4a940(actor: usize) -> u32 {
-    platform::call2(0x8016_A000, (actor + DEnTorideKokoopa::OFFSET_MODEL) as u32, (actor + DaEnBossWendy::OFFSET_UNK_E74) as u32);
+    platform::call2(0x8016_A000, (actor + DEnTorideKokoopa::OFFSET_MODEL) as u32, (actor + DaEnBossWendy::OFFSET_MODEL_CALLBACK) as u32);
 
     let light = platform::read_u32(crate::platform::rel(0x80C5_8F74));
     let base = platform::read_u32(crate::platform::rel(0x80C5_8F78));
@@ -604,8 +602,8 @@ pub unsafe fn fn_80c4a870() -> usize {
     if this != 0 {
         platform::call1(0x800A_88A0, this as u32);
         platform::write_u32(this + DaEnBossWendy::OFFSET_VPTR, crate::platform::rel(0x80C6_AC34));
-        platform::write_u32(this + DaEnBossWendy::OFFSET_UNK_E74, crate::platform::rel(0x80C5_E988));
-        DaEnBossWendy::at(this).set_unk_e78(this as u32);
+        platform::write_u32(this + DaEnBossWendy::OFFSET_MODEL_CALLBACK, crate::platform::rel(0x80C5_E988));
+        DaEnBossWendy::at(this).set_self_ptr(this as u32);
         platform::call1(0x802D_7AA0, (this + DaEnBossWendy::OFFSET_EFFECT) as u32);
         DaEnBossWendy::at(this).set_effect(crate::platform::rel(0x80C5_A938));
     }

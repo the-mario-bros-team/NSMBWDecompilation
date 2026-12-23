@@ -1,0 +1,12 @@
+{
+  "name": "daUnitRail_entry",
+  "fields": [
+    {
+      "offset": 60,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3c"
+    }
+  ],
+  "note": "Record reached through a pointer in src/objects/unit_rail.rs."
+}

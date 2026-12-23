@@ -368,7 +368,7 @@ pub unsafe fn init_stage_resources(manager: usize, archive: u32) -> u32 {
 /// # Confidence
 /// high - single load, offset matches [`create_bg_unit_models`].
 pub unsafe fn bg_unit_model(manager: usize, stage: u32, unit: u32) -> u32 {
-    read_u32(manager + (stage as usize) * 0xc + (unit as usize) * 4 + 0x34)
+    read_u32(manager + (stage as usize) * 0xc + (unit as usize) * 4 + DBgGlobal::OFFSET_UNK_34)
 }
 
 /// Returns one `u16` entry of a unit's texture/material index block.
@@ -396,7 +396,7 @@ pub unsafe fn bg_unit_model(manager: usize, stage: u32, unit: u32) -> u32 {
 /// high - pure address arithmetic; the block is written by [`load_bg_units`].
 pub unsafe fn bg_unit_u16(manager: usize, stage: u32, unit: u32, index: u32) -> u16 {
     let table =
-        read_u32(manager + (stage as usize) * 0x10 + (unit as usize) * 4 + 0x64) as usize;
+        read_u32(manager + (stage as usize) * 0x10 + (unit as usize) * 4 + DBgGlobal::OFFSET_UNK_64) as usize;
     read_u16(table + (index & 0xffff) as usize * 2)
 }
 
@@ -422,7 +422,7 @@ pub unsafe fn bg_unit_u16(manager: usize, stage: u32, unit: u32, index: u32) -> 
 /// # Confidence
 /// high - single add.
 pub unsafe fn bg_unit_mesh_offset(manager: usize, stage: u32, unit: u32, offset: i32) -> usize {
-    let base = read_u32(manager + (stage as usize) * 0x10 + (unit as usize) * 4 + 0xa4);
+    let base = read_u32(manager + (stage as usize) * 0x10 + (unit as usize) * 4 + DBgGlobal::OFFSET_UNK_A4);
     // A 32-bit `add` (0x800818A4): the sum is a guest address.
     base.wrapping_add(offset as u32) as usize
 }
@@ -465,7 +465,7 @@ pub unsafe fn bg_unit_mesh_offset(manager: usize, stage: u32, unit: u32, offset:
 /// high - every store is visible; the cursor strides (`0xC`, `0x10`, `0x80`
 /// bytes) match the field map in the module header.
 pub unsafe fn bg_manager_construct(manager: usize) -> usize {
-    write_u32(manager, BG_MANAGER_VTABLE as u32);
+    DBgGlobal::at(manager).set_unk_0(BG_MANAGER_VTABLE as u32);
     write_u32(G_BG_MANAGER, manager as u32);
     for stage in 0..4usize {
         let stage_c = manager + stage * 0xc;

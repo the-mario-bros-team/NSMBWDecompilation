@@ -1,0 +1,12 @@
+{
+  "name": "daEnWoodBox_base",
+  "fields": [
+    {
+      "offset": 1716,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6b4"
+    }
+  ],
+  "note": "Record reached through a pointer in src/objects/blocks/wood_box.rs."
+}

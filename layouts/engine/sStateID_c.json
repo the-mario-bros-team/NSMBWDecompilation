@@ -12,6 +12,12 @@
       "note": "slot +0x10 is sStateID_c::isEqual (0x8015f850)"
     },
     {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_0"
+    },
+    {
       "offset": 4,
       "size": 4,
       "type": "u32",

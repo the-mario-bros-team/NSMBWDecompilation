@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::bosses::boss::{actor_method, object_method};
 use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEnBoss, DEnBossKoopaJrBase};
 use crate::game::stage::*;
 
@@ -38,8 +39,7 @@ use crate::game::stage::*;
 /// literal; the export prints the receiver dropped, so the body restores
 /// `r3 = this`.
 pub unsafe fn fn_8009b980(this: usize, value: u32) {
-    let vtable = read_u32(this + DActor::OFFSET_VPTR) as usize;
-    let raw = platform::call1(read_u32(vtable + 0x408) as usize, this as u32) as u16;
+    let raw = platform::call1(actor_method(this, 0x408), this as u32) as u16;
     platform::call3(
         0x8015_F4F0,
         (this + DBaseActor::OFFSET_ANGLE + 0x2) as u32,
@@ -429,8 +429,7 @@ pub unsafe fn fn_8009bce0(this: usize) -> u32 {
 /// meaning of the `+0x7B0` object are inferred.
 pub unsafe fn fn_8009c350(this: usize, other: usize) {
     platform::call1(0x8008_C380, (this + DActor::OFFSET_CC) as u32);
-    let vtable = read_u32(other + 0x60) as usize;
-    let kind_ptr = platform::call1(read_u32(vtable + 0x6C) as usize, other as u32) as usize;
+    let kind_ptr = platform::call1(actor_method(other, 0x6C), other as u32) as usize;
     let slot = read_u8(kind_ptr) as u32;
     if slot < 4 {
         call2_f64_ptr4(
@@ -454,11 +453,10 @@ pub unsafe fn fn_8009c350(this: usize, other: usize) {
         platform::call1(0x8016_2510, active);
     }
     let x = DBaseActor::at(this as usize).pos().x();
-    let offset = DEnBossKoopaJrBase::at(this).unk_788();
+    let offset = DEnBossKoopaJrBase::at(this).spawn_x();
     let threshold = read_f32(W92_F_FALL_STEP);
     DBaseActor::at(this as usize).set_flags_120(DBaseActor::at(this as usize).flags_120() & 0xFFFF_FFF7);
-    let vtable = read_u32(this + DActor::OFFSET_VPTR) as usize;
-    let target = platform::call1(read_u32(vtable + 0x3F4) as usize, this as u32);
+    let target = platform::call1(actor_method(this, 0x3F4), this as u32);
     platform::call3(0x800A_4C40, target, (threshold <= x - offset) as u32, 2);
 }
 
@@ -494,8 +492,7 @@ pub unsafe fn fn_8009c350(this: usize, other: usize) {
 /// inferred `r2` floats are involved.
 pub unsafe fn fn_8009c530(this: usize, other: usize) {
     platform::call1(0x8008_C380, (this + DActor::OFFSET_CC) as u32);
-    let vtable = read_u32(other + 0x60) as usize;
-    let kind_ptr = platform::call1(read_u32(vtable + 0x6C) as usize, other as u32) as usize;
+    let kind_ptr = platform::call1(actor_method(other, 0x6C), other as u32) as usize;
     let slot = read_u8(kind_ptr) as u32;
     if slot < 4 {
         call2_f64_ptr4(
@@ -519,11 +516,10 @@ pub unsafe fn fn_8009c530(this: usize, other: usize) {
         platform::call1(0x8016_2510, active);
     }
     let x = DBaseActor::at(this as usize).pos().x();
-    let offset = DEnBossKoopaJrBase::at(this).unk_788();
+    let offset = DEnBossKoopaJrBase::at(this).spawn_x();
     let threshold = read_f32(W92_F_FALL_STEP);
     DBaseActor::at(this as usize).set_flags_120(DBaseActor::at(this as usize).flags_120() & 0xFFFF_FFF7);
-    let vtable = read_u32(this + DActor::OFFSET_VPTR) as usize;
-    let target = platform::call1(read_u32(vtable + 0x3F4) as usize, this as u32);
+    let target = platform::call1(actor_method(this, 0x3F4), this as u32);
     platform::call3(0x800A_4C40, target, (threshold <= x - offset) as u32, 0);
 }
 
@@ -970,9 +966,8 @@ pub unsafe fn fn_8009d540(this: usize) {
         read_f32(W92_W_SPIN_SCALE) as f64,
         (this + DEnBossKoopaJrBase::OFFSET_CHR_ANIM) as u32,
     );
-    let vtable = read_u32(this + DEnBoss::OFFSET_SOUND) as usize;
     platform::call3(
-        read_u32(vtable + 0x24) as usize,
+        object_method(this + DEnBoss::OFFSET_SOUND, 0x24),
         (this + DEnBoss::OFFSET_SOUND) as u32,
         0x4EF,
         0,
@@ -1057,8 +1052,7 @@ pub unsafe fn fn_8009e830(this: usize) -> usize {
     let mut node = this;
     for _ in 0..5 {
         let parent = read_u32(node + 0x30) as usize;
-        let vtable = read_u32(parent) as usize;
-        if platform::call1(read_u32(vtable + 0x0C) as usize, parent as u32) != 0 {
+        if platform::call1(object_method(parent, 0x0C), parent as u32) != 0 {
             return node;
         }
         node = parent;
@@ -1104,8 +1098,7 @@ pub unsafe fn fn_8009e910(this: usize, path: usize) -> bool {
     if colon != 0 {
         rhs = colon as usize + 1;
     }
-    let vtable = read_u32(this) as usize;
-    let object_path = platform::call1(read_u32(vtable + 0x20) as usize, this as u32);
+    let object_path = platform::call1(object_method(this, 0x20), this as u32);
     let object_colon = platform::call2(0x802E_1C40, object_path, 0x3A);
     platform::call2(0x802E_1AB4, object_colon + 1, rhs as u32) == 0
 }
@@ -1280,8 +1273,7 @@ pub unsafe fn fn_8009af40(this: usize, count: i32) -> usize {
 /// high - both slots, both receivers and the constant return are literal.
 pub unsafe fn fn_8009b540(this: usize) -> u32 {
     call_vtable_slot1(this + DActorMultiState::OFFSET_STATE_MGR, 0x10);
-    let vtable = read_u32(this + DActor::OFFSET_VPTR) as usize;
-    platform::call1(read_u32(vtable + 0x3FC) as usize, this as u32);
+    platform::call1(actor_method(this, 0x3FC), this as u32);
     1
 }
 
@@ -1360,9 +1352,8 @@ pub unsafe fn fn_8009b070(this: usize) {
     let mut matched = false;
     if holder != 0 {
         let mut record = crate::platform::GuestLocal::new( [W105_T_MODEL_PARENT as u32]);
-        let vtable = read_u32(holder) as usize;
         if platform::call2(
-            read_u32(vtable + 8) as usize,
+            object_method(holder, 8),
             holder as u32,
             record.as_mut_ptr() as u32,
         ) != 0
@@ -1373,9 +1364,8 @@ pub unsafe fn fn_8009b070(this: usize) {
     if !matched {
         holder = 0;
     }
-    let vtable = read_u32(holder) as usize;
     platform::call3(
-        read_u32(vtable + 0x20) as usize,
+        object_method(holder, 0x20),
         holder as u32,
         0x30001,
         0,
@@ -1431,8 +1421,7 @@ pub unsafe fn fn_8009b070(this: usize) {
         (this + DEnBossKoopaJrBase::OFFSET_MAT_CLR_ANIM_67C) as u32,
         0,
     );
-    let actor_vtable = read_u32(this + DActor::OFFSET_VPTR) as usize;
-    platform::call1(read_u32(actor_vtable + 0x2E0) as usize, this as u32);
+    platform::call1(actor_method(this, 0x2E0), this as u32);
     if fn_8009bce0(this) != 0 {
         let archive = read_u32(G_ARC_MANAGER) as usize;
         let model = platform::call3(
@@ -1586,15 +1575,13 @@ pub unsafe fn fn_8009bad0(this: usize) {
     let player = platform::call1(0x8005_F900, DEnBossKoopaJrBase::at(this).player_no() as u32) as usize;
     let mut first = crate::platform::GuestLocal::new( [0f32; 2]);
     let mut second = crate::platform::GuestLocal::new( [0f32; 2]);
-    let vtable = read_u32(player + DActor::OFFSET_VPTR) as usize;
     platform::call2(
-        read_u32(vtable + 0x70) as usize,
+        actor_method(player, 0x70),
         first.as_mut_ptr() as u32,
         player as u32,
     );
-    let vtable = read_u32(player + DActor::OFFSET_VPTR) as usize;
     platform::call2(
-        read_u32(vtable + 0x70) as usize,
+        actor_method(player, 0x70),
         second.as_mut_ptr() as u32,
         player as u32,
     );
@@ -1611,12 +1598,10 @@ pub unsafe fn fn_8009bad0(this: usize) {
                 .wrapping_add(read_u16(partner + 0x104) as i16),
         ) as i32;
     DEnBossKoopaJrBase::at(this).set_look_pitch(pitch as i16);
-    let vtable = read_u32(this + DActor::OFFSET_VPTR) as usize;
-    let lowest = platform::call1(read_u32(vtable + 0x400) as usize, this as u32) as i16 as i32;
+    let lowest = platform::call1(actor_method(this, 0x400), this as u32) as i16 as i32;
     if pitch < lowest {
-        let vtable = read_u32(this + DActor::OFFSET_VPTR) as usize;
         let clamped =
-            platform::call1(read_u32(vtable + 0x400) as usize, this as u32) as i16;
+            platform::call1(actor_method(this, 0x400), this as u32) as i16;
         DEnBossKoopaJrBase::at(this).set_look_pitch(clamped as i16);
     } else if pitch > 0x2000 {
         DEnBossKoopaJrBase::at(this).set_look_pitch(0x2000);

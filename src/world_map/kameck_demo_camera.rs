@@ -1,11 +1,18 @@
-//! `dWmKameckDemoCamera_c`: 10 functions.
+//! `dWmKameckDemoCamera_c`: the camera of the Kameck cutscene, 10 functions.
 //!
-//! Moved from `src/game/bosses.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! Start at [`fn_80c50b10`] (its first function). The fields are typed by the
+//! [`DWmKameckDemoCamera`] view of guest memory
+//! (`layouts/worldmap/dWmKameckDemoCamera_c.json`); engine calls are named in
+//! [`super::engine`].
+//!
+//! Moved here by the file layout pass (docs/LAYOUT.md); helpers shared with the
+//! old files are `use`d below.
 
 #![allow(unused_imports)]
 
 use crate::game::bosses::*;
+use super::engine::*;
+use crate::game::layouts::{DWmKameckDemoCamera};
 
 
 /// Destroys the two effect-slot pairs and optionally releases the object.
@@ -91,10 +98,11 @@ pub unsafe fn fn_80c50b10(this: usize, free_it: i32) -> usize {
 /// medium - the control flow and stores are literal; the two vector helpers'
 /// exact semantics are not proven, so their addresses are kept raw.
 pub unsafe fn fn_80c51310(owner: usize, index: i32) -> u32 {
+    let camera = DWmKameckDemoCamera::at(owner);
     let slot = platform::read_u32((owner as isize + index as isize * 4 + 0x14) as usize);
-    let progress = platform::call1(0x8010_3B40, slot);
+    let progress = platform::call1(D_WM_ROUTE_MANAGER_CALCULATE, slot);
 
-    let actor = platform::read_u32(owner + 8) as usize;
+    let actor = camera.unk_8() as usize;
     let mut previous = crate::platform::GuestLocal::new( [
         platform::read_f32(actor + 0xAC),
         platform::read_f32(actor + 0xB0),
@@ -111,7 +119,7 @@ pub unsafe fn fn_80c51310(owner: usize, index: i32) -> u32 {
     platform::write_f32(actor + 0xB0, transformed[1]);
     platform::write_f32(actor + 0xB4, transformed[2]);
 
-    let actor = platform::read_u32(owner + 8) as usize;
+    let actor = camera.unk_8() as usize;
     let mut current = crate::platform::GuestLocal::new( [
         platform::read_f32(actor + 0xAC),
         platform::read_f32(actor + 0xB0),
@@ -129,9 +137,9 @@ pub unsafe fn fn_80c51310(owner: usize, index: i32) -> u32 {
     let sqrt = crate::platform::guest_fn!(0x802B_E470usize, fn(f32) -> f32);
     let sample = sqrt(squared) as f64;
     if threshold < sample {
-        platform::write_f32(owner + 0x44, current[0] - previous[0]);
-        platform::write_f32(owner + 0x48, current[1] - previous[1]);
-        platform::write_f32(owner + 0x4C, current[2] - previous[2]);
+        camera.set_unk_44(current[0] - previous[0]);
+        camera.set_unk_48(current[1] - previous[1]);
+        camera.set_unk_4c(current[2] - previous[2]);
         platform::call2(0x800F_6410, actor as u32, (owner + 0x44) as u32);
     }
 
@@ -269,15 +277,16 @@ pub unsafe fn fn_80c516e0(this: usize, index: u32, value: u32) {
 /// # Confidence
 /// high - the three branches and the sentinel are literal.
 pub unsafe fn fn_80c517b0(this: usize, initial: u16) -> u32 {
-    if platform::read_u16(this + 0x2C) == 0xFFFF {
-        platform::write_u16(this + 0x2C, initial);
+    let camera = DWmKameckDemoCamera::at(this);
+    if camera.unk_2c() == 0xFFFF {
+        camera.set_unk_2c(initial);
     }
-    let remaining = platform::read_u16(this + 0x2C) as i16;
+    let remaining = camera.unk_2c() as i16;
     if remaining > 0 {
-        platform::write_u16(this + 0x2C, (remaining - 1) as u16);
+        camera.set_unk_2c((remaining - 1) as u16);
         0
     } else {
-        platform::write_u16(this + 0x2C, 0xFFFF);
+        camera.set_unk_2c(0xFFFF);
         1
     }
 }
@@ -305,13 +314,14 @@ pub unsafe fn fn_80c517b0(this: usize, initial: u16) -> u32 {
 /// medium - the guard and store are literal; the exported call prints the
 /// timer word but not the global argument, which is supplied from `0x8042A27C`.
 pub unsafe fn fn_80c517f0(this: usize) {
-    if platform::read_i32(this + 0x5C) >= 0 {
+    let camera = DWmKameckDemoCamera::at(this);
+    if camera.unk_5c() >= 0 {
         platform::call2(
-            0x8010_55D0,
+            D_WM_SE_MANAGER_END_SOUND,
             platform::read_u32(0x8042_A27C),
-            platform::read_u32(this + 0x5C),
+            camera.unk_5c() as u32,
         );
-        platform::write_i32(this + 0x5C, -1);
+        camera.set_unk_5c(-1);
     }
 }
 
@@ -403,7 +413,7 @@ pub unsafe fn fn_80c51520(owner: usize, index: u32, route_name: u32) {
         let first = platform::call3(0x8010_0530, scene, route_name, 0) as usize;
         let mut scratch = crate::platform::GuestLocal::new( [0u32; 10]);
         platform::call3(
-            0x8010_06E0,
+            DA_WM_MAP_GET_NODE_POS,
             scene,
             follow_relative(first, 0x08) as u32,
             scratch.as_mut_ptr() as u32,
@@ -419,7 +429,7 @@ pub unsafe fn fn_80c51520(owner: usize, index: u32, route_name: u32) {
         let mut frame: i32 = 0;
         while node != 0 {
             platform::call3(
-                0x8010_06E0,
+                DA_WM_MAP_GET_NODE_POS,
                 scene,
                 follow_relative(node, 0x08) as u32,
                 scratch.as_mut_ptr() as u32,
@@ -577,5 +587,5 @@ pub unsafe fn fn_80c51430(out: usize, owner: usize, index: u32) -> u32 {
     // observed: lis r5,0x80C6 ; lfs f1,-0x6D60(r5)
     let t = platform::read_f32(crate::platform::rel(ROUTE_SAMPLE_START)) as f64;
     // observed: b 0x80106B40 - (f1 = t, r3 = out, r4 = route)
-    call_f64_2(0x8010_6B40, t, out as u32, route)
+    call_f64_2(D_WM_SPLINE_CALC_CURRENT_POINT, t, out as u32, route)
 }

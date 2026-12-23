@@ -1,0 +1,26 @@
+{
+  "name": "nw4rG3dScnObj",
+  "base": null,
+  "size": 232,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 220,
+      "size": 4,
+      "type": "f32",
+      "name": "scale_x"
+    },
+    {
+      "offset": 224,
+      "size": 4,
+      "type": "f32",
+      "name": "scale_y"
+    },
+    {
+      "offset": 228,
+      "size": 4,
+      "type": "f32",
+      "name": "scale_z"
+    }
+  ]
+}

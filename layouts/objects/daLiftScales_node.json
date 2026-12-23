@@ -1,0 +1,36 @@
+{
+  "name": "daLiftScales_node",
+  "fields": [
+    {
+      "offset": 172,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_ac"
+    },
+    {
+      "offset": 176,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_b0"
+    },
+    {
+      "offset": 180,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_b4"
+    },
+    {
+      "offset": 1388,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_56c"
+    },
+    {
+      "offset": 1417,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_589"
+    }
+  ],
+  "note": "Record reached through a pointer in src/objects/lifts/lift_scales.rs."
+}

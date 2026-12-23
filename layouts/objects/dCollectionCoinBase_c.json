@@ -4,6 +4,12 @@
   "vptr": 96,
   "fields": [
     {
+      "offset": 112,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_70"
+    },
+    {
       "offset": 168,
       "size": 4,
       "type": "u32",
@@ -26,6 +32,12 @@
       "size": 4,
       "type": "u32",
       "name": "unk_23c"
+    },
+    {
+      "offset": 576,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_240"
     },
     {
       "offset": 624,

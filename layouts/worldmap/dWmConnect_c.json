@@ -1,0 +1,12 @@
+{
+  "name": "dWmConnect_c",
+  "vptr": 0,
+  "fields": [
+    {
+      "offset": 13192,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3388"
+    }
+  ]
+}

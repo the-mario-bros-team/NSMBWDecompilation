@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::SResLookupEntryS;
 use crate::game::layouts::{DActor, DBaseActor, DaBattleKinopio};
 use crate::game::bases::*;
 
@@ -234,7 +235,7 @@ pub unsafe fn fn_8064c620(this: usize) {
     let bone = if found == 0 {
         0
     } else {
-        platform::read_u32(found as usize + 0xC)
+        SResLookupEntryS::at(found as usize).unk_c()
     };
     let mut sampled = crate::platform::GuestLocal::new( [0u32; 12]);
     abi_call3!(

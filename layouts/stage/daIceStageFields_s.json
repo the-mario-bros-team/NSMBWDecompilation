@@ -1,0 +1,14 @@
+{
+  "name": "daIceStageFields_s",
+  "base": "daIce_c",
+  "size": null,
+  "fields": [
+    {
+      "offset": 4372,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_1114",
+      "evidence": "indexed f32 array in ice.rs"
+    }
+  ]
+}

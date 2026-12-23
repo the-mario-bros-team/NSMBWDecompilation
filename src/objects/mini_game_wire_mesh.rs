@@ -10,6 +10,7 @@ use crate::game::layouts::DBase;
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DActor};
 use crate::game::layouts::{DaMiniGameWireMesh, FBase};
+use crate::game::layouts::{DaMiniGameWireMeshFlag, DaMiniGameWireMeshOffset, DaMiniGameWireMeshSlot, DaMiniGameWireMeshTarget, DaPlBase, Unk8082F078};
 
 
 /// Loads `g3d/MG_RotatePanel.brres` and its rotating-panel animation.
@@ -155,22 +156,13 @@ pub unsafe fn fn_806fb130(actor: usize, index: u8) {
     DBaseActor::at(player).speed().set_z(scale);
 
     let offset = actor + index as usize * 4;
-    platform::write_f32(
-        offset + 0x744,
-        DBaseActor::at(player).pos().x() - DBaseActor::at(actor).pos().x(),
-    );
-    platform::write_f32(
-        offset + 0x754,
-        DBaseActor::at(player).pos().y() - DBaseActor::at(actor).pos().y(),
-    );
-    platform::write_f32(
-        offset + 0x764,
-        DBaseActor::at(player).pos().z() - DBaseActor::at(actor).pos().z(),
-    );
+    DaMiniGameWireMeshOffset::at(offset as usize).set_unk_744(DBaseActor::at(player).pos().x() - DBaseActor::at(actor).pos().x());
+    DaMiniGameWireMeshOffset::at(offset as usize).set_unk_754(DBaseActor::at(player).pos().y() - DBaseActor::at(actor).pos().y());
+    DaMiniGameWireMeshOffset::at(offset as usize).set_unk_764(DBaseActor::at(player).pos().z() - DBaseActor::at(actor).pos().z());
 
     let flag = actor + index as usize;
-    platform::write_u8(flag + 0x8C0, platform::read_u8(player + 0x1035));
-    platform::write_u8(flag + 0x8C4, 1);
+    platform::write_u8(flag + DaMiniGameWireMeshFlag::OFFSET_UNK_8C0, DaPlBase::at(player).unk_1035());
+    DaMiniGameWireMeshFlag::at(flag).set_unk_8c4(1);
 }
 
 /// Applies the per-player panel angles for every captured player.
@@ -305,7 +297,7 @@ pub unsafe fn fn_806fb9d0(actor: usize) {
     if manager != 0 {
         crate::game::layouts::DaMiniGameWireMesh::at(actor as usize).set_unk_8fc(1);
         let slot = manager + (FBase::at(actor).params() & 0xFF) as usize * 0x10;
-        platform::write_u8(slot + 0x7D, 1);
+        DaMiniGameWireMeshSlot::at(slot as usize).set_unk_7d(1);
         crate::platform::in_frame(crate::platform::rel(0x806F_D440u32), || fn_806fd440(manager, 0));
     }
 }
@@ -388,10 +380,10 @@ pub unsafe fn fn_806fba90(actor: usize) {
             }
             let player = abi_call1!(0x8005_F900, index as u32) as usize;
             if platform::read_u8(actor + index + 0x8C0) == 1 {
-                platform::write_u8(player + 0x1035, 2);
+                DaPlBase::at(player).set_unk_1035(2);
                 platform::write_u8(actor + index + 0x8BC, 1);
             } else if stage == 2 {
-                platform::write_u8(player + 0x1035, 1);
+                DaPlBase::at(player).set_unk_1035(1);
                 platform::write_u8(actor + index + 0x8BC, 1);
             }
         }
@@ -749,7 +741,7 @@ pub unsafe fn fn_806fc020(actor: usize) {
         if manager != 0 {
             crate::game::layouts::DaMiniGameWireMesh::at(actor as usize).set_unk_8fc(1);
             let slot = manager + (FBase::at(actor).params() & 0xFF) as usize * 0x10;
-            platform::write_u8(slot + 0x7D, 1);
+            DaMiniGameWireMeshSlot::at(slot as usize).set_unk_7d(1);
         }
 
         let dispatch = ptr_at(ptr_at(actor + 0x60) + 0xD4);
@@ -795,7 +787,7 @@ pub unsafe fn fn_806fc1a0(actor: usize) {
             crate::game::layouts::DActor::at(actor as usize).set_action_state(2);
         }
     } else if crate::game::layouts::DActor::at(actor as usize).action_state() == 2
-        && platform::read_u8(manager + 0x1D4) != 0
+        && Unk8082F078::at(manager).unk_1d4() != 0
     {
         let dispatch = ptr_at(ptr_at(actor + 0x60) + 0xD4);
         abi_call2!(dispatch, actor as u32, crate::platform::rel(0x8082_EE48u32));
@@ -1009,11 +1001,11 @@ pub unsafe fn fn_806fb7c0(this: usize, heading: i32) {
         let base = platform::read_u16(this + DaMiniGameWireMesh::OFFSET_UNK_884 + index * 2) as i16;
         DBaseActor::at(target).angle().set_y(((base as i32).wrapping_add(heading) as u16) as i16);
         DBaseActor::at(target).pos().set_y(platform::read_f32(this + DaMiniGameWireMesh::OFFSET_UNK_840 + index * 4));
-        platform::write_u32(target + 0x524, 0);
+        DaMiniGameWireMeshTarget::at(target).set_unk_524(0);
         DBaseActor::at(target).scale().set_x(one);
         DBaseActor::at(target).scale().set_y(one);
         DBaseActor::at(target).scale().set_z(one);
-        platform::write_u32(target + 0x184, 0x8009_5950);
+        DaMiniGameWireMeshTarget::at(target).set_unk_184(0x8009_5950);
     }
     abi_call1!(0x8004_4AC0, 0);
 }
@@ -1061,13 +1053,13 @@ pub unsafe fn fn_806fab30() -> usize {
         platform::write_u32(object + DBase::OFFSET_VPTR, crate::platform::rel(0x8080_2E78));
 
         abi_call1!(0x8006_9020, object + 0x524);
-        platform::write_u32(object + 0x540, 0);
+        DaMiniGameWireMesh::at(object).set_unk_540(0);
         abi_call1!(0x8016_9CD0, object + 0x544);
-        platform::write_u32(object + 0x584, 0x8031_5BF8);
-        platform::write_u32(object + 0x588, (object + 0x584) as u32);
+        DaMiniGameWireMesh::at(object).set_unk_584(0x8031_5BF8);
+        DaMiniGameWireMesh::at(object).set_unk_588((object + DaMiniGameWireMesh::OFFSET_UNK_584) as u32);
 
         abi_call1!(0x8006_9020, object + 0x58C);
-        platform::write_u32(object + 0x5A8, 0);
+        DaMiniGameWireMesh::at(object).set_unk_5a8(0);
         abi_call1!(0x8016_9CD0, object + 0x5AC);
 
         // observed: 0x802DC9A0 builds a fixed ring of `count` elements of 0xC
@@ -1076,13 +1068,13 @@ pub unsafe fn fn_806fab30() -> usize {
         abi_call5!(0x802D_C9A0, object + 0x5F8, crate::platform::rel(0x8060_1E60u32), crate::platform::rel(0x8060_1CD0u32), 0xC, 8);
         abi_call5!(0x802D_C9A0, object + 0x658, crate::platform::rel(0x8060_1E60u32), crate::platform::rel(0x8060_1CD0u32), 0xC, 6);
 
-        platform::write_u32(object + 0x8CC, 0);
-        platform::write_u32(object + 0x8D0, 0x8032_95D8);
-        platform::write_u32(object + 0x8D4, 0);
-        platform::write_u32(object + 0x8D8, 0);
+        DaMiniGameWireMesh::at(object).set_unk_8cc(0);
+        DaMiniGameWireMesh::at(object).set_unk_8d0(0x8032_95D8);
+        DaMiniGameWireMesh::at(object).set_unk_8d4(0);
+        DaMiniGameWireMesh::at(object).set_unk_8d8(0);
         abi_call1!(0x8016_A5E0, object + 0x8DC);
-        platform::write_u32(object + 0x8D0, 0x8032_9548);
-        platform::write_u32(object + 0x8F8, 0);
+        DaMiniGameWireMesh::at(object).set_unk_8d0(0x8032_9548);
+        DaMiniGameWireMesh::at(object).set_unk_8f8(0);
     }
     object
 }

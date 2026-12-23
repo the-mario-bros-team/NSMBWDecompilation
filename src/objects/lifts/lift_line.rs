@@ -8,6 +8,8 @@
 use crate::game::bases::*;
 use crate::game::layouts::{DActor, DBaseActor};
 use crate::game::layouts::{DaLiftLine};
+use crate::game::layouts::{DBg, DaLiftLineObject};
+use crate::game::layouts::{FBase};
 
 
 /// Resets the lift model and the attached sub-object.
@@ -327,7 +329,7 @@ pub unsafe fn fn_806cc480(actor: usize) -> u32 {
     let mut node = DaLiftLine::at(actor).unk_518() as usize;
     while node != 0 {
         let object = platform::read_u32(node + 4) as usize;
-        let kind = platform::read_u8(object + 0x38C);
+        let kind = DaLiftLineObject::at(object).unk_38c();
         if kind == 1 {
             let rider = abi_call1!(0x8012_DBE0, object);
             count += if rider != 0 { 2 } else { 1 };
@@ -465,8 +467,8 @@ pub unsafe fn fn_806cc6f0(this: usize) {
 
     let scene = platform::read_u32(0x8042_9DD0) as usize;
     let mut override_height = 0f32;
-    if platform::read_u8(scene + 0x9002C) == 3 {
-        override_height = platform::read_f32(scene + 0x8FEC4);
+    if DBg::at(scene).unk_9002c() == 3 {
+        override_height = DBg::at(scene).unk_8fec4();
         flags |= 2;
     }
     if flags == 2 {
@@ -522,7 +524,7 @@ pub unsafe fn fn_806cc6f0(this: usize) {
 /// re-derived), and the arc keys are `span * 0.5 - 8.0` and `8.0 - span * 0.5`
 /// with the second component `0.0`.
 pub unsafe fn fn_806cc530(this: usize) {
-    let selector = platform::read_u32(this + 4);
+    let selector = platform::read_u32(this + FBase::OFFSET_PARAMS);
     let index = (((selector >> 16) & 1) * 0x18 + ((selector >> 24) & 0xF) * 4) as usize;
 
     let position = crate::platform::GuestLocal::new( [
@@ -532,7 +534,7 @@ pub unsafe fn fn_806cc530(this: usize) {
     call_f32_u32x4(
         0x800C_10F0,
         platform::read_f32(crate::platform::rel(0x807C_B2F8) + index),
-        (this + 0x568) as u32,
+        (this + DaLiftLine::OFFSET_UNK_568) as u32,
         position.as_ptr() as u32,
         0,
         0,
@@ -544,8 +546,8 @@ pub unsafe fn fn_806cc530(this: usize) {
     let low = platform::read_f32(crate::platform::rel(0x807C_B2EC)); // 8.0
 
     let mut first = crate::platform::GuestLocal::new( [span * scale - low, middle]);
-    abi_call3!(0x800C_1560, this + 0x568, first.as_mut_ptr(), 1u32);
+    abi_call3!(0x800C_1560, this + DaLiftLine::OFFSET_UNK_568, first.as_mut_ptr(), 1u32);
     let mut second = crate::platform::GuestLocal::new( [low - span * scale, middle]);
-    abi_call3!(0x800C_1560, this + 0x568, second.as_mut_ptr(), 2u32);
-    abi_call1!(0x800C_1580, this + 0x568);
+    abi_call3!(0x800C_1560, this + DaLiftLine::OFFSET_UNK_568, second.as_mut_ptr(), 2u32);
+    abi_call1!(0x800C_1580, this + DaLiftLine::OFFSET_UNK_568);
 }

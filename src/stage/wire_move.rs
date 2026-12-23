@@ -5,7 +5,7 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::{DActor, DActorState, DBaseActor, DaWireMove};
+use crate::game::layouts::{DActor, DActorState, DBaseActor, DaWireMove, MVec2};
 use crate::game::bases::*;
 
 
@@ -493,7 +493,7 @@ pub unsafe fn fn_80755f70(input: f64, actor: usize) -> f64 {
     let mut boundary = actor + DaWireMove::OFFSET_UNK_538;
     let mut hit = false;
     if direction == 0 {
-        if (platform::read_f32(boundary) as f64) <= candidate {
+        if (MVec2::at(boundary).x() as f64) <= candidate {
             wire_move.set_unk_54c(0);
             hit = true;
             actor_view.set_facing(1);
@@ -502,7 +502,7 @@ pub unsafe fn fn_80755f70(input: f64, actor: usize) -> f64 {
         if direction == 1 {
             boundary += 4;
         }
-        if candidate <= platform::read_f32(boundary) as f64 {
+        if candidate <= MVec2::at(boundary).x() as f64 {
             wire_move.set_unk_54c(direction as i32);
             hit = true;
             actor_view.set_facing(0);
@@ -513,7 +513,7 @@ pub unsafe fn fn_80755f70(input: f64, actor: usize) -> f64 {
         wire_move.set_unk_554(1);
         wire_move.set_unk_544(platform::read_f32(crate::platform::rel(0x807C_E920)));
         wire_move.set_unk_548(0x1E);
-        return platform::read_f32(boundary) as f64;
+        return MVec2::at(boundary).x() as f64;
     }
     candidate
 }

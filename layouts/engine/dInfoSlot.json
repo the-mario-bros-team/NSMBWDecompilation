@@ -1,0 +1,32 @@
+{
+  "name": "dInfoSlot",
+  "base": null,
+  "size": 938,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 900,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_384"
+    },
+    {
+      "offset": 917,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_395"
+    },
+    {
+      "offset": 927,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_39f"
+    },
+    {
+      "offset": 937,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_3a9"
+    }
+  ]
+}

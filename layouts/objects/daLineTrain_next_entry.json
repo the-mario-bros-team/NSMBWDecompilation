@@ -1,0 +1,12 @@
+{
+  "name": "daLineTrain_next_entry",
+  "fields": [
+    {
+      "offset": 364,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_16c"
+    }
+  ],
+  "note": "Record reached through a pointer in src/objects/lifts/line_train.rs."
+}

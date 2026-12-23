@@ -5,7 +5,7 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::{DBaseActor, DaSpinChildBase};
+use crate::game::layouts::{DActorStageFieldsS, DBaseActor, DaSpinChildBase};
 use crate::game::player::*;
 
 
@@ -170,7 +170,7 @@ pub unsafe fn fn_80063890(this: usize, anchor: usize) {
     let spin_child_base = DaSpinChildBase::at(this);
     let base_actor = DBaseActor::at(this);
     let axis = spin_child_base.unk_3dd();
-    let amount = platform::read_f32(anchor + 0x434) * spin_child_base.unk_3d4();
+    let amount = DActorStageFieldsS::at(anchor).unk_434() * spin_child_base.unk_3d4();
     let base = spin_child_base.unk_3d8();
 
     match axis {

@@ -250,6 +250,12 @@
       "note": "Read as a signed halfword by fn_807320f0 and fn_80732230 as the base of the arm angle."
     },
     {
+      "offset": 2520,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_9d8"
+    },
+    {
       "offset": 2522,
       "size": 2,
       "type": "u16",

@@ -7,6 +7,8 @@
 
 use crate::game::stage::*;
 use crate::game::layouts::{DaLiftAllHitDraw};
+use crate::game::layouts::{DaLiftAllHitDrawBase, DaLiftAllHitDrawCell};
+use crate::game::layouts::{FBase};
 
 
 // ---------------------------------------------------------------------------
@@ -111,17 +113,17 @@ pub unsafe fn fn_800bd7a0(top: f64, bottom: f64, this: usize, index: i32, mode: 
         let x3 = current;
         let base = matrix_base + 0x6020;
         write_f32(base, x0);
-        write_f32(base + 4, bottom);
-        write_u32(base + 8, z);
-        write_f32(base + 12, x1);
-        write_f32(base + 16, bottom);
-        write_u32(base + 20, z);
-        write_f32(base + 24, x2);
-        write_f32(base + 28, lower);
-        write_u32(base + 32, z);
-        write_f32(base + 36, x3);
-        write_f32(base + 40, lower);
-        write_u32(base + 44, z);
+        DaLiftAllHitDrawBase::at(base as usize).set_unk_4(bottom);
+        DaLiftAllHitDrawBase::at(base as usize).set_unk_8(z);
+        DaLiftAllHitDrawBase::at(base as usize).set_unk_c(x1);
+        DaLiftAllHitDrawBase::at(base as usize).set_unk_10(bottom);
+        DaLiftAllHitDrawBase::at(base as usize).set_unk_14(z);
+        DaLiftAllHitDrawBase::at(base as usize).set_unk_18(x2);
+        DaLiftAllHitDrawBase::at(base as usize).set_unk_1c(lower);
+        DaLiftAllHitDrawBase::at(base as usize).set_unk_20(z);
+        DaLiftAllHitDrawBase::at(base as usize).set_unk_24(x3);
+        DaLiftAllHitDrawBase::at(base as usize).set_unk_28(lower);
+        DaLiftAllHitDrawBase::at(base as usize).set_unk_2c(z);
         let mut animation = crate::platform::GuestLocal::new( [0u32; 4]);
         animation[0] = platform::call2(W104_MODEL_ANM, (this + DaLiftAllHitDraw::OFFSET_UNK_601C) as u32, W104_S_SAMPLE_NAME as u32);
         platform::call5(
@@ -188,12 +190,12 @@ pub unsafe fn fn_800bd7a0(top: f64, bottom: f64, this: usize, index: i32, mode: 
 pub unsafe fn fn_800be000(this: usize) {
     let mut index = 0usize;
     while index < 0x100 {
-        write_u32(this + 0x9228 + index * 4, 0);
+        write_u32(this + DaLiftAllHitDraw::OFFSET_UNK_9228 + index * 4, 0);
         index += 1;
     }
     let mut index = 0usize;
     while index < 0x100 {
-        write_u16(this + 0x9028 + index * 2, 0);
+        write_u16(this + DaLiftAllHitDraw::OFFSET_UNK_9028 + index * 2, 0);
         index += 1;
     }
     let archive = read_u32(G_ARC_MANAGER) as usize;
@@ -286,11 +288,11 @@ pub unsafe fn fn_800be390(this: usize, point: usize) {
     while row < 0x10 {
         let mut column = 0usize;
         while column < 0x10 {
-            if read_u32(this + 0x9228 + row * 4 + column * 0x40) != 0 {
-                let cell = this + 0x6020 + row * 0x30 + column * 0x300;
-                let node = this + 0x1c + row * 0x60 + column * 0x600;
+            if read_u32(this + DaLiftAllHitDraw::OFFSET_UNK_9228 + row * 4 + column * 0x40) != 0 {
+                let cell = this + DaLiftAllHitDraw::OFFSET_UNK_6020 + row * 0x30 + column * 0x300;
+                let node = this + FBase::OFFSET_MANAGER + 12 + row * 0x60 + column * 0x600;
                 let cell_x = read_f32(cell);
-                let cell_y = read_f32(cell + 4);
+                let cell_y = DaLiftAllHitDrawCell::at(cell as usize).unk_4();
                 let mut matrix = crate::platform::GuestLocal::new( [0u32; 12]);
                 call3_f32_ptr(
                     W88_MATRIX_TRANSLATE,
@@ -327,7 +329,7 @@ pub unsafe fn fn_800be390(this: usize, point: usize) {
                     to_cell.as_ptr() as u32,
                     matrix.as_mut_ptr() as u32,
                 );
-                let mut angle = crate::platform::GuestLocal::new( [read_u16(this + 0x9028 + row * 2 + column * 0x20); 1]);
+                let mut angle = crate::platform::GuestLocal::new( [read_u16(this + DaLiftAllHitDraw::OFFSET_UNK_9028 + row * 2 + column * 0x20); 1]);
                 platform::call2(
                     W29_MTX_ROTATE_C,
                     matrix.as_mut_ptr() as u32,
@@ -436,18 +438,18 @@ pub unsafe fn fn_800bd970(x: f64, y: f64, this: usize, index: i32, mode: i32) {
         }
     } else {
         let base = this + index * 0x30;
-        write_f32(base + 0x6020, first_x);
-        write_f32(base + 0x6024, first_y);
-        write_u32(base + 0x6028, z);
-        write_f32(base + 0x602c, neg_x);
-        write_f32(base + 0x6030, first_y);
-        write_u32(base + 0x6034, z);
-        write_f32(base + 0x6038, neg_x);
-        write_f32(base + 0x603c, last_y);
-        write_u32(base + 0x6040, z);
-        write_f32(base + 0x6044, first_x);
-        write_f32(base + 0x6048, last_y);
-        write_u32(base + 0x604c, z);
+        DaLiftAllHitDrawBase::at(base as usize).set_unk_6020(first_x);
+        DaLiftAllHitDrawBase::at(base as usize).set_unk_6024(first_y);
+        DaLiftAllHitDrawBase::at(base as usize).set_unk_6028(z);
+        DaLiftAllHitDrawBase::at(base as usize).set_unk_602c(neg_x);
+        DaLiftAllHitDrawBase::at(base as usize).set_unk_6030(first_y);
+        DaLiftAllHitDrawBase::at(base as usize).set_unk_6034(z);
+        DaLiftAllHitDrawBase::at(base as usize).set_unk_6038(neg_x);
+        DaLiftAllHitDrawBase::at(base as usize).set_unk_603c(last_y);
+        DaLiftAllHitDrawBase::at(base as usize).set_unk_6040(z);
+        DaLiftAllHitDrawBase::at(base as usize).set_unk_6044(first_x);
+        DaLiftAllHitDrawBase::at(base as usize).set_unk_6048(last_y);
+        DaLiftAllHitDrawBase::at(base as usize).set_unk_604c(z);
         let mut animation = crate::platform::GuestLocal::new( [0u32; 4]);
         animation[0] = platform::call2(
             W104_MODEL_ANM,
@@ -466,10 +468,10 @@ pub unsafe fn fn_800bd970(x: f64, y: f64, this: usize, index: i32, mode: i32) {
         platform::call2(
             W104_NODE_BIND,
             node as u32,
-            (this + 0x6020 + index * 0x30) as u32,
+            (this + DaLiftAllHitDraw::OFFSET_UNK_6020 + index * 0x30) as u32,
         );
-        write_u16(this + 0x9028 + index * 2, 0x4000);
-        write_u32(this + 0x9228 + index * 4, 1);
+        write_u16(this + DaLiftAllHitDraw::OFFSET_UNK_9028 + index * 2, 0x4000);
+        write_u32(this + DaLiftAllHitDraw::OFFSET_UNK_9228 + index * 4, 1);
         layer = 1;
     }
 
@@ -588,7 +590,7 @@ pub unsafe fn fn_800bd970(x: f64, y: f64, this: usize, index: i32, mode: i32) {
             cells,
             W104_S_SAMPLE_NAME as u32,
         );
-        write_u16(this + 0x9028 + (layer_cursor + 1) * 0x20 + index * 2, 0xc000);
-        write_u32(this + 0x9228 + (layer_cursor + 1) * 0x40 + index * 4, 1);
+        write_u16(this + DaLiftAllHitDraw::OFFSET_UNK_9028 + (layer_cursor + 1) * 0x20 + index * 2, 0xc000);
+        write_u32(this + DaLiftAllHitDraw::OFFSET_UNK_9228 + (layer_cursor + 1) * 0x40 + index * 4, 1);
     }
 }

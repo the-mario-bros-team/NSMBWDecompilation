@@ -5,7 +5,9 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::{DActor, DBaseActor, DBg, DaFarBG, DaFarBGCMdlDataT, FBase, SFarBgCellGroupS, SFarBgCellS, SFarBgGridS, SFarBgParamNodeS, SFarBgQuadS, SFarBgRowGroupS, SResDictNodeS, SSceneColliderS};
+use crate::game::layouts::SArchiveCellS;
+use crate::game::layouts::SVtableObjectS;
+use crate::game::layouts::{DActor, DBaseActor, DBg, DaFarBG, DaFarBGCMdlDataT, FBase, FBaseStageFieldsS, MVec2, MVec3, SFarBgCellGroupS, SFarBgCellS, SFarBgGridS, SFarBgParamNodeS, SFarBgQuadS, SFarBgRowGroupS, SFarBgTileS, SResDictNodeS, SSceneColliderS};
 use crate::game::worldmap::*;
 
 
@@ -47,7 +49,7 @@ pub unsafe fn wm_volcano_effect_apply(actor: usize, arg: u32, index: usize) -> u
         0,
         0,
     ) as u8;
-    platform::write_u8(actor + index + 0x12, result);
+    platform::write_u8(actor + index + DaFarBG::OFFSET_UNK_12, result);
     result
 }
 
@@ -131,21 +133,22 @@ pub unsafe fn fn_80115d10(object: usize) -> u32 {
 /// medium - the record layout is literal, but the vtable receiver and the
 /// stack record's consumer are inferred from the call shape.
 pub unsafe fn fn_80116050(object: usize, source: usize) -> u32 {
+    let far_bgc_mdl_data_t = DaFarBGCMdlDataT::at(source);
     if DaFarBGCMdlDataT::at(source).present() == 0 {
         return 0;
     }
     let mut scratch = crate::platform::GuestLocal::new( [0u8; 48]);
     platform::call2(
         W89_FUN_8016A180,
-        platform::read_u32(source),
+        far_bgc_mdl_data_t.unk_0(),
         scratch.as_mut_ptr() as u32,
     );
     let index = DaFarBG::at(object).unk_4e4() as usize;
     if platform::read_u8(W89_DATA_80375462 + index * 0x80) == 0 {
-        platform::call2(W89_FUN_80118860, object as u32, platform::read_u32(source));
+        platform::call2(W89_FUN_80118860, object as u32, far_bgc_mdl_data_t.unk_0());
     }
     if platform::read_u8(W89_DATA_8037545F + index * 0x80) == 0 {
-        let tile = platform::read_u32(source) as usize;
+        let tile = far_bgc_mdl_data_t.unk_0() as usize;
         let _ = vcall0(tile, 0x14);
     }
     1
@@ -576,7 +579,7 @@ pub unsafe fn fn_80117c10(object: usize, free: i32) -> usize {
 /// high - the index expression and the load are literal.
 pub unsafe fn fn_80118d80(object: usize) -> u32 {
     let index = DaFarBG::at(object).unk_4e4() as usize;
-    platform::read_u32(object + index * 4 + 0x3BC)
+    platform::read_u32(object + index * 4 + DaFarBG::OFFSET_UNK_3BC)
 }
 
 /// Returns the opposite player's grid record.
@@ -634,10 +637,10 @@ pub unsafe fn fn_80118da0(object: usize) -> u32 {
 /// the address arithmetic and the byte store are literal.
 pub unsafe fn fn_801191e0(base: usize, arg: u32, index: i32) -> u8 {
     let object = base + (index as usize) * 0x114 + 0x18;
-    let vtable = platform::read_u32(object) as usize;
+    let vtable = SVtableObjectS::at(object as usize).vtable() as usize;
     let entry = platform::read_u32(vtable + 0xB0) as usize;
     let result = platform::call4(entry, object as u32, arg, 0, 0) as u8;
-    platform::write_u8(base + index as usize + 0x12, result);
+    platform::write_u8(base + index as usize + SFarBgTileS::OFFSET_UNK_12, result);
     result
 }
 
@@ -709,9 +712,9 @@ pub unsafe fn fn_80116110(object: usize) -> u32 {
     let class = platform::call4(
         W94_FUN_80116930,
         object as u32,
-        platform::read_u16(grid as usize + 0xA) as u32,
-        platform::read_u16(grid as usize + 0xC) as u32,
-        platform::read_u16(grid as usize + 0xE) as u32,
+        SFarBgGridS::at(grid as usize).bg_id_a() as u32,
+        SFarBgGridS::at(grid as usize).bg_id_b() as u32,
+        SFarBgGridS::at(grid as usize).bg_id_c() as u32,
     );
     crate::game::layouts::DaFarBG::at(object as usize).set_unk_4e0(class);
     if class == 0 {
@@ -721,9 +724,9 @@ pub unsafe fn fn_80116110(object: usize) -> u32 {
     let second = platform::call4(
         W94_FUN_80116930,
         object as u32,
-        platform::read_u16(other as usize + 0xA) as u32,
-        platform::read_u16(other as usize + 0xC) as u32,
-        platform::read_u16(other as usize + 0xE) as u32,
+        SFarBgGridS::at(other as usize).bg_id_a() as u32,
+        SFarBgGridS::at(other as usize).bg_id_b() as u32,
+        SFarBgGridS::at(other as usize).bg_id_c() as u32,
     );
     if second == 0 {
         if crate::game::layouts::DaFarBG::at(object as usize).unk_4e4() == 0 {
@@ -741,7 +744,7 @@ pub unsafe fn fn_80116110(object: usize) -> u32 {
         crate::game::layouts::DaFarBG::at(object as usize).set_unk_5f0(2);
         crate::game::layouts::DaFarBG::at(object as usize).set_unk_5ec(f32::from_bits(platform::read_u32(W89_R2_5C1C_ZERO)));
     } else {
-        crate::game::layouts::DaFarBG::at(object as usize).set_unk_5ec(f32::from_bits(platform::read_u32(event + 0xAC)));
+        crate::game::layouts::DaFarBG::at(object as usize).set_unk_5ec(f32::from_bits(FBaseStageFieldsS::at(event).unk_ac()));
         let variant = FBase::at(event as usize).params() & 0xF;
         if variant == 0 {
             crate::game::layouts::DaFarBG::at(object as usize).set_unk_5f0(0);
@@ -818,11 +821,11 @@ pub unsafe fn fn_80117ac0(object: usize) {
     for _ in 0..0x22 {
         for _ in 0..0x16 {
             if variant == 0 {
-                platform::write_u32(record, zero);
+                SFarBgCellGroupS::at(record).set_unk_0(zero);
                 SFarBgCellGroupS::at(record as usize).set_value_b(zero);
                 SFarBgCellGroupS::at(record as usize).set_height_limit(high);
             } else if variant == 1 {
-                platform::write_u32(record, zero);
+                SFarBgCellGroupS::at(record).set_unk_0(zero);
                 SFarBgCellGroupS::at(record as usize).set_value_b(zero);
                 SFarBgCellGroupS::at(record as usize).set_height_limit(low);
             }
@@ -1070,11 +1073,12 @@ pub unsafe fn fn_80118860(owner: usize, object: usize) {
 /// # Confidence
 /// high - the three loads, three stores and the `0xC` stride are literal.
 pub unsafe fn fn_801189e0(out: usize, base: usize, index: i32) {
+    let m_vec3 = MVec3::at(out);
     let far_bg = DaFarBG::at(base);
     let other = base + index as usize * 0xC;
-    write_f32(out, far_bg.unk_498() - DaFarBG::at(other as usize).unk_498());
-    write_f32(out + 4, far_bg.unk_49c() - DaFarBG::at(other as usize).unk_49c());
-    write_f32(out + 8, far_bg.unk_4a0() - DaFarBG::at(other as usize).unk_4a0());
+    m_vec3.set_x(far_bg.unk_498() - DaFarBG::at(other as usize).unk_498());
+    m_vec3.set_y(far_bg.unk_49c() - DaFarBG::at(other as usize).unk_49c());
+    m_vec3.set_z(far_bg.unk_4a0() - DaFarBG::at(other as usize).unk_4a0());
 }
 
 /// Loads the three course layout strings and reports whether all succeeded.
@@ -1177,10 +1181,11 @@ pub unsafe fn fn_80119060(object: usize) -> u32 {
 /// high - the scene pointer, the `0.5f` constant and the two formulas are
 /// literal.
 pub unsafe fn fn_80119140(out: usize) {
+    let m_vec2 = MVec2::at(out);
     let scene = platform::read_u32(SDA_5880_PTR) as usize;
     let half = read_f32(W89_R2_5C10_HALF);
-    write_f32(out, DBg::at(scene as usize).unk_38() + DBg::at(scene as usize).unk_40() * half);
-    write_f32(out + 4, DBg::at(scene as usize).unk_3c() - DBg::at(scene as usize).unk_44() * half);
+    m_vec2.set_x(DBg::at(scene as usize).unk_38() + DBg::at(scene as usize).unk_40() * half);
+    m_vec2.set_y(DBg::at(scene as usize).unk_3c() - DBg::at(scene as usize).unk_44() * half);
 }
 
 /// Chooses between the `0x80101950` position and the scene-floor fallback.
@@ -1215,15 +1220,15 @@ pub unsafe fn fn_8011a100(out: usize, param: u32) {
     let value = crate::platform::in_frame(0x8011_A1A0, || fn_8011a1a0(param as usize));
     if read_f32(W94_R2_5BE8_EPS) < value.abs() as f32 {
         let object = platform::call1(W94_FUN_80101950, 0) as usize;
-        platform::write_u32(out, platform::read_u32(object + DActor::OFFSET_UNK_370 + 8));
-        platform::write_u32(out + 4, DActor::at(object as usize).unk_37c());
-        platform::write_u32(out + 8, DActor::at(object as usize).unk_380());
+        platform::write_u32(out + MVec3::OFFSET_X, platform::read_u32(object + DActor::OFFSET_UNK_370 + 8));
+        platform::write_u32(out + MVec3::OFFSET_Y, DActor::at(object as usize).unk_37c());
+        platform::write_u32(out + MVec3::OFFSET_Z, DActor::at(object as usize).unk_380());
     } else {
-        platform::write_u32(out, platform::read_u32(scene + DBg::OFFSET_UNK_38));
+        platform::write_u32(out + MVec3::OFFSET_X, platform::read_u32(scene + DBg::OFFSET_UNK_38));
         let depth = DBg::at(scene as usize).unk_44();
         let floor = DBg::at(scene as usize).unk_3c();
-        platform::write_u32(out + 8, platform::read_u32(W89_R2_5C1C_ZERO));
-        write_f32(out + 4, floor - depth);
+        platform::write_u32(out + MVec3::OFFSET_Z, platform::read_u32(W89_R2_5C1C_ZERO));
+        MVec3::at(out).set_y(floor - depth);
     }
 }
 
@@ -1428,11 +1433,11 @@ pub unsafe fn fn_80118dc0(this: usize) {
         while group < 3 {
             let mut slot = 0;
             while slot < 9 {
-                let record = platform::read_u32(this + group * 0x24 + slot * 4 + 0x3C4) as usize;
+                let record = platform::read_u32(this + group * 0x24 + slot * 4 + DaFarBG::OFFSET_UNK_3C4) as usize;
                 // observed 0x80118E64..0x80118E70: `lwz r3,0x3C4(r27)` then
                 // `lwz r0,0x0(r3)` / `cmpi 0` / `bc 12,2` - the block runs on
                 // `record->first != 0`; there is no null test on the record.
-                let first = platform::read_u32(record) as usize;
+                let first = DaFarBGCMdlDataT::at(record).unk_0() as usize;
                 if first != 0 {
                     if parent != 0 && DaFarBGCMdlDataT::at(record as usize).effect() != 0 {
                         call_f64_u32(W100_FUN_80168FE0, zero as f64, DaFarBGCMdlDataT::at(record as usize).effect());
@@ -1501,7 +1506,7 @@ pub unsafe fn fn_80118dc0(this: usize) {
     }
     let owner = crate::game::layouts::DaFarBG::at(this as usize).unk_430() as usize;
     if owner != 0 {
-        let head = platform::read_u32(owner) as usize;
+        let head = DaFarBGCMdlDataT::at(owner).unk_0() as usize;
         if head != 0 {
             vcall0(head, 0x1C);
         }
@@ -1675,7 +1680,7 @@ pub unsafe fn fn_80116430(
     if holder != 0 {
         main = platform::call1(FUN_80169CD0, holder as u32);
     }
-    platform::write_u32(records, main);
+    far_bgc_mdl_data_t.set_unk_0(main);
     let mut id_word = crate::platform::GuestLocal::new( model_id);
     platform::call6(
         W94_FUN_80169D90,
@@ -1737,11 +1742,11 @@ pub unsafe fn fn_80116430(
             0,
         );
         let _ = vcall1(
-            platform::read_u32(records) as usize,
+            far_bgc_mdl_data_t.unk_0() as usize,
             0x18,
             far_bgc_mdl_data_t.effect(),
         );
-        if platform::read_i32(cell as usize + 0x24) == 0 {
+        if SArchiveCellS::at(cell as usize).unk_24() == 0 {
             let _ = call_f64_u32(
                 FUN_801680E0,
                 read_f32(W89_R2_5C1C_ZERO) as f64,
@@ -1808,11 +1813,11 @@ pub unsafe fn fn_80116430(
         if third != 0 {
             let object = platform::call1(FUN_802B9210, 0x2C) as usize;
             if object != 0 {
-                platform::write_u32(object, W106_VTABLE_803295D8 as u32);
+                FBase::at(object).set_id(W106_VTABLE_803295D8 as u32);
                 FBase::at(object as usize).set_params(0);
                 platform::write_u32(object + FBase::OFFSET_PROFILE_NAME, 0);
                 platform::call1(FUN_8016A5E0, (object + FBase::OFFSET_UPDATE_REQUEST) as u32);
-                platform::write_u32(object, W106_VTABLE_80329578 as u32);
+                FBase::at(object).set_id(W106_VTABLE_80329578 as u32);
                 DaFarBG::at(object as usize).set_unk_28(0);
             }
             far_bgc_mdl_data_t.set_extra(object as u32);
@@ -1837,7 +1842,7 @@ pub unsafe fn fn_80116430(
                 let _ = platform::call3(W89_FUN_80167B60, object as u32, 1, 0);
             }
             let _ = vcall1(
-                platform::read_u32(records) as usize,
+                far_bgc_mdl_data_t.unk_0() as usize,
                 0x18,
                 far_bgc_mdl_data_t.extra(),
             );
@@ -1850,11 +1855,11 @@ pub unsafe fn fn_80116430(
         if second != 0 {
             let object = platform::call1(FUN_802B9210, 0x2C) as usize;
             if object != 0 {
-                platform::write_u32(object, W106_VTABLE_803295D8 as u32);
+                FBase::at(object).set_id(W106_VTABLE_803295D8 as u32);
                 FBase::at(object as usize).set_params(0);
                 platform::write_u32(object + FBase::OFFSET_PROFILE_NAME, 0);
                 platform::call1(FUN_8016A5E0, (object + FBase::OFFSET_UPDATE_REQUEST) as u32);
-                platform::write_u32(object, W106_VTABLE_80329518 as u32);
+                FBase::at(object).set_id(W106_VTABLE_80329518 as u32);
                 DaFarBG::at(object as usize).set_unk_28(0);
             }
             far_bgc_mdl_data_t.set_second(object as u32);
@@ -1871,13 +1876,13 @@ pub unsafe fn fn_80116430(
             );
             let _ = platform::call3(W106_FUN_80166340, object as u32, 0, 0);
             let _ = vcall1(
-                platform::read_u32(records) as usize,
+                far_bgc_mdl_data_t.unk_0() as usize,
                 0x18,
                 far_bgc_mdl_data_t.second(),
             );
         }
     }
-    let head = platform::read_u32(records);
+    let head = far_bgc_mdl_data_t.unk_0();
     if call0_u32(W106_FUN_80089030) == 0 {
         if platform::read_i32(controller + DaFarBG::OFFSET_UNK_4E4) == 0 {
             let _ = platform::call3(W94_FUN_8016A2A0, head, 0x15, 1);
@@ -1946,7 +1951,7 @@ pub unsafe fn fn_80117dc0(controller: usize) {
             }
             platform::write_u32(controller + DaFarBG::OFFSET_UNK_3C4 + row * 0x24 + column * 4, record as u32);
             let first = (column == 0) as u32;
-            platform::write_u32(record, 0);
+            DaFarBGCMdlDataT::at(record).set_unk_0(0);
             DaFarBGCMdlDataT::at(record as usize).set_effect(0);
             DaFarBGCMdlDataT::at(record as usize).set_second(0);
             DaFarBGCMdlDataT::at(record as usize).set_extra(0);
@@ -1964,7 +1969,7 @@ pub unsafe fn fn_80117dc0(controller: usize) {
             };
             crate::platform::in_frame(0x8011_6430, || fn_80116430(controller, variant as u32, record, first));
         }
-        let slot = platform::read_u32(controller + row * 0x24 + 0x3C4) as usize;
+        let slot = platform::read_u32(controller + row * 0x24 + DaFarBG::OFFSET_UNK_3C4) as usize;
         let mut key = crate::platform::GuestLocal::new( platform::call1(W94_FUN_80168400, platform::read_u32(slot)));
         crate::platform::in_frame(0x8011_7C50, || fn_80117c50(controller as u32, row as u32, ((key.as_mut_ptr() as *mut u32)) as usize));
     }
@@ -1985,7 +1990,7 @@ pub unsafe fn fn_80117dc0(controller: usize) {
             );
         }
         far_bg.set_unk_430(record as u32);
-        platform::write_u32(record, 0);
+        DaFarBGCMdlDataT::at(record).set_unk_0(0);
         DaFarBGCMdlDataT::at(record as usize).set_effect(0);
         DaFarBGCMdlDataT::at(record as usize).set_second(0);
         DaFarBGCMdlDataT::at(record as usize).set_extra(0);
@@ -2013,10 +2018,8 @@ pub unsafe fn fn_80117dc0(controller: usize) {
         }
     }
     let zero = read_f32(W89_R2_5C1C_ZERO);
-    for offset in [
-        0x43Cu16, 0x438, 0x448, 0x444, 0x454, 0x450, 0x460, 0x45C, 0x46C, 0x468, 0x478, 0x474,
-    ] {
-        write_f32(controller + offset as usize, zero);
+    for offset in [DaFarBG::OFFSET_UNK_43C, DaFarBG::OFFSET_UNK_438, DaFarBG::OFFSET_UNK_448, DaFarBG::OFFSET_UNK_444, DaFarBG::OFFSET_UNK_454, DaFarBG::OFFSET_UNK_450, DaFarBG::OFFSET_UNK_460, DaFarBG::OFFSET_UNK_45C, DaFarBG::OFFSET_UNK_46C, DaFarBG::OFFSET_UNK_468, DaFarBG::OFFSET_UNK_478, DaFarBG::OFFSET_UNK_474] {
+        write_f32(controller + offset, zero);
     }
     let first_a = crate::platform::in_frame(0x8011_6A70, || fn_80116a70(controller, 0));
     let first_b = crate::platform::in_frame(0x8011_6AC0, || fn_80116ac0(controller, 0));
@@ -2150,9 +2153,9 @@ pub unsafe fn fn_80119240(this: usize) {
         let mut slot = 0;
         while slot < 9 {
             let record =
-                platform::read_u32(this + group * 0x24 + slot * 4 + 0x3C4) as usize;
+                platform::read_u32(this + group * 0x24 + slot * 4 + DaFarBG::OFFSET_UNK_3C4) as usize;
             if record != 0 {
-                let head = platform::read_u32(record) as usize;
+                let head = DaFarBGCMdlDataT::at(record).unk_0() as usize;
                 if head != 0
                     && DaFarBGCMdlDataT::at(record as usize).flag_11() != 0
                     && DaFarBGCMdlDataT::at(record as usize).present() != 0
@@ -2169,7 +2172,7 @@ pub unsafe fn fn_80119240(this: usize) {
                             position.as_mut_ptr() as u32,
                         );
                         if refreshing {
-                            if platform::read_u8(record + clip as usize + 0x12) != 0 {
+                            if platform::read_u8(record + clip as usize + DaFarBGCMdlDataT::OFFSET_UNK_12) != 0 {
                                 // observed: `FUN_801191e0` (slot `+0xB0`).
                                 crate::platform::in_frame(0x8011_91E0, || fn_801191e0(record, position.as_mut_ptr() as u32, clip));
                             }
@@ -2280,7 +2283,7 @@ pub unsafe fn fn_801194a0(this: usize) {
     }
 
     // observed: both terms are narrowed to `float` before use.
-    let cell_x = (read_f32(cell) as f64 + crate::game::layouts::DaFarBG::at(this as usize).unk_480() as f64) as f32;
+    let cell_x = (SFarBgCellS::at(cell).unk_0() as f64 + crate::game::layouts::DaFarBG::at(this as usize).unk_480() as f64) as f32;
     let cell_y = (SFarBgCellS::at(cell as usize).y() as f64 + crate::game::layouts::DaFarBG::at(this as usize).unk_484() as f64) as f32;
     let size = crate::platform::in_frame(0x8011_A1A0, || fn_8011a1a0(this));
 
@@ -2516,7 +2519,7 @@ pub unsafe fn fn_80119c50(this: usize) {
                 matrix[7] = crate::game::layouts::DaFarBG::at(this as usize).unk_618()
                     - crate::game::layouts::DBaseActor::at(this as usize).scale().y() * (row_pitch * (row - row_base) as f32);
 
-                let mask = platform::read_u8(this + class as usize + 0x5E8);
+                let mask = platform::read_u8(this + class as usize + DaFarBG::OFFSET_UNK_5E8);
                 let mut hit = false;
                 let mut clip = 0;
                 while clip < 6 {
@@ -2562,7 +2565,7 @@ pub unsafe fn fn_80119c50(this: usize) {
                         if filled < 9 {
                             next[class as usize] = filled + 1;
                             let next_record = platform::read_u32(
-                                group + filled as usize * 4 + 0x3C4,
+                                group + filled as usize * 4 + SFarBgRowGroupS::OFFSET_UNK_3C4,
                             ) as usize;
                             DaFarBGCMdlDataT::at(next_record as usize).set_present(1);
                             record = next_record;
@@ -2589,7 +2592,7 @@ pub unsafe fn fn_80119c50(this: usize) {
                         scaling.as_mut_ptr() as u32,
                     );
                     w114_concat(matrix.as_ptr() as usize, scaling.as_ptr() as usize);
-                    let model = platform::read_u32(record);
+                    let model = DaFarBGCMdlDataT::at(record).unk_0();
                     platform::call2(FUN_8016A170, model, matrix.as_ptr() as u32);
                     let unit = (read_f32(W106_SDA_6380_ONE)
                         * read_f32(W106_SDA_6378_ONE)) as f64;

@@ -1,0 +1,12 @@
+{
+  "name": "Contact_c",
+  "fields": [
+    {
+      "offset": 232,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_e8",
+      "note": "read in fn_80a94d10; half of it is the base of the lean value"
+    }
+  ]
+}

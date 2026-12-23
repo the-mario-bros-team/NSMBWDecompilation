@@ -1,0 +1,32 @@
+{
+  "name": "Obj_800fda50",
+  "base": null,
+  "size": 404,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_0"
+    },
+    {
+      "offset": 392,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_188"
+    },
+    {
+      "offset": 396,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_18c"
+    },
+    {
+      "offset": 400,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_190"
+    }
+  ]
+}

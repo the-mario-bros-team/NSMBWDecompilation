@@ -8,6 +8,7 @@
 use crate::game::bases::*;
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DActorState, DaLiftSlideKinoko, FBase};
+use crate::game::layouts::{DActor, DaLiftSlideKinokoChild};
 
 
 /// Steps one bite/gear countdown and re-applies the plane heights.
@@ -386,7 +387,7 @@ pub unsafe fn fn_806dd510(actor: usize) {
 pub unsafe fn fn_806dda70(owner: usize, node: usize) -> u32 {
     let _ = owner;
     let child = platform::read_u32(node + 4) as usize;
-    if platform::read_u8(child + 0x38C) == 3 && (platform::read_u32(child + 0x4FC) & 1) != 0 {
+    if DaLiftSlideKinokoChild::at(child).unk_38c() == 3 && (DaLiftSlideKinokoChild::at(child).unk_4fc() & 1) != 0 {
         let queried = vmethod0(child + 0x394, 0x28) as usize;
         // observed: the C's `(-value | value) < 0` is the sign test of the
         // returned word, i.e. "not zero".
@@ -488,9 +489,9 @@ pub unsafe fn fn_806ddba0(actor: usize) {
             if crate::platform::in_frame(crate::platform::rel(0x806D_DA70u32), || fn_806dda70(actor, node)) != 0 {
                 platform::write_u8(node + 0x30, platform::read_u8(node + 0x30) | 8);
             }
-            let kind = platform::read_u8(child + 0x38C) as i8;
+            let kind = DActor::at(child).kind() as i8;
             if kind == 3 || kind == 0 {
-                if platform::read_u32(child + 0x274) & 0x3F == 0 {
+                if platform::read_u32(child + DActor::OFFSET_BC + 136) & 0x3F == 0 {
                     platform::write_u8(node + 0x30, platform::read_u8(node + 0x30) & 0xF7);
                 } else {
                     platform::write_u8(node + 0x30, platform::read_u8(node + 0x30) | 8);
@@ -511,9 +512,9 @@ pub unsafe fn fn_806ddba0(actor: usize) {
         let child = platform::read_u32(node + 4) as usize;
         if crate::platform::in_frame(crate::platform::rel(0x806D_DA70u32), || fn_806dda70(actor, node)) == 0 {
             let mut rescale = true;
-            let kind = platform::read_u8(child + 0x38C) as i8;
+            let kind = DActor::at(child).kind() as i8;
             if kind == 3 || kind == 0 {
-                if platform::read_u32(child + 0x274) & 0x3F == 0 {
+                if platform::read_u32(child + DActor::OFFSET_BC + 136) & 0x3F == 0 {
                     platform::write_u8(node + 0x30, platform::read_u8(node + 0x30) & 0xF7);
                 } else {
                     rescale = false;
@@ -576,7 +577,7 @@ pub unsafe fn fn_806ddd40(actor: usize) {
         let mut node = platform::read_u32(actor + offset) as usize;
         while node != 0 {
             let child = platform::read_u32(node + 4) as usize;
-            let kind = platform::read_u8(child + 0x38C) as i8;
+            let kind = DActor::at(child).kind() as i8;
             if kind == 1 || kind == 2 {
                 let result = actor_method0(child, 0x6C) as usize;
                 let slot = platform::read_u8(result) as i8;
@@ -593,7 +594,7 @@ pub unsafe fn fn_806ddd40(actor: usize) {
     let mut node = DaLiftSlideKinoko::at(actor).rider_list_head() as usize;
     while node != 0 {
         let child = platform::read_u32(node + 4) as usize;
-        let kind = platform::read_u8(child + 0x38C) as i8;
+        let kind = DActor::at(child).kind() as i8;
         if kind == 1 || kind == 2 {
             let result = actor_method0(child, 0x6C) as usize;
             let slot = platform::read_u8(result) as i8;
@@ -627,7 +628,7 @@ pub unsafe fn fn_806ddd40(actor: usize) {
     }
 }
 
-/// Tears down the `0x700`-byte lift object and optionally frees it.
+/// Tears down the `0x728`-byte lift object and optionally frees it.
 ///
 /// # Original
 /// - Ghidra: `FUN_806de400` at `0x806DE400` (204 bytes)
@@ -635,7 +636,7 @@ pub unsafe fn fn_806ddd40(actor: usize) {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806de400_FUN_806de400.c`
 ///
 /// # Arguments
-/// * `object` - object built by [`fn_806dec80`]; may be null.
+/// * `object` - object built by [`fn_806dce40`]; may be null.
 /// * `free` - when positive, the storage is released after teardown.
 ///
 /// # Returns
@@ -672,7 +673,7 @@ pub unsafe fn fn_806de400(object: usize, free: i32) -> usize {
     object
 }
 
-/// Destroys the rider table and optionally frees the actor.
+/// Tears down the actor through `0x8015F800` and optionally frees it.
 ///
 /// # Original
 /// - Ghidra: `FUN_806deb00` at `0x806DEB00` (88 bytes)
@@ -836,8 +837,8 @@ pub unsafe fn fn_806dda10(this: usize, angle: i16) -> f32 {
     amplitude - amplitude * cosine
 }
 
-/// Re-runs the `+0x394` base reset, the three sub-movers and the four `+0x5A8`
-/// sub-objects, then re-seats the seat vector at `+0x474`.
+/// Re-runs the `+0x394` base reset, the three sub-movers and the `+0x5A8` lane
+/// state, read through `0x800DF890`, then re-seats the seat vector at `+0x474`.
 ///
 /// # Original
 /// - Ghidra: `FUN_806dd1a0` at `0x806DD1A0` (332 bytes)

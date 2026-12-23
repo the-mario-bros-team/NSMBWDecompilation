@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DaTagWind};
 
 
 /// Steps the three-state fade driver of the `+0x394` light/envelope block.
@@ -47,34 +48,34 @@ use crate::game::bases::*;
 /// `extsh` (`0x7c050734`) clamp of the cued height and the final
 /// `+0x3A0 * (+0x398 * +0x39C)` product are read out of the raw words.
 pub unsafe fn fn_8073f440(param_1: usize) -> u32 {
-    let limit_a = platform::read_i32(param_1 + 0x3A8);
-    let limit_b = platform::read_i32(param_1 + 0x3AC);
+    let limit_a = DaTagWind::at(param_1).unk_3a8();
+    let limit_b = DaTagWind::at(param_1).unk_3ac();
 
     if limit_a > 0 && limit_b > 0 {
-        let state = platform::read_i32(param_1 + 0x3B0);
-        let counter = platform::read_i32(param_1 + 0x3B4);
+        let state = DaTagWind::at(param_1).unk_3b0();
+        let counter = DaTagWind::at(param_1).unk_3b4();
 
         if state == 0 {
             if counter > 180 {
-                platform::write_i32(param_1 + 0x3B4, 0);
-                platform::write_i32(param_1 + 0x3B0, 1);
+                DaTagWind::at(param_1).set_unk_3b4(0);
+                DaTagWind::at(param_1).set_unk_3b0(1);
             } else {
-                platform::write_i32(param_1 + 0x3B4, counter + 1);
+                DaTagWind::at(param_1).set_unk_3b4(counter + 1);
             }
             call_f32x4_u32(
                 0x8015_F140,
-                0.1f32 * (1.0f32 / platform::read_f32(param_1 + 0x398)),
+                0.1f32 * (1.0f32 / DaTagWind::at(param_1).unk_398()),
                 0.5f32,
                 0.1f32,
                 0.01f32,
-                (param_1 + 0x39C) as u32,
+                (param_1 + DaTagWind::OFFSET_UNK_39C) as u32,
             );
         } else if state == 1 {
             if counter > limit_a {
-                platform::write_i32(param_1 + 0x3B4, 0);
-                platform::write_i32(param_1 + 0x3B0, 2);
+                DaTagWind::at(param_1).set_unk_3b4(0);
+                DaTagWind::at(param_1).set_unk_3b0(2);
             } else {
-                platform::write_i32(param_1 + 0x3B4, counter + 1);
+                DaTagWind::at(param_1).set_unk_3b4(counter + 1);
             }
             call_f32x4_u32(
                 0x8015_F140,
@@ -82,14 +83,14 @@ pub unsafe fn fn_8073f440(param_1: usize) -> u32 {
                 0.025f32,
                 0.01f32,
                 0.001f32,
-                (param_1 + 0x39C) as u32,
+                (param_1 + DaTagWind::OFFSET_UNK_39C) as u32,
             );
         } else if state == 2 {
             if counter > limit_b {
-                platform::write_i32(param_1 + 0x3B4, 0);
-                platform::write_i32(param_1 + 0x3B0, 0);
+                DaTagWind::at(param_1).set_unk_3b4(0);
+                DaTagWind::at(param_1).set_unk_3b0(0);
             } else {
-                platform::write_i32(param_1 + 0x3B4, counter + 1);
+                DaTagWind::at(param_1).set_unk_3b4(counter + 1);
             }
             call_f32x4_u32(
                 0x8015_F140,
@@ -97,7 +98,7 @@ pub unsafe fn fn_8073f440(param_1: usize) -> u32 {
                 0.025f32,
                 0.01f32,
                 0.001f32,
-                (param_1 + 0x39C) as u32,
+                (param_1 + DaTagWind::OFFSET_UNK_39C) as u32,
             );
         }
     }
@@ -106,14 +107,14 @@ pub unsafe fn fn_8073f440(param_1: usize) -> u32 {
     let vtable = platform::read_u32(driver) as usize;
     let play = platform::read_u32(vtable + 0x2C) as usize;
     // observed: `fctiwz` truncates toward zero, then `extsh` narrows to `s16`.
-    let height = ((platform::read_f32(param_1 + 0x398) * 1000.0f32)
-        * platform::read_f32(param_1 + 0x39C)) as i32;
+    let height = ((DaTagWind::at(param_1).unk_398() * 1000.0f32)
+        * DaTagWind::at(param_1).unk_39c()) as i32;
     abi_call4!(play, driver, 0x30B, height as i16 as i32, 0);
 
     platform::write_f32(
-        param_1 + 0x394,
-        platform::read_f32(param_1 + 0x3A0)
-            * (platform::read_f32(param_1 + 0x398) * platform::read_f32(param_1 + 0x39C)),
+        param_1 + DaTagWind::OFFSET_UNK_394,
+        DaTagWind::at(param_1).unk_3a0()
+            * (DaTagWind::at(param_1).unk_398() * DaTagWind::at(param_1).unk_39c()),
     );
     1
 }

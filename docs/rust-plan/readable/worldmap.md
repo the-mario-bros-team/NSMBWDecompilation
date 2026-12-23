@@ -5,48 +5,49 @@ functions in `worldmap.rs` belong to the player session).
 
 ## Done
 
-- Layouts in `layouts/worldmap/`, engine callees named in `src/world_map/engine.rs`,
-  rename rows in `docs/rust-plan/renames/worldmap.tsv`.
-- Map manager `daWmMap_c` (`map.rs`) and its model, route-list, CSV and point
-  views.
-- Actors: `daWm{Item,Island,Tower,Anchor,Antlion,AntlionMng,Board,Cannon,Castle,
-  Cloud,Course,CsW3Palm,Dokan,Grid,DancePakkun,Director,DokanRoute,Ghost,
-  Hanachan,Ibara,Jugem,Killer,KillerBullet,KinokoBase,Kinopio,KinoBalloon,
-  KoopaCastle,KoopaJr,BossBase,BossKameck,Bros,Bubble,Kinoko1up,KinokoRed,
-  KinokoStar}_c` and the seven Koopaling classes.
+- Every file in `src/world_map/` that reaches fields of its own object by offset
+  has a view in `layouts/worldmap/`: the map manager, all actors, both player
+  classes, the course and world select screens, the cameras, the cutscene,
+  sound, effect and route helpers and the map scene. (`bgm_sync`, `lib_`,
+  `py_cam0` and `py_cam3` have no offsets.)
+- Engine callees are named in `src/world_map/engine.rs`; rename rows are in
+  `docs/rust-plan/renames/worldmap.tsv`.
 
-"Done" here means the receiver's own fields go through its view. Most field
-names are still `unk_<offset>`.
+"Done" here means the object's own fields go through its view. Most field names
+are still `unk_<offset>`.
 
 ## Next
 
-1. Accesses through other pointers in the files above (next section).
-2. The other actors: `koopa_ship`, `kuribo`, `manta`, `note`, `pakkun`,
-   `pakkun_head`, `peach`, `peach_castle`, `puku`, `sand_pillar`, `sink_ship`,
-   `small_cloud`, `start`, `stop`, `surrender`, `switch`, `teresa`, `test2`,
-   `togezo`, `toride`, `treasure_ship`, `yogan_pillar`.
-3. `player.rs` (`daWmPlayer_c`), `sub_player.rs`.
-4. The `d*_c` classes (course select, world select, cameras, sequence and effect
-   managers, `sc_w_map`, and the small helpers), then `worldmap.rs`.
+1. `src/game/worldmap.rs` (leave its `dAcPy_c` / `daPlBase_c` functions to the
+   player session).
+2. Accesses through other pointers in `src/world_map/` (next section).
 
-## Raw accesses still in the typed files
+## Raw accesses still in `src/world_map/`
 
-Not object fields, and meant to stay raw:
+About 2,700. Not object fields, and meant to stay raw:
 
 - `.rodata` / `.data` tables and floats read through `rel(..)` or a named
   address constant; global instance pointers themselves.
 - `nw4r` resource-node data in `map.rs` (`NODE_*` offsets).
 - Vtable slots read for virtual calls.
-- Three-word vector copies to caller-provided `out` buffers.
+- Vector copies through caller-provided `out` / `source` pointers.
 
-Still to be given views (object fields reached through another pointer, not the
-receiver): the unnamed globals at `0x80834470` (`+0x534..0x55C`, director and
-Toad), `0x8042A284` (`+0x164`, `+0x5F4`) and `0x80429C30`, spawned child
-objects, animation members' inner words (`+4`, `+8`, `+0x28`), and the
-`daWmPlayer_c` / `dInfo_c` reads outside `map.rs`. The largest are in
-`director.rs`, `boss_base.rs`, `bubble.rs`, `kinopio.rs`, `hanachan.rs`,
-`killer.rs` and `killer_bullet.rs`. Each variable's class has to be checked
-before it gets a view.
+Kept raw on purpose:
+
+- `sub_player.rs` `fn_8077dc80`: the byte at `this + 0x124` is copied unchanged,
+  and the base view types it `bool`, which would turn it into 0 or 1.
+- `player.rs` `fn_8079a310` / `fn_8079a330`: their object comes from the global
+  at `0x8042A1AC`, whose class is not proven here.
+- The two `multi_course_select*` files write a byte at `+0x7C`, inside the
+  layout member's `u8` array.
+
+Still to be given views: object fields reached through another pointer (child
+objects, screen elements, scene, HUD, model and animation members, the unnamed
+globals at `0x80834470`, `0x8042A284` and `0x80429C30`, and `daWmPlayer_c` /
+`dInfo_c` reads from other classes), and indexed array fields. Most are in
+`player.rs`, `sub_player.rs`, `multi_course_select.rs`, `se_manager.rs`,
+`map.rs` and `world_select.rs`. Each variable's class has to be checked before
+it gets a view.
 
 ## Open
 

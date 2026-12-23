@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DaCopyRight};
 
 
 /// Raises the actor's height by the current player's `+0x3F8` speed.
@@ -33,9 +34,10 @@ use crate::game::bases::*;
 /// arguments by the export; its identity as the player getter is `// inferred:`
 /// from every other call site in this REL.
 pub unsafe fn fn_80652410(actor: usize) {
+    let copy_right = DaCopyRight::at(actor);
     let player = abi_call1!(0x8016_2590, actor) as usize;
-    let height = platform::read_f32(actor + 0xB0) + platform::read_f32(player + 0x3F8);
-    platform::write_f32(actor + 0xB0, height);
+    let height = copy_right.unk_b0() + platform::read_f32(player + 0x3F8);
+    copy_right.set_unk_b0(height);
 }
 
 
@@ -135,15 +137,16 @@ pub unsafe fn fn_806521f0(actor: usize) -> u32 {
 /// medium - every load, store and call is literal; the role of `0x80064AF0`
 /// (position offset by the angle triple) is `// inferred:` from its arguments.
 pub unsafe fn fn_80652230(actor: usize) {
+    let copy_right = DaCopyRight::at(actor);
     let mut position = crate::platform::GuestLocal::new( [
-        platform::read_u32(actor + 0xAC),
-        platform::read_u32(actor + 0xB0),
-        platform::read_u32(actor + 0xB4),
+        copy_right.unk_ac(),
+        copy_right.unk_b0().to_bits(),
+        copy_right.unk_b4(),
     ]);
     let mut angles = crate::platform::GuestLocal::new( [
-        platform::read_u16(actor + 0x100),
-        platform::read_u16(actor + 0x102),
-        platform::read_u16(actor + 0x104),
+        copy_right.unk_100(),
+        copy_right.unk_102(),
+        copy_right.unk_104(),
     ]);
 
     // inferred: 0x80064AF0 turns the angle triple into a position offset; the
@@ -201,6 +204,7 @@ pub unsafe fn fn_80652230(actor: usize) {
 /// # Confidence
 /// high - the strings, offsets and call sequence are literal.
 pub unsafe fn fn_80652340(actor: usize) {
+    let copy_right = DaCopyRight::at(actor);
     // unknown: 0x8016A7F0 constructs a resource accessor; 0x80377C48 is the
     // main.dol arena handle and 0x20 the alignment.
     abi_call6!(
@@ -221,7 +225,7 @@ pub unsafe fn fn_80652340(actor: usize) {
         crate::platform::rel(0x807E_553Cu32),
         crate::platform::rel(0x807E_5524u32),
     );
-    platform::write_u32(actor + 0x3EC, archive);
+    copy_right.set_unk_3ec(archive);
 
     let mut pane = crate::platform::GuestLocal::new( abi_call2!(0x8023_9E30, actor + 0x3EC, crate::platform::rel(0x807E_5548u32)));
     abi_call6!(
@@ -299,9 +303,10 @@ pub unsafe fn fn_806525e0(object: usize, free: i32) -> usize {
 /// high - the `fcmpo`/`cror` fold, the `8.0` (`0x807C8778`) constant, the two
 /// fields and the tail call are literal.
 pub unsafe fn fn_80652310(this: usize) {
+    let copy_right = DaCopyRight::at(this);
     let world = platform::read_u32(0x8042_9E00) as usize;
     let limit = 8.0 + platform::read_f32(world + 0x3C);
-    if platform::read_f32(this + 0xB0) < limit {
+    if copy_right.unk_b0() < limit {
         return;
     }
     abi_call1!(0x8016_2510, this);

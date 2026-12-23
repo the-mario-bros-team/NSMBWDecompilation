@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::bosses::boss::actor_method;
 use crate::game::layouts::{DActor, DActorState, DBaseActor, DaKokoopaSearchFire};
 use crate::game::bases::*;
 
@@ -606,13 +607,12 @@ pub unsafe fn fn_806b9420(record: usize, entry: usize) {
     let other = platform::read_u32(entry + 4) as usize;
     let owner = platform::read_u32(record + 4) as usize;
 
-    if platform::read_u8(other + 0x38C) == 1 {
-        let vtable = platform::read_u32(other + 0x60) as usize;
-        let function = platform::read_u32(vtable + 0x3F4) as usize;
+    if DActor::at(other).kind() == 1 {
+        let function = actor_method(other, 0x3F4);
         abi_call3!(function, other, owner, 0);
         vmethod1(owner + 0x394, 0x18, crate::platform::rel(0x8082_C6C0));
         platform::write_u8(record + 0xA1, platform::read_u8(record + 0xA1) | 2);
-    } else if platform::read_u8(other + 0x38C) != 3 && platform::read_u8(entry + 0x2D) == 2 {
+    } else if DActor::at(other).kind() != 3 && platform::read_u8(entry + 0x2D) == 2 {
         platform::write_u8(record + 0xA1, platform::read_u8(record + 0xA1) | 2);
         platform::in_frame(crate::platform::rel(0x806B_9580u32), || fn_806b9580(owner));
     }

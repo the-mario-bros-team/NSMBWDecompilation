@@ -45,6 +45,24 @@
       "size": 4,
       "type": "u32",
       "name": "unk_3ac"
+    },
+    {
+      "offset": 944,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3b0"
+    },
+    {
+      "offset": 948,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3b4"
+    },
+    {
+      "offset": 952,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3b8"
     }
   ]
 }

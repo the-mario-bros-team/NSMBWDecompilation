@@ -243,12 +243,12 @@ pub unsafe fn fn_8068e8e0(actor: usize) -> usize {
                 if second == 0 {
                     return 0;
                 }
-                if wanted == platform::read_u8(second as usize + 0x3E2) as u32 {
+                if wanted == DaGearGyration::at(second as usize).unk_3e2() as u32 {
                     return second as usize;
                 }
             }
         }
-        if wanted == platform::read_u8(first as usize + 0x39C) as u32 {
+        if wanted == DaGearGyration::at(first as usize).unk_39c() as u32 {
             return first as usize;
         }
     }
@@ -279,7 +279,7 @@ pub unsafe fn fn_8068e8e0(actor: usize) -> usize {
 /// high - both copies and their offsets are literal.
 pub unsafe fn fn_8068e970(actor: usize, source: usize) {
     let gear_gyration = DaGearGyration::at(actor);
-    gear_gyration.set_unk_c34(platform::read_u32(source));
+    gear_gyration.set_unk_c34(FBase::at(source).id());
     gear_gyration.set_unk_c7e((DBaseActor::at(source).angle().z() as u16));
 }
 

@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::bosses::boss::object_method;
 use crate::game::layouts::{DActor, DBaseActor, DaFloorJrA};
 use crate::game::bases::*;
 
@@ -233,13 +234,11 @@ pub unsafe fn fn_80683a60(actor: usize) {
 /// explicit.
 pub unsafe fn fn_80683b00(actor: usize) {
     let effect0 = actor + DaFloorJrA::OFFSET_UNK_678;
-    let vtable0 = platform::read_u32(effect0) as usize;
-    let start0 = platform::read_u32(vtable0 + 0xA0) as usize;
+    let start0 = object_method(effect0, 0xA0);
     abi_call6!(start0, effect0, crate::platform::rel(0x807E_D3C8u32), 0, actor + DBaseActor::OFFSET_POS, 0, 0);
 
     let effect1 = actor + DaFloorJrA::OFFSET_UNK_78C;
-    let vtable1 = platform::read_u32(effect1) as usize;
-    let start1 = platform::read_u32(vtable1 + 0xA0) as usize;
+    let start1 = object_method(effect1, 0xA0);
     abi_call6!(start1, effect1, crate::platform::rel(0x807E_D3D8u32), 0, actor + DBaseActor::OFFSET_POS, 0, 0);
 }
 
@@ -267,13 +266,11 @@ pub unsafe fn fn_80683b00(actor: usize) {
 /// high - both slots and all four arguments are literal.
 pub unsafe fn fn_80683b80(actor: usize) {
     let effect0 = actor + DaFloorJrA::OFFSET_UNK_678;
-    let vtable0 = platform::read_u32(effect0) as usize;
-    let stop0 = platform::read_u32(vtable0 + 0xB0) as usize;
+    let stop0 = object_method(effect0, 0xB0);
     abi_call4!(stop0, effect0, actor + DBaseActor::OFFSET_POS, 0, 0);
 
     let effect1 = actor + DaFloorJrA::OFFSET_UNK_78C;
-    let vtable1 = platform::read_u32(effect1) as usize;
-    let stop1 = platform::read_u32(vtable1 + 0xB0) as usize;
+    let stop1 = object_method(effect1, 0xB0);
     abi_call4!(stop1, effect1, actor + DBaseActor::OFFSET_POS, 0, 0);
 }
 

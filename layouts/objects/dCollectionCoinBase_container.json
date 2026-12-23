@@ -1,0 +1,18 @@
+{
+  "name": "dCollectionCoinBase_container",
+  "fields": [
+    {
+      "offset": 580,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_244"
+    },
+    {
+      "offset": 584,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_248"
+    }
+  ],
+  "note": "Record reached through a pointer in src/objects/coins/collection_coin_base.rs."
+}

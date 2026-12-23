@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::SResLookupEntryS;
 use crate::game::layouts::{DActor, DBaseActor, DaYoganIntermittent, FBase};
 use crate::game::bases::*;
 
@@ -278,7 +279,7 @@ pub unsafe fn fn_807a2ac0(actor: usize) {
         0x8019_9390,
         platform::read_u32(0x8042_9D60),
         0x30A,
-        platform::read_u32(actor),
+        FBase::at(actor).id(),
         position.as_mut_ptr() as u32,
         0
     );
@@ -376,7 +377,7 @@ pub unsafe fn fn_807a2ee0(actor: usize) {
         0x8019_9390,
         platform::read_u32(0x8042_9D60),
         0x30A,
-        platform::read_u32(actor),
+        FBase::at(actor).id(),
         position.as_mut_ptr() as u32,
         0
     );
@@ -563,7 +564,7 @@ pub unsafe fn fn_807a2ca0(actor: usize) {
         0x8019_9390,
         platform::read_u32(0x8042_9D60),
         0x30A,
-        platform::read_u32(actor),
+        FBase::at(actor).id(),
         position.as_mut_ptr() as u32,
         0
     );
@@ -948,7 +949,7 @@ pub unsafe fn fn_807a2450(actor: usize) {
     let value = if node == 0 {
         0
     } else {
-        platform::read_u32(node as usize + 0xC)
+        SResLookupEntryS::at(node as usize).unk_c()
     };
 
     // 60-byte transform block, matching the C's auStack_40[60] scratch.

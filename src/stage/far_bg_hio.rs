@@ -36,7 +36,7 @@ use crate::game::worldmap::*;
 /// literal.
 pub unsafe fn fn_80115a90(record: usize) {
     let far_bghio = DaFarBGHIO::at(record);
-    platform::write_u32(record, platform::read_u32(W89_R2_5C20_ONE));
+    FBase::at(record).set_id(platform::read_u32(W89_R2_5C20_ONE));
     FBase::at(record).set_params(platform::read_u32(W89_R2_5C20_ONE));
     platform::write_u32(record + FBase::OFFSET_PROFILE_NAME, platform::read_u32(W89_R2_5C20_ONE));
     platform::write_u32(record + FBase::OFFSET_UPDATE_REQUEST, platform::read_u32(W89_R2_5C1C_ZERO));

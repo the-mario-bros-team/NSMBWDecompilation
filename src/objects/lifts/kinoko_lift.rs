@@ -8,6 +8,7 @@
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActorState, DaKinokoLift, FBase};
+use crate::game::layouts::{DaKinokoLiftActor, DaKinokoLiftBucket, DaKinokoLiftElement, DaKinokoLiftLinked, DaKinokoLiftRecord};
 
 
 /// Refreshes the cached halfword from the actor named by `+0x1328`.
@@ -41,7 +42,7 @@ pub unsafe fn fn_806b42d0(actor: usize) {
     if record == 0 {
         DaKinokoLift::at(actor).set_unk_135a(1);
     } else {
-        platform::write_u16(actor + DaKinokoLift::OFFSET_UNK_1356, platform::read_u16(record + 0x394));
+        platform::write_u16(actor + DaKinokoLift::OFFSET_UNK_1356, DaKinokoLiftRecord::at(record).unk_394());
     }
 }
 
@@ -443,7 +444,7 @@ pub unsafe fn fn_806b3b50(kind: u32) -> usize {
         if actor == 0 {
             return 0;
         }
-        if kind == platform::read_u8(actor + 0x396) as u32 {
+        if kind == DaKinokoLiftActor::at(actor as usize).unk_396() as u32 {
             return actor;
         }
     }
@@ -544,10 +545,10 @@ pub unsafe fn fn_806b39b0(this: usize) -> u32 {
     let mut mask = 0u32;
     let mut bucket = this + 0x3F0;
     while bucket < this + 0x510 {
-        let mut node = platform::read_u32(bucket + 0x10) as usize;
+        let mut node = DaKinokoLiftBucket::at(bucket as usize).unk_10() as usize;
         while node != 0 {
             let element = platform::read_u32(node + 4) as usize;
-            let state = platform::read_u8(element + 0x38C);
+            let state = DaKinokoLiftElement::at(element).unk_38c();
             if state == 1 {
                 let vtable = platform::read_u32(element + DBase::OFFSET_VPTR) as usize;
                 let method = platform::read_u32(vtable + 0x6C) as usize;
@@ -557,7 +558,7 @@ pub unsafe fn fn_806b39b0(this: usize) -> u32 {
                     mask |= 1u32 << id;
                     let linked = abi_call1!(0x8012_DBE0, element) as usize;
                     if linked != 0 {
-                        let vtable = platform::read_u32(linked + 0x60) as usize;
+                        let vtable = DaKinokoLiftLinked::at(linked).unk_60() as usize;
                         let method = platform::read_u32(vtable + 0x6C) as usize;
                         let id_ptr = abi_call1!(method, linked) as usize;
                         let id = platform::read_u8(id_ptr) as i8 as i32;

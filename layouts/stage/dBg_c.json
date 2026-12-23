@@ -268,6 +268,13 @@
       "evidence": "calcLookatOffsLimit: the lower edge twin"
     },
     {
+      "offset": 589404,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_8fe5c",
+      "evidence": "cleared or updated by fn_80077060"
+    },
+    {
       "offset": 589408,
       "size": 4,
       "type": "f32",
@@ -301,6 +308,13 @@
       "type": "f32",
       "name": "area_bottom",
       "evidence": "the bottom edge twin"
+    },
+    {
+      "offset": 589428,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_8fe74",
+      "evidence": "cleared or updated by fn_80077060"
     },
     {
       "offset": 589432,
@@ -398,16 +412,44 @@
       "name": "unk_8feb0"
     },
     {
-      "offset": 589508,
+      "offset": 589492,
       "size": 4,
       "type": "u32",
+      "name": "unk_8feb4",
+      "evidence": "cleared or updated by fn_80077060"
+    },
+    {
+      "offset": 589496,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_8feb8",
+      "evidence": "cleared or updated by fn_80077060"
+    },
+    {
+      "offset": 589500,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_8febc",
+      "evidence": "cleared or updated by fn_80077060"
+    },
+    {
+      "offset": 589504,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_8fec0",
+      "evidence": "cleared or updated by fn_80077060"
+    },
+    {
+      "offset": 589508,
+      "size": 4,
+      "type": "f32",
       "name": "unk_8fec4",
       "evidence": "accessed as u32 in b_gpolygon.rs"
     },
     {
       "offset": 589512,
       "size": 4,
-      "type": "u32",
+      "type": "f32",
       "name": "unk_8fec8",
       "evidence": "accessed as u32 in b_gpolygon.rs"
     },
@@ -532,11 +574,53 @@
       "evidence": "getLeftLimitSingle (0x80078CE0)"
     },
     {
+      "offset": 589892,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_90044",
+      "evidence": "cleared or updated by fn_80077060"
+    },
+    {
+      "offset": 589896,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_90048",
+      "evidence": "cleared or updated by fn_80077060"
+    },
+    {
+      "offset": 589900,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_9004c",
+      "evidence": "cleared or updated by fn_80077060"
+    },
+    {
       "offset": 589904,
       "size": 4,
       "type": "f32",
       "name": "left_limit_multi",
       "evidence": "getLeftLimitMulti (0x80078CF0)"
+    },
+    {
+      "offset": 589908,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_90054",
+      "evidence": "cleared or updated by fn_80077060"
+    },
+    {
+      "offset": 589912,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_90058",
+      "evidence": "cleared or updated by fn_80077060"
+    },
+    {
+      "offset": 589916,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_9005c",
+      "evidence": "cleared or updated by fn_80077060"
     },
     {
       "offset": 589920,
@@ -959,6 +1043,20 @@
       "evidence": "address taken in bg.rs (sub-object)"
     },
     {
+      "offset": 591928,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_90838",
+      "evidence": "indexed u8 array in bg.rs"
+    },
+    {
+      "offset": 592128,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_90900",
+      "evidence": "indexed u8 array in bg.rs"
+    },
+    {
       "offset": 592328,
       "size": 2,
       "type": "u16",
@@ -1024,6 +1122,34 @@
       "evidence": "fourth float of the bounds"
     },
     {
+      "offset": 592360,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_909e8",
+      "evidence": "cleared or updated by fn_80077060"
+    },
+    {
+      "offset": 592364,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_909ec",
+      "evidence": "cleared or updated by fn_80077060"
+    },
+    {
+      "offset": 592368,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_909f0",
+      "evidence": "cleared or updated by fn_80077060"
+    },
+    {
+      "offset": 592372,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_909f4",
+      "evidence": "cleared or updated by fn_80077060"
+    },
+    {
       "offset": 592396,
       "size": 4,
       "type": "f32",
@@ -1050,6 +1176,34 @@
       "type": "f32",
       "name": "sample_min_z",
       "evidence": "fourth sample float"
+    },
+    {
+      "offset": 592412,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_90a1c",
+      "evidence": "cleared or updated by fn_80077060"
+    },
+    {
+      "offset": 592416,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_90a20",
+      "evidence": "cleared or updated by fn_80077060"
+    },
+    {
+      "offset": 592420,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_90a24",
+      "evidence": "cleared or updated by fn_80077060"
+    },
+    {
+      "offset": 592424,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_90a28",
+      "evidence": "cleared or updated by fn_80077060"
     },
     {
       "offset": 592448,

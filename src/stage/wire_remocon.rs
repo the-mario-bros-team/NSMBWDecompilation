@@ -180,7 +180,7 @@ pub unsafe fn fn_80757320(this: usize) {
             0x8019_95A0,
             platform::read_u32(0x8042_9D60),
             0x2F4u32,
-            platform::read_u32(this),
+            FBase::at(this).id(),
             position.as_ptr(),
             amplitude as i32 as u32,
             0u32
