@@ -11275,11 +11275,11 @@ impl DaKameckForCastleDemo {
     pub const OFFSET_UNK_658: usize = 0x658;
     #[inline] pub unsafe fn unk_658(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_658) }
     #[inline] pub unsafe fn set_unk_658(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_658, v) }
-    pub const OFFSET_UNK_65C: usize = 0x65c;
-    #[inline] pub unsafe fn unk_65c(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_UNK_65C) }
-    #[inline] pub unsafe fn set_unk_65c(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_UNK_65C, v) }
-    pub const OFFSET_UNK_660: usize = 0x660;
-    #[inline] pub fn unk_660_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_660 as u32 }
+    pub const OFFSET_ENTRY_COUNT_A: usize = 0x65c;
+    #[inline] pub unsafe fn entry_count_a(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_ENTRY_COUNT_A) }
+    #[inline] pub unsafe fn set_entry_count_a(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_ENTRY_COUNT_A, v) }
+    pub const OFFSET_ENTRIES_A: usize = 0x660;
+    #[inline] pub fn entries_a_addr(&self) -> u32 { self.addr + Self::OFFSET_ENTRIES_A as u32 }
     pub const OFFSET_UNK_66C: usize = 0x66c;
     #[inline] pub unsafe fn unk_66c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_66C) }
     #[inline] pub unsafe fn set_unk_66c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_66C, v) }
@@ -11318,11 +11318,11 @@ impl DaKameckForCastleDemo {
     pub const OFFSET_UNK_6D4: usize = 0x6d4;
     #[inline] pub unsafe fn unk_6d4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_6D4) }
     #[inline] pub unsafe fn set_unk_6d4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_6D4, v) }
-    pub const OFFSET_UNK_6D8: usize = 0x6d8;
-    #[inline] pub unsafe fn unk_6d8(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_UNK_6D8) }
-    #[inline] pub unsafe fn set_unk_6d8(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_UNK_6D8, v) }
-    pub const OFFSET_UNK_6DC: usize = 0x6dc;
-    #[inline] pub fn unk_6dc_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_6DC as u32 }
+    pub const OFFSET_ENTRY_COUNT_B: usize = 0x6d8;
+    #[inline] pub unsafe fn entry_count_b(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_ENTRY_COUNT_B) }
+    #[inline] pub unsafe fn set_entry_count_b(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_ENTRY_COUNT_B, v) }
+    pub const OFFSET_ENTRIES_B: usize = 0x6dc;
+    #[inline] pub fn entries_b_addr(&self) -> u32 { self.addr + Self::OFFSET_ENTRIES_B as u32 }
     pub const OFFSET_UNK_6E8: usize = 0x6e8;
     #[inline] pub unsafe fn unk_6e8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_6E8) }
     #[inline] pub unsafe fn set_unk_6e8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_6E8, v) }
@@ -23100,8 +23100,8 @@ mod tests {
         assert_eq!(DaKameckForCastleDemo::OFFSET_UNK_650, 0x650);
         assert_eq!(DaKameckForCastleDemo::OFFSET_UNK_654, 0x654);
         assert_eq!(DaKameckForCastleDemo::OFFSET_UNK_658, 0x658);
-        assert_eq!(DaKameckForCastleDemo::OFFSET_UNK_65C, 0x65c);
-        assert_eq!(DaKameckForCastleDemo::OFFSET_UNK_660, 0x660);
+        assert_eq!(DaKameckForCastleDemo::OFFSET_ENTRY_COUNT_A, 0x65c);
+        assert_eq!(DaKameckForCastleDemo::OFFSET_ENTRIES_A, 0x660);
         assert_eq!(DaKameckForCastleDemo::OFFSET_UNK_66C, 0x66c);
         assert_eq!(DaKameckForCastleDemo::OFFSET_UNK_674, 0x674);
         assert_eq!(DaKameckForCastleDemo::OFFSET_UNK_684, 0x684);
@@ -23115,8 +23115,8 @@ mod tests {
         assert_eq!(DaKameckForCastleDemo::OFFSET_UNK_6CC, 0x6cc);
         assert_eq!(DaKameckForCastleDemo::OFFSET_UNK_6D0, 0x6d0);
         assert_eq!(DaKameckForCastleDemo::OFFSET_UNK_6D4, 0x6d4);
-        assert_eq!(DaKameckForCastleDemo::OFFSET_UNK_6D8, 0x6d8);
-        assert_eq!(DaKameckForCastleDemo::OFFSET_UNK_6DC, 0x6dc);
+        assert_eq!(DaKameckForCastleDemo::OFFSET_ENTRY_COUNT_B, 0x6d8);
+        assert_eq!(DaKameckForCastleDemo::OFFSET_ENTRIES_B, 0x6dc);
         assert_eq!(DaKameckForCastleDemo::OFFSET_UNK_6E8, 0x6e8);
         assert_eq!(DaKameckForCastleDemo::OFFSET_UNK_6F0, 0x6f0);
         assert_eq!(DaKameckForCastleDemo::OFFSET_UNK_700, 0x700);
