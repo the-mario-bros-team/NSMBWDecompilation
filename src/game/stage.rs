@@ -865,6 +865,8 @@
 //! entries left because their export is built on `GQR3` fixed-point angle
 //! dequantisation, an `extraout_f1` return half or a vararg GX packet, is in
 //! `docs/COVERAGE_WAVE102_STAGE.md`.
+use crate::game::layouts::SBcSensorS;
+use crate::game::layouts::SOwnerActorBytesS;
 use crate::game::layouts::SResLookupEntryS;
 use crate::game::layouts::SVtableObjectS;
 use crate::game::layouts::DBgParameterStageFieldsS;
@@ -10419,7 +10421,7 @@ pub unsafe fn anim_channel_retarget_to_kind_sound(this: usize) {
     let s_animated_actor_s = SAnimatedActorS::at(this);
     let vtable = s_animated_actor_s.anim_sub() as usize;
     platform::call1(read_u32(vtable + 0x1c) as usize, (this + SAnimatedActorS::OFFSET_ANIM_SUB) as u32);
-    let kind = read_u8(s_animated_actor_s.state_record_ptr() as usize + 0x348) as usize;
+    let kind = SOwnerActorBytesS::at(s_animated_actor_s.state_record_ptr() as usize).unk_348() as usize;
     let value = read_u16(W88_G_SOUND_TABLE + kind * 2) as i16 as i32;
     platform::call3(W88_BLOCK_SCAN, (this + SAnimatedActorS::OFFSET_BLOCK_SCAN_TARGET) as u32, value as u32, 0x200);
 }
@@ -14606,7 +14608,7 @@ pub unsafe fn scroll_layer_sweep_snap_first_hit_to_grid(this: usize, point: usiz
     let zero = read_f32(W101_F_7440) as f64;
     let mut scratch = crate::platform::GuestLocal::new( [x, snap_point.unk_4(), snap_point.unk_8()]);
     // observed 0x800722FC/0x80072308: `lwz r3,0x10(r3)` then `lwz r30,0x0(r3)`.
-    let arg = read_u32(DBc::at(this).unk_10() as usize);
+    let arg = SBcSensorS::at(DBc::at(this).unk_10() as usize).unk_0();
     let mut found = 0u32;
     let mut entry = read_u32(W33_G_SCROLL_HEAD) as usize;
     while entry != 0 {
@@ -14684,7 +14686,7 @@ pub unsafe fn scroll_layer_hit_snap_point_to_grid(this: usize, point: usize) -> 
     let snap_point = SSnapPointS::at(point);
     let zero = read_f32(W101_F_7440) as f64;
     let mut scratch = crate::platform::GuestLocal::new( [snap_point.unk_0(), snap_point.unk_4(), snap_point.unk_8()]);
-    let arg = read_u32(DBc::at(this).unk_c() as usize);
+    let arg = SBcSensorS::at(DBc::at(this).unk_c() as usize).unk_0();
     let mut found = 0u32;
     let mut entry = read_u32(W33_G_SCROLL_HEAD) as usize;
     while entry != 0 {
@@ -34707,7 +34709,7 @@ pub unsafe fn element_ease_position_reprobe_ground(this: usize, source: usize, s
         hana_big_body.pos_z(),
     ]);
     let mut height = crate::platform::GuestLocal::<f32>::new( 0.0f32);
-    let side = read_u8(hana_big_body.owner() as usize + 0x38F) as u32;
+    let side = SOwnerActorBytesS::at(hana_big_body.owner() as usize).unk_38f() as u32;
     let hit = b278_scroll_layer(
         probe.as_mut_ptr() as u32,
         ((height.as_mut_ptr() as *mut f32)) as u32,
@@ -34818,7 +34820,7 @@ pub unsafe fn element_apply_placement_record_rederive_ground(this: usize, record
 
     let base = hana_big_body.angle() as i16;
     hana_big_body.set_mirrored_angle(base as u16);
-    if read_u8(hana_big_body.owner() as usize + 0x348) == 1 {
+    if SOwnerActorBytesS::at(hana_big_body.owner() as usize).unk_348() == 1 {
         hana_big_body.set_mirrored_angle(base.wrapping_neg() as u16);
     }
 
@@ -34828,7 +34830,7 @@ pub unsafe fn element_apply_placement_record_rederive_ground(this: usize, record
     let mut height = crate::platform::GuestLocal::new( read_f32(B278_F_ZERO));
     let probe_x = hana_big_body.pos();
     let probe_y = read_f32(B278_F_PROBE_20) + hana_big_body.pos_y();
-    let side = read_u8(hana_big_body.owner() as usize + 0x38F) as u32;
+    let side = SOwnerActorBytesS::at(hana_big_body.owner() as usize).unk_38f() as u32;
     let hit = crate::platform::in_frame(0x8007_5270, || d_bc_check_water(
         probe_x as f64,
         probe_y as f64,
@@ -34853,7 +34855,7 @@ pub unsafe fn element_apply_placement_record_rederive_ground(this: usize, record
             read_f32(B278_F_ONE),
             read_f32(B278_F_ONE),
         ]);
-        let side = read_u8(hana_big_body.owner() as usize + 0x38F) as u32;
+        let side = SOwnerActorBytesS::at(hana_big_body.owner() as usize).unk_38f() as u32;
         stage_block_spawn_motion(
             read_u32(W23_G_STAGE_BLOCK_ROOT),
             position.as_ptr() as usize,

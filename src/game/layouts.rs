@@ -91300,6 +91300,18 @@ impl SBlockFragSegmentS {
     #[inline] pub unsafe fn set_unk_14(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_14, v) }
 }
 
+/// `sBoatGlobal_s`
+#[derive(Clone, Copy)]
+pub struct SBoatGlobalS { pub addr: u32 }
+impl SBoatGlobalS {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_AF4: usize = 0xaf4;
+    #[inline] pub unsafe fn unk_af4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_AF4) }
+    #[inline] pub unsafe fn set_unk_af4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_AF4, v) }
+}
+
 /// `sCameraFrame_s`
 #[derive(Clone, Copy)]
 pub struct SCameraFrameS { pub addr: u32 }
@@ -92015,6 +92027,18 @@ impl SFarBgCellS {
     pub const OFFSET_CLASS: usize = 0xc;
     #[inline] pub unsafe fn class(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_CLASS) }
     #[inline] pub unsafe fn set_class(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_CLASS, v) }
+}
+
+/// `sFarBgEffect_s`
+#[derive(Clone, Copy)]
+pub struct SFarBgEffectS { pub addr: u32 }
+impl SFarBgEffectS {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_34: usize = 0x34;
+    #[inline] pub unsafe fn unk_34(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_34) }
+    #[inline] pub unsafe fn set_unk_34(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_34, v) }
 }
 
 /// `sFarBgGrid_s`
@@ -93334,6 +93358,21 @@ impl SLytPaneS {
     #[inline] pub unsafe fn set_flags(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_FLAGS, v) }
 }
 
+/// `sMaskBuffers_s`
+#[derive(Clone, Copy)]
+pub struct SMaskBuffersS { pub addr: u32 }
+impl SMaskBuffersS {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_8: usize = 0x8;
+    #[inline] pub unsafe fn unk_8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_8) }
+    #[inline] pub unsafe fn set_unk_8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_8, v) }
+    pub const OFFSET_UNK_C: usize = 0xc;
+    #[inline] pub unsafe fn unk_c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_C) }
+    #[inline] pub unsafe fn set_unk_c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_C, v) }
+}
+
 /// `sMaskMngObj_s`
 #[derive(Clone, Copy)]
 pub struct SMaskMngObjS { pub addr: u32 }
@@ -93542,6 +93581,21 @@ impl SOverlayMaskRecordS {
     pub const OFFSET_SECOND_OBJECT: usize = 0x8;
     #[inline] pub unsafe fn second_object(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_SECOND_OBJECT) }
     #[inline] pub unsafe fn set_second_object(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_SECOND_OBJECT, v) }
+}
+
+/// `sOwnerActorBytes_s`
+#[derive(Clone, Copy)]
+pub struct SOwnerActorBytesS { pub addr: u32 }
+impl SOwnerActorBytesS {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_348: usize = 0x348;
+    #[inline] pub unsafe fn unk_348(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_348) }
+    #[inline] pub unsafe fn set_unk_348(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_348, v) }
+    pub const OFFSET_UNK_38F: usize = 0x38f;
+    #[inline] pub unsafe fn unk_38f(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_38F) }
+    #[inline] pub unsafe fn set_unk_38f(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_38F, v) }
 }
 
 /// `sOwnerRecord_s`
@@ -150556,6 +150610,11 @@ mod tests {
     }
 
     #[test]
+    fn s_boat_global_s_layout() {
+        assert_eq!(SBoatGlobalS::OFFSET_UNK_AF4, 0xaf4);
+    }
+
+    #[test]
     fn s_camera_frame_s_layout() {
         assert_eq!(SCameraFrameS::OFFSET_FRAMES, 0x4);
     }
@@ -150820,6 +150879,11 @@ mod tests {
         assert_eq!(SFarBgCellS::OFFSET_Y, 0x4);
         assert_eq!(SFarBgCellS::OFFSET_EXTENT, 0x8);
         assert_eq!(SFarBgCellS::OFFSET_CLASS, 0xc);
+    }
+
+    #[test]
+    fn s_far_bg_effect_s_layout() {
+        assert_eq!(SFarBgEffectS::OFFSET_UNK_34, 0x34);
     }
 
     #[test]
@@ -151307,6 +151371,12 @@ mod tests {
     }
 
     #[test]
+    fn s_mask_buffers_s_layout() {
+        assert_eq!(SMaskBuffersS::OFFSET_UNK_8, 0x8);
+        assert_eq!(SMaskBuffersS::OFFSET_UNK_C, 0xc);
+    }
+
+    #[test]
     fn s_mask_mng_obj_s_layout() {
         assert_eq!(SMaskMngObjS::OFFSET_FAR_A, 0x8);
         assert_eq!(SMaskMngObjS::OFFSET_FAR_B, 0xc);
@@ -151382,6 +151452,12 @@ mod tests {
     fn s_overlay_mask_record_s_layout() {
         assert_eq!(SOverlayMaskRecordS::OFFSET_FIRST_OBJECT, 0x4);
         assert_eq!(SOverlayMaskRecordS::OFFSET_SECOND_OBJECT, 0x8);
+    }
+
+    #[test]
+    fn s_owner_actor_bytes_s_layout() {
+        assert_eq!(SOwnerActorBytesS::OFFSET_UNK_348, 0x348);
+        assert_eq!(SOwnerActorBytesS::OFFSET_UNK_38F, 0x38f);
     }
 
     #[test]
