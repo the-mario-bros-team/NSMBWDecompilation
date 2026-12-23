@@ -7940,7 +7940,7 @@ pub unsafe fn fn_80127410(object: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/80127f10_FUN_80127f10.c`
 ///
 /// # Arguments
-/// * `object` - WorldMap actor; `+0xEC` is the air/fall scale.
+/// * `object` - player; `+0xEC` is the air/fall scale.
 ///
 /// # Returns
 /// Nothing.
@@ -7981,7 +7981,7 @@ pub unsafe fn fn_80127f10(object: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/801287b0_FUN_801287b0.c`
 ///
 /// # Arguments
-/// * `object` - WorldMap actor.
+/// * `object` - player.
 ///
 /// # Returns
 /// Nothing.
@@ -8014,7 +8014,7 @@ pub unsafe fn fn_801287b0(object: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/80128d20_FUN_80128d20.c`
 ///
 /// # Arguments
-/// * `object` - WorldMap actor.
+/// * `object` - player.
 ///
 /// # Returns
 /// Nothing.
@@ -8041,7 +8041,7 @@ pub unsafe fn fn_80128d20(object: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/80128fc0_FUN_80128fc0.c`
 ///
 /// # Arguments
-/// * `object` - WorldMap actor.
+/// * `object` - player.
 /// * `value` - second word forwarded to `0x80129050`.
 ///
 /// # Returns
@@ -8083,7 +8083,7 @@ pub unsafe fn fn_80128fc0(object: usize, value: u32) {
 /// - Evidence: `work/ghidra/main-gb/export/80129790_FUN_80129790.c`
 ///
 /// # Arguments
-/// * `object` - WorldMap actor; `+0x348` is the side/controller byte.
+/// * `object` - player; `+0x348` is the side/controller byte.
 ///
 /// # Returns
 /// Nothing.
@@ -8125,7 +8125,7 @@ pub unsafe fn fn_80129790(object: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/801299b0_FUN_801299b0.c`
 ///
 /// # Arguments
-/// * `object` - WorldMap actor.
+/// * `object` - player.
 ///
 /// # Returns
 /// Nothing.
@@ -8150,7 +8150,7 @@ pub unsafe fn fn_801299b0(object: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/8012ab40_FUN_8012ab40.c`
 ///
 /// # Arguments
-/// * `object` - WorldMap actor.
+/// * `object` - player.
 ///
 /// # Returns
 /// Nothing.
@@ -8177,7 +8177,7 @@ pub unsafe fn fn_8012ab40(object: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/8012bd20_FUN_8012bd20.c`
 ///
 /// # Arguments
-/// * `object` - WorldMap actor; `+0x111C` is the sub-mode word.
+/// * `object` - player; `+0x111C` is the sub-mode word.
 ///
 /// # Returns
 /// Nothing.
@@ -8205,7 +8205,7 @@ pub unsafe fn fn_8012bd20(object: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/8012c5e0_FUN_8012c5e0.c`
 ///
 /// # Arguments
-/// * `object` - WorldMap actor; `+0x10D4` and `+0x1090` gate the answer.
+/// * `object` - player; `+0x10D4` and `+0x1090` gate the answer.
 ///
 /// # Returns
 /// `1` when bit `0x800000` is set, the `+0xEA4` query is zero and the player
@@ -8240,7 +8240,7 @@ pub unsafe fn fn_8012c5e0(object: usize) -> u32 {
 /// - Evidence: `work/ghidra/main-gb/export/8012d490_FUN_8012d490.c`
 ///
 /// # Arguments
-/// * `object` - WorldMap actor; the action bits live at `+0x10D4`.
+/// * `object` - player; the action bits live at `+0x10D4`.
 ///
 /// # Returns
 /// `1` when an event was posted, `0` when a gate failed.
@@ -8292,7 +8292,7 @@ pub unsafe fn fn_8012d490(object: usize) -> u32 {
 /// - Evidence: `work/ghidra/main-gb/export/8012e140_FUN_8012e140.c`
 ///
 /// # Arguments
-/// * `object` - WorldMap actor; `+0x27D4`/`+0x27D8` cache the current pick.
+/// * `object` - player; `+0x27D4`/`+0x27D8` cache the current pick.
 /// * `target` - candidate record whose `+0x04` points at the embedded object.
 ///
 /// # Returns
@@ -8310,7 +8310,7 @@ pub unsafe fn fn_8012d490(object: usize) -> u32 {
 /// reached through the embedded record's `+0x60` word, reproduced as
 /// [`vcall60_0`] on that record.
 pub unsafe fn fn_8012e140(object: usize, target: usize) {
-    let source = platform::read_u32(target + 4) as usize;
+    let source = DCc::at(target).owner() as usize;
     if source == 0 {
         return;
     }
@@ -8338,7 +8338,7 @@ pub unsafe fn fn_8012e140(object: usize, target: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/8012e5a0_FUN_8012e5a0.c`
 ///
 /// # Arguments
-/// * `object` - WorldMap actor; `+0x2A78` is the linked-actor handle.
+/// * `object` - player; `+0x2A78` is the linked-actor handle.
 ///
 /// # Returns
 /// Nothing.
@@ -8360,12 +8360,12 @@ pub unsafe fn fn_8012e5a0(object: usize) {
     }
     let linked = platform::call1(FUN_80162D00, crate::game::layouts::DAcPy::at(object as usize).unk_2a78()) as usize;
     if linked != 0 {
-        if platform::read_u8(linked + 0x38C) == 1 {
+        if DActor::at(linked).kind() == 1 {
             platform::call2(FUN_8012E650, linked as u32, object as u32);
         } else {
             vcall60_2(linked, 0x7C, object as u32, 0x14);
-            platform::write_u32(linked + 0x12C, platform::read_u32(linked + 0x12C) | 1);
-            platform::write_u8(linked + 0x130, crate::game::layouts::DActor::at(object as usize).facing());
+            DActor::at(linked).set_unk_12c(DActor::at(linked).unk_12c() | 1);
+            DActor::at(linked).set_unk_130(crate::game::layouts::DActor::at(object as usize).facing());
         }
     }
     platform::call2(FUN_8012E510, object as u32, linked as u32);
@@ -8379,7 +8379,7 @@ pub unsafe fn fn_8012e5a0(object: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/8012e6e0_FUN_8012e6e0.c`
 ///
 /// # Arguments
-/// * `object` - WorldMap actor; `+0x2A78` is the linked-actor handle.
+/// * `object` - player; `+0x2A78` is the linked-actor handle.
 ///
 /// # Returns
 /// `1` when the link exists and `0x8005E5D0(object + 0xEA4)` is non-zero;
@@ -8415,7 +8415,7 @@ pub unsafe fn fn_8012e6e0(object: usize) -> u32 {
 /// - Evidence: `work/ghidra/main-gb/export/8012e760_FUN_8012e760.c`
 ///
 /// # Arguments
-/// * `object` - WorldMap actor; `+0x1464` is the embedded name component.
+/// * `object` - player; `+0x1464` is the embedded name component.
 ///
 /// # Returns
 /// `1` when an event was posted, `0` when [`fn_8012e6e0`] failed.
@@ -8456,7 +8456,7 @@ pub unsafe fn fn_8012e760(object: usize) -> u32 {
 /// - Evidence: `work/ghidra/main-gb/export/8012e990_FUN_8012e990.c`
 ///
 /// # Arguments
-/// * `object` - WorldMap actor.
+/// * `object` - player.
 ///
 /// # Returns
 /// Nothing.
@@ -8481,7 +8481,7 @@ pub unsafe fn fn_8012e990(object: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/8012f060_FUN_8012f060.c`
 ///
 /// # Arguments
-/// * `object` - WorldMap actor; `+0x10D4` bit `0x4000` selects the branch.
+/// * `object` - player; `+0x10D4` bit `0x4000` selects the branch.
 ///
 /// # Returns
 /// Nothing.
@@ -8516,7 +8516,7 @@ pub unsafe fn fn_8012f060(object: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/8012f970_FUN_8012f970.c`
 ///
 /// # Arguments
-/// * `object` - WorldMap actor; `+0x14A4` is the action state.
+/// * `object` - player; `+0x14A4` is the action state.
 ///
 /// # Returns
 /// `1` when the state was started, `0` otherwise.
@@ -8557,7 +8557,7 @@ pub unsafe fn fn_8012f970(object: usize) -> u32 {
 /// - Evidence: `work/ghidra/main-gb/export/8012fa00_FUN_8012fa00.c`
 ///
 /// # Arguments
-/// * `object` - WorldMap actor; `+0x10D4`/`+0x10DC` hold the action bits.
+/// * `object` - player; `+0x10D4`/`+0x10DC` hold the action bits.
 ///
 /// # Returns
 /// `1` when the event was posted, `0` when a gate failed.
@@ -8604,7 +8604,7 @@ pub unsafe fn fn_8012fa00(object: usize) -> u32 {
 /// - Evidence: `work/ghidra/main-gb/export/8012fef0_FUN_8012fef0.c`
 ///
 /// # Arguments
-/// * `object` - WorldMap actor holding both embedded records.
+/// * `object` - player holding both embedded records.
 ///
 /// # Returns
 /// Nothing.
@@ -8635,7 +8635,7 @@ pub unsafe fn fn_8012fef0(object: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/80130500_FUN_80130500.c`
 ///
 /// # Arguments
-/// * `actor` - sea-land WorldMap actor.
+/// * `actor` - player.
 /// * `mode` - `1` selects the full two-sample sound; any other value zeroes
 ///   the second and third sample.
 ///
@@ -8686,7 +8686,7 @@ pub unsafe fn fn_80130500(actor: usize, mode: u32) {
 /// - Evidence: `work/ghidra/main-gb/export/80130a70_FUN_80130a70.c`
 ///
 /// # Arguments
-/// * `actor` - sea-land WorldMap actor.
+/// * `actor` - player.
 ///
 /// # Returns
 /// Nothing.
@@ -8750,7 +8750,7 @@ pub unsafe fn fn_80130a70(actor: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/80130b20_FUN_80130b20.c`
 ///
 /// # Arguments
-/// * `actor` - sea-land WorldMap actor.
+/// * `actor` - player.
 /// * `flag` - `1` reuses the speed-dependent sound.
 ///
 /// # Returns
@@ -8799,7 +8799,7 @@ pub unsafe fn fn_80130b20(actor: usize, flag: u32) {
 /// - Evidence: `work/ghidra/main-gb/export/801335d0_FUN_801335d0.c`
 ///
 /// # Arguments
-/// * `actor` - sled/slope WorldMap actor.
+/// * `actor` - sliding player.
 ///
 /// # Returns
 /// Nothing.
@@ -8839,7 +8839,7 @@ pub unsafe fn fn_801335d0(actor: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/80133640_FUN_80133640.c`
 ///
 /// # Arguments
-/// * `actor` - sled/slope WorldMap actor.
+/// * `actor` - sliding player.
 ///
 /// # Returns
 /// `1` when the state was started, `0` otherwise.
@@ -8887,7 +8887,7 @@ pub unsafe fn fn_80133640(actor: usize) -> u32 {
 /// - Evidence: `work/ghidra/main-gb/export/801336e0_FUN_801336e0.c`
 ///
 /// # Arguments
-/// * `actor` - sled/slope WorldMap actor.
+/// * `actor` - sliding player.
 /// * `position` - pointer to three `f32` contact coordinates.
 ///
 /// # Returns
@@ -8941,7 +8941,7 @@ pub unsafe fn fn_801336e0(actor: usize, position: usize) -> u32 {
 /// - Evidence: `work/ghidra/main-gb/export/801337e0_FUN_801337e0.c`
 ///
 /// # Arguments
-/// * `actor` - sled/slope WorldMap actor.
+/// * `actor` - sliding player.
 ///
 /// # Returns
 /// `1` when the name matches and `+0x14A4 == 3`, `0` otherwise.
@@ -8969,7 +8969,7 @@ pub unsafe fn fn_801337e0(actor: usize) -> u32 {
 /// - Evidence: `work/ghidra/main-gb/export/80133a60_FUN_80133a60.c`
 ///
 /// # Arguments
-/// * `actor` - sled/slope WorldMap actor.
+/// * `actor` - sliding player.
 ///
 /// # Returns
 /// Nothing.
@@ -9005,7 +9005,7 @@ pub unsafe fn fn_80133a60(actor: usize) {
 ///
 /// # Arguments
 /// * `value` - new height as the original receives it in `f1`.
-/// * `actor` - sled/slope WorldMap actor.
+/// * `actor` - sliding player.
 ///
 /// # Returns
 /// Nothing.
@@ -9036,7 +9036,7 @@ pub unsafe fn fn_80133ae0(value: f64, actor: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/80133cb0_FUN_80133cb0.c`
 ///
 /// # Arguments
-/// * `actor` - sled/slope WorldMap actor.
+/// * `actor` - sliding player.
 ///
 /// # Returns
 /// Nothing.
@@ -9091,7 +9091,7 @@ pub unsafe fn fn_80133cb0(actor: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/80133f50_FUN_80133f50.c`
 ///
 /// # Arguments
-/// * `actor` - sled/slope WorldMap actor.
+/// * `actor` - sliding player.
 ///
 /// # Returns
 /// Nothing.
@@ -9142,7 +9142,7 @@ pub unsafe fn fn_80133f50(actor: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/80134050_FUN_80134050.c`
 ///
 /// # Arguments
-/// * `actor` - sled/slope WorldMap actor.
+/// * `actor` - sliding player.
 ///
 /// # Returns
 /// Nothing.
@@ -9184,7 +9184,7 @@ pub unsafe fn fn_80134050(actor: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/801341b0_FUN_801341b0.c`
 ///
 /// # Arguments
-/// * `actor` - sled/slope WorldMap actor.
+/// * `actor` - sliding player.
 ///
 /// # Returns
 /// `1` when the event was posted, `0` otherwise.
@@ -9233,7 +9233,7 @@ pub unsafe fn fn_801341b0(actor: usize) -> u32 {
 /// - Evidence: `work/ghidra/main-gb/export/80134280_FUN_80134280.c`
 ///
 /// # Arguments
-/// * `actor` - sled/slope WorldMap actor.
+/// * `actor` - sliding player.
 ///
 /// # Returns
 /// Nothing.
@@ -9300,7 +9300,7 @@ pub unsafe fn fn_80134280(actor: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/801344e0_FUN_801344e0.c`
 ///
 /// # Arguments
-/// * `actor` - sled/slope WorldMap actor.
+/// * `actor` - sliding player.
 ///
 /// # Returns
 /// Nothing.
@@ -9334,7 +9334,7 @@ pub unsafe fn fn_801344e0(actor: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/801345c0_FUN_801345c0.c`
 ///
 /// # Arguments
-/// * `actor` - sled/slope WorldMap actor.
+/// * `actor` - sliding player.
 ///
 /// # Returns
 /// Nothing.
@@ -9368,7 +9368,7 @@ pub unsafe fn fn_801345c0(actor: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/80134700_FUN_80134700.c`
 ///
 /// # Arguments
-/// * `actor` - sled/slope WorldMap actor.
+/// * `actor` - sliding player.
 ///
 /// # Returns
 /// Nothing.
@@ -9402,7 +9402,7 @@ pub unsafe fn fn_80134700(actor: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/80134850_FUN_80134850.c`
 ///
 /// # Arguments
-/// * `actor` - sled/slope WorldMap actor.
+/// * `actor` - sliding player.
 ///
 /// # Returns
 /// Nothing.
@@ -9437,7 +9437,7 @@ pub unsafe fn fn_80134850(actor: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/801348f0_FUN_801348f0.c`
 ///
 /// # Arguments
-/// * `actor` - sled/slope WorldMap actor.
+/// * `actor` - sliding player.
 ///
 /// # Returns
 /// `true` when the probe reported contact.
@@ -9484,7 +9484,7 @@ pub unsafe fn fn_801348f0(actor: usize) -> bool {
 /// - Evidence: `work/ghidra/main-gb/export/80134990_FUN_80134990.c`
 ///
 /// # Arguments
-/// * `actor` - sled/slope WorldMap actor.
+/// * `actor` - sliding player.
 ///
 /// # Returns
 /// Nothing.
@@ -9543,7 +9543,7 @@ pub unsafe fn fn_80134990(actor: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/80134b10_FUN_80134b10.c`
 ///
 /// # Arguments
-/// * `actor` - sled/slope WorldMap actor.
+/// * `actor` - sliding player.
 ///
 /// # Returns
 /// `1` when the event was posted, `0` otherwise.
@@ -9589,7 +9589,7 @@ pub unsafe fn fn_80134b10(actor: usize) -> u32 {
 /// - Evidence: `work/ghidra/main-gb/export/80134bc0_FUN_80134bc0.c`
 ///
 /// # Arguments
-/// * `actor` - sled/slope WorldMap actor.
+/// * `actor` - sliding player.
 ///
 /// # Returns
 /// `1` when an event was posted, `0` otherwise.
@@ -9633,7 +9633,7 @@ pub unsafe fn fn_80134bc0(actor: usize) -> u32 {
 /// - Evidence: `work/ghidra/main-gb/export/801376d0_FUN_801376d0.c`
 ///
 /// # Arguments
-/// * `actor` - sled/slope WorldMap actor.
+/// * `actor` - sliding player.
 ///
 /// # Returns
 /// Nothing.
@@ -9681,7 +9681,7 @@ pub unsafe fn fn_801376d0(actor: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/801377a0_FUN_801377a0.c`
 ///
 /// # Arguments
-/// * `actor` - sled/slope WorldMap actor.
+/// * `actor` - sliding player.
 ///
 /// # Returns
 /// Nothing.
@@ -9714,7 +9714,7 @@ pub unsafe fn fn_801377a0(actor: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/80137800_FUN_80137800.c`
 ///
 /// # Arguments
-/// * `actor` - sled/slope WorldMap actor.
+/// * `actor` - sliding player.
 ///
 /// # Returns
 /// Nothing.
@@ -9753,7 +9753,7 @@ pub unsafe fn fn_80137800(actor: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/801379b0_FUN_801379b0.c`
 ///
 /// # Arguments
-/// * `actor` - sled/slope WorldMap actor.
+/// * `actor` - sliding player.
 ///
 /// # Returns
 /// Nothing.
@@ -9783,7 +9783,7 @@ pub unsafe fn fn_801379b0(actor: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/801379f0_FUN_801379f0.c`
 ///
 /// # Arguments
-/// * `actor` - sled/slope WorldMap actor.
+/// * `actor` - sliding player.
 ///
 /// # Returns
 /// Nothing.
@@ -9823,7 +9823,7 @@ pub unsafe fn fn_801379f0(actor: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/80137a90_FUN_80137a90.c`
 ///
 /// # Arguments
-/// * `actor` - sled/slope WorldMap actor.
+/// * `actor` - sliding player.
 ///
 /// # Returns
 /// Nothing.
@@ -9858,7 +9858,7 @@ pub unsafe fn fn_80137a90(actor: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/80137b20_FUN_80137b20.c`
 ///
 /// # Arguments
-/// * `actor` - sled/slope WorldMap actor.
+/// * `actor` - sliding player.
 ///
 /// # Returns
 /// `1` while the `+0x14A8` countdown is non-zero, `0` at zero.
@@ -9884,7 +9884,7 @@ pub unsafe fn fn_80137b20(actor: usize) -> u32 {
 /// - Evidence: `work/ghidra/main-gb/export/80140590_FUN_80140590.c`
 ///
 /// # Arguments
-/// * `object` - WorldMap player actor.
+/// * `object` - player.
 ///
 /// # Returns
 /// Nothing.
@@ -9913,7 +9913,7 @@ pub unsafe fn fn_80140590(object: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/80140670_FUN_80140670.c`
 ///
 /// # Arguments
-/// * `object` - WorldMap player actor.
+/// * `object` - player.
 ///
 /// # Returns
 /// Nothing.
