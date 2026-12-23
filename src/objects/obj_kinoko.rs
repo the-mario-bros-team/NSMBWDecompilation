@@ -9,6 +9,7 @@ use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DaObjKinoko};
+use crate::game::layouts::{DActor, DaObjKinokoSlot};
 
 
 /// Allocates `0x650` bytes and constructs the actor whose vtable is
@@ -43,7 +44,7 @@ pub unsafe fn fn_80711e90() -> usize {
         abi_call1!(0x8006_4110, object);
         platform::write_u32(object + DBase::OFFSET_VPTR, crate::platform::rel(0x8080_6B9C));
         abi_call1!(0x8006_9020, object + 0x394);
-        platform::write_u32(object + 0x3B0, 0);
+        DaObjKinoko::at(object).set_unk_3b0(0);
         // unknown: 0x802DC9A0 builds callback tables (stride 0x40 / 0x2C / 0x60).
         abi_call5!(
             0x802D_C9A0,
@@ -204,10 +205,10 @@ pub unsafe fn fn_80712130(owner: usize) -> u32 {
     let mut mask = 0u32;
     let mut slot = owner + 0x504;
     while slot < owner + 0x624 {
-        let mut node = platform::read_u32(slot + 0x10) as usize;
+        let mut node = DaObjKinokoSlot::at(slot as usize).unk_10() as usize;
         while node != 0 {
             let object = platform::read_u32(node + 4) as usize;
-            let kind = platform::read_u8(object + 0x38C);
+            let kind = DActor::at(object).kind();
             if kind == 1 {
                 // observed: the class vtable is read from +0x60 but the receiver
                 // passed to slot +0x6C is the object itself.
