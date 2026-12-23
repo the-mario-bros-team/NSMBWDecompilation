@@ -7,6 +7,7 @@
 
 use crate::game::stage::*;
 use crate::game::layouts::{DBaseActor, DCaptureCoinScreen};
+use crate::game::layouts::{DCaptureCoin};
 
 
 /// Fills the stage block's rectangle using its GX texture/colour descriptor.
@@ -29,13 +30,13 @@ use crate::game::layouts::{DBaseActor, DCaptureCoinScreen};
 /// high - every call and every field load is explicit; only the two unused
 /// stack copies of the x/y values are omitted.
 pub unsafe fn stage_block_fill_rect(this: usize) {
-    let texture = read_u32(this + 0x14) as usize;
+    let texture = read_u32(this + DCaptureCoin::OFFSET_UNK_14) as usize;
     platform::call3(0x801C_8E70, 1, 7, 1);
-    let size = read_u32(this + 0x18) & 0xffff;
-    let x = read_f32(this + 0x1c) as i32 as u32 & 0xffff;
-    let y = read_f32(this + 0x20) as i32 as u32 & 0xffff;
+    let size = read_u32(this + DCaptureCoin::OFFSET_UNK_18) & 0xffff;
+    let x = read_f32(this + DCaptureCoin::OFFSET_UNK_1C) as i32 as u32 & 0xffff;
+    let y = read_f32(this + DCaptureCoin::OFFSET_UNK_20) as i32 as u32 & 0xffff;
     platform::call4(0x801C_5960, x, y, size, size);
-    let size_again = read_u32(this + 0x18) & 0xffff;
+    let size_again = read_u32(this + DCaptureCoin::OFFSET_UNK_18) & 0xffff;
     platform::call4(0x801C_59D0, size_again, size_again, 5, 0);
     platform::call4(0x801C_5F40, 0, 0, 0, 0);
     let mut colour = crate::platform::GuestLocal::<u32>::new( 0u32);
@@ -75,11 +76,11 @@ pub unsafe fn stage_block_fill_rect(this: usize) {
 /// # Confidence
 /// medium - call roles are inferred from the GX texture-object shape.
 pub unsafe fn stage_block_texture_init(this: usize) {
-    let size = read_u32(this + 0x18) & 0xffff;
+    let size = read_u32(this + DCaptureCoin::OFFSET_UNK_18) & 0xffff;
     let texture = platform::call5(GX_TEX_ALLOC, size, size, 5, 0, 0);
     let descriptor = platform::call2(GX_TEX_DESCRIPTOR_ALLOC, texture + 0x20, 0x20);
-    write_u32(this + 0x14, descriptor);
-    let size_again = read_u32(this + 0x18) & 0xffff;
+    write_u32(this + DCaptureCoin::OFFSET_UNK_14, descriptor);
+    let size_again = read_u32(this + DCaptureCoin::OFFSET_UNK_18) & 0xffff;
     platform::call5(GX_TEX_INIT, descriptor, 5, 0, size_again, size_again);
 }
 
@@ -106,7 +107,7 @@ pub unsafe fn stage_block_texture_init(this: usize) {
 /// # Confidence
 /// high - the triple indexing and all four calls are explicit.
 pub unsafe fn stage_block_coin_models_load(this: usize, arg2: u32) {
-    let index = read_u32(this + 0x24) as usize;
+    let index = read_u32(this + DCaptureCoin::OFFSET_UNK_24) as usize;
     let triple = COIN_RESOURCE_TRIPLES + index * 0xc;
     let archive = read_u32(G_ARC_MANAGER) as usize + 4;
     // observed: the C local is `undefined4 local_14[2]`, passed by address.
@@ -127,14 +128,14 @@ pub unsafe fn stage_block_coin_models_load(this: usize, arg2: u32) {
     );
     platform::call6(
         J3D_SETUP_18,
-        (this + 8) as u32,
+        (this + DCaptureCoin::OFFSET_UNK_8) as u32,
         model.as_ptr() as u32,
         arg2,
         0x20,
         1,
         0,
     );
-    platform::call1(J3D_FINISH_18, (this + 8) as u32);
+    platform::call1(J3D_FINISH_18, (this + DCaptureCoin::OFFSET_UNK_8) as u32);
 }
 
 /// Initialises a stage block's texture and coin/block model.
@@ -162,8 +163,8 @@ pub unsafe fn stage_block_coin_models_load(this: usize, arg2: u32) {
 pub unsafe fn stage_block_init(this: usize, resource: u32, model_index: u32) -> u32 {
     let created = platform::call3(TILEMAP_CREATE_BUFFER, this as u32, resource, 0);
     if created != 0 {
-        write_u32(this + 0x24, model_index);
-        write_u32(this + 0x18, 0x20);
+        write_u32(this + DCaptureCoin::OFFSET_UNK_24, model_index);
+        write_u32(this + DCaptureCoin::OFFSET_UNK_18, 0x20);
         stage_block_texture_init(this);
         stage_block_coin_models_load(this, resource);
         platform::call3(0x8016_A2A0, this as u32, 0, 0x7f);
@@ -207,7 +208,7 @@ pub unsafe fn stage_block_actor_setup(this: usize, arg: u32) {
  2]);
     angle[0] = read_u16(W23_G_BLOCK_ANGLE);
     platform::call2(0x8016_EDD0, matrix.as_mut_ptr() as u32, angle.as_ptr() as u32);
-    let object = read_u32(this + 0x0c) as usize;
+    let object = read_u32(this + DCaptureCoin::OFFSET_UNK_C) as usize;
     let mut found = false;
     if object != 0 {
         let mut descriptor = crate::platform::GuestLocal::new( W23_TYPE_DESC_B as u32);
@@ -346,10 +347,10 @@ pub unsafe fn stage_block_render_apply(this: usize) {
     // observed: 0x8008A230 fills the 72-byte camera snapshot.
     stage_camera_submit(camera.as_mut_ptr() as usize);
     let screen = call0_ret(0x8024_D5D0) as usize;
-    let signed_x = read_u32(this + 0x18) as i32 as f32;
+    let signed_x = read_u32(this + DCaptureCoin::OFFSET_UNK_18) as i32 as f32;
     let height = DCaptureCoinScreen::at(screen).unk_6() as f32;
-    write_f32(this + 0x1C, read_f32(W31_F_3600_B));
-    write_f32(this + 0x20, read_f32(W31_F_32) + height);
+    write_f32(this + DCaptureCoin::OFFSET_UNK_1C, read_f32(W31_F_3600_B));
+    write_f32(this + DCaptureCoin::OFFSET_UNK_20, read_f32(W31_F_32) + height);
     let mut projection = crate::platform::GuestLocal::new( [0u32;
  16]);
     call6_f64_ptr(
@@ -365,8 +366,8 @@ pub unsafe fn stage_block_render_apply(this: usize) {
     platform::call2(0x801C_9840, projection.as_ptr() as u32, 1);
     call6_f64(
         0x801C_9C10,
-        read_f32(this + 0x1C) as f64,
-        read_f32(this + 0x20) as f64,
+        read_f32(this + DCaptureCoin::OFFSET_UNK_1C) as f64,
+        read_f32(this + DCaptureCoin::OFFSET_UNK_20) as f64,
         signed_x as f64,
         signed_x as f64,
         read_f32(W31_F_3600_B) as f64,
@@ -374,8 +375,8 @@ pub unsafe fn stage_block_render_apply(this: usize) {
     );
     let word5 = call1_f64_i32(0x802D_CC4C, signed_x as f64);
     let word6 = call1_f64_i32(0x802D_CC4C, signed_x as f64);
-    let word7 = call1_f64_i32(0x802D_CC4C, read_f32(this + 0x20) as f64);
-    let word8 = call1_f64_i32(0x802D_CC4C, read_f32(this + 0x1C) as f64);
+    let word7 = call1_f64_i32(0x802D_CC4C, read_f32(this + DCaptureCoin::OFFSET_UNK_20) as f64);
+    let word8 = call1_f64_i32(0x802D_CC4C, read_f32(this + DCaptureCoin::OFFSET_UNK_1C) as f64);
     platform::call4(
         0x801C_9C60,
         word8 as u32,
@@ -412,7 +413,7 @@ pub unsafe fn stage_block_render_apply(this: usize) {
         [read_u32(W31_COLOUR_WORDS), read_u32(W31_COLOUR_WORDS + 4)],
     );
     let chosen =
-        read_u32((selector.as_ptr() as u32).wrapping_add(read_u32(this + 0x24) << 2) as usize);
+        read_u32((selector.as_ptr() as u32).wrapping_add(read_u32(this + DCaptureCoin::OFFSET_UNK_24) << 2) as usize);
     let mut matrix = crate::platform::GuestLocal::new( [0u32;
  12]);
     call8_f64_ptr(
