@@ -1,0 +1,259 @@
+{
+  "name": "EGGExEffectParam",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_0",
+      "evidence": "accessed as u32 in cpp.rs"
+    },
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4",
+      "evidence": "accessed as u32 in cpp.rs"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_8",
+      "evidence": "accessed as u32 in cpp.rs"
+    },
+    {
+      "offset": 12,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_c",
+      "evidence": "accessed as u16 in cpp.rs"
+    },
+    {
+      "offset": 16,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_10",
+      "evidence": "accessed as f32 in cpp.rs"
+    },
+    {
+      "offset": 20,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_14",
+      "evidence": "accessed as u16 in cpp.rs"
+    },
+    {
+      "offset": 22,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_16",
+      "evidence": "accessed as u16 in cpp.rs"
+    },
+    {
+      "offset": 24,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_18",
+      "evidence": "accessed as u8 in cpp.rs"
+    },
+    {
+      "offset": 28,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_1c",
+      "evidence": "accessed as f32 in cpp.rs"
+    },
+    {
+      "offset": 32,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_20",
+      "evidence": "accessed as f32 in cpp.rs"
+    },
+    {
+      "offset": 36,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_24",
+      "evidence": "accessed as f32 in cpp.rs"
+    },
+    {
+      "offset": 40,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_28",
+      "evidence": "accessed as f32 in cpp.rs"
+    },
+    {
+      "offset": 44,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_2c",
+      "evidence": "accessed as f32 in cpp.rs"
+    },
+    {
+      "offset": 48,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_30",
+      "evidence": "accessed as f32 in cpp.rs"
+    },
+    {
+      "offset": 52,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_34",
+      "evidence": "accessed as f32 in cpp.rs"
+    },
+    {
+      "offset": 56,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_38",
+      "evidence": "accessed as f32 in cpp.rs"
+    },
+    {
+      "offset": 60,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_3c",
+      "evidence": "accessed as f32 in cpp.rs"
+    },
+    {
+      "offset": 64,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_40",
+      "evidence": "accessed as f32 in cpp.rs"
+    },
+    {
+      "offset": 68,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_44",
+      "evidence": "accessed as u8 in cpp.rs"
+    },
+    {
+      "offset": 69,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_45",
+      "evidence": "accessed as u8 in cpp.rs"
+    },
+    {
+      "offset": 70,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_46",
+      "evidence": "accessed as u8 in cpp.rs"
+    },
+    {
+      "offset": 71,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_47",
+      "evidence": "accessed as u8 in cpp.rs"
+    },
+    {
+      "offset": 75,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_4b",
+      "evidence": "indexed u8 array in cpp.rs"
+    },
+    {
+      "offset": 88,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_58",
+      "evidence": "accessed as f32 in cpp.rs"
+    },
+    {
+      "offset": 92,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_5c",
+      "evidence": "accessed as f32 in cpp.rs"
+    },
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_60",
+      "evidence": "accessed as f32 in cpp.rs"
+    },
+    {
+      "offset": 100,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_64",
+      "evidence": "accessed as f32 in cpp.rs"
+    },
+    {
+      "offset": 104,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_68",
+      "evidence": "accessed as f32 in cpp.rs"
+    },
+    {
+      "offset": 108,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_6c",
+      "evidence": "accessed as f32 in cpp.rs"
+    },
+    {
+      "offset": 112,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_70",
+      "evidence": "accessed as f32 in cpp.rs"
+    },
+    {
+      "offset": 128,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_80",
+      "evidence": "accessed as f32 in cpp.rs"
+    },
+    {
+      "offset": 132,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_84",
+      "evidence": "accessed as f32 in cpp.rs"
+    },
+    {
+      "offset": 136,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_88",
+      "evidence": "accessed as f32 in cpp.rs"
+    },
+    {
+      "offset": 140,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_8c",
+      "evidence": "accessed as f32 in cpp.rs"
+    },
+    {
+      "offset": 144,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_90",
+      "evidence": "accessed as f32 in cpp.rs"
+    },
+    {
+      "offset": 148,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_94",
+      "evidence": "accessed as f32 in cpp.rs"
+    }
+  ]
+}
