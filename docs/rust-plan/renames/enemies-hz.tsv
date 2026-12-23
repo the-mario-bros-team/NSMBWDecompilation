@@ -140,3 +140,13 @@
 0x80AC0630	daEnManholeChoropu_c::preDraw	slot +0x30 of the vtable at 0x80B58688
 0x80ABDB00	daEnManholeChoropu_c::doDelete	slot +0x14 of the vtable at 0x80B580F8
 0x80ABDEF0	daEnManholeChoropu_c::Normal_VsYoshiHitCheck	slot +0xFC of the vtable at 0x80B580F8
+0x80A2EF70	daEnBubble_c::executeState_UpMove	state table record next to the StateID name
+0x80A2F170	daEnBubble_c::initializeState_DieFall	slot +0x178 of the vtable at 0x80B3C388
+0x80A2F910	daEnBubble_c::postDelete	slot +0x1C of the vtable at 0x80B3C720
+0x80A2F670	daEnBubble_c::create	slot +0x8 of the vtable at 0x80B3C754
+0x80A2F6D0	daEnBubble_c::create	slot +0x8 of the vtable at 0x80B3C720
+0x80A2F9D0	daEnBubble_c::draw	slot +0x2C of the vtable at 0x80B3C720
+0x80A2FA00	daEnBubble_c::preDraw	slot +0x30 of the vtable at 0x80B3C720
+0x80A2DC00	daEnBubble_c::Normal_VsPlHitCheck	slot +0xF8 of the vtable at 0x80B3C388
+0x80A2DC30	daEnBubble_c::Normal_VsYoshiHitCheck	slot +0xFC of the vtable at 0x80B3C388
+0x80A2DCC0	daEnBubble_c::hitCallback_Ice	slot +0x134 of the vtable at 0x80B3C388

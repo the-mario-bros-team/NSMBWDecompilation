@@ -1,0 +1,188 @@
+{
+  "name": "daEnBubble_c",
+  "base": "dEn_c",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1316,
+      "size": 8,
+      "type": "mdl_callback_c",
+      "name": "model_callback",
+      "note": "passed by address to m3d::mdl_c::setCallback (0x8016A000) on body_mdl in fn_80a2dfe0; size 8 inferred from the next field at 0x52C"
+    },
+    {
+      "offset": 1324,
+      "size": 4,
+      "type": "dHeapAllocator_c:0x1C",
+      "name": "heap_alloc",
+      "note": "passed by address to createFrmHeap (0x800690C0) and adjustFrmHeap (0x800690E0) in fn_80a2dfe0, and as the allocator of every model and anim create; size inferred from 0x548"
+    },
+    {
+      "offset": 1352,
+      "size": 4,
+      "type": "ResFile",
+      "name": "res_file",
+      "note": "result of dRes_c::getRes(\"bubble\", \"g3d/bubble.brres\"), passed by address as the ResFile receiver of GetResMdl/GetResAnmChr/GetResAnmTexSrt (fn_80a2dfe0)"
+    },
+    {
+      "offset": 1356,
+      "size": 64,
+      "type": "mdl_c",
+      "name": "body_mdl",
+      "note": "created from \"bubble\" (flags 0x224) in fn_80a2dfe0; setSoftLight, setCallback, setAnm, getNodeWorldMtx, setLocalMtx, setScale and calc in fn_80a2e450"
+    },
+    {
+      "offset": 1420,
+      "size": 64,
+      "type": "mdl_c",
+      "name": "fog_mdl",
+      "note": "created from \"bubble_fog\" (flags 0x124); vtable slot 0x1C called in fn_80a2ede0"
+    },
+    {
+      "offset": 1484,
+      "size": 64,
+      "type": "mdl_c",
+      "name": "fog2_mdl",
+      "note": "created from \"bubble_fog2\" (flags 0x124); vtable slot 0x1C called in fn_80a2ede0"
+    },
+    {
+      "offset": 1548,
+      "size": 4,
+      "type": "u32",
+      "name": "anm_tex_srt_res",
+      "note": "last GetResAnmTexSrt result; written, then read straight back as the setAnm argument (fn_80a2dfe0)"
+    },
+    {
+      "offset": 1552,
+      "size": 4,
+      "type": "anmTexSrt_c:0x2C",
+      "name": "body_anm_tex",
+      "note": "created on body_mdl by 0x80167420 in fn_80a2dfe0; vtable slot 0x14 called in fn_80a2ede0"
+    },
+    {
+      "offset": 1596,
+      "size": 4,
+      "type": "anmTexSrt_c:0x2C",
+      "name": "fog_anm_tex",
+      "note": "created on fog_mdl in fn_80a2dfe0; vtable slot 0x14 called in fn_80a2ede0"
+    },
+    {
+      "offset": 1640,
+      "size": 4,
+      "type": "anmTexSrt_c:0x2C",
+      "name": "fog2_anm_tex",
+      "note": "created on fog2_mdl in fn_80a2dfe0; vtable slot 0x14 called in fn_80a2ede0"
+    },
+    {
+      "offset": 1684,
+      "size": 56,
+      "type": "anmChr_c",
+      "name": "fog_anm_chr",
+      "note": "created from the \"bubble_fog\" clip and set on fog_mdl (fn_80a2dfe0); not released in fn_80a2ede0"
+    },
+    {
+      "offset": 1740,
+      "size": 56,
+      "type": "anmChr_c",
+      "name": "fog2_anm_chr",
+      "note": "created from the \"bubble_fog2\" clip and set on fog2_mdl (fn_80a2dfe0); not released in fn_80a2ede0"
+    },
+    {
+      "offset": 1796,
+      "size": 4,
+      "type": "BubbleTailArray",
+      "name": "tail_slots",
+      "note": "eight 0x88-byte tail records; fields in the TailSlot_c sections below"
+    },
+    {
+      "offset": 2884,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "body_world_pos",
+      "note": "written from the x, y, z translation of body_mdl's node 0 (fn_80a2e450); passed as the effect position in fn_80a2dcc0"
+    },
+    {
+      "offset": 2896,
+      "size": 4,
+      "type": "u32",
+      "name": "spawn_cooldown",
+      "note": "fn_80a2e970: counts down, reset to 3 when a tail segment is spawned"
+    },
+    {
+      "offset": 2900,
+      "size": 4,
+      "type": "u32",
+      "name": "phase_base",
+      "note": "fn_80a2ef70: added to the random part to seed phase"
+    },
+    {
+      "offset": 2904,
+      "size": 4,
+      "type": "u32",
+      "name": "phase_jitter",
+      "note": "fn_80a2ef70: when non-zero, rndInt(value + 1) is the random part"
+    },
+    {
+      "offset": 2908,
+      "size": 4,
+      "type": "f32",
+      "name": "anchor_y",
+      "note": "fn_80a2ef70: the height pos.y is measured against when choosing the rise speed"
+    },
+    {
+      "offset": 2916,
+      "size": 4,
+      "type": "u32",
+      "name": "fade_active",
+      "note": "fn_80a2ef70 sets 1 when speed.y < 0 and clears it on a hit; fn_80a2ee70 clears it at the top of the fade"
+    },
+    {
+      "offset": 2920,
+      "size": 2,
+      "type": "u16",
+      "name": "fade_ramp_copy",
+      "note": "fn_80a2ee70: copy of fade_ramp; never read in this file"
+    },
+    {
+      "offset": 2922,
+      "size": 2,
+      "type": "u16",
+      "name": "fade_ramp",
+      "note": "fn_80a2ee70: adds 0x1000 per frame, clamped at 0x8000 (unsigned compares)"
+    },
+    {
+      "offset": 2928,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_b70"
+    },
+    {
+      "offset": 2930,
+      "size": 2,
+      "type": "u16",
+      "name": "phase",
+      "note": "fn_80a2ef70: 0 = ramp phase, otherwise arming; 1 = hit"
+    },
+    {
+      "offset": 2932,
+      "size": 2,
+      "type": "u16",
+      "name": "countdown",
+      "note": "fn_80a2ef70: decremented in the ramp phase; seeded from the rise speed when it is negative"
+    },
+    {
+      "offset": 2936,
+      "size": 2,
+      "type": "i16",
+      "name": "fog_alpha",
+      "note": "fn_80a2e450 passes its low byte as the colour patch for fog_mdl; fn_80a2ee70 steps it down by 0x40 (signed test)"
+    },
+    {
+      "offset": 2938,
+      "size": 2,
+      "type": "u16",
+      "name": "fog2_alpha",
+      "note": "same role for fog2_mdl (fn_80a2e450); fn_80a2ee70 steps it up by 0x40 to 0xFF"
+    }
+  ]
+}
