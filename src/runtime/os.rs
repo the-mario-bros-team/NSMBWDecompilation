@@ -6990,7 +6990,7 @@ pub unsafe fn os_dispatch_interrupt(arg: u32, ctx: usize) {
                         write_u16(sda(OS_INTERRUPT_LEADING_ZEROS_SDA), clz as u16);
                         let ticks = read_time_base();
                         write_u32(sda(OS_INTERRUPT_TICKS_HIGH_SDA), (ticks >> 32) as u32);
-                        write_u32(sda(-0x4fb0 + 4), ticks as u32);
+                        write_u32(sda(OS_INTERRUPT_TICKS_HIGH_SDA) + 4, ticks as u32);
                         write_u32(sda(OS_INTERRUPT_CONTEXT_WORD_SDA), OSContext::at(ctx).unk_198());
                     }
                     scheduler_lock();

@@ -340,6 +340,14 @@ use crate::runtime::os::{
     call0_ret, disable_interrupts, get_time, read_time_base, restore_interrupts, SDA_BASE,
 };
 
+// Static data and hardware locations, named from how this file uses them.
+const WUD_SDA_4B6E: isize = -0x4B6E;
+const WUD_SDA_4B6B: isize = -0x4B6B;
+const WUD_SDA_4B6A: isize = -0x4B6A;
+const WUD_SDA_4B50: isize = -0x4B50;
+const WUD_STATE_WORD_SDA: isize = -0x4B30;
+const WUD_SDA_4B2C: isize = -0x4B2C;
+
 // ---------------------------------------------------------------------------
 // WPAD / KPAD constants
 // ---------------------------------------------------------------------------
@@ -660,7 +668,7 @@ pub unsafe fn wpad_init_801df7f0() {
 
     // observed: 16 bytes of 0xFF at 0x8039F340..0x8039F34F.
     for i in 0..16 {
-        platform::write_u8(0x8039_F340 + i, 0xFF);
+        platform::write_u8(WPAD_CHANNEL_FLAGS + i, 0xFF);
     }
 
     platform::call1(OS_REPORT, MSG_WPAD_INIT);
@@ -18966,7 +18974,7 @@ pub unsafe fn wud_clear_control_block() {
     platform::write_u8(WUD_MODE_380B, 0);
     platform::write_u8(BT_LINK_STATE, 0);
     platform::write_u16(WUD_HCI_HANDLE, 0);
-    platform::write_u8(0x803A_382B, 0xBF);
+    platform::write_u8(WUD_LINK_LIMIT_382B, 0xBF);
     platform::call3(MEMSET, 0x803A_3822, 0, 6);
     platform::call3(MEMSET, 0x803A_381C, 0, 6);
     platform::write_u16(BTA_HH_LINK_LOW, 0);
@@ -30864,8 +30872,8 @@ pub unsafe fn fn_801e3980(channel: u32) -> u32 {
 /// # Confidence
 /// high - transcribed from the listing.
 pub unsafe fn fn_801ee110(_unused: u32, value: u32) {
-    crate::platform::write_u8(crate::runtime::os::sda(-0x4B6B), (value == 0) as u8);
-    crate::platform::write_u8(crate::runtime::os::sda(-0x4B6A), 0);
+    crate::platform::write_u8(crate::runtime::os::sda(WUD_SDA_4B6B), (value == 0) as u8);
+    crate::platform::write_u8(crate::runtime::os::sda(WUD_SDA_4B6A), 0);
 }
 
 /// Stores whether the second argument is zero at `r13-0x4B6E` and clears `r13-0x4B6A`.
@@ -30879,8 +30887,8 @@ pub unsafe fn fn_801ee110(_unused: u32, value: u32) {
 /// # Confidence
 /// high - transcribed from the listing.
 pub unsafe fn fn_801ee130(_unused: u32, value: u32) {
-    crate::platform::write_u8(crate::runtime::os::sda(-0x4B6E), (value == 0) as u8);
-    crate::platform::write_u8(crate::runtime::os::sda(-0x4B6A), 0);
+    crate::platform::write_u8(crate::runtime::os::sda(WUD_SDA_4B6E), (value == 0) as u8);
+    crate::platform::write_u8(crate::runtime::os::sda(WUD_SDA_4B6A), 0);
 }
 
 /// Records failure codes for a zero result in the two pending report bytes.
@@ -30901,7 +30909,7 @@ pub unsafe fn fn_801f07b0(result: u32) {
     if WpadReportStatus801f07b0::at(REPORT as usize).unk_d() != 0 {
         WpadReportStatus801f07b0::at(REPORT as usize).set_unk_d(if result == 0 { 101 } else { 5 });
     }
-    crate::platform::write_u8(crate::runtime::os::sda(-0x4B2C), 0);
+    crate::platform::write_u8(crate::runtime::os::sda(WUD_SDA_4B2C), 0);
     // tail call to the print stub with format `0x803462C0`
     wud_debug_print();
 }
@@ -30924,7 +30932,7 @@ pub unsafe fn fn_801f0830(result: u32) {
     if WpadReportStatus801f07b0::at(REPORT as usize).unk_d() != 0 {
         WpadReportStatus801f07b0::at(REPORT as usize).set_unk_d(if result == 0x4_AF18 { 102 } else { 5 });
     }
-    crate::platform::write_u8(crate::runtime::os::sda(-0x4B2C), 0);
+    crate::platform::write_u8(crate::runtime::os::sda(WUD_SDA_4B2C), 0);
     // tail call to the print stub with format `0x803462D0`
     wud_debug_print();
 }
@@ -30947,7 +30955,7 @@ pub unsafe fn fn_801f08c0(result: u32) {
     if WpadReportStatus801f07b0::at(REPORT as usize).unk_d() != 0 {
         WpadReportStatus801f07b0::at(REPORT as usize).set_unk_d(if result == 132 { 103 } else { 5 });
     }
-    crate::platform::write_u8(crate::runtime::os::sda(-0x4B2C), 0);
+    crate::platform::write_u8(crate::runtime::os::sda(WUD_SDA_4B2C), 0);
     // tail call to the print stub with format `0x803462E0`
     wud_debug_print();
 }
@@ -30970,7 +30978,7 @@ pub unsafe fn fn_801f0940(result: u32) {
     if WpadReportStatus801f07b0::at(REPORT as usize).unk_d() != 0 {
         WpadReportStatus801f07b0::at(REPORT as usize).set_unk_d(5);
     }
-    crate::platform::write_u8(crate::runtime::os::sda(-0x4B2C), 0);
+    crate::platform::write_u8(crate::runtime::os::sda(WUD_SDA_4B2C), 0);
     // tail call to the print stub with format `0x803462F4`
     wud_debug_print();
 }
@@ -31028,9 +31036,9 @@ pub unsafe fn fn_801f1f00(a: u32, b: u32) {
 /// # Confidence
 /// high - transcribed from the listing.
 pub unsafe fn fn_801f25b0(result: u32) {
-    let state = crate::runtime::os::sda(-0x4B30);
+    let state = crate::runtime::os::sda(WUD_STATE_WORD_SDA);
     let current = crate::platform::read_u32(state);
-    crate::platform::write_u8(crate::runtime::os::sda(-0x4B2C), 0);
+    crate::platform::write_u8(crate::runtime::os::sda(WUD_SDA_4B2C), 0);
     let next = current.wrapping_add(1);
     let value = match current {
         1 => if result == 0 { next } else { 0xFF },
@@ -31052,9 +31060,9 @@ pub unsafe fn fn_801f25b0(result: u32) {
 /// # Confidence
 /// high - transcribed from the listing.
 pub unsafe fn fn_801f2630() {
-    let state = crate::runtime::os::sda(-0x4B30);
+    let state = crate::runtime::os::sda(WUD_STATE_WORD_SDA);
     let current = crate::platform::read_u32(state);
-    crate::platform::write_u8(crate::runtime::os::sda(-0x4B2C), 0);
+    crate::platform::write_u8(crate::runtime::os::sda(WUD_SDA_4B2C), 0);
     crate::platform::write_u32(state, current.wrapping_add(1));
 }
 
@@ -31098,7 +31106,7 @@ pub unsafe fn fn_801f2dd0(a: u32, b: u32) {
 /// high - transcribed from the listing.
 pub unsafe fn fn_801f5220(result: u32) {
     if result == 0 {
-        crate::platform::write_u32(crate::runtime::os::sda(-0x4B50), 0);
+        crate::platform::write_u32(crate::runtime::os::sda(WUD_SDA_4B50), 0);
         WpadReportStatus801f07b0::at(0x803A_3120 as usize).set_unk_708(0);
     } else {
         wud_debug_print();
