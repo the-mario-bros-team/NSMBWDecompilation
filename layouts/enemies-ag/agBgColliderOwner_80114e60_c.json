@@ -1,0 +1,30 @@
+{
+  "name": "agBgColliderOwner_80114e60_c",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 996,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3e4"
+    },
+    {
+      "offset": 1008,
+      "size": 1,
+      "type": "sub",
+      "name": "unk_3f0"
+    },
+    {
+      "offset": 1076,
+      "size": 1,
+      "type": "sub",
+      "name": "unk_434"
+    },
+    {
+      "offset": 1120,
+      "size": 1,
+      "type": "sub",
+      "name": "unk_460"
+    }
+  ]
+}
