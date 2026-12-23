@@ -353,7 +353,7 @@ address	name
 0x80044ad0	noop_80044ad0
 0x80044ae0	noop_80044ae0
 0x80044b70	noop_80044b70
-0x80044b80	call_at_80044b80
+0x80044b80	set_unk_184_80044b80
 0x8004526c	noop_8004526c
 0x800452d4	noop_800452d4
 0x80045378	noop_80045378
@@ -407,9 +407,9 @@ address	name
 0x80065b50	noop_80065b50
 0x80065b60	noop_80065b60
 0x80065b70	noop_80065b70
-0x80065cc0	forward_80065cc0
+0x80065cc0	forward_post_contact_effect_at_point_80065cc0
 0x80065dc0	forward_80065dc0
-0x80065ec0	forward_80065ec0
+0x80065ec0	forward_post_contact_effect_mode_six_80065ec0
 0x80066214	noop_80066214
 0x800663d0	noop_800663d0
 0x80067230	noop_80067230
@@ -1129,7 +1129,7 @@ address	name
 0x801972f0	call_snd_audio_mgr_dt_801972f0
 0x8019ac40	forward_8019ac40
 0x8019ad20	forward_8019ad20
-0x8019ae40	forward_8019ae40
+0x8019ae40	forward_publish_link_by_id_8019ae40
 0x8019af80	forward_8019af80
 0x8019c4d0	noop_8019c4d0
 0x8019c500	noop_8019c500
@@ -1387,7 +1387,7 @@ address	name
 0x802b1d30	noop_802b1d30
 0x802b1d40	return_data_8042ade8_802b1d40
 0x802b6400	return_0_802b6400
-0x802b7e40	return_data_ffffffff_802b7e40
+0x802b7e40	return_neg1_802b7e40
 0x802b89e0	return_32_802b89e0
 0x802b8a00	return_32_802b8a00
 0x802b8a20	return_32_802b8a20
@@ -1460,7 +1460,7 @@ address	name
 0x802d8020	call_egg_ex_effect_param_set_emit_interval_802d8020
 0x802d8040	call_egg_ex_effect_param_set_vel_init_velocity_random_802d8040
 0x802d80b0	forward_802d80b0
-0x802d8180	forward_802d8180
+0x802d8180	forward_copy_color_bytes_802d8180
 0x802d81c0	forward_802d81c0
 0x802d81d0	forward_802d81d0
 0x802dd0dc	noop_802dd0dc
