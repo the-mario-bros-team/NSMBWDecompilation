@@ -27,14 +27,14 @@
     {"offset":3132,"size":4,"type":"f32","name":"unk_c3c"},
     {"offset":3136,"size":4,"type":"f32","name":"unk_c40"},
     {"offset":3140,"size":4,"type":"f32","name":"unk_c44"},
-    {"offset":3144,"size":4,"type":"f32","name":"unk_c48"},
-    {"offset":3148,"size":4,"type":"f32","name":"unk_c4c"},
-    {"offset":3152,"size":4,"type":"f32","name":"unk_c50"},
-    {"offset":3156,"size":4,"type":"f32","name":"unk_c54"},
-    {"offset":3160,"size":4,"type":"f32","name":"unk_c58"},
-    {"offset":3164,"size":4,"type":"f32","name":"unk_c5c"},
-    {"offset":3168,"size":4,"type":"u32","name":"unk_c60"},
-    {"offset":3444,"size":4,"type":"f32","name":"unk_d74"},
+    {"offset":3144,"size":4,"type":"f32","name":"dir_x","note":"fn_80c2edc0 stores the transformed point x, normalizes the vector in place and keeps it as the direction x."},
+    {"offset":3148,"size":4,"type":"f32","name":"dir_y","note":"fn_80c2edc0 stores the transformed point y as the direction y."},
+    {"offset":3152,"size":4,"type":"f32","name":"dir_z","note":"fn_80c2edc0 stores the transformed point z as the direction z."},
+    {"offset":3156,"size":4,"type":"f32","name":"far_x","note":"fn_80c2edc0 stores near_x + dir_x * far distance here."},
+    {"offset":3160,"size":4,"type":"f32","name":"far_y","note":"fn_80c2edc0 stores near_y + dir_y * far distance here."},
+    {"offset":3164,"size":4,"type":"f32","name":"far_z","note":"fn_80c2edc0 stores base_z + dir_z * far distance here."},
+    {"offset":3168,"size":4,"type":"u32","name":"effect","note":"passed to EGG::Effect::__ct, EGG::Effect::__dt"},
+    {"offset":3444,"size":4,"type":"f32","name":"flight_time","note":"fn_80c2f0c0 sums a step per simulated frame until the arc reaches the target, then divides the x distance by it."},
     {"offset":3448,"size":null,"type":"object","name":"unk_d78"}
   ]
 }

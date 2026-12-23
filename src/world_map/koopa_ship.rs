@@ -1,11 +1,25 @@
-//! `daWmKoopaShip_c`: 33 functions.
+//! `daWmKoopaShip_c`: the Koopa airship of the world map, 33 functions.
 //!
-//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! Start at [`fn_8076ecf0`] (it loads the model resources). The fields are
+//! typed by the [`DaWmKoopaShip`] view of guest memory
+//! (`layouts/worldmap/daWmKoopaShip_c.json`); engine calls are named in
+//! [`super::engine`].
+//!
+//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); helpers shared with it are
+//! `use`d below.
 
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use super::engine::*;
+use crate::game::layouts::{DBaseActor, DWmDemoActor, DaWmKoopaShip, FBase};
+
+/// `"cobKoopaShip"`
+const STR_COBKOOPASHIP: usize = 0x8081_6D68;
+/// `"g3d/model.brres"`
+const STR_G3D_MODEL_BRRES: usize = 0x8081_6D58;
+/// `"cobKoopaShip_SV"`
+const STR_COBKOOPASHIP_SV: usize = 0x8081_6D78;
 
 
 // ---------------------------------------------------------------------------
@@ -49,11 +63,12 @@ use crate::game::bases::*;
 /// `0x802BE470` survive only as address-only calls, so their internal argument
 /// split is `// unknown:`.
 pub unsafe fn fn_807700f0(actor: usize, target: usize) -> u32 {
+    let body = DBaseActor::at(actor);
     let cursor = platform::read_u32(crate::platform::rel(0x8083_27E4));
     // observed: `r4` (the target position) passes straight through to
     // 0x80103D90, which copies it into the cursor.
-    abi_call2!(0x8010_3D90, cursor, target);
-    let result = abi_call1!(0x8010_3B40, cursor);
+    abi_call2!(D_WM_ROUTE_MANAGER_UPDATE_END_POS, cursor, target);
+    let result = abi_call1!(D_WM_ROUTE_MANAGER_CALCULATE, cursor);
 
     // observed: the export keeps six floats. `&local_1c` is the second triple,
     // so index 0..3 is the step vector and index 3..6 the new position.
@@ -64,22 +79,22 @@ pub unsafe fn fn_807700f0(actor: usize, target: usize) -> u32 {
     let squared = call_u32x2_f32(
         0x801C_1650,
         frame.as_mut_ptr().add(3) as u32,
-        (actor + 0xAC) as u32,
+        body.pos().addr,
     );
     let distance = f32_of_f32(0x802B_E470, squared);
     if platform::read_f32(crate::platform::rel(0x807C_F2A4)) < distance {
         let step = crate::platform::GuestLocal::new( [
-            frame[3] - platform::read_f32(actor + 0xAC),
-            frame[4] - platform::read_f32(actor + 0xB0),
-            frame[5] - platform::read_f32(actor + 0xB4),
+            frame[3] - body.pos().x(),
+            frame[4] - body.pos().y(),
+            frame[5] - body.pos().z(),
         ]);
         // observed: `0x800F6410(actor, &local_3c)` moves the actor by the vector.
         abi_call2!(0x800F_6410, actor, step.as_ptr() as u32);
     }
 
-    platform::write_f32(actor + 0xAC, frame[3]);
-    platform::write_f32(actor + 0xB0, frame[4]);
-    platform::write_f32(actor + 0xB4, frame[5]);
+    body.pos().set_x(frame[3]);
+    body.pos().set_y(frame[4]);
+    body.pos().set_z(frame[5]);
     result
 }
 
@@ -110,11 +125,12 @@ pub unsafe fn fn_807700f0(actor: usize, target: usize) -> u32 {
 /// # Confidence
 /// high - both name tables, both indices and every call are literal.
 pub unsafe fn fn_807701c0(actor: usize) {
-    abi_call1!(0x800D_FBE0, actor + 0x3D8);
-    abi_call1!(0x800D_FBE0, actor + 0x410);
+    let koopa_ship = DaWmKoopaShip::at(actor);
+    abi_call1!(DS_CHR_LIB_RELEASE_ANIM, actor + 0x3D8);
+    abi_call1!(DS_CHR_LIB_RELEASE_ANIM, actor + 0x410);
     abi_call5!(
         0x800D_FB00,
-        actor + 0x1A0,
+        koopa_ship.model_addr(),
         actor + 0x3D8,
         5,
         crate::platform::rel(0x8081_6DD0u32),
@@ -122,7 +138,7 @@ pub unsafe fn fn_807701c0(actor: usize) {
     );
     abi_call5!(
         0x800D_FB00,
-        actor + 0x1A0,
+        koopa_ship.model_addr(),
         actor + 0x410,
         0x0D,
         crate::platform::rel(0x8081_6E94u32),
@@ -131,33 +147,33 @@ pub unsafe fn fn_807701c0(actor: usize) {
 
     let rate = platform::read_f32(crate::platform::rel(0x807C_F2A8));
     call_f32_u32x3(
-        0x8016_56C0,
+        ANM_CHR_BLEND_ATTACH,
         rate,
         (actor + 0x448) as u32,
         0,
         (actor + 0x3D8) as u32,
     );
     call_f32_u32x3(
-        0x8016_56C0,
+        ANM_CHR_BLEND_ATTACH,
         rate,
         (actor + 0x448) as u32,
         1,
         (actor + 0x410) as u32,
     );
     call_f32_u32(
-        0x8016_80E0,
+        BANM_SET_RATE,
         platform::read_f32(crate::platform::rel(0x8081_6C30)),
         (actor + 0x410) as u32,
     );
     call_f32_u32(
-        0x8016_80E0,
+        BANM_SET_RATE,
         platform::read_f32(crate::platform::rel(0x8081_6C2C)),
         (actor + 0x3D8) as u32,
     );
     call_f32_u32x2(
-        0x8016_9F80,
+        MDL_SET_ANM,
         rate,
-        (actor + 0x1A0) as u32,
+        koopa_ship.model_addr(),
         (actor + 0x448) as u32,
     );
 }
@@ -193,101 +209,91 @@ pub unsafe fn fn_807701c0(actor: usize) {
 /// meaning of states `9`..`0x0C` and of `0x8006C500` is `// inferred:` from the
 /// surrounding offsets.
 pub unsafe fn fn_807702a0(actor: usize) -> u32 {
+    let koopa_ship = DaWmKoopaShip::at(actor);
+    let body = DBaseActor::at(actor);
     let mut finished = 0u32;
-    let state = platform::read_i32(actor + 0x478);
+    let state = koopa_ship.unk_478();
 
     if state == 1 {
-        if platform::read_i32(actor + 0x498) < 1 {
+        if koopa_ship.unk_498() < 1 {
             // observed: only world 2 stores the 3000/frames delay halfword.
             if platform::read_u8(0x8042_A24D) == 2 {
                 let frames = platform::read_u16(crate::platform::rel(0x8081_6C64)) as i16 as i32;
-                platform::write_u16(actor + 0x494, (3000i32 / frames) as u16);
+                koopa_ship.set_unk_494((3000i32 / frames) as u16);
             }
-            platform::write_i32(actor + 0x498, platform::read_u16(crate::platform::rel(0x8081_6C64)) as i16 as i32);
-            platform::write_i32(actor + 0x478, 8);
+            koopa_ship.set_unk_498(platform::read_u16(crate::platform::rel(0x8081_6C64)) as i16 as i32);
+            koopa_ship.set_unk_478(8);
         } else {
-            platform::write_i32(actor + 0x498, platform::read_i32(actor + 0x498) - 1);
+            koopa_ship.set_unk_498(koopa_ship.unk_498() - 1);
             // inferred: 0x8006C500(type, 0) returns the actor of that type.
-            let vehicle = abi_call2!(0x8006_C500, 0x272, 0) as usize;
-            platform::write_u32(actor + 0x1E0, vehicle as u32);
-            platform::write_u32(actor + 0xAC, platform::read_u32(vehicle + 0xAC));
-            platform::write_u32(actor + 0xB0, platform::read_u32(vehicle + 0xB0));
+            let vehicle = abi_call2!(D_BASE_SEARCH_BASE_BY_PROF_NAME, 0x272, 0) as usize;
+            koopa_ship.set_unk_1e0(vehicle as u32);
+            body.pos().set_x(f32::from_bits(platform::read_u32(vehicle + 0xAC)));
+            body.pos().set_y(f32::from_bits(platform::read_u32(vehicle + 0xB0)));
             let z = platform::read_f32(vehicle + 0xB4);
-            platform::write_f32(actor + 0xB4, z);
-            platform::write_f32(actor + 0xB4, z + platform::read_f32(crate::platform::rel(0x8081_6BF4)));
-            platform::write_f32(
-                actor + 0xB0,
-                platform::read_f32(vehicle + 0xB0)
-                    + platform::read_f32(crate::platform::rel(0x807C_F300)) * platform::read_f32(crate::platform::rel(0x8081_6BF0)),
-            );
+            body.pos().set_z(z);
+            body.pos().set_z(z + platform::read_f32(crate::platform::rel(0x8081_6BF4)));
+            body.pos().set_y(platform::read_f32(vehicle + 0xB0)
+                    + platform::read_f32(crate::platform::rel(0x807C_F300)) * platform::read_f32(crate::platform::rel(0x8081_6BF0)));
             // observed: `0x800F6410(actor, &DAT_80377DD4)` applies a fixed nudge.
             abi_call2!(0x800F_6410, actor, 0x8037_7DD4);
-            if platform::read_u8(actor + 0x490) != 0 {
+            if koopa_ship.unk_490() != 0 {
                 let step = crate::platform::GuestLocal::new( [
-                    platform::read_f32(actor + 0x480) - platform::read_f32(actor + 0xAC),
-                    platform::read_f32(actor + 0x484) - platform::read_f32(actor + 0xB0),
-                    platform::read_f32(actor + 0x488) - platform::read_f32(actor + 0xB4),
+                    koopa_ship.unk_480() - body.pos().x(),
+                    koopa_ship.unk_484() - body.pos().y(),
+                    koopa_ship.unk_488() - body.pos().z(),
                 ]);
                 abi_call2!(0x800F_6410, actor, step.as_ptr() as u32);
             }
         }
     } else if state == 8 {
-        if platform::read_i32(actor + 0x498) < 1 {
-            platform::write_i32(actor + 0x498, platform::read_u16(crate::platform::rel(0x8081_6C86)) as i32);
-            platform::write_i32(actor + 0x478, 9);
+        if koopa_ship.unk_498() < 1 {
+            koopa_ship.set_unk_498(platform::read_u16(crate::platform::rel(0x8081_6C86)) as i32);
+            koopa_ship.set_unk_478(9);
         } else {
             let frames = platform::read_u16(crate::platform::rel(0x8081_6C64)) as i16 as i32;
             let rise = platform::read_f32(crate::platform::rel(0x807C_F300)) * platform::read_f32(crate::platform::rel(0x8081_6BF0));
-            platform::write_i32(actor + 0x498, platform::read_i32(actor + 0x498) - 1);
+            koopa_ship.set_unk_498(koopa_ship.unk_498() - 1);
             // observed: `CONCAT44(0x43300000, frames ^ 0x80000000)` minus the
             // constant at 0x807CF318 is the compiler's int-to-double conversion.
-            platform::write_f32(
-                actor + 0xB0,
-                platform::read_f32(actor + 0xB0) + rise / (frames as f64 as f32),
-            );
+            body.pos().set_y(body.pos().y() + rise / (frames as f64 as f32));
             if platform::read_u8(0x8042_A24D) == 2 {
-                let delay = platform::read_u16(actor + 0x494) as i16 as i32;
+                let delay = koopa_ship.unk_494() as i16 as i32;
                 abi_call3!(0x800F_64C0, actor, delay, 1);
             }
         }
     } else if state == 9 {
-        platform::write_u32(actor + 0x10C, platform::read_u32(crate::platform::rel(0x8081_6C74)));
-        platform::write_i32(actor + 0x478, 10);
+        body.set_forward_speed(f32::from_bits(platform::read_u32(crate::platform::rel(0x8081_6C74))));
+        koopa_ship.set_unk_478(10);
     } else if state == 10 {
-        platform::call1(0x8006_CC00, actor as u32);
-        abi_call1!(0x8006_CD40, actor);
-        platform::write_f32(
-            actor + 0x10C,
-            platform::read_f32(actor + 0x10C) + platform::read_f32(crate::platform::rel(0x8081_6C78)),
-        );
-        if platform::read_u8(actor + 0x490) == 0 {
-            let y = platform::read_f32(actor + 0xB0);
-            platform::write_f32(
-                actor + 0xB0,
-                platform::read_f32(crate::platform::rel(0x807C_F304)) * (platform::read_f32(crate::platform::rel(0x807C_F320)) + y)
-                    + platform::read_f32(crate::platform::rel(0x807C_F324)) * y,
-            );
+        platform::call1(D_BASE_ACTOR_CALC_SPEED, actor as u32);
+        abi_call1!(D_BASE_ACTOR_POS_MOVE, actor);
+        body.set_forward_speed(body.forward_speed() + platform::read_f32(crate::platform::rel(0x8081_6C78)));
+        if koopa_ship.unk_490() == 0 {
+            let y = body.pos().y();
+            body.pos().set_y(platform::read_f32(crate::platform::rel(0x807C_F304)) * (platform::read_f32(crate::platform::rel(0x807C_F320)) + y)
+                    + platform::read_f32(crate::platform::rel(0x807C_F324)) * y);
         }
         let mut done = false;
-        if platform::read_u8(actor + 0x490) != 0 {
-            done = platform::read_f32(actor + 0x480) < platform::read_f32(actor + 0xAC);
+        if koopa_ship.unk_490() != 0 {
+            done = koopa_ship.unk_480() < body.pos().x();
         }
         if !done {
-            done = platform::read_f32(crate::platform::rel(0x8081_6C7C)) < platform::read_f32(actor + 0x10C);
+            done = platform::read_f32(crate::platform::rel(0x8081_6C7C)) < body.forward_speed();
         }
         if done {
-            platform::write_i32(actor + 0x498, 5);
-            platform::write_i32(actor + 0x478, 0x0B);
+            koopa_ship.set_unk_498(5);
+            koopa_ship.set_unk_478(0x0B);
         }
     } else if state == 0x0B {
-        if platform::read_i32(actor + 0x498) < 1 {
-            platform::write_i32(actor + 0x478, 0x0C);
+        if koopa_ship.unk_498() < 1 {
+            koopa_ship.set_unk_478(0x0C);
         } else {
-            platform::write_i32(actor + 0x498, platform::read_i32(actor + 0x498) - 1);
+            koopa_ship.set_unk_498(koopa_ship.unk_498() - 1);
         }
     } else if state == 0x0C {
-        platform::write_u8(actor + 0x124, 0);
-        if platform::read_u8(actor + 0x490) != 0 {
+        body.set_draw_enabled(false);
+        if koopa_ship.unk_490() != 0 {
             // inferred: 0x8076E660(type) is the spawn-by-type factory used by
             // fn_80770b20; type 3 is the ride this actor hands over to.
             let rider = abi_call1!(crate::platform::rel(0x8076_E660), 3) as usize;
@@ -360,9 +366,10 @@ pub unsafe fn fn_80770620(_unused: u32, frames: u32) -> f64 {
 /// # Confidence
 /// high - three literal stores, including the overwrite.
 pub unsafe fn fn_80770680(actor: usize) {
-    platform::write_i32(actor + 0x498, platform::read_u16(crate::platform::rel(0x8081_6C5E)) as i32);
-    platform::write_i32(actor + 0x4A0, 6);
-    platform::write_i32(actor + 0x498, platform::read_u16(crate::platform::rel(0x8081_6C86)) as i32);
+    let koopa_ship = DaWmKoopaShip::at(actor);
+    koopa_ship.set_unk_498(platform::read_u16(crate::platform::rel(0x8081_6C5E)) as i32);
+    koopa_ship.set_unk_4a0(6);
+    koopa_ship.set_unk_498(platform::read_u16(crate::platform::rel(0x8081_6C86)) as i32);
 }
 
 /// Runs the ship actor's second five-state machine (`+0x4A0`).
@@ -391,46 +398,46 @@ pub unsafe fn fn_80770680(actor: usize) {
 /// medium - every branch and constant is literal; the role of the `+0x370`
 /// word and of `0x8006CC00`/`0x8006CD40` is `// unknown:`.
 pub unsafe fn fn_807706b0(actor: usize) {
-    let state = platform::read_i32(actor + 0x4A0);
+    let koopa_ship = DaWmKoopaShip::at(actor);
+    let demo = DWmDemoActor::at(actor);
+    let body = DBaseActor::at(actor);
+    let state = koopa_ship.unk_4a0();
 
     if state == 2 {
-        if platform::read_i32(actor + 0x498) < 1 {
-            platform::write_i32(actor + 0x4A0, 3);
+        if koopa_ship.unk_498() < 1 {
+            koopa_ship.set_unk_4a0(3);
         } else {
-            platform::write_i32(actor + 0x498, platform::read_i32(actor + 0x498) - 1);
+            koopa_ship.set_unk_498(koopa_ship.unk_498() - 1);
         }
     } else if state == 3 {
         let frames = platform::read_u16(crate::platform::rel(0x8081_6C64)) as i16 as i32;
         let rise = platform::read_f32(crate::platform::rel(0x807C_F300)) * platform::read_f32(crate::platform::rel(0x8081_6BF0));
-        let y = platform::read_f32(actor + 0xB0) + rise / (frames as f64 as f32);
-        platform::write_f32(actor + 0xB0, y);
-        platform::write_f32(
-            actor + 0x4A8,
-            platform::read_f32(actor + 0x4A8) + platform::read_f32(crate::platform::rel(0x8081_6C68)),
-        );
+        let y = body.pos().y() + rise / (frames as f64 as f32);
+        body.pos().set_y(y);
+        koopa_ship.set_unk_4a8(koopa_ship.unk_4a8() + platform::read_f32(crate::platform::rel(0x8081_6C68)));
         if platform::read_f32(crate::platform::rel(0x8081_6C6C)) < y {
-            platform::write_i32(actor + 0x4A0, 6);
-            platform::write_i32(actor + 0x498, platform::read_u16(crate::platform::rel(0x8081_6C86)) as i32);
+            koopa_ship.set_unk_4a0(6);
+            koopa_ship.set_unk_498(platform::read_u16(crate::platform::rel(0x8081_6C86)) as i32);
         }
     } else if state == 6 {
-        if platform::read_i32(actor + 0x498) < 1 {
-            platform::write_i32(actor + 0x4A0, 7);
-            platform::write_u32(actor + 0x10C, platform::read_u32(crate::platform::rel(0x8081_6C74)));
+        if koopa_ship.unk_498() < 1 {
+            koopa_ship.set_unk_4a0(7);
+            body.set_forward_speed(f32::from_bits(platform::read_u32(crate::platform::rel(0x8081_6C74))));
         } else {
-            platform::write_i32(actor + 0x498, platform::read_i32(actor + 0x498) - 1);
+            koopa_ship.set_unk_498(koopa_ship.unk_498() - 1);
         }
     } else if state == 7 {
-        platform::call1(0x8006_CC00, actor as u32);
-        abi_call1!(0x8006_CD40, actor);
-        let offset = platform::read_f32(actor + 0x10C) + platform::read_f32(crate::platform::rel(0x8081_6C78));
-        platform::write_f32(actor + 0x10C, offset);
+        platform::call1(D_BASE_ACTOR_CALC_SPEED, actor as u32);
+        abi_call1!(D_BASE_ACTOR_POS_MOVE, actor);
+        let offset = body.forward_speed() + platform::read_f32(crate::platform::rel(0x8081_6C78));
+        body.set_forward_speed(offset);
         if platform::read_f32(crate::platform::rel(0x8081_6C7C)) < offset {
-            platform::write_i32(actor + 0x4A0, 8);
+            koopa_ship.set_unk_4a0(8);
         }
     } else if state == 8 {
         let owner = platform::read_u32(0x8042_9F7C) as usize;
         platform::write_i32(owner + 0x370, 2);
-        platform::write_u8(actor + 0x139, 1);
+        demo.set_unk_139(1);
     }
 }
 
@@ -456,7 +463,8 @@ pub unsafe fn fn_807706b0(actor: usize) {
 /// # Confidence
 /// high - a single literal store.
 pub unsafe fn fn_80770830(actor: usize) {
-    platform::write_u32(actor + 0x4B0, 0);
+    let koopa_ship = DaWmKoopaShip::at(actor);
+    koopa_ship.set_unk_4b0((0) as i32);
 }
 
 /// Runs the ship actor's arrival/warp machine (`+0x4B0`).
@@ -487,9 +495,11 @@ pub unsafe fn fn_80770830(actor: usize) {
 /// `0x8079E1E0` have no surviving prototype, so their roles are `// inferred:`
 /// from the probe buffer and the state order.
 pub unsafe fn fn_80770840(actor: usize) -> u32 {
+    let koopa_ship = DaWmKoopaShip::at(actor);
+    let body = DBaseActor::at(actor);
     let mut result = 0u32;
     let mut probe = crate::platform::GuestLocal::new( [0u32; 5]);
-    let state = platform::read_i32(actor + 0x4B0);
+    let state = koopa_ship.unk_4b0();
 
     if state == 0 {
         abi_call2!(
@@ -500,14 +510,14 @@ pub unsafe fn fn_80770840(actor: usize) -> u32 {
         if crate::platform::in_frame(crate::platform::rel(0x8077_0970u32), || fn_80770970(actor, probe.as_ptr() as *const f32)) == 0 {
             result = 1;
         } else {
-            platform::write_u32(actor + 0x4B0, 2);
-            platform::write_i32(actor + 0x498, platform::read_u16(crate::platform::rel(0x8081_6C88)) as i16 as i32);
+            koopa_ship.set_unk_4b0((2) as i32);
+            koopa_ship.set_unk_498(platform::read_u16(crate::platform::rel(0x8081_6C88)) as i16 as i32);
         }
     } else if state == 1 {
-        if platform::read_i32(actor + 0x498) < 1 {
-            platform::write_u32(actor + 0x4B0, 2);
+        if koopa_ship.unk_498() < 1 {
+            koopa_ship.set_unk_4b0((2) as i32);
         } else {
-            platform::write_i32(actor + 0x498, platform::read_i32(actor + 0x498) - 1);
+            koopa_ship.set_unk_498(koopa_ship.unk_498() - 1);
         }
     } else if state == 2 {
         abi_call2!(
@@ -518,13 +528,13 @@ pub unsafe fn fn_80770840(actor: usize) -> u32 {
         abi_call3!(
             crate::platform::rel(0x8079_E030),
             platform::read_u32(0x8042_A1A0),
-            actor + 0xAC,
+            body.pos().addr,
             probe.as_ptr() as u32
         );
-        platform::write_u32(actor + 0x4B0, 3);
+        koopa_ship.set_unk_4b0((3) as i32);
     } else if state == 3 {
         if abi_call1!(crate::platform::rel(0x8079_E1E0), platform::read_u32(0x8042_A1A0)) != 0 {
-            platform::write_u32(actor + 0x4B0, 4);
+            koopa_ship.set_unk_4b0((4) as i32);
         }
     } else if state == 4 {
         result = 1;
@@ -558,13 +568,14 @@ pub unsafe fn fn_80770840(actor: usize) -> u32 {
 /// medium - the compares and the two outcomes are literal; the meaning of the
 /// `0x800FC040` result is `// inferred:` from the two asymmetric limits.
 pub unsafe fn fn_80770970(actor: usize, probe: *const f32) -> u32 {
+    let body = DBaseActor::at(actor);
     let mut result = 0u32;
     let side = call0_ret(0x800F_C040);
     if side == 0 {
-        if platform::read_f32(actor + 0xB4) < platform::read_f32(probe as usize + (2) * 4) {
+        if body.pos().z() < platform::read_f32(probe as usize + (2) * 4) {
             result = 1;
         }
-    } else if side == 1 && platform::read_f32(probe as usize) < platform::read_f32(actor + 0xAC) {
+    } else if side == 1 && platform::read_f32(probe as usize) < body.pos().x() {
         result = 1;
     }
     result
@@ -599,24 +610,26 @@ pub unsafe fn fn_80770970(actor: usize, probe: *const f32) -> u32 {
 /// medium - every call, id and offset is literal; the probe layout is inferred
 /// from the `auStack_18`/`local_14` pair and the effect ids stay `// unknown:`.
 pub unsafe fn fn_807709f0(actor: usize, value: u8) {
-    if platform::read_u8(actor + 0x124) == 0 {
+    let koopa_ship = DaWmKoopaShip::at(actor);
+    let body = DBaseActor::at(actor);
+    if !body.draw_enabled() {
         return;
     }
 
-    platform::write_u8(actor + 0x4B8, value);
+    koopa_ship.set_unk_4b8(value);
     call_f32_u32x3(
         0x8010_38F0,
         platform::read_f32(crate::platform::rel(0x807C_F2A4)),
-        platform::read_u32(actor + 0x4B4),
+        koopa_ship.unk_4b4(),
         1,
         0xFFFF_FFFF,
     );
 
     let mut probe = crate::platform::GuestLocal::new( [0u32; 2]);
-    abi_call3!(0x800F_C4F0, probe.as_mut_ptr() as u32, actor + 0x1A0, crate::platform::rel(0x8081_6D68u32));
+    abi_call3!(D_WM_LIB_GET_MODEL_NODE_POS, probe.as_mut_ptr() as u32, koopa_ship.model_addr(), crate::platform::rel(STR_COBKOOPASHIP));
     probe[1] = (f32::from_bits(probe[1]) - platform::read_f32(crate::platform::rel(0x807C_F334))).to_bits();
     abi_call5!(
-        0x8010_3390,
+        D_WM_EFFECT_MANAGER_PLAY_EFFECT,
         platform::read_u32(0x8042_A26C),
         0x29,
         probe.as_ptr() as u32,
@@ -624,7 +637,7 @@ pub unsafe fn fn_807709f0(actor: usize, value: u8) {
         0
     );
     abi_call4!(
-        0x8010_5240,
+        D_WM_SE_MANAGER_PLAY_SOUND,
         platform::read_u32(0x8042_A27C),
         0x3C,
         probe.as_ptr() as u32,
@@ -655,12 +668,12 @@ pub unsafe fn fn_807709f0(actor: usize, value: u8) {
 /// # Confidence
 /// high - the chain walk, the type id and the flag test are literal.
 pub unsafe fn fn_80770aa0(value: u32) {
-    let mut actor = abi_call2!(0x8016_2D50, 0x284, 0) as usize;
+    let mut actor = abi_call2!(F_MANAGER_SEARCH_BASE_BY_PROF_NAME, 0x284, 0) as usize;
     while actor != 0 {
         if platform::read_u8(actor + 0x124) != 0 {
             crate::platform::in_frame(crate::platform::rel(0x8077_09F0u32), || fn_807709f0(actor, value as u8));
         }
-        actor = abi_call2!(0x8016_2D50, 0x284, actor) as usize;
+        actor = abi_call2!(F_MANAGER_SEARCH_BASE_BY_PROF_NAME, 0x284, actor) as usize;
     }
 }
 
@@ -691,10 +704,10 @@ pub unsafe fn fn_80770aa0(value: u32) {
 /// calls `0x80770BE0` with no argument while that callee reads `+0xAC`, so the
 /// call is recorded as-is with no invented operand.
 pub unsafe fn fn_80770b20() {
-    let mut actor = abi_call2!(0x8016_2D50, 0x284, 0) as usize;
+    let mut actor = abi_call2!(F_MANAGER_SEARCH_BASE_BY_PROF_NAME, 0x284, 0) as usize;
     while actor != 0 {
         platform::write_u8(actor + 0x124, 0);
-        actor = abi_call2!(0x8016_2D50, 0x284, actor) as usize;
+        actor = abi_call2!(F_MANAGER_SEARCH_BASE_BY_PROF_NAME, 0x284, actor) as usize;
     }
 
     let kinds = [
@@ -773,7 +786,7 @@ pub unsafe fn fn_8076fe40() -> u32 {
 /// literal; the fourth argument really is the `lis` constant `0x80430000`.
 pub unsafe fn fn_8076fef0(this: usize) -> u32 {
     abi_call4!(
-        0x8010_06E0,
+        DA_WM_MAP_GET_NODE_POS,
         platform::read_u32(0x8042_A18C),
         platform::read_u32(crate::platform::rel(0x8081_6D54)),
         this as u32,
@@ -805,13 +818,14 @@ pub unsafe fn fn_8076fef0(this: usize) -> u32 {
 /// high - the `0x18`/`0x38` allocation sizes, the `0.5`/`0.1`/`0.2`/`6`/`80`
 /// seeds and the `0x1E` field are literal.
 pub unsafe fn fn_8076fc60(this: usize) {
+    let koopa_ship = DaWmKoopaShip::at(this);
     if platform::read_u32(crate::platform::rel(0x8083_27E0)) != 0 {
         return;
     }
     let world = platform::read_u32(0x8042_A18C) as usize;
     let routes = abi_call2!(0x8010_0430, world as u32, platform::read_u32(crate::platform::rel(0x8081_6D44usize))) as i32;
     let stops = abi_call2!(0x8010_0430, world as u32, platform::read_u32(crate::platform::rel(0x8081_6D54usize))) as i32;
-    platform::write_u32(this + 0x470, (routes - stops + 1) as u32);
+    koopa_ship.set_unk_470((routes - stops + 1) as u32);
 
     let mut config = crate::platform::GuestLocal::new( [0u32; 9]);
     let object = abi_call1!(0x802B_9210, 0x18) as usize;
@@ -821,7 +835,7 @@ pub unsafe fn fn_8076fc60(this: usize) {
             platform::read_f32(crate::platform::rel(0x8081_6C4C)),
             object as u32,
             routes as u32,
-            platform::read_u32(crate::platform::rel(0x8081_6C44)),
+            u32::from(platform::read_u8(crate::platform::rel(0x8081_6C44))),
         );
     }
     config[1] = platform::read_u32(crate::platform::rel(0x8081_6C34));
@@ -890,17 +904,18 @@ pub unsafe fn fn_8076fc60(this: usize) {
 /// `f64::from_bits(0x4330_0000_0000_0000 | (value ^ 0x8000_0000))` minus the
 /// double at `0x807CF318`. `// inferred:` the parsed number is a ship variant id.
 pub unsafe fn fn_8076ff80(this: usize) {
+    let koopa_ship = DaWmKoopaShip::at(this);
     let scene = platform::read_u32(0x8042_A18C);
     let name = platform::read_u32(crate::platform::rel(0x8081_6BA0));
     let found = abi_call3!(0x8010_0530, scene, name, 0);
 
-    platform::write_u8(this + 0x490, 0);
+    koopa_ship.set_unk_490(0);
 
     if found == 0 {
-        platform::write_f32(this + 0x480, platform::read_f32(0x8037_7DC8));
-        platform::write_f32(this + 0x484, platform::read_f32(0x8037_7DCC));
-        platform::write_f32(this + 0x488, platform::read_f32(0x8037_7DD0));
-        platform::write_f32(this + 0x48C, platform::read_f32(crate::platform::rel(0x807C_F2A4)));
+        koopa_ship.set_unk_480(platform::read_f32(0x8037_7DC8));
+        koopa_ship.set_unk_484(platform::read_f32(0x8037_7DCC));
+        koopa_ship.set_unk_488(platform::read_f32(0x8037_7DD0));
+        koopa_ship.set_unk_48c(platform::read_f32(crate::platform::rel(0x807C_F2A4)));
         return;
     }
 
@@ -930,21 +945,15 @@ pub unsafe fn fn_8076ff80(this: usize) {
     // subtract of the `0x43300000` magic double at 0x807CF318.
     let converted = f64::from_bits(0x4330_0000_0000_0000 | (value as u64 ^ 0x8000_0000))
         - read_f64(crate::platform::rel(0x807C_F318));
-    platform::write_f32(this + 0x48C, converted as f32);
+    koopa_ship.set_unk_48c(converted as f32);
 
-    abi_call3!(0x8010_06E0, scene, text, this + 0x480);
+    abi_call3!(DA_WM_MAP_GET_NODE_POS, scene, text, this + 0x480);
 
-    platform::write_f32(
-        this + 0x480,
-        platform::read_f32(this + 0x480) + platform::read_f32(crate::platform::rel(0x8081_6C8C)),
-    );
-    platform::write_f32(
-        this + 0x484,
-        platform::read_f32(this + 0x484) + platform::read_f32(crate::platform::rel(0x8081_6C90)),
-    );
-    let z = platform::read_f32(this + 0x488) + platform::read_f32(crate::platform::rel(0x8081_6C94));
-    platform::write_u8(this + 0x490, 1);
-    platform::write_f32(this + 0x488, z);
+    koopa_ship.set_unk_480(koopa_ship.unk_480() + platform::read_f32(crate::platform::rel(0x8081_6C8C)));
+    koopa_ship.set_unk_484(koopa_ship.unk_484() + platform::read_f32(crate::platform::rel(0x8081_6C90)));
+    let z = koopa_ship.unk_488() + platform::read_f32(crate::platform::rel(0x8081_6C94));
+    koopa_ship.set_unk_490(1);
+    koopa_ship.set_unk_488(z);
 
     abi_call1!(0x802B_9290, buffer);
 }
@@ -989,13 +998,16 @@ pub unsafe fn fn_8076ff80(this: usize) {
 /// dispatch is shared with [`fn_80770c50`], and the role of the arms is
 /// `// inferred:` from the `+0x39C`/`+0x3A0` rider pair and the Y integration.
 pub unsafe fn fn_8076eaa0(this: usize) -> u32 {
+    let koopa_ship = DaWmKoopaShip::at(this);
+    let body = DBaseActor::at(this);
+    let fbase = FBase::at(this);
     let manager = platform::read_u32(0x8042_A1AC);
-    let kind = platform::read_u32(this + 4) & 0xF;
+    let kind = fbase.params() & 0xF;
 
     if kind < 3 || kind > 4 {
         if kind == 0 || kind == 2 {
-            let value = abi_call1!(0x8010_15E0, manager);
-            let vtable = platform::read_u32(this + 0x60) as usize;
+            let value = abi_call1!(D_CS_SEQ_MNG_GET_CUT_NAME, manager);
+            let vtable = platform::read_u32(this + DaWmKoopaShip::OFFSET_VPTR) as usize;
             abi_call3!(
                 platform::read_u32(vtable + 0x60) as usize,
                 this,
@@ -1004,33 +1016,30 @@ pub unsafe fn fn_8076eaa0(this: usize) -> u32 {
             );
             crate::platform::in_frame(crate::platform::rel(0x8077_02A0u32), || fn_807702a0(this));
         } else if kind == 1 {
-            let value = abi_call1!(0x8010_15E0, manager);
+            let value = abi_call1!(D_CS_SEQ_MNG_GET_CUT_NAME, manager);
             abi_call3!(
                 crate::platform::rel(0x8076_F970),
                 this,
                 value,
                 platform::read_u8(manager as usize + 0x164)
             );
-            if platform::read_u8(this + 0x3A0) != 0 {
-                platform::write_i32(this + 0x39C, platform::read_i32(this + 0x39C) + 1);
+            if koopa_ship.unk_3a0() != 0 {
+                koopa_ship.set_unk_39c(koopa_ship.unk_39c() + 1);
             }
             abi_call2!(crate::platform::rel(0x8076_FB00), this, 0xFFFF_FFFF);
         }
     } else {
-        let value = abi_call1!(0x8010_15E0, manager);
+        let value = abi_call1!(D_CS_SEQ_MNG_GET_CUT_NAME, manager);
         abi_call3!(
             crate::platform::rel(0x8076_F970),
             this,
             value,
             platform::read_u8(manager as usize + 0x164)
         );
-        platform::write_f32(
-            this + 0xB0,
-            platform::read_f32(this + 0xB0) + platform::read_f32(this + 0x4BC),
-        );
+        body.pos().set_y(body.pos().y() + koopa_ship.unk_4bc());
     }
 
-    if platform::read_u8(this + 0x124) != 0 {
+    if body.draw_enabled() {
         // observed: 0x80770C50 recovers its owner from the `r3` its own
         // `_savegpr_27` prologue saves, so the owner must arrive in `r3`.
         abi_call1!(crate::platform::rel(0x8077_0C50), this);
@@ -1071,7 +1080,7 @@ pub unsafe fn fn_8076eaa0(this: usize) -> u32 {
 ///
 /// # Safety
 /// `this` must be a live, zeroed actor sized past `+0x448`; the archive and the
-/// resource manager at `0x8042A038` must be initialised.
+/// resource manager at `G_RES_MNG` must be initialised.
 ///
 /// # Confidence
 /// high - every call, displacement and string address was re-read from the raw
@@ -1079,13 +1088,14 @@ pub unsafe fn fn_8076eaa0(this: usize) -> u32 {
 /// by address. The two table entries are the C strings `cobKoopaShip`
 /// (`0x80816B90`) and `cobKoopaShipFloat` (`0x80816D18`).
 pub unsafe fn fn_8076ecf0(this: usize) {
-    // unknown: 0x8016A960 initialises an NW4R-style layout object; 0x80377C48 is
+    let koopa_ship = DaWmKoopaShip::at(this);
+    // unknown: 0x8016A960 initialises an NW4R-style layout object; G_GAME_HEAP is
     // the main.dol arena handle and 0x20 the alignment.
     abi_call6!(
-        0x8016_A960,
-        this + 0x184,
+        M_HEAP_ALLOCATOR_CREATE_FRM_HEAP_TO_CURRENT,
+        koopa_ship.heap_allocator_addr(),
         0xFFFF_FFFF,
-        platform::read_u32(0x8037_7C48),
+        platform::read_u32(G_GAME_HEAP),
         0,
         0x20,
         0,
@@ -1093,28 +1103,28 @@ pub unsafe fn fn_8076ecf0(this: usize) {
 
     // unknown: 0x800DF180 loads a BRRES from the current stage archive.
     let holder = crate::platform::GuestLocal::new( abi_call3!(
-        0x800D_F180,
-        platform::read_u32(0x8042_A038) + 4,
-        crate::platform::rel(0x8081_6D68u32),
-        crate::platform::rel(0x8081_6D58u32),
+        D_RES_GET_RES,
+        platform::read_u32(G_RES_MNG) + 4,
+        crate::platform::rel(STR_COBKOOPASHIP),
+        crate::platform::rel(STR_G3D_MODEL_BRRES),
     ));
     // observed: the C keeps the resource word in `local_24[0]` and passes that
     // slot's address; a single `u32` local reproduces it exactly.
-    let model = crate::platform::GuestLocal::new( abi_call2!(0x8023_9E30, (holder.as_ptr() as *const u32) as u32, crate::platform::rel(0x8081_6D68u32)));
+    let model = crate::platform::GuestLocal::new( abi_call2!(RES_FILE_GET_RES_MDL, (holder.as_ptr() as *const u32) as u32, crate::platform::rel(STR_COBKOOPASHIP)));
     abi_call6!(
-        0x8016_9D90,
-        this + 0x1A0,
+        MDL_CREATE,
+        koopa_ship.model_addr(),
         (model.as_ptr() as *const u32) as u32,
-        this + 0x184,
+        koopa_ship.heap_allocator_addr(),
         0x20,
         1,
         0,
     );
-    abi_call1!(0x800F_2A20, this + 0x1A0);
+    abi_call1!(0x800F_2A20, koopa_ship.model_addr());
 
     for i in 0..2usize {
         let part = crate::platform::GuestLocal::new( abi_call2!(
-            0x8023_A0B0,
+            RES_FILE_GET_RES_ANM_CHR,
             (holder.as_ptr() as *const u32) as u32,
             platform::read_u32(crate::platform::rel(0x8081_6D30) + i * 4),
         ));
@@ -1122,40 +1132,40 @@ pub unsafe fn fn_8076ecf0(this: usize) {
         // observed: the C's overlapping `local_34`/`local_38` pair is just
         // (model, part) in that order.
         abi_call5!(
-            0x8016_50D0,
+            ANM_CHR_CREATE,
             record,
             (model.as_ptr() as *const u32) as u32,
             (part.as_ptr() as *const u32) as u32,
-            this + 0x184,
+            koopa_ship.heap_allocator_addr(),
             0,
         );
         abi_call4!(
-            0x8016_51F0,
+            ANM_CHR_SET_ANM,
             record,
-            this + 0x1A0,
+            koopa_ship.model_addr(),
             (part.as_ptr() as *const u32) as u32,
             0,
         );
-        call_f32_u32(0x8016_80E0, platform::read_f32(crate::platform::rel(0x807C_F2A8)), record as u32);
+        call_f32_u32(BANM_SET_RATE, platform::read_f32(crate::platform::rel(0x807C_F2A8)), record as u32);
     }
 
     abi_call5!(
-        0x8016_5520,
+        ANM_CHR_BLEND_CREATE,
         this + 0x448,
         (model.as_ptr() as *const u32) as u32,
         8,
-        this + 0x184,
+        koopa_ship.heap_allocator_addr(),
         0,
     );
     crate::platform::in_frame(crate::platform::rel(0x8076_FC60u32), || fn_8076fc60(this));
     crate::platform::in_frame(crate::platform::rel(0x8076_FF80u32), || fn_8076ff80(this));
-    abi_call1!(0x8016_A9B0, this + 0x184);
+    abi_call1!(M_HEAP_ALLOCATOR_ADJUST_FRM_HEAP_RESTORE_CURRENT, koopa_ship.heap_allocator_addr());
     abi_call5!(
         0x800F_6710,
         this,
-        crate::platform::rel(0x8081_6D68u32),
-        crate::platform::rel(0x8081_6D58u32),
-        crate::platform::rel(0x8081_6D78u32),
+        crate::platform::rel(STR_COBKOOPASHIP),
+        crate::platform::rel(STR_G3D_MODEL_BRRES),
+        crate::platform::rel(STR_COBKOOPASHIP_SV),
         1,
     );
 }
@@ -1196,28 +1206,31 @@ pub unsafe fn fn_8076ecf0(this: usize) {
 /// dispatch decode literally. The `lha` loads are reproduced as
 /// `read_u16(..) as i16 as i32`.
 pub unsafe fn fn_8076f970(this: usize, event: i32, pressed: i32) {
+    let koopa_ship = DaWmKoopaShip::at(this);
+    let demo = DWmDemoActor::at(this);
+    let body = DBaseActor::at(this);
     if event == -1 {
         return;
     }
 
     if pressed != 0 {
         match event {
-            0x1A => platform::write_u8(this + 0x3A0, 0),
+            0x1A => koopa_ship.set_unk_3a0(0),
             0x3F => fn_80770680(this),
             0x94 => {
-                if platform::read_u8(this + 0x124) == 0
+                if !body.draw_enabled()
                     || platform::read_u8(0x8042_A24D) == 7
                 {
-                    platform::write_i32(this + 0x498, 0);
+                    koopa_ship.set_unk_498(0);
                 } else {
-                    platform::write_f32(this + 0x4BC, platform::read_f32(crate::platform::rel(0x8081_6C00)));
-                    platform::write_i32(this + 0x498, platform::read_u16(crate::platform::rel(0x8081_6C04)) as i16 as i32);
+                    koopa_ship.set_unk_4bc(platform::read_f32(crate::platform::rel(0x8081_6C00)));
+                    koopa_ship.set_unk_498(platform::read_u16(crate::platform::rel(0x8081_6C04)) as i16 as i32);
                 }
             }
             0x95 => {
-                platform::write_i32(this + 0x498, 0);
+                koopa_ship.set_unk_498(0);
                 if platform::read_u8(0x8042_A24D) != 7 {
-                    platform::write_i32(this + 0x498, platform::read_u16(crate::platform::rel(0x8081_6C0C)) as i16 as i32);
+                    koopa_ship.set_unk_498(platform::read_u16(crate::platform::rel(0x8081_6C0C)) as i16 as i32);
                 }
             }
             _ => {}
@@ -1227,24 +1240,24 @@ pub unsafe fn fn_8076f970(this: usize, event: i32, pressed: i32) {
     match event {
         0x3F => crate::platform::in_frame(crate::platform::rel(0x8077_06B0u32), || fn_807706b0(this)),
         0x94 => {
-            let hold = platform::read_i32(this + 0x498);
+            let hold = koopa_ship.unk_498();
             if hold < 1 {
                 actor_method0(this, 0x68);
             } else {
-                platform::write_i32(this + 0x498, hold - 1);
+                koopa_ship.set_unk_498(hold - 1);
             }
         }
         0x95 => {
-            if platform::read_u8(this + 0x4C0) != 0 {
-                let hold = platform::read_i32(this + 0x498);
+            if koopa_ship.unk_4c0() != 0 {
+                let hold = koopa_ship.unk_498();
                 if hold < 1 {
                     actor_method0(this, 0x68);
                 } else {
-                    platform::write_i32(this + 0x498, hold - 1);
+                    koopa_ship.set_unk_498(hold - 1);
                 }
             }
         }
-        _ => platform::write_u8(this + 0x139, 1),
+        _ => demo.set_unk_139(1),
     }
 }
 
@@ -1309,23 +1322,25 @@ pub unsafe fn fn_8076ec00(this: usize) -> u32 {
 /// all six stores are literal; `// unknown:` the contract of `0x80106B40` (the
 /// destination is a three-float vector, so it is treated as a position read).
 pub unsafe fn fn_8076fe70(this: usize) {
-    platform::write_u32(this + 0x474, 0);
-    platform::write_f32(this + 0x3CC, platform::read_f32(crate::platform::rel(0x8081_6C34)));
+    let koopa_ship = DaWmKoopaShip::at(this);
+    let body = DBaseActor::at(this);
+    koopa_ship.set_unk_474(0);
+    koopa_ship.set_unk_3cc(platform::read_f32(crate::platform::rel(0x8081_6C34)));
     let start = platform::read_f32(crate::platform::rel(0x807C_F2A4));
-    platform::write_f32(this + 0x3D0, start);
+    koopa_ship.set_unk_3d0(start);
 
     // observed: f1 still holds the 0.0 just stored to +0x3D0, and 0x80106B40
     // reads it as the distance along the route.
     let mut position = crate::platform::GuestLocal::new( [0f32; 3]);
     call_f32_u32x2(
-        0x8010_6B40,
+        D_WM_SPLINE_CALC_CURRENT_POINT,
         start,
         position.as_mut_ptr() as u32,
         platform::read_u32(crate::platform::rel(0x8083_27E0)),
     );
-    platform::write_f32(this + 0xAC, position[0]);
-    platform::write_f32(this + 0xB0, position[1]);
-    platform::write_f32(this + 0xB4, position[2]);
+    body.pos().set_x(position[0]);
+    body.pos().set_y(position[1]);
+    body.pos().set_z(position[2]);
 }
 
 /// Resolves the current `shipRoute` entry and hands it to `0x801006C0`.
@@ -1407,26 +1422,27 @@ pub unsafe fn fn_8076ff10(position: u32) {
 /// `r4` still holds the just-stored vtable at the `0x80069020` call, matching
 /// [`fn_8075a6c0`], which also passes only the object address.
 pub unsafe fn fn_8076e6c0(this: usize) -> usize {
+    let koopa_ship = DaWmKoopaShip::at(this);
     // observed: 0x800F5FD0 is the shared actor base constructor; its `this` is
     // lost by Ghidra in every call site, so it is passed explicitly.
-    abi_call1!(0x800F_5FD0, this);
-    platform::write_u32(this + 0x60, crate::platform::rel(0x8081_6ED8));
-    abi_call1!(0x8006_9020, this + 0x184);
-    abi_call1!(0x8016_9CD0, this + 0x1A0);
+    abi_call1!(D_WM_DEMO_ACTOR_CT, this);
+    platform::write_u32(this + DaWmKoopaShip::OFFSET_VPTR, crate::platform::rel(0x8081_6ED8));
+    abi_call1!(D_HEAP_ALLOCATOR_CT, koopa_ship.heap_allocator_addr());
+    abi_call1!(MDL_CT, koopa_ship.model_addr());
     abi_call1!(0x800F_DA50, this + 0x1EC);
     abi_call5!(
-        0x802D_C9A0,
+        CONSTRUCT_ARRAY,
         this + 0x3D8,
         crate::platform::rel(0x806F_0060u32),
         crate::platform::rel(0x8064_B270u32),
         0x38,
         2
     );
-    platform::write_u32(this + 0x448, 0x8032_95D8);
-    platform::write_u32(this + 0x44C, 0);
-    platform::write_u32(this + 0x450, 0);
-    abi_call1!(0x8016_A5E0, this + 0x454);
-    platform::write_u32(this + 0x448, crate::platform::rel(0x807F_EF40));
+    koopa_ship.set_unk_448(0x8032_95D8);
+    koopa_ship.set_unk_44c(0);
+    koopa_ship.set_unk_450(0);
+    abi_call1!(M_ALLOCATOR_CT, this + 0x454);
+    koopa_ship.set_unk_448(crate::platform::rel(0x807F_EF40));
     this
 }
 
@@ -1462,24 +1478,26 @@ pub unsafe fn fn_8076e6c0(this: usize) -> usize {
 /// high - the `-1` sentinel, the two signed halfword comparisons, the step
 /// advance and the `u16` stores are all literal.
 pub unsafe fn fn_8076fb00(this: usize, frame: i32) -> u32 {
+    let koopa_ship = DaWmKoopaShip::at(this);
+    let body = DBaseActor::at(this);
     let mut accepted = 0u32;
     if frame != -1 {
-        let current = platform::read_u16(this + 0x102) as i16 as i32;
-        let step = platform::read_u16(this + 0x494) as i16 as i32;
+        let current = body.angle().y() as i32;
+        let step = koopa_ship.unk_494() as i16 as i32;
         if current < frame && frame <= step + current {
             accepted = 1;
-            platform::write_u16(this + 0x102, frame as u16);
+            body.angle().set_y((frame) as i16);
         }
     }
-    let current = platform::read_u16(this + 0x102) as i16 as i32;
-    if current == platform::read_u16(this + 0x108) as i16 as i32 {
-        let step = platform::read_u16(this + 0x494) as i16 as i32;
-        platform::write_u16(this + 0x102, (current + step) as u16);
+    let current = body.angle().y() as i32;
+    if current == body.move_angle().y() as i32 {
+        let step = koopa_ship.unk_494() as i16 as i32;
+        body.angle().set_y(((current + step)) as i16);
     }
-    let current = platform::read_u16(this + 0x102) as i16;
-    platform::write_u16(this + 0x108, current as u16);
-    abi_call1!(0x8006_CC00, this);
-    abi_call1!(0x8006_CD40, this);
+    let current = body.angle().y();
+    body.move_angle().set_y((current) as i16);
+    abi_call1!(D_BASE_ACTOR_CALC_SPEED, this);
+    abi_call1!(D_BASE_ACTOR_POS_MOVE, this);
     accepted
 }
 
@@ -1519,6 +1537,8 @@ pub unsafe fn fn_8076fb00(this: usize, frame: i32) -> u32 {
 /// high - both float constants, the `0x10000` dividend and every offset are
 /// literal; the `0.0/0.0/1.0` local is an explicit three-word vector.
 pub unsafe fn fn_8076fba0(this: usize, frames: i32) {
+    let koopa_ship = DaWmKoopaShip::at(this);
+    let body = DBaseActor::at(this);
     // observed: the three-word local fed to 0x800F6410 is (0.0, 0.0, 1.0).
     let mut up = crate::platform::GuestLocal::new( [0.0f32; 3]);
     up[0] = platform::read_f32(crate::platform::rel(0x807C_F2A4));
@@ -1527,21 +1547,18 @@ pub unsafe fn fn_8076fba0(this: usize, frames: i32) {
     abi_call2!(0x800F_6410, this, up.as_mut_ptr() as u32);
 
     let rate = call_u32x2_f32(crate::platform::rel(0x8077_0620), this as u32, frames as u32);
-    platform::write_f32(this + 0x10C, rate);
-    platform::write_u16(this + 0x108, 0);
+    body.set_forward_speed(rate);
+    body.move_angle().set_y(0);
     // `divw` by zero frames gives 0 for this positive dividend (no trap).
-    platform::write_u16(this + 0x494, 0x1_0000i32.checked_div(frames).unwrap_or(0) as u16);
+    koopa_ship.set_unk_494(0x1_0000i32.checked_div(frames).unwrap_or(0) as u16);
 
-    let source = platform::read_u32(this + 0x1E0) as usize;
+    let source = koopa_ship.unk_1e0() as usize;
     let x = platform::read_f32(source + 0xAC);
-    platform::write_f32(this + 0xAC, x);
-    platform::write_f32(this + 0xB0, platform::read_f32(source + 0xB0));
-    platform::write_f32(this + 0xB4, platform::read_f32(source + 0xB4));
-    platform::write_f32(this + 0xAC, x - platform::read_f32(crate::platform::rel(0x8081_6BF4)));
-    platform::write_f32(
-        this + 0xB0,
-        platform::read_f32(source + 0xB0) + platform::read_f32(crate::platform::rel(0x8081_6BF0)),
-    );
+    body.pos().set_x(x);
+    body.pos().set_y(platform::read_f32(source + 0xB0));
+    body.pos().set_z(platform::read_f32(source + 0xB4));
+    body.pos().set_x(x - platform::read_f32(crate::platform::rel(0x8081_6BF4)));
+    body.pos().set_y(platform::read_f32(source + 0xB0) + platform::read_f32(crate::platform::rel(0x8081_6BF0)));
 }
 
 /// Appends every `shipRoute` record of the controller to its stop list.
@@ -1632,28 +1649,30 @@ pub unsafe fn fn_8076fda0(_this: usize) {
 /// high - the null guards, the vtable slot, all seven offsets and the signed
 /// `free > 0` test are literal.
 pub unsafe fn fn_8076e760(this: usize, free: i32) -> usize {
+    let koopa_ship = DaWmKoopaShip::at(this);
+    let demo = DWmDemoActor::at(this);
     if this != 0 {
-        let sub = platform::read_u32(this + 0x4B4) as usize;
-        platform::write_u32(this + 0x60, crate::platform::rel(0x8081_6ED8));
+        let sub = koopa_ship.unk_4b4() as usize;
+        platform::write_u32(this + DaWmKoopaShip::OFFSET_VPTR, crate::platform::rel(0x8081_6ED8));
         if sub != 0 {
             let vtable = platform::read_u32(sub) as usize;
             let slot = platform::read_u32(vtable + 8) as usize;
             abi_call2!(slot, sub, 1);
         }
         if this.wrapping_add(0x448) != 0 {
-            abi_call2!(0x8016_7EC0, this + 0x448, 0);
+            abi_call2!(BANM_DT, this + 0x448, 0);
         }
         abi_call4!(0x802D_CA98, this + 0x3D8, crate::platform::rel(0x8064_B270u32), 0x38, 2);
         abi_call2!(0x800F_DAC0, this + 0x1EC, 0xFFFF_FFFF);
-        abi_call2!(0x8016_9D20, this + 0x1A0, 0xFFFF_FFFF);
-        abi_call2!(0x8006_9060, this + 0x184, 0xFFFF_FFFF);
+        abi_call2!(MDL_DT, koopa_ship.model_addr(), 0xFFFF_FFFF);
+        abi_call2!(D_HEAP_ALLOCATOR_DT, koopa_ship.heap_allocator_addr(), 0xFFFF_FFFF);
         if this != 0 {
-            abi_call2!(0x8016_A340, this + 0x158, 0xFFFF_FFFF);
-            abi_call2!(0x8016_A780, this + 0x13C, 0xFFFF_FFFF);
-            abi_call2!(0x800F_2770, this, 0);
+            abi_call2!(SMDL_DT, demo.model_smdl_addr(), 0xFFFF_FFFF);
+            abi_call2!(M_HEAP_ALLOCATOR_DT, demo.heap_view_addr(), 0xFFFF_FFFF);
+            abi_call2!(D_WM_ACTOR_DT, this, 0);
         }
         if free > 0 {
-            abi_call1!(0x8016_2920, this);
+            abi_call1!(F_BASE_DL, this);
         }
     }
     this
@@ -1699,13 +1718,15 @@ pub unsafe fn fn_8076e760(this: usize, free: i32) -> usize {
 /// literal; the `0x4B4` word is an engine handle, so the exact meaning of its
 /// `+0xC` field is `// inferred:` from the `fadds`/`fsubs` height use.
 pub unsafe fn fn_8076ee60(this: usize) {
-    let handle = platform::read_u32(this + 0x4B4) as usize;
+    let koopa_ship = DaWmKoopaShip::at(this);
+    let body = DBaseActor::at(this);
+    let handle = koopa_ship.unk_4b4() as usize;
     let active = abi_call1!(0x8010_37C0, handle);
-    platform::write_u8(this + 0x4C0, active as u8);
+    koopa_ship.set_unk_4c0(active as u8);
 
-    let mut y = platform::read_f32(this + 0xB0);
+    let mut y = body.pos().y();
     let height = platform::read_f32(handle + 0x0C);
-    if platform::read_u8(this + 0x4B8) == 0 {
+    if koopa_ship.unk_4b8() == 0 {
         y -= height;
     } else {
         y += height;
@@ -1714,33 +1735,33 @@ pub unsafe fn fn_8076ee60(this: usize) {
     // observed: the three position words are the lost `f32` arguments of
     // 0x801C0BD0; Ghidra printed only the matrix pointer.
     call_f32x3_u32(
-        0x801C_0BD0,
-        platform::read_f32(this + 0xAC),
+        PSMTX_TRANS,
+        body.pos().x(),
         y,
-        platform::read_f32(this + 0xB4),
-        (this + 0x7C) as u32,
+        body.pos().z(),
+        body.matrix_addr(),
     );
 
     let mut angle_x = crate::platform::GuestLocal::new( [0u16; 2]);
     let mut angle_y = crate::platform::GuestLocal::new( [0u16; 2]);
     let mut angle_z = crate::platform::GuestLocal::new( [0u16; 2]);
-    angle_x[0] = platform::read_u16(this + 0x100);
-    angle_y[0] = platform::read_u16(this + 0x102);
-    angle_z[0] = platform::read_u16(this + 0x104);
+    angle_x[0] = body.angle().x() as u16;
+    angle_y[0] = body.angle().y() as u16;
+    angle_z[0] = body.angle().z() as u16;
     abi_call4!(
-        0x8016_EF50,
-        this + 0x7C,
+        M_MTX_ZX_YROT_M,
+        body.matrix_addr(),
         angle_x.as_mut_ptr() as u32,
         angle_y.as_mut_ptr() as u32,
         angle_z.as_mut_ptr() as u32
     );
 
-    abi_call2!(0x8016_A170, this + 0x1A0, this + 0x7C);
-    abi_call2!(0x8016_A150, this + 0x1A0, this + 0xDC);
-    abi_call2!(0x8016_A1A0, this + 0x1A0, 0);
+    abi_call2!(SCN_LEAF_SET_LOCAL_MTX, koopa_ship.model_addr(), body.matrix_addr());
+    abi_call2!(SCN_LEAF_SET_SCALE, koopa_ship.model_addr(), body.scale().addr);
+    abi_call2!(SCN_LEAF_CALC, koopa_ship.model_addr(), 0);
 
     call_f32x4_u32(
-        0x800F_6810,
+        D_WM_DEMO_ACTOR_CALC_SHADOW_800F6810,
         platform::read_f32(crate::platform::rel(0x807C_F2A4)),
         platform::read_f32(crate::platform::rel(0x807C_F2A8)),
         platform::read_f32(crate::platform::rel(0x8081_6BFC)),
@@ -1785,6 +1806,9 @@ pub unsafe fn fn_8076ee60(this: usize) {
 /// branch polarities were re-derived from the raw words; the helper calls use the
 /// existing `fn_8076xxxx` bodies with the register that body actually reads.
 pub unsafe fn fn_8076ef80(this: usize, state: i32, flag: i32) {
+    let koopa_ship = DaWmKoopaShip::at(this);
+    let demo = DWmDemoActor::at(this);
+    let body = DBaseActor::at(this);
     if state == -1 {
         return;
     }
@@ -1835,8 +1859,8 @@ pub unsafe fn fn_8076ef80(this: usize, state: i32, flag: i32) {
         }
 
         if state == 0x28 {
-            let ship = abi_call2!(0x8006_C500, 0x280, 0) as usize;
-            platform::write_u32(this + 0x1E4, ship as u32);
+            let ship = abi_call2!(D_BASE_SEARCH_BASE_BY_PROF_NAME, 0x280, 0) as usize;
+            koopa_ship.set_unk_1e4(ship as u32);
 
             // The target is the ship's position plus one table entry; the
             // explicit triple at 0x80816C1C..0x80816C24 replaces the table when
@@ -1855,90 +1879,90 @@ pub unsafe fn fn_8076ef80(this: usize, state: i32, flag: i32) {
                     platform::read_f32(entry + 8),
                 )
             };
-            platform::write_f32(this + 0x384, platform::read_f32(ship + 0xAC) + offset_x);
-            platform::write_f32(this + 0x388, platform::read_f32(ship + 0xB0) + offset_y);
-            platform::write_f32(this + 0x38C, platform::read_f32(ship + 0xB4) + offset_z);
+            koopa_ship.set_unk_384(platform::read_f32(ship + 0xAC) + offset_x);
+            koopa_ship.set_unk_388(platform::read_f32(ship + 0xB0) + offset_y);
+            koopa_ship.set_unk_38c(platform::read_f32(ship + 0xB4) + offset_z);
 
             if fn_8076fe40() == 0 {
-                platform::write_f32(this + 0xAC, offset_x);
-                platform::write_f32(this + 0xB0, offset_y);
-                platform::write_f32(this + 0xB4, offset_z);
-                let dx = platform::read_f32(this + 0x384) - offset_x;
-                let dz = platform::read_f32(this + 0x38C) - offset_z;
+                body.pos().set_x(offset_x);
+                body.pos().set_y(offset_y);
+                body.pos().set_z(offset_z);
+                let dx = koopa_ship.unk_384() - offset_x;
+                let dz = koopa_ship.unk_38c() - offset_z;
                 // observed: 0x801611C0 reads only f1/f2; the third slot is 0.
-                let angle = call_f32x2_u32(0x8016_11C0, dx, dz, 0) as u16;
-                platform::write_u16(this + 0x102, angle);
-                platform::write_u16(this + 0x108, angle);
+                let angle = call_f32x2_u32(C_M_ATAN2S, dx, dz, 0) as u16;
+                body.angle().set_y((angle) as i16);
+                body.move_angle().set_y((angle) as i16);
             } else {
                 crate::platform::in_frame(crate::platform::rel(0x8076_FE70u32), || fn_8076fe70(this));
             }
 
-            platform::write_f32(this + 0x10C, platform::read_f32(crate::platform::rel(0x807C_F2D8)));
+            body.set_forward_speed(platform::read_f32(crate::platform::rel(0x807C_F2D8)));
             let zero = platform::read_f32(crate::platform::rel(0x807C_F2A4));
-            platform::write_f32(this + 0x114, zero);
-            platform::write_f32(this + 0x118, zero);
+            body.set_gravity(zero);
+            body.set_fall_speed_limit(zero);
             let view = fn_80789b10(platform::read_u8(0x8042_A24D) as i32);
             let object = fn_80789a80(view, 0, 0) as usize;
             platform::write_u8(object + 0x124, 0);
-            platform::write_u8(this + 0x3C8, 0);
+            koopa_ship.set_unk_3c8(0);
         } else if state == 0x29 {
             let selector = (call0_ret(0x800F_C040) == 0) as u32;
-            platform::write_u32(this + 0x3D4, selector);
+            koopa_ship.set_unk_3d4(selector);
             if (abi_call1!(0x8010_1630, platform::read_u32(0x8042_A1AC)) as i32) > 0 {
                 fn_80770830(this);
             }
         } else if state == 0x2B {
-            let vehicle = abi_call2!(0x8006_C500, 0x272, 0) as usize;
-            platform::write_u32(this + 0x1E0, vehicle as u32);
+            let vehicle = abi_call2!(D_BASE_SEARCH_BASE_BY_PROF_NAME, 0x272, 0) as usize;
+            koopa_ship.set_unk_1e0(vehicle as u32);
             if vehicle == 0 {
                 // No vehicle: shift the target by one kilometre along x or z.
                 if call0_ret(0x800F_C040) == 0 {
-                    let z = platform::read_f32(this + 0x38C) - platform::read_f32(crate::platform::rel(0x807C_F2E8));
-                    platform::write_f32(this + 0x38C, z);
+                    let z = koopa_ship.unk_38c() - platform::read_f32(crate::platform::rel(0x807C_F2E8));
+                    koopa_ship.set_unk_38c(z);
                 } else {
-                    let x = platform::read_f32(this + 0x384) + platform::read_f32(crate::platform::rel(0x807C_F2E8));
-                    platform::write_f32(this + 0x384, x);
+                    let x = koopa_ship.unk_384() + platform::read_f32(crate::platform::rel(0x807C_F2E8));
+                    koopa_ship.set_unk_384(x);
                 }
             } else {
-                platform::write_f32(this + 0x384, platform::read_f32(vehicle + 0xAC));
-                platform::write_f32(this + 0x38C, platform::read_f32(vehicle + 0xB4));
+                koopa_ship.set_unk_384(platform::read_f32(vehicle + 0xAC));
+                koopa_ship.set_unk_38c(platform::read_f32(vehicle + 0xB4));
                 let y = platform::read_f32(vehicle + 0xB0) + platform::read_f32(crate::platform::rel(0x807C_F2DC));
-                platform::write_f32(this + 0x388, y);
-                let upper = platform::read_f32(crate::platform::rel(0x807C_F2B4)) + platform::read_f32(this + 0xB0);
+                koopa_ship.set_unk_388(y);
+                let upper = platform::read_f32(crate::platform::rel(0x807C_F2B4)) + body.pos().y();
                 if y > upper {
-                    platform::write_f32(this + 0xEC, platform::read_f32(crate::platform::rel(0x807C_F2E0)));
+                    body.speed().set_y(platform::read_f32(crate::platform::rel(0x807C_F2E0)));
                 } else {
-                    let lower = platform::read_f32(this + 0xB0) - platform::read_f32(crate::platform::rel(0x807C_F2B4));
+                    let lower = body.pos().y() - platform::read_f32(crate::platform::rel(0x807C_F2B4));
                     if y < lower {
-                        platform::write_f32(this + 0xEC, platform::read_f32(crate::platform::rel(0x807C_F2E4)));
+                        body.speed().set_y(platform::read_f32(crate::platform::rel(0x807C_F2E4)));
                     }
                 }
             }
-            let angle = abi_call2!(0x8016_0E80, this + 0xAC, this + 0x384);
-            platform::write_u16(this + 0x392, angle as u16);
-            platform::write_u32(this + 0x398, 0);
+            let angle = abi_call2!(C_LIB_TARGET_ANGLE_Y, body.pos().addr, this + 0x384);
+            koopa_ship.set_unk_392(angle as u16);
+            koopa_ship.set_unk_398(0);
         } else if state == 0x2E {
-            let vehicle = abi_call2!(0x8006_C500, 0x272, 0) as usize;
-            platform::write_u32(this + 0x1E0, vehicle as u32);
+            let vehicle = abi_call2!(D_BASE_SEARCH_BASE_BY_PROF_NAME, 0x272, 0) as usize;
+            koopa_ship.set_unk_1e0(vehicle as u32);
             crate::platform::in_frame(crate::platform::rel(0x8076_FBA0u32), || fn_8076fba0(this, platform::read_u16(crate::platform::rel(0x8081_6C5C)) as i16 as i32));
             crate::platform::in_frame(crate::platform::rel(0x8076_FB00u32), || fn_8076fb00(this, -1));
         } else if state == 0x2F {
-            platform::write_i32(this + 0x498, platform::read_u16(crate::platform::rel(0x8081_6C5E)) as i16 as i32);
-            platform::write_i32(this + 0x49C, 0x78);
-            platform::write_i32(this + 0x478, 1);
+            koopa_ship.set_unk_498(platform::read_u16(crate::platform::rel(0x8081_6C5E)) as i16 as i32);
+            koopa_ship.set_unk_49c(0x78);
+            koopa_ship.set_unk_478(1);
         }
     }
 
     match state {
-        0x28 => platform::write_u8(this + 0x139, 1),
+        0x28 => demo.set_unk_139(1),
         0x29 => {
             let context = platform::read_u32(0x8042_A1AC);
             let count = abi_call1!(0x8010_1630, context) as i32;
             let matched = if count > 0 { crate::platform::in_frame(crate::platform::rel(0x8077_0840u32), || fn_80770840(this)) } else { 0 };
             if (count > 0 && matched != 0) || abi_call1!(0x8010_1630, context) == 0 {
                 if fn_8076fe40() == 0 {
-                    platform::call1(0x8006_CC00, this as u32);
-                    abi_call1!(0x8006_CD40, this);
+                    platform::call1(D_BASE_ACTOR_CALC_SPEED, this as u32);
+                    abi_call1!(D_BASE_ACTOR_POS_MOVE, this);
                 } else {
                     let mut buffer = crate::platform::GuestLocal::new( [0u32; 3]);
                     // observed: 0x8076FEF0 only forwards its r3 as the third
@@ -1947,24 +1971,24 @@ pub unsafe fn fn_8076ef80(this: usize, state: i32, flag: i32) {
                     // observed: `addi r4,r1,32` (the buffer) for 0x807700F0.
                     if crate::platform::in_frame(crate::platform::rel(0x8077_00F0u32), || fn_807700f0(this, buffer.as_ptr() as usize)) != 0 {
                         let object = abi_call2!(
-                            0x8006_C500,
-                            abi_call1!(0x800F_D180, platform::read_u8(0x8042_A24D) as u32)
+                            D_BASE_SEARCH_BASE_BY_PROF_NAME,
+                            abi_call1!(D_WM_LIB_GET_WORLD_BOSS_PROF_ID, platform::read_u8(0x8042_A24D) as u32)
                                 & 0xFFFF,
                             0
                         ) as usize;
-                        platform::write_u32(object + 0xAC, platform::read_u32(this + 0xAC));
-                        platform::write_u32(object + 0xB0, platform::read_u32(this + 0xB0));
-                        platform::write_u32(object + 0xB4, platform::read_u32(this + 0xB4));
-                        platform::write_u8(this + 0x139, 1);
+                        platform::write_u32(object + 0xAC, body.pos().x().to_bits());
+                        platform::write_u32(object + 0xB0, body.pos().y().to_bits());
+                        platform::write_u32(object + 0xB4, body.pos().z().to_bits());
+                        demo.set_unk_139(1);
                     }
                 }
             }
 
-            if platform::read_u8(this + 0x3C8) == 0 {
+            if koopa_ship.unk_3c8() == 0 {
                 let mut probe = crate::platform::GuestLocal::new( [0f32; 3]);
-                abi_call2!(0x800F_9CD0, probe.as_mut_ptr() as u32, this + 0xAC);
+                abi_call2!(D_WM_LIB_PROJECT_SCREEN_POS, probe.as_mut_ptr() as u32, body.pos().addr);
                 abi_call1!(0x800F_9D30, probe.as_mut_ptr() as u32);
-                let axis = platform::read_u32(this + 0x3D4);
+                let axis = koopa_ship.unk_3d4();
                 let mut armed = false;
                 if axis == 0 {
                     armed = probe[0] > platform::read_f32(crate::platform::rel(0x807C_F2A4));
@@ -1972,26 +1996,17 @@ pub unsafe fn fn_8076ef80(this: usize, state: i32, flag: i32) {
                     armed = probe[1] > platform::read_f32(crate::platform::rel(0x807C_F2A4));
                 }
                 if armed {
-                    let first = platform::read_u32(this + 0x1E4);
+                    let first = koopa_ship.unk_1e4();
                     if first != 0 {
-                        platform::write_u32(this + 0x3BC, platform::read_u32(first as usize + 0xAC));
-                        platform::write_u32(this + 0x3C0, platform::read_u32(first as usize + 0xB0));
-                        platform::write_u32(this + 0x3C4, platform::read_u32(first as usize + 0xB4));
+                        koopa_ship.set_unk_3bc(platform::read_u32(first as usize + 0xAC));
+                        koopa_ship.set_unk_3c0(platform::read_u32(first as usize + 0xB0));
+                        koopa_ship.set_unk_3c4(platform::read_u32(first as usize + 0xB4));
                     } else {
-                        let second = platform::read_u32(this + 0x1E8);
+                        let second = koopa_ship.unk_1e8();
                         if second != 0 {
-                            platform::write_u32(
-                                this + 0x3BC,
-                                platform::read_u32(second as usize + 0xAC),
-                            );
-                            platform::write_u32(
-                                this + 0x3C0,
-                                platform::read_u32(second as usize + 0xB0),
-                            );
-                            platform::write_u32(
-                                this + 0x3C4,
-                                platform::read_u32(second as usize + 0xB4),
-                            );
+                            koopa_ship.set_unk_3bc(platform::read_u32(second as usize + 0xAC));
+                            koopa_ship.set_unk_3c0(platform::read_u32(second as usize + 0xB0));
+                            koopa_ship.set_unk_3c4(platform::read_u32(second as usize + 0xB4));
                         }
                     }
                     platform::write_u32(manager + 0x604, 2);
@@ -1999,54 +2014,54 @@ pub unsafe fn fn_8076ef80(this: usize, state: i32, flag: i32) {
                     platform::write_u32(manager + 0x5F0, platform::read_u32(this));
                     platform::write_u8(manager + 0x624, 0);
                     platform::write_u32(manager + 0x608, 0);
-                    platform::write_u8(this + 0x3C8, 1);
+                    koopa_ship.set_unk_3c8(1);
                 }
             }
 
             if fn_8076fe40() != 0 {
                 return;
             }
-            let dx = platform::read_f32(this + 0x384) - platform::read_f32(this + 0xAC);
-            let dz = platform::read_f32(this + 0x38C) - platform::read_f32(this + 0xB4);
+            let dx = koopa_ship.unk_384() - body.pos().x();
+            let dz = koopa_ship.unk_38c() - body.pos().z();
             // unknown: 0x802BE470 is the vector length used by fn_8076fef0.
-            let distance = call_f32_u32x2_f32(0x802B_E470, dx * dx + dz * dz, 0, 0);
+            let distance = call_f32_u32x2_f32(MATH_FLOAT_SQRT, dx * dx + dz * dz, 0, 0);
             if distance < platform::read_f32(crate::platform::rel(0x807C_F2EC)) {
                 let object = abi_call2!(
-                    0x8006_C500,
-                    abi_call1!(0x800F_D180, platform::read_u8(0x8042_A24D) as u32) & 0xFFFF,
+                    D_BASE_SEARCH_BASE_BY_PROF_NAME,
+                    abi_call1!(D_WM_LIB_GET_WORLD_BOSS_PROF_ID, platform::read_u8(0x8042_A24D) as u32) & 0xFFFF,
                     0
                 ) as usize;
-                platform::write_u32(object + 0xAC, platform::read_u32(this + 0xAC));
-                platform::write_u32(object + 0xB0, platform::read_u32(this + 0xB0));
-                platform::write_u32(object + 0xB4, platform::read_u32(this + 0xB4));
-                platform::write_u8(this + 0x139, 1);
+                platform::write_u32(object + 0xAC, body.pos().x().to_bits());
+                platform::write_u32(object + 0xB0, body.pos().y().to_bits());
+                platform::write_u32(object + 0xB4, body.pos().z().to_bits());
+                demo.set_unk_139(1);
             }
         }
-        0x2B => match platform::read_u32(this + 0x398) {
+        0x2B => match koopa_ship.unk_398() {
             0 => {
                 if fn_8076fe40() == 0 {
                     abi_call5!(
-                        0x8015_F200,
+                        S_LIB_ADD_CALC_ANGLE,
                         this + 0x102,
-                        platform::read_u16(this + 0x392) as i16 as i32,
+                        koopa_ship.unk_392() as i16 as i32,
                         0x0F,
                         0x800,
                         0x80
                     );
-                    platform::write_u16(this + 0x108, platform::read_u16(this + 0x102));
-                    if platform::read_u16(this + 0x102) == platform::read_u16(this + 0x392) {
-                        platform::write_u32(this + 0x398, 1);
+                    body.move_angle().set_y((body.angle().y()) as i16);
+                    if (body.angle().y() as u16) == koopa_ship.unk_392() {
+                        koopa_ship.set_unk_398(1);
                     }
                 } else {
-                    platform::write_u32(this + 0x398, 1);
+                    koopa_ship.set_unk_398(1);
                 }
             }
             1 => {
                 if fn_8076fe40() == 0 {
-                    platform::call1(0x8006_CC00, this as u32);
-                    abi_call1!(0x8006_CD40, this);
+                    platform::call1(D_BASE_ACTOR_CALC_SPEED, this as u32);
+                    abi_call1!(D_BASE_ACTOR_POS_MOVE, this);
                     let _ = call_f32x4_u32(
-                        0x8015_F140,
+                        S_LIB_ADD_CALC,
                         platform::read_f32(crate::platform::rel(0x807C_F2F0)),
                         platform::read_f32(crate::platform::rel(0x807C_F2F4)),
                         platform::read_f32(crate::platform::rel(0x807C_F2F8)),
@@ -2054,7 +2069,7 @@ pub unsafe fn fn_8076ef80(this: usize, state: i32, flag: i32) {
                         (this + 0x10C) as u32,
                     );
                     let _ = call_f32x4_u32(
-                        0x8015_F140,
+                        S_LIB_ADD_CALC,
                         platform::read_f32(crate::platform::rel(0x807C_F300)),
                         platform::read_f32(crate::platform::rel(0x807C_F2F4)),
                         platform::read_f32(crate::platform::rel(0x807C_F304)),
@@ -2062,7 +2077,7 @@ pub unsafe fn fn_8076ef80(this: usize, state: i32, flag: i32) {
                         (this + 0xEC) as u32,
                     );
                     let mut probe = crate::platform::GuestLocal::new( [0f32; 3]);
-                    abi_call2!(0x800F_9CD0, probe.as_mut_ptr() as u32, this + 0xAC);
+                    abi_call2!(D_WM_LIB_PROJECT_SCREEN_POS, probe.as_mut_ptr() as u32, body.pos().addr);
                     let counter = platform::read_u16(
                         platform::read_u32(0x8042_A480) as usize + 4,
                     );
@@ -2078,7 +2093,7 @@ pub unsafe fn fn_8076ef80(this: usize, state: i32, flag: i32) {
                         platform::write_u32(manager + 0x5F0, 0);
                         platform::write_u8(manager + 0x624, 0);
                         platform::write_u32(manager + 0x608, 0);
-                        platform::write_u32(this + 0x398, 2);
+                        koopa_ship.set_unk_398(2);
                     }
                 } else {
                     let mut buffer = crate::platform::GuestLocal::new( [0u32; 3]);
@@ -2091,12 +2106,12 @@ pub unsafe fn fn_8076ef80(this: usize, state: i32, flag: i32) {
                         platform::write_u32(manager + 0x5F0, 0);
                         platform::write_u8(manager + 0x624, 0);
                         platform::write_u32(manager + 0x608, 0);
-                        platform::write_u32(this + 0x398, 2);
+                        koopa_ship.set_unk_398(2);
                     }
                 }
             }
             2 => {
-                platform::write_u8(this + 0x124, 0);
+                body.set_draw_enabled(false);
                 // inferred: 0x8076E660(kind) is the spawn-by-type factory; kind 3
                 // is the seven-player-mode ride, kind 1 the two-player one.
                 let spawned = if platform::read_u8(0x8042_A24D) == 7 {
@@ -2109,16 +2124,16 @@ pub unsafe fn fn_8076ef80(this: usize, state: i32, flag: i32) {
                     platform::write_u32(crate::platform::rel(0x8083_27EC), (spawned + 0xAC) as u32);
                     platform::write_u16(crate::platform::rel(0x8083_27E8), platform::read_u16(crate::platform::rel(0x8083_27E8)) & 0xFFFE);
                 }
-                platform::write_u8(this + 0x139, 1);
+                demo.set_unk_139(1);
             }
             _ => {}
         },
         0x2F => {
-            if platform::read_i32(this + 0x478) == 0x0C {
+            if koopa_ship.unk_478() == 0x0C {
                 actor_method0(this, 0x68);
             }
         }
-        _ => platform::write_u8(this + 0x139, 1),
+        _ => demo.set_unk_139(1),
     }
 }
 
@@ -2221,6 +2236,8 @@ pub unsafe fn fn_80770c50(owner: usize) {
 /// medium - the guard, both position sources and the compare are literal;
 /// `0x801C1650`/`0x802BE470` remain address-only calls.
 pub unsafe fn fn_80770d90(actor: usize) -> u32 {
+    let body = DBaseActor::at(actor);
+    let fbase = FBase::at(actor);
     let player = platform::read_u32(0x8042_A1A0) as usize;
 
     let mut other = crate::platform::GuestLocal::new( [0u32; 3]);
@@ -2229,16 +2246,16 @@ pub unsafe fn fn_80770d90(actor: usize) -> u32 {
     other[2] = platform::read_u32(player + 0xB4);
 
     let mut probe = crate::platform::GuestLocal::new( [0u32; 3]);
-    if (platform::read_u32(actor + 4) & 0xF) == 1 {
-        let carrier = abi_call2!(0x8016_2D50, 0x272, 0) as usize;
+    if (fbase.params() & 0xF) == 1 {
+        let carrier = abi_call2!(F_MANAGER_SEARCH_BASE_BY_PROF_NAME, 0x272, 0) as usize;
         if carrier == 0 {
             return 0;
         }
         probe[0] = platform::read_u32(carrier + 0xAC);
         probe[2] = platform::read_u32(carrier + 0xB4);
     } else {
-        probe[0] = platform::read_u32(actor + 0xAC);
-        probe[2] = platform::read_u32(actor + 0xB4);
+        probe[0] = body.pos().x().to_bits();
+        probe[2] = body.pos().z().to_bits();
     }
     probe[1] = platform::read_u32(crate::platform::rel(0x807C_F2A4));
 
@@ -2284,19 +2301,21 @@ pub unsafe fn fn_80770d90(actor: usize) -> u32 {
 /// `// unknown:` the `0x24` effect id; `0x80105440` is the same six-argument
 /// effect spawner used at `0x8077...` (`abi_call6!`).
 pub unsafe fn fn_80770be0(this: usize) {
+    let body = DBaseActor::at(this);
+    let fbase = FBase::at(this);
     platform::write_u16(crate::platform::rel(0x8083_27E8), 0);
-    let kind = platform::read_u32(this + 4) & 0xF;
+    let kind = fbase.params() & 0xF;
     if kind == 0 || kind == 2 {
         platform::write_u16(crate::platform::rel(0x8083_27E8), 1);
     }
 
-    platform::write_u32(crate::platform::rel(0x8083_27EC), (this + 0xAC) as u32);
-    platform::write_f32(crate::platform::rel(0x8083_27F0), platform::read_f32(this + 0xAC));
-    platform::write_f32(crate::platform::rel(0x8083_27F4), platform::read_f32(this + 0xB0));
-    platform::write_f32(crate::platform::rel(0x8083_27F8), platform::read_f32(this + 0xB4));
+    platform::write_u32(crate::platform::rel(0x8083_27EC), body.pos().addr);
+    platform::write_f32(crate::platform::rel(0x8083_27F0), body.pos().x());
+    platform::write_f32(crate::platform::rel(0x8083_27F4), body.pos().y());
+    platform::write_f32(crate::platform::rel(0x8083_27F8), body.pos().z());
 
     abi_call6!(
-        0x8010_5440,
+        D_WM_SE_MANAGER_PLAY_SOUND_80105440,
         platform::read_u32(0x8042_A27C),
         0x24u32,
         crate::platform::rel(0x8083_27E8u32),
@@ -2337,7 +2356,7 @@ pub unsafe fn fn_80770be0(this: usize) {
 pub unsafe fn fn_8076e660(kind: u32) -> u32 {
     let mut previous = 0u32;
     loop {
-        let found = abi_call2!(0x8016_2D50, 0x284, previous);
+        let found = abi_call2!(F_MANAGER_SEARCH_BASE_BY_PROF_NAME, 0x284, previous);
         if found == 0 {
             return 0;
         }

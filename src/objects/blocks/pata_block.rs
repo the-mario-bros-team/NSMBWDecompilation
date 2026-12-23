@@ -7,6 +7,8 @@
 
 use crate::game::enemies::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DActor, DBaseActor};
+use crate::game::layouts::{DaEnBlockMain, DaEnPataBlock, FBase};
 
 
 /// Frame step that integrates the three offsets into the position block.
@@ -30,11 +32,11 @@ use crate::game::layouts::DBase;
 /// # Confidence
 /// high - one vtable call, three adds and one tail helper.
 pub unsafe fn fn_80ade300(this: usize) {
-    let vtable = platform::read_u32(this + 0x6B8) as usize;
-    let _ = call1(platform::read_u32(vtable + 0x1C) as usize, (this + 0x6B8) as u32);
-    write_f32(this + 0x888, read_f32(this + 0x888) + crate::game::layouts::DBaseActor::at(this as usize).speed().x());
-    write_f32(this + 0x88C, read_f32(this + 0x88C) + crate::game::layouts::DBaseActor::at(this as usize).speed().y());
-    write_f32(this + 0x890, read_f32(this + 0x890) + crate::game::layouts::DBaseActor::at(this as usize).speed().z());
+    let vtable = DaEnPataBlock::at(this).model_node() as usize;
+    let _ = call1(platform::read_u32(vtable + 0x1C) as usize, (this + DaEnPataBlock::OFFSET_MODEL_NODE) as u32);
+    write_f32(this + DaEnPataBlock::OFFSET_ACCUM_POSITION, DaEnPataBlock::at(this).accum_position().x() + crate::game::layouts::DBaseActor::at(this as usize).speed().x());
+    write_f32(this + DaEnPataBlock::OFFSET_ACCUM_POSITION + 4, DaEnPataBlock::at(this).accum_position().y() + crate::game::layouts::DBaseActor::at(this as usize).speed().y());
+    write_f32(this + DaEnPataBlock::OFFSET_ACCUM_POSITION + 8, DaEnPataBlock::at(this).accum_position().z() + crate::game::layouts::DBaseActor::at(this as usize).speed().z());
     call1(crate::platform::rel(W130_FN_80ADDA40), this as u32);
 }
 
@@ -58,8 +60,8 @@ pub unsafe fn fn_80ade300(this: usize) {
 /// # Confidence
 /// high - the whole body is those two calls.
 pub unsafe fn fn_80ade450(this: usize) {
-    let vtable = platform::read_u32(this + 0x6B8) as usize;
-    let _ = call1(platform::read_u32(vtable + 0x1C) as usize, (this + 0x6B8) as u32);
+    let vtable = DaEnPataBlock::at(this).model_node() as usize;
+    let _ = call1(platform::read_u32(vtable + 0x1C) as usize, (this + DaEnPataBlock::OFFSET_MODEL_NODE) as u32);
     call1(crate::platform::rel(W130_FN_80ADDA40), this as u32);
 }
 
@@ -84,10 +86,10 @@ pub unsafe fn fn_80ade450(this: usize) {
 /// high - the dispatch, the before/after read of `+0xAC` and the `fcmpo`/`cror`
 /// predicate are literal; the single `psq_st` pairs only spill `f31`.
 pub unsafe fn fn_80ade3a0(this: usize) {
-    let sub_object = platform::read_u32(this + 0x6B8) as usize;
+    let sub_object = DaEnPataBlock::at(this).model_node() as usize;
     let _ = call1(
         platform::read_u32(sub_object + 0x1C) as usize,
-        (this + 0x6B8) as u32,
+        (this + DaEnPataBlock::OFFSET_MODEL_NODE) as u32,
     );
 
     let before = crate::game::layouts::DBaseActor::at(this as usize).pos().x();
@@ -207,8 +209,8 @@ pub unsafe fn fn_80adeac0(first: u32, second: u32) {
 /// `0x8042BB08`/`0x8042BB0C` live in `main.dol` and their values are outside
 /// this REL. The `+0x348` byte is `(task >> 8) & 1` (`rlwinm r11,r0,24,31,31`).
 pub unsafe fn fn_80add350(this: usize) -> i32 {
-    let x = read_f32(this + 0xAC);
-    let y = read_f32(this + 0xB0);
+    let x = DBaseActor::at(this).pos().x();
+    let y = DBaseActor::at(this).pos().y();
     let hit = call4(
         W130_FN_80077810,
         platform::read_u32(W130_PTR_80429DD0),
@@ -221,32 +223,32 @@ pub unsafe fn fn_80add350(this: usize) -> i32 {
         return 0;
     }
 
-    write_f32(this + 0xB4, read_f32(crate::platform::rel(W130_DAT_80B30B30)));
+    DBaseActor::at(this).pos().set_z(read_f32(crate::platform::rel(W130_DAT_80B30B30)));
     call1(crate::platform::rel(W130_FN_80ADD570), this as u32);
 
-    let task = platform::read_u32(this + 4);
+    let task = FBase::at(this).params();
     let one = read_f32(crate::platform::rel(W130_DAT_80B30B34));
     let zero = read_f32(crate::platform::rel(W130_DAT_80B30B38));
-    write_f32(this + 0xDC, one);
-    write_f32(this + 0xE0, one);
-    write_f32(this + 0xE4, one);
-    write_f32(this + 0x320, zero);
-    write_f32(this + 0x324, read_f32(crate::platform::rel(W130_DAT_80B30B3C)));
-    write_f32(this + 0x318, zero);
-    write_f32(this + 0x31C, zero);
-    write_f32(this + 0x328, read_f32(W130_DAT_EXT_8042BB08));
-    write_f32(this + 0x32C, read_f32(W130_DAT_EXT_8042BB0C));
-    platform::write_u8(this + 0x348, ((task >> 8) & 1) as u8);
-    platform::write_u32(this + 0x878, task & 0xF);
+    DBaseActor::at(this).scale().set_x(one);
+    DBaseActor::at(this).scale().set_y(one);
+    DBaseActor::at(this).scale().set_z(one);
+    DActor::at(this).visible_offset().set_x(zero);
+    DActor::at(this).visible_offset().set_y(read_f32(crate::platform::rel(W130_DAT_80B30B3C)));
+    DActor::at(this).visible_size().set_x(zero);
+    DActor::at(this).visible_size().set_y(zero);
+    DActor::at(this).unk_328().set_x(read_f32(W130_DAT_EXT_8042BB08));
+    DActor::at(this).unk_328().set_y(read_f32(W130_DAT_EXT_8042BB0C));
+    DActor::at(this).set_facing(((task >> 8) & 1) as u8);
+    DaEnPataBlock::at(this).set_effect_kind(task & 0xF);
 
     // 0x80ADD474: both position triples are copies of `+0xAC..+0xB4`.
-    let z = read_f32(this + 0xB4);
-    write_f32(this + 0x888, x);
-    write_f32(this + 0x88C, y);
-    write_f32(this + 0x890, z);
-    write_f32(this + 0x87C, x);
-    write_f32(this + 0x880, y);
-    write_f32(this + 0x884, z);
+    let z = DBaseActor::at(this).pos().z();
+    DaEnPataBlock::at(this).accum_position().set_x(x);
+    DaEnPataBlock::at(this).accum_position().set_y(y);
+    DaEnPataBlock::at(this).accum_position().set_z(z);
+    DaEnPataBlock::at(this).rest_position().set_x(x);
+    DaEnPataBlock::at(this).rest_position().set_y(y);
+    DaEnPataBlock::at(this).rest_position().set_z(z);
 
     let _ = call12_f64x4(
         W130_FN_8007FA40,
@@ -263,14 +265,14 @@ pub unsafe fn fn_80add350(this: usize) -> i32 {
         0,
         0,
     );
-    platform::write_u32(this + 0x860, 0x260);
+    DaEnPataBlock::at(this).set_unk_860(0x260);
     call1(W130_FN_8007F900, (this + 0x790) as u32);
 
     let sea = call2_f64_2u32(
         W130_FN_80075270,
         x as f64,
         y as f64,
-        platform::read_u8(this + 0x38F) as u32,
+        DActor::at(this).layer() as u32,
         0,
     );
     let clip = if sea == 0 {
@@ -290,7 +292,7 @@ pub unsafe fn fn_80add350(this: usize) -> i32 {
     call3_f64(
         W130_FN_80169F80,
         read_f32(crate::platform::rel(W130_DAT_80B30B38)) as f64,
-        (this + 0x6B8) as u32,
+        (this + DaEnPataBlock::OFFSET_MODEL_NODE) as u32,
         (this + 0x734) as u32,
     );
     let cell = (task >> 12) & 3;
@@ -350,23 +352,23 @@ pub unsafe fn fn_80add570(this: usize) {
         crate::platform::rel(W130_STR_BLOCK_PATA_BRRES),
         crate::platform::rel(W130_STR_BLOCK_PATA),
     );
-    platform::write_u32(this + 0x6B4, model);
+    DaEnPataBlock::at(this).set_model(model);
 
-    let mut node = crate::platform::GuestLocal::new( [call2(W130_FN_80239E30, (this + 0x6B4) as u32, crate::platform::rel(W130_STR_BLOCK_PATA))]);
+    let mut node = crate::platform::GuestLocal::new( [call2(W130_FN_80239E30, (this + DaEnPataBlock::OFFSET_MODEL) as u32, crate::platform::rel(W130_STR_BLOCK_PATA))]);
     call6(
         W130_FN_80169D90,
-        (this + 0x6B8) as u32,
+        (this + DaEnPataBlock::OFFSET_MODEL_NODE) as u32,
         node.as_mut_ptr() as u32,
         (this + 0x698) as u32,
         0x23,
         1,
         0,
     );
-    call1(W130_FN_80064BF0, (this + 0x6B8) as u32);
+    call1(W130_FN_80064BF0, (this + DaEnPataBlock::OFFSET_MODEL_NODE) as u32);
 
     // 0x80ADD604: the clip word and the node share one two-word block; the
     // callee gets `&block[1]` first and `&block[0]` second.
-    let clip = call2(W130_FN_8023A0B0, (this + 0x6B4) as u32, crate::platform::rel(W130_STR_FLY_NORMAL));
+    let clip = call2(W130_FN_8023A0B0, (this + DaEnPataBlock::OFFSET_MODEL) as u32, crate::platform::rel(W130_STR_FLY_NORMAL));
     let mut pair = crate::platform::GuestLocal::new( [clip, node[0]]);
     call5(
         W130_FN_801650D0,
@@ -377,8 +379,8 @@ pub unsafe fn fn_80add570(this: usize) {
         0,
     );
 
-    let group = call2(W130_FN_8023A200, (this + 0x6B4) as u32, crate::platform::rel(W130_STR_BLOCK_PATA));
-    platform::write_u32(this + 0x730, group);
+    let group = call2(W130_FN_8023A200, (this + DaEnPataBlock::OFFSET_MODEL) as u32, crate::platform::rel(W130_STR_BLOCK_PATA));
+    DaEnPataBlock::at(this).set_clip_group(group);
     let mut second = crate::platform::GuestLocal::new( [group, node[0]]);
     call6(
         W130_FN_80166830,
@@ -418,18 +420,18 @@ pub unsafe fn fn_80add570(this: usize) {
 /// `r4`, but the stream keeps the incoming clip word in `r4` for `0x8023A0B0`
 /// (only `r3` is rewritten at `0x80ADE260`).
 pub unsafe fn fn_80ade240(this: usize, clip: u32, blend: f32) {
-    let mut name = crate::platform::GuestLocal::new( [call2(W130_FN_8023A0B0, (this + 0x6B4) as u32, clip)]);
+    let mut name = crate::platform::GuestLocal::new( [call2(W130_FN_8023A0B0, (this + DaEnPataBlock::OFFSET_MODEL) as u32, clip)]);
     call4(
         W130_FN_801651F0,
         (this + 0x6F8) as u32,
-        (this + 0x6B8) as u32,
+        (this + DaEnPataBlock::OFFSET_MODEL_NODE) as u32,
         name.as_mut_ptr() as u32,
         0,
     );
     call3_f64(
         W130_FN_80169F80,
         blend as f64,
-        (this + 0x6B8) as u32,
+        (this + DaEnPataBlock::OFFSET_MODEL_NODE) as u32,
         (this + 0x6F8) as u32,
     );
     call2_f64(
@@ -471,7 +473,7 @@ pub unsafe fn fn_80addb40(actor: usize, contact: usize) {
     }
     let vtable = platform::read_u32(contact + 0x60) as usize;
     let byte = call1(platform::read_u32(vtable + 0x6C) as usize, contact as u32) as usize;
-    platform::write_u8(actor + 0x38D, platform::read_u8(byte));
+    DActor::at(actor).set_owner_player((platform::read_u8(byte)) as i8);
     call2(crate::platform::rel(W130_FN_80ADDE10), actor as u32, 1);
 }
 
@@ -526,7 +528,7 @@ pub unsafe fn fn_80addbd0(actor: usize, contact: usize) {
         }
     }
     if byte >= 0 {
-        platform::write_u8(actor + 0x38D, byte as u8);
+        DActor::at(actor).set_owner_player((byte as u8) as i8);
         call2(crate::platform::rel(W130_FN_80ADDE10), actor as u32, 0);
     }
 }
@@ -581,7 +583,7 @@ pub unsafe fn fn_80addd10(actor: usize, contact: usize) {
     if fire {
         let vtable = platform::read_u32(contact + 0x60) as usize;
         let cell = call1(platform::read_u32(vtable + 0x6C) as usize, contact as u32) as usize;
-        platform::write_u8(actor + 0x38D, platform::read_u8(cell));
+        DActor::at(actor).set_owner_player((platform::read_u8(cell)) as i8);
         call2(crate::platform::rel(W130_FN_80ADDE10), actor as u32, 0);
     }
 }
@@ -610,7 +612,7 @@ pub unsafe fn fn_80addd10(actor: usize, contact: usize) {
 /// Ghidra's "could not recover jumptable" warning is that `lwzx`.
 pub unsafe fn fn_80adda10(this: usize) {
     let vtable = platform::read_u32(this + DBase::OFFSET_VPTR) as usize;
-    let index = (((platform::read_u32(this + 4) >> 4) & 3) * 4) as usize;
+    let index = (((FBase::at(this).params() >> 4) & 3) * 4) as usize;
     let token = platform::read_u32(crate::platform::rel(W130_TABLE_80B5F210) + index);
     let _ = call2(
         platform::read_u32(vtable + 0xD4) as usize,
@@ -642,14 +644,14 @@ pub unsafe fn fn_80adda10(this: usize) {
 /// literal.
 pub unsafe fn fn_80add930(this: usize) {
     let mut position = crate::platform::GuestLocal::new( [
-        platform::read_u32(this + 0xAC),
-        platform::read_u32(this + 0xB0),
-        platform::read_u32(this + 0xB4),
+        DBaseActor::at(this).pos().x().to_bits(),
+        DBaseActor::at(this).pos().y().to_bits(),
+        DBaseActor::at(this).pos().z().to_bits(),
     ]);
     let mut angles = crate::platform::GuestLocal::new( [
-        platform::read_u16(this + 0x100),
-        platform::read_u16(this + 0x102),
-        platform::read_u16(this + 0x104),
+        DBaseActor::at(this).angle().x() as u16,
+        DBaseActor::at(this).angle().y() as u16,
+        DBaseActor::at(this).angle().z() as u16,
     ]);
     call3(
         W130_FN_80064AF0,
@@ -662,14 +664,14 @@ pub unsafe fn fn_80add930(this: usize) {
         f32::from_bits(position[0]) as f64,
         f32::from_bits(position[1]) as f64,
         f32::from_bits(position[2]) as f64,
-        (this + 0x7C) as u32,
+        (this + DBaseActor::OFFSET_MATRIX) as u32,
     );
-    w130_rotate(this + 0x7C, W130_FN_8016EDD0, angles[1]);
-    w130_rotate(this + 0x7C, W130_FN_8016ECB0, angles[0]);
-    w130_rotate(this + 0x7C, W130_FN_8016EEF0, angles[2]);
-    call2(W130_FN_8016A170, (this + 0x6B8) as u32, (this + 0x7C) as u32);
-    call2(W130_FN_8016A150, (this + 0x6B8) as u32, (this + 0xDC) as u32);
-    call2(W130_FN_8016A1A0, (this + 0x6B8) as u32, 0);
+    w130_rotate(this + DBaseActor::OFFSET_MATRIX, W130_FN_8016EDD0, angles[1]);
+    w130_rotate(this + DBaseActor::OFFSET_MATRIX, W130_FN_8016ECB0, angles[0]);
+    w130_rotate(this + DBaseActor::OFFSET_MATRIX, W130_FN_8016EEF0, angles[2]);
+    call2(W130_FN_8016A170, (this + DaEnPataBlock::OFFSET_MODEL_NODE) as u32, (this + DBaseActor::OFFSET_MATRIX) as u32);
+    call2(W130_FN_8016A150, (this + DaEnPataBlock::OFFSET_MODEL_NODE) as u32, (this + DBaseActor::OFFSET_SCALE) as u32);
+    call2(W130_FN_8016A1A0, (this + DaEnPataBlock::OFFSET_MODEL_NODE) as u32, 0);
 }
 
 /// `0x898`-byte constructor of the `block_pata` actor family.
@@ -753,15 +755,15 @@ pub unsafe fn fn_80add260() -> usize {
 /// high - the unconditional `0x200` step, the `16.0` amplitude, both copies and
 /// the store order are literal; the `qr3` load is the pinned u16 widen.
 pub unsafe fn fn_80adda40(this: usize) {
-    let phase = read_i16(this + 0x78C).wrapping_add(0x200);
-    platform::write_u16(this + 0x78C, phase as u16);
+    let phase = DaEnPataBlock::at(this).bob_phase().wrapping_add(0x200);
+    DaEnPataBlock::at(this).set_bob_phase((phase as u16) as i16);
     let bob = w141_sin16((phase as u16) as f32 * read_f32(crate::platform::rel(W144_F32_80B30B50)));
 
-    write_f32(this + 0xAC, read_f32(this + 0x888));
-    write_f32(this + 0xB4, read_f32(this + 0x890));
+    write_f32(this + DBaseActor::OFFSET_POS, DaEnPataBlock::at(this).accum_position().x());
+    write_f32(this + DBaseActor::OFFSET_POS + 8, DaEnPataBlock::at(this).accum_position().z());
     write_f32(
-        this + 0xB0,
-        read_f32(this + 0x88C) + read_f32(crate::platform::rel(W130_DAT_80B30B3C)) * bob,
+        this + DBaseActor::OFFSET_POS + 4,
+        DaEnPataBlock::at(this).accum_position().y() + read_f32(crate::platform::rel(W130_DAT_80B30B3C)) * bob,
     );
 }
 
@@ -795,16 +797,16 @@ pub unsafe fn fn_80adda40(this: usize) {
 /// original contract.
 pub unsafe fn fn_80addac0(this: usize) {
     platform::write_u16(
-        this + 0x78C,
-        read_i16(this + 0x78C).wrapping_add(0x200) as u16,
+        this + DaEnPataBlock::OFFSET_BOB_PHASE,
+        DaEnPataBlock::at(this).bob_phase().wrapping_add(0x200) as u16,
     );
-    let phase = read_i16(this + 0x78E).wrapping_add(0x100);
-    platform::write_u16(this + 0x78E, phase as u16);
+    let phase = DaEnPataBlock::at(this).spring_phase().wrapping_add(0x100);
+    DaEnPataBlock::at(this).set_spring_phase((phase as u16) as i16);
 
-    let spring = read_f32(this + 0x87C)
+    let spring = DaEnPataBlock::at(this).rest_position().x()
         + read_f32(crate::platform::rel(W144_F32_80B30B54))
             * w141_sin16((phase as u16) as f32 * read_f32(crate::platform::rel(W144_F32_80B30B50)));
-    write_f32(this + 0x888, spring);
+    DaEnPataBlock::at(this).accum_position().set_x(spring);
 
     crate::platform::in_frame(crate::platform::rel(0x80AD_DA40u32), || fn_80adda40(this));
 }
@@ -853,43 +855,43 @@ pub unsafe fn fn_80adde10(this: usize, variant: u32) {
         return;
     }
 
-    platform::write_u8(this + 0x390, 1);
+    DActor::at(this).set_unk_390(true);
 
-    if platform::read_u32(this + 0x878) == 0xB {
-        let x = (read_f32(this + 0x87C) as i32 as u16) as u32;
-        let y = ((-read_f32(this + 0x880)) as i32 as u16) as u32;
+    if DaEnPataBlock::at(this).effect_kind() == 0xB {
+        let x = (DaEnPataBlock::at(this).rest_position().x() as i32 as u16) as u32;
+        let y = ((-DaEnPataBlock::at(this).rest_position().y()) as i32 as u16) as u32;
         call4(
             0x8007_77B0,
             platform::read_u32(DAT_80429DD0),
             x,
             y,
-            platform::read_u8(this + 0x38F) as u32,
+            DActor::at(this).layer() as u32,
         );
     }
 
     call2(crate::platform::rel(0x80AD_E060), this as u32, variant);
 
-    w148_relink(DAT_80429DD0, this + 0x784);
+    w148_relink(DAT_80429DD0, this + DaEnPataBlock::OFFSET_LIST_NODE);
     call2(
         0x8001_4820,
         call2(
             0x8007_8520,
-            platform::read_u32(this + 0x784),
+            DaEnPataBlock::at(this).list_node(),
             0,
         ),
         (this + 0x760) as u32,
     );
 
     let bias = read_f32(crate::platform::rel(0x80B3_0B44));
-    platform::write_u16(this + 0x768, 50);
-    write_f32(this + 0x76C, read_f32(this + 0xAC) - bias);
-    write_f32(this + 0x770, -(read_f32(this + 0xB0) + bias));
-    write_f32(this + 0x774, read_f32(this + 0xB4));
+    DaEnPataBlock::at(this).set_unk_768(50);
+    DaEnPataBlock::at(this).record_position().set_x(DBaseActor::at(this).pos().x() - bias);
+    DaEnPataBlock::at(this).record_position().set_y(-(DBaseActor::at(this).pos().y() + bias));
+    DaEnPataBlock::at(this).record_position().set_z(DBaseActor::at(this).pos().z());
 
     let zero = platform::read_u32(crate::platform::rel(0x80B3_0B38));
-    platform::write_u32(this + 0xE8, zero);
-    platform::write_u32(this + 0xEC, zero);
-    platform::write_u32(this + 0xF0, zero);
+    DBaseActor::at(this).speed().set_x(f32::from_bits(zero));
+    DBaseActor::at(this).speed().set_y(f32::from_bits(zero));
+    DBaseActor::at(this).speed().set_z(f32::from_bits(zero));
 
     switch_state(
         this,
@@ -933,20 +935,20 @@ pub unsafe fn fn_80adde10(this: usize, variant: u32) {
 /// literal; `0x80022810`/`0x80022B10` are outside this REL and only their
 /// argument shape is established, with `r6`/`r7` staged explicitly.
 pub unsafe fn fn_80ade060(actor: usize, mode: i8) {
-    let x = read_f32(actor + 0xAC);
-    let y = read_f32(actor + 0xB0) - read_f32(crate::platform::rel(W152_F32_80B30B44));
-    let z = read_f32(actor + 0xB4) + read_f32(crate::platform::rel(W152_F32_80B30B3C));
+    let x = DBaseActor::at(actor).pos().x();
+    let y = DBaseActor::at(actor).pos().y() - read_f32(crate::platform::rel(W152_F32_80B30B44));
+    let z = DBaseActor::at(actor).pos().z() + read_f32(crate::platform::rel(W152_F32_80B30B3C));
 
     let players = call0_ret_u32(W152_FN_8005FEF0);
-    let selector = platform::read_u32(actor + 0x878);
+    let selector = DaEnPataBlock::at(actor).effect_kind();
     let id = platform::read_u32(crate::platform::rel(W152_U32_80B30AF0) + selector as usize * 4);
-    platform::write_u8(actor + 0x68D, mode.wrapping_add(2) as u8);
+    DaEnBlockMain::at(actor).set_move_dir(mode.wrapping_add(2) as u8);
 
     let mut record = crate::platform::GuestLocal::new( [0u8; 24]);
     record[0..4].copy_from_slice(&x.to_bits().to_be_bytes());
     record[4..8].copy_from_slice(&y.to_bits().to_be_bytes());
     record[8..12].copy_from_slice(&z.to_bits().to_be_bytes());
-    record[12] = platform::read_u8(actor + 0x38D);
+    record[12] = DActor::at(actor).owner_player() as u8;
     record[16..20].copy_from_slice(&id.to_be_bytes());
 
     if selector == 1 || players < 2 {

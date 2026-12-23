@@ -1,0 +1,14 @@
+{
+  "name": "daObjSpinChild_c",
+  "base": "dActorState_c",
+  "size": 18968,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 989,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_3dd"
+    }
+  ]
+}

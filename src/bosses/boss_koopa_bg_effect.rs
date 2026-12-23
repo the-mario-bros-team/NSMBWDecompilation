@@ -36,7 +36,7 @@ use crate::game::bases::*;
 pub unsafe fn fn_8065b660(actor: usize) {
     abi_call5!(
         0x8006_90C0,
-        actor + DaBossKoopaBGEffect::OFFSET_UNK_3D0,
+        actor + DaBossKoopaBGEffect::OFFSET_ALLOCATOR,
         0xFFFF_FFFF,
         platform::read_u32(0x8037_7C48),
         0,
@@ -52,18 +52,18 @@ pub unsafe fn fn_8065b660(actor: usize) {
             crate::platform::rel(0x807E_6C30u32),
             crate::platform::rel(0x807E_6C14u32)
         );
-        DaBossKoopaBGEffect::at(actor).set_unk_3ec(resource);
-        let mut binding = crate::platform::GuestLocal::new( [abi_call2!(0x8023_9E30, actor + DaBossKoopaBGEffect::OFFSET_UNK_3EC, crate::platform::rel(0x807E_6C30u32)); 1]);
+        DaBossKoopaBGEffect::at(actor).set_res_file(resource);
+        let mut binding = crate::platform::GuestLocal::new( [abi_call2!(0x8023_9E30, actor + DaBossKoopaBGEffect::OFFSET_RES_FILE, crate::platform::rel(0x807E_6C30u32)); 1]);
         abi_call6!(
             0x8016_A3A0,
-            actor + DaBossKoopaBGEffect::OFFSET_UNK_3F0,
+            actor + DaBossKoopaBGEffect::OFFSET_MODEL,
             binding.as_mut_ptr() as u32,
-            actor + DaBossKoopaBGEffect::OFFSET_UNK_3D0,
+            actor + DaBossKoopaBGEffect::OFFSET_ALLOCATOR,
             0x20,
             1,
             0
         );
-        abi_call1!(0x8006_4BF0, actor + DaBossKoopaBGEffect::OFFSET_UNK_3F0);
+        abi_call1!(0x8006_4BF0, actor + DaBossKoopaBGEffect::OFFSET_MODEL);
     } else if variant == 1 {
         let resource = abi_call3!(
             0x800D_F180,
@@ -71,18 +71,18 @@ pub unsafe fn fn_8065b660(actor: usize) {
             crate::platform::rel(0x807E_6C5Cu32),
             crate::platform::rel(0x807E_6C44u32)
         );
-        DaBossKoopaBGEffect::at(actor).set_unk_3ec(resource);
-        let mut binding = crate::platform::GuestLocal::new( [abi_call2!(0x8023_9E30, actor + DaBossKoopaBGEffect::OFFSET_UNK_3EC, crate::platform::rel(0x807E_6C5Cu32)); 1]);
+        DaBossKoopaBGEffect::at(actor).set_res_file(resource);
+        let mut binding = crate::platform::GuestLocal::new( [abi_call2!(0x8023_9E30, actor + DaBossKoopaBGEffect::OFFSET_RES_FILE, crate::platform::rel(0x807E_6C5Cu32)); 1]);
         abi_call6!(
             0x8016_A3A0,
-            actor + DaBossKoopaBGEffect::OFFSET_UNK_3F0,
+            actor + DaBossKoopaBGEffect::OFFSET_MODEL,
             binding.as_mut_ptr() as u32,
-            actor + DaBossKoopaBGEffect::OFFSET_UNK_3D0,
+            actor + DaBossKoopaBGEffect::OFFSET_ALLOCATOR,
             0x20,
             1,
             0
         );
-        abi_call1!(0x8006_4BF0, actor + DaBossKoopaBGEffect::OFFSET_UNK_3F0);
+        abi_call1!(0x8006_4BF0, actor + DaBossKoopaBGEffect::OFFSET_MODEL);
     } else if variant == 2 {
         let resource = abi_call3!(
             0x800D_F180,
@@ -90,20 +90,20 @@ pub unsafe fn fn_8065b660(actor: usize) {
             crate::platform::rel(0x807E_6C7Cu32),
             crate::platform::rel(0x807E_6C68u32)
         );
-        DaBossKoopaBGEffect::at(actor).set_unk_3ec(resource);
-        let mut binding = crate::platform::GuestLocal::new( [abi_call2!(0x8023_9E30, actor + DaBossKoopaBGEffect::OFFSET_UNK_3EC, crate::platform::rel(0x807E_6C7Cu32)); 1]);
+        DaBossKoopaBGEffect::at(actor).set_res_file(resource);
+        let mut binding = crate::platform::GuestLocal::new( [abi_call2!(0x8023_9E30, actor + DaBossKoopaBGEffect::OFFSET_RES_FILE, crate::platform::rel(0x807E_6C7Cu32)); 1]);
         abi_call6!(
             0x8016_A3A0,
-            actor + DaBossKoopaBGEffect::OFFSET_UNK_3F0,
+            actor + DaBossKoopaBGEffect::OFFSET_MODEL,
             binding.as_mut_ptr() as u32,
-            actor + DaBossKoopaBGEffect::OFFSET_UNK_3D0,
+            actor + DaBossKoopaBGEffect::OFFSET_ALLOCATOR,
             0x20,
             1,
             0
         );
-        abi_call1!(0x8006_4BF0, actor + DaBossKoopaBGEffect::OFFSET_UNK_3F0);
+        abi_call1!(0x8006_4BF0, actor + DaBossKoopaBGEffect::OFFSET_MODEL);
     }
-    abi_call1!(0x8006_90E0, actor + DaBossKoopaBGEffect::OFFSET_UNK_3D0);
+    abi_call1!(0x8006_90E0, actor + DaBossKoopaBGEffect::OFFSET_ALLOCATOR);
 }
 
 /// Allocates `0x400` bytes and builds the class instance with its two
@@ -138,9 +138,9 @@ pub unsafe fn fn_8065b520() -> usize {
         // constructors pass the new object as `this`.
         abi_call1!(0x8006_6FC0, object);
         platform::write_u32(object + DaBossKoopaBGEffect::OFFSET_VPTR, crate::platform::rel(0x807E_6C88));
-        abi_call1!(0x8006_9020, object + DaBossKoopaBGEffect::OFFSET_UNK_3D0);
-        DaBossKoopaBGEffect::at(object).set_unk_3ec(0);
-        abi_call1!(0x8016_A2F0, object + DaBossKoopaBGEffect::OFFSET_UNK_3F0);
+        abi_call1!(0x8006_9020, object + DaBossKoopaBGEffect::OFFSET_ALLOCATOR);
+        DaBossKoopaBGEffect::at(object).set_res_file(0);
+        abi_call1!(0x8016_A2F0, object + DaBossKoopaBGEffect::OFFSET_MODEL);
     }
     object
 }
@@ -225,7 +225,7 @@ pub unsafe fn fn_8065b7d0(actor: usize) -> u32 {
 pub unsafe fn fn_8065b820(actor: usize) {
     // observed: the scale is a single float broadcast to f1/f2/f3.
     let scale = platform::read_f32(crate::platform::rel(0x807C_8AD0));
-    call_f32x3_u32(0x8016_A130, scale, scale, scale, (actor + DaBossKoopaBGEffect::OFFSET_UNK_3F0) as u32);
+    call_f32x3_u32(0x8016_A130, scale, scale, scale, (actor + DaBossKoopaBGEffect::OFFSET_MODEL) as u32);
 
     let mut position = crate::platform::GuestLocal::new( [
         DBaseActor::at(actor).pos().x(),
@@ -251,7 +251,7 @@ pub unsafe fn fn_8065b820(actor: usize) {
         position[2],
         (actor + DBaseActor::OFFSET_MATRIX) as u32,
     );
-    abi_call2!(0x8016_A170, actor + DaBossKoopaBGEffect::OFFSET_UNK_3F0, actor + DBaseActor::OFFSET_MATRIX);
+    abi_call2!(0x8016_A170, actor + DaBossKoopaBGEffect::OFFSET_MODEL, actor + DBaseActor::OFFSET_MATRIX);
 }
 
 /// Dispels the `+0x3F0` sub-object through slot `+0x14` and reports success.
@@ -276,7 +276,7 @@ pub unsafe fn fn_8065b820(actor: usize) {
 /// # Confidence
 /// high - the slot, the receiver and the constant return are literal.
 pub unsafe fn fn_8065b8c0(actor: usize) -> u32 {
-    vmethod0(actor + DaBossKoopaBGEffect::OFFSET_UNK_3F0, 0x14);
+    vmethod0(actor + DaBossKoopaBGEffect::OFFSET_MODEL, 0x14);
     1
 }
 

@@ -1,0 +1,7 @@
+{
+  "name": "daElasticKinokoParent_c",
+  "base": "dActorState_c",
+  "size": 992,
+  "vptr": 96,
+  "fields": []
+}

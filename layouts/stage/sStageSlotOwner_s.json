@@ -1,0 +1,28 @@
+{
+  "name": "sStageSlotOwner_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 896,
+      "size": 1,
+      "type": "u8",
+      "name": "wm_switch_pushed",
+      "evidence": "byte tested by InitWmSwitchPushed"
+    },
+    {
+      "offset": 916,
+      "size": 1,
+      "type": "u8",
+      "name": "gate_byte_394",
+      "evidence": "u8; nonzero makes the pose predicates fail"
+    },
+    {
+      "offset": 947,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_3b3",
+      "evidence": "accessed as u8 in cyuukan.rs"
+    }
+  ]
+}

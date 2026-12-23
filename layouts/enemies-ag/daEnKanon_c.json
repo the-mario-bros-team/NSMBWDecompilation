@@ -1,0 +1,205 @@
+{
+  "name": "daEnKanon_c",
+  "base": "dEn_c",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1352,
+      "size": 4,
+      "type": "u32",
+      "name": "brres"
+    },
+    {
+      "offset": 1356,
+      "size": 1,
+      "type": "sub",
+      "name": "holder"
+    },
+    {
+      "offset": 1804,
+      "size": 1,
+      "type": "sub",
+      "name": "anim_driver"
+    },
+    {
+      "offset": 1860,
+      "size": 4,
+      "type": "f32",
+      "name": "smoke_pos_x"
+    },
+    {
+      "offset": 1864,
+      "size": 4,
+      "type": "f32",
+      "name": "smoke_pos_y"
+    },
+    {
+      "offset": 1868,
+      "size": 4,
+      "type": "f32",
+      "name": "smoke_pos_z"
+    },
+    {
+      "offset": 1872,
+      "size": 4,
+      "type": "f32",
+      "name": "land_pos_x"
+    },
+    {
+      "offset": 1876,
+      "size": 4,
+      "type": "f32",
+      "name": "land_pos_y"
+    },
+    {
+      "offset": 1880,
+      "size": 4,
+      "type": "f32",
+      "name": "land_pos_z"
+    },
+    {
+      "offset": 1884,
+      "size": 1,
+      "type": "sub",
+      "name": "unk_75c"
+    },
+    {
+      "offset": 1968,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_7b0"
+    },
+    {
+      "offset": 1972,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_7b4"
+    },
+    {
+      "offset": 2076,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_81c"
+    },
+    {
+      "offset": 2104,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_838"
+    },
+    {
+      "offset": 2108,
+      "size": 4,
+      "type": "f32",
+      "name": "joint_step"
+    },
+    {
+      "offset": 2112,
+      "size": 4,
+      "type": "f32",
+      "name": "joint_base"
+    },
+    {
+      "offset": 2116,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_844"
+    },
+    {
+      "offset": 2120,
+      "size": 4,
+      "type": "u32",
+      "name": "target_locked"
+    },
+    {
+      "offset": 2124,
+      "size": 4,
+      "type": "u32",
+      "name": "clip_index"
+    },
+    {
+      "offset": 2128,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_850"
+    },
+    {
+      "offset": 2132,
+      "size": 4,
+      "type": "u32",
+      "name": "probe_latched"
+    },
+    {
+      "offset": 2140,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_85c"
+    },
+    {
+      "offset": 2152,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_868"
+    },
+    {
+      "offset": 2154,
+      "size": 2,
+      "type": "u16",
+      "name": "wait_timer"
+    },
+    {
+      "offset": 2156,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_86c"
+    },
+    {
+      "offset": 2158,
+      "size": 2,
+      "type": "u16",
+      "name": "landed_latch"
+    },
+    {
+      "offset": 2160,
+      "size": 2,
+      "type": "u16",
+      "name": "alert_played"
+    },
+    {
+      "offset": 2162,
+      "size": 2,
+      "type": "u16",
+      "name": "variant"
+    },
+    {
+      "offset": 2164,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_874"
+    },
+    {
+      "offset": 2166,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_876"
+    },
+    {
+      "offset": 2167,
+      "size": 1,
+      "type": "u8",
+      "name": "speed_row"
+    },
+    {
+      "offset": 2169,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_879"
+    },
+    {
+      "offset": 2170,
+      "size": 1,
+      "type": "u8",
+      "name": "direction_index"
+    }
+  ]
+}

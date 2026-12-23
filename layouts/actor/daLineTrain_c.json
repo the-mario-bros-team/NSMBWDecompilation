@@ -11,6 +11,68 @@
       "name": "vtable"
     },
     {
+      "offset": 1008,
+      "size": 4,
+      "type": "u32",
+      "name": "model_object",
+      "note": "fn_806ebdc0 writes object vtables at this address (0x807FE65C, then 0x807FE648) and builds the 0x3F8 block next to it"
+    },
+    {
+      "offset": 1012,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3f4"
+    },
+    {
+      "offset": 1080,
+      "size": 4,
+      "type": "u32",
+      "name": "anim_object",
+      "note": "fn_806ebdc0 initialises it with 0x80168D10 and writes vtable 0x807E3E98 at this address"
+    },
+    {
+      "offset": 1392,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_570"
+    },
+    {
+      "offset": 1396,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_574"
+    },
+    {
+      "offset": 1400,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_578"
+    },
+    {
+      "offset": 1432,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_598"
+    },
+    {
+      "offset": 3748,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_ea4"
+    },
+    {
+      "offset": 3752,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_ea8"
+    },
+    {
+      "offset": 3820,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_eec"
+    },
+    {
       "offset": 4132,
       "size": 4,
       "type": "u32",

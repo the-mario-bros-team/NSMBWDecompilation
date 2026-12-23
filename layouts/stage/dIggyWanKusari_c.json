@@ -1,0 +1,21 @@
+{
+  "name": "dIggyWanKusari_c",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 28,
+      "size": 4,
+      "type": "u32",
+      "name": "node_count",
+      "evidence": "u32 set to extra+2 in fn_800b9050"
+    },
+    {
+      "offset": 40,
+      "size": 4,
+      "type": "u32",
+      "name": "state_iface",
+      "evidence": "embedded interface object; its first word is a vtable"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "name": "sFaderLayout_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 449,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_1c1",
+      "evidence": "accessed as u8 in fader.rs"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "name": "daEnCrasherEventArg_c",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "owner"
+    },
+    {
+      "offset": 92,
+      "size": 4,
+      "type": "f32",
+      "name": "value"
+    }
+  ]
+}

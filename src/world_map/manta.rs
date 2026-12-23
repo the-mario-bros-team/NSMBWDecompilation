@@ -1,11 +1,23 @@
-//! `daWmManta_c`: 5 functions.
+//! `daWmManta_c`: the manta ray of the world map, 5 functions.
 //!
-//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! Start at [`fn_80771240`] (it loads the model resources). The fields are
+//! typed by the [`DaWmManta`] view of guest memory
+//! (`layouts/worldmap/daWmManta_c.json`); engine calls are named in
+//! [`super::engine`].
+//!
+//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); helpers shared with it are
+//! `use`d below.
 
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use super::engine::*;
+use crate::game::layouts::{DBaseActor, DaWmManta};
+
+/// `"togezo"`
+const STR_TOGEZO: usize = 0x8081_6F98;
+/// `"g3d/togezo.brres"`
+const STR_G3D_TOGEZO_BRRES: usize = 0x8081_6F84;
 
 
 /// Constructs the ship actor's resource holder and animation group.
@@ -35,13 +47,14 @@ use crate::game::bases::*;
 /// # Confidence
 /// high - the vtable, the pool arguments and every call are literal.
 pub unsafe fn fn_80770fd0(this: usize) -> usize {
-    abi_call1!(0x800F_5FD0, this);
-    platform::write_u32(this + 0x60, crate::platform::rel(0x8081_6FA0));
-    abi_call1!(0x8006_9020, this + 0x188);
-    platform::write_u32(this + 0x1A4, 0);
-    abi_call1!(0x8016_9CD0, this + 0x1A8);
+    let manta = DaWmManta::at(this);
+    abi_call1!(D_WM_DEMO_ACTOR_CT, this);
+    platform::write_u32(this + DaWmManta::OFFSET_VPTR, crate::platform::rel(0x8081_6FA0));
+    abi_call1!(D_HEAP_ALLOCATOR_CT, manta.heap_allocator_addr());
+    manta.set_unk_1a4(0);
+    abi_call1!(MDL_CT, manta.model_addr());
     abi_call5!(
-        0x802D_C9A0,
+        CONSTRUCT_ARRAY,
         this + 0x1E8,
         crate::platform::rel(0x806F_0060u32),
         crate::platform::rel(0x8064_B270u32),
@@ -107,46 +120,47 @@ pub unsafe fn fn_807714f0() -> u8 {
 ///
 /// # Side effects
 /// Resets the holder (`0x800690C0`, `0x20`-byte record), loads the model with
-/// `0x800DF180` from the mount `0x8042A038`, resolves the animation named
+/// `0x800DF180` from the mount `G_RES_MNG`, resolves the animation named
 /// `togezo` (`0x80816F98`) in `g3d/togezo.brres` (`0x80816F84`) through
 /// `0x80239E30`, binds it with `0x80169D90`, then starts and commits the
 /// holder (`0x800F2A20`, `0x800690E0`).
 ///
 /// # Safety
-/// `actor` must be live and the mount at `0x8042A038` must be initialised.
+/// `actor` must be live and the mount at `G_RES_MNG` must be initialised.
 ///
 /// # Confidence
 /// high - both strings, the mount offset and every call argument are literal.
 pub unsafe fn fn_80771240(actor: usize) {
+    let manta = DaWmManta::at(actor);
     abi_call5!(
-        0x8006_90C0,
-        actor + 0x188,
+        D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
+        manta.heap_allocator_addr(),
         0xFFFF_FFFF,
-        platform::read_u32(0x8037_7C48),
+        platform::read_u32(G_GAME_HEAP),
         0,
         0x20
     );
     let resource = abi_call3!(
-        0x800D_F180,
-        platform::read_u32(0x8042_A038) + 4,
-        crate::platform::rel(0x8081_6F98u32),
-        crate::platform::rel(0x8081_6F84u32)
+        D_RES_GET_RES,
+        platform::read_u32(G_RES_MNG) + 4,
+        crate::platform::rel(STR_TOGEZO),
+        crate::platform::rel(STR_G3D_TOGEZO_BRRES)
     );
-    platform::write_u32(actor + 0x1A4, resource);
+    manta.set_unk_1a4(resource);
 
     let mut clip = crate::platform::GuestLocal::new( [0u32; 4]);
-    clip[0] = abi_call2!(0x8023_9E30, actor + 0x1A4, crate::platform::rel(0x8081_6F98u32));
+    clip[0] = abi_call2!(RES_FILE_GET_RES_MDL, actor + 0x1A4, crate::platform::rel(STR_TOGEZO));
     abi_call6!(
-        0x8016_9D90,
-        actor + 0x1A8,
+        MDL_CREATE,
+        manta.model_addr(),
         clip.as_ptr() as u32,
-        actor + 0x188,
+        manta.heap_allocator_addr(),
         0x20,
         1,
         0
     );
-    abi_call1!(0x800F_2A20, actor + 0x1A8);
-    abi_call1!(0x8006_90E0, actor + 0x188);
+    abi_call1!(0x800F_2A20, manta.model_addr());
+    abi_call1!(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, manta.heap_allocator_addr());
 }
 
 /// Rebuilds the ship actor's matrix from its position and angle triple.
@@ -177,25 +191,26 @@ pub unsafe fn fn_80771240(actor: usize) {
 /// so the position triple is `// inferred:` from the existing
 /// [`call_f32x3_u32`] prototype of that helper; everything else is literal.
 pub unsafe fn fn_807712f0(actor: usize, target: usize) {
-    let x = platform::read_f32(actor + 0xAC);
-    let y = platform::read_f32(actor + 0xB0);
-    let z = platform::read_f32(actor + 0xB4);
+    let body = DBaseActor::at(actor);
+    let x = body.pos().x();
+    let y = body.pos().y();
+    let z = body.pos().z();
     let mut rotation = crate::platform::GuestLocal::new( [0i16; 3]);
-    rotation[0] = platform::read_u16(actor + 0x100) as i16;
-    rotation[1] = platform::read_u16(actor + 0x102) as i16;
-    rotation[2] = platform::read_u16(actor + 0x104) as i16;
+    rotation[0] = body.angle().x();
+    rotation[1] = body.angle().y();
+    rotation[2] = body.angle().z();
 
-    call_f32x3_u32(0x801C_0BD0, x, y, z, (actor + 0x7C) as u32);
+    call_f32x3_u32(PSMTX_TRANS, x, y, z, body.matrix_addr());
     abi_call4!(
-        0x8016_EF50,
-        actor + 0x7C,
+        M_MTX_ZX_YROT_M,
+        body.matrix_addr(),
         rotation.as_ptr() as u32,
         rotation.as_ptr().add(1) as u32,
         rotation.as_ptr().add(2) as u32
     );
-    abi_call2!(0x8016_A170, target, actor + 0x7C);
-    abi_call2!(0x8016_A150, target, actor + 0xDC);
-    abi_call2!(0x8016_A1A0, target, 0);
+    abi_call2!(SCN_LEAF_SET_LOCAL_MTX, target, body.matrix_addr());
+    abi_call2!(SCN_LEAF_SET_SCALE, target, body.scale().addr);
+    abi_call2!(SCN_LEAF_CALC, target, 0);
 }
 
 /// Resets the ship actor's scale triple and the `+0x224` word.
@@ -220,9 +235,11 @@ pub unsafe fn fn_807712f0(actor: usize, target: usize) {
 /// # Confidence
 /// high - two literal stores, one of them repeated three times.
 pub unsafe fn fn_807713b0(actor: usize) {
+    let manta = DaWmManta::at(actor);
+    let body = DBaseActor::at(actor);
     let scale = platform::read_u32(crate::platform::rel(0x807C_F370));
-    platform::write_u32(actor + 0xDC, scale);
-    platform::write_u32(actor + 0xE0, scale);
-    platform::write_u32(actor + 0xE4, scale);
-    platform::write_u32(actor + 0x224, 0);
+    body.scale().set_x(f32::from_bits(scale));
+    body.scale().set_y(f32::from_bits(scale));
+    body.scale().set_z(f32::from_bits(scale));
+    manta.set_unk_224(0);
 }

@@ -42,10 +42,10 @@ pub unsafe fn fn_8066b010(actor: usize) -> usize {
     // `this` argument, so the actor is passed explicitly.
     abi_call1!(0x8009_4E80, actor);
     platform::write_u32(actor + DaCastleBossDoor::OFFSET_VPTR, crate::platform::rel(0x807E_8E60));
-    abi_call1!(0x8006_9020, actor + DaCastleBossDoor::OFFSET_UNK_524);
-    DaCastleBossDoor::at(actor).set_unk_540(0);
-    abi_call1!(0x8016_9CD0, actor + DaCastleBossDoor::OFFSET_UNK_544);
-    abi_call1!(0x8007_F7A0, actor + DaCastleBossDoor::OFFSET_UNK_594);
+    abi_call1!(0x8006_9020, actor + DaCastleBossDoor::OFFSET_ALLOCATOR);
+    DaCastleBossDoor::at(actor).set_res_file(0);
+    abi_call1!(0x8016_9CD0, actor + DaCastleBossDoor::OFFSET_MODEL);
+    abi_call1!(0x8007_F7A0, actor + DaCastleBossDoor::OFFSET_BG_COLLISION);
     actor
 }
 
@@ -78,7 +78,7 @@ pub unsafe fn fn_8066b010(actor: usize) -> usize {
 pub unsafe fn fn_8066b170(actor: usize) {
     abi_call5!(
         0x8006_90C0,
-        actor + DaCastleBossDoor::OFFSET_UNK_524,
+        actor + DaCastleBossDoor::OFFSET_ALLOCATOR,
         0xFFFF_FFFF,
         platform::read_u32(0x8037_7C48),
         0,
@@ -103,7 +103,7 @@ pub unsafe fn fn_8066b170(actor: usize) {
         model,
         brres
     );
-    DaCastleBossDoor::at(actor).set_unk_540(resource);
+    DaCastleBossDoor::at(actor).set_res_file(resource);
 
     let pane: u32 = if platform::read_u32(actor + 4) & 0xF == 0 {
         crate::platform::rel(0x807E_8E2C)
@@ -111,18 +111,18 @@ pub unsafe fn fn_8066b170(actor: usize) {
         crate::platform::rel(0x807E_8E3C)
     };
     let mut binding = crate::platform::GuestLocal::new( [0u32; 4]);
-    binding[0] = abi_call2!(0x8023_9E30, actor + DaCastleBossDoor::OFFSET_UNK_540, pane);
+    binding[0] = abi_call2!(0x8023_9E30, actor + DaCastleBossDoor::OFFSET_RES_FILE, pane);
     abi_call6!(
         0x8016_9D90,
-        actor + DaCastleBossDoor::OFFSET_UNK_544,
+        actor + DaCastleBossDoor::OFFSET_MODEL,
         binding.as_mut_ptr() as u32,
-        actor + DaCastleBossDoor::OFFSET_UNK_524,
+        actor + DaCastleBossDoor::OFFSET_ALLOCATOR,
         0x12B,
         1,
         0
     );
-    abi_call1!(0x8006_4BF0, actor + DaCastleBossDoor::OFFSET_UNK_544);
-    abi_call1!(0x8006_90E0, actor + DaCastleBossDoor::OFFSET_UNK_524);
+    abi_call1!(0x8006_4BF0, actor + DaCastleBossDoor::OFFSET_MODEL);
+    abi_call1!(0x8006_90E0, actor + DaCastleBossDoor::OFFSET_ALLOCATOR);
 }
 
 // ---------------------------------------------------------------------------
@@ -316,7 +316,7 @@ pub unsafe fn fn_8066b0f0(this: usize) -> u32 {
 /// # Confidence
 /// high - one call, `li r3,1` and `blr`.
 pub unsafe fn fn_8066b440(this: usize) -> u32 {
-    abi_call1!(0x8007_F950, this + DaCastleBossDoor::OFFSET_UNK_594);
+    abi_call1!(0x8007_F950, this + DaCastleBossDoor::OFFSET_BG_COLLISION);
     1
 }
 

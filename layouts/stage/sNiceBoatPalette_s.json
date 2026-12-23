@@ -1,0 +1,70 @@
+{
+  "name": "sNiceBoatPalette_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "value_g",
+      "evidence": "fn_80701d10 writes the animated value here"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "value_b",
+      "evidence": "fn_80701d10 writes the animated value here"
+    },
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "f32",
+      "name": "speed",
+      "evidence": "fn_80701d10 accumulates the step here"
+    },
+    {
+      "offset": 16,
+      "size": 1,
+      "type": "u8",
+      "name": "fading",
+      "evidence": "fn_80701d10 tests this byte before stepping"
+    },
+    {
+      "offset": 17,
+      "size": 1,
+      "type": "u8",
+      "name": "ready",
+      "evidence": "fn_80701e10 clears it; fn_80701c90 sets it"
+    },
+    {
+      "offset": 18,
+      "size": 1,
+      "type": "u8",
+      "name": "flag_12",
+      "evidence": "fn_80701e60 clears it after the effect"
+    },
+    {
+      "offset": 19,
+      "size": 1,
+      "type": "u8",
+      "name": "flag_13",
+      "evidence": "fn_80701ef0 clears it after the effect"
+    },
+    {
+      "offset": 20,
+      "size": 1,
+      "type": "u8",
+      "name": "player_index",
+      "evidence": "fn_80701e60 passes it to the player lookup"
+    },
+    {
+      "offset": 21,
+      "size": 1,
+      "type": "u8",
+      "name": "player_index_prev",
+      "evidence": "fn_80701ef0 passes it to the player lookup"
+    }
+  ]
+}

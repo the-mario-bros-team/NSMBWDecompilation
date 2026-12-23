@@ -7,6 +7,8 @@
 
 use crate::game::enemies::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DActor, DBaseActor};
+use crate::game::layouts::{DaEnBlockMain, DaEnObjBlock};
 
 
 // --- 136c.2 `0x80AD47E0` carrier acquire and switch --------------------------
@@ -99,7 +101,7 @@ pub unsafe fn fn_80ad4850(this: usize) {
 /// # Confidence
 /// high - the `== 4` select, both call targets and the shared tail are literal.
 pub unsafe fn fn_80ad48c0(this: usize) {
-    if platform::read_u32(this + 0x84C) == 4 {
+    if DaEnObjBlock::at(this).state_phase() == 4 {
         crate::platform::in_frame(crate::platform::rel(0x80AD_4000u32), || fn_80ad4000(this));
     } else {
         crate::platform::in_frame(crate::platform::rel(0x80AD_3D50u32), || fn_80ad3d50(this));
@@ -219,8 +221,8 @@ pub unsafe fn fn_80ad3d50(this: usize) {
         return;
     }
 
-    if platform::read_u32(this + 0x84C) == 2 && platform::read_u32(this + 0x854) == 0 {
-        if platform::read_u32(this + 0x60C) & 8 != 0 || class == 3 {
+    if DaEnObjBlock::at(this).state_phase() == 2 && DaEnObjBlock::at(this).sub_state() == 0 {
+        if DaEnBlockMain::at(this).hit_mask() & 8 != 0 || class == 3 {
             // 0x80AD3DD0: the deciding-contact arm. `0x80087F40` reads this
             // 14-byte record directly (see
             // `work/ghidra/main-gb/export/80087f40_FUN_80087f40.c`: two floats
@@ -229,12 +231,12 @@ pub unsafe fn fn_80ad3d50(this: usize) {
             // arguments.
             let mut record = crate::platform::GuestLocal::new( [0u8; 16]);
             let base = record.as_mut_ptr() as usize;
-            write_f32(base, read_f32(this + 0xAC) - read_f32(crate::platform::rel(W129_DAT_80B30920)));
-            write_f32(base + 4, read_f32(this + 0xB0) + read_f32(crate::platform::rel(W129_DAT_80B30920)));
-            platform::write_u8(base + 8, platform::read_u8(this + 0x68D));
+            write_f32(base, DBaseActor::at(this).pos().x() - read_f32(crate::platform::rel(W129_DAT_80B30920)));
+            write_f32(base + 4, DBaseActor::at(this).pos().y() + read_f32(crate::platform::rel(W129_DAT_80B30920)));
+            platform::write_u8(base + 8, DaEnBlockMain::at(this).move_dir());
             platform::write_u8(base + 9, 1);
             platform::write_u8(base + 10, 1);
-            platform::write_u8(base + 11, platform::read_u8(this + 0x694));
+            platform::write_u8(base + 11, DaEnBlockMain::at(this).hit_player());
             platform::write_u16(base + 12, 0);
             call2(
                 W129_FN_80087F40,
@@ -244,21 +246,21 @@ pub unsafe fn fn_80ad3d50(this: usize) {
             call5(
                 W129_FN_800D0470,
                 platform::read_u32(W129_PTR_80429FC8),
-                (this + 0x81C) as u32,
+                (this + DaEnObjBlock::OFFSET_COLLISION_BOX) as u32,
                 platform::read_u8(
                     platform::read_u32(W129_PTR_8042A1C8) as usize + 0x120E,
                 ) as u32,
                 3,
-                platform::read_u32(this + 0x850),
+                DaEnObjBlock::at(this).contact_state(),
             );
             call1(W129_FN_8007F950, (this + 0x534) as u32);
             call2(W129_FN_80064D10, this as u32, 1);
             return;
         }
-        platform::write_u32(this + 0x854, 0x11);
+        DaEnObjBlock::at(this).set_sub_state(0x11);
     }
 
-    write_f32(this + 0xB4, read_f32(this + 0xB4) + read_f32(crate::platform::rel(W129_DAT_80B30930)));
+    write_f32(this + DBaseActor::OFFSET_POS + 8, DBaseActor::at(this).pos().z() + read_f32(crate::platform::rel(W129_DAT_80B30930)));
 
     if class == 1 {
         let vtable = platform::read_u32(this + DBase::OFFSET_VPTR) as usize;
@@ -267,8 +269,8 @@ pub unsafe fn fn_80ad3d50(this: usize) {
             this as u32,
             W129_TOKEN_80352AF4,
         );
-        platform::write_u8(this + 0x68A, 2);
-        platform::write_u8(this + 0x689, 0);
+        DaEnBlockMain::at(this).set_foot_flags(2);
+        DaEnBlockMain::at(this).set_unk_689(0);
     } else if class == 2 {
         let vtable = platform::read_u32(this + DBase::OFFSET_VPTR) as usize;
         let _ = call2(
@@ -276,22 +278,22 @@ pub unsafe fn fn_80ad3d50(this: usize) {
             this as u32,
             W129_TOKEN_80352B34,
         );
-        platform::write_u8(this + 0x68A, 1);
-        platform::write_u8(this + 0x689, 1);
+        DaEnBlockMain::at(this).set_foot_flags(1);
+        DaEnBlockMain::at(this).set_unk_689(1);
     }
 
     let mut keep = call1(crate::platform::rel(W129_FN_80AD4220), this as u32) != 0;
-    if platform::read_u32(this + 0x84C) == 2 && platform::read_u32(this + 0x854) == 0x11 {
+    if DaEnObjBlock::at(this).state_phase() == 2 && DaEnObjBlock::at(this).sub_state() == 0x11 {
         keep = false;
     }
     if keep {
         call5(
             W129_FN_800D0470,
             platform::read_u32(W129_PTR_80429FC8),
-            (this + 0x81C) as u32,
+            (this + DaEnObjBlock::OFFSET_COLLISION_BOX) as u32,
             platform::read_u8(platform::read_u32(W129_PTR_8042A1C8) as usize + 0x120E) as u32,
             0,
-            platform::read_u32(this + 0x850),
+            DaEnObjBlock::at(this).contact_state(),
         );
     }
 
@@ -300,19 +302,19 @@ pub unsafe fn fn_80ad3d50(this: usize) {
     // 0x80AD3F60: the 24-byte collision record.
     let mut record = crate::platform::GuestLocal::new( [0u32; 6]);
     let base = record.as_mut_ptr() as usize;
-    write_f32(base, read_f32(this + 0xAC));
-    write_f32(base + 4, read_f32(this + 0xB0));
-    write_f32(base + 8, read_f32(this + 0xB4));
-    platform::write_u8(base + 0x0C, platform::read_u8(this + 0x694));
-    platform::write_u32(base + 0x10, platform::read_u32(this + 0x854));
+    write_f32(base, DBaseActor::at(this).pos().x());
+    write_f32(base + 4, DBaseActor::at(this).pos().y());
+    write_f32(base + 8, DBaseActor::at(this).pos().z());
+    platform::write_u8(base + 0x0C, DaEnBlockMain::at(this).hit_player());
+    platform::write_u32(base + 0x10, DaEnObjBlock::at(this).sub_state());
     platform::write_u8(base + 0x14, 0);
-    let flag = platform::read_u32(this + 0x858) != 0 && platform::read_u8(this + 0x689) == 0;
+    let flag = DaEnObjBlock::at(this).raised_flag() != 0 && DaEnBlockMain::at(this).unk_689() == 0;
     platform::write_u8(base + 0x15, flag as u8);
     platform::write_u8(base + 0x16, 0);
-    if platform::read_u32(this + 0x71C) != 0 {
+    if DaEnObjBlock::at(this).record_selector() != 0 {
         platform::write_u8(
             base + 0x16,
-            (platform::read_u32(this + 0x718) as u8).wrapping_add(1),
+            (DaEnObjBlock::at(this).link_count() as u8).wrapping_add(1),
         );
     }
     call2(W129_FN_80022600, this as u32, base as u32);
@@ -342,18 +344,18 @@ pub unsafe fn fn_80ad3d50(this: usize) {
 /// # Confidence
 /// high - the state guard, the two-entry window and both writes are literal.
 pub unsafe fn fn_80ad4220(this: usize) -> u32 {
-    if platform::read_u32(this + 0x854) != 10 {
+    if DaEnObjBlock::at(this).sub_state() != 10 {
         return 1;
     }
     let result = call4(
         W130_FN_800E76A0,
         platform::read_u32(W130_PTR_EXT_8042A0D0),
-        (this + 0x81C) as u32,
+        (this + DaEnObjBlock::OFFSET_COLLISION_BOX) as u32,
         0,
         0,
     );
     if result == 2 || result == 3 {
-        platform::write_u32(this + 0x854, if result == 3 { 0x10 } else { 1 });
+        DaEnObjBlock::at(this).set_sub_state(if result == 3 { 0x10 } else { 1 });
         1
     } else {
         0
@@ -383,16 +385,16 @@ pub unsafe fn fn_80ad4220(this: usize) -> u32 {
 pub unsafe fn fn_80ad3ce0(this: usize) {
     call2_f64(
         W130_FN_800C1510,
-        read_f32(this + 0x840) as f64,
-        (this + 0x728) as u32,
+        DaEnObjBlock::at(this).rail_offset() as f64,
+        (this + DaEnObjBlock::OFFSET_RAIL_TRACK) as u32,
     );
-    call1(W130_FN_800C1230, (this + 0x728) as u32);
+    call1(W130_FN_800C1230, (this + DaEnObjBlock::OFFSET_RAIL_TRACK) as u32);
     let mut sample = crate::platform::GuestLocal::new( [0u32; 2]);
-    call2(W130_FN_800C12B0, sample.as_mut_ptr() as u32, (this + 0x728) as u32);
-    platform::write_u32(this + 0xAC, sample[0]);
+    call2(W130_FN_800C12B0, sample.as_mut_ptr() as u32, (this + DaEnObjBlock::OFFSET_RAIL_TRACK) as u32);
+    DBaseActor::at(this).pos().set_x(f32::from_bits(sample[0]));
     write_f32(
-        this + 0xB0,
-        (f32::from_bits(sample[1]) - read_f32(crate::platform::rel(W130_DAT_80B30948))) + read_f32(this + 0x61C),
+        this + DBaseActor::OFFSET_POS + 4,
+        (f32::from_bits(sample[1]) - read_f32(crate::platform::rel(W130_DAT_80B30948))) + DaEnObjBlock::at(this).bias_y(),
     );
 }
 
@@ -422,24 +424,24 @@ pub unsafe fn fn_80ad3ce0(this: usize) {
 /// inferred from the compared values and the six function-pointer stores.
 pub unsafe fn fn_80ad4420(this: usize, mode: i32) {
     // 0x80AD4440: the store order is fixed: z first, then the four bytes.
-    write_f32(this + 0xB4, read_f32(this + 0x834));
-    platform::write_u8(this + 0x675, 0);
-    platform::write_u8(this + 0x676, 0);
-    platform::write_u8(this + 0x677, 0);
-    platform::write_u8(this + 0x678, 0);
+    write_f32(this + DBaseActor::OFFSET_POS + 8, DaEnObjBlock::at(this).source_z());
+    platform::write_u8(this + DaEnBlockMain::OFFSET_FOOT_HANDLED, 0);
+    DaEnObjBlock::at(this).set_unk_676(0);
+    DaEnObjBlock::at(this).set_unk_677(0);
+    DaEnObjBlock::at(this).set_unk_678(0);
 
-    if platform::read_u32(this + 0x84C) == 2 && platform::read_u32(this + 0x854) == 0 {
+    if DaEnObjBlock::at(this).state_phase() == 2 && DaEnObjBlock::at(this).sub_state() == 0 {
         w130_state_call(this, W131_TOKEN_80353970);
         return;
     }
 
     call1(crate::platform::rel(W131_FN_80AD42E0), this as u32);
 
-    match platform::read_u32(this + 0x854) {
+    match DaEnObjBlock::at(this).sub_state() {
         // 0x80AD44B8: leave state 17.
         17 => {
             w130_state_call(this, crate::platform::rel(W131_TOKEN_80B76630));
-            platform::write_u32(this + 0x854, 0);
+            DaEnObjBlock::at(this).set_sub_state(0);
             return;
         }
         // 0x80AD44F0 / 0x80AD4510: state 10 branches on `mode`.
@@ -456,20 +458,20 @@ pub unsafe fn fn_80ad4420(this: usize, mode: i32) {
 
     // 0x80AD451C: default arm.
     w130_state_call(this, crate::platform::rel(W131_TOKEN_80B76670));
-    let flags = platform::read_u32(this + 0x604);
-    platform::write_u32(this + 0x84C, 3);
-    platform::write_u16(this + 0x6A0, 50);
-    platform::write_u32(this + 0x6D0, W131_FN_80021140);
-    platform::write_u32(this + 0x6D4, W131_FN_80021150);
-    platform::write_u32(this + 0x6D8, W131_FN_80021160);
-    platform::write_u32(this + 0x574, W131_FN_80021140);
-    platform::write_u32(this + 0x578, W131_FN_80021150);
-    platform::write_u32(this + 0x57C, W131_FN_80021160);
+    let flags = DaEnObjBlock::at(this).flags();
+    DaEnObjBlock::at(this).set_state_phase(3);
+    DaEnObjBlock::at(this).set_unk_6a0(50);
+    DaEnObjBlock::at(this).set_unk_6d0(W131_FN_80021140);
+    DaEnObjBlock::at(this).set_unk_6d4(W131_FN_80021150);
+    DaEnObjBlock::at(this).set_unk_6d8(W131_FN_80021160);
+    DaEnObjBlock::at(this).set_unk_574(W131_FN_80021140);
+    DaEnObjBlock::at(this).set_unk_578(W131_FN_80021150);
+    DaEnObjBlock::at(this).set_unk_57c(W131_FN_80021160);
     // 0x80AD4544 `rlwinm. r0,r0,0,22,22`: bit 22 selects which bit is cleared.
     if flags & 0x200 != 0 {
-        platform::write_u32(this + 0x604, flags & !0x200);
+        DaEnObjBlock::at(this).set_flags(flags & !0x200);
     } else {
-        platform::write_u32(this + 0x604, flags & !0x80);
+        DaEnObjBlock::at(this).set_flags(flags & !0x80);
     }
 }
 
@@ -499,7 +501,7 @@ pub unsafe fn fn_80ad42e0(this: usize) {
     if call2(
         W132_FN_80022770,
         this as u32,
-        platform::read_u32(this + 0x854),
+        DaEnObjBlock::at(this).sub_state(),
     ) as u8
         != 0
     {
@@ -507,22 +509,22 @@ pub unsafe fn fn_80ad42e0(this: usize) {
     }
 
     let pad = call1(W132_FN_80022390, this as u32);
-    let raised_state = platform::read_u32(this + 0x858);
+    let raised_state = DaEnObjBlock::at(this).raised_flag();
     let mut flag = raised_state != 0;
 
     let mut record = crate::platform::GuestLocal::new( [0u8; 24]);
     let base = record.as_mut_ptr() as usize;
-    platform::write_u32(base, platform::read_u32(this + 0xAC));
-    let y = read_f32(this + 0xB0);
-    platform::write_u32(base + 8, platform::read_u32(this + 0xB4));
-    platform::write_u8(base + 0x0C, platform::read_u8(this + 0x694));
+    platform::write_u32(base, DBaseActor::at(this).pos().x().to_bits());
+    let y = DBaseActor::at(this).pos().y();
+    platform::write_u32(base + 8, DBaseActor::at(this).pos().z().to_bits());
+    platform::write_u8(base + 0x0C, DaEnBlockMain::at(this).hit_player());
     // observed 0x80AD4348: the record's `+0x10` word is the pad state at
     // `+0x854` (re-read after `0x80022390`), not the `+0x858` gate word.
-    platform::write_u32(base + 0x10, platform::read_u32(this + 0x854));
+    platform::write_u32(base + 0x10, DaEnObjBlock::at(this).sub_state());
     platform::write_u8(base + 0x14, 0);
 
     let mut reported_y = y;
-    if raised_state != 0 && platform::read_u8(this + 0x689) == 0 {
+    if raised_state != 0 && DaEnBlockMain::at(this).unk_689() == 0 {
         platform::write_u8(base + 0x15, 1);
         reported_y += read_f32(crate::platform::rel(W132_DAT_80B3094C));
         flag = false;
@@ -532,15 +534,15 @@ pub unsafe fn fn_80ad42e0(this: usize) {
     platform::write_u32(base + 4, reported_y.to_bits());
 
     platform::write_u8(base + 0x16, 0);
-    if platform::read_u32(this + 0x71C) != 0 {
-        let count = platform::read_u32(this + 0x718) as u8;
+    if DaEnObjBlock::at(this).record_selector() != 0 {
+        let count = DaEnObjBlock::at(this).link_count() as u8;
         platform::write_u8(base + 0x16, count.wrapping_add(1));
     }
 
-    if platform::read_u32(this + 0x848) == 1 || pad != 0 {
+    if DaEnObjBlock::at(this).contact_mode() == 1 || pad != 0 {
         flag = true;
     }
-    let state = platform::read_u32(this + 0x850);
+    let state = DaEnObjBlock::at(this).contact_state();
     if state == 2 || state == 4 {
         flag = false;
     }
@@ -578,11 +580,11 @@ pub unsafe fn fn_80ad3c10(this: usize) {
     let amp = read_f32(crate::platform::rel(W134_DAT_80B3093C));
     let zero = read_f32(crate::platform::rel(W134_DAT_80B3092C));
 
-    let mut pair = crate::platform::GuestLocal::new( [read_f32(this + 0xAC), read_f32(this + 0xB0)]);
+    let mut pair = crate::platform::GuestLocal::new( [DBaseActor::at(this).pos().x(), DBaseActor::at(this).pos().y()]);
     let _ = call5_f64(
         W134_FN_800C10F0,
         zero as f64,
-        (this + 0x728) as u32,
+        (this + DaEnObjBlock::OFFSET_RAIL_TRACK) as u32,
         pair.as_mut_ptr() as u32,
         0,
         0,
@@ -593,18 +595,18 @@ pub unsafe fn fn_80ad3c10(this: usize) {
     let mut key = crate::platform::GuestLocal::new( [amp * scale - bias, zero]);
     let _ = call3(
         W134_FN_800C1560,
-        (this + 0x728) as u32,
+        (this + DaEnObjBlock::OFFSET_RAIL_TRACK) as u32,
         key.as_mut_ptr() as u32,
         1,
     );
     key[0] = bias + (-amp) * scale;
     let _ = call3(
         W134_FN_800C1560,
-        (this + 0x728) as u32,
+        (this + DaEnObjBlock::OFFSET_RAIL_TRACK) as u32,
         key.as_mut_ptr() as u32,
         2,
     );
-    let _ = call1(W134_FN_800C1580, (this + 0x728) as u32);
+    let _ = call1(W134_FN_800C1580, (this + DaEnObjBlock::OFFSET_RAIL_TRACK) as u32);
 }
 
 /// State transition while `+0x84C` is `0` or `2`.
@@ -628,15 +630,15 @@ pub unsafe fn fn_80ad3c10(this: usize) {
 /// # Confidence
 /// high - the two signed compares and the three call arguments are literal.
 pub unsafe fn fn_80ad42b0(this: usize) {
-    let mode = platform::read_u32(this + 0x84C);
+    let mode = DaEnObjBlock::at(this).state_phase();
     // observed: `beq` accepts 0, the second `cmpwi` accepts 2, `bnelr` rejects
     // every other value.
     if mode != 0 && mode != 2 {
         return;
     }
 
-    let byte = platform::read_u8(this + 0x694) as i8 as i32 as u32;
-    let _ = crate::ui::hud::fn_80022100(this as u32, this + 0x854, byte);
+    let byte = DaEnBlockMain::at(this).hit_player() as i8 as i32 as u32;
+    let _ = crate::ui::hud::fn_80022100(this as u32, this + DaEnObjBlock::OFFSET_SUB_STATE, byte);
 }
 
 // --- 130b.4 `0x80AD4000` `+0x664/+0x662` kill gate ---------------------------
@@ -670,50 +672,47 @@ pub unsafe fn fn_80ad42b0(this: usize) {
 /// high - the gate, the five stores, both record writes and the `0x273` player
 /// call are literal; the `+0x6A8` y is negated after the `16.0` add.
 pub unsafe fn fn_80ad4000(this: usize) {
-    if platform::read_u16(this + 0x664) != 0 {
+    if DaEnObjBlock::at(this).pop_timer() != 0 {
         return;
     }
-    if platform::read_u16(this + 0x662) == 0 {
+    if DaEnObjBlock::at(this).pop_counter() == 0 {
         return;
     }
-    if platform::read_u8(this + 0x68C) != 0 {
+    if DaEnObjBlock::at(this).unk_68c() != 0 {
         return;
     }
 
     switch_state(this, 0x8035_2AF4);
-    platform::write_u8(this + 0x68A, 2);
-    platform::write_u8(this + 0x68D, 2);
-    platform::write_u8(this + 0x689, 0);
-    platform::write_u16(this + 0x664, 0x10);
-    platform::write_u32(this + 0x84C, 3);
+    DaEnBlockMain::at(this).set_foot_flags(2);
+    DaEnBlockMain::at(this).set_move_dir(2);
+    DaEnBlockMain::at(this).set_unk_689(0);
+    DaEnObjBlock::at(this).set_pop_timer(0x10);
+    DaEnObjBlock::at(this).set_state_phase(3);
 
-    call1(0x8008_C380, (this + 0x148) as u32);
+    call1(0x8008_C380, (this + DActor::OFFSET_CC) as u32);
     call1(0x8007_F900, (this + 0x534) as u32);
 
-    w148_relink(DAT_80429DD0, this + 0x814);
+    w148_relink(DAT_80429DD0, this + DaEnObjBlock::OFFSET_CELL_LINK);
     call2(
         0x8001_4820,
         call2(
             0x8007_8520,
-            platform::read_u32(this + 0x814),
+            DaEnObjBlock::at(this).cell_link(),
             0,
         ),
         (this + 0x698) as u32,
     );
 
-    platform::write_u16(this + 0x6A0, 50);
-    write_f32(this + 0x6A4, read_f32(this + 0xAC) - read_f32(crate::platform::rel(0x80B3_0920)));
-    write_f32(
-        this + 0x6A8,
-        -(read_f32(this + 0xB0) + read_f32(crate::platform::rel(0x80B3_093C))),
-    );
+    DaEnObjBlock::at(this).set_unk_6a0(50);
+    DaEnObjBlock::at(this).set_unk_6a4(DBaseActor::at(this).pos().x() - read_f32(crate::platform::rel(0x80B3_0920)));
+    DaEnObjBlock::at(this).set_unk_6a8(-(DBaseActor::at(this).pos().y() + read_f32(crate::platform::rel(0x80B3_093C))));
 
-    if platform::read_u8(this + 0x694) as i8 != -1 {
+    if DaEnBlockMain::at(this).hit_player() as i8 != -1 {
         // observed 0x80AD4114..0x80AD4134: r3 = the `extsb`'d byte
         // (`daPyMng_c::getCtrlPlayer(int)`).
         let player = platform::call1(
             0x8005_FB90,
-            platform::read_u8(this + 0x694) as i8 as i32 as u32,
+            DaEnBlockMain::at(this).hit_player() as i8 as i32 as u32,
         ) as usize;
         if player != 0 {
             call4(
@@ -732,20 +731,20 @@ pub unsafe fn fn_80ad4000(this: usize) {
 
     let mut record = crate::platform::GuestLocal::new( [0u32; 6]);
     let base = record.as_mut_ptr() as usize;
-    platform::write_u32(base, platform::read_u32(this + 0xAC));
-    platform::write_u32(base + 4, platform::read_u32(this + 0xB0));
-    platform::write_u32(base + 8, platform::read_u32(this + 0xB4));
-    platform::write_u8(base + 0x0C, platform::read_u8(this + 0x694));
-    platform::write_u32(base + 0x10, platform::read_u32(this + 0x854));
+    platform::write_u32(base, DBaseActor::at(this).pos().x().to_bits());
+    platform::write_u32(base + 4, DBaseActor::at(this).pos().y().to_bits());
+    platform::write_u32(base + 8, DBaseActor::at(this).pos().z().to_bits());
+    platform::write_u8(base + 0x0C, DaEnBlockMain::at(this).hit_player());
+    platform::write_u32(base + 0x10, DaEnObjBlock::at(this).sub_state());
     platform::write_u8(base + 0x14, 0);
     platform::write_u8(
         base + 0x15,
-        (platform::read_u32(this + 0x858) != 0) as u8,
+        (DaEnObjBlock::at(this).raised_flag() != 0) as u8,
     );
-    if platform::read_u32(this + 0x71C) != 0 {
+    if DaEnObjBlock::at(this).record_selector() != 0 {
         platform::write_u8(
             base + 0x16,
-            (platform::read_u32(this + 0x718).wrapping_add(1)) as u8,
+            (DaEnObjBlock::at(this).link_count().wrapping_add(1)) as u8,
         );
     } else {
         platform::write_u8(base + 0x16, 0);
@@ -755,12 +754,12 @@ pub unsafe fn fn_80ad4000(this: usize) {
     call5(
         0x800D_0470,
         platform::read_u32(0x8042_9FC8),
-        (this + 0x81C) as u32,
+        (this + DaEnObjBlock::OFFSET_COLLISION_BOX) as u32,
         platform::read_u8(
             (platform::read_u32(DAT_8042A1C8) as usize).wrapping_add(0x120E),
         ) as u32,
         0,
-        platform::read_u32(this + 0x850),
+        DaEnObjBlock::at(this).contact_state(),
     );
 }
 
@@ -798,10 +797,10 @@ pub unsafe fn fn_80ad4000(this: usize) {
 /// literal. The Ghidra export drops the `+0x620` term of the last store; the
 /// raw stream at `0x80AD4674` (`fadds f3,f4,f3`) and `0x80AD46A4` keeps it.
 pub unsafe fn fn_80ad45e0(this: usize) {
-    if platform::read_u32(this + 0x71C) == 0 || platform::read_u32(this + 0x6BC) == 0 {
+    if DaEnObjBlock::at(this).record_selector() == 0 || DaEnObjBlock::at(this).holder_id() == 0 {
         return;
     }
-    let holder = call1(FN_80162D00, platform::read_u32(this + 0x6BC)) as usize;
+    let holder = call1(FN_80162D00, DaEnObjBlock::at(this).holder_id()) as usize;
     if holder == 0 {
         call1(FN_80162510, this as u32);
     }
@@ -810,17 +809,17 @@ pub unsafe fn fn_80ad45e0(this: usize) {
     let hy = read_f32(holder + 0xB0);
     let hz = read_f32(holder + 0xB4);
 
-    let x = hx + read_f32(this + 0x700);
-    let y = hy + read_f32(this + 0x704);
-    let z = hz + read_f32(this + 0x708);
+    let x = hx + DaEnObjBlock::at(this).holder_offset_x();
+    let y = hy + DaEnObjBlock::at(this).holder_offset_y();
+    let z = hz + DaEnObjBlock::at(this).holder_offset_z();
 
-    write_f32(this + 0xAC, x + read_f32(this + 0x618));
-    write_f32(this + 0xB0, y + read_f32(this + 0x61C));
-    write_f32(this + 0xB4, read_f32(crate::platform::rel(W154_F32_80B30924)));
-    write_f32(this + 0x83C, read_f32(this + 0x82C) - y);
-    write_f32(this + 0x828, x);
-    write_f32(this + 0x82C, y);
-    write_f32(this + 0x830, z + read_f32(this + 0x620));
+    write_f32(this + DBaseActor::OFFSET_POS, x + DaEnObjBlock::at(this).bias_x());
+    write_f32(this + DBaseActor::OFFSET_POS + 4, y + DaEnObjBlock::at(this).bias_y());
+    DBaseActor::at(this).pos().set_z(read_f32(crate::platform::rel(W154_F32_80B30924)));
+    write_f32(this + DaEnObjBlock::OFFSET_Y_DELTA, DaEnObjBlock::at(this).last_point_y() - y);
+    DaEnObjBlock::at(this).set_last_point_x(x);
+    DaEnObjBlock::at(this).set_last_point_y(y);
+    write_f32(this + DaEnObjBlock::OFFSET_LAST_POINT_Z, z + DaEnObjBlock::at(this).bias_z());
 }
 
 // --- 136b.7 `0x80AD46C0` carrier/rail frame step -----------------------------
@@ -855,31 +854,31 @@ pub unsafe fn fn_80ad45e0(this: usize) {
 /// high - both arms, the one float constant and the widened wrap call are
 /// literal.
 pub unsafe fn fn_80ad46c0(this: usize) {
-    if platform::read_u32(this + 0x71C) == 0 || platform::read_u32(this + 0x6BC) == 0 {
+    if DaEnObjBlock::at(this).record_selector() == 0 || DaEnObjBlock::at(this).holder_id() == 0 {
         return;
     }
-    let holder = call1(FN_80162D00, platform::read_u32(this + 0x6BC)) as usize;
+    let holder = call1(FN_80162D00, DaEnObjBlock::at(this).holder_id()) as usize;
     if holder == 0 {
         call1(FN_80162510, this as u32);
     }
     let step = read_f32(holder + 0x524);
 
-    if platform::read_u32(this + 0x720) == 0 {
-        let previous = read_f32(this + 0xAC);
+    if DaEnObjBlock::at(this).arm_selector() == 0 {
+        let previous = DBaseActor::at(this).pos().x();
         // observed: `fadds` then `bl` then `frsp`/`stfs`; the helper takes and
         // returns an `f64`, so the single add is widened and rounded back.
         let wrapped = call1_f64_ret_f64(
             FN_80101AA0,
-            (read_f32(this + 0x81C) + step) as f64,
+            (DaEnObjBlock::at(this).collision_box() + step) as f64,
         ) as f32;
-        write_f32(this + 0xAC, wrapped);
-        write_f32(this + 0xB0, read_f32(this + 0x820) + read_f32(this + 0x61C));
-        write_f32(this + 0x838, wrapped - previous);
+        DBaseActor::at(this).pos().set_x(wrapped);
+        write_f32(this + DBaseActor::OFFSET_POS + 4, DaEnObjBlock::at(this).frame_offset_y() + DaEnObjBlock::at(this).bias_y());
+        DaEnObjBlock::at(this).set_frame_delta_x(wrapped - previous);
     } else {
-        write_f32(this + 0x838, read_f32(crate::platform::rel(W154_F32_80B3092C)));
+        DaEnObjBlock::at(this).set_frame_delta_x(read_f32(crate::platform::rel(W154_F32_80B3092C)));
         write_f32(
-            this + 0xB0,
-            read_f32(this + 0x61C) + read_f32(this + 0x820) + step,
+            this + DBaseActor::OFFSET_POS + 4,
+            DaEnObjBlock::at(this).bias_y() + DaEnObjBlock::at(this).frame_offset_y() + step,
         );
     }
 }

@@ -1,0 +1,22 @@
+{
+  "name": "m3dMdl_c",
+  "base": "m3dSmdl_c",
+  "size": 60,
+  "vptr": 0,
+  "fields": [
+    {
+      "offset": 12,
+      "size": 44,
+      "type": "u8[44]",
+      "name": "callback",
+      "note": "embedded mdlCallback_c"
+    },
+    {
+      "offset": 56,
+      "size": 4,
+      "type": "u32",
+      "name": "user_callback",
+      "note": "mdl_c::setCallback"
+    }
+  ]
+}

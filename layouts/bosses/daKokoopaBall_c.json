@@ -24,7 +24,7 @@
     {"offset":1492,"size":4,"type":"u32","name":"unk_5d4"},
     {"offset":1496,"size":4,"type":"u32","name":"unk_5d8"},
     {"offset":1500,"size":4,"type":"u32","name":"unk_5dc"},
-    {"offset":1504,"size":null,"type":"object","name":"unk_5e0"},
+    {"offset":1504,"size":null,"type":"object","name":"bg_collision","note":"passed to dBg_ctr_c::entry"},
     {"offset":1732,"size":4,"type":"f32","name":"unk_6c4"},
     {"offset":1736,"size":4,"type":"f32","name":"unk_6c8"},
     {"offset":1740,"size":4,"type":"u32","name":"unk_6cc"},

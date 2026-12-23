@@ -167,12 +167,12 @@ pub unsafe fn fn_80673020() -> usize {
         // observed: Ghidra drops the `this` argument of 0x80094E80.
         abi_call1!(0x8009_4E80, object);
         platform::write_u32(object + DaCastleLemmyThrowBall::OFFSET_VPTR, crate::platform::rel(0x807F_5880));
-        abi_call1!(0x8006_9020, object + DaCastleLemmyThrowBall::OFFSET_UNK_524);
+        abi_call1!(0x8006_9020, object + DaCastleLemmyThrowBall::OFFSET_ALLOCATOR);
         DaCastleLemmyThrowBall::at(object).set_unk_540(0);
-        abi_call1!(0x8016_9CD0, object + DaCastleLemmyThrowBall::OFFSET_UNK_544);
-        abi_call1!(0x8016_8D10, object + DaCastleLemmyThrowBall::OFFSET_UNK_584);
-        DaCastleLemmyThrowBall::at(object).set_unk_584(crate::platform::rel(0x807E_3E98));
-        abi_call1!(0x8007_F7A0, object + DaCastleLemmyThrowBall::OFFSET_UNK_5E0);
+        abi_call1!(0x8016_9CD0, object + DaCastleLemmyThrowBall::OFFSET_MODEL);
+        abi_call1!(0x8016_8D10, object + DaCastleLemmyThrowBall::OFFSET_ANIM);
+        DaCastleLemmyThrowBall::at(object).set_anim(crate::platform::rel(0x807E_3E98));
+        abi_call1!(0x8007_F7A0, object + DaCastleLemmyThrowBall::OFFSET_BG_COLLISION);
         DaCastleLemmyThrowBall::at(object).set_unk_6cc(0);
         DaCastleLemmyThrowBall::at(object).set_unk_6d0(0);
         abi_call1!(0x800E_8130, object + DaCastleLemmyThrowBall::OFFSET_UNK_6DC);

@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActor, DActorState, DBaseActor, DaWireMove};
 use crate::game::bases::*;
 
 
@@ -33,15 +34,13 @@ use crate::game::bases::*;
 /// high - the countdown gate and the two-axis updates are explicit; the C
 /// drops the argument of `0x80755ED0` and the reconstruction passes `actor`.
 pub unsafe fn fn_807560d0(actor: usize) {
+    let base_actor = DBaseActor::at(actor);
     if fn_80755ed0(actor) != 0 {
-        let value = fn_80755f70(platform::read_f32(actor + 0xB0) as f64, actor);
-        platform::write_f32(actor + 0xB0, value as f32);
+        let value = fn_80755f70(base_actor.pos().y() as f64, actor);
+        base_actor.pos().set_y(value as f32);
     }
     let step = fn_80755f00(actor);
-    platform::write_f32(
-        actor + 0xB0,
-        (platform::read_f32(actor + 0xB0) as f64 + step) as f32,
-    );
+    base_actor.pos().set_y((base_actor.pos().y() as f64 + step) as f32);
 }
 
 /// Advances the x axis of the `0x568`-byte wire-fence actor.
@@ -66,15 +65,13 @@ pub unsafe fn fn_807560d0(actor: usize) {
 /// # Confidence
 /// high - the body mirrors `FUN_807560D0` exactly.
 pub unsafe fn fn_80756160(actor: usize) {
+    let base_actor = DBaseActor::at(actor);
     if fn_80755ed0(actor) != 0 {
-        let value = fn_80755f70(platform::read_f32(actor + 0xAC) as f64, actor);
-        platform::write_f32(actor + 0xAC, value as f32);
+        let value = fn_80755f70(base_actor.pos().x() as f64, actor);
+        base_actor.pos().set_x(value as f32);
     }
     let step = fn_80755f00(actor);
-    platform::write_f32(
-        actor + 0xAC,
-        (platform::read_f32(actor + 0xAC) as f64 + step) as f32,
-    );
+    base_actor.pos().set_x((base_actor.pos().x() as f64 + step) as f32);
 }
 
 
@@ -209,11 +206,11 @@ pub unsafe fn fn_80755950() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x568) as usize;
     if object != 0 {
         abi_call1!(0x8006_6FC0, object);
-        platform::write_u32(object + 0x60, crate::platform::rel(0x8081_37D8));
-        abi_call1!(0x8006_9020, object + 0x3D0);
-        platform::write_u32(object + 0x3EC, 0);
-        abi_call1!(0x8016_9CD0, object + 0x3F0);
-        abi_call1!(0x8007_F7A0, object + 0x430);
+        platform::write_u32(object + DActorState::OFFSET_VPTR, crate::platform::rel(0x8081_37D8));
+        abi_call1!(0x8006_9020, object + DaWireMove::OFFSET_UNK_3D0);
+        DaWireMove::at(object as usize).set_unk_3ec(0);
+        abi_call1!(0x8016_9CD0, object + DaWireMove::OFFSET_UNK_3F0);
+        abi_call1!(0x8007_F7A0, object + DaWireMove::OFFSET_UNK_430);
     }
     object
 }
@@ -240,7 +237,7 @@ pub unsafe fn fn_80755950() -> usize {
 /// # Confidence
 /// high - single call and constant return.
 pub unsafe fn fn_80755d00(actor: usize) -> u32 {
-    abi_call1!(0x8007_F950, actor + 0x430);
+    abi_call1!(0x8007_F950, actor + DaWireMove::OFFSET_UNK_430);
     1
 }
 
@@ -269,9 +266,10 @@ pub unsafe fn fn_80755d00(actor: usize) -> u32 {
 /// # Confidence
 /// high - the table lookup and every call are explicit.
 pub unsafe fn fn_80755d30(actor: usize) {
+    let wire_move = DaWireMove::at(actor);
     abi_call5!(
         0x8006_90C0,
-        actor + 0x3D0,
+        actor + DaWireMove::OFFSET_UNK_3D0,
         0xFFFF_FFFF,
         platform::read_u32(0x8037_7C48),
         0,
@@ -285,22 +283,22 @@ pub unsafe fn fn_80755d30(actor: usize) {
         crate::platform::rel(0x8081_37CCu32),
         crate::platform::rel(0x8081_37B8u32)
     );
-    platform::write_u32(actor + 0x3EC, resource);
+    wire_move.set_unk_3ec(resource);
 
-    let variant = platform::read_i32(actor + 0x560) as usize;
+    let variant = wire_move.unk_560() as usize;
     let pane = platform::read_u32(crate::platform::rel(0x8081_37A8) + variant * 4);
-    let mut binding = crate::platform::GuestLocal::new( [abi_call2!(0x8023_9E30, actor + 0x3EC, pane)]);
+    let mut binding = crate::platform::GuestLocal::new( [abi_call2!(0x8023_9E30, actor + DaWireMove::OFFSET_UNK_3EC, pane)]);
     abi_call6!(
         0x8016_9D90,
-        actor + 0x3F0,
+        actor + DaWireMove::OFFSET_UNK_3F0,
         binding.as_mut_ptr() as u32,
-        actor + 0x3D0,
+        actor + DaWireMove::OFFSET_UNK_3D0,
         0x20,
         1,
         0
     );
-    abi_call1!(0x8006_4BF0, actor + 0x3F0);
-    abi_call1!(0x8006_90E0, actor + 0x3D0);
+    abi_call1!(0x8006_4BF0, actor + DaWireMove::OFFSET_UNK_3F0);
+    abi_call1!(0x8006_90E0, actor + DaWireMove::OFFSET_UNK_3D0);
 }
 
 /// Copies the `0x568`-byte `kanaami2` transform into its model.
@@ -328,15 +326,16 @@ pub unsafe fn fn_80755d30(actor: usize) {
 /// # Confidence
 /// high - the matrix, angle and scale calls are all explicit.
 pub unsafe fn fn_80755df0(actor: usize) {
+    let base_actor = DBaseActor::at(actor);
     let mut position = crate::platform::GuestLocal::new( [
-        platform::read_f32(actor + 0xAC),
-        platform::read_f32(actor + 0xB0),
-        platform::read_f32(actor + 0xB4),
+        base_actor.pos().x(),
+        base_actor.pos().y(),
+        base_actor.pos().z(),
     ]);
     let mut angles = crate::platform::GuestLocal::new( [
-        platform::read_u16(actor + 0x100),
-        platform::read_u16(actor + 0x102),
-        platform::read_u16(actor + 0x104),
+        (base_actor.angle().x() as u16),
+        (base_actor.angle().y() as u16),
+        (base_actor.angle().z() as u16),
     ]);
 
     abi_call3!(
@@ -350,19 +349,19 @@ pub unsafe fn fn_80755df0(actor: usize) {
         position[0],
         position[1],
         position[2],
-        (actor + 0x7C) as u32,
+        (actor + DBaseActor::OFFSET_MATRIX) as u32,
     );
 
     let mut angle_y = crate::platform::GuestLocal::new( [angles[1]]);
-    abi_call2!(0x8016_EDD0, actor + 0x7C, angle_y.as_mut_ptr() as u32);
+    abi_call2!(0x8016_EDD0, actor + DBaseActor::OFFSET_MATRIX, angle_y.as_mut_ptr() as u32);
     let mut angle_x = crate::platform::GuestLocal::new( [angles[0]]);
-    abi_call2!(0x8016_ECB0, actor + 0x7C, angle_x.as_mut_ptr() as u32);
+    abi_call2!(0x8016_ECB0, actor + DBaseActor::OFFSET_MATRIX, angle_x.as_mut_ptr() as u32);
     let mut angle_z = crate::platform::GuestLocal::new( [angles[2]]);
-    abi_call2!(0x8016_EEF0, actor + 0x7C, angle_z.as_mut_ptr() as u32);
+    abi_call2!(0x8016_EEF0, actor + DBaseActor::OFFSET_MATRIX, angle_z.as_mut_ptr() as u32);
 
-    abi_call2!(0x8016_A170, actor + 0x3F0, actor + 0x7C);
-    abi_call2!(0x8016_A150, actor + 0x3F0, actor + 0xDC);
-    abi_call2!(0x8016_A1A0, actor + 0x3F0, 0);
+    abi_call2!(0x8016_A170, actor + DaWireMove::OFFSET_UNK_3F0, actor + DBaseActor::OFFSET_MATRIX);
+    abi_call2!(0x8016_A150, actor + DaWireMove::OFFSET_UNK_3F0, actor + DBaseActor::OFFSET_SCALE);
+    abi_call2!(0x8016_A1A0, actor + DaWireMove::OFFSET_UNK_3F0, 0);
 }
 
 /// Decrements the `+0x548` countdown and reports whether it reached zero.
@@ -387,10 +386,11 @@ pub unsafe fn fn_80755df0(actor: usize) {
 /// # Confidence
 /// high - the guarded decrement and the two returns are explicit.
 pub unsafe fn fn_80755ed0(actor: usize) -> u32 {
-    let mut value = platform::read_i32(actor + 0x548);
+    let wire_move = DaWireMove::at(actor);
+    let mut value = wire_move.unk_548();
     if value != 0 {
         value -= 1;
-        platform::write_i32(actor + 0x548, value);
+        wire_move.set_unk_548(value);
     }
     if value == 0 {
         1
@@ -423,12 +423,13 @@ pub unsafe fn fn_80755ed0(actor: usize) -> u32 {
 /// # Confidence
 /// high - both tables and the wrap-around are explicit.
 pub unsafe fn fn_80755f00(actor: usize) -> f64 {
-    let index = platform::read_i32(actor + 0x554);
+    let wire_move = DaWireMove::at(actor);
+    let index = wire_move.unk_554();
     if index == 0 {
         return platform::read_f32(crate::platform::rel(0x807C_E920)) as f64;
     }
 
-    let table = if platform::read_i32(actor + 0x54C) == 0 {
+    let table = if wire_move.unk_54c() == 0 {
         crate::platform::rel(0x807C_E938)
     } else {
         crate::platform::rel(0x807C_E948)
@@ -436,11 +437,11 @@ pub unsafe fn fn_80755f00(actor: usize) -> f64 {
     let value = platform::read_f32(table + ((index - 1) * 4) as usize);
 
     let next = index + 1;
-    platform::write_i32(actor + 0x554, next);
+    wire_move.set_unk_554(next);
     if next < 5 {
         value as f64
     } else {
-        platform::write_i32(actor + 0x554, 0);
+        wire_move.set_unk_554(0);
         value as f64
     }
 }
@@ -472,44 +473,46 @@ pub unsafe fn fn_80755f00(actor: usize) -> f64 {
 /// # Confidence
 /// high - the clamp, the two limit branches and the four resets are explicit.
 pub unsafe fn fn_80755f70(input: f64, actor: usize) -> f64 {
+    let wire_move = DaWireMove::at(actor);
+    let actor_view = DActor::at(actor);
     let limit = platform::read_f32(crate::platform::rel(0x807C_E95C));
-    let mut phase = platform::read_f32(actor + 0x544) + platform::read_f32(crate::platform::rel(0x807C_E958));
-    platform::write_f32(actor + 0x544, phase);
+    let mut phase = wire_move.unk_544() + platform::read_f32(crate::platform::rel(0x807C_E958));
+    wire_move.set_unk_544(phase);
     if limit <= phase {
         phase = limit;
-        platform::write_f32(actor + 0x544, phase);
+        wire_move.set_unk_544(phase);
     }
 
-    let direction = platform::read_u8(actor + 0x348) as u32;
-    let mut value = platform::read_f32(actor + 0x544) as f64;
+    let direction = actor_view.facing() as u32;
+    let mut value = wire_move.unk_544() as f64;
     if direction == 1 {
         value = -value;
     }
     let candidate = (input + value) as f32 as f64;
 
-    let mut boundary = actor + 0x538;
+    let mut boundary = actor + DaWireMove::OFFSET_UNK_538;
     let mut hit = false;
     if direction == 0 {
         if (platform::read_f32(boundary) as f64) <= candidate {
-            platform::write_i32(actor + 0x54C, 0);
+            wire_move.set_unk_54c(0);
             hit = true;
-            platform::write_u8(actor + 0x348, 1);
+            actor_view.set_facing(1);
         }
     } else {
         if direction == 1 {
             boundary += 4;
         }
         if candidate <= platform::read_f32(boundary) as f64 {
-            platform::write_i32(actor + 0x54C, direction as i32);
+            wire_move.set_unk_54c(direction as i32);
             hit = true;
-            platform::write_u8(actor + 0x348, 0);
+            actor_view.set_facing(0);
         }
     }
 
     if hit {
-        platform::write_i32(actor + 0x554, 1);
-        platform::write_f32(actor + 0x544, platform::read_f32(crate::platform::rel(0x807C_E920)));
-        platform::write_i32(actor + 0x548, 0x1E);
+        wire_move.set_unk_554(1);
+        wire_move.set_unk_544(platform::read_f32(crate::platform::rel(0x807C_E920)));
+        wire_move.set_unk_548(0x1E);
         return platform::read_f32(boundary) as f64;
     }
     candidate

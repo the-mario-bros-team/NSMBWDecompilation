@@ -1,0 +1,84 @@
+{
+  "name": "sIvyRecord_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 2,
+      "size": 2,
+      "type": "u16",
+      "name": "offset_y",
+      "evidence": "fn_80741510 reads the record as an i16 y offset"
+    },
+    {
+      "offset": 4,
+      "size": 2,
+      "type": "u16",
+      "name": "speed_base",
+      "evidence": "fn_80741510 writes 0x200 here"
+    },
+    {
+      "offset": 6,
+      "size": 2,
+      "type": "u16",
+      "name": "step_out",
+      "evidence": "fn_80741510 writes the 3e0 float here"
+    },
+    {
+      "offset": 8,
+      "size": 2,
+      "type": "u16",
+      "name": "limit",
+      "evidence": "fn_80741510 writes the 3d4 limit here"
+    },
+    {
+      "offset": 10,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_a",
+      "evidence": "accessed as u16 in tarzan_ivy.rs"
+    },
+    {
+      "offset": 12,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_c",
+      "evidence": "accessed as u16 in tarzan_ivy.rs"
+    },
+    {
+      "offset": 16,
+      "size": 4,
+      "type": "u32",
+      "name": "saved_word",
+      "evidence": "fn_80741280 copies it to +0x18; fn_807412a0 copies it to the 4e0 field"
+    },
+    {
+      "offset": 20,
+      "size": 4,
+      "type": "f32",
+      "name": "value",
+      "evidence": "fn_807412a0 steps it toward zero by 2.0"
+    },
+    {
+      "offset": 24,
+      "size": 4,
+      "type": "f32",
+      "name": "prev_value",
+      "evidence": "fn_80741280 writes the previous value here"
+    },
+    {
+      "offset": 28,
+      "size": 1,
+      "type": "u8",
+      "name": "active",
+      "evidence": "byte flag; fn_80740e20 clears it, fn_80741010 sets it"
+    },
+    {
+      "offset": 29,
+      "size": 1,
+      "type": "u8",
+      "name": "slot_kind",
+      "evidence": "player index 0..3 (0xFF = none); fn_80741010 writes the request kind here"
+    }
+  ]
+}

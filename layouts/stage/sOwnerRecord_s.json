@@ -1,0 +1,14 @@
+{
+  "name": "sOwnerRecord_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4",
+      "evidence": "signed word compared with 0 in fn_800a5bb0 state 1 (rebind only when <= 0)"
+    }
+  ]
+}

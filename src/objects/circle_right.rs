@@ -7,6 +7,8 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DBaseActor};
+use crate::game::layouts::{DaCircleRight};
 
 
 /// Allocates `0x420` bytes and constructs the small effect-tracker actor.
@@ -80,9 +82,9 @@ pub unsafe fn fn_80676220() -> usize {
 pub unsafe fn fn_806762a0(this: usize) {
     // An actor: its vtable is at `+0x60` (`lwz r12,0x60(r3)`).
     let value = actor_method0_f32(this, 0xF0);
-    platform::write_u32(this + 0x408, platform::read_u32(this + 0xAC));
-    platform::write_u32(this + 0x40C, platform::read_u32(this + 0xB0));
-    platform::write_u32(this + 0x410, platform::read_u32(this + 0xB4));
-    platform::write_f32(this + 0x414, value);
+    DaCircleRight::at(this).set_unk_408(DBaseActor::at(this).pos().x().to_bits());
+    DaCircleRight::at(this).set_unk_40c(DBaseActor::at(this).pos().y().to_bits());
+    DaCircleRight::at(this).set_unk_410(DBaseActor::at(this).pos().z().to_bits());
+    DaCircleRight::at(this).set_unk_414(value);
     vmethod0(this + 0x404, 0x0C);
 }

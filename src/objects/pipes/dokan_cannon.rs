@@ -6,6 +6,9 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DActor, DBaseActor};
+use crate::game::layouts::{DActorState, DaDokanCannon};
+use crate::game::layouts::{FBase};
 
 
 /// Counts down the `180`-frame burst timer while the actor is on screen.
@@ -37,16 +40,16 @@ use crate::game::bases::*;
 /// stream.
 pub unsafe fn fn_80677390(actor: usize) {
     if fn_80677090(actor) != 0 {
-        let mut timer = platform::read_u32(actor + 0x630);
+        let mut timer = DaDokanCannon::at(actor).burst_timer();
         if timer != 0 {
             timer -= 1;
-            platform::write_u32(actor + 0x630, timer);
+            DaDokanCannon::at(actor).set_burst_timer(timer);
         }
         if timer == 3 {
             fn_80677110(actor);
         }
         if timer == 0 {
-            platform::write_u32(actor + 0x630, 0xB4);
+            DaDokanCannon::at(actor).set_burst_timer(0xB4);
             crate::platform::in_frame(crate::platform::rel(0x8067_6F30u32), || fn_80676f30(actor));
         }
     }
@@ -109,59 +112,9 @@ pub unsafe fn fn_806775b0(state: usize, free: i32) -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x18`.
-///
-/// # Original
-/// - Ghidra: `FUN_806776d0` at `0x806776D0` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/806776d0_FUN_806776d0.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0x18` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0x18` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
-/// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_806776d0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
-
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x24`.
-///
-/// # Original
-/// - Ghidra: `FUN_80677700` at `0x80677700` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/80677700_FUN_80677700.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0x24` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0x24` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
-/// body; the callee is the shipped `0x802DCBFC` dispatcher.
 
 /// Forwards both register arguments to the interface embedded at
 /// `interface + 0x24`.
@@ -220,7 +173,7 @@ pub unsafe fn fn_80677700(interface: usize, object: u32) -> u32 {
 pub unsafe fn fn_80676e10(actor: usize) {
     abi_call5!(
         0x8006_90C0,
-        actor + 0x3D8,
+        actor + DaDokanCannon::OFFSET_RES_ACCESSOR,
         0xFFFF_FFFF,
         platform::read_u32(0x8037_7C48),
         0,
@@ -234,48 +187,48 @@ pub unsafe fn fn_80676e10(actor: usize) {
         crate::platform::rel(0x807E_B21Cu32),
         crate::platform::rel(0x807E_B208u32)
     );
-    platform::write_u32(actor + 0x3F4, resource);
+    DaDokanCannon::at(actor).set_houdai_brres(resource);
 
-    let mouth = abi_call2!(0x8023_9E30, actor + 0x3F4, crate::platform::rel(0x807E_B224u32));
+    let mouth = abi_call2!(0x8023_9E30, actor + DaDokanCannon::OFFSET_HOUDAI_BRRES, crate::platform::rel(0x807E_B224u32));
     let mut mouth_binding = crate::platform::GuestLocal::new( [mouth]);
     abi_call6!(
         0x8016_9D90,
-        actor + 0x3F8,
+        actor + DaDokanCannon::OFFSET_MOUTH_MODEL,
         mouth_binding.as_mut_ptr() as u32,
-        actor + 0x3D8,
+        actor + DaDokanCannon::OFFSET_RES_ACCESSOR,
         0x20,
         1,
         0
     );
-    abi_call1!(0x8006_4BF0, actor + 0x3F8);
-    abi_call2!(0x8016_A000, actor + 0x3F8, actor + 0x3D0);
+    abi_call1!(0x8006_4BF0, actor + DaDokanCannon::OFFSET_MOUTH_MODEL);
+    abi_call2!(0x8016_A000, actor + DaDokanCannon::OFFSET_MOUTH_MODEL, actor + 0x3D0);
 
-    let body = abi_call2!(0x8023_9E30, actor + 0x3F4, crate::platform::rel(0x807E_B234u32));
+    let body = abi_call2!(0x8023_9E30, actor + DaDokanCannon::OFFSET_HOUDAI_BRRES, crate::platform::rel(0x807E_B234u32));
     let mut body_binding = crate::platform::GuestLocal::new( [body]);
     abi_call6!(
         0x8016_9D90,
-        actor + 0x438,
+        actor + DaDokanCannon::OFFSET_BODY_MODEL,
         body_binding.as_mut_ptr() as u32,
-        actor + 0x3D8,
+        actor + DaDokanCannon::OFFSET_RES_ACCESSOR,
         0x20,
         1,
         0
     );
-    abi_call1!(0x8006_4BF0, actor + 0x438);
+    abi_call1!(0x8006_4BF0, actor + DaDokanCannon::OFFSET_BODY_MODEL);
 
-    let root = abi_call2!(0x8023_9E30, actor + 0x3F4, crate::platform::rel(0x807E_B240u32));
+    let root = abi_call2!(0x8023_9E30, actor + DaDokanCannon::OFFSET_HOUDAI_BRRES, crate::platform::rel(0x807E_B240u32));
     let mut root_binding = crate::platform::GuestLocal::new( [root]);
     abi_call6!(
         0x8016_9D90,
-        actor + 0x478,
+        actor + DaDokanCannon::OFFSET_ROOT_MODEL,
         root_binding.as_mut_ptr() as u32,
-        actor + 0x3D8,
+        actor + DaDokanCannon::OFFSET_RES_ACCESSOR,
         0x20,
         1,
         0
     );
-    abi_call1!(0x8006_4BF0, actor + 0x478);
-    abi_call1!(0x8006_90E0, actor + 0x3D8);
+    abi_call1!(0x8006_4BF0, actor + DaDokanCannon::OFFSET_ROOT_MODEL);
+    abi_call1!(0x8006_90E0, actor + DaDokanCannon::OFFSET_RES_ACCESSOR);
 }
 
 /// Refreshes one collision box and reports success.
@@ -300,7 +253,7 @@ pub unsafe fn fn_80676e10(actor: usize) {
 /// # Confidence
 /// high - one call and a constant return are literal.
 pub unsafe fn fn_80676d40(actor: usize) -> u32 {
-    abi_call1!(0x8007_F950, actor + 0x4D4);
+    abi_call1!(0x8007_F950, actor + DaDokanCannon::OFFSET_STAGE_BOX);
     1
 }
 
@@ -339,19 +292,19 @@ pub unsafe fn fn_80676d40(actor: usize) -> u32 {
 /// that reading makes both tables a float pair and the variant table an int
 /// pair, while Ghidra prints an ambiguous `&DAT_... + iVar1`.
 pub unsafe fn fn_80676f30(actor: usize) {
-    let count = platform::read_i32(actor + 0x62C);
-    let index = (count as usize) * 2 + platform::read_i32(actor + 0x61C) as usize;
+    let count = DaDokanCannon::at(actor).grid_row();
+    let index = (count as usize) * 2 + DaDokanCannon::at(actor).grid_column() as usize;
 
     // observed: the three tables are read with `lfsx`/`lwzx` at
     // `index * 4` (0x807C92F8, 0x807C9308, 0x807C9318), not `index * 8`.
-    let x = platform::read_f32(actor + 0xAC) + platform::read_f32(crate::platform::rel(0x807C_92F8) + index * 4);
-    let y = platform::read_f32(actor + 0xB0) + platform::read_f32(crate::platform::rel(0x807C_9308) + index * 4);
+    let x = DBaseActor::at(actor).pos().x() + platform::read_f32(crate::platform::rel(0x807C_92F8) + index * 4);
+    let y = DBaseActor::at(actor).pos().y() + platform::read_f32(crate::platform::rel(0x807C_9308) + index * 4);
     // observed: third position word is DAT_807C92E4, which decodes to 0.0.
     // `addi r5,r1,0x24`: 0x80064610 keeps this slot's address in `0x80429D98`.
     let mut position = crate::platform::GuestLocal::at_frame(0x24, [x, y, 0.0f32]);
 
     let variant = (platform::read_i32(crate::platform::rel(0x807C_9318) + index * 4) << 4) as u32;
-    let flags = (platform::read_u32(actor + 4) & 0x0030_0000) | 0x100 | count as u32;
+    let flags = (FBase::at(actor).params() & 0x0030_0000) | 0x100 | count as u32;
     abi_call5!(
         0x8006_4610,
         0x15B,
@@ -364,8 +317,8 @@ pub unsafe fn fn_80676f30(actor: usize) {
     // observed: +0x5B8 and +0x5BC are copied verbatim; the third word is the
     // 5500.0 at DAT_807C9328.
     let mut params = crate::platform::GuestLocal::new( [
-        platform::read_u32(actor + 0x5B8),
-        platform::read_u32(actor + 0x5BC),
+        DaDokanCannon::at(actor).anchor().x().to_bits(),
+        DaDokanCannon::at(actor).anchor().y().to_bits(),
         5500.0f32.to_bits(),
     ]);
     let mut vector = crate::platform::GuestLocal::new( [0f32; 3]);
@@ -426,8 +379,8 @@ pub unsafe fn fn_80676f30(actor: usize) {
 pub unsafe fn fn_80677090(actor: usize) -> u32 {
     let camera = platform::read_u32(0x8042_9E00) as usize;
     let margin = platform::read_f32(crate::platform::rel(0x807C_92D4)); // 4.0
-    let x = platform::read_f32(actor + 0xAC);
-    let y = platform::read_f32(actor + 0xB0);
+    let x = DBaseActor::at(actor).pos().x();
+    let y = DBaseActor::at(actor).pos().y();
     let camera_x = platform::read_f32(camera + 0x38);
     let camera_y = platform::read_f32(camera + 0x3C);
 
@@ -467,18 +420,18 @@ pub unsafe fn fn_80677090(actor: usize) -> u32 {
 /// high - every offset and the single constant are literal.
 pub unsafe fn fn_80677110(actor: usize) {
     let one = platform::read_f32(crate::platform::rel(0x807C_92C4)); // 1.0
-    platform::write_u32(actor + 0x624, 1);
-    platform::write_u8(actor + 0x654, 0);
-    platform::write_u32(actor + 0x628, 0);
-    platform::write_u8(actor + 0x634, 0);
-    platform::write_f32(actor + 0x614, one);
-    platform::write_f32(actor + 0x618, one);
-    platform::write_u32(actor + 0x64C, 0);
-    platform::write_u32(actor + 0x650, 0);
-    platform::write_f32(actor + 0x63C, one);
-    platform::write_f32(actor + 0x640, one);
-    platform::write_f32(actor + 0x644, one);
-    platform::write_f32(actor + 0x648, one);
+    DaDokanCannon::at(actor).set_mode(1);
+    DaDokanCannon::at(actor).set_ring_cursor(0);
+    DaDokanCannon::at(actor).set_half_cycles((0) as i32);
+    DaDokanCannon::at(actor).set_direction(0);
+    DaDokanCannon::at(actor).set_scale_track_a(one);
+    DaDokanCannon::at(actor).set_scale_track_b(one);
+    DaDokanCannon::at(actor).set_track_a_done(0);
+    DaDokanCannon::at(actor).set_track_b_done(0);
+    platform::write_f32(actor + DaDokanCannon::OFFSET_SCALE_RING, one);
+    platform::write_f32(actor + DaDokanCannon::OFFSET_SCALE_RING + 4, one);
+    platform::write_f32(actor + DaDokanCannon::OFFSET_SCALE_RING + 8, one);
+    platform::write_f32(actor + DaDokanCannon::OFFSET_SCALE_RING + 12, one);
 }
 
 /// Steps one scale value towards its limit and reports whether it arrived.
@@ -513,7 +466,7 @@ pub unsafe fn fn_80677110(actor: usize) {
 /// as single precision because the surrounding code stores `f32`.
 pub unsafe fn fn_80677160(limit: f32, step: f32, actor: usize, value: *mut f32) -> u32 {
     let current = platform::read_f32(value as usize);
-    if platform::read_u8(actor + 0x634) == 0 {
+    if DaDokanCannon::at(actor).direction() == 0 {
         let next = current + step;
         if limit <= next {
             platform::write_f32(value as usize, limit);
@@ -568,69 +521,66 @@ pub unsafe fn fn_80677160(limit: f32, step: f32, actor: usize, value: *mut f32) 
 /// the meaning of the two scale tracks (`+0x614`/`+0x618`) is `// inferred:` from
 /// their use as pane scale factors.
 pub unsafe fn fn_806771c0(actor: usize) {
-    let mode = platform::read_u32(actor + 0x624);
+    let mode = DaDokanCannon::at(actor).mode();
     if mode == 0 {
         return;
     }
     if mode == 1 {
         let mut done = 0u32;
-        if platform::read_u32(actor + 0x650) == 0 {
-            if fn_80677160(1.5, 0.08, actor, (actor + 0x618) as *mut f32) != 0 {
-                platform::write_u32(actor + 0x650, 1);
+        if DaDokanCannon::at(actor).track_b_done() == 0 {
+            if fn_80677160(1.5, 0.08, actor, (actor + DaDokanCannon::OFFSET_SCALE_TRACK_B) as *mut f32) != 0 {
+                DaDokanCannon::at(actor).set_track_b_done(1);
                 done = 1;
             }
         } else {
             done = 1;
         }
-        if platform::read_u32(actor + 0x64C) == 0 {
-            if fn_80677160(0.75, 0.04, actor, (actor + 0x614) as *mut f32) != 0 {
-                platform::write_u32(actor + 0x64C, 1);
+        if DaDokanCannon::at(actor).track_a_done() == 0 {
+            if fn_80677160(0.75, 0.04, actor, (actor + DaDokanCannon::OFFSET_SCALE_TRACK_A) as *mut f32) != 0 {
+                DaDokanCannon::at(actor).set_track_a_done(1);
                 done += 1;
             }
         } else {
             done += 1;
         }
         if done == 2 {
-            platform::write_u32(actor + 0x64C, 0);
-            let direction = platform::read_u8(actor + 0x634) ^ 1;
-            platform::write_u32(actor + 0x650, 0);
-            platform::write_u8(actor + 0x634, direction);
+            DaDokanCannon::at(actor).set_track_a_done(0);
+            let direction = DaDokanCannon::at(actor).direction() ^ 1;
+            DaDokanCannon::at(actor).set_track_b_done(0);
+            DaDokanCannon::at(actor).set_direction(direction);
             if direction == 0 {
-                platform::write_u32(actor + 0x624, 2);
+                DaDokanCannon::at(actor).set_mode(2);
             }
         }
     } else if mode == 2 {
-        if platform::read_u8(actor + 0x634) == 0 {
-            platform::write_f32(actor + 0x618, 1.15);
-            platform::write_f32(actor + 0x614, 1.075);
-            platform::write_u8(actor + 0x634, 1);
+        if DaDokanCannon::at(actor).direction() == 0 {
+            DaDokanCannon::at(actor).set_scale_track_b(1.15);
+            DaDokanCannon::at(actor).set_scale_track_a(1.075);
+            DaDokanCannon::at(actor).set_direction(1);
         } else {
-            let count = platform::read_i32(actor + 0x628) + 1;
-            platform::write_f32(actor + 0x618, 1.0);
-            platform::write_f32(actor + 0x614, 1.0);
-            platform::write_u8(actor + 0x634, platform::read_u8(actor + 0x634) ^ 1);
-            platform::write_i32(actor + 0x628, count);
+            let count = DaDokanCannon::at(actor).half_cycles() + 1;
+            DaDokanCannon::at(actor).set_scale_track_b(1.0);
+            DaDokanCannon::at(actor).set_scale_track_a(1.0);
+            platform::write_u8(actor + DaDokanCannon::OFFSET_DIRECTION, DaDokanCannon::at(actor).direction() ^ 1);
+            DaDokanCannon::at(actor).set_half_cycles(count);
             if count > 2 {
-                platform::write_u32(actor + 0x624, 0);
-                platform::write_f32(actor + 0x5D0, 1.0);
-                platform::write_f32(actor + 0x5D4, 1.0);
+                DaDokanCannon::at(actor).set_mode(0);
+                DaDokanCannon::at(actor).set_scale_out_a(1.0);
+                DaDokanCannon::at(actor).set_scale_out_b(1.0);
                 return;
             }
         }
     }
 
     // observed: `(idx - 2) * 4 & 0xC` is the cursor rotated by two.
-    let index = platform::read_u8(actor + 0x654) as usize;
-    platform::write_f32(actor + 0x5D0, platform::read_f32(actor + 0x614));
-    platform::write_f32(actor + 0x63C + index * 4, platform::read_f32(actor + 0x618));
-    platform::write_f32(
-        actor + 0x5D4,
-        platform::read_f32(actor + 0x63C + ((index + 2) & 3) * 4),
-    );
-    platform::write_u8(actor + 0x654, ((index + 1) & 3) as u8);
+    let index = DaDokanCannon::at(actor).ring_cursor() as usize;
+    platform::write_f32(actor + DaDokanCannon::OFFSET_SCALE_OUT_A, DaDokanCannon::at(actor).scale_track_a());
+    platform::write_f32(actor + DaDokanCannon::OFFSET_SCALE_RING + index * 4, DaDokanCannon::at(actor).scale_track_b());
+    DaDokanCannon::at(actor).set_scale_out_b(platform::read_f32(actor + DaDokanCannon::OFFSET_SCALE_RING + ((index + 2) & 3) * 4));
+    DaDokanCannon::at(actor).set_ring_cursor(((index + 1) & 3) as u8);
 }
 
-/// Builds the three screen-space rectangles of the lift actor.
+/// Builds the three screen-space rectangles of the cannon.
 ///
 /// Each pass projects the actor's `+0x5C4..+0x5CC`, `+0x5F0..+0x5F8` and
 /// `+0x608..+0x610` positions through `0x80064AF0` and `0x801C0BD0`, feeds the
@@ -645,7 +595,7 @@ pub unsafe fn fn_806771c0(actor: usize) {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80676a20_FUN_80676a20.c`
 ///
 /// # Arguments
-/// * `this` - lift actor; `+0x5C4`/`+0x5F0`/`+0x608` positions, `+0x5DC` axis
+/// * `this` - cannon actor; `+0x5C4`/`+0x5F0`/`+0x608` positions, `+0x5DC` axis
 ///   codes, `+0x5E4`/`+0x5FC` pane anchors, `+0x61C` matrix selector,
 ///   `+0x3F8`/`+0x438`/`+0x478` NW4R panes.
 ///
@@ -664,14 +614,14 @@ pub unsafe fn fn_806771c0(actor: usize) {
 /// their argument shape.
 pub unsafe fn fn_80676a20(this: usize) -> u32 {
     let mut position = crate::platform::GuestLocal::new( [
-        platform::read_f32(this + 0x5C4),
-        platform::read_f32(this + 0x5C8),
-        platform::read_f32(this + 0x5CC),
+        DaDokanCannon::at(this).proj_pos_a().x(),
+        DaDokanCannon::at(this).proj_pos_a().y(),
+        DaDokanCannon::at(this).proj_pos_a().z(),
     ]);
     let mut axes = crate::platform::GuestLocal::new( [
-        platform::read_u16(this + 0x5DC),
-        platform::read_u16(this + 0x5DE),
-        platform::read_u16(this + 0x5E0),
+        DaDokanCannon::at(this).axis_codes().x() as u16,
+        DaDokanCannon::at(this).axis_codes().y() as u16,
+        DaDokanCannon::at(this).axis_codes().z() as u16,
     ]);
     abi_call3!(
         0x8006_4AF0,
@@ -684,21 +634,21 @@ pub unsafe fn fn_80676a20(this: usize) -> u32 {
         position[0],
         position[1],
         position[2],
-        (this + 0x7C) as u32,
+        (this + DBaseActor::OFFSET_MATRIX) as u32,
     );
-    abi_call2!(0x8016_EDD0, this + 0x7C, axes.as_ptr().add(1) as u32);
-    abi_call2!(0x8016_ECB0, this + 0x7C, axes.as_ptr() as u32);
-    abi_call2!(0x8016_EEF0, this + 0x7C, axes.as_ptr().add(2) as u32);
-    abi_call2!(0x8016_A170, this + 0x3F8, this + 0x7C);
-    abi_call2!(0x8016_A150, this + 0x3F8, this + 0xDC);
-    abi_call2!(0x8016_A1A0, this + 0x3F8, 0);
-    let refresh = ptr_at(ptr_at(this + 0x3F8) + 0x14);
-    abi_call1!(refresh, this + 0x3F8);
+    abi_call2!(0x8016_EDD0, this + DBaseActor::OFFSET_MATRIX, axes.as_ptr().add(1) as u32);
+    abi_call2!(0x8016_ECB0, this + DBaseActor::OFFSET_MATRIX, axes.as_ptr() as u32);
+    abi_call2!(0x8016_EEF0, this + DBaseActor::OFFSET_MATRIX, axes.as_ptr().add(2) as u32);
+    abi_call2!(0x8016_A170, this + DaDokanCannon::OFFSET_MOUTH_MODEL, this + DBaseActor::OFFSET_MATRIX);
+    abi_call2!(0x8016_A150, this + DaDokanCannon::OFFSET_MOUTH_MODEL, this + DBaseActor::OFFSET_SCALE);
+    abi_call2!(0x8016_A1A0, this + DaDokanCannon::OFFSET_MOUTH_MODEL, 0);
+    let refresh = ptr_at(ptr_at(this + DaDokanCannon::OFFSET_MOUTH_MODEL) + 0x14);
+    abi_call1!(refresh, this + DaDokanCannon::OFFSET_MOUTH_MODEL);
 
     let mut screen = crate::platform::GuestLocal::new( [0.0f32; 12]);
-    abi_call3!(0x8016_8180, this + 0x3F8, 1, screen.as_mut_ptr() as u32);
+    abi_call3!(0x8016_8180, this + DaDokanCannon::OFFSET_MOUTH_MODEL, 1, screen.as_mut_ptr() as u32);
     let mut offset = crate::platform::GuestLocal::new( [0.0f32; 12]);
-    let x = if platform::read_i32(this + 0x61C) == 0 {
+    let x = if DaDokanCannon::at(this).grid_column() == 0 {
         platform::read_f32(crate::platform::rel(0x807C_92F0))
     } else {
         platform::read_f32(crate::platform::rel(0x807C_92F4))
@@ -716,14 +666,14 @@ pub unsafe fn fn_80676a20(this: usize) -> u32 {
         offset.as_ptr() as u32,
         screen.as_mut_ptr() as u32
     );
-    platform::write_f32(this + 0x5B8, screen[3]);
-    platform::write_f32(this + 0x5BC, screen[7]);
-    platform::write_f32(this + 0x5C0, screen[11]);
+    DaDokanCannon::at(this).anchor().set_x(screen[3]);
+    DaDokanCannon::at(this).anchor().set_y(screen[7]);
+    DaDokanCannon::at(this).anchor().set_z(screen[11]);
 
     let mut position = crate::platform::GuestLocal::new( [
-        platform::read_f32(this + 0x5F0),
-        platform::read_f32(this + 0x5F4),
-        platform::read_f32(this + 0x5F8),
+        DaDokanCannon::at(this).proj_pos_b().x(),
+        DaDokanCannon::at(this).proj_pos_b().y(),
+        DaDokanCannon::at(this).proj_pos_b().z(),
     ]);
     let mut axes = crate::platform::GuestLocal::new( [0u16; 3]);
     abi_call3!(
@@ -737,28 +687,28 @@ pub unsafe fn fn_80676a20(this: usize) -> u32 {
         position[0],
         position[1],
         position[2],
-        (this + 0x7C) as u32,
+        (this + DBaseActor::OFFSET_MATRIX) as u32,
     );
-    abi_call2!(0x8016_EDD0, this + 0x7C, axes.as_ptr().add(1) as u32);
-    abi_call2!(0x8016_ECB0, this + 0x7C, axes.as_ptr() as u32);
-    abi_call2!(0x8016_EEF0, this + 0x7C, axes.as_ptr().add(2) as u32);
-    abi_call2!(0x8016_A170, this + 0x438, this + 0x7C);
+    abi_call2!(0x8016_EDD0, this + DBaseActor::OFFSET_MATRIX, axes.as_ptr().add(1) as u32);
+    abi_call2!(0x8016_ECB0, this + DBaseActor::OFFSET_MATRIX, axes.as_ptr() as u32);
+    abi_call2!(0x8016_EEF0, this + DBaseActor::OFFSET_MATRIX, axes.as_ptr().add(2) as u32);
+    abi_call2!(0x8016_A170, this + DaDokanCannon::OFFSET_BODY_MODEL, this + DBaseActor::OFFSET_MATRIX);
     // observed: r4 = r1+0x34, a stack copy of the actor scale (`+0xDC..+0xE4`)
     // whose x is replaced by `+0x5E4`.
     let scale = crate::platform::GuestLocal::at_frame(0x34, [
-        platform::read_f32(this + 0x5E4),
-        platform::read_f32(this + 0xE0),
-        platform::read_f32(this + 0xE4),
+        DaDokanCannon::at(this).pane_b_scale_x(),
+        DBaseActor::at(this).scale().y(),
+        DBaseActor::at(this).scale().z(),
     ]);
-    abi_call2!(0x8016_A150, this + 0x438, scale.as_ptr() as u32);
-    abi_call2!(0x8016_A1A0, this + 0x438, 0);
-    let refresh = ptr_at(ptr_at(this + 0x438) + 0x14);
-    abi_call1!(refresh, this + 0x438);
+    abi_call2!(0x8016_A150, this + DaDokanCannon::OFFSET_BODY_MODEL, scale.as_ptr() as u32);
+    abi_call2!(0x8016_A1A0, this + DaDokanCannon::OFFSET_BODY_MODEL, 0);
+    let refresh = ptr_at(ptr_at(this + DaDokanCannon::OFFSET_BODY_MODEL) + 0x14);
+    abi_call1!(refresh, this + DaDokanCannon::OFFSET_BODY_MODEL);
 
     let mut position = crate::platform::GuestLocal::new( [
-        platform::read_f32(this + 0x608),
-        platform::read_f32(this + 0x60C),
-        platform::read_f32(this + 0x610),
+        DaDokanCannon::at(this).proj_pos_c().x(),
+        DaDokanCannon::at(this).proj_pos_c().y(),
+        DaDokanCannon::at(this).proj_pos_c().z(),
     ]);
     let mut axes = crate::platform::GuestLocal::new( [0u16; 3]);
     abi_call3!(
@@ -772,16 +722,16 @@ pub unsafe fn fn_80676a20(this: usize) -> u32 {
         position[0],
         position[1],
         position[2],
-        (this + 0x7C) as u32,
+        (this + DBaseActor::OFFSET_MATRIX) as u32,
     );
-    abi_call2!(0x8016_EDD0, this + 0x7C, axes.as_ptr().add(1) as u32);
-    abi_call2!(0x8016_ECB0, this + 0x7C, axes.as_ptr() as u32);
-    abi_call2!(0x8016_EEF0, this + 0x7C, axes.as_ptr().add(2) as u32);
-    abi_call2!(0x8016_A170, this + 0x478, this + 0x7C);
-    abi_call2!(0x8016_A150, this + 0x478, this + 0x5FC);
-    abi_call2!(0x8016_A1A0, this + 0x478, 0);
-    let refresh = ptr_at(ptr_at(this + 0x478) + 0x14);
-    abi_call1!(refresh, this + 0x478);
+    abi_call2!(0x8016_EDD0, this + DBaseActor::OFFSET_MATRIX, axes.as_ptr().add(1) as u32);
+    abi_call2!(0x8016_ECB0, this + DBaseActor::OFFSET_MATRIX, axes.as_ptr() as u32);
+    abi_call2!(0x8016_EEF0, this + DBaseActor::OFFSET_MATRIX, axes.as_ptr().add(2) as u32);
+    abi_call2!(0x8016_A170, this + DaDokanCannon::OFFSET_ROOT_MODEL, this + DBaseActor::OFFSET_MATRIX);
+    abi_call2!(0x8016_A150, this + DaDokanCannon::OFFSET_ROOT_MODEL, this + DaDokanCannon::OFFSET_PANE_C_SCALE);
+    abi_call2!(0x8016_A1A0, this + DaDokanCannon::OFFSET_ROOT_MODEL, 0);
+    let refresh = ptr_at(ptr_at(this + DaDokanCannon::OFFSET_ROOT_MODEL) + 0x14);
+    abi_call1!(refresh, this + DaDokanCannon::OFFSET_ROOT_MODEL);
 
     1
 }
@@ -803,7 +753,7 @@ pub unsafe fn fn_80676a20(this: usize) -> u32 {
 ///
 /// # Arguments
 /// * `this` - the `houdai` actor; spawn word `+4`, position `+0xAC..+0xB4`,
-///   velocity `+0xDC..+0xE4`, stage record `+0x4D4`, rect `+0x4B8`, scale block
+///   scale `+0xDC..+0xE4`, stage record `+0x4D4`, rect `+0x4B8`, scale block
 ///   `+0x5D0`, count `+0x620`.
 ///
 /// # Returns
@@ -826,32 +776,32 @@ pub unsafe fn fn_80676a20(this: usize) -> u32 {
 /// wave-143 prose called the site conditional for that reason; nothing here is
 /// guessed.
 pub unsafe fn fn_806765b0(this: usize) -> u32 {
-    let flags = platform::read_u32(this + 4);
-    let x = platform::read_f32(this + 0xAC);
-    let z = platform::read_u32(this + 0xB4);
+    let flags = FBase::at(this).params();
+    let x = DBaseActor::at(this).pos().x();
+    let z = DBaseActor::at(this).pos().z().to_bits();
     let f0 = flags & 0xF;
     let f1 = (flags >> 4) & 0xF;
-    let y = platform::read_f32(this + 0xB0)
+    let y = DBaseActor::at(this).pos().y()
         + platform::read_f32(crate::platform::rel(0x807C_92B0) + ((2 * f1 + f0) as usize) * 4);
     // observed: halfword read at 0x807C92C0 + 2*f0 (see the confidence note).
     let poly = platform::read_u16(crate::platform::rel(0x807C_92C0) + (f0 as usize) * 2);
     let mut count = ((flags >> 8) & 0xF) as i32 + 1;
 
-    platform::write_u32(this + 0x61C, f0);
-    platform::write_u32(this + 0x62C, f1);
-    platform::write_i32(this + 0x620, count);
-    platform::write_f32(this + 0x5C4, x);
-    platform::write_f32(this + 0x5C8, y);
-    platform::write_u32(this + 0x5CC, z);
-    platform::write_u16(this + 0x5DC, 0);
-    platform::write_u16(this + 0x5DE, 0);
-    platform::write_u16(this + 0x5E0, poly);
-    platform::write_f32(this + 0x5F0, x);
-    platform::write_f32(this + 0x5F4, y);
-    platform::write_u32(this + 0x5F8, z);
-    platform::write_f32(this + 0x608, x);
-    platform::write_f32(this + 0x60C, y);
-    platform::write_u32(this + 0x610, z);
+    DaDokanCannon::at(this).set_grid_column((f0) as i32);
+    DaDokanCannon::at(this).set_grid_row((f1) as i32);
+    DaDokanCannon::at(this).set_count(count);
+    DaDokanCannon::at(this).proj_pos_a().set_x(x);
+    DaDokanCannon::at(this).proj_pos_a().set_y(y);
+    DaDokanCannon::at(this).proj_pos_a().set_z(f32::from_bits(z));
+    DaDokanCannon::at(this).axis_codes().set_x((0) as i16);
+    DaDokanCannon::at(this).axis_codes().set_y((0) as i16);
+    DaDokanCannon::at(this).axis_codes().set_z((poly) as i16);
+    DaDokanCannon::at(this).proj_pos_b().set_x(x);
+    DaDokanCannon::at(this).proj_pos_b().set_y(y);
+    DaDokanCannon::at(this).proj_pos_b().set_z(f32::from_bits(z));
+    DaDokanCannon::at(this).proj_pos_c().set_x(x);
+    DaDokanCannon::at(this).proj_pos_c().set_y(y);
+    DaDokanCannon::at(this).proj_pos_c().set_z(f32::from_bits(z));
 
     let one = platform::read_f32(crate::platform::rel(0x807C_92C4)); // 1.0
     let pitch = platform::read_f32(crate::platform::rel(0x807C_92C8)); // 16.0
@@ -860,86 +810,86 @@ pub unsafe fn fn_806765b0(this: usize) -> u32 {
     let four = platform::read_f32(crate::platform::rel(0x807C_92D4)); // 4.0
 
     if f1 == 1 {
-        platform::write_f32(this + 0xDC, one);
-        platform::write_f32(this + 0xE0, one);
-        platform::write_f32(this + 0xE4, one);
+        DBaseActor::at(this).scale().set_x(one);
+        DBaseActor::at(this).scale().set_y(one);
+        DBaseActor::at(this).scale().set_z(one);
         for offset in [0x5D0usize, 0x5D4, 0x5D8, 0x5FC, 0x600, 0x604, 0x5E8, 0x5EC] {
             platform::write_f32(this + offset, one);
         }
-        platform::write_f32(this + 0x5E4, count as f32);
+        DaDokanCannon::at(this).set_pane_b_scale_x(count as f32);
         if f0 == 0 {
             let shift = pitch * count as f32;
-            platform::write_f32(this + 0x5F0, (x - shift * half) - eight);
-            platform::write_f32(this + 0x608, x - (shift - pitch));
+            DaDokanCannon::at(this).proj_pos_b().set_x((x - shift * half) - eight);
+            DaDokanCannon::at(this).proj_pos_c().set_x(x - (shift - pitch));
         } else {
             let shift = pitch * count as f32;
-            platform::write_f32(this + 0x5F0, (x + shift * half) + eight);
+            DaDokanCannon::at(this).proj_pos_b().set_x((x + shift * half) + eight);
             // observed 0x80676730: `fadds f1,f5,f1` with f5 = 16.0 (the pitch),
             // unlike the `eight` arm at `0x8067681C`.
-            platform::write_f32(this + 0x608, x + (pitch + shift));
+            DaDokanCannon::at(this).proj_pos_c().set_x(x + (pitch + shift));
         }
     } else {
         count = count * 2 + 1;
-        platform::write_f32(this + 0xDC, half);
-        platform::write_f32(this + 0xE0, half);
-        platform::write_f32(this + 0xE4, half);
+        DBaseActor::at(this).scale().set_x(half);
+        DBaseActor::at(this).scale().set_y(half);
+        DBaseActor::at(this).scale().set_z(half);
         for offset in [0x5D0usize, 0x5D4, 0x5D8, 0x5FC, 0x600, 0x604, 0x5E8, 0x5EC] {
             platform::write_f32(this + offset, half);
         }
-        platform::write_i32(this + 0x620, count);
-        platform::write_f32(this + 0x5E4, half * count as f32);
+        DaDokanCannon::at(this).set_count(count);
+        DaDokanCannon::at(this).set_pane_b_scale_x(half * count as f32);
         if f0 == 0 {
             let shift = eight * count as f32;
-            platform::write_f32(this + 0x5F0, (x - shift * half) - four);
-            platform::write_f32(this + 0x608, x - (shift - eight));
+            DaDokanCannon::at(this).proj_pos_b().set_x((x - shift * half) - four);
+            DaDokanCannon::at(this).proj_pos_c().set_x(x - (shift - eight));
         } else {
             let shift = eight * count as f32;
-            platform::write_f32(this + 0x5F0, (x + shift * half) + four);
-            platform::write_f32(this + 0x608, x + (eight + shift));
+            DaDokanCannon::at(this).proj_pos_b().set_x((x + shift * half) + four);
+            DaDokanCannon::at(this).proj_pos_c().set_x(x + (eight + shift));
         }
     }
 
-    platform::write_u32(this + 0x638, platform::read_u32(this + 0x5D0));
-    platform::write_f32(this + 0x4C8, 0.0);
-    platform::write_f32(this + 0x4CC, 0.0);
-    platform::write_f32(this + 0x4D0, 0.0);
+    platform::write_u32(this + DaDokanCannon::OFFSET_SCALE_OUT_COPY, DaDokanCannon::at(this).scale_out_a().to_bits());
+    DaDokanCannon::at(this).stage_offset().set_x(0.0);
+    DaDokanCannon::at(this).stage_offset().set_y(0.0);
+    DaDokanCannon::at(this).stage_offset().set_z(0.0);
 
     // observed: the rect handed to 0x8007FB10 depends on both nibbles.
-    let offset = one + platform::read_u32(this + 0x620) as f32;
-    if platform::read_i32(this + 0x62C) == 1 {
-        if platform::read_u32(this + 0x61C) == 0 {
-            platform::write_f32(this + 0x4C0, eight);
-            platform::write_f32(this + 0x4B8, -eight - pitch * offset);
+    let offset = one + DaDokanCannon::at(this).count() as u32 as f32;
+    if DaDokanCannon::at(this).grid_row() == 1 {
+        if DaDokanCannon::at(this).grid_column() as u32 == 0 {
+            platform::write_f32(this + DaDokanCannon::OFFSET_STAGE_RECT + 8, eight);
+            platform::write_f32(this + DaDokanCannon::OFFSET_STAGE_RECT, -eight - pitch * offset);
         } else {
-            platform::write_f32(this + 0x4B8, -eight);
-            platform::write_f32(this + 0x4C0, eight + pitch * offset);
+            platform::write_f32(this + DaDokanCannon::OFFSET_STAGE_RECT, -eight);
+            platform::write_f32(this + DaDokanCannon::OFFSET_STAGE_RECT + 8, eight + pitch * offset);
         }
-        platform::write_f32(this + 0x4BC, pitch);
-        platform::write_f32(this + 0x4C4, -pitch);
-    } else if platform::read_u32(this + 0x61C) == 0 {
-        platform::write_f32(this + 0x4C0, eight);
-        platform::write_f32(this + 0x4B8, -(pitch * offset));
-        platform::write_f32(this + 0x4BC, 32.0);
-        platform::write_f32(this + 0x4C4, 0.0);
+        platform::write_f32(this + DaDokanCannon::OFFSET_STAGE_RECT + 4, pitch);
+        platform::write_f32(this + DaDokanCannon::OFFSET_STAGE_RECT + 12, -pitch);
+    } else if DaDokanCannon::at(this).grid_column() as u32 == 0 {
+        platform::write_f32(this + DaDokanCannon::OFFSET_STAGE_RECT + 8, eight);
+        platform::write_f32(this + DaDokanCannon::OFFSET_STAGE_RECT, -(pitch * offset));
+        platform::write_f32(this + DaDokanCannon::OFFSET_STAGE_RECT + 4, 32.0);
+        platform::write_f32(this + DaDokanCannon::OFFSET_STAGE_RECT + 12, 0.0);
     } else {
-        platform::write_f32(this + 0x4B8, -eight);
-        platform::write_f32(this + 0x4C0, pitch * offset);
-        platform::write_f32(this + 0x4BC, 32.0);
-        platform::write_f32(this + 0x4C4, 0.0);
+        platform::write_f32(this + DaDokanCannon::OFFSET_STAGE_RECT, -eight);
+        platform::write_f32(this + DaDokanCannon::OFFSET_STAGE_RECT + 8, pitch * offset);
+        platform::write_f32(this + DaDokanCannon::OFFSET_STAGE_RECT + 4, 32.0);
+        platform::write_f32(this + DaDokanCannon::OFFSET_STAGE_RECT + 12, 0.0);
     }
 
     abi_call6!(
         0x8007_FB10,
-        this + 0x4D4,
+        this + DaDokanCannon::OFFSET_STAGE_BOX,
         this,
-        this + 0x4B8,
+        this + DaDokanCannon::OFFSET_STAGE_RECT,
         3u32,
-        platform::read_u8(this + 0x38F),
-        this + 0x5D0
+        DActor::at(this).layer(),
+        this + DaDokanCannon::OFFSET_SCALE_OUT_A
     );
-    abi_call1!(0x8007_F900, this + 0x4D4);
+    abi_call1!(0x8007_F900, this + DaDokanCannon::OFFSET_STAGE_BOX);
     abi_call1!(crate::platform::rel(0x8067_6E10), this);
-    let vtable = platform::read_u32(this + 0x394) as usize;
-    abi_call2!(ptr_at(vtable + 0x18), this + 0x394, crate::platform::rel(0x8082_9F98u32));
+    let vtable = platform::read_u32(this + DActorState::OFFSET_STATE_MGR) as usize;
+    abi_call2!(ptr_at(vtable + 0x18), this + DActorState::OFFSET_STATE_MGR, crate::platform::rel(0x8082_9F98u32));
     1
 }

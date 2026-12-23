@@ -1,0 +1,70 @@
+{
+  "name": "dHanaBodyBase_c",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 128,
+      "size": 4,
+      "type": "f32",
+      "name": "pos",
+      "evidence": "x of the element position (fn_800b7a20, fn_800b6690)"
+    },
+    {
+      "offset": 132,
+      "size": 4,
+      "type": "f32",
+      "name": "pos_y",
+      "evidence": "y of the element position (fn_800b7a20, fn_800b6690)"
+    },
+    {
+      "offset": 136,
+      "size": 4,
+      "type": "f32",
+      "name": "pos_z",
+      "evidence": "z of the element position (fn_800b7a20)"
+    },
+    {
+      "offset": 148,
+      "size": 4,
+      "type": "f32",
+      "name": "vel_x",
+      "evidence": "bounce velocity x (fn_800b7a20)"
+    },
+    {
+      "offset": 152,
+      "size": 4,
+      "type": "f32",
+      "name": "vel_y",
+      "evidence": "bounce velocity y, pulled down by 0.1875 and clamped to -5.0 (fn_800b7a20)"
+    },
+    {
+      "offset": 156,
+      "size": 4,
+      "type": "f32",
+      "name": "vel_z",
+      "evidence": "bounce velocity z (fn_800b7a20)"
+    },
+    {
+      "offset": 160,
+      "size": 4,
+      "type": "f32",
+      "name": "prev_pos_x",
+      "evidence": "previous position x copied by fn_800b7a20"
+    },
+    {
+      "offset": 164,
+      "size": 4,
+      "type": "f32",
+      "name": "ceiling_y",
+      "evidence": "ceiling read by fn_800b6a80; fn_800b7a20 also copies pos.y here (conflict, doubt)"
+    },
+    {
+      "offset": 168,
+      "size": 4,
+      "type": "f32",
+      "name": "prev_pos_z",
+      "evidence": "previous position z copied by fn_800b7a20"
+    }
+  ]
+}

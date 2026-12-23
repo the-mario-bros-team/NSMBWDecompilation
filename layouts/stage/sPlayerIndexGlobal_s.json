@@ -1,0 +1,14 @@
+{
+  "name": "sPlayerIndexGlobal_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 128,
+      "size": 4,
+      "type": "i32",
+      "name": "player_index",
+      "evidence": "i32 read by MuKiDecision (wipe_dokan) to pick the player"
+    }
+  ]
+}

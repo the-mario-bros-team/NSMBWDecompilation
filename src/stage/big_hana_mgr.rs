@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActorState, DBaseActor, DBg, DaBigHanaMgr, FBase, MVec3, SBigHanaQueueS, SBigHanaSlotS, SCourseLaneMgrS, SSpawnRequestS, SSpriteRecordS, SStageObjectS};
 use crate::game::bases::*;
 
 
@@ -33,7 +34,7 @@ use crate::game::bases::*;
 /// from the callee's body.
 pub unsafe fn fn_80651910(actor: usize) {
     if crate::platform::in_frame(crate::platform::rel(0x8065_17C0u32), || fn_806517c0(actor)) != 0 {
-        vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_86A0));
+        vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_86A0));
     }
 }
 
@@ -68,14 +69,14 @@ pub unsafe fn fn_80651990(actor: usize) {
     // written as `param_1 + 0x32C` in FUN_807B73D0.
     let owner = platform::read_u32(0x8042_9F10) as usize;
 
-    if platform::read_u32(owner + 0x168) == 0 {
+    if SCourseLaneMgrS::at(owner as usize).unk_168() == 0 {
         platform::write_u32(crate::platform::rel(0x8082_8430), 0);
         // 40 records of three words starting at +8. The C clears the first two
         // words of each record; the third (the record's height) is untouched.
         for index in 0..40usize {
             let record = crate::platform::rel(0x8082_8438) + index * 12;
             platform::write_u32(record, 0xFFFF_FFFF);
-            platform::write_u32(record + 4, 0xFFFF_FFFF);
+            SBigHanaSlotS::at(record as usize).set_id_b(0xFFFF_FFFF);
         }
     }
 
@@ -142,8 +143,8 @@ pub unsafe fn fn_80651a60(this: usize) {
 
     if platform::read_i32(queue) > 0 {
         // observed: the head entry's two words replace the -1 placeholders.
-        descriptor[1] = platform::read_u32(queue + 0x8);
-        descriptor[2] = platform::read_u32(queue + 0xc);
+        descriptor[1] = SBigHanaQueueS::at(queue as usize).unk_8();
+        descriptor[2] = SBigHanaQueueS::at(queue as usize).unk_c();
 
         // observed: five outer blocks of `0x54` bytes (seven 12-byte entries
         // each); within a block the first two words of every entry are copied
@@ -154,23 +155,23 @@ pub unsafe fn fn_80651a60(this: usize) {
                 let dest = block + 8 + 12 * slot;
                 let src = block + 0x14 + 12 * slot;
                 platform::write_u32(dest, platform::read_u32(src));
-                platform::write_u32(dest + 4, platform::read_u32(src + 4));
+                SBigHanaSlotS::at(dest as usize).set_id_b(SBigHanaSlotS::at(src as usize).id_b());
             }
             block += 0x54;
         }
         // observed: the tail covers entries 35..39 - four are shifted and the
         // last one is cleared below.
         for slot in 0..4usize {
-            let dest = queue + 12 * (35 + slot) + 8;
-            let src = queue + 12 * (36 + slot) + 8;
+            let dest = queue + SBigHanaQueueS::OFFSET_UNK_C * (35 + slot) + 8;
+            let src = queue + SBigHanaQueueS::OFFSET_UNK_C * (36 + slot) + 8;
             platform::write_u32(dest, platform::read_u32(src));
-            platform::write_u32(dest + 4, platform::read_u32(src + 4));
+            SBigHanaSlotS::at(dest as usize).set_id_b(SBigHanaSlotS::at(src as usize).id_b());
         }
 
         // observed: clear the last entry's word pair and shrink the count.
         let count = platform::read_i32(queue);
-        platform::write_u32(queue + 0x1DC, 0xFFFF_FFFF);
-        platform::write_u32(queue + 0x1E0, 0xFFFF_FFFF);
+        SBigHanaQueueS::at(queue as usize).set_reset_a(0xFFFF_FFFF);
+        SBigHanaQueueS::at(queue as usize).set_reset_b(0xFFFF_FFFF);
         platform::write_i32(queue, count - 1);
     }
 
@@ -221,12 +222,12 @@ pub unsafe fn fn_80651390() -> usize {
     // the object's +0x394 interface vtable and +0x3AC helper.
     abi_call1!(0x8006_6FC0, object);
 
-    platform::write_u32(object + 0x60, crate::platform::rel(0x807E_5328));
+    platform::write_u32(object + DaBigHanaMgr::OFFSET_VPTR, crate::platform::rel(0x807E_5328));
 
     // observed: 0x807C8758 is a float constant; store its raw bits without
     // changing the value.
-    platform::write_u32(object + 0x3D4, platform::read_u32(crate::platform::rel(0x807C_8758)));
-    platform::write_u32(object + 0x3D8, 0);
+    platform::write_u32(object + DaBigHanaMgr::OFFSET_UNK_3D4, platform::read_u32(crate::platform::rel(0x807C_8758)));
+    DaBigHanaMgr::at(object as usize).set_unk_3d8(0);
 
     object
 }
@@ -263,11 +264,11 @@ pub unsafe fn fn_806513f0(actor: usize) -> bool {
     let camera = platform::read_u32(0x8042_9DD0) as usize;
 
     let expired = platform::read_f32(crate::platform::rel(0x807C_8758))
-        <= platform::read_f32(scene + 0x38) - platform::read_f32(camera + 0x8FEA8);
+        <= DBg::at(scene as usize).unk_38() - platform::read_f32(camera + DBg::OFFSET_UNK_8FEA8);
 
     if expired {
-        crate::game::layouts::DaBigHanaMgr::at(actor as usize).set_unk_3d0(platform::read_u32(actor + 4) & 0xF);
-        vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_8620));
+        crate::game::layouts::DaBigHanaMgr::at(actor as usize).set_unk_3d0(FBase::at(actor).params() & 0xF);
+        vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_8620));
     } else {
         // observed: the C shows `func_0x80162510();`; the teardown body needs
         // an object argument, so the actor is passed explicitly.
@@ -300,7 +301,7 @@ pub unsafe fn fn_806513f0(actor: usize) -> bool {
 /// # Confidence
 /// high - the call and the constant return are explicit.
 pub unsafe fn fn_80651470(actor: usize) -> u32 {
-    vmethod0(actor + 0x394, 0x10);
+    vmethod0(actor + DActorState::OFFSET_STATE_MGR, 0x10);
     1
 }
 
@@ -338,27 +339,28 @@ pub unsafe fn fn_80651470(actor: usize) -> u32 {
 /// medium - the table chain is explicit; the record roles are inferred from
 /// `src/game/stage.rs` and `0x80651A60`.
 pub unsafe fn fn_806514d0(param_1: usize, out: usize, descriptor: usize) -> u32 {
+    let s_spawn_request_s = SSpawnRequestS::at(descriptor);
     let _ = param_1;
 
     // unknown: 0x800D90C0 maps a byte id to a sprite record; +2 is the sprite
     // index used by the caller-side table expression.
-    let sprite = abi_call1!(0x800D_90C0, platform::read_u32(descriptor + 4) & 0xFF) as usize;
+    let sprite = abi_call1!(0x800D_90C0, s_spawn_request_s.sprite_id() & 0xFF) as usize;
 
     let stage_index =
         platform::read_u8(platform::read_u32(0x8042_A1C8) as usize + 0x120E) as usize;
     let stage = platform::read_u32(0x8042_9E98) as usize + stage_index * 0x3B0;
-    let stage = if platform::read_u32(stage + 0x2C) == 0 {
+    let stage = if SStageObjectS::at(stage as usize).valid() == 0 {
         0
     } else {
         stage
     };
 
-    let table = platform::read_u32(stage + 0x3C) as usize
-        + platform::read_u16(sprite + 2) as usize * 0x10
+    let table = SStageObjectS::at(stage as usize).sprite_table() as usize
+        + SSpriteRecordS::at(sprite as usize).table_index() as usize * 0x10
         + 0x0C;
     let resource = platform::read_u16(elem(
         table,
-        platform::read_i32(descriptor + 8),
+        s_spawn_request_s.param(),
         0x10,
     ));
 
@@ -418,8 +420,8 @@ pub unsafe fn fn_806515b0(actor: usize, out: usize) -> bool {
     }
 
     let scene = platform::read_u32(0x8042_9E00) as usize;
-    let limit = platform::read_f32(scene + 0x38) + platform::read_f32(scene + 0x40);
-    crate::game::layouts::DaBigHanaMgr::at(actor as usize).unk_3d4() <= limit - platform::read_f32(probe + 0xAC)
+    let limit = DBg::at(scene as usize).unk_38() + DBg::at(scene as usize).unk_40();
+    crate::game::layouts::DaBigHanaMgr::at(actor as usize).unk_3d4() <= limit - DBaseActor::at(probe as usize).pos().x()
 }
 
 /// Returns whether any of the four players is above `actor` on the `+0xAC` axis.
@@ -499,23 +501,24 @@ pub unsafe fn fn_806517c0(actor: usize) -> u32 {
 /// medium - the arithmetic is explicit; the record roles and the float's
 /// physical meaning are inferred.
 pub unsafe fn fn_80651830(actor: usize, descriptor: usize) {
-    let sprite = abi_call1!(0x800D_90C0, platform::read_u32(descriptor + 4) & 0xFF) as usize;
+    let s_spawn_request_s = SSpawnRequestS::at(descriptor);
+    let sprite = abi_call1!(0x800D_90C0, s_spawn_request_s.sprite_id() & 0xFF) as usize;
 
     let stage_index =
         platform::read_u8(platform::read_u32(0x8042_A1C8) as usize + 0x120E) as usize;
     let stage = platform::read_u32(0x8042_9E98) as usize + stage_index * 0x3B0;
-    let stage = if platform::read_u32(stage + 0x2C) == 0 {
+    let stage = if SStageObjectS::at(stage as usize).valid() == 0 {
         0
     } else {
         stage
     };
 
-    let table = platform::read_u32(stage + 0x3C) as usize
-        + platform::read_u16(sprite + 2) as usize * 0x10
+    let table = SStageObjectS::at(stage as usize).sprite_table() as usize
+        + SSpriteRecordS::at(sprite as usize).table_index() as usize * 0x10
         + 0x0E;
     let raw = platform::read_u16(elem(
         table,
-        platform::read_i32(descriptor + 8),
+        s_spawn_request_s.param(),
         0x10,
     ));
 
@@ -525,7 +528,7 @@ pub unsafe fn fn_80651830(actor: usize, descriptor: usize) {
     let converted =
         f64::from_bits(0x4330_0000_0000_0000 | raw as u64) - read_f64(crate::platform::rel(0x807C_8770));
 
-    platform::write_f32(actor + 0x3D4, platform::read_f32(crate::platform::rel(0x807C_8768)) * converted as f32);
+    DaBigHanaMgr::at(actor).set_unk_3d4(platform::read_f32(crate::platform::rel(0x807C_8768)) * converted as f32);
 }
 
 /// Destroys one registered object and optionally frees it.
@@ -633,8 +636,9 @@ pub unsafe fn fn_80651590(this: usize) -> u32 {
 /// meaning and the two probe words are `// inferred:` from the shape; wave 3
 /// rejected this body as a paired-single artifact, which this decode disproves.
 pub unsafe fn fn_80651640(this: usize, out: usize) -> u32 {
+    let m_vec3 = MVec3::at(out);
     let camera = platform::read_u32(0x8042_9E00) as usize;
-    let cam_sum = platform::read_f32(camera + 0x38) + platform::read_f32(camera + 0x40);
+    let cam_sum = DBg::at(camera as usize).unk_38() + DBg::at(camera as usize).unk_40();
 
     let mut scene = platform::read_u32(0x8042_9E98)
         + platform::read_u8(platform::read_u32(0x8042_A1C8) as usize + 0x120E) as u32 * 0x3B0;
@@ -668,8 +672,8 @@ pub unsafe fn fn_80651640(this: usize, out: usize) -> u32 {
                     countdown -= 1;
                     if countdown == 0 {
                         platform::write_f32(out, x);
-                        platform::write_f32(out + 4, z - drop);
-                        platform::write_f32(out + 8, crate::game::layouts::DBaseActor::at(this as usize).pos().z());
+                        m_vec3.set_y(z - drop);
+                        m_vec3.set_z(crate::game::layouts::DBaseActor::at(this as usize).pos().z());
                         return 1;
                     }
                 }

@@ -7,6 +7,8 @@
 
 use crate::game::enemies::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DActor, DBaseActor};
+use crate::game::layouts::{DaEnBlockSoroban};
 
 
 /// Class-Y allocating constructor: `0x798` bytes, two animation holders, the
@@ -91,37 +93,37 @@ pub unsafe fn fn_80a21470(this: usize) -> u32 {
     crate::platform::in_frame(crate::platform::rel(0x80A2_17B0u32), || fn_80a217b0(this));
 
     let one = platform::read_u32(crate::platform::rel(EN58_DAT_80B2B784));
-    platform::write_u32(this + 0xDC, one);
-    platform::write_u32(this + 0xE0, one);
-    platform::write_u32(this + 0xE4, one);
-    call2_f64(EN58_FN_80021690, read_f32(this + 0xB0) as f64, this as u32);
+    DBaseActor::at(this).scale().set_x(f32::from_bits(one));
+    DBaseActor::at(this).scale().set_y(f32::from_bits(one));
+    DBaseActor::at(this).scale().set_z(f32::from_bits(one));
+    call2_f64(EN58_FN_80021690, DBaseActor::at(this).pos().y() as f64, this as u32);
 
     let minus_eight = platform::read_u32(crate::platform::rel(EN58_DAT_80B2B788));
     let eight = platform::read_u32(crate::platform::rel(EN58_DAT_80B2B78C));
-    platform::write_u32(this + 0x77C, one);
-    platform::write_u32(this + 0x780, one);
-    platform::write_u32(this + 0x784, one);
-    platform::write_u32(this + 0x760, minus_eight);
-    platform::write_u32(this + 0x764, eight);
-    platform::write_u32(this + 0x768, eight);
-    platform::write_u32(this + 0x76C, minus_eight);
-    platform::write_u32(this + 0x770, EN58_FN_80020BF0 as u32);
-    platform::write_u32(this + 0x774, EN58_FN_80020E70 as u32);
-    platform::write_u32(this + 0x778, EN58_FN_80021010 as u32);
+    DaEnBlockSoroban::at(this).collision_scale().set_x(f32::from_bits(one));
+    DaEnBlockSoroban::at(this).collision_scale().set_y(f32::from_bits(one));
+    DaEnBlockSoroban::at(this).collision_scale().set_z(f32::from_bits(one));
+    DaEnBlockSoroban::at(this).set_collision_box(minus_eight);
+    DaEnBlockSoroban::at(this).set_unk_764(eight);
+    DaEnBlockSoroban::at(this).set_unk_768(eight);
+    DaEnBlockSoroban::at(this).set_unk_76c(minus_eight);
+    DaEnBlockSoroban::at(this).set_unk_770(EN58_FN_80020BF0 as u32);
+    DaEnBlockSoroban::at(this).set_unk_774(EN58_FN_80020E70 as u32);
+    DaEnBlockSoroban::at(this).set_unk_778(EN58_FN_80021010 as u32);
     call6(
         FN_8007FB10,
         (this + 0x534) as u32,
         this as u32,
-        (this + 0x760) as u32,
+        (this + DaEnBlockSoroban::OFFSET_COLLISION_BOX) as u32,
         3,
-        platform::read_u8(this + 0x38F) as u32,
-        (this + 0x77C) as u32,
+        DActor::at(this).layer() as u32,
+        (this + DaEnBlockSoroban::OFFSET_COLLISION_SCALE) as u32,
     );
 
-    platform::write_u32(this + 0x604, 0x260);
-    platform::write_u32(this + 0x580, EN58_FN_80021180 as u32);
-    platform::write_u32(this + 0x584, EN58_FN_80021170 as u32);
-    platform::write_u32(this + 0x588, EN58_FN_800211A0 as u32);
+    DaEnBlockSoroban::at(this).set_unk_604(0x260);
+    DaEnBlockSoroban::at(this).set_unk_580(EN58_FN_80021180 as u32);
+    DaEnBlockSoroban::at(this).set_unk_584(EN58_FN_80021170 as u32);
+    DaEnBlockSoroban::at(this).set_unk_588(EN58_FN_800211A0 as u32);
     call1(FN_8007F900, (this + 0x534) as u32);
 
     let players = platform::read_u8(platform::read_u32(EN58_DAT_80429D40) as usize + 0xD) as i8 as i32;
@@ -134,7 +136,7 @@ pub unsafe fn fn_80a21470(this: usize) -> u32 {
         );
         call2_f64(
             FN_80168FE0,
-            read_f32(this + 0x720) as f64,
+            DaEnBlockSoroban::at(this).lift_amount() as f64,
             (this + 0x6F8) as u32,
         );
     }
@@ -166,8 +168,8 @@ pub unsafe fn fn_80a21470(this: usize) -> u32 {
 /// # Confidence
 /// high - the single virtual call and the constant result are literal.
 pub unsafe fn fn_80a21640(this: usize) -> u32 {
-    let update = platform::read_u32(platform::read_u32(this + 0x6B8) as usize + 0x14) as usize;
-    call1(update, (this + 0x6B8) as u32);
+    let update = platform::read_u32(DaEnBlockSoroban::at(this).model_node() as usize + 0x14) as usize;
+    call1(update, (this + DaEnBlockSoroban::OFFSET_MODEL_NODE) as u32);
     1
 }
 
@@ -225,14 +227,14 @@ pub unsafe fn fn_80a21670(this: usize) -> u32 {
 /// roles of the three writer helpers in this file.
 pub unsafe fn fn_80a216a0(this: usize) {
     let mut position = crate::platform::GuestLocal::new( [
-        read_f32(this + 0xAC),
-        read_f32(this + 0xB0),
-        read_f32(this + 0xB4),
+        DBaseActor::at(this).pos().x(),
+        DBaseActor::at(this).pos().y(),
+        DBaseActor::at(this).pos().z(),
     ]);
     let mut rotation = crate::platform::GuestLocal::new( [
-        platform::read_u16(this + 0x100),
-        platform::read_u16(this + 0x102),
-        platform::read_u16(this + 0x104),
+        DBaseActor::at(this).angle().x() as u16,
+        DBaseActor::at(this).angle().y() as u16,
+        DBaseActor::at(this).angle().z() as u16,
     ]);
     call3(
         FN_80064AF0,
@@ -245,7 +247,7 @@ pub unsafe fn fn_80a216a0(this: usize) {
         position[0] as f64,
         position[1] as f64,
         position[2] as f64,
-        (this + 0x7C) as u32,
+        (this + DBaseActor::OFFSET_MATRIX) as u32,
     );
 
     // observed: the export feeds `+0x102` to 0x8016EDD0, `+0x100` to
@@ -253,31 +255,31 @@ pub unsafe fn fn_80a216a0(this: usize) {
     let mut component_a = crate::platform::GuestLocal::new( [rotation[1]]);
     call2(
         FN_8016EDD0,
-        (this + 0x7C) as u32,
+        (this + DBaseActor::OFFSET_MATRIX) as u32,
         component_a.as_mut_ptr() as u32,
     );
     let mut component_b = crate::platform::GuestLocal::new( [rotation[0]]);
     call2(
         FN_8016ECB0,
-        (this + 0x7C) as u32,
+        (this + DBaseActor::OFFSET_MATRIX) as u32,
         component_b.as_mut_ptr() as u32,
     );
     let mut component_c = crate::platform::GuestLocal::new( [rotation[2]]);
     call2(
         FN_8016EEF0,
-        (this + 0x7C) as u32,
+        (this + DBaseActor::OFFSET_MATRIX) as u32,
         component_c.as_mut_ptr() as u32,
     );
 
-    call2(FN_8016A170, (this + 0x6B8) as u32, (this + 0x7C) as u32);
-    call2(FN_8016A150, (this + 0x6B8) as u32, (this + 0xDC) as u32);
-    call2(FN_8016A1A0, (this + 0x6B8) as u32, 0);
+    call2(FN_8016A170, (this + DaEnBlockSoroban::OFFSET_MODEL_NODE) as u32, (this + DBaseActor::OFFSET_MATRIX) as u32);
+    call2(FN_8016A150, (this + DaEnBlockSoroban::OFFSET_MODEL_NODE) as u32, (this + DBaseActor::OFFSET_SCALE) as u32);
+    call2(FN_8016A1A0, (this + DaEnBlockSoroban::OFFSET_MODEL_NODE) as u32, 0);
 
     let mut matrix = crate::platform::GuestLocal::new( [0u32; 12]);
-    call3(FN_80168180, (this + 0x6B8) as u32, 1, matrix.as_mut_ptr() as u32);
-    platform::write_u32(this + 0x788, matrix[3]);
-    platform::write_u32(this + 0x78C, matrix[7]);
-    platform::write_u32(this + 0x790, matrix[11]);
+    call3(FN_80168180, (this + DaEnBlockSoroban::OFFSET_MODEL_NODE) as u32, 1, matrix.as_mut_ptr() as u32);
+    DaEnBlockSoroban::at(this).latched_translation().set_x(f32::from_bits(matrix[3]));
+    DaEnBlockSoroban::at(this).latched_translation().set_y(f32::from_bits(matrix[7]));
+    DaEnBlockSoroban::at(this).latched_translation().set_z(f32::from_bits(matrix[11]));
 }
 
 /// Binds the `remo_lift_soroban` model, its `change_mark_A` clip and the
@@ -321,22 +323,22 @@ pub unsafe fn fn_80a217b0(this: usize) {
         crate::platform::rel(EN58_NAME_REMO_LIFT),
         crate::platform::rel(EN58_RES_REMO_LIFT),
     );
-    platform::write_u32(this + 0x6B4, model);
+    DaEnBlockSoroban::at(this).set_model_handle(model);
 
-    let mesh = call2(FN_80239E30, (this + 0x6B4) as u32, crate::platform::rel(EN58_NAME_REMO_BLOCK));
+    let mesh = call2(FN_80239E30, (this + DaEnBlockSoroban::OFFSET_MODEL_HANDLE) as u32, crate::platform::rel(EN58_NAME_REMO_BLOCK));
     let mut mesh_word = crate::platform::GuestLocal::new( [mesh]);
     call6(
         FN_80169D90,
-        (this + 0x6B8) as u32,
+        (this + DaEnBlockSoroban::OFFSET_MODEL_NODE) as u32,
         mesh_word.as_mut_ptr() as u32,
         (this + 0x698) as u32,
         0x23,
         1,
         0,
     );
-    call1(FN_80064BF0, (this + 0x6B8) as u32);
+    call1(FN_80064BF0, (this + DaEnBlockSoroban::OFFSET_MODEL_NODE) as u32);
 
-    let mut clip = call2(FN_8023A0B0, (this + 0x6B4) as u32, crate::platform::rel(EN58_NAME_CHANGE_MARK_A));
+    let mut clip = call2(FN_8023A0B0, (this + DaEnBlockSoroban::OFFSET_MODEL_HANDLE) as u32, crate::platform::rel(EN58_NAME_CHANGE_MARK_A));
     let mut model_word = crate::platform::GuestLocal::new( [mesh]);
     let mut clip_word = crate::platform::GuestLocal::new( [clip]);
     call5(
@@ -351,15 +353,15 @@ pub unsafe fn fn_80a217b0(this: usize) {
     call4(
         FN_801651F0,
         (this + 0x6F8) as u32,
-        (this + 0x6B8) as u32,
+        (this + DaEnBlockSoroban::OFFSET_MODEL_NODE) as u32,
         attach.as_mut_ptr() as u32,
         1,
     );
-    call3_f64(FN_80169F80, read_f32(crate::platform::rel(EN58_DAT_80B2B784)) as f64, (this + 0x6B8) as u32, (this + 0x6F8) as u32);
-    call2_f64(FN_80168FE0, read_f32(this + 0x720) as f64, (this + 0x6F8) as u32);
+    call3_f64(FN_80169F80, read_f32(crate::platform::rel(EN58_DAT_80B2B784)) as f64, (this + DaEnBlockSoroban::OFFSET_MODEL_NODE) as u32, (this + 0x6F8) as u32);
+    call2_f64(FN_80168FE0, DaEnBlockSoroban::at(this).lift_amount() as f64, (this + 0x6F8) as u32);
 
-    let second = call2(FN_8023A200, (this + 0x6B4) as u32, crate::platform::rel(EN58_NAME_REMO_BLOCK));
-    platform::write_u32(this + 0x730, second);
+    let second = call2(FN_8023A200, (this + DaEnBlockSoroban::OFFSET_MODEL_HANDLE) as u32, crate::platform::rel(EN58_NAME_REMO_BLOCK));
+    DaEnBlockSoroban::at(this).set_second_clip(second);
     let mut second_word = crate::platform::GuestLocal::new( [second]);
     let mut model_word_b = crate::platform::GuestLocal::new( [mesh]);
     call6(
@@ -371,17 +373,17 @@ pub unsafe fn fn_80a217b0(this: usize) {
         0,
         1,
     );
-    let mut latch = crate::platform::GuestLocal::new( [platform::read_u32(this + 0x730)]);
+    let mut latch = crate::platform::GuestLocal::new( [DaEnBlockSoroban::at(this).second_clip()]);
     call5(
         FN_80166BD0,
         (this + 0x734) as u32,
-        (this + 0x6B8) as u32,
+        (this + DaEnBlockSoroban::OFFSET_MODEL_NODE) as u32,
         latch.as_mut_ptr() as u32,
         0,
         1,
     );
-    let commit = platform::read_u32(platform::read_u32(this + 0x6B8) as usize + 0x18) as usize;
-    call2(commit, (this + 0x6B8) as u32, (this + 0x734) as u32);
+    let commit = platform::read_u32(DaEnBlockSoroban::at(this).model_node() as usize + 0x18) as usize;
+    call2(commit, (this + DaEnBlockSoroban::OFFSET_MODEL_NODE) as u32, (this + 0x734) as u32);
     call3_f64(FN_80166F10, read_f32(crate::platform::rel(EN58_DAT_80B2B798)) as f64, (this + 0x734) as u32, 0);
     call1(FN_800690E0, (this + 0x698) as u32);
 }
@@ -419,8 +421,8 @@ pub unsafe fn fn_80a21960(this: usize) {
     let current = call2_ret_f32(EN58_FN_80166EE0, (this + 0x734) as u32, 0) as f64;
     if wanted != current {
         let mut origin = crate::platform::GuestLocal::new( [
-            platform::read_u32(this + 0x788),
-            platform::read_u32(this + 0x78C),
+            DaEnBlockSoroban::at(this).latched_translation().x().to_bits(),
+            DaEnBlockSoroban::at(this).latched_translation().y().to_bits(),
             platform::read_u32(crate::platform::rel(EN58_DAT_80B2B79C)),
         ]);
         call5(
@@ -458,11 +460,11 @@ pub unsafe fn fn_80a21960(this: usize) {
 /// "animation finished" reading of `0x80169020` is established elsewhere in
 /// this file.
 pub unsafe fn fn_80a21a30(this: usize) {
-    if read_f32(this + 0x794) != read_f32(crate::platform::rel(EN58_DAT_80B2B798)) {
-        let update = platform::read_u32(platform::read_u32(this + 0x6B8) as usize + 0x1C) as usize;
-        call1(update, (this + 0x6B8) as u32);
+    if DaEnBlockSoroban::at(this).blend_weight() != read_f32(crate::platform::rel(EN58_DAT_80B2B798)) {
+        let update = platform::read_u32(DaEnBlockSoroban::at(this).model_node() as usize + 0x1C) as usize;
+        call1(update, (this + DaEnBlockSoroban::OFFSET_MODEL_NODE) as u32);
         if call1(FN_80169020, (this + 0x6F8) as u32) != 0 {
-            write_f32(this + 0x794, read_f32(crate::platform::rel(EN58_DAT_80B2B798)));
+            DaEnBlockSoroban::at(this).set_blend_weight(read_f32(crate::platform::rel(EN58_DAT_80B2B798)));
         }
     }
 }

@@ -11,7 +11,7 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
-use crate::game::layouts::{DActor, DBaseActor, DEn, DaEnPuku};
+use crate::game::layouts::{AgOwnerChainNode, CheepCheepPointSource, CheepCheepStage, DActor, DBaseActor, DEn, DaEnPuku, FBase};
 
 /// `daEnPuku_c::StateID_SrcSwim`.
 const STATE_ID_SRC_SWIM: usize = 0x80B7_7210;
@@ -254,6 +254,7 @@ pub unsafe fn fn_80ae8ef0(actor: usize) {
 /// medium - every call is explicit; `0x80AE6560`'s export is a
 /// `halt_baddata` stub, so it is invoked by address as the original does.
 pub unsafe fn fn_80ae90c0(actor: usize) {
+    let puku = DaEnPuku::at(actor);
     let body = DBaseActor::at(actor);
     let mut direction = crate::platform::GuestLocal::new( [
         body.speed().x().to_bits(),
@@ -267,7 +268,7 @@ pub unsafe fn fn_80ae90c0(actor: usize) {
     platform::in_frame(crate::platform::rel(0x80AE_76C0u32), || fn_80ae76c0(actor));
     fn_80ae65c0(actor);
 
-    let holder = actor + 0x544;
+    let holder = puku.model_addr() as usize;
     call1(vmethod(holder, 0, 0x1C), holder as u32);
     // unknown: 0x80AE6560 (88 bytes) is a `halt_baddata` export; the original
     // calls it last for its `+0xE60` timer side effect.
@@ -519,7 +520,7 @@ pub unsafe fn fn_80ae8cf0(actor: usize) {
     // the `changeState` slot is looked up before the tests below.
     let switch_state = vmethod(actor, 0x60, 0xD4);
     if puku.unk_e84() == 2 && platform::in_frame(crate::platform::rel(0x80AE_7A50u32), || fn_80ae7a50(actor)) != 0 {
-        if platform::in_frame(crate::platform::rel(0x80AE_7E90u32), || fn_80ae7e90(actor, platform::read_u8(actor + 0x355) as u32)) == 0 {
+        if platform::in_frame(crate::platform::rel(0x80AE_7E90u32), || fn_80ae7e90(actor, platform::read_u8(actor + DActor::OFFSET_UNK_354 + 1) as u32)) == 0 {
             call2(switch_state, actor as u32, crate::platform::rel(STATE_ID_LR_SRC_SWIM as u32));
         }
     } else if beyond {
@@ -568,7 +569,7 @@ pub unsafe fn fn_80ae8f40(actor: usize) {
     platform::in_frame(crate::platform::rel(0x80AE_7240u32), || fn_80ae7240(actor));
     // the `changeState` slot is looked up before the tests below.
     let switch_state = vmethod(actor, 0x60, 0xD4);
-    if platform::in_frame(crate::platform::rel(0x80AE_7E90u32), || fn_80ae7e90(actor, platform::read_u8(actor + 0x355) as u32)) != 0 {
+    if platform::in_frame(crate::platform::rel(0x80AE_7E90u32), || fn_80ae7e90(actor, platform::read_u8(actor + DActor::OFFSET_UNK_354 + 1) as u32)) != 0 {
         call2(switch_state, actor as u32, crate::platform::rel(STATE_ID_ESCAPE_SWIM as u32));
     } else {
         // observed: `mr r4,r3` keeps 0x80AE7CA0's contact for 0x80AE7E00.
@@ -766,7 +767,7 @@ pub unsafe fn fn_80ae8440(actor: usize) {
         platform::in_frame(crate::platform::rel(0x80AE_7BF0u32), || fn_80ae7bf0(actor));
         platform::in_frame(crate::platform::rel(0x80AE_7240u32), || fn_80ae7240(actor));
 
-        if platform::in_frame(crate::platform::rel(0x80AE_7E90u32), || fn_80ae7e90(actor, platform::read_u8(actor + 0x355) as u32)) != 0 {
+        if platform::in_frame(crate::platform::rel(0x80AE_7E90u32), || fn_80ae7e90(actor, platform::read_u8(actor + DActor::OFFSET_UNK_354 + 1) as u32)) != 0 {
             switch_state(actor, crate::platform::rel(STATE_ID_ESCAPE_SWIM)); // StateID_EscapeSwim
         } else {
             // observed: `mr r4,r3` keeps 0x80AE7CA0's contact for 0x80AE7E00.
@@ -1222,7 +1223,7 @@ pub unsafe fn fn_80ae5980() -> usize {
 
     // inferred: the export prints no argument, but the fresh block is live in r3.
     call1(D_EN_CT, actor as u32);
-    platform::write_u32(actor + 0x60, crate::platform::rel(VTABLE) as u32);
+    platform::write_u32(actor + VPTR, crate::platform::rel(VTABLE) as u32);
     call1(D_HEAP_ALLOCATOR_CT, puku.heap_allocator_addr()); // model holder
     platform::write_u32(puku.res_file_addr() as usize, 0);
     call1(MDL_CT, puku.model_addr()); // matrix
@@ -1268,7 +1269,8 @@ pub unsafe fn fn_80ae5980() -> usize {
 pub unsafe fn fn_80ae65c0(actor: usize) -> u32 {
     let body = DBaseActor::at(actor);
     let stage = platform::read_u32(0x8042_9DD0) as usize;
-    let ceiling = read_f32(stage + 0x8FEC4) - read_f32(crate::platform::rel(CEILING_INSET)); // - 16.0
+    let stage_obj = CheepCheepStage::at(stage as usize);
+    let ceiling = stage_obj.unk_8fec4() - read_f32(crate::platform::rel(CEILING_INSET)); // - 16.0
     if ceiling <= body.pos().y() {
         body.pos().set_y(ceiling);
         return 1;
@@ -1751,7 +1753,7 @@ pub unsafe fn fn_80ae7470(actor: usize) {
         0,
         1,
     );
-    let holder = actor + 0x544;
+    let holder = puku.model_addr() as usize;
     call2(
         vmethod(holder, 0, 0x18),
         holder as u32,
@@ -1888,7 +1890,7 @@ pub unsafe fn fn_80ae76c0(actor: usize) {
 pub unsafe fn fn_80ae7720(actor: usize) {
     let puku = DaEnPuku::at(actor);
     let body = DBaseActor::at(actor);
-    let holder = actor + 0x394;
+    let holder = actor + STATE_MGR;
     let target = call1(
         vmethod(holder, 0, 0x28),
         holder as u32,
@@ -2453,7 +2455,7 @@ pub unsafe fn fn_80aea620() -> u32 {
 pub unsafe fn fn_80aea710(node: usize) -> usize {
     let mut current = node;
     for _ in 0..5 {
-        let child = platform::read_u32(current + 0x30) as usize;
+        let child = AgOwnerChainNode::at(current as usize).owner() as usize;
         if call1(vmethod(child, 0, 0xC), child as u32) != 0 {
             return current;
         }
@@ -2638,12 +2640,15 @@ pub unsafe fn fn_80ae6560(actor: usize) {
 /// `0x80B30F18` speed table are identified by their use, and the class byte is
 /// the first byte of the contact's name.
 pub unsafe fn fn_80ae6d70(actor: usize, _unused: u32, contact: usize) -> u32 {
+    let act = DActor::at(actor);
+    let contact_fbase = FBase::at(contact);
     let body = DBaseActor::at(actor);
-    call1(D_CC_RELEASE, (actor + 0x148) as u32);
+    call1(D_CC_RELEASE, act.cc().addr);
 
-    let other = platform::read_u32(contact + 4) as usize;
+    let other = contact_fbase.params() as usize;
+    let other_body = DBaseActor::at(other as usize);
     // observed: clz(0.0 <= v) >> 5 selects 1 exactly when v < 0.
-    let side = (read_f32(other + 0xE8) < read_f32(crate::platform::rel(ZERO))) as u32;
+    let side = (other_body.speed().x() < read_f32(crate::platform::rel(ZERO))) as u32;
 
     call5(
         D_ACTOR_MNG_CREATE_UP_COIN,
@@ -2765,7 +2770,7 @@ pub unsafe fn fn_80ae6f10(actor: usize) -> u32 {
 
     let result = call3(
         D_ICE_MNG_CREATE_ICE,
-        (actor + 0x484) as u32,
+        puku.unk_484_addr(),
         block.as_mut_ptr() as u32,
         1,
     );
@@ -2815,6 +2820,7 @@ pub unsafe fn fn_80ae7ca0(scale: f64, actor: usize) -> usize {
     let body = DBaseActor::at(actor);
     let mut scratch = crate::platform::GuestLocal::new( [0u32; 2]);
     let contact = call2(D_ACTOR_SEARCH_NEAR_PLAYER, actor as u32, scratch.as_mut_ptr() as u32) as usize;
+    let contact_body = DBaseActor::at(contact as usize);
     if contact == 0 {
         return 0;
     }
@@ -2822,9 +2828,9 @@ pub unsafe fn fn_80ae7ca0(scale: f64, actor: usize) -> usize {
     let offset_x = body.center_offset().x();
     let offset_y = body.center_offset().y();
     let offset_z = body.center_offset().z();
-    let target_x = read_f32(contact + 0xAC) + offset_x;
-    let target_y = read_f32(contact + 0xB0) + offset_y;
-    let target_z = read_f32(contact + 0xB4) + offset_z;
+    let target_x = contact_body.pos().x() + offset_x;
+    let target_y = contact_body.pos().y() + offset_y;
+    let target_z = contact_body.pos().z() + offset_z;
 
     let mut direction = crate::platform::GuestLocal::new( [
         (target_x - body.pos().x()) + offset_x,
@@ -2993,7 +2999,7 @@ pub unsafe fn fn_80ae63d0(this: usize) {
         body.matrix_addr(),
     );
 
-    w130_rotate(this + 0x7C, M_MTX_YROT_M, angles[1]);
+    w130_rotate(body.matrix_addr() as usize, M_MTX_YROT_M, angles[1]);
 
     let scale = puku.vertical_scale();
     let mut scale_up = crate::platform::GuestLocal::new( [0u32; 12]);
@@ -3011,7 +3017,7 @@ pub unsafe fn fn_80ae63d0(this: usize) {
         body.matrix_addr(),
     );
 
-    w130_rotate(this + 0x7C, M_MTX_XROT_M, angles[0]);
+    w130_rotate(body.matrix_addr() as usize, M_MTX_XROT_M, angles[0]);
 
     let mut scale_down = crate::platform::GuestLocal::new( [0u32; 12]);
     call4_f64_f64_f64(
@@ -3028,7 +3034,7 @@ pub unsafe fn fn_80ae63d0(this: usize) {
         body.matrix_addr(),
     );
 
-    w130_rotate(this + 0x7C, M_MTX_ZROT_M, angles[2]);
+    w130_rotate(body.matrix_addr() as usize, M_MTX_ZROT_M, angles[2]);
 
     call2(SCN_LEAF_SET_LOCAL_MTX, puku.model_addr(), body.matrix_addr());
 
@@ -3090,25 +3096,26 @@ pub unsafe fn fn_80ae63d0(this: usize) {
 /// high - every offset, both template blocks and the slot call are literal; the
 /// side byte is not bounds-checked in the original either.
 pub unsafe fn fn_80ae69e0(this: usize, point_src: usize, pair: usize) {
+    let point_source = CheepCheepPointSource::at(point_src);
     let en = DEn::at(this);
     let body = DBaseActor::at(this);
     let partner = platform::read_u32(pair + 4) as usize;
+    let partner_body = DBaseActor::at(partner as usize);
     let side = call2_f64_f64(
         D_ACTOR_GET_TRG_TO_SRC_DIR_MAIN,
         (body.pos().x() + body.center_offset().x()) as f64,
-        (read_f32(partner + 0xAC) + read_f32(partner + 0xD0)) as f64,
+        (partner_body.pos().x() + partner_body.center_offset().x()) as f64,
     ) as u8;
 
     let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
     let base = position.as_mut_ptr() as usize;
-    platform::write_u32(base, platform::read_u32(point_src + 0x90));
-    platform::write_u32(base + 4, platform::read_u32(point_src + 0x94));
+    platform::write_u32(base, point_source.unk_90());
+    platform::write_u32(base + 4, point_source.unk_94());
     platform::write_u32(base + 8, platform::read_u32(crate::platform::rel(RECORD_Z)));
     call2(D_EN_HITDAMAGE_EFFECT, this as u32, base as u32);
 
-    let partner_vtable = platform::read_u32(partner + 0x60) as usize;
     let code = call1(
-        platform::read_u32(partner_vtable + 0x3E8) as usize,
+        vmethod(partner, VPTR, 0x3E8),
         partner as u32,
     );
     call3(D_ACTOR_SLIDE_COMBO_SE, partner as u32, code as i8 as u32, 0);

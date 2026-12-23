@@ -1,0 +1,166 @@
+{
+  "name": "daEnBlockAngle_c",
+  "base": "",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1548,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_60c"
+    },
+    {
+      "offset": 1560,
+      "size": 4,
+      "type": "f32",
+      "name": "pos_delta_x",
+      "note": "fn_80a1e990 adds it to the x position it writes"
+    },
+    {
+      "offset": 1564,
+      "size": 4,
+      "type": "f32",
+      "name": "pos_delta_y",
+      "note": "fn_80a1e990 adds it to the y position it writes"
+    },
+    {
+      "offset": 1568,
+      "size": 4,
+      "type": "f32",
+      "name": "pos_delta_z",
+      "note": "fn_80a1e990 adds it to the z position it writes"
+    },
+    {
+      "offset": 1661,
+      "size": 1,
+      "type": "u8",
+      "name": "landing_latch",
+      "note": "fn_80a1e200 tests it; when set it emits the effect record and stops the animation at +0x534"
+    },
+    {
+      "offset": 1662,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_67e"
+    },
+    {
+      "offset": 1673,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_689"
+    },
+    {
+      "offset": 1674,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_68a"
+    },
+    {
+      "offset": 1677,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_68d"
+    },
+    {
+      "offset": 1684,
+      "size": 1,
+      "type": "i8",
+      "name": "unk_694"
+    },
+    {
+      "offset": 1784,
+      "size": 4,
+      "type": "f32",
+      "name": "offset_x",
+      "note": "fn_80a1e880 writes own.x - target.x here; fn_80a1e990 and fn_80a1ebc0 read it as the first basis term"
+    },
+    {
+      "offset": 1788,
+      "size": 4,
+      "type": "f32",
+      "name": "offset_y",
+      "note": "fn_80a1e880 writes own.y - target.y here; fn_80a1e990 and fn_80a1ebc0 read it as the second basis term"
+    },
+    {
+      "offset": 1796,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_704"
+    },
+    {
+      "offset": 1800,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_708"
+    },
+    {
+      "offset": 1804,
+      "size": 4,
+      "type": "u32",
+      "name": "sub_state",
+      "note": "fn_80a1e170 gates on 10 and writes 0x10 or 1; fn_80a1e2a0 writes 0x11 and tests it against 0"
+    },
+    {
+      "offset": 1808,
+      "size": 2,
+      "type": "u16",
+      "name": "target_angle",
+      "note": "fn_80a1e880 writes the target actor's angle z here; fn_80a1ee80 compares it with +0x712"
+    },
+    {
+      "offset": 1810,
+      "size": 2,
+      "type": "u16",
+      "name": "tracked_angle",
+      "note": "fn_80a1e990 writes the target yaw here; fn_80a1ee80 compares it with +0x710"
+    },
+    {
+      "offset": 1812,
+      "size": 1,
+      "type": "u8",
+      "name": "found_kind",
+      "note": "fn_80a1e7e0 writes 0 for a 0x1A3 match and 1 for a 0x1A4 match; fn_80a1e880 and fn_80a1e990 branch on == 1"
+    },
+    {
+      "offset": 1814,
+      "size": 2,
+      "type": "i16",
+      "name": "unk_716"
+    },
+    {
+      "offset": 1820,
+      "size": 4,
+      "type": "u32",
+      "name": "target_id",
+      "note": "fn_80a1e880 writes the target word here; fn_80a1e990 and fn_80a1ebc0 resolve it through 0x80162D00"
+    },
+    {
+      "offset": 1824,
+      "size": 4,
+      "type": "f32",
+      "name": "radius",
+      "note": "fn_80a1e880 writes the derived distance here; fn_80a1e990 uses it as the circle radius"
+    },
+    {
+      "offset": 1828,
+      "size": 2,
+      "type": "i16",
+      "name": "z_angle_offset",
+      "note": "fn_80a1e880 writes a pitch value here; fn_80a1e990 sets angle z to this plus the target yaw"
+    },
+    {
+      "offset": 1830,
+      "size": 2,
+      "type": "i16",
+      "name": "phase_offset",
+      "note": "fn_80a1e880 writes the derived yaw here; fn_80a1e990 and fn_80a1ebc0 add it to the target yaw to get the phase"
+    },
+    {
+      "offset": 1832,
+      "size": 1,
+      "type": "u8",
+      "name": "wanted_side",
+      "note": "fn_80a1e7e0 compares it with the side byte of each candidate actor"
+    }
+  ]
+}

@@ -92,9 +92,9 @@ pub unsafe fn fn_80c1c740(this: usize) -> usize {
     DaEnBossKameck::at(this).set_unk_e74(0);
     DaEnBossKameck::at(this).set_unk_e78(crate::platform::rel(0x80C6_0810));
     DaEnBossKameck::at(this).set_unk_e7c(this as u32);
-    platform::call1(0x8016_9CD0, (this + DaEnBossKameck::OFFSET_UNK_1090) as u32);
-    platform::call1(0x8016_8D10, (this + DaEnBossKameck::OFFSET_UNK_10D0) as u32);
-    DaEnBossKameck::at(this).set_unk_10d0(crate::platform::rel(0x80C6_0960));
+    platform::call1(0x8016_9CD0, (this + DaEnBossKameck::OFFSET_MODEL_1090) as u32);
+    platform::call1(0x8016_8D10, (this + DaEnBossKameck::OFFSET_ANIM_10D0) as u32);
+    DaEnBossKameck::at(this).set_anim_10d0(crate::platform::rel(0x80C6_0960));
     platform::call5(
         0x802D_C9A0,
         (this + DaEnBossKameck::OFFSET_UNK_1114) as u32,

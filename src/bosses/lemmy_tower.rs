@@ -159,7 +159,7 @@ pub unsafe fn fn_80c39eb0(actor: usize) {
 /// medium - the conditional bind, the facing table and the multiplies are
 /// literal; the export prints the clip lookup with no name argument.
 pub unsafe fn fn_80c3ae00(actor: usize) {
-    let table = DaEnBossLemmy::at(actor).unk_760() as usize;
+    let table = DaEnBossLemmy::at(actor).clip_table() as usize;
     if table != 0 && platform::read_u32(table) != 0 {
         let mut clip_word = crate::platform::GuestLocal::new( [platform::call2(0x8023_A0B0, (actor + DEnTorideKokoopa::OFFSET_RES_FILE) as u32, platform::read_u32(table))]);
         let previous = call_f32_1(0x8016_8080, (actor + DEnTorideKokoopa::OFFSET_ANIM) as u32) as f64;
@@ -369,9 +369,9 @@ pub unsafe fn fn_80c37df0(actor: usize) -> u32 {
     let y = DBaseActor::at(actor).pos().y();
     let z = DBaseActor::at(actor).pos().z().to_bits();
 
-    DaEnBossLemmy::at(actor).set_unk_e78(x);
-    DaEnBossLemmy::at(actor).set_unk_e7c(y);
-    DaEnBossLemmy::at(actor).set_unk_e80(z);
+    DaEnBossLemmy::at(actor).set_start_x(x);
+    DaEnBossLemmy::at(actor).set_start_y(y);
+    DaEnBossLemmy::at(actor).set_start_z(z);
     DaEnBossLemmy::at(actor).set_unk_e84(x - platform::read_f32(crate::platform::rel(0x80C5_8594)));
     DaEnBossLemmy::at(actor).set_unk_e88(platform::read_f32(crate::platform::rel(0x80C5_8598)) + y);
 
@@ -387,7 +387,7 @@ pub unsafe fn fn_80c37df0(actor: usize) -> u32 {
     DaEnBossLemmy::at(actor).set_unk_eac(marker);
     DaEnBossLemmy::at(actor).set_unk_eb8(0);
 
-    platform::call2(0x8016_A000, (actor + DEnTorideKokoopa::OFFSET_MODEL) as u32, (actor + DaEnBossLemmy::OFFSET_UNK_EBC) as u32);
+    platform::call2(0x8016_A000, (actor + DEnTorideKokoopa::OFFSET_MODEL) as u32, (actor + DaEnBossLemmy::OFFSET_MODEL_CALLBACK) as u32);
 
     let base = platform::read_u32(crate::platform::rel(0x80C5_859C));
     let light = platform::read_u32(crate::platform::rel(0x80C5_85A0));
@@ -426,7 +426,7 @@ pub unsafe fn fn_80c37df0(actor: usize) -> u32 {
     DEnTorideKokoopa::at(actor).set_unk_754(crate::platform::rel(0x80C6_5F60)); // &PTR_s_jump_st...
     DEnTorideKokoopa::at(actor).set_unk_758(crate::platform::rel(0x80C6_5FD4)); // &PTR_s_throw_st...
     DEnTorideKokoopa::at(actor).set_unk_75c(crate::platform::rel(0x80C6_6038)); // &PTR_s_damage...
-    DaEnBossLemmy::at(actor).set_unk_760(crate::platform::rel(0x80C6_60D0)); // &PTR_DAT_80c660d0
+    DaEnBossLemmy::at(actor).set_clip_table(crate::platform::rel(0x80C6_60D0)); // &PTR_DAT_80c660d0
     platform::write_f32(actor + DEnTorideKokoopa::OFFSET_MOVE_LIMIT + 0x4, -scaled as f32);
 
     platform::call3(
@@ -514,16 +514,16 @@ pub unsafe fn fn_80c37cb0() -> usize {
         platform::call1(0x800A_88A0, this as u32);
         platform::write_u32(this + DaEnBossLemmy::OFFSET_VPTR, crate::platform::rel(0x80C6_63E0));
         DaEnBossLemmy::at(this).set_unk_e74(0);
-        platform::write_u32(this + DaEnBossLemmy::OFFSET_UNK_EBC, crate::platform::rel(0x80C6_6A50));
-        DaEnBossLemmy::at(this).set_unk_ec0(this as u32);
-        platform::call1(0x802D_7AA0, (this + DaEnBossLemmy::OFFSET_UNK_EC4) as u32);
+        platform::write_u32(this + DaEnBossLemmy::OFFSET_MODEL_CALLBACK, crate::platform::rel(0x80C6_6A50));
+        DaEnBossLemmy::at(this).set_self_ptr(this as u32);
+        platform::call1(0x802D_7AA0, (this + DaEnBossLemmy::OFFSET_EFFECT) as u32);
         DaEnBossLemmy::at(this).set_unk_fd8(0);
         DaEnBossLemmy::at(this).set_unk_fdc(0);
         DaEnBossLemmy::at(this).set_unk_fe0(0);
         DaEnBossLemmy::at(this).set_unk_fe1(0);
         DaEnBossLemmy::at(this).set_unk_fe4(0);
         DaEnBossLemmy::at(this).set_unk_fe8(0);
-        platform::write_u32(this + DaEnBossLemmy::OFFSET_UNK_EC4, 0x8031_0ED8);
+        platform::write_u32(this + DaEnBossLemmy::OFFSET_EFFECT, 0x8031_0ED8);
     }
     this
 }
@@ -916,7 +916,7 @@ pub unsafe fn fn_80c38ee0(actor: usize) {
 /// medium - the slot and receiver shape are literal; the receiver follows the
 /// embedded-object convention used by [`fn_80c477b0`] and [`fn_80c43fd0`].
 pub unsafe fn fn_80c38fc0(actor: usize) {
-    vcall1(actor + DaEnBossLemmy::OFFSET_UNK_EC4, 0x10, (actor + DaEnBossLemmy::OFFSET_UNK_EC4) as u32);
+    vcall1(actor + DaEnBossLemmy::OFFSET_EFFECT, 0x10, (actor + DaEnBossLemmy::OFFSET_EFFECT) as u32);
 }
 
 /// Starts the `Wm_le_magicattack_st` state through the `+0xEC4` controller.
@@ -942,7 +942,7 @@ pub unsafe fn fn_80c38fc0(actor: usize) {
 /// medium - the slot, string and five arguments are literal; Ghidra could not
 /// recover the jump table and reports the indirect call as a call.
 pub unsafe fn fn_80c38fd0(this: usize) {
-    let controller = this + DaEnBossLemmy::OFFSET_UNK_EC4;
+    let controller = this + DaEnBossLemmy::OFFSET_EFFECT;
     let vtable = platform::read_u32(controller) as usize;
     let function = platform::read_u32(vtable + 0xA0) as usize;
     platform::call6(
@@ -1024,9 +1024,9 @@ pub unsafe fn fn_80c3d3a0(node: usize) -> usize {
 /// high - the string address, slot and all six arguments are literal.
 pub unsafe fn fn_80c39000(this: usize) {
     vcall6(
-        this + DaEnBossLemmy::OFFSET_UNK_EC4,
+        this + DaEnBossLemmy::OFFSET_EFFECT,
         0xA0,
-        (this + DaEnBossLemmy::OFFSET_UNK_EC4) as u32,
+        (this + DaEnBossLemmy::OFFSET_EFFECT) as u32,
         crate::platform::rel(0x80C6_63B0),
         0,
         (this + DEnTorideKokoopa::OFFSET_BLITZ_POS) as u32,

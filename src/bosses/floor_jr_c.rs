@@ -36,7 +36,7 @@ use crate::game::bases::*;
 pub unsafe fn fn_80684b90(actor: usize) {
     abi_call5!(
         0x8006_90C0,
-        actor + DaFloorJrC::OFFSET_UNK_524,
+        actor + DaFloorJrC::OFFSET_ALLOCATOR,
         0xFFFF_FFFF,
         platform::read_u32(0x8037_7C48),
         0,
@@ -50,21 +50,21 @@ pub unsafe fn fn_80684b90(actor: usize) {
         crate::platform::rel(0x807E_DAF8u32),
         crate::platform::rel(0x807E_DAD4u32)
     );
-    DaFloorJrC::at(actor).set_unk_540(resource);
+    DaFloorJrC::at(actor).set_res_file(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + DaFloorJrC::OFFSET_UNK_540, crate::platform::rel(0x807E_DAF8u32));
+    let model = abi_call2!(0x8023_9E30, actor + DaFloorJrC::OFFSET_RES_FILE, crate::platform::rel(0x807E_DAF8u32));
     let mut binding = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
         0x8016_9D90,
-        actor + DaFloorJrC::OFFSET_UNK_544,
+        actor + DaFloorJrC::OFFSET_MODEL,
         binding.as_mut_ptr() as u32,
-        actor + DaFloorJrC::OFFSET_UNK_524,
+        actor + DaFloorJrC::OFFSET_ALLOCATOR,
         0x120,
         1,
         0
     );
-    abi_call1!(0x8006_4BF0, actor + DaFloorJrC::OFFSET_UNK_544);
-    abi_call1!(0x8006_90E0, actor + DaFloorJrC::OFFSET_UNK_524);
+    abi_call1!(0x8006_4BF0, actor + DaFloorJrC::OFFSET_MODEL);
+    abi_call1!(0x8006_90E0, actor + DaFloorJrC::OFFSET_ALLOCATOR);
 }
 
 /// Initialises the `0x8A8`-byte board actor in place with vtable `0x807EDB10`.
@@ -99,10 +99,10 @@ pub unsafe fn fn_80684a30(actor: usize) -> usize {
     // observed: Ghidra drops the `this` argument of 0x80094E80.
     abi_call1!(0x8009_4E80, actor);
     platform::write_u32(actor + DaFloorJrC::OFFSET_VPTR, crate::platform::rel(0x807E_DB10));
-    abi_call1!(0x8006_9020, actor + DaFloorJrC::OFFSET_UNK_524);
-    DaFloorJrC::at(actor).set_unk_540(0);
-    abi_call1!(0x8016_9CD0, actor + DaFloorJrC::OFFSET_UNK_544);
-    abi_call1!(0x8007_F7A0, actor + DaFloorJrC::OFFSET_UNK_584);
+    abi_call1!(0x8006_9020, actor + DaFloorJrC::OFFSET_ALLOCATOR);
+    DaFloorJrC::at(actor).set_res_file(0);
+    abi_call1!(0x8016_9CD0, actor + DaFloorJrC::OFFSET_MODEL);
+    abi_call1!(0x8007_F7A0, actor + DaFloorJrC::OFFSET_BG_COLLISION);
     actor
 }
 
@@ -152,7 +152,7 @@ pub unsafe fn fn_80684d90(actor: usize) {
     // unknown: 0x8007FB10 registers the probe for the animation block.
     abi_call6!(
         0x8007_FB10,
-        actor + DaFloorJrC::OFFSET_UNK_584,
+        actor + DaFloorJrC::OFFSET_BG_COLLISION,
         actor,
         probe.as_mut_ptr() as u32,
         3,
@@ -160,7 +160,7 @@ pub unsafe fn fn_80684d90(actor: usize) {
         scale.as_mut_ptr() as u32
     );
     DaFloorJrC::at(actor).set_unk_654(1);
-    abi_call1!(0x8007_F900, actor + DaFloorJrC::OFFSET_UNK_584);
+    abi_call1!(0x8007_F900, actor + DaFloorJrC::OFFSET_BG_COLLISION);
 }
 
 /// Rebuilds the actor matrix from its position, three angles and two offsets.
@@ -218,8 +218,8 @@ pub unsafe fn fn_80684e40(actor: usize) {
     let mut angle_z = crate::platform::GuestLocal::new( [(DBaseActor::at(actor as usize).angle().z() as u16)]);
     abi_call2!(0x8016_EEF0, matrix, angle_z.as_mut_ptr() as u32);
 
-    abi_call2!(0x8016_A170, actor + DaFloorJrC::OFFSET_UNK_544, matrix);
-    abi_call2!(0x8016_A150, actor + DaFloorJrC::OFFSET_UNK_544, actor + DBaseActor::OFFSET_SCALE);
+    abi_call2!(0x8016_A170, actor + DaFloorJrC::OFFSET_MODEL, matrix);
+    abi_call2!(0x8016_A150, actor + DaFloorJrC::OFFSET_MODEL, actor + DBaseActor::OFFSET_SCALE);
 }
 
 /// Stops and resets the actor's interface and animation blocks.
@@ -246,7 +246,7 @@ pub unsafe fn fn_80684e40(actor: usize) {
 /// high - both calls and the literal return value are explicit.
 pub unsafe fn fn_80684f60(actor: usize) -> u32 {
     abi_call1!(0x8008_C380, actor + DActor::OFFSET_CC);
-    abi_call1!(0x8007_F950, actor + DaFloorJrC::OFFSET_UNK_584);
+    abi_call1!(0x8007_F950, actor + DaFloorJrC::OFFSET_BG_COLLISION);
     1
 }
 
@@ -338,7 +338,7 @@ pub unsafe fn fn_80685010(actor: usize, source: usize) {
     let mut value = crate::platform::GuestLocal::new( [platform::read_u32(source), 0u32]);
     abi_call5!(
         0x8016_8880,
-        actor + DaFloorJrC::OFFSET_UNK_544,
+        actor + DaFloorJrC::OFFSET_MODEL,
         0,
         3,
         value.as_mut_ptr() as u32,

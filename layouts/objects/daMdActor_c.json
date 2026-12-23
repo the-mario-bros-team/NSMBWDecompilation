@@ -1,0 +1,31 @@
+{
+  "name": "daMdActor_c",
+  "base": "",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 340,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_154"
+    },
+    {
+      "offset": 48821,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_beb5"
+    },
+    {
+      "offset": 48824,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_beb8"
+    },
+    {
+      "offset": 48828,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_bebc"
+    }
+  ]
+}

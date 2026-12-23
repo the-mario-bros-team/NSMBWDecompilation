@@ -1,0 +1,62 @@
+{
+  "name": "daEnCoinWind_c",
+  "base": "dEn_c",
+  "size": 2792,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1856,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_740"
+    },
+    {
+      "offset": 2756,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_ac4"
+    },
+    {
+      "offset": 2760,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_ac8"
+    },
+    {
+      "offset": 2764,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_acc"
+    },
+    {
+      "offset": 2768,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_ad0"
+    },
+    {
+      "offset": 2772,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_ad4"
+    },
+    {
+      "offset": 2776,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_ad8"
+    },
+    {
+      "offset": 2780,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_adc"
+    },
+    {
+      "offset": 2784,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_ae0"
+    }
+  ]
+}

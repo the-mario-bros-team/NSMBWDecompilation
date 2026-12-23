@@ -6,6 +6,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DBaseActor};
+use crate::game::layouts::{DaMiniGameGunBatteryMgrObj};
 
 
 /// Constructs the `0xF4`-byte object allocated by [`fn_806f8aa0`].
@@ -41,32 +43,32 @@ pub unsafe fn fn_806f8b90(actor: usize) -> usize {
     // observed: Ghidra drops the `this` argument of the base constructor.
     abi_call1!(0x8006_C420, actor);
     platform::write_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR, crate::platform::rel(0x8080_2608));
-    platform::write_u8(actor + 0x70, 0);
+    platform::write_u8(actor + DBaseActor::OFFSET_ACTOR_LINK_PREV, 0);
     crate::game::layouts::DBaseActor::at(actor as usize).set_actor_link_next(0);
     crate::game::layouts::DBaseActor::at(actor as usize).set_actor_link_owner(0xFFFF_FFFF);
     // observed: three 12-byte entries are cleared from +0x7C up to +0xA0.
-    let mut entry = actor + 0x7C;
-    while entry < actor + 0xA0 {
+    let mut entry = actor + DBaseActor::OFFSET_MATRIX;
+    while entry < actor + DaMiniGameGunBatteryMgrObj::OFFSET_UNK_A0 {
         platform::write_u8(entry, 0);
         platform::write_u32(entry + 4, 0);
         platform::write_u32(entry + 8, 0xFFFF_FFFF);
         entry += 0x0C;
     }
-    platform::write_u32(actor + 0xA0, crate::platform::rel(0x8080_2688));
-    platform::write_u32(actor + 0xA4, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + 0xA8, crate::platform::rel(0x8080_26B8));
+    DaMiniGameGunBatteryMgrObj::at(actor).set_unk_a0(crate::platform::rel(0x8080_2688));
+    DaMiniGameGunBatteryMgrObj::at(actor).set_unk_a4(crate::platform::rel(0x807D_1018));
+    DaMiniGameGunBatteryMgrObj::at(actor).set_unk_a8(crate::platform::rel(0x8080_26B8));
     crate::game::layouts::DBaseActor::at(actor as usize).pos().set_x(f32::from_bits(crate::platform::rel(0x8080_26D0)));
     crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(f32::from_bits(actor as u32));
     crate::game::layouts::DBaseActor::at(actor as usize).pos().set_z(f32::from_bits(0));
     // unknown: 0x8015FC90 builds the NW4R interface wrapper.
     abi_call4!(
         0x8015_FC90,
-        actor + 0xB8,
-        actor + 0xA4,
-        actor + 0xA8,
+        actor + DBaseActor::OFFSET_PREV_POS,
+        actor + DaMiniGameGunBatteryMgrObj::OFFSET_UNK_A4,
+        actor + DaMiniGameGunBatteryMgrObj::OFFSET_UNK_A8,
         crate::platform::rel(0x8082_ECB0u32)
     );
-    platform::write_u32(actor + 0xA0, crate::platform::rel(0x8080_2658));
+    DaMiniGameGunBatteryMgrObj::at(actor).set_unk_a0(crate::platform::rel(0x8080_2658));
     actor
 }
 
@@ -95,13 +97,13 @@ pub unsafe fn fn_806f8b90(actor: usize) -> usize {
 /// medium - the stores are literal; `0x8005FEF0` takes no arguments and its
 /// role (a fresh frame/time base) is `// inferred:` from the field name only.
 pub unsafe fn fn_806f8dd0(actor: usize) -> u32 {
-    platform::write_u8(actor + 0xE0, 0);
-    platform::write_u32(actor + 0xE4, 0);
+    platform::write_u8(actor + DBaseActor::OFFSET_SCALE + 4, 0);
+    DBaseActor::at(actor).scale().set_z(f32::from_bits(0));
     let stamp = call0_ret(0x8005_FEF0);
-    platform::write_u32(actor + 0xE8, stamp);
-    platform::write_u32(actor + 0xEC, 0);
-    platform::write_u32(actor + 0xF0, 0);
-    platform::write_u32(actor + 0xDC, 7);
+    DBaseActor::at(actor).speed().set_x(f32::from_bits(stamp));
+    DBaseActor::at(actor).speed().set_y(f32::from_bits(0));
+    DBaseActor::at(actor).speed().set_z(f32::from_bits(0));
+    DBaseActor::at(actor).scale().set_x(f32::from_bits(7));
     1
 }
 
@@ -138,36 +140,8 @@ pub unsafe fn fn_806f8eb0(base: usize, index: u32, delta: i32) {
     platform::write_i32(record + 0x78, platform::read_i32(record + 0x78) + 1);
 }
 
-/// Forwards an interface-dispatch request through `first + 0x18`.
-///
-/// Same four-instruction setup as [`fn_806f8a10`]: `mr r5,r3`, `mr r3,r4`,
-/// `addi r12,r5,24`, `bl 0x802DCBFC`. Its sibling [`fn_806f9890`] forwards the
-/// neighbouring descriptor at `first + 0xC`, and the registration helper
-/// [`fn_806f98c0`] follows directly below.
-///
-/// # Original
-/// - Ghidra: `FUN_806F9860` at `0x806F9860` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/806f9860_FUN_806f9860.c`
-///
-/// # Arguments
-/// * `first` - interface base; `first + 0x18` holds the descriptor triple.
-/// * `second` - receiver arriving in `r4`, which becomes the dispatch `r3`.
-///
-/// # Returns
-/// Nothing observable; the dispatcher's `r3` survives the wrapper unchanged.
-///
-/// # Side effects
-/// Runs the interface method selected by the `first + 0x18` descriptor.
-///
-/// # Safety
-/// `first + 0x18` must hold a live `{self_adjust, index, table}` descriptor
-/// whose resolved slot is callable with `second` as its receiver.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,24` / `bl 0x802DCBFC` are the
-/// entire body, and the branch displacement resolves to the shipped dispatcher.
-
+/// Releases `this` through `0x802B9280` when it is not null and `free` is positive,
+/// and returns it.
 pub unsafe fn fn_806f8d50(this: usize, free: i32) -> usize {
     if this != 0 && free > 0 {
         abi_call1!(0x802B_9280, this);
@@ -278,8 +252,8 @@ pub unsafe fn fn_806f8ee0(actor: usize) {
 /// `0x80429F50 -> +4 -> +0x1C` is `// inferred:` from the identical chain in
 /// `fn_80603260`, and the `0x100`/`0x800` bits are kept unnamed.
 pub unsafe fn fn_806f8f70(actor: usize) -> u32 {
-    let timer = platform::read_i32(actor + 0xF0) - 1;
-    platform::write_i32(actor + 0xF0, timer);
+    let timer = platform::read_i32(actor + DBaseActor::OFFSET_SPEED + 8) - 1;
+    platform::write_i32(actor + DBaseActor::OFFSET_SPEED + 8, timer);
     // observed: 0x80429F50 holds the player-record pointer array; entry +4 is
     // the record whose flags live at +0x1C (same chain as fn_80603260).
     let records = platform::read_u32(0x8042_9F50) as usize;
@@ -287,7 +261,7 @@ pub unsafe fn fn_806f8f70(actor: usize) -> u32 {
     let flags = platform::read_u32(record + 0x1C);
     let mut expired = 0u32;
     if (flags & 0x100 != 0 || flags & 0x800 != 0) && timer < 1 {
-        platform::write_i32(actor + 0xF0, 0);
+        platform::write_i32(actor + DBaseActor::OFFSET_SPEED + 8, 0);
         expired = 1;
     }
     expired
@@ -316,7 +290,7 @@ pub unsafe fn fn_806f8f70(actor: usize) -> u32 {
 /// # Confidence
 /// high - a single store.
 pub unsafe fn fn_806f8fc0(actor: usize, frames: u32) {
-    platform::write_u32(actor + 0xF0, frames);
+    DBaseActor::at(actor).speed().set_z(f32::from_bits(frames));
 }
 
 /// Resets the manager to its idle state and clears the global flags.
@@ -347,9 +321,9 @@ pub unsafe fn fn_806f8fc0(actor: usize, frames: u32) {
 /// pointers because the export spells them `_DAT_80429c94`/`_DAT_80429fd8`
 /// (Ghidra's "reference by value" marker).
 pub unsafe fn fn_806f9010(actor: usize) {
-    platform::write_u32(actor + 0xEC, 0);
-    platform::write_u32(actor + 0xDC, 0);
-    platform::write_u8(actor + 0xE0, 0);
+    DBaseActor::at(actor).speed().set_y(f32::from_bits(0));
+    DBaseActor::at(actor).scale().set_x(f32::from_bits(0));
+    platform::write_u8(actor + DBaseActor::OFFSET_SCALE + 4, 0);
     abi_call1!(0x8005_C930, platform::read_u32(0x8042_9C94));
     let global = platform::read_u32(0x8042_9FD8) as usize;
     platform::write_u8(global + 0x1D, 1);
@@ -389,10 +363,10 @@ pub unsafe fn fn_806f9010(actor: usize) {
 /// `0x8042A440 + 0x10` is a player-count query whose exact meaning is
 /// `// inferred:` from `fn_8064bcd0`.
 pub unsafe fn fn_806f9060(actor: usize) {
-    let state = platform::read_i32(actor + 0xDC);
+    let state = platform::read_i32(actor + DBaseActor::OFFSET_SCALE);
     if state == 0 {
-        let timer = platform::read_i32(actor + 0xEC) - 1;
-        platform::write_i32(actor + 0xEC, timer);
+        let timer = platform::read_i32(actor + DBaseActor::OFFSET_SPEED + 4) - 1;
+        platform::write_i32(actor + DBaseActor::OFFSET_SPEED + 4, timer);
         if timer < 1 {
             let manager = platform::read_u32(0x8042_A440) as usize;
             let value = vmethod0(manager, 0x10) as i32;
@@ -401,18 +375,18 @@ pub unsafe fn fn_806f9060(actor: usize) {
             if value.wrapping_sub(1).leading_zeros() >> 5 != 0 {
                 // unknown: 0x800B48F0 starts the board sequence.
                 platform::call0(0x800B_48F0);
-                platform::write_u32(actor + 0xEC, 0x96);
-                platform::write_u32(actor + 0xDC, 1);
+                DBaseActor::at(actor).speed().set_y(f32::from_bits(0x96));
+                DBaseActor::at(actor).scale().set_x(f32::from_bits(1));
             }
         }
     } else if state == 1 {
-        let timer = platform::read_i32(actor + 0xEC) - 1;
-        platform::write_i32(actor + 0xEC, timer);
+        let timer = platform::read_i32(actor + DBaseActor::OFFSET_SPEED + 4) - 1;
+        platform::write_i32(actor + DBaseActor::OFFSET_SPEED + 4, timer);
         if timer < 1 {
             // unknown: 0x800B49B0 finishes the board reveal.
             platform::call0(0x800B_49B0);
-            platform::write_u32(actor + 0xEC, 0);
-            platform::write_u32(actor + 0xDC, 2);
+            DBaseActor::at(actor).speed().set_y(f32::from_bits(0));
+            DBaseActor::at(actor).scale().set_x(f32::from_bits(2));
         }
     } else if state == 2 {
         // unknown: 0x800B4980 reports whether the board is still moving.
@@ -427,15 +401,15 @@ pub unsafe fn fn_806f9060(actor: usize) {
                 1
             );
             fn_806f8fc0(actor, 0x2D);
-            platform::write_u32(actor + 0xEC, 0x1E0);
-            platform::write_u32(actor + 0xDC, 3);
+            DBaseActor::at(actor).speed().set_y(f32::from_bits(0x1E0));
+            DBaseActor::at(actor).scale().set_x(f32::from_bits(3));
         }
     } else if state == 3 {
-        platform::write_i32(actor + 0xEC, platform::read_i32(actor + 0xEC) - 1);
+        platform::write_i32(actor + DBaseActor::OFFSET_SPEED + 4, platform::read_i32(actor + DBaseActor::OFFSET_SPEED + 4) - 1);
         // observed: Ghidra prints the callee without arguments; the manager is
         // still in r3, so the this pointer is passed here.
         let result = fn_806f8f70(actor);
-        if platform::read_i32(actor + 0xEC) < 1 || result != 0 {
+        if platform::read_i32(actor + DBaseActor::OFFSET_SPEED + 4) < 1 || result != 0 {
             let cue = if result != 0 { 0x5DA } else { 0x5DB };
             abi_call3!(
                 0x8019_5380,
@@ -445,12 +419,12 @@ pub unsafe fn fn_806f9060(actor: usize) {
             );
             // unknown: 0x800B49E0 closes the board phase.
             platform::call0(0x800B_49E0);
-            platform::write_u32(actor + 0xEC, 0);
-            platform::write_u32(actor + 0xDC, 4);
+            DBaseActor::at(actor).speed().set_y(f32::from_bits(0));
+            DBaseActor::at(actor).scale().set_x(f32::from_bits(4));
         }
     } else if state == 4 && call0_ret(0x800B_4980) == 0 {
-        vmethod1(actor + 0xA0, 0x18, crate::platform::rel(0x8082_ECF0));
-        platform::write_u32(actor + 0xDC, 5);
+        vmethod1(actor + DaMiniGameGunBatteryMgrObj::OFFSET_UNK_A0, 0x18, crate::platform::rel(0x8082_ECF0));
+        DBaseActor::at(actor).scale().set_x(f32::from_bits(5));
     }
 }
 
@@ -489,10 +463,10 @@ pub unsafe fn fn_806f9250(actor: usize) {
     platform::write_u8(event + 0x90114, 0x0F);
     platform::write_u32(event + 0x90110, word);
     abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x5DD, 1);
-    platform::write_u8(actor + 0xE0, 1);
+    platform::write_u8(actor + DBaseActor::OFFSET_SCALE + 4, 1);
     abi_call2!(0x8005_CA50, platform::read_u32(0x8042_9C94), 0);
     abi_call2!(0x8019_BED0, platform::read_u32(0x8042_A4A8), 3);
-    platform::write_u32(actor + 0xDC, 0);
+    DBaseActor::at(actor).scale().set_x(f32::from_bits(0));
 }
 
 /// Tweens the global event word and raises the result event.
@@ -537,10 +511,10 @@ pub unsafe fn fn_806f92f0(actor: usize) {
         word.as_mut_ptr() as u32,
     );
     platform::write_u32(event + 0x90110, word[0]);
-    let left = platform::read_i32(actor + 0xE4);
-    let right = platform::read_i32(actor + 0xE8);
+    let left = platform::read_i32(actor + DBaseActor::OFFSET_SCALE + 8);
+    let right = platform::read_i32(actor + DBaseActor::OFFSET_SPEED);
     if left == right && left > 0 && right > 0 {
-        vmethod1(actor + 0xA0, 0x18, crate::platform::rel(0x8082_ED30));
+        vmethod1(actor + DaMiniGameGunBatteryMgrObj::OFFSET_UNK_A0, 0x18, crate::platform::rel(0x8082_ED30));
     }
 }
 
@@ -569,8 +543,8 @@ pub unsafe fn fn_806f92f0(actor: usize) {
 /// # Confidence
 /// high - the calls and stores are literal, and both callees are in this file.
 pub unsafe fn fn_806f93b0(actor: usize) {
-    platform::write_u32(actor + 0xDC, 0);
-    platform::write_u32(actor + 0xEC, 0);
+    DBaseActor::at(actor).scale().set_x(f32::from_bits(0));
+    DBaseActor::at(actor).speed().set_y(f32::from_bits(0));
     abi_call1!(0x8005_C930, platform::read_u32(0x8042_9C94));
     crate::platform::in_frame(crate::platform::rel(0x806F_8EE0u32), || fn_806f8ee0(actor));
     fn_806f8fc0(actor, 0x2D);
@@ -609,25 +583,25 @@ pub unsafe fn fn_806f93b0(actor: usize) {
 /// chain is folded to "any of the four counts is positive", which is the same
 /// predicate.
 pub unsafe fn fn_806f9410(actor: usize) {
-    let state = platform::read_i32(actor + 0xDC);
+    let state = platform::read_i32(actor + DBaseActor::OFFSET_SCALE);
     if state == 0 {
-        let timer = platform::read_i32(actor + 0xEC) - 1;
-        platform::write_i32(actor + 0xEC, timer);
+        let timer = platform::read_i32(actor + DBaseActor::OFFSET_SPEED + 4) - 1;
+        platform::write_i32(actor + DBaseActor::OFFSET_SPEED + 4, timer);
         if timer < 1 {
-            platform::write_u32(actor + 0xDC, 1);
-            platform::write_u32(actor + 0xEC, 0x50);
+            DBaseActor::at(actor).scale().set_x(f32::from_bits(1));
+            DBaseActor::at(actor).speed().set_y(f32::from_bits(0x50));
         }
     } else if state == 1 {
-        let timer = platform::read_i32(actor + 0xEC) - 1;
-        platform::write_i32(actor + 0xEC, timer);
+        let timer = platform::read_i32(actor + DBaseActor::OFFSET_SPEED + 4) - 1;
+        platform::write_i32(actor + DBaseActor::OFFSET_SPEED + 4, timer);
         if timer < 1 {
-            platform::write_u8(actor + 0xE0, 0);
+            platform::write_u8(actor + DBaseActor::OFFSET_SCALE + 4, 0);
             // unknown: 0x800B4950 ends the result tally.
             platform::call0(0x800B_4950);
-            let any = platform::read_i32(actor + 0x74) > 0
-                || platform::read_i32(actor + 0x80) > 0
-                || platform::read_i32(actor + 0x8C) > 0
-                || platform::read_i32(actor + 0x98) > 0;
+            let any = platform::read_i32(actor + DBaseActor::OFFSET_ACTOR_LINK_NEXT) > 0
+                || DaMiniGameGunBatteryMgrObj::at(actor).unk_80() > 0
+                || DaMiniGameGunBatteryMgrObj::at(actor).unk_8c() > 0
+                || DaMiniGameGunBatteryMgrObj::at(actor).unk_98() > 0;
             let (cue, event) = if any { (0x5FF, 10) } else { (0x5FD, 9) };
             abi_call3!(
                 0x8019_5380,
@@ -636,15 +610,15 @@ pub unsafe fn fn_806f9410(actor: usize) {
                 1
             );
             abi_call2!(0x8019_BED0, platform::read_u32(0x8042_A4A8), event);
-            platform::write_u32(actor + 0xDC, 2);
-            platform::write_u32(actor + 0xEC, 300);
+            DBaseActor::at(actor).scale().set_x(f32::from_bits(2));
+            DBaseActor::at(actor).speed().set_y(f32::from_bits(300));
         }
     } else if state == 2 {
-        platform::write_i32(actor + 0xEC, platform::read_i32(actor + 0xEC) - 1);
+        platform::write_i32(actor + DBaseActor::OFFSET_SPEED + 4, platform::read_i32(actor + DBaseActor::OFFSET_SPEED + 4) - 1);
         // observed: the callee is printed without arguments; the manager is
         // still in r3, so the this pointer is passed here.
         let result = fn_806f8f70(actor);
-        if platform::read_i32(actor + 0xEC) < 1 || result != 0 {
+        if platform::read_i32(actor + DBaseActor::OFFSET_SPEED + 4) < 1 || result != 0 {
             let cue = if result != 0 { 0x5DA } else { 0x5DB };
             abi_call3!(
                 0x8019_5380,
@@ -654,12 +628,12 @@ pub unsafe fn fn_806f9410(actor: usize) {
             );
             // unknown: 0x800B4A10 closes the result phase.
             platform::call0(0x800B_4A10);
-            platform::write_u32(actor + 0xDC, 3);
+            DBaseActor::at(actor).scale().set_x(f32::from_bits(3));
         }
     } else if state == 3 && call0_ret(0x800B_4980) == 0 {
         // unknown: 0x80102260 is the shared screen-transition request.
         abi_call4!(0x8010_2260, 3, 0, 0, 4);
-        platform::write_u32(actor + 0xDC, 4);
+        DBaseActor::at(actor).scale().set_x(f32::from_bits(4));
     }
 }
 

@@ -1,0 +1,35 @@
+{
+  "name": "sVariantNameRow_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "name_for_668",
+      "evidence": "name pointer bound to the body part (fn_800ca1e0)"
+    },
+    {
+      "offset": 24,
+      "size": 4,
+      "type": "u32",
+      "name": "name_for_6c0",
+      "evidence": "name pointer bound to the head part (fn_800ca1e0)"
+    },
+    {
+      "offset": 32,
+      "size": 4,
+      "type": "u32",
+      "name": "name_for_6ec",
+      "evidence": "name pointer bound to part 0x6EC (fn_800ca1e0)"
+    },
+    {
+      "offset": 36,
+      "size": 4,
+      "type": "u32",
+      "name": "name_for_718",
+      "evidence": "name pointer bound to part 0x718 (fn_800ca1e0)"
+    }
+  ]
+}

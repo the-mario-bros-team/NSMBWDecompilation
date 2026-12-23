@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActor, DActorState, DBaseActor, DaGearGyration, FBase};
 use crate::game::bases::*;
 
 
@@ -36,27 +37,28 @@ use crate::game::bases::*;
 /// medium - the loop, the table address and the state pointer are literal; the
 /// export prints [`fn_8068e8e0`] without its argument.
 pub unsafe fn fn_8068eb80(actor: usize) {
+    let gear_gyration = DaGearGyration::at(actor);
     let target = crate::platform::in_frame(crate::platform::rel(0x8068_E8E0u32), || fn_8068e8e0(actor));
     if target == 0 {
         return;
     }
 
     fn_8068e970(actor, target);
-    platform::write_u16(actor + 0x104, platform::read_u16(actor + 0xC7E));
+    platform::write_u16(actor + DBaseActor::OFFSET_ANGLE + 4, gear_gyration.unk_c7e());
 
     let mut offset = crate::platform::rel(0x807C_9BF6usize);
-    let count = platform::read_i32(actor + 0xC68);
-    let yaw = platform::read_u16(actor + 0xC7E);
+    let count = platform::read_i32(actor + DaGearGyration::OFFSET_UNK_C68);
+    let yaw = gear_gyration.unk_c7e();
     for index in 1..count {
         let delta = platform::read_u16(offset) as i16;
         offset += 2;
         platform::write_u16(
-            actor + 0xC6E + (index as usize - 1) * 2,
+            actor + DaGearGyration::OFFSET_UNK_C6E + (index as usize - 1) * 2,
             yaw.wrapping_add(delta as u16),
         );
     }
 
-    vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_AE70));
+    vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_AE70));
 }
 
 
@@ -85,9 +87,10 @@ pub unsafe fn fn_8068eb80(actor: usize) {
 /// # Confidence
 /// high - both strings, the pane table and the binding are explicit.
 pub unsafe fn fn_8068e820(actor: usize) {
+    let gear_gyration = DaGearGyration::at(actor);
     abi_call5!(
         0x8006_90C0,
-        actor + 0xBD4,
+        actor + DaGearGyration::OFFSET_UNK_BD4,
         0xFFFF_FFFF,
         platform::read_u32(0x8037_7C48),
         0,
@@ -101,23 +104,23 @@ pub unsafe fn fn_8068e820(actor: usize) {
         crate::platform::rel(0x807E_F4ACu32),
         crate::platform::rel(0x807E_F498u32)
     );
-    platform::write_u32(actor + 0xBF0, resource);
+    gear_gyration.set_unk_bf0(resource);
 
-    let variant = platform::read_i32(actor + 0xC38) as usize;
+    let variant = gear_gyration.unk_c38() as usize;
     let pane = platform::read_u32(crate::platform::rel(0x807E_F490) + variant * 4);
-    let model = abi_call2!(0x8023_9E30, actor + 0xBF0, pane);
+    let model = abi_call2!(0x8023_9E30, actor + DaGearGyration::OFFSET_UNK_BF0, pane);
     let mut binding = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
         0x8016_9D90,
-        actor + 0xBF4,
+        actor + DaGearGyration::OFFSET_UNK_BF4,
         binding.as_mut_ptr() as u32,
-        actor + 0xBD4,
+        actor + DaGearGyration::OFFSET_UNK_BD4,
         0x20,
         1,
         0
     );
-    abi_call1!(0x8006_4BF0, actor + 0xBF4);
-    abi_call1!(0x8006_90E0, actor + 0xBD4);
+    abi_call1!(0x8006_4BF0, actor + DaGearGyration::OFFSET_UNK_BF4);
+    abi_call1!(0x8006_90E0, actor + DaGearGyration::OFFSET_UNK_BD4);
 }
 
 /// Allocates `0xC80` bytes and constructs an unnamed actor with a nine-entry
@@ -151,18 +154,18 @@ pub unsafe fn fn_8068de20() -> usize {
     if object != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
         abi_call1!(0x8006_6FC0, object);
-        platform::write_u32(object + 0x60, crate::platform::rel(0x807E_F4B8));
+        platform::write_u32(object + DActorState::OFFSET_VPTR, crate::platform::rel(0x807E_F4B8));
         abi_call5!(
             0x802D_C9A0,
-            object + 0x3D0,
+            object + DaGearGyration::OFFSET_UNK_3D0,
             0x8007_F7A0,
             0x8007_F810,
             0xE4,
             9
         );
-        abi_call1!(0x8006_9020, object + 0xBD4);
-        platform::write_u32(object + 0xBF0, 0);
-        abi_call1!(0x8016_9CD0, object + 0xBF4);
+        abi_call1!(0x8006_9020, object + DaGearGyration::OFFSET_UNK_BD4);
+        DaGearGyration::at(object as usize).set_unk_bf0(0);
+        abi_call1!(0x8016_9CD0, object + DaGearGyration::OFFSET_UNK_BF4);
     }
     object
 }
@@ -192,11 +195,11 @@ pub unsafe fn fn_8068de20() -> usize {
 /// high - the guard, the virtual dispatch and the indexed write are literal;
 /// the write is unguarded in the C, exactly as written here.
 pub unsafe fn fn_8068e6a0(actor: usize, other: usize) {
-    let kind = platform::read_u8(other + 0x38C) as i8;
+    let kind = DActor::at(other).kind() as i8;
     if kind == 1 || kind == 2 {
         // observed 0x8068E6C8: the class vtable is `+0x60` (not `+0`), and
         // 0x8068E6E4 sign-extends the slot byte (`extsb`).
-        let vtable = platform::read_u32(other + 0x60) as usize;
+        let vtable = platform::read_u32(other + DActor::OFFSET_VPTR) as usize;
         let function = platform::read_u32(vtable + 0x6C) as usize;
         let slot = platform::read_u8(abi_call1!(function, other as u32) as usize) as i8 as isize;
         platform::write_u8((actor as isize + slot) as usize + 0xC60, 1);
@@ -228,7 +231,7 @@ pub unsafe fn fn_8068e6a0(actor: usize, other: usize) {
 /// medium - the type ids, byte offsets and loop order are literal; the meaning
 /// of the slot word is inferred.
 pub unsafe fn fn_8068e8e0(actor: usize) -> usize {
-    let wanted = platform::read_u32(actor + 0xC3C);
+    let wanted = DaGearGyration::at(actor).unk_c3c();
 
     let mut first = 0u32;
     loop {
@@ -275,8 +278,9 @@ pub unsafe fn fn_8068e8e0(actor: usize) -> usize {
 /// # Confidence
 /// high - both copies and their offsets are literal.
 pub unsafe fn fn_8068e970(actor: usize, source: usize) {
-    platform::write_u32(actor + 0xC34, platform::read_u32(source));
-    platform::write_u16(actor + 0xC7E, platform::read_u16(source + 0x104));
+    let gear_gyration = DaGearGyration::at(actor);
+    gear_gyration.set_unk_c34(platform::read_u32(source));
+    gear_gyration.set_unk_c7e((DBaseActor::at(source).angle().z() as u16));
 }
 
 /// Unpacks the spawn word of the `0x9A10`-sized object and builds its panes.
@@ -311,7 +315,10 @@ pub unsafe fn fn_8068e970(actor: usize, source: usize) {
 /// record is copied verbatim and the `0x807EF418` triples have no visible
 /// element type.
 pub unsafe fn fn_8068e0b0(this: usize) -> u32 {
-    let word = platform::read_u32(this + 4);
+    let actor = DActor::at(this);
+    let base_actor = DBaseActor::at(this);
+    let gear_gyration = DaGearGyration::at(this);
+    let word = FBase::at(this).params();
     // observed 0x8068E0F4: `rlwinm 26,26,29` extracts bits 8..11, not 6..9.
     let index = ((word >> 8) & 0xF) as usize;
     let table_word = platform::read_u32(crate::platform::rel(0x807C_9C08) + index * 4);
@@ -326,45 +333,42 @@ pub unsafe fn fn_8068e0b0(this: usize) -> u32 {
     let half_word = f64::from_bits(0x4330_0000_0000_0000u64 | (((word >> 20) & 0xF) as u64))
         - read_f64(crate::platform::rel(0x807C_9C40));
 
-    platform::write_f32(this + 0xB4, platform::read_f32(crate::platform::rel(0x807C_9C24)));
-    platform::write_u8(this + 0x348, ((word >> 12) & 1) as u8);
-    platform::write_u32(this + 0xC3C, word & 0xFF);
-    platform::write_u32(this + 0xC38, (word >> 8) & 0xF);
-    platform::write_u32(this + 0xC68, table_word);
-    platform::write_f32(this + 0xC4C, table_float);
+    base_actor.pos().set_z(platform::read_f32(crate::platform::rel(0x807C_9C24)));
+    actor.set_facing(((word >> 12) & 1) as u8);
+    gear_gyration.set_unk_c3c(word & 0xFF);
+    platform::write_u32(this + DaGearGyration::OFFSET_UNK_C38, (word >> 8) & 0xF);
+    gear_gyration.set_unk_c68(table_word);
+    gear_gyration.set_unk_c4c(table_float);
     // observed: `fctiwz` then `sth` of the low word.
     let angle = scale * thirty_two * (one + half_word as f32);
-    platform::write_u16(this + 0xC48, angle as i32 as u16);
+    gear_gyration.set_unk_c48(angle as i32 as u16);
 
-    if platform::read_u8(this + 0x38F) == 1 {
-        platform::write_f32(this + 0xB4, platform::read_f32(crate::platform::rel(0x807C_9C28)));
+    if actor.layer() == 1 {
+        base_actor.pos().set_z(platform::read_f32(crate::platform::rel(0x807C_9C28)));
     }
 
     let second = f64::from_bits(0x4330_0000_0000_0000u64 | (((word >> 16) & 0xF) as u64))
         - read_f64(crate::platform::rel(0x807C_9C40));
-    platform::write_f32(
-        this + 0xB4,
-        platform::read_f32(this + 0xB4) - ten * (second as f32),
-    );
+    base_actor.pos().set_z(base_actor.pos().z() - ten * (second as f32));
 
     abi_call1!(crate::platform::rel(0x8068_E820), this);
-    let spread = platform::read_f32(crate::platform::rel(0x807C_9C2C)) * platform::read_f32(this + 0xC4C);
-    if platform::read_u32(this + 0xC3C) == 0 {
-        vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8082_AE70));
+    let spread = platform::read_f32(crate::platform::rel(0x807C_9C2C)) * gear_gyration.unk_c4c();
+    if gear_gyration.unk_c3c() == 0 {
+        vmethod1(this + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_AE70));
     } else {
         let handle = abi_call1!(crate::platform::rel(0x8068_E8E0), this);
         if handle == 0 {
-            vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8082_AE30));
+            vmethod1(this + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_AE30));
         } else {
             abi_call2!(crate::platform::rel(0x8068_E970), this, handle);
-            vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8082_AE70));
+            vmethod1(this + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_AE70));
         }
     }
 
-    platform::write_u16(this + 0x104, platform::read_u16(this + 0xC7E));
+    platform::write_u16(this + DBaseActor::OFFSET_ANGLE + 4, gear_gyration.unk_c7e());
     let mut vector = crate::platform::GuestLocal::new( [0u32; 4]);
-    vector[0] = platform::read_u32(this + 0xAC);
-    vector[1] = platform::read_u32(this + 0xB0);
+    vector[0] = platform::read_u32(this + DBaseActor::OFFSET_POS);
+    vector[1] = platform::read_u32(this + DBaseActor::OFFSET_POS + 4);
     vector[2] = spread.to_bits();
     vector[3] = 0;
     let resource = abi_call2!(
@@ -372,31 +376,31 @@ pub unsafe fn fn_8068e0b0(this: usize) -> u32 {
         platform::read_u32(0x8042_9D40),
         vector.as_ptr() as u32
     );
-    platform::write_u32(this + 0xC40, resource);
+    gear_gyration.set_unk_c40(resource);
 
     call_f32x3_u32x7(
         0x8007_FB80,
         platform::read_f32(crate::platform::rel(0x807C_9C30)),
         platform::read_f32(crate::platform::rel(0x807C_9C30)),
         spread,
-        (this + 0x3D0) as u32,
+        (this + DaGearGyration::OFFSET_UNK_3D0) as u32,
         this as u32,
         crate::platform::rel(0x8068_E6A0),
         0,
         0,
         1,
-        platform::read_u8(this + 0x38F) as u32,
+        actor.layer() as u32,
     );
-    platform::write_u32(this + 0x4A0, platform::read_u32(this + 0x4A0) | 0x0080_0000);
-    abi_call1!(0x8007_F900, this + 0x3D0);
+    gear_gyration.set_unk_4a0(gear_gyration.unk_4a0() | 0x0080_0000);
+    abi_call1!(0x8007_F900, this + DaGearGyration::OFFSET_UNK_3D0);
 
     let zero = platform::read_f32(crate::platform::rel(0x807C_9C30));
-    platform::write_f32(this + 0xD0, zero);
-    platform::write_f32(this + 0xD4, zero);
-    platform::write_f32(this + 0xD8, zero);
+    base_actor.center_offset().set_x(zero);
+    base_actor.center_offset().set_y(zero);
+    base_actor.center_offset().set_z(zero);
 
     let mut scale_triple = crate::platform::GuestLocal::new( [one, one, one]);
-    let count = platform::read_u32(this + 0xC68);
+    let count = gear_gyration.unk_c68();
     if count > 1 {
         let mut step = 1usize;
         while (step as u32) < count {
@@ -415,7 +419,7 @@ pub unsafe fn fn_8068e0b0(this: usize) -> u32 {
             ]);
             // observed 0x8068E350: the pointers start at the first record and the
             // counter starts at 1, so the address is base + stride*(step-1).
-            let pane = this + 0x4B4 + 0xE4 * (step - 1);
+            let pane = this + DaGearGyration::OFFSET_UNK_4B4 + 0xE4 * (step - 1);
             call_u32x10(
                 0x8007_FAD0,
                 pane as u32,
@@ -426,14 +430,14 @@ pub unsafe fn fn_8068e0b0(this: usize) -> u32 {
                 platform::read_u32(crate::platform::rel(0x807E_F41C) + 12 * (step - 1)),
                 platform::read_u32(crate::platform::rel(0x807E_F420) + 12 * (step - 1)),
                 1,
-                platform::read_u8(this + 0x38F) as u32,
+                actor.layer() as u32,
                 scale_triple.as_mut_ptr() as u32,
             );
-            let link = this + 0xC6E + 2 * (step - 1);
+            let link = this + DaGearGyration::OFFSET_UNK_C6E + 2 * (step - 1);
             // observed: `lha`/`add`/`sth` over the `0x807C9BF6` step table.
             platform::write_u16(
                 link,
-                (platform::read_u16(this + 0xC7E) as i16)
+                (gear_gyration.unk_c7e() as i16)
                     .wrapping_add(platform::read_u16(crate::platform::rel(0x807C_9BF6) + 2 * (step - 1)) as i16)
                     as u16,
             );
@@ -441,7 +445,7 @@ pub unsafe fn fn_8068e0b0(this: usize) -> u32 {
             // observed: the export's `iVar5 + 0x584` with `iVar5 = this + 0xE4*i`
             // (the pane's flag word at `pane - 0x14`).
             // observed 0x8068E3C8: `lwz 0x4A0(r23)` with `r23 = this+0xE4+0xE4*(step-1)`.
-            let flags = this + 0x4A0 + 0xE4 * step;
+            let flags = this + DaGearGyration::OFFSET_UNK_4A0 + 0xE4 * step;
             platform::write_u32(flags, platform::read_u32(flags) | 0x0080_0000);
             abi_call1!(0x8007_F900, pane as u32);
             step += 1;
@@ -481,25 +485,26 @@ pub unsafe fn fn_8068e0b0(this: usize) -> u32 {
 /// medium - the virtual slot, both loops and the `beq` skip polarity are literal;
 /// `0x8068EA10` (class C, `qr3`) and `0x80064F50` are called for effect only.
 pub unsafe fn fn_8068e440(this: usize) -> u32 {
+    let gear_gyration = DaGearGyration::at(this);
     // observed: `lwz r12,916(r3)` / `lwz r12,16(r12)` / `bctr` on `this+0x394`.
-    vmethod0(this + 0x394, 0x10);
+    vmethod0(this + DActorState::OFFSET_STATE_MGR, 0x10);
     // unknown: 0x8068EA10 is the sibling pane initialiser (class C, `qr3`).
     abi_call1!(crate::platform::rel(0x8068_EA10), this);
 
     let mut i = 0u32;
-    let mut layer = this + 0x3D0;
+    let mut layer = this + DaGearGyration::OFFSET_UNK_3D0;
     // observed: the bound is re-read from `+0xC68` inside the loop test.
-    while i < platform::read_u32(this + 0xC68) {
+    while i < gear_gyration.unk_c68() {
         // unknown: 0x8007FDA0 resets one 0xE4-byte pane record.
         abi_call1!(0x8007_FDA0, layer);
         layer += 0xE4;
         i += 1;
     }
 
-    if platform::read_u32(this + 0xC44) != 0 {
+    if gear_gyration.unk_c44() != 0 {
         let mut slot = 0u32;
         while slot < 4 {
-            let value = platform::read_f32(this + 0xC50 + 4 * slot as usize);
+            let value = platform::read_f32(this + DaGearGyration::OFFSET_UNK_C50 + 4 * slot as usize);
             // observed: `fcmpu` + `beq` skips the call only on equality.
             if value != 0.0 {
                 // unknown: 0x8005F900 returns the player actor for `slot`.
@@ -546,39 +551,40 @@ pub unsafe fn fn_8068e440(this: usize) -> u32 {
 /// medium - the `qr3` load is u16 (GQR3 = 0x00050005); the two slot arrays'
 /// roles are inferred from the copy/clear pattern rather than from a caller.
 pub unsafe fn fn_8068ea10(this: usize) {
+    let gear_gyration = DaGearGyration::at(this);
     // observed: the save helper 0x802DCD74 at the head preserves r3.
     let zero = platform::read_f32(crate::platform::rel(0x807C_9C30));
     let scale = platform::read_f32(crate::platform::rel(0x807C_9C2C));
     let inverse256 = platform::read_f32(crate::platform::rel(0x807C_9C48));
     let half = platform::read_f32(crate::platform::rel(0x807C_9C4C));
 
-    platform::write_u32(this + 0xC44, 0);
+    gear_gyration.set_unk_c44(0);
     for slot in 0..4usize {
-        platform::write_f32(this + 0xC50 + slot * 4, zero);
+        platform::write_f32(this + DaGearGyration::OFFSET_UNK_C50 + slot * 4, zero);
     }
 
     for slot in 0..4usize {
-        if platform::read_u8(this + 0xC64 + slot) == 1
-            && platform::read_u8(this + 0xC60 + slot) == 0
+        if platform::read_u8(this + DaGearGyration::OFFSET_UNK_C64 + slot) == 1
+            && platform::read_u8(this + DaGearGyration::OFFSET_UNK_C60 + slot) == 0
         {
-            let angle = platform::read_u16(this + 0xC48);
+            let angle = gear_gyration.unk_c48();
             let sine = f32_of_f32(0x8023_7BD0, angle as f32 * inverse256);
-            let mut value = scale * platform::read_f32(this + 0xC4C) * sine;
-            if platform::read_u8(this + 0x348) == 0 {
+            let mut value = scale * gear_gyration.unk_c4c() * sine;
+            if DActor::at(this).facing() == 0 {
                 value = -value;
             }
-            platform::write_f32(this + 0xC50 + slot * 4, half * value);
-            platform::write_u32(this + 0xC44, 1);
+            platform::write_f32(this + DaGearGyration::OFFSET_UNK_C50 + slot * 4, half * value);
+            gear_gyration.set_unk_c44(1);
         }
     }
 
     // observed: four copies followed by four clears of the source bytes.
     for slot in 0..4usize {
         platform::write_u8(
-            this + 0xC64 + slot,
-            platform::read_u8(this + 0xC60 + slot),
+            this + DaGearGyration::OFFSET_UNK_C64 + slot,
+            platform::read_u8(this + DaGearGyration::OFFSET_UNK_C60 + slot),
         );
-        platform::write_u8(this + 0xC60 + slot, 0);
+        platform::write_u8(this + DaGearGyration::OFFSET_UNK_C60 + slot, 0);
     }
 }
 

@@ -71,60 +71,60 @@ pub unsafe fn fn_80c0cf60(actor: usize) {
 
     // observed: `stfs f1,0x113C` straight after the call: the result is in f1.
     let elapsed = call_f32_0(0x800B_30E0);
-    DaEnBossCastleLudwig::at(actor).set_unk_113c(elapsed);
+    DaEnBossCastleLudwig::at(actor).set_disp_center_y(elapsed);
 
     if (DActor::at(actor as usize).action_state() as i32) == 1 {
         platform::in_frame(crate::platform::rel(0x80C0_AB10u32), || fn_80c0ab10(actor));
 
-        let mut limit = DaEnBossCastleLudwig::at(actor).unk_112c() + DaEnBossCastleLudwig::at(actor).unk_1130();
+        let mut limit = DaEnBossCastleLudwig::at(actor).vertical_speed() + DaEnBossCastleLudwig::at(actor).vertical_accel();
         let ceiling = platform::read_f32(crate::platform::rel(0x80C5_74A4));
         if ceiling < limit {
             limit = ceiling;
         }
 
-        let threshold = DaEnBossCastleLudwig::at(actor).unk_1124();
-        DaEnBossCastleLudwig::at(actor).set_unk_112c(limit);
-        let next = DaEnBossCastleLudwig::at(actor).unk_1128() + limit;
-        DaEnBossCastleLudwig::at(actor).set_unk_1128(next);
+        let threshold = DaEnBossCastleLudwig::at(actor).rise_limit();
+        DaEnBossCastleLudwig::at(actor).set_vertical_speed(limit);
+        let next = DaEnBossCastleLudwig::at(actor).rise_height() + limit;
+        DaEnBossCastleLudwig::at(actor).set_rise_height(next);
 
         if threshold <= next {
-            DaEnBossCastleLudwig::at(actor).set_unk_1128(threshold);
-            DaEnBossCastleLudwig::at(actor).set_unk_11b4(limit);
+            DaEnBossCastleLudwig::at(actor).set_rise_height(threshold);
+            DaEnBossCastleLudwig::at(actor).set_fall_speed(limit);
             // observed: the export subtracts (threshold - threshold), i.e. zero;
             // the store is kept because it is an observable write.
-            DaEnBossCastleLudwig::at(actor).set_unk_11ac(DaEnBossCastleLudwig::at(actor).unk_11ac() - (threshold - threshold));
+            DaEnBossCastleLudwig::at(actor).set_drop_height(DaEnBossCastleLudwig::at(actor).drop_height() - (threshold - threshold));
 
-            platform::call2(crate::platform::rel(0x806F_53E0), DaEnBossCastleLudwig::at(actor).unk_11a4(), 0);
-            platform::call2(crate::platform::rel(0x806F_53E0), DaEnBossCastleLudwig::at(actor).unk_1158(), 1);
+            platform::call2(crate::platform::rel(0x806F_53E0), DaEnBossCastleLudwig::at(actor).tip_effect(), 0);
+            platform::call2(crate::platform::rel(0x806F_53E0), DaEnBossCastleLudwig::at(actor).holder_a(), 1);
 
-            let source = DaEnBossCastleLudwig::at(actor).unk_11a4() as usize;
-            let dest = DaEnBossCastleLudwig::at(actor).unk_1158() as usize;
+            let source = DaEnBossCastleLudwig::at(actor).tip_effect() as usize;
+            let dest = DaEnBossCastleLudwig::at(actor).holder_a() as usize;
             platform::write_u32(dest + 0xAC, platform::read_u32(source + 0xAC));
             platform::write_u32(dest + 0xB0, platform::read_u32(source + 0xB0));
             platform::write_u32(dest + 0xB4, platform::read_u32(source + 0xB4));
 
-            let previous = DaEnBossCastleLudwig::at(actor).unk_119c() as usize;
-            let following = DaEnBossCastleLudwig::at(actor).unk_11a0() as usize;
+            let previous = DaEnBossCastleLudwig::at(actor).prev_node() as usize;
+            let following = DaEnBossCastleLudwig::at(actor).next_node() as usize;
             if previous != 0 {
                 platform::write_u32(previous + 8, following as u32);
             }
             if following != 0 {
                 platform::write_u32(following + 4, previous as u32);
             }
-            DaEnBossCastleLudwig::at(actor).set_unk_119c(0);
-            DaEnBossCastleLudwig::at(actor).set_unk_11a0(0);
+            DaEnBossCastleLudwig::at(actor).set_prev_node(0);
+            DaEnBossCastleLudwig::at(actor).set_next_node(0);
 
             DaEnBossCastleLudwig::at(actor).set_unk_1194(((DaEnBossCastleLudwig::at(actor).unk_1194() as u32) - 1) as i32);
             platform::call2(
                 0x802B_E800,
-                DaEnBossCastleLudwig::at(actor).unk_1184(),
+                DaEnBossCastleLudwig::at(actor).chain_head(),
                 (actor + DaEnBossCastleLudwig::OFFSET_UNK_114C) as u32,
             );
             DaEnBossCastleLudwig::at(actor).set_unk_1194(((DaEnBossCastleLudwig::at(actor).unk_1194() as u32) + 1) as i32);
             DActor::at(actor as usize).set_action_state(DActor::at(actor as usize).action_state() + 1);
         }
 
-        let height = DaEnBossCastleLudwig::at(actor).unk_1128() + platform::read_f32(crate::platform::rel(0x80C5_B870));
+        let height = DaEnBossCastleLudwig::at(actor).rise_height() + platform::read_f32(crate::platform::rel(0x80C5_B870));
         for offset in [0x1140usize, 0x1144, 0x1148] {
             let object = platform::read_u32(actor + offset) as usize;
             platform::write_f32(object + 0x758, height);
@@ -155,10 +155,10 @@ pub unsafe fn fn_80c0cf60(actor: usize) {
 /// # Confidence
 /// high - the loop bounds, offsets and action address are exact.
 pub unsafe fn fn_80c0c650(actor: usize) {
-    DaEnBossCastleLudwig::at(actor).set_unk_112c(f32::from_bits(platform::read_u32(crate::platform::rel(0x80C5_7474))));
+    DaEnBossCastleLudwig::at(actor).set_vertical_speed(f32::from_bits(platform::read_u32(crate::platform::rel(0x80C5_7474))));
     let mut index = 0usize;
     while index < 3 {
-        let effect = platform::read_u32(actor + DaEnBossCastleLudwig::OFFSET_UNK_1140 + index * 4) as usize;
+        let effect = platform::read_u32(actor + DaEnBossCastleLudwig::OFFSET_RIG_0 + index * 4) as usize;
         vcall2(effect + 0x60, 0xD4, effect as u32, crate::platform::rel(0x8082_FAA0));
         index += 1;
     }
@@ -209,10 +209,10 @@ pub unsafe fn fn_80c0b810(actor: usize) {
     );
 
     let slot = platform::call1(0x800B_2ED0, 3) as u8;
-    DaEnBossCastleLudwig::at(actor).set_unk_1134(slot);
+    DaEnBossCastleLudwig::at(actor).set_rig_slot((slot) as i8);
     let rig = platform::read_u32(actor + (slot as i8 as usize) * 4 + 0x1140) as usize;
     DBaseActor::at(actor as usize).pos().set_x(f32::from_bits(platform::read_u32(rig + 0xAC)));
-    DBaseActor::at(actor as usize).pos().set_y(DaEnBossCastleLudwig::at(actor).unk_113c() + platform::read_f32(crate::platform::rel(0x80C5_B860)));
+    DBaseActor::at(actor as usize).pos().set_y(DaEnBossCastleLudwig::at(actor).disp_center_y() + platform::read_f32(crate::platform::rel(0x80C5_B860)));
 
     let zero = platform::read_u32(crate::platform::rel(0x80C5_7474));
     DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(zero));
@@ -251,7 +251,7 @@ pub unsafe fn fn_80c0b900(actor: usize) {
     vcall1(actor + DaEnBossCastleLudwig::OFFSET_VPTR, 0x52C, actor as u32);
     vcall3(actor + DEnBoss::OFFSET_SOUND, 0x28, (actor + DEnBoss::OFFSET_SOUND) as u32, 0x581, 0);
     if DBaseActor::at(actor).pos().y()
-        <= DaEnBossCastleLudwig::at(actor).unk_113c() + platform::read_f32(crate::platform::rel(0x80C5_B858))
+        <= DaEnBossCastleLudwig::at(actor).disp_center_y() + platform::read_f32(crate::platform::rel(0x80C5_B858))
     {
         vcall2(actor + DaEnBossCastleLudwig::OFFSET_VPTR, 0xD4, actor as u32, crate::platform::rel(0x80C6_D2A4));
     }
@@ -374,66 +374,66 @@ pub unsafe fn fn_80c0c6f0(actor: usize) {
     let state = DActor::at(actor as usize).action_state() as i32;
 
     if state == 1 {
-        let mut speed = DaEnBossCastleLudwig::at(actor).unk_11ac()
-            - DaEnBossCastleLudwig::at(actor).unk_11b4();
-        DaEnBossCastleLudwig::at(actor).set_unk_11ac(speed);
+        let mut speed = DaEnBossCastleLudwig::at(actor).drop_height()
+            - DaEnBossCastleLudwig::at(actor).fall_speed();
+        DaEnBossCastleLudwig::at(actor).set_drop_height(speed);
 
-        if speed - DaEnBossCastleLudwig::at(actor).unk_11b0() < zero {
-            let first = DaEnBossCastleLudwig::at(actor).unk_1158() as usize;
-            let second = DaEnBossCastleLudwig::at(actor).unk_1168() as usize;
+        if speed - DaEnBossCastleLudwig::at(actor).bounce_threshold() < zero {
+            let first = DaEnBossCastleLudwig::at(actor).holder_a() as usize;
+            let second = DaEnBossCastleLudwig::at(actor).holder_b() as usize;
             vcall2(first + 0x60, 0x284, first as u32, second as u32);
             // unknown: the export prints no argument for slot `+0x280`; the
             // receiver is the second object by convention.
             vcall1(second + 0x60, 0x280, second as u32);
             // observed: +0x11AC is reloaded after the two calls.
-            speed = DaEnBossCastleLudwig::at(actor).unk_11ac()
+            speed = DaEnBossCastleLudwig::at(actor).drop_height()
                 + platform::read_f32(crate::platform::rel(0x80C5_7478)); // 256.0
-            DaEnBossCastleLudwig::at(actor).set_unk_11ac(speed);
+            DaEnBossCastleLudwig::at(actor).set_drop_height(speed);
         }
 
-        let mut fall = DaEnBossCastleLudwig::at(actor).unk_11b4()
+        let mut fall = DaEnBossCastleLudwig::at(actor).fall_speed()
             * platform::read_f32(crate::platform::rel(0x80C5_B8C0)); // 0.98
-        DaEnBossCastleLudwig::at(actor).set_unk_11b4(fall);
+        DaEnBossCastleLudwig::at(actor).set_fall_speed(fall);
         if fall < platform::read_f32(crate::platform::rel(0x80C5_B8C4)) {
             // 1.5
-            DaEnBossCastleLudwig::at(actor).set_unk_11b4(platform::read_f32(crate::platform::rel(0x80C5_B8C4)));
+            DaEnBossCastleLudwig::at(actor).set_fall_speed(platform::read_f32(crate::platform::rel(0x80C5_B8C4)));
             DActor::at(actor as usize).set_action_state((state + 1) as u32);
         }
     } else if state == 2 {
-        let mut speed = DaEnBossCastleLudwig::at(actor).unk_11ac()
-            - DaEnBossCastleLudwig::at(actor).unk_11b4();
-        DaEnBossCastleLudwig::at(actor).set_unk_11ac(speed);
+        let mut speed = DaEnBossCastleLudwig::at(actor).drop_height()
+            - DaEnBossCastleLudwig::at(actor).fall_speed();
+        DaEnBossCastleLudwig::at(actor).set_drop_height(speed);
 
-        if speed - DaEnBossCastleLudwig::at(actor).unk_11b0() < zero {
-            let target = DaEnBossCastleLudwig::at(actor).unk_11a8() as usize;
+        if speed - DaEnBossCastleLudwig::at(actor).bounce_threshold() < zero {
+            let target = DaEnBossCastleLudwig::at(actor).drop_effect() as usize;
             DBaseActor::at(target).pos().set_y(platform::read_f32(crate::platform::rel(0x80C5_7478)) + speed);
-            DaEnBossCastleLudwig::at(actor).set_unk_112c(f32::from_bits(DaEnBossCastleLudwig::at(actor).unk_11b4().to_bits()));
+            DaEnBossCastleLudwig::at(actor).set_vertical_speed(f32::from_bits(DaEnBossCastleLudwig::at(actor).fall_speed().to_bits()));
             platform::call2(crate::platform::rel(0x806F_53E0), DaEnBossCastleLudwig::at(actor).unk_1178(), 0);
             DActor::at(actor as usize).set_action_state((state + 1) as u32);
         }
     } else if state == 3 {
-        let drop = (DaEnBossCastleLudwig::at(actor).unk_11b0()
+        let drop = (DaEnBossCastleLudwig::at(actor).bounce_threshold()
             - platform::read_f32(crate::platform::rel(0x80C5_74D8))) as f64; // 11.0
         let trigger = ((platform::read_f32(crate::platform::rel(0x80C5_7498)) as f64 + drop) as f32) as f64;
         // 64.0
 
-        let target = DaEnBossCastleLudwig::at(actor).unk_11a8() as usize;
+        let target = DaEnBossCastleLudwig::at(actor).drop_effect() as usize;
         let mut rate = (((DBaseActor::at(target).pos().y() as f64) - drop) as f32)
             / platform::read_f32(crate::platform::rel(0x80C5_74DC)); // 1000.0
         let context = platform::read_u32(
             platform::read_u32(0x8042_9D40) as usize + 0x18,
         ) as usize;
 
-        DaEnBossCastleLudwig::at(actor).set_unk_1130(rate);
-        rate += DaEnBossCastleLudwig::at(actor).unk_112c();
-        if DaEnBossCastleLudwig::at(actor).unk_11b4() < rate {
-            rate = DaEnBossCastleLudwig::at(actor).unk_11b4();
+        DaEnBossCastleLudwig::at(actor).set_vertical_accel(rate);
+        rate += DaEnBossCastleLudwig::at(actor).vertical_speed();
+        if DaEnBossCastleLudwig::at(actor).fall_speed() < rate {
+            rate = DaEnBossCastleLudwig::at(actor).fall_speed();
         }
-        DaEnBossCastleLudwig::at(actor).set_unk_112c(rate);
+        DaEnBossCastleLudwig::at(actor).set_vertical_speed(rate);
 
         let mut target_y = DBaseActor::at(target).pos().y() - rate;
         DBaseActor::at(target).pos().set_y(target_y);
-        DaEnBossCastleLudwig::at(actor).set_unk_11ac(DaEnBossCastleLudwig::at(actor).unk_11ac() - DaEnBossCastleLudwig::at(actor).unk_112c());
+        DaEnBossCastleLudwig::at(actor).set_drop_height(DaEnBossCastleLudwig::at(actor).drop_height() - DaEnBossCastleLudwig::at(actor).vertical_speed());
 
         // observed: 0x80743080 returns the target's y in f1, which 0x8066DAA0
         // hands on to 0x8066B470 (it stores f1).
@@ -459,9 +459,9 @@ pub unsafe fn fn_80c0c6f0(actor: usize) {
             );
             platform::call4(0x8019_8C30, sound, 0x58B, space.as_ptr() as u32, 0);
 
-            let target_again = DaEnBossCastleLudwig::at(actor).unk_11a8() as usize;
+            let target_again = DaEnBossCastleLudwig::at(actor).drop_effect() as usize;
             platform::write_f32(target_again + 0xB0, drop as f32);
-            DaEnBossCastleLudwig::at(actor).set_unk_11ac((drop - platform::read_f32(crate::platform::rel(0x80C5_7478)) as f64) as f32);
+            DaEnBossCastleLudwig::at(actor).set_drop_height((drop - platform::read_f32(crate::platform::rel(0x80C5_7478)) as f64) as f32);
             let again_y = crate::platform::guest_fn!(crate::platform::rel(0x8074_3080usize), fn(u32) -> f32)(target_again as u32);
             crate::platform::guest_fn!(crate::platform::rel(0x8066_DAA0usize), fn(u32, f32))(context as u32, again_y);
             class_call2(actor, 0xD4, actor as u32, crate::platform::rel(0x80C6_D328));
@@ -507,9 +507,9 @@ pub unsafe fn fn_80c0a0d0() -> usize {
     if this != 0 {
         platform::call1(0x800A_88A0, this as u32);
         platform::write_u32(this + DaEnBossCastleLudwig::OFFSET_VPTR, crate::platform::rel(0x80C6_76C8));
-        DaEnBossCastleLudwig::at(this).set_unk_e8c(this as u32);
+        DaEnBossCastleLudwig::at(this).set_self_ptr(this as u32);
         DaEnBossCastleLudwig::at(this).set_unk_ebc(crate::platform::rel(0x80C6_7D78));
-        DaEnBossCastleLudwig::at(this).set_unk_ec0(this as u32);
+        DaEnBossCastleLudwig::at(this).set_self_ptr_ec0(this as u32);
         platform::call5(
             0x802D_C9A0,
             (this + DaEnBossCastleLudwig::OFFSET_UNK_EC4) as u32,
@@ -527,24 +527,24 @@ pub unsafe fn fn_80c0a0d0() -> usize {
             0x10,
             3,
         );
-        platform::write_u32(this + DaEnBossCastleLudwig::OFFSET_UNK_1188, 0x8035_0068);
-        DaEnBossCastleLudwig::at(this).set_unk_1184((this + DaEnBossCastleLudwig::OFFSET_UNK_1188) as u32);
+        platform::write_u32(this + DaEnBossCastleLudwig::OFFSET_CHAIN_SENTINEL, 0x8035_0068);
+        DaEnBossCastleLudwig::at(this).set_chain_head((this + DaEnBossCastleLudwig::OFFSET_CHAIN_SENTINEL) as u32);
         DaEnBossCastleLudwig::at(this).set_unk_1180(0);
         DaEnBossCastleLudwig::at(this).set_unk_118c((this + DaEnBossCastleLudwig::OFFSET_UNK_117C) as u32);
         DaEnBossCastleLudwig::at(this).set_unk_1190(0);
         DaEnBossCastleLudwig::at(this).set_unk_1194(0);
         DaEnBossCastleLudwig::at(this).set_unk_117c(crate::platform::rel(0x80C5_C028));
-        DaEnBossCastleLudwig::at(this).set_unk_119c(0);
-        DaEnBossCastleLudwig::at(this).set_unk_11a0(0);
+        DaEnBossCastleLudwig::at(this).set_prev_node(0);
+        DaEnBossCastleLudwig::at(this).set_next_node(0);
         platform::write_u32(this + DaEnBossCastleLudwig::OFFSET_UNK_1198, crate::platform::rel(0x80C5_C01C));
-        platform::call1(0x802D_7AA0, (this + DaEnBossCastleLudwig::OFFSET_UNK_11BC) as u32);
+        platform::call1(0x802D_7AA0, (this + DaEnBossCastleLudwig::OFFSET_EFFECT) as u32);
         DaEnBossCastleLudwig::at(this).set_unk_12d0(0);
         DaEnBossCastleLudwig::at(this).set_unk_12d4(0);
         DaEnBossCastleLudwig::at(this).set_unk_12d8(0);
         DaEnBossCastleLudwig::at(this).set_unk_12d9(0);
         DaEnBossCastleLudwig::at(this).set_unk_12dc(0);
         DaEnBossCastleLudwig::at(this).set_unk_12e0(0);
-        platform::write_u32(this + DaEnBossCastleLudwig::OFFSET_UNK_11BC, 0x8031_0ED8);
+        platform::write_u32(this + DaEnBossCastleLudwig::OFFSET_EFFECT, 0x8031_0ED8);
     }
     this
 }
@@ -666,22 +666,22 @@ pub unsafe fn fn_80c0a6f0(actor: usize) {
     while index < 3 {
         // `addi r5,r1,0x14`: 0x80064610 keeps this slot's address in `0x80429D98`.
         let mut position = crate::platform::GuestLocal::at_frame(0x14, [
-            DaEnBossCastleLudwig::at(actor).unk_1118() + offsets[index * 3],
-            DaEnBossCastleLudwig::at(actor).unk_111c() + offsets[index * 3 + 1],
-            DaEnBossCastleLudwig::at(actor).unk_1120() + offsets[index * 3 + 2],
+            DaEnBossCastleLudwig::at(actor).base_x() + offsets[index * 3],
+            DaEnBossCastleLudwig::at(actor).base_y() + offsets[index * 3 + 1],
+            DaEnBossCastleLudwig::at(actor).base_z() + offsets[index * 3 + 2],
         ]);
         let effect = platform::call5(0x8006_4610, 0xFF, 0, position.as_mut_ptr() as u32, 0, 0);
-        platform::write_u32(actor + DaEnBossCastleLudwig::OFFSET_UNK_1140 + index * 4, effect);
+        platform::write_u32(actor + DaEnBossCastleLudwig::OFFSET_RIG_0 + index * 4, effect);
         platform::write_f32(
             effect as usize + 0x758,
-            DaEnBossCastleLudwig::at(actor).unk_1128() + platform::read_f32(crate::platform::rel(0x80C5_B870)),
+            DaEnBossCastleLudwig::at(actor).rise_height() + platform::read_f32(crate::platform::rel(0x80C5_B870)),
         );
         index += 1;
     }
 
-    let first = DaEnBossCastleLudwig::at(actor).unk_1140() as usize;
-    let second = DaEnBossCastleLudwig::at(actor).unk_1144() as usize;
-    let third = DaEnBossCastleLudwig::at(actor).unk_1148() as usize;
+    let first = DaEnBossCastleLudwig::at(actor).rig_0() as usize;
+    let second = DaEnBossCastleLudwig::at(actor).rig_1() as usize;
+    let third = DaEnBossCastleLudwig::at(actor).rig_2() as usize;
     platform::write_u32(first + 0x750, platform::read_u32(crate::platform::rel(0x80C5_B874)));
     platform::write_u32(second + 0x750, platform::read_u32(crate::platform::rel(0x80C5_B878)));
     platform::write_u32(third + 0x750, platform::read_u32(crate::platform::rel(0x80C5_B87C)));
@@ -716,12 +716,12 @@ pub unsafe fn fn_80c0a6f0(actor: usize) {
 pub unsafe fn fn_80c0a890(actor: usize) {
     // `addi r5,r1,8`: 0x80064610 keeps this slot's address in `0x80429D98`.
     let mut position = crate::platform::GuestLocal::at_frame(8, [
-        DaEnBossCastleLudwig::at(actor).unk_1118().to_bits(),
-        (platform::read_f32(crate::platform::rel(0x80C5_7488)) + DaEnBossCastleLudwig::at(actor).unk_111c()).to_bits(),
+        DaEnBossCastleLudwig::at(actor).base_x().to_bits(),
+        (platform::read_f32(crate::platform::rel(0x80C5_7488)) + DaEnBossCastleLudwig::at(actor).base_y()).to_bits(),
         platform::read_u32(crate::platform::rel(0x80C5_748C)),
     ]);
     let effect = platform::call5(0x8006_4610, 0x187, 0, position.as_mut_ptr() as u32, 0, 0);
-    DaEnBossCastleLudwig::at(actor).set_unk_11a8(effect);
+    DaEnBossCastleLudwig::at(actor).set_drop_effect(effect);
 }
 
 /// Tests one collision cell and triggers the impact sound on a `0x30` result.
@@ -840,7 +840,7 @@ pub unsafe fn fn_80c0b2c0(actor: usize) -> i32 {
 pub unsafe fn fn_80c0b440(x: f64, actor: usize) -> u8 {
     let zero = platform::read_f32(crate::platform::rel(0x80C5_7474));
 
-    let first = DaEnBossCastleLudwig::at(actor).unk_1140() as usize;
+    let first = DaEnBossCastleLudwig::at(actor).rig_0() as usize;
     let mut delta = x as f32 - platform::read_f32(first + 0xAC);
     if delta <= zero {
         delta = -delta;
@@ -850,7 +850,7 @@ pub unsafe fn fn_80c0b440(x: f64, actor: usize) -> u8 {
         best = delta;
     }
 
-    let second = DaEnBossCastleLudwig::at(actor).unk_1144() as usize;
+    let second = DaEnBossCastleLudwig::at(actor).rig_1() as usize;
     let mut delta = x as f32 - platform::read_f32(second + 0xAC);
     if delta <= zero {
         delta = -delta;
@@ -860,7 +860,7 @@ pub unsafe fn fn_80c0b440(x: f64, actor: usize) -> u8 {
         best = delta;
     }
 
-    let third = DaEnBossCastleLudwig::at(actor).unk_1148() as usize;
+    let third = DaEnBossCastleLudwig::at(actor).rig_2() as usize;
     let mut delta = x as f32 - platform::read_f32(third + 0xAC);
     if delta <= zero {
         delta = -delta;
@@ -897,16 +897,16 @@ pub unsafe fn fn_80c0b440(x: f64, actor: usize) -> u8 {
 /// position source and scale table.
 pub unsafe fn fn_80c0b520(actor: usize) {
     let mut position = crate::platform::GuestLocal::new( [
-        DaEnBossCastleLudwig::at(actor).unk_1118().to_bits(),
-        (DaEnBossCastleLudwig::at(actor).unk_111c()
+        DaEnBossCastleLudwig::at(actor).base_x().to_bits(),
+        (DaEnBossCastleLudwig::at(actor).base_y()
             + platform::read_f32(crate::platform::rel(0x80C5_7480)) * platform::read_f32(crate::platform::rel(0x80C5_B8D0)))
         .to_bits(),
-        DaEnBossCastleLudwig::at(actor).unk_1120().to_bits(),
+        DaEnBossCastleLudwig::at(actor).base_z().to_bits(),
     ]);
     vcall6(
-        actor + DaEnBossCastleLudwig::OFFSET_UNK_11BC,
+        actor + DaEnBossCastleLudwig::OFFSET_EFFECT,
         0xA0,
-        (actor + DaEnBossCastleLudwig::OFFSET_UNK_11BC) as u32,
+        (actor + DaEnBossCastleLudwig::OFFSET_EFFECT) as u32,
         crate::platform::rel(0x80C5_B944), // s_Wm_ob_witchcraftup
         0,
         position.as_mut_ptr() as u32,
@@ -920,18 +920,18 @@ pub unsafe fn fn_80c0b520(actor: usize) {
         platform::read_u32(crate::platform::rel(0x80C5_74B0)),
     ]);
     vcall4(
-        actor + DaEnBossCastleLudwig::OFFSET_UNK_11BC,
+        actor + DaEnBossCastleLudwig::OFFSET_EFFECT,
         0x74,
-        (actor + DaEnBossCastleLudwig::OFFSET_UNK_11BC) as u32,
+        (actor + DaEnBossCastleLudwig::OFFSET_EFFECT) as u32,
         scale.as_mut_ptr() as u32,
         0,
         3,
     );
     vcall_f64_2(
-        actor + DaEnBossCastleLudwig::OFFSET_UNK_11BC,
+        actor + DaEnBossCastleLudwig::OFFSET_EFFECT,
         0x2C,
         platform::read_f32(crate::platform::rel(0x80C5_B8CC)) as f64,
-        (actor + DaEnBossCastleLudwig::OFFSET_UNK_11BC) as u32,
+        (actor + DaEnBossCastleLudwig::OFFSET_EFFECT) as u32,
         3,
     );
 }
@@ -959,9 +959,9 @@ pub unsafe fn fn_80c0b520(actor: usize) {
 /// # Confidence
 /// high - the signed index scaling and both loads are literal.
 pub unsafe fn fn_80c0b4e0(actor: usize) {
-    let index = DaEnBossCastleLudwig::at(actor).unk_1134() as i8 as usize;
-    let rig = platform::read_u32(actor + DaEnBossCastleLudwig::OFFSET_UNK_1140 + index * 4) as usize;
-    DBaseActor::at(actor).pos().set_y(DaEnBossCastleLudwig::at(actor).unk_1138() + platform::read_f32(rig + 0xB0));
+    let index = DaEnBossCastleLudwig::at(actor).rig_slot() as usize;
+    let rig = platform::read_u32(actor + DaEnBossCastleLudwig::OFFSET_RIG_0 + index * 4) as usize;
+    DBaseActor::at(actor).pos().set_y(DaEnBossCastleLudwig::at(actor).base_height() + platform::read_f32(rig + 0xB0));
 }
 
 /// Compares the actor's `:`-suffix name with a candidate string.
@@ -1041,41 +1041,41 @@ pub unsafe fn fn_80c0a910(actor: usize) {
     // The export stages local_68/local_64/local_60 as one three-float vector.
     // `addi r5,r1,8`: 0x80064610 keeps this slot's address in `0x80429D98`.
     let mut node = crate::platform::GuestLocal::at_frame(8, [0f32; 3]);
-    node[0] = DaEnBossCastleLudwig::at(actor).unk_1118();
-    node[1] = DaEnBossCastleLudwig::at(actor).unk_111c();
+    node[0] = DaEnBossCastleLudwig::at(actor).base_x();
+    node[1] = DaEnBossCastleLudwig::at(actor).base_y();
     node[2] = platform::read_f32(crate::platform::rel(0x80C5_7474)); // 0.0
 
-    let raised = platform::read_f32(crate::platform::rel(0x80C5_7478)) + DaEnBossCastleLudwig::at(actor).unk_111c();
-    DaEnBossCastleLudwig::at(actor).set_unk_11ac(raised);
-    DaEnBossCastleLudwig::at(actor).set_unk_11b0(raised);
+    let raised = platform::read_f32(crate::platform::rel(0x80C5_7478)) + DaEnBossCastleLudwig::at(actor).base_y();
+    DaEnBossCastleLudwig::at(actor).set_drop_height(raised);
+    DaEnBossCastleLudwig::at(actor).set_bounce_threshold(raised);
 
     platform::call2(
         0x802B_E800,
-        (actor + DaEnBossCastleLudwig::OFFSET_UNK_1188) as u32,
+        (actor + DaEnBossCastleLudwig::OFFSET_CHAIN_SENTINEL) as u32,
         (actor + DaEnBossCastleLudwig::OFFSET_UNK_114C) as u32,
     );
     DaEnBossCastleLudwig::at(actor).set_unk_1194(DaEnBossCastleLudwig::at(actor).unk_1194() + 1);
     platform::call2(
         0x802B_E800,
-        (actor + DaEnBossCastleLudwig::OFFSET_UNK_1188) as u32,
+        (actor + DaEnBossCastleLudwig::OFFSET_CHAIN_SENTINEL) as u32,
         (actor + DaEnBossCastleLudwig::OFFSET_UNK_115C) as u32,
     );
     DaEnBossCastleLudwig::at(actor).set_unk_1194(DaEnBossCastleLudwig::at(actor).unk_1194() + 1);
     platform::call2(
         0x802B_E800,
-        (actor + DaEnBossCastleLudwig::OFFSET_UNK_1188) as u32,
+        (actor + DaEnBossCastleLudwig::OFFSET_CHAIN_SENTINEL) as u32,
         (actor + DaEnBossCastleLudwig::OFFSET_UNK_116C) as u32,
     );
     DaEnBossCastleLudwig::at(actor).set_unk_1194(DaEnBossCastleLudwig::at(actor).unk_1194() + 1);
 
     let step = platform::read_f32(crate::platform::rel(0x80C5_7478)); // 256.0
     let bias = read_f64(crate::platform::rel(0x80C5_7490)); // 2^52 + 2^31
-    let mut cursor = DaEnBossCastleLudwig::at(actor).unk_1184() as usize;
+    let mut cursor = DaEnBossCastleLudwig::at(actor).chain_head() as usize;
     let mut index = 0u32;
-    while cursor != actor + DaEnBossCastleLudwig::OFFSET_UNK_1188 {
+    while cursor != actor + DaEnBossCastleLudwig::OFFSET_CHAIN_SENTINEL {
         node[2] = platform::read_f32(crate::platform::rel(0x80C5_748C)); // -100.0
         let offset = int_to_double(index.wrapping_sub(1), bias) as f32;
-        node[1] = (DaEnBossCastleLudwig::at(actor).unk_11ac()
+        node[1] = (DaEnBossCastleLudwig::at(actor).drop_height()
             + (step as f64 * offset as f64) as f32) as f32;
         let effect = platform::call5(0x8006_4610, 0x188, 0, node.as_ptr() as u32, 0, 0);
         platform::write_u32(cursor + 0x0C, effect);
@@ -1083,28 +1083,28 @@ pub unsafe fn fn_80c0a910(actor: usize) {
         cursor = platform::read_u32(cursor + 8) as usize;
     }
 
-    node[1] = DaEnBossCastleLudwig::at(actor).unk_11ac() - platform::read_f32(crate::platform::rel(0x80C5_7478));
+    node[1] = DaEnBossCastleLudwig::at(actor).drop_height() - platform::read_f32(crate::platform::rel(0x80C5_7478));
     node[2] = platform::read_f32(crate::platform::rel(0x80C5_748C));
     let tip = platform::call5(0x8006_4610, 0x189, 0, node.as_ptr() as u32, 0, 0);
-    DaEnBossCastleLudwig::at(actor).set_unk_11a4(tip);
+    DaEnBossCastleLudwig::at(actor).set_tip_effect(tip);
     platform::call2(crate::platform::rel(0x806F_53C0), tip, 0);
-    platform::call2(crate::platform::rel(0x806F_53E0), DaEnBossCastleLudwig::at(actor).unk_1158(), 0);
+    platform::call2(crate::platform::rel(0x806F_53E0), DaEnBossCastleLudwig::at(actor).holder_a(), 0);
 
-    if DaEnBossCastleLudwig::at(actor).unk_1150() != 0 {
-        let link = DaEnBossCastleLudwig::at(actor).unk_1150() as usize;
-        platform::write_u32(link + 8, DaEnBossCastleLudwig::at(actor).unk_1154());
+    if DaEnBossCastleLudwig::at(actor).unlink_prev() != 0 {
+        let link = DaEnBossCastleLudwig::at(actor).unlink_prev() as usize;
+        platform::write_u32(link + 8, DaEnBossCastleLudwig::at(actor).unlink_next());
     }
-    if DaEnBossCastleLudwig::at(actor).unk_1154() != 0 {
-        let link = DaEnBossCastleLudwig::at(actor).unk_1154() as usize;
-        platform::write_u32(link + 4, DaEnBossCastleLudwig::at(actor).unk_1150());
+    if DaEnBossCastleLudwig::at(actor).unlink_next() != 0 {
+        let link = DaEnBossCastleLudwig::at(actor).unlink_next() as usize;
+        platform::write_u32(link + 4, DaEnBossCastleLudwig::at(actor).unlink_prev());
     }
-    DaEnBossCastleLudwig::at(actor).set_unk_1150(0);
-    DaEnBossCastleLudwig::at(actor).set_unk_1154(0);
+    DaEnBossCastleLudwig::at(actor).set_unlink_prev(0);
+    DaEnBossCastleLudwig::at(actor).set_unlink_next(0);
 
     DaEnBossCastleLudwig::at(actor).set_unk_1194(DaEnBossCastleLudwig::at(actor).unk_1194() - 1);
     platform::call2(
         0x802B_E800,
-        DaEnBossCastleLudwig::at(actor).unk_1184(),
+        DaEnBossCastleLudwig::at(actor).chain_head(),
         (actor + DaEnBossCastleLudwig::OFFSET_UNK_1198) as u32,
     );
     DaEnBossCastleLudwig::at(actor).set_unk_1194(DaEnBossCastleLudwig::at(actor).unk_1194() + 1);
@@ -1143,7 +1143,7 @@ pub unsafe fn fn_80c0ab10(actor: usize) {
 
     let mut row = 0usize;
     while row < 3 {
-        let holder = platform::read_u32(actor + DaEnBossCastleLudwig::OFFSET_UNK_1140 + row * 4) as usize;
+        let holder = platform::read_u32(actor + DaEnBossCastleLudwig::OFFSET_RIG_0 + row * 4) as usize;
         let base_x = platform::read_f32(holder + 0xAC) - platform::read_f32(crate::platform::rel(0x80C5_7498));
         let base_y = platform::read_f32(holder + 0xB0) + platform::read_f32(crate::platform::rel(0x80C5_7480));
         let mut column = 0u32;
@@ -1160,12 +1160,12 @@ pub unsafe fn fn_80c0ab10(actor: usize) {
         row += 1;
     }
 
-    if DaEnBossCastleLudwig::at(actor).unk_11b8() == 0 && hit {
+    if DaEnBossCastleLudwig::at(actor).hit_latch() == 0 && hit {
         let mut splash = crate::platform::GuestLocal::new( [0u32; 2]);
         platform::call2(
             0x8006_A4B0,
             splash.as_mut_ptr() as u32,
-            (actor + DaEnBossCastleLudwig::OFFSET_UNK_1118) as u32,
+            (actor + DaEnBossCastleLudwig::OFFSET_BASE_X) as u32,
         );
         platform::call4(
             0x8019_7BF0,
@@ -1174,7 +1174,7 @@ pub unsafe fn fn_80c0ab10(actor: usize) {
             splash.as_ptr() as u32,
             0,
         );
-        DaEnBossCastleLudwig::at(actor).set_unk_11b8(1);
+        DaEnBossCastleLudwig::at(actor).set_hit_latch(1);
     }
 }
 
@@ -1223,35 +1223,35 @@ pub unsafe fn fn_80c0add0(actor: usize, mode: u32) {
             if vcall2(list, 0x18, list as u32, crate::platform::rel(0x80C6_D2E8)) != 0 {
                 let list = vcall1(actor + DActorMultiState::OFFSET_STATE_MGR, 0x28, (actor + DActorMultiState::OFFSET_STATE_MGR) as u32) as usize;
                 if vcall2(list, 0x18, list as u32, crate::platform::rel(0x80C6_D328)) != 0 {
-                    let height = DaEnBossCastleLudwig::at(actor).unk_11ac()
-                        - DaEnBossCastleLudwig::at(actor).unk_11b4();
-                    DaEnBossCastleLudwig::at(actor).set_unk_11ac(height);
-                    if height - DaEnBossCastleLudwig::at(actor).unk_11b0()
+                    let height = DaEnBossCastleLudwig::at(actor).drop_height()
+                        - DaEnBossCastleLudwig::at(actor).fall_speed();
+                    DaEnBossCastleLudwig::at(actor).set_drop_height(height);
+                    if height - DaEnBossCastleLudwig::at(actor).bounce_threshold()
                         < platform::read_f32(crate::platform::rel(0x80C5_7474))
                     {
-                        let first = DaEnBossCastleLudwig::at(actor).unk_1158() as usize;
-                        let second = DaEnBossCastleLudwig::at(actor).unk_1168() as usize;
+                        let first = DaEnBossCastleLudwig::at(actor).holder_a() as usize;
+                        let second = DaEnBossCastleLudwig::at(actor).holder_b() as usize;
                         vcall2(first + 0x60, 0x284, first as u32, second as u32);
-                        let second = DaEnBossCastleLudwig::at(actor).unk_1168() as usize;
+                        let second = DaEnBossCastleLudwig::at(actor).holder_b() as usize;
                         vcall1(second + 0x60, 0x280, second as u32);
-                        DaEnBossCastleLudwig::at(actor).set_unk_11ac(DaEnBossCastleLudwig::at(actor).unk_11ac()
+                        DaEnBossCastleLudwig::at(actor).set_drop_height(DaEnBossCastleLudwig::at(actor).drop_height()
                                 + platform::read_f32(crate::platform::rel(0x80C5_7478)));
                     }
                 }
             }
         }
 
-        let x = DaEnBossCastleLudwig::at(actor).unk_1118().to_bits();
+        let x = DaEnBossCastleLudwig::at(actor).base_x().to_bits();
         let z = platform::read_u32(crate::platform::rel(0x80C5_74A0)); // -3500.0
         let step = platform::read_f32(crate::platform::rel(0x80C5_7478)); // 256.0
         let bias = read_f64(crate::platform::rel(0x80C5_7490)); // 2^52 + 2^31
         let mut index = 0u32;
-        let mut cursor = DaEnBossCastleLudwig::at(actor).unk_1184() as usize;
-        while cursor != actor + DaEnBossCastleLudwig::OFFSET_UNK_1188 {
+        let mut cursor = DaEnBossCastleLudwig::at(actor).chain_head() as usize;
+        while cursor != actor + DaEnBossCastleLudwig::OFFSET_CHAIN_SENTINEL {
             let effect = platform::read_u32(cursor + 0x0C) as usize;
             platform::write_u32(effect + 0xAC, x);
             let offset = int_to_double(index.wrapping_sub(1), bias) as f32;
-            let y = DaEnBossCastleLudwig::at(actor).unk_11ac()
+            let y = DaEnBossCastleLudwig::at(actor).drop_height()
                 + (step as f64 * offset as f64) as f32;
             platform::write_f32(effect + 0xB0, y);
             platform::write_u32(effect + 0xB4, z);

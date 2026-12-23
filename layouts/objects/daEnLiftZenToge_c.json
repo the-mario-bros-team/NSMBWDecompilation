@@ -1,0 +1,109 @@
+{
+  "name": "daEnLiftZenToge_c",
+  "base": "",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 208,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_d0"
+    },
+    {
+      "offset": 212,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_d4"
+    },
+    {
+      "offset": 216,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_d8"
+    },
+    {
+      "offset": 792,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_318"
+    },
+    {
+      "offset": 796,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_31c"
+    },
+    {
+      "offset": 800,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_320"
+    },
+    {
+      "offset": 804,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_324"
+    },
+    {
+      "offset": 1344,
+      "size": 4,
+      "type": "u32",
+      "name": "brres_resource",
+      "note": "fn_80abb7d0 stores the 0x800DF180 archive handle here and looks the clip up from it with 0x80239E30"
+    },
+    {
+      "offset": 1348,
+      "size": 4,
+      "type": "u32",
+      "name": "model_holder",
+      "note": "fn_80abb7d0 binds the named node to it with 0x8016A3A0, fn_80abbba0 attaches the matrix and scale to it and calls its virtual +0x14"
+    },
+    {
+      "offset": 1452,
+      "size": 4,
+      "type": "f32",
+      "name": "travel_speed",
+      "note": "fn_80abb8b0 adds it to the anchor each frame to get the travelling coordinate"
+    },
+    {
+      "offset": 1477,
+      "size": 1,
+      "type": "u8",
+      "name": "axis",
+      "note": "fn_80abb880 and fn_80abb8b0 use zero to select the x word and any other value the y word"
+    },
+    {
+      "offset": 1556,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_614"
+    },
+    {
+      "offset": 1560,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_618"
+    },
+    {
+      "offset": 1564,
+      "size": 4,
+      "type": "u32",
+      "name": "attractor_callback",
+      "note": "fn_80abb950 writes the code label 0x80ABB780 here as the attractor callback"
+    },
+    {
+      "offset": 1688,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_698"
+    },
+    {
+      "offset": 1708,
+      "size": 4,
+      "type": "f32",
+      "name": "anchor",
+      "note": "fn_80abb880 latches the x or y position into it and fn_80abb8b0 adds the speed to it"
+    }
+  ]
+}

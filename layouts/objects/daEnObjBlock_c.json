@@ -1,0 +1,301 @@
+{
+  "name": "daEnObjBlock_c",
+  "base": "daEnBlockMain_c",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1396,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_574",
+      "note": "inherited field, not yet in the base layout. Callback pointer stored by fn_80ad4420 (0x80021140)."
+    },
+    {
+      "offset": 1400,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_578",
+      "note": "inherited field, not yet in the base layout. Callback pointer stored by fn_80ad4420 (0x80021150)."
+    },
+    {
+      "offset": 1404,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_57c",
+      "note": "inherited field, not yet in the base layout. Callback pointer stored by fn_80ad4420 (0x80021160)."
+    },
+    {
+      "offset": 1540,
+      "size": 4,
+      "type": "u32",
+      "name": "flags",
+      "note": "inherited field, not yet in the base layout. fn_80ad4420 reads it and clears bit 0x200 (if set) or else bit 0x80."
+    },
+    {
+      "offset": 1560,
+      "size": 4,
+      "type": "f32",
+      "name": "bias_x",
+      "note": "inherited field, not yet in the base layout. fn_80ad45e0 adds it to the holder x (stored to pos x)."
+    },
+    {
+      "offset": 1564,
+      "size": 4,
+      "type": "f32",
+      "name": "bias_y",
+      "note": "inherited field, not yet in the base layout. Height bias: added to pos y in fn_80ad3ce0, fn_80ad45e0 and fn_80ad46c0."
+    },
+    {
+      "offset": 1568,
+      "size": 4,
+      "type": "f32",
+      "name": "bias_z",
+      "note": "inherited field, not yet in the base layout. fn_80ad45e0 adds it to holder z before storing +0x830."
+    },
+    {
+      "offset": 1634,
+      "size": 2,
+      "type": "u16",
+      "name": "pop_counter",
+      "note": "inherited field, not yet in the base layout. Gate of fn_80ad4000: must be non-zero."
+    },
+    {
+      "offset": 1636,
+      "size": 2,
+      "type": "u16",
+      "name": "pop_timer",
+      "note": "inherited field, not yet in the base layout. Gate of fn_80ad4000: must be zero; set to 0x10 when the popped state is entered."
+    },
+    {
+      "offset": 1654,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_676",
+      "note": "inherited field, not yet in the base layout."
+    },
+    {
+      "offset": 1655,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_677",
+      "note": "inherited field, not yet in the base layout."
+    },
+    {
+      "offset": 1656,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_678",
+      "note": "inherited field, not yet in the base layout."
+    },
+    {
+      "offset": 1676,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_68c",
+      "note": "inherited field, not yet in the base layout. Guard byte: fn_80ad4000 returns early when it is non-zero."
+    },
+    {
+      "offset": 1696,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_6a0",
+      "note": "inherited field, not yet in the base layout. Set to 50 by fn_80ad4000 and fn_80ad4420."
+    },
+    {
+      "offset": 1700,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_6a4",
+      "note": "inherited field, not yet in the base layout. fn_80ad4000 writes pos x minus a constant."
+    },
+    {
+      "offset": 1704,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_6a8",
+      "note": "inherited field, not yet in the base layout. fn_80ad4000 writes the negated pos y plus a constant."
+    },
+    {
+      "offset": 1724,
+      "size": 4,
+      "type": "u32",
+      "name": "holder_id",
+      "note": "inherited field, not yet in the base layout. Passed to the holder resolver FN_80162D00 in fn_80ad45e0 and fn_80ad46c0; zero means no holder."
+    },
+    {
+      "offset": 1744,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6d0",
+      "note": "inherited field, not yet in the base layout. Callback pointer stored by fn_80ad4420 (0x80021140)."
+    },
+    {
+      "offset": 1748,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6d4",
+      "note": "inherited field, not yet in the base layout. Callback pointer stored by fn_80ad4420 (0x80021150)."
+    },
+    {
+      "offset": 1752,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6d8",
+      "note": "inherited field, not yet in the base layout. Callback pointer stored by fn_80ad4420 (0x80021160)."
+    },
+    {
+      "offset": 1792,
+      "size": 4,
+      "type": "f32",
+      "name": "holder_offset_x",
+      "note": "fn_80ad45e0 adds it to the holder x (holder+0xAC) to form this actor's x."
+    },
+    {
+      "offset": 1796,
+      "size": 4,
+      "type": "f32",
+      "name": "holder_offset_y",
+      "note": "fn_80ad45e0 adds it to the holder y (holder+0xB0)."
+    },
+    {
+      "offset": 1800,
+      "size": 4,
+      "type": "f32",
+      "name": "holder_offset_z",
+      "note": "fn_80ad45e0 adds it to the holder z (holder+0xB4)."
+    },
+    {
+      "offset": 1816,
+      "size": 4,
+      "type": "u32",
+      "name": "link_count",
+      "note": "fn_80ad3d50, fn_80ad4000 and fn_80ad42e0 read it and write (u8 + 1) into byte 0x16 of their stack record."
+    },
+    {
+      "offset": 1820,
+      "size": 4,
+      "type": "u32",
+      "name": "record_selector",
+      "note": "Non-zero gates fn_80ad45e0 and fn_80ad46c0; the doc of fn_80ad47e0 and fn_80ad4850 says it is the key the registry scan matches."
+    },
+    {
+      "offset": 1824,
+      "size": 4,
+      "type": "u32",
+      "name": "arm_selector",
+      "note": "fn_80ad46c0 takes the height-wrap path when it is 0 and the direct y path otherwise."
+    },
+    {
+      "offset": 1832,
+      "size": 4,
+      "type": "sub",
+      "name": "rail_track",
+      "note": "Only passed as the object (this+0x728) to the track helpers 0x800C1510, 0x800C1230, 0x800C12B0, 0x800C10F0, 0x800C1560 and 0x800C1580 (fn_80ad3ce0, fn_80ad3c10)."
+    },
+    {
+      "offset": 2068,
+      "size": 4,
+      "type": "u32",
+      "name": "cell_link",
+      "note": "fn_80ad4000 relinks the node at +0x814 with w148_relink and reads its value as the cell argument of 0x80078520."
+    },
+    {
+      "offset": 2076,
+      "size": 4,
+      "type": "f32",
+      "name": "collision_box",
+      "note": "Its address is passed to 0x800D0470 (fn_80ad3d50, fn_80ad4000) as the collision box; its first word is also read as f32 in fn_80ad46c0 (wrap input). Not addr-only."
+    },
+    {
+      "offset": 2080,
+      "size": 4,
+      "type": "f32",
+      "name": "frame_offset_y",
+      "note": "fn_80ad46c0 adds it to +0x61C to form pos y."
+    },
+    {
+      "offset": 2088,
+      "size": 4,
+      "type": "f32",
+      "name": "last_point_x",
+      "note": "fn_80ad45e0 writes the committed x here."
+    },
+    {
+      "offset": 2092,
+      "size": 4,
+      "type": "f32",
+      "name": "last_point_y",
+      "note": "fn_80ad45e0 reads it for the y delta and then writes the committed y."
+    },
+    {
+      "offset": 2096,
+      "size": 4,
+      "type": "f32",
+      "name": "last_point_z",
+      "note": "fn_80ad45e0 writes holder z plus +0x620 here."
+    },
+    {
+      "offset": 2100,
+      "size": 4,
+      "type": "f32",
+      "name": "source_z",
+      "note": "fn_80ad4420 copies it into pos z (+0xB4)."
+    },
+    {
+      "offset": 2104,
+      "size": 4,
+      "type": "f32",
+      "name": "frame_delta_x",
+      "note": "fn_80ad46c0 writes the wrapped x minus the previous x (zero in the direct branch)."
+    },
+    {
+      "offset": 2108,
+      "size": 4,
+      "type": "f32",
+      "name": "y_delta",
+      "note": "fn_80ad45e0 writes the committed y minus the new y."
+    },
+    {
+      "offset": 2112,
+      "size": 4,
+      "type": "f32",
+      "name": "rail_offset",
+      "note": "fn_80ad3ce0 passes it as f64 to 0x800C1510 to set the rail offset."
+    },
+    {
+      "offset": 2120,
+      "size": 4,
+      "type": "u32",
+      "name": "contact_mode",
+      "note": "fn_80ad42e0 forces the contact flag when this equals 1."
+    },
+    {
+      "offset": 2124,
+      "size": 4,
+      "type": "u32",
+      "name": "state_phase",
+      "note": "Dispatch word of fn_80ad48c0 (4 runs fn_80ad4000); fn_80ad4000 and the default arm of fn_80ad4420 store 3; fn_80ad42b0 accepts 0 or 2."
+    },
+    {
+      "offset": 2128,
+      "size": 4,
+      "type": "u32",
+      "name": "contact_state",
+      "note": "fn_80ad42e0 tests it for 2 or 4 (clears the flag); passed as the fifth argument of 0x800D0470."
+    },
+    {
+      "offset": 2132,
+      "size": 4,
+      "type": "u32",
+      "name": "sub_state",
+      "note": "Sub-state index of the +0x854 machine: fn_80ad4220 reads it (10) and writes 0x10 or 1; fn_80ad4420 writes 0 and dispatches on 17 and 10; fn_80ad42b0 passes its address on."
+    },
+    {
+      "offset": 2136,
+      "size": 4,
+      "type": "u32",
+      "name": "raised_flag",
+      "note": "Non-zero selects the raised arm in fn_80ad3d50, fn_80ad4000 and fn_80ad42e0."
+    }
+  ]
+}

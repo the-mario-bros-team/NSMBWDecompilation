@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DaBlockLight};
 
 
 /// Destroys one registered object and optionally frees it.
@@ -164,59 +165,9 @@ pub unsafe fn fn_806536c0(object: usize, name: usize) -> bool {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x18`.
-///
-/// # Original
-/// - Ghidra: `FUN_80653780` at `0x80653780` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/80653780_FUN_80653780.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0x18` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0x18` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
-/// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_80653780(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
-
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x24`.
-///
-/// # Original
-/// - Ghidra: `FUN_806537b0` at `0x806537B0` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/806537b0_FUN_806537b0.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0x24` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0x24` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
-/// body; the callee is the shipped `0x802DCBFC` dispatcher.
 
 /// Forwards both register arguments to the interface embedded at
 /// `interface + 0x24`.
@@ -288,9 +239,9 @@ pub unsafe fn fn_80652c70(actor: usize) {
         crate::platform::rel(0x807E_5894u32),
         crate::platform::rel(0x807E_587Cu32)
     );
-    platform::write_u32(actor + 0x43C, resource);
+    DaBlockLight::at(actor).set_unk_43c(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + 0x43C, crate::platform::rel(0x807E_5894u32));
+    let model = abi_call2!(0x8023_9E30, actor + DaBlockLight::OFFSET_UNK_43C, crate::platform::rel(0x807E_5894u32));
     let mut binding = crate::platform::GuestLocal::new( [0u32; 4]);
     binding[0] = model;
     abi_call6!(
@@ -304,7 +255,7 @@ pub unsafe fn fn_80652c70(actor: usize) {
     );
     abi_call1!(0x8006_4BF0, actor + 0x440);
 
-    let clip = abi_call2!(0x8023_A0B0, actor + 0x43C, crate::platform::rel(0x807E_5894u32));
+    let clip = abi_call2!(0x8023_A0B0, actor + DaBlockLight::OFFSET_UNK_43C, crate::platform::rel(0x807E_5894u32));
     let mut first = crate::platform::GuestLocal::new( [model; 1]);
     let mut second = crate::platform::GuestLocal::new( [clip; 1]);
     abi_call5!(
@@ -328,7 +279,7 @@ pub unsafe fn fn_80652c70(actor: usize) {
     // unknown: 0x80168FE0 applies the speed at 0x807C87A8.
     call_f32_u32(0x8016_8FE0, platform::read_f32(crate::platform::rel(0x807C_87A8)), (actor + 0x44C) as u32);
 
-    let other = abi_call2!(0x8023_A190, actor + 0x43C, crate::platform::rel(0x807E_5894u32));
+    let other = abi_call2!(0x8023_A190, actor + DaBlockLight::OFFSET_UNK_43C, crate::platform::rel(0x807E_5894u32));
     let mut third = crate::platform::GuestLocal::new( [other; 1]);
     let mut fourth = crate::platform::GuestLocal::new( [model; 1]);
     abi_call6!(

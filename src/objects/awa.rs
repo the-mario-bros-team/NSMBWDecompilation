@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DaAwa};
 
 
 // ---------------------------------------------------------------------------
@@ -114,9 +115,9 @@ pub unsafe fn fn_8064b370(actor: usize) {
         crate::platform::rel(0x807E_3DB4u32),
         crate::platform::rel(0x807E_3D9Cu32)
     );
-    platform::write_u32(actor + 0x3B0, resource);
+    DaAwa::at(actor).set_unk_3b0(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + 0x3B0, crate::platform::rel(0x807E_3DB4u32));
+    let model = abi_call2!(0x8023_9E30, actor + DaAwa::OFFSET_UNK_3B0, crate::platform::rel(0x807E_3DB4u32));
     let mut binding = crate::platform::GuestLocal::new( [0u32; 4]);
     binding[0] = model;
     abi_call6!(
@@ -130,7 +131,7 @@ pub unsafe fn fn_8064b370(actor: usize) {
     );
     abi_call1!(0x8006_4BF0, actor + 0x3B4);
 
-    let animation = abi_call2!(0x8023_A0B0, actor + 0x3B0, crate::platform::rel(0x807E_3DB4u32));
+    let animation = abi_call2!(0x8023_A0B0, actor + DaAwa::OFFSET_UNK_3B0, crate::platform::rel(0x807E_3DB4u32));
     // observed: the C passes two separate stack words (model then animation).
     let mut pair_model = crate::platform::GuestLocal::new( model);
     let mut pair_animation = crate::platform::GuestLocal::new( animation);
@@ -177,7 +178,7 @@ pub unsafe fn fn_8064b370(actor: usize) {
 /// # Confidence
 /// high - the pane name, both bindings and both constants are literal.
 pub unsafe fn fn_8064b5e0(this: usize) {
-    let mut pane = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, this + 0x3B0, crate::platform::rel(0x807E_3DB4u32))]);
+    let mut pane = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, this + DaAwa::OFFSET_UNK_3B0, crate::platform::rel(0x807E_3DB4u32))]);
     abi_call4!(
         0x8016_51F0,
         this + 0x3F4,

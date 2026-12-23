@@ -1,0 +1,28 @@
+{
+  "name": "sSection3Record_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 8,
+      "size": 1,
+      "type": "u8",
+      "name": "match_key",
+      "evidence": "u8 compared with the section-3 entry match_key"
+    },
+    {
+      "offset": 9,
+      "size": 1,
+      "type": "u8",
+      "name": "stage_slot",
+      "evidence": "u8 compared with the remapped entry stage_slot"
+    },
+    {
+      "offset": 24,
+      "size": 1,
+      "type": "u8",
+      "name": "active",
+      "evidence": "u8; zero makes stage_section3_changed return 0"
+    }
+  ]
+}

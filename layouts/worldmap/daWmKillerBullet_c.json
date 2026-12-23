@@ -1,0 +1,148 @@
+{
+  "name": "daWmKillerBullet_c",
+  "base": "dWmDemoActor_c",
+  "size": 520,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 392,
+      "size": 28,
+      "type": "dHeapAllocator_c",
+      "name": "heap_allocator",
+      "note": "constructed by 0x80069020 in the constructor"
+    },
+    {
+      "offset": 420,
+      "size": 12,
+      "type": "m3d::smdl_c",
+      "name": "model",
+      "note": "constructed by 0x8016A2F0 in the constructor"
+    },
+    {
+      "offset": 432,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1b0"
+    },
+    {
+      "offset": 436,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1b4"
+    },
+    {
+      "offset": 440,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_1b8"
+    },
+    {
+      "offset": 444,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_1bc"
+    },
+    {
+      "offset": 448,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_1c0"
+    },
+    {
+      "offset": 452,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_1c4"
+    },
+    {
+      "offset": 454,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_1c6"
+    },
+    {
+      "offset": 456,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_1c8"
+    },
+    {
+      "offset": 460,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_1cc"
+    },
+    {
+      "offset": 464,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_1d0"
+    },
+    {
+      "offset": 468,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_1d4"
+    },
+    {
+      "offset": 484,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_1e4"
+    },
+    {
+      "offset": 488,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1e8"
+    },
+    {
+      "offset": 492,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1ec"
+    },
+    {
+      "offset": 496,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1f0"
+    },
+    {
+      "offset": 500,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1f4"
+    },
+    {
+      "offset": 504,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_1f8"
+    },
+    {
+      "offset": 505,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_1f9"
+    },
+    {
+      "offset": 508,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1fc"
+    },
+    {
+      "offset": 516,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_204"
+    },
+    {
+      "offset": 517,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_205"
+    }
+  ]
+}

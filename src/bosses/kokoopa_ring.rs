@@ -674,8 +674,8 @@ pub unsafe fn fn_806b6de0() -> usize {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
         abi_call1!(0x8006_6FC0, actor);
         platform::write_u32(actor + DaKokoopaRing::OFFSET_VPTR, crate::platform::rel(0x807F_5E80));
-        abi_call1!(0x8006_9020, actor + DaKokoopaRing::OFFSET_UNK_3D0);
-        DaKokoopaRing::at(actor).set_unk_3ec(0);
+        abi_call1!(0x8006_9020, actor + DaKokoopaRing::OFFSET_ALLOCATOR);
+        DaKokoopaRing::at(actor).set_res_file(0);
 
         // 5 model holders of 0x40 bytes.
         abi_call5!(
@@ -770,7 +770,7 @@ pub unsafe fn fn_806b6de0() -> usize {
 pub unsafe fn fn_806b7170(actor: usize) {
     abi_call5!(
         0x8006_90C0,
-        actor + DaKokoopaRing::OFFSET_UNK_3D0,
+        actor + DaKokoopaRing::OFFSET_ALLOCATOR,
         0xFFFF_FFFF,
         platform::read_u32(0x8037_7C48),
         0,
@@ -784,18 +784,18 @@ pub unsafe fn fn_806b7170(actor: usize) {
         crate::platform::rel(0x807F_5DF8u32),
         crate::platform::rel(0x807F_5DE8u32)
     );
-    DaKokoopaRing::at(actor).set_unk_3ec(resource);
+    DaKokoopaRing::at(actor).set_res_file(resource);
 
     let mut holder = actor + DaKokoopaRing::OFFSET_UNK_3F0;
     let mut index = 0;
     while (index as i32) < (DaKokoopaRing::at(actor).unk_53c() as i32) {
-        let model = abi_call2!(0x8023_9E30, actor + DaKokoopaRing::OFFSET_UNK_3EC, crate::platform::rel(0x807F_5E00u32));
+        let model = abi_call2!(0x8023_9E30, actor + DaKokoopaRing::OFFSET_RES_FILE, crate::platform::rel(0x807F_5E00u32));
         let mut model_binding = crate::platform::GuestLocal::new( [model]);
         abi_call6!(
             0x8016_9D90,
             holder,
             model_binding.as_mut_ptr() as u32,
-            actor + DaKokoopaRing::OFFSET_UNK_3D0,
+            actor + DaKokoopaRing::OFFSET_ALLOCATOR,
             0x20,
             1,
             0
@@ -805,7 +805,7 @@ pub unsafe fn fn_806b7170(actor: usize) {
         index += 1;
     }
 
-    abi_call1!(0x8006_90E0, actor + DaKokoopaRing::OFFSET_UNK_3D0);
+    abi_call1!(0x8006_90E0, actor + DaKokoopaRing::OFFSET_ALLOCATOR);
 }
 
 /// Runs the `wendy` state initialiser.

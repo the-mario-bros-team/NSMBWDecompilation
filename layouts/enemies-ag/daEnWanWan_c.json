@@ -1,0 +1,181 @@
+{
+  "name": "daEnWanWan_c",
+  "base": "dEn_c",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1316,
+      "size": 1,
+      "type": "sub",
+      "name": "model_block"
+    },
+    {
+      "offset": 1344,
+      "size": 4,
+      "type": "u32",
+      "name": "model"
+    },
+    {
+      "offset": 1348,
+      "size": 1,
+      "type": "sub",
+      "name": "anim_object"
+    },
+    {
+      "offset": 1412,
+      "size": 1,
+      "type": "sub",
+      "name": "clip_holder_a"
+    },
+    {
+      "offset": 1468,
+      "size": 4,
+      "type": "u32",
+      "name": "second_clip"
+    },
+    {
+      "offset": 1472,
+      "size": 1,
+      "type": "sub",
+      "name": "clip_holder_b"
+    },
+    {
+      "offset": 1516,
+      "size": 4,
+      "type": "u32",
+      "name": "latch"
+    },
+    {
+      "offset": 1520,
+      "size": 4,
+      "type": "u32",
+      "name": "territory_armed"
+    },
+    {
+      "offset": 1524,
+      "size": 4,
+      "type": "u32",
+      "name": "pose_word"
+    },
+    {
+      "offset": 1528,
+      "size": 4,
+      "type": "f32",
+      "name": "target_distance"
+    },
+    {
+      "offset": 1540,
+      "size": 4,
+      "type": "u32",
+      "name": "gate_mode"
+    },
+    {
+      "offset": 1544,
+      "size": 2,
+      "type": "u16",
+      "name": "trail_angle"
+    },
+    {
+      "offset": 1548,
+      "size": 4,
+      "type": "i32",
+      "name": "contact_cooldown"
+    },
+    {
+      "offset": 1552,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_610"
+    },
+    {
+      "offset": 1556,
+      "size": 4,
+      "type": "f32",
+      "name": "speed_factor_x"
+    },
+    {
+      "offset": 1560,
+      "size": 4,
+      "type": "f32",
+      "name": "speed_factor_y"
+    },
+    {
+      "offset": 1564,
+      "size": 4,
+      "type": "f32",
+      "name": "anchor_x"
+    },
+    {
+      "offset": 1568,
+      "size": 4,
+      "type": "f32",
+      "name": "anchor_y"
+    },
+    {
+      "offset": 1576,
+      "size": 4,
+      "type": "f32",
+      "name": "target_x"
+    },
+    {
+      "offset": 1580,
+      "size": 4,
+      "type": "f32",
+      "name": "target_y"
+    },
+    {
+      "offset": 1600,
+      "size": 4,
+      "type": "f32",
+      "name": "home_x"
+    },
+    {
+      "offset": 1604,
+      "size": 4,
+      "type": "f32",
+      "name": "home_y"
+    },
+    {
+      "offset": 1620,
+      "size": 4,
+      "type": "f32",
+      "name": "rest_height"
+    },
+    {
+      "offset": 1624,
+      "size": 4,
+      "type": "u32",
+      "name": "mode_word"
+    },
+    {
+      "offset": 1628,
+      "size": 4,
+      "type": "u32",
+      "name": "ring_index"
+    },
+    {
+      "offset": 1632,
+      "size": 4,
+      "type": "i32",
+      "name": "approach_count"
+    },
+    {
+      "offset": 1636,
+      "size": 4,
+      "type": "i32",
+      "name": "hop_counter"
+    },
+    {
+      "offset": 1640,
+      "size": 1,
+      "type": "sub",
+      "name": "contact"
+    },
+    {
+      "offset": 1684,
+      "size": 1,
+      "type": "sub",
+      "name": "state_controller"
+    }
+  ]
+}

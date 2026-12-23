@@ -1,0 +1,70 @@
+{
+  "name": "daPeachCastleBlock_c",
+  "base": "dActor_c",
+  "size": null,
+  "fields": [
+    {
+      "offset": 48,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_30",
+      "evidence": "accessed as u32 in peach_castle_block.rs"
+    },
+    {
+      "offset": 916,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_394",
+      "evidence": "address taken in peach_castle_block.rs (sub-object)"
+    },
+    {
+      "offset": 1332,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_534",
+      "evidence": "address taken in peach_castle_block.rs (sub-object)"
+    },
+    {
+      "offset": 1688,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_698",
+      "evidence": "address taken in peach_castle_block.rs (sub-object)"
+    },
+    {
+      "offset": 1716,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6b4",
+      "evidence": "accessed as u32 in peach_castle_block.rs"
+    },
+    {
+      "offset": 1720,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6b8",
+      "evidence": "address taken in peach_castle_block.rs (sub-object)"
+    },
+    {
+      "offset": 1848,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_738",
+      "evidence": "accessed as u32 in peach_castle_block.rs"
+    },
+    {
+      "offset": 1852,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_73c",
+      "evidence": "address taken in peach_castle_block.rs (sub-object)"
+    },
+    {
+      "offset": 1957,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_7a5",
+      "evidence": "accessed as u8 in peach_castle_block.rs"
+    }
+  ]
+}
