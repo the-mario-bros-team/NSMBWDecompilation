@@ -67,7 +67,7 @@ use crate::game::stage::*;
 pub unsafe fn fn_800a3100(this: usize) {
     platform::call5(
         STAGE_BLOCK_INIT,
-        (this + DEnJrClownBase::OFFSET_UNK_524) as u32,
+        (this + DEnJrClownBase::OFFSET_ALLOCATOR) as u32,
         0xFFFF_FFFF,
         read_u32(TILE_HEAP),
         0,
@@ -80,18 +80,18 @@ pub unsafe fn fn_800a3100(this: usize) {
         S_KOOPAJR_CLOWN_A223 as u32,
         S_KOOPAJR_BRRES_A223 as u32,
     );
-    DEnJrClownBase::at(this as usize).set_unk_540(model);
+    DEnJrClownBase::at(this as usize).set_res_file(model);
     let handle = platform::call2(
         J3D_LOAD_ANM,
-        (this + DEnJrClownBase::OFFSET_UNK_540) as u32,
+        (this + DEnJrClownBase::OFFSET_RES_FILE) as u32,
         S_KOOPAJR_CLOWN_A223 as u32,
     );
     let mut entry = crate::platform::GuestLocal::new( [handle]);
     platform::call6(
         FN_80169D90_A223,
-        (this + DEnJrClownBase::OFFSET_UNK_544) as u32,
+        (this + DEnJrClownBase::OFFSET_MODEL) as u32,
         entry.as_mut_ptr() as u32,
-        (this + DEnJrClownBase::OFFSET_UNK_524) as u32,
+        (this + DEnJrClownBase::OFFSET_ALLOCATOR) as u32,
         0x16b,
         1,
         0,
@@ -120,16 +120,16 @@ pub unsafe fn fn_800a3100(this: usize) {
         0x30001,
         0,
     );
-    platform::call1(J3D_FINISH, (this + DEnJrClownBase::OFFSET_UNK_544) as u32);
+    platform::call1(J3D_FINISH, (this + DEnJrClownBase::OFFSET_MODEL) as u32);
     platform::call2(
         FN_8016A000_A223,
-        (this + DEnJrClownBase::OFFSET_UNK_544) as u32,
+        (this + DEnJrClownBase::OFFSET_MODEL) as u32,
         (this + DEnJrClownBase::OFFSET_UNK_D40) as u32,
     );
     // "getin"
     let getin = platform::call2(
         FN_8023A0B0_A223,
-        (this + DEnJrClownBase::OFFSET_UNK_540) as u32,
+        (this + DEnJrClownBase::OFFSET_RES_FILE) as u32,
         S_GETIN_A223 as u32,
     );
     // `local_3c` (handle) precedes `local_40` (`"getin"`) in the original
@@ -138,32 +138,32 @@ pub unsafe fn fn_800a3100(this: usize) {
     let pair_ptr = pair.as_mut_ptr() as u32;
     platform::call5(
         FN_801650D0_A223,
-        (this + DEnJrClownBase::OFFSET_UNK_584) as u32,
+        (this + DEnJrClownBase::OFFSET_CHR_ANIM) as u32,
         pair_ptr,
         pair_ptr + 4,
-        (this + DEnJrClownBase::OFFSET_UNK_524) as u32,
+        (this + DEnJrClownBase::OFFSET_ALLOCATOR) as u32,
         0,
     );
     let mut single = crate::platform::GuestLocal::new( [getin]);
     platform::call4(
         FN_801651F0_A223,
-        (this + DEnJrClownBase::OFFSET_UNK_584) as u32,
-        (this + DEnJrClownBase::OFFSET_UNK_544) as u32,
+        (this + DEnJrClownBase::OFFSET_CHR_ANIM) as u32,
+        (this + DEnJrClownBase::OFFSET_MODEL) as u32,
         single.as_mut_ptr() as u32,
         1,
     );    let zero = read_f32(F_ZERO_A223);
     call1_f64_ptr2(
         FN_80169F80_A223,
         zero as f64,
-        (this + DEnJrClownBase::OFFSET_UNK_544) as u32,
-        (this + DEnJrClownBase::OFFSET_UNK_584) as u32,
+        (this + DEnJrClownBase::OFFSET_MODEL) as u32,
+        (this + DEnJrClownBase::OFFSET_CHR_ANIM) as u32,
     );
-    let _ = call1_f64_ptr(FN_801680E0_A223, zero as f64, (this + DEnJrClownBase::OFFSET_UNK_584) as u32);
+    let _ = call1_f64_ptr(FN_801680E0_A223, zero as f64, (this + DEnJrClownBase::OFFSET_CHR_ANIM) as u32);
     // "face"; observed: this first lookup is `bl 0x8023A200` (the `+0x618` one
     // below is 0x8023A120).
     let face = platform::call2(
         0x8023_A200,
-        (this + DEnJrClownBase::OFFSET_UNK_540) as u32,
+        (this + DEnJrClownBase::OFFSET_RES_FILE) as u32,
         S_FACE_A223 as u32,
     );
     DEnJrClownBase::at(this as usize).set_unk_5e8(face);
@@ -171,34 +171,34 @@ pub unsafe fn fn_800a3100(this: usize) {
     let face_pair_ptr = face_pair.as_mut_ptr() as u32;
     platform::call6(
         W104_ANM_BIND,
-        (this + DEnJrClownBase::OFFSET_UNK_5EC) as u32,
+        (this + DEnJrClownBase::OFFSET_TEX_PAT_ANIM) as u32,
         face_pair_ptr,
         face_pair_ptr + 4,
-        (this + DEnJrClownBase::OFFSET_UNK_524) as u32,
+        (this + DEnJrClownBase::OFFSET_ALLOCATOR) as u32,
         0,
         1,
     );
     let mut face_single = crate::platform::GuestLocal::new( [DEnJrClownBase::at(this as usize).unk_5e8()]);
     platform::call5(
         W104_ANM_ATTACH,
-        (this + DEnJrClownBase::OFFSET_UNK_5EC) as u32,
-        (this + DEnJrClownBase::OFFSET_UNK_544) as u32,
+        (this + DEnJrClownBase::OFFSET_TEX_PAT_ANIM) as u32,
+        (this + DEnJrClownBase::OFFSET_MODEL) as u32,
         face_single.as_mut_ptr() as u32,
         0,
         1,
     );
-    let vtable = DEnJrClownBase::at(this as usize).unk_544() as usize;
+    let vtable = DEnJrClownBase::at(this as usize).model() as usize;
     platform::call2(
         read_u32(vtable + 0x18) as usize,
-        (this + DEnJrClownBase::OFFSET_UNK_544) as u32,
-        (this + DEnJrClownBase::OFFSET_UNK_5EC) as u32,
+        (this + DEnJrClownBase::OFFSET_MODEL) as u32,
+        (this + DEnJrClownBase::OFFSET_TEX_PAT_ANIM) as u32,
     );
-    call1_f64_ptr2(FN_80166F10_A223, zero as f64, (this + DEnJrClownBase::OFFSET_UNK_5EC) as u32, 0);
-    call1_f64_ptr2(FN_80166EF0_A223, zero as f64, (this + DEnJrClownBase::OFFSET_UNK_5EC) as u32, 0);
+    call1_f64_ptr2(FN_80166F10_A223, zero as f64, (this + DEnJrClownBase::OFFSET_TEX_PAT_ANIM) as u32, 0);
+    call1_f64_ptr2(FN_80166EF0_A223, zero as f64, (this + DEnJrClownBase::OFFSET_TEX_PAT_ANIM) as u32, 0);
     // second "face" lookup feeding the +0x61C node
     let face2 = platform::call2(
         FN_8023A120_A223,
-        (this + DEnJrClownBase::OFFSET_UNK_540) as u32,
+        (this + DEnJrClownBase::OFFSET_RES_FILE) as u32,
         S_FACE_A223 as u32,
     );
     DEnJrClownBase::at(this as usize).set_unk_618(face2);
@@ -206,63 +206,63 @@ pub unsafe fn fn_800a3100(this: usize) {
     let face2_pair_ptr = face2_pair.as_mut_ptr() as u32;
     platform::call5(
         FN_80167C40_A223,
-        (this + DEnJrClownBase::OFFSET_UNK_61C) as u32,
+        (this + DEnJrClownBase::OFFSET_ANIM) as u32,
         face2_pair_ptr,
         face2_pair_ptr + 4,
-        (this + DEnJrClownBase::OFFSET_UNK_524) as u32,
+        (this + DEnJrClownBase::OFFSET_ALLOCATOR) as u32,
         0,
     );
     let mut face2_single = crate::platform::GuestLocal::new( [DEnJrClownBase::at(this as usize).unk_618()]);
     platform::call4(
         FN_80167D60_A223,
-        (this + DEnJrClownBase::OFFSET_UNK_61C) as u32,
-        (this + DEnJrClownBase::OFFSET_UNK_544) as u32,
+        (this + DEnJrClownBase::OFFSET_ANIM) as u32,
+        (this + DEnJrClownBase::OFFSET_MODEL) as u32,
         face2_single.as_mut_ptr() as u32,
         1,
     );
-    let vtable2 = DEnJrClownBase::at(this as usize).unk_544() as usize;
+    let vtable2 = DEnJrClownBase::at(this as usize).model() as usize;
     platform::call2(
         read_u32(vtable2 + 0x18) as usize,
-        (this + DEnJrClownBase::OFFSET_UNK_544) as u32,
-        (this + DEnJrClownBase::OFFSET_UNK_61C) as u32,
+        (this + DEnJrClownBase::OFFSET_MODEL) as u32,
+        (this + DEnJrClownBase::OFFSET_ANIM) as u32,
     );
-    let _ = call1_f64_ptr(FN_801680E0_A223, zero as f64, (this + DEnJrClownBase::OFFSET_UNK_61C) as u32);
-    let _ = call1_f64_ptr(FN_80168FE0_A223, zero as f64, (this + DEnJrClownBase::OFFSET_UNK_61C) as u32);
+    let _ = call1_f64_ptr(FN_801680E0_A223, zero as f64, (this + DEnJrClownBase::OFFSET_ANIM) as u32);
+    let _ = call1_f64_ptr(FN_80168FE0_A223, zero as f64, (this + DEnJrClownBase::OFFSET_ANIM) as u32);
     // "damage"
     let damage = platform::call2(
         FN_8023A190_A223,
-        (this + DEnJrClownBase::OFFSET_UNK_540) as u32,
+        (this + DEnJrClownBase::OFFSET_RES_FILE) as u32,
         S_DAMAGE_A223 as u32,
     );
     let mut damage_pair = crate::platform::GuestLocal::new( [handle, damage]);
     let damage_pair_ptr = damage_pair.as_mut_ptr() as u32;
     platform::call6(
         FN_80165C30_A223,
-        (this + DEnJrClownBase::OFFSET_UNK_5BC) as u32,
+        (this + DEnJrClownBase::OFFSET_MAT_CLR_ANIM) as u32,
         damage_pair_ptr,
         damage_pair_ptr + 4,
-        (this + DEnJrClownBase::OFFSET_UNK_524) as u32,
+        (this + DEnJrClownBase::OFFSET_ALLOCATOR) as u32,
         0,
         1,
     );
-    let vtable3 = DEnJrClownBase::at(this as usize).unk_544() as usize;
+    let vtable3 = DEnJrClownBase::at(this as usize).model() as usize;
     platform::call2(
         read_u32(vtable3 + 0x18) as usize,
-        (this + DEnJrClownBase::OFFSET_UNK_544) as u32,
-        (this + DEnJrClownBase::OFFSET_UNK_5BC) as u32,
+        (this + DEnJrClownBase::OFFSET_MODEL) as u32,
+        (this + DEnJrClownBase::OFFSET_MAT_CLR_ANIM) as u32,
     );
     let mut damage_single = crate::platform::GuestLocal::new( [damage]);
     platform::call5(
         FN_80165FD0_A223,
-        (this + DEnJrClownBase::OFFSET_UNK_5BC) as u32,
-        (this + DEnJrClownBase::OFFSET_UNK_544) as u32,
+        (this + DEnJrClownBase::OFFSET_MAT_CLR_ANIM) as u32,
+        (this + DEnJrClownBase::OFFSET_MODEL) as u32,
         damage_single.as_mut_ptr() as u32,
         0,
         1,
     );
-    call1_f64_ptr2(FN_80166310_A223, zero as f64, (this + DEnJrClownBase::OFFSET_UNK_5BC) as u32, 0);
-    call1_f64_ptr2(FN_801662F0_A223, zero as f64, (this + DEnJrClownBase::OFFSET_UNK_5BC) as u32, 0);
-    platform::call1(FN_800690E0_A223, (this + DEnJrClownBase::OFFSET_UNK_524) as u32);
+    call1_f64_ptr2(FN_80166310_A223, zero as f64, (this + DEnJrClownBase::OFFSET_MAT_CLR_ANIM) as u32, 0);
+    call1_f64_ptr2(FN_801662F0_A223, zero as f64, (this + DEnJrClownBase::OFFSET_MAT_CLR_ANIM) as u32, 0);
+    platform::call1(FN_800690E0_A223, (this + DEnJrClownBase::OFFSET_ALLOCATOR) as u32);
 }
 
 // ---------------------------------------------------------------------------
@@ -420,26 +420,26 @@ pub unsafe fn fn_800a47b0(this: usize) {
     let mut entry = crate::platform::GuestLocal::new( [0u32; 1]);
     entry[0] = platform::call2(
         FN_8023A0B0_A223,
-        (this + DEnJrClownBase::OFFSET_UNK_540) as u32,
+        (this + DEnJrClownBase::OFFSET_RES_FILE) as u32,
         S_GETIN_A223 as u32,
     );
     platform::call4(
         FN_801651F0_A223,
-        (this + DEnJrClownBase::OFFSET_UNK_584) as u32,
-        (this + DEnJrClownBase::OFFSET_UNK_544) as u32,
+        (this + DEnJrClownBase::OFFSET_CHR_ANIM) as u32,
+        (this + DEnJrClownBase::OFFSET_MODEL) as u32,
         entry.as_ptr() as u32,
         1,
     );
     call1_f64_ptr2(
         FN_80169F80_A223,
         read_f32(F_ZERO_A223) as f64,
-        (this + DEnJrClownBase::OFFSET_UNK_544) as u32,
-        (this + DEnJrClownBase::OFFSET_UNK_584) as u32,
+        (this + DEnJrClownBase::OFFSET_MODEL) as u32,
+        (this + DEnJrClownBase::OFFSET_CHR_ANIM) as u32,
     );
     let _ = call1_f64_ptr(
         FN_801680E0_A223,
         read_f32(F_ONE_B_A223) as f64,
-        (this + DEnJrClownBase::OFFSET_UNK_584) as u32,
+        (this + DEnJrClownBase::OFFSET_CHR_ANIM) as u32,
     );
 }
 
@@ -628,17 +628,17 @@ pub unsafe fn fn_800a2f40(this: usize, free_self: i32) -> usize {
         }
         platform::call4(0x802D_CA98, (this + DEnJrClownBase::OFFSET_UNK_9C0) as u32, 0x8004_6410, 0x114, 2);
         platform::call4(0x802D_CA98, (this + DEnJrClownBase::OFFSET_UNK_798) as u32, 0x8004_6410, 0x114, 2);
-        platform::in_frame(0x8007_F810u32, || fn_8007f810(this + DEnJrClownBase::OFFSET_UNK_654, -1));
-        if this + DEnJrClownBase::OFFSET_UNK_61C != 0 {
-            platform::call2(0x8016_8D80, (this + DEnJrClownBase::OFFSET_UNK_61C) as u32, 0);
+        platform::in_frame(0x8007_F810u32, || fn_8007f810(this + DEnJrClownBase::OFFSET_BG_COLLISION, -1));
+        if this + DEnJrClownBase::OFFSET_ANIM != 0 {
+            platform::call2(0x8016_8D80, (this + DEnJrClownBase::OFFSET_ANIM) as u32, 0);
         }
-        platform::call2(0x8016_6A70, (this + DEnJrClownBase::OFFSET_UNK_5EC) as u32, 0xFFFF_FFFF);
-        platform::call2(0x8016_5E70, (this + DEnJrClownBase::OFFSET_UNK_5BC) as u32, 0xFFFF_FFFF);
-        if this + DEnJrClownBase::OFFSET_UNK_584 != 0 {
-            platform::call2(0x8016_8D80, (this + DEnJrClownBase::OFFSET_UNK_584) as u32, 0);
+        platform::call2(0x8016_6A70, (this + DEnJrClownBase::OFFSET_TEX_PAT_ANIM) as u32, 0xFFFF_FFFF);
+        platform::call2(0x8016_5E70, (this + DEnJrClownBase::OFFSET_MAT_CLR_ANIM) as u32, 0xFFFF_FFFF);
+        if this + DEnJrClownBase::OFFSET_CHR_ANIM != 0 {
+            platform::call2(0x8016_8D80, (this + DEnJrClownBase::OFFSET_CHR_ANIM) as u32, 0);
         }
-        platform::call2(0x8016_9D20, (this + DEnJrClownBase::OFFSET_UNK_544) as u32, 0xFFFF_FFFF);
-        platform::call2(0x8006_9060, (this + DEnJrClownBase::OFFSET_UNK_524) as u32, 0xFFFF_FFFF);
+        platform::call2(0x8016_9D20, (this + DEnJrClownBase::OFFSET_MODEL) as u32, 0xFFFF_FFFF);
+        platform::call2(0x8006_9060, (this + DEnJrClownBase::OFFSET_ALLOCATOR) as u32, 0xFFFF_FFFF);
         platform::in_frame(0x8009_5130u32, || fn_80095130(this, 0));
         if free_self > 0 {
             platform::call1(0x8016_2920, this as u32);
@@ -690,21 +690,21 @@ pub unsafe fn fn_800a2f40(this: usize, free_self: i32) -> usize {
 pub unsafe fn fn_800a4740(this: usize) {
     // observed: the original's `local_18` is five words; only word 0 is written.
     let mut entry = crate::platform::GuestLocal::new( [0u32; 5]);
-    entry[0] = platform::call2(0x8023_A0B0, (this + DEnJrClownBase::OFFSET_UNK_540) as u32, W223B_S_HIT as u32);
+    entry[0] = platform::call2(0x8023_A0B0, (this + DEnJrClownBase::OFFSET_RES_FILE) as u32, W223B_S_HIT as u32);
     platform::call4(
         0x8016_51F0,
-        (this + DEnJrClownBase::OFFSET_UNK_584) as u32,
-        (this + DEnJrClownBase::OFFSET_UNK_544) as u32,
+        (this + DEnJrClownBase::OFFSET_CHR_ANIM) as u32,
+        (this + DEnJrClownBase::OFFSET_MODEL) as u32,
         entry.as_mut_ptr() as u32,
         1,
     );
     w223b_call_f32_ptr2(
         0x8016_9F80,
         read_f32(W223B_F_ZERO),
-        (this + DEnJrClownBase::OFFSET_UNK_544) as u32,
-        (this + DEnJrClownBase::OFFSET_UNK_584) as u32,
+        (this + DEnJrClownBase::OFFSET_MODEL) as u32,
+        (this + DEnJrClownBase::OFFSET_CHR_ANIM) as u32,
     );
-    w223b_call_f32_ptr(0x8016_80E0, read_f32(W223B_F_ONE), (this + DEnJrClownBase::OFFSET_UNK_584) as u32);
+    w223b_call_f32_ptr(0x8016_80E0, read_f32(W223B_F_ONE), (this + DEnJrClownBase::OFFSET_CHR_ANIM) as u32);
 }
 
 // ---------------------------------------------------------------------------
@@ -1203,7 +1203,7 @@ pub unsafe fn fn_800a65e0(this: usize) {
     DBaseActor::at(this as usize).speed().set_x(read_f32(W84_VARIANT_TABLE + flag as usize * 4));
 
     platform::call1(COLLISION_AREA_UNREGISTER, (this + DActor::OFFSET_CC) as u32);
-    platform::call1(W223C_REBUILD_654, (this + DEnJrClownBase::OFFSET_UNK_654) as u32);
+    platform::call1(W223C_REBUILD_654, (this + DEnJrClownBase::OFFSET_BG_COLLISION) as u32);
     DBaseActor::at(this as usize).pos().set_z(read_f32(SDA2_BASE - 0x6CCC));
 
     for base in [this + DEnJrClownBase::OFFSET_UNK_798, this + DEnJrClownBase::OFFSET_UNK_9C0] {
@@ -1428,11 +1428,11 @@ pub unsafe fn fn_800a7110(this: usize, release: i32) -> usize {
 /// role in the submission, and the `frsp` rounding the original applies after
 /// each `fneg` is implicit in the `f32` locals here.
 pub unsafe fn fn_800a3ae0(this: usize) {
-    platform::call2(W29_MODEL_SET_FLAG, (this + DEnJrClownBase::OFFSET_UNK_544) as u32, 0);
+    platform::call2(W29_MODEL_SET_FLAG, (this + DEnJrClownBase::OFFSET_MODEL) as u32, 0);
     let mut matrix = crate::platform::GuestLocal::new( [0u32; 12]);
     platform::call3(
         0x8016_8180,
-        (this + DEnJrClownBase::OFFSET_UNK_544) as u32,
+        (this + DEnJrClownBase::OFFSET_MODEL) as u32,
         0,
         matrix.as_mut_ptr() as u32,
     );

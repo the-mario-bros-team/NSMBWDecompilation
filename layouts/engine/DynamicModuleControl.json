@@ -1,0 +1,80 @@
+{
+  "name": "DynamicModuleControl",
+  "base": null,
+  "size": 56,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_c"
+    },
+    {
+      "offset": 20,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_14"
+    },
+    {
+      "offset": 24,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_18"
+    },
+    {
+      "offset": 28,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1c"
+    },
+    {
+      "offset": 32,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_20"
+    },
+    {
+      "offset": 36,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_24"
+    },
+    {
+      "offset": 37,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_25"
+    },
+    {
+      "offset": 38,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_26"
+    },
+    {
+      "offset": 40,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_28"
+    },
+    {
+      "offset": 44,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2c"
+    },
+    {
+      "offset": 48,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_30"
+    },
+    {
+      "offset": 52,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_34"
+    }
+  ]
+}

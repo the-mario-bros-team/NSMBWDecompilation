@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActorState, DaWireCircle};
 use crate::game::bases::*;
 
 
@@ -40,11 +41,11 @@ pub unsafe fn fn_80754e30() -> usize {
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
         abi_call1!(0x8006_6FC0, actor);
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x8081_34F0));
-        abi_call1!(0x8006_9020, actor + 0x3D0);
-        platform::write_u32(actor + 0x3EC, 0);
-        abi_call1!(0x8016_9CD0, actor + 0x3F0);
-        abi_call1!(0x8007_F7A0, actor + 0x430);
+        platform::write_u32(actor + DActorState::OFFSET_VPTR, crate::platform::rel(0x8081_34F0));
+        abi_call1!(0x8006_9020, actor + DaWireCircle::OFFSET_UNK_3D0);
+        DaWireCircle::at(actor as usize).set_unk_3ec(0);
+        abi_call1!(0x8016_9CD0, actor + DaWireCircle::OFFSET_UNK_3F0);
+        abi_call1!(0x8007_F7A0, actor + DaWireCircle::OFFSET_UNK_430);
     }
     actor
 }
@@ -144,7 +145,7 @@ pub unsafe fn fn_807553a0(state: usize, free: i32) -> usize {
 pub unsafe fn fn_807550e0(actor: usize) {
     abi_call5!(
         0x8006_90C0,
-        actor + 0x3D0,
+        actor + DaWireCircle::OFFSET_UNK_3D0,
         0xFFFF_FFFF,
         platform::read_u32(0x8037_7C48),
         0,
@@ -158,20 +159,20 @@ pub unsafe fn fn_807550e0(actor: usize) {
         crate::platform::rel(0x8081_34E0u32),
         crate::platform::rel(0x8081_34C8u32)
     );
-    platform::write_u32(actor + 0x3EC, resource);
+    DaWireCircle::at(actor).set_unk_3ec(resource);
 
-    let mut binding = crate::platform::GuestLocal::new( [abi_call2!(0x8023_9E30, actor + 0x3EC, crate::platform::rel(0x8081_34E0u32))]);
+    let mut binding = crate::platform::GuestLocal::new( [abi_call2!(0x8023_9E30, actor + DaWireCircle::OFFSET_UNK_3EC, crate::platform::rel(0x8081_34E0u32))]);
     abi_call6!(
         0x8016_9D90,
-        actor + 0x3F0,
+        actor + DaWireCircle::OFFSET_UNK_3F0,
         binding.as_mut_ptr() as u32,
-        actor + 0x3D0,
+        actor + DaWireCircle::OFFSET_UNK_3D0,
         0x20,
         1,
         0
     );
-    abi_call1!(0x8006_4BF0, actor + 0x3F0);
-    abi_call1!(0x8006_90E0, actor + 0x3D0);
+    abi_call1!(0x8006_4BF0, actor + DaWireCircle::OFFSET_UNK_3F0);
+    abi_call1!(0x8006_90E0, actor + DaWireCircle::OFFSET_UNK_3D0);
 }
 
 /// Forwards both register arguments to the interface embedded at

@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DSequenceBG};
 
 
 /// Constructs the `dSelectPlayer_c` screen object.
@@ -36,11 +37,12 @@ use crate::game::bases::*;
 /// high - every store and both calls are explicit; the class name comes from
 /// the adjacent `dSelectPlayer_c` registration strings.
 pub unsafe fn fn_8063ffa0(screen: usize) -> usize {
+    let sequence_bg = DSequenceBG::at(screen);
     // observed: Ghidra drops the `this` argument of 0x8006C420.
     abi_call1!(0x8006_C420, screen);
-    platform::write_u32(screen + 0x60, crate::platform::rel(0x807E_1A08));
-    abi_call1!(0x800C_8950, screen + 0x74);
-    platform::write_u8(screen + 0x27C, 0);
+    platform::write_u32(screen + DSequenceBG::OFFSET_VPTR, crate::platform::rel(0x807E_1A08));
+    abi_call1!(0x800C_8950, screen + DSequenceBG::OFFSET_LAYOUT);
+    sequence_bg.set_unk_27c(0);
     screen
 }
 
@@ -76,25 +78,26 @@ pub unsafe fn fn_8063ffa0(screen: usize) -> usize {
 /// high - the archive, layout, animation and pane strings are explicit. The
 /// names of the NW4R helpers are left as addresses.
 pub unsafe fn fn_80640180(screen: usize) -> bool {
-    let loaded = abi_call3!(0x800C_8CB0, screen + 0x74, crate::platform::rel(0x807E_18D0u32), 0);
+    let sequence_bg = DSequenceBG::at(screen);
+    let loaded = abi_call3!(0x800C_8CB0, screen + DSequenceBG::OFFSET_LAYOUT, crate::platform::rel(0x807E_18D0u32), 0);
     if loaded != 0 {
         // observed: vtable word is at +0x7C while `this` is +0x74.
-        let vtable = platform::read_u32(screen + 0x7C) as usize;
+        let vtable = sequence_bg.layout().sub_vtable() as usize;
         let load_layout = platform::read_u32(vtable + 0x14) as usize;
-        abi_call3!(load_layout, screen + 0x74, crate::platform::rel(0x807E_18ECu32), 0);
-        abi_call3!(0x800C_8FB0, screen + 0x74, crate::platform::rel(0x807E_16CCu32), 9);
+        abi_call3!(load_layout, screen + DSequenceBG::OFFSET_LAYOUT, crate::platform::rel(0x807E_18ECu32), 0);
+        abi_call3!(0x800C_8FB0, screen + DSequenceBG::OFFSET_LAYOUT, crate::platform::rel(0x807E_16CCu32), 9);
         abi_call4!(
             0x800C_90F0,
-            screen + 0x74,
+            screen + DSequenceBG::OFFSET_LAYOUT,
             crate::platform::rel(0x807E_1750u32),
             crate::platform::rel(0x807C_8180u32),
             9
         );
-        let handle = abi_call1!(0x8000_7220, screen + 0x74);
-        platform::write_u32(screen + 0x20C, handle);
+        let handle = abi_call1!(0x8000_7220, screen + DSequenceBG::OFFSET_LAYOUT);
+        sequence_bg.set_unk_20c(handle);
         abi_call4!(
             0x800C_8E40,
-            screen + 0x74,
+            screen + DSequenceBG::OFFSET_LAYOUT,
             crate::platform::rel(0x807E_1864u32),
             screen + 0x210,
             0x1B

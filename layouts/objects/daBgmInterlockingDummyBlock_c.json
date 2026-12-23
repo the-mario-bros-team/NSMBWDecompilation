@@ -1,0 +1,56 @@
+{
+  "name": "daBgmInterlockingDummyBlock_c",
+  "base": "",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1344,
+      "size": 4,
+      "type": "u32",
+      "name": "brres",
+      "note": "fn_8064e870 stores the 0x800DF180 BRRES loader result at +0x540 and passes it to 0x80239E30 and 0x8023A0B0"
+    },
+    {
+      "offset": 1452,
+      "size": 4,
+      "type": "f32",
+      "name": "ltor_clip_length",
+      "note": "fn_8064f390 gates +0x584 against (+0x5AC - 1.0) - 10.0; fn_8064eeb0 mode 2 uses it as the speed numerator"
+    },
+    {
+      "offset": 1508,
+      "size": 4,
+      "type": "f32",
+      "name": "rtol_clip_length",
+      "note": "fn_8064f6a0 gates +0x5BC against (+0x5E4 - 1.0) - 10.0; fn_8064eeb0 mode 3 uses it as the speed numerator"
+    },
+    {
+      "offset": 1524,
+      "size": 4,
+      "type": "u32",
+      "name": "ltor_clip",
+      "note": "fn_8064e870 stores the 0x8023A0B0 LtoR clip handle at +0x5F4; fn_8064ed70 mode 2 and fn_8064f820 bind it"
+    },
+    {
+      "offset": 1528,
+      "size": 4,
+      "type": "u32",
+      "name": "rtol_clip",
+      "note": "fn_8064e870 stores the 0x8023A0B0 RtoL clip handle at +0x5F8; fn_8064ed70 mode 3 and fn_8064f390 bind it"
+    },
+    {
+      "offset": 1532,
+      "size": 4,
+      "type": "f32",
+      "name": "clip_speed",
+      "note": "written as the clip speed by fn_8064eeb0, fn_8064f390, fn_8064f6a0, fn_8064f510, fn_8064f820 and zeroed by fn_8064ed70"
+    },
+    {
+      "offset": 1536,
+      "size": 4,
+      "type": "u32",
+      "name": "mode",
+      "note": "fn_8064e870 stores actor+4 & 0xFF here; fn_8064ed70/fn_8064eeb0/fn_8064f510/fn_8064f820 dispatch on values 0-3"
+    }
+  ]
+}

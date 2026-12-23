@@ -1,0 +1,35 @@
+{
+  "name": "sLytPane_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 44,
+      "size": 4,
+      "type": "u32",
+      "name": "pos_x",
+      "evidence": "CenterPosSet writes the centre x here"
+    },
+    {
+      "offset": 48,
+      "size": 4,
+      "type": "u32",
+      "name": "pos_y",
+      "evidence": "CenterPosSet writes the centre y here"
+    },
+    {
+      "offset": 52,
+      "size": 4,
+      "type": "u32",
+      "name": "pos_z",
+      "evidence": "CenterPosSet clears it"
+    },
+    {
+      "offset": 187,
+      "size": 1,
+      "type": "u8",
+      "name": "flags",
+      "evidence": "bit 0 cleared on create/AnimeEnd and set in setStatus (visibility flag)"
+    }
+  ]
+}

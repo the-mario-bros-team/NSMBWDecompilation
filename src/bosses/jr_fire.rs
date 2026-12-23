@@ -39,8 +39,8 @@ use crate::game::bases::*;
 /// `// unknown:`.
 pub unsafe fn fn_806a74a0(actor: usize) {
     actor_method0(actor, 0x164);
-    vmethod0(actor + DaJrFire::OFFSET_UNK_5B0, 0x10);
-    abi_call3!(0x8016_A0F0, actor + DaJrFire::OFFSET_UNK_3F0, 1, 1);
+    vmethod0(actor + DaJrFire::OFFSET_EFFECT_5B0, 0x10);
+    abi_call3!(0x8016_A0F0, actor + DaJrFire::OFFSET_MODEL, 1, 1);
     abi_call1!(0x8008_C380, actor + DActor::OFFSET_CC);
     DaJrFire::at(actor).set_unk_6ec(DBaseActor::at(actor).pos().x().to_bits());
     DaJrFire::at(actor).set_unk_6f0(DBaseActor::at(actor).pos().y().to_bits());
@@ -172,27 +172,27 @@ pub unsafe fn fn_806a60e0() -> usize {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
         abi_call1!(0x8006_6FC0, actor);
         platform::write_u32(actor + DaJrFire::OFFSET_VPTR, crate::platform::rel(0x807F_7D88));
-        abi_call1!(0x8006_9020, actor + DaJrFire::OFFSET_UNK_3D0);
+        abi_call1!(0x8006_9020, actor + DaJrFire::OFFSET_ALLOCATOR_3D0);
         DaJrFire::at(actor).set_unk_3ec(0);
-        abi_call1!(0x8016_9CD0, actor + DaJrFire::OFFSET_UNK_3F0);
+        abi_call1!(0x8016_9CD0, actor + DaJrFire::OFFSET_MODEL);
         DaJrFire::at(actor).set_unk_430(0);
-        platform::write_u32(actor + DaJrFire::OFFSET_UNK_434, 0x8032_95D8);
+        platform::write_u32(actor + DaJrFire::OFFSET_TEX_SRT_ANIM, 0x8032_95D8);
         DaJrFire::at(actor).set_unk_438(0);
         DaJrFire::at(actor).set_unk_43c(0);
-        abi_call1!(0x8016_A5E0, actor + DaJrFire::OFFSET_UNK_440);
-        platform::write_u32(actor + DaJrFire::OFFSET_UNK_434, 0x8032_9578);
+        abi_call1!(0x8016_A5E0, actor + DaJrFire::OFFSET_ALLOCATOR_440);
+        platform::write_u32(actor + DaJrFire::OFFSET_TEX_SRT_ANIM, 0x8032_9578);
         DaJrFire::at(actor).set_unk_45c(0);
         DaJrFire::at(actor).set_unk_460(0);
-        abi_call1!(0x802D_7AA0, actor + DaJrFire::OFFSET_UNK_488);
-        DaJrFire::at(actor).set_unk_488(0x8032_9958);
+        abi_call1!(0x802D_7AA0, actor + DaJrFire::OFFSET_EFFECT_488);
+        DaJrFire::at(actor).set_effect_488(0x8032_9958);
         DaJrFire::at(actor).set_unk_59c(0);
         DaJrFire::at(actor).set_unk_5a0(0);
         DaJrFire::at(actor).set_unk_5a4(0);
         DaJrFire::at(actor).set_unk_5a5(0);
         DaJrFire::at(actor).set_unk_5a8(0);
         DaJrFire::at(actor).set_unk_5ac(0);
-        abi_call1!(0x802D_7AA0, actor + DaJrFire::OFFSET_UNK_5B0);
-        DaJrFire::at(actor).set_unk_5b0(0x8032_9958);
+        abi_call1!(0x802D_7AA0, actor + DaJrFire::OFFSET_EFFECT_5B0);
+        DaJrFire::at(actor).set_effect_5b0(0x8032_9958);
         DaJrFire::at(actor).set_unk_6c4(0);
         DaJrFire::at(actor).set_unk_6c8(0);
         DaJrFire::at(actor).set_unk_6cc(0);
@@ -250,17 +250,17 @@ pub unsafe fn fn_806a60e0() -> usize {
 /// is `// unknown:`.
 pub unsafe fn fn_806a6230(actor: usize, free: i32) -> usize {
     if actor != 0 {
-        DaJrFire::at(actor).set_unk_5b0(0x8032_9958);
-        abi_call1!(0x8016_D4B0, actor + DaJrFire::OFFSET_UNK_5B0);
-        abi_call2!(0x802D_7B20, actor + DaJrFire::OFFSET_UNK_5B0, 0);
+        DaJrFire::at(actor).set_effect_5b0(0x8032_9958);
+        abi_call1!(0x8016_D4B0, actor + DaJrFire::OFFSET_EFFECT_5B0);
+        abi_call2!(0x802D_7B20, actor + DaJrFire::OFFSET_EFFECT_5B0, 0);
 
-        DaJrFire::at(actor).set_unk_488(0x8032_9958);
-        abi_call1!(0x8016_D4B0, actor + DaJrFire::OFFSET_UNK_488);
-        abi_call2!(0x802D_7B20, actor + DaJrFire::OFFSET_UNK_488, 0);
+        DaJrFire::at(actor).set_effect_488(0x8032_9958);
+        abi_call1!(0x8016_D4B0, actor + DaJrFire::OFFSET_EFFECT_488);
+        abi_call2!(0x802D_7B20, actor + DaJrFire::OFFSET_EFFECT_488, 0);
 
-        abi_call2!(0x8016_76A0, actor + DaJrFire::OFFSET_UNK_434, 0xFFFF_FFFF);
-        abi_call2!(0x8016_9D20, actor + DaJrFire::OFFSET_UNK_3F0, 0xFFFF_FFFF);
-        abi_call2!(0x8006_9060, actor + DaJrFire::OFFSET_UNK_3D0, 0xFFFF_FFFF);
+        abi_call2!(0x8016_76A0, actor + DaJrFire::OFFSET_TEX_SRT_ANIM, 0xFFFF_FFFF);
+        abi_call2!(0x8016_9D20, actor + DaJrFire::OFFSET_MODEL, 0xFFFF_FFFF);
+        abi_call2!(0x8006_9060, actor + DaJrFire::OFFSET_ALLOCATOR_3D0, 0xFFFF_FFFF);
         abi_call2!(0x8006_71B0, actor, 0);
         if free > 0 {
             abi_call1!(0x8016_2920, actor);
@@ -297,7 +297,7 @@ pub unsafe fn fn_806a6980(actor: usize) {
     let mut frame = crate::platform::GuestLocal::new( [0u32; 5]);
     abi_call3!(
         0x8016_A110,
-        actor + DaJrFire::OFFSET_UNK_3F0,
+        actor + DaJrFire::OFFSET_MODEL,
         1,
         frame.as_mut_ptr() as u32
     );

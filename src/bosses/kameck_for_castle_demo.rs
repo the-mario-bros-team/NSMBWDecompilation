@@ -46,24 +46,24 @@ pub unsafe fn fn_806ab6e0(actor: usize) {
     // observed: Ghidra drops the `this` argument of 0x80094E80.
     abi_call1!(0x8009_4E80, actor);
     platform::write_u32(actor + DaKameckForCastleDemo::OFFSET_VPTR, crate::platform::rel(0x807F_3FF0));
-    abi_call1!(0x8006_9020, actor + DaKameckForCastleDemo::OFFSET_UNK_524);
+    abi_call1!(0x8006_9020, actor + DaKameckForCastleDemo::OFFSET_ALLOCATOR);
     DaKameckForCastleDemo::at(actor).set_unk_540(0);
-    abi_call1!(0x8016_9CD0, actor + DaKameckForCastleDemo::OFFSET_UNK_544);
-    abi_call1!(0x8016_8D10, actor + DaKameckForCastleDemo::OFFSET_UNK_584);
-    DaKameckForCastleDemo::at(actor).set_unk_584(crate::platform::rel(0x807E_3E98));
-    abi_call1!(0x8016_9CD0, actor + DaKameckForCastleDemo::OFFSET_UNK_5BC);
-    abi_call1!(0x8016_8D10, actor + DaKameckForCastleDemo::OFFSET_UNK_5FC);
-    DaKameckForCastleDemo::at(actor).set_unk_5fc(crate::platform::rel(0x807E_3E98));
+    abi_call1!(0x8016_9CD0, actor + DaKameckForCastleDemo::OFFSET_MODEL_544);
+    abi_call1!(0x8016_8D10, actor + DaKameckForCastleDemo::OFFSET_ANIM_584);
+    DaKameckForCastleDemo::at(actor).set_anim_584(crate::platform::rel(0x807E_3E98));
+    abi_call1!(0x8016_9CD0, actor + DaKameckForCastleDemo::OFFSET_MODEL_5BC);
+    abi_call1!(0x8016_8D10, actor + DaKameckForCastleDemo::OFFSET_ANIM_5FC);
+    DaKameckForCastleDemo::at(actor).set_anim_5fc(crate::platform::rel(0x807E_3E98));
     DaKameckForCastleDemo::at(actor).set_unk_650(0x8035_0068);
     DaKameckForCastleDemo::at(actor).set_unk_64c((actor + DaKameckForCastleDemo::OFFSET_UNK_650) as u32);
     DaKameckForCastleDemo::at(actor).set_unk_648(0);
     DaKameckForCastleDemo::at(actor).set_unk_654((actor + DaKameckForCastleDemo::OFFSET_UNK_644) as u32);
     DaKameckForCastleDemo::at(actor).set_unk_658(0);
-    DaKameckForCastleDemo::at(actor).set_unk_65c(0);
+    DaKameckForCastleDemo::at(actor).set_entry_count_a(0);
     DaKameckForCastleDemo::at(actor).set_unk_644(crate::platform::rel(0x807E_DF98));
     abi_call5!(
         0x802D_C9A0,
-        actor + DaKameckForCastleDemo::OFFSET_UNK_660,
+        actor + DaKameckForCastleDemo::OFFSET_ENTRIES_A,
         crate::platform::rel(0x8068_5B50u32),
         crate::platform::rel(0x8068_5BA0u32),
         0x18,
@@ -75,19 +75,19 @@ pub unsafe fn fn_806ab6e0(actor: usize) {
     DaKameckForCastleDemo::at(actor).set_unk_6c8((actor + DaKameckForCastleDemo::OFFSET_UNK_6CC) as u32);
     DaKameckForCastleDemo::at(actor).set_unk_6c4(0);
     DaKameckForCastleDemo::at(actor).set_unk_6d4(0);
-    DaKameckForCastleDemo::at(actor).set_unk_6d8(0);
+    DaKameckForCastleDemo::at(actor).set_entry_count_b(0);
     DaKameckForCastleDemo::at(actor).set_unk_6c0(crate::platform::rel(0x807E_DF98));
     abi_call5!(
         0x802D_C9A0,
-        actor + DaKameckForCastleDemo::OFFSET_UNK_6DC,
+        actor + DaKameckForCastleDemo::OFFSET_ENTRIES_B,
         crate::platform::rel(0x8068_5B50u32),
         crate::platform::rel(0x8068_5BA0u32),
         0x18,
         7
     );
     abi_call1!(0x800E_8130, actor + DaKameckForCastleDemo::OFFSET_UNK_784);
-    abi_call1!(0x802D_7AA0, actor + DaKameckForCastleDemo::OFFSET_UNK_79C);
-    DaKameckForCastleDemo::at(actor).set_unk_79c(crate::platform::rel(0x807E_2740));
+    abi_call1!(0x802D_7AA0, actor + DaKameckForCastleDemo::OFFSET_EFFECT);
+    DaKameckForCastleDemo::at(actor).set_effect(crate::platform::rel(0x807E_2740));
     abi_call3!(
         0x8019_7300,
         actor + DaKameckForCastleDemo::OFFSET_UNK_8B4,
@@ -180,7 +180,7 @@ pub unsafe fn fn_806ab680() -> usize {
 /// # Confidence
 /// high - every store offset, constant and loop bound is literal.
 pub unsafe fn fn_806ac260(this: usize) {
-    let mut cursor = this + DaKameckForCastleDemo::OFFSET_UNK_660;
+    let mut cursor = this + DaKameckForCastleDemo::OFFSET_ENTRIES_A;
     DaKameckForCastleDemo::at(this).set_unk_674(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_A5A0))));
     DaKameckForCastleDemo::at(this).set_unk_68c(platform::read_u32(crate::platform::rel(0x807C_A5AC)));
     DaKameckForCastleDemo::at(this).set_unk_6a4(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_A5B0))));
@@ -190,7 +190,7 @@ pub unsafe fn fn_806ac260(this: usize) {
     for _ in 0..3 {
         abi_call2!(0x802B_E800, this + DaKameckForCastleDemo::OFFSET_UNK_650, cursor);
         cursor += 0x18;
-        DaKameckForCastleDemo::at(this).set_unk_65c(DaKameckForCastleDemo::at(this).unk_65c() + 1);
+        DaKameckForCastleDemo::at(this).set_entry_count_a(DaKameckForCastleDemo::at(this).entry_count_a() + 1);
     }
     call_f64x2_u32(
         0x800E_81A0,
@@ -199,7 +199,7 @@ pub unsafe fn fn_806ac260(this: usize) {
         (this + DaKameckForCastleDemo::OFFSET_UNK_6A8) as u32,
     );
 
-    let mut cursor = this + DaKameckForCastleDemo::OFFSET_UNK_6DC;
+    let mut cursor = this + DaKameckForCastleDemo::OFFSET_ENTRIES_B;
     DaKameckForCastleDemo::at(this).set_unk_6f0(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_A5A0))));
     DaKameckForCastleDemo::at(this).set_unk_708(platform::read_u32(crate::platform::rel(0x807C_A5BC)));
     DaKameckForCastleDemo::at(this).set_unk_720(platform::read_u32(crate::platform::rel(0x807C_A5C0)));
@@ -217,7 +217,7 @@ pub unsafe fn fn_806ac260(this: usize) {
     for _ in 0..7 {
         abi_call2!(0x802B_E800, this + DaKameckForCastleDemo::OFFSET_UNK_6CC, cursor);
         cursor += 0x18;
-        DaKameckForCastleDemo::at(this).set_unk_6d8(DaKameckForCastleDemo::at(this).unk_6d8() + 1);
+        DaKameckForCastleDemo::at(this).set_entry_count_b(DaKameckForCastleDemo::at(this).entry_count_b() + 1);
     }
     call_f64x2_u32(
         0x800E_81A0,

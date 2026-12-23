@@ -1,0 +1,12 @@
+{
+  "name": "daEnCrasherEventHeader_c",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 8,
+      "size": 2,
+      "type": "u16",
+      "name": "event_id"
+    }
+  ]
+}

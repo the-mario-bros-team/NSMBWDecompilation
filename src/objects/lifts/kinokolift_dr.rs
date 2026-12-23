@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::stage::*;
+use crate::game::layouts::{DKinokoliftDr};
 
 
 // ---------------------------------------------------------------------------
@@ -43,8 +44,8 @@ use crate::game::stage::*;
 /// high - the multiply, both stores and the call are literal.
 pub unsafe fn fn_800bca40(time: f64, this: usize, state: u16) {
     let scale = read_f32(W88_F_693C);
-    write_u16(this + 0xe00, state);
-    write_f32(this + 0xdfc, (scale as f64 * time) as f32);
+    DKinokoliftDr::at(this).set_unk_e00(state);
+    DKinokoliftDr::at(this).set_unk_dfc((scale as f64 * time) as f32);
     // observed 0x800BCA54: a tail call with f1 (`time`) and r4 (`state`)
     // still the entry values (`acm_line(float, unsigned short)`).
     crate::platform::guest_fn!(W88_TRANSFORM_POST, fn(u32, u32, f64))(

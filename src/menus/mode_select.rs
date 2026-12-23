@@ -6,6 +6,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DModeSelect};
+use crate::game::layouts::LytPane;
 
 
 /// Constructs a `dMiniGameWire_c` screen in place.
@@ -39,26 +41,27 @@ use crate::game::bases::*;
 /// medium - the body is explicit; the class attribution is `// inferred:`
 /// from the adjacent `dMiniGameWire_c` table and vtable family.
 pub unsafe fn fn_80622e00(actor: usize) -> usize {
+    let mode_select = DModeSelect::at(actor);
     // observed: Ghidra drops the `this` argument of the base constructor.
     abi_call1!(0x8006_C420, actor);
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x807D_A178));
-    abi_call1!(0x800C_8950, actor + 0x74);
-    platform::write_u32(actor + 0x20C, crate::platform::rel(0x807D_A1F8));
-    platform::write_u32(actor + 0x210, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + 0x214, crate::platform::rel(0x807D_A228));
-    platform::write_u32(actor + 0x218, crate::platform::rel(0x807D_A240));
-    platform::write_u32(actor + 0x21C, actor as u32);
-    platform::write_u32(actor + 0x220, 0);
+    platform::write_u32(actor + DModeSelect::OFFSET_VPTR, crate::platform::rel(0x807D_A178));
+    abi_call1!(0x800C_8950, actor + DModeSelect::OFFSET_LAYOUT);
+    platform::write_u32(mode_select.state_mgr_addr() as usize, crate::platform::rel(0x807D_A1F8));
+    platform::write_u32(actor + DModeSelect::OFFSET_STATE_MGR + 0x4, crate::platform::rel(0x807D_1018));
+    platform::write_u32(actor + DModeSelect::OFFSET_STATE_MGR + 0x8, crate::platform::rel(0x807D_A228));
+    platform::write_u32(actor + DModeSelect::OFFSET_STATE_MGR + 0xC, crate::platform::rel(0x807D_A240));
+    platform::write_u32(actor + DModeSelect::OFFSET_STATE_MGR + 0x10, actor as u32);
+    platform::write_u32(actor + DModeSelect::OFFSET_STATE_MGR + 0x14, 0);
     // unknown: 0x8015FC90 builds the NW4R interface wrapper.
     abi_call4!(
         0x8015_FC90,
-        actor + 0x224,
-        actor + 0x210,
-        actor + 0x214,
+        actor + DModeSelect::OFFSET_STATE_MGR + 0x18,
+        actor + DModeSelect::OFFSET_STATE_MGR + 0x4,
+        actor + DModeSelect::OFFSET_STATE_MGR + 0x8,
         crate::platform::rel(0x8082_5580u32)
     );
-    platform::write_u8(actor + 0x26C, 0);
-    platform::write_u32(actor + 0x20C, crate::platform::rel(0x807D_A1C8));
+    mode_select.set_unk_26c(0);
+    platform::write_u32(mode_select.state_mgr_addr() as usize, crate::platform::rel(0x807D_A1C8));
     actor
 }
 
@@ -237,23 +240,24 @@ pub unsafe fn fn_80622f90(this: usize, free: i32) -> usize {
 /// # Confidence
 /// high - every string pointer, count and destination field is literal.
 pub unsafe fn fn_80623170(screen: usize) -> bool {
-    let loaded = abi_call3!(0x800C_8CB0, screen + 0x74, crate::platform::rel(0x807D_A144u32), 0);
+    let mode_select = DModeSelect::at(screen);
+    let loaded = abi_call3!(0x800C_8CB0, screen + DModeSelect::OFFSET_LAYOUT, crate::platform::rel(0x807D_A144u32), 0);
     if loaded != 0 {
         // observed: the layout vtable word lives at `+0x7C`, not at `+0x74`.
-        let layout_vtable = platform::read_u32(screen + 0x7C) as usize;
+        let layout_vtable = mode_select.layout().sub_vtable() as usize;
         abi_call3!(
             platform::read_u32(layout_vtable + 0x14) as usize,
-            screen + 0x74,
+            screen + DModeSelect::OFFSET_LAYOUT,
             crate::platform::rel(0x807D_A160u32),
             0
         );
-        abi_call3!(0x800C_8FB0, screen + 0x74, crate::platform::rel(0x807D_A064u32), 5);
-        abi_call4!(0x800C_90F0, screen + 0x74, crate::platform::rel(0x807D_A0A0u32), crate::platform::rel(0x807C_6F00u32), 8);
-        abi_call5!(0x800C_8F20, screen + 0x74, crate::platform::rel(0x807D_A108u32), crate::platform::rel(0x807C_6F20u32), 0x32, 6);
+        abi_call3!(0x800C_8FB0, screen + DModeSelect::OFFSET_LAYOUT, crate::platform::rel(0x807D_A064u32), 5);
+        abi_call4!(0x800C_90F0, screen + DModeSelect::OFFSET_LAYOUT, crate::platform::rel(0x807D_A0A0u32), crate::platform::rel(0x807C_6F00u32), 8);
+        abi_call5!(0x800C_8F20, screen + DModeSelect::OFFSET_LAYOUT, crate::platform::rel(0x807D_A108u32), crate::platform::rel(0x807C_6F20u32), 0x32, 6);
         // unknown: 0x80007220 reads back the id of the animation just started.
-        platform::write_u32(screen + 0x248, abi_call1!(0x8000_7220, screen + 0x74));
-        abi_call4!(0x800C_8E40, screen + 0x74, crate::platform::rel(0x807D_A138u32), screen + 0x24C, 2);
-        abi_call4!(0x800C_8EB0, screen + 0x74, crate::platform::rel(0x807D_A140u32), screen + 0x254, 1);
+        mode_select.set_unk_248(abi_call1!(0x8000_7220, screen + DModeSelect::OFFSET_LAYOUT));
+        abi_call4!(0x800C_8E40, screen + DModeSelect::OFFSET_LAYOUT, crate::platform::rel(0x807D_A138u32), screen + 0x24C, 2);
+        abi_call4!(0x800C_8EB0, screen + DModeSelect::OFFSET_LAYOUT, crate::platform::rel(0x807D_A140u32), screen + 0x254, 1);
     }
     loaded != 0
 }
@@ -328,15 +332,16 @@ pub unsafe fn fn_80623260(this: u32) -> u32 {
 /// floats (`// inferred:` scroll offset, limit and wrap value) is not provable
 /// from the export.
 pub unsafe fn fn_806233a0(screen: usize) {
-    if platform::read_u8(screen + 0x270) == 0 {
+    let mode_select = DModeSelect::at(screen);
+    if mode_select.unk_270() == 0 {
         return;
     }
-    let text = platform::read_u32(screen + 0x254) as usize;
-    let mut offset = platform::read_f32(text + 0x2C) - platform::read_f32(screen + 0x260);
-    if offset <= platform::read_f32(screen + 0x25C) {
-        offset = platform::read_f32(screen + 0x258);
+    let text = mode_select.unk_254() as usize;
+    let mut offset = LytPane::at(text as usize).translate().x() - mode_select.unk_260();
+    if offset <= mode_select.unk_25c() {
+        offset = mode_select.unk_258();
     }
-    platform::write_f32(text + 0x2C, offset);
+    LytPane::at(text as usize).translate().set_x(offset);
     // observed: the export then re-stores `+0x30` and `+0x34` into themselves
     // (`*(int *)(iVar1 + 0x30) = *(int *)(iVar1 + 0x30)`); those two
     // self-assignments have no observable effect and are omitted.
@@ -365,10 +370,10 @@ pub unsafe fn fn_806233a0(screen: usize) {
 /// # Confidence
 /// high - four literal calls with literal animation ids.
 pub unsafe fn fn_806234d0(screen: usize) {
-    abi_call1!(0x800C_9500, screen + 0x74);
-    abi_call3!(0x800C_93D0, screen + 0x74, 1, 0);
-    abi_call3!(0x800C_93D0, screen + 0x74, 2, 0);
-    abi_call3!(0x800C_92F0, screen + 0x74, 0, 0);
+    abi_call1!(0x800C_9500, screen + DModeSelect::OFFSET_LAYOUT);
+    abi_call3!(0x800C_93D0, screen + DModeSelect::OFFSET_LAYOUT, 1, 0);
+    abi_call3!(0x800C_93D0, screen + DModeSelect::OFFSET_LAYOUT, 2, 0);
+    abi_call3!(0x800C_92F0, screen + DModeSelect::OFFSET_LAYOUT, 0, 0);
 }
 
 /// Enters `StateID_Action` once the `modeSelect_09` animation has finished.
@@ -397,8 +402,8 @@ pub unsafe fn fn_806234d0(screen: usize) {
 /// # Confidence
 /// high - the guard, the descriptor address and the dispatch are literal.
 pub unsafe fn fn_80623530(screen: usize) {
-    if abi_call1!(0x800C_9640, screen + 0x74) == 0 {
-        vmethod1(screen + 0x20C, 0x18, crate::platform::rel(0x8082_5600));
+    if abi_call1!(0x800C_9640, screen + DModeSelect::OFFSET_LAYOUT) == 0 {
+        vmethod1(screen + DModeSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_5600));
     }
 }
 
@@ -427,14 +432,15 @@ pub unsafe fn fn_80623530(screen: usize) {
 /// # Confidence
 /// high - the guard, both index offsets and the copy are literal.
 pub unsafe fn fn_806235b0(screen: usize) {
-    abi_call1!(0x800C_9500, screen + 0x74);
-    let previous = platform::read_i32(screen + 0x268);
+    let mode_select = DModeSelect::at(screen);
+    abi_call1!(0x800C_9500, screen + DModeSelect::OFFSET_LAYOUT);
+    let previous = mode_select.unk_268() as i32;
     if previous >= 0 {
-        abi_call3!(0x800C_92F0, screen + 0x74, previous + 5, 0);
+        abi_call3!(0x800C_92F0, screen + DModeSelect::OFFSET_LAYOUT, previous + 5, 0);
     }
-    let chosen = platform::read_i32(screen + 0x264);
-    platform::write_i32(screen + 0x268, chosen);
-    abi_call3!(0x800C_92F0, screen + 0x74, chosen + 1, 0);
+    let chosen = mode_select.unk_264() as i32;
+    mode_select.set_unk_268((chosen) as u32);
+    abi_call3!(0x800C_92F0, screen + DModeSelect::OFFSET_LAYOUT, chosen + 1, 0);
 }
 
 /// Enters `StateID_OnStage` once the row animation has finished.
@@ -462,8 +468,8 @@ pub unsafe fn fn_806235b0(screen: usize) {
 /// # Confidence
 /// high - guard, descriptor and dispatch are literal.
 pub unsafe fn fn_80623620(screen: usize) {
-    if abi_call2!(0x800C_9610, screen + 0x74, 0xFFFF_FFFF) == 0 {
-        vmethod1(screen + 0x20C, 0x18, crate::platform::rel(0x8082_5640));
+    if abi_call2!(0x800C_9610, screen + DModeSelect::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
+        vmethod1(screen + DModeSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_5640));
     }
 }
 
@@ -496,7 +502,8 @@ pub unsafe fn fn_80623620(screen: usize) {
 /// medium - every mask, index and descriptor is literal; the meaning of the
 /// two flag bits (`// inferred:` pad direction) is not provable here.
 pub unsafe fn fn_806236b0(screen: usize) {
-    let current = platform::read_i32(screen + 0x264);
+    let mode_select = DModeSelect::at(screen);
+    let current = mode_select.unk_264() as i32;
 
     let frame_array = platform::read_u32(0x8042_9F50) as usize;
     let player_index = platform::read_u32(0x8042_A464) as usize;
@@ -515,12 +522,12 @@ pub unsafe fn fn_806236b0(screen: usize) {
     if target == current {
         let view = platform::read_u32(0x8042_A468) as usize;
         if vmethod1(view, 0x20, 0x900) != 0 {
-            vmethod1(screen + 0x20C, 0x18, crate::platform::rel(0x8082_5680));
+            vmethod1(screen + DModeSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_5680));
         }
     } else {
-        platform::write_i32(screen + 0x264, target);
+        mode_select.set_unk_264((target) as u32);
         abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x78, 1);
-        vmethod1(screen + 0x20C, 0x18, crate::platform::rel(0x8082_5600));
+        vmethod1(screen + DModeSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_5600));
     }
 }
 
@@ -549,8 +556,8 @@ pub unsafe fn fn_806236b0(screen: usize) {
 /// # Confidence
 /// high - guard, descriptor and dispatch are literal.
 pub unsafe fn fn_806237e0(screen: usize) {
-    if abi_call2!(0x800C_9610, screen + 0x74, 0xFFFF_FFFF) == 0 {
-        vmethod1(screen + 0x20C, 0x18, crate::platform::rel(0x8082_56C0));
+    if abi_call2!(0x800C_9610, screen + DModeSelect::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
+        vmethod1(screen + DModeSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_56C0));
     }
 }
 
@@ -580,10 +587,11 @@ pub unsafe fn fn_806237e0(screen: usize) {
 /// medium - guard, stores and descriptor are literal; the two flag roles are
 /// `// inferred:` from their use in the sibling state handlers.
 pub unsafe fn fn_80623860(screen: usize) {
-    if abi_call2!(0x800C_9610, screen + 0x74, 0xFFFF_FFFF) == 0 {
-        platform::write_u8(screen + 0x26D, 0);
-        platform::write_u8(screen + 0x26F, 1);
-        vmethod1(screen + 0x20C, 0x18, crate::platform::rel(0x8082_5580));
+    let mode_select = DModeSelect::at(screen);
+    if abi_call2!(0x800C_9610, screen + DModeSelect::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
+        mode_select.set_unk_26d(0);
+        mode_select.set_unk_26f(1);
+        vmethod1(screen + DModeSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_5580));
     }
 }
 

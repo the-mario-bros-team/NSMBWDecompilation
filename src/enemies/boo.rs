@@ -6,6 +6,45 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use super::common_ag::*;
+use crate::game::layouts::{DActor, DBaseActor, DEn, DaEnTeresa, TeresaCarrier, TeresaTargetPoint};
+
+/// The float 0.0: the sign and arrival threshold and the reset value.
+const ZERO: usize = 0x80B3_1E34;
+/// daEnTeresa_c Move state record (states.txt); the wake state.
+const STATE_MOVE: usize = 0x80B7_8948;
+/// daEnTeresa_c Stop state record (states.txt); the retire state.
+const STATE_STOP: usize = 0x80B7_8988;
+/// Module data at `0x8042_9D5C`.
+const PTR_80429D5C: usize = 0x8042_9D5C;
+/// Module data at `0x80B3_1DE0`.
+const DATA_80B31DE0: usize = 0x80B3_1DE0;
+/// Module data at `0x80B3_1DE4`.
+const DATA_80B31DE4: usize = 0x80B3_1DE4;
+/// Module data at `0x80B3_1E58`.
+const DATA_80B31E58: usize = 0x80B3_1E58;
+/// Module data at `0x80B6_8008`.
+const STR_80B68008: usize = 0x80B6_8008;
+/// Module data at `0x8042_9CA8`.
+const DATA_80429CA8: usize = 0x8042_9CA8;
+/// Module data at `0x80B6_8030`.
+const STR_80B68030: u32 = 0x80B6_8030;
+/// Module data at `0x80B6_7F70`.
+const STR_80B67F70: u32 = 0x80B6_7F70;
+/// Module data at `0x80B6_7F5C`.
+const STR_80B67F5C: u32 = 0x80B6_7F5C;
+/// Module data at `0x80B6_7F78`.
+const STR_80B67F78: u32 = 0x80B6_7F78;
+/// Module data at `0x80B6_7F80`.
+const STR_80B67F80: u32 = 0x80B6_7F80;
+/// Module data at `0x80B6_7F88`.
+const STR_80B67F88: u32 = 0x80B6_7F88;
+/// Module data at `0x80B6_7F98`.
+const STR_80B67F98: u32 = 0x80B6_7F98;
+/// Module data at `0x80B6_7FA0`.
+const STR_80B67FA0: u32 = 0x80B6_7FA0;
+/// Module data at `0x80B6_7FB0`.
+const STR_80B67FB0: u32 = 0x80B6_7FB0;
 
 
 /// Runs the 300-frame retry machine of the two-phase `+0x9DE` flag.
@@ -31,31 +70,32 @@ use crate::game::enemies::*;
 /// medium - every branch, countdown value and call argument is literal; the
 /// phase/mode roles are inferred from the compared values.
 pub unsafe fn fn_80b0dc40(this: usize) {
-    if platform::read_u32(this + 0x9AC) != 0 {
-        let left = platform::read_u32(this + 0x9AC) - 1;
-        platform::write_u32(this + 0x9AC, left);
+    let teresa = DaEnTeresa::at(this);
+    if teresa.retry_countdown() != 0 {
+        let left = teresa.retry_countdown() - 1;
+        teresa.set_retry_countdown(left);
     }
 
-    if platform::read_u32(this + 0x9AC) == 0 {
-        let phase = platform::read_u16(this + 0x9DE);
+    if teresa.retry_countdown() == 0 {
+        let phase = teresa.retry_phase();
         if phase == 0 {
-            if call1(W132_FN_800B2EE0, 2) == 0 {
+            if call1(D_GAME_COM_RND_INT, 2) == 0 {
                 call2(crate::platform::rel(W132_FN_80B0CEB0), this as u32, 1);
-                platform::write_u16(this + 0x9DE, 1);
+                teresa.set_retry_phase(1);
             } else {
-                platform::write_u32(this + 0x9AC, 300);
+                teresa.set_retry_countdown(300);
             }
         } else if phase == 1 && call1(crate::platform::rel(W132_FN_80B0D150), this as u32) != 0 {
             call2(crate::platform::rel(W132_FN_80B0CEB0), this as u32, 0);
-            platform::write_u32(this + 0x9AC, 300);
-            platform::write_u16(this + 0x9DE, 0);
+            teresa.set_retry_countdown(300);
+            teresa.set_retry_phase(0);
         }
     }
 
     call1(crate::platform::rel(W132_FN_80B0C890), this as u32);
 
     if call1(crate::platform::rel(W132_FN_80B0D4D0), this as u32) != 0 {
-        let dispatch = if platform::read_u32(this + 0x9B8) == 0 {
+        let dispatch = if teresa.tail_variant() == 0 {
             call1(crate::platform::rel(W132_FN_80B0D150), this as u32) != 0
         } else {
             call2(crate::platform::rel(W132_FN_80B0CEB0), this as u32, 0);
@@ -91,18 +131,20 @@ pub unsafe fn fn_80b0dc40(this: usize) {
 /// high - both guards join the same point, the `300` and the four stores are
 /// literal. `0x80B0CD80`/`0x80B0D070` are separate untranslated TSV rows.
 pub unsafe fn fn_80b0db90(this: usize) {
-    if platform::read_u8(this + 0x9E7) == 0 {
+    let body = DBaseActor::at(this);
+    let teresa = DaEnTeresa::at(this);
+    if teresa.retired_latch() == 0 {
         let _ = call2(crate::platform::rel(W135_FN_80B0CD80), this as u32, 1);
-        if platform::read_u32(this + 0x9C4) == 0 {
+        if teresa.se_gate() == 0 {
             let mut pos = crate::platform::GuestLocal::new( [0u32; 3]);
             let _ = call2(
-                W135_FN_8006A4B0,
+                D_AUDIO_CVT_SND_OBJCT_POS,
                 pos.as_mut_ptr() as u32,
-                (this + 0xAC) as u32,
+                body.pos().addr,
             );
             let _ = call4(
-                W135_FN_80197F00,
-                platform::read_u32(W135_PTR_80429D5C),
+                SND_OBJCT_CMN_EMY_START_SOUND,
+                platform::read_u32(PTR_80429D5C),
                 0x1E4,
                 pos.as_ptr() as u32,
                 0,
@@ -111,10 +153,10 @@ pub unsafe fn fn_80b0db90(this: usize) {
     }
 
     let _ = call1(crate::platform::rel(W135_FN_80B0D070), this as u32);
-    platform::write_u8(this + 0x9E7, 0);
-    platform::write_u32(this + 0x9C8, 1);
-    platform::write_u32(this + 0x9AC, 300);
-    platform::write_u16(this + 0x9DE, 0);
+    teresa.set_retired_latch(0);
+    teresa.set_second_node_live(1);
+    teresa.set_retry_countdown(300);
+    teresa.set_retry_phase(0);
 }
 
 /// Flips the `+0x348` side byte when it disagrees with the sign of the distance
@@ -141,23 +183,24 @@ pub unsafe fn fn_80b0db90(this: usize) {
 /// extracted by `mfcr` + `rlwinm 1,31,31`, which the explicit `<` reproduces
 /// (unordered also yields 0).
 pub unsafe fn fn_80b0dd80(this: usize) {
+    let teresa = DaEnTeresa::at(this);
     let mut probe = crate::platform::GuestLocal::new( [0u32; 2]);
     let distance = call2_ret_f32(
         crate::platform::rel(W136_FN_80B0D2A0),
         this as u32,
         probe.as_mut_ptr() as u32,
     );
-    let negative = distance < read_f32(crate::platform::rel(W136_DAT_80B31E34));
+    let negative = distance < read_f32(crate::platform::rel(ZERO));
 
     if crate::game::layouts::DActor::at(this as usize).facing() != u8::from(negative)
-        && platform::read_u16(this + 0x9E0) == 0
+        && teresa.overlap_counter() == 0
     {
-        platform::write_u16(this + 0x9E0, 1);
+        teresa.set_overlap_counter(1);
         crate::game::layouts::DActor::at(this as usize).set_facing(crate::game::layouts::DActor::at(this as usize).facing() ^ 1);
     }
 
     let _ = call1(crate::platform::rel(W136_FN_80B0D0E0), this as u32);
-    platform::write_u16(this + 0x9E2, 16);
+    teresa.set_substate(16);
 }
 
 /// Teresa state step: clears the `+0x9E0` halfword and the `+0x9E7` latch.
@@ -182,11 +225,12 @@ pub unsafe fn fn_80b0dd80(this: usize) {
 /// i.e. the call runs when `+0x9E7 == 0`), which contradicts the wave-115/127
 /// prose; `0x80B0CD80` itself is still untranslated and is called by address.
 pub unsafe fn fn_80b0daf0(this: usize) {
-    platform::write_u16(this + 0x9E0, 0);
-    if platform::read_u8(this + 0x9E7) == 0 {
+    let teresa = DaEnTeresa::at(this);
+    teresa.set_overlap_counter(0);
+    if teresa.retired_latch() == 0 {
         call2(crate::platform::rel(W138_FN_80B0CD80), this as u32, 0);
     }
-    platform::write_u8(this + 0x9E7, 0);
+    teresa.set_retired_latch(0);
 }
 
 /// Forwards the frame to the tail step and the `+0x588` node.
@@ -208,8 +252,9 @@ pub unsafe fn fn_80b0daf0(this: usize) {
 /// # Confidence
 /// high - the two calls are the whole body.
 pub unsafe fn fn_80b0db50(this: usize) {
+    let teresa = DaEnTeresa::at(this);
     platform::in_frame(crate::platform::rel(0x80B0_D9A0u32), || fn_80b0d9a0(this));
-    let _ = w141_vcall0((this + 0x588) as u32, 0x1C);
+    let _ = w141_vcall0(teresa.matrix_node_addr(), 0x1C);
 }
 
 // --- 136b.11 `0x80B0DE10` `daEnTeresa_c` state step -------------------------
@@ -240,17 +285,18 @@ pub unsafe fn fn_80b0db50(this: usize) {
 /// # Confidence
 /// high - all four callees are translated and every field and store is literal.
 pub unsafe fn fn_80b0de10(this: usize) {
+    let teresa = DaEnTeresa::at(this);
     if platform::in_frame(crate::platform::rel(0x80B0_D4D0u32), || fn_80b0d4d0(this)) == 0 {
-        platform::write_u8(this + 0x9E7, 1);
-        w130_state_call(this, crate::platform::rel(W154_STATE_80B78988));
+        teresa.set_retired_latch(1);
+        w130_state_call(this, crate::platform::rel(STATE_STOP as u32));
         return;
     }
 
     platform::in_frame(crate::platform::rel(0x80B0_C890u32), || fn_80b0c890(this));
-    if platform::read_u16(this + 0x9E0) == 0 && platform::in_frame(crate::platform::rel(0x80B0_D150u32), || fn_80b0d150(this)) != 0 {
-        platform::write_u16(this + 0x9E2, 2);
-        platform::write_u32(this + 0x9C8, 0);
-        w130_state_call(this, crate::platform::rel(W154_STATE_80B78948));
+    if teresa.overlap_counter() == 0 && platform::in_frame(crate::platform::rel(0x80B0_D150u32), || fn_80b0d150(this)) != 0 {
+        teresa.set_substate(2);
+        teresa.set_second_node_live(0);
+        w130_state_call(this, crate::platform::rel(STATE_MOVE as u32));
     }
     platform::in_frame(crate::platform::rel(0x80B0_CFD0u32), || fn_80b0cfd0(this));
 }
@@ -284,9 +330,9 @@ pub unsafe fn fn_80b0de10(this: usize) {
 /// high - the two calls and the guard are literal.
 pub unsafe fn fn_80b0e310(node: usize, count: i32) -> usize {
     if node != 0 {
-        call2(FN_8015F800, node as u32, 0);
+        call2(S_STATE_ID_DT, node as u32, 0);
         if count > 0 {
-            call1(FN_802B9280, node as u32);
+            call1(DL, node as u32);
         }
     }
     node
@@ -374,17 +420,18 @@ pub unsafe fn fn_80b0e460(param_1: u32, param_2: u32) {
 /// high - the guard, the two float addresses and the clearing store are
 /// literal.
 pub unsafe fn fn_80b0c890(this: usize) -> u32 {
-    if platform::read_u16(this + 0x9E0) == 0
+    let teresa = DaEnTeresa::at(this);
+    if teresa.overlap_counter() == 0
         || call3(
             FN_80097B30,
             this as u32,
-            crate::platform::rel(EN115_DAT_80B31DE0) as u32,
-            crate::platform::rel(EN115_DAT_80B31DE4) as u32,
+            crate::platform::rel(DATA_80B31DE0) as u32,
+            crate::platform::rel(DATA_80B31DE4) as u32,
         ) == 0
     {
         0
     } else {
-        platform::write_u16(this + 0x9E0, 0);
+        teresa.set_overlap_counter(0);
         1
     }
 }
@@ -439,21 +486,22 @@ pub unsafe fn fn_80b0cfd0(this: usize) {
 /// high - the two compares (`!= 1`, then `== 0`), the `lwzu` receiver update and
 /// the three float fields are literal; the name string is in this REL.
 pub unsafe fn fn_80b0d1b0(this: usize) {
-    let gate = platform::read_u32(this + 0x9B0);
+    let teresa = DaEnTeresa::at(this);
+    let gate = teresa.effect_gate();
     if gate != 1 && gate == 0 {
         // observed: the store order into the local is `x`, `z`, `y`
         // (`+0x08`, `+0x10`, `+0x0C`); the union of the three writes is what the
         // callee reads.
         let mut point = crate::platform::GuestLocal::new( [0u32; 3]);
-        point[0] = platform::read_u32(this + 0x9A0);
-        point[2] = platform::read_u32(this + 0x9A8);
-        point[1] = (read_f32(this + 0x9A4) + read_f32(crate::platform::rel(W136_DAT_80B31E58))).to_bits();
+        point[0] = teresa.anchor_x().to_bits();
+        point[2] = teresa.anchor_z().to_bits();
+        point[1] = (teresa.anchor_y() + read_f32(crate::platform::rel(DATA_80B31E58))).to_bits();
 
-        let vtable = platform::read_u32(this + 0x7AC) as usize;
+        let vtable = platform::read_u32(teresa.effect_emitter_addr() as usize) as usize;
         let _ = call6(
             platform::read_u32(vtable + 0xA0) as usize,
-            (this + 0x7AC) as u32,
-            crate::platform::rel(W136_STR_80B68008) as u32,
+            teresa.effect_emitter_addr(),
+            crate::platform::rel(STR_80B68008) as u32,
             0,
             point.as_ptr() as u32,
             0,
@@ -487,8 +535,9 @@ pub unsafe fn fn_80b0d1b0(this: usize) {
 /// high - both slots are resolved (`+0x3F0`, `+0x3F4`), the zero test and the
 /// `(object, a, 0)` action arguments are literal.
 pub unsafe fn fn_80b0c4c0(a: u32, b: u32, carrier: usize) -> u32 {
-    let object = platform::read_u32(carrier + 4) as usize;
-    let vtable = platform::read_u32(object + 0x60) as usize;
+    let carry = TeresaCarrier::at(carrier);
+    let object = carry.carried_object() as usize;
+    let vtable = platform::read_u32(object + VPTR) as usize;
 
     // observed: the query only sets `r3`; `r4`/`r5` still hold `b`/`carrier`,
     // and the shipped callee ignores them.
@@ -526,12 +575,13 @@ pub unsafe fn fn_80b0c4c0(a: u32, b: u32, carrier: usize) -> u32 {
 /// high - the four stores and both calls are literal, including the interleaved
 /// store/call order.
 pub unsafe fn fn_80b0d070(this: usize) {
-    platform::write_u8(this + 0x674, 1);
-    let _ = call3(W137_FN_80166F40, (this + 0x6B4) as u32, 1, 0);
-    platform::write_u8(this + 0x770, 1);
-    platform::write_u8(this + 0x6AC, 1);
-    let _ = call3(W137_FN_80166F40, (this + 0x6E0) as u32, 1, 0);
-    platform::write_u8(this + 0x7A8, 1);
+    let teresa = DaEnTeresa::at(this);
+    teresa.set_unk_674(1);
+    let _ = call3(ANM_TEX_PAT_SET_PLAY_MODE, teresa.srt_a_addr(), 1, 0);
+    teresa.set_unk_770(1);
+    teresa.set_unk_6ac(1);
+    let _ = call3(ANM_TEX_PAT_SET_PLAY_MODE, teresa.srt_b_addr(), 1, 0);
+    teresa.set_unk_7a8(1);
 }
 
 /// Writes `3` into the four `+0x6xx` pad bytes.
@@ -554,12 +604,13 @@ pub unsafe fn fn_80b0d070(this: usize) {
 /// # Confidence
 /// high - [`fn_80b0d070`] with the literal `1` replaced by `3`.
 pub unsafe fn fn_80b0d0e0(this: usize) {
-    platform::write_u8(this + 0x674, 3);
-    let _ = call3(W137_FN_80166F40, (this + 0x6B4) as u32, 3, 0);
-    platform::write_u8(this + 0x770, 3);
-    platform::write_u8(this + 0x6AC, 3);
-    let _ = call3(W137_FN_80166F40, (this + 0x6E0) as u32, 3, 0);
-    platform::write_u8(this + 0x7A8, 3);
+    let teresa = DaEnTeresa::at(this);
+    teresa.set_unk_674(3);
+    let _ = call3(ANM_TEX_PAT_SET_PLAY_MODE, teresa.srt_a_addr(), 3, 0);
+    teresa.set_unk_770(3);
+    teresa.set_unk_6ac(3);
+    let _ = call3(ANM_TEX_PAT_SET_PLAY_MODE, teresa.srt_b_addr(), 3, 0);
+    teresa.set_unk_7a8(3);
 }
 
 /// Teresa registry predicate: both `+0x640` and `+0x678` handles must be bound.
@@ -586,10 +637,11 @@ pub unsafe fn fn_80b0d0e0(this: usize) {
 /// arms are literal; the callers at `0x80B0DCC4`, `0x80B0DD18` and `0x80B0DE70`
 /// confirm the `this`-only signature.
 pub unsafe fn fn_80b0d150(this: usize) -> u32 {
-    if call1(W138_FN_80169020, (this + 0x640) as u32) == 0 {
+    let teresa = DaEnTeresa::at(this);
+    if call1(FANM_IS_STOP, teresa.pattern_a_addr()) == 0 {
         return 0;
     }
-    if call1(W138_FN_80169020, (this + 0x678) as u32) == 0 {
+    if call1(FANM_IS_STOP, teresa.pattern_b_addr()) == 0 {
         return 0;
     }
     1
@@ -617,7 +669,8 @@ pub unsafe fn fn_80b0d150(this: usize) -> u32 {
 /// # Confidence
 /// high - the export is clean and agrees with the ten words line for line.
 pub unsafe fn fn_80b0c0d0(this: usize) -> u32 {
-    let _ = call1(W139_FN_8008C380, (this + 0x8D4) as u32);
+    let teresa = DaEnTeresa::at(this);
+    let _ = call1(D_CC_RELEASE, teresa.unk_8d4_addr());
     1
 }
 
@@ -663,12 +716,14 @@ pub unsafe fn fn_80b0c0d0(this: usize) -> u32 {
 /// Two specification details were corrected from the stream: the drop applies
 /// to the *third* component (z) and the lift uses `sin`, not `cos`.
 pub unsafe fn fn_80b0c540(this: usize) {
-    let node = this + 0x394;
-    let mut pos = crate::platform::GuestLocal::new( [read_f32(this + 0xAC), read_f32(this + 0xB0), read_f32(this + 0xB4)]);
+    let body = DBaseActor::at(this);
+    let teresa = DaEnTeresa::at(this);
+    let node = this + STATE_MGR;
+    let mut pos = crate::platform::GuestLocal::new( [body.pos().x(), body.pos().y(), body.pos().z()]);
     let mut angles = crate::platform::GuestLocal::new( [
-        read_i16(this + 0x100),
-        read_i16(this + 0x102),
-        read_i16(this + 0x104),
+        body.angle().x(),
+        body.angle().y(),
+        body.angle().z(),
     ]);
 
     // 1. two "does this sub-animation exist" probes through the node handle.
@@ -676,96 +731,93 @@ pub unsafe fn fn_80b0c540(this: usize) {
     if w141_vcall1(handle, 0x14, crate::platform::rel(W142_KEY_80B78988)) == 0 {
         let handle = w141_vcall0(node as u32, 0x28);
         if w141_vcall1(handle, 0x14, crate::platform::rel(W142_KEY_80B789C8)) == 0 {
-            platform::write_u16(
-                this + 0x9DC,
-                read_i16(this + 0x9DC).wrapping_add(0x400) as u16,
-            );
+            teresa.set_bob_angle((teresa.bob_angle() as i16).wrapping_add(0x400) as u16);
         }
     }
 
     // 2. lift the y and build the effective position.
     let a = w142_qr3_u16(this + 0x9DC) * read_f32(crate::platform::rel(W142_F32_80B31E50));
     pos[1] += read_f32(crate::platform::rel(W142_F32_80B31E54)) * w141_sin16(a);
-    call3(FN_80064AF0, pos.as_mut_ptr() as u32, angles.as_mut_ptr() as u32, 1);
+    call3(D_ACTOR_CHANGE_POS_ANGLE, pos.as_mut_ptr() as u32, angles.as_mut_ptr() as u32, 1);
 
     // 3. primary node.
     let _ = call4_f64x3(
-        FN_801C0BD0,
+        PSMTX_TRANS,
         pos[0] as f64,
         pos[1] as f64,
         pos[2] as f64,
-        (this + 0x7C) as u32,
+        body.matrix_addr(),
     );
     let mut yaw = crate::platform::GuestLocal::new( [angles[1] as u16]);
-    call2(FN_8016EDD0, (this + 0x7C) as u32, yaw.as_mut_ptr() as u32);
+    call2(M_MTX_YROT_M, body.matrix_addr(), yaw.as_mut_ptr() as u32);
     let mut pitch = crate::platform::GuestLocal::new( [angles[0] as u16]);
-    call2(FN_8016ECB0, (this + 0x7C) as u32, pitch.as_mut_ptr() as u32);
+    call2(M_MTX_XROT_M, body.matrix_addr(), pitch.as_mut_ptr() as u32);
     let mut roll = crate::platform::GuestLocal::new( [angles[2] as u16]);
-    call2(FN_8016EEF0, (this + 0x7C) as u32, roll.as_mut_ptr() as u32);
-    call2(FN_8016A170, (this + 0x588) as u32, (this + 0x7C) as u32);
-    call2(FN_8016A150, (this + 0x588) as u32, (this + 0xDC) as u32);
-    call2(FN_8016A1A0, (this + 0x588) as u32, 0);
-    call1(FN_80168400, (this + 0x588) as u32);
+    call2(M_MTX_ZROT_M, body.matrix_addr(), roll.as_mut_ptr() as u32);
+    call2(SCN_LEAF_SET_LOCAL_MTX, teresa.matrix_node_addr(), body.matrix_addr());
+    call2(SCN_LEAF_SET_SCALE, teresa.matrix_node_addr(), body.scale().addr);
+    call2(SCN_LEAF_CALC, teresa.matrix_node_addr(), 0);
+    call1(BMDL_GET_RES_MDL, teresa.matrix_node_addr());
 
     let mut matrix = crate::platform::GuestLocal::new( [0u32; 12]);
-    call3(FN_80168180, (this + 0x588) as u32, 3, matrix.as_mut_ptr() as u32);
-    platform::write_u32(this + 0x988, matrix[3]);
-    platform::write_u32(this + 0x98C, matrix[7]);
-    platform::write_u32(this + 0x990, matrix[11]);
-    call3(FN_80168180, (this + 0x588) as u32, 0, matrix.as_mut_ptr() as u32);
-    platform::write_u32(this + 0x9A0, matrix[3]);
-    platform::write_u32(this + 0x9A4, matrix[7]);
-    platform::write_u32(this + 0x9A8, matrix[11]);
+    call3(BMDL_GET_NODE_WORLD_MTX, teresa.matrix_node_addr(), 3, matrix.as_mut_ptr() as u32);
+    teresa.set_triad_x(f32::from_bits(matrix[3]));
+    teresa.set_triad_y(f32::from_bits(matrix[7]));
+    teresa.set_triad_z(f32::from_bits(matrix[11]));
+    call3(BMDL_GET_NODE_WORLD_MTX, teresa.matrix_node_addr(), 0, matrix.as_mut_ptr() as u32);
+    teresa.set_anchor_x(f32::from_bits(matrix[3]));
+    teresa.set_anchor_y(f32::from_bits(matrix[7]));
+    teresa.set_anchor_z(f32::from_bits(matrix[11]));
 
-    if platform::read_u32(this + 0x9C8) != 0 {
+    if teresa.second_node_live() != 0 {
         let _ = call4_f64x3(
-            FN_801C0BD0,
+            PSMTX_TRANS,
             pos[0] as f64,
             pos[1] as f64,
             pos[2] as f64,
-            (this + 0x7C) as u32,
+            body.matrix_addr(),
         );
         let mut yaw = crate::platform::GuestLocal::new( [angles[1] as u16]);
-        call2(FN_8016EDD0, (this + 0x7C) as u32, yaw.as_mut_ptr() as u32);
+        call2(M_MTX_YROT_M, body.matrix_addr(), yaw.as_mut_ptr() as u32);
         let mut pitch = crate::platform::GuestLocal::new( [angles[0] as u16]);
-        call2(FN_8016ECB0, (this + 0x7C) as u32, pitch.as_mut_ptr() as u32);
+        call2(M_MTX_XROT_M, body.matrix_addr(), pitch.as_mut_ptr() as u32);
         let mut roll = crate::platform::GuestLocal::new( [angles[2] as u16]);
-        call2(FN_8016EEF0, (this + 0x7C) as u32, roll.as_mut_ptr() as u32);
-        call2(FN_8016A170, (this + 0x5C8) as u32, (this + 0x7C) as u32);
-        call2(FN_8016A150, (this + 0x5C8) as u32, (this + 0xDC) as u32);
-        call2(FN_8016A1A0, (this + 0x5C8) as u32, 0);
+        call2(M_MTX_ZROT_M, body.matrix_addr(), roll.as_mut_ptr() as u32);
+        call2(SCN_LEAF_SET_LOCAL_MTX, teresa.matrix_node_b_addr(), body.matrix_addr());
+        call2(SCN_LEAF_SET_SCALE, teresa.matrix_node_b_addr(), body.scale().addr);
+        call2(SCN_LEAF_CALC, teresa.matrix_node_b_addr(), 0);
     }
 
     // 4. drop the copied triad and commit the second node.
     let mut triad = crate::platform::GuestLocal::new( [
-        read_f32(this + 0x988),
-        read_f32(this + 0x98C),
-        read_f32(this + 0x990),
+        teresa.triad_x(),
+        teresa.triad_y(),
+        teresa.triad_z(),
     ]);
-    let drop = if platform::read_u32(this + 0x9D0) == 1 {
-        read_f32(crate::platform::rel(W142_F32_80B31E58)) * read_f32(this + 0xE4)
+    let drop = if teresa.unk_9d0() == 1 {
+        read_f32(crate::platform::rel(W142_F32_80B31E58)) * body.scale().z()
     } else {
         read_f32(crate::platform::rel(W142_F32_80B31E58))
     };
     triad[2] -= drop;
     let mut flat = crate::platform::GuestLocal::new( [0i16; 3]);
-    call3(FN_80064AF0, triad.as_mut_ptr() as u32, flat.as_mut_ptr() as u32, 1);
+    call3(D_ACTOR_CHANGE_POS_ANGLE, triad.as_mut_ptr() as u32, flat.as_mut_ptr() as u32, 1);
     let _ = call4_f64x3(
-        FN_801C0BD0,
+        PSMTX_TRANS,
         triad[0] as f64,
         triad[1] as f64,
         triad[2] as f64,
-        (this + 0x7C) as u32,
+        body.matrix_addr(),
     );
     let mut yaw = crate::platform::GuestLocal::new( [0u16]);
-    call2(FN_8016EDD0, (this + 0x7C) as u32, yaw.as_mut_ptr() as u32);
+    call2(M_MTX_YROT_M, body.matrix_addr(), yaw.as_mut_ptr() as u32);
     let mut pitch = crate::platform::GuestLocal::new( [0u16]);
-    call2(FN_8016ECB0, (this + 0x7C) as u32, pitch.as_mut_ptr() as u32);
+    call2(M_MTX_XROT_M, body.matrix_addr(), pitch.as_mut_ptr() as u32);
     let mut roll = crate::platform::GuestLocal::new( [0u16]);
-    call2(FN_8016EEF0, (this + 0x7C) as u32, roll.as_mut_ptr() as u32);
-    call2(FN_8016A170, (this + 0x548) as u32, (this + 0x7C) as u32);
-    call2(FN_8016A150, (this + 0x548) as u32, (this + 0xDC) as u32);
-    call2(FN_8016A1A0, (this + 0x548) as u32, 0);
+    call2(M_MTX_ZROT_M, body.matrix_addr(), roll.as_mut_ptr() as u32);
+    call2(SCN_LEAF_SET_LOCAL_MTX, teresa.fog_node_addr(), body.matrix_addr());
+    call2(SCN_LEAF_SET_SCALE, teresa.fog_node_addr(), body.scale().addr);
+    call2(SCN_LEAF_CALC, teresa.fog_node_addr(), 0);
 }
 
 /// Picks the nearest live player in front of the actor.
@@ -800,19 +852,24 @@ pub unsafe fn fn_80b0c540(this: usize) {
 /// filter and the `1e9` seed are literal; the two constants used for the
 /// compare (`0x80B31E34`, `0x80B31E88`) were read out of the image.
 pub unsafe fn fn_80b0d380(this: usize) -> usize {
+    let act = DActor::at(this);
+    let body = DBaseActor::at(this);
+    let teresa = DaEnTeresa::at(this);
     let mut best = 0usize;
     let mut best_d = read_f32(crate::platform::rel(W142_F32_80B31E88));
     // `lbz r4,0x80429CA8`: the player mask is a byte.
-    let mask = platform::read_u8(W142_DAT_80429CA8) as u32;
-    let side = platform::read_u8(this + 0x348);
-    let strict = platform::read_u32(this + 0x9D0) == 1;
-    let px = read_f32(this + 0xAC);
+    let mask = platform::read_u8(DATA_80429CA8) as u32;
+    let side = act.facing();
+    let strict = teresa.unk_9d0() == 1;
+    let px = body.pos().x();
 
     let mut slot = 0u32;
     while slot < 4 {
-        let player = call1(FN_8005F900, slot) as usize;
+        let player = call1(DA_PY_MNG_GET_PLAYER, slot) as usize;
+        let player_act = DActor::at(player as usize);
+        let player_body = DBaseActor::at(player as usize);
         if player != 0 && (mask & ((1u64 << ((slot & 0xFF) & 63)) as u32)) != 0 {
-            let d = px - (read_f32(player + 0xAC) + read_f32(player + 0xD0));
+            let d = px - (player_body.pos().x() + player_body.center_offset().x());
             let mut keep = false;
             if side == 0 {
                 if d < read_f32(crate::platform::rel(W142_F32_80B31E34)) {
@@ -825,7 +882,7 @@ pub unsafe fn fn_80b0d380(this: usize) -> usize {
                 // `xor. r0,r4,r5; beq` (0x7C802A79, once misprinted `xnor`): with
                 // `+0x9D0 == 1` a player is kept only when its `+0x348` byte
                 // equals this actor's.
-                if strict && platform::read_u8(player + 0x348) != side {
+                if strict && player_act.facing() != side {
                     keep = false;
                 }
                 if keep && d.abs() < best_d {
@@ -840,7 +897,7 @@ pub unsafe fn fn_80b0d380(this: usize) -> usize {
     if best == 0 {
         // `addi r4,r1,8`: the query fills a two-float slot of this frame.
         let mut point = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 2]);
-        best = call2(W142_FN_80064740, this as u32, point.as_mut_ptr() as u32) as usize;
+        best = call2(D_ACTOR_SEARCH_NEAR_PLAYER, this as u32, point.as_mut_ptr() as u32) as usize;
     }
     best
 }
@@ -877,22 +934,23 @@ pub unsafe fn fn_80b0d380(this: usize) -> usize {
 /// of the two words (`+0xD4` as a y bias, `+0x9E6` as a table index) is
 /// inferred from the table values.
 pub unsafe fn fn_80b0d2a0(this: usize, out: usize) -> f32 {
+    let aim = TeresaTargetPoint::at(out);
+    let body = DBaseActor::at(this);
+    let teresa = DaEnTeresa::at(this);
     let target = platform::in_frame(crate::platform::rel(0x80B0_D380u32), || fn_80b0d380(this));
+    let target_body = DBaseActor::at(target as usize);
     let mut delta = read_f32(crate::platform::rel(W142_F32_80B31E34));
     if target != 0 {
-        let ty = read_f32(target + 0xB0);
-        let bias = read_f32(target + 0xD4);
-        write_f32(out, read_f32(target + 0xAC));
-        if platform::read_u32(this + 0x9D0) == 0 {
-            let idx = platform::read_u8(this + 0x9E6) as usize;
-            write_f32(
-                out + 4,
-                ty + bias + read_f32(crate::platform::rel(W142_TABLE_80B31E68) + 4 * idx),
-            );
+        let ty = target_body.pos().y();
+        let bias = target_body.center_offset().y();
+        write_f32(out, target_body.pos().x());
+        if teresa.unk_9d0() == 0 {
+            let idx = teresa.table_index() as usize;
+            aim.set_point_y(ty + bias + read_f32(crate::platform::rel(W142_TABLE_80B31E68) + 4 * idx));
         } else {
-            write_f32(out + 4, (ty + bias) - read_f32(crate::platform::rel(W142_F32_80B31E38)));
+            aim.set_point_y((ty + bias) - read_f32(crate::platform::rel(W142_F32_80B31E38)));
         }
-        delta = read_f32(out) - read_f32(this + 0xAC);
+        delta = read_f32(out) - body.pos().x();
     }
     delta
 }
@@ -930,28 +988,32 @@ pub unsafe fn fn_80b0d2a0(this: usize, out: usize) -> f32 {
 /// and the six-argument vtable call are literal; `0x80B0D6E0` has no export, so
 /// only its call position is established.
 pub unsafe fn fn_80b0d9a0(this: usize) {
+    let body = DBaseActor::at(this);
+    let en = DEn::at(this);
+    let teresa = DaEnTeresa::at(this);
     let mut arrived = false;
     let target = platform::in_frame(crate::platform::rel(0x80B0_D380u32), || fn_80b0d380(this));
+    let target_body = DBaseActor::at(target as usize);
     if target == 0 {
         return;
     }
-    let tx = read_f32(target + 0xAC);
-    if tx - read_f32(this + 0xAC) == read_f32(crate::platform::rel(W142_F32_80B31E34)) {
+    let tx = target_body.pos().x();
+    if tx - body.pos().x() == read_f32(crate::platform::rel(W142_F32_80B31E34)) {
         arrived = true;
     } else if call1(crate::platform::rel(W142_FN_80B0D6E0), this as u32) == 0 {
-        let object = (this + 0x7AC) as u32;
+        let object = teresa.effect_emitter_addr();
         let vtable = platform::read_u32(object as usize) as usize;
         let entry = platform::read_u32(vtable + 0xA0) as usize;
         let f = crate::platform::guest_fn!(entry, fn(u32, u32, u32, u32, u32, u32));
-        f(object, crate::platform::rel(W142_STR_80B68030), 0, (this + 0x988) as u32, 0, 0);
+        f(object, crate::platform::rel(STR_80B68030), 0, (this + 0x988) as u32, 0, 0);
 
-        call1(FN_8006CD40, this as u32);
-        if platform::read_u16(this + 0x9E2) == 1 {
+        call1(D_BASE_ACTOR_POS_MOVE, this as u32);
+        if teresa.substate() == 1 {
             // `addi r3,r1,8`: the original's own slot.
             let mut pos = crate::platform::GuestLocal::at_frame_unwritten(8, [0f32; 3]);
-            call2(FN_8006A4B0, pos.as_mut_ptr() as u32, (this + 0xAC) as u32);
+            call2(D_AUDIO_CVT_SND_OBJCT_POS, pos.as_mut_ptr() as u32, body.pos().addr);
             let _ = call4(
-                FN_80197F00,
+                SND_OBJCT_CMN_EMY_START_SOUND,
                 platform::read_u32(DAT_80429D5C),
                 0x1E3,
                 pos.as_mut_ptr() as u32,
@@ -964,15 +1026,14 @@ pub unsafe fn fn_80b0d9a0(this: usize) {
 
     if arrived {
         let zero = read_f32(crate::platform::rel(W142_F32_80B31E34));
-        write_f32(this + 0xE8, zero);
-        write_f32(this + 0xEC, zero);
-        platform::write_u16(this + 0x500, 4);
-        platform::write_u16(this + 0x9E2, 0x10);
+        body.speed().set_x(zero);
+        body.speed().set_y(zero);
+        en.set_timer_0(4);
+        teresa.set_substate(0x10);
         // `lwz r12,0x60(r29)` / `lwz r12,0xD4(r12)` with `r3 = this`: the
         // actor's vtable is at `+0x60`, but the call's `this` is the actor.
-        let vtable = platform::read_u32(this + 0x60) as usize;
         call2(
-            platform::read_u32(vtable + 0xD4) as usize,
+            vmethod(this, VPTR, 0xD4),
             this as u32,
             crate::platform::rel(W142_KEY_80B78988),
         );
@@ -1012,9 +1073,10 @@ pub unsafe fn fn_80b0d9a0(this: usize) {
 /// high - the binder is straight-line and all eight name strings are in the
 /// image; the A-set pattern is `wait`, not `teresaA`.
 pub unsafe fn fn_80b0c900(this: usize) {
+    let teresa = DaEnTeresa::at(this);
     call5(
-        FN_800690C0,
-        (this + 0x528) as u32,
+        D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
+        teresa.model_loader_addr(),
         0xFFFF_FFFF,
         platform::read_u32(DAT_80377C48),
         0,
@@ -1022,283 +1084,283 @@ pub unsafe fn fn_80b0c900(this: usize) {
     );
 
     let brres = call3(
-        FN_800DF180,
+        D_RES_GET_RES,
         platform::read_u32(DAT_8042A038).wrapping_add(4),
-        crate::platform::rel(W145_STR_80B67F70),
-        crate::platform::rel(W145_STR_80B67F5C),
+        crate::platform::rel(STR_80B67F70),
+        crate::platform::rel(STR_80B67F5C),
     );
-    platform::write_u32(this + 0x544, brres);
+    teresa.set_brres(brres);
 
     // --- set A ---
-    let mut chr_a = crate::platform::GuestLocal::new( [call2(FN_80239E30, (this + 0x544) as u32, crate::platform::rel(W145_STR_80B67F78))]);
+    let mut chr_a = crate::platform::GuestLocal::new( [call2(RES_FILE_GET_RES_MDL, (this + 0x544) as u32, crate::platform::rel(STR_80B67F78))]);
     call6(
-        FN_80169D90,
-        (this + 0x588) as u32,
+        MDL_CREATE,
+        teresa.matrix_node_addr(),
         chr_a.as_mut_ptr() as u32,
-        (this + 0x528) as u32,
+        teresa.model_loader_addr(),
         99,
         1,
         0,
     );
-    call1(W145_FN_80064BD0, (this + 0x588) as u32);
+    call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, teresa.matrix_node_addr());
 
-    let mut pat_a = crate::platform::GuestLocal::new( [call2(FN_8023A0B0, (this + 0x544) as u32, crate::platform::rel(W145_STR_80B67F80))]);
+    let mut pat_a = crate::platform::GuestLocal::new( [call2(RES_FILE_GET_RES_ANM_CHR, (this + 0x544) as u32, crate::platform::rel(STR_80B67F80))]);
     call5(
-        FN_801650D0,
-        (this + 0x640) as u32,
+        ANM_CHR_CREATE,
+        teresa.pattern_a_addr(),
         chr_a.as_ptr() as u32,
         pat_a.as_mut_ptr() as u32,
-        (this + 0x528) as u32,
+        teresa.model_loader_addr(),
         0,
     );
     call4(
-        FN_801651F0,
-        (this + 0x640) as u32,
-        (this + 0x588) as u32,
+        ANM_CHR_SET_ANM,
+        teresa.pattern_a_addr(),
+        teresa.matrix_node_addr(),
         pat_a.as_ptr() as u32,
         0,
     );
     call3_f64(
-        FN_80169F80,
+        MDL_SET_ANM,
         read_f32(crate::platform::rel(W145_F32_80B31E5C)) as f64,
-        (this + 0x588) as u32,
-        (this + 0x640) as u32,
+        teresa.matrix_node_addr(),
+        teresa.pattern_a_addr(),
     );
     call2_f64(
-        FN_801680E0,
+        BANM_SET_RATE,
         read_f32(crate::platform::rel(W145_F32_80B31E5C)) as f64,
-        (this + 0x640) as u32,
+        teresa.pattern_a_addr(),
     );
 
-    let mut srt_a = crate::platform::GuestLocal::new( [call2(FN_8023A200, (this + 0x544) as u32, crate::platform::rel(W145_STR_80B67F88))]);
+    let mut srt_a = crate::platform::GuestLocal::new( [call2(RES_FILE_GET_RES_ANM_TEX_PAT, (this + 0x544) as u32, crate::platform::rel(STR_80B67F88))]);
     call6(
-        FN_80166830,
-        (this + 0x6B4) as u32,
+        ANM_TEX_PAT_CREATE,
+        teresa.srt_a_addr(),
         chr_a.as_ptr() as u32,
         srt_a.as_mut_ptr() as u32,
-        (this + 0x528) as u32,
+        teresa.model_loader_addr(),
         0,
         1,
     );
     call5(
-        FN_80166BD0,
-        (this + 0x6B4) as u32,
-        (this + 0x588) as u32,
+        ANM_TEX_PAT_SET_ANM,
+        teresa.srt_a_addr(),
+        teresa.matrix_node_addr(),
         srt_a.as_ptr() as u32,
         0,
         1,
     );
-    let holder = this + 0x588;
+    let holder = teresa.matrix_node_addr() as usize;
     let vtable = platform::read_u32(holder) as usize;
     call2(
         platform::read_u32(vtable + 0x18) as usize,
         holder as u32,
-        (this + 0x6B4) as u32,
+        teresa.srt_a_addr(),
     );
     call3_f64(
-        FN_80166F10,
+        ANM_TEX_PAT_SET_RATE,
         read_f32(crate::platform::rel(W145_F32_80B31E5C)) as f64,
-        (this + 0x6B4) as u32,
+        teresa.srt_a_addr(),
         0,
     );
-    call2(W145_FN_80166D10, (this + 0x6B4) as u32, 0);
+    call2(ANM_TEX_PAT_RELEASE_ANM, teresa.srt_a_addr(), 0);
 
-    let mut vis_a = crate::platform::GuestLocal::new( [call2(W145_FN_8023A120, (this + 0x544) as u32, crate::platform::rel(W145_STR_80B67F88))]);
+    let mut vis_a = crate::platform::GuestLocal::new( [call2(RES_FILE_GET_RES_ANM_VIS, (this + 0x544) as u32, crate::platform::rel(STR_80B67F88))]);
     call5(
-        W145_FN_80167C40,
-        (this + 0x73C) as u32,
+        ANM_VIS_CREATE,
+        teresa.vis_a_addr(),
         chr_a.as_ptr() as u32,
         vis_a.as_mut_ptr() as u32,
-        (this + 0x528) as u32,
+        teresa.model_loader_addr(),
         0,
     );
     call4(
-        W145_FN_80167D60,
-        (this + 0x73C) as u32,
-        (this + 0x588) as u32,
+        ANM_VIS_SET_ANM,
+        teresa.vis_a_addr(),
+        teresa.matrix_node_addr(),
         vis_a.as_ptr() as u32,
         1,
     );
     call3_f64(
-        FN_80169F80,
+        MDL_SET_ANM,
         read_f32(crate::platform::rel(W145_F32_80B31E5C)) as f64,
-        (this + 0x588) as u32,
-        (this + 0x73C) as u32,
+        teresa.matrix_node_addr(),
+        teresa.vis_a_addr(),
     );
     call2_f64(
-        FN_801680E0,
+        BANM_SET_RATE,
         read_f32(crate::platform::rel(W145_F32_80B31E5C)) as f64,
-        (this + 0x73C) as u32,
+        teresa.vis_a_addr(),
     );
 
     // --- set B ---
-    let mut chr_b = crate::platform::GuestLocal::new( [call2(FN_80239E30, (this + 0x544) as u32, crate::platform::rel(W145_STR_80B67F98))]);
+    let mut chr_b = crate::platform::GuestLocal::new( [call2(RES_FILE_GET_RES_MDL, (this + 0x544) as u32, crate::platform::rel(STR_80B67F98))]);
     call6(
-        FN_80169D90,
-        (this + 0x5C8) as u32,
+        MDL_CREATE,
+        teresa.matrix_node_b_addr(),
         chr_b.as_mut_ptr() as u32,
-        (this + 0x528) as u32,
+        teresa.model_loader_addr(),
         99,
         1,
         0,
     );
-    call1(W145_FN_80064BD0, (this + 0x5C8) as u32);
+    call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, teresa.matrix_node_b_addr());
 
-    let mut pat_b = crate::platform::GuestLocal::new( [call2(FN_8023A0B0, (this + 0x544) as u32, crate::platform::rel(W145_STR_80B67FA0))]);
+    let mut pat_b = crate::platform::GuestLocal::new( [call2(RES_FILE_GET_RES_ANM_CHR, (this + 0x544) as u32, crate::platform::rel(STR_80B67FA0))]);
     call5(
-        FN_801650D0,
-        (this + 0x678) as u32,
+        ANM_CHR_CREATE,
+        teresa.pattern_b_addr(),
         chr_b.as_ptr() as u32,
         pat_b.as_mut_ptr() as u32,
-        (this + 0x528) as u32,
+        teresa.model_loader_addr(),
         0,
     );
     call4(
-        FN_801651F0,
-        (this + 0x678) as u32,
-        (this + 0x5C8) as u32,
+        ANM_CHR_SET_ANM,
+        teresa.pattern_b_addr(),
+        teresa.matrix_node_b_addr(),
         pat_b.as_ptr() as u32,
         1,
     );
     call3_f64(
-        FN_80169F80,
+        MDL_SET_ANM,
         read_f32(crate::platform::rel(W145_F32_80B31E5C)) as f64,
-        (this + 0x5C8) as u32,
-        (this + 0x678) as u32,
+        teresa.matrix_node_b_addr(),
+        teresa.pattern_b_addr(),
     );
     call2_f64(
-        FN_801680E0,
+        BANM_SET_RATE,
         read_f32(crate::platform::rel(W145_F32_80B31E5C)) as f64,
-        (this + 0x678) as u32,
+        teresa.pattern_b_addr(),
     );
 
-    let mut srt_b = crate::platform::GuestLocal::new( [call2(FN_8023A200, (this + 0x544) as u32, crate::platform::rel(W145_STR_80B67FA0))]);
+    let mut srt_b = crate::platform::GuestLocal::new( [call2(RES_FILE_GET_RES_ANM_TEX_PAT, (this + 0x544) as u32, crate::platform::rel(STR_80B67FA0))]);
     call6(
-        FN_80166830,
-        (this + 0x6E0) as u32,
+        ANM_TEX_PAT_CREATE,
+        teresa.srt_b_addr(),
         chr_b.as_ptr() as u32,
         srt_b.as_mut_ptr() as u32,
-        (this + 0x528) as u32,
+        teresa.model_loader_addr(),
         0,
         1,
     );
     call5(
-        FN_80166BD0,
-        (this + 0x6E0) as u32,
-        (this + 0x5C8) as u32,
+        ANM_TEX_PAT_SET_ANM,
+        teresa.srt_b_addr(),
+        teresa.matrix_node_b_addr(),
         srt_b.as_ptr() as u32,
         0,
         1,
     );
-    let holder = this + 0x5C8;
+    let holder = teresa.matrix_node_b_addr() as usize;
     let vtable = platform::read_u32(holder) as usize;
     call2(
         platform::read_u32(vtable + 0x18) as usize,
         holder as u32,
-        (this + 0x6E0) as u32,
+        teresa.srt_b_addr(),
     );
     call3_f64(
-        FN_80166F10,
+        ANM_TEX_PAT_SET_RATE,
         read_f32(crate::platform::rel(W145_F32_80B31E5C)) as f64,
-        (this + 0x6E0) as u32,
+        teresa.srt_b_addr(),
         0,
     );
 
-    let mut vis_b = crate::platform::GuestLocal::new( [call2(W145_FN_8023A120, (this + 0x544) as u32, crate::platform::rel(W145_STR_80B67FA0))]);
+    let mut vis_b = crate::platform::GuestLocal::new( [call2(RES_FILE_GET_RES_ANM_VIS, (this + 0x544) as u32, crate::platform::rel(STR_80B67FA0))]);
     call5(
-        W145_FN_80167C40,
-        (this + 0x774) as u32,
+        ANM_VIS_CREATE,
+        teresa.vis_b_addr(),
         chr_b.as_ptr() as u32,
         vis_b.as_mut_ptr() as u32,
-        (this + 0x528) as u32,
+        teresa.model_loader_addr(),
         0,
     );
     call4(
-        W145_FN_80167D60,
-        (this + 0x774) as u32,
-        (this + 0x5C8) as u32,
+        ANM_VIS_SET_ANM,
+        teresa.vis_b_addr(),
+        teresa.matrix_node_b_addr(),
         vis_b.as_ptr() as u32,
         1,
     );
     call3_f64(
-        FN_80169F80,
+        MDL_SET_ANM,
         read_f32(crate::platform::rel(W145_F32_80B31E5C)) as f64,
-        (this + 0x5C8) as u32,
-        (this + 0x774) as u32,
+        teresa.matrix_node_b_addr(),
+        teresa.vis_b_addr(),
     );
     call2_f64(
-        FN_801680E0,
+        BANM_SET_RATE,
         read_f32(crate::platform::rel(W145_F32_80B31E5C)) as f64,
-        (this + 0x774) as u32,
+        teresa.vis_b_addr(),
     );
 
     // --- fog set ---
-    let mut fog = crate::platform::GuestLocal::new( [call2(FN_80239E30, (this + 0x544) as u32, crate::platform::rel(W145_STR_80B67FB0))]);
+    let mut fog = crate::platform::GuestLocal::new( [call2(RES_FILE_GET_RES_MDL, (this + 0x544) as u32, crate::platform::rel(STR_80B67FB0))]);
     call6(
-        FN_80169D90,
-        (this + 0x548) as u32,
+        MDL_CREATE,
+        teresa.fog_node_addr(),
         fog.as_mut_ptr() as u32,
-        (this + 0x528) as u32,
+        teresa.model_loader_addr(),
         0x224,
         1,
         0,
     );
-    call1(W145_FN_80064BD0, (this + 0x548) as u32);
+    call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, teresa.fog_node_addr());
 
-    let mut fog_pat = crate::platform::GuestLocal::new( [call2(FN_8023A0B0, (this + 0x544) as u32, crate::platform::rel(W145_STR_80B67FB0))]);
+    let mut fog_pat = crate::platform::GuestLocal::new( [call2(RES_FILE_GET_RES_ANM_CHR, (this + 0x544) as u32, crate::platform::rel(STR_80B67FB0))]);
     call5(
-        FN_801650D0,
-        (this + 0x608) as u32,
+        ANM_CHR_CREATE,
+        teresa.fog_pattern_addr(),
         fog.as_ptr() as u32,
         fog_pat.as_mut_ptr() as u32,
-        (this + 0x528) as u32,
+        teresa.model_loader_addr(),
         0,
     );
     call4(
-        FN_801651F0,
-        (this + 0x608) as u32,
-        (this + 0x548) as u32,
+        ANM_CHR_SET_ANM,
+        teresa.fog_pattern_addr(),
+        teresa.fog_node_addr(),
         fog_pat.as_ptr() as u32,
         0,
     );
     call3_f64(
-        FN_80169F80,
+        MDL_SET_ANM,
         read_f32(crate::platform::rel(W145_F32_80B31E5C)) as f64,
-        (this + 0x548) as u32,
-        (this + 0x608) as u32,
+        teresa.fog_node_addr(),
+        teresa.fog_pattern_addr(),
     );
     call2_f64(
-        FN_801680E0,
+        BANM_SET_RATE,
         read_f32(crate::platform::rel(W145_F32_80B31E5C)) as f64,
-        (this + 0x608) as u32,
+        teresa.fog_pattern_addr(),
     );
 
-    let mut fog_srt = crate::platform::GuestLocal::new( [call2(FN_8023A270, (this + 0x544) as u32, crate::platform::rel(W145_STR_80B67FB0))]);
+    let mut fog_srt = crate::platform::GuestLocal::new( [call2(RES_FILE_GET_RES_ANM_TEX_SRT, (this + 0x544) as u32, crate::platform::rel(STR_80B67FB0))]);
     call6(
-        FN_80167420,
-        (this + 0x710) as u32,
+        ANM_TEX_SRT_CREATE,
+        teresa.fog_srt_addr(),
         fog.as_ptr() as u32,
         fog_srt.as_mut_ptr() as u32,
-        (this + 0x528) as u32,
+        teresa.model_loader_addr(),
         0,
         1,
     );
     call5(
-        FN_80167800,
-        (this + 0x710) as u32,
-        (this + 0x548) as u32,
+        ANM_TEX_SRT_SET_ANM,
+        teresa.fog_srt_addr(),
+        teresa.fog_node_addr(),
         fog_srt.as_ptr() as u32,
         0,
         0,
     );
     call3_f64(
-        FN_80169F80,
+        MDL_SET_ANM,
         read_f32(crate::platform::rel(W145_F32_80B31E5C)) as f64,
-        (this + 0x548) as u32,
-        (this + 0x710) as u32,
+        teresa.fog_node_addr(),
+        teresa.fog_srt_addr(),
     );
 
-    call1(FN_800690E0, (this + 0x528) as u32);
+    call1(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, teresa.model_loader_addr());
 }
 
 // --- 129b.3 `0x80B0D6E0` turn-order heading/pitch governor ------------------
@@ -1336,28 +1398,32 @@ pub unsafe fn fn_80b0c900(this: usize) {
 /// high - the tables, clamps, `0xE38` bound and call order are literal; the
 /// `f31` save in the prologue is a spill, not an incoming float.
 pub unsafe fn fn_80b0d6e0(this: usize) -> u32 {
+    let act = DActor::at(this);
+    let body = DBaseActor::at(this);
+    let en = DEn::at(this);
+    let teresa = DaEnTeresa::at(this);
     let mut target = crate::platform::GuestLocal::new( [0u32; 2]);
     let distance = platform::in_frame(crate::platform::rel(0x80B0_D2A0u32), || fn_80b0d2a0(this, target.as_mut_ptr() as usize));
 
     if call1(crate::platform::rel(0x80B0_D4D0), this as u32) == 0 {
         return 1;
     }
-    if platform::read_u16(this + 0x9E2) != 0 {
+    if teresa.substate() != 0 {
         return 0;
     }
 
     let side = if distance < 0.0 { 1u32 } else { 0 };
-    if platform::read_u8(this + 0x348) as u32 != side
-        && platform::read_u16(this + 0x9E0) == 0
+    if act.facing() as u32 != side
+        && teresa.overlap_counter() == 0
     {
-        platform::write_u16(this + 0x9E0, 1);
-        platform::write_u8(this + 0x348, platform::read_u8(this + 0x348) ^ 1);
+        teresa.set_overlap_counter(1);
+        act.set_facing(act.facing() ^ 1);
     }
 
-    if platform::read_u16(this + 0x500) == 0 && platform::read_u16(this + 0x9E0) == 0 {
-        let idx = ((platform::read_i32(this + 0x9D4) * 2 + side as i32) & 0xFF) as usize;
+    if en.timer_0() == 0 && teresa.overlap_counter() == 0 {
+        let idx = ((teresa.limit_index() * 2 + side as i32) & 0xFF) as usize;
         let limit = read_f32(crate::platform::rel(0x80B3_1E90) + idx * 4);
-        let mut tilt = read_f32(this + 0xE8);
+        let mut tilt = body.speed().x();
         let mut carry = false;
         if side == 0 {
             if limit < tilt {
@@ -1373,18 +1439,18 @@ pub unsafe fn fn_80b0d6e0(this: usize) -> u32 {
         if carry {
             tilt += read_f32(crate::platform::rel(0x80B3_1EB0) + idx * 4);
         }
-        write_f32(this + 0xE8, tilt);
+        body.speed().set_x(tilt);
     }
 
     let target_y = read_f32(target.as_ptr() as usize + 4);
-    let dy = target_y - (read_f32(crate::platform::rel(0x80B3_1E38)) + read_f32(this + 0xB0));
+    let dy = target_y - (read_f32(crate::platform::rel(0x80B3_1E38)) + body.pos().y());
     if dy.abs() >= read_f32(crate::platform::rel(0x80B3_1ED0)) {
-        if platform::read_u16(this + 0x500) == 0 && platform::read_u16(this + 0x9E0) == 0 {
-            let idx = ((platform::read_i32(this + 0x9D4) * 2
+        if en.timer_0() == 0 && teresa.overlap_counter() == 0 {
+            let idx = ((teresa.limit_index() * 2
                 + if dy < 0.0 { 1 } else { 0 })
                 & 0xFF) as usize;
             let limit = read_f32(crate::platform::rel(0x80B3_1EA0) + idx * 4);
-            let mut pitch = read_f32(this + 0xEC);
+            let mut pitch = body.speed().y();
             let mut carry = false;
             if dy >= 0.0 {
                 if limit <= pitch {
@@ -1400,17 +1466,17 @@ pub unsafe fn fn_80b0d6e0(this: usize) -> u32 {
             if carry {
                 pitch += read_f32(crate::platform::rel(0x80B3_1EC0) + idx * 4);
             }
-            write_f32(this + 0xEC, pitch);
+            body.speed().set_y(pitch);
         }
     } else {
-        write_f32(this + 0xEC, read_f32(crate::platform::rel(0x80B3_1E34)));
+        body.speed().set_y(read_f32(crate::platform::rel(ZERO)));
     }
 
     // `addi r0,r3,-0x4000` / `+0x4000`, then `extsh`: the sum wraps to 16 bits.
-    let mut yaw = if platform::read_u8(this + 0x348) == 0 {
-        call2_f64_f64(FN_801611C0, distance as f64, dy as f64).wrapping_sub(0x4000) as i16 as i32
+    let mut yaw = if act.facing() == 0 {
+        call2_f64_f64(C_M_ATAN2S, distance as f64, dy as f64).wrapping_sub(0x4000) as i16 as i32
     } else {
-        call2_f64_f64(FN_801611C0, distance as f64, -(dy as f64)).wrapping_add(0x4000) as i16 as i32
+        call2_f64_f64(C_M_ATAN2S, distance as f64, -(dy as f64)).wrapping_add(0x4000) as i16 as i32
     };
     if yaw < -0xE37 {
         yaw = -0xE38;
@@ -1419,14 +1485,14 @@ pub unsafe fn fn_80b0d6e0(this: usize) -> u32 {
         yaw = 0xE38;
     }
 
-    let mut angle = crate::platform::GuestLocal::new( platform::read_u16(this + 0x100) as i16);
+    let mut angle = crate::platform::GuestLocal::new( body.angle().x());
     call3(
-        FN_8015F4F0,
+        S_LIB_CHASE_ANGLE,
         ((angle.as_mut_ptr() as *mut i16)) as u32,
         yaw as u32,
         0x100,
     );
-    platform::write_u16(this + 0x100, *angle as u16);
+    body.angle().set_x((*angle) as i16);
     0
 }
 
@@ -1465,24 +1531,27 @@ pub unsafe fn fn_80b0d6e0(this: usize) -> u32 {
 /// (`bc 4,1` at `0x80B0D564`), which is what the export's `<`/`>` show; the
 /// specification page's port note has those two swapped.
 pub unsafe fn fn_80b0d4d0(this: usize) -> u32 {
-    let zero = read_f32(crate::platform::rel(0x80B3_1E34));
-    let this_x = read_f32(this + 0xAC);
-    let this_side = platform::read_u8(this + 0x348);
+    let act = DActor::at(this);
+    let body = DBaseActor::at(this);
+    let teresa = DaEnTeresa::at(this);
+    let zero = read_f32(crate::platform::rel(ZERO));
+    let this_x = body.pos().x();
+    let this_side = act.facing();
 
-    if platform::read_u32(this + 0x9D0) == 0 {
+    if teresa.unk_9d0() == 0 {
         for i in 0..4usize {
-            let player = call1(0x8005_F900, i as u32) as usize;
+            let player = call1(DA_PY_MNG_GET_PLAYER, i as u32) as usize;
             if player == 0 || (platform::read_u8(DAT_80429CA8) as u32 & (1 << i)) == 0 {
                 continue;
             }
-            let mut side = platform::read_u8(player + 0x348);
-            let dx = this_x - (read_f32(player + 0xAC) + read_f32(player + 0xD0));
+            let mut side = DActor::at(player as usize).facing();
+            let dx = this_x - (DBaseActor::at(player as usize).pos().x() + DBaseActor::at(player as usize).center_offset().x());
             let front = if this_side == 0 { dx < zero } else { dx > zero };
-            if call2(0x8005_6CF0, player as u32, 0x35) != 0 {
+            if call2(DA_PL_BASE_IS_STATUS, player as u32, 0x35) != 0 {
                 side ^= 1;
             }
             if front
-                && call2(0x8005_6CF0, player as u32, 0x33) == 0
+                && call2(DA_PL_BASE_IS_STATUS, player as u32, 0x33) == 0
                 && this_side != side
             {
                 return 0;
@@ -1493,16 +1562,16 @@ pub unsafe fn fn_80b0d4d0(this: usize) -> u32 {
         let mut count: u8 = 0;
         let mut all_diff = true;
         for i in 0..4usize {
-            let player = call1(0x8005_F900, i as u32) as usize;
+            let player = call1(DA_PY_MNG_GET_PLAYER, i as u32) as usize;
             if player == 0 || (platform::read_u8(DAT_80429CA8) as u32 & (1 << i)) == 0 {
                 continue;
             }
-            let mut side = platform::read_u8(player + 0x348);
-            let dx = this_x - (read_f32(player + 0xAC) + read_f32(player + 0xD0));
+            let mut side = DActor::at(player as usize).facing();
+            let dx = this_x - (DBaseActor::at(player as usize).pos().x() + DBaseActor::at(player as usize).center_offset().x());
             let front = if this_side == 0 { dx < zero } else { dx > zero };
             if front {
                 count = count.wrapping_add(1);
-                if call2(0x8005_6CF0, player as u32, 0x35) != 0 {
+                if call2(DA_PL_BASE_IS_STATUS, player as u32, 0x35) != 0 {
                     side ^= 1;
                 }
                 if this_side == side {
@@ -1553,51 +1622,52 @@ pub unsafe fn fn_80b0d4d0(this: usize) -> u32 {
 /// is the base body and which is the alternative is `// inferred:` from the
 /// caller's `call2(..., 1)` / `call2(..., 0)` sites.
 pub unsafe fn fn_80b0cd80(this: usize, variant: u32) {
+    let teresa = DaEnTeresa::at(this);
     let name = platform::read_u32(crate::platform::rel(0x80B6_7FD0) + variant as usize * 4);
     let flag = platform::read_u32(crate::platform::rel(0x80B3_1E60) + variant as usize * 4);
-    let node = call2(FN_8023A0B0, (this + 0x544) as u32, name);
+    let node = call2(RES_FILE_GET_RES_ANM_CHR, (this + 0x544) as u32, name);
     let mut descriptor = crate::platform::GuestLocal::new( [node]);
     call4(
-        FN_801651F0,
-        (this + 0x640) as u32,
-        (this + 0x588) as u32,
+        ANM_CHR_SET_ANM,
+        teresa.pattern_a_addr(),
+        teresa.matrix_node_addr(),
         descriptor.as_mut_ptr() as u32,
         flag,
     );
     call3_f64(
-        FN_80169F80,
+        MDL_SET_ANM,
         read_f32(crate::platform::rel(0x80B3_1E5C)) as f64,
-        (this + 0x588) as u32,
-        (this + 0x640) as u32,
+        teresa.matrix_node_addr(),
+        teresa.pattern_a_addr(),
     );
     // `bl 0x80168FE0` (not `0x801680E0`).
-    call2_f64(FN_80168FE0, read_f32(crate::platform::rel(0x80B3_1E34)) as f64, (this + 0x640) as u32);
+    call2_f64(FANM_SET_FRAME, read_f32(crate::platform::rel(ZERO)) as f64, teresa.pattern_a_addr());
 
     if variant == 1 {
-        let second_node = call2(FN_8023A200, (this + 0x544) as u32, name);
+        let second_node = call2(RES_FILE_GET_RES_ANM_TEX_PAT, (this + 0x544) as u32, name);
         let mut second = crate::platform::GuestLocal::new( [second_node]);
         call5(
-            FN_80166BD0,
-            (this + 0x6B4) as u32,
-            (this + 0x588) as u32,
+            ANM_TEX_PAT_SET_ANM,
+            teresa.srt_a_addr(),
+            teresa.matrix_node_addr(),
             second.as_mut_ptr() as u32,
             0,
             flag,
         );
-        let vtable = platform::read_u32(this + 0x588) as usize;
+        let vtable = platform::read_u32(teresa.matrix_node_addr() as usize) as usize;
         call2(
             platform::read_u32(vtable + 0x18) as usize,
-            (this + 0x588) as u32,
-            (this + 0x6B4) as u32,
+            teresa.matrix_node_addr(),
+            teresa.srt_a_addr(),
         );
-        call3_f64(FN_80166F10, read_f32(crate::platform::rel(0x80B3_1E5C)) as f64, (this + 0x6B4) as u32, 0);
-        call3_f64(FN_80166EF0, read_f32(crate::platform::rel(0x80B3_1E34)) as f64, (this + 0x6B4) as u32, 0);
-        call2_f64(FN_80168FE0, read_f32(crate::platform::rel(0x80B3_1E34)) as f64, (this + 0x73C) as u32);
+        call3_f64(ANM_TEX_PAT_SET_RATE, read_f32(crate::platform::rel(0x80B3_1E5C)) as f64, teresa.srt_a_addr(), 0);
+        call3_f64(ANM_TEX_PAT_SET_FRAME, read_f32(crate::platform::rel(ZERO)) as f64, teresa.srt_a_addr(), 0);
+        call2_f64(FANM_SET_FRAME, read_f32(crate::platform::rel(ZERO)) as f64, teresa.vis_a_addr());
     } else {
-        call2_f64(FN_80168FE0, read_f32(crate::platform::rel(0x80B3_1E34)) as f64, (this + 0x73C) as u32);
-        call2(FN_80166D10, (this + 0x6B4) as u32, 0);
+        call2_f64(FANM_SET_FRAME, read_f32(crate::platform::rel(ZERO)) as f64, teresa.vis_a_addr());
+        call2(ANM_TEX_PAT_RELEASE_ANM, teresa.srt_a_addr(), 0);
     }
-    platform::write_u32(this + 0x9B4, variant);
+    teresa.set_body_variant(variant);
 }
 
 // --- 133b.15 `0x80B0CEB0` Teresa tail binder ---------------------------------
@@ -1634,43 +1704,44 @@ pub unsafe fn fn_80b0cd80(this: usize, variant: u32) {
 /// medium - every call, constant and store is literal; the roles of `+0x6A0`
 /// (per-variant rate) and the holder numbers are `// inferred:`.
 pub unsafe fn fn_80b0ceb0(this: usize, variant: u32) {
+    let teresa = DaEnTeresa::at(this);
     let name = platform::read_u32(crate::platform::rel(0x80B6_8000) + variant as usize * 4);
-    let node = call2(FN_8023A0B0, (this + 0x544) as u32, name);
+    let node = call2(RES_FILE_GET_RES_ANM_CHR, (this + 0x544) as u32, name);
     let mut descriptor = crate::platform::GuestLocal::new( [node]);
     call4(
-        FN_801651F0,
-        (this + 0x678) as u32,
-        (this + 0x5C8) as u32,
+        ANM_CHR_SET_ANM,
+        teresa.pattern_b_addr(),
+        teresa.matrix_node_b_addr(),
         descriptor.as_mut_ptr() as u32,
         1,
     );
-    call3_f64(FN_80169F80, 1.0, (this + 0x5C8) as u32, (this + 0x678) as u32);
-    call2_f64(FN_801680E0, 1.0, (this + 0x678) as u32);
+    call3_f64(MDL_SET_ANM, 1.0, teresa.matrix_node_b_addr(), teresa.pattern_b_addr());
+    call2_f64(BANM_SET_RATE, 1.0, teresa.pattern_b_addr());
 
-    let second_node = call2(FN_8023A200, (this + 0x544) as u32, name);
+    let second_node = call2(RES_FILE_GET_RES_ANM_TEX_PAT, (this + 0x544) as u32, name);
     let mut second = crate::platform::GuestLocal::new( [second_node]);
     call5(
-        FN_80166BD0,
-        (this + 0x6E0) as u32,
-        (this + 0x5C8) as u32,
+        ANM_TEX_PAT_SET_ANM,
+        teresa.srt_b_addr(),
+        teresa.matrix_node_b_addr(),
         second.as_mut_ptr() as u32,
         0,
         1,
     );
-    let vtable = platform::read_u32(this + 0x5C8) as usize;
+    let vtable = platform::read_u32(teresa.matrix_node_b_addr() as usize) as usize;
     call2(
         platform::read_u32(vtable + 0x18) as usize,
-        (this + 0x5C8) as u32,
-        (this + 0x6E0) as u32,
+        teresa.matrix_node_b_addr(),
+        teresa.srt_b_addr(),
     );
-    call3_f64(FN_80166F10, 1.0, (this + 0x6E0) as u32, 0);
+    call3_f64(ANM_TEX_PAT_SET_RATE, 1.0, teresa.srt_b_addr(), 0);
 
     let rate = if variant == 0 {
-        read_f32(this + 0x6A0)
+        teresa.tail_rate()
     } else {
         0.0
     };
-    call2_f64(FN_80168FE0, rate as f64, (this + 0x678) as u32);
-    call3_f64(FN_80166EF0, rate as f64, (this + 0x6E0) as u32, 0);
-    platform::write_u32(this + 0x9B8, variant);
+    call2_f64(FANM_SET_FRAME, rate as f64, teresa.pattern_b_addr());
+    call3_f64(ANM_TEX_PAT_SET_FRAME, rate as f64, teresa.srt_b_addr(), 0);
+    teresa.set_tail_variant(variant);
 }

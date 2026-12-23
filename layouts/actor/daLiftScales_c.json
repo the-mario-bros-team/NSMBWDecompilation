@@ -11,6 +11,20 @@
       "name": "vtable"
     },
     {
+      "offset": 860,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_35c",
+      "note": "Inherited field, not yet in the base layout."
+    },
+    {
+      "offset": 1004,
+      "size": 4,
+      "type": "u32",
+      "name": "brres_resource",
+      "note": "fn_806d96a0 stores the 0x800DF180 archive handle here and fn_806d9260 clears it"
+    },
+    {
       "offset": 1328,
       "size": 4,
       "type": "f32",
@@ -39,6 +53,13 @@
       "size": 4,
       "type": "f32",
       "name": "unk_54c"
+    },
+    {
+      "offset": 1364,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "rig_point_2",
+      "note": "fn_806d9bf0 reads x/y/z from this record to build the matrix for part +0x4F0 (no height bias)"
     },
     {
       "offset": 1380,

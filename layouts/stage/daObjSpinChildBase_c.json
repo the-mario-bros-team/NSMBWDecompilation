@@ -1,0 +1,14 @@
+{
+  "name": "daObjSpinChildBase_c",
+  "base": "dActor_c",
+  "size": null,
+  "fields": [
+    {
+      "offset": 992,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3e0",
+      "evidence": "address taken in obj_spin_child_base.rs (sub-object)"
+    }
+  ]
+}

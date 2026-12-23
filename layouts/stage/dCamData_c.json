@@ -1,0 +1,77 @@
+{
+  "name": "dCamData_c",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 28,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_1c",
+      "evidence": "accessed as f32 in cam_data.rs"
+    },
+    {
+      "offset": 32,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_20",
+      "evidence": "accessed as f32 in cam_data.rs"
+    },
+    {
+      "offset": 36,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_24",
+      "evidence": "accessed as f32 in cam_data.rs"
+    },
+    {
+      "offset": 40,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_28",
+      "evidence": "accessed as f32 in cam_data.rs"
+    },
+    {
+      "offset": 44,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_2c",
+      "evidence": "accessed as f32 in cam_data.rs"
+    },
+    {
+      "offset": 48,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_30",
+      "evidence": "accessed as f32 in cam_data.rs"
+    },
+    {
+      "offset": 52,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_34",
+      "evidence": "accessed as u32 in cam_data.rs"
+    },
+    {
+      "offset": 56,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_38",
+      "evidence": "accessed as u32 in cam_data.rs"
+    },
+    {
+      "offset": 60,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3c",
+      "evidence": "accessed as u32 in cam_data.rs"
+    },
+    {
+      "offset": 64,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_40",
+      "evidence": "accessed as u32 in cam_data.rs"
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "name": "hanaTrailRecord_c",
+  "size": 28,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "f32",
+      "name": "x",
+      "note": "head position copied into the record"
+    },
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "f32",
+      "name": "y",
+      "note": "head position copied into the record"
+    },
+    {
+      "offset": 8,
+      "size": 2,
+      "type": "u16",
+      "name": "angle_x",
+      "note": "head angle copied into the record"
+    },
+    {
+      "offset": 10,
+      "size": 2,
+      "type": "u16",
+      "name": "angle_y",
+      "note": "head angle copied into the record"
+    },
+    {
+      "offset": 12,
+      "size": 2,
+      "type": "u16",
+      "name": "angle_z",
+      "note": "head angle copied into the record"
+    },
+    {
+      "offset": 16,
+      "size": 4,
+      "type": "f32",
+      "name": "length",
+      "note": "distance to the previous record"
+    },
+    {
+      "offset": 20,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_14"
+    },
+    {
+      "offset": 24,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_18"
+    },
+    {
+      "offset": 28,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_1c"
+    },
+    {
+      "offset": 32,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_20"
+    }
+  ]
+}

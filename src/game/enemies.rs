@@ -8231,6 +8231,9 @@ pub(crate) unsafe fn call1_ret_f64(addr: usize, arg: u32) -> f64 {
 /// Helper extracted from three call sites in this block
 /// (`0x80AA4300`, `0x80AA44A0`); no binary address of its own.
 ///
+/// Slot `+0x14` answers non-zero when the child's current state is `name`, so
+/// this is true when the child is in some other state.
+///
 /// # Safety
 /// `actor` must own a live `+0x394` sub-object.
 ///

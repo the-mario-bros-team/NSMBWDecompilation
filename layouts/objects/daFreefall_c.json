@@ -1,0 +1,38 @@
+{
+  "name": "daFreefall_c",
+  "base": "dActorState_c",
+  "size": 1136,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1004,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3ec"
+    },
+    {
+      "offset": 1020,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3fc"
+    },
+    {
+      "offset": 1120,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_460"
+    },
+    {
+      "offset": 1124,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_464"
+    },
+    {
+      "offset": 1128,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_468"
+    }
+  ]
+}

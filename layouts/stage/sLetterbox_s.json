@@ -1,0 +1,35 @@
+{
+  "name": "sLetterbox_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "f32",
+      "name": "centre_x",
+      "evidence": "f32 letterbox centre x"
+    },
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "f32",
+      "name": "centre_y",
+      "evidence": "f32 letterbox centre y"
+    },
+    {
+      "offset": 40,
+      "size": 4,
+      "type": "f32",
+      "name": "scale_x",
+      "evidence": "f32 scale x"
+    },
+    {
+      "offset": 44,
+      "size": 4,
+      "type": "f32",
+      "name": "scale_y",
+      "evidence": "f32 scale y"
+    }
+  ]
+}

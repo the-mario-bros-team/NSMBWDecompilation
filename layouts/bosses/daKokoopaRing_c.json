@@ -5,8 +5,8 @@
   "vptr": 96,
   "fields": [
     {"offset":96,"size":4,"type":"vptr","name":"vtable"},
-    {"offset":976,"size":null,"type":"object","name":"unk_3d0"},
-    {"offset":1004,"size":4,"type":"u32","name":"unk_3ec"},
+    {"offset":976,"size":null,"type":"object","name":"allocator","note":"passed to dHeapAllocator_c::__ct, dHeapAllocator_c::createFrmHeap, dHeapAllocator_c::adjustFrmHeap"},
+    {"offset":1004,"size":4,"type":"u32","name":"res_file","note":"passed to nw4r::g3d::ResFile::GetResMdl"},
     {"offset":1008,"size":null,"type":"object","name":"unk_3f0"},
     {"offset":1328,"size":4,"type":"u32","name":"unk_530"},
     {"offset":1332,"size":4,"type":"u32","name":"unk_534"},

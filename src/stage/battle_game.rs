@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DaBattleGame, SSceneColliderS};
 use crate::game::bases::*;
 
 
@@ -39,7 +40,7 @@ pub unsafe fn fn_8064bcd0(this: usize) {
     // observed: Ghidra spells the test `countLeadingZeros(value - 1) >> 5`.
     if value.wrapping_sub(1).leading_zeros() >> 5 != 0 {
         platform::write_u8(0x8042_9CF8, platform::read_u8(0x8042_9CF8) | 9);
-        vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8082_8050));
+        vmethod1(this + DaBattleGame::OFFSET_UNK_394, 0x18, crate::platform::rel(0x8082_8050));
     }
 }
 
@@ -67,20 +68,21 @@ pub unsafe fn fn_8064bcd0(this: usize) {
 /// # Confidence
 /// high - all four guards, both globals and the call are literal.
 pub unsafe fn fn_8064bd80(this: usize) {
-    if platform::read_i32(this + 0x3D8) != 0 {
-        platform::write_i32(this + 0x3D8, platform::read_i32(this + 0x3D8) - 1);
+    let battle_game = DaBattleGame::at(this);
+    if battle_game.unk_3d8() != 0 {
+        battle_game.set_unk_3d8(battle_game.unk_3d8() - 1);
     }
-    if platform::read_i32(this + 0x3D8) == 1 {
+    if battle_game.unk_3d8() == 1 {
         crate::platform::in_frame(crate::platform::rel(0x8064_BC60u32), || fn_8064bc60(this));
     }
-    if platform::read_i32(this + 0x3D4) != 0 {
-        platform::write_i32(this + 0x3D4, platform::read_i32(this + 0x3D4) - 1);
+    if battle_game.unk_3d4() != 0 {
+        battle_game.set_unk_3d4(battle_game.unk_3d4() - 1);
     }
-    if platform::read_i32(this + 0x3D4) == 1 {
+    if battle_game.unk_3d4() == 1 {
         abi_call2!(0x8005_CA50, platform::read_u32(0x8042_9C94), 0);
         platform::write_u8(0x8042_9CF8, (platform::read_u8(0x8042_9CF8) as u32 & 0xF6) as u8);
         let manager = platform::read_u32(0x8042_9D40) as usize;
-        platform::write_u32(manager + 0x3C, 0);
+        SSceneColliderS::at(manager as usize).set_unk_3c(0);
     }
 }
 

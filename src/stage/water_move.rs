@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActor, DActorState, DBaseActor, DaWaterMove};
 use crate::game::bases::*;
 
 
@@ -31,13 +32,14 @@ use crate::game::bases::*;
 /// # Confidence
 /// high - the load, the call and the store are literal.
 pub unsafe fn fn_80752ca0(this: usize) {
-    let value = platform::read_f32(this + 0xB0);
+    let base_actor = DBaseActor::at(this);
+    let value = base_actor.pos().y();
     // observed 0x80752CB0..0x80752CB8: r3 is still `this`.
     let result = crate::platform::guest_fn!(crate::platform::rel(0x8075_2AC0usize), fn(u32, f32) -> f32)(
         this as u32,
         value,
     );
-    platform::write_f32(this + 0xB0, result);
+    base_actor.pos().set_y(result);
 }
 
 /// Replaces the X coordinate at `+0xAC` with `0x80752AC0(+0xAC)`.
@@ -62,13 +64,14 @@ pub unsafe fn fn_80752ca0(this: usize) {
 /// # Confidence
 /// high - the load, the call and the store are literal.
 pub unsafe fn fn_80752d10(this: usize) {
-    let value = platform::read_f32(this + 0xAC);
+    let base_actor = DBaseActor::at(this);
+    let value = base_actor.pos().x();
     // observed: r3 is still `this`, as in [`fn_80752ca0`].
     let result = crate::platform::guest_fn!(crate::platform::rel(0x8075_2AC0usize), fn(u32, f32) -> f32)(
         this as u32,
         value,
     );
-    platform::write_f32(this + 0xAC, result);
+    base_actor.pos().set_x(result);
 }
 
 
@@ -188,17 +191,17 @@ pub unsafe fn fn_80752100() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x4C0) as usize;
     if object != 0 {
         abi_call1!(0x8006_6FC0, object);
-        platform::write_u32(object + 0x60, crate::platform::rel(0x8081_2DC0));
-        abi_call1!(0x8006_9020, object + 0x3D4);
-        platform::write_u32(object + 0x3F0, 0);
-        abi_call1!(0x8016_9CD0, object + 0x3F4);
-        platform::write_u32(object + 0x434, 0);
-        platform::write_u32(object + 0x438, 0x8032_95D8);
-        platform::write_u32(object + 0x43C, 0);
-        platform::write_u32(object + 0x440, 0);
-        abi_call1!(0x8016_A5E0, object + 0x444);
-        platform::write_u32(object + 0x438, 0x8032_9578);
-        platform::write_u32(object + 0x460, 0);
+        platform::write_u32(object + DActorState::OFFSET_VPTR, crate::platform::rel(0x8081_2DC0));
+        abi_call1!(0x8006_9020, object + DaWaterMove::OFFSET_UNK_3D4);
+        DaWaterMove::at(object as usize).set_unk_3f0(0);
+        abi_call1!(0x8016_9CD0, object + DaWaterMove::OFFSET_UNK_3F4);
+        DaWaterMove::at(object as usize).set_unk_434(0);
+        DaWaterMove::at(object as usize).set_unk_438(0x8032_95D8);
+        DaWaterMove::at(object as usize).set_unk_43c(0);
+        DaWaterMove::at(object as usize).set_unk_440(0);
+        abi_call1!(0x8016_A5E0, object + DaWaterMove::OFFSET_UNK_444);
+        DaWaterMove::at(object as usize).set_unk_438(0x8032_9578);
+        DaWaterMove::at(object as usize).set_unk_460(0);
     }
     object
 }
@@ -231,7 +234,7 @@ pub unsafe fn fn_807525a0(actor: usize) -> u32 {
     abi_call2!(
         0x800E_BB30,
         platform::read_u32(0x8042_A100),
-        platform::read_u32(actor + 0x4A4)
+        DaWaterMove::at(actor).unk_4a4()
     );
     1
 }
@@ -264,9 +267,10 @@ pub unsafe fn fn_807525a0(actor: usize) -> u32 {
 /// high - the strings, variant tables, priorities and clip construction are
 /// explicit; `0x800DF180` remains the unresolved BRRES loader.
 pub unsafe fn fn_807525e0(actor: usize) {
+    let water_move = DaWaterMove::at(actor);
     abi_call5!(
         0x8006_90C0,
-        actor + 0x3D4,
+        actor + DaWaterMove::OFFSET_UNK_3D4,
         0xFFFF_FFFF,
         platform::read_u32(0x8037_7C48),
         0,
@@ -280,26 +284,26 @@ pub unsafe fn fn_807525e0(actor: usize) {
         crate::platform::rel(0x8081_2DB0u32),
         crate::platform::rel(0x8081_2D94u32)
     );
-    platform::write_u32(actor + 0x3F0, resource);
+    water_move.set_unk_3f0(resource);
 
-    let variant = platform::read_i32(actor + 0x4B4) as usize;
+    let variant = water_move.unk_4b4() as usize;
     let pane = platform::read_u32(crate::platform::rel(0x8081_2D7C) + variant * 4);
-    let model = abi_call2!(0x8023_9E30, actor + 0x3F0, pane);
+    let model = abi_call2!(0x8023_9E30, actor + DaWaterMove::OFFSET_UNK_3F0, pane);
     let mut binding = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
         0x8016_9D90,
-        actor + 0x3F4,
+        actor + DaWaterMove::OFFSET_UNK_3F4,
         binding.as_mut_ptr() as u32,
-        actor + 0x3D4,
+        actor + DaWaterMove::OFFSET_UNK_3D4,
         0x224,
         1,
         0
     );
-    abi_call1!(0x8006_4BF0, actor + 0x3F4);
+    abi_call1!(0x8006_4BF0, actor + DaWaterMove::OFFSET_UNK_3F4);
 
     let animation_name = platform::read_u32(crate::platform::rel(0x8081_2D88) + variant * 4);
-    let animation = abi_call2!(0x8023_A270, actor + 0x3F0, animation_name);
-    platform::write_u32(actor + 0x434, animation);
+    let animation = abi_call2!(0x8023_A270, actor + DaWaterMove::OFFSET_UNK_3F0, animation_name);
+    water_move.set_unk_434(animation);
 
     // observed: the C keeps `local_24 = model` and `local_28 = animation` as
     // two separate stack scalars, then passes the animation alone to the
@@ -308,18 +312,18 @@ pub unsafe fn fn_807525e0(actor: usize) {
     let mut animation_value = crate::platform::GuestLocal::new( animation);
     abi_call6!(
         0x8016_7420,
-        actor + 0x438,
+        actor + DaWaterMove::OFFSET_UNK_438,
         (model_value.as_mut_ptr() as *mut u32) as u32,
         (animation_value.as_mut_ptr() as *mut u32) as u32,
-        actor + 0x3D4,
+        actor + DaWaterMove::OFFSET_UNK_3D4,
         0,
         1
     );
     let mut animation_only = crate::platform::GuestLocal::new( [animation]);
     abi_call5!(
         0x8016_7800,
-        actor + 0x438,
-        actor + 0x3F4,
+        actor + DaWaterMove::OFFSET_UNK_438,
+        actor + DaWaterMove::OFFSET_UNK_3F4,
         animation_only.as_mut_ptr() as u32,
         0,
         0
@@ -327,11 +331,11 @@ pub unsafe fn fn_807525e0(actor: usize) {
     call_f32_u32x2(
         0x8016_9F80,
         platform::read_f32(crate::platform::rel(0x807C_E828)),
-        (actor + 0x3F4) as u32,
-        (actor + 0x438) as u32,
+        (actor + DaWaterMove::OFFSET_UNK_3F4) as u32,
+        (actor + DaWaterMove::OFFSET_UNK_438) as u32,
     );
-    abi_call3!(0x8016_A2A0, actor + 0x3F4, 0xFFFF_FFFF, 0x85);
-    abi_call1!(0x8006_90E0, actor + 0x3D4);
+    abi_call3!(0x8016_A2A0, actor + DaWaterMove::OFFSET_UNK_3F4, 0xFFFF_FFFF, 0x85);
+    abi_call1!(0x8006_90E0, actor + DaWaterMove::OFFSET_UNK_3D4);
 }
 
 /// Per-frame model transform of the `obj_waterfloat` actor.
@@ -367,16 +371,18 @@ pub unsafe fn fn_807525e0(actor: usize) {
 /// `(target, rate, limit, band)` contract and `0x8016EEF0`'s `s16 * 1/256`
 /// rotation are taken from their `main.dol` bodies, not from this caller.
 pub unsafe fn fn_80752730(this: usize) {
+    let base_actor = DBaseActor::at(this);
+    let water_move = DaWaterMove::at(this);
     // 1. Position and the three s16 angles, adjusted in place.
     let mut pos = crate::platform::GuestLocal::new( [
-        platform::read_f32(this + 0xAC),
-        platform::read_f32(this + 0xB0),
-        platform::read_f32(this + 0xB4),
+        base_actor.pos().x(),
+        base_actor.pos().y(),
+        base_actor.pos().z(),
     ]);
     let mut ang = crate::platform::GuestLocal::new( [
-        platform::read_u16(this + 0x100) as i16,
-        platform::read_u16(this + 0x102) as i16,
-        platform::read_u16(this + 0x104) as i16,
+        (base_actor.angle().x() as u16) as i16,
+        (base_actor.angle().y() as u16) as i16,
+        (base_actor.angle().z() as u16) as i16,
     ]);
     // unknown: 0x80064AF0 is a bctr thunk through the SDA slot r13-0x5458; the
     // installed hook is normally a no-op on the vector.
@@ -388,76 +394,72 @@ pub unsafe fn fn_80752730(this: usize) {
     );
 
     // 2. Translation matrix.
-    call_f32x3_u32(0x801C_0BD0, pos[0], pos[1], pos[2], (this + 0x7C) as u32);
+    call_f32x3_u32(0x801C_0BD0, pos[0], pos[1], pos[2], (this + DBaseActor::OFFSET_MATRIX) as u32);
 
     // 3. Scale matrix, concatenated onto the translation.
     let mut scale0 = crate::platform::GuestLocal::new( [0f32; 12]);
     call_f32x3_u32(
         0x801C_0C60,
-        platform::read_f32(this + 0xDC),
-        platform::read_f32(this + 0xE0),
-        platform::read_f32(this + 0xE4),
+        base_actor.scale().x(),
+        base_actor.scale().y(),
+        base_actor.scale().z(),
         scale0.as_mut_ptr() as u32,
     );
-    abi_call3!(0x801C_0540, this + 0x7C, scale0.as_ptr() as u32, this + 0x7C);
+    abi_call3!(0x801C_0540, this + DBaseActor::OFFSET_MATRIX, scale0.as_ptr() as u32, this + DBaseActor::OFFSET_MATRIX);
 
     // 4. Blend step: slow toward 0, or fast toward 1.
-    if platform::read_i32(this + 0x4A8) == 0 {
-        call_f32x4_u32(0x8015_F140, 0.0, 0.025, 0.01, 1e-8f32, (this + 0x4A0) as u32);
+    if water_move.unk_4a8() == 0 {
+        call_f32x4_u32(0x8015_F140, 0.0, 0.025, 0.01, 1e-8f32, (this + DaWaterMove::OFFSET_UNK_4A0) as u32);
     } else {
-        call_f32x4_u32(0x8015_F140, 1.0, 0.5, 1.0, 0.1, (this + 0x4A0) as u32);
+        call_f32x4_u32(0x8015_F140, 1.0, 0.5, 1.0, 0.1, (this + DaWaterMove::OFFSET_UNK_4A0) as u32);
     }
 
     // 5. First lean: rotation by (i32)(+0x488), fctiwz truncates toward zero.
-    let mut lean_a = crate::platform::GuestLocal::new( (platform::read_f32(this + 0x488) as i32) as i16);
-    abi_call2!(0x8016_EEF0, this + 0x7C, (lean_a.as_ptr() as *const i16) as u32);
+    let mut lean_a = crate::platform::GuestLocal::new( (water_move.unk_488() as i32) as i16);
+    abi_call2!(0x8016_EEF0, this + DBaseActor::OFFSET_MATRIX, (lean_a.as_ptr() as *const i16) as u32);
 
     // 6. Constant Y scale 1.07 (both blend ends are equal, so +0x4A0 cancels).
-    let blend_a = platform::read_f32(this + 0x4A0);
+    let blend_a = water_move.unk_4a0();
     let sy_a = 1.07f32 + blend_a * (1.07f32 - 1.07f32);
     let mut scale1 = crate::platform::GuestLocal::new( [0f32; 12]);
     call_f32x3_u32(0x801C_0C60, 1.0, sy_a, 1.0, scale1.as_mut_ptr() as u32);
-    abi_call3!(0x801C_0540, this + 0x7C, scale1.as_ptr() as u32, this + 0x7C);
+    abi_call3!(0x801C_0540, this + DBaseActor::OFFSET_MATRIX, scale1.as_ptr() as u32, this + DBaseActor::OFFSET_MATRIX);
 
     // 7. Un-lean by -(i32)(+0x488).
-    let neg_a = -platform::read_f32(this + 0x488);
+    let neg_a = -water_move.unk_488();
     let mut lean_b = crate::platform::GuestLocal::new( (neg_a as i32) as i16);
-    abi_call2!(0x8016_EEF0, this + 0x7C, (lean_b.as_ptr() as *const i16) as u32);
+    abi_call2!(0x8016_EEF0, this + DBaseActor::OFFSET_MATRIX, (lean_b.as_ptr() as *const i16) as u32);
 
     // 8. Advance the first spin angle.
-    platform::write_f32(
-        this + 0x488,
-        // observed: `250 + blend * span` first, then added to the angle.
-        platform::read_f32(this + 0x488)
-            + (250.0 + platform::read_f32(this + 0x4A0) * (2550.0 - 250.0)),
+    water_move.set_unk_488(// observed: `250 + blend * span` first, then added to the angle.
+        water_move.unk_488()
+            + (250.0 + water_move.unk_4a0() * (2550.0 - 250.0)),
     );
 
     // 9. Second lean by -(i32)(+0x48C).
-    let neg_b = -platform::read_f32(this + 0x48C);
+    let neg_b = -water_move.unk_48c();
     let mut lean_c = crate::platform::GuestLocal::new( (neg_b as i32) as i16);
-    abi_call2!(0x8016_EEF0, this + 0x7C, (lean_c.as_ptr() as *const i16) as u32);
+    abi_call2!(0x8016_EEF0, this + DBaseActor::OFFSET_MATRIX, (lean_c.as_ptr() as *const i16) as u32);
 
     // 10. Constant Y scale 1.03.
-    let blend_b = platform::read_f32(this + 0x4A0);
+    let blend_b = water_move.unk_4a0();
     let sy_b = 1.03f32 + blend_b * (1.03f32 - 1.03f32);
     let mut scale2 = crate::platform::GuestLocal::new( [0f32; 12]);
     call_f32x3_u32(0x801C_0C60, 1.0, sy_b, 1.0, scale2.as_mut_ptr() as u32);
-    abi_call3!(0x801C_0540, this + 0x7C, scale2.as_ptr() as u32, this + 0x7C);
+    abi_call3!(0x801C_0540, this + DBaseActor::OFFSET_MATRIX, scale2.as_ptr() as u32, this + DBaseActor::OFFSET_MATRIX);
 
     // 11. Second un-lean by +(i32)(+0x48C).
-    let mut lean_d = crate::platform::GuestLocal::new( (platform::read_f32(this + 0x48C) as i32) as i16);
-    abi_call2!(0x8016_EEF0, this + 0x7C, (lean_d.as_ptr() as *const i16) as u32);
+    let mut lean_d = crate::platform::GuestLocal::new( (water_move.unk_48c() as i32) as i16);
+    abi_call2!(0x8016_EEF0, this + DBaseActor::OFFSET_MATRIX, (lean_d.as_ptr() as *const i16) as u32);
 
     // 12. Advance the second spin angle.
-    platform::write_f32(
-        this + 0x48C,
-        platform::read_f32(this + 0x48C)
-            + (150.0 + platform::read_f32(this + 0x4A0) * (2550.0 - 150.0)),
+    water_move.set_unk_48c(water_move.unk_48c()
+            + (150.0 + water_move.unk_4a0() * (2550.0 - 150.0)),
     );
 
     // 13. Hand the matrix to the model holder.
-    abi_call2!(0x8016_A170, this + 0x3F4, this + 0x7C);
-    abi_call2!(0x8016_A1A0, this + 0x3F4, 0);
+    abi_call2!(0x8016_A170, this + DaWaterMove::OFFSET_UNK_3F4, this + DBaseActor::OFFSET_MATRIX);
+    abi_call2!(0x8016_A1A0, this + DaWaterMove::OFFSET_UNK_3F4, 0);
 }
 
 /// Recomputes the two wobble offsets at `+0x498`/`+0x49C` and advances the angle.
@@ -488,18 +490,19 @@ pub unsafe fn fn_80752730(this: usize) {
 /// dequantise is `u16 as f32`; `0x80237C40` is the cosine helper and
 /// `0x80237BD0` the sine helper, as established for `fn_806b1970`'s siblings.
 pub unsafe fn fn_80752b90(this: usize) {
+    let water_move = DaWaterMove::at(this);
     let scale = platform::read_f32(crate::platform::rel(0x807C_E84C));
     let radius = platform::read_f32(crate::platform::rel(0x807C_E850));
 
-    let angle = platform::read_u16(this + 0x4BA);
+    let angle = water_move.unk_4ba();
     let cosine = f32_of_f32(0x8023_7C40, scale * angle as f32);
-    platform::write_f32(this + 0x498, radius * cosine);
+    water_move.set_unk_498(radius * cosine);
 
-    let angle = platform::read_u16(this + 0x4BA);
+    let angle = water_move.unk_4ba();
     let sine = f32_of_f32(0x8023_7BD0, scale * angle as f32);
-    platform::write_f32(this + 0x49C, radius * sine);
+    water_move.set_unk_49c(radius * sine);
 
-    platform::write_u16(this + 0x4BA, angle.wrapping_add(0x400));
+    water_move.set_unk_4ba(angle.wrapping_add(0x400));
 }
 
 /// Steps one axis of the `+0x47C` bounce window by `1/16` of the distance to the
@@ -531,12 +534,14 @@ pub unsafe fn fn_80752b90(this: usize) {
 /// `+0x47C[u]` edge loads match the raw words. The `-0.0`-free negation is
 /// guarded by `cmpli 1`, i.e. only the exact value `1` mirrors the step.
 pub unsafe fn fn_80752ac0(x: f32, this: usize) -> f32 {
-    let direction = platform::read_u8(this + 0x348);
-    let towards_end = x <= platform::read_f32(this + 0x484);
+    let actor = DActor::at(this);
+    let water_move = DaWaterMove::at(this);
+    let direction = actor.facing();
+    let towards_end = x <= water_move.unk_484();
     let (delta, edge_index) = if towards_end {
-        (x - platform::read_f32(this + 0x480), 1usize)
+        (x - water_move.unk_480(), 1usize)
     } else {
-        (platform::read_f32(this + 0x47C) - x, 0usize)
+        (water_move.unk_47c() - x, 0usize)
     };
 
     let mut step = delta * platform::read_f32(crate::platform::rel(0x807C_E844))
@@ -551,18 +556,18 @@ pub unsafe fn fn_80752ac0(x: f32, this: usize) -> f32 {
     let moved = x + step;
 
     if edge_index == 0 {
-        let edge = platform::read_f32(this + 0x47C);
+        let edge = water_move.unk_47c();
         if moved < edge {
             return moved;
         }
-        platform::write_u8(this + 0x348, 1);
+        actor.set_facing(1);
         edge
     } else {
-        let edge = platform::read_f32(this + 0x47C + edge_index * 4);
+        let edge = platform::read_f32(this + DaWaterMove::OFFSET_UNK_47C + edge_index * 4);
         if edge < moved {
             return moved;
         }
-        platform::write_u8(this + 0x348, 0);
+        actor.set_facing(0);
         edge
     }
 }
@@ -595,6 +600,7 @@ pub unsafe fn fn_80752ac0(x: f32, this: usize) -> f32 {
 /// literal; the semantics of the `0x800EBAB0` result and of the vtable slot
 /// are `// inferred:`.
 pub unsafe fn fn_807529b0(this: usize) {
+    let water_move = DaWaterMove::at(this);
     let mut mask = 0u8;
     let mut node = 0usize;
 
@@ -604,11 +610,11 @@ pub unsafe fn fn_807529b0(this: usize) {
             break;
         }
 
-        let state = platform::read_u8(node + 0x38C);
+        let state = DActor::at(node as usize).kind();
         if (state == 1 || state == 2) && abi_call2!(0x8005_6CF0, node, 0x7E) == 0 {
             let mut position = crate::platform::GuestLocal::new( [
-                platform::read_f32(node + 0xAC),
-                platform::read_f32(node + 0xB0),
+                DBaseActor::at(node as usize).pos().x(),
+                DBaseActor::at(node as usize).pos().y(),
             ]);
             let mut result = crate::platform::GuestLocal::new( [0u32; 2]);
             let hit = abi_call5!(
@@ -616,8 +622,8 @@ pub unsafe fn fn_807529b0(this: usize) {
                 platform::read_u32(0x8042_A100),
                 position.as_mut_ptr(),
                 result.as_mut_ptr(),
-                platform::read_u32(this + 0x4A4),
-                platform::read_u8(node + 0x38F)
+                water_move.unk_4a4(),
+                DActor::at(node as usize).layer()
             ) as u32 as i8;
             if hit != -1 {
                 let source = actor_method0(node, 0x6C) as usize;
@@ -629,10 +635,10 @@ pub unsafe fn fn_807529b0(this: usize) {
         }
     }
 
-    if platform::read_u8(this + 0x4B8) != mask {
-        platform::write_u32(this + 0x4A8, 3);
+    if water_move.unk_4b8() != mask {
+        platform::write_u32(this + DaWaterMove::OFFSET_UNK_4A8, 3);
     }
-    platform::write_u8(this + 0x4B8, mask);
+    water_move.set_unk_4b8(mask);
 }
 
 /// Forwards both register arguments to the interface embedded at

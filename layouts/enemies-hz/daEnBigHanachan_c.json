@@ -1,0 +1,212 @@
+{
+  "name": "daEnBigHanachan_c",
+  "base": "dEn_c",
+  "size": 2360,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1316,
+      "size": 4,
+      "type": "dHeapAllocator_c:0x1C",
+      "name": "heap",
+      "note": "ctor 0x80069020 on this+0x524 in fn_80a0f220; createFrmHeapToCurrent and adjustFrmHeapRestoreCurrent on it in fn_80a0f5a0; size from the gap to 0x540 (inferred)"
+    },
+    {
+      "offset": 1344,
+      "size": 4,
+      "type": "i32",
+      "name": "segment_count",
+      "note": "chain loop bound in fn_80a0f610 (signed cmp, no +1); fn_80a0f490 stores 4; most other chain walkers use it +1"
+    },
+    {
+      "offset": 1348,
+      "size": 4,
+      "type": "u32",
+      "name": "head",
+      "note": "the first chain segment starts here; first chain link: fn_80a10880 reads its vtable and calls slot +0x2C; chain links through +0x238; 0x288 matches the segments fn_80a0f610 allocates"
+    },
+    {
+      "offset": 1352,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_548"
+    },
+    {
+      "offset": 1356,
+      "size": 64,
+      "type": "mdl_c",
+      "name": "model",
+      "note": "m3d::mdl_c ctor 0x80169CD0 on this+0x54C in fn_80a0f220; 0x40 from the gap to 0x58C"
+    },
+    {
+      "offset": 1420,
+      "size": 56,
+      "type": "fanm_c",
+      "name": "anim",
+      "note": "m3d::fanm_c ctor 0x80168D10 then vtable 0x80B330E0 in fn_80a0f220; setFrame target in fn_80a10730"
+    },
+    {
+      "offset": 1476,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "head_pos",
+      "note": "copy of pos +0xAC..+0xB4 each frame in fn_80a10880; ring head point in fn_80a10410; chain start in fn_80a0f610"
+    },
+    {
+      "offset": 1488,
+      "size": 6,
+      "type": "mAng3_c",
+      "name": "head_ang",
+      "note": "halfwords: x and z zero, y from a per-side table in fn_80a0f610; copied into each ring record in fn_80a10410"
+    },
+    {
+      "offset": 1544,
+      "size": 4,
+      "type": "dCc_c:0xA4",
+      "name": "cc_a",
+      "note": "dCc_c ctor 0x8008C200 in fn_80a0f220; release 0x8008C380 in fn_80a106c0"
+    },
+    {
+      "offset": 1708,
+      "size": 4,
+      "type": "dCc_c:0xA4",
+      "name": "cc_b",
+      "note": "same ctor and release pair, second collision object (head+0x168)"
+    },
+    {
+      "offset": 1896,
+      "size": 4,
+      "type": "u32",
+      "name": "head_parent",
+      "note": "fn_80a0f220 stores the actor itself here; segments store their parent in the same slot (+0x224) in fn_80a0f610"
+    },
+    {
+      "offset": 1900,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_76c"
+    },
+    {
+      "offset": 1908,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_774"
+    },
+    {
+      "offset": 1912,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_778"
+    },
+    {
+      "offset": 1916,
+      "size": 4,
+      "type": "u32",
+      "name": "first_node",
+      "note": "node walked by fn_80a10880 (loop starts here); zeroed at spawn in fn_80a0f220; no other write in this REL"
+    },
+    {
+      "offset": 1980,
+      "size": 56,
+      "type": "fanm_c",
+      "name": "anim_b",
+      "note": "m3d::fanm_c ctor 0x80168D10 then vtable 0x80B354B8 in fn_80a0f220"
+    },
+    {
+      "offset": 2036,
+      "size": 276,
+      "type": "EGG::Effect",
+      "name": "effect",
+      "note": "ctor 0x802D7AA0 then vtable 0x80329958 in fn_80a0f220; size from the gap to 0x908 (inferred)"
+    },
+    {
+      "offset": 2312,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_908"
+    },
+    {
+      "offset": 2316,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_90c"
+    },
+    {
+      "offset": 2320,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_910"
+    },
+    {
+      "offset": 2321,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_911"
+    },
+    {
+      "offset": 2324,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_914"
+    },
+    {
+      "offset": 2328,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_918"
+    },
+    {
+      "offset": 2332,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_91c"
+    },
+    {
+      "offset": 2336,
+      "size": 4,
+      "type": "u32",
+      "name": "head_ref",
+      "note": "pointer to the head at this+0x544, stored at spawn in fn_80a0f220"
+    },
+    {
+      "offset": 2340,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_924"
+    },
+    {
+      "offset": 2344,
+      "size": 4,
+      "type": "i32",
+      "name": "trail_count",
+      "note": "set to 400 in fn_80a10170; signed loop bound in fn_80a10220, fn_80a10410 and fn_80a10880"
+    },
+    {
+      "offset": 2348,
+      "size": 4,
+      "type": "u32",
+      "name": "trail_ring",
+      "note": "block returned by the record-array registration in fn_80a10170; 0x1C-byte records"
+    },
+    {
+      "offset": 2352,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_930"
+    },
+    {
+      "offset": 2356,
+      "size": 1,
+      "type": "u8",
+      "name": "water_prev",
+      "note": "copied from water_now at the top of each frame in fn_80a10880"
+    },
+    {
+      "offset": 2357,
+      "size": 1,
+      "type": "u8",
+      "name": "water_now",
+      "note": "1 when the checkWater probe (0x80075270) returns nonzero, else 0 in fn_80a10880"
+    }
+  ]
+}

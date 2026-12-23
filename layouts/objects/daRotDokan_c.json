@@ -1,0 +1,62 @@
+{
+  "name": "daRotDokan_c",
+  "base": "dActorState_c",
+  "size": 1280,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1004,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3ec"
+    },
+    {
+      "offset": 1020,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3fc"
+    },
+    {
+      "offset": 1024,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_400"
+    },
+    {
+      "offset": 1256,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4e8"
+    },
+    {
+      "offset": 1260,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_4ec"
+    },
+    {
+      "offset": 1264,
+      "size": 2,
+      "type": "i16",
+      "name": "unk_4f0"
+    },
+    {
+      "offset": 1266,
+      "size": 2,
+      "type": "i16",
+      "name": "unk_4f2"
+    },
+    {
+      "offset": 1268,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_4f4"
+    },
+    {
+      "offset": 1272,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_4f8"
+    }
+  ]
+}

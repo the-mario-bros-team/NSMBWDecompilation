@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DBaseActor, DaPeachCastleBlock, SPeachBlockScratchS};
 use crate::game::bases::*;
 
 
@@ -34,11 +35,11 @@ use crate::game::bases::*;
 /// high - all five call sites and their `r3` values are literal; the first
 /// `0x8071FB70` target is still untranslated, so it is an `abi` call.
 pub unsafe fn fn_8071faa0(this: usize) -> u32 {
-    vmethod0(this + 0x394, 0x10);
-    abi_call1!(0x8007_FDA0, this + 0x534);
+    vmethod0(this + DaPeachCastleBlock::OFFSET_UNK_394, 0x10);
+    abi_call1!(0x8007_FDA0, this + DaPeachCastleBlock::OFFSET_UNK_534);
     abi_call1!(crate::platform::rel(0x8071_FB70), this);
     abi_call1!(0x8002_17B0, this);
-    vmethod0(this + 0x73C, 0x14);
+    vmethod0(this + DaPeachCastleBlock::OFFSET_UNK_73C, 0x14);
     1
 }
 
@@ -65,7 +66,7 @@ pub unsafe fn fn_8071faa0(this: usize) -> u32 {
 /// # Confidence
 /// high - `lwzu r12,0x6B8(r3)` then slot `+0x14` then `bctr`.
 pub unsafe fn fn_8071fb10(this: usize) -> u32 {
-    vmethod0(this + 0x6B8, 0x14)
+    vmethod0(this + DaPeachCastleBlock::OFFSET_UNK_6B8, 0x14)
 }
 
 /// Runs the `+0x534` reset and reports success.
@@ -90,7 +91,7 @@ pub unsafe fn fn_8071fb10(this: usize) -> u32 {
 /// # Confidence
 /// high - one call and `li r3,1`.
 pub unsafe fn fn_8071fb40(this: usize) -> u32 {
-    abi_call1!(0x8007_F950, this + 0x534);
+    abi_call1!(0x8007_F950, this + DaPeachCastleBlock::OFFSET_UNK_534);
     1
 }
 
@@ -122,26 +123,27 @@ pub unsafe fn fn_8071fb40(this: usize) -> u32 {
 /// medium - all 51 words decode; the called vector/transform helpers are
 /// identified by address only.
 pub unsafe fn fn_8071fb70(this: usize) {
+    let base_actor = DBaseActor::at(this);
     let mut scratch = crate::platform::GuestLocal::new( [0u8; 0x20]);
     let base = scratch.as_mut_ptr() as usize;
-    platform::write_f32(base + 0x14, platform::read_f32(this + 0xAC));
-    platform::write_f32(base + 0x18, platform::read_f32(this + 0xB0));
-    platform::write_f32(base + 0x1C, platform::read_f32(this + 0xB4));
-    platform::write_u16(base + 0x0C, platform::read_u16(this + 0x100));
-    platform::write_u16(base + 0x0E, platform::read_u16(this + 0x102));
-    platform::write_u16(base + 0x10, platform::read_u16(this + 0x104));
-    abi_call3!(0x8006_4AF0, base + 0x14, base + 0x0C, 1);
-    let x = platform::read_f32(base + 0x14);
+    SPeachBlockScratchS::at(base as usize).set_pos_x(base_actor.pos().x());
+    SPeachBlockScratchS::at(base as usize).set_pos_y(base_actor.pos().y());
+    SPeachBlockScratchS::at(base as usize).set_pos_z(base_actor.pos().z());
+    SPeachBlockScratchS::at(base as usize).set_angle_x((base_actor.angle().x() as u16));
+    SPeachBlockScratchS::at(base as usize).set_angle_y((base_actor.angle().y() as u16));
+    SPeachBlockScratchS::at(base as usize).set_angle_z((base_actor.angle().z() as u16));
+    abi_call3!(0x8006_4AF0, base + SPeachBlockScratchS::OFFSET_POS_X, base + SPeachBlockScratchS::OFFSET_ANGLE_X, 1);
+    let x = SPeachBlockScratchS::at(base as usize).pos_x();
     // `fadds f2,f2,f0`: the constant is added, not multiplied.
-    let y = platform::read_f32(crate::platform::rel(0x807C_D0CC)) + platform::read_f32(base + 0x18);
-    let z = platform::read_f32(base + 0x1C);
-    call_f32x3_u32(0x801C_0BD0, x, y, z, (this + 0x7C) as u32);
-    platform::write_u16(base + 0x08, platform::read_u16(base + 0x0E));
-    abi_call2!(0x8016_EDD0, this + 0x7C, base + 0x08);
-    if platform::read_u8(this + 0x7A5) == 0 {
-        abi_call2!(0x8016_A170, this + 0x6B8, this + 0x7C);
-        abi_call2!(0x8016_A150, this + 0x6B8, this + 0xDC);
-        abi_call2!(0x8016_A1A0, this + 0x6B8, 0);
+    let y = platform::read_f32(crate::platform::rel(0x807C_D0CC)) + SPeachBlockScratchS::at(base as usize).pos_y();
+    let z = SPeachBlockScratchS::at(base as usize).pos_z();
+    call_f32x3_u32(0x801C_0BD0, x, y, z, (this + DBaseActor::OFFSET_MATRIX) as u32);
+    SPeachBlockScratchS::at(base as usize).set_flags(SPeachBlockScratchS::at(base as usize).angle_y());
+    abi_call2!(0x8016_EDD0, this + DBaseActor::OFFSET_MATRIX, base + SPeachBlockScratchS::OFFSET_FLAGS);
+    if DaPeachCastleBlock::at(this).unk_7a5() == 0 {
+        abi_call2!(0x8016_A170, this + DaPeachCastleBlock::OFFSET_UNK_6B8, this + DBaseActor::OFFSET_MATRIX);
+        abi_call2!(0x8016_A150, this + DaPeachCastleBlock::OFFSET_UNK_6B8, this + DBaseActor::OFFSET_SCALE);
+        abi_call2!(0x8016_A1A0, this + DaPeachCastleBlock::OFFSET_UNK_6B8, 0);
     }
 }
 
@@ -170,9 +172,10 @@ pub unsafe fn fn_8071fb70(this: usize) {
 /// # Confidence
 /// high - both strings and every call are explicit.
 pub unsafe fn fn_8071fc40(actor: usize) {
+    let peach_castle_block = DaPeachCastleBlock::at(actor);
     abi_call5!(
         0x8006_90C0,
-        actor + 0x698,
+        actor + DaPeachCastleBlock::OFFSET_UNK_698,
         0xFFFF_FFFF,
         platform::read_u32(0x8037_7C48),
         0,
@@ -186,57 +189,57 @@ pub unsafe fn fn_8071fc40(actor: usize) {
         crate::platform::rel(0x8080_9B14u32),
         crate::platform::rel(0x8080_9AFCu32)
     );
-    platform::write_u32(actor + 0x6B4, resource);
+    peach_castle_block.set_unk_6b4(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + 0x6B4, crate::platform::rel(0x8080_9B14u32));
+    let model = abi_call2!(0x8023_9E30, actor + DaPeachCastleBlock::OFFSET_UNK_6B4, crate::platform::rel(0x8080_9B14u32));
     let mut model_binding = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
         0x8016_9D90,
-        actor + 0x6B8,
+        actor + DaPeachCastleBlock::OFFSET_UNK_6B8,
         model_binding.as_mut_ptr() as u32,
-        actor + 0x698,
+        actor + DaPeachCastleBlock::OFFSET_UNK_698,
         0x23,
         1,
         0
     );
-    abi_call1!(0x8006_4BD0, actor + 0x6B8);
+    abi_call1!(0x8006_4BD0, actor + DaPeachCastleBlock::OFFSET_UNK_6B8);
 
-    let magic = abi_call2!(0x8023_A270, actor + 0x6B4, crate::platform::rel(0x8080_9B14u32));
-    platform::write_u32(actor + 0x738, magic);
+    let magic = abi_call2!(0x8023_A270, actor + DaPeachCastleBlock::OFFSET_UNK_6B4, crate::platform::rel(0x8080_9B14u32));
+    peach_castle_block.set_unk_738(magic);
     let mut magic_model = crate::platform::GuestLocal::new( [model]);
     let mut magic_source = crate::platform::GuestLocal::new( [magic]);
     abi_call6!(
         0x8016_7420,
-        actor + 0x73C,
+        actor + DaPeachCastleBlock::OFFSET_UNK_73C,
         magic_model.as_mut_ptr() as u32,
         magic_source.as_mut_ptr() as u32,
-        actor + 0x698,
+        actor + DaPeachCastleBlock::OFFSET_UNK_698,
         0,
         1
     );
-    let mut magic_slot = crate::platform::GuestLocal::new( [platform::read_u32(actor + 0x738)]);
+    let mut magic_slot = crate::platform::GuestLocal::new( [peach_castle_block.unk_738()]);
     abi_call5!(
         0x8016_7800,
-        actor + 0x73C,
-        actor + 0x6B8,
+        actor + DaPeachCastleBlock::OFFSET_UNK_73C,
+        actor + DaPeachCastleBlock::OFFSET_UNK_6B8,
         magic_slot.as_mut_ptr() as u32,
         0,
         0
     );
-    vmethod1(actor + 0x6B8, 0x18, (actor + 0x73C) as u32);
+    vmethod1(actor + DaPeachCastleBlock::OFFSET_UNK_6B8, 0x18, (actor + DaPeachCastleBlock::OFFSET_UNK_73C) as u32);
     call_f32_u32x2(
         0x8016_7B20,
         platform::read_f32(crate::platform::rel(0x807C_D0D0)),
-        (actor + 0x73C) as u32,
+        (actor + DaPeachCastleBlock::OFFSET_UNK_73C) as u32,
         0,
     );
     call_f32_u32x2(
         0x8016_7B40,
         platform::read_f32(crate::platform::rel(0x807C_D0C0)),
-        (actor + 0x73C) as u32,
+        (actor + DaPeachCastleBlock::OFFSET_UNK_73C) as u32,
         0,
     );
-    abi_call1!(0x8006_90E0, actor + 0x698);
+    abi_call1!(0x8006_90E0, actor + DaPeachCastleBlock::OFFSET_UNK_698);
 }
 
 
@@ -401,7 +404,7 @@ pub unsafe fn fn_80720290(state: usize, free: i32) -> usize {
 pub unsafe fn fn_807203d0(mut object: usize) -> usize {
     let mut level = 0;
     while level < 5 {
-        let child = platform::read_u32(object + 0x30) as usize;
+        let child = DaPeachCastleBlock::at(object).unk_30() as usize;
         if vmethod0(child, 0xC) != 0 {
             return object;
         }

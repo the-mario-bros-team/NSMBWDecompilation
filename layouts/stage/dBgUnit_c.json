@@ -32,6 +32,13 @@
       "evidence": "GetBgBufIndex (0x80083F90): 0x800 bytes, 32 rows of 64 columns of 256x256 areas, to a buffer index"
     },
     {
+      "offset": 3072,
+      "size": 4,
+      "type": "u32",
+      "name": "command_table",
+      "evidence": "u32 pointer read as the 2-byte command table in bg_unit_tile_command"
+    },
+    {
       "offset": 3080,
       "size": 2,
       "type": "u16",
@@ -39,11 +46,25 @@
       "evidence": "CreateBgBuffer (0x800837D0) appends a buffer and increments it"
     },
     {
+      "offset": 3082,
+      "size": 2,
+      "type": "u16",
+      "name": "buffer_index",
+      "evidence": "u16 written by bg_unit_tile_probe; read as owner buffer index in bg_unit_tile_write_cell"
+    },
+    {
       "offset": 3084,
       "size": 4,
       "type": "u32",
       "name": "tileset_index_0",
       "evidence": "initEnvironment (0x80083BD0) writes -1"
+    },
+    {
+      "offset": 3086,
+      "size": 2,
+      "type": "u16",
+      "name": "cell_y",
+      "evidence": "u16 y coordinate read by probe/collision/pick"
     },
     {
       "offset": 3088,
@@ -72,6 +93,13 @@
       "type": "u32",
       "name": "layer",
       "evidence": "create (0x80083560) stores its fourth argument"
+    },
+    {
+      "offset": 3102,
+      "size": 2,
+      "type": "u16",
+      "name": "cell_offset",
+      "evidence": "u16 written by probe as ((y&0xf)<<4)|(x&0xf); read as cell index in write_cell"
     },
     {
       "offset": 3104,

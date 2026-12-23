@@ -6,6 +6,25 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use super::common_ag::*;
+use crate::game::layouts::{DActor, DBaseActor, DEn, DaEnKingKiller, FBase};
+
+/// Module data at `0x80B5_4518`.
+const VTABLE_80B54518: u32 = 0x80B5_4518;
+/// Module data at `0x80B5_4798`.
+const VTABLE_80B54798: u32 = 0x80B5_4798;
+/// Module data at `0x8032_95D8`.
+const WORD_803295D8: u32 = 0x8032_95D8;
+/// Module data at `0x8032_9518`.
+const WORD_80329518: u32 = 0x8032_9518;
+/// Module data at `0x8032_9958`.
+const WORD_80329958: u32 = 0x8032_9958;
+/// Module data at `0x8037_7C48`.
+const DATA_80377C48: usize = 0x8037_7C48;
+/// Module data at `0x8042_A038`.
+const DATA_8042A038: usize = 0x8042_A038;
+/// Module data at `0x80B2_F964`.
+const DATA_80B2F964: usize = 0x80B2_F964;
 
 
 /// Runs the `+0xD4` state switch and the `+0x58C` holder tick.
@@ -35,31 +54,33 @@ use crate::game::enemies::*;
 /// # Confidence
 /// high - the gate, the sound id and both virtual calls are literal.
 pub unsafe fn fn_80aaf500(actor: usize) {
-    if platform::read_u16(actor + 0x500) == 0 && fn_80aaf470(actor) != 0 {
+    let body = DBaseActor::at(actor);
+    let en = DEn::at(actor);
+    let king = DaEnKingKiller::at(actor);
+    if en.timer_0() == 0 && fn_80aaf470(actor) != 0 {
         let mut position = crate::platform::GuestLocal::new( [0u8; 16]);
         call2(
-            W125_FN_8006A4B0,
+            D_AUDIO_CVT_SND_OBJCT_POS,
             position.as_mut_ptr() as u32,
-            (actor + 0xAC) as u32,
+            body.pos().addr,
         );
         call4(
-            W125_FN_80198C30,
+            SND_OBJCT_CMN_MAP_START_SOUND,
             platform::read_u32(W125_SOUND_80429D60),
             0x1C2,
             position.as_mut_ptr() as u32,
             0,
         );
-        let vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         call2(
-            platform::read_u32(vtable + 0xD4) as usize,
+            vmethod(actor, VPTR, 0xD4),
             actor as u32,
             crate::platform::rel(W125_RECORD_80B74F90),
         );
     }
-    let holder = platform::read_u32(actor + 0x58C) as usize;
+    let holder = platform::read_u32(king.holder_addr() as usize) as usize;
     call1(
         platform::read_u32(holder + 0x14) as usize,
-        (actor + 0x58C) as u32,
+        king.holder_addr(),
     );
 }
 
@@ -94,6 +115,8 @@ pub unsafe fn fn_80aaf500(actor: usize) {
 /// high - all three attitude rows and both speed rows were read from the ELF;
 /// every store is literal.
 pub unsafe fn fn_80aaf5a0(actor: usize) {
+    let act = DActor::at(actor);
+    let king = DaEnKingKiller::at(actor);
     let side = crate::game::layouts::DActor::at(actor as usize).facing() as usize;
     let x_factor = read_f32(crate::platform::rel(W125_F32_80B2F9F0) + side * 4);
     let y_factor = read_f32(crate::platform::rel(W125_F32_80B2FA00) + side * 4);
@@ -101,11 +124,11 @@ pub unsafe fn fn_80aaf5a0(actor: usize) {
     let euler_y = platform::read_u16(crate::platform::rel(W125_U16_80B2F9E0) + side * 2);
     let euler_z = platform::read_u16(crate::platform::rel(W125_U16_80B2F9E8) + side * 2);
 
-    platform::write_u8(actor + 0x1815, 0);
+    king.set_pose_frozen(0);
     crate::game::layouts::DBaseActor::at(actor as usize).angle().set_x((euler_x) as i16);
     crate::game::layouts::DBaseActor::at(actor as usize).angle().set_y((euler_y) as i16);
-    platform::write_u16(actor + 0x1804, euler_z);
-    let speed = read_f32(actor + 0x1808);
+    king.set_spawn_euler_z(euler_z);
+    let speed = king.launch_speed();
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(speed * x_factor);
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(speed * y_factor);
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(W125_F32_80B2F994))));
@@ -121,8 +144,8 @@ pub unsafe fn fn_80aaf5a0(actor: usize) {
         _ => {}
     }
 
-    call1(W125_FN_8008C330, (actor + 0x148) as u32);
-    call1(W125_FN_8008C330, (actor + 0x6E0) as u32);
+    call1(D_CC_ENTRY, act.cc().addr);
+    call1(D_CC_ENTRY, king.collision_b_addr());
 }
 
 /// Drives the fifteen cable segments according to `+0x348`.
@@ -154,7 +177,9 @@ pub unsafe fn fn_80aaf5a0(actor: usize) {
 /// # Confidence
 /// high - the three per-side loops, the effect name and the sound are literal.
 pub unsafe fn fn_80aaf6f0(actor: usize) {
-    call1(W125_FN_8006CD40, actor as u32);
+    let act = DActor::at(actor);
+    let king = DaEnKingKiller::at(actor);
+    call1(D_BASE_ACTOR_POS_MOVE, actor as u32);
     platform::in_frame(crate::platform::rel(0x80AA_F3F0u32), || fn_80aaf3f0(actor));
 
     let variant = crate::game::layouts::DActor::at(actor as usize).facing();
@@ -163,52 +188,52 @@ pub unsafe fn fn_80aaf6f0(actor: usize) {
         if variant == 1 {
             scale[0] = platform::read_u32(crate::platform::rel(W125_F32_80B2FA14));
         }
-        let mut segment = actor + 0x90C;
+        let mut segment = king.unk_90c_addr() as usize;
         for _ in 0..15 {
-            call2(W125_FN_80072CB0, segment as u32, scale.as_ptr() as u32);
+            call2(D_BC_CHECK_WALL_ENM, segment as u32, scale.as_ptr() as u32);
             segment += 0xF0;
         }
     } else if variant == 2 {
-        let mut segment = actor + 0x90C;
+        let mut segment = king.unk_90c_addr() as usize;
         for _ in 0..15 {
-            call1(W125_FN_8006DB30, segment as u32);
+            call1(D_BC_CHECK_FOOT, segment as u32);
             segment += 0xF0;
         }
-        call1(W125_FN_8006DB30, (actor + 0x1EC) as u32);
+        call1(D_BC_CHECK_FOOT, act.bc().addr);
     } else {
-        let mut segment = actor + 0x90C;
+        let mut segment = king.unk_90c_addr() as usize;
         for _ in 0..15 {
-            call2(W125_FN_8006EF40, segment as u32, 0);
+            call2(D_BC_CHECK_HEAD, segment as u32, 0);
             segment += 0xF0;
         }
-        call2(W125_FN_8006EF40, (actor + 0x1EC) as u32, 0);
+        call2(D_BC_CHECK_HEAD, act.bc().addr, 0);
     }
 
-    let holder = platform::read_u32(actor + 0x58C) as usize;
+    let holder = platform::read_u32(king.holder_addr() as usize) as usize;
     call1(
         platform::read_u32(holder + 0x14) as usize,
-        (actor + 0x58C) as u32,
+        king.holder_addr(),
     );
 
-    let effect = platform::read_u32(actor + 0x5B8) as usize;
+    let effect = platform::read_u32(king.effect_addr() as usize) as usize;
     call6(
         platform::read_u32(effect + 0xA0) as usize,
-        (actor + 0x5B8) as u32,
+        king.effect_addr(),
         crate::platform::rel(W125_NAME_80B54504) as u32,
         0,
         (actor + 0x17F4) as u32,
-        (actor + 0x1800) as u32,
+        king.unk_1800_addr(),
         0,
     );
 
     let mut position = crate::platform::GuestLocal::new( [0u8; 20]);
     call2(
-        W125_FN_8006A4B0,
+        D_AUDIO_CVT_SND_OBJCT_POS,
         position.as_mut_ptr() as u32,
         (actor + 0x17F4) as u32,
     );
     call5(
-        W125_FN_80198660,
+        SND_OBJCT_CMN_EMY_HOLD_SOUND,
         platform::read_u32(W125_SOUND_80429D5C),
         0x1C3,
         platform::read_u32(actor),
@@ -247,35 +272,36 @@ pub unsafe fn fn_80aaf6f0(actor: usize) {
 /// high - the allocation size, both vtables and every sub-object offset are
 /// literal.
 pub unsafe fn fn_80aae3c0() -> usize {
-    let actor = call1(W125_FN_801628C0, 0x1818) as usize;
+    let actor = call1(F_BASE_NW, 0x1818) as usize;
+    let king = DaEnKingKiller::at(actor as usize);
     if actor != 0 {
-        call1(W125_FN_80094E80, actor as u32);
-        platform::write_u32(actor + 0x60, crate::platform::rel(W125_VT_80B54518));
-        platform::write_u32(actor + 0x524, crate::platform::rel(W125_VT_80B54798));
-        platform::write_u32(actor + 0x528, actor as u32);
-        call1(W125_FN_80069020, (actor + 0x52C) as u32);
-        platform::write_u32(actor + 0x548, 0);
-        call1(W125_FN_80169CD0, (actor + 0x54C) as u32);
-        platform::write_u32(actor + 0x58C, W125_WORD_803295D8);
-        platform::write_u32(actor + 0x590, 0);
-        platform::write_u32(actor + 0x594, 0);
-        call1(W125_FN_8016A5E0, (actor + 0x598) as u32);
-        platform::write_u32(actor + 0x58C, W125_WORD_80329518);
-        platform::write_u32(actor + 0x5B4, 0);
-        call1(W125_FN_802D7AA0, (actor + 0x5B8) as u32);
-        platform::write_u32(actor + 0x5B8, W125_WORD_80329958);
-        platform::write_u32(actor + 0x6CC, 0);
-        platform::write_u32(actor + 0x6D0, 0);
-        platform::write_u8(actor + 0x6D4, 0);
-        platform::write_u8(actor + 0x6D5, 0);
-        platform::write_u32(actor + 0x6D8, 0);
-        platform::write_u32(actor + 0x6DC, 0);
-        call1(W125_FN_8008C200, (actor + 0x6E0) as u32);
-        call1(W125_FN_8008C200, (actor + 0x784) as u32);
-        call1(W125_FN_8008C200, (actor + 0x828) as u32);
+        call1(D_EN_CT, actor as u32);
+        platform::write_u32(actor + VPTR, crate::platform::rel(VTABLE_80B54518));
+        platform::write_u32(king.owner_interface_addr() as usize, crate::platform::rel(VTABLE_80B54798));
+        king.set_owner_self(actor as u32);
+        call1(D_HEAP_ALLOCATOR_CT, king.model_loader_addr());
+        king.set_brres(0);
+        call1(MDL_CT, king.pose_node_addr());
+        platform::write_u32(king.holder_addr() as usize, WORD_803295D8);
+        king.set_unk_590(0);
+        king.set_unk_594(0);
+        call1(M_ALLOCATOR_CT, king.unk_598_addr());
+        platform::write_u32(king.holder_addr() as usize, WORD_80329518);
+        king.set_unk_5b4(0);
+        call1(EFFECT_CT, king.effect_addr());
+        platform::write_u32(king.effect_addr() as usize, WORD_80329958);
+        king.set_unk_6cc(0);
+        king.set_unk_6d0(0);
+        king.set_unk_6d4(0);
+        king.set_unk_6d5(0);
+        king.set_unk_6d8(0);
+        king.set_unk_6dc(0);
+        call1(D_CC_CT, king.collision_b_addr());
+        call1(D_CC_CT, king.unk_784_addr());
+        call1(D_CC_CT, king.unk_828_addr());
         call5(
-            W125_FN_802DC9A0,
-            (actor + 0x90C) as u32,
+            CONSTRUCT_ARRAY,
+            king.unk_90c_addr(),
             W125_SUB_8006CF40,
             W125_SUB_8006CFA0,
             0xF0,
@@ -307,11 +333,12 @@ pub unsafe fn fn_80aae3c0() -> usize {
 /// # Confidence
 /// high - the guard, the virtual slot and the constant return are literal.
 pub unsafe fn fn_80aaea50(actor: usize) -> u32 {
-    if platform::read_u8(actor + 0x1815) == 0 {
-        let vtable = platform::read_u32(actor + 0x54C) as usize;
+    let king = DaEnKingKiller::at(actor);
+    if king.pose_frozen() == 0 {
+        let vtable = platform::read_u32(king.pose_node_addr() as usize) as usize;
         call1(
             platform::read_u32(vtable + 0x14) as usize,
-            (actor + 0x54C) as u32,
+            king.pose_node_addr(),
         );
     }
     1
@@ -348,6 +375,8 @@ pub unsafe fn fn_80aaea50(actor: usize) -> u32 {
 /// high - every field, scale and matrix call is literal; the copy pattern of
 /// the saved node-0 matrix is reproduced exactly.
 pub unsafe fn fn_80aaeb30(actor: usize) {
+    let body = DBaseActor::at(actor);
+    let king = DaEnKingKiller::at(actor);
     // The original is `stwu r1,-0x1A0(r1)` and every temporary it builds is one
     // of its own frame slots, handed to `0x80064AF0`, `0x801C0BD0`,
     // `0x801C0540`, `0x8016EDD0/ECB0/EEF0` and `0x80168180` as a pointer, so
@@ -356,78 +385,78 @@ pub unsafe fn fn_80aaeb30(actor: usize) {
     // `stfs 0x28/0x2C/0x30(r1)`: the `+0xAC..+0xB4` triple, rewritten in place
     // by `0x80064AF0` and read back afterwards.
     let mut position = crate::platform::GuestLocal::at_frame(0x28, [
-        read_f32(actor + 0xAC),
-        read_f32(actor + 0xB0),
-        read_f32(actor + 0xB4),
+        body.pos().x(),
+        body.pos().y(),
+        body.pos().z(),
     ]);
     // `sth 0x14/0x16/0x18(r1)`: the raw `+0x100..+0x104` Euler halfwords, read
     // back one at a time after `0x80064AF0` has run.
     let mut rotation = crate::platform::GuestLocal::at_frame(0x14, [
-        platform::read_u16(actor + 0x100),
-        platform::read_u16(actor + 0x102),
-        platform::read_u16(actor + 0x104),
+        (body.angle().x() as u16),
+        (body.angle().y() as u16),
+        (body.angle().z() as u16),
     ]);
     call3(
-        W125_FN_80064AF0,
+        D_ACTOR_CHANGE_POS_ANGLE,
         position.as_mut_ptr() as u32,
         rotation.as_ptr() as u32,
         1,
     );
     call4_f64x3(
-        W125_FN_801C0BD0,
+        PSMTX_TRANS,
         position[0] as f64,
         position[1] as f64,
         position[2] as f64,
-        (actor + 0x7C) as u32,
+        body.matrix_addr(),
     );
 
     // `sth r0,0x10(r1)`: the yaw halfword. `0x8016EDD0` reads only the signed
     // halfword at that address, so the slot stays halfword-sized (an 8-byte
     // pair here would overwrite `rotation` at `0x14..0x19`).
     let yaw = crate::platform::GuestLocal::at_frame(0x10, rotation[1]);
-    call2(W125_FN_8016EDD0, (actor + 0x7C) as u32, yaw.as_ptr() as u32);
+    call2(M_MTX_YROT_M, body.matrix_addr(), yaw.as_ptr() as u32);
     // `addi r3,r1,0xF8`: the yaw step's `0,0,40.0` translation matrix.
     let mut yaw_matrix = crate::platform::GuestLocal::at_frame(0xF8, [0u32; 12]);
     call4_f64x3(
-        W125_FN_801C0BD0,
+        PSMTX_TRANS,
         0.0,
         0.0,
         read_f32(crate::platform::rel(W125_F32_80B2F9B8)) as f64,
         yaw_matrix.as_mut_ptr() as u32,
     );
     call3(
-        W125_FN_801C0540,
-        (actor + 0x7C) as u32,
+        PSMTX_CONCAT,
+        body.matrix_addr(),
         yaw_matrix.as_ptr() as u32,
-        (actor + 0x7C) as u32,
+        body.matrix_addr(),
     );
 
     // `sth r0,0x0C(r1)`: the pitch halfword.
     let pitch = crate::platform::GuestLocal::at_frame(0x0C, rotation[0]);
-    call2(W125_FN_8016ECB0, (actor + 0x7C) as u32, pitch.as_ptr() as u32);
+    call2(M_MTX_XROT_M, body.matrix_addr(), pitch.as_ptr() as u32);
     // `addi r3,r1,0xC8`: the pitch step's `0,0,-40.0` translation matrix.
     let mut pitch_matrix = crate::platform::GuestLocal::at_frame(0xC8, [0u32; 12]);
     call4_f64x3(
-        W125_FN_801C0BD0,
+        PSMTX_TRANS,
         0.0,
         0.0,
         read_f32(crate::platform::rel(W125_F32_80B2F9BC)) as f64,
         pitch_matrix.as_mut_ptr() as u32,
     );
     call3(
-        W125_FN_801C0540,
-        (actor + 0x7C) as u32,
+        PSMTX_CONCAT,
+        body.matrix_addr(),
         pitch_matrix.as_ptr() as u32,
-        (actor + 0x7C) as u32,
+        body.matrix_addr(),
     );
 
     // `sth r0,0x08(r1)`: the roll halfword, which the holder applies.
     let roll = crate::platform::GuestLocal::at_frame(0x08, rotation[2]);
-    call2(W125_FN_8016EEF0, (actor + 0x7C) as u32, roll.as_ptr() as u32);
+    call2(M_MTX_ZROT_M, body.matrix_addr(), roll.as_ptr() as u32);
 
-    call2(W125_FN_8016A170, (actor + 0x54C) as u32, (actor + 0x7C) as u32);
-    call2(W125_FN_8016A150, (actor + 0x54C) as u32, (actor + 0xDC) as u32);
-    call2(W125_FN_8016A1A0, (actor + 0x54C) as u32, 0);
+    call2(SCN_LEAF_SET_LOCAL_MTX, king.pose_node_addr(), body.matrix_addr());
+    call2(SCN_LEAF_SET_SCALE, king.pose_node_addr(), body.scale().addr);
+    call2(SCN_LEAF_CALC, king.pose_node_addr(), 0);
 
     // observed: the three `0x80168180` calls write the node matrix to the
     // original's own frame slot `r1+0x158`, and when the query misses the
@@ -437,16 +466,16 @@ pub unsafe fn fn_80aaeb30(actor: usize) {
     // steps below, restored from `r1+0x128` before the last two.
     let mut node = crate::platform::GuestLocal::at_frame_unwritten(0x158, [0u32; 12]);
     call3(
-        W125_FN_80168180,
-        (actor + 0x54C) as u32,
+        BMDL_GET_NODE_WORLD_MTX,
+        king.pose_node_addr(),
         0,
         node.as_mut_ptr() as u32,
     );
     // `0x80AAECA0..0x80AAECD0`: node 0's matrix copied to `r1+0x128`.
     let saved = crate::platform::GuestLocal::at_frame(0x128, *node);
     let _ = saved.as_ptr();
-    let x = read_f32(actor + 0xAC);
-    let y = read_f32(actor + 0xB0);
+    let x = body.pos().x();
+    let y = body.pos().y();
 
     // `stfs 0x1C/0x20/0x24(r1)`: each step's node translation also lands in
     // this triple, which nothing in the body reads back (dead in the original).
@@ -455,20 +484,20 @@ pub unsafe fn fn_80aaeb30(actor: usize) {
     // `addi r3,r1,0x98`: `0,0,18.0` under node 0, concatenated in place.
     let mut depth_matrix = crate::platform::GuestLocal::at_frame(0x98, [0u32; 12]);
     call4_f64x3(
-        W125_FN_801C0BD0,
+        PSMTX_TRANS,
         0.0,
         0.0,
         read_f32(crate::platform::rel(W125_F32_80B2F9C0)) as f64,
         depth_matrix.as_mut_ptr() as u32,
     );
     call3(
-        W125_FN_801C0540,
+        PSMTX_CONCAT,
         node.as_mut_ptr() as u32,
         depth_matrix.as_ptr() as u32,
         node.as_mut_ptr() as u32,
     );
-    write_f32(actor + 0x8CC, f32::from_bits(node[3]) - x);
-    write_f32(actor + 0x8D0, f32::from_bits(node[7]) - y);
+    king.set_ring_origin_x(f32::from_bits(node[3]) - x);
+    king.set_ring_origin_y(f32::from_bits(node[7]) - y);
     *translation = [
         f32::from_bits(node[3]),
         f32::from_bits(node[7]),
@@ -481,20 +510,20 @@ pub unsafe fn fn_80aaeb30(actor: usize) {
     // `addi r3,r1,0x68`: `0,0,-50.0` under the same node 0.
     let mut lift_matrix = crate::platform::GuestLocal::at_frame(0x68, [0u32; 12]);
     call4_f64x3(
-        W125_FN_801C0BD0,
+        PSMTX_TRANS,
         0.0,
         0.0,
         read_f32(crate::platform::rel(W125_F32_80B2F9C4)) as f64,
         lift_matrix.as_mut_ptr() as u32,
     );
     call3(
-        W125_FN_801C0540,
+        PSMTX_CONCAT,
         node.as_mut_ptr() as u32,
         lift_matrix.as_ptr() as u32,
         node.as_mut_ptr() as u32,
     );
-    write_f32(actor + 0x8DC, f32::from_bits(node[3]) - x);
-    write_f32(actor + 0x8E0, f32::from_bits(node[7]) - y);
+    king.set_unk_8dc(f32::from_bits(node[3]) - x);
+    king.set_unk_8e0(f32::from_bits(node[7]) - y);
     *translation = [
         f32::from_bits(node[3]),
         f32::from_bits(node[7]),
@@ -503,45 +532,45 @@ pub unsafe fn fn_80aaeb30(actor: usize) {
     let _ = translation.as_ptr();
 
     call3(
-        W125_FN_80168180,
-        (actor + 0x54C) as u32,
+        BMDL_GET_NODE_WORLD_MTX,
+        king.pose_node_addr(),
         1,
         node.as_mut_ptr() as u32,
     );
-    platform::write_u32(actor + 0x17DC, node[3]);
-    platform::write_u32(actor + 0x17E0, node[7]);
-    platform::write_u32(actor + 0x17E4, node[11]);
+    king.set_node1_x(f32::from_bits(node[3]));
+    king.set_node1_y(f32::from_bits(node[7]));
+    king.set_node1_z(f32::from_bits(node[11]));
 
     call3(
-        W125_FN_80168180,
-        (actor + 0x54C) as u32,
+        BMDL_GET_NODE_WORLD_MTX,
+        king.pose_node_addr(),
         2,
         node.as_mut_ptr() as u32,
     );
-    platform::write_u32(actor + 0x17E8, node[3]);
-    platform::write_u32(actor + 0x17EC, node[7]);
-    platform::write_u32(actor + 0x17F0, node[11]);
+    king.set_node2_x(f32::from_bits(node[3]));
+    king.set_node2_y(f32::from_bits(node[7]));
+    king.set_node2_z(f32::from_bits(node[11]));
 
     // `0x80AAEE2C`: restored once more, then `0,0,-118.0` under node 0.
     *node = *saved;
     // `addi r3,r1,0x38`.
     let mut tail_matrix = crate::platform::GuestLocal::at_frame(0x38, [0u32; 12]);
     call4_f64x3(
-        W125_FN_801C0BD0,
+        PSMTX_TRANS,
         0.0,
         0.0,
         read_f32(crate::platform::rel(W125_F32_80B2F9C8)) as f64,
         tail_matrix.as_mut_ptr() as u32,
     );
     call3(
-        W125_FN_801C0540,
+        PSMTX_CONCAT,
         node.as_mut_ptr() as u32,
         tail_matrix.as_ptr() as u32,
         node.as_mut_ptr() as u32,
     );
-    platform::write_u32(actor + 0x17F4, node[3]);
-    platform::write_u32(actor + 0x17F8, node[7]);
-    platform::write_u32(actor + 0x17FC, node[11]);
+    king.set_tail_x(f32::from_bits(node[3]));
+    king.set_tail_y(f32::from_bits(node[7]));
+    king.set_tail_z(f32::from_bits(node[11]));
 }
 
 /// Binds `g3d/killer_king.brres` and its `killer_king` node and clip.
@@ -574,56 +603,57 @@ pub unsafe fn fn_80aaeb30(actor: usize) {
 /// high - the model path, node name, animation id and all six calls are
 /// literal.
 pub unsafe fn fn_80aaf050(actor: usize) {
+    let king = DaEnKingKiller::at(actor);
     call5(
-        W125_FN_800690C0,
-        (actor + 0x52C) as u32,
+        D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
+        king.model_loader_addr(),
         0xFFFF_FFFF,
-        platform::read_u32(W125_DAT_80377C48),
+        platform::read_u32(DATA_80377C48),
         0,
         0x20,
     );
     let model = call3(
-        W125_FN_800DF180,
-        platform::read_u32(W125_DAT_8042A038) + 4,
+        D_RES_GET_RES,
+        platform::read_u32(DATA_8042A038) + 4,
         crate::platform::rel(W125_NAME_80B544E4) as u32,
         crate::platform::rel(W125_PATH_80B544CC) as u32,
     );
-    platform::write_u32(actor + 0x548, model);
-    let node = call2(W125_FN_80239E30, (actor + 0x548) as u32, crate::platform::rel(W125_NAME_80B544E4) as u32);
+    king.set_brres(model);
+    let node = call2(RES_FILE_GET_RES_MDL, (actor + 0x548) as u32, crate::platform::rel(W125_NAME_80B544E4) as u32);
     let mut record = crate::platform::GuestLocal::new( [node]);
     call6(
-        W125_FN_80169D90,
-        (actor + 0x54C) as u32,
+        MDL_CREATE,
+        king.pose_node_addr(),
         record.as_mut_ptr() as u32,
-        (actor + 0x52C) as u32,
+        king.model_loader_addr(),
         0x128,
         1,
         0,
     );
-    call1(W125_FN_80064BD0, (actor + 0x54C) as u32);
-    call2(W125_FN_8016A000, (actor + 0x54C) as u32, (actor + 0x524) as u32);
+    call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, king.pose_node_addr());
+    call2(MDL_SET_CALLBACK, king.pose_node_addr(), king.owner_interface_addr());
 
-    let anim = call2(W125_FN_8023A190, (actor + 0x548) as u32, crate::platform::rel(W125_NAME_80B544E4) as u32);
+    let anim = call2(RES_FILE_GET_RES_ANM_CLR, (actor + 0x548) as u32, crate::platform::rel(W125_NAME_80B544E4) as u32);
     // observed: the callee receives the node and the animation as one
     // contiguous pair, node first.
     let mut pair = crate::platform::GuestLocal::new( [node, anim]);
     call6(
-        W125_FN_80165C30,
-        (actor + 0x58C) as u32,
+        ANM_MAT_CLR_CREATE,
+        king.holder_addr(),
         pair.as_mut_ptr() as u32,
         pair.as_mut_ptr() as u32 + 4,
-        (actor + 0x52C) as u32,
+        king.model_loader_addr(),
         0,
         1,
     );
-    let vtable = platform::read_u32(actor + 0x54C) as usize;
+    let vtable = platform::read_u32(king.pose_node_addr() as usize) as usize;
     call2(
         platform::read_u32(vtable + 0x18) as usize,
-        (actor + 0x54C) as u32,
-        (actor + 0x58C) as u32,
+        king.pose_node_addr(),
+        king.holder_addr(),
     );
-    call3(W125_FN_80166340, (actor + 0x58C) as u32, 0, 0);
-    call1(W125_FN_800690E0, (actor + 0x52C) as u32);
+    call3(ANM_MAT_CLR_SET_PLAY_MODE, king.holder_addr(), 0, 0);
+    call1(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, king.model_loader_addr());
 }
 
 /// Aim solver for the two `+0x180C`/`+0x180E` cable angles.
@@ -654,18 +684,20 @@ pub unsafe fn fn_80aaf050(actor: usize) {
 /// medium - the arithmetic and clamps are literal; the roles of the two cable
 /// angles are inferred from the `0x6AAA`/`0x1555` complements.
 pub unsafe fn fn_80aaf1c0(actor: usize) {
+    let act = DActor::at(actor);
+    let king = DaEnKingKiller::at(actor);
     let mut delta = crate::platform::GuestLocal::new( [0f32; 2]);
-    let target = call2(W125_FN_80064740, actor as u32, delta.as_mut_ptr() as u32) as usize;
+    let target = call2(D_ACTOR_SEARCH_NEAR_PLAYER, actor as u32, delta.as_mut_ptr() as u32) as usize;
     if target == 0 {
         return;
     }
     let x = delta[0];
     let z = delta[1];
-    let side = platform::read_u8(actor + 0x348).wrapping_sub(2);
+    let side = act.facing().wrapping_sub(2);
     let raw = if side < 2 {
-        call2_f64_f64(W125_FN_801611C0, z as f64, -(x as f64)) as i16
+        call2_f64_f64(C_M_ATAN2S, z as f64, -(x as f64)) as i16
     } else {
-        call2_f64_f64(W125_FN_801611C0, -(x as f64), z as f64) as i16
+        call2_f64_f64(C_M_ATAN2S, -(x as f64), z as f64) as i16
     };
     let mut angle = (raw as i32 - 0x4000) as i16;
     if angle < -0xE38 {
@@ -675,23 +707,23 @@ pub unsafe fn fn_80aaf1c0(actor: usize) {
         angle = 0xE39;
     }
 
-    let mut upper = crate::platform::GuestLocal::new( [platform::read_u16(actor + 0x180E)]);
+    let mut upper = crate::platform::GuestLocal::new( [king.cable_angle_b()]);
     call3(
-        W125_FN_8015F4F0,
+        S_LIB_CHASE_ANGLE,
         upper.as_mut_ptr() as u32,
         (((angle as i32 + 0x6AAA) as i16) as i32) as u32,
         0x200,
     );
-    platform::write_u16(actor + 0x180E, upper[0]);
+    king.set_cable_angle_b(upper[0]);
 
-    let mut lower = crate::platform::GuestLocal::new( [platform::read_u16(actor + 0x180C)]);
+    let mut lower = crate::platform::GuestLocal::new( [king.cable_angle_a()]);
     call3(
-        W125_FN_8015F4F0,
+        S_LIB_CHASE_ANGLE,
         lower.as_mut_ptr() as u32,
         (((0x1555 - angle as i32) as i16) as i32) as u32,
         0x200,
     );
-    platform::write_u16(actor + 0x180C, lower[0]);
+    king.set_cable_angle_a(lower[0]);
 }
 
 /// Clears the sixteen segment counters at `+0x994 + n*0xF0`.
@@ -717,7 +749,7 @@ pub unsafe fn fn_80aaf1c0(actor: usize) {
 /// high - the fifteen stores and the `0xF0` stride are literal.
 pub unsafe fn fn_80aaf320(actor: usize) {
     for segment in 0..15 {
-        platform::write_u32(actor + 0x994 + segment * 0xF0, 0);
+        platform::write_u32(actor + DaEnKingKiller::OFFSET_UNK_994 + segment * 0xF0, 0);
     }
 }
 
@@ -748,28 +780,30 @@ pub unsafe fn fn_80aaf320(actor: usize) {
 /// # Confidence
 /// high - both branches, the step of 8 and both clamps are literal.
 pub unsafe fn fn_80aaf370(actor: usize, side: u32) {
-    let roll = platform::read_u16(actor + 0x104) as i16;
+    let body = DBaseActor::at(actor);
+    let king = DaEnKingKiller::at(actor);
+    let roll = body.angle().z();
     let active = if side == 0 {
         roll > 0xFFF
     } else {
         roll < -0xFFF
     };
-    let current = platform::read_u16(actor + 0x1812) as i16;
+    let current = king.roll_ramp() as i16;
     if active {
         let next = current - 8;
-        platform::write_u16(actor + 0x1812, next as u16);
+        king.set_roll_ramp(next as u16);
         if next > 0 {
             return;
         }
-        platform::write_u16(actor + 0x1812, 0);
+        king.set_roll_ramp(0);
         return;
     }
     let next = current + 8;
-    platform::write_u16(actor + 0x1812, next as u16);
+    king.set_roll_ramp(next as u16);
     if next < 0x80 {
         return;
     }
-    platform::write_u16(actor + 0x1812, 0x80);
+    king.set_roll_ramp(0x80);
 }
 
 /// Applies the roll ramp to `+0x104` and flips the direction byte.
@@ -798,19 +832,21 @@ pub unsafe fn fn_80aaf370(actor: usize, side: u32) {
 /// # Confidence
 /// high - both directions and the flip condition are literal.
 pub unsafe fn fn_80aaf3f0(actor: usize) {
-    let direction = platform::read_u8(actor + 0x1814);
+    let body = DBaseActor::at(actor);
+    let king = DaEnKingKiller::at(actor);
+    let direction = king.roll_direction();
     fn_80aaf370(actor, direction as u32);
-    let roll = platform::read_u16(actor + 0x104);
-    let ramp = platform::read_u16(actor + 0x1812);
+    let roll = body.angle().z() as u16;
+    let ramp = king.roll_ramp();
     if direction == 0 {
-        platform::write_u16(actor + 0x104, roll.wrapping_add(ramp));
+        body.angle().set_z((roll.wrapping_add(ramp)) as i16);
         if ramp == 0 {
-            platform::write_u8(actor + 0x1814, 1);
+            king.set_roll_direction(1);
         }
     } else {
-        platform::write_u16(actor + 0x104, roll.wrapping_sub(ramp));
+        body.angle().set_z((roll.wrapping_sub(ramp)) as i16);
         if ramp == 0 {
-            platform::write_u8(actor + 0x1814, 0);
+            king.set_roll_direction(0);
         }
     }
 }
@@ -840,9 +876,11 @@ pub unsafe fn fn_80aaf3f0(actor: usize) {
 /// # Confidence
 /// high - both comparisons are literal.
 pub unsafe fn fn_80aaf470(actor: usize) -> u32 {
+    let act = DActor::at(actor);
+    let body = DBaseActor::at(actor);
     let left = read_f32(platform::read_u32(W125_SCENE) as usize + 0x38);
-    let x = read_f32(actor + 0xAC);
-    if platform::read_u8(actor + 0x348) == 0 {
+    let x = body.pos().x();
+    if act.facing() == 0 {
         return (x < left) as u32;
     }
     (left <= x && x <= left + read_f32(platform::read_u32(W125_SCENE) as usize + 0x40)) as u32
@@ -872,9 +910,9 @@ pub unsafe fn fn_80aaf470(actor: usize) -> u32 {
 /// high - identical to [`fn_80aae240`].
 pub unsafe fn fn_80aafb90(record: usize, count: i32) -> usize {
     if record != 0 {
-        call2(W125_FN_8015F800, record as u32, 0);
+        call2(S_STATE_ID_DT, record as u32, 0);
         if count > 0 {
-            call1(W125_FN_802B9280, record as u32);
+            call1(DL, record as u32);
         }
     }
     record
@@ -917,70 +955,74 @@ pub unsafe fn fn_80aafb90(record: usize, count: i32) -> usize {
 /// high - the variant table, both collision templates, the three ring arms and
 /// the Q12 truncation are literal in the raw stream.
 pub unsafe fn fn_80aae520(this: usize) -> u32 {
-    let param = platform::read_u32(this + 4);
+    let act = DActor::at(this);
+    let body = DBaseActor::at(this);
+    let fbase = FBase::at(this);
+    let king = DaEnKingKiller::at(this);
+    let param = fbase.params();
     let variant = (param & 3) as usize;
     let side = platform::read_u8(crate::platform::rel(W145_TABLE_80B2F988) + variant);
-    platform::write_u8(this + 0x348, side);
+    act.set_facing(side);
 
     let bias = f64::from_bits(
         (0x4330_0000u64 << 32) | (((param >> 8) & 0xF) as u32 + 1) as u64,
     );
     let half_length = (bias - read_f64(crate::platform::rel(W145_F64_80B2F9B0))) as f32;
-    write_f32(this + 0x1808, read_f32(crate::platform::rel(W145_F32_80B2F98C)) * half_length);
+    king.set_launch_speed(read_f32(crate::platform::rel(W145_F32_80B2F98C)) * half_length);
 
     platform::in_frame(crate::platform::rel(0x80AA_F050u32), || fn_80aaf050(this));
 
     let one = read_f32(crate::platform::rel(W145_F32_80B2F990));
-    write_f32(this + 0xDC, one);
-    write_f32(this + 0xE0, one);
-    write_f32(this + 0xE4, one);
-    platform::write_u8(this + 0x36D, 0);
+    body.scale().set_x(one);
+    body.scale().set_y(one);
+    body.scale().set_z(one);
+    act.set_unk_36d(0);
     call3(
-        W145_FN_8008C3E0,
-        (this + 0x148) as u32,
+        D_CC_SET,
+        act.cc().addr,
         this as u32,
-        crate::platform::rel(W145_DAT_80B2F964) as u32,
+        crate::platform::rel(DATA_80B2F964) as u32,
     );
 
     let zero = read_f32(crate::platform::rel(W145_F32_80B2F994));
     let radius = read_f32(crate::platform::rel(W145_F32_80B2F998));
-    platform::write_u8(this + 0x1E6, 1);
-    write_f32(this + 0x8CC, zero);
-    write_f32(this + 0x8D0, zero);
-    write_f32(this + 0x8D4, radius);
-    write_f32(this + 0x8D8, radius);
-    write_f32(this + 0x164, zero);
-    write_f32(this + 0x168, zero);
-    write_f32(this + 0x16C, radius);
-    write_f32(this + 0x170, radius);
+    act.cc().set_unk_9e(1);
+    king.set_ring_origin_x(zero);
+    king.set_ring_origin_y(zero);
+    king.set_unk_8d4(radius);
+    king.set_unk_8d8(radius);
+    act.cc().set_unk_1c(zero);
+    act.cc().set_unk_20(zero);
+    act.cc().set_unk_24(radius);
+    act.cc().set_unk_28(radius);
 
     call3(
-        W145_FN_8008C3E0,
-        (this + 0x6E0) as u32,
+        D_CC_SET,
+        king.collision_b_addr(),
         this as u32,
-        crate::platform::rel(W145_DAT_80B2F964) as u32,
+        crate::platform::rel(DATA_80B2F964) as u32,
     );
 
-    write_f32(this + 0x8DC, read_f32(crate::platform::rel(W145_F32_80B2F994)));
-    write_f32(this + 0x8E0, read_f32(crate::platform::rel(W145_F32_80B2F994)));
+    king.set_unk_8dc(read_f32(crate::platform::rel(W145_F32_80B2F994)));
+    king.set_unk_8e0(read_f32(crate::platform::rel(W145_F32_80B2F994)));
     if side < 2 {
-        write_f32(this + 0x8E4, read_f32(crate::platform::rel(W145_F32_80B2F99C)));
-        write_f32(this + 0x8E8, read_f32(crate::platform::rel(W145_F32_80B2F998)));
+        king.set_unk_8e4(read_f32(crate::platform::rel(W145_F32_80B2F99C)));
+        king.set_unk_8e8(read_f32(crate::platform::rel(W145_F32_80B2F998)));
     } else {
-        write_f32(this + 0x8E4, read_f32(crate::platform::rel(W145_F32_80B2F998)));
-        write_f32(this + 0x8E8, read_f32(crate::platform::rel(W145_F32_80B2F99C)));
+        king.set_unk_8e4(read_f32(crate::platform::rel(W145_F32_80B2F998)));
+        king.set_unk_8e8(read_f32(crate::platform::rel(W145_F32_80B2F99C)));
     }
 
-    write_f32(this + 0x6FC, read_f32(this + 0x8DC));
-    write_f32(this + 0x700, read_f32(this + 0x8E0));
-    write_f32(this + 0x704, read_f32(this + 0x8E4));
-    write_f32(this + 0x708, read_f32(this + 0x8E8));
+    king.set_unk_6fc(king.unk_8dc());
+    king.set_unk_700(king.unk_8e0());
+    king.set_unk_704(king.unk_8e4());
+    king.set_unk_708(king.unk_8e8());
 
     platform::in_frame(crate::platform::rel(0x80AA_EB30u32), || fn_80aaeb30(this));
 
     let radius = read_f32(crate::platform::rel(W145_F32_80B2F998));
     let step = read_f32(crate::platform::rel(W145_F32_80B2F9A0));
-    let side = platform::read_u8(this + 0x348);
+    let side = act.facing();
 
     if side < 2 {
         let mut y = radius;
@@ -993,11 +1035,11 @@ pub unsafe fn fn_80aae520(this: usize) -> u32 {
                 this as u32,
             );
             let record = this + 0x171C + index * 0xC;
-            platform::write_u32(record + 4, w145_q12(read_f32(this + 0x8CC) + x));
-            platform::write_u32(record + 8, w145_q12(read_f32(this + 0x8D0) + y));
+            platform::write_u32(record + FBase::OFFSET_PARAMS, w145_q12(king.ring_origin_x() + x));
+            platform::write_u32(record + FBase::OFFSET_PROFILE_NAME, w145_q12(king.ring_origin_y() + y));
             platform::write_u32(record, 0x9180_4100);
             call5(
-                W145_FN_8006D090,
+                D_BC_SET,
                 (this + 0x90C + index * 0xF0) as u32,
                 this as u32,
                 0,
@@ -1019,13 +1061,13 @@ pub unsafe fn fn_80aae520(this: usize) -> u32 {
             );
             let record = this + 0x171C + index * 0xC;
             platform::write_u32(
-                record + 4,
-                w145_q12((read_f32(this + 0x8CC) + y) - read_f32(crate::platform::rel(W145_F32_80B2F9A4))),
+                record + FBase::OFFSET_PARAMS,
+                w145_q12((king.ring_origin_x() + y) - read_f32(crate::platform::rel(W145_F32_80B2F9A4))),
             );
-            platform::write_u32(record + 8, w145_q12(read_f32(this + 0x8D0) - x));
+            platform::write_u32(record + FBase::OFFSET_PROFILE_NAME, w145_q12(king.ring_origin_y() - x));
             platform::write_u32(record, 0x9180_4100);
             call5(
-                W145_FN_8006D090,
+                D_BC_SET,
                 (this + 0x90C + index * 0xF0) as u32,
                 this as u32,
                 record as u32,
@@ -1036,16 +1078,13 @@ pub unsafe fn fn_80aae520(this: usize) -> u32 {
             y -= step;
         }
 
-        let tail = read_f32(crate::platform::rel(W145_F32_80B2F998)) + read_f32(this + 0x8CC);
-        platform::write_u32(this + 0x17D0, 0x9180_4100);
-        platform::write_u32(this + 0x17D8, w145_q12(read_f32(this + 0x8D0)));
-        platform::write_u32(
-            this + 0x17D4,
-            w145_q12(tail - read_f32(crate::platform::rel(W145_F32_80B2F9A8))),
-        );
+        let tail = read_f32(crate::platform::rel(W145_F32_80B2F998)) + king.ring_origin_x();
+        king.set_unk_17d0(0x9180_4100);
+        king.set_unk_17d8(w145_q12(king.ring_origin_y()));
+        king.set_unk_17d4(w145_q12(tail - read_f32(crate::platform::rel(W145_F32_80B2F9A8))));
         call5(
-            W145_FN_8006D090,
-            (this + 0x1EC) as u32,
+            D_BC_SET,
+            act.bc().addr,
             this as u32,
             (this + 0x17D0) as u32,
             0,
@@ -1063,13 +1102,13 @@ pub unsafe fn fn_80aae520(this: usize) -> u32 {
             );
             let record = this + 0x171C + index * 0xC;
             platform::write_u32(
-                record + 4,
-                w145_q12(read_f32(crate::platform::rel(W145_F32_80B2F9A8)) + (read_f32(this + 0x8CC) + y)),
+                record + FBase::OFFSET_PARAMS,
+                w145_q12(read_f32(crate::platform::rel(W145_F32_80B2F9A8)) + (king.ring_origin_x() + y)),
             );
-            platform::write_u32(record + 8, w145_q12(read_f32(this + 0x8D0) + x));
+            platform::write_u32(record + FBase::OFFSET_PROFILE_NAME, w145_q12(king.ring_origin_y() + x));
             platform::write_u32(record, 0x9180_4100);
             call5(
-                W145_FN_8006D090,
+                D_BC_SET,
                 (this + 0x90C + index * 0xF0) as u32,
                 this as u32,
                 0,
@@ -1080,20 +1119,17 @@ pub unsafe fn fn_80aae520(this: usize) -> u32 {
             y -= step;
         }
 
-        platform::write_u32(this + 0x17D0, 0x9180_4100);
-        platform::write_u32(this + 0x17D8, w145_q12(read_f32(this + 0x8D0)));
-        platform::write_u32(
-            this + 0x17D4,
-            w145_q12(
+        king.set_unk_17d0(0x9180_4100);
+        king.set_unk_17d8(w145_q12(king.ring_origin_y()));
+        king.set_unk_17d4(w145_q12(
                 read_f32(crate::platform::rel(W145_F32_80B2F9A8))
                     + read_f32(crate::platform::rel(W145_F32_80B2F9A0))
                     + read_f32(crate::platform::rel(W145_F32_80B2F998))
-                    + read_f32(this + 0x8CC),
-            ),
-        );
+                    + king.ring_origin_x(),
+            ));
         call5(
-            W145_FN_8006D090,
-            (this + 0x1EC) as u32,
+            D_BC_SET,
+            act.bc().addr,
             this as u32,
             0,
             (this + 0x17D0) as u32,
@@ -1101,8 +1137,8 @@ pub unsafe fn fn_80aae520(this: usize) -> u32 {
         );
     }
 
-    write_f32(this + 0x318, read_f32(crate::platform::rel(W145_F32_80B2F9AC)));
-    write_f32(this + 0x31C, read_f32(crate::platform::rel(W145_F32_80B2F9AC)));
+    act.visible_size().set_x(read_f32(crate::platform::rel(W145_F32_80B2F9AC)));
+    act.visible_size().set_y(read_f32(crate::platform::rel(W145_F32_80B2F9AC)));
     let _ = w144_actor_vcall1(this as u32, 0xD4, crate::platform::rel(W145_CLIP_80B74F50));
     1
 }
@@ -1195,7 +1231,7 @@ pub unsafe fn fn_80aaf2b0(a: f32, b: f32) -> f32 {
     }
     let difference = (a * a) - (b * b);
     if difference > zero {
-        let root = call1_f64_ret_f64(W152_FN_80237BA0, difference as f64);
+        let root = call1_f64_ret_f64(MATH_FR_SQRT, difference as f64);
         (difference as f64 * root) as f32
     } else {
         zero

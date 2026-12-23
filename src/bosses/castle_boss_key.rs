@@ -36,7 +36,7 @@ use crate::game::bases::*;
 pub unsafe fn fn_8066c130(actor: usize) {
     abi_call5!(
         0x8006_90C0,
-        actor + DaCastleBossKey::OFFSET_UNK_524,
+        actor + DaCastleBossKey::OFFSET_ALLOCATOR,
         0xFFFF_FFFF,
         platform::read_u32(0x8037_7C48),
         0,
@@ -50,21 +50,21 @@ pub unsafe fn fn_8066c130(actor: usize) {
         crate::platform::rel(0x807E_9280u32),
         crate::platform::rel(0x807E_9264u32)
     );
-    DaCastleBossKey::at(actor).set_unk_540(resource);
+    DaCastleBossKey::at(actor).set_res_file(resource);
 
     let mut binding = crate::platform::GuestLocal::new( [0u32; 4]);
-    binding[0] = abi_call2!(0x8023_9E30, actor + DaCastleBossKey::OFFSET_UNK_540, crate::platform::rel(0x807E_9280u32));
+    binding[0] = abi_call2!(0x8023_9E30, actor + DaCastleBossKey::OFFSET_RES_FILE, crate::platform::rel(0x807E_9280u32));
     abi_call6!(
         0x8016_9D90,
-        actor + DaCastleBossKey::OFFSET_UNK_544,
+        actor + DaCastleBossKey::OFFSET_MODEL,
         binding.as_mut_ptr() as u32,
-        actor + DaCastleBossKey::OFFSET_UNK_524,
+        actor + DaCastleBossKey::OFFSET_ALLOCATOR,
         0x12B,
         1,
         0
     );
-    abi_call1!(0x8006_4BF0, actor + DaCastleBossKey::OFFSET_UNK_544);
-    abi_call1!(0x8006_90E0, actor + DaCastleBossKey::OFFSET_UNK_524);
+    abi_call1!(0x8006_4BF0, actor + DaCastleBossKey::OFFSET_MODEL);
+    abi_call1!(0x8006_90E0, actor + DaCastleBossKey::OFFSET_ALLOCATOR);
 }
 
 /// Constructs the key actor in caller-provided storage.
@@ -97,9 +97,9 @@ pub unsafe fn fn_8066bf80(actor: usize) -> usize {
     // `this`, so the actor is passed explicitly.
     abi_call1!(0x8009_4E80, actor);
     platform::write_u32(actor + DaCastleBossKey::OFFSET_VPTR, crate::platform::rel(0x807E_92D0));
-    abi_call1!(0x8006_9020, actor + DaCastleBossKey::OFFSET_UNK_524);
-    DaCastleBossKey::at(actor).set_unk_540(0);
-    abi_call1!(0x8016_9CD0, actor + DaCastleBossKey::OFFSET_UNK_544);
+    abi_call1!(0x8006_9020, actor + DaCastleBossKey::OFFSET_ALLOCATOR);
+    DaCastleBossKey::at(actor).set_res_file(0);
+    abi_call1!(0x8016_9CD0, actor + DaCastleBossKey::OFFSET_MODEL);
     abi_call5!(
         0x802D_C9A0,
         actor + DaCastleBossKey::OFFSET_UNK_5F4,
@@ -165,7 +165,7 @@ pub unsafe fn fn_8066c2c0(actor: usize) -> u32 {
 /// medium - the slot and the constant return are literal; the callback role is
 /// `// inferred:` from its position in the release sequence.
 pub unsafe fn fn_8066c670(actor: usize) -> u32 {
-    vmethod0(actor + DaCastleBossKey::OFFSET_UNK_544, 0x14);
+    vmethod0(actor + DaCastleBossKey::OFFSET_MODEL, 0x14);
     1
 }
 

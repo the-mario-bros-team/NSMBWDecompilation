@@ -1,0 +1,49 @@
+{
+  "name": "daEnRailPoly_c",
+  "base": "dEn_c",
+  "size": 1816,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1644,
+      "size": 4,
+      "type": "u32",
+      "name": "waypoint_advance",
+      "note": "fn_80aef130 adds it to the waypoint index on each arrival check."
+    },
+    {
+      "offset": 1648,
+      "size": 4,
+      "type": "u32",
+      "name": "waypoint_index",
+      "note": "fn_80aef130 reads it to select the waypoint record and writes the advanced index back when inside the arrival band."
+    },
+    {
+      "offset": 1652,
+      "size": 2,
+      "type": "i16",
+      "name": "smoothed_pitch",
+      "note": "fn_80aef130 steps it toward the target pitch, or writes it directly on the instant path, and feeds it to the sin/cos calls."
+    },
+    {
+      "offset": 1654,
+      "size": 2,
+      "type": "i16",
+      "name": "smoothed_yaw",
+      "note": "fn_80aef130 steps it toward the target yaw and feeds it to the sin call for the x step."
+    },
+    {
+      "offset": 1656,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_678"
+    },
+    {
+      "offset": 1672,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "cached_dir",
+      "note": "fn_80aef130 stores the waypoint delta here when it leaves the 0.01 band and reuses it inside the band."
+    }
+  ]
+}

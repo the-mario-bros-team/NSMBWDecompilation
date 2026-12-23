@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DKinokoKasaDraw};
 use crate::game::stage::*;
 
 
@@ -46,7 +47,7 @@ use crate::game::stage::*;
 /// medium - the calls and stores are literal; the frame sizes are inferred
 /// from the stack locals.
 pub unsafe fn fn_800bc4c0(value: f32, this: usize) {
-    let mut node = read_u32(this + 0x44) as usize;
+    let mut node = DKinokoKasaDraw::at(this).unk_44() as usize;
     let mut accepted = false;
     if node != 0 {
         let mut descriptor = crate::platform::GuestLocal::<u32>::new( W23_TYPE_DESC_B as u32);
@@ -118,13 +119,14 @@ pub unsafe fn fn_800bc4c0(value: f32, this: usize) {
 /// the export, so the object pointer is passed explicitly as [`fn_800bc4c0`]
 /// requires.
 pub unsafe fn fn_800bc5a0(first: f64, second: f64, this: usize) {
+    let kinoko_kasa_draw = DKinokoKasaDraw::at(this);
     // observed 0x800BC5A0..0x800BC5C0: `fdivs` / `fmuls` / `fsubs` / `fmuls` are all
     // single-precision operations, not f64 rounded once at the store.
     let (first, second) = (first as f32, second as f32);
     let ratio = first / second;
-    let base = read_f32(this + 0xc0);
-    write_f32(this + 0xc4, base * ratio);
-    write_f32(this + 0xc8, base * (-first - second));
+    let base = kinoko_kasa_draw.unk_c0();
+    kinoko_kasa_draw.set_unk_c4(base * ratio);
+    kinoko_kasa_draw.set_unk_c8(base * (-first - second));
     fn_800bc4c0(ratio, this);
 }
 
@@ -170,8 +172,9 @@ pub unsafe fn fn_800bc5a0(first: f64, second: f64, this: usize) {
 /// in the export, which is the caller's own `f1` because the register-save
 /// helper preserves the floating-point registers.
 pub unsafe fn fn_800bc6b0(offset_y: f32, this: usize, source: usize) {
-    let yaw = read_f32(this + 0xc8);
-    let scale = read_f32(this + 0xc0);
+    let kinoko_kasa_draw = DKinokoKasaDraw::at(this);
+    let yaw = kinoko_kasa_draw.unk_c8();
+    let scale = kinoko_kasa_draw.unk_c0();
     let zero = read_f32(W104_F_6944);
     // observed 0x800BC6EC: word 0 is loaded once (`r27`); every group copies
     // the source afresh (words 1..11 re-read) into its own stack matrix.
@@ -200,7 +203,7 @@ pub unsafe fn fn_800bc6b0(offset_y: f32, this: usize, source: usize) {
         let object = this + offset;
         platform::call2(W29_MODEL_SET_MATRIX, object as u32, matrix.as_ptr() as u32);
         let scale_x = if offset == 0x40 {
-            read_f32(this + 0xc4)
+            kinoko_kasa_draw.unk_c4()
         } else {
             scale
         };

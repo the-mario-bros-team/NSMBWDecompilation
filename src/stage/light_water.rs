@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DBaseActor, DaLightWater};
 use crate::game::bases::*;
 
 
@@ -32,8 +33,8 @@ use crate::game::bases::*;
 /// high - the two `lwz r12,0x430/0x45C` + `lwz r12,0x14` dispatches and their
 /// receiver-adjusted `addi` arguments are literal.
 pub unsafe fn fn_8073b240(this: usize) {
-    vmethod0(this + 0x430, 0x14);
-    vmethod0(this + 0x45C, 0x14);
+    vmethod0(this + DaLightWater::OFFSET_UNK_430, 0x14);
+    vmethod0(this + DaLightWater::OFFSET_UNK_45C, 0x14);
 }
 
 
@@ -104,11 +105,11 @@ pub unsafe fn fn_8073b440(this: usize, free: i32) -> usize {
 /// the `free > 0` test are explicit; the class name is `// unknown:`.
 pub unsafe fn fn_8073b290(object: usize, free: i32) -> usize {
     if object != 0 {
-        abi_call2!(0x8016_A780, object + 0x488, 0xFFFF_FFFF);
-        abi_call2!(0x8016_5E70, object + 0x45C, 0xFFFF_FFFF);
-        abi_call2!(0x8016_76A0, object + 0x430, 0xFFFF_FFFF);
-        abi_call2!(0x8016_9D20, object + 0x3F0, 0xFFFF_FFFF);
-        abi_call2!(0x8016_A780, object + 0x3D0, 0xFFFF_FFFF);
+        abi_call2!(0x8016_A780, object + DaLightWater::OFFSET_UNK_488, 0xFFFF_FFFF);
+        abi_call2!(0x8016_5E70, object + DaLightWater::OFFSET_UNK_45C, 0xFFFF_FFFF);
+        abi_call2!(0x8016_76A0, object + DaLightWater::OFFSET_UNK_430, 0xFFFF_FFFF);
+        abi_call2!(0x8016_9D20, object + DaLightWater::OFFSET_UNK_3F0, 0xFFFF_FFFF);
+        abi_call2!(0x8016_A780, object + DaLightWater::OFFSET_UNK_3D0, 0xFFFF_FFFF);
         abi_call2!(0x8006_71B0, object, 0);
         if free > 0 {
             abi_call1!(0x8016_2920, object);
@@ -254,7 +255,7 @@ pub unsafe fn fn_8073b590(interface: usize, object: u32) -> u32 {
 pub unsafe fn fn_8073b020(actor: usize) {
     abi_call6!(
         0x8016_A7F0,
-        actor + 0x3D0,
+        actor + DaLightWater::OFFSET_UNK_3D0,
         0xFFFF_FFFF,
         platform::read_u32(0x8037_7C48),
         0,
@@ -269,62 +270,62 @@ pub unsafe fn fn_8073b020(actor: usize) {
         crate::platform::rel(0x8080_E748u32),
         crate::platform::rel(0x8080_E730u32)
     );
-    platform::write_u32(actor + 0x3EC, resource);
+    DaLightWater::at(actor).set_unk_3ec(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + 0x3EC, crate::platform::rel(0x8080_E748u32));
+    let model = abi_call2!(0x8023_9E30, actor + DaLightWater::OFFSET_UNK_3EC, crate::platform::rel(0x8080_E748u32));
     let mut model_binding = crate::platform::GuestLocal::at_frame(0x18, [model]);
     abi_call6!(
         0x8016_9D90,
-        actor + 0x3F0,
+        actor + DaLightWater::OFFSET_UNK_3F0,
         model_binding.as_mut_ptr() as u32,
-        actor + 0x3D0,
+        actor + DaLightWater::OFFSET_UNK_3D0,
         0x32C,
         1,
         0
     );
-    abi_call1!(0x8006_4BF0, actor + 0x3F0);
+    abi_call1!(0x8006_4BF0, actor + DaLightWater::OFFSET_UNK_3F0);
 
     // unknown: 0x8023A190 looks up a clip for the named pane.
-    let torch = abi_call2!(0x8023_A190, actor + 0x3EC, crate::platform::rel(0x8080_E748u32));
+    let torch = abi_call2!(0x8023_A190, actor + DaLightWater::OFFSET_UNK_3EC, crate::platform::rel(0x8080_E748u32));
     let mut torch_model = crate::platform::GuestLocal::at_frame(0x14, [model]);
     let mut torch_value = crate::platform::GuestLocal::at_frame(0x10, [torch]);
     abi_call6!(
         0x8016_5C30,
-        actor + 0x45C,
+        actor + DaLightWater::OFFSET_UNK_45C,
         torch_model.as_mut_ptr() as u32,
         torch_value.as_mut_ptr() as u32,
-        actor + 0x3D0,
+        actor + DaLightWater::OFFSET_UNK_3D0,
         0,
         1
     );
-    vmethod1(actor + 0x3F0, 0x18, (actor + 0x45C) as u32);
-    abi_call3!(0x8016_6340, actor + 0x45C, 0, 0);
+    vmethod1(actor + DaLightWater::OFFSET_UNK_3F0, 0x18, (actor + DaLightWater::OFFSET_UNK_45C) as u32);
+    abi_call3!(0x8016_6340, actor + DaLightWater::OFFSET_UNK_45C, 0, 0);
     call_f32_u32x2(
         0x8016_6310,
         platform::read_f32(crate::platform::rel(0x807C_DCB0)),
-        (actor + 0x45C) as u32,
+        (actor + DaLightWater::OFFSET_UNK_45C) as u32,
         0,
     );
 
-    let clip = abi_call2!(0x8023_A270, actor + 0x3EC, crate::platform::rel(0x8080_E748u32));
+    let clip = abi_call2!(0x8023_A270, actor + DaLightWater::OFFSET_UNK_3EC, crate::platform::rel(0x8080_E748u32));
     // The clip goes to the frame slot `r1+8` only (`stw r3,0x8(r1)`); `+0x430`
     // is the object 0x80167420 builds.
     let mut clip_model = crate::platform::GuestLocal::at_frame(0xC, [model]);
     let mut clip_value = crate::platform::GuestLocal::at_frame(8, [clip]);
     abi_call6!(
         0x8016_7420,
-        actor + 0x430,
+        actor + DaLightWater::OFFSET_UNK_430,
         clip_model.as_mut_ptr() as u32,
         clip_value.as_mut_ptr() as u32,
-        actor + 0x3D0,
+        actor + DaLightWater::OFFSET_UNK_3D0,
         0,
         1
     );
     let mut clip_slot = crate::platform::GuestLocal::at_frame(0x1C, [clip]);
     abi_call5!(
         0x8016_7800,
-        actor + 0x430,
-        actor + 0x3F0,
+        actor + DaLightWater::OFFSET_UNK_430,
+        actor + DaLightWater::OFFSET_UNK_3F0,
         clip_slot.as_mut_ptr() as u32,
         0,
         0
@@ -332,10 +333,10 @@ pub unsafe fn fn_8073b020(actor: usize) {
     call_f32_u32x2(
         0x8016_9F80,
         platform::read_f32(crate::platform::rel(0x807C_DCB0)),
-        (actor + 0x3F0) as u32,
-        (actor + 0x430) as u32,
+        (actor + DaLightWater::OFFSET_UNK_3F0) as u32,
+        (actor + DaLightWater::OFFSET_UNK_430) as u32,
     );
-    abi_call1!(0x8016_A8E0, actor + 0x3D0);
+    abi_call1!(0x8016_A8E0, actor + DaLightWater::OFFSET_UNK_3D0);
 }
 
 /// Copies the actor position into a `+0x4A8` vector and notifies the `+0x4A4`
@@ -371,16 +372,18 @@ pub unsafe fn fn_8073b020(actor: usize) {
 /// without arguments and no existing helper passes an aggregate by value, so the
 /// call is modelled receiver-only, like the other `lwzu` wrappers.
 pub unsafe fn fn_8073b1b0(this: usize) {
-    let x = platform::read_f32(this + 0xAC);
-    let y = platform::read_f32(this + 0xB0) + platform::read_f32(crate::platform::rel(0x807C_DCAC));
-    let z = platform::read_f32(this + 0xB4);
+    let base_actor = DBaseActor::at(this);
+    let light_water = DaLightWater::at(this);
+    let x = base_actor.pos().x();
+    let y = base_actor.pos().y() + platform::read_f32(crate::platform::rel(0x807C_DCAC));
+    let z = base_actor.pos().z();
 
-    platform::write_f32(this + 0x4A8, x);
-    platform::write_f32(this + 0x4AC, y);
-    platform::write_f32(this + 0x4B0, z);
-    platform::write_f32(this + 0x4B4, platform::read_f32(crate::platform::rel(0x807C_DCB4)));
+    light_water.set_unk_4a8(x);
+    light_water.set_unk_4ac(y);
+    light_water.set_unk_4b0(z);
+    light_water.set_unk_4b4(platform::read_f32(crate::platform::rel(0x807C_DCB4)));
 
-    vmethod0(this + 0x4A4, 0x0C);
+    vmethod0(this + DaLightWater::OFFSET_UNK_4A4, 0x0C);
 }
 
 /// Rebuilds the actor transform raised by `8.0` and refreshes the `+0x4A4`
@@ -416,15 +419,16 @@ pub unsafe fn fn_8073b1b0(this: usize) {
 /// `0x80064AF0`; the three angle setters and the `+0x10` virtual are literal,
 /// and `0x807CDCAC` is `8.0`.
 pub unsafe fn fn_8073af20(this: usize) {
+    let base_actor = DBaseActor::at(this);
     let mut position = crate::platform::GuestLocal::new( [
-        platform::read_f32(this + 0xAC),
-        platform::read_f32(this + 0xB0) + 8.0, // 0x807CDCAC
-        platform::read_f32(this + 0xB4),
+        base_actor.pos().x(),
+        base_actor.pos().y() + 8.0, // 0x807CDCAC
+        base_actor.pos().z(),
     ]);
     let mut rotation = crate::platform::GuestLocal::new( [
-        platform::read_u16(this + 0x100),
-        platform::read_u16(this + 0x102),
-        platform::read_u16(this + 0x104),
+        (base_actor.angle().x() as u16),
+        (base_actor.angle().y() as u16),
+        (base_actor.angle().z() as u16),
     ]);
 
     abi_call3!(
@@ -438,13 +442,13 @@ pub unsafe fn fn_8073af20(this: usize) {
         position[0],
         position[1],
         position[2],
-        (this + 0x7C) as u32,
+        (this + DBaseActor::OFFSET_MATRIX) as u32,
     );
-    abi_call2!(0x8016_EDD0, (this + 0x7C) as u32, rotation.as_ptr().add(1) as u32);
-    abi_call2!(0x8016_ECB0, (this + 0x7C) as u32, rotation.as_ptr() as u32);
-    abi_call2!(0x8016_EEF0, (this + 0x7C) as u32, rotation.as_ptr().add(2) as u32);
-    abi_call2!(0x8016_A170, (this + 0x3F0) as u32, (this + 0x7C) as u32);
-    abi_call2!(0x8016_A150, (this + 0x3F0) as u32, (this + 0xDC) as u32);
-    abi_call2!(0x8016_A1A0, (this + 0x3F0) as u32, 0);
-    vmethod0(this + 0x4A4, 0x10);
+    abi_call2!(0x8016_EDD0, (this + DBaseActor::OFFSET_MATRIX) as u32, rotation.as_ptr().add(1) as u32);
+    abi_call2!(0x8016_ECB0, (this + DBaseActor::OFFSET_MATRIX) as u32, rotation.as_ptr() as u32);
+    abi_call2!(0x8016_EEF0, (this + DBaseActor::OFFSET_MATRIX) as u32, rotation.as_ptr().add(2) as u32);
+    abi_call2!(0x8016_A170, (this + DaLightWater::OFFSET_UNK_3F0) as u32, (this + DBaseActor::OFFSET_MATRIX) as u32);
+    abi_call2!(0x8016_A150, (this + DaLightWater::OFFSET_UNK_3F0) as u32, (this + DBaseActor::OFFSET_SCALE) as u32);
+    abi_call2!(0x8016_A1A0, (this + DaLightWater::OFFSET_UNK_3F0) as u32, 0);
+    vmethod0(this + DaLightWater::OFFSET_UNK_4A4, 0x10);
 }

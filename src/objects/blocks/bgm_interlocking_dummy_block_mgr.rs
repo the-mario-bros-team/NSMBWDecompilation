@@ -6,6 +6,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DBaseActor};
+use crate::game::layouts::{DaBgmInterlockingDummyBlockMgr};
 
 
 // ---------------------------------------------------------------------------
@@ -47,24 +49,24 @@ pub unsafe fn fn_806501d0(actor: usize) -> usize {
     // observed: class vtables in REL data; 0x807D1018 is a shared interface
     // vtable reused by the select-screen objects as well.
     platform::write_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR, crate::platform::rel(0x807E_4EDC));
-    platform::write_u32(actor + 0x394, crate::platform::rel(0x807E_4FE0));
-    platform::write_u32(actor + 0x398, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + 0x39C, crate::platform::rel(0x807E_5010));
-    platform::write_u32(actor + 0x3A0, crate::platform::rel(0x807E_5028));
-    platform::write_u32(actor + 0x3A4, actor as u32);
-    platform::write_u32(actor + 0x3A8, 0);
+    DaBgmInterlockingDummyBlockMgr::at(actor).set_unk_394(crate::platform::rel(0x807E_4FE0));
+    DaBgmInterlockingDummyBlockMgr::at(actor).set_unk_398(crate::platform::rel(0x807D_1018));
+    DaBgmInterlockingDummyBlockMgr::at(actor).set_unk_39c(crate::platform::rel(0x807E_5010));
+    DaBgmInterlockingDummyBlockMgr::at(actor).set_unk_3a0(crate::platform::rel(0x807E_5028));
+    DaBgmInterlockingDummyBlockMgr::at(actor).set_self_ptr(actor as u32);
+    DaBgmInterlockingDummyBlockMgr::at(actor).set_unk_3a8(0);
 
     // unknown: 0x8015FC90 constructs the interface object at +0x3AC from the
     // two vtables and the class context at 0x808283B8.
     abi_call4!(
         0x8015_FC90,
         actor + 0x3AC,
-        actor + 0x398,
-        actor + 0x39C,
+        actor + DaBgmInterlockingDummyBlockMgr::OFFSET_UNK_398,
+        actor + DaBgmInterlockingDummyBlockMgr::OFFSET_UNK_39C,
         crate::platform::rel(0x8082_83B8u32),
     );
 
-    platform::write_u32(actor + 0x394, crate::platform::rel(0x807E_4FB0));
+    DaBgmInterlockingDummyBlockMgr::at(actor).set_unk_394(crate::platform::rel(0x807E_4FB0));
     platform::write_u32(crate::platform::rel(0x8082_83E8), actor as u32);
     actor
 }
@@ -96,24 +98,24 @@ pub unsafe fn fn_806501d0(actor: usize) -> usize {
 /// high - two resource registrations and the constant stores are explicit.
 pub unsafe fn fn_806503d0(actor: usize) -> u32 {
     // unknown: 0x80064680 registers an actor resource (type 0x178) for ids 2/3.
-    abi_call6!(0x8006_4680, 0x178, actor as u32, 2, (actor + 0xAC) as u32, 0, 0);
-    abi_call6!(0x8006_4680, 0x178, actor as u32, 3, (actor + 0xAC) as u32, 0, 0);
+    abi_call6!(0x8006_4680, 0x178, actor as u32, 2, (actor + DBaseActor::OFFSET_POS) as u32, 0, 0);
+    abi_call6!(0x8006_4680, 0x178, actor as u32, 3, (actor + DBaseActor::OFFSET_POS) as u32, 0, 0);
 
     // observed: shared timing constants in REL data.
     let first = platform::read_u32(crate::platform::rel(0x807C_8710));
     let second = platform::read_u32(crate::platform::rel(0x807C_8714));
 
-    platform::write_u32(actor + 0x3E0, 1);
-    platform::write_u32(actor + 0x3E4, first);
-    platform::write_u32(actor + 0x3E8, second);
-    platform::write_u32(actor + 0x3EC, first);
-    platform::write_u32(actor + 0x3F0, first);
-    platform::write_u8(actor + 0x3F4, 0);
-    platform::write_u8(actor + 0x3F5, 0);
-    platform::write_u8(actor + 0x3F6, 0);
-    platform::write_u8(actor + 0x3F7, 0);
-    platform::write_u8(actor + 0x3F8, 0);
-    platform::write_u8(actor + 0x3F9, 0);
+    DaBgmInterlockingDummyBlockMgr::at(actor).set_unk_3e0(1);
+    DaBgmInterlockingDummyBlockMgr::at(actor).set_unk_3e4(first);
+    DaBgmInterlockingDummyBlockMgr::at(actor).set_unk_3e8(second);
+    DaBgmInterlockingDummyBlockMgr::at(actor).set_clip_speed_0(f32::from_bits(first));
+    DaBgmInterlockingDummyBlockMgr::at(actor).set_clip_speed_1(f32::from_bits(first));
+    DaBgmInterlockingDummyBlockMgr::at(actor).set_hand_sub0(0);
+    DaBgmInterlockingDummyBlockMgr::at(actor).set_hand_sub1(0);
+    DaBgmInterlockingDummyBlockMgr::at(actor).set_hand_sub0_prev(0);
+    DaBgmInterlockingDummyBlockMgr::at(actor).set_hand_sub1_prev(0);
+    DaBgmInterlockingDummyBlockMgr::at(actor).set_holding_mode2(0);
+    DaBgmInterlockingDummyBlockMgr::at(actor).set_holding_mode3(0);
     1
 }
 
@@ -407,59 +409,9 @@ pub unsafe fn fn_806505b0() -> f32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x18`.
-///
-/// # Original
-/// - Ghidra: `FUN_80650810` at `0x80650810` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/80650810_FUN_80650810.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0x18` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0x18` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
-/// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_80650810(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
-
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0xC`.
-///
-/// # Original
-/// - Ghidra: `FUN_80650840` at `0x80650840` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/80650840_FUN_80650840.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0xC` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0xC` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
-/// body; the callee is the shipped `0x802DCBFC` dispatcher.
 
 /// Forwards both register arguments to the interface embedded at
 /// `interface + 0xC`.

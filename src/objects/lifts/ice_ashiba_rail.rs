@@ -6,6 +6,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DBaseActor};
+use crate::game::layouts::{DaIceAshibaRail};
 
 
 /// Advances the three quantised pose angles and refreshes three sine outputs.
@@ -40,42 +42,33 @@ use crate::game::bases::*;
 /// 256.0. Ghidra's `ldexpf`/signed-short reconstruction is its unknown-GQR
 /// noise and is not followed.
 pub unsafe fn fn_80691860(this: usize) {
-    let enabled = platform::read_u8(this + 0x536) != 0;
+    let enabled = DaIceAshibaRail::at(this).unk_536() != 0;
 
     if enabled {
-        let phase = platform::read_u16(this + 0x530).wrapping_add(0x200);
-        platform::write_u16(this + 0x530, phase);
+        let phase = DaIceAshibaRail::at(this).unk_530().wrapping_add(0x200);
+        DaIceAshibaRail::at(this).set_unk_530(phase);
         let sine = f32_of_f32(
             0x8023_7BD0,
             phase as f32 * platform::read_f32(crate::platform::rel(0x807C_9D9C)),
         );
-        platform::write_u16(
-            this + 0x100,
-            (sine * platform::read_f32(crate::platform::rel(0x807C_9D88))) as i32 as u16,
-        );
+        DBaseActor::at(this).angle().set_x(((sine * platform::read_f32(crate::platform::rel(0x807C_9D88))) as i32 as u16) as i16);
     }
 
-    let phase = platform::read_u16(this + 0x532).wrapping_add(0x400);
-    platform::write_u16(this + 0x532, phase);
+    let phase = DaIceAshibaRail::at(this).unk_532().wrapping_add(0x400);
+    DaIceAshibaRail::at(this).set_unk_532(phase);
     let sine = f32_of_f32(
         0x8023_7BD0,
         phase as f32 * platform::read_f32(crate::platform::rel(0x807C_9D9C)),
     );
-    platform::write_u16(
-        this + 0x102,
-        (sine * platform::read_f32(crate::platform::rel(0x807C_9D8C))) as i32 as u16,
-    );
+    DBaseActor::at(this).angle().set_y(((sine * platform::read_f32(crate::platform::rel(0x807C_9D8C))) as i32 as u16) as i16);
 
     if enabled {
-        let phase = platform::read_u16(this + 0x534).wrapping_add(0x200);
-        platform::write_u16(this + 0x534, phase);
+        let phase = DaIceAshibaRail::at(this).unk_534().wrapping_add(0x200);
+        DaIceAshibaRail::at(this).set_unk_534(phase);
         let sine = f32_of_f32(
             0x8023_7BD0,
             phase as f32 * platform::read_f32(crate::platform::rel(0x807C_9D9C)),
         );
-        platform::write_u16(
-            this + 0x104,
-            (sine * platform::read_f32(crate::platform::rel(0x807C_9D90))) as i32 as u16,
-        );
+        DBaseActor::at(this).angle().set_z(((sine * platform::read_f32(crate::platform::rel(0x807C_9D90))) as i32 as u16) as i16);
     }
 }

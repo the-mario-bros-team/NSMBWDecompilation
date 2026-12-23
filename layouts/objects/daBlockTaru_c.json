@@ -1,0 +1,154 @@
+{
+  "name": "daBlockTaru_c",
+  "base": "dActorState_c",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 644,
+      "size": 1,
+      "type": "u8",
+      "name": "owner_slot_copy",
+      "note": "inherited field, not yet in the base layout. Written with owner_player (0xFF when invalid) by fn_80655270 and fn_806555a0. Not in layouts/actor/dActor_c.json (only the neighbouring 0x2DC rc is named)."
+    },
+    {
+      "offset": 721,
+      "size": 1,
+      "type": "u8",
+      "name": "variant",
+      "note": "inherited field, not yet in the base layout. Read by fn_80654b90 and passed as the variant argument to 0x80076530. Not in layouts/actor/dActor_c.json."
+    },
+    {
+      "offset": 976,
+      "size": 28,
+      "type": "u32[7]",
+      "name": "res_accessor",
+      "note": "Only passed as the address (actor+0x3D0) to 0x800690C0, 0x80169D90, 0x8016 50D0 and 0x800690E0 in fn_80654300 (doc: resource block). Size 28 is the gap to 0x3EC, not proven."
+    },
+    {
+      "offset": 1004,
+      "size": 4,
+      "type": "u32",
+      "name": "block_brres",
+      "note": "fn_80654300 stores the BRRES loaded from block_taru here; its address is passed to 0x8023 9E30 and 0x8023 A0B0."
+    },
+    {
+      "offset": 1008,
+      "size": 64,
+      "type": "sub",
+      "name": "model_holder",
+      "note": "Holder bound in fn_80654300 (0x80169D90, then 0x80064BF0); virtual slot 0x1C is called on it in fn_806556b0; also passed to 0x8016 51F0, 0x80169F80 and 0x801680E0 in fn_806555a0. Size 64 is the gap to 0x430."
+    },
+    {
+      "offset": 1072,
+      "size": 56,
+      "type": "sub",
+      "name": "anim_block",
+      "note": "Animation block: built by 0x8016 50D0 in fn_80654300 and passed to 0x8016 51F0, 0x80169F80 and 0x801680E0 in fn_806555a0. Size 56 is the gap to 0x468."
+    },
+    {
+      "offset": 1128,
+      "size": 4,
+      "type": "u32",
+      "name": "effect_iface",
+      "note": "fn_80654600 reads the word at +0x468 as the vtable of the effect object, calls its slot 0xA0 with this object (+0x468) and the Wm_en_quicksand name."
+    },
+    {
+      "offset": 1440,
+      "size": 12,
+      "type": "sub",
+      "name": "timer",
+      "note": "Passed as the object to 0x8007F950 (fn_80654700, fn_806555a0, fn_80654f60), to 0x8007FBF0, 0x8007FA40, 0x8007F900, 0x8007FDA0 and 0x80075230 (mover range, doc: +0x5A0 timer). Size 12 is the gap to 0x5AC."
+    },
+    {
+      "offset": 1452,
+      "size": 4,
+      "type": "u32",
+      "name": "rider_chain_a",
+      "note": "Head of the rider chain walked by fn_80654670 (node+4 is the rider, node+0x6C the next node)."
+    },
+    {
+      "offset": 1460,
+      "size": 4,
+      "type": "u32",
+      "name": "rider_chain_b",
+      "note": "Head of the rider chain walked by fn_80654a50 through 0x80075230 (same node layout)."
+    },
+    {
+      "offset": 1648,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_670",
+      "note": "Set to 0x801 in fn_80654e30; never read in this file."
+    },
+    {
+      "offset": 1662,
+      "size": 1,
+      "type": "u8",
+      "name": "layer_copy",
+      "note": "Written with DActor layer (+0x38F) in fn_80654e30 and read by fn_80654580 through the same layer value."
+    },
+    {
+      "offset": 1668,
+      "size": 24,
+      "type": "u32[6]",
+      "name": "orientation",
+      "note": "Six words: fn_80653c20 writes 0, 0, 0x10000, 0, 0x8000, 0x8000 (+0x684..+0x698); fn_80653c50 rewrites +0x68C (0xC000) and +0x694 (0x3000); fn_806555a0 ORs 0x9C0000 into +0x684 and +0x690. Doc calls it the orientation block."
+    },
+    {
+      "offset": 1692,
+      "size": 2,
+      "type": "u16",
+      "name": "frame_counter",
+      "note": "Set from the speed-derived frame count in fn_806556b0 and cleared in fn_806555a0; added to the yaw (+0x102) each frame."
+    },
+    {
+      "offset": 1694,
+      "size": 2,
+      "type": "u16",
+      "name": "heading",
+      "note": "Written by fn_80655360 as the rider heading plus the rider yaw plus 0x4000; cleared in fn_806555a0."
+    },
+    {
+      "offset": 1696,
+      "size": 1,
+      "type": "u8",
+      "name": "hold_flag",
+      "note": "Set to 1 by fn_80654700; fn_80654f60 answers the hold state when it is non-zero."
+    },
+    {
+      "offset": 1697,
+      "size": 1,
+      "type": "u8",
+      "name": "one_shot",
+      "note": "Set to 1 by fn_80655360 (launch); fn_806556b0 takes its early exit when it is non-zero."
+    },
+    {
+      "offset": 1698,
+      "size": 1,
+      "type": "u8",
+      "name": "effect_latch",
+      "note": "Cleared when the actor is not alive; set to 1 after the 0x2D0 effect in fn_806556b0 (played once per landing)."
+    },
+    {
+      "offset": 1699,
+      "size": 1,
+      "type": "u8",
+      "name": "landing_done",
+      "note": "Set to 1 by fn_80654b90 after the landing effects; fn_80654b90 returns early while it is set."
+    },
+    {
+      "offset": 1700,
+      "size": 4,
+      "type": "u8[4]",
+      "name": "occupancy",
+      "note": "Per-slot occupancy bytes: fn_806555a0 writes 0x1E at +0x6A4 + slot; fn_80654960 ages each non-zero byte by one frame."
+    },
+    {
+      "offset": 1704,
+      "size": 1,
+      "type": "u8",
+      "name": "hit_state",
+      "note": "Set to 5 by fn_80654240 (player states 1 and 2); aged by fn_80654960."
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "name": "daMiniGameWireMeshMgr_c",
+  "base": "dActor_c",
+  "size": 920,
+  "vptr": 96,
+  "fields": []
+}

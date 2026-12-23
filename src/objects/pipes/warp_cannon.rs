@@ -7,6 +7,8 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DActor, DBaseActor};
+use crate::game::layouts::{DaWarpCannon};
 
 
 /// Triggers the warp-cannon all-players event.
@@ -72,11 +74,11 @@ pub unsafe fn fn_8074fa80(actor: usize) {
 /// high - the position copy and all four sound arguments are explicit.
 pub unsafe fn fn_8074fb70(actor: usize) {
     let mut position = crate::platform::GuestLocal::new( [
-        platform::read_f32(actor + 0xAC),
-        platform::read_f32(actor + 0xB0),
-        platform::read_f32(actor + 0xB4),
+        DBaseActor::at(actor).pos().x(),
+        DBaseActor::at(actor).pos().y(),
+        DBaseActor::at(actor).pos().z(),
     ]);
-    abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + 0xAC);
+    abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
     abi_call4!(
         0x8019_8C30,
         platform::read_u32(0x8042_9D60),
@@ -121,7 +123,7 @@ pub unsafe fn fn_8074fc20(actor: usize) {
         0x10,
         0x10,
     );
-    platform::write_u8(actor + 0x6A5, 0x20);
+    DaWarpCannon::at(actor).set_unk_6a5(0x20);
 }
 
 /// Advances the first warp-cannon effect phase.
@@ -149,9 +151,9 @@ pub unsafe fn fn_8074fc20(actor: usize) {
 /// high - the angle read, countdown and event address are explicit.
 pub unsafe fn fn_8074fc90(actor: usize) {
     let angle = abi_call1!(0x800D_F890, actor + 0x664) as u16;
-    platform::write_u16(actor + 0x6A2, angle);
-    let countdown = platform::read_u8(actor + 0x6A5).wrapping_sub(1);
-    platform::write_u8(actor + 0x6A5, countdown);
+    DaWarpCannon::at(actor).set_unk_6a2(angle);
+    let countdown = DaWarpCannon::at(actor).unk_6a5().wrapping_sub(1);
+    DaWarpCannon::at(actor).set_unk_6a5(countdown);
     if countdown == 0 {
         vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8083_1BB8));
     }
@@ -180,11 +182,11 @@ pub unsafe fn fn_8074fc90(actor: usize) {
 /// high - identical shape to [`fn_8074fb70`] with a different sound id.
 pub unsafe fn fn_8074fd00(actor: usize) {
     let mut position = crate::platform::GuestLocal::new( [
-        platform::read_f32(actor + 0xAC),
-        platform::read_f32(actor + 0xB0),
-        platform::read_f32(actor + 0xB4),
+        DBaseActor::at(actor).pos().x(),
+        DBaseActor::at(actor).pos().y(),
+        DBaseActor::at(actor).pos().z(),
     ]);
-    abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + 0xAC);
+    abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
     abi_call4!(
         0x8019_8C30,
         platform::read_u32(0x8042_9D60),
@@ -218,15 +220,15 @@ pub unsafe fn fn_8074fd00(actor: usize) {
 /// # Confidence
 /// high - the unsigned mask, `0x200` step and clamp constant are explicit.
 pub unsafe fn fn_8074fd60(actor: usize) {
-    abi_call3!(0x8015_F4F0, actor + 0x6A2, 0x4000, 0x93);
+    abi_call3!(0x8015_F4F0, actor + DaWarpCannon::OFFSET_UNK_6A2, 0x4000, 0x93);
 
-    let base = platform::read_u16(actor + 0x6A0) as i16 as i32 as u32;
+    let base = DaWarpCannon::at(actor).unk_6a0() as i32 as u32;
     let mut value = (base.wrapping_add(0x4000) & 0xFFFF).wrapping_add(0x200);
     let clamped = value > 0xDFFF;
     if clamped {
         value = 0xE000;
     }
-    platform::write_u16(actor + 0x6A0, (value as u16).wrapping_sub(0x4000));
+    DaWarpCannon::at(actor).set_unk_6a0(((value as u16).wrapping_sub(0x4000)) as i16);
     if clamped {
         vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8083_1BF8));
     }
@@ -267,7 +269,7 @@ pub unsafe fn fn_8074fdf0(actor: usize) {
         0x10,
         0x10,
     );
-    platform::write_u8(actor + 0x6A5, 0x20);
+    DaWarpCannon::at(actor).set_unk_6a5(0x20);
 }
 
 /// Advances the third warp-cannon effect phase.
@@ -295,9 +297,9 @@ pub unsafe fn fn_8074fdf0(actor: usize) {
 /// high - the halfword wrap and event address are explicit.
 pub unsafe fn fn_8074fe60(actor: usize) {
     let angle = abi_call1!(0x800D_F890, actor + 0x664) as u16;
-    platform::write_u16(actor + 0x6A0, angle.wrapping_sub(0x6000));
-    let countdown = platform::read_u8(actor + 0x6A5).wrapping_sub(1);
-    platform::write_u8(actor + 0x6A5, countdown);
+    DaWarpCannon::at(actor).set_unk_6a0((angle.wrapping_sub(0x6000)) as i16);
+    let countdown = DaWarpCannon::at(actor).unk_6a5().wrapping_sub(1);
+    DaWarpCannon::at(actor).set_unk_6a5(countdown);
     if countdown == 0 {
         vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8083_1C38));
     }
@@ -326,11 +328,11 @@ pub unsafe fn fn_8074fe60(actor: usize) {
 /// high - identical shape to [`fn_8074fb70`] with a different sound id.
 pub unsafe fn fn_8074fed0(actor: usize) {
     let mut position = crate::platform::GuestLocal::new( [
-        platform::read_f32(actor + 0xAC),
-        platform::read_f32(actor + 0xB0),
-        platform::read_f32(actor + 0xB4),
+        DBaseActor::at(actor).pos().x(),
+        DBaseActor::at(actor).pos().y(),
+        DBaseActor::at(actor).pos().z(),
     ]);
-    abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + 0xAC);
+    abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
     abi_call4!(
         0x8019_8C30,
         platform::read_u32(0x8042_9D60),
@@ -363,7 +365,7 @@ pub unsafe fn fn_8074fed0(actor: usize) {
 /// # Confidence
 /// high - the step, limit and event address are explicit.
 pub unsafe fn fn_8074ff30(actor: usize) {
-    if abi_call3!(0x8015_F4F0, actor + 0x6A2, 0x2000, 0x100) != 0 {
+    if abi_call3!(0x8015_F4F0, actor + DaWarpCannon::OFFSET_UNK_6A2, 0x2000, 0x100) != 0 {
         vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8083_1C78));
     }
 }
@@ -403,7 +405,7 @@ pub unsafe fn fn_8074ff90(actor: usize) {
         0x10,
         0x10,
     );
-    platform::write_u8(actor + 0x6A5, 0x20);
+    DaWarpCannon::at(actor).set_unk_6a5(0x20);
 }
 
 /// Advances the warp-cannon's render angle by a quarter turn and counts down
@@ -438,9 +440,9 @@ pub unsafe fn fn_8074ff90(actor: usize) {
 /// address are all literal.
 pub unsafe fn fn_80750000(actor: usize) {
     let angle = abi_call1!(0x800D_F890, actor + 0x664) as i16;
-    platform::write_u16(actor + 0x6A2, angle.wrapping_add(0x2000) as u16);
-    let countdown = platform::read_u8(actor + 0x6A5).wrapping_sub(1);
-    platform::write_u8(actor + 0x6A5, countdown);
+    DaWarpCannon::at(actor).set_unk_6a2(angle.wrapping_add(0x2000) as u16);
+    let countdown = DaWarpCannon::at(actor).unk_6a5().wrapping_sub(1);
+    DaWarpCannon::at(actor).set_unk_6a5(countdown);
     if countdown == 0 {
         vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8083_1CB8));
     }
@@ -500,8 +502,8 @@ pub unsafe fn fn_80750090(actor: usize) {
     );
     platform::write_u32(world + 0x90110, *world_value);
 
-    let countdown = platform::read_u8(actor + 0x6A5).wrapping_sub(1);
-    platform::write_u8(actor + 0x6A5, countdown);
+    let countdown = DaWarpCannon::at(actor).unk_6a5().wrapping_sub(1);
+    DaWarpCannon::at(actor).set_unk_6a5(countdown);
     if countdown == 0 {
         vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8083_1CF8));
     }
@@ -534,7 +536,7 @@ pub unsafe fn fn_80750090(actor: usize) {
 /// `0x80812370` and the role of `0x8074F600` are not named by the export.
 pub unsafe fn fn_80750180(actor: usize) {
     let mut resource = crate::platform::GuestLocal::new( [0u32; 1]);
-    resource[0] = abi_call2!(0x8023_A0B0, actor + 0x3EC, crate::platform::rel(0x8081_2370u32));
+    resource[0] = abi_call2!(0x8023_A0B0, actor + DaWarpCannon::OFFSET_UNK_3EC, crate::platform::rel(0x8081_2370u32));
     abi_call4!(
         0x8016_51F0,
         actor + 0x430,
@@ -658,59 +660,9 @@ pub unsafe fn fn_80750a70(object: usize, free_count: i32) -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x18`.
-///
-/// # Original
-/// - Ghidra: `FUN_80750b90` at `0x80750B90` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/80750b90_FUN_80750b90.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0x18` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0x18` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
-/// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_80750b90(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
-
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x24`.
-///
-/// # Original
-/// - Ghidra: `FUN_80750bc0` at `0x80750BC0` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/80750bc0_FUN_80750bc0.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0x24` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0x24` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
-/// body; the callee is the shipped `0x802DCBFC` dispatcher.
 
 /// Forwards both register arguments to the interface embedded at
 /// `interface + 0x24`.
@@ -769,14 +721,14 @@ pub unsafe fn fn_80750bc0(interface: usize, object: u32) -> u32 {
 /// high - the condition chain, probe point and mask update are explicit; the
 /// role of the vtable call is `// inferred:` from its use as a character id.
 pub unsafe fn fn_8074f0d0(actor: usize, target: usize) {
-    if platform::read_u8(target + 0x38C) == 1
+    if DActor::at(target).kind() == 1
         && abi_call1!(0x8005_E500, target + 0xEA4) != 0
         && crate::platform::in_frame(crate::platform::rel(0x8074_F410u32), || fn_8074f410(actor, target)) != 0
     {
         let mut position = crate::platform::GuestLocal::new( [
-            platform::read_f32(actor + 0xAC) + platform::read_f32(actor + 0x678),
-            platform::read_f32(actor + 0xB0) + platform::read_f32(actor + 0x67C),
-            platform::read_f32(actor + 0xB4) + platform::read_f32(actor + 0x680),
+            DBaseActor::at(actor).pos().x() + DaWarpCannon::at(actor).unk_678(),
+            DBaseActor::at(actor).pos().y() + DaWarpCannon::at(actor).unk_67c(),
+            DBaseActor::at(actor).pos().z() + DaWarpCannon::at(actor).unk_680(),
         ]);
         if abi_call3!(0x8013_F9E0, target, position.as_mut_ptr() as u32, 2) != 0 {
             // observed: the returned pointer is dereferenced as a character id.
@@ -831,9 +783,9 @@ pub unsafe fn fn_8074f1a0(start_time: f32, end_time: f32, actor: usize) {
         crate::platform::rel(0x8081_2364u32),
         crate::platform::rel(0x8081_234Cu32)
     );
-    platform::write_u32(actor + 0x3EC, resource);
+    DaWarpCannon::at(actor).set_unk_3ec(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + 0x3EC, crate::platform::rel(0x8081_2364u32));
+    let model = abi_call2!(0x8023_9E30, actor + DaWarpCannon::OFFSET_UNK_3EC, crate::platform::rel(0x8081_2364u32));
     let mut model_binding = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
         0x8016_9D90,
@@ -846,7 +798,7 @@ pub unsafe fn fn_8074f1a0(start_time: f32, end_time: f32, actor: usize) {
     );
     abi_call1!(0x8006_4BF0, actor + 0x3F0);
 
-    let clip = abi_call2!(0x8023_A0B0, actor + 0x3EC, crate::platform::rel(0x8081_2370u32));
+    let clip = abi_call2!(0x8023_A0B0, actor + DaWarpCannon::OFFSET_UNK_3EC, crate::platform::rel(0x8081_2370u32));
     let mut clip_model = crate::platform::GuestLocal::new( [model]);
     let mut clip_value = crate::platform::GuestLocal::new( [clip]);
     abi_call5!(
@@ -858,7 +810,7 @@ pub unsafe fn fn_8074f1a0(start_time: f32, end_time: f32, actor: usize) {
         0
     );
 
-    let language = abi_call2!(0x8023_A200, actor + 0x3EC, crate::platform::rel(0x8081_2378u32));
+    let language = abi_call2!(0x8023_A200, actor + DaWarpCannon::OFFSET_UNK_3EC, crate::platform::rel(0x8081_2378u32));
     let mut language_model = crate::platform::GuestLocal::new( [model]);
     let mut language_value = crate::platform::GuestLocal::new( [language]);
     abi_call6!(
@@ -880,7 +832,7 @@ pub unsafe fn fn_8074f1a0(start_time: f32, end_time: f32, actor: usize) {
         1
     );
 
-    let number = abi_call2!(0x8023_A200, actor + 0x3EC, crate::platform::rel(0x8081_2384u32));
+    let number = abi_call2!(0x8023_A200, actor + DaWarpCannon::OFFSET_UNK_3EC, crate::platform::rel(0x8081_2384u32));
     let mut number_slot = crate::platform::GuestLocal::new( [number]);
     abi_call5!(
         0x8016_6BD0,
@@ -923,13 +875,13 @@ pub unsafe fn fn_8074f1a0(start_time: f32, end_time: f32, actor: usize) {
 pub unsafe fn fn_8074f360(actor: usize) {
     call_f32x3_u32(
         0x801C_0BD0,
-        platform::read_f32(actor + 0xAC),
-        platform::read_f32(actor + 0xB0),
-        platform::read_f32(actor + 0xB4),
-        (actor + 0x7C) as u32,
+        DBaseActor::at(actor).pos().x(),
+        DBaseActor::at(actor).pos().y(),
+        DBaseActor::at(actor).pos().z(),
+        (actor + DBaseActor::OFFSET_MATRIX) as u32,
     );
-    abi_call2!(0x8016_A170, actor + 0x3F0, actor + 0x7C);
-    abi_call2!(0x8016_A150, actor + 0x3F0, actor + 0xDC);
+    abi_call2!(0x8016_A170, actor + 0x3F0, actor + DBaseActor::OFFSET_MATRIX);
+    abi_call2!(0x8016_A150, actor + 0x3F0, actor + DBaseActor::OFFSET_SCALE);
     abi_call2!(0x8016_A1A0, actor + 0x3F0, 0);
 }
 
@@ -964,18 +916,18 @@ pub unsafe fn fn_8074f410(actor: usize, target: usize) -> u32 {
     let result = vmethod1(interface, 0x14, crate::platform::rel(0x8083_1AB8));
     // observed: `(int)(-v | v) < 0` is the compiler's `v != 0` test.
     if result != 0 {
-        if platform::read_u8(target + 0x38C) == 1 {
+        if DActor::at(target).kind() == 1 {
             // observed: the virtual call returns a pointer to the character id.
             let character_address = actor_method0(target, 0x6C) as usize;
             let character = platform::read_u8(character_address) as i8 as i32;
             if (character as u32) < 4 {
-                if (platform::read_u8(actor + 0x6A4) & (1u8 << (character as u32))) == 0 {
+                if (DaWarpCannon::at(actor).unk_6a4() & (1u8 << (character as u32))) == 0 {
                     let mut range = platform::read_f32(crate::platform::rel(0x807C_E708));
                     if platform::read_i32(target + 0x1090) == 3 {
                         range = platform::read_f32(crate::platform::rel(0x807C_E704));
                     }
-                    let actor_x = platform::read_f32(actor + 0xAC);
-                    let target_x = platform::read_f32(target + 0xAC);
+                    let actor_x = DBaseActor::at(actor).pos().x();
+                    let target_x = DBaseActor::at(target).pos().x();
                     let reach = platform::read_f32(crate::platform::rel(0x807C_E70C));
                     if (reach + actor_x < range + target_x)
                         || (target_x - range < actor_x - reach)
@@ -1017,8 +969,8 @@ pub unsafe fn fn_8074f550(actor: usize, index: u32) {
         return;
     }
     platform::write_u8(
-        actor + 0x6A4,
-        platform::read_u8(actor + 0x6A4) | (1u8 << index),
+        actor + DaWarpCannon::OFFSET_UNK_6A4,
+        DaWarpCannon::at(actor).unk_6a4() | (1u8 << index),
     );
 }
 
@@ -1048,7 +1000,7 @@ pub unsafe fn fn_8074f550(actor: usize, index: u32) {
 /// (`// inferred:` from the analogous explicit call in `0x8074F600`).
 pub unsafe fn fn_8074f580(actor: usize) -> u32 {
     let mut count = 0u32;
-    let mut mask = platform::read_u8(actor + 0x6A4);
+    let mut mask = DaWarpCannon::at(actor).unk_6a4();
     let mut slot = 0u32;
     while slot < 4 {
         if (mask & 1) != 0 {
@@ -1183,7 +1135,7 @@ pub unsafe fn fn_8074f600(this: usize) {
     // observed: the 0x30-byte stack frame holds a three-float position sample at
     // r1+8, filled from this+0xAC and handed to the sound helper.
     let mut sample = crate::platform::GuestLocal::new( [0u32; 3]);
-    abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, this + 0xAC);
+    abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, this + DBaseActor::OFFSET_POS);
     abi_call4!(
         0x8019_8C30,
         platform::read_u32(0x8042_9D60),
@@ -1192,7 +1144,7 @@ pub unsafe fn fn_8074f600(this: usize) {
         0
     );
 
-    let mut mask = platform::read_u8(this + 0x6A4);
+    let mut mask = DaWarpCannon::at(this).unk_6a4();
     for i in 0..4u32 {
         if mask & 1 != 0 {
             let player = abi_call1!(0x8005_F900, i) as usize;

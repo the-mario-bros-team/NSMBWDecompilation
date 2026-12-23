@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DActor, DBaseActor};
 
 
 /// Destroys and optionally frees a `0x8016A740`-based object.
@@ -89,11 +90,11 @@ pub unsafe fn fn_80701390(player: usize) {
     }
 
     // observed: `[0x8042A078]` is a pointer to the two input-mask words.
-    let mut active = platform::read_u16(player + 0x354) == 0;
+    let mut active = platform::read_u16(player + DActor::OFFSET_UNK_354) == 0;
     if !active {
         let input = ptr_at(0x8042_A078);
         let pressed = (platform::read_u32(input + 4) & platform::read_u32(player + 0x35C))
-            | (platform::read_u32(input) & platform::read_u32(player + 0x358));
+            | (platform::read_u32(input) & platform::read_u32(player + DActor::OFFSET_UNK_358));
         active = pressed != 0;
     }
     if !active {
@@ -129,7 +130,7 @@ pub unsafe fn fn_80701390(player: usize) {
                     abi_call4!(0x8010_2260, 3, 0, 2, 5);
                 }
                 // observed: `0x807CC528` is 64.0, subtracted from the slot height.
-                let mut height = crate::platform::GuestLocal::new( [platform::read_f32(player + 0xAC) - 64.0f32]);
+                let mut height = crate::platform::GuestLocal::new( [DBaseActor::at(player).pos().x() - 64.0f32]);
                 abi_call3!(
                     0x8005_2080,
                     handle as u32,
@@ -231,59 +232,9 @@ pub unsafe fn fn_807016a0(object: usize, free: i32) -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x18`.
-///
-/// # Original
-/// - Ghidra: `FUN_807017c0` at `0x807017C0` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/807017c0_FUN_807017c0.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0x18` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0x18` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
-/// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_807017c0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
-
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x24`.
-///
-/// # Original
-/// - Ghidra: `FUN_807017f0` at `0x807017F0` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/807017f0_FUN_807017f0.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0x24` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0x24` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
-/// body; the callee is the shipped `0x802DCBFC` dispatcher.
 
 /// Forwards both register arguments to the interface embedded at
 /// `interface + 0x24`.

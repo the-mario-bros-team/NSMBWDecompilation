@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DaBarnarMgr};
 
 
 /// Splits one wrap-around position into its three visible bands.
@@ -37,7 +38,7 @@ use crate::game::bases::*;
 /// keeps a dead half-condition that is preserved verbatim here.
 pub unsafe fn fn_8064b910(this: usize, out_offset: usize, out_length: usize) -> u32 {
     let value = fn_8064baa0(this);
-    let span = platform::read_u32(this + 0x3A0);
+    let span = DaBarnarMgr::at(this).unk_3a0();
     if value < span {
         platform::write_u32(out_offset, value);
         platform::write_i32(out_length, (span as i32) - (value as i32));
@@ -46,7 +47,7 @@ pub unsafe fn fn_8064b910(this: usize, out_offset: usize, out_length: usize) -> 
         platform::write_u32(out_offset, value - (span + 10));
         platform::write_i32(
             out_length,
-            (span + platform::read_u32(this + 0x3A4) + 10) as i32 - (value as i32),
+            (span + DaBarnarMgr::at(this).unk_3a4() + 10) as i32 - (value as i32),
         );
         2
     } else {
@@ -79,10 +80,10 @@ pub unsafe fn fn_8064b910(this: usize, out_offset: usize, out_length: usize) -> 
 /// high - the modulus and the two added spans are literal; the divisor is at
 /// least `10`, so the division cannot trap.
 pub unsafe fn fn_8064baa0(this: usize) -> u32 {
-    let divisor = platform::read_u32(this + 0x3A0)
-        .wrapping_add(platform::read_u32(this + 0x3A4))
+    let divisor = DaBarnarMgr::at(this).unk_3a0()
+        .wrapping_add(DaBarnarMgr::at(this).unk_3a4())
         .wrapping_add(10);
-    let value = platform::read_u32(this + 0x394);
+    let value = DaBarnarMgr::at(this).unk_394();
     // `divwu` by a zero divisor gives 0 (no trap).
     value.wrapping_sub(value.checked_div(divisor).unwrap_or(0).wrapping_mul(divisor))
 }

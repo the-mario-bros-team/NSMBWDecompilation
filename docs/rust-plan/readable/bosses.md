@@ -26,7 +26,8 @@ Object memory still raw, because the class of the pointer is not proven:
 - locals such as `other`, `object`, `source`, `record`, `entry`, `child`, `holder`, `target`;
 - the list and tree nodes of the parent walks (`node`, `current`);
 - offsets past the common actor fields on looked-up actors;
-- most of `src/game/bosses.rs` (helpers with no class).
+- most of `src/game/bosses.rs` (helpers with no class; only bodies that read an actor position or
+  state use the common actor views).
 
 ## Next
 

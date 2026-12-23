@@ -1,0 +1,44 @@
+{
+  "name": "daLiftDokan_c",
+  "base": "dActorState_c",
+  "size": 1384,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1004,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3ec"
+    },
+    {
+      "offset": 1124,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_464"
+    },
+    {
+      "offset": 1128,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_468"
+    },
+    {
+      "offset": 1149,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_47d"
+    },
+    {
+      "offset": 1360,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_550"
+    },
+    {
+      "offset": 1380,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_564"
+    }
+  ]
+}

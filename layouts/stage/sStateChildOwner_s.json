@@ -1,0 +1,14 @@
+{
+  "name": "sStateChildOwner_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "state_child_0",
+      "evidence": "first state child passed to 0x800B5B90 (fn_800b5a60)"
+    }
+  ]
+}

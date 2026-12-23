@@ -1,0 +1,77 @@
+{
+  "name": "sFarBgQuad_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 1080,
+      "size": 4,
+      "type": "f32",
+      "name": "weight_x",
+      "evidence": "scaled by actor scale.x into the 0x498 output (quad base + 0x438)"
+    },
+    {
+      "offset": 1084,
+      "size": 4,
+      "type": "f32",
+      "name": "weight_y",
+      "evidence": "scaled by actor scale.y into the 0x49C output"
+    },
+    {
+      "offset": 1092,
+      "size": 4,
+      "type": "f32",
+      "name": "weight2_x",
+      "evidence": "scaled into the 0x4A4 output"
+    },
+    {
+      "offset": 1096,
+      "size": 4,
+      "type": "f32",
+      "name": "weight2_y",
+      "evidence": "scaled into the 0x4A8 output"
+    },
+    {
+      "offset": 1176,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_498",
+      "evidence": "accessed as f32 in far_bg.rs"
+    },
+    {
+      "offset": 1180,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_49c",
+      "evidence": "accessed as f32 in far_bg.rs"
+    },
+    {
+      "offset": 1184,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_4a0",
+      "evidence": "accessed as f32 in far_bg.rs"
+    },
+    {
+      "offset": 1188,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_4a4",
+      "evidence": "accessed as f32 in far_bg.rs"
+    },
+    {
+      "offset": 1192,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_4a8",
+      "evidence": "accessed as f32 in far_bg.rs"
+    },
+    {
+      "offset": 1196,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_4ac",
+      "evidence": "accessed as f32 in far_bg.rs"
+    }
+  ]
+}

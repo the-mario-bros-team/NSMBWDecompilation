@@ -1,0 +1,77 @@
+{
+  "name": "daBattleKinopio_c",
+  "base": "dActor_c",
+  "size": null,
+  "fields": [
+    {
+      "offset": 916,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_394",
+      "evidence": "address taken in battle_kinopio.rs (sub-object)"
+    },
+    {
+      "offset": 944,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3b0",
+      "evidence": "accessed as u32 in battle_kinopio.rs"
+    },
+    {
+      "offset": 948,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3b4",
+      "evidence": "address taken in battle_kinopio.rs (sub-object)"
+    },
+    {
+      "offset": 1012,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3f4",
+      "evidence": "address taken in battle_kinopio.rs (sub-object)"
+    },
+    {
+      "offset": 1076,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_434",
+      "evidence": "accessed as u32 in battle_kinopio.rs"
+    },
+    {
+      "offset": 1132,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_46c",
+      "evidence": "accessed as u32 in battle_kinopio.rs"
+    },
+    {
+      "offset": 1136,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_470",
+      "evidence": "accessed as u32 in battle_kinopio.rs"
+    },
+    {
+      "offset": 1140,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_474",
+      "evidence": "accessed as u32 in battle_kinopio.rs"
+    },
+    {
+      "offset": 1144,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_478",
+      "evidence": "address taken in battle_kinopio.rs (sub-object)"
+    },
+    {
+      "offset": 1172,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_494",
+      "evidence": "accessed as u32 in battle_kinopio.rs"
+    }
+  ]
+}

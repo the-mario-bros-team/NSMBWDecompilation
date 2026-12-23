@@ -1,0 +1,35 @@
+{
+  "name": "dAttention_c",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4",
+      "evidence": "accessed as u32 in attention.rs"
+    },
+    {
+      "offset": 48,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_30",
+      "evidence": "address taken in attention.rs (sub-object)"
+    },
+    {
+      "offset": 288,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_120",
+      "evidence": "accessed as u32 in attention.rs"
+    },
+    {
+      "offset": 896,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_380",
+      "evidence": "accessed as u32 in attention.rs"
+    }
+  ]
+}

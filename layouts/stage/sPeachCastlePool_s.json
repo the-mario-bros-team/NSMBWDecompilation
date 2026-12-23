@@ -1,0 +1,21 @@
+{
+  "name": "sPeachCastlePool_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 88,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_58",
+      "evidence": "accessed as u32 in peach_castle_sequence_mgr_obj.rs"
+    },
+    {
+      "offset": 148,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_94",
+      "evidence": "accessed as u32 in peach_castle_sequence_mgr_obj.rs"
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "name": "daEnPataBlock_c",
+  "base": "daEnBlockMain_c",
+  "size": 2200,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1716,
+      "size": 4,
+      "type": "u32",
+      "name": "model",
+      "note": "fn_80add570 stores the loaded model handle here; fn_80add260 zeroes it; fn_80add570 passes it to the clip and group lookups"
+    },
+    {
+      "offset": 1720,
+      "size": 4,
+      "type": "u32",
+      "name": "model_node",
+      "note": "fn_80ade300 and fn_80ade3a0 call the vtable at its start; fn_80add570 binds the block_pata node to it; fn_80add930 transforms it"
+    },
+    {
+      "offset": 1840,
+      "size": 4,
+      "type": "u32",
+      "name": "clip_group",
+      "note": "fn_80add570 stores the group handle from 0x8023A200 here and passes it to the effect holder bind"
+    },
+    {
+      "offset": 1896,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_768"
+    },
+    {
+      "offset": 1900,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "record_position",
+      "note": "fn_80adde10 writes pos.x - bias, -(pos.y + bias) and pos.z to 0x76C, 0x770, 0x774"
+    },
+    {
+      "offset": 1924,
+      "size": 4,
+      "type": "u32",
+      "name": "list_node",
+      "note": "fn_80adde10 relinks this+0x784 with w148_relink and reads it through 0x80078520"
+    },
+    {
+      "offset": 1932,
+      "size": 2,
+      "type": "i16",
+      "name": "bob_phase",
+      "note": "fn_80adda40 adds 0x200 per call and feeds the phase to 16.0 * sin for the y bob"
+    },
+    {
+      "offset": 1934,
+      "size": 2,
+      "type": "i16",
+      "name": "spring_phase",
+      "note": "fn_80addac0 adds 0x100 per call and feeds the phase to the sin that drives +0x888"
+    },
+    {
+      "offset": 2144,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_860"
+    },
+    {
+      "offset": 2168,
+      "size": 4,
+      "type": "u32",
+      "name": "effect_kind",
+      "note": "fn_80add350 writes task & 0xF; fn_80adde10 tests == 0xB to emit an effect; fn_80ade060 indexes an 8-entry id table with it"
+    },
+    {
+      "offset": 2172,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "rest_position",
+      "note": "fn_80add350 copies pos into it; fn_80addac0 uses x as the spring base; fn_80adde10 reads x and y as the effect position"
+    },
+    {
+      "offset": 2184,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "accum_position",
+      "note": "fn_80ade300 adds speed to each component; fn_80adda40 commits x, z and y+bob from it to the position"
+    }
+  ]
+}

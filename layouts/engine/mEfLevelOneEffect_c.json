@@ -1,0 +1,86 @@
+{
+  "name": "mEfLevelOneEffect_c",
+  "base": null,
+  "size": 310,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 276,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_114"
+    },
+    {
+      "offset": 280,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_118"
+    },
+    {
+      "offset": 284,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_11c"
+    },
+    {
+      "offset": 285,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_11d"
+    },
+    {
+      "offset": 296,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_128"
+    },
+    {
+      "offset": 300,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_12c"
+    },
+    {
+      "offset": 302,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_12e"
+    },
+    {
+      "offset": 303,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_12f"
+    },
+    {
+      "offset": 304,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_130"
+    },
+    {
+      "offset": 305,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_131"
+    },
+    {
+      "offset": 307,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_133"
+    },
+    {
+      "offset": 308,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_134"
+    },
+    {
+      "offset": 309,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_135"
+    }
+  ]
+}

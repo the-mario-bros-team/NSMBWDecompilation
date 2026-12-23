@@ -6,6 +6,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DNumberOfPeopleChange};
+use crate::game::layouts::LytPane;
 
 
 /// Constructs a `dMultiCourseSelectContents_c` object in place.
@@ -38,53 +40,54 @@ use crate::game::bases::*;
 /// medium - the body is explicit; the class attribution is `// inferred:` from
 /// the adjacent `dMultiCourseSelectContents_c` table and vtable family.
 pub unsafe fn fn_80631fe0(actor: usize) -> usize {
+    let number_of_people_change = DNumberOfPeopleChange::at(actor);
     // observed: Ghidra drops the `this` argument of 0x8006C420.
     abi_call1!(0x8006_C420, actor);
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x807D_DFD0));
+    platform::write_u32(actor + DNumberOfPeopleChange::OFFSET_VPTR, crate::platform::rel(0x807D_DFD0));
     // unknown: 0x80006AA0 initialises a small sub-object; its type is not
     // exported, so only the address and the four calls are claimed.
     abi_call1!(0x8000_6AA0, actor + 0xB4);
     abi_call1!(0x8000_6AA0, actor + 0x188);
     abi_call1!(0x8000_6AA0, actor + 0x25C);
     abi_call1!(0x8000_6AA0, actor + 0x330);
-    abi_call1!(0x800C_8950, actor + 0x404);
-    platform::write_u32(actor + 0x59C, crate::platform::rel(0x807D_E050));
-    platform::write_u32(actor + 0x5A0, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + 0x5A4, crate::platform::rel(0x807D_E080));
-    platform::write_u32(actor + 0x5A8, crate::platform::rel(0x807D_E098));
-    platform::write_u32(actor + 0x5AC, actor as u32);
-    platform::write_u32(actor + 0x5B0, 0);
+    abi_call1!(0x800C_8950, actor + DNumberOfPeopleChange::OFFSET_LAYOUT);
+    platform::write_u32(number_of_people_change.state_mgr_addr() as usize, crate::platform::rel(0x807D_E050));
+    platform::write_u32(actor + DNumberOfPeopleChange::OFFSET_STATE_MGR + 0x4, crate::platform::rel(0x807D_1018));
+    platform::write_u32(actor + DNumberOfPeopleChange::OFFSET_STATE_MGR + 0x8, crate::platform::rel(0x807D_E080));
+    platform::write_u32(actor + DNumberOfPeopleChange::OFFSET_STATE_MGR + 0xC, crate::platform::rel(0x807D_E098));
+    platform::write_u32(actor + DNumberOfPeopleChange::OFFSET_STATE_MGR + 0x10, actor as u32);
+    platform::write_u32(actor + DNumberOfPeopleChange::OFFSET_STATE_MGR + 0x14, 0);
     // unknown: 0x8015FC90 builds the NW4R interface wrapper.
     abi_call4!(
         0x8015_FC90,
-        actor + 0x5B4,
-        actor + 0x5A0,
-        actor + 0x5A4,
+        actor + DNumberOfPeopleChange::OFFSET_STATE_MGR + 0x18,
+        actor + DNumberOfPeopleChange::OFFSET_STATE_MGR + 0x4,
+        actor + DNumberOfPeopleChange::OFFSET_STATE_MGR + 0x8,
         crate::platform::rel(0x8082_65C8u32)
     );
-    platform::write_u8(actor + 0x67C, 0);
-    platform::write_u32(actor + 0x59C, crate::platform::rel(0x807D_E020));
-    platform::write_u8(actor + 0x681, 0);
-    platform::write_u8(actor + 0x682, 0);
-    platform::write_u8(actor + 0x683, 0);
-    platform::write_u8(actor + 0x685, 0);
+    number_of_people_change.set_unk_67c(0);
+    platform::write_u32(number_of_people_change.state_mgr_addr() as usize, crate::platform::rel(0x807D_E020));
+    number_of_people_change.set_unk_681(0);
+    number_of_people_change.set_unk_682(0);
+    number_of_people_change.set_unk_683(0);
+    number_of_people_change.set_unk_685(0);
     // observed: 16 panel words cleared in the order emitted by the compiler.
-    platform::write_u32(actor + 0xA4, 0);
-    platform::write_u32(actor + 0x74, 0);
-    platform::write_u32(actor + 0x84, 0);
-    platform::write_u32(actor + 0x94, 0);
-    platform::write_u32(actor + 0xA8, 0);
-    platform::write_u32(actor + 0x78, 0);
-    platform::write_u32(actor + 0x88, 0);
-    platform::write_u32(actor + 0x98, 0);
-    platform::write_u32(actor + 0xAC, 0);
-    platform::write_u32(actor + 0x7C, 0);
-    platform::write_u32(actor + 0x8C, 0);
-    platform::write_u32(actor + 0x9C, 0);
-    platform::write_u32(actor + 0xB0, 0);
-    platform::write_u32(actor + 0x80, 0);
-    platform::write_u32(actor + 0x90, 0);
-    platform::write_u32(actor + 0xA0, 0);
+    number_of_people_change.set_unk_a4(0);
+    number_of_people_change.set_unk_74(0);
+    number_of_people_change.set_unk_84(0);
+    number_of_people_change.set_unk_94(0);
+    number_of_people_change.set_unk_a8(0);
+    number_of_people_change.set_unk_78(0);
+    number_of_people_change.set_unk_88(0);
+    number_of_people_change.set_unk_98(0);
+    number_of_people_change.set_unk_ac(0);
+    number_of_people_change.set_unk_7c(0);
+    number_of_people_change.set_unk_8c(0);
+    number_of_people_change.set_unk_9c(0);
+    number_of_people_change.set_unk_b0(0);
+    number_of_people_change.set_unk_80(0);
+    number_of_people_change.set_unk_90(0);
+    number_of_people_change.set_unk_a0(0);
     actor
 }
 
@@ -261,29 +264,30 @@ pub unsafe fn fn_806321e0(state: usize, free: i32) -> usize {
 /// high - the archive, layout and animation strings as well as every pane
 /// offset are literal in the export.
 pub unsafe fn fn_80632650(screen: usize) -> bool {
+    let number_of_people_change = DNumberOfPeopleChange::at(screen);
     // observed: Ghidra prints the archive label as `s_x... + 1`, so the string
     // itself starts one byte later at 0x807DDF90.
-    let loaded = abi_call3!(0x800C_8CB0, screen + 0x404, crate::platform::rel(0x807D_DF90u32), 0);
+    let loaded = abi_call3!(0x800C_8CB0, screen + DNumberOfPeopleChange::OFFSET_LAYOUT, crate::platform::rel(0x807D_DF90u32), 0);
     if loaded == 0 {
         return false;
     }
     // observed: the layout vtable is at +0x40C while `this` is +0x404.
-    let layout_vtable = ptr_at(screen + 0x40C);
+    let layout_vtable = ptr_at(screen + DNumberOfPeopleChange::OFFSET_LAYOUT + 0x8);
     let load_layout = ptr_at(layout_vtable + 0x14);
-    abi_call3!(load_layout, screen + 0x404, crate::platform::rel(0x807D_DFB4u32), 0);
-    abi_call3!(0x800C_8FB0, screen + 0x404, crate::platform::rel(0x807D_DCC8u32), 8);
+    abi_call3!(load_layout, screen + DNumberOfPeopleChange::OFFSET_LAYOUT, crate::platform::rel(0x807D_DFB4u32), 0);
+    abi_call3!(0x800C_8FB0, screen + DNumberOfPeopleChange::OFFSET_LAYOUT, crate::platform::rel(0x807D_DCC8u32), 8);
     abi_call4!(
         0x800C_90F0,
-        screen + 0x404,
+        screen + DNumberOfPeopleChange::OFFSET_LAYOUT,
         crate::platform::rel(0x807D_DD20u32),
         crate::platform::rel(0x807C_7C40u32),
         0x12
     );
-    let handle = abi_call1!(0x8000_7220, screen + 0x404);
-    platform::write_u32(screen + 0x5D8, handle);
+    let handle = abi_call1!(0x8000_7220, screen + DNumberOfPeopleChange::OFFSET_LAYOUT);
+    number_of_people_change.set_unk_5d8(handle);
     abi_call4!(
         0x800C_8D60,
-        screen + 0x404,
+        screen + DNumberOfPeopleChange::OFFSET_LAYOUT,
         crate::platform::rel(0x807D_DDD8u32),
         screen + 0x5DC,
         10
@@ -291,7 +295,7 @@ pub unsafe fn fn_80632650(screen: usize) -> bool {
     let text = call0_ret(0x800C_DC60);
     abi_call5!(
         0x800C_8F20,
-        screen + 0x404,
+        screen + DNumberOfPeopleChange::OFFSET_LAYOUT,
         crate::platform::rel(0x807D_DE38u32),
         crate::platform::rel(0x807C_7C88u32),
         2,
@@ -299,38 +303,38 @@ pub unsafe fn fn_80632650(screen: usize) -> bool {
     );
     abi_call4!(
         0x800C_8EB0,
-        screen + 0x404,
+        screen + DNumberOfPeopleChange::OFFSET_LAYOUT,
         crate::platform::rel(0x807D_DE80u32),
         screen + 0x604,
         4
     );
     abi_call5!(
         0x800C_9A60,
-        platform::read_u32(screen + 0x604),
+        number_of_people_change.unk_604(),
         text,
         2,
         0x1B,
         0
     );
     if platform::read_u32(0x8042_9F80) & 0x10 != 0 {
-        let pane = platform::read_u32(screen + 0x604) as usize;
-        platform::write_u8(pane + 0xBB, platform::read_u8(pane + 0xBB) & 0xFE);
+        let pane = number_of_people_change.unk_604() as usize;
+        LytPane::at(pane as usize).set_flags_bb(LytPane::at(pane as usize).flags_bb() & 0xFE);
     }
     abi_call4!(
         0x800C_8E40,
-        screen + 0x404,
+        screen + DNumberOfPeopleChange::OFFSET_LAYOUT,
         crate::platform::rel(0x807D_DF48u32),
         screen + 0x614,
         0xC
     );
     abi_call4!(
         0x800C_8DD0,
-        screen + 0x404,
+        screen + DNumberOfPeopleChange::OFFSET_LAYOUT,
         crate::platform::rel(0x807D_DF88u32),
         screen + 0x644,
         2
     );
-    platform::write_u8(screen + 0x410, 10);
+    platform::write_u8(screen + DNumberOfPeopleChange::OFFSET_LAYOUT + 0xC, 10);
     true
 }
 
@@ -371,7 +375,7 @@ pub unsafe fn fn_80632950(screen: usize) -> u32 {
         return 0;
     }
     // unknown: 0x800C9930 queries the layout state at +0x404.
-    abi_call1!(0x800C_9930, screen + 0x404)
+    abi_call1!(0x800C_9930, screen + DNumberOfPeopleChange::OFFSET_LAYOUT)
 }
 
 /// Copies each player's placement transform into the pane records.
@@ -414,54 +418,54 @@ pub unsafe fn fn_80632af0(screen: usize) {
         let seat = platform::read_i32(record + 0x6B8);
         if seat != 10 {
             let model = platform::read_u32(screen + seat as usize * 4 + 0x5DC) as usize;
-            let y = platform::read_f32(model + 0xA0);
-            let x = platform::read_u32(model + 0x90);
-            let scale_x = platform::read_u32(model + 0x84);
-            let scale_z = platform::read_u32(model + 0x98);
+            let y = LytPane::at(model as usize).glb_mtx_13();
+            let x = LytPane::at(model as usize).glb_mtx_03().to_bits();
+            let scale_x = LytPane::at(model as usize).glb_mtx_00().to_bits();
+            let scale_z = LytPane::at(model as usize).glb_mtx_11().to_bits();
 
             let pane = platform::read_u32(ptr_at(record + 0x78) + 0x264) as usize;
-            platform::write_u32(pane + 0x2C, x);
-            platform::write_f32(pane + 0x30, lift + y);
-            platform::write_u32(pane + 0x34, zero_bits);
+            LytPane::at(pane as usize).translate().set_x(f32::from_bits(x));
+            LytPane::at(pane as usize).translate().set_y(lift + y);
+            LytPane::at(pane as usize).translate().set_z(f32::from_bits(zero_bits));
 
             let pane = platform::read_u32(ptr_at(record + 0x98) + 0x244) as usize;
-            platform::write_u32(pane + 0x2C, x);
-            platform::write_f32(pane + 0x30, lift + y);
-            platform::write_u32(pane + 0x34, zero_bits);
+            LytPane::at(pane as usize).translate().set_x(f32::from_bits(x));
+            LytPane::at(pane as usize).translate().set_y(lift + y);
+            LytPane::at(pane as usize).translate().set_z(f32::from_bits(zero_bits));
 
             let pane = platform::read_u32(ptr_at(record + 0xA8) + 0x208) as usize;
-            platform::write_u32(pane + 0x2C, x);
-            platform::write_f32(pane + 0x30, lift + y);
-            platform::write_u32(pane + 0x34, zero_bits);
-            platform::write_u32(pane + 0x44, scale_x);
-            platform::write_u32(pane + 0x48, scale_z);
+            LytPane::at(pane as usize).translate().set_x(f32::from_bits(x));
+            LytPane::at(pane as usize).translate().set_y(lift + y);
+            LytPane::at(pane as usize).translate().set_z(f32::from_bits(zero_bits));
+            LytPane::at(pane as usize).scale().set_x(f32::from_bits(scale_x));
+            LytPane::at(pane as usize).scale().set_y(f32::from_bits(scale_z));
 
             // observed: the next pair is copied as raw words, without the lift.
             let high = platform::read_u32(ptr_at(record + 0x78) + 0x270) as usize;
             let low = platform::read_u32(ptr_at(record + 0x78) + 0x268) as usize;
             let top = platform::read_u32(high + 0xA0);
-            let child_scale_x = platform::read_u32(low + 0x84);
-            let child_scale_z = platform::read_u32(low + 0x98);
+            let child_scale_x = LytPane::at(low as usize).glb_mtx_00().to_bits();
+            let child_scale_z = LytPane::at(low as usize).glb_mtx_11().to_bits();
 
             let pane = platform::read_u32(ptr_at(record + 0x88) + 0x250) as usize;
-            platform::write_u32(pane + 0x2C, platform::read_u32(high + 0x90));
-            platform::write_u32(pane + 0x30, top);
-            platform::write_u32(pane + 0x34, zero_bits);
-            platform::write_u32(pane + 0x44, child_scale_x);
-            platform::write_u32(pane + 0x48, child_scale_z);
+            LytPane::at(pane as usize).translate().set_x(f32::from_bits(platform::read_u32(high + 0x90)));
+            LytPane::at(pane as usize).translate().set_y(f32::from_bits(top));
+            LytPane::at(pane as usize).translate().set_z(f32::from_bits(zero_bits));
+            LytPane::at(pane as usize).scale().set_x(f32::from_bits(child_scale_x));
+            LytPane::at(pane as usize).scale().set_y(f32::from_bits(child_scale_z));
 
             let low = platform::read_u32(ptr_at(record + 0x78) + 0x26C) as usize;
             let pane = platform::read_u32(ptr_at(record + 0x88) + 0x24C) as usize;
-            let top = platform::read_u32(low + 0xA0);
-            platform::write_u32(pane + 0x2C, platform::read_u32(low + 0x90));
-            platform::write_u32(pane + 0x30, top);
-            platform::write_u32(pane + 0x34, zero_bits);
-            platform::write_u32(pane + 0x44, child_scale_x);
-            platform::write_u32(pane + 0x48, child_scale_z);
+            let top = LytPane::at(low as usize).glb_mtx_13().to_bits();
+            LytPane::at(pane as usize).translate().set_x(f32::from_bits(LytPane::at(low as usize).glb_mtx_03().to_bits()));
+            LytPane::at(pane as usize).translate().set_y(f32::from_bits(top));
+            LytPane::at(pane as usize).translate().set_z(f32::from_bits(zero_bits));
+            LytPane::at(pane as usize).scale().set_x(f32::from_bits(child_scale_x));
+            LytPane::at(pane as usize).scale().set_y(f32::from_bits(child_scale_z));
 
             let pane = platform::read_u32(ptr_at(record + 0x98) + 0x244) as usize;
-            platform::write_u32(pane + 0x44, child_scale_x);
-            platform::write_u32(pane + 0x48, child_scale_z);
+            LytPane::at(pane as usize).scale().set_x(f32::from_bits(child_scale_x));
+            LytPane::at(pane as usize).scale().set_y(f32::from_bits(child_scale_z));
         }
         record += 4;
     }
@@ -535,22 +539,23 @@ pub unsafe fn fn_80633140(screen: usize) {
 /// medium - the pane flags and mode words are literal; the callee at
 /// `0x800B53A0`/`0x80371870` identity is unknown.
 pub unsafe fn fn_806331f0(screen: usize) {
+    let number_of_people_change = DNumberOfPeopleChange::at(screen);
     let modes = platform::read_u32(0x8042_9F7C) as usize;
     for slot in 0..4 {
         let pane = platform::read_u32(screen + 0x628 + slot * 4) as usize;
-        let flags = platform::read_u8(pane + 0xBB);
+        let flags = LytPane::at(pane as usize).flags_bb();
         let actor = player_actor(slot);
         let is_player = vmethod1(actor, 0x10, 0x8037_1870) != 0;
         if flags & 1 == 0 {
             if is_player {
-                platform::write_u8(pane + 0xBB, (flags & 0xFE) | 1);
+                LytPane::at(pane as usize).set_flags_bb((flags & 0xFE) | 1);
                 if platform::read_i32(modes + 900 + slot * 4) < 1 {
                     platform::write_u32(modes + 900 + slot * 4, 1);
                 }
             }
         } else if !is_player {
-            platform::write_u8(pane + 0xBB, flags & 0xFE);
-            if platform::read_u8(screen + 0x689) != 0 {
+            LytPane::at(pane as usize).set_flags_bb(flags & 0xFE);
+            if number_of_people_change.unk_689() != 0 {
                 platform::write_u32(modes + 900 + slot * 4, 0);
             }
         }
@@ -610,7 +615,8 @@ pub unsafe fn fn_80633330(_screen: usize, row: usize, column: usize) -> u32 {
 /// # Confidence
 /// high - the four-iteration loop and both destination offsets are literal.
 pub unsafe fn fn_80633350(screen: usize) {
-    let count = platform::read_i32(screen + 0x6C4);
+    let number_of_people_change = DNumberOfPeopleChange::at(screen);
+    let count = number_of_people_change.unk_6c4() as i32;
     let mut record = screen;
     for column in 0..4usize {
         let value = fn_80633330(screen, (count - 1) as usize, column);
@@ -752,13 +758,14 @@ pub unsafe fn fn_806336a0() -> u32 {
 /// medium - every store, offset and call is literal; the pane and record roles
 /// are `// inferred:` from the constructor layout and the sibling handlers.
 pub unsafe fn fn_80633730(screen: usize) {
+    let number_of_people_change = DNumberOfPeopleChange::at(screen);
     let modes = platform::read_u32(0x8042_9F7C) as usize;
     if platform::read_u32(0x8042_9F80) & 0x10 != 0 {
         // unknown: 0x800BB130 receives the per-player mode block.
         abi_call1!(0x800B_B130, modes);
     }
     platform::write_u8(modes + 0xAFC, 1);
-    platform::write_u32(screen + 0x6A0, 0);
+    number_of_people_change.set_unk_6a0(0);
     for slot in 0..4 {
         let seat = platform::read_u32(0x8035_4E60 + slot * 4);
         platform::write_u32(screen + 0x6E0 + slot * 4, seat);
@@ -766,14 +773,14 @@ pub unsafe fn fn_80633730(screen: usize) {
         let status = platform::read_i32(modes + 900 + slot * 4);
         platform::write_i32(screen + 0x690 + slot * 4, status);
         if status == 3 {
-            platform::write_u32(screen + 0x6A0, platform::read_u32(screen + 0x6A0) + 1);
+            number_of_people_change.set_unk_6a0(number_of_people_change.unk_6a0() + 1);
         }
     }
     crate::platform::in_frame(crate::platform::rel(0x8063_3350u32), || fn_80633350(screen));
 
     let lift = platform::read_f32(crate::platform::rel(0x807C_7CF0));
     let word = platform::read_u32(crate::platform::rel(0x807C_7CAC));
-    let count = platform::read_i32(screen + 0x6C4);
+    let count = number_of_people_change.unk_6c4() as i32;
     let mut record = screen;
     for slot in 0..4 {
         let seat = platform::read_u32(0x8035_4E60 + slot * 4) as usize;
@@ -796,17 +803,17 @@ pub unsafe fn fn_80633730(screen: usize) {
         );
         platform::write_u32(pane + 0x2E8, count as u32);
         platform::write_u32(pane + 0x288, (screen + 0x6A0) as u32);
-        platform::write_u32(pane + 0x80, platform::read_u32(screen + 0x64C));
-        platform::write_u32(pane + 0x84, platform::read_u32(screen + 0x650));
-        platform::write_u32(pane + 0x88, platform::read_u32(screen + 0x654));
-        platform::write_u32(pane + 0x8C, platform::read_u32(screen + 0x658));
+        platform::write_u32(pane + 0x80, number_of_people_change.unk_64c());
+        platform::write_u32(pane + 0x84, number_of_people_change.unk_650());
+        platform::write_u32(pane + 0x88, number_of_people_change.unk_654());
+        platform::write_u32(pane + 0x8C, number_of_people_change.unk_658());
         platform::write_u32(record + 0x6D0, 0xFFFF_FFFF);
 
         let group = platform::read_u32(record + 0xA4) as usize;
         let sub = platform::read_u32(group + 0x21C) as usize;
-        platform::write_u8(sub + 0xBB, (platform::read_u8(sub + 0xBB) & 0xFE) | 1);
+        LytPane::at(sub as usize).set_flags_bb((LytPane::at(sub as usize).flags_bb() & 0xFE) | 1);
         let sub = platform::read_u32(group + 0x220) as usize;
-        platform::write_u8(sub + 0xBB, (platform::read_u8(sub + 0xBB) & 0xFE) | 1);
+        LytPane::at(sub as usize).set_flags_bb((LytPane::at(sub as usize).flags_bb() & 0xFE) | 1);
 
         platform::write_u32(
             platform::read_u32(record + 0x64C) as usize + 0x25C,
@@ -815,40 +822,40 @@ pub unsafe fn fn_80633730(screen: usize) {
         platform::write_u32(pane + 0x2F0, word);
         record += 4;
     }
-    platform::write_u32(screen + 0x6D0, 0);
+    number_of_people_change.set_unk_6d0(0);
 
     if platform::read_u16(0x8042_8732) as i32 == 3 {
         for offset in [0x61Cusize, 0x620, 0x624, 0x604, 0x608] {
             let pane = platform::read_u32(screen + offset) as usize;
-            let flags = platform::read_u8(pane + 0xBB);
+            let flags = LytPane::at(pane as usize).flags_bb();
             let on = offset != 0x624 && offset != 0x608;
-            platform::write_u8(pane + 0xBB, (flags & 0xFE) | u8::from(on));
+            LytPane::at(pane as usize).set_flags_bb((flags & 0xFE) | u8::from(on));
         }
     } else {
         for offset in [0x624usize, 0x61C, 0x620, 0x604, 0x608] {
             let pane = platform::read_u32(screen + offset) as usize;
-            let flags = platform::read_u8(pane + 0xBB);
+            let flags = LytPane::at(pane as usize).flags_bb();
             let on = offset == 0x624 || offset == 0x608;
-            platform::write_u8(pane + 0xBB, (flags & 0xFE) | u8::from(on));
+            LytPane::at(pane as usize).set_flags_bb((flags & 0xFE) | u8::from(on));
         }
         let text = call0_ret(0x800C_DC60);
         platform::write_u32(modes + 0x3CC, count as u32);
         abi_call5!(
             0x800C_9A60,
-            platform::read_u32(screen + 0x608),
+            number_of_people_change.unk_608(),
             text,
             2,
             0x1C,
             0
         );
     }
-    abi_call1!(0x800C_9500, screen + 0x404);
-    abi_call3!(0x800C_93D0, screen + 0x404, 2, 0);
-    abi_call3!(0x800C_93D0, screen + 0x404, 3, 0);
-    let pane = platform::read_u32(screen + 0x5D8) as usize;
-    platform::write_u8(pane + 0xBB, (platform::read_u8(pane + 0xBB) & 0xFE) | 1);
-    platform::write_u8(screen + 0x680, 0);
-    vmethod1(screen + 0x59C, 0x18, crate::platform::rel(0x8082_6608));
+    abi_call1!(0x800C_9500, screen + DNumberOfPeopleChange::OFFSET_LAYOUT);
+    abi_call3!(0x800C_93D0, screen + DNumberOfPeopleChange::OFFSET_LAYOUT, 2, 0);
+    abi_call3!(0x800C_93D0, screen + DNumberOfPeopleChange::OFFSET_LAYOUT, 3, 0);
+    let pane = number_of_people_change.unk_5d8() as usize;
+    LytPane::at(pane as usize).set_flags_bb((LytPane::at(pane as usize).flags_bb() & 0xFE) | 1);
+    number_of_people_change.set_unk_680(0);
+    vmethod1(screen + DNumberOfPeopleChange::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_6608));
 }
 
 /// Starts the screen's enter animation and resets the player records.
@@ -877,12 +884,13 @@ pub unsafe fn fn_80633730(screen: usize) {
 /// of the four virtual `+0xAC` calls is supplied from the record's `+0x128`
 /// holder, which is `// inferred:` from the surrounding fields.
 pub unsafe fn fn_80633b20(screen: usize) {
-    platform::write_u8(screen + 0x687, 1);
-    platform::write_u8(screen + 0x688, 0);
-    abi_call3!(0x800C_92F0, screen + 0x404, 1, 0);
-    abi_call3!(0x800C_92F0, screen + 0x404, 0, 0);
+    let number_of_people_change = DNumberOfPeopleChange::at(screen);
+    number_of_people_change.set_unk_687(1);
+    number_of_people_change.set_unk_688(0);
+    abi_call3!(0x800C_92F0, screen + DNumberOfPeopleChange::OFFSET_LAYOUT, 1, 0);
+    abi_call3!(0x800C_92F0, screen + DNumberOfPeopleChange::OFFSET_LAYOUT, 0, 0);
     let zero_bits = platform::read_u32(crate::platform::rel(0x807C_7C9C));
-    let count = platform::read_i32(screen + 0x6C4);
+    let count = number_of_people_change.unk_6c4() as i32;
     let mut record = screen;
     let mut slot = 1;
     while slot < count {
@@ -933,10 +941,10 @@ pub unsafe fn fn_80633b20(screen: usize) {
 /// # Confidence
 /// high - both animation queries, the zero test and the state id are literal.
 pub unsafe fn fn_80633c50(screen: usize) {
-    if abi_call2!(0x800C_9610, screen + 0x404, 1) == 0
-        && abi_call2!(0x800C_9610, screen + 0x404, 0) == 0
+    if abi_call2!(0x800C_9610, screen + DNumberOfPeopleChange::OFFSET_LAYOUT, 1) == 0
+        && abi_call2!(0x800C_9610, screen + DNumberOfPeopleChange::OFFSET_LAYOUT, 0) == 0
     {
-        vmethod1(screen + 0x59C, 0x18, crate::platform::rel(0x8082_6648));
+        vmethod1(screen + DNumberOfPeopleChange::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_6648));
     }
 }
 
@@ -971,6 +979,7 @@ pub unsafe fn fn_80633c50(screen: usize) {
 /// medium - every branch and state id is literal; the player query chain is
 /// reconstructed through [`player_actor`] and the GQR body stays an address.
 pub unsafe fn fn_80633d00(screen: usize) {
+    let number_of_people_change = DNumberOfPeopleChange::at(screen);
     if platform::read_u16(0x8042_8732) as i32 == 3 {
         for slot in 0..4 {
             let actor = player_actor(slot);
@@ -986,15 +995,15 @@ pub unsafe fn fn_80633d00(screen: usize) {
             }
         }
     }
-    if platform::read_i32(screen + 0x6A0) < platform::read_i32(screen + 0x6C4) {
-        vmethod1(screen + 0x59C, 0x18, crate::platform::rel(0x8082_6688));
+    if (number_of_people_change.unk_6a0() as i32) < (number_of_people_change.unk_6c4() as i32) {
+        vmethod1(screen + DNumberOfPeopleChange::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_6688));
     } else if platform::read_u16(0x8042_8732) as i32 == 3 {
         // unknown: 0x806333D0 is the paired-single pane placement body; only
         // its address and single receiver argument are claimed here.
         abi_call1!(crate::platform::rel(0x8063_33D0), screen);
-        vmethod1(screen + 0x59C, 0x18, crate::platform::rel(0x8082_66C8));
+        vmethod1(screen + DNumberOfPeopleChange::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_66C8));
     } else {
-        vmethod1(screen + 0x59C, 0x18, crate::platform::rel(0x8082_6748));
+        vmethod1(screen + DNumberOfPeopleChange::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_6748));
     }
 }
 
@@ -1022,7 +1031,8 @@ pub unsafe fn fn_80633d00(screen: usize) {
 /// medium - the scans and state ids are literal; the `+0x296`/`+0x29A`/`+0x29B`
 /// pane flags are `// inferred:` from their use as fade/ready gates.
 pub unsafe fn fn_80633e90(screen: usize) {
-    let count = platform::read_i32(screen + 0x6C4);
+    let number_of_people_change = DNumberOfPeopleChange::at(screen);
+    let count = number_of_people_change.unk_6c4() as i32;
     if count > 1 {
         let mut left = count - 1;
         let mut record = screen;
@@ -1060,7 +1070,7 @@ pub unsafe fn fn_80633e90(screen: usize) {
                 record += 4;
                 slot += 1;
             }
-            vmethod1(screen + 0x59C, 0x18, crate::platform::rel(0x8082_6708));
+            vmethod1(screen + DNumberOfPeopleChange::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_6708));
         }
     } else {
         if platform::read_u16(0x8042_8732) as i32 == 3 {
@@ -1069,9 +1079,9 @@ pub unsafe fn fn_80633e90(screen: usize) {
             abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x7A, 1);
         }
         if platform::read_u16(0x8042_8732) as i32 == 3 {
-            platform::write_u32(screen + 0x6C8, 0);
+            number_of_people_change.set_unk_6c8(0);
         } else {
-            platform::write_u32(screen + 0x6C8, 1);
+            number_of_people_change.set_unk_6c8(1);
         }
         let mut record = screen;
         let mut slot = 1;
@@ -1080,7 +1090,7 @@ pub unsafe fn fn_80633e90(screen: usize) {
             record += 4;
             slot += 1;
         }
-        vmethod1(screen + 0x59C, 0x18, crate::platform::rel(0x8082_6848));
+        vmethod1(screen + DNumberOfPeopleChange::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_6848));
     }
 }
 
@@ -1108,7 +1118,8 @@ pub unsafe fn fn_80633e90(screen: usize) {
 /// medium - the scan and the state id are literal; the pane flag role is
 /// `// inferred:`.
 pub unsafe fn fn_80634090(screen: usize) {
-    let count = platform::read_i32(screen + 0x6C4);
+    let number_of_people_change = DNumberOfPeopleChange::at(screen);
+    let count = number_of_people_change.unk_6c4() as i32;
     if count > 1 {
         let mut left = count - 1;
         let mut record = screen;
@@ -1129,7 +1140,7 @@ pub unsafe fn fn_80634090(screen: usize) {
         } else {
             abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x7A, 1);
         }
-        platform::write_u32(screen + 0x6C8, 0);
+        number_of_people_change.set_unk_6c8(0);
         let mut record = screen;
         let mut slot = 1;
         while slot < count {
@@ -1137,7 +1148,7 @@ pub unsafe fn fn_80634090(screen: usize) {
             record += 4;
             slot += 1;
         }
-        vmethod1(screen + 0x59C, 0x18, crate::platform::rel(0x8082_6848));
+        vmethod1(screen + DNumberOfPeopleChange::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_6848));
     }
 }
 
@@ -1164,20 +1175,21 @@ pub unsafe fn fn_80634090(screen: usize) {
 /// # Confidence
 /// high - the four identical pane groups and all clip ids are literal.
 pub unsafe fn fn_806341e0(screen: usize) {
-    abi_call3!(0x800C_92F0, screen + 0x404, 4, 0);
-    abi_call3!(0x800C_92F0, screen + 0x404, 2, 0);
-    abi_call3!(0x800C_92F0, screen + 0x404, 5, 0);
-    abi_call3!(0x800C_92F0, screen + 0x404, 3, 0);
+    let number_of_people_change = DNumberOfPeopleChange::at(screen);
+    abi_call3!(0x800C_92F0, screen + DNumberOfPeopleChange::OFFSET_LAYOUT, 4, 0);
+    abi_call3!(0x800C_92F0, screen + DNumberOfPeopleChange::OFFSET_LAYOUT, 2, 0);
+    abi_call3!(0x800C_92F0, screen + DNumberOfPeopleChange::OFFSET_LAYOUT, 5, 0);
+    abi_call3!(0x800C_92F0, screen + DNumberOfPeopleChange::OFFSET_LAYOUT, 3, 0);
     for slot in 0..4 {
         platform::write_u8(ptr_at(screen + 0x64C + slot * 4) + 0x266, 1);
         let group = ptr_at(screen + 0xA4 + slot * 4);
         for pane_off in [0x21Cusize, 0x220] {
             let pane = ptr_at(group + pane_off);
-            platform::write_u8(pane + 0xBB, platform::read_u8(pane + 0xBB) & 0xFE);
+            LytPane::at(pane as usize).set_flags_bb(LytPane::at(pane as usize).flags_bb() & 0xFE);
         }
     }
-    platform::write_u8(screen + 0x688, 1);
-    platform::write_u8(screen + 0x680, 0);
+    number_of_people_change.set_unk_688(1);
+    number_of_people_change.set_unk_680(0);
 }
 
 /// Waits for the four exit animations, then arms the next state.
@@ -1203,14 +1215,15 @@ pub unsafe fn fn_806341e0(screen: usize) {
 /// # Confidence
 /// high - the four queries, the two stores and the state id are literal.
 pub unsafe fn fn_80634310(screen: usize) {
-    if abi_call2!(0x800C_9610, screen + 0x404, 4) == 0
-        && abi_call2!(0x800C_9610, screen + 0x404, 2) == 0
-        && abi_call2!(0x800C_9610, screen + 0x404, 5) == 0
-        && abi_call2!(0x800C_9610, screen + 0x404, 3) == 0
+    let number_of_people_change = DNumberOfPeopleChange::at(screen);
+    if abi_call2!(0x800C_9610, screen + DNumberOfPeopleChange::OFFSET_LAYOUT, 4) == 0
+        && abi_call2!(0x800C_9610, screen + DNumberOfPeopleChange::OFFSET_LAYOUT, 2) == 0
+        && abi_call2!(0x800C_9610, screen + DNumberOfPeopleChange::OFFSET_LAYOUT, 5) == 0
+        && abi_call2!(0x800C_9610, screen + DNumberOfPeopleChange::OFFSET_LAYOUT, 3) == 0
     {
-        platform::write_u32(screen + 0x6C8, 0);
-        platform::write_u32(screen + 0x6CC, 0xFFFF_FFFF);
-        vmethod1(screen + 0x59C, 0x18, crate::platform::rel(0x8082_6788));
+        number_of_people_change.set_unk_6c8(0);
+        number_of_people_change.set_unk_6cc(0xFFFF_FFFF);
+        vmethod1(screen + DNumberOfPeopleChange::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_6788));
     }
 }
 
@@ -1237,18 +1250,19 @@ pub unsafe fn fn_80634310(screen: usize) {
 /// # Confidence
 /// high - both offsets and the `-1` guard are literal.
 pub unsafe fn fn_806343d0(screen: usize) {
-    if platform::read_i32(screen + 0x6CC) >= 0 {
+    let number_of_people_change = DNumberOfPeopleChange::at(screen);
+    if (number_of_people_change.unk_6cc() as i32) >= 0 {
         abi_call3!(
             0x800C_92F0,
-            screen + 0x404,
-            platform::read_i32(screen + 0x6CC) + 0x0C,
+            screen + DNumberOfPeopleChange::OFFSET_LAYOUT,
+            (number_of_people_change.unk_6cc() as i32) + 0x0C,
             0
         );
     }
     abi_call3!(
         0x800C_92F0,
-        screen + 0x404,
-        platform::read_i32(screen + 0x6C8) + 6,
+        screen + DNumberOfPeopleChange::OFFSET_LAYOUT,
+        (number_of_people_change.unk_6c8() as i32) + 6,
         0
     );
 }
@@ -1276,17 +1290,18 @@ pub unsafe fn fn_806343d0(screen: usize) {
 /// # Confidence
 /// high - the negative-index guard and both animation queries are literal.
 pub unsafe fn fn_80634430(screen: usize) {
-    let previous = platform::read_i32(screen + 0x6CC);
+    let number_of_people_change = DNumberOfPeopleChange::at(screen);
+    let previous = number_of_people_change.unk_6cc() as i32;
     let previous_done = previous < 0
-        || abi_call2!(0x800C_9610, screen + 0x404, previous + 0x0C) == 0;
+        || abi_call2!(0x800C_9610, screen + DNumberOfPeopleChange::OFFSET_LAYOUT, previous + 0x0C) == 0;
     if previous_done
         && abi_call2!(
             0x800C_9610,
-            screen + 0x404,
-            platform::read_i32(screen + 0x6C8) + 6
+            screen + DNumberOfPeopleChange::OFFSET_LAYOUT,
+            (number_of_people_change.unk_6c8() as i32) + 6
         ) == 0
     {
-        vmethod1(screen + 0x59C, 0x18, crate::platform::rel(0x8082_67C8));
+        vmethod1(screen + DNumberOfPeopleChange::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_67C8));
     }
 }
 
@@ -1315,7 +1330,8 @@ pub unsafe fn fn_80634430(screen: usize) {
 /// medium - the masks `8`/`4` and the four cue ids are literal; the pad row
 /// meaning is `// inferred:` from the two-way state swap.
 pub unsafe fn fn_806344e0(screen: usize) {
-    let current = platform::read_i32(screen + 0x6C8);
+    let number_of_people_change = DNumberOfPeopleChange::at(screen);
+    let current = number_of_people_change.unk_6c8() as i32;
     let mut next = current;
     let pad = platform::read_u32(
         platform::read_u32(0x8042_9F50) as usize + platform::read_i32(0x8042_A464) as usize * 4 + 4,
@@ -1329,7 +1345,7 @@ pub unsafe fn fn_806344e0(screen: usize) {
     }
     if current == next {
         if vmethod1(platform::read_u32(0x8042_A468) as usize, 0x20, 0x900) != 0 {
-            if platform::read_i32(screen + 0x6C8) == 0 {
+            if (number_of_people_change.unk_6c8() as i32) == 0 {
                 abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x79, 1);
                 if platform::read_u32(0x8042_9F80) & 0x10 == 0 {
                     if platform::read_i32(ptr_at(screen + 0x64C) + 0x238) == 3 {
@@ -1341,13 +1357,13 @@ pub unsafe fn fn_806344e0(screen: usize) {
             } else {
                 abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x7A, 1);
             }
-            vmethod1(screen + 0x59C, 0x18, crate::platform::rel(0x8082_6808));
+            vmethod1(screen + DNumberOfPeopleChange::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_6808));
         }
     } else {
         abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x78, 1);
-        platform::write_u32(screen + 0x6CC, platform::read_u32(screen + 0x6C8));
-        platform::write_u32(screen + 0x6C8, next as u32);
-        vmethod1(screen + 0x59C, 0x18, crate::platform::rel(0x8082_6788));
+        number_of_people_change.set_unk_6cc(number_of_people_change.unk_6c8());
+        number_of_people_change.set_unk_6c8(next as u32);
+        vmethod1(screen + DNumberOfPeopleChange::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_6788));
     }
 }
 
@@ -1373,8 +1389,8 @@ pub unsafe fn fn_806344e0(screen: usize) {
 /// # Confidence
 /// high - one query, one zero test and one state id.
 pub unsafe fn fn_806346b0(screen: usize) {
-    if abi_call2!(0x800C_9610, screen + 0x404, 0xFFFF_FFFF) == 0 {
-        vmethod1(screen + 0x59C, 0x18, crate::platform::rel(0x8082_6848));
+    if abi_call2!(0x800C_9610, screen + DNumberOfPeopleChange::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
+        vmethod1(screen + DNumberOfPeopleChange::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_6848));
     }
 }
 
@@ -1401,24 +1417,25 @@ pub unsafe fn fn_806346b0(screen: usize) {
 /// # Confidence
 /// high - the three mode branches and all six clip ids are literal.
 pub unsafe fn fn_80634720(screen: usize) {
-    platform::write_u8(screen + 0x680, 0);
+    let number_of_people_change = DNumberOfPeopleChange::at(screen);
+    number_of_people_change.set_unk_680(0);
     if platform::read_u16(0x8042_8732) as i32 == 3 {
-        if platform::read_u8(screen + 0x688) == 0 {
-            abi_call3!(0x800C_92F0, screen + 0x404, 0x11, 0);
+        if number_of_people_change.unk_688() == 0 {
+            abi_call3!(0x800C_92F0, screen + DNumberOfPeopleChange::OFFSET_LAYOUT, 0x11, 0);
         }
-        abi_call3!(0x800C_92F0, screen + 0x404, 0x10, 0);
-    } else if platform::read_i32(screen + 0x6C8) == 1 {
-        if platform::read_u8(screen + 0x688) == 0 {
-            abi_call3!(0x800C_92F0, screen + 0x404, 0x11, 0);
+        abi_call3!(0x800C_92F0, screen + DNumberOfPeopleChange::OFFSET_LAYOUT, 0x10, 0);
+    } else if (number_of_people_change.unk_6c8() as i32) == 1 {
+        if number_of_people_change.unk_688() == 0 {
+            abi_call3!(0x800C_92F0, screen + DNumberOfPeopleChange::OFFSET_LAYOUT, 0x11, 0);
         }
-        abi_call3!(0x800C_92F0, screen + 0x404, 0x10, 0);
+        abi_call3!(0x800C_92F0, screen + DNumberOfPeopleChange::OFFSET_LAYOUT, 0x10, 0);
     } else {
-        if platform::read_u8(screen + 0x688) == 0 {
-            abi_call3!(0x800C_92F0, screen + 0x404, 0xF, 0);
+        if number_of_people_change.unk_688() == 0 {
+            abi_call3!(0x800C_92F0, screen + DNumberOfPeopleChange::OFFSET_LAYOUT, 0xF, 0);
         }
-        abi_call3!(0x800C_92F0, screen + 0x404, 0xE, 0);
+        abi_call3!(0x800C_92F0, screen + DNumberOfPeopleChange::OFFSET_LAYOUT, 0xE, 0);
     }
-    platform::write_u8(screen + 0x687, 1);
+    number_of_people_change.set_unk_687(1);
 }
 
 /// Closes the screen and restores the four player states.
@@ -1448,23 +1465,21 @@ pub unsafe fn fn_80634720(screen: usize) {
 /// medium - the long body is fully literal; the seat-permutation table at
 /// `0x807C7C20` and the player-mode block roles are `// inferred:`.
 pub unsafe fn fn_80634800(screen: usize) {
-    if abi_call2!(0x800C_9610, screen + 0x404, 0xFFFF_FFFF) != 0 {
+    let number_of_people_change = DNumberOfPeopleChange::at(screen);
+    if abi_call2!(0x800C_9610, screen + DNumberOfPeopleChange::OFFSET_LAYOUT, 0xFFFF_FFFF) != 0 {
         return;
     }
-    let dialog = platform::read_u32(screen + 0x5D8) as usize;
-    platform::write_u8(
-        dialog + 0xBB,
-        platform::read_u8(dialog + 0xBB) & 0xFE,
-    );
-    vmethod1(screen + 0x59C, 0x18, crate::platform::rel(0x8082_65C8));
-    platform::write_u8(screen + 0x67E, 0);
+    let dialog = number_of_people_change.unk_5d8() as usize;
+    LytPane::at(dialog as usize).set_flags_bb(LytPane::at(dialog as usize).flags_bb() & 0xFE);
+    vmethod1(screen + DNumberOfPeopleChange::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_65C8));
+    number_of_people_change.set_unk_67e(0);
     let modes = platform::read_u32(0x8042_9F7C) as usize;
     platform::write_u8(modes + 0xAFC, 0);
     let permutation = crate::platform::rel(0x807C_7C20usize);
     let seats = 0x8035_4E60usize;
     let mut record = screen;
     for slot in 0..4 {
-        if platform::read_i32(screen + 0x6C8) == 1
+        if (number_of_people_change.unk_6c8() as i32) == 1
             && platform::read_u16(0x8042_8732) as i32 == 10
         {
             let value = platform::read_i32(permutation + slot * 4);
@@ -1480,14 +1495,14 @@ pub unsafe fn fn_80634800(screen: usize) {
         let group = platform::read_u32(record + 0xA4) as usize;
         for pane_off in [0x20Cusize, 0x210, 0x214, 0x218] {
             let pane = platform::read_u32(group + pane_off) as usize;
-            platform::write_u8(pane + 0xBB, platform::read_u8(pane + 0xBB) & 0xFE);
+            LytPane::at(pane as usize).set_flags_bb(LytPane::at(pane as usize).flags_bb() & 0xFE);
         }
         let group = platform::read_u32(record + 0xA4) as usize;
         platform::write_u32(group + 0x23C, 0);
         platform::write_u8(group + 0x239, 0);
         record += 4;
     }
-    if platform::read_i32(screen + 0x6C8) == 1 {
+    if (number_of_people_change.unk_6c8() as i32) == 1 {
         for slot in 0..4 {
             let status = platform::read_i32(screen + 0x690 + slot * 4);
             let value = if status == 3 { status } else { 0 };
@@ -1534,6 +1549,7 @@ pub unsafe fn fn_80634800(screen: usize) {
 /// `this += 8`, so it addresses two *pairs* of objects (`+0x64C`/`+0x650`, then
 /// `+0x654`/`+0x658`), not one pair with a `0xE4` stride.
 pub unsafe fn fn_80632dc0(this: usize) {
+    let number_of_people_change = DNumberOfPeopleChange::at(this);
     let one = platform::read_f32(crate::platform::rel(0x807C_7CA8));
     let fifty = platform::read_f32(crate::platform::rel(0x807C_7CAC));
 
@@ -1574,7 +1590,7 @@ pub unsafe fn fn_80632dc0(this: usize) {
             index += 1;
         }
     } else {
-        let base = this + platform::read_i32(this + 0x6A4) as usize * 4;
+        let base = this + (number_of_people_change.unk_6a4() as i32) as usize * 4;
         let source = ptr_at(base + 0x5DC);
         let mut block = [0u32; 12];
         let mut word = 0usize;
@@ -1674,18 +1690,18 @@ pub unsafe fn fn_806333d0(this: usize) {
             // fields into m[0]/m[1] and repeats them at m[6]/m[10], and forces
             // m[2] to 0.0; the twelve words are otherwise a literal copy.
             let mut matrix = crate::platform::GuestLocal::new( [0u32; 12]);
-            matrix[0] = platform::read_u32(element + 0x90);
-            matrix[1] = platform::read_u32(element + 0xA0);
+            matrix[0] = LytPane::at(element as usize).glb_mtx_03().to_bits();
+            matrix[1] = LytPane::at(element as usize).glb_mtx_13().to_bits();
             matrix[2] = 0; // 0.0f32
-            matrix[3] = platform::read_u32(element + 0x84);
-            matrix[4] = platform::read_u32(element + 0x88);
-            matrix[5] = platform::read_u32(element + 0x8C);
+            matrix[3] = LytPane::at(element as usize).glb_mtx_00().to_bits();
+            matrix[4] = LytPane::at(element as usize).glb_mtx_01().to_bits();
+            matrix[5] = LytPane::at(element as usize).glb_mtx_02().to_bits();
             matrix[6] = matrix[0];
-            matrix[7] = platform::read_u32(element + 0x94);
-            matrix[8] = platform::read_u32(element + 0x98);
-            matrix[9] = platform::read_u32(element + 0x9C);
+            matrix[7] = LytPane::at(element as usize).glb_mtx_10().to_bits();
+            matrix[8] = LytPane::at(element as usize).glb_mtx_11().to_bits();
+            matrix[9] = LytPane::at(element as usize).glb_mtx_12().to_bits();
             matrix[10] = matrix[1];
-            matrix[11] = platform::read_u32(element + 0xA4);
+            matrix[11] = LytPane::at(element as usize).glb_mtx_20().to_bits();
             // The export also copies e+0xA8/e+0xAC/e+0xB0 to r1+0x44..0x4C, but
             // those three words lie past the twelve-word block and are never
             // read by the callee (dead stores).
@@ -1741,6 +1757,7 @@ pub unsafe fn fn_806333d0(this: usize) {
 /// `rlwinm r0,r27,2` result is consumed only by the `add` that re-selects the
 /// slot pointer.
 pub unsafe fn fn_806329e0(this: usize) {
+    let number_of_people_change = DNumberOfPeopleChange::at(this);
     let mut maximum = -1.0f32; // observed: 0x807C7C9C
     let mut index = 1usize;
     while index < 4 {
@@ -1766,12 +1783,12 @@ pub unsafe fn fn_806329e0(this: usize) {
         break;
     }
 
-    platform::write_f32(platform::read_u32(this + 0x78) as usize + 0x2EC, maximum);
-    platform::write_f32(platform::read_u32(this + 0x88) as usize + 0x2B4, maximum);
-    platform::write_f32(platform::read_u32(this + 0x7C) as usize + 0x2EC, maximum);
-    platform::write_f32(platform::read_u32(this + 0x8C) as usize + 0x2B4, maximum);
-    platform::write_f32(platform::read_u32(this + 0x80) as usize + 0x2EC, maximum);
-    platform::write_f32(platform::read_u32(this + 0x90) as usize + 0x2B4, maximum);
+    platform::write_f32(number_of_people_change.unk_78() as usize + 0x2EC, maximum);
+    platform::write_f32(number_of_people_change.unk_88() as usize + 0x2B4, maximum);
+    platform::write_f32(number_of_people_change.unk_7c() as usize + 0x2EC, maximum);
+    platform::write_f32(number_of_people_change.unk_8c() as usize + 0x2B4, maximum);
+    platform::write_f32(number_of_people_change.unk_80() as usize + 0x2EC, maximum);
+    platform::write_f32(number_of_people_change.unk_90() as usize + 0x2B4, maximum);
 }
 
 

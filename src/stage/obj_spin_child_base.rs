@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DaObjSpinChildBase};
 use crate::game::player::*;
 
 
@@ -36,6 +37,6 @@ use crate::game::player::*;
 /// high - the single call, its argument and the constant return are literal;
 /// only the callee's own role is `// unknown:`.
 pub unsafe fn fn_80045ef0(this: usize) -> u32 {
-    platform::call1(0x8007_F950, (this + 0x3E0) as u32);
+    platform::call1(0x8007_F950, (this + DaObjSpinChildBase::OFFSET_UNK_3E0) as u32);
     1
 }

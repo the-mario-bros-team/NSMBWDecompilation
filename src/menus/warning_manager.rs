@@ -54,6 +54,7 @@ pub use from_worldmap::*;
 /// The functions that came from `src/game/worldmap.rs`.
 mod from_worldmap {
     use crate::game::worldmap::*;
+    use crate::game::layouts::{DWarningManager};
 
 
 /// Clears the global byte at `r13 - 0x53A4`.
@@ -129,6 +130,7 @@ pub unsafe fn fn_8010d190() {
 /// # Confidence
 /// high - every store, vtable and sub-object constructor is literal.
 pub unsafe fn fn_8010d1a0(this: usize) -> usize {
+    let manager = DWarningManager::at(this);
     platform::call0(FUN_8006C420);
     platform::write_u32(this + crate::game::layouts::DWarningManager::OFFSET_VPTR, W92_DATA_803228B8 as u32);
     platform::call1(W92_FUN_80019990, (this + 0x74) as u32);
@@ -136,12 +138,12 @@ pub unsafe fn fn_8010d1a0(this: usize) -> usize {
     platform::call1(W92_FUN_8001A6B0, (this + 0x44C) as u32);
     platform::call1(W92_FUN_80015D60, (this + 0x638) as u32);
     platform::call1(W92_FUN_80016F70, (this + 0x8DC) as u32);
-    crate::game::layouts::DWarningManager::at(this as usize).set_unk_b0c(W92_DATA_80322938 as u32);
-    crate::game::layouts::DWarningManager::at(this as usize).set_unk_b10(W92_DATA_802FEAE8 as u32);
-    crate::game::layouts::DWarningManager::at(this as usize).set_unk_b14(W92_DATA_80322968 as u32);
-    crate::game::layouts::DWarningManager::at(this as usize).set_unk_b18(W92_DATA_80322980 as u32);
-    crate::game::layouts::DWarningManager::at(this as usize).set_unk_b1c(this as u32);
-    crate::game::layouts::DWarningManager::at(this as usize).set_unk_b20(0);
+    manager.set_unk_b0c(W92_DATA_80322938 as u32);
+    manager.set_unk_b10(W92_DATA_802FEAE8 as u32);
+    manager.set_unk_b14(W92_DATA_80322968 as u32);
+    manager.set_unk_b18(W92_DATA_80322980 as u32);
+    manager.set_unk_b1c(this as u32);
+    manager.set_unk_b20(0);
     platform::call4(
         FUN_8015FC90,
         (this + 0xB24) as u32,
@@ -149,12 +151,12 @@ pub unsafe fn fn_8010d1a0(this: usize) -> usize {
         (this + 0xB14) as u32,
         W92_DATA_80374C90 as u32,
     );
-    crate::game::layouts::DWarningManager::at(this as usize).set_unk_b0c(W92_DATA_80322908 as u32);
+    manager.set_unk_b0c(W92_DATA_80322908 as u32);
     platform::write_u32(SDA_53A8_OBJECT, this as u32);
-    crate::game::layouts::DWarningManager::at(this as usize).set_unk_b54(0);
-    crate::game::layouts::DWarningManager::at(this as usize).set_unk_b58(0);
-    crate::game::layouts::DWarningManager::at(this as usize).set_unk_b5c(0);
-    crate::game::layouts::DWarningManager::at(this as usize).set_unk_b60(0);
+    manager.set_unk_b54(0);
+    manager.set_unk_b58(0);
+    manager.set_unk_b5c(0);
+    manager.set_unk_b60(0);
     platform::write_u8(SDA_53A4_BYTE, 0);
     this
 }
@@ -258,6 +260,7 @@ pub unsafe fn fn_8010d6d0(this: usize) -> u32 {
 /// medium - the control flow, mask and stores are literal; the `+0x50` record
 /// id and the manager slot role are inferred.
 pub unsafe fn fn_8010d760(object: usize) {
+    let manager_view = DWarningManager::at(object);
     let manager = platform::read_u32(SDA_5240_MANAGER) as usize;
     if vcall0(manager, 0x10) == 1 && platform::read_u32(W92_SDA_53A0) == 0 {
         let mut missing = 0u32;
@@ -284,18 +287,18 @@ pub unsafe fn fn_8010d760(object: usize) {
         if !abort {
             if missing < 4 {
                 platform::call2(W92_FUN_80016870, (object + 0x638) as u32, mask);
-                platform::write_u32(object + 0xB6C, platform::read_u32(object + 0xB68));
-                platform::write_u32(object + 0xB68, 3);
+                manager_view.set_unk_b6c(manager_view.unk_b68());
+                manager_view.set_unk_b68(3);
                 platform::write_u8(SDA_53A4_BYTE, 1);
                 let value = vcall0(object + 0xB0C, 0x28);
-                platform::write_u32(object + 0xB48, value);
+                manager_view.set_unk_b48(value);
                 let _ = vcall1(
                     object + 0xB0C,
                     0x18,
                     W92_DATA_80375008 as u32,
                 );
             }
-            platform::write_u8(object + 0xB8D, 0);
+            manager_view.set_unk_b8d(0);
             platform::call1(FUN_8016F640, 0);
         }
     }
@@ -329,6 +332,7 @@ pub unsafe fn fn_8010d760(object: usize) {
 /// medium - the loop, calls and event are literal; `r3`/`r4` are the
 /// `(controller, player index)` pair named by the export.
 pub unsafe fn fn_8010d8c0(object: usize, index: u32) {
+    let manager = DWarningManager::at(object);
     let table = platform::read_u32(SDA_5658_ARRAY) as usize;
     for slot in 0..4usize {
         let record = platform::read_u32(table + slot * 4 + 4) as usize;
@@ -341,7 +345,7 @@ pub unsafe fn fn_8010d8c0(object: usize, index: u32) {
     platform::call2(W92_FUN_80019360, (object + 0x260) as u32, index);
     platform::call2(
         W92_FUN_800B3C50,
-        platform::read_u32(object + 0x440),
+        manager.unk_440(),
         platform::read_u32(G_80354E60 + index as usize * 4),
     );
     let _ = vcall1(object + 0xB0C, 0x18, W92_DATA_80374F48 as u32);
@@ -375,6 +379,7 @@ pub unsafe fn fn_8010d8c0(object: usize, index: u32) {
 /// medium - identical structure to `0x8010D8C0`; only the offsets and event
 /// differ, and both are literal.
 pub unsafe fn fn_8010d970(object: usize, index: u32) {
+    let manager = DWarningManager::at(object);
     let table = platform::read_u32(SDA_5658_ARRAY) as usize;
     for slot in 0..4usize {
         let record = platform::read_u32(table + slot * 4 + 4) as usize;
@@ -387,7 +392,7 @@ pub unsafe fn fn_8010d970(object: usize, index: u32) {
     platform::call2(W92_FUN_8001AD70, (object + 0x44C) as u32, index);
     platform::call2(
         W92_FUN_800B3C50,
-        platform::read_u32(object + 0x62C),
+        manager.unk_62c(),
         platform::read_u32(G_80354E60 + index as usize * 4),
     );
     let _ = vcall1(object + 0xB0C, 0x18, W92_DATA_80374F88 as u32);
@@ -420,6 +425,7 @@ pub unsafe fn fn_8010d970(object: usize, index: u32) {
 /// medium - identical structure to `0x8010D8C0`; only the offsets and event
 /// differ, and both are literal.
 pub unsafe fn fn_8010da20(object: usize, index: u32) {
+    let manager = DWarningManager::at(object);
     let table = platform::read_u32(SDA_5658_ARRAY) as usize;
     for slot in 0..4usize {
         let record = platform::read_u32(table + slot * 4 + 4) as usize;
@@ -432,7 +438,7 @@ pub unsafe fn fn_8010da20(object: usize, index: u32) {
     platform::call2(W92_FUN_8001A080, (object + 0x74) as u32, index);
     platform::call2(
         W92_FUN_800B3C50,
-        platform::read_u32(object + 0x254),
+        manager.unk_254(),
         platform::read_u32(G_80354E60 + index as usize * 4),
     );
     let _ = vcall1(object + 0xB0C, 0x18, W92_DATA_80374F08 as u32);
@@ -460,9 +466,10 @@ pub unsafe fn fn_8010da20(object: usize, index: u32) {
 /// medium - the mask, index and sound call are literal; the record role is
 /// inferred from the table walk shared by the state handlers.
 pub unsafe fn fn_8010dad0(this: usize) -> bool {
+    let manager = DWarningManager::at(this);
     let table = platform::read_u32(W92_SDA_5730) as usize;
     let record = platform::read_u32(
-        table + crate::game::layouts::DWarningManager::at(this as usize).unk_b64() as usize * 4 + 4,
+        table + manager.unk_b64() as usize * 4 + 4,
     ) as usize;
     let busy = (platform::read_u32(record + 0x1C) & 0x7F1F) != 0;
     if busy {
@@ -530,14 +537,15 @@ pub unsafe fn fn_8010db50(this: usize) -> bool {
 /// medium - the switch mapping is literal; the meaning of the mapped word is
 /// unknown.
 pub unsafe fn fn_8010db90(this: usize) {
+    let manager_view = DWarningManager::at(this);
     let manager = platform::read_u32(SDA_5240_MANAGER) as usize;
     if vcall0(manager, 0x10) == 1
         && platform::read_u32(W92_SDA_53A0) == 0
-        && crate::game::layouts::DWarningManager::at(this as usize).unk_b09() == 0
+        && manager_view.unk_b09() == 0
     {
         platform::write_u8(SDA_53A4_BYTE, 1);
-        let mode = crate::game::layouts::DWarningManager::at(this as usize).unk_b50();
-        crate::game::layouts::DWarningManager::at(this as usize).set_unk_b68(4);
+        let mode = manager_view.unk_b50();
+        manager_view.set_unk_b68(4);
         let mapped = if mode < 9 {
             match mode {
                 0 => 0,
@@ -551,7 +559,7 @@ pub unsafe fn fn_8010db90(this: usize) {
         } else {
             mode
         };
-        crate::game::layouts::DWarningManager::at(this as usize).set_unk_afc(mapped);
+        manager_view.set_unk_afc(mapped);
         let _ = vcall1(
             this + 0xB0C,
             0x18,
@@ -585,24 +593,25 @@ pub unsafe fn fn_8010db90(this: usize) {
 /// medium - the guards, store and calls are literal; the record word role is
 /// inferred.
 pub unsafe fn fn_8010dfe0(this: usize) {
+    let manager = DWarningManager::at(this);
     if platform::call1(W92_FUN_8010DB50, this as u32) != 0 {
         return;
     }
     platform::call1(W92_FUN_80019D70, (this + 0x74) as u32);
-    if crate::game::layouts::DWarningManager::at(this as usize).unk_25a() != 0 {
+    if manager.unk_25a() != 0 {
         return;
     }
     let table = platform::read_u32(SDA_5658_ARRAY) as usize;
     let record = platform::read_u32(
-        table + crate::game::layouts::DWarningManager::at(this as usize).unk_b64() as usize * 4 + 4,
+        table + manager.unk_b64() as usize * 4 + 4,
     ) as usize;
-    crate::game::layouts::DWarningManager::at(this as usize).set_unk_b8c(0);
+    manager.set_unk_b8c(0);
     if platform::read_i32(record + 0x10) == 2 {
         return;
     }
     platform::call1(W92_FUN_8010DB30, this as u32);
     platform::write_u32(
-        this + crate::game::layouts::DWarningManager::at(this as usize).unk_b64() as usize * 4 + 0xB54,
+        this + manager.unk_b64() as usize * 4 + 0xB54,
         0,
     );
     platform::call1(W92_FUN_8001A0A0, (this + 0x74) as u32);
@@ -632,14 +641,15 @@ pub unsafe fn fn_8010dfe0(this: usize) {
 /// medium - the guards and calls are literal; the sub-object role is inferred
 /// from the shared handler shape.
 pub unsafe fn fn_8010e0a0(this: usize) {
+    let manager = DWarningManager::at(this);
     if platform::call1(W92_FUN_8010DB50, this as u32) != 0 {
         return;
     }
     platform::call1(W92_FUN_80019080, (this + 0x260) as u32);
-    if crate::game::layouts::DWarningManager::at(this as usize).unk_446() != 0 {
+    if manager.unk_446() != 0 {
         return;
     }
-    crate::game::layouts::DWarningManager::at(this as usize).set_unk_b8c(0);
+    manager.set_unk_b8c(0);
     if !crate::platform::in_frame(0x8010_DAD0, || fn_8010dad0(this)) {
         return;
     }
@@ -671,14 +681,15 @@ pub unsafe fn fn_8010e0a0(this: usize) {
 /// medium - the guards and calls are literal; the sub-object role is inferred
 /// from the shared handler shape.
 pub unsafe fn fn_8010e130(this: usize) {
+    let manager = DWarningManager::at(this);
     if platform::call1(W92_FUN_8010DB50, this as u32) != 0 {
         return;
     }
     platform::call1(W92_FUN_8001AA90, (this + 0x44C) as u32);
-    if crate::game::layouts::DWarningManager::at(this as usize).unk_632() != 0 {
+    if manager.unk_632() != 0 {
         return;
     }
-    crate::game::layouts::DWarningManager::at(this as usize).set_unk_b8c(0);
+    manager.set_unk_b8c(0);
     if !crate::platform::in_frame(0x8010_DAD0, || fn_8010dad0(this)) {
         return;
     }
@@ -711,22 +722,23 @@ pub unsafe fn fn_8010e130(this: usize) {
 /// medium - the nested dispatch and stores are literal; the sub-object roles
 /// are inferred.
 pub unsafe fn fn_8010e1c0(this: usize) {
+    let manager = DWarningManager::at(this);
     if platform::call1(W92_FUN_8010DB50, this as u32) != 0 {
         return;
     }
-    if crate::game::layouts::DWarningManager::at(this as usize).unk_25a() != 0 {
+    if manager.unk_25a() != 0 {
         platform::call1(W92_FUN_80019D70, (this + 0x74) as u32);
         return;
     }
-    if crate::game::layouts::DWarningManager::at(this as usize).unk_446() != 0 {
+    if manager.unk_446() != 0 {
         platform::call1(W92_FUN_80019080, (this + 0x260) as u32);
         return;
     }
-    if crate::game::layouts::DWarningManager::at(this as usize).unk_632() != 0 {
+    if manager.unk_632() != 0 {
         platform::call1(W92_FUN_8001AA90, (this + 0x44C) as u32);
         return;
     }
-    crate::game::layouts::DWarningManager::at(this as usize).set_unk_b68(5);
+    manager.set_unk_b68(5);
     let _ = vcall1(
         this + 0xB0C,
         0x18,
@@ -756,14 +768,15 @@ pub unsafe fn fn_8010e1c0(this: usize) {
 /// # Confidence
 /// high - the guard, copy, global clear and event post are literal.
 pub unsafe fn fn_8010e280(this: usize) {
+    let manager = DWarningManager::at(this);
     platform::call1(W92_FUN_80016210, (this + 0x638) as u32);
-    if crate::game::layouts::DWarningManager::at(this as usize).unk_8bd() == 0 {
-        crate::game::layouts::DWarningManager::at(this as usize).set_unk_b68(crate::game::layouts::DWarningManager::at(this as usize).unk_b6c());
+    if manager.unk_8bd() == 0 {
+        manager.set_unk_b68(manager.unk_b6c());
         platform::write_u8(SDA_53A4_BYTE, 0);
         let _ = vcall1(
             this + 0xB0C,
             0x18,
-            crate::game::layouts::DWarningManager::at(this as usize).unk_b48(),
+            manager.unk_b48(),
         );
     }
 }
@@ -794,29 +807,30 @@ pub unsafe fn fn_8010e280(this: usize) {
 /// medium - every shift and store is literal; the per-player word role is
 /// inferred.
 pub unsafe fn fn_8010e310(this: usize) {
+    let manager = DWarningManager::at(this);
     if platform::call1(W92_FUN_8010DB50, this as u32) != 0 {
         return;
     }
     platform::call1(W92_FUN_80017340, (this + 0x8DC) as u32);
-    if crate::game::layouts::DWarningManager::at(this as usize).unk_b09() != 0 {
+    if manager.unk_b09() != 0 {
         return;
     }
-    crate::game::layouts::DWarningManager::at(this as usize).set_unk_b68(crate::game::layouts::DWarningManager::at(this as usize).unk_b6c());
-    crate::game::layouts::DWarningManager::at(this as usize).set_unk_b6c(crate::game::layouts::DWarningManager::at(this as usize).unk_b70());
+    manager.set_unk_b68(manager.unk_b6c());
+    manager.set_unk_b6c(manager.unk_b70());
     platform::write_u8(SDA_53A4_BYTE, 0);
     platform::call0(W92_FUN_800B45A0);
     let _ = vcall1(
         this + 0xB0C,
         0x18,
-        crate::game::layouts::DWarningManager::at(this as usize).unk_b48(),
+        manager.unk_b48(),
     );
-    crate::game::layouts::DWarningManager::at(this as usize).set_unk_b48(crate::game::layouts::DWarningManager::at(this as usize).unk_b4c());
-    if crate::game::layouts::DWarningManager::at(this as usize).unk_b7c() == 4
-        && crate::game::layouts::DWarningManager::at(this as usize).unk_b80() == 4
-        && crate::game::layouts::DWarningManager::at(this as usize).unk_b84() == 4
-        && crate::game::layouts::DWarningManager::at(this as usize).unk_b88() == 4
+    manager.set_unk_b48(manager.unk_b4c());
+    if manager.unk_b7c() == 4
+        && manager.unk_b80() == 4
+        && manager.unk_b84() == 4
+        && manager.unk_b88() == 4
     {
-        crate::game::layouts::DWarningManager::at(this as usize).set_unk_b8e(0);
+        manager.set_unk_b8e(0);
     }
 }
 
@@ -842,16 +856,17 @@ pub unsafe fn fn_8010e310(this: usize) {
 /// # Confidence
 /// high - all guards, stores and the event id are literal.
 pub unsafe fn fn_8010e400(this: usize) {
+    let manager = DWarningManager::at(this);
     if platform::call1(W92_FUN_8010DB50, this as u32) != 0 {
         return;
     }
     platform::call1(W92_FUN_80017340, (this + 0x8DC) as u32);
-    if crate::game::layouts::DWarningManager::at(this as usize).unk_b09() != 0 {
+    if manager.unk_b09() != 0 {
         return;
     }
     platform::write_u8(SDA_53A4_BYTE, 0);
-    crate::game::layouts::DWarningManager::at(this as usize).set_unk_b8f(0);
-    crate::game::layouts::DWarningManager::at(this as usize).set_unk_b68(5);
+    manager.set_unk_b8f(0);
+    manager.set_unk_b68(5);
     let _ = vcall1(
         this + 0xB0C,
         0x18,
@@ -887,57 +902,58 @@ pub unsafe fn fn_8010e400(this: usize) {
 /// # Confidence
 /// high - every guard, offset and event id is literal.
 pub unsafe fn fn_8010e490(this: usize, keep_global: i32) {
-    crate::game::layouts::DWarningManager::at(this as usize).set_unk_b74(0);
-    crate::game::layouts::DWarningManager::at(this as usize).set_unk_b78(0);
+    let manager = DWarningManager::at(this);
+    manager.set_unk_b74(0);
+    manager.set_unk_b78(0);
     platform::write_u8(SDA_53A4_BYTE, 0);
     if keep_global == 0 {
         platform::write_u32(W92_SDA_53A0, 0);
     }
-    crate::game::layouts::DWarningManager::at(this as usize).set_unk_b8d(0);
-    crate::game::layouts::DWarningManager::at(this as usize).set_unk_b8e(0);
-    crate::game::layouts::DWarningManager::at(this as usize).set_unk_b90(0);
-    crate::game::layouts::DWarningManager::at(this as usize).set_unk_b68(5);
-    crate::game::layouts::DWarningManager::at(this as usize).set_unk_b6c(5);
-    crate::game::layouts::DWarningManager::at(this as usize).set_unk_b70(5);
-    crate::game::layouts::DWarningManager::at(this as usize).set_unk_b7c(4);
-    crate::game::layouts::DWarningManager::at(this as usize).set_unk_b80(4);
-    crate::game::layouts::DWarningManager::at(this as usize).set_unk_b84(4);
-    crate::game::layouts::DWarningManager::at(this as usize).set_unk_b88(4);
-    if crate::game::layouts::DWarningManager::at(this as usize).unk_259() != 0 {
-        crate::game::layouts::DWarningManager::at(this as usize).set_unk_259(0);
+    manager.set_unk_b8d(0);
+    manager.set_unk_b8e(0);
+    manager.set_unk_b90(0);
+    manager.set_unk_b68(5);
+    manager.set_unk_b6c(5);
+    manager.set_unk_b70(5);
+    manager.set_unk_b7c(4);
+    manager.set_unk_b80(4);
+    manager.set_unk_b84(4);
+    manager.set_unk_b88(4);
+    if manager.unk_259() != 0 {
+        manager.set_unk_259(0);
         let _ = vcall1(
             this + 0x210,
             0x18,
             W92_DATA_803523F8 as u32,
         );
     }
-    if crate::game::layouts::DWarningManager::at(this as usize).unk_445() != 0 {
-        crate::game::layouts::DWarningManager::at(this as usize).set_unk_445(0);
+    if manager.unk_445() != 0 {
+        manager.set_unk_445(0);
         let _ = vcall1(
             this + 0x3FC,
             0x18,
             W92_DATA_803522F8 as u32,
         );
     }
-    if crate::game::layouts::DWarningManager::at(this as usize).unk_631() != 0 {
-        crate::game::layouts::DWarningManager::at(this as usize).set_unk_631(0);
+    if manager.unk_631() != 0 {
+        manager.set_unk_631(0);
         let _ = vcall1(
             this + 0x5E8,
             0x18,
             W92_DATA_803524F8 as u32,
         );
     }
-    if crate::game::layouts::DWarningManager::at(this as usize).unk_8bd() != 0 {
-        crate::game::layouts::DWarningManager::at(this as usize).set_unk_8bd(0);
-        crate::game::layouts::DWarningManager::at(this as usize).set_unk_8c2(1);
+    if manager.unk_8bd() != 0 {
+        manager.set_unk_8bd(0);
+        manager.set_unk_8c2(1);
     }
-    if crate::game::layouts::DWarningManager::at(this as usize).unk_b09() != 0 {
-        crate::game::layouts::DWarningManager::at(this as usize).set_unk_b09(0);
-        crate::game::layouts::DWarningManager::at(this as usize).set_unk_b0a(1);
+    if manager.unk_b09() != 0 {
+        manager.set_unk_b09(0);
+        manager.set_unk_b0a(1);
         platform::call1(W92_FUN_80017340, (this + 0x8DC) as u32);
     }
-    crate::game::layouts::DWarningManager::at(this as usize).set_unk_b8f(0);
-    crate::game::layouts::DWarningManager::at(this as usize).set_unk_b50(0);
+    manager.set_unk_b8f(0);
+    manager.set_unk_b50(0);
     let _ = vcall1(
         this + 0xB0C,
         0x18,
@@ -968,7 +984,8 @@ pub unsafe fn fn_8010e490(this: usize, keep_global: i32) {
 /// about an unrecovered jump table at `0x8010DB4C`, but the indirect slot call
 /// is still printed.
 pub unsafe fn fn_8010db30(this: usize) {
-    crate::game::layouts::DWarningManager::at(this as usize).set_unk_b8c(1);
+    let manager = DWarningManager::at(this);
+    manager.set_unk_b8c(1);
     let _ = vcall1(this + 0xB0C, 0x18, W97_EVENT_80374FC8 as u32);
 }
 
@@ -1124,6 +1141,7 @@ pub unsafe fn fn_8010e800(a: u32, b: u32) {
 /// medium - the loop, the handler ladder and every write are literal; the
 /// savegpr artifact is identified from its use as the incoming object.
 pub unsafe fn fn_8010de30(object: usize) {
+    let manager_view = DWarningManager::at(object);
     if read_i16(W103_SDA_6F4E) == 0 {
         return;
     }
@@ -1132,7 +1150,7 @@ pub unsafe fn fn_8010de30(object: usize) {
     let leading = result.wrapping_sub(1).leading_zeros();
     if (leading >> 5) == 0
         || platform::read_i32(W103_SDA_53A0) != 0
-        || crate::game::layouts::DWarningManager::at(object as usize).unk_b90() != 0
+        || manager_view.unk_b90() != 0
     {
         return;
     }
@@ -1149,8 +1167,8 @@ pub unsafe fn fn_8010de30(object: usize) {
         if platform::read_i32(slot) == 3 {
             platform::write_i32(slot, value);
         } else if (value != platform::read_i32(slot) || value == 2) && value < 3 {
-            crate::game::layouts::DWarningManager::at(object as usize).set_unk_b8c(1);
-            crate::game::layouts::DWarningManager::at(object as usize).set_unk_b64((index as i32) as u32);
+            manager_view.set_unk_b8c(1);
+            manager_view.set_unk_b64((index as i32) as u32);
             if platform::read_u8(W103_SDA_53A4) != 0 {
                 platform::call3(
                     W103_FUN_80195380,
@@ -1164,18 +1182,18 @@ pub unsafe fn fn_8010de30(object: usize) {
                 0 => {
                     platform::write_i32(slot, 0);
                     platform::call2(W103_FUN_8010D970, object as u32, index as u32);
-                    crate::game::layouts::DWarningManager::at(object as usize).set_unk_b68((2) as u32);
+                    manager_view.set_unk_b68((2) as u32);
                     handled = true;
                 }
                 1 => {
                     platform::write_i32(slot, 1);
                     platform::call2(W103_FUN_8010D8C0, object as u32, index as u32);
-                    crate::game::layouts::DWarningManager::at(object as usize).set_unk_b68((1) as u32);
+                    manager_view.set_unk_b68((1) as u32);
                     handled = true;
                 }
                 2 => {
                     platform::call2(W103_FUN_8010DA20, object as u32, index as u32);
-                    crate::game::layouts::DWarningManager::at(object as usize).set_unk_b68((0) as u32);
+                    manager_view.set_unk_b68((0) as u32);
                     handled = true;
                 }
                 _ => {}
@@ -1216,6 +1234,7 @@ pub unsafe fn fn_8010de30(object: usize) {
 /// calls are resolved with the object pointer as `r3`, which the export does not
 /// print.
 pub unsafe fn fn_8010dc80(object: usize) {
+    let manager_view = DWarningManager::at(object);
     if read_i16(W103_SDA_6F4E) == 0 {
         return;
     }
@@ -1224,16 +1243,16 @@ pub unsafe fn fn_8010dc80(object: usize) {
     let leading = result.wrapping_sub(1).leading_zeros();
     if (leading >> 5) == 0
         || platform::read_i32(W103_SDA_53A0) != 0
-        || platform::read_u8(object + 0xB09) != 0
+        || manager_view.unk_b09() != 0
     {
         return;
     }
-    let cursor = platform::read_i32(object + 0xB78);
+    let cursor = manager_view.unk_b78() as i32;
     let next = cursor + 1;
     let slot = object + cursor as usize * 4;
     let previous = platform::read_u32(slot + 0xB7C);
     platform::write_u32(slot + 0xB7C, 4);
-    platform::write_i32(object + 0xB78, if next > 3 { 0 } else { next });
+    manager_view.set_unk_b78((if next > 3 { 0 } else { next }) as u32);
     if previous < 4 {
         let table = platform::read_u32(W103_SDA_5658) as usize;
         let owner = platform::read_u32(table + previous as usize * 4 + 4) as usize;
@@ -1248,26 +1267,26 @@ pub unsafe fn fn_8010dc80(object: usize) {
             0x8037_1870,
         );
         if check == 0 {
-            platform::write_u32(object + 0xAF4, previous);
-            platform::write_u32(object + 0xAFC, 0);
+            manager_view.set_unk_af4(previous);
+            manager_view.set_unk_afc(0);
             platform::write_u8(W103_SDA_53A4, 1);
-            platform::write_u32(object + 0xB70, platform::read_u32(object + 0xB6C));
-            platform::write_u32(object + 0xB6C, platform::read_u32(object + 0xB68));
-            platform::write_u32(object + 0xB68, 4);
-            platform::write_u32(object + 0xB4C, platform::read_u32(object + 0xB48));
+            manager_view.set_unk_b70(manager_view.unk_b6c());
+            manager_view.set_unk_b6c(manager_view.unk_b68());
+            manager_view.set_unk_b68(4);
+            manager_view.set_unk_b4c(manager_view.unk_b48());
             let value = vcall0(object + 0xB0C, 0x28);
-            platform::write_u32(object + 0xB48, value);
+            manager_view.set_unk_b48(value);
             platform::call0(W103_FUN_800B4540);
             vcall1(object + 0xB0C, 0x18, 0x8037_5048);
             return;
         }
     }
-    if platform::read_i32(object + 0xB7C) == 4
-        && platform::read_i32(object + 0xB80) == 4
-        && platform::read_i32(object + 0xB84) == 4
-        && platform::read_i32(object + 0xB88) == 4
+    if (manager_view.unk_b7c() as i32) == 4
+        && (manager_view.unk_b80() as i32) == 4
+        && (manager_view.unk_b84() as i32) == 4
+        && (manager_view.unk_b88() as i32) == 4
     {
-        platform::write_u8(object + 0xB8E, 0);
+        manager_view.set_unk_b8e(0);
     }
 }
 }
