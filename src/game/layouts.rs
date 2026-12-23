@@ -22642,6 +22642,54 @@ impl ShellSource {
     #[inline] pub unsafe fn set_unk_27e0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_27E0, v) }
 }
 
+/// `sledgeBroEffect_c`
+#[derive(Clone, Copy)]
+pub struct SledgeBroEffect { pub addr: u32 }
+impl SledgeBroEffect {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_410: usize = 0x410;
+    #[inline] pub unsafe fn unk_410(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_410) }
+    #[inline] pub unsafe fn set_unk_410(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_410, v) }
+}
+
+/// `sledgeBroReference_c`
+#[derive(Clone, Copy)]
+pub struct SledgeBroReference { pub addr: u32 }
+impl SledgeBroReference {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_38: usize = 0x38;
+    #[inline] pub unsafe fn unk_38(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_38) }
+    #[inline] pub unsafe fn set_unk_38(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_38, v) }
+    pub const OFFSET_UNK_3C: usize = 0x3c;
+    #[inline] pub unsafe fn unk_3c(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_3C) }
+    #[inline] pub unsafe fn set_unk_3c(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_3C, v) }
+    pub const OFFSET_UNK_40: usize = 0x40;
+    #[inline] pub unsafe fn unk_40(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_40) }
+    #[inline] pub unsafe fn set_unk_40(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_40, v) }
+    pub const OFFSET_UNK_44: usize = 0x44;
+    #[inline] pub unsafe fn unk_44(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_44) }
+    #[inline] pub unsafe fn set_unk_44(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_44, v) }
+}
+
+/// `sledgeBroTarget_c`
+#[derive(Clone, Copy)]
+pub struct SledgeBroTarget { pub addr: u32 }
+impl SledgeBroTarget {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_348: usize = 0x348;
+    #[inline] pub unsafe fn unk_348(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_348) }
+    #[inline] pub unsafe fn set_unk_348(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_348, v) }
+    pub const OFFSET_UNK_414: usize = 0x414;
+    #[inline] pub unsafe fn unk_414(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_414) }
+    #[inline] pub unsafe fn set_unk_414(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_414, v) }
+}
+
 /// `slipPenguinIce_c`
 #[derive(Clone, Copy)]
 pub struct SlipPenguinIce { pub addr: u32 }
@@ -124869,6 +124917,25 @@ mod tests {
     #[test]
     fn shell_source_c_layout() {
         assert_eq!(ShellSource::OFFSET_UNK_27E0, 0x27e0);
+    }
+
+    #[test]
+    fn sledge_bro_effect_c_layout() {
+        assert_eq!(SledgeBroEffect::OFFSET_UNK_410, 0x410);
+    }
+
+    #[test]
+    fn sledge_bro_reference_c_layout() {
+        assert_eq!(SledgeBroReference::OFFSET_UNK_38, 0x38);
+        assert_eq!(SledgeBroReference::OFFSET_UNK_3C, 0x3c);
+        assert_eq!(SledgeBroReference::OFFSET_UNK_40, 0x40);
+        assert_eq!(SledgeBroReference::OFFSET_UNK_44, 0x44);
+    }
+
+    #[test]
+    fn sledge_bro_target_c_layout() {
+        assert_eq!(SledgeBroTarget::OFFSET_UNK_348, 0x348);
+        assert_eq!(SledgeBroTarget::OFFSET_UNK_414, 0x414);
     }
 
     #[test]
