@@ -18,6 +18,34 @@
       "evidence": "accessed as f32 in stage.rs"
     },
     {
+      "offset": 156,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_9c",
+      "evidence": "accessed as u16 in bc.rs"
+    },
+    {
+      "offset": 165,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_a5",
+      "evidence": "accessed as u8 in bc.rs"
+    },
+    {
+      "offset": 176,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_b0",
+      "evidence": "indexed u32 array in bc.rs"
+    },
+    {
+      "offset": 186,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_ba",
+      "evidence": "per-direction byte array written at this + index + 0xBA"
+    },
+    {
       "offset": 216,
       "size": 4,
       "type": "f32",

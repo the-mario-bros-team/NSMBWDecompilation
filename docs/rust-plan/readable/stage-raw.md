@@ -9,6 +9,45 @@ copies, fills, and offsets chosen at run time (named where the offset is a field
 |---|---|---|---|
 | `stage/balloon_mng.rs` | `fn_8006c0e0` | `slot` | u32 id word in a five-entry table inside the balloon manager |
 | `stage/balloon_mng.rs` | `fn_8006c120` | `slot` | u32 id word in a five-entry table inside the balloon manager |
+| `stage/bc.rs` | `fn_80075070` | `layer` | loop over five named field offsets |
+| `stage/bc.rs` | `fn_80075270` | `out` | out-parameter or caller buffer |
+| `stage/bc.rs` | `fn_80075750` | `out` | out-parameter or caller buffer |
+| `stage/bc.rs` | `fn_80075780` | `out` | out-parameter or caller buffer |
+| `stage/bc.rs` | `fn_80075560` | `out` | out-parameter or caller buffer |
+| `stage/bc.rs` | `fn_80076530` | `out` | out-parameter or caller buffer |
+| `stage/bc.rs` | `fn_80072cb0` | `position` | out-parameter or caller buffer |
+| `stage/bc.rs` | `fn_80071dc0` | `position` | out-parameter or caller buffer |
+| `stage/bc.rs` | `fn_80072440` | `out` | out-parameter or caller buffer |
+| `stage/bc.rs` | `fn_800728c0` | `out_floor` | out-parameter or caller buffer |
+| `stage/bc.rs` | `fn_80075ca0` | `out_floor` | out-parameter or caller buffer |
+| `stage/bc.rs` | `fn_80075fd0` | `out` | out-parameter or caller buffer |
+| `stage/bc.rs` | `fn_80075fd0` | `flag` | out-parameter or caller buffer |
+| `stage/bc.rs` | `fn_80075fd0` | `table` | static float table |
+| `stage/bc.rs` | `fn_80075820` | `kind` | out-parameter or caller buffer |
+| `stage/bc.rs` | `fn_80075820` | `out_value` | out-parameter or caller buffer |
+| `stage/bc.rs` | `fn_80075820` | `out_tile` | out-parameter or caller buffer |
+| `stage/bc.rs` | `fn_8006d090` | `source` | byte returned by a virtual call |
+| `stage/bc.rs` | `fn_8006d120` | `value` | out-parameter or caller buffer |
+| `stage/bc.rs` | `fn_8006d170` | `base` | local stack record being built |
+| `stage/bc.rs` | `fn_8006d770` | `base` | local stack record being built |
+| `stage/bc.rs` | `fn_8006d8a0` | `base` | local stack record being built |
+| `stage/bc.rs` | `fn_8006d9b0` | `base` | local stack record being built |
+| `stage/bc.rs` | `fn_8006db30` | `block` | first word of a block reached through node+0x08 |
+| `stage/bc.rs` | `fn_8006e620` | `out_a` | out-parameter or caller buffer |
+| `stage/bc.rs` | `fn_8006e620` | `out_b` | out-parameter or caller buffer |
+| `stage/bc.rs` | `fn_8006e720` | `a1_addr` | out-parameter or caller buffer |
+| `stage/bc.rs` | `fn_8006e720` | `b1_addr` | out-parameter or caller buffer |
+| `stage/bc.rs` | `fn_8006e720` | `a2_addr` | out-parameter or caller buffer |
+| `stage/bc.rs` | `fn_8006e720` | `b2_addr` | out-parameter or caller buffer |
+| `stage/bc.rs` | `fn_8006e720` | `pair` | static float pair table |
+| `stage/bc.rs` | `fn_8006edb0` | `normal` | out-parameter or caller buffer |
+| `stage/bc.rs` | `fn_8006f7e0` | `entry` | static float pair table |
+| `stage/bc.rs` | `fn_8006fa40` | `height` | out-parameter or caller buffer |
+| `stage/bc.rs` | `fn_8006fea0` | `entry` | static float pair table |
+| `stage/bc.rs` | `fn_8006eea0` | `vector` | y of a vector passed by address |
+| `stage/bc.rs` | `fn_80072d00` | `second` | static member-function table |
+| `stage/bc.rs` | `fn_80072d00` | `third` | static member-function table |
+| `stage/bc.rs` | `fn_80072d00` | `first` | static member-function table |
 | `stage/belt_needle.rs` | `fn_8064de60` | `table` | float constant table at 0x807C8678 |
 | `stage/bg.rs` | `fn_80078410` | `used` | byte flag array inside dBg_c |
 | `stage/bg.rs` | `fn_80077d80` | `slot` | u32 handle cell |
@@ -63,6 +102,7 @@ copies, fills, and offsets chosen at run time (named where the offset is a field
 | `stage/big_pile_mng.rs` | `fn_8001f6c0` | `slot` | u32 handle slot |
 | `stage/big_pile_mng.rs` | `fn_8001f740` | `slot` | u32 handle slot |
 | `stage/block_wind_tag.rs` | `fn_80656500` | `record` | u32 handle slot |
+| `stage/cc.rs` | `collision_area_reset` | `this` | loop over a list of named field offsets |
 | `stage/chukan_point.rs` | `fn_806752a0` | `slot_pointer` | byte player slot |
 | `stage/chukan_point.rs` | `fn_806753b0` | `slot_pointer` | byte player slot |
 | `stage/chukan_point.rs` | `fn_806753b0` | `actor_slot` | byte actor slot |
