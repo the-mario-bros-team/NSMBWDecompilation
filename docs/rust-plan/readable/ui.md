@@ -1,6 +1,6 @@
 # Readable Rust: UI, menus, HUD, scenes and save data (`ui`)
 
-State after the fifth batch. Layouts are in `layouts/ui/`, suggested names in
+State after the sixth batch. Layouts are in `layouts/ui/`, suggested names in
 `docs/rust-plan/renames/ui.tsv`. Everything here is type-checked only; the gate
 and the game have not been run.
 
@@ -15,8 +15,9 @@ still have raw accesses through pointers to other objects.
 - `src/hud/`: every class.
 - `src/menus/`: every file's own object fields, and pane visibility and global
   position.
-- `src/ui/`: 254 functions, on the object each takes as its first argument
-  (actors, counters, the NW4R/HBM layout library, the Home Button menu).
+- `src/ui/`: receivers, records passed as parameters, and most objects held in
+  locals (layout library, Home Button menu, HUD actors).
+- `src/menus/`: also the row records and objects held in locals.
 - Every function in these folders has a doc comment (most are still the long
   ones, not one sentence).
 
@@ -53,6 +54,10 @@ for it that can replace these.
 `LytGlyphBuffer` and `HbmEntryController` group functions that have no symbol,
 by the object their docs describe. Rename them once the class is known.
 
+The sixth batch added more such names: the `Hud...Actor` views group the actors
+of one address range, and most `Hbm...`, `Lyt...`, `hbm...`, `ut...`, `...Row`,
+`...Part` and `...Icon` views name a record by what the code does with it.
+
 Views of other folders are used as they are by `src/ui/` (nothing added), so
 subclass offsets past them are still raw.
 
@@ -73,18 +78,22 @@ objects still to be typed.
 | `src/scenes/` | 462 | 200 |
 | `src/game/` (boot_scene, scene) | 11 | 20 |
 | `src/hud/` | 202 | 215 |
-| `src/menus/` | 470 | 1459 |
-| `src/ui/` | 912 | 3430 |
+| `src/menus/` | 470 | 1026 |
+| `src/ui/` | 912 | 1905 |
 
 Known gaps with no view yet: the scissor words inside `LytBase_c`
 (+0x90..+0xA0), the point-result and player records, and remote-control state.
 
 ## Next
 
-1. `src/ui/`: records and objects held in locals, and receivers with no known
-   class.
-2. `src/menus/`: records and objects reached through other objects.
+1. `src/ui/`: locals that are computed table entries or are bound only once
+   each, receivers still unclassed in `menu.rs` and `hud.rs`.
+2. `src/menus/`: objects reached through other objects.
 3. `src/scenes/`: goto/area records, state managers at `+0xB0`, vtable calls.
+
+A view made from a local must not outlive the local's value. Where a loop moves
+the pointer, the view is built again at each use
+(`Class::at(pointer).field()`).
 
 ## Tools
 
@@ -100,7 +109,12 @@ In the shared scratch folder, `readable/ui/`:
   `gen_renames.js`, and the specs under `spec/`. A spec with `noadd` uses a view
   without changing it.
 
-Run `shadow_views.py` from the shared work folder before each commit.
+- `gen_lyt.js`, `gen_hud2.js`, `gen_menu3.js`, `gen_lets.js`, `gen_lets2.js`,
+  run in that order by `run_batch6.sh`. A spec with `lets` uses a view on a
+  local, found by the expression that binds it.
+
+Run `shadow_views.py` from the shared work folder before each commit. It does
+not see a view made before a loop that moves the pointer.
 
 Run `node tools/gen-layout-views.mjs` after any of the typing tools.
 
