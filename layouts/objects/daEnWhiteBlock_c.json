@@ -1,0 +1,194 @@
+{
+  "name": "daEnWhiteBlock_c",
+  "base": "",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1663,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_67f"
+    },
+    {
+      "offset": 1716,
+      "size": 4,
+      "type": "u32",
+      "name": "model",
+      "note": "fn_80b25960 stores the FN_800DF180 result here"
+    },
+    {
+      "offset": 1824,
+      "size": 4,
+      "type": "f32",
+      "name": "target_x",
+      "note": "fn_80b26620 and fn_80b266a0 copy it into pos.x"
+    },
+    {
+      "offset": 1828,
+      "size": 4,
+      "type": "f32",
+      "name": "target_y",
+      "note": "fn_80b25eb0 subtracts pos.y from it; fn_80b26620 and fn_80b266a0 compare it with pos.y and copy it into pos.y"
+    },
+    {
+      "offset": 1836,
+      "size": 1,
+      "type": "u8",
+      "name": "state",
+      "note": "fn_80b25a20 writes mode (1 or 2) here; fn_80b25d90 dispatches on 1 and 2"
+    },
+    {
+      "offset": 1837,
+      "size": 1,
+      "type": "u8",
+      "name": "arm_primary_mask",
+      "note": "fn_80b25a20 sets the bit for non-kind-2 players; fn_80b264c0 and fn_80b26280 read it to resolve the player via 0x8005F900"
+    },
+    {
+      "offset": 1838,
+      "size": 1,
+      "type": "u8",
+      "name": "arm_secondary_mask",
+      "note": "fn_80b25a20 sets the bit for kind-2 players; fn_80b26280 reads it to resolve the player via 0x8005FA60"
+    },
+    {
+      "offset": 1839,
+      "size": 1,
+      "type": "u8",
+      "name": "contact_primary_mask",
+      "note": "fn_80b25a20 sets it on the non-kind-2 branch; fn_80b260d0 reads it to resolve the player via 0x8005F900"
+    },
+    {
+      "offset": 1840,
+      "size": 1,
+      "type": "u8",
+      "name": "contact_secondary_mask",
+      "note": "fn_80b25a20 sets it on the kind-2 branch; fn_80b260d0 reads it to resolve the player via 0x8005FA60 (kind 3)"
+    },
+    {
+      "offset": 1841,
+      "size": 1,
+      "type": "u8",
+      "name": "ability_1c_mask",
+      "note": "fn_80b25a20 sets the bit when 0x80056CF0(handle, 0x1C) is non-zero"
+    },
+    {
+      "offset": 1842,
+      "size": 1,
+      "type": "u8",
+      "name": "mounted_mask",
+      "note": "fn_80b25e20 sets bits when 0x8005E6F0(player+0xEA4) is true; fn_80b263e0 requires the bit set, the fn_80b260d0 flatten path requires it clear"
+    },
+    {
+      "offset": 1844,
+      "size": 1,
+      "type": "u8",
+      "name": "done_mask",
+      "note": "fn_80b25a20 sets the bit; fn_80b260d0 requires it clear before arming"
+    },
+    {
+      "offset": 1845,
+      "size": 1,
+      "type": "u8",
+      "name": "candidate_mask",
+      "note": "fn_80b260d0 requires the bit set before arming; this file never writes it"
+    },
+    {
+      "offset": 1846,
+      "size": 1,
+      "type": "u8",
+      "name": "bounce_ability_mask",
+      "note": "fn_80b25a20 sets the bit when 0x80056CF0(handle, 0x2B) is non-zero; fn_80b260d0 and fn_80b26280 read it to allow the bounce"
+    },
+    {
+      "offset": 1847,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_737"
+    },
+    {
+      "offset": 1848,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_738"
+    },
+    {
+      "offset": 1849,
+      "size": 1,
+      "type": "u8",
+      "name": "player_index",
+      "note": "fn_80b25a20 stores the player's index byte here on every call"
+    },
+    {
+      "offset": 1852,
+      "size": 4,
+      "type": "u32",
+      "name": "flatten_timer",
+      "note": "fn_80b260d0 writes 9 on the flatten path; fn_80b265c0 proceeds only when it equals 1"
+    },
+    {
+      "offset": 1856,
+      "size": 4,
+      "type": "i32",
+      "name": "variant",
+      "note": "fn_80b25960 reads it as the index into the block clip table"
+    },
+    {
+      "offset": 1864,
+      "size": 1,
+      "type": "u8",
+      "name": "slot_state",
+      "note": "per-slot byte at 0x748+index (index 0..3): written by fn_80b260d0, fn_80b26280, fn_80b263e0, fn_80b264c0; mirrored by fn_80b265c0"
+    },
+    {
+      "offset": 1865,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_749"
+    },
+    {
+      "offset": 1866,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_74a"
+    },
+    {
+      "offset": 1867,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_74b"
+    },
+    {
+      "offset": 1868,
+      "size": 1,
+      "type": "u8",
+      "name": "slot_held",
+      "note": "per-slot byte at 0x74C+index (index 0..3): set by fn_80b260d0 on the flatten path; read by fn_80b25eb0 for table choice and by fn_80b263e0 to keep the slot"
+    },
+    {
+      "offset": 1869,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_74d"
+    },
+    {
+      "offset": 1870,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_74e"
+    },
+    {
+      "offset": 1871,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_74f"
+    },
+    {
+      "offset": 1872,
+      "size": 4,
+      "type": "u32",
+      "name": "countdown",
+      "note": "fn_80b26a10 decrements it while non-zero and clears the state bytes when it reaches zero"
+    }
+  ]
+}

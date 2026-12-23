@@ -1,0 +1,14 @@
+{
+  "name": "sSection4bEntry_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 10,
+      "size": 2,
+      "type": "u16",
+      "name": "halfword_0a",
+      "evidence": "u16 read by fn_8008e6e0; 0x18-byte section-4B entry"
+    }
+  ]
+}

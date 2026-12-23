@@ -1,11 +1,23 @@
-//! `daWmPakkunHead_c`: 14 functions.
+//! `daWmPakkunHead_c`: the Piranha Plant head of the world map, 14 functions.
 //!
-//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! Start at [`fn_80794190`] (it loads the model resources). The fields are
+//! typed by the [`DaWmPakkunHead`] view of guest memory
+//! (`layouts/worldmap/daWmPakkunHead_c.json`); engine calls are named in
+//! [`super::engine`].
+//!
+//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); helpers shared with it are
+//! `use`d below.
 
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use super::engine::*;
+use crate::game::layouts::{DBaseActor, DWmDemoActor, DaWmPakkunHead, FBase};
+
+/// `"cobTsuta"`
+const STR_COBTSUTA: usize = 0x8081_B5A0;
+/// `"g3d/model.brres"`
+const STR_G3D_MODEL_BRRES: usize = 0x8081_B590;
 
 
 /// Builds the vine/ivy actor (`cobTsuta`) in caller-provided storage.
@@ -39,29 +51,30 @@ use crate::game::bases::*;
 /// medium - every store and call is literal; `0x800F5FD0` is printed without
 /// its `this` argument and `+0x348` is a second vtable installed last.
 pub unsafe fn fn_80793d60(object: usize) -> usize {
+    let pakkun_head = DaWmPakkunHead::at(object);
     // observed: Ghidra drops the `this` argument of 0x800F5FD0.
-    abi_call1!(0x800F_5FD0, object);
-    platform::write_u32(object + 0x184, 0xFFFF_FFFF);
-    platform::write_u32(object + 0x60, crate::platform::rel(0x8081_B5D8));
+    abi_call1!(D_WM_DEMO_ACTOR_CT, object);
+    pakkun_head.set_unk_184(0xFFFF_FFFF);
+    platform::write_u32(object + DaWmPakkunHead::OFFSET_VPTR, crate::platform::rel(0x8081_B5D8));
     // unknown: 0x80069020 initialises the +0x18C render block.
-    abi_call1!(0x8006_9020, object + 0x18C);
-    platform::write_u32(object + 0x1A8, 0);
-    abi_call1!(0x8016_9CD0, object + 0x1AC);
-    abi_call1!(0x8016_9CD0, object + 0x1EC);
-    abi_call5!(0x802D_C9A0, object + 0x22C, crate::platform::rel(0x806F_0060u32), crate::platform::rel(0x8064_B270u32), 0x38, 3);
-    platform::write_u32(object + 0x2D8, 0);
-    platform::write_u32(object + 0x2D4, 0x8032_95D8);
-    platform::write_u32(object + 0x2DC, 0);
-    abi_call1!(0x8016_A5E0, object + 0x2E0);
-    platform::write_u32(object + 0x2FC, 0x8032_95D8);
-    platform::write_u32(object + 0x2D4, crate::platform::rel(0x807F_EF40));
-    platform::write_u32(object + 0x300, 0);
-    platform::write_u32(object + 0x304, 0);
-    abi_call1!(0x8016_A5E0, object + 0x308);
-    platform::write_u32(object + 0x2FC, 0x8032_9578);
-    platform::write_u32(object + 0x324, 0);
-    platform::write_u32(object + 0x348, crate::platform::rel(0x8081_B650));
-    platform::write_u32(object + 0x34C, object as u32);
+    abi_call1!(D_HEAP_ALLOCATOR_CT, pakkun_head.heap_allocator_addr());
+    pakkun_head.set_unk_1a8(0);
+    abi_call1!(MDL_CT, pakkun_head.model_addr());
+    abi_call1!(MDL_CT, pakkun_head.model_2_addr());
+    abi_call5!(CONSTRUCT_ARRAY, object + 0x22C, crate::platform::rel(0x806F_0060u32), crate::platform::rel(0x8064_B270u32), 0x38, 3);
+    pakkun_head.set_unk_2d8(0);
+    pakkun_head.set_unk_2d4(0x8032_95D8);
+    pakkun_head.set_unk_2dc(0);
+    abi_call1!(M_ALLOCATOR_CT, object + 0x2E0);
+    pakkun_head.set_unk_2fc(0x8032_95D8);
+    pakkun_head.set_unk_2d4(crate::platform::rel(0x807F_EF40));
+    pakkun_head.set_unk_300(0);
+    pakkun_head.set_unk_304(0);
+    abi_call1!(M_ALLOCATOR_CT, object + 0x308);
+    pakkun_head.set_unk_2fc(0x8032_9578);
+    pakkun_head.set_unk_324(0);
+    pakkun_head.set_unk_348(crate::platform::rel(0x8081_B650));
+    pakkun_head.set_unk_34c(object as u32);
     object
 }
 
@@ -96,25 +109,27 @@ pub unsafe fn fn_80793d60(object: usize) -> usize {
 /// high - every receiver, slot, constant and guard is literal; the nested
 /// `this != 0` test inside the body is a redundant inline test and is kept.
 pub unsafe fn fn_80793e90(this: usize, free: i32) -> usize {
+    let pakkun_head = DaWmPakkunHead::at(this);
+    let demo = DWmDemoActor::at(this);
     if this != 0 {
-        let owned = platform::read_u32(this + 0x350) as usize;
-        platform::write_u32(this + 0x60, crate::platform::rel(0x8081_B5D8));
+        let owned = pakkun_head.unk_350() as usize;
+        platform::write_u32(this + DaWmPakkunHead::OFFSET_VPTR, crate::platform::rel(0x8081_B5D8));
         if owned != 0 {
             vmethod1(owned, 8, 1);
         }
-        abi_call2!(0x8016_76A0, this + 0x2FC, 0xFFFF_FFFF);
+        abi_call2!(ANM_TEX_SRT_DT, this + 0x2FC, 0xFFFF_FFFF);
         if this + 0x2D4 != 0 {
-            abi_call2!(0x8016_7EC0, this + 0x2D4, 0);
+            abi_call2!(BANM_DT, this + 0x2D4, 0);
         }
         abi_call4!(0x802D_CA98, this + 0x22C, crate::platform::rel(0x8064_B270u32), 0x38, 3);
-        abi_call2!(0x8016_9D20, this + 0x1EC, 0xFFFF_FFFF);
-        abi_call2!(0x8016_9D20, this + 0x1AC, 0xFFFF_FFFF);
-        abi_call2!(0x8006_9060, this + 0x18C, 0xFFFF_FFFF);
-        abi_call2!(0x8016_A340, this + 0x158, 0xFFFF_FFFF);
-        abi_call2!(0x8016_A780, this + 0x13C, 0xFFFF_FFFF);
-        abi_call2!(0x800F_2770, this, 0);
+        abi_call2!(MDL_DT, pakkun_head.model_2_addr(), 0xFFFF_FFFF);
+        abi_call2!(MDL_DT, pakkun_head.model_addr(), 0xFFFF_FFFF);
+        abi_call2!(D_HEAP_ALLOCATOR_DT, pakkun_head.heap_allocator_addr(), 0xFFFF_FFFF);
+        abi_call2!(SMDL_DT, demo.model_smdl_addr(), 0xFFFF_FFFF);
+        abi_call2!(M_HEAP_ALLOCATOR_DT, demo.heap_view_addr(), 0xFFFF_FFFF);
+        abi_call2!(D_WM_ACTOR_DT, this, 0);
         if free > 0 {
-            abi_call1!(0x8016_2920, this);
+            abi_call1!(F_BASE_DL, this);
         }
     }
     this
@@ -147,7 +162,7 @@ pub unsafe fn fn_80793e90(this: usize, free: i32) -> usize {
 /// `+0x1A8`, `+0x1AC`, `+0x1EC`, `+0x22C`, `+0x260` bytes, `+0x2D4`, `+0x2FC`.
 ///
 /// # Safety
-/// `this` must be a constructed actor, the resource manager at `0x8042A038`
+/// `this` must be a constructed actor, the resource manager at `G_RES_MNG`
 /// must be initialised and the two name tables must be readable.
 ///
 /// # Confidence
@@ -155,36 +170,37 @@ pub unsafe fn fn_80793e90(this: usize, free: i32) -> usize {
 /// are literal; the callees are unnamed NW4R helpers and `0x807D005C` is a
 /// single-precision constant that Ghidra prints as `(double)`.
 pub unsafe fn fn_80794190(this: usize) {
+    let pakkun_head = DaWmPakkunHead::at(this);
     abi_call5!(
-        0x8006_90C0,
-        this + 0x18C,
+        D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
+        pakkun_head.heap_allocator_addr(),
         0xFFFF_FFFF,
-        platform::read_u32(0x8037_7C48),
+        platform::read_u32(G_GAME_HEAP),
         0,
         0x20
     );
     let archive = abi_call3!(
-        0x800D_F180,
-        platform::read_u32(0x8042_A038) + 4,
-        crate::platform::rel(0x8081_B5A0u32), // observed: "cobTsuta"
-        crate::platform::rel(0x8081_B590u32)  // observed: "g3d/model.brres"
+        D_RES_GET_RES,
+        platform::read_u32(G_RES_MNG) + 4,
+        crate::platform::rel(STR_COBTSUTA),
+        crate::platform::rel(STR_G3D_MODEL_BRRES)
     );
-    platform::write_u32(this + 0x1A8, archive);
-    let model = crate::platform::GuestLocal::new( abi_call2!(0x8023_9E30, this + 0x1A8, crate::platform::rel(0x8081_B5A0u32)));
+    pakkun_head.set_unk_1a8(archive);
+    let model = crate::platform::GuestLocal::new( abi_call2!(RES_FILE_GET_RES_MDL, this + 0x1A8, crate::platform::rel(STR_COBTSUTA)));
     abi_call6!(
-        0x8016_9D90,
-        this + 0x1AC,
+        MDL_CREATE,
+        pakkun_head.model_addr(),
         (model.as_ptr() as *const u32) as u32,
-        this + 0x18C,
+        pakkun_head.heap_allocator_addr(),
         0x224,
         1,
         0
     );
     abi_call6!(
-        0x8016_9D90,
-        this + 0x1EC,
+        MDL_CREATE,
+        pakkun_head.model_2_addr(),
         (model.as_ptr() as *const u32) as u32,
-        this + 0x18C,
+        pakkun_head.heap_allocator_addr(),
         0x20,
         1,
         0
@@ -192,17 +208,17 @@ pub unsafe fn fn_80794190(this: usize) {
     for index in 0..3usize {
         let animation = this + 0x22C + index * 0x38;
         let mut clip = crate::platform::GuestLocal::new( abi_call2!(
-            0x8023_A0B0,
+            RES_FILE_GET_RES_ANM_CHR,
             this + 0x1A8,
-            platform::read_u32(crate::platform::rel(0x8081_B564) + index * 4) // observed: "cobTsuta_up"
+            platform::read_u32(crate::platform::rel(0x8081_B564) + index * 4)
         ));
         let mut pair = crate::platform::GuestLocal::new( [*model, *clip]);
         abi_call5!(
-            0x8016_50D0,
+            ANM_CHR_CREATE,
             animation,
             (pair.as_mut_ptr().add(0) as *mut u32) as u32,
             (clip.as_mut_ptr() as *mut u32) as u32,
-            this + 0x18C,
+            pakkun_head.heap_allocator_addr(),
             0
         );
         platform::write_u8(
@@ -210,63 +226,63 @@ pub unsafe fn fn_80794190(this: usize) {
             platform::read_u32(crate::platform::rel(0x807D_004C) + index * 4) as u8,
         );
         call_f32_u32(
-            0x8016_80E0,
+            BANM_SET_RATE,
             platform::read_f32(crate::platform::rel(0x807D_0058)),
             animation as u32,
         );
         call_f32_u32(
-            0x8016_8FE0,
+            FANM_SET_FRAME,
             platform::read_f32(crate::platform::rel(0x807D_0058)),
             animation as u32,
         );
         let body = platform::read_u32(crate::platform::rel(0x8081_B584) + index * 4);
         if body != 0 {
-            abi_call1!(0x800D_FBE0, animation);
-            abi_call4!(0x800D_F990, this + 0x1AC, animation, body, 1);
+            abi_call1!(DS_CHR_LIB_RELEASE_ANIM, animation);
+            abi_call4!(DS_CHR_LIB_BIND_ANIM_TO_NODE, pakkun_head.model_addr(), animation, body, 1);
         }
     }
-    let mut model_clip = crate::platform::GuestLocal::new( abi_call2!(0x8023_A270, this + 0x1A8, crate::platform::rel(0x8081_B5A0u32)));
+    let mut model_clip = crate::platform::GuestLocal::new( abi_call2!(RES_FILE_GET_RES_ANM_TEX_SRT, this + 0x1A8, crate::platform::rel(STR_COBTSUTA)));
     let mut model_pair = crate::platform::GuestLocal::new( [*model, *model_clip]);
     abi_call6!(
-        0x8016_7420,
+        ANM_TEX_SRT_CREATE,
         this + 0x2FC,
         (model_pair.as_mut_ptr().add(0) as *mut u32) as u32,
         (model_clip.as_mut_ptr() as *mut u32) as u32,
-        this + 0x18C,
+        pakkun_head.heap_allocator_addr(),
         0,
         1
     );
-    abi_call3!(0x8016_7B60, this + 0x2FC, 0, 0);
+    abi_call3!(ANM_TEX_SRT_SET_PLAY_MODE, this + 0x2FC, 0, 0);
     call_f32_u32x2(
-        0x8016_7B40,
+        ANM_TEX_SRT_SET_RATE,
         platform::read_f32(crate::platform::rel(0x807D_005C)),
         (this + 0x2FC) as u32,
         0,
     );
     call_f32_u32x2(
-        0x8016_7B20,
+        ANM_TEX_SRT_SET_FRAME,
         platform::read_f32(crate::platform::rel(0x807D_0058)),
         (this + 0x2FC) as u32,
         0,
     );
     let mut group = crate::platform::GuestLocal::new( [*model]);
     abi_call5!(
-        0x8016_5520,
+        ANM_CHR_BLEND_CREATE,
         this + 0x2D4,
         (group.as_mut_ptr().add(0) as *mut u32) as u32,
         8,
-        this + 0x18C,
+        pakkun_head.heap_allocator_addr(),
         0
     );
     call_f32_u32x3(
-        0x8016_56C0,
+        ANM_CHR_BLEND_ATTACH,
         platform::read_f32(crate::platform::rel(0x807D_005C)),
         (this + 0x2D4) as u32,
         0,
         (this + 0x22C) as u32,
     );
     call_f32_u32x3(
-        0x8016_56C0,
+        ANM_CHR_BLEND_ATTACH,
         platform::read_f32(crate::platform::rel(0x807D_005C)),
         (this + 0x2D4) as u32,
         2,
@@ -275,8 +291,8 @@ pub unsafe fn fn_80794190(this: usize) {
     vmethod1(this + 0x1AC, 0x18, (this + 0x2D4) as u32);
     vmethod1(this + 0x1AC, 0x18, (this + 0x2FC) as u32);
     vmethod1(this + 0x1EC, 0x18, (this + 0x264) as u32);
-    abi_call1!(0x800F_2A20, this + 0x1AC);
-    abi_call1!(0x8006_90E0, this + 0x18C);
+    abi_call1!(0x800F_2A20, pakkun_head.model_addr());
+    abi_call1!(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, pakkun_head.heap_allocator_addr());
 }
 
 /// Resets the vine actor's four animation objects to their rest pose.
@@ -338,18 +354,19 @@ pub unsafe fn fn_80794400(this: usize) {
 /// Ghidra prints only the matrix argument of `0x801C0BD0`, whose three position
 /// floats are recovered the same way as in `0x80791610`.
 pub unsafe fn fn_80794480(this: usize, iface: usize) {
-    let source_x = platform::read_u16(this + 0x100);
-    let source_y = platform::read_u16(this + 0x102);
-    let source_z = platform::read_u16(this + 0x104);
+    let body = DBaseActor::at(this);
+    let source_x = body.angle().x() as u16;
+    let source_y = body.angle().y() as u16;
+    let source_z = body.angle().z() as u16;
 
     // observed: the three float locals in the C body are the position
     // arguments of 0x801C0BD0; Ghidra lost them and printed only the matrix.
     call_f32x3_u32(
-        0x801C_0BD0,
-        platform::read_f32(this + 0xAC),
-        platform::read_f32(this + 0xB0),
-        platform::read_f32(this + 0xB4),
-        (this + 0x7C) as u32,
+        PSMTX_TRANS,
+        body.pos().x(),
+        body.pos().y(),
+        body.pos().z(),
+        body.matrix_addr(),
     );
 
     // observed: each local is a two-halfword slot; the C sets only element 0.
@@ -360,16 +377,16 @@ pub unsafe fn fn_80794480(this: usize, iface: usize) {
     y[0] = source_y;
     z[0] = source_z;
     abi_call4!(
-        0x8016_EF50,
-        this + 0x7C,
+        M_MTX_ZX_YROT_M,
+        body.matrix_addr(),
         x.as_mut_ptr() as u32,
         y.as_mut_ptr() as u32,
         z.as_mut_ptr() as u32
     );
 
-    abi_call2!(0x8016_A170, iface, this + 0x7C);
-    abi_call2!(0x8016_A150, iface, this + 0xDC);
-    abi_call2!(0x8016_A1A0, iface, 0);
+    abi_call2!(SCN_LEAF_SET_LOCAL_MTX, iface, body.matrix_addr());
+    abi_call2!(SCN_LEAF_SET_SCALE, iface, body.scale().addr);
+    abi_call2!(SCN_LEAF_CALC, iface, 0);
 }
 
 /// Initialises the vine actor: places it, sets the colour and clears `+0x32C`.
@@ -400,14 +417,15 @@ pub unsafe fn fn_80794480(this: usize, iface: usize) {
 /// call `0x80794630` without its argument, which its own export proves is the
 /// object, so it is re-supplied here.
 pub unsafe fn fn_80794540(this: usize) {
+    let body = DBaseActor::at(this);
     // observed: the call prints no arguments; 0x80794630's export takes `this`.
     crate::platform::in_frame(crate::platform::rel(0x8079_4630u32), || fn_80794630(this));
     // unknown: 0x807946D0 rebuilds the panes from the class tables.
     abi_call1!(crate::platform::rel(0x8079_46D0), this);
     let colour = platform::read_u32(crate::platform::rel(0x8081_B4EC));
-    platform::write_u32(this + 0xDC, colour);
-    platform::write_u32(this + 0xE0, colour);
-    platform::write_u32(this + 0xE4, colour);
+    body.scale().set_x(f32::from_bits(colour));
+    body.scale().set_y(f32::from_bits(colour));
+    body.scale().set_z(f32::from_bits(colour));
     // unknown: 0x80794590 clears the +0x32C counter.
     abi_call1!(crate::platform::rel(0x8079_4590), this);
 }
@@ -441,26 +459,19 @@ pub unsafe fn fn_80794540(this: usize) {
 /// float type of the table entries is inferred from the float addition, and the
 /// row stride 0x1C is confirmed by `0x807948A0` reading the same table.
 pub unsafe fn fn_80794630(this: usize) {
-    let index = (platform::read_u32(this + 4) & 0xFF) as usize;
+    let body = DBaseActor::at(this);
+    let fbase = FBase::at(this);
+    let index = (fbase.params() & 0xFF) as usize;
     abi_call3!(
-        0x8010_06E0,
+        DA_WM_MAP_GET_NODE_POS,
         platform::read_u32(0x8042_A18C),
         platform::read_u32(crate::platform::rel(0x8081_B5BC) + index * 4), // unknown: name pointer
         this + 0xAC
     );
     let base = crate::platform::rel(0x8081_B4F0) + index * 0x1C;
-    platform::write_f32(
-        this + 0xAC,
-        platform::read_f32(this + 0xAC) + platform::read_f32(base),
-    );
-    platform::write_f32(
-        this + 0xB0,
-        platform::read_f32(this + 0xB0) + platform::read_f32(base + 4),
-    );
-    platform::write_f32(
-        this + 0xB4,
-        platform::read_f32(this + 0xB4) + platform::read_f32(base + 8),
-    );
+    body.pos().set_x(body.pos().x() + platform::read_f32(base));
+    body.pos().set_y(body.pos().y() + platform::read_f32(base + 4));
+    body.pos().set_z(body.pos().z() + platform::read_f32(base + 8));
 }
 
 /// Arms the placement timer when the course currently holds a matching record.
@@ -496,25 +507,27 @@ pub unsafe fn fn_80794630(this: usize) {
 /// medium - the index, stride and both query branches are literal; the role of
 /// the flag byte and of the two course queries is inferred from their use.
 pub unsafe fn fn_807948a0(actor: usize) {
-    let variant = (platform::read_u32(actor + 4) & 0xFF) as usize;
+    let pakkun_head = DaWmPakkunHead::at(actor);
+    let fbase = FBase::at(actor);
+    let variant = (fbase.params() & 0xFF) as usize;
     let name = abi_call1!(
-        0x800F_9530,
+        D_WM_LIB_GET_COURSE_NO_FROM_POINT_NAME,
         platform::read_u32(crate::platform::rel(0x8081_B4D4) + variant * 4)
     );
     let board = platform::read_u32(0x8042_9F7C) as usize;
     let per_player = platform::read_u8(crate::platform::rel(0x807D_0038) + variant) != 0;
-    platform::write_u32(actor + 0x344, 0);
+    pakkun_head.set_unk_344((0) as i32);
     let key = platform::read_u32(board + 0x44);
     let player = platform::read_u8(0x8042_A24D) as u32;
     let hit = if per_player {
-        abi_call3!(0x800F_AE80, player, name, key) != 0
+        abi_call3!(D_WM_LIB_IS_COURSE_FIRST_OMOTE_CLEAR, player, name, key) != 0
     } else {
-        abi_call3!(0x800F_AF70, player, name, key) != 0
+        abi_call3!(D_WM_LIB_IS_COURSE_FIRST_URA_CLEAR, player, name, key) != 0
     };
     if hit {
         let count = platform::read_u16(crate::platform::rel(0x8081_B504) + variant * 0x1C) as i16 as i32;
-        platform::write_i32(actor + 0x330, count);
-        platform::write_u32(actor + 0x344, 1);
+        pakkun_head.set_unk_330(count);
+        pakkun_head.set_unk_344((1) as i32);
     }
 }
 
@@ -541,7 +554,8 @@ pub unsafe fn fn_807948a0(actor: usize) {
 /// # Confidence
 /// high - the single store is literal.
 pub unsafe fn fn_80794590(this: usize) {
-    platform::write_u32(this + 0x32C, 0);
+    let pakkun_head = DaWmPakkunHead::at(this);
+    pakkun_head.set_unk_32c(0);
 }
 
 // ---------------------------------------------------------------------------
@@ -609,7 +623,8 @@ pub unsafe fn fn_80793e50(this: usize, count: i32) -> usize {
 /// the `0x1C` stride and the `0x18`/`0x1A`/`0x1C` halfword offsets were read
 /// from `work/rels/elf/d_basesNP.elf`.
 pub unsafe fn fn_80794c00(this: usize) -> f32 {
-    course_ramp_mean(platform::read_u32(this + 4), crate::platform::rel(0x8081_B4EC), 0x1C, 0x18)
+    let fbase = FBase::at(this);
+    course_ramp_mean(fbase.params(), crate::platform::rel(0x8081_B4EC), 0x1C, 0x18)
 }
 
 /// Advances the `cobTsuta` growth scale, one call per frame.
@@ -648,8 +663,11 @@ pub unsafe fn fn_80794c00(this: usize) -> f32 {
 /// only softness is that the record `+0x1C` fade halfword aliases the next
 /// row's first word (all three read `30`).
 pub unsafe fn fn_80794980(this: usize) {
-    let state = platform::read_i32(this + 0x344);
-    let kind = (platform::read_u32(this + 4) & 0xFF) as usize;
+    let pakkun_head = DaWmPakkunHead::at(this);
+    let body = DBaseActor::at(this);
+    let fbase = FBase::at(this);
+    let state = pakkun_head.unk_344();
+    let kind = (fbase.params() & 0xFF) as usize;
     let row = crate::platform::rel(0x8081_B4EC) + kind * 0x1C;
 
     match state {
@@ -659,46 +677,46 @@ pub unsafe fn fn_80794980(this: usize) {
             return;
         }
         1 => {
-            if platform::read_i32(this + 0x330) < 1 {
-                platform::write_i32(this + 0x344, 2);
+            if pakkun_head.unk_330() < 1 {
+                pakkun_head.set_unk_344(2);
             } else {
-                let left = platform::read_i32(this + 0x330) - 1;
-                platform::write_i32(this + 0x330, left);
+                let left = pakkun_head.unk_330() - 1;
+                pakkun_head.set_unk_330(left);
             }
         }
         2 => {
             let scale = platform::read_f32(row + 0x10);
-            call_f32_u32(0x8016_80E0, scale, (this + 0x22C) as u32);
-            call_f32_u32(0x8016_80E0, scale, (this + 0x29C) as u32);
+            call_f32_u32(BANM_SET_RATE, scale, (this + 0x22C) as u32);
+            call_f32_u32(BANM_SET_RATE, scale, (this + 0x29C) as u32);
             let start = platform::read_u16(row + 0x18) as i16 as i32;
             let end = platform::read_u16(row + 0x1A) as i16 as i32;
-            platform::write_i32(this + 0x330, end - start);
+            pakkun_head.set_unk_330(end - start);
             // 0x80105240(base, tag, transform, action); `base` is the effect
             // manager cell 0x8042A27C, whose *contents* is the first argument.
             abi_call4!(
-                0x8010_5240,
+                D_WM_SE_MANAGER_PLAY_SOUND,
                 platform::read_u32(0x8042_A27C),
                 0x3E,
-                this + 0xAC,
+                body.pos().addr,
                 1,
             );
-            platform::write_i32(this + 0x344, 3);
+            pakkun_head.set_unk_344(3);
         }
         3 => {
-            if platform::read_i32(this + 0x330) < 1 {
-                platform::write_i32(this + 0x344, 4);
+            if pakkun_head.unk_330() < 1 {
+                pakkun_head.set_unk_344(4);
             } else {
-                let left = platform::read_i32(this + 0x330) - 1;
-                platform::write_i32(this + 0x330, left);
+                let left = pakkun_head.unk_330() - 1;
+                pakkun_head.set_unk_330(left);
                 let fade = platform::read_u16(row + 0x1C) as i16 as i32;
                 if left <= fade {
                     // t runs 0 -> 1 as the countdown falls from `fade` to 0.
                     let t = (fade - left) as f32 / fade as f32;
                     let scale = platform::read_f32(row + 0x10);
-                    call_f32_u32(0x8016_80E0, (1.0 - t) * scale, (this + 0x22C) as u32);
+                    call_f32_u32(BANM_SET_RATE, (1.0 - t) * scale, (this + 0x22C) as u32);
                     let target = fn_80794bf0(this);
                     call_f32_u32(
-                        0x8016_80E0,
+                        BANM_SET_RATE,
                         (1.0 - t) * scale + t * target,
                         (this + 0x29C) as u32,
                     );
@@ -707,9 +725,9 @@ pub unsafe fn fn_80794980(this: usize) {
         }
         4 => {
             // 0x807D0058 is 0.0f.
-            call_f32_u32(0x8016_80E0, 0.0, (this + 0x22C) as u32);
+            call_f32_u32(BANM_SET_RATE, 0.0, (this + 0x22C) as u32);
             let value = fn_80794bf0(this);
-            call_f32_u32(0x8016_80E0, value, (this + 0x29C) as u32);
+            call_f32_u32(BANM_SET_RATE, value, (this + 0x29C) as u32);
             actor_method0(this, 0x68);
         }
         _ => {}
@@ -721,12 +739,12 @@ pub unsafe fn fn_80794980(this: usize) {
     let frame = crate::platform::guest_fn!(0x8016_8080usize, fn(u32) -> f32)((this + 0x22C) as u32);
     crate::platform::guest_fn!(0x8016_8FE0usize, fn(u32, f32))((this + 0x264) as u32, frame);
     // observed: 0x807D0058 (0.0f), not 0x807D005C; the spec prose had 1.0 here.
-    call_f32_u32(0x8016_80E0, 0.0, (this + 0x264) as u32);
+    call_f32_u32(BANM_SET_RATE, 0.0, (this + 0x264) as u32);
     let element = this + 0x1EC;
     vmethod0(element, 0x1C);
-    platform::write_u8(this + 0x340, 0);
+    pakkun_head.set_unk_340(0);
     abi_call2!(crate::platform::rel(0x8079_4480), this, element);
-    platform::write_u8(this + 0x340, 1);
+    pakkun_head.set_unk_340(1);
 }
 
 /// Returns the growth height of a `cobTsuta` actor from its handle.
@@ -751,10 +769,11 @@ pub unsafe fn fn_80794980(this: usize) {
 /// # Confidence
 /// high - the two loads and the tail call are the whole body.
 pub unsafe fn fn_80794bf0(this: usize) -> f32 {
+    let pakkun_head = DaWmPakkunHead::at(this);
     call_u32_f32_ret_f32(
-        0x8010_2DB0,
-        platform::read_u32(this + 0x350),
-        platform::read_f32(this + 0x2C4),
+        D_WM_BGM_SYNC_GET_ANM_RATE,
+        pakkun_head.unk_350(),
+        pakkun_head.unk_2c4(),
     )
 }
 
@@ -795,9 +814,11 @@ pub unsafe fn fn_80794bf0(this: usize) -> f32 {
 /// the raw words; Ghidra's `ldexpf`/`unaff_GQR0` noise is absent from the
 /// machine code (the two `psq_st` pairs are plain `f32` spills).
 pub unsafe fn fn_807946d0(this: usize) {
-    let variant = (platform::read_u32(this + 4) & 0xFF) as usize;
+    let pakkun_head = DaWmPakkunHead::at(this);
+    let fbase = FBase::at(this);
+    let variant = (fbase.params() & 0xFF) as usize;
     let name = abi_call1!(
-        0x800F_9530,
+        D_WM_LIB_GET_COURSE_NO_FROM_POINT_NAME,
         platform::read_u32(crate::platform::rel(0x8081_B4D4) + variant * 4)
     );
     let mut ramp = platform::read_f32(crate::platform::rel(0x807D_0058));
@@ -806,41 +827,41 @@ pub unsafe fn fn_807946d0(this: usize) {
     let player = platform::read_u8(0x8042_A24D) as u32;
     let kind = platform::read_u8(crate::platform::rel(0x807D_0038) + variant);
     if kind == 1 {
-        if abi_call2!(0x800F_AD60, player, name) != 0
-            && abi_call3!(0x800F_AE80, player, name, platform::read_u32(board + 0x44)) == 0
+        if abi_call2!(D_WM_LIB_IS_COURSE_OMOTE_CLEAR, player, name) != 0
+            && abi_call3!(D_WM_LIB_IS_COURSE_FIRST_OMOTE_CLEAR, player, name, platform::read_u32(board + 0x44)) == 0
         {
             ramp = crate::platform::in_frame(crate::platform::rel(0x8079_4C00u32), || fn_80794c00(this));
             growth = fn_80794bf0(this);
         }
     } else if kind == 0
-        && abi_call2!(0x800F_ADB0, player, name) != 0
-        && abi_call3!(0x800F_AF70, player, name, platform::read_u32(board + 0x44)) == 0
+        && abi_call2!(D_WM_LIB_IS_COURSE_URA_CLEAR, player, name) != 0
+        && abi_call3!(D_WM_LIB_IS_COURSE_FIRST_URA_CLEAR, player, name, platform::read_u32(board + 0x44)) == 0
     {
         ramp = crate::platform::in_frame(crate::platform::rel(0x8079_4C00u32), || fn_80794c00(this));
         growth = fn_80794bf0(this);
     }
 
-    call_f32_u32(0x8016_8FE0, ramp, (this + 0x264) as u32);
+    call_f32_u32(FANM_SET_FRAME, ramp, (this + 0x264) as u32);
     call_f32_u32(
-        0x8016_80E0,
+        BANM_SET_RATE,
         platform::read_f32(crate::platform::rel(0x807D_0058)),
         (this + 0x264) as u32,
     );
     // observed: the C calls the vtable word at `+0x1EC` with `this + 0x1EC`.
     vmethod0(this + 0x1EC, 0x1C);
-    platform::write_u8(this + 0x340, 0);
+    pakkun_head.set_unk_340(0);
     crate::platform::in_frame(crate::platform::rel(0x8079_4480u32), || fn_80794480(this, this + 0x1EC));
-    platform::write_u8(this + 0x340, 1);
-    call_f32_u32(0x8016_8FE0, ramp, (this + 0x22C) as u32);
+    pakkun_head.set_unk_340(1);
+    call_f32_u32(FANM_SET_FRAME, ramp, (this + 0x22C) as u32);
     call_f32_u32(
-        0x8016_80E0,
+        BANM_SET_RATE,
         platform::read_f32(crate::platform::rel(0x807D_0058)),
         (this + 0x22C) as u32,
     );
     call_f32_u32(
-        0x8016_8FE0,
+        FANM_SET_FRAME,
         platform::read_f32(crate::platform::rel(0x807D_0058)),
         (this + 0x29C) as u32,
     );
-    call_f32_u32(0x8016_80E0, growth, (this + 0x29C) as u32);
+    call_f32_u32(BANM_SET_RATE, growth, (this + 0x29C) as u32);
 }

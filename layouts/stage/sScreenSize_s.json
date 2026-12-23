@@ -1,0 +1,21 @@
+{
+  "name": "sScreenSize_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 2,
+      "type": "u16",
+      "name": "width",
+      "evidence": "fn_800c9680 reads this u16 as the screen width"
+    },
+    {
+      "offset": 6,
+      "size": 2,
+      "type": "u16",
+      "name": "height",
+      "evidence": "fn_800c9680 reads this u16 as the screen height"
+    }
+  ]
+}

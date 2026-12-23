@@ -1,0 +1,234 @@
+{
+  "name": "dStockItem_c",
+  "base": "dBase_c",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 116,
+      "size": 8,
+      "type": "sub",
+      "name": "layout_context",
+      "note": "Passed as this+0x74 (receiver) to every NW4R layout call: 0x800C8CB0, 0x800C90F0, 0x800C8FB0, 0x800C92F0, 0x800C9500, 0x800C9610, 0x800C9490 and others; never read as a word."
+    },
+    {
+      "offset": 124,
+      "size": 4,
+      "type": "u32",
+      "name": "layout_vtable",
+      "note": "Read as a vtable pointer in fn_80642250 (slot +0x14 loads the layout) and fn_80642380 (slot +0x10 draws); fn_80642250 doc says it sits eight bytes past the layout context."
+    },
+    {
+      "offset": 128,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_80",
+      "note": "Written 0x0F once in fn_806420b0 at the end of init; never read in this class."
+    },
+    {
+      "offset": 524,
+      "size": 4,
+      "type": "sub",
+      "name": "interface",
+      "note": "Receiver of vmethod0 slot 0x10 (fn_80642380) and vmethod1 slot 0x18 (fn_80643350, fn_80643560, fn_80643880, fn_80643ac0, fn_806437b0, fn_80643cd0, fn_80643ea0, fn_80643f30). Constructor writes a vtable word here (0x807E26E0, then 0x807E26B0 after the 0x8015FC90 call)."
+    },
+    {
+      "offset": 528,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_210"
+    },
+    {
+      "offset": 532,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_214"
+    },
+    {
+      "offset": 536,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_218"
+    },
+    {
+      "offset": 540,
+      "size": 4,
+      "type": "u32",
+      "name": "self_pointer",
+      "note": "Constructor stores the object's own address here (bc.unk_30 = f32::from_bits(actor)); no reads."
+    },
+    {
+      "offset": 544,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_220"
+    },
+    {
+      "offset": 548,
+      "size": 4,
+      "type": "sub",
+      "name": "interface_wrapper",
+      "note": "Address passed as the first argument to 0x8015FC90 in fn_80641d20, which builds the NW4R interface wrapper there; no direct reads."
+    },
+    {
+      "offset": 584,
+      "size": 4,
+      "type": "u32",
+      "name": "root_pane",
+      "note": "Set from 0x80007220(layout context) in fn_80642250 (bc.unk_5c); fn_806420b0 clears bit 0 of its byte +0xBB and fn_80643470 sets that bit."
+    },
+    {
+      "offset": 588,
+      "size": 56,
+      "type": "u32[14]",
+      "name": "use_pane",
+      "note": "fn_80642250 mounts 14 N_forUse_1PPos panes here (count 0xE, address this+0x24C). fn_80642df0 and fn_80642f30 read entry `table`/`column` as a pane whose +0x84..+0xB0 hold a transform; fn_80642540 reads entries 4..10 (+0x25C..+0x274) as its seven-pane source table. Entry 13 is the +0x280 pane (bc.unk_94) cleared by fn_806420b0."
+    },
+    {
+      "offset": 644,
+      "size": 96,
+      "type": "u32[24]",
+      "name": "icon_pane",
+      "note": "fn_80642250 mounts 24 P_iconKinoko_00 panes here (count 0x18, address this+0x284). fn_80642540 reads entry source_index as a matrix source (+0x90, +0xA0). fn_806420b0 clears the panes at +0x284..+0x29C."
+    },
+    {
+      "offset": 740,
+      "size": 16,
+      "type": "u32[4]",
+      "name": "player_actor",
+      "note": "Pointers indexed by player id or slot (fn_80643350 pane +0x261/+0x267, fn_80642a20 obj, fn_80643d40 pane +0x269, fn_80642d20 actor). fn_80642d20 reads position +0xAC..+0xB4 through them (dBaseActor_c.pos is at 0xAC), so each entry is another actor, not this object."
+    },
+    {
+      "offset": 756,
+      "size": 28,
+      "type": "u32[7]",
+      "name": "slot_record",
+      "note": "Seven pointers to slot records. fn_80642540 writes +0xAC..+0xB4 and +0x1F4/+0x1F8/+0x1FC; fn_80643470 and fn_80643d40 write +0x209; fn_80643470 writes +0x204 = (item_slot_word == 0); fn_80642a20 sets +0x204 = 1 through entry mode."
+    },
+    {
+      "offset": 784,
+      "size": 4,
+      "type": "u32",
+      "name": "model_block",
+      "note": "unk_310.x (mVec2 at dActor_c 0x310) read as a pointer in fn_80642cc0, fn_80643300, fn_80643d40 (+0x261 cleared), fn_80642540 (output +0x208 and table +0x244). fn_80643470 uses the root pane instead."
+    },
+    {
+      "offset": 788,
+      "size": 4,
+      "type": "i32",
+      "name": "scroll_direction",
+      "note": "unk_310.y, written as f32::from_bits(1 or 2) in fn_80643880 (from pad bits 8 and 4) and fn_80643ac0 callers; read as i32 in fn_80643260 (==1 steps down) and fn_80643ac0 (==1 or ==2 gate the held direction)."
+    },
+    {
+      "offset": 808,
+      "size": 4,
+      "type": "u32",
+      "name": "query_kind",
+      "note": "Written in fn_80643040 from table 0x807C838C[mode] and tested by fn_80643040 (match 0,1,2,3,4,5 for sound cues). Passed as the first argument of 0x800FC850 in both fn_80643040 and fn_80642a20; fn_80642a20 reads the same word through unk_328.x().to_bits(), so it is a word, not a pointer."
+    },
+    {
+      "offset": 812,
+      "size": 16,
+      "type": "u32[4]",
+      "name": "item_element_array",
+      "note": "Four 0x114-byte elements built by 0x802DC9A0 in fn_80641d20 (stride 0x114). fn_80642d20 and fn_80642ce0 address element i as this+0x32C+0x114*i; the first word is read only through that address. Ends exactly at 0x77C."
+    },
+    {
+      "offset": 1916,
+      "size": 4,
+      "type": "u32",
+      "name": "item_element",
+      "note": "Element with vtable 0x807E2740 written by fn_80641d20 after 0x802D7AA0. fn_80642f30 reads its first word as the vtable and calls slot 0xB0 with this+0x77C as receiver; fn_80642df0 passes it as the second argument (owner slot) of the effect spawn 0x8008FBF0."
+    },
+    {
+      "offset": 2192,
+      "size": 16,
+      "type": "u32[4]",
+      "name": "player_slot",
+      "note": "Set to 4 (unused) in fn_806420b0. fn_80642a20 stores each player's object id here; fn_80642d20 reads it as the state that selects the actor (4 = skip)."
+    },
+    {
+      "offset": 2208,
+      "size": 4,
+      "type": "i32",
+      "name": "selected_column",
+      "note": "Written by fn_80643560 (-1 or first owned slot), fn_80643880 and fn_80643ac0 (cursor); read by fn_80643710, fn_80643e50, fn_80643040 (mode), fn_80642a20 (mode 6 test) and fn_806437b0 (copy source). Signed compares in fn_80643880, fn_80643710."
+    },
+    {
+      "offset": 2212,
+      "size": 4,
+      "type": "i32",
+      "name": "committed_column",
+      "note": "Copied from selected_column by fn_806437b0; read by fn_80643710 as the previous slot with a signed >= 0 test."
+    },
+    {
+      "offset": 2216,
+      "size": 4,
+      "type": "i32",
+      "name": "confirm_cooldown",
+      "note": "fn_80643f30 stores 0 on a button press, then decrements it each frame and sends 0x80827A28 when it reads zero. The doc calls this a reload; the body stores zero."
+    },
+    {
+      "offset": 2220,
+      "size": 4,
+      "type": "i32",
+      "name": "repeat_counter",
+      "note": "fn_80643ac0 skips a step while it is non-zero and decrements it; not written elsewhere in this class."
+    },
+    {
+      "offset": 2224,
+      "size": 4,
+      "type": "i32",
+      "name": "used_slot_count",
+      "note": "Set to 0 and counted up by fn_80643350 (one per player with a used slot). fn_80642510 reads it as i32 and uses count - 1 as the row of the 0x807C8308 table."
+    },
+    {
+      "offset": 2228,
+      "size": 28,
+      "type": "u32[7]",
+      "name": "item_slot_word",
+      "note": "Seven words, one per item id 0..6. fn_806420b0 stores the 0x800BB380 ownership answer per id; fn_80643560, fn_80643260 and fn_80643ac0 probe them as non-zero (owned); fn_80642a20 decrements entry mode as a counter, and fn_80643470 reads them as (== 0) flags."
+    },
+    {
+      "offset": 2256,
+      "size": 4,
+      "type": "i32",
+      "name": "cached_column",
+      "note": "Set to 0xE (nothing selected) by fn_806420b0. fn_80642df0 stores the table word 0x807C8370[column] here; fn_80642f30 reads it as i32, returns on 0xE and indexes use_pane with it."
+    },
+    {
+      "offset": 2260,
+      "size": 4,
+      "type": "i32",
+      "name": "anim_latch",
+      "note": "One-shot latch: fn_80643300 and fn_80642470 store 0x1E, fn_80643710 stores 0x16. fn_80642470 returns early when it equals 0x1E and passes the same word to the NW4R query 0x800C9610."
+    },
+    {
+      "offset": 2264,
+      "size": 4,
+      "type": "u8[4]",
+      "name": "player_active",
+      "note": "Per-player flags: fn_80643350 sets them from 0x800B4710, fn_80642540 and fn_80642a20 test them, fn_80643d40 uses them to mark contacts, fn_80643040 uses them to pick a sound cue."
+    },
+    {
+      "offset": 2268,
+      "size": 1,
+      "type": "u8",
+      "name": "window_initialised",
+      "note": "Cleared by the constructor fn_80641d20; fn_806420b0 sets it to 1 after the layout loads and guards on it; fn_80642380 requires it."
+    },
+    {
+      "offset": 2269,
+      "size": 1,
+      "type": "u8",
+      "name": "window_active",
+      "note": "fn_806420b0 sets it to 0; fn_80642380 runs the frame only when it is set; fn_80643cd0 clears it when the close animation finishes."
+    },
+    {
+      "offset": 2270,
+      "size": 1,
+      "type": "u8",
+      "name": "succession_flag",
+      "note": "fn_80643ac0 clears it; fn_806437b0 chooses transition 0x808279E8 (the SuccessionItemSelectWait descriptor registered in fn_806441e0) when it is non-zero, otherwise 0x808279A8."
+    }
+  ]
+}

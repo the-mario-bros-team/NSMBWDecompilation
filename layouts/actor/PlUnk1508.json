@@ -1,0 +1,17 @@
+{
+  "name": "PlUnk1508",
+  "fields": [
+    {
+      "offset": 32,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_20"
+    },
+    {
+      "offset": 40,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_28"
+    }
+  ]
+}

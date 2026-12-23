@@ -1,11 +1,34 @@
-//! `daWmBossKameck_c`: 6 functions.
+//! `daWmBossKameck_c`: Kameck on the world map (`kameck` model on a broom), 6
+//! functions.
 //!
-//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! Start at [`fn_8078a8f0`] (it loads the model and binds its clips). The
+//! fields are typed by the [`DaWmBossKameck`] view of guest memory
+//! (`layouts/worldmap/daWmBossKameck_c.json`); engine calls are named in
+//! [`super::engine`].
+//!
+//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); helpers shared with it are
+//! `use`d below.
 
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use super::engine::*;
+use crate::game::layouts::{DWmDemoActor, DaWmBossKameck};
+
+/// `"kameck"`
+const STR_KAMECK: usize = 0x8081_9704;
+/// `"g3d/kameck.brres"`
+const STR_G3D_KAMECK_BRRES: usize = 0x8081_96F0;
+/// `"kameck_broom"`
+const STR_KAMECK_BROOM: usize = 0x8081_970C;
+/// `"wand_model_root"`
+const STR_WAND_MODEL_ROOT: usize = 0x8081_9720;
+/// `"wand_model"`
+const STR_WAND_MODEL: usize = 0x8081_9730;
+/// `"broom"`
+const STR_BROOM: usize = 0x8081_973C;
+/// `"?fff?"`
+const STR_FFF: usize = 0x807C_FB50;
 
 
 /// Releases class `653` (`0x28d`) through the registered
@@ -74,18 +97,19 @@ pub unsafe fn fn_8078a740(this: usize, arg: u32) -> u32 {
 /// high - every string, clip id, frame value and call argument is literal; there
 /// is no `psq` word in the body.
 pub unsafe fn fn_8078a8f0(this: usize) {
+    let boss_kameck = DaWmBossKameck::at(this);
     // 1./2. Archive handle and the broom model.
     let handle = abi_call3!(
-        0x800D_F180,
-        platform::read_u32(0x8042_A038) + 4,
-        crate::platform::rel(0x8081_9704u32),
-        crate::platform::rel(0x8081_96F0u32),
+        D_RES_GET_RES,
+        platform::read_u32(G_RES_MNG) + 4,
+        crate::platform::rel(STR_KAMECK),
+        crate::platform::rel(STR_G3D_KAMECK_BRRES),
     );
-    platform::write_u32(this + 0x60C, handle);
+    boss_kameck.set_unk_60c(handle);
 
-    let mut broom = crate::platform::GuestLocal::new( abi_call2!(0x8023_9E30, this + 0x60C, crate::platform::rel(0x8081_970Cu32)));
+    let mut broom = crate::platform::GuestLocal::new( abi_call2!(RES_FILE_GET_RES_MDL, this + 0x60C, crate::platform::rel(STR_KAMECK_BROOM)));
     abi_call6!(
-        0x8016_9D90,
+        MDL_CREATE,
         this + 0x610,
         (broom.as_mut_ptr() as *mut u32) as u32,
         this + 0x184,
@@ -98,14 +122,14 @@ pub unsafe fn fn_8078a8f0(this: usize) {
     let mut entry = this + 0x44C;
     for i in 0..2usize {
         let mut anim = crate::platform::GuestLocal::new( abi_call2!(
-            0x8023_A0B0,
+            RES_FILE_GET_RES_ANM_CHR,
             this + 0x60C,
             platform::read_u32(crate::platform::rel(0x8081_9658) + i * 4),
         ));
         if *anim != 0 {
             let mut model = crate::platform::GuestLocal::new( *broom);
             abi_call5!(
-                0x8016_50D0,
+                ANM_CHR_CREATE,
                 entry,
                 (model.as_mut_ptr() as *mut u32) as u32,
                 (anim.as_mut_ptr() as *mut u32) as u32,
@@ -116,34 +140,34 @@ pub unsafe fn fn_8078a8f0(this: usize) {
                 this + 0x480 + i * 0x38,
                 platform::read_u32(crate::platform::rel(0x807C_FB68) + i * 4) as u8,
             );
-            call_f32_u32(0x8016_8FE0, 0.0, entry as u32);
-            call_f32_u32(0x8016_80E0, 1.0, entry as u32);
+            call_f32_u32(FANM_SET_FRAME, 0.0, entry as u32);
+            call_f32_u32(BANM_SET_RATE, 1.0, entry as u32);
         }
         entry += 0x38;
     }
-    call_f32_u32x2(0x8016_9F80, 0.0, (this + 0x610) as u32, (this + 0x44C) as u32);
+    call_f32_u32x2(MDL_SET_ANM, 0.0, (this + 0x610) as u32, (this + 0x44C) as u32);
 
     // 6./7. Hide the two wand nodes.
-    let node = crate::platform::GuestLocal::new( abi_call1!(0x8016_8400, this + 0x1A4));
-    let hit_root = abi_call2!(0x8023_B200, (node.as_ptr() as *const u32) as u32, crate::platform::rel(0x8081_9720u32));
+    let node = crate::platform::GuestLocal::new( abi_call1!(BMDL_GET_RES_MDL, this + 0x1A4));
+    let hit_root = abi_call2!(RES_MDL_GET_RES_NODE, (node.as_ptr() as *const u32) as u32, crate::platform::rel(STR_WAND_MODEL_ROOT));
     if hit_root != 0 {
         let p = hit_root as usize;
         platform::write_u32(p + 0x14, platform::read_u32(p + 0x14) & !0x100);
     }
-    let hit_model = abi_call2!(0x8023_B200, (node.as_ptr() as *const u32) as u32, crate::platform::rel(0x8081_9730u32));
+    let hit_model = abi_call2!(RES_MDL_GET_RES_NODE, (node.as_ptr() as *const u32) as u32, crate::platform::rel(STR_WAND_MODEL));
     if hit_model != 0 {
         let p = hit_model as usize;
         platform::write_u32(p + 0x14, platform::read_u32(p + 0x14) & !0x100);
     }
 
     // 8. The two map models.
-    let kameck = abi_call2!(0x8023_9E30, this + 0x1A0, crate::platform::rel(0x8081_9704u32));
-    let broom2 = abi_call2!(0x8023_9E30, this + 0x60C, crate::platform::rel(0x8081_970Cu32));
+    let kameck = abi_call2!(RES_FILE_GET_RES_MDL, this + 0x1A0, crate::platform::rel(STR_KAMECK));
+    let broom2 = abi_call2!(RES_FILE_GET_RES_MDL, this + 0x60C, crate::platform::rel(STR_KAMECK_BROOM));
 
     // 9. Three map clips and three broom clips, both from frame 0.0 to 0.0.
     for i in 0..3usize {
         let mut map_anim = crate::platform::GuestLocal::new( abi_call2!(
-            0x8023_A0B0,
+            RES_FILE_GET_RES_ANM_CHR,
             this + 0x1A0,
             platform::read_u32(crate::platform::rel(0x8081_9690) + i * 4),
         ));
@@ -151,7 +175,7 @@ pub unsafe fn fn_8078a8f0(this: usize) {
             let target = this + 0x4BC + i * 0x38;
             let mut model = crate::platform::GuestLocal::new( kameck);
             abi_call5!(
-                0x8016_50D0,
+                ANM_CHR_CREATE,
                 target,
                 (model.as_mut_ptr() as *mut u32) as u32,
                 (map_anim.as_mut_ptr() as *mut u32) as u32,
@@ -159,12 +183,12 @@ pub unsafe fn fn_8078a8f0(this: usize) {
                 0,
             );
             platform::write_u8(this + 0x4F0 + i * 0x38, 1);
-            call_f32_u32(0x8016_8FE0, 0.0, target as u32);
-            call_f32_u32(0x8016_80E0, 0.0, target as u32);
+            call_f32_u32(FANM_SET_FRAME, 0.0, target as u32);
+            call_f32_u32(BANM_SET_RATE, 0.0, target as u32);
         }
 
         let mut broom_anim = crate::platform::GuestLocal::new( abi_call2!(
-            0x8023_A0B0,
+            RES_FILE_GET_RES_ANM_CHR,
             this + 0x60C,
             platform::read_u32(crate::platform::rel(0x8081_96D8) + i * 4),
         ));
@@ -172,7 +196,7 @@ pub unsafe fn fn_8078a8f0(this: usize) {
             let target = this + 0x564 + i * 0x38;
             let mut model = crate::platform::GuestLocal::new( broom2);
             abi_call5!(
-                0x8016_50D0,
+                ANM_CHR_CREATE,
                 target,
                 (model.as_mut_ptr() as *mut u32) as u32,
                 (broom_anim.as_mut_ptr() as *mut u32) as u32,
@@ -180,8 +204,8 @@ pub unsafe fn fn_8078a8f0(this: usize) {
                 0,
             );
             platform::write_u8(this + 0x598 + i * 0x38, 1);
-            call_f32_u32(0x8016_8FE0, 0.0, target as u32);
-            call_f32_u32(0x8016_80E0, 0.0, target as u32);
+            call_f32_u32(FANM_SET_FRAME, 0.0, target as u32);
+            call_f32_u32(BANM_SET_RATE, 0.0, target as u32);
         }
     }
 
@@ -229,12 +253,14 @@ pub unsafe fn fn_8078a8f0(this: usize) {
 /// are literal in the raw words; the helpers are address-only and the doc names
 /// them by band rather than by behaviour.
 pub unsafe fn fn_8078af50(this: usize, command: i32, run_first: i32) {
+    let boss_kameck = DaWmBossKameck::at(this);
+    let demo = DWmDemoActor::at(this);
     crate::platform::in_frame(crate::platform::rel(0x8078_86E0u32), || fn_807886e0(this, command, run_first));
 
     if actor_method0(this, 0x64) == 0 || command == -1 {
         return;
     }
-    if command == 0x68 && platform::read_u8(this + 0x65C) != 0 {
+    if command == 0x68 && boss_kameck.unk_65c() != 0 {
         return;
     }
 
@@ -246,16 +272,16 @@ pub unsafe fn fn_8078af50(this: usize, command: i32, run_first: i32) {
                 actor_method0(this, 0x68);
             }
             0x64 => {
-                abi_call1!(crate::platform::rel(0x80C5_1140), platform::read_u32(this + 0x444));
+                abi_call1!(crate::platform::rel(0x80C5_1140), boss_kameck.unk_444());
             }
             0x68 => {
-                abi_call1!(crate::platform::rel(0x80C5_11D0), platform::read_u32(this + 0x444));
+                abi_call1!(crate::platform::rel(0x80C5_11D0), boss_kameck.unk_444());
             }
             0x69 => {
-                abi_call1!(crate::platform::rel(0x80C5_1290), platform::read_u32(this + 0x444));
+                abi_call1!(crate::platform::rel(0x80C5_1290), boss_kameck.unk_444());
             }
             0x65 => {
-                abi_call1!(crate::platform::rel(0x80C5_17F0), platform::read_u32(this + 0x444));
+                abi_call1!(crate::platform::rel(0x80C5_17F0), boss_kameck.unk_444());
             }
             _ => {}
         }
@@ -268,30 +294,30 @@ pub unsafe fn fn_8078af50(this: usize, command: i32, run_first: i32) {
     }
     match command {
         0x64 => {
-            if abi_call1!(crate::platform::rel(0x80C5_11C0), platform::read_u32(this + 0x444)) != 0 {
+            if abi_call1!(crate::platform::rel(0x80C5_11C0), boss_kameck.unk_444()) != 0 {
                 actor_method0(this, 0x68);
             }
         }
         0x68 => {
-            if platform::read_u8(this + 0x65C) == 0
-                && abi_call1!(crate::platform::rel(0x80C5_11E0), platform::read_u32(this + 0x444)) != 0
+            if boss_kameck.unk_65c() == 0
+                && abi_call1!(crate::platform::rel(0x80C5_11E0), boss_kameck.unk_444()) != 0
             {
                 actor_method0(this, 0x68);
-                platform::write_u8(this + 0x65C, 1);
+                boss_kameck.set_unk_65c(1);
             }
         }
         0x69 => {
-            if abi_call1!(crate::platform::rel(0x80C5_12A0), platform::read_u32(this + 0x444)) != 0 {
+            if abi_call1!(crate::platform::rel(0x80C5_12A0), boss_kameck.unk_444()) != 0 {
                 abi_call2!(
-                    0x8010_34E0,
+                    D_WM_EFFECT_MANAGER_END_EFFECT,
                     platform::read_u32(0x8042_A26C),
-                    platform::read_u32(this + 0x660)
+                    boss_kameck.unk_660()
                 );
                 actor_method0(this, 0x68);
             }
         }
         _ => {
-            platform::write_u8(this + 0x139, 1);
+            demo.set_unk_139(1);
         }
     }
 }
@@ -336,7 +362,7 @@ pub unsafe fn fn_8078b120(this: usize, flag: u32) {
 
     // observed: `lwzx` over the pointer table at 0x80819658.
     let name = platform::read_u32(crate::platform::rel(0x8081_9658) + 4 * index);
-    let mut handle = crate::platform::GuestLocal::new( abi_call2!(0x8023_A0B0, this + 0x60C, name));
+    let mut handle = crate::platform::GuestLocal::new( abi_call2!(RES_FILE_GET_RES_ANM_CHR, this + 0x60C, name));
     if *handle == 0 {
         return;
     }
@@ -346,13 +372,13 @@ pub unsafe fn fn_8078b120(this: usize, flag: u32) {
     // observed: `stw r3,8(r1)` then `addi r5,r1,8` - the handle slot is an out
     // parameter.
     abi_call4!(
-        0x8016_51F0,
+        ANM_CHR_SET_ANM,
         target,
         this + 0x610,
         (handle.as_mut_ptr() as *mut u32) as u32,
         0
     );
-    call_f32_u32x2(0x8016_9F80, 5.0, (this + 0x610) as u32, target as u32);
+    call_f32_u32x2(MDL_SET_ANM, 5.0, (this + 0x610) as u32, target as u32);
 }
 
 /// Configures both emitter panes of one 56-byte slot and forwards the request.
@@ -389,18 +415,19 @@ pub unsafe fn fn_8078b120(this: usize, flag: u32) {
 /// medium - every operand and both guards are literal; the meaning of the
 /// `a`/`b`/`c` triple and the four emitter contracts are not visible here.
 pub unsafe fn fn_8078b1d0(this: usize, index: u32, a: f32, b: f32, c: f32) {
+    let boss_kameck = DaWmBossKameck::at(this);
     let emitter = this + index as usize * 56;
 
     // unknown: 0x801680E0 / 0x80168FE0 set the two emitter values.
-    call_f32_u32(0x8016_80E0, b, (emitter + 0x4BC) as u32);
-    call_f32_u32(0x8016_8FE0, c, (emitter + 0x4BC) as u32);
-    abi_call2!(0x8016_8520, this + 0x1A4, 0);
-    call_f32_u32x2(0x8016_9F80, a, (this + 0x1A4) as u32, (emitter + 0x4BC) as u32);
+    call_f32_u32(BANM_SET_RATE, b, (emitter + 0x4BC) as u32);
+    call_f32_u32(FANM_SET_FRAME, c, (emitter + 0x4BC) as u32);
+    abi_call2!(BMDL_REMOVE_ANM, this + 0x1A4, 0);
+    call_f32_u32x2(MDL_SET_ANM, a, (this + 0x1A4) as u32, (emitter + 0x4BC) as u32);
 
-    call_f32_u32(0x8016_80E0, b, (emitter + 0x564) as u32);
-    call_f32_u32(0x8016_8FE0, c, (emitter + 0x564) as u32);
-    abi_call2!(0x8016_8520, this + 0x610, 0);
-    call_f32_u32x2(0x8016_9F80, a, (this + 0x610) as u32, (emitter + 0x564) as u32);
+    call_f32_u32(BANM_SET_RATE, b, (emitter + 0x564) as u32);
+    call_f32_u32(FANM_SET_FRAME, c, (emitter + 0x564) as u32);
+    abi_call2!(BMDL_REMOVE_ANM, this + 0x610, 0);
+    call_f32_u32x2(MDL_SET_ANM, a, (this + 0x610) as u32, (emitter + 0x564) as u32);
 
     if platform::read_f32(crate::platform::rel(0x807C_FB60)) < b {
         // unknown: 0x80103410 is the effect spawner; 25 is the effect id and
@@ -410,21 +437,21 @@ pub unsafe fn fn_8078b1d0(this: usize, index: u32, a: f32, b: f32, c: f32) {
             platform::read_u32(0x8042_A26C),
             25,
             this + 0x610,
-            crate::platform::rel(0x8081_973Cu32),
+            crate::platform::rel(STR_BROOM),
             0,
             0
         );
-        platform::write_u32(this + 0x660, handle);
+        boss_kameck.set_unk_660(handle);
     }
 
-    if platform::read_u32(this + 0x448) != 0 {
+    if boss_kameck.unk_448() != 0 {
         // observed: `index - 1` wraps, so slot 0 passes 0xFFFFFFFF.
         call_f32x3_u32x2(
             crate::platform::rel(0x8077_6C80),
             a,
             b,
             c,
-            platform::read_u32(this + 0x448),
+            boss_kameck.unk_448(),
             index.wrapping_sub(1),
         );
     }
@@ -462,7 +489,7 @@ pub unsafe fn fn_8078b460() {
     if platform::read_u8(crate::platform::rel(0x8083_2D48)) == 0 {
         platform::write_u32(crate::platform::rel(0x8081_95BC), platform::read_u32(crate::platform::rel(0x807C_FB48)));
         platform::write_u32(crate::platform::rel(0x8081_95C0), platform::read_u32(crate::platform::rel(0x807C_FB4C)));
-        platform::write_u32(crate::platform::rel(0x8081_95C4), platform::read_u32(crate::platform::rel(0x807C_FB50)));
+        platform::write_u32(crate::platform::rel(0x8081_95C4), platform::read_u32(crate::platform::rel(STR_FFF)));
         platform::write_u32(crate::platform::rel(0x8081_95C8), platform::read_u32(crate::platform::rel(0x807C_FB54)));
         platform::write_u32(crate::platform::rel(0x8081_95CC), platform::read_u32(crate::platform::rel(0x807C_FB58)));
         platform::write_u32(crate::platform::rel(0x8081_95D0), platform::read_u32(crate::platform::rel(0x807C_FB5C)));

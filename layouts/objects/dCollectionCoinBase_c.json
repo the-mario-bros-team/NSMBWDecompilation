@@ -1,0 +1,43 @@
+{
+  "name": "dCollectionCoinBase_c",
+  "base": "",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 168,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_a8"
+    },
+    {
+      "offset": 292,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_124"
+    },
+    {
+      "offset": 568,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_238"
+    },
+    {
+      "offset": 572,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_23c"
+    },
+    {
+      "offset": 624,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_270"
+    },
+    {
+      "offset": 625,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_271"
+    }
+  ]
+}

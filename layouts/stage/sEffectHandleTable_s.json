@@ -1,0 +1,91 @@
+{
+  "name": "sEffectHandleTable_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "u32",
+      "name": "emitter_850_effect",
+      "evidence": "handle submitted through emitter at this+0x850 (fn_800aaa10)"
+    },
+    {
+      "offset": 20,
+      "size": 4,
+      "type": "u32",
+      "name": "emitter_978_effect",
+      "evidence": "handle submitted through emitter at this+0x978 (fn_800aaa80)"
+    },
+    {
+      "offset": 24,
+      "size": 4,
+      "type": "u32",
+      "name": "hook_effect",
+      "evidence": "plain effect submit with anchor record, gated by vtable slot 0x524 hook (fn_800aaaf0)"
+    },
+    {
+      "offset": 28,
+      "size": 4,
+      "type": "u32",
+      "name": "emitter_af4_effect_a",
+      "evidence": "handle submitted through emitter at this+0xAF4 (fn_800aa8b0)"
+    },
+    {
+      "offset": 32,
+      "size": 4,
+      "type": "u32",
+      "name": "burst_effect_a",
+      "evidence": "plain effect submit with three-word record (fn_800aa980)"
+    },
+    {
+      "offset": 36,
+      "size": 4,
+      "type": "u32",
+      "name": "burst_effect_b",
+      "evidence": "plain effect submit with three-word record (fn_800aa980)"
+    },
+    {
+      "offset": 40,
+      "size": 4,
+      "type": "u32",
+      "name": "landing_emitter_up",
+      "evidence": "emitter at this+0xC1C when speed_x > 0 (fn_800aabf0); also tested for non-zero"
+    },
+    {
+      "offset": 44,
+      "size": 4,
+      "type": "u32",
+      "name": "landing_emitter_down",
+      "evidence": "emitter at this+0xC1C when speed_x < 0 and 0x28 is set (fn_800aabf0)"
+    },
+    {
+      "offset": 48,
+      "size": 4,
+      "type": "u32",
+      "name": "splash_effect_pos",
+      "evidence": "plain effect submit when |speed_x| < window and unk_f4 > 0 (fn_800aabf0)"
+    },
+    {
+      "offset": 52,
+      "size": 4,
+      "type": "u32",
+      "name": "splash_effect_neg",
+      "evidence": "plain effect submit when |speed_x| < window and unk_f4 <= 0 (fn_800aabf0)"
+    },
+    {
+      "offset": 56,
+      "size": 4,
+      "type": "u32",
+      "name": "emitter_d44_effect",
+      "evidence": "handle submitted through emitter at this+0xD44 (fn_800aabf0)"
+    },
+    {
+      "offset": 72,
+      "size": 4,
+      "type": "u32",
+      "name": "emitter_af4_effect_b",
+      "evidence": "handle submitted through emitter at this+0xAF4 (fn_800aad70)"
+    }
+  ]
+}

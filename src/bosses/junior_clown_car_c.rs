@@ -42,8 +42,8 @@ pub unsafe fn fn_8069dbc0(actor: usize) -> usize {
     platform::write_u32(actor + DaJrClownC::OFFSET_VPTR, crate::platform::rel(0x807F_1B38));
     DaJrClownC::at(actor).set_unk_d70(crate::platform::rel(0x807F_1EF0));
     DaJrClownC::at(actor).set_unk_d74(actor as u32);
-    abi_call1!(0x802D_7AA0, actor + DaJrClownC::OFFSET_UNK_D98);
-    DaJrClownC::at(actor).set_unk_d98(crate::platform::rel(0x807E_2740));
+    abi_call1!(0x802D_7AA0, actor + DaJrClownC::OFFSET_EFFECT);
+    DaJrClownC::at(actor).set_effect(crate::platform::rel(0x807E_2740));
     actor
 }
 
@@ -80,7 +80,7 @@ pub unsafe fn fn_8069dbc0(actor: usize) -> usize {
 pub unsafe fn fn_8069dce0(actor: usize) {
     abi_call5!(
         0x8006_90C0,
-        actor + DEnJrClownBase::OFFSET_UNK_524,
+        actor + DEnJrClownBase::OFFSET_ALLOCATOR,
         0xFFFF_FFFF,
         platform::read_u32(0x8037_7C48),
         0,
@@ -94,108 +94,108 @@ pub unsafe fn fn_8069dce0(actor: usize) {
         crate::platform::rel(0x807F_1AE0u32),
         crate::platform::rel(0x807F_1AC8u32)
     );
-    DEnJrClownBase::at(actor).set_unk_540(resource);
+    DEnJrClownBase::at(actor).set_res_file(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + DEnJrClownBase::OFFSET_UNK_540, crate::platform::rel(0x807F_1AE0u32));
+    let model = abi_call2!(0x8023_9E30, actor + DEnJrClownBase::OFFSET_RES_FILE, crate::platform::rel(0x807F_1AE0u32));
     let mut model_binding = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
         0x8016_9D90,
-        actor + DEnJrClownBase::OFFSET_UNK_544,
+        actor + DEnJrClownBase::OFFSET_MODEL,
         model_binding.as_mut_ptr() as u32,
-        actor + DEnJrClownBase::OFFSET_UNK_524,
+        actor + DEnJrClownBase::OFFSET_ALLOCATOR,
         0x16B,
         1,
         0
     );
-    abi_call1!(0x8006_4BF0, actor + DEnJrClownBase::OFFSET_UNK_544);
-    abi_call2!(0x8016_A000, actor + DEnJrClownBase::OFFSET_UNK_544, actor + DaJrClownC::OFFSET_UNK_D70);
+    abi_call1!(0x8006_4BF0, actor + DEnJrClownBase::OFFSET_MODEL);
+    abi_call2!(0x8016_A000, actor + DEnJrClownBase::OFFSET_MODEL, actor + DaJrClownC::OFFSET_UNK_D70);
 
-    let launch = abi_call2!(0x8023_A0B0, actor + DEnJrClownBase::OFFSET_UNK_540, crate::platform::rel(0x807F_1AECu32));
+    let launch = abi_call2!(0x8023_A0B0, actor + DEnJrClownBase::OFFSET_RES_FILE, crate::platform::rel(0x807F_1AECu32));
     let mut launch_binding = crate::platform::GuestLocal::new( [model]);
     let mut launch_source = crate::platform::GuestLocal::new( [launch]);
     abi_call5!(
         0x8016_50D0,
-        actor + DEnJrClownBase::OFFSET_UNK_584,
+        actor + DEnJrClownBase::OFFSET_CHR_ANIM,
         launch_binding.as_mut_ptr() as u32,
         launch_source.as_mut_ptr() as u32,
-        actor + DEnJrClownBase::OFFSET_UNK_524,
+        actor + DEnJrClownBase::OFFSET_ALLOCATOR,
         0
     );
     let mut launch_slot = crate::platform::GuestLocal::new( [launch]);
     abi_call4!(
         0x8016_51F0,
-        actor + DEnJrClownBase::OFFSET_UNK_584,
-        actor + DEnJrClownBase::OFFSET_UNK_544,
+        actor + DEnJrClownBase::OFFSET_CHR_ANIM,
+        actor + DEnJrClownBase::OFFSET_MODEL,
         launch_slot.as_mut_ptr() as u32,
         1
     );
     call_f32_u32x2(
         0x8016_9F80,
         platform::read_f32(crate::platform::rel(0x807C_A1FC)),
-        (actor + DEnJrClownBase::OFFSET_UNK_544) as u32,
-        (actor + DEnJrClownBase::OFFSET_UNK_584) as u32,
+        (actor + DEnJrClownBase::OFFSET_MODEL) as u32,
+        (actor + DEnJrClownBase::OFFSET_CHR_ANIM) as u32,
     );
     call_f32_u32(
         0x8016_80E0,
         platform::read_f32(crate::platform::rel(0x807C_A1FC)),
-        (actor + DEnJrClownBase::OFFSET_UNK_584) as u32,
+        (actor + DEnJrClownBase::OFFSET_CHR_ANIM) as u32,
     );
 
-    let damage = abi_call2!(0x8023_A200, actor + DEnJrClownBase::OFFSET_UNK_540, crate::platform::rel(0x807F_1AF4u32));
+    let damage = abi_call2!(0x8023_A200, actor + DEnJrClownBase::OFFSET_RES_FILE, crate::platform::rel(0x807F_1AF4u32));
     DEnJrClownBase::at(actor).set_unk_5e8(damage);
 
     let mut damage_binding = crate::platform::GuestLocal::new( [model]);
     let mut damage_source = crate::platform::GuestLocal::new( [damage]);
     abi_call6!(
         0x8016_6830,
-        actor + DEnJrClownBase::OFFSET_UNK_5EC,
+        actor + DEnJrClownBase::OFFSET_TEX_PAT_ANIM,
         damage_binding.as_mut_ptr() as u32,
         damage_source.as_mut_ptr() as u32,
-        actor + DEnJrClownBase::OFFSET_UNK_524,
+        actor + DEnJrClownBase::OFFSET_ALLOCATOR,
         0,
         1
     );
     let mut damage_slot = crate::platform::GuestLocal::new( [DEnJrClownBase::at(actor).unk_5e8()]);
     abi_call5!(
         0x8016_6BD0,
-        actor + DEnJrClownBase::OFFSET_UNK_5EC,
-        actor + DEnJrClownBase::OFFSET_UNK_544,
+        actor + DEnJrClownBase::OFFSET_TEX_PAT_ANIM,
+        actor + DEnJrClownBase::OFFSET_MODEL,
         damage_slot.as_mut_ptr() as u32,
         0,
         1
     );
-    vmethod1(actor + DEnJrClownBase::OFFSET_UNK_544, 0x18, (actor + DEnJrClownBase::OFFSET_UNK_5EC) as u32);
+    vmethod1(actor + DEnJrClownBase::OFFSET_MODEL, 0x18, (actor + DEnJrClownBase::OFFSET_TEX_PAT_ANIM) as u32);
     call_f32_u32x2(
         0x8016_6F10,
         platform::read_f32(crate::platform::rel(0x807C_A1FC)),
-        (actor + DEnJrClownBase::OFFSET_UNK_5EC) as u32,
+        (actor + DEnJrClownBase::OFFSET_TEX_PAT_ANIM) as u32,
         0,
     );
     call_f32_u32x2(
         0x8016_6EF0,
         platform::read_f32(crate::platform::rel(0x807C_A1FC)),
-        (actor + DEnJrClownBase::OFFSET_UNK_5EC) as u32,
+        (actor + DEnJrClownBase::OFFSET_TEX_PAT_ANIM) as u32,
         0,
     );
 
-    let damage_clip = abi_call2!(0x8023_A190, actor + DEnJrClownBase::OFFSET_UNK_540, crate::platform::rel(0x807F_1AFCu32));
+    let damage_clip = abi_call2!(0x8023_A190, actor + DEnJrClownBase::OFFSET_RES_FILE, crate::platform::rel(0x807F_1AFCu32));
     let mut clip_binding = crate::platform::GuestLocal::new( [model]);
     let mut clip_source = crate::platform::GuestLocal::new( [damage_clip]);
     abi_call6!(
         0x8016_5C30,
-        actor + DEnJrClownBase::OFFSET_UNK_5BC,
+        actor + DEnJrClownBase::OFFSET_MAT_CLR_ANIM,
         clip_binding.as_mut_ptr() as u32,
         clip_source.as_mut_ptr() as u32,
-        actor + DEnJrClownBase::OFFSET_UNK_524,
+        actor + DEnJrClownBase::OFFSET_ALLOCATOR,
         0,
         1
     );
-    vmethod1(actor + DEnJrClownBase::OFFSET_UNK_544, 0x18, (actor + DEnJrClownBase::OFFSET_UNK_5BC) as u32);
+    vmethod1(actor + DEnJrClownBase::OFFSET_MODEL, 0x18, (actor + DEnJrClownBase::OFFSET_MAT_CLR_ANIM) as u32);
     let mut clip_slot = crate::platform::GuestLocal::new( [damage_clip]);
     abi_call5!(
         0x8016_5FD0,
-        actor + DEnJrClownBase::OFFSET_UNK_5BC,
-        actor + DEnJrClownBase::OFFSET_UNK_544,
+        actor + DEnJrClownBase::OFFSET_MAT_CLR_ANIM,
+        actor + DEnJrClownBase::OFFSET_MODEL,
         clip_slot.as_mut_ptr() as u32,
         0,
         1
@@ -203,16 +203,16 @@ pub unsafe fn fn_8069dce0(actor: usize) {
     call_f32_u32x2(
         0x8016_6310,
         platform::read_f32(crate::platform::rel(0x807C_A1FC)),
-        (actor + DEnJrClownBase::OFFSET_UNK_5BC) as u32,
+        (actor + DEnJrClownBase::OFFSET_MAT_CLR_ANIM) as u32,
         0,
     );
     call_f32_u32x2(
         0x8016_62F0,
         platform::read_f32(crate::platform::rel(0x807C_A1FC)),
-        (actor + DEnJrClownBase::OFFSET_UNK_5BC) as u32,
+        (actor + DEnJrClownBase::OFFSET_MAT_CLR_ANIM) as u32,
         0,
     );
-    abi_call1!(0x8006_90E0, actor + DEnJrClownBase::OFFSET_UNK_524);
+    abi_call1!(0x8006_90E0, actor + DEnJrClownBase::OFFSET_ALLOCATOR);
 }
 
 /// Releases the `koopa_clown` actor's transform block and optionally frees it.
@@ -476,7 +476,7 @@ pub unsafe fn fn_8069e9b0(actor: usize) {
     let mut transform = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 5]);
     abi_call3!(
         0x8016_8230,
-        actor + DEnJrClownBase::OFFSET_UNK_544,
+        actor + DEnJrClownBase::OFFSET_MODEL,
         3,
         transform.as_mut_ptr() as u32
     );
@@ -710,8 +710,8 @@ pub unsafe fn fn_8069f640(this: usize) {
     let one = platform::read_f32(crate::platform::rel(0x807C_A21C)); // 1.0
     let decay = platform::read_f32(crate::platform::rel(0x807C_A1CC)); // 0.9
 
-    vmethod0(this + DEnJrClownBase::OFFSET_UNK_544, 0x1C);
-    vmethod0(this + DEnJrClownBase::OFFSET_UNK_5EC, 0x14);
+    vmethod0(this + DEnJrClownBase::OFFSET_MODEL, 0x1C);
+    vmethod0(this + DEnJrClownBase::OFFSET_TEX_PAT_ANIM, 0x14);
 
     let speed = actor_method0_f32(this, 0x350);
     let gate_a = call_f32x2_u32(0x8015_F470, zero, speed, (this + DBaseActor::OFFSET_GRAVITY) as u32);
@@ -755,16 +755,16 @@ pub unsafe fn fn_8069f640(this: usize) {
     let state = DActor::at(this as usize).action_state();
     if state == 1 {
         if (gate_a & 1 & gate_b) != 0 {
-            let mut binding = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, this + DEnJrClownBase::OFFSET_UNK_540, crate::platform::rel(0x807F_1AECu32))]);
+            let mut binding = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, this + DEnJrClownBase::OFFSET_RES_FILE, crate::platform::rel(0x807F_1AECu32))]);
             abi_call4!(
                 0x8016_51F0,
-                this + DEnJrClownBase::OFFSET_UNK_584,
-                this + DEnJrClownBase::OFFSET_UNK_544,
+                this + DEnJrClownBase::OFFSET_CHR_ANIM,
+                this + DEnJrClownBase::OFFSET_MODEL,
                 binding.as_mut_ptr() as u32,
                 1
             );
-            call_f32_u32x2(0x8016_9F80, zero, (this + DEnJrClownBase::OFFSET_UNK_544) as u32, (this + DEnJrClownBase::OFFSET_UNK_584) as u32);
-            call_f32_u32(0x8016_80E0, one, (this + DEnJrClownBase::OFFSET_UNK_584) as u32);
+            call_f32_u32x2(0x8016_9F80, zero, (this + DEnJrClownBase::OFFSET_MODEL) as u32, (this + DEnJrClownBase::OFFSET_CHR_ANIM) as u32);
+            call_f32_u32(0x8016_80E0, one, (this + DEnJrClownBase::OFFSET_CHR_ANIM) as u32);
             let mut position = crate::platform::GuestLocal::new( [0u32; 2]);
             abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, this + DBaseActor::OFFSET_POS);
             abi_call4!(
@@ -785,15 +785,15 @@ pub unsafe fn fn_8069f640(this: usize) {
             DActor::at(this as usize).set_action_state(state + 1);
         }
     } else if state == 2 {
-        if crate::platform::guest_fn!(0x8016_90E0, fn(u32, f32) -> u32)((this + DEnJrClownBase::OFFSET_UNK_584) as u32, platform::read_f32(crate::platform::rel(0x807C_A244))) != 0 {
-            call_f32_u32(0x8016_8FE0, platform::read_f32(crate::platform::rel(0x807C_A244)), (this + DEnJrClownBase::OFFSET_UNK_584) as u32);
-            call_f32_u32(0x8016_80E0, zero, (this + DEnJrClownBase::OFFSET_UNK_584) as u32);
+        if crate::platform::guest_fn!(0x8016_90E0, fn(u32, f32) -> u32)((this + DEnJrClownBase::OFFSET_CHR_ANIM) as u32, platform::read_f32(crate::platform::rel(0x807C_A244))) != 0 {
+            call_f32_u32(0x8016_8FE0, platform::read_f32(crate::platform::rel(0x807C_A244)), (this + DEnJrClownBase::OFFSET_CHR_ANIM) as u32);
+            call_f32_u32(0x8016_80E0, zero, (this + DEnJrClownBase::OFFSET_CHR_ANIM) as u32);
             DEn::at(this as usize).set_timer_0(0x14);
             DActor::at(this as usize).set_action_state(state + 1);
         }
     } else if state == 3 {
         if DEn::at(this as usize).timer_0() == 0 {
-            let holder = this + DaJrClownC::OFFSET_UNK_D98;
+            let holder = this + DaJrClownC::OFFSET_EFFECT;
             let show = ptr_at(ptr_at(holder) + 0xA4);
             abi_call4!(show, holder, crate::platform::rel(0x807F_1B1Cu32), 0, this + DBaseActor::OFFSET_MATRIX);
             let mut position = crate::platform::GuestLocal::new( [0u32; 2]);
@@ -805,12 +805,12 @@ pub unsafe fn fn_8069f640(this: usize) {
                 position.as_mut_ptr() as u32,
                 0
             );
-            call_f32_u32(0x8016_80E0, one, (this + DEnJrClownBase::OFFSET_UNK_584) as u32);
+            call_f32_u32(0x8016_80E0, one, (this + DEnJrClownBase::OFFSET_CHR_ANIM) as u32);
             DActor::at(this as usize).set_action_state(state + 1);
         }
     } else if state == 4 {
         abi_call1!(crate::platform::rel(0x8069_E5F0), this);
-        if crate::platform::guest_fn!(0x8016_90E0, fn(u32, f32) -> u32)((this + DEnJrClownBase::OFFSET_UNK_584) as u32, platform::read_f32(crate::platform::rel(0x807C_A248))) != 0 {
+        if crate::platform::guest_fn!(0x8016_90E0, fn(u32, f32) -> u32)((this + DEnJrClownBase::OFFSET_CHR_ANIM) as u32, platform::read_f32(crate::platform::rel(0x807C_A248))) != 0 {
             actor_method1(this, 0xD4, crate::platform::rel(0x8082_B878));
         }
     }
@@ -847,8 +847,8 @@ pub unsafe fn fn_8069fab0(this: usize) {
     let one = platform::read_f32(crate::platform::rel(0x807C_A21C)); // 1.0
     let decay = platform::read_f32(crate::platform::rel(0x807C_A1CC)); // 0.9
 
-    vmethod0(this + DEnJrClownBase::OFFSET_UNK_544, 0x1C);
-    abi_call2!(0x8016_6280, this + DEnJrClownBase::OFFSET_UNK_5BC, 0);
+    vmethod0(this + DEnJrClownBase::OFFSET_MODEL, 0x1C);
+    abi_call2!(0x8016_6280, this + DEnJrClownBase::OFFSET_MAT_CLR_ANIM, 0);
 
     if DBaseActor::at(this as usize).pos().y() < DEnJrClownBase::at(this).unk_76c()
         && DBaseActor::at(this as usize).speed().y() < platform::read_f32(crate::platform::rel(0x807C_A194))
@@ -899,16 +899,16 @@ pub unsafe fn fn_8069fab0(this: usize) {
     let state = DActor::at(this as usize).action_state();
     if state == 1 {
         if (gate_a & 1 & gate_b) != 0 {
-            let mut binding = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, this + DEnJrClownBase::OFFSET_UNK_540, crate::platform::rel(0x807F_1B28u32))]);
+            let mut binding = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, this + DEnJrClownBase::OFFSET_RES_FILE, crate::platform::rel(0x807F_1B28u32))]);
             abi_call4!(
                 0x8016_51F0,
-                this + DEnJrClownBase::OFFSET_UNK_584,
-                this + DEnJrClownBase::OFFSET_UNK_544,
+                this + DEnJrClownBase::OFFSET_CHR_ANIM,
+                this + DEnJrClownBase::OFFSET_MODEL,
                 binding.as_mut_ptr() as u32,
                 1
             );
-            call_f32_u32x2(0x8016_9F80, zero, (this + DEnJrClownBase::OFFSET_UNK_544) as u32, (this + DEnJrClownBase::OFFSET_UNK_584) as u32);
-            call_f32_u32(0x8016_80E0, one, (this + DEnJrClownBase::OFFSET_UNK_584) as u32);
+            call_f32_u32x2(0x8016_9F80, zero, (this + DEnJrClownBase::OFFSET_MODEL) as u32, (this + DEnJrClownBase::OFFSET_CHR_ANIM) as u32);
+            call_f32_u32(0x8016_80E0, one, (this + DEnJrClownBase::OFFSET_CHR_ANIM) as u32);
             let mut position = crate::platform::GuestLocal::new( [0u32; 2]);
             abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, this + DBaseActor::OFFSET_POS);
             abi_call4!(
@@ -929,15 +929,15 @@ pub unsafe fn fn_8069fab0(this: usize) {
             DActor::at(this as usize).set_action_state(state + 1);
         }
     } else if state == 2 {
-        if crate::platform::guest_fn!(0x8016_90E0, fn(u32, f32) -> u32)((this + DEnJrClownBase::OFFSET_UNK_584) as u32, platform::read_f32(crate::platform::rel(0x807C_A24C))) != 0 {
-            call_f32_u32(0x8016_8FE0, platform::read_f32(crate::platform::rel(0x807C_A24C)), (this + DEnJrClownBase::OFFSET_UNK_584) as u32);
-            call_f32_u32(0x8016_80E0, zero, (this + DEnJrClownBase::OFFSET_UNK_584) as u32);
+        if crate::platform::guest_fn!(0x8016_90E0, fn(u32, f32) -> u32)((this + DEnJrClownBase::OFFSET_CHR_ANIM) as u32, platform::read_f32(crate::platform::rel(0x807C_A24C))) != 0 {
+            call_f32_u32(0x8016_8FE0, platform::read_f32(crate::platform::rel(0x807C_A24C)), (this + DEnJrClownBase::OFFSET_CHR_ANIM) as u32);
+            call_f32_u32(0x8016_80E0, zero, (this + DEnJrClownBase::OFFSET_CHR_ANIM) as u32);
             DEn::at(this as usize).set_timer_0(0x14);
             DActor::at(this as usize).set_action_state(state + 1);
         }
     } else if state == 3 {
         if DEn::at(this as usize).timer_0() == 0 {
-            let holder = this + DaJrClownC::OFFSET_UNK_D98;
+            let holder = this + DaJrClownC::OFFSET_EFFECT;
             let show = ptr_at(ptr_at(holder) + 0xA4);
             abi_call4!(show, holder, crate::platform::rel(0x807F_1B1Cu32), 0, this + DBaseActor::OFFSET_MATRIX);
             let mut position = crate::platform::GuestLocal::new( [0u32; 2]);
@@ -949,12 +949,12 @@ pub unsafe fn fn_8069fab0(this: usize) {
                 position.as_mut_ptr() as u32,
                 0
             );
-            call_f32_u32(0x8016_80E0, one, (this + DEnJrClownBase::OFFSET_UNK_584) as u32);
+            call_f32_u32(0x8016_80E0, one, (this + DEnJrClownBase::OFFSET_CHR_ANIM) as u32);
             DActor::at(this as usize).set_action_state(state + 1);
         }
     } else if state == 4 {
         abi_call1!(crate::platform::rel(0x8069_E5F0), this);
-        if crate::platform::guest_fn!(0x8016_90E0, fn(u32, f32) -> u32)((this + DEnJrClownBase::OFFSET_UNK_584) as u32, platform::read_f32(crate::platform::rel(0x807C_A250))) != 0 {
+        if crate::platform::guest_fn!(0x8016_90E0, fn(u32, f32) -> u32)((this + DEnJrClownBase::OFFSET_CHR_ANIM) as u32, platform::read_f32(crate::platform::rel(0x807C_A250))) != 0 {
             actor_method1(this, 0xD4, crate::platform::rel(0x8082_B878));
         }
     }
@@ -988,8 +988,8 @@ pub unsafe fn fn_8069fab0(this: usize) {
 pub unsafe fn fn_806a0290(this: usize) {
     let zero = platform::read_f32(crate::platform::rel(0x807C_A1FC)); // 0.0
 
-    vmethod0(this + DEnJrClownBase::OFFSET_UNK_544, 0x1C);
-    abi_call2!(0x8016_6280, this + DEnJrClownBase::OFFSET_UNK_5BC, 0);
+    vmethod0(this + DEnJrClownBase::OFFSET_MODEL, 0x1C);
+    abi_call2!(0x8016_6280, this + DEnJrClownBase::OFFSET_MAT_CLR_ANIM, 0);
 
     let step = platform::read_u8(0x8042_C1A0 + DActor::at(this as usize).facing() as usize) as i8;
     let height = platform::read_f32(crate::platform::rel(0x807C_A23C)) * step as f32;
@@ -1056,7 +1056,7 @@ pub unsafe fn fn_806a0290(this: usize) {
         let rotate = actor_method(this, 0x374);
         let rotate_method = crate::platform::guest_fn!(rotate, fn(f32, u32) -> u32);
         rotate_method(delta as f32, this as u32);
-        if abi_call1!(0x8016_9020, this + DEnJrClownBase::OFFSET_UNK_584) != 0 {
+        if abi_call1!(0x8016_9020, this + DEnJrClownBase::OFFSET_CHR_ANIM) != 0 {
             DBaseActor::at(this as usize).speed().set_x(zero);
             DaJrClownC::at(this).set_unk_d86(0);
             DBaseActor::at(this as usize).angle().set_y((target as u16) as i16);
@@ -1116,7 +1116,7 @@ pub unsafe fn fn_8069f560(this: usize) {
 
     // unknown: 0x80168180(this+0x544, 2, out) fills a 3x4 float matrix.
     let mut matrix = crate::platform::GuestLocal::new( [0.0f32; 12]);
-    abi_call3!(0x8016_8180, this + DEnJrClownBase::OFFSET_UNK_544, 2, matrix.as_mut_ptr());
+    abi_call3!(0x8016_8180, this + DEnJrClownBase::OFFSET_MODEL, 2, matrix.as_mut_ptr());
 
     for i in 0..3usize {
         // observed: column `i` is `matrix[i]`, `matrix[4+i]`, `matrix[8+i]`.
@@ -1189,7 +1189,7 @@ pub unsafe fn fn_8069f9d0(this: usize) {
 pub unsafe fn fn_8069e5f0(this: usize) {
     // unknown: 0x80168180(this+0x544, 2, out) fills a 3x4 float matrix.
     let mut matrix = crate::platform::GuestLocal::new( [0.0f32; 12]);
-    abi_call3!(0x8016_8180, this + DEnJrClownBase::OFFSET_UNK_544, 2, matrix.as_mut_ptr());
+    abi_call3!(0x8016_8180, this + DEnJrClownBase::OFFSET_MODEL, 2, matrix.as_mut_ptr());
 
     for i in 0..3usize {
         let mut column = crate::platform::GuestLocal::new( [matrix[i], matrix[4 + i], matrix[8 + i]]);
@@ -1201,8 +1201,8 @@ pub unsafe fn fn_8069e5f0(this: usize) {
     }
 
     // unknown: vmethod(this+0xD98, 0xB4)(this+0xD98, &matrix) receives the block.
-    let submit = ptr_at((DaJrClownC::at(this).unk_d98() as usize) + 0xB4);
-    abi_call2!(submit, this + DaJrClownC::OFFSET_UNK_D98, matrix.as_ptr());
+    let submit = ptr_at((DaJrClownC::at(this).effect() as usize) + 0xB4);
+    abi_call2!(submit, this + DaJrClownC::OFFSET_EFFECT, matrix.as_ptr());
 }
 
 /// Per-frame shot update: gates on the shot-owner's two virtual queries, steps
@@ -1244,7 +1244,7 @@ pub unsafe fn fn_8069e5f0(this: usize) {
 /// virtual results only through `== 0`, so the boolean is kept.
 pub unsafe fn fn_8069ff00(this: usize) {
     abi_call1!(crate::platform::rel(0x8069_E5F0), this);
-    vmethod0(this + DEnJrClownBase::OFFSET_UNK_544, 0x1C);
+    vmethod0(this + DEnJrClownBase::OFFSET_MODEL, 0x1C);
 
     let owner = actor_method0(this, 0x2DC) as usize;
     let inner = platform::read_u32(owner + 0x5F8) as usize;
@@ -1276,7 +1276,7 @@ pub unsafe fn fn_8069ff00(this: usize) {
     }
     abi_call2!(0x8006_FA40, this + DActor::OFFSET_BC, 0);
 
-    if abi_call1!(0x8016_9020, this + DEnJrClownBase::OFFSET_UNK_584) != 0 {
+    if abi_call1!(0x8016_9020, this + DEnJrClownBase::OFFSET_CHR_ANIM) != 0 {
         actor_method1(this, 0xD4, crate::platform::rel(0x8082_B734));
     }
 }

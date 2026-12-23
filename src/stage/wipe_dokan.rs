@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DBaseActor, DWipeDokan, SLytPaneS, SPlayerIndexGlobalS};
 use crate::ui::hud::*;
 
 
@@ -43,9 +44,9 @@ pub unsafe fn fn_8001bb90(this: usize, colour: usize, status: u32) -> usize {
         status,
     );
     platform::write_u32(this, VT_WIPE_DOKAN);
-    platform::call1(FN_800C8950, p32(this + 0x14));
+    platform::call1(FN_800C8950, p32(this + DWipeDokan::OFFSET_UNK_14));
     platform::write_u32(SDA_BASE - 0x5A48, p32(this));
-    platform::write_u8(this + 0x1B8, 0);
+    DWipeDokan::at(this).set_unk_1b8(0);
     this
 }
 
@@ -76,48 +77,49 @@ pub unsafe fn fn_8001bb90(this: usize, colour: usize, status: u32) -> usize {
 /// medium - the layout names and four-element binds are literal, but the
 /// `SDA_BASE - 0x7EB8` bind table is unnamed.
 pub unsafe fn fn_8001bc60(this: usize) -> u32 {
-    if platform::read_u8(this + 0x1B8) != 0 {
+    let wipe_dokan = DWipeDokan::at(this);
+    if wipe_dokan.unk_1b8() != 0 {
         return 1;
     }
-    let archive = platform::call3(FN_800C8CB0, p32(this + 0x14), p32(S_WIPE_DOKAN_ARC), 0);
+    let archive = platform::call3(FN_800C8CB0, p32(this + DWipeDokan::OFFSET_UNK_14), p32(S_WIPE_DOKAN_ARC), 0);
     if archive == 0 {
         return 0;
     }
     let set_layout = vtable_method(this, 0x1C, 0x14);
     platform::call3(
         set_layout,
-        p32(this + 0x14),
+        p32(this + DWipeDokan::OFFSET_UNK_14),
         p32(S_WIPE_DOKAN_BRLYT),
         0,
     );
     platform::call3(
         FN_800C8FB0,
-        p32(this + 0x14),
+        p32(this + DWipeDokan::OFFSET_UNK_14),
         p32(TABLE_WIPE_DOKAN_ANIMS),
         4,
     );
     platform::call4(
         FN_800C90F0,
-        p32(this + 0x14),
+        p32(this + DWipeDokan::OFFSET_UNK_14),
         p32(TABLE_WIPE_DOKAN_PANES),
         p32(TABLE_WIPE_DOKAN_RES),
         4,
     );
-    let root = platform::call1(FN_80007220, p32(this + 0x14));
-    platform::write_u32(this + 0x1AC, root);
+    let root = platform::call1(FN_80007220, p32(this + DWipeDokan::OFFSET_UNK_14));
+    wipe_dokan.set_unk_1ac(root);
     platform::call4(
         FN_800C8E40,
-        p32(this + 0x14),
+        p32(this + DWipeDokan::OFFSET_UNK_14),
         p32(TABLE_WIPE_DOKAN_BIND),
-        p32(this + 0x1B0),
+        p32(this + DWipeDokan::OFFSET_UNK_1B0),
         1,
     );
-    platform::write_u8(this + 0x1B8, 1);
-    platform::call1(FN_800C9500, p32(this + 0x14));
-    let pane = platform::read_u32(this + 0x1AC) as usize;
-    platform::write_u8(pane + 0xBB, platform::read_u8(pane + 0xBB) & 0xFE);
-    platform::write_u8(this + 0x20, 0x9A);
-    platform::write_u32(this + 0x1B4, 3);
+    wipe_dokan.set_unk_1b8(1);
+    platform::call1(FN_800C9500, p32(this + DWipeDokan::OFFSET_UNK_14));
+    let pane = wipe_dokan.unk_1ac() as usize;
+    SLytPaneS::at(pane as usize).set_flags(SLytPaneS::at(pane as usize).flags() & 0xFE);
+    wipe_dokan.set_unk_20(0x9A);
+    wipe_dokan.set_unk_1b4(3);
     1
 }
 
@@ -149,7 +151,7 @@ pub unsafe fn fn_8001bc60(this: usize) -> u32 {
 /// meaning of `+0x80` and `+0xB0` is unknown.
 pub unsafe fn fn_8001bf20() -> bool {
     let global = platform::read_u32(G_SDA_59EC) as usize;
-    let index = platform::read_i32(global + 0x80);
+    let index = SPlayerIndexGlobalS::at(global as usize).player_index();
     if index < 0 {
         return false;
     }
@@ -162,5 +164,5 @@ pub unsafe fn fn_8001bf20() -> bool {
     }
 
     let delta = call_f32_0(FN_800B30E0);
-    (delta as f64) < (read_f32(record + 0xB0) as f64)
+    (delta as f64) < (DBaseActor::at(record as usize).pos().y() as f64)
 }

@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActorState};
 use crate::game::bases::*;
 
 
@@ -38,7 +39,7 @@ pub unsafe fn fn_80751460() -> usize {
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
         abi_call1!(0x8006_6FC0, actor);
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x8081_2A20));
+        platform::write_u32(actor + DActorState::OFFSET_VPTR, crate::platform::rel(0x8081_2A20));
     }
     actor
 }

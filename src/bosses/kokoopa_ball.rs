@@ -51,7 +51,7 @@ pub unsafe fn fn_806b5ce0(actor: usize) {
     DaKokoopaBall::at(actor).set_unk_6c8(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_AA64))));
     DaKokoopaBall::at(actor).set_unk_6d8(actor_method0_f32(actor, 0x28C));
 
-    abi_call1!(0x8007_F900, actor + DaKokoopaBall::OFFSET_UNK_5E0);
+    abi_call1!(0x8007_F900, actor + DaKokoopaBall::OFFSET_BG_COLLISION);
 
     let mut sample = crate::platform::GuestLocal::new( [0u32; 2]);
     abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);

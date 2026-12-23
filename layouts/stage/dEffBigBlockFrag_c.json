@@ -1,0 +1,175 @@
+{
+  "name": "dEffBigBlockFrag_c",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4",
+      "evidence": "accessed as u32 in eff_big_block_frag.rs"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_8",
+      "evidence": "accessed as u32 in eff_big_block_frag.rs"
+    },
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_c",
+      "evidence": "accessed as u32 in eff_big_block_frag.rs"
+    },
+    {
+      "offset": 16,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_10",
+      "evidence": "accessed as u32 in eff_big_block_frag.rs"
+    },
+    {
+      "offset": 20,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_14",
+      "evidence": "accessed as u32 in eff_big_block_frag.rs"
+    },
+    {
+      "offset": 24,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_18",
+      "evidence": "accessed as u32 in eff_big_block_frag.rs"
+    },
+    {
+      "offset": 40,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_28",
+      "evidence": "address taken in eff_big_block_frag.rs (sub-object)"
+    },
+    {
+      "offset": 52,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_34",
+      "evidence": "accessed as u16 in eff_big_block_frag.rs"
+    },
+    {
+      "offset": 54,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_36",
+      "evidence": "accessed as u16 in eff_big_block_frag.rs"
+    },
+    {
+      "offset": 56,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_38",
+      "evidence": "accessed as u16 in eff_big_block_frag.rs"
+    },
+    {
+      "offset": 68,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_44",
+      "evidence": "accessed as u32 in eff_big_block_frag.rs"
+    },
+    {
+      "offset": 72,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_48",
+      "evidence": "accessed as u16 in eff_big_block_frag.rs"
+    },
+    {
+      "offset": 80,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_50",
+      "evidence": "accessed as u32 in eff_big_block_frag.rs"
+    },
+    {
+      "offset": 84,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_54",
+      "evidence": "address taken in eff_big_block_frag.rs (sub-object)"
+    },
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_60",
+      "evidence": "address taken in eff_big_block_frag.rs (sub-object)"
+    },
+    {
+      "offset": 124,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_7c",
+      "evidence": "accessed as u32 in eff_big_block_frag.rs"
+    },
+    {
+      "offset": 128,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_80",
+      "evidence": "address taken in eff_big_block_frag.rs (sub-object)"
+    },
+    {
+      "offset": 384,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_180",
+      "evidence": "address taken in eff_big_block_frag.rs (sub-object)"
+    },
+    {
+      "offset": 560,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_230",
+      "evidence": "address taken in eff_big_block_frag.rs (sub-object)"
+    },
+    {
+      "offset": 672,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2a0",
+      "evidence": "address taken in eff_big_block_frag.rs (sub-object)"
+    },
+    {
+      "offset": 676,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2a4",
+      "evidence": "accessed as u32 in eff_big_block_frag.rs"
+    },
+    {
+      "offset": 680,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2a8",
+      "evidence": "accessed as u32 in eff_big_block_frag.rs"
+    },
+    {
+      "offset": 720,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_2d0",
+      "evidence": "accessed as i32 in eff_big_block_frag.rs"
+    },
+    {
+      "offset": 728,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2d8",
+      "evidence": "accessed as u32 in eff_big_block_frag.rs"
+    }
+  ]
+}

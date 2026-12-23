@@ -1,0 +1,6 @@
+{
+  "name": "daShipWindow_c",
+  "base": "dActorState_c",
+  "size": null,
+  "fields": []
+}

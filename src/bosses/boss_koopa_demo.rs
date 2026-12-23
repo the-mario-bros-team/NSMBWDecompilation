@@ -238,16 +238,16 @@ pub unsafe fn fn_8065f910(this: usize) {
                 );
                 platform::write_i32(p101 + 0x380, 2);
 
-                let viewport = this + DaBossKoopaDemo::OFFSET_UNK_9C20;
+                let viewport = this + DaBossKoopaDemo::OFFSET_DISP_9C20;
                 DaBossKoopaDemo::at(this).set_unk_9c2c(call_f32_1(0x800E_7E20, viewport as u32));
-                DaBossKoopaDemo::at(this).set_unk_9c30(platform::read_f32(crate::platform::rel(0x807C_8B20)));
+                DaBossKoopaDemo::at(this).set_disp_9c30(platform::read_f32(crate::platform::rel(0x807C_8B20)));
                 DaBossKoopaDemo::at(this).set_unk_9c34(call_f32_1(0x800E_7EE0, viewport as u32));
-                DaBossKoopaDemo::at(this).set_unk_9c38(call_f32_1(0x800E_7EE0, viewport as u32)
+                DaBossKoopaDemo::at(this).set_disp_9c38(call_f32_1(0x800E_7EE0, viewport as u32)
                         + call_f32_1(0x800E_7E30, viewport as u32)
                         - platform::read_f32(crate::platform::rel(0x807C_8B24))
-                            * DaBossKoopaDemo::at(this).unk_9c30());
+                            * DaBossKoopaDemo::at(this).disp_9c30());
                 DaBossKoopaDemo::at(this).set_unk_9c44(call_f32_1(0x800E_80D0, viewport as u32));
-                DaBossKoopaDemo::at(this).set_unk_9c48(DBaseActor::at(this as usize).pos().y() + platform::read_f32(crate::platform::rel(0x807E_7350)));
+                DaBossKoopaDemo::at(this).set_disp_9c48(DBaseActor::at(this as usize).pos().y() + platform::read_f32(crate::platform::rel(0x807E_7350)));
 
                 abi_call2!(0x8005_B5D0, camera, 1);
                 platform::write_u8(platform::read_u32(0x8042_A070) as usize + 0xC, 0);
@@ -277,12 +277,12 @@ pub unsafe fn fn_8065f910(this: usize) {
                 ((cap.as_mut_ptr() as *mut i32)) as u32,
             );
 
-            call_f32_u32x2(crate::platform::rel(0x8065_C210), frac, (this + DaBossKoopaDemo::OFFSET_UNK_9C2C) as u32, (this + DaBossKoopaDemo::OFFSET_UNK_9C30) as u32);
-            call_f32_u32(0x800E_7DE0, DaBossKoopaDemo::at(this).unk_9c30(), (this + DaBossKoopaDemo::OFFSET_UNK_9C20) as u32);
-            call_f32_u32x2(crate::platform::rel(0x8065_C210), frac, (this + DaBossKoopaDemo::OFFSET_UNK_9C34) as u32, (this + DaBossKoopaDemo::OFFSET_UNK_9C38) as u32);
-            call_f32_u32(0x800E_7ED0, DaBossKoopaDemo::at(this).unk_9c38(), (this + DaBossKoopaDemo::OFFSET_UNK_9C20) as u32);
-            call_f32_u32x2(crate::platform::rel(0x8065_C210), frac, (this + DaBossKoopaDemo::OFFSET_UNK_9C44) as u32, (this + DaBossKoopaDemo::OFFSET_UNK_9C48) as u32);
-            call_f32_u32(0x800E_80C0, DaBossKoopaDemo::at(this).unk_9c48(), (this + DaBossKoopaDemo::OFFSET_UNK_9C20) as u32);
+            call_f32_u32x2(crate::platform::rel(0x8065_C210), frac, (this + DaBossKoopaDemo::OFFSET_UNK_9C2C) as u32, (this + DaBossKoopaDemo::OFFSET_DISP_9C30) as u32);
+            call_f32_u32(0x800E_7DE0, DaBossKoopaDemo::at(this).disp_9c30(), (this + DaBossKoopaDemo::OFFSET_DISP_9C20) as u32);
+            call_f32_u32x2(crate::platform::rel(0x8065_C210), frac, (this + DaBossKoopaDemo::OFFSET_UNK_9C34) as u32, (this + DaBossKoopaDemo::OFFSET_DISP_9C38) as u32);
+            call_f32_u32(0x800E_7ED0, DaBossKoopaDemo::at(this).disp_9c38(), (this + DaBossKoopaDemo::OFFSET_DISP_9C20) as u32);
+            call_f32_u32x2(crate::platform::rel(0x8065_C210), frac, (this + DaBossKoopaDemo::OFFSET_UNK_9C44) as u32, (this + DaBossKoopaDemo::OFFSET_DISP_9C48) as u32);
+            call_f32_u32(0x800E_80C0, DaBossKoopaDemo::at(this).disp_9c48(), (this + DaBossKoopaDemo::OFFSET_DISP_9C20) as u32);
 
             let p101 = abi_call2!(0x8016_2D50, 0x101, 0) as usize;
             let below = DaBossKoopaDemo::at(this).unk_3d0() < *cap;
@@ -302,9 +302,9 @@ pub unsafe fn fn_8065f910(this: usize) {
             }
 
             abi_call1!(0x800D_8A80, effects);
-            call_f32_u32(0x800E_7DE0, DaBossKoopaDemo::at(this).unk_9c30(), (this + DaBossKoopaDemo::OFFSET_UNK_9C20) as u32);
-            call_f32_u32(0x800E_7ED0, DaBossKoopaDemo::at(this).unk_9c38(), (this + DaBossKoopaDemo::OFFSET_UNK_9C20) as u32);
-            call_f32_u32(0x800E_80C0, DaBossKoopaDemo::at(this).unk_9c48(), (this + DaBossKoopaDemo::OFFSET_UNK_9C20) as u32);
+            call_f32_u32(0x800E_7DE0, DaBossKoopaDemo::at(this).disp_9c30(), (this + DaBossKoopaDemo::OFFSET_DISP_9C20) as u32);
+            call_f32_u32(0x800E_7ED0, DaBossKoopaDemo::at(this).disp_9c38(), (this + DaBossKoopaDemo::OFFSET_DISP_9C20) as u32);
+            call_f32_u32(0x800E_80C0, DaBossKoopaDemo::at(this).disp_9c48(), (this + DaBossKoopaDemo::OFFSET_DISP_9C20) as u32);
             if skip {
                 // observed 0x80660160: same `r3` hand-off from `0x80162D50`.
                 let spawned = abi_call2!(0x8016_2D50, 0x102, 0);
@@ -617,7 +617,7 @@ pub unsafe fn fn_806601b0(position: usize, low: usize, high: usize) -> f32 {
 /// so their roles stay `// unknown:`. The `0x802DCD58`/`0x802DCDA4` prologue and
 /// epilogue are the `_savegpr`/`_restgpr` compiler helpers and are not emitted.
 pub unsafe fn fn_8065dd50(this: usize) {
-    let moving = this + DaBossKoopaDemo::OFFSET_UNK_9C20;
+    let moving = this + DaBossKoopaDemo::OFFSET_DISP_9C20;
     // observed: entry `lbz 0x3F4(r28)` + `neg`/`or`/`rlwinm` at 0x8065DD94
     let flag = platform::read_u8(crate::platform::rel(0x807E_72B4)) != 0;
 
@@ -746,9 +746,9 @@ pub unsafe fn fn_8065dd50(this: usize) {
 
             DaBossKoopaDemo::at(this).set_unk_9c34(f32_of_obj(0x800E_7EE0, moving));
             let half = f32_of_obj(0x800E_7E30, moving) * 0.5;
-            DaBossKoopaDemo::at(this).set_unk_9c38(1088.0 + (DBaseActor::at(this as usize).pos().x() - half));
+            DaBossKoopaDemo::at(this).set_disp_9c38(1088.0 + (DBaseActor::at(this as usize).pos().x() - half));
             DaBossKoopaDemo::at(this).set_unk_9c44(f32_of_obj(0x800E_80D0, moving));
-            DaBossKoopaDemo::at(this).set_unk_9c48(DBaseActor::at(this as usize).pos().y() + 240.0);
+            DaBossKoopaDemo::at(this).set_disp_9c48(DBaseActor::at(this as usize).pos().y() + 240.0);
             platform::write_u32(platform::read_u32(0x8042_9F10) as usize + 0x15C, 1);
             DaBossKoopaDemo::at(this).set_unk_3d0(0xFFFF_FFFFu32 as i32);
             DaBossKoopaDemo::at(this).set_unk_3e0(1);
@@ -779,13 +779,13 @@ pub unsafe fn fn_8065dd50(this: usize) {
         // observed: `f1 = +0x9C38` with `f2 = 2.0`, then `+0x9C48` with `0.5`
         let window_a = call_f32x2_u32(
             0x800E_7E50,
-            DaBossKoopaDemo::at(this).unk_9c38(),
+            DaBossKoopaDemo::at(this).disp_9c38(),
             2.0, // observed: 0x807E72BC
             moving as u32,
         );
         let window_b = call_f32x2_u32(
             0x800E_8030,
-            DaBossKoopaDemo::at(this).unk_9c48(),
+            DaBossKoopaDemo::at(this).disp_9c48(),
             0.5, // observed: 0x807E72C4
             moving as u32,
         );
@@ -848,8 +848,8 @@ pub unsafe fn fn_8065dd50(this: usize) {
         }
 
         if window_a != 0 && window_b != 0 && holding {
-            call_f32_u32(0x800E_7ED0, DaBossKoopaDemo::at(this).unk_9c38(), moving as u32);
-            call_f32_u32(0x800E_80C0, DaBossKoopaDemo::at(this).unk_9c48(), moving as u32);
+            call_f32_u32(0x800E_7ED0, DaBossKoopaDemo::at(this).disp_9c38(), moving as u32);
+            call_f32_u32(0x800E_80C0, DaBossKoopaDemo::at(this).disp_9c48(), moving as u32);
             let slot = platform::read_u32(platform::read_u32(this + DActorState::OFFSET_STATE_MGR) as usize + 0x18) as usize;
             abi_call2!(slot, this + DActorState::OFFSET_STATE_MGR, crate::platform::rel(0x8082_8D5Cu32));
         }
@@ -1173,7 +1173,7 @@ pub unsafe fn fn_80661070(this: usize) {
         ready
     }
 
-    let moving = this + DaBossKoopaDemo::OFFSET_UNK_9C20;
+    let moving = this + DaBossKoopaDemo::OFFSET_DISP_9C20;
     let state = DaBossKoopaDemo::at(this).unk_3e0() as u32;
 
     match state {
@@ -1248,13 +1248,13 @@ pub unsafe fn fn_80661070(this: usize) {
 
                 let target = abi_call2!(0x8016_2D50, 0x103, 0) as usize;
                 DaBossKoopaDemo::at(this).set_unk_9c2c(f32_of_obj(0x800E_7E20, moving));
-                DaBossKoopaDemo::at(this).set_unk_9c30(224.0); // observed: 0x807C8B34
+                DaBossKoopaDemo::at(this).set_disp_9c30(224.0); // observed: 0x807C8B34
                 DaBossKoopaDemo::at(this).set_unk_9c34(f32_of_obj(0x800E_7EE0, moving));
-                let span = DaBossKoopaDemo::at(this).unk_9c30();
-                DaBossKoopaDemo::at(this).set_unk_9c38(DBaseActor::at(target).pos().x()
+                let span = DaBossKoopaDemo::at(this).disp_9c30();
+                DaBossKoopaDemo::at(this).set_disp_9c38(DBaseActor::at(target).pos().x()
                         - 0.5 * (1.8225 * span));
                 DaBossKoopaDemo::at(this).set_unk_9c44(f32_of_obj(0x800E_80D0, moving));
-                DaBossKoopaDemo::at(this).set_unk_9c48(-144.0 + (DBaseActor::at(this as usize).pos().y() + span));
+                DaBossKoopaDemo::at(this).set_disp_9c48(-144.0 + (DBaseActor::at(this as usize).pos().y() + span));
 
                 abi_call1!(0x8005_C930, platform::read_u32(0x8042_9C94));
                 platform::write_u32(platform::read_u32(0x8042_9F10) as usize + 0x15C, 2);
@@ -1326,11 +1326,11 @@ pub unsafe fn fn_80661070(this: usize) {
                     crate::platform::rel(0x807E_6E70), // observed: 0
                     high.as_mut_ptr() as usize,
                 );
-                let x = fn_8065c210(t, this + DaBossKoopaDemo::OFFSET_UNK_9C2C, this + DaBossKoopaDemo::OFFSET_UNK_9C30);
+                let x = fn_8065c210(t, this + DaBossKoopaDemo::OFFSET_UNK_9C2C, this + DaBossKoopaDemo::OFFSET_DISP_9C30);
                 call_f32_u32(0x800E_7DE0, x, moving as u32);
-                let y = fn_8065c210(t, this + DaBossKoopaDemo::OFFSET_UNK_9C34, this + DaBossKoopaDemo::OFFSET_UNK_9C38);
+                let y = fn_8065c210(t, this + DaBossKoopaDemo::OFFSET_UNK_9C34, this + DaBossKoopaDemo::OFFSET_DISP_9C38);
                 call_f32_u32(0x800E_7ED0, y, moving as u32);
-                let z = fn_8065c210(t, this + DaBossKoopaDemo::OFFSET_UNK_9C44, this + DaBossKoopaDemo::OFFSET_UNK_9C48);
+                let z = fn_8065c210(t, this + DaBossKoopaDemo::OFFSET_UNK_9C44, this + DaBossKoopaDemo::OFFSET_DISP_9C48);
                 call_f32_u32(0x800E_80C0, z, moving as u32);
 
                 let threshold = if count > 1 {
@@ -1345,17 +1345,17 @@ pub unsafe fn fn_80661070(this: usize) {
                 if DaBossKoopaDemo::at(this).unk_3d0() >= 660 && holding {
                     call_f32_u32(
                         0x800E_7DE0,
-                        DaBossKoopaDemo::at(this).unk_9c30(),
+                        DaBossKoopaDemo::at(this).disp_9c30(),
                         moving as u32,
                     );
                     call_f32_u32(
                         0x800E_7ED0,
-                        DaBossKoopaDemo::at(this).unk_9c38(),
+                        DaBossKoopaDemo::at(this).disp_9c38(),
                         moving as u32,
                     );
                     call_f32_u32(
                         0x800E_80C0,
-                        DaBossKoopaDemo::at(this).unk_9c48(),
+                        DaBossKoopaDemo::at(this).disp_9c48(),
                         moving as u32,
                     );
                     platform::write_u8(platform::read_u32(0x8042_9D48) as usize + 0xBCA, 1);
@@ -1589,7 +1589,7 @@ pub unsafe fn fn_8065be80() -> usize {
             0x128,
             1
         );
-        abi_call1!(0x800E_7BA0, object + DaBossKoopaDemo::OFFSET_UNK_9C20);
+        abi_call1!(0x800E_7BA0, object + DaBossKoopaDemo::OFFSET_DISP_9C20);
         abi_call5!(
             0x802D_C9A0,
             object + DaBossKoopaDemo::OFFSET_UNK_9C54,
@@ -1712,7 +1712,7 @@ pub unsafe fn fn_8065c210(t: f32, from: usize, to: usize) -> f32 {
 /// `0x800E7E2x`/`0x800E7E4x`/`0x800E80B0` contracts are not described by this
 /// REL, so their roles stay `// unknown:`.
 pub unsafe fn fn_8065c100(this: usize) {
-    let moving = this + DaBossKoopaDemo::OFFSET_UNK_9C20;
+    let moving = this + DaBossKoopaDemo::OFFSET_DISP_9C20;
     let base = DBaseActor::at(this).pos().x() + 1088.0; // observed: 0x807E6EEC
     // unknown: 0x800E7E30/0x800E7E40/0x800E7E20/0x800E80B0(this+0x9C20)
     let half = f32_of_obj(0x800E_7E30, moving) * 0.5; // observed: 0x807C8AEC
@@ -1773,7 +1773,7 @@ pub unsafe fn fn_8065c100(this: usize) {
 /// `fctiwz`/`extsh` ladder are literal; the accessor contracts and message
 /// `796`'s meaning are `// unknown:`.
 pub unsafe fn fn_8065c260(this: usize) {
-    let moving = this + DaBossKoopaDemo::OFFSET_UNK_9C20;
+    let moving = this + DaBossKoopaDemo::OFFSET_DISP_9C20;
     let base = DBaseActor::at(this).pos().x() + 1088.0; // observed: 0x807E6EEC
     let half = f32_of_obj(0x800E_7E30, moving);
     let ceiling = f32_of_obj(0x800E_7E40, moving) + half;
@@ -2990,14 +2990,14 @@ pub unsafe fn fn_8065cb20(
                 written += 1;
 
                 let margin = platform::read_f32(crate::platform::rel(0x807E_7034)); // observed: 64.0
-                if call_f32_1(0x800E_7E40, (this + DaBossKoopaDemo::OFFSET_UNK_9C20) as u32) - margin <= px {
-                    let extra = call_f32_1(0x800E_7E30, (this + DaBossKoopaDemo::OFFSET_UNK_9C20) as u32);
-                    let right = call_f32_1(0x800E_7E40, (this + DaBossKoopaDemo::OFFSET_UNK_9C20) as u32);
+                if call_f32_1(0x800E_7E40, (this + DaBossKoopaDemo::OFFSET_DISP_9C20) as u32) - margin <= px {
+                    let extra = call_f32_1(0x800E_7E30, (this + DaBossKoopaDemo::OFFSET_DISP_9C20) as u32);
+                    let right = call_f32_1(0x800E_7E40, (this + DaBossKoopaDemo::OFFSET_DISP_9C20) as u32);
                     if px <= (margin + right) + extra {
-                        let left = call_f32_1(0x800E_7E20, (this + DaBossKoopaDemo::OFFSET_UNK_9C20) as u32);
-                        let top = call_f32_1(0x800E_80B0, (this + DaBossKoopaDemo::OFFSET_UNK_9C20) as u32);
+                        let left = call_f32_1(0x800E_7E20, (this + DaBossKoopaDemo::OFFSET_DISP_9C20) as u32);
+                        let top = call_f32_1(0x800E_80B0, (this + DaBossKoopaDemo::OFFSET_DISP_9C20) as u32);
                         if (top - margin) - left <= probe[1] {
-                            let bottom = call_f32_1(0x800E_80B0, (this + DaBossKoopaDemo::OFFSET_UNK_9C20) as u32);
+                            let bottom = call_f32_1(0x800E_80B0, (this + DaBossKoopaDemo::OFFSET_DISP_9C20) as u32);
                             if probe[1] <= margin + bottom {
                                 // observed 0x8065D854..0x8065D894: `add`, `rlwinm 30,0,1`,
                                 // `rlwinm 1,31,31`, `subf`, `rlwinm 2,0,31` (a rotate),

@@ -1,0 +1,170 @@
+{
+  "name": "daFloorHoleDokan_c",
+  "base": "dActorState_c",
+  "size": 2776,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 2364,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_93c"
+    },
+    {
+      "offset": 2408,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_968"
+    },
+    {
+      "offset": 2419,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_973"
+    },
+    {
+      "offset": 2422,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_976"
+    },
+    {
+      "offset": 2520,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_9d8"
+    },
+    {
+      "offset": 2524,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_9dc"
+    },
+    {
+      "offset": 2720,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_aa0"
+    },
+    {
+      "offset": 2724,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_aa4"
+    },
+    {
+      "offset": 2728,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_aa8"
+    },
+    {
+      "offset": 2732,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_aac"
+    },
+    {
+      "offset": 2736,
+      "size": 2,
+      "type": "i16",
+      "name": "unk_ab0"
+    },
+    {
+      "offset": 2738,
+      "size": 2,
+      "type": "i16",
+      "name": "unk_ab2"
+    },
+    {
+      "offset": 2740,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_ab4"
+    },
+    {
+      "offset": 2748,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_abc"
+    },
+    {
+      "offset": 2752,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_ac0"
+    },
+    {
+      "offset": 2756,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_ac4"
+    },
+    {
+      "offset": 2760,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_ac8"
+    },
+    {
+      "offset": 2764,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_acc"
+    },
+    {
+      "offset": 2765,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_acd"
+    },
+    {
+      "offset": 2766,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_ace"
+    },
+    {
+      "offset": 2767,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_acf"
+    },
+    {
+      "offset": 2768,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_ad0"
+    },
+    {
+      "offset": 2769,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_ad1"
+    },
+    {
+      "offset": 2770,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_ad2"
+    },
+    {
+      "offset": 2771,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_ad3"
+    },
+    {
+      "offset": 2772,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_ad4"
+    },
+    {
+      "offset": 2773,
+      "size": 1,
+      "type": "i8",
+      "name": "unk_ad5"
+    }
+  ]
+}

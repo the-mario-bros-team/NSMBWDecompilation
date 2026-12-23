@@ -6,6 +6,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DFileSelect, FBase};
+use crate::game::layouts::LytPane;
 
 
 /// Constructs a `dEventOpeningTitle_c` screen in place.
@@ -38,27 +40,29 @@ use crate::game::bases::*;
 /// medium - the body is explicit; the class attribution is `// inferred:` from
 /// the adjacent `dEventOpeningTitle_c` table and vtable family.
 pub unsafe fn fn_80615460(actor: usize) -> usize {
+    let file_select = DFileSelect::at(actor);
+    let fbase = FBase::at(actor);
     // observed: Ghidra drops the `this` argument of the base constructor.
     abi_call1!(0x8006_C420, actor);
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x807D_6750));
-    abi_call1!(0x800C_8950, actor + 0x74);
-    platform::write_u32(actor + 0x20C, crate::platform::rel(0x807D_67D0));
-    platform::write_u32(actor + 0x210, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + 0x214, crate::platform::rel(0x807D_6800));
-    platform::write_u32(actor + 0x218, crate::platform::rel(0x807D_6818));
-    platform::write_u32(actor + 0x21C, actor as u32);
-    platform::write_u32(actor + 0x220, 0);
+    platform::write_u32(actor + DFileSelect::OFFSET_VPTR, crate::platform::rel(0x807D_6750));
+    abi_call1!(0x800C_8950, actor + DFileSelect::OFFSET_LAYOUT);
+    platform::write_u32(file_select.state_mgr_addr() as usize, crate::platform::rel(0x807D_67D0));
+    platform::write_u32(actor + DFileSelect::OFFSET_STATE_MGR + 0x4, crate::platform::rel(0x807D_1018));
+    platform::write_u32(actor + DFileSelect::OFFSET_STATE_MGR + 0x8, crate::platform::rel(0x807D_6800));
+    platform::write_u32(actor + DFileSelect::OFFSET_STATE_MGR + 0xC, crate::platform::rel(0x807D_6818));
+    platform::write_u32(actor + DFileSelect::OFFSET_STATE_MGR + 0x10, actor as u32);
+    platform::write_u32(actor + DFileSelect::OFFSET_STATE_MGR + 0x14, 0);
     // unknown: 0x8015FC90 builds the NW4R interface wrapper.
     abi_call4!(
         0x8015_FC90,
-        actor + 0x224,
-        actor + 0x210,
-        actor + 0x214,
+        actor + DFileSelect::OFFSET_STATE_MGR + 0x18,
+        actor + DFileSelect::OFFSET_STATE_MGR + 0x4,
+        actor + DFileSelect::OFFSET_STATE_MGR + 0x8,
         crate::platform::rel(0x8082_4030u32)
     );
-    platform::write_u32(actor + 0x20C, crate::platform::rel(0x807D_67A0));
-    platform::write_u8(actor + 0x2D8, 0);
-    platform::write_u32(actor + 0x2D4, platform::read_u32(actor + 4) & 0xF);
+    platform::write_u32(file_select.state_mgr_addr() as usize, crate::platform::rel(0x807D_67A0));
+    file_select.set_unk_2d8(0);
+    file_select.set_unk_2d4(fbase.params() & 0xF);
     actor
 }
 
@@ -100,32 +104,33 @@ pub unsafe fn fn_80615460(actor: usize) -> usize {
 /// high - the archive, layout, animation and pane strings are explicit; the
 /// names of the NW4R helpers are left as addresses.
 pub unsafe fn fn_80615800(screen: usize) -> bool {
+    let file_select = DFileSelect::at(screen);
     // observed: vtable word is at +0x7C while `this` is +0x74.
-    let loaded = abi_call3!(0x800C_8CB0, screen + 0x74, crate::platform::rel(0x807D_6710u32), 0);
+    let loaded = abi_call3!(0x800C_8CB0, screen + DFileSelect::OFFSET_LAYOUT, crate::platform::rel(0x807D_6710u32), 0);
     if loaded != 0 {
-        let vtable = platform::read_u32(screen + 0x7C) as usize;
+        let vtable = file_select.layout().sub_vtable() as usize;
         let load_layout = platform::read_u32(vtable + 0x14) as usize;
-        abi_call3!(load_layout, screen + 0x74, crate::platform::rel(0x807D_6738u32), 0);
-        abi_call3!(0x800C_8FB0, screen + 0x74, crate::platform::rel(0x807D_63D8u32), 0x1D);
+        abi_call3!(load_layout, screen + DFileSelect::OFFSET_LAYOUT, crate::platform::rel(0x807D_6738u32), 0);
+        abi_call3!(0x800C_8FB0, screen + DFileSelect::OFFSET_LAYOUT, crate::platform::rel(0x807D_63D8u32), 0x1D);
         abi_call4!(
             0x800C_90F0,
-            screen + 0x74,
+            screen + DFileSelect::OFFSET_LAYOUT,
             crate::platform::rel(0x807D_64D4u32),
             crate::platform::rel(0x807C_6B04u32),
             0x2D
         );
-        let handle = abi_call1!(0x8000_7220, screen + 0x74);
-        platform::write_u32(screen + 0x268, handle);
+        let handle = abi_call1!(0x8000_7220, screen + DFileSelect::OFFSET_LAYOUT);
+        file_select.set_unk_268(handle);
         abi_call4!(
             0x800C_8D60,
-            screen + 0x74,
+            screen + DFileSelect::OFFSET_LAYOUT,
             crate::platform::rel(0x807D_65CCu32),
             screen + 0x26C,
             5
         );
         abi_call5!(
             0x800C_8F20,
-            screen + 0x74,
+            screen + DFileSelect::OFFSET_LAYOUT,
             crate::platform::rel(0x807D_6660u32),
             crate::platform::rel(0x807C_6BB8u32),
             0x32,
@@ -133,24 +138,24 @@ pub unsafe fn fn_80615800(screen: usize) -> bool {
         );
         abi_call4!(
             0x800C_8EB0,
-            screen + 0x74,
+            screen + DFileSelect::OFFSET_LAYOUT,
             crate::platform::rel(0x807D_66B0u32),
             screen + 0x280,
             3
         );
-        let pane = platform::read_u32(screen + 0x288);
+        let pane = file_select.unk_288();
         let token = call0_ret(0x800C_DC60);
         abi_call5!(0x800C_9A60, pane, token, 2, 0x1D, 0);
         abi_call4!(
             0x800C_8E40,
-            screen + 0x74,
+            screen + DFileSelect::OFFSET_LAYOUT,
             crate::platform::rel(0x807D_66D8u32),
             screen + 0x28C,
             2
         );
         abi_call4!(
             0x800C_8DD0,
-            screen + 0x74,
+            screen + DFileSelect::OFFSET_LAYOUT,
             crate::platform::rel(0x807D_6708u32),
             screen + 0x294,
             2
@@ -184,7 +189,8 @@ pub unsafe fn fn_80615800(screen: usize) -> bool {
 /// # Confidence
 /// high - the slot loop and the three literal index returns are explicit.
 pub unsafe fn fn_80615b50(screen: usize) -> u32 {
-    let mode = platform::read_i32(screen + 0x2A4);
+    let file_select = DFileSelect::at(screen);
+    let mode = file_select.unk_2a4() as i32;
     if mode < 3 {
         let slot = platform::read_u32(screen + mode as usize * 4 + 0x24C) as usize;
         if platform::read_u8(slot + 0xE4A) == 0 {
@@ -226,15 +232,16 @@ pub unsafe fn fn_80615b50(screen: usize) -> u32 {
 /// medium - the table address and both call pairs are explicit; the text
 /// content role is `// inferred:` from the shared `0x800CDC60` token pattern.
 pub unsafe fn fn_80615bd0(screen: usize, index: usize) {
+    let file_select = DFileSelect::at(screen);
     let token = call0_ret(0x800C_DC60);
     let value = platform::read_u32(crate::platform::rel(0x807C_6BE8) + index * 4);
     if index < 5 {
-        let first = platform::read_u32(screen + 0x280);
-        let second = platform::read_u32(screen + 0x284);
+        let first = file_select.unk_280();
+        let second = file_select.unk_284();
         abi_call5!(0x800C_9A60, first, token, 0x32, value, 0);
         abi_call5!(0x800C_9A60, second, token, 0x32, value, 0);
     } else {
-        let object = platform::read_u32(screen + 0x258) as usize;
+        let object = file_select.unk_258() as usize;
         let first = platform::read_u32(object + 0x210);
         let second = platform::read_u32(object + 0x214);
         abi_call5!(0x800C_9A60, first, token, 0x32, value, 0);
@@ -267,6 +274,7 @@ pub unsafe fn fn_80615bd0(screen: usize, index: usize) {
 /// high - the buffer setup, the two indexed clears and the result choice are
 /// explicit.
 pub unsafe fn fn_80615d20(screen: usize) -> u8 {
+    let file_select = DFileSelect::at(screen);
     // observed: `lhzu`/`sth` copy the two bytes at `0x807C6C24` to `r1+8`,
     // `lbz`/`stb` the byte at `0x807C6C26` to `r1+0xA`; the two `stbx` clear
     // `r1 + 8 + index` with no bounds check, then bytes 1 and 2 are tested.
@@ -276,8 +284,8 @@ pub unsafe fn fn_80615d20(screen: usize) -> u8 {
         platform::read_u8(crate::platform::rel(0x807C_6C26)),
     ]);
     let base = flags.as_ptr() as u32;
-    let first = platform::read_u32(screen + 0x2B4);
-    let second = platform::read_u32(screen + 0x2B8);
+    let first = file_select.unk_2b4();
+    let second = file_select.unk_2b8();
     platform::write_u8(base.wrapping_add(first) as usize, 0);
     platform::write_u8(base.wrapping_add(second) as usize, 0);
     let mut result: u8 = 0;
@@ -368,9 +376,10 @@ pub unsafe fn fn_80615e80(screen: usize, slot: usize, step: i32) {
 /// # Confidence
 /// high - every animation id, byte write and call is explicit.
 pub unsafe fn fn_80615f00(screen: usize) {
-    abi_call1!(0x800C_9500, screen + 0x74);
+    let file_select = DFileSelect::at(screen);
+    abi_call1!(0x800C_9500, screen + DFileSelect::OFFSET_LAYOUT);
     for id in [0x1Fu32, 0x20, 0x21, 2, 1, 0xF, 0xD, 0xE, 0] {
-        abi_call3!(0x800C_93D0, screen + 0x74, id, 0);
+        abi_call3!(0x800C_93D0, screen + DFileSelect::OFFSET_LAYOUT, id, 0);
     }
     for offset in [0x24Cusize, 0x250, 0x254] {
         let slot = platform::read_u32(screen + offset) as usize;
@@ -378,17 +387,17 @@ pub unsafe fn fn_80615f00(screen: usize) {
         platform::write_u8(slot + 0xE4C, 1);
         platform::write_u8(slot + 0xE50, 1);
     }
-    platform::write_u8(screen + 0x2DB, 0);
-    platform::write_u8(screen + 0x2DC, 0);
-    platform::write_u32(screen + 0x2C4, 2);
-    let pane = platform::read_u32(screen + 0x268) as usize;
-    let byte = platform::read_u8(pane + 0xBB);
-    platform::write_u8(pane + 0xBB, byte & 0xFE | 1);
-    abi_call1!(0x800C_9560, screen + 0x74);
+    file_select.set_unk_2db(0);
+    file_select.set_unk_2dc(0);
+    file_select.set_unk_2c4(2);
+    let pane = file_select.unk_268() as usize;
+    let byte = LytPane::at(pane as usize).flags_bb();
+    LytPane::at(pane as usize).set_flags_bb(byte & 0xFE | 1);
+    abi_call1!(0x800C_9560, screen + DFileSelect::OFFSET_LAYOUT);
     // observed: vtable word is at +0x7C while `this` is +0x74.
-    let vtable = platform::read_u32(screen + 0x7C) as usize;
+    let vtable = file_select.layout().sub_vtable() as usize;
     let slot = platform::read_u32(vtable + 0x10) as usize;
-    abi_call1!(slot, screen + 0x74);
+    abi_call1!(slot, screen + DFileSelect::OFFSET_LAYOUT);
 }
 
 /// Hides panes `0`, `0xD` and `0xE` and clears their active bits.
@@ -414,15 +423,15 @@ pub unsafe fn fn_80615f00(screen: usize) {
 /// # Confidence
 /// high - the three animation stops and the three byte clears are explicit.
 pub unsafe fn fn_80616110(screen: usize) {
-    abi_call3!(0x800C_92F0, screen + 0x74, 0, 0);
+    abi_call3!(0x800C_92F0, screen + DFileSelect::OFFSET_LAYOUT, 0, 0);
     for offset in [0x24Cusize, 0x250, 0x254] {
         let slot = platform::read_u32(screen + offset) as usize;
         let object = platform::read_u32(slot + 0xDF4) as usize;
-        let byte = platform::read_u8(object + 0xBB);
-        platform::write_u8(object + 0xBB, byte & 0xFE);
+        let byte = LytPane::at(object as usize).flags_bb();
+        LytPane::at(object as usize).set_flags_bb(byte & 0xFE);
     }
-    abi_call3!(0x800C_92F0, screen + 0x74, 0xD, 0);
-    abi_call3!(0x800C_92F0, screen + 0x74, 0xE, 0);
+    abi_call3!(0x800C_92F0, screen + DFileSelect::OFFSET_LAYOUT, 0xD, 0);
+    abi_call3!(0x800C_92F0, screen + DFileSelect::OFFSET_LAYOUT, 0xE, 0);
 }
 
 /// Transitions to descriptor `0x808240F0` when no animation is running.
@@ -450,11 +459,11 @@ pub unsafe fn fn_80616110(screen: usize) {
 /// # Confidence
 /// high - the three idle checks and the target descriptor are explicit.
 pub unsafe fn fn_806161b0(screen: usize) {
-    if abi_call2!(0x800C_9610, screen + 0x74, 0) == 0
-        && abi_call2!(0x800C_9610, screen + 0x74, 0xD) == 0
-        && abi_call2!(0x800C_9610, screen + 0x74, 0xE) == 0
+    if abi_call2!(0x800C_9610, screen + DFileSelect::OFFSET_LAYOUT, 0) == 0
+        && abi_call2!(0x800C_9610, screen + DFileSelect::OFFSET_LAYOUT, 0xD) == 0
+        && abi_call2!(0x800C_9610, screen + DFileSelect::OFFSET_LAYOUT, 0xE) == 0
     {
-        vmethod1(screen + 0x20C, 0x18, crate::platform::rel(0x8082_40F0));
+        vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_40F0));
     }
 }
 
@@ -484,11 +493,11 @@ pub unsafe fn fn_80616270(screen: usize) {
     for offset in [0x24Cusize, 0x250, 0x254] {
         let slot = platform::read_u32(screen + offset) as usize;
         let object = platform::read_u32(slot + 0xDF4) as usize;
-        let byte = platform::read_u8(object + 0xBB);
-        platform::write_u8(object + 0xBB, byte & 0xFE);
+        let byte = LytPane::at(object as usize).flags_bb();
+        LytPane::at(object as usize).set_flags_bb(byte & 0xFE);
     }
-    abi_call3!(0x800C_92F0, screen + 0x74, 0xD, 0);
-    abi_call3!(0x800C_92F0, screen + 0x74, 0xE, 0);
+    abi_call3!(0x800C_92F0, screen + DFileSelect::OFFSET_LAYOUT, 0xD, 0);
+    abi_call3!(0x800C_92F0, screen + DFileSelect::OFFSET_LAYOUT, 0xE, 0);
 }
 
 /// Transitions to descriptor `0x808240F0` when animations `0xD`/`0xE` are idle.
@@ -515,10 +524,10 @@ pub unsafe fn fn_80616270(screen: usize) {
 /// # Confidence
 /// high - the two idle checks and the target descriptor are explicit.
 pub unsafe fn fn_80616300(screen: usize) {
-    if abi_call2!(0x800C_9610, screen + 0x74, 0xD) == 0
-        && abi_call2!(0x800C_9610, screen + 0x74, 0xE) == 0
+    if abi_call2!(0x800C_9610, screen + DFileSelect::OFFSET_LAYOUT, 0xD) == 0
+        && abi_call2!(0x800C_9610, screen + DFileSelect::OFFSET_LAYOUT, 0xE) == 0
     {
-        vmethod1(screen + 0x20C, 0x18, crate::platform::rel(0x8082_40F0));
+        vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_40F0));
     }
 }
 
@@ -548,19 +557,20 @@ pub unsafe fn fn_80616300(screen: usize) {
 /// # Confidence
 /// high - both index branches and every stop/sound call are explicit.
 pub unsafe fn fn_80616380(screen: usize) {
+    let file_select = DFileSelect::at(screen);
     let mut layout_pass = false;
-    let back = platform::read_i32(screen + 0x2A8);
+    let back = file_select.unk_2a8() as i32;
     if back >= 0 {
         if back < 3 {
             let slot = platform::read_u32(screen + back as usize * 4 + 0x24C) as usize;
             platform::write_u32(slot + 0xDD8, 4);
         } else {
-            abi_call1!(0x800C_9500, screen + 0x74);
+            abi_call1!(0x800C_9500, screen + DFileSelect::OFFSET_LAYOUT);
             layout_pass = true;
             if back == 3 {
-                abi_call3!(0x800C_92F0, screen + 0x74, 0x28, 0);
+                abi_call3!(0x800C_92F0, screen + DFileSelect::OFFSET_LAYOUT, 0x28, 0);
             } else {
-                abi_call3!(0x800C_92F0, screen + 0x74, 0x29, 0);
+                abi_call3!(0x800C_92F0, screen + DFileSelect::OFFSET_LAYOUT, 0x29, 0);
             }
         }
         abi_call3!(
@@ -570,21 +580,21 @@ pub unsafe fn fn_80616380(screen: usize) {
             1
         );
     }
-    let current = platform::read_i32(screen + 0x2A4);
+    let current = file_select.unk_2a4() as i32;
     if current < 3 {
         let slot = platform::read_u32(screen + current as usize * 4 + 0x24C) as usize;
         platform::write_u32(slot + 0xDD8, 1);
     } else {
         if !layout_pass {
-            abi_call1!(0x800C_9500, screen + 0x74);
+            abi_call1!(0x800C_9500, screen + DFileSelect::OFFSET_LAYOUT);
         }
         if current == 3 {
-            abi_call3!(0x800C_92F0, screen + 0x74, 0x22, 0);
+            abi_call3!(0x800C_92F0, screen + DFileSelect::OFFSET_LAYOUT, 0x22, 0);
         } else {
-            abi_call3!(0x800C_92F0, screen + 0x74, 0x23, 0);
+            abi_call3!(0x800C_92F0, screen + DFileSelect::OFFSET_LAYOUT, 0x23, 0);
         }
         if back < 0 {
-            platform::write_u32(screen + 0x2A8, 0);
+            file_select.set_unk_2a8(0);
         }
     }
 }
@@ -614,15 +624,16 @@ pub unsafe fn fn_80616380(screen: usize) {
 /// # Confidence
 /// high - the armed/idle branches and the target descriptor are explicit.
 pub unsafe fn fn_806164b0(screen: usize) {
-    let mode = platform::read_i32(screen + 0x2A4);
+    let file_select = DFileSelect::at(screen);
+    let mode = file_select.unk_2a4() as i32;
     let ready = if mode < 3 {
         let slot = platform::read_u32(screen + mode as usize * 4 + 0x24C) as usize;
         platform::read_u8(slot + 0xE4D) == 0
     } else {
-        abi_call2!(0x800C_9610, screen + 0x74, 0xFFFF_FFFF) == 0
+        abi_call2!(0x800C_9610, screen + DFileSelect::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0
     };
     if ready {
-        vmethod1(screen + 0x20C, 0x18, crate::platform::rel(0x8082_4130));
+        vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_4130));
     }
 }
 
@@ -658,23 +669,24 @@ pub unsafe fn fn_806164b0(screen: usize) {
 /// medium - flow and all addresses are explicit; the pad-bit roles are
 /// `// inferred:` from the shared select-screen input pattern.
 pub unsafe fn fn_80616590(screen: usize) {
+    let file_select = DFileSelect::at(screen);
     let frame_array = platform::read_u32(0x8042_9F50) as usize;
     let player_index = platform::read_u32(0x8042_A464) as usize;
     let record = platform::read_u32(frame_array + player_index * 4 + 4) as usize;
     let read_flags = || platform::read_u32(record + 0x1C);
 
-    let mut selected = platform::read_i32(screen + 0x2A4);
+    let mut selected = file_select.unk_2a4() as i32;
     if selected < 3 {
         let flags = read_flags();
         if flags & 1 == 0 {
             if flags & 8 == 0 {
                 if flags & 4 != 0 && selected < 2 {
                     selected += 1;
-                    platform::write_u32(screen + 0x2CC, selected as u32);
+                    file_select.set_unk_2cc(selected as u32);
                 }
             } else if selected > 0 {
                 selected -= 1;
-                platform::write_u32(screen + 0x2CC, selected as u32);
+                file_select.set_unk_2cc(selected as u32);
             }
         } else if selected < 2 {
             selected = 3;
@@ -684,30 +696,30 @@ pub unsafe fn fn_80616590(screen: usize) {
     } else {
         let flags = read_flags();
         if flags & 2 != 0 {
-            platform::write_u32(screen + 0x2A8, selected as u32);
+            file_select.set_unk_2a8(selected as u32);
             if selected != 3 {
-                platform::write_u32(screen + 0x2A4, 2);
-            } else if platform::read_i32(screen + 0x2CC) < 2 {
-                let back = platform::read_i32(screen + 0x2CC);
-                platform::write_u32(screen + 0x2A4, back as u32);
+                file_select.set_unk_2a4(2);
+            } else if (file_select.unk_2cc() as i32) < 2 {
+                let back = file_select.unk_2cc() as i32;
+                file_select.set_unk_2a4(back as u32);
             } else {
-                platform::write_u32(screen + 0x2A4, 0);
+                file_select.set_unk_2a4(0);
             }
-            vmethod1(screen + 0x20C, 0x18, crate::platform::rel(0x8082_40F0));
+            vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_40F0));
             return;
         }
         if selected == 4 {
             if flags & 8 != 0 {
                 selected = 3;
-                platform::write_u32(screen + 0x2D0, 3);
+                file_select.set_unk_2d0(3);
             }
         } else if selected == 3 && flags & 4 != 0 {
             selected = 4;
-            platform::write_u32(screen + 0x2D0, 4);
+            file_select.set_unk_2d0(4);
         }
     }
 
-    if selected == platform::read_i32(screen + 0x2A4) {
+    if selected == (file_select.unk_2a4() as i32) {
         if abi_call1!(0x800B_53A0, 0) == 0 {
             let view = platform::read_u32(0x8042_A468) as usize;
             if vmethod1(view, 0x20, 0x900) == 0 {
@@ -723,12 +735,12 @@ pub unsafe fn fn_80616590(screen: usize) {
                                 1
                             );
                         } else {
-                            platform::write_u32(screen + 0x25C, 1);
-                            platform::write_u32(screen + 0x2AC, free as u32);
+                            file_select.set_unk_25c(1);
+                            file_select.set_unk_2ac(free as u32);
                             if selected < 3 {
-                                vmethod1(screen + 0x20C, 0x18, crate::platform::rel(0x8082_4230));
+                                vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_4230));
                             } else {
-                                vmethod1(screen + 0x20C, 0x18, crate::platform::rel(0x8082_4270));
+                                vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_4270));
                             }
                             abi_call3!(
                                 0x8019_5380,
@@ -748,13 +760,13 @@ pub unsafe fn fn_80616590(screen: usize) {
                             1
                         );
                     } else {
-                        platform::write_u8(screen + 0x2DA, 0);
-                        platform::write_u32(screen + 0x25C, 0);
-                        platform::write_u32(screen + 0x2AC, free as u32);
+                        file_select.set_unk_2da(0);
+                        file_select.set_unk_25c(0);
+                        file_select.set_unk_2ac(free as u32);
                         if selected < 3 {
-                            vmethod1(screen + 0x20C, 0x18, crate::platform::rel(0x8082_4230));
+                            vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_4230));
                         } else {
-                            vmethod1(screen + 0x20C, 0x18, crate::platform::rel(0x8082_4270));
+                            vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_4270));
                         }
                         abi_call3!(
                             0x8019_5380,
@@ -771,7 +783,7 @@ pub unsafe fn fn_80616590(screen: usize) {
                     ) as usize;
                     platform::write_u8(slot + 0xE4E, 1);
                 }
-                vmethod1(screen + 0x20C, 0x18, crate::platform::rel(0x8082_4170));
+                vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_4170));
             }
         } else {
             abi_call3!(
@@ -780,12 +792,12 @@ pub unsafe fn fn_80616590(screen: usize) {
                 0x7A,
                 1
             );
-            vmethod1(screen + 0x20C, 0x18, crate::platform::rel(0x8082_41B0));
+            vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_41B0));
         }
     } else {
-        platform::write_u32(screen + 0x2A8, platform::read_u32(screen + 0x2A4));
-        platform::write_u32(screen + 0x2A4, selected as u32);
-        vmethod1(screen + 0x20C, 0x18, crate::platform::rel(0x8082_40F0));
+        file_select.set_unk_2a8(file_select.unk_2a4());
+        file_select.set_unk_2a4(selected as u32);
+        vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_40F0));
     }
 }
 
@@ -814,14 +826,15 @@ pub unsafe fn fn_80616590(screen: usize) {
 /// # Confidence
 /// high - the index branches, the stop id and the sound id are explicit.
 pub unsafe fn fn_80616930(screen: usize) {
-    let mode = platform::read_i32(screen + 0x2A4);
+    let file_select = DFileSelect::at(screen);
+    let mode = file_select.unk_2a4() as i32;
     if mode < 3 {
         let slot = platform::read_u32(screen + mode as usize * 4 + 0x24C) as usize;
         platform::write_u32(slot + 0xDD8, 2);
     } else if mode == 3 {
-        abi_call3!(0x800C_92F0, screen + 0x74, 0x26, 0);
+        abi_call3!(0x800C_92F0, screen + DFileSelect::OFFSET_LAYOUT, 0x26, 0);
     } else {
-        abi_call3!(0x800C_92F0, screen + 0x74, 0x27, 0);
+        abi_call3!(0x800C_92F0, screen + DFileSelect::OFFSET_LAYOUT, 0x27, 0);
     }
     abi_call3!(
         0x8019_5380,
@@ -856,15 +869,16 @@ pub unsafe fn fn_80616930(screen: usize) {
 /// # Confidence
 /// high - the armed/idle branches and the target descriptor are explicit.
 pub unsafe fn fn_806169b0(screen: usize) {
-    let mode = platform::read_i32(screen + 0x2A4);
+    let file_select = DFileSelect::at(screen);
+    let mode = file_select.unk_2a4() as i32;
     let ready = if mode < 3 {
         let slot = platform::read_u32(screen + mode as usize * 4 + 0x24C) as usize;
         platform::read_u8(slot + 0xE4D) == 0
     } else {
-        abi_call2!(0x800C_9610, screen + 0x74, 0xFFFF_FFFF) == 0
+        abi_call2!(0x800C_9610, screen + DFileSelect::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0
     };
     if ready {
-        vmethod1(screen + 0x20C, 0x18, crate::platform::rel(0x8082_41F0));
+        vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_41F0));
     }
 }
 
@@ -890,8 +904,8 @@ pub unsafe fn fn_806169b0(screen: usize) {
 /// # Confidence
 /// high - the two stop calls are explicit.
 pub unsafe fn fn_80616b80(screen: usize) {
-    abi_call3!(0x800C_92F0, screen + 0x74, 0x2A, 0);
-    abi_call3!(0x800C_92F0, screen + 0x74, 0x2B, 0);
+    abi_call3!(0x800C_92F0, screen + DFileSelect::OFFSET_LAYOUT, 0x2A, 0);
+    abi_call3!(0x800C_92F0, screen + DFileSelect::OFFSET_LAYOUT, 0x2B, 0);
 }
 
 /// Transitions to descriptor `0x808242B0` when animation `0xFFFFFFFF` is idle.
@@ -918,8 +932,8 @@ pub unsafe fn fn_80616b80(screen: usize) {
 /// # Confidence
 /// high - the idle check and the target descriptor are explicit.
 pub unsafe fn fn_80616bd0(screen: usize) {
-    if abi_call2!(0x800C_9610, screen + 0x74, 0xFFFF_FFFF) == 0 {
-        vmethod1(screen + 0x20C, 0x18, crate::platform::rel(0x8082_42B0));
+    if abi_call2!(0x800C_9610, screen + DFileSelect::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
+        vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_42B0));
     }
 }
 
@@ -947,12 +961,13 @@ pub unsafe fn fn_80616bd0(screen: usize) {
 /// # Confidence
 /// high - the mode choice and the stop call are explicit.
 pub unsafe fn fn_80616c40(screen: usize) {
-    if platform::read_i32(screen + 0x25C) == 0 {
+    let file_select = DFileSelect::at(screen);
+    if (file_select.unk_25c() as i32) == 0 {
         crate::platform::in_frame(crate::platform::rel(0x8061_5BD0u32), || fn_80615bd0(screen, 0));
     } else {
         crate::platform::in_frame(crate::platform::rel(0x8061_5BD0u32), || fn_80615bd0(screen, 3));
     }
-    abi_call3!(0x800C_92F0, screen + 0x74, 0xF, 0);
+    abi_call3!(0x800C_92F0, screen + DFileSelect::OFFSET_LAYOUT, 0xF, 0);
 }
 
 /// Transitions to descriptor `0x808241F0` when animation `0xFFFFFFFF` is idle.
@@ -979,8 +994,8 @@ pub unsafe fn fn_80616c40(screen: usize) {
 /// # Confidence
 /// high - the idle check and the target descriptor are explicit.
 pub unsafe fn fn_80616ca0(screen: usize) {
-    if abi_call2!(0x800C_9610, screen + 0x74, 0xFFFF_FFFF) == 0 {
-        vmethod1(screen + 0x20C, 0x18, crate::platform::rel(0x8082_41F0));
+    if abi_call2!(0x800C_9610, screen + DFileSelect::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
+        vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_41F0));
     }
 }
 
@@ -1008,7 +1023,8 @@ pub unsafe fn fn_80616ca0(screen: usize) {
 /// # Confidence
 /// high - both slot writes and the sound call are explicit.
 pub unsafe fn fn_80616dc0(screen: usize) {
-    let previous = platform::read_i32(screen + 0x2B0);
+    let file_select = DFileSelect::at(screen);
+    let previous = file_select.unk_2b0() as i32;
     if previous >= 0 {
         let slot = platform::read_u32(screen + previous as usize * 4 + 0x24C) as usize;
         platform::write_u32(slot + 0xDD8, 4);
@@ -1019,7 +1035,7 @@ pub unsafe fn fn_80616dc0(screen: usize) {
             1
         );
     }
-    let current = platform::read_i32(screen + 0x2AC);
+    let current = file_select.unk_2ac() as i32;
     let slot = platform::read_u32(screen + current as usize * 4 + 0x24C) as usize;
     platform::write_u32(slot + 0xDD8, 1);
 }
@@ -1053,12 +1069,13 @@ pub unsafe fn fn_80616dc0(screen: usize) {
 /// medium - flow and all addresses are explicit; the pad-bit roles are
 /// `// inferred:` from the shared select-screen input pattern.
 pub unsafe fn fn_80616ea0(screen: usize) {
+    let file_select = DFileSelect::at(screen);
     let frame_array = platform::read_u32(0x8042_9F50) as usize;
     let player_index = platform::read_u32(0x8042_A464) as usize;
     let record = platform::read_u32(frame_array + player_index * 4 + 4) as usize;
     let read_flags = || platform::read_u32(record + 0x1C);
 
-    let mut selected = platform::read_i32(screen + 0x2AC);
+    let mut selected = file_select.unk_2ac() as i32;
     let mut candidate = crate::platform::GuestLocal::new( selected);
     if read_flags() & 8 != 0 {
         fn_80615e80(screen, (candidate.as_mut_ptr() as *mut i32) as usize, -1);
@@ -1068,7 +1085,7 @@ pub unsafe fn fn_80616ea0(screen: usize) {
     }
     selected = *candidate;
 
-    if selected == platform::read_i32(screen + 0x2AC) {
+    if selected == (file_select.unk_2ac() as i32) {
         if abi_call1!(0x800B_53A0, 0) == 0 {
             let view = platform::read_u32(0x8042_A468) as usize;
             if vmethod1(view, 0x20, 0x900) != 0 {
@@ -1078,20 +1095,20 @@ pub unsafe fn fn_80616ea0(screen: usize) {
                     0x79,
                     1
                 );
-                if platform::read_i32(screen + 0x25C) == 0 {
-                    platform::write_u32(screen + 0x2B4, selected as u32);
+                if (file_select.unk_25c() as i32) == 0 {
+                    file_select.set_unk_2b4(selected as u32);
                     let slot = platform::read_u32(
                         screen + selected as usize * 4 + 0x24C,
                     ) as usize;
                     platform::write_u32(slot + 0xDD8, 2);
-                    vmethod1(screen + 0x20C, 0x18, crate::platform::rel(0x8082_43F0));
+                    vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_43F0));
                 } else {
-                    platform::write_u32(screen + 0x2C8, selected as u32);
+                    file_select.set_unk_2c8(selected as u32);
                     let slot = platform::read_u32(
                         screen + selected as usize * 4 + 0x24C,
                     ) as usize;
                     platform::write_u32(slot + 0xDD8, 2);
-                    vmethod1(screen + 0x20C, 0x18, crate::platform::rel(0x8082_49B0));
+                    vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_49B0));
                 }
             }
         } else {
@@ -1101,12 +1118,12 @@ pub unsafe fn fn_80616ea0(screen: usize) {
                 0x7A,
                 1
             );
-            vmethod1(screen + 0x20C, 0x18, crate::platform::rel(0x8082_4370));
+            vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_4370));
         }
     } else {
-        platform::write_u32(screen + 0x2B0, platform::read_u32(screen + 0x2AC));
-        platform::write_u32(screen + 0x2AC, selected as u32);
-        vmethod1(screen + 0x20C, 0x18, crate::platform::rel(0x8082_42F0));
+        file_select.set_unk_2b0(file_select.unk_2ac());
+        file_select.set_unk_2ac(selected as u32);
+        vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_42F0));
     }
 }
 
@@ -1134,8 +1151,8 @@ pub unsafe fn fn_80616ea0(screen: usize) {
 /// # Confidence
 /// high - the idle check and the target descriptor are explicit.
 pub unsafe fn fn_80617110(screen: usize) {
-    if abi_call2!(0x800C_9610, screen + 0x74, 0xFFFF_FFFF) == 0 {
-        vmethod1(screen + 0x20C, 0x18, crate::platform::rel(0x8082_40B0));
+    if abi_call2!(0x800C_9610, screen + DFileSelect::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
+        vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_40B0));
     }
 }
 
@@ -1163,8 +1180,8 @@ pub unsafe fn fn_80617110(screen: usize) {
 /// # Confidence
 /// high - the idle check and the target descriptor are explicit.
 pub unsafe fn fn_806171c0(screen: usize) {
-    if abi_call2!(0x800C_9610, screen + 0x74, 0xFFFF_FFFF) == 0 {
-        vmethod1(screen + 0x20C, 0x18, crate::platform::rel(0x8082_4430));
+    if abi_call2!(0x800C_9610, screen + DFileSelect::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
+        vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_4430));
     }
 }
 
@@ -1191,7 +1208,7 @@ pub unsafe fn fn_806171c0(screen: usize) {
 /// high - the index and the stop call are explicit.
 pub unsafe fn fn_80617230(screen: usize) {
     crate::platform::in_frame(crate::platform::rel(0x8061_5BD0u32), || fn_80615bd0(screen, 1));
-    abi_call3!(0x800C_92F0, screen + 0x74, 0xF, 0);
+    abi_call3!(0x800C_92F0, screen + DFileSelect::OFFSET_LAYOUT, 0xF, 0);
 }
 
 /// Transitions to descriptor `0x80824470` when animation `0xFFFFFFFF` is idle.
@@ -1218,8 +1235,8 @@ pub unsafe fn fn_80617230(screen: usize) {
 /// # Confidence
 /// high - the idle check and the target descriptor are explicit.
 pub unsafe fn fn_80617270(screen: usize) {
-    if abi_call2!(0x800C_9610, screen + 0x74, 0xFFFF_FFFF) == 0 {
-        vmethod1(screen + 0x20C, 0x18, crate::platform::rel(0x8082_4470));
+    if abi_call2!(0x800C_9610, screen + DFileSelect::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
+        vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_4470));
     }
 }
 
@@ -1247,7 +1264,8 @@ pub unsafe fn fn_80617270(screen: usize) {
 /// # Confidence
 /// high - both slot writes and the sound call are explicit.
 pub unsafe fn fn_80617360(screen: usize) {
-    let previous = platform::read_i32(screen + 0x2BC);
+    let file_select = DFileSelect::at(screen);
+    let previous = file_select.unk_2bc() as i32;
     if previous >= 0 {
         let slot = platform::read_u32(screen + previous as usize * 4 + 0x24C) as usize;
         platform::write_u32(slot + 0xDD8, 4);
@@ -1258,7 +1276,7 @@ pub unsafe fn fn_80617360(screen: usize) {
             1
         );
     }
-    let current = platform::read_i32(screen + 0x2B8);
+    let current = file_select.unk_2b8() as i32;
     let slot = platform::read_u32(screen + current as usize * 4 + 0x24C) as usize;
     platform::write_u32(slot + 0xDD8, 1);
 }
@@ -1292,16 +1310,17 @@ pub unsafe fn fn_80617360(screen: usize) {
 /// medium - flow and all addresses are explicit; the pad-bit roles are
 /// `// inferred:` from the shared select-screen input pattern.
 pub unsafe fn fn_80617440(screen: usize) {
+    let file_select = DFileSelect::at(screen);
     let frame_array = platform::read_u32(0x8042_9F50) as usize;
     let player_index = platform::read_u32(0x8042_A464) as usize;
     let record = platform::read_u32(frame_array + player_index * 4 + 4) as usize;
     let flags = platform::read_u32(record + 0x1C);
 
-    let current = platform::read_i32(screen + 0x2B8);
+    let current = file_select.unk_2b8() as i32;
     let mut candidate = current;
     if flags & 8 != 0 && current > 0 {
         candidate = current - 1;
-        if candidate == platform::read_i32(screen + 0x2B4) {
+        if candidate == (file_select.unk_2b4() as i32) {
             candidate = current - 2;
             if candidate < 0 {
                 return;
@@ -1315,7 +1334,7 @@ pub unsafe fn fn_80617440(screen: usize) {
         true
     } else {
         selected = candidate + 1;
-        if selected != platform::read_i32(screen + 0x2B4) {
+        if selected != (file_select.unk_2b4() as i32) {
             true
         } else {
             selected = candidate + 2;
@@ -1336,7 +1355,7 @@ pub unsafe fn fn_80617440(screen: usize) {
                     0x79,
                     1
                 );
-                vmethod1(screen + 0x20C, 0x18, crate::platform::rel(0x8082_45B0));
+                vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_45B0));
             }
         } else {
             abi_call3!(
@@ -1345,12 +1364,12 @@ pub unsafe fn fn_80617440(screen: usize) {
                 0x7A,
                 1
             );
-            vmethod1(screen + 0x20C, 0x18, crate::platform::rel(0x8082_44F0));
+            vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_44F0));
         }
     } else {
-        platform::write_u32(screen + 0x2BC, current as u32);
-        platform::write_u32(screen + 0x2B8, selected as u32);
-        vmethod1(screen + 0x20C, 0x18, crate::platform::rel(0x8082_4470));
+        file_select.set_unk_2bc(current as u32);
+        file_select.set_unk_2b8(selected as u32);
+        vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_4470));
     }
 }
 
@@ -1378,8 +1397,8 @@ pub unsafe fn fn_80617440(screen: usize) {
 /// # Confidence
 /// high - the idle check and the target descriptor are explicit.
 pub unsafe fn fn_80617650(screen: usize) {
-    if abi_call2!(0x800C_9610, screen + 0x74, 0xFFFF_FFFF) == 0 {
-        vmethod1(screen + 0x20C, 0x18, crate::platform::rel(0x8082_4570));
+    if abi_call2!(0x800C_9610, screen + DFileSelect::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
+        vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_4570));
     }
 }
 
@@ -1406,7 +1425,7 @@ pub unsafe fn fn_80617650(screen: usize) {
 /// high - the index and the stop call are explicit.
 pub unsafe fn fn_806176c0(screen: usize) {
     crate::platform::in_frame(crate::platform::rel(0x8061_5BD0u32), || fn_80615bd0(screen, 0));
-    abi_call3!(0x800C_92F0, screen + 0x74, 0xF, 0);
+    abi_call3!(0x800C_92F0, screen + DFileSelect::OFFSET_LAYOUT, 0xF, 0);
 }
 
 /// Transitions to descriptor `0x80824330` when animation `0xFFFFFFFF` is idle.
@@ -1433,8 +1452,8 @@ pub unsafe fn fn_806176c0(screen: usize) {
 /// # Confidence
 /// high - the idle check and the target descriptor are explicit.
 pub unsafe fn fn_80617700(screen: usize) {
-    if abi_call2!(0x800C_9610, screen + 0x74, 0xFFFF_FFFF) == 0 {
-        vmethod1(screen + 0x20C, 0x18, crate::platform::rel(0x8082_4330));
+    if abi_call2!(0x800C_9610, screen + DFileSelect::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
+        vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_4330));
     }
 }
 
@@ -1475,8 +1494,8 @@ pub unsafe fn fn_80617700(screen: usize) {
 /// # Confidence
 /// high - the guard and the descriptor are literal.
 pub unsafe fn fn_80617860(screen: usize) {
-    if abi_call2!(0x800C_9610, screen + 0x74, 0xFFFF_FFFF) == 0 {
-        vmethod1(screen + 0x20C, 0x18, crate::platform::rel(0x8082_45F0));
+    if abi_call2!(0x800C_9610, screen + DFileSelect::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
+        vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_45F0));
     }
 }
 
@@ -1505,9 +1524,10 @@ pub unsafe fn fn_80617860(screen: usize) {
 /// `// inferred:` because the byte it returns is derived from the `+0x2B4`/
 /// `+0x2B8` fields and the next call passes `screen` explicitly.
 pub unsafe fn fn_806178d0(screen: usize) {
+    let file_select = DFileSelect::at(screen);
     // observed: Ghidra drops the `this` argument of 0x80615D20.
     let value = abi_call1!(crate::platform::rel(0x8061_5D20), screen);
-    platform::write_u32(screen + 0x2C0, value);
+    file_select.set_unk_2c0(value);
     abi_call3!(crate::platform::rel(0x8061_5D90), screen, value, 0);
 }
 
@@ -1534,8 +1554,8 @@ pub unsafe fn fn_806178d0(screen: usize) {
 /// # Confidence
 /// high - the guard and the descriptor are literal.
 pub unsafe fn fn_80617910(screen: usize) {
-    if abi_call2!(0x800C_9610, screen + 0x74, 0xFFFF_FFFF) == 0 {
-        vmethod1(screen + 0x20C, 0x18, crate::platform::rel(0x8082_4630));
+    if abi_call2!(0x800C_9610, screen + DFileSelect::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
+        vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_4630));
     }
 }
 
@@ -1591,8 +1611,8 @@ pub unsafe fn fn_80617980(screen: usize) {
 /// # Confidence
 /// high - the guard and the descriptor are literal.
 pub unsafe fn fn_806179c0(screen: usize) {
-    if abi_call1!(0x800C_9640, screen + 0x74) == 0 {
-        vmethod1(screen + 0x20C, 0x18, crate::platform::rel(0x8082_4670));
+    if abi_call1!(0x800C_9640, screen + DFileSelect::OFFSET_LAYOUT) == 0 {
+        vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_4670));
     }
 }
 
@@ -1618,9 +1638,9 @@ pub unsafe fn fn_806179c0(screen: usize) {
 /// # Confidence
 /// high - the three animation ids are literal.
 pub unsafe fn fn_80617a30(screen: usize) {
-    abi_call3!(0x800C_92F0, screen + 0x74, 0x16, 0);
-    abi_call3!(0x800C_92F0, screen + 0x74, 1, 0);
-    abi_call3!(0x800C_92F0, screen + 0x74, 2, 0);
+    abi_call3!(0x800C_92F0, screen + DFileSelect::OFFSET_LAYOUT, 0x16, 0);
+    abi_call3!(0x800C_92F0, screen + DFileSelect::OFFSET_LAYOUT, 1, 0);
+    abi_call3!(0x800C_92F0, screen + DFileSelect::OFFSET_LAYOUT, 2, 0);
 }
 
 /// Transitions to `ConfirmationWindowOsStage` when the layout animation finishes.
@@ -1647,8 +1667,8 @@ pub unsafe fn fn_80617a30(screen: usize) {
 /// # Confidence
 /// high - the guard and the descriptor are literal.
 pub unsafe fn fn_80617a90(screen: usize) {
-    if abi_call1!(0x800C_9640, screen + 0x74) == 0 {
-        vmethod1(screen + 0x20C, 0x18, crate::platform::rel(0x8082_46B0));
+    if abi_call1!(0x800C_9640, screen + DFileSelect::OFFSET_LAYOUT) == 0 {
+        vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_46B0));
     }
 }
 
@@ -1676,13 +1696,14 @@ pub unsafe fn fn_80617a90(screen: usize) {
 /// medium - the mode test and all three calls are literal; `+0x25C` is
 /// `// inferred:` to select the copy versus delete button pane.
 pub unsafe fn fn_80617b00(screen: usize) {
-    if platform::read_i32(screen + 0x25C) == 0 {
+    let file_select = DFileSelect::at(screen);
+    if (file_select.unk_25c() as i32) == 0 {
         crate::platform::in_frame(crate::platform::rel(0x8061_5BD0u32), || fn_80615bd0(screen, 2));
     } else {
         crate::platform::in_frame(crate::platform::rel(0x8061_5BD0u32), || fn_80615bd0(screen, 4));
     }
-    abi_call2!(0x800C_9380, screen + 0x74, 0x17);
-    abi_call3!(0x800C_92F0, screen + 0x74, 0xF, 0);
+    abi_call2!(0x800C_9380, screen + DFileSelect::OFFSET_LAYOUT, 0x17);
+    abi_call3!(0x800C_92F0, screen + DFileSelect::OFFSET_LAYOUT, 0xF, 0);
 }
 
 /// Transitions to `ConfirmationButtonAnimeEndWait` when the animation finishes.
@@ -1708,8 +1729,8 @@ pub unsafe fn fn_80617b00(screen: usize) {
 /// # Confidence
 /// high - the guard and the descriptor are literal.
 pub unsafe fn fn_80617b70(screen: usize) {
-    if abi_call2!(0x800C_9610, screen + 0x74, 0xFFFF_FFFF) == 0 {
-        vmethod1(screen + 0x20C, 0x18, crate::platform::rel(0x8082_46F0));
+    if abi_call2!(0x800C_9610, screen + DFileSelect::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
+        vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_46F0));
     }
 }
 
@@ -1738,22 +1759,23 @@ pub unsafe fn fn_80617b70(screen: usize) {
 /// # Confidence
 /// high - every animation id, branch and the sound id are literal.
 pub unsafe fn fn_80617bf0(screen: usize) {
-    abi_call2!(0x800C_9490, screen + 0x74, 9);
-    abi_call2!(0x800C_9490, screen + 0x74, 10);
-    abi_call2!(0x800C_9490, screen + 0x74, 3);
-    abi_call2!(0x800C_9490, screen + 0x74, 4);
-    if platform::read_i32(screen + 0x264) != 0 {
-        if platform::read_i32(screen + 0x264) == 1 {
-            abi_call3!(0x800C_92F0, screen + 0x74, 9, 0);
+    let file_select = DFileSelect::at(screen);
+    abi_call2!(0x800C_9490, screen + DFileSelect::OFFSET_LAYOUT, 9);
+    abi_call2!(0x800C_9490, screen + DFileSelect::OFFSET_LAYOUT, 10);
+    abi_call2!(0x800C_9490, screen + DFileSelect::OFFSET_LAYOUT, 3);
+    abi_call2!(0x800C_9490, screen + DFileSelect::OFFSET_LAYOUT, 4);
+    if (file_select.unk_264() as i32) != 0 {
+        if (file_select.unk_264() as i32) == 1 {
+            abi_call3!(0x800C_92F0, screen + DFileSelect::OFFSET_LAYOUT, 9, 0);
         } else {
-            abi_call3!(0x800C_92F0, screen + 0x74, 10, 0);
+            abi_call3!(0x800C_92F0, screen + DFileSelect::OFFSET_LAYOUT, 10, 0);
         }
         abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x78, 1);
     }
-    if platform::read_i32(screen + 0x260) == 1 {
-        abi_call3!(0x800C_92F0, screen + 0x74, 3, 0);
+    if (file_select.unk_260() as i32) == 1 {
+        abi_call3!(0x800C_92F0, screen + DFileSelect::OFFSET_LAYOUT, 3, 0);
     } else {
-        abi_call3!(0x800C_92F0, screen + 0x74, 4, 0);
+        abi_call3!(0x800C_92F0, screen + DFileSelect::OFFSET_LAYOUT, 4, 0);
     }
 }
 
@@ -1780,8 +1802,8 @@ pub unsafe fn fn_80617bf0(screen: usize) {
 /// # Confidence
 /// high - the guard and the descriptor are literal.
 pub unsafe fn fn_80617cd0(screen: usize) {
-    if abi_call2!(0x800C_9610, screen + 0x74, 0xFFFF_FFFF) == 0 {
-        vmethod1(screen + 0x20C, 0x18, crate::platform::rel(0x8082_4730));
+    if abi_call2!(0x800C_9610, screen + DFileSelect::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
+        vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_4730));
     }
 }
 
@@ -1815,7 +1837,8 @@ pub unsafe fn fn_80617cd0(screen: usize) {
 /// medium - the bit masks, allocator call and descriptors are literal; the
 /// `+0x260` values are `// inferred:` to be the start/copy/delete menu rows.
 pub unsafe fn fn_80617d70(screen: usize) {
-    let current = platform::read_i32(screen + 0x260);
+    let file_select = DFileSelect::at(screen);
+    let current = file_select.unk_260() as i32;
     let mut choice = current;
     let pad_table = platform::read_u32(0x8042_9F50) as usize;
     let pad_index = platform::read_u32(0x8042_A464) as usize;
@@ -1827,15 +1850,15 @@ pub unsafe fn fn_80617d70(screen: usize) {
     if buttons & 4 != 0 && choice != 2 {
         choice = 2;
     }
-    if choice == platform::read_i32(screen + 0x260) {
+    if choice == (file_select.unk_260() as i32) {
         let allocator = platform::read_u32(0x8042_A468) as usize;
         let allocated = vmethod1(allocator, 0x20, 0x900);
         if allocated == 0 {
             if abi_call1!(0x800B_53A0, 0) != 0 {
-                platform::write_u32(screen + 0x260, 1);
-                platform::write_u8(screen + 0x2DA, 1);
+                file_select.set_unk_260(1);
+                file_select.set_unk_2da(1);
                 abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x7A, 1);
-                vmethod1(screen + 0x20C, 0x18, crate::platform::rel(0x8082_47B0));
+                vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_47B0));
             }
         } else {
             if choice == 2 {
@@ -1845,12 +1868,12 @@ pub unsafe fn fn_80617d70(screen: usize) {
                 abi_call2!(0x8010_8160, system, 1);
                 platform::write_u8(platform::read_u32(0x8042_A2D8) as usize + 0xB90, 1);
             }
-            vmethod1(screen + 0x20C, 0x18, crate::platform::rel(0x8082_4770));
+            vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_4770));
         }
     } else {
-        platform::write_i32(screen + 0x264, current);
-        platform::write_i32(screen + 0x260, choice);
-        vmethod1(screen + 0x20C, 0x18, crate::platform::rel(0x8082_46F0));
+        file_select.set_unk_264((current) as u32);
+        file_select.set_unk_260((choice) as u32);
+        vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_46F0));
     }
 }
 
@@ -1877,10 +1900,11 @@ pub unsafe fn fn_80617d70(screen: usize) {
 /// # Confidence
 /// high - the branch, both animation ids and the sound id are literal.
 pub unsafe fn fn_80617f10(screen: usize) {
-    if platform::read_i32(screen + 0x260) == 1 {
-        abi_call3!(0x800C_92F0, screen + 0x74, 7, 0);
+    let file_select = DFileSelect::at(screen);
+    if (file_select.unk_260() as i32) == 1 {
+        abi_call3!(0x800C_92F0, screen + DFileSelect::OFFSET_LAYOUT, 7, 0);
     } else {
-        abi_call3!(0x800C_92F0, screen + 0x74, 8, 0);
+        abi_call3!(0x800C_92F0, screen + DFileSelect::OFFSET_LAYOUT, 8, 0);
     }
     abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x79, 1);
 }
@@ -1910,12 +1934,13 @@ pub unsafe fn fn_80617f10(screen: usize) {
 /// # Confidence
 /// high - the guard, the flag store and both descriptors are literal.
 pub unsafe fn fn_80617f70(screen: usize) {
-    if abi_call2!(0x800C_9610, screen + 0x74, 0xFFFF_FFFF) == 0 {
-        if platform::read_i32(screen + 0x260) == 1 {
-            platform::write_u8(screen + 0x2DA, 1);
-            vmethod1(screen + 0x20C, 0x18, crate::platform::rel(0x8082_47B0));
+    let file_select = DFileSelect::at(screen);
+    if abi_call2!(0x800C_9610, screen + DFileSelect::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
+        if (file_select.unk_260() as i32) == 1 {
+            file_select.set_unk_2da(1);
+            vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_47B0));
         } else {
-            vmethod1(screen + 0x20C, 0x18, crate::platform::rel(0x8082_48B0));
+            vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_48B0));
         }
     }
 }
@@ -1942,10 +1967,10 @@ pub unsafe fn fn_80617f70(screen: usize) {
 /// # Confidence
 /// high - the four animation ids are literal.
 pub unsafe fn fn_80618010(screen: usize) {
-    abi_call2!(0x800C_9490, screen + 0x74, 0x17);
-    abi_call3!(0x800C_92F0, screen + 0x74, 0x18, 0);
-    abi_call3!(0x800C_92F0, screen + 0x74, 0xB, 0);
-    abi_call3!(0x800C_92F0, screen + 0x74, 0xC, 0);
+    abi_call2!(0x800C_9490, screen + DFileSelect::OFFSET_LAYOUT, 0x17);
+    abi_call3!(0x800C_92F0, screen + DFileSelect::OFFSET_LAYOUT, 0x18, 0);
+    abi_call3!(0x800C_92F0, screen + DFileSelect::OFFSET_LAYOUT, 0xB, 0);
+    abi_call3!(0x800C_92F0, screen + DFileSelect::OFFSET_LAYOUT, 0xC, 0);
 }
 
 /// Transitions to `ConfirmationWindowExit` when the layout clip finishes.
@@ -1971,8 +1996,8 @@ pub unsafe fn fn_80618010(screen: usize) {
 /// # Confidence
 /// high - the guard and the descriptor are literal.
 pub unsafe fn fn_80618080(screen: usize) {
-    if abi_call1!(0x800C_9640, screen + 0x74) == 0 {
-        vmethod1(screen + 0x20C, 0x18, crate::platform::rel(0x8082_47F0));
+    if abi_call1!(0x800C_9640, screen + DFileSelect::OFFSET_LAYOUT) == 0 {
+        vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_47F0));
     }
 }
 
@@ -2003,14 +2028,15 @@ pub unsafe fn fn_80618080(screen: usize) {
 /// medium - all stores are literal; `+0x25C == 0` as the copy branch is
 /// `// inferred:` from the two descriptor names.
 pub unsafe fn fn_80618100(screen: usize) {
-    if abi_call2!(0x800C_9610, screen + 0x74, 0xFFFF_FFFF) == 0 {
-        if platform::read_i32(screen + 0x25C) == 0 {
-            vmethod1(screen + 0x20C, 0x18, crate::platform::rel(0x8082_4830));
+    let file_select = DFileSelect::at(screen);
+    if abi_call2!(0x800C_9610, screen + DFileSelect::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
+        if (file_select.unk_25c() as i32) == 0 {
+            vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_4830));
         } else {
-            let index = platform::read_i32(screen + 0x2C8) as usize;
+            let index = (file_select.unk_2c8() as i32) as usize;
             let player = platform::read_u32(screen + index * 4 + 0x24C) as usize;
             platform::write_u32(player + 0xDD8, 4);
-            vmethod1(screen + 0x20C, 0x18, crate::platform::rel(0x8082_4AB0));
+            vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_4AB0));
         }
     }
 }
@@ -2038,8 +2064,8 @@ pub unsafe fn fn_80618100(screen: usize) {
 /// # Confidence
 /// high - the guard and the descriptor are literal.
 pub unsafe fn fn_806181f0(screen: usize) {
-    if abi_call1!(0x800C_9640, screen + 0x74) == 0 {
-        vmethod1(screen + 0x20C, 0x18, crate::platform::rel(0x8082_4870));
+    if abi_call1!(0x800C_9640, screen + DFileSelect::OFFSET_LAYOUT) == 0 {
+        vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_4870));
     }
 }
 
@@ -2069,14 +2095,15 @@ pub unsafe fn fn_806181f0(screen: usize) {
 /// # Confidence
 /// high - the flag test, the sub-object store and both descriptors are literal.
 pub unsafe fn fn_80618280(screen: usize) {
-    if abi_call2!(0x800C_9610, screen + 0x74, 0xFFFF_FFFF) == 0 {
-        if platform::read_u8(screen + 0x2DA) == 0 {
-            vmethod1(screen + 0x20C, 0x18, crate::platform::rel(0x8082_4430));
+    let file_select = DFileSelect::at(screen);
+    if abi_call2!(0x800C_9610, screen + DFileSelect::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
+        if file_select.unk_2da() == 0 {
+            vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_4430));
         } else {
-            let index = platform::read_i32(screen + 0x2B4) as usize;
+            let index = (file_select.unk_2b4() as i32) as usize;
             let player = platform::read_u32(screen + index * 4 + 0x24C) as usize;
             platform::write_u32(player + 0xDD8, 4);
-            vmethod1(screen + 0x20C, 0x18, crate::platform::rel(0x8082_40B0));
+            vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_40B0));
         }
     }
 }
@@ -2103,8 +2130,9 @@ pub unsafe fn fn_80618280(screen: usize) {
 /// # Confidence
 /// high - the loop bound, the skip test and the mode are literal.
 pub unsafe fn fn_806187b0(screen: usize) {
+    let file_select = DFileSelect::at(screen);
     for index in 0..3usize {
-        if index != platform::read_i32(screen + 0x2C8) as usize {
+        if index != (file_select.unk_2c8() as i32) as usize {
             abi_call3!(crate::platform::rel(0x8061_5D90), screen, index as u32, 0);
         }
     }
@@ -2133,8 +2161,8 @@ pub unsafe fn fn_806187b0(screen: usize) {
 /// # Confidence
 /// high - the guard and the descriptor are literal.
 pub unsafe fn fn_80618810(screen: usize) {
-    if abi_call2!(0x800C_9610, screen + 0x74, 0xFFFF_FFFF) == 0 {
-        vmethod1(screen + 0x20C, 0x18, crate::platform::rel(0x8082_4A30));
+    if abi_call2!(0x800C_9610, screen + DFileSelect::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
+        vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_4A30));
     }
 }
 
@@ -2160,8 +2188,9 @@ pub unsafe fn fn_80618810(screen: usize) {
 /// # Confidence
 /// high - the loop bound, the skip test and the mode are literal.
 pub unsafe fn fn_80618a60(screen: usize) {
+    let file_select = DFileSelect::at(screen);
     for index in 0..3usize {
-        if index != platform::read_i32(screen + 0x2C8) as usize {
+        if index != (file_select.unk_2c8() as i32) as usize {
             abi_call3!(crate::platform::rel(0x8061_5D90), screen, index as u32, 1);
         }
     }
@@ -2240,37 +2269,38 @@ pub unsafe fn fn_806181b0(screen: usize) {
 /// medium - every call, offset and constant is literal; the manager routine
 /// roles are `// inferred:` from the argument order.
 pub unsafe fn fn_80618330(screen: usize) {
+    let file_select = DFileSelect::at(screen);
     let manager = platform::read_u32(0x8042_A040) as usize;
     abi_call1!(0x800E_02D0, manager);
-    if platform::read_i32(screen + 0x25C) == 0 {
+    if (file_select.unk_25c() as i32) == 0 {
         // observed: Ghidra narrows both words to one byte before the call.
         abi_call3!(
             0x800E_03E0,
             manager,
-            platform::read_u32(screen + 0x2B8) as i8 as u32,
-            platform::read_u32(screen + 0x2B4) as i8 as u32
+            file_select.unk_2b8() as i8 as u32,
+            file_select.unk_2b4() as i8 as u32
         );
         crate::platform::in_frame(crate::platform::rel(0x8061_5BD0u32), || fn_80615bd0(screen, 5));
     } else {
         let first = abi_call2!(
             0x800E_0380,
             manager,
-            platform::read_u32(screen + 0x2C8) as i8 as u32
+            file_select.unk_2c8() as i8 as u32
         );
         // 0x800CDED0 clears the save record each lookup returns.
         platform::call1(0x800C_DED0, first);
         let second = abi_call2!(
             0x800E_03B0,
             manager,
-            platform::read_u32(screen + 0x2C8) as i8 as u32
+            file_select.unk_2c8() as i8 as u32
         );
         platform::call1(0x800C_DED0, second);
         crate::platform::in_frame(crate::platform::rel(0x8061_5BD0u32), || fn_80615bd0(screen, 7));
     }
     abi_call1!(0x800E_04B0, manager);
     abi_call1!(0x800E_0540, manager);
-    platform::write_u32(screen + 0x2C4, 0xB4);
-    let window = platform::read_u32(screen + 0x258) as usize;
+    file_select.set_unk_2c4(0xB4);
+    let window = file_select.unk_258() as usize;
     platform::write_u8(window + 0x221, 1);
     platform::write_u32(window + 0x218, 0);
     abi_call2!(0x8019_CA00, platform::read_u32(0x8042_A4A8), 1);
@@ -2309,20 +2339,21 @@ pub unsafe fn fn_80618330(screen: usize) {
 /// medium - the timer, sound id, stores and descriptor are literal; the game
 /// flag roles are `// inferred:` from the surrounding save flow.
 pub unsafe fn fn_80618420(screen: usize) {
+    let file_select = DFileSelect::at(screen);
     abi_call3!(0x8019_53A0, platform::read_u32(0x8042_A488), 0xA2, 1);
-    let timer = platform::read_i32(screen + 0x2C4) - 1;
-    platform::write_i32(screen + 0x2C4, timer);
+    let timer = (file_select.unk_2c4() as i32) - 1;
+    file_select.set_unk_2c4((timer) as u32);
 
     let finished = abi_call1!(0x800E_0450, platform::read_u32(0x8042_A040));
     let game = platform::read_u32(0x8042_A2D8) as usize;
     if finished == 0 {
         let pending = platform::read_i32(platform::read_u32(0x8042_9FB8) as usize + 0x78);
         if pending == 0 {
-            let window = platform::read_u32(screen + 0x258) as usize;
+            let window = file_select.unk_258() as usize;
             if platform::read_u8(window + 0x222) == 0
-                && platform::read_i32(screen + 0x2C4) < 0
+                && (file_select.unk_2c4() as i32) < 0
             {
-                vmethod1(screen + 0x20C, 0x18, crate::platform::rel(0x8082_48F0));
+                vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_48F0));
             }
         } else {
             platform::write_u8(game + 0xB8F, 1);
@@ -2361,21 +2392,22 @@ pub unsafe fn fn_80618420(screen: usize) {
 /// # Confidence
 /// high - both branches, the table index scaling and the stores are literal.
 pub unsafe fn fn_80618560(screen: usize) {
-    if platform::read_i32(screen + 0x25C) == 1 {
+    let file_select = DFileSelect::at(screen);
+    if (file_select.unk_25c() as i32) == 1 {
         crate::platform::in_frame(crate::platform::rel(0x8061_5BD0u32), || fn_80615bd0(screen, 8));
-        let index = platform::read_i32(screen + 0x2C8) as usize;
+        let index = (file_select.unk_2c8() as i32) as usize;
         let player = platform::read_u32(screen + index * 4 + 0x24C) as usize;
         platform::write_u8(player + 0xE4C, 1);
     } else {
         crate::platform::in_frame(crate::platform::rel(0x8061_5BD0u32), || fn_80615bd0(screen, 6));
-        let index = platform::read_i32(screen + 0x2B8) as usize;
+        let index = (file_select.unk_2b8() as i32) as usize;
         let player = platform::read_u32(screen + index * 4 + 0x24C) as usize;
         platform::write_u8(player + 0xE4C, 1);
     }
-    let window = platform::read_u32(screen + 0x258) as usize;
+    let window = file_select.unk_258() as usize;
     platform::write_u8(window + 0x221, 1);
     platform::write_u32(window + 0x218, 0);
-    platform::write_u32(screen + 0x2C4, 0x78);
+    file_select.set_unk_2c4(0x78);
 }
 
 /// Finishes the copy/delete end message and restores the play state.
@@ -2408,16 +2440,17 @@ pub unsafe fn fn_80618560(screen: usize) {
 /// # Confidence
 /// high - the guard, the cleared bit, the store and the descriptor are literal.
 pub unsafe fn fn_80618600(screen: usize) {
-    let timer = platform::read_i32(screen + 0x2C4) - 1;
-    platform::write_i32(screen + 0x2C4, timer);
-    let window = platform::read_u32(screen + 0x258) as usize;
+    let file_select = DFileSelect::at(screen);
+    let timer = (file_select.unk_2c4() as i32) - 1;
+    file_select.set_unk_2c4((timer) as u32);
+    let window = file_select.unk_258() as usize;
     if platform::read_u8(window + 0x222) == 0 && timer < 0 {
         let game = abi_call1!(0x8010_9340, 0) as usize;
         platform::write_u32(game + 0x1D8, platform::read_u32(game + 0x1D8) & 0xFFFF_FFDF);
         let system = abi_call1!(0x8010_7F10, 0) as usize;
         abi_call2!(0x8010_8160, system, 0);
         platform::write_u8(platform::read_u32(0x8042_A2D8) as usize + 0xB90, 0);
-        vmethod1(screen + 0x20C, 0x18, crate::platform::rel(0x8082_4970));
+        vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_4970));
     }
 }
 
@@ -2445,8 +2478,8 @@ pub unsafe fn fn_80618600(screen: usize) {
 /// # Confidence
 /// high - the idle guard and the descriptor are literal.
 pub unsafe fn fn_80618740(screen: usize) {
-    if abi_call2!(0x800C_9610, screen + 0x74, 0xFFFF_FFFF) == 0 {
-        vmethod1(screen + 0x20C, 0x18, crate::platform::rel(0x8082_49F0));
+    if abi_call2!(0x800C_9610, screen + DFileSelect::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
+        vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_49F0));
     }
 }
 
@@ -2473,8 +2506,8 @@ pub unsafe fn fn_80618740(screen: usize) {
 /// # Confidence
 /// high - the idle guard and the descriptor are literal.
 pub unsafe fn fn_806188a0(screen: usize) {
-    if abi_call2!(0x800C_9610, screen + 0x74, 0xFFFF_FFFF) == 0 {
-        vmethod1(screen + 0x20C, 0x18, crate::platform::rel(0x8082_4A70));
+    if abi_call2!(0x800C_9610, screen + DFileSelect::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
+        vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_4A70));
     }
 }
 
@@ -2500,8 +2533,8 @@ pub unsafe fn fn_806188a0(screen: usize) {
 /// # Confidence
 /// high - the two calls and both clip ids are literal.
 pub unsafe fn fn_80618910(screen: usize) {
-    abi_call3!(0x800C_92F0, screen + 0x74, 1, 0);
-    abi_call3!(0x800C_92F0, screen + 0x74, 2, 0);
+    abi_call3!(0x800C_92F0, screen + DFileSelect::OFFSET_LAYOUT, 1, 0);
+    abi_call3!(0x800C_92F0, screen + DFileSelect::OFFSET_LAYOUT, 2, 0);
 }
 
 /// Transitions to `dFileSelect_c::StateID_ConfirmationWindowOsStage` when the
@@ -2528,8 +2561,8 @@ pub unsafe fn fn_80618910(screen: usize) {
 /// # Confidence
 /// high - the query result and the descriptor are literal.
 pub unsafe fn fn_80618960(screen: usize) {
-    if abi_call1!(0x800C_9640, screen + 0x74) == 0 {
-        vmethod1(screen + 0x20C, 0x18, crate::platform::rel(0x8082_46B0));
+    if abi_call1!(0x800C_9640, screen + DFileSelect::OFFSET_LAYOUT) == 0 {
+        vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_46B0));
     }
 }
 
@@ -2557,8 +2590,8 @@ pub unsafe fn fn_80618960(screen: usize) {
 /// # Confidence
 /// high - the query result and the descriptor are literal.
 pub unsafe fn fn_806189f0(screen: usize) {
-    if abi_call1!(0x800C_9640, screen + 0x74) == 0 {
-        vmethod1(screen + 0x20C, 0x18, crate::platform::rel(0x8082_4AF0));
+    if abi_call1!(0x800C_9640, screen + DFileSelect::OFFSET_LAYOUT) == 0 {
+        vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_4AF0));
     }
 }
 
@@ -2585,8 +2618,8 @@ pub unsafe fn fn_806189f0(screen: usize) {
 /// # Confidence
 /// high - the idle guard and the descriptor are literal.
 pub unsafe fn fn_80618ac0(screen: usize) {
-    if abi_call2!(0x800C_9610, screen + 0x74, 0xFFFF_FFFF) == 0 {
-        vmethod1(screen + 0x20C, 0x18, crate::platform::rel(0x8082_40B0));
+    if abi_call2!(0x800C_9610, screen + DFileSelect::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
+        vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_40B0));
     }
 }
 
@@ -2615,10 +2648,11 @@ pub unsafe fn fn_80618ac0(screen: usize) {
 /// high - the index scale, table base, store and tail branch are literal; the
 /// export's `halt_baddata` is the tail branch.
 pub unsafe fn fn_80615cc0(this: usize) -> u32 {
-    let index = platform::read_u32(this + 0x2B4) as usize;
+    let file_select = DFileSelect::at(this);
+    let index = file_select.unk_2b4() as usize;
     let entry = platform::read_u32(crate::platform::rel(0x807C_6C0C) + index * 4);
-    platform::write_u32(this + 0x2A0, entry);
-    abi_call3!(0x800C_92F0, this + 0x74, entry, 0)
+    file_select.set_unk_2a0(entry);
+    abi_call3!(0x800C_92F0, this + DFileSelect::OFFSET_LAYOUT, entry, 0)
 }
 
 /// Selects the animation entry from the `0x807C6C18` table and starts it.
@@ -2644,10 +2678,11 @@ pub unsafe fn fn_80615cc0(this: usize) -> u32 {
 /// # Confidence
 /// high - the exact sibling of `0x80615CC0` with a different table and index.
 pub unsafe fn fn_80615cf0(this: usize) -> u32 {
-    let index = platform::read_u32(this + 0x2B8) as usize;
+    let file_select = DFileSelect::at(this);
+    let index = file_select.unk_2b8() as usize;
     let entry = platform::read_u32(crate::platform::rel(0x807C_6C18) + index * 4);
-    platform::write_u32(this + 0x2A0, entry);
-    abi_call3!(0x800C_92F0, this + 0x74, entry, 0)
+    file_select.set_unk_2a0(entry);
+    abi_call3!(0x800C_92F0, this + DFileSelect::OFFSET_LAYOUT, entry, 0)
 }
 
 /// Applies the `+0x2B4` animation entry with the `1` flag.
@@ -2672,11 +2707,12 @@ pub unsafe fn fn_80615cf0(this: usize) -> u32 {
 /// # Confidence
 /// high - the call chain and the literal `1` are literal.
 pub unsafe fn fn_80615e00(this: usize) {
+    let file_select = DFileSelect::at(this);
     fn_80615cc0(this);
     abi_call3!(
         0x800C_93D0,
-        this + 0x74,
-        platform::read_u32(this + 0x2A0),
+        this + DFileSelect::OFFSET_LAYOUT,
+        file_select.unk_2a0(),
         1
     );
 }
@@ -2703,11 +2739,12 @@ pub unsafe fn fn_80615e00(this: usize) {
 /// # Confidence
 /// high - the exact sibling of `0x80615E00`.
 pub unsafe fn fn_80615e40(this: usize) {
+    let file_select = DFileSelect::at(this);
     fn_80615cf0(this);
     abi_call3!(
         0x800C_93D0,
-        this + 0x74,
-        platform::read_u32(this + 0x2A0),
+        this + DFileSelect::OFFSET_LAYOUT,
+        file_select.unk_2a0(),
         1
     );
 }
@@ -2847,18 +2884,19 @@ pub unsafe fn fn_80615600(this: usize, free: i32) -> usize {
 /// `mode == 0` path at `0x80615DC8`). Both tables were read from
 /// `work/rels/elf/d_basesNP.elf`. The index scale is `rlwinm r0,r4,2,0,29`.
 pub unsafe fn fn_80615d90(screen: usize, index: u32, mode: u32) {
-    let pane = platform::read_u32(screen + 0x27C) as usize;
+    let file_select = DFileSelect::at(screen);
+    let pane = file_select.unk_27c() as usize;
     // observed: the original reloads +0x27C and +0xBB in each half.
     let (flags, table) = if mode == 0 {
-        (platform::read_u8(pane + 0xBB) & 0xFE, crate::platform::rel(0x807C_6C34usize))
+        (LytPane::at(pane as usize).flags_bb() & 0xFE, crate::platform::rel(0x807C_6C34usize))
     } else {
-        (platform::read_u8(pane + 0xBB) & 0xFE | 1, crate::platform::rel(0x807C_6C28usize))
+        (LytPane::at(pane as usize).flags_bb() & 0xFE | 1, crate::platform::rel(0x807C_6C28usize))
     };
-    platform::write_u8(pane + 0xBB, flags);
+    LytPane::at(pane as usize).set_flags_bb(flags);
     // observed: `rlwinm r0,r4,2,0,29` - index * 4 with the low two bits cleared.
     let index = (index.wrapping_shl(2) & 0xFFFF_FFFC) as usize;
     let animation = platform::read_u32(table + index);
-    abi_call3!(0x800C_92F0, screen + 0x74, animation, 0);
+    abi_call3!(0x800C_92F0, screen + DFileSelect::OFFSET_LAYOUT, animation, 0);
 }
 
 /// Picks the first non-negative slot height and applies it to all three slots.
@@ -2889,8 +2927,9 @@ pub unsafe fn fn_80615d90(screen: usize, index: u32, mode: u32) {
 /// high - the three-iteration loop, the `5` query id, the `+0xE40` stores and
 /// both REL constants are literal; `_savegpr`/`_restgpr` are omitted.
 pub unsafe fn fn_80615a80(this: usize) {
+    let file_select = DFileSelect::at(this);
     let mut value = platform::read_f32(crate::platform::rel(0x807C_6B00));
-    platform::write_f32(this + 0x29C, value);
+    file_select.set_unk_29c(value);
 
     for index in 0..3usize {
         let slot = platform::read_u32(this + 0x24C + index * 4) as usize;
@@ -2907,7 +2946,7 @@ pub unsafe fn fn_80615a80(this: usize) {
         }
     }
 
-    platform::write_f32(this + 0x29C, value);
+    file_select.set_unk_29c(value);
     for index in 0..3usize {
         let slot = platform::read_u32(this + 0x24C + index * 4) as usize;
         platform::write_f32(slot + 0xE40, value);

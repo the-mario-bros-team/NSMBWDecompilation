@@ -1,7 +1,7 @@
 {
   "name": "dEn_c",
   "base": "dActorMultiState_c",
-  "size": 1320,
+  "size": 1316,
   "vptr": 96,
   "fields": [
     {

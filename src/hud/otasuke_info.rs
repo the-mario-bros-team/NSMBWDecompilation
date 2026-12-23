@@ -6,6 +6,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DOtasukeInfo};
+use crate::game::layouts::LytPane;
 
 
 /// Constructs the screen whose interface context is `0x808333E0` in place.
@@ -37,26 +39,27 @@ use crate::game::bases::*;
 /// # Confidence
 /// medium - the body is explicit; the class name is `// unknown:`.
 pub unsafe fn fn_807a8a90(actor: usize) -> usize {
+    let otasuke_info = DOtasukeInfo::at(actor);
     // observed: Ghidra drops the `this` argument of the base constructor.
     abi_call1!(0x8006_C420, actor);
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x8081_D660));
-    abi_call1!(0x800C_8950, actor + 0x70);
-    platform::write_u32(actor + 0x208, crate::platform::rel(0x8081_D6E0));
-    platform::write_u32(actor + 0x20C, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + 0x210, crate::platform::rel(0x8081_D710));
-    platform::write_u32(actor + 0x214, crate::platform::rel(0x8081_D728));
-    platform::write_u32(actor + 0x218, actor as u32);
-    platform::write_u32(actor + 0x21C, 0);
+    platform::write_u32(actor + DOtasukeInfo::OFFSET_VPTR, crate::platform::rel(0x8081_D660));
+    abi_call1!(0x800C_8950, actor + DOtasukeInfo::OFFSET_LAYOUT);
+    platform::write_u32(otasuke_info.state_mgr_addr() as usize, crate::platform::rel(0x8081_D6E0));
+    platform::write_u32(actor + DOtasukeInfo::OFFSET_STATE_MGR + 0x4, crate::platform::rel(0x807D_1018));
+    platform::write_u32(actor + DOtasukeInfo::OFFSET_STATE_MGR + 0x8, crate::platform::rel(0x8081_D710));
+    platform::write_u32(actor + DOtasukeInfo::OFFSET_STATE_MGR + 0xC, crate::platform::rel(0x8081_D728));
+    platform::write_u32(actor + DOtasukeInfo::OFFSET_STATE_MGR + 0x10, actor as u32);
+    platform::write_u32(actor + DOtasukeInfo::OFFSET_STATE_MGR + 0x14, 0);
     // unknown: 0x8015FC90 builds the NW4R interface wrapper.
     abi_call4!(
         0x8015_FC90,
-        actor + 0x220,
-        actor + 0x20C,
-        actor + 0x210,
+        actor + DOtasukeInfo::OFFSET_STATE_MGR + 0x18,
+        actor + DOtasukeInfo::OFFSET_STATE_MGR + 0x4,
+        actor + DOtasukeInfo::OFFSET_STATE_MGR + 0x8,
         crate::platform::rel(0x8083_33E0u32)
     );
-    platform::write_u8(actor + 0x268, 0);
-    platform::write_u32(actor + 0x208, crate::platform::rel(0x8081_D6B0));
+    otasuke_info.set_unk_268(0);
+    platform::write_u32(otasuke_info.state_mgr_addr() as usize, crate::platform::rel(0x8081_D6B0));
     actor
 }
 
@@ -222,23 +225,24 @@ pub unsafe fn fn_807a8c20(object: usize, free: i32) -> usize {
 /// high - every string pointer, count and call is literal; the class name is
 /// `// inferred:` from the `otasukeInfo` resource names.
 pub unsafe fn fn_807a8db0(actor: usize) -> bool {
+    let otasuke_info = DOtasukeInfo::at(actor);
     // observed: `otasukeInfo/otasukeInfo.arc`.
-    let loaded = abi_call3!(0x800C_8CB0, actor + 0x70, crate::platform::rel(0x8081_D628u32), 0);
+    let loaded = abi_call3!(0x800C_8CB0, actor + DOtasukeInfo::OFFSET_LAYOUT, crate::platform::rel(0x8081_D628u32), 0);
     if loaded != 0 {
         // observed: `otasukeInfo_18.brlyt` through the layout slot +0x14.
-        let layout_vtable = platform::read_u32(actor + 0x78) as usize;
+        let layout_vtable = otasuke_info.layout().sub_vtable() as usize;
         let load_layout = platform::read_u32(layout_vtable + 0x14) as usize;
-        abi_call3!(load_layout, actor + 0x70, crate::platform::rel(0x8081_D644u32), 0);
+        abi_call3!(load_layout, actor + DOtasukeInfo::OFFSET_LAYOUT, crate::platform::rel(0x8081_D644u32), 0);
         // observed: the `otasukeInfo_18_inWindow_brlan` set (7 entries).
-        abi_call3!(0x800C_8FB0, actor + 0x70, crate::platform::rel(0x8081_D528u32), 7);
+        abi_call3!(0x800C_8FB0, actor + DOtasukeInfo::OFFSET_LAYOUT, crate::platform::rel(0x8081_D528u32), 7);
         // observed: the `A00_inWindow` pane-animation table (0xC entries).
-        abi_call4!(0x800C_90F0, actor + 0x70, crate::platform::rel(0x8081_D578u32), crate::platform::rel(0x807D_06B0u32), 0xC);
-        let pane = abi_call1!(0x8000_7220, actor + 0x70);
-        platform::write_u32(actor + 0x244, pane);
+        abi_call4!(0x800C_90F0, actor + DOtasukeInfo::OFFSET_LAYOUT, crate::platform::rel(0x8081_D578u32), crate::platform::rel(0x807D_06B0u32), 0xC);
+        let pane = abi_call1!(0x8000_7220, actor + DOtasukeInfo::OFFSET_LAYOUT);
+        otasuke_info.set_root_pane(pane);
         // observed: the two `P_yesBase_00` panes.
-        abi_call4!(0x800C_8E40, actor + 0x70, crate::platform::rel(0x8081_D5C8u32), actor + 0x260, 2);
+        abi_call4!(0x800C_8E40, actor + DOtasukeInfo::OFFSET_LAYOUT, crate::platform::rel(0x8081_D5C8u32), actor + 0x260, 2);
         // observed: the six `T_infoS_00` textboxes.
-        abi_call4!(0x800C_8EB0, actor + 0x70, crate::platform::rel(0x8081_D610u32), actor + 0x248, 6);
+        abi_call4!(0x800C_8EB0, actor + DOtasukeInfo::OFFSET_LAYOUT, crate::platform::rel(0x8081_D610u32), actor + 0x248, 6);
         crate::platform::in_frame(crate::platform::rel(0x807A_9020u32), || fn_807a9020(actor));
     }
     loaded != 0
@@ -330,11 +334,12 @@ pub unsafe fn fn_807a9020(actor: usize) {
 /// medium - every call and store is literal; the pause-controller identity of
 /// `0x80429FD8` is `// inferred:` from `docs/COVERAGE_WAVE16_ENGINE.md`.
 pub unsafe fn fn_807a90e0(actor: usize) {
+    let otasuke_info = DOtasukeInfo::at(actor);
     // unknown: 0x801020F0 is the shared pause/close prelude.
     platform::call0(0x8010_20F0);
     platform::write_u8(platform::read_u32(0x8042_9FD8) as usize + 0x1C, 1);
-    platform::write_u8(actor + 0x26C, 1);
-    vmethod1(actor + 0x208, 0x18, crate::platform::rel(0x8083_3560));
+    otasuke_info.set_unk_26c(1);
+    vmethod1(actor + DOtasukeInfo::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8083_3560));
 }
 
 /// Copies the colour constant into the fade record and starts the window fade.
@@ -363,7 +368,7 @@ pub unsafe fn fn_807a90e0(actor: usize) {
 /// medium - every copy is literal; the record layout is `// inferred:` to be a
 /// colour-plus-fade descriptor because of the `0x80102260` call.
 pub unsafe fn fn_807a9150(actor: usize) {
-    vmethod1(actor + 0x208, 0x18, crate::platform::rel(0x8083_35A0));
+    vmethod1(actor + DOtasukeInfo::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8083_35A0));
 
     let colour = platform::read_u32(0x8031_5B90);
     let alpha = (platform::read_u32(0x8031_5B94) >> 24) as u8;
@@ -404,15 +409,16 @@ pub unsafe fn fn_807a9150(actor: usize) {
 /// # Confidence
 /// high - all four calls, the three animation ids and the bit set are literal.
 pub unsafe fn fn_807a9220(actor: usize) {
-    abi_call1!(0x800C_9500, actor + 0x70);
-    abi_call3!(0x800C_92F0, actor + 0x70, 1, 0);
-    abi_call3!(0x800C_92F0, actor + 0x70, 2, 0);
-    abi_call3!(0x800C_92F0, actor + 0x70, 0, 0);
+    let otasuke_info = DOtasukeInfo::at(actor);
+    abi_call1!(0x800C_9500, actor + DOtasukeInfo::OFFSET_LAYOUT);
+    abi_call3!(0x800C_92F0, actor + DOtasukeInfo::OFFSET_LAYOUT, 1, 0);
+    abi_call3!(0x800C_92F0, actor + DOtasukeInfo::OFFSET_LAYOUT, 2, 0);
+    abi_call3!(0x800C_92F0, actor + DOtasukeInfo::OFFSET_LAYOUT, 0, 0);
 
     // observed: `*(int *)(param_1 + 0x244)` is the `T_infoS_00` pane handle.
-    let pane = platform::read_u32(actor + 0x244) as usize;
-    platform::write_u8(pane + 0xBB, (platform::read_u8(pane + 0xBB) & 0xFE) | 1);
-    vmethod1(actor + 0x208, 0x18, crate::platform::rel(0x8083_3420));
+    let pane = otasuke_info.root_pane() as usize;
+    LytPane::at(pane).set_flags_bb((LytPane::at(pane).flags_bb() & 0xFE) | 1);
+    vmethod1(actor + DOtasukeInfo::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8083_3420));
 }
 
 /// Clears the toggle flag and enters descriptor `0x80833460` when the window
@@ -439,10 +445,11 @@ pub unsafe fn fn_807a9220(actor: usize) {
 /// # Confidence
 /// high - the call, the guard, the animation id and the descriptor are literal.
 pub unsafe fn fn_807a9310(actor: usize) {
-    if abi_call1!(0x800C_9640, actor + 0x70) == 0 {
-        platform::write_u8(actor + 0x26A, 0);
-        abi_call3!(0x800C_92F0, actor + 0x70, 4, 0);
-        vmethod1(actor + 0x208, 0x18, crate::platform::rel(0x8083_3460));
+    let otasuke_info = DOtasukeInfo::at(actor);
+    if abi_call1!(0x800C_9640, actor + DOtasukeInfo::OFFSET_LAYOUT) == 0 {
+        otasuke_info.set_page_latch(0);
+        abi_call3!(0x800C_92F0, actor + DOtasukeInfo::OFFSET_LAYOUT, 4, 0);
+        vmethod1(actor + DOtasukeInfo::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8083_3460));
     }
 }
 
@@ -469,8 +476,8 @@ pub unsafe fn fn_807a9310(actor: usize) {
 /// # Confidence
 /// high - the call, the `-1` argument and the descriptor are literal.
 pub unsafe fn fn_807a93a0(actor: usize) {
-    if abi_call2!(0x800C_9610, actor + 0x70, 0xFFFF_FFFF) == 0 {
-        vmethod1(actor + 0x208, 0x18, crate::platform::rel(0x8083_34A0));
+    if abi_call2!(0x800C_9610, actor + DOtasukeInfo::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
+        vmethod1(actor + DOtasukeInfo::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8083_34A0));
     }
 }
 
@@ -505,20 +512,21 @@ pub unsafe fn fn_807a93a0(actor: usize) {
 /// medium - every guard, id and descriptor is literal; the roles of
 /// `0x800B63A0`'s button ids and of the `0x900` virtual are `// unknown:`.
 pub unsafe fn fn_807a9420(actor: usize) {
-    if platform::read_u8(actor + 0x26B) != 0 {
+    let otasuke_info = DOtasukeInfo::at(actor);
+    if otasuke_info.unk_26b() != 0 {
         return;
     }
 
-    if platform::read_u8(actor + 0x26A) == 0 {
+    if otasuke_info.page_latch() == 0 {
         // observed: first pad record `0x80429F50[0] + 4`, button 4.
         if abi_call2!(0x800B_63A0, platform::read_u32(platform::read_u32(0x8042_9F50) as usize + 4), 4) != 0 {
-            platform::write_u8(actor + 0x26A, 1);
-            vmethod1(actor + 0x208, 0x18, crate::platform::rel(0x8083_34E0));
+            otasuke_info.set_page_latch(1);
+            vmethod1(actor + DOtasukeInfo::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8083_34E0));
             return;
         }
     } else if abi_call2!(0x800B_63A0, platform::read_u32(platform::read_u32(0x8042_9F50) as usize + 4), 8) != 0 {
-        platform::write_u8(actor + 0x26A, 0);
-        vmethod1(actor + 0x208, 0x18, crate::platform::rel(0x8083_34E0));
+        otasuke_info.set_page_latch(0);
+        vmethod1(actor + DOtasukeInfo::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8083_34E0));
         return;
     }
 
@@ -527,22 +535,22 @@ pub unsafe fn fn_807a9420(actor: usize) {
     let special = vmethod1(platform::read_u32(0x8037_7C88) as usize, 0x20, 0x900);
     if special == 0 {
         if abi_call1!(0x800B_53A0, 0) != 0 {
-            platform::write_u8(actor + 0x26A, 0);
+            otasuke_info.set_page_latch(0);
             if platform::read_i32(0x8042_A204) == 1 {
                 platform::write_u8(platform::read_u32(0x8042_9FD8) as usize + 0x1C, 1);
             }
-            vmethod1(actor + 0x208, 0x18, crate::platform::rel(0x8083_3560));
+            vmethod1(actor + DOtasukeInfo::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8083_3560));
         }
         return;
     }
 
-    if platform::read_u8(actor + 0x26A) != 0
+    if otasuke_info.page_latch() != 0
         && platform::read_i32(0x8042_A204) == 0
         && (platform::read_u32(0x8042_9F80) & 4) == 0
     {
         return;
     }
-    vmethod1(actor + 0x208, 0x18, crate::platform::rel(0x8083_3520));
+    vmethod1(actor + DOtasukeInfo::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8083_3520));
 }
 
 /// Starts the page/window animations for the current page and plays cue `0x78`.
@@ -569,14 +577,15 @@ pub unsafe fn fn_807a9420(actor: usize) {
 /// # Confidence
 /// high - the cue, the four animation ids and the two branches are literal.
 pub unsafe fn fn_807a95c0(actor: usize) {
+    let otasuke_info = DOtasukeInfo::at(actor);
     abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x78, 1);
-    abi_call1!(0x800C_9500, actor + 0x70);
-    if platform::read_u8(actor + 0x26A) == 0 {
-        abi_call3!(0x800C_92F0, actor + 0x70, 9, 0);
-        abi_call3!(0x800C_92F0, actor + 0x70, 4, 0);
+    abi_call1!(0x800C_9500, actor + DOtasukeInfo::OFFSET_LAYOUT);
+    if otasuke_info.page_latch() == 0 {
+        abi_call3!(0x800C_92F0, actor + DOtasukeInfo::OFFSET_LAYOUT, 9, 0);
+        abi_call3!(0x800C_92F0, actor + DOtasukeInfo::OFFSET_LAYOUT, 4, 0);
     } else {
-        abi_call3!(0x800C_92F0, actor + 0x70, 3, 0);
-        abi_call3!(0x800C_92F0, actor + 0x70, 0xA, 0);
+        abi_call3!(0x800C_92F0, actor + DOtasukeInfo::OFFSET_LAYOUT, 3, 0);
+        abi_call3!(0x800C_92F0, actor + DOtasukeInfo::OFFSET_LAYOUT, 0xA, 0);
     }
 }
 
@@ -603,8 +612,8 @@ pub unsafe fn fn_807a95c0(actor: usize) {
 /// # Confidence
 /// high - the call, the guard and the descriptor are literal.
 pub unsafe fn fn_807a9660(actor: usize) {
-    if abi_call1!(0x800C_9640, actor + 0x70) == 0 {
-        vmethod1(actor + 0x208, 0x18, crate::platform::rel(0x8083_34A0));
+    if abi_call1!(0x800C_9640, actor + DOtasukeInfo::OFFSET_LAYOUT) == 0 {
+        vmethod1(actor + DOtasukeInfo::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8083_34A0));
     }
 }
 
@@ -630,10 +639,11 @@ pub unsafe fn fn_807a9660(actor: usize) {
 /// # Confidence
 /// high - both animation ids and the cue are literal.
 pub unsafe fn fn_807a96d0(actor: usize) {
-    if platform::read_u8(actor + 0x26A) == 0 {
-        abi_call3!(0x800C_92F0, actor + 0x70, 8, 0);
+    let otasuke_info = DOtasukeInfo::at(actor);
+    if otasuke_info.page_latch() == 0 {
+        abi_call3!(0x800C_92F0, actor + DOtasukeInfo::OFFSET_LAYOUT, 8, 0);
     } else {
-        abi_call3!(0x800C_92F0, actor + 0x70, 7, 0);
+        abi_call3!(0x800C_92F0, actor + DOtasukeInfo::OFFSET_LAYOUT, 7, 0);
     }
     abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x79, 1);
 }
@@ -667,16 +677,17 @@ pub unsafe fn fn_807a96d0(actor: usize) {
 /// field at `0x80429FD8 + 0x1C` is `// inferred:` from
 /// `docs/COVERAGE_WAVE16_ENGINE.md`.
 pub unsafe fn fn_807a9730(actor: usize) {
-    if abi_call2!(0x800C_9610, actor + 0x70, 0xFFFF_FFFF) != 0 {
+    let otasuke_info = DOtasukeInfo::at(actor);
+    if abi_call2!(0x800C_9610, actor + DOtasukeInfo::OFFSET_LAYOUT, 0xFFFF_FFFF) != 0 {
         return;
     }
 
-    platform::write_u8(actor + 0x26C, 0);
-    if platform::read_u8(actor + 0x26A) == 0 {
+    otasuke_info.set_unk_26c(0);
+    if otasuke_info.page_latch() == 0 {
         if platform::read_i32(0x8042_A204) == 1 {
             platform::write_u8(platform::read_u32(0x8042_9FD8) as usize + 0x1C, 1);
         }
-        vmethod1(actor + 0x208, 0x18, crate::platform::rel(0x8083_3560));
+        vmethod1(actor + DOtasukeInfo::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8083_3560));
         return;
     }
 
@@ -688,8 +699,8 @@ pub unsafe fn fn_807a9730(actor: usize) {
     } else if mode == 4 {
         // unknown: 0x801018C0 is the mode-4 exit prelude.
         platform::call0(0x8010_18C0);
-        platform::write_u8(actor + 0x26D, 0);
-        vmethod1(actor + 0x208, 0x18, crate::platform::rel(0x8083_35A0));
+        otasuke_info.set_exit_latch(0);
+        vmethod1(actor + DOtasukeInfo::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8083_35A0));
     }
 }
 
@@ -715,8 +726,8 @@ pub unsafe fn fn_807a9730(actor: usize) {
 /// # Confidence
 /// high - the animation id, the cue and the two calls are literal.
 pub unsafe fn fn_807a9840(actor: usize) {
-    abi_call1!(0x800C_9500, actor + 0x70);
-    abi_call3!(0x800C_92F0, actor + 0x70, 0xB, 0);
+    abi_call1!(0x800C_9500, actor + DOtasukeInfo::OFFSET_LAYOUT);
+    abi_call3!(0x800C_92F0, actor + DOtasukeInfo::OFFSET_LAYOUT, 0xB, 0);
     abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x7A, 1);
 }
 
@@ -748,18 +759,19 @@ pub unsafe fn fn_807a9840(actor: usize) {
 /// medium - every call, guard and store is literal; the two manager roles are
 /// `// inferred:` from the addresses.
 pub unsafe fn fn_807a98a0(actor: usize) {
-    if abi_call2!(0x800C_9610, actor + 0x70, 0xFFFF_FFFF) != 0 {
+    let otasuke_info = DOtasukeInfo::at(actor);
+    if abi_call2!(0x800C_9610, actor + DOtasukeInfo::OFFSET_LAYOUT, 0xFFFF_FFFF) != 0 {
         return;
     }
 
-    platform::write_u8(actor + 0x269, 0);
-    let pane = platform::read_u32(actor + 0x244) as usize;
-    platform::write_u8(pane + 0xBB, platform::read_u8(pane + 0xBB) & 0xFE);
-    vmethod1(actor + 0x208, 0x18, crate::platform::rel(0x8083_33E0));
+    otasuke_info.set_unk_269(0);
+    let pane = otasuke_info.root_pane() as usize;
+    LytPane::at(pane).set_flags_bb(LytPane::at(pane).flags_bb() & 0xFE);
+    vmethod1(actor + DOtasukeInfo::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8083_33E0));
     // unknown: 0x8010C780 releases the window holder at 0x8042A2C8.
     abi_call2!(0x8010_C780, platform::read_u32(0x8042_A2C8), 0);
 
-    if platform::read_u8(actor + 0x26C) != 0 {
+    if otasuke_info.unk_26c() != 0 {
         crate::platform::in_frame(crate::platform::rel(0x807A_9020u32), || fn_807a9020(actor));
         abi_call1!(0x8015_9D20, platform::read_u32(0x8042_A328));
     }
@@ -815,11 +827,12 @@ pub unsafe fn fn_807a9960() {
 /// # Confidence
 /// high - the guard, the call and the store are literal.
 pub unsafe fn fn_807a9970(actor: usize) {
+    let otasuke_info = DOtasukeInfo::at(actor);
     if platform::read_i32(0x8042_A204) == 0 {
         // unknown: 0x8019CC70 releases the mode-0 driver.
         abi_call1!(0x8019_CC70, platform::read_u32(0x8042_A4A8));
     }
-    platform::write_u8(actor + 0x26D, 0);
+    otasuke_info.set_exit_latch(0);
 }
 
 

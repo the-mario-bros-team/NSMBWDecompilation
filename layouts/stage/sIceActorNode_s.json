@@ -1,0 +1,28 @@
+{
+  "name": "sIceActorNode_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "actor",
+      "evidence": "fn_8011ee80/fn_8011eef0/fn_8011efe0 read the actor pointer at node+4"
+    },
+    {
+      "offset": 108,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6c",
+      "evidence": "accessed as u32 in ice.rs"
+    },
+    {
+      "offset": 112,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_70",
+      "evidence": "accessed as u32 in ice.rs"
+    }
+  ]
+}

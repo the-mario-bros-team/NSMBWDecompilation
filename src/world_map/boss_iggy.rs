@@ -1,7 +1,8 @@
-//! `daWmBossIggy_c`: 2 functions.
+//! `daWmBossIggy_c`: Iggy's actor on the world map, 2 functions.
 //!
-//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! The first function spawns profile 649 (`0x289`) and the second destroys the
+//! object through the shared base, [`super::boss_base`], which holds all of the
+//! class's fields.
 
 #![allow(unused_imports)]
 

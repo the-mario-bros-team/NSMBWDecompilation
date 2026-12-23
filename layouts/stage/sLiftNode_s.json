@@ -1,0 +1,112 @@
+{
+  "name": "sLiftNode_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "sub_a",
+      "evidence": "w100_init_lift_node calls W100_NODE_SUB_A on node + 4"
+    },
+    {
+      "offset": 16,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_10",
+      "evidence": "accessed as u32 in stage.rs"
+    },
+    {
+      "offset": 20,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_14",
+      "evidence": "accessed as u32 in stage.rs"
+    },
+    {
+      "offset": 24,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_18",
+      "evidence": "accessed as u32 in stage.rs"
+    },
+    {
+      "offset": 28,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1c",
+      "evidence": "accessed as u32 in stage.rs"
+    },
+    {
+      "offset": 32,
+      "size": 4,
+      "type": "u32",
+      "name": "sub_b",
+      "evidence": "w100_init_lift_node calls W100_NODE_SUB_B on node + 0x20"
+    },
+    {
+      "offset": 60,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3c",
+      "evidence": "accessed as u32 in stage.rs"
+    },
+    {
+      "offset": 64,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_40",
+      "evidence": "accessed as u8 in stage.rs"
+    },
+    {
+      "offset": 92,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_5c",
+      "evidence": "accessed as u16 in stage.rs"
+    },
+    {
+      "offset": 94,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_5e",
+      "evidence": "accessed as u16 in stage.rs"
+    },
+    {
+      "offset": 96,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_60",
+      "evidence": "accessed as u16 in stage.rs"
+    },
+    {
+      "offset": 100,
+      "size": 4,
+      "type": "u32",
+      "name": "index",
+      "evidence": "w100_init_lift_node stores the index word here"
+    },
+    {
+      "offset": 128,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_80",
+      "evidence": "accessed as u32 in stage.rs"
+    },
+    {
+      "offset": 132,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_84",
+      "evidence": "accessed as u32 in stage.rs"
+    },
+    {
+      "offset": 136,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_88",
+      "evidence": "accessed as u32 in stage.rs"
+    }
+  ]
+}

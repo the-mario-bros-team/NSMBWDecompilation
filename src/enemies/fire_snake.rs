@@ -10,7 +10,7 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
-use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEn, DaEnFireSnake, FBase};
+use crate::game::layouts::{AgOwnerChainNode, DActor, DActorMultiState, DBaseActor, DEn, DaEnFireSnake, FBase, FireSnakeSegment};
 
 /// f32 0.0; zero speed, scale and flag words, and the zero used for 0x790 and 0x164
 const ZERO_F32: usize = 0x80B2_CF08;
@@ -367,7 +367,7 @@ pub unsafe fn fn_80a58a30(actor: usize) {
         }
     }
 
-    if platform::read_u8(actor + 0x391) == 1 {
+    if platform::read_u8(actor + DActor::OFFSET_UNK_391) == 1 {
         body.pos().set_z(read_f32(crate::platform::rel(Z_FACING1_F32)));
     } else {
         body.pos().set_z(read_f32(crate::platform::rel(Z_FACING0_F32)));
@@ -1793,18 +1793,18 @@ pub unsafe fn fn_80a5ae90(state: usize, mode: i32) -> usize {
 pub unsafe fn fn_80a5afe0(node: usize) -> usize {
     let mut current = node;
     for _ in 0..4 {
-        let child = platform::read_u32(current + 0x30) as usize;
+        let child = AgOwnerChainNode::at(current as usize).owner() as usize;
         if call1(vmethod(child, 0, 0xC), child as u32) != 0 {
             return current;
         }
         current = child;
     }
 
-    let child = platform::read_u32(current + 0x30) as usize;
+    let child = AgOwnerChainNode::at(current as usize).owner() as usize;
     if call1(vmethod(child, 0, 0xC), child as u32) != 0 {
         return current;
     }
-    platform::in_frame(crate::platform::rel(0x80A5_AFE0u32), || fn_80a5afe0(platform::read_u32(current + 0x30) as usize))
+    platform::in_frame(crate::platform::rel(0x80A5_AFE0u32), || fn_80a5afe0(AgOwnerChainNode::at(current as usize).owner() as usize))
 }
 
 /// Allocates and constructs the `0x14E0`-byte `daEnFireSnake_c` actor.
@@ -1962,26 +1962,27 @@ pub unsafe fn fn_80a57220() -> usize {
 /// high - every store and offset is literal; the `undefined4*` word indices
 /// are converted to byte offsets.
 pub unsafe fn fn_80a57400(element: usize) -> usize {
+    let segment = FireSnakeSegment::at(element);
     platform::write_u32(element, 0);
     call1(MDL_CT, (element + 4) as u32);
-    platform::write_u32(element + 0x44, 0);
-    platform::write_u32(element + 0x48, ANM_VTABLE as u32);
-    platform::write_u32(element + 0x4C, 0);
-    platform::write_u32(element + 0x50, 0);
-    call1(M_ALLOCATOR_CT, (element + 0x54) as u32);
-    platform::write_u32(element + 0x48, ALLOC_VTABLE_B as u32);
-    platform::write_u32(element + 0x70, 0);
+    segment.set_unk_44(0);
+    segment.set_unk_48(ANM_VTABLE as u32);
+    segment.set_unk_4c(0);
+    segment.set_unk_50(0);
+    call1(M_ALLOCATOR_CT, segment.unk_54_addr());
+    segment.set_unk_48(ALLOC_VTABLE_B as u32);
+    segment.set_unk_70(0);
 
-    call1(EFFECT_CT, (element + 0x74) as u32);
-    platform::write_u32(element + 0x188, 0);
-    platform::write_u32(element + 0x74, EFFECT_VTABLE as u32);
-    platform::write_u32(element + 0x18C, 0);
-    platform::write_u8(element + 0x190, 0);
-    platform::write_u8(element + 0x191, 0);
-    platform::write_u32(element + 0x194, 0);
-    platform::write_u32(element + 0x198, 0);
+    call1(EFFECT_CT, (element + FireSnakeSegment::OFFSET_UNK_74) as u32);
+    segment.set_unk_188(0);
+    segment.set_unk_74(EFFECT_VTABLE as u32);
+    segment.set_unk_18c(0);
+    segment.set_unk_190(0);
+    segment.set_unk_191(0);
+    segment.set_unk_194(0);
+    segment.set_unk_198(0);
 
-    call1(D_CC_CT, (element + 0x1AC) as u32);
+    call1(D_CC_CT, segment.unk_1ac_addr());
     element
 }
 
@@ -2010,17 +2011,18 @@ pub unsafe fn fn_80a57400(element: usize) -> usize {
 /// high - the teardown order and both mode tests are literal. The two
 /// redundant non-null tests in the export are kept as comments.
 pub unsafe fn fn_80a574c0(element: usize, mode: i32) -> usize {
+    let segment = FireSnakeSegment::at(element);
     if element != 0 {
-        call1(D_CC_RELEASE, (element + 0x1AC) as u32);
-        call2(D_CC_DT, (element + 0x1AC) as u32, 0xFFFF_FFFF);
+        call1(D_CC_RELEASE, segment.unk_1ac_addr());
+        call2(D_CC_DT, segment.unk_1ac_addr(), 0xFFFF_FFFF);
 
         // observed: the export re-tests the address of `+0x74` twice; the
         // value is a fixed sub-object, so both guards always pass.
-        platform::write_u32(element + 0x74, EFFECT_VTABLE as u32);
-        call1(LEVEL_EFFECT_CLEANUP, (element + 0x74) as u32);
-        call2(EFFECT_DT, (element + 0x74) as u32, 0);
+        segment.set_unk_74(EFFECT_VTABLE as u32);
+        call1(LEVEL_EFFECT_CLEANUP, (element + FireSnakeSegment::OFFSET_UNK_74) as u32);
+        call2(EFFECT_DT, (element + FireSnakeSegment::OFFSET_UNK_74) as u32, 0);
 
-        call2(ANM_TEX_SRT_DT, (element + 0x48) as u32, 0xFFFF_FFFF);
+        call2(ANM_TEX_SRT_DT, (element + FireSnakeSegment::OFFSET_UNK_48) as u32, 0xFFFF_FFFF);
         call2(MDL_DT, (element + 4) as u32, 0xFFFF_FFFF);
 
         if mode > 0 {
@@ -2056,6 +2058,7 @@ pub unsafe fn fn_80a574c0(element: usize, mode: i32) -> usize {
 /// high - the two names, the archive path, the sizes and the bind order are
 /// literal.
 pub unsafe fn fn_80a575c0(element: usize, holder: usize) {
+    let segment = FireSnakeSegment::at(element);
     let resource = call3(
         D_RES_GET_RES,
         (platform::read_u32(RES_MGR_PTR) as usize + 4) as u32,
@@ -2085,10 +2088,10 @@ pub unsafe fn fn_80a575c0(element: usize, holder: usize) {
         element as u32,
         crate::platform::rel(STR_FIRE_SNAKE_BODY) as u32,
     );
-    platform::write_u32(element + 0x44, animation);
+    segment.set_unk_44(animation);
     call6(
         ANM_TEX_SRT_CREATE,
-        (element + 0x48) as u32,
+        (element + FireSnakeSegment::OFFSET_UNK_48) as u32,
         model,
         animation,
         holder as u32,
@@ -2125,34 +2128,33 @@ pub unsafe fn fn_80a575c0(element: usize, holder: usize) {
 /// medium - the stores are literal; the floating-point index conversion is
 /// modelled as the equivalent `index + 1` value.
 pub unsafe fn fn_80a576a0(element: usize, owner: usize, index: i32) {
-    platform::write_i32(element + 0x19C, index);
-    platform::write_u32(element + 0x25C, owner as u32);
+    let owner_body = DBaseActor::at(owner);
+    let segment = FireSnakeSegment::at(element);
+    segment.set_unk_19c(index);
+    segment.set_unk_25c(owner as u32);
 
-    platform::write_u32(element + 0x1A0, platform::read_u32(owner + 0xAC));
-    platform::write_u32(element + 0x1A4, platform::read_u32(owner + 0xB0));
-    write_f32(
-        element + 0x1A8,
-        read_f32(owner + 0xB4) - read_f32(crate::platform::rel(ELEM_Y_STEP_F32)) * ((index + 1) as f32),
-    );
+    segment.set_unk_1a0(owner_body.pos().x());
+    segment.set_unk_1a4(owner_body.pos().y());
+    segment.set_unk_1a8(owner_body.pos().z() - read_f32(crate::platform::rel(ELEM_Y_STEP_F32)) * ((index + 1) as f32));
 
-    platform::write_u32(element + 0x250, platform::read_u32(crate::platform::rel(ELEM_SCALE_X)));
-    platform::write_u32(element + 0x254, platform::read_u32(crate::platform::rel(ELEM_SCALE_Y)));
-    platform::write_u32(element + 0x258, platform::read_u32(crate::platform::rel(ELEM_SCALE_Z)));
+    segment.set_unk_250(platform::read_u32(crate::platform::rel(ELEM_SCALE_X)));
+    segment.set_unk_254(platform::read_u32(crate::platform::rel(ELEM_SCALE_Y)));
+    segment.set_unk_258(platform::read_u32(crate::platform::rel(ELEM_SCALE_Z)));
 
     call3(
         D_CC_SET,
-        (element + 0x1AC) as u32,
+        segment.unk_1ac_addr(),
         owner as u32,
         crate::platform::rel(CC_DAT_CF30) as u32,
     );
-    call1(D_CC_ENTRY, (element + 0x1AC) as u32);
+    call1(D_CC_ENTRY, segment.unk_1ac_addr());
 
-    call3(ANM_TEX_SRT_SET_PLAY_MODE, (element + 0x48) as u32, 0, 0);
+    call3(ANM_TEX_SRT_SET_PLAY_MODE, (element + FireSnakeSegment::OFFSET_UNK_48) as u32, 0, 0);
     call3_f64(
         MDL_SET_ANM,
         read_f32(crate::platform::rel(ONE_F32)) as f64,
         (element + 4) as u32,
-        (element + 0x48) as u32,
+        (element + FireSnakeSegment::OFFSET_UNK_48) as u32,
     );
 }
 
@@ -2179,10 +2181,11 @@ pub unsafe fn fn_80a576a0(element: usize, owner: usize, index: i32) {
 /// # Confidence
 /// high - the helper sequence and the three offsets are literal.
 pub unsafe fn fn_80a57780(element: usize) {
+    let segment = FireSnakeSegment::at(element);
     let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
-    position[0] = platform::read_u32(element + 0x1A0);
-    position[1] = platform::read_u32(element + 0x1A4);
-    position[2] = platform::read_u32(element + 0x1A8);
+    position[0] = segment.unk_1a0().to_bits();
+    position[1] = segment.unk_1a4().to_bits();
+    position[2] = segment.unk_1a8().to_bits();
 
     call3(D_ACTOR_CHANGE_POS_ANGLE, position.as_mut_ptr() as u32, 0, 1);
 
@@ -2200,7 +2203,7 @@ pub unsafe fn fn_80a57780(element: usize) {
         (element + 4) as u32,
         matrix.as_ptr() as u32,
     );
-    call2(SCN_LEAF_SET_SCALE, (element + 4) as u32, (element + 0x250) as u32);
+    call2(SCN_LEAF_SET_SCALE, (element + 4) as u32, (element + FireSnakeSegment::OFFSET_UNK_250) as u32);
     call2(SCN_LEAF_CALC, (element + 4) as u32, 0);
 }
 
@@ -2255,8 +2258,8 @@ pub unsafe fn fn_80a57810(element: usize) {
     );
 
     call6(
-        vmethod(element + 0x74, 0, 0xA0),
-        (element + 0x74) as u32,
+        vmethod(element + FireSnakeSegment::OFFSET_UNK_74, 0, 0xA0),
+        (element + FireSnakeSegment::OFFSET_UNK_74) as u32,
         crate::platform::rel(STR_SPARK02) as u32,
         0,
         point.as_ptr() as u32,
@@ -2546,7 +2549,7 @@ pub unsafe fn fn_80a57b50(actor: usize) {
         ANM_TEX_PAT_SET_ANM,
         snake.tex_pat_addr(),
         snake.model_addr(),
-        (actor + 0x5D8) as u32,
+        (actor + DaEnFireSnake::OFFSET_IDLE_ANM) as u32,
         0,
         1,
     );
@@ -2873,8 +2876,8 @@ pub unsafe fn fn_80a58290(actor: usize) {
     while index < 4 {
         let element = snake.chain_addr() as usize + index * 0x260;
         call1(
-            vmethod(element + 0x48, 0, 0x14),
-            (element + 0x48) as u32,
+            vmethod(element + FireSnakeSegment::OFFSET_UNK_48, 0, 0x14),
+            (element + FireSnakeSegment::OFFSET_UNK_48) as u32,
         );
         index += 1;
     }
@@ -2978,35 +2981,24 @@ pub unsafe fn fn_80a58410(actor: usize) {
     let mut pair = 0;
     while pair < 2 {
         let element = actor + 0x7B8 + pair * 0x4C0;
+        let segment = FireSnakeSegment::at(element as usize);
 
         let first = actor + (pair * 2 + 1) * 0x40;
-        platform::write_u32(element + 0x1A0, platform::read_u32(first + 0x638));
-        platform::write_u32(element + 0x1A4, platform::read_u32(first + 0x63C));
+        segment.set_unk_1a0(f32::from_bits(platform::read_u32(first + DaEnFireSnake::OFFSET_POS_RING)));
+        segment.set_unk_1a4(f32::from_bits(platform::read_u32(first + 0x63C)));
         if !act.unk_390() {
-            let owner = platform::read_u32(element + 0x25C) as usize;
-            write_f32(
-                element + 0x1C8,
-                read_f32(element + 0x1A0) - read_f32(owner + 0xAC),
-            );
-            write_f32(
-                element + 0x1CC,
-                read_f32(element + 0x1A4) - read_f32(owner + 0xB0),
-            );
+            let owner = segment.unk_25c() as usize;
+            segment.set_unk_1c8(segment.unk_1a0() - DBaseActor::at(owner as usize).pos().x());
+            segment.set_unk_1cc(segment.unk_1a4() - DBaseActor::at(owner as usize).pos().y());
         }
 
         let second = actor + (pair * 2 + 2) * 0x40;
-        platform::write_u32(element + 0x400, platform::read_u32(second + 0x638));
-        platform::write_u32(element + 0x404, platform::read_u32(second + 0x63C));
+        segment.set_unk_400(f32::from_bits(platform::read_u32(second + DaEnFireSnake::OFFSET_POS_RING)));
+        segment.set_unk_404(f32::from_bits(platform::read_u32(second + 0x63C)));
         if !act.unk_390() {
-            let owner = platform::read_u32(element + 0x4BC) as usize;
-            write_f32(
-                element + 0x428,
-                read_f32(element + 0x400) - read_f32(owner + 0xAC),
-            );
-            write_f32(
-                element + 0x42C,
-                read_f32(element + 0x404) - read_f32(owner + 0xB0),
-            );
+            let owner = segment.unk_4bc() as usize;
+            segment.set_unk_428(segment.unk_400() - DBaseActor::at(owner as usize).pos().x());
+            segment.set_unk_42c(segment.unk_404() - DBaseActor::at(owner as usize).pos().y());
         }
 
         pair += 1;
@@ -3187,14 +3179,14 @@ pub unsafe fn fn_80a58870(actor: usize) {
         0,
     );
 
-    let mut element = actor + 0x7B8;
+    let mut element = snake.chain_addr() as usize;
     let mut index = 0;
     while index < 4 {
         call5(
             M_EF_CREATE_EFFECT,
             crate::platform::rel(STR_WM_EN_FIRESNK_ICEHIT_B) as u32,
             0,
-            (element + 0x1A0) as u32,
+            (element + FireSnakeSegment::OFFSET_UNK_1A0) as u32,
             0,
             0,
         );
@@ -3202,7 +3194,7 @@ pub unsafe fn fn_80a58870(actor: usize) {
             M_EF_CREATE_EFFECT,
             crate::platform::rel(STR_WM_EN_FIRESNK_ICEHITSMK_B) as u32,
             0,
-            (element + 0x1A0) as u32,
+            (element + FireSnakeSegment::OFFSET_UNK_1A0) as u32,
             0,
             0,
         );
@@ -3321,7 +3313,8 @@ pub unsafe fn fn_80a589a0(this: usize) -> u32 {
     let x = body.pos().x();
     for i in 0..4 {
         let player = call1(DA_PY_MNG_GET_PLAYER, i as u32) as usize;
-        if player != 0 && (read_f32(player + 0xAC) - x).abs() < limit {
+        let player_body = DBaseActor::at(player as usize);
+        if player != 0 && (player_body.pos().x() - x).abs() < limit {
             return 1;
         }
     }

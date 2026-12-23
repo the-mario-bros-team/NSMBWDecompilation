@@ -60,6 +60,13 @@
       "evidence": "setLinkWallSlidPlayer (0x80080530): first of four dBc_c pointers, 0x28..0x34"
     },
     {
+      "offset": 56,
+      "size": 4,
+      "type": "u32",
+      "name": "parent",
+      "evidence": "compared with object+4 in bg_scene_object_filter"
+    },
+    {
       "offset": 60,
       "size": 4,
       "type": "u32",
@@ -172,6 +179,13 @@
       "evidence": "setOfsY2 (0x8007FD60)"
     },
     {
+      "offset": 144,
+      "size": 4,
+      "type": "f32",
+      "name": "radius",
+      "evidence": "f32 circle radius in bg_unit_contains_point; edge_snap passes it as 4th anchor word"
+    },
+    {
       "offset": 148,
       "size": 12,
       "type": "mVec3_c",
@@ -242,11 +256,25 @@
       "evidence": "set (0x8007FA40) stores 0; calc takes a second, unrotated path for 1"
     },
     {
+      "offset": 204,
+      "size": 4,
+      "type": "i32",
+      "name": "mode",
+      "evidence": "u32 read in bg_scene_object_filter; values 1..4 pick a flag test"
+    },
+    {
       "offset": 208,
       "size": 4,
       "type": "u32",
       "name": "flags",
       "evidence": "bit 0: offsets move riders; 0x800, 0x80000, 0x100000, 0x200000 gate the revision checks"
+    },
+    {
+      "offset": 212,
+      "size": 4,
+      "type": "u32",
+      "name": "blocker",
+      "evidence": "u32; nonzero rejects the object in bg_scene_object_filter"
     },
     {
       "offset": 216,

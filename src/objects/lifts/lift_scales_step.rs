@@ -6,6 +6,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DActor};
+use crate::game::layouts::{DaLiftScalesStep, FBase};
 
 
 /// Constructs the actor whose class vtable is `0x807FBA7C`.
@@ -41,7 +43,7 @@ pub unsafe fn fn_806db0e0(actor: usize) {
     abi_call1!(0x8006_4110, actor);
     platform::write_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR, crate::platform::rel(0x807F_BA7C));
     abi_call1!(0x8006_9020, actor + 0x394);
-    platform::write_u32(actor + 0x3B0, 0);
+    DaLiftScalesStep::at(actor).set_unk_3b0(0);
     // unknown: 0x802DC9A0 builds a callback table (stride 0x40, 3 entries).
     abi_call5!(
         0x802D_C9A0,
@@ -53,35 +55,35 @@ pub unsafe fn fn_806db0e0(actor: usize) {
     );
     abi_call1!(0x800D_B130, actor + 0x4F0);
 
-    platform::write_u32(actor + 0x58C, crate::platform::rel(0x807F_BB80));
-    platform::write_u32(actor + 0x590, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + 0x594, crate::platform::rel(0x807F_BBB0));
-    platform::write_u32(actor + 0x598, crate::platform::rel(0x807F_BBC8));
-    platform::write_u32(actor + 0x59C, actor as u32);
-    platform::write_u32(actor + 0x5A0, 0);
+    DaLiftScalesStep::at(actor).set_hold_interface(crate::platform::rel(0x807F_BB80));
+    DaLiftScalesStep::at(actor).set_unk_590(crate::platform::rel(0x807D_1018));
+    DaLiftScalesStep::at(actor).set_unk_594(crate::platform::rel(0x807F_BBB0));
+    DaLiftScalesStep::at(actor).set_unk_598(crate::platform::rel(0x807F_BBC8));
+    DaLiftScalesStep::at(actor).set_unk_59c(actor as u32);
+    DaLiftScalesStep::at(actor).set_unk_5a0(0);
     abi_call4!(
         0x8015_FC90,
         actor + 0x5A4,
-        actor + 0x590,
-        actor + 0x594,
+        actor + DaLiftScalesStep::OFFSET_UNK_590,
+        actor + DaLiftScalesStep::OFFSET_UNK_594,
         0x8037_7A04
     );
 
-    platform::write_u32(actor + 0x5C8, crate::platform::rel(0x807F_BB80));
-    platform::write_u32(actor + 0x58C, crate::platform::rel(0x807F_BB50));
-    platform::write_u32(actor + 0x5CC, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + 0x5D0, crate::platform::rel(0x807F_BBB0));
-    platform::write_u32(actor + 0x5D4, crate::platform::rel(0x807F_BBC8));
-    platform::write_u32(actor + 0x5D8, actor as u32);
-    platform::write_u32(actor + 0x5DC, 0);
+    DaLiftScalesStep::at(actor).set_disp_interface(crate::platform::rel(0x807F_BB80));
+    DaLiftScalesStep::at(actor).set_hold_interface(crate::platform::rel(0x807F_BB50));
+    DaLiftScalesStep::at(actor).set_unk_5cc(crate::platform::rel(0x807D_1018));
+    DaLiftScalesStep::at(actor).set_unk_5d0(crate::platform::rel(0x807F_BBB0));
+    DaLiftScalesStep::at(actor).set_unk_5d4(crate::platform::rel(0x807F_BBC8));
+    DaLiftScalesStep::at(actor).set_unk_5d8(actor as u32);
+    DaLiftScalesStep::at(actor).set_unk_5dc(0);
     abi_call4!(
         0x8015_FC90,
         actor + 0x5E0,
-        actor + 0x5CC,
-        actor + 0x5D0,
+        actor + DaLiftScalesStep::OFFSET_UNK_5CC,
+        actor + DaLiftScalesStep::OFFSET_UNK_5D0,
         0x8037_7A04
     );
-    platform::write_u32(actor + 0x5C8, crate::platform::rel(0x807F_BB50));
+    DaLiftScalesStep::at(actor).set_disp_interface(crate::platform::rel(0x807F_BB50));
     // observed: 0x802DCDB4 is a compiler save/restore thunk; omitted.
 }
 
@@ -131,7 +133,7 @@ pub unsafe fn fn_806db6e0(this: usize) {
     let mut node = crate::game::layouts::DaLiftScalesStep::at(this as usize).unk_500() as usize;
     while node != 0 {
         let rider = platform::read_u32(node + 4) as usize;
-        let kind = platform::read_u8(rider + 0x38C);
+        let kind = DActor::at(rider).kind();
         if kind == 1 || kind == 2 {
             let pointer = actor_method0(rider, 0x6C) as usize;
             // observed: `*pcVar4` is a signed char, so `-1` becomes
@@ -236,7 +238,7 @@ pub unsafe fn fn_806db6e0(this: usize) {
 pub unsafe fn fn_806db9d0(this: usize) {
     let mut offset = 0;
     while offset < 4 {
-        platform::write_u8(this + 0x584 + offset, 0);
+        platform::write_u8(this + DaLiftScalesStep::OFFSET_UNK_584 + offset, 0);
         offset += 1;
     }
 }
@@ -484,33 +486,33 @@ pub unsafe fn fn_806db2c0(object: usize, free: i32) -> usize {
 /// `unaff_GQR0`/`ldexpf` block is the `qr0` prologue save of `f31`, not body
 /// code.
 pub unsafe fn fn_806db340(actor: usize) -> u32 {
-    let index = platform::read_u32(actor + 4) & 0xF;
+    let index = FBase::at(actor).params() & 0xF;
     let f = index as f32;
 
     crate::game::layouts::DBaseActor::at(actor as usize).angle().set_z((0) as i16);
-    platform::write_f32(actor + 0x57C, 0.0);
-    platform::write_u8(actor + 0x58A, 1);
-    platform::write_u16(actor + 0x580, 0);
-    platform::write_u16(actor + 0x582, 0);
+    DaLiftScalesStep::at(actor).set_unk_57c(0.0);
+    DaLiftScalesStep::at(actor).set_unk_58a(1);
+    DaLiftScalesStep::at(actor).set_unk_580(0);
+    DaLiftScalesStep::at(actor).set_unk_582(0);
 
     // unknown: 0x806DB9D0 pre-initialises the `+0x4F0` record (24-byte export,
     // no ledger row); it is also called by 0x806DB6E0/0x806DBB20/0x806DBB80.
     abi_call1!(crate::platform::rel(0x806D_B9D0), actor);
 
-    let flags = platform::read_u32(actor + 4);
-    platform::write_u8(actor + 0x589, ((flags >> 4) & 1) as u8);
+    let flags = FBase::at(actor).params();
+    DaLiftScalesStep::at(actor).set_unk_589(((flags >> 4) & 1) as u8);
 
     // observed: 16.0f is `0x807CB8EC`; the `2^52` bias at `0x807CB908` makes
     // the integer-to-float conversion exact.
-    platform::write_f32(actor + 0x574, 16.0 * f);
-    platform::write_u32(actor + 0x4C0, index);
-    platform::write_f32(actor + 0x48C, 0.0);
-    platform::write_f32(actor + 0x490, 0.0);
-    platform::write_f32(actor + 0x494, 0.0);
-    platform::write_u32(actor + 0x4C4, 0);
-    platform::write_u16(actor + 0x4B0, 0);
-    platform::write_u16(actor + 0x4B2, 0);
-    platform::write_u16(actor + 0x4B4, 0);
+    DaLiftScalesStep::at(actor).set_window_size(16.0 * f);
+    DaLiftScalesStep::at(actor).set_window_index(index);
+    DaLiftScalesStep::at(actor).set_unk_48c(0.0);
+    DaLiftScalesStep::at(actor).set_unk_490(0.0);
+    DaLiftScalesStep::at(actor).set_unk_494(0.0);
+    DaLiftScalesStep::at(actor).set_unk_4c4(0);
+    DaLiftScalesStep::at(actor).set_unk_4b0(0);
+    DaLiftScalesStep::at(actor).set_unk_4b2(0);
+    DaLiftScalesStep::at(actor).set_unk_4b4(0);
 
     // unknown: 0x800C06C0 constructs the state-interface holder at `+0x394`.
     abi_call1!(0x800C_06C0, actor + 0x394);
@@ -521,8 +523,8 @@ pub unsafe fn fn_806db340(actor: usize) -> u32 {
     crate::game::layouts::DBaseActor::at(actor as usize).scale().set_x(4096.0);
     crate::game::layouts::DBaseActor::at(actor as usize).scale().set_y(4096.0);
     crate::game::layouts::DBaseActor::at(actor as usize).scale().set_z(4096.0);
-    platform::write_f32(actor + 0x578, band + 4.0);
-    platform::write_u8(actor + 0x53A, platform::read_u8(0x8042_9D28));
+    DaLiftScalesStep::at(actor).set_unk_578(band + 4.0);
+    DaLiftScalesStep::at(actor).set_unk_53a(platform::read_u8(0x8042_9D28));
 
     // unknown: 0x800DB180 installs the state record from five floats and five
     // words (2.0 is `0x807CB8FC`, the 8.0 third argument is `0x807CB8F4`).
@@ -549,17 +551,17 @@ pub unsafe fn fn_806db340(actor: usize) -> u32 {
 
     // observed: `0x8082DC28` is the Disp descriptor, `0x8082DB68` the Hold
     // descriptor; both are built by the class registrar `fn_806dbed0`.
-    vmethod1(actor + 0x5C8, 0x18, crate::platform::rel(0x8082_DC28));
-    vmethod1(actor + 0x58C, 0x18, crate::platform::rel(0x8082_DB68));
+    vmethod1(actor + DaLiftScalesStep::OFFSET_DISP_INTERFACE, 0x18, crate::platform::rel(0x8082_DC28));
+    vmethod1(actor + DaLiftScalesStep::OFFSET_HOLD_INTERFACE, 0x18, crate::platform::rel(0x8082_DB68));
 
     // unknown: 0x800DF860 packs eight halfwords into a display parameter block
     // (`fn_800df860`); the `0x800` words are per-block scaling constants.
-    call_u32x9(0x800D_F860, (actor + 0x4C8) as u32, 0x80, 0x10, 2, 0x800, 0, 0, 8, 0x80);
-    call_u32x9(0x800D_F860, (actor + 0x4DC) as u32, 0x40, 0x10, 2, 0x800, 0, 0, 8, 0x80);
+    call_u32x9(0x800D_F860, (actor + DaLiftScalesStep::OFFSET_UNK_4C8) as u32, 0x80, 0x10, 2, 0x800, 0, 0, 8, 0x80);
+    call_u32x9(0x800D_F860, (actor + DaLiftScalesStep::OFFSET_UNK_4DC) as u32, 0x40, 0x10, 2, 0x800, 0, 0, 8, 0x80);
 
     // observed: 0.5f is `0x807CB900`, 2.0f is `0x807CB8FC`.
-    let offset = -(0.5 * platform::read_f32(actor + 0x574)) + 2.0;
-    platform::write_f32(actor + 0x570, offset);
+    let offset = -(0.5 * DaLiftScalesStep::at(actor).window_size()) + 2.0;
+    DaLiftScalesStep::at(actor).set_window_offset(offset);
     let position = crate::platform::GuestLocal::new( [
         crate::game::layouts::DBaseActor::at(actor as usize).pos().x() + offset,
         crate::game::layouts::DBaseActor::at(actor as usize).pos().y(),
@@ -569,7 +571,7 @@ pub unsafe fn fn_806db340(actor: usize) -> u32 {
     crate::platform::guest_fn!(0x800C_0750usize, fn(u32, u32, f32))(
         (actor + 0x394) as u32,
         position.as_ptr() as u32,
-        platform::read_f32(actor + 0x574),
+        DaLiftScalesStep::at(actor).window_size(),
     );
 
     1
@@ -759,59 +761,9 @@ pub unsafe fn fn_806dc210(state: usize, free: i32) -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x18`.
-///
-/// # Original
-/// - Ghidra: `FUN_806dbe70` at `0x806DBE70` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/806dbe70_FUN_806dbe70.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0x18` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0x18` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
-/// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_806dbe70(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
-
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0xC`.
-///
-/// # Original
-/// - Ghidra: `FUN_806dbea0` at `0x806DBEA0` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/806dbea0_FUN_806dbea0.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0xC` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0xC` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
-/// body; the callee is the shipped `0x802DCBFC` dispatcher.
 
 /// Forwards both register arguments to the interface embedded at
 /// `interface + 0xC`.

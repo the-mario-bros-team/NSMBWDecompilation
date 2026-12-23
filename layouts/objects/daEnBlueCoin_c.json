@@ -1,0 +1,56 @@
+{
+  "name": "daEnBlueCoin_c",
+  "base": "daEnCoinMain_c",
+  "size": 2368,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1696,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_6a0"
+    },
+    {
+      "offset": 1768,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_6e8"
+    },
+    {
+      "offset": 1772,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_6ec"
+    },
+    {
+      "offset": 2284,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_8ec"
+    },
+    {
+      "offset": 2352,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_930"
+    },
+    {
+      "offset": 2360,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_938"
+    },
+    {
+      "offset": 2364,
+      "size": 2,
+      "type": "i16",
+      "name": "unk_93c"
+    },
+    {
+      "offset": 2366,
+      "size": 1,
+      "type": "i8",
+      "name": "unk_93e"
+    }
+  ]
+}

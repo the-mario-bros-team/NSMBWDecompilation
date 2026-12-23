@@ -1,0 +1,21 @@
+{
+  "name": "sStageSlotRecord_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "record_state_word",
+      "evidence": "word compared with -1 (fn_8008f070)"
+    },
+    {
+      "offset": 44,
+      "size": 4,
+      "type": "u32",
+      "name": "slot_state_2c",
+      "evidence": "first of the slot state words, stride 4 by slot, compared with 4 (fn_8008f070)"
+    }
+  ]
+}

@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DBalloonMng};
 use crate::game::player::*;
 
 
@@ -45,7 +46,7 @@ use crate::game::player::*;
 pub unsafe fn fn_8006c0e0(this: usize, id: u32) {
     let mut index = 0usize;
     while index < 5 {
-        let slot = this + 4 + index * 4;
+        let slot = this + DBalloonMng::OFFSET_UNK_4 + index * 4;
         if platform::read_u32(slot) == 0 {
             platform::write_u32(slot, id);
             return;
@@ -93,7 +94,7 @@ pub unsafe fn fn_8006c120(this: usize) -> u32 {
     let mut live = 0u32;
     let mut index = 0usize;
     while index < 5 {
-        let slot = this + 4 + index * 4;
+        let slot = this + DBalloonMng::OFFSET_UNK_4 + index * 4;
         let id = platform::read_u32(slot);
         if id != 0 && crate::platform::in_frame(0x8016_2D00, || crate::resource::registry::fn_80162d00(id)) == 0 {
             platform::write_u32(slot, 0);

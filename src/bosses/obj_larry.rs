@@ -196,9 +196,9 @@ pub unsafe fn fn_80713b00(this: usize) {
         }
     }
 
-    abi_call1!(0x8016_80E0, (this + DaObjLarry::OFFSET_UNK_584) as u32);
-    let update = ptr_at((DaObjLarry::at(this).unk_544() as usize) + 0x1C);
-    abi_call1!(update, (this + DaObjLarry::OFFSET_UNK_544) as u32);
+    abi_call1!(0x8016_80E0, (this + DaObjLarry::OFFSET_CHR_ANIM) as u32);
+    let update = ptr_at((DaObjLarry::at(this).model() as usize) + 0x1C);
+    abi_call1!(update, (this + DaObjLarry::OFFSET_MODEL) as u32);
 
     let y = DaObjLarry::at(this).unk_6d8();
     let bias = y + platform::read_f32(crate::platform::rel(0x807C_CBF8)); // -160.0
@@ -466,7 +466,7 @@ pub unsafe fn fn_80714370(this: usize, name: usize) -> u32 {
 pub unsafe fn fn_80712b90(actor: usize) {
     abi_call5!(
         0x8006_90C0,
-        actor + DaObjLarry::OFFSET_UNK_524,
+        actor + DaObjLarry::OFFSET_ALLOCATOR,
         0xFFFF_FFFF,
         platform::read_u32(0x8037_7C48),
         0,
@@ -486,7 +486,7 @@ pub unsafe fn fn_80712b90(actor: usize) {
         crate::platform::rel(0x8080_6C98u32),
         crate::platform::rel(0x8080_6C7Cu32)
     );
-    DaObjLarry::at(actor).set_unk_540(resource);
+    DaObjLarry::at(actor).set_res_file(resource);
 
     let pane = if medium {
         crate::platform::rel(0x8080_6CACu32)
@@ -495,28 +495,28 @@ pub unsafe fn fn_80712b90(actor: usize) {
     } else {
         crate::platform::rel(0x8080_6CD4u32)
     };
-    let model = abi_call2!(0x8023_9E30, actor + DaObjLarry::OFFSET_UNK_540, pane);
+    let model = abi_call2!(0x8023_9E30, actor + DaObjLarry::OFFSET_RES_FILE, pane);
     let mut model_binding = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
         0x8016_9D90,
-        actor + DaObjLarry::OFFSET_UNK_544,
+        actor + DaObjLarry::OFFSET_MODEL,
         model_binding.as_mut_ptr() as u32,
-        actor + DaObjLarry::OFFSET_UNK_524,
+        actor + DaObjLarry::OFFSET_ALLOCATOR,
         0x324,
         1,
         0
     );
-    abi_call1!(0x8006_4BF0, actor + DaObjLarry::OFFSET_UNK_544);
+    abi_call1!(0x8006_4BF0, actor + DaObjLarry::OFFSET_MODEL);
 
-    let clip = abi_call2!(0x8023_A0B0, actor + DaObjLarry::OFFSET_UNK_540, pane);
+    let clip = abi_call2!(0x8023_A0B0, actor + DaObjLarry::OFFSET_RES_FILE, pane);
     let mut clip_model = crate::platform::GuestLocal::new( [model]);
     let mut clip_source = crate::platform::GuestLocal::new( [clip]);
     abi_call5!(
         0x8016_50D0,
-        actor + DaObjLarry::OFFSET_UNK_584,
+        actor + DaObjLarry::OFFSET_CHR_ANIM,
         clip_model.as_mut_ptr() as u32,
         clip_source.as_mut_ptr() as u32,
-        actor + DaObjLarry::OFFSET_UNK_524,
+        actor + DaObjLarry::OFFSET_ALLOCATOR,
         0
     );
     let mut clip_slot = crate::platform::GuestLocal::new( [clip]);
@@ -524,8 +524,8 @@ pub unsafe fn fn_80712b90(actor: usize) {
         0x800E_7970,
         platform::read_f32(crate::platform::rel(0x807C_CB80)),
         platform::read_f32(crate::platform::rel(0x807C_CB80)),
-        (actor + DaObjLarry::OFFSET_UNK_544) as u32,
-        (actor + DaObjLarry::OFFSET_UNK_584) as u32,
+        (actor + DaObjLarry::OFFSET_MODEL) as u32,
+        (actor + DaObjLarry::OFFSET_CHR_ANIM) as u32,
         clip_slot.as_mut_ptr() as u32,
         0,
     );
@@ -537,32 +537,32 @@ pub unsafe fn fn_80712b90(actor: usize) {
     } else {
         crate::platform::rel(0x8080_6CD4u32)
     };
-    let magic = abi_call2!(0x8023_A270, actor + DaObjLarry::OFFSET_UNK_540, magic_pane);
+    let magic = abi_call2!(0x8023_A270, actor + DaObjLarry::OFFSET_RES_FILE, magic_pane);
     let mut magic_pane_source = crate::platform::GuestLocal::new( [pane]);
     let mut magic_source = crate::platform::GuestLocal::new( [magic]);
     abi_call6!(
         0x8016_7420,
-        actor + DaObjLarry::OFFSET_UNK_5BC,
+        actor + DaObjLarry::OFFSET_TEX_SRT_ANIM,
         magic_pane_source.as_mut_ptr() as u32,
         magic_source.as_mut_ptr() as u32,
-        actor + DaObjLarry::OFFSET_UNK_524,
+        actor + DaObjLarry::OFFSET_ALLOCATOR,
         0,
         1
     );
     let mut magic_slot = crate::platform::GuestLocal::new( [magic]);
     abi_call5!(
         0x8016_7800,
-        actor + DaObjLarry::OFFSET_UNK_5BC,
-        actor + DaObjLarry::OFFSET_UNK_544,
+        actor + DaObjLarry::OFFSET_TEX_SRT_ANIM,
+        actor + DaObjLarry::OFFSET_MODEL,
         magic_slot.as_mut_ptr() as u32,
         0,
         0
     );
-    vmethod1(actor + DaObjLarry::OFFSET_UNK_544, 0x18, (actor + DaObjLarry::OFFSET_UNK_5BC) as u32);
+    vmethod1(actor + DaObjLarry::OFFSET_MODEL, 0x18, (actor + DaObjLarry::OFFSET_TEX_SRT_ANIM) as u32);
     call_f32_u32x2(
         0x8016_7B40,
         platform::read_f32(crate::platform::rel(0x807C_CB70)),
-        (actor + DaObjLarry::OFFSET_UNK_5BC) as u32,
+        (actor + DaObjLarry::OFFSET_TEX_SRT_ANIM) as u32,
         0,
     );
 
@@ -576,7 +576,7 @@ pub unsafe fn fn_80712b90(actor: usize) {
     let mut pane_slot = crate::platform::GuestLocal::new( [pane]);
     let entry = abi_call2!(0x8023_B760, pane_slot.as_mut_ptr() as u32, mt_pane);
     DaObjLarry::at(actor).set_unk_6e0(platform::read_u32(entry as usize + 0xC) as u8);
-    abi_call1!(0x8006_90E0, actor + DaObjLarry::OFFSET_UNK_524);
+    abi_call1!(0x8006_90E0, actor + DaObjLarry::OFFSET_ALLOCATOR);
 }
 
 /// Returns the main.dol table pointer `0x80377A04`.
@@ -708,7 +708,7 @@ pub unsafe fn fn_807128a0() -> u32 {
 /// record layout behind `0x8000D5B0`/`0x80168880` is `// unknown:`.
 pub unsafe fn fn_80712ff0(actor: usize) {
     let scale = platform::read_f32(crate::platform::rel(0x807C_CB70));
-    call_f32x3_u32(0x8016_A130, scale, scale, scale, (actor + DaObjLarry::OFFSET_UNK_544) as u32);
+    call_f32x3_u32(0x8016_A130, scale, scale, scale, (actor + DaObjLarry::OFFSET_MODEL) as u32);
 
     let mut position = crate::platform::GuestLocal::new( [0.0f32; 3]);
     abi_call2!(0x8006_CED0, position.as_mut_ptr() as u32, actor);
@@ -736,13 +736,13 @@ pub unsafe fn fn_80712ff0(actor: usize) {
     abi_call2!(0x8016_ECB0, actor + DBaseActor::OFFSET_MATRIX, part.as_mut_ptr() as u32);
     let mut part = crate::platform::GuestLocal::new( [angle[2]]);
     abi_call2!(0x8016_EEF0, actor + DBaseActor::OFFSET_MATRIX, part.as_mut_ptr() as u32);
-    abi_call2!(0x8016_A170, actor + DaObjLarry::OFFSET_UNK_544, actor + DBaseActor::OFFSET_MATRIX);
+    abi_call2!(0x8016_A170, actor + DaObjLarry::OFFSET_MODEL, actor + DBaseActor::OFFSET_MATRIX);
 
     let mut record = crate::platform::GuestLocal::<u32>::new( 0u32);
     abi_call4!(
         0x8000_D5B0,
         (record.as_mut_ptr() as *mut u32) as u32,
-        actor + DaObjLarry::OFFSET_UNK_544,
+        actor + DaObjLarry::OFFSET_MODEL,
         DaObjLarry::at(actor).unk_6e0() as u32,
         2
     );
@@ -755,7 +755,7 @@ pub unsafe fn fn_80712ff0(actor: usize) {
     *record = (*record & 0xFFFF_FF00) | (scaled as u8 as u32);
     abi_call5!(
         0x8016_8880,
-        actor + DaObjLarry::OFFSET_UNK_544,
+        actor + DaObjLarry::OFFSET_MODEL,
         DaObjLarry::at(actor).unk_6e0() as u32,
         2,
         (record.as_ptr() as *const u32) as u32,

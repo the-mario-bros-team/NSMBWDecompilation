@@ -6,6 +6,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DActor};
+use crate::game::layouts::{DaLiftZenKaiheiKanaami};
 
 
 /// Loads `g3d/lift_zen_kaiten_kanaami.brres` and binds its `lift_zen_kaiten_kanaami`
@@ -48,9 +50,9 @@ pub unsafe fn fn_806e48d0(this: usize) {
         crate::platform::rel(0x807F_D0C0u32),
         crate::platform::rel(0x807F_D09Cu32)
     );
-    platform::write_u32(this + 0x408, archive);
+    DaLiftZenKaiheiKanaami::at(this).set_unk_408(archive);
     let mut binding = crate::platform::GuestLocal::new( [0u32; 4]);
-    binding[0] = abi_call2!(0x8023_9E30, this + 0x408, crate::platform::rel(0x807F_D0C0u32));
+    binding[0] = abi_call2!(0x8023_9E30, this + DaLiftZenKaiheiKanaami::OFFSET_UNK_408, crate::platform::rel(0x807F_D0C0u32));
     abi_call6!(
         0x8016_A3A0,
         this + 0x40C,
@@ -92,10 +94,10 @@ pub unsafe fn fn_806e48d0(this: usize) {
 pub unsafe fn fn_806e4a00(this: usize) -> u32 {
     let shared_318 = platform::read_u32(crate::platform::rel(0x807C_BC8C));
     let shared_320 = platform::read_u32(crate::platform::rel(0x807C_BC88));
-    platform::write_u32(this + 0x320, shared_320);
-    platform::write_u32(this + 0x324, shared_320);
-    platform::write_u32(this + 0x318, shared_318);
-    platform::write_u32(this + 0x31C, shared_318);
+    DActor::at(this).visible_offset().set_x(f32::from_bits(shared_320));
+    DActor::at(this).visible_offset().set_y(f32::from_bits(shared_320));
+    DActor::at(this).visible_size().set_x(f32::from_bits(shared_318));
+    DActor::at(this).visible_size().set_y(f32::from_bits(shared_318));
     // inferred: the loader body [`fn_806e48d0`] reads `this + 0x3EC`.
     abi_call1!(crate::platform::rel(0x806E_48D0), this);
     // observed: the range +0x418..+0x4FC is exactly one 0xE4-byte part.

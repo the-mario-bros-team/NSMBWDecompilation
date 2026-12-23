@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DaMouseHole};
 
 
 /// Loads `g3d/mouse_hole.brres` and its single pane.
@@ -48,9 +49,9 @@ pub unsafe fn fn_806ff4c0(actor: usize) {
         crate::platform::rel(0x8080_383Cu32),
         crate::platform::rel(0x8080_3824u32)
     );
-    platform::write_u32(actor + 0x3B0, resource);
+    DaMouseHole::at(actor).set_unk_3b0(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + 0x3B0, crate::platform::rel(0x8080_383Cu32));
+    let model = abi_call2!(0x8023_9E30, actor + DaMouseHole::OFFSET_UNK_3B0, crate::platform::rel(0x8080_383Cu32));
     let mut model_binding = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
         0x8016_A3A0,

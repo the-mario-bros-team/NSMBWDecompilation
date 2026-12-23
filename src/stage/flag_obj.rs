@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DAcPy, DActor, DBaseActor, DaFlagObj, DaPlBase, SSelectionRecordS, SStageObjectS};
 use crate::game::bases::*;
 
 
@@ -42,36 +43,37 @@ use crate::game::bases::*;
 /// literal; `0x802DD1EC` is declared `(0,1,slot) -> u64` and its two halves are
 /// named by their use, and `0x800E41C0` is an unclaimed `main.dol` pad call.
 pub unsafe fn fn_8067e320(this: usize) {
+    let flag_obj = DaFlagObj::at(this);
     let masks = platform::read_u32(0x8042_A078) as usize;
-    let state = platform::read_u32(this + 0x3E0);
+    let state = flag_obj.unk_3e0();
     let slot = (state >> 4) & 0xF;
     let mask0 = platform::read_u32(masks);
-    let mask1 = platform::read_u32(masks + 4);
-    let pressed0 = platform::read_u32(this + 0x3D0) & mask0;
-    let pressed1 = platform::read_u32(this + 0x3D4) & mask1;
-    let invert = platform::read_u8(this + 0x3EE) ^ 1;
+    let mask1 = SSelectionRecordS::at(masks as usize).hi();
+    let pressed0 = flag_obj.unk_3d0() & mask0;
+    let pressed1 = flag_obj.unk_3d4() & mask1;
+    let invert = flag_obj.unk_3ee() ^ 1;
 
     // observed: the 64-bit result's low half pairs with mask[1], the high half
     // with mask[0].
     let query = crate::platform::guest_fn!(0x802D_D1ECusize, fn(u32, u32, u32) -> u64);
-    let mask = query(0, 1, platform::read_u8(this + 0x3ED) as u32);
+    let mask = query(0, 1, flag_obj.unk_3ed() as u32);
     let low = mask as u32;
     let high = (mask >> 32) as u32;
 
-    let active = if platform::read_u8(this + 0x3EF) == 0 {
+    let active = if flag_obj.unk_3ef() == 0 {
         mask1 & low != 0 || mask0 & high != 0
     } else {
         mask1 & low == 0 && mask0 & high == 0
     };
 
     if active {
-        if platform::read_u32(this + 0x3DC) != pressed1
-            || platform::read_u32(this + 0x3D8) != pressed0
+        if flag_obj.unk_3dc() != pressed1
+            || flag_obj.unk_3d8() != pressed0
         {
-            platform::write_u32(this + 0x3DC, pressed1);
-            platform::write_u32(this + 0x3D8, pressed0);
-            let repeat = (platform::read_u16(this + 0x3E4) & 0xFF) as u32;
-            let channel = platform::read_u8(this + 0x3EC) as u32;
+            flag_obj.set_unk_3dc(pressed1);
+            flag_obj.set_unk_3d8(pressed0);
+            let repeat = (flag_obj.unk_3e4() & 0xFF) as u32;
+            let channel = flag_obj.unk_3ec() as u32;
             if state & 1 == 0 {
                 platform::call7(
                     0x800E_41C0,
@@ -101,11 +103,11 @@ pub unsafe fn fn_8067e320(this: usize) {
         }
     } else {
         if slot == 2
-            && (platform::read_u32(this + 0x3DC) != pressed1
-                || platform::read_u32(this + 0x3D8) != pressed0)
+            && (flag_obj.unk_3dc() != pressed1
+                || flag_obj.unk_3d8() != pressed0)
         {
-            let channel = platform::read_u8(this + 0x3EC) as u32;
-            let repeat = (platform::read_u16(this + 0x3E4) & 0xFF) as u32;
+            let channel = flag_obj.unk_3ec() as u32;
+            let repeat = (flag_obj.unk_3e4() & 0xFF) as u32;
             if state & 1 == 0 {
                 platform::call7(
                     0x800E_41C0,
@@ -130,8 +132,8 @@ pub unsafe fn fn_8067e320(this: usize) {
                 );
             }
         }
-        platform::write_u32(this + 0x3DC, pressed1);
-        platform::write_u32(this + 0x3D8, pressed0);
+        flag_obj.set_unk_3dc(pressed1);
+        flag_obj.set_unk_3d8(pressed0);
     }
 }
 
@@ -166,76 +168,71 @@ pub unsafe fn fn_8067e320(this: usize) {
 /// `0x802DD1EC` and `0x800E41C0` are unclaimed `main.dol` interfaces named by
 /// their argument shape.
 pub unsafe fn fn_8067eaf0(this: usize) {
+    let flag_obj = DaFlagObj::at(this);
     let masks = platform::read_u32(0x8042_A078) as usize;
     let mask0 = platform::read_u32(masks);
-    let mask1 = platform::read_u32(masks + 4);
+    let mask1 = SSelectionRecordS::at(masks as usize).hi();
 
-    if platform::read_u16(this + 0x3E4) != 0 {
-        platform::write_u16(this + 0x3E4, platform::read_u16(this + 0x3E4).wrapping_sub(1));
+    if flag_obj.unk_3e4() != 0 {
+        flag_obj.set_unk_3e4(flag_obj.unk_3e4().wrapping_sub(1));
     }
 
-    let phase = platform::read_u8(this + 0x3EA);
+    let phase = flag_obj.unk_3ea();
     if phase == 0 {
         let query = crate::platform::guest_fn!(0x802D_D1ECusize, fn(u32, u32, u32) -> u64);
-        let mask = query(0, 1, platform::read_u8(this + 0x3F1) as u32);
+        let mask = query(0, 1, flag_obj.unk_3f1() as u32);
         if mask1 & mask as u32 != 0 || mask0 & (mask >> 32) as u32 != 0 {
-            platform::write_u8(this + 0x3EA, 1);
-            platform::write_u16(this + 0x3E4, platform::read_u16(this + 0x3E6));
-            platform::write_u8(
-                this + 0x3EB,
-                platform::read_u8(this + 0x3F1).wrapping_add(1),
-            );
+            flag_obj.set_unk_3ea(1);
+            flag_obj.set_unk_3e4(flag_obj.unk_3e6());
+            flag_obj.set_unk_3eb(flag_obj.unk_3f1().wrapping_add(1));
         }
     } else if phase == 1 {
-        if platform::read_u16(this + 0x3E4) == 0 {
-            platform::write_u16(this + 0x3E4, platform::read_u16(this + 0x3E6));
+        if flag_obj.unk_3e4() == 0 {
+            flag_obj.set_unk_3e4(flag_obj.unk_3e6());
             platform::call7(
                 0x800E_41C0,
                 masks as u32,
-                platform::read_u8(this + 0x3EB) as u32,
+                flag_obj.unk_3eb() as u32,
                 0,
                 1,
                 0,
                 0,
                 0,
             );
-            let next = platform::read_u8(this + 0x3EB).wrapping_add(1);
-            platform::write_u8(this + 0x3EB, next);
-            if platform::read_u8(this + 0x3EC) < next {
-                if platform::read_u8(this + 0x3EE) == 0 {
+            let next = flag_obj.unk_3eb().wrapping_add(1);
+            flag_obj.set_unk_3eb(next);
+            if flag_obj.unk_3ec() < next {
+                if flag_obj.unk_3ee() == 0 {
                     abi_call1!(0x8016_2510, this);
                 } else {
-                    platform::write_u8(this + 0x3EA, 2);
+                    flag_obj.set_unk_3ea(2);
                 }
             }
         }
     } else if phase == 2 {
         let query = crate::platform::guest_fn!(0x802D_D1ECusize, fn(u32, u32, u32) -> u64);
-        let mask = query(0, 1, platform::read_u8(this + 0x3F1) as u32);
+        let mask = query(0, 1, flag_obj.unk_3f1() as u32);
         if mask1 & mask as u32 == 0 && mask0 & (mask >> 32) as u32 == 0 {
-            platform::write_u8(this + 0x3EA, 3);
-            platform::write_u16(this + 0x3E4, platform::read_u16(this + 0x3E6));
-            platform::write_u8(
-                this + 0x3EB,
-                platform::read_u8(this + 0x3F1).wrapping_add(1),
-            );
+            flag_obj.set_unk_3ea(3);
+            flag_obj.set_unk_3e4(flag_obj.unk_3e6());
+            flag_obj.set_unk_3eb(flag_obj.unk_3f1().wrapping_add(1));
         }
-    } else if platform::read_u16(this + 0x3E4) == 0 {
-        platform::write_u16(this + 0x3E4, platform::read_u16(this + 0x3E6));
+    } else if flag_obj.unk_3e4() == 0 {
+        flag_obj.set_unk_3e4(flag_obj.unk_3e6());
         platform::call7(
             0x800E_41C0,
             masks as u32,
-            platform::read_u8(this + 0x3EB) as u32,
+            flag_obj.unk_3eb() as u32,
             0,
             0,
             0,
             0,
             0,
         );
-        let next = platform::read_u8(this + 0x3EB).wrapping_add(1);
-        platform::write_u8(this + 0x3EB, next);
-        if platform::read_u8(this + 0x3EC) < next {
-            platform::write_u8(this + 0x3EA, 0);
+        let next = flag_obj.unk_3eb().wrapping_add(1);
+        flag_obj.set_unk_3eb(next);
+        if flag_obj.unk_3ec() < next {
+            flag_obj.set_unk_3ea(0);
         }
     }
 }
@@ -269,21 +266,22 @@ pub unsafe fn fn_8067eaf0(this: usize) {
 /// medium - both branches and the handler arguments are literal; the two
 /// `0x800E41C0`/`0x80162510` callees are `main.dol` pad routines known by shape.
 pub unsafe fn fn_8067de40(this: usize) {
+    let flag_obj = DaFlagObj::at(this);
     let masks = platform::read_u32(0x8042_A078) as usize;
-    let state = platform::read_u32(this + 0x3E0);
+    let state = flag_obj.unk_3e0();
     let slot = (state >> 4) & 0xF;
-    let pressed0 = platform::read_u32(this + 0x3D0) & platform::read_u32(masks);
-    let pressed1 = platform::read_u32(this + 0x3D4) & platform::read_u32(masks + 4);
+    let pressed0 = flag_obj.unk_3d0() & platform::read_u32(masks);
+    let pressed1 = flag_obj.unk_3d4() & SSelectionRecordS::at(masks as usize).hi();
 
-    if pressed1 == platform::read_u32(this + 0x3D4)
-        && pressed0 == platform::read_u32(this + 0x3D0)
+    if pressed1 == flag_obj.unk_3d4()
+        && pressed0 == flag_obj.unk_3d0()
     {
-        if platform::read_u32(this + 0x3DC) != pressed1
-            || platform::read_u32(this + 0x3D8) != pressed0
+        if flag_obj.unk_3dc() != pressed1
+            || flag_obj.unk_3d8() != pressed0
         {
-            platform::write_u32(this + 0x3DC, pressed1);
-            platform::write_u32(this + 0x3D8, pressed0);
-            let channel = platform::read_u8(this + 0x3EC) as u32;
+            flag_obj.set_unk_3dc(pressed1);
+            flag_obj.set_unk_3d8(pressed0);
+            let channel = flag_obj.unk_3ec() as u32;
             platform::call7(
                 0x800E_41C0,
                 masks as u32,
@@ -300,10 +298,10 @@ pub unsafe fn fn_8067de40(this: usize) {
         }
     } else {
         if slot == 2
-            && (platform::read_u32(this + 0x3DC) != pressed1
-                || platform::read_u32(this + 0x3D8) != pressed0)
+            && (flag_obj.unk_3dc() != pressed1
+                || flag_obj.unk_3d8() != pressed0)
         {
-            let channel = platform::read_u8(this + 0x3EC) as u32;
+            let channel = flag_obj.unk_3ec() as u32;
             platform::call7(
                 0x800E_41C0,
                 masks as u32,
@@ -315,8 +313,8 @@ pub unsafe fn fn_8067de40(this: usize) {
                 0,
             );
         }
-        platform::write_u32(this + 0x3DC, pressed1);
-        platform::write_u32(this + 0x3D8, pressed0);
+        flag_obj.set_unk_3dc(pressed1);
+        flag_obj.set_unk_3d8(pressed0);
     }
 }
 
@@ -347,18 +345,19 @@ pub unsafe fn fn_8067de40(this: usize) {
 /// medium - both branches and the handler arguments are literal; the callees
 /// are `main.dol` pad routines known by shape.
 pub unsafe fn fn_8067dfd0(this: usize) {
+    let flag_obj = DaFlagObj::at(this);
     let masks = platform::read_u32(0x8042_A078) as usize;
-    let state = platform::read_u32(this + 0x3E0);
+    let state = flag_obj.unk_3e0();
     let slot = (state >> 4) & 0xF;
-    let pressed0 = platform::read_u32(this + 0x3D0) & platform::read_u32(masks);
-    let pressed1 = platform::read_u32(this + 0x3D4) & platform::read_u32(masks + 4);
+    let pressed0 = flag_obj.unk_3d0() & platform::read_u32(masks);
+    let pressed1 = flag_obj.unk_3d4() & SSelectionRecordS::at(masks as usize).hi();
 
     if pressed1 == 0 && pressed0 == 0 {
         if slot == 2
-            && (platform::read_u32(this + 0x3DC) != pressed1
-                || platform::read_u32(this + 0x3D8) != pressed0)
+            && (flag_obj.unk_3dc() != pressed1
+                || flag_obj.unk_3d8() != pressed0)
         {
-            let channel = platform::read_u8(this + 0x3EC) as u32;
+            let channel = flag_obj.unk_3ec() as u32;
             platform::call7(
                 0x800E_41C0,
                 masks as u32,
@@ -370,14 +369,14 @@ pub unsafe fn fn_8067dfd0(this: usize) {
                 0,
             );
         }
-        platform::write_u32(this + 0x3DC, pressed1);
-        platform::write_u32(this + 0x3D8, pressed0);
-    } else if platform::read_u32(this + 0x3DC) != pressed1
-        || platform::read_u32(this + 0x3D8) != pressed0
+        flag_obj.set_unk_3dc(pressed1);
+        flag_obj.set_unk_3d8(pressed0);
+    } else if flag_obj.unk_3dc() != pressed1
+        || flag_obj.unk_3d8() != pressed0
     {
-        platform::write_u32(this + 0x3DC, pressed1);
-        platform::write_u32(this + 0x3D8, pressed0);
-        let channel = platform::read_u8(this + 0x3EC) as u32;
+        flag_obj.set_unk_3dc(pressed1);
+        flag_obj.set_unk_3d8(pressed0);
+        let channel = flag_obj.unk_3ec() as u32;
         platform::call7(
             0x800E_41C0,
             masks as u32,
@@ -428,7 +427,7 @@ pub unsafe fn fn_8067e500(this: usize) -> u32 {
     let stage_index =
         platform::read_u8(platform::read_u32(0x8042_A1C8) as usize + 0x120E) as usize;
     let mut stage = platform::read_u32(0x8042_9E98) as usize + stage_index * 0x3B0;
-    if platform::read_u32(stage + 0x2C) == 0 {
+    if SStageObjectS::at(stage as usize).valid() == 0 {
         stage = 0;
     }
 
@@ -436,7 +435,7 @@ pub unsafe fn fn_8067e500(this: usize) -> u32 {
     abi_call3!(
         0x8008_E890,
         stage,
-        platform::read_u8(this + 0x3EE) as u32,
+        DaFlagObj::at(this).unk_3ee() as u32,
         rect.as_mut_ptr() as u32
     );
 
@@ -448,12 +447,12 @@ pub unsafe fn fn_8067e500(this: usize) -> u32 {
         if actor == 0 {
             return 1;
         }
-        let outside = platform::read_u8(actor + 0x38C) != 3
-            || platform::read_u16(actor + 0x364) & 10 != 0
-            || platform::read_f32(actor + 0xAC) < rect[0]
-            || x_max < platform::read_f32(actor + 0xAC)
-            || rect[1] < platform::read_f32(actor + 0xB0)
-            || platform::read_f32(actor + 0xB0) < y_min;
+        let outside = DActor::at(actor as usize).kind() != 3
+            || DActor::at(actor as usize).unk_364() & 10 != 0
+            || DBaseActor::at(actor as usize).pos().x() < rect[0]
+            || x_max < DBaseActor::at(actor as usize).pos().x()
+            || rect[1] < DBaseActor::at(actor as usize).pos().y()
+            || DBaseActor::at(actor as usize).pos().y() < y_min;
         if !outside {
             return 0;
         }
@@ -494,22 +493,23 @@ pub unsafe fn fn_8067e500(this: usize) -> u32 {
 /// from `+0x3D0`/`+0x3D4`, which differs from the field map in
 /// `docs/SPEC_WAVE142_BASES.md`; the raw words confirm the export.
 pub unsafe fn fn_8067e640(this: usize) {
+    let flag_obj = DaFlagObj::at(this);
     let mut mask = 0u32;
     let mut riders = 0u32;
     let mut heights = crate::platform::GuestLocal::new( [0u8; 56]); // observed: `undefined1 auStack_38[56]`
 
-    if platform::read_u8(this + 0x3ED) as i8 == -1 {
+    if flag_obj.unk_3ed() as i8 == -1 {
         mask = 1;
     } else {
         let index = platform::read_u8(platform::read_u32(0x8042_A1C8) as usize + 0x120E) as usize;
         let mut entry = platform::read_u32(0x8042_9E98) as usize + index * 0x3B0;
-        if platform::read_u32(entry + 0x2C) == 0 {
+        if SStageObjectS::at(entry as usize).valid() == 0 {
             entry = 0;
         }
         abi_call3!(
             0x8008_E890,
             entry,
-            platform::read_u8(this + 0x3ED) as i32,
+            flag_obj.unk_3ed() as i32,
             heights.as_mut_ptr()
         );
         for slot in 0..4u32 {
@@ -534,26 +534,26 @@ pub unsafe fn fn_8067e640(this: usize) {
         }
     }
 
-    if platform::read_u8(this + 0x3EE) == 0xFF {
+    if flag_obj.unk_3ee() == 0xFF {
         mask |= 2;
     } else if abi_call1!(crate::platform::rel(0x8067_E500), this) != 0 {
         mask |= 2;
     }
 
-    if platform::read_u8(this + 0x3EF) == 0 {
+    if flag_obj.unk_3ef() == 0 {
         mask |= 4;
-    } else if platform::read_u8(this + 0x3F1) == 0 {
+    } else if flag_obj.unk_3f1() == 0 {
         if platform::read_i32(0x8042_9CA0) < 2 {
             let probe = abi_call1!(crate::platform::rel(0x8067_DC50), this) as usize;
-            let index = platform::read_u8(this + 0x3EF);
+            let index = flag_obj.unk_3ef();
             if index < 7 {
                 if platform::read_u16(crate::platform::rel(0x807C_9610) + (index as usize - 1) * 2) as u32
-                    == platform::read_u32(probe + 0x1090)
+                    == DaPlBase::at(probe as usize).powerup()
                 {
                     mask |= 4;
                 }
             } else {
-                let vtable = platform::read_u32(probe + 0x60) as usize;
+                let vtable = platform::read_u32(probe + DAcPy::OFFSET_VPTR) as usize;
                 if abi_call1!(ptr_at(vtable + 0x3D4), probe) != 0 {
                     mask |= 4;
                 }
@@ -563,7 +563,7 @@ pub unsafe fn fn_8067e640(this: usize) {
                 let player = abi_call1!(0x8005_F900, slot);
                 if player != 0
                     && platform::read_u16(
-                        crate::platform::rel(0x807C_960E) + platform::read_u8(this + 0x3EF) as usize * 2,
+                        crate::platform::rel(0x807C_960E) + flag_obj.unk_3ef() as usize * 2,
                     ) as u32
                         == platform::read_u32(player as usize + 0x1090)
                 {
@@ -572,11 +572,11 @@ pub unsafe fn fn_8067e640(this: usize) {
             }
         }
     } else {
-        let wanted = platform::read_u8(this + 0x3F1).wrapping_sub(1);
+        let wanted = flag_obj.unk_3f1().wrapping_sub(1);
         if platform::read_i32(0x8042_9CA0) < 2 {
             let probe = abi_call1!(crate::platform::rel(0x8067_DC50), this) as usize;
-            if platform::read_u8(this + 0x3EF) < 7 {
-                let vtable = platform::read_u32(probe + 0x60) as usize;
+            if flag_obj.unk_3ef() < 7 {
+                let vtable = platform::read_u32(probe + DAcPy::OFFSET_VPTR) as usize;
                 let info = abi_call1!(ptr_at(vtable + 0x6C), probe) as usize;
                 // observed 0x8067E844/0x8067E84C: `lbz` + `extsb` + `cmp`, so the
                 // byte is compared as a signed char against the zero-extended
@@ -584,14 +584,14 @@ pub unsafe fn fn_8067e640(this: usize) {
                 if wanted as i32 == platform::read_u8(info) as i8 as i32
                     && platform::read_u16(
                         crate::platform::rel(0x807C_9610)
-                            + (platform::read_u8(this + 0x3EF) as usize - 1) * 2,
+                            + (flag_obj.unk_3ef() as usize - 1) * 2,
                     ) as u32
-                        == platform::read_u32(probe + 0x1090)
+                        == DaPlBase::at(probe as usize).powerup()
                 {
                     mask |= 4;
                 }
             } else {
-                let vtable = platform::read_u32(probe + 0x60) as usize;
+                let vtable = platform::read_u32(probe + DAcPy::OFFSET_VPTR) as usize;
                 if abi_call1!(ptr_at(vtable + 0x3D4), probe) != 0 {
                     mask |= 4;
                 }
@@ -606,7 +606,7 @@ pub unsafe fn fn_8067e640(this: usize) {
                     if wanted as i32 == platform::read_u8(info) as i8 as i32
                         && platform::read_u16(
                             crate::platform::rel(0x807C_960E)
-                                + platform::read_u8(this + 0x3EF) as usize * 2,
+                                + flag_obj.unk_3ef() as usize * 2,
                         ) as u32
                             == platform::read_u32(player as usize + 0x1090)
                     {
@@ -617,7 +617,7 @@ pub unsafe fn fn_8067e640(this: usize) {
         }
     }
 
-    if platform::read_u8(this + 0x3F0) == 0 {
+    if flag_obj.unk_3f0() == 0 {
         mask |= 8;
     } else if mask & 1 != 0 {
         for slot in 0..4u32 {
@@ -628,7 +628,7 @@ pub unsafe fn fn_8067e640(this: usize) {
                         crate::platform::rel(0x8067_DD60),
                         this,
                         player,
-                        platform::read_u8(this + 0x3F0)
+                        flag_obj.unk_3f0()
                     );
                     mask = (mask | result) & 0xFF;
                 }
@@ -637,11 +637,11 @@ pub unsafe fn fn_8067e640(this: usize) {
     }
 
     mask &= 0xFF;
-    let flags = platform::read_u32(this + 0x3E0);
+    let flags = flag_obj.unk_3e0();
     let layer = (flags >> 4) & 0xF;
     let table = platform::read_u32(0x8042_A078) as usize;
-    let first = platform::read_u32(this + 0x3D0) & platform::read_u32(table);
-    let second = platform::read_u32(this + 0x3D4) & platform::read_u32(table + 4);
+    let first = flag_obj.unk_3d0() & platform::read_u32(table);
+    let second = flag_obj.unk_3d4() & SSelectionRecordS::at(table as usize).hi();
 
     if mask == 0x0F {
         let mut done = false;
@@ -650,7 +650,7 @@ pub unsafe fn fn_8067e640(this: usize) {
                 call_u32x9(
                     0x800E_41C0,
                     table as u32,
-                    platform::read_u8(this + 0x3EC) as u32,
+                    flag_obj.unk_3ec() as u32,
                     0,
                     1,
                     0,
@@ -665,7 +665,7 @@ pub unsafe fn fn_8067e640(this: usize) {
             call_u32x9(
                 0x800E_41C0,
                 table as u32,
-                platform::read_u8(this + 0x3EC) as u32,
+                flag_obj.unk_3ec() as u32,
                 0,
                 0,
                 0,
@@ -685,7 +685,7 @@ pub unsafe fn fn_8067e640(this: usize) {
                 call_u32x9(
                     0x800E_41C0,
                     table as u32,
-                    platform::read_u8(this + 0x3EC) as u32,
+                    flag_obj.unk_3ec() as u32,
                     0,
                     0,
                     0,
@@ -699,7 +699,7 @@ pub unsafe fn fn_8067e640(this: usize) {
             call_u32x9(
                 0x800E_41C0,
                 table as u32,
-                platform::read_u8(this + 0x3EC) as u32,
+                flag_obj.unk_3ec() as u32,
                 0,
                 1,
                 0,
@@ -748,33 +748,34 @@ pub unsafe fn fn_8067e640(this: usize) {
 /// `0x802DCD70`/`0x802DCDBC` are the `_savegpr`/`_restgpr` helpers and are not
 /// emitted; `this` is the incoming `r3` that Ghidra lost behind them.
 pub unsafe fn fn_8067e160(this: usize) {
+    let flag_obj = DaFlagObj::at(this);
     let table = platform::read_u32(0x8042_A078) as usize;
     let first = platform::read_u32(table);
-    let second = platform::read_u32(table + 4);
-    let new_low = platform::read_u32(this + 0x3D0) & first;
-    let new_high = platform::read_u32(this + 0x3D4) & second;
-    let half_select = (platform::read_u32(this + 0x3E0) >> 4) & 0xF;
+    let second = SSelectionRecordS::at(table as usize).hi();
+    let new_low = flag_obj.unk_3d0() & first;
+    let new_high = flag_obj.unk_3d4() & second;
+    let half_select = (flag_obj.unk_3e0() >> 4) & 0xF;
 
     // observed: `0x802DD1EC(0, 1, n)` is the 64-bit `1 << (n & 63)`.
-    let bit = 1u64 << (platform::read_u8(this + 0x3EC) & 0x3F);
+    let bit = 1u64 << (flag_obj.unk_3ec() & 0x3F);
     let low = bit as u32;
     let high = (bit >> 32) as u32;
 
     if second & low == 0 && first & high == 0 {
-        platform::write_u32(this + 0x3DC, new_high);
-        platform::write_u32(this + 0x3D8, new_low);
-    } else if platform::read_u32(this + 0x3DC) != new_high
-        || platform::read_u32(this + 0x3D8) != new_low
+        flag_obj.set_unk_3dc(new_high);
+        flag_obj.set_unk_3d8(new_low);
+    } else if flag_obj.unk_3dc() != new_high
+        || flag_obj.unk_3d8() != new_low
     {
-        platform::write_u32(this + 0x3DC, new_high);
-        platform::write_u32(this + 0x3D8, new_low);
+        flag_obj.set_unk_3dc(new_high);
+        flag_obj.set_unk_3d8(new_low);
 
         let kind = abi_call1!(0x800B_2EE0, 4);
         let ext = [
-            platform::read_u8(this + 0x3ED) as u32,
-            platform::read_u8(this + 0x3EE) as u32,
-            platform::read_u8(this + 0x3EF) as u32,
-            platform::read_u8(this + 0x3F0) as u32,
+            flag_obj.unk_3ed() as u32,
+            flag_obj.unk_3ee() as u32,
+            flag_obj.unk_3ef() as u32,
+            flag_obj.unk_3f0() as u32,
         ];
         let mut channel = 0xFFu32;
         for candidate in ext {
@@ -792,7 +793,7 @@ pub unsafe fn fn_8067e160(this: usize) {
             channel = by_kind;
         }
 
-        if platform::read_u32(this + 0x3E0) & 1 == 0 {
+        if flag_obj.unk_3e0() & 1 == 0 {
             platform::call7(0x800E_41C0, table as u32, channel & 0xFF, 0, 1, 0, 0, 0);
         } else {
             platform::call7(0x800E_41C0, table as u32, channel & 0xFF, 0, 0, 0, 0, 0);
@@ -861,17 +862,17 @@ pub unsafe fn fn_8067f350(actor: usize, free: i32) -> usize {
 /// # Confidence
 /// high - the mode split, the four-slot scan and both kill calls are literal.
 pub unsafe fn fn_8067ecc0(this: usize) {
-    let variant = platform::read_u8(this + 0x349);
+    let variant = DActor::at(this).unk_349();
     if platform::read_u32(0x8042_9CA0) == 1 {
         let player = crate::platform::in_frame(crate::platform::rel(0x8067_DC50u32), || fn_8067dc50());
-        if variant != platform::read_u8(player + 0x349) {
+        if variant != DActor::at(player as usize).unk_349() {
             abi_call2!(0x8006_4D10, this, 0);
         }
     } else {
         let mut found = false;
         for index in 0..4u32 {
             let player = abi_call1!(0x8005_F900, index) as usize;
-            if player != 0 && variant == platform::read_u8(player + 0x349) {
+            if player != 0 && variant == DActor::at(player as usize).unk_349() {
                 found = true;
             }
         }
@@ -1020,7 +1021,7 @@ pub unsafe fn fn_8067dc50() -> usize {
         }
 
         // unknown: slot 0x6C of the player vtable returns a byte pointer.
-        let vtable = platform::read_u32(player + 0x60) as usize;
+        let vtable = platform::read_u32(player + DAcPy::OFFSET_VPTR) as usize;
         let handle = abi_call1!(platform::read_u32(vtable + 0x6C) as usize, player) as usize;
         let id = platform::read_u8(handle);
 
@@ -1063,11 +1064,11 @@ pub unsafe fn fn_8067dc50() -> usize {
 /// and of the two probes is not described by this REL.
 pub unsafe fn fn_8067dd60(_this: usize, actor: usize, mode: i32) -> u32 {
     if mode == 1 {
-        if abi_call1!(0x8007_0CB0, actor + 0x1EC) != 0 {
+        if abi_call1!(0x8007_0CB0, actor + DActor::OFFSET_BC) != 0 {
             return 8;
         }
     } else if mode == 2 {
-        if abi_call1!(0x8007_0CB0, actor + 0x1EC) == 0 {
+        if abi_call1!(0x8007_0CB0, actor + DActor::OFFSET_BC) == 0 {
             return 8;
         }
     } else if mode == 3 && abi_call2!(0x8005_6CF0, actor, 0x33) != 0 {
@@ -1110,9 +1111,10 @@ pub unsafe fn fn_8067dd60(_this: usize, actor: usize, mode: i32) -> u32 {
 /// `fcmpo cr0,f2,f0` + `cror 2,1,2` at `0x8067DD30` and `fcmpo cr0,f0,f1` +
 /// `cror 2,1,2` at `0x8067DD3C`, i.e. `box[1] >= y` and `y >= box[1] - box[3]`.
 pub unsafe fn fn_8067dcf0(_owner: usize, object: usize, bounds: usize) -> u32 {
+    let base_actor = DBaseActor::at(object);
     if object != 0 {
-        let x = platform::read_f32(object + 0xAC);
-        let y = platform::read_f32(object + 0xB0);
+        let x = base_actor.pos().x();
+        let y = base_actor.pos().y();
         let left = platform::read_f32(bounds);
         let top = platform::read_f32(bounds + 4);
         let right = left + platform::read_f32(bounds + 8);

@@ -1,0 +1,21 @@
+{
+  "name": "daLiftSpinRotationSync_c",
+  "base": "daLiftSpinRotation_c",
+  "size": 1800,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1788,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6fc",
+      "note": "Inherited field, not yet in the base layout."
+    },
+    {
+      "offset": 1792,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_700"
+    }
+  ]
+}

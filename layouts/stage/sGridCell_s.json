@@ -1,0 +1,28 @@
+{
+  "name": "sGridCell_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 20,
+      "size": 4,
+      "type": "f32",
+      "name": "threshold_a",
+      "evidence": "fn_8007d5b0 scan compares the probe against this f32"
+    },
+    {
+      "offset": 44,
+      "size": 4,
+      "type": "f32",
+      "name": "threshold_b",
+      "evidence": "fn_8007d770 scan compares the probe against this f32"
+    },
+    {
+      "offset": 64,
+      "size": 2,
+      "type": "u16",
+      "name": "flags",
+      "evidence": "fn_8007d5b0 and fn_8007d770 copy this u16 when shifting cells and clear it on the freed cell"
+    }
+  ]
+}

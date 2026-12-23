@@ -1,0 +1,70 @@
+{
+  "name": "sHanaBigHead_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "archive_handle",
+      "evidence": "archive handle stored by the big head bind (fn_800b7530)"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "node",
+      "evidence": "animation node bound with 0x80169D90 (fn_800b7530)"
+    },
+    {
+      "offset": 72,
+      "size": 4,
+      "type": "u32",
+      "name": "anim_node_48",
+      "evidence": "clip node bound with 0x801650D0 (fn_800b7530)"
+    },
+    {
+      "offset": 128,
+      "size": 4,
+      "type": "f32",
+      "name": "pos",
+      "evidence": "x of the element position (fn_800b7680)"
+    },
+    {
+      "offset": 132,
+      "size": 4,
+      "type": "f32",
+      "name": "pos_y",
+      "evidence": "y of the element position (fn_800b7680)"
+    },
+    {
+      "offset": 632,
+      "size": 4,
+      "type": "u32",
+      "name": "head_node",
+      "evidence": "head animation node bound with 0x80167C40 (fn_800b7530)"
+    },
+    {
+      "offset": 684,
+      "size": 1,
+      "type": "u8",
+      "name": "bound_flag",
+      "evidence": "byte set to 1 by the big head bind (fn_800b7530)"
+    },
+    {
+      "offset": 984,
+      "size": 4,
+      "type": "u32",
+      "name": "scratch_block",
+      "evidence": "block passed to 0x8016A000 (fn_800b7530)"
+    },
+    {
+      "offset": 992,
+      "size": 4,
+      "type": "u32",
+      "name": "skl_root_matrix",
+      "evidence": "matrix pointer found by name skl_root (fn_800b7530)"
+    }
+  ]
+}

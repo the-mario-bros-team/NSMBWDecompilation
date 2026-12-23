@@ -1,0 +1,28 @@
+{
+  "name": "sBgUnitTexture_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 20,
+      "size": 1,
+      "type": "u8",
+      "name": "flag_14",
+      "evidence": "bg_unit_texture_init writes 1"
+    },
+    {
+      "offset": 21,
+      "size": 1,
+      "type": "u8",
+      "name": "flag_15",
+      "evidence": "bg_unit_texture_init writes 1"
+    },
+    {
+      "offset": 32,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_20",
+      "evidence": "address taken in bg_tex_mng.rs (sub-object)"
+    }
+  ]
+}

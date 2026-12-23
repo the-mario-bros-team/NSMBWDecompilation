@@ -22,17 +22,40 @@ State of the `player` system (`src/player/`, `src/actors/`, `src/game/player.rs`
   (about 530 functions). Fields named `unk_<offset>` still need names.
 - `mario_model.rs` and `toad_model.rs`: docs corrected (`dMarioMdl_c`,
   `dKinopioMdl_c`), head, character and name fields named.
+- `player_base.rs` (`daPlBase_c`): own and other objects go through views,
+  and every function has a one-sentence summary. `+0xDE8` is now `model_mng`
+  (the player's `dPyMdlMng_c`; its `+4` is the `dPyMdlBase_c` model). The wall
+  and floor pointers in `dBc_c` (`+0x58..+0x68`) are read as `dBg_ctr_c`, whose
+  `angle_ptr`, `shape`, `flags` and `owner` offsets match the use.
+- `player.rs` (`dAcPy_c`, 462 functions): own and other objects go through
+  views, docs call it the player (not a world-map actor), header added.
+  `+0x2A64` is now `model`. Reads of the stage singleton that had been typed as
+  `daPlBase_c` now use `dScStage_c`.
+- `PlUnk*` and `PlMember80329958` are views for objects whose class is not
+  known; the name carries the global or vtable they were found through.
 
-## Still raw in those files
+## Still raw
 
 Not object fields, meant to stay raw:
 
-- vtable slots, static tables and records (`W223*`, `REC_*`, `W88_*` blocks,
-  the `ac_py_key.rs` key records and frames, stage record tables), and plain
-  structs passed by pointer (points, rectangles, vectors).
+- vtable slots, static tables and records (`W223*`, `REC_*`, `W88_*`, `acpy_*`
+  blocks, the `ac_py_key.rs` key records and frames, stage record tables), and
+  plain structs passed by pointer (points, rectangles, vectors).
+- In `player_base.rs` also the speed and jump tables returned by virtual
+  slots (`0x80057650`, `+0x3C0`, `+0x3C4`), the stage records from
+  `0x8008E3D0`, and the `superID` chain (`fn_8005b230`, an object field that
+  still needs a view).
 
 Object fields that still need a view:
 
+- `player.rs`: `wm_map_child_chain` (`current + 0x30`), `wm_water_effect`
+  (`model_mng + 4`, is `DPyMdlMng::model`), `wm_clamp_slide_speed`,
+  `wm_spin_release`, the `wm_landing_gate_*` input objects, `fn_80136000`
+  (`inner`), `fn_80136650` (computed offset), `fn_8012e1f0` / `fn_8013e850`
+  (`candidate`), `fn_8012f0f0` (`holder`), `fn_8013f1c0`, the effect and
+  collision records (`record`, `entry`, `slot`), and two arrays inside
+  `dAcPy_c` indexed by number (`+0x2798` in `fn_8013b610`, `+0x27E8`/`+0x27F0`
+  in `fn_801472f0`).
 - Other systems' objects: the `dBg_c` scene and world (`actor.rs`,
   `actor_create_manager.rs`, `actor_manager.rs`, `enemy_base.rs`, `py_mng.rs`),
   camera, the UI, input, notice and page singletons (`py_mng.rs`,
@@ -45,9 +68,10 @@ Object fields that still need a view:
 
 ## Next
 
-- `src/player/player.rs`, `src/player/player_base.rs`, `src/game/player.rs`
-  (about 1170 functions): field access, mostly on variables other than the
-  function's own object, so each needs its class traced first.
+- `src/game/player.rs` (417 functions, about 370 raw accesses): a sound-library
+  sequence player, `daPlBase_c` queries and the character-select objects, so
+  each pointer needs its class traced first. 135 of its functions have no
+  symbol and no row in the rename table.
 - The views listed above.
 
 ## Open questions

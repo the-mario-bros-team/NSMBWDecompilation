@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DCaveMask};
 use crate::game::stage::*;
 
 
@@ -70,5 +71,5 @@ pub unsafe fn fn_800cd110(this: usize, owned: i32) -> usize {
 /// medium - the load and the call are literal; the `r4` pass-through is
 /// inferred from [`fn_800cb630`]'s two-argument signature.
 pub unsafe fn fn_800cca70(this: usize, index: u32) {
-    fn_800cb630(read_u32(this + 0x14) as usize, index);
+    fn_800cb630(DCaveMask::at(this).unk_14() as usize, index);
 }

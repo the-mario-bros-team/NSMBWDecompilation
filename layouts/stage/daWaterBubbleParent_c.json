@@ -1,0 +1,6 @@
+{
+  "name": "daWaterBubbleParent_c",
+  "base": "dActorState_c",
+  "size": null,
+  "fields": []
+}

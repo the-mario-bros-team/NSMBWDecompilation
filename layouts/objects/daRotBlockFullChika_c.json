@@ -1,0 +1,41 @@
+{
+  "name": "daRotBlockFullChika_c",
+  "base": "daRotBlock_c",
+  "size": 1392,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1276,
+      "size": 4,
+      "type": "u32",
+      "name": "resource",
+      "note": "fn_8072c9b0 zeroes it; fn_8072cab0 stores the 0x800DF180 loader result there"
+    },
+    {
+      "offset": 1344,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_540",
+      "note": "fn_8072c9b0 writes words at 0x540/0x544/0x548 then passes its address to the clip calls in fn_8072cab0"
+    },
+    {
+      "offset": 1348,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_544"
+    },
+    {
+      "offset": 1352,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_548"
+    },
+    {
+      "offset": 1384,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_568",
+      "note": "fn_8072c9b0 zeroes it"
+    }
+  ]
+}

@@ -4,10 +4,10 @@
   "size": null,
   "vptr": 96,
   "fields": [
-    {"offset":1316,"size":null,"type":"object","name":"unk_524"},
-    {"offset":1344,"size":4,"type":"u32","name":"unk_540"},
-    {"offset":1348,"size":null,"type":"object","name":"unk_544"},
-    {"offset":1412,"size":null,"type":"object","name":"unk_584"},
+    {"offset":1316,"size":null,"type":"object","name":"allocator","note":"passed to dHeapAllocator_c::__ct, dHeapAllocator_c::createFrmHeap, dHeapAllocator_c::adjustFrmHeap"},
+    {"offset":1344,"size":4,"type":"u32","name":"res_file","note":"passed to nw4r::g3d::ResFile::GetResMdl"},
+    {"offset":1348,"size":null,"type":"object","name":"model","note":"passed to m3d::mdl_c::__ct, m3d::mdl_c::create, m3d::mdl_c::__dt"},
+    {"offset":1412,"size":null,"type":"object","name":"bg_collision","note":"passed to dBg_ctr_c::__ct, dBg_ctr_c::set, dBg_ctr_c::entry"},
     {"offset":1656,"size":null,"type":"object","name":"unk_678"},
     {"offset":1932,"size":null,"type":"object","name":"unk_78c"}
   ]

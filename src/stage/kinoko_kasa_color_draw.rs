@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DKinokoKasaColorDraw};
 use crate::game::stage::*;
 
 
@@ -39,8 +40,8 @@ use crate::game::stage::*;
 /// high - the stride, the start and the bound are literal.
 pub unsafe fn fn_800bc460(this: usize, frame: f32) {
     let set_frame = crate::platform::guest_fn!(0x8016_6EF0usize, fn(u32, u32, f32));
-    let mut slot = this + 0xcc;
-    while slot < this + 0x150 {
+    let mut slot = this + DKinokoKasaColorDraw::OFFSET_UNK_CC;
+    while slot < this + DKinokoKasaColorDraw::OFFSET_UNK_150 {
         set_frame(slot as u32, 0, frame);
         slot += 0x2c;
     }

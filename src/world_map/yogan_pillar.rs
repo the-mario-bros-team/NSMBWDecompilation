@@ -1,11 +1,37 @@
-//! `daWmYoganPillar_c`: 16 functions.
+//! `daWmYoganPillar_c`: the lava pillar of the world map, 16 functions.
 //!
-//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! Start at [`fn_80786cf0`] (it loads the model resources). The fields are
+//! typed by the [`DaWmYoganPillar`] view of guest memory
+//! (`layouts/worldmap/daWmYoganPillar_c.json`); engine calls are named in
+//! [`super::engine`].
+//!
+//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); helpers shared with it are
+//! `use`d below.
 
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use super::engine::*;
+use crate::game::layouts::{DBaseActor, DWmActor, DaWmYoganPillar, FBase};
+
+/// `"cobfirepillar"`
+const STR_COBFIREPILLAR: usize = 0x8081_8E78;
+/// `"g3d/model.brres"`
+const STR_G3D_MODEL_BRRES: usize = 0x8081_8E68;
+/// `"daWmYoganPillar_c::StateID_InitializeWait"`
+const STR_DAWMYOGANPILLAR_C_STATEID_INITIALIZEWAIT: usize = 0x8081_9140;
+/// `"daWmYoganPillar_c::StateID_Wait"`
+const STR_DAWMYOGANPILLAR_C_STATEID_WAIT: usize = 0x8081_9170;
+/// `"firepillar"`
+const STR_FIREPILLAR: usize = 0x8081_8E88;
+/// `"Wm_cs_magmasign"`
+const STR_WM_CS_MAGMASIGN: usize = 0x8081_8E98;
+/// `"ef_firepillar"`
+const STR_EF_FIREPILLAR: usize = 0x8081_8EA8;
+/// `"Wm_cs_firespillar"`
+const STR_WM_CS_FIRESPILLAR: usize = 0x8081_8EB8;
+/// `daWmYoganPillar_c`'s vtable.
+const VTABLE: u32 = 0x8081_8ED0;
 
 
 /// Constructs the actor whose class vtable is `0x80818ED0`.
@@ -33,54 +59,55 @@ use crate::game::bases::*;
 /// high - every call and store is explicit; the class identity is
 /// `// unknown:`.
 pub unsafe fn fn_80786540(actor: usize) {
+    let yogan_pillar = DaWmYoganPillar::at(actor);
     // observed: 0x802DCD74 supplies `this`; omitted.
-    abi_call1!(0x800F_5FD0, actor);
-    platform::write_u32(actor + 0x184, 0xFFFF_FFFF);
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x8081_8ED0));
-    abi_call1!(0x8006_9020, actor + 0x18C);
-    platform::write_u32(actor + 0x1A8, 0);
-    abi_call1!(0x8016_9CD0, actor + 0x1AC);
-    abi_call1!(0x8016_8D10, actor + 0x1EC);
-    platform::write_u32(actor + 0x1EC, crate::platform::rel(0x807E_3E98));
-    platform::write_u32(actor + 0x224, 0);
-    platform::write_u32(actor + 0x228, 0x8032_95D8);
-    platform::write_u32(actor + 0x22C, 0);
-    platform::write_u32(actor + 0x230, 0);
-    abi_call1!(0x8016_A5E0, actor + 0x234);
-    platform::write_u32(actor + 0x228, 0x8032_9578);
-    platform::write_u32(actor + 0x250, 0);
+    abi_call1!(D_WM_DEMO_ACTOR_CT, actor);
+    yogan_pillar.set_unk_184(0xFFFF_FFFF);
+    platform::write_u32(actor + DaWmYoganPillar::OFFSET_VPTR, crate::platform::rel(VTABLE));
+    abi_call1!(D_HEAP_ALLOCATOR_CT, yogan_pillar.heap_allocator_addr());
+    yogan_pillar.set_unk_1a8(0);
+    abi_call1!(MDL_CT, yogan_pillar.model_addr());
+    abi_call1!(FANM_CT, yogan_pillar.chr_anim_addr());
+    platform::write_u32(yogan_pillar.chr_anim_addr() as usize, crate::platform::rel(0x807E_3E98));
+    yogan_pillar.set_unk_224(0);
+    yogan_pillar.set_unk_228(0x8032_95D8);
+    yogan_pillar.set_unk_22c(0);
+    yogan_pillar.set_unk_230(0);
+    abi_call1!(M_ALLOCATOR_CT, actor + 0x234);
+    yogan_pillar.set_unk_228(0x8032_9578);
+    yogan_pillar.set_unk_250(0);
 
-    platform::write_u32(actor + 0x260, crate::platform::rel(0x8081_8F78));
-    platform::write_u32(actor + 0x264, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + 0x268, crate::platform::rel(0x8081_8FA8));
-    platform::write_u32(actor + 0x26C, crate::platform::rel(0x8081_8FC0));
-    platform::write_u32(actor + 0x270, actor as u32);
-    platform::write_u32(actor + 0x274, 0);
+    yogan_pillar.set_unk_260(crate::platform::rel(0x8081_8F78));
+    yogan_pillar.set_unk_264(crate::platform::rel(0x807D_1018));
+    yogan_pillar.set_unk_268(crate::platform::rel(0x8081_8FA8));
+    yogan_pillar.set_unk_26c(crate::platform::rel(0x8081_8FC0));
+    yogan_pillar.set_unk_270(actor as u32);
+    yogan_pillar.set_unk_274(0);
     abi_call4!(
-        0x8015_FC90,
+        S_STATE_METHOD_USR_FI_CT,
         actor + 0x278,
         actor + 0x264,
         actor + 0x268,
         crate::platform::rel(0x8083_2C90u32)
     );
-    platform::write_u32(actor + 0x260, crate::platform::rel(0x8081_8F48));
+    yogan_pillar.set_unk_260(crate::platform::rel(0x8081_8F48));
 
-    abi_call1!(0x802D_7AA0, actor + 0x2BC);
-    platform::write_u32(actor + 0x2BC, 0x8032_9958);
-    platform::write_u32(actor + 0x3D0, 0);
-    platform::write_u32(actor + 0x3D4, 0);
-    platform::write_u8(actor + 0x3D8, 0);
-    platform::write_u8(actor + 0x3D9, 0);
-    platform::write_u32(actor + 0x3DC, 0);
-    platform::write_u32(actor + 0x3E0, 0);
-    abi_call1!(0x802D_7AA0, actor + 0x3E4);
-    platform::write_u32(actor + 0x3E4, 0x8032_9958);
-    platform::write_u32(actor + 0x4F8, 0);
-    platform::write_u32(actor + 0x4FC, 0);
-    platform::write_u8(actor + 0x500, 0);
-    platform::write_u8(actor + 0x501, 0);
-    platform::write_u32(actor + 0x504, 0);
-    platform::write_u32(actor + 0x508, 0);
+    abi_call1!(EFFECT_CT, actor + 0x2BC);
+    yogan_pillar.set_unk_2bc(0x8032_9958);
+    yogan_pillar.set_unk_3d0(0);
+    yogan_pillar.set_unk_3d4(0);
+    yogan_pillar.set_unk_3d8(0);
+    yogan_pillar.set_unk_3d9(0);
+    yogan_pillar.set_unk_3dc(0);
+    yogan_pillar.set_unk_3e0(0);
+    abi_call1!(EFFECT_CT, actor + 0x3E4);
+    yogan_pillar.set_unk_3e4(0x8032_9958);
+    yogan_pillar.set_unk_4f8(0);
+    yogan_pillar.set_unk_4fc(0);
+    yogan_pillar.set_unk_500(0);
+    yogan_pillar.set_unk_501(0);
+    yogan_pillar.set_unk_504(0);
+    yogan_pillar.set_unk_508(0);
     // observed: 0x802DCDC0 is a compiler save/restore thunk; omitted.
 }
 
@@ -173,7 +200,7 @@ pub unsafe fn fn_807866e0(object: usize, size: i32) -> usize {
 /// high - both guards and both calls are literal.
 pub unsafe fn fn_80786720(object: usize, size: i32) -> usize {
     if object != 0 {
-        abi_call2!(0x8015_F9F0, object + 0x18, 0);
+        abi_call2!(S_STATE_METHOD_DT, object + 0x18, 0);
         if size > 0 {
             abi_call1!(0x802B_9280, object);
         }
@@ -205,7 +232,7 @@ pub unsafe fn fn_80786720(object: usize, size: i32) -> usize {
 /// high - byte-identical to [`fn_80786720`].
 pub unsafe fn fn_80786780(object: usize, size: i32) -> usize {
     if object != 0 {
-        abi_call2!(0x8015_F9F0, object + 0x18, 0);
+        abi_call2!(S_STATE_METHOD_DT, object + 0x18, 0);
         if size > 0 {
             abi_call1!(0x802B_9280, object);
         }
@@ -243,22 +270,26 @@ pub unsafe fn fn_80786780(object: usize, size: i32) -> usize {
 /// # Confidence
 /// high - every store, table index and allocator size is literal.
 pub unsafe fn fn_80786980(actor: usize) -> u32 {
+    let yogan_pillar = DaWmYoganPillar::at(actor);
+    let wm = DWmActor::at(actor);
+    let body = DBaseActor::at(actor);
+    let fbase = FBase::at(actor);
     crate::platform::in_frame(crate::platform::rel(0x8078_6CF0u32), || fn_80786cf0(actor));
     let initial = platform::read_u32(crate::platform::rel(0x807C_F9D8));
-    platform::write_u32(actor + 0x128, platform::read_u32(actor + 0xAC));
-    platform::write_u32(actor + 0x12C, platform::read_u32(actor + 0xB0));
-    platform::write_u32(actor + 0x130, platform::read_u32(actor + 0xB4));
-    platform::write_u32(actor + 0x134, initial);
+    wm.saved_pos().set_x(body.pos().x());
+    wm.saved_pos().set_y(body.pos().y());
+    wm.saved_pos().set_z(body.pos().z());
+    wm.set_unk_134(f32::from_bits(initial));
     crate::platform::in_frame(crate::platform::rel(0x8078_6C00u32), || fn_80786c00(actor));
 
-    let index = (platform::read_u32(actor + 4) & 0xFF) as usize * 4;
-    platform::write_u32(actor + 0x254, platform::read_u32(actor + 0xAC));
+    let index = (fbase.params() & 0xFF) as usize * 4;
+    yogan_pillar.set_unk_254(body.pos().x().to_bits());
     let high = platform::read_f32(crate::platform::rel(0x807C_F984) + index);
     let low = platform::read_f32(crate::platform::rel(0x807C_F9CC) + index);
-    platform::write_u32(actor + 0x25C, platform::read_u32(actor + 0xB4));
-    platform::write_u8(actor + 0x515, 0);
-    platform::write_f32(actor + 0xB0, high - low);
-    platform::write_f32(actor + 0x258, high - low);
+    yogan_pillar.set_unk_25c(body.pos().z().to_bits());
+    yogan_pillar.set_unk_515(0);
+    body.pos().set_y(high - low);
+    yogan_pillar.set_unk_258(high - low);
 
     // unknown: 0x802B9210 is the fixed-size allocator; 0x1C is the record size.
     let record = abi_call1!(0x802B_9210, 0x1C) as usize;
@@ -271,9 +302,9 @@ pub unsafe fn fn_80786980(actor: usize) -> u32 {
         platform::write_u8(record + 0x0E, 0);
         platform::write_u32(record + 0x18, 0);
     }
-    platform::write_u32(actor + 0x2B4, record as u32);
+    yogan_pillar.set_unk_2b4(record as u32);
 
-    let index = (platform::read_u32(actor + 4) & 0xFF) as usize * 4;
+    let index = (fbase.params() & 0xFF) as usize * 4;
     let first = platform::read_u16(crate::platform::rel(0x807C_F960) + index) as i16;
     platform::write_u32(record + 0x18, (crate::platform::rel(0x807C_F960) + index) as u32);
     let second = platform::read_u16(crate::platform::rel(0x807C_F962) + index) as i16;
@@ -289,14 +320,14 @@ pub unsafe fn fn_80786980(actor: usize) -> u32 {
         platform::write_u32(curve + 0x20, 0);
         platform::write_u8(curve + 0x28, 0);
     }
-    platform::write_u32(actor + 0x2B8, curve as u32);
+    yogan_pillar.set_unk_2b8(curve as u32);
     platform::write_u32(
         curve + 0x3C,
-        (crate::platform::rel(0x807C_F96C) + (platform::read_u32(actor + 4) & 0xFF) as usize * 8) as u32,
+        (crate::platform::rel(0x807C_F96C) + (fbase.params() & 0xFF) as usize * 8) as u32,
     );
-    platform::write_u32(actor + 0x510, 0);
-    platform::write_u8(actor + 0x50C, 0);
-    platform::write_u8(actor + 0x514, 0);
+    yogan_pillar.set_unk_510((0) as i32);
+    yogan_pillar.set_unk_50c(0);
+    yogan_pillar.set_unk_514(0);
     1
 }
 
@@ -323,26 +354,28 @@ pub unsafe fn fn_80786980(actor: usize) -> u32 {
 /// # Confidence
 /// high - the three angle copies, the helper pair and the constants are literal.
 pub unsafe fn fn_80786c00(actor: usize) {
-    let mut x = crate::platform::GuestLocal::new( platform::read_u16(actor + 0x100));
-    let mut y = crate::platform::GuestLocal::new( platform::read_u16(actor + 0x102));
-    let mut z = crate::platform::GuestLocal::new( platform::read_u16(actor + 0x104));
+    let yogan_pillar = DaWmYoganPillar::at(actor);
+    let body = DBaseActor::at(actor);
+    let mut x = crate::platform::GuestLocal::new(body.angle().x() as u16);
+    let mut y = crate::platform::GuestLocal::new(body.angle().y() as u16);
+    let mut z = crate::platform::GuestLocal::new(body.angle().z() as u16);
     // observed: 0x801C0BD0 takes the translation in f1..f3 (+0xAC..+0xB4).
     call_f32x3_u32(
-        0x801C_0BD0,
-        platform::read_f32(actor + 0xAC),
-        platform::read_f32(actor + 0xB0),
-        platform::read_f32(actor + 0xB4),
-        (actor + 0x7C) as u32,
+        PSMTX_TRANS,
+        body.pos().x(),
+        body.pos().y(),
+        body.pos().z(),
+        body.matrix_addr(),
     );
     abi_call4!(
-        0x8016_EF50,
-        actor + 0x7C,
+        M_MTX_ZX_YROT_M,
+        body.matrix_addr(),
         (x.as_mut_ptr() as *mut u16) as u32,
         (y.as_mut_ptr() as *mut u16) as u32,
         (z.as_mut_ptr() as *mut u16) as u32
     );
-    abi_call2!(0x8016_A170, actor + 0x1AC, actor + 0x7C);
-    abi_call2!(0x8016_A1A0, actor + 0x1AC, 0);
+    abi_call2!(SCN_LEAF_SET_LOCAL_MTX, yogan_pillar.model_addr(), body.matrix_addr());
+    abi_call2!(SCN_LEAF_CALC, yogan_pillar.model_addr(), 0);
 }
 
 /// Loads `g3d_model.brres`/`cobfirepillar` and builds the animated part.
@@ -372,60 +405,61 @@ pub unsafe fn fn_80786c00(actor: usize) {
 /// medium - all calls and offsets are literal; the two strings are cited by
 /// address and the class name is inferred.
 pub unsafe fn fn_80786cf0(actor: usize) {
-    // unknown: 0x800690C0 builds a resource accessor; 0x80377C48 is the arena
+    let yogan_pillar = DaWmYoganPillar::at(actor);
+    // unknown: 0x800690C0 builds a resource accessor; G_GAME_HEAP is the arena
     // handle and 0x20 the alignment.
     abi_call5!(
-        0x8006_90C0,
-        actor + 0x18C,
+        D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
+        yogan_pillar.heap_allocator_addr(),
         0xFFFF_FFFF,
-        platform::read_u32(0x8037_7C48),
+        platform::read_u32(G_GAME_HEAP),
         0,
         0x20,
     );
     let holder = abi_call3!(
-        0x800D_F180,
-        platform::read_u32(0x8042_A038) + 4,
-        crate::platform::rel(0x8081_8E78u32),
-        crate::platform::rel(0x8081_8E68u32),
+        D_RES_GET_RES,
+        platform::read_u32(G_RES_MNG) + 4,
+        crate::platform::rel(STR_COBFIREPILLAR),
+        crate::platform::rel(STR_G3D_MODEL_BRRES),
     );
-    platform::write_u32(actor + 0x1A8, holder);
-    let mut model = crate::platform::GuestLocal::new( abi_call2!(0x8023_9E30, actor + 0x1A8, crate::platform::rel(0x8081_8E78u32)));
+    yogan_pillar.set_unk_1a8(holder);
+    let mut model = crate::platform::GuestLocal::new( abi_call2!(RES_FILE_GET_RES_MDL, actor + 0x1A8, crate::platform::rel(STR_COBFIREPILLAR)));
     abi_call6!(
-        0x8016_9D90,
-        actor + 0x1AC,
+        MDL_CREATE,
+        yogan_pillar.model_addr(),
         (model.as_mut_ptr() as *mut u32) as u32,
-        actor + 0x18C,
+        yogan_pillar.heap_allocator_addr(),
         0x27,
         1,
         0
     );
-    let mut pane = crate::platform::GuestLocal::new( abi_call2!(0x8023_A270, actor + 0x1A8, crate::platform::rel(0x8081_8E78u32)));
-    platform::write_u32(actor + 0x224, *pane);
+    let mut pane = crate::platform::GuestLocal::new( abi_call2!(RES_FILE_GET_RES_ANM_TEX_SRT, actor + 0x1A8, crate::platform::rel(STR_COBFIREPILLAR)));
+    yogan_pillar.set_unk_224(*pane);
     abi_call6!(
-        0x8016_7420,
+        ANM_TEX_SRT_CREATE,
         actor + 0x228,
         (model.as_mut_ptr() as *mut u32) as u32,
         (pane.as_mut_ptr() as *mut u32) as u32,
-        actor + 0x18C,
+        yogan_pillar.heap_allocator_addr(),
         0,
         1
     );
     abi_call5!(
-        0x8016_7800,
+        ANM_TEX_SRT_SET_ANM,
         actor + 0x228,
-        actor + 0x1AC,
+        yogan_pillar.model_addr(),
         (pane.as_mut_ptr() as *mut u32) as u32,
         0,
         0
     );
     call_f32_u32x2(
-        0x8016_9F80,
+        MDL_SET_ANM,
         platform::read_f32(crate::platform::rel(0x807C_F9E0)),
-        (actor + 0x1AC) as u32,
+        yogan_pillar.model_addr(),
         (actor + 0x228) as u32,
     );
-    abi_call1!(0x800F_2A20, actor + 0x1AC);
-    abi_call1!(0x8006_90E0, actor + 0x18C);
+    abi_call1!(0x800F_2A20, yogan_pillar.model_addr());
+    abi_call1!(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, yogan_pillar.heap_allocator_addr());
 }
 
 /// Starts the firepillar's animation on the two runtime objects.
@@ -453,27 +487,29 @@ pub unsafe fn fn_80786cf0(actor: usize) {
 /// # Confidence
 /// high - the table strides, stores and three calls are literal.
 pub unsafe fn fn_80786e10(actor: usize) {
+    let yogan_pillar = DaWmYoganPillar::at(actor);
+    let fbase = FBase::at(actor);
     // observed: 0x80102E00's f1 result is still in f1 for 0x801038F0, which
     // compares it with its 'no frame' value.
-    let frame = crate::platform::guest_fn!(0x8010_2E00usize, fn(u32) -> f32)(platform::read_u32(actor + 0x2B4));
+    let frame = crate::platform::guest_fn!(0x8010_2E00usize, fn(u32) -> f32)(yogan_pillar.unk_2b4());
     crate::platform::guest_fn!(0x8010_38F0usize, fn(u32, u32, u32, f32))(
-        platform::read_u32(actor + 0x2B8),
+        yogan_pillar.unk_2b8(),
         0,
         0xFFFF_FFFF,
         frame,
     );
-    let index = (platform::read_u32(actor + 4) & 0xFF) as usize;
+    let index = (fbase.params() & 0xFF) as usize;
     call_f32_u32(
         0x8010_3A10,
         platform::read_f32(crate::platform::rel(0x807C_F96C) + index * 8),
-        platform::read_u32(actor + 0x2B8),
+        yogan_pillar.unk_2b8(),
     );
     call_f32_u32(
         0x8010_3A20,
         platform::read_f32(crate::platform::rel(0x807C_F990) + index * 4),
-        platform::read_u32(actor + 0x2B8),
+        yogan_pillar.unk_2b8(),
     );
-    platform::write_u32(actor + 0x510, 1);
+    yogan_pillar.set_unk_510((1) as i32);
 }
 
 /// Advances the point-result date-file model's spin and state transition.
@@ -511,45 +547,48 @@ pub unsafe fn fn_80786e10(actor: usize) {
 /// not paired-single math. The pool labels of the spec are swapped:
 /// `0x807CF9E4 = 90.0` and `0x807CF9E8 = 270.0`.
 pub unsafe fn fn_80786ea0(this: usize) {
-    let index = (platform::read_u32(this + 4) & 0xFF) as usize;
-    let object = platform::read_u32(this + 0x2B8) as usize;
+    let yogan_pillar = DaWmYoganPillar::at(this);
+    let body = DBaseActor::at(this);
+    let fbase = FBase::at(this);
+    let index = (fbase.params() & 0xFF) as usize;
+    let object = yogan_pillar.unk_2b8() as usize;
 
     // observed: spin - run to the per-index target angle, or step by the speed.
-    if platform::read_u8(this + 0x515) != 0 {
+    if yogan_pillar.unk_515() != 0 {
         let target = platform::read_f32(crate::platform::rel(0x807C_F984) + index * 4);
-        let angle = platform::read_f32(this + 0x258);
+        let angle = yogan_pillar.unk_258();
         if target <= angle {
-            platform::write_f32(this + 0x258, target);
+            yogan_pillar.set_unk_258(target);
         } else {
-            let angular_speed = call_u32_f64(0x8010_2E00, platform::read_u32(this + 0x2B4));
+            let angular_speed = call_u32_f64(0x8010_2E00, yogan_pillar.unk_2b4());
             let step =
                 platform::read_f32(crate::platform::rel(0x807C_F9CC) + index * 4) as f64 / angular_speed;
-            platform::write_f32(this + 0x258, angle + step as f32);
+            yogan_pillar.set_unk_258(angle + step as f32);
         }
     }
 
     abi_call1!(0x8010_37C0, object);
     let position = crate::platform::GuestLocal::new( [
-        platform::read_f32(this + 0xDC),
-        platform::read_f32(this + 0xE0) + platform::read_f32(object + 0x0C),
-        platform::read_f32(this + 0xE4),
+        body.scale().x(),
+        body.scale().y() + platform::read_f32(object + 0x0C),
+        body.scale().z(),
     ]);
-    abi_call2!(0x8016_A150, this + 0x1AC, position.as_ptr());
+    abi_call2!(SCN_LEAF_SET_SCALE, yogan_pillar.model_addr(), position.as_ptr());
     if platform::read_u8(object + 0x14) != 0 {
-        let frame = platform::read_i32(this + 0x510) + 1;
-        platform::write_i32(this + 0x510, frame);
+        let frame = yogan_pillar.unk_510() + 1;
+        yogan_pillar.set_unk_510(frame);
     }
 
     let base_angle = platform::read_f32(crate::platform::rel(0x807C_F96C) + index * 8);
-    if platform::read_u8(this + 0x514) != 0 {
-        if platform::read_u8(this + 0x50C) == 0 {
+    if yogan_pillar.unk_514() != 0 {
+        if yogan_pillar.unk_50c() == 0 {
             // observed: 270-degree window, angle A (0.8 / 1.0 / 2.25).
             let threshold = platform::read_f32(crate::platform::rel(0x807C_F9E8));
             let top = platform::read_f32(object + 0x38);
             let low = platform::read_f32(object + 0x34);
             if top - low < threshold && threshold <= top {
                 call_f32_u32(0x8010_3A10, base_angle, object as u32);
-                platform::write_u8(this + 0x514, 0);
+                yogan_pillar.set_unk_514(0);
                 call_f32_u32(
                     0x8010_3A20,
                     platform::read_f32(crate::platform::rel(0x807C_F990) + index * 4),
@@ -563,7 +602,7 @@ pub unsafe fn fn_80786ea0(this: usize) {
             let low = platform::read_f32(object + 0x34);
             if top - low < threshold && threshold <= top {
                 call_f32_u32(0x8010_3A10, base_angle, object as u32);
-                platform::write_u8(this + 0x514, 0);
+                yogan_pillar.set_unk_514(0);
                 call_f32_u32(
                     0x8010_3A20,
                     platform::read_f32(crate::platform::rel(0x807C_F99C) + index * 4),
@@ -573,13 +612,13 @@ pub unsafe fn fn_80786ea0(this: usize) {
         }
     }
 
-    if platform::read_u8(this + 0x514) == 0 {
+    if yogan_pillar.unk_514() == 0 {
         let step = (platform::read_f32(crate::platform::rel(0x807C_F99C) + index * 4)
             - platform::read_f32(crate::platform::rel(0x807C_F990) + index * 4))
             * platform::read_f32(crate::platform::rel(0x807C_F9EC)); // observed: 0.5
-        if platform::read_u8(this + 0x50C) != 0 {
+        if yogan_pillar.unk_50c() != 0 {
             // observed: frame table {2, 1, 2} at +0x54, 90-degree window.
-            if platform::read_i32(this + 0x510)
+            if yogan_pillar.unk_510()
                 == platform::read_u32(crate::platform::rel(0x807C_F9B4) + index * 4) as i32
             {
                 let threshold = platform::read_f32(crate::platform::rel(0x807C_F9E4));
@@ -587,9 +626,9 @@ pub unsafe fn fn_80786ea0(this: usize) {
                 let low = platform::read_f32(object + 0x34);
                 if top - low < threshold && threshold <= top {
                     call_f32_u32(0x8010_3A10, step + base_angle, object as u32);
-                    platform::write_i32(this + 0x510, 0);
-                    platform::write_u8(this + 0x50C, 0);
-                    platform::write_u8(this + 0x514, 1);
+                    yogan_pillar.set_unk_510(0);
+                    yogan_pillar.set_unk_50c(0);
+                    yogan_pillar.set_unk_514(1);
                     call_f32_u32(
                         0x8010_3A20,
                         step + platform::read_f32(crate::platform::rel(0x807C_F990) + index * 4),
@@ -599,7 +638,7 @@ pub unsafe fn fn_80786ea0(this: usize) {
             }
         } else {
             // observed: frame table {2, 3, 2} at +0x60, 270-degree window.
-            if platform::read_i32(this + 0x510)
+            if yogan_pillar.unk_510()
                 == platform::read_u32(crate::platform::rel(0x807C_F9C0) + index * 4) as i32
             {
                 let threshold = platform::read_f32(crate::platform::rel(0x807C_F9E8));
@@ -607,9 +646,9 @@ pub unsafe fn fn_80786ea0(this: usize) {
                 let low = platform::read_f32(object + 0x34);
                 if top - low < threshold && threshold <= top {
                     call_f32_u32(0x8010_3A10, step + base_angle, object as u32);
-                    platform::write_i32(this + 0x510, 0);
-                    platform::write_u8(this + 0x50C, 1);
-                    platform::write_u8(this + 0x514, 1);
+                    yogan_pillar.set_unk_510(0);
+                    yogan_pillar.set_unk_50c(1);
+                    yogan_pillar.set_unk_514(1);
                     call_f32_u32(
                         0x8010_3A20,
                         step + platform::read_f32(crate::platform::rel(0x807C_F990) + index * 4),
@@ -662,7 +701,7 @@ pub unsafe fn fn_80787630() {
     platform::write_u32(crate::platform::rel(0x8083_2C7C), platform::read_u32(0x8042_CF84));
     register_state_desc(
         crate::platform::rel(0x8083_2C90),
-        crate::platform::rel(0x8081_9140),
+        crate::platform::rel(STR_DAWMYOGANPILLAR_C_STATEID_INITIALIZEWAIT),
         crate::platform::rel(0x8081_9190),
         crate::platform::rel(0x8081_90F8),
         crate::platform::rel(0x8078_7870),
@@ -670,7 +709,7 @@ pub unsafe fn fn_80787630() {
     );
     register_state_desc(
         crate::platform::rel(0x8083_2CD0),
-        crate::platform::rel(0x8081_9170),
+        crate::platform::rel(STR_DAWMYOGANPILLAR_C_STATEID_WAIT),
         crate::platform::rel(0x8081_9190),
         crate::platform::rel(0x8081_911C),
         crate::platform::rel(0x8078_7870),
@@ -702,7 +741,7 @@ pub unsafe fn fn_80787630() {
 /// high - standard registered-state destructor shape.
 pub unsafe fn fn_80787870(state: usize, free: i32) -> usize {
     if state != 0 {
-        abi_call2!(0x8015_F800, state, 0);
+        abi_call2!(S_STATE_ID_DT, state, 0);
         if free > 0 {
             abi_call1!(0x802B_9280, state);
         }
@@ -733,19 +772,20 @@ pub unsafe fn fn_80787870(state: usize, free: i32) -> usize {
 /// # Confidence
 /// high - the two strings, the slot and the call arguments are literal.
 pub unsafe fn fn_80787330(actor: usize) {
+    let yogan_pillar = DaWmYoganPillar::at(actor);
     let mut placement = crate::platform::GuestLocal::new( [0u32; 5]);
     abi_call3!(
-        0x800F_C4F0,
+        D_WM_LIB_GET_MODEL_NODE_POS,
         placement.as_mut_ptr() as u32,
-        actor + 0x1AC,
-        crate::platform::rel(0x8081_8E88u32)
+        yogan_pillar.model_addr(),
+        crate::platform::rel(STR_FIREPILLAR)
     );
     let vtable = ptr_at(actor + 0x2BC);
     let spawn = ptr_at(vtable + 0xA0);
     abi_call6!(
         spawn,
         actor + 0x2BC,
-        crate::platform::rel(0x8081_8E98u32),
+        crate::platform::rel(STR_WM_CS_MAGMASIGN),
         0,
         placement.as_mut_ptr() as u32,
         0,
@@ -776,19 +816,20 @@ pub unsafe fn fn_80787330(actor: usize) {
 /// # Confidence
 /// high - the two strings, the slot and the call arguments are literal.
 pub unsafe fn fn_807873a0(actor: usize) {
+    let yogan_pillar = DaWmYoganPillar::at(actor);
     let mut placement = crate::platform::GuestLocal::new( [0u32; 5]);
     abi_call3!(
-        0x800F_C4F0,
+        D_WM_LIB_GET_MODEL_NODE_POS,
         placement.as_mut_ptr() as u32,
-        actor + 0x1AC,
-        crate::platform::rel(0x8081_8EA8u32)
+        yogan_pillar.model_addr(),
+        crate::platform::rel(STR_EF_FIREPILLAR)
     );
     let vtable = ptr_at(actor + 0x3E4);
     let spawn = ptr_at(vtable + 0xA0);
     abi_call6!(
         spawn,
         actor + 0x3E4,
-        crate::platform::rel(0x8081_8EB8u32),
+        crate::platform::rel(STR_WM_CS_FIRESPILLAR),
         0,
         placement.as_mut_ptr() as u32,
         0,

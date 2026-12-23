@@ -6,6 +6,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DModelPlayBase};
+use crate::game::layouts::LytPane;
 
 
 /// Constructs a `dModelPlayArrow_c` screen in place.
@@ -38,26 +40,27 @@ use crate::game::bases::*;
 /// medium - the body is explicit; the class attribution is `// inferred:` from
 /// the adjacent `dModelPlayArrow_c` table and vtable family.
 pub unsafe fn fn_806254b0(actor: usize) -> usize {
+    let model_play_base = DModelPlayBase::at(actor);
     // observed: Ghidra drops the `this` argument of the base constructor.
     abi_call1!(0x8006_C420, actor);
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x807D_AC50));
-    platform::write_u32(actor + 0x70, crate::platform::rel(0x807D_ACD0));
-    platform::write_u32(actor + 0x74, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + 0x78, crate::platform::rel(0x807D_AD00));
-    platform::write_u32(actor + 0x7C, crate::platform::rel(0x807D_AD18));
-    platform::write_u32(actor + 0x80, actor as u32);
-    platform::write_u32(actor + 0x84, 0);
+    platform::write_u32(actor + DModelPlayBase::OFFSET_VPTR, crate::platform::rel(0x807D_AC50));
+    platform::write_u32(model_play_base.state_mgr_addr() as usize, crate::platform::rel(0x807D_ACD0));
+    platform::write_u32(actor + DModelPlayBase::OFFSET_STATE_MGR + 0x4, crate::platform::rel(0x807D_1018));
+    platform::write_u32(actor + DModelPlayBase::OFFSET_STATE_MGR + 0x8, crate::platform::rel(0x807D_AD00));
+    platform::write_u32(actor + DModelPlayBase::OFFSET_STATE_MGR + 0xC, crate::platform::rel(0x807D_AD18));
+    platform::write_u32(actor + DModelPlayBase::OFFSET_STATE_MGR + 0x10, actor as u32);
+    platform::write_u32(actor + DModelPlayBase::OFFSET_STATE_MGR + 0x14, 0);
     // unknown: 0x8015FC90 builds the NW4R interface wrapper.
     abi_call4!(
         0x8015_FC90,
-        actor + 0x88,
-        actor + 0x74,
-        actor + 0x78,
+        actor + DModelPlayBase::OFFSET_STATE_MGR + 0x18,
+        actor + DModelPlayBase::OFFSET_STATE_MGR + 0x4,
+        actor + DModelPlayBase::OFFSET_STATE_MGR + 0x8,
         crate::platform::rel(0x8082_5888u32)
     );
-    platform::write_u32(actor + 0x70, crate::platform::rel(0x807D_ACA0));
-    abi_call1!(0x800C_8950, actor + 0xAC);
-    platform::write_u8(actor + 0x27C, 0);
+    platform::write_u32(model_play_base.state_mgr_addr() as usize, crate::platform::rel(0x807D_ACA0));
+    abi_call1!(0x800C_8950, actor + DModelPlayBase::OFFSET_LAYOUT);
+    model_play_base.set_unk_27c(0);
     actor
 }
 
@@ -229,23 +232,24 @@ pub unsafe fn fn_80625640(this: usize, free: i32) -> usize {
 /// # Confidence
 /// high - every string pointer, count and destination field is literal.
 pub unsafe fn fn_806257e0(screen: usize) -> bool {
-    let loaded = abi_call3!(0x800C_8CB0, screen + 0xAC, crate::platform::rel(0x807D_ABF8u32), 0);
+    let model_play_base = DModelPlayBase::at(screen);
+    let loaded = abi_call3!(0x800C_8CB0, screen + DModelPlayBase::OFFSET_LAYOUT, crate::platform::rel(0x807D_ABF8u32), 0);
     if loaded != 0 {
         // observed: the layout vtable word is read from `+0xB4`.
-        let layout_vtable = platform::read_u32(screen + 0xB4) as usize;
+        let layout_vtable = model_play_base.layout().sub_vtable() as usize;
         abi_call3!(
             platform::read_u32(layout_vtable + 0x14) as usize,
-            screen + 0xAC,
+            screen + DModelPlayBase::OFFSET_LAYOUT,
             crate::platform::rel(0x807D_AC18u32),
             0
         );
-        abi_call3!(0x800C_8FB0, screen + 0xAC, crate::platform::rel(0x807D_AA60u32), 5);
-        abi_call4!(0x800C_90F0, screen + 0xAC, crate::platform::rel(0x807D_AA98u32), crate::platform::rel(0x807C_6F60u32), 5);
+        abi_call3!(0x800C_8FB0, screen + DModelPlayBase::OFFSET_LAYOUT, crate::platform::rel(0x807D_AA60u32), 5);
+        abi_call4!(0x800C_90F0, screen + DModelPlayBase::OFFSET_LAYOUT, crate::platform::rel(0x807D_AA98u32), crate::platform::rel(0x807C_6F60u32), 5);
         // unknown: 0x80007220 reads back the id of the animation just started.
-        platform::write_u32(screen + 0x244, abi_call1!(0x8000_7220, screen + 0xAC));
-        abi_call5!(0x800C_8F20, screen + 0xAC, crate::platform::rel(0x807D_AAE0u32), crate::platform::rel(0x807C_6F74u32), 0x12E, 3);
-        abi_call4!(0x800C_8EB0, screen + 0xAC, crate::platform::rel(0x807D_AAFCu32), screen + 0x248, 1);
-        abi_call4!(0x800C_8D60, screen + 0xAC, crate::platform::rel(0x807D_ABC8u32), screen + 0x24C, 0xC);
+        model_play_base.set_unk_244(abi_call1!(0x8000_7220, screen + DModelPlayBase::OFFSET_LAYOUT));
+        abi_call5!(0x800C_8F20, screen + DModelPlayBase::OFFSET_LAYOUT, crate::platform::rel(0x807D_AAE0u32), crate::platform::rel(0x807C_6F74u32), 0x12E, 3);
+        abi_call4!(0x800C_8EB0, screen + DModelPlayBase::OFFSET_LAYOUT, crate::platform::rel(0x807D_AAFCu32), screen + 0x248, 1);
+        abi_call4!(0x800C_8D60, screen + DModelPlayBase::OFFSET_LAYOUT, crate::platform::rel(0x807D_ABC8u32), screen + 0x24C, 0xC);
     }
     loaded != 0
 }
@@ -279,6 +283,7 @@ pub unsafe fn fn_806257e0(screen: usize) -> bool {
 /// meaning of the three indices is `// unknown:`, as is the layout of the
 /// record set.
 pub unsafe fn fn_806258d0(screen: usize) {
+    let model_play_base = DModelPlayBase::at(screen);
     // observed: the opening 0x802DCD70 and closing 0x802DCDBC calls are the
     // compiler's save/restore fragments and have no Rust-visible effect.
     let records = abi_call2!(0x800E_0380, platform::read_u32(0x8042_A040), 0xFFFF_FFFF);
@@ -294,7 +299,7 @@ pub unsafe fn fn_806258d0(screen: usize) {
             }
         }
     }
-    platform::write_u32(screen + 0x288, count);
+    model_play_base.set_unk_288(count);
 }
 
 /// Spawns the `Wm_2d_moviecoinvanish` effect from the bound widget record.
@@ -325,7 +330,8 @@ pub unsafe fn fn_806258d0(screen: usize) {
 /// literal; the roles of the copied fields and of `0x800B37E0` are
 /// `// unknown:`.
 pub unsafe fn fn_80625ac0(screen: usize) {
-    let widget = platform::read_u32(screen + 0x248) as usize;
+    let model_play_base = DModelPlayBase::at(screen);
+    let widget = model_play_base.unk_248() as usize;
 
     // observed: the 16-word block at `r1+8`; words 0..2 are single-precision
     // copies of `+0x90`/`+0xA0`/`0x807C6F80`, word 3 (`r1+0x14`) is left
@@ -377,13 +383,14 @@ pub unsafe fn fn_80625ac0(screen: usize) {
 /// high - the mask, the animation ids, the sound id and the flag store are
 /// literal.
 pub unsafe fn fn_80625bf0(screen: usize) {
-    let widget = platform::read_u32(screen + 0x244) as usize;
-    platform::write_u8(widget + 0xBB, platform::read_u8(widget + 0xBB) & 0xFE | 1);
-    abi_call1!(0x800C_9500, screen + 0xAC);
-    abi_call3!(0x800C_93D0, screen + 0xAC, 1, 0);
-    abi_call3!(0x800C_92F0, screen + 0xAC, 0, 0);
+    let model_play_base = DModelPlayBase::at(screen);
+    let widget = model_play_base.unk_244() as usize;
+    LytPane::at(widget as usize).set_flags_bb(LytPane::at(widget as usize).flags_bb() & 0xFE | 1);
+    abi_call1!(0x800C_9500, screen + DModelPlayBase::OFFSET_LAYOUT);
+    abi_call3!(0x800C_93D0, screen + DModelPlayBase::OFFSET_LAYOUT, 1, 0);
+    abi_call3!(0x800C_92F0, screen + DModelPlayBase::OFFSET_LAYOUT, 0, 0);
     abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0xA7, 1);
-    platform::write_u8(screen + 0x27F, 1);
+    model_play_base.set_unk_27f(1);
 }
 
 /// Enters `StartWait` once the current layout animation has finished.
@@ -410,8 +417,8 @@ pub unsafe fn fn_80625bf0(screen: usize) {
 /// # Confidence
 /// high - guard, descriptor and dispatch are literal.
 pub unsafe fn fn_80625c70(screen: usize) {
-    if abi_call2!(0x800C_9610, screen + 0xAC, 0xFFFF_FFFF) == 0 {
-        vmethod1(screen + 0x70, 0x18, crate::platform::rel(0x8082_5908));
+    if abi_call2!(0x800C_9610, screen + DModelPlayBase::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
+        vmethod1(screen + DModelPlayBase::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_5908));
     }
 }
 
@@ -439,12 +446,13 @@ pub unsafe fn fn_80625c70(screen: usize) {
 /// # Confidence
 /// high - the comparison, both animation ids and the sound id are literal.
 pub unsafe fn fn_80625d90(screen: usize) {
-    if platform::read_i32(screen + 0x284) == 1 {
-        abi_call3!(0x800C_92F0, screen + 0xAC, 2, 0);
+    let model_play_base = DModelPlayBase::at(screen);
+    if (model_play_base.unk_284() as i32) == 1 {
+        abi_call3!(0x800C_92F0, screen + DModelPlayBase::OFFSET_LAYOUT, 2, 0);
     } else {
-        abi_call3!(0x800C_92F0, screen + 0xAC, 1, 0);
+        abi_call3!(0x800C_92F0, screen + DModelPlayBase::OFFSET_LAYOUT, 1, 0);
     }
-    platform::write_u8(screen + 0x27F, 1);
+    model_play_base.set_unk_27f(1);
     abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x7D, 1);
 }
 
@@ -472,8 +480,8 @@ pub unsafe fn fn_80625d90(screen: usize) {
 /// # Confidence
 /// high - byte-identical guard and dispatch to [`fn_80625c70`].
 pub unsafe fn fn_80625e10(screen: usize) {
-    if abi_call2!(0x800C_9610, screen + 0xAC, 0xFFFF_FFFF) == 0 {
-        vmethod1(screen + 0x70, 0x18, crate::platform::rel(0x8082_5908));
+    if abi_call2!(0x800C_9610, screen + DModelPlayBase::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
+        vmethod1(screen + DModelPlayBase::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_5908));
     }
 }
 
@@ -501,12 +509,13 @@ pub unsafe fn fn_80625e10(screen: usize) {
 /// # Confidence
 /// high - the comparison, both animation ids and the store are literal.
 pub unsafe fn fn_80625e70(screen: usize) {
-    if platform::read_i32(screen + 0x284) == 1 {
-        abi_call3!(0x800C_93D0, screen + 0xAC, 2, 0);
+    let model_play_base = DModelPlayBase::at(screen);
+    if (model_play_base.unk_284() as i32) == 1 {
+        abi_call3!(0x800C_93D0, screen + DModelPlayBase::OFFSET_LAYOUT, 2, 0);
     } else {
-        abi_call3!(0x800C_93D0, screen + 0xAC, 1, 0);
+        abi_call3!(0x800C_93D0, screen + DModelPlayBase::OFFSET_LAYOUT, 1, 0);
     }
-    platform::write_u8(screen + 0x27F, 0);
+    model_play_base.set_unk_27f(0);
 }
 
 /// Spends one collected coin and plays the vanish effect.
@@ -537,16 +546,14 @@ pub unsafe fn fn_80625e70(screen: usize) {
 /// so only its address survives), and the counter role is `// inferred:` from
 /// [`fn_806258d0`].
 pub unsafe fn fn_80625ed0(screen: usize) {
-    platform::write_i32(
-        screen + 0x288,
-        platform::read_i32(screen + 0x288) - 1,
-    );
+    let model_play_base = DModelPlayBase::at(screen);
+    model_play_base.set_unk_288(((model_play_base.unk_288() as i32) - 1) as u32);
     // partial: 0x80625970 is a 24-byte function whose export is
     // `halt_baddata()`, so only the call address is recoverable.
     platform::call1(crate::platform::rel(0x8062_5970), screen as u32);
-    abi_call3!(0x800C_92F0, screen + 0xAC, 3, 0);
+    abi_call3!(0x800C_92F0, screen + DModelPlayBase::OFFSET_LAYOUT, 3, 0);
     crate::platform::in_frame(crate::platform::rel(0x8062_5AC0u32), || fn_80625ac0(screen));
-    platform::write_u8(screen + 0x27F, 1);
+    model_play_base.set_unk_27f(1);
     abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0xA8, 1);
 }
 
@@ -574,8 +581,8 @@ pub unsafe fn fn_80625ed0(screen: usize) {
 /// # Confidence
 /// high - byte-identical guard and dispatch to [`fn_80625c70`].
 pub unsafe fn fn_80625f40(screen: usize) {
-    if abi_call2!(0x800C_9610, screen + 0xAC, 0xFFFF_FFFF) == 0 {
-        vmethod1(screen + 0x70, 0x18, crate::platform::rel(0x8082_5908));
+    if abi_call2!(0x800C_9610, screen + DModelPlayBase::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
+        vmethod1(screen + DModelPlayBase::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_5908));
     }
 }
 
@@ -602,8 +609,9 @@ pub unsafe fn fn_80625f40(screen: usize) {
 /// # Confidence
 /// high - one literal call and one literal store.
 pub unsafe fn fn_80625fb0(screen: usize) {
-    abi_call3!(0x800C_92F0, screen + 0xAC, 4, 0);
-    platform::write_u8(screen + 0x27F, 1);
+    let model_play_base = DModelPlayBase::at(screen);
+    abi_call3!(0x800C_92F0, screen + DModelPlayBase::OFFSET_LAYOUT, 4, 0);
+    model_play_base.set_unk_27f(1);
 }
 
 /// Returns to `StartWait` once the layout animation has finished.
@@ -631,8 +639,8 @@ pub unsafe fn fn_80625fb0(screen: usize) {
 /// high - guard, descriptor and dispatch are literal; only the descriptor
 /// differs from [`fn_80625c70`].
 pub unsafe fn fn_80625ff0(screen: usize) {
-    if abi_call2!(0x800C_9610, screen + 0xAC, 0xFFFF_FFFF) == 0 {
-        vmethod1(screen + 0x70, 0x18, crate::platform::rel(0x8082_5888));
+    if abi_call2!(0x800C_9610, screen + DModelPlayBase::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
+        vmethod1(screen + DModelPlayBase::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_5888));
     }
 }
 
@@ -661,11 +669,12 @@ pub unsafe fn fn_80625ff0(screen: usize) {
 /// # Confidence
 /// high - every load and the tail branch are literal.
 pub unsafe fn fn_80625970(this: usize) -> u32 {
+    let model_play_base = DModelPlayBase::at(this);
     abi_call4!(
         0x800B_3B60,
         this + 0x288,
         crate::platform::rel(0x807D_AC30u32),
-        platform::read_u32(this + 0x248),
+        model_play_base.unk_248(),
         1
     )
 }

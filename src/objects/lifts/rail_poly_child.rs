@@ -6,6 +6,8 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::{DBaseActor};
+use crate::game::layouts::{DaEnRailPolyChild, FBase};
 
 
 /// Constructor of the `0x730`-byte actor: installs the class vtable and builds
@@ -43,42 +45,42 @@ use crate::game::enemies::*;
 pub unsafe fn fn_80aeba30(actor: usize) -> usize {
     call1(FN_80094E80, actor as u32);
 
-    platform::write_u32(actor + 0x524, crate::platform::rel(0x80B6_1530));
+    DaEnRailPolyChild::at(actor).set_unk_524(crate::platform::rel(0x80B6_1530));
     platform::write_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR, crate::platform::rel(0x80B6_1270));
-    platform::write_u32(actor + 0x528, crate::platform::rel(0x80B6_15A0));
-    platform::write_u32(actor + 0x52C, crate::platform::rel(0x80B5_6E48));
-    platform::write_u32(actor + 0x530, crate::platform::rel(0x80B6_15D0));
-    platform::write_u32(actor + 0x534, crate::platform::rel(0x80B6_15E8));
-    platform::write_u32(actor + 0x538, actor as u32);
-    platform::write_u32(actor + 0x53C, 0);
+    DaEnRailPolyChild::at(actor).set_unk_528(crate::platform::rel(0x80B6_15A0));
+    DaEnRailPolyChild::at(actor).set_unk_52c(crate::platform::rel(0x80B5_6E48));
+    DaEnRailPolyChild::at(actor).set_unk_530(crate::platform::rel(0x80B6_15D0));
+    DaEnRailPolyChild::at(actor).set_unk_534(crate::platform::rel(0x80B6_15E8));
+    DaEnRailPolyChild::at(actor).set_binding_a_owner(actor as u32);
+    DaEnRailPolyChild::at(actor).set_unk_53c(0);
     call4(
         0x8015_FC90,
         (actor + 0x540) as u32,
-        (actor + 0x52C) as u32,
-        (actor + 0x530) as u32,
+        (actor + DaEnRailPolyChild::OFFSET_UNK_52C) as u32,
+        (actor + DaEnRailPolyChild::OFFSET_UNK_530) as u32,
         0x8037_7A04,
     );
 
-    platform::write_u32(actor + 0x564, crate::platform::rel(0x80B6_15A0));
-    platform::write_u32(actor + 0x528, crate::platform::rel(0x80B6_1570));
-    platform::write_u32(actor + 0x568, crate::platform::rel(0x80B5_6E48));
-    platform::write_u32(actor + 0x56C, crate::platform::rel(0x80B6_15D0));
-    platform::write_u32(actor + 0x570, crate::platform::rel(0x80B6_15E8));
-    platform::write_u32(actor + 0x574, actor as u32);
-    platform::write_u32(actor + 0x578, 0);
+    DaEnRailPolyChild::at(actor).set_unk_564(crate::platform::rel(0x80B6_15A0));
+    DaEnRailPolyChild::at(actor).set_unk_528(crate::platform::rel(0x80B6_1570));
+    DaEnRailPolyChild::at(actor).set_unk_568(crate::platform::rel(0x80B5_6E48));
+    DaEnRailPolyChild::at(actor).set_unk_56c(crate::platform::rel(0x80B6_15D0));
+    DaEnRailPolyChild::at(actor).set_unk_570(crate::platform::rel(0x80B6_15E8));
+    DaEnRailPolyChild::at(actor).set_binding_b_owner(actor as u32);
+    DaEnRailPolyChild::at(actor).set_unk_578(0);
     call4(
         0x8015_FC90,
         (actor + 0x57C) as u32,
-        (actor + 0x568) as u32,
-        (actor + 0x56C) as u32,
+        (actor + DaEnRailPolyChild::OFFSET_UNK_568) as u32,
+        (actor + DaEnRailPolyChild::OFFSET_UNK_56C) as u32,
         0x8037_7A04,
     );
 
-    platform::write_u32(actor + 0x564, crate::platform::rel(0x80B6_1570));
-    platform::write_u32(actor + 0x5A0, (actor + 0x528) as u32);
-    platform::write_u32(actor + 0x524, crate::platform::rel(0x80B6_14F0));
+    DaEnRailPolyChild::at(actor).set_unk_564(crate::platform::rel(0x80B6_1570));
+    DaEnRailPolyChild::at(actor).set_binding_a_link((actor + DaEnRailPolyChild::OFFSET_UNK_528) as u32);
+    DaEnRailPolyChild::at(actor).set_unk_524(crate::platform::rel(0x80B6_14F0));
     call1(FN_80069020, (actor + 0x5A4) as u32);
-    platform::write_u32(actor + 0x5C0, 0);
+    DaEnRailPolyChild::at(actor).set_unk_5c0(0);
     call1(FN_80169CD0, (actor + 0x5C4) as u32);
     call1(FN_8007F7A0, (actor + 0x604) as u32);
     actor
@@ -140,7 +142,7 @@ pub unsafe fn fn_80aebb90(actor: usize, free: u32) -> usize {
 /// high - the nested guards, the sub-object release and the free are literal.
 pub unsafe fn fn_80aebbd0(actor: usize, free: u32) -> usize {
     if actor != 0 {
-        call2(0x8015_F9F0, (actor + 0x18) as u32, 0);
+        call2(0x8015_F9F0, (actor + FBase::OFFSET_MANAGER + 8) as u32, 0);
         if (free as i32) > 0 {
             call1(0x802B_9280, actor as u32);
         }
@@ -172,7 +174,7 @@ pub unsafe fn fn_80aebbd0(actor: usize, free: u32) -> usize {
 /// high - the nested guards, the sub-object release and the free are literal.
 pub unsafe fn fn_80aebc30(actor: usize, free: u32) -> usize {
     if actor != 0 {
-        call2(0x8015_F9F0, (actor + 0x18) as u32, 0);
+        call2(0x8015_F9F0, (actor + FBase::OFFSET_MANAGER + 8) as u32, 0);
         if (free as i32) > 0 {
             call1(0x802B_9280, actor as u32);
         }
@@ -218,22 +220,22 @@ pub unsafe fn fn_80aebc30(actor: usize, free: u32) -> usize {
 /// medium - every store and the loop are literal; the latch/timer roles are
 /// inferred from the ordering of the block.
 pub unsafe fn fn_80aec610(actor: usize) {
-    platform::write_u8(actor + 0x721, 0);
-    if platform::read_u8(actor + 0x720) == 0 {
+    DaEnRailPolyChild::at(actor).set_latch_dirty(0);
+    if DaEnRailPolyChild::at(actor).latch_enabled() == 0 {
         return;
     }
 
     let zero = read_f32(crate::platform::rel(0x80B3_11D8)); // 0.0
-    platform::write_u8(actor + 0x722, 0);
-    write_f32(actor + 0x70C, zero);
-    platform::write_u8(actor + 0x723, 0);
-    write_f32(actor + 0x710, zero);
-    platform::write_u8(actor + 0x724, 0);
-    write_f32(actor + 0x714, zero);
-    platform::write_u8(actor + 0x725, 0);
-    write_f32(actor + 0x718, zero);
+    DaEnRailPolyChild::at(actor).set_player_latch_0(0);
+    DaEnRailPolyChild::at(actor).set_player_timer_0(zero);
+    DaEnRailPolyChild::at(actor).set_player_latch_1(0);
+    DaEnRailPolyChild::at(actor).set_player_timer_1(zero);
+    DaEnRailPolyChild::at(actor).set_player_latch_2(0);
+    DaEnRailPolyChild::at(actor).set_player_timer_2(zero);
+    DaEnRailPolyChild::at(actor).set_player_latch_3(0);
+    DaEnRailPolyChild::at(actor).set_player_timer_3(zero);
 
-    let mut child = platform::read_u32(actor + 0x610) as usize;
+    let mut child = DaEnRailPolyChild::at(actor).child_list_head() as usize;
     while child != 0 {
         let slot = platform::read_u32(child + 4) as usize;
         if slot != 0 {
@@ -251,16 +253,16 @@ pub unsafe fn fn_80aec610(actor: usize) {
     }
 
     for i in 0..4usize {
-        if platform::read_u8(actor + 0x726 + i) != 0 && platform::read_u8(actor + 0x722 + i) == 0 {
+        if platform::read_u8(actor + 0x726 + i) != 0 && platform::read_u8(actor + DaEnRailPolyChild::OFFSET_PLAYER_LATCH_0 + i) == 0 {
             write_f32(
-                actor + 0x70C + i * 4,
-                read_f32(actor + 0x6E8),
+                actor + DaEnRailPolyChild::OFFSET_PLAYER_TIMER_0 + i * 4,
+                DaEnRailPolyChild::at(actor).latch_timer_init(),
             );
-            platform::write_u8(actor + 0x721, 1);
+            DaEnRailPolyChild::at(actor).set_latch_dirty(1);
         }
     }
     for i in 0..4usize {
-        platform::write_u8(actor + 0x726 + i, platform::read_u8(actor + 0x722 + i));
+        platform::write_u8(actor + 0x726 + i, platform::read_u8(actor + DaEnRailPolyChild::OFFSET_PLAYER_LATCH_0 + i));
     }
 }
 
@@ -289,7 +291,7 @@ pub unsafe fn fn_80aec610(actor: usize) {
 /// the `+0x71C` word is inferred to be the resolved handle because
 /// [`fn_80aec850`] resolves it with `0x80162D00`.
 pub unsafe fn fn_80aec7b0(actor: usize) {
-    let slot = (platform::read_u32(actor + 4) >> 4) & 0xF;
+    let slot = (FBase::at(actor).params() >> 4) & 0xF;
     let mut record = 0usize;
     loop {
         record = call2(0x8016_2D50, 0x1E9, record as u32) as usize;
@@ -297,7 +299,7 @@ pub unsafe fn fn_80aec7b0(actor: usize) {
             break;
         }
         if (platform::read_u32(record + 4) >> 4) & 0xF == slot {
-            platform::write_u32(actor + 0x71C, platform::read_u32(record));
+            DaEnRailPolyChild::at(actor).set_effect_handle(platform::read_u32(record));
             switch_state(actor, crate::platform::rel(0x80B7_7610));
         }
     }
@@ -323,11 +325,11 @@ pub unsafe fn fn_80aec7b0(actor: usize) {
 /// # Confidence
 /// high - the guard, the resolve call and the three subtractions are literal.
 pub unsafe fn fn_80aec850(actor: usize) {
-    let target = call1(0x8016_2D00, platform::read_u32(actor + 0x71C)) as usize;
+    let target = call1(0x8016_2D00, DaEnRailPolyChild::at(actor).effect_handle()) as usize;
     if target != 0 {
-        write_f32(actor + 0x700, read_f32(actor + 0x6F4) - read_f32(target + 0x3EC));
-        write_f32(actor + 0x704, read_f32(actor + 0x6F8) - read_f32(target + 0x3F0));
-        write_f32(actor + 0x708, read_f32(actor + 0x6FC) - read_f32(target + 0x3F4));
+        write_f32(actor + DaEnRailPolyChild::OFFSET_CACHED_OFFSET, DaEnRailPolyChild::at(actor).anchor().x() - read_f32(target + 0x3EC));
+        write_f32(actor + DaEnRailPolyChild::OFFSET_CACHED_OFFSET + 4, DaEnRailPolyChild::at(actor).anchor().y() - read_f32(target + 0x3F0));
+        write_f32(actor + DaEnRailPolyChild::OFFSET_CACHED_OFFSET + 8, DaEnRailPolyChild::at(actor).anchor().z() - read_f32(target + 0x3F4));
     }
 }
 
@@ -356,17 +358,17 @@ pub unsafe fn fn_80aec850(actor: usize) {
 /// medium - every call and store is literal; the `-10.0` z leg is a raw
 /// constant whose role is not explained by the export.
 pub unsafe fn fn_80aec8e0(actor: usize) {
-    let target = call1(0x8016_2D00, platform::read_u32(actor + 0x71C)) as usize;
+    let target = call1(0x8016_2D00, DaEnRailPolyChild::at(actor).effect_handle()) as usize;
     if target == 0 {
         // observed: the export reads `target + 0xAC` unconditionally after
         // this call, i.e. the release path is not expected to return.
         call1(0x8016_2510, actor as u32);
     }
 
-    let target_x = read_f32(target + 0xAC);
-    write_f32(actor + 0xB0, read_f32(target + 0xB0) + read_f32(actor + 0x704));
-    write_f32(actor + 0xAC, target_x + read_f32(actor + 0x700));
-    write_f32(actor + 0xB4, read_f32(crate::platform::rel(0x80B3_11C4))); // -10.0
+    let target_x = DBaseActor::at(target).pos().x();
+    write_f32(actor + DBaseActor::OFFSET_POS + 4, DBaseActor::at(target).pos().y() + DaEnRailPolyChild::at(actor).cached_offset().y());
+    write_f32(actor + DBaseActor::OFFSET_POS, target_x + DaEnRailPolyChild::at(actor).cached_offset().x());
+    DBaseActor::at(actor).pos().set_z(read_f32(crate::platform::rel(0x80B3_11C4))); // -10.0
 }
 
 // --- 126c. The two conditional table-walk twins ------------------------------

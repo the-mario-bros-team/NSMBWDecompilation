@@ -7,9 +7,13 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DActor};
+use crate::game::layouts::{DBaseActor};
+use crate::game::layouts::{DActorState, DaRotDokanCannon};
+use crate::game::layouts::{FBase};
 
 
-/// Runs the armed-arm countdown and releases the actor at its end.
+/// Runs the armed-arm countdown.
 ///
 /// # Original
 /// - Ghidra: `FUN_80732010` at `0x80732010` (164 bytes)
@@ -37,18 +41,18 @@ pub unsafe fn fn_80732010(actor: usize) {
     // 0x80731FB0 takes no argument in the export, but reads the actor in r3;
     // it is called by address.
     if platform::call1(crate::platform::rel(0x8073_1FB0), actor as u32) == 0 {
-        let timer = platform::read_i32(actor + 0x9D0);
+        let timer = DaRotDokanCannon::at(actor).countdown();
         if timer != 0 {
-            platform::write_i32(actor + 0x9D0, timer - 1);
+            DaRotDokanCannon::at(actor).set_countdown(timer - 1);
         }
-        if platform::read_i32(actor + 0x9D0) == 3 {
+        if DaRotDokanCannon::at(actor).countdown() == 3 {
             fn_80731c60(actor);
         }
-        if platform::read_i32(actor + 0x9D0) == 0 {
+        if DaRotDokanCannon::at(actor).countdown() == 0 {
             if fn_80731f30(actor) != 0 {
                 abi_call1!(crate::platform::rel(0x8073_18F0), actor);
             }
-            vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8083_0CA0));
+            vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8083_0CA0));
         }
         abi_call1!(crate::platform::rel(0x8073_1780), actor);
     }
@@ -82,39 +86,30 @@ pub unsafe fn fn_80732010(actor: usize) {
 /// descriptor are literal.
 pub unsafe fn fn_807320f0(actor: usize) {
     if platform::call1(crate::platform::rel(0x8073_1FB0), actor as u32) == 0 {
-        let timer = platform::read_i32(actor + 0x9D0);
+        let timer = DaRotDokanCannon::at(actor).countdown();
         if timer != 0 {
-            platform::write_i32(actor + 0x9D0, timer - 1);
+            DaRotDokanCannon::at(actor).set_countdown(timer - 1);
         }
-        if platform::read_i32(actor + 0x9D0) == 0 {
-            let raw = platform::read_u16(actor + 0x9E2).wrapping_add(0x200);
-            platform::write_u16(actor + 0x9E2, raw);
+        if DaRotDokanCannon::at(actor).countdown() == 0 {
+            let raw = (DaRotDokanCannon::at(actor).arm_sweep() as u16).wrapping_add(0x200);
+            DaRotDokanCannon::at(actor).set_arm_sweep((raw) as i16);
             if raw > 0x25FF {
-                platform::write_u16(actor + 0x9E2, 0x2600);
+                DaRotDokanCannon::at(actor).set_arm_sweep((0x2600) as i16);
             }
-            let base = platform::read_u16(actor + 0x9D6) as i16;
-            let sweep = platform::read_u16(actor + 0x9E2) as i16;
+            let base = DaRotDokanCannon::at(actor).base_angle();
+            let sweep = DaRotDokanCannon::at(actor).arm_sweep();
             let angle = if crate::game::layouts::DActor::at(actor as usize).facing() == 0 {
                 base.wrapping_add(sweep)
             } else {
                 base.wrapping_sub(sweep)
             };
-            platform::write_u16(actor + 0x9D4, angle as u16);
-            platform::write_u16(actor + 0x9DA, (0i16).wrapping_sub(angle) as u16);
-            platform::write_u16(
-                actor + 0x9DC,
-                (0i16).wrapping_sub(angle.wrapping_add(0x4000)) as u16,
-            );
-            platform::write_u16(
-                actor + 0x9DE,
-                (0i16).wrapping_sub(angle.wrapping_add(-0x8000)) as u16,
-            );
-            platform::write_u16(
-                actor + 0x9E0,
-                (0i16).wrapping_sub(angle.wrapping_add(-0x4000)) as u16,
-            );
+            DaRotDokanCannon::at(actor).set_yaw((angle as u16) as i16);
+            DaRotDokanCannon::at(actor).set_arm_angle_1((0i16).wrapping_sub(angle) as u16);
+            DaRotDokanCannon::at(actor).set_arm_angle_2((0i16).wrapping_sub(angle.wrapping_add(0x4000)) as u16);
+            DaRotDokanCannon::at(actor).set_arm_angle_3((0i16).wrapping_sub(angle.wrapping_add(-0x8000)) as u16);
+            DaRotDokanCannon::at(actor).set_arm_angle_4((0i16).wrapping_sub(angle.wrapping_add(-0x4000)) as u16);
             if raw > 0x25FF {
-                vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8083_0CE0));
+                vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8083_0CE0));
             }
         }
         abi_call1!(crate::platform::rel(0x8073_1780), actor);
@@ -148,39 +143,30 @@ pub unsafe fn fn_807320f0(actor: usize) {
 /// high - the clamp, the descriptor and the four offsets are literal.
 pub unsafe fn fn_80732230(actor: usize) {
     if platform::call1(crate::platform::rel(0x8073_1FB0), actor as u32) == 0 {
-        let raw = platform::read_u16(actor + 0x9E2).wrapping_sub(0x200);
-        platform::write_u16(actor + 0x9E2, raw);
+        let raw = (DaRotDokanCannon::at(actor).arm_sweep() as u16).wrapping_sub(0x200);
+        DaRotDokanCannon::at(actor).set_arm_sweep((raw) as i16);
         if raw < 0x2001 {
-            platform::write_u16(actor + 0x9E2, 0x2000);
-            vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8083_0C60));
+            DaRotDokanCannon::at(actor).set_arm_sweep((0x2000) as i16);
+            vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8083_0C60));
         }
-        let base = platform::read_u16(actor + 0x9D6) as i16;
-        let sweep = platform::read_u16(actor + 0x9E2) as i16;
+        let base = DaRotDokanCannon::at(actor).base_angle();
+        let sweep = DaRotDokanCannon::at(actor).arm_sweep();
         let angle = if crate::game::layouts::DActor::at(actor as usize).facing() == 0 {
             base.wrapping_add(sweep)
         } else {
             base.wrapping_sub(sweep)
         };
-        platform::write_u16(actor + 0x9D4, angle as u16);
-        platform::write_u16(actor + 0x9DA, (0i16).wrapping_sub(angle) as u16);
-        platform::write_u16(
-            actor + 0x9DC,
-            (0i16).wrapping_sub(angle.wrapping_add(0x4000)) as u16,
-        );
-        platform::write_u16(
-            actor + 0x9DE,
-            (0i16).wrapping_sub(angle.wrapping_add(-0x8000)) as u16,
-        );
-        platform::write_u16(
-            actor + 0x9E0,
-            (0i16).wrapping_sub(angle.wrapping_add(-0x4000)) as u16,
-        );
+        DaRotDokanCannon::at(actor).set_yaw((angle as u16) as i16);
+        DaRotDokanCannon::at(actor).set_arm_angle_1((0i16).wrapping_sub(angle) as u16);
+        DaRotDokanCannon::at(actor).set_arm_angle_2((0i16).wrapping_sub(angle.wrapping_add(0x4000)) as u16);
+        DaRotDokanCannon::at(actor).set_arm_angle_3((0i16).wrapping_sub(angle.wrapping_add(-0x8000)) as u16);
+        DaRotDokanCannon::at(actor).set_arm_angle_4((0i16).wrapping_sub(angle.wrapping_add(-0x4000)) as u16);
         abi_call1!(crate::platform::rel(0x8073_1780), actor);
     }
 }
 
 
-/// Constructs a `daRotDokan_c` rotating pipe (`0xA08` bytes).
+/// Constructs a `daRotDokanCannon_c` rotating pipe (`0xA08` bytes).
 ///
 /// Besides the class vtable `0x8080D0F8` at `+0x60`, the object carries an
 /// interface vtable `0x8080D1D8` at `+0x3D0` with a self pointer at `+0x3D4`,
@@ -214,20 +200,20 @@ pub unsafe fn fn_80730af0() -> usize {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
         abi_call1!(0x8006_6FC0, actor);
         platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(0x8080_D0F8));
-        platform::write_u32(actor + 0x3D0, crate::platform::rel(0x8080_D1D8));
-        platform::write_u32(actor + 0x3D4, actor as u32);
-        abi_call1!(0x8006_9020, actor + 0x3D8);
-        abi_call1!(0x8006_9020, actor + 0x3F4);
-        platform::write_u32(actor + 0x410, 0);
-        platform::write_u32(actor + 0x414, 0);
-        abi_call1!(0x8016_9CD0, actor + 0x418);
-        abi_call1!(0x8016_9CD0, actor + 0x458);
-        abi_call1!(0x8016_9CD0, actor + 0x498);
+        DaRotDokanCannon::at(actor).set_iface_vtable(crate::platform::rel(0x8080_D1D8));
+        DaRotDokanCannon::at(actor).set_iface_self(actor as u32);
+        abi_call1!(0x8006_9020, actor + DaRotDokanCannon::OFFSET_RES_ACCESSOR_A);
+        abi_call1!(0x8006_9020, actor + DaRotDokanCannon::OFFSET_RES_ACCESSOR_B);
+        DaRotDokanCannon::at(actor).set_rot_large_brres(0);
+        DaRotDokanCannon::at(actor).set_obj_dokan_brres(0);
+        abi_call1!(0x8016_9CD0, actor + DaRotDokanCannon::OFFSET_ROT_LARGE_MODEL);
+        abi_call1!(0x8016_9CD0, actor + DaRotDokanCannon::OFFSET_OBJ_DOKAN_MODEL_A);
+        abi_call1!(0x8016_9CD0, actor + DaRotDokanCannon::OFFSET_OBJ_DOKAN_MODEL_B);
         // unknown: 0x8007F7A0/0x8007F810 are the element constructor and
         // destructor passed to the array builder 0x802DC9A0.
         abi_call5!(
             0x802D_C9A0,
-            actor + 0x4D8,
+            actor + DaRotDokanCannon::OFFSET_ARM_RECORDS,
             0x8007_F7A0,
             0x8007_F810,
             0xE4,
@@ -348,7 +334,7 @@ pub unsafe fn fn_80732650(state: usize, free: i32) -> usize {
 pub unsafe fn fn_80731550(actor: usize) {
     abi_call5!(
         0x8006_90C0,
-        actor + 0x3D8,
+        actor + DaRotDokanCannon::OFFSET_RES_ACCESSOR_A,
         0xFFFF_FFFF,
         platform::read_u32(0x8037_7C48),
         0,
@@ -362,22 +348,22 @@ pub unsafe fn fn_80731550(actor: usize) {
         crate::platform::rel(0x8080_D09Cu32),
         crate::platform::rel(0x8080_D080u32)
     );
-    platform::write_u32(actor + 0x410, resource);
+    DaRotDokanCannon::at(actor).set_rot_large_brres(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + 0x410, crate::platform::rel(0x8080_D09Cu32));
+    let model = abi_call2!(0x8023_9E30, actor + DaRotDokanCannon::OFFSET_ROT_LARGE_BRRES, crate::platform::rel(0x8080_D09Cu32));
     let mut model_binding = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
         0x8016_9D90,
-        actor + 0x418,
+        actor + DaRotDokanCannon::OFFSET_ROT_LARGE_MODEL,
         model_binding.as_mut_ptr() as u32,
-        actor + 0x3D8,
+        actor + DaRotDokanCannon::OFFSET_RES_ACCESSOR_A,
         0x20,
         1,
         0
     );
-    abi_call1!(0x8006_4BF0, actor + 0x418);
-    abi_call2!(0x8016_A000, actor + 0x418, actor + 0x3D0);
-    abi_call1!(0x8006_90E0, actor + 0x3D8);
+    abi_call1!(0x8006_4BF0, actor + DaRotDokanCannon::OFFSET_ROT_LARGE_MODEL);
+    abi_call2!(0x8016_A000, actor + DaRotDokanCannon::OFFSET_ROT_LARGE_MODEL, actor + DaRotDokanCannon::OFFSET_IFACE_VTABLE);
+    abi_call1!(0x8006_90E0, actor + DaRotDokanCannon::OFFSET_RES_ACCESSOR_A);
 }
 
 /// Loads `g3d/obj_dokan.brres` into two side-by-side model holders.
@@ -406,7 +392,7 @@ pub unsafe fn fn_80731550(actor: usize) {
 pub unsafe fn fn_80731610(actor: usize) {
     abi_call5!(
         0x8006_90C0,
-        actor + 0x3F4,
+        actor + DaRotDokanCannon::OFFSET_RES_ACCESSOR_B,
         0xFFFF_FFFF,
         platform::read_u32(0x8037_7C48),
         0,
@@ -420,34 +406,34 @@ pub unsafe fn fn_80731610(actor: usize) {
         crate::platform::rel(0x8080_D0C4u32),
         crate::platform::rel(0x8080_D0B0u32)
     );
-    platform::write_u32(actor + 0x414, resource);
+    DaRotDokanCannon::at(actor).set_obj_dokan_brres(resource);
 
-    let first = abi_call2!(0x8023_9E30, actor + 0x414, crate::platform::rel(0x8080_D0D0u32));
+    let first = abi_call2!(0x8023_9E30, actor + DaRotDokanCannon::OFFSET_OBJ_DOKAN_BRRES, crate::platform::rel(0x8080_D0D0u32));
     let mut first_binding = crate::platform::GuestLocal::new( [first]);
     abi_call6!(
         0x8016_9D90,
-        actor + 0x458,
+        actor + DaRotDokanCannon::OFFSET_OBJ_DOKAN_MODEL_A,
         first_binding.as_mut_ptr() as u32,
-        actor + 0x3F4,
+        actor + DaRotDokanCannon::OFFSET_RES_ACCESSOR_B,
         0x20,
         1,
         0
     );
-    abi_call1!(0x8006_4BF0, actor + 0x458);
+    abi_call1!(0x8006_4BF0, actor + DaRotDokanCannon::OFFSET_OBJ_DOKAN_MODEL_A);
 
-    let second = abi_call2!(0x8023_9E30, actor + 0x414, crate::platform::rel(0x8080_D0DCu32));
+    let second = abi_call2!(0x8023_9E30, actor + DaRotDokanCannon::OFFSET_OBJ_DOKAN_BRRES, crate::platform::rel(0x8080_D0DCu32));
     let mut second_binding = crate::platform::GuestLocal::new( [second]);
     abi_call6!(
         0x8016_9D90,
-        actor + 0x498,
+        actor + DaRotDokanCannon::OFFSET_OBJ_DOKAN_MODEL_B,
         second_binding.as_mut_ptr() as u32,
-        actor + 0x3F4,
+        actor + DaRotDokanCannon::OFFSET_RES_ACCESSOR_B,
         0x20,
         1,
         0
     );
-    abi_call1!(0x8006_4BF0, actor + 0x498);
-    abi_call1!(0x8006_90E0, actor + 0x3F4);
+    abi_call1!(0x8006_4BF0, actor + DaRotDokanCannon::OFFSET_OBJ_DOKAN_MODEL_B);
+    abi_call1!(0x8006_90E0, actor + DaRotDokanCannon::OFFSET_RES_ACCESSOR_B);
 }
 
 // ---------------------------------------------------------------------------
@@ -519,34 +505,31 @@ pub unsafe fn fn_80730be0(actor: usize) -> u32 {
     // thunk leaves r3 intact, so Ghidra prints the incoming actor as its
     // "return value"; the parameter is restored here.
     let unit = platform::read_u32(crate::platform::rel(0x807C_D710)); // 1.0f, the shared identity word
-    let flags = platform::read_u32(actor + 4);
+    let flags = FBase::at(actor).params();
 
     // +32.0f or -48.0f at 0x807CD708/0x807CD70C, selected by bit 3 of flags.
     let lift = platform::read_f32(crate::platform::rel(0x807C_D708) + ((flags >> 2) & 4) as usize);
     // observed: the eight halfwords at 0x807CD6F0 are 0x2000 * n, an angle ramp.
-    platform::write_u16(
-        actor + 0x9D4,
-        platform::read_u16(crate::platform::rel(0x807C_D6F0) + (flags & 7) as usize * 2),
-    );
+    DaRotDokanCannon::at(actor).set_yaw((platform::read_u16(crate::platform::rel(0x807C_D6F0) + (flags & 7) as usize * 2)) as i16);
     let pitch = platform::read_u16(crate::platform::rel(0x807C_D700) + ((flags >> 3) & 2) as usize);
-    platform::write_u32(actor + 0x9CC, (flags >> 4) & 1);
-    platform::write_u8(actor + 0x348, ((flags >> 8) & 1) as u8);
-    platform::write_u8(actor + 0xA06, (flags >> 12) as u8);
-    platform::write_u32(actor + 0x94C, unit);
-    platform::write_u32(actor + 0x950, unit);
-    platform::write_u32(actor + 0x954, unit);
-    platform::write_u32(actor + 0x9FC, unit);
-    platform::write_u16(actor + 0x104, pitch);
-    platform::write_f32(actor + 0xB0, platform::read_f32(actor + 0xB0) + lift);
+    DaRotDokanCannon::at(actor).set_armed((flags >> 4) & 1);
+    DActor::at(actor).set_facing(((flags >> 8) & 1) as u8);
+    DaRotDokanCannon::at(actor).set_style((flags >> 12) as u8);
+    DaRotDokanCannon::at(actor).set_arm_scale_published(f32::from_bits(unit));
+    DaRotDokanCannon::at(actor).set_arm_scale_previous(f32::from_bits(unit));
+    DaRotDokanCannon::at(actor).set_unk_954(f32::from_bits(unit));
+    DaRotDokanCannon::at(actor).set_unk_9fc(unit);
+    DBaseActor::at(actor).angle().set_z((pitch) as i16);
+    platform::write_f32(actor + DBaseActor::OFFSET_POS + 4, DBaseActor::at(actor).pos().y() + lift);
 
     // observed: the export prints `FUN_80731550()` with the receiver dropped;
     // both loaders take the actor in r3 (see their own exports).
     crate::platform::in_frame(crate::platform::rel(0x8073_1550u32), || fn_80731550(actor));
     crate::platform::in_frame(crate::platform::rel(0x8073_1610u32), || fn_80731610(actor));
 
-    platform::write_u8(actor + 0xA04, 0xFF);
-    let armed = platform::read_u32(actor + 0x9CC);
-    platform::write_u32(actor + 0x9EC, if armed == 0 { 1 } else { 3 });
+    DaRotDokanCannon::at(actor).set_mode((0xFF as u8) as i8);
+    let armed = DaRotDokanCannon::at(actor).armed();
+    DaRotDokanCannon::at(actor).set_selected_arm((if armed == 0 { 1 } else { 3 }) as i32);
 
     // 0x8007FB10 takes a three-word range block and a seven-word descriptor
     // (four words plus an optional callback and two zeroes).
@@ -562,28 +545,28 @@ pub unsafe fn fn_80730be0(actor: usize) -> u32 {
     ]);
     abi_call6!(
         0x8007_FB10,
-        actor + 0x4D8,
+        actor + DaRotDokanCannon::OFFSET_ARM_RECORDS,
         actor,
         anim.as_ptr() as u32,
         1,
-        platform::read_u8(actor + 0x38F) as u32,
+        DActor::at(actor).layer() as u32,
         range.as_ptr() as u32
     );
-    abi_call1!(0x8007_F900, actor + 0x4D8);
+    abi_call1!(0x8007_F900, actor + DaRotDokanCannon::OFFSET_ARM_RECORDS);
 
     // The second descriptor re-uses +0x720 as its fourth word.
     anim[0] = platform::read_u32(crate::platform::rel(0x807C_D724));
     anim[1] = platform::read_u32(crate::platform::rel(0x807C_D728));
     anim[2] = platform::read_u32(crate::platform::rel(0x807C_D72C));
 
-    let mut arm = actor + 0x5BC;
-    let mut angle_slot = actor + 0x9DA;
+    let mut arm = actor + DaRotDokanCannon::OFFSET_ARM_RECORDS + 228;
+    let mut angle_slot = actor + DaRotDokanCannon::OFFSET_ARM_ANGLE_1;
     let mut budget = actor;
     let mut source = actor;
     let mut phase = 0i16;
     let mut index = 1u32;
     loop {
-        anim[4] = if index == platform::read_u32(actor + 0x9EC) {
+        anim[4] = if index == DaRotDokanCannon::at(actor).selected_arm() as u32 {
             crate::platform::rel(0x8073_16F0)
         } else {
             0
@@ -594,15 +577,15 @@ pub unsafe fn fn_80730be0(actor: usize) -> u32 {
             actor,
             anim.as_ptr() as u32,
             1,
-            platform::read_u8(actor + 0x38F) as u32,
+            DActor::at(actor).layer() as u32,
             range.as_ptr() as u32
         );
         // observed: the arm angle is the negated base angle plus the 0x4000
         // phase step, in 16-bit wrapping arithmetic.
-        let angle = (platform::read_u16(actor + 0x9D4) as i16).wrapping_add(phase);
+        let angle = (DaRotDokanCannon::at(actor).yaw()).wrapping_add(phase);
         platform::write_u16(source + 0x9DA, (0i16).wrapping_sub(angle) as u16);
         abi_call2!(0x8007_FD80, arm, angle_slot);
-        if index == platform::read_u32(actor + 0x9EC) {
+        if index == DaRotDokanCannon::at(actor).selected_arm() as u32 {
             platform::write_u32(budget + 0x688, 10);
         }
         abi_call1!(0x8007_F900, arm);
@@ -617,7 +600,7 @@ pub unsafe fn fn_80730be0(actor: usize) -> u32 {
         }
     }
 
-    vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8083_0C60));
+    vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8083_0C60));
     1
 }
 
@@ -645,18 +628,18 @@ pub unsafe fn fn_80730be0(actor: usize) -> u32 {
 /// high - every offset and the `0x807CD710` (= `1.0f`) constant are literal.
 pub unsafe fn fn_80731c60(actor: usize) {
     let unit = platform::read_u32(crate::platform::rel(0x807C_D710)); // observed: 0x3F800000, 1.0f
-    platform::write_u32(actor + 0x9E4, 1);
-    platform::write_u8(actor + 0xA07, 0);
-    platform::write_u32(actor + 0x9E8, 0);
-    platform::write_u8(actor + 0x9F8, 0);
-    platform::write_u32(actor + 0x9A8, unit);
-    platform::write_u32(actor + 0x9AC, unit);
-    platform::write_u32(actor + 0x9F0, 0);
-    platform::write_u32(actor + 0x9F4, 0);
-    platform::write_u32(actor + 0x9B8, unit);
-    platform::write_u32(actor + 0x9BC, unit);
-    platform::write_u32(actor + 0x9C0, unit);
-    platform::write_u32(actor + 0x9C4, unit);
+    DaRotDokanCannon::at(actor).set_phase((1) as i32);
+    DaRotDokanCannon::at(actor).set_ring_index(0);
+    DaRotDokanCannon::at(actor).set_level((0) as i32);
+    DaRotDokanCannon::at(actor).set_direction(0);
+    DaRotDokanCannon::at(actor).set_arm_scale_a(f32::from_bits(unit));
+    DaRotDokanCannon::at(actor).set_arm_scale_b(f32::from_bits(unit));
+    DaRotDokanCannon::at(actor).set_arm_a_done(0);
+    DaRotDokanCannon::at(actor).set_arm_b_done(0);
+    platform::write_u32(actor + DaRotDokanCannon::OFFSET_SCALE_RING, unit);
+    platform::write_u32(actor + DaRotDokanCannon::OFFSET_SCALE_RING + 4, unit);
+    platform::write_u32(actor + DaRotDokanCannon::OFFSET_SCALE_RING + 8, unit);
+    platform::write_u32(actor + DaRotDokanCannon::OFFSET_SCALE_RING + 12, unit);
 }
 
 /// Steps one arm scale toward its limit.
@@ -691,7 +674,7 @@ pub unsafe fn fn_80731c60(actor: usize) {
 pub unsafe fn fn_80731cb0(limit: f32, step: f32, actor: usize, value: usize) -> u32 {
     let mut reached = 0u32;
     let mut next;
-    if platform::read_u8(actor + 0x9F8) == 0 {
+    if DaRotDokanCannon::at(actor).direction() == 0 {
         next = platform::read_f32(value) + step;
         if limit <= next {
             reached = 1;
@@ -740,8 +723,8 @@ pub unsafe fn fn_80731f30(actor: usize) -> u32 {
     let camera_y = platform::read_f32(scene + 0x3C);
     let camera_height = platform::read_f32(scene + 0x44);
 
-    let x = platform::read_f32(actor + 0xAC);
-    let y = platform::read_f32(actor + 0xB0);
+    let x = DBaseActor::at(actor).pos().x();
+    let y = DBaseActor::at(actor).pos().y();
     let inside = camera_x - margin <= x
         && x <= camera_x + camera_width + margin
         && y <= camera_y
@@ -749,7 +732,7 @@ pub unsafe fn fn_80731f30(actor: usize) -> u32 {
     inside as u32
 }
 
-/// Emits the world-map enemy's four-direction burst pattern.
+/// Emits the cannon's four-direction burst pattern.
 ///
 /// Probes four compass directions at radius `24.0` around the actor's feet,
 /// skips the actor's own facing index, spawns `Wm_en_burst_s`-family bursts at up
@@ -762,7 +745,7 @@ pub unsafe fn fn_80731f30(actor: usize) -> u32 {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/807318f0_FUN_807318f0.c`
 ///
 /// # Arguments
-/// * `this` - world-map enemy; probe centre `+0x978`/`+0x97C`, extra burst
+/// * `this` - cannon actor; probe centre `+0x978`/`+0x97C`, extra burst
 ///   coordinates `+0x984..+0x9A0`, mode `+0x9CC`, angle `+0x9D4` (`i16`).
 ///
 /// # Returns
@@ -790,7 +773,7 @@ pub unsafe fn fn_807318f0(this: usize) {
 
     let radius = platform::read_f32(crate::platform::rel(0x807C_D73C)); // 24.0
     let scale = platform::read_f32(crate::platform::rel(0x807C_D740)); // 1/256
-    let angle = platform::read_u16(this + 0x9D4) as i16;
+    let angle = DaRotDokanCannon::at(this).yaw();
     let mut bump = 0u32;
     let mut diagonal = false;
     if matches!(angle, 0x2000 | 0x6000 | -0x6000 | -0x2000) {
@@ -798,7 +781,7 @@ pub unsafe fn fn_807318f0(this: usize) {
         diagonal = true;
     }
 
-    let mode = platform::read_u32(this + 0x9CC);
+    let mode = DaRotDokanCannon::at(this).armed();
     let skip: u32 = if mode == 0 {
         match angle {
             i16::MIN | 0x6000 => 3,
@@ -827,8 +810,8 @@ pub unsafe fn fn_807318f0(this: usize) {
         let sin = f32_of_f32(0x8023_7BD0, theta);
         // observed: `r1 + 0x24`, whose address 0x80064610 keeps in `0x80429D98`.
         let point = crate::platform::GuestLocal::at_frame(0x24, [
-            platform::read_f32(this + 0x978) + radius * cos,
-            platform::read_f32(this + 0x97C) + radius * sin,
+            DaRotDokanCannon::at(this).anchor_x() + radius * cos,
+            DaRotDokanCannon::at(this).anchor_y() + radius * sin,
             platform::read_f32(crate::platform::rel(0x807C_D778)), // -50.0
         ]);
 
@@ -849,7 +832,7 @@ pub unsafe fn fn_807318f0(this: usize) {
             IDS_PLAIN[i]
         };
         if !suppress {
-            let base = platform::read_u32(this + 4);
+            let base = FBase::at(this).params();
             let attr = (id << 4) | 0x301 | (base & 0x300000);
             abi_call5!(
                 0x8006_4610,
@@ -876,16 +859,16 @@ pub unsafe fn fn_807318f0(this: usize) {
         bump = bump.wrapping_add(0x4000);
     }
 
-    let index = ((platform::read_u16(this + 0x9D4) >> 13) & 7) as usize;
+    let index = ((DaRotDokanCannon::at(this).yaw() as u16 >> 13) & 7) as usize;
     let mask = MASK_BYTES[index];
-    platform::write_u8(this + 0xA05, mask);
+    DaRotDokanCannon::at(this).set_part_mask(mask);
 
     // observed: three fixed extra bursts at z = 5500.0, gated by mask bits 8/2/1.
     let z = platform::read_f32(crate::platform::rel(0x807C_D77C));
     if (mask & 8) != 0 {
         let point = crate::platform::GuestLocal::new( [
-            platform::read_f32(this + 0x984),
-            platform::read_f32(this + 0x988),
+            DaRotDokanCannon::at(this).burst_a_x(),
+            DaRotDokanCannon::at(this).burst_a_y(),
             z,
         ]);
         abi_call5!(
@@ -899,8 +882,8 @@ pub unsafe fn fn_807318f0(this: usize) {
     }
     if (mask & 2) != 0 {
         let point = crate::platform::GuestLocal::new( [
-            platform::read_f32(this + 0x990),
-            platform::read_f32(this + 0x994),
+            DaRotDokanCannon::at(this).burst_b_x(),
+            DaRotDokanCannon::at(this).burst_b_y(),
             z,
         ]);
         abi_call5!(
@@ -914,8 +897,8 @@ pub unsafe fn fn_807318f0(this: usize) {
     }
     if (mask & 1) != 0 {
         let point = crate::platform::GuestLocal::new( [
-            platform::read_f32(this + 0x99C),
-            platform::read_f32(this + 0x9A0),
+            DaRotDokanCannon::at(this).burst_c_x(),
+            DaRotDokanCannon::at(this).burst_c_y(),
             z,
         ]);
         abi_call5!(
@@ -971,13 +954,13 @@ pub unsafe fn fn_807318f0(this: usize) {
 pub unsafe fn fn_807310c0(this: usize) {
     // observed: 0x807CD740 is 1/256, the trig-table domain scale.
     let scale = platform::read_f32(crate::platform::rel(0x807C_D740));
-    let yaw = platform::read_u16(this + 0x9D4) as i16;
+    let yaw = DaRotDokanCannon::at(this).yaw();
     let quarter = 0x4000u16.wrapping_sub(yaw as u16);
     let theta = quarter as f32 * scale;
 
-    let x0 = platform::read_f32(this + 0x978);
-    let y0 = platform::read_f32(this + 0x97C);
-    let z0 = platform::read_f32(this + 0x980);
+    let x0 = DaRotDokanCannon::at(this).anchor_x();
+    let y0 = DaRotDokanCannon::at(this).anchor_y();
+    let z0 = DaRotDokanCannon::at(this).anchor_z();
 
     // 0x807CD710 is 1.0f; 0x807CD73C is 24.0f; 0x807CD720 is 8.0f.
     let one = platform::read_f32(crate::platform::rel(0x807C_D710));
@@ -987,9 +970,9 @@ pub unsafe fn fn_807310c0(this: usize) {
 
     let zero = crate::platform::GuestLocal::<u16>::new( 0u16);
     let neg_yaw = crate::platform::GuestLocal::new( (yaw as i32).wrapping_neg() as u16);
-    let matrix = this + 0x7C;
+    let matrix = this + DBaseActor::OFFSET_MATRIX;
 
-    for (holder, radius) in [(this + 0x458, radius_a), (this + 0x498, radius_b)] {
+    for (holder, radius) in [(this + DaRotDokanCannon::OFFSET_OBJ_DOKAN_MODEL_A, radius_a), (this + DaRotDokanCannon::OFFSET_OBJ_DOKAN_MODEL_B, radius_b)] {
         // 0x80237C40 is the cosine table, 0x80237BD0 the sine table.
         let cosine = f32_of_f32(0x8023_7C40, theta);
         let sine = f32_of_f32(0x8023_7BD0, theta);
@@ -1107,15 +1090,15 @@ pub unsafe fn fn_80731fb0(this: usize) -> u32 {
 /// (`(u16) as f32`), and both arm gates are literal.
 pub unsafe fn fn_80731780(this: usize) {
     // observed: 0xA04 is the mode byte; 0xFF means "not armed".
-    let mode = platform::read_u8(this + 0xA04) as i8;
+    let mode = DaRotDokanCannon::at(this).mode();
     if mode == -1 {
         return;
     }
     // observed: the arm angle lives at +0x9D8 + selected*2 and is compared as a
     // raw halfword against 0 when unarmed (`+0x9CC == 0`) or 0x8000 when armed.
-    let selected = platform::read_u32(this + 0x9EC) as usize;
+    let selected = DaRotDokanCannon::at(this).selected_arm() as u32 as usize;
     let angle = platform::read_u16(this + 0x9D8 + selected * 2);
-    let ready = if platform::read_u32(this + 0x9CC) == 0 {
+    let ready = if DaRotDokanCannon::at(this).armed() == 0 {
         angle == 0
     } else {
         angle == 0x8000
@@ -1131,9 +1114,9 @@ pub unsafe fn fn_80731780(this: usize) {
     // and loaded through GQR3, i.e. `(u16) as f32`.
     let theta = angle.wrapping_add(0x4000) as f32 * scale;
     let mut point = crate::platform::GuestLocal::new( [
-        platform::read_f32(this + 0x978),
-        platform::read_f32(this + 0x97C),
-        platform::read_f32(this + 0x980),
+        DaRotDokanCannon::at(this).anchor_x(),
+        DaRotDokanCannon::at(this).anchor_y(),
+        DaRotDokanCannon::at(this).anchor_z(),
     ]);
     // inferred: 0x80237C40 is the cosine helper and 0x80237BD0 the sine helper;
     // the x/cosine and y/sine pairing matches fn_807318f0.
@@ -1150,7 +1133,7 @@ pub unsafe fn fn_80731780(this: usize) {
             player,
             this + selected * 0xE4 + 0x4D8,
             point.as_mut_ptr() as u32,
-            platform::read_u8(this + 0xA06) as u32
+            DaRotDokanCannon::at(this).style() as u32
         );
     }
 }
@@ -1205,7 +1188,7 @@ pub unsafe fn fn_80731380(this: usize, _unused: u32, node: usize, resource: usiz
     };
 
     if abi_call2!(0x802E_1AB4, name, crate::platform::rel(0x8080_D044u32)) == 0 {
-        let state = platform::read_u32(this + 4) as usize;
+        let state = FBase::at(this).params() as usize;
         // observed: `lha` of the signed halfword at `+0x9D4`.
         let angle = platform::read_u16(state + 0x9D4) as i16 as i32;
         // observed: `neg`, `mulli 90`, `srawi 14`, `addze` -> truncation toward
@@ -1222,7 +1205,7 @@ pub unsafe fn fn_80731380(this: usize, _unused: u32, node: usize, resource: usiz
         // unknown: 0x80241AA0(node, &[f32; 3]) recomposes the rotation.
         abi_call2!(0x8024_1AA0, node, components.as_ptr());
     } else if abi_call2!(0x802E_1AB4, name, crate::platform::rel(0x8080_D05Cu32)) == 0 {
-        let state = platform::read_u32(this + 4) as usize;
+        let state = FBase::at(this).params() as usize;
         let offset = crate::platform::GuestLocal::new( [
             platform::read_f32(state + 0x958),
             platform::read_f32(state + 0x95C),
@@ -1231,7 +1214,7 @@ pub unsafe fn fn_80731380(this: usize, _unused: u32, node: usize, resource: usiz
         // unknown: 0x80241A00(node, &[f32; 3]) writes the translation vector.
         abi_call2!(0x8024_1A00, node, offset.as_ptr());
     } else if abi_call2!(0x802E_1AB4, name, crate::platform::rel(0x8080_D068u32)) == 0 {
-        let state = platform::read_u32(this + 4) as usize;
+        let state = FBase::at(this).params() as usize;
         let offset = crate::platform::GuestLocal::new( [
             platform::read_f32(state + 0x968),
             platform::read_f32(state + 0x96C),
@@ -1239,7 +1222,7 @@ pub unsafe fn fn_80731380(this: usize, _unused: u32, node: usize, resource: usiz
         ]);
         abi_call2!(0x8024_1A00, node, offset.as_ptr());
     } else if abi_call2!(0x802E_1AB4, name, crate::platform::rel(0x8080_D074u32)) == 0 {
-        let state = platform::read_u32(this + 4) as usize;
+        let state = FBase::at(this).params() as usize;
         let offset = crate::platform::GuestLocal::new( [
             platform::read_f32(state + 0x970),
             platform::read_f32(state + 0x974),
@@ -1277,7 +1260,7 @@ pub unsafe fn fn_80731380(this: usize, _unused: u32, node: usize, resource: usiz
 /// `cmpwi cr0,30,r30,5` / `bge` fix the range, stride and count; `li r3,1` is
 /// the return value.
 pub unsafe fn fn_80731330(this: usize) -> u32 {
-    let mut slot = this + 0x4D8;
+    let mut slot = this + DaRotDokanCannon::OFFSET_ARM_RECORDS;
     let mut index = 0;
     loop {
         abi_call1!(0x8007_F950, slot);
@@ -1322,8 +1305,8 @@ pub unsafe fn fn_80731330(this: usize) -> u32 {
 /// high - all three guards, the `0xE4` row stride, the `0x10` bit and both
 /// calls are explicit; the character-getter pattern matches [`fn_806eae50`].
 pub unsafe fn fn_807316f0(this: usize, rider: usize) {
-    let state = platform::read_u8(rider + 0x38C);
-    let row = platform::read_i32(this + 0x9EC) as isize;
+    let state = DActor::at(rider).kind();
+    let row = DaRotDokanCannon::at(this).selected_arm() as isize;
     let flags = platform::read_u32((this as isize + row * 0xE4 + 0x5B0) as usize);
 
     if (state == 1 || state == 2)
@@ -1331,7 +1314,7 @@ pub unsafe fn fn_807316f0(this: usize, rider: usize) {
         && abi_call2!(0x8005_6CF0, rider, 0xA4) != 0
     {
         let character = actor_method0(rider, 0x6C);
-        platform::write_u8(this + 0xA04, platform::read_u8(character as usize));
+        DaRotDokanCannon::at(this).set_mode((platform::read_u8(character as usize)) as i8);
     }
 }
 
@@ -1345,7 +1328,8 @@ pub unsafe fn fn_807316f0(this: usize, rider: usize) {
 /// `0` - arms phase `2`. Phase `2` either seeds both slots with the `1.15` /
 /// `1.075` pair (first visit) or steps the level counter `+0x9E8` with `1.0`
 /// and toggles `+0x9F8`; once the counter passes `2` the machine shuts down by
-/// zeroing `+0x9E4`, `+0xA05` and the six `0x94C..0x974` scale words.
+/// zeroing `+0x9E4` and `+0xA05` and writing `1.0` to the nine `0x94C..0x974`
+/// scale words.
 /// Every other phase falls through to the shared tail, which publishes
 /// `+0x9A8` into `+0x94C`, stores `+0x9AC` into the four-entry ring at
 /// `+0x9B8`, republishes the oldest ring entry into `+0x950` (the ring index
@@ -1381,133 +1365,108 @@ pub unsafe fn fn_807316f0(this: usize, rider: usize) {
 /// `+0xC8 = 1.15`, `+0xCC = 1.075`, `+0x48 = 1.0`; `0x807CD710` is the `1.0`
 /// used by the sibling [`fn_80731c60`].
 pub unsafe fn fn_80731d10(this: usize) {
-    let phase = platform::read_i32(this + 0x9E4);
+    let phase = DaRotDokanCannon::at(this).phase();
     if phase == 0 {
         return;
     }
     if phase == 1 {
         let mut finished = 0i32;
-        if platform::read_u32(this + 0x9F4) == 0 {
+        if DaRotDokanCannon::at(this).arm_b_done() == 0 {
             // observed: `lfs f1,0xb8(r30)` / `lfs f2,0xbc(r30)` with
             // `r30 = 0x807CD6C8`, i.e. 1.5 / 0.08.
             if fn_80731cb0(
                 platform::read_f32(crate::platform::rel(0x807C_D780)), // 1.5
                 platform::read_f32(crate::platform::rel(0x807C_D784)), // 0.08
                 this,
-                this + 0x9AC,
+                this + DaRotDokanCannon::OFFSET_ARM_SCALE_B,
             ) != 0
             {
-                platform::write_u32(this + 0x9F4, 1);
+                DaRotDokanCannon::at(this).set_arm_b_done(1);
                 finished = 1;
             }
         } else {
             finished = 1;
         }
-        if platform::read_u32(this + 0x9F0) == 0 {
+        if DaRotDokanCannon::at(this).arm_a_done() == 0 {
             // observed: `lfs f1,0xc0(r30)` / `lfs f2,0xc4(r30)`, 0.75 / 0.04.
             if fn_80731cb0(
                 platform::read_f32(crate::platform::rel(0x807C_D788)), // 0.75
                 platform::read_f32(crate::platform::rel(0x807C_D78C)), // 0.04
                 this,
-                this + 0x9A8,
+                this + DaRotDokanCannon::OFFSET_ARM_SCALE_A,
             ) != 0
             {
-                platform::write_u32(this + 0x9F0, 1);
+                DaRotDokanCannon::at(this).set_arm_a_done(1);
                 finished += 1;
             }
         } else {
             finished += 1;
         }
         if finished == 2 {
-            platform::write_u32(this + 0x9F0, 0);
-            platform::write_u32(this + 0x9F4, 0);
-            let direction = platform::read_u8(this + 0x9F8) ^ 1;
-            platform::write_u8(this + 0x9F8, direction);
+            DaRotDokanCannon::at(this).set_arm_a_done(0);
+            DaRotDokanCannon::at(this).set_arm_b_done(0);
+            let direction = DaRotDokanCannon::at(this).direction() ^ 1;
+            DaRotDokanCannon::at(this).set_direction(direction);
             if direction == 0 {
-                platform::write_u32(this + 0x9E4, 2);
+                DaRotDokanCannon::at(this).set_phase((2) as i32);
             }
         }
     } else if phase == 2 {
-        if platform::read_u8(this + 0x9F8) == 0 {
+        if DaRotDokanCannon::at(this).direction() == 0 {
             // observed: `lfs f1,0xc8(r30)` / `lfs f0,0xcc(r30)`, 1.15 / 1.075.
-            platform::write_f32(this + 0x9AC, platform::read_f32(crate::platform::rel(0x807C_D790)));
-            platform::write_f32(this + 0x9A8, platform::read_f32(crate::platform::rel(0x807C_D794)));
-            platform::write_u8(this + 0x9F8, 1);
+            DaRotDokanCannon::at(this).set_arm_scale_b(platform::read_f32(crate::platform::rel(0x807C_D790)));
+            DaRotDokanCannon::at(this).set_arm_scale_a(platform::read_f32(crate::platform::rel(0x807C_D794)));
+            DaRotDokanCannon::at(this).set_direction(1);
         } else {
-            let level = platform::read_i32(this + 0x9E8) + 1;
+            let level = DaRotDokanCannon::at(this).level() + 1;
             let unit = platform::read_f32(crate::platform::rel(0x807C_D710)); // 1.0
-            platform::write_f32(this + 0x9AC, unit);
-            platform::write_f32(this + 0x9A8, unit);
-            platform::write_u8(this + 0x9F8, platform::read_u8(this + 0x9F8) ^ 1);
-            platform::write_i32(this + 0x9E8, level);
+            DaRotDokanCannon::at(this).set_arm_scale_b(unit);
+            DaRotDokanCannon::at(this).set_arm_scale_a(unit);
+            platform::write_u8(this + DaRotDokanCannon::OFFSET_DIRECTION, DaRotDokanCannon::at(this).direction() ^ 1);
+            DaRotDokanCannon::at(this).set_level(level);
             if level > 2 {
-                platform::write_u32(this + 0x9E4, 0);
-                platform::write_u8(this + 0xA05, 0);
-                platform::write_f32(this + 0x94C, unit);
-                platform::write_f32(this + 0x950, unit);
-                platform::write_f32(this + 0x954, unit);
-                platform::write_f32(this + 0x958, unit);
-                platform::write_f32(this + 0x95C, unit);
-                platform::write_f32(this + 0x968, unit);
-                platform::write_f32(this + 0x96C, unit);
-                platform::write_f32(this + 0x970, unit);
-                platform::write_f32(this + 0x974, unit);
+                DaRotDokanCannon::at(this).set_phase((0) as i32);
+                DaRotDokanCannon::at(this).set_part_mask(0);
+                DaRotDokanCannon::at(this).set_arm_scale_published(unit);
+                DaRotDokanCannon::at(this).set_arm_scale_previous(unit);
+                DaRotDokanCannon::at(this).set_unk_954(unit);
+                DaRotDokanCannon::at(this).set_gun_upper_x(unit);
+                DaRotDokanCannon::at(this).set_gun_upper_y(unit);
+                DaRotDokanCannon::at(this).set_gun_left_x(unit);
+                DaRotDokanCannon::at(this).set_gun_left_y(unit);
+                DaRotDokanCannon::at(this).set_gun_right_x(unit);
+                DaRotDokanCannon::at(this).set_gun_right_y(unit);
                 return;
             }
         }
     }
 
     // Shared tail: publish the arms and shift the four-entry ring.
-    platform::write_f32(this + 0x94C, platform::read_f32(this + 0x9A8));
-    let index = platform::read_u8(this + 0xA07);
+    platform::write_f32(this + DaRotDokanCannon::OFFSET_ARM_SCALE_PUBLISHED, DaRotDokanCannon::at(this).arm_scale_a());
+    let index = DaRotDokanCannon::at(this).ring_index();
     platform::write_f32(
         this + index as usize * 4 + 0x9B8,
-        platform::read_f32(this + 0x9AC),
+        DaRotDokanCannon::at(this).arm_scale_b(),
     );
     let previous = platform::read_f32(
         this + (((index as u32).wrapping_sub(2)) & 3) as usize * 4 + 0x9B8,
     );
-    platform::write_f32(this + 0x950, previous);
-    platform::write_u8(this + 0xA07, index.wrapping_add(1) & 3);
-    let flags = platform::read_u8(this + 0xA05);
+    DaRotDokanCannon::at(this).set_arm_scale_previous(previous);
+    DaRotDokanCannon::at(this).set_ring_index(index.wrapping_add(1) & 3);
+    let flags = DaRotDokanCannon::at(this).part_mask();
     if flags & 8 != 0 {
-        platform::write_f32(this + 0x958, platform::read_f32(this + 0x94C));
-        platform::write_f32(this + 0x95C, previous);
+        platform::write_f32(this + DaRotDokanCannon::OFFSET_GUN_UPPER_X, DaRotDokanCannon::at(this).arm_scale_published());
+        DaRotDokanCannon::at(this).set_gun_upper_y(previous);
     }
     if flags & 2 != 0 {
-        platform::write_f32(this + 0x968, platform::read_f32(this + 0x94C));
-        platform::write_f32(this + 0x96C, platform::read_f32(this + 0x950));
+        platform::write_f32(this + DaRotDokanCannon::OFFSET_GUN_LEFT_X, DaRotDokanCannon::at(this).arm_scale_published());
+        platform::write_f32(this + DaRotDokanCannon::OFFSET_GUN_LEFT_Y, DaRotDokanCannon::at(this).arm_scale_previous());
     }
     if flags & 1 != 0 {
-        platform::write_f32(this + 0x970, platform::read_f32(this + 0x94C));
-        platform::write_f32(this + 0x974, platform::read_f32(this + 0x950));
+        platform::write_f32(this + DaRotDokanCannon::OFFSET_GUN_RIGHT_X, DaRotDokanCannon::at(this).arm_scale_published());
+        platform::write_f32(this + DaRotDokanCannon::OFFSET_GUN_RIGHT_Y, DaRotDokanCannon::at(this).arm_scale_previous());
     }
 }
-
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x18`.
-///
-/// # Original
-/// - Ghidra: `FUN_80732770` at `0x80732770` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/80732770_FUN_80732770.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0x18` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0x18` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
-/// body; the callee is the shipped `0x802DCBFC` dispatcher.
 
 /// Forwards both register arguments to the interface embedded at
 /// `interface + 0x18`.
@@ -1536,31 +1495,6 @@ pub unsafe fn fn_80731d10(this: usize) {
 pub unsafe fn fn_80732770(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
-
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x24`.
-///
-/// # Original
-/// - Ghidra: `FUN_807327a0` at `0x807327A0` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/807327a0_FUN_807327a0.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0x24` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0x24` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
-/// body; the callee is the shipped `0x802DCBFC` dispatcher.
 
 /// Forwards both register arguments to the interface embedded at
 /// `interface + 0x24`.

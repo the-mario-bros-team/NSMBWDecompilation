@@ -1,11 +1,28 @@
-//! `daWmBros_c`: 12 functions.
+//! `daWmBros_c`: the roaming enemy group of the world map (`bros` model), 12
+//! functions.
 //!
-//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! Start at [`fn_8078c500`] (it loads the model and its clips). The fields are
+//! typed by the [`DaWmBros`] view of guest memory
+//! (`layouts/worldmap/daWmBros_c.json`); engine calls are named in
+//! [`super::engine`].
+//!
+//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); helpers shared with it are
+//! `use`d below.
 
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use super::engine::*;
+use crate::game::layouts::{DBaseActor, DaWmBros, FBase};
+
+/// `"bros"`
+const STR_BROS: usize = 0x8081_A274;
+/// `"g3d/bros.brres"`
+const STR_G3D_BROS_BRRES: usize = 0x8081_A264;
+/// `"character_SV"`
+const STR_CHARACTER_SV: usize = 0x8081_A27C;
+/// `"g3d/model.brres"`
+const STR_G3D_MODEL_BRRES: usize = 0x8081_A290;
 
 
 /// Constructs an actor in place, installing two vtables and two sub-objects.
@@ -40,26 +57,27 @@ use crate::game::bases::*;
 /// `0x800F5FD0` is printed without its `this` argument, which is re-supplied
 /// from the call site.
 pub unsafe fn fn_8078c260(object: usize) -> usize {
+    let bros = DaWmBros::at(object);
     // observed: Ghidra drops the `this` argument of 0x800F5FD0.
-    abi_call1!(0x800F_5FD0, object);
-    platform::write_u32(object + 0x60, 0x8031_BF68);
+    abi_call1!(D_WM_DEMO_ACTOR_CT, object);
+    platform::write_u32(object + DaWmBros::OFFSET_VPTR, 0x8031_BF68);
     // unknown: 0x800F6F40 initialises the +0x184 sub-object.
     abi_call1!(0x800F_6F40, object + 0x184);
-    platform::write_u32(object + 0x60, crate::platform::rel(0x8081_A2A0));
+    platform::write_u32(object + DaWmBros::OFFSET_VPTR, crate::platform::rel(0x8081_A2A0));
     // unknown: 0x80069020 initialises the +0x6E8 animation holder.
-    abi_call1!(0x8006_9020, object + 0x6E8);
+    abi_call1!(D_HEAP_ALLOCATOR_CT, bros.heap_allocator_addr());
     // unknown: 0x80169CD0 initialises the +0x704 motion holder.
-    abi_call1!(0x8016_9CD0, object + 0x704);
-    platform::write_u32(object + 0x744, 0x8032_95D8);
-    platform::write_u32(object + 0x748, 0);
-    platform::write_u32(object + 0x74C, 0);
+    abi_call1!(MDL_CT, bros.model_addr());
+    bros.set_unk_744(0x8032_95D8);
+    bros.set_unk_748(0);
+    bros.set_unk_74c(0);
     // unknown: 0x8016A5E0 initialises the +0x750 interface object.
-    abi_call1!(0x8016_A5E0, object + 0x750);
-    platform::write_u32(object + 0x744, 0x8032_9548);
-    platform::write_u32(object + 0x76C, 0);
+    abi_call1!(M_ALLOCATOR_CT, object + 0x750);
+    bros.set_unk_744(0x8032_9548);
+    bros.set_unk_76c(0);
     // unknown: 0x802DC9A0 builds one 0x38-byte element using the element
     // constructor 0x806F0060 and destructor 0x8064B270.
-    abi_call5!(0x802D_C9A0, object + 0x770, crate::platform::rel(0x806F_0060u32), crate::platform::rel(0x8064_B270u32), 0x38, 1);
+    abi_call5!(CONSTRUCT_ARRAY, object + 0x770, crate::platform::rel(0x806F_0060u32), crate::platform::rel(0x8064_B270u32), 0x38, 1);
     object
 }
 
@@ -122,12 +140,13 @@ pub unsafe fn fn_8078d1b0() {
 /// medium - the guard, table and call arguments are literal; the two callees
 /// are unnamed NW4R animation helpers.
 pub unsafe fn fn_8078c6d0(this: usize) {
-    if (platform::read_u32(this + 4) & 0xF) < 2 {
+    let fbase = FBase::at(this);
+    if (fbase.params() & 0xF) < 2 {
         // unknown: 0x800F7560 binds the animation table 0x8081A1E8.
         abi_call4!(0x800F_7560, this, crate::platform::rel(0x8081_A1E8u32), 0x16, 1);
     }
     // unknown: 0x800F78E0 advances the bound animation.
-    abi_call1!(0x800F_78E0, this);
+    abi_call1!(D_WM_ENEMY_INIT_EXEC, this);
 }
 
 /// Creates/attaches the object's animation, returning whether it succeeded.
@@ -154,11 +173,11 @@ pub unsafe fn fn_8078c6d0(this: usize) {
 /// printed without arguments, so its argument list is not recoverable.
 pub unsafe fn fn_8078c790(object: usize) -> i32 {
     // r3 = object (0x8078C7A8).
-    let handle = platform::call1(0x800F_7DA0, object as u32) as i32;
+    let handle = platform::call1(D_WM_ENEMY_DO_WALK, object as u32) as i32;
     if handle != 0 {
         // unknown: 0x800F8AD0 / 0x800F8A80 configure the new animation.
         abi_call1!(0x800F_8AD0, object);
-        abi_call1!(0x800F_8A80, object);
+        abi_call1!(D_WM_ENEMY_DELETE_SOUND, object);
     }
     handle
 }
@@ -189,7 +208,8 @@ pub unsafe fn fn_8078c790(object: usize) -> i32 {
 /// # Confidence
 /// high - the loop bound, table address, mask and comparison are literal.
 pub unsafe fn fn_8078c840(this: usize) -> i32 {
-    let class_word = platform::read_u32(this + 4);
+    let fbase = FBase::at(this);
+    let class_word = fbase.params();
     let names = platform::read_u32(0x8031_BEFC + (((class_word >> 2) & 0x3C) as usize));
     let mut index = 0u32;
     while index < 0x16 {
@@ -231,17 +251,19 @@ pub unsafe fn fn_8078c840(this: usize) -> i32 {
 /// medium - the vector build and stores are literal; the `(double)` cast is
 /// Ghidra's rendering of a single-precision `lfs`, and the callee is unnamed.
 pub unsafe fn fn_8078c990(this: usize) {
+    let bros = DaWmBros::at(this);
+    let body = DBaseActor::at(this);
     let mut offset = crate::platform::GuestLocal::new( [0u32; 3]);
     let base = offset.as_mut_ptr() as usize;
     platform::write_f32(
         base,
-        platform::read_f32(this + 0xAC) + platform::read_f32(crate::platform::rel(0x807C_FD10)),
+        body.pos().x() + platform::read_f32(crate::platform::rel(0x807C_FD10)),
     );
     platform::write_f32(
         base + 4,
-        platform::read_f32(this + 0xB0) + platform::read_f32(crate::platform::rel(0x807C_FD3C)),
+        body.pos().y() + platform::read_f32(crate::platform::rel(0x807C_FD3C)),
     );
-    platform::write_u32(base + 8, platform::read_u32(this + 0xB4));
+    platform::write_u32(base + 8, body.pos().z().to_bits());
     // unknown: 0x800F85F0 spawns the effect at the offset vector.
     call_f32_u32x3(
         0x800F_85F0,
@@ -250,7 +272,7 @@ pub unsafe fn fn_8078c990(this: usize) {
         base as u32,
         crate::platform::rel(0x807C_FCF8),
     );
-    platform::write_u8(this + 0x7B0, 1);
+    bros.set_unk_7b0(1);
 }
 
 /// Feeds the `0x8078CFA0(this)` result into the `0x8042A18C` global call.
@@ -277,7 +299,7 @@ pub unsafe fn fn_8078c990(this: usize) {
 /// both direct calls are literal.
 pub unsafe fn fn_8078d0a0(this: usize) {
     let result = abi_call1!(crate::platform::rel(0x8078_CFA0), this);
-    abi_call2!(0x8010_02C0, platform::read_u32(0x8042_A18C), result);
+    abi_call2!(DA_WM_MAP_GET_INDEX, platform::read_u32(0x8042_A18C), result);
 }
 
 /// Builds the `bros` archive model, its clip pair and the class animation.
@@ -307,7 +329,7 @@ pub unsafe fn fn_8078d0a0(this: usize) {
 ///
 /// # Safety
 /// `this` must be a constructed object of this class and the resource manager
-/// at `0x8042A038` must be up.
+/// at `G_RES_MNG` must be up.
 ///
 /// # Confidence
 /// high - same call sequence and argument order as [`fn_80790840`]; all four
@@ -316,39 +338,40 @@ pub unsafe fn fn_8078d0a0(this: usize) {
 /// loaded pointer words (`0x8081A254 -> "walk"`, `0x8081A260 -> "bros"`) and
 /// the float constants `1.0`/`0.0`/`3.0` were read out of the REL.
 pub unsafe fn fn_8078c500(this: usize) {
+    let bros = DaWmBros::at(this);
     abi_call5!(
-        0x8006_90C0,
-        this + 0x6E8,
+        D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
+        bros.heap_allocator_addr(),
         0xFFFF_FFFF,
-        platform::read_u32(0x8037_7C48),
+        platform::read_u32(G_GAME_HEAP),
         0,
         0x20
     );
 
     // observed: r1+0x1C is the one-word archive holder.
     let mut archive = crate::platform::GuestLocal::new( [abi_call3!(
-        0x800D_F180,
-        platform::read_u32(0x8042_A038) + 4,
-        crate::platform::rel(0x8081_A274u32), // "bros"
-        crate::platform::rel(0x8081_A264u32)  // "g3d/bros.brres"
+        D_RES_GET_RES,
+        platform::read_u32(G_RES_MNG) + 4,
+        crate::platform::rel(STR_BROS), // "bros"
+        crate::platform::rel(STR_G3D_BROS_BRRES)  // "g3d/bros.brres"
     )]);
     let mut model = crate::platform::GuestLocal::new( abi_call2!(
-        0x8023_9E30,
+        RES_FILE_GET_RES_MDL,
         archive.as_mut_ptr() as u32,
-        crate::platform::rel(0x8081_A274u32)
+        crate::platform::rel(STR_BROS)
     ));
     abi_call6!(
-        0x8016_9D90,
-        this + 0x704,
+        MDL_CREATE,
+        bros.model_addr(),
         (model.as_mut_ptr() as *mut u32) as u32,
-        this + 0x6E8,
+        bros.heap_allocator_addr(),
         0x224,
         1,
         0
     );
 
     let walk = abi_call2!(
-        0x8023_A0B0,
+        RES_FILE_GET_RES_ANM_CHR,
         archive.as_mut_ptr() as u32,
         platform::read_u32(crate::platform::rel(0x8081_A254)) // "walk"
     );
@@ -356,45 +379,45 @@ pub unsafe fn fn_8078c500(this: usize) {
     // r1+0x14 (clip), i.e. one two-word stack pair.
     let mut pair = crate::platform::GuestLocal::new( [walk, *model]);
     abi_call5!(
-        0x8016_50D0,
+        ANM_CHR_CREATE,
         this + 0x770,
         (pair.as_mut_ptr().add(1) as *mut u32) as u32,
         (pair.as_mut_ptr().add(0) as *mut u32) as u32,
-        this + 0x6E8,
+        bros.heap_allocator_addr(),
         0
     );
-    platform::write_u8(this + 0x7A4, 0);
+    bros.set_unk_7a4(0);
     call_f32_u32(
-        0x8016_80E0,
+        BANM_SET_RATE,
         platform::read_f32(crate::platform::rel(0x807C_FD24)),
         (this + 0x770) as u32,
     );
 
     let clip = abi_call2!(
-        0x8023_A200,
+        RES_FILE_GET_RES_ANM_TEX_PAT,
         archive.as_mut_ptr() as u32,
         platform::read_u32(crate::platform::rel(0x8081_A260)) // "bros"
     );
     // observed: r1+0x10 holds the model and r1+0x0C this clip, again adjacent.
     let mut second = crate::platform::GuestLocal::new( [clip, *model]);
     abi_call6!(
-        0x8016_6830,
+        ANM_TEX_PAT_CREATE,
         this + 0x744,
         (second.as_mut_ptr().add(1) as *mut u32) as u32,
         (second.as_mut_ptr().add(0) as *mut u32) as u32,
-        this + 0x6E8,
+        bros.heap_allocator_addr(),
         0,
         1
     );
-    abi_call3!(0x8016_6F40, this + 0x744, 1, 0);
+    abi_call3!(ANM_TEX_PAT_SET_PLAY_MODE, this + 0x744, 1, 0);
     call_f32_u32x2(
-        0x8016_6F10,
+        ANM_TEX_PAT_SET_RATE,
         platform::read_f32(crate::platform::rel(0x807C_FD30)),
         (this + 0x744) as u32,
         0,
     );
     call_f32_u32x2(
-        0x8016_6EF0,
+        ANM_TEX_PAT_SET_FRAME,
         platform::read_f32(crate::platform::rel(0x807C_FD34)),
         (this + 0x744) as u32,
         0,
@@ -402,14 +425,14 @@ pub unsafe fn fn_8078c500(this: usize) {
 
     vmethod1(this + 0x704, 0x18, (this + 0x770) as u32);
     vmethod1(this + 0x704, 0x18, (this + 0x744) as u32);
-    abi_call1!(0x800F_2A30, this + 0x704);
-    abi_call1!(0x8006_90E0, this + 0x6E8);
+    abi_call1!(0x800F_2A30, bros.model_addr());
+    abi_call1!(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, bros.heap_allocator_addr());
     abi_call5!(
         0x800F_6710,
         this,
-        crate::platform::rel(0x8081_A27Cu32), // "character_SV"
-        crate::platform::rel(0x8081_A290u32), // "g3d/model.brres"
-        crate::platform::rel(0x8081_A27Cu32),
+        crate::platform::rel(STR_CHARACTER_SV), // "character_SV"
+        crate::platform::rel(STR_G3D_MODEL_BRRES), // "g3d/model.brres"
+        crate::platform::rel(STR_CHARACTER_SV),
         1
     );
 }
@@ -440,24 +463,25 @@ pub unsafe fn fn_8078c500(this: usize) {
 /// high - the `ble`/`bne` guards, the `lha` sign extension, the `10` reload and
 /// the `neg`/`sth` pair are literal.
 pub unsafe fn fn_8078cd10(this: usize) -> u32 {
-    if platform::read_i32(this + 0x6BC) <= 0 {
-        let timer = platform::read_i32(this + 0x7AC) - 1;
-        platform::write_i32(this + 0x7AC, timer);
+    let bros = DaWmBros::at(this);
+    if bros.unk_6bc() <= 0 {
+        let timer = bros.unk_7ac() - 1;
+        bros.set_unk_7ac(timer);
         if timer == 0 {
             return 1;
         }
-        platform::write_i32(this + 0x6BC, 10);
+        bros.set_unk_6bc(10);
         // observed: `lha` then `neg` then `sth` negates the signed 16-bit step.
-        let step = (platform::read_u16(this + 0x7A8) as i16).wrapping_neg();
-        platform::write_u16(this + 0x7A8, step as u16);
+        let step = (bros.unk_7a8() as i16).wrapping_neg();
+        bros.set_unk_7a8(step as u16);
     } else {
         abi_call3!(
             0x800F_64C0,
             this,
-            (platform::read_u16(this + 0x7A8) as i16) as i32 as u32,
+            (bros.unk_7a8() as i16) as i32 as u32,
             1
         );
-        platform::write_i32(this + 0x6BC, platform::read_i32(this + 0x6BC) - 1);
+        bros.set_unk_6bc(bros.unk_6bc() - 1);
     }
     0
 }
@@ -595,7 +619,7 @@ pub unsafe fn fn_8078d0e0(this: usize, id: u32) -> u32 {
     }
     let scene = platform::read_u32(0x8042_A18C) as usize;
     let slot = scene + platform::read_u32(scene + 0x338C) as usize * 0x16518 + 0x3394;
-    let name = abi_call2!(0x800F_56B0, slot, id);
+    let name = abi_call2!(D_CSV_DATA_GET_POINT_NAME, slot, id);
     let state = abi_call1!(crate::platform::rel(0x8078_D020), name);
     if state == 6 {
         return 0;

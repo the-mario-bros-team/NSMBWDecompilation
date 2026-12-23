@@ -1,0 +1,14 @@
+{
+  "name": "sWmSubObject_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "holder",
+      "evidence": "holder object released through its vtable +8 slot with argument 1 (fn_800950b0)"
+    }
+  ]
+}

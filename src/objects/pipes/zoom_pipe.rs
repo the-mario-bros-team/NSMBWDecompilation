@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DActor};
 
 /// Allocates `0x5E0` bytes and constructs the actor whose final vtable is
 /// `0x8081D0D4`, with three callback tables and one model helper.
@@ -100,9 +101,9 @@ pub unsafe fn fn_807a6430(actor: usize) -> u32 {
     abi_call2!(0x8006_3F80, actor, 2);
     // observed: 0x807D0560 = 0.0f, 0x807D0564 = 136.0f, 0x807D0568 = 32.0f,
     // 0x807D056C = 272.0f.
-    platform::write_u32(actor + 0x320, 0x0000_0000);
-    platform::write_u32(actor + 0x324, 0x4308_0000);
-    platform::write_u32(actor + 0x318, 0x4200_0000);
-    platform::write_u32(actor + 0x31C, 0x4388_0000);
+    DActor::at(actor).visible_offset().set_x(f32::from_bits(0x0000_0000));
+    DActor::at(actor).visible_offset().set_y(f32::from_bits(0x4308_0000));
+    DActor::at(actor).visible_size().set_x(f32::from_bits(0x4200_0000));
+    DActor::at(actor).visible_size().set_y(f32::from_bits(0x4388_0000));
     1
 }

@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DEffIceFrag, MAng3, MVec3, SIceFragSegmentS};
 use crate::game::stage::*;
 
 
@@ -39,10 +40,11 @@ use crate::game::stage::*;
 /// medium - the selector, the three tables and the four-step loop are observed;
 /// the model-slot meaning is inferred from the block layout in `0x800907D0`.
 pub unsafe fn ice_piece_models_load(this: usize) {
-    let selector = (read_u32(this + 0x44) >> 4) & 3;
+    let eff_ice_frag = DEffIceFrag::at(this);
+    let selector = (eff_ice_frag.unk_44() >> 4) & 3;
     platform::call5(
         STAGE_BLOCK_INIT,
-        (this + 0x60) as u32,
+        (this + DEffIceFrag::OFFSET_UNK_60) as u32,
         0xffff_ffff,
         read_u32(TILE_HEAP),
         0,
@@ -52,20 +54,20 @@ pub unsafe fn ice_piece_models_load(this: usize) {
     let name = read_u32(ICE_PIECE_NAMES + selector as usize * 4);
     let brres = read_u32(ICE_PIECE_BRRES + selector as usize * 4);
     let model = platform::call3(ARC_LOAD_SUB, archive as u32, name, brres);
-    write_u32(this + 0x7c, model);
-    let mut slot = this + 0x80;
+    eff_ice_frag.set_unk_7c(model);
+    let mut slot = this + DEffIceFrag::OFFSET_UNK_80;
     let mut index = 0u32;
     loop {
         let table_index = selector as usize * 3 + (index % 3) as usize;
         let name = read_u32(ICEPIECE_MODEL_NAMES + table_index * 4);
         let mut argument = crate::platform::GuestLocal::new( [0u32;
  1]);
-        argument[0] = platform::call2(J3D_LOAD_ANM, (this + 0x7c) as u32, name);
+        argument[0] = platform::call2(J3D_LOAD_ANM, (this + DEffIceFrag::OFFSET_UNK_7C) as u32, name);
         platform::call6(
             J3D_SETUP,
             slot as u32,
             argument.as_ptr() as u32,
-            (this + 0x60) as u32,
+            (this + DEffIceFrag::OFFSET_UNK_60) as u32,
             0x20,
             1,
             0,
@@ -77,7 +79,7 @@ pub unsafe fn ice_piece_models_load(this: usize) {
             break;
         }
     }
-    platform::call1(FN_800690E0_A223, (this + 0x60) as u32);
+    platform::call1(FN_800690E0_A223, (this + DEffIceFrag::OFFSET_UNK_60) as u32);
 }
 
 // ---------------------------------------------------------------------------
@@ -113,17 +115,17 @@ pub unsafe fn stage_block_four_segment_matrices(this: usize) {
  12]);
     let mut i = 0usize;
     while i < 4 {
-        let position_addr = this + 0xB0 + i * 0x0C;
-        let angle_addr = this + 0x110 + i * 6;
+        let position_addr = this + DEffIceFrag::OFFSET_UNK_B0 + i * 0x0C;
+        let angle_addr = this + DEffIceFrag::OFFSET_UNK_110 + i * 6;
         let mut position = crate::platform::GuestLocal::new( [
             read_f32(position_addr),
-            read_f32(position_addr + 4),
-            read_f32(position_addr + 8),
+            MVec3::at(position_addr as usize).y(),
+            MVec3::at(position_addr as usize).z(),
         ]);
         let angles = crate::platform::GuestLocal::new( [
             read_u16(angle_addr),
-            read_u16(angle_addr + 2),
-            read_u16(angle_addr + 4),
+            MAng3::at(angle_addr as usize).unk_2(),
+            MAng3::at(angle_addr as usize).unk_4(),
         ]);
         platform::call3(
             W29_SEGMENT_ROTATE,
@@ -156,9 +158,9 @@ pub unsafe fn stage_block_four_segment_matrices(this: usize) {
             matrix.as_mut_ptr() as u32,
             angle_z.as_mut_ptr() as u32,
         );
-        let model = this + 0x80 + i * 0x0C;
+        let model = this + DEffIceFrag::OFFSET_UNK_80 + i * 0x0C;
         platform::call2(W29_MODEL_SET_MATRIX, model as u32, matrix.as_ptr() as u32);
-        platform::call2(W29_MODEL_SET_BASE, model as u32, (this + 0x28) as u32);
+        platform::call2(W29_MODEL_SET_BASE, model as u32, (this + DEffIceFrag::OFFSET_UNK_28) as u32);
         platform::call2(W29_MODEL_SET_FLAG, model as u32, 0);
         i += 1;
     }
@@ -188,14 +190,15 @@ pub unsafe fn stage_block_four_segment_matrices(this: usize) {
 /// # Confidence
 /// high - a literal four-way copy.
 pub unsafe fn stage_block_four_segment_reset(this: usize) {
-    let x = read_u32(this + 4);
-    let y = read_u32(this + 8);
-    let z = read_u32(this + 0x0C);
-    let mut cursor = this + 0xB0;
+    let eff_ice_frag = DEffIceFrag::at(this);
+    let x = eff_ice_frag.unk_4();
+    let y = eff_ice_frag.unk_8();
+    let z = eff_ice_frag.unk_c();
+    let mut cursor = this + DEffIceFrag::OFFSET_UNK_B0;
     for _ in 0..4 {
         write_u32(cursor, x);
-        write_u32(cursor + 4, y);
-        write_u32(cursor + 8, z);
+        write_u32(cursor + MVec3::OFFSET_Y, y);
+        write_u32(cursor + MVec3::OFFSET_Z, z);
         cursor += 0x0C;
     }
 }
@@ -228,6 +231,7 @@ pub unsafe fn stage_block_four_segment_reset(this: usize) {
 /// # Confidence
 /// high - all stores and the row stride are literal.
 pub unsafe fn stage_block_four_segment_motion_init(this: usize) {
+    let eff_ice_frag = DEffIceFrag::at(this);
     if read_u8(W29_F4_TABLE_INIT) == 0 {
         write_u32(W29_F4_MOTION_TABLE, read_u32(W29_F4_MOTION_0));
         write_u32(W29_F4_MOTION_TABLE + 4, read_u32(W29_F4_MOTION_1));
@@ -247,26 +251,26 @@ pub unsafe fn stage_block_four_segment_motion_init(this: usize) {
         write_u32(W29_F4_MOTION_TABLE + 0x3C, read_u32(W29_F4_MOTION_1));
         write_u8(W29_F4_TABLE_INIT, 1);
     }
-    let row = (read_u32(this + 0x44) & 1) as usize * 0x20;
+    let row = (eff_ice_frag.unk_44() & 1) as usize * 0x20;
     let zero = read_u32(W29_F_ZERO);
-    write_u32(this + 0xE8, zero);
-    write_u32(this + 0xE0, read_u32(W29_F4_MOTION_TABLE + row));
+    eff_ice_frag.set_unk_e8(zero);
+    eff_ice_frag.set_unk_e0(read_u32(W29_F4_MOTION_TABLE + row));
     let a = read_u32(W29_F4_MOTION_TABLE + row + 8);
     let b = read_u32(W29_F4_MOTION_TABLE + row + 0x0C);
     let c = read_u32(W29_F4_MOTION_TABLE + row + 0x10);
     let d = read_u32(W29_F4_MOTION_TABLE + row + 0x14);
     let e = read_u32(W29_F4_MOTION_TABLE + row + 0x18);
     let f = read_u32(W29_F4_MOTION_TABLE + row + 0x1C);
-    write_u32(this + 0xE4, read_u32(W29_F4_MOTION_TABLE + row + 4));
-    write_u32(this + 0xEC, a);
-    write_u32(this + 0xF0, b);
-    write_u32(this + 0xF4, zero);
-    write_u32(this + 0xF8, c);
-    write_u32(this + 0xFC, d);
-    write_u32(this + 0x100, zero);
-    write_u32(this + 0x104, e);
-    write_u32(this + 0x108, f);
-    write_u32(this + 0x10C, zero);
+    eff_ice_frag.set_unk_e4(read_u32(W29_F4_MOTION_TABLE + row + 4));
+    eff_ice_frag.set_unk_ec(a);
+    eff_ice_frag.set_unk_f0(b);
+    eff_ice_frag.set_unk_f4(zero);
+    eff_ice_frag.set_unk_f8(c);
+    eff_ice_frag.set_unk_fc(d);
+    eff_ice_frag.set_unk_100(zero);
+    eff_ice_frag.set_unk_104(e);
+    eff_ice_frag.set_unk_108(f);
+    eff_ice_frag.set_unk_10c(zero);
 }
 
 // ---------------------------------------------------------------------------
@@ -289,7 +293,7 @@ pub unsafe fn stage_block_four_segment_motion_init(this: usize) {
 /// # Confidence
 /// high - literal zero fill.
 pub unsafe fn stage_block_four_segment_angles_clear(this: usize) {
-    let mut cursor = this + 0x110;
+    let mut cursor = this + DEffIceFrag::OFFSET_UNK_110;
     for _ in 0..12 {
         write_u16(cursor, 0);
         cursor += 2;
@@ -322,37 +326,38 @@ pub unsafe fn stage_block_four_segment_angles_clear(this: usize) {
 /// # Confidence
 /// high - every offset and both angle steps are literal.
 pub unsafe fn stage_block_four_segment_advance(this: usize) {
+    let eff_ice_frag = DEffIceFrag::at(this);
     let threshold = read_f32(W29_F_ZERO);
     for i in 0..2usize {
         let pos = this + i * 0x18;
         let ang = this + i * 0x0C;
-        let mut vy = read_f32(pos + 0xE4) + read_f32(this + 0x3C);
-        write_f32(pos + 0xE4, vy);
-        if vy < read_f32(this + 0x20) {
-            vy = read_f32(this + 0x20);
-            write_f32(pos + 0xE4, vy);
+        let mut vy = SIceFragSegmentS::at(pos as usize).speed_y() + eff_ice_frag.unk_3c();
+        SIceFragSegmentS::at(pos as usize).set_speed_y(vy);
+        if vy < eff_ice_frag.unk_20() {
+            vy = eff_ice_frag.unk_20();
+            SIceFragSegmentS::at(pos as usize).set_speed_y(vy);
         }
-        write_f32(pos + 0xB0, read_f32(pos + 0xB0) + read_f32(pos + 0xE0));
-        write_f32(pos + 0xB4, read_f32(pos + 0xB4) + vy);
-        write_f32(pos + 0xB8, read_f32(pos + 0xB8) + read_f32(pos + 0xE8));
-        if read_f32(pos + 0xE0) < threshold {
-            write_u16(ang + 0x114, read_u16(ang + 0x114).wrapping_add(0x600));
+        SIceFragSegmentS::at(pos as usize).set_pos_x(SIceFragSegmentS::at(pos as usize).pos_x() + SIceFragSegmentS::at(pos as usize).speed_x());
+        SIceFragSegmentS::at(pos as usize).set_pos_y(SIceFragSegmentS::at(pos as usize).pos_y() + vy);
+        SIceFragSegmentS::at(pos as usize).set_pos_z(SIceFragSegmentS::at(pos as usize).pos_z() + SIceFragSegmentS::at(pos as usize).speed_z());
+        if SIceFragSegmentS::at(pos as usize).speed_x() < threshold {
+            DEffIceFrag::at(ang as usize).set_unk_114(DEffIceFrag::at(ang as usize).unk_114().wrapping_add(0x600));
         } else {
-            write_u16(ang + 0x114, read_u16(ang + 0x114).wrapping_sub(0x600));
+            DEffIceFrag::at(ang as usize).set_unk_114(DEffIceFrag::at(ang as usize).unk_114().wrapping_sub(0x600));
         }
-        let mut vy = read_f32(pos + 0xF0) + read_f32(this + 0x3C);
-        write_f32(pos + 0xF0, vy);
-        if vy < read_f32(this + 0x20) {
-            vy = read_f32(this + 0x20);
-            write_f32(pos + 0xF0, vy);
+        let mut vy = SIceFragSegmentS::at(pos as usize).unk_f0() + eff_ice_frag.unk_3c();
+        SIceFragSegmentS::at(pos as usize).set_unk_f0(vy);
+        if vy < eff_ice_frag.unk_20() {
+            vy = eff_ice_frag.unk_20();
+            SIceFragSegmentS::at(pos as usize).set_unk_f0(vy);
         }
-        write_f32(pos + 0xBC, read_f32(pos + 0xBC) + read_f32(pos + 0xEC));
-        write_f32(pos + 0xC0, read_f32(pos + 0xC0) + vy);
-        write_f32(pos + 0xC4, read_f32(pos + 0xC4) + read_f32(pos + 0xF4));
-        if read_f32(pos + 0xEC) < threshold {
-            write_u16(ang + 0x11A, read_u16(ang + 0x11A).wrapping_add(0x600));
+        SIceFragSegmentS::at(pos as usize).set_unk_bc(SIceFragSegmentS::at(pos as usize).unk_bc() + SIceFragSegmentS::at(pos as usize).unk_ec());
+        SIceFragSegmentS::at(pos as usize).set_unk_c0(SIceFragSegmentS::at(pos as usize).unk_c0() + vy);
+        SIceFragSegmentS::at(pos as usize).set_unk_c4(SIceFragSegmentS::at(pos as usize).unk_c4() + SIceFragSegmentS::at(pos as usize).unk_f4());
+        if SIceFragSegmentS::at(pos as usize).unk_ec() < threshold {
+            DEffIceFrag::at(ang as usize).set_unk_11a(DEffIceFrag::at(ang as usize).unk_11a().wrapping_add(0x600));
         } else {
-            write_u16(ang + 0x11A, read_u16(ang + 0x11A).wrapping_sub(0x600));
+            DEffIceFrag::at(ang as usize).set_unk_11a(DEffIceFrag::at(ang as usize).unk_11a().wrapping_sub(0x600));
         }
     }
 }
@@ -387,16 +392,17 @@ pub unsafe fn stage_block_four_segment_advance(this: usize) {
 /// # Confidence
 /// high - every immediate was read from the shipped ELF.
 pub unsafe fn stage_block_four_segment_construct(this: usize) {
+    let eff_ice_frag = DEffIceFrag::at(this);
     // observed: the original calls `FUN_800912A0()` with `this` still in r3;
     // that helper preserves r3 through its prologue.
     ice_piece_models_load(this);
     let one = read_u32(W31_F_ONE_E);
-    write_u32(this + 0x28, one);
-    write_u32(this + 0x2C, one);
-    write_u32(this + 0x30, one);
-    write_u16(this + 0x48, 0xF0);
-    write_u32(this + 0x3C, read_u32(W31_F_MINUS_01875));
-    write_u32(this + 0x20, read_u32(W31_F_MINUS_FOUR));
+    eff_ice_frag.set_unk_28(one);
+    eff_ice_frag.set_unk_2c(one);
+    eff_ice_frag.set_unk_30(one);
+    eff_ice_frag.set_unk_48(0xF0);
+    write_u32(this + DEffIceFrag::OFFSET_UNK_3C, read_u32(W31_F_MINUS_01875));
+    write_u32(this + DEffIceFrag::OFFSET_UNK_20, read_u32(W31_F_MINUS_FOUR));
     stage_block_four_segment_reset(this);
     stage_block_four_segment_motion_init(this);
     stage_block_four_segment_angles_clear(this);

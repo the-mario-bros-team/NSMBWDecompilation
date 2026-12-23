@@ -35,12 +35,12 @@ use crate::game::bosses::*;
 pub unsafe fn fn_80c2e4d0(this: usize) -> usize {
     platform::call1(0x8009_AD30, this as u32);
     platform::write_u32(this + DActor::OFFSET_VPTR, crate::platform::rel(0x80C6_3AA4));
-    platform::call1(0x802D_7AA0, (this + DaEnBossKoopaJrA::OFFSET_UNK_C60) as u32);
-    DaEnBossKoopaJrA::at(this).set_unk_c60(crate::platform::rel(0x80C5_A938));
+    platform::call1(0x802D_7AA0, (this + DaEnBossKoopaJrA::OFFSET_EFFECT) as u32);
+    DaEnBossKoopaJrA::at(this).set_effect(crate::platform::rel(0x80C5_A938));
     DEnBossKoopaJrBase::at(this).set_unk_6a8(crate::platform::rel(0x80C6_3A38));
     DEnBossKoopaJrBase::at(this).set_unk_6ac(crate::platform::rel(0x80C6_3A50));
-    DEnBossKoopaJrBase::at(this).set_unk_6b0(crate::platform::rel(0x80C6_3A50));
-    DEnBossKoopaJrBase::at(this).set_unk_6b4(0);
+    DEnBossKoopaJrBase::at(this).set_tex_srt_name(crate::platform::rel(0x80C6_3A50));
+    DEnBossKoopaJrBase::at(this).set_clr_anim_name(0);
     this
 }
 
@@ -74,9 +74,9 @@ pub unsafe fn fn_80c2e4d0(this: usize) -> usize {
 /// memory because their numeric values are not in the export.
 pub unsafe fn fn_80c2f0c0(actor: usize) {
     let a = actor as u32;
-    let model = actor + DEnBossKoopaJrBase::OFFSET_UNK_604;
-    let anim = actor + DEnBossKoopaJrBase::OFFSET_UNK_644;
-    let root = actor + DEnBossKoopaJrBase::OFFSET_UNK_600;
+    let model = actor + DEnBossKoopaJrBase::OFFSET_MODEL_604;
+    let anim = actor + DEnBossKoopaJrBase::OFFSET_CHR_ANIM;
+    let root = actor + DEnBossKoopaJrBase::OFFSET_RES_FILE_600;
 
     // observed: per-frame virtual model update before the state dispatch.
     vcall1(model, 0x1C, model as u32);
@@ -186,17 +186,17 @@ pub unsafe fn fn_80c2f0c0(actor: usize) {
 
                 let floor = platform::read_f32(crate::platform::rel(0x80C5_7F74));
                 let step = platform::read_f32(crate::platform::rel(0x80C5_7F84));
-                DaEnBossKoopaJrA::at(actor).set_unk_d74(floor);
+                DaEnBossKoopaJrA::at(actor).set_flight_time(floor);
                 let mut velocity = DBaseActor::at(actor as usize).speed().y();
                 let mut y = DBaseActor::at(actor as usize).pos().y();
                 while target_y <= y || floor <= velocity {
                     velocity += DBaseActor::at(actor as usize).gravity();
                     y += velocity;
-                    let elapsed = DaEnBossKoopaJrA::at(actor).unk_d74() + step;
-                    DaEnBossKoopaJrA::at(actor).set_unk_d74(elapsed);
+                    let elapsed = DaEnBossKoopaJrA::at(actor).flight_time() + step;
+                    DaEnBossKoopaJrA::at(actor).set_flight_time(elapsed);
                 }
                 DBaseActor::at(actor as usize).speed().set_x((target_x - DBaseActor::at(actor as usize).pos().x())
-                        / DaEnBossKoopaJrA::at(actor).unk_d74());
+                        / DaEnBossKoopaJrA::at(actor).flight_time());
 
                 platform::call1(0x8009_C810, a);
                 vcall3(actor + DEnBoss::OFFSET_SOUND, 0x24, a + 0x544, 0x59E, 0);
@@ -320,26 +320,26 @@ pub unsafe fn fn_80c2f0c0(actor: usize) {
 pub unsafe fn fn_80c2efe0(actor: usize) {
     let mut clip_word = crate::platform::GuestLocal::new( [platform::call2(
         0x8023_A0B0,
-        (actor + DEnBossKoopaJrBase::OFFSET_UNK_600) as u32,
+        (actor + DEnBossKoopaJrBase::OFFSET_RES_FILE_600) as u32,
         crate::platform::rel(0x80C6_3A5C), // observed: "prov"
     )]);
     platform::call4(
         0x8016_51F0,
-        (actor + DEnBossKoopaJrBase::OFFSET_UNK_644) as u32,
-        (actor + DEnBossKoopaJrBase::OFFSET_UNK_604) as u32,
+        (actor + DEnBossKoopaJrBase::OFFSET_CHR_ANIM) as u32,
+        (actor + DEnBossKoopaJrBase::OFFSET_MODEL_604) as u32,
         clip_word.as_mut_ptr() as u32,
         1,
     );
     call_f64_2(
         0x8016_9F80,
         platform::read_f32(crate::platform::rel(0x80C5_7FCC)) as f64,
-        (actor + DEnBossKoopaJrBase::OFFSET_UNK_604) as u32,
-        (actor + DEnBossKoopaJrBase::OFFSET_UNK_644) as u32,
+        (actor + DEnBossKoopaJrBase::OFFSET_MODEL_604) as u32,
+        (actor + DEnBossKoopaJrBase::OFFSET_CHR_ANIM) as u32,
     );
     call_f64_1(
         0x8016_80E0,
         platform::read_f32(crate::platform::rel(0x80C5_7F84)) as f64,
-        (actor + DEnBossKoopaJrBase::OFFSET_UNK_644) as u32,
+        (actor + DEnBossKoopaJrBase::OFFSET_CHR_ANIM) as u32,
     );
 
     let side = platform::call2(0x8009_6240, actor as u32, (actor + DBaseActor::OFFSET_POS) as u32) as u8;
@@ -399,12 +399,12 @@ pub unsafe fn fn_80c2e5c0(actor: usize) -> i32 {
     DaEnBossKoopaJrA::at(actor).set_unk_c44(zero);
     DaEnBossKoopaJrA::at(actor).set_unk_c40(zero);
     DaEnBossKoopaJrA::at(actor).set_unk_c3c(zero);
-    DaEnBossKoopaJrA::at(actor).set_unk_c50(zero);
-    DaEnBossKoopaJrA::at(actor).set_unk_c4c(zero);
-    DaEnBossKoopaJrA::at(actor).set_unk_c48(zero);
-    DaEnBossKoopaJrA::at(actor).set_unk_c5c(zero);
-    DaEnBossKoopaJrA::at(actor).set_unk_c58(zero);
-    DaEnBossKoopaJrA::at(actor).set_unk_c54(zero);
+    DaEnBossKoopaJrA::at(actor).set_dir_z(zero);
+    DaEnBossKoopaJrA::at(actor).set_dir_y(zero);
+    DaEnBossKoopaJrA::at(actor).set_dir_x(zero);
+    DaEnBossKoopaJrA::at(actor).set_far_z(zero);
+    DaEnBossKoopaJrA::at(actor).set_far_y(zero);
+    DaEnBossKoopaJrA::at(actor).set_far_x(zero);
 
     platform::call3(
         0x8008_C3E0,
@@ -414,7 +414,7 @@ pub unsafe fn fn_80c2e5c0(actor: usize) -> i32 {
     );
     DActor::at(actor as usize).cc().set_unk_9e(0);
     platform::call1(0x8008_C330, (actor + DActor::OFFSET_CC) as u32);
-    platform::call3(0x8000_D660, (actor + DEnBossKoopaJrBase::OFFSET_UNK_604) as u32, 3, 0);
+    platform::call3(0x8000_D660, (actor + DEnBossKoopaJrBase::OFFSET_MODEL_604) as u32, 3, 0);
 
     let reference_x = DaEnBossKoopaJrA::at(actor).unk_77c() - platform::read_f32(crate::platform::rel(0x80C5_7F78));
     let ahead = platform::read_f32(crate::platform::rel(0x80C5_7F80)) * platform::read_f32(crate::platform::rel(0x80C5_7F58));
@@ -423,7 +423,7 @@ pub unsafe fn fn_80c2e5c0(actor: usize) -> i32 {
     DaEnBossKoopaJrA::at(actor).set_unk_78c(reference_z);
     DBaseActor::at(actor as usize).pos().set_x(reference_x + ahead);
     DaEnBossKoopaJrA::at(actor).set_unk_7a0(DaEnBossKoopaJrA::at(actor).unk_780());
-    DaEnBossKoopaJrA::at(actor).set_unk_d74(platform::read_f32(crate::platform::rel(0x80C5_7F84)));
+    DaEnBossKoopaJrA::at(actor).set_flight_time(platform::read_f32(crate::platform::rel(0x80C5_7F84)));
 
     platform::call1(crate::platform::rel(0x80C2_E8D0), actor as u32);
     platform::call1(crate::platform::rel(0x80C2_E980), actor as u32);
@@ -483,7 +483,7 @@ pub unsafe fn fn_80c2edc0(point: usize, actor: usize) {
     let mut transform = crate::platform::GuestLocal::new( [0u64; 6]);
     platform::call3(
         0x8016_8180,
-        (actor + DEnBossKoopaJrBase::OFFSET_UNK_604) as u32,
+        (actor + DEnBossKoopaJrBase::OFFSET_MODEL_604) as u32,
         0x1E,
         transform.as_mut_ptr() as u32,
     );
@@ -492,15 +492,15 @@ pub unsafe fn fn_80c2edc0(point: usize, actor: usize) {
     let x = platform::read_f32(transform.as_ptr() as usize);
     let y = platform::read_f32(transform.as_ptr() as usize + 0x10);
     let z = platform::read_f32(transform.as_ptr() as usize + 0x20);
-    DaEnBossKoopaJrA::at(actor).set_unk_c48(x);
-    DaEnBossKoopaJrA::at(actor).set_unk_c4c(y);
-    DaEnBossKoopaJrA::at(actor).set_unk_c50(z);
-    platform::call1(0x8017_0980, (actor + DaEnBossKoopaJrA::OFFSET_UNK_C48) as u32);
+    DaEnBossKoopaJrA::at(actor).set_dir_x(x);
+    DaEnBossKoopaJrA::at(actor).set_dir_y(y);
+    DaEnBossKoopaJrA::at(actor).set_dir_z(z);
+    platform::call1(0x8017_0980, (actor + DaEnBossKoopaJrA::OFFSET_DIR_X) as u32);
     // observed: the listing reloads +0xC48..+0xC50 after 0x80170980 rewrites
     // them in place (normalised).
-    let x = DaEnBossKoopaJrA::at(actor).unk_c48();
-    let y = DaEnBossKoopaJrA::at(actor).unk_c4c();
-    let z = DaEnBossKoopaJrA::at(actor).unk_c50();
+    let x = DaEnBossKoopaJrA::at(actor).dir_x();
+    let y = DaEnBossKoopaJrA::at(actor).dir_y();
+    let z = DaEnBossKoopaJrA::at(actor).dir_z();
 
     let near = platform::read_f32(crate::platform::rel(0x80C5_7F50));
     let far = platform::read_f32(crate::platform::rel(0x80C5_7FC8));
@@ -510,9 +510,9 @@ pub unsafe fn fn_80c2edc0(point: usize, actor: usize) {
     platform::write_f32(point, near_x);
     platform::write_f32(point + 4, near_y);
     platform::write_f32(point + 8, base_z);
-    DaEnBossKoopaJrA::at(actor).set_unk_c54(near_x + x * far);
-    DaEnBossKoopaJrA::at(actor).set_unk_c58(near_y + y * far);
-    DaEnBossKoopaJrA::at(actor).set_unk_c5c(base_z + z * far);
+    DaEnBossKoopaJrA::at(actor).set_far_x(near_x + x * far);
+    DaEnBossKoopaJrA::at(actor).set_far_y(near_y + y * far);
+    DaEnBossKoopaJrA::at(actor).set_far_z(base_z + z * far);
 }
 
 /// Spawns the `0x128` companion object and places it above the actor.
@@ -554,7 +554,7 @@ pub unsafe fn fn_80c2e8d0(actor: usize) {
         0,
         0,
     ) as usize;
-    DEnBossKoopaJrBase::at(actor).set_unk_7a8(partner as u32);
+    DEnBossKoopaJrBase::at(actor).set_partner(partner as u32);
     platform::write_u32(partner + 0x738, actor as u32);
 
     let owner = class_call1(actor, 0x3F4, actor as u32) as usize;
@@ -754,8 +754,8 @@ pub unsafe fn fn_80c2e720(actor: usize) -> u32 {
 pub unsafe fn fn_80c2e550(this: usize, free_it: i32) -> usize {
     if this != 0 {
         // observed: `param_1 + 0xc60 != 0` is always true; kept as printed.
-        if this + DaEnBossKoopaJrA::OFFSET_UNK_C60 != 0 {
-            platform::call2(0x802D_7B20, (this + DaEnBossKoopaJrA::OFFSET_UNK_C60) as u32, 0);
+        if this + DaEnBossKoopaJrA::OFFSET_EFFECT != 0 {
+            platform::call2(0x802D_7B20, (this + DaEnBossKoopaJrA::OFFSET_EFFECT) as u32, 0);
         }
         platform::call2(0x8009_AF40, this as u32, 0);
         if free_it > 0 {
@@ -790,10 +790,10 @@ pub unsafe fn fn_80c2e550(this: usize, free_it: i32) -> usize {
 /// medium - the guard, the copy and the call are literal; `0x80162D00` is
 /// printed without arguments.
 pub unsafe fn fn_80c2ef60(actor: usize, point: usize) {
-    let partner = if DEnBossKoopaJrBase::at(actor).unk_7b0() == 0 {
+    let partner = if DEnBossKoopaJrBase::at(actor).base_id() == 0 {
         0
     } else {
-        platform::call1(0x8016_2D00, DEnBossKoopaJrBase::at(actor).unk_7b0()) as usize
+        platform::call1(0x8016_2D00, DEnBossKoopaJrBase::at(actor).base_id()) as usize
     };
     if partner != 0 {
         let local = crate::platform::GuestLocal::new( [
