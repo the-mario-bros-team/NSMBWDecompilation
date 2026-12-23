@@ -30220,13 +30220,13 @@ pub unsafe fn fn_800a5430() -> i32 {
 /// `stfs`/`fmr` bodies, so the `w223b_call_f32_*` helpers keep `f1` exact
 /// rather than widening to `f64`.
 pub unsafe fn fn_800a44e0(this: usize, value: u32) {
-    let face = platform::call2(W104_ANM_LOAD, (this + DEnJrClownBase::OFFSET_UNK_540) as u32, S_FACE_A223 as u32);
+    let face = platform::call2(W104_ANM_LOAD, (this + DEnJrClownBase::OFFSET_RES_FILE) as u32, S_FACE_A223 as u32);
     DEnJrClownBase::at(this).set_unk_5e8(face);
     let mut entry = crate::platform::GuestLocal::new( [face]);
     platform::call5(
         W104_ANM_ATTACH,
         (this + 0x5EC) as u32,
-        (this + DEnJrClownBase::OFFSET_UNK_544) as u32,
+        (this + DEnJrClownBase::OFFSET_MODEL) as u32,
         entry.as_mut_ptr() as u32,
         0,
         1,
@@ -30357,21 +30357,21 @@ pub(crate) const W259A_FN_ANM_RESET: usize = 0x8016_6110;
 /// the `f32`-exact shims because the callees store `f1` directly.
 pub unsafe fn fn_800a45b0(this: usize) {
     let jr_clown_base = DEnJrClownBase::at(this);
-    let wink = platform::call2(W104_ANM_LOAD, (this + DEnJrClownBase::OFFSET_UNK_540) as u32, W259A_S_WINK as u32);
+    let wink = platform::call2(W104_ANM_LOAD, (this + DEnJrClownBase::OFFSET_RES_FILE) as u32, W259A_S_WINK as u32);
     jr_clown_base.set_unk_5e8(wink);
     let mut entry = crate::platform::GuestLocal::new( [wink]);
     platform::call5(
         W104_ANM_ATTACH,
         (this + 0x5EC) as u32,
-        (this + DEnJrClownBase::OFFSET_UNK_544) as u32,
+        (this + DEnJrClownBase::OFFSET_MODEL) as u32,
         entry.as_mut_ptr() as u32,
         0,
         1,
     );
-    let part_vtable = jr_clown_base.unk_544() as usize;
+    let part_vtable = jr_clown_base.model() as usize;
     platform::call2(
         read_u32(part_vtable + 0x18) as usize,
-        (this + DEnJrClownBase::OFFSET_UNK_544) as u32,
+        (this + DEnJrClownBase::OFFSET_MODEL) as u32,
         (this + 0x5EC) as u32,
     );
 
@@ -30594,12 +30594,12 @@ pub unsafe fn fn_800a68c0() -> i32 {
 /// directly, so the `f32`-exact shim is used.
 pub unsafe fn fn_800a4ce0(this: usize) {
     let damage =
-        platform::call2(FN_8023A190_A223, (this + DEnJrClownBase::OFFSET_UNK_540) as u32, S_DAMAGE_A223 as u32);
+        platform::call2(FN_8023A190_A223, (this + DEnJrClownBase::OFFSET_RES_FILE) as u32, S_DAMAGE_A223 as u32);
     let mut entry = crate::platform::GuestLocal::new( [damage]);
     platform::call5(
         FN_80165FD0_A223,
         (this + 0x5BC) as u32,
-        (this + DEnJrClownBase::OFFSET_UNK_544) as u32,
+        (this + DEnJrClownBase::OFFSET_MODEL) as u32,
         entry.as_mut_ptr() as u32,
         0,
         0,
@@ -30607,7 +30607,7 @@ pub unsafe fn fn_800a4ce0(this: usize) {
     let part_vtable = DEnJrClownBase::at(this).unk_544() as usize;
     platform::call2(
         read_u32(part_vtable + 0x18) as usize,
-        (this + DEnJrClownBase::OFFSET_UNK_544) as u32,
+        (this + DEnJrClownBase::OFFSET_MODEL) as u32,
         (this + 0x5BC) as u32,
     );
     let _ = w223b_call_f32_ptr2(
@@ -35098,7 +35098,7 @@ pub unsafe fn fn_800b7a20(this: usize) {
     let hana_body_base = DHanaBodyBase::at(this);
     let zero = read_f32(B278_F_ZERO);
     let velocity_z = read_f32(B279_F_VELOCITY_Z);
-    let x = hana_body_base.pos();
+    let x = hana_body_base.pos().x();
     let y = hana_body_base.pos_y();
     let z = hana_body_base.pos_z();
     hana_body_base.set_vel_x(zero);
@@ -35147,7 +35147,7 @@ pub unsafe fn fn_800b7a50(this: usize) {
     let hana_body_base = DHanaBodyBase::at(this);
     let zero = read_f32(B278_F_ZERO);
     let velocity_z = read_f32(B279_F_VELOCITY_Z);
-    let x = hana_body_base.pos();
+    let x = hana_body_base.pos().x();
     let y = hana_body_base.pos_y();
     let z = hana_body_base.pos_z();
     hana_body_base.set_vel_x(zero);
