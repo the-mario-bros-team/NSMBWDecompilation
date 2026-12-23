@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActor, DBaseActor, DBg, DEn, DaAutoScroolSwich, FBase, SSceneColliderS};
 use crate::game::bases::*;
 
 
@@ -37,16 +38,16 @@ use crate::game::bases::*;
 /// medium - the gate, the two arguments of `0x80166EF0` and the vtable slot are
 /// literal; the animation name is a runtime-built BSS string.
 pub unsafe fn fn_8064ac90(this: usize) {
-    if platform::read_u32(this + 0x764) != 0 {
+    if DaAutoScroolSwich::at(this).unk_764() != 0 {
         return;
     }
     call_f32_u32x2(
         0x8016_6EF0,
         platform::read_f32(crate::platform::rel(0x807C_8588)), // 0.0
-        (this + 0x704) as u32,
+        (this + DaAutoScroolSwich::OFFSET_UNK_704) as u32,
         0u32,
     );
-    let vtable = platform::read_u32(this + 0x60) as usize;
+    let vtable = platform::read_u32(this + DEn::OFFSET_VPTR) as usize;
     abi_call2!(ptr_at(vtable + 0xD4), this, crate::platform::rel(0x8082_7F90u32));
 }
 
@@ -85,9 +86,10 @@ pub unsafe fn fn_8064ac90(this: usize) {
 /// # Confidence
 /// high - both resource strings and every call are explicit.
 pub unsafe fn fn_8064a6d0(actor: usize) {
+    let auto_scrool_swich = DaAutoScroolSwich::at(actor);
     abi_call5!(
         0x8006_90C0,
-        actor + 0x6A0,
+        actor + DaAutoScroolSwich::OFFSET_UNK_6A0,
         0xFFFF_FFFF,
         platform::read_u32(0x8037_7C48),
         0,
@@ -101,56 +103,56 @@ pub unsafe fn fn_8064a6d0(actor: usize) {
         crate::platform::rel(0x807E_39A0u32),
         crate::platform::rel(0x807E_3988u32)
     );
-    platform::write_u32(actor + 0x6BC, resource);
+    auto_scrool_swich.set_unk_6bc(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + 0x6BC, crate::platform::rel(0x807E_39A0u32));
+    let model = abi_call2!(0x8023_9E30, actor + DaAutoScroolSwich::OFFSET_UNK_6BC, crate::platform::rel(0x807E_39A0u32));
     let mut binding = crate::platform::GuestLocal::new( [0u32; 4]);
     binding[0] = model;
     abi_call6!(
         0x8016_9D90,
-        actor + 0x6C0,
+        actor + DaAutoScroolSwich::OFFSET_UNK_6C0,
         binding.as_mut_ptr() as u32,
-        actor + 0x6A0,
+        actor + DaAutoScroolSwich::OFFSET_UNK_6A0,
         0x23,
         1,
         0
     );
-    abi_call1!(0x8006_4BF0, actor + 0x6C0);
-    abi_call2!(0x8016_A000, actor + 0x6C0, actor + 0x698);
+    abi_call1!(0x8006_4BF0, actor + DaAutoScroolSwich::OFFSET_UNK_6C0);
+    abi_call2!(0x8016_A000, actor + DaAutoScroolSwich::OFFSET_UNK_6C0, actor + DaAutoScroolSwich::OFFSET_UNK_698);
 
     let mut animation = crate::platform::GuestLocal::new( [0u32; 4]);
-    animation[0] = abi_call2!(0x8023_A200, actor + 0x6BC, crate::platform::rel(0x807E_39A0u32));
-    platform::write_u32(actor + 0x700, animation[0]);
+    animation[0] = abi_call2!(0x8023_A200, actor + DaAutoScroolSwich::OFFSET_UNK_6BC, crate::platform::rel(0x807E_39A0u32));
+    auto_scrool_swich.set_unk_700(animation[0]);
     let mut second = crate::platform::GuestLocal::new( model);
     abi_call6!(
         0x8016_6830,
-        actor + 0x704,
+        actor + DaAutoScroolSwich::OFFSET_UNK_704,
         (second.as_mut_ptr() as *mut u32) as u32,
         (animation.as_mut_ptr().add(0) as *mut u32) as u32,
-        actor + 0x6A0,
+        actor + DaAutoScroolSwich::OFFSET_UNK_6A0,
         0,
         1
     );
     let mut first = crate::platform::GuestLocal::new( [0u32; 4]);
-    first[0] = platform::read_u32(actor + 0x700);
+    first[0] = auto_scrool_swich.unk_700();
     abi_call5!(
         0x8016_6BD0,
-        actor + 0x704,
-        actor + 0x6C0,
+        actor + DaAutoScroolSwich::OFFSET_UNK_704,
+        actor + DaAutoScroolSwich::OFFSET_UNK_6C0,
         first.as_mut_ptr() as u32,
         0,
         1
     );
     // observed: the C calls the vtable slot at +0x18 with (model, animation).
-    vmethod1(actor + 0x6C0, 0x18, (actor + 0x704) as u32);
+    vmethod1(actor + DaAutoScroolSwich::OFFSET_UNK_6C0, 0x18, (actor + DaAutoScroolSwich::OFFSET_UNK_704) as u32);
     // unknown: 0x80166F10 sets the animation playback speed from 0x807C8588.
     call_f32_u32x2(
         0x8016_6F10,
         platform::read_f32(crate::platform::rel(0x807C_8588)),
-        (actor + 0x704) as u32,
+        (actor + DaAutoScroolSwich::OFFSET_UNK_704) as u32,
         0
     );
-    abi_call1!(0x8006_90E0, actor + 0x6A0);
+    abi_call1!(0x8006_90E0, actor + DaAutoScroolSwich::OFFSET_UNK_6A0);
 }
 
 // ---------------------------------------------------------------------------
@@ -191,45 +193,44 @@ pub unsafe fn fn_8064a6d0(actor: usize) {
 /// from the table lookup, and `0x8064A6D0` is called with this actor because
 /// that is the only receiver in scope.
 pub unsafe fn fn_8064a290(this: usize) -> u32 {
-    let packed = platform::read_u32(this + 4);
-    platform::write_u8(this + 0x348, (packed & 0xF) as u8);
-    platform::write_u32(this + 0x778, (packed >> 4) & 0xF);
-    platform::write_u32(this + 0x77C, (packed >> 8) & 0xF);
-    platform::write_u16(
-        this + 0x758,
-        platform::read_u16(crate::platform::rel(0x807C_8568) + (packed & 0xF) as usize * 2),
-    );
+    let actor_view = DActor::at(this);
+    let auto_scrool_swich = DaAutoScroolSwich::at(this);
+    let packed = FBase::at(this).params();
+    actor_view.set_facing((packed & 0xF) as u8);
+    auto_scrool_swich.set_unk_778((packed >> 4) & 0xF);
+    auto_scrool_swich.set_unk_77c((packed >> 8) & 0xF);
+    auto_scrool_swich.set_unk_758(platform::read_u16(crate::platform::rel(0x807C_8568) + (packed & 0xF) as usize * 2));
     crate::platform::in_frame(crate::platform::rel(0x8064_A6D0u32), || fn_8064a6d0(this));
     let colour = platform::read_u32(crate::platform::rel(0x807C_8570));
-    platform::write_u32(this + 0xDC, colour);
-    platform::write_u32(this + 0xE0, colour);
-    platform::write_u32(this + 0xE4, colour);
+    platform::write_u32(this + DBaseActor::OFFSET_SCALE, colour);
+    platform::write_u32(this + DBaseActor::OFFSET_SCALE + 4, colour);
+    platform::write_u32(this + DBaseActor::OFFSET_SCALE + 8, colour);
     // unknown: 0x80021690 applies a double height to the actor.
-    call_f64_u32(0x8002_1690, platform::read_f32(this + 0xB0) as f64, this as u32);
-    platform::write_u32(this + 0x74C, colour);
-    platform::write_u32(this + 0x750, colour);
-    platform::write_u32(this + 0x754, colour);
+    call_f64_u32(0x8002_1690, DBaseActor::at(this).pos().y() as f64, this as u32);
+    auto_scrool_swich.set_unk_74c(colour);
+    auto_scrool_swich.set_unk_750(colour);
+    auto_scrool_swich.set_unk_754(colour);
     let highlight = platform::read_u32(crate::platform::rel(0x807C_8574));
     let shadow = platform::read_u32(crate::platform::rel(0x807C_8578));
-    platform::write_u32(this + 0x730, highlight);
-    platform::write_u32(this + 0x734, shadow);
-    platform::write_u32(this + 0x738, shadow);
-    platform::write_u32(this + 0x73C, highlight);
-    platform::write_u32(this + 0x740, 0x8002_0BF0);
-    platform::write_u32(this + 0x744, 0x8002_0E70);
-    platform::write_u32(this + 0x748, 0x8002_1010);
+    auto_scrool_swich.set_unk_730(highlight);
+    auto_scrool_swich.set_unk_734(shadow);
+    auto_scrool_swich.set_unk_738(shadow);
+    auto_scrool_swich.set_unk_73c(highlight);
+    auto_scrool_swich.set_unk_740(0x8002_0BF0);
+    auto_scrool_swich.set_unk_744(0x8002_0E70);
+    auto_scrool_swich.set_unk_748(0x8002_1010);
     // unknown: 0x8007FB10 builds the three-callback frame driver.
     abi_call6!(
         0x8007_FB10,
-        this + 0x534,
+        this + DaAutoScroolSwich::OFFSET_UNK_534,
         this,
-        this + 0x730,
+        this + DaAutoScroolSwich::OFFSET_UNK_730,
         3,
-        platform::read_u8(this + 0x38F),
-        this + 0x74C
+        actor_view.layer(),
+        this + DaAutoScroolSwich::OFFSET_UNK_74C
     );
-    abi_call1!(0x8007_F900, this + 0x534);
-    let vtable = platform::read_u32(this + 0x60) as usize;
+    abi_call1!(0x8007_F900, this + DaAutoScroolSwich::OFFSET_UNK_534);
+    let vtable = platform::read_u32(this + DEn::OFFSET_VPTR) as usize;
     let refresh = platform::read_u32(vtable + 0xD4) as usize;
     abi_call2!(refresh, this, crate::platform::rel(0x8082_7F90u32));
     1
@@ -262,15 +263,16 @@ pub unsafe fn fn_8064a290(this: usize) -> u32 {
 /// medium - every call and stack object is literal; the roles of the three
 /// rotation components follow the slot order of the three `0x8016Exx` setters.
 pub unsafe fn fn_8064a5f0(this: usize) {
+    let base_actor = DBaseActor::at(this);
     let mut position = crate::platform::GuestLocal::new( [
-        platform::read_f32(this + 0xAC),
-        platform::read_f32(this + 0xB0),
-        platform::read_f32(this + 0xB4),
+        base_actor.pos().x(),
+        base_actor.pos().y(),
+        base_actor.pos().z(),
     ]);
     let mut rotation = crate::platform::GuestLocal::new( [
-        platform::read_u16(this + 0x100),
-        platform::read_u16(this + 0x102),
-        platform::read_u16(this + 0x104),
+        (base_actor.angle().x() as u16),
+        (base_actor.angle().y() as u16),
+        (base_actor.angle().z() as u16),
     ]);
     // unknown: 0x80064AF0 snaps the position to the stage floor.
     abi_call3!(
@@ -284,17 +286,17 @@ pub unsafe fn fn_8064a5f0(this: usize) {
         position[0],
         position[1],
         position[2],
-        (this + 0x7C) as u32,
+        (this + DBaseActor::OFFSET_MATRIX) as u32,
     );
     let mut component = crate::platform::GuestLocal::new( [rotation[1]]);
-    abi_call2!(0x8016_EDD0, this + 0x7C, component.as_mut_ptr() as u32);
+    abi_call2!(0x8016_EDD0, this + DBaseActor::OFFSET_MATRIX, component.as_mut_ptr() as u32);
     component[0] = rotation[0];
-    abi_call2!(0x8016_ECB0, this + 0x7C, component.as_mut_ptr() as u32);
+    abi_call2!(0x8016_ECB0, this + DBaseActor::OFFSET_MATRIX, component.as_mut_ptr() as u32);
     component[0] = rotation[2];
-    abi_call2!(0x8016_EEF0, this + 0x7C, component.as_mut_ptr() as u32);
-    abi_call2!(0x8016_A170, this + 0x6C0, this + 0x7C);
-    abi_call2!(0x8016_A150, this + 0x6C0, this + 0xDC);
-    abi_call2!(0x8016_A1A0, this + 0x6C0, 0);
+    abi_call2!(0x8016_EEF0, this + DBaseActor::OFFSET_MATRIX, component.as_mut_ptr() as u32);
+    abi_call2!(0x8016_A170, this + DaAutoScroolSwich::OFFSET_UNK_6C0, this + DBaseActor::OFFSET_MATRIX);
+    abi_call2!(0x8016_A150, this + DaAutoScroolSwich::OFFSET_UNK_6C0, this + DBaseActor::OFFSET_SCALE);
+    abi_call2!(0x8016_A1A0, this + DaAutoScroolSwich::OFFSET_UNK_6C0, 0);
 }
 
 /// Destroys a resource owner, then releases it when the count is positive.
@@ -351,7 +353,7 @@ pub unsafe fn fn_8064b040(this: usize, amount: i32) -> usize {
 /// # Confidence
 /// high - one call, `li r3,1` and the frame restore are literal.
 pub unsafe fn fn_8064a4f0(this: usize) -> u32 {
-    abi_call1!(0x8007_F950, this + 0x534);
+    abi_call1!(0x8007_F950, this + DaAutoScroolSwich::OFFSET_UNK_534);
     1
 }
 
@@ -454,22 +456,22 @@ pub unsafe fn fn_8064a150() -> usize {
     if object != 0 {
         // observed: Ghidra drops the `this` argument of 0x80094E80.
         abi_call1!(0x8009_4E80, object);
-        platform::write_u32(object + 0x60, 0x8030_1EA8);
-        abi_call1!(0x8007_F7A0, object + 0x534);
-        platform::write_u32(object + 0x60, crate::platform::rel(0x807E_39AC));
-        platform::write_u32(object + 0x698, crate::platform::rel(0x807E_3C98));
+        platform::write_u32(object + DEn::OFFSET_VPTR, 0x8030_1EA8);
+        abi_call1!(0x8007_F7A0, object + DaAutoScroolSwich::OFFSET_UNK_534);
+        platform::write_u32(object + DEn::OFFSET_VPTR, crate::platform::rel(0x807E_39AC));
+        DaAutoScroolSwich::at(object as usize).set_unk_698(crate::platform::rel(0x807E_3C98));
         // observed: `+0x69C` is a self-pointer handed to `0x8016A000` later.
-        platform::write_u32(object + 0x69C, object as u32);
-        abi_call1!(0x8006_9020, object + 0x6A0);
-        platform::write_u32(object + 0x6BC, 0);
-        abi_call1!(0x8016_9CD0, object + 0x6C0);
-        platform::write_u32(object + 0x700, 0);
-        platform::write_u32(object + 0x704, 0x8032_95D8);
-        platform::write_u32(object + 0x708, 0);
-        platform::write_u32(object + 0x70C, 0);
-        abi_call1!(0x8016_A5E0, object + 0x710);
-        platform::write_u32(object + 0x704, 0x8032_9548);
-        platform::write_u32(object + 0x72C, 0);
+        DaAutoScroolSwich::at(object as usize).set_unk_69c(object as u32);
+        abi_call1!(0x8006_9020, object + DaAutoScroolSwich::OFFSET_UNK_6A0);
+        DaAutoScroolSwich::at(object as usize).set_unk_6bc(0);
+        abi_call1!(0x8016_9CD0, object + DaAutoScroolSwich::OFFSET_UNK_6C0);
+        DaAutoScroolSwich::at(object as usize).set_unk_700(0);
+        DaAutoScroolSwich::at(object as usize).set_unk_704(0x8032_95D8);
+        DaAutoScroolSwich::at(object as usize).set_unk_708(0);
+        DaAutoScroolSwich::at(object as usize).set_unk_70c(0);
+        abi_call1!(0x8016_A5E0, object + DaAutoScroolSwich::OFFSET_UNK_710);
+        DaAutoScroolSwich::at(object as usize).set_unk_704(0x8032_9548);
+        DaAutoScroolSwich::at(object as usize).set_unk_72c(0);
     }
     object
 }
@@ -506,13 +508,13 @@ pub unsafe fn fn_8064a150() -> usize {
 /// the early `li r3,0` exit is the only `return false`.
 pub unsafe fn fn_8064a820(this: usize) -> bool {
     let holder = platform::read_u32(0x8042_9D40) as usize;
-    let current = platform::read_u32(holder + 0x20) as usize;
+    let current = SSceneColliderS::at(holder as usize).unk_20() as usize;
 
     let mut claim = false;
     if current == 0 {
         claim = true;
     } else if current == this {
-        if platform::read_u32(this + 0x764) == 0 {
+        if DaAutoScroolSwich::at(this).unk_764() == 0 {
             claim = true;
         }
     } else {
@@ -524,7 +526,7 @@ pub unsafe fn fn_8064a820(this: usize) -> bool {
     }
 
     if claim {
-        platform::write_u32(holder + 0x20, this as u32);
+        SSceneColliderS::at(holder as usize).set_unk_20(this as u32);
     }
     claim
 }
@@ -564,46 +566,47 @@ pub unsafe fn fn_8064a820(this: usize) -> bool {
 /// The halfwords are signed on load and truncated on store, so the arithmetic
 /// is modelled as `i16` with a wrapping `u16` store.
 pub unsafe fn fn_8064a9e0(this: usize) {
-    if platform::read_u32(this + 0x768) == 0 {
+    let auto_scrool_swich = DaAutoScroolSwich::at(this);
+    if auto_scrool_swich.unk_768() == 0 {
         return;
     }
-    if platform::read_u32(this + 0x76C) == 0 {
-        let angle = platform::read_u16(this + 0x75C) as i16 as i32 + 0x400;
-        platform::write_u16(this + 0x75C, angle as u16);
-        let delta = if platform::read_u32(this + 0x77C) == 1 {
+    if auto_scrool_swich.unk_76c() == 0 {
+        let angle = auto_scrool_swich.unk_75c() as i16 as i32 + 0x400;
+        auto_scrool_swich.set_unk_75c(angle as u16);
+        let delta = if auto_scrool_swich.unk_77c() == 1 {
             -0x400
         } else {
             0x400
         };
-        let tilt = platform::read_u16(this + 0x758) as i16 as i32 + delta;
-        platform::write_u16(this + 0x758, tilt as u16);
-        if (platform::read_u16(this + 0x75C) as i16) < 0x4000 {
+        let tilt = auto_scrool_swich.unk_758() as i16 as i32 + delta;
+        auto_scrool_swich.set_unk_758(tilt as u16);
+        if (auto_scrool_swich.unk_75c() as i16) < 0x4000 {
             return;
         }
-        platform::write_u32(this + 0x76C, 1);
-        platform::write_u16(this + 0x758, platform::read_u16(this + 0x75A));
-        platform::write_u32(this + 0x774, 0);
-        platform::write_u32(this + 0x770, 0);
+        auto_scrool_swich.set_unk_76c(1);
+        auto_scrool_swich.set_unk_758(auto_scrool_swich.unk_75a());
+        auto_scrool_swich.set_unk_774(0);
+        auto_scrool_swich.set_unk_770(0);
         return;
     }
-    if platform::read_u32(this + 0x770) != 0 {
+    if auto_scrool_swich.unk_770() != 0 {
         return;
     }
-    let step = platform::read_i32(this + 0x774) + 1;
-    platform::write_u32(this + 0x774, step as u32);
+    let step = platform::read_i32(this + DaAutoScroolSwich::OFFSET_UNK_774) + 1;
+    auto_scrool_swich.set_unk_774(step as u32);
     if step == 1 {
-        let delta = if platform::read_u32(this + 0x77C) == 1 {
+        let delta = if auto_scrool_swich.unk_77c() == 1 {
             0x400
         } else {
             -0x400
         };
-        let tilt = platform::read_u16(this + 0x758) as i16 as i32 + delta;
-        platform::write_u16(this + 0x758, tilt as u16);
-        platform::write_u32(this + 0x770, 4);
+        let tilt = auto_scrool_swich.unk_758() as i16 as i32 + delta;
+        auto_scrool_swich.set_unk_758(tilt as u16);
+        auto_scrool_swich.set_unk_770(4);
         return;
     }
-    platform::write_u16(this + 0x758, platform::read_u16(this + 0x75A));
-    platform::write_u32(this + 0x768, 0);
+    auto_scrool_swich.set_unk_758(auto_scrool_swich.unk_75a());
+    auto_scrool_swich.set_unk_768(0);
 }
 
 /// Resets the lift/cart motion state and re-enters the action descriptor.
@@ -644,43 +647,40 @@ pub unsafe fn fn_8064a9e0(this: usize) {
 /// `+0x807C8568 = {49152,16384,32768,0,...}`) and the `addis 9` relocation of
 /// the global byte is literal.
 pub unsafe fn fn_8064aac0(this: usize) {
-    platform::write_f32(this + 0xB0, platform::read_f32(this + 0x630));
+    let auto_scrool_swich = DaAutoScroolSwich::at(this);
+    let actor = DActor::at(this);
+    let base_actor = DBaseActor::at(this);
+    base_actor.pos().set_y(auto_scrool_swich.unk_630());
     let one = platform::read_f32(crate::platform::rel(0x807C_8570));
-    platform::write_f32(this + 0xDC, one);
-    platform::write_f32(this + 0xE0, one);
-    platform::write_f32(this + 0xE4, one);
-    crate::platform::guest_fn!(0x8016_6EF0usize, fn(u32, u32, f32))((this + 0x704) as u32, 0, one);
-    platform::write_u32(this + 0x740, 0);
-    platform::write_u32(this + 0x744, 0);
-    platform::write_u32(this + 0x748, 0);
-    platform::write_u32(this + 0x574, 0);
-    platform::write_u32(this + 0x578, 0);
-    platform::write_u32(this + 0x57C, 0);
+    base_actor.scale().set_x(one);
+    base_actor.scale().set_y(one);
+    base_actor.scale().set_z(one);
+    crate::platform::guest_fn!(0x8016_6EF0usize, fn(u32, u32, f32))((this + DaAutoScroolSwich::OFFSET_UNK_704) as u32, 0, one);
+    auto_scrool_swich.set_unk_740(0);
+    auto_scrool_swich.set_unk_744(0);
+    auto_scrool_swich.set_unk_748(0);
+    auto_scrool_swich.set_unk_574(0);
+    auto_scrool_swich.set_unk_578(0);
+    auto_scrool_swich.set_unk_57c(0);
 
     let global = platform::read_u32(0x8042_9DD0) as usize;
-    platform::write_u8(
-        global + 0x900C4,
-        platform::read_u8(this + 0x348).wrapping_add(3),
-    );
+    DBg::at(global as usize).set_auto_scroll_axis_mask(actor.facing().wrapping_add(3));
 
-    if platform::read_i32(this + 0x778) == 1 {
-        platform::write_u32(this + 0x768, 1);
-        let index = platform::read_u8(this + 0x348) as usize;
-        let mapped = if platform::read_i32(this + 0x77C) == 0 {
+    if platform::read_i32(this + DaAutoScroolSwich::OFFSET_UNK_778) == 1 {
+        auto_scrool_swich.set_unk_768(1);
+        let index = actor.facing() as usize;
+        let mapped = if platform::read_i32(this + DaAutoScroolSwich::OFFSET_UNK_77C) == 0 {
             platform::read_u8(crate::platform::rel(0x807C_858C) + index)
         } else {
             platform::read_u8(crate::platform::rel(0x807C_8590) + index)
         };
-        platform::write_u8(this + 0x348, mapped);
-        platform::write_u32(this + 0x76C, 0);
-        platform::write_u16(
-            this + 0x75A,
-            platform::read_u16(crate::platform::rel(0x807C_8568) + index * 2),
-        );
-        platform::write_u16(this + 0x75C, 0);
+        actor.set_facing(mapped);
+        auto_scrool_swich.set_unk_76c(0);
+        auto_scrool_swich.set_unk_75a(platform::read_u16(crate::platform::rel(0x807C_8568) + index * 2));
+        auto_scrool_swich.set_unk_75c(0);
     }
 
-    let action = ptr_at(ptr_at(this + 0x60) + 0xD4);
+    let action = ptr_at(ptr_at(this + DEn::OFFSET_VPTR) + 0xD4);
     abi_call2!(action, this, crate::platform::rel(0x8082_7FD0u32));
 }
 

@@ -91,14 +91,14 @@ pub unsafe fn fn_8071d500(this: usize) {
                 if DaObjWendy::at(this).unk_1a488() >= 150 {
                     // observed: the screen handle is a four-byte local the
                     // camera-pair helper receives by address.
-                    let handle = abi_call2!(0x8023_A270, this + DaObjWendy::OFFSET_UNK_1A4B8, crate::platform::rel(0x8080_9560u32));
+                    let handle = abi_call2!(0x8023_A270, this + DaObjWendy::OFFSET_RES_FILE_1A4B8, crate::platform::rel(0x8080_9560u32));
                     let mut handle_slot = crate::platform::GuestLocal::new( handle);
                     call_f32x2_u32x5(
                         0x800E_7A80,
                         0.0,
                         1.0,
-                        (this + DaObjWendy::OFFSET_UNK_1A4C0) as u32,
-                        (this + DaObjWendy::OFFSET_UNK_1A540) as u32,
+                        (this + DaObjWendy::OFFSET_MODEL_1A4C0) as u32,
+                        (this + DaObjWendy::OFFSET_TEX_SRT_ANIM) as u32,
                         (handle_slot.as_mut_ptr() as *mut u32) as u32,
                         0,
                         0,
@@ -117,8 +117,8 @@ pub unsafe fn fn_8071d500(this: usize) {
             }
         }
         2 => {
-            vmethod0(this + DaObjWendy::OFFSET_UNK_1A4C0, 0x1C);
-            vmethod0(this + DaObjWendy::OFFSET_UNK_1A540, 0x14);
+            vmethod0(this + DaObjWendy::OFFSET_MODEL_1A4C0, 0x1C);
+            vmethod0(this + DaObjWendy::OFFSET_TEX_SRT_ANIM, 0x14);
             let velocity = DaObjWendy::at(this).unk_1a498() + -0.3;
             DaObjWendy::at(this).set_unk_1a498(velocity);
             if velocity < -20.0 {
@@ -134,8 +134,8 @@ pub unsafe fn fn_8071d500(this: usize) {
             }
         }
         3 => {
-            vmethod0(this + DaObjWendy::OFFSET_UNK_1A4C0, 0x1C);
-            vmethod0(this + DaObjWendy::OFFSET_UNK_1A540, 0x14);
+            vmethod0(this + DaObjWendy::OFFSET_MODEL_1A4C0, 0x1C);
+            vmethod0(this + DaObjWendy::OFFSET_TEX_SRT_ANIM, 0x14);
             let reference = platform::read_u32(0x8042_9E00) as usize;
             let vec = [
                 call_f32_0(0x800B_30C0),
@@ -149,8 +149,8 @@ pub unsafe fn fn_8071d500(this: usize) {
             }
         }
         4 => {
-            vmethod0(this + DaObjWendy::OFFSET_UNK_1A4C0, 0x1C);
-            vmethod0(this + DaObjWendy::OFFSET_UNK_1A540, 0x14);
+            vmethod0(this + DaObjWendy::OFFSET_MODEL_1A4C0, 0x1C);
+            vmethod0(this + DaObjWendy::OFFSET_TEX_SRT_ANIM, 0x14);
             DaObjWendy::at(this).set_unk_1a490(DaObjWendy::at(this).unk_1a490() + DaObjWendy::at(this).unk_1a498());
             let reference = platform::read_u32(0x8042_9E00) as usize;
             let vec = [
@@ -723,7 +723,7 @@ pub unsafe fn fn_8071ebf0(interface: usize, object: u32) -> u32 {
 pub unsafe fn fn_8071cc00(actor: usize) {
     abi_call5!(
         0x8006_90C0,
-        actor + DaObjWendy::OFFSET_UNK_1A49C,
+        actor + DaObjWendy::OFFSET_ALLOCATOR,
         0xFFFF_FFFF,
         platform::read_u32(0x8037_7C48),
         0,
@@ -737,30 +737,30 @@ pub unsafe fn fn_8071cc00(actor: usize) {
         crate::platform::rel(0x8080_9560u32),
         crate::platform::rel(0x8080_9544u32)
     );
-    DaObjWendy::at(actor).set_unk_1a4b8(screen_resource);
+    DaObjWendy::at(actor).set_res_file_1a4b8(screen_resource);
 
-    let screen = abi_call2!(0x8023_9E30, actor + DaObjWendy::OFFSET_UNK_1A4B8, crate::platform::rel(0x8080_9560u32));
+    let screen = abi_call2!(0x8023_9E30, actor + DaObjWendy::OFFSET_RES_FILE_1A4B8, crate::platform::rel(0x8080_9560u32));
     let mut screen_binding = crate::platform::GuestLocal::new( [screen]);
     abi_call6!(
         0x8016_9D90,
-        actor + DaObjWendy::OFFSET_UNK_1A4C0,
+        actor + DaObjWendy::OFFSET_MODEL_1A4C0,
         screen_binding.as_mut_ptr() as u32,
-        actor + DaObjWendy::OFFSET_UNK_1A49C,
+        actor + DaObjWendy::OFFSET_ALLOCATOR,
         0x224,
         1,
         0
     );
-    abi_call1!(0x8006_4BF0, actor + DaObjWendy::OFFSET_UNK_1A4C0);
+    abi_call1!(0x8006_4BF0, actor + DaObjWendy::OFFSET_MODEL_1A4C0);
 
-    let magic = abi_call2!(0x8023_A270, actor + DaObjWendy::OFFSET_UNK_1A4B8, crate::platform::rel(0x8080_9560u32));
+    let magic = abi_call2!(0x8023_A270, actor + DaObjWendy::OFFSET_RES_FILE_1A4B8, crate::platform::rel(0x8080_9560u32));
     let mut magic_screen = crate::platform::GuestLocal::new( [screen]);
     let mut magic_source = crate::platform::GuestLocal::new( [magic]);
     abi_call6!(
         0x8016_7420,
-        actor + DaObjWendy::OFFSET_UNK_1A540,
+        actor + DaObjWendy::OFFSET_TEX_SRT_ANIM,
         magic_screen.as_mut_ptr() as u32,
         magic_source.as_mut_ptr() as u32,
-        actor + DaObjWendy::OFFSET_UNK_1A49C,
+        actor + DaObjWendy::OFFSET_ALLOCATOR,
         0,
         1
     );
@@ -771,25 +771,25 @@ pub unsafe fn fn_8071cc00(actor: usize) {
         crate::platform::rel(0x8080_958Cu32),
         crate::platform::rel(0x8080_9570u32)
     );
-    DaObjWendy::at(actor).set_unk_1a4bc(plate_resource);
+    DaObjWendy::at(actor).set_res_file_1a4bc(plate_resource);
 
-    let plate = abi_call2!(0x8023_9E30, actor + DaObjWendy::OFFSET_UNK_1A4BC, crate::platform::rel(0x8080_958Cu32));
+    let plate = abi_call2!(0x8023_9E30, actor + DaObjWendy::OFFSET_RES_FILE_1A4BC, crate::platform::rel(0x8080_958Cu32));
     let mut plate_binding = crate::platform::GuestLocal::new( [plate]);
     abi_call6!(
         0x8016_9D90,
-        actor + DaObjWendy::OFFSET_UNK_1A500,
+        actor + DaObjWendy::OFFSET_MODEL_1A500,
         plate_binding.as_mut_ptr() as u32,
-        actor + DaObjWendy::OFFSET_UNK_1A49C,
+        actor + DaObjWendy::OFFSET_ALLOCATOR,
         0x120,
         1,
         0
     );
-    abi_call1!(0x8006_4BF0, actor + DaObjWendy::OFFSET_UNK_1A500);
+    abi_call1!(0x8006_4BF0, actor + DaObjWendy::OFFSET_MODEL_1A500);
 
     let mut plate_slot = crate::platform::GuestLocal::new( [plate]);
     let entry = abi_call2!(0x8023_B760, plate_slot.as_mut_ptr() as u32, crate::platform::rel(0x8080_95A0u32));
     DaObjWendy::at(actor).set_unk_1a599(platform::read_u32(entry as usize + 0xC) as u8);
-    abi_call1!(0x8006_90E0, actor + DaObjWendy::OFFSET_UNK_1A49C);
+    abi_call1!(0x8006_90E0, actor + DaObjWendy::OFFSET_ALLOCATOR);
 }
 
 /// Rebuilds the two part transforms of the `+0x1A4xx` effect block.
@@ -983,7 +983,7 @@ pub unsafe fn fn_8071d120(t: f32, from: usize, to: usize) -> u32 {
 pub unsafe fn fn_8071d340(this: usize) -> u32 {
     for index in 0..2usize {
         if platform::read_u8(this + DaObjWendy::OFFSET_UNK_1A59A + index) != 0 {
-            vmethod0(this + DaObjWendy::OFFSET_UNK_1A4C0 + index * 0x40, 0x14);
+            vmethod0(this + DaObjWendy::OFFSET_MODEL_1A4C0 + index * 0x40, 0x14);
         }
     }
 

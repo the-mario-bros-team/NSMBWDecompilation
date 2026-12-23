@@ -1,0 +1,49 @@
+{
+  "name": "sLiftCell_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 108,
+      "size": 4,
+      "type": "u32",
+      "name": "reference_word_a",
+      "evidence": "fn_800be880 passes this + 0x6C as the reference; fn_800bec00 writes it"
+    },
+    {
+      "offset": 112,
+      "size": 4,
+      "type": "u32",
+      "name": "reference_word_b",
+      "evidence": "fn_800bec00 writes this word"
+    },
+    {
+      "offset": 116,
+      "size": 4,
+      "type": "u32",
+      "name": "reference_word_c",
+      "evidence": "fn_800bec00 writes this word"
+    },
+    {
+      "offset": 120,
+      "size": 4,
+      "type": "f32",
+      "name": "origin_x",
+      "evidence": "fn_800be880 reads the origin x here"
+    },
+    {
+      "offset": 124,
+      "size": 4,
+      "type": "f32",
+      "name": "origin_y",
+      "evidence": "fn_800be880 reads the origin y here; fn_800bec00 writes it"
+    },
+    {
+      "offset": 128,
+      "size": 4,
+      "type": "f32",
+      "name": "origin_z",
+      "evidence": "fn_800bec00 writes the tail word here; fn_800be880 reads the origin z"
+    }
+  ]
+}

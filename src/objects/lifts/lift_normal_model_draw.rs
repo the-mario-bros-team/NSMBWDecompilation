@@ -6,6 +6,8 @@
 #![allow(unused_imports)]
 
 use crate::game::stage::*;
+use crate::game::layouts::{DActor, DBase, DBaseActor};
+use crate::game::layouts::{DaLiftNormalModelDraw};
 
 
 // ---------------------------------------------------------------------------
@@ -40,7 +42,7 @@ use crate::game::stage::*;
 pub unsafe fn fn_800c0540(actor: usize) {
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(f32::from_bits(crate::game::layouts::DBaseActor::at(actor as usize).scale().z().to_bits()));
     crate::game::layouts::DBaseActor::at(actor as usize).speed_target().set_x(f32::from_bits(crate::game::layouts::DBaseActor::at(actor as usize).speed().x().to_bits()));
-    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(crate::game::layouts::DBaseActor::at(actor as usize).scale().y() + read_f32(W71_F_687C) * read_f32(actor + 0x128));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(crate::game::layouts::DBaseActor::at(actor as usize).scale().y() + read_f32(W71_F_687C) * read_f32(actor + DActor::OFFSET_UNK_128));
 }
 
 // ---------------------------------------------------------------------------
@@ -79,7 +81,7 @@ pub unsafe fn fn_800c0540(actor: usize) {
 /// # Confidence
 /// high - the three table bases, the strides and all eight calls are literal.
 pub unsafe fn fn_800c0310(this: usize) {
-    let kind = read_i32(this + 0x130) as usize;
+    let kind = read_i32(this + DActor::OFFSET_UNK_130) as usize;
     let archive = read_u32(G_ARC_MANAGER) as usize + 4;
     let resource = platform::call3(
         W85_ARC_LOAD,
@@ -183,7 +185,7 @@ pub unsafe fn fn_800c0440(this: usize) {
     let base = block.as_mut_ptr() as usize;
     // observed: only the type-record word of the argument struct is stored.
     write_u32(base, W85_TYPE_802F8FF0 as u32);
-    let candidate = read_u32(this + 0x64);
+    let candidate = read_u32(this + DBase::OFFSET_OWNER_SET);
     let mut matched = false;
     if candidate != 0 {
         let vtable = read_u32(candidate as usize) as usize;
@@ -198,7 +200,7 @@ pub unsafe fn fn_800c0440(this: usize) {
     write_u32(base + 4, platform::call2(W85_ITER_WORD_B, (base + 0x40) as u32, 0));
     let build = crate::platform::guest_fn!(W85_MTX_SCALE, fn(f32, f32, f32, *mut u8));
     build(
-        read_f32(this + 0x124),
+        read_f32(this + DBaseActor::OFFSET_DRAW_ENABLED),
         read_f32(W85_F_6880),
         read_f32(W85_F_6880),
         block.as_mut_ptr().add(0x10),
@@ -254,10 +256,10 @@ pub unsafe fn fn_800c0440(this: usize) {
 /// medium - every offset, constant and sign is literal; the two `GQR3`
 /// dequantisation blocks are reproduced as a plain `i16` to `f32` cast.
 pub unsafe fn fn_800c0570(this: usize, point: usize, flag: u32, angle: i16) {
-    let raw = read_f32(W106_F_687C) * read_f32(this + 0x128);
+    let raw = read_f32(W106_F_687C) * read_f32(this + DActor::OFFSET_UNK_128);
     let y = read_f32(point + 4);
     let x = read_f32(point) + raw;
-    let base = if read_i32(this + 300) == 1 {
+    let base = if DaLiftNormalModelDraw::at(this).unk_12c() == 1 {
         read_f32(W106_F_6878)
     } else {
         read_f32(W106_F_6874)
@@ -327,39 +329,39 @@ pub unsafe fn fn_800c0570(this: usize, point: usize, flag: u32, angle: i16) {
 /// argument of the first call is the only inference.
 pub unsafe fn fn_800c07b0(this: usize) {
     let angles = [
-        read_u16(this + 0x11C),
-        read_u16(this + 0x11E),
-        read_u16(this + 0x120),
+        read_u16(this + DBaseActor::OFFSET_ACCEL),
+        DaLiftNormalModelDraw::at(this).unk_11e(),
+        read_u16(this + DBaseActor::OFFSET_FLAGS_120),
     ];
     let heading = angles[2] as i16;
     let zero = read_f32(W106_F_6880);
     let mut point = crate::platform::GuestLocal::new( [
         crate::game::layouts::DBaseActor::at(this as usize).scale().y() + crate::game::layouts::DBaseActor::at(this as usize).speed_target().y(),
         crate::game::layouts::DBaseActor::at(this as usize).scale().z() + crate::game::layouts::DBaseActor::at(this as usize).speed_target().z(),
-        crate::game::layouts::DBaseActor::at(this as usize).speed().x() + read_f32(this + 0x100),
+        crate::game::layouts::DBaseActor::at(this as usize).speed().x() + read_f32(this + DBaseActor::OFFSET_ANGLE),
     ]);
     crate::platform::in_frame(0x800C_0570, || fn_800c0570(this, point.as_mut_ptr() as usize, 0, heading));
     let translate = [zero, zero, zero];
     w106_bind_model(this, 0x20, &mut point, angles, &translate);
 
-    if read_f32(this + 0x124) != read_f32(W106_F_6868) {
+    if read_f32(this + DBaseActor::OFFSET_DRAW_ENABLED) != read_f32(W106_F_6868) {
         let mut second = crate::platform::GuestLocal::new( [
             crate::game::layouts::DBaseActor::at(this as usize).speed().y() + crate::game::layouts::DBaseActor::at(this as usize).speed_target().y(),
             crate::game::layouts::DBaseActor::at(this as usize).speed().z() + crate::game::layouts::DBaseActor::at(this as usize).speed_target().z(),
-            crate::game::layouts::DBaseActor::at(this as usize).speed_target().x() + read_f32(this + 0x100),
+            crate::game::layouts::DBaseActor::at(this as usize).speed_target().x() + read_f32(this + DBaseActor::OFFSET_ANGLE),
         ]);
         // `stfs f4,0x58(r1)`: `+0x124` is the vector's first word (x).
-        let offset = [read_f32(this + 0x124), zero, zero];
+        let offset = [read_f32(this + DBaseActor::OFFSET_DRAW_ENABLED), zero, zero];
         w106_bind_model(this, 0x60, &mut second, angles, &offset);
     }
 
     let mut third = crate::platform::GuestLocal::new( [
         crate::game::layouts::DBaseActor::at(this as usize).scale().y() + crate::game::layouts::DBaseActor::at(this as usize).speed_target().y(),
         crate::game::layouts::DBaseActor::at(this as usize).scale().z() + crate::game::layouts::DBaseActor::at(this as usize).speed_target().z(),
-        crate::game::layouts::DBaseActor::at(this as usize).speed().x() + read_f32(this + 0x100),
+        crate::game::layouts::DBaseActor::at(this as usize).speed().x() + read_f32(this + DBaseActor::OFFSET_ANGLE),
     ]);
     crate::platform::in_frame(0x800C_0570, || fn_800c0570(this, third.as_mut_ptr() as usize, 1, heading));
-    if read_i32(this + 300) == 1 {
+    if DaLiftNormalModelDraw::at(this).unk_12c() == 1 {
         third[2] -= read_f32(W106_F_6878);
     }
     let translate = [zero, zero, zero];

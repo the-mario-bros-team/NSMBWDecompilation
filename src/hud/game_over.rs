@@ -6,6 +6,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DGameOver};
+use crate::game::layouts::LytPane;
 
 
 /// Constructs a `dFileSelect_c` screen in place.
@@ -41,36 +43,37 @@ use crate::game::bases::*;
 /// medium - the body is explicit; the class attribution is `// inferred:`
 /// from the adjacent `dFileSelect_c` table and vtable family.
 pub unsafe fn fn_8061aec0(actor: usize) -> usize {
+    let game_over = DGameOver::at(actor);
     // observed: Ghidra drops the `this` argument of the base constructor.
     abi_call1!(0x8006_C420, actor);
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x807D_7AD8));
-    abi_call1!(0x800C_8950, actor + 0x70);
+    platform::write_u32(actor + DGameOver::OFFSET_VPTR, crate::platform::rel(0x807D_7AD8));
+    abi_call1!(0x800C_8950, actor + DGameOver::OFFSET_LAYOUT);
     // unknown: 0x802D7AA0 builds a small interface sub-object.
     abi_call1!(0x802D_7AA0, actor + 0x208);
     // unknown: 0x80329958 is an imported main.dol pointer.
-    platform::write_u32(actor + 0x208, 0x8032_9958);
-    platform::write_u32(actor + 0x31C, 0);
-    platform::write_u32(actor + 0x320, 0);
-    platform::write_u8(actor + 0x324, 0);
-    platform::write_u8(actor + 0x325, 0);
-    platform::write_u32(actor + 0x328, 0);
-    platform::write_u32(actor + 0x32C, 0);
-    platform::write_u32(actor + 0x330, crate::platform::rel(0x807D_7B58));
-    platform::write_u32(actor + 0x334, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + 0x338, crate::platform::rel(0x807D_7B88));
-    platform::write_u32(actor + 0x33C, crate::platform::rel(0x807D_7BA0));
-    platform::write_u32(actor + 0x340, actor as u32);
-    platform::write_u32(actor + 0x344, 0);
+    game_over.set_unk_208(0x8032_9958);
+    game_over.set_unk_31c(0);
+    game_over.set_unk_320(0);
+    game_over.set_unk_324(0);
+    game_over.set_unk_325(0);
+    game_over.set_unk_328(0);
+    game_over.set_unk_32c(0);
+    platform::write_u32(game_over.state_mgr_addr() as usize, crate::platform::rel(0x807D_7B58));
+    platform::write_u32(actor + DGameOver::OFFSET_STATE_MGR + 0x4, crate::platform::rel(0x807D_1018));
+    platform::write_u32(actor + DGameOver::OFFSET_STATE_MGR + 0x8, crate::platform::rel(0x807D_7B88));
+    platform::write_u32(actor + DGameOver::OFFSET_STATE_MGR + 0xC, crate::platform::rel(0x807D_7BA0));
+    platform::write_u32(actor + DGameOver::OFFSET_STATE_MGR + 0x10, actor as u32);
+    platform::write_u32(actor + DGameOver::OFFSET_STATE_MGR + 0x14, 0);
     // unknown: 0x8015FC90 builds the NW4R interface wrapper.
     abi_call4!(
         0x8015_FC90,
-        actor + 0x348,
-        actor + 0x334,
-        actor + 0x338,
+        actor + DGameOver::OFFSET_STATE_MGR + 0x18,
+        actor + DGameOver::OFFSET_STATE_MGR + 0x4,
+        actor + DGameOver::OFFSET_STATE_MGR + 0x8,
         crate::platform::rel(0x8082_4B40u32)
     );
-    platform::write_u8(actor + 0x374, 0);
-    platform::write_u32(actor + 0x330, crate::platform::rel(0x807D_7B28));
+    game_over.set_unk_374(0);
+    platform::write_u32(game_over.state_mgr_addr() as usize, crate::platform::rel(0x807D_7B28));
     actor
 }
 
@@ -100,11 +103,12 @@ pub unsafe fn fn_8061aec0(actor: usize) -> usize {
 /// medium - the `cntlzw` pair is `count == 1`; the block address and slot are
 /// literal, their meaning stays `// unknown:`.
 pub unsafe fn fn_8061b630(this: usize) {
+    let game_over = DGameOver::at(this);
     let singleton = platform::read_u32(0x8042_A440) as usize;
     let vtable = ptr_at(singleton);
     let count = abi_call1!(ptr_at(vtable + 0x10), singleton) as i32;
     if count == 1 {
-        let wrapper = this + 0x330;
+        let wrapper = game_over.state_mgr_addr() as usize;
         let wrapper_vtable = ptr_at(wrapper);
         abi_call2!(ptr_at(wrapper_vtable + 0x18), wrapper, crate::platform::rel(0x8082_4B80u32));
     }
@@ -139,14 +143,15 @@ pub unsafe fn fn_8061b630(this: usize) {
 /// medium - both gate bytes, both receivers and every slot are literal;
 /// `0x800C9560` and `0x8061B530` stay address-only.
 pub unsafe fn fn_8061b450(this: usize) -> u32 {
-    if platform::read_u8(this + 0x374) != 0 && platform::read_u8(this + 0x376) != 0 {
-        let wrapper = this + 0x330;
+    let game_over = DGameOver::at(this);
+    if game_over.unk_374() != 0 && game_over.unk_376() != 0 {
+        let wrapper = game_over.state_mgr_addr() as usize;
         let vtable = ptr_at(wrapper);
         abi_call1!(ptr_at(vtable + 0x10), wrapper);
-        abi_call1!(0x800C_9560, this + 0x70);
+        abi_call1!(0x800C_9560, this + DGameOver::OFFSET_LAYOUT);
         // observed: the vtable pointer is read at +0x78 but the receiver is +0x70.
-        let layout_vtable = ptr_at(this + 0x78);
-        abi_call1!(ptr_at(layout_vtable + 0x10), this + 0x70);
+        let layout_vtable = ptr_at(this + DGameOver::OFFSET_LAYOUT + 0x8);
+        abi_call1!(ptr_at(layout_vtable + 0x10), this + DGameOver::OFFSET_LAYOUT);
         abi_call1!(crate::platform::rel(0x8061_B530), this);
     }
     1
@@ -174,8 +179,9 @@ pub unsafe fn fn_8061b450(this: usize) -> u32 {
 /// # Confidence
 /// high - two calls and one store; `0x800C9380` stays address-only.
 pub unsafe fn fn_8061b790(this: usize) {
-    abi_call2!(0x800C_9380, this + 0x70, 1u32);
-    platform::write_i32(this + 0x378, 0);
+    let game_over = DGameOver::at(this);
+    abi_call2!(0x800C_9380, this + DGameOver::OFFSET_LAYOUT, 1u32);
+    game_over.set_unk_378((0) as u32);
 }
 
 /// Hides the `+0x70` layout and shows the pane at `+0x36C`.
@@ -200,9 +206,10 @@ pub unsafe fn fn_8061b790(this: usize) {
 /// # Confidence
 /// high - one call, one load and the flag update are literal.
 pub unsafe fn fn_8061b6d0(this: usize) {
-    abi_call3!(0x800C_92F0, this + 0x70, 0u32, 0u32);
-    let pane = platform::read_u32(this + 0x36C) as usize;
-    platform::write_u8(pane + 0xBB, (platform::read_u8(pane + 0xBB) & 0xFE) | 1);
+    let game_over = DGameOver::at(this);
+    abi_call3!(0x800C_92F0, this + DGameOver::OFFSET_LAYOUT, 0u32, 0u32);
+    let pane = game_over.pane() as usize;
+    LytPane::at(pane).set_flags_bb((LytPane::at(pane).flags_bb() & 0xFE) | 1);
 }
 
 // ---------------------------------------------------------------------------
@@ -383,7 +390,8 @@ pub unsafe fn fn_8061aff0(this: usize, count: u32) -> usize {
 /// the pointer slots `0x807D_7860/78D0/7940/79B0/7A20` resolve to the five
 /// `gameOver_<region>_inText.brlan` names in the REL.
 pub unsafe fn fn_8061b260(this: usize) -> bool {
-    let loaded = abi_call3!(0x800C_8CB0, this + 0x70, crate::platform::rel(0x807D_7A5Cu32), 1);
+    let game_over = DGameOver::at(this);
+    let loaded = abi_call3!(0x800C_8CB0, this + DGameOver::OFFSET_LAYOUT, crate::platform::rel(0x807D_7A5Cu32), 1);
     if loaded == 0 {
         return false;
     }
@@ -403,9 +411,9 @@ pub unsafe fn fn_8061b260(this: usize) -> bool {
     abi_call3!(0x802E_1A68, name.as_mut_ptr() as u32, region_name, 99);
     abi_call3!(0x802E_1A68, name.as_mut_ptr() as u32, crate::platform::rel(0x807D_7ABCu32), 99);
 
-    let vtable = platform::read_u32(this + 0x78) as usize;
+    let vtable = game_over.layout().sub_vtable() as usize;
     let load_layout = platform::read_u32(vtable + 0x14) as usize;
-    abi_call3!(load_layout, this + 0x70, name.as_mut_ptr() as u32, 0);
+    abi_call3!(load_layout, this + DGameOver::OFFSET_LAYOUT, name.as_mut_ptr() as u32, 0);
 
     let region = call0_ret(0x800B_4600) as u8;
     let animation: u32 = match region {
@@ -415,14 +423,14 @@ pub unsafe fn fn_8061b260(this: usize) -> bool {
         4 => crate::platform::rel(0x807D_7A20),
         _ => crate::platform::rel(0x807D_7860),
     };
-    abi_call3!(0x800C_8FB0, this + 0x70, animation, 3);
-    abi_call4!(0x800C_90F0, this + 0x70, crate::platform::rel(0x807D_7A38u32), crate::platform::rel(0x807C_6C4Cu32), 3);
+    abi_call3!(0x800C_8FB0, this + DGameOver::OFFSET_LAYOUT, animation, 3);
+    abi_call4!(0x800C_90F0, this + DGameOver::OFFSET_LAYOUT, crate::platform::rel(0x807D_7A38u32), crate::platform::rel(0x807C_6C4Cu32), 3);
 
-    let handle = abi_call1!(0x8000_7220, this + 0x70);
-    platform::write_u32(this + 0x36C, handle);
+    let handle = abi_call1!(0x8000_7220, this + DGameOver::OFFSET_LAYOUT);
+    game_over.set_pane(handle);
     abi_call4!(
         0x800C_8D60,
-        this + 0x70,
+        this + DGameOver::OFFSET_LAYOUT,
         crate::platform::rel(0x807D_7A58u32),
         this + 0x370,
         1
@@ -463,12 +471,13 @@ pub unsafe fn fn_8061b260(this: usize) -> bool {
 /// `0x8082_4B80` and both byte stores are literal in the raw words. Same
 /// wrapper/block pair as [`fn_8061b630`], gated differently.
 pub unsafe fn fn_8061b820(this: usize) {
-    if abi_call2!(0x800C_9610, this + 0x70, 0xFFFF_FFFF) == 0 {
-        let wrapper = this + 0x330;
+    let game_over = DGameOver::at(this);
+    if abi_call2!(0x800C_9610, this + DGameOver::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
+        let wrapper = game_over.state_mgr_addr() as usize;
         let vtable = ptr_at(wrapper);
         abi_call2!(ptr_at(vtable + 0x18), wrapper, crate::platform::rel(0x8082_4B80u32));
-        platform::write_u8(this + 0x375, 1);
-        platform::write_u8(this + 0x376, 0);
+        game_over.set_unk_375(1);
+        game_over.set_unk_376(0);
     }
 }
 
@@ -570,8 +579,8 @@ pub unsafe fn fn_8061b090(this: usize, free: i32) -> usize {
 /// (`lwz r12,0x18(r12)`) and the descriptor `addi r4,r4,19392` with
 /// `r4 = 0x80820000` are literal.
 pub unsafe fn fn_8061b720(screen: usize) {
-    if abi_call2!(0x800C_9610, screen + 0x70, 0xFFFF_FFFF) == 0 {
-        vmethod1(screen + 0x330, 0x18, crate::platform::rel(0x8082_4BC0));
+    if abi_call2!(0x800C_9610, screen + DGameOver::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
+        vmethod1(screen + DGameOver::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_4BC0));
     }
 }
 
@@ -600,29 +609,30 @@ pub unsafe fn fn_8061b720(screen: usize) {
 /// high - identical shape to [`fn_8060c6d0`] with the `0x807C6C58` constant
 /// and the game-over name; record index 3 stays unwritten (`// unknown:`).
 pub unsafe fn fn_8061b530(this: usize) {
-    let actor = platform::read_u32(this + 0x370) as usize;
+    let game_over = DGameOver::at(this);
+    let actor = game_over.unk_370() as usize;
 
     // observed: 3x4 matrix record at r1+0x08; word 3 is never written.
     let mut record = crate::platform::GuestLocal::new( [0u32; 16]);
-    record[0] = platform::read_u32(actor + 0x90);
-    record[1] = platform::read_u32(actor + 0xA0);
+    record[0] = LytPane::at(actor as usize).glb_mtx_03().to_bits();
+    record[1] = LytPane::at(actor as usize).glb_mtx_13().to_bits();
     record[2] = platform::read_u32(crate::platform::rel(0x807C_6C58));
-    record[4] = platform::read_u32(actor + 0x84);
-    record[5] = platform::read_u32(actor + 0x88);
-    record[6] = platform::read_u32(actor + 0x8C);
+    record[4] = LytPane::at(actor as usize).glb_mtx_00().to_bits();
+    record[5] = LytPane::at(actor as usize).glb_mtx_01().to_bits();
+    record[6] = LytPane::at(actor as usize).glb_mtx_02().to_bits();
     record[7] = record[0];
-    record[8] = platform::read_u32(actor + 0x94);
-    record[9] = platform::read_u32(actor + 0x98);
-    record[10] = platform::read_u32(actor + 0x9C);
+    record[8] = LytPane::at(actor as usize).glb_mtx_10().to_bits();
+    record[9] = LytPane::at(actor as usize).glb_mtx_11().to_bits();
+    record[10] = LytPane::at(actor as usize).glb_mtx_12().to_bits();
     record[11] = record[1];
-    record[12] = platform::read_u32(actor + 0xA4);
-    record[13] = platform::read_u32(actor + 0xA8);
-    record[14] = platform::read_u32(actor + 0xAC);
-    record[15] = platform::read_u32(actor + 0xB0);
+    record[12] = LytPane::at(actor as usize).glb_mtx_20().to_bits();
+    record[13] = LytPane::at(actor as usize).glb_mtx_21().to_bits();
+    record[14] = LytPane::at(actor as usize).glb_mtx_22().to_bits();
+    record[15] = LytPane::at(actor as usize).glb_mtx_23().to_bits();
 
     // unknown: 0x800B37E0 post-processes the transform record.
     abi_call2!(0x800B_37E0, record.as_mut_ptr(), 0);
-    let vtable = platform::read_u32(this + 0x208) as usize;
+    let vtable = game_over.unk_208() as usize;
     let spawn = platform::read_u32(vtable + 0xA0) as usize;
     abi_call6!(
         spawn,

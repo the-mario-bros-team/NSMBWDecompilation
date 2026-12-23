@@ -1,0 +1,28 @@
+{
+  "name": "daRemoDoor_c",
+  "base": "dActorState_c",
+  "size": null,
+  "fields": [
+    {
+      "offset": 976,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3d0",
+      "evidence": "address taken in remo_door.rs (sub-object)"
+    },
+    {
+      "offset": 1004,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3ec",
+      "evidence": "accessed as u32 in remo_door.rs"
+    },
+    {
+      "offset": 1008,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3f0",
+      "evidence": "address taken in remo_door.rs (sub-object)"
+    }
+  ]
+}

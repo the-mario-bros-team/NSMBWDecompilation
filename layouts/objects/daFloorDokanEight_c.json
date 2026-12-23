@@ -1,0 +1,161 @@
+{
+  "name": "daFloorDokanEight_c",
+  "base": "dActorState_c",
+  "size": 14168,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 128,
+      "size": 2,
+      "type": "i16",
+      "name": "unk_80",
+      "note": "Inherited field, not yet in the base layout."
+    },
+    {
+      "offset": 130,
+      "size": 2,
+      "type": "i16",
+      "name": "unk_82",
+      "note": "Inherited field, not yet in the base layout."
+    },
+    {
+      "offset": 132,
+      "size": 2,
+      "type": "i16",
+      "name": "unk_84",
+      "note": "Inherited field, not yet in the base layout."
+    },
+    {
+      "offset": 1964,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_7ac"
+    },
+    {
+      "offset": 1968,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_7b0"
+    },
+    {
+      "offset": 14116,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_3724"
+    },
+    {
+      "offset": 14120,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3728"
+    },
+    {
+      "offset": 14124,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_372c"
+    },
+    {
+      "offset": 14128,
+      "size": 2,
+      "type": "i16",
+      "name": "unk_3730"
+    },
+    {
+      "offset": 14130,
+      "size": 2,
+      "type": "i16",
+      "name": "unk_3732"
+    },
+    {
+      "offset": 14132,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_3734"
+    },
+    {
+      "offset": 14136,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_3738"
+    },
+    {
+      "offset": 14140,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_373c"
+    },
+    {
+      "offset": 14144,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_3740"
+    },
+    {
+      "offset": 14148,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_3744"
+    },
+    {
+      "offset": 14149,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_3745"
+    },
+    {
+      "offset": 14150,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_3746"
+    },
+    {
+      "offset": 14151,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_3747"
+    },
+    {
+      "offset": 14152,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_3748"
+    },
+    {
+      "offset": 14153,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_3749"
+    },
+    {
+      "offset": 14154,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_374a"
+    },
+    {
+      "offset": 14155,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_374b"
+    },
+    {
+      "offset": 14156,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_374c"
+    },
+    {
+      "offset": 14157,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_374d"
+    },
+    {
+      "offset": 14160,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3750"
+    }
+  ]
+}

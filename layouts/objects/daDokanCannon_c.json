@@ -1,0 +1,224 @@
+{
+  "name": "daDokanCannon_c",
+  "base": "dActorState_c",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 984,
+      "size": 28,
+      "type": "u32[7]",
+      "name": "res_accessor",
+      "note": "Only passed as the address (actor+0x3D8) to 0x800690C0, 0x80169D90 and 0x800690E0 in fn_80676e10 and fn_80676a20 (doc: resource block). Size 28 is the gap to 0x3F4, not proven."
+    },
+    {
+      "offset": 1012,
+      "size": 4,
+      "type": "u32",
+      "name": "houdai_brres",
+      "note": "fn_80676e10 stores the BRRES loaded from s_houdai here and passes its address to 0x8023 9E30."
+    },
+    {
+      "offset": 1016,
+      "size": 64,
+      "type": "sub",
+      "name": "mouth_model",
+      "note": "Holder bound to the houdai mouth in fn_80676e10 (0x80169D90); fn_80676a20 reads the word at +0x3F8 as a pointer (its vtable) and calls slot 0x14 on it. Size 64 is the gap to 0x438."
+    },
+    {
+      "offset": 1080,
+      "size": 64,
+      "type": "sub",
+      "name": "body_model",
+      "note": "Holder bound to the houdai body (fn_80676e10); fn_80676a20 places it with its vtable slot 0x14. Size 64 is the gap to 0x478."
+    },
+    {
+      "offset": 1144,
+      "size": 64,
+      "type": "sub",
+      "name": "root_model",
+      "note": "Holder bound to the houdai root (fn_80676e10); fn_80676a20 places it with its vtable slot 0x14."
+    },
+    {
+      "offset": 1208,
+      "size": 16,
+      "type": "f32[4]",
+      "name": "stage_rect",
+      "note": "Rectangle written by fn_806765b0 (x0, y0, x1, y1 by part index); its address is passed to 0x8007FB10 with the stage record."
+    },
+    {
+      "offset": 1224,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "stage_offset",
+      "note": "Three words cleared to 0.0 by fn_806765b0 before the stage record is submitted."
+    },
+    {
+      "offset": 1236,
+      "size": 4,
+      "type": "sub",
+      "name": "stage_box",
+      "note": "Its address is the collision box refreshed by 0x8007F950 (fn_80676d40, doc: 'box lives at +0x4D4') and the stage record passed to 0x8007FB10 and 0x8007F900 (fn_806765b0)."
+    },
+    {
+      "offset": 1464,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "anchor",
+      "note": "fn_80676a20 writes three words here from its projection output (screen[3], screen[7], screen[11]). fn_80676f30 copies the first two words verbatim as the effect parameters, and the third word of that record is 5500.0."
+    },
+    {
+      "offset": 1476,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "proj_pos_a",
+      "note": "Position fed to the first projection in fn_80676a20 (x, y, z); fn_806765b0 writes x, y and z (as bits) here."
+    },
+    {
+      "offset": 1488,
+      "size": 4,
+      "type": "f32",
+      "name": "scale_out_a",
+      "note": "Published from scale_track_a by fn_806771c0 each frame; fn_806765b0 writes it through the scale block (1.0 or 0.5); copied to 0x638."
+    },
+    {
+      "offset": 1492,
+      "size": 4,
+      "type": "f32",
+      "name": "scale_out_b",
+      "note": "Read-back of the ring entry two steps earlier (fn_806771c0); fn_806765b0 writes it in the scale block."
+    },
+    {
+      "offset": 1500,
+      "size": 6,
+      "type": "mAng3_c",
+      "name": "axis_codes",
+      "note": "Three halfwords: fn_806765b0 writes 0, 0 and the poly index (0x807C92C0 table); fn_80676a20 passes them to 0x8016EDD0, 0x8016ECB0 and 0x8016EEF0 as the axis codes."
+    },
+    {
+      "offset": 1508,
+      "size": 4,
+      "type": "f32",
+      "name": "pane_b_scale_x",
+      "note": "Replaces the x of the actor scale vector used as the scale of pane +0x438 in fn_80676a20; fn_806765b0 writes count (or half*count)."
+    },
+    {
+      "offset": 1520,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "proj_pos_b",
+      "note": "Position of the second projection in fn_80676a20 (pane +0x438); fn_806765b0 writes the left/right x and y."
+    },
+    {
+      "offset": 1532,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "pane_c_scale",
+      "note": "Scale vector passed as the scale of pane +0x478 in fn_80676a20 (its address is this+0x5FC)."
+    },
+    {
+      "offset": 1544,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "proj_pos_c",
+      "note": "Position of the third projection in fn_80676a20 (pane +0x478); fn_806765b0 writes it."
+    },
+    {
+      "offset": 1556,
+      "size": 4,
+      "type": "f32",
+      "name": "scale_track_a",
+      "note": "Scale track stepped toward 0.75 at 0.04 per frame (fn_806771c0 mode 1 via fn_80677160); mode 2 seeds it with 1.075; doc: pane scale factor."
+    },
+    {
+      "offset": 1560,
+      "size": 4,
+      "type": "f32",
+      "name": "scale_track_b",
+      "note": "Scale track stepped toward 1.5 at 0.08 per frame (fn_806771c0 mode 1); mode 2 seeds it with 1.15."
+    },
+    {
+      "offset": 1564,
+      "size": 4,
+      "type": "i32",
+      "name": "grid_column",
+      "note": "Set to flags & 0xF by fn_806765b0; read by fn_80676f30 (index) and fn_80676a20 (selects the x constant and the matrix)."
+    },
+    {
+      "offset": 1568,
+      "size": 4,
+      "type": "i32",
+      "name": "count",
+      "note": "Set by fn_806765b0 to ((flags >> 8) & 0xF) + 1, doubled plus 1 in the small-scale branch; doc: count."
+    },
+    {
+      "offset": 1572,
+      "size": 4,
+      "type": "u32",
+      "name": "mode",
+      "note": "Animation mode: 0 idle, 1 grows the two tracks, 2 pulses; set to 1 by fn_80677110 and to 0 at the end of mode 2 (fn_806771c0)."
+    },
+    {
+      "offset": 1576,
+      "size": 4,
+      "type": "i32",
+      "name": "half_cycles",
+      "note": "Counter of pulse half-cycles in mode 2 (fn_806771c0); mode stops when it exceeds 2."
+    },
+    {
+      "offset": 1580,
+      "size": 4,
+      "type": "i32",
+      "name": "grid_row",
+      "note": "Set to flags >> 4 & 0xF by fn_806765b0; fn_80676f30 reads it as count (1 selects the large burst); fn_806765b0 tests it against 1."
+    },
+    {
+      "offset": 1584,
+      "size": 4,
+      "type": "u32",
+      "name": "burst_timer",
+      "note": "Countdown of the 180-frame burst cycle (fn_80677390); reloaded to 0xB4 at zero."
+    },
+    {
+      "offset": 1588,
+      "size": 1,
+      "type": "u8",
+      "name": "direction",
+      "note": "Toggled by fn_806771c0 each half-cycle; read by fn_80677160 to choose grow or shrink."
+    },
+    {
+      "offset": 1592,
+      "size": 4,
+      "type": "u32",
+      "name": "scale_out_copy",
+      "note": "Set to the word at 0x5D0 by fn_806765b0 (a copy of the first scale output)."
+    },
+    {
+      "offset": 1596,
+      "size": 16,
+      "type": "f32[4]",
+      "name": "scale_ring",
+      "note": "Four-entry ring indexed by ring_cursor (+0x654): fn_806771c0 writes scale_track_b into it and reads the entry two steps back into 0x5D4; fn_80677110 sets all four to 1.0."
+    },
+    {
+      "offset": 1612,
+      "size": 4,
+      "type": "u32",
+      "name": "track_a_done",
+      "note": "Latch for scale_track_a (0.75 track) in fn_806771c0 mode 1."
+    },
+    {
+      "offset": 1616,
+      "size": 4,
+      "type": "u32",
+      "name": "track_b_done",
+      "note": "Latch for scale_track_b (1.5 track) in fn_806771c0 mode 1."
+    },
+    {
+      "offset": 1620,
+      "size": 1,
+      "type": "u8",
+      "name": "ring_cursor",
+      "note": "Ring index advanced modulo 4 by fn_806771c0; reset by fn_80677110 (cleared)."
+    }
+  ]
+}

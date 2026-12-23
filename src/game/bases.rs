@@ -2331,6 +2331,7 @@
 //! `docs/COVERAGE_WAVE5_BASES.md`, `docs/COVERAGE_WAVE12_BASES.md`, and
 //! `docs/COVERAGE_WAVE15_BASES.md`.
 
+use crate::game::layouts::{DBasesNP};
 pub(crate) use crate::platform;
 
 // The `interface_call_desc*` family takes the already-resolved descriptor
@@ -3220,7 +3221,7 @@ pub(crate) unsafe fn call0_f32(addr: usize) -> f32 {
 /// # Confidence
 /// high - the one branch and the constant return are explicit.
 pub unsafe fn fn_806cd6e0(actor: usize) -> u32 {
-    if platform::read_u8(actor + 0x9B34) == 0 {
+    if DBasesNP::at(actor).unk_9b34() == 0 {
         abi_call1!(0x800B_E550, actor + 0x3D4);
     }
     1
@@ -3549,7 +3550,7 @@ pub(crate) unsafe fn call_f64_f32(addr: usize, a: f64) -> f32 {
 /// medium - the arithmetic is literal; the meaning of the key and the callee
 /// roles are inferred.
 pub unsafe fn fn_80772280(this: usize, node: u32, key: u32) -> u32 {
-    let index = platform::read_u32(this + 0x338C) as usize;
+    let index = DBasesNP::at(this).unk_338c() as u32 as usize;
     let element = abi_call2!(0x800F_56B0, this + index * 0x16518 + 0x3394, node);
     let result = abi_call3!(
         0x800F_3270,
@@ -3585,7 +3586,7 @@ pub unsafe fn fn_80772280(this: usize, node: u32, key: u32) -> u32 {
 /// # Confidence
 /// high - both calls and the index arithmetic are literal.
 pub unsafe fn fn_80772300(this: usize, node: u32, key: u32) -> u32 {
-    let index = platform::read_u32(this + 0x338C) as usize;
+    let index = DBasesNP::at(this).unk_338c() as u32 as usize;
     let element = abi_call2!(0x800F_56B0, this + index * 0x16518 + 0x3394, node);
     abi_call3!(
         0x800F_3270,
@@ -3994,10 +3995,10 @@ pub(crate) unsafe fn call_u32_f64(addr: usize, a: u32) -> f64 {
 /// # Confidence
 /// high - the receiver and the slot offset are identical at every cited site.
 pub(crate) unsafe fn set_actor_state(actor: usize, id: u32) {
-    let interface = platform::read_u32(actor + 0x394) as usize;
+    let interface = DBasesNP::at(actor).unk_394() as usize;
     abi_call2!(
         platform::read_u32(interface + 0x18) as usize,
-        actor + 0x394,
+        actor + DBasesNP::OFFSET_UNK_394,
         id
     );
 }
@@ -4031,9 +4032,9 @@ pub(crate) unsafe fn set_actor_state(actor: usize, id: u32) {
 /// high - receiver, slot offsets and the non-zero test are identical at every
 /// cited site.
 pub(crate) unsafe fn actor_state_is(actor: usize, id: u32) -> bool {
-    let interface = platform::read_u32(actor + 0x394) as usize;
+    let interface = DBasesNP::at(actor).unk_394() as usize;
     let machine =
-        abi_call1!(platform::read_u32(interface + 0x28) as usize, actor + 0x394) as usize;
+        abi_call1!(platform::read_u32(interface + 0x28) as usize, actor + DBasesNP::OFFSET_UNK_394) as usize;
     let vtable = platform::read_u32(machine) as usize;
     abi_call2!(platform::read_u32(vtable + 0x14) as usize, machine, id) != 0
 }
@@ -4164,10 +4165,10 @@ pub(crate) unsafe fn call_f32_0(addr: usize) -> f32 {
 /// # Confidence
 /// high - the receiver and the slot offset are identical at every cited site.
 pub(crate) unsafe fn actor_state_leave(actor: usize) {
-    let interface = platform::read_u32(actor + 0x394) as usize;
+    let interface = DBasesNP::at(actor).unk_394() as usize;
     abi_call1!(
         platform::read_u32(interface + 0x1C) as usize,
-        actor + 0x394
+        actor + DBasesNP::OFFSET_UNK_394
     );
 }
 
@@ -4817,7 +4818,7 @@ pub(crate) unsafe fn call_f32x5_u32x7(
 /// had an `else` between its two sub-passes; the raw words show two independent
 /// `if`s, which is what this body implements.
 pub unsafe fn fn_80772370(this: usize, node: u32, key_a: u32) -> u32 {
-    let count = platform::read_i32(this + 0x338C) as usize;
+    let count = DBasesNP::at(this).unk_338c() as usize;
     let end = abi_call2!(0x800F_56B0, this + 0x3394 + count * 0x16518, node) as usize;
     let hit = abi_call3!(
         0x800F_3270,
@@ -4833,7 +4834,7 @@ pub unsafe fn fn_80772370(this: usize, node: u32, key_a: u32) -> u32 {
         abi_call3!(0x802E_1BD0, left, right, 4u32) == 0
     };
     let mut result = 0u32;
-    let rows = platform::read_i32(this + 0x3390);
+    let rows = DBasesNP::at(this).unk_3390();
 
     // Pass 1: the element's two key words match the sentinel/key pair in either
     // order.
@@ -5011,20 +5012,20 @@ pub(crate) unsafe fn call_f32x3_u32x6(
 /// high - six word copies, one two-argument call and one store per state.
 #[inline]
 pub(crate) unsafe fn snapshot_source_and_target(this: usize, controller: usize, next: i32) {
-    platform::write_u32(this + 0x278, platform::read_u32(this + 0xAC));
-    platform::write_u32(this + 0x27C, platform::read_u32(this + 0xB0));
-    platform::write_u32(this + 0x280, platform::read_u32(this + 0xB4));
-    platform::write_u32(this + 0x1D8, platform::read_u32(controller + 0x1FC));
-    platform::write_u32(this + 0x1DC, platform::read_u32(controller + 0x200));
-    platform::write_u32(this + 0x1E0, platform::read_u32(controller + 0x204));
+    platform::write_u32(this + DBasesNP::OFFSET_UNK_278, DBasesNP::at(this).unk_ac());
+    platform::write_u32(this + DBasesNP::OFFSET_UNK_27C, DBasesNP::at(this).unk_b0());
+    platform::write_u32(this + DBasesNP::OFFSET_UNK_280, DBasesNP::at(this).unk_b4());
+    platform::write_u32(this + DBasesNP::OFFSET_UNK_1D8, platform::read_u32(controller + 0x1FC));
+    platform::write_u32(this + DBasesNP::OFFSET_UNK_1DC, platform::read_u32(controller + 0x200));
+    platform::write_u32(this + DBasesNP::OFFSET_UNK_1E0, platform::read_u32(controller + 0x204));
     let span = abi_call2!(
         0x8016_0E80,
-        (this + 0xAC) as u32,
-        (this + 0x1D8) as u32
+        (this + DBasesNP::OFFSET_UNK_AC) as u32,
+        (this + DBasesNP::OFFSET_UNK_1D8) as u32
     ) as u16;
-    platform::write_u16(this + 0x108, span);
-    platform::write_u16(this + 0x102, span);
-    platform::write_i32(this + 0x274, next);
+    DBasesNP::at(this).set_unk_108(span);
+    DBasesNP::at(this).set_unk_102(span);
+    DBasesNP::at(this).set_unk_274(next);
 }
 
 /// Spawns an actor through `0x800F2A00` with the three-float zero vector.
@@ -5188,12 +5189,12 @@ pub(crate) unsafe fn call_u32x2_f32_arg(addr: usize, a: u32, b: u32, c: f32) -> 
 /// high - both comparisons and both `& 0x7F` masks are literal.
 #[inline]
 pub(crate) unsafe fn bob_update_counter(this: usize) {
-    let offset = platform::read_f32(this + 0x1A4B8);
-    let counter = platform::read_u16(this + 0x1A4EC);
+    let offset = DBasesNP::at(this).unk_1a4b8();
+    let counter = DBasesNP::at(this).unk_1a4ec();
     if offset == platform::read_f32(crate::platform::rel(0x807C_850C)) {
-        platform::write_u16(this + 0x1A4EC, counter.wrapping_sub(1) & 0x7F);
-    } else if offset == platform::read_f32(this + 0x1A4B0) {
-        platform::write_u16(this + 0x1A4EC, counter.wrapping_add(1) & 0x7F);
+        DBasesNP::at(this).set_unk_1a4ec(counter.wrapping_sub(1) & 0x7F);
+    } else if offset == DBasesNP::at(this).unk_1a4b0() {
+        DBasesNP::at(this).set_unk_1a4ec(counter.wrapping_add(1) & 0x7F);
     }
 }
 
@@ -5389,7 +5390,7 @@ pub(crate) unsafe fn bind_block_animation(
     );
     call_f32_u32x2(0x8016_9F80, 0.0, (this + 0x544) as u32, (this + handle) as u32);
     call_f32_u32(0x8016_8FE0, weight, (this + handle) as u32);
-    platform::write_f32(this + 0x5FC, speed);
+    DBasesNP::at(this).set_unk_5fc(speed);
     abi_call1!(0x8016_80E0, this + handle);
     actor_method1(this, 0xD4, message);
 }
@@ -5419,10 +5420,10 @@ pub(crate) const WM_POP_TIMING: usize = 0x8031_C9B0;
 /// high - both sites use the same five words on `+0x284`.
 #[inline]
 pub(crate) unsafe fn write_hold_bit(this: usize) {
-    let x = platform::read_u32(this + 0x284);
+    let x = DBasesNP::at(this).unk_284();
     let a = x ^ 1;
     let diff = ((a as i32) >> 1).wrapping_sub((a & x) as i32);
-    platform::write_u8(this + 0x2B5, ((diff >> 31) & 1) as u8);
+    DBasesNP::at(this).set_unk_2b5(((diff >> 31) & 1) as u8);
 }
 
 /// Calls a target with five `f32` and two `u32` arguments.
@@ -5727,7 +5728,7 @@ pub unsafe fn fn_806001f0() {}
 /// # Safety
 /// Same as [`fn_807c2a00`].
 pub(crate) unsafe fn fn_807c2a_like(this: usize, descriptor: u32) {
-    let sub = platform::read_u32(this + 0x530) as usize;
+    let sub = DBasesNP::at(this).unk_530() as usize;
     if platform::read_u8(sub + 0x297) != 0 {
         return;
     }
@@ -5832,10 +5833,10 @@ pub(crate) const W284_F32_ZERO_66E8: usize = 0x8042_C998;
 pub unsafe fn fn_800cd710(this: usize) {
     let _ = crate::platform::in_frame(0x8006_C6D0, || crate::game::player::fn_8006c6d0(this));
     platform::write_u32(this + crate::game::layouts::DBase::OFFSET_VPTR, W284_VT_80317918);
-    platform::write_u32(this + 0x12C, platform::read_u32(W284_VEC_80377DC8 + 4));
-    platform::write_u32(this + 0x128, platform::read_u32(W284_VEC_80377DC8));
-    platform::write_u32(this + 0x130, platform::read_u32(W284_VEC_80377DC8 + 8));
-    platform::write_f32(this + 0x134, platform::read_f32(W284_F32_ZERO_66E8));
+    platform::write_u32(this + DBasesNP::OFFSET_UNK_12C, platform::read_u32(W284_VEC_80377DC8 + 4));
+    DBasesNP::at(this).set_unk_128(platform::read_u32(W284_VEC_80377DC8));
+    platform::write_u32(this + DBasesNP::OFFSET_UNK_130, platform::read_u32(W284_VEC_80377DC8 + 8));
+    DBasesNP::at(this).set_unk_134(platform::read_f32(W284_F32_ZERO_66E8));
 }
 
 /// Models the shipped `0x802DCBFC` interface dispatcher from `main.dol`.
@@ -6291,7 +6292,7 @@ pub unsafe fn fn_800bb380(item: u32) -> i32 {
 /// meaning is `// inferred:` from the `+0x2520` comparison in [`fn_806eae50`].
 pub unsafe fn fn_80128e60(this: usize, distance: f32) {
     platform::call2(0x8005_6C70, this as u32, 0x2C);
-    platform::write_f32(this + 0x2528, distance);
+    DBasesNP::at(this).set_unk_2528(distance);
 }
 
 // ===========================================================================

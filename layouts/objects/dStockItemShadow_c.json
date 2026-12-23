@@ -1,0 +1,31 @@
+{
+  "name": "dStockItemShadow_c",
+  "base": "",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 120,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_78"
+    },
+    {
+      "offset": 520,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_208"
+    },
+    {
+      "offset": 608,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_260"
+    },
+    {
+      "offset": 609,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_261"
+    }
+  ]
+}

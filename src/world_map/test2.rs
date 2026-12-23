@@ -1,11 +1,17 @@
-//! `daWmTest2_c`: 2 functions.
+//! `daWmTest2_c`: a test actor left in the world map code, 2 functions.
 //!
-//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! Start at [`fn_807c5e60`] (the constructor). The fields are typed by the
+//! [`DaWmTest2`] view of guest memory (`layouts/worldmap/daWmTest2_c.json`);
+//! engine calls are named in [`super::engine`].
+//!
+//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); helpers shared with it are
+//! `use`d below.
 
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use super::engine::*;
+use crate::game::layouts::{DaWmTest2};
 
 
 /// Zeroes the `+0xAC`, `+0xB0` and `+0xB4` floats, then runs `0x807C5EA0`.
@@ -31,10 +37,11 @@ use crate::game::bases::*;
 /// high - the three stores, the zero constant and the `li r3,1` return are
 /// literal.
 pub unsafe fn fn_807c5e60(this: usize) -> u32 {
+    let test2 = DaWmTest2::at(this);
     let zero = platform::read_f32(crate::platform::rel(0x807D_0BD8));
-    platform::write_f32(this + 0xAC, zero);
-    platform::write_f32(this + 0xB0, zero);
-    platform::write_f32(this + 0xB4, zero);
+    test2.set_unk_ac(zero);
+    test2.set_unk_b0(zero);
+    test2.set_unk_b4(zero);
     abi_call1!(crate::platform::rel(0x807C_5EA0), this);
     1
 }
@@ -75,12 +82,12 @@ pub unsafe fn fn_807c5e60(this: usize) -> u32 {
 /// with `r3` still holding the allocated object, exactly as in
 /// [`fn_80764350`].
 pub unsafe fn fn_807c5e00() -> usize {
-    let object = abi_call1!(0x8016_28C0, 0x160) as usize;
+    let object = abi_call1!(F_BASE_NW, 0x160) as usize;
     if object != 0 {
-        abi_call1!(0x800F_2710, object);
+        abi_call1!(D_WM_ACTOR_CT, object);
         platform::write_u32(object + 0x60, crate::platform::rel(0x8082_2858));
-        abi_call1!(0x8006_9020, object + 0x138);
-        abi_call2!(0x800D_6CC0, object + 0x154, 0);
+        abi_call1!(D_HEAP_ALLOCATOR_CT, object + 0x138);
+        abi_call2!(D_PY_MDL_MNG_CT, object + 0x154, 0);
     }
     object
 }
@@ -117,11 +124,12 @@ pub unsafe fn fn_807c5e00() -> usize {
 /// `f1/f2/f3` are literal; the pose-call shape matches the translated
 /// `0x807C5E60` caller and `fn_8077e5e0`.
 pub unsafe fn fn_807c5ea0(this: usize) {
+    let test2 = DaWmTest2::at(this);
     let slot0_character = platform::read_u32(0x8035_4E60) as usize;
     let model_id = platform::read_u32(0x8035_4E70 + slot0_character * 4) & 0xFF;
-    abi_call4!(0x800D_6DF0, this + 0x154, 0, model_id, 0);
+    abi_call4!(D_PY_MDL_MNG_CREATE, this + 0x154, 0, model_id, 0);
 
-    let model = platform::read_u32(this + 0x158) as usize;
+    let model = test2.unk_158() as usize;
     let set_pose = platform::read_u32(platform::read_u32(model) as usize + 0x5C) as usize;
     call_f32x3_u32x2(
         set_pose,

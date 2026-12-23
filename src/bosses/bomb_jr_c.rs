@@ -37,7 +37,7 @@ use crate::game::bases::*;
 pub unsafe fn fn_806574d0(actor: usize) {
     abi_call5!(
         0x8006_90C0,
-        actor + DaBombJrC::OFFSET_UNK_524,
+        actor + DaBombJrC::OFFSET_ALLOCATOR,
         0xFFFF_FFFF,
         platform::read_u32(0x8037_7C48),
         0,
@@ -53,34 +53,34 @@ pub unsafe fn fn_806574d0(actor: usize) {
         crate::platform::rel(0x807E_60CCu32),
         crate::platform::rel(0x807E_60B0u32)
     );
-    DaBombJrC::at(actor).set_unk_540(resource);
+    DaBombJrC::at(actor).set_res_file(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + DaBombJrC::OFFSET_UNK_540, crate::platform::rel(0x807E_60CCu32));
+    let model = abi_call2!(0x8023_9E30, actor + DaBombJrC::OFFSET_RES_FILE, crate::platform::rel(0x807E_60CCu32));
     let mut binding = crate::platform::GuestLocal::new( [0u32; 5]);
     binding[0] = model;
     abi_call6!(
         0x8016_9D90,
-        actor + DaBombJrC::OFFSET_UNK_544,
+        actor + DaBombJrC::OFFSET_MODEL,
         binding.as_mut_ptr() as u32,
-        actor + DaBombJrC::OFFSET_UNK_524,
+        actor + DaBombJrC::OFFSET_ALLOCATOR,
         0x12B,
         1,
         0
     );
-    abi_call1!(0x8006_4BF0, actor + DaBombJrC::OFFSET_UNK_544);
+    abi_call1!(0x8006_4BF0, actor + DaBombJrC::OFFSET_MODEL);
 
-    let clip = abi_call2!(0x8023_A0B0, actor + DaBombJrC::OFFSET_UNK_540, crate::platform::rel(0x807E_60E0u32));
+    let clip = abi_call2!(0x8023_A0B0, actor + DaBombJrC::OFFSET_RES_FILE, crate::platform::rel(0x807E_60E0u32));
     let mut animation = crate::platform::GuestLocal::new( [model; 1]);
     let mut clip_slot = crate::platform::GuestLocal::new( [clip; 1]);
     abi_call5!(
         0x8016_50D0,
-        actor + DaBombJrC::OFFSET_UNK_584,
+        actor + DaBombJrC::OFFSET_CHR_ANIM,
         animation.as_mut_ptr() as u32,
         clip_slot.as_mut_ptr() as u32,
-        actor + DaBombJrC::OFFSET_UNK_524,
+        actor + DaBombJrC::OFFSET_ALLOCATOR,
         0
     );
-    abi_call1!(0x8006_90E0, actor + DaBombJrC::OFFSET_UNK_524);
+    abi_call1!(0x8006_90E0, actor + DaBombJrC::OFFSET_ALLOCATOR);
 }
 
 /// Builds the three-word header of a small object in place.
@@ -448,12 +448,12 @@ pub unsafe fn fn_80657b30(actor: usize) {
         platform::read_u32(class_vtable + 0x298) as usize,
         actor as u32
     );
-    abi_call2!(0x8016_A1A0, actor + DaBombJrC::OFFSET_UNK_544, 0);
+    abi_call2!(0x8016_A1A0, actor + DaBombJrC::OFFSET_MODEL, 0);
     let mut sample = crate::platform::GuestLocal::new( [0u32; 5]);
     // unknown: 0x80168230 samples the part into a 20-byte stack record.
     abi_call3!(
         0x8016_8230,
-        actor + DaBombJrC::OFFSET_UNK_544,
+        actor + DaBombJrC::OFFSET_MODEL,
         1,
         sample.as_mut_ptr() as u32
     );
@@ -576,7 +576,7 @@ pub unsafe fn fn_80657ea0(actor: usize) {
 /// high - the direction test, the fuse arithmetic, the probe, the sound id and
 /// both descriptor addresses are literal.
 pub unsafe fn fn_80658280(actor: usize) {
-    vmethod0(actor + DaBombJrC::OFFSET_UNK_544, 0x1C);
+    vmethod0(actor + DaBombJrC::OFFSET_MODEL, 0x1C);
 
     // observed: -1.0f is `0x807C899C`, 1.0f `0x807C8998`, 0.0f `0x807C8988`.
     let direction = if platform::read_f32(crate::platform::rel(0x807C_8988)) < DBaseActor::at(actor as usize).speed().x() {
@@ -664,7 +664,7 @@ pub unsafe fn fn_80658280(actor: usize) {
 /// medium - every offset, call and constant is literal; the export spells the
 /// receiver as a word array, so several offsets are `index * 4`.
 pub unsafe fn fn_806584b0(actor: usize) {
-    vmethod0(actor + DaBombJrC::OFFSET_UNK_544, 0x1C);
+    vmethod0(actor + DaBombJrC::OFFSET_MODEL, 0x1C);
 
     // unknown: 0x8015F4F0 resets the `+0x5F4` part with the halfword at
     // `+0x5F6` and the mode 0x30.
@@ -820,7 +820,7 @@ pub unsafe fn fn_806587b0(actor: usize) {
     // observed: 0x80656EB0 is the class's per-frame callback.
     DActor::at(actor as usize).cc().set_unk_3c(crate::platform::rel(0x8065_6EB0));
     DEn::at(actor).set_timer_0(0x10);
-    abi_call3!(0x8016_A0F0, actor + DaBombJrC::OFFSET_UNK_544, 1, 1);
+    abi_call3!(0x8016_A0F0, actor + DaBombJrC::OFFSET_MODEL, 1, 1);
 
     // observed: `0x80429CA8` is the four-player present mask.
     for slot in 0..4u32 {
@@ -912,25 +912,25 @@ pub unsafe fn fn_80658610(actor: usize) {
 /// `s_launch_bomb_807e60e0`, and `0x807C8988 = 0.0`, `0x807C8998 = 1.0`,
 /// `0x807C8928 = 0.15` were read out of the image (`fneg` for `+0x114`).
 pub unsafe fn fn_80658080(this: usize) {
-    let clip = abi_call2!(0x8023_A0B0, this + DaBombJrC::OFFSET_UNK_540, crate::platform::rel(0x807E_60E0u32));
+    let clip = abi_call2!(0x8023_A0B0, this + DaBombJrC::OFFSET_RES_FILE, crate::platform::rel(0x807E_60E0u32));
     let mut clip_slot = crate::platform::GuestLocal::new( [clip]);
     abi_call4!(
         0x8016_51F0,
-        this + DaBombJrC::OFFSET_UNK_584,
-        this + DaBombJrC::OFFSET_UNK_544,
+        this + DaBombJrC::OFFSET_CHR_ANIM,
+        this + DaBombJrC::OFFSET_MODEL,
         clip_slot.as_mut_ptr() as u32,
         1
     );
     call_f32_u32x2(
         0x8016_9F80,
         platform::read_f32(crate::platform::rel(0x807C_8988)), // 0.0
-        (this + DaBombJrC::OFFSET_UNK_544) as u32,
-        (this + DaBombJrC::OFFSET_UNK_584) as u32,
+        (this + DaBombJrC::OFFSET_MODEL) as u32,
+        (this + DaBombJrC::OFFSET_CHR_ANIM) as u32,
     );
     call_f32_u32(
         0x8016_80E0,
         platform::read_f32(crate::platform::rel(0x807C_8998)), // 1.0
-        (this + DaBombJrC::OFFSET_UNK_584) as u32,
+        (this + DaBombJrC::OFFSET_CHR_ANIM) as u32,
     );
 
     let zero = platform::read_f32(crate::platform::rel(0x807C_8988)); // 0.0
@@ -1064,8 +1064,8 @@ pub unsafe fn fn_80657c10(this: usize, mode: i32) {
 /// literal. The export's `ldexpf` guards are GQR0 noise (the prologue only
 /// saves `f30`/`f31`).
 pub unsafe fn fn_80658140(this: usize) {
-    let update = ptr_at((DaBombJrC::at(this).unk_544() as usize) + 0x1C);
-    abi_call1!(update, this + DaBombJrC::OFFSET_UNK_544);
+    let update = ptr_at((DaBombJrC::at(this).model() as usize) + 0x1C);
+    abi_call1!(update, this + DaBombJrC::OFFSET_MODEL);
     abi_call1!(0x8006_CDE0, this);
     abi_call1!(0x8009_55F0, this);
     platform::in_frame(crate::platform::rel(0x8065_7B30u32), || fn_80657b30(this));
@@ -1117,8 +1117,8 @@ pub unsafe fn fn_80658140(this: usize) {
 /// `0x807C89C0` is the `0.0` double used by the `fcmpo`; the `lha`/`mullw`/
 /// `extsh` ladder and the `lhz +0x500` guard are literal.
 pub unsafe fn fn_80658690(this: usize) {
-    let update = ptr_at((DaBombJrC::at(this).unk_544() as usize) + 0x1C);
-    abi_call1!(update, this + DaBombJrC::OFFSET_UNK_544);
+    let update = ptr_at((DaBombJrC::at(this).model() as usize) + 0x1C);
+    abi_call1!(update, this + DaBombJrC::OFFSET_MODEL);
 
     abi_call3!(
         0x8015_F4F0,

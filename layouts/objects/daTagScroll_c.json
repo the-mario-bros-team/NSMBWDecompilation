@@ -1,0 +1,13 @@
+{
+  "name": "daTagScroll_c",
+  "base": "",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 920,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_398"
+    }
+  ]
+}

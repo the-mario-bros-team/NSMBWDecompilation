@@ -1,0 +1,137 @@
+{
+  "name": "daEnBlock_c",
+  "base": "daEnBlockMain_c",
+  "size": 2088,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1638,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_666"
+    },
+    {
+      "offset": 2016,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "message_position",
+      "note": "fn_80a1cce0 passes words 0x7E0, 0x7E4, 0x7E8 as the position argument of the 0x191 message"
+    },
+    {
+      "offset": 2028,
+      "size": 4,
+      "type": "f32",
+      "name": "base_x",
+      "note": "fn_80a1d600 writes pos.x + lift; fn_80a1d530 adds radius * cos to it"
+    },
+    {
+      "offset": 2032,
+      "size": 4,
+      "type": "f32",
+      "name": "base_y",
+      "note": "fn_80a1d600 snapshots pos.y; fn_80a1d530 adds radius * sin to it"
+    },
+    {
+      "offset": 2044,
+      "size": 4,
+      "type": "u32",
+      "name": "suppress_stage_msg",
+      "note": "fn_80a1cfe0 forces the stage message id to 0 while it is nonzero (inside the variant 1 branch)"
+    },
+    {
+      "offset": 2048,
+      "size": 4,
+      "type": "i32",
+      "name": "state",
+      "note": "fn_80a1d130 dispatches on it; fn_80a1cd70 tests == 2; fn_80a1cfb0 tests == 4; fn_80a1cfe0 switches on 4, 2, 0xF"
+    },
+    {
+      "offset": 2052,
+      "size": 4,
+      "type": "i32",
+      "name": "variant",
+      "note": "fn_80a1cfb0 tests == 1 with state 4; fn_80a1cfe0 uses it as the initial selector and tests == 8"
+    },
+    {
+      "offset": 2060,
+      "size": 2,
+      "type": "u16",
+      "name": "pending_messages",
+      "note": "fn_80a1cce0 sends one 0x191 message per decrement until it reaches zero"
+    },
+    {
+      "offset": 2066,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_812"
+    },
+    {
+      "offset": 2068,
+      "size": 2,
+      "type": "u16",
+      "name": "peak_fired",
+      "note": "fn_80a1d690 sets it to 1 once per swing when the angle passes 0xFFF, then fires one message"
+    },
+    {
+      "offset": 2070,
+      "size": 2,
+      "type": "u16",
+      "name": "mirror_angle",
+      "note": "fn_80a1d530 stores source (side 0) or -source (other side)"
+    },
+    {
+      "offset": 2072,
+      "size": 2,
+      "type": "u16",
+      "name": "working_angle",
+      "note": "fn_80a1d530 stores the working angle that feeds the trig pair; fn_80a1d600 clears it"
+    },
+    {
+      "offset": 2074,
+      "size": 2,
+      "type": "i16",
+      "name": "swing_angle",
+      "note": "fn_80a1d690 adds 0x300 per frame and flips at 0x1800; fn_80a1d530 reads it as the source angle"
+    },
+    {
+      "offset": 2076,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_81c"
+    },
+    {
+      "offset": 2078,
+      "size": 1,
+      "type": "u8",
+      "name": "swing_phase",
+      "note": "fn_80a1d690 increments it when the angle reaches the 0x1800 peak and branches on zero"
+    },
+    {
+      "offset": 2080,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_820"
+    },
+    {
+      "offset": 2082,
+      "size": 1,
+      "type": "u8",
+      "name": "handler_latch",
+      "note": "fn_80a1cd70 requires 0 and sets 1 at the same time as it calls the grabbed handler"
+    },
+    {
+      "offset": 2083,
+      "size": 1,
+      "type": "i8",
+      "name": "owner_index",
+      "note": "fn_80a1c8f0 reads it as a signed value and passes it as owner to 0x80022180 and 0x80022490"
+    },
+    {
+      "offset": 2084,
+      "size": 1,
+      "type": "u8",
+      "name": "variant_index",
+      "note": "fn_80a1cbd0 and fn_80a1cdf0 use value minus 2 as a table index; fn_80a1c8f0 tests == 3; fn_80a1d130 tests != 2"
+    }
+  ]
+}

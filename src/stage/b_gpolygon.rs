@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActor, DBaseActor, DBg, DaBGpolygon, FBase, SSceneColliderS, SSelectionRecordS};
 use crate::game::bases::*;
 
 
@@ -39,17 +40,18 @@ use crate::game::bases::*;
 /// call are literal (`rlwinm 12,28,31` = `(flags >> 20) & 0xF`,
 /// `rlwinm 8,28,31` = `(flags >> 24) & 0xF`, as in `fn_80648300`).
 pub unsafe fn fn_80649010(this: usize) {
-    let flags = platform::read_u32(this + 4);
+    let b_gpolygon = DaBGpolygon::at(this);
+    let flags = FBase::at(this).params();
     let low = (((flags >> 20) & 0xF) as u16).wrapping_mul(0x3C);
-    platform::write_u16(this + 0x1A4F2, low);
-    platform::write_u16(this + 0x1A4EE, low);
+    b_gpolygon.set_unk_1a4f2(low);
+    b_gpolygon.set_unk_1a4ee(low);
     let high = (((flags >> 24) & 0xF) as u16).wrapping_mul(0x3C);
-    platform::write_u16(this + 0x1A4F0, high);
+    b_gpolygon.set_unk_1a4f0(high);
 
     let state = abi_call1!(crate::platform::rel(0x8064_8550), this);
-    platform::write_u32(this + 0x1A4E0, state);
+    b_gpolygon.set_unk_1a4e0(state);
     let holder = platform::read_u32(0x8042_9D40) as usize;
-    platform::write_u32(holder + 0x2C, 0);
+    SSceneColliderS::at(holder as usize).set_unk_2c(0);
 }
 
 /// Drives the four-state vertical motion of the unnamed `0x1A500`-byte UI actor.
@@ -83,102 +85,97 @@ pub unsafe fn fn_80649010(this: usize) {
 /// float are read out of the image, and both `qr3` loads are `(f32)(u16)` under
 /// `GQR3 = 0x00050005`.
 pub unsafe fn fn_80648cb0(this: usize) {
+    let b_gpolygon = DaBGpolygon::at(this);
+    let base_actor = DBaseActor::at(this);
     let scale = platform::read_f32(crate::platform::rel(0x807C_8510)); // 1/256
-    match platform::read_u16(this + 0x1A4E8) as i16 {
+    match b_gpolygon.unk_1a4e8() as i16 {
         0 => {
-            let counter = platform::read_u16(this + 0x1A4EC);
+            let counter = b_gpolygon.unk_1a4ec();
             let index = (counter >> 5) as usize;
             // observed: 0x807C8518 = 01 01 FF FF 01 FF FF 01 (four s8 pairs).
             let a = platform::read_u8(crate::platform::rel(0x807C_8518) + 2 * index) as i8 as f32;
             let b = platform::read_u8(crate::platform::rel(0x807C_8519) + 2 * index) as i8 as f32;
             let velocity_scale = platform::read_f32(crate::platform::rel(0x807C_8524)); // 1/64
-            let delta = platform::read_f32(this + 0x1A4B4) * velocity_scale * a;
-            let velocity = platform::read_f32(this + 0x1A4CC) + delta;
-            platform::write_f32(this + 0x1A4CC, velocity);
+            let delta = b_gpolygon.unk_1a4b4() * velocity_scale * a;
+            let velocity = b_gpolygon.unk_1a4cc() + delta;
+            b_gpolygon.set_unk_1a4cc(velocity);
 
             let mut offset = velocity * b;
-            if platform::read_u8(this + 0x1A4F6) != 0 {
+            if b_gpolygon.unk_1a4f6() != 0 {
                 offset = -offset;
             }
             if index != 0 {
                 offset *= platform::read_f32(crate::platform::rel(0x807C_8484)); // 0.5
             }
-            let total = platform::read_f32(this + 0x1A4B8) + offset;
-            platform::write_f32(this + 0x1A4B8, total);
-            platform::write_f32(this + 0x1A49C, platform::read_f32(this + 0xB0) + total);
-            call_f32_u32(crate::platform::rel(0x8064_8470), platform::read_f32(this + 0x1A49C), this as u32); // f1 = the +0x1A49C just stored
+            let total = b_gpolygon.unk_1a4b8() + offset;
+            b_gpolygon.set_unk_1a4b8(total);
+            b_gpolygon.set_unk_1a49c(base_actor.pos().y() + total);
+            call_f32_u32(crate::platform::rel(0x8064_8470), b_gpolygon.unk_1a49c(), this as u32); // f1 = the +0x1A49C just stored
 
             let next = counter.wrapping_sub(1);
-            platform::write_u16(this + 0x1A4EC, next);
+            b_gpolygon.set_unk_1a4ec(next);
             if next == 0 {
-                platform::write_u16(this + 0x1A4E8, 1);
+                b_gpolygon.set_unk_1a4e8(1);
             }
         }
         1 => {
             let limit = abi_call2!(crate::platform::rel(0x8064_85C0), this, 1u32);
             if limit == 2 {
-                platform::write_u8(this + 0x1A4F6, 0);
-                platform::write_u16(this + 0x1A4EE, platform::read_u16(this + 0x1A4F2));
+                b_gpolygon.set_unk_1a4f6(0);
+                b_gpolygon.set_unk_1a4ee(b_gpolygon.unk_1a4f2());
             } else if limit == 1 {
-                platform::write_u8(this + 0x1A4F6, 1);
-                platform::write_u16(this + 0x1A4EE, platform::read_u16(this + 0x1A4F0));
+                b_gpolygon.set_unk_1a4f6(1);
+                b_gpolygon.set_unk_1a4ee(b_gpolygon.unk_1a4f0());
             }
             if limit != 0 {
-                platform::write_f32(this + 0x1A4C8, platform::read_f32(crate::platform::rel(0x807C_847C))); // 8.0
-                platform::write_u16(this + 0x1A4E8, 2);
+                b_gpolygon.set_unk_1a4c8(platform::read_f32(crate::platform::rel(0x807C_847C))); // 8.0
+                b_gpolygon.set_unk_1a4e8(2);
             }
-            platform::write_f32(
-                this + 0x1A49C,
-                platform::read_f32(this + 0xB0) + platform::read_f32(this + 0x1A4B8),
-            );
-            call_f32_u32(crate::platform::rel(0x8064_8470), platform::read_f32(this + 0x1A49C), this as u32); // f1 = the +0x1A49C just stored
+            b_gpolygon.set_unk_1a49c(base_actor.pos().y() + b_gpolygon.unk_1a4b8());
+            call_f32_u32(crate::platform::rel(0x8064_8470), b_gpolygon.unk_1a49c(), this as u32); // f1 = the +0x1A49C just stored
         }
         2 => {
             // observed: `(counter & 0x7F) << 9` halfword, then `* 1/256`.
-            let raw = (platform::read_u16(this + 0x1A4EC) << 9) as u16;
+            let raw = (b_gpolygon.unk_1a4ec() << 9) as u16;
             let sine = f32_of_f32(0x8023_7BD0, raw as f32 * scale);
-            let amplitude = platform::read_f32(this + 0x1A4C8);
-            platform::write_f32(
-                this + 0x1A49C,
-                amplitude * sine
-                    + platform::read_f32(this + 0xB0)
-                    + platform::read_f32(this + 0x1A4B8),
+            let amplitude = b_gpolygon.unk_1a4c8();
+            b_gpolygon.set_unk_1a49c(amplitude * sine
+                    + base_actor.pos().y()
+                    + b_gpolygon.unk_1a4b8(),
             );
-            call_f32_u32(crate::platform::rel(0x8064_8470), platform::read_f32(this + 0x1A49C), this as u32); // f1 = the +0x1A49C just stored
+            call_f32_u32(crate::platform::rel(0x8064_8470), b_gpolygon.unk_1a49c(), this as u32); // f1 = the +0x1A49C just stored
             self::bob_update_counter(this);
 
-            let decay = if platform::read_u16(this + 0x1A4F4) != 0 {
+            let decay = if b_gpolygon.unk_1a4f4() != 0 {
                 platform::read_f32(crate::platform::rel(0x807C_852C)) // 0.125
             } else {
                 platform::read_f32(crate::platform::rel(0x807C_8528)) // 0.03125
             };
             let next = amplitude - decay;
-            platform::write_f32(this + 0x1A4C8, next);
+            b_gpolygon.set_unk_1a4c8(next);
             if next <= platform::read_f32(crate::platform::rel(0x807C_8508)) {
                 // 3.0
-                platform::write_u16(this + 0x1A4E8, 3);
+                b_gpolygon.set_unk_1a4e8(3);
             }
         }
         3 => {
-            let hold = platform::read_u16(this + 0x1A4EE);
+            let hold = b_gpolygon.unk_1a4ee();
             if hold != 0 {
-                platform::write_u16(this + 0x1A4EE, hold.wrapping_sub(1));
-            } else if (platform::read_u16(this + 0x1A4EC) & 0x7F) == 0 {
-                platform::write_f32(this + 0x1A4CC, platform::read_f32(this + 0x1A4B4));
-                platform::write_u16(this + 0x1A4EC, 0x3F);
-                platform::write_u16(this + 0x1A4E8, 0);
+                b_gpolygon.set_unk_1a4ee(hold.wrapping_sub(1));
+            } else if (b_gpolygon.unk_1a4ec() & 0x7F) == 0 {
+                b_gpolygon.set_unk_1a4cc(b_gpolygon.unk_1a4b4());
+                b_gpolygon.set_unk_1a4ec(0x3F);
+                b_gpolygon.set_unk_1a4e8(0);
                 return;
             }
 
-            let raw = (platform::read_u16(this + 0x1A4EC) << 9) as u16;
+            let raw = (b_gpolygon.unk_1a4ec() << 9) as u16;
             let sine = f32_of_f32(0x8023_7BD0, raw as f32 * scale);
-            platform::write_f32(
-                this + 0x1A49C,
-                platform::read_f32(crate::platform::rel(0x807C_8508)) * sine
-                    + platform::read_f32(this + 0xB0)
-                    + platform::read_f32(this + 0x1A4B8),
+            b_gpolygon.set_unk_1a49c(platform::read_f32(crate::platform::rel(0x807C_8508)) * sine
+                    + base_actor.pos().y()
+                    + b_gpolygon.unk_1a4b8(),
             );
-            call_f32_u32(crate::platform::rel(0x8064_8470), platform::read_f32(this + 0x1A49C), this as u32); // f1 = the +0x1A49C just stored
+            call_f32_u32(crate::platform::rel(0x8064_8470), b_gpolygon.unk_1a49c(), this as u32); // f1 = the +0x1A49C just stored
             self::bob_update_counter(this);
         }
         _ => {
@@ -225,12 +222,13 @@ pub unsafe fn fn_80648cb0(this: usize) {
 /// `(int)(short)` clamp are literal; `0x8064_8470`'s float argument and the cue
 /// role of the driver slot are inferred from the sibling `fn_806485c0`.
 pub unsafe fn fn_806488e0(this: usize) {
-    let height = platform::read_f32(this + 0xB0) + platform::read_f32(this + 0x1A4B8);
-    platform::write_f32(this + 0x1A49C, height);
+    let b_gpolygon = DaBGpolygon::at(this);
+    let height = DBaseActor::at(this).pos().y() + b_gpolygon.unk_1a4b8();
+    b_gpolygon.set_unk_1a49c(height);
 
-    let countdown = platform::read_u16(this + 0x1A4F0);
+    let countdown = b_gpolygon.unk_1a4f0();
     if countdown != 0 {
-        platform::write_u16(this + 0x1A4F0, countdown.wrapping_sub(1));
+        b_gpolygon.set_unk_1a4f0(countdown.wrapping_sub(1));
         return;
     }
 
@@ -238,10 +236,10 @@ pub unsafe fn fn_806488e0(this: usize) {
     // observed: the raw words load the pointer stored at 0x80429DD0 and add
     // 0x9002C to it; the mode byte lives in that shared screen base.
     let screen = platform::read_u32(0x8042_9DD0) as usize;
-    let speed = platform::read_f32(this + 0x1A4B4);
+    let speed = b_gpolygon.unk_1a4b4();
     let mut fast = false;
-    if platform::read_u8(screen + 0x9002C) == 3 && speed != 0.0 && speed > 0.0 {
-        let limit = (platform::read_f32(camera + 0x3C) - platform::read_f32(camera + 0x44))
+    if DBg::at(screen as usize).unk_9002c() == 3 && speed != 0.0 && speed > 0.0 {
+        let limit = (DBg::at(camera as usize).unk_3c() - DBg::at(camera as usize).unk_44())
             - platform::read_f32(crate::platform::rel(0x807C_847C)); // 8.0
         if height < limit {
             fast = true;
@@ -250,26 +248,23 @@ pub unsafe fn fn_806488e0(this: usize) {
 
     call_f32_u32(
         crate::platform::rel(0x8064_8470),
-        platform::read_f32(this + 0x1A49C) - platform::read_f32(this + 0x1A4BC),
+        b_gpolygon.unk_1a49c() - b_gpolygon.unk_1a4bc(),
         this as u32,
     );
 
     if fast {
-        let delta = platform::read_f32(crate::platform::rel(0x807C_8514)) * platform::read_f32(this + 0x1A4B4);
-        platform::write_f32(this + 0x1A4B8, platform::read_f32(this + 0x1A4B8) + delta);
+        let delta = platform::read_f32(crate::platform::rel(0x807C_8514)) * b_gpolygon.unk_1a4b4();
+        b_gpolygon.set_unk_1a4b8(b_gpolygon.unk_1a4b8() + delta);
     } else {
-        platform::write_f32(
-            this + 0x1A4B8,
-            platform::read_f32(this + 0x1A4B8) + platform::read_f32(this + 0x1A4B4),
-        );
+        b_gpolygon.set_unk_1a4b8(b_gpolygon.unk_1a4b8() + b_gpolygon.unk_1a4b4());
     }
 
-    if platform::read_u8(screen + 0x9002C) == 3 && platform::read_f32(this + 0x1A4B4) != 0.0 {
+    if DBg::at(screen as usize).unk_9002c() == 3 && b_gpolygon.unk_1a4b4() != 0.0 {
         let driver = platform::read_u32(0x8042_9D64) as usize;
         let vtable = platform::read_u32(driver) as usize;
         let play = platform::read_u32(vtable + 0x2C) as usize;
-        let cue_height = platform::read_f32(camera + 0x4C)
-            - (platform::read_f32(this + 0x1A49C) - platform::read_f32(this + 0x1A4BC));
+        let cue_height = DBg::at(camera as usize).unk_4c()
+            - (b_gpolygon.unk_1a49c() - b_gpolygon.unk_1a4bc());
         abi_call4!(play, driver, 0x310, (cue_height as i32) as i16 as i32, 0);
     }
 }
@@ -310,59 +305,58 @@ pub unsafe fn fn_806488e0(this: usize) {
 /// [`fn_806485c0`]); `0x8042A078` is the low half of the `0x8042A078`/
 /// `0x8042A07C` mask and is passed as the first integer argument.
 pub unsafe fn fn_80648aa0(this: usize) {
+    let b_gpolygon = DaBGpolygon::at(this);
+    let base_actor = DBaseActor::at(this);
     let limit = platform::read_f32(crate::platform::rel(0x807C_850C));
     let cue = |id: u32| {
         let driver = platform::read_u32(0x8042_9D64) as usize;
         let vtable = platform::read_u32(driver) as usize;
         let play = platform::read_u32(vtable + 0x2C) as usize;
         let camera = platform::read_u32(0x8042_9E00) as usize;
-        let height = platform::read_f32(camera + 0x4C)
-            - (platform::read_f32(this + 0x1A49C) - platform::read_f32(this + 0x1A4BC));
+        let height = DBg::at(camera as usize).unk_4c()
+            - (b_gpolygon.unk_1a49c() - b_gpolygon.unk_1a4bc());
         abi_call4!(play, driver, id, (height as i32) as i16 as i32, 0);
     };
 
-    if platform::read_u8(this + 0x1A4F6) == 0 {
+    if b_gpolygon.unk_1a4f6() == 0 {
         fn_80648770(this);
-    } else if platform::read_u8(this + 0x1A4F6) == 1 {
-        let risen = platform::read_f32(this + 0x1A4B8) + platform::read_f32(this + 0x1A4B4);
-        platform::write_f32(this + 0x1A4B8, risen);
-        if platform::read_f32(this + 0x1A4B0) <= risen.abs() {
-            platform::write_f32(this + 0x1A4B8, platform::read_f32(this + 0x1A4B0));
-            platform::write_u8(this + 0x1A4F6, 0);
+    } else if b_gpolygon.unk_1a4f6() == 1 {
+        let risen = b_gpolygon.unk_1a4b8() + b_gpolygon.unk_1a4b4();
+        b_gpolygon.set_unk_1a4b8(risen);
+        if b_gpolygon.unk_1a4b0() <= risen.abs() {
+            b_gpolygon.set_unk_1a4b8(b_gpolygon.unk_1a4b0());
+            b_gpolygon.set_unk_1a4f6(0);
         }
-        if platform::read_u8(this + 0x1A4F9) == 0 {
+        if b_gpolygon.unk_1a4f9() == 0 {
             cue(0x305);
         }
     } else {
-        let fallen = platform::read_f32(this + 0x1A4B8) - platform::read_f32(this + 0x1A4B4);
-        platform::write_f32(this + 0x1A4B8, fallen);
+        let fallen = b_gpolygon.unk_1a4b8() - b_gpolygon.unk_1a4b4();
+        b_gpolygon.set_unk_1a4b8(fallen);
         if fallen <= limit {
-            platform::write_f32(this + 0x1A4B8, limit);
-            platform::write_u8(this + 0x1A4F6, 0);
+            b_gpolygon.set_unk_1a4b8(limit);
+            b_gpolygon.set_unk_1a4f6(0);
         }
-        if platform::read_u8(this + 0x1A4F9) == 0 {
+        if b_gpolygon.unk_1a4f9() == 0 {
             cue(0x306);
         }
-        if platform::read_u8(this + 0x1A4F6) != 0 {
+        if b_gpolygon.unk_1a4f6() != 0 {
             fn_80648770(this);
         }
     }
 
-    platform::write_f32(
-        this + 0x1A49C,
-        platform::read_f32(this + 0xB0) + platform::read_f32(this + 0x1A4B8),
-    );
-    call_f32_u32(crate::platform::rel(0x8064_8470), platform::read_f32(this + 0x1A49C), this as u32); // f1 = the +0x1A49C just stored
+    b_gpolygon.set_unk_1a49c(base_actor.pos().y() + b_gpolygon.unk_1a4b8());
+    call_f32_u32(crate::platform::rel(0x8064_8470), b_gpolygon.unk_1a49c(), this as u32); // f1 = the +0x1A49C just stored
     call_f32x2_u32x6(
         0x800E_4550,
-        platform::read_f32(this + 0xB0),
-        platform::read_f32(this + 0x1A4B8),
+        base_actor.pos().y(),
+        b_gpolygon.unk_1a4b8(),
         platform::read_u32(0x8042_A078),
-        platform::read_u8(this + 0x1A4F7) as u32,
-        (platform::read_u8(this + 0x1A4F6) as i8 as i32) as u32,
-        (this + 0x20000) as u32,
-        platform::read_u32(this + 0x1A490),
-        platform::read_u32(this + 0x1A494),
+        b_gpolygon.unk_1a4f7() as u32,
+        (b_gpolygon.unk_1a4f6() as i8 as i32) as u32,
+        (this + DaBGpolygon::OFFSET_UNK_20000) as u32,
+        b_gpolygon.unk_1a490(),
+        b_gpolygon.unk_1a494(),
     );
 }
 
@@ -400,21 +394,22 @@ pub unsafe fn fn_80648aa0(this: usize) {
 /// `0x807C8538` (`-8.0`), the `+0xB0` reload and both call targets are literal;
 /// only the `f2`/`f0` roles were checked against the raw `ec420032`/`ec211028`.
 pub unsafe fn fn_80649190(this: usize) {
-    let step = platform::read_f32(crate::platform::rel(0x807C_8484)) * platform::read_f32(this + 0x1A4B4); // 0.5
-    let mut offset = platform::read_f32(this + 0x1A4B8) - step;
-    platform::write_f32(this + 0x1A4B8, offset);
+    let b_gpolygon = DaBGpolygon::at(this);
+    let step = platform::read_f32(crate::platform::rel(0x807C_8484)) * b_gpolygon.unk_1a4b4(); // 0.5
+    let mut offset = b_gpolygon.unk_1a4b8() - step;
+    b_gpolygon.set_unk_1a4b8(offset);
     let mut clamped = false;
     if offset < platform::read_f32(crate::platform::rel(0x807C_8538)) {
         // -8.0 floor; the raw words reload `+0x1A4B8` for the tail additions.
         offset = platform::read_f32(crate::platform::rel(0x807C_8538));
-        platform::write_f32(this + 0x1A4B8, offset);
+        b_gpolygon.set_unk_1a4b8(offset);
         clamped = true;
     }
     let height = crate::platform::in_frame(crate::platform::rel(0x8064_8710u32), || fn_80648710(this))
-        + (platform::read_f32(this + 0xB0) + platform::read_f32(this + 0x1A4B8));
+        + (DBaseActor::at(this).pos().y() + b_gpolygon.unk_1a4b8());
     call_f32_u32(crate::platform::rel(0x8064_8470), height, this as u32);
     if clamped {
-        vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8082_7E90));
+        vmethod1(this + DaBGpolygon::OFFSET_UNK_394, 0x18, crate::platform::rel(0x8082_7E90));
     }
 }
 
@@ -449,20 +444,21 @@ pub unsafe fn fn_80649190(this: usize) {
 /// guarded by its own non-zero test, and both message addresses are literal;
 /// Ghidra's `(short)` cast on that counter is wrong and was not copied.
 pub unsafe fn fn_80649380(this: usize) {
+    let b_gpolygon = DaBGpolygon::at(this);
     let height = crate::platform::in_frame(crate::platform::rel(0x8064_8710u32), || fn_80648710(this))
-        + (platform::read_f32(this + 0xB0) + platform::read_f32(this + 0x1A4B8));
+        + (DBaseActor::at(this).pos().y() + b_gpolygon.unk_1a4b8());
     call_f32_u32(crate::platform::rel(0x8064_8470), height, this as u32);
 
     if abi_call1!(crate::platform::rel(0x8064_8550), this) == 2 {
-        let hold = platform::read_u16(this + 0x1A4EE);
+        let hold = b_gpolygon.unk_1a4ee();
         if hold != 0 {
-            platform::write_u16(this + 0x1A4EE, hold - 1);
+            b_gpolygon.set_unk_1a4ee(hold - 1);
         }
-        if platform::read_u16(this + 0x1A4EE) == 0 {
-            vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8082_7F10));
+        if b_gpolygon.unk_1a4ee() == 0 {
+            vmethod1(this + DaBGpolygon::OFFSET_UNK_394, 0x18, crate::platform::rel(0x8082_7F10));
         }
     } else {
-        vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8082_7F50));
+        vmethod1(this + DaBGpolygon::OFFSET_UNK_394, 0x18, crate::platform::rel(0x8082_7F50));
     }
 }
 
@@ -498,10 +494,10 @@ pub unsafe fn fn_80649380(this: usize) {
 pub unsafe fn fn_80649560(this: usize) {
     let latch = abi_call2!(crate::platform::rel(0x8064_85C0), this, 1u32);
     let height = crate::platform::in_frame(crate::platform::rel(0x8064_8710u32), || fn_80648710(this))
-        + (platform::read_f32(this + 0xB0) + platform::read_f32(this + 0x1A4B8));
+        + (DBaseActor::at(this).pos().y() + DaBGpolygon::at(this).unk_1a4b8());
     call_f32_u32(crate::platform::rel(0x8064_8470), height, this as u32);
     if latch == 2 {
-        vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8082_7E10));
+        vmethod1(this + DaBGpolygon::OFFSET_UNK_394, 0x18, crate::platform::rel(0x8082_7E10));
     }
 }
 
@@ -539,24 +535,25 @@ pub unsafe fn fn_80649560(this: usize) {
 /// `0x80827E50` call), and the final store are literal. The `+0x394` dispatch
 /// matches the `vmethod1` shape already used by `fn_8063d260`.
 pub unsafe fn fn_80649090(this: usize) {
+    let b_gpolygon = DaBGpolygon::at(this);
     let phase = crate::platform::in_frame(crate::platform::rel(0x8064_8710u32), || fn_80648710(this));
-    let value = phase + (platform::read_f32(this + 0xB0) + platform::read_f32(this + 0x1A4B8));
+    let value = phase + (DBaseActor::at(this).pos().y() + b_gpolygon.unk_1a4b8());
     crate::platform::in_frame(crate::platform::rel(0x8064_8470u32), || fn_80648470(value, this));
 
     if crate::platform::in_frame(crate::platform::rel(0x8064_8550u32), || fn_80648550(this)) == 2 {
-        let countdown = platform::read_u16(this + 0x1A4EE);
+        let countdown = b_gpolygon.unk_1a4ee();
         if countdown != 0 {
-            platform::write_u16(this + 0x1A4EE, countdown - 1);
+            b_gpolygon.set_unk_1a4ee(countdown - 1);
         }
         // observed: both arms call the same descriptor; fold to one test.
-        if platform::read_u32(this + 0x1A4E0) == 1
-            || platform::read_u16(this + 0x1A4EE) == 0
+        if b_gpolygon.unk_1a4e0() == 1
+            || b_gpolygon.unk_1a4ee() == 0
         {
-            vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8082_7E50));
+            vmethod1(this + DaBGpolygon::OFFSET_UNK_394, 0x18, crate::platform::rel(0x8082_7E50));
         }
     }
     let mode = crate::platform::in_frame(crate::platform::rel(0x8064_8550u32), || fn_80648550(this));
-    platform::write_u32(this + 0x1A4E0, mode);
+    b_gpolygon.set_unk_1a4e0(mode);
 }
 
 /// Steps the `+0x1A4B8` height once and re-publishes it, with the mode dispatch.
@@ -591,17 +588,18 @@ pub unsafe fn fn_80649090(this: usize) {
 /// the two descriptors `0x80827ED0`/`0x80827F50`, and the folded
 /// `fcmpo`+`cror` test `0.0 <= [+0x1A4B8]` are literal.
 pub unsafe fn fn_80649280(this: usize) {
+    let b_gpolygon = DaBGpolygon::at(this);
     let stepped = crate::platform::in_frame(crate::platform::rel(0x8064_85C0u32), || fn_806485c0(this, 1));
     let phase = crate::platform::in_frame(crate::platform::rel(0x8064_8710u32), || fn_80648710(this));
-    let value = phase + (platform::read_f32(this + 0xB0) + platform::read_f32(this + 0x1A4B8));
+    let value = phase + (DBaseActor::at(this).pos().y() + b_gpolygon.unk_1a4b8());
     crate::platform::in_frame(crate::platform::rel(0x8064_8470u32), || fn_80648470(value, this));
 
     if crate::platform::in_frame(crate::platform::rel(0x8064_8550u32), || fn_80648550(this)) == 2 {
         if stepped == 1 {
-            vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8082_7ED0));
+            vmethod1(this + DaBGpolygon::OFFSET_UNK_394, 0x18, crate::platform::rel(0x8082_7ED0));
         }
-    } else if platform::read_f32(crate::platform::rel(0x807C_850C)) <= platform::read_f32(this + 0x1A4B8) {
-        vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8082_7F50));
+    } else if platform::read_f32(crate::platform::rel(0x807C_850C)) <= b_gpolygon.unk_1a4b8() {
+        vmethod1(this + DaBGpolygon::OFFSET_UNK_394, 0x18, crate::platform::rel(0x8082_7F50));
     }
 }
 
@@ -637,23 +635,24 @@ pub unsafe fn fn_80649280(this: usize) {
 /// (`0x807C847C`) limit bias, and the `clamped` flag in `r31` that selects the
 /// `0x80827F50` dispatch are literal.
 pub unsafe fn fn_80649460(this: usize) {
-    let limit = platform::read_f32(crate::platform::rel(0x807C_847C)) + platform::read_f32(this + 0x1A4B0);
+    let b_gpolygon = DaBGpolygon::at(this);
+    let limit = platform::read_f32(crate::platform::rel(0x807C_847C)) + b_gpolygon.unk_1a4b0();
     // observed: `lfd` 0.5, `fmul`, double `fadd`, `frsp`.
-    let candidate = (platform::read_f32(this + 0x1A4B8) as f64
-        + 0.5f64 * platform::read_f32(this + 0x1A4B4) as f64) as f32;
-    platform::write_f32(this + 0x1A4B8, candidate);
+    let candidate = (b_gpolygon.unk_1a4b8() as f64
+        + 0.5f64 * b_gpolygon.unk_1a4b4() as f64) as f32;
+    b_gpolygon.set_unk_1a4b8(candidate);
     let mut clamped = false;
     if limit <= candidate {
-        platform::write_f32(this + 0x1A4B8, limit);
+        b_gpolygon.set_unk_1a4b8(limit);
         clamped = true;
     }
 
     let phase = crate::platform::in_frame(crate::platform::rel(0x8064_8710u32), || fn_80648710(this));
-    let value = phase + (platform::read_f32(this + 0xB0) + platform::read_f32(this + 0x1A4B8));
+    let value = phase + (DBaseActor::at(this).pos().y() + b_gpolygon.unk_1a4b8());
     crate::platform::in_frame(crate::platform::rel(0x8064_8470u32), || fn_80648470(value, this));
 
     if clamped {
-        vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8082_7F50));
+        vmethod1(this + DaBGpolygon::OFFSET_UNK_394, 0x18, crate::platform::rel(0x8082_7F50));
     }
 }
 
@@ -837,7 +836,7 @@ pub unsafe fn fn_80647b50(this: usize) -> u32 {
     if platform::call1(0x8006_43F0, this as u32) == 0 {
         return 0;
     }
-    if platform::read_i32(this + 0x1A4D0) == 1 && abi_call2!(0x8006_4F50, this, 2) == 1 {
+    if DaBGpolygon::at(this).unk_1a4d0() == 1 && abi_call2!(0x8006_4F50, this, 2) == 1 {
         return 0;
     }
     1
@@ -873,17 +872,18 @@ pub unsafe fn fn_80647b50(this: usize) -> u32 {
 /// call because its 512-byte export was not reconstructed in this pass, and the
 /// `+0x1A4DC` role is `// inferred:` from the table lookup.
 pub unsafe fn fn_80648260(this: usize, flags: u32) {
+    let b_gpolygon = DaBGpolygon::at(this);
     // unknown: 0x80647E60 rewrites the actor's five-word position record.
     abi_call3!(crate::platform::rel(0x8064_7E60), this, flags, 1);
-    platform::write_u16(this + 0x1A4E8, 0);
-    platform::write_u16(this + 0x1A4EC, 0xBF);
-    platform::write_u32(this + 0x1A4CC, platform::read_u32(this + 0x1A4B4));
-    if platform::read_i32(this + 0x1A4D0) == 0 {
+    b_gpolygon.set_unk_1a4e8(0);
+    b_gpolygon.set_unk_1a4ec(0xBF);
+    platform::write_u32(this + DaBGpolygon::OFFSET_UNK_1A4CC, platform::read_u32(this + DaBGpolygon::OFFSET_UNK_1A4B4));
+    if b_gpolygon.unk_1a4d0() == 0 {
         let entry = platform::read_u16(crate::platform::rel(0x807C_84EC) + ((flags >> 7) & 6) as usize);
         // observed: the C adds the offset to the symbol address directly.
         platform::write_u8(platform::read_u32(0x8042_9DD0) as usize + 0x9002C, 1);
-        platform::write_u32(this + 0x1A4DC, entry as u32);
-        let vtable = platform::read_u32(this + 0x60) as usize;
+        b_gpolygon.set_unk_1a4dc(entry as u32);
+        let vtable = platform::read_u32(this + DActor::OFFSET_VPTR) as usize;
         let restart = platform::read_u32(vtable + 0x20) as usize;
         abi_call1!(restart, this);
     }
@@ -916,15 +916,16 @@ pub unsafe fn fn_80648260(this: usize, flags: u32) {
 /// medium - all constants and stores are literal; the pitch and cooldown roles
 /// of `+0x1A4BC`/`+0x1A4DC` are `// inferred:` from the two sibling bodies.
 pub unsafe fn fn_80648300(this: usize, flags: u32) {
+    let b_gpolygon = DaBGpolygon::at(this);
     abi_call3!(crate::platform::rel(0x8064_7E60), this, flags, 0);
-    platform::write_u16(this + 0x1A4F0, (((flags >> 24) & 0xF) as u16) * 10);
+    b_gpolygon.set_unk_1a4f0((((flags >> 24) & 0xF) as u16) * 10);
     let lift = platform::read_f32(crate::platform::rel(0x807C_8508));
-    if platform::read_i32(this + 0x1A4D0) == 0 {
-        platform::write_f32(this + 0x1A4BC, lift);
-        fn_80648440((platform::read_f32(this + 0xB0) - lift) as f64, this);
+    if b_gpolygon.unk_1a4d0() == 0 {
+        b_gpolygon.set_unk_1a4bc(lift);
+        fn_80648440((DBaseActor::at(this).pos().y() - lift) as f64, this);
         platform::write_u8(platform::read_u32(0x8042_9DD0) as usize + 0x9002C, 3);
-        platform::write_u32(this + 0x1A4DC, 0x1F);
-        let vtable = platform::read_u32(this + 0x60) as usize;
+        b_gpolygon.set_unk_1a4dc(0x1F);
+        let vtable = platform::read_u32(this + DActor::OFFSET_VPTR) as usize;
         let restart = platform::read_u32(vtable + 0x20) as usize;
         abi_call1!(restart, this);
     }
@@ -957,13 +958,14 @@ pub unsafe fn fn_80648300(this: usize, flags: u32) {
 /// `// inferred:` as the downward variant of the `3` written by
 /// [`fn_80648300`].
 pub unsafe fn fn_806483b0(this: usize, flags: u32) {
+    let b_gpolygon = DaBGpolygon::at(this);
     abi_call3!(crate::platform::rel(0x8064_7E60), this, flags, 0);
     let drop = platform::read_f32(crate::platform::rel(0x807C_847C));
-    if platform::read_i32(this + 0x1A4D0) == 0 {
-        platform::write_f32(this + 0x1A4BC, drop);
-        fn_80648440((platform::read_f32(this + 0xB0) - drop) as f64, this);
+    if b_gpolygon.unk_1a4d0() == 0 {
+        b_gpolygon.set_unk_1a4bc(drop);
+        fn_80648440((DBaseActor::at(this).pos().y() - drop) as f64, this);
         platform::write_u8(platform::read_u32(0x8042_9DD0) as usize + 0x9002C, 4);
-        let vtable = platform::read_u32(this + 0x60) as usize;
+        let vtable = platform::read_u32(this + DActor::OFFSET_VPTR) as usize;
         let restart = platform::read_u32(vtable + 0x20) as usize;
         abi_call1!(restart, this);
     }
@@ -992,7 +994,7 @@ pub unsafe fn fn_806483b0(this: usize, flags: u32) {
 /// # Confidence
 /// high - the single guard and both stores are literal.
 pub unsafe fn fn_80648440(value: f64, this: usize) {
-    if platform::read_i32(this + 0x1A4E4) != 0 {
+    if DaBGpolygon::at(this).unk_1a4e4() != 0 {
         return;
     }
     // observed: the C casts the double argument back to single precision.
@@ -1025,7 +1027,7 @@ pub unsafe fn fn_80648440(value: f64, this: usize) {
 /// medium - the shifts, masks and return values are literal; the meaning of the
 /// two `0x8042A078` words is `// inferred:` as the two halves of the mask.
 pub unsafe fn fn_80648550(this: usize) -> u32 {
-    let slot = platform::read_u8(this + 0x1A4F7);
+    let slot = DaBGpolygon::at(this).unk_1a4f7();
     if slot == 0 {
         return 0;
     }
@@ -1035,7 +1037,7 @@ pub unsafe fn fn_80648550(this: usize) -> u32 {
     let low = mask as u32;
     let high = (mask >> 32) as u32;
     let masks = platform::read_u32(0x8042_A078) as usize;
-    if platform::read_u32(masks + 4) & low == 0 && platform::read_u32(masks) & high == 0 {
+    if SSelectionRecordS::at(masks as usize).hi() & low == 0 && platform::read_u32(masks) & high == 0 {
         1
     } else {
         2
@@ -1070,33 +1072,34 @@ pub unsafe fn fn_80648550(this: usize) -> u32 {
 /// medium - the arithmetic, clamps and cue ids are literal; the driver slot and
 /// the `+0x1A4F9` mute flag are `// inferred:`.
 pub unsafe fn fn_806485c0(this: usize, silent: u32) -> u32 {
+    let b_gpolygon = DaBGpolygon::at(this);
     let limit = platform::read_f32(crate::platform::rel(0x807C_850C));
     let cue = |id: u32| {
         let driver = platform::read_u32(0x8042_9D64) as usize;
         let vtable = platform::read_u32(driver) as usize;
         let play = platform::read_u32(vtable + 0x2C) as usize;
         let height = platform::read_f32(platform::read_u32(0x8042_9E00) as usize + 0x4C)
-            - (platform::read_f32(this + 0x1A49C) - platform::read_f32(this + 0x1A4BC));
+            - (b_gpolygon.unk_1a49c() - b_gpolygon.unk_1a4bc());
         abi_call4!(play, driver, id, (height as i32) as i16 as i32, 0);
     };
-    if platform::read_u8(this + 0x1A4F6) == 0 {
-        let risen = platform::read_f32(this + 0x1A4B8) + platform::read_f32(this + 0x1A4B4);
-        platform::write_f32(this + 0x1A4B8, risen);
-        if platform::read_f32(this + 0x1A4B0) <= risen {
-            platform::write_f32(this + 0x1A4B8, platform::read_f32(this + 0x1A4B0));
+    if b_gpolygon.unk_1a4f6() == 0 {
+        let risen = b_gpolygon.unk_1a4b8() + b_gpolygon.unk_1a4b4();
+        b_gpolygon.set_unk_1a4b8(risen);
+        if b_gpolygon.unk_1a4b0() <= risen {
+            b_gpolygon.set_unk_1a4b8(b_gpolygon.unk_1a4b0());
             return 1;
         }
-        if silent == 0 && platform::read_u8(this + 0x1A4F9) == 0 {
+        if silent == 0 && b_gpolygon.unk_1a4f9() == 0 {
             cue(0x305);
         }
     } else {
-        let fallen = platform::read_f32(this + 0x1A4B8) - platform::read_f32(this + 0x1A4B4);
-        platform::write_f32(this + 0x1A4B8, fallen);
+        let fallen = b_gpolygon.unk_1a4b8() - b_gpolygon.unk_1a4b4();
+        b_gpolygon.set_unk_1a4b8(fallen);
         if fallen < limit {
-            platform::write_f32(this + 0x1A4B8, limit);
+            b_gpolygon.set_unk_1a4b8(limit);
             return 2;
         }
-        if silent == 0 && platform::read_u8(this + 0x1A4F9) == 0 {
+        if silent == 0 && b_gpolygon.unk_1a4f9() == 0 {
             cue(0x306);
         }
     }
@@ -1138,61 +1141,55 @@ pub unsafe fn fn_806485c0(this: usize, silent: u32) -> u32 {
 /// high - the four strings, the 8-entry direction table and every bitfield mask
 /// are literal; the 64-bit pair from `0x800E45C0` is stored word for word.
 pub unsafe fn fn_80647e60(this: usize, packed: u32, reset: i32) {
+    let b_gpolygon = DaBGpolygon::at(this);
+    let base_actor = DBaseActor::at(this);
     let first_flag = platform::read_u8(0x8042_9D18);
     let mut handled = false;
     if reset != 0 && (((packed >> 20) & 0xF) != 0 || ((packed >> 24) & 0xF) != 0) {
-        platform::write_u8(this + 0x1A4F7, first_flag);
+        b_gpolygon.set_unk_1a4f7(first_flag);
         let message = if first_flag == 0 {
             crate::platform::rel(0x8082_7DD0)
         } else {
             crate::platform::rel(0x8082_7E10)
         };
-        vmethod1(this + 0x394, 0x18, message);
+        vmethod1(this + DaBGpolygon::OFFSET_UNK_394, 0x18, message);
         handled = true;
     }
 
     if !handled {
         if platform::read_u32(0x8042_9D24) == 0 && platform::read_u32(0x8042_9D20) == 0 {
-            vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8082_7D90));
+            vmethod1(this + DaBGpolygon::OFFSET_UNK_394, 0x18, crate::platform::rel(0x8082_7D90));
         } else {
-            platform::write_u8(this + 0x1A4F7, platform::read_u8(0x8042_9D19));
+            b_gpolygon.set_unk_1a4f7(platform::read_u8(0x8042_9D19));
             let manager = platform::read_u32(0x8042_A078);
             if abi_call2!(0x800E_45E0, manager, platform::read_u8(0x8042_9D19) as u32) != 0 {
-                let index = platform::read_u8(this + 0x1A4F7) as u32;
+                let index = b_gpolygon.unk_1a4f7() as u32;
                 let kind = abi_call2!(0x800E_45B0, manager, index);
-                platform::write_u8(this + 0x1A4F6, kind as u8);
+                b_gpolygon.set_unk_1a4f6(kind as u8);
                 // observed: 0x800E45C0 returns `r3:r4`; the pair is stored as
                 // two separate words at +0x1A490/+0x1A494.
                 let pair_function = crate::platform::guest_fn!(0x800E_45C0usize, fn(u32, u32) -> u64);
                 let pair = pair_function(manager, index);
-                platform::write_u32(this + 0x1A490, (pair >> 32) as u32);
-                platform::write_u32(this + 0x1A494, pair as u32);
+                b_gpolygon.set_unk_1a490((pair >> 32) as u32);
+                b_gpolygon.set_unk_1a494(pair as u32);
                 let height = call_u32x2_f32(0x800E_4590, manager, index);
-                platform::write_f32(this + 0xB0, height);
+                base_actor.pos().set_y(height);
                 let scale = call_u32x2_f32(0x800E_45A0, manager, index);
-                platform::write_f32(this + 0x1A4B8, scale);
-                platform::write_f32(
-                    this + 0x1A49C,
-                    platform::read_f32(this + 0xB0) + scale,
-                );
-                call_f32_u32(crate::platform::rel(0x8064_8470), platform::read_f32(this + 0x1A49C), this as u32); // f1 = the +0x1A49C just stored
+                b_gpolygon.set_unk_1a4b8(scale);
+                b_gpolygon.set_unk_1a49c(base_actor.pos().y() + scale);
+                call_f32_u32(crate::platform::rel(0x8064_8470), b_gpolygon.unk_1a49c(), this as u32); // f1 = the +0x1A49C just stored
             }
-            vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8082_7D50));
+            vmethod1(this + DaBGpolygon::OFFSET_UNK_394, 0x18, crate::platform::rel(0x8082_7D50));
         }
     }
 
     let direction =
         platform::read_f32(crate::platform::rel(0x807C_8498) + ((packed >> 26) & 7) as usize * 4);
-    platform::write_f32(
-        this + 0x1A4B4,
-        if (packed as i32) < 0 { -direction } else { direction },
+    b_gpolygon.set_unk_1a4b4(if (packed as i32) < 0 { -direction } else { direction },
     );
-    platform::write_f32(
-        this + 0x1A4B0,
-        platform::read_f32(crate::platform::rel(0x807C_84D8)) * ((packed >> 12) & 0xFF) as f32,
-    );
-    platform::write_u32(this + 0x1A48C, platform::read_u32(0x8042_9D24));
-    platform::write_u32(this + 0x1A488, platform::read_u32(0x8042_9D20));
+    b_gpolygon.set_unk_1a4b0(platform::read_f32(crate::platform::rel(0x807C_84D8)) * ((packed >> 12) & 0xFF) as f32);
+    b_gpolygon.set_unk_1a48c(platform::read_u32(0x8042_9D24));
+    b_gpolygon.set_unk_1a488(platform::read_u32(0x8042_9D20));
 }
 
 // ---------------------------------------------------------------------------
@@ -1234,41 +1231,42 @@ pub unsafe fn fn_80647e60(this: usize, packed: u32, reset: i32) {
 /// and the `0x8042A078` selection record are `// unknown:`, so only the data flow
 /// is provable.
 pub unsafe fn fn_80648770(this: usize) {
+    let b_gpolygon = DaBGpolygon::at(this);
     // unknown: [0x8042A078] is a main.dol pointer to a two-word selection record.
     let selection = platform::read_u32(0x8042_A078) as usize;
-    let mut input_hi = platform::read_u32(this + 0x1A488);
-    let mut input_lo = platform::read_u32(this + 0x1A48C);
+    let mut input_hi = b_gpolygon.unk_1a488();
+    let mut input_lo = b_gpolygon.unk_1a48c();
 
     loop {
-        let mask_lo = platform::read_u32(this + 0x1A490);
-        let mask_hi = platform::read_u32(this + 0x1A494);
+        let mask_lo = b_gpolygon.unk_1a490();
+        let mask_hi = b_gpolygon.unk_1a494();
 
         if (mask_lo & input_hi) | (mask_hi & input_lo) == 0 {
             let sel_lo = platform::read_u32(selection);
-            let sel_hi = platform::read_u32(selection + 4);
+            let sel_hi = SSelectionRecordS::at(selection as usize).hi();
             if (input_hi & sel_lo) | (input_lo & sel_hi) != 0 {
                 // Mask bit set and selection agrees: shift the 64-bit word left.
-                let hi = platform::read_u32(this + 0x358);
-                let lo = platform::read_u32(this + 0x35C);
-                platform::write_u32(this + 0x1A490, mask_lo | input_hi);
-                platform::write_u32(this + 0x1A494, mask_hi | input_lo);
-                platform::write_u32(this + 0x35C, lo << 1);
-                platform::write_u32(this + 0x358, (hi << 1) | (lo >> 31));
-                platform::write_u8(this + 0x1A4F6, 1);
+                let hi = platform::read_u32(this + DActor::OFFSET_UNK_358);
+                let lo = b_gpolygon.unk_35c();
+                b_gpolygon.set_unk_1a490(mask_lo | input_hi);
+                b_gpolygon.set_unk_1a494(mask_hi | input_lo);
+                b_gpolygon.set_unk_35c(lo << 1);
+                platform::write_u32(this + DActor::OFFSET_UNK_358, (hi << 1) | (lo >> 31));
+                b_gpolygon.set_unk_1a4f6(1);
                 return;
             }
         } else {
             let sel_lo = platform::read_u32(selection);
-            let sel_hi = platform::read_u32(selection + 4);
+            let sel_hi = SSelectionRecordS::at(selection as usize).hi();
             if (input_hi & sel_lo) | (input_lo & sel_hi) == 0 {
                 // Mask bit set but selection disagrees: shift the word right.
-                let hi = platform::read_u32(this + 0x358);
-                let lo = platform::read_u32(this + 0x35C);
-                platform::write_u32(this + 0x1A490, mask_lo ^ input_hi);
-                platform::write_u32(this + 0x1A494, mask_hi ^ input_lo);
-                platform::write_u32(this + 0x358, hi >> 1);
-                platform::write_u32(this + 0x35C, (lo >> 1) | (hi << 31));
-                platform::write_u8(this + 0x1A4F6, 0xFF);
+                let hi = platform::read_u32(this + DActor::OFFSET_UNK_358);
+                let lo = b_gpolygon.unk_35c();
+                b_gpolygon.set_unk_1a490(mask_lo ^ input_hi);
+                b_gpolygon.set_unk_1a494(mask_hi ^ input_lo);
+                platform::write_u32(this + DActor::OFFSET_UNK_358, hi >> 1);
+                b_gpolygon.set_unk_35c((lo >> 1) | (hi << 31));
+                b_gpolygon.set_unk_1a4f6(0xFF);
                 return;
             }
         }
@@ -1284,8 +1282,8 @@ pub unsafe fn fn_80648770(this: usize) {
 
         // observed: the multiword `subfc`/`subfe` chain returns when the shifted
         // input is greater than the accumulator.
-        let hi = platform::read_u32(this + 0x358);
-        let lo = platform::read_u32(this + 0x35C);
+        let hi = platform::read_u32(this + DActor::OFFSET_UNK_358);
+        let lo = b_gpolygon.unk_35c();
         let input = ((input_hi as u64) << 32) | input_lo as u64;
         let current = ((hi as u64) << 32) | lo as u64;
         if input > current {
@@ -1335,11 +1333,13 @@ pub unsafe fn fn_80648770(this: usize) {
 /// branches to the call with `r29` never assigned, so the register is
 /// caller-live-in garbage; the body models that unreachable arm as `0`.
 pub unsafe fn fn_80648060(this: usize) {
+    let b_gpolygon = DaBGpolygon::at(this);
+    let base_actor = DBaseActor::at(this);
     let screen = platform::read_u32(0x8042_9DD0) as usize;
-    let state = platform::read_u8(this + 0x1A4FA);
+    let state = b_gpolygon.unk_1a4fa();
 
-    platform::write_f32(this + 0xAC, platform::read_f32(screen + 0x8FE64));
-    platform::write_f32(this + 0x1A49C, platform::read_f32(this + 0xB0));
+    base_actor.pos().set_x(DBg::at(screen as usize).area_left());
+    b_gpolygon.set_unk_1a49c(base_actor.pos().y());
 
     // observed: `addi r0,r6,251` + `rlwinm ...,24,31` + `cmpli 1` selects 5/6.
     let depth = if state == 4 {
@@ -1349,32 +1349,29 @@ pub unsafe fn fn_80648060(this: usize) {
     } else {
         platform::read_f32(crate::platform::rel(0x807C_846C)) // 6016.0
     };
-    platform::write_f32(this + 0x1A4A0, depth);
-    platform::write_f32(this + 0xB4, depth);
+    b_gpolygon.set_unk_1a4a0(depth);
+    base_actor.pos().set_z(depth);
 
-    fn_80648440(platform::read_f32(this + 0x1A49C) as f64, this);
+    fn_80648440(b_gpolygon.unk_1a49c() as f64, this);
 
     // observed: one stack vector shared by both projection calls.
     let mut local = crate::platform::GuestLocal::new( [
-        platform::read_f32(this + 0xAC),
-        platform::read_f32(this + 0xB0),
-        platform::read_f32(this + 0xB4),
+        base_actor.pos().x(),
+        base_actor.pos().y(),
+        base_actor.pos().z(),
     ]);
 
-    let drop = platform::read_f32(screen + 0x8FE70) - platform::read_f32(crate::platform::rel(0x807C_84D8)); // 16.0
-    let shifted = platform::read_f32(this + 0xB0) - drop;
-    platform::write_f32(this + 0x1A4C4, shifted);
-    platform::write_f32(
-        this + 0x1A4C0,
-        platform::read_f32(screen + 0x8FE68) - platform::read_f32(screen + 0x8FE64),
-    );
+    let drop = DBg::at(screen as usize).area_bottom() - platform::read_f32(crate::platform::rel(0x807C_84D8)); // 16.0
+    let shifted = base_actor.pos().y() - drop;
+    b_gpolygon.set_unk_1a4c4(shifted);
+    b_gpolygon.set_unk_1a4c0(DBg::at(screen as usize).area_right() - DBg::at(screen as usize).area_left());
 
-    if platform::read_i32(this + 0x1A4D8) == 0 {
+    if b_gpolygon.unk_1a4d8() == 0 {
         let gap = platform::read_f32(crate::platform::rel(0x807C_847C)); // 8.0
-        platform::write_f32(this + 0x1A4C4, shifted - gap);
+        b_gpolygon.set_unk_1a4c4(shifted - gap);
         local[1] -= gap;
     } else if state == 1 {
-        platform::write_u8(this + 0x1A4FA, 0);
+        b_gpolygon.set_unk_1a4fa(0);
     }
 
     // observed: `bVar1 < 2` -> 15, states 2/3/4 -> 255, 5 -> 50, 6 -> 45.
@@ -1393,22 +1390,22 @@ pub unsafe fn fn_80648060(this: usize) {
 
     call_f32x2_u32x4(
         0x800E_AA00,
-        platform::read_f32(this + 0x1A4C0),
-        platform::read_f32(this + 0x1A4C4),
-        (this + 0x3D0) as u32,
+        b_gpolygon.unk_1a4c0(),
+        b_gpolygon.unk_1a4c4(),
+        (this + DaBGpolygon::OFFSET_UNK_3D0) as u32,
         local.as_ptr() as u32,
         alpha,
-        platform::read_u8(this + 0x1A4FA) as u32,
+        b_gpolygon.unk_1a4fa() as u32,
     );
 
-    if platform::read_i32(this + 0x1A4D8) == 0 {
+    if b_gpolygon.unk_1a4d8() == 0 {
         call_f32_u32x4(
             0x800E_BBE0,
             platform::read_f32(crate::platform::rel(0x807C_84E8)), // 8800.0
-            (this + 0x514) as u32,
+            (this + DaBGpolygon::OFFSET_UNK_514) as u32,
             local.as_ptr() as u32,
-            platform::read_u32(this + 0x1A4D0),
-            platform::read_u8(this + 0x1A4F9) as u32,
+            platform::read_u32(this + DaBGpolygon::OFFSET_UNK_1A4D0),
+            b_gpolygon.unk_1a4f9() as u32,
         );
     }
 }
@@ -1445,10 +1442,11 @@ pub unsafe fn fn_80648060(this: usize) {
 /// Only the low halfword survives the `sth`, so the signed load is modelled as
 /// `read_u16(..) + 0x200` (same reduction as `fn_80734e30`).
 pub unsafe fn fn_80648710(this: usize) -> f32 {
+    let b_gpolygon = DaBGpolygon::at(this);
     // observed: `lha 0xffffa4ea(r4)` with r4 = this + 0x20000, then `addi 0x200`
     // and `sth` back; both addresses resolve to this + 0x1A4EA.
-    let sample = platform::read_u16(this + 0x1A4EA).wrapping_add(0x200);
-    platform::write_u16(this + 0x1A4EA, sample);
+    let sample = b_gpolygon.unk_1a4ea().wrapping_add(0x200);
+    b_gpolygon.set_unk_1a4ea(sample);
     // observed: `sth` to the stack then `psq_l f1,0x0(r5),1,3` with
     // GQR3 = 0x00050005: the stored halfword as an unsigned 16-bit sample.
     let phase = platform::read_f32(crate::platform::rel(0x807C_8510)) * sample as f32;
@@ -1497,44 +1495,44 @@ pub unsafe fn fn_80648710(this: usize) -> f32 {
 /// (`f1 = [+0x1A4C0]`, `f2`, `r3 = [0x8042A100]`, `r4 = &{x, value, z}`,
 /// `r5 = [+0x1A4D4]`) are all explicit.
 pub unsafe fn fn_80648470(value: f32, this: usize) {
+    let b_gpolygon = DaBGpolygon::at(this);
+    let base_actor = DBaseActor::at(this);
     let mut offset = platform::read_f32(crate::platform::rel(0x807C_850C)); // 0.0
-    if platform::read_u32(this + 0x1A4D8) == 0 {
-        platform::write_f32(this + 0xD784, value);
+    if platform::read_u32(this + DaBGpolygon::OFFSET_UNK_1A4D8) == 0 {
+        b_gpolygon.set_unk_d784(value);
         offset = platform::read_f32(crate::platform::rel(0x807C_847C)); // 8.0
     }
 
     let delta = value - offset;
-    platform::write_f32(this + 0x4CC, delta);
-    platform::write_f32(
-        this + 0x504,
-        platform::read_f32(this + 0x1A4C4)
-            + (delta - (platform::read_f32(this + 0x1A4A8) - offset)),
+    b_gpolygon.set_unk_4cc(delta);
+    b_gpolygon.set_unk_504(b_gpolygon.unk_1a4c4()
+            + (delta - (b_gpolygon.unk_1a4a8() - offset)),
     );
 
-    if platform::read_u32(this + 0x1A4E4) != 0 {
+    if platform::read_u32(this + DaBGpolygon::OFFSET_UNK_1A4E4) != 0 {
         return;
     }
-    if platform::read_u32(this + 0x1A4D0) == 0 {
+    if platform::read_u32(this + DaBGpolygon::OFFSET_UNK_1A4D0) == 0 {
         let scene = platform::read_u32(0x8042_9DD0) as usize;
-        platform::write_u32(scene + 0x8FEC8, platform::read_u32(scene + 0x8FEC4));
-        platform::write_f32(scene + 0x8FEC4, value);
+        DBg::at(scene as usize).set_unk_8fec8(DBg::at(scene as usize).unk_8fec4());
+        platform::write_f32(scene + DBg::OFFSET_UNK_8FEC4, value);
     } else {
         // observed: stack record is { +0xAC, value, +0xB4 } at `r1+8`.
         let mut point = crate::platform::GuestLocal::new( [
-            platform::read_f32(this + 0xAC),
+            base_actor.pos().x(),
             value,
-            platform::read_f32(this + 0xB4),
+            base_actor.pos().z(),
         ]);
         // observed: `fadds` order is `16.0 + ([+0x1A4C4] + (value - [+0x1A4A8]))`.
-        let y = 16.0 + (platform::read_f32(this + 0x1A4C4)
-            + (value - platform::read_f32(this + 0x1A4A8)));
+        let y = 16.0 + (b_gpolygon.unk_1a4c4()
+            + (value - b_gpolygon.unk_1a4a8()));
         call_f32x2_u32x3(
             0x800E_BBA0,
-            platform::read_f32(this + 0x1A4C0),
+            b_gpolygon.unk_1a4c0(),
             y,
             platform::read_u32(0x8042_A100),
             point.as_mut_ptr() as u32,
-            platform::read_u32(this + 0x1A4D4),
+            b_gpolygon.unk_1a4d4(),
         );
     }
 }
@@ -1573,7 +1571,7 @@ pub unsafe fn fn_80646cd0(this: usize, free: i32) -> usize {
     if this != 0 {
         // unknown: 0x802DCA98 is the inline-array destructor; 0x80601CD0 is the
         // 0x0C-byte element destructor, also used at 0x806B6DE0 / 0x8070F270.
-        abi_call4!(0x802D_CA98, this + 0x48, crate::platform::rel(0x8060_1CD0u32), 0x0C, 0x1130);
+        abi_call4!(0x802D_CA98, this + DaBGpolygon::OFFSET_UNK_48, crate::platform::rel(0x8060_1CD0u32), 0x0C, 0x1130);
         abi_call2!(0x8016_A030, this, 0);
         if free > 0 {
             abi_call1!(0x802B_9280, this);

@@ -384,7 +384,7 @@ pub unsafe fn fn_806c1820(actor: usize) -> u32 {
 /// entry strings are `// inferred:` from the symbol name.
 pub unsafe fn fn_806c1cc0(actor: usize) {
     let mut handle = crate::platform::GuestLocal::new( [0u32; 2]);
-    handle[0] = abi_call1!(0x8016_8400, actor + DaLarryFire::OFFSET_UNK_3F0);
+    handle[0] = abi_call1!(0x8016_8400, actor + DaLarryFire::OFFSET_MODEL);
 
     let index = DaLarryFire::at(actor).unk_484() as usize;
     let name = platform::read_u32(crate::platform::rel(0x807F_7B38) + index * 4);
@@ -398,7 +398,7 @@ pub unsafe fn fn_806c1cc0(actor: usize) {
     let mut transform = crate::platform::GuestLocal::new( [0u8; 60]);
     abi_call3!(
         0x8016_8180,
-        actor + DaLarryFire::OFFSET_UNK_3F0,
+        actor + DaLarryFire::OFFSET_MODEL,
         value,
         transform.as_mut_ptr() as u32
     );
@@ -485,7 +485,7 @@ pub unsafe fn fn_806c2140(actor: usize) {
 /// # Confidence
 /// high - the field, the slot and the constant result are literal.
 pub unsafe fn fn_806c1b80(actor: usize) -> u32 {
-    vmethod0(actor + DaLarryFire::OFFSET_UNK_3F0, 0x14);
+    vmethod0(actor + DaLarryFire::OFFSET_MODEL, 0x14);
     1
 }
 

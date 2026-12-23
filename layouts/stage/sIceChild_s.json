@@ -1,0 +1,49 @@
+{
+  "name": "sIceChild_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "state_04",
+      "evidence": "fn_80120fd0/fn_801211e0/fn_80121760 copy child+0x8 into child+0x4"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "saved_08",
+      "evidence": "source of the child+0x4 copy in fn_80120fd0/fn_801211e0/fn_80121760"
+    },
+    {
+      "offset": 20,
+      "size": 4,
+      "type": "u32",
+      "name": "done_14",
+      "evidence": "fn_801217c0/fn_80121b00 write 1 here after a landing probe"
+    },
+    {
+      "offset": 24,
+      "size": 4,
+      "type": "u32",
+      "name": "ready_18",
+      "evidence": "fn_8011e020/fn_8011e1a0/fn_8011e420 treat non-zero as ready; fn_8011eb00 writes 1"
+    },
+    {
+      "offset": 44,
+      "size": 4,
+      "type": "u32",
+      "name": "active_2c",
+      "evidence": "fn_80120720/fn_80120fd0/fn_801217c0 write 0 or 1 here"
+    },
+    {
+      "offset": 48,
+      "size": 4,
+      "type": "u32",
+      "name": "tag_30",
+      "evidence": "fn_8011ebb0 copies it into the player's +0x38D byte"
+    }
+  ]
+}

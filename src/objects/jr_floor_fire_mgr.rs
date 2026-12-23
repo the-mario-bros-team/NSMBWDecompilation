@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DaJrFloorFireMgr};
 
 
 /// Constructs the actor whose class vtable is `0x807F3508`.
@@ -40,40 +41,40 @@ use crate::game::layouts::DBase;
 pub unsafe fn fn_806a8640(actor: usize) {
     // observed: 0x802DCD60 supplies `this`; omitted.
     abi_call1!(0x8006_4110, actor);
-    platform::write_u32(actor + 0x394, crate::platform::rel(0x807E_DFE8));
+    DaJrFloorFireMgr::at(actor).set_unk_394(crate::platform::rel(0x807E_DFE8));
     platform::write_u32(actor + DBase::OFFSET_VPTR, 0x8030_EBB8);
-    platform::write_u32(actor + 0x398, crate::platform::rel(0x807E_E058));
-    platform::write_u32(actor + 0x39C, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + 0x3A0, crate::platform::rel(0x807E_E088));
-    platform::write_u32(actor + 0x3A4, crate::platform::rel(0x807E_E0A0));
-    platform::write_u32(actor + 0x3A8, actor as u32);
-    platform::write_u32(actor + 0x3AC, 0);
+    DaJrFloorFireMgr::at(actor).set_unk_398(crate::platform::rel(0x807E_E058));
+    DaJrFloorFireMgr::at(actor).set_unk_39c(crate::platform::rel(0x807D_1018));
+    DaJrFloorFireMgr::at(actor).set_unk_3a0(crate::platform::rel(0x807E_E088));
+    DaJrFloorFireMgr::at(actor).set_unk_3a4(crate::platform::rel(0x807E_E0A0));
+    DaJrFloorFireMgr::at(actor).set_unk_3a8(actor as u32);
+    DaJrFloorFireMgr::at(actor).set_unk_3ac(0);
     abi_call4!(
         0x8015_FC90,
         actor + 0x3B0,
-        actor + 0x39C,
-        actor + 0x3A0,
+        actor + DaJrFloorFireMgr::OFFSET_UNK_39C,
+        actor + DaJrFloorFireMgr::OFFSET_UNK_3A0,
         0x8037_7A04
     );
 
-    platform::write_u32(actor + 0x3D4, crate::platform::rel(0x807E_E058));
-    platform::write_u32(actor + 0x398, crate::platform::rel(0x807E_E028));
-    platform::write_u32(actor + 0x3D8, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + 0x3DC, crate::platform::rel(0x807E_E088));
-    platform::write_u32(actor + 0x3E0, crate::platform::rel(0x807E_E0A0));
-    platform::write_u32(actor + 0x3E4, actor as u32);
-    platform::write_u32(actor + 0x3E8, 0);
+    DaJrFloorFireMgr::at(actor).set_unk_3d4(crate::platform::rel(0x807E_E058));
+    DaJrFloorFireMgr::at(actor).set_unk_398(crate::platform::rel(0x807E_E028));
+    DaJrFloorFireMgr::at(actor).set_unk_3d8(crate::platform::rel(0x807D_1018));
+    DaJrFloorFireMgr::at(actor).set_unk_3dc(crate::platform::rel(0x807E_E088));
+    DaJrFloorFireMgr::at(actor).set_unk_3e0(crate::platform::rel(0x807E_E0A0));
+    DaJrFloorFireMgr::at(actor).set_unk_3e4(actor as u32);
+    DaJrFloorFireMgr::at(actor).set_unk_3e8(0);
     abi_call4!(
         0x8015_FC90,
         actor + 0x3EC,
-        actor + 0x3D8,
-        actor + 0x3DC,
+        actor + DaJrFloorFireMgr::OFFSET_UNK_3D8,
+        actor + DaJrFloorFireMgr::OFFSET_UNK_3DC,
         0x8037_7A04
     );
 
-    platform::write_u32(actor + 0x3D4, crate::platform::rel(0x807E_E028));
-    platform::write_u32(actor + 0x410, (actor + 0x398) as u32);
-    platform::write_u32(actor + 0x394, crate::platform::rel(0x807E_DFA8));
+    DaJrFloorFireMgr::at(actor).set_unk_3d4(crate::platform::rel(0x807E_E028));
+    DaJrFloorFireMgr::at(actor).set_unk_410((actor + DaJrFloorFireMgr::OFFSET_UNK_398) as u32);
+    DaJrFloorFireMgr::at(actor).set_unk_394(crate::platform::rel(0x807E_DFA8));
     platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(0x807F_3508));
     // observed: 0x802DCDAC is a compiler save/restore thunk; omitted.
 }

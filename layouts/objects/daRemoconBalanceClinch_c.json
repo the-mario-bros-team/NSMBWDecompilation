@@ -1,0 +1,7 @@
+{
+  "name": "daRemoconBalanceClinch_c",
+  "base": "dActorState_c",
+  "size": 976,
+  "vptr": 96,
+  "fields": []
+}

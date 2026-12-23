@@ -1,0 +1,21 @@
+{
+  "name": "sAnimResourceSet_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "handle_04",
+      "evidence": "word tested non-zero by fn_800ab0c0 before entry 0 plays"
+    },
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "u32",
+      "name": "handle_0c",
+      "evidence": "word tested non-zero by fn_800ab150 before entries 1 and 2 play"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "name": "PlUnk8042a100",
+  "fields": [
+    {
+      "offset": 2240,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_8c0"
+    }
+  ]
+}

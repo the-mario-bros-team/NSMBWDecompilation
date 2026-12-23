@@ -72,7 +72,24 @@ const VEC = {
 };
 
 const files = walk(LAYOUT_DIR).sort();
-const classes = files.map((f) => JSON.parse(fs.readFileSync(f, 'utf8')));
+// Two systems may describe one class: their files become one view with every field, so both sides'
+// accessor names keep working. The first file (by path) wins when one name means two things.
+const merged = new Map();
+for (const f of files) {
+  const c = JSON.parse(fs.readFileSync(f, 'utf8'));
+  const m = merged.get(c.name);
+  if (!m) { merged.set(c.name, c); continue; }
+  m.base ??= c.base;
+  m.vptr ??= c.vptr;
+  if (c.size != null) m.size = m.size != null ? Math.max(m.size, c.size) : c.size;
+  for (const field of c.fields) {
+    const prior = m.fields.find((x) => fieldIdent(x.name) === fieldIdent(field.name));
+    if (!prior) m.fields.push(field);
+    else if (prior.offset !== field.offset || prior.type !== field.type)
+      console.warn(`layout clash in ${c.name}: ${fieldIdent(field.name)} is ${prior.type}@${prior.offset}, ${path.relative(ROOT, f)} says ${field.type}@${field.offset}`);
+  }
+}
+const classes = [...merged.values()];
 const byName = new Map(classes.map((c) => [c.name, c]));
 
 let src = '';

@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DaChoropooShadow};
 
 
 /// Reports whether a player slot exists and its controller value is nonzero.
@@ -112,8 +113,8 @@ pub unsafe fn fn_806744f0(this: usize) {
         crate::platform::rel(0x807E_AB18u32),
         crate::platform::rel(0x807E_AB04u32)
     );
-    platform::write_u32(this + 0x540, archive);
-    let mut model_name = crate::platform::GuestLocal::new( [abi_call2!(0x8023_9E30, this + 0x540, crate::platform::rel(0x807E_AB24u32))]);
+    DaChoropooShadow::at(this).set_unk_540(archive);
+    let mut model_name = crate::platform::GuestLocal::new( [abi_call2!(0x8023_9E30, this + DaChoropooShadow::OFFSET_UNK_540, crate::platform::rel(0x807E_AB24u32))]);
     abi_call6!(
         0x8016_9D90,
         this + 0x544,
@@ -186,59 +187,9 @@ pub unsafe fn fn_80674840(this: usize, free: i32) -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x18`.
-///
-/// # Original
-/// - Ghidra: `FUN_80674960` at `0x80674960` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/80674960_FUN_80674960.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0x18` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0x18` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
-/// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_80674960(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
-
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x24`.
-///
-/// # Original
-/// - Ghidra: `FUN_80674990` at `0x80674990` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/80674990_FUN_80674990.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0x24` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0x24` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
-/// body; the callee is the shipped `0x802DCBFC` dispatcher.
 
 /// Forwards both register arguments to the interface embedded at
 /// `interface + 0x24`.

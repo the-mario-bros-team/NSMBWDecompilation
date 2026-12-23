@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActor, DActorState, DaShipGear};
 use crate::game::bases::*;
 
 
@@ -34,9 +35,10 @@ use crate::game::bases::*;
 /// # Confidence
 /// high - the table base and index field are explicit.
 pub unsafe fn fn_80734d70(actor: usize) {
+    let ship_gear = DaShipGear::at(actor);
     abi_call5!(
         0x8006_90C0,
-        actor + 0x3D0,
+        actor + DaShipGear::OFFSET_UNK_3D0,
         0xFFFF_FFFF,
         platform::read_u32(0x8037_7C48),
         0,
@@ -50,23 +52,23 @@ pub unsafe fn fn_80734d70(actor: usize) {
         crate::platform::rel(0x8080_D8E8u32),
         crate::platform::rel(0x8080_D8D4u32)
     );
-    platform::write_u32(actor + 0x3EC, resource);
+    ship_gear.set_unk_3ec(resource);
 
-    let variant = platform::read_i32(actor + 0x514) as usize;
+    let variant = ship_gear.unk_514() as usize;
     let pane = platform::read_u32(crate::platform::rel(0x8080_D8C8) + variant * 4);
-    let model = abi_call2!(0x8023_9E30, actor + 0x3EC, pane);
+    let model = abi_call2!(0x8023_9E30, actor + DaShipGear::OFFSET_UNK_3EC, pane);
     let mut model_binding = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
         0x8016_9D90,
-        actor + 0x3F0,
+        actor + DaShipGear::OFFSET_UNK_3F0,
         model_binding.as_mut_ptr() as u32,
-        actor + 0x3D0,
+        actor + DaShipGear::OFFSET_UNK_3D0,
         0x20,
         1,
         0
     );
-    abi_call1!(0x8006_4BF0, actor + 0x3F0);
-    abi_call1!(0x8006_90E0, actor + 0x3D0);
+    abi_call1!(0x8006_4BF0, actor + DaShipGear::OFFSET_UNK_3F0);
+    abi_call1!(0x8006_90E0, actor + DaShipGear::OFFSET_UNK_3D0);
 }
 
 /// Advances the four-channel audio state of a rotating actor.
@@ -116,8 +118,8 @@ pub unsafe fn fn_80734e30(this: usize) {
     let half = platform::read_f32(crate::platform::rel(0x807C_D8E4));
 
     for slot in 0..4usize {
-        if platform::read_u8(this + 0x538 + slot) == 1
-            && platform::read_u8(this + 0x534 + slot) == 0
+        if platform::read_u8(this + DaShipGear::OFFSET_UNK_538 + slot) == 1
+            && platform::read_u8(this + DaShipGear::OFFSET_UNK_534 + slot) == 0
         {
             // observed: `lha 0x51C` -> `sth` -> `psq_l f0,0x0(r30),1,3`.
             let sample = crate::game::layouts::DaShipGear::at(this as usize).unk_51c() as f32;
@@ -126,7 +128,7 @@ pub unsafe fn fn_80734e30(this: usize) {
             if crate::game::layouts::DActor::at(this as usize).facing() == 0 {
                 value = -value;
             }
-            platform::write_f32(this + 0x524 + slot * 4, half * value);
+            platform::write_f32(this + DaShipGear::OFFSET_UNK_524 + slot * 4, half * value);
             crate::game::layouts::DaShipGear::at(this as usize).set_unk_518(1);
         }
     }
@@ -140,8 +142,8 @@ pub unsafe fn fn_80734e30(this: usize) {
         crate::game::layouts::DaShipGear::at(this as usize).unk_537(),
     ];
     for slot in 0..4usize {
-        platform::write_u8(this + 0x538 + slot, pending[slot]);
-        platform::write_u8(this + 0x534 + slot, 0);
+        platform::write_u8(this + DaShipGear::OFFSET_UNK_538 + slot, pending[slot]);
+        platform::write_u8(this + DaShipGear::OFFSET_UNK_534 + slot, 0);
     }
 }
 
@@ -176,7 +178,7 @@ pub unsafe fn fn_80734e30(this: usize) {
 /// `lbz`+`extsb` sign extension are all explicit; the `+0x6C` slot is modelled
 /// with [`actor_method0`], which reads the vtable at `obj+0x60`.
 pub unsafe fn fn_80734d00(this: usize, actor: usize) {
-    let kind = platform::read_u8(actor + 0x38C);
+    let kind = DActor::at(actor).kind();
     if kind == 1 || kind == 2 {
         let slot_ptr = actor_method0(actor, 0x6C) as usize;
         // observed: `lbz r0,0(r3)` + `extsb r0,r0`, then `add r3,r31,r0`.
@@ -288,11 +290,11 @@ pub unsafe fn fn_80734950() -> usize {
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
         abi_call1!(0x8006_6FC0, actor);
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x8080_D8F8));
-        abi_call1!(0x8006_9020, actor + 0x3D0);
-        platform::write_u32(actor + 0x3EC, 0);
-        abi_call1!(0x8016_9CD0, actor + 0x3F0);
-        abi_call1!(0x8007_F7A0, actor + 0x430);
+        platform::write_u32(actor + DaShipGear::OFFSET_VPTR, crate::platform::rel(0x8080_D8F8));
+        abi_call1!(0x8006_9020, actor + DaShipGear::OFFSET_UNK_3D0);
+        DaShipGear::at(actor as usize).set_unk_3ec(0);
+        abi_call1!(0x8016_9CD0, actor + DaShipGear::OFFSET_UNK_3F0);
+        abi_call1!(0x8007_F7A0, actor + DaShipGear::OFFSET_UNK_430);
     }
     actor
 }
@@ -335,7 +337,7 @@ pub unsafe fn fn_80734950() -> usize {
 /// `fcmpu` against `0.0` from `0x807CD8D0`, and the `r30 += 4` pointer advance
 /// gives the `+0x524 + i*4` stride.
 pub unsafe fn fn_80734b00(this: usize) -> u32 {
-    vmethod0(this + 0x394, 0x10);
+    vmethod0(this + DActorState::OFFSET_STATE_MGR, 0x10);
     crate::platform::in_frame(crate::platform::rel(0x8073_4E30u32), || fn_80734e30(this));
 
     if crate::game::layouts::DActor::at(this as usize).facing() == 0 {
@@ -348,12 +350,12 @@ pub unsafe fn fn_80734b00(this: usize) -> u32 {
         crate::game::layouts::DBaseActor::at(this as usize).angle().set_z((angle as u16) as i16);
     }
 
-    abi_call1!(0x8007_FDA0, this + 0x430);
+    abi_call1!(0x8007_FDA0, this + DaShipGear::OFFSET_UNK_430);
 
     if (crate::game::layouts::DaShipGear::at(this as usize).unk_518() as i32) != 0 {
         let zero = platform::read_f32(crate::platform::rel(0x807C_D8D0));
         for slot in 0..4usize {
-            let value = platform::read_f32(this + 0x524 + slot * 4);
+            let value = platform::read_f32(this + DaShipGear::OFFSET_UNK_524 + slot * 4);
             if value != zero {
                 abi_call1!(0x8005_F900, slot as u32);
                 call_f32_u32(0x8005_7820, value, slot as u32);

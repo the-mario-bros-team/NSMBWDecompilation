@@ -6,6 +6,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DStaffCreditScore};
+use crate::game::layouts::LytPane;
 
 
 /// Constructs the screen whose interface context is `0x808276C0` in place.
@@ -39,26 +41,27 @@ use crate::game::bases::*;
 /// medium - the body is explicit; the class name is `// unknown:` and only the
 /// shared descriptor context is inferred.
 pub unsafe fn fn_80640480(actor: usize) -> usize {
+    let staff_credit_score = DStaffCreditScore::at(actor);
     // observed: Ghidra drops the `this` argument of the base constructor.
     abi_call1!(0x8006_C420, actor);
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x807E_1CA8));
-    abi_call1!(0x800C_8950, actor + 0x70);
-    platform::write_u32(actor + 0x208, crate::platform::rel(0x807E_1D28));
-    platform::write_u32(actor + 0x20C, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + 0x210, crate::platform::rel(0x807E_1D58));
-    platform::write_u32(actor + 0x214, crate::platform::rel(0x807E_1D70));
-    platform::write_u32(actor + 0x218, actor as u32);
-    platform::write_u32(actor + 0x21C, 0);
+    platform::write_u32(actor + DStaffCreditScore::OFFSET_VPTR, crate::platform::rel(0x807E_1CA8));
+    abi_call1!(0x800C_8950, actor + DStaffCreditScore::OFFSET_LAYOUT);
+    platform::write_u32(staff_credit_score.state_mgr_addr() as usize, crate::platform::rel(0x807E_1D28));
+    platform::write_u32(actor + DStaffCreditScore::OFFSET_STATE_MGR + 0x4, crate::platform::rel(0x807D_1018));
+    platform::write_u32(actor + DStaffCreditScore::OFFSET_STATE_MGR + 0x8, crate::platform::rel(0x807E_1D58));
+    platform::write_u32(actor + DStaffCreditScore::OFFSET_STATE_MGR + 0xC, crate::platform::rel(0x807E_1D70));
+    platform::write_u32(actor + DStaffCreditScore::OFFSET_STATE_MGR + 0x10, actor as u32);
+    platform::write_u32(actor + DStaffCreditScore::OFFSET_STATE_MGR + 0x14, 0);
     // unknown: 0x8015FC90 builds the NW4R interface wrapper.
     abi_call4!(
         0x8015_FC90,
-        actor + 0x220,
-        actor + 0x20C,
-        actor + 0x210,
+        actor + DStaffCreditScore::OFFSET_STATE_MGR + 0x18,
+        actor + DStaffCreditScore::OFFSET_STATE_MGR + 0x4,
+        actor + DStaffCreditScore::OFFSET_STATE_MGR + 0x8,
         crate::platform::rel(0x8082_76C0u32)
     );
-    platform::write_u8(actor + 0x278, 0);
-    platform::write_u32(actor + 0x208, crate::platform::rel(0x807E_1CF8));
+    staff_credit_score.set_unk_278(0);
+    platform::write_u32(staff_credit_score.state_mgr_addr() as usize, crate::platform::rel(0x807E_1CF8));
     actor
 }
 
@@ -232,29 +235,30 @@ pub unsafe fn fn_80640610(state: usize, free: i32) -> usize {
 /// unprototyped layout calls `0x800C8FB0`/`0x800C90F0`/`0x800C8EB0` are
 /// `// inferred:` from neighbouring layout loaders in this file.
 pub unsafe fn fn_80640890(this: usize) -> bool {
+    let staff_credit_score = DStaffCreditScore::at(this);
     // unknown: 0x800C8CB0 mounts an archive; the first argument is the layout
     // context, the second the archive name, the third a load-mode word.
-    let loaded = abi_call3!(0x800C_8CB0, this + 0x70, crate::platform::rel(0x807E_1C68u32), 0);
+    let loaded = abi_call3!(0x800C_8CB0, this + DStaffCreditScore::OFFSET_LAYOUT, crate::platform::rel(0x807E_1C68u32), 0);
     if loaded != 0 {
         // observed: the layout vtable lives at `+0x78`, eight bytes past the
         // context, so the receiver is still `this + 0x70`.
-        let vtable = platform::read_u32(this + 0x78) as usize;
+        let vtable = staff_credit_score.layout().sub_vtable() as usize;
         let load_layout = platform::read_u32(vtable + 0x14) as usize;
-        abi_call3!(load_layout, this + 0x70, crate::platform::rel(0x807E_1C84u32), 0);
+        abi_call3!(load_layout, this + DStaffCreditScore::OFFSET_LAYOUT, crate::platform::rel(0x807E_1C84u32), 0);
         // observed: 0x807E1B18 is the first of five pane-name pointers.
-        abi_call3!(0x800C_8FB0, this + 0x70, crate::platform::rel(0x807E_1B18u32), 5);
-        abi_call4!(0x800C_90F0, this + 0x70, crate::platform::rel(0x807E_1B58u32), crate::platform::rel(0x807C_8218u32), 0xE);
-        platform::write_u32(this + 0x244, abi_call1!(0x8000_7220, this + 0x70));
-        abi_call4!(0x800C_8EB0, this + 0x70, crate::platform::rel(0x807E_1BE0u32), this + 0x248, 6);
+        abi_call3!(0x800C_8FB0, this + DStaffCreditScore::OFFSET_LAYOUT, crate::platform::rel(0x807E_1B18u32), 5);
+        abi_call4!(0x800C_90F0, this + DStaffCreditScore::OFFSET_LAYOUT, crate::platform::rel(0x807E_1B58u32), crate::platform::rel(0x807C_8218u32), 0xE);
+        staff_credit_score.set_root_pane(abi_call1!(0x8000_7220, this + DStaffCreditScore::OFFSET_LAYOUT));
+        abi_call4!(0x800C_8EB0, this + DStaffCreditScore::OFFSET_LAYOUT, crate::platform::rel(0x807E_1BE0u32), this + 0x248, 6);
         abi_call5!(
             0x800C_9A60,
-            platform::read_u32(this + 0x25C),
+            staff_credit_score.unk_25c(),
             call0_ret(0x800C_DC60),
             0x131,
             1,
             0
         );
-        abi_call4!(0x800C_8D60, this + 0x70, crate::platform::rel(0x807E_1C50u32), this + 0x260, 6);
+        abi_call4!(0x800C_8D60, this + DStaffCreditScore::OFFSET_LAYOUT, crate::platform::rel(0x807E_1C50u32), this + 0x260, 6);
     }
     loaded != 0
 }
@@ -317,21 +321,22 @@ pub unsafe fn fn_80640b40(this: usize) {
 /// # Confidence
 /// high - the visibility bit, the eight stores and the call are literal.
 pub unsafe fn fn_80640bb0(this: usize) {
+    let staff_credit_score = DStaffCreditScore::at(this);
     // unknown: 0x800C9500 releases an NW4R layout context.
-    abi_call1!(0x800C_9500, this + 0x70);
-    let pane = platform::read_u32(this + 0x244) as usize;
-    platform::write_u8(pane + 0xBB, platform::read_u8(pane + 0xBB) & 0xFE);
-    platform::write_u32(this + 0x288, 0);
-    platform::write_u32(this + 0x298, 0xFFFF_FFFF);
-    platform::write_u32(this + 0x28C, 0);
-    platform::write_u32(this + 0x29C, 0xFFFF_FFFF);
-    platform::write_u32(this + 0x290, 0);
-    platform::write_u32(this + 0x2A0, 0xFFFF_FFFF);
-    platform::write_u32(this + 0x294, 0);
-    platform::write_u32(this + 0x2A4, 0xFFFF_FFFF);
+    abi_call1!(0x800C_9500, this + DStaffCreditScore::OFFSET_LAYOUT);
+    let pane = staff_credit_score.root_pane() as usize;
+    LytPane::at(pane).set_flags_bb(LytPane::at(pane).flags_bb() & 0xFE);
+    staff_credit_score.set_unk_288(0);
+    staff_credit_score.set_unk_298(0xFFFF_FFFF);
+    staff_credit_score.set_unk_28c(0);
+    staff_credit_score.set_unk_29c(0xFFFF_FFFF);
+    staff_credit_score.set_unk_290(0);
+    staff_credit_score.set_unk_2a0(0xFFFF_FFFF);
+    staff_credit_score.set_unk_294(0);
+    staff_credit_score.set_unk_2a4(0xFFFF_FFFF);
     crate::platform::in_frame(crate::platform::rel(0x8064_0B40u32), || fn_80640b40(this));
-    platform::write_u8(this + 0x27E, 0);
-    platform::write_u8(this + 0x27F, 0);
+    staff_credit_score.set_unk_27e(0);
+    staff_credit_score.set_unk_27f(0);
 }
 
 /// Shows the four per-player score panes by playing their `0..3` animations.
@@ -357,14 +362,15 @@ pub unsafe fn fn_80640bb0(this: usize) {
 /// # Confidence
 /// high - the four-way guard, animation indices and visibility bit are literal.
 pub unsafe fn fn_80640c80(this: usize) {
+    let staff_credit_score = DStaffCreditScore::at(this);
     for slot in 0..4usize {
         if platform::read_u8(this + slot + 0x27A) != 0 {
-            abi_call3!(0x800C_92F0, this + 0x70, slot, 0);
+            abi_call3!(0x800C_92F0, this + DStaffCreditScore::OFFSET_LAYOUT, slot, 0);
         }
     }
-    abi_call3!(0x800C_92F0, this + 0x70, 8, 0);
-    let pane = platform::read_u32(this + 0x244) as usize;
-    platform::write_u8(pane + 0xBB, (platform::read_u8(pane + 0xBB) & 0xFE) | 1);
+    abi_call3!(0x800C_92F0, this + DStaffCreditScore::OFFSET_LAYOUT, 8, 0);
+    let pane = staff_credit_score.root_pane() as usize;
+    LytPane::at(pane).set_flags_bb((LytPane::at(pane).flags_bb() & 0xFE) | 1);
 }
 
 /// Queues the "no winner" message when the credit layout animation has ended.
@@ -391,8 +397,8 @@ pub unsafe fn fn_80640c80(this: usize) {
 /// high - the animation query and virtual dispatch are literal.
 pub unsafe fn fn_80640d10(this: usize) {
     // unknown: 0x800C9610 queries an NW4R layout animation; -1 means "any".
-    if abi_call2!(0x800C_9610, this + 0x70, 0xFFFF_FFFF) == 0 {
-        vmethod1(this + 0x208, 0x18, crate::platform::rel(0x8082_7740));
+    if abi_call2!(0x800C_9610, this + DStaffCreditScore::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
+        vmethod1(this + DStaffCreditScore::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_7740));
     }
 }
 
@@ -420,7 +426,7 @@ pub unsafe fn fn_80640d10(this: usize) {
 pub unsafe fn fn_80640d80(this: usize) {
     for slot in 0..4usize {
         if platform::read_u8(this + slot + 0x27A) != 0 {
-            abi_call3!(0x800C_92F0, this + 0x70, slot + 4, 0);
+            abi_call3!(0x800C_92F0, this + DStaffCreditScore::OFFSET_LAYOUT, slot + 4, 0);
         }
     }
 }
@@ -449,18 +455,19 @@ pub unsafe fn fn_80640d80(this: usize) {
 /// # Confidence
 /// high - the three-way flag ladder and all three block addresses are literal.
 pub unsafe fn fn_80640de0(this: usize) {
+    let staff_credit_score = DStaffCreditScore::at(this);
     // observed: the export drops the `this` argument of 0x80640B40.
     crate::platform::in_frame(crate::platform::rel(0x8064_0B40u32), || fn_80640b40(this));
-    if platform::read_u8(this + 0x27E) == 0 {
-        if platform::read_u8(this + 0x27F) == 0 {
-            if platform::read_u8(this + 0x280) != 0 {
-                vmethod1(this + 0x208, 0x18, crate::platform::rel(0x8082_7800));
+    if staff_credit_score.unk_27e() == 0 {
+        if staff_credit_score.unk_27f() == 0 {
+            if staff_credit_score.unk_280() != 0 {
+                vmethod1(this + DStaffCreditScore::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_7800));
             }
         } else {
-            vmethod1(this + 0x208, 0x18, crate::platform::rel(0x8082_77C0));
+            vmethod1(this + DStaffCreditScore::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_77C0));
         }
     } else {
-        vmethod1(this + 0x208, 0x18, crate::platform::rel(0x8082_7780));
+        vmethod1(this + DStaffCreditScore::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_7780));
     }
 }
 
@@ -502,35 +509,36 @@ pub unsafe fn fn_80640de0(this: usize) {
 /// sound id in `unaff_r27` for table values outside `0..3`, so that case is
 /// modelled as sound `0`.
 pub unsafe fn fn_80640ea0(this: usize) {
+    let staff_credit_score = DStaffCreditScore::at(this);
     abi_call1!(0x8005_CB70, platform::read_u32(0x8042_9C94));
-    platform::write_u8(this + 0x285, 1);
+    staff_credit_score.set_unk_285(1);
 
     let mut winner = -1i32;
-    if platform::read_i32(this + 0x2B0) <= platform::read_i32(this + 0x288) {
-        platform::write_i32(this + 0x2B0, platform::read_i32(this + 0x288));
+    if (staff_credit_score.unk_2b0() as i32) <= (staff_credit_score.unk_288() as i32) {
+        staff_credit_score.set_unk_2b0(((staff_credit_score.unk_288() as i32)) as u32);
         winner = 0;
     }
-    platform::write_u8(this + 0x281, 0);
-    if platform::read_i32(this + 0x2B0) <= platform::read_i32(this + 0x28C) {
-        platform::write_i32(this + 0x2B0, platform::read_i32(this + 0x28C));
+    staff_credit_score.set_unk_281(0);
+    if (staff_credit_score.unk_2b0() as i32) <= (staff_credit_score.unk_28c() as i32) {
+        staff_credit_score.set_unk_2b0(((staff_credit_score.unk_28c() as i32)) as u32);
         winner = 1;
     }
-    platform::write_u8(this + 0x282, 0);
-    if platform::read_i32(this + 0x2B0) <= platform::read_i32(this + 0x290) {
-        platform::write_i32(this + 0x2B0, platform::read_i32(this + 0x290));
+    staff_credit_score.set_unk_282(0);
+    if (staff_credit_score.unk_2b0() as i32) <= (staff_credit_score.unk_290() as i32) {
+        staff_credit_score.set_unk_2b0(((staff_credit_score.unk_290() as i32)) as u32);
         winner = 2;
     }
-    platform::write_u8(this + 0x283, 0);
-    if platform::read_i32(this + 0x2B0) <= platform::read_i32(this + 0x294) {
-        platform::write_i32(this + 0x2B0, platform::read_i32(this + 0x294));
+    staff_credit_score.set_unk_283(0);
+    if (staff_credit_score.unk_2b0() as i32) <= (staff_credit_score.unk_294() as i32) {
+        staff_credit_score.set_unk_2b0(((staff_credit_score.unk_294() as i32)) as u32);
         winner = 3;
     }
-    platform::write_u8(this + 0x284, 0);
-    platform::write_i32(this + 0x2B4, winner);
+    staff_credit_score.set_unk_284(0);
+    staff_credit_score.set_unk_2b4((winner) as u32);
 
     if winner >= 0 {
         for slot in 0..4usize {
-            if platform::read_i32(this + 0x2B0) == platform::read_i32(this + 0x288 + slot * 4) {
+            if (staff_credit_score.unk_2b0() as i32) == platform::read_i32(this + 0x288 + slot * 4) {
                 let character = platform::read_i32(0x8035_4E60 + slot * 4);
                 // unknown: the C reads `unaff_r27`, undefined outside 0..3.
                 let mut sound = 0u32;
@@ -547,15 +555,15 @@ pub unsafe fn fn_80640ea0(this: usize) {
                     sound = 0xB;
                     platform::write_u8(this + slot + 0x281, 1);
                 }
-                if platform::read_i32(this + 0x2B0) != 0 {
-                    abi_call3!(0x800C_92F0, this + 0x70, sound, 0);
+                if (staff_credit_score.unk_2b0() as i32) != 0 {
+                    abi_call3!(0x800C_92F0, this + DStaffCreditScore::OFFSET_LAYOUT, sound, 0);
                 }
             }
         }
         abi_call1!(0x8019_C4D0, platform::read_u32(0x8042_A4A8));
     }
-    if platform::read_i32(this + 0x2AC) < platform::read_i32(this + 0x2B0) {
-        platform::write_i32(this + 0x2AC, platform::read_i32(this + 0x2B0));
+    if (staff_credit_score.unk_2ac() as i32) < (staff_credit_score.unk_2b0() as i32) {
+        staff_credit_score.set_unk_2ac(((staff_credit_score.unk_2b0() as i32)) as u32);
     }
 }
 
@@ -582,10 +590,11 @@ pub unsafe fn fn_80640ea0(this: usize) {
 /// # Confidence
 /// high - both branches and the virtual dispatch are literal.
 pub unsafe fn fn_80641040(this: usize) {
-    if platform::read_i32(this + 0x2B4) < 0 {
-        vmethod1(this + 0x208, 0x18, crate::platform::rel(0x8082_7740));
-    } else if abi_call2!(0x800C_9610, this + 0x70, 0xFFFF_FFFF) == 0 {
-        vmethod1(this + 0x208, 0x18, crate::platform::rel(0x8082_7740));
+    let staff_credit_score = DStaffCreditScore::at(this);
+    if (staff_credit_score.unk_2b4() as i32) < 0 {
+        vmethod1(this + DStaffCreditScore::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_7740));
+    } else if abi_call2!(0x800C_9610, this + DStaffCreditScore::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
+        vmethod1(this + DStaffCreditScore::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_7740));
     }
 }
 
@@ -614,15 +623,16 @@ pub unsafe fn fn_80641040(this: usize) {
 /// label object at `+0x258` is `// inferred:` from its use as the formatter's
 /// output slot.
 pub unsafe fn fn_806410d0(this: usize) {
-    if platform::read_i32(this + 0x2B4) >= 0 && platform::read_i32(this + 0x2B0) != 0 {
+    let staff_credit_score = DStaffCreditScore::at(this);
+    if (staff_credit_score.unk_2b4() as i32) >= 0 && (staff_credit_score.unk_2b0() as i32) != 0 {
         abi_call4!(
             0x800B_3B60,
             this + 0x2AC,
             crate::platform::rel(0x807E_1CA0u32),
-            platform::read_u32(this + 0x258),
+            staff_credit_score.unk_258(),
             1
         );
-        abi_call3!(0x800C_92F0, this + 0x70, 0xD, 0);
+        abi_call3!(0x800C_92F0, this + DStaffCreditScore::OFFSET_LAYOUT, 0xD, 0);
     }
 }
 
@@ -649,10 +659,11 @@ pub unsafe fn fn_806410d0(this: usize) {
 /// # Confidence
 /// high - the three-way guard and the dispatch are literal.
 pub unsafe fn fn_80641140(this: usize) {
-    if platform::read_i32(this + 0x2B4) < 0 || platform::read_i32(this + 0x2B0) == 0 {
-        vmethod1(this + 0x208, 0x18, crate::platform::rel(0x8082_7740));
-    } else if abi_call2!(0x800C_9610, this + 0x70, 0xFFFF_FFFF) == 0 {
-        vmethod1(this + 0x208, 0x18, crate::platform::rel(0x8082_7740));
+    let staff_credit_score = DStaffCreditScore::at(this);
+    if (staff_credit_score.unk_2b4() as i32) < 0 || (staff_credit_score.unk_2b0() as i32) == 0 {
+        vmethod1(this + DStaffCreditScore::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_7740));
+    } else if abi_call2!(0x800C_9610, this + DStaffCreditScore::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
+        vmethod1(this + DStaffCreditScore::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_7740));
     }
 }
 
@@ -680,11 +691,12 @@ pub unsafe fn fn_80641140(this: usize) {
 /// medium - the mask, the two calls and the flag store are literal; the callee
 /// `0x800CE120` is `// inferred:` as the score writer from its argument shape.
 pub unsafe fn fn_806411d0(this: usize) {
-    if platform::read_i32(this + 0x2B0) != 0 {
+    let staff_credit_score = DStaffCreditScore::at(this);
+    if (staff_credit_score.unk_2b0() as i32) != 0 {
         let player = abi_call2!(0x800E_0380, platform::read_u32(0x8042_A040), 0xFFFF_FFFF);
-        abi_call2!(0x800C_E120, player, platform::read_u32(this + 0x2AC) & 0xFFFF);
+        abi_call2!(0x800C_E120, player, staff_credit_score.unk_2ac() & 0xFFFF);
     }
-    platform::write_u8(this + 0x27F, 0);
+    staff_credit_score.set_unk_27f(0);
 }
 
 /// Puts every selected player into its "finished" state.
@@ -710,7 +722,8 @@ pub unsafe fn fn_806411d0(this: usize) {
 /// # Confidence
 /// high - the guard, marker test and both calls are literal.
 pub unsafe fn fn_80641280(this: usize) {
-    if platform::read_i32(this + 0x2B4) >= 0 {
+    let staff_credit_score = DStaffCreditScore::at(this);
+    if (staff_credit_score.unk_2b4() as i32) >= 0 {
         for slot in 0..4usize {
             if platform::read_u8(this + slot + 0x281) != 0 {
                 let player = abi_call1!(0x8005_F900, slot);
@@ -747,8 +760,9 @@ pub unsafe fn fn_80641280(this: usize) {
 /// medium - the pointer chain and the dispatch are literal; the chain is
 /// `// inferred:` as a live-object field from its null test.
 pub unsafe fn fn_80641300(this: usize) {
+    let staff_credit_score = DStaffCreditScore::at(this);
     let mut busy = false;
-    if platform::read_i32(this + 0x2B4) >= 0 {
+    if (staff_credit_score.unk_2b4() as i32) >= 0 {
         for slot in 0..4usize {
             if platform::read_u8(this + slot + 0x281) != 0 {
                 let player = abi_call1!(0x8005_F900, slot);
@@ -763,7 +777,7 @@ pub unsafe fn fn_80641300(this: usize) {
         }
     }
     if !busy {
-        vmethod1(this + 0x208, 0x18, crate::platform::rel(0x8082_7880));
+        vmethod1(this + DStaffCreditScore::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_7880));
     }
 }
 

@@ -1,0 +1,56 @@
+{
+  "name": "sActorDescriptor_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 2,
+      "type": "u16",
+      "name": "profile_id",
+      "evidence": "createActor reads a u16 from it"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "offset_x",
+      "evidence": "getOffset copies three words from +8..+0x10"
+    },
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "u32",
+      "name": "offset_y",
+      "evidence": "getOffset copies three words from +8..+0x10"
+    },
+    {
+      "offset": 16,
+      "size": 4,
+      "type": "u32",
+      "name": "offset_z",
+      "evidence": "getOffset copies three words from +8..+0x10"
+    },
+    {
+      "offset": 20,
+      "size": 4,
+      "type": "u32",
+      "name": "size_x",
+      "evidence": "getSize copies two words from +0x14..+0x18"
+    },
+    {
+      "offset": 24,
+      "size": 4,
+      "type": "u32",
+      "name": "size_y",
+      "evidence": "getSize copies two words from +0x14..+0x18"
+    },
+    {
+      "offset": 28,
+      "size": 4,
+      "type": "u32",
+      "name": "flags",
+      "evidence": "createActor ORs the marker state byte into it"
+    }
+  ]
+}

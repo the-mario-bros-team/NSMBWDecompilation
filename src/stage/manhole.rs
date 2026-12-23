@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActorState, DBaseActor, DaManhole};
 use crate::game::bases::*;
 
 
@@ -33,14 +34,15 @@ use crate::game::bases::*;
 /// medium - the clamp and angle step are literal; the export drops the `this`
 /// argument of `0x8006CD40`, which is restored here.
 pub unsafe fn fn_806efa90(this: usize) {
+    let base_actor = DBaseActor::at(this);
     // observed: Ghidra drops the `this` argument of 0x8006CD40.
     abi_call1!(0x8006_CD40, this);
     abi_call1!(0x8006_CDE0, this);
     let limit = platform::read_f32(crate::platform::rel(0x807C_BFE8));
-    if limit <= platform::read_f32(this + 0xB4) {
-        platform::write_f32(this + 0xB4, limit);
+    if limit <= base_actor.pos().z() {
+        base_actor.pos().set_z(limit);
     }
-    platform::write_u16(this + 0x104, platform::read_u16(this + 0x104).wrapping_add(0x800));
+    platform::write_u16(this + DBaseActor::OFFSET_ANGLE + 4, (base_actor.angle().z() as u16).wrapping_add(0x800));
 }
 
 /// Caches the current position in `+0x448` and resets the motion fields.
@@ -69,21 +71,23 @@ pub unsafe fn fn_806efa90(this: usize) {
 /// constants `0x807CBFE0 = -0.1875`, `0x807CBFDC = 0.0`, `0x807CBFE4 = -8.0`
 /// are literal.
 pub unsafe fn fn_806ef9e0(this: usize) {
-    platform::write_u32(this + 0x448, platform::read_u32(this + 0xAC));
-    platform::write_u32(this + 0x44C, platform::read_u32(this + 0xB0));
-    platform::write_u32(this + 0x450, platform::read_u32(this + 0xB4));
+    let manhole = DaManhole::at(this);
+    let base_actor = DBaseActor::at(this);
+    manhole.set_unk_448(platform::read_u32(this + DBaseActor::OFFSET_POS));
+    manhole.set_unk_44c(platform::read_u32(this + DBaseActor::OFFSET_POS + 4));
+    manhole.set_unk_450(platform::read_u32(this + DBaseActor::OFFSET_POS + 8));
 
-    let dx = platform::read_f32(this + 0x438) - platform::read_f32(this + 0xAC);
-    let dy = platform::read_f32(this + 0x43C) - platform::read_f32(this + 0xB0);
+    let dx = manhole.unk_438() - base_actor.pos().x();
+    let dy = manhole.unk_43c() - base_actor.pos().y();
     // observed: the z delta is materialised on the stack but `0x801611C0`
     // only consumes the two horizontal components.
-    let _dz = platform::read_f32(this + 0x440) - platform::read_f32(this + 0xB4);
+    let _dz = manhole.unk_440() - base_actor.pos().z();
     call_f32x2(0x8016_11C0, dy, dx);
 
-    platform::write_f32(this + 0x114, -0.1875);
-    platform::write_f32(this + 0xF4, 0.0);
-    platform::write_f32(this + 0xF8, -8.0);
-    platform::write_f32(this + 0xFC, 0.0);
+    base_actor.set_gravity(-0.1875);
+    base_actor.speed_target().set_x(0.0);
+    base_actor.speed_target().set_y(-8.0);
+    base_actor.speed_target().set_z(0.0);
 }
 
 
@@ -116,15 +120,15 @@ pub unsafe fn fn_806ef6a0() -> usize {
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
         abi_call1!(0x8006_6FC0, actor);
-        platform::write_u32(actor + 0x60, 0x8030_17D0);
-        abi_call1!(0x8006_9020, actor + 0x3D0);
-        platform::write_u32(actor + 0x3EC, 0);
-        platform::write_u32(actor + 0x3F4, 0);
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x807F_EB08));
-        platform::write_u32(actor + 0x400, 0);
-        abi_call1!(0x8016_A2F0, actor + 0x404);
-        platform::write_u32(actor + 0x410, 0);
-        platform::write_u32(actor + 0x444, 0);
+        platform::write_u32(actor + DActorState::OFFSET_VPTR, 0x8030_17D0);
+        abi_call1!(0x8006_9020, actor + DaManhole::OFFSET_UNK_3D0);
+        DaManhole::at(actor as usize).set_unk_3ec(0);
+        DaManhole::at(actor as usize).set_unk_3f4(0);
+        platform::write_u32(actor + DActorState::OFFSET_VPTR, crate::platform::rel(0x807F_EB08));
+        DaManhole::at(actor as usize).set_unk_400(0);
+        abi_call1!(0x8016_A2F0, actor + DaManhole::OFFSET_UNK_404);
+        DaManhole::at(actor as usize).set_unk_410(0);
+        DaManhole::at(actor as usize).set_unk_444(0);
     }
     actor
 }

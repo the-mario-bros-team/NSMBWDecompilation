@@ -282,9 +282,9 @@ pub unsafe fn fn_80c012e0(actor: usize) {
     position[2] = platform::read_f32(crate::platform::rel(0x80C5_7230));
 
     vcall6(
-        actor + DaEnBossCastleIggy::OFFSET_UNK_F78,
+        actor + DaEnBossCastleIggy::OFFSET_EFFECT,
         0xA0,
-        (actor + DaEnBossCastleIggy::OFFSET_UNK_F78) as u32,
+        (actor + DaEnBossCastleIggy::OFFSET_EFFECT) as u32,
         crate::platform::rel(0x80C5_94D8), // s_Wm_ob_witchcraft
         0,
         position.as_mut_ptr() as u32,
@@ -297,20 +297,20 @@ pub unsafe fn fn_80c012e0(actor: usize) {
     args[1] = call_f32_1(crate::platform::rel(0x8070_C320), rider as u32);
     args[2] = platform::read_f32(crate::platform::rel(0x80C5_722C));
 
-    let vtable = DaEnBossCastleIggy::at(actor).unk_f78() as usize;
+    let vtable = DaEnBossCastleIggy::at(actor).effect() as usize;
     let function = platform::read_u32(vtable + 0x74) as usize;
     platform::call4(
         function,
-        (actor + DaEnBossCastleIggy::OFFSET_UNK_F78) as u32,
+        (actor + DaEnBossCastleIggy::OFFSET_EFFECT) as u32,
         args.as_ptr() as u32,
         0,
         3,
     );
     vcall_f64_2(
-        actor + DaEnBossCastleIggy::OFFSET_UNK_F78,
+        actor + DaEnBossCastleIggy::OFFSET_EFFECT,
         0x2C,
         platform::read_f32(crate::platform::rel(0x80C5_7234)) as f64,
-        (actor + DaEnBossCastleIggy::OFFSET_UNK_F78) as u32,
+        (actor + DaEnBossCastleIggy::OFFSET_EFFECT) as u32,
         3,
     );
 }
@@ -436,7 +436,7 @@ pub unsafe fn fn_80c01500(actor: usize) {
         vcall2(actor + DaEnBossCastleIggy::OFFSET_VPTR, 0xD4, actor as u32, crate::platform::rel(0x80C6_C9D8));
     }
 
-    if DaEnBossCastleIggy::at(actor).unk_f6c() != 0 {
+    if DaEnBossCastleIggy::at(actor).follow_facing() != 0 {
         let facing = platform::call2(0x8009_6240, actor as u32, (actor + DBaseActor::OFFSET_POS) as u32);
         DActor::at(actor as usize).set_facing(facing as u8);
     }
@@ -446,11 +446,11 @@ pub unsafe fn fn_80c01500(actor: usize) {
 
     let mut hit = platform::call1(crate::platform::rel(0x80C0_0B30), actor as u32);
     if hit == 0
-        || DaEnBossCastleIggy::at(actor).unk_eac() != 0
+        || DaEnBossCastleIggy::at(actor).damage_timer() != 0
         || vcall0(DEnBoss::at(actor).hit_points() as usize, 0x0C) != 0
     {
         hit = platform::call1(crate::platform::rel(0x80C0_0B30), actor as u32);
-        if hit != 0 && DaEnBossCastleIggy::at(actor).unk_eae() == 0 {
+        if hit != 0 && DaEnBossCastleIggy::at(actor).damage_cooldown() == 0 {
             vcall2(actor + DaEnBossCastleIggy::OFFSET_VPTR, 0xD4, actor as u32, crate::platform::rel(0x80C6_C998));
         }
     } else {
@@ -524,14 +524,14 @@ pub unsafe fn fn_80c01650(actor: usize) {
 /// # Confidence
 /// high - the conversion idiom and both stores are exact.
 pub unsafe fn fn_80c016e0(actor: usize) {
-    let converted = u32_to_f64(DaEnBossCastleIggy::at(actor).unk_eac() as u32, crate::platform::rel(0x80C5_7240));
+    let converted = u32_to_f64(DaEnBossCastleIggy::at(actor).damage_timer() as u32, crate::platform::rel(0x80C5_7240));
     let delta = platform::read_f32(crate::platform::rel(0x80C5_71C8)) * platform::read_f32(crate::platform::rel(0x80C5_7238));
 
     let reload = platform::read_f32(crate::platform::rel(0x80C5_71CC)) as i32 as i16;
-    DaEnBossCastleIggy::at(actor).set_unk_eae(reload as u16);
+    DaEnBossCastleIggy::at(actor).set_damage_cooldown(reload as u16);
 
     let next = (converted as f32 + delta) as i32 as i16;
-    DaEnBossCastleIggy::at(actor).set_unk_eac(next as u16);
+    DaEnBossCastleIggy::at(actor).set_damage_timer(next as u16);
 }
 
 /// Continues the sled attack until the current clip finishes.
@@ -565,7 +565,7 @@ pub unsafe fn fn_80c01750(actor: usize) {
         platform::in_frame(crate::platform::rel(0x80C0_0EA0u32), || fn_80c00ea0(actor));
     }
 
-    if DaEnBossCastleIggy::at(actor).unk_f6c() != 0 {
+    if DaEnBossCastleIggy::at(actor).follow_facing() != 0 {
         let facing = platform::call2(0x8009_6240, actor as u32, (actor + DBaseActor::OFFSET_POS) as u32);
         DActor::at(actor as usize).set_facing(facing as u8);
     }
@@ -673,7 +673,7 @@ pub unsafe fn fn_80c018d0(actor: usize) {
     }
 
     if platform::call1(crate::platform::rel(0x80C0_0B30), actor as u32) != 0
-        && DaEnBossCastleIggy::at(actor).unk_eac() == 0
+        && DaEnBossCastleIggy::at(actor).damage_timer() == 0
     {
         vcall2(actor + DaEnBossCastleIggy::OFFSET_VPTR, 0xD4, actor as u32, crate::platform::rel(0x80C6_CA54));
     }
@@ -1324,7 +1324,7 @@ pub unsafe fn fn_80c00240() -> usize {
     if actor != 0 {
         platform::call1(0x800A_88A0, actor as u32);
         DaEnBossCastleIggy::at(actor).set_unk_e74(crate::platform::rel(0x80C5_F838));
-        DaEnBossCastleIggy::at(actor).set_unk_e78(actor as u32);
+        DaEnBossCastleIggy::at(actor).set_self_ptr(actor as u32);
         platform::write_u32(actor + DaEnBossCastleIggy::OFFSET_VPTR, crate::platform::rel(0x80C5_9570));
         DaEnBossCastleIggy::at(actor).set_unk_ebc(0x8035_0068);
         DaEnBossCastleIggy::at(actor).set_unk_eb8((actor + DaEnBossCastleIggy::OFFSET_UNK_EBC) as u32);
@@ -1342,14 +1342,14 @@ pub unsafe fn fn_80c00240() -> usize {
             6,
         );
         platform::call1(0x800E_8130, (actor + DaEnBossCastleIggy::OFFSET_UNK_F5C) as u32);
-        platform::call1(0x802D_7AA0, (actor + DaEnBossCastleIggy::OFFSET_UNK_F78) as u32);
+        platform::call1(0x802D_7AA0, (actor + DaEnBossCastleIggy::OFFSET_EFFECT) as u32);
         DaEnBossCastleIggy::at(actor).set_unk_108c(0);
         DaEnBossCastleIggy::at(actor).set_unk_1090(0);
         DaEnBossCastleIggy::at(actor).set_unk_1094(0);
         DaEnBossCastleIggy::at(actor).set_unk_1095(0);
         DaEnBossCastleIggy::at(actor).set_unk_1098(0);
         DaEnBossCastleIggy::at(actor).set_unk_109c(0);
-        DaEnBossCastleIggy::at(actor).set_unk_f78(0x8031_0ED8);
+        DaEnBossCastleIggy::at(actor).set_effect(0x8031_0ED8);
     }
     actor
 }

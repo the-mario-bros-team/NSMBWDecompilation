@@ -288,14 +288,14 @@ pub unsafe fn fn_8069a370(actor: usize) -> u32 {
 /// the role of the second block are `// inferred:` from the identical sequence
 /// in [`fn_8069dce0`].
 pub unsafe fn fn_8069a430(actor: usize, mut count: u32) {
-    let pane = abi_call2!(0x8023_A200, actor + DEnJrClownBase::OFFSET_UNK_540, crate::platform::rel(0x807F_142Cu32));
+    let pane = abi_call2!(0x8023_A200, actor + DEnJrClownBase::OFFSET_RES_FILE, crate::platform::rel(0x807F_142Cu32));
     DEnJrClownBase::at(actor).set_unk_5e8(pane);
 
     let mut binding = crate::platform::GuestLocal::new( [pane]);
     abi_call5!(
         0x8016_6BD0,
-        actor + DEnJrClownBase::OFFSET_UNK_5EC,
-        actor + DEnJrClownBase::OFFSET_UNK_544,
+        actor + DEnJrClownBase::OFFSET_TEX_PAT_ANIM,
+        actor + DEnJrClownBase::OFFSET_MODEL,
         binding.as_mut_ptr() as u32,
         0,
         1
@@ -303,11 +303,11 @@ pub unsafe fn fn_8069a430(actor: usize, mut count: u32) {
 
     // observed: the CONCAT44(0x43300000, count ^ 0x80000000) block with the
     // bias `0x807CA0B0` is Ghidra's signed word-to-float widening.
-    call_f32_u32x2(0x8016_6EF0, count as i32 as f32, (actor + DEnJrClownBase::OFFSET_UNK_5EC) as u32, 0);
+    call_f32_u32x2(0x8016_6EF0, count as i32 as f32, (actor + DEnJrClownBase::OFFSET_TEX_PAT_ANIM) as u32, 0);
     call_f32_u32x2(
         0x8016_6F10,
         platform::read_f32(crate::platform::rel(0x807C_A08C)),
-        (actor + DEnJrClownBase::OFFSET_UNK_5EC) as u32,
+        (actor + DEnJrClownBase::OFFSET_TEX_PAT_ANIM) as u32,
         0,
     );
 
@@ -317,12 +317,12 @@ pub unsafe fn fn_8069a430(actor: usize, mut count: u32) {
     call_f32_u32(
         0x8016_8FE0,
         count as i32 as f32,
-        (actor + DEnJrClownBase::OFFSET_UNK_61C) as u32,
+        (actor + DEnJrClownBase::OFFSET_ANIM) as u32,
     );
     call_f32_u32(
         0x8016_80E0,
         platform::read_f32(crate::platform::rel(0x807C_A08C)),
-        (actor + DEnJrClownBase::OFFSET_UNK_61C) as u32,
+        (actor + DEnJrClownBase::OFFSET_ANIM) as u32,
     );
 }
 
@@ -739,7 +739,7 @@ pub unsafe fn fn_8069bce0(actor: usize) {
 pub unsafe fn fn_8069b750(this: usize) {
     let zero = platform::read_f32(crate::platform::rel(0x807C_A08C)); // 0.0
 
-    vmethod0(this + DEnJrClownBase::OFFSET_UNK_544, 0x1C);
+    vmethod0(this + DEnJrClownBase::OFFSET_MODEL, 0x1C);
 
     // observed: the export's `(double)` casts hide two float-returning slots.
     let owner = actor_method0(this, 0x2DC) as usize;
@@ -1190,7 +1190,7 @@ pub unsafe fn fn_80699380(this: usize) -> u32 {
         platform::read_f32(crate::platform::rel(0x807C_A08C)),
         platform::read_f32(crate::platform::rel(0x807C_A08C)),
         rate,
-        (this + DEnJrClownBase::OFFSET_UNK_654) as u32,
+        (this + DEnJrClownBase::OFFSET_BG_COLLISION) as u32,
         this as u32,
         0u32,
         0u32,
@@ -1198,7 +1198,7 @@ pub unsafe fn fn_80699380(this: usize) -> u32 {
         1u32,
         DActor::at(this as usize).layer() as u32,
     );
-    abi_call1!(0x8007_F900, this + DEnJrClownBase::OFFSET_UNK_654);
+    abi_call1!(0x8007_F900, this + DEnJrClownBase::OFFSET_BG_COLLISION);
 
     // observed: three 12.20 records; `fctiwz` truncates, `<<12` drops the
     // fractional bits exactly like the `& 0xFFFFF000` masks.
@@ -1302,7 +1302,7 @@ pub unsafe fn fn_80699380(this: usize) -> u32 {
 pub unsafe fn fn_8069c2c0(this: usize) {
     // observed: the rider sub-object is embedded at `this + 0x544`; its vtable
     // pointer is the first word of that sub-object.
-    vmethod0(this + DEnJrClownBase::OFFSET_UNK_544, 0x1C);
+    vmethod0(this + DEnJrClownBase::OFFSET_MODEL, 0x1C);
 
     let model = actor_method0(this, 0x2DC) as usize;
     let clip = platform::read_u32(model + 0x5F8) as usize;
@@ -1422,7 +1422,7 @@ pub unsafe fn fn_8069c2c0(this: usize) {
 /// sequence call for call, and the only `qr0` use is the `f31` prologue spill.
 pub unsafe fn fn_8069be20(this: usize) {
     // observed: 0x8069BE44 - tick the embedded rider sub-object.
-    vmethod0(this + DEnJrClownBase::OFFSET_UNK_544, 0x1C);
+    vmethod0(this + DEnJrClownBase::OFFSET_MODEL, 0x1C);
 
     let model = actor_method0(this, 0x2DC) as usize;
     let clip = platform::read_u32(model + 0x5F8) as usize;
@@ -1543,7 +1543,7 @@ pub unsafe fn fn_8069be20(this: usize) {
 pub unsafe fn fn_8069c780(this: usize) {
     let zero = platform::read_f32(crate::platform::rel(0x807C_A08C)); // 0.0
 
-    vmethod0(this + DEnJrClownBase::OFFSET_UNK_544, 0x1C);
+    vmethod0(this + DEnJrClownBase::OFFSET_MODEL, 0x1C);
 
     let owner = actor_method0(this, 0x2DC) as usize;
     let probe = platform::read_u32(owner + 0x5F8) as usize;

@@ -1,0 +1,49 @@
+{
+  "name": "sViewportSource_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 100,
+      "size": 4,
+      "type": "f32",
+      "name": "span_y_a",
+      "evidence": "fn_800c9680 reads this f32 as the first y span"
+    },
+    {
+      "offset": 104,
+      "size": 4,
+      "type": "f32",
+      "name": "span_z_a",
+      "evidence": "fn_800c9680 reads this f32 as the first z span"
+    },
+    {
+      "offset": 108,
+      "size": 4,
+      "type": "f32",
+      "name": "span_z_b",
+      "evidence": "fn_800c9680 reads this f32 as the second z span"
+    },
+    {
+      "offset": 112,
+      "size": 4,
+      "type": "f32",
+      "name": "span_y_b",
+      "evidence": "fn_800c9680 reads this f32 as the second y span"
+    },
+    {
+      "offset": 116,
+      "size": 4,
+      "type": "f32",
+      "name": "den_y",
+      "evidence": "fn_800c9680 divides by this f32 (clamped)"
+    },
+    {
+      "offset": 120,
+      "size": 4,
+      "type": "f32",
+      "name": "den_z",
+      "evidence": "fn_800c9680 divides by this f32 (clamped)"
+    }
+  ]
+}

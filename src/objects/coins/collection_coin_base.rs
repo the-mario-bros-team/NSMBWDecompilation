@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DCollectionCoinBase};
 
 
 /// Constructs a `dCollectionCoin_c` collection-coin actor in place.
@@ -40,7 +41,7 @@ pub unsafe fn fn_80608b00(actor: usize) -> usize {
     platform::write_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR, crate::platform::rel(0x807D_28E0));
     // unknown: 0x800C8950 is the NW4R layout constructor.
     abi_call1!(0x800C_8950, actor + 0xA0);
-    platform::write_u8(actor + 0x270, 0);
+    DCollectionCoinBase::at(actor).set_unk_270(0);
     actor
 }
 
@@ -79,7 +80,7 @@ pub unsafe fn fn_80608df0(this: usize) {
     let zero = platform::read_f32(crate::platform::rel(0x807C_6730)); // observed: 0.0
     // observed: the orientation source is re-loaded every iteration but cannot
     // change, because the body contains no call.
-    let orientation = platform::read_u8(platform::read_u32(this + 0x23C) as usize + 0xB8);
+    let orientation = platform::read_u8(DCollectionCoinBase::at(this).unk_23c() as usize + 0xB8);
 
     for i in 0..12usize {
         let source = platform::read_u32(this + 0x240 + 4 * i) as usize;
@@ -131,20 +132,20 @@ pub unsafe fn fn_80608df0(this: usize) {
 /// high - all 34 words decode, both arms are literal, and the export matches
 /// including the receiver at `this+0xA0` and the `& 0xFE | 1` bit dance.
 pub unsafe fn fn_80608d10(this: usize) -> u32 {
-    if platform::read_u8(this + 0x270) != 0 && platform::read_u8(this + 0x271) != 0 {
+    if DCollectionCoinBase::at(this).unk_270() != 0 && DCollectionCoinBase::at(this).unk_271() != 0 {
         // observed: the record pointer is read before the virtual call on this
         // path (`lwz r4,568(r3)` at 0x80608D3C).
-        let record = platform::read_u32(this + 0x238) as usize;
+        let record = DCollectionCoinBase::at(this).unk_238() as usize;
         platform::write_u8(record + 0xBB, (platform::read_u8(record + 0xBB) & 0xFE) | 1);
 
         // observed: `lwz r12,168(r3)` / `lwz r12,16(r12)` / `bcctr` with the
         // receiver at `this+0xA0`.
-        let vtable = platform::read_u32(this + 0xA8) as usize;
+        let vtable = DCollectionCoinBase::at(this).unk_a8() as usize;
         abi_call1!(platform::read_u32(vtable + 0x10) as usize, this + 0xA0);
         crate::platform::in_frame(crate::platform::rel(0x8060_8DF0u32), || fn_80608df0(this));
     } else {
         // observed: the clear arm re-reads `+0x238` after the branch.
-        let record = platform::read_u32(this + 0x238) as usize;
+        let record = DCollectionCoinBase::at(this).unk_238() as usize;
         platform::write_u8(record + 0xBB, platform::read_u8(record + 0xBB) & 0xFE);
     }
     1
@@ -179,12 +180,12 @@ pub unsafe fn fn_80608d10(this: usize) -> u32 {
 /// high - the guard, both strings, the slot and all three arguments are literal
 /// in the export and the raw stream.
 pub unsafe fn fn_80608c40(this: usize) -> u32 {
-    if platform::read_u32(this + 0x124) == 0 {
+    if DCollectionCoinBase::at(this).unk_124() == 0 {
         return 0;
     }
 
     // unknown: virtual slot 0x14(layout, layout_name, 0) loads the BRRES layout.
-    let vtable = platform::read_u32(this + 0xA8) as usize;
+    let vtable = DCollectionCoinBase::at(this).unk_a8() as usize;
     abi_call3!(
         platform::read_u32(vtable + 0x14) as usize,
         this + 0xA0,
@@ -194,7 +195,7 @@ pub unsafe fn fn_80608c40(this: usize) -> u32 {
 
     // unknown: 0x80007220(layout) allocates the object stored at this+0x238.
     let record = abi_call1!(0x8000_7220, this + 0xA0);
-    platform::write_u32(this + 0x238, record);
+    DCollectionCoinBase::at(this).set_unk_238(record);
 
     // unknown: 0x800C8D60(layout, "N_coinDateAll_00", this+0x23C, 13) binds the
     // layout pane array.
@@ -202,7 +203,7 @@ pub unsafe fn fn_80608c40(this: usize) -> u32 {
         0x800C_8D60,
         this + 0xA0,
         crate::platform::rel(0x807D_2888u32), // observed: "N_coinDateAll_00"
-        this + 0x23C,
+        this + DCollectionCoinBase::OFFSET_UNK_23C,
         13
     );
     1

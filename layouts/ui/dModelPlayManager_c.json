@@ -1,0 +1,135 @@
+{
+  "name": "dModelPlayManager_c",
+  "base": "dBase_c",
+  "size": null,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 116,
+      "size": 60,
+      "type": "u8[60]",
+      "name": "state_mgr",
+      "evidence": "state manager; its sStateMethodUsr_FI_c at +0x18 is built by 0x8015FC90"
+    },
+    {
+      "offset": 176,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_b0"
+    },
+    {
+      "offset": 224,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_e0"
+    },
+    {
+      "offset": 468,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1d4"
+    },
+    {
+      "offset": 2680,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_a78"
+    },
+    {
+      "offset": 2684,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_a7c"
+    },
+    {
+      "offset": 2688,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_a80"
+    },
+    {
+      "offset": 2689,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_a81"
+    },
+    {
+      "offset": 2691,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_a83"
+    },
+    {
+      "offset": 2692,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_a84"
+    },
+    {
+      "offset": 2696,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_a88"
+    },
+    {
+      "offset": 2700,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_a8c"
+    },
+    {
+      "offset": 2704,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_a90"
+    },
+    {
+      "offset": 2712,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_a98"
+    },
+    {
+      "offset": 2716,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_a9c"
+    },
+    {
+      "offset": 2720,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_aa0"
+    },
+    {
+      "offset": 2732,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_aac"
+    },
+    {
+      "offset": 2736,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_ab0"
+    },
+    {
+      "offset": 2740,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_ab4"
+    },
+    {
+      "offset": 2744,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_ab8"
+    },
+    {
+      "offset": 2748,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_abc"
+    }
+  ]
+}

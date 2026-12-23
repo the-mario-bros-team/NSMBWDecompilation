@@ -1,0 +1,14 @@
+{
+  "name": "sSpriteRecord_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 2,
+      "size": 2,
+      "type": "u16",
+      "name": "table_index",
+      "evidence": "halfword used as a 0x10-byte stage table index"
+    }
+  ]
+}

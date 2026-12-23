@@ -1,0 +1,108 @@
+{
+  "name": "daLiftWaterWheel_c",
+  "base": "",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 860,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_35c"
+    },
+    {
+      "offset": 1004,
+      "size": 4,
+      "type": "u32",
+      "name": "brres_resource",
+      "note": "fn_806e2320 stores the 0x800DF180 BRRES resource here and passes it to the model lookup 0x8023_9E30."
+    },
+    {
+      "offset": 1968,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_7b0"
+    },
+    {
+      "offset": 1972,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_7b4"
+    },
+    {
+      "offset": 1976,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_7b8"
+    },
+    {
+      "offset": 2216,
+      "size": 4,
+      "type": "f32",
+      "name": "spawn_x",
+      "note": "fn_806e2180 stores the position x bits here; fn_806e2fd0 restores pos.x from it."
+    },
+    {
+      "offset": 2220,
+      "size": 4,
+      "type": "f32",
+      "name": "spawn_y",
+      "note": "fn_806e2180 stores the position y bits here; fn_806e2fd0 restores pos.y from it."
+    },
+    {
+      "offset": 2224,
+      "size": 4,
+      "type": "f32",
+      "name": "spawn_z",
+      "note": "fn_806e2180 stores the spawn height here; fn_806e2fd0 restores pos.z from it."
+    },
+    {
+      "offset": 2228,
+      "size": 4,
+      "type": "f32",
+      "name": "previous_delta",
+      "note": "fn_806e3090 stores the clamped delta here as f32 each frame and compares it with the constant at 0x807CBBD0 before the blocked cue."
+    },
+    {
+      "offset": 2232,
+      "size": 4,
+      "type": "u32",
+      "name": "blocked_latch",
+      "note": "fn_806e3090 sets it to 1 on a blocked frame and 0 otherwise, and gates the 0x2B4 cue on it."
+    },
+    {
+      "offset": 2236,
+      "size": 4,
+      "type": "u32",
+      "name": "rider_gate",
+      "note": "fn_806e2180 stores flag bit 0x1C of the actor flags here; fn_806e3090 tests it before the rider-mask check."
+    },
+    {
+      "offset": 2240,
+      "size": 4,
+      "type": "u32",
+      "name": "cooldown",
+      "note": "fn_806e3090 sets it to 16 on a new block and decrements it on each frame while it is non-zero."
+    },
+    {
+      "offset": 2244,
+      "size": 2,
+      "type": "i16",
+      "name": "base_angle",
+      "note": "fn_806e2180 seeds it with 0xF000; fn_806e3090 adds the delta to it; fn_806e26b0 builds the plank angles from it; fn_806e2d00 uses it as the z angle."
+    },
+    {
+      "offset": 2246,
+      "size": 2,
+      "type": "i16",
+      "name": "tilt_delta",
+      "note": "fn_806e3090 clamps it to +/-256 and uses it as the per-frame angle step; fn_806e2e10 decays it toward zero and fn_806e2e40 steers it."
+    },
+    {
+      "offset": 2248,
+      "size": 1,
+      "type": "bool",
+      "name": "uses_geometry",
+      "note": "fn_806e2180 copies flag bit 0x14 here; fn_806e3090 takes the geometry-object path when it is set."
+    }
+  ]
+}

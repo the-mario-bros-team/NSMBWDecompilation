@@ -898,7 +898,7 @@ pub unsafe fn fn_807727d0(this: usize) {
     let map = DaWmMap::at(this);
     let body = DBaseActor::at(this);
     let manager = platform::read_u32(G_DINFO) as usize;
-    let area = (map.world_index() as i32);
+    let area = map.world_index() as i32;
 
     let mut message = 0u32;
     let mut selected = false;

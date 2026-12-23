@@ -1,0 +1,7 @@
+{
+  "name": "daObjCenter_c",
+  "base": "dActor_c",
+  "size": 928,
+  "vptr": 96,
+  "fields": []
+}

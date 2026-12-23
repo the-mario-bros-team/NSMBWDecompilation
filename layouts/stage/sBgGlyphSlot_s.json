@@ -1,0 +1,49 @@
+{
+  "name": "sBgGlyphSlot_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 586880,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_8f480",
+      "evidence": "accessed as f32 in bg.rs"
+    },
+    {
+      "offset": 586884,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_8f484",
+      "evidence": "accessed as f32 in bg.rs"
+    },
+    {
+      "offset": 586888,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_8f488",
+      "evidence": "accessed as u8 in bg.rs"
+    },
+    {
+      "offset": 588080,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_8f930",
+      "evidence": "accessed as f32 in bg.rs"
+    },
+    {
+      "offset": 588084,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_8f934",
+      "evidence": "accessed as f32 in bg.rs"
+    },
+    {
+      "offset": 588088,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_8f938",
+      "evidence": "accessed as u8 in bg.rs"
+    }
+  ]
+}

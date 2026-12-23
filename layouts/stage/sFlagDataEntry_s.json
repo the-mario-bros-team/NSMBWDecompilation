@@ -1,0 +1,21 @@
+{
+  "name": "sFlagDataEntry_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 2,
+      "size": 2,
+      "type": "u16",
+      "name": "x",
+      "evidence": "u16 x compared to the requested value"
+    },
+    {
+      "offset": 4,
+      "size": 2,
+      "type": "u16",
+      "name": "y",
+      "evidence": "u16 y compared to the requested value"
+    }
+  ]
+}

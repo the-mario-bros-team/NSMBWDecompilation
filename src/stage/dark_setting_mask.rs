@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DDarkSettingMask};
 use crate::game::stage::*;
 
 
@@ -37,7 +38,7 @@ use crate::game::stage::*;
 pub unsafe fn fn_800cc250(this: usize) -> usize {
     platform::call0(W85_BASE_CTOR);
     write_u32(this, W85_VT_80317728 as u32);
-    write_u8(this + 0x14, 0);
+    DDarkSettingMask::at(this).set_unk_14(0);
     this
 }
 
@@ -137,7 +138,7 @@ pub unsafe fn fn_800cc390(this: usize) {
     platform::call5(0x801C_8330, 0, 7, 7, 7, 1);
     platform::call6(0x801C_83D0, 0, 0, 0, 0, 1, 0);
     platform::call4(0x801C_8DC0, 1, 1, 0, 0);
-    let mut alpha = crate::platform::GuestLocal::new( read_u8(this + 0x14) as u32);
+    let mut alpha = crate::platform::GuestLocal::new( DDarkSettingMask::at(this).unk_14() as u32);
     platform::call2(0x801C_8430, 1, (alpha.as_mut_ptr() as *mut u32) as u32);
     platform::call1(0x801C_8EB0, 0);
     platform::call3(0x801C_8E70, 0, 3, 0);

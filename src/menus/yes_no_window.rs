@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::profile::*;
+use crate::game::layouts::{DYesNoWindow};
 
 
 // ---------------------------------------------------------------------------
@@ -49,31 +50,32 @@ use crate::game::profile::*;
 /// high - every store and call is observed; the class boundary is inferred from
 /// the vtable addresses.
 pub unsafe fn yes_no_window_ctor(param_1: usize) -> usize {
+    let window = DYesNoWindow::at(param_1);
     // observed: 0x8006C420 takes the object in r3 (main.dol base constructor,
     // confirmed in 8006c420_FUN_8006c420.c). Ghidra printed no argument here.
     call1(0x8006_C420, param_1 as u32);
-    write_u32(param_1 + 0x60, crate::platform::rel(0x8050_3470));
-    call1(0x800C_8950, (param_1 + 0x70) as u32);
-    write_u32(param_1 + 0x208, crate::platform::rel(0x8050_34F0));
-    write_u32(param_1 + 0x20c, crate::platform::rel(0x8050_3580));
-    write_u32(param_1 + 0x210, crate::platform::rel(0x8050_3520));
-    write_u32(param_1 + 0x214, crate::platform::rel(0x8050_3538));
-    write_u32(param_1 + 0x218, param_1 as u32);
-    write_u32(param_1 + 0x21c, 0);
+    write_u32(param_1 + DYesNoWindow::OFFSET_VPTR, crate::platform::rel(0x8050_3470));
+    call1(0x800C_8950, window.layout().addr);
+    write_u32(window.state_mgr_addr() as usize, crate::platform::rel(0x8050_34F0));
+    write_u32(param_1 + DYesNoWindow::OFFSET_STATE_MGR + 0x4, crate::platform::rel(0x8050_3580));
+    write_u32(param_1 + DYesNoWindow::OFFSET_STATE_MGR + 0x8, crate::platform::rel(0x8050_3520));
+    write_u32(param_1 + DYesNoWindow::OFFSET_STATE_MGR + 0xC, crate::platform::rel(0x8050_3538));
+    write_u32(param_1 + DYesNoWindow::OFFSET_STATE_MGR + 0x10, param_1 as u32);
+    write_u32(param_1 + DYesNoWindow::OFFSET_STATE_MGR + 0x14, 0);
 
     // inferred: 0x8015FC90 is the state-manager constructor; its extra
     // arguments are the two interface sub-objects and the initial descriptor.
     // The Ghidra main.dol export only proves that it writes a vtable.
     call4(
         0x8015_FC90,
-        (param_1 + 0x220) as u32,
-        (param_1 + 0x20c) as u32,
-        (param_1 + 0x210) as u32,
+        (param_1 + DYesNoWindow::OFFSET_STATE_MGR + 0x18) as u32,
+        (param_1 + DYesNoWindow::OFFSET_STATE_MGR + 0x4) as u32,
+        (param_1 + DYesNoWindow::OFFSET_STATE_MGR + 0x8) as u32,
         crate::platform::rel(0x8050_3918),
     );
 
-    write_u8(param_1 + 0x294, 0);
-    write_u32(param_1 + 0x208, crate::platform::rel(0x8050_34C0));
+    window.set_unk_294(0);
+    write_u32(window.state_mgr_addr() as usize, crate::platform::rel(0x8050_34C0));
     param_1
 }
 
@@ -522,12 +524,13 @@ pub unsafe fn fn_805008c0(param_1: usize, param_2: i32) -> usize {
 /// medium - the control flow and table addresses are exact, but the meaning of
 /// the table values and of the NW4R animation calls is inferred.
 pub unsafe fn refresh_controller_hint(param_1: usize) {
+    let window = DYesNoWindow::at(param_1);
     // unknown: 0x800CDC60 returns the global word at 0x80359CB4, apparently a
     // frame/clock value. The name is not proven. `call1` is used only because
     // `platform::call0` discards the return value; the extra register is ignored
     // by a no-argument function.
     let frame_clock = call1(0x800C_DC60, 0);
-    let index = read_i32(param_1 + 0x28c);
+    let index = window.unk_28c() as i32;
     let mut frame_id = read_u32(crate::platform::rel(PROFILE_ANIM_IDS) + index as usize * 4);
 
     if index == 6 {
@@ -536,13 +539,13 @@ pub unsafe fn refresh_controller_hint(param_1: usize) {
             0x800B_3B60,
             (param_1 + 0x290) as u32,
             crate::platform::rel(CONTROLLER_HIT_TABLE) as u32,
-            read_u32(param_1 + 0x268),
+            window.unk_268(),
             1,
         );
         // unknown: 0x800C9A60 starts one layout animation at a frame id.
         call5(
             0x800C_9A60,
-            read_u32(param_1 + 0x25c),
+            window.unk_25c(),
             frame_clock,
             0x12e,
             7,
@@ -550,7 +553,7 @@ pub unsafe fn refresh_controller_hint(param_1: usize) {
         );
         call5(
             0x800C_9A60,
-            read_u32(param_1 + 0x260),
+            window.unk_260(),
             frame_clock,
             0x12e,
             7,
@@ -558,7 +561,7 @@ pub unsafe fn refresh_controller_hint(param_1: usize) {
         );
         call5(
             0x800C_9A60,
-            read_u32(param_1 + 0x264),
+            window.unk_264(),
             frame_clock,
             0x12e,
             8,
@@ -584,7 +587,7 @@ pub unsafe fn refresh_controller_hint(param_1: usize) {
         set_pane_bit0(param_1, 0x27c, false);
         call5(
             0x800C_9A60,
-            read_u32(param_1 + 0x254),
+            window.unk_254(),
             frame_clock,
             0,
             frame_id,
@@ -592,7 +595,7 @@ pub unsafe fn refresh_controller_hint(param_1: usize) {
         );
         call5(
             0x800C_9A60,
-            read_u32(param_1 + 0x258),
+            window.unk_258(),
             frame_clock,
             0,
             frame_id,
@@ -608,11 +611,8 @@ pub unsafe fn refresh_controller_hint(param_1: usize) {
 
     // The focused-button table is read through a fresh load of +0x28C, exactly
     // as the original does after the animation branch.
-    let index = read_i32(param_1 + 0x28c);
-    write_u32(
-        param_1 + 0x284,
-        read_u32(crate::platform::rel(PROFILE_DEFAULT_BUTTON) + index as usize * 4),
-    );
+    let index = window.unk_28c() as i32;
+    window.set_unk_284(read_u32(crate::platform::rel(PROFILE_DEFAULT_BUTTON) + index as usize * 4));
 
     let (primary, secondary) = match index {
         1 => (0x2a, 0x2b),
@@ -633,7 +633,7 @@ pub unsafe fn refresh_controller_hint(param_1: usize) {
 
     call5(
         0x800C_9A60,
-        read_u32(param_1 + 0x26c),
+        window.unk_26c(),
         frame_clock,
         0,
         primary,
@@ -641,7 +641,7 @@ pub unsafe fn refresh_controller_hint(param_1: usize) {
     );
     call5(
         0x800C_9A60,
-        read_u32(param_1 + 0x270),
+        window.unk_270(),
         frame_clock,
         0,
         primary,
@@ -649,7 +649,7 @@ pub unsafe fn refresh_controller_hint(param_1: usize) {
     );
     call5(
         0x800C_9A60,
-        read_u32(param_1 + 0x274),
+        window.unk_274(),
         frame_clock,
         0,
         secondary,
@@ -657,7 +657,7 @@ pub unsafe fn refresh_controller_hint(param_1: usize) {
     );
     call5(
         0x800C_9A60,
-        read_u32(param_1 + 0x278),
+        window.unk_278(),
         frame_clock,
         0,
         secondary,
@@ -695,29 +695,30 @@ pub unsafe fn refresh_controller_hint(param_1: usize) {
 /// # Confidence
 /// high - the switch cases and call arguments are observed.
 pub unsafe fn state_enter_open_wait(param_1: usize) {
-    write_u8(param_1 + 0x299, 0);
+    let window = DYesNoWindow::at(param_1);
+    window.set_unk_299(0);
     set_pane_bit0(param_1, 0x244, true);
-    write_u8(param_1 + 0x297, 1);
+    window.set_unk_297(1);
 
     // unknown: 0x800C9500 resets every layout animation in the embedded layout.
-    call1(0x800C_9500, (param_1 + 0x70) as u32);
-    call3(0x800C_93D0, (param_1 + 0x70) as u32, 4, 0);
-    call3(0x800C_93D0, (param_1 + 0x70) as u32, 5, 0);
-    call3(0x800C_93D0, (param_1 + 0x70) as u32, 6, 0);
+    call1(0x800C_9500, window.layout().addr);
+    call3(0x800C_93D0, window.layout().addr, 4, 0);
+    call3(0x800C_93D0, window.layout().addr, 5, 0);
+    call3(0x800C_93D0, window.layout().addr, 6, 0);
 
-    let index = read_u32(param_1 + 0x28c);
+    let index = window.unk_28c();
     if matches!(
         index,
         1 | 2 | 3 | 4 | 6 | 10 | 0x0f | 0x10 | 0x12 | 0x19 | 0x1b | 0x1c
     ) {
-        if read_u8(param_1 + 0x29a) == 0 {
-            call3(0x800C_92F0, (param_1 + 0x70) as u32, 0x14, 0);
+        if window.unk_29a() == 0 {
+            call3(0x800C_92F0, window.layout().addr, 0x14, 0);
         }
     }
     if index == 0x10 {
-        call3(0x800C_92F0, (param_1 + 0x70) as u32, 1, 0);
+        call3(0x800C_92F0, window.layout().addr, 1, 0);
     }
-    call3(0x800C_92F0, (param_1 + 0x70) as u32, 0, 0);
+    call3(0x800C_92F0, window.layout().addr, 0, 0);
 
     // unknown: 0x80195380(manager, id, flag) is an event/sound cue helper.
     call3(0x8019_5380, read_u32(EVENT_MANAGER), 0x7f, 1);
@@ -747,9 +748,10 @@ pub unsafe fn state_enter_open_wait(param_1: usize) {
 /// # Confidence
 /// high - the animation query and descriptor address are observed.
 pub unsafe fn state_poll_open_wait(param_1: usize) {
+    let window = DYesNoWindow::at(param_1);
     // unknown: 0x800C9640 returns non-zero while any layout animation runs.
-    if call1(0x800C_9640, (param_1 + 0x70) as u32) == 0 {
-        write_u8(param_1 + 0x296, 0);
+    if call1(0x800C_9640, window.layout().addr) == 0 {
+        window.set_unk_296(0);
         switch_state(param_1, crate::platform::rel(0x8050_3998));
     }
 }
@@ -773,10 +775,11 @@ pub unsafe fn state_poll_open_wait(param_1: usize) {
 /// # Confidence
 /// high - three calls and one flag store are observed.
 pub unsafe fn state_enter_button_on(param_1: usize) {
-    write_u8(param_1 + 0x297, 1);
-    call3(0x800C_92F0, (param_1 + 0x70) as u32, 4, 0);
-    call3(0x800C_92F0, (param_1 + 0x70) as u32, 5, 0);
-    call3(0x800C_92F0, (param_1 + 0x70) as u32, 6, 0);
+    let window = DYesNoWindow::at(param_1);
+    window.set_unk_297(1);
+    call3(0x800C_92F0, window.layout().addr, 4, 0);
+    call3(0x800C_92F0, window.layout().addr, 5, 0);
+    call3(0x800C_92F0, window.layout().addr, 6, 0);
 }
 
 /// `ButtonOnStageAnimeEndWait` poll callback: advance to button-change.
@@ -799,7 +802,8 @@ pub unsafe fn state_enter_button_on(param_1: usize) {
 /// # Confidence
 /// high - the descriptor address is observed.
 pub unsafe fn state_poll_button_on(param_1: usize) {
-    if call1(0x800C_9640, (param_1 + 0x70) as u32) == 0 {
+    let window = DYesNoWindow::at(param_1);
+    if call1(0x800C_9640, window.layout().addr) == 0 {
         switch_state(param_1, crate::platform::rel(0x8050_39D8));
     }
 }
@@ -827,24 +831,25 @@ pub unsafe fn state_poll_button_on(param_1: usize) {
 /// # Confidence
 /// high - the signed test and both animation ids are observed.
 pub unsafe fn state_enter_button_change(param_1: usize) {
-    write_u8(param_1 + 0x297, 1);
-    call1(0x800C_9500, (param_1 + 0x70) as u32);
+    let window = DYesNoWindow::at(param_1);
+    window.set_unk_297(1);
+    call1(0x800C_9500, window.layout().addr);
 
-    let previous = read_i32(param_1 + 0x288);
+    let previous = window.unk_288() as i32;
     if previous >= 0 {
         call3(
             0x800C_92F0,
-            (param_1 + 0x70) as u32,
+            window.layout().addr,
             previous as u32 + 0x11,
             0,
         );
     }
 
-    let current = read_i32(param_1 + 0x284);
-    write_u32(param_1 + 0x288, current as u32);
+    let current = window.unk_284() as i32;
+    window.set_unk_288(current as u32);
     call3(
         0x800C_92F0,
-        (param_1 + 0x70) as u32,
+        window.layout().addr,
         current as u32 + 7,
         0,
     );
@@ -870,7 +875,8 @@ pub unsafe fn state_enter_button_change(param_1: usize) {
 /// # Confidence
 /// high - the descriptor address and index `-1` are observed.
 pub unsafe fn state_poll_button_change(param_1: usize) {
-    if call2(0x800C_9610, (param_1 + 0x70) as u32, 0xffff_ffff) == 0 {
+    let window = DYesNoWindow::at(param_1);
+    if call2(0x800C_9610, window.layout().addr, 0xffff_ffff) == 0 {
         switch_state(param_1, crate::platform::rel(0x8050_3A18));
     }
 }
@@ -898,13 +904,14 @@ pub unsafe fn state_poll_button_change(param_1: usize) {
 /// # Confidence
 /// high - the conditional animation id and the pane table index are observed.
 pub unsafe fn state_enter_select(param_1: usize) {
-    if read_u32(param_1 + 0x28c) == 0x10 {
+    let window = DYesNoWindow::at(param_1);
+    if window.unk_28c() == 0x10 {
         // unknown: 0x800C9380 clears one layout animation flag.
-        call2(0x800C_9380, (param_1 + 0x70) as u32, 3);
+        call2(0x800C_9380, window.layout().addr, 3);
     }
-    call2(0x800C_9380, (param_1 + 0x70) as u32, 2);
+    call2(0x800C_9380, window.layout().addr, 2);
 
-    let button = read_i32(param_1 + 0x284) as usize;
+    let button = (window.unk_284() as i32) as usize;
     let pane = read_u32(param_1 + button * 4 + 0x248);
     // unknown: 0x800B44D0(pane, 0, 0) hides/deactivates the pane; exact
     // semantics live in main.dol.
@@ -942,16 +949,17 @@ pub unsafe fn state_enter_select(param_1: usize) {
 /// high - the branch conditions and all three descriptor addresses are
 /// observed.
 pub unsafe fn state_poll_select(param_1: usize) {
-    if read_u8(param_1 + 0x299) == 0 {
-        if read_u8(param_1 + 0x296) == 0 {
-            if read_i32(param_1 + 0x288) != read_i32(param_1 + 0x284) {
+    let window = DYesNoWindow::at(param_1);
+    if window.unk_299() == 0 {
+        if window.unk_296() == 0 {
+            if (window.unk_288() as i32) != (window.unk_284() as i32) {
                 call3(0x8019_5380, read_u32(EVENT_MANAGER), 0x78, 1);
                 switch_state(param_1, crate::platform::rel(0x8050_39D8));
             }
         } else {
-            let index = read_u32(param_1 + 0x28c);
+            let index = window.unk_28c();
             if (index == 0x0c || index == 0x1a || index == 0x0d)
-                && read_u32(param_1 + 0x284) == 0
+                && window.unk_284() == 0
             {
                 // unknown: 0x8006A990 takes no arguments in the C export.
                 call0(0x8006_A990);
@@ -959,9 +967,9 @@ pub unsafe fn state_poll_select(param_1: usize) {
             switch_state(param_1, crate::platform::rel(0x8050_3A58));
         }
     } else {
-        if read_u32(param_1 + 0x28c) == 0x10 {
-            call1(0x800C_9500, (param_1 + 0x70) as u32);
-            call3(0x800C_92F0, (param_1 + 0x70) as u32, 0x10, 0);
+        if window.unk_28c() == 0x10 {
+            call1(0x800C_9500, window.layout().addr);
+            call3(0x800C_92F0, window.layout().addr, 0x10, 0);
         }
         switch_state(param_1, crate::platform::rel(0x8050_3A98));
     }
@@ -989,16 +997,17 @@ pub unsafe fn state_poll_select(param_1: usize) {
 /// # Confidence
 /// high - all flags and ids are observed.
 pub unsafe fn state_enter_hit(param_1: usize) {
-    call1(0x800C_9500, (param_1 + 0x70) as u32);
-    write_u8(param_1 + 0x297, 1);
-    write_u8(param_1 + 0x296, 0);
-    if read_u32(param_1 + 0x28c) == 0x10 {
-        call3(0x800C_92F0, (param_1 + 0x70) as u32, 0x10, 0);
+    let window = DYesNoWindow::at(param_1);
+    call1(0x800C_9500, window.layout().addr);
+    window.set_unk_297(1);
+    window.set_unk_296(0);
+    if window.unk_28c() == 0x10 {
+        call3(0x800C_92F0, window.layout().addr, 0x10, 0);
     }
-    let button = read_i32(param_1 + 0x284);
+    let button = window.unk_284() as i32;
     call3(
         0x800C_92F0,
-        (param_1 + 0x70) as u32,
+        window.layout().addr,
         button as u32 + 0x0d,
         0,
     );
@@ -1026,8 +1035,9 @@ pub unsafe fn state_enter_hit(param_1: usize) {
 /// # Confidence
 /// high - both descriptor addresses and the flag test are observed.
 pub unsafe fn state_poll_hit(param_1: usize) {
-    if call2(0x800C_9610, (param_1 + 0x70) as u32, 0xffff_ffff) == 0 {
-        let next = if read_u8(param_1 + 0x298) == 0 {
+    let window = DYesNoWindow::at(param_1);
+    if call2(0x800C_9610, window.layout().addr, 0xffff_ffff) == 0 {
+        let next = if window.unk_298() == 0 {
             crate::platform::rel(0x8050_3A98)
         } else {
             crate::platform::rel(0x8050_3AD8)
@@ -1059,20 +1069,21 @@ pub unsafe fn state_poll_hit(param_1: usize) {
 /// # Confidence
 /// high - the switch list, event id and final animation id are observed.
 pub unsafe fn state_enter_close(param_1: usize) {
-    write_u8(param_1 + 0x297, 1);
-    call1(0x800C_9500, (param_1 + 0x70) as u32);
+    let window = DYesNoWindow::at(param_1);
+    window.set_unk_297(1);
+    call1(0x800C_9500, window.layout().addr);
 
-    let index = read_u32(param_1 + 0x28c);
+    let index = window.unk_28c();
     if matches!(
         index,
         1 | 2 | 3 | 4 | 6 | 10 | 0x0f | 0x10 | 0x12 | 0x19 | 0x1b | 0x1c
     ) {
-        if read_u8(param_1 + 0x29a) == 0 {
-            call3(0x800C_92F0, (param_1 + 0x70) as u32, 0x15, 0);
+        if window.unk_29a() == 0 {
+            call3(0x800C_92F0, window.layout().addr, 0x15, 0);
         }
     }
     call3(0x8019_5380, read_u32(EVENT_MANAGER), 0x7a, 1);
-    call3(0x800C_92F0, (param_1 + 0x70) as u32, 0x16, 0);
+    call3(0x800C_92F0, window.layout().addr, 0x16, 0);
 }
 
 /// `ClouseAnimeEndWait` poll callback: finish the dialog and return to
@@ -1095,8 +1106,9 @@ pub unsafe fn state_enter_close(param_1: usize) {
 /// # Confidence
 /// high - the flag store and descriptor address are observed.
 pub unsafe fn state_poll_close(param_1: usize) {
-    if call2(0x800C_9610, (param_1 + 0x70) as u32, 0xffff_ffff) == 0 {
-        write_u8(param_1 + 0x295, 0);
+    let window = DYesNoWindow::at(param_1);
+    if call2(0x800C_9610, window.layout().addr, 0xffff_ffff) == 0 {
+        window.set_unk_295(0);
         switch_state(param_1, crate::platform::rel(0x8050_3918));
     }
 }

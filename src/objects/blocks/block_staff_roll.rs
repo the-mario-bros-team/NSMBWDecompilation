@@ -7,6 +7,8 @@
 
 use crate::game::enemies::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DActorMultiState, DBaseActor};
+use crate::game::layouts::{DaEnBlockStaffRoll};
 
 
 /// Class-Z allocating constructor: `0x808` bytes, four animation holders and
@@ -94,16 +96,16 @@ pub unsafe fn fn_80a22110() -> usize {
 /// described as a height because it is added to the position's `y` at `+0xB0`,
 /// and `0x80A22B20` is not translated (its export ends in `halt_baddata`).
 pub unsafe fn fn_80a223f0(this: usize) -> u32 {
-    if platform::read_u32(this + 0x7E4) != 0 {
-        call3(EN58_FN_8016A0F0, (this + 0x6BC) as u32, 0xB, 1);
+    if DaEnBlockStaffRoll::at(this).holder_a_latch() != 0 {
+        call3(EN58_FN_8016A0F0, (this + DaEnBlockStaffRoll::OFFSET_MODEL_HOLDER_A) as u32, 0xB, 1);
     }
-    if platform::read_u32(this + 0x7E8) != 0 {
-        call3(EN58_FN_8016A0F0, (this + 0x6FC) as u32, 0xB, 1);
+    if DaEnBlockStaffRoll::at(this).holder_b_latch() != 0 {
+        call3(EN58_FN_8016A0F0, (this + DaEnBlockStaffRoll::OFFSET_MODEL_HOLDER_B) as u32, 0xB, 1);
     }
 
     // Both objects are embedded: `addi r3,r31,0x394` / `0x76C`, vtable at
     // their first word.
-    let owner = this + 0x394;
+    let owner = this + DActorMultiState::OFFSET_STATE_MGR;
     let owner_step = platform::read_u32(platform::read_u32(owner) as usize + 0x10) as usize;
     call1(owner_step, owner as u32);
 
@@ -112,9 +114,9 @@ pub unsafe fn fn_80a223f0(this: usize) -> u32 {
     call1(animation_step, animation as u32);
 
     let player = call1(FN_80162590, this as u32) as usize;
-    let height = read_f32(this + 0x7D0) + read_f32(player + 0x3F8);
-    write_f32(this + 0x7D0, height);
-    write_f32(this + 0xB0, height + read_f32(this + 0x61C));
+    let height = DaEnBlockStaffRoll::at(this).height_accumulator() + read_f32(player + 0x3F8);
+    DaEnBlockStaffRoll::at(this).set_height_accumulator(height);
+    write_f32(this + DBaseActor::OFFSET_POS + 4, height + DaEnBlockStaffRoll::at(this).base_height());
 
     call1(FN_8007FDA0, (this + 0x534) as u32);
     platform::in_frame(crate::platform::rel(0x80A2_25A0u32), || fn_80a225a0(this));
@@ -150,18 +152,18 @@ pub unsafe fn fn_80a223f0(this: usize) -> u32 {
 /// the state word at `0x80B6F968` is a BSS descriptor, so its `StateID` name
 /// is not recoverable.
 pub unsafe fn fn_80a224c0(this: usize) -> u32 {
-    let owner = this + 0x394;
+    let owner = this + DActorMultiState::OFFSET_STATE_MGR;
     let getter = platform::read_u32(platform::read_u32(owner) as usize + 0x28) as usize;
     let state = call1(getter, owner as u32) as usize;
     let test = platform::read_u32(platform::read_u32(state) as usize + 0x14) as usize;
     if call2(test, state as u32, crate::platform::rel(EN58_STATE_Z2)) != 0 {
-        let update = platform::read_u32(platform::read_u32(this + 0x6FC) as usize + 0x14) as usize;
-        call1(update, (this + 0x6FC) as u32);
-        platform::write_u32(this + 0x7E8, 1);
+        let update = platform::read_u32(DaEnBlockStaffRoll::at(this).model_holder_b() as usize + 0x14) as usize;
+        call1(update, (this + DaEnBlockStaffRoll::OFFSET_MODEL_HOLDER_B) as u32);
+        DaEnBlockStaffRoll::at(this).set_holder_b_latch(1);
     } else {
-        let update = platform::read_u32(platform::read_u32(this + 0x6BC) as usize + 0x14) as usize;
-        call1(update, (this + 0x6BC) as u32);
-        platform::write_u32(this + 0x7E4, 1);
+        let update = platform::read_u32(DaEnBlockStaffRoll::at(this).model_holder_a() as usize + 0x14) as usize;
+        call1(update, (this + DaEnBlockStaffRoll::OFFSET_MODEL_HOLDER_A) as u32);
+        DaEnBlockStaffRoll::at(this).set_holder_a_latch(1);
     }
     1
 }
@@ -196,14 +198,14 @@ pub unsafe fn fn_80a225a0(this: usize) {
     // observed: position `r1 + 0x20`, angles `r1 + 0x18`, the three components
     // `r1 + 0x10`/`0xC`/`8`, the colour word `r1 + 0x14`.
     let mut position = crate::platform::GuestLocal::at_frame(0x20, [
-        read_f32(this + 0xAC),
-        read_f32(this + 0xB0),
-        read_f32(this + 0xB4),
+        DBaseActor::at(this).pos().x(),
+        DBaseActor::at(this).pos().y(),
+        DBaseActor::at(this).pos().z(),
     ]);
     let mut rotation = crate::platform::GuestLocal::at_frame(0x18, [
-        platform::read_u16(this + 0x100),
-        platform::read_u16(this + 0x102),
-        platform::read_u16(this + 0x104),
+        DBaseActor::at(this).angle().x() as u16,
+        DBaseActor::at(this).angle().y() as u16,
+        DBaseActor::at(this).angle().z() as u16,
     ]);
     call3(
         FN_80064AF0,
@@ -216,41 +218,41 @@ pub unsafe fn fn_80a225a0(this: usize) {
         position[0] as f64,
         position[1] as f64,
         position[2] as f64,
-        (this + 0x7C) as u32,
+        (this + DBaseActor::OFFSET_MATRIX) as u32,
     );
 
     let mut component_a = crate::platform::GuestLocal::at_frame(0x10, [rotation[1]]);
     call2(
         FN_8016EDD0,
-        (this + 0x7C) as u32,
+        (this + DBaseActor::OFFSET_MATRIX) as u32,
         component_a.as_mut_ptr() as u32,
     );
     let mut component_b = crate::platform::GuestLocal::at_frame(0xC, [rotation[0]]);
     call2(
         FN_8016ECB0,
-        (this + 0x7C) as u32,
+        (this + DBaseActor::OFFSET_MATRIX) as u32,
         component_b.as_mut_ptr() as u32,
     );
     let mut component_c = crate::platform::GuestLocal::at_frame(8, [rotation[2]]);
     call2(
         FN_8016EEF0,
-        (this + 0x7C) as u32,
+        (this + DBaseActor::OFFSET_MATRIX) as u32,
         component_c.as_mut_ptr() as u32,
     );
 
-    let owner = this + 0x394;
+    let owner = this + DActorMultiState::OFFSET_STATE_MGR;
     let getter = platform::read_u32(platform::read_u32(owner) as usize + 0x28) as usize;
     let state = call1(getter, owner as u32) as usize;
     let test = platform::read_u32(platform::read_u32(state) as usize + 0x14) as usize;
     if call2(test, state as u32, crate::platform::rel(EN58_STATE_Z2)) != 0 {
-        call2(FN_8016A170, (this + 0x6FC) as u32, (this + 0x7C) as u32);
-        call2(FN_8016A150, (this + 0x6FC) as u32, (this + 0xDC) as u32);
-        call2(FN_8016A1A0, (this + 0x6FC) as u32, 0);
+        call2(FN_8016A170, (this + DaEnBlockStaffRoll::OFFSET_MODEL_HOLDER_B) as u32, (this + DBaseActor::OFFSET_MATRIX) as u32);
+        call2(FN_8016A150, (this + DaEnBlockStaffRoll::OFFSET_MODEL_HOLDER_B) as u32, (this + DBaseActor::OFFSET_SCALE) as u32);
+        call2(FN_8016A1A0, (this + DaEnBlockStaffRoll::OFFSET_MODEL_HOLDER_B) as u32, 0);
     } else {
-        call2(FN_8016A170, (this + 0x6BC) as u32, (this + 0x7C) as u32);
-        call2(FN_8016A150, (this + 0x6BC) as u32, (this + 0xDC) as u32);
-        call2(FN_8016A1A0, (this + 0x6BC) as u32, 0);
-        let index = platform::read_i32(this + 0x7EC) as usize;
+        call2(FN_8016A170, (this + DaEnBlockStaffRoll::OFFSET_MODEL_HOLDER_A) as u32, (this + DBaseActor::OFFSET_MATRIX) as u32);
+        call2(FN_8016A150, (this + DaEnBlockStaffRoll::OFFSET_MODEL_HOLDER_A) as u32, (this + DBaseActor::OFFSET_SCALE) as u32);
+        call2(FN_8016A1A0, (this + DaEnBlockStaffRoll::OFFSET_MODEL_HOLDER_A) as u32, 0);
+        let index = DaEnBlockStaffRoll::at(this).colour_index() as usize;
         let mut colour = crate::platform::GuestLocal::at_frame(0x14, [platform::read_u32(crate::platform::rel(EN58_DAT_80B2B7C0) + index * 4)]);
         let colour_addr = colour.as_mut_ptr() as usize;
         platform::in_frame(crate::platform::rel(0x80A2_2710u32), || fn_80a22710(this, 1, colour_addr));
@@ -288,11 +290,11 @@ pub unsafe fn fn_80a225a0(this: usize) {
 pub unsafe fn fn_80a22710(this: usize, mode: u32, patch: usize) {
     // observed: holder `r1 + 0x14`, node `r1 + 0x10`, colour `r1 + 0xC`, the
     // copy handed on `r1 + 8`.
-    let mut holder = crate::platform::GuestLocal::at_frame(0x14, [call1(FN_80168400, (this + 0x6BC) as u32)]);
+    let mut holder = crate::platform::GuestLocal::at_frame(0x14, [call1(FN_80168400, (this + DaEnBlockStaffRoll::OFFSET_MODEL_HOLDER_A) as u32)]);
     let mut index = 0u32;
     // observed: the export re-reads the node count on every iteration.
     while index < call1(EN58_FN_8023B8C0, holder.as_mut_ptr() as u32) {
-        let node = call2(EN58_FN_80168480, (this + 0x6BC) as u32, index) as usize;
+        let node = call2(EN58_FN_80168480, (this + DaEnBlockStaffRoll::OFFSET_MODEL_HOLDER_A) as u32, index) as usize;
         let payload = if platform::read_u32(node + 0x3C) == 0 {
             0
         } else {
@@ -333,7 +335,7 @@ pub unsafe fn fn_80a22710(this: usize, mode: u32, patch: usize) {
         let mut out = crate::platform::GuestLocal::at_frame(8, [value]);
         call5(
             FN_801685E0,
-            (this + 0x6BC) as u32,
+            (this + DaEnBlockStaffRoll::OFFSET_MODEL_HOLDER_A) as u32,
             index,
             mode,
             out.as_mut_ptr() as u32,
@@ -401,16 +403,16 @@ pub unsafe fn fn_80a22ae0(this: usize, free_flag: i32) -> usize {
 /// high - the mode check, the query arguments and the `(result - 2) < 2`
 /// window are literal.
 pub unsafe fn fn_80a22b50(this: usize) -> u32 {
-    if platform::read_u32(this + 0x7F8) == 10 {
+    if DaEnBlockStaffRoll::at(this).gate_state() == 10 {
         let result = call4(
             EN58_FN_800E76A0,
             platform::read_u32(EN58_DAT_8042A0D0),
             (this + 0x7C0) as u32,
-            platform::read_u32(this + 0x804),
+            DaEnBlockStaffRoll::at(this).unk_804(),
             1,
         );
         if result.wrapping_sub(2) < 2 {
-            platform::write_u32(this + 0x7F8, 1);
+            DaEnBlockStaffRoll::at(this).set_gate_state(1);
             return 1;
         }
         return 0;
@@ -531,7 +533,7 @@ pub unsafe fn fn_80a232d0(param_1: u32, param_2: u32) {
 pub unsafe fn fn_80a22b20(this: usize) {
     let owner = platform::read_u32(W138_PTR_80429E00) as usize;
     let threshold = read_f32(crate::platform::rel(W138_DAT_80B2B7BC)) + read_f32(owner + 0x3C);
-    let height = read_f32(this + 0xB0);
+    let height = DBaseActor::at(this).pos().y();
 
     // observed 0x80A22B40: `cror 2,1,2` (word 4c411382) sets CR0.EQ = GT|EQ and
     // `0x80A22B44 bclr 4,2` returns on LT and unordered, so the tail runs for
@@ -598,11 +600,11 @@ pub unsafe fn fn_80a22820(this: usize) {
     // `addi r4,r30,0x17C` / `addi r5,r30,0x160` / `bl 0x800DF180`.
     let archive = platform::read_u32(W156_PTR_8042A038).wrapping_add(4);
     let model = call3(FN_800DF180, archive, crate::platform::rel(W156_STR_80B3997C) as u32, crate::platform::rel(W156_STR_80B39960) as u32);
-    platform::write_u32(this + 0x6B4, model);
+    DaEnBlockStaffRoll::at(this).set_model_handle(model);
 
     // observed: `lwz r6,0x7FC(r28)` then the truncating `srawi 4` + `addze`
     // pair, i.e. a signed divide by 16.
-    let variant_word = platform::read_u32(this + 0x7FC);
+    let variant_word = DaEnBlockStaffRoll::at(this).variant_word();
     let index = (variant_word as i32) / 16;
     // observed: `rlwinm r3,r6,28,0,3` / `rlwinm r5,r6,1,31,31` / `subf` /
     // `rlwinm r3,r3,4,0,31` / `add r0,r3,r5` / `xoris r0,r0,0x8000` /
@@ -615,7 +617,7 @@ pub unsafe fn fn_80a22820(this: usize) {
     // observed: `addi r3,r30,0xB8` / `lwzx r4,r3,r29` (r29 = index*4) /
     // `bl 0x80239E30` with r3 = this+0x6B4.
     let block_name = platform::read_u32((crate::platform::rel(W156_TABLE_80B398B8) as i32).wrapping_add(index * 4) as u32 as usize);
-    let named = call2(FN_80239E30, (this + 0x6B4) as u32, block_name);
+    let named = call2(FN_80239E30, (this + DaEnBlockStaffRoll::OFFSET_MODEL_HANDLE) as u32, block_name);
 
     // observed: `li r0,0x69` / `li r4,0x5F` / three `stb` -> `"_ii\0"`, copied
     // to 0x38(r1); then `stw r26(model),0x3C(r1)` and
@@ -644,19 +646,19 @@ pub unsafe fn fn_80a22820(this: usize) {
     let mut chain_param = crate::platform::GuestLocal::at_frame(0x1C, named);
     let _ = call6(
         FN_80169D90,
-        (this + 0x6BC) as u32,
+        (this + DaEnBlockStaffRoll::OFFSET_MODEL_HOLDER_A) as u32,
         ((chain_param.as_mut_ptr() as *mut u32)) as u32,
         (this + 0x698) as u32,
         0x327,
         1,
         0,
     );
-    let _ = call1(FN_80064BF0, (this + 0x6BC) as u32);
+    let _ = call1(FN_80064BF0, (this + DaEnBlockStaffRoll::OFFSET_MODEL_HOLDER_A) as u32);
 
     // observed: `addi r4,r30,0xF0` / `lwzx r4,r4,r29` / `bl 0x8023A270`
     // with r3 = this+0x6B4.
     let srt_name = platform::read_u32((crate::platform::rel(W156_TABLE_80B398F0) as i32).wrapping_add(index * 4) as u32 as usize);
-    let srt = call2(FN_8023A270, (this + 0x6B4) as u32, srt_name);
+    let srt = call2(FN_8023A270, (this + DaEnBlockStaffRoll::OFFSET_MODEL_HANDLE) as u32, srt_name);
     let mut srt_in = crate::platform::GuestLocal::at_frame(0x18, named);
     let mut srt_name_word = crate::platform::GuestLocal::at_frame(0x14, srt);
     let _ = call6(
@@ -672,20 +674,20 @@ pub unsafe fn fn_80a22820(this: usize) {
     let _ = call5(
         FN_80167800,
         (this + 0x740) as u32,
-        (this + 0x6BC) as u32,
+        (this + DaEnBlockStaffRoll::OFFSET_MODEL_HOLDER_A) as u32,
         ((srt_attach.as_mut_ptr() as *mut u32)) as u32,
         0,
         1,
     );
     // observed: `lfs f1,-0x4834(r4=0x80B30000)` = 0.0f, r3 = this+0x6BC,
     // r4 = this+0x740.
-    let _ = w156_call_fuu(FN_80169F80, read_f32(crate::platform::rel(W156_F32_80B2B7CC)), (this + 0x6BC) as u32, (this + 0x740) as u32);
+    let _ = w156_call_fuu(FN_80169F80, read_f32(crate::platform::rel(W156_F32_80B2B7CC)), (this + DaEnBlockStaffRoll::OFFSET_MODEL_HOLDER_A) as u32, (this + 0x740) as u32);
     // observed: `fmr f1,f31` / `addi r3,r28,0x740` / `li r4,0` / `bl 0x80167B20`.
     let _ = w156_call_fuu(FN_80167B20, frame, (this + 0x740) as u32, 0);
 
     // observed: `addi r4,r30,0x128` / `lwzx r4,r4,r29` / `bl 0x8023A200`.
     let pat_name = platform::read_u32((crate::platform::rel(W156_TABLE_80B39928) as i32).wrapping_add(index * 4) as u32 as usize);
-    let pat = call2(FN_8023A200, (this + 0x6B4) as u32, pat_name);
+    let pat = call2(FN_8023A200, (this + DaEnBlockStaffRoll::OFFSET_MODEL_HANDLE) as u32, pat_name);
     let mut pat_in = crate::platform::GuestLocal::at_frame(0x10, named);
     let mut pat_name_word = crate::platform::GuestLocal::at_frame(0xC, pat);
     let _ = call6(
@@ -701,7 +703,7 @@ pub unsafe fn fn_80a22820(this: usize) {
     let _ = call5(
         FN_80166BD0,
         (this + 0x76C) as u32,
-        (this + 0x6BC) as u32,
+        (this + DaEnBlockStaffRoll::OFFSET_MODEL_HOLDER_A) as u32,
         ((pat_attach.as_mut_ptr() as *mut u32)) as u32,
         0,
         0,
@@ -709,9 +711,9 @@ pub unsafe fn fn_80a22820(this: usize) {
 
     // observed: `lwz r12,0x6BC(r28)` / `lwz r12,0x18(r12)` / `mtspr CTR` /
     // `bctrl` with r3 = this+0x6BC, r4 = this+0x76C.
-    let srt_element = platform::read_u32(this + 0x6BC) as usize;
+    let srt_element = DaEnBlockStaffRoll::at(this).model_holder_a() as usize;
     let attach = platform::read_u32(srt_element + 0x18) as usize;
-    let _ = call2(attach, (this + 0x6BC) as u32, (this + 0x76C) as u32);
+    let _ = call2(attach, (this + DaEnBlockStaffRoll::OFFSET_MODEL_HOLDER_A) as u32, (this + 0x76C) as u32);
     // observed: `lfs f1,-0x4850(r4)` = 1.0f, r3 = this+0x76C, r4 = 0.
     let _ = w156_call_fuu(FN_80166F10, read_f32(crate::platform::rel(W156_F32_80B2B7B0)), (this + 0x76C) as u32, 0);
 
@@ -720,18 +722,18 @@ pub unsafe fn fn_80a22820(this: usize) {
     // observed: `lwz r3,-0x5FC8(r31)` again: the archive pointer is re-read.
     let archive = platform::read_u32(W156_PTR_8042A038).wrapping_add(4);
     let broken = call3(FN_800DF180, archive, crate::platform::rel(W156_STR_80B399A4) as u32, crate::platform::rel(W156_STR_80B3998C) as u32);
-    platform::write_u32(this + 0x6B8, broken);
-    let broken_name = call2(FN_80239E30, (this + 0x6B8) as u32, crate::platform::rel(W156_STR_80B399A4) as u32);
+    DaEnBlockStaffRoll::at(this).set_broken_model_handle(broken);
+    let broken_name = call2(FN_80239E30, (this + DaEnBlockStaffRoll::OFFSET_BROKEN_MODEL_HANDLE) as u32, crate::platform::rel(W156_STR_80B399A4) as u32);
     let mut broken_param = crate::platform::GuestLocal::at_frame(8, broken_name);
     let _ = call6(
         FN_80169D90,
-        (this + 0x6FC) as u32,
+        (this + DaEnBlockStaffRoll::OFFSET_MODEL_HOLDER_B) as u32,
         ((broken_param.as_mut_ptr() as *mut u32)) as u32,
         (this + 0x698) as u32,
         0x20,
         1,
         0,
     );
-    let _ = call1(FN_80064BF0, (this + 0x6FC) as u32);
+    let _ = call1(FN_80064BF0, (this + DaEnBlockStaffRoll::OFFSET_MODEL_HOLDER_B) as u32);
     let _ = call1(FN_800690E0, (this + 0x698) as u32);
 }

@@ -1,0 +1,273 @@
+{
+  "name": "daWireRemocon_c",
+  "base": "dActorState_c",
+  "size": null,
+  "fields": [
+    {
+      "offset": 976,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3d0",
+      "evidence": "address taken in wire_remocon.rs (sub-object)"
+    },
+    {
+      "offset": 1076,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_434",
+      "evidence": "accessed as u32 in wire_remocon.rs"
+    },
+    {
+      "offset": 1080,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_438",
+      "evidence": "accessed as u32 in wire_remocon.rs"
+    },
+    {
+      "offset": 1084,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_43c",
+      "evidence": "accessed as u32 in wire_remocon.rs"
+    },
+    {
+      "offset": 1108,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_454",
+      "evidence": "accessed as u32 in wire_remocon.rs"
+    },
+    {
+      "offset": 1112,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_458",
+      "evidence": "accessed as u32 in wire_remocon.rs"
+    },
+    {
+      "offset": 1116,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_45c",
+      "evidence": "address taken in wire_remocon.rs (sub-object)"
+    },
+    {
+      "offset": 1144,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_478",
+      "evidence": "accessed as u32 in wire_remocon.rs"
+    },
+    {
+      "offset": 1148,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_47c",
+      "evidence": "accessed as u32 in wire_remocon.rs"
+    },
+    {
+      "offset": 1212,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4bc",
+      "evidence": "accessed as u32 in wire_remocon.rs"
+    },
+    {
+      "offset": 1264,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_4f0",
+      "evidence": "accessed as u8 in wire_remocon.rs"
+    },
+    {
+      "offset": 1268,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4f4",
+      "evidence": "accessed as u32 in wire_remocon.rs"
+    },
+    {
+      "offset": 1272,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4f8",
+      "evidence": "accessed as u32 in wire_remocon.rs"
+    },
+    {
+      "offset": 1276,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4fc",
+      "evidence": "accessed as u32 in wire_remocon.rs"
+    },
+    {
+      "offset": 1280,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_500",
+      "evidence": "accessed as u32 in wire_remocon.rs"
+    },
+    {
+      "offset": 1284,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_504",
+      "evidence": "address taken in wire_remocon.rs (sub-object)"
+    },
+    {
+      "offset": 1312,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_520",
+      "evidence": "accessed as u32 in wire_remocon.rs"
+    },
+    {
+      "offset": 1316,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_524",
+      "evidence": "address taken in wire_remocon.rs (sub-object)"
+    },
+    {
+      "offset": 1520,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5f0",
+      "evidence": "accessed as u32 in wire_remocon.rs"
+    },
+    {
+      "offset": 1524,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5f4",
+      "evidence": "accessed as u32 in wire_remocon.rs"
+    },
+    {
+      "offset": 1544,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_608",
+      "evidence": "accessed as i32 in wire_remocon.rs"
+    },
+    {
+      "offset": 1548,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_60c",
+      "evidence": "accessed as u32 in wire_remocon.rs"
+    },
+    {
+      "offset": 1552,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_610",
+      "evidence": "accessed as u32 in wire_remocon.rs"
+    },
+    {
+      "offset": 1556,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_614",
+      "evidence": "accessed as u16 in wire_remocon.rs"
+    },
+    {
+      "offset": 1560,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_618",
+      "evidence": "accessed as u32 in wire_remocon.rs"
+    },
+    {
+      "offset": 1564,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_61c",
+      "evidence": "accessed as u32 in wire_remocon.rs"
+    },
+    {
+      "offset": 1568,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_620",
+      "evidence": "accessed as u32 in wire_remocon.rs"
+    },
+    {
+      "offset": 1572,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_624",
+      "evidence": "accessed as u16 in wire_remocon.rs"
+    },
+    {
+      "offset": 1576,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_628",
+      "evidence": "accessed as u16 in wire_remocon.rs"
+    },
+    {
+      "offset": 1578,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_62a",
+      "evidence": "accessed as u16 in wire_remocon.rs"
+    },
+    {
+      "offset": 1580,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_62c",
+      "evidence": "accessed as u8 in wire_remocon.rs"
+    },
+    {
+      "offset": 1581,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_62d",
+      "evidence": "accessed as u8 in wire_remocon.rs"
+    },
+    {
+      "offset": 1582,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_62e",
+      "evidence": "accessed as u8 in wire_remocon.rs"
+    },
+    {
+      "offset": 1584,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_630",
+      "evidence": "accessed as u16 in wire_remocon.rs"
+    },
+    {
+      "offset": 1588,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_634",
+      "evidence": "accessed as u32 in wire_remocon.rs"
+    },
+    {
+      "offset": 1592,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_638",
+      "evidence": "accessed as u8 in wire_remocon.rs"
+    },
+    {
+      "offset": 1596,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_63c",
+      "evidence": "accessed as u8 in wire_remocon.rs"
+    },
+    {
+      "offset": 1597,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_63d",
+      "evidence": "accessed as u8 in wire_remocon.rs"
+    }
+  ]
+}

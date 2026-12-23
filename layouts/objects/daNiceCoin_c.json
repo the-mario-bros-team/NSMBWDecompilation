@@ -1,0 +1,7 @@
+{
+  "name": "daNiceCoin_c",
+  "base": "dActorState_c",
+  "size": 1008,
+  "vptr": 96,
+  "fields": []
+}

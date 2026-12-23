@@ -1,0 +1,50 @@
+{
+  "name": "daEnCoinFloor_c",
+  "base": "daEnCoinMain_c",
+  "size": 2328,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 2300,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_8fc"
+    },
+    {
+      "offset": 2304,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_900"
+    },
+    {
+      "offset": 2308,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_904"
+    },
+    {
+      "offset": 2312,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_908"
+    },
+    {
+      "offset": 2316,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_90c"
+    },
+    {
+      "offset": 2320,
+      "size": 2,
+      "type": "i16",
+      "name": "unk_910"
+    },
+    {
+      "offset": 2322,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_912"
+    }
+  ]
+}

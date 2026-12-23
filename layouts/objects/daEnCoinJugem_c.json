@@ -1,0 +1,26 @@
+{
+  "name": "daEnCoinJugem_c",
+  "base": "daEnCoinMain_c",
+  "size": 2560,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 2256,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_8d0"
+    },
+    {
+      "offset": 2552,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_9f8"
+    },
+    {
+      "offset": 2556,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_9fc"
+    }
+  ]
+}

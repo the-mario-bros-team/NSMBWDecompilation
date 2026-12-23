@@ -1,0 +1,20 @@
+{
+  "name": "daMiddleBGForCastleLudwig_c",
+  "base": "dEn_c",
+  "size": 1896,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1344,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_540"
+    },
+    {
+      "offset": 1352,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_548"
+    }
+  ]
+}

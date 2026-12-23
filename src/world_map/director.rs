@@ -1,11 +1,26 @@
-//! `daWmDirector_c`: 27 functions.
+//! `daWmDirector_c`: the map actor that runs scripted map events, such as the
+//! cloud interaction, 27 functions.
 //!
-//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! Start at [`fn_8078db80`] (it builds the director's members). The fields are
+//! typed by the [`DaWmDirector`] view of guest memory
+//! (`layouts/worldmap/daWmDirector_c.json`); engine calls are named in
+//! [`super::engine`].
+//!
+//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); helpers shared with it are
+//! `use`d below.
 
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use super::engine::*;
+use crate::game::layouts::{DBaseActor, DWmDemoActor, DaWmDirector};
+
+/// `"cobKinoko1up"`
+const STR_COBKINOKO1UP: usize = 0x8081_A824;
+/// `"daWmDirector::m_allocator"`
+const STR_DAWMDIRECTOR_M_ALLOCATOR: usize = 0x8081_A564;
+/// `daWmDirector_c`'s vtable.
+const VTABLE: u32 = 0x8081_A838;
 
 
 /// Constructs the `0x8081A838` actor variant.
@@ -32,10 +47,11 @@ use crate::game::bases::*;
 /// # Confidence
 /// high - the vtable, offsets and call target are literal.
 pub unsafe fn fn_8078d8f0(actor: usize) -> usize {
-    abi_call1!(0x800F_5FD0, actor);
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x8081_A838));
-    abi_call1!(0x8006_9020, actor + 0x188);
-    platform::write_u8(actor + 0x1D0, 0);
+    let director = DaWmDirector::at(actor);
+    abi_call1!(D_WM_DEMO_ACTOR_CT, actor);
+    platform::write_u32(actor + DaWmDirector::OFFSET_VPTR, crate::platform::rel(VTABLE));
+    abi_call1!(D_HEAP_ALLOCATOR_CT, director.heap_allocator_addr());
+    director.set_unk_1d0(0);
     actor
 }
 
@@ -64,8 +80,9 @@ pub unsafe fn fn_8078d8f0(actor: usize) -> usize {
 /// # Confidence
 /// high - both stores are literal.
 pub unsafe fn fn_8078e680(this: usize) {
-    platform::write_u8(this + 0x1A8, 1);
-    platform::write_u32(this + 0x1AC, 1);
+    let director = DaWmDirector::at(this);
+    director.set_unk_1a8(1);
+    director.set_unk_1ac(1);
 }
 
 /// Clears the "effect running" pair on the object and on the active player.
@@ -93,7 +110,8 @@ pub unsafe fn fn_8078e680(this: usize) {
 /// # Confidence
 /// high - both stores and the global dereference are literal.
 pub unsafe fn fn_8078e690(this: usize) {
-    platform::write_u8(this + 0x1A8, 0);
+    let director = DaWmDirector::at(this);
+    director.set_unk_1a8(0);
     let player = platform::read_u32(0x8042_9F7C) as usize;
     platform::write_u8(player + 0x394, 0);
 }
@@ -120,8 +138,9 @@ pub unsafe fn fn_8078e690(this: usize) {
 /// # Confidence
 /// high - both stores are literal.
 pub unsafe fn fn_8078e6b0(this: usize) {
-    platform::write_u32(this + 0x1B4, 10);
-    platform::write_u8(this + 0x1B0, 0);
+    let director = DaWmDirector::at(this);
+    director.set_unk_1b4((10) as i32);
+    director.set_unk_1b0(0);
 }
 
 /// Steps the object's first interaction state machine.
@@ -157,28 +176,29 @@ pub unsafe fn fn_8078e6b0(this: usize) {
 /// and the poll `0x800B52F0` are unnamed and the latter is printed without
 /// arguments.
 pub unsafe fn fn_8078e6d0(this: usize) {
-    if platform::read_i32(this + 0x1B4) < 1 {
-        if platform::read_u8(this + 0x1B0) == 0 {
+    let director = DaWmDirector::at(this);
+    if director.unk_1b4() < 1 {
+        if director.unk_1b0() == 0 {
             // observed: Ghidra prints `func_0x800b52f0()` with no arguments.
             if call0_ret(0x800B_52F0) == 0 {
-                abi_call1!(ptr_at(ptr_at(this + 0x60) + 0x68), this as u32);
+                abi_call1!(ptr_at(ptr_at(this + DaWmDirector::OFFSET_VPTR) + 0x68), this as u32);
             } else {
                 abi_call2!(0x8019_CA00, platform::read_u32(0x8042_A4A8), 5);
                 let player = platform::read_u32(crate::platform::rel(0x8083_4470)) as usize;
                 platform::write_u8(player + 0x541, 1);
                 fn_8078e680(this);
-                platform::write_u8(this + 0x1B0, 1);
+                director.set_unk_1b0(1);
             }
         } else {
             let player = platform::read_u32(crate::platform::rel(0x8083_4470)) as usize;
             if platform::read_u8(player + 0x541) == 0 {
                 abi_call1!(0x8019_CC70, platform::read_u32(0x8042_A4A8));
                 fn_8078e690(this);
-                abi_call1!(ptr_at(ptr_at(this + 0x60) + 0x68), this as u32);
+                abi_call1!(ptr_at(ptr_at(this + DaWmDirector::OFFSET_VPTR) + 0x68), this as u32);
             }
         }
     } else {
-        platform::write_i32(this + 0x1B4, platform::read_i32(this + 0x1B4) - 1);
+        director.set_unk_1b4(director.unk_1b4() - 1);
     }
 }
 
@@ -206,8 +226,9 @@ pub unsafe fn fn_8078e6d0(this: usize) {
 /// # Confidence
 /// high - the body is byte-identical to [`fn_8078e6b0`].
 pub unsafe fn fn_8078e7c0(this: usize) {
-    platform::write_u32(this + 0x1B4, 10);
-    platform::write_u8(this + 0x1B0, 0);
+    let director = DaWmDirector::at(this);
+    director.set_unk_1b4((10) as i32);
+    director.set_unk_1b0(0);
 }
 
 /// Steps the object's second interaction state machine.
@@ -238,29 +259,30 @@ pub unsafe fn fn_8078e7c0(this: usize) {
 /// medium - the condition is reproduced literally, but `0x807714F0` is
 /// printed without arguments and its role is inferred.
 pub unsafe fn fn_8078e7e0(this: usize) {
+    let director = DaWmDirector::at(this);
     let manager = platform::read_u32(0x8042_A1AC);
-    if platform::read_i32(this + 0x1B4) < 1 {
-        if platform::read_u8(this + 0x1B0) == 0 {
+    if director.unk_1b4() < 1 {
+        if director.unk_1b0() == 0 {
             let first = abi_call1!(0x8010_1630, manager);
             if (first == 0 || (call0_ret(crate::platform::rel(0x8077_14F0)) as u8) == 0)
                 && abi_call1!(0x8010_1630, manager) != 0
             {
-                abi_call1!(ptr_at(ptr_at(this + 0x60) + 0x68), this as u32);
+                abi_call1!(ptr_at(ptr_at(this + DaWmDirector::OFFSET_VPTR) + 0x68), this as u32);
             } else {
                 let player = platform::read_u32(crate::platform::rel(0x8083_4470)) as usize;
                 platform::write_u8(player + 0x542, 1);
                 fn_8078e680(this);
-                platform::write_u8(this + 0x1B0, 1);
+                director.set_unk_1b0(1);
             }
         } else {
             let player = platform::read_u32(crate::platform::rel(0x8083_4470)) as usize;
             if platform::read_u8(player + 0x542) == 0 {
                 fn_8078e690(this);
-                abi_call1!(ptr_at(ptr_at(this + 0x60) + 0x68), this as u32);
+                abi_call1!(ptr_at(ptr_at(this + DaWmDirector::OFFSET_VPTR) + 0x68), this as u32);
             }
         }
     } else {
-        platform::write_i32(this + 0x1B4, platform::read_i32(this + 0x1B4) - 1);
+        director.set_unk_1b4(director.unk_1b4() - 1);
     }
 }
 
@@ -357,17 +379,18 @@ pub unsafe fn fn_8078e910() {
 /// # Confidence
 /// high - every branch and store is literal.
 pub unsafe fn fn_8078e950(this: usize) {
-    platform::write_u32(this + 0x1C8, 0);
-    platform::write_u32(this + 0x1CC, 2);
+    let director = DaWmDirector::at(this);
+    director.set_unk_1c8(0);
+    director.set_unk_1cc(2);
     if platform::read_u8(0x8042_A19C) != 0 {
-        platform::write_u32(this + 0x1CC, 1);
+        director.set_unk_1cc(1);
         return;
     }
     if platform::read_u8(0x8042_A19D) != 0 {
-        platform::write_u32(this + 0x1CC, 0);
+        director.set_unk_1cc(0);
         return;
     }
-    platform::write_u32(this + 0x1C8, 6);
+    director.set_unk_1c8(6);
 }
 
 /// Latches a computed test result into `+0x1D0` and arms the delay on success.
@@ -393,12 +416,13 @@ pub unsafe fn fn_8078e950(this: usize) {
 /// medium - the stores are literal; `0x8078EDF0` is printed without its
 /// argument, which is re-supplied as `this` from the call site.
 pub unsafe fn fn_8078ecc0(this: usize) {
+    let director = DaWmDirector::at(this);
     // observed: Ghidra prints `FUN_8078edf0()` with no argument.
     let flag = abi_call1!(crate::platform::rel(0x8078_EDF0), this) as u8;
-    platform::write_u8(this + 0x1D0, flag);
+    director.set_unk_1d0(flag);
     if flag != 0 {
-        platform::write_u32(this + 0x1B4, 10);
-        platform::write_u8(this + 0x1B0, 0);
+        director.set_unk_1b4((10) as i32);
+        director.set_unk_1b0(0);
     }
 }
 
@@ -424,7 +448,7 @@ pub unsafe fn fn_8078ecc0(this: usize) {
 /// # Confidence
 /// high - the arguments, the `countLeadingZeros` and the `>> 5` are literal.
 pub unsafe fn fn_8078f1a0() -> u32 {
-    let value = abi_call2!(0x800F_AD60, 2, 3);
+    let value = abi_call2!(D_WM_LIB_IS_COURSE_OMOTE_CLEAR, 2, 3);
     value.leading_zeros() >> 5
 }
 
@@ -452,8 +476,9 @@ pub unsafe fn fn_8078f1a0() -> u32 {
 /// # Confidence
 /// high - the body is byte-identical to [`fn_8078e6b0`].
 pub unsafe fn fn_8078f1d0(this: usize) {
-    platform::write_u32(this + 0x1B4, 10);
-    platform::write_u8(this + 0x1B0, 0);
+    let director = DaWmDirector::at(this);
+    director.set_unk_1b4((10) as i32);
+    director.set_unk_1b0(0);
 }
 
 /// Issues the `0x17`/`0x18` notice and steps the third interaction state.
@@ -485,9 +510,10 @@ pub unsafe fn fn_8078f1d0(this: usize) {
 /// medium - the branches and both notice codes are literal; `0x8078E690`
 /// is printed without its argument, which is re-supplied as `this`.
 pub unsafe fn fn_8078f1f0(this: usize) {
+    let director = DaWmDirector::at(this);
     let player = platform::read_u32(crate::platform::rel(0x8083_4470)) as usize;
-    if platform::read_i32(this + 0x1B4) < 1 {
-        if platform::read_u8(this + 0x1B0) == 0 {
+    if director.unk_1b4() < 1 {
+        if director.unk_1b0() == 0 {
             let board = platform::read_u32(0x8042_9F7C) as usize;
             platform::write_u8(player + 0x547, 1);
             if platform::read_u8(board + 0x380) == 0 {
@@ -496,14 +522,14 @@ pub unsafe fn fn_8078f1f0(this: usize) {
                 platform::write_u32(player + 0x55C, 0x17);
             }
             fn_8078e680(this);
-            platform::write_u8(this + 0x1B0, 1);
+            director.set_unk_1b0(1);
         } else if platform::read_u8(player + 0x547) == 0 {
             // observed: Ghidra prints `FUN_8078e690()` without its argument.
             fn_8078e690(this);
-            abi_call1!(ptr_at(ptr_at(this + 0x60) + 0x68), this as u32);
+            abi_call1!(ptr_at(ptr_at(this + DaWmDirector::OFFSET_VPTR) + 0x68), this as u32);
         }
     } else {
-        platform::write_i32(this + 0x1B4, platform::read_i32(this + 0x1B4) - 1);
+        director.set_unk_1b4(director.unk_1b4() - 1);
     }
 }
 
@@ -573,8 +599,8 @@ pub unsafe fn fn_8078eee0() -> u32 {
     let key = platform::read_u32(world + 0x54);
 
     // observed: cntlzw(x - 4) >> 5 is 1 only when x == 4; likewise for 9.
-    let is_four = abi_call1!(0x800F_9840, key) == 4;
-    let is_nine = abi_call1!(0x800F_9840, key) == 9;
+    let is_four = abi_call1!(D_WM_LIB_GET_COURSE_TYPE_FROM_COURSE_NO, key) == 4;
+    let is_nine = abi_call1!(D_WM_LIB_GET_COURSE_TYPE_FROM_COURSE_NO, key) == 9;
     if !is_four && !is_nine {
         return 0;
     }
@@ -582,7 +608,7 @@ pub unsafe fn fn_8078eee0() -> u32 {
     if is_four {
         let mut name = crate::platform::GuestLocal::new( [0u8; 20]);
         abi_call3!(
-            0x800F_9370,
+            D_WM_LIB_MAKE_POINT_NAME_FROM_COURSE_NO,
             platform::read_u8(0x8042_A24D) as u32,
             key,
             name.as_mut_ptr() as u32,
@@ -600,11 +626,11 @@ pub unsafe fn fn_8078eee0() -> u32 {
             return 0;
         }
 
-        let count = abi_call1!(0x800D_FD20, (handle.as_mut_ptr() as *mut u32) as u32) as i32;
+        let count = abi_call1!(DS_CHR_LIB_COUNT_CHILD_NUM, (handle.as_mut_ptr() as *mut u32) as u32) as i32;
         let mut i = 0i32;
         while i < count {
             let item = abi_call2!(
-                0x800D_FDD0,
+                DS_CHR_LIB_GET_CHILD_NODE,
                 (handle.as_mut_ptr() as *mut u32) as u32,
                 i as u32,
             ) as usize;
@@ -615,7 +641,7 @@ pub unsafe fn fn_8078eee0() -> u32 {
                 } else {
                     (item as i32 + displacement) as usize
                 };
-                if abi_call3!(0x802E_1BD0, entry, crate::platform::rel(0x8081_A824u32), 0x0C) == 0 {
+                if abi_call3!(0x802E_1BD0, entry, crate::platform::rel(STR_COBKINOKO1UP), 0x0C) == 0 {
                     return 1;
                 }
             }
@@ -670,23 +696,23 @@ pub unsafe fn fn_8078eb40() -> u32 {
     let a = platform::read_u32(manager + 0x54);
     let b = platform::read_u32(manager + 0x50);
 
-    abi_call2!(0x800F_B040, b, a);
-    abi_call2!(0x800F_AE40, b, a);
+    abi_call2!(D_WM_LIB_IS_COURSE_FIRST_CLEAR, b, a);
+    abi_call2!(D_WM_LIB_IS_COURSE_CLEAR, b, a);
 
     if b == 7 && a == 0x17 {
-        if abi_call2!(0x800F_B040, b, a) != 0 {
+        if abi_call2!(D_WM_LIB_IS_COURSE_FIRST_CLEAR, b, a) != 0 {
             return 1;
         }
-        if abi_call2!(0x800F_AE40, b, a) != 0 && platform::read_u8(manager + 0x6D) == 0 {
+        if abi_call2!(D_WM_LIB_IS_COURSE_CLEAR, b, a) != 0 && platform::read_u8(manager + 0x6D) == 0 {
             return 1;
         }
     } else {
-        if abi_call1!(0x800F_C970, 7) != 0 {
+        if abi_call1!(D_WM_LIB_IS_FINAL_COURSE_FOR_WORLD_CLEARED, 7) != 0 {
             return 0;
         }
         // observed: `r3` is still the zero return of the `0x800FC970(7)` probe.
         if a == 0x17
-            && abi_call1!(0x800F_C0A0, 0) != 0
+            && abi_call1!(D_WM_LIB_HAS_KOOPA_SHIP_STOP, 0) != 0
             && platform::read_u32(manager + 0x60) == 2
         {
             return 1;
@@ -694,10 +720,10 @@ pub unsafe fn fn_8078eb40() -> u32 {
         if a == 0x25 && b == 7 && platform::read_u32(manager + 0x60) == 2 {
             return 1;
         }
-        if abi_call2!(0x800F_B040, b, a) != 0 {
+        if abi_call2!(D_WM_LIB_IS_COURSE_FIRST_CLEAR, b, a) != 0 {
             return 1;
         }
-        if abi_call2!(0x800F_AE40, b, a) != 0 && platform::read_u8(manager + 0x6D) == 0 {
+        if abi_call2!(D_WM_LIB_IS_COURSE_CLEAR, b, a) != 0 && platform::read_u8(manager + 0x6D) == 0 {
             return 1;
         }
     }
@@ -741,62 +767,64 @@ pub unsafe fn fn_8078eb40() -> u32 {
 /// words `0x8078E9A0..0x8078EB30`; the two `+0x1CC` branches only differ in the
 /// sound code (`0x76`/`0x77`) and the cue (`0xE`/`0x15`).
 pub unsafe fn fn_8078e9a0(this: usize) {
-    let phase = platform::read_u32(this + 0x1C8);
+    let director = DaWmDirector::at(this);
+    let body = DBaseActor::at(this);
+    let phase = director.unk_1c8();
     if phase == 0 {
-        platform::write_u32(this + 0x1C8, 1);
+        director.set_unk_1c8(1);
     } else if phase == 1 {
-        let selector = platform::read_u32(this + 0x1CC);
+        let selector = director.unk_1cc();
         if selector == 0 {
             abi_call4!(
-                0x8010_5240,
+                D_WM_SE_MANAGER_PLAY_SOUND,
                 platform::read_u32(0x8042_A27C),
                 0x76,
-                this + 0xAC,
+                body.pos().addr,
                 1
             );
         } else {
             abi_call4!(
-                0x8010_5240,
+                D_WM_SE_MANAGER_PLAY_SOUND,
                 platform::read_u32(0x8042_A27C),
                 0x77,
-                this + 0xAC,
+                body.pos().addr,
                 1
             );
         }
         // observed: 0x8079BC10 has no Rust body yet; its only argument is the
         // word at +0x1CC.
         crate::platform::in_frame(crate::platform::rel(0x8079_BC10u32), || fn_8079bc10(selector));
-        platform::write_u32(this + 0x1C8, 2);
+        director.set_unk_1c8(2);
     } else if phase == 2 {
         if fn_8079bd40() != 0 {
-            platform::write_u32(this + 0x1B4, 0x5A);
-            platform::write_u32(this + 0x1C8, 3);
+            director.set_unk_1b4((0x5A) as i32);
+            director.set_unk_1c8(3);
         }
     } else if phase == 3 {
-        if platform::read_i32(this + 0x1B4) < 1 {
+        if director.unk_1b4() < 1 {
             fn_8078e680(this);
-            platform::write_u32(this + 0x1C8, 4);
+            director.set_unk_1c8(4);
         } else {
-            platform::write_i32(this + 0x1B4, platform::read_i32(this + 0x1B4) - 1);
+            director.set_unk_1b4(director.unk_1b4() - 1);
         }
     } else if phase == 4 {
         let player = platform::read_u32(crate::platform::rel(0x8083_4470)) as usize;
         platform::write_u8(player + 0x547, 1);
-        if platform::read_u32(this + 0x1CC) == 0 {
+        if director.unk_1cc() == 0 {
             platform::write_u32(player + 0x55C, 0xE);
         } else {
             platform::write_u32(player + 0x55C, 0x15);
         }
-        platform::write_u32(this + 0x1C8, 5);
+        director.set_unk_1c8(5);
     } else if phase == 5 {
         let player = platform::read_u32(crate::platform::rel(0x8083_4470)) as usize;
         if platform::read_u8(player + 0x547) == 0 {
             fn_8078e690(this);
             crate::platform::in_frame(crate::platform::rel(0x8079_BCE0u32), || fn_8079bce0());
-            platform::write_u32(this + 0x1C8, 6);
+            director.set_unk_1c8(6);
         }
     } else if phase == 6 {
-        abi_call1!(ptr_at(ptr_at(this + 0x60) + 0x68), this as u32);
+        abi_call1!(ptr_at(ptr_at(this + DaWmDirector::OFFSET_VPTR) + 0x68), this as u32);
     }
 }
 
@@ -824,14 +852,15 @@ pub unsafe fn fn_8078e9a0(this: usize) {
 /// # Confidence
 /// high - the branch, both constants and the global byte/clear are literal.
 pub unsafe fn fn_8078f060(this: usize) {
+    let director = DaWmDirector::at(this);
     let mut latch = 0u8;
     if platform::read_u8(0x8042_A258) != 0 && call0_ret(0x800F_D2E0) == 0 {
         latch = 1;
     }
-    platform::write_u8(this + 0x1D0, latch);
+    director.set_unk_1d0(latch);
     if latch != 0 {
-        platform::write_u32(this + 0x1B4, 0x3C);
-        platform::write_u8(this + 0x1B0, 0);
+        director.set_unk_1b4((0x3C) as i32);
+        director.set_unk_1b0(0);
     }
     platform::write_u8(0x8042_A258, 0);
 }
@@ -860,9 +889,10 @@ pub unsafe fn fn_8078f060(this: usize) {
 /// # Confidence
 /// high - both gates, the `0x1E` constant and the virtual dispatch are literal.
 pub unsafe fn fn_8078f2d0(this: usize) {
-    if abi_call1!(0x800F_C970, 7) == 0 && abi_call2!(0x800F_B040, 0, 0x28) != 0 {
-        platform::write_u32(this + 0x1B4, 0x1E);
-        platform::write_u8(this + 0x1B0, 0);
+    let director = DaWmDirector::at(this);
+    if abi_call1!(D_WM_LIB_IS_FINAL_COURSE_FOR_WORLD_CLEARED, 7) == 0 && abi_call2!(D_WM_LIB_IS_COURSE_FIRST_CLEAR, 0, 0x28) != 0 {
+        director.set_unk_1b4((0x1E) as i32);
+        director.set_unk_1b0(0);
     } else {
         actor_method0(this, 0x68);
     }
@@ -898,21 +928,22 @@ pub unsafe fn fn_8078f2d0(this: usize) {
 /// high - every load, store and branch (including the `beq` at `0x8078DAFC`
 /// that keeps the `+0x1BC` path on the "flag clear" side) is literal.
 pub unsafe fn fn_8078dac0(this: usize) -> u32 {
-    if platform::read_u8(this + 0x1A8) != 0 {
-        vmethod0(platform::read_u32(this + 0x1C0) as usize, 0x14);
+    let director = DaWmDirector::at(this);
+    if director.unk_1a8() != 0 {
+        vmethod0(director.unk_1c0() as usize, 0x14);
     }
 
     let player = platform::read_u32(0x8042_9F7C) as usize;
     if platform::read_u8(player + 0x394) == 0 {
-        let stale = platform::read_u32(this + 0x1BC) as usize;
+        let stale = director.unk_1bc() as usize;
         if stale != 0 {
             vmethod0(stale, 0x14);
         }
     } else {
         // observed: the two handle words are dereferenced before the copy; the
         // word moved is the second of each 8-byte handle.
-        let source = platform::read_u32(this + 0x1C0) as usize;
-        let target = platform::read_u32(this + 0x1C4) as usize;
+        let source = director.unk_1c0() as usize;
+        let target = director.unk_1c4() as usize;
         platform::write_u32(target + 8, platform::read_u32(source + 8));
         vmethod0(target, 0x14);
     }
@@ -952,20 +983,21 @@ pub unsafe fn fn_8078dac0(this: usize) -> u32 {
 /// `cmpwi r4,0` (`BI=1` is GT), so `count <= 0` takes the zero branch exactly
 /// as Ghidra's `< 1` prints.
 pub unsafe fn fn_8078f0e0(this: usize) -> u32 {
-    if platform::read_u8(this + 0x1D0) == 0 {
+    let director = DaWmDirector::at(this);
+    if director.unk_1d0() == 0 {
         return 1;
     }
 
     let mut finished = 0u32;
-    let count = platform::read_i32(this + 0x1B4);
+    let count = director.unk_1b4();
     if count > 0 {
-        platform::write_i32(this + 0x1B4, count - 1);
-    } else if platform::read_u8(this + 0x1B0) == 0 {
+        director.set_unk_1b4(count - 1);
+    } else if director.unk_1b0() == 0 {
         let player = platform::read_u32(crate::platform::rel(0x8083_4470)) as usize;
         platform::write_u8(player + 0x547, 1);
         platform::write_u32(player + 0x55C, 0x11);
         fn_8078e680(this);
-        platform::write_u8(this + 0x1B0, 1);
+        director.set_unk_1b0(1);
     } else {
         // observed: the global is reloaded here, not reused from the branch above.
         let player = platform::read_u32(crate::platform::rel(0x8083_4470)) as usize;
@@ -1012,14 +1044,15 @@ pub unsafe fn fn_8078f0e0(this: usize) -> u32 {
 /// already used by [`fn_8072f370`] and [`fn_8076ecf0`]. The virtual call is kept
 /// unconditional, as shipped.
 pub unsafe fn fn_8078db80(this: usize) {
+    let director = DaWmDirector::at(this);
     // unknown: 0x8016A960 opens an NW4R layout range block; the string is
     // `daWmDirector::m_allocator` and 0x20 is the alignment.
     abi_call6!(
-        0x8016_A960,
-        this + 0x188,
+        M_HEAP_ALLOCATOR_CREATE_FRM_HEAP_TO_CURRENT,
+        director.heap_allocator_addr(),
         0xFFFF_FFFF,
         platform::read_u32(0x8042_AE10),
-        crate::platform::rel(0x8081_A564u32),
+        crate::platform::rel(STR_DAWMDIRECTOR_M_ALLOCATOR),
         0x20,
         0,
     );
@@ -1027,13 +1060,13 @@ pub unsafe fn fn_8078db80(this: usize) {
     let storage = abi_call1!(0x802B_9210, 0xC) as usize;
     let mut first = 0u32;
     if storage != 0 {
-        first = abi_call1!(0x8001_4970, storage as u32);
+        first = abi_call1!(D_SIMPLE_CAPTURE_CT, storage as u32);
     }
-    platform::write_u32(this + 0x1C0, first);
+    director.set_unk_1c0(first);
     abi_call4!(
         0x8001_4A30,
         first,
-        (this + 0x188) as u32,
+        director.heap_allocator_addr(),
         0xFFFF_FFFF,
         0x82,
     );
@@ -1043,28 +1076,28 @@ pub unsafe fn fn_8078db80(this: usize) {
     if storage != 0 {
         second = abi_call1!(0x8001_4B30, storage as u32);
     }
-    platform::write_u32(this + 0x1C4, second);
-    abi_call2!(0x8001_4BE0, second, (this + 0x188) as u32);
+    director.set_unk_1c4(second);
+    abi_call2!(0x8001_4BE0, second, director.heap_allocator_addr());
 
     let object = abi_call1!(0x802B_9210, 8) as usize;
     if object != 0 {
-        abi_call1!(0x8016_A010, object as u32);
+        abi_call1!(SCN_LEAF_CT, object as u32);
         platform::write_u32(object, 0x8031_162C);
     }
-    platform::write_u32(this + 0x1BC, object as u32);
+    director.set_unk_1bc(object as u32);
 
     let vtable = platform::read_u32(object) as usize;
     let method = platform::read_u32(vtable + 0x20) as usize;
     abi_call5!(
         method,
         object as u32,
-        (this + 0x188) as u32,
+        director.heap_allocator_addr(),
         0xFFFF_FFFF,
         0x80,
         0xFFFF_FFFF,
     );
 
-    abi_call1!(0x8016_A9B0, this + 0x188);
+    abi_call1!(M_HEAP_ALLOCATOR_ADJUST_FRM_HEAP_RESTORE_CURRENT, director.heap_allocator_addr());
 }
 
 /// Runs the director's `0x9C`-class phase machine with two finish codes.
@@ -1099,23 +1132,24 @@ pub unsafe fn fn_8078db80(this: usize) {
 /// (`0x8078EEE0` runs before the latch write) are literal. This is the same
 /// shape as [`fn_8078f0e0`] with codes `0x12`/`0x1C` instead of `0x11`.
 pub unsafe fn fn_8078ed10(this: usize) -> u32 {
-    if platform::read_u8(this + 0x1D0) == 0 {
+    let director = DaWmDirector::at(this);
+    if director.unk_1d0() == 0 {
         return 1;
     }
 
-    let count = platform::read_i32(this + 0x1B4);
+    let count = director.unk_1b4();
     if count > 0 {
-        platform::write_i32(this + 0x1B4, count - 1);
+        director.set_unk_1b4(count - 1);
         return 0;
     }
 
-    if platform::read_u8(this + 0x1B0) == 0 {
+    if director.unk_1b0() == 0 {
         let code = if crate::platform::in_frame(crate::platform::rel(0x8078_EEE0u32), || fn_8078eee0()) == 0 { 0x12 } else { 0x1C };
         let player = platform::read_u32(crate::platform::rel(0x8083_4470)) as usize;
         platform::write_u8(player + 0x547, 1);
         platform::write_u32(player + 0x55C, code);
         fn_8078e680(this);
-        platform::write_u8(this + 0x1B0, 1);
+        director.set_unk_1b0(1);
         return 0;
     }
 
@@ -1167,8 +1201,8 @@ pub unsafe fn fn_8078edf0(this: usize) -> u32 {
 
     let world = ptr_at(0x8042_9F7C);
     let key = platform::read_u32(world + 0x54);
-    let is_four = abi_call1!(0x800F_9840, key) == 4;
-    let is_nine = abi_call1!(0x800F_9840, key) == 9;
+    let is_four = abi_call1!(D_WM_LIB_GET_COURSE_TYPE_FROM_COURSE_NO, key) == 4;
+    let is_nine = abi_call1!(D_WM_LIB_GET_COURSE_TYPE_FROM_COURSE_NO, key) == 9;
     if !is_four && !is_nine {
         return 0;
     }
@@ -1221,22 +1255,23 @@ pub unsafe fn fn_8078edf0(this: usize) -> u32 {
 /// the `0x1B` code are literal; Ghidra's `iVar1` reuse of the player pointer is
 /// reproduced by the two separate reloads the raw words perform.
 pub unsafe fn fn_8078f350(this: usize) {
+    let director = DaWmDirector::at(this);
     if actor_method0(this, 0x64) != 0 {
         return;
     }
 
-    let count = platform::read_i32(this + 0x1B4);
+    let count = director.unk_1b4();
     if count > 0 {
-        platform::write_i32(this + 0x1B4, count - 1);
+        director.set_unk_1b4(count - 1);
         return;
     }
 
-    if platform::read_u8(this + 0x1B0) == 0 {
+    if director.unk_1b0() == 0 {
         let player = platform::read_u32(crate::platform::rel(0x8083_4470)) as usize;
         platform::write_u8(player + 0x547, 1);
         platform::write_u32(player + 0x55C, 0x1B);
         fn_8078e680(this);
-        platform::write_u8(this + 0x1B0, 1);
+        director.set_unk_1b0(1);
         return;
     }
 
@@ -1302,6 +1337,9 @@ pub unsafe fn fn_8078f350(this: usize) {
 /// bodies are argument-free, so only the argument call `0x80101630` is kept
 /// for its own effect.
 pub unsafe fn fn_8078dc70(this: usize, id: i32, gate: u32) {
+    let director = DaWmDirector::at(this);
+    let demo = DWmDemoActor::at(this);
+    let body = DBaseActor::at(this);
     if id == -1 {
         return;
     }
@@ -1311,13 +1349,13 @@ pub unsafe fn fn_8078dc70(this: usize, id: i32, gate: u32) {
         match id {
             0x00 | 0x79 => {
                 let value = abi_call1!(0x8010_1630, scheduler);
-                platform::write_u32(this + 0x1A4, value);
+                director.set_unk_1a4((value) as i32);
             }
             0x08 => {
                 platform::write_u8(0x8042_873C, 0);
                 let value = abi_call1!(0x8010_1630, scheduler);
-                abi_call1!(0x800B_0DB0, value);
-                abi_call1!(0x800B_0A20, 0x3C);
+                abi_call1!(D_FADER_SET_FADER, value);
+                abi_call1!(D_FADER_START_FADE_IN, 0x3C);
                 let mut published = crate::platform::GuestLocal::new( [0f32; 2]);
                 abi_call2!(
                     0x8010_0D90,
@@ -1335,14 +1373,14 @@ pub unsafe fn fn_8078dc70(this: usize, id: i32, gate: u32) {
                 // observed: `or r4,r3` / `or r3,r30` then `bl 0x8078E8D0`;
                 // the result stays in `r3` for the following `0x800B0DB0`.
                 let mode = fn_8078e8d0(this as u32, value as i32);
-                abi_call1!(0x800B_0DB0, mode);
-                abi_call1!(0x800B_0A90, 0x3C);
+                abi_call1!(D_FADER_SET_FADER, mode);
+                abi_call1!(D_FADER_START_FADE_OUT, 0x3C);
             }
             0x4F => {
-                if abi_call1!(0x800F_C970, 7) == 0 {
+                if abi_call1!(D_WM_LIB_IS_FINAL_COURSE_FOR_WORLD_CLEARED, 7) == 0 {
                     fn_8078e7c0(this);
                 } else {
-                    abi_call1!(ptr_at(ptr_at(this + 0x60) + 0x68), this as u32);
+                    abi_call1!(ptr_at(ptr_at(this + DaWmDirector::OFFSET_VPTR) + 0x68), this as u32);
                 }
             }
             0x50 => {
@@ -1351,9 +1389,9 @@ pub unsafe fn fn_8078dc70(this: usize, id: i32, gate: u32) {
             0x52 => {
                 if call0_ret(0x800F_C810) == 0 && call0_ret(0x800F_C830) == 0 {
                     let value = abi_call1!(0x8010_1630, scheduler);
-                    platform::write_u32(this + 0x1A4, value);
+                    director.set_unk_1a4((value) as i32);
                 } else {
-                    platform::write_u32(this + 0x1A4, 0);
+                    director.set_unk_1a4((0) as i32);
                 }
             }
             0x53 => {
@@ -1361,17 +1399,17 @@ pub unsafe fn fn_8078dc70(this: usize, id: i32, gate: u32) {
                 let kind = platform::read_i32(course + 0x54);
                 if kind == 0x15 || kind == 0x17 || kind == 0x25 {
                     if crate::platform::in_frame(crate::platform::rel(0x8078_EB40u32), || fn_8078eb40()) == 0 {
-                        abi_call1!(ptr_at(ptr_at(this + 0x60) + 0x68), this as u32);
+                        abi_call1!(ptr_at(ptr_at(this + DaWmDirector::OFFSET_VPTR) + 0x68), this as u32);
                     } else {
                         fn_8078e7c0(this);
                     }
                 } else {
-                    abi_call1!(ptr_at(ptr_at(this + 0x60) + 0x68), this as u32);
+                    abi_call1!(ptr_at(ptr_at(this + DaWmDirector::OFFSET_VPTR) + 0x68), this as u32);
                 }
             }
             0x54 => {
                 let handle = abi_call2!(
-                    0x800E_0380,
+                    D_SAVE_MNG_GET_SAVE_GAME,
                     platform::read_u32(0x8042_A040),
                     0xFFFF_FFFF
                 );
@@ -1390,17 +1428,17 @@ pub unsafe fn fn_8078dc70(this: usize, id: i32, gate: u32) {
                     && platform::read_u8(0x8042_A19D) == 0
                 {
                     let handle = abi_call2!(
-                        0x800E_0380,
+                        D_SAVE_MNG_GET_SAVE_GAME,
                         platform::read_u32(0x8042_A040),
                         0xFFFF_FFFF
                     );
-                    platform::write_u32(this + 0x1B4, 0);
+                    director.set_unk_1b4((0) as i32);
                     let limit = platform::read_u32(0x8042_A250) as i32;
                     let index = platform::read_u8(0x8042_A24D);
-                    let count = abi_call2!(0x800C_E190, handle, index) as i32;
+                    let count = abi_call2!(D_MJ2D_GAME_GET_TOTAL_WORLD_COLLECT_COIN, handle, index) as i32;
                     if limit < count {
-                        let capacity = abi_call1!(0x800F_C390, index) as i32;
-                        let again = abi_call2!(0x800C_E190, handle, index) as i32;
+                        let capacity = abi_call1!(D_WM_LIB_GET_MAX_COLLECTION_COIN_NUM, index) as i32;
+                        let again = abi_call2!(D_MJ2D_GAME_GET_TOTAL_WORLD_COLLECT_COIN, handle, index) as i32;
                         if again < capacity {
                             crate::platform::in_frame(crate::platform::rel(0x807B_AF10u32), || fn_807baf10());
                         } else {
@@ -1408,7 +1446,7 @@ pub unsafe fn fn_8078dc70(this: usize, id: i32, gate: u32) {
                             if index == 8 {
                                 platform::write_u8(player + 0x547, 1);
                                 platform::write_u32(player + 0x55C, 0x0E);
-                            } else if abi_call1!(0x800F_C970, 7) == 0 {
+                            } else if abi_call1!(D_WM_LIB_IS_FINAL_COURSE_FOR_WORLD_CLEARED, 7) == 0 {
                                 platform::write_u8(player + 0x547, 1);
                                 platform::write_u32(player + 0x55C, 7);
                             } else {
@@ -1416,10 +1454,10 @@ pub unsafe fn fn_8078dc70(this: usize, id: i32, gate: u32) {
                                 platform::write_u32(player + 0x55C, 8);
                             }
                             abi_call4!(
-                                0x8010_5240,
+                                D_WM_SE_MANAGER_PLAY_SOUND,
                                 platform::read_u32(0x8042_A27C),
                                 0x75,
-                                this + 0xAC,
+                                body.pos().addr,
                                 1
                             );
                             fn_8078e680(this);
@@ -1430,8 +1468,8 @@ pub unsafe fn fn_8078dc70(this: usize, id: i32, gate: u32) {
             0x74 => {
                 platform::write_u8(0x8042_873C, 0);
                 let value = abi_call1!(0x8010_1630, scheduler);
-                abi_call1!(0x800B_0DB0, value);
-                abi_call1!(0x800B_0A20, 0x3C);
+                abi_call1!(D_FADER_SET_FADER, value);
+                abi_call1!(D_FADER_START_FADE_IN, 0x3C);
                 let transition = platform::read_u32(0x8042_9C30) as usize;
                 let zero = platform::read_f32(crate::platform::rel(0x807C_FD78)); // 0.0
                 platform::write_f32(transition + 0x1B4, zero);
@@ -1499,9 +1537,9 @@ pub unsafe fn fn_8078dc70(this: usize, id: i32, gate: u32) {
             0x99 => {
                 if call0_ret(0x800F_CB50) != 0 {
                     let value = abi_call1!(0x8010_1630, scheduler);
-                    platform::write_u32(this + 0x1A4, value);
+                    director.set_unk_1a4((value) as i32);
                 } else {
-                    platform::write_u32(this + 0x1A4, 0);
+                    director.set_unk_1a4((0) as i32);
                 }
             }
             0x9C => {
@@ -1516,25 +1554,25 @@ pub unsafe fn fn_8078dc70(this: usize, id: i32, gate: u32) {
                 platform::write_u32(course + index * 4 + 0x70, 0xFFFF_FFFF);
             }
             0xA5 => {
-                platform::write_u32(this + 0x1B8, 0x1E);
+                director.set_unk_1b8((0x1E) as i32);
             }
             0xA6 => {
-                platform::write_u32(this + 0x1A4, 0);
+                director.set_unk_1a4((0) as i32);
                 if call0_ret(0x800B_52F0) != 0 {
                     let value = abi_call1!(0x8010_1630, scheduler);
-                    platform::write_u32(this + 0x1A4, value);
+                    director.set_unk_1a4((value) as i32);
                 }
             }
             0xA7 => {
-                platform::write_u32(this + 0x1B8, 0);
+                director.set_unk_1b8((0) as i32);
                 if crate::platform::in_frame(crate::platform::rel(0x8078_F1A0u32), || fn_8078f1a0()) == 0 {
-                    abi_call1!(ptr_at(ptr_at(this + 0x60) + 0x68), this as u32);
+                    abi_call1!(ptr_at(ptr_at(this + DaWmDirector::OFFSET_VPTR) + 0x68), this as u32);
                 } else {
                     let course = platform::read_u32(0x8042_9F7C) as usize;
                     if platform::read_u8(course + 0x380) == 0 {
-                        platform::write_u32(this + 0x1B8, 1);
+                        director.set_unk_1b8((1) as i32);
                     } else {
-                        platform::write_u32(this + 0x1B8, 0x3C);
+                        director.set_unk_1b8((0x3C) as i32);
                     }
                 }
             }
@@ -1549,34 +1587,34 @@ pub unsafe fn fn_8078dc70(this: usize, id: i32, gate: u32) {
     // ids listed below and raises `+0x139` for everything else.
     match id {
         0x00 | 0x52 | 0x79 | 0x99 | 0xA6 => {
-            let timer = platform::read_i32(this + 0x1A4);
+            let timer = director.unk_1a4();
             if timer > 0 {
-                platform::write_i32(this + 0x1A4, timer - 1);
+                director.set_unk_1a4(timer - 1);
             } else {
-                platform::write_u8(this + 0x139, 1);
+                demo.set_unk_139(1);
             }
         }
         0x08 | 0x74 => {
             let value = vmethod0(platform::read_u32(0x8042_A440) as usize, 0x10);
             if (value.wrapping_sub(1).leading_zeros() >> 5) != 0 {
                 platform::write_u8(0x8042_873C, 1);
-                platform::write_u8(this + 0x139, 1);
+                demo.set_unk_139(1);
             }
         }
         0x09 => {
             let value = vmethod0(platform::read_u32(0x8042_A440) as usize, 0x10);
             if (value.leading_zeros() >> 5) != 0 {
                 platform::write_u8(0x8042_873C, 1);
-                platform::write_u8(this + 0x139, 1);
+                demo.set_unk_139(1);
             }
         }
         0x50 => {
-            if abi_call1!(ptr_at(ptr_at(this + 0x60) + 0x64), this as u32) == 0 {
+            if abi_call1!(ptr_at(ptr_at(this + DaWmDirector::OFFSET_VPTR) + 0x64), this as u32) == 0 {
                 crate::platform::in_frame(crate::platform::rel(0x8078_E6D0u32), || fn_8078e6d0(this));
             }
         }
         0x4F | 0x53 => {
-            if abi_call1!(ptr_at(ptr_at(this + 0x60) + 0x64), this as u32) == 0 {
+            if abi_call1!(ptr_at(ptr_at(this + DaWmDirector::OFFSET_VPTR) + 0x64), this as u32) == 0 {
                 crate::platform::in_frame(crate::platform::rel(0x8078_E7E0u32), || fn_8078e7e0(this));
             }
         }
@@ -1584,25 +1622,25 @@ pub unsafe fn fn_8078dc70(this: usize, id: i32, gate: u32) {
             if platform::read_u8(0x8042_A19C) != 0
                 || platform::read_u8(0x8042_A19D) != 0
             {
-                abi_call1!(ptr_at(ptr_at(this + 0x60) + 0x68), this as u32);
+                abi_call1!(ptr_at(ptr_at(this + DaWmDirector::OFFSET_VPTR) + 0x68), this as u32);
             } else {
                 let player = platform::read_u32(crate::platform::rel(0x8083_4470)) as usize;
                 if platform::read_u8(player + 0x547) == 0 {
                     fn_8078e690(this);
-                    abi_call1!(ptr_at(ptr_at(this + 0x60) + 0x68), this as u32);
+                    abi_call1!(ptr_at(ptr_at(this + DaWmDirector::OFFSET_VPTR) + 0x68), this as u32);
                 }
             }
         }
         0x5C => {
             if call0_ret(0x8010_0900) == 0 {
-                abi_call1!(ptr_at(ptr_at(this + 0x60) + 0x68), this as u32);
+                abi_call1!(ptr_at(ptr_at(this + DaWmDirector::OFFSET_VPTR) + 0x68), this as u32);
             }
         }
         0x7C => {
             let player = platform::read_u32(crate::platform::rel(0x8083_4470)) as usize;
             if platform::read_u8(player + 0x53E) == 0 {
                 fn_8078e690(this);
-                abi_call1!(ptr_at(ptr_at(this + 0x60) + 0x68), this as u32);
+                abi_call1!(ptr_at(ptr_at(this + DaWmDirector::OFFSET_VPTR) + 0x68), this as u32);
             }
         }
         0x84 => {
@@ -1610,50 +1648,50 @@ pub unsafe fn fn_8078dc70(this: usize, id: i32, gate: u32) {
             if platform::read_u8(player + 0x548) == 0 {
                 platform::write_u16(0x8042_A19E, 0);
                 fn_8078e690(this);
-                abi_call1!(ptr_at(ptr_at(this + 0x60) + 0x68), this as u32);
+                abi_call1!(ptr_at(ptr_at(this + DaWmDirector::OFFSET_VPTR) + 0x68), this as u32);
             }
         }
         0x85 => {
             let player = platform::read_u32(crate::platform::rel(0x8083_4470)) as usize;
             if platform::read_u8(player + 0x53F) == 0 {
                 fn_8078e690(this);
-                abi_call1!(ptr_at(ptr_at(this + 0x60) + 0x68), this as u32);
+                abi_call1!(ptr_at(ptr_at(this + DaWmDirector::OFFSET_VPTR) + 0x68), this as u32);
             }
         }
         0x96 => {
-            if abi_call1!(ptr_at(ptr_at(this + 0x60) + 0x64), this as u32) == 0 {
+            if abi_call1!(ptr_at(ptr_at(this + DaWmDirector::OFFSET_VPTR) + 0x64), this as u32) == 0 {
                 crate::platform::in_frame(crate::platform::rel(0x8078_E9A0u32), || fn_8078e9a0(this));
             }
         }
         0x9C => {
             if crate::platform::in_frame(crate::platform::rel(0x8078_ED10u32), || fn_8078ed10(this)) != 0 {
-                abi_call1!(ptr_at(ptr_at(this + 0x60) + 0x68), this as u32);
+                abi_call1!(ptr_at(ptr_at(this + DaWmDirector::OFFSET_VPTR) + 0x68), this as u32);
             }
         }
         0x9D => {
             if crate::platform::in_frame(crate::platform::rel(0x8078_F0E0u32), || fn_8078f0e0(this)) != 0 {
-                abi_call1!(ptr_at(ptr_at(this + 0x60) + 0x68), this as u32);
+                abi_call1!(ptr_at(ptr_at(this + DaWmDirector::OFFSET_VPTR) + 0x68), this as u32);
             }
         }
         0xA5 => {
-            let timer = platform::read_i32(this + 0x1B8);
+            let timer = director.unk_1b8();
             if timer > 1 {
-                platform::write_i32(this + 0x1B8, timer - 1);
+                director.set_unk_1b8(timer - 1);
             } else if timer > 0 {
-                platform::write_i32(this + 0x1B8, timer - 1);
+                director.set_unk_1b8(timer - 1);
                 fn_8078e950(this);
-            } else if abi_call1!(ptr_at(ptr_at(this + 0x60) + 0x64), this as u32) == 0 {
+            } else if abi_call1!(ptr_at(ptr_at(this + DaWmDirector::OFFSET_VPTR) + 0x64), this as u32) == 0 {
                 crate::platform::in_frame(crate::platform::rel(0x8078_E9A0u32), || fn_8078e9a0(this));
             }
         }
         0xA7 => {
-            let timer = platform::read_i32(this + 0x1B8);
+            let timer = director.unk_1b8();
             if timer > 1 {
-                platform::write_i32(this + 0x1B8, timer - 1);
+                director.set_unk_1b8(timer - 1);
             } else if timer > 0 {
-                platform::write_i32(this + 0x1B8, timer - 1);
+                director.set_unk_1b8(timer - 1);
                 fn_8078f1d0(this);
-            } else if abi_call1!(ptr_at(ptr_at(this + 0x60) + 0x64), this as u32) == 0 {
+            } else if abi_call1!(ptr_at(ptr_at(this + DaWmDirector::OFFSET_VPTR) + 0x64), this as u32) == 0 {
                 crate::platform::in_frame(crate::platform::rel(0x8078_F1F0u32), || fn_8078f1f0(this));
             }
         }
@@ -1661,7 +1699,7 @@ pub unsafe fn fn_8078dc70(this: usize, id: i32, gate: u32) {
             crate::platform::in_frame(crate::platform::rel(0x8078_F350u32), || fn_8078f350(this));
         }
         _ => {
-            platform::write_u8(this + 0x139, 1);
+            demo.set_unk_139(1);
         }
     }
 }

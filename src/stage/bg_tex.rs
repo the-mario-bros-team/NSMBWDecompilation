@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{BGRender, DBg, TilemapClass};
 use crate::game::stage::*;
 
 
@@ -41,15 +42,16 @@ use crate::game::stage::*;
 /// # Confidence
 /// high - every call and store is observed.
 pub unsafe fn bg_tilemap_construct(tilemap: usize) -> usize {
+    let tilemap_class = TilemapClass::at(tilemap);
     // inferred: the class owning vtable 0x8030FE40 is the BG tile map; the
     // 0x44-byte allocation and the +0x28/+0x2C cell arrays come from the only
     // caller, 0x80077EB0.
     platform::call1(BUFFER_BASE_CTOR, tilemap as u32);
     write_u32(tilemap, BG_TILEMAP_VTABLE as u32);
-    platform::call1(BUFFER_OWNER_CTOR, (tilemap + 8) as u32);
-    write_u32(tilemap + 0x28, 0);
-    write_u32(tilemap + 0x2c, 0);
-    platform::call1(CLEAR_THREE_WORDS, (tilemap + 0x38) as u32);
+    platform::call1(BUFFER_OWNER_CTOR, (tilemap + TilemapClass::OFFSET_UNK_8) as u32);
+    tilemap_class.set_unk_28(0);
+    tilemap_class.set_unk_2c(0);
+    platform::call1(CLEAR_THREE_WORDS, (tilemap + TilemapClass::OFFSET_UNK_38) as u32);
     tilemap
 }
 
@@ -113,21 +115,22 @@ pub unsafe fn bg_tilemap_init(
     allocator: usize,
     a9: u16,
 ) -> u32 {
-    write_u16(tilemap + 0x24, a2);
-    write_u16(tilemap + 0x26, a3);
-    write_u16(tilemap + 0x34, a9);
-    write_u16(tilemap + 0x30, width as u16);
-    write_u16(tilemap + 0x32, height as u16);
+    let tilemap_class = TilemapClass::at(tilemap);
+    tilemap_class.set_unk_24(a2);
+    tilemap_class.set_unk_26(a3);
+    tilemap_class.set_unk_34(a9);
+    tilemap_class.set_unk_30(width as u16);
+    tilemap_class.set_unk_32(height as u16);
     platform::call3(
         BUFFER_ATTACH,
-        (tilemap + 8) as u32,
+        (tilemap + TilemapClass::OFFSET_UNK_8) as u32,
         allocator as u32,
         0x20,
     );
     platform::call3(
         TILEMAP_CREATE_BUFFER,
         tilemap as u32,
-        (tilemap + 8) as u32,
+        (tilemap + TilemapClass::OFFSET_UNK_8) as u32,
         0,
     );
     let bytes = width.wrapping_mul(height).wrapping_mul(2) as u32;
@@ -138,7 +141,7 @@ pub unsafe fn bg_tilemap_init(
         let vtable = read_u32(allocator) as usize;
         let allocate = read_u32(vtable + 0x14) as usize;
         let array = platform::call3(allocate, allocator as u32, bytes, 4);
-        write_u32(tilemap + 0x28, array);
+        tilemap_class.set_unk_28(array);
         platform::call3(MEMSET_WRAPPER, array, 0, bytes);
         platform::call3(TILEMAP_SET_FLAG, tilemap as u32, 6, 0);
         fill_a
@@ -150,7 +153,7 @@ pub unsafe fn bg_tilemap_init(
         let vtable = read_u32(allocator) as usize;
         let allocate = read_u32(vtable + 0x14) as usize;
         let array = platform::call3(allocate, allocator as u32, bytes, 4);
-        write_u32(tilemap + 0x2c, array);
+        tilemap_class.set_unk_2c(array);
         platform::call3(MEMSET_WRAPPER, array, 0, bytes);
         platform::call3(TILEMAP_SET_FLAG, tilemap as u32, 7, 0);
         fill_b
@@ -182,7 +185,7 @@ pub unsafe fn bg_tilemap_init(
 /// high - every call and null test is observed.
 pub unsafe fn bg_tilemap_release(tilemap: usize) {
     let heap_id = call0_ret(TILEMAP_HEAP_ID);
-    if read_u32(tilemap + 0x1c) == heap_id {
+    if TilemapClass::at(tilemap).unk_1c() == heap_id {
         return;
     }
     for offset in [0x28usize, 0x2c] {
@@ -218,8 +221,9 @@ pub unsafe fn bg_tilemap_release(tilemap: usize) {
 /// # Confidence
 /// high - single expression, all operands observed.
 pub unsafe fn bg_tilemap_set(tilemap: usize, x: i32, y: i32, value: u16) {
-    let data = read_u32(tilemap + 0x28) as usize;
-    let width = read_u16(tilemap + 0x30) as u32;
+    let tilemap_class = TilemapClass::at(tilemap);
+    let data = tilemap_class.unk_28() as usize;
+    let width = tilemap_class.unk_30() as u32;
     // observed: the original mixes signed x/y with an unsigned row stride, so
     // the index is a wrapping 32-bit value before it is used as a byte offset.
     let index = (x as u32).wrapping_add((y as u32).wrapping_mul(width));
@@ -262,11 +266,11 @@ pub unsafe fn bg_scene_camera_limits() -> [f32;
     let camera = read_u32(G_CAMERA_OWNER) as usize;
     let margin = read_f32(F_CAMERA_MARGIN);
     let x = if read_u32(G_GAME_MODE) == 0 {
-        read_f32(camera + 0x8fe64) - margin
+        DBg::at(camera as usize).area_left() - margin
     } else {
-        read_f32(camera + 0x8fe64)
+        DBg::at(camera as usize).area_left()
     };
-    let z = margin + read_f32(camera + 0x8fe6c);
+    let z = margin + DBg::at(camera as usize).area_top();
     [x, z]
 }
 
@@ -309,12 +313,13 @@ pub unsafe fn bg_scene_camera_limits() -> [f32;
 /// [`bg_tilemap_set`] is that this variant takes absolute coordinates and
 /// returns the old cell value.
 pub unsafe fn bg_tilemap_set_at(tilemap: usize, x: u32, y: u32, value: u16) -> u16 {
-    let dx = x.wrapping_sub(read_u16(tilemap + 0x24) as u32);
-    let dy = y.wrapping_sub(read_u16(tilemap + 0x26) as u32);
-    let width = read_u16(tilemap + 0x30) as u32;
-    let height = read_u16(tilemap + 0x32) as u32;
+    let tilemap_class = TilemapClass::at(tilemap);
+    let dx = x.wrapping_sub(tilemap_class.unk_24() as u32);
+    let dy = y.wrapping_sub(tilemap_class.unk_26() as u32);
+    let width = tilemap_class.unk_30() as u32;
+    let height = tilemap_class.unk_32() as u32;
     if dx < width && dy < height {
-        let data = read_u32(tilemap + 0x28) as usize;
+        let data = tilemap_class.unk_28() as usize;
         let cell = data + (width * dy) as usize * 2 + dx as usize * 2;
         let previous = read_u16(cell);
         write_u16(cell, value);
@@ -368,12 +373,13 @@ pub unsafe fn bg_tilemap_set_at(tilemap: usize, x: u32, y: u32, value: u16) -> u
 /// are read from the save pair, and the dead `2^52` stack words and the unused
 /// `uStack_8C` are not reproduced.
 pub unsafe fn fn_80082740(record: usize, tiles: usize) {
+    let tilemap_class = TilemapClass::at(record);
     let camera = read_u32(G_CAMERA_OWNER) as usize;
     let scene = read_u32(G_BG_SCENE) as usize;
     let player = read_u32(W108_G_PLAYER) as usize;
-    let mut divisor = read_f32(camera + 0x9000c) as f64;
-    if read_f32(W108_F_ZERO) < read_f32(camera + 0x8fe9c)
-        && read_f32(camera + 0x8fe9c) < read_f32(W108_F_ONE)
+    let mut divisor = DBg::at(camera as usize).zoom_rate() as f64;
+    if read_f32(W108_F_ZERO) < DBg::at(camera as usize).unk_8fe9c()
+        && DBg::at(camera as usize).unk_8fe9c() < read_f32(W108_F_ONE)
     {
         divisor = read_f32(W108_F_HALF) as f64;
     }
@@ -386,22 +392,22 @@ pub unsafe fn fn_80082740(record: usize, tiles: usize) {
     let span_x = fp2unsigned(x_probe) as i32;
     let span_z = fp2unsigned(z_probe) as i32;
     let mut columns = (span_x + 2) as u32;
-    if (read_u16(record + 0x30) as u32) < columns {
-        columns = read_u16(record + 0x30) as u32;
+    if (tilemap_class.unk_30() as u32) < columns {
+        columns = tilemap_class.unk_30() as u32;
     }
     let mut rows = (span_z + 2) as u32;
-    if (read_u16(record + 0x32) as u32) < rows {
-        rows = read_u16(record + 0x32) as u32;
+    if (tilemap_class.unk_32() as u32) < rows {
+        rows = tilemap_class.unk_32() as u32;
     }
     platform::call1(W108_CALL_800826E0, record as u32);
     platform::call1(W108_CALL_800826E0, record as u32);
     let scale = read_f32(W108_F_M16);
-    let cell_x = (read_f32(camera + 0x8fe64) / scale) as i32;
+    let cell_x = (DBg::at(camera as usize).area_left() / scale) as i32;
     // observed 0x80082868 `fctiwz` + 0x80082884 `xoris r3,r3,0x8000`: a signed
     // int32, like cell_x on the line above.
-    let cell_z = (read_f32(camera + 0x8fe6c) / scale) as i32;
-    let world_x = (read_f32(scene + 0x38) + read_f32(player + 0x28)) as f64;
-    let world_z = (read_f32(scene + 0x3c) + read_f32(player + 0x2c)) as f64;
+    let cell_z = (DBg::at(camera as usize).area_top() / scale) as i32;
+    let world_x = (DBg::at(scene as usize).unk_38() + read_f32(player + 0x28)) as f64;
+    let world_z = (DBg::at(scene as usize).unk_3c() + read_f32(player + 0x2c)) as f64;
     // observed: `CONCAT44(0x43300000, word ^ 0x80000000) - (2^52 + 2^31)`.
     let base_x = (scale * (cell_x as f32)) as f64;
     let base_z = (scale * (cell_z as f32)) as f64;
@@ -420,7 +426,7 @@ pub unsafe fn fn_80082740(record: usize, tiles: usize) {
     if (z as i32) < 0 {
         z = 0;
     } else {
-        let remain = (read_u16(record + 0x32) as u32).wrapping_sub(rows);
+        let remain = (tilemap_class.unk_32() as u32).wrapping_sub(rows);
         if remain < z {
             z = remain;
         }
@@ -433,18 +439,18 @@ pub unsafe fn fn_80082740(record: usize, tiles: usize) {
     }
     let draw_x = ((world_x - base_x) as f32) - step;
     let z_span = (z.wrapping_sub(1) as i32) as f32;
-    let draw_z = (((world_z - base_z) as f32) - read_f32(scene + 0x44))
+    let draw_z = (((world_z - base_z) as f32) - DBg::at(scene as usize).unk_44())
         + read_f32(W108_F_16) * z_span;
     let half = read_f32(W108_F_HALF);
     let mut block = crate::platform::GuestLocal::new( [0u32; 12]);
     block[0] = read_u32(W108_TBL_COLOURS);
     block[1] = read_u32(W108_TBL_COLOURS + 0x04);
     block[2] = read_u32(W108_TBL_COLOURS + 0x08);
-    block[3] = ((half as f64 * -(read_f32(scene + 0x40) as f64)) as f32).to_bits();
+    block[3] = ((half as f64 * -(DBg::at(scene as usize).unk_40() as f64)) as f32).to_bits();
     block[4] = read_u32(W108_TBL_COLOURS + 0x10);
     block[5] = read_u32(W108_TBL_COLOURS + 0x14);
     block[6] = read_u32(W108_TBL_COLOURS + 0x18);
-    block[7] = ((half as f64 * -(read_f32(scene + 0x44) as f64)) as f32).to_bits();
+    block[7] = ((half as f64 * -(DBg::at(scene as usize).unk_44() as f64)) as f32).to_bits();
     block[8] = read_u32(W108_TBL_COLOURS + 0x20);
     block[9] = read_u32(W108_TBL_COLOURS + 0x24);
     block[10] = read_u32(W108_TBL_COLOURS + 0x28);
@@ -452,9 +458,9 @@ pub unsafe fn fn_80082740(record: usize, tiles: usize) {
     let block_ptr = block.as_mut_ptr() as u32;
     w108_call_2f64_u32(W108_CALL_801C9A60, half as f64, z_span as f64, 0x1b);
     let render = read_u32(W108_G_RENDER) as usize;
-    platform::call4(W108_CALL_8010A9B0, read_u32(render + 0x24), 0, 0, 1);
-    if read_u16(record + 0x34) == 2 {
-        if read_u8(record + 0x36) == 0 {
+    platform::call4(W108_CALL_8010A9B0, BGRender::at(render as usize).unk_24(), 0, 0, 1);
+    if tilemap_class.unk_34() == 2 {
+        if tilemap_class.unk_36() == 0 {
             platform::call1(W108_CALL_801C8E40, 0);
         } else {
             platform::call1(W108_CALL_801C8E40, 1);
@@ -483,9 +489,9 @@ pub unsafe fn fn_80082740(record: usize, tiles: usize) {
         1,
         block_ptr,
     );
-    if read_u8(render + 0x54) != 0 && read_u16(record + 0x34) == 0 {
-        platform::call4(W108_CALL_8010A9B0, read_u32(render + 0x24), 0, 0, 0);
-        if read_u16(record + 0x34) == 2 && read_u8(record + 0x36) != 0 {
+    if BGRender::at(render as usize).unk_54() != 0 && tilemap_class.unk_34() == 0 {
+        platform::call4(W108_CALL_8010A9B0, BGRender::at(render as usize).unk_24(), 0, 0, 0);
+        if tilemap_class.unk_34() == 2 && tilemap_class.unk_36() != 0 {
             platform::call1(W108_CALL_801C8E40, 1);
         }
         w108_call_2f64_9u(
@@ -516,5 +522,5 @@ pub unsafe fn fn_80082740(record: usize, tiles: usize) {
     platform::call1(W108_CALL_801C8110, 0);
     platform::call1(W108_CALL_801C8130, 0);
     platform::call1(W108_CALL_801C8130, 1);
-    write_u8(record + 0x36, 0);
+    tilemap_class.set_unk_36(0);
 }

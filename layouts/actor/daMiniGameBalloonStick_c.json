@@ -11,6 +11,19 @@
       "name": "vtable"
     },
     {
+      "offset": 1316,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_524",
+      "note": "Inherited field, not yet in the base layout."
+    },
+    {
+      "offset": 1320,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_528"
+    },
+    {
       "offset": 1324,
       "size": 4,
       "type": "f32",
@@ -95,10 +108,28 @@
       "name": "unk_588"
     },
     {
+      "offset": 1420,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_58c"
+    },
+    {
+      "offset": 1444,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5a4"
+    },
+    {
       "offset": 1452,
       "size": 4,
       "type": "u32",
       "name": "unk_5ac"
+    },
+    {
+      "offset": 1520,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5f0"
     }
   ]
 }

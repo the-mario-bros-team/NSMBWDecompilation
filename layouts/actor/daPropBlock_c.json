@@ -11,6 +11,40 @@
       "name": "vtable"
     },
     {
+      "offset": 644,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_284",
+      "note": "Inherited field, not yet in the base layout."
+    },
+    {
+      "offset": 1316,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_524",
+      "note": "Inherited field, not yet in the base layout."
+    },
+    {
+      "offset": 1320,
+      "size": 4,
+      "type": "u32",
+      "name": "self_backref",
+      "note": "fn_807262f0 stores the actor address at +0x528"
+    },
+    {
+      "offset": 1352,
+      "size": 4,
+      "type": "u32",
+      "name": "brres_resource",
+      "note": "fn_80726af0 stores the result of 0x800DF180 here; fn_807262f0 zeroes it"
+    },
+    {
+      "offset": 1420,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_58c"
+    },
+    {
       "offset": 1484,
       "size": 4,
       "type": "u32",
@@ -35,16 +69,64 @@
       "name": "unk_818"
     },
     {
+      "offset": 2076,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_81c"
+    },
+    {
+      "offset": 2080,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_820"
+    },
+    {
       "offset": 2084,
       "size": 4,
       "type": "u32",
       "name": "unk_824"
     },
     {
+      "offset": 2088,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_828"
+    },
+    {
+      "offset": 2092,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_82c"
+    },
+    {
+      "offset": 2096,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_830"
+    },
+    {
       "offset": 2100,
       "size": 4,
       "type": "u32",
       "name": "unk_834"
+    },
+    {
+      "offset": 2104,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_838"
+    },
+    {
+      "offset": 2108,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_83c"
+    },
+    {
+      "offset": 2112,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_840"
     },
     {
       "offset": 2116,
@@ -59,10 +141,23 @@
       "name": "unk_848"
     },
     {
+      "offset": 2124,
+      "size": 4,
+      "type": "f32",
+      "name": "scale_x",
+      "note": "fn_807263d0 stores 1.0; fn_807268c0 reads owner+0x84C as the x scale"
+    },
+    {
       "offset": 2128,
       "size": 4,
       "type": "u32",
       "name": "unk_850"
+    },
+    {
+      "offset": 2140,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_85c"
     },
     {
       "offset": 2148,
@@ -75,6 +170,12 @@
       "size": 4,
       "type": "u32",
       "name": "unk_868"
+    },
+    {
+      "offset": 2156,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_86c"
     },
     {
       "offset": 2160,
@@ -117,6 +218,12 @@
       "size": 4,
       "type": "u32",
       "name": "unk_888"
+    },
+    {
+      "offset": 2188,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_88c"
     }
   ]
 }

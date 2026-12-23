@@ -1,0 +1,42 @@
+{
+  "name": "sBgUnitPriorityRecord_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "f32",
+      "name": "lower",
+      "evidence": "f32 lower height"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "f32",
+      "name": "upper",
+      "evidence": "f32 upper height"
+    },
+    {
+      "offset": 12,
+      "size": 1,
+      "type": "u8",
+      "name": "sub_kind",
+      "evidence": "i8 sub-kind; 1 always passes, 3 compares heights"
+    },
+    {
+      "offset": 13,
+      "size": 1,
+      "type": "u8",
+      "name": "kind",
+      "evidence": "i8 kind; 3 selects the sub-kind branch"
+    },
+    {
+      "offset": 14,
+      "size": 1,
+      "type": "u8",
+      "name": "gate_flag",
+      "evidence": "u8; nonzero selects the owner-limit branch"
+    }
+  ]
+}

@@ -40,9 +40,9 @@ pub unsafe fn fn_806a2e00(actor: usize) -> usize {
     // observed: Ghidra drops the `this` argument of 0x800A2D20.
     abi_call1!(0x800A_2D20, actor);
     platform::write_u32(actor + DaJrClownForPlayer::OFFSET_VPTR, crate::platform::rel(0x807F_2868));
-    abi_call1!(0x8007_F7A0, actor + DaJrClownForPlayer::OFFSET_UNK_D78);
-    abi_call1!(0x802D_7AA0, actor + DaJrClownForPlayer::OFFSET_UNK_EAC);
-    DaJrClownForPlayer::at(actor).set_unk_eac(crate::platform::rel(0x807E_2740));
+    abi_call1!(0x8007_F7A0, actor + DaJrClownForPlayer::OFFSET_BG_COLLISION);
+    abi_call1!(0x802D_7AA0, actor + DaJrClownForPlayer::OFFSET_EFFECT);
+    DaJrClownForPlayer::at(actor).set_effect(crate::platform::rel(0x807E_2740));
     DaJrClownForPlayer::at(actor).set_unk_fc0(crate::platform::rel(0x807F_2C20));
     DaJrClownForPlayer::at(actor).set_unk_fc4(actor as u32);
     actor
@@ -75,10 +75,10 @@ pub unsafe fn fn_806a2e00(actor: usize) -> usize {
 /// high - the three releases, the free guard and the return are explicit.
 pub unsafe fn fn_806a2ec0(this: usize, free: i32) -> usize {
     if this != 0 {
-        if this + DaJrClownForPlayer::OFFSET_UNK_EAC != 0 {
-            abi_call2!(0x802D_7B20, this + DaJrClownForPlayer::OFFSET_UNK_EAC, 0);
+        if this + DaJrClownForPlayer::OFFSET_EFFECT != 0 {
+            abi_call2!(0x802D_7B20, this + DaJrClownForPlayer::OFFSET_EFFECT, 0);
         }
-        abi_call2!(0x8007_F810, this + DaJrClownForPlayer::OFFSET_UNK_D78, 0xFFFF_FFFF);
+        abi_call2!(0x8007_F810, this + DaJrClownForPlayer::OFFSET_BG_COLLISION, 0xFFFF_FFFF);
         abi_call2!(0x800A_2F40, this, 0);
         if free > 0 {
             abi_call1!(0x8016_2920, this);
@@ -147,7 +147,7 @@ pub unsafe fn fn_806a3100(this: usize) -> u32 {
         0.0,
         0.0,
         rate * platform::read_f32(crate::platform::rel(0x807C_A370)),
-        (this + DaJrClownForPlayer::OFFSET_UNK_D78) as u32,
+        (this + DaJrClownForPlayer::OFFSET_BG_COLLISION) as u32,
         this as u32,
         crate::platform::rel(0x806A_2CA0),
         0,
@@ -155,7 +155,7 @@ pub unsafe fn fn_806a3100(this: usize) -> u32 {
         1,
         DActor::at(this as usize).layer() as u32,
     );
-    abi_call1!(0x8007_F900, this + DaJrClownForPlayer::OFFSET_UNK_D78);
+    abi_call1!(0x8007_F900, this + DaJrClownForPlayer::OFFSET_BG_COLLISION);
 
     DaJrClownForPlayer::at(this).set_unk_d54(0);
     DaJrClownForPlayer::at(this).set_unk_d58(0xFFFF_FFF0);
@@ -350,16 +350,16 @@ pub unsafe fn fn_806a3700(this: usize, other: usize) -> u32 {
     );
     DaJrClownForPlayer::at(this).set_unk_e94(0);
 
-    let mut animation = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, this + DaJrClownForPlayer::OFFSET_UNK_540, crate::platform::rel(0x807F_27E8u32))]);
+    let mut animation = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, this + DaJrClownForPlayer::OFFSET_RES_FILE, crate::platform::rel(0x807F_27E8u32))]);
     abi_call4!(
         0x8016_51F0,
-        this + DaJrClownForPlayer::OFFSET_UNK_584,
+        this + DaJrClownForPlayer::OFFSET_CHR_ANIM,
         this + DaJrClownForPlayer::OFFSET_UNK_544,
         animation.as_mut_ptr() as u32,
         1
     );
-    call_f32_u32x2(0x8016_9F80, 0.0, (this + DaJrClownForPlayer::OFFSET_UNK_544) as u32, (this + DaJrClownForPlayer::OFFSET_UNK_584) as u32);
-    call_f32_u32(0x8016_80E0, 1.0, (this + DaJrClownForPlayer::OFFSET_UNK_584) as u32);
+    call_f32_u32x2(0x8016_9F80, 0.0, (this + DaJrClownForPlayer::OFFSET_UNK_544) as u32, (this + DaJrClownForPlayer::OFFSET_CHR_ANIM) as u32);
+    call_f32_u32(0x8016_80E0, 1.0, (this + DaJrClownForPlayer::OFFSET_CHR_ANIM) as u32);
 
     let mut position = crate::platform::GuestLocal::new( [
         DBaseActor::at(this as usize).pos().x(),
@@ -711,11 +711,11 @@ pub unsafe fn fn_806a3dd0(this: usize) -> u32 {
 /// # Confidence
 /// high - the four rate constants and both animation writes are literal.
 pub unsafe fn fn_806a4030(this: usize, mode: i32) {
-    let mut animation = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A200, this + DaJrClownForPlayer::OFFSET_UNK_540, crate::platform::rel(0x807F_27F0u32))]);
+    let mut animation = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A200, this + DaJrClownForPlayer::OFFSET_RES_FILE, crate::platform::rel(0x807F_27F0u32))]);
     DaJrClownForPlayer::at(this).set_unk_5e8(animation[0]);
     abi_call5!(
         0x8016_6BD0,
-        this + DaJrClownForPlayer::OFFSET_UNK_5EC,
+        this + DaJrClownForPlayer::OFFSET_TEX_PAT_ANIM,
         this + DaJrClownForPlayer::OFFSET_UNK_544,
         animation.as_mut_ptr() as u32,
         0,
@@ -729,8 +729,8 @@ pub unsafe fn fn_806a4030(this: usize, mode: i32) {
         3 => 3.0,
         _ => 0.0,
     };
-    call_f32_u32x2(0x8016_6EF0, rate, (this + DaJrClownForPlayer::OFFSET_UNK_5EC) as u32, 0);
-    call_f32_u32x2(0x8016_6F10, 0.0, (this + DaJrClownForPlayer::OFFSET_UNK_5EC) as u32, 0);
+    call_f32_u32x2(0x8016_6EF0, rate, (this + DaJrClownForPlayer::OFFSET_TEX_PAT_ANIM) as u32, 0);
+    call_f32_u32x2(0x8016_6F10, 0.0, (this + DaJrClownForPlayer::OFFSET_TEX_PAT_ANIM) as u32, 0);
 }
 
 /// Scans the profile-`299`, `0x129` and `0xD` actor lists for anything the
@@ -1015,7 +1015,7 @@ pub unsafe fn fn_806a5340(this: usize) {
     DBaseActor::at(this as usize).set_accel(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_A390))));
     DBaseActor::at(this as usize).set_gravity(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_A3F8)))); // -0.4f
     DaJrClownForPlayer::at(this).set_unk_e8c(1);
-    abi_call1!(0x8007_F950, this + DaJrClownForPlayer::OFFSET_UNK_D78);
+    abi_call1!(0x8007_F950, this + DaJrClownForPlayer::OFFSET_BG_COLLISION);
     DaJrClownForPlayer::at(this).set_unk_e94(0);
     DActor::at(this as usize).set_action_state(1);
     let rider = DaJrClownForPlayer::at(this).unk_738() as usize;

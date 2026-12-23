@@ -1,0 +1,14 @@
+{
+  "name": "dWmEnPath_c",
+  "base": null,
+  "size": 1288,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 1284,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_504"
+    }
+  ]
+}

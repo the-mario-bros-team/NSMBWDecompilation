@@ -1,0 +1,82 @@
+{
+  "name": "daWmToride_c",
+  "base": "dWmDemoActor_c",
+  "size": 728,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 388,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_184"
+    },
+    {
+      "offset": 392,
+      "size": 28,
+      "type": "dHeapAllocator_c",
+      "name": "heap_allocator",
+      "note": "constructed by 0x80069020 in the constructor"
+    },
+    {
+      "offset": 420,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1a4"
+    },
+    {
+      "offset": 424,
+      "size": 12,
+      "type": "m3d::smdl_c",
+      "name": "model",
+      "note": "constructed by 0x8016A2F0 in the constructor"
+    },
+    {
+      "offset": 476,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_1dc"
+    },
+    {
+      "offset": 660,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_294"
+    },
+    {
+      "offset": 664,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_298"
+    },
+    {
+      "offset": 668,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_29c"
+    },
+    {
+      "offset": 700,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2bc"
+    },
+    {
+      "offset": 704,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_2c0"
+    },
+    {
+      "offset": 708,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_2c4"
+    },
+    {
+      "offset": 724,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_2d4"
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "name": "m3dCapture_c",
+  "base": null,
+  "size": 60,
+  "vptr": 0,
+  "fields": [
+    {
+      "offset": 36,
+      "size": 4,
+      "type": "u32",
+      "name": "buffer",
+      "note": "texture memory from the allocator"
+    },
+    {
+      "offset": 40,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_28"
+    },
+    {
+      "offset": 44,
+      "size": 2,
+      "type": "u16",
+      "name": "width"
+    },
+    {
+      "offset": 46,
+      "size": 2,
+      "type": "u16",
+      "name": "height"
+    },
+    {
+      "offset": 48,
+      "size": 4,
+      "type": "u32",
+      "name": "format",
+      "note": "_GXTexFmt"
+    },
+    {
+      "offset": 52,
+      "size": 4,
+      "type": "u32",
+      "name": "filter",
+      "note": "_GXTexFilter"
+    },
+    {
+      "offset": 56,
+      "size": 1,
+      "type": "u8",
+      "name": "halve"
+    }
+  ]
+}

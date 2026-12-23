@@ -1,0 +1,20 @@
+{
+  "name": "dWmEnemy_c",
+  "base": null,
+  "size": 1736,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4"
+    },
+    {
+      "offset": 1732,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6c4"
+    }
+  ]
+}

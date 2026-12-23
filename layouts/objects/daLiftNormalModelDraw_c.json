@@ -1,0 +1,19 @@
+{
+  "name": "daLiftNormalModelDraw_c",
+  "base": "",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 286,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_11e"
+    },
+    {
+      "offset": 300,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_12c"
+    }
+  ]
+}

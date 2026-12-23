@@ -1,0 +1,14 @@
+{
+  "name": "sEventSlotOwner_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 344,
+      "size": 4,
+      "type": "u32",
+      "name": "event_slot_counter",
+      "evidence": "s32 counter tested against 8 and cleared (fn_800a7d30)"
+    }
+  ]
+}

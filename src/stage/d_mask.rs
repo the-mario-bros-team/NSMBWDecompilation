@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DMask};
 use crate::game::stage::*;
 
 
@@ -74,9 +75,10 @@ pub unsafe fn fn_800cab10(index: u32) {
 /// # Confidence
 /// high - three literal stores.
 pub unsafe fn fn_800cb470(this: usize) {
+    let mask = DMask::at(this);
     write_u32(this, 0x8031_7768);
-    write_u32(this + 4, 0);
-    write_u32(this + 8, 0);
+    mask.set_unk_4(0);
+    mask.set_unk_8(0);
 }
 
 // ---------------------------------------------------------------------------
@@ -109,7 +111,7 @@ pub unsafe fn fn_800cb470(this: usize) {
 /// here as `void`, so the returned handle is taken from the call's `r3`.
 pub unsafe fn fn_800cb630(this: usize, index: u32) {
     let handle = platform::call1(0x800C_AB10, index);
-    write_u32(read_u32(this + 4) as usize + 8, handle);
+    write_u32(DMask::at(this).unk_4() as usize + 8, handle);
 }
 
 // ---------------------------------------------------------------------------
@@ -179,8 +181,9 @@ pub unsafe fn fn_800cc650(this: usize, size: i32) -> usize {
 /// # Confidence
 /// high - both dispatches and the null guard are literal.
 pub unsafe fn fn_800cb5d0(this: usize) {
-    call_vtable_slot1(read_u32(this + 4) as usize, 0x14);
-    let second = read_u32(this + 8) as usize;
+    let mask = DMask::at(this);
+    call_vtable_slot1(mask.unk_4() as usize, 0x14);
+    let second = mask.unk_8() as usize;
     if second != 0 {
         call_vtable_slot1(second, 0x14);
     }
@@ -221,7 +224,7 @@ pub unsafe fn fn_800cb5d0(this: usize) {
 pub unsafe fn fn_800cb5b0(this: usize) {
     // r3 = the object at `*(this+4)+0xC`; its vtable's slot 8, tail-called
     // with that object as `this`.
-    let object = read_u32(read_u32(this + 4) as usize + 0xc);
+    let object = read_u32(DMask::at(this).unk_4() as usize + 0xc);
     let vtable = read_u32(object as usize) as usize;
     let function = read_u32(vtable + 8) as usize;
     platform::call1(function, object);

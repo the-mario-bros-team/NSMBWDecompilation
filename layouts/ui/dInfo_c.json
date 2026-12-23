@@ -299,18 +299,39 @@
       "evidence": "clear_entries 0x800BB170 clears each"
     },
     {
-      "offset": 996,
+      "offset": 976,
       "size": 4,
       "type": "u32",
+      "name": "unk_3d0",
+      "evidence": "stw at 0x800C9AD0 and 0x800C9BF4"
+    },
+    {
+      "offset": 980,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3d4",
+      "evidence": "stw at 0x800C9AD4 and 0x800C9C04"
+    },
+    {
+      "offset": 986,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_3da",
+      "evidence": "stb at 0x800C9BDC"
+    },
+    {
+      "offset": 996,
+      "size": 4,
+      "type": "i32",
       "name": "unk_3e4",
-      "evidence": "accessed through the pointer"
+      "evidence": "lwz at 0x800B5050, compared with cmpwi at 0x800B5058"
     },
     {
       "offset": 1000,
       "size": 4,
-      "type": "u32",
+      "type": "i32",
       "name": "unk_3e8",
-      "evidence": "accessed through the pointer"
+      "evidence": "lwz at 0x800B5054, compared with cmpwi"
     },
     {
       "offset": 1004,

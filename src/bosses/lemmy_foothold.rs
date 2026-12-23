@@ -70,17 +70,17 @@ pub unsafe fn fn_806c5d80() -> usize {
 pub unsafe fn fn_806c62d0(actor: usize) -> u32 {
     abi_call1!(0x8009_4E80, actor);
     platform::write_u32(actor + DaLemmyFoothold::OFFSET_VPTR, crate::platform::rel(0x807F_8A10));
-    abi_call1!(0x8006_9020, actor + DaLemmyFoothold::OFFSET_UNK_524);
-    DaLemmyFoothold::at(actor).set_unk_540(0);
-    abi_call1!(0x8016_9CD0, actor + DaLemmyFoothold::OFFSET_UNK_544);
+    abi_call1!(0x8006_9020, actor + DaLemmyFoothold::OFFSET_ALLOCATOR_524);
+    DaLemmyFoothold::at(actor).set_res_file(0);
+    abi_call1!(0x8016_9CD0, actor + DaLemmyFoothold::OFFSET_MODEL);
     DaLemmyFoothold::at(actor).set_unk_584(0);
-    DaLemmyFoothold::at(actor).set_unk_588(0x8032_95D8);
+    DaLemmyFoothold::at(actor).set_tex_srt_anim(0x8032_95D8);
     DaLemmyFoothold::at(actor).set_unk_58c(0);
     DaLemmyFoothold::at(actor).set_unk_590(0);
-    abi_call1!(0x8016_A5E0, actor + DaLemmyFoothold::OFFSET_UNK_594);
+    abi_call1!(0x8016_A5E0, actor + DaLemmyFoothold::OFFSET_ALLOCATOR_594);
     DaLemmyFoothold::at(actor).set_unk_5b0(0);
-    DaLemmyFoothold::at(actor).set_unk_588(0x8032_9578);
-    abi_call1!(0x8007_F7A0, actor + DaLemmyFoothold::OFFSET_UNK_5C0);
+    DaLemmyFoothold::at(actor).set_tex_srt_anim(0x8032_9578);
+    abi_call1!(0x8007_F7A0, actor + DaLemmyFoothold::OFFSET_BG_COLLISION);
     actor as u32
 }
 
@@ -332,7 +332,7 @@ pub unsafe fn fn_806c62c0() -> u32 {
 pub unsafe fn fn_806c6480(actor: usize) {
     abi_call5!(
         0x8006_90C0,
-        actor + DaLemmyFoothold::OFFSET_UNK_524,
+        actor + DaLemmyFoothold::OFFSET_ALLOCATOR_524,
         0xFFFF_FFFF,
         platform::read_u32(0x8037_7C48),
         0,
@@ -344,50 +344,50 @@ pub unsafe fn fn_806c6480(actor: usize) {
         crate::platform::rel(0x807F_89E4u32),
         crate::platform::rel(0x807F_89C8u32)
     );
-    DaLemmyFoothold::at(actor).set_unk_540(resource);
+    DaLemmyFoothold::at(actor).set_res_file(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + DaLemmyFoothold::OFFSET_UNK_540, crate::platform::rel(0x807F_89E4u32));
+    let model = abi_call2!(0x8023_9E30, actor + DaLemmyFoothold::OFFSET_RES_FILE, crate::platform::rel(0x807F_89E4u32));
     let mut binding = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
         0x8016_9D90,
-        actor + DaLemmyFoothold::OFFSET_UNK_544,
+        actor + DaLemmyFoothold::OFFSET_MODEL,
         binding.as_mut_ptr() as u32,
-        actor + DaLemmyFoothold::OFFSET_UNK_524,
+        actor + DaLemmyFoothold::OFFSET_ALLOCATOR_524,
         0x24,
         1,
         0
     );
-    abi_call1!(0x8006_4BF0, actor + DaLemmyFoothold::OFFSET_UNK_544);
+    abi_call1!(0x8006_4BF0, actor + DaLemmyFoothold::OFFSET_MODEL);
 
-    let mut clip = crate::platform::GuestLocal::new( abi_call2!(0x8023_A270, actor + DaLemmyFoothold::OFFSET_UNK_540, crate::platform::rel(0x807F_89E4u32)));
+    let mut clip = crate::platform::GuestLocal::new( abi_call2!(0x8023_A270, actor + DaLemmyFoothold::OFFSET_RES_FILE, crate::platform::rel(0x807F_89E4u32)));
     DaLemmyFoothold::at(actor).set_unk_584(*clip);
     let mut model_copy = crate::platform::GuestLocal::new( model);
     abi_call6!(
         0x8016_7420,
-        actor + DaLemmyFoothold::OFFSET_UNK_588,
+        actor + DaLemmyFoothold::OFFSET_TEX_SRT_ANIM,
         (model_copy.as_mut_ptr() as *mut u32) as u32,
         (clip.as_mut_ptr() as *mut u32) as u32,
-        actor + DaLemmyFoothold::OFFSET_UNK_524,
+        actor + DaLemmyFoothold::OFFSET_ALLOCATOR_524,
         0,
         1
     );
     let mut clip_copy = crate::platform::GuestLocal::new( DaLemmyFoothold::at(actor).unk_584());
     abi_call5!(
         0x8016_7800,
-        actor + DaLemmyFoothold::OFFSET_UNK_588,
-        actor + DaLemmyFoothold::OFFSET_UNK_544,
+        actor + DaLemmyFoothold::OFFSET_TEX_SRT_ANIM,
+        actor + DaLemmyFoothold::OFFSET_MODEL,
         (clip_copy.as_mut_ptr() as *mut u32) as u32,
         0,
         0
     );
-    vmethod1(actor + DaLemmyFoothold::OFFSET_UNK_544, 0x18, (actor + DaLemmyFoothold::OFFSET_UNK_588) as u32);
+    vmethod1(actor + DaLemmyFoothold::OFFSET_MODEL, 0x18, (actor + DaLemmyFoothold::OFFSET_TEX_SRT_ANIM) as u32);
     call_f32_u32x2(
         0x8016_7B40,
         platform::read_f32(crate::platform::rel(0x807C_B080)),
-        (actor + DaLemmyFoothold::OFFSET_UNK_588) as u32,
+        (actor + DaLemmyFoothold::OFFSET_TEX_SRT_ANIM) as u32,
         0,
     );
-    abi_call1!(0x8006_90E0, actor + DaLemmyFoothold::OFFSET_UNK_524);
+    abi_call1!(0x8006_90E0, actor + DaLemmyFoothold::OFFSET_ALLOCATOR_524);
 }
 
 /// Runs the Lemmy axle frame update.
@@ -415,7 +415,7 @@ pub unsafe fn fn_806c6480(actor: usize) {
 pub unsafe fn fn_806c6680(actor: usize) -> u32 {
     vmethod0(actor + DActorMultiState::OFFSET_STATE_MGR, 0x10);
     actor_method0(actor, 0x2AC);
-    abi_call1!(0x8007_FDA0, actor + DaLemmyFoothold::OFFSET_UNK_5C0);
+    abi_call1!(0x8007_FDA0, actor + DaLemmyFoothold::OFFSET_BG_COLLISION);
     1
 }
 
@@ -441,6 +441,6 @@ pub unsafe fn fn_806c6680(actor: usize) -> u32 {
 /// # Confidence
 /// high - the field and the call are literal.
 pub unsafe fn fn_806c6770(actor: usize) -> u32 {
-    abi_call1!(0x8007_F950, actor + DaLemmyFoothold::OFFSET_UNK_5C0);
+    abi_call1!(0x8007_F950, actor + DaLemmyFoothold::OFFSET_BG_COLLISION);
     1
 }

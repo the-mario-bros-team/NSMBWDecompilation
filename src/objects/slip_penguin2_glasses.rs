@@ -7,6 +7,8 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DBaseActor};
+use crate::game::layouts::{DaSlipPenguin2Glasses};
 
 
 /// Copies the transform block into the layout block, then re-applies the two
@@ -46,20 +48,20 @@ pub unsafe fn fn_8073a6e0(actor: usize) {
 
     for offset in 0..12usize {
         let value = platform::read_u32(actor + 0x430 + offset * 4);
-        platform::write_u32(actor + 0x7C + offset * 4, value);
+        platform::write_u32(actor + DBaseActor::OFFSET_MATRIX + offset * 4, value);
     }
-    platform::write_u32(actor + 0x88, crate::game::layouts::DBaseActor::at(actor as usize).pos().x().to_bits());
+    DaSlipPenguin2Glasses::at(actor).set_unk_88(crate::game::layouts::DBaseActor::at(actor as usize).pos().x().to_bits());
 
     let mut pitch = crate::platform::GuestLocal::new( [0u16; 8]);
     pitch[0] = crate::game::layouts::DBaseActor::at(actor as usize).angle().y() as u16;
 
-    platform::write_u32(actor + 0x98, crate::game::layouts::DBaseActor::at(actor as usize).pos().y().to_bits());
-    platform::write_u32(actor + 0xA8, crate::game::layouts::DBaseActor::at(actor as usize).pos().z().to_bits());
-    abi_call2!(0x8016_EDD0, actor + 0x7C, pitch.as_ptr() as u32);
+    DaSlipPenguin2Glasses::at(actor).set_unk_98(crate::game::layouts::DBaseActor::at(actor as usize).pos().y().to_bits());
+    DaSlipPenguin2Glasses::at(actor).set_unk_a8(crate::game::layouts::DBaseActor::at(actor as usize).pos().z().to_bits());
+    abi_call2!(0x8016_EDD0, actor + DBaseActor::OFFSET_MATRIX, pitch.as_ptr() as u32);
 
     let mut yaw = crate::platform::GuestLocal::new( [0u16; 2]);
     yaw[0] = crate::game::layouts::DBaseActor::at(actor as usize).angle().z() as u16;
-    abi_call2!(0x8016_EEF0, actor + 0x7C, yaw.as_ptr() as u32);
+    abi_call2!(0x8016_EEF0, actor + DBaseActor::OFFSET_MATRIX, yaw.as_ptr() as u32);
 }
 
 
@@ -94,7 +96,7 @@ pub unsafe fn fn_8073a2f0() -> usize {
         abi_call1!(0x8006_6FC0, actor);
         platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(0x8080_E490));
         abi_call1!(0x8006_9020, actor + 0x3D0);
-        platform::write_u32(actor + 0x3EC, 0);
+        DaSlipPenguin2Glasses::at(actor).set_unk_3ec(0);
         abi_call1!(0x8016_9CD0, actor + 0x3F0);
     }
     actor
@@ -140,9 +142,9 @@ pub unsafe fn fn_8073a360(actor: usize) {
         crate::platform::rel(0x8080_E470u32),
         crate::platform::rel(0x8080_E45Cu32)
     );
-    platform::write_u32(actor + 0x3EC, resource);
+    DaSlipPenguin2Glasses::at(actor).set_unk_3ec(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + 0x3EC, crate::platform::rel(0x8080_E480u32));
+    let model = abi_call2!(0x8023_9E30, actor + DaSlipPenguin2Glasses::OFFSET_UNK_3EC, crate::platform::rel(0x8080_E480u32));
     let mut model_binding = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
         0x8016_9D90,
@@ -215,59 +217,9 @@ pub unsafe fn fn_8073aa10(object: usize, free: i32) -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x18`.
-///
-/// # Original
-/// - Ghidra: `FUN_8073ab30` at `0x8073AB30` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/8073ab30_FUN_8073ab30.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0x18` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0x18` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
-/// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_8073ab30(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
-
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x24`.
-///
-/// # Original
-/// - Ghidra: `FUN_8073ab60` at `0x8073AB60` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/8073ab60_FUN_8073ab60.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0x24` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0x24` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
-/// body; the callee is the shipped `0x802DCBFC` dispatcher.
 
 /// Forwards both register arguments to the interface embedded at
 /// `interface + 0x24`.
