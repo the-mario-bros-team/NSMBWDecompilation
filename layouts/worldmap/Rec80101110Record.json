@@ -1,0 +1,17 @@
+{
+  "name": "Rec80101110Record",
+  "fields": [
+    {
+      "offset": 337,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_151"
+    },
+    {
+      "offset": 338,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_152"
+    }
+  ]
+}

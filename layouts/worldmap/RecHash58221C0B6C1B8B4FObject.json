@@ -1,0 +1,17 @@
+{
+  "name": "RecHash58221C0B6C1B8B4FObject",
+  "fields": [
+    {
+      "offset": 464,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_1d0"
+    },
+    {
+      "offset": 468,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_1d4"
+    }
+  ]
+}
