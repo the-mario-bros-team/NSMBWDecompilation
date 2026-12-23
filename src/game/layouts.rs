@@ -13820,6 +13820,56 @@ impl DaEnBaramakiGesso {
     #[inline] pub unsafe fn set_placement_mode(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_PLACEMENT_MODE, v) }
 }
 
+/// `daEnBigTogetekkyu_c` : `dEn_c`
+#[derive(Clone, Copy)]
+pub struct DaEnBigTogetekkyu { pub addr: u32 }
+impl DaEnBigTogetekkyu {
+    pub const SIZE: usize = 0x798;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
+    pub const OFFSET_MODEL_LOADER: usize = 0x524;
+    #[inline] pub fn model_loader_addr(&self) -> u32 { self.addr + Self::OFFSET_MODEL_LOADER as u32 }
+    pub const OFFSET_MODEL: usize = 0x540;
+    #[inline] pub unsafe fn model(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_MODEL) }
+    #[inline] pub unsafe fn set_model(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_MODEL, v) }
+    pub const OFFSET_ANIM_HOLDER: usize = 0x544;
+    #[inline] pub fn anim_holder_addr(&self) -> u32 { self.addr + Self::OFFSET_ANIM_HOLDER as u32 }
+    pub const OFFSET_UNK_560: usize = 0x560;
+    #[inline] pub unsafe fn unk_560(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_560) }
+    #[inline] pub unsafe fn set_unk_560(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_560, v) }
+    pub const OFFSET_LATCH: usize = 0x564;
+    #[inline] pub unsafe fn latch(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_LATCH) }
+    #[inline] pub unsafe fn set_latch(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_LATCH, v) }
+    pub const OFFSET_PAIR_GUARD: usize = 0x568;
+    #[inline] pub unsafe fn pair_guard(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_PAIR_GUARD) }
+    #[inline] pub unsafe fn set_pair_guard(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_PAIR_GUARD, v) }
+    pub const OFFSET_AUX_OBJECT: usize = 0x56c;
+    #[inline] pub fn aux_object_addr(&self) -> u32 { self.addr + Self::OFFSET_AUX_OBJECT as u32 }
+    pub const OFFSET_EFFECT_HELPER: usize = 0x65c;
+    #[inline] pub fn effect_helper_addr(&self) -> u32 { self.addr + Self::OFFSET_EFFECT_HELPER as u32 }
+    pub const OFFSET_UNK_770: usize = 0x770;
+    #[inline] pub unsafe fn unk_770(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_770) }
+    #[inline] pub unsafe fn set_unk_770(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_770, v) }
+    pub const OFFSET_UNK_774: usize = 0x774;
+    #[inline] pub unsafe fn unk_774(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_774) }
+    #[inline] pub unsafe fn set_unk_774(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_774, v) }
+    pub const OFFSET_UNK_778: usize = 0x778;
+    #[inline] pub unsafe fn unk_778(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_778) }
+    #[inline] pub unsafe fn set_unk_778(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_778, v) }
+    pub const OFFSET_UNK_779: usize = 0x779;
+    #[inline] pub unsafe fn unk_779(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_779) }
+    #[inline] pub unsafe fn set_unk_779(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_779, v) }
+    pub const OFFSET_UNK_77C: usize = 0x77c;
+    #[inline] pub unsafe fn unk_77c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_77C) }
+    #[inline] pub unsafe fn set_unk_77c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_77C, v) }
+    pub const OFFSET_UNK_780: usize = 0x780;
+    #[inline] pub unsafe fn unk_780(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_780) }
+    #[inline] pub unsafe fn set_unk_780(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_780, v) }
+}
+
 /// `daEnBirikyu_c` : `dEn_c`
 #[derive(Clone, Copy)]
 pub struct DaEnBirikyu { pub addr: u32 }
@@ -16923,6 +16973,19 @@ impl TeresaTargetPoint {
     pub const OFFSET_POINT_Y: usize = 0x4;
     #[inline] pub unsafe fn point_y(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_POINT_Y) }
     #[inline] pub unsafe fn set_point_y(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_POINT_Y, v) }
+}
+
+/// `togetekkyuContact_c`
+#[derive(Clone, Copy)]
+pub struct TogetekkyuContact { pub addr: u32 }
+impl TogetekkyuContact {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_OTHER: usize = 0x4;
+    #[inline] pub unsafe fn other(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_OTHER) }
+    #[inline] pub unsafe fn set_other(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_OTHER, v) }
 }
 
 /// `daEnJellyFishLight_c`
@@ -26675,6 +26738,25 @@ mod tests {
     }
 
     #[test]
+    fn da_en_big_togetekkyu_c_layout() {
+        assert_eq!(DaEnBigTogetekkyu::SIZE, 0x798);
+        assert_eq!(DaEnBigTogetekkyu::OFFSET_MODEL_LOADER, 0x524);
+        assert_eq!(DaEnBigTogetekkyu::OFFSET_MODEL, 0x540);
+        assert_eq!(DaEnBigTogetekkyu::OFFSET_ANIM_HOLDER, 0x544);
+        assert_eq!(DaEnBigTogetekkyu::OFFSET_UNK_560, 0x560);
+        assert_eq!(DaEnBigTogetekkyu::OFFSET_LATCH, 0x564);
+        assert_eq!(DaEnBigTogetekkyu::OFFSET_PAIR_GUARD, 0x568);
+        assert_eq!(DaEnBigTogetekkyu::OFFSET_AUX_OBJECT, 0x56c);
+        assert_eq!(DaEnBigTogetekkyu::OFFSET_EFFECT_HELPER, 0x65c);
+        assert_eq!(DaEnBigTogetekkyu::OFFSET_UNK_770, 0x770);
+        assert_eq!(DaEnBigTogetekkyu::OFFSET_UNK_774, 0x774);
+        assert_eq!(DaEnBigTogetekkyu::OFFSET_UNK_778, 0x778);
+        assert_eq!(DaEnBigTogetekkyu::OFFSET_UNK_779, 0x779);
+        assert_eq!(DaEnBigTogetekkyu::OFFSET_UNK_77C, 0x77c);
+        assert_eq!(DaEnBigTogetekkyu::OFFSET_UNK_780, 0x780);
+    }
+
+    #[test]
     fn da_en_birikyu_c_layout() {
         assert_eq!(DaEnBirikyu::SIZE, 0x730);
         assert_eq!(DaEnBirikyu::OFFSET_HEAP_ALLOCATOR, 0x524);
@@ -27806,6 +27888,11 @@ mod tests {
     fn teresa_target_point_c_layout() {
         assert_eq!(TeresaTargetPoint::OFFSET_POINT_X, 0x0);
         assert_eq!(TeresaTargetPoint::OFFSET_POINT_Y, 0x4);
+    }
+
+    #[test]
+    fn togetekkyu_contact_c_layout() {
+        assert_eq!(TogetekkyuContact::OFFSET_OTHER, 0x4);
     }
 
     #[test]
