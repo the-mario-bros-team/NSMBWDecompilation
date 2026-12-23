@@ -15628,22 +15628,6 @@ impl DRemoconMngDConnect {
     #[inline] pub unsafe fn set_unk_10(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_10, v) }
 }
 
-/// `dReset_Manage_c`
-#[derive(Clone, Copy)]
-pub struct DResetManage { pub addr: u32 }
-impl DResetManage {
-    pub const SIZE: usize = 0x10;
-    #[inline] pub fn addr(&self) -> u32 { self.addr }
-    /// The view of the object at `addr`.
-    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
-    pub const OFFSET_UNK_08: usize = 0x8;
-    #[inline] pub unsafe fn unk_08(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_UNK_08) }
-    #[inline] pub unsafe fn set_unk_08(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_UNK_08, v) }
-    pub const OFFSET_UNK_0C: usize = 0xc;
-    #[inline] pub unsafe fn unk_0c(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_UNK_0C) }
-    #[inline] pub unsafe fn set_unk_0c(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_UNK_0C, v) }
-}
-
 /// `dRomFontMgr_c`
 #[derive(Clone, Copy)]
 pub struct DRomFontMgr { pub addr: u32 }
@@ -17193,21 +17177,6 @@ impl DBgCtr {
     #[inline] pub unsafe fn set_owner_serial(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_OWNER_SERIAL, v) }
 }
 
-/// `GXRenderModeObj`
-#[derive(Clone, Copy)]
-pub struct GXRenderModeObj { pub addr: u32 }
-impl GXRenderModeObj {
-    #[inline] pub fn addr(&self) -> u32 { self.addr }
-    /// The view of the object at `addr`.
-    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
-    pub const OFFSET_WIDTH: usize = 0x4;
-    #[inline] pub unsafe fn width(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_WIDTH) }
-    #[inline] pub unsafe fn set_width(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_WIDTH, v) }
-    pub const OFFSET_HEIGHT: usize = 0x6;
-    #[inline] pub unsafe fn height(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_HEIGHT) }
-    #[inline] pub unsafe fn set_height(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_HEIGHT, v) }
-}
-
 /// `dCdFile_c`
 #[derive(Clone, Copy)]
 pub struct DCdFile { pub addr: u32 }
@@ -17352,18 +17321,6 @@ impl DGameKey {
     #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
     pub const OFFSET_CORES: usize = 0x4;
     #[inline] pub fn cores(&self) -> u32 { self.addr + Self::OFFSET_CORES as u32 }
-}
-
-/// `dHbm_Manage_c`
-#[derive(Clone, Copy)]
-pub struct DHbmManage { pub addr: u32 }
-impl DHbmManage {
-    #[inline] pub fn addr(&self) -> u32 { self.addr }
-    /// The view of the object at `addr`.
-    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
-    pub const OFFSET_UNK_1D0: usize = 0x1d0;
-    #[inline] pub unsafe fn unk_1d0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_1D0) }
-    #[inline] pub unsafe fn set_unk_1d0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_1D0, v) }
 }
 
 /// `dInfo_StartGameInfo_s`
@@ -24773,13 +24730,6 @@ mod tests {
     }
 
     #[test]
-    fn d_reset_manage_c_layout() {
-        assert_eq!(DResetManage::SIZE, 0x10);
-        assert_eq!(DResetManage::OFFSET_UNK_08, 0x8);
-        assert_eq!(DResetManage::OFFSET_UNK_0C, 0xc);
-    }
-
-    #[test]
     fn d_rom_font_mgr_c_layout() {
         assert_eq!(DRomFontMgr::SIZE, 0x24);
         assert_eq!(DRomFontMgr::OFFSET_RESOURCE, 0x1c);
@@ -25367,12 +25317,6 @@ mod tests {
     }
 
     #[test]
-    fn gx_render_mode_obj_layout() {
-        assert_eq!(GXRenderModeObj::OFFSET_WIDTH, 0x4);
-        assert_eq!(GXRenderModeObj::OFFSET_HEIGHT, 0x6);
-    }
-
-    #[test]
     fn d_cd_file_c_layout() {
         assert_eq!(DCdFile::SIZE, 0x3b0);
         assert_eq!(DCdFile::OFFSET_COURSE_NO, 0x4);
@@ -25428,11 +25372,6 @@ mod tests {
     fn d_game_key_c_layout() {
         assert_eq!(DGameKey::SIZE, 0x14);
         assert_eq!(DGameKey::OFFSET_CORES, 0x4);
-    }
-
-    #[test]
-    fn d_hbm_manage_c_layout() {
-        assert_eq!(DHbmManage::OFFSET_UNK_1D0, 0x1d0);
     }
 
     #[test]

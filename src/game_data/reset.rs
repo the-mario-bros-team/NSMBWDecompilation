@@ -235,7 +235,7 @@ pub unsafe fn fn_80108180(this: usize) -> u32 {
     let mut ready = false;
     if manage.fade_out_requested() == 0 {
         let state = call0_u32(FUN_80109340) as usize;
-        if DHbmManage::at(state).unk_1d0() != 2 {
+        if DHbmManage::at(state).state() != 2 {
             ready = true;
         }
     }
