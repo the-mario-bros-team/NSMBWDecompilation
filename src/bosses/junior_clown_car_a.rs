@@ -344,12 +344,12 @@ pub unsafe fn fn_80697d00(this: usize) -> u32 {
         // observed 0x80697D2C..0x80697D44: all three position words are read
         // and stored before the `+0x314` virtual call; only y is re-read and
         // reduced by the returned radius afterwards.
-        let x = platform::read_f32(actor + 0xAC);
-        let y = platform::read_f32(actor + 0xB0);
-        let z = platform::read_f32(actor + 0xB4);
+        let x = DBaseActor::at(actor).pos().x();
+        let y = DBaseActor::at(actor).pos().y();
+        let z = DBaseActor::at(actor).pos().z();
         let radius = actor_method0_f32(actor, 0x314);
         let point = crate::platform::GuestLocal::new( [x, y - radius, z]);
-        if abi_call3!(crate::platform::rel(0x8069_7DC0), this, point.as_ptr() as usize, actor + 0xE8) != 0 {
+        if abi_call3!(crate::platform::rel(0x8069_7DC0), this, point.as_ptr() as usize, actor + DBaseActor::OFFSET_SPEED) != 0 {
             return 1;
         }
         actor = abi_call2!(0x8016_2D50, 299, actor) as usize;
