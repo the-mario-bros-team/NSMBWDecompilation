@@ -186,7 +186,7 @@ pub unsafe fn init_lift_rot_half_80aba630(actor: usize) -> u32 {
 
     let vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     call2(
-        platform::read_u32(vtable + 0xD4) as usize,
+        platform::read_u32(vtable + crate::game::vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
         actor as u32,
         crate::platform::rel(W101_DAT_80B75590) as u32,
     );
@@ -354,7 +354,7 @@ pub unsafe fn execute_state_create_wait(actor: usize) {
     if DaEnLiftRotHalf::at(actor).child_id() != 0 {
         let vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         call2(
-            platform::read_u32(vtable + 0xD4) as usize,
+            platform::read_u32(vtable + crate::game::vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
             actor as u32,
             crate::platform::rel(W101_DAT_80B755D0) as u32,
         );

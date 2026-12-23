@@ -232,7 +232,7 @@ pub unsafe fn load_otasuke_info_layout_807a8db0(actor: usize) -> bool {
     if loaded != 0 {
         // observed: `otasukeInfo_18.brlyt` through the layout slot +0x14.
         let layout_vtable = otasuke_info.layout().sub_vtable() as usize;
-        let load_layout = platform::read_u32(layout_vtable + 0x14) as usize;
+        let load_layout = platform::read_u32(layout_vtable + crate::game::vslot::D2D_MULTI_BUILD) as usize;
         abi_call3!(load_layout, actor + DOtasukeInfo::OFFSET_LAYOUT, crate::platform::rel(0x8081_D644u32), 0);
         // observed: the `otasukeInfo_18_inWindow_brlan` set (7 entries).
         abi_call3!(0x800C_8FB0, actor + DOtasukeInfo::OFFSET_LAYOUT, crate::platform::rel(0x8081_D528u32), 7);

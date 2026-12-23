@@ -581,7 +581,7 @@ pub unsafe fn load_point_result_free_layout_8063a470(this: usize) -> u32 {
     // observed: the vtable word sits at this+0x78 and the slot at +0x14; the
     // receiver is the layout object at this+0x70.
     let vtable = point_result_date_file_free.layout().sub_vtable() as usize;
-    let swap_layout = platform::read_u32(vtable + 0x14) as usize;
+    let swap_layout = platform::read_u32(vtable + crate::game::vslot::D2D_MULTI_BUILD) as usize;
     abi_call3!(swap_layout, this + DPointResultDateFileFree::OFFSET_LAYOUT, crate::platform::rel(0x807D_FF3Cu32), 0);
     let handle = abi_call1!(0x8000_7220, this + DPointResultDateFileFree::OFFSET_LAYOUT);
     point_result_date_file_free.set_unk_244(handle);

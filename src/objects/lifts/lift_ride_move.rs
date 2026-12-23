@@ -251,7 +251,7 @@ pub unsafe fn execute_state_move_806d8b90(this: usize) {
     if (FBase::at(this).params() >> 12) & 0xF == 2 {
         // observed: slot `+0xE0` takes (f1 = x, f2 = radius, r3 = this).
         let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-        let function = platform::read_u32(vtable + 0xE0) as usize;
+        let function = platform::read_u32(vtable + crate::game::vslot::DA_LIFT_RIDE_MOVE_UPDATE_WATER_SPLASH_LATCH) as usize;
         call_f32x2_u32(
             function,
             crate::game::layouts::DBaseActor::at(this as usize).pos().x(),

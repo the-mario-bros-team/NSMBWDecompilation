@@ -175,7 +175,7 @@ pub unsafe fn execute_state_five_block_wait(actor: usize) {
     if call1(FN_80162D00, DaEnCoin::at(actor).object_handle()) == 0 {
         let vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         call2(
-            platform::read_u32(vtable + 0xD4) as usize,
+            platform::read_u32(vtable + crate::game::vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
             actor as u32,
             crate::platform::rel(W77_STATE_80B708A8),
         );

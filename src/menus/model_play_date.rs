@@ -526,7 +526,7 @@ pub unsafe fn model_play_date_execute_state_anime_end_wait(this: usize) {
     if abi_call2!(0x800C_9610, this + DModelPlayDate::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
         // observed: the layout vtable lives at `+0x70` while `this` is `+0x70`.
         let vtable = platform::read_u32(model_play_date.state_mgr_addr() as usize) as usize;
-        let enter = platform::read_u32(vtable + 0x18) as usize;
+        let enter = platform::read_u32(vtable + crate::game::vslot::S_STATE_MGR_ACQUIRE_DESCRIPTOR) as usize;
         abi_call2!(enter, this + DModelPlayDate::OFFSET_STATE_MGR, crate::platform::rel(0x8082_5A08u32));
     }
 }

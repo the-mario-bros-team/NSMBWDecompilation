@@ -310,7 +310,7 @@ pub unsafe fn init_prop_block_807263d0(actor: usize) -> u32 {
     DaPropBlock::at(actor).set_scale_x(1.0);
 
     let vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-    let dispatch = platform::read_u32(vtable + 0xD4) as usize;
+    let dispatch = platform::read_u32(vtable + crate::game::vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize;
     abi_call2!(dispatch, actor, crate::platform::rel(0x8083_0598u32));
 
     1
@@ -591,7 +591,7 @@ pub unsafe fn rebind_prop_holder_80726fc0(this: usize, holder: usize) {
     crate::game::layouts::DaPropBlock::at(this as usize).set_unk_76c(holder as u32);
 
     let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-    let dispatch = platform::read_u32(vtable + 0xD4) as usize;
+    let dispatch = platform::read_u32(vtable + crate::game::vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize;
     abi_call2!(dispatch, this, crate::platform::rel(0x8083_05D8u32));
 }
 
@@ -985,7 +985,7 @@ pub unsafe fn execute_state_carry_80727720(this: usize) {
         crate::game::layouts::DBaseActor::at(this as usize).set_gravity(platform::read_f32(crate::platform::rel(0x807C_D2A8)));
 
         let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-        let dispatch = platform::read_u32(vtable + 0xD4) as usize;
+        let dispatch = platform::read_u32(vtable + crate::game::vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize;
         abi_call2!(dispatch, this, crate::platform::rel(0x8083_0618u32));
 
         if !thrown {
@@ -1152,7 +1152,7 @@ pub unsafe fn execute_state_throw_80727a30(this: usize) {
             crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(0.0);
             crate::game::layouts::DaPropBlock::at(this as usize).set_unk_874(0);
             let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-            let dispatch = platform::read_u32(vtable + 0xD4) as usize;
+            let dispatch = platform::read_u32(vtable + crate::game::vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize;
             abi_call2!(dispatch, this, crate::platform::rel(0x8083_0598u32));
         }
     }

@@ -1155,7 +1155,7 @@ pub unsafe fn emit_warp_cannon_shot_effects_8074f600(this: usize) {
             if player != 0 {
                 abi_call2!(0x8013_FAA0, player, this + 0x684);
                 let vtable = platform::read_u32(player + DBase::OFFSET_VPTR) as usize;
-                let method = platform::read_u32(vtable + 0x134) as usize;
+                let method = platform::read_u32(vtable + crate::game::vslot::DA_PL_BASE_SET_DEMO_CANNON_WARP) as usize;
                 abi_call4!(method, player, i * 5, 0, 0);
             }
         }

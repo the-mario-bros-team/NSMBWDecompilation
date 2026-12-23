@@ -241,7 +241,7 @@ pub unsafe fn load_model_play_base_layout_806257e0(screen: usize) -> bool {
         // observed: the layout vtable word is read from `+0xB4`.
         let layout_vtable = model_play_base.layout().sub_vtable() as usize;
         abi_call3!(
-            platform::read_u32(layout_vtable + 0x14) as usize,
+            platform::read_u32(layout_vtable + crate::game::vslot::D2D_MULTI_BUILD) as usize,
             screen + DModelPlayBase::OFFSET_LAYOUT,
             crate::platform::rel(0x807D_AC18u32),
             0

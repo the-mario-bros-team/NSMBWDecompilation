@@ -72,7 +72,7 @@ pub unsafe fn execute_state_wait_80a6c2f0(actor: usize) {
         crate::game::layouts::DBaseActor::at(actor as usize).set_draw_enabled(true);
         let vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         call2(
-            platform::read_u32(vtable + 0xD4) as usize,
+            platform::read_u32(vtable + crate::game::vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
             actor as u32,
             crate::platform::rel(DAT_80B727B0) as u32,
         );

@@ -424,7 +424,7 @@ pub unsafe fn load_date_file_layout_8060f8b0(actor: usize) -> bool {
     if loaded != 0 {
         // observed: the vtable word is at +0x7C while `this` is +0x74.
         let vtable = date_file.layout().sub_vtable() as usize;
-        let load_layout = platform::read_u32(vtable + 0x14) as usize;
+        let load_layout = platform::read_u32(vtable + crate::game::vslot::D2D_MULTI_BUILD) as usize;
         abi_call3!(load_layout, actor + DDateFile::OFFSET_LAYOUT, crate::platform::rel(0x807D_4998u32), 0);
         // unknown: 0x800C8FB0 binds the `onDateFile` layout animation.
         abi_call3!(0x800C_8FB0, actor + DDateFile::OFFSET_LAYOUT, crate::platform::rel(0x807D_477Cu32), 7);

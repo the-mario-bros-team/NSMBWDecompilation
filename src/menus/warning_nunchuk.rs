@@ -217,7 +217,7 @@ pub unsafe fn warning_nunchuk_execute(this: usize) {
     // observed 0x80019094: `lbz +0x1E5; beq`.
     if warning.unk_1e5() != 0 {
         let scene_vtable = platform::read_u32(warning.state_mgr_addr() as usize) as usize;
-        let detach_scene = platform::read_u32(scene_vtable + 0x10) as usize;
+        let detach_scene = platform::read_u32(scene_vtable + crate::game::vslot::S_STATE_MGR_PUMP_STATE_MANAGER_WHILE_IDLE) as usize;
         // observed 0x800190A0: `lwzu r12,0x19c(r3)` leaves r3 = this + 0x19C
         // at the `bctrl`.
         let _ = call1(detach_scene, warning.state_mgr_addr());
@@ -225,7 +225,7 @@ pub unsafe fn warning_nunchuk_execute(this: usize) {
         let _ = call1(FN_800C9560, warning.layout().addr);
 
         let pane_vtable = warning.layout().sub_vtable() as usize;
-        let detach_pane = platform::read_u32(pane_vtable + 0x10) as usize;
+        let detach_pane = platform::read_u32(pane_vtable + crate::game::vslot::D2D_MULTI_COPY_TRANSLATED_MATRIX) as usize;
         let _ = call1(detach_pane, warning.layout().addr);
     }
 }
@@ -268,7 +268,7 @@ pub unsafe fn warning_nunchuk_execute_state_start_wait(this: usize) {
     );
 
     let vtable = platform::read_u32(warning.state_mgr_addr() as usize) as usize;
-    let notify = platform::read_u32(vtable + 0x18) as usize;
+    let notify = platform::read_u32(vtable + crate::game::vslot::S_STATE_MGR_ACQUIRE_DESCRIPTOR) as usize;
     let _ = call2(notify, warning.state_mgr_addr(), EVENT_80352338);
 }
 
@@ -299,7 +299,7 @@ pub unsafe fn warning_nunchuk_execute_state_open_anime_end_wait(this: usize) {
         return;
     }
     let vtable = platform::read_u32(warning.state_mgr_addr() as usize) as usize;
-    let notify = platform::read_u32(vtable + 0x18) as usize;
+    let notify = platform::read_u32(vtable + crate::game::vslot::S_STATE_MGR_ACQUIRE_DESCRIPTOR) as usize;
     let _ = call2(notify, warning.state_mgr_addr(), EVENT_80352378);
 }
 
@@ -330,7 +330,7 @@ pub unsafe fn warning_nunchuk_execute_state_exit_anime_end_wait(this: usize) {
         return;
     }
     let vtable = platform::read_u32(warning.state_mgr_addr() as usize) as usize;
-    let notify = platform::read_u32(vtable + 0x18) as usize;
+    let notify = platform::read_u32(vtable + crate::game::vslot::S_STATE_MGR_ACQUIRE_DESCRIPTOR) as usize;
     let _ = call2(notify, warning.state_mgr_addr(), EVENT_803522F8);
 }
 

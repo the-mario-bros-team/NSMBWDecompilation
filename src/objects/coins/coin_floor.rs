@@ -55,7 +55,7 @@ pub unsafe fn execute_state_floor_search(actor: usize) {
         crate::platform::in_frame(crate::platform::rel(0x80A4_3910u32), || place_floor_coin_model_80a43910(actor));
         let vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         call2(
-            platform::read_u32(vtable + 0xD4) as usize,
+            platform::read_u32(vtable + crate::game::vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
             actor as u32,
             crate::platform::rel(0x80B7_0BA8),
         );

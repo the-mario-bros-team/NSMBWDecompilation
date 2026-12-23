@@ -331,12 +331,12 @@ pub unsafe fn forward_to_position_lift_dokan_parts_806c8a20(actor: usize) -> u32
 pub unsafe fn change_lift_dokan_state_806c8810(this: usize, flags: u32) {
     if (flags >> 12) & 0xF == 0 {
         let vtable = platform::read_u32(this + DActorState::OFFSET_STATE_MGR) as usize;
-        let method = platform::read_u32(vtable + 0x18) as usize;
+        let method = platform::read_u32(vtable + crate::game::vslot::S_STATE_MGR_ACQUIRE_DESCRIPTOR) as usize;
         abi_call2!(method, (this + DActorState::OFFSET_STATE_MGR) as u32, crate::platform::rel(0x8082_D148u32));
     } else {
         abi_call1!(0x800D_7880, this + 0x408);
         let vtable = platform::read_u32(this + DActorState::OFFSET_STATE_MGR) as usize;
-        let method = platform::read_u32(vtable + 0x18) as usize;
+        let method = platform::read_u32(vtable + crate::game::vslot::S_STATE_MGR_ACQUIRE_DESCRIPTOR) as usize;
         abi_call2!(method, (this + DActorState::OFFSET_STATE_MGR) as u32, crate::platform::rel(0x8082_D188u32));
     }
 }

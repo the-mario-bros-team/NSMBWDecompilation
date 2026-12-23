@@ -695,7 +695,7 @@ pub unsafe fn mini_game_cannon_create_layout(this: usize) -> u32 {
         return 0;
     }
     let vtable = mini_game_cannon.layout().sub_vtable() as usize;
-    let function = platform::read_u32(vtable + 0x14) as usize;
+    let function = platform::read_u32(vtable + crate::game::vslot::D2D_MULTI_BUILD) as usize;
     abi_call3!(function, mini_game_cannon.layout().addr, crate::platform::rel(0x807D_8BD0u32), 0);
     abi_call3!(0x800C_8FB0, mini_game_cannon.layout().addr, crate::platform::rel(0x807D_88C4u32), 9);
     abi_call4!(0x800C_90F0, mini_game_cannon.layout().addr, crate::platform::rel(0x807D_8940u32), crate::platform::rel(0x807C_6CF8u32), 0xF);
