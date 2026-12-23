@@ -8,6 +8,7 @@
 use crate::game::stage::*;
 use crate::game::layouts::{DActor, DBase, DBaseActor};
 use crate::game::layouts::{DaLiftNormalModelDraw};
+use crate::game::layouts::{FBase};
 
 
 // ---------------------------------------------------------------------------
@@ -89,54 +90,54 @@ pub unsafe fn fn_800c0310(this: usize) {
         read_u32(W85_LIFT_NAMES + kind * 4),
         read_u32(W85_LIFT_BRRES + kind * 4),
     );
-    write_u32(this + 0x1c, resource);
+    write_u32(this + FBase::OFFSET_MANAGER + 12, resource);
     let mut model = crate::platform::GuestLocal::new( [0u32;
  1]);
     model[0] = platform::call2(
         W85_MODEL_CREATE,
-        (this + 0x1c) as u32,
+        (this + FBase::OFFSET_MANAGER + 12) as u32,
         read_u32(W85_LIFT_PARTS + kind * 0x10),
     );
     platform::call6(
         W85_MODEL_BIND,
-        (this + 0x20) as u32,
+        (this + FBase::OFFSET_MANAGER + 16) as u32,
         model.as_ptr() as u32,
         this as u32,
         0x20,
         1,
         0,
     );
-    platform::call1(W85_MODEL_FINISH, (this + 0x20) as u32);
+    platform::call1(W85_MODEL_FINISH, (this + FBase::OFFSET_MANAGER + 16) as u32);
     model[0] = platform::call2(
         W85_MODEL_CREATE,
-        (this + 0x1c) as u32,
+        (this + FBase::OFFSET_MANAGER + 12) as u32,
         read_u32(W85_LIFT_PARTS + kind * 0x10 + 4),
     );
     platform::call6(
         W85_MODEL_BIND,
-        (this + 0x60) as u32,
+        (this + DBase::OFFSET_VPTR) as u32,
         model.as_ptr() as u32,
         this as u32,
         0x25,
         1,
         0,
     );
-    platform::call1(W85_MODEL_FINISH, (this + 0x60) as u32);
+    platform::call1(W85_MODEL_FINISH, (this + DBase::OFFSET_VPTR) as u32);
     model[0] = platform::call2(
         W85_MODEL_CREATE,
-        (this + 0x1c) as u32,
+        (this + FBase::OFFSET_MANAGER + 12) as u32,
         read_u32(W85_LIFT_PARTS + kind * 0x10 + 8),
     );
     platform::call6(
         W85_MODEL_BIND,
-        (this + 0xa0) as u32,
+        (this + DBaseActor::OFFSET_MATRIX + 36) as u32,
         model.as_ptr() as u32,
         this as u32,
         0x20,
         1,
         0,
     );
-    platform::call1(W85_MODEL_FINISH, (this + 0xa0) as u32);
+    platform::call1(W85_MODEL_FINISH, (this + DBaseActor::OFFSET_MATRIX + 36) as u32);
 }
 
 // ---------------------------------------------------------------------------
