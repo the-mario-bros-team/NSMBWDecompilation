@@ -1,0 +1,14 @@
+{
+  "name": "Dat_8035162c",
+  "base": null,
+  "size": 2,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 1,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_1"
+    }
+  ]
+}

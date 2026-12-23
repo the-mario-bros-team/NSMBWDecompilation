@@ -1,7 +1,7 @@
 {
   "name": "Obj_80008a70_this",
   "base": null,
-  "size": 12,
+  "size": 29110,
   "vptr": null,
   "fields": [
     {
@@ -9,6 +9,160 @@
       "size": 4,
       "type": "u32",
       "name": "unk_8"
+    },
+    {
+      "offset": 108,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_6c_by_8",
+      "stride": 8
+    },
+    {
+      "offset": 112,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_70_by_8",
+      "stride": 8
+    },
+    {
+      "offset": 4108,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_100c_by_4",
+      "stride": 4
+    },
+    {
+      "offset": 6108,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_17dc_by_1",
+      "stride": 1
+    },
+    {
+      "offset": 6109,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_17dd_by_1",
+      "stride": 1
+    },
+    {
+      "offset": 6110,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_17de_by_1",
+      "stride": 1
+    },
+    {
+      "offset": 6111,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_17df_by_1",
+      "stride": 1
+    },
+    {
+      "offset": 8108,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_1fac_by_1",
+      "stride": 1
+    },
+    {
+      "offset": 8109,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_1fad_by_1",
+      "stride": 1
+    },
+    {
+      "offset": 8110,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_1fae_by_1",
+      "stride": 1
+    },
+    {
+      "offset": 8111,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_1faf_by_1",
+      "stride": 1
+    },
+    {
+      "offset": 10108,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_277c_by_4",
+      "stride": 4
+    },
+    {
+      "offset": 12108,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_2f4c_by_4",
+      "stride": 4
+    },
+    {
+      "offset": 14108,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_371c_by_4",
+      "stride": 4
+    },
+    {
+      "offset": 16108,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_3eec_by_c",
+      "stride": 12
+    },
+    {
+      "offset": 16112,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_3ef0_by_c",
+      "stride": 12
+    },
+    {
+      "offset": 16116,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_3ef4_by_c",
+      "stride": 12
+    },
+    {
+      "offset": 22108,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_565c_by_c",
+      "stride": 12
+    },
+    {
+      "offset": 22112,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_5660_by_c",
+      "stride": 12
+    },
+    {
+      "offset": 22116,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_5664_by_c",
+      "stride": 12
+    },
+    {
+      "offset": 28108,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_6dcc_by_2",
+      "stride": 2
+    },
+    {
+      "offset": 29108,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_71b4_by_2",
+      "stride": 2
     }
   ]
 }

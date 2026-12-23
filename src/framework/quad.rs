@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{RecQuadSetPosPositions, RecQuadSetPosSource};
 use crate::game::layouts::Quad;
 use crate::game::stage::*;
 
@@ -90,6 +91,6 @@ pub unsafe fn quad_construct(this: usize, source: usize) -> usize {
 pub unsafe fn quad_set_pos(this: usize, source: usize) {
     let positions = Quad::at(this).positions_addr() as usize;
     for index in 0..12usize {
-        write_u32(positions + index * 4, read_u32(source + index * 4));
+        RecQuadSetPosPositions::at(positions).set_unk_0_by_4(index, RecQuadSetPosSource::at(source).unk_0_by_4(index));
     }
 }

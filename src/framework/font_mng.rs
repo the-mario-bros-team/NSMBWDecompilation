@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DatW50FontIndex, DatW50FontNames, DatW50FontSlots};
 use crate::game::layouts::{FontDataSlot};
 use crate::game::layouts::DFontMng;
 use crate::game::stage::*;
@@ -136,7 +137,7 @@ pub unsafe fn d_font_mng_destroy(this: usize, release: i32) -> usize {
 pub unsafe fn d_font_mng_get_res_font_data(name: usize) -> u32 {
     // observed: `r3` (the name) passes straight through to 0x800B1410.
     let index = crate::platform::in_frame(0x800B_1410, || d_font_mng_get_res_font_index(name)) & 0xFF;
-    read_u32(W50_FONT_INDEX + index as usize * 4)
+    DatW50FontIndex::at(W50_FONT_INDEX).unk_0_by_4(index as usize)
 }
 
 // ---------------------------------------------------------------------------
@@ -213,7 +214,7 @@ pub unsafe fn d_font_mng_create(param_1: u32) -> u32 {
         let record = W50_FONT_RECORDS + slot * 0x1C;
         let handle_slot = W50_FONT_RECORDS + DFontMng::OFFSET_FONT_DATA + slot * 4;
         if read_u32(handle_slot) == 0 {
-            let font = read_u32(W50_FONT_NAMES + slot * 4);
+            let font = DatW50FontNames::at(W50_FONT_NAMES).unk_0_by_4(slot);
             if font != 0 {
                 platform::call2(0x800B_4650, font, scratch.as_mut_ptr() as u32);
                 let handle = platform::call4(
@@ -271,7 +272,7 @@ pub unsafe fn d_font_mng_create(param_1: u32) -> u32 {
 pub unsafe fn d_font_mng_get_res_font_index(name: usize) -> u32 {
     let mut index = 0u32;
     loop {
-        let entry = read_u32(W50_FONT_SLOTS + (index & 0xFF) as usize * 4);
+        let entry = DatW50FontSlots::at(W50_FONT_SLOTS).unk_0_by_4((index & 0xFF) as usize);
         if entry != 0 && platform::call2(0x802E_1AB4, name as u32, entry) == 0 {
             return index;
         }

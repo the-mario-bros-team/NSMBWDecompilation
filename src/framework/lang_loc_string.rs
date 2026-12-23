@@ -5,13 +5,14 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{RecSetNameNamesAddr};
 use crate::game::layouts::LangLocString;
 use crate::game::worldmap::*;
 
 impl LangLocString {
     /// Stores the `i`-th of the 45 name pointers.
     pub unsafe fn set_name(&self, i: usize, name: u32) {
-        platform::write_u32(self.names_addr() as usize + i * 4, name);
+        RecSetNameNamesAddr::at(self.names_addr() as usize).set_unk_0_by_4(i, name);
     }
 }
 

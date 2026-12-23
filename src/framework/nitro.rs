@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DatTable80374970PaletteA, DatTable80374980PaletteB};
 use crate::game::layouts::GXRenderModeObj;
 use crate::game::worldmap::*;
 
@@ -36,27 +37,27 @@ use crate::game::worldmap::*;
 pub unsafe fn d_nitro_get_unit_color_c0(out: usize) {
     if platform::read_u8(SDA_53C8_PALETTE_A_READY) == 0 {
         platform::write_u8(TABLE_80374970_PALETTE_A, 0xFF);
-        platform::write_u8(TABLE_80374970_PALETTE_A + 1, 0xFF);
-        platform::write_u8(TABLE_80374970_PALETTE_A + 2, 0xFF);
-        platform::write_u8(TABLE_80374970_PALETTE_A + 3, 0xFF);
-        platform::write_u8(TABLE_80374970_PALETTE_A + 4, 200);
-        platform::write_u8(TABLE_80374970_PALETTE_A + 5, 200);
-        platform::write_u8(TABLE_80374970_PALETTE_A + 6, 200);
-        platform::write_u8(TABLE_80374970_PALETTE_A + 7, 0xFF);
-        platform::write_u8(TABLE_80374970_PALETTE_A + 8, 200);
-        platform::write_u8(TABLE_80374970_PALETTE_A + 9, 0xE1);
-        platform::write_u8(TABLE_80374970_PALETTE_A + 10, 0xFF);
-        platform::write_u8(TABLE_80374970_PALETTE_A + 11, 0xFF);
-        platform::write_u8(TABLE_80374970_PALETTE_A + 12, 0xFF);
-        platform::write_u8(TABLE_80374970_PALETTE_A + 13, 0xE6);
-        platform::write_u8(TABLE_80374970_PALETTE_A + 14, 0xE6);
-        platform::write_u8(TABLE_80374970_PALETTE_A + 15, 0xFF);
+        DatTable80374970PaletteA::at(TABLE_80374970_PALETTE_A).set_unk_1(0xFF);
+        DatTable80374970PaletteA::at(TABLE_80374970_PALETTE_A).set_unk_2(0xFF);
+        DatTable80374970PaletteA::at(TABLE_80374970_PALETTE_A).set_unk_3(0xFF);
+        DatTable80374970PaletteA::at(TABLE_80374970_PALETTE_A).set_unk_4(200);
+        DatTable80374970PaletteA::at(TABLE_80374970_PALETTE_A).set_unk_5(200);
+        DatTable80374970PaletteA::at(TABLE_80374970_PALETTE_A).set_unk_6(200);
+        DatTable80374970PaletteA::at(TABLE_80374970_PALETTE_A).set_unk_7(0xFF);
+        DatTable80374970PaletteA::at(TABLE_80374970_PALETTE_A).set_unk_8(200);
+        DatTable80374970PaletteA::at(TABLE_80374970_PALETTE_A).set_unk_9(0xE1);
+        DatTable80374970PaletteA::at(TABLE_80374970_PALETTE_A).set_unk_a(0xFF);
+        DatTable80374970PaletteA::at(TABLE_80374970_PALETTE_A).set_unk_b(0xFF);
+        DatTable80374970PaletteA::at(TABLE_80374970_PALETTE_A).set_unk_c(0xFF);
+        DatTable80374970PaletteA::at(TABLE_80374970_PALETTE_A).set_unk_d(0xE6);
+        DatTable80374970PaletteA::at(TABLE_80374970_PALETTE_A).set_unk_e(0xE6);
+        DatTable80374970PaletteA::at(TABLE_80374970_PALETTE_A).set_unk_f(0xFF);
         platform::write_u8(SDA_53C8_PALETTE_A_READY, 1);
     }
     let index = platform::read_u8(SDA_545B_PALETTE_INDEX) as usize;
     platform::write_u32(
         out,
-        platform::read_u32(TABLE_80374970_PALETTE_A + index * 4),
+        DatTable80374970PaletteA::at(TABLE_80374970_PALETTE_A).unk_0_by_4(index),
     );
 }
 
@@ -86,27 +87,27 @@ pub unsafe fn d_nitro_get_unit_color_c0(out: usize) {
 pub unsafe fn d_nitro_get_unit_color_c1(out: usize) {
     if platform::read_u8(SDA_53C7_PALETTE_B_READY) == 0 {
         platform::write_u8(TABLE_80374980_PALETTE_B, 0);
-        platform::write_u8(TABLE_80374980_PALETTE_B + 1, 0);
-        platform::write_u8(TABLE_80374980_PALETTE_B + 2, 0);
-        platform::write_u8(TABLE_80374980_PALETTE_B + 3, 0xFF);
-        platform::write_u8(TABLE_80374980_PALETTE_B + 4, 5);
-        platform::write_u8(TABLE_80374980_PALETTE_B + 5, 5);
-        platform::write_u8(TABLE_80374980_PALETTE_B + 6, 5);
-        platform::write_u8(TABLE_80374980_PALETTE_B + 7, 0xFF);
-        platform::write_u8(TABLE_80374980_PALETTE_B + 8, 0);
-        platform::write_u8(TABLE_80374980_PALETTE_B + 9, 0);
-        platform::write_u8(TABLE_80374980_PALETTE_B + 10, 5);
-        platform::write_u8(TABLE_80374980_PALETTE_B + 11, 0xFF);
-        platform::write_u8(TABLE_80374980_PALETTE_B + 12, 5);
-        platform::write_u8(TABLE_80374980_PALETTE_B + 13, 0);
-        platform::write_u8(TABLE_80374980_PALETTE_B + 14, 0);
-        platform::write_u8(TABLE_80374980_PALETTE_B + 15, 0xFF);
+        DatTable80374980PaletteB::at(TABLE_80374980_PALETTE_B).set_unk_1(0);
+        DatTable80374980PaletteB::at(TABLE_80374980_PALETTE_B).set_unk_2(0);
+        DatTable80374980PaletteB::at(TABLE_80374980_PALETTE_B).set_unk_3(0xFF);
+        DatTable80374980PaletteB::at(TABLE_80374980_PALETTE_B).set_unk_4(5);
+        DatTable80374980PaletteB::at(TABLE_80374980_PALETTE_B).set_unk_5(5);
+        DatTable80374980PaletteB::at(TABLE_80374980_PALETTE_B).set_unk_6(5);
+        DatTable80374980PaletteB::at(TABLE_80374980_PALETTE_B).set_unk_7(0xFF);
+        DatTable80374980PaletteB::at(TABLE_80374980_PALETTE_B).set_unk_8(0);
+        DatTable80374980PaletteB::at(TABLE_80374980_PALETTE_B).set_unk_9(0);
+        DatTable80374980PaletteB::at(TABLE_80374980_PALETTE_B).set_unk_a(5);
+        DatTable80374980PaletteB::at(TABLE_80374980_PALETTE_B).set_unk_b(0xFF);
+        DatTable80374980PaletteB::at(TABLE_80374980_PALETTE_B).set_unk_c(5);
+        DatTable80374980PaletteB::at(TABLE_80374980_PALETTE_B).set_unk_d(0);
+        DatTable80374980PaletteB::at(TABLE_80374980_PALETTE_B).set_unk_e(0);
+        DatTable80374980PaletteB::at(TABLE_80374980_PALETTE_B).set_unk_f(0xFF);
         platform::write_u8(SDA_53C7_PALETTE_B_READY, 1);
     }
     let index = platform::read_u8(SDA_545B_PALETTE_INDEX) as usize;
     platform::write_u32(
         out,
-        platform::read_u32(TABLE_80374980_PALETTE_B + index * 4),
+        DatTable80374980PaletteB::at(TABLE_80374980_PALETTE_B).unk_0_by_4(index),
     );
 }
 

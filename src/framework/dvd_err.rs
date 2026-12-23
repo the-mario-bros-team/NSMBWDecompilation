@@ -128,7 +128,7 @@ pub unsafe fn d_dvd_err_draw(this: usize) {
     // White text colour at `+0x00..+0x03`.
     let mut index = 0;
     while index < 4 {
-        platform::write_u8(text_ptr + index, 0xFF);
+        RecDDvdErrDraw::at(text_ptr).set_unk_0_by_1(index, 0xFF);
         index += 1;
     }
     text_writer_set_font_size(

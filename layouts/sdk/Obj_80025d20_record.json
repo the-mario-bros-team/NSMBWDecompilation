@@ -1,0 +1,15 @@
+{
+  "name": "Obj_80025d20_record",
+  "base": null,
+  "size": 2,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_0_by_1",
+      "stride": 1
+    }
+  ]
+}

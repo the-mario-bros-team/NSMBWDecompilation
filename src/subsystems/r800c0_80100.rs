@@ -63,6 +63,7 @@
 //! large float/vector spline and jump-table prologues could not be settled
 //! safely. All reasons are in `work/phase15/lane-P104.md`.
 
+use crate::game::layouts::{Dat802f2fa8, Dat802f3058, Dat802f3320, Dat80354e60, Obj800d1260Rows, Obj800d1dc0Table, Obj800d2060Thresholds, Obj800ebbe0QuadAt, Obj800ecae0Rb, Obj800ecae0Wm, Obj800ecae0Wm2, Obj800ecae0Wm3, Obj800ecae0Wm4, Obj800ee2b0ItemArray};
 use crate::game::layouts::{Obj800c12d0Source, Obj800c3170V118At, Obj800c3170V120At, Obj800c3170V130At, Obj800c3170V138At, Obj800cae70, Obj800cb230Entry, Obj800cceb0V, Obj800cceb0VertsAt, Obj800d03a0Vector, Obj800d0a70Entry, Obj800d1dc0, Obj800d4ef0Front, Obj800d5070Source, Obj800d8960Entry, Obj800d9130Half, Obj800d9130Pair, Obj800d9420Destination, Obj800d9420Point, Obj800daf40Node, Obj800db4a0, Obj800db4a0Second, Obj800db9d0Node, Obj800dd160, Obj800dd170, Obj800dd180, Obj800dde70, Obj800dde80, Obj800dde90, Obj800de360, Obj800de370, Obj800de460, Obj800de470, Obj800e1690Node, Obj800e33c0, Obj800e3710Table, Obj800e4010Entry, Obj800e41c0, Obj800e4b60InfoAt, Obj800e9540, Obj800e9a80, Obj800eab20PosAt, Obj800eab20RotAt, Obj800eab20ScaleAt, Obj800ebbe0Pos, Obj800ebbe0Tbl, Obj800ecae0, Obj800ecae0Tbl, Obj800ee4d0P, Obj800f54d0Record, Obj800f6130A, Obj800f6130B, Obj800f6220, Obj800f6220B, Obj800f6410Vector, Obj800f65c0A, Obj800f65c0B, Obj800f69f0, Obj800f7560, Obj800f7560Vec08At, Obj800f8130, Obj800f9d30This, Obj800f9fc0, Obj800f9fc0Low, Obj800fb9e0, Obj800fb9e0P2, Obj800fc5c0, Obj800fd630Text, Obj800fe060, Obj800fe110, Obj800ff320HalfAt, RecApplyFlagRecord};
 use crate::game::layouts::{DCdFile, DLineMng, DPoleRope, DRide2Point, DStageTimer, DWmDemoActor, ExtentBox, FBase, Obj800c0010, Obj800c06c0, Obj800c12d0, Obj800c12f0, Obj800c1530, Obj800c1580, Obj800c3170, Obj800c55a0, Obj800c7330, Obj800c73a0, Obj800c8cc0, Obj800cb230, Obj800cb810, Obj800cc350, Obj800ccc40, Obj800cceb0, Obj800cfb9c, Obj800d0030, Obj800d0100, Obj800d03a0, Obj800d0a70, Obj800d0fe0, Obj800d0fe0Entry, Obj800d1190Manager, Obj800d1260Gate2, Obj800d1260Owner, Obj800d1260SlotObject, Obj800d1260Slots, Obj800d1260State, Obj800d16f0, Obj800d16f0Other, Obj800d16f0Owner, Obj800d1f80, Obj800d1f80Holder, Obj800d1f80Sub, Obj800d4ef0, Obj800d4ef0Holder, Obj800d5070, Obj800d5070Holder, Obj800d5070Params, Obj800d75a0, Obj800d75a0Record, Obj800d7650, Obj800d7880, Obj800d8960, Obj800d8d30, Obj800d9130, Obj800d9130Entry, Obj800d9130Manager, Obj800d9420, Obj800d9420Record, Obj800daf40, Obj800daf40Child, Obj800daf40Extra, Obj800db2f0, Obj800db2f0Config, Obj800db800, Obj800db9d0, Obj800db9d0Target, Obj800dc6c0, Obj800dca00, Obj800dcf90, Obj800dd000, Obj800de380, Obj800dece0, Obj800e0c20Image, Obj800e0c20Source, Obj800e1690, Obj800e1690Player, Obj800e33c0Fields, Obj800e3550, Obj800e3710, Obj800e4010, Obj800e4010Gate, Obj800e4b50, Obj800e4b60, Obj800e4b60Obj1, Obj800e4b60Obj2, Obj800e4b60Obj3, Obj800e5380, Obj800e5390, Obj800e53a0, Obj800e53b0, Obj800e53c0, Obj800e53e0, Obj800e53f0, Obj800e8130, Obj800e8370, Obj800e8370Node, Obj800e85a0, Obj800e85a0Node, Obj800e8770, Obj800e8770Node, Obj800e8d30, Obj800e98f0, Obj800e98f0Config, Obj800e98f0Node, Obj800eab20, Obj800ebbe0, Obj800ebbe0Slot, Obj800ebbe0Wm, Obj800ecae0Player, Obj800ede10Base, Obj800ee2b0, Obj800ee4d0, Obj800ef370, Obj800f0440, Obj800f1710, Obj800f2390, Obj800f2530, Obj800f2d40, Obj800f54d0, Obj800f54d0Element, Obj800f5850, Obj800f6130, Obj800f6410, Obj800f65c0, Obj800f6710, Obj800f7ad0, Obj800f7ad0Table, Obj800f7b40, Obj800f7ca0, Obj800f8130Actor, Obj800f8130Context, Obj800f8130Info, Obj800f8130Source, Obj800f8820, Obj800f9d30, Obj800fc5c0Manager, Obj800fcbb0, Obj800fd630, Obj800fd630Records, Obj800fdd60, Obj800ff230, Obj800ff230Holder, Obj800ff230Node, Obj800ff320, RecordCursor};
 use crate::platform::{self, read_u16, read_u32, read_u8, write_f32, write_u8, write_u16, write_u32, read_f32, call0, call1, call2, call3, call4, call5, call6, call7};
@@ -975,7 +976,7 @@ pub unsafe fn destroy_object_800ee2b0(this: u32, deleting: i32) -> u32 {
         if items != 0 {
             let mut i = 0u32;
             while i < base_view.item_count() {
-                let entry = read_u32(base_view.item_array() as usize + i as usize * 4);
+                let entry = Obj800ee2b0ItemArray::at(base_view.item_array() as usize).unk_0_by_4(i as usize);
                 platform::call1(0x800F_1AA0, entry);
                 i += 1;
             }
@@ -3658,13 +3659,13 @@ pub unsafe fn set_tag_text_or_append_value_800dece0(this: u32, arg4: u32, desc: 
 /// medium - both tables, the global chain, the shift and the counter update
 /// are literal; the callee's text/row roles come from its own body.
 pub unsafe fn create_small_score_and_tally_800e2410(_this: u32, object: u32, index: u32, value: u32) {
-    let entry = read_u32(0x802F_2FA8usize + index as usize * 4);
+    let entry = Dat802f2fa8::at(0x802F_2FA8).unk_0_by_4(index as usize);
     platform::call4(0x800B_3540, object, entry, value, 0);
     let manager = read_u32(0x8042_A1C8usize);
     if manager != 0 {
         let record = read_u32(manager.wrapping_add(0x11E8) as usize);
         if record != 0 {
-            let offset = read_u32(0x8035_4E60usize + value as usize * 4) << 2;
+            let offset = Dat80354e60::at(0x8035_4E60).unk_0_by_4(value as usize) << 2;
             let counter_at = record.wrapping_add(offset).wrapping_add(0x2C4);
             let counter = read_u32(counter_at as usize);
             write_u32(counter_at as usize, counter.wrapping_add(index).wrapping_add(1));
@@ -6858,7 +6859,7 @@ pub unsafe fn play_anim_frame_sounds_until_stop_800ef430(this: u32) -> u32 {
         let container = this
             .wrapping_add(obj800ef370.unk_b6c().wrapping_mul(72))
             .wrapping_add(0xD8);
-        let value = platform::read_f32(0x802F_3320usize + (i as usize) * 4);
+        let value = Dat802f3320::at(0x802F_3320).unk_0_by_4((i as usize));
         let check = platform::guest_fn!(0x8016_90E0usize, fn(u32, f32) -> u32);
         if check(container, value) == 0 {
             continue;
@@ -7435,7 +7436,7 @@ pub unsafe fn retreat_clamped_offset_and_scan_segments_800d2060(this: u32, step:
     let mut offset = 0u32;
     let mut used = 0u32;
     while ctr != 0 {
-        let threshold = platform::read_f32(thresholds + offset as usize);
+        let threshold = Obj800d2060Thresholds::at(thresholds).unk_0_by_1(offset as usize);
         if remainder <= threshold {
             break;
         }
@@ -7454,7 +7455,7 @@ pub unsafe fn retreat_clamped_offset_and_scan_segments_800d2060(this: u32, step:
     offset = 0;
     used = 0;
     while ctr != 0 {
-        let threshold = platform::read_f32(thresholds + offset as usize);
+        let threshold = Obj800d2060Thresholds::at(thresholds).unk_0_by_1(offset as usize);
         if remainder <= threshold {
             break;
         }
@@ -8263,7 +8264,7 @@ pub unsafe fn tick_switch_flag_timers_800e4010(this: u32) {
                 base_view.set_mask_hi(base_view.mask_hi() & !high);
                 base_view.set_mask_lo(base_view.mask_lo() & !low);
                 entry_view.set_unk_488(0);
-                write_u8(base + i as usize + 0x588, 0);
+                Obj800e4010::at(base).set_unk_588_by_1(i as usize, 0);
                 base_view.set_unk_6c8(0xFF);
             } else if next == 0 {
                 base_view.set_unk_6c8(0xFF);
@@ -8273,14 +8274,14 @@ pub unsafe fn tick_switch_flag_timers_800e4010(this: u32) {
                 let mask = shift64(i);
                 let high = (mask >> 32) as u32;
                 let low = mask as u32;
-                if read_u8(base + i as usize + 0x588) & 1 != 0 {
+                if Obj800e4010::at(base).unk_588_by_1(i as usize) & 1 != 0 {
                     base_view.set_mask_hi(base_view.mask_hi() | high);
                     base_view.set_mask_lo(base_view.mask_lo() | low);
                 } else {
                     base_view.set_mask_hi(base_view.mask_hi() & !high);
                     base_view.set_mask_lo(base_view.mask_lo() & !low);
                 }
-            } else if read_u8(base + i as usize + 0x588) & 2 != 0 {
+            } else if Obj800e4010::at(base).unk_588_by_1(i as usize) & 2 != 0 {
                 if next == 64 || next == 128 || next == 192 {
                     platform::call3(0x8019_5380, read_u32(0x8042_AE08), 0xAB, 1);
                 } else if next & 0x3F == 0 {
@@ -8626,7 +8627,7 @@ pub unsafe fn check_pause_menu_request_800d1260(this: u32) {
     }
     let mut i = 0u32;
     while i < 4 {
-        let slot_object = read_u32(slots as usize + i as usize * 4 + 0x4);
+        let slot_object = Obj800d1260Slots::at(slots as usize).unk_4_by_4(i as usize);
         let slot_object_view = Obj800d1260SlotObject::at(slot_object as usize);
         if platform::call1(0x8005_F900, i) != 0
             && slot_object_view.unk_1c() & 0x10 != 0
@@ -8640,7 +8641,7 @@ pub unsafe fn check_pause_menu_request_800d1260(this: u32) {
         let rows = read_u32(0x8042_A9A8);
         let mut j = 0u32;
         while j < 4 {
-            platform::call1(0x800D_C9A0, read_u32(rows as usize + j as usize * 4 + 0x4));
+            platform::call1(0x800D_C9A0, Obj800d1260Rows::at(rows as usize).unk_4_by_4(j as usize));
             j += 1;
         }
     }
@@ -11779,8 +11780,8 @@ pub unsafe fn create_wave_surface_draw_800ebbe0(this: u32, pos: u32, mode: u32, 
     let r38 = platform::call3(
         0x800D_F180,
         res_mgr.wrapping_add(4),
-        read_u32(tbl + 0x50 + var_off),
-        read_u32(tbl + 0xE0 + var_off),
+        Obj800ebbe0Tbl::at(tbl).unk_50_by_1(var_off),
+        Obj800ebbe0Tbl::at(tbl).unk_e0_by_1(var_off),
     );
     base_view.set_unk_38(r38);
 
@@ -11789,8 +11790,8 @@ pub unsafe fn create_wave_surface_draw_800ebbe0(this: u32, pos: u32, mode: u32, 
         let r3c = platform::call3(
             0x800D_F180,
             res_mgr2.wrapping_add(4),
-            read_u32(tbl + 0x258 + var_off),
-            read_u32(tbl + 0x288 + var_off),
+            Obj800ebbe0Tbl::at(tbl).unk_258_by_1(var_off),
+            Obj800ebbe0Tbl::at(tbl).unk_288_by_1(var_off),
         );
         base_view.set_unk_3c(r3c);
     }
@@ -11801,7 +11802,7 @@ pub unsafe fn create_wave_surface_draw_800ebbe0(this: u32, pos: u32, mode: u32, 
         0.0, 0.0, 0.0, 8.0, 0.0, 0.0, 8.0, -8.0, 0.0, 0.0, -8.0, 0.0,
     ];
     for (idx, val) in quad_init.iter().enumerate() {
-        write_f32((quad_at as usize) + idx * 4, *val);
+        Obj800ebbe0QuadAt::at((quad_at as usize)).set_unk_0_by_4(idx, *val);
     }
 
     let sp28 = platform::GuestLocal::at_frame_unwritten(0x28, 0u32);
@@ -11826,7 +11827,7 @@ pub unsafe fn create_wave_surface_draw_800ebbe0(this: u32, pos: u32, mode: u32, 
         platform::call2(
             0x8023_9F20,
             this.wrapping_add(0x38),
-            read_u32(tbl + 0x1C0 + var_off),
+            Obj800ebbe0Tbl::at(tbl).unk_1c0_by_1(var_off),
         ),
     );
     write_u32(
@@ -11834,7 +11835,7 @@ pub unsafe fn create_wave_surface_draw_800ebbe0(this: u32, pos: u32, mode: u32, 
         platform::call2(
             0x8023_9F20,
             this.wrapping_add(0x38),
-            read_u32(tbl + 0x150 + var_off),
+            Obj800ebbe0Tbl::at(tbl).unk_150_by_1(var_off),
         ),
     );
     platform::call7(
@@ -11853,7 +11854,7 @@ pub unsafe fn create_wave_surface_draw_800ebbe0(this: u32, pos: u32, mode: u32, 
         platform::call2(
             0x8023_9E30,
             this.wrapping_add(0x38),
-            read_u32(tbl + 0x234 + var_off),
+            Obj800ebbe0Tbl::at(tbl).unk_234_by_1(var_off),
         ),
     );
     let mat = platform::call2(0x8023_B800, sp34_at, 0);
@@ -11875,8 +11876,8 @@ pub unsafe fn create_wave_surface_draw_800ebbe0(this: u32, pos: u32, mode: u32, 
     base_view.set_unk_cecc(read_u32(sp3c_at as usize));
 
     if base_view.kind() == 0 {
-        base_view.set_unk_cec8(read_u32(0x802F_3058 + 0x2BC));
-        base_view.set_unk_cecc(read_u32(0x802F_3058 + 0x2C0));
+        base_view.set_unk_cec8(Dat802f3058::at(0x802F_3058).unk_2bc());
+        base_view.set_unk_cecc(Dat802f3058::at(0x802F_3058).unk_2c0());
     }
 
     let count = base_view.unk_d284() as i32;
@@ -11890,8 +11891,8 @@ pub unsafe fn create_wave_surface_draw_800ebbe0(this: u32, pos: u32, mode: u32, 
     while i < base_view.count() as i32 {
         platform::call3(0x8000_D0D0, this.wrapping_add(0x40), quad_at, i as u32);
         for off in [0usize, 12, 24, 36] {
-            let v = platform::read_f32((quad_at as usize) + off);
-            write_f32((quad_at as usize) + off, platform::fadds(v as f64, 8.0));
+            let v = Obj800ebbe0QuadAt::at((quad_at as usize)).unk_0_by_1(off);
+            Obj800ebbe0QuadAt::at((quad_at as usize)).set_unk_0_by_1(off, platform::fadds(v as f64, 8.0));
         }
         i += 1;
     }
@@ -11904,10 +11905,10 @@ pub unsafe fn create_wave_surface_draw_800ebbe0(this: u32, pos: u32, mode: u32, 
         sb_view.set_row_type(0);
         sb_view.set_unk_d94c(1.0);
         for k in 0usize..200 {
-            write_f32(sb + 0xD30C + k * 4, 0.0);
-            write_f32(sb + 0xD62C + k * 4, 1.0);
-            write_u32(sb + 0xD950 + k * 4, 0);
-            write_u8(sb + 0xDC78 + k, 0);
+            Obj800ebbe0Slot::at(sb).set_unk_d30c_by_4(k, 0.0);
+            Obj800ebbe0Slot::at(sb).set_unk_d62c_by_4(k, 1.0);
+            Obj800ebbe0Slot::at(sb).set_unk_d950_by_4(k, 0);
+            Obj800ebbe0Slot::at(sb).set_unk_dc78_by_1(k, 0);
         }
     }
 
@@ -11947,7 +11948,7 @@ pub unsafe fn create_wave_surface_draw_800ebbe0(this: u32, pos: u32, mode: u32, 
             platform::call2(
                 0x8023_9E30,
                 this.wrapping_add(0x3C),
-                read_u32(tbl + 0x258 + var_off),
+                Obj800ebbe0Tbl::at(tbl).unk_258_by_1(var_off),
             ),
         );
         let mat2 = platform::call2(0x8023_B800, sp34_at, 0);
@@ -11976,15 +11977,15 @@ pub unsafe fn create_wave_surface_draw_800ebbe0(this: u32, pos: u32, mode: u32, 
         let c1 = read_u32(sp3c_at as usize);
         let c2 = read_u32(sp38_at as usize);
         for slot in 0usize..20 {
-            write_f32(base + 0xD064 + slot * 12, 0.0);
-            write_f32(base + 0xD068 + slot * 12, 0.0);
-            write_f32(base + 0xD06C + slot * 12, 0.0);
-            write_u8(base + 0xD1A4 + slot, 0);
+            Obj800ebbe0::at(base).set_unk_d064_by_c(slot, 0.0);
+            Obj800ebbe0::at(base).set_unk_d068_by_c(slot, 0.0);
+            Obj800ebbe0::at(base).set_unk_d06c_by_c(slot, 0.0);
+            Obj800ebbe0::at(base).set_unk_d1a4_by_1(slot, 0);
             let r = rand_f(2.5);
-            write_f32(base + 0xD154 + slot * 4, platform::fadds(7.5, r as f64));
-            write_u8(base + 0xD1B8 + slot, (slot % 12) as u8);
-            write_u32(base + 0xD1CC + slot * 4, c1);
-            write_u32(base + 0xD21C + slot * 4, c2);
+            Obj800ebbe0::at(base).set_unk_d154_by_4(slot, platform::fadds(7.5, r as f64));
+            Obj800ebbe0::at(base).set_unk_d1b8_by_1(slot, (slot % 12) as u8);
+            Obj800ebbe0::at(base).set_unk_d1cc_by_4(slot, c1);
+            Obj800ebbe0::at(base).set_unk_d21c_by_4(slot, c2);
         }
 
         for j in 0usize..12 {
@@ -11993,7 +11994,7 @@ pub unsafe fn create_wave_surface_draw_800ebbe0(this: u32, pos: u32, mode: u32, 
                 platform::call2(
                     0x8023_9F20,
                     this.wrapping_add(0x3C),
-                    read_u32(tbl + 0x368 + j * 4),
+                    Obj800ebbe0Tbl::at(tbl).unk_368_by_4(j),
                 ),
             );
             platform::call3(
@@ -12256,7 +12257,7 @@ pub unsafe fn update_wave_surface_800ecae0(this: u32) {
         let wm = read_u32(0x8042_9DD0) as usize;
         let mut f15 = 1850.0_f32;
         let mut f14 = tbl_view.unk_9c();
-        if read_u8(wm + 0x901E4 + slot) == 0 {
+        if Obj800ecae0Wm::at(wm).unk_901e4_by_1(slot) == 0 {
             continue;
         }
 
@@ -12283,9 +12284,9 @@ pub unsafe fn update_wave_surface_800ecae0(this: u32) {
             }
             4..=9 => {
                 let d = ((rtype - 4) as usize) * 0x10;
-                f15 = platform::read_f32(tbl + 0xEC + d);
-                f14 = platform::read_f32(tbl + 0xF0 + d);
-                f17 = platform::read_f32(tbl + 0xE4 + d);
+                f15 = Obj800ecae0Tbl::at(tbl).unk_ec_by_1(d);
+                f14 = Obj800ecae0Tbl::at(tbl).unk_f0_by_1(d);
+                f17 = Obj800ecae0Tbl::at(tbl).unk_e4_by_1(d);
             }
             10 => {
                 f15 = tbl_view.unk_cc();
@@ -12313,27 +12314,27 @@ pub unsafe fn update_wave_surface_800ecae0(this: u32) {
             }
             14 | 15 => {
                 let d = ((rtype - 14) as usize) * 0x10;
-                f15 = platform::read_f32(tbl + 0x168 + d);
-                f14 = platform::read_f32(tbl + 0x16C + d);
-                f17 = platform::read_f32(tbl + 0x160 + d);
+                f15 = Obj800ecae0Tbl::at(tbl).unk_168_by_1(d);
+                f14 = Obj800ecae0Tbl::at(tbl).unk_16c_by_1(d);
+                f17 = Obj800ecae0Tbl::at(tbl).unk_160_by_1(d);
                 f2 = tbl_view.unk_180();
                 f3 = tbl_view.unk_184();
                 f4 = tbl_view.unk_188();
             }
             16 | 17 => {
                 let d = ((rtype - 16) as usize) * 0x10;
-                f15 = platform::read_f32(tbl + 0x194 + d);
-                f14 = platform::read_f32(tbl + 0x198 + d);
-                f17 = platform::read_f32(tbl + 0x18C + d);
+                f15 = Obj800ecae0Tbl::at(tbl).unk_194_by_1(d);
+                f14 = Obj800ecae0Tbl::at(tbl).unk_198_by_1(d);
+                f17 = Obj800ecae0Tbl::at(tbl).unk_18c_by_1(d);
                 f2 = tbl_view.unk_1ac();
                 f3 = tbl_view.unk_1b0();
                 f4 = tbl_view.unk_1b4();
             }
             18 | 19 => {
                 let d = ((rtype - 18) as usize) * 0x10;
-                f15 = platform::read_f32(tbl + 0x1C0 + d);
-                f14 = platform::read_f32(tbl + 0x1C4 + d);
-                f17 = platform::read_f32(tbl + 0x1B8 + d);
+                f15 = Obj800ecae0Tbl::at(tbl).unk_1c0_by_1(d);
+                f14 = Obj800ecae0Tbl::at(tbl).unk_1c4_by_1(d);
+                f17 = Obj800ecae0Tbl::at(tbl).unk_1b8_by_1(d);
                 f2 = tbl_view.unk_1d8();
                 f3 = tbl_view.unk_1dc();
                 f4 = tbl_view.unk_1e0();
@@ -12348,27 +12349,27 @@ pub unsafe fn update_wave_surface_800ecae0(this: u32) {
             }
             21 | 22 => {
                 let d = ((rtype - 21) as usize) * 0x10;
-                f15 = platform::read_f32(tbl + 0x208 + d);
-                f14 = platform::read_f32(tbl + 0x20C + d);
-                f17 = platform::read_f32(tbl + 0x200 + d);
+                f15 = Obj800ecae0Tbl::at(tbl).unk_208_by_1(d);
+                f14 = Obj800ecae0Tbl::at(tbl).unk_20c_by_1(d);
+                f17 = Obj800ecae0Tbl::at(tbl).unk_200_by_1(d);
                 f2 = tbl_view.unk_220();
                 f3 = tbl_view.unk_224();
                 f4 = tbl_view.unk_228();
             }
             23 | 24 => {
                 let d = ((rtype - 23) as usize) * 0x10;
-                f15 = platform::read_f32(tbl + 0x234 + d);
-                f14 = platform::read_f32(tbl + 0x238 + d);
-                f17 = platform::read_f32(tbl + 0x22C + d);
+                f15 = Obj800ecae0Tbl::at(tbl).unk_234_by_1(d);
+                f14 = Obj800ecae0Tbl::at(tbl).unk_238_by_1(d);
+                f17 = Obj800ecae0Tbl::at(tbl).unk_22c_by_1(d);
                 f2 = tbl_view.unk_24c();
                 f3 = tbl_view.unk_250();
                 f4 = tbl_view.unk_254();
             }
             25 | 26 => {
                 let d = ((rtype - 25) as usize) * 0x10;
-                f15 = platform::read_f32(tbl + 0x260 + d);
-                f14 = platform::read_f32(tbl + 0x264 + d);
-                f17 = platform::read_f32(tbl + 0x258 + d);
+                f15 = Obj800ecae0Tbl::at(tbl).unk_260_by_1(d);
+                f14 = Obj800ecae0Tbl::at(tbl).unk_264_by_1(d);
+                f17 = Obj800ecae0Tbl::at(tbl).unk_258_by_1(d);
                 f2 = tbl_view.unk_278();
                 f3 = tbl_view.unk_27c();
                 f4 = tbl_view.unk_280();
@@ -12399,7 +12400,7 @@ pub unsafe fn update_wave_surface_800ecae0(this: u32) {
         }
 
         if base_view.gate() != 0 && (read_u8(0x8042_9CFA) & 1) != 0 {
-            if read_u8(wm + 0x901D0 + slot).wrapping_sub(10) <= 2 {
+            if Obj800ecae0Wm::at(wm).unk_901d0_by_1(slot).wrapping_sub(10) <= 2 {
                 continue;
             }
         }
@@ -12407,35 +12408,35 @@ pub unsafe fn update_wave_surface_800ecae0(this: u32) {
         let state = Obj800ebbe0Slot::at(rb).unk_dc74();
         if state == 0 {
             let wm2 = read_u32(0x8042_9DD0) as usize;
-            let act = read_u8(wm2 + 0x901E4 + slot);
+            let act = Obj800ecae0Wm2::at(wm2).unk_901e4_by_1(slot);
             if act != 0 && act < 99 {
-                let in_bounds = if read_u8(wm2 + 0x901D0 + slot).wrapping_sub(10) <= 2 {
+                let in_bounds = if Obj800ecae0Wm2::at(wm2).unk_901d0_by_1(slot).wrapping_sub(10) <= 2 {
                     true
                 } else {
-                    let rx = platform::read_f32(wm2 + 0x90130 + slot4);
+                    let rx = Obj800ecae0Wm2::at(wm2).unk_90130_by_1(slot4);
                     let max_x = platform::fadds(
                         x10 as f64,
                         platform::fmuls(8.0, base_view.unk_d284() as f64) as f64,
                     );
-                    let ry = platform::read_f32(wm2 + 0x90180 + slot4);
+                    let ry = Obj800ecae0Wm2::at(wm2).unk_90180_by_1(slot4);
                     rx > x10
                         && rx < max_x
                         && y14 < platform::fadds(8.0, ry as f64)
                         && y14 > platform::fsubs(ry as f64, 8.0)
                 };
                 if in_bounds {
-                    let rx = platform::read_f32(wm2 + 0x90130 + slot4);
+                    let rx = Obj800ecae0Wm2::at(wm2).unk_90130_by_1(slot4);
                     let idx = platform::fmuls(platform::fsubs(rx as f64, x10 as f64) as f64, 0.125)
                         as i32;
                     Obj800ebbe0Slot::at(rb).set_unk_dc70(idx as u32);
                     let wm3 = read_u32(0x8042_9DD0) as usize;
-                    Obj800ebbe0Slot::at(rb).set_row_type(read_u8(wm3 + 0x901D0 + slot));
+                    Obj800ebbe0Slot::at(rb).set_row_type(Obj800ecae0Wm3::at(wm3).unk_901d0_by_1(slot));
                     for k in 0usize..200 {
-                        write_u8(rb + 0xDC78 + k, 0);
-                        write_f32(rb + 0xD30C + k * 4, 0.0);
+                        Obj800ecae0Rb::at(rb).set_unk_dc78_by_1(k, 0);
+                        Obj800ecae0Rb::at(rb).set_unk_d30c_by_4(k, 0.0);
                     }
                     let wm4 = read_u32(0x8042_9DD0) as usize;
-                    write_u8(wm4 + 0x901E4 + slot, 99);
+                    Obj800ecae0Wm4::at(wm4).set_unk_901e4_by_1(slot, 99);
                     Obj800ebbe0Slot::at(rb).set_unk_dc74(Obj800ebbe0Slot::at(rb).unk_dc74().wrapping_add(1));
                 }
             }
@@ -12449,14 +12450,14 @@ pub unsafe fn update_wave_surface_800ecae0(this: u32) {
         } else if state == 2 {
             let mut done = 0i32;
             for k in 0usize..200 {
-                if read_u8(rb + 0xDC78 + k) == 2 {
+                if Obj800ecae0Rb::at(rb).unk_dc78_by_1(k) == 2 {
                     done += 1;
                 }
             }
             if (done as f32) >= f17 {
                 Obj800ebbe0Slot::at(rb).set_unk_dc74(0);
                 let wm2 = read_u32(0x8042_9DD0) as usize;
-                write_u8(wm2 + 0x901E4 + slot, 0);
+                Obj800ecae0Wm2::at(wm2).set_unk_901e4_by_1(slot, 0);
             }
         }
 
@@ -12472,48 +12473,45 @@ pub unsafe fn update_wave_surface_800ecae0(this: u32) {
                 platform::fadds(c_03 as f64, platform::fmuls(c_07 as f64, t as f64) as f64)
                     as f64,
             );
-            let st = read_u8(rb + 0xDC78 + ku);
+            let st = Obj800ecae0Rb::at(rb).unk_dc78_by_1(ku);
             if st == 0 {
                 let prog = platform::fsubs(1.0, Obj800ebbe0Slot::at(rb).unk_d94c() as f64);
                 if prog > t {
-                    write_u32(rb + 0xD950 + ku * 4, 0);
-                    write_f32(rb + 0xD62C + ku * 4, 1.0);
-                    write_u8(rb + 0xDC78 + ku, st.wrapping_add(1));
+                    Obj800ecae0Rb::at(rb).set_unk_d950_by_4(ku, 0);
+                    Obj800ecae0Rb::at(rb).set_unk_d62c_by_4(ku, 1.0);
+                    Obj800ecae0Rb::at(rb).set_unk_dc78_by_1(ku, st.wrapping_add(1));
                 }
             } else if st == 1 {
                 let skip = Obj800ebbe0Slot::at(rb).row_type() == 0x0B
-                    && platform::read_f32(rb + 0xD30C + ku * 4) < -0.5_f32;
+                    && Obj800ecae0Rb::at(rb).unk_d30c_by_4(ku) < -0.5_f32;
                 if !skip {
-                    let ang_u16 = read_u32(rb + 0xD950 + ku * 4) as u16;
+                    let ang_u16 = Obj800ecae0Rb::at(rb).unk_d950_by_4(ku) as u16;
                     let s = sin_fidx(platform::fmuls(0.00390625, (ang_u16 as f32) as f64));
-                    write_f32(rb + 0xD30C + ku * 4, s);
+                    Obj800ecae0Rb::at(rb).set_unk_d30c_by_4(ku, s);
 
-                    let cur_ang = read_u32(rb + 0xD950 + ku * 4) as i32;
+                    let cur_ang = Obj800ecae0Rb::at(rb).unk_d950_by_4(ku) as i32;
                     let next_ang = platform::fadds((cur_ang as f32) as f64, f15 as f64) as i32;
-                    write_u32(rb + 0xD950 + ku * 4, next_ang as u32);
+                    Obj800ecae0Rb::at(rb).set_unk_d950_by_4(ku, next_ang as u32);
 
-                    let cur_s = platform::read_f32(rb + 0xD30C + ku * 4);
-                    let damp = platform::read_f32(rb + 0xD62C + ku * 4);
+                    let cur_s = Obj800ecae0Rb::at(rb).unk_d30c_by_4(ku);
+                    let damp = Obj800ecae0Rb::at(rb).unk_d62c_by_4(ku);
                     let scaled =
                         platform::fmuls(platform::fmuls(cur_s as f64, f16 as f64) as f64, damp as f64);
-                    write_f32(rb + 0xD30C + ku * 4, scaled);
+                    Obj800ecae0Rb::at(rb).set_unk_d30c_by_4(ku, scaled);
 
                     if Obj800ebbe0Slot::at(rb).row_type() != 0x0B {
                         if scaled < 0.0 {
-                            write_f32(rb + 0xD30C + ku * 4, platform::fmuls(scaled as f64, 0.5));
+                            Obj800ecae0Rb::at(rb).set_unk_d30c_by_4(ku, platform::fmuls(scaled as f64, 0.5));
                         }
                     } else if scaled < 0.0 {
-                        write_f32(rb + 0xD30C + ku * 4, platform::fmuls(scaled as f64, 4.0));
+                        Obj800ecae0Rb::at(rb).set_unk_d30c_by_4(ku, platform::fmuls(scaled as f64, 4.0));
                     }
 
                     add_calc((rb + 0xD62C + ku * 4) as u32, 0.0, c_01, f14, eps_0001);
-                    if platform::read_f32(rb + 0xD62C + ku * 4) < eps_0001 {
-                        write_f32(rb + 0xD30C + ku * 4, 0.0);
-                        write_u32(rb + 0xD950 + ku * 4, 0);
-                        write_u8(
-                            rb + 0xDC78 + ku,
-                            read_u8(rb + 0xDC78 + ku).wrapping_add(1),
-                        );
+                    if Obj800ecae0Rb::at(rb).unk_d62c_by_4(ku) < eps_0001 {
+                        Obj800ecae0Rb::at(rb).set_unk_d30c_by_4(ku, 0.0);
+                        Obj800ecae0Rb::at(rb).set_unk_d950_by_4(ku, 0);
+                        Obj800ecae0Rb::at(rb).set_unk_dc78_by_1(ku, Obj800ecae0Rb::at(rb).unk_dc78_by_1(ku).wrapping_add(1));
                     }
                 }
             }
@@ -12563,7 +12561,7 @@ pub unsafe fn update_wave_surface_800ecae0(this: u32) {
         let wm = read_u32(0x8042_9DD0) as usize;
         for slot in 0usize..20 {
             let mut r_scale = 20.0_f32;
-            if read_u8(wm + 0x901E4 + slot) == 0 {
+            if Obj800ecae0Wm::at(wm).unk_901e4_by_1(slot) == 0 {
                 continue;
             }
             let rb = base + slot * 0xA38;
@@ -12576,8 +12574,8 @@ pub unsafe fn update_wave_surface_800ecae0(this: u32) {
                 3 => r_scale = tbl_view.unk_b8(),
                 4..=9 => {
                     let d = ((rt - 4) as usize) * 0x10;
-                    r_scale = platform::read_f32(tbl + 0xE8 + d);
-                    r_rad = platform::read_f32(tbl + 0xE4 + d);
+                    r_scale = Obj800ecae0Tbl::at(tbl).unk_e8_by_1(d);
+                    r_rad = Obj800ecae0Tbl::at(tbl).unk_e4_by_1(d);
                 }
                 10 => {
                     r_scale = tbl_view.unk_c8();
@@ -12593,18 +12591,18 @@ pub unsafe fn update_wave_surface_800ecae0(this: u32) {
                 }
                 14 | 15 => {
                     let d = ((rt - 14) as usize) * 0x10;
-                    r_scale = platform::read_f32(tbl + 0x164 + d);
-                    r_rad = platform::read_f32(tbl + 0x160 + d);
+                    r_scale = Obj800ecae0Tbl::at(tbl).unk_164_by_1(d);
+                    r_rad = Obj800ecae0Tbl::at(tbl).unk_160_by_1(d);
                 }
                 16 | 17 => {
                     let d = ((rt - 16) as usize) * 0x10;
-                    r_scale = platform::read_f32(tbl + 0x190 + d);
-                    r_rad = platform::read_f32(tbl + 0x18C + d);
+                    r_scale = Obj800ecae0Tbl::at(tbl).unk_190_by_1(d);
+                    r_rad = Obj800ecae0Tbl::at(tbl).unk_18c_by_1(d);
                 }
                 18 | 19 => {
                     let d = ((rt - 18) as usize) * 0x10;
-                    r_scale = platform::read_f32(tbl + 0x1BC + d);
-                    r_rad = platform::read_f32(tbl + 0x1B8 + d);
+                    r_scale = Obj800ecae0Tbl::at(tbl).unk_1bc_by_1(d);
+                    r_rad = Obj800ecae0Tbl::at(tbl).unk_1b8_by_1(d);
                 }
                 20 => {
                     r_scale = tbl_view.unk_1e8();
@@ -12612,18 +12610,18 @@ pub unsafe fn update_wave_surface_800ecae0(this: u32) {
                 }
                 21 | 22 => {
                     let d = ((rt - 21) as usize) * 0x10;
-                    r_scale = platform::read_f32(tbl + 0x204 + d);
-                    r_rad = platform::read_f32(tbl + 0x200 + d);
+                    r_scale = Obj800ecae0Tbl::at(tbl).unk_204_by_1(d);
+                    r_rad = Obj800ecae0Tbl::at(tbl).unk_200_by_1(d);
                 }
                 23 | 24 => {
                     let d = ((rt - 23) as usize) * 0x10;
-                    r_scale = platform::read_f32(tbl + 0x230 + d);
-                    r_rad = platform::read_f32(tbl + 0x22C + d);
+                    r_scale = Obj800ecae0Tbl::at(tbl).unk_230_by_1(d);
+                    r_rad = Obj800ecae0Tbl::at(tbl).unk_22c_by_1(d);
                 }
                 25 | 26 => {
                     let d = ((rt - 25) as usize) * 0x10;
-                    r_scale = platform::read_f32(tbl + 0x25C + d);
-                    r_rad = platform::read_f32(tbl + 0x258 + d);
+                    r_scale = Obj800ecae0Tbl::at(tbl).unk_25c_by_1(d);
+                    r_rad = Obj800ecae0Tbl::at(tbl).unk_258_by_1(d);
                 }
                 27 => {
                     r_scale = tbl_view.unk_288();
@@ -12643,7 +12641,7 @@ pub unsafe fn update_wave_surface_800ecae0(this: u32) {
             if seg >= center && (seg as f32) < platform::fadds(r_rad as f64, (center as f32) as f64)
             {
                 let d = (seg - center) as usize;
-                let h = platform::read_f32(rb + 0xD30C + d * 4);
+                let h = Obj800ecae0Rb::at(rb).unk_d30c_by_4(d);
                 qy = platform::fadds(qy as f64, platform::fmuls(r_scale as f64, h as f64) as f64);
                 quad_at_view.set_unk_4(qy);
             }
@@ -12652,7 +12650,7 @@ pub unsafe fn update_wave_surface_800ecae0(this: u32) {
                 && seg < center2
             {
                 let d = (center2 - seg) as usize;
-                let h = platform::read_f32(rb + 0xD30C + d * 4);
+                let h = Obj800ecae0Rb::at(rb).unk_d30c_by_4(d);
                 qy = platform::fadds(qy as f64, platform::fmuls(r_scale as f64, h as f64) as f64);
                 quad_at_view.set_unk_4(qy);
             }
@@ -12705,7 +12703,7 @@ pub unsafe fn update_wave_surface_800ecae0(this: u32) {
                         10.0,
                     );
                     let wm2 = read_u32(0x8042_9DD0) as usize;
-                    write_f32(wm2 + 0x8FECC + vis_off, wy);
+                    Obj800ecae0Wm2::at(wm2).set_unk_8fecc_by_1(vis_off, wy);
                 }
                 vis_count += 1;
                 vis_off += 4;
@@ -14431,7 +14429,7 @@ pub unsafe fn attach_to_range_list_800d1dc0(this: usize, other: usize, wide: u32
         let table = other_view.unk_2c() as usize;
         let mut offset = 0usize;
         while index < iterations {
-            let entry = crate::platform::read_f32(table + offset);
+            let entry = Obj800d1dc0Table::at(table).unk_0_by_1(offset);
             if remaining <= entry {
                 break;
             }

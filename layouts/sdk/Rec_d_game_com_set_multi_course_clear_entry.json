@@ -1,0 +1,22 @@
+{
+  "name": "Rec_d_game_com_set_multi_course_clear_entry",
+  "base": null,
+  "size": 4,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_0_by_1",
+      "stride": 1
+    },
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_0_by_1_i32",
+      "stride": 1
+    }
+  ]
+}

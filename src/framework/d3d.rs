@@ -9,6 +9,7 @@ pub use from_actor::*;
 
 /// The functions that came from `src/game/actor.rs`.
 mod from_actor {
+    use crate::game::layouts::{RecInit150NodeArrayBytes38, RecInit150NodeArrayFloats328, RecInit150NodeArrayFloatsD0, RecInit150NodeArrayVectors, RecInit500NodeArrayBytes61d0, RecInit500NodeArrayColoursA, RecInit500NodeArrayColoursB, RecInit500NodeArrayFloats1f68, RecInit500NodeArrayFloats36d8, RecInit500NodeArrayFloats3ea8, RecInit500NodeArrayFloatsFc8, RecInit500NodeArrayHalves5de8, RecInit500NodeArrayVectors};
     use crate::game::actor::*;
     use crate::game::layouts::{TexQuadBubble, TexQuadSparks};
 
@@ -91,12 +92,12 @@ pub unsafe fn init_150_node_array(
     let bytes_38 = quads.unk_38_addr() as usize;
     let mut i = 0;
     while i < 150 {
-        write_f32(vectors + i * 12, zero);
-        write_f32(vectors + i * 12 + 4, zero);
-        write_f32(vectors + i * 12 + 8, zero);
-        write_f32(floats_328 + i * 4, zero);
-        write_f32(floats_d0 + i * 4, zero);
-        platform::write_u8(bytes_38 + i, 0);
+        RecInit150NodeArrayVectors::at(vectors).set_unk_0_by_c(i, zero);
+        RecInit150NodeArrayVectors::at(vectors).set_unk_4_by_c(i, zero);
+        RecInit150NodeArrayVectors::at(vectors).set_unk_8_by_c(i, zero);
+        RecInit150NodeArrayFloats328::at(floats_328).set_unk_0_by_4(i, zero);
+        RecInit150NodeArrayFloatsD0::at(floats_d0).set_unk_0_by_4(i, zero);
+        RecInit150NodeArrayBytes38::at(bytes_38).set_unk_0_by_1(i, 0);
         i += 1;
     }
 
@@ -187,18 +188,18 @@ pub unsafe fn init_500_node_array(
     let bytes_61d0 = quads.unk_61d0_addr() as usize;
     let mut i = 0;
     while i < 500 {
-        write_f32(vectors + i * 12, zero);
-        write_f32(vectors + i * 12 + 4, zero);
-        write_f32(vectors + i * 12 + 8, zero);
-        write_f32(floats_3ea8 + i * 4, zero);
-        write_f32(floats_36d8 + i * 4, zero);
-        write_f32(floats_1f68 + i * 4, zero);
-        write_f32(floats_fc8 + i * 8, zero);
-        write_f32(floats_fc8 + i * 8 + 4, zero);
-        platform::write_u32(colours_a + i * 4, colour);
-        platform::write_u32(colours_b + i * 4, colour);
-        platform::write_u16(halves_5de8 + i * 2, 0);
-        platform::write_u8(bytes_61d0 + i, 0);
+        RecInit500NodeArrayVectors::at(vectors).set_unk_0_by_c(i, zero);
+        RecInit500NodeArrayVectors::at(vectors).set_unk_4_by_c(i, zero);
+        RecInit500NodeArrayVectors::at(vectors).set_unk_8_by_c(i, zero);
+        RecInit500NodeArrayFloats3ea8::at(floats_3ea8).set_unk_0_by_4(i, zero);
+        RecInit500NodeArrayFloats36d8::at(floats_36d8).set_unk_0_by_4(i, zero);
+        RecInit500NodeArrayFloats1f68::at(floats_1f68).set_unk_0_by_4(i, zero);
+        RecInit500NodeArrayFloatsFc8::at(floats_fc8).set_unk_0_by_8(i, zero);
+        RecInit500NodeArrayFloatsFc8::at(floats_fc8).set_unk_4_by_8(i, zero);
+        RecInit500NodeArrayColoursA::at(colours_a).set_unk_0_by_4(i, colour);
+        RecInit500NodeArrayColoursB::at(colours_b).set_unk_0_by_4(i, colour);
+        RecInit500NodeArrayHalves5de8::at(halves_5de8).set_unk_0_by_2(i, 0);
+        RecInit500NodeArrayBytes61d0::at(bytes_61d0).set_unk_0_by_1(i, 0);
         i += 1;
     }
 

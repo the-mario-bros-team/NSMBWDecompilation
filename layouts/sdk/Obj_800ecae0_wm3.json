@@ -1,0 +1,15 @@
+{
+  "name": "Obj_800ecae0_wm3",
+  "base": null,
+  "size": 590289,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 590288,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_901d0_by_1",
+      "stride": 1
+    }
+  ]
+}

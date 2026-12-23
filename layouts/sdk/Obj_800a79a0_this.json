@@ -1,0 +1,22 @@
+{
+  "name": "Obj_800a79a0_this",
+  "base": null,
+  "size": 132,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_0_by_4",
+      "stride": 4
+    },
+    {
+      "offset": 128,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_80_by_4",
+      "stride": 4
+    }
+  ]
+}

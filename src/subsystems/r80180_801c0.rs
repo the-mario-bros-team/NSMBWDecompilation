@@ -91,6 +91,7 @@
 //! `high`, the state update is `medium`, and the nine `blr` leaves are `high`;
 //! each `# Confidence` block states what is literal and what is inferred.
 
+use crate::game::layouts::{RecLaneP48CopyRecordDestination, RecLaneP48CopyRecordSource};
 use crate::game::layouts::{Obj80198290, Obj80198fc0, RecLaneP48HeaderDelta};
 use crate::game::layouts::{NMSndObjectBase, Nw4hbmlytPicture, Nw4rSndDetailBasicSound, Nw4rSndSoundArchiveSoundInfo, Nw4rUtCharWriter, OSAlarm, OSContext, Obj80180000, Obj80180090, Obj80180090This, Obj80183FD0Arg4, Obj801847D0Child, Obj8018BC00, Obj8018b230, Obj8018bd90, Obj80194B90, Obj80198870, Obj80198870SlotBase, Obj80199E90, Obj80199E90Manager, Obj8019BA20, Obj8019C250, Obj8019C510System, Obj8019C920, Obj8019C920List, Obj801A2EA0, Obj801BDEE0, Obj801FB84C, SndAudioMgr, SndSceneMgr};
 use crate::platform::{self, read_f32, read_u8, read_u16, read_u32, write_f32, write_u8, write_u16, write_u32, GuestLocal, call0, call1, call2, call3, call4, call5, call6};
@@ -594,10 +595,7 @@ pub unsafe fn noop_801b4810() {}
 unsafe fn lane_p48_copy_record(destination: usize, source: u32) {
     let mut offset = 0;
     while offset < 0x60 {
-        platform::write_u32(
-            destination + offset,
-            platform::read_u32(source as usize + offset),
-        );
+        RecLaneP48CopyRecordDestination::at(destination).set_unk_0_by_1(offset, RecLaneP48CopyRecordSource::at(source as usize).unk_0_by_1(offset));
         offset += 4;
     }
 }
@@ -1019,7 +1017,7 @@ pub unsafe fn acquire_empty_slot_80199e90(this: u32, key: u32, arg5: u32) -> u32
     let mut slot = 0u32;
     let mut index = 0u32;
     while index < count {
-        if read_u32(this as usize + 0x64 + index as usize * 4) == 0 {
+        if Obj80199E90::at(this as usize).unk_64_by_4(index as usize) == 0 {
             slot = this.wrapping_add(0x64 + index * 4);
             break;
         }
@@ -2687,7 +2685,7 @@ unsafe fn lane_p107_copy_text_state(destination: usize, source: usize) {
     let source_view = Nw4rUtCharWriter::at(source);
     let mut offset = 0;
     while offset < 0x40 {
-        write_u32(destination + offset, read_u32(source + offset));
+        Nw4rUtCharWriter::at(destination).set_unk_0_by_1(offset, Nw4rUtCharWriter::at(source).unk_0_by_1(offset));
         offset += 4;
     }
     destination_view.set_unk_40(source_view.unk_40());
@@ -2695,7 +2693,7 @@ unsafe fn lane_p107_copy_text_state(destination: usize, source: usize) {
     destination_view.set_unk_43(source_view.unk_43());
     offset = 0x44;
     while offset < 0x60 {
-        write_u32(destination + offset, read_u32(source + offset));
+        Nw4rUtCharWriter::at(destination).set_unk_0_by_1(offset, Nw4rUtCharWriter::at(source).unk_0_by_1(offset));
         offset += 4;
     }
 }

@@ -9,6 +9,7 @@ pub use from_actor::*;
 
 /// The functions that came from `src/game/actor.rs`.
 mod from_actor {
+    use crate::game::layouts::{DatSdaDefaultFlags};
     use crate::game::actor::*;
     use crate::game::layouts::GXStateSave;
 
@@ -114,11 +115,11 @@ pub unsafe fn gx_state_save_save(this: usize, mask: u32) {
         state.set_unk_2d4(value);
     }
     if (mask & 0x80) != 0 {
-        let value = platform::read_u8(SDA_DEFAULT_FLAGS + 1);
+        let value = DatSdaDefaultFlags::at(SDA_DEFAULT_FLAGS).unk_1();
         state.set_unk_2d5(value);
     }
     if (mask & 0x100) != 0 {
-        let value = platform::read_u8(SDA_DEFAULT_FLAGS + 2);
+        let value = DatSdaDefaultFlags::at(SDA_DEFAULT_FLAGS).unk_2();
         state.set_unk_2d6(value);
     }
     // observed 0x800144C0..0x800144C8: `or` the mask into the flag word.

@@ -62,6 +62,7 @@
 //! `# Original (untabled)` block, their `fn_<address>` names and no ledger row
 //! or generated adapter.
 
+use crate::game::layouts::{Dat802ee0e8, Dat802ee148, Dat802ee180, Dat802ee4e0, Dat80354e60, Dat80354e90, Dat8042b6bc, Obj80025d20Record, Obj8002e5c0Record};
 use crate::game::layouts::{Obj80014bf0Extent, Obj8001fe60Source, Obj80020d60, Obj80021010, Obj80035bb0, RecWarningNunchukExecuteStateExitWait, RecWarningOtherExecuteStateExitWait, RecWarningYoKoExecuteStateExitWait};
 use crate::game::layouts::{D3dProc, DAcPy, DActor, DaEnBlockMain, DaEnDoor, DaEnShell, EGGCapTexture, LytTextBox, Obj80014a30, Obj80014ad0, Obj80014bf0, Obj80015860, Obj80015ad0, Obj80016760, Obj800168b0, Obj80016920, Obj80016940, Obj80016960, Obj800179e0, Obj80017ce0, Obj800180f0, Obj80018180, Obj800181f0, Obj80019120, Obj800191201D8, Obj8001b600, Obj8001bb10, Obj8001be80, Obj8001be80Target, Obj8001d770Parent, Obj8001ddb0, Obj8001ddb0This, Obj8001f3e0Parent, Obj8001fe60, Obj800205b0, Obj80020ff0, Obj800211b0, Obj800211b0This, Obj80022600, Obj80023980Parent, Obj80025d20, Obj800268d0Parent, Obj80027010Parent, Obj80027470, Obj8002a860Parent, Obj8002c890Parent, Obj8002e5c0, Obj8002ec70Parent, Obj80030f00Parent, Obj80032f00Parent, Obj80034120, Obj80034700, Obj800353f0Parent, Obj80036650Parent, Obj8003c710Parent, Obj8003d8f0Parent, Obj8003ed70};
 use crate::platform::{self, read_u32, write_u32, read_u8, read_u16, read_f32, write_u8, write_u16, write_f32, call0, call1, call2, call3, call4, call5, call6, call7};
@@ -1249,7 +1250,7 @@ pub unsafe fn rotate_joint_angle_80025d20(this: usize, mode: u32, joint: u32) {
         _ => return,
     };
     let record = obj80025d20.unk_4() as usize;
-    let raw = platform::read_u16(record + angle_off) as i16 as i32;
+    let raw = Obj80025d20Record::at(record).unk_0_by_1(angle_off) as i16 as i32;
     let degrees = (raw * 0x5A) / 0x4000;
 
     let mut rotation = crate::platform::GuestLocal::new([0u32; 3]);
@@ -2812,8 +2813,8 @@ pub unsafe fn register_four_handlers_8001cd20() {
     platform::call1(0x800C_EB80, manager);
     let mut i = 0u32;
     while i < 4 {
-        let slot = platform::read_u32(0x8035_4E60 + i as usize * 4);
-        let handler = platform::read_u32(0x8035_4E90 + slot as usize * 4);
+        let slot = Dat80354e60::at(0x8035_4E60).unk_0_by_4(i as usize);
+        let handler = Dat80354e90::at(0x8035_4E90).unk_0_by_4(slot as usize);
         platform::call3(0x800C_E940, manager, handler, i);
         i += 1;
     }
@@ -3587,7 +3588,7 @@ pub unsafe fn init_shell_actor_80037ef0(this: usize) -> u32 {
     platform::call1(0x802D_7AA0, this as u32 + 0x650);
     da_en_shell.set_unk_650(0x8032_9958);
     for offset in [0x764usize, 0x768, 0x770, 0x774, 0x778, 0x7B0, 0x7CC] {
-        platform::write_u32(this + offset, 0);
+        DaEnShell::at(this).set_unk_0_by_1(offset, 0);
     }
     da_en_shell.set_unk_76c(0);
     da_en_shell.set_unk_76d(0);
@@ -3670,7 +3671,7 @@ pub unsafe fn update_bg_contact_bounce_80027b00(this: usize, arg: u32, arg5: u32
                         0,
                     );
                 }
-                let mut speed = platform::read_f32(0x802E_E4E0usize + step as usize * 4);
+                let mut speed = Dat802ee4e0::at(0x802E_E4E0).unk_0_by_4(step as usize);
                 if obj80027470.unk_45d() != 0 {
                     speed *= 0.3f32;
                     obj80027470.set_unk_ec(speed);
@@ -5202,7 +5203,7 @@ pub unsafe fn cycle_text_boxes_80015ad0(this: usize) {
     }
     obj80015ad0.set_unk_200(0);
     for offset in [0x1D4usize, 0x1D8, 0x1DC, 0x1E0, 0x1E4, 0x1E8, 0x1EC, 0x1F0] {
-        let object = platform::read_u32(this + offset) as usize;
+        let object = Obj80015ad0::at(this).unk_0_by_1(offset) as usize;
         let flags = LytTextBox::at(object).as_lyt_pane().flags_bb() & 0xFE;
         LytTextBox::at(object).as_lyt_pane().set_flags_bb(flags);
     }
@@ -5629,7 +5630,7 @@ pub unsafe fn call_ptmf_scall_80026b20(interface: usize, object: usize) -> u32 {
 pub unsafe fn rotate_joint_angle_8002e5c0(this: usize, index: u32, joint: u32) {
     let obj8002e5c0 = Obj8002e5c0::at(this);
     let record = obj8002e5c0.unk_4() as usize;
-    let raw = platform::read_u16(record + (index as usize) * 2 + 0x6B4) as i16 as i32;
+    let raw = Obj8002e5c0Record::at(record).unk_6b4_by_2((index as usize)) as i16 as i32;
     let degrees = (raw * 0x5A) / 0x4000;
 
     let mut rotation = crate::platform::GuestLocal::at_frame(8, [0u32; 3]);
@@ -6241,7 +6242,7 @@ pub unsafe fn start_small_score_display_80015860(this: u32) {
             platform::call2(0x8001_5200, this, index);
             selector = 3;
         }
-        pointer = platform::read_u32(t + 0x1D8 + selector as usize * 4);
+        pointer = Obj80015ad0::at(t).unk_1d8_by_4(selector as usize);
         set_flag(pointer);
     } else {
         selector = 5;
@@ -6252,7 +6253,7 @@ pub unsafe fn start_small_score_display_80015860(this: u32) {
     }
 
     let drawn = platform::call1(0x800C_DC60, pointer);
-    let target = platform::read_u32(t + 0x1D8 + selector as usize * 4);
+    let target = Obj80015ad0::at(t).unk_1d8_by_4(selector as usize);
     let target_view = LytTextBox::at(target as usize);
     let table = platform::read_u32(0x802E_DDD0usize.wrapping_add(t_view.unk_1fc().wrapping_mul(4) as usize));
     platform::call5(0x800C_9A60, target, drawn, 103, table, 0);
@@ -7784,7 +7785,7 @@ pub unsafe fn entry_multi_layout_if_flag_set_8001b600(this: usize) -> u32 {
 /// # Confidence
 /// high - table base, scale (`index * 2`) and conversion are literal.
 pub unsafe fn get_table_802ee0e8_f32_800204f0(_this: usize, index: u32) -> f32 {
-    let raw = crate::platform::read_u16(0x802E_E0E8 + index as usize * 2) as i16;
+    let raw = Dat802ee0e8::at(0x802E_E0E8).unk_0_by_2(index as usize) as i16;
     raw as f32
 }
 
@@ -7800,7 +7801,7 @@ pub unsafe fn get_table_802ee0e8_f32_800204f0(_this: usize, index: u32) -> f32 {
 /// # Confidence
 /// high - literal.
 pub unsafe fn get_table_802ee148_f32_80020530(_this: usize, index: u32) -> f32 {
-    let raw = crate::platform::read_u16(0x802E_E148 + index as usize * 2) as i16;
+    let raw = Dat802ee148::at(0x802E_E148).unk_0_by_2(index as usize) as i16;
     raw as f32
 }
 
@@ -7816,7 +7817,7 @@ pub unsafe fn get_table_802ee148_f32_80020530(_this: usize, index: u32) -> f32 {
 /// # Confidence
 /// high - literal.
 pub unsafe fn get_table_802ee180_f32_80020570(_this: usize, index: u32) -> f32 {
-    let raw = crate::platform::read_u16(0x802E_E180 + index as usize * 2) as i16;
+    let raw = Dat802ee180::at(0x802E_E180).unk_0_by_2(index as usize) as i16;
     raw as f32
 }
 
@@ -7834,7 +7835,7 @@ pub unsafe fn get_table_802ee180_f32_80020570(_this: usize, index: u32) -> f32 {
 /// # Confidence
 /// high - literal; `0x8042B270` reads `0x43800000`.
 pub unsafe fn get_256_minus_table_802ee148_80020600(_this: usize, index: u32) -> f32 {
-    let raw = crate::platform::read_u16(0x802E_E148 + index as usize * 2) as i16;
+    let raw = Dat802ee148::at(0x802E_E148).unk_0_by_2(index as usize) as i16;
     256.0 - raw as f32
 }
 
@@ -8040,7 +8041,7 @@ pub unsafe fn da_en_togezo_base_finalize_state_change_pipo(this: usize) {
     let obj8003ed70 = Obj8003ed70::at(this);
     if obj8003ed70.unk_77c() != 2 {
         let index = obj8003ed70.unk_348() as usize;
-        let value = crate::platform::read_u16(0x8042_B6BC + index * 2);
+        let value = Dat8042b6bc::at(0x8042_B6BC).unk_0_by_2(index);
         obj8003ed70.set_unk_77c(2);
         obj8003ed70.set_unk_102(value);
         obj8003ed70.set_unk_614(0);

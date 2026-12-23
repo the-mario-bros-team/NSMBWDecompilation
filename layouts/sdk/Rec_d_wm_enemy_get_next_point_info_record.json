@@ -1,0 +1,15 @@
+{
+  "name": "Rec_d_wm_enemy_get_next_point_info_record",
+  "base": null,
+  "size": 16,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_c_by_4",
+      "stride": 4
+    }
+  ]
+}

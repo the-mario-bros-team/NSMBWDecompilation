@@ -11,6 +11,13 @@
       "name": "vtable"
     },
     {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_0_by_1",
+      "stride": 1
+    },
+    {
       "offset": 4,
       "size": 28,
       "type": "mAllocator_c",

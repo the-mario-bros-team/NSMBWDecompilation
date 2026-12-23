@@ -203,6 +203,13 @@
       "name": "unk_a0"
     },
     {
+      "offset": 224,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_e0_by_4",
+      "stride": 4
+    },
+    {
       "offset": 280,
       "size": 4,
       "type": "f32",

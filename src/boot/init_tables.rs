@@ -40,6 +40,7 @@
 //! `FUN_800046b4(*ppuVar1,0)`; the instruction stream shows the third argument
 //! in `r5` (`lwz r5,4(r29)`), i.e. the pair's size.
 
+use crate::game::layouts::{Dat803014e0, Dat803178f0, Dat8031bbc8, Dat8031bc38, Dat8031bce8, Dat8031be30, Dat8031bed8, Dat8031c09c, Dat8031c1b8, Dat8031c1f0, Dat8031c7f8, Dat8031d378, Dat8031d39c, Dat8031d890, Dat80321488, Dat803214c0, Dat80321890, Dat803218c8, Dat80321bb0, Dat80325360, Dat803504e0, Dat80351680, Dat80352de8, Dat80352e04, Dat80358aa0, Dat80358b60, Dat80359c50, Dat80371aa0, Dat80374e80, Dat80375278, Dat803755a0, Dat80376f78, Dat80377c30, Dat80377c3c, Dat804237b0, Dat80424558, Dat80424588, Dat80424af0, DatD230Sda5790, DatD230Sda5808, DatSda4760C236, DatSda4768C236, DatSda47c0C236, DatSda47c8C236, DatSda47e8C236, DatSda47f0C236, DatSda47f8C236, DatSda49a8C235, DatSda49b8C235, DatSda5390E234, DatSda55a8E232, DatSda5628C231, DatSda56b0C231, DatSda6f38C231, Obj8005df00Destination, Obj8005df00Source, Obj80115510ROWS803752A, RecC236StoreFloatsDst, RecD230FillRowsBase, RecW229InstallStateSource, RecW229bBuildStateData, RecW229bBuildStateReversedGroupsData, RecW234bInstallSource, RecW234bInstallTarget};
 use crate::game::layouts::{Obj800e2a50, Obj8016c190, RecD230StoreVec3, RecInitTables};
 use crate::game::layouts::{Obj80094950, Obj80094950Last, Obj8024da70, Obj8024da70Block, Obj8024da70Entry, ObjW229InstallStateDescriptor, ObjW229bBuildStateState};
 use crate::boot::entry::{SDA1_BASE, SDA2_BASE};
@@ -240,10 +241,7 @@ unsafe fn w229b_build_state(
     state_view.set_unk_0(vtable);
     let mut index = 0usize;
     while index < 9 {
-        platform::write_u32(
-            state + 0x0C + index * 4,
-            platform::read_u32(data + index * 4),
-        );
+        ObjW229bBuildStateState::at(state).set_unk_c_by_4(index, RecW229bBuildStateData::at(data).unk_0_by_4(index));
         index += 1;
     }
     state_view.set_unk_30(tag);
@@ -270,7 +268,7 @@ unsafe fn w229b_build_state_reversed_groups(
     while index < 9 {
         let group = 2 - index / 3;
         let source = group * 3 + index % 3;
-        words[index] = platform::read_u32(data + source * 4);
+        words[index] = RecW229bBuildStateReversedGroupsData::at(data).unk_0_by_4(source);
         index += 1;
     }
     w229b_build_state(
@@ -314,9 +312,9 @@ pub unsafe fn init_list_sentinel_8000d720() {
     // observed: r3 = 0x80351680 - 0x0C = 0x80351674.
     const HEAD: usize = 0x8035_1680;
     const NODE: usize = 0x8035_1674;
-    platform::write_u32(HEAD + 4, NODE as u32);
+    Dat80351680::at(HEAD).set_unk_4(NODE as u32);
     platform::write_u32(HEAD, NODE as u32);
-    platform::write_u32(HEAD + 8, 0);
+    Dat80351680::at(HEAD).set_unk_8(0);
 }
 
 /// Builds four `daBossDemo_c` state descriptors.
@@ -364,10 +362,10 @@ pub unsafe fn build_four_state_records_8001d2c0() {
 
     // observed: preamble copies one SDA word and three SDA floats into the
     // source header at 0x803014E0 (`lfs`/`stfs` pairs at 0x8001D2D8..0x8001D320).
-    platform::write_u32(SRC + 0x0C, platform::read_u32(SDA2_BASE - 0x6114));
-    platform::write_f32(SRC + 0x18, platform::read_f32(SDA2_BASE - 0x7E78));
-    platform::write_f32(SRC + 0x1C, platform::read_f32(SDA2_BASE - 0x7E74));
-    platform::write_f32(SRC + 0x20, platform::read_f32(SDA2_BASE - 0x7E70));
+    Dat803014e0::at(SRC).set_unk_c(platform::read_u32(SDA2_BASE - 0x6114));
+    Dat803014e0::at(SRC).set_unk_18(platform::read_f32(SDA2_BASE - 0x7E78));
+    Dat803014e0::at(SRC).set_unk_1c(platform::read_f32(SDA2_BASE - 0x7E74));
+    Dat803014e0::at(SRC).set_unk_20(platform::read_f32(SDA2_BASE - 0x7E70));
     platform::call3(FN_802DC780, 0, 0x8002_D690u32, REG as u32);
     // observed 0x8001D360: the SDA2 word at r2-0x60FC is mirrored into
     // r13-0x5A30 (0x80429C50) before the descriptor loop.
@@ -697,13 +695,13 @@ pub unsafe fn write_float_vectors_80028150() {
     const VEC_A: usize = 0x8035_2DE8;
     const VEC_B: usize = 0x8035_2E04;
     platform::write_f32(VEC_A, f4);
-    platform::write_f32(VEC_A + 4, f3);
-    platform::write_f32(VEC_A + 8, f3);
-    platform::write_f32(VEC_A + 0x0C, f2);
+    Dat80352de8::at(VEC_A).set_unk_4(f3);
+    Dat80352de8::at(VEC_A).set_unk_8(f3);
+    Dat80352de8::at(VEC_A).set_unk_c(f2);
     platform::write_f32(VEC_B, f4);
-    platform::write_f32(VEC_B + 4, f1);
-    platform::write_f32(VEC_B + 8, f3);
-    platform::write_f32(VEC_B + 0x0C, f0);
+    Dat80352e04::at(VEC_B).set_unk_4(f1);
+    Dat80352e04::at(VEC_B).set_unk_8(f3);
+    Dat80352e04::at(VEC_B).set_unk_c(f0);
 }
 
 // ===========================================================================
@@ -891,7 +889,7 @@ unsafe fn w229_install_state(
     let mut words = [0u32; 9];
     let mut word = 0;
     while word < 9 {
-        words[word] = platform::read_u32(source + word * 4);
+        words[word] = RecW229InstallStateSource::at(source).unk_0_by_4(word);
         word += 1;
     }
 
@@ -906,10 +904,7 @@ unsafe fn w229_install_state(
     // observed: three 12-byte groups copied last group first.
     let mut slot = 0;
     while slot < 9 {
-        platform::write_u32(
-            descriptor + 0x0C + slot * 4,
-            words[W229_STATE_PERMUTATION[slot]],
-        );
+        ObjW229InstallStateDescriptor::at(descriptor).set_unk_c_by_4(slot, words[W229_STATE_PERMUTATION[slot]]);
         slot += 1;
     }
     descriptor_view.set_unk_0(vtable);
@@ -2436,10 +2431,7 @@ pub unsafe fn copy_tuning_blocks_8005df00() {
         let destination = 0x8035_4C30 + block * 0x78;
         let mut word = 0;
         while word < 30 {
-            platform::write_u32(
-                destination + word * 4,
-                platform::read_u32(source + word * 4),
-            );
+            Obj8005df00Destination::at(destination).set_unk_0_by_4(word, Obj8005df00Source::at(source).unk_0_by_4(word));
             word += 1;
         }
         block += 1;
@@ -3125,7 +3117,7 @@ unsafe fn d230_fill_rows(start: usize, first: usize, count: usize) {
         let base = start + row * 0x20;
         let mut field = 0usize;
         while field < values.len() {
-            platform::write_f32(base + field * 4, values[field]);
+            RecD230FillRowsBase::at(base).set_unk_0_by_4(field, values[field]);
             field += 1;
         }
         row += 1;
@@ -3408,7 +3400,7 @@ pub unsafe fn init_guarded_words_8008dc40() {
 /// high - two zero stores, no control flow.
 pub unsafe fn clear_global_d230_sda_5808_8008deb0() {
     platform::write_u32(D230_SDA_5808, 0);
-    platform::write_u32(D230_SDA_5808 + 4, 0);
+    DatD230Sda5808::at(D230_SDA_5808).set_unk_4(0);
 }
 
 /// Empty `.ctors` constructor.
@@ -3503,7 +3495,7 @@ pub unsafe fn register_profile_8008f8c0() {
 /// high - two zero stores, no control flow.
 pub unsafe fn clear_global_d230_sda_5790_80092be0() {
     platform::write_u32(D230_SDA_5790, 0);
-    platform::write_u32(D230_SDA_5790 + 4, 0);
+    DatD230Sda5790::at(D230_SDA_5790).set_unk_4(0);
 }
 
 /// Constructs and registers the static object graph at `0x803560D0`.
@@ -4148,7 +4140,7 @@ pub unsafe fn copy_float_table_800b8340() {
     ];
     let mut index = 0usize;
     while index < values.len() {
-        platform::write_f32(0x8035_8AA0 + index * 4, values[index]);
+        Dat80358aa0::at(0x8035_8AA0).set_unk_0_by_4(index, values[index]);
         index += 1;
     }
 }
@@ -4193,7 +4185,7 @@ pub unsafe fn copy_float_table_800b8fa0() {
     ];
     let mut index = 0usize;
     while index < values.len() {
-        platform::write_f32(0x8035_8B60 + index * 4, values[index]);
+        Dat80358b60::at(0x8035_8B60).set_unk_0_by_4(index, values[index]);
         index += 1;
     }
 }
@@ -4356,7 +4348,7 @@ pub unsafe fn fill_float_table_800cd150() {
     ];
     let mut index = 0usize;
     while index < values.len() {
-        platform::write_f32(TABLE_80359C50_C231 + index * 4, values[index]);
+        Dat80359c50::at(TABLE_80359C50_C231).set_unk_0_by_4(index, values[index]);
         index += 1;
     }
 }
@@ -4428,22 +4420,10 @@ pub unsafe fn init_guarded_word_800cd6c0() {
 /// high - the reads, stores and the one call are all literal; the constants
 /// were read from `work/dol/main.elf`.
 pub unsafe fn init_param_block_800cd9e0() {
-    platform::write_u32(
-        RECORD_803178F0_C231 + 0x0C,
-        platform::read_u32(WORD_SDA2_6114_C231),
-    );
-    platform::write_f32(
-        RECORD_803178F0_C231 + 0x18,
-        platform::read_f32(F32_SDA2_66E0_C231),
-    );
-    platform::write_f32(
-        RECORD_803178F0_C231 + 0x1C,
-        platform::read_f32(F32_SDA2_66DC_C231),
-    );
-    platform::write_f32(
-        RECORD_803178F0_C231 + 0x20,
-        platform::read_f32(F32_SDA2_66D8_C231),
-    );
+    Dat803178f0::at(RECORD_803178F0_C231).set_unk_c(platform::read_u32(WORD_SDA2_6114_C231));
+    Dat803178f0::at(RECORD_803178F0_C231).set_unk_18(platform::read_f32(F32_SDA2_66E0_C231));
+    Dat803178f0::at(RECORD_803178F0_C231).set_unk_1c(platform::read_f32(F32_SDA2_66DC_C231));
+    Dat803178f0::at(RECORD_803178F0_C231).set_unk_20(platform::read_f32(F32_SDA2_66D8_C231));
     platform::call3(
         FN_802DC780,
         0,
@@ -4514,7 +4494,7 @@ pub unsafe fn construct_and_register_object_800cde70() {
 /// high - two zero stores, no control flow.
 pub unsafe fn clear_global_sda_56b0_c231_800d05f0() {
     platform::write_u32(SDA_56B0_C231, 0);
-    platform::write_u32(SDA_56B0_C231 + 4, 0);
+    DatSda56b0C231::at(SDA_56B0_C231).set_unk_4(0);
 }
 
 /// Runs the four-element array constructor at `0x80370D10` and links it.
@@ -4631,12 +4611,9 @@ pub unsafe fn convert_u16_to_floats_800e2a50() {
     let source = TABLE_803504E0_C231;
     let source_view = Obj800e2a50::at(source);
     platform::write_f32(SDA_5628_C231, source_view.unk_c() as f32);
-    platform::write_f32(SDA_5628_C231 + 4, source_view.unk_e() as f32);
-    platform::write_f32(SDA_5628_C231 + 8, source_view.unk_0() as f32);
-    platform::write_f32(
-        SDA_5628_C231 + 0x0C,
-        source_view.unk_2() as f32,
-    );
+    DatSda5628C231::at(SDA_5628_C231).set_unk_4(source_view.unk_e() as f32);
+    DatSda5628C231::at(SDA_5628_C231).set_unk_8(source_view.unk_0() as f32);
+    DatSda5628C231::at(SDA_5628_C231).set_unk_c(source_view.unk_2() as f32);
 }
 
 /// Copies one SDA1 pointer into the pair at `0x80428748`.
@@ -4664,7 +4641,7 @@ pub unsafe fn convert_u16_to_floats_800e2a50() {
 /// # Confidence
 /// high - one load and one store, no control flow.
 pub unsafe fn copy_global_ptr_to_80428748_field_4_800e37e0() {
-    platform::write_u32(SDA_6F38_C231 + 4, platform::read_u32(SDA_6A78_C231));
+    DatSda6f38C231::at(SDA_6F38_C231).set_unk_4(platform::read_u32(SDA_6A78_C231));
 }
 
 /// Initialises the four-word record at `0x80371AA0` and its SDA1 pair.
@@ -4699,9 +4676,9 @@ pub unsafe fn copy_global_ptr_to_80428748_field_4_800e37e0() {
 /// high - all four stores and all three tail-call operands are literal.
 pub unsafe fn init_record_800e5330() {
     platform::write_u32(RECORD_80371AA0_C231, 0x8031_B0CC);
-    platform::write_u32(RECORD_80371AA0_C231 + 0x34, 0x0008_7400);
-    platform::write_u32(RECORD_80371AA0_C231 + 0x38, 0x0008_0000);
-    platform::write_u32(RECORD_80371AA0_C231 + 0x3C, 0);
+    Dat80371aa0::at(RECORD_80371AA0_C231).set_unk_34(0x0008_7400);
+    Dat80371aa0::at(RECORD_80371AA0_C231).set_unk_38(0x0008_0000);
+    Dat80371aa0::at(RECORD_80371AA0_C231).set_unk_3c(0);
     let _ = platform::call3(
         FN_8015F600_C231,
         SDA_55E0_C231 as u32,
@@ -4893,7 +4870,7 @@ const SDA_5510_E232: usize = SDA1_BASE - 0x5510;
 /// high - both stores and the base register are literal.
 pub unsafe fn clear_global_sda_55a8_e232_800e77a0() {
     platform::write_u32(SDA_55A8_E232, 0);
-    platform::write_u32(SDA_55A8_E232 + 4, 0);
+    DatSda55a8E232::at(SDA_55A8_E232).set_unk_4(0);
 }
 
 /// Installs the state descriptor at `0x8031BBC8`.
@@ -4927,22 +4904,10 @@ pub unsafe fn clear_global_sda_55a8_e232_800e77a0() {
 /// high - the reads, stores and the one call are all literal; the constants
 /// were read from `work/dol/main.elf`.
 pub unsafe fn init_param_block_800f2300() {
-    platform::write_u32(
-        RECORD_8031BBC8_E232 + 0x0C,
-        platform::read_u32(WORD_SDA2_6114_E232),
-    );
-    platform::write_f32(
-        RECORD_8031BBC8_E232 + 0x18,
-        platform::read_f32(F32_SDA2_6170_E232),
-    );
-    platform::write_f32(
-        RECORD_8031BBC8_E232 + 0x1C,
-        platform::read_f32(F32_SDA2_616C_E232),
-    );
-    platform::write_f32(
-        RECORD_8031BBC8_E232 + 0x20,
-        platform::read_f32(F32_SDA2_6168_E232),
-    );
+    Dat8031bbc8::at(RECORD_8031BBC8_E232).set_unk_c(platform::read_u32(WORD_SDA2_6114_E232));
+    Dat8031bbc8::at(RECORD_8031BBC8_E232).set_unk_18(platform::read_f32(F32_SDA2_6170_E232));
+    Dat8031bbc8::at(RECORD_8031BBC8_E232).set_unk_1c(platform::read_f32(F32_SDA2_616C_E232));
+    Dat8031bbc8::at(RECORD_8031BBC8_E232).set_unk_20(platform::read_f32(F32_SDA2_6168_E232));
     platform::call3(
         FN_802DC780,
         0,
@@ -4982,22 +4947,10 @@ pub unsafe fn init_param_block_800f2300() {
 /// # Confidence
 /// high - the reads, stores and the one call are all literal.
 pub unsafe fn init_param_block_800f2a60() {
-    platform::write_u32(
-        RECORD_8031BC38_E232 + 0x0C,
-        platform::read_u32(WORD_SDA2_6114_E232),
-    );
-    platform::write_f32(
-        RECORD_8031BC38_E232 + 0x18,
-        platform::read_f32(F32_SDA2_6148_E232),
-    );
-    platform::write_f32(
-        RECORD_8031BC38_E232 + 0x1C,
-        platform::read_f32(F32_SDA2_6144_E232),
-    );
-    platform::write_f32(
-        RECORD_8031BC38_E232 + 0x20,
-        platform::read_f32(F32_SDA2_6140_E232),
-    );
+    Dat8031bc38::at(RECORD_8031BC38_E232).set_unk_c(platform::read_u32(WORD_SDA2_6114_E232));
+    Dat8031bc38::at(RECORD_8031BC38_E232).set_unk_18(platform::read_f32(F32_SDA2_6148_E232));
+    Dat8031bc38::at(RECORD_8031BC38_E232).set_unk_1c(platform::read_f32(F32_SDA2_6144_E232));
+    Dat8031bc38::at(RECORD_8031BC38_E232).set_unk_20(platform::read_f32(F32_SDA2_6140_E232));
     platform::call3(
         FN_802DC780,
         0,
@@ -5039,19 +4992,10 @@ pub unsafe fn init_param_block_800f2a60() {
 /// # Confidence
 /// high - the reads, stores, immediates and the one call are all literal.
 pub unsafe fn init_param_block_800f5f40() {
-    platform::write_u32(RECORD_8031BCE8_E232 + 0x0C, 0x17);
-    platform::write_f32(
-        RECORD_8031BCE8_E232 + 0x18,
-        platform::read_f32(F32_SDA2_60F4_E232),
-    );
-    platform::write_f32(
-        RECORD_8031BCE8_E232 + 0x1C,
-        platform::read_f32(F32_SDA2_60F0_E232),
-    );
-    platform::write_f32(
-        RECORD_8031BCE8_E232 + 0x20,
-        platform::read_f32(F32_SDA2_60EC_E232),
-    );
+    Dat8031bce8::at(RECORD_8031BCE8_E232).set_unk_c(0x17);
+    Dat8031bce8::at(RECORD_8031BCE8_E232).set_unk_18(platform::read_f32(F32_SDA2_60F4_E232));
+    Dat8031bce8::at(RECORD_8031BCE8_E232).set_unk_1c(platform::read_f32(F32_SDA2_60F0_E232));
+    Dat8031bce8::at(RECORD_8031BCE8_E232).set_unk_20(platform::read_f32(F32_SDA2_60EC_E232));
     platform::call3(
         FN_802DC780,
         0,
@@ -5091,22 +5035,10 @@ pub unsafe fn init_param_block_800f5f40() {
 /// # Confidence
 /// high - the reads, stores and the one call are all literal.
 pub unsafe fn init_param_block_800f6eb0() {
-    platform::write_u32(
-        RECORD_8031BE30_E232 + 0x0C,
-        platform::read_u32(WORD_SDA2_6114_E232),
-    );
-    platform::write_f32(
-        RECORD_8031BE30_E232 + 0x18,
-        platform::read_f32(F32_SDA2_60BC_E232),
-    );
-    platform::write_f32(
-        RECORD_8031BE30_E232 + 0x1C,
-        platform::read_f32(F32_SDA2_60B8_E232),
-    );
-    platform::write_f32(
-        RECORD_8031BE30_E232 + 0x20,
-        platform::read_f32(F32_SDA2_60B4_E232),
-    );
+    Dat8031be30::at(RECORD_8031BE30_E232).set_unk_c(platform::read_u32(WORD_SDA2_6114_E232));
+    Dat8031be30::at(RECORD_8031BE30_E232).set_unk_18(platform::read_f32(F32_SDA2_60BC_E232));
+    Dat8031be30::at(RECORD_8031BE30_E232).set_unk_1c(platform::read_f32(F32_SDA2_60B8_E232));
+    Dat8031be30::at(RECORD_8031BE30_E232).set_unk_20(platform::read_f32(F32_SDA2_60B4_E232));
     platform::call3(
         FN_802DC780,
         0,
@@ -5147,22 +5079,10 @@ pub unsafe fn init_param_block_800f6eb0() {
 /// # Confidence
 /// high - the reads, stores and the one call are all literal.
 pub unsafe fn init_param_block_800f91e0() {
-    platform::write_u32(
-        RECORD_8031BED8_E232 + 0x0C,
-        platform::read_u32(WORD_SDA2_6114_E232),
-    );
-    platform::write_f32(
-        RECORD_8031BED8_E232 + 0x18,
-        platform::read_f32(F32_SDA2_6098_E232),
-    );
-    platform::write_f32(
-        RECORD_8031BED8_E232 + 0x1C,
-        platform::read_f32(F32_SDA2_6094_E232),
-    );
-    platform::write_f32(
-        RECORD_8031BED8_E232 + 0x20,
-        platform::read_f32(F32_SDA2_6090_E232),
-    );
+    Dat8031bed8::at(RECORD_8031BED8_E232).set_unk_c(platform::read_u32(WORD_SDA2_6114_E232));
+    Dat8031bed8::at(RECORD_8031BED8_E232).set_unk_18(platform::read_f32(F32_SDA2_6098_E232));
+    Dat8031bed8::at(RECORD_8031BED8_E232).set_unk_1c(platform::read_f32(F32_SDA2_6094_E232));
+    Dat8031bed8::at(RECORD_8031BED8_E232).set_unk_20(platform::read_f32(F32_SDA2_6090_E232));
     platform::call3(
         FN_802DC780,
         0,
@@ -5203,22 +5123,10 @@ pub unsafe fn init_param_block_800f91e0() {
 /// # Confidence
 /// high - the reads, stores and the one call are all literal.
 pub unsafe fn init_param_block_800fd500() {
-    platform::write_u32(
-        RECORD_8031C09C_E232 + 0x0C,
-        platform::read_u32(WORD_SDA2_6114_E232),
-    );
-    platform::write_f32(
-        RECORD_8031C09C_E232 + 0x18,
-        platform::read_f32(F32_SDA2_6054_E232),
-    );
-    platform::write_f32(
-        RECORD_8031C09C_E232 + 0x1C,
-        platform::read_f32(F32_SDA2_6050_E232),
-    );
-    platform::write_f32(
-        RECORD_8031C09C_E232 + 0x20,
-        platform::read_f32(F32_SDA2_604C_E232),
-    );
+    Dat8031c09c::at(RECORD_8031C09C_E232).set_unk_c(platform::read_u32(WORD_SDA2_6114_E232));
+    Dat8031c09c::at(RECORD_8031C09C_E232).set_unk_18(platform::read_f32(F32_SDA2_6054_E232));
+    Dat8031c09c::at(RECORD_8031C09C_E232).set_unk_1c(platform::read_f32(F32_SDA2_6050_E232));
+    Dat8031c09c::at(RECORD_8031C09C_E232).set_unk_20(platform::read_f32(F32_SDA2_604C_E232));
     platform::call3(
         FN_802DC780,
         0,
@@ -5259,22 +5167,10 @@ pub unsafe fn init_param_block_800fd500() {
 /// # Confidence
 /// high - the reads, stores and the one call are all literal.
 pub unsafe fn init_param_block_800fd9c0() {
-    platform::write_u32(
-        RECORD_8031C1B8_E232 + 0x0C,
-        platform::read_u32(WORD_SDA2_6114_E232),
-    );
-    platform::write_f32(
-        RECORD_8031C1B8_E232 + 0x18,
-        platform::read_f32(F32_SDA2_6048_E232),
-    );
-    platform::write_f32(
-        RECORD_8031C1B8_E232 + 0x1C,
-        platform::read_f32(F32_SDA2_6044_E232),
-    );
-    platform::write_f32(
-        RECORD_8031C1B8_E232 + 0x20,
-        platform::read_f32(F32_SDA2_6040_E232),
-    );
+    Dat8031c1b8::at(RECORD_8031C1B8_E232).set_unk_c(platform::read_u32(WORD_SDA2_6114_E232));
+    Dat8031c1b8::at(RECORD_8031C1B8_E232).set_unk_18(platform::read_f32(F32_SDA2_6048_E232));
+    Dat8031c1b8::at(RECORD_8031C1B8_E232).set_unk_1c(platform::read_f32(F32_SDA2_6044_E232));
+    Dat8031c1b8::at(RECORD_8031C1B8_E232).set_unk_20(platform::read_f32(F32_SDA2_6040_E232));
     platform::call3(
         FN_802DC780,
         0,
@@ -5315,22 +5211,10 @@ pub unsafe fn init_param_block_800fd9c0() {
 /// # Confidence
 /// high - the reads, stores and the one call are all literal.
 pub unsafe fn init_param_block_800fdfa0() {
-    platform::write_u32(
-        RECORD_8031C1F0_E232 + 0x0C,
-        platform::read_u32(WORD_SDA2_6114_E232),
-    );
-    platform::write_f32(
-        RECORD_8031C1F0_E232 + 0x18,
-        platform::read_f32(F32_SDA2_6038_E232),
-    );
-    platform::write_f32(
-        RECORD_8031C1F0_E232 + 0x1C,
-        platform::read_f32(F32_SDA2_6034_E232),
-    );
-    platform::write_f32(
-        RECORD_8031C1F0_E232 + 0x20,
-        platform::read_f32(F32_SDA2_6030_E232),
-    );
+    Dat8031c1f0::at(RECORD_8031C1F0_E232).set_unk_c(platform::read_u32(WORD_SDA2_6114_E232));
+    Dat8031c1f0::at(RECORD_8031C1F0_E232).set_unk_18(platform::read_f32(F32_SDA2_6038_E232));
+    Dat8031c1f0::at(RECORD_8031C1F0_E232).set_unk_1c(platform::read_f32(F32_SDA2_6034_E232));
+    Dat8031c1f0::at(RECORD_8031C1F0_E232).set_unk_20(platform::read_f32(F32_SDA2_6030_E232));
     platform::call3(
         FN_802DC780,
         0,
@@ -5367,10 +5251,7 @@ pub unsafe fn init_param_block_800fdfa0() {
 /// # Confidence
 /// high - the load, the address construction and the store are literal.
 pub unsafe fn copy_half_word_800fffc0() {
-    platform::write_u16(
-        RECORD_8031C7F8_E232 + 2,
-        platform::read_u16(HALF_SDA2_5FE8_E232),
-    );
+    Dat8031c7f8::at(RECORD_8031C7F8_E232).set_unk_2(platform::read_u16(HALF_SDA2_5FE8_E232));
 }
 
 // ---------------------------------------------------------------------------
@@ -5609,22 +5490,10 @@ const F32_SDA2_5D4C_E233: usize = SDA2_BASE - 0x5D4C;
 /// # Confidence
 /// high - every read, store, branch target and constant is literal.
 pub unsafe fn init_param_block_80101430() {
-    platform::write_u32(
-        RECORD_8031D378_E233 + 0x0C,
-        platform::read_u32(WORD_SDA2_6114_E233),
-    );
-    platform::write_f32(
-        RECORD_8031D378_E233 + 0x18,
-        platform::read_f32(F32_SDA2_5F8C_E233),
-    );
-    platform::write_f32(
-        RECORD_8031D378_E233 + 0x1C,
-        platform::read_f32(F32_SDA2_5F88_E233),
-    );
-    platform::write_f32(
-        RECORD_8031D378_E233 + 0x20,
-        platform::read_f32(F32_SDA2_5F84_E233),
-    );
+    Dat8031d378::at(RECORD_8031D378_E233).set_unk_c(platform::read_u32(WORD_SDA2_6114_E233));
+    Dat8031d378::at(RECORD_8031D378_E233).set_unk_18(platform::read_f32(F32_SDA2_5F8C_E233));
+    Dat8031d378::at(RECORD_8031D378_E233).set_unk_1c(platform::read_f32(F32_SDA2_5F88_E233));
+    Dat8031d378::at(RECORD_8031D378_E233).set_unk_20(platform::read_f32(F32_SDA2_5F84_E233));
     platform::call3(
         FN_802DC780,
         0,
@@ -5635,56 +5504,29 @@ pub unsafe fn init_param_block_80101430() {
     if platform::read_u8(GUARD_54DC_E233) != 0 {
         return;
     }
-    platform::write_u16(SECONDARY_8031D39C_E233 + 0x1E, 25);
+    Dat8031d39c::at(SECONDARY_8031D39C_E233).set_unk_1e(25);
     let one = platform::read_f32(F32_SDA2_5FB8_E233);
-    platform::write_f32(SECONDARY_8031D39C_E233 + 0x78, one);
-    platform::write_f32(
-        SECONDARY_8031D39C_E233 + 0x7C,
-        platform::read_f32(F32_SDA2_5F80_E233),
-    );
-    platform::write_f32(SECONDARY_8031D39C_E233 + 0x80, one);
-    platform::write_f32(
-        SECONDARY_8031D39C_E233 + 0x84,
-        platform::read_f32(F32_SDA2_5FA4_E233),
-    );
-    platform::write_f32(SECONDARY_8031D39C_E233 + 0x88, one);
-    platform::write_f32(
-        SECONDARY_8031D39C_E233 + 0x8C,
-        platform::read_f32(F32_SDA2_5FA4_E233),
-    );
-    platform::write_f32(SECONDARY_8031D39C_E233 + 0x90, one);
-    platform::write_f32(
-        SECONDARY_8031D39C_E233 + 0x94,
-        platform::read_f32(F32_SDA2_5FA8_E233),
-    );
-    platform::write_f32(SECONDARY_8031D39C_E233 + 0x98, one);
-    platform::write_f32(
-        SECONDARY_8031D39C_E233 + 0x9C,
-        platform::read_f32(F32_SDA2_5FA4_E233),
-    );
-    platform::write_f32(SECONDARY_8031D39C_E233 + 0xA0, one);
-    platform::write_f32(
-        SECONDARY_8031D39C_E233 + 0xA4,
-        platform::read_f32(F32_SDA2_5FA4_E233),
-    );
-    platform::write_f32(SECONDARY_8031D39C_E233 + 0xA8, one);
-    platform::write_f32(
-        SECONDARY_8031D39C_E233 + 0xAC,
-        platform::read_f32(F32_SDA2_5FA4_E233),
-    );
+    Dat8031d39c::at(SECONDARY_8031D39C_E233).set_unk_78(one);
+    Dat8031d39c::at(SECONDARY_8031D39C_E233).set_unk_7c(platform::read_f32(F32_SDA2_5F80_E233));
+    Dat8031d39c::at(SECONDARY_8031D39C_E233).set_unk_80(one);
+    Dat8031d39c::at(SECONDARY_8031D39C_E233).set_unk_84(platform::read_f32(F32_SDA2_5FA4_E233));
+    Dat8031d39c::at(SECONDARY_8031D39C_E233).set_unk_88(one);
+    Dat8031d39c::at(SECONDARY_8031D39C_E233).set_unk_8c(platform::read_f32(F32_SDA2_5FA4_E233));
+    Dat8031d39c::at(SECONDARY_8031D39C_E233).set_unk_90(one);
+    Dat8031d39c::at(SECONDARY_8031D39C_E233).set_unk_94(platform::read_f32(F32_SDA2_5FA8_E233));
+    Dat8031d39c::at(SECONDARY_8031D39C_E233).set_unk_98(one);
+    Dat8031d39c::at(SECONDARY_8031D39C_E233).set_unk_9c(platform::read_f32(F32_SDA2_5FA4_E233));
+    Dat8031d39c::at(SECONDARY_8031D39C_E233).set_unk_a0(one);
+    Dat8031d39c::at(SECONDARY_8031D39C_E233).set_unk_a4(platform::read_f32(F32_SDA2_5FA4_E233));
+    Dat8031d39c::at(SECONDARY_8031D39C_E233).set_unk_a8(one);
+    Dat8031d39c::at(SECONDARY_8031D39C_E233).set_unk_ac(platform::read_f32(F32_SDA2_5FA4_E233));
     let zero = platform::read_f32(F32_SDA2_5F9C_E233);
-    platform::write_f32(SECONDARY_8031D39C_E233 + 0x220, zero);
-    platform::write_f32(SECONDARY_8031D39C_E233 + 0x224, zero);
-    platform::write_f32(
-        SECONDARY_8031D39C_E233 + 0x228,
-        platform::read_f32(F32_SDA2_5F7C_E233),
-    );
-    platform::write_f32(
-        SECONDARY_8031D39C_E233 + 0x22C,
-        platform::read_f32(F32_SDA2_5F78_E233),
-    );
-    platform::write_f32(SECONDARY_8031D39C_E233 + 0x230, zero);
-    platform::write_f32(SECONDARY_8031D39C_E233 + 0x234, zero);
+    Dat8031d39c::at(SECONDARY_8031D39C_E233).set_unk_220(zero);
+    Dat8031d39c::at(SECONDARY_8031D39C_E233).set_unk_224(zero);
+    Dat8031d39c::at(SECONDARY_8031D39C_E233).set_unk_228(platform::read_f32(F32_SDA2_5F7C_E233));
+    Dat8031d39c::at(SECONDARY_8031D39C_E233).set_unk_22c(platform::read_f32(F32_SDA2_5F78_E233));
+    Dat8031d39c::at(SECONDARY_8031D39C_E233).set_unk_230(zero);
+    Dat8031d39c::at(SECONDARY_8031D39C_E233).set_unk_234(zero);
     platform::write_u8(GUARD_54DC_E233, 1);
 }
 
@@ -5718,22 +5560,10 @@ pub unsafe fn init_param_block_80101430() {
 /// # Confidence
 /// high - the reads, stores and the one call are all literal.
 pub unsafe fn init_param_block_80101720() {
-    platform::write_u32(
-        RECORD_8031D890_E233 + 0x0C,
-        platform::read_u32(WORD_SDA2_6114_E233),
-    );
-    platform::write_f32(
-        RECORD_8031D890_E233 + 0x18,
-        platform::read_f32(F32_SDA2_5F70_E233),
-    );
-    platform::write_f32(
-        RECORD_8031D890_E233 + 0x1C,
-        platform::read_f32(F32_SDA2_5F6C_E233),
-    );
-    platform::write_f32(
-        RECORD_8031D890_E233 + 0x20,
-        platform::read_f32(F32_SDA2_5F68_E233),
-    );
+    Dat8031d890::at(RECORD_8031D890_E233).set_unk_c(platform::read_u32(WORD_SDA2_6114_E233));
+    Dat8031d890::at(RECORD_8031D890_E233).set_unk_18(platform::read_f32(F32_SDA2_5F70_E233));
+    Dat8031d890::at(RECORD_8031D890_E233).set_unk_1c(platform::read_f32(F32_SDA2_5F6C_E233));
+    Dat8031d890::at(RECORD_8031D890_E233).set_unk_20(platform::read_f32(F32_SDA2_5F68_E233));
     platform::call3(
         FN_802DC780,
         0,
@@ -5773,22 +5603,10 @@ pub unsafe fn init_param_block_80101720() {
 /// # Confidence
 /// high - the reads, stores and the one call are all literal.
 pub unsafe fn init_param_block_80102e80() {
-    platform::write_u32(
-        RECORD_80321488_E233 + 0x0C,
-        platform::read_u32(WORD_SDA2_6114_E233),
-    );
-    platform::write_f32(
-        RECORD_80321488_E233 + 0x18,
-        platform::read_f32(F32_SDA2_5F00_E233),
-    );
-    platform::write_f32(
-        RECORD_80321488_E233 + 0x1C,
-        platform::read_f32(F32_SDA2_5EFC_E233),
-    );
-    platform::write_f32(
-        RECORD_80321488_E233 + 0x20,
-        platform::read_f32(F32_SDA2_5EF8_E233),
-    );
+    Dat80321488::at(RECORD_80321488_E233).set_unk_c(platform::read_u32(WORD_SDA2_6114_E233));
+    Dat80321488::at(RECORD_80321488_E233).set_unk_18(platform::read_f32(F32_SDA2_5F00_E233));
+    Dat80321488::at(RECORD_80321488_E233).set_unk_1c(platform::read_f32(F32_SDA2_5EFC_E233));
+    Dat80321488::at(RECORD_80321488_E233).set_unk_20(platform::read_f32(F32_SDA2_5EF8_E233));
     platform::call3(
         FN_802DC780,
         0,
@@ -5828,22 +5646,10 @@ pub unsafe fn init_param_block_80102e80() {
 /// # Confidence
 /// high - the reads, stores and the one call are all literal.
 pub unsafe fn init_param_block_80103730() {
-    platform::write_u32(
-        RECORD_803214C0_E233 + 0x0C,
-        platform::read_u32(WORD_SDA2_6114_E233),
-    );
-    platform::write_f32(
-        RECORD_803214C0_E233 + 0x18,
-        platform::read_f32(F32_SDA2_5EF0_E233),
-    );
-    platform::write_f32(
-        RECORD_803214C0_E233 + 0x1C,
-        platform::read_f32(F32_SDA2_5EEC_E233),
-    );
-    platform::write_f32(
-        RECORD_803214C0_E233 + 0x20,
-        platform::read_f32(F32_SDA2_5EE8_E233),
-    );
+    Dat803214c0::at(RECORD_803214C0_E233).set_unk_c(platform::read_u32(WORD_SDA2_6114_E233));
+    Dat803214c0::at(RECORD_803214C0_E233).set_unk_18(platform::read_f32(F32_SDA2_5EF0_E233));
+    Dat803214c0::at(RECORD_803214C0_E233).set_unk_1c(platform::read_f32(F32_SDA2_5EEC_E233));
+    Dat803214c0::at(RECORD_803214C0_E233).set_unk_20(platform::read_f32(F32_SDA2_5EE8_E233));
     platform::call3(
         FN_802DC780,
         0,
@@ -5883,22 +5689,10 @@ pub unsafe fn init_param_block_80103730() {
 /// # Confidence
 /// high - the reads, stores and the one call are all literal.
 pub unsafe fn init_param_block_80103a30() {
-    platform::write_u32(
-        RECORD_80321890_E233 + 0x0C,
-        platform::read_u32(WORD_SDA2_6114_E233),
-    );
-    platform::write_f32(
-        RECORD_80321890_E233 + 0x18,
-        platform::read_f32(F32_SDA2_5EC8_E233),
-    );
-    platform::write_f32(
-        RECORD_80321890_E233 + 0x1C,
-        platform::read_f32(F32_SDA2_5EC4_E233),
-    );
-    platform::write_f32(
-        RECORD_80321890_E233 + 0x20,
-        platform::read_f32(F32_SDA2_5EC0_E233),
-    );
+    Dat80321890::at(RECORD_80321890_E233).set_unk_c(platform::read_u32(WORD_SDA2_6114_E233));
+    Dat80321890::at(RECORD_80321890_E233).set_unk_18(platform::read_f32(F32_SDA2_5EC8_E233));
+    Dat80321890::at(RECORD_80321890_E233).set_unk_1c(platform::read_f32(F32_SDA2_5EC4_E233));
+    Dat80321890::at(RECORD_80321890_E233).set_unk_20(platform::read_f32(F32_SDA2_5EC0_E233));
     platform::call3(
         FN_802DC780,
         0,
@@ -5938,22 +5732,10 @@ pub unsafe fn init_param_block_80103a30() {
 /// # Confidence
 /// high - the reads, stores and the one call are all literal.
 pub unsafe fn init_param_block_80105f40() {
-    platform::write_u32(
-        RECORD_803218C8_E233 + 0x0C,
-        platform::read_u32(WORD_SDA2_6114_E233),
-    );
-    platform::write_f32(
-        RECORD_803218C8_E233 + 0x18,
-        platform::read_f32(F32_SDA2_5E88_E233),
-    );
-    platform::write_f32(
-        RECORD_803218C8_E233 + 0x1C,
-        platform::read_f32(F32_SDA2_5E84_E233),
-    );
-    platform::write_f32(
-        RECORD_803218C8_E233 + 0x20,
-        platform::read_f32(F32_SDA2_5E80_E233),
-    );
+    Dat803218c8::at(RECORD_803218C8_E233).set_unk_c(platform::read_u32(WORD_SDA2_6114_E233));
+    Dat803218c8::at(RECORD_803218C8_E233).set_unk_18(platform::read_f32(F32_SDA2_5E88_E233));
+    Dat803218c8::at(RECORD_803218C8_E233).set_unk_1c(platform::read_f32(F32_SDA2_5E84_E233));
+    Dat803218c8::at(RECORD_803218C8_E233).set_unk_20(platform::read_f32(F32_SDA2_5E80_E233));
     platform::call3(
         FN_802DC780,
         0,
@@ -5993,22 +5775,10 @@ pub unsafe fn init_param_block_80105f40() {
 /// # Confidence
 /// high - the reads, stores and the one call are all literal.
 pub unsafe fn init_param_block_80106d60() {
-    platform::write_u32(
-        RECORD_80321BB0_E233 + 0x0C,
-        platform::read_u32(WORD_SDA2_6114_E233),
-    );
-    platform::write_f32(
-        RECORD_80321BB0_E233 + 0x18,
-        platform::read_f32(F32_SDA2_5E48_E233),
-    );
-    platform::write_f32(
-        RECORD_80321BB0_E233 + 0x1C,
-        platform::read_f32(F32_SDA2_5E44_E233),
-    );
-    platform::write_f32(
-        RECORD_80321BB0_E233 + 0x20,
-        platform::read_f32(F32_SDA2_5E40_E233),
-    );
+    Dat80321bb0::at(RECORD_80321BB0_E233).set_unk_c(platform::read_u32(WORD_SDA2_6114_E233));
+    Dat80321bb0::at(RECORD_80321BB0_E233).set_unk_18(platform::read_f32(F32_SDA2_5E48_E233));
+    Dat80321bb0::at(RECORD_80321BB0_E233).set_unk_1c(platform::read_f32(F32_SDA2_5E44_E233));
+    Dat80321bb0::at(RECORD_80321BB0_E233).set_unk_20(platform::read_f32(F32_SDA2_5E40_E233));
     platform::call3(
         FN_802DC780,
         0,
@@ -6122,46 +5892,16 @@ pub unsafe fn fill_float_block_8010d0f0() {
     if platform::read_u8(GUARD_53AC_E233) != 0 {
         return;
     }
-    platform::write_f32(
-        RECORD_80374E80_E233 + 0x0C,
-        platform::read_f32(F32_SDA2_5D70_E233),
-    );
-    platform::write_f32(
-        RECORD_80374E80_E233 + 0x10,
-        platform::read_f32(F32_SDA2_5D6C_E233),
-    );
-    platform::write_f32(
-        RECORD_80374E80_E233 + 0x14,
-        platform::read_f32(F32_SDA2_5D68_E233),
-    );
-    platform::write_f32(
-        RECORD_80374E80_E233 + 0x18,
-        platform::read_f32(F32_SDA2_5D64_E233),
-    );
-    platform::write_f32(
-        RECORD_80374E80_E233 + 0x1C,
-        platform::read_f32(F32_SDA2_5D58_E233),
-    );
-    platform::write_f32(
-        RECORD_80374E80_E233 + 0x20,
-        platform::read_f32(F32_SDA2_5D54_E233),
-    );
-    platform::write_f32(
-        RECORD_80374E80_E233 + 0x24,
-        platform::read_f32(F32_SDA2_5D60_E233),
-    );
-    platform::write_f32(
-        RECORD_80374E80_E233 + 0x28,
-        platform::read_f32(F32_SDA2_5D5C_E233),
-    );
-    platform::write_f32(
-        RECORD_80374E80_E233 + 0x2C,
-        platform::read_f32(F32_SDA2_5D50_E233),
-    );
-    platform::write_f32(
-        RECORD_80374E80_E233 + 0x30,
-        platform::read_f32(F32_SDA2_5D4C_E233),
-    );
+    Dat80374e80::at(RECORD_80374E80_E233).set_unk_c(platform::read_f32(F32_SDA2_5D70_E233));
+    Dat80374e80::at(RECORD_80374E80_E233).set_unk_10(platform::read_f32(F32_SDA2_5D6C_E233));
+    Dat80374e80::at(RECORD_80374E80_E233).set_unk_14(platform::read_f32(F32_SDA2_5D68_E233));
+    Dat80374e80::at(RECORD_80374E80_E233).set_unk_18(platform::read_f32(F32_SDA2_5D64_E233));
+    Dat80374e80::at(RECORD_80374E80_E233).set_unk_1c(platform::read_f32(F32_SDA2_5D58_E233));
+    Dat80374e80::at(RECORD_80374E80_E233).set_unk_20(platform::read_f32(F32_SDA2_5D54_E233));
+    Dat80374e80::at(RECORD_80374E80_E233).set_unk_24(platform::read_f32(F32_SDA2_5D60_E233));
+    Dat80374e80::at(RECORD_80374E80_E233).set_unk_28(platform::read_f32(F32_SDA2_5D5C_E233));
+    Dat80374e80::at(RECORD_80374E80_E233).set_unk_2c(platform::read_f32(F32_SDA2_5D50_E233));
+    Dat80374e80::at(RECORD_80374E80_E233).set_unk_30(platform::read_f32(F32_SDA2_5D4C_E233));
     platform::write_u8(GUARD_53AC_E233, 1);
 }
 
@@ -6235,10 +5975,7 @@ unsafe fn w234b_install(entry: &W234B_Descriptor) {
         let target = entry.state + 0x0C + triplet * 0x0C;
         let mut word = 0usize;
         while word < 3 {
-            platform::write_u32(
-                target + word * 4,
-                platform::read_u32(source + word * 4),
-            );
+            RecW234bInstallTarget::at(target).set_unk_0_by_4(word, RecW234bInstallSource::at(source).unk_0_by_4(word));
             word += 1;
         }
         triplet += 1;
@@ -6288,7 +6025,7 @@ const F32_SDA2_5D20_E234: usize = SDA2_BASE - 0x5D20;
 pub unsafe fn broadcast_float_8010f840() {
     let value = platform::read_f32(F32_SDA2_5D20_E234);
     platform::write_f32(SDA_5390_E234, value);
-    platform::write_f32(SDA_5390_E234 + 4, value);
+    DatSda5390E234::at(SDA_5390_E234).set_unk_4(value);
 }
 
 /// `0x8011FE20`: destructor-shaped callback registered by [`install_one_row_8010fc90`].
@@ -6405,10 +6142,7 @@ pub unsafe fn install_rows_and_copy_tail_80114440() {
     }
     let mut index = 0usize;
     while index < 9 {
-        platform::write_f32(
-            TAIL_80375278_E234 + index * 4,
-            platform::read_f32(W234B_TAIL_80114440_E234[index]),
-        );
+        Dat80375278::at(TAIL_80375278_E234).set_unk_0_by_4(index, platform::read_f32(W234B_TAIL_80114440_E234[index]));
         index += 1;
     }
 }
@@ -6530,10 +6264,7 @@ pub unsafe fn copy_columns_and_install_rows_80115510() {
     while row < 2 {
         let mut index = 0usize;
         while index < 18 {
-            platform::write_f32(
-                ROWS_803752A0_E234 + row * 0x48 + index * 4,
-                platform::read_f32(columns[W234B_COLUMNS_80115510_E234[index] as usize]),
-            );
+            Obj80115510ROWS803752A::at(ROWS_803752A0_E234 + row * 0x48).set_unk_0_by_4(index, platform::read_f32(columns[W234B_COLUMNS_80115510_E234[index] as usize]));
             index += 1;
         }
         row += 1;
@@ -6753,10 +6484,7 @@ const FN_80123130_E234: usize = 0x8012_3130;
 pub unsafe fn copy_floats_and_install_rows_801221f0() {
     let mut index = 0usize;
     while index < 18 {
-        platform::write_f32(
-            DEST_803755A0_E234 + index * 4,
-            platform::read_f32(SOURCE_80358B60_E234 + index * 4),
-        );
+        Dat803755a0::at(DEST_803755A0_E234).set_unk_0_by_4(index, Dat80358b60::at(SOURCE_80358B60_E234).unk_0_by_4(index));
         index += 1;
     }
     for entry in W234B_ROWS_801221F0_E234.iter() {
@@ -7102,23 +6830,14 @@ pub unsafe fn install_rows_and_init_block_80147bd0() {
     if platform::read_u8(GUARD_5369_E234) == 0 {
         let zero = platform::read_f32(F32_8042D758_E234);
         platform::write_f32(BLOCK_80325360_E234, zero);
-        platform::write_f32(
-            BLOCK_80325360_E234 + 0x04,
-            platform::read_f32(F32_8042D780_E234),
-        );
-        platform::write_f32(BLOCK_80325360_E234 + 0x08, zero);
-        platform::write_f32(BLOCK_80325360_E234 + 0x0C, zero);
-        platform::write_f32(
-            BLOCK_80325360_E234 + 0x10,
-            platform::read_f32(F32_8042D834_E234),
-        );
-        platform::write_f32(BLOCK_80325360_E234 + 0x14, zero);
-        platform::write_f32(BLOCK_80325360_E234 + 0x18, zero);
-        platform::write_f32(
-            BLOCK_80325360_E234 + 0x1C,
-            platform::read_f32(F32_8042D9E0_E234),
-        );
-        platform::write_f32(BLOCK_80325360_E234 + 0x20, zero);
+        Dat80325360::at(BLOCK_80325360_E234).set_unk_4(platform::read_f32(F32_8042D780_E234));
+        Dat80325360::at(BLOCK_80325360_E234).set_unk_8(zero);
+        Dat80325360::at(BLOCK_80325360_E234).set_unk_c(zero);
+        Dat80325360::at(BLOCK_80325360_E234).set_unk_10(platform::read_f32(F32_8042D834_E234));
+        Dat80325360::at(BLOCK_80325360_E234).set_unk_14(zero);
+        Dat80325360::at(BLOCK_80325360_E234).set_unk_18(zero);
+        Dat80325360::at(BLOCK_80325360_E234).set_unk_1c(platform::read_f32(F32_8042D9E0_E234));
+        Dat80325360::at(BLOCK_80325360_E234).set_unk_20(zero);
         platform::write_u8(GUARD_5369_E234, 1);
     }
     platform::call5(
@@ -7694,16 +7413,10 @@ pub unsafe fn copy_guarded_block_801573b0() {
         return;
     }
     for (offset, source) in W234B_BLOCK_801573B0_E234.iter() {
-        platform::write_f32(
-            BLOCK_80376F78_E234 + offset,
-            platform::read_f32(*source),
-        );
+        Dat80376f78::at(BLOCK_80376F78_E234).set_unk_0_by_1(*offset, platform::read_f32(*source));
     }
-    platform::write_u16(
-        BLOCK_80376F78_E234 + 0xE0,
-        // observed: `lwz` of the word, then `sth` of its low half.
-        platform::read_u32(HALF_8042C498_E234) as u16,
-    );
+    Dat80376f78::at(BLOCK_80376F78_E234).set_unk_e0(// observed: `lwz` of the word, then `sth` of its low half.
+        platform::read_u32(HALF_8042C498_E234) as u16);
     platform::write_u8(GUARD_535C_E234, 1);
 }
 
@@ -8015,12 +7728,12 @@ const SDA_5248_B235: usize = SDA1_BASE - 0x5248;
 /// # Confidence
 /// high - six literal stores and one tail call; the trace matches.
 pub unsafe fn init_list_heads_8016da60() {
-    platform::write_u32(HEAD_B_80377C3C_B235 + 4, HEAD_B_80377C3C_B235 as u32);
-    platform::write_u32(HEAD_A_80377C30_B235 + 4, NODE_80377B1C_B235 as u32);
+    Dat80377c3c::at(HEAD_B_80377C3C_B235).set_unk_4(HEAD_B_80377C3C_B235 as u32);
+    Dat80377c30::at(HEAD_A_80377C30_B235).set_unk_4(NODE_80377B1C_B235 as u32);
     platform::write_u32(HEAD_A_80377C30_B235, NODE_80377B1C_B235 as u32);
-    platform::write_u32(HEAD_A_80377C30_B235 + 8, 0);
+    Dat80377c30::at(HEAD_A_80377C30_B235).set_unk_8(0);
     platform::write_u32(HEAD_B_80377C3C_B235, HEAD_B_80377C3C_B235 as u32);
-    platform::write_u32(HEAD_B_80377C3C_B235 + 8, 0);
+    Dat80377c3c::at(HEAD_B_80377C3C_B235).set_unk_8(0);
     platform::call1(FN_80296750_B235, SDA_5248_B235 as u32);
 }
 
@@ -8842,7 +8555,7 @@ pub unsafe fn init_large_state_block_8024da70() {
     platform::write_u32(SDA_49C8_C235, 0);
     let mut offset = 0x210usize;
     while offset < 0x230 {
-        platform::write_u32(base + offset, 0);
+        Obj8024da70::at(base).set_unk_0_by_1(offset, 0);
         offset += 4;
     }
     platform::write_u32(SDA_49C4_C235, 0);
@@ -8852,13 +8565,13 @@ pub unsafe fn init_large_state_block_8024da70() {
 
     let mut word = 0usize;
     while word < W235C_HEADER_8024DA70_C235.len() {
-        platform::write_u32(base + 0x240 + word * 4, W235C_HEADER_8024DA70_C235[word]);
+        Obj8024da70::at(base).set_unk_240_by_4(word, W235C_HEADER_8024DA70_C235[word]);
         word += 1;
     }
     let mut record = 0usize;
     while record < 251 {
-        platform::write_u32(base + 0x268 + record * 8, VTABLE_8024B010_C235);
-        platform::write_u32(base + 0x26C + record * 8, 0);
+        Obj8024da70::at(base).set_unk_268_by_8(record, VTABLE_8024B010_C235);
+        Obj8024da70::at(base).set_unk_26c_by_8(record, 0);
         record += 1;
     }
 
@@ -8898,18 +8611,18 @@ pub unsafe fn init_large_state_block_8024da70() {
     block_view.set_unk_10(0xFFFF_FFFF);
     let mut word = 0usize;
     while word < 4 {
-        platform::write_u32(block + 0x14 + word * 4, 0);
+        Obj8024da70Block::at(block).set_unk_14_by_4(word, 0);
         word += 1;
     }
     let mut byte = 0usize;
     while byte < 8 {
-        platform::write_u8(block + 0x24 + byte, 0xFF);
+        Obj8024da70Block::at(block).set_unk_24_by_1(byte, 0xFF);
         byte += 1;
     }
     platform::call1(FN_8024B610_C235, (base + 0x3A74) as u32);
 
     platform::write_u32(SDA_49B8_C235, 0);
-    platform::write_u8(SDA_49B8_C235 + 4, 0);
+    DatSda49b8C235::at(SDA_49B8_C235).set_unk_4(0);
     let entry = base + 0x54E8;
     let entry_view = Obj8024da70Entry::at(entry);
     entry_view.set_unk_0(VTABLE_8034E708_C235);
@@ -8961,7 +8674,7 @@ pub unsafe fn store_five_pointers_80261d20() {
     ];
     let mut index = 0usize;
     while index < values.len() {
-        platform::write_u32(SDA_49A8_C235 + index * 4, values[index]);
+        DatSda49a8C235::at(SDA_49A8_C235).set_unk_0_by_4(index, values[index]);
         index += 1;
     }
 }
@@ -9355,31 +9068,31 @@ pub unsafe fn write_float_matrices_8029d230() {
 
     // first 3x4 matrix: 0x804237B0
     platform::write_f32(MTX_804237B0_B236, one);
-    platform::write_f32(MTX_804237B0_B236 + 0x04, zero);
-    platform::write_f32(MTX_804237B0_B236 + 0x08, zero);
-    platform::write_f32(MTX_804237B0_B236 + 0x0C, zero);
-    platform::write_f32(MTX_804237B0_B236 + 0x10, one);
-    platform::write_f32(MTX_804237B0_B236 + 0x14, zero);
-    platform::write_f32(MTX_804237B0_B236 + 0x18, zero);
-    platform::write_f32(MTX_804237B0_B236 + 0x1C, zero);
-    platform::write_f32(MTX_804237B0_B236 + 0x20, one);
-    platform::write_f32(MTX_804237B0_B236 + 0x24, zero);
-    platform::write_f32(MTX_804237B0_B236 + 0x28, zero);
-    platform::write_f32(MTX_804237B0_B236 + 0x2C, zero);
+    Dat804237b0::at(MTX_804237B0_B236).set_unk_4(zero);
+    Dat804237b0::at(MTX_804237B0_B236).set_unk_8(zero);
+    Dat804237b0::at(MTX_804237B0_B236).set_unk_c(zero);
+    Dat804237b0::at(MTX_804237B0_B236).set_unk_10(one);
+    Dat804237b0::at(MTX_804237B0_B236).set_unk_14(zero);
+    Dat804237b0::at(MTX_804237B0_B236).set_unk_18(zero);
+    Dat804237b0::at(MTX_804237B0_B236).set_unk_1c(zero);
+    Dat804237b0::at(MTX_804237B0_B236).set_unk_20(one);
+    Dat804237b0::at(MTX_804237B0_B236).set_unk_24(zero);
+    Dat804237b0::at(MTX_804237B0_B236).set_unk_28(zero);
+    Dat804237b0::at(MTX_804237B0_B236).set_unk_2c(zero);
 
     // second 3x4 matrix: 0x804237E0
-    platform::write_f32(MTX_804237B0_B236 + 0x30, one);
-    platform::write_f32(MTX_804237B0_B236 + 0x34, zero);
-    platform::write_f32(MTX_804237B0_B236 + 0x38, zero);
-    platform::write_f32(MTX_804237B0_B236 + 0x3C, zero);
-    platform::write_f32(MTX_804237B0_B236 + 0x40, zero);
-    platform::write_f32(MTX_804237B0_B236 + 0x44, one);
-    platform::write_f32(MTX_804237B0_B236 + 0x48, zero);
-    platform::write_f32(MTX_804237B0_B236 + 0x4C, zero);
-    platform::write_f32(MTX_804237B0_B236 + 0x50, zero);
-    platform::write_f32(MTX_804237B0_B236 + 0x54, zero);
-    platform::write_f32(MTX_804237B0_B236 + 0x58, one);
-    platform::write_f32(MTX_804237B0_B236 + 0x5C, zero);
+    Dat804237b0::at(MTX_804237B0_B236).set_unk_30(one);
+    Dat804237b0::at(MTX_804237B0_B236).set_unk_34(zero);
+    Dat804237b0::at(MTX_804237B0_B236).set_unk_38(zero);
+    Dat804237b0::at(MTX_804237B0_B236).set_unk_3c(zero);
+    Dat804237b0::at(MTX_804237B0_B236).set_unk_40(zero);
+    Dat804237b0::at(MTX_804237B0_B236).set_unk_44(one);
+    Dat804237b0::at(MTX_804237B0_B236).set_unk_48(zero);
+    Dat804237b0::at(MTX_804237B0_B236).set_unk_4c(zero);
+    Dat804237b0::at(MTX_804237B0_B236).set_unk_50(zero);
+    Dat804237b0::at(MTX_804237B0_B236).set_unk_54(zero);
+    Dat804237b0::at(MTX_804237B0_B236).set_unk_58(one);
+    Dat804237b0::at(MTX_804237B0_B236).set_unk_5c(zero);
 }
 
 /// `r13 - 0x48C0` (`0x8042ADC0`): head word of the small list.
@@ -9722,7 +9435,7 @@ pub unsafe fn store_matrix_constants_802be5e0() {
     ];
     let mut index = 0usize;
     while index < matrix.len() {
-        platform::write_f32(MATRIX_80424558_C236 + index * 4, matrix[index]);
+        Dat80424558::at(MATRIX_80424558_C236).set_unk_0_by_4(index, matrix[index]);
         index += 1;
     }
 }
@@ -9768,16 +9481,16 @@ pub unsafe fn store_float_rows_802be740() {
     let zero = platform::read_f32(SDA2_BASE - 0x3EE8);
     let one = platform::read_f32(SDA2_BASE - 0x3EE4);
     platform::write_f32(SDA_47F8_C236, zero);
-    platform::write_f32(SDA_47F8_C236 + 4, zero);
+    DatSda47f8C236::at(SDA_47F8_C236).set_unk_4(zero);
     platform::write_f32(SDA_47F0_C236, one);
-    platform::write_f32(SDA_47F0_C236 + 4, zero);
+    DatSda47f0C236::at(SDA_47F0_C236).set_unk_4(zero);
     platform::write_f32(SDA_47E8_C236, zero);
-    platform::write_f32(SDA_47E8_C236 + 4, one);
+    DatSda47e8C236::at(SDA_47E8_C236).set_unk_4(one);
 
     let rows = [zero, zero, zero, one, zero, zero, zero, one, zero, zero, zero, one];
     let mut index = 0usize;
     while index < rows.len() {
-        platform::write_f32(ROWS_80424588_C236 + index * 4, rows[index]);
+        Dat80424588::at(ROWS_80424588_C236).set_unk_0_by_4(index, rows[index]);
         index += 1;
     }
 }
@@ -9871,9 +9584,9 @@ pub unsafe fn store_float_pairs_802c7340() {
     let one = platform::read_f32(SDA2_BASE - 0x3CC8);
     let zero = platform::read_f32(SDA2_BASE - 0x3CBC);
     platform::write_f32(SDA_47C8_C236, one);
-    platform::write_f32(SDA_47C8_C236 + 4, one);
+    DatSda47c8C236::at(SDA_47C8_C236).set_unk_4(one);
     platform::write_f32(SDA_47C0_C236, zero);
-    platform::write_f32(SDA_47C0_C236 + 4, zero);
+    DatSda47c0C236::at(SDA_47C0_C236).set_unk_4(zero);
 }
 
 /// Empty constructor in slot 175.
@@ -9944,16 +9657,16 @@ pub unsafe fn store_float_fields_802d1ce0() {
     let one = platform::read_f32(SDA2_BASE - 0x3B10);
     let wide = platform::read_f32(SDA2_BASE - 0x3AEC);
     let zero = platform::read_f32(SDA2_BASE - 0x3B0C);
-    platform::write_f32(BLOCK_803504E0_C236 + 0x04, tall);
-    platform::write_f32(BLOCK_803504E0_C236 + 0x08, one);
-    platform::write_f32(BLOCK_803504E0_C236 + 0x10, wide);
-    platform::write_f32(BLOCK_803504E0_C236 + 0x14, one);
-    platform::write_f32(BLOCK_803504E0_C236 + 0x1C, one);
-    platform::write_f32(BLOCK_803504E0_C236 + 0x20, one);
+    Dat803504e0::at(BLOCK_803504E0_C236).set_unk_4(tall);
+    Dat803504e0::at(BLOCK_803504E0_C236).set_unk_8(one);
+    Dat803504e0::at(BLOCK_803504E0_C236).set_unk_10(wide);
+    Dat803504e0::at(BLOCK_803504E0_C236).set_unk_14(one);
+    Dat803504e0::at(BLOCK_803504E0_C236).set_unk_1c(one);
+    Dat803504e0::at(BLOCK_803504E0_C236).set_unk_20(one);
     platform::write_f32(SDA_4768_C236, one);
-    platform::write_f32(SDA_4768_C236 + 4, one);
+    DatSda4768C236::at(SDA_4768_C236).set_unk_4(one);
     platform::write_f32(SDA_4760_C236, zero);
-    platform::write_f32(SDA_4760_C236 + 4, zero);
+    DatSda4760C236::at(SDA_4760_C236).set_unk_4(zero);
 }
 
 /// `0x802D0CC0`: constructor tail-called by [`forward_to_802d0cc0_c236_802d1d90`] (204 bytes).
@@ -10010,7 +9723,7 @@ const TABLE_80424AF0_C236: usize = 0x8042_4AF0;
 unsafe fn c236_store_floats(dst: usize, values: &[f32]) {
     let mut index = 0usize;
     while index < values.len() {
-        platform::write_f32(dst + index * 4, values[index]);
+        RecC236StoreFloatsDst::at(dst).set_unk_0_by_4(index, values[index]);
         index += 1;
     }
 }
@@ -10068,22 +9781,22 @@ pub unsafe fn fill_float_records_802d5fb0() {
     let head = [f9, f8, f7, f6, f5, f4];
     for base in [0usize, 44] {
         c236_store_floats(TABLE_80424AF0_C236 + base, &head);
-        platform::write_u32(TABLE_80424AF0_C236 + base + 0x18, five);
-        platform::write_f32(TABLE_80424AF0_C236 + base + 0x1C, f9);
-        platform::write_u32(TABLE_80424AF0_C236 + base + 0x20, zero);
-        platform::write_f32(TABLE_80424AF0_C236 + base + 0x24, f3);
-        platform::write_f32(TABLE_80424AF0_C236 + base + 0x28, f4);
+        Dat80424af0::at(TABLE_80424AF0_C236).set_unk_18_by_1_u32(base, five);
+        Dat80424af0::at(TABLE_80424AF0_C236).set_unk_1c_by_1_f32(base, f9);
+        Dat80424af0::at(TABLE_80424AF0_C236).set_unk_20_by_1_u32(base, zero);
+        Dat80424af0::at(TABLE_80424AF0_C236).set_unk_24_by_1(base, f3);
+        Dat80424af0::at(TABLE_80424AF0_C236).set_unk_28_by_1(base, f4);
     }
 
     // Records +88 and +128: f4 moves to +16 and the `stw` to +20.
     let mid = [f9, f8, f7, f6, f4];
     for base in [88usize, 128] {
         c236_store_floats(TABLE_80424AF0_C236 + base, &mid);
-        platform::write_u32(TABLE_80424AF0_C236 + base + 0x14, five);
-        platform::write_f32(TABLE_80424AF0_C236 + base + 0x18, f9);
-        platform::write_u32(TABLE_80424AF0_C236 + base + 0x1C, zero);
-        platform::write_f32(TABLE_80424AF0_C236 + base + 0x20, f3);
-        platform::write_f32(TABLE_80424AF0_C236 + base + 0x24, f4);
+        Dat80424af0::at(TABLE_80424AF0_C236).set_unk_14_by_1(base, five);
+        Dat80424af0::at(TABLE_80424AF0_C236).set_unk_18_by_1(base, f9);
+        Dat80424af0::at(TABLE_80424AF0_C236).set_unk_1c_by_1(base, zero);
+        Dat80424af0::at(TABLE_80424AF0_C236).set_unk_20_by_1(base, f3);
+        Dat80424af0::at(TABLE_80424AF0_C236).set_unk_24_by_1(base, f4);
     }
 
     // Records +168 and +188.

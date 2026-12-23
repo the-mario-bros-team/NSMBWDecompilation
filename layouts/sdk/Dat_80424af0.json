@@ -1,0 +1,71 @@
+{
+  "name": "Dat_80424af0",
+  "base": null,
+  "size": 44,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 20,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_14_by_1",
+      "stride": 1
+    },
+    {
+      "offset": 24,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_18_by_1",
+      "stride": 1
+    },
+    {
+      "offset": 24,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_18_by_1_u32",
+      "stride": 1
+    },
+    {
+      "offset": 28,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1c_by_1",
+      "stride": 1
+    },
+    {
+      "offset": 28,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_1c_by_1_f32",
+      "stride": 1
+    },
+    {
+      "offset": 32,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_20_by_1",
+      "stride": 1
+    },
+    {
+      "offset": 32,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_20_by_1_u32",
+      "stride": 1
+    },
+    {
+      "offset": 36,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_24_by_1",
+      "stride": 1
+    },
+    {
+      "offset": 40,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_28_by_1",
+      "stride": 1
+    }
+  ]
+}

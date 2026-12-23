@@ -1,0 +1,15 @@
+{
+  "name": "dWarningManager_c",
+  "base": null,
+  "size": 2904,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 2900,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_b54_by_4",
+      "stride": 4
+    }
+  ]
+}

@@ -59,7 +59,7 @@ pub unsafe fn text_writer_construct(param_1: usize) -> usize {
     text_writer.set_unk_3(0xFF);
     text.set_x(f32::from_bits(eight));
     text.set_y(f32::from_bits(sixteen));
-    platform::write_u32(param_1 + TextWriter::OFFSET_VPTR, VTABLE_80321BD8 as u32);
+    TextWriter::at(param_1).set_unk_0_by_1(TextWriter::OFFSET_VPTR, VTABLE_80321BD8 as u32);
     // observed: `param_1 + 7` on an undefined4* is byte offset 0x1C.
     platform::call1(FUN_8022DDE0, text.writer_addr());
     let optional = platform::read_u32(SDA_53F0_PTR);
