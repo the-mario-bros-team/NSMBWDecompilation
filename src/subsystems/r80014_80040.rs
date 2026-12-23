@@ -185,15 +185,15 @@ pub unsafe fn release_object_80015e40(this: usize, flags: i32) -> u32 {
 ///   `0x8001690C`.
 /// - Table: slot `1` of `0x802FFB50` (word at `0x802FFB54`), role unknown.
 /// - Observed: `lwz r12,0(r31)`/`lwz r12,0x0C(r12)`, `r3 = r31` and
-///   `bcctr 20,0`; on a non-zero result `stw r31,0x0C(r30)` and
-///   `addi r3,r30,4`; otherwise `li r3,0`.
+///   `bcctr 20,0`; `bne 0x800168F4` at `0x800168E4`: on a zero result
+///   `stw r31,0x0C(r30)` and `addi r3,r30,4`; otherwise `li r3,0`.
 ///
 /// # Arguments
 /// * `this` - container whose `+0x0C` word receives the object.
 /// * `object` - candidate object; its vtable slot `+0x0C` decides.
 ///
 /// # Returns
-/// `this + 4` when admitted, otherwise `0`.
+/// `this + 4` when the predicate returns zero, otherwise `0`.
 ///
 /// # Safety
 /// `object` must carry a valid vtable at `+0`, and `this` must be writable at
@@ -207,7 +207,7 @@ pub unsafe fn store_object_if_admitted_800168b0(this: usize, object: u32) -> u32
     let vtable = read_u32(object as usize) as usize;
     let target = read_u32(vtable + 0x0C) as usize;
     let admitted = platform::call1(target, object);
-    if admitted != 0 {
+    if admitted == 0 {
         obj800168b0.set_unk_c(object);
         this.wrapping_add(4) as u32
     } else {
