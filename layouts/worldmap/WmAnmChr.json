@@ -3,6 +3,19 @@
   "base": null,
   "size": 56,
   "fields": [
-    { "offset": 52, "size": 1, "type": "u8", "name": "unk_34", "note": "set to 1 after the character animation is started (daWmKiller_c)" }
+    {
+      "offset": 40,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_28",
+      "note": "passed back to fanm_c::setFrame (daWmSwitch_c)"
+    },
+    {
+      "offset": 52,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_34",
+      "note": "set to 1 after the character animation is started"
+    }
   ]
 }

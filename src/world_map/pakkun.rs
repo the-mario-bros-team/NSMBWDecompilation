@@ -1,11 +1,27 @@
-//! `daWmPakkun_c`: 10 functions.
+//! `daWmPakkun_c`: the Piranha Plant of the world map, 10 functions.
 //!
-//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! Start at [`fn_807932f0`] (it loads the model resources). The fields are
+//! typed by the [`DaWmPakkun`] view of guest memory
+//! (`layouts/worldmap/daWmPakkun_c.json`); engine calls are named in
+//! [`super::engine`].
+//!
+//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); helpers shared with it are
+//! `use`d below.
 
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use super::engine::*;
+use crate::game::layouts::{DaWmPakkun, FBase};
+
+/// `"pakkun_walk"`
+const STR_PAKKUN_WALK: usize = 0x8081_B318;
+/// `"g3d/pakkun_walk.brres"`
+const STR_G3D_PAKKUN_WALK_BRRES: usize = 0x8081_B300;
+/// `"character_SV"`
+const STR_CHARACTER_SV: usize = 0x8081_B324;
+/// `"g3d/model.brres"`
+const STR_G3D_MODEL_BRRES: usize = 0x8081_B338;
 
 
 /// Builds the walking-piranha actor in caller-provided storage.
@@ -38,19 +54,20 @@ use crate::game::bases::*;
 /// argument and `+0x864` is only known to be cleared here and set by the
 /// loader.
 pub unsafe fn fn_80793030(object: usize) -> usize {
+    let pakkun = DaWmPakkun::at(object);
     // observed: Ghidra drops the `this` argument of 0x800F5FD0.
-    abi_call1!(0x800F_5FD0, object);
-    platform::write_u32(object + 0x60, 0x8031_BF68);
+    abi_call1!(D_WM_DEMO_ACTOR_CT, object);
+    platform::write_u32(object + DaWmPakkun::OFFSET_VPTR, 0x8031_BF68);
     abi_call1!(0x800F_6F40, object + 0x184);
-    platform::write_u32(object + 0x60, crate::platform::rel(0x8081_B350));
-    platform::write_u32(object + 0x6E8, crate::platform::rel(0x8081_B448));
-    platform::write_u32(object + 0x6EC, object as u32);
+    platform::write_u32(object + DaWmPakkun::OFFSET_VPTR, crate::platform::rel(0x8081_B350));
+    pakkun.set_unk_6e8(crate::platform::rel(0x8081_B448));
+    pakkun.set_unk_6ec(object as u32);
     // unknown: 0x80069020 initialises the +0x6F0 render block.
-    abi_call1!(0x8006_9020, object + 0x6F0);
+    abi_call1!(D_HEAP_ALLOCATOR_CT, pakkun.heap_allocator_addr());
     // unknown: 0x80169CD0 initialises the +0x70C motion holder.
-    abi_call1!(0x8016_9CD0, object + 0x70C);
-    abi_call5!(0x802D_C9A0, object + 0x74C, crate::platform::rel(0x806F_0060u32), crate::platform::rel(0x8064_B270u32), 0x38, 5);
-    platform::write_u32(object + 0x864, 0);
+    abi_call1!(MDL_CT, pakkun.model_addr());
+    abi_call5!(CONSTRUCT_ARRAY, object + 0x74C, crate::platform::rel(0x806F_0060u32), crate::platform::rel(0x8064_B270u32), 0x38, 5);
+    pakkun.set_unk_864(0);
     object
 }
 
@@ -82,13 +99,14 @@ pub unsafe fn fn_80793030(object: usize) -> usize {
 /// # Confidence
 /// high - all four callees, the guard and the free condition are literal.
 pub unsafe fn fn_80793110(this: usize, free: i32) -> usize {
+    let pakkun = DaWmPakkun::at(this);
     if this != 0 {
         abi_call4!(0x802D_CA98, this + 0x74C, crate::platform::rel(0x8064_B270u32), 0x38, 5);
-        abi_call2!(0x8016_9D20, this + 0x70C, 0xFFFF_FFFF);
-        abi_call2!(0x8006_9060, this + 0x6F0, 0xFFFF_FFFF);
+        abi_call2!(MDL_DT, pakkun.model_addr(), 0xFFFF_FFFF);
+        abi_call2!(D_HEAP_ALLOCATOR_DT, pakkun.heap_allocator_addr(), 0xFFFF_FFFF);
         abi_call2!(0x800F_74A0, this, 0);
         if free > 0 {
-            abi_call1!(0x8016_2920, this);
+            abi_call1!(F_BASE_DL, this);
         }
     }
     this
@@ -119,7 +137,7 @@ pub unsafe fn fn_80793110(this: usize, free: i32) -> usize {
 /// `+0x70C`, `+0x74C`, `+0x780` bytes, `+0x864` and the model at `+0x00`.
 ///
 /// # Safety
-/// `this` must be a constructed actor and the resource manager at `0x8042A038`
+/// `this` must be a constructed actor and the resource manager at `G_RES_MNG`
 /// must be initialised.
 ///
 /// # Confidence
@@ -127,27 +145,28 @@ pub unsafe fn fn_80793110(this: usize, free: i32) -> usize {
 /// `0x8023A0B0` pane-name pointer table at `0x8081B2EC` is opaque and the
 /// callees are unnamed NW4R helpers.
 pub unsafe fn fn_807932f0(this: usize) {
+    let pakkun = DaWmPakkun::at(this);
     abi_call5!(
-        0x8006_90C0,
-        this + 0x6F0,
+        D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
+        pakkun.heap_allocator_addr(),
         0xFFFF_FFFF,
-        platform::read_u32(0x8037_7C48),
+        platform::read_u32(G_GAME_HEAP),
         0,
         0x20
     );
     let archive = abi_call3!(
-        0x800D_F180,
-        platform::read_u32(0x8042_A038) + 4,
-        crate::platform::rel(0x8081_B318u32), // observed: "pakkun_walk"
-        crate::platform::rel(0x8081_B300u32)  // observed: "g3d/pakkun_walk.brres"
+        D_RES_GET_RES,
+        platform::read_u32(G_RES_MNG) + 4,
+        crate::platform::rel(STR_PAKKUN_WALK),
+        crate::platform::rel(STR_G3D_PAKKUN_WALK_BRRES)
     );
-    platform::write_u32(this + 0x864, archive);
-    let model = crate::platform::GuestLocal::new( abi_call2!(0x8023_9E30, this + 0x864, crate::platform::rel(0x8081_B318u32)));
+    pakkun.set_unk_864(archive);
+    let model = crate::platform::GuestLocal::new( abi_call2!(RES_FILE_GET_RES_MDL, this + 0x864, crate::platform::rel(STR_PAKKUN_WALK)));
     abi_call6!(
-        0x8016_9D90,
-        this + 0x70C,
+        MDL_CREATE,
+        pakkun.model_addr(),
         (model.as_ptr() as *const u32) as u32,
-        this + 0x6F0,
+        pakkun.heap_allocator_addr(),
         0x20,
         1,
         0
@@ -155,17 +174,17 @@ pub unsafe fn fn_807932f0(this: usize) {
     for index in 0..5usize {
         let animation = this + 0x74C + index * 0x38;
         let mut clip = crate::platform::GuestLocal::new( abi_call2!(
-            0x8023_A0B0,
+            RES_FILE_GET_RES_ANM_CHR,
             this + 0x864,
             platform::read_u32(crate::platform::rel(0x8081_B2EC) + index * 4) // observed: pane names
         ));
         let mut pair = crate::platform::GuestLocal::new( [*model, *clip]);
         abi_call5!(
-            0x8016_50D0,
+            ANM_CHR_CREATE,
             animation,
             (pair.as_mut_ptr().add(0) as *mut u32) as u32,
             (clip.as_mut_ptr() as *mut u32) as u32,
-            this + 0x6F0,
+            pakkun.heap_allocator_addr(),
             0
         );
         platform::write_u8(
@@ -173,20 +192,20 @@ pub unsafe fn fn_807932f0(this: usize) {
             platform::read_u32(crate::platform::rel(0x807C_FF90) + index * 4) as u8,
         );
         call_f32_u32(
-            0x8016_80E0,
+            BANM_SET_RATE,
             platform::read_f32(crate::platform::rel(0x807D_0014)),
             animation as u32,
         );
     }
     vmethod1(this + 0x70C, 0x18, (this + 0x74C) as u32);
-    abi_call1!(0x800F_2A30, this + 0x70C);
-    abi_call1!(0x8006_90E0, this + 0x6F0);
+    abi_call1!(0x800F_2A30, pakkun.model_addr());
+    abi_call1!(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, pakkun.heap_allocator_addr());
     abi_call5!(
         0x800F_6710,
         this,
-        crate::platform::rel(0x8081_B324u32), // observed: "character_SV"
-        crate::platform::rel(0x8081_B338u32), // observed: "g3d/model.brres"
-        crate::platform::rel(0x8081_B324u32),
+        crate::platform::rel(STR_CHARACTER_SV),
+        crate::platform::rel(STR_G3D_MODEL_BRRES),
+        crate::platform::rel(STR_CHARACTER_SV),
         1
     );
 }
@@ -217,7 +236,8 @@ pub unsafe fn fn_807932f0(this: usize) {
 /// # Confidence
 /// high - all three tables, masks and flags are literal.
 pub unsafe fn fn_80793470(this: usize) {
-    match platform::read_u32(this + 4) & 0xF {
+    let fbase = FBase::at(this);
+    match fbase.params() & 0xF {
         0 => {
             abi_call4!(0x800F_7560, this, 0x8031_BEFC, 0xFFFF_FFFF, 0);
         }
@@ -229,7 +249,7 @@ pub unsafe fn fn_80793470(this: usize) {
         }
         _ => {}
     }
-    abi_call1!(0x800F_78E0, this);
+    abi_call1!(D_WM_ENEMY_INIT_EXEC, this);
 }
 
 /// Creates and attaches the piranha walk animation, returning its handle.
@@ -256,10 +276,10 @@ pub unsafe fn fn_80793470(this: usize) {
 /// printed without arguments, so its argument list is not recoverable.
 pub unsafe fn fn_80793570(this: usize) -> i32 {
     // r3 = this (0x80793588).
-    let handle = platform::call1(0x800F_7DA0, this as u32) as i32;
+    let handle = platform::call1(D_WM_ENEMY_DO_WALK, this as u32) as i32;
     if handle != 0 {
         abi_call1!(0x800F_8AD0, this);
-        abi_call1!(0x800F_8A80, this);
+        abi_call1!(D_WM_ENEMY_DELETE_SOUND, this);
     }
     handle
 }
@@ -287,9 +307,10 @@ pub unsafe fn fn_80793570(this: usize) -> i32 {
 /// medium - both stores are literal; `0x800F84C0` is printed with no
 /// arguments, so its role is inferred.
 pub unsafe fn fn_80793630(this: usize) {
+    let pakkun = DaWmPakkun::at(this);
     platform::call1(0x800F_84C0, this as u32);
-    platform::write_u32(this + 0x6C8, 1);
-    platform::write_u32(this + 0x6CC, 1);
+    pakkun.set_unk_6c8(1);
+    pakkun.set_unk_6cc(1);
 }
 
 /// Returns the shared clip constant at `0x807D000C`.
@@ -340,11 +361,12 @@ pub unsafe fn fn_807939d0() -> f32 {
 /// medium - the calls, slots and constants are literal; the virtual slot
 /// meaning is inferred from the surrounding pair of rate writes.
 pub unsafe fn fn_807939e0(this: usize) {
-    abi_call2!(0x8016_8520, this + 0x70C, 0);
+    let pakkun = DaWmPakkun::at(this);
+    abi_call2!(BMDL_REMOVE_ANM, pakkun.model_addr(), 0);
     vmethod1(this + 0x70C, 0x18, (this + 0x784) as u32);
-    call_f32_u32(0x8016_8FE0, platform::read_f32(crate::platform::rel(0x807D_001C)), (this + 0x784) as u32);
-    call_f32_u32(0x8016_80E0, platform::read_f32(crate::platform::rel(0x807D_0014)), (this + 0x784) as u32);
-    call_f32_u32(0x8016_80E0, platform::read_f32(crate::platform::rel(0x807D_001C)), (this + 0x7F4) as u32);
+    call_f32_u32(FANM_SET_FRAME, platform::read_f32(crate::platform::rel(0x807D_001C)), (this + 0x784) as u32);
+    call_f32_u32(BANM_SET_RATE, platform::read_f32(crate::platform::rel(0x807D_0014)), (this + 0x784) as u32);
+    call_f32_u32(BANM_SET_RATE, platform::read_f32(crate::platform::rel(0x807D_001C)), (this + 0x7F4) as u32);
 }
 
 /// Copies the finished `+0x784` animation into the `+0x74C` follow-up slot.
@@ -371,28 +393,29 @@ pub unsafe fn fn_807939e0(this: usize) {
 /// medium - every call and store is literal; the `0x8023A0B0` clip source at
 /// `+0x864` is inferred from the neighbouring loader bodies.
 pub unsafe fn fn_80793a60(this: usize) -> bool {
-    let finished = abi_call1!(0x8016_9020, this + 0x784);
+    let pakkun = DaWmPakkun::at(this);
+    let finished = abi_call1!(FANM_IS_STOP, this + 0x784);
     if finished != 0 {
         let mut clip = crate::platform::GuestLocal::new( [abi_call2!(
-            0x8023_A0B0,
+            RES_FILE_GET_RES_ANM_CHR,
             this + 0x864,
             platform::read_u32(crate::platform::rel(0x8081_B2EC))
         )]);
         abi_call4!(
-            0x8016_51F0,
+            ANM_CHR_SET_ANM,
             this + 0x74C,
-            this + 0x70C,
+            pakkun.model_addr(),
             clip.as_mut_ptr() as u32,
             0
         );
         call_f32_u32x2(
-            0x8016_9F80,
+            MDL_SET_ANM,
             platform::read_f32(crate::platform::rel(0x807D_0024)),
-            (this + 0x70C) as u32,
+            pakkun.model_addr(),
             (this + 0x74C) as u32
         );
-        call_f32_u32(0x8016_80E0, platform::read_f32(crate::platform::rel(0x807D_0014)), (this + 0x74C) as u32);
-        call_f32_u32(0x8016_8FE0, platform::read_f32(crate::platform::rel(0x807D_001C)), (this + 0x74C) as u32);
+        call_f32_u32(BANM_SET_RATE, platform::read_f32(crate::platform::rel(0x807D_0014)), (this + 0x74C) as u32);
+        call_f32_u32(FANM_SET_FRAME, platform::read_f32(crate::platform::rel(0x807D_001C)), (this + 0x74C) as u32);
         actor_method0(this, 0xF0);
     }
     finished != 0
@@ -421,8 +444,8 @@ pub unsafe fn fn_80793a60(this: usize) -> bool {
 /// high - the zero test, the `rlwinm r0,r0,0,28,31` mask and the two calls are
 /// the whole body.
 pub unsafe fn fn_80793bc0(kind: u32) {
-    let mut node = abi_call2!(0x8016_2D50, 0x291u32, 0u32) as usize;
+    let mut node = abi_call2!(F_MANAGER_SEARCH_BASE_BY_PROF_NAME, 0x291u32, 0u32) as usize;
     while node != 0 && kind != (platform::read_u32(node + 4) & 0xF) {
-        node = abi_call2!(0x8016_2D50, 0x291u32, node) as usize;
+        node = abi_call2!(F_MANAGER_SEARCH_BASE_BY_PROF_NAME, 0x291u32, node) as usize;
     }
 }
