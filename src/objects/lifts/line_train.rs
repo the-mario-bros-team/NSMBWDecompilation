@@ -9,6 +9,7 @@ use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
 use crate::game::layouts::{DActorState, DaLineTrain, FBase};
+use crate::game::layouts::{DaLineTrainActor, DaLineTrainCart, DaLineTrainCounter, DaLineTrainNextEntry, DaLineTrainObj, DaLineTrainOwner, DaLineTrainRecord};
 
 
 /// Counts the riders latched in the `+0x1393` mask.
@@ -97,7 +98,7 @@ pub unsafe fn fn_806ed4b0(manager: usize) {
     loop {
         let cart = platform::read_u32(cursor) as usize;
         cursor += 4;
-        platform::write_u8(cart + 0x17D, 1);
+        DaLineTrainCart::at(cart).set_unk_17d(1);
         if cursor >= end {
             break;
         }
@@ -145,7 +146,7 @@ pub unsafe fn fn_806ed4e0(this: usize, from: usize, to: usize) {
     } else {
         0x8_0008
     };
-    platform::write_u32(this + 0x3C, mode);
+    DaLineTrainCart::at(this).set_unk_3c(mode);
 
     let mut start = crate::platform::GuestLocal::new( [
         platform::read_u32(from),
@@ -224,9 +225,9 @@ pub unsafe fn fn_806edcd0(this: usize) {
 pub unsafe fn fn_806edd80(this: usize) {
     let owner = abi_call1!(0x8016_2D00, crate::game::layouts::DaLineTrain::at(this as usize).unk_1380()) as usize;
     if owner != 0 {
-        let interface = platform::read_u32(owner + 0x394) as usize;
+        let interface = DaLineTrainOwner::at(owner).unk_394() as usize;
         let target =
-            abi_call1!(platform::read_u32(interface + 0x28) as usize, owner + 0x394) as usize;
+            abi_call1!(platform::read_u32(interface + 0x28) as usize, owner + DaLineTrainOwner::OFFSET_UNK_394) as usize;
         let vtable = platform::read_u32(target) as usize;
         let state =
             abi_call2!(platform::read_u32(vtable + 0x14) as usize, target, crate::platform::rel(0x8082_E7A8u32));
@@ -311,10 +312,10 @@ pub unsafe fn fn_806ede10(this: usize) {
 pub unsafe fn fn_806ede70(this: usize) {
     let mut scalar = crate::game::layouts::DaLineTrain::at(this as usize).unk_1384();
     let obj = crate::game::layouts::DaLineTrain::at(this as usize).unk_1024() as usize;
-    let vtable = platform::read_u32(obj + 0xEC) as usize;
+    let vtable = DaLineTrainObj::at(obj).unk_ec() as usize;
     let target = platform::call1(
         platform::read_u32(vtable + 0x28) as usize,
-        (obj + 0xEC) as u32,
+        (obj + DaLineTrainObj::OFFSET_UNK_EC) as u32,
     ) as usize;
     let target_vtable = platform::read_u32(target) as usize;
     let binding = platform::call2(
@@ -628,10 +629,10 @@ pub unsafe fn fn_806ebdc0() -> usize {
 /// high - every offset and both vtable words are explicit.
 pub unsafe fn fn_806ebf10(this: usize) -> usize {
     platform::write_u32(this, crate::platform::rel(0x807F_E65C));
-    platform::write_u32(this + 4, 0);
+    DaLineTrainCart::at(this).set_unk_4(0);
     abi_call1!(0x8016_9CD0, this + 8);
-    abi_call1!(0x8016_8D10, this + 0x48);
-    platform::write_u32(this + 0x48, crate::platform::rel(0x807E_3E98));
+    abi_call1!(0x8016_8D10, this + DaLineTrainCart::OFFSET_UNK_48);
+    DaLineTrainCart::at(this).set_unk_48(crate::platform::rel(0x807E_3E98));
     abi_call1!(0x800C_0D70, this + 0x80);
     platform::write_u32(this, crate::platform::rel(0x807F_E634));
     this
@@ -706,7 +707,7 @@ pub unsafe fn fn_806ec080(this: usize) {
         crate::platform::rel(0x807F_E52Cu32),
         crate::platform::rel(0x807F_E514u32)
     );
-    platform::write_u32(this + 4, resource);
+    DaLineTrainCart::at(this).set_unk_4(resource);
 }
 
 /// Binds one animation entry into the actor's two sub-objects.
@@ -789,7 +790,7 @@ pub unsafe fn fn_806ec0d0(a: f32, b: f32, this: usize, mode: u32, flag: u32) {
 /// high - both state branches, the two float arguments and the sound id are
 /// literal.
 pub unsafe fn fn_806ec190(this: usize) {
-    if platform::read_u8(this + 0x17E) != 0 {
+    if DaLineTrainCart::at(this).unk_17e() != 0 {
         crate::platform::in_frame(crate::platform::rel(0x806E_C0D0u32), || fn_806ec0d0(
             platform::read_f32(crate::platform::rel(0x807C_BF2C)),
             platform::read_f32(crate::platform::rel(0x807C_BF28)),
@@ -797,8 +798,8 @@ pub unsafe fn fn_806ec190(this: usize) {
             1,
             1,
         ));
-        platform::write_u8(this + 0x17A, 1);
-        platform::write_u8(this + 0x17B, 1);
+        DaLineTrainCart::at(this).set_unk_17a(1);
+        DaLineTrainCart::at(this).set_unk_17b(1);
         let mut sample = crate::platform::GuestLocal::new( [0u32; 4]);
         abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, this + 0x16C);
         abi_call4!(
@@ -809,8 +810,8 @@ pub unsafe fn fn_806ec190(this: usize) {
             0
         );
     }
-    if platform::read_u8(this + 0x17B) == 0 {
-        if platform::read_u8(this + 0x17D) != 0 {
+    if DaLineTrainCart::at(this).unk_17b() == 0 {
+        if DaLineTrainCart::at(this).unk_17d() != 0 {
             crate::platform::in_frame(crate::platform::rel(0x806E_C0D0u32), || fn_806ec0d0(
                 platform::read_f32(crate::platform::rel(0x807C_BF2C)),
                 platform::read_f32(crate::platform::rel(0x807C_BF28)),
@@ -818,12 +819,12 @@ pub unsafe fn fn_806ec190(this: usize) {
                 0,
                 0,
             ));
-            platform::write_u8(this + 0x17A, 1);
+            DaLineTrainCart::at(this).set_unk_17a(1);
         }
     } else {
-        let finished = abi_call1!(0x8016_9020, this + 0x48);
+        let finished = abi_call1!(0x8016_9020, this + DaLineTrainCart::OFFSET_UNK_48);
         if finished != 0 {
-            if platform::read_u8(this + 0x17C) != 0 {
+            if DaLineTrainCart::at(this).unk_17c() != 0 {
                 crate::platform::in_frame(crate::platform::rel(0x806E_C0D0u32), || fn_806ec0d0(
                     platform::read_f32(crate::platform::rel(0x807C_BF2C)),
                     platform::read_f32(crate::platform::rel(0x807C_BF28)),
@@ -832,7 +833,7 @@ pub unsafe fn fn_806ec190(this: usize) {
                     0,
                 ));
             }
-            platform::write_u8(this + 0x17B, 0);
+            DaLineTrainCart::at(this).set_unk_17b(0);
         }
     }
 }
@@ -908,8 +909,8 @@ pub unsafe fn fn_806ec420(this: usize) {
 pub unsafe fn fn_806ec4a0(this: usize) {
     let vtable = platform::read_u32(this) as usize;
     abi_call1!(platform::read_u32(vtable + 0xC) as usize, this);
-    if platform::read_u8(this + 0x17D) != 0 {
-        platform::write_u8(this + 0x17C, 1);
+    if DaLineTrainCart::at(this).unk_17d() != 0 {
+        DaLineTrainCart::at(this).set_unk_17c(1);
     }
     let vtable = platform::read_u32(this) as usize;
     abi_call1!(platform::read_u32(vtable + 0x10) as usize, this);
@@ -929,9 +930,9 @@ pub unsafe fn fn_806ec4a0(this: usize) {
     } else {
         abi_call1!(0x800C_1530, this + 0x80) as i16 as i32 as u32
     };
-    abi_call3!(0x8015_F4F0, this + 0x178, frame, 0x200);
-    platform::write_u8(this + 0x17D, 0);
-    platform::write_u8(this + 0x17E, 0);
+    abi_call3!(0x8015_F4F0, this + DaLineTrainCart::OFFSET_UNK_178, frame, 0x200);
+    DaLineTrainCart::at(this).set_unk_17d(0);
+    DaLineTrainCart::at(this).set_unk_17e(0);
 }
 
 /// Builds the model matrix from `+0x16C..+0x174`, applies the `+0x178` angle
@@ -965,10 +966,10 @@ pub unsafe fn fn_806ec560(this: usize) {
         0x801C_0BD0,
         crate::game::layouts::DActor::at(this as usize).cc().unk_24(),
         crate::game::layouts::DActor::at(this as usize).cc().unk_28(),
-        platform::read_f32(this + 0x174),
+        DaLineTrainCart::at(this).unk_174(),
         matrix.as_mut_ptr() as u32,
     );
-    let angle = crate::platform::GuestLocal::new( [platform::read_u16(this + 0x178)]);
+    let angle = crate::platform::GuestLocal::new( [DaLineTrainCart::at(this).unk_178()]);
     abi_call2!(
         0x8016_EEF0,
         matrix.as_mut_ptr() as u32,
@@ -977,7 +978,7 @@ pub unsafe fn fn_806ec560(this: usize) {
     abi_call2!(0x8016_A170, this + 8, matrix.as_ptr() as u32);
     let scale = platform::read_f32(crate::platform::rel(0x807C_BF40));
     call_f32x3_u32(0x8016_A130, scale, scale, scale, (this + 8) as u32);
-    let vtable = platform::read_u32(this + 8) as usize;
+    let vtable = DaLineTrainCart::at(this).unk_8() as usize;
     abi_call1!(platform::read_u32(vtable + 0x14) as usize, this + 8);
 }
 
@@ -1015,7 +1016,7 @@ pub unsafe fn fn_806ec830(this: usize, kind: u32) {
         0,
         kind
     );
-    let vtable = platform::read_u32(this + 8) as usize;
+    let vtable = DaLineTrainCart::at(this).unk_8() as usize;
     abi_call2!(platform::read_u32(vtable + 0x18) as usize, this + 8, this + 0x180);
 }
 
@@ -1049,9 +1050,9 @@ pub unsafe fn fn_806ec8b0(this: usize) {
         3,
         1,
     ));
-    platform::write_u8(this + 0x1B1, 3);
+    platform::write_u8(this + DActor::OFFSET_CC + 105, 3);
     let mut sample = crate::platform::GuestLocal::new( [0u32; 4]);
-    abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, this + 0x16C);
+    abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, this + DActor::OFFSET_CC + 36);
     abi_call4!(
         0x8019_7F00,
         platform::read_u32(0x8042_9D5C),
@@ -1095,13 +1096,13 @@ pub unsafe fn fn_806ec930(this: usize) {
         0x8007_5270,
         crate::game::layouts::DActor::at(this as usize).cc().unk_24(),
         crate::game::layouts::DActor::at(this as usize).cc().unk_28(),
-        platform::read_u8(this + 0x1B3) as u32,
+        platform::read_u8(this + DActor::OFFSET_CC + 107) as u32,
         config.as_mut_ptr() as u32,
     );
     // observed 0x806EC978/0x806EC980: `li r30,1` runs whenever `hit == 3`; the
     // `+0x1B0` byte only gates the body below.
     let active = (hit == 3) as u32;
-    if active != 0 && platform::read_u8(this + 0x1B0) == 0 {
+    if active != 0 && platform::read_u8(this + DActor::OFFSET_CC + 104) == 0 {
         let mut position = crate::platform::GuestLocal::new( [
             crate::game::layouts::DActor::at(this as usize).cc().unk_24().to_bits(),
             crate::game::layouts::DActor::at(this as usize).cc().unk_28().to_bits(),
@@ -1116,7 +1117,7 @@ pub unsafe fn fn_806ec930(this: usize) {
             0x8009_29F0,
             platform::read_u32(0x8042_9EE8),
             position.as_mut_ptr() as u32,
-            (platform::read_u8(this + 0x1B3) as u32) << 0x10 | 4,
+            (platform::read_u8(this + DActor::OFFSET_CC + 107) as u32) << 0x10 | 4,
             0xFFFF_FFFF,
             scale.as_mut_ptr() as u32
         );
@@ -1142,7 +1143,7 @@ pub unsafe fn fn_806ec930(this: usize) {
         );
     }
     // observed: `(uint)-active >> 31`, i.e. 1 when the burst fired this frame.
-    platform::write_u8(this + 0x1B0, (0u32.wrapping_sub(active) >> 31) as u8);
+    platform::write_u8(this + DActor::OFFSET_CC + 104, (0u32.wrapping_sub(active) >> 31) as u8);
 }
 
 /// Loads the `lift_torokkoB` model and builds the paired `normal` material.
@@ -1228,8 +1229,8 @@ pub unsafe fn fn_806ed010(kind: u32) -> usize {
             return 0;
         }
         let actor = current as usize;
-        if platform::read_u8(actor + 0x138C) != 0
-            && kind == platform::read_u8(actor + 0x1392) as u32
+        if DaLineTrainActor::at(actor).unk_138c() != 0
+            && kind == DaLineTrainActor::at(actor).unk_1392() as u32
         {
             return actor;
         }
@@ -1310,7 +1311,7 @@ pub unsafe fn fn_806ed0f0(distance: f64, manager: usize) {
         let next = cursor + 4;
         let next_entry = platform::read_u32(next) as usize;
         let span = platform::read_f32(crate::platform::rel(0x807C_BF7C))
-            * (platform::read_f32(next_entry + 0x16C) + previous);
+            * (DaLineTrainNextEntry::at(next_entry).unk_16c() + previous);
         // observed 0x806ED11C..0x806ED12C: `cror 2,1,2` (distance >= span) and a
         // branch-on-true to the continue path, so the cart is flagged when
         // `distance < span`.
@@ -1319,7 +1320,7 @@ pub unsafe fn fn_806ed0f0(distance: f64, manager: usize) {
             return;
         }
         cursor = next;
-        previous = platform::read_f32(next_entry + 0x16C);
+        previous = DaLineTrainNextEntry::at(next_entry).unk_16c();
         if cursor >= DaLineTrain::at(manager).unk_1388() as usize - 4 {
             break;
         }
@@ -1395,7 +1396,7 @@ pub unsafe fn fn_806ec380(this: usize, value: f32) {
 /// raw call order.
 pub unsafe fn fn_806ec6d0(this: usize, target: usize) {
     crate::platform::in_frame(crate::platform::rel(0x806E_C5F0u32), || fn_806ec5f0(this, target));
-    let radians = platform::read_u16(this + 0x178) as f32 * 0.00390625;
+    let radians = platform::read_u16(this + DActor::OFFSET_CC + 48) as f32 * 0.00390625;
     let cosine = f32_of_f32(0x8023_7C40, radians);
     platform::write_f32(
         target,
@@ -1434,7 +1435,7 @@ pub unsafe fn fn_806ec6d0(this: usize, target: usize) {
 /// the only differing constant between the two raw bodies.
 pub unsafe fn fn_806ec780(this: usize, target: usize) {
     crate::platform::in_frame(crate::platform::rel(0x806E_C5F0u32), || fn_806ec5f0(this, target));
-    let radians = platform::read_u16(this + 0x178) as f32 * 0.00390625;
+    let radians = platform::read_u16(this + DActor::OFFSET_CC + 48) as f32 * 0.00390625;
     let cosine = f32_of_f32(0x8023_7C40, radians);
     platform::write_f32(
         target,
@@ -1551,8 +1552,8 @@ pub unsafe fn fn_806ec2b0(
 ) {
     crate::game::layouts::DActor::at(this as usize).cc().set_unk_24(platform::read_f32(position));
     crate::game::layouts::DActor::at(this as usize).cc().set_unk_28(platform::read_f32(position + 4));
-    platform::write_f32(this + 0x174, platform::read_f32(position + 8));
-    platform::write_u16(this + 0x178, angle);
+    platform::write_f32(this + DActor::OFFSET_CC + 44, platform::read_f32(position + 8));
+    platform::write_u16(this + DActor::OFFSET_CC + 48, angle);
 
     crate::platform::in_frame(crate::platform::rel(0x806E_C080u32), || fn_806ec080(this));
     vmethod1(this, 0x08, attach);
@@ -1564,18 +1565,18 @@ pub unsafe fn fn_806ec2b0(
     call_f32_u32x4(
         0x800C_10F0,
         scale,
-        (this + 0x80) as u32,
+        (this + DBaseActor::OFFSET_MATRIX + 4) as u32,
         pair.as_ptr() as u32,
         1,
         0,
     );
-    abi_call1!(0x800C_1580, this + 0x80);
+    abi_call1!(0x800C_1580, this + DBaseActor::OFFSET_MATRIX + 4);
 
-    platform::write_u8(this + 0x17A, 0);
-    platform::write_u8(this + 0x17B, 0);
-    platform::write_u8(this + 0x17C, 0);
-    platform::write_u8(this + 0x17D, 0);
-    platform::write_u8(this + 0x17E, 0);
+    platform::write_u8(this + DActor::OFFSET_CC + 50, 0);
+    platform::write_u8(this + DActor::OFFSET_CC + 51, 0);
+    platform::write_u8(this + DActor::OFFSET_CC + 52, 0);
+    platform::write_u8(this + DActor::OFFSET_CC + 53, 0);
+    platform::write_u8(this + DActor::OFFSET_CC + 54, 0);
 }
 
 /// Computes the `+0x16C`/`+0x170` attach point of the `+0x178` heading scaled by
@@ -1607,7 +1608,7 @@ pub unsafe fn fn_806ec2b0(
 /// `psq_l ...,1,3` pair is the unsigned-16-bit angle sample.
 pub unsafe fn fn_806ec5f0(this: usize, target: usize) {
     let scale = platform::read_f32(0x8042_B7A8);
-    let radians = platform::read_u16(this + 0x178) as f32 * 0.00390625;
+    let radians = platform::read_u16(this + DActor::OFFSET_CC + 48) as f32 * 0.00390625;
     let sine = f32_of_f32(0x8023_7BD0, radians);
     let cosine = f32_of_f32(0x8023_7C40, radians);
     platform::write_f32(target + 4, cosine * scale);
@@ -1653,22 +1654,22 @@ pub unsafe fn fn_806ec5f0(this: usize, target: usize) {
 /// pass `r3 = manager`, `r4 = record`.
 pub unsafe fn fn_806ed160(this: usize, record: usize) -> u32 {
     let mut mask = 0u32;
-    let mut node = platform::read_u32(record + 0x10) as usize;
+    let mut node = DaLineTrainRecord::at(record).unk_10() as usize;
     while node != 0 {
         let cart = platform::read_u32(node + 4) as usize;
-        if platform::read_u8(cart + 0x38C) == 1 {
+        if DActor::at(cart).kind() == 1 {
             let slot = actor_method0(cart, 0x6C) as usize;
             let index = platform::read_u8(slot) as u32;
             if index < 4 {
                 let counter = this + index as usize;
                 mask |= 1u32 << index;
-                if platform::read_u8(counter + 0x138E) == 0
+                if DaLineTrainCounter::at(counter).unk_138e() == 0
                     && abi_call2!(0x8005_6CF0, cart, 0x1C) != 0
                 {
                     // observed: the raw call is `lfs f1,0xAC(r28)` with the
                     // manager in `r3`; the translated twin declares `f64`.
-                    fn_806ed0f0(platform::read_f32(cart + 0xAC) as f64, this);
-                    platform::write_u8(counter + 0x138E, 4);
+                    fn_806ed0f0(DBaseActor::at(cart).pos().x() as f64, this);
+                    DaLineTrainCounter::at(counter).set_unk_138e(4);
                 }
                 let rider = abi_call1!(0x8012_DBE0, cart) as usize;
                 if rider != 0 {
