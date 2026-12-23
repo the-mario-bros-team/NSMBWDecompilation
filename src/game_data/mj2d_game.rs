@@ -1,1112 +1,423 @@
-//! `dMj2dGame_c`: 36 functions.
+//! `dMj2dGame_c`: one save file, `0x980` bytes (36 functions,
+//! `0x800CDED0..0x800CE570`).
 //!
-//! Moved from `src/game/stage.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! `dSaveMng_c` keeps three of these plus three quick-save copies
+//! ([`super::save_mng`]). Almost every function is a one-field getter or
+//! setter; start at [`fn_800cded0`] (`initialize`), which shows every table and
+//! its default. Layout: `layouts/ui/dMj2dGame_c.json`. Names are the game's
+//! own symbols.
+//!
+//! Every function takes the record's address, which must point to a whole
+//! record. Indices (world, course, player, ...) are not range checked.
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::DMj2dGame;
 use crate::game::stage::*;
+use crate::game::stage::{
+    W85_MESSAGE_RESET as INITIALIZE, W93_PLAYER_DEFAULTS as DEFAULT_PLAYER_IDS,
+};
 
+/// `version` of an initialised record.
+const SAVE_VERSION: u8 = 0x0E;
+/// Worlds with a row in the per-world tables.
+const WORLDS: u32 = 10;
+/// Worlds with course flags.
+const COURSE_WORLDS: u32 = 9;
+/// Flag words per world.
+const COURSES_PER_WORLD: u32 = 42;
+/// Star coins in a course: course flag bits 0..2.
+const STAR_COINS: u32 = 3;
+/// Players.
+const PLAYERS: u32 = 4;
+/// Map enemies remembered per world.
+const MAP_ENEMIES: u32 = 4;
+/// Stock items cap.
+const STOCK_ITEM_MAX: i8 = 99;
+/// Lives of a new file.
+const INITIAL_LIVES: u32 = 5;
+/// `kinopio_course_no` when no Toad is waiting.
+const NO_KINOPIO_COURSE: u32 = 42;
+/// Initial `cs_enemy_pos_index` / `cs_enemy_walk_dir`.
+const NO_ENEMY_POS: u32 = 0xFF;
+const INITIAL_WALK_DIR: u32 = 2;
+/// Initial `ibara_now`.
+const INITIAL_IBARA: u32 = 2;
+/// unknown: a course slot whose flags `0x30` are set in every world of a new
+/// file.
+const UNK_COURSE_38: u32 = 38;
+const UNK_COURSE_38_FLAGS: u32 = 0x30;
 
-// ---------------------------------------------------------------------------
-// 0x800CE190
-// ---------------------------------------------------------------------------
+const MEMSET: usize = 0x8000_46B4;
+const ON_COURSE_DATA_FLAG: usize = 0x800C_E3F0;
+const SET_PLR_ID: usize = 0x800C_E060;
+const SET_PLR_MODE: usize = 0x800C_E080;
+const SET_REST: usize = 0x800C_E0A0;
+const SET_CREATE_ITEM: usize = 0x800C_E0C0;
+const SET_KINOPIO_COURSE_NO: usize = 0x800C_E530;
+const SET_CS_ENEMY_POS_INDEX: usize = 0x800C_E4B0;
+const SET_CS_ENEMY_WALK_DIR: usize = 0x800C_E4F0;
+const SET_IBARA_NOW: usize = 0x800C_E550;
 
-/// Counts how many of the `0x2A × 3` stage-flag bits are set for the current
-/// area.
-///
-/// The function takes the flag object (`r3`) and the current area index (`r4`),
-/// index, walks every stage (`0..0x2A`) and slot (`0..3`) through
-/// [`fn_800ce210`], and hands the count to the matching `0x802DCDC0` release
-/// helper. Every caller of the release helper in this file passes the value it
-/// wants carried back, so the count is also returned here.
+impl DMj2dGame {
+    /// Address of byte `index` of the byte table at `table`.
+    fn byte_at(&self, table: usize, index: usize) -> usize {
+        self.addr as usize + index + table
+    }
+
+    /// Address of `table[world][slot]`, a byte table with four per world.
+    fn world_byte_at(&self, table: usize, world: u32, slot: u32) -> usize {
+        self.addr as usize + world as usize * MAP_ENEMIES as usize + slot as usize + table
+    }
+
+    /// Address of `course_data_flag[world][course]`.
+    fn course_flags_at(&self, world: u32, course: u32) -> usize {
+        self.addr as usize
+            + world as usize * (COURSES_PER_WORLD as usize * 4)
+            + course as usize * 4
+            + Self::OFFSET_COURSE_DATA_FLAG
+    }
+}
+
+fn save(record: usize) -> DMj2dGame {
+    DMj2dGame::at(record)
+}
+
+/// Counts the star coins collected in `world`
+/// (`dMj2dGame_c::getTotalWorldCollectCoin`).
 ///
 /// # Original
-/// - Ghidra: `FUN_800ce190` at `0x800CE190` (124 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/800ce190_FUN_800ce190.c`
-/// - observed: `uVar5 = FUN_802dcd74();`, the `0..0x2a` / `0..3` double loop
-///   over `FUN_800ce210((int)(uVar5 >> 0x20), (int)uVar5, stage, slot)`, then
-///   `FUN_802dcdc0(iVar4);`.
-/// - Removed: the modelled `_savegpr_27` prologue call (`0x802DCD74`) and the modelled
-///   `_restgpr_27` epilogue call (`0x802DCDC0`).
-///   `base` is the incoming `r3` and `area` the incoming `r4`.
-///
-/// # Arguments
-/// - `base`: the stage-flag object (`r3`).
-/// - `area`: the current area index (`r4`).
-///
-/// # Returns
-/// Number of set flag bits (`0..0x7E`).
-///
-/// # Side effects
-/// Calls the flag reader; no direct writes.
-///
-/// # Safety
-/// `base` must be a valid stage-flag object.
-///
-/// # Confidence
-/// medium - the loop bounds, mask and call order are literal; `base`/`area`
-/// are the incoming `r3`/`r4` that the export passes
-/// on to `0x800CE210`.
-pub unsafe fn fn_800ce190(base: usize, area: u32) -> u32 {
+/// - `0x800CE190` (124 bytes).
+pub unsafe fn fn_800ce190(record: usize, world: u32) -> u32 {
     let mut count = 0u32;
-    let mut stage = 0u32;
-    while stage < 0x2a {
-        let mut slot = 0u32;
-        while slot < 3 {
-            if fn_800ce210(base, area, stage, slot) != 0 {
+    let mut course = 0u32;
+    while course < COURSES_PER_WORLD {
+        let mut coin = 0u32;
+        while coin < STAR_COINS {
+            if fn_800ce210(record, world, course, coin) != 0 {
                 count += 1;
             }
-            slot += 1;
+            coin += 1;
         }
-        stage += 1;
+        course += 1;
     }
     count
 }
 
-// ---------------------------------------------------------------------------
-// 0x800CE210
-// ---------------------------------------------------------------------------
-
-/// Tests one stage-flag bit.
-///
-/// The flag word lives at `base + area * 0xA8 + stage * 4 + 0x6C`; the result
-/// keeps only the low byte, exactly as the export's `& 0xff` does.
+/// Is star coin `coin` of the course collected
+/// (`dMj2dGame_c::isCollectCoin`)? Returns the flag bit itself.
 ///
 /// # Original
-/// - Ghidra: `FUN_800ce210` at `0x800CE210` (40 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/800ce210_FUN_800ce210.c`
-/// - observed: `return 1 << param_4 & *(uint *)(param_1 + param_2 * 0xa8 +
-///   param_3 * 4 + 0x6c) & 0xff;`.
-///
-/// # Arguments
-/// - `base`: stage-flag object.
-/// - `area`: area record index (stride `0xA8`).
-/// - `stage`: stage index inside the area (`0..0x2A`).
-/// - `slot`: flag bit (`0..3`).
-///
-/// # Returns
-/// Non-zero when the bit is set.
-///
-/// # Confidence
-/// high - the address arithmetic and mask are literal.
-pub unsafe fn fn_800ce210(base: usize, area: u32, stage: u32, slot: u32) -> u32 {
-    let word = read_u32(
-        base + area as usize * 0xa8 + stage as usize * 4 + 0x6c,
-    );
+/// - `0x800CE210` (40 bytes).
+pub unsafe fn fn_800ce210(record: usize, world: u32, course: u32, coin: u32) -> u32 {
+    let flags = read_u32(save(record).course_flags_at(world, course));
     // `slw` takes a six-bit count: 32..63 shift the bit out (gives 0).
-    (((1u64 << (slot & 63)) as u32) & word) & 0xff
+    (((1u64 << (coin & 63)) as u32) & flags) & 0xff
 }
 
-// ---------------------------------------------------------------------------
-// 0x800CE330
-// ---------------------------------------------------------------------------
-
-/// Writes one clamped per-slot byte at `+0x09`.
+/// Sets the number of stock items of kind `item`, at most 99
+/// (`dMj2dGame_c::setStockItem`).
 ///
 /// # Original
-/// - Ghidra: `FUN_800ce330` at `0x800CE330` (28 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/800ce330_FUN_800ce330.c`
-/// - observed: `if ('c' < param_3) { param_3 = 'c'; }` then
-///   `*(char *)(param_1 + param_2 + 9) = param_3;`.
-///
-/// # Arguments
-/// - `base`: flag object.
-/// - `slot`: byte slot added directly to the offset.
-/// - `value`: byte to store, clamped to `0x63` (`'c'`).
-///
-/// # Side effects
-/// One byte store.
-///
-/// # Confidence
-/// high - the clamp and the store are literal.
-pub unsafe fn fn_800ce330(base: usize, slot: u32, value: u8) {
-    // `extsb r0,r5; cmpi r0,99; ble`: a signed byte compare.
-    let stored = if value as i8 > 0x63 { 0x63 } else { value };
-    write_u8(base + slot as usize + 9, stored);
+/// - `0x800CE330` (28 bytes). The comparison is signed (`extsb`).
+pub unsafe fn fn_800ce330(record: usize, item: u32, count: u8) {
+    let stored = if count as i8 > STOCK_ITEM_MAX { STOCK_ITEM_MAX as u8 } else { count };
+    write_u8(save(record).byte_at(DMj2dGame::OFFSET_STOCK_ITEM, item as usize), stored);
 }
 
-// ---------------------------------------------------------------------------
-// 0x800CE350
-// ---------------------------------------------------------------------------
-
-/// Reads one byte at `+0x32` and masks it with the caller's byte.
+/// Returns the bits of `mask` set in the world's flags
+/// (`dMj2dGame_c::isWorldDataFlag`).
 ///
 /// # Original
-/// - Ghidra: `FUN_800ce350` at `0x800CE350` (16 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/800ce350_FUN_800ce350.c`
-/// - observed: `return param_3 & *(byte *)(param_1 + param_2 + 0x32);`.
-///
-/// # Arguments
-/// - `base`: flag object.
-/// - `slot`: byte slot added directly to the offset.
-/// - `mask`: bit mask applied to the loaded byte.
-///
-/// # Returns
-/// The masked byte.
-///
-/// # Confidence
-/// high - the load and mask are literal.
-pub unsafe fn fn_800ce350(base: usize, slot: u32, mask: u8) -> u8 {
-    mask & read_u8(base + slot as usize + 0x32)
+/// - `0x800CE350` (16 bytes).
+pub unsafe fn fn_800ce350(record: usize, world: u32, mask: u8) -> u8 {
+    mask & read_u8(save(record).byte_at(DMj2dGame::OFFSET_WORLD_DATA_FLAG, world as usize))
 }
 
-// ---------------------------------------------------------------------------
-// 0x800CE3A0
-// ---------------------------------------------------------------------------
-
-/// Returns the raw flag word for one stage.
+/// Returns a course's flags (`dMj2dGame_c::getCourseDataFlag`).
 ///
 /// # Original
-/// - Ghidra: `FUN_800ce3a0` at `0x800CE3A0` (24 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/800ce3a0_FUN_800ce3a0.c`
-/// - observed: `return *(undefined4 *)(param_1 + param_2 * 0xa8 +
-///   param_3 * 4 + 0x6c);`.
-///
-/// # Arguments
-/// - `base`: stage-flag object.
-/// - `area`: area record index (stride `0xA8`).
-/// - `stage`: stage index inside the area.
-///
-/// # Returns
-/// The whole 32-bit flag word.
-///
-/// # Confidence
-/// high - the address arithmetic is literal.
-pub unsafe fn fn_800ce3a0(base: usize, area: u32, stage: u32) -> u32 {
-    read_u32(base + area as usize * 0xa8 + stage as usize * 4 + 0x6c)
+/// - `0x800CE3A0` (24 bytes).
+pub unsafe fn fn_800ce3a0(record: usize, world: u32, course: u32) -> u32 {
+    read_u32(save(record).course_flags_at(world, course))
 }
 
-// ---------------------------------------------------------------------------
-// 0x800CE3C0
-// ---------------------------------------------------------------------------
-
-/// Tests whether any bit of `mask` is set in one stage flag word.
-///
-/// The export builds the answer with `(-v | v) >> 31`; this is the equivalent
-/// "masked value is non-zero" test.
+/// Is any flag in `mask` set for the course
+/// (`dMj2dGame_c::isCourseDataFlag`)?
 ///
 /// # Original
-/// - Ghidra: `FUN_800ce3c0` at `0x800CE3C0` (40 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/800ce3c0_FUN_800ce3c0.c`
-/// - observed: `param_4 = param_4 & *(uint *)(...)` then
-///   `return (-param_4 | param_4) >> 0x1f;`.
-///
-/// # Arguments
-/// - `base`: stage-flag object.
-/// - `area`: area record index (stride `0xA8`).
-/// - `stage`: stage index inside the area.
-/// - `mask`: bits to test.
-///
-/// # Returns
-/// `1` when any masked bit is set, otherwise `0`.
-///
-/// # Confidence
-/// high - the mask, address and sign trick are literal.
-pub unsafe fn fn_800ce3c0(base: usize, area: u32, stage: u32, mask: u32) -> u32 {
-    let masked = mask & read_u32(base + area as usize * 0xa8 + stage as usize * 4 + 0x6c);
-    (masked != 0) as u32
+/// - `0x800CE3C0` (40 bytes).
+pub unsafe fn fn_800ce3c0(record: usize, world: u32, course: u32, mask: u32) -> u32 {
+    let set = mask & read_u32(save(record).course_flags_at(world, course));
+    (set != 0) as u32
 }
 
-// ---------------------------------------------------------------------------
-// 0x800CE3F0
-// ---------------------------------------------------------------------------
-
-/// Sets bits in one stage flag word.
+/// Sets course flags (`dMj2dGame_c::onCourseDataFlag`).
 ///
 /// # Original
-/// - Ghidra: `FUN_800ce3f0` at `0x800CE3F0` (32 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/800ce3f0_FUN_800ce3f0.c`
-/// - observed: `*(uint *)(iVar1 + 0x6c) = *(uint *)(iVar1 + 0x6c) | param_4;`
-///   with `iVar1 = param_1 + param_2 * 0xa8 + param_3 * 4`.
-///
-/// # Arguments
-/// - `base`: stage-flag object.
-/// - `area`: area record index (stride `0xA8`).
-/// - `stage`: stage index inside the area.
-/// - `mask`: bits to set.
-///
-/// # Side effects
-/// Read-modify-write of one word.
-///
-/// # Confidence
-/// high - the read-modify-write is literal.
-pub unsafe fn fn_800ce3f0(base: usize, area: u32, stage: u32, mask: u32) {
-    let word = base + area as usize * 0xa8 + stage as usize * 4 + 0x6c;
-    write_u32(word, read_u32(word) | mask);
+/// - `0x800CE3F0` (32 bytes).
+pub unsafe fn fn_800ce3f0(record: usize, world: u32, course: u32, mask: u32) {
+    let flags = save(record).course_flags_at(world, course);
+    write_u32(flags, read_u32(flags) | mask);
 }
 
-// ---------------------------------------------------------------------------
-// 0x800CE410
-// ---------------------------------------------------------------------------
-
-/// Clears bits in one stage flag word.
+/// Clears course flags (`dMj2dGame_c::offCourseDataFlag`).
 ///
 /// # Original
-/// - Ghidra: `FUN_800ce410` at `0x800CE410` (32 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/800ce410_FUN_800ce410.c`
-/// - observed: `*(uint *)(iVar1 + 0x6c) = *(uint *)(iVar1 + 0x6c) & ~param_4;`.
-///
-/// # Arguments
-/// - `base`: stage-flag object.
-/// - `area`: area record index (stride `0xA8`).
-/// - `stage`: stage index inside the area.
-/// - `mask`: bits to clear.
-///
-/// # Side effects
-/// Read-modify-write of one word.
-///
-/// # Confidence
-/// high - the read-modify-write is literal.
-pub unsafe fn fn_800ce410(base: usize, area: u32, stage: u32, mask: u32) {
-    let word = base + area as usize * 0xa8 + stage as usize * 4 + 0x6c;
-    write_u32(word, read_u32(word) & !mask);
+/// - `0x800CE410` (32 bytes).
+pub unsafe fn fn_800ce410(record: usize, world: u32, course: u32, mask: u32) {
+    let flags = save(record).course_flags_at(world, course);
+    write_u32(flags, read_u32(flags) & !mask);
 }
 
-// ---------------------------------------------------------------------------
-// 0x800CE430
-// ---------------------------------------------------------------------------
-
-/// Writes one byte of the first per-stage byte table (`+0x3C`).
-///
-/// The index is `slot * 4 + entry`, the same shape as the four byte tables at
-/// `+0x3C`, `+0x74C`, `+0x774` and `+0x79C`.
+/// `dMj2dGame_c::setCSEnemyRevivalCnt`: map enemy `enemy` of `world`.
 ///
 /// # Original
-/// - Ghidra: `FUN_800ce430` at `0x800CE430` (20 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/800ce430_FUN_800ce430.c`
-/// - observed: `*(undefined1 *)(param_1 + param_2 * 4 + param_3 + 0x3c) =
-///   param_4;`.
-///
-/// # Arguments
-/// - `base`: stage-flag object.
-/// - `slot`: outer index (multiplied by 4).
-/// - `entry`: inner byte index.
-/// - `value`: byte to store.
-///
-/// # Side effects
-/// One byte store.
-///
-/// # Confidence
-/// high - the address arithmetic is literal; the table role is inferred from
-/// the matching getter and the `0x800CDED0` caller.
-pub unsafe fn fn_800ce430(base: usize, slot: u32, entry: u32, value: u8) {
-    write_u8(base + slot as usize * 4 + entry as usize + 0x3c, value);
+/// - `0x800CE430` (20 bytes).
+pub unsafe fn fn_800ce430(record: usize, world: u32, enemy: u32, value: u8) {
+    write_u8(save(record).world_byte_at(DMj2dGame::OFFSET_CS_ENEMY_REVIVAL_CNT, world, enemy), value);
 }
 
-// ---------------------------------------------------------------------------
-// 0x800CE450
-// ---------------------------------------------------------------------------
-
-/// Reads one byte of the first per-stage byte table (`+0x3C`).
+/// `dMj2dGame_c::getCSEnemyRevivalCnt`.
 ///
 /// # Original
-/// - Ghidra: `FUN_800ce450` at `0x800CE450` (20 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/800ce450_FUN_800ce450.c`
-/// - observed: `return *(undefined1 *)(param_1 + param_2 * 4 + param_3 +
-///   0x3c);`.
-///
-/// # Arguments
-/// - `base`: stage-flag object.
-/// - `slot`: outer index (multiplied by 4).
-/// - `entry`: inner byte index.
-///
-/// # Returns
-/// The stored byte.
-///
-/// # Confidence
-/// high - the load is literal.
-pub unsafe fn fn_800ce450(base: usize, slot: u32, entry: u32) -> u8 {
-    read_u8(base + slot as usize * 4 + entry as usize + 0x3c)
+/// - `0x800CE450` (20 bytes).
+pub unsafe fn fn_800ce450(record: usize, world: u32, enemy: u32) -> u8 {
+    read_u8(save(record).world_byte_at(DMj2dGame::OFFSET_CS_ENEMY_REVIVAL_CNT, world, enemy))
 }
 
-// ---------------------------------------------------------------------------
-// 0x800CE470
-// ---------------------------------------------------------------------------
-
-/// Writes one byte of the second per-stage byte table (`+0x74C`).
+/// `dMj2dGame_c::setCSEnemySceneNo`.
 ///
 /// # Original
-/// - Ghidra: `FUN_800ce470` at `0x800CE470` (20 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/800ce470_FUN_800ce470.c`
-/// - observed: `*(undefined1 *)(param_1 + param_2 * 4 + param_3 + 0x74c) =
-///   param_4;`.
-///
-/// # Arguments
-/// - `base`: stage-flag object.
-/// - `slot`: outer index (multiplied by 4).
-/// - `entry`: inner byte index.
-/// - `value`: byte to store.
-///
-/// # Side effects
-/// One byte store.
-///
-/// # Confidence
-/// high - the store is literal.
-pub unsafe fn fn_800ce470(base: usize, slot: u32, entry: u32, value: u8) {
-    write_u8(base + slot as usize * 4 + entry as usize + 0x74c, value);
+/// - `0x800CE470` (20 bytes).
+pub unsafe fn fn_800ce470(record: usize, world: u32, enemy: u32, value: u8) {
+    write_u8(save(record).world_byte_at(DMj2dGame::OFFSET_CS_ENEMY_SCENE_NO, world, enemy), value);
 }
 
-// ---------------------------------------------------------------------------
-// 0x800CE490
-// ---------------------------------------------------------------------------
-
-/// Reads one byte of the second per-stage byte table (`+0x74C`).
+/// `dMj2dGame_c::getCSEnemySceneNo`.
 ///
 /// # Original
-/// - Ghidra: `FUN_800ce490` at `0x800CE490` (20 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/800ce490_FUN_800ce490.c`
-/// - observed: `return *(undefined1 *)(param_1 + param_2 * 4 + param_3 +
-///   0x74c);`.
-///
-/// # Arguments
-/// - `base`: stage-flag object.
-/// - `slot`: outer index (multiplied by 4).
-/// - `entry`: inner byte index.
-///
-/// # Returns
-/// The stored byte.
-///
-/// # Confidence
-/// high - the load is literal.
-pub unsafe fn fn_800ce490(base: usize, slot: u32, entry: u32) -> u8 {
-    read_u8(base + slot as usize * 4 + entry as usize + 0x74c)
+/// - `0x800CE490` (20 bytes).
+pub unsafe fn fn_800ce490(record: usize, world: u32, enemy: u32) -> u8 {
+    read_u8(save(record).world_byte_at(DMj2dGame::OFFSET_CS_ENEMY_SCENE_NO, world, enemy))
 }
 
-// ---------------------------------------------------------------------------
-// 0x800CE4B0
-// ---------------------------------------------------------------------------
-
-/// Writes one byte of the third per-stage byte table (`+0x774`).
+/// `dMj2dGame_c::setCSEnemyPosIndex`.
 ///
 /// # Original
-/// - Ghidra: `FUN_800ce4b0` at `0x800CE4B0` (20 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/800ce4b0_FUN_800ce4b0.c`
-/// - observed: `*(undefined1 *)(param_1 + param_2 * 4 + param_3 + 0x774) =
-///   param_4;`.
-///
-/// # Arguments
-/// - `base`: stage-flag object.
-/// - `slot`: outer index (multiplied by 4).
-/// - `entry`: inner byte index.
-/// - `value`: byte to store.
-///
-/// # Side effects
-/// One byte store.
-///
-/// # Confidence
-/// high - the store is literal.
-pub unsafe fn fn_800ce4b0(base: usize, slot: u32, entry: u32, value: u8) {
-    write_u8(base + slot as usize * 4 + entry as usize + 0x774, value);
+/// - `0x800CE4B0` (20 bytes).
+pub unsafe fn fn_800ce4b0(record: usize, world: u32, enemy: u32, value: u8) {
+    write_u8(save(record).world_byte_at(DMj2dGame::OFFSET_CS_ENEMY_POS_INDEX, world, enemy), value);
 }
 
-// ---------------------------------------------------------------------------
-// 0x800CE4D0
-// ---------------------------------------------------------------------------
-
-/// Reads one byte of the third per-stage byte table (`+0x774`).
+/// `dMj2dGame_c::getCSEnemyPosIndex`.
 ///
 /// # Original
-/// - Ghidra: `FUN_800ce4d0` at `0x800CE4D0` (20 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/800ce4d0_FUN_800ce4d0.c`
-/// - observed: `return *(undefined1 *)(param_1 + param_2 * 4 + param_3 +
-///   0x774);`.
-///
-/// # Arguments
-/// - `base`: stage-flag object.
-/// - `slot`: outer index (multiplied by 4).
-/// - `entry`: inner byte index.
-///
-/// # Returns
-/// The stored byte.
-///
-/// # Confidence
-/// high - the load is literal.
-pub unsafe fn fn_800ce4d0(base: usize, slot: u32, entry: u32) -> u8 {
-    read_u8(base + slot as usize * 4 + entry as usize + 0x774)
+/// - `0x800CE4D0` (20 bytes).
+pub unsafe fn fn_800ce4d0(record: usize, world: u32, enemy: u32) -> u8 {
+    read_u8(save(record).world_byte_at(DMj2dGame::OFFSET_CS_ENEMY_POS_INDEX, world, enemy))
 }
 
-// ---------------------------------------------------------------------------
-// 0x800CE4F0
-// ---------------------------------------------------------------------------
-
-/// Writes one byte of the fourth per-stage byte table (`+0x79C`).
+/// `dMj2dGame_c::setCSEnemyWalkDir`.
 ///
 /// # Original
-/// - Ghidra: `FUN_800ce4f0` at `0x800CE4F0` (20 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/800ce4f0_FUN_800ce4f0.c`
-/// - observed: `*(undefined1 *)(param_1 + param_2 * 4 + param_3 + 0x79c) =
-///   param_4;`.
-///
-/// # Arguments
-/// - `base`: stage-flag object.
-/// - `slot`: outer index (multiplied by 4).
-/// - `entry`: inner byte index.
-/// - `value`: byte to store.
-///
-/// # Side effects
-/// One byte store.
-///
-/// # Confidence
-/// high - the store is literal.
-pub unsafe fn fn_800ce4f0(base: usize, slot: u32, entry: u32, value: u8) {
-    write_u8(base + slot as usize * 4 + entry as usize + 0x79c, value);
+/// - `0x800CE4F0` (20 bytes).
+pub unsafe fn fn_800ce4f0(record: usize, world: u32, enemy: u32, value: u8) {
+    write_u8(save(record).world_byte_at(DMj2dGame::OFFSET_CS_ENEMY_WALK_DIR, world, enemy), value);
 }
 
-// ---------------------------------------------------------------------------
-// 0x800CE510
-// ---------------------------------------------------------------------------
-
-/// Reads one byte of the fourth per-stage byte table (`+0x79C`).
+/// `dMj2dGame_c::getCSEnemyWalkDir`.
 ///
 /// # Original
-/// - Ghidra: `FUN_800ce510` at `0x800CE510` (20 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/800ce510_FUN_800ce510.c`
-/// - observed: `return *(undefined1 *)(param_1 + param_2 * 4 + param_3 +
-///   0x79c);`.
-///
-/// # Arguments
-/// - `base`: stage-flag object.
-/// - `slot`: outer index (multiplied by 4).
-/// - `entry`: inner byte index.
-///
-/// # Returns
-/// The stored byte.
-///
-/// # Confidence
-/// high - the load is literal.
-pub unsafe fn fn_800ce510(base: usize, slot: u32, entry: u32) -> u8 {
-    read_u8(base + slot as usize * 4 + entry as usize + 0x79c)
+/// - `0x800CE510` (20 bytes).
+pub unsafe fn fn_800ce510(record: usize, world: u32, enemy: u32) -> u8 {
+    read_u8(save(record).world_byte_at(DMj2dGame::OFFSET_CS_ENEMY_WALK_DIR, world, enemy))
 }
 
-// ---------------------------------------------------------------------------
-// 0x800CE060
-// ---------------------------------------------------------------------------
-
-/// Writes one byte of the per-player array at `+0x2A`.
+/// `dMj2dGame_c::setPlrID`: which character the player uses.
 ///
 /// # Original
-/// - Ghidra: `FUN_800ce060` at `0x800CE060` (12 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/800ce060_FUN_800ce060.c`
-/// - observed: `*(undefined1 *)(param_1 + param_2 + 0x2a) = param_3;`.
-///
-/// # Arguments
-/// - `record`: base of the four-entry per-player arrays.
-/// - `index`: player index (the caller uses `0..3`).
-/// - `value`: byte to store.
-///
-/// # Returns
-/// Nothing.
-///
-/// # Side effects
-/// Writes one byte at `record + index + 0x2A`.
-///
-/// # Safety
-/// The target byte must be writable.
-///
-/// # Confidence
-/// high - one indexed store; the array's role is unknown.
-pub unsafe fn fn_800ce060(record: usize, index: usize, value: u8) {
-    write_u8(record + index + 0x2a, value);
+/// - `0x800CE060` (12 bytes).
+pub unsafe fn fn_800ce060(record: usize, player: usize, id: u8) {
+    write_u8(save(record).byte_at(DMj2dGame::OFFSET_PLR_ID, player), id);
 }
 
-// ---------------------------------------------------------------------------
-// 0x800CE070
-// ---------------------------------------------------------------------------
-
-/// Reads one byte of the per-player array at `+0x2A`.
+/// `dMj2dGame_c::getPlrID`.
 ///
 /// # Original
-/// - Ghidra: `FUN_800ce070` at `0x800CE070` (12 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/800ce070_FUN_800ce070.c`
-/// - observed: `return *(undefined1 *)(param_1 + param_2 + 0x2a);`.
-///
-/// # Arguments
-/// - `record`: base of the four-entry per-player arrays.
-/// - `index`: player index.
-///
-/// # Returns
-/// The stored byte.
-///
-/// # Safety
-/// The byte must be readable.
-///
-/// # Confidence
-/// high - one indexed load; the array's role is unknown.
-pub unsafe fn fn_800ce070(record: usize, index: usize) -> u8 {
-    read_u8(record + index + 0x2a)
+/// - `0x800CE070` (12 bytes).
+pub unsafe fn fn_800ce070(record: usize, player: usize) -> u8 {
+    read_u8(save(record).byte_at(DMj2dGame::OFFSET_PLR_ID, player))
 }
 
-// ---------------------------------------------------------------------------
-// 0x800CE080
-// ---------------------------------------------------------------------------
-
-/// Writes one byte of the per-player array at `+0x2E`.
+/// `dMj2dGame_c::setPlrMode`: the player's power-up.
 ///
 /// # Original
-/// - Ghidra: `FUN_800ce080` at `0x800CE080` (12 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/800ce080_FUN_800ce080.c`
-/// - observed: `*(undefined1 *)(param_1 + param_2 + 0x2e) = param_3;`.
-///
-/// # Arguments
-/// - `record`: base of the four-entry per-player arrays.
-/// - `index`: player index.
-/// - `value`: byte to store.
-///
-/// # Returns
-/// Nothing.
-///
-/// # Side effects
-/// Writes one byte at `record + index + 0x2E`.
-///
-/// # Safety
-/// The target byte must be writable.
-///
-/// # Confidence
-/// high - one indexed store; the array's role is unknown.
-pub unsafe fn fn_800ce080(record: usize, index: usize, value: u8) {
-    write_u8(record + index + 0x2e, value);
+/// - `0x800CE080` (12 bytes).
+pub unsafe fn fn_800ce080(record: usize, player: usize, mode: u8) {
+    write_u8(save(record).byte_at(DMj2dGame::OFFSET_PLR_MODE, player), mode);
 }
 
-// ---------------------------------------------------------------------------
-// 0x800CE090
-// ---------------------------------------------------------------------------
-
-/// Reads one byte of the per-player array at `+0x2E`.
+/// `dMj2dGame_c::getPlrMode`.
 ///
 /// # Original
-/// - Ghidra: `FUN_800ce090` at `0x800CE090` (12 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/800ce090_FUN_800ce090.c`
-/// - observed: `return *(undefined1 *)(param_1 + param_2 + 0x2e);`.
-///
-/// # Arguments
-/// - `record`: base of the four-entry per-player arrays.
-/// - `index`: player index.
-///
-/// # Returns
-/// The stored byte.
-///
-/// # Safety
-/// The byte must be readable.
-///
-/// # Confidence
-/// high - one indexed load; the array's role is unknown.
-pub unsafe fn fn_800ce090(record: usize, index: usize) -> u8 {
-    read_u8(record + index + 0x2e)
+/// - `0x800CE090` (12 bytes).
+pub unsafe fn fn_800ce090(record: usize, player: usize) -> u8 {
+    read_u8(save(record).byte_at(DMj2dGame::OFFSET_PLR_MODE, player))
 }
 
-// ---------------------------------------------------------------------------
-// 0x800CE0A0
-// ---------------------------------------------------------------------------
-
-/// Writes one byte of the per-player array at `+0x22`.
+/// `dMj2dGame_c::setRest`: the player's lives.
 ///
 /// # Original
-/// - Ghidra: `FUN_800ce0a0` at `0x800CE0A0` (12 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/800ce0a0_FUN_800ce0a0.c`
-/// - observed: `*(undefined1 *)(param_1 + param_2 + 0x22) = param_3;`.
-///
-/// # Arguments
-/// - `record`: base of the four-entry per-player arrays.
-/// - `index`: player index.
-/// - `value`: byte to store.
-///
-/// # Returns
-/// Nothing.
-///
-/// # Side effects
-/// Writes one byte at `record + index + 0x22`.
-///
-/// # Safety
-/// The target byte must be writable.
-///
-/// # Confidence
-/// high - one indexed store; the array's role is unknown.
-pub unsafe fn fn_800ce0a0(record: usize, index: usize, value: u8) {
-    write_u8(record + index + 0x22, value);
+/// - `0x800CE0A0` (12 bytes).
+pub unsafe fn fn_800ce0a0(record: usize, player: usize, lives: u8) {
+    write_u8(save(record).byte_at(DMj2dGame::OFFSET_REST, player), lives);
 }
 
-// ---------------------------------------------------------------------------
-// 0x800CE0B0
-// ---------------------------------------------------------------------------
-
-/// Reads one byte of the per-player array at `+0x22`.
+/// `dMj2dGame_c::getRest`.
 ///
 /// # Original
-/// - Ghidra: `FUN_800ce0b0` at `0x800CE0B0` (12 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/800ce0b0_FUN_800ce0b0.c`
-/// - observed: `return *(undefined1 *)(param_1 + param_2 + 0x22);`.
-///
-/// # Arguments
-/// - `record`: base of the four-entry per-player arrays.
-/// - `index`: player index.
-///
-/// # Returns
-/// The stored byte.
-///
-/// # Safety
-/// The byte must be readable.
-///
-/// # Confidence
-/// high - one indexed load; the array's role is unknown.
-pub unsafe fn fn_800ce0b0(record: usize, index: usize) -> u8 {
-    read_u8(record + index + 0x22)
+/// - `0x800CE0B0` (12 bytes).
+pub unsafe fn fn_800ce0b0(record: usize, player: usize) -> u8 {
+    read_u8(save(record).byte_at(DMj2dGame::OFFSET_REST, player))
 }
 
-// ---------------------------------------------------------------------------
-// 0x800CE0C0
-// ---------------------------------------------------------------------------
-
-/// Stores the low bit of `value` in the per-player flag array at `+0x26`.
+/// `dMj2dGame_c::setCreateItem`: the player's create-item flag.
 ///
 /// # Original
-/// - Ghidra: `FUN_800ce0c0` at `0x800CE0C0` (16 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/800ce0c0_FUN_800ce0c0.c`
-/// - observed: `*(byte *)(param_1 + param_2 + 0x26) = param_3 & 1;`.
-///
-/// # Arguments
-/// - `record`: base of the four-entry per-player arrays.
-/// - `index`: player index.
-/// - `value`: only bit 0 is kept.
-///
-/// # Returns
-/// Nothing.
-///
-/// # Side effects
-/// Writes one byte at `record + index + 0x26`.
-///
-/// # Safety
-/// The target byte must be writable.
-///
-/// # Confidence
-/// high - the mask and the indexed store are literal.
-pub unsafe fn fn_800ce0c0(record: usize, index: usize, value: u8) {
-    write_u8(record + index + 0x26, value & 1);
+/// - `0x800CE0C0` (16 bytes).
+pub unsafe fn fn_800ce0c0(record: usize, player: usize, flag: u8) {
+    write_u8(save(record).byte_at(DMj2dGame::OFFSET_CREATE_ITEM, player), flag & 1);
 }
 
-// ---------------------------------------------------------------------------
-// 0x800CE0D0
-// ---------------------------------------------------------------------------
-
-/// Reads the per-player flag byte at `+0x26`, keeping bit 0.
+/// `dMj2dGame_c::getCreateItem`.
 ///
 /// # Original
-/// - Ghidra: `FUN_800ce0d0` at `0x800CE0D0` (16 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/800ce0d0_FUN_800ce0d0.c`
-/// - observed: `return *(byte *)(param_1 + param_2 + 0x26) & 1;`.
-///
-/// # Arguments
-/// - `record`: base of the four-entry per-player arrays.
-/// - `index`: player index.
-///
-/// # Returns
-/// `0` or `1`.
-///
-/// # Safety
-/// The byte must be readable.
-///
-/// # Confidence
-/// high - the mask and the indexed load are literal.
-pub unsafe fn fn_800ce0d0(record: usize, index: usize) -> u8 {
-    read_u8(record + index + 0x26) & 1
+/// - `0x800CE0D0` (16 bytes).
+pub unsafe fn fn_800ce0d0(record: usize, player: usize) -> u8 {
+    read_u8(save(record).byte_at(DMj2dGame::OFFSET_CREATE_ITEM, player)) & 1
 }
 
-// ---------------------------------------------------------------------------
-// 0x800CE0E0
-// ---------------------------------------------------------------------------
-
-/// Writes one byte of the per-player array at `+0x1E`.
+/// `dMj2dGame_c::setCoin`: the player's coin count.
 ///
 /// # Original
-/// - Ghidra: `FUN_800ce0e0` at `0x800CE0E0` (12 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/800ce0e0_FUN_800ce0e0.c`
-/// - observed: `*(undefined1 *)(param_1 + param_2 + 0x1e) = param_3;`.
-///
-/// # Arguments
-/// - `record`: base of the four-entry per-player arrays.
-/// - `index`: player index.
-/// - `value`: byte to store.
-///
-/// # Returns
-/// Nothing.
-///
-/// # Side effects
-/// Writes one byte at `record + index + 0x1E`.
-///
-/// # Safety
-/// The target byte must be writable.
-///
-/// # Confidence
-/// high - one indexed store; the array's role is unknown.
-pub unsafe fn fn_800ce0e0(record: usize, index: usize, value: u8) {
-    write_u8(record + index + 0x1e, value);
+/// - `0x800CE0E0` (12 bytes).
+pub unsafe fn fn_800ce0e0(record: usize, player: usize, coins: u8) {
+    write_u8(save(record).byte_at(DMj2dGame::OFFSET_COIN, player), coins);
 }
 
-// ---------------------------------------------------------------------------
-// 0x800CE0F0
-// ---------------------------------------------------------------------------
-
-/// Reads the signed per-player byte at `+0x1E`.
+/// `dMj2dGame_c::getCoin`, sign-extended.
 ///
 /// # Original
-/// - Ghidra: `FUN_800ce0f0` at `0x800CE0F0` (16 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/800ce0f0_FUN_800ce0f0.c`
-/// - observed: `return (int)*(char *)(param_1 + param_2 + 0x1e);`.
-///
-/// # Arguments
-/// - `record`: base of the four-entry per-player arrays.
-/// - `index`: player index.
-///
-/// # Returns
-/// The sign-extended byte.
-///
-/// # Safety
-/// The byte must be readable.
-///
-/// # Confidence
-/// high - one sign-extending indexed load.
-pub unsafe fn fn_800ce0f0(record: usize, index: usize) -> i32 {
-    read_u8(record + index + 0x1e) as i8 as i32
+/// - `0x800CE0F0` (16 bytes).
+pub unsafe fn fn_800ce0f0(record: usize, player: usize) -> i32 {
+    read_u8(save(record).byte_at(DMj2dGame::OFFSET_COIN, player)) as i8 as i32
 }
 
-// ---------------------------------------------------------------------------
-// 0x800CE020
-// ---------------------------------------------------------------------------
-
-/// Marks one message record as kind `0x0E`.
-///
-/// The reset helper runs only when the record's first byte is not already
-/// `0x0E`; the byte is then written unconditionally.
+/// Initialises a record of another version, then stamps the current one
+/// (`dMj2dGame_c::versionUpdate`).
 ///
 /// # Original
-/// - Ghidra: `FUN_800ce020` at `0x800CE020` (64 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/800ce020_FUN_800ce020.c`
-/// - observed: `if (*param_1 != '\x0e') { FUN_800cded0(); }` and
-///   `*param_1 = '\x0e';`.
-///
-/// # Arguments
-/// - `record`: message record whose first byte is the kind.
-///
-/// # Returns
-/// Nothing.
-///
-/// # Side effects
-/// One byte store; may reset the record first.
-///
-/// # Safety
-/// `record` must be writable for one byte and live for the reset callee.
-///
-/// # Confidence
-/// medium - the guard and the store are literal; the reset call prints no
-/// arguments, so the record is restored from `r3`.
+/// - `0x800CE020` (64 bytes).
 pub unsafe fn fn_800ce020(record: usize) {
-    if read_u8(record) != 0x0e {
-        platform::call1(W85_MESSAGE_RESET, record as u32);
+    if save(record).version() != SAVE_VERSION {
+        platform::call1(INITIALIZE, record as u32);
     }
-    write_u8(record, 0x0e);
+    save(record).set_version(SAVE_VERSION);
 }
 
-// ---------------------------------------------------------------------------
-// 0x800CDED0
-// ---------------------------------------------------------------------------
-
-/// Initialises the `0x980`-byte mask-manager record.
-///
-/// Zeroes the record, sets the kind byte and flags, seeds the nine
-/// `0x26`/`0x30` cells, fills the four per-player defaults from
-/// `0x802F1150`, and fills the ten mask rows with four `0xFF`/`2` pairs each.
+/// Resets a record to a new file (`dMj2dGame_c::initialize`): zeroes it, then
+/// sets the version, default players and lives, no Toads and no map enemies.
 ///
 /// # Original
-/// - Ghidra: `FUN_800cded0` at `0x800CDED0` (324 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/800cded0_FUN_800cded0.c`
-/// - observed: `FUN_800046b4(param_1,0,0x980);`, `*param_1 = 0xe;`,
-///   `param_1[2] = param_1[2] | 1;`, the `iVar1 < 9` loop calling
-///   `FUN_800ce3f0(param_1,iVar1,0x26,0x30)`, the `puVar2 = &DAT_802f1150`
-///   loop with the four `FUN_800ce0xx` calls, the `iVar1 < 10` loop with
-///   `FUN_800ce530(param_1,iVar1,0x2a)` and the inner `FUN_800ce4b0(...,0xff)`
-///   / `FUN_800ce4f0(...,2)` pair, then `FUN_800ce550(param_1,2);`.
-///
-/// # Arguments
-/// - `this`: mask-manager record.
-///
-/// # Returns
-/// Nothing.
-///
-/// # Side effects
-/// Writes the whole `0x980`-byte record.
-///
-/// # Safety
-/// `this` must be writable for `0x980` bytes.
-///
-/// # Confidence
-/// high - every loop bound, selector and store is literal.
+/// - `0x800CDED0` (324 bytes).
 pub unsafe fn fn_800cded0(this: usize) {
-    platform::call3(0x8000_46B4, this as u32, 0, 0x980);
-    write_u8(this, 0x0e);
-    write_u8(this + 1, 0);
-    write_u8(this + 2, read_u8(this + 2) | 1);
-    for index in 0..9u32 {
-        platform::call4(0x800C_E3F0, this as u32, index, 0x26, 0x30);
+    let record = this as u32;
+    platform::call3(MEMSET, record, 0, DMj2dGame::SIZE as u32);
+    let file = save(this);
+    file.set_version(SAVE_VERSION);
+    file.set_unk_01(0);
+    file.set_unk_02(file.unk_02() | 1);
+    for world in 0..COURSE_WORLDS {
+        platform::call4(ON_COURSE_DATA_FLAG, record, world, UNK_COURSE_38, UNK_COURSE_38_FLAGS);
     }
-    for index in 0..4u32 {
-        let value = read_u32(W93_PLAYER_DEFAULTS + index as usize * 4);
-        platform::call3(0x800C_E060, this as u32, index, value);
-        platform::call3(0x800C_E080, this as u32, index, 0);
-        platform::call3(0x800C_E0A0, this as u32, index, 5);
-        platform::call3(0x800C_E0C0, this as u32, index, 0);
+    for player in 0..PLAYERS {
+        let id = read_u32(DEFAULT_PLAYER_IDS + player as usize * 4);
+        platform::call3(SET_PLR_ID, record, player, id);
+        platform::call3(SET_PLR_MODE, record, player, 0);
+        platform::call3(SET_REST, record, player, INITIAL_LIVES);
+        platform::call3(SET_CREATE_ITEM, record, player, 0);
     }
-    for row in 0..10u32 {
-        platform::call3(0x800C_E530, this as u32, row, 0x2a);
-        for column in 0..4u32 {
-            platform::call4(0x800C_E4B0, this as u32, row, column, 0xff);
-            platform::call4(0x800C_E4F0, this as u32, row, column, 2);
+    for world in 0..WORLDS {
+        platform::call3(SET_KINOPIO_COURSE_NO, record, world, NO_KINOPIO_COURSE);
+        for enemy in 0..MAP_ENEMIES {
+            platform::call4(SET_CS_ENEMY_POS_INDEX, record, world, enemy, NO_ENEMY_POS);
+            platform::call4(SET_CS_ENEMY_WALK_DIR, record, world, enemy, INITIAL_WALK_DIR);
         }
     }
-    platform::call2(0x800C_E550, this as u32, 2);
+    platform::call2(SET_IBARA_NOW, record, INITIAL_IBARA);
 }
 
-// ---------------------------------------------------------------------------
-// 0x800CE100
-// ---------------------------------------------------------------------------
-
-/// Stores the record's `+0x68` word.
+/// `dMj2dGame_c::setScore`.
 ///
 /// # Original
-/// - Ghidra: `FUN_800ce100` at `0x800CE100` (8 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/800ce100_FUN_800ce100.c`
-/// - observed: `*(undefined4 *)(param_1 + 0x68) = param_2;`.
-///
-/// # Arguments
-/// - `record`: per-player record.
-/// - `value`: word to store.
-///
-/// # Returns
-/// Nothing.
-///
-/// # Side effects
-/// Writes `record+0x68`.
-///
-/// # Safety
-/// `record+0x68..+0x6B` must be writable.
-///
-/// # Confidence
-/// high - one store.
-pub unsafe fn fn_800ce100(record: usize, value: u32) {
-    write_u32(record + 0x68, value);
+/// - `0x800CE100` (8 bytes).
+pub unsafe fn fn_800ce100(record: usize, score: u32) {
+    save(record).set_score(score);
 }
 
-// ---------------------------------------------------------------------------
-// 0x800CE110
-// ---------------------------------------------------------------------------
-
-/// Reads the record's `+0x68` word.
+/// `dMj2dGame_c::getScore`.
 ///
 /// # Original
-/// - Ghidra: `FUN_800ce110` at `0x800CE110` (8 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/800ce110_FUN_800ce110.c`
-/// - observed: `return *(undefined4 *)(param_1 + 0x68);`.
-///
-/// # Arguments
-/// - `record`: per-player record.
-///
-/// # Returns
-/// The word at `record+0x68`.
-///
-/// # Side effects
-/// None.
-///
-/// # Safety
-/// `record+0x68` must be readable.
-///
-/// # Confidence
-/// high - one load.
+/// - `0x800CE110` (8 bytes).
 pub unsafe fn fn_800ce110(record: usize) -> u32 {
-    read_u32(record + 0x68)
+    save(record).score()
 }
 
-// ---------------------------------------------------------------------------
-// 0x800CE240
-// ---------------------------------------------------------------------------
-
-/// Stores one byte of the per-player array at `+0x10`.
+/// `dMj2dGame_c::setStartKinokoKind`: the world's start Toad house.
 ///
 /// # Original
-/// - Ghidra: `FUN_800ce240` at `0x800CE240` (12 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/800ce240_FUN_800ce240.c`
-/// - observed: `*(undefined1 *)(param_1 + param_2 + 0x10) = param_3;`.
-///
-/// # Arguments
-/// - `record`: base of the per-player arrays.
-/// - `index`: player index.
-/// - `value`: byte to store.
-///
-/// # Returns
-/// Nothing.
-///
-/// # Side effects
-/// Writes one byte at `record + index + 0x10`.
-///
-/// # Safety
-/// The target byte must be writable.
-///
-/// # Confidence
-/// high - one indexed store; the array's role is unknown.
-pub unsafe fn fn_800ce240(record: usize, index: usize, value: u8) {
-    write_u8(record + index + 0x10, value);
+/// - `0x800CE240` (12 bytes).
+pub unsafe fn fn_800ce240(record: usize, world: usize, kind: u8) {
+    write_u8(save(record).byte_at(DMj2dGame::OFFSET_START_KINOKO_KIND, world), kind);
 }
 
-// ---------------------------------------------------------------------------
-// 0x800CE250
-// ---------------------------------------------------------------------------
-
-/// Reads one byte of the per-player array at `+0x10`.
+/// `dMj2dGame_c::getStartKinokoKind`.
 ///
 /// # Original
-/// - Ghidra: `FUN_800ce250` at `0x800CE250` (12 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/800ce250_FUN_800ce250.c`
-/// - observed: `return *(undefined1 *)(param_1 + param_2 + 0x10);`.
-///
-/// # Arguments
-/// - `record`: base of the per-player arrays.
-/// - `index`: player index.
-///
-/// # Returns
-/// The byte at `record + index + 0x10`.
-///
-/// # Side effects
-/// None.
-///
-/// # Safety
-/// The source byte must be readable.
-///
-/// # Confidence
-/// high - one indexed load; the array's role is unknown.
-pub unsafe fn fn_800ce250(record: usize, index: usize) -> u8 {
-    read_u8(record + index + 0x10)
+/// - `0x800CE250` (12 bytes).
+pub unsafe fn fn_800ce250(record: usize, world: usize) -> u8 {
+    read_u8(save(record).byte_at(DMj2dGame::OFFSET_START_KINOKO_KIND, world))
 }
 
-// ---------------------------------------------------------------------------
-// 0x800CE530
-// ---------------------------------------------------------------------------
-
-/// Stores one byte of the mask manager's ten-entry array at `+0x742`.
-///
-/// `0x800CDED0` fills this array with `0x2A` in a ten-iteration loop, so the
-/// index is expected to stay below ten.
+/// `dMj2dGame_c::setKinopioCourseNo`: the course the world's Toad waits in.
 ///
 /// # Original
-/// - Ghidra: `FUN_800ce530` at `0x800CE530` (12 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/800ce530_FUN_800ce530.c`
-/// - observed: `*(undefined1 *)(param_1 + param_2 + 0x742) = param_3;`.
-///
-/// # Arguments
-/// - `mask`: mask-manager object.
-/// - `index`: row index (the caller uses `0..9`).
-/// - `value`: byte to store.
-///
-/// # Returns
-/// Nothing.
-///
-/// # Side effects
-/// Writes one byte at `mask + index + 0x742`.
-///
-/// # Safety
-/// The target byte must be writable.
-///
-/// # Confidence
-/// high - one indexed store, plus the loop in `0x800CDED0` that bounds it.
-pub unsafe fn fn_800ce530(mask: usize, index: usize, value: u8) {
-    write_u8(mask + index + 0x742, value);
+/// - `0x800CE530` (12 bytes).
+pub unsafe fn fn_800ce530(record: usize, world: usize, course: u8) {
+    write_u8(save(record).byte_at(DMj2dGame::OFFSET_KINOPIO_COURSE_NO, world), course);
 }
 
-// ---------------------------------------------------------------------------
-// 0x800CE540
-// ---------------------------------------------------------------------------
-
-/// Reads one byte of the mask manager's array at `+0x742`.
+/// `dMj2dGame_c::getKinopioCourseNo`.
 ///
 /// # Original
-/// - Ghidra: `FUN_800ce540` at `0x800CE540` (12 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/800ce540_FUN_800ce540.c`
-/// - observed: `return *(undefined1 *)(param_1 + param_2 + 0x742);`.
-///
-/// # Arguments
-/// - `mask`: mask-manager object.
-/// - `index`: row index.
-///
-/// # Returns
-/// The byte at `mask + index + 0x742`.
-///
-/// # Side effects
-/// None.
-///
-/// # Safety
-/// The source byte must be readable.
-///
-/// # Confidence
-/// high - one indexed load.
-pub unsafe fn fn_800ce540(mask: usize, index: usize) -> u8 {
-    read_u8(mask + index + 0x742)
+/// - `0x800CE540` (12 bytes).
+pub unsafe fn fn_800ce540(record: usize, world: usize) -> u8 {
+    read_u8(save(record).byte_at(DMj2dGame::OFFSET_KINOPIO_COURSE_NO, world))
 }
 
-// ---------------------------------------------------------------------------
-// 0x800CE550
-// ---------------------------------------------------------------------------
-
-/// Stores the mask manager's `+0x06` mode byte.
-///
-/// `0x800CDED0` ends with `0x800CE550(this, 2)`, which is what fixes the field
-/// as the manager's mode byte.
+/// `dMj2dGame_c::setIbaraNow`.
 ///
 /// # Original
-/// - Ghidra: `FUN_800ce550` at `0x800CE550` (8 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/800ce550_FUN_800ce550.c`
-/// - observed: `*(undefined1 *)(param_1 + 6) = param_2;`.
-///
-/// # Arguments
-/// - `mask`: mask-manager object.
-/// - `value`: mode byte.
-///
-/// # Returns
-/// Nothing.
-///
-/// # Side effects
-/// Writes `mask+6`.
-///
-/// # Safety
-/// `mask+6` must be writable.
-///
-/// # Confidence
-/// high - one store, and the caller at `0x800CDED0` passes `2`.
-pub unsafe fn fn_800ce550(mask: usize, value: u8) {
-    write_u8(mask + 6, value);
+/// - `0x800CE550` (8 bytes).
+pub unsafe fn fn_800ce550(record: usize, value: u8) {
+    save(record).set_ibara_now(value);
 }
 
-// ---------------------------------------------------------------------------
-// 0x800CE560
-// ---------------------------------------------------------------------------
-
-/// Reads the mask manager's `+0x06` mode byte.
+/// `dMj2dGame_c::getIbaraNow`.
 ///
 /// # Original
-/// - Ghidra: `FUN_800ce560` at `0x800CE560` (8 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/800ce560_FUN_800ce560.c`
-/// - observed: `return *(undefined1 *)(param_1 + 6);`.
-///
-/// # Arguments
-/// - `mask`: mask-manager object.
-///
-/// # Returns
-/// The mode byte at `mask+6`.
-///
-/// # Side effects
-/// None.
-///
-/// # Safety
-/// `mask+6` must be readable.
-///
-/// # Confidence
-/// high - one load.
-pub unsafe fn fn_800ce560(mask: usize) -> u8 {
-    read_u8(mask + 6)
+/// - `0x800CE560` (8 bytes).
+pub unsafe fn fn_800ce560(record: usize) -> u8 {
+    save(record).ibara_now()
 }
