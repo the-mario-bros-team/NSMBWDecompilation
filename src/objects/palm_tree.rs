@@ -10,6 +10,7 @@ use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
 use crate::game::layouts::{DaPalmTree, FBase};
 use crate::game::layouts::{DaPalmTreeBlock, DaPalmTreeRecord};
+use crate::game::layouts::{DaPalmTreeNode, DaPalmTreePosition, DaPalmTreeSource};
 
 /// Allocates `0x560` bytes and constructs the `obj_yashi` actor whose vtable
 /// is `0x80809A04`.
@@ -482,7 +483,7 @@ pub unsafe fn fn_8071f390(this: usize, out: usize) -> u32 {
     while block < this + 0x554 {
         let mut node = DaPalmTreeBlock::at(block as usize).unk_10() as usize;
         while node != 0 {
-            let actor = platform::read_u32(node + 4) as usize;
+            let actor = DaPalmTreeNode::at(node).unk_4() as usize;
             let mut index = 0i32;
             let mut selected = 0usize;
             let kind = DActor::at(actor).kind();
@@ -518,7 +519,7 @@ pub unsafe fn fn_8071f390(this: usize, out: usize) -> u32 {
                 platform::write_u8(this + index as usize + 0x558, 4);
             }
 
-            node = platform::read_u32(node + 0xC) as usize;
+            node = DaPalmTreeNode::at(node).unk_c() as usize;
         }
         block += 0x60;
     }
@@ -622,7 +623,7 @@ pub unsafe fn fn_8071ed20(this: usize, event: u32, out: usize) {
     let zero = platform::read_f32(crate::platform::rel(0x807C_D050));
     call_f32x3_u32(
         0x801C_0BD0,
-        platform::read_f32(source + 0x554),
+        DaPalmTreeSource::at(source).unk_554(),
         zero,
         zero,
         translation.as_mut_ptr() as u32,
@@ -752,8 +753,8 @@ pub unsafe fn fn_8071eee0(this: usize, position: usize) {
     call_f32x3_u32(
         0x801C_0C60,
         platform::read_f32(position),
-        platform::read_f32(position + 4),
-        platform::read_f32(position + 8),
+        DaPalmTreePosition::at(position).unk_4(),
+        DaPalmTreePosition::at(position).unk_8(),
         transform.as_mut_ptr() as u32,
     );
     abi_call3!(
