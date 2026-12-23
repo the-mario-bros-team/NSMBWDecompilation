@@ -1,0 +1,22 @@
+{
+  "name": "dGameKey_c",
+  "base": null,
+  "size": 20,
+  "vptr": 0,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "vptr",
+      "name": "vtable",
+      "evidence": "ctor 0x800B5930 stores 0x80315600"
+    },
+    {
+      "offset": 4,
+      "size": 16,
+      "type": "dGameKeyCore_c*[4]",
+      "name": "cores",
+      "evidence": "ctor: one dGameKeyCore_c (0x94 bytes) per pad channel"
+    }
+  ]
+}
