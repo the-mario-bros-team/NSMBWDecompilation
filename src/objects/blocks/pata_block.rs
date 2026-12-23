@@ -472,7 +472,7 @@ pub unsafe fn fn_80addb40(actor: usize, contact: usize) {
     {
         return;
     }
-    let vtable = platform::read_u32(contact + 0x60) as usize;
+    let vtable = platform::read_u32(contact + DBase::OFFSET_VPTR) as usize;
     let byte = call1(platform::read_u32(vtable + 0x6C) as usize, contact as u32) as usize;
     DActor::at(actor).set_owner_player((platform::read_u8(byte)) as i8);
     call2(crate::platform::rel(W130_FN_80ADDE10), actor as u32, 1);
@@ -507,7 +507,7 @@ pub unsafe fn fn_80addbd0(actor: usize, contact: usize) {
     let mut byte: i8 = -1;
     if call2(W130_FN_80056CF0, contact as u32, 0x45) == 0 {
         if read_f32(crate::platform::rel(W130_DAT_80B30B38)) < DBaseActor::at(contact).speed().y() {
-            let vtable = platform::read_u32(contact + 0x60) as usize;
+            let vtable = platform::read_u32(contact + DBase::OFFSET_VPTR) as usize;
             let cell = call1(platform::read_u32(vtable + 0x6C) as usize, contact as u32) as usize;
             byte = platform::read_u8(cell) as i8;
         }
@@ -517,7 +517,7 @@ pub unsafe fn fn_80addbd0(actor: usize, contact: usize) {
             return;
         }
         if read_f32(crate::platform::rel(W130_DAT_80B30B38)) < DBaseActor::at(owner).speed().y() {
-            let vtable = platform::read_u32(contact + 0x60) as usize;
+            let vtable = platform::read_u32(contact + DBase::OFFSET_VPTR) as usize;
             let pick_owner = call1(
                 platform::read_u32(vtable + 0xE0) as usize,
                 contact as u32,
