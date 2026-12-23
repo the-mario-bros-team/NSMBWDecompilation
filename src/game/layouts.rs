@@ -8997,9 +8997,9 @@ impl DaEnBossCastleLarry {
     pub const OFFSET_UNK_E74: usize = 0xe74;
     #[inline] pub unsafe fn unk_e74(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_E74) }
     #[inline] pub unsafe fn set_unk_e74(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_E74, v) }
-    pub const OFFSET_UNK_E78: usize = 0xe78;
-    #[inline] pub unsafe fn unk_e78(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_E78) }
-    #[inline] pub unsafe fn set_unk_e78(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_E78, v) }
+    pub const OFFSET_SELF_PTR: usize = 0xe78;
+    #[inline] pub unsafe fn self_ptr(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_SELF_PTR) }
+    #[inline] pub unsafe fn set_self_ptr(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_SELF_PTR, v) }
     pub const OFFSET_UNK_EBC: usize = 0xebc;
     #[inline] pub unsafe fn unk_ebc(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_UNK_EBC) }
     #[inline] pub unsafe fn set_unk_ebc(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_UNK_EBC, v) }
@@ -22288,7 +22288,7 @@ mod tests {
     fn da_en_boss_castle_larry_c_layout() {
         assert_eq!(DaEnBossCastleLarry::OFFSET_UNK_6AC, 0x6ac);
         assert_eq!(DaEnBossCastleLarry::OFFSET_UNK_E74, 0xe74);
-        assert_eq!(DaEnBossCastleLarry::OFFSET_UNK_E78, 0xe78);
+        assert_eq!(DaEnBossCastleLarry::OFFSET_SELF_PTR, 0xe78);
         assert_eq!(DaEnBossCastleLarry::OFFSET_UNK_EBC, 0xebc);
         assert_eq!(DaEnBossCastleLarry::OFFSET_UNK_EC0, 0xec0);
         assert_eq!(DaEnBossCastleLarry::OFFSET_UNK_10E8, 0x10e8);
