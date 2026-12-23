@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DCollectionCoinDate};
 
 
 // ---------------------------------------------------------------------------
@@ -61,7 +62,7 @@ pub unsafe fn fn_80608f20(actor: usize) -> usize {
         actor + 0x210,
         crate::platform::rel(0x8082_3200u32)
     );
-    platform::write_u8(actor + 0x288, 0);
+    DCollectionCoinDate::at(actor).set_unk_288(0);
     crate::game::layouts::DActor::at(actor as usize).bc().set_unk_1c(crate::platform::rel(0x807D_2AE0));
     actor
 }
@@ -222,13 +223,13 @@ pub unsafe fn fn_80609440(this: usize) {
     }
 
     // observed: flag block - a negative word hides all six paired panes.
-    if platform::read_i32(this + 0x284) < 0 {
+    if DCollectionCoinDate::at(this).unk_284() < 0 {
         for offset in [0x24Cu32, 0x258, 0x250, 0x25C, 0x254, 0x260] {
             let pane = platform::read_u32(this + offset as usize) as usize;
             platform::write_u8(pane + 0xBB, platform::read_u8(pane + 0xBB) & 0xFE);
         }
     } else {
-        let flags = platform::read_u32(this + 0x284);
+        let flags = DCollectionCoinDate::at(this).unk_284() as u32;
         for bit in 0..3usize {
             let low_offset = [0x24Cu32, 0x250, 0x254][bit];
             let high_offset = [0x258u32, 0x25C, 0x260][bit];
@@ -415,7 +416,7 @@ pub unsafe fn fn_806090b0(this: usize, count: i32) -> usize {
 /// high - both byte tests, both slots and the constant `1` are literal in the
 /// raw words (`lwzu r12,0x208(r3)`, `lwz r12,0x78(r31)`, `addi r3,r31,112`).
 pub unsafe fn fn_80609370(this: usize) -> u32 {
-    if platform::read_u8(this + 0x288) != 0 && crate::game::layouts::DActor::at(this as usize).bc().unk_9d() != 0 {
+    if DCollectionCoinDate::at(this).unk_288() != 0 && crate::game::layouts::DActor::at(this as usize).bc().unk_9d() != 0 {
         // observed: `lwzu r12,0x208(r3)` makes r3 = this+0x208 for the call.
         vmethod0(this + 0x208, 0x10);
         // observed: vtable word is at +0x78 while the receiver is +0x70.
