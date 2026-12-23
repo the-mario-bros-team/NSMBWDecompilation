@@ -529,12 +529,12 @@ pub unsafe fn fn_800396a0(this: usize, param_2: usize, other: usize) {
 
     // observed: `lfs f3,0xAC(r30)` / `lfs f2,0xD0(r30)` sum this,
     // `lfs f1,0xAC(r31)` / `lfs f0,0xD0(r31)` sum other, and
-    // `fadds f1,f1,f0` / `fadds f2,f3,f2` leave f1 = other, f2 = this.
-    // 0x80064A30 answers `f1 > f2`, so `side` is 1 when other > this.
+    // `fadds f1,f1,f0` / `fadds f2,f3,f2` leave f1 = this, f2 = other.
+    // 0x80064A30 gets them in that order.
     let side = call_2f_2u(
         FN_80064A30,
-        read_f32(other + 0xAC) + read_f32(other + 0xD0),
         crate::game::layouts::DBaseActor::at(this as usize).pos().x() + crate::game::layouts::DBaseActor::at(this as usize).center_offset().x(),
+        read_f32(other + 0xAC) + read_f32(other + 0xD0),
         0,
         0,
     ) as u8;
@@ -658,7 +658,7 @@ pub unsafe fn fn_80039880(this: usize, other: usize) -> u32 {
         0x819,
         unused_flank[0],
         unused_flank[1],
-    ) == 0
+    ) != 0
     {
         return 0;
     }
@@ -983,7 +983,7 @@ pub unsafe fn fn_8003a0c0(this: usize) {
     crate::game::layouts::DActor::at(this as usize).set_facing(crate::game::layouts::DEn::at(this as usize).unk_458());
 
     let gate = vtable_method(this, 0x60, 0x2FC);
-    if platform::call1(gate, p32(this)) == 0 {
+    if platform::call1(gate, p32(this)) != 0 {
         platform::call1(FN_80097F70_E, p32(this));
         return;
     }
@@ -1775,9 +1775,9 @@ pub unsafe fn fn_8003b6f0(this: usize) {
     crate::game::layouts::DBaseActor::at(this as usize).speed_target().set_y(read_f32(F32_SDA2_7A20_A));
     crate::game::layouts::DBaseActor::at(this as usize).speed_target().set_z(read_f32(F32_SDA2_7AD0_F));
 
-    crate::game::layouts::DaEnShell::at(this as usize).set_unk_614(crate::game::layouts::DaEnShell::at(this as usize).unk_614() & 0xFB64_FBFF);
+    crate::game::layouts::DaEnShell::at(this as usize).set_unk_614(crate::game::layouts::DaEnShell::at(this as usize).unk_614() & 0xFB63_FBFF);
     crate::game::layouts::DaEnShell::at(this as usize).set_unk_620(crate::game::layouts::DaEnShell::at(this as usize).unk_620() & 0xFFF3_FFFF);
-    crate::game::layouts::DaEnShell::at(this as usize).set_unk_630(crate::game::layouts::DaEnShell::at(this as usize).unk_630() & 0xFF64_FBFF);
+    crate::game::layouts::DaEnShell::at(this as usize).set_unk_630(crate::game::layouts::DaEnShell::at(this as usize).unk_630() & 0xFF63_FBFF);
     crate::game::layouts::DaEnShell::at(this as usize).set_unk_640(crate::game::layouts::DaEnShell::at(this as usize).unk_640() & 0xFFF3_FFFF);
 
     platform::call5(
