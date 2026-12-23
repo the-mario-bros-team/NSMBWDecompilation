@@ -1,0 +1,11 @@
+{
+  "name": "RecDaPlBaseExecuteStateDemoRailDokanEntry2",
+  "fields": [
+    {
+      "offset": 2,
+      "size": 2,
+      "type": "i16",
+      "name": "unk_2"
+    }
+  ]
+}

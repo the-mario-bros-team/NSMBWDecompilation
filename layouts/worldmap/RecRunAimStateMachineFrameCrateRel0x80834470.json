@@ -1,0 +1,11 @@
+{
+  "name": "RecRunAimStateMachineFrameCrateRel0x80834470",
+  "fields": [
+    {
+      "offset": 1297,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_511"
+    }
+  ]
+}

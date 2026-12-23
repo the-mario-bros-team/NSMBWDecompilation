@@ -1,0 +1,12 @@
+{
+  "name": "RecEnterSpawnStateTransform",
+  "fields": [
+    {
+      "offset": 256,
+      "size": 2,
+      "type": "WmHalfCell[]",
+      "name": "unk_100",
+      "note": "array; elements are read through WmHalfCell"
+    }
+  ]
+}

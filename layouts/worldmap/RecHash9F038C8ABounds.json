@@ -1,0 +1,17 @@
+{
+  "name": "RecHash9F038C8ABounds",
+  "fields": [
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_8"
+    },
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_c"
+    }
+  ]
+}

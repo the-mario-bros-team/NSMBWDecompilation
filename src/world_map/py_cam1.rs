@@ -10,6 +10,9 @@
 #![allow(unused_imports)]
 
 use crate::game::bosses::*;
+use crate::game::layouts::RecBuildPositionFromOffsetsSource;
+use crate::game::layouts::RecMoveActorAlongXFrom;
+use crate::game::layouts::RecMoveActorAlongXTo;
 use super::engine::*;
 use crate::game::layouts::{DBaseActor, DWmDemoActor, DWmPyCam1, DWmPyCamBase, DaWmPlayer, WmPyCamBaseUnk4};
 
@@ -87,11 +90,11 @@ pub unsafe fn move_actor_along_x_80c52730(actor: usize, enabled: i32, from: usiz
     let cam = DWmPyCam1::at(actor);
     let cam_base = DWmPyCamBase::at(actor);
     cam.set_unk_128(platform::read_u32(from));
-    cam.set_unk_12c(platform::read_u32(from + 4));
-    cam.set_unk_130(platform::read_u32(from + 8));
+    cam.set_unk_12c(RecMoveActorAlongXFrom::at(from).unk_4());
+    cam.set_unk_130(RecMoveActorAlongXFrom::at(from).unk_8());
     cam.set_unk_134(platform::read_u32(to));
-    cam.set_unk_138(platform::read_u32(to + 4));
-    cam.set_unk_13c(platform::read_u32(to + 8));
+    cam.set_unk_138(RecMoveActorAlongXTo::at(to).unk_4());
+    cam.set_unk_13c(RecMoveActorAlongXTo::at(to).unk_8());
 
     let zero = platform::read_f32(crate::platform::rel(0x80C5_92B8)); // 0.0
     let from_x = platform::read_f32(from);
@@ -196,9 +199,9 @@ pub unsafe fn build_position_from_offsets_80c536f0(
     b: usize,
     c: usize,
 ) {
-    platform::write_u32(out, platform::read_u32(source + 0x24));
-    platform::write_u32(out + 4, platform::read_u32(source + 0x28));
-    platform::write_u32(out + 8, platform::read_u32(source + 0x2C));
+    platform::write_u32(out, RecBuildPositionFromOffsetsSource::at(source).unk_24());
+    platform::write_u32(out + 4, RecBuildPositionFromOffsetsSource::at(source).unk_28());
+    platform::write_u32(out + 8, RecBuildPositionFromOffsetsSource::at(source).unk_2c());
     platform::write_u32(out + 8, platform::read_u32(a + 8));
 
     if blend == 0 {

@@ -1,0 +1,11 @@
+{
+  "name": "RecDMultiCourseSelectSetContentCourseNoBase",
+  "fields": [
+    {
+      "offset": 732,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2dc"
+    }
+  ]
+}

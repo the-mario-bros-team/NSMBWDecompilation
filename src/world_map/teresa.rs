@@ -11,6 +11,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::RecRunSwitchClosingStatesPtrAtActor0x434;
+use crate::game::layouts::RecRunSwitchOpeningStatesPtrAtActor0x434;
 use crate::game::layouts::WmByteCell;
 use crate::game::layouts::{DBaseActor, DWmDemoActor, DaWmTeresa, FBase, Rec807836f0State, RetResMdlGetResNode8023b300, WmTeresaUnk430, WmTeresaUnk434};
 use super::engine::*;
@@ -221,7 +223,7 @@ pub unsafe fn read_switch_model_position_80783890(out: *mut f32, actor: usize) {
     let model_obj = WmTeresaUnk430::at(model);
     let x = model_obj.unk_ac();
     let z = model_obj.unk_b4() - platform::read_f32(crate::platform::rel(0x8081_87C0));
-    let y = platform::read_f32(teresa.unk_430() as usize + 0xB0)
+    let y = WmTeresaUnk430::at(teresa.unk_430() as usize).unk_b0()
         + platform::read_f32(crate::platform::rel(0x8081_87BC));
     platform::write_f32(out as usize, x);
     platform::write_f32(out as usize + (1) * 4, y);
@@ -495,7 +497,7 @@ pub unsafe fn run_switch_opening_states_807839d0(actor: usize) {
                 platform::read_f32(crate::platform::rel(0x807C_F830)),
                 (actor + 0x270) as u32,
             );
-            platform::write_u32(ptr_at(actor + 0x434) + 0x3C, crate::platform::rel(0x8081_87F8));
+            RecRunSwitchOpeningStatesPtrAtActor0x434::at(ptr_at(actor + 0x434)).set_unk_3c(crate::platform::rel(0x8081_87F8));
             call_f32_u32x3(
                 0x8010_38F0,
                 platform::read_f32(crate::platform::rel(0x807C_F830)),
@@ -649,7 +651,7 @@ pub unsafe fn run_switch_closing_states_80783ce0(actor: usize) {
                 platform::read_f32(crate::platform::rel(0x807C_F830)),
                 (actor + 0x270) as u32,
             );
-            platform::write_u32(ptr_at(actor + 0x434) + 0x3C, crate::platform::rel(0x8081_87F8));
+            RecRunSwitchClosingStatesPtrAtActor0x434::at(ptr_at(actor + 0x434)).set_unk_3c(crate::platform::rel(0x8081_87F8));
             call_f32_u32x3(
                 0x8010_38F0,
                 platform::read_f32(crate::platform::rel(0x807C_F830)),

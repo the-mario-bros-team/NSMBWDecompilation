@@ -1,0 +1,11 @@
+{
+  "name": "RecDaWmSubPlayerGetDistanceToAheadPlayerPtrAt0x8042A1A0",
+  "fields": [
+    {
+      "offset": 572,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_23c"
+    }
+  ]
+}

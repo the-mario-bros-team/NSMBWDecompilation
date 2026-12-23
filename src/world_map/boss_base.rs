@@ -12,6 +12,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::RecPlayEffectAtPositionPosition;
+use crate::game::layouts::RecPublishRideAnchorPointPoint;
 use crate::game::layouts::WmWordCell;
 use crate::game::layouts::RecDaWmBossBaseCreateModelNames;
 use crate::game::layouts::{DBaseActor, DWCamera, DWmActor, DWmDemoActor, DaWmBossBase, FBase, Rec80789c60Record, RecDaWmBossBaseCreateModelPart, RecDaWmBossBaseCtorCursor, Ret802B9210, WmBossBaseUnk420};
@@ -1418,8 +1420,8 @@ pub unsafe fn play_effect_at_position_80788b50(
     let _ = first;
     let mut target = crate::platform::GuestLocal::new( [
         platform::read_f32(position),
-        platform::read_f32(position + 4),
-        platform::read_f32(position + 8),
+        RecPlayEffectAtPositionPosition::at(position).unk_4(),
+        RecPlayEffectAtPositionPosition::at(position).unk_8(),
     ]);
     abi_call2!(D_WM_DEMO_ACTOR_INIT_JUMP_BASE, this, target.as_mut_ptr() as u32);
     let _ = call_f32_u32x2(
@@ -1432,14 +1434,14 @@ pub unsafe fn play_effect_at_position_80788b50(
     // observed: the comparisons re-read `position` (`lfs f1,0x0(r30)`), not the
     // stack copy handed to 0x800F6320.
     if platform::read_f32(position) == body.pos().x()
-        && platform::read_f32(position + 8) == body.pos().z()
+        && RecPlayEffectAtPositionPosition::at(position).unk_8() == body.pos().z()
     {
         abi_call2!(0x800F_6410, this, 0x8037_7DEC);
     } else {
         let mut delta = crate::platform::GuestLocal::new( [
             platform::read_f32(position) - body.pos().x(),
-            platform::read_f32(position + 4) - body.pos().y(),
-            platform::read_f32(position + 8) - body.pos().z(),
+            RecPlayEffectAtPositionPosition::at(position).unk_4() - body.pos().y(),
+            RecPlayEffectAtPositionPosition::at(position).unk_8() - body.pos().z(),
         ]);
         abi_call2!(0x800F_6410, this, delta.as_mut_ptr() as u32);
     }
@@ -1459,8 +1461,8 @@ pub unsafe fn play_effect_at_position_80788b50(
     // observed: the three target words are re-read from `position`, not from the
     // stack copy that the two calls above received.
     boss_base.set_unk_40c(platform::read_f32(position));
-    boss_base.set_unk_410(platform::read_f32(position + 4));
-    boss_base.set_unk_414(platform::read_f32(position + 8));
+    boss_base.set_unk_410(RecPlayEffectAtPositionPosition::at(position).unk_4());
+    boss_base.set_unk_414(RecPlayEffectAtPositionPosition::at(position).unk_8());
     boss_base.set_unk_338((0) as i32);
 }
 
@@ -1711,8 +1713,8 @@ pub unsafe fn publish_ride_anchor_point_80789990(this: usize, mode: i32, point: 
     let wm_camera = DWCamera::at(manager);
     if mode == 0 || mode == 2 {
         boss_base.set_unk_360(platform::read_f32(point));
-        boss_base.set_unk_364(platform::read_f32(point + 4));
-        boss_base.set_unk_368(platform::read_f32(point + 8));
+        boss_base.set_unk_364(RecPublishRideAnchorPointPoint::at(point).unk_4());
+        boss_base.set_unk_368(RecPublishRideAnchorPointPoint::at(point).unk_8());
         wm_camera.set_unk_5f4(((this + 0x360) as u32) as i32);
         wm_camera.set_unk_5f0((platform::read_u32(this)) as i32);
         wm_camera.set_unk_624(0);

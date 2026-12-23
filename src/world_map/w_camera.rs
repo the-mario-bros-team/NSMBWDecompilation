@@ -10,6 +10,11 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::Obj80429F50;
+use crate::game::layouts::RecApplyStickToAimPairCrateRel0x80834470;
+use crate::game::layouts::RecGrowAimWindowFromPointPoint;
+use crate::game::layouts::RecRunAimStateMachineFrameCrateRel0x80834470;
+use crate::game::layouts::RecStepAimFrameAndFinishRidePtrAtCrateRel0x8083;
 use crate::game::layouts::WmWordCell;
 use crate::game::layouts::{DCourseSelectManager, DWCamera, DWmDemoActor, DaWmPlayer, FBase, Rec807be750Row, Rec807bea40State, Rec807bef60Frame, Rec807bf760Offset, Rec807bffa0Area, Rec807c0600Pad, Rec807c0a80Record, Rec807c1130Display, RetFManagerSearchBaseById, SceneA18C, WCameraUnk71c, WmPlayerUnk29c};
 use super::engine::*;
@@ -1717,8 +1722,8 @@ pub unsafe fn grow_aim_window_from_point_807c0330(this: usize, point: usize) {
     abi_call3!(0x8023_8540, local.as_mut_ptr() as u32, 1, 0);
 
     let x = platform::read_f32(point);
-    let y = platform::read_f32(point + 4);
-    let z = platform::read_f32(point + 8);
+    let y = RecGrowAimWindowFromPointPoint::at(point).unk_4();
+    let z = RecGrowAimWindowFromPointPoint::at(point).unk_8();
 
     if x < camera.unk_658() {
         camera.set_unk_658(x);
@@ -1853,7 +1858,7 @@ pub unsafe fn run_aim_state_machine_frame_807c0400(this: usize) -> u32 {
                 camera.set_unk_720(camera.unk_720() - 1);
             }
             if camera.unk_720() == 0
-                && platform::read_u8(platform::read_u32(crate::platform::rel(0x8083_4470)) as usize + 0x511) == 0
+                && RecRunAimStateMachineFrameCrateRel0x80834470::at(platform::read_u32(crate::platform::rel(0x8083_4470)) as usize).unk_511() == 0
             {
                 camera.set_unk_6a0(7);
             }
@@ -1906,7 +1911,7 @@ pub unsafe fn apply_stick_to_aim_pair_807c0600(this: usize) -> u32 {
     let camera = DWCamera::at(this);
     let pads = platform::read_u32(0x8042_9F50) as usize;
     let index = platform::read_u32(0x8042_A464) as usize;
-    let pad = platform::read_u32(pads + index * 4 + 4) as usize;
+    let pad = WmWordCell::at(pads + Obj80429F50::OFFSET_UNK_4 + index * 4).value() as usize;
 
     let status = Rec807c0600Pad::at(pad).unk_1c();
     if (status & 0x800) != 0 || (status & 0x200) != 0 {
@@ -1939,7 +1944,7 @@ pub unsafe fn apply_stick_to_aim_pair_807c0600(this: usize) -> u32 {
     }
 
     let class = abi_call2!(crate::platform::rel(0x807C_08B0), this, 0xF);
-    platform::write_u8(platform::read_u32(crate::platform::rel(0x8083_4470)) as usize + 0x4FC, class as u8);
+    RecApplyStickToAimPairCrateRel0x80834470::at(platform::read_u32(crate::platform::rel(0x8083_4470)) as usize).set_unk_4fc(class as u8);
     0
 }
 
@@ -2461,7 +2466,7 @@ pub unsafe fn step_aim_frame_and_finish_ride_807c0eb0(this: usize) -> u32 {
             camera.set_unk_6fc(platform::read_f32(crate::platform::rel(0x807D_0A6C))); // 0.0
             camera.set_unk_604((9) as i32);
             // observed: `li r0,15` stored into the display byte.
-            platform::write_u8(ptr_at(crate::platform::rel(0x8083_4470)) + 0x4FC, 0x0F);
+            RecStepAimFrameAndFinishRidePtrAtCrateRel0x8083::at(ptr_at(crate::platform::rel(0x8083_4470))).set_unk_4fc(0x0F);
             return 1;
         }
 
@@ -2475,7 +2480,7 @@ pub unsafe fn step_aim_frame_and_finish_ride_807c0eb0(this: usize) -> u32 {
     }
 
     if camera.unk_700() != 0 {
-        platform::write_u8(ptr_at(crate::platform::rel(0x8083_4470)) + 0x4FC, 0x0F);
+        RecStepAimFrameAndFinishRidePtrAtCrateRel0x8083::at(ptr_at(crate::platform::rel(0x8083_4470))).set_unk_4fc(0x0F);
     }
     0
 }

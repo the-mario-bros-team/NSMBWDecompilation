@@ -696,7 +696,7 @@ pub unsafe fn reset_ship_transform_8076c620(this: usize) {
     body.pos().set_z(platform::read_f32(0x8037_7DD0));
     body.pos().set_x(platform::read_f32(crate::platform::rel(0x807C_F148))); // -500.0
 
-    let sub = platform::read_u32(kinopio.unk_188() as usize + 4) as usize;
+    let sub = WmKinopioUnk188::at(kinopio.unk_188() as usize).unk_4() as usize;
     let amount = platform::read_f32(crate::platform::rel(0x807C_F14C)); // 5.0
     vmethod_f32x3_u32(
         sub,
@@ -748,7 +748,7 @@ pub unsafe fn reset_ship_transform_8076c620(this: usize) {
 pub unsafe fn advance_animation_loop_counter_8076d140(this: usize) {
     let kinopio = DaWmKinopio::at(this);
     if (kinopio.unk_1a8() as u32).wrapping_sub(2) < 8 {
-        let object = platform::read_u32(kinopio.unk_188() as usize + 4) as usize;
+        let object = WmKinopioUnk188::at(kinopio.unk_188() as usize).unk_4() as usize;
         let end = Rec8076d140Object::at(object).unk_50();
         let current = call_f32_1(BANM_GET_FRAME, (object + 0x28) as u32);
         if current == end - 1.0f32 {

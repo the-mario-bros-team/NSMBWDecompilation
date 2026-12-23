@@ -1,0 +1,11 @@
+{
+  "name": "RecStepAimFrameAndFinishRidePtrAtCrateRel0x8083",
+  "fields": [
+    {
+      "offset": 1276,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_4fc"
+    }
+  ]
+}

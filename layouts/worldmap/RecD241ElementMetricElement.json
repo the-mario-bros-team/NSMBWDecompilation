@@ -1,0 +1,11 @@
+{
+  "name": "RecD241ElementMetricElement",
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4"
+    }
+  ]
+}

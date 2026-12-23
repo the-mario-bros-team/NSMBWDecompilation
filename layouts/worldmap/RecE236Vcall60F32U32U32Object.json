@@ -1,0 +1,11 @@
+{
+  "name": "RecE236Vcall60F32U32U32Object",
+  "fields": [
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_60"
+    }
+  ]
+}

@@ -11,6 +11,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::RecResetScreenChildObjectCrateRel0x80834470;
 use crate::game::layouts::{DCsSeqMng, DInfo, DWCamera, Rec807a7220Save};
 use super::engine::*;
 
@@ -84,8 +85,8 @@ pub unsafe fn d_cs_seq_mng_ctor(actor: usize) -> usize {
 /// global bytes is `// unknown:`.
 pub unsafe fn reset_screen_child_object_807a7a20(actor: usize) {
     let seq = DCsSeqMng::at(actor);
-    if platform::read_u8(platform::read_u32(crate::platform::rel(0x8083_4470)) as usize + 0x53E) == 0
-        && platform::read_u8(platform::read_u32(crate::platform::rel(0x8083_4470)) as usize + 0x53F) == 0
+    if RecResetScreenChildObjectCrateRel0x80834470::at(platform::read_u32(crate::platform::rel(0x8083_4470)) as usize).unk_53e() == 0
+        && RecResetScreenChildObjectCrateRel0x80834470::at(platform::read_u32(crate::platform::rel(0x8083_4470)) as usize).unk_53f() == 0
     {
         abi_call1!(crate::platform::rel(0x8078_E690), seq.unk_1cc());
         // unknown: 0x807A7550 is the one-instruction setter that writes 0 to

@@ -1,0 +1,17 @@
+{
+  "name": "RecResetScreenChildObjectCrateRel0x80834470",
+  "fields": [
+    {
+      "offset": 1342,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_53e"
+    },
+    {
+      "offset": 1343,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_53f"
+    }
+  ]
+}

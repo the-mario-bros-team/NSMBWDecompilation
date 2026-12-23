@@ -64,6 +64,8 @@ pub use from_path::*;
 /// The functions that came from `src/game/path.rs`.
 mod from_path {
     use crate::game::path::*;
+    use crate::game::layouts::RecDCourseSelectGuideControllerConnectCheckSource;
+    use crate::game::layouts::RecDCourseSelectGuideCtorBase;
     use crate::game::layouts::WmWordCell;
     use crate::game::layouts::RecDCourseSelectGuideControllerConnectCheckManager;
     use crate::game::layouts::RecDCourseSelectGuideRestAlphaDispElement;
@@ -126,11 +128,11 @@ pub unsafe fn d_course_select_guide_ctor(this: usize) {
     for (i, &slot_base) in CURSOR_SLOT_BASES.iter().enumerate() {
         let base = this + slot_base;
         platform::write_u32(base, VTABLE_CURSOR_SLOT_A);
-        platform::write_u32(base + 4, VTABLE_CURSOR_SLOT_B);
-        platform::write_u32(base + 8, VTABLE_CURSOR_SLOT_C);
-        platform::write_u32(base + 0x0C, VTABLE_CURSOR_SLOT_D);
-        platform::write_u32(base + 0x10, this as u32);
-        platform::write_u32(base + 0x14, 0);
+        RecDCourseSelectGuideCtorBase::at(base).set_unk_4(VTABLE_CURSOR_SLOT_B);
+        RecDCourseSelectGuideCtorBase::at(base).set_unk_8(VTABLE_CURSOR_SLOT_C);
+        RecDCourseSelectGuideCtorBase::at(base).set_unk_c(VTABLE_CURSOR_SLOT_D);
+        RecDCourseSelectGuideCtorBase::at(base).set_unk_10(this as u32);
+        RecDCourseSelectGuideCtorBase::at(base).set_unk_14(0);
         call4(
             S_STATE_METHOD_USR_FI_CT,
             (base + 0x18) as u32,
@@ -704,7 +706,7 @@ pub unsafe fn d_course_select_guide_controller_connect_check(this: usize) {
     let guide = DCourseSelectGuide::at(this);
     let manager = platform::read_u32(G_COURSE_MANAGER) as usize;
     let source = RecDCourseSelectGuideControllerConnectCheckManager::at(manager).unk_4() as usize;
-    let course_id = platform::read_i32(source + 8);
+    let course_id = RecDCourseSelectGuideControllerConnectCheckSource::at(source).unk_8();
 
     if course_id != guide.unk_404() {
         guide.set_unk_404(course_id);
@@ -734,6 +736,7 @@ pub use from_hud::*;
 /// The functions that came from `src/ui/hud.rs`.
 mod from_hud {
     use crate::ui::hud::*;
+    use crate::game::layouts::RecDCourseSelectGuideCollectionCoinSetOuter;
     use crate::game::layouts::WmWordCell;
     use crate::game::layouts::RecDCourseSelectGuideWaKuPosSetRoot;
     use crate::game::layouts::RecDCourseSelectGuideCollectionCoinSetGlobal;
@@ -1901,8 +1904,8 @@ pub unsafe fn d_course_select_guide_collection_coin_set(param_1: usize) {
     let mut slot_cursor = root;
     loop {
         let outer = RecDCourseSelectGuideCollectionCoinSetSlotCursor::at(slot_cursor).unk_3e0() as usize;
-        platform::write_u8(outer + 0xBB, platform::read_u8(outer + 0xBB) & 0xFE | 1);
-        platform::write_u8(outer + 0xB8, 0xFF);
+        RecDCourseSelectGuideCollectionCoinSetOuter::at(outer).set_unk_bb(platform::read_u8(outer + 0xBB) & 0xFE | 1);
+        RecDCourseSelectGuideCollectionCoinSetOuter::at(outer).set_unk_b8(0xFF);
         let inner = RecDCourseSelectGuideCollectionCoinSetSlotCursor::at(slot_cursor).unk_3d4() as usize;
         RecDCourseSelectGuideCollectionCoinSetInner::at(inner).set_unk_b8(0xFF);
 
@@ -1930,7 +1933,7 @@ pub unsafe fn d_course_select_guide_collection_coin_set(param_1: usize) {
                         && (RecDCourseSelectGuideCollectionCoinSetRoot::at(root).unk_40c() as u32)
                             == RecDCourseSelectGuideCollectionCoinSetGlobal::at(global).unk_21() as u32;
                     if same_player && RecDCourseSelectGuideCollectionCoinSetStateCursor::at(state_cursor).unk_20() != 4 {
-                        platform::write_u8(outer + 0xB8, 0);
+                        RecDCourseSelectGuideCollectionCoinSetOuter::at(outer).set_unk_b8(0);
                         RecDCourseSelectGuideCollectionCoinSetPane::at(pane).set_unk_bb(RecDCourseSelectGuideCollectionCoinSetPane::at(pane).unk_bb() & 0xFE | 1);
                         RecDCourseSelectGuideCollectionCoinSetPane::at(pane).set_unk_b8(0x46);
                     } else {
@@ -1943,7 +1946,7 @@ pub unsafe fn d_course_select_guide_collection_coin_set(param_1: usize) {
         }
 
         if !keep_outer {
-            platform::write_u8(outer + 0xBB, platform::read_u8(outer + 0xBB) & 0xFE);
+            RecDCourseSelectGuideCollectionCoinSetOuter::at(outer).set_unk_bb(platform::read_u8(outer + 0xBB) & 0xFE);
         }
 
         index += 1;

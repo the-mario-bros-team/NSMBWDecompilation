@@ -12,6 +12,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bosses::*;
+use crate::game::layouts::RecProbeRouteTileTable;
+use crate::game::layouts::RecRebuildPointYOffsetSource;
 use crate::game::layouts::WmIntCell;
 use crate::game::layouts::WmFloatCell;
 use crate::game::layouts::Rec80c56e00Base;
@@ -616,8 +618,8 @@ pub unsafe fn rebuild_point_y_offset_80c566f0(out: usize, source: usize, a: usiz
     let c_y = platform::read_f32(c + 4);
     let b_y = platform::read_f32(b + 4);
     let a_y = platform::read_f32(a + 4);
-    platform::write_u32(out, platform::read_u32(source + 0x24));
-    platform::write_u32(out + 8, platform::read_u32(source + 0x2C));
+    platform::write_u32(out, RecRebuildPointYOffsetSource::at(source).unk_24());
+    platform::write_u32(out + 8, RecRebuildPointYOffsetSource::at(source).unk_2c());
     platform::write_f32(out + 4, a_y + (c_y - b_y));
 }
 
@@ -910,7 +912,7 @@ pub unsafe fn probe_route_tile_80c56ec0(
             + 0x3394;
         if platform::call3(0x800F_57A0, world_base as u32, tile, mask) != 0 {
             let mut next = index + 1;
-            while next < platform::read_i32(table + 0x10) {
+            while next < RecProbeRouteTileTable::at(table).unk_10() {
                 let next_row = row_base + next as usize * 5;
                 if platform::call1(D_WM_LIB_GET_POINT_TYPE_FROM_POINT_NAME, next_row as u32) != 1 {
                     tile = platform::call2(DA_WM_MAP_GET_INDEX, world as u32, next_row as u32);

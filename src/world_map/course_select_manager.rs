@@ -12,6 +12,9 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::Obj80429F50;
+use crate::game::layouts::RecDCourseSelectManagerExecuteStateContinueEndWaitSource;
+use crate::game::layouts::RecDCourseSelectManagerExecuteStateWorldSelectPtrAtThis0xC0;
 use crate::game::layouts::FBase;
 use crate::game::layouts::WmWordCell;
 use crate::game::layouts::WmByteCell;
@@ -1189,7 +1192,7 @@ pub unsafe fn d_course_select_manager_initialize_state_world_select(this: usize)
 /// its truncated export prints no arguments.
 pub unsafe fn d_course_select_manager_execute_state_world_select(this: usize) {
     let manager = DCourseSelectManager::at(this);
-    if platform::read_u8(ptr_at(this + 0xC0) + 0x2B3) == 0 {
+    if RecDCourseSelectManagerExecuteStateWorldSelectPtrAtThis0xC0::at(ptr_at(this + 0xC0)).unk_2b3() == 0 {
         manager.set_unk_53f(0);
         open_guide_second_half_807c3a90(this);
         open_guide_state_zero_latch_807c3a10(this);
@@ -1280,7 +1283,7 @@ pub unsafe fn d_course_select_manager_execute_state_now_save(this: usize) {
 /// `r3`, and neighbouring bodies likewise pass `0`.
 pub unsafe fn d_course_select_manager_execute_state_save_end_window_on_stage(this: usize) {
     let manager = DCourseSelectManager::at(this);
-    if platform::read_u8(manager.unk_530() as usize + 0x297) == 0 {
+    if CourseSelectManagerUnk530::at(manager.unk_530() as usize).unk_297() == 0 {
         let game = abi_call1!(MANAGE_GET_INSTANCE, 0) as usize;
         let game_obj = RetManageGetInstance::at(game);
         game_obj.set_unk_1d8(game_obj.unk_1d8() & 0xFFFF_FFDF);
@@ -1379,7 +1382,7 @@ pub unsafe fn d_course_select_manager_execute_state_interrupt_now_save(this: usi
 /// interrupt-state descriptor; all offsets and literals match the raw words.
 pub unsafe fn d_course_select_manager_execute_state_interrupt_save_end_window_on_stage(this: usize) {
     let manager = DCourseSelectManager::at(this);
-    if platform::read_u8(manager.unk_530() as usize + 0x297) == 0 {
+    if CourseSelectManagerUnk530::at(manager.unk_530() as usize).unk_297() == 0 {
         let game = abi_call1!(MANAGE_GET_INSTANCE, 0) as usize;
         let game_obj = RetManageGetInstance::at(game);
         game_obj.set_unk_1d8(game_obj.unk_1d8() & 0xFFFF_FFDF);
@@ -1451,7 +1454,7 @@ pub unsafe fn d_course_select_manager_execute_state_character_change_wait(this: 
     } else {
         let table = platform::read_u32(0x8042_9F50) as usize;
         let index = platform::read_u32(0x8042_A464) as usize;
-        let pad = platform::read_u32(table + index * 4 + 4) as usize;
+        let pad = WmWordCell::at(table + Obj80429F50::OFFSET_UNK_4 + index * 4).value() as usize;
         if RecDCourseSelectManagerExecuteStateCharacterChangeWaitPad::at(pad).unk_1c() & 0x10 != 0 {
             let vtable = manager.unk_70() as usize;
     let manager_70 = CourseSelectManagerUnk70::at(vtable);
@@ -1561,7 +1564,7 @@ pub unsafe fn d_course_select_manager_execute_state_title_confirmation_button_se
 
     let table = platform::read_u32(0x8042_9F50) as usize;
     let index = platform::read_u32(0x8042_A464) as usize;
-    let pad = platform::read_u32(table + index * 4 + 4) as usize;
+    let pad = WmWordCell::at(table + Obj80429F50::OFFSET_UNK_4 + index * 4).value() as usize;
     let buttons = RecDCourseSelectManagerExecuteStateTitleConfirmationButtonSelectPad::at(pad).unk_1c();
 
     if buttons & 8 != 0 {
@@ -1707,7 +1710,7 @@ pub unsafe fn d_course_select_manager_execute_state_continue_end_wait(this: usiz
         let source = manager.unk_52c() as usize + slot * 4;
         platform::write_u32(
             0x8035_4E90 + target * 4,
-            platform::read_u32(source + 0x2B8),
+            RecDCourseSelectManagerExecuteStateContinueEndWaitSource::at(source).unk_2b8(),
         );
     }
 

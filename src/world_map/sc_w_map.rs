@@ -14,6 +14,8 @@ pub use from_bases::*;
 /// The functions that came from `src/game/bases.rs`.
 mod from_bases {
     use crate::game::bases::*;
+    use crate::game::layouts::Obj8042A028;
+    use crate::game::layouts::WmWordCell;
 use crate::game::layouts::{DInfo, DScWMap, DScene, Rec807b9f40Scene, Rec807b9f40This, Rec807ba750Screen, Rec807ba810Manager, Rec807ba830Manager, Rec807ba850Manager, Rec807bab20Object, Rec807bab20Owner, Rec807bae90Token, Rec807baf50Object, RecWorldMapDrawFuncScreen, RetM3dGetLightMgr};
 use crate::world_map::engine::*;
 
@@ -494,7 +496,7 @@ pub unsafe fn reset_world_select_scene_807b9f40(this: usize) -> u32 {
 
     for slot in 0..4usize {
         let table = platform::read_u32(0x8042_A028) as usize;
-        abi_call1!(D_CONNECT_ON_RUMBLE_ENABLE, platform::read_u32(table + slot * 4 + 4));
+        abi_call1!(D_CONNECT_ON_RUMBLE_ENABLE, WmWordCell::at(table + Obj8042A028::OFFSET_UNK_4 + slot * 4).value());
     }
 
     info.set_unk_afc(0);

@@ -10,6 +10,12 @@
 #![allow(unused_imports)]
 
 use crate::game::bosses::*;
+use crate::game::layouts::RecBuildInterpolatedPositionSource;
+use crate::game::layouts::RecClampPointZBounds;
+use crate::game::layouts::RecClampPointZPoint;
+use crate::game::layouts::RecCopyTravelSegmentFrom;
+use crate::game::layouts::RecCopyTravelSegmentTo;
+use crate::game::layouts::RecResolveSegmentHitDirection;
 use super::engine::*;
 use crate::game::layouts::{DBaseActor, DWmDemoActor, DWmPyCam2, DWmPyCamBase, DaWmPlayer, SceneA18C, WmPyCamBaseUnk4};
 
@@ -119,8 +125,8 @@ pub unsafe fn resolve_segment_hit_80c543b0(magnitude: f64, actor: usize, directi
     if hit as u8 != 0 {
         cam_base.set_unk_118(magnitude.abs() as f32);
         cam_base.set_unk_11c(f32::from_bits(platform::read_u32(direction)));
-        cam_base.set_unk_120(f32::from_bits(platform::read_u32(direction + 4)));
-        cam_base.set_unk_124(f32::from_bits(platform::read_u32(direction + 8)));
+        cam_base.set_unk_120(f32::from_bits(RecResolveSegmentHitDirection::at(direction).unk_4()));
+        cam_base.set_unk_124(f32::from_bits(RecResolveSegmentHitDirection::at(direction).unk_8()));
         cam_base.set_unk_b8(cam.unk_134() - cam_base.unk_c());
         cam_base.set_unk_bc(cam.unk_138() - cam_base.unk_10());
         cam_base.set_unk_c0(cam.unk_13c() - cam_base.unk_14());
@@ -362,9 +368,9 @@ pub unsafe fn build_interpolated_position_80c55220(
     start: usize,
     end: usize,
 ) {
-    platform::write_u32(out, platform::read_u32(source + 0x24));
-    platform::write_u32(out + 4, platform::read_u32(source + 0x28));
-    platform::write_u32(out + 8, platform::read_u32(source + 0x2C));
+    platform::write_u32(out, RecBuildInterpolatedPositionSource::at(source).unk_24());
+    platform::write_u32(out + 4, RecBuildInterpolatedPositionSource::at(source).unk_28());
+    platform::write_u32(out + 8, RecBuildInterpolatedPositionSource::at(source).unk_2c());
     platform::write_u32(out, platform::read_u32(base));
 
     if blend == 0 {
@@ -516,18 +522,18 @@ pub unsafe fn destroy_object_80c53800(this: usize, free_it: i32) -> usize {
 /// high - the copy, both comparisons and both clamp stores are literal; the
 /// export's `(float)` cast on the Z word is the `lfs` at `0x80C53E80`.
 pub unsafe fn clamp_point_z_80c53e80(out: usize, bounds: usize, point: usize) {
-    let z = platform::read_f32(point + 8);
-    let y = platform::read_f32(point + 4);
+    let z = RecClampPointZPoint::at(point).unk_8();
+    let y = RecClampPointZPoint::at(point).unk_4();
     let x = platform::read_f32(point);
     platform::write_f32(out, x);
     platform::write_f32(out + 4, y);
     platform::write_f32(out + 8, z);
 
-    let upper = platform::read_f32(bounds + 0x44);
+    let upper = RecClampPointZBounds::at(bounds).unk_44();
     if upper < z {
         platform::write_f32(out + 8, upper);
     }
-    let lower = platform::read_f32(bounds + 0x50);
+    let lower = RecClampPointZBounds::at(bounds).unk_50();
     if lower <= platform::read_f32(out + 8) {
         return;
     }
@@ -578,11 +584,11 @@ pub unsafe fn copy_travel_segment_80c54050(actor: usize, enabled: i32, from: usi
     let cam = DWmPyCam2::at(actor);
     let cam_base = DWmPyCamBase::at(actor);
     cam.set_unk_128(platform::read_u32(from));
-    cam.set_unk_12c(platform::read_u32(from + 4));
-    cam.set_unk_130(platform::read_u32(from + 8));
+    cam.set_unk_12c(RecCopyTravelSegmentFrom::at(from).unk_4());
+    cam.set_unk_130(RecCopyTravelSegmentFrom::at(from).unk_8());
     cam.set_unk_134(f32::from_bits(platform::read_u32(to)));
-    cam.set_unk_138(f32::from_bits(platform::read_u32(to + 4)));
-    cam.set_unk_13c(f32::from_bits(platform::read_u32(to + 8)));
+    cam.set_unk_138(f32::from_bits(RecCopyTravelSegmentTo::at(to).unk_4()));
+    cam.set_unk_13c(f32::from_bits(RecCopyTravelSegmentTo::at(to).unk_8()));
 
     let zero = platform::read_f32(crate::platform::rel(0x80C5_92B8)); // observed: 0.0
     let from_x = platform::read_f32(from);

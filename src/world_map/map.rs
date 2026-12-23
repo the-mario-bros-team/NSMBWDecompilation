@@ -6,6 +6,9 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::RecDaWmMapCreateEnemyActorsFirstAsPtr;
+use crate::game::layouts::RecDaWmMapCreateMapActorsName;
+use crate::game::layouts::WmPlayerUnk29cUnk4;
 use crate::game::layouts::WmWordCell;
 use crate::game::layouts::RecDaWmMapCreateMapActorsRecordPtr;
 use crate::game::layouts::RecDaWmMapCreateMapActorsOwnerPtr;
@@ -979,7 +982,7 @@ pub unsafe fn da_wm_map_create_enemy_actors(this: usize) {
                                 0u32,
                                 first.as_mut_ptr()
                             );
-                            let first_id = platform::read_i32(first.as_ptr() as usize + 4);
+                            let first_id = RecDaWmMapCreateEnemyActorsFirstAsPtr::at(first.as_ptr() as usize).unk_4();
                             // observed: `(x + sign(v)) >> 1` / `divw` / `mullw` /
                             // `subf` is the signed `(x + v/2) % v` idiom.
                             publish = (first_id + has / 2) % has;
@@ -1777,7 +1780,7 @@ pub unsafe fn da_wm_map_create_map_actors(this: usize) {
                 flags |= 0xFF;
             }
             if abi_call3!(0x800F_57A0, table, name_id, 0x400) != 0 {
-                let letter = platform::read_u8(name + 1) as i8 as i32 - 0x61;
+                let letter = RecDaWmMapCreateMapActorsName::at(name).unk_1() as i8 as i32 - 0x61;
                 spawned = abi_call4!(
                     0x800F_29F0,
                     0x282,
@@ -1789,12 +1792,12 @@ pub unsafe fn da_wm_map_create_map_actors(this: usize) {
                 spawned = abi_call4!(
                     0x800F_29F0,
                     0x2A5,
-                    platform::read_u8(name + 3).wrapping_sub(0x31),
+                    RecDaWmMapCreateMapActorsName::at(name).unk_3().wrapping_sub(0x31),
                     position.as_ptr() as u32,
                     0
                 );
             } else if abi_call3!(0x800F_57A0, table, name_id, 0x800) != 0 {
-                let digit = platform::read_u8(name + 3) as i8 as i32;
+                let digit = RecDaWmMapCreateMapActorsName::at(name).unk_3() as i8 as i32;
                 // 0x80774304..0x80774320: `andc r0,r29,r0` with r29 = 0x10000
                 // sets bit 16 for every character except the digit `0`.
                 let extra = if digit == 0x30 { 0 } else { 0x1_0000 };
@@ -1814,10 +1817,10 @@ pub unsafe fn da_wm_map_create_map_actors(this: usize) {
         } else {
             // `W` + `S` is the one name pair that skips the whole chain
             // (`0x80774358` jumps straight to the loop tail).
-            let wide_special = first == 0x57 && platform::read_u8(name + 2) == 0x53;
+            let wide_special = first == 0x57 && RecDaWmMapCreateMapActorsName::at(name).unk_2() == 0x53;
             let mut handled = wide_special;
             if first == 0x57 && !wide_special {
-                let selector = platform::read_u8(name + 2) as i8 as i32;
+                let selector = RecDaWmMapCreateMapActorsName::at(name).unk_2() as i8 as i32;
                 let in_table = selector >= 0x30
                     && selector <= 0x58
                     && matches!(
@@ -2077,7 +2080,7 @@ pub unsafe fn run_route_opening_step_80773210(this: usize) -> u32 {
                 crate::platform::in_frame(crate::platform::rel(0x8077_5540u32), || write_cursor_node_position_80775540(first.as_mut_ptr() as usize, this));
                 crate::platform::in_frame(crate::platform::rel(0x8077_5540u32), || write_cursor_node_position_80775540(second.as_mut_ptr() as usize, this));
             }
-            let slot = platform::read_u32(demo.unk_4() as usize + 0x10) as usize;
+            let slot = WmPlayerUnk29cUnk4::at(demo.unk_4() as usize).unk_10() as usize;
             abi_call4!(
                 slot,
                 manager as u32,
@@ -2102,7 +2105,7 @@ pub unsafe fn run_route_opening_step_80773210(this: usize) -> u32 {
                     crate::platform::in_frame(crate::platform::rel(0x8077_5540u32), || write_cursor_node_position_80775540(second.as_mut_ptr() as usize, this));
                 }
                 let slot =
-                    platform::read_u32(demo.unk_4() as usize + 0x10) as usize;
+                    WmPlayerUnk29cUnk4::at(demo.unk_4() as usize).unk_10() as usize;
                 abi_call4!(
                     slot,
                     manager as u32,
@@ -2115,7 +2118,7 @@ pub unsafe fn run_route_opening_step_80773210(this: usize) -> u32 {
             } else if map.unk_6c448() == 7 {
                 // 0x807C_F3B4 = 1.2f; 0x8031_C9B2 is the engine's u8 frame scale.
                 let ratio = 1.2f32 / (platform::read_u8(0x8031_C9B2) as f32);
-                let slot = platform::read_u32(demo.unk_4() as usize + 0x18)
+                let slot = WmPlayerUnk29cUnk4::at(demo.unk_4() as usize).unk_18()
                     as usize;
                 call_f32_u32(slot, ratio, manager as u32);
             }
@@ -2139,7 +2142,7 @@ pub unsafe fn run_route_opening_step_80773210(this: usize) -> u32 {
                     let record = cursor_name(map);
                     abi_call2!(0x800E_FE20, slot_base, record);
                     let slot =
-                        platform::read_u32(demo.unk_4() as usize + 0x14)
+                        WmPlayerUnk29cUnk4::at(demo.unk_4() as usize).unk_14()
                             as usize;
                     abi_call2!(slot, manager as u32, zeros.as_ptr() as u32);
                     map.set_unk_6c448(state);
@@ -2163,7 +2166,7 @@ pub unsafe fn run_route_opening_step_80773210(this: usize) -> u32 {
             let record = cursor_name(map);
             abi_call2!(0x800E_FE20, slot_base, record);
             let slot =
-                platform::read_u32(demo.unk_4() as usize + 0x18) as usize;
+                WmPlayerUnk29cUnk4::at(demo.unk_4() as usize).unk_18() as usize;
             call_f32_u32(slot, ratio, manager as u32);
             if call_f32_u32x2(0x800F_01B0, ratio, slot_base as u32, record as u32) != 0 {
                 if map.list_a_cursor() == map.list_a_count() - 1 {
@@ -2259,7 +2262,7 @@ pub unsafe fn run_route_opening_step_80773210(this: usize) -> u32 {
             } else if map.unk_6c448() == 7 {
                 let ratio = 1.2f32 / (platform::read_u8(0x8031_C9B2) as f32);
                 let slot =
-                    platform::read_u32(demo.unk_4() as usize + 0x18) as usize;
+                    WmPlayerUnk29cUnk4::at(demo.unk_4() as usize).unk_18() as usize;
                 call_f32_u32(slot, ratio, manager as u32);
             }
         }
@@ -2267,7 +2270,7 @@ pub unsafe fn run_route_opening_step_80773210(this: usize) -> u32 {
         0xD => {
             let threshold = platform::read_u16(0x8031_C9B6) as i16 as i32;
             if threshold < map.unk_6c44c() {
-                let slot = platform::read_u32(demo.unk_4() as usize + 0x1C)
+                let slot = WmPlayerUnk29cUnk4::at(demo.unk_4() as usize).unk_1c()
                     as usize;
                 abi_call1!(slot, manager as u32);
                 map.set_unk_6c448(state);
@@ -2278,7 +2281,7 @@ pub unsafe fn run_route_opening_step_80773210(this: usize) -> u32 {
         // Final state: report completion once the engine gate is idle.
         0xF => {
             if demo.unk_74() == 0 {
-                let slot = platform::read_u32(demo.unk_4() as usize + 0x20)
+                let slot = WmPlayerUnk29cUnk4::at(demo.unk_4() as usize).unk_20()
                     as usize;
                 abi_call1!(slot, manager as u32);
                 return 1;

@@ -1,0 +1,11 @@
+{
+  "name": "RecEnterRidingStateTable",
+  "fields": [
+    {
+      "offset": 24,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_18"
+    }
+  ]
+}

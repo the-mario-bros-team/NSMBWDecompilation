@@ -12,6 +12,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::CourseSelectManagerUnk534;
+use crate::game::layouts::WmWordCell;
 use crate::game::layouts::{DBaseActor, DCourseSelectManager, DInfo, DWmDemoActor, DaWmDirector, Obj80429C30, Rec8078dac0Player, Rec8078dc70Course, Rec8078dc70Player, Rec8078e690Player, Rec8078edf0World, Rec8078eee0Arena, Rec8078eee0World, Rec8078f1f0Board, RetDsChrLibGetChildNode, WmDirectorUnk1c0, WmDirectorUnk1c4};
 use super::engine::*;
 
@@ -1503,7 +1505,7 @@ pub unsafe fn run_action_command_8078dc70(this: usize, id: i32, gate: u32) {
                 fn_8078e680(this);
                 player_obj2.set_unk_53e(1);
                 if player_obj2.unk_546() != 0
-                    || platform::read_u8(player_obj2.unk_534() as usize + 0x255) != 0
+                    || CourseSelectManagerUnk534::at(player_obj2.unk_534() as usize).unk_255() != 0
                 {
                     player_obj2.set_unk_545(1);
                 }
@@ -1528,7 +1530,7 @@ pub unsafe fn run_action_command_8078dc70(this: usize, id: i32, gate: u32) {
                 fn_8078e680(this);
                 player_obj5.set_unk_548(1);
                 if player_obj5.unk_546() != 0
-                    || platform::read_u8(player_obj5.unk_534() as usize + 0x255) != 0
+                    || CourseSelectManagerUnk534::at(player_obj5.unk_534() as usize).unk_255() != 0
                 {
                     player_obj5.set_unk_545(1);
                 }
@@ -1539,7 +1541,7 @@ pub unsafe fn run_action_command_8078dc70(this: usize, id: i32, gate: u32) {
                 fn_8078e680(this);
                 player_obj6.set_unk_53f(1);
                 if player_obj6.unk_546() != 0
-                    || platform::read_u8(player_obj6.unk_534() as usize + 0x255) != 0
+                    || CourseSelectManagerUnk534::at(player_obj6.unk_534() as usize).unk_255() != 0
                 {
                     player_obj6.set_unk_545(1);
                 }
@@ -1578,7 +1580,7 @@ pub unsafe fn run_action_command_8078dc70(this: usize, id: i32, gate: u32) {
                 let course = platform::read_u32(0x8042_9F7C) as usize;
                 let course_obj2 = DInfo::at(course);
                 let index = platform::read_u8(0x8042_A24D) as usize;
-                platform::write_u32(course + index * 4 + 0x70, 0xFFFF_FFFF);
+                WmWordCell::at(course + DInfo::OFFSET_UNK_70 + index * 4).set_value(0xFFFF_FFFF);
             }
             0xA5 => {
                 director.set_unk_1b8((0x1E) as i32);

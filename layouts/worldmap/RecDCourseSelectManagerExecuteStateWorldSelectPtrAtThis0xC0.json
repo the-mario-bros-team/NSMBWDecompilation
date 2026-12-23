@@ -1,0 +1,11 @@
+{
+  "name": "RecDCourseSelectManagerExecuteStateWorldSelectPtrAtThis0xC0",
+  "fields": [
+    {
+      "offset": 691,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_2b3"
+    }
+  ]
+}

@@ -11,6 +11,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::RecWriteBoneWorldPositionDestination;
+use crate::game::layouts::RecWriteOffsetPositionDestination;
 use crate::game::layouts::WmByteCell;
 use crate::game::layouts::{DBaseActor, DWmActor, DaWmCastle, FBase};
 use super::engine::*;
@@ -373,8 +375,8 @@ pub unsafe fn write_bone_world_position_8075fb30(actor: usize, destination: usiz
         crate::platform::rel(STR_KOOPA)
     );
     platform::write_u32(destination, position[0]);
-    platform::write_u32(destination + 4, position[1]);
-    platform::write_u32(destination + 8, position[2]);
+    RecWriteBoneWorldPositionDestination::at(destination).set_unk_4(position[1]);
+    RecWriteBoneWorldPositionDestination::at(destination).set_unk_8(position[2]);
     1
 }
 
@@ -406,8 +408,8 @@ pub unsafe fn write_offset_position_8075fb90(destination: usize, actor: usize) {
     let y = body.pos().y() + platform::read_f32(crate::platform::rel(0x8081_4C1C));
     let z = body.pos().z() + platform::read_f32(crate::platform::rel(0x8081_4C20));
     platform::write_f32(destination, x);
-    platform::write_f32(destination + 4, y);
-    platform::write_f32(destination + 8, z);
+    RecWriteOffsetPositionDestination::at(destination).set_unk_4(y);
+    RecWriteOffsetPositionDestination::at(destination).set_unk_8(z);
 }
 
 /// Clears the castle-gate actor's local state and derives its gate state.

@@ -13,6 +13,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::RecDaWmItemCtorTexPat;
 use crate::game::layouts::{RecDaWmItemCtorActor};
 use crate::game::layouts::DaWmItem;
 
@@ -85,11 +86,11 @@ pub unsafe fn da_wm_item_ctor(actor: usize) -> usize {
     // cleared members, the allocator at +0x0C, then the derived vtable.
     let tex_pat = item.tex_pat_anim_addr() as usize;
     platform::write_u32(tex_pat, 0x8032_95D8);
-    platform::write_u32(tex_pat + 4, 0);
-    platform::write_u32(tex_pat + 8, 0);
+    RecDaWmItemCtorTexPat::at(tex_pat).set_unk_4(0);
+    RecDaWmItemCtorTexPat::at(tex_pat).set_unk_8(0);
     abi_call1!(0x8016_A5E0, tex_pat + 0x0C); // mAllocator_c ctor
     platform::write_u32(tex_pat, 0x8032_9548);
-    platform::write_u32(tex_pat + 0x28, 0);
+    RecDaWmItemCtorTexPat::at(tex_pat).set_unk_28(0);
     item.set_unk_208(false);
     item.set_item_type((item.as_d_base_actor().as_d_base().as_f_base().params() & 0xF) as i32);
     actor
