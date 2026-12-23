@@ -636,3 +636,13 @@ pub(crate) const D_WATER_MANAGER_QUERY_POSITION: usize = 0x800E_B930;
 pub(crate) const D_AC_PY_SET_UZU_SPEED_Y: usize = 0x8012_F810;
 /// `dAcPy_c::setUzuSpeedF( float )`.
 pub(crate) const D_AC_PY_SET_UZU_SPEED_F: usize = 0x8012_F8E0;
+/// `dDvd::loader_c::request( const char*, unsigned char, EGG::Heap* )`.
+pub(crate) const LOADER_REQUEST: usize = 0x8008_F1B0;
+/// `dDvd::loader_c::freeResouce( void )`.
+pub(crate) const LOADER_FREE_RESOUCE: usize = 0x8008_F310;
+/// `dActor_c::__ct( void )`.
+pub(crate) const D_ACTOR_CT: usize = 0x8006_4110;
+/// `dScStage_c::getLoopPosX( float )`.
+pub(crate) const D_SC_STAGE_GET_LOOP_POS_X: usize = 0x8010_1AA0;
+/// `daPyMng_c::getEntryNum( void )`.
+pub(crate) const DA_PY_MNG_GET_ENTRY_NUM: usize = 0x8005_FFB0;

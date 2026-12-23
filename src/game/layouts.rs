@@ -19847,6 +19847,18 @@ impl DaEnPuku {
     #[inline] pub unsafe fn set_escape_cooldown(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_ESCAPE_COOLDOWN, v) }
 }
 
+/// `daEnRemoconTorimochi_c` : `dEn_c`
+#[derive(Clone, Copy)]
+pub struct DaEnRemoconTorimochi { pub addr: u32 }
+impl DaEnRemoconTorimochi {
+    pub const SIZE: usize = 0x528;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
+}
+
 /// `daEnRotarionGhost_c` : `dActor_c`
 #[derive(Clone, Copy)]
 pub struct DaEnRotarionGhost { pub addr: u32 }
@@ -122563,6 +122575,11 @@ mod tests {
         assert_eq!(DaEnPuku::OFFSET_SQUASH_PHASE, 0xeb8);
         assert_eq!(DaEnPuku::OFFSET_ATTACK_LATCH, 0xec0);
         assert_eq!(DaEnPuku::OFFSET_ESCAPE_COOLDOWN, 0xec4);
+    }
+
+    #[test]
+    fn da_en_remocon_torimochi_c_layout() {
+        assert_eq!(DaEnRemoconTorimochi::SIZE, 0x528);
     }
 
     #[test]
