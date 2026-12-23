@@ -217,6 +217,8 @@ pub unsafe fn fn_8001fa70(this: usize) {
 /// medium - every load, store and operand is literal, including the reversed
 /// angle order; the virtual slot's role and the sprite records are inferred.
 pub unsafe fn fn_8001fd40(this: usize) {
+    let big_pile = DaEnBigPile::at(this);
+    let body = DBaseActor::at(this);
     let mut position = crate::platform::GuestLocal::new([
         crate::game::layouts::DBaseActor::at(this as usize).pos().x(),
         crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
@@ -238,7 +240,7 @@ pub unsafe fn fn_8001fd40(this: usize) {
         position[0],
         position[1],
         position[2],
-        p32(this + 0x7C),
+        p32(body.matrix_addr() as usize),
     );
 
     // observed: the angles are read back after `0x80064af0`, and the three
@@ -248,27 +250,27 @@ pub unsafe fn fn_8001fd40(this: usize) {
     third[0] = angles[2];
     platform::call2(
         M_MTX_ZROT_M,
-        p32(this + 0x7C),
+        p32(body.matrix_addr() as usize),
         p32(third.as_mut_ptr() as usize),
     );
     let mut second = crate::platform::GuestLocal::new([0u16; 2]);
     second[0] = angles[1];
     platform::call2(
         M_MTX_YROT_M,
-        p32(this + 0x7C),
+        p32(body.matrix_addr() as usize),
         p32(second.as_mut_ptr() as usize),
     );
     let mut first = crate::platform::GuestLocal::new([0u16; 2]);
     first[0] = angles[0];
     platform::call2(
         M_MTX_XROT_M,
-        p32(this + 0x7C),
+        p32(body.matrix_addr() as usize),
         p32(first.as_mut_ptr() as usize),
     );
 
-    platform::call2(SCN_LEAF_SET_LOCAL_MTX, p32(this + 0x544), p32(this + 0x7C));
-    platform::call2(SCN_LEAF_SET_SCALE, p32(this + 0x544), p32(this + 0xDC));
-    platform::call2(SCN_LEAF_CALC, p32(this + 0x544), 0);
+    platform::call2(SCN_LEAF_SET_LOCAL_MTX, p32(big_pile.unk_544_addr() as usize), p32(body.matrix_addr() as usize));
+    platform::call2(SCN_LEAF_SET_SCALE, p32(big_pile.unk_544_addr() as usize), p32(body.scale().addr as usize));
+    platform::call2(SCN_LEAF_CALC, p32(big_pile.unk_544_addr() as usize), 0);
 }
 
 /// Returns the summed live count of the three twelve-slot scene tables.
