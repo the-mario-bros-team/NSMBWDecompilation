@@ -1,18 +1,24 @@
-//! `daEnOPNeedleD_c`: 1 function.
-//!
-//! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! daEnOPNeedleD_c: the down needle variant of the OP needle family, unit src/enemies/op_needle_d.rs (segment d_enemiesNP).
+//! Its base is dEn_c: the constructor calls the dEn_c base routine.
+//! The file holds one allocating constructor. It builds the same header and element array as the other OP needle and OP constructors.
+//! State and update code are not in this file.
+//! Start with da_en_op_needle_d_c_class_init, the only function.
 
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use super::common_ag::*;
+use crate::platform::rel;
+
+/// `sStateMethodUsr_FI_c::__ct( sStateIDChkIf_c&, sStateFctIf_c&, const sStateIDIf_c& )`.
+const S_STATE_METHOD_USR_FI_CT: usize = 0x8015_FC90;
 
 
-/// Allocating constructor of the `0x4CE0`-byte variant of the container.
-///
-/// Identical to [`da_en_op_needle_l_c_class_init`] up to the `+0x6F8` container; the differences
-/// are the allocation size and the final vtable `0x80B5C9E4`. Only the first
-/// `0xA4`-byte node at `+0x4C30` is initialised.
+/// Allocates the object block, runs the base actor constructor on it, and installs the class
+/// vtable. It builds the shared header with the heap, the model, the grid control words, the state
+/// method, the background collision object and the second heap, then builds the element array. It
+/// then installs the final vtable and constructs the first node of the trailing sub-object. Returns
+/// the new object, or zero when the allocation fails.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ad6880` at `0x80AD6880` (288 bytes)
@@ -31,40 +37,40 @@ use crate::game::enemies::*;
 /// # Confidence
 /// high - the size, the shared header and the final vtable are literal.
 pub unsafe fn da_en_op_needle_d_c_class_init() -> usize {
-    let actor = call1(EN80_FN_801628C0, 0x4CE0) as usize;
+    let actor = call1(F_BASE_NW, 0x4CE0) as usize;
     if actor != 0 {
-        call1(EN80_FN_80094E80, actor as u32);
-        platform::write_u32(actor + 0x60, crate::platform::rel(EN80_VT_80B5C250));
-        call1(EN80_FN_80069020, (actor + 0x524) as u32);
+        call1(D_EN_CT, actor as u32);
+        platform::write_u32(actor + 0x60, rel(EN80_VT_80B5C250));
+        call1(D_HEAP_ALLOCATOR_CT, (actor + 0x524) as u32);
         platform::write_u32(actor + 0x540, 0);
-        call1(EN80_FN_8016A2F0, (actor + 0x544) as u32);
+        call1(SMDL_CT, (actor + 0x544) as u32);
         platform::write_u32(actor + 0x560, 0);
-        platform::write_u32(actor + 0x564, crate::platform::rel(EN80_PTR_80B575B8));
-        platform::write_u32(actor + 0x568, crate::platform::rel(EN80_PTR_80B56E48));
-        platform::write_u32(actor + 0x56C, crate::platform::rel(EN80_PTR_80B575E8));
-        platform::write_u32(actor + 0x570, crate::platform::rel(EN80_PTR_80B57600));
+        platform::write_u32(actor + 0x564, rel(EN80_PTR_80B575B8));
+        platform::write_u32(actor + 0x568, rel(EN80_PTR_80B56E48));
+        platform::write_u32(actor + 0x56C, rel(EN80_PTR_80B575E8));
+        platform::write_u32(actor + 0x570, rel(EN80_PTR_80B57600));
         platform::write_u32(actor + 0x574, (actor + 0x564) as u32);
         platform::write_u32(actor + 0x578, 0);
         call4(
-            EN80_FN_8015FC90,
+            S_STATE_METHOD_USR_FI_CT,
             (actor + 0x57C) as u32,
             (actor + 0x568) as u32,
             (actor + 0x56C) as u32,
             EN80_CB_80377A04,
         );
-        platform::write_u32(actor + 0x564, crate::platform::rel(EN80_PTR_80B57588));
-        call1(EN80_FN_8007F7A0, (actor + 0x5DC) as u32);
-        call1(EN80_FN_80069020, (actor + 0x6DC) as u32);
+        platform::write_u32(actor + 0x564, rel(EN80_PTR_80B57588));
+        call1(D_BG_CTR_CT, (actor + 0x5DC) as u32);
+        call1(D_HEAP_ALLOCATOR_CT, (actor + 0x6DC) as u32);
         call5(
-            EN80_FN_802DC9A0,
+            CONSTRUCT_ARRAY,
             (actor + 0x6F8) as u32,
-            crate::platform::rel(EN65_FN_80AD5050),
-            crate::platform::rel(EN65_FN_80AD51C0),
+            rel(EN65_FN_80AD5050),
+            rel(EN65_FN_80AD51C0),
             0x2290,
             2,
         );
-        platform::write_u32(actor + 0x60, crate::platform::rel(EN80_VT_80B5C9E4));
-        call1(EN80_FN_8008C200, (actor + 0x4C30) as u32);
+        platform::write_u32(actor + 0x60, rel(EN80_VT_80B5C9E4));
+        call1(D_CC_CT, (actor + 0x4C30) as u32);
     }
     actor
 }

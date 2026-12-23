@@ -1,17 +1,18 @@
-//! `daEnMadopu_c`: 1 function.
-//!
-//! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! daEnMadopu_c: the madopu enemy actor, unit src/enemies/madopu.rs (segment d_enemiesNP).
+//! Its base is dEn_c: the constructor calls the dEn_c base routine.
+//! The file holds one allocating constructor; the other setup is in the entry step outside this file.
+//! Start with da_en_madopu_c_class_init, the only function.
 
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use super::common_ag::*;
+use crate::platform::rel;
 
 
-/// Allocates a `0x528`-byte actor and installs class vtable `0x80B57AA8`.
-///
-/// Only the base constructor and the class word are written by this body; the
-/// rest of the setup happens in the actor's `Entry` step.
+/// Allocates the actor block, runs the base actor constructor on it, and stores the class vtable
+/// word in the object header. Returns the new actor, or zero when the allocator fails. The rest of
+/// the setup happens later in the actor's entry step.
 ///
 /// # Original
 /// - Ghidra: `FUN_80abd000` at `0x80ABD000` (76 bytes)
@@ -30,10 +31,10 @@ use crate::game::enemies::*;
 /// # Confidence
 /// high - the size, the vtable and both calls are literal.
 pub unsafe fn da_en_madopu_c_class_init() -> usize {
-    let object = call1(FN_801628C0, 0x528) as usize;
+    let object = call1(F_BASE_NW, 0x528) as usize;
     if object != 0 {
-        call1(FN_80094E80, object as u32);
-        platform::write_u32(object + 0x60, crate::platform::rel(W101_VT_80B57AA8));
+        call1(D_EN_CT, object as u32);
+        platform::write_u32(object + 0x60, rel(W101_VT_80B57AA8));
     }
     object
 }

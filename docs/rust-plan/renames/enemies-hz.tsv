@@ -770,3 +770,7 @@
 0x806F51C0	daMegaHammer_c::draw	slot +0x2C of the vtable at 0x808014C0
 0x806F51F0	daMegaHammer_c::preDraw	slot +0x30 of the vtable at 0x808014C0
 0x80A9D990	daEnKanitama_c::postDraw	slot +0x34 of the vtable at 0x80B524DC
+0x80A8BA50	daEnIwao_c::create	slot +0x8 of the vtable at 0x80B4F2D8
+0x80ABD000	daEnMadopu_c::create	slot +0x8 of the vtable at 0x80B57A90
+0x80AAB210	daEnMagnumKild_c::postDraw	slot +0x34 of the vtable at 0x80B53FFC
+0x80AD6380	daEnOPNeedleL_c::postDraw	slot +0x34 of the vtable at 0x80B5C6BC

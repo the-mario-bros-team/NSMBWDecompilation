@@ -1,14 +1,17 @@
-//! `daEnHelpos_c`: 1 function.
-//!
-//! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! daEnHelpos_c: the helpos enemy actor, unit src/enemies/helpos.rs (segment d_enemiesNP).
+//! Its base is dEn_c: the constructor calls the dEn_c base routine.
+//! The file holds one allocating constructor and no state or update code.
+//! Start with alloc_hanachan_actor; the Rust doc comment names the class daEnHanachan_c, which the file name does not match.
 
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use super::common_ag::*;
+use crate::platform::rel;
 
 
-/// Allocates and constructs one `daEnHanachan_c` actor (size `0x528`).
+/// Allocates the actor block, runs the base actor constructor on it, and stores the class vtable
+/// word in the object header. Returns the new actor, or zero when the allocation fails.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a73260` at `0x80A73260` (76 bytes)
@@ -27,9 +30,9 @@ use crate::game::enemies::*;
 /// # Confidence
 /// high - allocation size, constructor and vtable `0x80B4B4E4` are explicit.
 pub unsafe fn alloc_hanachan_actor() -> usize {
-    let base = call1(FN_801628C0, 0x528) as usize;
+    let base = call1(F_BASE_NW, 0x528) as usize;
     if base != 0 {
-        call1(FN_80094E80, base as u32);
+        call1(D_EN_CT, base as u32);
         platform::write_u32(base + 0x60, crate::platform::rel(0x80B4_B4E4));
     }
     base

@@ -1,28 +1,20 @@
-//! `daEnMagnumKild_c`: 1 function.
-//!
-//! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! daEnMagnumKild_c: the magnum kild enemy actor, unit src/enemies/magnum_kild.rs (segment d_enemiesNP).
+//! Its base is dEn_c: the constructor calls the dEn_c base routine.
+//! The file holds one allocating constructor that builds the models, animation and the two sub-object arrays.
+//! Its state, update and draw code is not in this file.
+//! Start with alloc_killer_actor, the only function.
 
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use super::common_ag::*;
+use crate::platform::rel;
 
 
-/// Allocates and constructs one `daEnKiller_c` actor (size `0xE48`).
-///
-/// Besides the usual class vtable (`0x80B54118`) and sub-objects, this
-/// constructor zeroes a fifteen-word block at `+0x550..+0x58C` and builds two
-/// fixed-capacity containers with [`FN_802DC9A0`]:
-///
-/// | offset | element size | count | constructor | destructor |
-/// |---|---:|---:|---|---|
-/// | `+0x60C` | `0x40` | `0x10` | `0x80169CD0` | `0x80169D20` |
-/// | `+0xBB8` | `0x0C` | `0x10` | `0x80A2FC50` | `0x80A00200` |
-/// | `+0xC90` | `0x0C` | `0x10` | `0x80A2FC50` | `0x80A00200` |
-///
-/// The Ghidra output expands the first zero-fill into a partially unrolled
-/// eight-word loop; the net effect is exactly fifteen zero words, reproduced
-/// here as a range loop.
+/// Allocates the actor block, runs the base actor constructor on it, and installs the class vtable.
+/// It then sets up the heap, clears a block of counters, constructs the model, animation and bounds
+/// objects, and builds three fixed-size arrays of sub-objects. Returns the new actor, or zero when
+/// the allocation fails.
 ///
 /// # Original
 /// - Ghidra: `FUN_80aab210` at `0x80AAB210` (428 bytes)
@@ -43,11 +35,11 @@ use crate::game::enemies::*;
 /// high - allocation size, vtable, offsets and constructor arguments are
 /// explicit; class identity comes from the adjacent `daEnKiller_c` table.
 pub unsafe fn alloc_killer_actor() -> usize {
-    let base = call1(FN_801628C0, 0xE48) as usize;
+    let base = call1(F_BASE_NW, 0xE48) as usize;
     if base != 0 {
-        call1(FN_80094E80, base as u32);
+        call1(D_EN_CT, base as u32);
         platform::write_u32(base + 0x60, crate::platform::rel(0x80B5_4118));
-        call1(FN_80069020, (base + 0x528) as u32);
+        call1(D_HEAP_ALLOCATOR_CT, (base + 0x528) as u32);
         platform::write_u32(base + 0x544, 0);
         platform::write_u32(base + 0x548, 0);
         platform::write_u32(base + 0x54C, 0);
@@ -56,21 +48,21 @@ pub unsafe fn alloc_killer_actor() -> usize {
             platform::write_u32(base + off, 0);
             off += 4;
         }
-        call1(FN_80169CD0, (base + 0x58C) as u32);
-        call1(FN_80169CD0, (base + 0x5CC) as u32);
+        call1(MDL_CT, (base + 0x58C) as u32);
+        call1(MDL_CT, (base + 0x5CC) as u32);
         call5(
-            FN_802DC9A0,
+            CONSTRUCT_ARRAY,
             (base + 0x60C) as u32,
             0x8016_9CD0,
             0x8016_9D20,
             0x40,
             0x10,
         );
-        call1(FN_80168D10, (base + 0xA0C) as u32);
+        call1(FANM_CT, (base + 0xA0C) as u32);
         platform::write_u32(base + 0xA0C, crate::platform::rel(0x80B3_30E0));
-        call1(FN_8007F7A0, (base + 0xA60) as u32);
+        call1(D_BG_CTR_CT, (base + 0xA60) as u32);
         call5(
-            FN_802DC9A0,
+            CONSTRUCT_ARRAY,
             (base + 0xBB8) as u32,
             crate::platform::rel(0x80A2_FC50),
             crate::platform::rel(0x80A0_0200),
@@ -78,7 +70,7 @@ pub unsafe fn alloc_killer_actor() -> usize {
             0x10,
         );
         call5(
-            FN_802DC9A0,
+            CONSTRUCT_ARRAY,
             (base + 0xC90) as u32,
             crate::platform::rel(0x80A2_FC50),
             crate::platform::rel(0x80A0_0200),
