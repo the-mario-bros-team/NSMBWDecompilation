@@ -9162,7 +9162,7 @@ pub unsafe fn fn_801d3e30(list: usize, node: usize, base: u32, size: u32, flag: 
     platform::write_u32((base as usize).wrapping_sub(0x0C), (right_edge - base as usize) as u32);
     platform::write_u32((base as usize).wrapping_sub(8), 0);
     platform::write_u32((base as usize).wrapping_sub(4), 0);
-    let tag = platform::read_u32(list + 0x10) & 0xFF | len;
+    let tag = u32::from(platform::read_u16(list + 0x10)) & 0xFF | len;
     platform::write_u16((base as usize).wrapping_sub(0x0E), tag as u16);
     let inner = platform::read_u32(list + 0x0C);
     platform::write_u32((base as usize).wrapping_sub(8), inner);

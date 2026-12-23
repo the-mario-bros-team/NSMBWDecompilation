@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
 
 
 /// Constructs a `daLiftZenShiroYogan_c` lift actor (`0x890` bytes).
@@ -42,7 +43,7 @@ pub unsafe fn fn_806e7870() -> usize {
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
         abi_call1!(0x8006_6FC0, actor);
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x807F_DAC8));
+        platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(0x807F_DAC8));
         abi_call1!(0x8006_9020, actor + 0x3EC);
         platform::write_u32(actor + 0x408, 0);
         // unknown: 0x8016A2F0 initialises an embedded animation sub-object.

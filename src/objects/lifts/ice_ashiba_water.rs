@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
 
 
 /// Clears the per-frame record and switches to the reach state when it is hit.
@@ -425,7 +426,7 @@ pub unsafe fn fn_80691f30(actor: usize) {
 /// `0x807481B0` confirms the "fast-forward N frames" role.
 pub unsafe fn fn_80691f90(actor: usize, frames: i32) {
     platform::write_u8(actor + 0x506, 1);
-    let vtable = platform::read_u32(actor + 0x60) as usize;
+    let vtable = platform::read_u32(actor + DBase::OFFSET_VPTR) as usize;
     let update = platform::read_u32(vtable + 0xE4) as usize;
     let mut remaining = frames;
     while remaining != 0 {

@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
 
 
 /// Loads the `circle_ground` model selected by the actor's variant index.
@@ -106,7 +107,7 @@ pub unsafe fn fn_80681600() -> usize {
 
     // observed: the lost `this` argument of the shared base constructor.
     abi_call1!(0x8006_6FC0, object);
-    platform::write_u32(object + 0x60, crate::platform::rel(0x807E_CFC8));
+    platform::write_u32(object + DBase::OFFSET_VPTR, crate::platform::rel(0x807E_CFC8));
 
     abi_call1!(0x800D_B6F0, object + 0x3E4);
     abi_call1!(0x8006_9020, object + 0x458);

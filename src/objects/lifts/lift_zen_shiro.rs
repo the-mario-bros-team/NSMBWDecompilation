@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
 
 
 /// Follows the captured actor and switches to the `Vanish` descriptor when it
@@ -496,7 +497,7 @@ pub unsafe fn fn_806e5ac0() -> usize {
         // observed: the C prints `func_0x80066fc0()`; the base constructor takes
         // the new object in r3.
         abi_call1!(0x8006_6FC0, actor);
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x807F_D580));
+        platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(0x807F_D580));
         abi_call1!(0x8006_9020, actor + 0x3D0);
         platform::write_u32(actor + 0x3EC, 0);
         abi_call1!(0x8016_9CD0, actor + 0x3F0);

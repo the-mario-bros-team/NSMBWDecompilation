@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::boot_scene::*;
+use crate::game::layouts::{DScBoot, DScene};
 
 
 /// Loads `save_icon.bti`, or routes the boot scene to the error fade.
@@ -83,18 +84,20 @@ pub unsafe fn load_save_icon(boot: usize) {
 /// # Confidence
 /// high - every store and both state-manager argument lists are visible.
 pub unsafe fn dsc_boot_construct(boot: usize) {
+    let boot_view = DScBoot::at(boot);
+    let scene_base = DScene::at(boot);
     // observed: iVar1 = FUN_802dcd6c(); FUN_800e19b0(); -- r3 is the object.
     let _ = platform::call1(FN_800E19B0, boot as u32);
 
-    write_word(boot, 0x60, VTABLE_BOOT_BASE);
+    platform::write_u32(boot + DScene::OFFSET_VPTR, VTABLE_BOOT_BASE);
 
     // First interface group at +0x74 and its state manager at +0x8C.
-    write_word(boot, 0x74, VTABLE_BOOT_IFACE_200);
-    write_word(boot, 0x78, VTABLE_SHARED_IFACE);
-    write_word(boot, 0x7C, VTABLE_BOOT_IFACE_230);
-    write_word(boot, 0x80, VTABLE_BOOT_IFACE_248);
-    write_word(boot, 0x84, boot as u32);
-    write_word(boot, 0x88, 0);
+    boot_view.set_state_iface_vtable(VTABLE_BOOT_IFACE_200);
+    boot_view.set_unk_78(VTABLE_SHARED_IFACE);
+    boot_view.set_unk_7c(VTABLE_BOOT_IFACE_230);
+    boot_view.set_unk_80(VTABLE_BOOT_IFACE_248);
+    boot_view.set_unk_84(boot as u32);
+    boot_view.set_unk_88(0);
     let _ = platform::call4(
         FN_8015FC90,
         (boot + 0x8C) as u32,
@@ -104,13 +107,13 @@ pub unsafe fn dsc_boot_construct(boot: usize) {
     );
 
     // Second interface group at +0xB0 and its state manager at +0xC8.
-    write_word(boot, 0x74, VTABLE_BOOT_IFACE);
-    write_word(boot, 0xB0, VTABLE_BOOT_IFACE_200);
-    write_word(boot, 0xB4, VTABLE_SHARED_IFACE);
-    write_word(boot, 0xB8, VTABLE_BOOT_IFACE_230);
-    write_word(boot, 0xBC, VTABLE_BOOT_IFACE_248);
-    write_word(boot, 0xC0, boot as u32);
-    write_word(boot, 0xC4, 0);
+    boot_view.set_state_iface_vtable(VTABLE_BOOT_IFACE);
+    boot_view.set_reset_iface_vtable(VTABLE_BOOT_IFACE_200);
+    boot_view.set_unk_b4(VTABLE_SHARED_IFACE);
+    boot_view.set_unk_b8(VTABLE_BOOT_IFACE_230);
+    boot_view.set_unk_bc(VTABLE_BOOT_IFACE_248);
+    boot_view.set_unk_c0(boot as u32);
+    boot_view.set_unk_c4(0);
     let _ = platform::call4(
         FN_8015FC90,
         (boot + 0xC8) as u32,
@@ -119,8 +122,8 @@ pub unsafe fn dsc_boot_construct(boot: usize) {
         BOOT_STATE_RESET_WAIT,
     );
 
-    write_word(boot, 0xB0, VTABLE_BOOT_IFACE);
-    write_word(boot, 0x70, G_SCENE_STATE as u32);
+    boot_view.set_reset_iface_vtable(VTABLE_BOOT_IFACE);
+    scene_base.set_unk_70(G_SCENE_STATE as u32);
     write_global_word(G_BOOT_OBJECT, boot as u32);
 }
 
@@ -147,10 +150,11 @@ pub unsafe fn dsc_boot_construct(boot: usize) {
 /// # Confidence
 /// high - the task-list call and both virtual slots are explicit.
 pub unsafe fn dsc_boot_update(boot: usize) -> u32 {
+    let boot_view = DScBoot::at(boot);
     // observed: FUN_8015f620(unaff_r13 - 0x5328, param_1);
     let _ = platform::call2(FN_8015F620, G_TASK_LIST as u32, boot as u32);
     let _ = vcall0(boot + 0xB0, 0x10);
-    if read_byte(boot, 0x103) == 0 {
+    if boot_view.reset_started() == 0 {
         let _ = vcall0(boot + 0x74, 0x10);
     }
     1
@@ -177,14 +181,15 @@ pub unsafe fn dsc_boot_update(boot: usize) -> u32 {
 /// # Confidence
 /// high - four stores and two calls, all observed.
 pub unsafe fn dsc_boot_begin_reset(boot: usize) {
+    let boot_view = DScBoot::at(boot);
     // +0x103: reset started; +0x101: controller-ready latch.
-    write_byte(boot, 0x103, 1);
+    boot_view.set_reset_started(1);
     write_global_byte(G_RESET_FLAG, 0);
     let _ = platform::call1(FN_800B0DB0, 0);
     // 0x1E is the 30-frame poll delay passed to the controller helper.
     let polled = platform::call1(FN_800B0A90, 0x1E);
-    write_byte(boot, 0x104, polled as u8);
-    write_byte(boot, 0x101, 0);
+    boot_view.set_poll_result(polled as u8);
+    boot_view.set_controller_ready(0);
 }
 
 /// Reset-phase update: waits for the controller, then fades or finishes.
@@ -200,7 +205,7 @@ pub unsafe fn dsc_boot_begin_reset(boot: usize) {
 /// * While `+0x104` is zero, re-polls `0x800B0A90(0x1E)`.
 /// * Once polled, waits for `0x80108330` to report the controller ready and
 ///   sets `+0x101`.
-/// * When the player manager has a player, `+0xFC` is live and its `+0x208`
+/// * When the player manager reports no player, `+0xFC` is live and its `+0x208`
 ///   byte is set: optionally resets the save-progress object, then either
 ///   requests `ResetFadeIn` (`+0x105 == 0`) or runs `0x8015CB20`, requests
 ///   `ProcEnd`, clears the save handle and returns to `ResetWait`.
@@ -213,29 +218,30 @@ pub unsafe fn dsc_boot_begin_reset(boot: usize) {
 /// high - the control flow is complete. The call to `0x8015CB20` is kept by
 /// address because its body is not translated in this pass.
 pub unsafe fn dsc_boot_update_reset(boot: usize) {
-    if read_byte(boot, 0x104) == 0 {
+    let boot_view = DScBoot::at(boot);
+    if boot_view.poll_result() == 0 {
         // 0x1E is the 30-frame poll delay; +0x104 holds the polled value.
         let polled = platform::call1(FN_800B0A90, 0x1E);
-        write_byte(boot, 0x104, polled as u8);
+        boot_view.set_poll_result(polled as u8);
         return;
     }
 
-    if read_byte(boot, 0x101) == 0 {
+    if boot_view.controller_ready() == 0 {
         let system = call0_r(FN_80107F10);
         if platform::call1(FN_80108330, system) != 0 {
-            write_byte(boot, 0x101, 1);
+            boot_view.set_controller_ready(1);
         }
     }
 
-    if read_byte(boot, 0x101) == 0 {
+    if boot_view.controller_ready() == 0 {
         return;
     }
 
     let manager = read_global_word(G_PLAYER_MANAGER) as usize;
     let players = vcall0(manager, 0x10);
-    let save_object = read_word(boot, 0xFC) as usize;
+    let save_object = boot_view.unk_fc() as usize;
 
-    if positive_test(players)
+    if players == 0
         && save_object != 0
         && read_byte(save_object, 0x208) != 0
     {
@@ -245,14 +251,14 @@ pub unsafe fn dsc_boot_update_reset(boot: usize) {
             let _ = platform::call2(FN_8010E490, progress as u32, 0);
         }
 
-        if read_byte(boot, 0x105) == 0 {
+        if boot_view.unk_105() == 0 {
             change_state(boot + 0xB0, BOOT_STATE_RESET_FADE_IN);
         } else {
             // unknown: 0x8015CB20 body is not translated here.
             let _ = platform::call1(FN_8015CB20, boot as u32);
             change_state(boot + 0x74, BOOT_STATE_PROC_END);
 
-            let window = read_word(boot, 0xF4) as usize;
+            let window = boot_view.unk_f4() as usize;
             let _ = platform::call2(
                 FN_8010C780,
                 read_global_word(G_SAVE_BANNER_HANDLE),
@@ -291,6 +297,7 @@ pub unsafe fn dsc_boot_update_reset(boot: usize) {
 /// medium - the event addresses and branches are exact, but the two virtual
 /// queries return an opaque word that is only tested for zero.
 pub unsafe fn dsc_boot_update_controller_info(boot: usize) {
+    let boot_view = DScBoot::at(boot);
     let system = call0_r(FN_80107F10);
     let _ = platform::call1(FN_80108230, system);
 
@@ -303,12 +310,12 @@ pub unsafe fn dsc_boot_update_controller_info(boot: usize) {
         iface = vcall0(boot + 0x74, 0x28) as usize;
         event = vcall1(iface, 0x14, BOOT_STATE_CONTROLLER_INFO_4);
         if event == 0 {
-            write_byte(boot, 0x104, 0);
+            boot_view.set_poll_result(0);
             return;
         }
     }
 
-    write_byte(boot, 0x101, 0);
+    boot_view.set_controller_ready(0);
 
     // observed 0x8015C970..0x8015C9A8: the interface is re-opened (+0x74 slot
     // 0x28) and the 0x80377548 event re-queried; that fresh value is tested.
@@ -318,17 +325,17 @@ pub unsafe fn dsc_boot_update_controller_info(boot: usize) {
     if save_event != 0 {
         let progress = read_global_word(G_SAVE_PROGRESS) as usize;
         let _ = platform::call2(FN_8010E490, progress as u32, 0);
-        write_byte(read_word(boot, 0xFC) as usize, 0x209, 1);
-        write_byte(read_word(boot, 0xF0) as usize, 0x209, 0);
+        write_byte(boot_view.unk_fc() as usize, 0x209, 1);
+        write_byte(boot_view.unk_f0() as usize, 0x209, 0);
         change_state(boot + 0x74, BOOT_STATE_CONTROLLER_INFO_2);
     } else {
-        write_byte(read_word(boot, 0xFC) as usize, 0x209, 0);
+        write_byte(boot_view.unk_fc() as usize, 0x209, 0);
         change_state(boot + 0x74, BOOT_STATE_NAND_COMMAND_END);
     }
 
-    write_word(boot, 0x108, 0);
-    write_word(boot, 0x10C, 0);
-    write_byte(boot, 0x104, 0);
+    boot_view.set_unk_108(0);
+    boot_view.set_unk_10c(0);
+    boot_view.set_poll_result(0);
 }
 
 /// Clears the reset latch and rebinds scale `f32` on the save/controller
@@ -359,11 +366,12 @@ pub unsafe fn dsc_boot_update_controller_info(boot: usize) {
 /// high for the flow and addresses; medium for the object role
 /// (`+0x1F4` is only described by this call site).
 pub unsafe fn fn_8015c630(boot: usize) {
+    let boot_view = DScBoot::at(boot);
     let scale = read_f32_abs(F32_SDA2_5490) as f64;
 
-    write_byte(boot, 0x103, 0);
+    boot_view.set_reset_started(0);
 
-    let resource = read_word(boot, 0xF0) as usize;
+    let resource = boot_view.unk_f0() as usize;
     // observed: 500 decimal = 0x1F4.
     let object = read_word(resource, 0x1F4) as usize;
     call_f64_u32(FN_801637D0, scale, read_word(object, 0));

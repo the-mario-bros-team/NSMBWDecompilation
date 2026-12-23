@@ -17,6 +17,9 @@ use crate::platform;
 /// Offset of the state manager inside `dActorState_c` / `dActorMultiState_c`.
 pub(crate) const STATE_MGR: usize = 0x394;
 
+/// Offset of the vtable pointer in every `fBase_c`.
+pub(crate) const VPTR: usize = 0x60;
+
 /// Address of the virtual method at `slot` of the object whose vtable pointer
 /// is at `object + vptr_offset`.
 ///
@@ -315,3 +318,7 @@ pub(crate) const EFFECT_DT: usize = 0x802D_7B20;
 pub(crate) const CONSTRUCT_ARRAY: usize = 0x802D_C9A0;
 /// `abs`.
 pub(crate) const ABS: usize = 0x802D_E514;
+/// `daEnDfpakkun_c::__ct( void )`.
+pub(crate) const DA_EN_DFPAKKUN_CT: usize = 0x8002_81C0;
+/// `daYoshi_c::getTongueTipMtx( mMtx_c* )`.
+pub(crate) const DA_YOSHI_GET_TONGUE_TIP_MTX: usize = 0x8015_2480;

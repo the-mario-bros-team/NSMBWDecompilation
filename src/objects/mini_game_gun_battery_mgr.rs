@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
 
 
 /// Allocates the `0x398`-byte object and constructs it.
@@ -64,7 +65,7 @@ pub unsafe fn fn_806f8a70() -> usize {
 /// recorded for [`fn_80720630`].
 pub unsafe fn fn_806f8ad0(this: usize) -> usize {
     platform::call1(0x8006_4110, this as u32);
-    platform::write_u32(this + 0x60, crate::platform::rel(0x8080_2530));
+    platform::write_u32(this + DBase::OFFSET_VPTR, crate::platform::rel(0x8080_2530));
     platform::write_u32(crate::platform::rel(0x8082_ED60), abi_call4!(0x8016_2B00, 0x164, this, 0, 0));
     this
 }

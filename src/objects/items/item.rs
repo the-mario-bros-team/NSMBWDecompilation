@@ -7,6 +7,7 @@
 
 use crate::game::enemies::*;
 use crate::game::layouts::{DActor, DBaseActor, DEn, DaEnItem};
+use crate::game::layouts::DBase;
 
 /// Sound ids.
 const SE_ITEM_BURST: u32 = 0x259;
@@ -3141,7 +3142,7 @@ pub unsafe fn fn_80a85650(this: usize) -> u32 {
         fn_80a863d0(this);
         let target = call1(W145_FN_8005FB90, slot as u32) as usize;
         if target != 0 {
-            let vtable = platform::read_u32(target + 0x60) as usize;
+            let vtable = platform::read_u32(target + DBase::OFFSET_VPTR) as usize;
             let slot_fn = platform::read_u32(vtable + 0x3D8) as usize;
             call3(slot_fn, target as u32, 0, 0x294);
         }
@@ -3902,7 +3903,7 @@ pub unsafe fn fn_80a83de0() -> usize {
     let base = call1(FN_801628C0, 0x0E68) as usize;
     if base != 0 {
         call1(FN_80094E80, base as u32);
-        platform::write_u32(base + 0x60, crate::platform::rel(W128_VT_80B4E530));
+        platform::write_u32(base + DBase::OFFSET_VPTR, crate::platform::rel(W128_VT_80B4E530));
 
         call1(FN_80069020, (base + 0x524) as u32);
         platform::write_u32(base + 0x540, 0);

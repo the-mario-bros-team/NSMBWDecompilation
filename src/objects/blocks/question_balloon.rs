@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::worldmap::*;
+use crate::game::layouts::DBase;
 
 
 /// Plays the balloon-burst effect and marks the object as finished.
@@ -175,7 +176,7 @@ pub unsafe fn fn_801102d0(object: usize) -> u32 {
         let player = platform::call1(FUN_8005F900, word & 0xF) as usize;
         // observed: the vtable pointer lives at +0x60, so this is not a plain
         // first-word dispatch.
-        let vtable = platform::read_u32(player + 0x60) as usize;
+        let vtable = platform::read_u32(player + DBase::OFFSET_VPTR) as usize;
         let entry = platform::read_u32(vtable + 0xE8) as usize;
         platform::call2(entry, player as u32, 0xFFFF_FFFF)
     } else {

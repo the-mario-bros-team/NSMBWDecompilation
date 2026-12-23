@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::DBase;
 
 
 /// State entry: decodes the `+0x8DC` mode word into three tables, probes the
@@ -153,11 +154,11 @@ pub unsafe fn fn_80a44830() -> usize {
     let actor = call1(EN59_FN_801628C0, 0x8E8) as usize;
     if actor != 0 {
         call1(EN59_FN_80094E80, actor as u32);
-        platform::write_u32(actor + 0x60, EN59_VT_80301EA8);
+        platform::write_u32(actor + DBase::OFFSET_VPTR, EN59_VT_80301EA8);
         call1(EN59_FN_8007F7A0, (actor + 0x534) as u32);
-        platform::write_u32(actor + 0x60, crate::platform::rel(EN59_VT_80B3A828));
+        platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(EN59_VT_80B3A828));
         call1(EN59_FN_800145B0, (actor + 0x698) as u32);
-        platform::write_u32(actor + 0x60, EN59_VT_80302D78);
+        platform::write_u32(actor + DBase::OFFSET_VPTR, EN59_VT_80302D78);
         call1(EN59_FN_80069020, (actor + 0x74C) as u32);
         platform::write_u32(actor + 0x768, 0);
         call1(EN59_FN_80169CD0, (actor + 0x76C) as u32);
@@ -173,7 +174,7 @@ pub unsafe fn fn_80a44830() -> usize {
         call1(EN59_FN_8016A5E0, (actor + 0x8A8) as u32);
         platform::write_u32(actor + 0x89C, EN59_VT_80329578);
         platform::write_u32(actor + 0x8C4, 0);
-        platform::write_u32(actor + 0x60, crate::platform::rel(EN59_VT_80B40DCC));
+        platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(EN59_VT_80B40DCC));
     }
     actor
 }

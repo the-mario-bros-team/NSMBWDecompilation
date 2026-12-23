@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::DBase;
 
 
 /// Allocates the `0x548`-byte `lift_trampoline` actor and installs class
@@ -36,7 +37,7 @@ pub unsafe fn fn_80ab9a30() -> usize {
     let object = call1(FN_801628C0, 0x548) as usize;
     if object != 0 {
         call1(FN_80064110, object as u32);
-        platform::write_u32(object + 0x60, crate::platform::rel(W101_VT_80B56980));
+        platform::write_u32(object + DBase::OFFSET_VPTR, crate::platform::rel(W101_VT_80B56980));
         call1(FN_80069020, (object + 0x394) as u32);
         platform::write_u32(object + 0x3B0, 0);
         call1(FN_80169CD0, (object + 0x3B4) as u32);
@@ -280,7 +281,7 @@ pub unsafe fn fn_80ab9fe0(actor: usize) -> u32 {
     while node != 0 {
         let owner = platform::read_u32(node + 4) as usize;
         if owner != 0 && platform::read_u8(owner + 0x38C) == 1 {
-            let vtable = platform::read_u32(owner + 0x60) as usize;
+            let vtable = platform::read_u32(owner + DBase::OFFSET_VPTR) as usize;
             let get_index = platform::read_u32(vtable + 0x6C) as usize;
             // observed: r3 = owner at the `bctrl`.
             let slot = platform::read_u8(call1(get_index, owner as u32) as usize);
@@ -423,7 +424,7 @@ pub unsafe fn fn_80aba080(this: usize, other: usize) {
     let _ = call4(FN_80198C30, platform::read_u32(W142_PTR_80429D60), 0x706, pos.as_mut_ptr() as u32, 0);
 
     let blend = s + read_f32(crate::platform::rel(W142_TABLE_80B2FF20) + 0x34) * (mag - s);
-    let vtable = platform::read_u32(other + 0x60) as usize;
+    let vtable = platform::read_u32(other + DBase::OFFSET_VPTR) as usize;
     let entry = platform::read_u32(vtable + 0x3FC) as usize;
     let f = crate::platform::guest_fn!(entry, fn(u32, u32, u32, u32, f32, f32));
     f(other as u32, 1, 1, 0, blend, c);

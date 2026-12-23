@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
 
 
 // ---------------------------------------------------------------------------
@@ -1011,7 +1012,7 @@ pub unsafe fn fn_80723c30() -> usize {
         // observed: Ghidra prints `func_0x80066fc0()` without the `this`
         // argument; the sibling constructors pass the new object.
         abi_call1!(0x8006_6FC0, actor);
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x8080_AC00));
+        platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(0x8080_AC00));
         abi_call1!(0x8006_9020, actor + 0x3D0);
         platform::write_u32(actor + 0x3EC, 0);
         abi_call1!(0x8016_9CD0, actor + 0x3F0);
@@ -1449,7 +1450,7 @@ pub unsafe fn fn_807247d0(this: usize, owner: usize, slot: u32) {
                 crate::game::layouts::DActor::at(this as usize).set_facing(crate::game::layouts::DActor::at(this as usize).facing() ^ 1);
                 crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(-crate::game::layouts::DBaseActor::at(this as usize).speed().x());
                 if platform::read_u8(owner + 0x38C) == 1 {
-                    let vtable = platform::read_u32(owner + 0x60) as usize;
+                    let vtable = platform::read_u32(owner + DBase::OFFSET_VPTR) as usize;
                     abi_call3!(platform::read_u32(vtable + 0x3F4) as usize, owner, this, 3);
                 }
                 return;
@@ -1460,7 +1461,7 @@ pub unsafe fn fn_807247d0(this: usize, owner: usize, slot: u32) {
             if platform::read_u8(owner + 0x38C) == 1
                 && abi_call2!(0x8005_6CF0, owner, 0x3C) != 0
             {
-                let vtable = platform::read_u32(owner + 0x60) as usize;
+                let vtable = platform::read_u32(owner + DBase::OFFSET_VPTR) as usize;
                 abi_call3!(platform::read_u32(vtable + 0x3F4) as usize, owner, this, 3);
             }
             abi_call2!(crate::platform::rel(0x8072_43F0), this, owner);

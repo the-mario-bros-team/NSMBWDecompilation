@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
 
 
 /// Clamps the actor's height to the water reference and switches state when it
@@ -118,7 +119,7 @@ pub unsafe fn fn_807518c0() -> usize {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
         abi_call1!(0x8006_6FC0, actor);
         platform::write_u8(actor + 0x3D0, 0);
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x8081_2B8C));
+        platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(0x8081_2B8C));
         abi_call1!(0x8006_9020, actor + 0x3D4);
         platform::write_u32(actor + 0x3F0, 0);
         abi_call5!(0x802D_C9A0, actor + 0x3F4, 0x8016_9CD0, 0x8016_9D20, 0x40, 3);

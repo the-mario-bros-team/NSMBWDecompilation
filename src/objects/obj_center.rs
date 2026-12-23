@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
 
 
 /// Allocates and constructs the anonymous `0x3A0`-byte class.
@@ -39,7 +40,7 @@ pub unsafe fn fn_80706d50() -> usize {
         // observed: Ghidra loses the `this` argument to 0x80064110; the raw
         // words still leave r3 holding the fresh allocation at the `bl`.
         abi_call1!(0x8006_4110, object);
-        platform::write_u32(object + 0x60, crate::platform::rel(0x8080_481C));
+        platform::write_u32(object + DBase::OFFSET_VPTR, crate::platform::rel(0x8080_481C));
     }
     object
 }

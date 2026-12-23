@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
 
 
 /// Loads the `lift_freehole` model.
@@ -95,7 +96,7 @@ pub unsafe fn fn_80689a40() -> usize {
     if object != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
         abi_call1!(0x8006_6FC0, object);
-        platform::write_u32(object + 0x60, crate::platform::rel(0x807E_EAB0));
+        platform::write_u32(object + DBase::OFFSET_VPTR, crate::platform::rel(0x807E_EAB0));
         abi_call1!(0x8006_9020, object + 0x3D0);
         platform::write_u32(object + 0x3EC, 0);
         abi_call1!(0x8016_A2F0, object + 0x3F0);

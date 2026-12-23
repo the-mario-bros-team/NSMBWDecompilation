@@ -1,0 +1,23 @@
+{
+  "name": "daEnBossCastleWendy_c",
+  "base": "dEnTorideKokoopa_c",
+  "size": null,
+  "vptr": 96,
+  "fields": [
+    {"offset":3700,"size":4,"type":"u32","name":"unk_e74"},
+    {"offset":3704,"size":4,"type":"u32","name":"unk_e78"},
+    {"offset":3708,"size":null,"type":"object","name":"unk_e7c"},
+    {"offset":3988,"size":4,"type":"f32","name":"unk_f94"},
+    {"offset":3992,"size":4,"type":"f32","name":"unk_f98"},
+    {"offset":3996,"size":4,"type":"f32","name":"unk_f9c"},
+    {"offset":4000,"size":4,"type":"u32","name":"unk_fa0"},
+    {"offset":4004,"size":4,"type":"f32","name":"unk_fa4"},
+    {"offset":4008,"size":4,"type":"f32","name":"unk_fa8"},
+    {"offset":4012,"size":4,"type":"f32","name":"unk_fac"},
+    {"offset":4016,"size":4,"type":"f32","name":"unk_fb0"},
+    {"offset":4020,"size":1,"type":"u8","name":"unk_fb4"},
+    {"offset":4024,"size":4,"type":"f32","name":"unk_fb8"},
+    {"offset":4028,"size":4,"type":"u32","name":"unk_fbc"},
+    {"offset":4032,"size":4,"type":"u32","name":"unk_fc0"}
+  ]
+}

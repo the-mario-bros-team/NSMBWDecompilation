@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
 
 
 /// Loads `g3d/MG_balloon.brres` for the balloon pole or its centre model.
@@ -449,7 +450,7 @@ pub unsafe fn fn_806f7500(this: usize) -> u32 {
 /// `0x718` allocation is already recorded in [`fn_806f7400`].
 pub unsafe fn fn_806f7430(actor: usize) -> usize {
     abi_call1!(0x8009_4E80, actor);
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x8080_20A0));
+    platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(0x8080_20A0));
     platform::write_u32(actor + 0x524, crate::platform::rel(0x8080_2320));
     platform::write_u32(actor + 0x528, actor as u32);
     abi_call1!(0x8006_9020, actor + 0x590);

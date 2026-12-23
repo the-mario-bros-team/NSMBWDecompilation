@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
 
 
 /// Recolours the `uWm_mg_cursor_2d` pane for the panel's character colour.
@@ -1402,7 +1403,7 @@ pub unsafe fn fn_806fcae0(actor: usize) {
     // observed: 0x802DCD70 is a save/restore helper that returns the object
     // pointer; it has no Rust-visible effect beyond supplying `actor`.
     abi_call1!(0x8006_C420, actor);
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x8080_3408));
+    platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(0x8080_3408));
     abi_call5!(
         0x802D_C9A0,
         actor + 0x74,

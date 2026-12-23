@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::DBase;
 
 
 /// Class-X per-frame step: runs the contact handler while the actor has not
@@ -69,9 +70,9 @@ pub unsafe fn fn_80a20130() -> usize {
         // inferred: `0x80094E80` is the shared enemy base constructor; the
         // export prints it with no arguments because `this` stays in r3.
         call1(FN_80094E80, actor as u32);
-        platform::write_u32(actor + 0x60, EN58_VT_BASE);
+        platform::write_u32(actor + DBase::OFFSET_VPTR, EN58_VT_BASE);
         call1(FN_8007F7A0, (actor + 0x534) as u32);
-        platform::write_u32(actor + 0x60, crate::platform::rel(EN58_VT_CLASS_X));
+        platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(EN58_VT_CLASS_X));
         call1(FN_800145B0, (actor + 0x698) as u32);
         platform::write_u32(actor + 0x6BC, 0);
         platform::write_u32(actor + 0x6C0, 0);
@@ -106,7 +107,7 @@ pub unsafe fn fn_80a20770() -> u32 {
     loop {
         let player = call1(FN_8005FB90, index as u32) as usize;
         if player != 0 {
-            let active = platform::read_u32(platform::read_u32(player + 0x60) as usize + 0xE0) as usize;
+            let active = platform::read_u32(platform::read_u32(player + DBase::OFFSET_VPTR) as usize + 0xE0) as usize;
             if call1(active, player as u32) != 0 {
                 return 1;
             }
@@ -251,7 +252,7 @@ pub unsafe fn fn_80a20bd0(this: usize) {
         return;
     }
 
-    let set_clip = platform::read_u32(platform::read_u32(this + 0x60) as usize + 0xD4) as usize;
+    let set_clip = platform::read_u32(platform::read_u32(this + DBase::OFFSET_VPTR) as usize + 0xD4) as usize;
     if mode == 1 {
         call2(set_clip, this as u32, EN58_CLIP_A);
         platform::write_u8(this + 0x68A, 2);
@@ -318,7 +319,7 @@ pub unsafe fn fn_80a20bd0(this: usize) {
 /// high - the guard, both descriptors, all six stores and the two mask cases
 /// are literal.
 pub unsafe fn fn_80a20d60(this: usize) {
-    let set_clip = platform::read_u32(platform::read_u32(this + 0x60) as usize + 0xD4) as usize;
+    let set_clip = platform::read_u32(platform::read_u32(this + DBase::OFFSET_VPTR) as usize + 0xD4) as usize;
     if platform::read_u32(this + 0x6FC) == 2 && platform::read_u32(this + 0x6F8) == 0 {
         call2(set_clip, this as u32, crate::platform::rel(EN58_STATE_X1));
         return;
@@ -507,7 +508,7 @@ pub unsafe fn fn_80a20900(this: usize) {
         if (bit & platform::read_u8(DAT_80429CA8)) != 0 {
             let player = call1(0x8005_F900, i as u32) as usize;
             if player != 0 {
-                let vtable = platform::read_u32(player + 0x60) as usize;
+                let vtable = platform::read_u32(player + DBase::OFFSET_VPTR) as usize;
                 if call1(platform::read_u32(vtable + 0xE0) as usize, player as u32) == 0 {
                     let px = read_f32(player + 0xAC);
                     let py = read_f32(player + 0xB0);

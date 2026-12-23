@@ -22751,10 +22751,9 @@ pub unsafe fn fn_8029c820(
         let object = platform::read_u32(read + 0x88) as usize;
         if tex_id >= 0 && object != 0 {
             let shift = (channel * 4) & 0x3f;
-            let vshift = (channel * 2) & 0x3f;
             let mask_word = platform::read_u16(source + 0x94);
             let wrap_s = ((mask_word >> shift) & 3) as u32;
-            let mirror_t = ((platform::read_u8(source + 0x96) >> vshift) & 3) as u32;
+            let mirror_t = ((mask_word >> (shift + 2)) & 3) as u32;
 
             if force != 0
                 || object as u32 != platform::read_u32(dst + 0x04)

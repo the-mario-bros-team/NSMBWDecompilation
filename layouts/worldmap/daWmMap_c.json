@@ -1,0 +1,167 @@
+{
+  "name": "daWmMap_c",
+  "base": "dWmDemoActor_c",
+  "size": 443664,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 388,
+      "size": 28,
+      "type": "dHeapAllocator_c",
+      "name": "heap_allocator",
+      "note": "constructed by 0x80069020 at 0x8077155C"
+    },
+    {
+      "offset": 416,
+      "size": 12256,
+      "type": "dWmMapModel_c[4]",
+      "name": "models",
+      "note": "four elements of 0xBF8 bytes (constructor 0x80771574..0x80771588); this of the dWmMapModel_c calls"
+    },
+    {
+      "offset": 12672,
+      "size": 160,
+      "type": "char[16][10]",
+      "name": "list_a_names",
+      "note": "filled by 0x80772EB0 through 0x80772E60; cleared by 0x80772D90"
+    },
+    {
+      "offset": 12832,
+      "size": 4,
+      "type": "i32",
+      "name": "list_a_count",
+      "note": "the list count at +0xA0"
+    },
+    {
+      "offset": 12836,
+      "size": 4,
+      "type": "i32",
+      "name": "list_a_cursor",
+      "note": "index into list A (0x80773CA0 multiplies it by 10 for the name)"
+    },
+    {
+      "offset": 12840,
+      "size": 160,
+      "type": "char[16][10]",
+      "name": "list_b_names",
+      "note": "names with a colour animation (checkEntryColorAnim)"
+    },
+    {
+      "offset": 13000,
+      "size": 4,
+      "type": "i32",
+      "name": "list_b_count"
+    },
+    {
+      "offset": 13008,
+      "size": 160,
+      "type": "char[16][10]",
+      "name": "list_c_names",
+      "note": "names with a chr animation (checkEntryChrAnim)"
+    },
+    {
+      "offset": 13168,
+      "size": 4,
+      "type": "i32",
+      "name": "list_c_count"
+    },
+    {
+      "offset": 13192,
+      "size": 4,
+      "type": "u32",
+      "name": "world_index",
+      "note": "0x80774750 builds the node name W<world_index + 1>S from it"
+    },
+    {
+      "offset": 13196,
+      "size": 4,
+      "type": "i32",
+      "name": "cur_index",
+      "note": "selects the element of models, csv and connect in the per-scene functions"
+    },
+    {
+      "offset": 13200,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_3390",
+      "note": "signed loop bound over the csv rows (0x80773D70, 0x807740D0)"
+    },
+    {
+      "offset": 13204,
+      "size": 365664,
+      "type": "dCsvData_c[4]",
+      "name": "csv",
+      "note": "element constructor 0x807717E0, destructor 0x800F3500"
+    },
+    {
+      "offset": 378868,
+      "size": 64544,
+      "type": "dWmConnect_c[4]",
+      "name": "connect",
+      "note": "element constructor 0x80771800, destructor 0x807718B0"
+    },
+    {
+      "offset": 443460,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6c444",
+      "note": "state word written by 0x807731E0"
+    },
+    {
+      "offset": 443464,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6c448",
+      "note": "previous value of unk_6c444"
+    },
+    {
+      "offset": 443468,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_6c44c",
+      "note": "frame counter (0x80773210, 0x80775D00)"
+    },
+    {
+      "offset": 443488,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "unk_6c460",
+      "note": "sphere centre used by 0x80775BB0"
+    },
+    {
+      "offset": 443500,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_6c46c",
+      "note": "sphere radius used by 0x80775BB0"
+    },
+    {
+      "offset": 443504,
+      "size": 120,
+      "type": "i32[30]",
+      "name": "unk_6c470",
+      "note": "clip ids, ended by -1 (0x80775BB0)"
+    },
+    {
+      "offset": 443632,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "unk_6c4f0",
+      "note": "vector blended toward unk_6c4fc by 0x80775D00"
+    },
+    {
+      "offset": 443644,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "unk_6c4fc",
+      "note": "target vector of 0x80775D00"
+    },
+    {
+      "offset": 443656,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6c508",
+      "note": "state 0 to 5 of 0x80775D00"
+    }
+  ]
+}

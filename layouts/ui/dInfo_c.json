@@ -12,6 +12,90 @@
       "evidence": "ctor 0x800BB090 runs 0x8008ED70 on this+8; reset and load hand it to 0x8008EDB0 / 0x8008EE00"
     },
     {
+      "offset": 12,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_c",
+      "evidence": "accessed through the pointer"
+    },
+    {
+      "offset": 16,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_10",
+      "evidence": "accessed through the pointer"
+    },
+    {
+      "offset": 20,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_14",
+      "evidence": "accessed through the pointer"
+    },
+    {
+      "offset": 24,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_18",
+      "evidence": "accessed through the pointer"
+    },
+    {
+      "offset": 28,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1c",
+      "evidence": "accessed through the pointer"
+    },
+    {
+      "offset": 34,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_22",
+      "evidence": "accessed through the pointer"
+    },
+    {
+      "offset": 35,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_23",
+      "evidence": "accessed through the pointer"
+    },
+    {
+      "offset": 40,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_28",
+      "evidence": "accessed through the pointer"
+    },
+    {
+      "offset": 44,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2c",
+      "evidence": "accessed through the pointer"
+    },
+    {
+      "offset": 48,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_30",
+      "evidence": "accessed through the pointer"
+    },
+    {
+      "offset": 52,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_34",
+      "evidence": "accessed through the pointer"
+    },
+    {
+      "offset": 56,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_38",
+      "evidence": "accessed through the pointer"
+    },
+    {
       "offset": 64,
       "size": 4,
       "type": "u32",
@@ -215,6 +299,20 @@
       "evidence": "clear_entries 0x800BB170 clears each"
     },
     {
+      "offset": 996,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3e4",
+      "evidence": "accessed through the pointer"
+    },
+    {
+      "offset": 1000,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3e8",
+      "evidence": "accessed through the pointer"
+    },
+    {
       "offset": 1004,
       "size": 4,
       "type": "u32",
@@ -257,6 +355,20 @@
       "evidence": "0x800BB560: second tile table, same shape"
     },
     {
+      "offset": 2784,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_ae0",
+      "evidence": "accessed through the pointer"
+    },
+    {
+      "offset": 2794,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_aea",
+      "evidence": "accessed through the pointer"
+    },
+    {
       "offset": 2796,
       "size": 4,
       "type": "u32",
@@ -290,6 +402,13 @@
       "type": "u8",
       "name": "unk_afc",
       "evidence": "0x800BB400 clears it"
+    },
+    {
+      "offset": 2813,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_afd",
+      "evidence": "accessed through the pointer"
     },
     {
       "offset": 2814,

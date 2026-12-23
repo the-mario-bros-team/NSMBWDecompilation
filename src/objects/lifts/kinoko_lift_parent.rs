@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
 
 
 /// Builds a minimal `0x398`-byte object and installs vtable `0x807F5744`.
@@ -35,7 +36,7 @@ pub unsafe fn fn_806b4870() -> usize {
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80064110.
         abi_call1!(0x8006_4110, actor);
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x807F_5744));
+        platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(0x807F_5744));
     }
     actor
 }

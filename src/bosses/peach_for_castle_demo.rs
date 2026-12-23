@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActor, DBaseActor, DaPeachForCastleDemo};
 use crate::game::bases::*;
 
 
@@ -36,12 +37,12 @@ use crate::game::bases::*;
 /// drops the `this` argument of `0x80094E80`.
 pub unsafe fn fn_80722970(actor: usize) -> usize {
     abi_call1!(0x8009_4E80, actor);
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x8080_A720));
-    abi_call1!(0x8006_9020, actor + 0x524);
-    platform::write_u32(actor + 0x540, 0);
-    abi_call1!(0x8016_9CD0, actor + 0x544);
-    abi_call1!(0x8016_8D10, actor + 0x584);
-    platform::write_u32(actor + 0x584, crate::platform::rel(0x807E_3E98));
+    platform::write_u32(actor + DaPeachForCastleDemo::OFFSET_VPTR, crate::platform::rel(0x8080_A720));
+    abi_call1!(0x8006_9020, actor + DaPeachForCastleDemo::OFFSET_UNK_524);
+    DaPeachForCastleDemo::at(actor).set_unk_540(0);
+    abi_call1!(0x8016_9CD0, actor + DaPeachForCastleDemo::OFFSET_UNK_544);
+    abi_call1!(0x8016_8D10, actor + DaPeachForCastleDemo::OFFSET_UNK_584);
+    DaPeachForCastleDemo::at(actor).set_unk_584(crate::platform::rel(0x807E_3E98));
     actor
 }
 
@@ -72,7 +73,7 @@ pub unsafe fn fn_80722970(actor: usize) -> usize {
 pub unsafe fn fn_80722b00(actor: usize) {
     abi_call5!(
         0x8006_90C0,
-        actor + 0x524,
+        actor + DaPeachForCastleDemo::OFFSET_UNK_524,
         0xFFFF_FFFF,
         platform::read_u32(0x8037_7C48),
         0,
@@ -86,33 +87,33 @@ pub unsafe fn fn_80722b00(actor: usize) {
         crate::platform::rel(0x8080_A6D8u32),
         crate::platform::rel(0x8080_A6C8u32)
     );
-    platform::write_u32(actor + 0x540, resource);
+    DaPeachForCastleDemo::at(actor).set_unk_540(resource);
 
-    let pane = abi_call2!(0x8023_9E30, actor + 0x540, crate::platform::rel(0x8080_A6D8u32));
+    let pane = abi_call2!(0x8023_9E30, actor + DaPeachForCastleDemo::OFFSET_UNK_540, crate::platform::rel(0x8080_A6D8u32));
     let mut pane_slot = crate::platform::GuestLocal::new( [pane]);
     abi_call6!(
         0x8016_9D90,
-        actor + 0x544,
+        actor + DaPeachForCastleDemo::OFFSET_UNK_544,
         pane_slot.as_mut_ptr() as u32,
-        actor + 0x524,
+        actor + DaPeachForCastleDemo::OFFSET_UNK_524,
         299,
         1,
         0
     );
-    abi_call1!(0x8006_4BD0, actor + 0x544);
+    abi_call1!(0x8006_4BD0, actor + DaPeachForCastleDemo::OFFSET_UNK_544);
 
-    let clip = abi_call2!(0x8023_A0B0, actor + 0x540, crate::platform::rel(0x8080_A6E0u32));
+    let clip = abi_call2!(0x8023_A0B0, actor + DaPeachForCastleDemo::OFFSET_UNK_540, crate::platform::rel(0x8080_A6E0u32));
     let mut clip_model = crate::platform::GuestLocal::new( [pane]);
     let mut clip_value = crate::platform::GuestLocal::new( [clip]);
     abi_call5!(
         0x8016_50D0,
-        actor + 0x584,
+        actor + DaPeachForCastleDemo::OFFSET_UNK_584,
         clip_model.as_mut_ptr() as u32,
         clip_value.as_mut_ptr() as u32,
-        actor + 0x524,
+        actor + DaPeachForCastleDemo::OFFSET_UNK_524,
         0
     );
-    abi_call1!(0x8006_90E0, actor + 0x524);
+    abi_call1!(0x8006_90E0, actor + DaPeachForCastleDemo::OFFSET_UNK_524);
 }
 
 /// Copies the transform of the object returned by `0x80162D50(0x1B, 0)` into
@@ -145,7 +146,7 @@ pub unsafe fn fn_80722b00(actor: usize) {
 pub unsafe fn fn_80722de0(actor: usize) {
     let player = abi_call2!(0x8016_2D50, 0x1B, 0) as usize;
     if player == 0 {
-        platform::write_u8(actor + 0x5C8, 0);
+        DaPeachForCastleDemo::at(actor).set_unk_5c8(0);
         return;
     }
 
@@ -155,12 +156,12 @@ pub unsafe fn fn_80722de0(actor: usize) {
     let mut offset = 0;
     while offset < 12 {
         platform::write_u32(
-            actor + 0x7C + offset * 4,
+            actor + DBaseActor::OFFSET_MATRIX + offset * 4,
             platform::read_u32(player + 0x8E0 + offset * 4),
         );
         offset += 1;
     }
-    platform::write_u8(actor + 0x5C8, 1);
+    DaPeachForCastleDemo::at(actor).set_unk_5c8(1);
 }
 
 /// Scales the ship's facing speed by the per-slot signed byte.
@@ -186,11 +187,11 @@ pub unsafe fn fn_80722de0(actor: usize) {
 /// # Confidence
 /// high - the slot, the table and the truncation are literal.
 pub unsafe fn fn_80722ea0(actor: usize) -> i32 {
-    let vtable = platform::read_u32(actor + 0x60) as usize;
+    let vtable = platform::read_u32(actor + DaPeachForCastleDemo::OFFSET_VPTR) as usize;
     let method = platform::read_u32(vtable + 0x2BC) as usize;
     let function = crate::platform::guest_fn!(method, fn(u32) -> i16);
     let speed = function(actor as u32) as i32;
-    let scale = platform::read_u8(0x8042_C1A0 + platform::read_u8(actor + 0x348) as usize) as i8
+    let scale = platform::read_u8(0x8042_C1A0 + DActor::at(actor).facing() as usize) as i8
         as i32;
     (scale * speed) as i16 as i32
 }
@@ -219,30 +220,30 @@ pub unsafe fn fn_80722ea0(actor: usize) -> i32 {
 /// # Confidence
 /// high - the clip name and the four calls are explicit.
 pub unsafe fn fn_80723360(actor: usize) {
-    let facing = abi_call2!(0x8009_6240, actor, actor + 0xAC) as u8;
-    platform::write_u8(actor + 0x348, facing);
+    let facing = abi_call2!(0x8009_6240, actor, actor + DBaseActor::OFFSET_POS) as u8;
+    DActor::at(actor).set_facing(facing);
 
-    let clip = abi_call2!(0x8023_A0B0, actor + 0x540, crate::platform::rel(0x8080_A70Cu32));
+    let clip = abi_call2!(0x8023_A0B0, actor + DaPeachForCastleDemo::OFFSET_UNK_540, crate::platform::rel(0x8080_A70Cu32));
     let mut clip_slot = crate::platform::GuestLocal::new( [clip]);
     abi_call4!(
         0x8016_51F0,
-        actor + 0x584,
-        actor + 0x544,
+        actor + DaPeachForCastleDemo::OFFSET_UNK_584,
+        actor + DaPeachForCastleDemo::OFFSET_UNK_544,
         clip_slot.as_mut_ptr() as u32,
         1
     );
     call_f32_u32x2(
         0x8016_9F80,
         platform::read_f32(crate::platform::rel(0x807C_D178)),
-        (actor + 0x544) as u32,
-        (actor + 0x584) as u32,
+        (actor + DaPeachForCastleDemo::OFFSET_UNK_544) as u32,
+        (actor + DaPeachForCastleDemo::OFFSET_UNK_584) as u32,
     );
     call_f32_u32(
         0x8016_80E0,
         platform::read_f32(crate::platform::rel(0x807C_D16C)),
-        (actor + 0x584) as u32,
+        (actor + DaPeachForCastleDemo::OFFSET_UNK_584) as u32,
     );
-    platform::write_u32(actor + 0x360, 1);
+    DActor::at(actor).set_action_state(1);
 }
 
 

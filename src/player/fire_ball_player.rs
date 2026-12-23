@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActor, DBaseActor, FBase};
 use crate::game::worldmap::*;
 
 
@@ -40,34 +41,31 @@ use crate::game::worldmap::*;
 pub unsafe fn wm_fireball_hit_update(actor: usize) -> bool {
     let mut point = crate::platform::GuestLocal::new( [0f32; 2]);
     point[0] = read_f32(R2_5BA0_ZERO);
-    let flags = platform::read_u32(actor + 4);
+    let flags = FBase::at(actor).params();
     let variant = ((flags >> 8) & 3) as u8;
     let mode = ((flags >> 12) & 3) as u8;
-    platform::write_u8(actor + 0x38F, variant);
-    platform::write_u8(actor + 0x1E8, variant);
-    platform::write_u8(actor + 0x2D8, variant);
-    platform::write_u8(actor + 0x1E7, mode);
-    platform::write_u8(actor + 0x2D1, mode);
-    platform::write_u8(actor + 0x30A, mode);
-    platform::write_u8(actor + 0x348, ((flags >> 4) & 1) as u8);
+    DActor::at(actor).set_layer(variant);
+    DActor::at(actor).cc().set_unk_a0(variant);
+    DActor::at(actor).bc().set_unk_ec(variant);
+    DActor::at(actor).cc().set_unk_9f(mode);
+    DActor::at(actor).bc().set_unk_e5(mode);
+    DActor::at(actor).rc().set_unk_2e(mode);
+    DActor::at(actor).set_facing(((flags >> 4) & 1) as u8);
     if platform::call2(FUN_8011A8B0, actor as u32, point.as_mut_ptr() as u32) != 0 {
-        write_f32(actor + 0xB0, read_f32(R2_5B88_FOUR) + point[0]);
+        DBaseActor::at(actor).pos().set_y(read_f32(R2_5B88_FOUR) + point[0]);
     }
     let alive = platform::call1(FUN_8011A800, actor as u32);
     if alive == 0 {
-        let side = platform::read_u8(actor + 0x348) as usize;
-        platform::write_u32(actor + 0x114, platform::read_u32(R2_7954_NEG0_4375));
-        platform::write_u32(actor + 0x118, platform::read_u32(R2_7958_NEG4));
-        platform::write_u32(
-            actor + 0xE8,
-            platform::read_u32(R2_5B90_SIDE_TABLE + side * 4),
-        );
-        platform::write_u32(actor + 0xEC, platform::read_u32(R2_5B80_NEG3));
-        platform::write_u32(actor + 0xF0, platform::read_u32(R2_5BA0_ZERO));
+        let side = DActor::at(actor).facing() as usize;
+        DBaseActor::at(actor).set_gravity(f32::from_bits(platform::read_u32(R2_7954_NEG0_4375)));
+        DBaseActor::at(actor).set_fall_speed_limit(f32::from_bits(platform::read_u32(R2_7958_NEG4)));
+        DBaseActor::at(actor).speed().set_x(f32::from_bits(platform::read_u32(R2_5B90_SIDE_TABLE + side * 4)));
+        DBaseActor::at(actor).speed().set_y(f32::from_bits(platform::read_u32(R2_5B80_NEG3)));
+        DBaseActor::at(actor).speed().set_z(f32::from_bits(platform::read_u32(R2_5BA0_ZERO)));
     } else {
         let mut position = crate::platform::GuestLocal::new( [0u8; 12]);
-        position[0..4].copy_from_slice(&platform::read_u32(actor + 0xAC).to_be_bytes());
-        position[4..8].copy_from_slice(&platform::read_u32(actor + 0xB0).to_be_bytes());
+        position[0..4].copy_from_slice(&(DBaseActor::at(actor).pos().x().to_bits()).to_be_bytes());
+        position[4..8].copy_from_slice(&(DBaseActor::at(actor).pos().y().to_bits()).to_be_bytes());
         position[8..12].copy_from_slice(&platform::read_u32(R2_5B84_5500).to_be_bytes());
         platform::call5(
             FUN_8008F9F0,
@@ -120,7 +118,7 @@ pub unsafe fn wm_fireball_hit_update(actor: usize) -> bool {
 /// medium - the control flow is literal, but the collision/state field roles
 /// are inferred from the callee names and the nearby `0x8011AE20` probe.
 pub unsafe fn fn_8011ad90(object: usize) -> i32 {
-    if (platform::read_u32(object + 0x274) & 0x8000) != 0 {
+    if (DActor::at(object).bc().unk_88() & 0x8000) != 0 {
         let probe =
             platform::call2(FUN_800D9920, (object + 0x2DC) as u32, 0x200) as u16 as i16;
         if probe != 0 {
@@ -134,7 +132,7 @@ pub unsafe fn fn_8011ad90(object: usize) -> i32 {
     let value = platform::call2(
         FUN_800708C0,
         (object + 0x1EC) as u32,
-        platform::read_u8(object + 0x348) as u32,
+        DActor::at(object).facing() as u32,
     ) as u16 as i16;
     let wide = value as i32;
     (wide >> 31) + i32::from((wide as u32) > 0x2D15)
@@ -192,7 +190,7 @@ pub unsafe fn fn_8011ae20(object: usize) -> bool {
 /// # Confidence
 /// high - a single masked load.
 pub unsafe fn fn_8011ae80(object: usize) -> u32 {
-    platform::read_u32(object + 0x274) & 0x1F_E000
+    DActor::at(object).bc().unk_88() & 0x1F_E000
 }
 
 /// Tests the global four-entry difficulty/progress tables.
@@ -415,22 +413,22 @@ pub unsafe fn fn_8011a800(object: usize) -> u32 {
     if platform::call2(FUN_8006FA40, (object + 0x1EC) as u32, 0) != 0 {
         return 1;
     }
-    let player = platform::call1(FUN_8005F900, platform::read_u8(object + 0x38D) as u32) as usize;
+    let player = platform::call1(FUN_8005F900, (DActor::at(object).owner_player()) as u8 as u32) as usize;
     let mut first = crate::platform::GuestLocal::new( [0f32; 3]);
-    first[0] = read_f32(player + 0xAC);
-    first[1] = read_f32(object + 0xB0);
-    first[2] = read_f32(object + 0xB4);
+    first[0] = DBaseActor::at(player).pos().x();
+    first[1] = DBaseActor::at(object).pos().y();
+    first[2] = DBaseActor::at(object).pos().z();
     let mut second = crate::platform::GuestLocal::new( [0f32; 3]);
-    second[0] = read_f32(object + 0xAC);
-    second[1] = read_f32(object + 0xB0);
-    second[2] = read_f32(object + 0xB4);
+    second[0] = DBaseActor::at(object).pos().x();
+    second[1] = DBaseActor::at(object).pos().y();
+    second[2] = DBaseActor::at(object).pos().z();
     let mut ground = crate::platform::GuestLocal::new( read_f32(R2_5BA0_ZERO));
     let hit = platform::call6(
         FUN_80075FD0,
         first.as_ptr() as u32,
         second.as_ptr() as u32,
         ((ground.as_mut_ptr() as *mut f32)) as u32,
-        platform::read_u8(object + 0x38F) as u32,
+        DActor::at(object).layer() as u32,
         1,
         0,
     );
@@ -465,21 +463,21 @@ pub unsafe fn fn_8011a800(object: usize) -> u32 {
 /// high - the probe offsets, the two limits and the band test are literal.
 pub unsafe fn fn_8011a8b0(object: usize, out: usize) -> u32 {
     let mut probe = crate::platform::GuestLocal::new( [0f32; 3]);
-    probe[0] = read_f32(object + 0xAC);
-    probe[1] = read_f32(W94_R2_5B7C_TEN) + read_f32(object + 0xB0);
-    probe[2] = read_f32(object + 0xB4);
+    probe[0] = DBaseActor::at(object).pos().x();
+    probe[1] = read_f32(W94_R2_5B7C_TEN) + DBaseActor::at(object).pos().y();
+    probe[2] = DBaseActor::at(object).pos().z();
     let mut ground = crate::platform::GuestLocal::new( read_f32(R2_5BA0_ZERO));
     let hit = platform::call5(
         FUN_800757B0,
         probe.as_ptr() as u32,
         ((ground.as_mut_ptr() as *mut f32)) as u32,
-        platform::read_u8(object + 0x38F) as u32,
+        DActor::at(object).layer() as u32,
         1,
         0xFFFF_FFFF,
     );
     if hit == 0
         || probe[1] <= *ground
-        || *ground < read_f32(object + 0xB0) - read_f32(W94_R2_5B78_THREE)
+        || *ground < DBaseActor::at(object).pos().y() - read_f32(W94_R2_5B78_THREE)
     {
         return 0;
     }
@@ -521,10 +519,10 @@ pub unsafe fn fn_8011aa50(object: usize, event: usize) {
         return;
     }
     let source = platform::read_u32(event + 4) as usize;
-    let target = platform::read_u32(object + 4) as usize;
-    platform::write_u8(object + 0xA1, platform::read_u8(object + 0xA1) | 2);
-    if platform::read_u8(source + 0x38C) as i8 == 3 {
-        if platform::read_u16(source + 8) == 0x1F5 {
+    let target = FBase::at(object).params() as usize;
+    platform::write_u8(object + DBaseActor::OFFSET_MATRIX + 0x25, platform::read_u8(object + DBaseActor::OFFSET_MATRIX + 0x25) | 2);
+    if DActor::at(source).kind() as i8 == 3 {
+        if FBase::at(source).profile_name() == 0x1F5 {
             if read_f32(target + 0xEC) < read_f32(R2_5BA0_ZERO) {
                 platform::write_u32(target + 0xEC, platform::read_u32(R2_5B88_FOUR));
             }
@@ -532,7 +530,7 @@ pub unsafe fn fn_8011aa50(object: usize, event: usize) {
             let _ = vcall60_0(source, 0x224);
             platform::call1(W94_FUN_80040EC0, target as u32);
         }
-    } else if platform::read_u8(source + 0x38C) as i8 != 1 {
+    } else if DActor::at(source).kind() as i8 != 1 {
         if platform::read_u8(event + 0x2D) == 6 {
             let bank = platform::read_u32(SDA_5920_WORD);
             let mut record = crate::platform::GuestLocal::new( [0u8; 16]);
@@ -584,14 +582,14 @@ pub unsafe fn fn_8011aa50(object: usize, event: usize) {
 /// medium - the index expression and stores are literal; the table entries are
 /// `main.elf` bytes and their semantic role is unknown.
 pub unsafe fn fn_8011ae90(object: usize, param_2: u32, param_3: u32) {
-    let selector = platform::read_u8(object + 0x348);
+    let selector = DActor::at(object).facing();
     // observed 0x8011AEC8: `extsb` before the `xoris` idiom, so the table byte is signed.
     let value = unsigned_to_double(platform::read_u8(W94_TBL_8042C1A0 + selector as usize) as i8 as i32 as u32)
         - read_f64(W94_R2_5B70_BIAS);
     let stride = if selector as u32 == param_3 { 4 } else { 0 } + (param_2 & 0xFF) as usize * 8;
     let word = platform::read_u32(W94_TBL_802F4C58 + stride);
     let scale = read_f32(W94_TBL_802F4C30 + stride);
-    platform::write_u32(object + 0xF0, platform::read_u32(R2_5BA0_ZERO));
-    platform::write_u32(object + 0xEC, word);
-    write_f32(object + 0xE8, value as f32 * scale);
+    DBaseActor::at(object).speed().set_z(f32::from_bits(platform::read_u32(R2_5BA0_ZERO)));
+    DBaseActor::at(object).speed().set_y(f32::from_bits(word));
+    DBaseActor::at(object).speed().set_x(value as f32 * scale);
 }

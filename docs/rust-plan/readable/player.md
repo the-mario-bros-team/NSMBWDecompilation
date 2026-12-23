@@ -17,16 +17,38 @@ State of the `player` system (`src/player/`, `src/actors/`, `src/game/player.rs`
   `setLandJumpEffect`, `screenCullCheck`, `preExecute`, `sPhase_c::callMethod`,
   the Yoshi egg's read of the attacker's power-up.
 
+- Field access goes through layout views in the small files: `src/actors/base/`
+  and every file of `src/player/` except `player.rs` and `player_base.rs`
+  (about 530 functions). Fields named `unk_<offset>` still need names.
+- `mario_model.rs` and `toad_model.rs`: docs corrected (`dMarioMdl_c`,
+  `dKinopioMdl_c`), head, character and name fields named.
+
+## Still raw in those files
+
+Not object fields, meant to stay raw:
+
+- vtable slots, static tables and records (`W223*`, `REC_*`, `W88_*` blocks,
+  the `ac_py_key.rs` key records and frames, stage record tables), and plain
+  structs passed by pointer (points, rectangles, vectors).
+
+Object fields that still need a view:
+
+- Other systems' objects: the `dBg_c` scene and world (`actor.rs`,
+  `actor_create_manager.rs`, `actor_manager.rs`, `enemy_base.rs`, `py_mng.rs`),
+  camera, the UI, input, notice and page singletons (`py_mng.rs`,
+  `py_demo_mng.rs`).
+- The `superID` link (`+0x30`) of state IDs (`actor_state.rs`,
+  `actor_multi_state.rs`, `enemy_base.rs`).
+- Yoshi's objects behind `+0x14D8` (`yoshi.rs`), the collision results from
+  `0x800D9900` (`ice_ball.rs`, `fire_ball_player.rs`), the group-ID records
+  (`actor_group_id_manager.rs`), the pane owner records (`n2_d_player.rs`).
+
 ## Next
 
-- `actor_create_manager.rs`, `enemy_base.rs`, `jump_daisy.rs`, the multi-manager
-  files in `src/actors/`.
-- `src/player/`, then `src/game/player.rs`: summaries and module headers, raw
-  accesses past `0x394`, `unk_*` fields.
-- `mario_model.rs` and `toad_model.rs` have wrong docs: `0x800CAA10` is
-  `dMarioMdl_c::setHeadID`, `0x800BD1E0` is `dKinopioMdl_c::getBodyTexAnm`
-  (body type at `+0x770`), and both classes derive from `dPlayerMdl_c`
-  (`0x800D2DD0`).
+- `src/player/player.rs`, `src/player/player_base.rs`, `src/game/player.rs`
+  (about 1170 functions): field access, mostly on variables other than the
+  function's own object, so each needs its class traced first.
+- The views listed above.
 
 ## Open questions
 

@@ -1,0 +1,169 @@
+{
+  "name": "dScMulti_c",
+  "base": "dScene_c",
+  "size": null,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 116,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_74",
+      "evidence": "vptr of an embedded object: vmethod slot 0x18 is called with this+0x74 as the object (fn_807ad590 807ad5bc-807ad5d0, fn_807ad720 807ad870-807ad87c, fn_807ad4f0 807ad52c-807ad544). ctor 807ad064 stores 0x8081E150, then 807ad090 stores 0x8081E120 after the 0x8015FC90 call."
+    },
+    {
+      "offset": 120,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_78",
+      "evidence": "ctor 807ad06c stores 0x807D1018; passed as r4 to 0x8015FC90 at 807ad080."
+    },
+    {
+      "offset": 124,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_7c",
+      "evidence": "ctor 807ad070 stores 0x8081E180; passed as r5 to 0x8015FC90 at 807ad080."
+    },
+    {
+      "offset": 128,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_80",
+      "evidence": "ctor 807ad074 stores 0x8081E198."
+    },
+    {
+      "offset": 132,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_84",
+      "evidence": "ctor 807ad078 stores the object's own address (stw r30,0x84(r30)), value = actor."
+    },
+    {
+      "offset": 136,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_88",
+      "evidence": "ctor 807ad07c stores 0 (stw r0,0x88(r30), r0 = 0 from 807ad04c)."
+    },
+    {
+      "offset": 188,
+      "size": 4,
+      "type": "u32",
+      "name": "holder",
+      "evidence": "pointer to the holder object. fn_807ad590 807ad5a4 lwz r4,0xbc(r3); fn_807ad720 807ad85c lwz r5,0xbc(r3); fn_807ad420 807ad434 lwz r4,0xbc(r3) (scene param). Holder fields used: +0x500 (row index), +0x4F4 (arg), +0x50F/+0x510 (flag bytes)."
+    },
+    {
+      "offset": 192,
+      "size": 4,
+      "type": "u32",
+      "name": "owner",
+      "evidence": "pointer to the owner object. fn_807ad720 807ad734 lwz r6,0xc0(r3) and 807ad7bc/807ad80c/807ad844 reload it; fn_807ad8c0 807ad8cc lwz r3,0xc0(r3). Owner bytes read/written: +0x295, +0x296, +0x297, +0x298, +0x299 and +0x284."
+    },
+    {
+      "offset": 208,
+      "size": 4,
+      "type": "u32",
+      "name": "selected_row",
+      "evidence": "0 or 1. Written 0 at fn_807ad720 807ad788 and 1 at 807ad7c4. Compared only with cmpi for equality at 807ad75c, 807ad794, 807ad804, so signedness is NOT proven; typed u32 per the spec rule. Input bit 4 (807ad778) moves 1 to 0; bit 8 (807ad7b4) moves 0 to 1."
+    },
+    {
+      "offset": 212,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_d4",
+      "evidence": "fn_807ad590 807ad5b8 stw r0,0xd4(r3) with r0 = 0 (li at 807ad5b4)."
+    },
+    {
+      "offset": 216,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_d8",
+      "evidence": "vptr of an embedded rect object: fn_807adc00 807add68 lwz r12,0xd8(r30), slot 0x28 called with this+0xD8. ctor 807ad0a8 constructs it through 0x802BF3D0(actor+0xD8). Object extent not proven."
+    },
+    {
+      "offset": 288,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_120",
+      "evidence": "ctor 807ad0f0 lfs f1 from 0x807D0774, 807ad100 stfs f1,0x120(r30). Listing uses lfs/stfs, so f32; Rust copies it with read_u32/write_u32."
+    },
+    {
+      "offset": 292,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_124",
+      "evidence": "ctor 807ad0f8 lfs f0 from 0x807D0778, 807ad108 stfs f0,0x124(r30). f32."
+    },
+    {
+      "offset": 312,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_138",
+      "evidence": "vptr of an embedded object: ctor 807ad0c4 stw r4 (r4 = 0x80350078); fn_807adc00 807add80 lwz r12,0x138(r30), slot 0x14 called with this+0x138, and 0x802BE880(this+0x138, record) at 807add9c."
+    },
+    {
+      "offset": 412,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_19c",
+      "evidence": "ctor 807ad0c8 stfs f2 (0.0 from 0x807D0768); fn_807adc00 807add40 stfs f2 (0.0). Stored individually, never passed as a pointer."
+    },
+    {
+      "offset": 416,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_1a0",
+      "evidence": "ctor 807ad0cc stfs f1 (from 0x807D076C); fn_807adc00 807add44 stfs f2 (0.0)."
+    },
+    {
+      "offset": 420,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_1a4",
+      "evidence": "ctor 807ad0d0 stfs f2 (0.0); fn_807adc00 807add34 lfs f1,0x14(r31) = 6000.0 (0x807D077C), stored at 807add48."
+    },
+    {
+      "offset": 424,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_1a8",
+      "evidence": "ctor 807ad0d4 stfs f2 (0.0); fn_807adc00 807add4c stfs f2 (0.0)."
+    },
+    {
+      "offset": 428,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_1ac",
+      "evidence": "ctor 807ad0d8 stfs f2 (0.0); fn_807adc00 807add50 stfs f2 (0.0)."
+    },
+    {
+      "offset": 432,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_1b0",
+      "evidence": "ctor 807ad0dc stfs f2 (0.0); fn_807adc00 807add54 stfs f2 (0.0)."
+    },
+    {
+      "offset": 436,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_1b4",
+      "evidence": "ctor 807ad0e0 stfs f2 (0.0); fn_807adc00 807add58 stfs f2 (0.0)."
+    },
+    {
+      "offset": 440,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_1b8",
+      "evidence": "ctor 807ad0e4 stfs f0 (1.0 from 0x807D0770); fn_807adc00 807add5c stfs f0 (1.0)."
+    },
+    {
+      "offset": 444,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_1bc",
+      "evidence": "ctor 807ad0e8 stfs f2 (0.0); fn_807adc00 807add60 stfs f2 (0.0)."
+    }
+  ]
+}
