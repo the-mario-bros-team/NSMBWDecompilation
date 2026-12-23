@@ -1149,7 +1149,8 @@ pub unsafe fn fn_80774a60(owner: usize, record_slot: usize) -> u32 {
         } else {
             0
         };
-        flags = abi_call1!(0x802E_2108, base + length as usize) & 0xFFFF;
+        // 0x80774B5C keeps the whole `atoi` result (no mask).
+        flags = abi_call1!(0x802E_2108, base + length as usize);
     }
     if index == 1 {
         // observed: `oris r31,r31,0x1`, i.e. bit 16.
