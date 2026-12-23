@@ -7,6 +7,7 @@
 
 use crate::game::enemies::*;
 use crate::game::layouts::{DActorMultiState, DBaseActor, DEn};
+use crate::game::layouts::{DaEnRedRing};
 
 
 /// Copies the red-ring actor's `+0x544` matrix into the effect record at
@@ -178,7 +179,7 @@ pub unsafe fn fn_80af02c0(actor: usize, player_index: u32) {
 /// literal.
 pub unsafe fn fn_80af03a0(actor: usize) {
     let mut node = crate::platform::GuestLocal::new( [0u32; 1]);
-    node[0] = call2(FN_8023A0B0, (actor + 0x540) as u32, crate::platform::rel(0x80B6_2360)); // "red_ring"
+    node[0] = call2(FN_8023A0B0, (actor + DaEnRedRing::OFFSET_UNK_540) as u32, crate::platform::rel(0x80B6_2360)); // "red_ring"
     call4(
         FN_801651F0,
         (actor + 0x584) as u32,
@@ -246,7 +247,7 @@ pub unsafe fn fn_80af0440(actor: usize) {
         platform::read_u8(platform::read_u32(DAT_8042A1C8) as usize + 0x120E) as u32,
         1,
     );
-    if platform::read_u8(actor + 0x355) != 0 {
+    if DaEnRedRing::at(actor).unk_355() != 0 {
         // unknown: 0x80AF0370 is the halt_baddata export, not translated.
         call1(crate::platform::rel(0x80AF_0370), actor as u32);
     }
@@ -377,7 +378,7 @@ pub unsafe fn fn_80af0660(actor: usize) {
         crate::game::layouts::DBaseActor::at(actor as usize).scale().set_x(next);
         crate::game::layouts::DBaseActor::at(actor as usize).scale().set_y(next);
         crate::game::layouts::DBaseActor::at(actor as usize).scale().set_z(next);
-        let step = platform::read_u16(actor + 0x6D4);
+        let step = DaEnRedRing::at(actor).unk_6d4();
         crate::game::layouts::DBaseActor::at(actor as usize).angle().set_y(((crate::game::layouts::DBaseActor::at(actor as usize).angle().y() as u16).wrapping_add(step)) as i16);
         if DEn::at(actor).timer_0() == 0 {
             // observed: the signed table byte is scaled by 0x300 and truncated
@@ -385,7 +386,7 @@ pub unsafe fn fn_80af0660(actor: usize) {
             let side = crate::game::layouts::DActor::at(actor as usize).facing() ^ 1;
             let signed = platform::read_u8(DAT_8042C1A0 + side as usize) as i8 as i32;
             let delta = signed.wrapping_mul(0x300) as i16 as i32;
-            call3(FN_8015F340, (actor + 0x6D4) as u32, delta as u32, 0x20);
+            call3(FN_8015F340, (actor + DaEnRedRing::OFFSET_UNK_6D4) as u32, delta as u32, 0x20);
         }
     } else {
         let class_vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
@@ -426,7 +427,7 @@ pub unsafe fn fn_80af0660(actor: usize) {
 /// except the runtime mask pointer.
 pub unsafe fn fn_80af0370(this: usize) {
     // observed: `lbz r4,0x355(r3)` / `addi r0,r4,-1` / `rlwinm r4,r0,0,24,31`.
-    let port = platform::read_u8(this + 0x355).wrapping_sub(1);
+    let port = DaEnRedRing::at(this).unk_355().wrapping_sub(1);
     // observed: `lis r6,0x8043` / `lwz r3,-0x5F88(r6)`.
     let mask = platform::read_u32(W155_PTR_8042A078);
     let _ = platform::call7(FN_800E41C0, mask, port as u32, 60, 1, 0, 1, 0);
@@ -611,9 +612,9 @@ pub unsafe fn fn_80af0010(actor: usize) {
         (position[2] - read_f32(crate::platform::rel(0x80B3_12A8))) as f64,
         (actor + DBaseActor::OFFSET_MATRIX) as u32,
     );
-    call2(FN_8016A170, (actor + 0x5EC) as u32, (actor + DBaseActor::OFFSET_MATRIX) as u32);
-    call2(FN_8016A150, (actor + 0x5EC) as u32, (actor + DBaseActor::OFFSET_SCALE) as u32);
-    call2(FN_8016A1A0, (actor + 0x5EC) as u32, 0);
+    call2(FN_8016A170, (actor + DaEnRedRing::OFFSET_UNK_5EC) as u32, (actor + DBaseActor::OFFSET_MATRIX) as u32);
+    call2(FN_8016A150, (actor + DaEnRedRing::OFFSET_UNK_5EC) as u32, (actor + DBaseActor::OFFSET_SCALE) as u32);
+    call2(FN_8016A1A0, (actor + DaEnRedRing::OFFSET_UNK_5EC) as u32, 0);
 }
 
 /// Advances the red-ring actor's two animation holders and returns `1`.
@@ -639,7 +640,7 @@ pub unsafe fn fn_80af0010(actor: usize) {
 /// high - both virtual calls and the constant return are literal.
 pub unsafe fn fn_80af0160(actor: usize) -> u32 {
     invoke_slot(actor + 0x544, 0x14);
-    invoke_slot(actor + 0x5EC, 0x14);
+    invoke_slot(actor + DaEnRedRing::OFFSET_UNK_5EC, 0x14);
     1
 }
 
@@ -682,11 +683,11 @@ pub unsafe fn fn_80aefcf0(this: usize) {
         crate::platform::rel(W129_STR_RED_RING),
         crate::platform::rel(W129_STR_RED_RING_BRRES),
     );
-    platform::write_u32(this + 0x540, model);
+    DaEnRedRing::at(this).set_unk_540(model);
 
     let mut ring = crate::platform::GuestLocal::new([call2(
         W129_FN_80239E30,
-        (this + 0x540) as u32,
+        (this + DaEnRedRing::OFFSET_UNK_540) as u32,
         crate::platform::rel(W129_STR_RED_RING),
     )]);
     call6(
@@ -702,7 +703,7 @@ pub unsafe fn fn_80aefcf0(this: usize) {
 
     let mut ring_anim = crate::platform::GuestLocal::new([call2(
         W129_FN_8023A0B0,
-        (this + 0x540) as u32,
+        (this + DaEnRedRing::OFFSET_UNK_540) as u32,
         crate::platform::rel(W129_STR_RED_RING),
     )]);
     call5(
@@ -713,8 +714,8 @@ pub unsafe fn fn_80aefcf0(this: usize) {
         (this + 0x524) as u32,
         0,
     );
-    let ring_material = call2(W129_FN_8023A270, (this + 0x540) as u32, crate::platform::rel(W129_STR_RED_RING));
-    platform::write_u32(this + 0x5BC, ring_material);
+    let ring_material = call2(W129_FN_8023A270, (this + DaEnRedRing::OFFSET_UNK_540) as u32, crate::platform::rel(W129_STR_RED_RING));
+    DaEnRedRing::at(this).set_unk_5bc(ring_material);
     let mut material = crate::platform::GuestLocal::new([ring_material]);
     call6(
         W129_FN_80167420,
@@ -725,7 +726,7 @@ pub unsafe fn fn_80aefcf0(this: usize) {
         0,
         1,
     );
-    let mut word = crate::platform::GuestLocal::new([platform::read_u32(this + 0x5BC)]);
+    let mut word = crate::platform::GuestLocal::new([DaEnRedRing::at(this).unk_5bc()]);
     call5(
         W129_FN_80167800,
         (this + 0x5C0) as u32,
@@ -738,25 +739,25 @@ pub unsafe fn fn_80aefcf0(this: usize) {
     // 0x80AEFE10: the fog sub-object, same shape with `0x32C`/`+0x630`.
     let mut fog = crate::platform::GuestLocal::new([call2(
         W129_FN_80239E30,
-        (this + 0x540) as u32,
+        (this + DaEnRedRing::OFFSET_UNK_540) as u32,
         crate::platform::rel(W129_STR_RED_RING_FOG),
     )]);
     call6(
         W129_FN_80169D90,
-        (this + 0x5EC) as u32,
+        (this + DaEnRedRing::OFFSET_UNK_5EC) as u32,
         fog.as_mut_ptr() as u32,
         (this + 0x524) as u32,
         0x32C,
         1,
         0,
     );
-    call1(W129_FN_80064BF0, (this + 0x5EC) as u32);
+    call1(W129_FN_80064BF0, (this + DaEnRedRing::OFFSET_UNK_5EC) as u32);
     let fog_material = call2(
         W129_FN_8023A270,
-        (this + 0x540) as u32,
+        (this + DaEnRedRing::OFFSET_UNK_540) as u32,
         crate::platform::rel(W129_STR_RED_RING_FOG),
     );
-    platform::write_u32(this + 0x62C, fog_material);
+    DaEnRedRing::at(this).set_unk_62c(fog_material);
     let mut material = crate::platform::GuestLocal::new([fog_material]);
     call6(
         W129_FN_80167420,
@@ -767,11 +768,11 @@ pub unsafe fn fn_80aefcf0(this: usize) {
         0,
         1,
     );
-    let mut word = crate::platform::GuestLocal::new([platform::read_u32(this + 0x62C)]);
+    let mut word = crate::platform::GuestLocal::new([DaEnRedRing::at(this).unk_62c()]);
     call5(
         W129_FN_80167800,
         (this + 0x630) as u32,
-        (this + 0x5EC) as u32,
+        (this + DaEnRedRing::OFFSET_UNK_5EC) as u32,
         word.as_mut_ptr() as u32,
         0,
         0,
@@ -779,13 +780,13 @@ pub unsafe fn fn_80aefcf0(this: usize) {
     call3_f64(
         W129_FN_80169F80,
         read_f32(crate::platform::rel(W129_DAT_80B3129C)) as f64,
-        (this + 0x5EC) as u32,
+        (this + DaEnRedRing::OFFSET_UNK_5EC) as u32,
         (this + 0x630) as u32,
     );
 
     let mut fog_clip = crate::platform::GuestLocal::new([call2(
         W129_FN_8023A190,
-        (this + 0x540) as u32,
+        (this + DaEnRedRing::OFFSET_UNK_540) as u32,
         crate::platform::rel(W129_STR_RED_RING_FOG),
     )]);
     call6(
@@ -800,15 +801,15 @@ pub unsafe fn fn_80aefcf0(this: usize) {
     call5(
         W129_FN_80165FD0,
         (this + 0x65C) as u32,
-        (this + 0x5EC) as u32,
+        (this + DaEnRedRing::OFFSET_UNK_5EC) as u32,
         fog_clip.as_ptr() as u32,
         0,
         0,
     );
-    let vtable = platform::read_u32(this + 0x5EC) as usize;
+    let vtable = DaEnRedRing::at(this).unk_5ec() as usize;
     let _ = call2(
         platform::read_u32(vtable + 0x18) as usize,
-        (this + 0x5EC) as u32,
+        (this + DaEnRedRing::OFFSET_UNK_5EC) as u32,
         (this + 0x65C) as u32,
     );
     call3_f64(
