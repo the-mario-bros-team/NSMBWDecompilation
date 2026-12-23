@@ -10,6 +10,7 @@ use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor, DEn, DaEnCoin};
 use crate::game::layouts::{FBase};
 use crate::game::layouts::{DBg, DaEnCoinBase, DaEnCoinCurrent, DaEnCoinNode, DaEnCoinOther, DaEnCoinParent};
+use crate::game::layouts::{DaEnCoinVector};
 
 
 /// Initialises the motion/holder block of the `0xA95`-state actor.
@@ -267,7 +268,7 @@ pub unsafe fn fn_80a40630(actor: usize) {
         // inferred: the +0x3C0 slot takes the ridden object in r3 and returns
         // the address of its position vector.
         let vector = call1(platform::read_u32(vtable + 0x3C0) as usize, rider as u32) as usize;
-        let dy = read_f32(vector + 4);
+        let dy = DaEnCoinVector::at(vector).unk_4();
         let y = DaEnCoin::at(actor).integrated_descent() + DBaseActor::at(actor).speed().y();
         DaEnCoin::at(actor).set_integrated_descent(y);
         platform::write_u32(actor + DBaseActor::OFFSET_POS, DBaseActor::at(rider).pos().x().to_bits());
