@@ -847,7 +847,7 @@ pub unsafe fn fn_80a15490(this: usize) {
 /// Normalises a state/name descriptor: builds its name object and, for a
 /// positive mode, hands it to the engine's second callback.
 ///
-/// Byte-for-byte the same body as [`da_en_big_icicle_create_80a135a0`]; this is the first entry of
+/// Byte-for-byte the same body as [`s_f_state_id_da_en_big_icicle_destruct`]; this is the first entry of
 /// the `big_renga_block` skeleton.
 ///
 /// # Original

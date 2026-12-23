@@ -1196,7 +1196,7 @@ pub unsafe fn fn_80a8e240(actor: usize) {
 ///
 /// # Confidence
 /// high - the body is identical to [`fn_80a8b8d0`].
-pub unsafe fn fn_80a8e810(state: usize, mode: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_jelly_fish_destruct(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(FN_8015F800, state as u32, 0);
         if mode > 0 {
@@ -1227,7 +1227,7 @@ pub unsafe fn fn_80a8e810(state: usize, mode: i32) -> usize {
 /// `state` must be a live state object or null.
 ///
 /// # Confidence
-/// high - byte-for-byte the same body as [`fn_80a8e810`].
+/// high - byte-for-byte the same body as [`s_f_state_virtual_id_da_en_jelly_fish_destruct`].
 pub unsafe fn fn_80a8e870(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(FN_8015F800, state as u32, 0);
@@ -1356,7 +1356,7 @@ pub unsafe fn fn_80a8e9d0(node: usize) -> usize {
 ///
 /// # Confidence
 /// high - the two string helpers and the compare are explicit.
-pub unsafe fn fn_80a8eab0(this: usize, name: usize) -> bool {
+pub unsafe fn s_f_state_id_da_en_jelly_fish_is_same_name(this: usize, name: usize) -> bool {
     let colon = call2(FN_802E1C40, name as u32, 0x3A) as usize;
     let tail = if colon != 0 { colon + 1 } else { name };
     let vtable = platform::read_u32(this) as usize;
@@ -1386,7 +1386,7 @@ pub unsafe fn fn_80a8eab0(this: usize, name: usize) -> bool {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x18` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80a8eb70(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_jelly_fish_execute_state(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
@@ -1412,7 +1412,7 @@ pub unsafe fn fn_80a8eb70(param_1: u32, param_2: u32) {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x24` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80a8eba0(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_jelly_fish_finalize_state(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }

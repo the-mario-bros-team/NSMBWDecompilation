@@ -62,7 +62,7 @@ pub unsafe fn da_en_maruta_c_class_init() -> usize {
 /// Second normaliser copy: runs the engine callback `0x802B9280` when both the
 /// descriptor and the mode are non-zero/positive.
 ///
-/// Unlike [`da_en_manhole_choropu_create_80ac0280`], the export shows no `0x8015F800` name build here.
+/// Unlike [`s_f_state_id_da_en_manhole_choropu_destruct`], the export shows no `0x8015F800` name build here.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ac0710` at `0x80AC0710` (64 bytes)

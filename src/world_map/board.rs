@@ -11,7 +11,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
-use crate::game::layouts::{DBaseActor, DCsSeqMng, DWmDemoActor, DaWmBoard, FBase, Ret80100530, WmBoardUnk1ac, WmBoardUnk1b8, WmBoardUnk1ec};
+use crate::game::layouts::{DBaseActor, DCsSeqMng, DWmDemoActor, DaWmBoard, FBase, RecDaWmBoardCreateModelBoard, Ret80100530, WmBoardUnk1ac, WmBoardUnk1b8, WmBoardUnk1ec};
 use super::engine::*;
 
 /// `"cobBoard"`
@@ -266,10 +266,7 @@ pub unsafe fn da_wm_board_create_model(board: usize) {
         0x20
     );
     let archive = platform::read_u32(G_RES_MNG);
-    platform::write_u32(
-        board + 0x1A8,
-        abi_call3!(D_RES_GET_RES, archive + 4, crate::platform::rel(STR_COBBOARD), crate::platform::rel(STR_G3D_MODEL_BRRES)),
-    );
+    RecDaWmBoardCreateModelBoard::at(board).set_unk_1a8(abi_call3!(D_RES_GET_RES, archive + 4, crate::platform::rel(STR_COBBOARD), crate::platform::rel(STR_G3D_MODEL_BRRES)));
 
     let mut model = crate::platform::GuestLocal::new( abi_call2!(RES_FILE_GET_RES_MDL, board + 0x1A8, crate::platform::rel(STR_COBBOARD)));
     abi_call6!(
@@ -284,7 +281,7 @@ pub unsafe fn da_wm_board_create_model(board: usize) {
 
     // Dynamic cast to `nw4r::g3d::ScnMdl`: a non-zero vtable `+8` result means
     // "this object is a ScnMdl". `0x802F8FF0` is its RTTI record.
-    let candidate = platform::read_u32(board + 0x1B0) as usize;
+    let candidate = RecDaWmBoardCreateModelBoard::at(board).unk_1b0() as usize;
     let mut scn = 0usize;
     if candidate != 0 {
         let mut type_info = crate::platform::GuestLocal::<u32>::new( 0x802F_8FF0u32);
@@ -326,7 +323,7 @@ pub unsafe fn da_wm_board_create_model(board: usize) {
     );
     vmethod1(board + 0x1AC, 0x18, (board + 0x1B8) as u32);
 
-    let active = platform::read_u32(board + 4) & 0xF;
+    let active = RecDaWmBoardCreateModelBoard::at(board).unk_4() & 0xF;
     let mut name = crate::platform::GuestLocal::new( [0u8; 10]);
     for i in 0..8usize {
         abi_call4!(

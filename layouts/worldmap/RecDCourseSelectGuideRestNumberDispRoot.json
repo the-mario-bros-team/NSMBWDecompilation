@@ -1,0 +1,11 @@
+{
+  "name": "RecDCourseSelectGuideRestNumberDispRoot",
+  "fields": [
+    {
+      "offset": 1102,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_44e"
+    }
+  ]
+}

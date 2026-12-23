@@ -72,7 +72,7 @@ pub unsafe fn execute_state_search_id_80ad8a60(this: usize) {
 /// `this` must be null or a live ben actor.
 ///
 /// # Confidence
-/// high - identical statement sequence to [`fn_80ad6200`].
+/// high - identical statement sequence to [`s_f_state_virtual_id_da_en_op_destruct`].
 pub unsafe fn fn_80ad8e90(this: usize, flags: i32) -> usize {
     if this != 0 {
         call2(EN80_FN_8015F800, this as u32, 0);

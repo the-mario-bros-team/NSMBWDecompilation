@@ -1,0 +1,11 @@
+{
+  "name": "Rec8062b5c0Screen",
+  "fields": [
+    {
+      "offset": 124,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_7c"
+    }
+  ]
+}

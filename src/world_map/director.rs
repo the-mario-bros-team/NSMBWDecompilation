@@ -12,7 +12,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
-use crate::game::layouts::{DBaseActor, DCourseSelectManager, DInfo, DWmDemoActor, DaWmDirector, Obj80429C30, RetDsChrLibGetChildNode, WmDirectorUnk1c0, WmDirectorUnk1c4};
+use crate::game::layouts::{DBaseActor, DCourseSelectManager, DInfo, DWmDemoActor, DaWmDirector, Obj80429C30, Rec8078dac0Player, Rec8078dc70Course, Rec8078dc70Player, Rec8078e690Player, Rec8078edf0World, Rec8078eee0Arena, Rec8078eee0World, Rec8078f1f0Board, RetDsChrLibGetChildNode, WmDirectorUnk1c0, WmDirectorUnk1c4};
 use super::engine::*;
 
 /// `"cobKinoko1up"`
@@ -113,7 +113,7 @@ pub unsafe fn fn_8078e690(this: usize) {
     let director = DaWmDirector::at(this);
     director.set_unk_1a8(0);
     let player = platform::read_u32(0x8042_9F7C) as usize;
-    platform::write_u8(player + 0x394, 0);
+    Rec8078e690Player::at(player).set_unk_394(0);
 }
 
 /// Arms a ten-frame delay and clears the "busy" byte.
@@ -521,7 +521,7 @@ pub unsafe fn fn_8078f1f0(this: usize) {
         if director.unk_1b0() == 0 {
             let board = platform::read_u32(0x8042_9F7C) as usize;
             select_mng.set_unk_547(1);
-            if platform::read_u8(board + 0x380) == 0 {
+            if Rec8078f1f0Board::at(board).unk_380() == 0 {
                 select_mng.set_unk_55c(0x18);
             } else {
                 select_mng.set_unk_55c(0x17);
@@ -601,7 +601,7 @@ pub unsafe fn fn_8078eee0() -> u32 {
     }
 
     let world = ptr_at(0x8042_9F7C);
-    let key = platform::read_u32(world + 0x54);
+    let key = Rec8078eee0World::at(world).unk_54();
 
     // observed: cntlzw(x - 4) >> 5 is 1 only when x == 4; likewise for 9.
     let is_four = abi_call1!(D_WM_LIB_GET_COURSE_TYPE_FROM_COURSE_NO, key) == 4;
@@ -624,7 +624,7 @@ pub unsafe fn fn_8078eee0() -> u32 {
             0x8010_05C0,
             arena as u32,
             name.as_mut_ptr() as u32,
-            platform::read_u32(arena + 0x338C),
+            Rec8078eee0Arena::at(arena).unk_338c(),
             0,
         ));
         if *handle == 0 {
@@ -656,7 +656,7 @@ pub unsafe fn fn_8078eee0() -> u32 {
     }
 
     if is_nine {
-        let state = platform::read_i32(world + 0x5C);
+        let state = Rec8078eee0World::at(world).unk_5c();
         if state == 3 || state == 6 {
             return 1;
         }
@@ -943,7 +943,7 @@ pub unsafe fn fn_8078dac0(this: usize) -> u32 {
     }
 
     let player = platform::read_u32(0x8042_9F7C) as usize;
-    if platform::read_u8(player + 0x394) == 0 {
+    if Rec8078dac0Player::at(player).unk_394() == 0 {
         let stale = director.unk_1bc() as usize;
         if stale != 0 {
             vmethod0(stale, 0x14);
@@ -1215,7 +1215,7 @@ pub unsafe fn fn_8078edf0(this: usize) -> u32 {
     }
 
     let world = ptr_at(0x8042_9F7C);
-    let key = platform::read_u32(world + 0x54);
+    let key = Rec8078edf0World::at(world).unk_54();
     let is_four = abi_call1!(D_WM_LIB_GET_COURSE_TYPE_FROM_COURSE_NO, key) == 4;
     let is_nine = abi_call1!(D_WM_LIB_GET_COURSE_TYPE_FROM_COURSE_NO, key) == 9;
     if !is_four && !is_nine {
@@ -1512,13 +1512,13 @@ pub unsafe fn fn_8078dc70(this: usize, id: i32, gate: u32) {
                 platform::write_u8(crate::platform::rel(0x8081_A554), 0);
                 let player = platform::read_u32(crate::platform::rel(0x8083_4470)) as usize;
                 let player_obj3 = DCourseSelectManager::at(player);
-                platform::write_u8(player + 0x50A, 1);
+                Rec8078dc70Player::at(player).set_unk_50a(1);
             }
             0x81 => {
                 platform::write_u8(crate::platform::rel(0x8081_A554), 1);
                 let player = platform::read_u32(crate::platform::rel(0x8083_4470)) as usize;
                 let player_obj4 = DCourseSelectManager::at(player);
-                platform::write_u8(player + 0x50A, 0);
+                Rec8078dc70Player::at(player).set_unk_50a(0);
                 fn_807c39d0(player);
             }
             0x84 => {
@@ -1597,7 +1597,7 @@ pub unsafe fn fn_8078dc70(this: usize, id: i32, gate: u32) {
                 } else {
                     let course = platform::read_u32(0x8042_9F7C) as usize;
                     let course_obj3 = DInfo::at(course);
-                    if platform::read_u8(course + 0x380) == 0 {
+                    if Rec8078dc70Course::at(course).unk_380() == 0 {
                         director.set_unk_1b8((1) as i32);
                     } else {
                         director.set_unk_1b8((0x3C) as i32);

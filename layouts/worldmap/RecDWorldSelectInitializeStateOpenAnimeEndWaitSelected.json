@@ -1,0 +1,17 @@
+{
+  "name": "RecDWorldSelectInitializeStateOpenAnimeEndWaitSelected",
+  "fields": [
+    {
+      "offset": 631,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_277"
+    },
+    {
+      "offset": 672,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2a0"
+    }
+  ]
+}

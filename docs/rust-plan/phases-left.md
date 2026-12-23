@@ -18,7 +18,20 @@ and played through.
 | Menus | Title, file select, player select (`boot` scene) | Pause, map menu, save prompt, game over, settings, staff roll: no scene reaches them |
 | 4 players | `scripts/1-1-4p.press` exists (an unhashed smoke script) | Never run under lockstep |
 | Two-player modes | Scenes C `mp-free`, `mp-coin`: **Ryan's AI holds it** | Leave |
-| Switched playthrough | Not done. `direct` mode runs about 50 times slow (bodies cost no guest cycles, so time-base waits starve); `accounted` mode is a soak test (601 frames in 2,615 s: one full-RAM compare per call) | A mode that runs the bodies live at playable speed, then a run of 1-1 and then of courses, compared by RAM hash with the unswitched replay |
+| Switched playthrough | Not done. `direct` mode runs about 50 times slow (bodies cost no guest cycles, so time-base waits starve); `accounted` mode was a soak test (601 frames in 2,615 s: one full-RAM compare per call). Since `06421dc` only written pages are copied and compared; `accounted` has not been timed again | A mode that runs the bodies live at playable speed, then a run of 1-1 and then of courses, compared by RAM hash with the unswitched replay |
+
+### Course sweep, 2026-12-23 (in progress: 55 of 147 courses)
+
+- Fixed and confirmed gone on a re-run of eight courses: `0x8029F7E0`, `0x8029C820`, `0x802DC7E0`,
+  `0x802972F0`, `0x802E861C`, `0x802E55A4`, `0x802D1E20`, `0x802D2270`, `0x801C59D0`.
+- Fixed, not yet confirmed by a run: `0x80198FC0` (signed priority, volume argument), `0x800EDE10`
+  (calls both members), `0x802D2310` (pending slot address, fill argument), `0x80103310` (stack slot and
+  frame), `0x80299840` (swapped cloud arms).
+- `0x802C3D80`: one bit of the GX stream still differs; no instruction difference found. It shares a
+  call stack with `0x802D2310`, so check it after that fix.
+- Known checker artifacts, not bugs: `0x801EEC10`, `0x801AC4D0`.
+- Switched mode used to write 0 into `r3` after every `Void` body, which lockstep cannot see. The
+  dispatcher now keeps `r3`, and the bodies whose callers read a value return it.
 
 ## Phase 3: replace the Wii engine layers (about 90%)
 

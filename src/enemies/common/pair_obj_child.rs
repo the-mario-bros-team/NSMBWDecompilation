@@ -560,7 +560,7 @@ pub unsafe fn fn_80ada6f0(first: f64, second: f64, this: usize, index: u32) {
     crate::game::layouts::DBaseActor::at(this as usize).center_offset().set_y((-second * half) as f32);
 }
 
-/// Second deleting destructor of the gate class, identical to [`fn_80ada1a0`].
+/// Second deleting destructor of the gate class, identical to [`s_f_state_virtual_id_da_en_oneway_gate_destruct`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80adb3d0` at `0x80ADB3D0` (88 bytes)
@@ -578,7 +578,7 @@ pub unsafe fn fn_80ada6f0(first: f64, second: f64, this: usize, index: u32) {
 /// `object` must be null or a fully constructed actor of this class.
 ///
 /// # Confidence
-/// high - the body is byte-identical to [`fn_80ada1a0`].
+/// high - the body is byte-identical to [`s_f_state_virtual_id_da_en_oneway_gate_destruct`].
 pub unsafe fn fn_80adb3d0(object: usize, mode: i32) -> usize {
     if object != 0 {
         call2(W95_FN_8015F800, object as u32, 0);

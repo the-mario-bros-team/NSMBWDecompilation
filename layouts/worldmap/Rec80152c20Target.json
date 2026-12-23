@@ -1,0 +1,11 @@
+{
+  "name": "Rec80152c20Target",
+  "fields": [
+    {
+      "offset": 908,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_38c"
+    }
+  ]
+}

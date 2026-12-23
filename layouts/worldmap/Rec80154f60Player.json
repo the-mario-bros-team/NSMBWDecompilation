@@ -1,0 +1,29 @@
+{
+  "name": "Rec80154f60Player",
+  "fields": [
+    {
+      "offset": 841,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_349"
+    },
+    {
+      "offset": 5420,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_152c"
+    },
+    {
+      "offset": 5424,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_1530"
+    },
+    {
+      "offset": 5428,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_1534"
+    }
+  ]
+}

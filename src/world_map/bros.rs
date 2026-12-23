@@ -171,7 +171,7 @@ pub unsafe fn fn_8078c6d0(this: usize) {
 /// # Confidence
 /// medium - the guard and both follow-up calls are literal; `0x800F7DA0` is
 /// printed without arguments, so its argument list is not recoverable.
-pub unsafe fn fn_8078c790(object: usize) -> i32 {
+pub unsafe fn d_mini_game_cannon_do_walk(object: usize) -> i32 {
     // r3 = object (0x8078C7A8).
     let handle = platform::call1(D_WM_ENEMY_DO_WALK, object as u32) as i32;
     if handle != 0 {

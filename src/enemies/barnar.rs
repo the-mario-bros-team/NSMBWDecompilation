@@ -704,7 +704,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_barnar_super_id(mut object: usize) -> u
 
 /// `:`-suffix name predicate of the `lift_taru` family.
 ///
-/// Identical to [`s_f_state_id_da_en_buku_is_same_name`] and [`da_en_basa_post_delete`]: locate the last colon in
+/// Identical to [`s_f_state_id_da_en_buku_is_same_name`] and [`s_f_state_id_da_en_basa_is_same_name`]: locate the last colon in
 /// the supplied name, fetch the object's own name through virtual slot `+0x20`,
 /// locate its last colon, and compare the two suffixes with `0x802E1AB4`.
 ///

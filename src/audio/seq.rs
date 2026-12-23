@@ -2324,11 +2324,11 @@ pub unsafe fn nw4r_snd_seq_player_get_variable_ptr(this: usize, index: i32) -> u
 /// # Confidence
 /// medium - the call shape is explicit; the notify semantics are inferred from
 /// the `0x802723A0` constructor that installs the table.
-pub unsafe fn nw4r_snd_seq_player_note_on(this: usize, param_2: u32, param_3: u32) {
+pub unsafe fn nw4r_snd_seq_player_note_on(this: usize, param_2: u32, param_3: u32) -> u32 {
     let receiver = Nw4rSndDetailSeqPlayer::at(this).unk_f0() as usize;
     let vtable = platform::read_u32(receiver) as usize;
     let method = platform::read_u32(vtable + 0x0c) as usize;
-    platform::call4(method, receiver as u32, this as u32, param_2, param_3);
+    platform::call4(method, receiver as u32, this as u32, param_2, param_3)
 }
 
 // ===========================================================================
@@ -5216,8 +5216,8 @@ pub unsafe fn nw4r_snd_sound_archive_shutdown(this: usize) {
 ///
 /// # Confidence
 /// high - one load and one call.
-pub unsafe fn nw4r_snd_sound_archive_get_player_count(this: usize) {
-    platform::call1(FUN_80276940, platform::read_u32(this + 4));
+pub unsafe fn nw4r_snd_sound_archive_get_player_count(this: usize) -> u32 {
+    platform::call1(FUN_80276940, platform::read_u32(this + 4))
 }
 
 // ===========================================================================
@@ -5242,8 +5242,8 @@ pub unsafe fn nw4r_snd_sound_archive_get_player_count(this: usize) {
 ///
 /// # Confidence
 /// high - one load and one call.
-pub unsafe fn nw4r_snd_sound_archive_get_group_count(this: usize) {
-    platform::call1(FUN_80276980, platform::read_u32(this + 4));
+pub unsafe fn nw4r_snd_sound_archive_get_group_count(this: usize) -> u32 {
+    platform::call1(FUN_80276980, platform::read_u32(this + 4))
 }
 
 // ===========================================================================
@@ -5268,8 +5268,8 @@ pub unsafe fn nw4r_snd_sound_archive_get_group_count(this: usize) {
 ///
 /// # Confidence
 /// high - one load and one call.
-pub unsafe fn nw4r_snd_sound_archive_get_sound_label_string(this: usize) {
-    platform::call1(FUN_802769D0, platform::read_u32(this + 4));
+pub unsafe fn nw4r_snd_sound_archive_get_sound_label_string(this: usize) -> u32 {
+    platform::call1(FUN_802769D0, platform::read_u32(this + 4))
 }
 
 // ===========================================================================
@@ -5296,9 +5296,9 @@ pub unsafe fn nw4r_snd_sound_archive_get_sound_label_string(this: usize) {
 ///
 /// # Confidence
 /// high - the two loads and the call are explicit.
-pub unsafe fn nw4r_snd_sound_archive_convert_label_string_to_sound_id(this: usize, value: u32) {
+pub unsafe fn nw4r_snd_sound_archive_convert_label_string_to_sound_id(this: usize, value: u32) -> u32 {
     let target = platform::read_u32(this + 4) as usize;
-    platform::call3(FUN_80276E00, target as u32, platform::read_u32(target + 0x34), value);
+    platform::call3(FUN_80276E00, target as u32, platform::read_u32(target + 0x34), value)
 }
 
 // ===========================================================================
@@ -5325,9 +5325,9 @@ pub unsafe fn nw4r_snd_sound_archive_convert_label_string_to_sound_id(this: usiz
 ///
 /// # Confidence
 /// high - the two loads and the call are explicit.
-pub unsafe fn nw4r_snd_sound_archive_convert_label_string_to_player_id(this: usize, value: u32) {
+pub unsafe fn nw4r_snd_sound_archive_convert_label_string_to_player_id(this: usize, value: u32) -> u32 {
     let target = platform::read_u32(this + 4) as usize;
-    platform::call3(FUN_80276E00, target as u32, platform::read_u32(target + 0x38), value);
+    platform::call3(FUN_80276E00, target as u32, platform::read_u32(target + 0x38), value)
 }
 
 // ===========================================================================
@@ -12738,7 +12738,7 @@ pub unsafe fn nw4r_snd_sound_startable_detail_hold_sound(object: usize, holder: 
 /// # Confidence
 /// medium - the dispatch offset and the register shuffle are literal; the
 /// return value is not visible, so none is claimed.
-pub unsafe fn nw4r_snd_sound_startable_detail_prepare_sound(object: usize, first: u32, second: u32, third: u32) {
+pub unsafe fn nw4r_snd_sound_startable_detail_prepare_sound(object: usize, first: u32, second: u32, third: u32) -> u32 {
     let vtable = Nw4rSndSoundStartable::at(object).unk_0() as usize;
     platform::call5(
         platform::read_u32(vtable + 0x0c) as usize,
@@ -12747,7 +12747,7 @@ pub unsafe fn nw4r_snd_sound_startable_detail_prepare_sound(object: usize, first
         second,
         0,
         third,
-    );
+    )
 }
 
 // ===========================================================================

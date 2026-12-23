@@ -1348,7 +1348,7 @@ pub unsafe fn fn_80b03cc0(element: usize) -> usize {
 /// # Confidence
 /// high - the vtable store, the four releases and the guarded free are
 /// literal, and the release offsets match the constructors.
-pub unsafe fn da_en_snake_block_create_80b03d80(element: usize, mode: i32) -> usize {
+pub unsafe fn fn_80b03d80(element: usize, mode: i32) -> usize {
     if element != 0 {
         SnakeBlockSegment::at(element).set_vtable(rel(EN67_VT_80B66724));
         call1(D_BG_CTR_RELEASE, SnakeBlockSegment::at(element).ctrl_addr());
@@ -1389,7 +1389,7 @@ pub unsafe fn da_en_snake_block_create_80b03d80(element: usize, mode: i32) -> us
 /// # Confidence
 /// high - the two vtable stores and the release sequence are literal; the
 /// duplicate guard is documented rather than reproduced.
-pub unsafe fn da_en_snake_block_create_80b03e20(element: usize, mode: i32) -> usize {
+pub unsafe fn fn_80b03e20(element: usize, mode: i32) -> usize {
     if element != 0 {
         SnakeBlockSegment::at(element).set_vtable(rel(EN67_VT_80B66718));
         call1(D_BG_CTR_RELEASE, SnakeBlockSegment::at(element).ctrl_addr());
@@ -1783,7 +1783,7 @@ pub unsafe fn fn_80b05670(actor: usize) -> bool {
 ///
 /// # Confidence
 /// high - the guard, the two calls and the returned pointer are literal.
-pub unsafe fn da_en_snake_block_create_80b068d0(this: usize, mode: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_snake_block_destruct(this: usize, mode: i32) -> usize {
     if this != 0 {
         call2(S_STATE_ID_DT, this as u32, 0);
         if mode > 0 {
@@ -1814,12 +1814,12 @@ pub unsafe fn da_en_snake_block_create_80b068d0(this: usize, mode: i32) -> usize
 /// # Confidence
 /// low - only the literal argument reshuffle is certain; the hidden `r12`
 /// this-adjust pointer is modelled by `interface_call`.
-pub unsafe fn da_en_snake_block_draw(first: u32, second: u32) {
+pub unsafe fn s_f_state_id_da_en_snake_block_execute_state(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
-/// Same forwarder as da_en_snake_block_draw, through a second descriptor embedded in the first object.
+/// Same forwarder as s_f_state_id_da_en_snake_block_execute_state, through a second descriptor embedded in the first object.
 ///
 /// # Original
 /// - Ghidra: `FUN_80b06a20` at `0x80B06A20` (48 bytes)
@@ -1837,8 +1837,8 @@ pub unsafe fn da_en_snake_block_draw(first: u32, second: u32) {
 /// Same requirements as the shared forwarder target.
 ///
 /// # Confidence
-/// low - identical to [`da_en_snake_block_draw`]; only the address differs.
-pub unsafe fn da_en_snake_block_pre_draw(first: u32, second: u32) {
+/// low - identical to [`s_f_state_id_da_en_snake_block_execute_state`]; only the address differs.
+pub unsafe fn s_f_state_id_da_en_snake_block_finalize_state(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }

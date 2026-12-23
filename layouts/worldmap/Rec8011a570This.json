@@ -1,0 +1,29 @@
+{
+  "name": "Rec8011a570This",
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4"
+    },
+    {
+      "offset": 909,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_38d"
+    },
+    {
+      "offset": 1364,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_554"
+    },
+    {
+      "offset": 1368,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_558"
+    }
+  ]
+}

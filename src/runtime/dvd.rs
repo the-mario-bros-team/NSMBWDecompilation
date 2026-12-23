@@ -16584,8 +16584,8 @@ pub unsafe fn sc_get_bt_device_info_array(buffer: usize) {
 /// # Confidence
 /// high - one call with literal constants; only the reader/writer direction of
 /// the two callees is inferred.
-pub unsafe fn sc_set_bt_device_info_array(buffer: usize) {
-    platform::call3(SETTINGS_WRITE_VARIABLE, buffer as u32, 0x461, 0x1C);
+pub unsafe fn sc_set_bt_device_info_array(buffer: usize) -> u32 {
+    platform::call3(SETTINGS_WRITE_VARIABLE, buffer as u32, 0x461, 0x1C)
 }
 
 /// Reads the 0x205-byte variable item `0x1D` into the caller's buffer.
@@ -16632,8 +16632,8 @@ pub unsafe fn sc_get_bt_cmp_dev_info_array(buffer: usize) {
 ///
 /// # Confidence
 /// high - one call with literal constants.
-pub unsafe fn sc_set_bt_cmp_dev_info_array(buffer: usize) {
-    platform::call3(SETTINGS_WRITE_VARIABLE, buffer as u32, 0x205, 0x1D);
+pub unsafe fn sc_set_bt_cmp_dev_info_array(buffer: usize) -> u32 {
+    platform::call3(SETTINGS_WRITE_VARIABLE, buffer as u32, 0x205, 0x1D)
 }
 
 /// Returns the four-byte settings item `0x1E` clamped to `1`..`5`.
@@ -16723,8 +16723,8 @@ pub unsafe fn sc_get_wpad_motor_mode() -> u8 {
 ///
 /// # Confidence
 /// high - one two-argument call with a literal id.
-pub unsafe fn sc_set_wpad_motor_mode(value: u8) {
-    sc_replace_u8_item(value, 0x20);
+pub unsafe fn sc_set_wpad_motor_mode(value: u8) -> u32 {
+    sc_replace_u8_item(value, 0x20) as u32
 }
 
 /// Returns `1` only when settings item `0x21` holds exactly `1`.
@@ -16811,8 +16811,8 @@ pub unsafe fn sc_get_wpad_speaker_volume() -> u8 {
 ///
 /// # Confidence
 /// high - one two-argument call with a literal id.
-pub unsafe fn sc_set_wpad_speaker_volume(value: u8) {
-    sc_replace_u8_item(value, 0x1F);
+pub unsafe fn sc_set_wpad_speaker_volume(value: u8) -> u32 {
+    sc_replace_u8_item(value, 0x1F) as u32
 }
 
 /// Reads the 0x16-byte variable item `0x0C` into the caller's buffer.
@@ -27914,7 +27914,7 @@ const SDA_GX_IRQ_INSTALLED: usize = SDA_BASE - 0x4DCC;
 /// # Confidence
 /// medium - every offset, mask, loop count and literal word is literal; the
 /// argument pair, the table contents and two callee roles are `// inferred:`.
-pub unsafe fn gx_init(base: u32, size: u32) {
+pub unsafe fn gx_init(base: u32, size: u32) -> u32 {
     platform::call1(DVD_ARG_HOOK, platform::read_u32(SDA_GX_DRIVER_OBJ));
     let state = gx_state_base();
     GXRenderState801c1b10::at(state as usize).set_unk_5f8(0);
@@ -28120,6 +28120,8 @@ pub unsafe fn gx_init(base: u32, size: u32) {
     gx_set_indirect_mask(0);
     platform::call1(GX_VI_SELECT, 2);
     platform::call0(GX_POST_INIT);
+    // 0x801C2294: r3 is the GX FIFO object.
+    0x8038_FB80
 }
 
 /// `0x801BE860`: submits a small command block to the VI/ARAM command pot
@@ -29646,7 +29648,7 @@ const SYSCONF_DEFAULT_CALLBACK: u32 = 0x801D_CC60;
 /// medium - the header/tail compares, the offset validation, the parse loop and
 /// the name lookup are literal; "bias", "record count" and "budget" are
 /// `// inferred:` from the Wave 72 reader/writer pair that consumes them.
-pub unsafe fn parse_conf_buf(image: usize, length: u32) {
+pub unsafe fn parse_conf_buf(image: usize, length: u32) -> u32 {
     let mut result = 2u32;
     if length.wrapping_sub(0x0C) < 0x3FF5 {
         platform::write_u32(SETTINGS_DIR_COUNT, 0x25);
@@ -29750,8 +29752,8 @@ pub unsafe fn parse_conf_buf(image: usize, length: u32) {
         }
     }
     // The export returns through the `0x802DCDA8` restore epilogue with this
-    // word in `r3`; no caller in this file reads it.
-    let _ = result;
+    // word in `r3`; the caller at `0x801DB928` branches on it.
+    result
 }
 
 /// Starts (or joins) the SYSCONF mount.

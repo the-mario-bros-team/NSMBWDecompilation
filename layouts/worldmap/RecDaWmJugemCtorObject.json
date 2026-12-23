@@ -1,0 +1,17 @@
+{
+  "name": "RecDaWmJugemCtorObject",
+  "fields": [
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_60"
+    },
+    {
+      "offset": 2044,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_7fc"
+    }
+  ]
+}

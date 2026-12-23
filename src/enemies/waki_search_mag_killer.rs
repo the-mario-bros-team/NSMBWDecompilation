@@ -41,7 +41,7 @@ pub unsafe fn da_waki_search_mag_killer_c_class_init() -> usize {
     object
 }
 
-/// Twin of [`fn_8074bf30`] (separate REL entry).
+/// Twin of [`s_f_state_virtual_id_da_waki_parabom_destruct`] (separate REL entry).
 ///
 /// # Original
 /// - Ghidra: `FUN_8074d520` at `0x8074D520` (88 bytes)
@@ -49,21 +49,21 @@ pub unsafe fn da_waki_search_mag_killer_c_class_init() -> usize {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/8074d520_FUN_8074d520.c`
 ///
 /// # Arguments
-/// Same as [`fn_8074bf30`].
+/// Same as [`s_f_state_virtual_id_da_waki_parabom_destruct`].
 ///
 /// # Returns
 /// `state` unchanged.
 ///
 /// # Side effects
-/// Same as [`fn_8074bf30`].
+/// Same as [`s_f_state_virtual_id_da_waki_parabom_destruct`].
 ///
 /// # Safety
-/// Same as [`fn_8074bf30`].
+/// Same as [`s_f_state_virtual_id_da_waki_parabom_destruct`].
 ///
 /// # Confidence
-/// high - same instruction sequence as [`fn_8074bf30`] with only the branch
+/// high - same instruction sequence as [`s_f_state_virtual_id_da_waki_parabom_destruct`] with only the branch
 /// displacements differing.
-pub unsafe fn fn_8074d520(state: usize, free: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_waki_search_mag_killer_destruct(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -122,7 +122,7 @@ pub unsafe fn fn_8074d520(state: usize, free: i32) -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_8074d640(interface: usize, object: u32) -> u32 {
+pub unsafe fn s_f_state_id_da_waki_search_mag_killer_execute_state(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -175,6 +175,6 @@ pub unsafe fn fn_8074d640(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_8074d670(interface: usize, object: u32) -> u32 {
+pub unsafe fn s_f_state_id_da_waki_search_mag_killer_finalize_state(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

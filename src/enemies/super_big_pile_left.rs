@@ -243,7 +243,7 @@ pub unsafe fn fn_80b08b40(this: usize) {
 /// release for a positive mode.
 ///
 /// The first three families of this section all open with a copy of this
-/// helper; it is identical to [`fn_80b085b0`] and [`da_en_snake_block_create_80b068d0`].
+/// helper; it is identical to [`fn_80b085b0`] and [`s_f_state_virtual_id_da_en_snake_block_destruct`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80b091f0` at `0x80B091F0` (88 bytes)
@@ -265,7 +265,7 @@ pub unsafe fn fn_80b08b40(this: usize) {
 ///
 /// # Confidence
 /// high - the guard, the two calls and the return are literal.
-pub unsafe fn fn_80b091f0(this: usize, mode: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_super_big_pile_left_destruct(this: usize, mode: i32) -> usize {
     if this != 0 {
         call2(FN_8015F800, this as u32, 0);
         if mode > 0 {
@@ -275,7 +275,7 @@ pub unsafe fn fn_80b091f0(this: usize, mode: i32) -> usize {
     this
 }
 
-/// Second copy of [`fn_80b091f0`], for the second state record of the same
+/// Second copy of [`s_f_state_virtual_id_da_en_super_big_pile_left_destruct`], for the second state record of the same
 /// family.
 ///
 /// # Original
@@ -291,13 +291,13 @@ pub unsafe fn fn_80b091f0(this: usize, mode: i32) -> usize {
 /// `this`.
 ///
 /// # Side effects
-/// Same two calls as [`fn_80b091f0`].
+/// Same two calls as [`s_f_state_virtual_id_da_en_super_big_pile_left_destruct`].
 ///
 /// # Safety
 /// `this` must be a live object or null.
 ///
 /// # Confidence
-/// high - byte-for-byte the same body as [`fn_80b091f0`].
+/// high - byte-for-byte the same body as [`s_f_state_virtual_id_da_en_super_big_pile_left_destruct`].
 pub unsafe fn fn_80b09250(this: usize, mode: i32) -> usize {
     if this != 0 {
         call2(FN_8015F800, this as u32, 0);
@@ -423,7 +423,7 @@ pub unsafe fn fn_80b093b0(mut object: usize) -> usize {
 /// # Confidence
 /// medium - the flow is literal, but the two string helpers are identified by
 /// their call shape rather than by name.
-pub unsafe fn fn_80b09490(object: usize, name: usize) -> bool {
+pub unsafe fn s_f_state_id_da_en_super_big_pile_left_is_same_name(object: usize, name: usize) -> bool {
     let mut rhs = name;
     let first = call2(FN_802E1C40, name as u32, 0x3A) as usize;
     if first != 0 {
@@ -459,12 +459,12 @@ pub unsafe fn fn_80b09490(object: usize, name: usize) -> bool {
 /// # Confidence
 /// low - only the literal argument reshuffle is certain; the hidden `r12`
 /// this-adjust pointer is modelled by `interface_call`.
-pub unsafe fn fn_80b09550(first: u32, second: u32) {
+pub unsafe fn s_f_state_id_da_en_super_big_pile_left_execute_state(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
-/// Second copy of [`fn_80b09550`].
+/// Second copy of [`s_f_state_id_da_en_super_big_pile_left_execute_state`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80b09580` at `0x80B09580` (48 bytes)
@@ -482,9 +482,9 @@ pub unsafe fn fn_80b09550(first: u32, second: u32) {
 /// Same requirements as the shared forwarder target.
 ///
 /// # Confidence
-/// low - identical to [`fn_80b09550`]; the hidden `r12` operand is not
+/// low - identical to [`s_f_state_id_da_en_super_big_pile_left_execute_state`]; the hidden `r12` operand is not
 /// modelled.
-pub unsafe fn fn_80b09580(first: u32, second: u32) {
+pub unsafe fn s_f_state_id_da_en_super_big_pile_left_finalize_state(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }

@@ -661,8 +661,8 @@ pub unsafe fn s_f_state_id_dt_80016e80(this: usize, flag: i32) -> usize {
 ///
 /// # Confidence
 /// high - one call with one observed argument.
-pub unsafe fn warning_battery_do_delete(this: usize) {
-    platform::call1(FN_800C9930, p32(this + 8));
+pub unsafe fn warning_battery_do_delete(this: usize) -> u32 {
+    platform::call1(FN_800C9930, p32(this + 8))
 }
 
 /// Refreshes the four per-player battery slots.

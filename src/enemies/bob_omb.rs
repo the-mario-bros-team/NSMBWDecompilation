@@ -2033,7 +2033,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_bomhei_super_id(object: usize) -> usize
 /// Both strings are trimmed at their first `:` (`0x3A`) by `0x802E1C40`; the
 /// object's own name comes from its `+0x20` vtable slot and the two suffixes
 /// are compared with `0x802E1AB4`. Same trim-then-compare shape as
-/// [`fn_80a54ea0`].
+/// [`s_f_state_id_da_en_dosun_is_same_name`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a2b0b0` at `0x80A2B0B0` (136 bytes)

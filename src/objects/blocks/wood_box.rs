@@ -125,7 +125,7 @@ pub unsafe fn alloc_wrturn_actor() -> usize {
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
 /// # Arguments
-/// - `first`, `second`: as [`fn_80b22b40`].
+/// - `first`, `second`: as [`s_f_state_id_da_en_water_paipo_execute_state`].
 ///
 /// # Side effects
 /// Everything `0x802DCBFC` does.
@@ -134,13 +134,13 @@ pub unsafe fn alloc_wrturn_actor() -> usize {
 /// Both values must be valid for the target.
 ///
 /// # Confidence
-/// medium - identical to [`fn_80b22b40`].
+/// medium - identical to [`s_f_state_id_da_en_water_paipo_execute_state`].
 pub unsafe fn fn_80b29d70(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
-/// Second record-dispose forwarder, byte-identical to [`da_en_wrturn_create_80b289a0`].
+/// Second record-dispose forwarder, byte-identical to [`s_f_state_virtual_id_da_en_wrturn_destruct`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80b29c50` at `0x80B29C50` (88 bytes)
@@ -148,19 +148,19 @@ pub unsafe fn fn_80b29d70(first: u32, second: u32) {
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
 /// # Arguments
-/// - `record`, `mode`: as [`da_en_wrturn_create_80b289a0`].
+/// - `record`, `mode`: as [`s_f_state_virtual_id_da_en_wrturn_destruct`].
 ///
 /// # Returns
 /// `record`, unchanged.
 ///
 /// # Side effects
-/// As [`da_en_wrturn_create_80b289a0`].
+/// As [`s_f_state_virtual_id_da_en_wrturn_destruct`].
 ///
 /// # Safety
 /// `record`, when non-zero, must be a live state record.
 ///
 /// # Confidence
-/// high - identical to [`da_en_wrturn_create_80b289a0`].
+/// high - identical to [`s_f_state_virtual_id_da_en_wrturn_destruct`].
 pub unsafe fn fn_80b29c50(record: u32, mode: i32) -> u32 {
     if record != 0 {
         call2(W129_FN_8015F800, record, 0);

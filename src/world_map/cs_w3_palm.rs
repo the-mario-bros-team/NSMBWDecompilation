@@ -12,7 +12,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
-use crate::game::layouts::{DBaseActor, DaWmCsW3Palm, WmCsW3PalmUnk1f4};
+use crate::game::layouts::{DBaseActor, DaWmCsW3Palm, Rec8078d7c0This, RecDaWmCsW3PalmCreateModelThis, WmCsW3PalmUnk1f4};
 use super::engine::*;
 
 /// `"g3d/model.brres"`
@@ -177,7 +177,7 @@ pub unsafe fn da_wm_cs_w3_palm_create_model(this: usize) {
         cs_w3_palm.heap_allocator_addr(),
         0
     );
-    platform::write_u8(this + 0x1EC, 0);
+    RecDaWmCsW3PalmCreateModelThis::at(this).set_unk_1ec(0);
     call_f32_u32(
         BANM_SET_RATE,
         platform::read_f32(crate::platform::rel(0x807C_FD58)),
@@ -224,7 +224,7 @@ pub unsafe fn fn_8078d7c0(this: usize) {
     if node_obj.unk_c() != 0 {
         call_f64_u32(
             D_WM_BGM_SYNC_GET_ANM_RATE,
-            platform::read_f32(this + 0x1E0) as f64,
+            Rec8078d7c0This::at(this).unk_1e0() as f64,
             node as u32,
         );
         abi_call1!(BANM_SET_RATE, cs_w3_palm.chr_anim_addr());

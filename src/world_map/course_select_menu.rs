@@ -12,7 +12,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
-use crate::game::layouts::{CourseSelectMenuUnk244, DCourseSelectMenu};
+use crate::game::layouts::{CourseSelectMenuUnk244, DCourseSelectMenu, RecDCourseSelectMenuExecuteStatePauseDispPad};
 use super::engine::*;
 
 /// `"corseSelectMenu/corseSelectMenu.arc"`
@@ -548,7 +548,7 @@ pub unsafe fn d_course_select_menu_execute_state_pause_disp(actor: usize) {
     abi_call1!(crate::platform::rel(0x8060_D6F0), actor);
     let player = platform::read_u32(0x8042_A464) as usize;
     let pad = platform::read_u32(frames + player * 4 + 4) as usize;
-    let flags = platform::read_u32(pad + 0x1C);
+    let flags = RecDCourseSelectMenuExecuteStatePauseDispPad::at(pad).unk_1c();
     if flags & 2 != 0 {
         let mut slot = menu.unk_268() - 1;
         if slot < 0 {

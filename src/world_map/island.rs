@@ -15,6 +15,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{RecDaWmIslandCtorActor};
 use crate::game::layouts::DaWmIsland;
 
 /// `daWmIsland_c`'s vtable.
@@ -109,7 +110,7 @@ pub unsafe fn da_wm_island_ctor(actor: usize) -> usize {
     abi_call1!(0x8006_9020, island.heap_allocator_addr()); // dHeapAllocator_c ctor
     abi_call1!(0x8016_9CD0, island.model_addr()); // m3d::mdl_c ctor
     abi_call1!(0x8016_8D10, island.chr_anim_addr()); // m3d::fanm_c ctor
-    platform::write_u32(actor + 0x1C0, 0);
+    RecDaWmIslandCtorActor::at(actor).set_unk_1c0(0);
     platform::write_u32(island.chr_anim_addr() as usize, crate::platform::rel(0x807E_3E98));
     // Each animation: base vtable, cleared members, its mAllocator_c at +0x0C,
     // then the derived vtable.

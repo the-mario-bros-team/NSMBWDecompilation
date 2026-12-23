@@ -1,0 +1,11 @@
+{
+  "name": "RecHashB3515D0F72C66CcfPlayer",
+  "fields": [
+    {
+      "offset": 4240,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_1090"
+    }
+  ]
+}

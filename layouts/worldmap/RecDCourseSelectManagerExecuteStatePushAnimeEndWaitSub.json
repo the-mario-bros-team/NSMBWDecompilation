@@ -1,0 +1,23 @@
+{
+  "name": "RecDCourseSelectManagerExecuteStatePushAnimeEndWaitSub",
+  "fields": [
+    {
+      "offset": 1662,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_67e"
+    },
+    {
+      "offset": 2884,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_b44"
+    },
+    {
+      "offset": 2893,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_b4d"
+    }
+  ]
+}

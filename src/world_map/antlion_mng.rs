@@ -12,7 +12,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
-use crate::game::layouts::{DaWmAntlionMng, SceneA18C};
+use crate::game::layouts::{DaWmAntlionMng, Rec8075bd20Entry, Rec8075be90Part, SceneA18C};
 use super::engine::*;
 
 
@@ -271,7 +271,7 @@ pub unsafe fn fn_8075bd20(this: usize) {
             // table; its `+3` byte is a decimal digit.
             // observed: r4 = the slot's id (`lwz r4,0(r26)`), the element index.
             let entry = abi_call2!(D_CSV_DATA_GET_POINT_NAME, scene + (world_scene.unk_338c() as u32) as usize * 0x16518 + 0x3394, id);
-            let digit = platform::read_u8(entry as usize + 3) as i8;
+            let digit = Rec8075bd20Entry::at(entry as usize).unk_3() as i8;
 
             // observed: `bl 0x800BBBD0` (dInfo_c::SetMapEnemyInfo).
             abi_call5!(
@@ -622,7 +622,7 @@ pub unsafe fn fn_8075be90(_this: usize, first: u32, second: u32) {
             if record[1] as i32 >= 0 {
                 let index = (world_scene.unk_338c() as u32) as usize;
                 let part = abi_call2!(D_CSV_DATA_GET_POINT_NAME, scene + index * 0x16518 + 0x3394, record[1]);
-                let character = (platform::read_u8(part as usize + 3) as i8 as i32) - 0x30;
+                let character = (Rec8075be90Part::at(part as usize).unk_3() as i8 as i32) - 0x30;
                 abi_call4!(
                     D_WM_MAP_MODEL_SET_ANTLION,
                     scene + index * 0xBF8 + 0x1A0,

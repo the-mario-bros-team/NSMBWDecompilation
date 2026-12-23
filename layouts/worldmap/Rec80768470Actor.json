@@ -1,0 +1,29 @@
+{
+  "name": "Rec80768470Actor",
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4"
+    },
+    {
+      "offset": 504,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_1f8"
+    },
+    {
+      "offset": 508,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_1fc"
+    },
+    {
+      "offset": 512,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_200"
+    }
+  ]
+}

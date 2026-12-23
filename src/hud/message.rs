@@ -211,13 +211,13 @@ pub unsafe fn message_changeto_full_size(text: usize) {
 ///
 /// # Confidence
 /// high - the single call and its three arguments are literal.
-pub unsafe fn message_get_msg(first: u32, second: u32) {
+pub unsafe fn message_get_msg(first: u32, second: u32) -> u32 {
     platform::call3(
         W85_MESSAGE_LOOKUP,
         read_u32(W85_G_MESSAGE_OBJECT),
         first,
         second,
-    );
+    )
 }
 
 // ---------------------------------------------------------------------------

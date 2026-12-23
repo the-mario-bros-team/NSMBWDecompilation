@@ -1,9 +1,9 @@
-//! Unit pokey: class daEnSanbo_c (src/enemies/pokey.rs), the parent actor of the enemy, derived from dEn_c (layouts/actor/dEn_c.json); 0x800 bytes, constructed by da_en_sanbo_create_80af9ef0.
+//! Unit pokey: class daEnSanbo_c (src/enemies/pokey.rs), the parent actor of the enemy, derived from dEn_c (layouts/actor/dEn_c.json); 0x800 bytes, constructed by da_en_sanbo_c_class_init.
 //! The body is a column of child segments of class daEnSanboEl_c (layouts/actor/daEnSanboEl_c.json, spawned with kind 0x93 by fn_80afa2e0); live_mask records which slots are alive.
 //! Parent states: Move (initialize da_en_sanbo_initialize_state_move, update da_en_sanbo_execute_state_move), Damage (update da_en_sanbo_execute_state_damage), CriticalDie (initialize da_en_sanbo_initialize_state_critical_die, update da_en_sanbo_execute_state_critical_die), FreezeDie (update da_en_sanbo_execute_state_freeze_die).
 //! The contact callbacks fn_80afa680 and fn_80afa720 record the contact that the CriticalDie start reads; the child name test in fn_80afb7f0 drives the return from Damage to Move.
 //! The name "sanbo" (cactus) suggests the Pokey enemy; this is inferred from the name, not from the code.
-//! Start with da_en_sanbo_create_80af9ef0 (construction), then fn_80afa2e0 (spawn) and fn_80afa3f0 (live mask), then the state functions above.
+//! Start with da_en_sanbo_c_class_init (construction), then fn_80afa2e0 (spawn) and fn_80afa3f0 (live mask), then the state functions above.
 
 #![allow(unused_imports)]
 
@@ -420,7 +420,7 @@ pub unsafe fn da_en_sanbo_execute_state_freeze_die(actor: usize) {
 /// # Confidence
 /// high - the allocation size, every offset and both helper vtables are
 /// literal.
-pub unsafe fn da_en_sanbo_create_80af9ef0() -> usize {
+pub unsafe fn da_en_sanbo_c_class_init() -> usize {
     let this = call1(F_BASE_NW, 0x800) as usize;
     if this != 0 {
         call1(D_EN_CT, this as u32);
@@ -1402,7 +1402,7 @@ pub unsafe fn fn_80afbae0(actor: usize) {
 ///
 /// # Confidence
 /// high - the guard, the two calls and the return are literal.
-pub unsafe fn da_en_sanbo_create_80afc810(actor: usize, count: u32) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_sanbo_destruct(actor: usize, count: u32) -> usize {
     if actor != 0 {
         call2(S_STATE_ID_DT, actor as u32, 0);
         if (count as i32) > 0 {
@@ -1432,7 +1432,7 @@ pub unsafe fn da_en_sanbo_create_80afc810(actor: usize, count: u32) -> usize {
 ///
 /// # Confidence
 /// medium - the three-argument call is literal and `interface_call` models the hidden `r12` value.
-pub unsafe fn da_en_sanbo_draw(first: u32, second: u32) {
+pub unsafe fn s_f_state_id_da_en_sanbo_execute_state(first: u32, second: u32) {
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
@@ -1455,7 +1455,7 @@ pub unsafe fn da_en_sanbo_draw(first: u32, second: u32) {
 /// The callee adjusts `r12`; `interface_call` models the embedded descriptor.
 ///
 /// # Confidence
-/// medium - identical to [`da_en_sanbo_draw`]; `interface_call` models the hidden `r12` value.
-pub unsafe fn da_en_sanbo_pre_draw(first: u32, second: u32) {
+/// medium - identical to [`s_f_state_id_da_en_sanbo_execute_state`]; `interface_call` models the hidden `r12` value.
+pub unsafe fn s_f_state_id_da_en_sanbo_finalize_state(first: u32, second: u32) {
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }

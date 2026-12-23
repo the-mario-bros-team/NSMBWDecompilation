@@ -561,7 +561,7 @@ pub unsafe fn da_en_big_icicle_initialize_state_die_fall(actor: usize) {
 ///
 /// # Confidence
 /// high - allocation size, vtable and every sub-object offset are explicit.
-pub unsafe fn da_en_big_icicle_create_80a11560() -> usize {
+pub unsafe fn da_en_big_icicle_c_class_init() -> usize {
     let base = call1(F_BASE_NW, 0x9F0) as usize;
     if base != 0 {
         call1(D_EN_CT, base as u32);
@@ -694,7 +694,7 @@ pub unsafe fn fn_80a11cb0(actor: usize, info: usize) {
 ///
 /// # Confidence
 /// high - the one forwarding call and the constant return are literal.
-pub unsafe fn fn_80a11e20(actor: usize, _unused: u32, info: usize) -> u32 {
+pub unsafe fn da_en_big_icicle_hit_callback_hip_attk(actor: usize, _unused: u32, info: usize) -> u32 {
     platform::in_frame(rel(0x80A1_1CB0u32), || fn_80a11cb0(actor, info));
     1
 }
@@ -1125,7 +1125,7 @@ pub unsafe fn fn_80a12370(actor: usize) {
 ///
 /// # Confidence
 /// high - the guard, both calls and the argument order are literal.
-pub unsafe fn da_en_big_icicle_create_80a135a0(descriptor: usize, mode: i32) -> u32 {
+pub unsafe fn s_f_state_id_da_en_big_icicle_destruct(descriptor: usize, mode: i32) -> u32 {
     if descriptor != 0 {
         call2(S_STATE_ID_DT, descriptor as u32, 0);
         if mode > 0 {
@@ -1135,7 +1135,7 @@ pub unsafe fn da_en_big_icicle_create_80a135a0(descriptor: usize, mode: i32) -> 
     descriptor as u32
 }
 
-/// Same body as da_en_big_icicle_create_80a135a0.
+/// Same body as s_f_state_id_da_en_big_icicle_destruct.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a13600` at `0x80A13600` (92 bytes)
@@ -1157,8 +1157,8 @@ pub unsafe fn da_en_big_icicle_create_80a135a0(descriptor: usize, mode: i32) -> 
 /// `descriptor` must point at a writable state object.
 ///
 /// # Confidence
-/// high - the instruction sequence is identical to [`da_en_big_icicle_create_80a135a0`].
-pub unsafe fn da_en_big_icicle_create_80a13600(descriptor: usize, mode: i32) -> u32 {
+/// high - the instruction sequence is identical to [`s_f_state_id_da_en_big_icicle_destruct`].
+pub unsafe fn s_f_state_virtual_id_da_en_big_icicle_destruct(descriptor: usize, mode: i32) -> u32 {
     if descriptor != 0 {
         call2(S_STATE_ID_DT, descriptor as u32, 0);
         if mode > 0 {
@@ -1252,7 +1252,7 @@ pub unsafe fn fn_80a13750(node: usize) -> usize {
 /// # Confidence
 /// medium - `0x802E1C40`/`0x802E1AB4` are the module's established `strrchr`/
 /// `strcmp`, but the `+0x20` name accessor is inferred from the call shape.
-pub unsafe fn da_en_big_icicle_post_delete(name_object: usize, other: usize) -> bool {
+pub unsafe fn s_f_state_id_da_en_big_icicle_is_same_name(name_object: usize, other: usize) -> bool {
     let mut tail = other as u32;
     let colon = call2(STRRCHR, other as u32, 0x3A);
     if colon != 0 {
@@ -1285,13 +1285,13 @@ pub unsafe fn da_en_big_icicle_post_delete(name_object: usize, other: usize) -> 
 ///
 /// # Confidence
 /// medium - the visible call is exact and `interface_call` models the hidden `r12` descriptor.
-pub unsafe fn da_en_big_icicle_draw(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_big_icicle_execute_state(param_1: u32, param_2: u32) {
     // observed: func_0x802dcbfc(param_2,param_2,param_1);
     // observed: interface_call models the r12 this-adjust operand.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
 
-/// Deleting-destructor forwarder: same as da_en_big_icicle_draw with a different interface slot.
+/// Deleting-destructor forwarder: same as s_f_state_id_da_en_big_icicle_execute_state with a different interface slot.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a13920` at `0x80A13920` (48 bytes)
@@ -1310,7 +1310,7 @@ pub unsafe fn da_en_big_icicle_draw(param_1: u32, param_2: u32) {
 ///
 /// # Confidence
 /// medium - the visible call is exact and `interface_call` models the hidden `r12` descriptor.
-pub unsafe fn da_en_big_icicle_pre_draw(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_big_icicle_finalize_state(param_1: u32, param_2: u32) {
     // observed: func_0x802dcbfc(param_2,param_2,param_1);
     // observed: interface_call models the r12 this-adjust operand.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);

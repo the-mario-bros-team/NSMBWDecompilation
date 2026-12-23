@@ -17996,7 +17996,7 @@ const WAVE96_SLOT_MARKER: isize = -0x5c70;
 /// # Confidence
 /// medium - every offset and stride is literal; the `0x802DCD6C` halves are
 /// `// observed:` as printed, with the low half holding the size out-pointer.
-pub unsafe fn nw4r_g3d_anm_obj_chr_blend_construct(_param_1: u32, _param_2: u32, src: usize, count: u32) {
+pub unsafe fn nw4r_g3d_anm_obj_chr_blend_construct(_param_1: u32, _param_2: u32, src: usize, count: u32) -> u32 {
     let pair = ((_param_1 as u64) << 32) | _param_2 as u64;
     let size_out = pair as u32 as usize;
     let heap = (pair >> 32) as u32;
@@ -18033,9 +18033,11 @@ pub unsafe fn nw4r_g3d_anm_obj_chr_blend_construct(_param_1: u32, _param_2: u32,
                 for index in 0..count as usize {
                     write_u32(block + total + index * 4, fill);
                 }
+                return block as u32;
             }
         }
     }
+    0
 }
 
 /// Builds an entry block for a two-index record and fills its two arrays.
@@ -18076,7 +18078,7 @@ pub unsafe fn nw4r_g3d_anm_obj_chr_blend_construct(_param_1: u32, _param_2: u32,
 /// the class roles are `// unknown:` and the `flag` meaning is `// inferred:` from
 /// the `(-flag | flag) >> 31` mask.
 pub unsafe fn nw4r_g3d_anm_obj_chr_res_construct(_param_1: u32, _param_2: u32, src: usize, curve: usize, flag: u32,
-    ) {
+    ) -> u32 {
     let pair = ((_param_1 as u64) << 32) | _param_2 as u64;
     let heap = (pair >> 32) as u32;
     let size_out = pair as u32 as usize;
@@ -18135,9 +18137,11 @@ pub unsafe fn nw4r_g3d_anm_obj_chr_res_construct(_param_1: u32, _param_2: u32, s
                         offset += 2;
                     }
                 }
+                return block as u32;
             }
         }
     }
+    0
 }
 
 /// Installs a matrix slot's two records into a channel.
@@ -21731,7 +21735,7 @@ pub unsafe fn os_play_time_fade_last_aid_callback() {
 /// # Confidence
 /// medium - the scan and both outputs are literal; `0x801D6780`'s role is
 /// `// inferred:` from the `record + 4`/`record + 8` key it receives.
-pub unsafe fn os_get_play_time(record: usize, kind_out: usize, seconds_out: usize) {
+pub unsafe fn os_get_play_time(record: usize, kind_out: usize, seconds_out: usize) -> u32 {
     let mut source = record;
     let mut copy = crate::platform::GuestLocal::new( [0u8; 0xd8]);
     if record & 0x1f != 0 {
@@ -21747,7 +21751,7 @@ pub unsafe fn os_get_play_time(record: usize, kind_out: usize, seconds_out: usiz
             status.as_mut_ptr() as u32, ) as i32;
     }
     if result != 0 {
-        return;
+        return result as u32;
     }
     // observed 0x801B8418 `addi r30,r5,1`: r30 keeps index+1 of the last
     // non-zero kind, not a running count.
@@ -21759,7 +21763,7 @@ pub unsafe fn os_get_play_time(record: usize, kind_out: usize, seconds_out: usiz
             write_u32(kind_out, 1);
             if status[0] == 0 {
                 write_u32(seconds_out, read_u32(source + OsPlayTimeRecord::OFFSET_UNK_9C + index * 8));
-                return;
+                return result as u32;
             }
             let value = read_u32(source + OsPlayTimeRecord::OFFSET_UNK_9C + index * 8);
             let used = aux[1 + index * 2];
@@ -21768,7 +21772,7 @@ pub unsafe fn os_get_play_time(record: usize, kind_out: usize, seconds_out: usiz
             } else {
                 write_u32(seconds_out, value - used);
             }
-            return;
+            return result as u32;
         }
         if kind != 0 {
             last_seen = index + 1;
@@ -21778,7 +21782,7 @@ pub unsafe fn os_get_play_time(record: usize, kind_out: usize, seconds_out: usiz
     if last_seen == 0 {
         write_u32(kind_out, 0);
         write_u32(seconds_out, 0xffff_ffff);
-        return;
+        return result as u32;
     }
     let last = (last_seen - 1) * 8;
     if read_i32(source + OsPlayTimeRecord::OFFSET_UNK_98 + last) == 4 {
@@ -21793,6 +21797,7 @@ pub unsafe fn os_get_play_time(record: usize, kind_out: usize, seconds_out: usiz
     } else {
         write_u32(kind_out, 9);
     }
+    result as u32
 }
 
 /// Boots the disc worker, publishes the boot key and starts the play timer.
@@ -22002,14 +22007,14 @@ pub unsafe fn exi_imm(raw_0x0: u32, raw_0x4: u32, length: u32, direction: u32, c
 ///
 /// # Confidence
 /// high - the chunk clamp, the two calls and the two failure exits are literal.
-pub unsafe fn exi_imm_ex(raw_0x0: u32, raw_0x4: u32, length: u32, direction: u32) {
+pub unsafe fn exi_imm_ex(raw_0x0: u32, raw_0x4: u32, length: u32, direction: u32) -> u32 {
     let pair = ((raw_0x0 as u64) << 32) | raw_0x4 as u64;
     let channel = (pair >> 32) as u32;
     let mut cursor = pair as u32;
     let mut remaining = length as i32;
     loop {
         if remaining == 0 {
-            return;
+            return 1;
         }
         let chunk = if remaining < 4 {
             remaining as u32
@@ -22017,10 +22022,10 @@ pub unsafe fn exi_imm_ex(raw_0x0: u32, raw_0x4: u32, length: u32, direction: u32
             4
         };
         if crate::platform::in_frame(0x801B_8B20, || exi_imm(channel, cursor, chunk, direction, 0)) == 0 {
-            return;
+            return 0;
         }
         if crate::platform::in_frame(0x801B_8F50, || exi_sync(channel)) == 0 {
-            return;
+            return 0;
         }
         cursor = cursor.wrapping_add(chunk);
         remaining -= chunk as i32;
@@ -23413,11 +23418,13 @@ const W100_LENGTH_FLOOR: isize = -0x49b8;
 /// low - every branch, offset and call is literal, but the handoff halves have
 /// no declared parameters in the export, so their roles are `// inferred:` from
 /// how the callees consume them.
-pub unsafe fn nw4r_g3d_res_light_set_bind(_arg0: u32, _arg1: u32) {
+pub unsafe fn nw4r_g3d_res_light_set_bind(_arg0: u32, _arg1: u32) -> u32 {
     let (holder, context) = (_arg0, _arg1);
     let holder = holder as usize;
     let header = read_u32(holder) as usize;
+    let (mut total, mut done) = (0u32, 0u32);
     if NW4RResAnmScn::at(header).unk_14() != 0 && wave100_call1_ret(0x8024_22a0, context) != 0 {
+        total = 1;
         let mut simple = true;
         if NW4RResAnmScn::at(header).unk_14() != 0 && read_u16(header + NW4RResAnmScn::OFFSET_UNK_18) == 0xffff {
             simple = false;
@@ -23431,11 +23438,15 @@ pub unsafe fn nw4r_g3d_res_light_set_bind(_arg0: u32, _arg1: u32) {
             let hit = wave100_call2_ret(0x8024_2360, context, (key.as_mut_ptr() as *mut u32) as u32);
             if hit != 0 {
                 write_u16(header + NW4RResAnmScn::OFFSET_UNK_18, NW4RResAnmScn::at(hit as usize).unk_c() as u16);
+                done = 1;
             }
+        } else {
+            done = 1;
         }
     }
     if wave100_call1_ret(0x8024_2300, context) != 0 {
         let count = read_u8(header + 0x1a) as u32;
+        total += count;
         let mut index = 0u32;
         let mut entry = 0u32;
         while index < count {
@@ -23445,12 +23456,16 @@ pub unsafe fn nw4r_g3d_res_light_set_bind(_arg0: u32, _arg1: u32) {
                 let hit = wave100_call2_ret(0x8024_24a0, context, (key.as_mut_ptr() as *mut u32) as u32);
                 if hit != 0 {
                     write_u16(slot, NW4RResAnmScn::at(hit as usize).unk_c() as u16);
+                    done += 1;
                 }
+            } else {
+                done += 1;
             }
             entry += 4;
             index += 1;
         }
     }
+    (total == done) as u32
 }
 
 /// Inverts the 3x3 part of a 3x4 matrix, or copies it when it is singular.
@@ -23905,7 +23920,7 @@ pub unsafe fn nw4r_g3d_apply_vis_anm_result_802430c0(raw_0x0: u32, raw_0x4: u32,
 /// literal, but `0x801D5540` is carved as an indirect jump through its first
 /// argument, so the allocation size is passed by convention and the two
 /// handoff halves are `// inferred:` (out-size pointer and block size).
-pub unsafe fn nw4r_g3d_anm_obj_mat_clr_override_construct(raw_0x0: u32, raw_0x4: u32, table: usize, extra: u32) {
+pub unsafe fn nw4r_g3d_anm_obj_mat_clr_override_construct(raw_0x0: u32, raw_0x4: u32, table: usize, extra: u32) -> u32 {
     let (size, size_out) = (raw_0x0, raw_0x4);
     if read_u32(table) != 0 {
         let count = call1(0x8023_B8C0, table as u32);
@@ -23936,9 +23951,11 @@ pub unsafe fn nw4r_g3d_anm_obj_mat_clr_override_construct(raw_0x0: u32, raw_0x4:
                     index += 1;
                 }
                 write_u32(block, 0x8034_e270);
+                return block as u32;
             }
         }
     }
+    0
 }
 
 /// Builds the `index -> slot` map of one sub-object.
@@ -29150,7 +29167,7 @@ pub unsafe fn wait_micro_time(threshold: u32) {
 /// medium - the bit ladder, the two polarity arms and the final sample are
 /// literal; `// inferred:` bit `0x8000` is the data line and `0x4000` the clock,
 /// from the direction word the body programs at the end.
-pub unsafe fn send_slave_addr(value: u32) {
+pub unsafe fn send_slave_addr(value: u32) -> u32 {
     let power_low = read_u32(sda(-0x60f8)) != 0;
     if power_low {
         write_u32(W102_GPIO_OUT, read_u32(W102_GPIO_OUT) & 0xffff_7fff, );
@@ -29188,8 +29205,10 @@ pub unsafe fn send_slave_addr(value: u32) {
         }
         write_u32(W102_GPIO_DIR, (read_u32(W102_GPIO_DIR) & 0xffff_7fff) | 0xc000, );
         write_u32(W102_GPIO_OUT, read_u32(W102_GPIO_OUT) & 0xffff_bfff);
-    }
-}
+        1
+    } else {
+        0
+    }}
 
 /// Sends the 27-byte record that matches the current TV format.
 ///
@@ -29440,7 +29459,7 @@ pub unsafe fn os_init_sram() {
 /// medium - the poll ladder, the modulo divisor and the `-flag | flag`
 /// sign-bit test are literal; `// inferred:` `0x801DD4B0` is the stamp the
 /// remainder is measured against, because the export subtracts it directly.
-pub unsafe fn nwc24i_synchronize_rtc_counter(flag: u32) {
+pub unsafe fn nwc24i_synchronize_rtc_counter(flag: u32) -> u32 {
     let mut status;
     loop {
         let value = call0_ret(0x801d_b8e0) as i32;
@@ -29460,7 +29479,9 @@ pub unsafe fn nwc24i_synchronize_rtc_counter(flag: u32) {
         let remainder = wave102_mod64(0x802d_cec4, (now >> 32) as u32, now as u32, read_u32(W98_BUS_CLOCK) >> 2,
             );
         call2(0x801b_7ae0, (remainder as u32).wrapping_sub(start), (flag.wrapping_neg() | flag) >> 31,
-            );
+            )
+    } else {
+        u32::MAX
     }
 }
 
@@ -30735,7 +30756,7 @@ unsafe fn w104_colour(flags: u32, bit: u32, context: usize, field: usize, fracti
 /// # Confidence
 /// medium - every offset, stride and vtable literal is literal in the export;
 /// the class roles are `// unknown:`.
-pub unsafe fn nw4r_g3d_anm_obj_mat_clr_res_construct(_param_1: u32, _param_2: u32, src: usize, curve: usize, flag: u32) {
+pub unsafe fn nw4r_g3d_anm_obj_mat_clr_res_construct(_param_1: u32, _param_2: u32, src: usize, curve: usize, flag: u32) -> u32 {
     let pair = ((_param_1 as u64) << 32) | _param_2 as u64;
     let size_out = pair as u32 as usize;
     let heap = (pair >> 32) as u32;
@@ -30786,9 +30807,11 @@ pub unsafe fn nw4r_g3d_anm_obj_mat_clr_res_construct(_param_1: u32, _param_2: u3
                         offset += 2;
                     }
                 }
+                return block as u32;
             }
         }
     }
+    0
 }
 
 /// Creates one `0x44`-stride animation entry block.
@@ -30824,7 +30847,7 @@ pub unsafe fn nw4r_g3d_anm_obj_mat_clr_res_construct(_param_1: u32, _param_2: u3
 /// # Confidence
 /// medium - every offset and vtable literal is literal; the class roles are
 /// `// unknown:`.
-pub unsafe fn nw4r_g3d_anm_obj_tex_pat_res_construct(_param_1: u32, _param_2: u32, src: usize, curve: usize, flag: u32) {
+pub unsafe fn nw4r_g3d_anm_obj_tex_pat_res_construct(_param_1: u32, _param_2: u32, src: usize, curve: usize, flag: u32) -> u32 {
     let pair = ((_param_1 as u64) << 32) | _param_2 as u64;
     let size_out = pair as u32 as usize;
     let heap = (pair >> 32) as u32;
@@ -30875,9 +30898,11 @@ pub unsafe fn nw4r_g3d_anm_obj_tex_pat_res_construct(_param_1: u32, _param_2: u3
                         offset += 2;
                     }
                 }
+                return block as u32;
             }
         }
     }
+    0
 }
 
 /// Creates one `0xE8`-stride animation entry block.
@@ -30913,7 +30938,7 @@ pub unsafe fn nw4r_g3d_anm_obj_tex_pat_res_construct(_param_1: u32, _param_2: u3
 /// # Confidence
 /// medium - every offset and vtable literal is literal; the class roles are
 /// `// unknown:`.
-pub unsafe fn nw4r_g3d_anm_obj_tex_srt_res_construct(_param_1: u32, _param_2: u32, src: usize, curve: usize, flag: u32) {
+pub unsafe fn nw4r_g3d_anm_obj_tex_srt_res_construct(_param_1: u32, _param_2: u32, src: usize, curve: usize, flag: u32) -> u32 {
     let pair = ((_param_1 as u64) << 32) | _param_2 as u64;
     let size_out = pair as u32 as usize;
     let heap = (pair >> 32) as u32;
@@ -30964,9 +30989,11 @@ pub unsafe fn nw4r_g3d_anm_obj_tex_srt_res_construct(_param_1: u32, _param_2: u3
                         offset += 2;
                     }
                 }
+                return block as u32;
             }
         }
     }
+    0
 }
 
 /// Allocates and zeroes a `u32`-per-entry table for a `0x44`-stride record.
@@ -31001,7 +31028,7 @@ pub unsafe fn nw4r_g3d_anm_obj_tex_srt_res_construct(_param_1: u32, _param_2: u3
 /// # Confidence
 /// medium - every offset, stride and vtable literal is literal; the class roles
 /// are `// unknown:`.
-pub unsafe fn nw4r_g3d_anm_obj_tex_pat_override_construct(_param_1: u32, _param_2: u32, src: usize, entries: u32) {
+pub unsafe fn nw4r_g3d_anm_obj_tex_pat_override_construct(_param_1: u32, _param_2: u32, src: usize, entries: u32) -> u32 {
     let pair = ((_param_1 as u64) << 32) | _param_2 as u64;
     let size_out = pair as u32 as usize;
     let heap = (pair >> 32) as u32;
@@ -31031,9 +31058,11 @@ pub unsafe fn nw4r_g3d_anm_obj_tex_pat_override_construct(_param_1: u32, _param_
                     write_u32(block + array_off + index * 4, 0);
                 }
                 write_u32(block, 0x8034_e390);
+                return block as u32;
             }
         }
     }
+    0
 }
 
 /// Same table holder as [`nw4r_g3d_anm_obj_tex_pat_override_construct`], for the second vtable family.
@@ -31065,7 +31094,7 @@ pub unsafe fn nw4r_g3d_anm_obj_tex_pat_override_construct(_param_1: u32, _param_
 /// # Confidence
 /// medium - the body is the same as `0x80245300` with four literal addresses
 /// changed.
-pub unsafe fn nw4r_g3d_anm_obj_tex_srt_override_construct(_param_1: u32, _param_2: u32, src: usize, entries: u32) {
+pub unsafe fn nw4r_g3d_anm_obj_tex_srt_override_construct(_param_1: u32, _param_2: u32, src: usize, entries: u32) -> u32 {
     let pair = ((_param_1 as u64) << 32) | _param_2 as u64;
     let size_out = pair as u32 as usize;
     let heap = (pair >> 32) as u32;
@@ -31095,9 +31124,11 @@ pub unsafe fn nw4r_g3d_anm_obj_tex_srt_override_construct(_param_1: u32, _param_
                     write_u32(block + array_off + index * 4, 0);
                 }
                 write_u32(block, 0x8034_e4b0);
+                return block as u32;
             }
         }
     }
+    0
 }
 
 /// Publishes the entry index of every entry of a `0x44`-stride record.
@@ -32707,10 +32738,10 @@ pub unsafe fn nw4r_g3d_calc_skinning(matrices: u32, state_words: u32, root: usiz
 /// `0x8024D4D0`, `0x8024D140` and `0x8024D390` are printed without arguments
 /// (`Type propagation algorithm not settling`), so their roles are
 /// `// inferred:` from the values they return.
-pub unsafe fn nw4r_g3d_detail_get_ind_mtx_op(instance: u32, secondary: u32, context: usize) {
+pub unsafe fn nw4r_g3d_detail_get_ind_mtx_op(instance: u32, secondary: u32, context: usize) -> u32 {
     let root = read_u32(instance as usize) as usize;
     if root == 0 || read_u32(context) == 0 {
-        return;
+        return 0;
     }
     let mut channels = crate::platform::GuestLocal::new( [0i32; 4]);
     let mut bytes = crate::platform::GuestLocal::new( [0u8; 4]);
@@ -32723,7 +32754,7 @@ pub unsafe fn nw4r_g3d_detail_get_ind_mtx_op(instance: u32, secondary: u32, cont
         channel += 1;
     }
     if channels[0] == 0 && channels[1] == 0 && channels[2] == 0 {
-        return;
+        return 0;
     }
     let object = call0_ret(0x8024_d210) as usize;
     {
@@ -32843,6 +32874,7 @@ pub unsafe fn nw4r_g3d_detail_get_ind_mtx_op(instance: u32, secondary: u32, cont
         }
         channel += 1;
     }
+    object as u32
 }
 
 /// Rounds `value` up to the next multiple of 32, the alignment every block in
@@ -32900,10 +32932,10 @@ fn wave107_align32(value: usize) -> usize {
 /// `flags`/`copies` are the fourth and fifth register arguments the export drops
 /// (`Type propagation algorithm not settling`), and the size argument of
 /// `0x801D5540` is likewise absent from the export.
-pub unsafe fn nw4r_g3d_scn_mdl_construct(heap: u32, size_out: u32, context: usize, flags: u32, copies: u32) {
+pub unsafe fn nw4r_g3d_scn_mdl_construct(heap: u32, size_out: u32, context: usize, flags: u32, copies: u32) -> u32 {
     let root = read_u32(context) as usize;
     if root == 0 {
-        return;
+        return 0;
     }
     let copies = if copies == 0 { 1u32 } else if copies > 0x10 { 0x10 } else { copies };
     let count = NW4RScnMdl::at(root).unk_68() as usize;
@@ -33041,13 +33073,13 @@ pub unsafe fn nw4r_g3d_scn_mdl_construct(heap: u32, size_out: u32, context: usiz
         write_u32(size_out as usize, (cursor_3 + sum_3) as u32);
     }
     if heap == 0 {
-        return;
+        return 0;
     }
     // observed: the export prints this allocation with one argument; the size is
     // the total computed above.
     let base = call2(0x801d_5540, heap, (cursor_3 + sum_3) as u32) as usize;
     if base == 0 {
-        return;
+        return 0;
     }
     let flag_bit = (flags & 0x0100_0000) == 0;
     // observed 0x8025D044: base + slot0x94 (off_20), not off_named.
@@ -33184,6 +33216,7 @@ pub unsafe fn nw4r_g3d_scn_mdl_construct(heap: u32, size_out: u32, context: usiz
     NW4RScnMdl::at(base).set_unk_180(pointer_counted_3 as u32);
     NW4RScnMdl::at(base).set_unk_184((flags & 0x0100_0000 != 0) as u32);
     call1(0x8025_e060, base as u32);
+    base as u32
 }
 
 // ===========================================================================
@@ -33911,7 +33944,7 @@ fn w110_font_index(block_stride: i32, x: i32, y: i32) -> i32 {
 /// medium - the chunking, the retry, the magic test, the decoder call and the
 /// pixel arithmetic are literal. The font field roles and the meaning of the
 /// patched glyph are `// inferred:` from the neighbouring glyph readers.
-pub unsafe fn read_font(source: usize, mode: u32, font: usize) {
+pub unsafe fn read_font(source: usize, mode: u32, font: usize) -> u32 {
     let mut remaining = if mode == 1 { 0x0004_d000u32 } else { 0x0000_3000u32 };
     let mut device = if mode == 1 { 0x001a_ff00u32 } else { 0x001f_cf00u32 };
     let mut cursor = source;
@@ -33972,6 +34005,7 @@ pub unsafe fn read_font(source: usize, mode: u32, font: usize) {
             store(7, second as u16);
         }
     }
+    size
 }
 
 /// Blits one decoded glyph into a 4 bpp destination bitmap.
@@ -34021,12 +34055,12 @@ pub unsafe fn read_font(source: usize, mode: u32, font: usize) {
 /// decoder dispatch are literal; the font field roles are `// inferred:` from
 /// the Wave 38 glyph readers and `0x801B0170`.
 pub unsafe fn os_get_font_texel(source: usize, dest: usize, x_base: u32, dest_stride: u32,
-    width_out: usize,) {
+    width_out: usize,) -> u32 {
     let mode = wave38_text_mode_ensure();
     let decoder = read_u32(sda(WAVE38_DECODER_FN)) as usize;
     let mut font_word = crate::platform::GuestLocal::<u32>::new( 0u32);
     let mut glyph = crate::platform::GuestLocal::<u32>::new( 0u32);
-    call4(0x801b_05a0, mode, source as u32, (font_word.as_mut_ptr() as *mut u32) as u32,
+    let next = call4(decoder, mode, source as u32, (font_word.as_mut_ptr() as *mut u32) as u32,
         (glyph.as_mut_ptr() as *mut u32) as u32, );
     let font = *font_word as usize;
     let cell_w = OsFont::at(font).unk_10() as i32;
@@ -34090,6 +34124,7 @@ pub unsafe fn os_get_font_texel(source: usize, dest: usize, x_base: u32, dest_st
             .wrapping_add(OsFont::at(font).unk_22() as usize), );
         write_u32(width_out, width as u32);
     }
+    next
 }
 
 /// Decodes one OS tick count into the ten calendar fields of `cal`.

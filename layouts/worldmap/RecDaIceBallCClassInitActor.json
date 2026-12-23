@@ -1,0 +1,35 @@
+{
+  "name": "RecDaIceBallCClassInitActor",
+  "fields": [
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_60"
+    },
+    {
+      "offset": 1036,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_40c"
+    },
+    {
+      "offset": 1052,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_41c"
+    },
+    {
+      "offset": 1056,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_420"
+    },
+    {
+      "offset": 1060,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_424"
+    }
+  ]
+}

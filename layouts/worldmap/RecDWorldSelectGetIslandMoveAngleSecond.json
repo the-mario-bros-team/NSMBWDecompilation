@@ -1,0 +1,11 @@
+{
+  "name": "RecDWorldSelectGetIslandMoveAngleSecond",
+  "fields": [
+    {
+      "offset": 708,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_2c4"
+    }
+  ]
+}

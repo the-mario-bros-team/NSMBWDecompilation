@@ -481,7 +481,7 @@ pub unsafe fn da_en_met_c_class_init() -> usize {
 
 /// First normaliser of the `0x80AC6BA0` state-descriptor skeleton.
 ///
-/// Same body as [`da_en_mecha_koopa_create_80ac4410`]: reset through `0x8015F800`, then release
+/// Same body as [`s_f_state_id_da_en_mecha_koopa_destruct`]: reset through `0x8015F800`, then release
 /// through `0x802B9280` when `mode` is positive.
 ///
 /// # Original
@@ -681,7 +681,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_met_super_id(node: usize) -> usize {
 /// Tests whether this actor's type name equals `other` after both have been
 /// reduced to the part after their last `:`.
 ///
-/// Byte-identical to [`da_en_mecha_koopa_post_delete`].
+/// Byte-identical to [`s_f_state_id_da_en_mecha_koopa_is_same_name`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80ac6e60` at `0x80AC6E60` (136 bytes)

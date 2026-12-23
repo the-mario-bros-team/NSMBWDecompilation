@@ -1,0 +1,11 @@
+{
+  "name": "Rec8075be90Part",
+  "fields": [
+    {
+      "offset": 3,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_3"
+    }
+  ]
+}

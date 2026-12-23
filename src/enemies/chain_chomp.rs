@@ -1205,7 +1205,7 @@ pub unsafe fn s_f_state_id_da_en_wan_wan_is_same_name(object: usize, name: usize
     ) == 0
 }
 
-/// Second `0x802DCBFC` forwarder, byte-identical to [`fn_80b1a310`].
+/// Second `0x802DCBFC` forwarder, byte-identical to [`s_f_state_id_da_en_waki_jugem_finalize_state`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80b1fcd0` at `0x80B1FCD0` (48 bytes)
@@ -1223,13 +1223,13 @@ pub unsafe fn s_f_state_id_da_en_wan_wan_is_same_name(object: usize, name: usize
 /// Both values must be valid for the target.
 ///
 /// # Confidence
-/// medium - same literal shuffle and same modelled `r12` convention as [`fn_80b1a310`].
+/// medium - same literal shuffle and same modelled `r12` convention as [`s_f_state_id_da_en_waki_jugem_finalize_state`].
 pub unsafe fn s_f_state_id_da_en_wan_wan_execute_state(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
-/// Third `0x802DCBFC` forwarder, byte-identical to [`fn_80b1a310`].
+/// Third `0x802DCBFC` forwarder, byte-identical to [`s_f_state_id_da_en_waki_jugem_finalize_state`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80b1fd00` at `0x80B1FD00` (48 bytes)
@@ -1247,7 +1247,7 @@ pub unsafe fn s_f_state_id_da_en_wan_wan_execute_state(first: u32, second: u32) 
 /// Both values must be valid for the target.
 ///
 /// # Confidence
-/// medium - same literal shuffle and same modelled `r12` convention as [`fn_80b1a310`].
+/// medium - same literal shuffle and same modelled `r12` convention as [`s_f_state_id_da_en_waki_jugem_finalize_state`].
 pub unsafe fn s_f_state_id_da_en_wan_wan_finalize_state(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
@@ -1593,7 +1593,7 @@ pub unsafe fn fn_80b1cda0(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the mode test and both calls are literal; the mode value is unknown.
-pub unsafe fn fn_80b1cfb0(actor: usize) -> u32 {
+pub unsafe fn da_en_wan_wan_draw(actor: usize) -> u32 {
     let act = DActor::at(actor);
     let wanwan = DaEnWanWan::at(actor);
     platform::in_frame(0x800E_8C50u32, || crate::engine::dsys::fn_800e8c50((wanwan.contact_addr() as usize) as usize));

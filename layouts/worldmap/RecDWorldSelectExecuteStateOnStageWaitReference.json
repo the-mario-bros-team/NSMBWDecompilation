@@ -1,0 +1,11 @@
+{
+  "name": "RecDWorldSelectExecuteStateOnStageWaitReference",
+  "fields": [
+    {
+      "offset": 660,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_294"
+    }
+  ]
+}

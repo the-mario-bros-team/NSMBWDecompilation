@@ -1,0 +1,17 @@
+{
+  "name": "RecDCourseSelectGuideCollectionCoinSetSlotCursor",
+  "fields": [
+    {
+      "offset": 980,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3d4"
+    },
+    {
+      "offset": 992,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3e0"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "name": "Rec8079f5f0Course",
+  "fields": [
+    {
+      "offset": 947,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_3b3"
+    }
+  ]
+}

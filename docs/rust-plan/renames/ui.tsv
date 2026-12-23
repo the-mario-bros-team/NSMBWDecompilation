@@ -1340,3 +1340,23 @@ address	new_name	evidence
 801722F0	homebutton_gui_pane_component_dt	slot 5 of the vtable at 0x80329CC8: homebutton::gui::PaneComponent override of __dt (slot shared layout with named classes)
 8015C560	sc_boot_pre_execute	slot 7 of the vtable at 0x80328180: dScBoot_c override of preExecute (slot shared layout with named classes)
 8015C370	sc_boot_dt	slot 16 of the vtable at 0x80328180: dScBoot_c override of __dt (slot shared layout with named classes)
+80606140	character_change_select_contents_initialize_state_on_stage_wait	initialize member pointer of dCharacterChangeSelectContents_c::StateID_OnStageWait, registered by the call at 0x806065C0
+80606260	character_change_select_contents_execute_state_anime_wait	execute member pointer of dCharacterChangeSelectContents_c::StateID_AnimeWait, registered by the call at 0x80606688
+80606300	character_change_select_contents_execute_state_hit_anime_end_wait	execute member pointer of dCharacterChangeSelectContents_c::StateID_HitAnimeEndWait, registered by the call at 0x80606744
+8002E510	da_en_dpakkun_base_finalize_state_wait	finalize member pointer of daEnDpakkunBase_c::StateID_Wait is virtual slot 160 of the daEnDpakkunBase_c vtable at 0x80303F48
+8002E520	da_en_dpakkun_base_execute_state_wait	execute member pointer of daEnDpakkunBase_c::StateID_Wait is virtual slot 159 of the daEnDpakkunBase_c vtable at 0x80303F48
+8002E500	da_en_dpakkun_base_initialize_state_wait	initialize member pointer of daEnDpakkunBase_c::StateID_Wait is virtual slot 158 of the daEnDpakkunBase_c vtable at 0x80303F48
+8002E540	da_en_dpakkun_base_finalize_state_appear	finalize member pointer of daEnDpakkunBase_c::StateID_Appear is virtual slot 163 of the daEnDpakkunBase_c vtable at 0x80303F48
+8002E550	da_en_dpakkun_base_execute_state_appear	execute member pointer of daEnDpakkunBase_c::StateID_Appear is virtual slot 162 of the daEnDpakkunBase_c vtable at 0x80303F48
+8002E530	da_en_dpakkun_base_initialize_state_appear	initialize member pointer of daEnDpakkunBase_c::StateID_Appear is virtual slot 161 of the daEnDpakkunBase_c vtable at 0x80303F48
+8002E570	da_en_dpakkun_base_finalize_state_attack	finalize member pointer of daEnDpakkunBase_c::StateID_Attack is virtual slot 166 of the daEnDpakkunBase_c vtable at 0x80303F48
+8002E580	da_en_dpakkun_base_execute_state_attack	execute member pointer of daEnDpakkunBase_c::StateID_Attack is virtual slot 165 of the daEnDpakkunBase_c vtable at 0x80303F48
+8002E560	da_en_dpakkun_base_initialize_state_attack	initialize member pointer of daEnDpakkunBase_c::StateID_Attack is virtual slot 164 of the daEnDpakkunBase_c vtable at 0x80303F48
+8002E5A0	da_en_dpakkun_base_finalize_state_disappear	finalize member pointer of daEnDpakkunBase_c::StateID_Disappear is virtual slot 169 of the daEnDpakkunBase_c vtable at 0x80303F48
+8002E5B0	da_en_dpakkun_base_execute_state_disappear	execute member pointer of daEnDpakkunBase_c::StateID_Disappear is virtual slot 168 of the daEnDpakkunBase_c vtable at 0x80303F48
+8002E590	da_en_dpakkun_base_initialize_state_disappear	initialize member pointer of daEnDpakkunBase_c::StateID_Disappear is virtual slot 167 of the daEnDpakkunBase_c vtable at 0x80303F48
+80030880	da_en_jimen_pakkun_base_finalize_state_attack	finalize member pointer of daEnJimenPakkunBase_c::StateID_Attack is virtual slot 163 of the daEnJimenPakkunBase_c vtable at 0x8030448C
+80030890	da_en_jimen_pakkun_base_execute_state_attack	execute member pointer of daEnJimenPakkunBase_c::StateID_Attack is virtual slot 162 of the daEnJimenPakkunBase_c vtable at 0x8030448C
+80030870	da_en_jimen_pakkun_base_initialize_state_attack	initialize member pointer of daEnJimenPakkunBase_c::StateID_Attack is virtual slot 161 of the daEnJimenPakkunBase_c vtable at 0x8030448C
+8003BB40	da_en_shell_initialize_state_wakeup	initialize member pointer of daEnShell_c::StateID_Wakeup is virtual slot 167 of the daEnShell_c vtable at 0x80305950
+8003BC70	da_en_shell_finalize_state_wakeup_turn	finalize member pointer of daEnShell_c::StateID_WakeupTurn is virtual slot 175 of the daEnShell_c vtable at 0x80305950

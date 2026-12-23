@@ -2,7 +2,7 @@
 //! It attaches to a player (da_en_jugem_initialize_state_cloud_move) and releases it (da_en_jugem_finalize_state_cloud_move); the chaser step is da_en_jugem_execute_state_cloud_move.
 //! States named by the scan: EntryBlock, EntryJugem, Move, Escape, CloudWait, CloudMove.
 //! Dive and rise steps are da_en_jugem_execute_state_entry_jugem and da_en_jugem_execute_state_entry_block; the model and animation are built in fn_80a920d0.
-//! Start reading at da_en_jugem_post_draw (construction) and da_en_jugem_execute_state_cloud_move (per-frame chase).
+//! Start reading at da_en_jugem_c_class_init (construction) and da_en_jugem_execute_state_cloud_move (per-frame chase).
 
 #![allow(unused_imports)]
 
@@ -1001,7 +1001,7 @@ pub unsafe fn da_en_jugem_execute_state_cloud_move(this: usize) {
 /// # Confidence
 /// high - the size, vtable and every store are explicit; the class label is
 /// inferred from the adjacent strings.
-pub unsafe fn da_en_jugem_post_draw() -> usize {
+pub unsafe fn da_en_jugem_c_class_init() -> usize {
     let actor = call1(F_BASE_NW, 0x728) as usize;
     if actor != 0 {
         call1(D_EN_CT, actor as u32);
@@ -1445,7 +1445,7 @@ pub unsafe fn fn_80a923b0(first: f64, second: f64, actor: usize) {
 ///
 /// # Confidence
 /// high - both calls and the `count > 0` test are explicit.
-pub unsafe fn da_en_jugem_create(node: usize, count: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_jugem_destruct(node: usize, count: i32) -> usize {
     if node != 0 {
         call2(S_STATE_ID_DT, node as u32, 0);
         if 0 < count {
@@ -1704,7 +1704,7 @@ pub unsafe fn fn_80a91f40(actor: usize) {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x18` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn da_en_jugem_draw(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_jugem_execute_state(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
@@ -1731,7 +1731,7 @@ pub unsafe fn da_en_jugem_draw(param_1: u32, param_2: u32) {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x24` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn da_en_jugem_pre_draw(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_jugem_finalize_state(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }
