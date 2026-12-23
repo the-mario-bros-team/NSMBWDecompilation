@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DActor, DBaseActor, DaLiftDownOn, FBase};
 
 
 /// Allocates and constructs the `lift_zen_yogan_down` actor (`0x4F0` bytes).
@@ -38,18 +39,19 @@ pub unsafe fn fn_806c9080() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x4F0) as usize;
     if object != 0 {
         abi_call1!(0x8006_6FC0, object);
-        platform::write_u32(object + 0x60, 0x8030_7910);
-        abi_call1!(0x8007_F7A0, object + 0x3DC);
-        platform::write_u32(object + 0x60, crate::platform::rel(0x807F_9700));
-        abi_call1!(0x8006_9020, object + 0x4C0);
-        platform::write_u32(object + 0x4DC, 0);
-        abi_call1!(0x8016_A2F0, object + 0x4E0);
+        let lift = DaLiftDownOn::at(object);
+        platform::write_u32(object + DaLiftDownOn::OFFSET_VPTR, 0x8030_7910);
+        abi_call1!(0x8007_F7A0, lift.bg_ctr().addr);
+        platform::write_u32(object + DaLiftDownOn::OFFSET_VPTR, crate::platform::rel(0x807F_9700));
+        abi_call1!(0x8006_9020, lift.heap_allocator_addr());
+        lift.set_res_file(0);
+        abi_call1!(0x8016_A2F0, lift.model_addr());
     }
     object
 }
 
-/// Loads the `g3d/lift_zen_yogan_down` BRRES and binds the pane named by the
-/// caller.
+/// Loads the `g3d/lift_zen_yogan_down` BRRES and creates the model from the
+/// ResMdl the caller names.
 ///
 /// # Original
 /// `FUN_806C9100`, `0x806C9100`, 176 bytes,
@@ -57,18 +59,18 @@ pub unsafe fn fn_806c9080() -> usize {
 /// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
 ///
 /// # Arguments
-/// * `actor` - live lift actor; accessor `+0x4C0`, resource `+0x4DC`, part
-///   `+0x4E0`.
-/// * `name` - pane name (`lift_zen_yogan_down_S`/`_M`/`_L`), passed by
+/// * `actor` - live lift actor (heap allocator, resource file and model).
+/// * `name` - ResMdl name (`lift_zen_yogan_down_S`/`_M`/`_L`), passed by
 ///   [`fn_806c91b0`] from the table at `0x807CB188`.
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Side effects
-/// Opens the BRRES through `0x800DF180`, resolves the pane with `0x80239E30`,
-/// binds it with `0x8016A3A0`, runs `0x80064BF0` on the part and releases the
-/// accessor.
+/// Makes the heap (`dHeapAllocator_c::createFrmHeap`), opens the BRRES
+/// (`dRes_c::getRes`), gets the ResMdl, creates the model
+/// (`m3d::smdl_c::create`), sets its soft light and trims the heap
+/// (`adjustFrmHeap`).
 ///
 /// # Safety
 /// `actor` must be live and the resource manager initialised.
@@ -76,9 +78,10 @@ pub unsafe fn fn_806c9080() -> usize {
 /// # Confidence
 /// high - the three strings and every call are explicit.
 pub unsafe fn fn_806c9100(actor: usize, name: u32) {
+    let lift = DaLiftDownOn::at(actor);
     abi_call5!(
         0x8006_90C0,
-        actor + 0x4C0,
+        lift.heap_allocator_addr(),
         0xFFFF_FFFF,
         platform::read_u32(0x8037_7C48),
         0,
@@ -90,20 +93,20 @@ pub unsafe fn fn_806c9100(actor: usize, name: u32) {
         crate::platform::rel(0x807F_96ECu32),
         crate::platform::rel(0x807F_96CCu32)
     );
-    platform::write_u32(actor + 0x4DC, resource);
+    lift.set_res_file(resource);
 
-    let mut binding = crate::platform::GuestLocal::new( [abi_call2!(0x8023_9E30, actor + 0x4DC, name)]);
+    let mut binding = crate::platform::GuestLocal::new( [abi_call2!(0x8023_9E30, actor + DaLiftDownOn::OFFSET_RES_FILE, name)]);
     abi_call6!(
         0x8016_A3A0,
-        actor + 0x4E0,
+        lift.model_addr(),
         binding.as_mut_ptr() as u32,
-        actor + 0x4C0,
+        lift.heap_allocator_addr(),
         0x20,
         1,
         0
     );
-    abi_call1!(0x8006_4BF0, actor + 0x4E0);
-    abi_call1!(0x8006_90E0, actor + 0x4C0);
+    abi_call1!(0x8006_4BF0, lift.model_addr());
+    abi_call1!(0x8006_90E0, lift.heap_allocator_addr());
 }
 
 /// Initialises the `lift_zen_yogan_down` variant, bounds and first position.
@@ -114,15 +117,15 @@ pub unsafe fn fn_806c9100(actor: usize, name: u32) {
 /// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
 ///
 /// # Arguments
-/// * `actor` - live lift actor; variant bits `+0x04 & 3`, mode byte `+0x38F`.
+/// * `actor` - live lift actor; variant bits `params & 3`, and its layer.
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Side effects
-/// Seeds `+0xDC..+0xE4` with `1.0`, loads the variant pane through
-/// [`fn_806c9100`], writes the four bound constants at `+0x318..+0x324`, the
-/// scaled extents at `+0xD0`/`+0xD4`/`+0xD8`, builds the seven-word probe
+/// Sets the scale to `1.0`, loads the variant model through
+/// [`fn_806c9100`], writes the visible offset (96, -56) and size (192, 176),
+/// sets the centre offset (8 * s, -72, 0), builds the seven-word probe
 /// (`0, 0, 16 * class, -144`, then three handler pointers installed by
 /// `0x800454C0` at `+0x10..+0x18`) and registers it with `0x8007FB10`, then
 /// runs `0x800454F0`, `0x8007F900` and `0x80042B40`.
@@ -138,26 +141,31 @@ pub unsafe fn fn_806c91b0(actor: usize) {
     // Single-precision constants at 0x807CB1A0..0x807CB1C8 in the data
     // section: 1.0, 16.0, 96.0, -96.0, 192.0, -192.0, 8.0, -8.0, 0.0, 0.0
     // and the 2^52 bias used by the integer-to-double conversion.
-    let mut variant = platform::read_u32(actor + 4) & 3;
-    platform::write_f32(actor + 0xDC, 1.0);
-    platform::write_f32(actor + 0xE0, 1.0);
-    platform::write_f32(actor + 0xE4, 1.0);
+    let lift = DaLiftDownOn::at(actor);
+    let scale_vec = DBaseActor::at(actor).scale();
+    let mut variant = FBase::at(actor).params() & 3;
+    scale_vec.set_x(1.0);
+    scale_vec.set_y(1.0);
+    scale_vec.set_z(1.0);
     if variant > 2 {
         variant = 0;
     }
 
-    // 8-byte variant records: { pane name pointer, size-class byte }.
+    // 8-byte variant records: { ResMdl name pointer, size-class byte }.
     let name = platform::read_u32(crate::platform::rel(0x807C_B188) + variant as usize * 8);
     crate::platform::in_frame(crate::platform::rel(0x806C_9100u32), || fn_806c9100(actor, name));
     let scale = platform::read_u8(crate::platform::rel(0x807C_B18C) + variant as usize * 8) as f64;
 
-    platform::write_f32(actor + 0x320, 96.0);
-    platform::write_f32(actor + 0x324, -56.0);
-    platform::write_f32(actor + 0x318, 192.0);
-    platform::write_f32(actor + 0x31C, 176.0);
-    platform::write_f32(actor + 0xD0, (8.0 * scale) as f32);
-    platform::write_f32(actor + 0xD4, -72.0);
-    platform::write_f32(actor + 0xD8, 0.0);
+    let visible_offset = DActor::at(actor).visible_offset();
+    visible_offset.set_x(96.0);
+    visible_offset.set_y(-56.0);
+    let visible_size = DActor::at(actor).visible_size();
+    visible_size.set_x(192.0);
+    visible_size.set_y(176.0);
+    let center_offset = DBaseActor::at(actor).center_offset();
+    center_offset.set_x((8.0 * scale) as f32);
+    center_offset.set_y(-72.0);
+    center_offset.set_z(0.0);
 
     // Seven-word probe: four floats (0, 0, 16 * class, -144) followed by the
     // three handler pointers that 0x800454C0 stores at +0x10..+0x18.
@@ -167,20 +175,20 @@ pub unsafe fn fn_806c91b0(actor: usize) {
     abi_call1!(0x8004_54C0, probe.as_mut_ptr() as u32);
 
     let mut target = crate::platform::GuestLocal::new( [
-        platform::read_u32(actor + 0xDC),
-        platform::read_u32(actor + 0xE0),
-        platform::read_u32(actor + 0xE4),
+        scale_vec.x().to_bits(),
+        scale_vec.y().to_bits(),
+        scale_vec.z().to_bits(),
     ]);
     abi_call6!(
         0x8007_FB10,
-        actor + 0x3DC,
+        lift.bg_ctr().addr,
         actor,
         probe.as_mut_ptr() as u32,
         3,
-        platform::read_u8(actor + 0x38F) as u32,
+        DActor::at(actor).layer() as u32,
         target.as_mut_ptr() as u32
     );
     abi_call1!(0x8004_54F0, actor);
-    abi_call1!(0x8007_F900, actor + 0x3DC);
+    abi_call1!(0x8007_F900, lift.bg_ctr().addr);
     abi_call1!(0x8004_2B40, actor);
 }

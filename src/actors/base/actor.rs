@@ -92,6 +92,8 @@ pub use from_player::*;
 
 /// The functions that came from `src/game/player.rs`.
 mod from_player {
+    use crate::game::layouts::{DaYoshi};
+    use crate::game::layouts::{DAcPy, FBase};
     use crate::game::player::*;
     use crate::game::layouts::{DActor, DBaseActor};
 
@@ -201,7 +203,7 @@ pub unsafe fn fn_80064110(this: usize) -> usize {
 
     let attach = platform::call2(FN_8008E770_B, record as u32, (this + crate::game::layouts::DBaseActor::OFFSET_POS) as u32);
     crate::game::layouts::DActor::at(this as usize).set_unk_349(attach as u8);
-    platform::write_u32(this + 0x23C, (this + crate::game::layouts::DActor::OFFSET_RC) as u32);
+    DActor::at(this).bc().set_unk_50((this + crate::game::layouts::DActor::OFFSET_RC) as u32);
     crate::engine::display::fn_800d98c0(this + crate::game::layouts::DActor::OFFSET_RC, this, 1);
     crate::game::layouts::DActor::at(this).rc().set_unk_18((this + crate::game::layouts::DActor::OFFSET_BC) as u32);
     crate::game::layouts::DActor::at(this as usize).set_unk_34a(0);
@@ -1623,7 +1625,7 @@ pub unsafe fn fn_80065480(player: usize, arg: u32, chosen: i32) {
 /// degenerate. `cmpwi` + `bgt` is a signed test, so the `1.0f`
 /// (`0x3F800000`) at `0x8042BB28` is returned only for `state as i32 >= 2`.
 pub unsafe fn fn_80065a00(_unused: u32, player: usize) -> f32 {
-    let state = platform::read_u32(player + 0x1530);
+    let state = DaYoshi::at(player).unk_1530();
     if (state as i32) < 2 {
         // observed: `(double)CONCAT44(0x43300000, state ^ 0x80000000)` minus
         // the double at `0x8042BB78`, divided by the `1.25f` at `0x8042BB74`.
@@ -1886,7 +1888,7 @@ pub unsafe fn fn_80065fc0(id: u32, out: usize) -> u32 {
     loop {
         let slot = platform::call1(0x8005_F900, index) as usize;
         if slot != 0
-            && platform::call1(0x8016_2D00, platform::read_u32(slot + 0x2A78)) == id
+            && platform::call1(0x8016_2D00, DAcPy::at(slot).unk_2a78()) == id
         {
             if out != 0 {
                 let text = call_actor_slot1(slot, 0x6C) as usize;
@@ -1950,7 +1952,7 @@ pub unsafe fn fn_80064c10(object: usize) {
             break;
         }
 
-        let entry = platform::read_u32(object + 0x04) as usize;
+        let entry = FBase::at(object).params() as usize;
         let mut accepted: u32 = 0;
         if entry != 0 {
             let descriptor_slot = crate::platform::GuestLocal::<u32>::new( DAT_80308FF0_A as u32);

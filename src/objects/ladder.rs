@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
 
 
 /// Allocates `0x528` bytes and constructs the `hashigo` actor whose vtable is
@@ -37,7 +38,7 @@ pub unsafe fn fn_806c0b70() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x528) as usize;
     if object != 0 {
         abi_call1!(0x8006_4110, object);
-        platform::write_u32(object + 0x60, crate::platform::rel(0x807F_7980));
+        platform::write_u32(object + DBase::OFFSET_VPTR, crate::platform::rel(0x807F_7980));
         // observed: an interface half at +0x394 points back to the object.
         platform::write_u32(object + 0x394, crate::platform::rel(0x807F_7A58));
         platform::write_u32(object + 0x398, object as u32);
@@ -325,14 +326,14 @@ pub unsafe fn fn_806c12f0(this: usize) {
     let mut node = platform::read_u32(this + 0x40C) as usize;
     while node != 0 {
         let actor = platform::read_u32(node + 4) as usize;
-        let model = platform::read_u32(actor + 0x60) as usize;
+        let model = platform::read_u32(actor + DBase::OFFSET_VPTR) as usize;
         let character =
             abi_call1!(platform::read_u32(model + 0x6C) as usize, actor) as usize;
         let id = platform::read_u8(character) as i8;
         if (id as u32) < 4 {
             let player = abi_call1!(0x8005_F900, id as u32) as usize;
             if player != 0 {
-                let player_model = platform::read_u32(player + 0x60) as usize;
+                let player_model = platform::read_u32(player + DBase::OFFSET_VPTR) as usize;
                 let value = platform::read_f32(crate::platform::rel(0x807C_AF68));
                 call_f32x2_u32x4(
                     platform::read_u32(player_model + 0x400) as usize,

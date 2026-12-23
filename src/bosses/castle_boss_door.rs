@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActorMultiState, DBaseActor, DaCastleBossDoor};
 use crate::game::bases::*;
 
 
@@ -40,11 +41,11 @@ pub unsafe fn fn_8066b010(actor: usize) -> usize {
     // observed: 0x80094E80 is the actor base constructor; Ghidra loses its
     // `this` argument, so the actor is passed explicitly.
     abi_call1!(0x8009_4E80, actor);
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x807E_8E60));
-    abi_call1!(0x8006_9020, actor + 0x524);
-    platform::write_u32(actor + 0x540, 0);
-    abi_call1!(0x8016_9CD0, actor + 0x544);
-    abi_call1!(0x8007_F7A0, actor + 0x594);
+    platform::write_u32(actor + DaCastleBossDoor::OFFSET_VPTR, crate::platform::rel(0x807E_8E60));
+    abi_call1!(0x8006_9020, actor + DaCastleBossDoor::OFFSET_UNK_524);
+    DaCastleBossDoor::at(actor).set_unk_540(0);
+    abi_call1!(0x8016_9CD0, actor + DaCastleBossDoor::OFFSET_UNK_544);
+    abi_call1!(0x8007_F7A0, actor + DaCastleBossDoor::OFFSET_UNK_594);
     actor
 }
 
@@ -77,7 +78,7 @@ pub unsafe fn fn_8066b010(actor: usize) -> usize {
 pub unsafe fn fn_8066b170(actor: usize) {
     abi_call5!(
         0x8006_90C0,
-        actor + 0x524,
+        actor + DaCastleBossDoor::OFFSET_UNK_524,
         0xFFFF_FFFF,
         platform::read_u32(0x8037_7C48),
         0,
@@ -102,7 +103,7 @@ pub unsafe fn fn_8066b170(actor: usize) {
         model,
         brres
     );
-    platform::write_u32(actor + 0x540, resource);
+    DaCastleBossDoor::at(actor).set_unk_540(resource);
 
     let pane: u32 = if platform::read_u32(actor + 4) & 0xF == 0 {
         crate::platform::rel(0x807E_8E2C)
@@ -110,18 +111,18 @@ pub unsafe fn fn_8066b170(actor: usize) {
         crate::platform::rel(0x807E_8E3C)
     };
     let mut binding = crate::platform::GuestLocal::new( [0u32; 4]);
-    binding[0] = abi_call2!(0x8023_9E30, actor + 0x540, pane);
+    binding[0] = abi_call2!(0x8023_9E30, actor + DaCastleBossDoor::OFFSET_UNK_540, pane);
     abi_call6!(
         0x8016_9D90,
-        actor + 0x544,
+        actor + DaCastleBossDoor::OFFSET_UNK_544,
         binding.as_mut_ptr() as u32,
-        actor + 0x524,
+        actor + DaCastleBossDoor::OFFSET_UNK_524,
         0x12B,
         1,
         0
     );
-    abi_call1!(0x8006_4BF0, actor + 0x544);
-    abi_call1!(0x8006_90E0, actor + 0x524);
+    abi_call1!(0x8006_4BF0, actor + DaCastleBossDoor::OFFSET_UNK_544);
+    abi_call1!(0x8006_90E0, actor + DaCastleBossDoor::OFFSET_UNK_524);
 }
 
 // ---------------------------------------------------------------------------
@@ -274,13 +275,13 @@ pub unsafe fn fn_8066bd50(object: usize, name: usize) -> bool {
 /// four contracts are not described by this REL.
 pub unsafe fn fn_8066b0f0(this: usize) -> u32 {
     // observed: `lwz r12,96(r31)` is repeated before every call.
-    let vtable = platform::read_u32(this + 0x60) as usize;
+    let vtable = platform::read_u32(this + DaCastleBossDoor::OFFSET_VPTR) as usize;
     abi_call1!(platform::read_u32(vtable + 0x2A4) as usize, this);
 
-    let vtable = platform::read_u32(this + 0x60) as usize;
+    let vtable = platform::read_u32(this + DaCastleBossDoor::OFFSET_VPTR) as usize;
     abi_call1!(platform::read_u32(vtable + 0x2A8) as usize, this);
 
-    let vtable = platform::read_u32(this + 0x60) as usize;
+    let vtable = platform::read_u32(this + DaCastleBossDoor::OFFSET_VPTR) as usize;
     abi_call2!(
         platform::read_u32(vtable + 0xD4) as usize,
         this,
@@ -288,8 +289,8 @@ pub unsafe fn fn_8066b0f0(this: usize) -> u32 {
     );
 
     // observed: the fourth call uses the sub-object's vtable, not `+0x60`.
-    let sub = platform::read_u32(this + 0x394) as usize;
-    abi_call1!(platform::read_u32(sub + 0x1C) as usize, this + 0x394);
+    let sub = platform::read_u32(this + DActorMultiState::OFFSET_STATE_MGR) as usize;
+    abi_call1!(platform::read_u32(sub + 0x1C) as usize, this + DActorMultiState::OFFSET_STATE_MGR);
     1
 }
 
@@ -315,7 +316,7 @@ pub unsafe fn fn_8066b0f0(this: usize) -> u32 {
 /// # Confidence
 /// high - one call, `li r3,1` and `blr`.
 pub unsafe fn fn_8066b440(this: usize) -> u32 {
-    abi_call1!(0x8007_F950, this + 0x594);
+    abi_call1!(0x8007_F950, this + DaCastleBossDoor::OFFSET_UNK_594);
     1
 }
 
@@ -343,8 +344,8 @@ pub unsafe fn fn_8066b440(this: usize) -> u32 {
 /// high - both stores are `stfs f1`; the export's `(double)` is the missing
 /// prototype, not a double argument.
 pub unsafe fn fn_8066b470(this: usize, value: f32) {
-    platform::write_f32(this + 0x588, value);
-    platform::write_f32(this + 0xB0, value);
+    DaCastleBossDoor::at(this).set_unk_588(value);
+    DBaseActor::at(this).pos().set_y(value);
 }
 
 /// Forwards both register arguments to the interface embedded at

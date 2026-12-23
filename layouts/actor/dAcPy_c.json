@@ -119,6 +119,12 @@
       "name": "unk_1538"
     },
     {
+      "offset": 5436,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_153c"
+    },
+    {
       "offset": 5437,
       "size": 1,
       "type": "u8",

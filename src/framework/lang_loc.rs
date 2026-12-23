@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::LangLoc;
 use crate::game::worldmap::*;
 
 
@@ -30,10 +31,11 @@ use crate::game::worldmap::*;
 /// # Confidence
 /// high - four literal stores.
 pub unsafe fn fn_80107c70(record: usize) {
-    platform::write_u32(record + 4, 0xFFFF_FFFF);
-    platform::write_u32(record + 8, 0xFFFF_FFFF);
-    platform::write_u8(record + 0x0C, 0);
-    platform::write_u32(record + 0x10, 0);
+    let loc = LangLoc::at(record);
+    loc.set_language(0xFFFF_FFFF);
+    loc.set_locale(0xFFFF_FFFF);
+    loc.set_ready(0);
+    loc.set_strings(0);
 }
 
 /// Maps a language id and mode to the message table index.
@@ -62,8 +64,9 @@ pub unsafe fn fn_80107c70(record: usize) {
 /// # Confidence
 /// high - every table entry of the two-level switch is literal in the export.
 pub unsafe fn fn_80107c90(record: usize, mode: u32, pointer: u32) {
-    platform::write_u32(record + 8, mode);
-    platform::write_u32(record + 0x10, pointer);
+    let loc = LangLoc::at(record);
+    loc.set_locale(mode);
+    loc.set_strings(pointer);
     let language = call0_u32(FUN_801DD320) as u8;
     let language_slot = match language {
         0 => 0u32,
@@ -76,11 +79,11 @@ pub unsafe fn fn_80107c90(record: usize, mode: u32, pointer: u32) {
         7 => 7,
         8 => 8,
         9 => 9,
-        _ => platform::read_u32(record + 4),
+        _ => loc.language(),
     };
-    platform::write_u32(record + 4, language_slot);
+    loc.set_language(language_slot);
     match mode {
-        0 => platform::write_u32(record, 0),
+        0 => loc.set_column_set(0),
         1 => {
             let value = match language_slot {
                 1 => 1,
@@ -88,7 +91,7 @@ pub unsafe fn fn_80107c90(record: usize, mode: u32, pointer: u32) {
                 3 => 5,
                 _ => 1,
             };
-            platform::write_u32(record, value);
+            loc.set_column_set(value);
         }
         2 => {
             let value = match language_slot {
@@ -100,14 +103,14 @@ pub unsafe fn fn_80107c90(record: usize, mode: u32, pointer: u32) {
                 6 => 9,
                 _ => 2,
             };
-            platform::write_u32(record, value);
+            loc.set_column_set(value);
         }
         3 => {
             let value = if language_slot == 8 { 11 } else { 10 };
-            platform::write_u32(record, value);
+            loc.set_column_set(value);
         }
-        4 => platform::write_u32(record, 12),
+        4 => loc.set_column_set(12),
         _ => {}
     }
-    platform::write_u8(record + 0x0C, 1);
+    loc.set_ready(1);
 }

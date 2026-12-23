@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::engine::dsys::fn_800e47a0;
+use crate::game::layouts::{DDvdErr, DResetManage};
 use crate::game::worldmap::*;
 
 
@@ -61,8 +63,10 @@ pub unsafe fn fn_80107460(this: usize) {
     // frame recycles for `local_3C`) and `local_100` (0x80 bytes, including
     // the 0x64-byte nested text object at `+0x1C`).
     let mut mode = crate::platform::GuestLocal::new( [0u32; 8]);
-    let mut camera = crate::platform::GuestLocal::new( [0u32; 0x12]);
+    // The camera object: 0x802BF540 and 0x802BF420 write up to +0x60.
+    let mut camera = crate::platform::GuestLocal::new( [0u32; 0x19]);
     let mut text = crate::platform::GuestLocal::new( [0u32; 0x20]);
+    let err = DDvdErr::at(this);
     let mode_ptr = mode.as_mut_ptr() as u32;
     let camera_ptr = camera.as_mut_ptr() as u32;
     let text_ptr = text.as_mut_ptr() as usize;
@@ -71,8 +75,9 @@ pub unsafe fn fn_80107460(this: usize) {
     platform::call1(FUN_802BF3D0, camera_ptr);
     platform::call5(FUN_802BFF70, mode_ptr, 0, 0, 0x280, 0x1C8);
     platform::call1(FUN_802C0110, mode_ptr);
-    // observed: the original also stores `mode_ptr` into the frame word
-    // `local_3C` (r1+0x124), but nothing reads it; that store is dead.
+    // `stw r0,0x124(r1)` at 0x801074C0: the camera (`r1+0xE0`) keeps the render
+    // mode at `+0x44`, which 0x802BF650 uses.
+    camera[0x44 / 4] = mode_ptr;
     platform::call1(FUN_802BF650, camera_ptr);
     platform::call0(FUN_802BED10);
     platform::call1(FUN_801C5860, 0);
@@ -96,11 +101,10 @@ pub unsafe fn fn_80107460(this: usize) {
         colour.as_mut_ptr() as u32,
     );
 
-    // observed: `param_1[0x6C]` is `+0x1B0` and `param_1[0x6D]` is `+0x1B4`.
-    let state = platform::read_u32(this + 0x1B0);
+    let state = err.drive_status();
     let mut column = 4u32;
     if state < 2 {
-        match platform::read_u32(this + 0x1B4) {
+        match err.error_status() {
             4 => column = 0,
             0x0B => column = 1,
             6 => column = 2,
@@ -114,10 +118,10 @@ pub unsafe fn fn_80107460(this: usize) {
             _ => {}
         }
     }
-    let format = fn_801079b0(this + 8, column);
+    let format = fn_801079b0(err.message().addr() as usize, column);
 
     crate::platform::in_frame(0x8010_6EE0, || fn_80106ee0(text_ptr));
-    fn_80106f80(text_ptr, platform::read_u32(this));
+    fn_80106f80(text_ptr, err.unk_00());
     wm_transform_scene_apply(text_ptr);
     // White text colour at `+0x00..+0x03`.
     let mut index = 0;
@@ -197,64 +201,45 @@ pub unsafe fn fn_80107460(this: usize) {
 /// medium - every branch, mask and store is literal; the three load states
 /// `4`/`6`/`0xB` and the `0x13` timeout are inferred roles.
 pub unsafe fn fn_801076b0(this: usize) {
-    let state = call0_u32(FUN_801CEF60);
-    platform::write_u32(this + 0x1B0, state);
-    let busy = state == 4 || state == 6 || state == 0x0B;
-    if platform::read_u8(this + 0x04) == 0 {
-        if busy {
-            platform::write_u8(this + 0x04, 1);
-            let book = platform::read_u32(platform::read_u32(SDA_55F4_OBJECT) as usize + 0x4C)
-                as usize;
-            let flag_object = platform::read_u32(SDA_4838_OBJECT) as usize;
-            let flag = vcall0(flag_object, 8) as usize;
-            let enabled = if (platform::read_u8(flag + 4) & 1) == 0
-                || (platform::read_u8(book + 9) & 1) != 0
-            {
-                0
-            } else {
-                platform::write_u8(book + 9, platform::read_u8(book + 9) | 1);
-                1
-            };
-            platform::write_u8(this + 0x1B9, enabled);
+    let err = DDvdErr::at(this);
+    let state = call0_u32(FUN_801CEF60); // DVDGetDriveStatus
+    err.set_drive_status(state);
+    let is_error = state == 4 || state == 6 || state == 0x0B;
+    if err.error_shown() == 0 {
+        if is_error {
+            err.set_error_shown(1);
+            // Inlined `dSys_c::setBlack(false)`.
+            let lifted = fn_800e47a0(0);
+            err.set_black_lifted(lifted as u8);
         }
-    } else if busy {
-        platform::write_u32(this + 0x1B4, state);
+    } else if is_error {
+        err.set_error_status(state);
     } else if state == 0 {
         let controller = call0_u32(FUN_80107F10) as usize;
         let mut busy_controller = false;
-        if platform::read_u32(controller + 0x0C) == 5
-            || platform::read_u32(controller + 0x08) == 5
+        let reset = DResetManage::at(controller);
+        if reset.unk_0c() == 5 || reset.unk_08() == 5
         {
             busy_controller = true;
         }
         if !busy_controller {
-            let counter = platform::read_u32(this + 0x1BC).wrapping_add(1);
-            platform::write_u32(this + 0x1BC, counter);
-            if counter > 0x13 {
-                platform::write_u8(this + 0x04, 0);
-                platform::write_u8(this + 0x1B8, 0);
-                platform::write_u32(this + 0x1B4, 0);
-                platform::write_u32(this + 0x1BC, 0);
-                if platform::read_u8(this + 0x1B9) != 0 {
-                    let book =
-                        platform::read_u32(platform::read_u32(SDA_55F4_OBJECT) as usize + 0x4C)
-                            as usize;
-                    let flag_object = platform::read_u32(SDA_4838_OBJECT) as usize;
-                    let flag = vcall0(flag_object, 8) as usize;
-                    let enabled = if (platform::read_u8(flag + 4) & 1) == 0
-                        && (platform::read_u8(book + 9) & 1) == 0
-                    {
-                        platform::write_u8(book + 9, platform::read_u8(book + 9) | 1);
-                        1
-                    } else {
-                        0
-                    };
-                    platform::write_u8(this + 0x1B9, enabled);
+            let counter = err.clear_frames().wrapping_add(1);
+            err.set_clear_frames(counter);
+            // Signed compare (`cmpwi r0,0x14; blt` at 0x801077B4).
+            if counter as i32 >= 0x14 {
+                err.set_error_shown(0);
+                err.set_unk_1b8(0);
+                err.set_error_status(0);
+                err.set_clear_frames(0);
+                if err.black_lifted() != 0 {
+                    // Inlined `dSys_c::setBlack(true)`.
+                    let lifted = fn_800e47a0(1);
+                    err.set_black_lifted(lifted as u8);
                 }
             }
         }
     } else {
-        platform::write_u32(this + 0x1BC, 0);
+        err.set_clear_frames(0);
     }
 }
 

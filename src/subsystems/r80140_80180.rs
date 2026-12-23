@@ -4986,7 +4986,7 @@ pub unsafe fn fn_80163420(lower: u32, upper: u32) {
             break;
         }
         if key >= lower {
-            let vtable = read_u32(node as usize);
+            let vtable = read_u32(node as usize + 0x08);
             platform::call1(read_u32(vtable as usize + 0x0C) as usize, node);
         }
         node = platform::call2(0x8022_8FF0, 0x8037_7AB0, node);

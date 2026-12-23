@@ -1,0 +1,29 @@
+{
+  "name": "daLemmyBall_c",
+  "base": "dActor_c",
+  "size": null,
+  "vptr": 96,
+  "fields": [
+    {"offset":916,"size":null,"type":"object","name":"unk_394"},
+    {"offset":1344,"size":null,"type":"object","name":"unk_540"},
+    {"offset":1348,"size":null,"type":"object","name":"unk_544"},
+    {"offset":1412,"size":null,"type":"object","name":"unk_584"},
+    {"offset":1504,"size":null,"type":"object","name":"unk_5e0"},
+    {"offset":1732,"size":4,"type":"f32","name":"unk_6c4"},
+    {"offset":1744,"size":4,"type":"u32","name":"unk_6d0"},
+    {"offset":1780,"size":2,"type":"u16","name":"unk_6f4"},
+    {"offset":1784,"size":4,"type":"u32","name":"unk_6f8"},
+    {"offset":1788,"size":null,"type":"object","name":"unk_6fc"},
+    {"offset":2084,"size":4,"type":"u32","name":"unk_824"},
+    {"offset":2088,"size":4,"type":"f32","name":"unk_828"},
+    {"offset":2092,"size":4,"type":"f32","name":"unk_82c"},
+    {"offset":2096,"size":4,"type":"u32","name":"unk_830"},
+    {"offset":2100,"size":null,"type":"object","name":"unk_834"},
+    {"offset":2156,"size":4,"type":"u32","name":"unk_86c"},
+    {"offset":2176,"size":4,"type":"u32","name":"unk_880"},
+    {"offset":2180,"size":4,"type":"u32","name":"unk_884"},
+    {"offset":2184,"size":4,"type":"u32","name":"unk_888"},
+    {"offset":2188,"size":4,"type":"u32","name":"unk_88c"},
+    {"offset":2200,"size":4,"type":"f32","name":"unk_898"}
+  ]
+}

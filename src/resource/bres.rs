@@ -14951,7 +14951,7 @@ pub unsafe fn fn_80239380(
     let b = platform::read_f32(SDA2_MATH_TWO) * dot(nx, ny, nz, dx, dy, dz);
     let discriminant = b * b
         - platform::read_f32(SDA2_MATH_FOUR) * (dot(dz, dx, dy, dz, dx, dy) - radius * radius);
-    if discriminant < zero {
+    if discriminant < zero || discriminant.is_nan() {
         return 0;
     }
     if discriminant == zero {

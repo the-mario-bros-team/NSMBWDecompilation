@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::DDrawScreen;
 use crate::game::stage::*;
 
 
@@ -43,13 +44,14 @@ pub unsafe fn stage_block_spawn(
     a4: i32,
     a5: i32,
     a6: u8,) -> u32 {
+    let screen = DDrawScreen::at(this);
     let created = platform::call3(TILEMAP_CREATE_BUFFER, this as u32, resource, 0);
     if created == 0 {
         return 0;
     }
-    write_u32(this + 8, a3);
-    write_f32(this + 0x0c, value);
-    write_u8(this + 0x14, a6);
+    screen.set_unk_8(a3);
+    screen.set_unk_c(value);
+    screen.set_unk_14(a6);
     platform::call3(0x8016_A2A0, this as u32, a4 as u32, a5 as u32);
     if a4 < 0 {
         platform::call3(0x8016_A0F0, this as u32, 6, 1);

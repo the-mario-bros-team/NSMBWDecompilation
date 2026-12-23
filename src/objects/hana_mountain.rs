@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
 
 /// Allocates `0x398` bytes and constructs the `Mask_flashlight_obake` actor
 /// whose vtable is `0x807EF9A4`.
@@ -34,7 +35,7 @@ pub unsafe fn fn_806901b0() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x398) as usize;
     if object != 0 {
         abi_call1!(0x8006_4110, object);
-        platform::write_u32(object + 0x60, crate::platform::rel(0x807E_F9A4));
+        platform::write_u32(object + DBase::OFFSET_VPTR, crate::platform::rel(0x807E_F9A4));
     }
     object
 }

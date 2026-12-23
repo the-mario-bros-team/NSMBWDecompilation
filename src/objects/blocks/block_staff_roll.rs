@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::DBase;
 
 
 /// Class-Z allocating constructor: `0x808` bytes, four animation holders and
@@ -36,9 +37,9 @@ pub unsafe fn fn_80a22110() -> usize {
     let actor = call1(FN_801628C0, 0x808) as usize;
     if actor != 0 {
         call1(FN_80094E80, actor as u32);
-        platform::write_u32(actor + 0x60, EN58_VT_BASE);
+        platform::write_u32(actor + DBase::OFFSET_VPTR, EN58_VT_BASE);
         call1(FN_8007F7A0, (actor + 0x534) as u32);
-        platform::write_u32(actor + 0x60, crate::platform::rel(EN58_VT_CLASS_Z));
+        platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(EN58_VT_CLASS_Z));
         call1(FN_80069020, (actor + 0x698) as u32);
         platform::write_u32(actor + 0x6B4, 0);
         platform::write_u32(actor + 0x6B8, 0);

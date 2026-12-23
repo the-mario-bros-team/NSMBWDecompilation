@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
 
 /// Allocates `0x5E0` bytes and constructs the actor whose final vtable is
 /// `0x8081D0D4`, with three callback tables and one model helper.
@@ -38,7 +39,7 @@ pub unsafe fn fn_807a6360() -> usize {
     if object != 0 {
         abi_call1!(0x8006_4110, object);
         // observed: the base vtable is replaced by the final one at the end.
-        platform::write_u32(object + 0x60, 0x8030_7A70);
+        platform::write_u32(object + DBase::OFFSET_VPTR, 0x8030_7A70);
         abi_call1!(0x8006_9020, object + 0x394);
         platform::write_u32(object + 0x3B0, 0);
         // unknown: 0x802DC9A0 builds callback tables (stride 0x40 / 0x2C).
@@ -67,7 +68,7 @@ pub unsafe fn fn_807a6360() -> usize {
             2
         );
         abi_call1!(0x8007_F7A0, object + 0x4E4);
-        platform::write_u32(object + 0x60, crate::platform::rel(0x8081_D0D4));
+        platform::write_u32(object + DBase::OFFSET_VPTR, crate::platform::rel(0x8081_D0D4));
     }
     object
 }

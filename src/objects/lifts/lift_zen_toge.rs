@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::DBase;
 
 
 /// Per-frame animator step: advances the `+0x550` sub-object and re-applies the
@@ -503,7 +504,7 @@ pub unsafe fn fn_80abb8b0(actor: usize) {
 /// record addresses are data blobs, not strings, so their contents are not
 /// interpreted.
 pub unsafe fn fn_80abb8e0(actor: usize, spawn_word: u32) {
-    let vtable = platform::read_u32(actor + 0x60) as usize;
+    let vtable = platform::read_u32(actor + DBase::OFFSET_VPTR) as usize;
     let set_state = platform::read_u32(vtable + 0xD4) as usize;
 
     if (spawn_word >> 0xC) & 0xF == 0 {

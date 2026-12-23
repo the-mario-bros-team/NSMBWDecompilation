@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DaObjKameck, FBase};
+use crate::bosses::boss::actor_method;
 use crate::game::bases::*;
 
 
@@ -33,24 +35,24 @@ use crate::game::bases::*;
 /// # Confidence
 /// high - the pane name, the call order and the stored constant are literal.
 pub unsafe fn fn_80710520(actor: usize) {
-    let mut pane = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A270, actor + 0x540, crate::platform::rel(0x8080_5DB8u32))]);
+    let mut pane = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A270, actor + DaObjKameck::OFFSET_UNK_540, crate::platform::rel(0x8080_5DB8u32))]);
     abi_call5!(
         0x8016_7800,
-        actor + 0x584,
-        actor + 0x544,
+        actor + DaObjKameck::OFFSET_UNK_584,
+        actor + DaObjKameck::OFFSET_UNK_544,
         pane.as_mut_ptr() as u32,
         0,
         0
     );
-    vmethod1(actor + 0x544, 0x18, (actor + 0x584) as u32);
+    vmethod1(actor + DaObjKameck::OFFSET_UNK_544, 0x18, (actor + DaObjKameck::OFFSET_UNK_584) as u32);
     call_f32_u32x2(
         0x8016_7B40,
         platform::read_f32(crate::platform::rel(0x807C_CA78)),
-        (actor + 0x584) as u32,
+        (actor + DaObjKameck::OFFSET_UNK_584) as u32,
         0,
     );
-    crate::game::layouts::DaObjKameck::at(actor as usize).set_unk_1610(platform::read_f32(crate::platform::rel(0x807C_CA7C)));
-    abi_call1!(0x8007_F900, actor + 0x5B0);
+    DaObjKameck::at(actor as usize).set_unk_1610(platform::read_f32(crate::platform::rel(0x807C_CA7C)));
+    abi_call1!(0x8007_F900, actor + DaObjKameck::OFFSET_UNK_5B0);
 }
 
 /// Per-frame update of the block: advances the model, refreshes the position and
@@ -85,21 +87,21 @@ pub unsafe fn fn_80710520(actor: usize) {
 /// transform helper `0x807103D0` is called by address because it is not
 /// reconstructed here.
 pub unsafe fn fn_807105c0(actor: usize) {
-    vmethod0(actor + 0x584, 0x14);
+    vmethod0(actor + DaObjKameck::OFFSET_UNK_584, 0x14);
     // unknown: 0x807103D0 rebuilds the +0x7C transform from the record table; it
     // is called with the actor in r3 and is not reconstructed in this pass.
     abi_call1!(crate::platform::rel(0x8071_03D0), actor);
 
-    if (crate::game::layouts::DaObjKameck::at(actor as usize).unk_688() & 4) == 0 {
+    if (DaObjKameck::at(actor as usize).unk_688() & 4) == 0 {
         let mode = platform::read_i32(crate::platform::rel(0x8082_F76C));
         if mode == 1 {
-            crate::game::layouts::DaObjKameck::at(actor as usize).set_unk_1610(platform::read_f32(crate::platform::rel(0x807C_CA78)) - platform::read_f32(crate::platform::rel(0x8082_F770)));
+            DaObjKameck::at(actor as usize).set_unk_1610(platform::read_f32(crate::platform::rel(0x807C_CA78)) - platform::read_f32(crate::platform::rel(0x8082_F770)));
         } else if mode == 2 {
-            crate::game::layouts::DaObjKameck::at(actor as usize).set_unk_1610(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_CA7C))));
+            DaObjKameck::at(actor as usize).set_unk_1610(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_CA7C))));
         }
     } else {
-        abi_call1!(0x8007_F950, actor + 0x5B0);
-        let dispatch = ptr_at(ptr_at(actor + 0x60) + 0xD4);
+        abi_call1!(0x8007_F950, actor + DaObjKameck::OFFSET_UNK_5B0);
+        let dispatch = actor_method(actor, 0xD4);
         abi_call2!(dispatch, actor as u32, crate::platform::rel(0x8082_F808u32));
     }
 }
@@ -134,24 +136,24 @@ pub unsafe fn fn_807105c0(actor: usize) {
 /// high - the names, the two grid offsets, the vertical offset and the six
 /// argument spawn call are literal; the ids stay `// unknown:`.
 pub unsafe fn fn_80710690(actor: usize) {
-    let mut pane = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A270, actor + 0x540, crate::platform::rel(0x8080_5DB8u32))]);
+    let mut pane = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A270, actor + DaObjKameck::OFFSET_UNK_540, crate::platform::rel(0x8080_5DB8u32))]);
     abi_call5!(
         0x8016_7800,
-        actor + 0x584,
-        actor + 0x544,
+        actor + DaObjKameck::OFFSET_UNK_584,
+        actor + DaObjKameck::OFFSET_UNK_544,
         pane.as_mut_ptr() as u32,
         0,
         0
     );
-    vmethod1(actor + 0x544, 0x18, (actor + 0x584) as u32);
+    vmethod1(actor + DaObjKameck::OFFSET_UNK_544, 0x18, (actor + DaObjKameck::OFFSET_UNK_584) as u32);
     call_f32_u32x2(
         0x8016_7B40,
         platform::read_f32(crate::platform::rel(0x807C_CA78)),
-        (actor + 0x584) as u32,
+        (actor + DaObjKameck::OFFSET_UNK_584) as u32,
         0,
     );
 
-    let record = crate::game::layouts::DaObjKameck::at(actor as usize).unk_7b0() as usize;
+    let record = DaObjKameck::at(actor as usize).unk_7b0() as usize;
     let column = platform::read_u32(record + 0xC) as i32;
     let row = platform::read_u32(record + 8) as i32;
     // observed: `16.0 * 0.5` is the literal `0x807CCA84 * 0x807CCA88` product and
@@ -161,9 +163,9 @@ pub unsafe fn fn_80710690(actor: usize) {
     let offset_y = -(scale * column as f32);
 
     let spawn = crate::platform::GuestLocal::new( [
-        crate::game::layouts::DBaseActor::at(actor as usize).pos().x() + offset_x,
-        crate::game::layouts::DBaseActor::at(actor as usize).pos().y() + offset_y,
-        crate::game::layouts::DBaseActor::at(actor as usize).pos().z() + platform::read_f32(crate::platform::rel(0x807C_CAA0)),
+        DBaseActor::at(actor as usize).pos().x() + offset_x,
+        DBaseActor::at(actor as usize).pos().y() + offset_y,
+        DBaseActor::at(actor as usize).pos().z() + platform::read_f32(crate::platform::rel(0x807C_CAA0)),
     ]);
 
     let name: u32 = if row == 2 && column == 1 {
@@ -176,10 +178,10 @@ pub unsafe fn fn_80710690(actor: usize) {
         crate::platform::rel(0x8080_5DB0) // empty string
     };
 
-    let dispatch = ptr_at(ptr_at(actor + 0x7C0) + 0xA0);
+    let dispatch = ptr_at((DaObjKameck::at(actor).unk_7c0() as usize) + 0xA0);
     abi_call6!(
         dispatch,
-        (actor + 0x7C0) as u32,
+        (actor + DaObjKameck::OFFSET_UNK_7C0) as u32,
         name,
         0,
         spawn.as_ptr() as u32,
@@ -200,7 +202,7 @@ pub unsafe fn fn_80710690(actor: usize) {
         sample.as_ptr() as u32,
         0
     );
-    crate::game::layouts::DaObjKameck::at(actor as usize).set_unk_1614((0) as i32);
+    DaObjKameck::at(actor as usize).set_unk_1614((0) as i32);
 }
 
 /// Switches the block model and spawns the matching `Wm_ka_block_*` effect.
@@ -233,7 +235,7 @@ pub unsafe fn fn_80710690(actor: usize) {
 /// medium - every name and id is literal; the meaning of the shake ids and of the
 /// `0x80092830` arguments is `// unknown:`.
 pub unsafe fn fn_80711270(actor: usize) {
-    let record = crate::game::layouts::DaObjKameck::at(actor as usize).unk_7b0() as usize;
+    let record = DaObjKameck::at(actor as usize).unk_7b0() as usize;
     let row = platform::read_i32(record + 8);
     let column = platform::read_i32(record + 0xC);
 
@@ -272,7 +274,7 @@ pub unsafe fn fn_80711270(actor: usize) {
     abi_call4!(
         0x800E_78E0,
         bone.as_mut_ptr() as u32,
-        actor + 0x544,
+        actor + DaObjKameck::OFFSET_UNK_544,
         model,
         0x8037_7DC8
     );
@@ -294,8 +296,8 @@ pub unsafe fn fn_80711270(actor: usize) {
     };
     abi_call5!(0x8016_C890, effect, 0, position.as_ptr() as u32, 0, 0);
 
-    abi_call1!(0x8007_F950, actor + 0x5B0);
-    crate::game::layouts::DaObjKameck::at(actor as usize).set_unk_1610(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_CA7C))));
+    abi_call1!(0x8007_F950, actor + DaObjKameck::OFFSET_UNK_5B0);
+    DaObjKameck::at(actor as usize).set_unk_1610(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_CA7C))));
 
     // observed: `bl 0x8006CED0` into `r1 + 0x18` first; the projection takes
     // that centre, not the bare `+0xAC` position.
@@ -334,8 +336,8 @@ pub unsafe fn fn_80711270(actor: usize) {
 /// # Confidence
 /// high - both calls/stores are literal.
 pub unsafe fn fn_80711550(actor: usize) {
-    abi_call1!(0x8007_F950, actor + 0x5B0);
-    crate::game::layouts::DaObjKameck::at(actor as usize).set_unk_1610(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_CA7C))));
+    abi_call1!(0x8007_F950, actor + DaObjKameck::OFFSET_UNK_5B0);
+    DaObjKameck::at(actor as usize).set_unk_1610(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_CA7C))));
 }
 
 /// Counts the block's timer down by `1/90` per frame and retires it at zero.
@@ -362,20 +364,20 @@ pub unsafe fn fn_80711550(actor: usize) {
 /// high - the `90` divisor (`0x808063BC`), the clamp and the state id are literal;
 /// the transform helper `0x807103D0` is called by address.
 pub unsafe fn fn_807116c0(actor: usize) {
-    vmethod0(actor + 0x584, 0x14);
+    vmethod0(actor + DaObjKameck::OFFSET_UNK_584, 0x14);
     abi_call1!(crate::platform::rel(0x8071_03D0), actor);
 
     let zero = platform::read_f32(crate::platform::rel(0x807C_CA7C));
     let step = platform::read_f32(crate::platform::rel(0x807C_CA78)) / platform::read_i32(crate::platform::rel(0x8080_63BC)) as f32;
-    let mut timer = crate::game::layouts::DaObjKameck::at(actor as usize).unk_1610() - step;
+    let mut timer = DaObjKameck::at(actor as usize).unk_1610() - step;
     // observed: `fVar2 = 0.0; if (0.0 < fVar1) fVar2 = fVar1;` clamps at zero.
     if timer < zero {
         timer = zero;
     }
-    crate::game::layouts::DaObjKameck::at(actor as usize).set_unk_1610(timer);
+    DaObjKameck::at(actor as usize).set_unk_1610(timer);
 
     if timer <= zero {
-        let dispatch = ptr_at(ptr_at(actor + 0x60) + 0xD4);
+        let dispatch = actor_method(actor, 0xD4);
         abi_call2!(dispatch, actor as u32, crate::platform::rel(0x8082_F788u32));
     }
 }
@@ -411,16 +413,16 @@ pub unsafe fn fn_807116c0(actor: usize) {
 /// medium - the comparison chain and all four thresholds are literal; the
 /// message name's role is inferred from the `.bss` address.
 pub unsafe fn fn_80711590(this: usize) {
-    let snapshot = crate::game::layouts::DBaseActor::at(this as usize).pos().x();
+    let snapshot = DBaseActor::at(this as usize).pos().x();
     let gate = platform::read_i32(crate::platform::rel(0x8080_5EA0));
-    if crate::game::layouts::DaObjKameck::at(this as usize).unk_694() < gate {
+    if DaObjKameck::at(this as usize).unk_694() < gate {
         // observed: r3 still holds `this`; Ghidra prints no argument.
         abi_call1!(crate::platform::rel(0x8071_03D0), this);
     }
 
     let reference = platform::read_f32(crate::platform::rel(0x8080_63B0));
     let zero = platform::read_f32(crate::platform::rel(0x807C_CA7C));
-    let current = crate::game::layouts::DBaseActor::at(this as usize).pos().x();
+    let current = DBaseActor::at(this as usize).pos().x();
     // observed 0x807115FC (`bc 4,0` skips when reference >= 0) then
     // 0x8071162C (`bc 4,1` exits unless snapshot > current):
     // (reference < 0 && snapshot < current) || (reference > 0 && snapshot > current).
@@ -428,9 +430,9 @@ pub unsafe fn fn_80711590(this: usize) {
         (reference < zero && snapshot < current) || (zero < reference && current < snapshot);
     if crossed
         && call_f32_1(0x800B_2EF0, crate::platform::rel(0x8080_5EA0)) < platform::read_f32(crate::platform::rel(0x8080_63DC))
-        && crate::game::layouts::DaObjKameck::at(this as usize).unk_694() < platform::read_i32(crate::platform::rel(0x8080_5EA0))
+        && DaObjKameck::at(this as usize).unk_694() < platform::read_i32(crate::platform::rel(0x8080_5EA0))
     {
-        let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
+        let vtable = platform::read_u32(this + DActor::OFFSET_VPTR) as usize;
         let method = platform::read_u32(vtable + 0xD4) as usize;
         abi_call2!(method, this as u32, crate::platform::rel(0x8082_F788u32));
     }
@@ -473,17 +475,17 @@ pub unsafe fn fn_80711590(this: usize) {
 /// `0x800B2F50` are unclaimed helpers called with the registers shown, and the
 /// `0x43300000` ladders are written as plain `u32 as f32` conversions.
 pub unsafe fn fn_807108b0(this: usize) {
-    let model = crate::game::layouts::DaObjKameck::at(this as usize).unk_7b0() as usize;
+    let model = DaObjKameck::at(this as usize).unk_7b0() as usize;
     let sound = platform::read_u32(0x8042_9D60) as usize;
     let mode = platform::read_i32(model + 0x10);
 
-    let step = ptr_at(ptr_at(this + 0x584) + 0x14);
-    abi_call1!(step, this + 0x584);
+    let step = ptr_at((DaObjKameck::at(this).unk_584() as usize) + 0x14);
+    abi_call1!(step, this + DaObjKameck::OFFSET_UNK_584);
     abi_call1!(crate::platform::rel(0x8071_03D0), this);
 
-    if crate::game::layouts::DaObjKameck::at(this as usize).unk_688() & 4 != 0 {
-        abi_call1!(0x8007_F950, this + 0x5B0);
-        let anim = ptr_at(ptr_at(this + 0x60) + 0xD4);
+    if DaObjKameck::at(this as usize).unk_688() & 4 != 0 {
+        abi_call1!(0x8007_F950, this + DaObjKameck::OFFSET_UNK_5B0);
+        let anim = actor_method(this, 0xD4);
         abi_call2!(anim, this, crate::platform::rel(0x8082_F808u32));
         return;
     }
@@ -491,36 +493,36 @@ pub unsafe fn fn_807108b0(this: usize) {
     let mut cap = crate::platform::GuestLocal::new( platform::read_i32(crate::platform::rel(0x8080_63C0)));
     let ratio = call_u32x3_f32(
         crate::platform::rel(0x8066_01B0),
-        (this + 0x1614) as u32,
+        (this + DaObjKameck::OFFSET_UNK_1614) as u32,
         crate::platform::rel(0x8080_5E38),
         ((cap.as_mut_ptr() as *mut i32)) as u32,
     );
-    crate::game::layouts::DaObjKameck::at(this as usize).set_unk_1610(ratio);
+    DaObjKameck::at(this as usize).set_unk_1610(ratio);
 
     let mut matrix = crate::platform::GuestLocal::new( [0u32; 32]);
     abi_call2!(0x8006_CED0, matrix.as_mut_ptr() as u32, this);
-    let update = ptr_at(ptr_at(this + 0x7C0) + 0xB0);
-    abi_call4!(update, this + 0x7C0, matrix.as_ptr() as u32, 0, 0);
+    let update = ptr_at((DaObjKameck::at(this).unk_7c0() as usize) + 0xB0);
+    abi_call4!(update, this + DaObjKameck::OFFSET_UNK_7C0, matrix.as_ptr() as u32, 0, 0);
 
-    let timer = crate::game::layouts::DaObjKameck::at(this as usize).unk_1614();
+    let timer = DaObjKameck::at(this as usize).unk_1614();
     if timer < *cap {
         if timer % 3 == 0 {
             // observed: two independent random draws scaled by 4.0; the first
             // draw lands in `+0x6A8` and the second in `+0x6A4`.
             let first = call_f32_0(0x800B_2F50) * platform::read_f32(crate::platform::rel(0x8080_63C4));
-            crate::game::layouts::DaObjKameck::at(this as usize).set_unk_6a8(first);
-            crate::game::layouts::DaObjKameck::at(this as usize).set_unk_6a4(call_f32_0(0x800B_2F50) * platform::read_f32(crate::platform::rel(0x8080_63C4)));
-            crate::game::layouts::DaObjKameck::at(this as usize).set_unk_6ac(platform::read_f32(crate::platform::rel(0x807C_CA7C)));
+            DaObjKameck::at(this as usize).set_unk_6a8(first);
+            DaObjKameck::at(this as usize).set_unk_6a4(call_f32_0(0x800B_2F50) * platform::read_f32(crate::platform::rel(0x8080_63C4)));
+            DaObjKameck::at(this as usize).set_unk_6ac(platform::read_f32(crate::platform::rel(0x807C_CA7C)));
         }
-        crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(crate::game::layouts::DBaseActor::at(this as usize).pos().x() + crate::game::layouts::DaObjKameck::at(this as usize).unk_6a4());
-        crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(crate::game::layouts::DBaseActor::at(this as usize).pos().y() + crate::game::layouts::DaObjKameck::at(this as usize).unk_6a8());
-        crate::game::layouts::DBaseActor::at(this as usize).pos().set_z(crate::game::layouts::DBaseActor::at(this as usize).pos().z() + crate::game::layouts::DaObjKameck::at(this as usize).unk_6ac());
+        DBaseActor::at(this as usize).pos().set_x(DBaseActor::at(this as usize).pos().x() + DaObjKameck::at(this as usize).unk_6a4());
+        DBaseActor::at(this as usize).pos().set_y(DBaseActor::at(this as usize).pos().y() + DaObjKameck::at(this as usize).unk_6a8());
+        DBaseActor::at(this as usize).pos().set_z(DBaseActor::at(this as usize).pos().z() + DaObjKameck::at(this as usize).unk_6ac());
     }
 
     if platform::read_u32(crate::platform::rel(0x8082_F76C)) == 3 || platform::read_u32(crate::platform::rel(0x8082_F76C)) == 0 {
-        let reset = ptr_at(ptr_at(this + 0x7C0) + 0x10);
-        abi_call1!(reset, this + 0x7C0);
-        let anim = ptr_at(ptr_at(this + 0x60) + 0xD4);
+        let reset = ptr_at((DaObjKameck::at(this).unk_7c0() as usize) + 0x10);
+        abi_call1!(reset, this + DaObjKameck::OFFSET_UNK_7C0);
+        let anim = actor_method(this, 0xD4);
         abi_call2!(anim, this, crate::platform::rel(0x8082_F888u32));
         return;
     }
@@ -530,13 +532,13 @@ pub unsafe fn fn_807108b0(this: usize) {
 
     // Retire every live slot: the handle array is word-strided, the emitter
     // objects are `0x114`-byte records starting at `+0xA00`.
-    let slots = crate::game::layouts::DaObjKameck::at(this as usize).unk_9fc();
+    let slots = DaObjKameck::at(this as usize).unk_9fc();
     for index in 0..slots as usize {
-        platform::write_u32(this + 0x15DC + index * 4, 0);
-        let reset = ptr_at(ptr_at(this + 0xA00 + index * 0x114) + 0x10);
-        abi_call1!(reset, this + 0xA00 + index * 0x114);
+        platform::write_u32(this + DaObjKameck::OFFSET_UNK_15DC + index * 4, 0);
+        let reset = ptr_at(ptr_at(this + DaObjKameck::OFFSET_UNK_A00 + index * 0x114) + 0x10);
+        abi_call1!(reset, this + DaObjKameck::OFFSET_UNK_A00 + index * 0x114);
     }
-    crate::game::layouts::DaObjKameck::at(this as usize).set_unk_9fc(0);
+    DaObjKameck::at(this as usize).set_unk_9fc(0);
 
     // Pick the mode's enemy row by the weighted table at `0x808063F0`.
     let mut row = 0usize;
@@ -610,9 +612,9 @@ pub unsafe fn fn_807108b0(this: usize) {
                 let offset_y = 16.0f32 * (0.5 * -(base_y.wrapping_add(span_y) as f32));
                 // `addi r5,r1,0x90`: 0x80064610 keeps this slot's address in `0x80429D98`.
                 let pos = crate::platform::GuestLocal::at_frame(0x90, [
-                    crate::game::layouts::DBaseActor::at(this as usize).pos().x() + offset_x,
-                    crate::game::layouts::DBaseActor::at(this as usize).pos().y() + offset_y,
-                    crate::game::layouts::DBaseActor::at(this as usize).pos().z(),
+                    DBaseActor::at(this as usize).pos().x() + offset_x,
+                    DBaseActor::at(this as usize).pos().y() + offset_y,
+                    DBaseActor::at(this as usize).pos().z(),
                 ]);
                 let half_x = 16.0f32 * (0.5 * span_x as f32);
                 let half_y = 16.0f32 * (0.5 * span_y as f32);
@@ -636,7 +638,7 @@ pub unsafe fn fn_807108b0(this: usize) {
                         0,
                         0
                     ) as usize;
-                    let slot = crate::game::layouts::DaObjKameck::at(this as usize).unk_9fc() as usize;
+                    let slot = DaObjKameck::at(this as usize).unk_9fc() as usize;
                     platform::write_u32(
                         this + slot * 4 + 0x15DC,
                         platform::read_u32(object),
@@ -662,8 +664,8 @@ pub unsafe fn fn_807108b0(this: usize) {
                         0,
                         0
                     );
-                    crate::game::layouts::DaObjKameck::at(this as usize).set_unk_1608(-1);
-                    crate::game::layouts::DaObjKameck::at(this as usize).set_unk_9fc(slot as i32 + 1);
+                    DaObjKameck::at(this as usize).set_unk_1608(-1);
+                    DaObjKameck::at(this as usize).set_unk_9fc(slot as i32 + 1);
 
                     if id == 0x85 && platform::read_i32(object + 0x5EC) < 0 {
                         platform::write_u32(
@@ -686,10 +688,10 @@ pub unsafe fn fn_807108b0(this: usize) {
             if coins > 0 {
                 // `addi r5,r1,0x78`: 0x80064610 keeps this slot's address in `0x80429D98`.
                 let coin_pos = crate::platform::GuestLocal::at_frame(0x78, [
-                    crate::game::layouts::DBaseActor::at(this as usize).pos().x() + 8.0 * base_x as f32,
-                    crate::game::layouts::DBaseActor::at(this as usize).pos().y()
+                    DBaseActor::at(this as usize).pos().x() + 8.0 * base_x as f32,
+                    DBaseActor::at(this as usize).pos().y()
                         + 8.0 * -(base_y.wrapping_add(1) as f32),
-                    crate::game::layouts::DBaseActor::at(this as usize).pos().z() + platform::read_f32(crate::platform::rel(0x807C_CAB0)),
+                    DBaseActor::at(this as usize).pos().z() + platform::read_f32(crate::platform::rel(0x807C_CAB0)),
                 ]);
                 let half = 8.0f32;
                 if min_x <= coin_pos[0] - half
@@ -704,9 +706,9 @@ pub unsafe fn fn_807108b0(this: usize) {
                             (index as u32) << 4 | 0xC,
                             coin_pos.as_ptr() as u32,
                             0,
-                            crate::game::layouts::DActor::at(this as usize).layer() as u32
+                            DActor::at(this as usize).layer() as u32
                         ) as usize;
-                        let slot = crate::game::layouts::DaObjKameck::at(this as usize).unk_9fc() as usize;
+                        let slot = DaObjKameck::at(this as usize).unk_9fc() as usize;
                         platform::write_u32(
                             this + slot * 4 + 0x15DC,
                             platform::read_u32(object),
@@ -727,14 +729,14 @@ pub unsafe fn fn_807108b0(this: usize) {
                             0,
                             0
                         );
-                        crate::game::layouts::DaObjKameck::at(this as usize).set_unk_9fc(slot as i32 + 1);
+                        DaObjKameck::at(this as usize).set_unk_9fc(slot as i32 + 1);
                     }
                 }
             }
         }
     }
 
-    abi_call1!(0x8007_F950, this + 0x5B0);
+    abi_call1!(0x8007_F950, this + DaObjKameck::OFFSET_UNK_5B0);
     let mut world_matrix = crate::platform::GuestLocal::new( [0u32; 32]);
     abi_call2!(0x8006_CED0, world_matrix.as_mut_ptr() as u32, this);
     let mut copy = crate::platform::GuestLocal::new( [0u32; 32]);
@@ -744,7 +746,7 @@ pub unsafe fn fn_807108b0(this: usize) {
         world_matrix.as_ptr() as u32
     );
     abi_call4!(0x8019_8C30, sound, 0x591, copy.as_ptr() as u32, 0);
-    let anim = ptr_at(ptr_at(this + 0x60) + 0xD4);
+    let anim = actor_method(this, 0xD4);
     abi_call2!(anim, this, crate::platform::rel(0x8082_F848u32));
 }
 
@@ -777,23 +779,23 @@ pub unsafe fn fn_8070f270() -> usize {
         // observed: this constructor uses the 0x80094E80 base instead of
         // 0x80066FC0.
         platform::call1(0x8009_4E80, actor as u32);
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x8080_6630));
-        abi_call1!(0x8006_9020, actor + 0x524);
-        platform::write_u32(actor + 0x540, 0);
-        abi_call1!(0x8016_9CD0, actor + 0x544);
+        platform::write_u32(actor + DaObjKameck::OFFSET_VPTR, crate::platform::rel(0x8080_6630));
+        abi_call1!(0x8006_9020, actor + DaObjKameck::OFFSET_UNK_524);
+        DaObjKameck::at(actor).set_unk_540(0);
+        abi_call1!(0x8016_9CD0, actor + DaObjKameck::OFFSET_UNK_544);
 
-        platform::write_u32(actor + 0x584, 0x8032_95D8);
-        platform::write_u32(actor + 0x588, 0);
-        platform::write_u32(actor + 0x58C, 0);
-        abi_call1!(0x8016_A5E0, actor + 0x590);
-        platform::write_u32(actor + 0x584, 0x8032_9578);
-        platform::write_u32(actor + 0x5AC, 0);
+        DaObjKameck::at(actor).set_unk_584(0x8032_95D8);
+        DaObjKameck::at(actor).set_unk_588(0);
+        DaObjKameck::at(actor).set_unk_58c(0);
+        abi_call1!(0x8016_A5E0, actor + DaObjKameck::OFFSET_UNK_590);
+        DaObjKameck::at(actor).set_unk_584(0x8032_9578);
+        DaObjKameck::at(actor).set_unk_5ac(0);
 
-        abi_call1!(0x8007_F7A0, actor + 0x5B0);
+        abi_call1!(0x8007_F7A0, actor + DaObjKameck::OFFSET_UNK_5B0);
 
         abi_call5!(
             0x802D_C9A0,
-            actor + 0x7C0,
+            actor + DaObjKameck::OFFSET_UNK_7C0,
             crate::platform::rel(0x8064_1E10u32),
             crate::platform::rel(0x8064_1E50u32),
             0x114,
@@ -801,7 +803,7 @@ pub unsafe fn fn_8070f270() -> usize {
         );
         abi_call5!(
             0x802D_C9A0,
-            actor + 0x8D4,
+            actor + DaObjKameck::OFFSET_UNK_8D4,
             crate::platform::rel(0x8060_F590u32),
             crate::platform::rel(0x8060_C0F0u32),
             0x128,
@@ -809,7 +811,7 @@ pub unsafe fn fn_8070f270() -> usize {
         );
         abi_call5!(
             0x802D_C9A0,
-            actor + 0xA00,
+            actor + DaObjKameck::OFFSET_UNK_A00,
             crate::platform::rel(0x8064_1E10u32),
             crate::platform::rel(0x8064_1E50u32),
             0x114,
@@ -847,7 +849,7 @@ pub unsafe fn fn_8070f270() -> usize {
 pub unsafe fn fn_8070f630(actor: usize) {
     abi_call5!(
         0x8006_90C0,
-        actor + 0x524,
+        actor + DaObjKameck::OFFSET_UNK_524,
         0xFFFF_FFFF,
         platform::read_u32(0x8037_7C48),
         0,
@@ -861,9 +863,9 @@ pub unsafe fn fn_8070f630(actor: usize) {
         crate::platform::rel(0x8080_5D60u32),
         crate::platform::rel(0x8080_5D44u32)
     );
-    crate::game::layouts::DaObjKameck::at(actor as usize).set_unk_540(resource);
+    DaObjKameck::at(actor as usize).set_unk_540(resource);
 
-    let size_record = crate::game::layouts::DaObjKameck::at(actor as usize).unk_7b0() as usize;
+    let size_record = DaObjKameck::at(actor as usize).unk_7b0() as usize;
     let first = platform::read_i32(size_record + 8);
     let second = platform::read_i32(size_record + 0xC);
     let pane = if first == 2 && second == 1 {
@@ -876,36 +878,36 @@ pub unsafe fn fn_8070f630(actor: usize) {
         crate::platform::rel(0x8080_5DB0u32)
     };
 
-    let model = abi_call2!(0x8023_9E30, actor + 0x540, pane);
+    let model = abi_call2!(0x8023_9E30, actor + DaObjKameck::OFFSET_UNK_540, pane);
     let mut model_binding = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
         0x8016_9D90,
-        actor + 0x544,
+        actor + DaObjKameck::OFFSET_UNK_544,
         model_binding.as_mut_ptr() as u32,
-        actor + 0x524,
+        actor + DaObjKameck::OFFSET_UNK_524,
         0x324,
         1,
         0
     );
-    abi_call1!(0x8006_4BF0, actor + 0x544);
+    abi_call1!(0x8006_4BF0, actor + DaObjKameck::OFFSET_UNK_544);
 
-    let magic = abi_call2!(0x8023_A270, actor + 0x540, crate::platform::rel(0x8080_5DB8u32));
+    let magic = abi_call2!(0x8023_A270, actor + DaObjKameck::OFFSET_UNK_540, crate::platform::rel(0x8080_5DB8u32));
     let mut magic_model = crate::platform::GuestLocal::new( [model]);
     let mut magic_source = crate::platform::GuestLocal::new( [magic]);
     abi_call6!(
         0x8016_7420,
-        actor + 0x584,
+        actor + DaObjKameck::OFFSET_UNK_584,
         magic_model.as_mut_ptr() as u32,
         magic_source.as_mut_ptr() as u32,
-        actor + 0x524,
+        actor + DaObjKameck::OFFSET_UNK_524,
         0,
         1
     );
 
     let mut model_slot = crate::platform::GuestLocal::new( [model]);
     let entry = abi_call2!(0x8023_B760, model_slot.as_mut_ptr() as u32, crate::platform::rel(0x8080_5DD0u32));
-    crate::game::layouts::DaObjKameck::at(actor as usize).set_unk_160c(platform::read_u8(entry as usize + 0xC));
-    abi_call1!(0x8006_90E0, actor + 0x524);
+    DaObjKameck::at(actor as usize).set_unk_160c(platform::read_u8(entry as usize + 0xC));
+    abi_call1!(0x8006_90E0, actor + DaObjKameck::OFFSET_UNK_524);
 }
 
 // ---------------------------------------------------------------------------
@@ -951,12 +953,12 @@ pub unsafe fn fn_80710120(actor: usize, event: usize) {
     let id = platform::read_u16(event + 8);
     if id == 0xD4 && actor_state_is(actor, crate::platform::rel(0x8082_F788)) && platform::read_i32(crate::platform::rel(0x8082_F76C)) == 2 {
         // observed: the class vtable hangs off +0x60 while `this` is the actor.
-        let dispatch = ptr_at(ptr_at(actor + 0x60) + 0xD4);
+        let dispatch = actor_method(actor, 0xD4);
         abi_call2!(dispatch, actor as u32, crate::platform::rel(0x8082_F7C8u32));
         return;
     }
     if id == 0x51 {
-        let dispatch = ptr_at(ptr_at(actor + 0x60) + 0xD4);
+        let dispatch = actor_method(actor, 0xD4);
         abi_call2!(dispatch, actor as u32, crate::platform::rel(0x8082_F808u32));
     }
 }
@@ -992,7 +994,7 @@ pub unsafe fn fn_807101f0(actor: usize, event: usize) {
         && actor_state_is(actor, crate::platform::rel(0x8082_F788))
         && platform::read_i32(crate::platform::rel(0x8082_F76C)) == 2
     {
-        let dispatch = ptr_at(ptr_at(actor + 0x60) + 0xD4);
+        let dispatch = actor_method(actor, 0xD4);
         abi_call2!(dispatch, actor as u32, crate::platform::rel(0x8082_F7C8u32));
     }
 }
@@ -1034,7 +1036,7 @@ pub unsafe fn fn_80710290(actor: usize, event: usize, phase: u32) {
         && actor_state_is(actor, crate::platform::rel(0x8082_F788))
         && platform::read_i32(crate::platform::rel(0x8082_F76C)) == 2
     {
-        let dispatch = ptr_at(ptr_at(actor + 0x60) + 0xD4);
+        let dispatch = actor_method(actor, 0xD4);
         abi_call2!(dispatch, actor as u32, crate::platform::rel(0x8082_F7C8u32));
         return;
     }
@@ -1123,21 +1125,21 @@ pub unsafe fn fn_80711d10(state: usize, free: i32) -> usize {
 /// the shipped image.
 pub unsafe fn fn_8070fab0(this: usize) -> u32 {
     // observed: interface reset, one-argument virtual call on this+0x394.
-    let interface = this + 0x394;
+    let interface = this + DActorMultiState::OFFSET_STATE_MGR;
     abi_call1!(ptr_at(platform::read_u32(interface) as usize + 0x10), interface);
-    abi_call1!(0x8007_FDA0, this + 0x5B0);
+    abi_call1!(0x8007_FDA0, this + DaObjKameck::OFFSET_UNK_5B0);
 
     let mut handle_address = this; // advances by 4 per slot
-    let mut node = this + 0xA00; // advances by 0x114 per slot
+    let mut node = this + DaObjKameck::OFFSET_UNK_A00; // advances by 0x114 per slot
     let mut index = 0i32;
     loop {
-        if crate::game::layouts::DaObjKameck::at(this as usize).unk_9fc() <= index {
+        if DaObjKameck::at(this as usize).unk_9fc() <= index {
             // observed: ring drained - idle counter, then the burst.
-            if crate::game::layouts::DaObjKameck::at(this as usize).unk_694() < platform::read_i32(crate::platform::rel(0x8080_5EA0)) {
+            if DaObjKameck::at(this as usize).unk_694() < platform::read_i32(crate::platform::rel(0x8080_5EA0)) {
                 abi_call1!(crate::platform::rel(0x8070_FE40), this);
             }
-            if platform::read_f32(crate::platform::rel(0x807C_CA7C)) < crate::game::layouts::DaObjKameck::at(this as usize).unk_1610() {
-                let interface = this + 0x394;
+            if platform::read_f32(crate::platform::rel(0x807C_CA7C)) < DaObjKameck::at(this as usize).unk_1610() {
+                let interface = this + DActorMultiState::OFFSET_STATE_MGR;
                 let list = abi_call1!(
                     ptr_at(platform::read_u32(interface) as usize + 0x28),
                     interface
@@ -1151,9 +1153,9 @@ pub unsafe fn fn_8070fab0(this: usize) -> u32 {
                     let mut point = crate::platform::GuestLocal::new( [
                         first[0],
                         second[1],
-                        0.5 * crate::game::layouts::DBaseActor::at(this as usize).pos().z(),
+                        0.5 * DBaseActor::at(this as usize).pos().z(),
                     ]);
-                    let emitter = this + 0x8D4;
+                    let emitter = this + DaObjKameck::OFFSET_UNK_8D4;
                     abi_call6!(
                         ptr_at(platform::read_u32(emitter) as usize + 0xA0),
                         emitter,
@@ -1165,8 +1167,8 @@ pub unsafe fn fn_8070fab0(this: usize) -> u32 {
                     );
                     // observed: the position record is { 0.5*x, 0.5*y, 1.0 }.
                     let position = crate::platform::GuestLocal::new( [
-                        0.5 * crate::game::layouts::DActor::at(this as usize).visible_size().x(),
-                        0.5 * crate::game::layouts::DActor::at(this as usize).visible_size().y(),
+                        0.5 * DActor::at(this as usize).visible_size().x(),
+                        0.5 * DActor::at(this as usize).visible_size().y(),
                         platform::read_f32(crate::platform::rel(0x807C_CA78)), // 1.0
                     ]);
                     abi_call4!(
@@ -1178,14 +1180,14 @@ pub unsafe fn fn_8070fab0(this: usize) -> u32 {
                     );
                     call_f32_u32x2(
                         ptr_at(platform::read_u32(emitter) as usize + 0x2C),
-                        0.018 * crate::game::layouts::DaObjKameck::at(this as usize).unk_1610(),
+                        0.018 * DaObjKameck::at(this as usize).unk_1610(),
                         emitter as u32,
                         3u32,
                     );
                 }
             }
-            crate::game::layouts::DaObjKameck::at(this as usize).set_unk_1614(crate::game::layouts::DaObjKameck::at(this as usize).unk_1614() + 1);
-            crate::game::layouts::DaObjKameck::at(this as usize).set_unk_1608(crate::game::layouts::DaObjKameck::at(this as usize).unk_1608() + 1);
+            DaObjKameck::at(this as usize).set_unk_1614(DaObjKameck::at(this as usize).unk_1614() + 1);
+            DaObjKameck::at(this as usize).set_unk_1608(DaObjKameck::at(this as usize).unk_1608() + 1);
             return 1;
         }
 
@@ -1214,7 +1216,7 @@ pub unsafe fn fn_8070fab0(this: usize) -> u32 {
                         continue;
                     }
                     let actor = abi_call1!(0x8005_F900, player) as usize;
-                    let vtable = platform::read_u32(actor + 0x60) as usize;
+                    let vtable = platform::read_u32(actor + DActor::OFFSET_VPTR) as usize;
                     if (abi_call1!(ptr_at(vtable + 0x3C8), actor) != 0
                         || abi_call1!(ptr_at(vtable + 0x3CC), actor) != 0)
                         && platform::read_u32(handle_address + 0x15DC)
@@ -1226,7 +1228,7 @@ pub unsafe fn fn_8070fab0(this: usize) -> u32 {
                 }
                 if held {
                     kill = true;
-                } else if crate::game::layouts::DaObjKameck::at(this as usize).unk_1608()
+                } else if DaObjKameck::at(this as usize).unk_1608()
                     < platform::read_i32(crate::platform::rel(0x8080_6618))
                 {
                     // observed: node submit with the object's position.
@@ -1294,26 +1296,26 @@ pub unsafe fn fn_8070f370(this: usize) -> u32 {
     /// Placement table: `[0] = count (29)`, records at `+4`, stride 20.
     const PLACEMENT_TABLE: usize = 0x8080_5EA0;
 
-    let index = crate::game::layouts::FBase::at(this as usize).params() & 0xFF;
+    let index = FBase::at(this as usize).params() & 0xFF;
     let count = platform::read_u32(crate::platform::rel(PLACEMENT_TABLE));
-    crate::game::layouts::DaObjKameck::at(this as usize).set_unk_694((index) as i32);
+    DaObjKameck::at(this as usize).set_unk_694((index) as i32);
     let record = crate::platform::rel(PLACEMENT_TABLE) + 4 + index as usize * 20;
-    crate::game::layouts::DaObjKameck::at(this as usize).set_unk_7b0(record as u32);
+    DaObjKameck::at(this as usize).set_unk_7b0(record as u32);
     if index < count {
         platform::in_frame(crate::platform::rel(0x8070_F630u32), || fn_8070f630(this));
     }
 
     let one = platform::read_f32(crate::platform::rel(0x807C_CA78)); // 1.0
-    crate::game::layouts::DBaseActor::at(this as usize).angle().set_x((0) as i16);
-    crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((0) as i16);
-    crate::game::layouts::DBaseActor::at(this as usize).angle().set_z((0) as i16);
-    crate::game::layouts::DBaseActor::at(this as usize).scale().set_x(one);
-    crate::game::layouts::DBaseActor::at(this as usize).scale().set_y(one);
-    crate::game::layouts::DBaseActor::at(this as usize).scale().set_z(one);
+    DBaseActor::at(this as usize).angle().set_x((0) as i16);
+    DBaseActor::at(this as usize).angle().set_y((0) as i16);
+    DBaseActor::at(this as usize).angle().set_z((0) as i16);
+    DBaseActor::at(this as usize).scale().set_x(one);
+    DBaseActor::at(this as usize).scale().set_y(one);
+    DBaseActor::at(this as usize).scale().set_z(one);
 
     // Record words `+0x0C` and `+0x10`, read through the published pointer.
     let (a, b) = if index < count {
-        let rec = crate::game::layouts::DaObjKameck::at(this as usize).unk_7b0() as usize;
+        let rec = DaObjKameck::at(this as usize).unk_7b0() as usize;
         (
             platform::read_u32(rec + 8),
             platform::read_u32(rec + 0x0C),
@@ -1326,18 +1328,18 @@ pub unsafe fn fn_8070f370(this: usize) -> u32 {
     let z = platform::read_f32(crate::platform::rel(0x807C_CA80)); // -256.0
     let sixteen = platform::read_f32(crate::platform::rel(0x807C_CA84)); // 16.0
     let half = platform::read_f32(crate::platform::rel(0x807C_CA88)); // 0.5
-    crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(zero);
-    crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(zero);
-    crate::game::layouts::DBaseActor::at(this as usize).pos().set_z(z);
+    DBaseActor::at(this as usize).pos().set_x(zero);
+    DBaseActor::at(this as usize).pos().set_y(zero);
+    DBaseActor::at(this as usize).pos().set_z(z);
     // observed: `(a * 0.5) * 16.0`, i.e. `a * 8.0`, for the render extents.
-    crate::game::layouts::DBaseActor::at(this as usize).center_offset().set_x((a as f32 * half) * sixteen);
-    crate::game::layouts::DBaseActor::at(this as usize).center_offset().set_y((count as f32 * half) * sixteen);
-    crate::game::layouts::DBaseActor::at(this as usize).center_offset().set_z(zero);
-    crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(zero);
-    crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(zero);
-    crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(zero);
+    DBaseActor::at(this as usize).center_offset().set_x((a as f32 * half) * sixteen);
+    DBaseActor::at(this as usize).center_offset().set_y((count as f32 * half) * sixteen);
+    DBaseActor::at(this as usize).center_offset().set_z(zero);
+    DBaseActor::at(this as usize).speed().set_x(zero);
+    DBaseActor::at(this as usize).speed().set_y(zero);
+    DBaseActor::at(this as usize).speed().set_z(zero);
 
-    let variant = crate::game::layouts::DActor::at(this as usize).layer() as u32;
+    let variant = DActor::at(this as usize).layer() as u32;
     if index < count {
         call_f64x4_u32x8(
             0x8007_FA40,
@@ -1345,7 +1347,7 @@ pub unsafe fn fn_8070f370(this: usize) -> u32 {
             0.0,
             (a as f32 * sixteen) as f64,
             (count as f32 * sixteen) as f64,
-            (this + 0x5B0) as u32,
+            (this + DaObjKameck::OFFSET_UNK_5B0) as u32,
             this as u32,
             crate::platform::rel(0x8071_0120),
             crate::platform::rel(0x8071_01F0),
@@ -1354,11 +1356,11 @@ pub unsafe fn fn_8070f370(this: usize) -> u32 {
             variant,
             0,
         );
-        crate::game::layouts::DaObjKameck::at(this as usize).set_unk_5fc(0);
-        crate::game::layouts::DaObjKameck::at(this as usize).set_unk_680(crate::game::layouts::DaObjKameck::at(this as usize).unk_680() | 0x20);
-        crate::game::layouts::DaObjKameck::at(this as usize).set_unk_600(0);
-        crate::game::layouts::DaObjKameck::at(this as usize).set_unk_604(crate::platform::rel(0x8071_03C0));
-        abi_call1!(0x8007_F900, this + 0x5B0);
+        DaObjKameck::at(this as usize).set_unk_5fc(0);
+        DaObjKameck::at(this as usize).set_unk_680(DaObjKameck::at(this as usize).unk_680() | 0x20);
+        DaObjKameck::at(this as usize).set_unk_600(0);
+        DaObjKameck::at(this as usize).set_unk_604(crate::platform::rel(0x8071_03C0));
+        abi_call1!(0x8007_F900, this + DaObjKameck::OFFSET_UNK_5B0);
     } else {
         call_f64x4_u32x8(
             0x8007_FA40,
@@ -1366,7 +1368,7 @@ pub unsafe fn fn_8070f370(this: usize) -> u32 {
             0.0,
             0.0,
             0.0,
-            (this + 0x5B0) as u32,
+            (this + DaObjKameck::OFFSET_UNK_5B0) as u32,
             this as u32,
             0,
             0,
@@ -1377,11 +1379,11 @@ pub unsafe fn fn_8070f370(this: usize) -> u32 {
         );
     }
 
-    crate::game::layouts::DActor::at(this as usize).visible_offset().set_x(crate::game::layouts::DBaseActor::at(this as usize).center_offset().x());
-    crate::game::layouts::DActor::at(this as usize).visible_offset().set_y(crate::game::layouts::DBaseActor::at(this as usize).center_offset().y());
-    crate::game::layouts::DActor::at(this as usize).visible_size().set_x(a as f32 * sixteen);
-    crate::game::layouts::DActor::at(this as usize).visible_size().set_y(-(count as f32 * sixteen));
-    crate::game::layouts::DaObjKameck::at(this as usize).set_unk_1610(zero);
+    DActor::at(this as usize).visible_offset().set_x(DBaseActor::at(this as usize).center_offset().x());
+    DActor::at(this as usize).visible_offset().set_y(DBaseActor::at(this as usize).center_offset().y());
+    DActor::at(this as usize).visible_size().set_x(a as f32 * sixteen);
+    DActor::at(this as usize).visible_size().set_y(-(count as f32 * sixteen));
+    DaObjKameck::at(this as usize).set_unk_1610(zero);
 
     // 0x8082F788 / 0x8082F848 are BSS model workspaces, not ROM data.
     let workspace = if index < count {
@@ -1433,9 +1435,9 @@ pub unsafe fn fn_8070fe40(this: usize) {
     abi_call2!(0x8006_CED0, position.as_mut_ptr() as u32, this);
     // observed: `lha`/`sth` copies the three halfwords verbatim.
     let mut angles = crate::platform::GuestLocal::new( [
-        (crate::game::layouts::DBaseActor::at(this as usize).angle().x() as u16),
-        (crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16),
-        (crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16),
+        (DBaseActor::at(this as usize).angle().x() as u16),
+        (DBaseActor::at(this as usize).angle().y() as u16),
+        (DBaseActor::at(this as usize).angle().z() as u16),
     ]);
     // unknown: 0x80064AF0 adjusts the position/rotation pair for one sample.
     abi_call3!(
@@ -1449,22 +1451,22 @@ pub unsafe fn fn_8070fe40(this: usize) {
         position[0],
         position[1],
         position[2],
-        (this + 0x7C) as u32,
+        (this + DBaseActor::OFFSET_MATRIX) as u32,
     );
 
     // observed: each setter receives a pointer to one halfword copy, Y first.
     let mut angle_y = crate::platform::GuestLocal::new( [angles[1]]);
-    abi_call2!(0x8016_EDD0, this + 0x7C, angle_y.as_mut_ptr() as u32);
+    abi_call2!(0x8016_EDD0, this + DBaseActor::OFFSET_MATRIX, angle_y.as_mut_ptr() as u32);
     let mut angle_x = crate::platform::GuestLocal::new( [angles[0]]);
-    abi_call2!(0x8016_ECB0, this + 0x7C, angle_x.as_mut_ptr() as u32);
+    abi_call2!(0x8016_ECB0, this + DBaseActor::OFFSET_MATRIX, angle_x.as_mut_ptr() as u32);
     let mut angle_z = crate::platform::GuestLocal::new( [angles[2]]);
-    abi_call2!(0x8016_EEF0, this + 0x7C, angle_z.as_mut_ptr() as u32);
+    abi_call2!(0x8016_EEF0, this + DBaseActor::OFFSET_MATRIX, angle_z.as_mut_ptr() as u32);
 
-    abi_call2!(0x8016_A170, this + 0x544, this + 0x7C);
+    abi_call2!(0x8016_A170, this + DaObjKameck::OFFSET_UNK_544, this + DBaseActor::OFFSET_MATRIX);
     let ones = crate::platform::GuestLocal::new( [platform::read_f32(crate::platform::rel(0x807C_CA78)); 3]);
-    abi_call2!(0x8016_A150, this + 0x544, ones.as_ptr() as u32);
+    abi_call2!(0x8016_A150, this + DaObjKameck::OFFSET_UNK_544, ones.as_ptr() as u32);
 
-    let index = crate::game::layouts::DaObjKameck::at(this as usize).unk_160c() as u32;
+    let index = DaObjKameck::at(this as usize).unk_160c() as u32;
 
     // observed: `0x8000D5B0(&word, model, index, 2)` fills the word, the
     // `fctiwz` result replaces its last byte, and the patched copy is passed on.
@@ -1472,16 +1474,16 @@ pub unsafe fn fn_8070fe40(this: usize) {
     abi_call4!(
         0x8000_D5B0,
         (record.as_mut_ptr() as *mut u32) as u32,
-        this + 0x544,
+        this + DaObjKameck::OFFSET_UNK_544,
         index,
         2
     );
-    let scaled = (crate::game::layouts::DaObjKameck::at(this as usize).unk_1610()
+    let scaled = (DaObjKameck::at(this as usize).unk_1610()
         * platform::read_u8(crate::platform::rel(0x8080_6628)) as f32) as i32;
     let patched = crate::platform::GuestLocal::new( (*record & 0xFFFF_FF00) | scaled as u8 as u32);
     abi_call5!(
         0x8016_8880,
-        this + 0x544,
+        this + DaObjKameck::OFFSET_UNK_544,
         index,
         2,
         (patched.as_ptr() as *const u32) as u32,
@@ -1492,7 +1494,7 @@ pub unsafe fn fn_8070fe40(this: usize) {
     abi_call4!(
         0x8000_D5B0,
         (record.as_mut_ptr() as *mut u32) as u32,
-        this + 0x544,
+        this + DaObjKameck::OFFSET_UNK_544,
         index,
         3
     );
@@ -1501,7 +1503,7 @@ pub unsafe fn fn_8070fe40(this: usize) {
     let patched = crate::platform::GuestLocal::new( (*record & 0xFFFF_FF00) | scaled as u8 as u32);
     abi_call5!(
         0x8016_8880,
-        this + 0x544,
+        this + DaObjKameck::OFFSET_UNK_544,
         index,
         3,
         (patched.as_ptr() as *const u32) as u32,
@@ -1558,7 +1560,7 @@ pub unsafe fn fn_8070f7c0(this: usize) -> u32 {
         return 0;
     }
 
-    if crate::game::layouts::DaObjKameck::at(this as usize).unk_694() == 0 {
+    if DaObjKameck::at(this as usize).unk_694() == 0 {
         match platform::read_i32(crate::platform::rel(0x8082_F76C)) {
             0 => {
                 platform::write_i32(crate::platform::rel(0x8082_F778), 0);
@@ -1611,7 +1613,7 @@ pub unsafe fn fn_8070f7c0(this: usize) -> u32 {
         }
     }
 
-    if crate::game::layouts::DaObjKameck::at(this as usize).unk_694() == 0 {
+    if DaObjKameck::at(this as usize).unk_694() == 0 {
         let mut step = crate::platform::GuestLocal::new(
             platform::read_f32(crate::platform::rel(0x807C_CA84)) * platform::read_i32(crate::platform::rel(0x8080_63A8)) as f32);
         let phase = platform::read_f32(crate::platform::rel(0x8082_F774))
@@ -1628,7 +1630,7 @@ pub unsafe fn fn_8070f7c0(this: usize) -> u32 {
         platform::write_f32(crate::platform::rel(0x8082_F774), snapped);
     }
 
-    crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(platform::read_f32(crate::platform::rel(0x8082_F770)) * platform::read_f32(crate::platform::rel(0x8080_63B0)));
+    DBaseActor::at(this as usize).speed().set_x(platform::read_f32(crate::platform::rel(0x8082_F770)) * platform::read_f32(crate::platform::rel(0x8080_63B0)));
     1
 }
 
@@ -1722,12 +1724,12 @@ pub unsafe fn fn_8070f9c0(f1: f32, anchor: usize, step: usize) -> f32 {
 /// outside `d_basesNP` (main.dol), so their values are read at run time rather
 /// than folded.
 pub unsafe fn fn_807103d0(this: usize) {
-    let index = crate::game::layouts::DaObjKameck::at(this as usize).unk_694();
+    let index = DaObjKameck::at(this as usize).unk_694();
     if index >= platform::read_i32(crate::platform::rel(0x8080_5EA0)) {
         return;
     }
 
-    let record = crate::game::layouts::DaObjKameck::at(this as usize).unk_7b0() as usize;
+    let record = DaObjKameck::at(this as usize).unk_7b0() as usize;
     let scale = 16.0f32;
 
     // Every word below is converted with `xoris 0x8000` against the
@@ -1746,8 +1748,8 @@ pub unsafe fn fn_807103d0(this: usize) {
         (anchor_slot.as_mut_ptr() as *mut f32) as usize,
         (step_slot.as_mut_ptr() as *mut f32) as usize,
     );
-    crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(x);
-    crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(platform::read_f32(crate::platform::rel(0x8082_F764)) + scale * (platform::read_i32(record + 4) as f32));
+    DBaseActor::at(this as usize).pos().set_x(x);
+    DBaseActor::at(this as usize).pos().set_y(platform::read_f32(crate::platform::rel(0x8082_F764)) + scale * (platform::read_i32(record + 4) as f32));
 }
 
 /// Forwards both register arguments to the interface embedded at

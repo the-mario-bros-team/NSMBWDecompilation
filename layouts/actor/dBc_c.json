@@ -196,6 +196,12 @@
       "name": "unk_94"
     },
     {
+      "offset": 152,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_98"
+    },
+    {
       "offset": 153,
       "size": 1,
       "type": "u8",

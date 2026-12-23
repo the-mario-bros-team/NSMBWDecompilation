@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::DBase;
 
 
 /// Registers the single `daEnBlockHelp_c` state `Wait`, with vtable
@@ -66,9 +67,9 @@ pub unsafe fn fn_80b209e0() -> usize {
     let actor = call1(W94_FN_801628C0, 0x790) as usize;
     if actor != 0 {
         call1(W94_FN_80094E80, actor as u32);
-        platform::write_u32(actor + 0x60, W94_VT_80301EA8 as u32);
+        platform::write_u32(actor + DBase::OFFSET_VPTR, W94_VT_80301EA8 as u32);
         call1(W94_FN_8007F7A0, (actor + 0x534) as u32);
-        platform::write_u32(actor + 0x60, crate::platform::rel(W94_VT_80B6BFC0) as u32);
+        platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(W94_VT_80B6BFC0) as u32);
         call1(W94_FN_80069020, (actor + 0x698) as u32);
         platform::write_u32(actor + 0x6B4, 0);
         call1(W94_FN_80169CD0, (actor + 0x6B8) as u32);

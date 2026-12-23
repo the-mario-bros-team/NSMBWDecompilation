@@ -211,6 +211,12 @@
       "name": "saved_fall_speed_limit"
     },
     {
+      "offset": 1276,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4fc"
+    },
+    {
       "offset": 1280,
       "size": 2,
       "type": "u16",
@@ -246,6 +252,42 @@
       "size": 2,
       "type": "u16",
       "name": "timer_5"
+    },
+    {
+      "offset": 1292,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_50c"
+    },
+    {
+      "offset": 1296,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_510"
+    },
+    {
+      "offset": 1300,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_514"
+    },
+    {
+      "offset": 1304,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_518"
+    },
+    {
+      "offset": 1308,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_51c"
+    },
+    {
+      "offset": 1312,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_520"
     }
   ]
 }

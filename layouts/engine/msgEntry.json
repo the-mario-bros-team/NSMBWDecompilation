@@ -1,0 +1,22 @@
+{
+  "name": "msgEntry",
+  "base": null,
+  "size": 8,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 2,
+      "type": "u16",
+      "name": "scale",
+      "note": "message attribute read by MsgRes_c::getScale"
+    },
+    {
+      "offset": 6,
+      "size": 1,
+      "type": "u8",
+      "name": "font",
+      "note": "message attribute read by MsgRes_c::getFont"
+    }
+  ]
+}
