@@ -10,6 +10,7 @@ use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor};
 use crate::game::layouts::{DBaseActor, DEn};
 use crate::game::layouts::{DaEnBlockMain, DaEnWoodBox};
+use crate::game::layouts::{DaEnWoodBoxBase, DaEnWoodBoxOther};
 
 
 /// Clears the velocity triple and arms the first `+0x738` contact step.
@@ -110,7 +111,7 @@ pub unsafe fn alloc_wrturn_actor() -> usize {
         call1(FN_8007F7A0, (base + 0x534) as u32);
         platform::write_u32(base + DBase::OFFSET_VPTR, crate::platform::rel(0x80B6_DB9C));
         call1(FN_80069020, (base + 0x698) as u32);
-        platform::write_u32(base + 0x6B4, 0);
+        DaEnWoodBoxBase::at(base).set_unk_6b4(0);
         call1(FN_80169CD0, (base + 0x6B8) as u32);
     }
     base
@@ -194,12 +195,12 @@ pub unsafe fn fn_80b29100(this: usize, other: usize) {
     if DActor::at(other).kind() != 3 {
         return;
     }
-    if platform::read_u16(other + 8) != 0x21B {
+    if DaEnWoodBoxOther::at(other).unk_8() != 0x21B {
         return;
     }
-    platform::write_u32(other + 0x704, DEn::at(this).move_offset().x().to_bits());
-    platform::write_u32(other + 0x708, DEn::at(this).move_offset().y().to_bits());
-    platform::write_u32(other + 0x70C, DEn::at(this).move_offset().z().to_bits());
+    DaEnWoodBoxOther::at(other).set_unk_704(DEn::at(this).move_offset().x().to_bits());
+    DaEnWoodBoxOther::at(other).set_unk_708(DEn::at(this).move_offset().y().to_bits());
+    DaEnWoodBoxOther::at(other).set_unk_70c(DEn::at(this).move_offset().z().to_bits());
 }
 
 /// Raw vtable forwarder of the `+0x6B8` model node.
