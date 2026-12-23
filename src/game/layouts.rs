@@ -24797,6 +24797,10 @@ impl DaEnGabon {
     /// The view of the object at `addr`.
     #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
     #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
+    pub const OFFSET_UNK_102: usize = 0x102;
+    #[inline] pub fn unk_102_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_102 as u32 }
+    pub const OFFSET_UNK_1EC: usize = 0x1ec;
+    #[inline] pub fn unk_1ec_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_1EC as u32 }
     pub const OFFSET_HEAP_ALLOC: usize = 0x524;
     #[inline] pub fn heap_alloc_addr(&self) -> u32 { self.addr + Self::OFFSET_HEAP_ALLOC as u32 }
     pub const OFFSET_RES_FILE: usize = 0x540;
@@ -125873,6 +125877,8 @@ mod tests {
     #[test]
     fn da_en_gabon_c_layout() {
         assert_eq!(DaEnGabon::SIZE, 0x668);
+        assert_eq!(DaEnGabon::OFFSET_UNK_102, 0x102);
+        assert_eq!(DaEnGabon::OFFSET_UNK_1EC, 0x1ec);
         assert_eq!(DaEnGabon::OFFSET_HEAP_ALLOC, 0x524);
         assert_eq!(DaEnGabon::OFFSET_RES_FILE, 0x540);
         assert_eq!(DaEnGabon::OFFSET_BODY_MDL, 0x544);

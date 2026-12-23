@@ -18,7 +18,7 @@ const F32_80B2D1BC: usize = 0x80B2_D1BC;
 const U32_80358004: u32 = 0x8035_8004;
 /// Module data at `0x80B2_D190`.
 const TABLE_80B2D190: usize = 0x80B2_D190;
-use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DaEnGabon, FBase, GabonSpawnedItem};
+use crate::game::layouts::{AgOwnerChainNode, DActor, DActorMultiState, DBaseActor, DaEnGabon, FBase, GabonSpawnedItem, SpikeReference};
 
 /// `dBc_c::getFootAttr( void )`.
 const D_BC_GET_FOOT_ATTR: usize = 0x8007_0720;
@@ -176,7 +176,8 @@ pub unsafe fn da_en_gabon_execute_state_appear(actor: usize) {
     }
 
     let reference = platform::read_u32(DAT_80429E00) as usize;
-    let origin = read_f32(reference + 0x38);
+    let reference_obj = SpikeReference::at(reference as usize);
+    let origin = reference_obj.unk_38();
     let field = platform::read_u32(DAT_80429DD0) as usize;
     if origin - read_f32(field + 0x8FEA8) < ro_f32(F_0) {
         if origin <= ro_f32(F_16) + body.pos().x() {
@@ -187,7 +188,7 @@ pub unsafe fn da_en_gabon_execute_state_appear(actor: usize) {
             );
         }
     } else if body.pos().x() - ro_f32(F_16)
-        <= origin + read_f32(reference + 0x40)
+        <= origin + reference_obj.unk_40()
     {
         call2(
             vmethod(actor, 0x60, 0xD4),
@@ -309,7 +310,8 @@ pub unsafe fn da_en_gabon_execute_state_move(actor: usize) {
     if ((gabon.wait_timer() as u32) as i32) < 1 {
         if (fbase.params() >> 4) & 1 == 0 {
             let reference = platform::read_u32(DAT_80429E00) as usize;
-            if read_f32(reference + 0x3C)
+            let reference_obj = SpikeReference::at(reference as usize);
+            if reference_obj.unk_3c()
                 < ro_f32(F_28) + body.pos().y()
             {
                 return;
@@ -839,14 +841,14 @@ pub unsafe fn fn_80a5d590(actor: usize) {
     let mut body_slot = GuestLocal::new([body_clip as u32]);
     call6(
         MDL_CREATE,
-        (actor + 0x544) as u32,
+        (actor + DaEnGabon::OFFSET_BODY_MDL) as u32,
         body_slot.as_mut_ptr() as u32,
         gabon.heap_alloc_addr(),
         0x23,
         1,
         0,
     );
-    call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, (actor + 0x544) as u32);
+    call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, (actor + DaEnGabon::OFFSET_BODY_MDL) as u32);
 
     let wait_clip = call2(RES_FILE_GET_RES_ANM_CHR, gabon.res_file_addr(), rel(STR_WAIT_80B47890) as u32);
     let mut first_slot = GuestLocal::new([body_clip as u32]);
@@ -866,7 +868,7 @@ pub unsafe fn fn_80a5d590(actor: usize) {
     let mut second_damage = GuestLocal::new([wait_animation]);
     call6(
         ANM_TEX_PAT_CREATE,
-        (actor + 0x5C0) as u32,
+        (actor + DaEnGabon::OFFSET_TEX_PAT) as u32,
         first_damage.as_mut_ptr() as u32,
         second_damage.as_mut_ptr() as u32,
         gabon.heap_alloc_addr(),
@@ -982,9 +984,9 @@ pub unsafe fn fn_80a5d770(actor: usize) {
         third_angle.as_mut_ptr() as u32,
     );
 
-    call2(SCN_LEAF_SET_LOCAL_MTX, (actor + 0x544) as u32, body.matrix_addr());
-    call2(SCN_LEAF_SET_SCALE, (actor + 0x544) as u32, body.scale().addr);
-    call2(SCN_LEAF_CALC, (actor + 0x544) as u32, 0);
+    call2(SCN_LEAF_SET_LOCAL_MTX, (actor + DaEnGabon::OFFSET_BODY_MDL) as u32, body.matrix_addr());
+    call2(SCN_LEAF_SET_SCALE, (actor + DaEnGabon::OFFSET_BODY_MDL) as u32, body.scale().addr);
+    call2(SCN_LEAF_CALC, (actor + DaEnGabon::OFFSET_BODY_MDL) as u32, 0);
 }
 
 /// Copies the translations of three body matrix nodes into the three smoke point slots.
@@ -1010,7 +1012,7 @@ pub unsafe fn fn_80a5d8d0(actor: usize) {
     let mut matrix = GuestLocal::new([0u32; 12]);
     call3(
         BMDL_GET_NODE_WORLD_MTX,
-        (actor + 0x544) as u32,
+        (actor + DaEnGabon::OFFSET_BODY_MDL) as u32,
         0,
         matrix.as_mut_ptr() as u32,
     );
@@ -1022,7 +1024,7 @@ pub unsafe fn fn_80a5d8d0(actor: usize) {
 
     call3(
         BMDL_GET_NODE_WORLD_MTX,
-        (actor + 0x544) as u32,
+        (actor + DaEnGabon::OFFSET_BODY_MDL) as u32,
         6,
         matrix.as_mut_ptr() as u32,
     );
@@ -1034,7 +1036,7 @@ pub unsafe fn fn_80a5d8d0(actor: usize) {
 
     call3(
         BMDL_GET_NODE_WORLD_MTX,
-        (actor + 0x544) as u32,
+        (actor + DaEnGabon::OFFSET_BODY_MDL) as u32,
         3,
         matrix.as_mut_ptr() as u32,
     );
@@ -1262,8 +1264,8 @@ pub unsafe fn fn_80a5e230(actor: usize, name: usize, flag: u32) {
     let mut clip_slot = GuestLocal::new([animation]);
     call5(
         ANM_TEX_PAT_SET_ANM,
-        (actor + 0x5C0) as u32,
-        (actor + 0x544) as u32,
+        (actor + DaEnGabon::OFFSET_TEX_PAT) as u32,
+        (actor + DaEnGabon::OFFSET_BODY_MDL) as u32,
         clip_slot.as_mut_ptr() as u32,
         0,
         flag,
@@ -1271,13 +1273,13 @@ pub unsafe fn fn_80a5e230(actor: usize, name: usize, flag: u32) {
     call3_f64(
         MDL_SET_ANM,
         ro_f32(F_0) as f64,
-        (actor + 0x544) as u32,
-        (actor + 0x5C0) as u32,
+        (actor + DaEnGabon::OFFSET_BODY_MDL) as u32,
+        (actor + DaEnGabon::OFFSET_TEX_PAT) as u32,
     );
     call3_f64(
         ANM_TEX_PAT_SET_RATE,
         ro_f32(F_1) as f64,
-        (actor + 0x5C0) as u32,
+        (actor + DaEnGabon::OFFSET_TEX_PAT) as u32,
         0,
     );
 }
@@ -1305,13 +1307,14 @@ pub unsafe fn fn_80a5e230(actor: usize, name: usize, flag: u32) {
 /// # Confidence
 /// high - both names, the fixed z and the scale triple are explicit.
 pub unsafe fn fn_80a5e2c0(scale: f64, actor: usize, point: usize) {
+    let gabon = DaEnGabon::at(actor);
     let mut position = GuestLocal::new([
         platform::read_u32(point),
         platform::read_u32(point + 4),
         platform::read_u32(rel(DAT_80B2D1E4)),
     ]);
     let mut size = GuestLocal::new([scale as f32; 3]);
-    let name = if call1(D_BC_GET_FOOT_ATTR, (actor + 0x1EC) as u32) as u16 == 0xC {
+    let name = if call1(D_BC_GET_FOOT_ATTR, gabon.unk_1ec_addr()) as u16 == 0xC {
         rel(STR_SNDLANDSMK_80B47898)
     } else {
         rel(STR_LANDSMOKE_80B478AC)
@@ -1486,18 +1489,18 @@ pub unsafe fn s_f_state_virtual_id_da_en_gabon_destruct(state: usize, mode: i32)
 pub unsafe fn fn_80a5f610(node: usize) -> usize {
     let mut current = node;
     for _ in 0..4 {
-        let child = platform::read_u32(current + 0x30) as usize;
+        let child = AgOwnerChainNode::at(current as usize).owner() as usize;
         if call1(vmethod(child, 0, 0xC), child as u32) != 0 {
             return current;
         }
         current = child;
     }
 
-    let child = platform::read_u32(current + 0x30) as usize;
+    let child = AgOwnerChainNode::at(current as usize).owner() as usize;
     if call1(vmethod(child, 0, 0xC), child as u32) != 0 {
         return current;
     }
-    platform::in_frame(rel(0x80A5_F610u32), || fn_80a5f610(platform::read_u32(current + 0x30) as usize))
+    platform::in_frame(rel(0x80A5_F610u32), || fn_80a5f610(AgOwnerChainNode::at(current as usize).owner() as usize))
 }
 
 /// Returns whether the state name of an object, taken after its last colon, equals the given state
@@ -1572,14 +1575,14 @@ pub unsafe fn fn_80a5d9d0(this: usize) -> u32 {
     let index = gabon.variant();
     if index == 0 {
         // observed: `li r4,0` / `li r5,0x400` / `addi r3,r3,0x102`.
-        return call3(S_LIB_CHASE_ANGLE, (this + 0x102) as u32, 0, 0x400);
+        return call3(S_LIB_CHASE_ANGLE, gabon.unk_102_addr(), 0, 0x400);
     }
     let side = act.facing() as usize;
     let target =
         read_i16(rel(TABLE_80B2D190) + index as usize * 4 + side * 2) as i32;
     call3(
         S_LIB_CHASE_ANGLE,
-        (this + 0x102) as u32,
+        gabon.unk_102_addr(),
         target as u32,
         0x400,
     )
@@ -1673,14 +1676,14 @@ pub unsafe fn fn_80a5e1a0(this: usize, name: usize, loop_flag: u32, rate: f32) {
     call4(
         ANM_CHR_SET_ANM,
         gabon.clip_anm_addr(),
-        (this + 0x544) as u32,
+        (this + DaEnGabon::OFFSET_BODY_MDL) as u32,
         animation.as_mut_ptr() as u32,
         loop_flag,
     );
     call3_f64(
         MDL_SET_ANM,
         rate as f64,
-        (this + 0x544) as u32,
+        (this + DaEnGabon::OFFSET_BODY_MDL) as u32,
         gabon.clip_anm_addr(),
     );
     w142_set_anim_rate(gabon.clip_anm_addr(), ro_f32(F_1));
