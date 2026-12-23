@@ -15756,6 +15756,54 @@ impl DaEnJumpPuku {
     #[inline] pub unsafe fn set_landing_sound_armed(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_LANDING_SOUND_ARMED, v) }
 }
 
+/// `daEnKanonHead_c` : `dEn_c`
+#[derive(Clone, Copy)]
+pub struct DaEnKanonHead { pub addr: u32 }
+impl DaEnKanonHead {
+    pub const SIZE: usize = 0x5e0;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
+    pub const OFFSET_MODEL_LOADER: usize = 0x524;
+    #[inline] pub fn model_loader_addr(&self) -> u32 { self.addr + Self::OFFSET_MODEL_LOADER as u32 }
+    pub const OFFSET_BRRES: usize = 0x540;
+    #[inline] pub unsafe fn brres(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_BRRES) }
+    #[inline] pub unsafe fn set_brres(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_BRRES, v) }
+    pub const OFFSET_HEAD_HOLDER: usize = 0x544;
+    #[inline] pub fn head_holder_addr(&self) -> u32 { self.addr + Self::OFFSET_HEAD_HOLDER as u32 }
+    pub const OFFSET_CLIP_HOLDER: usize = 0x584;
+    #[inline] pub fn clip_holder_addr(&self) -> u32 { self.addr + Self::OFFSET_CLIP_HOLDER as u32 }
+    pub const OFFSET_LAUNCH_VEL_X: usize = 0x5bc;
+    #[inline] pub unsafe fn launch_vel_x(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_LAUNCH_VEL_X) }
+    #[inline] pub unsafe fn set_launch_vel_x(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_LAUNCH_VEL_X, v) }
+    pub const OFFSET_LAUNCH_VEL_Y: usize = 0x5c0;
+    #[inline] pub unsafe fn launch_vel_y(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_LAUNCH_VEL_Y) }
+    #[inline] pub unsafe fn set_launch_vel_y(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_LAUNCH_VEL_Y, v) }
+    pub const OFFSET_LAUNCH_VEL_Z: usize = 0x5c4;
+    #[inline] pub unsafe fn launch_vel_z(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_LAUNCH_VEL_Z) }
+    #[inline] pub unsafe fn set_launch_vel_z(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_LAUNCH_VEL_Z, v) }
+    pub const OFFSET_TILT: usize = 0x5c8;
+    #[inline] pub unsafe fn tilt(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_TILT) }
+    #[inline] pub unsafe fn set_tilt(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_TILT, v) }
+    pub const OFFSET_UNK_5CC: usize = 0x5cc;
+    #[inline] pub unsafe fn unk_5cc(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_UNK_5CC) }
+    #[inline] pub unsafe fn set_unk_5cc(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_UNK_5CC, v) }
+    pub const OFFSET_UNK_5D0: usize = 0x5d0;
+    #[inline] pub unsafe fn unk_5d0(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_UNK_5D0) }
+    #[inline] pub unsafe fn set_unk_5d0(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_UNK_5D0, v) }
+    pub const OFFSET_STEP_COUNTER: usize = 0x5d4;
+    #[inline] pub unsafe fn step_counter(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_STEP_COUNTER) }
+    #[inline] pub unsafe fn set_step_counter(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_STEP_COUNTER, v) }
+    pub const OFFSET_SPIN_DELTA: usize = 0x5dc;
+    #[inline] pub unsafe fn spin_delta(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_SPIN_DELTA) }
+    #[inline] pub unsafe fn set_spin_delta(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_SPIN_DELTA, v) }
+    pub const OFFSET_BOUNCE_COUNT: usize = 0x5de;
+    #[inline] pub unsafe fn bounce_count(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_BOUNCE_COUNT) }
+    #[inline] pub unsafe fn set_bounce_count(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_BOUNCE_COUNT, v) }
+}
+
 /// `daEnKanon_c` : `dEn_c`
 #[derive(Clone, Copy)]
 pub struct DaEnKanon { pub addr: u32 }
@@ -27625,6 +27673,24 @@ mod tests {
         assert_eq!(DaEnJumpPuku::OFFSET_SCALE_MODE, 0x5fe);
         assert_eq!(DaEnJumpPuku::OFFSET_HIT_LATCH, 0x600);
         assert_eq!(DaEnJumpPuku::OFFSET_LANDING_SOUND_ARMED, 0x601);
+    }
+
+    #[test]
+    fn da_en_kanon_head_c_layout() {
+        assert_eq!(DaEnKanonHead::SIZE, 0x5e0);
+        assert_eq!(DaEnKanonHead::OFFSET_MODEL_LOADER, 0x524);
+        assert_eq!(DaEnKanonHead::OFFSET_BRRES, 0x540);
+        assert_eq!(DaEnKanonHead::OFFSET_HEAD_HOLDER, 0x544);
+        assert_eq!(DaEnKanonHead::OFFSET_CLIP_HOLDER, 0x584);
+        assert_eq!(DaEnKanonHead::OFFSET_LAUNCH_VEL_X, 0x5bc);
+        assert_eq!(DaEnKanonHead::OFFSET_LAUNCH_VEL_Y, 0x5c0);
+        assert_eq!(DaEnKanonHead::OFFSET_LAUNCH_VEL_Z, 0x5c4);
+        assert_eq!(DaEnKanonHead::OFFSET_TILT, 0x5c8);
+        assert_eq!(DaEnKanonHead::OFFSET_UNK_5CC, 0x5cc);
+        assert_eq!(DaEnKanonHead::OFFSET_UNK_5D0, 0x5d0);
+        assert_eq!(DaEnKanonHead::OFFSET_STEP_COUNTER, 0x5d4);
+        assert_eq!(DaEnKanonHead::OFFSET_SPIN_DELTA, 0x5dc);
+        assert_eq!(DaEnKanonHead::OFFSET_BOUNCE_COUNT, 0x5de);
     }
 
     #[test]
