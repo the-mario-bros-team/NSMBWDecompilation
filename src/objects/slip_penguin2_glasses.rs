@@ -8,6 +8,7 @@
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DBaseActor};
+use crate::game::layouts::{DaSlipPenguin2Glasses};
 
 
 /// Copies the transform block into the layout block, then re-applies the two
@@ -49,13 +50,13 @@ pub unsafe fn fn_8073a6e0(actor: usize) {
         let value = platform::read_u32(actor + 0x430 + offset * 4);
         platform::write_u32(actor + DBaseActor::OFFSET_MATRIX + offset * 4, value);
     }
-    platform::write_u32(actor + 0x88, crate::game::layouts::DBaseActor::at(actor as usize).pos().x().to_bits());
+    DaSlipPenguin2Glasses::at(actor).set_unk_88(crate::game::layouts::DBaseActor::at(actor as usize).pos().x().to_bits());
 
     let mut pitch = crate::platform::GuestLocal::new( [0u16; 8]);
     pitch[0] = crate::game::layouts::DBaseActor::at(actor as usize).angle().y() as u16;
 
-    platform::write_u32(actor + 0x98, crate::game::layouts::DBaseActor::at(actor as usize).pos().y().to_bits());
-    platform::write_u32(actor + 0xA8, crate::game::layouts::DBaseActor::at(actor as usize).pos().z().to_bits());
+    DaSlipPenguin2Glasses::at(actor).set_unk_98(crate::game::layouts::DBaseActor::at(actor as usize).pos().y().to_bits());
+    DaSlipPenguin2Glasses::at(actor).set_unk_a8(crate::game::layouts::DBaseActor::at(actor as usize).pos().z().to_bits());
     abi_call2!(0x8016_EDD0, actor + DBaseActor::OFFSET_MATRIX, pitch.as_ptr() as u32);
 
     let mut yaw = crate::platform::GuestLocal::new( [0u16; 2]);
@@ -95,7 +96,7 @@ pub unsafe fn fn_8073a2f0() -> usize {
         abi_call1!(0x8006_6FC0, actor);
         platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(0x8080_E490));
         abi_call1!(0x8006_9020, actor + 0x3D0);
-        platform::write_u32(actor + 0x3EC, 0);
+        DaSlipPenguin2Glasses::at(actor).set_unk_3ec(0);
         abi_call1!(0x8016_9CD0, actor + 0x3F0);
     }
     actor
@@ -141,9 +142,9 @@ pub unsafe fn fn_8073a360(actor: usize) {
         crate::platform::rel(0x8080_E470u32),
         crate::platform::rel(0x8080_E45Cu32)
     );
-    platform::write_u32(actor + 0x3EC, resource);
+    DaSlipPenguin2Glasses::at(actor).set_unk_3ec(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + 0x3EC, crate::platform::rel(0x8080_E480u32));
+    let model = abi_call2!(0x8023_9E30, actor + DaSlipPenguin2Glasses::OFFSET_UNK_3EC, crate::platform::rel(0x8080_E480u32));
     let mut model_binding = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
         0x8016_9D90,
