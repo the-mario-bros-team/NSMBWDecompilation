@@ -105,6 +105,7 @@ mod slot {
 
 /// State descriptors (in BSS, so their names cannot be read from the image).
 mod state {
+    use super::*;
     /// Entered after a fireball.
     pub(super) const AFTER_FIRE: u32 = W224B_DAT_80358404 as u32;
     /// Entered after a quake.
