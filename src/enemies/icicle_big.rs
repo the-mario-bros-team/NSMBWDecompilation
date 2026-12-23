@@ -782,7 +782,7 @@ pub unsafe fn fn_80a11ee0(actor: usize) {
     );
     call3_f64(
         FN_80167B20,
-        read_f32(crate::platform::rel(0x80B2_AEE4)) as f64,
+        read_f32(crate::platform::rel(0x80B2_AEE8)) as f64,
         (actor + 0x954) as u32,
         0,
     );
@@ -876,7 +876,7 @@ pub unsafe fn fn_80a12120(actor: usize) -> u32 {
             let player = call1(FN_8005F900, index as u32);
             if player != 0 {
                 let delta = (read_f32(player as usize + 0xAC) - read_f32(actor + 0xAC)).abs();
-                if !(reach < delta) {
+                if delta <= reach {
                     near = true;
                 }
             }
