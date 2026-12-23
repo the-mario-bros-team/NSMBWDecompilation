@@ -69,7 +69,9 @@ pub unsafe fn fn_8006c420(this: usize) -> usize {
 // ---------------------------------------------------------------------------
 
 /// Destructs a `dBase_c`: clears its list of owned objects, runs the framework
-/// destructor and, when `destroy` is positive, frees the memory. Returns
+/// destructor and, when `destroy` is positive, frees the memory.
+///
+/// Returns
 /// `this`.
 ///
 /// The guard before the clear tests the list's address `this + 0x64`, not its
@@ -125,7 +127,9 @@ pub unsafe fn fn_8006c490(this: usize, destroy: i32) -> usize {
 // ---------------------------------------------------------------------------
 
 /// Finds the next live object with profile id `key`, starting after `previous`
-/// (`0` to start). Returns `0` when there is none.
+/// (`0` to start).
+///
+/// Returns `0` when there is none.
 ///
 /// # Original
 /// - Ghidra: `FUN_8006C500` at `0x8006C500` (64 bytes)
@@ -506,7 +510,9 @@ pub unsafe fn fn_8006c690() {
 }
 
 /// Creates a new object of profile `id` as a child of `owner`
-/// (`fBase_c::createChild`). Returns `0` without an owner.
+/// (`fBase_c::createChild`).
+///
+/// Returns `0` without an owner.
 ///
 /// # Original
 /// - Ghidra: `thunk_FUN_80162b00` at `0x8006C6B0` (4 bytes)

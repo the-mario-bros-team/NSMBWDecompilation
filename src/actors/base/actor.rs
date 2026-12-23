@@ -17,6 +17,7 @@ pub use from_stage::*;
 
 /// The functions that came from `src/game/stage.rs`.
 mod from_stage {
+    use crate::game::layouts::{DBg, DBgParameter, SRangeDataF};
     use crate::game::stage::*;
 
 
@@ -52,19 +53,19 @@ mod from_stage {
 /// `r13-0x5590`/`r13-0x5594` offsets and of `camera+0x90028` are inferred.
 pub unsafe fn fn_800b56e0(point: usize, rect: usize, window: usize) -> u32 {
     let scene = read_u32(G_BG_SCENE) as usize;
-    let right_x = read_f32(point) + read_f32(rect);
-    let sum_x = right_x - read_f32(rect + 8);
-    let z = read_f32(point + 4) + read_f32(rect + 4) + read_f32(rect + 0xc);
+    let right_x = read_f32(point) + SRangeDataF::at(rect).unk_0();
+    let sum_x = right_x - SRangeDataF::at(rect).unk_8();
+    let z = read_f32(point + 4) + SRangeDataF::at(rect).unk_4() + SRangeDataF::at(rect).unk_c();
 
     let camera = read_u32(G_CAMERA_OWNER) as usize;
-    let step = read_f32(W94_F_6AE8) / read_f32(camera + 0x90028);
+    let step = read_f32(W94_F_6AE8) / DBg::at(camera).max_zoom_rate_inverse();
     let blend = read_f32(W94_F_6B08);
     let scroll_x = step * read_f32(W94_F_SCROLL_X);
     let scroll_z = step * read_f32(W94_F_SCROLL_Z);
 
-    let origin_x = read_f32(scene + 0x40);
-    let origin_z = read_f32(scene + 0x3c);
-    let limit_z = read_f32(scene + 0x44);
+    let origin_x = DBgParameter::at(scene).width();
+    let origin_z = DBgParameter::at(scene).y();
+    let limit_z = DBgParameter::at(scene).height();
     // observed: `dVar10` (the wrap result) is used exactly once, in this sum.
     // The wrap test gets `point.x + rect.x`, before the width is subtracted
     // (`0x800B5720 bl 0x80082240` with `f1 = f1 + f0`; the `fsubs` is at
@@ -73,14 +74,14 @@ pub unsafe fn fn_800b56e0(point: usize, rect: usize, window: usize) -> u32 {
     let x = sum_x - ((wrap + blend * origin_x) - blend * scroll_x);
     let z = z - ((origin_z - blend * limit_z) + blend * scroll_z);
 
-    if -read_f32(window + 8) > x + read_f32(W94_F_SPRITE_MARGIN) * read_f32(rect + 8) {
+    if -SRangeDataF::at(window).unk_8() > x + read_f32(W94_F_SPRITE_MARGIN) * SRangeDataF::at(rect).unk_8() {
         return 1;
     }
-    if x > scroll_x + read_f32(window + 0xc) {
+    if x > scroll_x + SRangeDataF::at(window).unk_c() {
         return 1;
     }
-    if read_f32(window) < z - read_f32(W94_F_SPRITE_MARGIN) * read_f32(rect + 0xc)
-        || z < -(scroll_z + read_f32(window + 4))
+    if SRangeDataF::at(window).unk_0() < z - read_f32(W94_F_SPRITE_MARGIN) * SRangeDataF::at(rect).unk_c()
+        || z < -(scroll_z + SRangeDataF::at(window).unk_4())
     {
         return 1;
     }
@@ -92,6 +93,7 @@ pub use from_player::*;
 
 /// The functions that came from `src/game/player.rs`.
 mod from_player {
+    use crate::game::layouts::{DScStage, MVec2, PlUnkRecord3b0};
     use crate::game::layouts::{DaYoshi};
     use crate::game::layouts::{DAcPy, FBase};
     use crate::game::player::*;
@@ -195,9 +197,9 @@ pub unsafe fn fn_80064110(this: usize) -> usize {
     // `lwz r0,0x2C(r3)` null coercion, which reloads `r3` with 0.
     let header = platform::read_u32(PTR_8042A1C8_B) as usize;
     let table = platform::read_u32(PTR_80429E98_B) as usize;
-    let slot = platform::read_u8(header + 0x120E) as u32;
+    let slot = DScStage::at(header).unk_120e() as u32;
     let mut record = table + slot.wrapping_mul(0x3B0) as usize;
-    if platform::read_u32(record + 0x2C) == 0 {
+    if PlUnkRecord3b0::at(record).unk_2c() == 0 {
         record = 0;
     }
 
@@ -228,7 +230,9 @@ pub unsafe fn fn_80064110(this: usize) -> usize {
 // ---------------------------------------------------------------------------
 
 /// Destructs a `dActor_c`: releases the collision sub-objects and the base
-/// class, freeing it when `count` is positive. Returns `this`.
+/// class, freeing it when `count` is positive.
+///
+/// Returns `this`.
 ///
 /// # Original
 /// - Ghidra: `FUN_800642B0` at `0x800642B0` (148 bytes)
@@ -316,6 +320,7 @@ pub unsafe fn fn_80064380(param_1: u32, param_2: u32) {
 
 /// `preExecute`: returns 0 when the actor must not run this frame (the base
 /// class says no, the game is stopped, or its exec-stop mask matches).
+///
 /// Otherwise clears the ride collision's link and, when a block hit is pending
 /// (`+0x366` is 1), calls the block-hit handler (virtual slot `+0x64`) and
 /// returns 1.
@@ -537,7 +542,9 @@ pub unsafe fn fn_80064600(tag: u8) {
 // 0x80064610 - latch the tag, then run the four-argument spawn
 // ---------------------------------------------------------------------------
 
-/// Spawns an actor: `construct(profile, param, position, angle, layer)`. This
+/// Spawns an actor: `construct(profile, param, position, angle, layer)`.
+///
+/// This
 /// is the usual way actors are created.
 ///
 /// # Original
@@ -780,7 +787,9 @@ pub unsafe fn fn_80064790(out: *mut f32, origin: *const f32) -> u32 {
 // ---------------------------------------------------------------------------
 
 /// The normal nearest-player method: the present player closest to `origin` in
-/// X and Y. Writes the offset to that player into `out` and returns it.
+/// X and Y.
+///
+/// Writes the offset to that player into `out` and returns it.
 ///
 /// # Original
 /// - Ghidra: `FUN_800647A0` at `0x800647A0` (212 bytes)
@@ -824,9 +833,9 @@ pub unsafe fn fn_800647a0(out: *mut f32, origin: *const f32) -> u32 {
             // The player's centre: `pos + center_offset`.
             let player = DBaseActor { addr: actor as u32 };
             let dx = (player.pos().x() + player.center_offset().x())
-                - platform::read_f32(origin as usize);
+                - MVec2::at(origin as usize).x();
             let dy = (player.pos().y() + player.center_offset().y())
-                - platform::read_f32(origin as usize + 4);
+                - MVec2::at(origin as usize).y();
             let distance = dx * dx + dy * dy;
             if best > distance {
                 best = distance;
@@ -880,7 +889,9 @@ pub unsafe fn fn_80064a10(mode: u32) {
 // ---------------------------------------------------------------------------
 
 /// `getTrgToSrcDir_Main`: which side of the target the source is on, by the
-/// chosen method. The plain method answers `a < b`.
+/// chosen method.
+///
+/// The plain method answers `a < b`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80064A30` at `0x80064A30` (12 bytes)
@@ -1210,7 +1221,9 @@ pub unsafe fn fn_80064d10(object: usize, flag: u32) {
 // ---------------------------------------------------------------------------
 
 /// `ActorScrOutCheck`: returns 1 when the actor has left its area or screen,
-/// and then deletes it. `flags`: 2 keeps the actor, 4 skips the second box
+/// and then deletes it.
+///
+/// `flags`: 2 keeps the actor, 4 skips the second box
 /// test, 8 also checks actors that are riding something.
 ///
 /// # Original
@@ -1409,7 +1422,9 @@ pub unsafe fn fn_80065110(player: usize) -> u32 {
 // ---------------------------------------------------------------------------
 
 /// `carryFukidashiCheck`: decides which player sees the carry bubble over this
-/// object (`+0x128`, -1 when none). Keeps the current player while the boxes
+/// object (`+0x128`, -1 when none).
+///
+/// Keeps the current player while the boxes
 /// overlap, otherwise picks the nearest player in range.
 ///
 /// # Original
@@ -1453,8 +1468,8 @@ pub unsafe fn fn_800651c0(player: usize, index: u32, extent: usize) -> u32 {
     let mut centre = crate::platform::GuestLocal::new( [0f32; 3]);
     platform::call2(0x8006_CED0, centre.as_mut_ptr() as u32, player as u32);
 
-    let half_x = read_f32(extent);
-    let half_y = read_f32(extent + 4);
+    let half_x = MVec2::at(extent).x();
+    let half_y = MVec2::at(extent).y();
     let actor = DActor::at(player);
     let z = actor.as_d_base_actor().pos().z();
     let mut player_min = crate::platform::GuestLocal::new( [centre[0] - half_x, centre[1] - half_y, z]);
@@ -1540,7 +1555,9 @@ pub unsafe fn fn_800651c0(player: usize, index: u32, extent: usize) -> u32 {
 // 0x80065480 - release or promote one index over all four slots
 // ---------------------------------------------------------------------------
 
-/// `carryFukidashiCancel`: ends the carry bubble after a pick-up. It is hidden
+/// `carryFukidashiCancel`: ends the carry bubble after a pick-up.
+///
+/// It is hidden
 /// for the rest of the level and session for player `chosen` and only
 /// temporarily for the others; `+0x128` becomes -1.
 ///
@@ -1856,6 +1873,7 @@ pub unsafe fn fn_80065cb0(player: usize) {
 // ---------------------------------------------------------------------------
 
 /// `checkCarried`: whether any player is carrying the actor with this ID.
+///
 /// Writes that player's number to `out`, or -1.
 ///
 /// # Original

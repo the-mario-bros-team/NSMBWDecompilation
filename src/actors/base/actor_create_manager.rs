@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DBg, DBgParameter};
 use crate::game::layouts::{DActorCreateMng};
 use crate::game::player::*;
 
@@ -192,10 +193,10 @@ pub unsafe fn fn_80068620(player: usize) {
     let scene = platform::read_u32(W22_SCENE_80429E00) as usize;
     let world = platform::read_u32(W98_WORLD_80429DD0) as usize;
 
-    let x0 = platform::read_f32(scene + 0x38) as i32;
-    let y0 = -(platform::read_f32(scene + 0x3C) as i32);
-    let x1 = platform::read_f32(scene + 0x40) as i32;
-    let y1 = platform::read_f32(scene + 0x44) as i32;
+    let x0 = DBgParameter::at(scene).x() as i32;
+    let y0 = -(DBgParameter::at(scene).y() as i32);
+    let x1 = DBgParameter::at(scene).width() as i32;
+    let y1 = DBgParameter::at(scene).height() as i32;
 
     // observed: `addi ...,-32/-16` and the four `srawi ...,4` at 0x80068694..
     let x_min = (x0 - 0x20) >> 4;
@@ -205,7 +206,7 @@ pub unsafe fn fn_80068620(player: usize) {
 
     let last_x: i32;
     let last_y: i32;
-    if platform::read_f32(world + 0x9000C) == platform::read_f32(world + 0x90014) {
+    if DBg::at(world).zoom_rate() == f32::from_bits(DBg::at(world).unk_90014()) {
         // observed 0x80068778: both direction bytes are the scene's (`r7`).
         let face_x = platform::read_u8(scene + 0x80);
         let (dir_x, pin_x) = if face_x == 0 {

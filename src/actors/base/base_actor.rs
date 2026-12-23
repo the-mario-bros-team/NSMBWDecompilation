@@ -11,6 +11,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{PlUnk8006c8f0};
+use crate::game::layouts::{MVec3};
 use crate::game::player::*;
 use crate::game::player::{
     W103_COS_80237C40 as FN_COS_FIDX, W103_SIN_80237BD0 as FN_SIN_FIDX,
@@ -89,14 +91,14 @@ pub unsafe fn fn_8006c6d0(this: usize) -> usize {
     // `move_angle`) come from the SDA pointers the spawner sets.
     let position = platform::read_u32(SDA_CONSTRUCT_POS_PTR) as usize;
     if position != 0 {
-        actor.pos().set_x(read_f32(position));
-        actor.pos().set_y(read_f32(position + 4));
-        actor.pos().set_z(read_f32(position + 8));
+        actor.pos().set_x(MVec3::at(position).x());
+        actor.pos().set_y(MVec3::at(position).y());
+        actor.pos().set_z(MVec3::at(position).z());
         // observed: the SDA pointer is reloaded before the second triplet.
         let position = platform::read_u32(SDA_CONSTRUCT_POS_PTR) as usize;
-        actor.prev_pos().set_x(read_f32(position));
-        actor.prev_pos().set_y(read_f32(position + 4));
-        actor.prev_pos().set_z(read_f32(position + 8));
+        actor.prev_pos().set_x(MVec3::at(position).x());
+        actor.prev_pos().set_y(MVec3::at(position).y());
+        actor.prev_pos().set_z(MVec3::at(position).z());
     }
 
     let angles = platform::read_u32(SDA_CONSTRUCT_ANGLE_PTR) as usize;
@@ -136,7 +138,9 @@ pub unsafe fn fn_8006c6d0(this: usize) -> usize {
 // ---------------------------------------------------------------------------
 
 /// Destructs a `dBaseActor_c`: unlinks it from the actor list, destructs the
-/// `dBase_c` part and, when `mode` is positive, frees the memory. Returns
+/// `dBase_c` part and, when `mode` is positive, frees the memory.
+///
+/// Returns
 /// `this`.
 ///
 /// # Original
@@ -385,8 +389,8 @@ pub unsafe fn fn_8006c8f0(this: usize) -> u32 {
     }
 
     let reset = call0_r_A(FN_RESET_MANAGER) as usize;
-    let second = platform::read_u32(reset + 0x0C) as i32;
-    let first = platform::read_u32(reset + 0x08) as i32;
+    let second = PlUnk8006c8f0::at(reset).unk_c() as i32;
+    let first = PlUnk8006c8f0::at(reset).unk_8() as i32;
     // Actors stand still while either state word is 1 or 5.
     let frozen = first == 1 || second == 1 || first == 5 || second == 5;
     u32::from(!frozen)
@@ -631,7 +635,9 @@ pub unsafe fn fn_8006ca80(id: u32, arg_c: u32, position: u32, angles: u32) -> u3
 // 0x8006CAE0 - walk every registry node of type 2
 // ---------------------------------------------------------------------------
 
-/// Calls `draw2D` on every actor. In this class `draw2D` is empty.
+/// Calls `draw2D` on every actor.
+///
+/// In this class `draw2D` is empty.
 ///
 /// # Original
 /// - Ghidra: FUN_8006cae0 at 0x8006CAE0 (88 bytes)

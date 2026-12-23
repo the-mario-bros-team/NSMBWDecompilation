@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DBgParameter, DCc, PlUnk80429f10, SFStateVirtualID};
 use crate::game::layouts::{DaPlBase};
 use crate::game::layouts::{DAcPy, DActorMultiState, FBase};
 use crate::game::stage::*;
@@ -477,7 +478,7 @@ pub unsafe fn fn_800954d0(_arg: u32, point: usize) {
 /// high - the load, the guard and the vtable slot are literal.
 /// [`fn_80095c80`] has a byte-identical body.
 pub unsafe fn fn_80095c20(this: usize, _mode: u32, event: usize) {
-    let id = read_u32(event + 4);
+    let id = DCc::at(event).owner();
     if fn_800971f0(this, id as usize) == 0 {
         let vtable = read_u32(this + crate::game::layouts::FBase::OFFSET_VPTR) as usize;
         platform::call2(read_u32(vtable + 0x220) as usize, this as u32, id);
@@ -512,7 +513,7 @@ pub unsafe fn fn_80095c20(this: usize, _mode: u32, event: usize) {
 /// # Confidence
 /// high - duplicate of [`fn_80095c20`] at a different address.
 pub unsafe fn fn_80095c80(this: usize, _mode: u32, event: usize) {
-    let id = read_u32(event + 4);
+    let id = DCc::at(event).owner();
     if fn_800971f0(this, id as usize) == 0 {
         let vtable = read_u32(this + crate::game::layouts::FBase::OFFSET_VPTR) as usize;
         platform::call2(read_u32(vtable + 0x220) as usize, this as u32, id);
@@ -597,7 +598,7 @@ pub unsafe fn fn_80096240(_this: u32, point: usize) -> bool {
 /// emitted in `f32`.
 pub unsafe fn fn_80096300(angle: f32, owner: usize) -> bool {
     let scene = read_u32(G_BG_SCENE) as usize;
-    read_f32(scene + 0x3C) < (angle + f32::from_bits(FBase::at(owner).manager().connect_owner())) - f32::from_bits(FBase::at(owner).manager().execute_node().next())
+    DBgParameter::at(scene).y() < (angle + f32::from_bits(FBase::at(owner).manager().connect_owner())) - f32::from_bits(FBase::at(owner).manager().execute_node().next())
 }
 
 // ---------------------------------------------------------------------------
@@ -683,7 +684,7 @@ pub unsafe fn fn_800967a0(_this: usize, other: usize, value: f32) {
     let call = crate::platform::guest_fn!(slot, fn(u32, u32, u32, u32, f32, f32) -> u32);
     call(other as u32, 1, 0, 2, value, DBaseActor::at(other).forward_speed());
     let state = read_u32(W69_G_EVENT_STATE) as usize;
-    write_u32(state + 0x138, 1);
+    PlUnk80429f10::at(state).set_unk_138(1);
 }
 
 // ---------------------------------------------------------------------------
@@ -1218,7 +1219,7 @@ pub unsafe fn fn_80097e30(this: usize) {
 pub unsafe fn fn_80097e50(_a: u32, _b: u32, event: usize) {
     let mut point = crate::platform::GuestLocal::new( [0u32;
  5]);
-    let source = (read_u32(event + 4) as usize) + 0xAC;
+    let source = (DCc::at(event).owner() as usize) + 0xAC;
     platform::call2(0x8006_A4B0, point.as_mut_ptr() as u32, source as u32);
     let manager = read_u32(W23_G_EFFECT_MANAGER);
     platform::call4(0x8019_8C30, manager, 0x266, point.as_mut_ptr() as u32, 0);
@@ -1417,7 +1418,7 @@ pub unsafe fn fn_80097c40(this: usize) {
 /// high - every load, store and call is literal; the two unused parameters are
 /// kept to preserve the original register layout.
 pub unsafe fn fn_80097ea0(_first: u32, _second: u32, event: usize) {
-    let actor = read_u32(event + 4) as usize;
+    let actor = DCc::at(event).owner() as usize;
     let manager = read_u32(W84_G_EFFECT_OWNER);
     let mut position = crate::platform::GuestLocal::new( [0u32;
  2]);
@@ -2413,14 +2414,14 @@ pub unsafe fn fn_800a0ea0(this: usize, source: usize, position: usize, arg4: u32
 pub unsafe fn fn_800a2670(this: usize) -> usize {
     let mut current = this;
     for _ in 0..5usize {
-        let child = read_u32(current + 0x30) as usize;
+        let child = SFStateVirtualID::at(current as usize).unk_30() as usize;
         let vtable = read_u32(child) as usize;
         if platform::call1(read_u32(vtable + 0xC) as usize, child as u32) != 0 {
             return current;
         }
         current = child;
     }
-    fn_800a2670(read_u32(current + 0x30) as usize)
+    fn_800a2670(SFStateVirtualID::at(current as usize).unk_30() as usize)
 }
 
 // ---------------------------------------------------------------------------
@@ -2537,7 +2538,7 @@ pub unsafe fn fn_800a0700(this: usize, target: usize, source: usize) -> u32 {
 
     let mut pending = 0xFFFF_FFFFu32;
     if kind <= 3 {
-        let bump = if read_u32(this + 0x510) == 2 { 1 } else { 0 };
+        let bump = if DEn::at(this).unk_510() == 2 { 1 } else { 0 };
         let counter = DActor::at(other).unk_134();
         platform::call3(W223C_UPDATE_SPIN_COUNTER, other as u32, counter, bump);
         let mut next = counter.wrapping_add(1);
@@ -2826,7 +2827,7 @@ pub unsafe fn fn_800a2810(first: usize, second: usize) {
 /// medium - every load, store, call and the `1` return are literal; the two
 /// `r2` floats are re-read rather than baked in and the effect ids are opaque.
 pub unsafe fn fn_800a02d0(this: usize, _arg: u32, event: usize) -> u32 {
-    let actor = read_u32(event + 4) as usize;
+    let actor = DCc::at(event).owner() as usize;
     call_f32x2_D(
         0x8006_4A30,
         DBaseActor::at(this as usize).pos().x() + DBaseActor::at(this as usize).center_offset().x(),
@@ -2910,7 +2911,7 @@ pub unsafe fn fn_800a02d0(this: usize, _arg: u32, event: usize) -> u32 {
 /// `// unknown:`, the two `r2` floats are re-read, and the frame id is stored
 /// verbatim even when `0x8009F710` returns `-1`.
 pub unsafe fn fn_800a0550(this: usize, other: usize, event: usize) {
-    let actor = read_u32(event + 4) as usize;
+    let actor = DCc::at(event).owner() as usize;
     let flag = (!(DBaseActor::at(actor).speed().x() >= read_f32(F_HEIGHT_6D88_D))) as u32;
     let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
     platform::call2(
@@ -2934,7 +2935,7 @@ pub unsafe fn fn_800a0550(this: usize, other: usize, event: usize) {
     point[1] = read_u32(other + DBaseActor::OFFSET_MATRIX + 0x18);
     point[2] = read_u32(F_POINT_Z_6DA0_D);
     platform::call2(0x8009_54D0, this as u32, point.as_mut_ptr() as u32);
-    let mode = (read_u32(this + 0x510) == 2) as u32;
+    let mode = (DEn::at(this).unk_510() == 2) as u32;
     platform::call3(
         0x8006_5B80,
         actor as u32,
@@ -2997,10 +2998,10 @@ pub unsafe fn fn_800a0550(this: usize, other: usize, event: usize) {
 /// high - the guard, the loop bound, the three calls and the `1` return are
 /// literal; only the meaning of the `+0x480`/`+0x4B4` fields is inferred.
 pub unsafe fn fn_800a0a30(this: usize, _arg: u32, event: usize) -> u32 {
-    if read_u32(this + 0x490) == 0 {
-        let actor = read_u32(event + 4) as usize;
+    if DEn::at(this).unk_490() == 0 {
+        let actor = DCc::at(event).owner() as usize;
         let high = DBaseActor::at(actor).speed().x() < read_f32(F_HEIGHT_6D88_D);
-        write_u8(this + 0x480, high as u8);
+        DEn::at(this).set_unk_480(high as u8);
         for slot in 0..4u32 {
             let player = platform::call1(0x8005_F900, slot) as usize;
             if player != 0
@@ -3012,8 +3013,8 @@ pub unsafe fn fn_800a0a30(this: usize, _arg: u32, event: usize) -> u32 {
         }
         let vtable = read_u32(actor + DActor::OFFSET_VPTR) as usize;
         let name = platform::call1(read_u32(vtable + 0x6C) as usize, actor as u32) as usize;
-        write_u32(this + 0x4B4, (read_u8(name) as i8 as i32) as u32);
-        let slot_vtable = read_u32(this + 0x394) as usize;
+        DEn::at(this).set_unk_4b4((read_u8(name) as i8 as i32) as u32);
+        let slot_vtable = read_u32(this + DActorMultiState::OFFSET_STATE_MGR) as usize;
         platform::call2(
             read_u32(slot_vtable + 0x30) as usize,
             (this + 0x394) as u32,
