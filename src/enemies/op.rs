@@ -6,6 +6,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
 use crate::game::layouts::{DBaseActor};
 use crate::game::enemies::*;
 use crate::game::layouts::{FBase};
@@ -528,7 +529,7 @@ pub unsafe fn op_switch_to_still_or_move_state_by_params_80ad55a0(this: usize) {
     let vtable = platform::read_u32(this + crate::game::layouts::DaEnOP::OFFSET_VPTR) as usize;
     if ((spawn_word >> 0x0C) & 0xF) == 0 {
         call2(
-            platform::read_u32(vtable + 0xD4) as usize,
+            platform::read_u32(vtable + vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
             this as u32,
             rel(STATE_STILL_2),
         );
@@ -540,7 +541,7 @@ pub unsafe fn op_switch_to_still_or_move_state_by_params_80ad55a0(this: usize) {
         call1(EN65_FN_800D7980, op.grid_ctrl_addr());
     }
     call2(
-        platform::read_u32(vtable + 0xD4) as usize,
+        platform::read_u32(vtable + vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
         this as u32,
         rel(STATE_MOVE_NORMAL_2),
     );

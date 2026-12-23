@@ -7,6 +7,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
 use crate::game::enemies::*;
 
 /// Module data at `0x80B2_DB50`.
@@ -139,7 +140,7 @@ pub unsafe fn da_en_hanachan_execute_state_angry(actor: usize) {
         let vtable = platform::read_u32(segment) as usize;
         // inferred: the receiver is still live in r3 although the export
         // prints an empty argument list.
-        call1(platform::read_u32(vtable + 0x30) as usize, segment as u32);
+        call1(platform::read_u32(vtable + vslot::D_HANA_BODY_BASE_ANGRY_PROC) as usize, segment as u32);
         segment = DHanaBodyBase::at(segment).next() as usize;
         index += 1;
     }
@@ -494,7 +495,7 @@ pub unsafe fn da_en_hanachan_execute_state_walk(actor: usize) {
     while index < count {
         let vtable = platform::read_u32(segment) as usize;
         call3_f64(
-            platform::read_u32(vtable + 0x28) as usize,
+            platform::read_u32(vtable + vslot::D_HANA_BODY_BASE_MOVE_PROC) as usize,
             frame,
             segment as u32,
             previous as u32,
@@ -650,7 +651,7 @@ pub unsafe fn da_en_hanachan_execute_state_dush(actor: usize) {
     while index < count {
         let vtable = platform::read_u32(segment) as usize;
         call3_f64(
-            platform::read_u32(vtable + 0x28) as usize,
+            platform::read_u32(vtable + vslot::D_HANA_BODY_BASE_MOVE_PROC) as usize,
             frame,
             segment as u32,
             previous as u32,

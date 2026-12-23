@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DBaseActor};
@@ -446,7 +447,7 @@ pub unsafe fn execute_state_play_move(actor: usize) {
             );
         }
 
-        let dispatch = ptr_at(ptr_at(actor + 0x60) + 0xD4);
+        let dispatch = ptr_at(ptr_at(actor + 0x60) + vslot::D_ACTOR_HAND_OFF_TO_MEMBER);
         abi_call2!(dispatch, actor as u32, crate::platform::rel(0x8082_EE48u32));
     }
 }
@@ -750,7 +751,7 @@ pub unsafe fn execute_state_force_turn_up(actor: usize) {
             DaMiniGameWireMeshSlot::at(slot as usize).set_unk_7d(1);
         }
 
-        let dispatch = ptr_at(ptr_at(actor + 0x60) + 0xD4);
+        let dispatch = ptr_at(ptr_at(actor + 0x60) + vslot::D_ACTOR_HAND_OFF_TO_MEMBER);
         abi_call2!(dispatch, actor as u32, crate::platform::rel(0x8082_EF08u32));
     }
 }
@@ -796,7 +797,7 @@ pub unsafe fn execute_state_show_rule_wait_806fc1a0(actor: usize) {
     } else if crate::game::layouts::DActor::at(actor as usize).action_state() == 2
         && Unk8082F078::at(manager).unk_1d4() != 0
     {
-        let dispatch = ptr_at(ptr_at(actor + 0x60) + 0xD4);
+        let dispatch = ptr_at(ptr_at(actor + 0x60) + vslot::D_ACTOR_HAND_OFF_TO_MEMBER);
         abi_call2!(dispatch, actor as u32, crate::platform::rel(0x8082_EE48u32));
     }
 }

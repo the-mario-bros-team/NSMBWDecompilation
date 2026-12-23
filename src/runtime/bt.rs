@@ -659,6 +659,7 @@
 //! blocks as unreachable, which is why waves 108 and 113 skipped it. The four
 //! transfer helpers still call the address, as they did before.
 
+use crate::game::vslot;
 use crate::game::layouts::{BteBtHdr, BteBtmAclConn, BteBtmDevRec, BteBtmInqInfo, BteBtmInqResults, BteBtmSco, BteBtmSecServRec, BteFlowSpec, BteGapConn, BteGapDisc, BteGki, BteHciCmd, BteHhDevCb, BteL2cCcb, BteL2cCfgInfo, BteL2cConnInfo, BteL2cLcb, BteL2cRcb, BteL2capApplInfo, BtePort, BteRfcContext, BteRfcDlc, BteRfcFrame, BteRfcMcb, BteRfcParams, BteSdpAttr, BteSdpCcb, BteSdpDiRecord, BteSdpDiscAttr, BteSdpDiscDb, BteSdpDiscRec, BteSdpRecord, BteTimerEntry, SdkBinaryFileHeader, SdkCharStrmReader, SdkCharWriter, SdkDbConsole, SdkDvdFileInfo, SdkDvdFileStream, SdkFontCodeMapBlock, SdkFontGlyphInfo, SdkFontInfoBlock, SdkFontTextureGlyph, SdkG3dAnmObj, SdkG3dCamera, SdkG3dScnMdlSimple, SdkGlyph, SdkIosIpcCompletion, SdkIosIpcReq, SdkIsfsReply, SdkLockedDvdFileStream, SdkNandFileInfo, SdkNandFileStream, SdkNw4rList, SdkNw4rListLink, SdkPmModeRange, SdkPmSlotState, SdkResFont, SdkResFontInfo, SdkRomFont, SdkRomFontHeader, SdkRomFontSheet, SdkTextWriterBase, SdkTplHeader, SdkUtBinaryHeader, SdkUtDvdFileStream, SdkUtFileRange, SdkUtFont, SdkUtList, SdkUtListNode, SdkUtNandFileStream, SdkUtResFont, SdkUtResFontBase, SdkUtResFontHeader, SdkUtResFontNode, SdkUtRomFont, SdkUtTagProcessor, SdkWencState};
 use crate::platform;
 use crate::game::bases::{interface_call_desc, Descriptor};
@@ -6904,7 +6905,7 @@ pub unsafe fn nw4r_g3d_anm_obj_chr_node_detach_all(table: usize) {
     let mut index: i32 = 0;
     // observed: `for (iVar1 = 0; iVar1 < param_1[6]; iVar1++)`
     while index < SdkG3dAnmObj::at(table).unk_18() {
-        let entry = platform::read_u32(vtable + 0x40) as usize;
+        let entry = platform::read_u32(vtable + vslot::NW4R_G3D_ANM_OBJ_CHR_NODE_DETACH_CHILD) as usize;
         let method = crate::platform::guest_fn!(entry, fn(u32, u32));
         method(table as u32, index as u32);
         index += 1;
@@ -37790,7 +37791,7 @@ pub unsafe fn nw4r_ut_res_font_set_resource(object: usize, header: usize) -> boo
     if found != 0 {
         nw4r_ut_detail_res_font_base_set_resource_buffer(object, header as u32, found as u32);
         let vtable = platform::read_u32(object) as usize;
-        let selector = platform::call1(platform::read_u32(vtable + 0x58) as usize, object as u32);
+        let selector = platform::call1(platform::read_u32(vtable + vslot::NW4R_UT_RES_FONT_GET_FIELD_14_7) as usize, object as u32);
         nw4r_ut_font_init_reader_func(object, selector as i32);
     }
 
@@ -39238,7 +39239,7 @@ pub unsafe fn nw4r_ut_nand_file_stream_open_8022ac40(object: usize, source: usiz
     let sdk_nand_file_stream = SdkNandFileStream::at(object);
     if sdk_nand_file_stream.unk_16b() != 0 {
         let vtable = platform::read_u32(object) as usize;
-        platform::call1(platform::read_u32(vtable + 0x10) as usize, object as u32);
+        platform::call1(platform::read_u32(vtable + vslot::NW4R_UT_NAND_FILE_STREAM_CLOSE) as usize, object as u32);
     }
 
     // observed: `piVar4[0x36]..piVar4[0x57]` are loaded from `piVar7[0..0x21]`.
@@ -39326,11 +39327,11 @@ pub unsafe fn nw4r_ut_rom_font_load(object: usize, id: u32) -> u32 {
     sdk_rom_font.set_unk_14(0);
 
     let vtable = platform::read_u32(object) as usize;
-    let first = platform::call1(platform::read_u32(vtable + 0x24) as usize, object as u32) as u8;
+    let first = platform::call1(platform::read_u32(vtable + vslot::NW4R_UT_ROM_FONT_GET_FIELD_10_10) as usize, object as u32) as u8;
     sdk_rom_font.set_unk_15(first);
-    let second = platform::call1(platform::read_u32(vtable + 0x28) as usize, object as u32) as u8;
+    let second = platform::call1(platform::read_u32(vtable + vslot::NW4R_UT_ROM_FONT_GET_FIELD_10_C) as usize, object as u32) as u8;
     sdk_rom_font.set_unk_16(second);
-    let selector = platform::call1(platform::read_u32(vtable + 0x58) as usize, object as u32);
+    let selector = platform::call1(platform::read_u32(vtable + vslot::NW4R_UT_ROM_FONT_GET_BYTES_PER_CODE_UNIT) as usize, object as u32);
     nw4r_ut_font_init_reader_func(object, selector as i32);
 
     1

@@ -265,6 +265,7 @@
 //! are `r13 + <negative offset>` in the Ghidra output and appear there as
 //! `unaff_r13`. The concrete value is recovered below.
 
+use crate::game::vslot;
 use crate::game::layouts::{GXTexRegionTable, MVec3, Mtx34, NW4RCalcVtxChannel, NW4RClrAnmResult, NW4RDrawResource, NW4RMaterialOverrides, NW4RRenderModeObj, NW4RResAnmClr, NW4RResAnmShp, NW4RResAnmTexPat, NW4RResAnmTexSrt, NW4RResAnmVis, NW4RResLightInfo, NW4RResMatEntry, NW4RResMdlEntry, NW4RResShpEntry, NW4RSetupDrawTable, NW4RTexPatAnmResult, OsRelaunchArena, PlayTimeWork, W228bSlot, W278Link, W278Node, W278Table};
 use crate::game::layouts::{C273Object, C273ObjectChild, G3dProcContainer, G3dProcNode, NW4RAnmObjChr, NW4RAnmObjChrBlend, NW4RAnmObjChrRes, NW4RAnmObjMatClr, NW4RAnmObjTexPat, NW4RAnmObjTexPatEntry, NW4RAnmObjTexSrt, NW4RAnmObjTexSrtEntry, NW4RAnmObjVis, NW4RAnmResChr, NW4RAnmResMatClr, NW4RAnmResTexPat, NW4RAnmResTexSrt, NW4RAnmResVis, NW4RApplyAnmResult, NW4RCalcView, NW4RCalcViewChild, NW4RCalcVtx, NW4RCamera, NW4RChrAnmComponent, NW4RChrAnmResult, NW4RDetailDcc, NW4RDetailDccRecord, NW4RDetailIndMtxContext, NW4RDraw1Mat1Shp, NW4RDrawContext, NW4RDrawPose, NW4RDrawVisibility, NW4RDrawable, NW4RFifoGd, NW4RFogBlock, NW4RG3dObj, NW4RG3dState, NW4RG3dStateRes, NW4RLightSetting, NW4RNodeTreeRoot, NW4RRenderMode, NW4RResAnmChr, NW4RResAnmScn, NW4RScnGatherHolder, NW4RScnGroup, NW4RScnLeaf, NW4RScnMdl, NW4RScnMdlHandle, NW4RScnMdlSimple, NW4RScnObj, NW4RScnProc, NW4RScnRoot, NW4RSortRecord, NW4RWorldMtxParams, OSBootInfo, OSContext, OSDeviceCallback, OSThreadQueue, OsCalendarTime, OsFont, OsPlayTimeFadeState, OsPlayTimeRecord, SiDescriptor, SiLastStamp, SramBlock, StmImmediateRequest, ViScanWindow, ViTimingRecord, ViTvFormatRecord, W116Record, W278Object, W290Object};
 use crate::game::layouts::{OSAlarm, OSExiControl, OSMessageQueue, OSMutexS, OSPowerCallback, OSThread};
@@ -4862,7 +4863,7 @@ pub unsafe fn nw4r_g3d_g3d_obj_destroy(record: usize) {
     }
     if record != 0 {
         let vtable = read_u32(record) as usize;
-        let method = read_u32(vtable + 0x10) as usize;
+        let method = read_u32(vtable + vslot::NW4R_G3D_G3D_OBJ_DTOR) as usize;
         call2(method, record as u32, 1);
     }
 }
@@ -5491,7 +5492,7 @@ pub unsafe fn nw4r_g3d_anm_obj_mat_clr_node_detach_all(container: usize) {
     let mut index = 0i32;
     while index < read_i32(container + NW4RAnmObjMatClr::OFFSET_UNK_18) {
         let vtable = read_u32(container) as usize;
-        let method = read_u32(vtable + 0x40) as usize;
+        let method = read_u32(vtable + vslot::NW4R_G3D_ANM_OBJ_MAT_CLR_NODE_DETACH_CHILD) as usize;
         call2(method, container as u32, index as u32);
         index += 1;
     }
@@ -7875,7 +7876,7 @@ pub unsafe fn nw4r_g3d_scn_mdl_copied_mat_access_get_res_tex_obj_ex(holder: usiz
 /// so the Rust also passes no arguments.
 pub unsafe fn nw4r_g3d_scn_mdl_get_type_name(object: usize) -> i32 {
     let vtable = read_u32(object) as usize;
-    let method = read_u32(vtable + 0x14) as usize;
+    let method = read_u32(vtable + vslot::NW4R_G3D_SCN_MDL_GET_W285_SCNMDL_TYPE) as usize;
     // observed: `r3` is still the object at the `bctrl`.
     (call1(method, object as u32) as i32).wrapping_add(4)
 }
@@ -10367,7 +10368,7 @@ pub unsafe fn nw4r_g3d_scn_obj_enable_scn_obj_callback_exec_op(this: usize, bits
 /// inferred from the second argument (`9`) and the `0`/`1` selector.
 pub unsafe fn nw4r_g3d_scn_obj_set_bounding_volume(this: usize, index: u32, source: usize) -> u32 {
     let vtable = read_u32(this) as usize;
-    let notify = read_u32(vtable + 0x20) as usize;
+    let notify = read_u32(vtable + vslot::NW4R_G3D_SCN_OBJ_SET_GROUP_FLAG) as usize;
     if source == 0 {
         return call3(notify, this as u32, 9, 0);
     }
@@ -10591,7 +10592,7 @@ pub unsafe fn nw4r_g3d_scn_group_remove_80258680(owner: usize, key: i32) -> u32 
 // observed: the export keeps the byte difference then divides it by four.
     let index = ((cursor - base) as u32) >> 2;
     let vtable = read_u32(owner) as usize;
-    let remove = read_u32(vtable + 0x38) as usize;
+    let remove = read_u32(vtable + vslot::NW4R_G3D_SCN_GROUP_REMOVE) as usize;
     let result = call2(remove, owner as u32, index);
 // observed: (-result | result) >> 31, i.e. 1 when the call returned non-zero.
     (((result as i32).wrapping_neg() | result as i32) as u32) >> 31
@@ -10673,7 +10674,7 @@ pub unsafe fn nw4r_g3d_scn_group_dt(this: usize) -> usize {
     write_u32(this, NODE_VTABLE_ARRAY);
     while NW4RScnGroup::at(this).unk_e4() != 0 {
         let vtable = read_u32(this) as usize;
-        let remove = read_u32(vtable + 0x38) as usize;
+        let remove = read_u32(vtable + vslot::NW4R_G3D_SCN_GROUP_REMOVE) as usize;
         call2(remove, this as u32, NW4RScnGroup::at(this).unk_e4().wrapping_sub(1));
     }
     let owner = NW4RScnGroup::at(this).unk_d4() as usize;
@@ -11466,7 +11467,7 @@ unsafe fn wave83_destroy_cell_table(object: usize, vtable: u32) -> usize {
 /// already-translated `nw4r_g3d_scn_leaf_get_type_name`.
 pub unsafe fn nw4r_g3d_anm_obj_mat_clr_res_get_type_name(object: usize) -> i32 {
     let vtable = read_u32(object) as usize;
-    let method = read_u32(vtable + 0x14) as usize;
+    let method = read_u32(vtable + vslot::NW4R_G3D_ANM_OBJ_MAT_CLR_RES_GET_W290_MATCLR_RES_TYPE) as usize;
     // observed: `r3` is still the object at the `bctrl`.
     (call1(method, object as u32) as i32).wrapping_add(4)
 }
@@ -11589,7 +11590,7 @@ pub unsafe fn nw4r_g3d_anm_obj_tex_pat_node_detach_all(object: usize) {
     let mut index = 0u32;
     while index < count {
         let vtable = read_u32(object) as usize;
-        let method = read_u32(vtable + 0x40) as usize;
+        let method = read_u32(vtable + vslot::NW4R_G3D_ANM_OBJ_TEX_PAT_NODE_DETACH_CHILD) as usize;
         call2(method, object as u32, index);
         index += 1;
     }
@@ -14864,7 +14865,7 @@ pub unsafe fn nw4r_g3d_res_anm_amb_light_get_anm_result(value: f64, holder: usiz
 /// same reading the Wave 67 vtable bodies use) and marked `// unknown:` here.
 pub unsafe fn nw4r_g3d_anm_obj_chr_res_get_type_name(object: usize) -> i32 {
     let vtable = read_u32(object) as usize;
-    let probe = crate::platform::guest_fn!(read_u32(vtable + 0x14) as usize, fn(u32) -> i32);
+    let probe = crate::platform::guest_fn!(read_u32(vtable + vslot::NW4R_G3D_ANM_OBJ_CHR_RES_GET_W278_TYPE) as usize, fn(u32) -> i32);
     probe(object as u32) + 4
 }
 
@@ -21064,7 +21065,7 @@ pub unsafe fn nw4r_g3d_scn_mdl_simple_remove_anm_obj_8025bc90(this: usize, index
     if index <= 4 {
         value = crate::game::layouts::NW4RScnMdlSimple::at(this).arr_124(index as usize);
         let vtable = read_u32(this);
-        call2(read_u32(vtable as usize + 0x38) as usize, this as u32, value, );
+        call2(read_u32(vtable as usize + vslot::NW4R_G3D_SCN_MDL_SIMPLE_REMOVE_ANM_OBJ) as usize, this as u32, value, );
     }
     value as i32
 }
@@ -21113,7 +21114,7 @@ pub unsafe fn nw4r_g3d_scn_mdl_simple_dt(this: usize) -> usize {
             let vtable = read_u32(this);
             // observed 0x8025C2A4: `lwz r4,0x124(r31)` stays live into the
             // `bcctr`, so the slot pointer is the second argument register.
-            call2(read_u32(vtable as usize + 0x38) as usize, this as u32, slot);
+            call2(read_u32(vtable as usize + vslot::NW4R_G3D_SCN_MDL_SIMPLE_REMOVE_ANM_OBJ) as usize, this as u32, slot);
         }
     }
     call2(0x8025_71f0, this as u32, 0);
@@ -25760,7 +25761,7 @@ pub unsafe fn nw4r_g3d_scn_leaf_def_g3d_proc_scn_leaf(this: usize, kind: u32, da
             call5(read_u32(vtable + 0x0c) as usize, child as u32, 1, this as u32, data, arg, );
         }
         let vtable = read_u32(this) as usize;
-        call3(read_u32(vtable + 0x30) as usize, this as u32, arg, (local.as_mut_ptr() as *mut u32) as u32);
+        call3(read_u32(vtable + vslot::NW4R_G3D_SCN_LEAF_CALC_WORLD_MATRIX) as usize, this as u32, arg, (local.as_mut_ptr() as *mut u32) as u32);
         let child = NW4RScnLeaf::at(this).unk_d4() as usize;
         if child != 0 && NW4RScnLeaf::at(this).unk_da() & 1 != 0 && NW4RScnLeaf::at(this).unk_d8() & 2 != 0 {
             let vtable = read_u32(child) as usize;

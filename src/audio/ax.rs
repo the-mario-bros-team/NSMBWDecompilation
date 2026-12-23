@@ -783,6 +783,7 @@
 //! [`ai_init`], which writes the five `(scratch:scale)` pairs it reads.
 //! None is a stub.
 
+use crate::game::vslot;
 use crate::game::layouts::{AXPB, AXPBADDR, AxfxChorusExpLfo, GXRenderModeObj, NMSndObject, NMSndObjectHandleEntry, NMSndObjectVtable, Nw4rSndDetailBasicSound, OSAlarm, OSContext, OSExecBootBlock, OSExecImageHeader, OSExecParams, OSFontHeader, PlUnk8006b330Row, Yay0Header};
 use crate::game::layouts::GlobJasListHeads;
 use crate::game::layouts::GlobJasListTails;
@@ -26645,7 +26646,7 @@ pub unsafe fn ai_src_init() {
 /// `(u32, u32, u32) -> u32`.
 #[inline]
 unsafe fn d274_call_slot_1c(this: usize, id: u32) -> u32 {
-    let method = read_u32(NMSndObjectBase::at(this).unk_0() as usize + 0x1C) as usize;
+    let method = read_u32(NMSndObjectBase::at(this).unk_0() as usize + vslot::NM_SND_OBJECT_BASE_COUNT_CUES_BY_ID) as usize;
     let call = crate::platform::guest_fn!(method, fn(u32, u32, u32) -> u32);
     call(this as u32, id, 1)
 }

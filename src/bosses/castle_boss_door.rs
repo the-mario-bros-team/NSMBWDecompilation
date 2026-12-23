@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
 use crate::game::layouts::{Rec8066b0f0Sub};
 use crate::bosses::boss::actor_method;
 use crate::game::layouts::{DActorMultiState, DBaseActor, DaCastleBossDoor};
@@ -283,7 +284,7 @@ pub unsafe fn run_fixed_virtual_methods_8066b0f0(this: usize) -> u32 {
 
     let vtable = platform::read_u32(this + DaCastleBossDoor::OFFSET_VPTR) as usize;
     abi_call2!(
-        platform::read_u32(vtable + 0xD4) as usize,
+        platform::read_u32(vtable + vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
         this,
         crate::platform::rel(0x8082_9644u32)
     );

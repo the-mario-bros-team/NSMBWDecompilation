@@ -865,6 +865,7 @@
 //! entries left because their export is built on `GQR3` fixed-point angle
 //! dequantisation, an `extraout_f1` return half or a vararg GX packet, is in
 //! `docs/COVERAGE_WAVE102_STAGE.md`.
+use crate::game::vslot;
 use crate::game::layouts::SBcSensorS;
 use crate::game::layouts::SOwnerActorBytesS;
 use crate::game::layouts::SResLookupEntryS;
@@ -21288,7 +21289,7 @@ pub unsafe fn report_size_class_store_mode_and_sizes(this: usize, index: i32, mo
 
     let vtable = read_u32(this + DEn::OFFSET_VPTR) as usize;
     platform::call2(
-        read_u32(vtable + 0xd4) as usize,
+        read_u32(vtable + vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
         this as u32,
         W223_DESC_80357EDC_E as u32,
     );
@@ -25737,7 +25738,7 @@ pub unsafe fn actor_full_teardown_step(this: usize) {
     if platform::call1(W229_FN_80169020, (this + 0x644) as u32) != 0 {
         let vtable = read_u32(this + DEn::OFFSET_VPTR) as usize;
         let _ = platform::call2(
-            read_u32(vtable + 0xD4) as usize,
+            read_u32(vtable + vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
             this as u32,
             W229_DESC_80358744 as u32,
         );
@@ -25794,7 +25795,7 @@ pub unsafe fn actor_full_teardown_step_extra_callbacks(this: usize) {
     if platform::call1(W229_FN_80169020, (this + 0x644) as u32) != 0 {
         let vtable = read_u32(this + DEn::OFFSET_VPTR) as usize;
         let _ = platform::call2(
-            read_u32(vtable + 0xD4) as usize,
+            read_u32(vtable + vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
             this as u32,
             W229_DESC_803587C4 as u32,
         );
@@ -26243,7 +26244,7 @@ pub unsafe fn side_height_record_fill_pair_callback_160(this: usize, target: usi
     crate::platform::in_frame(0x8009_54D0, || d_en_hitdamage_effect(this as u32, point.as_ptr() as usize));
     let vtable = read_u32(this + DEn::OFFSET_VPTR) as usize;
     platform::call2(
-        read_u32(vtable + 0x160) as usize,
+        read_u32(vtable + vslot::D_EN_SET_DEATH_SOUND_SLIP) as usize,
         this as u32,
         other as u32,
     );
@@ -26309,14 +26310,14 @@ pub unsafe fn contact_record_fill_from_contacted_position(this: usize, _target: 
     let name = platform::call1(read_u32(vtable + 0x6C) as usize, other as u32) as usize;
     let name_byte = read_u8(name);
     let vtable = read_u32(this + DEn::OFFSET_VPTR) as usize;
-    platform::call1(read_u32(vtable + 0x164) as usize, this as u32);
+    platform::call1(read_u32(vtable + vslot::D_EN_PLAY_SE_BY_BIT) as usize, this as u32);
     let mut point = crate::platform::GuestLocal::new( [0u32; 3]);
     point[0] = crate::game::layouts::RecContactRecordFillFromContactedPositionOther::at(other as usize).pos();
     point[1] = crate::game::layouts::RecContactRecordFillFromContactedPositionOther::at(other as usize).unk_b0();
     point[2] = read_u32(E252_POINT_Z_8042_C2E0);
     let vtable = read_u32(this + DEn::OFFSET_VPTR) as usize;
     platform::call2(
-        read_u32(vtable + 0x20C) as usize,
+        read_u32(vtable + vslot::D_EN_SPAWN_IMPACT_EFFECT) as usize,
         this as u32,
         point.as_ptr() as u32,
     );
@@ -26459,14 +26460,14 @@ pub unsafe fn contact_record_fill_pair_callback_158(this: usize, _target: usize,
     let name = platform::call1(read_u32(vtable + 0x6C) as usize, other as u32) as usize;
     let name_byte = read_u8(name);
     let vtable = read_u32(this + DEn::OFFSET_VPTR) as usize;
-    platform::call1(read_u32(vtable + 0x158) as usize, this as u32);
+    platform::call1(read_u32(vtable + vslot::D_EN_PLAY_SE_BY_BIT_158) as usize, this as u32);
     let mut point = crate::platform::GuestLocal::new( [0u32; 3]);
     point[0] = crate::game::layouts::RecContactRecordFillPairCallback158Other::at(other as usize).pos();
     point[1] = crate::game::layouts::RecContactRecordFillPairCallback158Other::at(other as usize).unk_b0();
     point[2] = read_u32(E252_POINT_Z_8042_C2E0);
     let vtable = read_u32(this + DEn::OFFSET_VPTR) as usize;
     platform::call2(
-        read_u32(vtable + 0x20C) as usize,
+        read_u32(vtable + vslot::D_EN_SPAWN_IMPACT_EFFECT) as usize,
         this as u32,
         point.as_ptr() as u32,
     );
@@ -26674,7 +26675,7 @@ pub unsafe fn contact_state_record_fill_and_notice(this: usize, _target: usize, 
     let name = platform::call1(read_u32(vtable + 0x6C) as usize, other as u32) as usize;
     let name_byte = read_u8(name);
     let vtable = read_u32(this + DEn::OFFSET_VPTR) as usize;
-    platform::call1(read_u32(vtable + 0x15C) as usize, this as u32);
+    platform::call1(read_u32(vtable + vslot::D_EN_PLAY_SE_379) as usize, this as u32);
     let mut position = crate::platform::GuestLocal::new( [0.0f32; 3]);
     platform::call2(
         W253B_FN_8006CED0,
@@ -27252,7 +27253,7 @@ pub unsafe fn actor_full_per_frame_step(this: usize) {
     if platform::call1(W253B_FN_80072BC0, (this + DActor::OFFSET_BC) as u32) != 0 {
         let vtable = read_u32(this + DEn::OFFSET_VPTR) as usize;
         platform::call2(
-            read_u32(vtable + 0xD4) as usize,
+            read_u32(vtable + vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
             this as u32,
             W254B_RECORD_80357E5C as u32,
         );
@@ -27824,7 +27825,7 @@ pub unsafe fn actor_die_four_state_stepper(this: usize) {
                     );
                     let vtable = read_u32(this + DEn::OFFSET_VPTR) as usize;
                     platform::call2(
-                        read_u32(vtable + 0xD4) as usize,
+                        read_u32(vtable + vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
                         this as u32,
                         E252_DESC_80357F9C as u32,
                     );
@@ -27941,7 +27942,7 @@ pub unsafe fn actor_die_four_state_stepper(this: usize) {
                 if platform::call1(W229_FN_80169020, (owner + 0x644) as u32) != 0 {
                     let vtable = read_u32(this + DEn::OFFSET_VPTR) as usize;
                     platform::call2(
-                        read_u32(vtable + 0xD4) as usize,
+                        read_u32(vtable + vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
                         this as u32,
                         W254B_RECORD_80357E5C as u32,
                     );
@@ -28152,7 +28153,7 @@ pub unsafe fn actor_air_state_step_bounce(this: usize) {
     crate::platform::in_frame(0x800A_4480, || d_en_jr_clown_base_calc_dir_angle(this, (angle as u16 as i16) as i32 as u32));
     let vtable = read_u32(this + DEn::OFFSET_VPTR) as usize;
     platform::call2(
-        read_u32(vtable + 0xD4) as usize,
+        read_u32(vtable + vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
         this as u32,
         W255B_RECORD_80357F5C as u32,
     );
@@ -29154,7 +29155,7 @@ pub unsafe fn store_slot_30c_result_and_call_slot_d4_800a4930(this: usize) {
 
     let vtable = read_u32(this + DEn::OFFSET_VPTR) as usize;
     platform::call2(
-        read_u32(vtable + 0xD4) as usize,
+        read_u32(vtable + vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
         this as u32,
         W257_BSS_80357E5C,
     );
@@ -31297,7 +31298,7 @@ pub unsafe fn actor_landing_check_spawn_effect(this: usize, point: usize) -> u32
     ]);
     let vtable = read_u32(this + DActor::OFFSET_VPTR) as usize;
     let (function, scale) = (
-        read_u32(vtable + 0xCC) as usize,
+        read_u32(vtable + vslot::D_ACTOR_POST_EFFECT_AND_SOUND_AT_POINT) as usize,
         read_f32(W266_F_6EB4),
     );
     call_f32_u32x2_w229(

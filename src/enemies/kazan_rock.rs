@@ -7,6 +7,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
 use crate::game::layouts::{Tbl807CA950, Tbl807CA958, Tbl807F5080, Tbl807F508C, Tbl8082C138};
 use crate::game::layouts::{DBase};
 use crate::game::layouts::{DActor, DBaseActor, DCc, DaKazanRock, FBase, KazanRockGround, KazanRockHitTarget, KazanRockHolder};
@@ -85,7 +86,7 @@ pub unsafe fn da_kazan_rock_execute_state_fall(actor: usize) {
                     platform::read_u32(rel(0x807C_A964)),
                 ]);
                 let vtable = platform::read_u32(actor + DActor::OFFSET_VPTR) as usize;
-                let function = platform::read_u32(vtable + 0xCC) as usize;
+                let function = platform::read_u32(vtable + vslot::D_ACTOR_POST_EFFECT_AND_SOUND_AT_POINT) as usize;
                 call_f32_u32x2(
                     function,
                     platform::read_f32(rel(0x807C_A968)),
@@ -166,7 +167,7 @@ pub unsafe fn da_kazan_rock_execute_state_big_fall(actor: usize) {
                     platform::read_u32(rel(0x807C_A964)),
                 ]);
                 let vtable = platform::read_u32(actor + DActor::OFFSET_VPTR) as usize;
-                let function = platform::read_u32(vtable + 0xCC) as usize;
+                let function = platform::read_u32(vtable + vslot::D_ACTOR_POST_EFFECT_AND_SOUND_AT_POINT) as usize;
                 call_f32_u32x2(
                     function,
                     platform::read_f32(rel(0x807C_A938)),

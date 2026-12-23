@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
 use crate::game::layouts::{Rec80699a30Candidate, Rec80699fe0Component, Rec80699fe0State, Rec8069a370StateInterface, Rec8069a6e0Point, Rec8069d990Current, RecDaJrClownBExecuteStateAlignMoveCarried, RecJuniorClownCarBSlot2dc, RecJuniorClownCarBSlot3b4};
 use crate::bosses::boss::object_method;
 use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEn, DEnJrClownBase, DaJrClownB};
@@ -233,7 +234,7 @@ pub unsafe fn latch_player_value_8069a370(actor: usize) -> u32 {
     if DaJrClownB::at(actor).unk_db8() == 0 {
         let vtable = platform::read_u32(actor + DaJrClownB::OFFSET_VPTR) as usize;
         abi_call2!(
-            platform::read_u32(vtable + 0xD4) as usize,
+            platform::read_u32(vtable + vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
             actor,
             crate::platform::rel(0x8082_B6B0u32)
         );
@@ -512,7 +513,7 @@ pub unsafe fn enter_state_set_directed_speed_8069a940(actor: usize, slot: usize)
     // the address survives.
     platform::call1(crate::platform::rel(0x80C3_0B10), returned); // observed: r3 is the virtual call's result
     abi_call2!(
-        platform::read_u32(vtable + 0xD4) as usize,
+        platform::read_u32(vtable + vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
         actor,
         0x8035_7E9C
     );

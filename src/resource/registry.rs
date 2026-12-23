@@ -779,6 +779,7 @@
 //! remain below the size floor and are listed as next targets in
 //! `docs/COVERAGE_WAVE4_REGISTRY.md`. `// partial:` none.
 
+use crate::game::vslot;
 use crate::game::layouts::{Obj801645f0, RecDynamicModuleControlDoUnlink, RecM3dMdlMdlCallbackExecCallbackA, RecMPadBeginPad, RecMountProbePathVariants, RecW110ReadF64, RecWriteColour};
 use crate::game::layouts::{ScnMdlObj, AnmClassAArray, AnmClassBArray, AnmClassCArray, AnmGroupEntry, AnmMatClrElem, AnmNamedEntry, AnmRenderer, AnmSlotPair, AnmTexPatElem, AnmTexSrtElem, CtxAuxEntry, CtxSlotObj, DeferredReader, DescState, DisplayInfo, DynamicModuleOwner, EffectRecord, HeapDesc, LzView, M3dAnmChr, M3dElement, M3dLiveContext, MPad, MatTableEntry, ModuleReader, MountArchive, MountArchiveInfo, MountStream, MountStreamNode, NestedLayoutLink, Obj80163c70Callback, Obj801642c0Found, Obj801642c0Match, Obj801642c0Record, Obj80164f00, PlayerMgr, PrintContext, ResHolder, SbObject, SoundGroupDesc};
 use crate::game::layouts::{AnmLinkNode, DRes, DResInfo, DResMng, EGGCoreController, EggThread, FrustumPlane, M3dMdlCallbackNode, MAABB, MDvdCallback, MDvdCommand, MDvdMountMemArchive, MDvdParam, MDvdToMainRam, MDvdUncompressInfo, MEfEffectCB, MPrintText, MSphere, Nw4rG3dChrAnmResult, Nw4rG3dScnObj, OSThread, UtListRecord, Vec3};
@@ -6884,7 +6885,7 @@ pub unsafe fn dynamic_module_control_initialize(this: usize) {
     platform::write_u32(G_HANDLE_SELF, this as u32);
     let vtable = platform::read_u32(this) as usize;
     let buffer = platform::call3(
-        platform::read_u32(vtable + 0x14) as usize,
+        platform::read_u32(vtable + vslot::DYNAMIC_MODULE_CONTROL_GET_REGION_NAME) as usize,
         this as u32,
         0xD0,
         4,
@@ -6901,7 +6902,7 @@ pub unsafe fn dynamic_module_control_initialize(this: usize) {
         4,
     );
     platform::write_u32(G_HANDLE_MIN_A, min_a);
-    let min_b = platform::call1(platform::read_u32(vtable + 0x24) as usize, this as u32);
+    let min_b = platform::call1(platform::read_u32(vtable + vslot::DYNAMIC_MODULE_CONTROL_RELEASE_MODULE_READER) as usize, this as u32);
     platform::write_u32(G_HANDLE_MIN_B, min_b);
 }
 
@@ -13339,11 +13340,11 @@ pub unsafe fn m_ef_effect_follow(this: usize, arg2: u32, arg3: u32, arg4: u32) -
     );
     let vtable = platform::read_u32(this) as usize;
     platform::call2(
-        platform::read_u32(vtable + 0x8C) as usize,
+        platform::read_u32(vtable + vslot::M_EF_EFFECT_COPY_MATRIX_TO_FIELD44_AND_FLAG2) as usize,
         this as u32,
         packet.as_mut_ptr() as usize as u32,
     );
-    platform::call1(platform::read_u32(vtable + 0x94) as usize, this as u32);
+    platform::call1(platform::read_u32(vtable + vslot::M_EF_EFFECT_UPDATE) as usize, this as u32);
     true
 }
 
@@ -19611,7 +19612,7 @@ pub unsafe fn m3d_mdl_create(
     if platform::in_frame(0x8016_9B20, || m3d_mdl_mdl_callback_create(this + 0x0C, second.as_mut_ptr() as usize, heap, out_ptr as usize)) == 0
     {
         let vtable = platform::read_u32(this) as usize;
-        platform::call1(platform::read_u32(vtable + 0x10) as usize, this as u32);
+        platform::call1(platform::read_u32(vtable + vslot::M3D_MDL_REMOVE_MDL_CALLBACK_AND_BMDL) as usize, this as u32);
         return 0;
     }
     if out != 0 {

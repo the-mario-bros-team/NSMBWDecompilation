@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
 use crate::game::layouts::SVtableObjectS;
 use crate::game::layouts::{DAcPy, DActor, DActorState, DBaseActor, DBg, DCcStageFieldsS, DaChukanPoint, DaPlBase, FBase, FBaseStageFieldsS, SDisplayOwnerS, SFStateMgr, SStageInfoS};
 use crate::game::bases::*;
@@ -210,7 +211,7 @@ pub unsafe fn chukan_point_run_capture_sequence(event: usize, other: usize) {
         return;
     }
     let vtable = platform::read_u32(player + DAcPy::OFFSET_VPTR) as usize;
-    if abi_call1!(platform::read_u32(vtable + 0xE0) as usize, player) != 0 {
+    if abi_call1!(platform::read_u32(vtable + vslot::DA_PL_BASE_IS_ITEM_KINOPIO) as usize, player) != 0 {
         return;
     }
     let actor_vtable = platform::read_u32(actor + DaChukanPoint::OFFSET_VPTR) as usize;
@@ -259,7 +260,7 @@ pub unsafe fn chukan_point_run_capture_sequence(event: usize, other: usize) {
     }
     crate::platform::in_frame(crate::platform::rel(0x8067_52A0u32), || chukan_point_begin_capture_anim(actor, player));
     let vtable = platform::read_u32(player + DAcPy::OFFSET_VPTR) as usize;
-    abi_call1!(platform::read_u32(vtable + 0x41C) as usize, player);
+    abi_call1!(platform::read_u32(vtable + vslot::DA_PL_BASE_SET_FLAG_GET_EFFECT) as usize, player);
     crate::game::layouts::RecChukanPointRunCaptureSequenceActor::at(actor as usize).set_owner_player( player_slot);
     abi_call5!(
         0x8016_C890,

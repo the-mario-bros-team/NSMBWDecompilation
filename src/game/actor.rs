@@ -68,6 +68,7 @@
 pub(crate) use crate::platform;
 pub(crate) use crate::platform::{call1, call2, call3, call4, call5, call6};
 pub(crate) use crate::game::layouts::DActor;
+use crate::game::vslot;
 use crate::game::layouts::{DCc};
 use crate::game::layouts::{DaBullet, Unk802FF670};
 
@@ -767,7 +768,7 @@ pub(crate) unsafe fn actor_hit_state_step(
     scale[2] = read_f32(SDA_ZERO_F32_B);
 
     let vtable = platform::read_u32(this + DaBullet::OFFSET_VPTR) as usize;
-    let set_scale = platform::read_u32(vtable + 0x150) as usize;
+    let set_scale = platform::read_u32(vtable + vslot::DA_BULLET_SET_LAUNCH_MOTION) as usize;
     let _ = call3(
         set_scale,
         this as u32,
