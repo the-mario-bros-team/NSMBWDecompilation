@@ -1,0 +1,134 @@
+{
+  "name": "daFallFire_c",
+  "base": "dActorState_c",
+  "size": 1448,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 976,
+      "size": 1,
+      "type": "sub",
+      "name": "archive_wrapper"
+    },
+    {
+      "offset": 1004,
+      "size": 4,
+      "type": "u32",
+      "name": "archive"
+    },
+    {
+      "offset": 1008,
+      "size": 1,
+      "type": "sub",
+      "name": "model"
+    },
+    {
+      "offset": 1072,
+      "size": 4,
+      "type": "u32",
+      "name": "pane"
+    },
+    {
+      "offset": 1076,
+      "size": 1,
+      "type": "sub",
+      "name": "anim_sub"
+    },
+    {
+      "offset": 1080,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_438"
+    },
+    {
+      "offset": 1084,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_43c"
+    },
+    {
+      "offset": 1088,
+      "size": 1,
+      "type": "sub",
+      "name": "anim_allocator"
+    },
+    {
+      "offset": 1116,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_45c"
+    },
+    {
+      "offset": 1120,
+      "size": 4,
+      "type": "f32",
+      "name": "target_x"
+    },
+    {
+      "offset": 1124,
+      "size": 4,
+      "type": "f32",
+      "name": "target_y"
+    },
+    {
+      "offset": 1128,
+      "size": 4,
+      "type": "f32",
+      "name": "target_z"
+    },
+    {
+      "offset": 1132,
+      "size": 1,
+      "type": "sub",
+      "name": "anim_sample"
+    },
+    {
+      "offset": 1144,
+      "size": 4,
+      "type": "i32",
+      "name": "variant"
+    },
+    {
+      "offset": 1148,
+      "size": 1,
+      "type": "sub",
+      "name": "effect"
+    },
+    {
+      "offset": 1424,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_590"
+    },
+    {
+      "offset": 1428,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_594"
+    },
+    {
+      "offset": 1432,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_598"
+    },
+    {
+      "offset": 1433,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_599"
+    },
+    {
+      "offset": 1436,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_59c"
+    },
+    {
+      "offset": 1440,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5a0"
+    }
+  ]
+}

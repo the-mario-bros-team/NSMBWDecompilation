@@ -1,0 +1,224 @@
+{
+  "name": "daEnBarnar_c",
+  "base": "dEn_c",
+  "size": 2456,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1316,
+      "size": 1,
+      "type": "sub",
+      "name": "model_sub"
+    },
+    {
+      "offset": 1344,
+      "size": 4,
+      "type": "u32",
+      "name": "model"
+    },
+    {
+      "offset": 1348,
+      "size": 1,
+      "type": "sub",
+      "name": "body_holder"
+    },
+    {
+      "offset": 1412,
+      "size": 4,
+      "type": "u32",
+      "name": "body_clip"
+    },
+    {
+      "offset": 1416,
+      "size": 1,
+      "type": "sub",
+      "name": "body_clip_holder"
+    },
+    {
+      "offset": 1420,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_58c"
+    },
+    {
+      "offset": 1424,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_590"
+    },
+    {
+      "offset": 1428,
+      "size": 1,
+      "type": "sub",
+      "name": "unk_594"
+    },
+    {
+      "offset": 1456,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5b0"
+    },
+    {
+      "offset": 1460,
+      "size": 1,
+      "type": "sub",
+      "name": "effect_holder"
+    },
+    {
+      "offset": 1524,
+      "size": 4,
+      "type": "u32",
+      "name": "effect_clip"
+    },
+    {
+      "offset": 1528,
+      "size": 1,
+      "type": "sub",
+      "name": "effect_clip_holder"
+    },
+    {
+      "offset": 1532,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5fc"
+    },
+    {
+      "offset": 1536,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_600"
+    },
+    {
+      "offset": 1540,
+      "size": 1,
+      "type": "sub",
+      "name": "unk_604"
+    },
+    {
+      "offset": 1568,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_620"
+    },
+    {
+      "offset": 1572,
+      "size": 2,
+      "type": "u16",
+      "name": "pose_angle_x"
+    },
+    {
+      "offset": 1574,
+      "size": 2,
+      "type": "u16",
+      "name": "pose_angle_y"
+    },
+    {
+      "offset": 1576,
+      "size": 2,
+      "type": "u16",
+      "name": "pose_angle_z"
+    },
+    {
+      "offset": 1580,
+      "size": 1,
+      "type": "sub",
+      "name": "anim_obj"
+    },
+    {
+      "offset": 1808,
+      "size": 1,
+      "type": "sub",
+      "name": "burner_matrix"
+    },
+    {
+      "offset": 1856,
+      "size": 4,
+      "type": "u32",
+      "name": "effect_index"
+    },
+    {
+      "offset": 1860,
+      "size": 1,
+      "type": "sub",
+      "name": "burner3_helper"
+    },
+    {
+      "offset": 2136,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_858"
+    },
+    {
+      "offset": 2140,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_85c"
+    },
+    {
+      "offset": 2144,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_860"
+    },
+    {
+      "offset": 2145,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_861"
+    },
+    {
+      "offset": 2148,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_864"
+    },
+    {
+      "offset": 2152,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_868"
+    },
+    {
+      "offset": 2156,
+      "size": 1,
+      "type": "sub",
+      "name": "burner_helper"
+    },
+    {
+      "offset": 2432,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_980"
+    },
+    {
+      "offset": 2436,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_984"
+    },
+    {
+      "offset": 2440,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_988"
+    },
+    {
+      "offset": 2441,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_989"
+    },
+    {
+      "offset": 2444,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_98c"
+    },
+    {
+      "offset": 2448,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_990"
+    }
+  ]
+}

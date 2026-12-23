@@ -6,6 +6,25 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use super::common_ag::*;
+use crate::game::layouts::{AgOwnerChainNode, DActor, DBaseActor, DEn, DaEnGakeNoko};
+
+/// Class vtable installed at +0x60 by the allocating constructor (alloc_gabon_actor).
+const CLASS_VT: usize = 0x80B4_7DC0;
+/// Vtable re-stamped into the animation holder at +0x584 (alloc_gabon_actor).
+const ANIM_HOLDER_VT: usize = 0x80B3_30E0;
+/// Float added to the actor Y for the sound emit point and used as a probe seed (fn_80a60250, fn_80a60590, fn_80a606e0).
+const VERTICAL_OFFSET: usize = 0x80B2_D27C;
+/// Module data at `0x80B7_1E90`.
+const BSS_80B71E90: usize = 0x80B7_1E90;
+/// Module data at `0x80B7_1E98`.
+const BSS_80B71E98: usize = 0x80B7_1E98;
+/// Module data at `0x80B2_D278`.
+const DATA_80B2D278: usize = 0x80B2_D278;
+/// Module data at `0x80B2_D280`.
+const DATA_80B2D280: usize = 0x80B2_D280;
+/// Module data at `0x80B2_D230`.
+const TABLE_80B2D230: usize = 0x80B2_D230;
 
 
 /// Gabon `Appear`/`Move` handler: binds the `net_walk2` clip and seeds the
@@ -28,22 +47,23 @@ use crate::game::enemies::*;
 /// # Confidence
 /// high - the call sequence and table indexing are explicit.
 pub unsafe fn fn_80a60000(actor: usize) {
+    let gake = DaEnGakeNoko::at(actor);
     let mut clip = crate::platform::GuestLocal::new( [0u32; 1]);
-    clip[0] = call2(FN_8023A0B0, (actor + 0x540) as u32, crate::platform::rel(DAT_80B47D8C) as u32);
+    clip[0] = call2(RES_FILE_GET_RES_ANM_CHR, (actor + DaEnGakeNoko::OFFSET_MODEL_RESOURCE) as u32, crate::platform::rel(DAT_80B47D8C) as u32);
 
     let index = crate::game::layouts::DActor::at(actor as usize).facing() as usize;
     call4(
-        FN_801651F0,
-        (actor + 0x584) as u32,
-        (actor + 0x544) as u32,
+        ANM_CHR_SET_ANM,
+        gake.anim_holder_addr(),
+        (actor + DaEnGakeNoko::OFFSET_MODEL_HOLDER) as u32,
         clip.as_mut_ptr() as u32,
         platform::read_u32(crate::platform::rel(DAT_80B2D230) + index * 4),
     );
     call3_f64(
-        FN_80169F80,
+        MDL_SET_ANM,
         read_f32(crate::platform::rel(DAT_80B2D238)) as f64,
-        (actor + 0x544) as u32,
-        (actor + 0x584) as u32,
+        (actor + DaEnGakeNoko::OFFSET_MODEL_HOLDER) as u32,
+        gake.anim_holder_addr(),
     );
 
     let speed = read_f32(crate::platform::rel(DAT_80B2D238));
@@ -71,22 +91,23 @@ pub unsafe fn fn_80a60000(actor: usize) {
 /// # Confidence
 /// high - the body is byte-for-byte the same shape as `0x80A60000`.
 pub unsafe fn fn_80a601a0(actor: usize) {
+    let gake = DaEnGakeNoko::at(actor);
     let mut clip = crate::platform::GuestLocal::new( [0u32; 1]);
-    clip[0] = call2(FN_8023A0B0, (actor + 0x540) as u32, crate::platform::rel(DAT_80B47D8C) as u32);
+    clip[0] = call2(RES_FILE_GET_RES_ANM_CHR, (actor + DaEnGakeNoko::OFFSET_MODEL_RESOURCE) as u32, crate::platform::rel(DAT_80B47D8C) as u32);
 
     let index = crate::game::layouts::DActor::at(actor as usize).facing() as usize;
     call4(
-        FN_801651F0,
-        (actor + 0x584) as u32,
-        (actor + 0x544) as u32,
+        ANM_CHR_SET_ANM,
+        gake.anim_holder_addr(),
+        (actor + DaEnGakeNoko::OFFSET_MODEL_HOLDER) as u32,
         clip.as_mut_ptr() as u32,
         platform::read_u32(crate::platform::rel(DAT_80B2D230) + index * 4),
     );
     call3_f64(
-        FN_80169F80,
+        MDL_SET_ANM,
         read_f32(crate::platform::rel(DAT_80B2D238)) as f64,
-        (actor + 0x544) as u32,
-        (actor + 0x584) as u32,
+        (actor + DaEnGakeNoko::OFFSET_MODEL_HOLDER) as u32,
+        gake.anim_holder_addr(),
     );
 
     let speed = read_f32(crate::platform::rel(DAT_80B2D238));
@@ -125,9 +146,9 @@ pub unsafe fn fn_80a60250(actor: usize) {
     }
 
     // inferred: Ghidra prints no argument, but the holder is still live in r3.
-    let vtable = crate::game::layouts::DaEnGakeNoko::at(actor as usize).unk_544() as usize;
-    call1(platform::read_u32(vtable + 0x1C) as usize, (actor + 0x544) as u32);
-    call1(FN_800955F0, actor as u32);
+    let vtable = crate::game::layouts::DaEnGakeNoko::at(actor as usize).model_holder() as usize;
+    call1(platform::read_u32(vtable + 0x1C) as usize, (actor + DaEnGakeNoko::OFFSET_MODEL_HOLDER) as u32);
+    call1(D_EN_POS_MOVE, actor as u32);
 
     let index = crate::game::layouts::DActor::at(actor as usize).facing() as usize;
     let mut position = crate::platform::GuestLocal::new( [0u32; 2]);
@@ -135,8 +156,7 @@ pub unsafe fn fn_80a60250(actor: usize) {
     position[1] = platform::read_u32(crate::platform::rel(DAT_80B71EB4) + index * 8);
 
     if platform::in_frame(crate::platform::rel(0x80A5_FE90u32), || fn_80a5fe90(actor, position.as_mut_ptr() as usize, position.as_mut_ptr() as usize + 4)) == 0 {
-        let vtable = platform::read_u32(actor + crate::game::layouts::DaEnGakeNoko::OFFSET_VPTR) as usize;
-        let switch_state = platform::read_u32(vtable + 0xD4) as usize;
+        let switch_state = vmethod(actor, VPTR, 0xD4);
         call2(switch_state, actor as u32, crate::platform::rel(DAT_80B71DA0) as u32);
     }
 }
@@ -160,14 +180,13 @@ pub unsafe fn fn_80a60250(actor: usize) {
 /// # Confidence
 /// high - the loop and switch are explicit.
 pub unsafe fn fn_80a60360(actor: usize) {
-    let vtable = crate::game::layouts::DaEnGakeNoko::at(actor as usize).unk_544() as usize;
-    call1(platform::read_u32(vtable + 0x1C) as usize, (actor + 0x544) as u32);
+    let vtable = crate::game::layouts::DaEnGakeNoko::at(actor as usize).model_holder() as usize;
+    call1(platform::read_u32(vtable + 0x1C) as usize, (actor + DaEnGakeNoko::OFFSET_MODEL_HOLDER) as u32);
 
-    let timer = (crate::game::layouts::DaEnGakeNoko::at(actor as usize).unk_5f0() as i32) - 1;
-    crate::game::layouts::DaEnGakeNoko::at(actor as usize).set_unk_5f0(timer as u32);
+    let timer = (crate::game::layouts::DaEnGakeNoko::at(actor as usize).timer() as i32) - 1;
+    crate::game::layouts::DaEnGakeNoko::at(actor as usize).set_timer(timer as u32);
     if timer < 1 {
-        let vtable = platform::read_u32(actor + crate::game::layouts::DaEnGakeNoko::OFFSET_VPTR) as usize;
-        let switch_state = platform::read_u32(vtable + 0xD4) as usize;
+        let switch_state = vmethod(actor, VPTR, 0xD4);
         call2(switch_state, actor as u32, crate::platform::rel(DAT_80B71D60) as u32);
     }
 }
@@ -191,17 +210,18 @@ pub unsafe fn fn_80a60360(actor: usize) {
 /// # Confidence
 /// high - every store and call is explicit.
 pub unsafe fn fn_80a603d0(actor: usize) {
+    let gake = DaEnGakeNoko::at(actor);
     call2_f64(
-        FN_801680E0,
+        BANM_SET_RATE,
         read_f32(crate::platform::rel(DAT_80B2D238)) as f64,
-        (actor + 0x584) as u32,
+        gake.anim_holder_addr(),
     );
 
     let speed = read_f32(crate::platform::rel(DAT_80B2D238));
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(speed);
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(speed);
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(speed);
-    crate::game::layouts::DaEnGakeNoko::at(actor as usize).set_unk_5f0(0x1E);
+    crate::game::layouts::DaEnGakeNoko::at(actor as usize).set_timer(0x1E);
     crate::game::layouts::DActor::at(actor as usize).set_action_state(1);
 }
 
@@ -225,33 +245,33 @@ pub unsafe fn fn_80a603d0(actor: usize) {
 /// # Confidence
 /// high - both phases are explicit.
 pub unsafe fn fn_80a60440(actor: usize) {
+    let gake = DaEnGakeNoko::at(actor);
     // inferred: Ghidra prints no argument, but the holder is still live in r3.
-    let vtable = crate::game::layouts::DaEnGakeNoko::at(actor as usize).unk_544() as usize;
-    call1(platform::read_u32(vtable + 0x1C) as usize, (actor + 0x544) as u32);
-    call1(FN_800955F0, actor as u32);
+    let vtable = crate::game::layouts::DaEnGakeNoko::at(actor as usize).model_holder() as usize;
+    call1(platform::read_u32(vtable + 0x1C) as usize, (actor + DaEnGakeNoko::OFFSET_MODEL_HOLDER) as u32);
+    call1(D_EN_POS_MOVE, actor as u32);
 
     let phase = crate::game::layouts::DActor::at(actor as usize).action_state() as i32;
     if phase == 1 {
-        let timer = (crate::game::layouts::DaEnGakeNoko::at(actor as usize).unk_5f0() as i32) - 1;
-        crate::game::layouts::DaEnGakeNoko::at(actor as usize).set_unk_5f0(timer as u32);
+        let timer = (crate::game::layouts::DaEnGakeNoko::at(actor as usize).timer() as i32) - 1;
+        crate::game::layouts::DaEnGakeNoko::at(actor as usize).set_timer(timer as u32);
         if timer < 1 {
             call2_f64(
-                FN_801680E0,
+                BANM_SET_RATE,
                 read_f32(crate::platform::rel(DAT_80B2D268)) as f64,
-                (actor + 0x584) as u32,
+                gake.anim_holder_addr(),
             );
             crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(read_f32(crate::platform::rel(DAT_80B2D238)));
             crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(read_f32(crate::platform::rel(DAT_80B2D28C)));
             crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(read_f32(crate::platform::rel(DAT_80B2D238)));
-            crate::game::layouts::DaEnGakeNoko::at(actor as usize).set_unk_5f0(0x3C);
+            crate::game::layouts::DaEnGakeNoko::at(actor as usize).set_timer(0x3C);
             crate::game::layouts::DActor::at(actor as usize).set_action_state(2);
         }
     } else if phase == 2 {
-        let timer = (crate::game::layouts::DaEnGakeNoko::at(actor as usize).unk_5f0() as i32) - 1;
-        crate::game::layouts::DaEnGakeNoko::at(actor as usize).set_unk_5f0(timer as u32);
+        let timer = (crate::game::layouts::DaEnGakeNoko::at(actor as usize).timer() as i32) - 1;
+        crate::game::layouts::DaEnGakeNoko::at(actor as usize).set_timer(timer as u32);
         if timer < 1 {
-            let vtable = platform::read_u32(actor + crate::game::layouts::DaEnGakeNoko::OFFSET_VPTR) as usize;
-            let switch_state = platform::read_u32(vtable + 0xD4) as usize;
+            let switch_state = vmethod(actor, VPTR, 0xD4);
             call2(switch_state, actor as u32, crate::platform::rel(DAT_80B71DA0) as u32);
         }
     }
@@ -276,19 +296,20 @@ pub unsafe fn fn_80a60440(actor: usize) {
 /// # Confidence
 /// high - every store and call is explicit.
 pub unsafe fn fn_80a60520(actor: usize) {
+    let gake = DaEnGakeNoko::at(actor);
     let speed = read_f32(crate::platform::rel(DAT_80B2D238));
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(speed);
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(speed);
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(speed);
     call2_f64(
-        FN_80168FE0,
+        FANM_SET_FRAME,
         read_f32(crate::platform::rel(DAT_80B2D290)) as f64,
-        (actor + 0x584) as u32,
+        gake.anim_holder_addr(),
     );
     call2_f64(
-        FN_801680E0,
+        BANM_SET_RATE,
         read_f32(crate::platform::rel(DAT_80B2D238)) as f64,
-        (actor + 0x584) as u32,
+        gake.anim_holder_addr(),
     );
 }
 
@@ -313,21 +334,21 @@ pub unsafe fn fn_80a60520(actor: usize) {
 /// high - the sound call arguments and state switch are explicit.
 pub unsafe fn fn_80a60590(actor: usize) {
     // inferred: Ghidra prints no argument, but the holder is still live in r3.
-    let vtable = crate::game::layouts::DaEnGakeNoko::at(actor as usize).unk_544() as usize;
-    call1(platform::read_u32(vtable + 0x1C) as usize, (actor + 0x544) as u32);
-    call1(FN_8006CDE0, actor as u32);
-    call1(FN_800955F0, actor as u32);
+    let vtable = crate::game::layouts::DaEnGakeNoko::at(actor as usize).model_holder() as usize;
+    call1(platform::read_u32(vtable + 0x1C) as usize, (actor + DaEnGakeNoko::OFFSET_MODEL_HOLDER) as u32);
+    call1(D_BASE_ACTOR_CALC_SPEED_Y, actor as u32);
+    call1(D_EN_POS_MOVE, actor as u32);
 
     let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
     position[0] = crate::game::layouts::DBaseActor::at(actor as usize).pos().x().to_bits();
     position[1] = (read_f32(crate::platform::rel(DAT_80B2D27C)) + crate::game::layouts::DBaseActor::at(actor as usize).pos().y()).to_bits();
     position[2] = crate::game::layouts::DBaseActor::at(actor as usize).pos().z().to_bits();
 
-    let sound = crate::game::layouts::DaEnGakeNoko::at(actor as usize).unk_5f4() as usize;
+    let sound = crate::game::layouts::DaEnGakeNoko::at(actor as usize).sound_emitter() as usize;
     let emit = platform::read_u32(sound + 0xA0) as usize;
     call6(
         emit,
-        (actor + 0x5F4) as u32,
+        (actor + DaEnGakeNoko::OFFSET_SOUND_EMITTER) as u32,
         crate::platform::rel(DAT_80B47DA0) as u32,
         0,
         position.as_mut_ptr() as u32,
@@ -336,8 +357,7 @@ pub unsafe fn fn_80a60590(actor: usize) {
     );
 
     if platform::in_frame(crate::platform::rel(0x80A5_FE90u32), || fn_80a5fe90(actor, crate::platform::rel(DAT_80B47D98), crate::platform::rel(DAT_80B47D98) + 4)) != 0 {
-        let vtable = platform::read_u32(actor + crate::game::layouts::DaEnGakeNoko::OFFSET_VPTR) as usize;
-        let switch_state = platform::read_u32(vtable + 0xD4) as usize;
+        let switch_state = vmethod(actor, VPTR, 0xD4);
         call2(switch_state, actor as u32, crate::platform::rel(DAT_80B71E20) as u32);
     }
 }
@@ -361,16 +381,17 @@ pub unsafe fn fn_80a60590(actor: usize) {
 /// # Confidence
 /// high - every store and call is explicit.
 pub unsafe fn fn_80a60670(actor: usize) {
+    let gake = DaEnGakeNoko::at(actor);
     let speed = read_f32(crate::platform::rel(DAT_80B2D238));
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(speed);
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(speed);
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(speed);
     call2_f64(
-        FN_801680E0,
+        BANM_SET_RATE,
         read_f32(crate::platform::rel(DAT_80B2D268)) as f64,
-        (actor + 0x584) as u32,
+        gake.anim_holder_addr(),
     );
-    crate::game::layouts::DaEnGakeNoko::at(actor as usize).set_unk_5f0(0x19);
+    crate::game::layouts::DaEnGakeNoko::at(actor as usize).set_timer(0x19);
 }
 
 /// Gabon delayed attack handler.
@@ -395,22 +416,23 @@ pub unsafe fn fn_80a60670(actor: usize) {
 /// # Confidence
 /// high - the branch structure and call arguments are explicit.
 pub unsafe fn fn_80a606e0(actor: usize) {
+    let gake = DaEnGakeNoko::at(actor);
     // inferred: Ghidra prints no argument, but the holder is still live in r3.
-    let vtable = crate::game::layouts::DaEnGakeNoko::at(actor as usize).unk_544() as usize;
-    call1(platform::read_u32(vtable + 0x1C) as usize, (actor + 0x544) as u32);
-    call1(FN_8006CDE0, actor as u32);
-    call1(FN_800955F0, actor as u32);
+    let vtable = crate::game::layouts::DaEnGakeNoko::at(actor as usize).model_holder() as usize;
+    call1(platform::read_u32(vtable + 0x1C) as usize, (actor + DaEnGakeNoko::OFFSET_MODEL_HOLDER) as u32);
+    call1(D_BASE_ACTOR_CALC_SPEED_Y, actor as u32);
+    call1(D_EN_POS_MOVE, actor as u32);
 
-    if (crate::game::layouts::DaEnGakeNoko::at(actor as usize).unk_5f0() as i32) < 1 {
+    if (crate::game::layouts::DaEnGakeNoko::at(actor as usize).timer() as i32) < 1 {
         call2_f64(
-            FN_80168FE0,
+            FANM_SET_FRAME,
             read_f32(crate::platform::rel(DAT_80B2D290)) as f64,
-            (actor + 0x584) as u32,
+            gake.anim_holder_addr(),
         );
         call2_f64(
-            FN_801680E0,
+            BANM_SET_RATE,
             read_f32(crate::platform::rel(DAT_80B2D238)) as f64,
-            (actor + 0x584) as u32,
+            gake.anim_holder_addr(),
         );
 
         let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
@@ -418,11 +440,11 @@ pub unsafe fn fn_80a606e0(actor: usize) {
         position[1] = (read_f32(crate::platform::rel(DAT_80B2D27C)) + crate::game::layouts::DBaseActor::at(actor as usize).pos().y()).to_bits();
         position[2] = crate::game::layouts::DBaseActor::at(actor as usize).pos().z().to_bits();
 
-        let sound = crate::game::layouts::DaEnGakeNoko::at(actor as usize).unk_5f4() as usize;
+        let sound = crate::game::layouts::DaEnGakeNoko::at(actor as usize).sound_emitter() as usize;
         let emit = platform::read_u32(sound + 0xA0) as usize;
         call6(
             emit,
-            (actor + 0x5F4) as u32,
+            (actor + DaEnGakeNoko::OFFSET_SOUND_EMITTER) as u32,
             crate::platform::rel(DAT_80B47DA0) as u32,
             0,
             position.as_mut_ptr() as u32,
@@ -430,13 +452,12 @@ pub unsafe fn fn_80a606e0(actor: usize) {
             0,
         );
     } else {
-        let timer = (crate::game::layouts::DaEnGakeNoko::at(actor as usize).unk_5f0() as i32) - 1;
-        crate::game::layouts::DaEnGakeNoko::at(actor as usize).set_unk_5f0(timer as u32);
+        let timer = (crate::game::layouts::DaEnGakeNoko::at(actor as usize).timer() as i32) - 1;
+        crate::game::layouts::DaEnGakeNoko::at(actor as usize).set_timer(timer as u32);
     }
 
     if platform::in_frame(crate::platform::rel(0x80A5_FE90u32), || fn_80a5fe90(actor, crate::platform::rel(DAT_80B47DB4), crate::platform::rel(DAT_80B47DB4) + 4)) != 0 {
-        let vtable = platform::read_u32(actor + crate::game::layouts::DaEnGakeNoko::OFFSET_VPTR) as usize;
-        let switch_state = platform::read_u32(vtable + 0xD4) as usize;
+        let switch_state = vmethod(actor, VPTR, 0xD4);
         call2(switch_state, actor as u32, crate::platform::rel(DAT_80B71E20) as u32);
     }
 }
@@ -459,12 +480,13 @@ pub unsafe fn fn_80a606e0(actor: usize) {
 /// # Confidence
 /// high - both operations are explicit.
 pub unsafe fn fn_80a60800(actor: usize) {
+    let gake = DaEnGakeNoko::at(actor);
     call2_f64(
-        FN_80168FE0,
+        FANM_SET_FRAME,
         read_f32(crate::platform::rel(DAT_80B2D288)) as f64,
-        (actor + 0x584) as u32,
+        gake.anim_holder_addr(),
     );
-    crate::game::layouts::DaEnGakeNoko::at(actor as usize).set_unk_5f0(0x3C);
+    crate::game::layouts::DaEnGakeNoko::at(actor as usize).set_timer(0x3C);
 }
 
 /// Flips the actor's side and lateral speed when the lateral probe misses.
@@ -492,22 +514,22 @@ pub unsafe fn fn_80a60800(actor: usize) {
 /// the roles of `+0xE8` (lateral speed) and `+0x5B8` (per-side mode) are
 /// inferred from the values written.
 pub unsafe fn fn_80a600b0(this: usize) {
-    if platform::read_u8(crate::platform::rel(W133_BSS_80B71E90)) == 0 {
-        write_f32(crate::platform::rel(W133_BSS_80B71E98), read_f32(crate::platform::rel(W133_DAT_80B2D278)));
-        write_f32(crate::platform::rel(W133_BSS_80B71E98) + 4, read_f32(crate::platform::rel(W133_DAT_80B2D27C)));
-        write_f32(crate::platform::rel(W133_BSS_80B71E98) + 8, read_f32(crate::platform::rel(W133_DAT_80B2D280)));
-        write_f32(crate::platform::rel(W133_BSS_80B71E98) + 12, read_f32(crate::platform::rel(W133_DAT_80B2D27C)));
-        platform::write_u8(crate::platform::rel(W133_BSS_80B71E90), 1);
+    if platform::read_u8(crate::platform::rel(BSS_80B71E90)) == 0 {
+        write_f32(crate::platform::rel(BSS_80B71E98), read_f32(crate::platform::rel(DATA_80B2D278)));
+        write_f32(crate::platform::rel(BSS_80B71E98) + 4, read_f32(crate::platform::rel(VERTICAL_OFFSET)));
+        write_f32(crate::platform::rel(BSS_80B71E98) + 8, read_f32(crate::platform::rel(DATA_80B2D280)));
+        write_f32(crate::platform::rel(BSS_80B71E98) + 12, read_f32(crate::platform::rel(VERTICAL_OFFSET)));
+        platform::write_u8(crate::platform::rel(BSS_80B71E90), 1);
     }
 
-    w131_vt(this + 0x544, 0x1C);
-    call1(W132_FN_800955F0, this as u32);
+    w131_vt(this + DaEnGakeNoko::OFFSET_MODEL_HOLDER, 0x1C);
+    call1(D_EN_POS_MOVE, this as u32);
 
     // observed: the two probe floats are the side's 8-byte stride entry.
     let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
     let mut pair = crate::platform::GuestLocal::new( [
-        read_f32(crate::platform::rel(W133_BSS_80B71E98) + side * 8),
-        read_f32(crate::platform::rel(W133_BSS_80B71E98) + side * 8 + 4),
+        read_f32(crate::platform::rel(BSS_80B71E98) + side * 8),
+        read_f32(crate::platform::rel(BSS_80B71E98) + side * 8 + 4),
     ]);
     let pair_ptr = pair.as_mut_ptr();
     let hit = call3(
@@ -519,7 +541,7 @@ pub unsafe fn fn_80a600b0(this: usize) {
     if hit == 0 {
         let flipped = (side as u8) ^ 1;
         crate::game::layouts::DActor::at(this as usize).set_facing(flipped);
-        let mode = platform::read_u32(crate::platform::rel(W133_TABLE_80B2D230) + flipped as usize * 4);
+        let mode = platform::read_u32(crate::platform::rel(TABLE_80B2D230) + flipped as usize * 4);
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(-crate::game::layouts::DBaseActor::at(this as usize).speed().x());
         crate::game::layouts::DaEnGakeNoko::at(this as usize).set_unk_5b8(mode as u8);
     }
@@ -551,30 +573,31 @@ pub unsafe fn fn_80a600b0(this: usize) {
 /// high - every store and call is explicit; the class label comes from the
 /// adjacent `daEnGabon_c` state table.
 pub unsafe fn alloc_gabon_actor() -> usize {
-    let actor = call1(FN_801628C0, 0x720) as usize;
+    let actor = call1(F_BASE_NW, 0x720) as usize;
+    let gake = DaEnGakeNoko::at(actor as usize);
     if actor != 0 {
-        call1(FN_80094E80, actor as u32);
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x80B4_7DC0));
-        call1(FN_80069020, (actor + 0x524) as u32);
-        platform::write_u32(actor + 0x540, 0);
-        call1(FN_80169CD0, (actor + 0x544) as u32);
-        call1(FN_80168D10, (actor + 0x584) as u32);
-        platform::write_u32(actor + 0x584, crate::platform::rel(0x80B3_30E0));
-        platform::write_u32(actor + 0x5BC, 0);
-        platform::write_u32(actor + 0x5C0, 0x8032_95D8);
-        platform::write_u32(actor + 0x5C4, 0);
-        platform::write_u32(actor + 0x5C8, 0);
-        call1(FN_8016A5E0, (actor + 0x5CC) as u32);
-        platform::write_u32(actor + 0x5C0, 0x8032_9548);
-        platform::write_u32(actor + 0x5E8, 0);
-        call1(FN_802D7AA0, (actor + 0x5F4) as u32);
-        platform::write_u32(actor + 0x5F4, 0x8032_9958);
-        platform::write_u32(actor + 0x708, 0);
-        platform::write_u32(actor + 0x70C, 0);
-        platform::write_u8(actor + 0x710, 0);
-        platform::write_u8(actor + 0x711, 0);
-        platform::write_u32(actor + 0x714, 0);
-        platform::write_u32(actor + 0x718, 0);
+        call1(D_EN_CT, actor as u32);
+        platform::write_u32(actor + VPTR, crate::platform::rel(CLASS_VT as u32));
+        call1(D_HEAP_ALLOCATOR_CT, gake.heap_allocator_addr());
+        gake.set_model_resource(0);
+        call1(MDL_CT, (actor + DaEnGakeNoko::OFFSET_MODEL_HOLDER) as u32);
+        call1(FANM_CT, gake.anim_holder_addr());
+        platform::write_u32(gake.anim_holder_addr() as usize, crate::platform::rel(ANIM_HOLDER_VT as u32));
+        gake.set_unk_5bc(0);
+        gake.set_unk_5c0(0x8032_95D8);
+        gake.set_unk_5c4(0);
+        gake.set_unk_5c8(0);
+        call1(M_ALLOCATOR_CT, gake.anm_allocator_addr());
+        gake.set_unk_5c0(0x8032_9548);
+        gake.set_unk_5e8(0);
+        call1(EFFECT_CT, (actor + DaEnGakeNoko::OFFSET_SOUND_EMITTER) as u32);
+        gake.set_sound_emitter(0x8032_9958);
+        gake.set_unk_708(0);
+        gake.set_unk_70c(0);
+        gake.set_unk_710(0);
+        gake.set_unk_711(0);
+        gake.set_unk_714(0);
+        gake.set_unk_718(0);
     }
     actor
 }
@@ -604,19 +627,17 @@ pub unsafe fn alloc_gabon_actor() -> usize {
 /// # Confidence
 /// high - every store is explicit.
 pub unsafe fn fn_80a5fdf0(actor: usize, slot: u8) {
-    platform::write_u8(actor + 0x432, 1);
-    platform::write_u32(actor + 0x414, platform::read_u32(crate::platform::rel(0x80B2_D248)));
-    platform::write_u32(actor + 0x418, platform::read_u32(crate::platform::rel(0x80B2_D24C)));
-    platform::write_u32(actor + 0x41C, platform::read_u32(crate::platform::rel(0x80B2_D250)));
-    platform::write_u32(actor + 0x420, platform::read_u32(crate::platform::rel(0x80B2_D254)));
-    platform::write_u32(actor + 0x424, platform::read_u32(crate::platform::rel(0x80B2_D258)));
-    platform::write_u32(actor + 0x428, platform::read_u32(crate::platform::rel(0x80B2_D25C)));
-    platform::write_u32(actor + 0x42C, platform::read_u32(crate::platform::rel(0x80B2_D260)));
-    platform::write_u8(actor + 0x430, slot);
-    platform::write_u8(
-        actor + 0x431,
-        (platform::read_u32(crate::platform::rel(0x80B2_D264)) >> 16) as u8,
-    );
+    let en = DEn::at(actor);
+    en.set_death_pending(1);
+    en.set_death_speed_x(f32::from_bits(platform::read_u32(crate::platform::rel(0x80B2_D248))));
+    en.set_death_speed_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x80B2_D24C))));
+    en.set_death_fall_limit(f32::from_bits(platform::read_u32(crate::platform::rel(0x80B2_D250))));
+    en.set_death_accel(f32::from_bits(platform::read_u32(crate::platform::rel(0x80B2_D254))));
+    en.set_death_state(platform::read_u32(crate::platform::rel(0x80B2_D258)));
+    en.set_death_unk_428(platform::read_u32(crate::platform::rel(0x80B2_D25C)));
+    en.set_death_unk_42c(platform::read_u32(crate::platform::rel(0x80B2_D260)));
+    en.set_death_variant(slot);
+    en.set_death_killer_slot((platform::read_u32(crate::platform::rel(0x80B2_D264)) >> 16) as u8);
 }
 
 /// Ground probe shared by the Gabon move/attack handlers.
@@ -645,13 +666,15 @@ pub unsafe fn fn_80a5fdf0(actor: usize, slot: u8) {
 /// # Confidence
 /// high - the arithmetic is explicit.
 pub unsafe fn fn_80a5fe90(actor: usize, offset_x: usize, offset_y: usize) -> u32 {
+    let act = DActor::at(actor);
+    let body = DBaseActor::at(actor);
     // observed: `lfs f1,0(r4)` and `lfs f0,0(r5)`: two separate pointers
     // (every caller passes `p` and `p + 4`).
     let probe = call3_f64_f64(
-        FN_80070BF0,
-        (read_f32(actor + 0xAC) + read_f32(offset_x)) as f64,
-        (read_f32(actor + 0xB0) + read_f32(offset_y)) as f64,
-        platform::read_u8(actor + 0x38F) as u32,
+        D_BC_GET_UNIT_KIND,
+        (body.pos().x() + read_f32(offset_x)) as f64,
+        (body.pos().y() + read_f32(offset_y)) as f64,
+        act.layer() as u32,
     );
     ((probe >> 16) & 0xFF).wrapping_sub(8).leading_zeros() >> 5
 }
@@ -681,21 +704,22 @@ pub unsafe fn fn_80a5fe90(actor: usize, offset_x: usize, offset_y: usize) -> u32
 /// # Confidence
 /// high - the teardown chain is explicit.
 pub unsafe fn fn_80a609a0(actor: usize, free: i32) -> usize {
+    let gake = DaEnGakeNoko::at(actor);
     if actor != 0 {
-        let animation = actor + 0x5F4;
+        let animation = actor + DaEnGakeNoko::OFFSET_SOUND_EMITTER;
         platform::write_u32(animation, 0x8032_9958);
-        call1(FN_8016D4B0, animation as u32);
+        call1(LEVEL_EFFECT_CLEANUP, animation as u32);
         // The original re-tests the non-null pointer; it cannot be null here.
-        call2(FN_802D7B20, animation as u32, 0);
+        call2(EFFECT_DT, animation as u32, 0);
 
-        call2(FN_80166A70, (actor + 0x5C0) as u32, 0xFFFF_FFFF);
-        call2(FN_80168D80, (actor + 0x584) as u32, 0);
-        call2(FN_80169D20, (actor + 0x544) as u32, 0xFFFF_FFFF);
-        call2(FN_80069060, (actor + 0x524) as u32, 0xFFFF_FFFF);
-        call2(FN_80095130, actor as u32, 0);
+        call2(ANM_TEX_PAT_DT, (actor + DaEnGakeNoko::OFFSET_UNK_5C0) as u32, 0xFFFF_FFFF);
+        call2(FANM_DT, gake.anim_holder_addr(), 0);
+        call2(MDL_DT, (actor + DaEnGakeNoko::OFFSET_MODEL_HOLDER) as u32, 0xFFFF_FFFF);
+        call2(D_HEAP_ALLOCATOR_DT, gake.heap_allocator_addr(), 0xFFFF_FFFF);
+        call2(D_EN_DT, actor as u32, 0);
 
         if free > 0 {
-            call1(FN_80162920, actor as u32);
+            call1(F_BASE_DL, actor as u32);
         }
     }
     actor
@@ -729,9 +753,9 @@ pub unsafe fn fn_80a609a0(actor: usize, free: i32) -> usize {
 /// high - the guard, comma-evaluated call and `> 0` test are explicit.
 pub unsafe fn fn_80a610c0(state: usize, mode: i32) -> usize {
     if state != 0 {
-        call2(FN_8015F800, state as u32, 0);
+        call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
-            call1(FN_802B9280, state as u32);
+            call1(DL, state as u32);
         }
     }
     state
@@ -764,9 +788,9 @@ pub unsafe fn fn_80a610c0(state: usize, mode: i32) -> usize {
 /// high - the body is identical to [`fn_80a610c0`].
 pub unsafe fn fn_80a61120(state: usize, mode: i32) -> usize {
     if state != 0 {
-        call2(FN_8015F800, state as u32, 0);
+        call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
-            call1(FN_802B9280, state as u32);
+            call1(DL, state as u32);
         }
     }
     state
@@ -802,7 +826,7 @@ pub unsafe fn fn_80a61120(state: usize, mode: i32) -> usize {
 pub unsafe fn fn_80a61270(node: usize) -> usize {
     let mut current = node;
     for _ in 0..4 {
-        let child = platform::read_u32(current + 0x30) as usize;
+        let child = AgOwnerChainNode::at(current as usize).owner() as usize;
         let vtable = platform::read_u32(child) as usize;
         if call1(platform::read_u32(vtable + 0xC) as usize, child as u32) != 0 {
             return current;
@@ -810,12 +834,12 @@ pub unsafe fn fn_80a61270(node: usize) -> usize {
         current = child;
     }
 
-    let child = platform::read_u32(current + 0x30) as usize;
+    let child = AgOwnerChainNode::at(current as usize).owner() as usize;
     let vtable = platform::read_u32(child) as usize;
     if call1(platform::read_u32(vtable + 0xC) as usize, child as u32) != 0 {
         return current;
     }
-    platform::in_frame(crate::platform::rel(0x80A6_1270u32), || fn_80a61270(platform::read_u32(current + 0x30) as usize))
+    platform::in_frame(crate::platform::rel(0x80A6_1270u32), || fn_80a61270(AgOwnerChainNode::at(current as usize).owner() as usize))
 }
 
 /// Compares the state-name suffix after the last `:` with a supplied name.
@@ -849,15 +873,15 @@ pub unsafe fn fn_80a61270(node: usize) -> usize {
 /// role is inferred from the `daEnGesso_c` callback cluster.
 pub unsafe fn fn_80a61350(object: usize, state_name: usize) -> bool {
     let mut suffix = state_name as u32;
-    let colon = call2(FN_802E1C40, state_name as u32, 0x3A) as usize;
+    let colon = call2(STRRCHR, state_name as u32, 0x3A) as usize;
     if colon != 0 {
         suffix = (colon + 1) as u32;
     }
 
     let vtable = platform::read_u32(object) as usize;
     let own_name = call1(platform::read_u32(vtable + 0x20) as usize, object as u32) as usize;
-    let own_colon = call2(FN_802E1C40, own_name as u32, 0x3A) as usize;
-    call2(FN_802E1AB4, (own_colon + 1) as u32, suffix) == 0
+    let own_colon = call2(STRRCHR, own_name as u32, 0x3A) as usize;
+    call2(STRCMP, (own_colon + 1) as u32, suffix) == 0
 }
 
 /// Returns the constant data word `0x80357BB4`.

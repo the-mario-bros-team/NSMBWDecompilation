@@ -6,6 +6,19 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use super::common_ag::*;
+use crate::game::layouts::{BirikyuMakerSpawn, DBaseActor, DaEnBirikyuMaker, FBase};
+
+/// Class vtable installed at +0x60 by the allocating constructor (fn_80a1ada0).
+const CLASS_VT: usize = 0x80B3_7D08;
+/// Float 16.0 multiplying (spawn nibble + 1) to give the spawn period (fn_80a1af40).
+const PERIOD_SCALE: usize = 0x80B2_B530;
+/// Double 2^52 bias used to convert the spawn nibble to float (fn_80a1af40).
+const INT_BIAS_F64: usize = 0x80B2_B538;
+/// Zero word copied into the spawn timer when the state-0 spawn succeeds (fn_80a1b300).
+const TIMER_ZERO: usize = 0x80B2_B580;
+/// Module data at `0x80B2_B540`.
+const TABLE_80B2B540: usize = 0x80B2_B540;
 
 
 /// Allocating constructor of the `0x630`-byte actor.
@@ -32,12 +45,13 @@ use crate::game::enemies::*;
 /// high - the size, the vtable, the transform offset and the zero store are
 /// all literal.
 pub unsafe fn fn_80a1ada0() -> usize {
-    let base = call1(FN_801628C0, 0x630) as usize;
+    let base = call1(F_BASE_NW, 0x630) as usize;
+    let base_maker = DaEnBirikyuMaker::at(base as usize);
     if base != 0 {
-        call1(FN_80094E80, base as u32);
-        platform::write_u32(base + 0x60, crate::platform::rel(W100_VT_80B37D08));
-        call1(FN_800C0D70, (base + 0x524) as u32);
-        platform::write_u32(base + 0x610, 0);
+        call1(D_EN_CT, base as u32);
+        platform::write_u32(base + VPTR, crate::platform::rel(CLASS_VT as u32));
+        call1(D_LINE_MNG_CT, base_maker.model_transform_addr());
+        base_maker.set_state(0);
     }
     base
 }
@@ -72,7 +86,7 @@ pub unsafe fn fn_80a1ada0() -> usize {
 pub unsafe fn fn_80a1ae40(object: usize, free_flag: i32) -> usize {
     if object != 0 && free_flag > 0 {
         // unknown: the export prints 0x802B9280 with no argument.
-        call1(FN_802B9280, object as u32);
+        call1(DL, object as u32);
     }
     object
 }
@@ -102,7 +116,7 @@ pub unsafe fn fn_80a1ae40(object: usize, free_flag: i32) -> usize {
 pub unsafe fn fn_80a1ae80(object: usize, free_flag: i32) -> usize {
     if object != 0 && free_flag > 0 {
         // unknown: the export prints 0x802B9280 with no argument.
-        call1(FN_802B9280, object as u32);
+        call1(DL, object as u32);
     }
     object
 }
@@ -132,7 +146,7 @@ pub unsafe fn fn_80a1ae80(object: usize, free_flag: i32) -> usize {
 pub unsafe fn fn_80a1aec0(object: usize, free_flag: i32) -> usize {
     if object != 0 && free_flag > 0 {
         // unknown: the export prints 0x802B9280 with no argument.
-        call1(FN_802B9280, object as u32);
+        call1(DL, object as u32);
     }
     object
 }
@@ -162,7 +176,7 @@ pub unsafe fn fn_80a1aec0(object: usize, free_flag: i32) -> usize {
 pub unsafe fn fn_80a1af00(object: usize, free_flag: i32) -> usize {
     if object != 0 && free_flag > 0 {
         // unknown: the export prints 0x802B9280 with no argument.
-        call1(FN_802B9280, object as u32);
+        call1(DL, object as u32);
     }
     object
 }
@@ -199,15 +213,18 @@ pub unsafe fn fn_80a1af00(object: usize, free_flag: i32) -> usize {
 /// medium - every field and the `2^52` idiom are literal; the argument of
 /// `0x80A1B060` is dropped by the export and restored here.
 pub unsafe fn fn_80a1af40(actor: usize) -> u32 {
-    platform::write_u32(actor + 0x624, platform::read_u32(actor + 0xAC));
-    platform::write_u32(actor + 0x628, platform::read_u32(actor + 0xB0));
-    platform::write_u32(actor + 0x62C, platform::read_u32(actor + 0xB4));
+    let body = DBaseActor::at(actor);
+    let fbase = FBase::at(actor);
+    let maker = DaEnBirikyuMaker::at(actor);
+    maker.spawn_point().set_x(body.pos().x());
+    maker.spawn_point().set_y(body.pos().y());
+    maker.spawn_point().set_z(body.pos().z());
 
-    let nibble = ((platform::read_u32(actor + 4) >> 8) & 0xF) as u64 + 1;
+    let nibble = ((fbase.params() >> 8) & 0xF) as u64 + 1;
     let biased = f64::from_bits((0x4330_0000u64 << 32) | nibble);
-    let scale = read_f32(crate::platform::rel(W100_DAT_80B2B530));
-    let period = scale * ((biased - read_f64(crate::platform::rel(W100_DAT_80B2B538))) as f32);
-    platform::write_f32(actor + 0x620, period);
+    let scale = read_f32(crate::platform::rel(PERIOD_SCALE));
+    let period = scale * ((biased - read_f64(crate::platform::rel(INT_BIAS_F64))) as f32);
+    maker.set_spawn_period(period);
 
     platform::in_frame(crate::platform::rel(0x80A1_B060u32), || fn_80a1b060(actor));
     platform::in_frame(crate::platform::rel(0x80A1_B0D0u32), || fn_80a1b0d0(actor));
@@ -241,22 +258,25 @@ pub unsafe fn fn_80a1af40(actor: usize) -> u32 {
 /// medium - the table, index and both calls are literal; the meaning of the
 /// selected value is inferred from the identical call in [`fn_80abc770`].
 pub unsafe fn fn_80a1b060(actor: usize) {
-    let word = platform::read_u32(actor + 4);
+    let body = DBaseActor::at(actor);
+    let fbase = FBase::at(actor);
+    let maker = DaEnBirikyuMaker::at(actor);
+    let word = fbase.params();
     let offset = (((word >> 22) & 0x1C) + ((word >> 11) & 0x20)) as usize;
     let mut position = crate::platform::GuestLocal::new( [
-        platform::read_u32(actor + 0xAC),
-        platform::read_u32(actor + 0xB0),
+        body.pos().x().to_bits(),
+        body.pos().y().to_bits(),
     ]);
 
     call5_f64(
-        FN_800C10F0,
-        read_f32(crate::platform::rel(W100_TABLE_80B2B540) + offset) as f64,
-        (actor + 0x524) as u32,
+        D_LINE_MNG_INIT,
+        read_f32(crate::platform::rel(TABLE_80B2B540) + offset) as f64,
+        maker.model_transform_addr(),
         position.as_mut_ptr() as u32,
         0,
         0,
     );
-    call1(FN_800C1580, (actor + 0x524) as u32);
+    call1(FN_800C1580, maker.model_transform_addr());
 }
 
 /// Builds the two active-slot masks at `+0x614`/`+0x616`.
@@ -284,7 +304,9 @@ pub unsafe fn fn_80a1b060(actor: usize) {
 /// high - the count nibble, the complement masks and the two stores are
 /// literal; the unroll is equivalent to the loop below.
 pub unsafe fn fn_80a1b0d0(actor: usize) {
-    let count = ((platform::read_u32(actor + 4) >> 12) & 0xF) + 1;
+    let fbase = FBase::at(actor);
+    let maker = DaEnBirikyuMaker::at(actor);
+    let count = ((fbase.params() >> 12) & 0xF) + 1;
     // unknown: the two masks gate an external slot array; the body only shows
     // that bits 0..count are cleared.
     let mut mask: u16 = 0xFFFF;
@@ -293,8 +315,8 @@ pub unsafe fn fn_80a1b0d0(actor: usize) {
         mask &= !(1u16 << bit);
         bit += 1;
     }
-    platform::write_u16(actor + 0x614, mask);
-    platform::write_u16(actor + 0x616, mask);
+    maker.set_active_slots_a(mask);
+    maker.set_active_slots_b(mask);
 }
 
 /// Reads the `+0x524` model transform position back into `+0xAC`/`+0xB0`.
@@ -317,15 +339,17 @@ pub unsafe fn fn_80a1b0d0(actor: usize) {
 /// high - the three calls and both stores are literal, matching
 /// [`fn_80b07350`].
 pub unsafe fn fn_80a1b280(actor: usize) {
-    call1(FN_800C1230, (actor + 0x524) as u32);
+    let body = DBaseActor::at(actor);
+    let maker = DaEnBirikyuMaker::at(actor);
+    call1(D_LINE_MNG_MOVE, maker.model_transform_addr());
     let mut position = crate::platform::GuestLocal::new( [0u32; 2]);
     call2(
-        FN_800C12B0,
+        D_LINE_MNG_GET_POS,
         position.as_mut_ptr() as u32,
-        (actor + 0x524) as u32,
+        maker.model_transform_addr(),
     );
-    platform::write_u32(actor + 0xB0, position[1]);
-    platform::write_u32(actor + 0xAC, position[0]);
+    body.pos().set_y(f32::from_bits(position[1]));
+    body.pos().set_x(f32::from_bits(position[0]));
 }
 
 /// Three-state spawn timer of the `0x630`-byte actor.
@@ -359,34 +383,36 @@ pub unsafe fn fn_80a1b280(actor: usize) {
 /// established vector-length helper, and the dropped argument of
 /// `0x80A1B3F0` is restored here.
 pub unsafe fn fn_80a1b300(actor: usize) -> u32 {
+    let body = DBaseActor::at(actor);
+    let maker = DaEnBirikyuMaker::at(actor);
     let mut spawned = 0;
-    let state = platform::read_i32(actor + 0x610);
+    let state = maker.state();
     if state == 0 {
         let object = platform::in_frame(crate::platform::rel(0x80A1_B3F0u32), || fn_80a1b3f0(actor));
         if object != 0 {
             spawned = 1;
-            platform::write_u16(actor + 0x618, 0);
-            platform::write_u32(actor + 0x61C, platform::read_u32(crate::platform::rel(W100_DAT_80B2B580)));
+            maker.set_spawn_count(0);
+            maker.set_spawn_timer(f32::from_bits(platform::read_u32(crate::platform::rel(TIMER_ZERO))));
         }
     } else if state == 1 {
-        let count = platform::read_u16(actor + 0x618).wrapping_add(1);
-        platform::write_u16(actor + 0x618, count);
+        let count = maker.spawn_count().wrapping_add(1);
+        maker.set_spawn_count(count);
 
-        let delta = call1_ret_f32(W100_FN_801C14C0, (actor + 0xC4) as u32) as f64;
+        let delta = call1_ret_f32(PSVEC_MAG, body.pos_change().addr) as f64;
         // inferred: +0xC4 is the actor's velocity vector; its length is the
         // distance accumulated per frame.
-        let timer = (read_f32(actor + 0x61C) as f64 + delta) as f32;
-        platform::write_f32(actor + 0x61C, timer);
+        let timer = (maker.spawn_timer() as f64 + delta) as f32;
+        maker.set_spawn_timer(timer);
 
-        if read_f32(actor + 0x620) <= timer && platform::in_frame(crate::platform::rel(0x80A1_B3F0u32), || fn_80a1b3f0(actor)) != 0 {
+        if maker.spawn_period() <= timer && platform::in_frame(crate::platform::rel(0x80A1_B3F0u32), || fn_80a1b3f0(actor)) != 0 {
             spawned = 1;
-            platform::write_u16(actor + 0x61A, platform::read_u16(actor + 0x618));
+            maker.set_spawn_count_reload(maker.spawn_count());
         }
     } else {
-        let count = platform::read_u16(actor + 0x618).wrapping_sub(1);
-        platform::write_u16(actor + 0x618, count);
+        let count = maker.spawn_count().wrapping_sub(1);
+        maker.set_spawn_count(count);
         if count == 0 {
-            platform::write_u16(actor + 0x618, platform::read_u16(actor + 0x61A));
+            maker.set_spawn_count(maker.spawn_count_reload());
             if platform::in_frame(crate::platform::rel(0x80A1_B3F0u32), || fn_80a1b3f0(actor)) != 0 {
                 spawned = 1;
             }
@@ -423,19 +449,22 @@ pub unsafe fn fn_80a1b300(actor: usize) -> u32 {
 /// `0x80ABC610` and of the stored `+0x610` word are inferred from the call
 /// shape.
 pub unsafe fn fn_80a1b3f0(actor: usize) -> usize {
+    let fbase = FBase::at(actor);
+    let maker = DaEnBirikyuMaker::at(actor);
     let mut position = crate::platform::GuestLocal::at_frame(8, [
-        platform::read_u32(actor + 0x624),
-        platform::read_u32(actor + 0x628),
-        platform::read_u32(actor + 0x62C),
+        maker.spawn_point().x().to_bits(),
+        maker.spawn_point().y().to_bits(),
+        maker.spawn_point().z().to_bits(),
     ]);
     let object = call5(
-        FN_80064610,
+        D_ACTOR_CONSTRUCT,
         0x8E,
-        platform::read_u32(actor + 4) & 0x0701_0001,
+        fbase.params() & 0x0701_0001,
         position.as_mut_ptr() as u32,
         0,
         0,
     ) as usize;
+    let spawned = BirikyuMakerSpawn::at(object as usize);
 
     // inferred: id 0x8E is the projectile/child actor this enemy fires.
     if object != 0 {
@@ -444,7 +473,7 @@ pub unsafe fn fn_80a1b3f0(actor: usize) -> usize {
             object as u32,
             platform::read_u32(actor),
         );
-        platform::write_u32(object + 0x820, platform::read_u32(actor + 0x610));
+        spawned.set_parent_state(maker.state() as u32);
     }
     object
 }
@@ -472,7 +501,8 @@ pub unsafe fn fn_80a1b3f0(actor: usize) -> usize {
 /// high - the halfword offset, the `0xFFFF` compare and the tail target are
 /// literal; Ghidra prints only the `countLeadingZeros` and loses the mask.
 pub unsafe fn fn_80a1b2e0(this: usize) {
-    let marker = platform::read_u16(this + 0x616);
+    let maker = DaEnBirikyuMaker::at(this);
+    let marker = maker.active_slots_b();
     let mode = if marker == 0xFFFF { 1u32 } else { 0 };
-    let _ = call2(W140_FN_80064D10, this as u32, mode);
+    let _ = call2(D_ACTOR_DELETE_ACTOR, this as u32, mode);
 }

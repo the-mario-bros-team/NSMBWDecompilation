@@ -6,6 +6,8 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use super::common_ag::*;
+use crate::game::layouts::{AgOwnerChainNode, DActor, DBaseActor, DaEnBigTogetekkyu, FBase, TogetekkyuContact};
 
 
 /// Main per-frame handler of the `Wm_en_iron` actor.
@@ -42,41 +44,44 @@ use crate::game::enemies::*;
 /// medium - every branch, mask, table base and call is literal; the semantic
 /// role of the `0x15` action mask and of the `0x800957B0` probe is inferred.
 pub unsafe fn fn_80a14e80(this: usize) {
+    let act = DActor::at(this);
+    let body = DBaseActor::at(this);
+    let togetekkyu = DaEnBigTogetekkyu::at(this);
     // observed: 0x8006CD90 prints no argument for the same r3 reason.
-    call1(FN_8006CD90, this as u32);
-    call1(FN_8006CDE0, this as u32);
-    call1(FN_800955F0, this as u32);
+    call1(D_BASE_ACTOR_CALC_SPEED_X, this as u32);
+    call1(D_BASE_ACTOR_CALC_SPEED_Y, this as u32);
+    call1(D_EN_POS_MOVE, this as u32);
 
-    let gathered = call1(FN_80070CB0, (this + 0x1EC) as u32);
-    platform::write_u32(this + 0x560, gathered);
-    call1(FN_80072BC0, (this + 0x1EC) as u32);
+    let gathered = call1(D_BC_IS_FOOT, act.bc().addr);
+    togetekkyu.set_unk_560(gathered);
+    call1(D_BC_CHECK_FOOT_ENM, act.bc().addr);
 
-    if platform::read_u8(this + 0x564) != 0 {
+    if togetekkyu.latch() != 0 {
         let _ = call4_f64_f64_f64(
-            FN_800957B0,
+            D_EN_BOUND,
             read_f32(crate::platform::rel(DAT_80B2B104)) as f64,
             read_f32(crate::platform::rel(DAT_80B2B0E4)) as f64,
             read_f32(crate::platform::rel(DAT_80B2B108)) as f64,
             this as u32,
         );
         if read_f32(crate::platform::rel(DAT_80B2B0EC)) != crate::game::layouts::DBaseActor::at(this as usize).speed().y() {
-            platform::write_u8(this + 0x564, 0);
+            togetekkyu.set_latch(0);
         }
     }
 
     let wall = crate::game::layouts::DBaseActor::at(this as usize).pos().x() - crate::game::layouts::DBaseActor::at(this as usize).prev_pos().x() < read_f32(crate::platform::rel(DAT_80B2B0EC));
     crate::game::layouts::DActor::at(this as usize).set_facing(wall as u8);
 
-    if call1(FN_80070CB0, (this + 0x1EC) as u32) == 0 {
+    if call1(D_BC_IS_FOOT, act.bc().addr) == 0 {
         crate::game::layouts::DBaseActor::at(this as usize).set_accel(read_f32(crate::platform::rel(DAT_80B2B0EC)));
     } else {
-        if platform::read_u32(this + 0x560) == 0 {
+        if togetekkyu.unk_560() == 0 {
             let volume = fn_80a14de0(this);
             let mut position = crate::platform::GuestLocal::new( [0u8; 16]);
             call2(
-                FN_8006A4B0,
+                D_AUDIO_CVT_SND_OBJCT_POS,
                 position.as_mut_ptr() as u32,
-                (this + 0xAC) as u32,
+                body.pos().addr,
             );
             call5(
                 FN_80198FC0,
@@ -88,7 +93,7 @@ pub unsafe fn fn_80a14e80(this: usize) {
                 0,
             );
             platform::in_frame(crate::platform::rel(0x80A1_5260u32), || fn_80a15260(this));
-            platform::write_u8(this + 0x564, 1);
+            togetekkyu.set_latch(1);
         }
         if read_f32(crate::platform::rel(DAT_80B2B0EC)) != crate::game::layouts::DBaseActor::at(this as usize).speed().x() {
             platform::in_frame(crate::platform::rel(0x80A1_51F0u32), || fn_80a151f0(this));
@@ -98,20 +103,20 @@ pub unsafe fn fn_80a14e80(this: usize) {
     }
 
     if call2(
-        FN_8006EF40,
-        (this + 0x1EC) as u32,
+        D_BC_CHECK_HEAD,
+        act.bc().addr,
         crate::game::layouts::DActor::at(this as usize).bc().unk_88(),
     ) != 0
     {
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(crate::platform::rel(DAT_80B2B0EC)));
     }
-    call2(FN_8006FA40, (this + 0x1EC) as u32, 0);
-    call2(FN_8006FA40, (this + 0x56C) as u32, 0);
+    call2(D_BC_CHECK_WALL, act.bc().addr, 0);
+    call2(D_BC_CHECK_WALL, togetekkyu.aux_object_addr(), 0);
 
     let direction = crate::game::layouts::DActor::at(this as usize).facing() as u32;
     if crate::game::layouts::DActor::at(this as usize).bc().unk_88() & (0x15u32 << direction) != 0 {
-        if call1(FN_80070CB0, (this + 0x1EC) as u32) != 0 {
-            platform::write_u8(this + 0x564, 1);
+        if call1(D_BC_IS_FOOT, act.bc().addr) != 0 {
+            togetekkyu.set_latch(1);
         }
         fn_80a151e0();
         platform::in_frame(crate::platform::rel(0x80A1_5310u32), || fn_80a15310(this));
@@ -123,9 +128,9 @@ pub unsafe fn fn_80a14e80(this: usize) {
         let volume = fn_80a14de0(this);
         let mut position = crate::platform::GuestLocal::new( [0u8; 8]);
         call2(
-            FN_8006A4B0,
+            D_AUDIO_CVT_SND_OBJCT_POS,
             position.as_mut_ptr() as u32,
-            (this + 0xAC) as u32,
+            body.pos().addr,
         );
         call6(
             FN_801995A0,
@@ -168,23 +173,24 @@ pub unsafe fn fn_80a14e80(this: usize) {
 /// high - the size, vtable, sub-object offsets and cleared words are all
 /// literal.
 pub unsafe fn fn_80a14700() -> usize {
-    let base = call1(FN_801628C0, 0x798) as usize;
+    let base = call1(F_BASE_NW, 0x798) as usize;
+    let base_togetekkyu = DaEnBigTogetekkyu::at(base as usize);
     if base != 0 {
-        call1(FN_80094E80, base as u32);
-        platform::write_u32(base + 0x60, crate::platform::rel(VT_80B36040) as u32);
-        call1(FN_80069020, (base + 0x524) as u32);
-        platform::write_u32(base + 0x540, 0);
-        call1(FN_8016A2F0, (base + 0x544) as u32);
-        call1(FN_8006CF40, (base + 0x56C) as u32);
+        call1(D_EN_CT, base as u32);
+        platform::write_u32(base + VPTR, crate::platform::rel(VT_80B36040) as u32);
+        call1(D_HEAP_ALLOCATOR_CT, base_togetekkyu.model_loader_addr());
+        base_togetekkyu.set_model(0);
+        call1(SMDL_CT, base_togetekkyu.anim_holder_addr());
+        call1(D_BC_CT, base_togetekkyu.aux_object_addr());
 
-        let helper = base + 0x65C;
-        call1(FN_802D7AA0, helper as u32);
-        platform::write_u32(base + 0x770, 0);
-        platform::write_u32(base + 0x774, 0);
-        platform::write_u8(base + 0x778, 0);
-        platform::write_u8(base + 0x779, 0);
-        platform::write_u32(base + 0x77C, 0);
-        platform::write_u32(base + 0x780, 0);
+        let helper = base_togetekkyu.effect_helper_addr() as usize;
+        call1(EFFECT_CT, helper as u32);
+        base_togetekkyu.set_unk_770(0);
+        base_togetekkyu.set_unk_774(0);
+        base_togetekkyu.set_unk_778(0);
+        base_togetekkyu.set_unk_779(0);
+        base_togetekkyu.set_unk_77c(0);
+        base_togetekkyu.set_unk_780(0);
         // observed: -0x7FCD6764 is the temporary effect-helper vtable.
         platform::write_u32(helper, VT_8032989C as u32);
         let vtable = platform::read_u32(helper) as usize;
@@ -226,12 +232,15 @@ pub unsafe fn fn_80a14700() -> usize {
 /// medium - every call, lane and table index is literal; the roles of the
 /// duplicated scale/height pairs are inferred from the seed pattern.
 pub unsafe fn fn_80a147c0(this: usize) -> u32 {
+    let act = DActor::at(this);
+    let body = DBaseActor::at(this);
+    let togetekkyu = DaEnBigTogetekkyu::at(this);
     // observed: the export prints `FUN_80a149f0()` with no argument because
     // r3 still holds `this`; the Rust call passes it explicitly.
     platform::in_frame(crate::platform::rel(0x80A1_49F0u32), || fn_80a149f0(this));
 
     if platform::in_frame(crate::platform::rel(0x80A1_4A60u32), || fn_80a14a60(this)) == 0 {
-        call1(FN_80162510, this as u32);
+        call1(F_BASE_DELETE_REQUEST, this as u32);
         return 0;
     }
 
@@ -246,49 +255,48 @@ pub unsafe fn fn_80a147c0(this: usize) -> u32 {
     let height_seed = platform::read_u32(DAT_8042BB0C);
     let vertical = read_f32(crate::platform::rel(DAT_80B2B0E8)) + read_f32(DAT_8042BB08);
 
-    platform::write_u16(this + 0x102, 0);
-    platform::write_u16(this + 0x104, 0x2000);
-    platform::write_u32(this + 0xDC, zero_seed);
-    platform::write_u32(this + 0xE0, zero_seed);
-    platform::write_u32(this + 0xE4, zero_seed);
-    platform::write_u32(this + 0x320, base_seed);
-    platform::write_u32(this + 0x324, base_seed);
-    platform::write_u32(this + 0x318, left_seed);
-    platform::write_u32(this + 0x31C, left_seed);
-    platform::write_u32(this + 0x338, height_seed);
-    platform::write_u32(this + 0x33C, height_seed);
-    platform::write_f32(this + 0x340, vertical);
-    platform::write_f32(this + 0x344, vertical);
-    platform::write_u32(this + 0xD0, base_seed);
-    platform::write_u32(this + 0xD4, lateral_seed);
-    platform::write_u32(this + 0xD8, base_seed);
+    body.angle().set_y(0);
+    body.angle().set_z(0x2000);
+    body.scale().set_x(f32::from_bits(zero_seed));
+    body.scale().set_y(f32::from_bits(zero_seed));
+    body.scale().set_z(f32::from_bits(zero_seed));
+    act.visible_offset().set_x(f32::from_bits(base_seed));
+    act.visible_offset().set_y(f32::from_bits(base_seed));
+    act.visible_size().set_x(f32::from_bits(left_seed));
+    act.visible_size().set_y(f32::from_bits(left_seed));
+    act.set_unk_338(f32::from_bits(height_seed));
+    act.set_unk_33c(f32::from_bits(height_seed));
+    act.set_unk_340(vertical);
+    act.set_unk_344(vertical);
+    body.center_offset().set_x(f32::from_bits(base_seed));
+    body.center_offset().set_y(f32::from_bits(lateral_seed));
+    body.center_offset().set_z(f32::from_bits(base_seed));
 
     call3(
-        FN_8008C3E0,
-        (this + 0x148) as u32,
+        D_CC_SET,
+        act.cc().addr,
         this as u32,
         crate::platform::rel(0x80B2_B098),
     );
-    platform::write_u8(this + 0x1E6, 1);
-    call1(FN_8008C330, (this + 0x148) as u32);
+    act.cc().set_unk_9e(1);
+    call1(D_CC_ENTRY, act.cc().addr);
     call5(
-        FN_8006D090,
-        (this + 0x1EC) as u32,
+        D_BC_SET,
+        act.bc().addr,
         this as u32,
         crate::platform::rel(0x80B2_B078),
         crate::platform::rel(0x80B2_B068),
         crate::platform::rel(0x80B2_B088),
     );
-    call1(FN_80072BC0, (this + 0x1EC) as u32);
+    call1(D_BC_CHECK_FOOT_ENM, act.bc().addr);
 
-    let gathered = call1(FN_80070CB0, (this + 0x1EC) as u32);
-    platform::write_u32(this + 0x560, gathered);
-    let second = call1(FN_80070CB0, (this + 0x1EC) as u32);
-    platform::write_u8(this + 0x564, (second == 0) as u8);
+    let gathered = call1(D_BC_IS_FOOT, act.bc().addr);
+    togetekkyu.set_unk_560(gathered);
+    let second = call1(D_BC_IS_FOOT, act.bc().addr);
+    togetekkyu.set_latch((second == 0) as u8);
 
-    let vtable = platform::read_u32(this + 0x60) as usize;
     call2(
-        platform::read_u32(vtable + 0xD4) as usize,
+        vmethod(this, VPTR, 0xD4),
         this as u32,
         crate::platform::rel(DESC_80B6F258) as u32,
     );
@@ -319,34 +327,35 @@ pub unsafe fn fn_80a147c0(this: usize) -> u32 {
 /// high - the archive name, both node names, the holder offset and the six
 /// constructor arguments are literal.
 pub unsafe fn fn_80a14940(this: usize) {
+    let togetekkyu = DaEnBigTogetekkyu::at(this);
     call5(
-        FN_800690C0,
-        (this + 0x524) as u32,
+        D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
+        togetekkyu.model_loader_addr(),
         0xFFFF_FFFF,
         platform::read_u32(DAT_80377C48 as usize),
         0,
         0x20,
     );
     let model = call3(
-        FN_800DF180,
+        D_RES_GET_RES,
         platform::read_u32(DAT_8042A038) + 4,
         crate::platform::rel(STR_80B35FF0) as u32,
         crate::platform::rel(STR_80B35FDC) as u32,
     );
-    platform::write_u32(this + 0x540, model);
+    togetekkyu.set_model(model);
 
-    let mut body = crate::platform::GuestLocal::new( [call2(FN_80239E30, (this + 0x540) as u32, crate::platform::rel(STR_80B35FFC) as u32)]);
+    let mut body = crate::platform::GuestLocal::new( [call2(RES_FILE_GET_RES_MDL, (this + DaEnBigTogetekkyu::OFFSET_MODEL) as u32, crate::platform::rel(STR_80B35FFC) as u32)]);
     call6(
-        FN_8016A3A0,
-        (this + 0x544) as u32,
+        SMDL_CREATE,
+        togetekkyu.anim_holder_addr(),
         body.as_mut_ptr() as u32,
-        (this + 0x524) as u32,
+        togetekkyu.model_loader_addr(),
         0x20,
         1,
         0,
     );
-    call1(FN_80064BF0, (this + 0x544) as u32);
-    call1(FN_800690E0, (this + 0x524) as u32);
+    call1(D_ACTOR_SET_SOFT_LIGHT_MAP_OBJ, togetekkyu.anim_holder_addr());
+    call1(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, togetekkyu.model_loader_addr());
 }
 
 /// Chooses the actor's facing byte from the spawn flags.
@@ -372,13 +381,16 @@ pub unsafe fn fn_80a14940(this: usize) {
 /// # Confidence
 /// high - the mask, both constants and the helper branch are literal.
 pub unsafe fn fn_80a149f0(this: usize) {
-    let mode = (platform::read_u32(this + 4) >> 4) & 3;
+    let act = DActor::at(this);
+    let body = DBaseActor::at(this);
+    let fbase = FBase::at(this);
+    let mode = (fbase.params() >> 4) & 3;
     let facing = match mode {
         0 => 1,
         1 => 0,
-        _ => call2(FN_80096240, this as u32, (this + 0xAC) as u32) as u8,
+        _ => call2(D_EN_GET_PL_L_RFLAG, this as u32, body.pos().addr) as u8,
     };
-    platform::write_u8(this + 0x348, facing);
+    act.set_facing(facing);
 }
 
 /// Gate that decides whether the `Wm_en_iron` spawn may proceed.
@@ -410,6 +422,8 @@ pub unsafe fn fn_80a149f0(this: usize) {
 /// medium - the gate words, mask and comparison are literal; what the flag
 /// words at `0x8042A078` mean is not established.
 pub unsafe fn fn_80a14a60(this: usize) -> u32 {
+    let act = DActor::at(this);
+    let fbase = FBase::at(this);
     let allowed = platform::read_u8(DAT_80429D19) == 0
         || (platform::read_u32(platform::read_u32(DAT_8042A078) as usize + 4) & platform::read_u32(DAT_80429D24) == 0
             && platform::read_u32(platform::read_u32(DAT_8042A078) as usize) & platform::read_u32(DAT_80429D20) == 0);
@@ -417,14 +431,14 @@ pub unsafe fn fn_80a14a60(this: usize) -> u32 {
         return 0;
     }
 
-    if (platform::read_u32(this + 4) >> 8) & 1 == 0 {
+    if (fbase.params() >> 8) & 1 == 0 {
         return 1;
     }
 
     let mut contact = crate::platform::GuestLocal::new( [0f32; 4]);
-    let probe = call2(FN_80064740, this as u32, contact.as_mut_ptr() as u32);
+    let probe = call2(D_ACTOR_SEARCH_NEAR_PLAYER, this as u32, contact.as_mut_ptr() as u32);
     let below = (probe == 0 || contact[0] < read_f32(crate::platform::rel(DAT_80B2B0EC))) as u8;
-    if below == (platform::read_u8(this + 0x348) != 0) as u8 {
+    if below == (act.facing() != 0) as u8 {
         1
     } else {
         0
@@ -465,31 +479,34 @@ pub unsafe fn fn_80a14a60(this: usize) -> u32 {
 /// the meaning of the `0x80064A30` comparison byte are inferred from the
 /// `countLeadingZeros` form.
 pub unsafe fn fn_80a14b30(this: usize, _param_2: u32, info: usize) -> u32 {
-    let other = platform::read_u32(info + 4) as usize;
+    let act = DActor::at(this);
+    let body = DBaseActor::at(this);
+    let contact = TogetekkyuContact::at(info);
+    let togetekkyu = DaEnBigTogetekkyu::at(this);
+    let other = contact.other() as usize;
+    let other_fbase = FBase::at(other as usize);
+    let other_body = DBaseActor::at(other as usize);
     let comparison = call2_f64_f64(
-        FN_80064A30,
-        (read_f32(other + 0xAC) + read_f32(other + 0xD0)) as f64,
-        (read_f32(this + 0xAC) + read_f32(this + 0xD0)) as f64,
+        D_ACTOR_GET_TRG_TO_SRC_DIR_MAIN,
+        (other_body.pos().x() + other_body.center_offset().x()) as f64,
+        (body.pos().x() + body.center_offset().x()) as f64,
     );
 
-    if platform::read_u16(other + 8) == 0x5A {
+    if other_fbase.profile_name() == 0x5A {
         // observed: countLeadingZeros((uint)(0x80B2B0EC <= speed)) selects the
         // expected comparison byte; 1 is "negative", 0 is "positive".
-        let rising = (read_f32(this + 0xE8) >= read_f32(crate::platform::rel(DAT_80B2B0EC))) as u32;
+        let rising = (body.speed().x() >= read_f32(crate::platform::rel(DAT_80B2B0EC))) as u32;
         let expected = (rising.leading_zeros() >> 5) & 0xFF;
         if comparison & 0xFF == expected {
-            platform::write_f32(this + 0xE8, -read_f32(this + 0xE8));
-            platform::write_u8(
-                this + 0x348,
-                platform::read_u8(this + 0x348) ^ 1,
-            );
-            if platform::read_u32(this + 0x568) == 0 {
+            body.speed().set_x(-body.speed().x());
+            act.set_facing(act.facing() ^ 1);
+            if togetekkyu.pair_guard() == 0 {
                 let volume = fn_80a14de0(this);
                 let mut position = crate::platform::GuestLocal::new( [0u8; 8]);
                 call2(
-                    FN_8006A4B0,
+                    D_AUDIO_CVT_SND_OBJCT_POS,
                     position.as_mut_ptr() as u32,
-                    (this + 0xAC) as u32,
+                    body.pos().addr,
                 );
                 call5(
                     FN_80198FC0,
@@ -500,7 +517,7 @@ pub unsafe fn fn_80a14b30(this: usize, _param_2: u32, info: usize) -> u32 {
                     (volume as i16) as i32 as u32,
                     0,
                 );
-                platform::write_u32(this + 0x568, 1);
+                togetekkyu.set_pair_guard(1);
                 platform::write_u32(other + 0x568, 1);
             }
         }
@@ -531,7 +548,8 @@ pub unsafe fn fn_80a14b30(this: usize, _param_2: u32, info: usize) -> u32 {
 /// medium - the slot is literal; the export omits the argument because `r3`
 /// already holds the holder address.
 pub unsafe fn fn_80a14c90(this: usize) -> u32 {
-    let holder = this + 0x544;
+    let togetekkyu = DaEnBigTogetekkyu::at(this);
+    let holder = togetekkyu.anim_holder_addr() as usize;
     let vtable = platform::read_u32(holder) as usize;
     // observed: the export prints no argument; r3 still holds `holder`.
     call1(platform::read_u32(vtable + 0x14) as usize, holder as u32);
@@ -561,8 +579,9 @@ pub unsafe fn fn_80a14c90(this: usize) -> u32 {
 /// # Confidence
 /// high - both absolute values, the maximum and the scale are literal.
 pub unsafe fn fn_80a14de0(this: usize) -> i32 {
-    let mut magnitude = read_f32(this + 0xEC).abs();
-    let vertical = read_f32(this + 0xE8).abs();
+    let body = DBaseActor::at(this);
+    let mut magnitude = body.speed().y().abs();
+    let vertical = body.speed().x().abs();
     if magnitude <= vertical {
         magnitude = vertical;
     }
@@ -613,12 +632,14 @@ pub unsafe fn fn_80a151e0() {}
 /// high - the three position words, the slot offset and the effect name are
 /// literal.
 pub unsafe fn fn_80a151f0(this: usize) {
+    let body = DBaseActor::at(this);
+    let togetekkyu = DaEnBigTogetekkyu::at(this);
     let mut position = crate::platform::GuestLocal::new( [
-        platform::read_u32(this + 0xAC),
-        (read_f32(this + 0xB0) - read_f32(crate::platform::rel(DAT_80B2B120))).to_bits(),
+        body.pos().x().to_bits(),
+        (body.pos().y() - read_f32(crate::platform::rel(DAT_80B2B120))).to_bits(),
         platform::read_u32(crate::platform::rel(DAT_80B2B124)),
     ]);
-    let helper = this + 0x65C;
+    let helper = togetekkyu.effect_helper_addr() as usize;
     let vtable = platform::read_u32(helper) as usize;
     call6(
         platform::read_u32(vtable + 0xA0) as usize,
@@ -655,19 +676,21 @@ pub unsafe fn fn_80a151f0(this: usize) {
 /// medium - both names, the `0xC` selector and the payload words are literal;
 /// the meaning of `0x80070720`'s value is inferred.
 pub unsafe fn fn_80a15260(this: usize) {
+    let act = DActor::at(this);
+    let body = DBaseActor::at(this);
     let mut position = crate::platform::GuestLocal::new( [
-        platform::read_u32(this + 0xAC),
-        (read_f32(this + 0xB0) - read_f32(crate::platform::rel(DAT_80B2B120))).to_bits(),
+        body.pos().x().to_bits(),
+        (body.pos().y() - read_f32(crate::platform::rel(DAT_80B2B120))).to_bits(),
         platform::read_u32(crate::platform::rel(DAT_80B2B124)),
     ]);
     let mut filler = crate::platform::GuestLocal::new( [platform::read_u32(crate::platform::rel(DAT_80B2B128)); 3]);
-    let effect = if call1(FN_80070720, (this + 0x1EC) as u32) as u16 == 0xC {
+    let effect = if call1(D_BC_GET_FOOT_ATTR, act.bc().addr) as u16 == 0xC {
         crate::platform::rel(STR_80B36018)
     } else {
         crate::platform::rel(STR_80B3602C)
     };
     call5(
-        FN_8016C890,
+        M_EF_CREATE_EFFECT,
         effect as u32,
         0,
         position.as_mut_ptr() as u32,
@@ -699,26 +722,29 @@ pub unsafe fn fn_80a15260(this: usize) {
 /// # Confidence
 /// high - the index mask, the sign split and the scale are literal.
 pub unsafe fn fn_80a15310(this: usize) {
-    let offset = ((platform::read_u32(this + 4) >> 10) & 4) as usize;
+    let act = DActor::at(this);
+    let body = DBaseActor::at(this);
+    let fbase = FBase::at(this);
+    let offset = ((fbase.params() >> 10) & 4) as usize;
     let scale = read_f32(crate::platform::rel(DAT_80B2B130) + offset);
-    let facing = platform::read_u8(this + 0x348) ^ 1;
-    platform::write_u8(this + 0x348, facing);
+    let facing = act.facing() ^ 1;
+    act.set_facing(facing);
 
-    let magnitude = (read_f32(this + 0xE8) * scale).abs();
+    let magnitude = (body.speed().x() * scale).abs();
     if facing == 0 {
-        platform::write_f32(this + 0xE8, magnitude);
-        platform::write_f32(this + 0xF4, read_f32(this + 0xF4).abs());
+        body.speed().set_x(magnitude);
+        body.speed_target().set_x(body.speed_target().x().abs());
     } else {
-        platform::write_f32(this + 0xE8, -magnitude);
-        platform::write_f32(this + 0xF4, -read_f32(this + 0xF4).abs());
+        body.speed().set_x(-magnitude);
+        body.speed_target().set_x(-body.speed_target().x().abs());
     }
 
     let volume = fn_80a14de0(this);
     let mut position = crate::platform::GuestLocal::new( [0u8; 12]);
     call2(
-        FN_8006A4B0,
+        D_AUDIO_CVT_SND_OBJCT_POS,
         position.as_mut_ptr() as u32,
-        (this + 0xAC) as u32,
+        body.pos().addr,
     );
     call5(
         FN_80198FC0,
@@ -754,19 +780,20 @@ pub unsafe fn fn_80a15310(this: usize) {
 /// medium - the arithmetic and both data words are literal; the identity of
 /// `0x802BE470` is inferred from the absolute-value use.
 pub unsafe fn fn_80a153e0(this: usize) {
+    let body = DBaseActor::at(this);
     // observed: 0x801C1650 returns the squared distance in f1, and
     // 0x802BE470 (a square root) takes it straight from f1.
-    let squared = call2_ret_f32(FN_801C1650, (this + 0xAC) as u32, (this + 0xB8) as u32);
-    let sqrt = crate::platform::guest_fn!(FN_802BE470, fn(f32) -> f32);
+    let squared = call2_ret_f32(PSVEC_SQUARE_DISTANCE, body.pos().addr, body.prev_pos().addr);
+    let sqrt = crate::platform::guest_fn!(MATH_SQRT, fn(f32) -> f32);
 
     // observed: `fmuls f2,|root|,[0x80B2B108]` then `fmuls f0,[0x80B2B138],f2`.
     let wobble = (read_f32(crate::platform::rel(DAT_80B2B138))
         * (sqrt(squared).abs() * read_f32(crate::platform::rel(DAT_80B2B108)))) as i32 as i16;
-    let current = platform::read_u16(this + 0x104);
-    if read_f32(this + 0xAC) - read_f32(this + 0xB8) < read_f32(crate::platform::rel(DAT_80B2B0EC)) {
-        platform::write_u16(this + 0x104, current.wrapping_add(wobble as u16));
+    let current = body.angle().z() as u16;
+    if body.pos().x() - body.prev_pos().x() < read_f32(crate::platform::rel(DAT_80B2B0EC)) {
+        body.angle().set_z((current.wrapping_add(wobble as u16)) as i16);
     } else {
-        platform::write_u16(this + 0x104, current.wrapping_sub(wobble as u16));
+        body.angle().set_z((current.wrapping_sub(wobble as u16)) as i16);
     }
 }
 
@@ -796,29 +823,23 @@ pub unsafe fn fn_80a153e0(this: usize) {
 /// medium - both table bases and the index expressions are literal; the roles
 /// of the phase and the mode are inferred from their use.
 pub unsafe fn fn_80a15490(this: usize) {
-    let phase = call1(FN_80070760, (this + 0x1EC) as u32) as u8;
-    let _ = call1(FN_800707E0, (this + 0x1EC) as u32);
-    let mode = platform::read_u32(this + 4) & 3;
+    let act = DActor::at(this);
+    let body = DBaseActor::at(this);
+    let fbase = FBase::at(this);
+    let phase = call1(D_BC_GET_SAKA_TYPE, act.bc().addr) as u8;
+    let _ = call1(D_BC_GET_SAKA_DIR, act.bc().addr);
+    let mode = fbase.params() & 3;
 
-    platform::write_u32(
-        this + 0x11C,
-        platform::read_u32(crate::platform::rel(DAT_80B2B13C) + phase as usize * 4),
-    );
+    body.set_accel(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2B13C) + phase as usize * 4)));
 
     if mode == 0 {
         if phase != 0 {
-            let index = call1(FN_800707E0, (this + 0x1EC) as u32) as usize;
-            platform::write_u32(
-                this + 0xF4,
-                platform::read_u32(crate::platform::rel(DAT_80B2B0D8) + index * 4),
-            );
+            let index = call1(D_BC_GET_SAKA_DIR, act.bc().addr) as usize;
+            body.speed_target().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2B0D8) + index * 4)));
         }
     } else {
-        let direction = platform::read_u8(this + 0x348) as usize;
-        platform::write_u32(
-            this + 0xF4,
-            platform::read_u32(crate::platform::rel(TBL_80B2B0C0) + direction * 4 + mode as usize * 8),
-        );
+        let direction = act.facing() as usize;
+        body.speed_target().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(TBL_80B2B0C0) + direction * 4 + mode as usize * 8)));
     }
 }
 
@@ -851,9 +872,9 @@ pub unsafe fn fn_80a15490(this: usize) {
 /// high - the guard, both calls and the argument order are literal.
 pub unsafe fn fn_80a15870(descriptor: usize, mode: i32) -> u32 {
     if descriptor != 0 {
-        call2(FN_8015F800, descriptor as u32, 0);
+        call2(S_STATE_ID_DT, descriptor as u32, 0);
         if mode > 0 {
-            call1(FN_802B9280, descriptor as u32);
+            call1(DL, descriptor as u32);
         }
     }
     descriptor as u32
@@ -883,9 +904,9 @@ pub unsafe fn fn_80a15870(descriptor: usize, mode: i32) -> u32 {
 /// high - the instruction sequence is identical to [`fn_80a15870`].
 pub unsafe fn fn_80a158d0(descriptor: usize, mode: i32) -> u32 {
     if descriptor != 0 {
-        call2(FN_8015F800, descriptor as u32, 0);
+        call2(S_STATE_ID_DT, descriptor as u32, 0);
         if mode > 0 {
-            call1(FN_802B9280, descriptor as u32);
+            call1(DL, descriptor as u32);
         }
     }
     descriptor as u32
@@ -944,7 +965,7 @@ pub unsafe fn fn_80a15930() -> u32 {
 pub unsafe fn fn_80a15a20(node: usize) -> usize {
     let mut current = node;
     loop {
-        let child = platform::read_u32(current + 0x30) as usize;
+        let child = AgOwnerChainNode::at(current as usize).owner() as usize;
         let child_vtable = platform::read_u32(child) as usize;
         let probe = platform::read_u32(child_vtable + 0xC) as usize;
         if call1(probe, child as u32) != 0 {
@@ -981,7 +1002,7 @@ pub unsafe fn fn_80a15a20(node: usize) -> usize {
 /// `strcmp`, but the `+0x20` name accessor is inferred from the call shape.
 pub unsafe fn fn_80a15b00(name_object: usize, other: usize) -> bool {
     let mut tail = other as u32;
-    let colon = call2(FN_802E1C40, other as u32, 0x3A);
+    let colon = call2(STRRCHR, other as u32, 0x3A);
     if colon != 0 {
         tail = colon + 1;
     }
@@ -989,8 +1010,8 @@ pub unsafe fn fn_80a15b00(name_object: usize, other: usize) -> bool {
     let vtable = platform::read_u32(name_object) as usize;
     let get_name = platform::read_u32(vtable + 0x20) as usize;
     let own_name = call1(get_name, name_object as u32);
-    let own_colon = call2(FN_802E1C40, own_name, 0x3A);
-    call2(FN_802E1AB4, own_colon + 1, tail) == 0
+    let own_colon = call2(STRRCHR, own_name, 0x3A);
+    call2(STRCMP, own_colon + 1, tail) == 0
 }
 
 /// Deleting-destructor forwarder; the first of the block's two 48-byte thunks.

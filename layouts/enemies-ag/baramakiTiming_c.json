@@ -1,0 +1,18 @@
+{
+  "name": "baramakiTiming_c",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 2,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_2"
+    },
+    {
+      "offset": 4,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_4"
+    }
+  ]
+}

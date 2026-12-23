@@ -8,6 +8,28 @@
 use crate::game::bases::*;
 
 
+use super::common_ag::*;
+use crate::game::layouts::{CheepPanelStageView, DActor, DBaseActor, DaWakiPukuPuku};
+
+/// Class vtable installed at +0x60 by fn_8074c0b0.
+const CLASS_VT: usize = 0x8081_18B0;
+/// Float 0.0, the frame-local X origin of the portrait (fn_8074c540).
+const ZERO: usize = 0x807C_E624;
+/// Float 1500.0, the fixed depth of the portrait quad (fn_8074c540, fn_8074c3d0).
+const PORTRAIT_DEPTH: usize = 0x807C_E628;
+/// Float -0.5: a player timer at or below this suppresses the variant draw (fn_8074c3d0, fn_8074c540).
+const DRAW_SUPPRESS_LIMIT: usize = 0x807C_E62C;
+/// Float 8.0 added to the camera base position (fn_8074c3d0).
+const PORTRAIT_OFFSET: usize = 0x807C_E630;
+/// Float 16.0, the spacing between the eight random portrait rows (fn_8074c3d0).
+const ROW_SPACING: usize = 0x807C_E634;
+/// Float 32.0, subtracted below the camera floor for the portrait row (fn_8074c3d0).
+const ROW_BOTTOM_OFFSET: usize = 0x807C_E638;
+/// Float 0.0625 scaling the camera +0x44 value into the slot count (fn_8074c540).
+const SLOT_COUNT_SCALE: usize = 0x807C_E648;
+/// Four u16 re-arm delays; one is picked at random into state_delay (fn_8074cba0).
+const STATE_DELAY_TABLE: usize = 0x807C_E658;
+
 /// Ticks the four-slot join panel: travel tracking, re-arm, selection, redraw.
 ///
 /// Ages the `+0x42E` state delay, accumulates each player's backward travel into
@@ -43,12 +65,12 @@ use crate::game::bases::*;
 /// `0x8074C280` (player-in-rectangle) are named by address only.
 pub unsafe fn fn_8074cba0(this: usize) {
     // 1. State gate: age +0x42E only while the panel is waiting.
-    if crate::game::layouts::DaWakiPukuPuku::at(this as usize).unk_420() != 0 {
+    if crate::game::layouts::DaWakiPukuPuku::at(this as usize).state() != 0 {
         let mut aged = false;
-        if crate::game::layouts::DaWakiPukuPuku::at(this as usize).unk_420() == 1 {
-            let delay = crate::game::layouts::DaWakiPukuPuku::at(this as usize).unk_42e();
+        if crate::game::layouts::DaWakiPukuPuku::at(this as usize).state() == 1 {
+            let delay = crate::game::layouts::DaWakiPukuPuku::at(this as usize).state_delay();
             if delay != 0 {
-                crate::game::layouts::DaWakiPukuPuku::at(this as usize).set_unk_42e(delay - 1);
+                crate::game::layouts::DaWakiPukuPuku::at(this as usize).set_state_delay(delay - 1);
                 aged = true;
             }
         }
@@ -64,12 +86,12 @@ pub unsafe fn fn_8074cba0(this: usize) {
     for i in 0..4usize {
         let player = abi_call1!(0x8005_F900, i as u32);
         if player != 0 {
-            let x = platform::read_f32(player as usize + 0xAC);
-            let d = x - platform::read_f32(this + 0x3F8 + i * 4);
+            let x = DBaseActor::at(player as usize).pos().x();
+            let d = x - platform::read_f32(this + DaWakiPukuPuku::OFFSET_ANCHOR_0 + i * 4);
             // observed: `fcmpo` + `cror 2,1,2` + `bne` takes the store when
             // `d < 0.0` (or unordered), which Ghidra prints as `d < 0.0`.
             if !(d >= 0.0) {
-                platform::write_f32(this + 0x3F8 + i * 4, x);
+                platform::write_f32(this + DaWakiPukuPuku::OFFSET_ANCHOR_0 + i * 4, x);
             } else {
                 abi_call2!(crate::platform::rel(0x8074_C990), this, player);
                 any = true;
@@ -79,26 +101,26 @@ pub unsafe fn fn_8074cba0(this: usize) {
 
     // 3. Net effect: +0x42A is unchanged when a slot moved, else +1 then -1.
     if !any {
-        crate::game::layouts::DaWakiPukuPuku::at(this as usize).set_unk_42a(crate::game::layouts::DaWakiPukuPuku::at(this as usize).unk_42a() + 1);
+        crate::game::layouts::DaWakiPukuPuku::at(this as usize).set_countdown(crate::game::layouts::DaWakiPukuPuku::at(this as usize).countdown() + 1);
     }
     // observed: the +0x431 byte is loaded and compared with 6 twice at
     // 0x8074CC8C/0x8074CC94 and neither result is used (dead pair).
-    if crate::game::layouts::DaWakiPukuPuku::at(this as usize).unk_42a() != 0 {
-        crate::game::layouts::DaWakiPukuPuku::at(this as usize).set_unk_42a(crate::game::layouts::DaWakiPukuPuku::at(this as usize).unk_42a() - 1);
+    if crate::game::layouts::DaWakiPukuPuku::at(this as usize).countdown() != 0 {
+        crate::game::layouts::DaWakiPukuPuku::at(this as usize).set_countdown(crate::game::layouts::DaWakiPukuPuku::at(this as usize).countdown() - 1);
     }
 
     // 4. Re-arm when the countdown reaches zero.
-    if crate::game::layouts::DaWakiPukuPuku::at(this as usize).unk_42a() == 0 {
-        if crate::game::layouts::DaWakiPukuPuku::at(this as usize).unk_431() != 6 {
+    if crate::game::layouts::DaWakiPukuPuku::at(this as usize).countdown() == 0 {
+        if crate::game::layouts::DaWakiPukuPuku::at(this as usize).mode() != 6 {
             let extra = abi_call1!(0x800B_2EE0, 64) as u16;
-            crate::game::layouts::DaWakiPukuPuku::at(this as usize).set_unk_42a(extra.wrapping_add(320));
+            crate::game::layouts::DaWakiPukuPuku::at(this as usize).set_countdown(extra.wrapping_add(320));
         } else {
             let extra = abi_call1!(0x800B_2EE0, 32) as u16;
-            crate::game::layouts::DaWakiPukuPuku::at(this as usize).set_unk_42a(extra.wrapping_add(576));
+            crate::game::layouts::DaWakiPukuPuku::at(this as usize).set_countdown(extra.wrapping_add(576));
         }
 
         for k in 0..4usize {
-            platform::write_f32(this + 0x408 + k * 4, 0.0);
+            platform::write_f32(this + DaWakiPukuPuku::OFFSET_TRAVEL_0 + k * 4, 0.0);
         }
 
         let mut found = false;
@@ -112,8 +134,8 @@ pub unsafe fn fn_8074cba0(this: usize) {
             if player != 0 && abi_call2!(crate::platform::rel(0x8074_C280), this, player) != 0 {
                 candidate = player;
                 found = true;
-                if crate::game::layouts::DaWakiPukuPuku::at(this as usize).unk_41c() != slot as u32 {
-                    crate::game::layouts::DaWakiPukuPuku::at(this as usize).set_unk_41c(slot as u32);
+                if crate::game::layouts::DaWakiPukuPuku::at(this as usize).selected_slot() != slot as u32 {
+                    crate::game::layouts::DaWakiPukuPuku::at(this as usize).set_selected_slot(slot as u32);
                     break;
                 }
             }
@@ -126,17 +148,17 @@ pub unsafe fn fn_8074cba0(this: usize) {
         // no-op because both registers hold the same player.
         let featured = candidate;
 
-        if crate::game::layouts::DaWakiPukuPuku::at(this as usize).unk_431() != 6 {
-            let state = if crate::game::layouts::DaWakiPukuPuku::at(this as usize).unk_42c() & 7 == 5 { 2 } else { 1 };
-            crate::game::layouts::DaWakiPukuPuku::at(this as usize).set_unk_420(state);
+        if crate::game::layouts::DaWakiPukuPuku::at(this as usize).mode() != 6 {
+            let state = if crate::game::layouts::DaWakiPukuPuku::at(this as usize).frame_counter() & 7 == 5 { 2 } else { 1 };
+            crate::game::layouts::DaWakiPukuPuku::at(this as usize).set_state(state);
         } else {
-            let state = if crate::game::layouts::DaWakiPukuPuku::at(this as usize).unk_42c() & 7 == 5 { 2 } else { 3 };
-            crate::game::layouts::DaWakiPukuPuku::at(this as usize).set_unk_420(state);
+            let state = if crate::game::layouts::DaWakiPukuPuku::at(this as usize).frame_counter() & 7 == 5 { 2 } else { 3 };
+            crate::game::layouts::DaWakiPukuPuku::at(this as usize).set_state(state);
         }
-        crate::game::layouts::DaWakiPukuPuku::at(this as usize).set_unk_426(0);
-        crate::game::layouts::DaWakiPukuPuku::at(this as usize).set_unk_428(0);
+        crate::game::layouts::DaWakiPukuPuku::at(this as usize).set_slot_mask_a(0);
+        crate::game::layouts::DaWakiPukuPuku::at(this as usize).set_slot_mask_b(0);
         let index = abi_call1!(0x800B_2EE0, 4) as usize;
-        crate::game::layouts::DaWakiPukuPuku::at(this as usize).set_unk_42e(platform::read_u16(crate::platform::rel(0x807C_E658) + index * 2));
+        crate::game::layouts::DaWakiPukuPuku::at(this as usize).set_state_delay(platform::read_u16(crate::platform::rel(STATE_DELAY_TABLE) + index * 2));
         abi_call3!(crate::platform::rel(0x8074_C540), this, featured, 0);
     }
 }
@@ -181,8 +203,8 @@ pub unsafe fn fn_8074ca70(this: usize) {
         if player != 0 && platform::in_frame(crate::platform::rel(0x8074_C280u32), || fn_8074c280(this, player)) != 0 {
             found = true;
             last = player;
-            if crate::game::layouts::DaWakiPukuPuku::at(this as usize).unk_41c() != index {
-                crate::game::layouts::DaWakiPukuPuku::at(this as usize).set_unk_41c(index);
+            if crate::game::layouts::DaWakiPukuPuku::at(this as usize).selected_slot() != index {
+                crate::game::layouts::DaWakiPukuPuku::at(this as usize).set_selected_slot(index);
                 break;
             }
         }
@@ -193,12 +215,12 @@ pub unsafe fn fn_8074ca70(this: usize) {
         return;
     }
 
-    let countdown = crate::game::layouts::DaWakiPukuPuku::at(this as usize).unk_42a();
+    let countdown = crate::game::layouts::DaWakiPukuPuku::at(this as usize).countdown();
     if countdown != 0 {
-        crate::game::layouts::DaWakiPukuPuku::at(this as usize).set_unk_42a(countdown - 1);
+        crate::game::layouts::DaWakiPukuPuku::at(this as usize).set_countdown(countdown - 1);
     }
-    if crate::game::layouts::DaWakiPukuPuku::at(this as usize).unk_42a() == 0 {
-        crate::game::layouts::DaWakiPukuPuku::at(this as usize).set_unk_42a(0x1F);
+    if crate::game::layouts::DaWakiPukuPuku::at(this as usize).countdown() == 0 {
+        crate::game::layouts::DaWakiPukuPuku::at(this as usize).set_countdown(0x1F);
         let slot = platform::in_frame(crate::platform::rel(0x8074_C350u32), || fn_8074c350(this));
         if slot < 2 {
             platform::in_frame(crate::platform::rel(0x8074_C3D0u32), || fn_8074c3d0(this, last, slot as u32));
@@ -235,7 +257,7 @@ pub unsafe fn fn_8074c0b0() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x438) as usize;
     if object != 0 {
         abi_call1!(0x8006_6FC0, object);
-        platform::write_u32(object + 0x60, crate::platform::rel(0x8081_18B0));
+        platform::write_u32(object + VPTR, crate::platform::rel(CLASS_VT as u32));
     }
     object
 }
@@ -267,11 +289,13 @@ pub unsafe fn fn_8074c0b0() -> usize {
 /// high - the four-slot scan, the byte compare and the release call are
 /// literal.
 pub unsafe fn fn_8074c1f0(actor: usize) {
-    let character = platform::read_u8(actor + 0x349);
+    let act = DActor::at(actor);
+    let character = act.unk_349();
     let mut duplicate = false;
     for index in 0..4u32 {
         let other = abi_call1!(0x8005_F900, index) as usize;
-        if other != 0 && platform::read_u8(other + 0x349) == character {
+        let other_act = DActor::at(other as usize);
+        if other != 0 && other_act.unk_349() == character {
             duplicate = true;
         }
     }
@@ -310,16 +334,18 @@ pub unsafe fn fn_8074c1f0(actor: usize) {
 /// medium - all four comparisons are literal; the rectangle field roles are
 /// inferred from the twin bodies [`fn_80749510`] and [`fn_8074b770`].
 pub unsafe fn fn_8074c280(actor: usize, player: usize) -> u32 {
+    let panel_obj = DaWakiPukuPuku::at(actor);
+    let player_body = DBaseActor::at(player);
     let mut rect = crate::platform::GuestLocal::new( [0f32; 4]);
     abi_call3!(
         0x8008_E890,
         stage_view(),
-        platform::read_u8(actor + 0x433) as u32,
+        panel_obj.player_index() as u32,
         rect.as_mut_ptr() as u32
     );
 
-    let x = platform::read_f32(player + 0xAC);
-    let y = platform::read_f32(player + 0xB0);
+    let x = player_body.pos().x();
+    let y = player_body.pos().y();
     if x < rect[0] || rect[0] + rect[2] < x || y < rect[1] - rect[3] || rect[1] < y {
         0
     } else {
@@ -358,7 +384,7 @@ pub unsafe fn fn_8074c350(actor: usize) -> i32 {
     let mut count = 0i32;
     let mut slot = actor;
     loop {
-        let stored = platform::read_u32(slot + 0x3D0);
+        let stored = platform::read_u32(slot + DaWakiPukuPuku::OFFSET_SPRITE_0);
         if stored == 0 {
             return count;
         }
@@ -375,7 +401,7 @@ pub unsafe fn fn_8074c350(actor: usize) -> i32 {
         }
     }
 
-    platform::write_u32(actor + count as usize * 4 + 0x3D0, 0);
+    platform::write_u32(actor + count as usize * 4 + DaWakiPukuPuku::OFFSET_SPRITE_0, 0);
     count
 }
 
@@ -419,15 +445,17 @@ pub unsafe fn fn_8074c350(actor: usize) -> i32 {
 /// the draw argument (not bit 0), and the draw path returns `0` after the LCG
 /// read rather than before it.
 pub unsafe fn fn_8074c540(this: usize, player: usize) -> u32 {
+    let player_act = DActor::at(player);
+    let player_body = DBaseActor::at(player);
     // observed: frame-local position starts at (0.0, 0.0, 1500.0).
-    let mut x = platform::read_f32(crate::platform::rel(0x807C_E624)); // 0.0
+    let mut x = platform::read_f32(crate::platform::rel(ZERO)); // 0.0
     // unknown: 0x807CE628 is 1500.0, the fixed depth of the portrait quad.
-    let depth = platform::read_f32(crate::platform::rel(0x807C_E628));
+    let depth = platform::read_f32(crate::platform::rel(PORTRAIT_DEPTH));
 
     // Slot A: random index into the 4-bit mask at +0x426, walked down to the
     // lowest set bit with a wrap to 3.
     let mut slot_a = abi_call1!(0x800B_2EE0, 4u32) as u8;
-    let mask_a = crate::game::layouts::DaWakiPukuPuku::at(this as usize).unk_426();
+    let mask_a = crate::game::layouts::DaWakiPukuPuku::at(this as usize).slot_mask_a();
     if (mask_a & (1u16 << slot_a)) != 0 {
         for _ in 0..5 {
             slot_a = slot_a.wrapping_sub(1);
@@ -442,9 +470,10 @@ pub unsafe fn fn_8074c540(this: usize, player: usize) -> u32 {
 
     // Slot B: the horizontal count is the camera's +0x44 scaled by 0.0625.
     let screen = platform::read_u32(0x8042_9E00) as usize;
-    let count = (platform::read_f32(screen + 0x44) * platform::read_f32(crate::platform::rel(0x807C_E648))) as i32;
+    let screen_stage = CheepPanelStageView::at(screen as usize);
+    let count = (screen_stage.unk_44() * platform::read_f32(crate::platform::rel(SLOT_COUNT_SCALE))) as i32;
     let mut slot_b = abi_call1!(0x800B_2EE0, count) as u8;
-    let mask_b = crate::game::layouts::DaWakiPukuPuku::at(this as usize).unk_428();
+    let mask_b = crate::game::layouts::DaWakiPukuPuku::at(this as usize).slot_mask_b();
     if (mask_b & (1u16 << slot_b)) != 0 {
         slot_b = slot_b.wrapping_sub(1);
         if (slot_b as i8) < 0 {
@@ -468,21 +497,21 @@ pub unsafe fn fn_8074c540(this: usize, player: usize) -> u32 {
         }
     }
 
-    let mode_byte = crate::game::layouts::DaWakiPukuPuku::at(this as usize).unk_431();
+    let mode_byte = crate::game::layouts::DaWakiPukuPuku::at(this as usize).mode();
     let mut use_base = false;
     let mut draw = false;
     if mode_byte == 6 {
-        draw = platform::read_f32(player + 0x10C) <= platform::read_f32(crate::platform::rel(0x807C_E62C));
+        draw = player_body.forward_speed() <= platform::read_f32(crate::platform::rel(DRAW_SUPPRESS_LIMIT));
         use_base = true;
-    } else if platform::read_u8(player + 0x348) == 0 {
+    } else if player_act.facing() == 0 {
         use_base = true;
     } else {
-        x = (platform::read_f32(screen + 0x38) - 16.0) - 16.0 * slot_a as f32;
+        x = (screen_stage.unk_38() - 16.0) - 16.0 * slot_a as f32;
     }
     if use_base {
         // observed: `0x8074C770` adds `+0x38 + +0x40` first, then `8.0`
         // (`0x8074C780`), then `16 * slot` (`0x8074C788`).
-        x = (platform::read_f32(screen + 0x38) + platform::read_f32(screen + 0x40) + 8.0)
+        x = (screen_stage.unk_38() + screen_stage.unk_40() + 8.0)
             + 16.0 * slot_a as f32;
     }
 
@@ -494,7 +523,7 @@ pub unsafe fn fn_8074c540(this: usize, player: usize) -> u32 {
     let mut mode = 0u32;
     if !draw {
         mode = 1;
-        let state = crate::game::layouts::DaWakiPukuPuku::at(this as usize).unk_420();
+        let state = crate::game::layouts::DaWakiPukuPuku::at(this as usize).state();
         if state == 1 {
             mode = 0;
         } else if state == 2 {
@@ -503,7 +532,7 @@ pub unsafe fn fn_8074c540(this: usize, player: usize) -> u32 {
     }
 
     // Walk the nine-bit confirmed mask down from two below the random index.
-    let confirmed = crate::game::layouts::DaWakiPukuPuku::at(this as usize).unk_422();
+    let confirmed = crate::game::layouts::DaWakiPukuPuku::at(this as usize).confirmed_mask();
     if !draw && (confirmed & (1u16 << slot_c)) != 0 {
         slot_c = slot_c.wrapping_sub(2);
         if (slot_c as i8) < 0 {
@@ -520,15 +549,15 @@ pub unsafe fn fn_8074c540(this: usize, player: usize) -> u32 {
         }
     }
 
-    crate::game::layouts::DaWakiPukuPuku::at(this as usize).set_unk_426(mask_a | (1u16 << slot_a));
-    crate::game::layouts::DaWakiPukuPuku::at(this as usize).set_unk_428(mask_b | (1u16 << slot_b));
-    crate::game::layouts::DaWakiPukuPuku::at(this as usize).set_unk_422(confirmed | (1u16 << slot_c));
+    crate::game::layouts::DaWakiPukuPuku::at(this as usize).set_slot_mask_a(mask_a | (1u16 << slot_a));
+    crate::game::layouts::DaWakiPukuPuku::at(this as usize).set_slot_mask_b(mask_b | (1u16 << slot_b));
+    crate::game::layouts::DaWakiPukuPuku::at(this as usize).set_confirmed_mask(confirmed | (1u16 << slot_c));
 
-    let y = (platform::read_f32(screen + 0x3C) - 16.0 * slot_b as f32) - 32.0;
+    let y = (screen_stage.unk_3c() - 16.0 * slot_b as f32) - 32.0;
     let position = crate::platform::GuestLocal::at_frame(8, [x, y, depth]);
     // observed: (mode << 12) | (use_base << 31) | mode byte.
     let draw_arg =
-        (mode << 12) | ((use_base as u32) << 31) | crate::game::layouts::DaWakiPukuPuku::at(this as usize).unk_431() as u32;
+        (mode << 12) | ((use_base as u32) << 31) | crate::game::layouts::DaWakiPukuPuku::at(this as usize).mode() as u32;
     abi_call5!(
         0x8006_4610,
         159u32,
@@ -538,21 +567,21 @@ pub unsafe fn fn_8074c540(this: usize, player: usize) -> u32 {
         0u32
     );
 
-    let state = crate::game::layouts::DaWakiPukuPuku::at(this as usize).unk_420();
+    let state = crate::game::layouts::DaWakiPukuPuku::at(this as usize).state();
     if state != 0 {
-        crate::game::layouts::DaWakiPukuPuku::at(this as usize).set_unk_420(state - 1);
+        crate::game::layouts::DaWakiPukuPuku::at(this as usize).set_state(state - 1);
     }
     // observed: `r3` is overwritten at `0x8074C924` (the pre-decrement `+0x420`
     // halfword) and, on the zero arm, at `0x8074C948` (the old `+0x42C`); that
     // is what the epilogue returns, not `0x80064610`'s result.
     let mut tail = state as u32;
-    if crate::game::layouts::DaWakiPukuPuku::at(this as usize).unk_420() == 0 {
-        let frame = crate::game::layouts::DaWakiPukuPuku::at(this as usize).unk_42c();
-        let toggle = (crate::game::layouts::DaWakiPukuPuku::at(this as usize).unk_424() + 1) & 1;
-        crate::game::layouts::DaWakiPukuPuku::at(this as usize).set_unk_42c(frame.wrapping_add(1));
-        crate::game::layouts::DaWakiPukuPuku::at(this as usize).set_unk_424(toggle);
+    if crate::game::layouts::DaWakiPukuPuku::at(this as usize).state() == 0 {
+        let frame = crate::game::layouts::DaWakiPukuPuku::at(this as usize).frame_counter();
+        let toggle = (crate::game::layouts::DaWakiPukuPuku::at(this as usize).toggle() + 1) & 1;
+        crate::game::layouts::DaWakiPukuPuku::at(this as usize).set_frame_counter(frame.wrapping_add(1));
+        crate::game::layouts::DaWakiPukuPuku::at(this as usize).set_toggle(toggle);
         if toggle == 0 {
-            crate::game::layouts::DaWakiPukuPuku::at(this as usize).set_unk_422(0);
+            crate::game::layouts::DaWakiPukuPuku::at(this as usize).set_confirmed_mask(0);
         }
         tail = frame as u32;
     }
@@ -630,11 +659,14 @@ pub unsafe fn fn_8074d040(state: usize, free: i32) -> usize {
 /// `cror`/`bc` folding of `player[+0x10C] <= -0.5` are literal; the draw-flag
 /// packing was cross-checked against [`fn_8074c540`].
 pub unsafe fn fn_8074c3d0(panel: usize, player: usize, slot: u32) {
+    let panel_panel_obj = DaWakiPukuPuku::at(panel);
+    let player_body = DBaseActor::at(player);
     let camera = platform::read_u32(0x8042_9E00) as usize;
+    let camera_stage = CheepPanelStageView::at(camera as usize);
 
     // observed: `cror cr0.EQ,cr0.LT,cr0.EQ` folds `player[+0x10C] <= -0.5`;
     // that state suppresses the variant draw.
-    let drawn = platform::read_f32(player + 0x10C) <= platform::read_f32(crate::platform::rel(0x807C_E62C));
+    let drawn = player_body.forward_speed() <= platform::read_f32(crate::platform::rel(DRAW_SUPPRESS_LIMIT));
     let variant = if drawn {
         0u32
     } else {
@@ -642,26 +674,26 @@ pub unsafe fn fn_8074c3d0(panel: usize, player: usize, slot: u32) {
     };
 
     // observed: `fadds` then `fadds`; two rounded adds, not a folded constant.
-    let x = platform::read_f32(crate::platform::rel(0x807C_E630))
-        + (platform::read_f32(camera + 0x38) + platform::read_f32(camera + 0x40));
-    let depth = platform::read_f32(crate::platform::rel(0x807C_E628)); // 1500.0
+    let x = platform::read_f32(crate::platform::rel(PORTRAIT_OFFSET))
+        + (camera_stage.unk_38() + camera_stage.unk_40());
+    let depth = platform::read_f32(crate::platform::rel(PORTRAIT_DEPTH)); // 1500.0
 
-    let y = if platform::read_u8(panel + 0x430) == 0 {
+    let y = if panel_panel_obj.armed() == 0 {
         let mut index = abi_call1!(0x800B_2EE0, 8u32);
-        if platform::read_u32(panel + 0x418) == index {
+        if panel_panel_obj.row_latch() == index {
             index = (index + 2) & 7;
         }
-        platform::write_u32(panel + 0x418, index);
+        panel_panel_obj.set_row_latch(index);
         // observed: unsigned `index` widens through the `2^52` magic, then
         // `16.0 * index` and a final `- 32.0`.
-        (platform::read_f32(camera + 0x3C) - platform::read_f32(crate::platform::rel(0x807C_E634)) * index as f32)
-            - platform::read_f32(crate::platform::rel(0x807C_E638))
+        (camera_stage.unk_3c() - platform::read_f32(crate::platform::rel(ROW_SPACING)) * index as f32)
+            - platform::read_f32(crate::platform::rel(ROW_BOTTOM_OFFSET))
     } else {
-        platform::read_f32(crate::platform::rel(0x807C_E630)) + platform::read_f32(player + 0xB0)
+        platform::read_f32(crate::platform::rel(PORTRAIT_OFFSET)) + player_body.pos().y()
     };
 
     let position = crate::platform::GuestLocal::at_frame(8, [x, y, depth]);
-    let draw_arg = platform::read_u8(panel + 0x431) as u32 | (variant << 12) | 0x8000_0000;
+    let draw_arg = panel_panel_obj.mode() as u32 | (variant << 12) | 0x8000_0000;
     // observed: `rlwinm r0,r30,12,0,19` + `oris 0x8000` = bit 31 plus bits 12+.
     let created = abi_call5!(
         0x8006_4610,
@@ -673,7 +705,7 @@ pub unsafe fn fn_8074c3d0(panel: usize, player: usize, slot: u32) {
     );
     if created != 0 {
         platform::write_u32(
-            panel + slot as usize * 4 + 0x3D0,
+            panel + slot as usize * 4 + DaWakiPukuPuku::OFFSET_SPRITE_0,
             platform::read_u32(created as usize),
         );
     }
@@ -707,16 +739,17 @@ pub unsafe fn fn_8074c3d0(panel: usize, player: usize, slot: u32) {
 /// high - the `lbz`/`extsb` pair at `0x8074C9C4` makes the index a signed byte,
 /// and the `fsubs`/`fabs`/`fadds` sequence is literal.
 pub unsafe fn fn_8074c990(this: usize, player: usize) {
+    let player_body = DBaseActor::at(player);
     // observed: the byte returned through slot +0x6C is sign-extended by extsb.
     let slot = platform::read_u8(actor_method0(player, 0x6C) as usize) as i8;
     let base = (this as isize + slot as isize * 4) as usize;
 
     if platform::in_frame(crate::platform::rel(0x8074_C280u32), || fn_8074c280(this, player)) != 0 {
-        let travel = (platform::read_f32(base + 0x3F8) - platform::read_f32(player + 0xAC)).abs();
-        platform::write_f32(base + 0x408, platform::read_f32(base + 0x408) + travel);
+        let travel = (platform::read_f32(base + DaWakiPukuPuku::OFFSET_ANCHOR_0) - player_body.pos().x()).abs();
+        platform::write_f32(base + DaWakiPukuPuku::OFFSET_TRAVEL_0, platform::read_f32(base + DaWakiPukuPuku::OFFSET_TRAVEL_0) + travel);
     }
 
-    platform::write_u32(base + 0x3F8, platform::read_u32(player + 0xAC));
+    platform::write_u32(base + DaWakiPukuPuku::OFFSET_ANCHOR_0, player_body.pos().x().to_bits());
 }
 
 /// Forwards both register arguments to the interface embedded at

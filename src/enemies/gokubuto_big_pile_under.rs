@@ -6,6 +6,8 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use super::common_ag::*;
+use crate::game::layouts::{AgOwnerChainNode, DBaseActor, DaEnGokubutoBigPileUnder, FBase, GokubutoUnderVec3};
 
 
 /// Allocates and constructs the first `daikonbouBig` actor.
@@ -35,29 +37,30 @@ use crate::game::enemies::*;
 /// explicit; the class label is inferred from the model bound by
 /// [`fn_80a69270`].
 pub unsafe fn fn_80a69190() -> usize {
-    let actor = call1(FN_801628C0, 0x6A8) as usize;
+    let actor = call1(F_BASE_NW, 0x6A8) as usize;
+    let pile = DaEnGokubutoBigPileUnder::at(actor as usize);
     if actor != 0 {
-        call1(FN_80094E80, actor as u32);
-        platform::write_u32(actor + 0x60, DAT_80305F10 as u32);
-        call1(FN_80069020, (actor + 0x524) as u32);
-        platform::write_u32(actor + 0x540, 0);
-        call1(FN_80169CD0, (actor + 0x544) as u32);
-        platform::write_u32(actor + 0x584, 0);
-        platform::write_u32(actor + 0x588, DAT_803295D8 as u32);
-        platform::write_u32(actor + 0x58C, 0);
-        platform::write_u32(actor + 0x590, 0);
-        call1(FN_8016A5E0, (actor + 0x594) as u32);
-        platform::write_u32(actor + 0x588, DAT_80329578 as u32);
-        platform::write_u32(actor + 0x5B0, 0);
-        platform::write_u32(actor + 0x5B4, 0);
-        platform::write_u32(actor + 0x5B8, DAT_803295D8 as u32);
-        platform::write_u32(actor + 0x5BC, 0);
-        platform::write_u32(actor + 0x5C0, 0);
-        call1(FN_8016A5E0, (actor + 0x5C4) as u32);
-        platform::write_u32(actor + 0x5B8, DAT_80329548 as u32);
-        platform::write_u32(actor + 0x5E0, 0);
-        call1(FN_8008C200, (actor + 0x5F0) as u32);
-        platform::write_u32(actor + 0x60, crate::platform::rel(DAT_80B49884) as u32);
+        call1(D_EN_CT, actor as u32);
+        platform::write_u32(actor + VPTR, DAT_80305F10 as u32);
+        call1(D_HEAP_ALLOCATOR_CT, pile.model_sub_addr());
+        pile.set_model(0);
+        call1(MDL_CT, pile.body_holder_addr());
+        pile.set_spine_clip(0);
+        platform::write_u32(pile.spine_holder_addr() as usize, DAT_803295D8 as u32);
+        pile.set_unk_58c(0);
+        pile.set_unk_590(0);
+        call1(M_ALLOCATOR_CT, pile.unk_594_addr());
+        platform::write_u32(pile.spine_holder_addr() as usize, DAT_80329578 as u32);
+        pile.set_unk_5b0(0);
+        pile.set_anim_clip(0);
+        platform::write_u32(pile.anim_holder_addr() as usize, DAT_803295D8 as u32);
+        pile.set_unk_5bc(0);
+        pile.set_unk_5c0(0);
+        call1(M_ALLOCATOR_CT, pile.unk_5c4_addr());
+        platform::write_u32(pile.anim_holder_addr() as usize, DAT_80329548 as u32);
+        pile.set_unk_5e0(0);
+        call1(D_CC_CT, pile.list_owner_addr());
+        platform::write_u32(actor + VPTR, crate::platform::rel(DAT_80B49884) as u32);
     }
     actor
 }
@@ -86,108 +89,110 @@ pub unsafe fn fn_80a69190() -> usize {
 /// # Confidence
 /// high - every model name, holder offset and call is explicit in the export.
 pub unsafe fn fn_80a69270(actor: usize) {
+    let fbase = FBase::at(actor);
+    let pile = DaEnGokubutoBigPileUnder::at(actor);
     call5(
-        FN_800690C0,
-        (actor + 0x524) as u32,
+        D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
+        pile.model_sub_addr(),
         0xFFFF_FFFF,
         platform::read_u32(DAT_80377C48),
         0,
         0x20,
     );
     let model = call3(
-        FN_800DF180,
+        D_RES_GET_RES,
         (platform::read_u32(DAT_8042A038) + 4) as u32,
         crate::platform::rel(DAT_80B4986C) as u32,
         crate::platform::rel(DAT_80B49854) as u32,
     );
-    platform::write_u32(actor + 0x540, model);
-    let model_root = crate::platform::GuestLocal::new( call2(FN_80239E30, (actor + 0x540) as u32, crate::platform::rel(DAT_80B4986C) as u32));
+    pile.set_model(model);
+    let model_root = crate::platform::GuestLocal::new( call2(RES_FILE_GET_RES_MDL, (actor + DaEnGokubutoBigPileUnder::OFFSET_MODEL) as u32, crate::platform::rel(DAT_80B4986C) as u32));
     call6(
-        FN_80169D90,
-        (actor + 0x544) as u32,
+        MDL_CREATE,
+        pile.body_holder_addr(),
         (model_root.as_ptr() as *const u32) as usize as u32,
-        (actor + 0x524) as u32,
+        pile.model_sub_addr(),
         0x227,
         1,
         0,
     );
-    call1(FN_80064BF0, (actor + 0x544) as u32);
+    call1(D_ACTOR_SET_SOFT_LIGHT_MAP_OBJ, pile.body_holder_addr());
 
-    let animation = crate::platform::GuestLocal::new( call2(FN_8023A200, (actor + 0x540) as u32, crate::platform::rel(DAT_80B4986C) as u32));
-    platform::write_u32(actor + 0x5B4, *animation);
+    let animation = crate::platform::GuestLocal::new( call2(RES_FILE_GET_RES_ANM_TEX_PAT, (actor + DaEnGokubutoBigPileUnder::OFFSET_MODEL) as u32, crate::platform::rel(DAT_80B4986C) as u32));
+    pile.set_anim_clip(*animation);
     call6(
-        FN_80166830,
-        (actor + 0x5B8) as u32,
+        ANM_TEX_PAT_CREATE,
+        pile.anim_holder_addr(),
         (model_root.as_ptr() as *const u32) as usize as u32,
         (animation.as_ptr() as *const u32) as usize as u32,
-        (actor + 0x524) as u32,
+        pile.model_sub_addr(),
         0,
         1,
     );
     call3_f64(
-        FN_80169F80,
+        MDL_SET_ANM,
         read_f32(crate::platform::rel(DAT_80B2D710)) as f64,
-        (actor + 0x544) as u32,
-        (actor + 0x5B8) as u32,
+        pile.body_holder_addr(),
+        pile.anim_holder_addr(),
     );
-    let mut animation_model = crate::platform::GuestLocal::new( [platform::read_u32(actor + 0x5B4)]);
+    let mut animation_model = crate::platform::GuestLocal::new( [pile.anim_clip()]);
     call5(
-        FN_80166BD0,
-        (actor + 0x5B8) as u32,
-        (actor + 0x544) as u32,
+        ANM_TEX_PAT_SET_ANM,
+        pile.anim_holder_addr(),
+        pile.body_holder_addr(),
         animation_model.as_mut_ptr() as usize as u32,
         0,
         1,
     );
-    if (platform::read_u32(actor + 4) >> 17) & 1 == 1 {
+    if (fbase.params() >> 17) & 1 == 1 {
         call3_f64(
-            FN_80166EF0,
+            ANM_TEX_PAT_SET_FRAME,
             read_f32(crate::platform::rel(DAT_80B2D710)) as f64,
-            (actor + 0x5B8) as u32,
+            pile.anim_holder_addr(),
             0,
         );
     } else {
         call3_f64(
-            FN_80166EF0,
+            ANM_TEX_PAT_SET_FRAME,
             read_f32(crate::platform::rel(DAT_80B2D714)) as f64,
-            (actor + 0x5B8) as u32,
+            pile.anim_holder_addr(),
             0,
         );
     }
 
-    let spine = crate::platform::GuestLocal::new( call2(FN_8023A270, (actor + 0x540) as u32, crate::platform::rel(DAT_80B4987C) as u32));
-    platform::write_u32(actor + 0x584, *spine);
+    let spine = crate::platform::GuestLocal::new( call2(RES_FILE_GET_RES_ANM_TEX_SRT, (actor + DaEnGokubutoBigPileUnder::OFFSET_MODEL) as u32, crate::platform::rel(DAT_80B4987C) as u32));
+    pile.set_spine_clip(*spine);
     call6(
-        FN_80167420,
-        (actor + 0x588) as u32,
+        ANM_TEX_SRT_CREATE,
+        pile.spine_holder_addr(),
         (model_root.as_ptr() as *const u32) as usize as u32,
         (spine.as_ptr() as *const u32) as usize as u32,
-        (actor + 0x524) as u32,
+        pile.model_sub_addr(),
         0,
         1,
     );
-    let mut spine_model = crate::platform::GuestLocal::new( [platform::read_u32(actor + 0x584)]);
+    let mut spine_model = crate::platform::GuestLocal::new( [pile.spine_clip()]);
     call5(
-        FN_80167800,
-        (actor + 0x588) as u32,
-        (actor + 0x544) as u32,
+        ANM_TEX_SRT_SET_ANM,
+        pile.spine_holder_addr(),
+        pile.body_holder_addr(),
         spine_model.as_mut_ptr() as usize as u32,
         0,
         1,
     );
     call3_f64(
-        FN_80169F80,
+        MDL_SET_ANM,
         read_f32(crate::platform::rel(DAT_80B2D714)) as f64,
-        (actor + 0x544) as u32,
-        (actor + 0x588) as u32,
+        pile.body_holder_addr(),
+        pile.spine_holder_addr(),
     );
     call3_f64(
-        FN_80167B20,
+        ANM_TEX_SRT_SET_FRAME,
         read_f32(crate::platform::rel(DAT_80B2D714)) as f64,
-        (actor + 0x588) as u32,
+        pile.spine_holder_addr(),
         0,
     );
-    call1(FN_800690E0, (actor + 0x524) as u32);
+    call1(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, pile.model_sub_addr());
 }
 
 /// Returns the first-variant actor's height above the ground probe.
@@ -212,8 +217,9 @@ pub unsafe fn fn_80a69270(actor: usize) {
 /// # Confidence
 /// high - the only call and the clamp are explicit.
 pub unsafe fn fn_80a695a0(actor: usize) -> f64 {
-    let probe = call0_ret_f32(FN_800B30E0) as f64;
-    let difference = (read_f32(actor + 0xB0) as f64 - probe) as f32 as f64;
+    let body = DBaseActor::at(actor);
+    let probe = call0_ret_f32(D_GAME_COM_GET_DISP_CENTER_Y) as f64;
+    let difference = (body.pos().y() as f64 - probe) as f32 as f64;
     let zero = read_f32(crate::platform::rel(DAT_80B2D714)) as f64;
     if difference < zero {
         zero
@@ -246,8 +252,9 @@ pub unsafe fn fn_80a695a0(actor: usize) -> f64 {
 /// # Confidence
 /// high - both branches and the band constant are explicit.
 pub unsafe fn fn_80a69600(actor: usize) -> f64 {
-    let probe = call0_ret_f32(FN_800B30C0) as f64;
-    let centre = read_f32(actor + 0xAC);
+    let body = DBaseActor::at(actor);
+    let probe = call0_ret_f32(D_GAME_COM_GET_DISP_CENTER_X) as f64;
+    let centre = body.pos().x();
     let band = read_f32(crate::platform::rel(DAT_80B2D72C));
     let zero = read_f32(crate::platform::rel(DAT_80B2D714)) as f64;
     let upper = (centre + band) as f64;
@@ -288,18 +295,20 @@ pub unsafe fn fn_80a69600(actor: usize) -> f64 {
 /// high - the branch, both divisors and both effect ids are explicit; the
 /// stack-vector width is inferred from the contiguous locals.
 pub unsafe fn fn_80a69670(actor: usize) {
-    if (platform::read_u32(actor + 4) >> 0x14) & 1 == 0 {
+    let body = DBaseActor::at(actor);
+    let fbase = FBase::at(actor);
+    if (fbase.params() >> 0x14) & 1 == 0 {
         let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
         let base = position.as_mut_ptr() as usize;
-        write_f32(base, call0_ret_f32(FN_800B30C0));
-        write_f32(base + 4, call0_ret_f32(FN_800B30E0));
-        platform::write_u32(base + 8, platform::read_u32(actor + 0xB4));
+        write_f32(base, call0_ret_f32(D_GAME_COM_GET_DISP_CENTER_X));
+        GokubutoUnderVec3::at(base as usize).set_y(call0_ret_f32(D_GAME_COM_GET_DISP_CENTER_Y));
+        GokubutoUnderVec3::at(base as usize).set_z(body.pos().z());
 
         let ratio = (platform::in_frame(crate::platform::rel(0x80A6_95A0u32), || fn_80a695a0(actor)) / read_f32(crate::platform::rel(DAT_80B2D734)) as f64) as f32;
         let amount = (read_f32(crate::platform::rel(DAT_80B2D730)) * ratio) as i32;
         let mut out = crate::platform::GuestLocal::new( [0u32; 2]);
         call2(
-            FN_8006A4B0,
+            D_AUDIO_CVT_SND_OBJCT_POS,
             out.as_mut_ptr() as usize as u32,
             base as u32,
         );
@@ -314,16 +323,16 @@ pub unsafe fn fn_80a69670(actor: usize) {
     } else {
         let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
         let base = position.as_mut_ptr() as usize;
-        platform::write_u32(base, platform::read_u32(actor + 0xAC));
-        write_f32(base + 4, call0_ret_f32(FN_800B30E0));
-        platform::write_u32(base + 8, platform::read_u32(actor + 0xB4));
+        platform::write_u32(base, body.pos().x().to_bits());
+        GokubutoUnderVec3::at(base as usize).set_y(call0_ret_f32(D_GAME_COM_GET_DISP_CENTER_Y));
+        GokubutoUnderVec3::at(base as usize).set_z(body.pos().z());
 
         let ratio = (platform::in_frame(crate::platform::rel(0x80A6_9600u32), || fn_80a69600(actor)) / read_f32(crate::platform::rel(DAT_80B2D738)) as f64) as f32;
         let amount = (read_f32(crate::platform::rel(DAT_80B2D730)) * ratio) as i32;
         if (amount as i16) < 600 {
             let mut out = crate::platform::GuestLocal::new( [0u32; 2]);
             call2(
-                FN_8006A4B0,
+                D_AUDIO_CVT_SND_OBJCT_POS,
                 out.as_mut_ptr() as usize as u32,
                 base as u32,
             );
@@ -361,18 +370,20 @@ pub unsafe fn fn_80a69670(actor: usize) {
 /// # Confidence
 /// high - the owner word, both ids and both divisors are explicit.
 pub unsafe fn fn_80a697a0(actor: usize) {
-    if (platform::read_u32(actor + 4) >> 0x14) & 1 == 0 {
+    let body = DBaseActor::at(actor);
+    let fbase = FBase::at(actor);
+    if (fbase.params() >> 0x14) & 1 == 0 {
         let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
         let base = position.as_mut_ptr() as usize;
-        write_f32(base, call0_ret_f32(FN_800B30C0));
-        write_f32(base + 4, call0_ret_f32(FN_800B30E0));
-        platform::write_u32(base + 8, platform::read_u32(actor + 0xB4));
+        write_f32(base, call0_ret_f32(D_GAME_COM_GET_DISP_CENTER_X));
+        GokubutoUnderVec3::at(base as usize).set_y(call0_ret_f32(D_GAME_COM_GET_DISP_CENTER_Y));
+        GokubutoUnderVec3::at(base as usize).set_z(body.pos().z());
 
         let ratio = (platform::in_frame(crate::platform::rel(0x80A6_95A0u32), || fn_80a695a0(actor)) / read_f32(crate::platform::rel(DAT_80B2D734)) as f64) as f32;
         let amount = (read_f32(crate::platform::rel(DAT_80B2D730)) * ratio) as i32;
         let mut out = crate::platform::GuestLocal::new( [0u32; 2]);
         call2(
-            FN_8006A4B0,
+            D_AUDIO_CVT_SND_OBJCT_POS,
             out.as_mut_ptr() as usize as u32,
             base as u32,
         );
@@ -388,16 +399,16 @@ pub unsafe fn fn_80a697a0(actor: usize) {
     } else {
         let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
         let base = position.as_mut_ptr() as usize;
-        platform::write_u32(base, platform::read_u32(actor + 0xAC));
-        write_f32(base + 4, call0_ret_f32(FN_800B30E0));
-        platform::write_u32(base + 8, platform::read_u32(actor + 0xB4));
+        platform::write_u32(base, body.pos().x().to_bits());
+        GokubutoUnderVec3::at(base as usize).set_y(call0_ret_f32(D_GAME_COM_GET_DISP_CENTER_Y));
+        GokubutoUnderVec3::at(base as usize).set_z(body.pos().z());
 
         let ratio = (platform::in_frame(crate::platform::rel(0x80A6_9600u32), || fn_80a69600(actor)) / read_f32(crate::platform::rel(DAT_80B2D738)) as f64) as f32;
         let amount = (read_f32(crate::platform::rel(DAT_80B2D730)) * ratio) as i32;
         if (amount as i16) < 600 {
             let mut out = crate::platform::GuestLocal::new( [0u32; 2]);
             call2(
-                FN_8006A4B0,
+                D_AUDIO_CVT_SND_OBJCT_POS,
                 out.as_mut_ptr() as usize as u32,
                 base as u32,
             );
@@ -436,18 +447,20 @@ pub unsafe fn fn_80a697a0(actor: usize) {
 /// # Confidence
 /// high - only the two ids differ from the preceding function.
 pub unsafe fn fn_80a69a00(actor: usize) {
-    if (platform::read_u32(actor + 4) >> 0x14) & 1 == 0 {
+    let body = DBaseActor::at(actor);
+    let fbase = FBase::at(actor);
+    if (fbase.params() >> 0x14) & 1 == 0 {
         let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
         let base = position.as_mut_ptr() as usize;
-        write_f32(base, call0_ret_f32(FN_800B30C0));
-        write_f32(base + 4, call0_ret_f32(FN_800B30E0));
-        platform::write_u32(base + 8, platform::read_u32(actor + 0xB4));
+        write_f32(base, call0_ret_f32(D_GAME_COM_GET_DISP_CENTER_X));
+        GokubutoUnderVec3::at(base as usize).set_y(call0_ret_f32(D_GAME_COM_GET_DISP_CENTER_Y));
+        GokubutoUnderVec3::at(base as usize).set_z(body.pos().z());
 
         let ratio = (platform::in_frame(crate::platform::rel(0x80A6_95A0u32), || fn_80a695a0(actor)) / read_f32(crate::platform::rel(DAT_80B2D734)) as f64) as f32;
         let amount = (read_f32(crate::platform::rel(DAT_80B2D730)) * ratio) as i32;
         let mut out = crate::platform::GuestLocal::new( [0u32; 2]);
         call2(
-            FN_8006A4B0,
+            D_AUDIO_CVT_SND_OBJCT_POS,
             out.as_mut_ptr() as usize as u32,
             base as u32,
         );
@@ -463,16 +476,16 @@ pub unsafe fn fn_80a69a00(actor: usize) {
     } else {
         let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
         let base = position.as_mut_ptr() as usize;
-        platform::write_u32(base, platform::read_u32(actor + 0xAC));
-        write_f32(base + 4, call0_ret_f32(FN_800B30E0));
-        platform::write_u32(base + 8, platform::read_u32(actor + 0xB4));
+        platform::write_u32(base, body.pos().x().to_bits());
+        GokubutoUnderVec3::at(base as usize).set_y(call0_ret_f32(D_GAME_COM_GET_DISP_CENTER_Y));
+        GokubutoUnderVec3::at(base as usize).set_z(body.pos().z());
 
         let ratio = (platform::in_frame(crate::platform::rel(0x80A6_9600u32), || fn_80a69600(actor)) / read_f32(crate::platform::rel(DAT_80B2D738)) as f64) as f32;
         let amount = (read_f32(crate::platform::rel(DAT_80B2D730)) * ratio) as i32;
         if (amount as i16) < 600 {
             let mut out = crate::platform::GuestLocal::new( [0u32; 2]);
             call2(
-                FN_8006A4B0,
+                D_AUDIO_CVT_SND_OBJCT_POS,
                 out.as_mut_ptr() as usize as u32,
                 base as u32,
             );
@@ -516,9 +529,9 @@ pub unsafe fn fn_80a69a00(actor: usize) {
 /// high - the body is identical to the first-variant callback.
 pub unsafe fn fn_80a6a290(state: usize, mode: i32) -> usize {
     if state != 0 {
-        call2(FN_8015F800, state as u32, 0);
+        call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
-            call1(FN_802B9280, state as u32);
+            call1(DL, state as u32);
         }
     }
     state
@@ -596,7 +609,7 @@ pub unsafe fn fn_80a6a360() -> u32 {
 pub unsafe fn fn_80a6a450(actor: usize) -> usize {
     let mut node = actor;
     loop {
-        let child = platform::read_u32(node + 0x30) as usize;
+        let child = AgOwnerChainNode::at(node as usize).owner() as usize;
         let vtable = platform::read_u32(child) as usize;
         let filter = platform::read_u32(vtable + 0x0C) as usize;
         if call1(filter, child as u32) != 0 {
@@ -632,12 +645,12 @@ pub unsafe fn fn_80a6a450(actor: usize) -> usize {
 /// medium - the comparison flow is explicit; the vtable slot and receiver are
 /// inferred from the call shape.
 pub unsafe fn fn_80a6a530(object: usize, name: usize) -> bool {
-    let colon = call2(FN_802E1C40, name as u32, 0x3A) as usize;
+    let colon = call2(STRRCHR, name as u32, 0x3A) as usize;
     let suffix = if colon != 0 { colon + 1 } else { name };
     let vtable = platform::read_u32(object) as usize;
     let own = call1(platform::read_u32(vtable + 0x20) as usize, object as u32) as usize;
-    let own_colon = call2(FN_802E1C40, own as u32, 0x3A) as usize;
-    call2(FN_802E1AB4, (own_colon + 1) as u32, suffix as u32) == 0
+    let own_colon = call2(STRRCHR, own as u32, 0x3A) as usize;
+    call2(STRCMP, (own_colon + 1) as u32, suffix as u32) == 0
 }
 
 /// Clears a `0x8015F800` record and optionally releases its storage.
@@ -664,9 +677,9 @@ pub unsafe fn fn_80a6a530(object: usize, name: usize) -> bool {
 /// high - the guard, the clear and the release are literal.
 pub unsafe fn fn_80a6a2f0(object: usize, mode: i32) -> usize {
     if object != 0 {
-        call2(W124_FN_8015F800, object as u32, 0);
+        call2(S_STATE_ID_DT, object as u32, 0);
         if mode > 0 {
-            call1(W124_FN_802B9280, object as u32);
+            call1(DL, object as u32);
         }
     }
     object
