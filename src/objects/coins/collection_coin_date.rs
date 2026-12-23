@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::{DCollectionCoinDate};
+use crate::game::layouts::{LytPane};
 
 
 // ---------------------------------------------------------------------------
@@ -119,7 +120,7 @@ pub unsafe fn fn_80609440(this: usize) {
         && abi_call2!(0x800F_AE40, first as u32, 0x17u32) == 0
     {
         let pane = crate::game::layouts::DActor::at(this as usize).bc().unk_58() as usize;
-        platform::write_u8(pane + 0xBB, platform::read_u8(pane + 0xBB) & 0xFE);
+        platform::write_u8(pane + LytPane::OFFSET_FLAGS_BB, LytPane::at(pane).flags_bb() & 0xFE);
         return;
     }
 
@@ -129,14 +130,14 @@ pub unsafe fn fn_80609440(this: usize) {
         && abi_call2!(0x800F_AE40, 7u32, 0x25u32) == 0
     {
         let pane = crate::game::layouts::DActor::at(this as usize).bc().unk_58() as usize;
-        platform::write_u8(pane + 0xBB, platform::read_u8(pane + 0xBB) & 0xFE);
+        platform::write_u8(pane + LytPane::OFFSET_FLAGS_BB, LytPane::at(pane).flags_bb() & 0xFE);
         return;
     }
 
     // observed: main arm - writer root, page pane visible, first number.
     let writer = call0_ret(0x800C_DC60);
     let page = crate::game::layouts::DActor::at(this as usize).bc().unk_58() as usize;
-    platform::write_u8(page + 0xBB, (platform::read_u8(page + 0xBB) & 0xFE) | 1);
+    platform::write_u8(page + LytPane::OFFSET_FLAGS_BB, (LytPane::at(page).flags_bb() & 0xFE) | 1);
     let mut text = crate::platform::GuestLocal::new( [0u8; 0x10]);
     abi_call5!(
         0x800C_DDB0,
@@ -161,11 +162,11 @@ pub unsafe fn fn_80609440(this: usize) {
         // observed: the "no special page" arm - the numbered pane is the target.
         let numbered = crate::game::layouts::DActor::at(this as usize).bc().unk_88() as usize;
         platform::write_u8(
-            numbered + 0xBB,
-            (platform::read_u8(numbered + 0xBB) & 0xFE) | 1,
+            numbered + LytPane::OFFSET_FLAGS_BB,
+            (LytPane::at(numbered).flags_bb() & 0xFE) | 1,
         );
         let other = crate::game::layouts::DActor::at(this as usize).bc().unk_84() as usize;
-        platform::write_u8(other + 0xBB, platform::read_u8(other + 0xBB) & 0xFE);
+        platform::write_u8(other + LytPane::OFFSET_FLAGS_BB, LytPane::at(other).flags_bb() & 0xFE);
         abi_call5!(
             0x800C_DDB0,
             (second + 1) as u32,
@@ -186,9 +187,9 @@ pub unsafe fn fn_80609440(this: usize) {
     } else {
         // observed: the special-page arm - message id table, `0x2A` bails out.
         let numbered = crate::game::layouts::DActor::at(this as usize).bc().unk_88() as usize;
-        platform::write_u8(numbered + 0xBB, platform::read_u8(numbered + 0xBB) & 0xFE);
+        platform::write_u8(numbered + LytPane::OFFSET_FLAGS_BB, LytPane::at(numbered).flags_bb() & 0xFE);
         let other = crate::game::layouts::DActor::at(this as usize).bc().unk_84() as usize;
-        platform::write_u8(other + 0xBB, (platform::read_u8(other + 0xBB) & 0xFE) | 1);
+        platform::write_u8(other + LytPane::OFFSET_FLAGS_BB, (LytPane::at(other).flags_bb() & 0xFE) | 1);
         let mut id = 0u32;
         let selector = second as u32;
         if selector.wrapping_sub(0x15) < 2 {
@@ -206,7 +207,7 @@ pub unsafe fn fn_80609440(this: usize) {
         } else if second == 0x2A {
             // observed: the `0x2A` arm hides the page pane and skips the rest.
             let page = crate::game::layouts::DActor::at(this as usize).bc().unk_58() as usize;
-            platform::write_u8(page + 0xBB, platform::read_u8(page + 0xBB) & 0xFE);
+            platform::write_u8(page + LytPane::OFFSET_FLAGS_BB, LytPane::at(page).flags_bb() & 0xFE);
             return;
         }
         // observed 0x8060951C `addi r8,r1,8` (the text buffer) is never rewritten
@@ -226,7 +227,7 @@ pub unsafe fn fn_80609440(this: usize) {
     if DCollectionCoinDate::at(this).unk_284() < 0 {
         for offset in [0x24Cu32, 0x258, 0x250, 0x25C, 0x254, 0x260] {
             let pane = platform::read_u32(this + offset as usize) as usize;
-            platform::write_u8(pane + 0xBB, platform::read_u8(pane + 0xBB) & 0xFE);
+            platform::write_u8(pane + LytPane::OFFSET_FLAGS_BB, LytPane::at(pane).flags_bb() & 0xFE);
         }
     } else {
         let flags = DCollectionCoinDate::at(this).unk_284() as u32;
@@ -236,11 +237,11 @@ pub unsafe fn fn_80609440(this: usize) {
             let low = platform::read_u32(this + low_offset as usize) as usize;
             let high = platform::read_u32(this + high_offset as usize) as usize;
             if flags & (1 << bit) == 0 {
-                platform::write_u8(low + 0xBB, (platform::read_u8(low + 0xBB) & 0xFE) | 1);
-                platform::write_u8(high + 0xBB, platform::read_u8(high + 0xBB) & 0xFE);
+                platform::write_u8(low + LytPane::OFFSET_FLAGS_BB, (LytPane::at(low).flags_bb() & 0xFE) | 1);
+                platform::write_u8(high + LytPane::OFFSET_FLAGS_BB, LytPane::at(high).flags_bb() & 0xFE);
             } else {
-                platform::write_u8(low + 0xBB, platform::read_u8(low + 0xBB) & 0xFE);
-                platform::write_u8(high + 0xBB, (platform::read_u8(high + 0xBB) & 0xFE) | 1);
+                platform::write_u8(low + LytPane::OFFSET_FLAGS_BB, LytPane::at(low).flags_bb() & 0xFE);
+                platform::write_u8(high + LytPane::OFFSET_FLAGS_BB, (LytPane::at(high).flags_bb() & 0xFE) | 1);
             }
         }
     }
@@ -253,11 +254,8 @@ pub unsafe fn fn_80609440(this: usize) {
     );
     for offset in [0x278u32, 0x264] {
         let pane = platform::read_u32(this + offset as usize) as usize;
-        let flag = platform::read_u8(pane + 0xBB);
-        platform::write_u8(
-            pane + 0xBB,
-            if gate == 0 { (flag & 0xFE) | 1 } else { flag & 0xFE },
-        );
+        let flag = LytPane::at(pane).flags_bb();
+        LytPane::at(pane).set_flags_bb(if gate == 0 { (flag & 0xFE) | 1 } else { flag & 0xFE });
     }
 }
 
