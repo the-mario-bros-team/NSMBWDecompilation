@@ -1,0 +1,20 @@
+{
+  "name": "Rec_arc_read_dir",
+  "base": null,
+  "size": 2,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_0"
+    },
+    {
+      "offset": 1,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_1"
+    }
+  ]
+}

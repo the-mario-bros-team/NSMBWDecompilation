@@ -1,0 +1,14 @@
+{
+  "name": "Obj_800ebbe0_tbl",
+  "base": null,
+  "size": 876,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 872,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_368"
+    }
+  ]
+}

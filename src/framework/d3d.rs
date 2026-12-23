@@ -211,6 +211,7 @@ pub use from_path::*;
 /// The functions that came from `src/game/path.rs`.
 mod from_path {
     use crate::game::path::*;
+    use crate::game::layouts::{RecD3dRtexQuadManyTwinSetOfs, RecD3dSetResTevColorAll};
     use crate::game::layouts::{Bmdl, Nw4rG3dResMat, RtexKinokoKuki, RtexLine, RtexMovePipe};
 
 
@@ -722,7 +723,8 @@ pub unsafe fn d3d_set_res_tev_color_all(handle_addr: usize, param_2: u32, param_
         }
 
         let element = call2(FN_8023B860, handle_addr as u32, index);
-        let rel = platform::read_u32(element as usize + 0x3C);
+        let element_view = RecD3dSetResTevColorAll::at(element as usize);
+        let rel = element_view.unk_3c();
         let mut node = crate::platform::GuestLocal::new( if rel != 0 {
             element.wrapping_add(rel)
         } else {
@@ -775,13 +777,14 @@ pub unsafe fn d3d_set_res_tev_color_all(handle_addr: usize, param_2: u32, param_
 /// # Confidence
 /// high for the arithmetic; low for the record's meaning.
 pub unsafe fn d3d_rtex_quad_many_twin_set_ofs(this: usize, value: usize, index_a: i32, index_b: i32) {
+    let value_view = RecD3dRtexQuadManyTwinSetOfs::at(value);
     let offset = index_a
         .wrapping_mul(0x3390)
         .wrapping_add(index_b.wrapping_mul(0xC)) as isize;
     let dst = (this as isize + offset + 0x48) as usize;
-    platform::write_u32(dst, platform::read_u32(value));
-    platform::write_u32(dst + 4, platform::read_u32(value + 4));
-    platform::write_u32(dst + 8, platform::read_u32(value + 8));
+    platform::write_u32(dst, value_view.unk_0());
+    platform::write_u32(dst + 4, value_view.unk_4());
+    platform::write_u32(dst + 8, value_view.unk_8());
 }
 
 // ===========================================================================

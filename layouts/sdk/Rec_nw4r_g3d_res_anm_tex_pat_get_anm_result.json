@@ -1,0 +1,20 @@
+{
+  "name": "Rec_nw4r_g3d_res_anm_tex_pat_get_anm_result",
+  "base": null,
+  "size": 4,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_0"
+    },
+    {
+      "offset": 2,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_2"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "name": "Rec_d3d_set_res_tev_color_all",
+  "base": null,
+  "size": 64,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 60,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3c"
+    }
+  ]
+}

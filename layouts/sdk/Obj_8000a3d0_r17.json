@@ -1,0 +1,14 @@
+{
+  "name": "Obj_8000a3d0_r17",
+  "base": null,
+  "size": 4174,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 4172,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_104c"
+    }
+  ]
+}

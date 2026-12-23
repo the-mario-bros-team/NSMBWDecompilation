@@ -602,6 +602,7 @@
 //! `0x802DCD74` debug context and the `0x802F5918` byte-table layout are only
 //! partially visible.
 
+use crate::game::layouts::{Obj8015f730, RecDRcRideCheckCircle, RecDRcRideCheckRoll2, RecW115WriteF64, RecW99ReadF64};
 use crate::game::layouts::{CursorOwner, CursorSelection, CursorState, DBaseActor, DPoleCtr, DRc, DRideCtr, DScBoot, LytPane, Obj800d40f0, Obj800d62f0, Obj800ddf00, RemoconPlayerView, ResourceEntry, RideOwner, RideShape};
 use crate::game::bases::interface_call;
 use crate::game::bases::{interface_call2, interface_call_desc5, Descriptor};
@@ -18464,8 +18465,9 @@ unsafe fn w99_call0_u64(addr: usize) -> u64 {
 /// Reads the big-endian `f64` at an absolute address.
 #[inline]
 unsafe fn w99_read_f64(addr: usize) -> f64 {
-    let high = platform::read_u32(addr) as u64;
-    let low = platform::read_u32(addr + 4) as u64;
+    let addr_view = RecW99ReadF64::at(addr);
+    let high = addr_view.unk_0() as u64;
+    let low = addr_view.unk_4() as u64;
     f64::from_bits((high << 32) | low)
 }
 
@@ -25037,9 +25039,10 @@ pub unsafe fn os_report_8015f730(format: u32, gpr: [u32; 7], fpr: [f64; 8], stac
     // so the saved doubles can be reloaded with `lfd`.
     let mut frame = crate::platform::GuestLocal::new( [0_u64; 16]);
     let base = frame.as_mut_ptr() as usize;
+    let base_view = Obj8015f730::at(base);
 
     // observed: `stw r3,0x8(r1)` .. `stw r10,0x24(r1)` - the integer save area.
-    platform::write_u32(base + 0x08, format);
+    base_view.set_unk_8(format);
     let mut index = 0;
     while index < 7 {
         platform::write_u32(base + 0x0C + index * 4, gpr[index]);
@@ -25056,9 +25059,9 @@ pub unsafe fn os_report_8015f730(format: u32, gpr: [u32; 7], fpr: [f64; 8], stac
     // observed: `stw r12,0x68(r1)` (tag), `stw r11,0x6c(r1)` (overflow area,
     // `addi r11,r1,0x88`) and `stw r0,0x70(r1)` (register save area,
     // `addi r0,r1,0x8`).
-    platform::write_u32(base + 0x68, W115_VA_TAG_GPR1);
-    platform::write_u32(base + 0x6C, stack_args);
-    platform::write_u32(base + 0x70, (base + 0x08) as u32);
+    base_view.set_unk_68(W115_VA_TAG_GPR1);
+    base_view.set_unk_6c(stack_args);
+    base_view.set_unk_70((base + 0x08) as u32);
 
     // observed: `bl 0x8015F7B0` from `0x8015F79C` with `r3` untouched and
     // `r4 = r1 + 0x68`; `0x8015F7B0` is the thunk to the callback trampoline.
@@ -25086,9 +25089,10 @@ const W115_VA_TAG_GPR1: u32 = 0x0100_0000;
 /// reloads with `lfd`; [`platform`] only offers the 32-bit store.
 #[inline]
 unsafe fn w115_write_f64(addr: usize, value: f64) {
+    let addr_view = RecW115WriteF64::at(addr);
     let bits = value.to_bits();
-    platform::write_u32(addr, (bits >> 32) as u32);
-    platform::write_u32(addr + 4, bits as u32);
+    addr_view.set_unk_0((bits >> 32) as u32);
+    addr_view.set_unk_4(bits as u32);
 }
 
 // ===========================================================================
@@ -27739,7 +27743,8 @@ pub unsafe fn d_rc_ride_check_roll2(this: usize, rc: usize, r5: u32, r6: u32, r7
     let shape_offset = crate::platform::guest_fn!(0x8007_2DB0, fn(u32, u32) -> u32);
 
     let mut flags = rc_view.unk_3c() & 0xFFFF; // r28
-    let pos = d_rc.unk_8() as usize; // r29
+    let pos = d_rc.unk_8() as usize;
+    let pos_view = RecDRcRideCheckRoll2::at(pos); // r29
     let r24 = r5;
     let mut r25 = r6;
     let mut r26 = r7;
@@ -27758,8 +27763,8 @@ pub unsafe fn d_rc_ride_check_roll2(this: usize, rc: usize, r5: u32, r6: u32, r7
     }
 
     // Stack copy of the position (r1+0x34/+0x38/+0x3C); only x and y are read.
-    let mut x = read_f32(pos);
-    let mut y = read_f32(pos + 4);
+    let mut x = pos_view.x();
+    let mut y = pos_view.y();
     x = wrap(x);
     let zero = read_f32(0x8042_CC38); // r2-0x6448
     let offset = crate::platform::GuestLocal::<[f32; 3]>::at_frame(0x28, [zero, zero, zero]);
@@ -27901,12 +27906,12 @@ pub unsafe fn d_rc_ride_check_roll2(this: usize, rc: usize, r5: u32, r6: u32, r7
         let a = angle as u16 as f32;
         let c = cos(fmuls(read_f32(0x8042_CC60).into(), a.into()));
         let w = d_rc.unk_24();
-        write_f32(pos, fadds(f31.into(), fmuls(w.into(), c).into()));
+        pos_view.set_x(fadds(f31.into(), fmuls(w.into(), c).into()));
         let s = sin(fmuls(read_f32(0x8042_CC60).into(), a.into()));
         let w = d_rc.unk_24();
         let lift = (*offset)[2];
         let top = fadds(f29.into(), fmuls(w.into(), s).into());
-        write_f32(pos + 4, fsubs(top.into(), lift.into()));
+        pos_view.set_y(fsubs(top.into(), lift.into()));
         return 1;
     }
 
@@ -27983,7 +27988,8 @@ pub unsafe fn d_rc_ride_check_circle(this: usize, rc: usize) -> u32 {
     let sin = crate::platform::guest_fn!(0x8023_7BD0, fn(f32) -> f64);
 
     let flags = rc_view.unk_3c(); // r31
-    let pos = d_rc.unk_8() as usize; // r30
+    let pos = d_rc.unk_8() as usize;
+    let pos_view = RecDRcRideCheckCircle::at(pos); // r30
     if crate::platform::call2(0x800D_9D40, this as u32, flags & 0xFFFF) != 0 {
         return 0;
     }
@@ -27999,8 +28005,8 @@ pub unsafe fn d_rc_ride_check_circle(this: usize, rc: usize) -> u32 {
         return 0;
     }
 
-    let mut dx = read_f32(pos);
-    let mut dy = read_f32(pos + 4);
+    let mut dx = pos_view.x();
+    let mut dy = pos_view.y();
     let zero = read_f32(0x8042_CC38); // r2-0x6448
     let offset = crate::platform::GuestLocal::<[f32; 3]>::at_frame(0x18, [zero, zero, zero]);
     if shape_offset(d_rc.unk_18(), offset.as_ptr() as u32) != 0 {
@@ -28021,7 +28027,7 @@ pub unsafe fn d_rc_ride_check_circle(this: usize, rc: usize) -> u32 {
         }
         let height = height_at(this as u32, radius, dx);
         let top = fadds(height.into(), rc_view.unk_58().into());
-        let feet = fadds(read_f32(pos + 4).into(), (*offset)[2].into());
+        let feet = fadds(pos_view.y().into(), (*offset)[2].into());
         if !(feet <= top) {
             return 0;
         }
@@ -28034,7 +28040,7 @@ pub unsafe fn d_rc_ride_check_circle(this: usize, rc: usize) -> u32 {
         let top = fadds(height.into(), rc_view.unk_58().into());
         let lift = (*offset)[2];
         write_f32(0x8042_A010, top);
-        write_f32(pos + 4, fsubs(top.into(), lift.into()));
+        pos_view.set_y(fsubs(top.into(), lift.into()));
         let a = atan(height, dx);
         set_angle(this as u32, (a.wrapping_sub(0x4000) as i16) as i32 as u32, flags & 0xFFFF);
         d_rc.set_unk_28((*offset)[2]);
@@ -28071,7 +28077,7 @@ pub unsafe fn d_rc_ride_check_circle(this: usize, rc: usize) -> u32 {
         let top = fadds(height.into(), rc_view.unk_58().into());
         let lift = (*offset)[2];
         write_f32(0x8042_A010, top);
-        write_f32(pos + 4, fsubs(top.into(), lift.into()));
+        pos_view.set_y(fsubs(top.into(), lift.into()));
         let a = atan(height, dx);
         set_angle(this as u32, (a.wrapping_sub(0x4000) as i16) as i32 as u32, flags & 0xFFFF);
     } else {
@@ -28087,11 +28093,11 @@ pub unsafe fn d_rc_ride_check_circle(this: usize, rc: usize) -> u32 {
         }
         d_rc.set_unk_1c(across);
         d_rc.set_unk_20(up);
-        write_f32(pos, fadds(across.into(), rc_view.unk_54().into()));
+        pos_view.set_x(fadds(across.into(), rc_view.unk_54().into()));
         let top = fadds(up.into(), rc_view.unk_58().into());
         let lift = (*offset)[2];
         write_f32(0x8042_A010, top);
-        write_f32(pos + 4, fsubs(top.into(), lift.into()));
+        pos_view.set_y(fsubs(top.into(), lift.into()));
         set_angle(this as u32, (r27.wrapping_sub(0x4000) as i16) as i32 as u32, flags & 0xFFFF);
     }
     d_rc.set_unk_28((*offset)[2]);

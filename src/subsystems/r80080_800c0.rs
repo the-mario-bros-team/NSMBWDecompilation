@@ -76,6 +76,7 @@
 //! `ledger/agents/r80080_800c0.csv`. The untabled bodies below have no ledger
 //! row by design.
 
+use crate::game::layouts::{Obj8008a770, Obj8008cc50, Obj80095950Slot, Obj80097b30Band, Obj800a79a0, Obj800b1100, Obj800b1100Slot, Obj800b32e0, Obj800b32e0This, Obj800b4ca0, Obj800b6520, Obj800b66f0Block, Obj800b6790Block, Obj800bbf70, Obj800bca60Position, Obj800bff90};
 use crate::game::layouts::{DAcPy, DActor, DCapture, DCc, DDarkMask, DEffIceFrag, DEffWaterSplash, DEn, DEnBoss, DEnBossKoopaJrBase, DEnJrClownBase, DEnemyCarry, DIggyWanKusariPiece, DKADr, DMaskMng, DNandThread, DaPlBase, EGGCpuTexture, Obj8008fd20Effect, HeapAllocatorRec, M3dBmdl, Nw4rG3dResNode, Obj80081e90, Obj800834d0, Obj800882e0, Obj800882e0Actor, Obj800882e0Object, Obj80088dd0, Obj8008a690, Obj8008a6b0, Obj8008b110, Obj8008b2f0, Obj8008b520, Obj8008b520Display, Obj8008e890, Obj8008e890Record, Obj8008ef30, Obj8008f750, Obj8008fd20Object, Obj800903c0, Obj80091230, Obj80092cb0, Obj80092da0, Obj80092db0, Obj80093440, Obj80095950, Obj80095950Object, Obj80095950Second, Obj80097800, Obj80097b30, Obj80098120, Obj80098140, Obj800981c0, Obj80098230, Obj80098250, Obj80098270, Obj8009a9c0, Obj8009da80, Obj8009da80Holder, Obj8009e750, Obj8009ebf0, Obj8009edb0, Obj8009efd0, Obj8009f310, Obj800a2590, Obj800a2bf0, Obj800a2bf0Other, Obj800a2bf0ThisFields, Obj800a2d20, Obj800a6810, Obj800a6810Owner, Obj800a7170, Obj800a76e0, Obj800a7740, Obj800aaf80, Obj800aaf80Owner, Obj800b04d0, Obj800b0800Context, Obj800b0800Inner, Obj800b0800Owner, Obj800b0840, Obj800b0840Actor, Obj800b0840Chain, Obj800b0840Holder, Obj800b0840Record, Obj800b2030, Obj800b2030Inner, Obj800b21e0, Obj800b21f0, Obj800b2720, Obj800b2790, Obj800b27b0, Obj800b27d0, Obj800b2d20, Obj800b32e0Object, Obj800b48f0Object, Obj800b4ca0Context, Obj800b4ca0Owner, Obj800b4ca0Record, Obj800b66f0, Obj800b66f0Child, Obj800b6790, Obj800b6790Child, Obj800b76e0, Obj800b76e0Base, Obj800b7970, Obj800b7970Base, Obj800b9e40, Obj800b9e40Obj, Obj800bc070, Obj800bca60, Obj800c7220, Obj800c72b0, Obj800cc8e0, Obj800cca40, Obj800cca80, Obj800ccd00, Obj800ccd60, Obj800cd060, Obj800d4e90};
 use crate::platform::{self, read_f32, read_u8, read_u16, read_u32, write_f32, write_u8, write_u16, write_u32, GuestLocal, call0, call1, call2, call3, call4, call5, call6};
 
@@ -4118,12 +4119,12 @@ pub unsafe fn upsert_keyed_record_800b1100(this: u32, key: u32, value: u16, x: f
     let mut first_free = 32u32;
     let mut record = this;
     while index < 32 {
-        let field0 = platform::read_u16(record as usize);
+        let field0 = Obj800b1100::at(record as usize).unk_0();
         if key == field0 as u32
-            && key_x == platform::read_u16(record as usize + 2) as u32
-            && key_y == platform::read_u16(record as usize + 4) as u32
+            && key_x == Obj800b1100::at(record as usize).unk_2() as u32
+            && key_y == Obj800b1100::at(record as usize).unk_4() as u32
         {
-            platform::write_u16(record as usize + 6, value);
+            Obj800b1100::at(record as usize).set_unk_6(value);
             return 1;
         }
         if field0 == 0xFFFF {
@@ -4138,10 +4139,11 @@ pub unsafe fn upsert_keyed_record_800b1100(this: u32, key: u32, value: u16, x: f
         return 0;
     }
     let slot = this.wrapping_add(first_free * 8);
-    platform::write_u16(slot as usize, key as u16);
-    platform::write_u16(slot as usize + 2, key_x as u16);
-    platform::write_u16(slot as usize + 4, key_y as u16);
-    platform::write_u16(slot as usize + 6, value);
+    let slot_view = Obj800b1100Slot::at(slot as usize);
+    slot_view.set_unk_0(key as u16);
+    slot_view.set_unk_2(key_x as u16);
+    slot_view.set_unk_4(key_y as u16);
+    slot_view.set_unk_6(value);
     1
 }
 
@@ -4379,6 +4381,7 @@ pub unsafe fn noop_800b37d0() {}
 /// `r4 = 0` and the call are literal; the dead stack copy is the only part
 /// left out, and `0x800B37E0` reads only `r3`/`r4`.
 pub unsafe fn load_record_position_800b4ca0(this: u32) {
+    let obj800b4ca0 = Obj800b4ca0::at(this as usize);
     let context = platform::read_u32(0x8042_A1C8);
     let context_view = Obj800b4ca0Context::at(context as usize);
     if context == 0 {
@@ -4391,9 +4394,9 @@ pub unsafe fn load_record_position_800b4ca0(this: u32) {
     }
     let record = owner_view.unk_2c8();
     let record_view = Obj800b4ca0Record::at(record as usize);
-    platform::write_f32(this as usize, record_view.unk_90());
-    platform::write_f32(this as usize + 4, record_view.unk_a0());
-    platform::write_f32(this as usize + 8, record_view.unk_b0());
+    obj800b4ca0.set_unk_0(record_view.unk_90());
+    obj800b4ca0.set_unk_4(record_view.unk_a0());
+    obj800b4ca0.set_unk_8(record_view.unk_b0());
     platform::call2(0x800B_37E0, this, 0);
 }
 
@@ -4430,6 +4433,7 @@ pub unsafe fn load_record_position_800b4ca0(this: u32) {
 /// listing shows it copies the block, `0x8008C330` links the record, and the
 /// child is the `+0x224` pointer.
 pub unsafe fn bind_collision_c4_at_offset_800b66f0(this: u32, block: u32) {
+    let block_view = Obj800b66f0Block::at(block as usize);
     let obj800b66f0 = Obj800b66f0::at(this as usize);
     let child = obj800b66f0.unk_224();
     let child_view = Obj800b66f0Child::at(child as usize);
@@ -4441,8 +4445,8 @@ pub unsafe fn bind_collision_c4_at_offset_800b66f0(this: u32, block: u32) {
     );
     platform::call1(0x8008_C330, this.wrapping_add(0xC4));
 
-    let x = platform::read_f32(block as usize);
-    let y = platform::read_f32(block as usize + 4);
+    let x = block_view.unk_0();
+    let y = block_view.unk_4();
     let sum_x = platform::fadds(
         obj800b66f0.unk_80() as f64,
         x as f64,
@@ -4491,6 +4495,7 @@ pub unsafe fn bind_collision_c4_at_offset_800b66f0(this: u32, block: u32) {
 /// medium - the sequence matches [`bind_collision_c4_at_offset_800b66f0`] instruction for instruction;
 /// only the record offset, the flag stores and the four float slots differ.
 pub unsafe fn bind_collision_168_at_offset_800b6790(this: u32, block: u32) {
+    let block_view = Obj800b6790Block::at(block as usize);
     let obj800b6790 = Obj800b6790::at(this as usize);
     let child = obj800b6790.unk_224();
     let child_view = Obj800b6790Child::at(child as usize);
@@ -4502,8 +4507,8 @@ pub unsafe fn bind_collision_168_at_offset_800b6790(this: u32, block: u32) {
     );
     platform::call1(0x8008_C330, this.wrapping_add(0x168));
 
-    let x = platform::read_f32(block as usize);
-    let y = platform::read_f32(block as usize + 4);
+    let x = block_view.unk_0();
+    let y = block_view.unk_4();
     let sum_x = platform::fadds(
         obj800b6790.unk_80() as f64,
         x as f64,
@@ -5446,10 +5451,11 @@ pub unsafe fn update_follower_and_quicksand_effect_800b2d20(this: u32) {
 /// medium - the offsets, calls and concatenation order are literal; the
 /// matrix types are inferred from `0x801C0BD0`/`0x801C0540` usage.
 pub unsafe fn update_pose_matrix_800bbf70(this: u32, position: u32) {
+    let position_view = Obj800bbf70::at(position as usize);
     let dka_dr = DKADr::at(this as usize);
-    let x = platform::read_f32(position as usize);
-    let y = platform::read_f32(position as usize + 4);
-    let z = platform::read_f32(position as usize + 8);
+    let x = position_view.unk_0();
+    let y = position_view.unk_4();
+    let z = position_view.unk_8();
     dka_dr.set_unk_68(x);
     dka_dr.set_unk_6c(y);
     dka_dr.set_unk_70(z);
@@ -5630,10 +5636,11 @@ pub unsafe fn create_lava_mushroom_lift_model_800bc950(this: u32, arg4: u32, arg
 /// medium - every offset, call and store is literal; the matrix shapes follow
 /// from the paired `0x801C0BD0`/`0x801C0540` calls.
 pub unsafe fn build_pose_transform_800bca60(this: u32, position: u32, transform: u32, angle: u32) {
+    let position_view = Obj800bca60Position::at(position as usize);
     let obj800bca60 = Obj800bca60::at(this as usize);
-    let x = platform::read_f32(position as usize);
-    let y = platform::read_f32(position as usize + 4);
-    let z = platform::read_f32(position as usize + 8);
+    let x = position_view.unk_0();
+    let y = position_view.unk_4();
+    let z = position_view.unk_8();
     let matrix = crate::platform::GuestLocal::at_frame(0x40, [0u32; 12]);
     let second = crate::platform::GuestLocal::at_frame(0x10, [0u32; 12]);
     let angle_slot = crate::platform::GuestLocal::at_frame(0x08, [0u32; 1]);
@@ -7855,7 +7862,8 @@ pub unsafe fn test_overlap_with_pad_8008cc50(a: u32, b: u32) -> u32 {
     }
     let mut adj = platform::GuestLocal::at_frame(0x28, [y_b, height_b, y_a, height_a]);
     let table = platform::read_u32(0x8042_9DD0) as usize;
-    let pad = platform::read_f32(table + 0x8FEA0);
+    let table_view = Obj8008cc50::at(table);
+    let pad = table_view.unk_8fea0();
     if adj[2] >= adj[0] {
         adj[0] = platform::fadds(f64::from(adj[0]), f64::from(pad));
     } else {
@@ -8000,6 +8008,8 @@ pub unsafe fn update_released_carried_enemy_8009ee30(this: u32) {
 /// medium - all arithmetic, constants and stores are literal; the halfword
 /// pair's meaning is inferred from the `4330` conversion.
 pub unsafe fn map_position_to_screen_coords_800b32e0(this: u32, source: u32) {
+    let source_view = Obj800b32e0::at(source as usize);
+    let obj800b32e0_this = Obj800b32e0This::at(this as usize);
     let table = platform::read_u32(crate::boot::entry::SDA1_BASE - 0x5200);
     let object = platform::read_u32(table as usize);
     let object_view = Obj800b32e0Object::at(object as usize);
@@ -8013,19 +8023,16 @@ pub unsafe fn map_position_to_screen_coords_800b32e0(this: u32, source: u32) {
     };
     let scale = platform::read_f32(crate::boot::entry::SDA2_BASE - 0x6B08);
     let rate = platform::read_f32(crate::boot::entry::SDA2_BASE - 0x6AF8);
-    let s0 = platform::read_f32(source as usize);
-    let s1 = platform::read_f32(source as usize + 4);
-    let s2 = platform::read_f32(source as usize + 8);
-    platform::write_f32(this as usize + 8, s2);
+    let s0 = source_view.unk_0();
+    let s1 = source_view.unk_4();
+    let s2 = source_view.unk_8();
+    obj800b32e0_this.set_unk_8(s2);
     let lower = scale * scaled_low;
     let upper = scale * high;
     let sum = lower + s0;
-    platform::write_f32(this as usize + 4, upper + s1);
+    obj800b32e0_this.set_unk_4(upper + s1);
     let tail = lower - sum;
-    platform::write_f32(
-        this as usize,
-        lower - tail * (scaled_low / rate),
-    );
+    obj800b32e0_this.set_unk_0(lower - tail * (scaled_low / rate));
 }
 
 /// Registers this object in two `SDA1` lists, then walks the `+0x10` handle's
@@ -8272,9 +8279,10 @@ pub unsafe fn spawn_effect_at_wall_check_hit_800aaf80(this: u32) {
 /// store are literal; the margin's role is inferred from the arithmetic.
 pub unsafe fn claim_free_slot_800a79a0(this: u32, out: u32, seed: u32, distance: f32) -> u32 {
     let holder = platform::read_u32(crate::boot::entry::SDA1_BASE - 0x58B0);
+    let holder_view = Obj800a79a0::at(holder as usize);
     let margin = platform::fadds(
         16.0f32 as f64,
-        platform::read_f32(holder as usize + 0x8FE70) as f64,
+        holder_view.unk_8fe70() as f64,
     );
     platform::write_f32(out as usize, 0.0);
 
@@ -8674,8 +8682,8 @@ pub unsafe fn dispatch_enemy_collision_by_kind_80095950(first: u32, second: u32)
                 if byte <= 3 {
                     let index = byte as i8 as i32;
                     let slot = actor.wrapping_add((index as u32).wrapping_mul(2));
-                    if platform::read_u16((slot + 0x504) as usize) == 0 {
-                        platform::write_u16((slot + 0x504) as usize, 5);
+                    if Obj80095950Slot::at(slot as usize).unk_504() == 0 {
+                        Obj80095950Slot::at(slot as usize).set_unk_504(5);
                         let _ = p119_actor_vcall3(actor, 0xF8, first, second);
                     }
                 }
@@ -8696,8 +8704,8 @@ pub unsafe fn dispatch_enemy_collision_by_kind_80095950(first: u32, second: u32)
                         } else {
                             let index = Obj80095950Object::at(object as usize).unk_0() as i8 as i32;
                             let slot = actor.wrapping_add((index as u32).wrapping_mul(2));
-                            if platform::read_u16((slot + 0x504) as usize) == 0 {
-                                platform::write_u16((slot + 0x504) as usize, 5);
+                            if Obj80095950Slot::at(slot as usize).unk_504() == 0 {
+                                Obj80095950Slot::at(slot as usize).set_unk_504(5);
                                 let _ = p119_actor_vcall3(actor, 0xFC, first, second);
                             }
                         }
@@ -9359,15 +9367,16 @@ pub unsafe fn forward_to_scene_effect_submit_80092db0(this: usize) -> u32 {
 /// high - every load, the sign extensions and both branch senses were decoded
 /// from the raw words; only the field *names* (heading, band) are inferred.
 pub unsafe fn step_within_band_80097b30(this: usize, band: usize, table: usize) -> u32 {
+    let band_view = Obj80097b30Band::at(band);
     let obj80097b30 = Obj80097b30::at(this);
     let index = usize::from(obj80097b30.unk_348());
-    let low = i32::from(read_u16(band) as i16);
+    let low = i32::from(band_view.unk_0() as i16);
     let step = i32::from(read_u16(table + index * 2) as i16);
     let stepped = i32::from(obj80097b30.unk_102() as i16).wrapping_add(step);
     obj80097b30.set_unk_102(stepped as u16);
     let stepped = i32::from(stepped as i16);
     if low > stepped {
-        let high = i32::from(read_u16(band + 2) as i16);
+        let high = i32::from(band_view.unk_2() as i16);
         if stepped > high {
             return 0;
         }
@@ -9502,7 +9511,8 @@ pub unsafe fn set_object_flags_800b48f0() {
 pub unsafe fn forward_subobject08_vslot14_800b6520(this: usize, arg: u32) -> u32 {
     let object = this.wrapping_add(8);
     let holder = read_u32(object) as usize;
-    let method = read_u32(holder + 0x14) as usize;
+    let holder_view = Obj800b6520::at(holder);
+    let method = holder_view.unk_14() as usize;
     platform::call2(method, object as u32, arg)
 }
 
@@ -9540,12 +9550,13 @@ pub unsafe fn forward_subobject08_vslot14_800b6520(this: usize, arg: u32) -> u32
 /// `0x800BFFC0` (state `3`/`0` from a float test) and `0x800BFFF0` (state `2`,
 /// `+0x00` = `1.0f`) and from the `W100` field names in `src/game/stage.rs`.
 pub unsafe fn init_rest_state_800bff90(this: usize) {
+    let obj800bff90 = Obj800bff90::at(this);
     let rest = crate::platform::read_f32(crate::boot::entry::SDA2_BASE - 0x68B8);
     let height = crate::platform::read_f32(crate::boot::entry::SDA2_BASE - 0x68B4);
-    crate::platform::write_f32(this, rest);
-    crate::platform::write_f32(this + 4, height);
-    crate::platform::write_u16(this + 8, 0x2000);
-    crate::platform::write_u8(this + 0x0A, 1);
+    obj800bff90.set_unk_0(rest);
+    obj800bff90.set_unk_4(height);
+    obj800bff90.set_unk_8(0x2000);
+    obj800bff90.set_unk_a(1);
 }
 
 /// Tail branch to `0x80085e80` with the incoming registers unchanged.
@@ -9951,7 +9962,8 @@ pub unsafe fn call_optional_callback_0c_8008a6b0(this: usize) -> u32 {
 pub unsafe fn forward_subobject08_vslot10_8008a770(this: usize) -> u32 {
     let object = this + 8;
     let holder = crate::platform::read_u32(object) as usize;
-    let method = crate::platform::read_u32(holder + 0x10) as usize;
+    let holder_view = Obj8008a770::at(holder);
+    let method = holder_view.unk_10() as usize;
     crate::platform::call1(method, object as u32)
 }
 

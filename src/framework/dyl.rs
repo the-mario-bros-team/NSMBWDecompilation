@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{RecDdylResourceTableBuild};
 use crate::game::layouts::{DDylDynamicNameT, MDvdToMainRam};
 use crate::game::stage::*;
 
@@ -146,8 +147,9 @@ pub unsafe fn ddyl_resource_table_build(count: u32, entries: usize, extra: u32, 
             let mut probe = 0i32;
             while probe < count as i32 {
                 let existing = read_u32(ids as usize + probe as usize * 4) as usize;
+                let existing_view = RecDdylResourceTableBuild::at(existing);
                 if existing != 0 {
-                    let vtable = read_u32(existing + 0xc) as usize;
+                    let vtable = existing_view.unk_c() as usize;
                     let getter = read_u32(vtable + 0xc) as usize;
                     let existing_name = platform::call1(getter, existing as u32);
                     if platform::call2(STRCMP, name, existing_name) == 0 {

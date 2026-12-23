@@ -1,0 +1,44 @@
+{
+  "name": "Obj_800d4ef0_front",
+  "base": null,
+  "size": 22,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 8,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_8"
+    },
+    {
+      "offset": 10,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_a"
+    },
+    {
+      "offset": 12,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_c"
+    },
+    {
+      "offset": 16,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_10"
+    },
+    {
+      "offset": 18,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_12"
+    },
+    {
+      "offset": 20,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_14"
+    }
+  ]
+}

@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{RecMsgResConstruct};
 use crate::game::layouts::MsgEntry;
 use crate::game::stage::*;
 
@@ -36,9 +37,10 @@ use crate::game::stage::*;
 /// # Confidence
 /// high - the call, the store and the return are literal.
 pub unsafe fn msg_res_construct(this: usize, data: u32) -> usize {
+    let rec_msg_res_construct = RecMsgResConstruct::at(this);
     // observed: `r3`/`r4` pass straight through to 0x802D7680.
     platform::call2(0x802D_7680, this as u32, data);
-    write_u32(this + 0x1c, 0x8031_79A0);
+    rec_msg_res_construct.set_unk_1c(0x8031_79A0);
     this
 }
 

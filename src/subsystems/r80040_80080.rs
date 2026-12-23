@@ -65,6 +65,7 @@
 // listing to its own `bclr 20,0`.
 // ---------------------------------------------------------------------------
 
+use crate::game::layouts::{Obj80045f40, Obj80045f40PairB, Obj80062850, Obj800675c0, RecDaSpinChildBaseInitializeStateMove};
 use crate::game::layouts::{DAcPy, DBgCtr, DaLiftRemoconMain, DaPlBase, Obj800181f0, Obj80034700, Obj80041920, Obj80042B40, Obj80043820, Obj80043820Camera, Obj80043A30, Obj80043A30Other, Obj80043A30OtherPointer, Obj80044760, Obj80045f40This, Obj80052EF0Second, Obj80059120, Obj80062920, Obj80063090, Obj80063B60, Obj80063C10, Obj800656C0, Obj80069E50, Obj80069E50Manager, Obj8006A570, Obj8006C1C0, Obj8006C1C0Child, Obj8006C1C0Manager, Obj8006C1C0Target, Obj8006c1c0Resolved, Obj8007C950, Obj8007C950B, Obj8007CA30, Obj8007CA30Other, Obj8007E520, Obj8007E520Manager, Obj8007E520Node, Obj8007E520Record, Obj800825E0};
 use crate::platform::{self, read_f32, read_u8, read_u16, read_u32, write_f32, write_u8, write_u16, write_u32, GuestLocal, call1, call2, call3, call4, call5};
 
@@ -2433,19 +2434,21 @@ pub unsafe fn push_byte_list_head_80043f10(this: usize, value: u32) {
 /// high - every load, stack store, call argument and post-call store is
 /// literal; the pair order comes from the registers, not a name table.
 pub unsafe fn init_bg_ctr_80045f40(this: u32, pair_a: u32, pair_b: u32) {
+    let pair_a_view = Obj80045f40::at(pair_a as usize);
+    let pair_b_view = Obj80045f40PairB::at(pair_b as usize);
     let obj80045f40_this = Obj80045f40This::at(this as usize);
     let first = GuestLocal::at_frame(
         0x18,
         [
-            read_u32(pair_a as usize),
-            read_u32(pair_a as usize + 4),
+            pair_a_view.unk_0(),
+            pair_a_view.unk_4(),
         ],
     );
     let second = GuestLocal::at_frame(
         0x10,
         [
-            read_u32(pair_b as usize),
-            read_u32(pair_b as usize + 4),
+            pair_b_view.unk_0(),
+            pair_b_view.unk_4(),
         ],
     );
     crate::stage::bg_ctr::d_bg_ctr_set_vec2(
@@ -3221,8 +3224,8 @@ pub unsafe fn init_track_entries_80062850(this: usize) {
         fn(f32, f32, f32, f32, u32, u32, u32, u32, u32, u32, u32, u32, u32, u32)
     );
     while track < end {
-        let pair1 = GuestLocal::new([read_f32(source), read_f32(source + 4)]);
-        let pair2 = GuestLocal::new([read_f32(source + 8), read_f32(source + 0xC)]);
+        let pair1 = GuestLocal::new([Obj80062850::at(source).unk_0(), Obj80062850::at(source).unk_4()]);
+        let pair2 = GuestLocal::new([Obj80062850::at(source).unk_8(), Obj80062850::at(source).unk_c()]);
         initialize(
             pair1[0],
             pair1[1],
@@ -5448,7 +5451,8 @@ pub unsafe fn da_spin_child_base_execute_state_search_id(this: usize) -> u32 {
 pub unsafe fn da_spin_child_base_initialize_state_move(this: usize) -> u32 {
     let obj80063_c10 = Obj80063C10::at(this);
     let holder = obj80063_c10.unk_60() as usize;
-    let method = crate::platform::read_u32(holder + 0xE4) as usize;
+    let holder_view = RecDaSpinChildBaseInitializeStateMove::at(holder);
+    let method = holder_view.unk_e4() as usize;
     crate::platform::call1(method, this as u32)
 }
 
@@ -5479,7 +5483,8 @@ pub unsafe fn da_spin_child_base_finalize_state_move() {}
 pub unsafe fn forward_subobject394_vslot18_800675c0(this: usize) -> u32 {
     let object = this + 0x394;
     let holder = crate::platform::read_u32(object) as usize;
-    let method = crate::platform::read_u32(holder + 0x18) as usize;
+    let holder_view = Obj800675c0::at(holder);
+    let method = holder_view.unk_18() as usize;
     crate::platform::call1(method, object as u32)
 }
 

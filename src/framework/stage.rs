@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{RecStageResourcesReady};
 use crate::game::layouts::{StageResList};
 use crate::game::stage::*;
 
@@ -60,14 +61,15 @@ pub unsafe fn stage_resource_table_entry(id: u32) -> u32 {
 /// original `r3`.
 pub unsafe fn stage_resources_ready() -> u32 {
     let table = stage_resource_table_entry(read_u8(G_STAGE_RESOURCE_SELECT) as u32) as usize;
+    let table_view = RecStageResourcesReady::at(table);
     let mut ready = 1u32;
     let mut index = 0u32;
     let mut offset = 0usize;
     loop {
-        if (read_u16(table) as u32) <= index {
+        if (table_view.unk_0() as u32) <= index {
             return ready;
         }
-        let entry_list = read_u32(table + 4) as usize;
+        let entry_list = table_view.unk_4() as usize;
         let entry = entry_list + offset;
         let entry_view = StageResList::at(entry);
         if entry_view.kind() == 3 {

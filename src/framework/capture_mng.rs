@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{RecStageEnvConstruct};
 use crate::game::layouts::{DCaptureDrawProc, DCaptureEffect, DCaptureMng};
 use crate::game::stage::*;
 
@@ -56,8 +57,9 @@ pub unsafe fn stage_env_construct(this: usize) -> usize {
     mng.set_special_proc_90(0);
     mng.set_has_special(0);
     let block_procs = mng.block_procs_addr() as usize;
-    write_u32(block_procs, 0);
-    write_u32(block_procs + 4, 0);
+    let block_procs_view = RecStageEnvConstruct::at(block_procs);
+    block_procs_view.set_unk_0(0);
+    block_procs_view.set_unk_4(0);
     let effect_procs = mng.effect_procs_addr() as usize;
     for index in 0..12 {
         write_u32(effect_procs + index * 4, 0);

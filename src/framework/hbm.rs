@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{RecDHbmManageDrawIcon};
 use crate::game::layouts::{HbmContData, HbmForbidSystem, HbmMenuChild, HbmMenuOwner};
 use crate::game::layouts::{DHbmManage, DResetManage, EGGCoreController};
 use crate::game::worldmap::*;
@@ -1033,15 +1034,16 @@ pub unsafe fn d_hbm_manage_draw_icon(this: usize) {
 
         let mut record = crate::platform::GuestLocal::new( [0u8; 0x38]);
         let rec = record.as_mut_ptr() as usize;
+        let rec_view = RecDHbmManageDrawIcon::at(rec);
         platform::call1(W103_FUN_802D0CC0, rec as u32);
-        if platform::read_u32(rec + 4) != 0 {
-            platform::write_u32(rec + 4, 0);
-            let flags = platform::read_u16(rec + 0x34);
-            platform::write_u16(rec + 0x34, flags | 1);
+        if rec_view.unk_4() != 0 {
+            rec_view.set_unk_4(0);
+            let flags = rec_view.unk_34();
+            rec_view.set_unk_34(flags | 1);
         }
-        platform::write_u32(rec + 0x18, platform::read_u32(W103_R2_5DF0));
-        platform::write_u32(rec + 0x1C, platform::read_u32(W103_R2_5DEC));
-        platform::write_u32(rec, 0);
+        rec_view.set_unk_18(platform::read_u32(W103_R2_5DF0));
+        rec_view.set_unk_1c(platform::read_u32(W103_R2_5DEC));
+        rec_view.set_unk_0(0);
         platform::call1(W103_FUN_802D0F40, rec as u32);
 
         let (inset_x, inset_y) = if platform::read_i32(SDA_4778_REGION) == 1 {

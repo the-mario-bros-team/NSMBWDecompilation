@@ -1,0 +1,32 @@
+{
+  "name": "Obj_8000b530_colour_ptr",
+  "base": null,
+  "size": 4,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_0"
+    },
+    {
+      "offset": 1,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_1"
+    },
+    {
+      "offset": 2,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_2"
+    },
+    {
+      "offset": 3,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_3"
+    }
+  ]
+}

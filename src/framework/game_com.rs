@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{RecDGameComSetSoftLightBoss, RecDGameComSetSoftLightEnemy, RecDGameComSetSoftLightMap, RecDGameComSetSoftLightMapObj, RecDGameComSetSoftLightPlayer};
 use crate::game::layouts::{GameStopOwner, GxColorS10, Point2, SpriteRange};
 use crate::game::layouts::{
     Bmdl, DBgParameter, DHbmManage, DInfo, DProfile2b9, DRemoconMng, DRemoconMngDConnect, DSaveMng,
@@ -933,9 +934,10 @@ pub unsafe fn d_game_com_set_soft_light_player(param_1: u32, param_2: u32) {
     let mut block = crate::platform::GuestLocal::new( [0u8;
  0x58]);
     let base = block.as_mut_ptr() as usize;
+    let base_view = RecDGameComSetSoftLightPlayer::at(base);
     // observed: local_50 = FUN_80168400(owner) (`r3` is still the model at
     // 0x800B3E6C); the bound is re-read each pass.
-    write_u32(base + 8, platform::call1(0x8016_8400, owner));
+    base_view.set_unk_8(platform::call1(0x8016_8400, owner));
     platform::call3(0x8016_4C50, (SDA_BASE - 0x7BC8) as u32, owner, token);
     platform::call3(0x8016_4C50, (SDA_BASE - 0x7BC0) as u32, owner, token);
     let mut index = 0u32;
@@ -947,7 +949,7 @@ pub unsafe fn d_game_com_set_soft_light_player(param_1: u32, param_2: u32) {
         let mut object = Bmdl::at(owner as usize).scn_obj();
         let mut matched = false;
         if object != 0 {
-            write_u32(base, W62_EFFECT_TYPE as u32);
+            base_view.set_unk_0(W62_EFFECT_TYPE as u32);
             let vtable = read_u32(object as usize) as usize;
             let method = crate::platform::guest_fn!(read_u32(vtable + 8) as usize, fn(u32, u32) -> u32);
             matched = method(object, base as u32) != 0;
@@ -956,7 +958,7 @@ pub unsafe fn d_game_com_set_soft_light_player(param_1: u32, param_2: u32) {
         platform::call3(0x8025_C660, (base + 0xC) as u32, object, index);
         let entry = platform::call2(0x8025_C510, (base + 0xC) as u32, 0);
         if entry != 0 {
-            write_u32(base + 4, entry);
+            base_view.set_unk_4(entry);
             platform::call2(0x8023_D120, (base + 4) as u32, 3);
         }
         index += 1;
@@ -1003,7 +1005,8 @@ pub unsafe fn d_game_com_set_soft_light_map(param_1: u32, param_2: u32) {
     let mut block = crate::platform::GuestLocal::new( [0u8;
  0x58]);
     let base = block.as_mut_ptr() as usize;
-    write_u32(base + 8, platform::call1(0x8016_8400, owner)); // getResMdl(bmdl in r3)
+    let base_view = RecDGameComSetSoftLightMap::at(base);
+    base_view.set_unk_8(platform::call1(0x8016_8400, owner)); // getResMdl(bmdl in r3)
     platform::call3(0x8016_4C50, (SDA_BASE - 0x7BB8) as u32, owner, token);
     platform::call3(0x8016_4C50, (SDA_BASE - 0x7BB0) as u32, owner, token);
     let mut index = 0u32;
@@ -1015,7 +1018,7 @@ pub unsafe fn d_game_com_set_soft_light_map(param_1: u32, param_2: u32) {
         let mut object = Bmdl::at(owner as usize).scn_obj();
         let mut matched = false;
         if object != 0 {
-            write_u32(base, W62_EFFECT_TYPE as u32);
+            base_view.set_unk_0(W62_EFFECT_TYPE as u32);
             let vtable = read_u32(object as usize) as usize;
             let method = crate::platform::guest_fn!(read_u32(vtable + 8) as usize, fn(u32, u32) -> u32);
             matched = method(object, base as u32) != 0;
@@ -1024,7 +1027,7 @@ pub unsafe fn d_game_com_set_soft_light_map(param_1: u32, param_2: u32) {
         platform::call3(0x8025_C660, (base + 0xC) as u32, object, index);
         let entry = platform::call2(0x8025_C510, (base + 0xC) as u32, 0);
         if entry != 0 {
-            write_u32(base + 4, entry);
+            base_view.set_unk_4(entry);
             platform::call2(0x8023_D120, (base + 4) as u32, 1);
         }
         index += 1;
@@ -1071,7 +1074,8 @@ pub unsafe fn d_game_com_set_soft_light_boss(param_1: u32, param_2: u32) {
     let mut block = crate::platform::GuestLocal::new( [0u8;
  0x58]);
     let base = block.as_mut_ptr() as usize;
-    write_u32(base + 8, platform::call1(0x8016_8400, owner)); // getResMdl(bmdl in r3)
+    let base_view = RecDGameComSetSoftLightBoss::at(base);
+    base_view.set_unk_8(platform::call1(0x8016_8400, owner)); // getResMdl(bmdl in r3)
     platform::call3(0x8016_4C50, (SDA_BASE - 0x7BA8) as u32, owner, token);
     platform::call3(0x8016_4C50, (SDA_BASE - 0x7BA0) as u32, owner, token);
     platform::call3(0x8016_4C50, (SDA_BASE - 0x7B98) as u32, owner, token);
@@ -1085,7 +1089,7 @@ pub unsafe fn d_game_com_set_soft_light_boss(param_1: u32, param_2: u32) {
         let mut object = Bmdl::at(owner as usize).scn_obj();
         let mut matched = false;
         if object != 0 {
-            write_u32(base, W62_EFFECT_TYPE as u32);
+            base_view.set_unk_0(W62_EFFECT_TYPE as u32);
             let vtable = read_u32(object as usize) as usize;
             let method = crate::platform::guest_fn!(read_u32(vtable + 8) as usize, fn(u32, u32) -> u32);
             matched = method(object, base as u32) != 0;
@@ -1094,7 +1098,7 @@ pub unsafe fn d_game_com_set_soft_light_boss(param_1: u32, param_2: u32) {
         platform::call3(0x8025_C660, (base + 0xC) as u32, object, index);
         let entry = platform::call2(0x8025_C510, (base + 0xC) as u32, 0);
         if entry != 0 {
-            write_u32(base + 4, entry);
+            base_view.set_unk_4(entry);
             platform::call2(0x8023_D120, (base + 4) as u32, 5);
         }
         index += 1;
@@ -1141,7 +1145,8 @@ pub unsafe fn d_game_com_set_soft_light_enemy(param_1: u32, param_2: u32) {
     let mut block = crate::platform::GuestLocal::new( [0u8;
  0x58]);
     let base = block.as_mut_ptr() as usize;
-    write_u32(base + 8, platform::call1(0x8016_8400, owner)); // getResMdl(bmdl in r3)
+    let base_view = RecDGameComSetSoftLightEnemy::at(base);
+    base_view.set_unk_8(platform::call1(0x8016_8400, owner)); // getResMdl(bmdl in r3)
     platform::call3(0x8016_4C50, (SDA_BASE - 0x7B88) as u32, owner, token);
     platform::call3(0x8016_4C50, (SDA_BASE - 0x7B80) as u32, owner, token);
     platform::call3(0x8016_4C50, (SDA_BASE - 0x7B78) as u32, owner, token);
@@ -1157,7 +1162,7 @@ pub unsafe fn d_game_com_set_soft_light_enemy(param_1: u32, param_2: u32) {
         let mut object = Bmdl::at(owner as usize).scn_obj();
         let mut matched = false;
         if object != 0 {
-            write_u32(base, W62_EFFECT_TYPE as u32);
+            base_view.set_unk_0(W62_EFFECT_TYPE as u32);
             let vtable = read_u32(object as usize) as usize;
             let method = crate::platform::guest_fn!(read_u32(vtable + 8) as usize, fn(u32, u32) -> u32);
             matched = method(object, base as u32) != 0;
@@ -1166,7 +1171,7 @@ pub unsafe fn d_game_com_set_soft_light_enemy(param_1: u32, param_2: u32) {
         platform::call3(0x8025_C660, (base + 0xC) as u32, object, index);
         let entry = platform::call2(0x8025_C510, (base + 0xC) as u32, 0);
         if entry != 0 {
-            write_u32(base + 4, entry);
+            base_view.set_unk_4(entry);
             platform::call2(0x8023_D120, (base + 4) as u32, 4);
         }
         index += 1;
@@ -1213,7 +1218,8 @@ pub unsafe fn d_game_com_set_soft_light_map_obj(param_1: u32, param_2: u32) {
     let mut block = crate::platform::GuestLocal::new( [0u8;
  0x58]);
     let base = block.as_mut_ptr() as usize;
-    write_u32(base + 8, platform::call1(0x8016_8400, owner)); // getResMdl(bmdl in r3)
+    let base_view = RecDGameComSetSoftLightMapObj::at(base);
+    base_view.set_unk_8(platform::call1(0x8016_8400, owner)); // getResMdl(bmdl in r3)
     platform::call3(0x8016_4C50, (SDA_BASE - 0x7B58) as u32, owner, token);
     platform::call3(0x8016_4C50, (SDA_BASE - 0x7B50) as u32, owner, token);
     platform::call3(0x8016_4C50, (SDA_BASE - 0x7B48) as u32, owner, token);
@@ -1227,7 +1233,7 @@ pub unsafe fn d_game_com_set_soft_light_map_obj(param_1: u32, param_2: u32) {
         let mut object = Bmdl::at(owner as usize).scn_obj();
         let mut matched = false;
         if object != 0 {
-            write_u32(base, W62_EFFECT_TYPE as u32);
+            base_view.set_unk_0(W62_EFFECT_TYPE as u32);
             let vtable = read_u32(object as usize) as usize;
             let method = crate::platform::guest_fn!(read_u32(vtable + 8) as usize, fn(u32, u32) -> u32);
             matched = method(object, base as u32) != 0;
@@ -1236,7 +1242,7 @@ pub unsafe fn d_game_com_set_soft_light_map_obj(param_1: u32, param_2: u32) {
         platform::call3(0x8025_C660, (base + 0xC) as u32, object, index);
         let entry = platform::call2(0x8025_C510, (base + 0xC) as u32, 0);
         if entry != 0 {
-            write_u32(base + 4, entry);
+            base_view.set_unk_4(entry);
             platform::call2(0x8023_D120, (base + 4) as u32, 2);
         }
         index += 1;

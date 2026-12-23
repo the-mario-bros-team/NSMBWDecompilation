@@ -1,0 +1,14 @@
+{
+  "name": "Rec_da_spin_child_base_initialize_state_move",
+  "base": null,
+  "size": 232,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 228,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_e4"
+    }
+  ]
+}

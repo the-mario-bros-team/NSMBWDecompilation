@@ -1,0 +1,14 @@
+{
+  "name": "Rec_d_wm_demo_actor_get_bg_pos_y",
+  "base": null,
+  "size": 8,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_4"
+    }
+  ]
+}

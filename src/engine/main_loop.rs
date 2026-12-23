@@ -283,6 +283,7 @@
 //! * **NDEV / GDEV** - the two devkit hardware revisions the debugger supports.
 //! * **DOL** - the Wii executable container (`sys/main.dol`).
 
+use crate::game::layouts::{RecFetchInteger, RecFetchWideInteger, RecHandleCloseFileSupportRequest, RecHandleOpenFileSupportRequest, RecHandlePositionFileSupportRequest, RecReadF64Addr2, RecRoundDecimal, RecTrkDoConnect, RecTrkSuppAccessFile, RecTrkdestructEvent, RecTrkdoDisconnect, RecTrkdoOverride, RecTrkdoReadRegisters, RecTrkdoReset, RecTrkdoStep, RecTrkdoWriteRegisters, RecTrkpostEvent, RecTrkppcaccessSpecialReg, RecTrktargetAddExceptionInfo, RecTrktargetAddStopInfo, RecWriteF64, TRKReply};
 use crate::game::layouts::{CircleBuffer, Obj802e44f8, Obj802e8e90, Obj802e9624, Obj802ec9cc, TRKBuffer};
 use crate::platform;
 
@@ -1509,8 +1510,9 @@ pub unsafe fn trkpost_event(event: usize) -> u32 {
         let shift = sum >> 31;
         let slot_idx = ((sum & 1) ^ (-shift)).wrapping_add(shift);
         let slot_addr = (EVENT_SLOTS as i32).wrapping_add(slot_idx.wrapping_mul(0xC));
+        let slot_addr_view = RecTrkpostEvent::at(slot_addr as usize);
         let _ = platform::call3(FN_802E8F7C, slot_addr as u32, event as u32, 0xC);
-        platform::write_u32((slot_addr + 4) as usize, platform::read_u32(EVENT_SEQ));
+        slot_addr_view.set_unk_4(platform::read_u32(EVENT_SEQ));
         let seq_next = platform::read_u32(EVENT_SEQ).wrapping_add(1);
         platform::write_u32(EVENT_SEQ, seq_next);
         if (seq_next as i32) < 0x100 {
@@ -3739,7 +3741,8 @@ pub unsafe fn wcschr(s: usize, c: u16) -> usize {
 /// high - one load and one tail call; [`trk_nub_main_loop`] already passes its
 /// event scratch here.
 pub unsafe fn trkdestruct_event(event: usize) {
-    trk_release_buffer(platform::read_u32(event + 0x08));
+    let event_view = RecTrkdestructEvent::at(event);
+    trk_release_buffer(event_view.unk_8());
 }
 
 /// Read bytes out of a message-buffer payload.
@@ -4152,14 +4155,12 @@ pub unsafe fn trk_do_connect() -> u32 {
     platform::write_u32(G_8042B054, 1);
     let mut header = crate::platform::GuestLocal::new( [0_u8; 0x40]);
     let base = header.as_mut_ptr() as usize;
+    let base_view = RecTrkDoConnect::at(base);
     platform::call3(FN_802E90B8, base as u32, 0, 0x40);
-    platform::write_u32(
-        base + 0x0C,
-        platform::read_u32(G_TRK_NOTIFY_SEQ).wrapping_add(1),
-    );
-    platform::write_u8(base + 0x04, 0x80);
-    platform::write_u32(base, 0x40);
-    platform::write_u8(base + 0x08, 0);
+    base_view.set_unk_c(platform::read_u32(G_TRK_NOTIFY_SEQ).wrapping_add(1));
+    base_view.set_unk_4(0x80);
+    base_view.set_unk_0(0x40);
+    base_view.set_unk_8(0);
     platform::write_u32(
         G_TRK_NOTIFY_SEQ,
         platform::read_u32(G_TRK_NOTIFY_SEQ).wrapping_add(2),
@@ -4200,14 +4201,12 @@ pub unsafe fn trkdo_disconnect() -> u32 {
     platform::write_u32(G_8042B054, 0);
     let mut header = crate::platform::GuestLocal::new( [0_u8; 0x40]);
     let base = header.as_mut_ptr() as usize;
+    let base_view = RecTrkdoDisconnect::at(base);
     platform::call3(FN_802E90B8, base as u32, 0, 0x40);
-    platform::write_u32(
-        base + 0x0C,
-        platform::read_u32(G_TRK_NOTIFY_SEQ).wrapping_add(1),
-    );
-    platform::write_u8(base + 0x04, 0x80);
-    platform::write_u32(base, 0x40);
-    platform::write_u8(base + 0x08, 0);
+    base_view.set_unk_c(platform::read_u32(G_TRK_NOTIFY_SEQ).wrapping_add(1));
+    base_view.set_unk_4(0x80);
+    base_view.set_unk_0(0x40);
+    base_view.set_unk_8(0);
     platform::write_u32(
         G_TRK_NOTIFY_SEQ,
         platform::read_u32(G_TRK_NOTIFY_SEQ).wrapping_add(2),
@@ -4247,14 +4246,12 @@ pub unsafe fn trkdo_disconnect() -> u32 {
 pub unsafe fn trkdo_reset() -> u32 {
     let mut header = crate::platform::GuestLocal::new( [0_u8; 0x40]);
     let base = header.as_mut_ptr() as usize;
+    let base_view = RecTrkdoReset::at(base);
     platform::call3(FN_802E90B8, base as u32, 0, 0x40);
-    platform::write_u32(
-        base + 0x0C,
-        platform::read_u32(G_TRK_NOTIFY_SEQ).wrapping_add(1),
-    );
-    platform::write_u8(base + 0x04, 0x80);
-    platform::write_u32(base, 0x40);
-    platform::write_u8(base + 0x08, 0);
+    base_view.set_unk_c(platform::read_u32(G_TRK_NOTIFY_SEQ).wrapping_add(1));
+    base_view.set_unk_4(0x80);
+    base_view.set_unk_0(0x40);
+    base_view.set_unk_8(0);
     platform::write_u32(
         G_TRK_NOTIFY_SEQ,
         platform::read_u32(G_TRK_NOTIFY_SEQ).wrapping_add(2),
@@ -4294,14 +4291,12 @@ pub unsafe fn trkdo_reset() -> u32 {
 pub unsafe fn trkdo_override() -> u32 {
     let mut header = crate::platform::GuestLocal::new( [0_u8; 0x40]);
     let base = header.as_mut_ptr() as usize;
+    let base_view = RecTrkdoOverride::at(base);
     platform::call3(FN_802E90B8, base as u32, 0, 0x40);
-    platform::write_u32(
-        base + 0x0C,
-        platform::read_u32(G_TRK_NOTIFY_SEQ).wrapping_add(1),
-    );
-    platform::write_u8(base + 0x04, 0x80);
-    platform::write_u32(base, 0x40);
-    platform::write_u8(base + 0x08, 0);
+    base_view.set_unk_c(platform::read_u32(G_TRK_NOTIFY_SEQ).wrapping_add(1));
+    base_view.set_unk_4(0x80);
+    base_view.set_unk_0(0x40);
+    base_view.set_unk_8(0);
     platform::write_u32(
         G_TRK_NOTIFY_SEQ,
         platform::read_u32(G_TRK_NOTIFY_SEQ).wrapping_add(2),
@@ -4903,11 +4898,12 @@ pub unsafe fn trkvalid_memory32(start: u32, len: u32, which: u32) -> i32 {
 pub unsafe fn trktarget_add_exception_info(buf: usize) {
     let mut msg = crate::platform::GuestLocal::new( [0_u8; 0x40]);
     let base = msg.as_mut_ptr() as usize;
+    let base_view = RecTrktargetAddExceptionInfo::at(base);
     trk_memset(base, 0, 0x40);
-    platform::write_u32(base, 0x40);
-    platform::write_u8(base + 0x04, 0x91);
+    base_view.set_unk_0(0x40);
+    base_view.set_unk_4(0x91);
     let pc = platform::read_u32(G_80351620);
-    platform::write_u32(base + 0x08, pc);
+    base_view.set_unk_8(pc);
     let mut count = crate::platform::GuestLocal::<u32>::new( 4_u32);
     let mut value = crate::platform::GuestLocal::<u32>::new( 0_u32);
     platform::call5(
@@ -4918,8 +4914,8 @@ pub unsafe fn trktarget_add_exception_info(buf: usize) {
         0,
         1,
     );
-    platform::write_u32(base + 0x10, platform::read_u16(G_80351628) as u32);
-    platform::write_u32(base + 0x0C, *value);
+    base_view.set_unk_10(platform::read_u16(G_80351628) as u32);
+    base_view.set_unk_c(*value);
     trkappend_buffer_ui8(buf, base, 0x40);
 }
 
@@ -5103,7 +5099,8 @@ pub unsafe fn trktarget_step_out_of_range(low: u32, high: u32, mode: i32) -> u32
 /// high - the opcode constant, the flush length and the indirect call with
 /// `&DAT_80427188` are literal.
 pub unsafe fn trkppcaccess_special_reg(param_1: u32, code: usize, _mode: u32) -> u32 {
-    platform::write_u32(code + 0x24, 0x4E80_0020);
+    let code_view = RecTrkppcaccessSpecialReg::at(code);
+    code_view.set_unk_24(0x4E80_0020);
     trk_flush_cache(code as u32, 0x28);
     platform::call2(code, param_1, G_80427188 as u32);
     0
@@ -5299,10 +5296,10 @@ pub unsafe fn trkdo_read_memory(buf: usize) -> u32 {
         let h = hdr.as_mut_ptr() as usize;
         trk_memset(h, 0, 0x40);
         let seq = platform::read_u32(G_TRK_NOTIFY_SEQ);
-        platform::write_u32(h, 0x40);
-        platform::write_u8(h + 0x04, 0x80);
-        platform::write_u8(h + 0x08, 0x12);
-        platform::write_u32(h + 0x0C, seq.wrapping_add(1));
+        TRKReply::at(h).set_length(0x40);
+        TRKReply::at(h).set_command(0x80);
+        TRKReply::at(h).set_reply_error(0x12);
+        TRKReply::at(h).set_sequence(seq.wrapping_add(1));
         platform::write_u32(G_TRK_NOTIFY_SEQ, seq.wrapping_add(2));
         let _ = platform::call2(FN_802E98F0, h as u32, 0x40);
         return 0;
@@ -5321,10 +5318,10 @@ pub unsafe fn trkdo_read_memory(buf: usize) -> u32 {
         let h = hdr.as_mut_ptr() as usize;
         trk_memset(h, 0, 0x40);
         let seq = platform::read_u32(G_TRK_NOTIFY_SEQ);
-        platform::write_u32(h, count.wrapping_add(0x40));
-        platform::write_u8(h + 0x04, 0x80);
-        platform::write_u8(h + 0x08, 0);
-        platform::write_u32(h + 0x0C, seq);
+        TRKReply::at(h).set_length(count.wrapping_add(0x40));
+        TRKReply::at(h).set_command(0x80);
+        TRKReply::at(h).set_reply_error(0);
+        TRKReply::at(h).set_sequence(seq);
         platform::write_u32(G_TRK_NOTIFY_SEQ, seq.wrapping_add(1));
         let _ = platform::in_frame(0x802E_A9E4, || trk_append_buffer(buf, h, 0x40));
         let src = if (flags & 0x40) == 0 {
@@ -5349,10 +5346,10 @@ pub unsafe fn trkdo_read_memory(buf: usize) -> u32 {
     let h = hdr.as_mut_ptr() as usize;
     trk_memset(h, 0, 0x40);
     let seq = platform::read_u32(G_TRK_NOTIFY_SEQ);
-    platform::write_u32(h, 0x40);
-    platform::write_u8(h + 0x04, 0x80);
-    platform::write_u8(h + 0x08, code);
-    platform::write_u32(h + 0x0C, seq.wrapping_add(1));
+    TRKReply::at(h).set_length(0x40);
+    TRKReply::at(h).set_command(0x80);
+    TRKReply::at(h).set_reply_error(code);
+    TRKReply::at(h).set_sequence(seq.wrapping_add(1));
     platform::write_u32(G_TRK_NOTIFY_SEQ, seq.wrapping_add(2));
     let _ = platform::call2(FN_802E98F0, h as u32, 0x40);
     0
@@ -5395,10 +5392,10 @@ pub unsafe fn trkdo_write_memory(buf: usize) -> u32 {
         let h = hdr.as_mut_ptr() as usize;
         trk_memset(h, 0, 0x40);
         let seq = platform::read_u32(G_TRK_NOTIFY_SEQ);
-        platform::write_u32(h, 0x40);
-        platform::write_u8(h + 0x04, 0x80);
-        platform::write_u8(h + 0x08, 0x12);
-        platform::write_u32(h + 0x0C, seq.wrapping_add(1));
+        TRKReply::at(h).set_length(0x40);
+        TRKReply::at(h).set_command(0x80);
+        TRKReply::at(h).set_reply_error(0x12);
+        TRKReply::at(h).set_sequence(seq.wrapping_add(1));
         platform::write_u32(G_TRK_NOTIFY_SEQ, seq.wrapping_add(2));
         let _ = platform::call2(FN_802E98F0, h as u32, 0x40);
         return 0;
@@ -5419,10 +5416,10 @@ pub unsafe fn trkdo_write_memory(buf: usize) -> u32 {
         let h = hdr.as_mut_ptr() as usize;
         trk_memset(h, 0, 0x40);
         let seq = platform::read_u32(G_TRK_NOTIFY_SEQ);
-        platform::write_u32(h, 0x40);
-        platform::write_u8(h + 0x04, 0x80);
-        platform::write_u8(h + 0x08, 0);
-        platform::write_u32(h + 0x0C, seq);
+        TRKReply::at(h).set_length(0x40);
+        TRKReply::at(h).set_command(0x80);
+        TRKReply::at(h).set_reply_error(0);
+        TRKReply::at(h).set_sequence(seq);
         platform::write_u32(G_TRK_NOTIFY_SEQ, seq.wrapping_add(1));
         result = platform::in_frame(0x802E_A9E4, || trk_append_buffer(buf, h, 0x40)) as i32;
     }
@@ -5441,10 +5438,10 @@ pub unsafe fn trkdo_write_memory(buf: usize) -> u32 {
     let h = hdr.as_mut_ptr() as usize;
     trk_memset(h, 0, 0x40);
     let seq = platform::read_u32(G_TRK_NOTIFY_SEQ);
-    platform::write_u32(h, 0x40);
-    platform::write_u8(h + 0x04, 0x80);
-    platform::write_u8(h + 0x08, code);
-    platform::write_u32(h + 0x0C, seq.wrapping_add(1));
+    TRKReply::at(h).set_length(0x40);
+    TRKReply::at(h).set_command(0x80);
+    TRKReply::at(h).set_reply_error(code);
+    TRKReply::at(h).set_sequence(seq.wrapping_add(1));
     platform::write_u32(G_TRK_NOTIFY_SEQ, seq.wrapping_add(2));
     let _ = platform::call2(FN_802E98F0, h as u32, 0x40);
     0
@@ -5483,10 +5480,10 @@ pub unsafe fn trkdo_read_registers(buf: usize) -> u32 {
         let h = hdr.as_mut_ptr() as usize;
         trk_memset(h, 0, 0x40);
         let seq = platform::read_u32(G_TRK_NOTIFY_SEQ);
-        platform::write_u32(h, 0x40);
-        platform::write_u8(h + 0x04, 0x80);
-        platform::write_u8(h + 0x08, 0x14);
-        platform::write_u32(h + 0x0C, seq.wrapping_add(1));
+        TRKReply::at(h).set_length(0x40);
+        TRKReply::at(h).set_command(0x80);
+        TRKReply::at(h).set_reply_error(0x14);
+        TRKReply::at(h).set_sequence(seq.wrapping_add(1));
         platform::write_u32(G_TRK_NOTIFY_SEQ, seq.wrapping_add(2));
         let _ = platform::call2(FN_802E98F0, h as u32, 0x40);
         return 0;
@@ -5494,10 +5491,10 @@ pub unsafe fn trkdo_read_registers(buf: usize) -> u32 {
     let mut hdr = crate::platform::GuestLocal::new( [0_u8; 0x40]);
     let h = hdr.as_mut_ptr() as usize;
     let seq = platform::read_u32(G_TRK_NOTIFY_SEQ);
-    platform::write_u32(h, 0x468);
-    platform::write_u8(h + 0x04, 0x80);
-    platform::write_u8(h + 0x08, 0);
-    platform::write_u32(h + 0x0C, seq);
+    TRKReply::at(h).set_length(0x468);
+    TRKReply::at(h).set_command(0x80);
+    TRKReply::at(h).set_reply_error(0);
+    TRKReply::at(h).set_sequence(seq);
     platform::write_u32(G_TRK_NOTIFY_SEQ, seq.wrapping_add(1));
     trkreset_buffer(buf, 0);
     trkappend_buffer_ui8(buf, h, 0x40);
@@ -5527,12 +5524,13 @@ pub unsafe fn trkdo_read_registers(buf: usize) -> u32 {
     };
     let mut err = crate::platform::GuestLocal::new( [0_u8; 0x40]);
     let e = err.as_mut_ptr() as usize;
+    let e_view = RecTrkdoReadRegisters::at(e);
     trk_memset(e, 0, 0x40);
     let seq = platform::read_u32(G_TRK_NOTIFY_SEQ);
-    platform::write_u32(e, 0x40);
-    platform::write_u8(e + 0x04, 0x80);
-    platform::write_u8(e + 0x08, code);
-    platform::write_u32(e + 0x0C, seq.wrapping_add(1));
+    e_view.set_unk_0(0x40);
+    e_view.set_unk_4(0x80);
+    e_view.set_unk_8(code);
+    e_view.set_unk_c(seq.wrapping_add(1));
     platform::write_u32(G_TRK_NOTIFY_SEQ, seq.wrapping_add(2));
     let _ = platform::call2(FN_802E98F0, e as u32, 0x40);
     0
@@ -5574,10 +5572,10 @@ pub unsafe fn trkdo_write_registers(buf: usize) -> u32 {
         let h = hdr.as_mut_ptr() as usize;
         trk_memset(h, 0, 0x40);
         let seq = platform::read_u32(G_TRK_NOTIFY_SEQ);
-        platform::write_u32(h, 0x40);
-        platform::write_u8(h + 0x04, 0x80);
-        platform::write_u8(h + 0x08, 0x14);
-        platform::write_u32(h + 0x0C, seq.wrapping_add(1));
+        TRKReply::at(h).set_length(0x40);
+        TRKReply::at(h).set_command(0x80);
+        TRKReply::at(h).set_reply_error(0x14);
+        TRKReply::at(h).set_sequence(seq.wrapping_add(1));
         platform::write_u32(G_TRK_NOTIFY_SEQ, seq.wrapping_add(2));
         let _ = platform::call2(FN_802E98F0, h as u32, 0x40);
         return 0;
@@ -5598,10 +5596,10 @@ pub unsafe fn trkdo_write_registers(buf: usize) -> u32 {
         let h = hdr.as_mut_ptr() as usize;
         trk_memset(h, 0, 0x40);
         let seq = platform::read_u32(G_TRK_NOTIFY_SEQ);
-        platform::write_u32(h, 0x40);
-        platform::write_u8(h + 0x04, 0x80);
-        platform::write_u8(h + 0x08, 0);
-        platform::write_u32(h + 0x0C, seq);
+        TRKReply::at(h).set_length(0x40);
+        TRKReply::at(h).set_command(0x80);
+        TRKReply::at(h).set_reply_error(0);
+        TRKReply::at(h).set_sequence(seq);
         platform::write_u32(G_TRK_NOTIFY_SEQ, seq.wrapping_add(1));
         result = platform::in_frame(0x802E_A9E4, || trk_append_buffer(buf, h, 0x40)) as i32;
     }
@@ -5635,12 +5633,13 @@ pub unsafe fn trkdo_write_registers(buf: usize) -> u32 {
     };
     let mut err = crate::platform::GuestLocal::new( [0_u8; 0x40]);
     let e = err.as_mut_ptr() as usize;
+    let e_view = RecTrkdoWriteRegisters::at(e);
     trk_memset(e, 0, 0x40);
     let seq = platform::read_u32(G_TRK_NOTIFY_SEQ);
-    platform::write_u32(e, 0x40);
-    platform::write_u8(e + 0x04, 0x80);
-    platform::write_u8(e + 0x08, code);
-    platform::write_u32(e + 0x0C, seq.wrapping_add(1));
+    e_view.set_unk_0(0x40);
+    e_view.set_unk_4(0x80);
+    e_view.set_unk_8(code);
+    e_view.set_unk_c(seq.wrapping_add(1));
     platform::write_u32(G_TRK_NOTIFY_SEQ, seq.wrapping_add(2));
     let _ = platform::call2(FN_802E98F0, e as u32, 0x40);
     0
@@ -5676,10 +5675,10 @@ pub unsafe fn trkdo_continue(_buf: usize) -> u32 {
         let h = hdr.as_mut_ptr() as usize;
         trk_memset(h, 0, 0x40);
         let seq = platform::read_u32(G_TRK_NOTIFY_SEQ);
-        platform::write_u32(h, 0x40);
-        platform::write_u8(h + 0x04, 0x80);
-        platform::write_u8(h + 0x08, 0x16);
-        platform::write_u32(h + 0x0C, seq.wrapping_add(1));
+        TRKReply::at(h).set_length(0x40);
+        TRKReply::at(h).set_command(0x80);
+        TRKReply::at(h).set_reply_error(0x16);
+        TRKReply::at(h).set_sequence(seq.wrapping_add(1));
         platform::write_u32(G_TRK_NOTIFY_SEQ, seq.wrapping_add(2));
         let _ = platform::call2(FN_802E98F0, h as u32, 0x40);
         0
@@ -5688,10 +5687,10 @@ pub unsafe fn trkdo_continue(_buf: usize) -> u32 {
         let h = hdr.as_mut_ptr() as usize;
         trk_memset(h, 0, 0x40);
         let seq = platform::read_u32(G_TRK_NOTIFY_SEQ);
-        platform::write_u32(h, 0x40);
-        platform::write_u8(h + 0x04, 0x80);
-        platform::write_u8(h + 0x08, 0);
-        platform::write_u32(h + 0x0C, seq.wrapping_add(1));
+        TRKReply::at(h).set_length(0x40);
+        TRKReply::at(h).set_command(0x80);
+        TRKReply::at(h).set_reply_error(0);
+        TRKReply::at(h).set_sequence(seq.wrapping_add(1));
         platform::write_u32(G_TRK_NOTIFY_SEQ, seq.wrapping_add(2));
         let _ = platform::call2(FN_802E98F0, h as u32, 0x40);
         platform::in_frame(0x802E_A4C4, || trktarget_continue())
@@ -5738,10 +5737,10 @@ pub unsafe fn trkdo_step(buf: usize) -> u32 {
             let h = hdr.as_mut_ptr() as usize;
             trk_memset(h, 0, 0x40);
             let seq = platform::read_u32(G_TRK_NOTIFY_SEQ);
-            platform::write_u32(h, 0x40);
-            platform::write_u8(h + 0x04, 0x80);
-            platform::write_u8(h + 0x08, 0x12);
-            platform::write_u32(h + 0x0C, seq.wrapping_add(1));
+            TRKReply::at(h).set_length(0x40);
+            TRKReply::at(h).set_command(0x80);
+            TRKReply::at(h).set_reply_error(0x12);
+            TRKReply::at(h).set_sequence(seq.wrapping_add(1));
             platform::write_u32(G_TRK_NOTIFY_SEQ, seq.wrapping_add(2));
             let _ = platform::call2(FN_802E98F0, h as u32, 0x40);
             return 0;
@@ -5752,10 +5751,10 @@ pub unsafe fn trkdo_step(buf: usize) -> u32 {
             let h = hdr.as_mut_ptr() as usize;
             trk_memset(h, 0, 0x40);
             let seq = platform::read_u32(G_TRK_NOTIFY_SEQ);
-            platform::write_u32(h, 0x40);
-            platform::write_u8(h + 0x04, 0x80);
-            platform::write_u8(h + 0x08, 0x11);
-            platform::write_u32(h + 0x0C, seq.wrapping_add(1));
+            TRKReply::at(h).set_length(0x40);
+            TRKReply::at(h).set_command(0x80);
+            TRKReply::at(h).set_reply_error(0x11);
+            TRKReply::at(h).set_sequence(seq.wrapping_add(1));
             platform::write_u32(G_TRK_NOTIFY_SEQ, seq.wrapping_add(2));
             let _ = platform::call2(FN_802E98F0, h as u32, 0x40);
             return 0;
@@ -5765,10 +5764,10 @@ pub unsafe fn trkdo_step(buf: usize) -> u32 {
         let h = hdr.as_mut_ptr() as usize;
         trk_memset(h, 0, 0x40);
         let seq = platform::read_u32(G_TRK_NOTIFY_SEQ);
-        platform::write_u32(h, 0x40);
-        platform::write_u8(h + 0x04, 0x80);
-        platform::write_u8(h + 0x08, 0x11);
-        platform::write_u32(h + 0x0C, seq.wrapping_add(1));
+        TRKReply::at(h).set_length(0x40);
+        TRKReply::at(h).set_command(0x80);
+        TRKReply::at(h).set_reply_error(0x11);
+        TRKReply::at(h).set_sequence(seq.wrapping_add(1));
         platform::write_u32(G_TRK_NOTIFY_SEQ, seq.wrapping_add(2));
         let _ = platform::call2(FN_802E98F0, h as u32, 0x40);
         return 0;
@@ -5778,22 +5777,23 @@ pub unsafe fn trkdo_step(buf: usize) -> u32 {
         let h = hdr.as_mut_ptr() as usize;
         trk_memset(h, 0, 0x40);
         let seq = platform::read_u32(G_TRK_NOTIFY_SEQ);
-        platform::write_u32(h, 0x40);
-        platform::write_u8(h + 0x04, 0x80);
-        platform::write_u8(h + 0x08, 0x16);
-        platform::write_u32(h + 0x0C, seq.wrapping_add(1));
+        TRKReply::at(h).set_length(0x40);
+        TRKReply::at(h).set_command(0x80);
+        TRKReply::at(h).set_reply_error(0x16);
+        TRKReply::at(h).set_sequence(seq.wrapping_add(1));
         platform::write_u32(G_TRK_NOTIFY_SEQ, seq.wrapping_add(2));
         let _ = platform::call2(FN_802E98F0, h as u32, 0x40);
         return 0;
     }
     let mut ack = crate::platform::GuestLocal::new( [0_u8; 0x40]);
     let a = ack.as_mut_ptr() as usize;
+    let a_view = RecTrkdoStep::at(a);
     trk_memset(a, 0, 0x40);
     let seq = platform::read_u32(G_TRK_NOTIFY_SEQ);
-    platform::write_u32(a, 0x40);
-    platform::write_u8(a + 0x04, 0x80);
-    platform::write_u8(a + 0x08, 0);
-    platform::write_u32(a + 0x0C, seq.wrapping_add(1));
+    a_view.set_unk_0(0x40);
+    a_view.set_unk_4(0x80);
+    a_view.set_unk_8(0);
+    a_view.set_unk_c(seq.wrapping_add(1));
     platform::write_u32(G_TRK_NOTIFY_SEQ, seq.wrapping_add(2));
     let _ = platform::call2(FN_802E98F0, a as u32, 0x40);
     if set == 0 || set == 0x10 {
@@ -5840,12 +5840,13 @@ pub unsafe fn trkdo_stop(_buf: usize) -> u32 {
     };
     let mut hdr = crate::platform::GuestLocal::new( [0_u8; 0x40]);
     let h = hdr.as_mut_ptr() as usize;
+    let h_view = TRKReply::at(h);
     trk_memset(h, 0, 0x40);
     let seq = platform::read_u32(G_TRK_NOTIFY_SEQ);
-    platform::write_u32(h, 0x40);
-    platform::write_u8(h + 0x04, 0x80);
-    platform::write_u8(h + 0x08, code);
-    platform::write_u32(h + 0x0C, seq.wrapping_add(1));
+    h_view.set_length(0x40);
+    h_view.set_command(0x80);
+    h_view.set_reply_error(code);
+    h_view.set_sequence(seq.wrapping_add(1));
     platform::write_u32(G_TRK_NOTIFY_SEQ, seq.wrapping_add(2));
     let _ = platform::call2(FN_802E98F0, h as u32, 0x40);
     0
@@ -5891,12 +5892,13 @@ pub unsafe fn trkdo_set_option(buf: usize) -> u32 {
     }
     let mut hdr = crate::platform::GuestLocal::new( [0_u8; 0x40]);
     let h = hdr.as_mut_ptr() as usize;
+    let h_view = TRKReply::at(h);
     trk_memset(h, 0, 0x40);
     let seq = platform::read_u32(G_TRK_NOTIFY_SEQ);
-    platform::write_u32(h, 0x40);
-    platform::write_u8(h + 0x04, 0x80);
-    platform::write_u8(h + 0x08, 0);
-    platform::write_u32(h + 0x0C, seq.wrapping_add(1));
+    h_view.set_length(0x40);
+    h_view.set_command(0x80);
+    h_view.set_reply_error(0);
+    h_view.set_sequence(seq.wrapping_add(1));
     platform::write_u32(G_TRK_NOTIFY_SEQ, seq.wrapping_add(2));
     let _ = platform::call2(FN_802E98F0, h as u32, 0x40);
     0
@@ -6010,6 +6012,7 @@ pub unsafe fn round_decimal(buf: usize, digit: i32) {
             return;
         }
         let at = buf.wrapping_add(digit as usize);
+        let at_view = RecRoundDecimal::at(at);
         let mut p = at + 5;
         // `(uint)(char)(*(char *)(iVar4 + 5) + -0x30)`: round up if >= 5.
         let mut carry = (platform::read_u8(p) as i8).wrapping_sub(0x30) as u32;
@@ -6023,7 +6026,7 @@ pub unsafe fn round_decimal(buf: usize, digit: i32) {
                 }
             }
             carry = if q == p {
-                (platform::read_u8(at + 4) & 1) as u32
+                (at_view.unk_4() & 1) as u32
             } else {
                 1
             };
@@ -7338,16 +7341,17 @@ pub unsafe fn trk_supp_access_file(
     {
         let mut header = crate::platform::GuestLocal::new( [0_u32; 0x10]);
         let h = header.as_mut_ptr() as usize;
+        let h_view = RecTrkSuppAccessFile::at(h);
         trk_memset(h, 0, 0x40);
         let mut chunk = 0x800;
         let remaining = platform::read_u32(len_out).wrapping_sub(offset);
         if remaining < 0x801 {
             chunk = remaining;
         }
-        platform::write_u8(h + 0x04, if write != 0 { 0xD1 } else { 0xD0 });
-        platform::write_u32(h, if write == 0 { chunk + 0x40 } else { 0x40 });
-        platform::write_u16(h + 0x0C, chunk as u16);
-        platform::write_u32(h + 0x08, request);
+        h_view.set_unk_4(if write != 0 { 0xD1 } else { 0xD0 });
+        h_view.set_unk_0(if write == 0 { chunk + 0x40 } else { 0x40 });
+        h_view.set_unk_c(chunk as u16);
+        h_view.set_unk_8(request);
         let mut index = crate::platform::GuestLocal::<u32>::new( 0);
         let mut channel = crate::platform::GuestLocal::<u32>::new( 0);
         let _ = platform::in_frame(0x802E_A8A4, || trk_get_free_buffer(
@@ -7501,12 +7505,13 @@ pub unsafe fn trk_request_send(port: usize, reply_index_out: usize) -> i32 {
 pub unsafe fn handle_open_file_support_request(request: u32, reg: u32, out: usize, status_out: usize) -> i32 {
     let mut header = crate::platform::GuestLocal::new( [0_u32; 0x10]);
     let h = header.as_mut_ptr() as usize;
+    let h_view = RecHandleOpenFileSupportRequest::at(h);
     trk_memset(h, 0, 0x40);
     platform::write_u32(out, 0);
-    platform::write_u8(h + 0x04, 0xD2);
-    platform::write_u32(h, trk_strlen(request as usize) as u32 + 0x41);
-    platform::write_u8(h + 0x08, reg as u8);
-    platform::write_u16(h + 0x0C, (trk_strlen(request as usize) as u32 + 1) as u16);
+    h_view.set_unk_4(0xD2);
+    h_view.set_unk_0(trk_strlen(request as usize) as u32 + 0x41);
+    h_view.set_unk_8(reg as u8);
+    h_view.set_unk_c((trk_strlen(request as usize) as u32 + 1) as u16);
     let mut index = crate::platform::GuestLocal::<u32>::new( 0);
     let mut channel = crate::platform::GuestLocal::<u32>::new( 0);
     let _ = platform::in_frame(0x802E_A8A4, || trk_get_free_buffer(
@@ -7562,10 +7567,11 @@ pub unsafe fn handle_open_file_support_request(request: u32, reg: u32, out: usiz
 pub unsafe fn handle_close_file_support_request(value: u32, status_out: usize) -> i32 {
     let mut header = crate::platform::GuestLocal::new( [0_u32; 0x10]);
     let h = header.as_mut_ptr() as usize;
+    let h_view = RecHandleCloseFileSupportRequest::at(h);
     trk_memset(h, 0, 0x40);
-    platform::write_u8(h + 0x04, 0xD3);
-    platform::write_u32(h, 0x40);
-    platform::write_u32(h + 0x08, value);
+    h_view.set_unk_4(0xD3);
+    h_view.set_unk_0(0x40);
+    h_view.set_unk_8(value);
     let mut index = crate::platform::GuestLocal::<u32>::new( 0);
     let mut channel = crate::platform::GuestLocal::<u32>::new( 0);
     let mut rc = platform::in_frame(0x802E_A8A4, || trk_get_free_buffer(
@@ -7621,12 +7627,13 @@ pub unsafe fn handle_close_file_support_request(value: u32, status_out: usize) -
 pub unsafe fn handle_position_file_support_request(address: u32, word: usize, count: u8, status_out: usize) -> i32 {
     let mut header = crate::platform::GuestLocal::new( [0_u32; 0x10]);
     let h = header.as_mut_ptr() as usize;
+    let h_view = RecHandlePositionFileSupportRequest::at(h);
     trk_memset(h, 0, 0x40);
-    platform::write_u8(h + 0x04, 0xD4);
-    platform::write_u32(h, 0x40);
-    platform::write_u32(h + 0x0C, platform::read_u32(word));
-    platform::write_u32(h + 0x08, address);
-    platform::write_u8(h + 0x10, count);
+    h_view.set_unk_4(0xD4);
+    h_view.set_unk_0(0x40);
+    h_view.set_unk_c(platform::read_u32(word));
+    h_view.set_unk_8(address);
+    h_view.set_unk_10(count);
     let mut index = crate::platform::GuestLocal::<u32>::new( 0);
     let mut channel = crate::platform::GuestLocal::<u32>::new( 0);
     let mut rc = platform::in_frame(0x802E_A8A4, || trk_get_free_buffer(
@@ -7743,8 +7750,9 @@ const fn sda13(off: i32) -> usize {
 /// # Safety
 /// `addr..addr+8` must be readable in the target's address space.
 unsafe fn read_f64(addr: usize) -> f64 {
-    let hi = platform::read_u32(addr) as u64;
-    let lo = platform::read_u32(addr + 4) as u64;
+    let addr_view = RecReadF64Addr2::at(addr);
+    let hi = addr_view.unk_0() as u64;
+    let lo = addr_view.unk_4() as u64;
     f64::from_bits((hi << 32) | lo)
 }
 
@@ -7756,9 +7764,10 @@ unsafe fn read_f64(addr: usize) -> f64 {
 /// # Safety
 /// `addr..addr+8` must be writable in the target's address space.
 unsafe fn write_f64(addr: usize, value: f64) {
+    let addr_view = RecWriteF64::at(addr);
     let bits = value.to_bits();
-    platform::write_u32(addr, (bits >> 32) as u32);
-    platform::write_u32(addr + 4, bits as u32);
+    addr_view.set_unk_0((bits >> 32) as u32);
+    addr_view.set_unk_4(bits as u32);
 }
 
 /// Copies the sign of `sign_of` onto the magnitude of `magnitude`.
@@ -9087,18 +9096,19 @@ pub unsafe fn trktarget_interrupt(request: usize) -> u32 {
 pub unsafe fn trktarget_add_stop_info(channel: usize) -> i32 {
     let mut header = crate::platform::GuestLocal::new( [0_u32; 0x10]);
     let base = header.as_mut_ptr() as usize;
+    let base_view = RecTrktargetAddStopInfo::at(base);
     trk_memset(base, 0, 0x40);
-    platform::write_u32(base, 0x4E8);
-    platform::write_u8(base + 0x04, 0x90);
-    platform::write_u32(base + 0x08, platform::read_u32(G_804272C0));
+    base_view.set_unk_0(0x4E8);
+    base_view.set_unk_4(0x90);
+    base_view.set_unk_8(platform::read_u32(G_804272C0));
 
     let mut count = crate::platform::GuestLocal::<u32>::new( 0_u32);
     let mut index = crate::platform::GuestLocal::<u32>::new( 0_u32);
     get_thread_info((count.as_mut_ptr() as *mut u32) as usize, (index.as_mut_ptr() as *mut u32) as usize);
-    platform::write_u32(base + 0x14, *count);
+    base_view.set_unk_14(*count);
 
     let status = convert_address(0xE4);
-    platform::write_u32(base + 0x18, platform::read_u32(status as usize));
+    base_view.set_unk_18(platform::read_u32(status as usize));
 
     let mut saved_word = crate::platform::GuestLocal::<u32>::new( 0_u32);
     let mut saved_len = crate::platform::GuestLocal::<u32>::new( 4_u32);
@@ -9110,8 +9120,8 @@ pub unsafe fn trktarget_add_stop_info(channel: usize) -> i32 {
         0,
         1,
     );
-    platform::write_u32(base + 0x10, platform::read_u32(G_80427538) & 0xFFFF);
-    platform::write_u32(base + 0x0C, *saved_word);
+    base_view.set_unk_10(platform::read_u32(G_80427538) & 0xFFFF);
+    base_view.set_unk_c(*saved_word);
 
     let mut result = trkappend_buffer_ui8(channel, base, 0x40) as u32;
 
@@ -12623,11 +12633,11 @@ unsafe fn fetch_integer(ap: u32, type_code: u8, signed: bool) -> (u32, u32) {
     match type_code {
         4 | 6 => {
             let slot = platform::call2(FN_802DC6B8, ap, 2) as usize;
-            (platform::read_u32(slot), platform::read_u32(slot + 4))
+            (RecFetchInteger::at(slot).unk_0(), RecFetchInteger::at(slot).unk_4())
         }
         _ => {
             let slot = platform::call2(FN_802DC6B8, ap, 1) as usize;
-            let raw = platform::read_u32(slot);
+            let raw = RecFetchInteger::at(slot).unk_0();
             let value = match type_code {
                 2 if signed => (raw as u16 as i16 as i32) as u32,
                 1 if signed => (raw as u8 as i8 as i32) as u32,
@@ -13223,11 +13233,11 @@ unsafe fn fetch_wide_integer(ap: u32, type_code: u8, signed: bool) -> (u32, u32)
     match type_code {
         4 | 6 => {
             let slot = platform::call2(FN_802DC6B8, ap, 2) as usize;
-            (platform::read_u32(slot), platform::read_u32(slot + 4))
+            (RecFetchWideInteger::at(slot).unk_0(), RecFetchWideInteger::at(slot).unk_4())
         }
         _ => {
             let slot = platform::call2(FN_802DC6B8, ap, 1) as usize;
-            let raw = platform::read_u32(slot);
+            let raw = RecFetchWideInteger::at(slot).unk_0();
             let value = if type_code == 2 && signed {
                 (raw as u16 as i16 as i32) as u32
             } else if type_code == 2 {

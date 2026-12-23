@@ -1,0 +1,20 @@
+{
+  "name": "Rec_d_wm_lib_get_normalized_screen_pos",
+  "base": null,
+  "size": 8,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_0"
+    },
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_4"
+    }
+  ]
+}

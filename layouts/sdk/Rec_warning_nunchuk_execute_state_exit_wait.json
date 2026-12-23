@@ -1,0 +1,14 @@
+{
+  "name": "Rec_warning_nunchuk_execute_state_exit_wait",
+  "base": null,
+  "size": 28,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 24,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_18"
+    }
+  ]
+}
