@@ -21730,6 +21730,30 @@ impl DaWakiTobiPuku {
     #[inline] pub unsafe fn set_view_index(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_VIEW_INDEX, v) }
 }
 
+/// `daWakiTogetekkyu_c` : `dActor_c`
+#[derive(Clone, Copy)]
+pub struct DaWakiTogetekkyu { pub addr: u32 }
+impl DaWakiTogetekkyu {
+    pub const SIZE: usize = 0x3a0;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor(&self) -> DActor { DActor { addr: self.addr } }
+    pub const OFFSET_UNK_4: usize = 0x4;
+    #[inline] pub unsafe fn unk_4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_4) }
+    #[inline] pub unsafe fn set_unk_4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_4, v) }
+    pub const OFFSET_RESPAWN_TIMER: usize = 0x394;
+    #[inline] pub unsafe fn respawn_timer(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_RESPAWN_TIMER) }
+    #[inline] pub unsafe fn set_respawn_timer(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_RESPAWN_TIMER, v) }
+    pub const OFFSET_STORED_MASK: usize = 0x398;
+    #[inline] pub unsafe fn stored_mask(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_STORED_MASK) }
+    #[inline] pub unsafe fn set_stored_mask(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_STORED_MASK, v) }
+    pub const OFFSET_MODE: usize = 0x39c;
+    #[inline] pub unsafe fn mode(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_MODE) }
+    #[inline] pub unsafe fn set_mode(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_MODE, v) }
+}
+
 /// `doorRecord_c`
 #[derive(Clone, Copy)]
 pub struct DoorRecord { pub addr: u32 }
@@ -124212,6 +124236,15 @@ mod tests {
         assert_eq!(DaWakiTobiPuku::OFFSET_COUNTDOWN, 0x3d4);
         assert_eq!(DaWakiTobiPuku::OFFSET_CHAIN_INDEX, 0x3d8);
         assert_eq!(DaWakiTobiPuku::OFFSET_VIEW_INDEX, 0x3dc);
+    }
+
+    #[test]
+    fn da_waki_togetekkyu_c_layout() {
+        assert_eq!(DaWakiTogetekkyu::SIZE, 0x3a0);
+        assert_eq!(DaWakiTogetekkyu::OFFSET_UNK_4, 0x4);
+        assert_eq!(DaWakiTogetekkyu::OFFSET_RESPAWN_TIMER, 0x394);
+        assert_eq!(DaWakiTogetekkyu::OFFSET_STORED_MASK, 0x398);
+        assert_eq!(DaWakiTogetekkyu::OFFSET_MODE, 0x39c);
     }
 
     #[test]
