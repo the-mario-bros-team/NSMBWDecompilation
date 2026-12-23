@@ -9,6 +9,7 @@ use crate::game::enemies::*;
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DActor, DActorMultiState};
 use crate::game::layouts::{DaEnBlockAngle};
+use crate::game::layouts::{DaEnBlockAngleFound, DaEnBlockAngleSecond};
 
 
 /// Resolves and captures the follow target, then enters the "left ground"
@@ -455,14 +456,14 @@ pub unsafe fn fn_80a1e7e0(this: usize) -> u32 {
                 if second == 0 {
                     return 0;
                 }
-                if wanted == platform::read_u8(second as usize + 0x3E2) {
+                if wanted == DaEnBlockAngleSecond::at(second as usize).unk_3e2() {
                     break;
                 }
             }
             DaEnBlockAngle::at(this).set_found_kind(1);
             return second;
         }
-        if wanted == platform::read_u8(found as usize + 0x39C) {
+        if wanted == DaEnBlockAngleFound::at(found as usize).unk_39c() {
             break;
         }
     }
