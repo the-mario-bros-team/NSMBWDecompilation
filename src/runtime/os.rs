@@ -20749,8 +20749,8 @@ pub unsafe fn nw4r_g3d_detail_dcc_unnamed_g3d_3dsmax_cpp_product_tex_srt_mtx_r(m
     let (sin, cos) = wave97_sincos(angle as f64);
     let bias = read_f32(sda2(WAVE97_ROT_BIAS));
     let c0 = read_f32(matrix);
-    let c1 = read_f32(matrix + 4);
-    let c2 = read_f32(matrix + 8);
+    let c1 = read_f32(matrix + Mtx34::OFFSET_M01);
+    let c2 = read_f32(matrix + Mtx34::OFFSET_M02);
     let c3 = read_f32(matrix + Mtx34::OFFSET_M03);
     let c4 = read_f32(matrix + Mtx34::OFFSET_M10);
     let c5 = read_f32(matrix + Mtx34::OFFSET_M11);
@@ -20758,9 +20758,9 @@ pub unsafe fn nw4r_g3d_detail_dcc_unnamed_g3d_3dsmax_cpp_product_tex_srt_mtx_r(m
     let c7 = read_f32(matrix + Mtx34::OFFSET_M13);
     write_f32(matrix, cos * c0 + sin * c4);
     write_f32(matrix + Mtx34::OFFSET_M10, -sin * c0 + cos * c4);
-    write_f32(matrix + 4, cos * c1 + sin * c5);
+    write_f32(matrix + Mtx34::OFFSET_M01, cos * c1 + sin * c5);
     write_f32(matrix + Mtx34::OFFSET_M11, -sin * c1 + cos * c5);
-    write_f32(matrix + 8, cos * c2 + sin * c6);
+    write_f32(matrix + Mtx34::OFFSET_M02, cos * c2 + sin * c6);
     write_f32(matrix + Mtx34::OFFSET_M12, -sin * c2 + cos * c6);
     // observed: the two products are summed first, `bias` is added last.
     write_f32(matrix + Mtx34::OFFSET_M03, bias + (cos * (c3 - bias) + sin * (c7 - bias)));
@@ -23807,8 +23807,8 @@ pub unsafe fn nw4r_g3d_res_light_set_bind(_arg0: u32, _arg1: u32) -> u32 {
 /// quantisation attempts and are dropped.
 pub unsafe fn nw4r_g3d_detail_calc_view_nrm_mtx(out: usize, matrix: usize) -> u32 {
     let c0x = read_f32(matrix);
-    let c0y = read_f32(matrix + 4);
-    let c0z = read_f32(matrix + 8);
+    let c0y = read_f32(matrix + Mtx34::OFFSET_M01);
+    let c0z = read_f32(matrix + Mtx34::OFFSET_M02);
     let c1x = read_f32(matrix + Mtx34::OFFSET_M10);
     let c1y = read_f32(matrix + Mtx34::OFFSET_M11);
     let c1z = read_f32(matrix + Mtx34::OFFSET_M12);
@@ -23886,8 +23886,8 @@ pub unsafe fn nw4r_g3d_detail_calc_view_nrm_mtx(out: usize, matrix: usize) -> u3
 /// reason given in [`nw4r_g3d_detail_calc_view_nrm_mtx`].
 pub unsafe fn nw4r_g3d_detail_calc_view_tex_mtx(out: usize, matrix: usize) -> u32 {
     let c0x = read_f32(matrix);
-    let c0y = read_f32(matrix + 4);
-    let c0z = read_f32(matrix + 8);
+    let c0y = read_f32(matrix + Mtx34::OFFSET_M01);
+    let c0z = read_f32(matrix + Mtx34::OFFSET_M02);
     let c1x = read_f32(matrix + Mtx34::OFFSET_M10);
     let c1y = read_f32(matrix + Mtx34::OFFSET_M11);
     let c1z = read_f32(matrix + Mtx34::OFFSET_M12);
@@ -23974,8 +23974,8 @@ pub unsafe fn nw4r_g3d_detail_calc_view_tex_mtx(out: usize, matrix: usize) -> u3
 /// [`nw4r_g3d_detail_calc_view_nrm_mtx`].
 pub unsafe fn nw4r_g3d_detail_calc_inv_world_mtx(out: usize, matrix: usize) -> u32 {
     let c0x = read_f32(matrix);
-    let c0y = read_f32(matrix + 4);
-    let c0z = read_f32(matrix + 8);
+    let c0y = read_f32(matrix + Mtx34::OFFSET_M01);
+    let c0z = read_f32(matrix + Mtx34::OFFSET_M02);
     let c1x = read_f32(matrix + Mtx34::OFFSET_M10);
     let c1y = read_f32(matrix + Mtx34::OFFSET_M11);
     let c1z = read_f32(matrix + Mtx34::OFFSET_M12);
@@ -24551,8 +24551,8 @@ pub unsafe fn nw4r_g3d_apply_clr_anm_result(holder: usize, channel: u32, masks: 
 /// as `0.0` rather than as a computed value.
 pub unsafe fn nw4r_g3d_unnamed_g3d_calcview_cpp_get_model_local_axis_y2(out: usize, rows: usize, matrix: usize) {
     let c0x = read_f32(matrix);
-    let c0y = read_f32(matrix + 4);
-    let c0z = read_f32(matrix + 8);
+    let c0y = read_f32(matrix + Mtx34::OFFSET_M01);
+    let c0z = read_f32(matrix + Mtx34::OFFSET_M02);
     let c1x = read_f32(matrix + Mtx34::OFFSET_M10);
     let c1y = read_f32(matrix + Mtx34::OFFSET_M11);
     let c1z = read_f32(matrix + Mtx34::OFFSET_M12);
@@ -24627,8 +24627,8 @@ pub unsafe fn nw4r_g3d_unnamed_g3d_calcview_cpp_get_model_local_axis_y2(out: usi
 /// cofactor and `e` the scaled second lane `(z0 - z2)`, as the registers give it.
 pub unsafe fn nw4r_g3d_unnamed_g3d_calcview_cpp_get_model_local_axis_y3(out: usize, rows: usize, matrix: usize) {
     let c0x = read_f32(matrix);
-    let c0y = read_f32(matrix + 4);
-    let c0z = read_f32(matrix + 8);
+    let c0y = read_f32(matrix + Mtx34::OFFSET_M01);
+    let c0z = read_f32(matrix + Mtx34::OFFSET_M02);
     let c1x = read_f32(matrix + Mtx34::OFFSET_M10);
     let c1y = read_f32(matrix + Mtx34::OFFSET_M11);
     let c1z = read_f32(matrix + Mtx34::OFFSET_M12);
@@ -35209,8 +35209,8 @@ pub unsafe fn nw4r_g3d_draw1_mat1_shp_directly(_param_1: u32, _param_2: u32, par
                     if read_u8(at(0x64 + component)) != 0 {
                         let matrix = at(0xc8) + component * 0x30;
                         write_f32(at(0xb0), read_f32(matrix) * tf);
-                        write_f32(at(0xb4), read_f32(matrix + 4) * tf);
-                        write_f32(at(0xb8), read_f32(matrix + 8));
+                        write_f32(at(0xb4), read_f32(matrix + Mtx34::OFFSET_M01) * tf);
+                        write_f32(at(0xb8), read_f32(matrix + Mtx34::OFFSET_M02));
                         write_f32(at(0xbc), read_f32(matrix + Mtx34::OFFSET_M10) * tf);
                         write_f32(at(0xc0), read_f32(matrix + Mtx34::OFFSET_M11) * tf);
                         write_f32(at(0xc4), read_f32(matrix + Mtx34::OFFSET_M12));

@@ -24,6 +24,8 @@ Not finished. Batches 1 to 4 are done.
   `input.rs`) and varargs save areas.
 - Static float tables indexed by row (`obj_spin_child`, `obj_spin_ashiba`,
   `cheep_cheep_team`, `GX_TEXCOORD_TABLE`).
+- Byte writes into the middle of a wider field in `KPADChannel`,
+  `CxUncompContext` and a few other records.
 - Three odd cases: a read through a null base in `draw1_mat1_shp_directly`, an
   integer used as a base in `gx_set_tex_coord_gen2`, and a matrix entry in the
   billboard calculation.
