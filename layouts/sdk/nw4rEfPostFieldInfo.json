@@ -4,6 +4,8 @@
   "size": null,
   "vptr": null,
   "fields": [
+    {"offset":36,"size":4,"type":"f32","name":"unk_24"},
+    {"offset":40,"size":1,"type":"u8","name":"unk_28"},
     {"offset":41,"size":1,"type":"u8","name":"unk_29"},
     {"offset":42,"size":1,"type":"u8","name":"unk_2a"},
     {"offset":43,"size":1,"type":"u8","name":"unk_2b"},

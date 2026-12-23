@@ -4,8 +4,10 @@
   "size": null,
   "vptr": null,
   "fields": [
+    {"offset":800,"size":null,"type":"object","name":"unk_320"},
     {"offset":848,"size":4,"type":"u32","name":"unk_350"},
     {"offset":852,"size":null,"type":"object","name":"unk_354"},
+    {"offset":876,"size":null,"type":"object","name":"unk_36c"},
     {"offset":888,"size":null,"type":"object","name":"unk_378"},
     {"offset":892,"size":null,"type":"object","name":"unk_37c"},
     {"offset":900,"size":null,"type":"object","name":"unk_384"},
