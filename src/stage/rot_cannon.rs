@@ -959,7 +959,7 @@ pub unsafe fn fn_8072e520(this: usize) {
         if mask & bit != 0 {
             let record = this + DaRotCannon::OFFSET_UNK_8E0 + slot * 0xC;
             let mut spawn = crate::platform::GuestLocal::new( [
-                platform::read_u32(record),
+                SRotCannonSlotS::at(record).unk_0(),
                 SRotCannonSlotS::at(record as usize).word_b(),
                 lifetime.to_bits(),
             ]);

@@ -51,7 +51,7 @@ pub unsafe fn fn_8064e1d0(this: usize) {
 
     let array = belt_needle.unk_410() as usize;
     let current = array + index as usize * 8;
-    base_actor.pos().set_x(platform::read_f32(current));
+    base_actor.pos().set_x(MVec2::at(current).x());
     let step = platform::read_i32(crate::platform::rel(0x807C_86F0) + belt_needle.unk_400() as usize * 4);
     base_actor.pos().set_y(MVec2::at(current as usize).y());
 
@@ -60,7 +60,7 @@ pub unsafe fn fn_8064e1d0(this: usize) {
     let ahead = array + next * 8;
     let behind = array + previous * 8;
     let dy = MVec2::at(ahead as usize).y() - MVec2::at(behind as usize).y();
-    let dx = platform::read_f32(ahead) - platform::read_f32(behind);
+    let dx = MVec2::at(ahead).x() - MVec2::at(behind).x();
     platform::write_u16(this + DBaseActor::OFFSET_ANGLE + 4, call_f32x2(0x8016_11C0, dy, dx) as u16);
 }
 
@@ -347,7 +347,7 @@ pub unsafe fn fn_8064def0(this: usize, record: usize) {
     // observed: bottom edge, x rising, y fixed at the low edge.
     let mut offset = zero;
     for _ in 0..columns {
-        platform::write_f32(cursor, s_belt_needle_record_s.point_a_x() + offset);
+        MVec2::at(cursor).set_x(s_belt_needle_record_s.point_a_x() + offset);
         MVec2::at(cursor as usize).set_y(s_belt_needle_record_s.point_a_y());
         cursor += 8;
         offset += step;
@@ -356,7 +356,7 @@ pub unsafe fn fn_8064def0(this: usize, record: usize) {
     // observed: right edge, x fixed at the high edge, y falling.
     offset = zero;
     for _ in 0..rows {
-        platform::write_f32(cursor, s_belt_needle_record_s.point_b_x());
+        MVec2::at(cursor).set_x(s_belt_needle_record_s.point_b_x());
         MVec2::at(cursor as usize).set_y(s_belt_needle_record_s.point_a_y() - offset);
         cursor += 8;
         offset += step;
@@ -365,7 +365,7 @@ pub unsafe fn fn_8064def0(this: usize, record: usize) {
     // observed: top edge, x falling, y fixed at the high edge.
     offset = zero;
     for _ in 0..columns {
-        platform::write_f32(cursor, s_belt_needle_record_s.point_b_x() - offset);
+        MVec2::at(cursor).set_x(s_belt_needle_record_s.point_b_x() - offset);
         MVec2::at(cursor as usize).set_y(s_belt_needle_record_s.point_b_y());
         cursor += 8;
         offset += step;
@@ -374,7 +374,7 @@ pub unsafe fn fn_8064def0(this: usize, record: usize) {
     // observed: left edge, x fixed at the low edge, y rising.
     offset = zero;
     for _ in 0..rows {
-        platform::write_f32(cursor, s_belt_needle_record_s.point_a_x());
+        MVec2::at(cursor).set_x(s_belt_needle_record_s.point_a_x());
         MVec2::at(cursor as usize).set_y(s_belt_needle_record_s.point_b_y() + offset);
         cursor += 8;
         offset += step;
@@ -419,13 +419,14 @@ pub unsafe fn fn_8064def0(this: usize, record: usize) {
 /// literally from `0x8064DCC0..0x8064DE54`. The `psq_l`/`ldexpf` guard noise in
 /// the export is the GQR0 prologue.
 pub unsafe fn fn_8064dcc0(this: usize, out_a: usize, out_b: usize, source: usize) {
+    let m_vec2 = MVec2::at(source);
     let step = platform::read_f32(crate::platform::rel(0x807C_86D0)); // 16.0
     let scale = platform::read_f32(crate::platform::rel(0x807C_86D4)); // 0.0625
     let offset = platform::read_f32(crate::platform::rel(0x807C_86D8)); // 14.0
     let mask = DActor::at(this).layer() as u32;
     let y = MVec2::at(source).y();
 
-    let mut x = platform::read_f32(source);
+    let mut x = m_vec2.x();
     loop {
         x -= step;
         let kind = (call_f32x2_u32(0x8007_0BF0, x, y, mask) >> 16) & 0xFF;
@@ -437,7 +438,7 @@ pub unsafe fn fn_8064dcc0(this: usize, out_a: usize, out_b: usize, source: usize
     let near_x = snap(step + x);
     let near_y = snap(y);
 
-    let mut x2 = platform::read_f32(source);
+    let mut x2 = m_vec2.x();
     loop {
         x2 += step;
         let kind = (call_f32x2_u32(0x8007_0BF0, x2, y, mask) >> 16) & 0xFF;
@@ -446,9 +447,9 @@ pub unsafe fn fn_8064dcc0(this: usize, out_a: usize, out_b: usize, source: usize
         }
     }
 
-    platform::write_f32(out_a, near_x);
+    MVec2::at(out_a).set_x(near_x);
     MVec2::at(out_a).set_y(near_y);
-    platform::write_f32(out_b, snap(x2));
+    MVec2::at(out_b).set_x(snap(x2));
     MVec2::at(out_b).set_y(near_y - offset);
 }
 
@@ -506,7 +507,7 @@ pub unsafe fn fn_8064db70(this: usize, out: usize) -> i32 {
         let kind = call_f32x2_u32(0x8007_0BF0, x, y, layer);
         let ty = (kind >> 16) & 0xFF;
         if ty == 4 || ty == 5 {
-            platform::write_u32(out, platform::read_u32(crate::platform::rel(0x807C_86B8) + ((kind & 2) * 2) as usize));
+            SBeltNeedleRecordS::at(out).set_unk_0(platform::read_u32(crate::platform::rel(0x807C_86B8) + ((kind & 2) * 2) as usize));
             SBeltNeedleRecordS::at(out).set_index(platform::read_u32(crate::platform::rel(0x807C_86C0) + ((kind & 1) * 4) as usize));
             let source = crate::platform::GuestLocal::new( [x, y]);
             crate::platform::in_frame(crate::platform::rel(0x8064_DCC0u32), || fn_8064dcc0(this, out + SBeltNeedleRecordS::OFFSET_POINT_A_X, out + SBeltNeedleRecordS::OFFSET_POINT_B_X, source.as_ptr() as usize));

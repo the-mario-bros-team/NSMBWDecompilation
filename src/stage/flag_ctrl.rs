@@ -51,7 +51,7 @@ pub unsafe fn fn_800b0fd0(x: f64, y: f64, table: usize, tag: u32) -> u16 {
         let mut entry = 0usize;
         while entry < 4 {
             let base = table + (block * 4 + entry) * 8;
-            if tag == read_u16(base) as u32
+            if tag == SFlagDataEntryS::at(base).unk_0() as u32
                 && want_x == SFlagDataEntryS::at(base as usize).x() as u32
                 && want_y == SFlagDataEntryS::at(base as usize).y() as u32
             {

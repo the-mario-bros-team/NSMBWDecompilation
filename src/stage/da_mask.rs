@@ -5,7 +5,7 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::{DActor, DBaseActor, DCamera, DaMask, DaPlBase, FBase, MVec3};
+use crate::game::layouts::{DActor, DBaseActor, DCamera, DGameKeyStageFieldsS, DaMask, DaPlBase, FBase, MVec3};
 use crate::game::worldmap::*;
 
 
@@ -664,7 +664,7 @@ pub unsafe fn fn_80125670(object: usize) {
     } else {
         platform::call1(W102_FUN_80125F10, object as u32);
         let analog = call0_u32(W102_FUN_800CD240) & 0xFF;
-        let pad = platform::read_u8(platform::read_u32(W102_SDA_56E0) as usize + 0x20);
+        let pad = DGameKeyStageFieldsS::at(platform::read_u32(W102_SDA_56E0) as usize).unk_20();
         if analog == 0 {
             let target = match pad {
                 0x10 | 0x30 => {
@@ -756,7 +756,7 @@ pub unsafe fn fn_80125830(object: usize) {
     } else {
         let owner = platform::call1(W102_FUN_80125F10, object as u32) as usize;
         let analog = call0_u32(W102_FUN_800CD240) & 0xFF;
-        let pad = platform::read_u8(platform::read_u32(W102_SDA_56E0) as usize + 0x20);
+        let pad = DGameKeyStageFieldsS::at(platform::read_u32(W102_SDA_56E0) as usize).unk_20();
         if analog == 0 {
             match pad {
                 0x22 => {
@@ -995,7 +995,7 @@ pub unsafe fn fn_801260e0(unused: u32, bounds: usize, point: usize) -> u32 {
 pub unsafe fn fn_801260f0(_unused: u32, bounds: usize, point: usize) -> u32 {
     let m_vec3 = MVec3::at(bounds);
     let world = platform::read_u32(W103_SDA_58B0);
-    let x = read_f32(point);
+    let x = MVec3::at(point).x();
     let y = MVec3::at(point).y();
     // `fctiwz` + `lwz`: a signed 32-bit conversion, then the low half.
     let x_cell = (x as i32 as u32) & 0xFFFF;
@@ -1008,7 +1008,7 @@ pub unsafe fn fn_801260f0(_unused: u32, bounds: usize, point: usize) -> u32 {
     let grid_y = unsigned_to_double(y_fixed as u32) - read_f64(W108_R2_5938_BIAS);
     let snapped_x = read_f32(W108_R2_5940) + read_f32(W108_R2_593C) * grid_x as f32;
     let snapped_y = read_f32(W108_R2_593C) * grid_y as f32 - read_f32(W108_R2_5940);
-    let min = read_f32(bounds);
+    let min = m_vec3.x();
     if first == 0 {
         match kind {
             0x38 => {
@@ -1171,7 +1171,7 @@ pub unsafe fn fn_80125d20(object: usize) -> u32 {
     let mode = call0_u32(W91_FUN_800CD240) as u8;
     if mode == 1
         || (mode == 0
-            && platform::read_u8(platform::read_u32(W102_SDA_56E0) as usize + 0x20) == 0)
+            && DGameKeyStageFieldsS::at(platform::read_u32(W102_SDA_56E0) as usize).unk_20() == 0)
     {
         return 0;
     }

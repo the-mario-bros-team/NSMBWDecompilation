@@ -5,7 +5,7 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::{DActor, DBaseActor, DaTarzanIvy, FBase, PlrInfo2S, SIvyNodeS, SIvyPlayerSlotS, SIvyRecordS, SIvyRequestS, SResDictNodeS};
+use crate::game::layouts::{DAcPyStageFieldsS, DActor, DBaseActor, DaTarzanIvy, FBase, PlrInfo2S, SIvyNodeS, SIvyPlayerSlotS, SIvyRecordS, SIvyRequestS, SResDictNodeS};
 use crate::game::bases::*;
 
 
@@ -116,7 +116,7 @@ pub unsafe fn fn_80740ed0(actor: usize) {
     let mut record = actor + DaTarzanIvy::OFFSET_UNK_514;
     while record < actor + DaTarzanIvy::OFFSET_UNK_714 {
         let slot = SIvyRecordS::at(record as usize).slot_kind();
-        if slot < 4 && slot != platform::read_u8(actor + slot as usize * 0xC + 0x4EE) {
+        if slot < 4 && slot != platform::read_u8(actor + slot as usize * 0xC + DaTarzanIvy::OFFSET_UNK_4EE) {
             SIvyRecordS::at(record as usize).set_slot_kind(0xFF);
         }
         record += 0x20;
@@ -157,7 +157,7 @@ pub unsafe fn fn_80740f20(actor: usize) -> f32 {
     let mut best = baseline;
     for slot in 0..4 {
         let base = actor + DaTarzanIvy::OFFSET_UNK_394 + slot * 0x10;
-        if platform::read_i32(base) != -1
+        if platform::read_i32(base + SIvyPlayerSlotS::OFFSET_UNK_0) != -1
             && SIvyPlayerSlotS::at(base as usize).active() != 0
             && best < SIvyPlayerSlotS::at(base as usize).score()
         {
@@ -364,8 +364,8 @@ pub unsafe fn fn_80741910(actor: usize) {
         if SIvyPlayerSlotS::at(base as usize).active() == 0 {
             platform::write_u16(actor + DaTarzanIvy::OFFSET_UNK_4C4 + slot * 2, 0);
         } else {
-            let index = platform::read_i32(base) as usize;
-            platform::write_u16(actor + index * 2 + 0x4C4, source);
+            let index = platform::read_i32(base + SIvyPlayerSlotS::OFFSET_UNK_0) as usize;
+            platform::write_u16(actor + index * 2 + DaTarzanIvy::OFFSET_UNK_4C4, source);
         }
     }
 }
@@ -439,7 +439,7 @@ pub unsafe fn fn_80741510(this: usize) {
         SIvyRecordS::at(record as usize).set_unk_a(8);
         SIvyRecordS::at(record as usize).set_unk_c(0x20);
     } else {
-        let offset = platform::read_u16(record) as i16;
+        let offset = SIvyRecordS::at(record).unk_0() as i16;
         let narrow = (offset as u16) <= 0x10
             || (offset as u16).wrapping_add(0x10) <= 0xF;
         if narrow {
@@ -457,13 +457,13 @@ pub unsafe fn fn_80741510(this: usize) {
     let speed_scale = platform::read_f32(crate::platform::rel(0x807C_E0D8)); // observed: 135.0
     for slot in 0..4usize {
         let base = this + DaTarzanIvy::OFFSET_UNK_394 + slot * 0x10;
-        if platform::read_i32(base) == -1 || SIvyPlayerSlotS::at(base as usize).active() == 0 {
+        if platform::read_i32(base + SIvyPlayerSlotS::OFFSET_UNK_0) == -1 || SIvyPlayerSlotS::at(base as usize).active() == 0 {
             continue;
         }
         let player = platform::read_u32(players + 4 * (slot + 1)) as usize;
-        let flags = platform::read_u32(player + 0x14);
+        let flags = DAcPyStageFieldsS::at(player).unk_14();
         let speed = SIvyPlayerSlotS::at(base as usize).score();
-        let x = platform::read_u16(record) as i16;
+        let x = SIvyRecordS::at(record).unk_0() as i16;
         let y = SIvyRecordS::at(record as usize).offset_y() as i16;
         if flags & 8 != 0 {
             // observed: bit 3 - push the oscillator down while `y >= 0`.
@@ -472,7 +472,7 @@ pub unsafe fn fn_80741510(this: usize) {
             } else if y >= 0 {
                 let delta = (speed / speed_scale) * -10.0;
                 let shifted = x.wrapping_add(delta as i32 as i16);
-                platform::write_u16(record, shifted as u16);
+                SIvyRecordS::at(record).set_unk_0(shifted as u16);
             }
         } else if flags & 4 != 0 {
             // observed: bit 2 - push it up while `y <= 0`.
@@ -481,13 +481,13 @@ pub unsafe fn fn_80741510(this: usize) {
             } else if y <= 0 {
                 let delta = (speed / speed_scale) * 10.0;
                 let shifted = x.wrapping_add(delta as i32 as i16);
-                platform::write_u16(record, shifted as u16);
+                SIvyRecordS::at(record).set_unk_0(shifted as u16);
             }
         }
     }
 
     // observed: the band is zeroed when the direction pair agrees on the sign.
-    let x = platform::read_u16(record) as i16;
+    let x = SIvyRecordS::at(record).unk_0() as i16;
     let y = SIvyRecordS::at(record as usize).offset_y() as i16;
     if y < 0 {
         if x >= 0 {
@@ -503,7 +503,7 @@ pub unsafe fn fn_80741510(this: usize) {
 
     let previous = tarzan_ivy.unk_3e4();
     tarzan_ivy.set_unk_3e8(previous);
-    let offset = platform::read_u16(record) as i16;
+    let offset = SIvyRecordS::at(record).unk_0() as i16;
     tarzan_ivy.set_unk_3e4(offset as i32);
     let crossed = (previous > 0 && offset <= 0) || (previous < 0 && offset >= 0);
 
@@ -699,7 +699,7 @@ pub unsafe fn fn_80740c90(this: usize, records: usize) {
 
     for slot in 0..4usize {
         let base = this + DaTarzanIvy::OFFSET_UNK_394 + slot * 0x10;
-        if platform::read_u32(base) != 0xFFFF_FFFF {
+        if SIvyPlayerSlotS::at(base).unk_0() != 0xFFFF_FFFF {
             SIvyPlayerSlotS::at(base as usize).set_prev_active(SIvyPlayerSlotS::at(base as usize).active());
             SIvyPlayerSlotS::at(base as usize).set_active(0);
             SIvyPlayerSlotS::at(base as usize).set_score(zero);
@@ -714,7 +714,7 @@ pub unsafe fn fn_80740c90(this: usize, records: usize) {
             let index = platform::read_u8(actor_method0(object, 0x6C) as usize) as i8;
             if (index as u32) < 4 {
                 let out = records + index as usize * 0xC;
-                platform::write_f32(out, zero);
+                PlrInfo2S::at(out).set_unk_0(zero);
                 PlrInfo2S::at(out as usize).set_value(SIvyNodeS::at(node as usize).rate());
                 // unknown: 0x800D2270 returns a halfword id for the list node.
                 PlrInfo2S::at(out as usize).set_angle(abi_call1!(0x800D_2270, node) as u16);

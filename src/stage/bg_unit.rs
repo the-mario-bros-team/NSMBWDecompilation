@@ -74,7 +74,7 @@ pub unsafe fn bg_unit_model_create(
         model = platform::call3(NEW, 0xc2c, allocator as u32, 4) as usize;
         if model != 0 {
             let unit_model = DBgUnit::at(model);
-            write_u32(model, BG_UNIT_MODEL_VTABLE as u32);
+            write_u32(model + DBgUnit::OFFSET_VPTR, BG_UNIT_MODEL_VTABLE as u32);
             unit_model.set_layer(layer);
  // inferred: unit slot
             unit_model.set_area(area);
@@ -591,7 +591,7 @@ pub unsafe fn bg_unit_collision_scan(model: usize) {
         let mut entry = 0usize;
         let mut cursor = entries;
         while entry < count {
-            let x0 = (read_u16(cursor) >> 4) as f32;
+            let x0 = (read_u16(cursor + SBgCheckCellS::OFFSET_UNK_0) >> 4) as f32;
             let y0 = (SBgCheckCellS::at(cursor as usize).unk_2() >> 4) as f32;
             let mut x1 = x0 + (read_u16(cursor + SBgCheckCellS::OFFSET_WORD_B) >> 4) as f32;
             let mut y1 = y0 + (SBgCheckCellS::at(cursor as usize).unk_6() >> 4) as f32;

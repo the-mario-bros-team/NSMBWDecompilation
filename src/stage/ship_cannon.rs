@@ -788,7 +788,7 @@ pub unsafe fn fn_80733f70(this: usize) {
     crate::game::layouts::DaShipCannon::at(this as usize).set_unk_600(crate::game::layouts::DaShipCannon::at(this as usize).unk_618());
     let cursor = crate::game::layouts::DaShipCannon::at(this as usize).unk_65d() as usize;
     platform::write_f32(
-        this + cursor * 4 + 0x620,
+        this + cursor * 4 + DaShipCannon::OFFSET_UNK_620,
         crate::game::layouts::DaShipCannon::at(this as usize).unk_61c(),
     );
     // observed: the `rlwinm r3,r3,2,28,29` on `cursor - 2` keeps bits 2..3 of

@@ -261,6 +261,13 @@
       "type": "u8",
       "name": "extra_cells_enabled",
       "evidence": "fn_800bea00 writes it from the variant flag; fn_800bf7d0 reads it to run the extra pass"
+    },
+    {
+      "offset": 37416,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_9228",
+      "evidence": "indexed u32 array in stage.rs"
     }
   ]
 }

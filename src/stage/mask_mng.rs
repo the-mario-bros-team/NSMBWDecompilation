@@ -236,7 +236,7 @@ pub unsafe fn camera_word_c0() -> u32 {
 /// high - the vtable, the subobject constructor and the global store are
 /// explicit.
 pub unsafe fn camera_manager_construct(this: usize) -> usize {
-    write_u32(this, CAMERA_VTABLE as u32);
+    DMaskMng::at(this).set_unk_0(CAMERA_VTABLE as u32);
     platform::call1(CAMERA_BASE_CONSTRUCT, (this + DMaskMng::OFFSET_UNK_4) as u32);
     write_u32(G_CAMERA_MANAGER, this as u32);
     this
@@ -269,7 +269,7 @@ pub unsafe fn camera_manager_construct(this: usize) -> usize {
 /// [`stage_object_delete`].
 pub unsafe fn camera_manager_destroy(this: usize, size: i32) -> usize {
     if this != 0 {
-        write_u32(this, CAMERA_VTABLE as u32);
+        DMaskMng::at(this).set_unk_0(CAMERA_VTABLE as u32);
         let current = call0_ret(CAMERA_CURRENT_QUERY);
         if DMaskMng::at(this).unk_18() != current {
             platform::call1(CAMERA_CHILD_RELEASE, (this + DMaskMng::OFFSET_UNK_4) as u32);

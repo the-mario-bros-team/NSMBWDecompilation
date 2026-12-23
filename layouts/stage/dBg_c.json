@@ -959,6 +959,20 @@
       "evidence": "address taken in bg.rs (sub-object)"
     },
     {
+      "offset": 591928,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_90838",
+      "evidence": "indexed u8 array in bg.rs"
+    },
+    {
+      "offset": 592128,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_90900",
+      "evidence": "indexed u8 array in bg.rs"
+    },
+    {
       "offset": 592328,
       "size": 2,
       "type": "u16",

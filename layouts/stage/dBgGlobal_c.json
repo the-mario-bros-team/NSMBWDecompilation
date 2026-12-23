@@ -4,6 +4,34 @@
   "size": null,
   "fields": [
     {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_0",
+      "evidence": "accessed as u32 in bg_global.rs"
+    },
+    {
+      "offset": 52,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_34",
+      "evidence": "indexed u32 array in bg_global.rs"
+    },
+    {
+      "offset": 100,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_64",
+      "evidence": "indexed u32 array in bg_global.rs"
+    },
+    {
+      "offset": 164,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_a4",
+      "evidence": "indexed u32 array in bg_global.rs"
+    },
+    {
       "offset": 228,
       "size": 4,
       "type": "u32",

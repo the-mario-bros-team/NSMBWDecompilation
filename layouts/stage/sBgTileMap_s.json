@@ -1,0 +1,21 @@
+{
+  "name": "sBgTileMap_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 48,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_30",
+      "evidence": "accessed as u16 in bg.rs"
+    },
+    {
+      "offset": 50,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_32",
+      "evidence": "accessed as u16 in bg.rs"
+    }
+  ]
+}

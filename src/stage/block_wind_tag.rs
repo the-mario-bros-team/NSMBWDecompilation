@@ -5,7 +5,7 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::{DActorState, DBaseActor, DBg, DaBlockWindTag, SStageInfoS, SStageObjectS};
+use crate::game::layouts::{DActorStageFieldsS, DActorState, DBaseActor, DBg, DaBlockWindTag, SStageInfoS, SStageObjectS};
 use crate::game::bases::*;
 
 
@@ -50,7 +50,7 @@ pub unsafe fn fn_806566f0(actor: usize) {
         return;
     }
 
-    let sample = platform::read_f32(record + 0x394);
+    let sample = DActorStageFieldsS::at(record).unk_394();
     crate::game::layouts::DaBlockWindTag::at(actor as usize).set_unk_3ec(sample);
     if sample != zero && crate::game::layouts::DaBlockWindTag::at(actor as usize).unk_3f0() == zero {
         crate::game::layouts::DaBlockWindTag::at(actor as usize).set_unk_3e0(0);
@@ -63,7 +63,7 @@ pub unsafe fn fn_806566f0(actor: usize) {
     }
     crate::game::layouts::DaBlockWindTag::at(actor as usize).set_unk_3f0(crate::game::layouts::DaBlockWindTag::at(actor as usize).unk_3ec());
 
-    let limit = platform::read_f32(record + 0x398);
+    let limit = DActorStageFieldsS::at(record).unk_398();
     if crate::game::layouts::DaBlockWindTag::at(actor as usize).unk_3ec() == limit {
         crate::game::layouts::DaBlockWindTag::at(actor as usize).set_unk_3f8(1);
     }

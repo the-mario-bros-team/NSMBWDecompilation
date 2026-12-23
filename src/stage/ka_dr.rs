@@ -147,7 +147,7 @@ pub unsafe fn fn_800bbf00() {}
 /// [`fn_800b3000`].
 pub unsafe fn fn_800bbe10(this: usize) {
     let mut radius = read_f32(W104_F_696C);
-    let angle = read_u16(this + 0x11c) as i16;
+    let angle = DKADr::at(this).unk_11c() as i16;
     // `sth r31` then `psq_l ..,1,3`: the angle is widened unsigned.
     let radians = (read_f32(W104_F_6968) * angle as u16 as f32) as f64;
     let cosine = call1_f64(W100_TRIG_COS, radians);
@@ -156,19 +156,19 @@ pub unsafe fn fn_800bbe10(this: usize) {
     let height = read_f32(W104_F_6964);
     let step = read_f32(W104_F_6960);
     let mut cursor = this + 0xd4;
-    while cursor < this + 0x11c {
+    while cursor < this + DKADr::OFFSET_UNK_11C {
         let z = radius as f64 * sine;
         let horizontal = radius as f64 * cosine;
         radius += step;
         let denominator = one + z as f32;
         let y = height / denominator;
         let x = (one * horizontal as f32) / denominator;
-        write_f32(cursor, x);
-        write_f32(cursor + 4, y);
-        write_f32(cursor + 8, -z as f32);
-        write_f32(cursor + 12, x);
-        write_f32(cursor + 16, -y);
-        write_f32(cursor + 20, -z as f32);
+        DKADr::at(cursor).set_unk_0(x);
+        write_f32(cursor + DKADr::OFFSET_UNK_4, y);
+        write_f32(cursor + DKADr::OFFSET_UNK_8, -z as f32);
+        DKADr::at(cursor).set_unk_c(x);
+        DKADr::at(cursor).set_unk_10(-y);
+        DKADr::at(cursor).set_unk_14(-z as f32);
         cursor += 24;
     }
 }

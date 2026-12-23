@@ -5,7 +5,7 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::{DActor, DBaseActor, DBg, DEn, DaAutoScroolSwich, FBase, SSceneColliderS};
+use crate::game::layouts::{DActor, DActorStageFieldsS, DBaseActor, DBg, DEn, DaAutoScroolSwich, FBase, SSceneColliderS};
 use crate::game::bases::*;
 
 
@@ -519,7 +519,7 @@ pub unsafe fn fn_8064a820(this: usize) -> bool {
         }
     } else {
         let other = abi_call1!(0x8016_2D00, current as u32) as usize;
-        if other != 0 && platform::read_u32(other + 0x764) != 0 {
+        if other != 0 && DActorStageFieldsS::at(other).unk_764() != 0 {
             return false;
         }
         claim = true;

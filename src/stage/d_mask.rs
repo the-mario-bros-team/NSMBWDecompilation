@@ -76,7 +76,7 @@ pub unsafe fn fn_800cab10(index: u32) {
 /// high - three literal stores.
 pub unsafe fn fn_800cb470(this: usize) {
     let mask = DMask::at(this);
-    write_u32(this, 0x8031_7768);
+    mask.set_unk_0(0x8031_7768);
     mask.set_unk_4(0);
     mask.set_unk_8(0);
 }

@@ -223,7 +223,7 @@ pub unsafe fn stage_block_variant_destroy(this: usize, size: i32) -> usize {
             platform::call2(W29_SUBOBJECT_DTOR, (this + DEffWaterSplash::OFFSET_UNK_68) as u32, 0);
         }
         if this != 0 {
-            write_u32(this, STAGE_BLOCK_VTABLE as u32);
+            DEffWaterSplash::at(this).set_unk_0(STAGE_BLOCK_VTABLE as u32);
             platform::call2(LIST_REMOVE, STAGE_BLOCK_LIST as u32, (this + DEffWaterSplash::OFFSET_UNK_54) as u32);
         }
         if size > 0 {

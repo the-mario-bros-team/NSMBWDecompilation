@@ -30,7 +30,7 @@ use crate::game::stage::*;
 /// # Confidence
 /// high - the vtable, the global slot and the argument are literal.
 pub unsafe fn fn_800ce800(this: usize) {
-    write_u32(this, W48_STATS_VTABLE as u32);
+    DMultiMng::at(this).set_unk_0(W48_STATS_VTABLE as u32);
     write_u32(W48_G_PLAYER_STATS, this as u32);
 }
 
