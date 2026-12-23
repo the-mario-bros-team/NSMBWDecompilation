@@ -9,6 +9,7 @@ use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
 use crate::game::layouts::{DaLadder, FBase};
+use crate::game::layouts::{DaLadderEntry};
 
 
 /// Allocates `0x528` bytes and constructs the `hashigo` actor whose vtable is
@@ -42,14 +43,14 @@ pub unsafe fn fn_806c0b70() -> usize {
         abi_call1!(0x8006_4110, object);
         platform::write_u32(object + DBase::OFFSET_VPTR, crate::platform::rel(0x807F_7980));
         // observed: an interface half at +0x394 points back to the object.
-        platform::write_u32(object + 0x394, crate::platform::rel(0x807F_7A58));
-        platform::write_u32(object + 0x398, object as u32);
+        DaLadder::at(object).set_unk_394(crate::platform::rel(0x807F_7A58));
+        DaLadder::at(object).set_unk_398(object as u32);
         abi_call1!(0x8006_9020, object + 0x39C);
-        platform::write_u32(object + 0x3B8, 0);
+        DaLadder::at(object).set_unk_3b8(0);
         abi_call1!(0x8016_9CD0, object + 0x3BC);
-        platform::write_u32(object + 0x3FC, crate::platform::rel(0x807F_7A80));
-        abi_call1!(0x800D_2390, object + 0x3FC);
-        platform::write_u32(object + 0x3FC, crate::platform::rel(0x807F_7A70));
+        DaLadder::at(object).set_unk_3fc(crate::platform::rel(0x807F_7A80));
+        abi_call1!(0x800D_2390, object + DaLadder::OFFSET_UNK_3FC);
+        DaLadder::at(object).set_unk_3fc(crate::platform::rel(0x807F_7A70));
         // unknown: 0x802DC9A0 builds a callback table (stride 8, 0x11 entries).
         abi_call5!(
             0x802D_C9A0,
@@ -546,7 +547,7 @@ pub unsafe fn fn_806c0f00(this: usize) -> f32 {
     let mut scale = platform::read_f32(crate::platform::rel(0x807C_AF68));
     let entry = abi_call2!(0x8016_2D50, 0x79, 0);
     if entry != 0 {
-        scale = platform::read_f32(entry as usize + 0x394);
+        scale = DaLadderEntry::at(entry as usize).unk_394();
     }
 
     let step = (platform::read_f32(crate::platform::rel(0x807C_AF6C)) * scale) as i32;
