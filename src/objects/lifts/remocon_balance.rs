@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
 
 
 /// Initialises the `remo_lift_up` actor, loads its three parts and selects the
@@ -1098,10 +1099,10 @@ pub unsafe fn fn_806ce9a0() -> usize {
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
         abi_call1!(0x8006_6FC0, actor);
-        platform::write_u32(actor + 0x60, 0x8030_73C0);
+        platform::write_u32(actor + DBase::OFFSET_VPTR, 0x8030_73C0);
         // unknown: 0x800DB130 initialises a resource/transform sub-object.
         abi_call1!(0x800D_B130, actor + 0x3D0);
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x807F_A668));
+        platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(0x807F_A668));
         platform::write_u32(actor + 0x454, crate::platform::rel(0x807F_A768));
         platform::write_u32(actor + 0x458, actor as u32);
         platform::write_u32(actor + 0x45C, crate::platform::rel(0x807F_A750));

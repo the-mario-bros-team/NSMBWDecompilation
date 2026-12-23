@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::DSetupGX;
 use crate::game::stage::*;
 
 
@@ -51,12 +52,12 @@ pub unsafe fn stage_block_bind_pair(
     if a3 < 0 {
         platform::call3(0x8016_A0F0, this as u32, 6, 1);
     } else {
-        write_u32(this + 8, a5);
+        DSetupGX::at(this).set_unk_8(a5);
     }
     if a4 < 0 {
         platform::call3(0x8016_A0F0, this as u32, 7, 1);
     } else {
-        write_u32(this + 0x0c, a6);
+        DSetupGX::at(this).set_unk_c(a6);
     }
     1
 }

@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
 
 
 /// Refreshes the cached halfword from the actor named by `+0x1328`.
@@ -88,7 +89,7 @@ pub unsafe fn fn_806b33c0() -> usize {
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
         abi_call1!(0x8006_6FC0, actor);
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x807F_54B0));
+        platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(0x807F_54B0));
         abi_call1!(0x8006_9020, actor + 0x3D4);
 
         // 3 elements of 0x60 bytes: constructor 0x806691D0, destructor 0x800DB130.
@@ -547,7 +548,7 @@ pub unsafe fn fn_806b39b0(this: usize) -> u32 {
             let element = platform::read_u32(node + 4) as usize;
             let state = platform::read_u8(element + 0x38C);
             if state == 1 {
-                let vtable = platform::read_u32(element + 0x60) as usize;
+                let vtable = platform::read_u32(element + DBase::OFFSET_VPTR) as usize;
                 let method = platform::read_u32(vtable + 0x6C) as usize;
                 let id_ptr = abi_call1!(method, element) as usize;
                 let id = platform::read_u8(id_ptr) as i8 as i32;
@@ -565,7 +566,7 @@ pub unsafe fn fn_806b39b0(this: usize) -> u32 {
                     }
                 }
             } else if state == 2 {
-                let vtable = platform::read_u32(element + 0x60) as usize;
+                let vtable = platform::read_u32(element + DBase::OFFSET_VPTR) as usize;
                 let method = platform::read_u32(vtable + 0x6C) as usize;
                 let id_ptr = abi_call1!(method, element) as usize;
                 let id = platform::read_u8(id_ptr) as i8 as i32;

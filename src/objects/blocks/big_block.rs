@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::DBase;
 
 
 /// Emits the effect that belongs to the brick's current type.
@@ -213,9 +214,9 @@ pub unsafe fn fn_80a15c20() -> usize {
     let base = call1(FN_801628C0, 0x820) as usize;
     if base != 0 {
         call1(FN_80094E80, base as u32);
-        platform::write_u32(base + 0x60, 0x8030_1EA8);
+        platform::write_u32(base + DBase::OFFSET_VPTR, 0x8030_1EA8);
         call1(FN_8007F7A0, (base + 0x534) as u32);
-        platform::write_u32(base + 0x60, crate::platform::rel(W68_VT_80B36478) as u32);
+        platform::write_u32(base + DBase::OFFSET_VPTR, crate::platform::rel(W68_VT_80B36478) as u32);
         call1(FN_80069020, (base + 0x698) as u32);
         platform::write_u32(base + 0x6B4, 0);
         call5(

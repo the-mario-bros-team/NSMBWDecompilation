@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
 
 
 /// Loads `g3d/lift_zen_hammer.brres` and its hammer pane.
@@ -97,7 +98,7 @@ pub unsafe fn fn_806e44b0() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x5E0) as usize;
     if actor != 0 {
         abi_call1!(0x8006_6FC0, actor);
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x807F_CF88));
+        platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(0x807F_CF88));
         abi_call1!(0x8006_9020, actor + 0x3EC);
         platform::write_u32(actor + 0x408, 0);
         abi_call1!(0x8016_A2F0, actor + 0x40C);

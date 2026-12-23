@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
 
 
 /// Resets the `remo_lift_up` activation flag and colour words.
@@ -201,7 +202,7 @@ pub unsafe fn fn_806cde60() -> usize {
     if object != 0 {
         abi_call1!(0x8006_6FC0, object);
         platform::write_u8(object + 0x3D0, 0);
-        platform::write_u32(object + 0x60, crate::platform::rel(0x807F_A3C4));
+        platform::write_u32(object + DBase::OFFSET_VPTR, crate::platform::rel(0x807F_A3C4));
         abi_call1!(0x8006_9020, object + 0x3D4);
         abi_call5!(
             0x802D_C9A0,

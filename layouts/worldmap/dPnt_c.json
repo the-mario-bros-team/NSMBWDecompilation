@@ -1,0 +1,26 @@
+{
+  "name": "dPnt_c",
+  "fields": [
+    {
+      "offset": 48,
+      "size": 24,
+      "type": "i32[6]",
+      "name": "unk_30",
+      "note": "six slots, -1 when empty (0x80775080)"
+    },
+    {
+      "offset": 72,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_48",
+      "note": "read by 0x80775100"
+    },
+    {
+      "offset": 80,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_50",
+      "note": "read by 0x80775150"
+    }
+  ]
+}

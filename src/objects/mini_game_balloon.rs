@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
 
 
 /// Advances the mirror sub-object and raises one of two state events.
@@ -321,7 +322,7 @@ pub unsafe fn fn_806f6240() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x858) as usize;
     if object != 0 {
         abi_call1!(0x8009_4E80, object);
-        platform::write_u32(object + 0x60, crate::platform::rel(0x8080_1C58));
+        platform::write_u32(object + DBase::OFFSET_VPTR, crate::platform::rel(0x8080_1C58));
         platform::write_u32(object + 0x52C, 0);
         platform::write_u32(object + 0x530, 0x8032_95D8);
         platform::write_u32(object + 0x534, 0);

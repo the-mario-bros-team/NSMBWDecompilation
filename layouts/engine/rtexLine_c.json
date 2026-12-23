@@ -1,0 +1,56 @@
+{
+  "name": "rtexLine_c",
+  "base": null,
+  "size": 3128,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 8,
+      "size": 32,
+      "type": "u8[32]",
+      "name": "tex_obj",
+      "note": "set up by 0x802C7C70 in create"
+    },
+    {
+      "offset": 48,
+      "size": 4,
+      "type": "f32",
+      "name": "anchor_x",
+      "note": "first point of the line, 0x8000df60"
+    },
+    {
+      "offset": 52,
+      "size": 4,
+      "type": "f32",
+      "name": "anchor_y"
+    },
+    {
+      "offset": 56,
+      "size": 2,
+      "type": "u16",
+      "name": "anchor_z",
+      "note": "third halfword of the first point"
+    },
+    {
+      "offset": 60,
+      "size": 3060,
+      "type": "u8[3060]",
+      "name": "points",
+      "note": "255 points of {f32 x, f32 y, u16 z, u16 pad}"
+    },
+    {
+      "offset": 3120,
+      "size": 4,
+      "type": "f32",
+      "name": "speed",
+      "note": "0x8000de70"
+    },
+    {
+      "offset": 3124,
+      "size": 2,
+      "type": "u16",
+      "name": "point_count_enc",
+      "note": "2 * appended points + 2, or 0; 0x8000df60"
+    }
+  ]
+}

@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::DBase;
 
 
 // --- 136c.2 `0x80AD47E0` carrier acquire and switch --------------------------
@@ -260,7 +261,7 @@ pub unsafe fn fn_80ad3d50(this: usize) {
     write_f32(this + 0xB4, read_f32(this + 0xB4) + read_f32(crate::platform::rel(W129_DAT_80B30930)));
 
     if class == 1 {
-        let vtable = platform::read_u32(this + 0x60) as usize;
+        let vtable = platform::read_u32(this + DBase::OFFSET_VPTR) as usize;
         let _ = call2(
             platform::read_u32(vtable + 0xD4) as usize,
             this as u32,
@@ -269,7 +270,7 @@ pub unsafe fn fn_80ad3d50(this: usize) {
         platform::write_u8(this + 0x68A, 2);
         platform::write_u8(this + 0x689, 0);
     } else if class == 2 {
-        let vtable = platform::read_u32(this + 0x60) as usize;
+        let vtable = platform::read_u32(this + DBase::OFFSET_VPTR) as usize;
         let _ = call2(
             platform::read_u32(vtable + 0xD4) as usize,
             this as u32,

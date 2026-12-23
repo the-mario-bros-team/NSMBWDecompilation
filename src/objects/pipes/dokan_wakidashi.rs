@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::DBase;
 
 
 // ---------------------------------------------------------------------------
@@ -49,7 +50,7 @@ pub unsafe fn fn_80b18940() -> usize {
     // inferred: Ghidra drops the receiver of 0x80064110; the only actor in
     // scope is the freshly allocated object.
     call1(FN_80064110, actor as u32);
-    platform::write_u32(actor + 0x60, crate::platform::rel(VTABLE_80B6A63C) as u32);
+    platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(VTABLE_80B6A63C) as u32);
     platform::write_u16(actor + 0x392, 0x3C);
     platform::write_u16(actor + 0x394, 0);
     platform::write_u32(actor + 0x3B0, platform::read_u32(0x802F_D328));
