@@ -7608,11 +7608,12 @@ pub unsafe fn fn_8079c330(this: usize, state: i32) {
                 spawn[2] = platform::read_f32(carrier + 0xB4);
             } else {
                 let hud = platform::read_u32(0x8042_A284) as usize;
-                platform::write_u32(hud + 0x604, 3);
-                platform::write_u32(hud + 0x5F4, 0);
-                platform::write_u32(hud + 0x5F0, 0);
-                platform::write_u8(hud + 0x624, 0);
-                platform::write_u32(hud + 0x608, 0);
+                let hud_obj = DWCamera::at(hud);
+                hud_obj.set_unk_604((3) as i32);
+                hud_obj.set_unk_5f4((0) as i32);
+                hud_obj.set_unk_5f0((0) as i32);
+                hud_obj.set_unk_624(0);
+                hud_obj.set_unk_608((0) as i32);
                 spawn[0] = body.pos().x() + platform::read_f32(crate::platform::rel(0x807D_01F8));
                 spawn[1] = body.pos().y();
                 spawn[2] = body.pos().z();
@@ -7699,12 +7700,13 @@ pub unsafe fn fn_8079c330(this: usize, state: i32) {
         0x30 => {
             if abi_call2!(F_MANAGER_SEARCH_BASE_BY_PROF_NAME, 0x284, 0) != 0 {
                 let slot = player.unk_1d0() as usize;
+                let slot_obj = WmPlayerUnk1d0::at(slot);
                 abi_call4!(
                     D_WM_SE_MANAGER_PLAY_PLY_VOICE,
                     platform::read_u32(0x8042_A27C),
                     3,
-                    platform::read_u8(slot + 0x151) as u32,
-                    platform::read_u8(slot + 0x152) as u32
+                    slot_obj.unk_151() as u32,
+                    slot_obj.unk_152() as u32
                 );
             }
             player.set_unk_200(body.pos().y());
@@ -7718,11 +7720,12 @@ pub unsafe fn fn_8079c330(this: usize, state: i32) {
             body.move_angle().set_y(0x4000);
             fn_80799960(this, 2, 0xFFFF_FFFF);
             let hud = platform::read_u32(0x8042_A284) as usize;
-            platform::write_u32(hud + 0x604, 3);
-            platform::write_u32(hud + 0x5F4, 0);
-            platform::write_u32(hud + 0x5F0, 0);
-            platform::write_u8(hud + 0x624, 0);
-            platform::write_u32(hud + 0x608, 0);
+            let hud_obj2 = DWCamera::at(hud);
+            hud_obj2.set_unk_604((3) as i32);
+            hud_obj2.set_unk_5f4((0) as i32);
+            hud_obj2.set_unk_5f0((0) as i32);
+            hud_obj2.set_unk_624(0);
+            hud_obj2.set_unk_608((0) as i32);
             platform::write_u32(platform::read_u32(0x8042_9F7C) as usize + 0x370, 1);
             let scene = platform::read_u32(0x8042_A18C) as usize;
             player.set_unk_2e0(crate::platform::in_frame(crate::platform::rel(0x8077_5080u32), || fn_80775080(scene, player.unk_22c())) as u32);
@@ -7732,7 +7735,8 @@ pub unsafe fn fn_8079c330(this: usize, state: i32) {
                     mode = 5;
                 }
                 let slot = player.unk_1d0() as usize;
-                let kind = platform::read_u8(slot + 0x151);
+                let slot_obj2 = WmPlayerUnk1d0::at(slot);
+                let kind = slot_obj2.unk_151();
                 let info = vmethod0(slot, 0x28);
                 let names = abi_call1!(0x8010_0A50, kind as u32);
                 let spawned = abi_call6!(
@@ -7755,13 +7759,14 @@ pub unsafe fn fn_8079c330(this: usize, state: i32) {
         }
         0x37 => {
             let slot = player.unk_1d0() as usize;
+            let slot_obj3 = WmPlayerUnk1d0::at(slot);
             call_f32_u32x4(
                 D_WM_SE_MANAGER_PLAY_PLY_SOUND,
                 platform::read_f32(crate::platform::rel(0x807D_0160)),
                 platform::read_u32(0x8042_A27C),
                 6,
-                platform::read_u8(slot + 0x151) as u32,
-                platform::read_u8(slot + 0x152) as u32,
+                slot_obj3.unk_151() as u32,
+                slot_obj3.unk_152() as u32,
             );
             let mut rider = player.unk_184() as usize;
             while rider != 0 {
@@ -7781,22 +7786,24 @@ pub unsafe fn fn_8079c330(this: usize, state: i32) {
             abi_call2!(0x800F_6410, this, effect.as_mut_ptr() as u32);
             fn_80799960(this, 0xB, 0xFFFF_FFFF);
             let slot = player.unk_1d0() as usize;
+            let slot_obj4 = WmPlayerUnk1d0::at(slot);
             let event = abi_call1!(0x8010_0B40, player.unk_22c());
             abi_call4!(
                 D_WM_SE_MANAGER_PLAY_PLY_VOICE,
                 platform::read_u32(0x8042_A27C),
                 event,
-                platform::read_u8(slot + 0x151) as u32,
-                platform::read_u8(slot + 0x152) as u32
+                slot_obj4.unk_151() as u32,
+                slot_obj4.unk_152() as u32
             );
             let slot = player.unk_1d0() as usize;
+            let slot_obj5 = WmPlayerUnk1d0::at(slot);
             call_f32_u32x4(
                 D_WM_SE_MANAGER_PLAY_PLY_SOUND,
                 platform::read_f32(crate::platform::rel(0x807D_0160)),
                 platform::read_u32(0x8042_A27C),
                 4,
-                platform::read_u8(slot + 0x151) as u32,
-                platform::read_u8(slot + 0x152) as u32,
+                slot_obj5.unk_151() as u32,
+                slot_obj5.unk_152() as u32,
             );
         }
         0x3D => {
@@ -7838,22 +7845,24 @@ pub unsafe fn fn_8079c330(this: usize, state: i32) {
                 abi_call2!(0x800F_6410, this, effect.as_mut_ptr() as u32);
             }
             let slot = player.unk_1d0() as usize;
+            let slot_obj6 = WmPlayerUnk1d0::at(slot);
             let event = abi_call1!(0x8010_0B40, player.unk_22c());
             abi_call4!(
                 D_WM_SE_MANAGER_PLAY_PLY_VOICE,
                 platform::read_u32(0x8042_A27C),
                 event,
-                platform::read_u8(slot + 0x151) as u32,
-                platform::read_u8(slot + 0x152) as u32
+                slot_obj6.unk_151() as u32,
+                slot_obj6.unk_152() as u32
             );
             let slot = player.unk_1d0() as usize;
+            let slot_obj7 = WmPlayerUnk1d0::at(slot);
             call_f32_u32x4(
                 D_WM_SE_MANAGER_PLAY_PLY_SOUND,
                 platform::read_f32(crate::platform::rel(0x807D_0160)),
                 platform::read_u32(0x8042_A27C),
                 4,
-                platform::read_u8(slot + 0x151) as u32,
-                platform::read_u8(slot + 0x152) as u32,
+                slot_obj7.unk_151() as u32,
+                slot_obj7.unk_152() as u32,
             );
         }
         0x40 => {
@@ -7903,21 +7912,23 @@ pub unsafe fn fn_8079c330(this: usize, state: i32) {
         }
         0x4C => {
             let slot = player.unk_1d0() as usize;
+            let slot_obj8 = WmPlayerUnk1d0::at(slot);
             abi_call4!(
                 D_WM_SE_MANAGER_PLAY_PLY_VOICE,
                 platform::read_u32(0x8042_A27C),
                 1,
-                platform::read_u8(slot + 0x151) as u32,
-                platform::read_u8(slot + 0x152) as u32
+                slot_obj8.unk_151() as u32,
+                slot_obj8.unk_152() as u32
             );
             let slot = player.unk_1d0() as usize;
+            let slot_obj9 = WmPlayerUnk1d0::at(slot);
             call_f32_u32x4(
                 D_WM_SE_MANAGER_PLAY_PLY_SOUND,
                 platform::read_f32(crate::platform::rel(0x807D_0160)),
                 platform::read_u32(0x8042_A27C),
                 5,
-                platform::read_u8(slot + 0x151) as u32,
-                platform::read_u8(slot + 0x152) as u32,
+                slot_obj9.unk_151() as u32,
+                slot_obj9.unk_152() as u32,
             );
             abi_call2!(0x8010_0F90, this, 0);
             let mut name = crate::platform::GuestLocal::new( [0u8; 5]);
@@ -8115,12 +8126,13 @@ pub unsafe fn fn_8079c330(this: usize, state: i32) {
             if call0_ret(0x800F_DF40) != 0 {
                 abi_call2!(ptr_at(ptr_at(this + DaWmPlayer::OFFSET_VPTR) + 0x78), this as u32, 4u32);
                 let slot = player.unk_1d0() as usize;
+                let slot_obj10 = WmPlayerUnk1d0::at(slot);
                 abi_call4!(
                     D_WM_SE_MANAGER_PLAY_PLY_VOICE,
                     platform::read_u32(0x8042_A27C),
                     10,
-                    platform::read_u8(slot + 0x151) as u32,
-                    platform::read_u8(slot + 0x152) as u32
+                    slot_obj10.unk_151() as u32,
+                    slot_obj10.unk_152() as u32
                 );
             }
         }
@@ -8181,12 +8193,13 @@ pub unsafe fn fn_8079c330(this: usize, state: i32) {
                     player.set_unk_204(out[2]);
                     abi_call1!(D_CSV_DATA_DESTROY_ROUTE_STRUCT, frame.as_mut_ptr() as u32);
                     let hud = platform::read_u32(0x8042_A284) as usize;
-                    platform::write_u32(hud + 0x604, 2);
-                    platform::write_u32(hud + 0x5F4, (this + 0x1FC) as u32);
-                    platform::write_u32(hud + 0x5F0, 0);
-                    platform::write_u8(hud + 0x624, 0);
-                    platform::write_u32(hud + 0x608, 0);
-                    platform::write_u32(hud + 0x71C, 0x8031_D628);
+                    let hud_obj3 = DWCamera::at(hud);
+                    hud_obj3.set_unk_604((2) as i32);
+                    hud_obj3.set_unk_5f4(((this + 0x1FC) as u32) as i32);
+                    hud_obj3.set_unk_5f0((0) as i32);
+                    hud_obj3.set_unk_624(0);
+                    hud_obj3.set_unk_608((0) as i32);
+                    hud_obj3.set_unk_71c(0x8031_D628);
                     player.set_unk_2c0((0x3C) as i32);
                 }
             }
@@ -8201,12 +8214,13 @@ pub unsafe fn fn_8079c330(this: usize, state: i32) {
                 abi_call1!(ptr_at(ptr_at(this + DaWmPlayer::OFFSET_VPTR) + 0x68), this as u32);
             } else {
                 let hud = platform::read_u32(0x8042_A284) as usize;
-                platform::write_u32(hud + 0x604, 7);
-                platform::write_u32(hud + 0x5F4, (this + 0x1FC) as u32);
-                platform::write_u32(hud + 0x5F0, 0);
-                platform::write_u8(hud + 0x624, 0);
-                platform::write_u32(hud + 0x608, 0);
-                platform::write_u32(hud + 0x71C, 0x8031_D628);
+                let hud_obj4 = DWCamera::at(hud);
+                hud_obj4.set_unk_604((7) as i32);
+                hud_obj4.set_unk_5f4(((this + 0x1FC) as u32) as i32);
+                hud_obj4.set_unk_5f0((0) as i32);
+                hud_obj4.set_unk_624(0);
+                hud_obj4.set_unk_608((0) as i32);
+                hud_obj4.set_unk_71c(0x8031_D628);
             }
         }
         0x9E => {

@@ -91790,6 +91790,30 @@ impl WmCsW3PalmUnk1f4 {
     #[inline] pub unsafe fn set_unk_c(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_C, v) }
 }
 
+/// `WmDirectorUnk1c0`
+#[derive(Clone, Copy)]
+pub struct WmDirectorUnk1c0 { pub addr: u32 }
+impl WmDirectorUnk1c0 {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_8: usize = 0x8;
+    #[inline] pub unsafe fn unk_8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_8) }
+    #[inline] pub unsafe fn set_unk_8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_8, v) }
+}
+
+/// `WmDirectorUnk1c4`
+#[derive(Clone, Copy)]
+pub struct WmDirectorUnk1c4 { pub addr: u32 }
+impl WmDirectorUnk1c4 {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_8: usize = 0x8;
+    #[inline] pub unsafe fn unk_8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_8) }
+    #[inline] pub unsafe fn set_unk_8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_8, v) }
+}
+
 /// `WmKameckDemoCameraUnk8`
 #[derive(Clone, Copy)]
 pub struct WmKameckDemoCameraUnk8 { pub addr: u32 }
@@ -131422,6 +131446,16 @@ mod tests {
     #[test]
     fn wm_cs_w3_palm_unk1f4_layout() {
         assert_eq!(WmCsW3PalmUnk1f4::OFFSET_UNK_C, 0xc);
+    }
+
+    #[test]
+    fn wm_director_unk1c0_layout() {
+        assert_eq!(WmDirectorUnk1c0::OFFSET_UNK_8, 0x8);
+    }
+
+    #[test]
+    fn wm_director_unk1c4_layout() {
+        assert_eq!(WmDirectorUnk1c4::OFFSET_UNK_8, 0x8);
     }
 
     #[test]

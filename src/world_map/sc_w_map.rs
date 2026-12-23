@@ -484,7 +484,8 @@ pub unsafe fn fn_807b9f40(this: usize) -> u32 {
     // observed: the export reloads the scene pointer here instead of reusing
     // `r31`; the reload is kept.
     let scene_now = platform::read_u32(0x8042_9F7C) as usize;
-    platform::write_u32(scene_now + 0x5C, 0);
+    let scene_now_obj = DInfo::at(scene_now);
+    scene_now_obj.set_unk_5c(0);
     platform::write_u8(scene + 0x3B3, 0);
 
     if platform::read_u8(0x8042_A24E) != platform::read_u8(0x8042_9046) {
