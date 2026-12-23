@@ -98,11 +98,11 @@ pub unsafe fn fn_80c16b10(actor: usize) {
     );
     call_f64_1(
         0x8016_8FE0,
-        DaEnBossCastleWendy::at(actor).unk_fb8() as f64,
+        DaEnBossCastleWendy::at(actor).anim_fb8() as f64,
         (actor + DEnTorideKokoopa::OFFSET_ANIM) as u32,
     );
     vcall1(actor + DEnTorideKokoopa::OFFSET_MODEL, 0x1C, (actor + DEnTorideKokoopa::OFFSET_MODEL) as u32);
-    DaEnBossCastleWendy::at(actor).set_unk_fb8((DaEnBossCastleWendy::at(actor).unk_fb8() as f64 + delta) as f32);
+    DaEnBossCastleWendy::at(actor).set_anim_fb8((DaEnBossCastleWendy::at(actor).anim_fb8() as f64 + delta) as f32);
 
     let mut scale = platform::read_f32(crate::platform::rel(0x80C5_7844));
     if DaEnBossCastleWendy::at(actor).unk_fb4() != 0 {
@@ -169,11 +169,11 @@ pub unsafe fn fn_80c16d00(actor: usize) {
     );
     call_f64_1(
         0x8016_8FE0,
-        DaEnBossCastleWendy::at(actor).unk_fb8() as f64,
+        DaEnBossCastleWendy::at(actor).anim_fb8() as f64,
         (actor + DEnTorideKokoopa::OFFSET_ANIM) as u32,
     );
     vcall1(actor + DEnTorideKokoopa::OFFSET_MODEL, 0x1C, (actor + DEnTorideKokoopa::OFFSET_MODEL) as u32);
-    DaEnBossCastleWendy::at(actor).set_unk_fb8((DaEnBossCastleWendy::at(actor).unk_fb8() as f64 + delta) as f32);
+    DaEnBossCastleWendy::at(actor).set_anim_fb8((DaEnBossCastleWendy::at(actor).anim_fb8() as f64 + delta) as f32);
 
     let mut scale = platform::read_f32(crate::platform::rel(0x80C5_7844));
     if DaEnBossCastleWendy::at(actor).unk_fb4() != 0 {
@@ -279,8 +279,8 @@ pub unsafe fn fn_80c15c20() -> usize {
         platform::write_u32(this + DaEnBossCastleWendy::OFFSET_VPTR, crate::platform::rel(0x80C6_AC34));
         DaEnBossCastleWendy::at(this).set_unk_e74(crate::platform::rel(0x80C5_E988));
         DaEnBossCastleWendy::at(this).set_unk_e78(this as u32);
-        platform::call1(0x802D_7AA0, (this + DaEnBossCastleWendy::OFFSET_UNK_E7C) as u32);
-        platform::write_u32(this + DaEnBossCastleWendy::OFFSET_UNK_E7C, crate::platform::rel(0x80C5_A938));
+        platform::call1(0x802D_7AA0, (this + DaEnBossCastleWendy::OFFSET_EFFECT) as u32);
+        platform::write_u32(this + DaEnBossCastleWendy::OFFSET_EFFECT, crate::platform::rel(0x80C5_A938));
         platform::write_u32(this + DaEnBossCastleWendy::OFFSET_VPTR, crate::platform::rel(0x80C5_E360));
     }
     this
@@ -311,8 +311,8 @@ pub unsafe fn fn_80c15c20() -> usize {
 /// high - the nested null test and the call order are literal.
 pub unsafe fn fn_80c15cf0(this: usize, free_it: i32) -> usize {
     if this != 0 {
-        if this + DaEnBossCastleWendy::OFFSET_UNK_E7C != 0 {
-            platform::call2(0x802D_7B20, (this + DaEnBossCastleWendy::OFFSET_UNK_E7C) as u32, 0);
+        if this + DaEnBossCastleWendy::OFFSET_EFFECT != 0 {
+            platform::call2(0x802D_7B20, (this + DaEnBossCastleWendy::OFFSET_EFFECT) as u32, 0);
         }
         platform::call2(0x800A_8B10, this as u32, 0);
         if free_it > 0 {

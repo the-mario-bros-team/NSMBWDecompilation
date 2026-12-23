@@ -9366,8 +9366,8 @@ impl DaEnBossCastleWendy {
     pub const OFFSET_UNK_E78: usize = 0xe78;
     #[inline] pub unsafe fn unk_e78(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_E78) }
     #[inline] pub unsafe fn set_unk_e78(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_E78, v) }
-    pub const OFFSET_UNK_E7C: usize = 0xe7c;
-    #[inline] pub fn unk_e7c_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_E7C as u32 }
+    pub const OFFSET_EFFECT: usize = 0xe7c;
+    #[inline] pub fn effect_addr(&self) -> u32 { self.addr + Self::OFFSET_EFFECT as u32 }
     pub const OFFSET_UNK_F94: usize = 0xf94;
     #[inline] pub unsafe fn unk_f94(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_F94) }
     #[inline] pub unsafe fn set_unk_f94(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_F94, v) }
@@ -9395,9 +9395,9 @@ impl DaEnBossCastleWendy {
     pub const OFFSET_UNK_FB4: usize = 0xfb4;
     #[inline] pub unsafe fn unk_fb4(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_FB4) }
     #[inline] pub unsafe fn set_unk_fb4(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_FB4, v) }
-    pub const OFFSET_UNK_FB8: usize = 0xfb8;
-    #[inline] pub unsafe fn unk_fb8(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_FB8) }
-    #[inline] pub unsafe fn set_unk_fb8(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_FB8, v) }
+    pub const OFFSET_ANIM_FB8: usize = 0xfb8;
+    #[inline] pub unsafe fn anim_fb8(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_ANIM_FB8) }
+    #[inline] pub unsafe fn set_anim_fb8(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_ANIM_FB8, v) }
     pub const OFFSET_UNK_FBC: usize = 0xfbc;
     #[inline] pub unsafe fn unk_fbc(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_FBC) }
     #[inline] pub unsafe fn set_unk_fbc(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_FBC, v) }
@@ -22417,7 +22417,7 @@ mod tests {
     fn da_en_boss_castle_wendy_c_layout() {
         assert_eq!(DaEnBossCastleWendy::OFFSET_UNK_E74, 0xe74);
         assert_eq!(DaEnBossCastleWendy::OFFSET_UNK_E78, 0xe78);
-        assert_eq!(DaEnBossCastleWendy::OFFSET_UNK_E7C, 0xe7c);
+        assert_eq!(DaEnBossCastleWendy::OFFSET_EFFECT, 0xe7c);
         assert_eq!(DaEnBossCastleWendy::OFFSET_UNK_F94, 0xf94);
         assert_eq!(DaEnBossCastleWendy::OFFSET_UNK_F98, 0xf98);
         assert_eq!(DaEnBossCastleWendy::OFFSET_UNK_F9C, 0xf9c);
@@ -22427,7 +22427,7 @@ mod tests {
         assert_eq!(DaEnBossCastleWendy::OFFSET_UNK_FAC, 0xfac);
         assert_eq!(DaEnBossCastleWendy::OFFSET_UNK_FB0, 0xfb0);
         assert_eq!(DaEnBossCastleWendy::OFFSET_UNK_FB4, 0xfb4);
-        assert_eq!(DaEnBossCastleWendy::OFFSET_UNK_FB8, 0xfb8);
+        assert_eq!(DaEnBossCastleWendy::OFFSET_ANIM_FB8, 0xfb8);
         assert_eq!(DaEnBossCastleWendy::OFFSET_UNK_FBC, 0xfbc);
         assert_eq!(DaEnBossCastleWendy::OFFSET_UNK_FC0, 0xfc0);
     }
