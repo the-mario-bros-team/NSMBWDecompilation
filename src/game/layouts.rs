@@ -26297,6 +26297,9 @@ impl DaEnRemoconCannon {
     /// The view of the object at `addr`.
     #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
     #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
+    pub const OFFSET_UNK_4: usize = 0x4;
+    #[inline] pub unsafe fn unk_4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_4) }
+    #[inline] pub unsafe fn set_unk_4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_4, v) }
     pub const OFFSET_HEAP_ALLOC: usize = 0x524;
     #[inline] pub fn heap_alloc_addr(&self) -> u32 { self.addr + Self::OFFSET_HEAP_ALLOC as u32 }
     pub const OFFSET_RES_FILE: usize = 0x540;
@@ -126137,6 +126140,7 @@ mod tests {
     #[test]
     fn da_en_remocon_cannon_c_layout() {
         assert_eq!(DaEnRemoconCannon::SIZE, 0xb60);
+        assert_eq!(DaEnRemoconCannon::OFFSET_UNK_4, 0x4);
         assert_eq!(DaEnRemoconCannon::OFFSET_HEAP_ALLOC, 0x524);
         assert_eq!(DaEnRemoconCannon::OFFSET_RES_FILE, 0x540);
         assert_eq!(DaEnRemoconCannon::OFFSET_BODY, 0x544);

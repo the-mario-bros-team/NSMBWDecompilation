@@ -36,7 +36,7 @@ const F32_80B313D4: usize = 0x80B3_13D4;
 const F32_80B313B0: usize = 0x80B3_13B0;
 /// Module data at `0x80B7_79F0`.
 const STATE_80B779F0: u32 = 0x80B7_79F0;
-use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEn, DaEnRemoconCannon, RemoconGuide, RemoconPart};
+use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEn, DaEnRemoconCannon, DaPlBase, RemoconCannonOwner, RemoconCannonProbe, RemoconCannonSrc, RemoconCannonTarget, RemoconGuide, RemoconPart};
 
 /// `daPlBase_c::onStatus( int )`.
 const DA_PL_BASE_ON_STATUS: usize = 0x8005_6C70;
@@ -479,7 +479,7 @@ pub unsafe fn fn_80af2ff0(this: usize) -> u32 {
     let mut index = 0u32;
     let mut probe = this;
     loop {
-        let slot = platform::read_i32(probe + 0x778);
+        let slot = (RemoconCannonProbe::at(probe as usize).unk_778() as i32);
         if slot == -1 {
             return 1;
         }
@@ -614,7 +614,7 @@ pub unsafe fn fn_80af3130(this: usize) -> u32 {
     for i in 0..count as usize {
         let mut probe = this;
         for _ in 0..count {
-            if ids[i] == platform::read_u32(probe + 0x778) {
+            if ids[i] == RemoconCannonProbe::at(probe as usize).unk_778() {
                 remaining -= 1;
             }
             probe += 4;
@@ -843,11 +843,11 @@ pub unsafe fn fn_80af33a0(this: usize) -> u32 {
 /// high - the three-call sequence and the node index are literal.
 pub unsafe fn fn_80af3640(this: usize) {
     let cannon = DaEnRemoconCannon::at(this);
-    call1(BMDL_GET_RES_MDL, (this + 0x544) as u32);
+    call1(BMDL_GET_RES_MDL, (this + DaEnRemoconCannon::OFFSET_BODY) as u32);
     let mut matrix = GuestLocal::new([0u32; 13]);
     call3(
         BMDL_GET_NODE_WORLD_MTX,
-        (this + 0x544) as u32,
+        (this + DaEnRemoconCannon::OFFSET_BODY) as u32,
         2,
         matrix.as_mut_ptr() as u32,
     );
@@ -955,6 +955,7 @@ pub unsafe fn fn_80af3690(this: usize, target: i16) -> u32 {
 /// medium - the guard chain is literal; the two role-specific calls are
 /// identified by their position in the chain.
 pub unsafe fn fn_80af3950(this: usize, player: usize) {
+    let player_sup = DaPlBase::at(player);
     let cannon = DaEnRemoconCannon::at(this);
     let multi = DActorMultiState::at(this);
     if platform::read_u8(player + 0x38C) != 1 {
@@ -984,7 +985,7 @@ pub unsafe fn fn_80af3950(this: usize, player: usize) {
         ) != 0
         {
             let slot_fn =
-                platform::read_u32(platform::read_u32(player + 0x60) as usize + 0x6C) as usize;
+                platform::read_u32(player_sup.unk_60() as usize + 0x6C) as usize;
             let slot = call1(slot_fn, player as u32) as usize;
             // observed 0x80AF3A20: `extsb r4,r0` before the call, so 0xFF is -1.
             fn_80af32b0(this, platform::read_u8(slot) as i8 as i32 as u32);
@@ -1722,7 +1723,7 @@ pub unsafe fn da_en_remocon_cannon_fire_player(this: usize, slot: u32) {
 
     call2(D_AC_PY_END_DEMO_DOKAN_CANNON, player as u32, cannon.fire_pos().addr);
 
-    let radius_index = (platform::read_u32(this + 4) & 3) as usize;
+    let radius_index = (cannon.unk_4() & 3) as usize;
     let radius = read_f32(rel(F_15) + radius_index * 4);
     let angle = (cannon.aim_angle() as u16) as f32 * ro_f32(F_0_003906);
     let sine = w141_sin16(angle);
@@ -1773,10 +1774,11 @@ pub unsafe fn da_en_remocon_cannon_fire_player(this: usize, slot: u32) {
 /// belongs to this body.
 pub unsafe fn da_en_remocon_cannon_setup_guide(actor: usize, player: u32) {
     let target = call1(DA_PY_MNG_GET_PLAYER, player) as usize;
+    let target_obj = RemoconCannonTarget::at(target as usize);
     let mut rate = ro_f32(F_0_2);
 
     if target != 0 {
-        match platform::read_u32(target + 0x14D4) {
+        match target_obj.unk_14d4() {
             1 => rate = ro_f32(F_1_3),
             2 => rate = ro_f32(F_2_2),
             3 => rate = ro_f32(F_3_2),
@@ -1844,15 +1846,16 @@ pub unsafe fn da_en_remocon_cannon_setup_guide(actor: usize, player: u32) {
 /// high - both `qr3` widens, the `32.0` radius and the three stores are
 /// literal; the trig helpers are already translated.
 pub unsafe fn da_en_remocon_cannon_calc_tilt_pos(out: usize, src: usize) {
-    let turns = platform::read_u16(src + 0x7A4) as f32 * ro_f32(F_0_003906_2);
+    let src_obj = RemoconCannonSrc::at(src);
+    let turns = src_obj.unk_7a4() as f32 * ro_f32(F_0_003906_2);
     let sine = w141_sin16(turns);
     let cosine = w141_cos16(turns);
     let radius = ro_f32(F_32);
 
     // observed: the stores run `+8`, `+0`, `+4`.
-    write_f32(out + 8, read_f32(src + 0x7A0));
-    write_f32(out, read_f32(src + 0x798) + radius * sine);
-    write_f32(out + 4, read_f32(src + 0x79C) + radius * cosine);
+    write_f32(out + 8, src_obj.unk_7a0());
+    write_f32(out, src_obj.unk_798() + radius * sine);
+    write_f32(out + 4, src_obj.unk_79c() + radius * cosine);
 }
 
 // --- 136c.5 `0x80AF42C0` cannon-sweep tail helper ----------------------------
@@ -1882,7 +1885,8 @@ pub unsafe fn da_en_remocon_cannon_calc_tilt_pos(out: usize, src: usize) {
 pub unsafe fn da_en_remocon_cannon_execute_state_fire_end(this: usize) {
     let cannon = DaEnRemoconCannon::at(this);
     let owner = cannon.body() as usize;
-    call1(platform::read_u32(owner + 0x1C) as usize, (this + 0x544) as u32);
+    let owner_obj = RemoconCannonOwner::at(owner as usize);
+    call1(owner_obj.unk_1c() as usize, (this + 0x544) as u32);
 
     let arrived = call2(rel(W154_FN_80AF3840), this as u32, 0);
     if arrived != 0 && call1(FANM_IS_STOP, cannon.body_anm_addr()) != 0 {
@@ -2257,7 +2261,7 @@ pub unsafe fn fn_80af22f0(this: usize, holder: usize) {
 /// medium - the call chain is literal; the `+0xC` field is used as the node
 /// index, which is the only reading consistent with the following sample call.
 pub unsafe fn fn_80af45b0(out: usize, actor: usize) {
-    let mut holder = GuestLocal::new(call1(BMDL_GET_RES_MDL, (actor + 0x544) as u32));
+    let mut holder = GuestLocal::new(call1(BMDL_GET_RES_MDL, (actor + DaEnRemoconCannon::OFFSET_BODY) as u32));
     let node = call2(
         RES_MDL_GET_RES_NODE,
         holder.as_mut_ptr() as u32,
@@ -2271,7 +2275,7 @@ pub unsafe fn fn_80af45b0(out: usize, actor: usize) {
     let mut matrix = GuestLocal::new([0u32; 13]);
     call3(
         BMDL_GET_NODE_WORLD_MTX,
-        (actor + 0x544) as u32,
+        (actor + DaEnRemoconCannon::OFFSET_BODY) as u32,
         index,
         matrix.as_mut_ptr() as u32,
     );

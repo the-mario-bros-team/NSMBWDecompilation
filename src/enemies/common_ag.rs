@@ -646,3 +646,5 @@ pub(crate) const D_ACTOR_CT: usize = 0x8006_4110;
 pub(crate) const D_SC_STAGE_GET_LOOP_POS_X: usize = 0x8010_1AA0;
 /// `daPyMng_c::getEntryNum( void )`.
 pub(crate) const DA_PY_MNG_GET_ENTRY_NUM: usize = 0x8005_FFB0;
+/// `dAudio::getRemotePlayer( int )`.
+pub(crate) const D_AUDIO_GET_REMOTE_PLAYER: usize = 0x8006_9530;
