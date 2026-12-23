@@ -4117,9 +4117,15 @@ pub unsafe fn fn_802dc7e0(
     stride: u32,
     count: u32,
 ) -> usize {
+    if header == 0 {
+        return 0;
+    }
     platform::write_u32(header, stride);
     platform::write_u32(header + 4, count);
     let element_base = header + 0x10;
+    if constructor == 0 {
+        return element_base;
+    }
     let mut element = element_base;
     let mut built: u32 = 0;
     while built < count {
