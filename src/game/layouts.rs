@@ -21317,6 +21317,23 @@ impl DaEnYajirushi {
     #[inline] pub fn node_holder_addr(&self) -> u32 { self.addr + Self::OFFSET_NODE_HOLDER as u32 }
 }
 
+/// `daEnZoom_c` : `dEn_c`
+#[derive(Clone, Copy)]
+pub struct DaEnZoom { pub addr: u32 }
+impl DaEnZoom {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
+    pub const OFFSET_UNK_AC: usize = 0xac;
+    #[inline] pub unsafe fn unk_ac(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_AC) }
+    #[inline] pub unsafe fn set_unk_ac(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_AC, v) }
+    pub const OFFSET_BAND_SCALE: usize = 0x524;
+    #[inline] pub unsafe fn band_scale(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_BAND_SCALE) }
+    #[inline] pub unsafe fn set_band_scale(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_BAND_SCALE, v) }
+}
+
 /// `daEndingMain_c` : `dActorState_c`
 #[derive(Clone, Copy)]
 pub struct DaEndingMain { pub addr: u32 }
@@ -22668,6 +22685,38 @@ impl WakiKeronpaStageRec {
     pub const OFFSET_UNK_2C: usize = 0x2c;
     #[inline] pub unsafe fn unk_2c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_2C) }
     #[inline] pub unsafe fn set_unk_2c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_2C, v) }
+}
+
+/// `zoomModeMgr_c`
+#[derive(Clone, Copy)]
+pub struct ZoomModeMgr { pub addr: u32 }
+impl ZoomModeMgr {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_120C: usize = 0x120c;
+    #[inline] pub unsafe fn unk_120c(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_120C) }
+    #[inline] pub unsafe fn set_unk_120c(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_120C, v) }
+    pub const OFFSET_UNK_120D: usize = 0x120d;
+    #[inline] pub unsafe fn unk_120d(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_120D) }
+    #[inline] pub unsafe fn set_unk_120d(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_120D, v) }
+    pub const OFFSET_UNK_120E: usize = 0x120e;
+    #[inline] pub unsafe fn unk_120e(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_120E) }
+    #[inline] pub unsafe fn set_unk_120e(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_120E, v) }
+}
+
+/// `zoomScene_c`
+#[derive(Clone, Copy)]
+pub struct ZoomScene { pub addr: u32 }
+impl ZoomScene {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_909CB: usize = 0x909cb;
+    #[inline] pub unsafe fn unk_909cb(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_909CB) }
+    #[inline] pub unsafe fn set_unk_909cb(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_909CB, v) }
 }
 
 /// `BeansKuriboHit_c`
@@ -124171,6 +124220,12 @@ mod tests {
     }
 
     #[test]
+    fn da_en_zoom_c_layout() {
+        assert_eq!(DaEnZoom::OFFSET_UNK_AC, 0xac);
+        assert_eq!(DaEnZoom::OFFSET_BAND_SCALE, 0x524);
+    }
+
+    #[test]
     fn da_ending_main_c_layout() {
         assert_eq!(DaEndingMain::SIZE, 0x418);
         assert_eq!(DaEndingMain::OFFSET_UNK_3D4, 0x3d4);
@@ -124677,6 +124732,18 @@ mod tests {
     #[test]
     fn waki_keronpa_stage_rec_c_layout() {
         assert_eq!(WakiKeronpaStageRec::OFFSET_UNK_2C, 0x2c);
+    }
+
+    #[test]
+    fn zoom_mode_mgr_c_layout() {
+        assert_eq!(ZoomModeMgr::OFFSET_UNK_120C, 0x120c);
+        assert_eq!(ZoomModeMgr::OFFSET_UNK_120D, 0x120d);
+        assert_eq!(ZoomModeMgr::OFFSET_UNK_120E, 0x120e);
+    }
+
+    #[test]
+    fn zoom_scene_c_layout() {
+        assert_eq!(ZoomScene::OFFSET_UNK_909CB, 0x909cb);
     }
 
     #[test]

@@ -6,6 +6,11 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use super::common_ag::*;
+use crate::game::layouts::{DaEnZoom, ZoomModeMgr, ZoomScene};
+
+/// Float 16.0; the x band width is this value times the actor band_scale (fn_80b2a360).
+const BAND_UNIT: usize = 0x80B3_2DB0;
 
 
 // --- 132b.7 `0x80B2A360` four-player x-band occupancy flag ------------------
@@ -44,24 +49,27 @@ use crate::game::enemies::*;
 /// `+0x909CB` (scene occupancy) and `+0x120C..+0x120E` (mode triple) live in
 /// `main.dol` and are `// inferred:` from their constants.
 pub unsafe fn fn_80b2a360(this: usize) -> u32 {
-    let low = read_f32(this + 0xAC);
-    let high = low + read_f32(crate::platform::rel(0x80B3_2DB0)) * read_f32(this + 0x524);
+    let zoom = DaEnZoom::at(this);
+    let low = zoom.unk_ac();
+    let high = low + read_f32(crate::platform::rel(BAND_UNIT)) * zoom.band_scale();
 
     // inferred: `0x80429DD0 + 0x909CB` is a scene "player inside band" byte.
     let stage = platform::read_u32(0x8042_9DD0) as usize;
-    platform::write_u8(stage + 0x909CB, 0);
+    let stage_scene = ZoomScene::at(stage as usize);
+    stage_scene.set_unk_909cb(0);
 
-    if call0_ret_u32(W150_FN_8005FFB0) != 1 {
+    if call0_ret_u32(DA_PY_MNG_GET_ENTRY_NUM) != 1 {
         // inferred: `0x8042A1C8 + 0x120C..0x120E` selects the mode in which the
         // band test runs; the three bytes must read 1, 4, 0.
         let manager = platform::read_u32(0x8042_A1C8) as usize;
-        if platform::read_u8(manager + 0x120C) == 1
-            && platform::read_u8(manager + 0x120D) == 4
-            && platform::read_u8(manager + 0x120E) == 0
+        let mode = ZoomModeMgr::at(manager as usize);
+        if mode.unk_120c() == 1
+            && mode.unk_120d() == 4
+            && mode.unk_120e() == 0
         {
             let mut inside = 0u32;
             for slot in 0..4u32 {
-                let player = call1(FN_8005F900, slot) as usize;
+                let player = call1(DA_PY_MNG_GET_PLAYER, slot) as usize;
                 if player != 0 {
                     let x = read_f32(player + 0x152C);
                     if x >= low && x <= high {
@@ -73,7 +81,8 @@ pub unsafe fn fn_80b2a360(this: usize) -> u32 {
                 // observed 0x80B2A46C: the original reloads the scene pointer
                 // from 0x80429DD0 for this second store.
                 let stage_now = platform::read_u32(0x8042_9DD0) as usize;
-                platform::write_u8(stage_now + 0x909CB, 1);
+                let stage_now_scene = ZoomScene::at(stage_now as usize);
+                stage_now_scene.set_unk_909cb(1);
             }
         }
     }
