@@ -1,0 +1,122 @@
+{
+  "name": "daBoomerang_c",
+  "base": "dActor_c",
+  "size": 1144,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 916,
+      "size": 1,
+      "type": "sub",
+      "name": "state_mgr"
+    },
+    {
+      "offset": 976,
+      "size": 1,
+      "type": "sub",
+      "name": "unk_3d0"
+    },
+    {
+      "offset": 1004,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3ec"
+    },
+    {
+      "offset": 1012,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3f4"
+    },
+    {
+      "offset": 1024,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_400"
+    },
+    {
+      "offset": 1028,
+      "size": 1,
+      "type": "sub",
+      "name": "model"
+    },
+    {
+      "offset": 1040,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_410"
+    },
+    {
+      "offset": 1056,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_420"
+    },
+    {
+      "offset": 1060,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_424"
+    },
+    {
+      "offset": 1064,
+      "size": 4,
+      "type": "f32",
+      "name": "scale_step_x"
+    },
+    {
+      "offset": 1068,
+      "size": 4,
+      "type": "f32",
+      "name": "scale_step_y"
+    },
+    {
+      "offset": 1072,
+      "size": 4,
+      "type": "f32",
+      "name": "scale_step_z"
+    },
+    {
+      "offset": 1076,
+      "size": 4,
+      "type": "i32",
+      "name": "timer"
+    },
+    {
+      "offset": 1080,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_438"
+    },
+    {
+      "offset": 1084,
+      "size": 2,
+      "type": "u16",
+      "name": "spin_step"
+    },
+    {
+      "offset": 1088,
+      "size": 4,
+      "type": "f32",
+      "name": "target_x"
+    },
+    {
+      "offset": 1092,
+      "size": 4,
+      "type": "f32",
+      "name": "target_y"
+    },
+    {
+      "offset": 1096,
+      "size": 4,
+      "type": "f32",
+      "name": "target_z"
+    },
+    {
+      "offset": 1136,
+      "size": 4,
+      "type": "u32",
+      "name": "target_handle"
+    }
+  ]
+}
