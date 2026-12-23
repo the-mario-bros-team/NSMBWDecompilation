@@ -229,7 +229,7 @@ pub unsafe fn fn_80b19da0(this: usize) {
 /// medium - the position, flag expression and store are literal; the callee
 /// `0x80068BC0` returns a single-precision height that Ghidra prints as a
 /// `double`.
-pub unsafe fn fn_80b19e30(this: usize) {
+pub unsafe fn fn_80b19e30(this: usize) -> u32 {
     let height = call1_ret_f32(
         EN81_FN_80068BC0,
         platform::read_u32(EN81_DAT_80429D48),
@@ -257,6 +257,7 @@ pub unsafe fn fn_80b19e30(this: usize) {
     if spawned != 0 {
         platform::write_u32(spawned + 0x6E8, platform::read_u32(this));
     }
+    spawned as u32
 }
 
 /// Clears the marker's `+0x528` timer and marks the other object at `+0x438`.
