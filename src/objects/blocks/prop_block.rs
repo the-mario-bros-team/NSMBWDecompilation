@@ -8,6 +8,7 @@
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEn};
+use crate::game::layouts::{DaPropBlock, FBase};
 
 
 /// Constructs a `daPowBlock_c` actor in caller-provided storage.
@@ -44,13 +45,13 @@ pub unsafe fn fn_807262f0(actor: usize) -> usize {
     // `this` argument, so the actor is passed explicitly.
     abi_call1!(0x8009_4E80, actor);
     platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(0x8080_AF40));
-    platform::write_u32(actor + 0x524, crate::platform::rel(0x8080_B1C0));
-    platform::write_u32(actor + 0x528, actor as u32);
+    DaPropBlock::at(actor).set_unk_524(crate::platform::rel(0x8080_B1C0));
+    DaPropBlock::at(actor).set_self_backref(actor as u32);
     abi_call1!(0x8006_9020, actor + 0x52C);
-    platform::write_u32(actor + 0x548, 0);
+    DaPropBlock::at(actor).set_brres_resource(0);
     abi_call1!(0x8016_9CD0, actor + 0x54C);
-    abi_call1!(0x8016_8D10, actor + 0x58C);
-    platform::write_u32(actor + 0x58C, crate::platform::rel(0x807E_3E98));
+    abi_call1!(0x8016_8D10, actor + DaPropBlock::OFFSET_UNK_58C);
+    DaPropBlock::at(actor).set_unk_58c(crate::platform::rel(0x807E_3E98));
     abi_call1!(0x800D_81E0, actor + 0x5C4);
     abi_call1!(0x8007_F7A0, actor + 0x734);
     actor
@@ -194,9 +195,9 @@ pub unsafe fn fn_80726af0(actor: usize) {
         crate::platform::rel(0x8080_AF30u32),
         crate::platform::rel(0x8080_AF1Cu32)
     );
-    platform::write_u32(actor + 0x548, resource);
+    DaPropBlock::at(actor).set_brres_resource(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + 0x548, crate::platform::rel(0x8080_AF30u32));
+    let model = abi_call2!(0x8023_9E30, actor + DaPropBlock::OFFSET_BRRES_RESOURCE, crate::platform::rel(0x8080_AF30u32));
     let mut model_binding = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
         0x8016_9D90,
@@ -208,7 +209,7 @@ pub unsafe fn fn_80726af0(actor: usize) {
         0
     );
     abi_call1!(0x8006_4BF0, actor + 0x54C);
-    abi_call2!(0x8016_A000, actor + 0x54C, actor + 0x524);
+    abi_call2!(0x8016_A000, actor + 0x54C, actor + DaPropBlock::OFFSET_UNK_524);
     abi_call1!(0x8006_90E0, actor + 0x52C);
 }
 
@@ -261,17 +262,17 @@ pub unsafe fn fn_80726af0(actor: usize) {
 pub unsafe fn fn_807263d0(actor: usize) -> u32 {
 
     platform::write_u32(
-        actor + 0x88C,
-        (platform::read_u32(actor + 4) >> 0x1C) & 1,
+        actor + DaPropBlock::OFFSET_UNK_88C,
+        (FBase::at(actor).params() >> 0x1C) & 1,
     );
-    platform::write_u32(actor + 0x850, crate::game::layouts::DBaseActor::at(actor as usize).pos().z().to_bits());
+    DaPropBlock::at(actor).set_unk_850(crate::game::layouts::DBaseActor::at(actor as usize).pos().z().to_bits());
 
     // observed: the C prints `FUN_80726af0()` without an argument, but the same
     // register still holds the actor, exactly as in its own export.
     crate::platform::in_frame(crate::platform::rel(0x8072_6AF0u32), || fn_80726af0(actor));
 
     abi_call2!(0x800D_8280, actor + 0x5C4, actor);
-    platform::write_u32(actor + 0x86C, 1);
+    DaPropBlock::at(actor).set_unk_86c(1);
     // unknown: 0x8008C3E0/0x8008C330 initialise the interface block at +0x148
     // against the descriptor at 0x807CD24C.
     abi_call3!(0x8008_C3E0, actor + DActor::OFFSET_CC, actor, crate::platform::rel(0x807C_D24Cu32));
@@ -282,31 +283,31 @@ pub unsafe fn fn_807263d0(actor: usize) -> u32 {
     crate::game::layouts::DBaseActor::at(actor as usize).center_offset().set_y(8.0);
     crate::game::layouts::DBaseActor::at(actor as usize).center_offset().set_z(0.0);
 
-    platform::write_u32(actor + 0x818, 0);
-    platform::write_u32(actor + 0x81C, 0);
-    platform::write_u32(actor + 0x820, 0);
-    platform::write_u32(actor + 0x824, 0x8000_0001);
-    platform::write_u32(actor + 0x828, 0xFFFF_A000);
-    platform::write_u32(actor + 0x82C, 0x6000);
-    platform::write_u32(actor + 0x830, 0x1_0000);
-    platform::write_u32(actor + 0x834, 1);
-    platform::write_u32(actor + 0x838, 0x3000);
-    platform::write_u32(actor + 0x83C, 0xD000);
-    platform::write_u32(actor + 0x840, 0x8000);
+    DaPropBlock::at(actor).set_unk_818(0);
+    DaPropBlock::at(actor).set_unk_81c(0);
+    DaPropBlock::at(actor).set_unk_820(0);
+    DaPropBlock::at(actor).set_unk_824(0x8000_0001);
+    DaPropBlock::at(actor).set_unk_828(0xFFFF_A000);
+    DaPropBlock::at(actor).set_unk_82c(0x6000);
+    DaPropBlock::at(actor).set_unk_830(0x1_0000);
+    DaPropBlock::at(actor).set_unk_834(1);
+    DaPropBlock::at(actor).set_unk_838(0x3000);
+    DaPropBlock::at(actor).set_unk_83c(0xD000);
+    DaPropBlock::at(actor).set_unk_840(0x8000);
 
     abi_call5!(
         0x8006_D090,
         actor + DActor::OFFSET_BC,
         actor,
-        actor + 0x818,
-        actor + 0x824,
-        actor + 0x834
+        actor + DaPropBlock::OFFSET_UNK_818,
+        actor + DaPropBlock::OFFSET_UNK_824,
+        actor + DaPropBlock::OFFSET_UNK_834
     );
 
-    platform::write_u32(actor + 0x880, 0);
+    DaPropBlock::at(actor).set_unk_880(0);
     crate::platform::in_frame(crate::platform::rel(0x8072_7190u32), || fn_80727190(actor, 0));
-    platform::write_u32(actor + 0x85C, 0xFFFF_FFFF);
-    platform::write_f32(actor + 0x84C, 1.0);
+    DaPropBlock::at(actor).set_unk_85c(0xFFFF_FFFF);
+    DaPropBlock::at(actor).set_scale_x(1.0);
 
     let vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     let dispatch = platform::read_u32(vtable + 0xD4) as usize;
@@ -972,7 +973,7 @@ pub unsafe fn fn_80727720(this: usize) {
         if thrown {
             crate::game::layouts::DaPropBlock::at(this as usize).set_unk_824(crate::game::layouts::DaPropBlock::at(this as usize).unk_824() | 0x0090_0000);
             crate::game::layouts::DaPropBlock::at(this as usize).set_unk_834(crate::game::layouts::DaPropBlock::at(this as usize).unk_834() | 0x0090_0000);
-            platform::write_u8(this + 0x284, crate::game::layouts::DActor::at(this as usize).owner_player() as u8);
+            DaPropBlock::at(this).set_unk_284(crate::game::layouts::DActor::at(this as usize).owner_player() as u8);
         }
         crate::game::layouts::DActor::at(this as usize).set_facing(crate::game::layouts::DActor::at(this as usize).unk_130());
         // observed: raw copy of the -0.1875f word at 0x807CD2A8.
