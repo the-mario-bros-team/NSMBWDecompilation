@@ -1,0 +1,13 @@
+{
+  "name": "PakkunEffect_c",
+  "size": 296,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "vtable",
+      "note": "fn_80b23650 and fn_80b23e80 read the vtable and call its slots 0xA0 (raise) and 0x7C (place) on the sub-object; slot 0x7C only in fn_80b23650"
+    }
+  ]
+}

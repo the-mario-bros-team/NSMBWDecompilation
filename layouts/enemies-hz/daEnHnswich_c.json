@@ -1,0 +1,361 @@
+{
+  "name": "daEnHnswich_c",
+  "base": "dEn_c",
+  "size": 2224,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1316,
+      "size": 4,
+      "type": "dHeapAllocator_c:0x1C",
+      "name": "heap",
+      "note": "constructed in alloc_himan_bros_actor; createFrmHeap and adjustFrmHeap in fn_80a771d0; size is the gap to 0x540"
+    },
+    {
+      "offset": 1344,
+      "size": 4,
+      "type": "ResFile",
+      "name": "res_file",
+      "note": "dRes_c::getRes result stored in fn_80a771d0 and cleared in alloc_himan_bros_actor; its address is the receiver of GetResMdl, GetResAnmChr, GetResAnmTexSrt and GetResAnmClr in fn_80a771d0 and fn_80a77420"
+    },
+    {
+      "offset": 1348,
+      "size": 64,
+      "type": "mdl_c",
+      "name": "switch_mdl",
+      "note": "m3d::mdl_c constructed in alloc_himan_bros_actor; create and setSoftLight in fn_80a771d0; setAnm in fn_80a771d0 and fn_80a77420; vtable slot +0x18 in fn_80a771d0 and +0x1C in fn_80a77e60"
+    },
+    {
+      "offset": 1412,
+      "size": 40,
+      "type": "fanm_c",
+      "name": "clip_anm",
+      "note": "fanm constructed in alloc_himan_bros_actor; getFrame in fn_80a78350; isStop in fn_80a785e0, fn_80a787d0 and fn_80a78a70; anmChr setAnm in fn_80a771d0 and fn_80a77420; setFrame in fn_80a77c30; size is the gap to 0x5AC"
+    },
+    {
+      "offset": 1452,
+      "size": 4,
+      "type": "f32",
+      "name": "level",
+      "note": "loaded in fn_80a77c30 on the non-variant-4 path and passed as the frame of clip_anm's setFrame"
+    },
+    {
+      "offset": 1464,
+      "size": 1,
+      "type": "u8",
+      "name": "tex_play_mode",
+      "note": "stored as 3 in fn_80a78940 and as 1 in fn_80a78a70 (variant 4), each next to setPlayMode on tex_anm with the same value"
+    },
+    {
+      "offset": 1468,
+      "size": 4,
+      "type": "anmTexSrt_c:0x2C",
+      "name": "tex_anm",
+      "note": "create and setAnm in fn_80a771d0 and fn_80a77420; setFrame and getFrameMax in fn_80a77c30; setPlayMode in fn_80a78940 and fn_80a78a70; vtable slot +0x14 in fn_80a77e60 (variants other than 4)"
+    },
+    {
+      "offset": 1512,
+      "size": 4,
+      "type": "u32",
+      "name": "mat_anm",
+      "note": "variant 4 only: create, setAnm and setFrame in fn_80a771d0; vtable slot +0x18 in fn_80a771d0; vtable slot +0x14 in fn_80a77f50 (variant 4)"
+    },
+    {
+      "offset": 1556,
+      "size": 276,
+      "type": "EGGEffect_c",
+      "name": "effect",
+      "note": "EGG::Effect constructed in alloc_himan_bros_actor, class vtable written after; slot +0xA0 (create with the Wm_ko_switch or Wm_ob_switch name) and +0xB0 (poll) in fn_80a78000; size is the gap to 0x728"
+    },
+    {
+      "offset": 1832,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_728",
+      "note": "four floats written in fn_80a778f0, and the height float rewritten in fn_80a77bb0; passed by address as the box argument of dBg_ctr_c::set (0x8007FB10)"
+    },
+    {
+      "offset": 1836,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_72c",
+      "note": "four floats written in fn_80a778f0, and the height float rewritten in fn_80a77bb0; passed by address as the box argument of dBg_ctr_c::set (0x8007FB10)"
+    },
+    {
+      "offset": 1840,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_730",
+      "note": "four floats written in fn_80a778f0, and the height float rewritten in fn_80a77bb0; passed by address as the box argument of dBg_ctr_c::set (0x8007FB10)"
+    },
+    {
+      "offset": 1844,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_734",
+      "note": "four floats written in fn_80a778f0, and the height float rewritten in fn_80a77bb0; passed by address as the box argument of dBg_ctr_c::set (0x8007FB10)"
+    },
+    {
+      "offset": 1848,
+      "size": 4,
+      "type": "u32",
+      "name": "contact_cb",
+      "note": "function address copied in fn_80a77a50 from the table: fn_80a77540 for variants other than 4, fn_80a77680 for variant 4"
+    },
+    {
+      "offset": 1852,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_73c"
+    },
+    {
+      "offset": 1856,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_740"
+    },
+    {
+      "offset": 1860,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_744",
+      "note": "four floats set in fn_80a77a50 (0, 16, 24, 16 for variant 4; 0, 8, 8, 8 otherwise) and copied to the base-class words at 0x164 in the same function; size is the gap to 0x754"
+    },
+    {
+      "offset": 1864,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_748",
+      "note": "four floats set in fn_80a77a50 (0, 16, 24, 16 for variant 4; 0, 8, 8, 8 otherwise) and copied to the base-class words at 0x164 in the same function; size is the gap to 0x754"
+    },
+    {
+      "offset": 1868,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_74c",
+      "note": "four floats set in fn_80a77a50 (0, 16, 24, 16 for variant 4; 0, 8, 8, 8 otherwise) and copied to the base-class words at 0x164 in the same function; size is the gap to 0x754"
+    },
+    {
+      "offset": 1872,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_750",
+      "note": "four floats set in fn_80a77a50 (0, 16, 24, 16 for variant 4; 0, 8, 8, 8 otherwise) and copied to the base-class words at 0x164 in the same function; size is the gap to 0x754"
+    },
+    {
+      "offset": 1876,
+      "size": 4,
+      "type": "dBg_ctr_c:0xE4",
+      "name": "bg_ctr",
+      "note": "constructed in alloc_himan_bros_actor; entry in fn_80a77a50 and fn_80a78a20; release in fn_80a786a0 and fn_80a78700; set in fn_80a77bb0 and fn_80a778f0; size is the gap to 0x838"
+    },
+    {
+      "offset": 2104,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "bg_scale",
+      "note": "x, y and z set to 1.0 in fn_80a77a50; passed as the scale argument of dBg_ctr_c::set in fn_80a77bb0 and fn_80a778f0"
+    },
+    {
+      "offset": 2116,
+      "size": 4,
+      "type": "f32",
+      "name": "layer_fx_1",
+      "note": "first float argument of the layer effect call (0x800B1100) in fn_80a78350 when reserve_flag is zero"
+    },
+    {
+      "offset": 2120,
+      "size": 4,
+      "type": "f32",
+      "name": "layer_fx_2",
+      "note": "second float argument of the same layer effect call in fn_80a78350"
+    },
+    {
+      "offset": 2128,
+      "size": 4,
+      "type": "Block",
+      "name": "unk_850"
+    },
+    {
+      "offset": 2140,
+      "size": 4,
+      "type": "u32",
+      "name": "cmd_word_a",
+      "note": "r8 argument of the course command (0x800E41C0) in fn_80a78350"
+    },
+    {
+      "offset": 2144,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_860"
+    },
+    {
+      "offset": 2148,
+      "size": 4,
+      "type": "i32",
+      "name": "model_step",
+      "note": "0 creates the switch model, 1 polls it, 2 is done (fn_80a78000); cleared in fn_80a78220"
+    },
+    {
+      "offset": 2156,
+      "size": 4,
+      "type": "u32",
+      "name": "cmd_word_b",
+      "note": "r9 argument of the course command in fn_80a78350; non-zero suppresses the cue call there"
+    },
+    {
+      "offset": 2164,
+      "size": 4,
+      "type": "u32",
+      "name": "side",
+      "note": "side 0 or 1: dispatch in fn_80a77f50, the 1 case in fn_80a78000 (adds the -0x8000 parameter) and in fn_80a77540 and fn_80a77760, table index in fn_80a77a50"
+    },
+    {
+      "offset": 2168,
+      "size": 4,
+      "type": "i32",
+      "name": "reserve_flag",
+      "note": "zero plays the layer effect in fn_80a78350 and selects DelWait over PushWait; non-zero makes the timer end in fn_80a785e0 go to TimerDel"
+    },
+    {
+      "offset": 2172,
+      "size": 4,
+      "type": "u32",
+      "name": "armed",
+      "note": "zero makes the pad gate fn_80a77c30 return 2; in fn_80a78350 it is multiplied by 10 as the course value"
+    },
+    {
+      "offset": 2176,
+      "size": 4,
+      "type": "i32",
+      "name": "arm_sel",
+      "note": "zero selects the first pad arm in fn_80a77c30 and in the branch of fn_80a787d0; in fn_80a78350 zero gives direction 1"
+    },
+    {
+      "offset": 2180,
+      "size": 4,
+      "type": "i32",
+      "name": "course_mode",
+      "note": "0 none, 1 slot 0, 2 slot 1, 3 both, in fn_80a78350"
+    },
+    {
+      "offset": 2184,
+      "size": 4,
+      "type": "i32",
+      "name": "phys_armed",
+      "note": "non-zero enables the gravity and collision setup in fn_80a77ec0 and the base update in fn_80a779e0 and fn_80a77f50"
+    },
+    {
+      "offset": 2188,
+      "size": 4,
+      "type": "i32",
+      "name": "variant",
+      "note": "model variant 0 to 4 (4 is the _ko model); indexes the name, path, clip and frame tables in fn_80a771d0, fn_80a77420, fn_80a77c30 and fn_80a77a50"
+    },
+    {
+      "offset": 2192,
+      "size": 4,
+      "type": "i32",
+      "name": "timer_mode",
+      "note": "zero starts the move-off sequence in fn_80a78940; non-zero loads exit_timer from a table indexed by it"
+    },
+    {
+      "offset": 2196,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_894",
+      "note": "four per-character flags indexed by character id; set in fn_80a77760, read in fn_80a77820, cleared in fn_80a78940 and fn_80a78a70"
+    },
+    {
+      "offset": 2198,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_896",
+      "note": "four per-character flags indexed by character id; set in fn_80a77760, read in fn_80a77820, cleared in fn_80a78940 and fn_80a78a70"
+    },
+    {
+      "offset": 2200,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_898",
+      "note": "four per-character flags indexed by character id; set in fn_80a77760, read in fn_80a77820, cleared in fn_80a78940 and fn_80a78a70"
+    },
+    {
+      "offset": 2202,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_89a",
+      "note": "four per-character flags indexed by character id; set in fn_80a77760, read in fn_80a77820, cleared in fn_80a78940 and fn_80a78a70"
+    },
+    {
+      "offset": 2204,
+      "size": 2,
+      "type": "s16",
+      "name": "contact_flag",
+      "note": "set by fn_80a77760 when side is not 1; zero is needed for the exit in fn_80a78a70"
+    },
+    {
+      "offset": 2206,
+      "size": 2,
+      "type": "u16",
+      "name": "sfx_id",
+      "note": "low byte is the cue effect id in fn_80a787d0 and fn_80a78350"
+    },
+    {
+      "offset": 2208,
+      "size": 2,
+      "type": "u16",
+      "name": "touch_latch",
+      "note": "set to 1 by fn_80a77540 and fn_80a77680; read by fn_80a77970 and fn_80a779b0"
+    },
+    {
+      "offset": 2210,
+      "size": 2,
+      "type": "u16",
+      "name": "latch_timer",
+      "note": "cleared by fn_80a78220 and by fn_80a77970 when no latch is set"
+    },
+    {
+      "offset": 2212,
+      "size": 2,
+      "type": "u16",
+      "name": "exit_timer",
+      "note": "loaded in fn_80a78940; counted down in fn_80a78a70, which plays the exit cue at 1 and runs the clip step at 0"
+    },
+    {
+      "offset": 2214,
+      "size": 1,
+      "type": "u8",
+      "name": "layer_byte",
+      "note": "touching character id (or 0) written by fn_80a77540 and fn_80a77680; copied to the shared layer byte in fn_80a78350; set to 0xFF in fn_80a78a70"
+    },
+    {
+      "offset": 2215,
+      "size": 1,
+      "type": "u8",
+      "name": "touch_id",
+      "note": "raw character id of the touching actor, written by fn_80a77540 and fn_80a77680; copied to effect_id by fn_80a77970 and fn_80a779b0"
+    },
+    {
+      "offset": 2216,
+      "size": 1,
+      "type": "u8",
+      "name": "effect_id",
+      "note": "copied from touch_id; passed sign-extended as the effect argument in fn_80a78220"
+    },
+    {
+      "offset": 2217,
+      "size": 4,
+      "type": "U8Array",
+      "name": "char_kind",
+      "note": "per-character byte set to 1 when the touching actor is in state 2 (fn_80a77540, fn_80a77680); fn_80a77820 calls getPlayer for 0 and getYoshi otherwise; 0xFF is empty"
+    },
+    {
+      "offset": 2221,
+      "size": 1,
+      "type": "u8",
+      "name": "entry_skip",
+      "note": "non-zero skips the bg_ctr entry in fn_80a78a20 and the collider entry in fn_80a78a70"
+    }
+  ]
+}

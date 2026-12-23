@@ -1,0 +1,26 @@
+{
+  "name": "PolterContact_c",
+  "fields": [
+    {
+      "offset": 172,
+      "size": 4,
+      "type": "f32",
+      "name": "pos_x",
+      "note": "fn_80ae4f10 stores it as contact_x and subtracts it from the actor x to form the direction"
+    },
+    {
+      "offset": 176,
+      "size": 4,
+      "type": "f32",
+      "name": "pos_y",
+      "note": "fn_80ae4f10 stores it as contact_y and subtracts it from the actor y to form the direction"
+    },
+    {
+      "offset": 180,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_b4",
+      "note": "loaded and stored to a scratch slot only"
+    }
+  ]
+}

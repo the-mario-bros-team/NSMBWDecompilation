@@ -1,0 +1,26 @@
+{
+  "name": "PolterTarget_c",
+  "fields": [
+    {
+      "offset": 172,
+      "size": 4,
+      "type": "f32",
+      "name": "pos_x",
+      "note": "read in fn_80ae4a50 as tx and offset by center_x for the follow point"
+    },
+    {
+      "offset": 176,
+      "size": 4,
+      "type": "f32",
+      "name": "pos_y",
+      "note": "read in fn_80ae4a50 as ty and offset by center_y for the follow point"
+    },
+    {
+      "offset": 180,
+      "size": 4,
+      "type": "f32",
+      "name": "pos_z",
+      "note": "read in fn_80ae4a50 as tz and offset by center_z for the follow point"
+    }
+  ]
+}

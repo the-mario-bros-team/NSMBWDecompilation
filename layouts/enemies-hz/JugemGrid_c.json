@@ -1,0 +1,11 @@
+{
+  "name": "JugemGrid_c",
+  "fields": [
+    {
+      "offset": 589480,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_8fea8"
+    }
+  ]
+}

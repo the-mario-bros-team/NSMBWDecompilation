@@ -1,0 +1,12 @@
+{
+  "name": "KazanRockHolder_c",
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "target_obj",
+      "note": "read in fn_806b1eb0 as the object whose id selects the flag; zero test before the id read"
+    }
+  ]
+}

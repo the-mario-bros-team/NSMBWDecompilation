@@ -216,3 +216,89 @@
 0x80AB6A50	daEnLandBarrel_c::create	slot +0x8 of the vtable at 0x80B55A40
 0x80AB6B70	daEnLandBarrel_c::draw	slot +0x2C of the vtable at 0x80B55A40
 0x80AB6BA0	daEnLandBarrel_c::preDraw	slot +0x30 of the vtable at 0x80B55A40
+0x80AE4680	daEnPolter_c::initializeState_UpMove	state table record next to the StateID name
+0x80AE4790	daEnPolter_c::executeState_UpMove	state table record next to the StateID name
+0x80AE48E0	daEnPolter_c::executeState_StandAngleReset	state table record next to the StateID name
+0x80AE4D20	daEnPolter_c::executeState_BlockUpWait	state table record next to the StateID name
+0x80AE4E20	daEnPolter_c::executeState_UpWait	state table record next to the StateID name
+0x80AE4F10	daEnPolter_c::initializeState_SearchMove	state table record next to the StateID name
+0x80AE5020	daEnPolter_c::executeState_SearchMove	state table record next to the StateID name
+0x80AE4530	daEnPolter_c::executeState_Wait	state table record next to the StateID name
+0x80AE4600	daEnPolter_c::executeState_WaitTime	state table record next to the StateID name
+0x80AE4A50	daEnPolter_c::executeState_UpSwing	state table record next to the StateID name
+0x80AE5110	daEnPolter_c::__dt	slot +0x48 of the vtable at 0x80B60468
+0x80AE5800	daEnPolter_c::create	slot +0x8 of the vtable at 0x80B6092C
+0x80AE5920	daEnPolter_c::draw	slot +0x2C of the vtable at 0x80B6092C
+0x80AE5950	daEnPolter_c::preDraw	slot +0x30 of the vtable at 0x80B6092C
+0x80AE3540	daEnPolter_c::create	slot +0x8 of the vtable at 0x80B603A8
+0x80AE3860	daEnPolter_c::draw	slot +0x2C of the vtable at 0x80B60468
+0x80AE25E0	daEnPata_c::initializeState_UDfly	state table record next to the StateID name
+0x80AE26C0	daEnPata_c::executeState_UDfly	state table record next to the StateID name
+0x80AE2800	daEnPata_c::initializeState_LRfly	state table record next to the StateID name
+0x80AE2910	daEnPata_c::executeState_LRfly	state table record next to the StateID name
+0x80AE2A70	daEnPata_c::initializeState_PataJ	state table record next to the StateID name
+0x80AE2B50	daEnPata_c::executeState_PataJ	state table record next to the StateID name
+0x80AE2D00	daEnPata_c::executeState_PataJTurn	state table record next to the StateID name
+0x80AE15B0	daEnPata_c::create	slot +0x8 of the vtable at 0x80B5FE50
+0x80AE19B0	daEnPata_c::draw	slot +0x2C of the vtable at 0x80B5FED4
+0x80AE33C0	daEnPata_c::create	slot +0x8 of the vtable at 0x80B6033C
+0x80AE34E0	daEnPata_c::draw	slot +0x2C of the vtable at 0x80B6033C
+0x80AE3510	daEnPata_c::preDraw	slot +0x30 of the vtable at 0x80B6033C
+0x806B2010	daKazanRock_c::executeState_Fall	state table record next to the StateID name
+0x806B2230	daKazanRock_c::executeState_BigFall	state table record next to the StateID name
+0x806B1500	daKazanRock_c::create	slot +0x8 of the vtable at 0x807F5050
+0x806B1830	daKazanRock_c::execute	slot +0x20 of the vtable at 0x807F50E8
+0x806B1DA0	daKazanRock_c::create	slot +0x8 of the vtable at 0x807CA920
+0x806B2370	daKazanRock_c::__dt	slot +0x48 of the vtable at 0x807F50E8
+0x806B25B0	daKazanRock_c::create	slot +0x8 of the vtable at 0x807F524C
+0x806B26D0	daKazanRock_c::draw	slot +0x2C of the vtable at 0x807F524C
+0x806B2700	daKazanRock_c::preDraw	slot +0x30 of the vtable at 0x807F524C
+0x80A77EC0	daEnHnswich_c::initializeState_Wait	state table record next to the StateID name
+0x80A77F50	daEnHnswich_c::executeState_Wait	state table record next to the StateID name
+0x80A78220	daEnHnswich_c::initializeState_PushOn	state table record next to the StateID name
+0x80A785E0	daEnHnswich_c::executeState_DelWait	state table record next to the StateID name
+0x80A786A0	daEnHnswich_c::initializeState_Del	state table record next to the StateID name
+0x80A787D0	daEnHnswich_c::executeState_PushWait	state table record next to the StateID name
+0x80A78940	daEnHnswich_c::initializeState_MvOff	state table record next to the StateID name
+0x80A78A20	daEnHnswich_c::finalizeState_MvOff	state table record next to the StateID name
+0x80A78A70	daEnHnswich_c::executeState_MvOff	state table record next to the StateID name
+0x80A78700	daEnHnswich_c::initializeState_TimerDel	state table record next to the StateID name
+0x80A78350	daEnHnswich_c::executeState_PushOn	state table record next to the StateID name
+0x80A76450	daEnHnswich_c::postDraw	slot +0x34 of the vtable at 0x80B4BE54
+0x80A77680	daEnHnswich_c::preCreate	slot +0xC of the vtable at 0x80B2DD24
+0x80A77760	daEnHnswich_c::create	slot +0x8 of the vtable at 0x80B2DD64
+0x80A792E0	daEnHnswich_c::create	slot +0x8 of the vtable at 0x80B4C5FC
+0x80A79400	daEnHnswich_c::draw	slot +0x2C of the vtable at 0x80B4C5FC
+0x80A79430	daEnHnswich_c::preDraw	slot +0x30 of the vtable at 0x80B4C5FC
+0x80B23960	daEnWaterPakkun_c::executeState_FooRise	state table record next to the StateID name
+0x80B23AB0	daEnWaterPakkun_c::executeState_FooRise_End	state table record next to the StateID name
+0x80B23BE0	daEnWaterPakkun_c::executeState_FooFall	state table record next to the StateID name
+0x80B23D30	daEnWaterPakkun_c::executeState_FooFall_End	state table record next to the StateID name
+0x80B23E30	daEnWaterPakkun_c::initializeState_Hurry	state table record next to the StateID name
+0x80B23E80	daEnWaterPakkun_c::executeState_Hurry	state table record next to the StateID name
+0x80B23F00	daEnWaterPakkun_c::initializeState_DieFall	slot +0x178 of the vtable at 0x80B6CA68
+0x80B247B0	daEnWaterPakkun_c::create	slot +0x8 of the vtable at 0x80B6CEEC
+0x80B24810	daEnWaterPakkun_c::create	slot +0x8 of the vtable at 0x80B6CEB8
+0x80B24A40	daEnWaterPakkun_c::postDelete	slot +0x1C of the vtable at 0x80B6CEB8
+0x80B24B00	daEnWaterPakkun_c::draw	slot +0x2C of the vtable at 0x80B6CEB8
+0x80B24B30	daEnWaterPakkun_c::preDraw	slot +0x30 of the vtable at 0x80B6CEB8
+0x80B232B0	daEnWaterPakkun_c::hitCallback_YoshiHipAttk	slot +0x11C of the vtable at 0x80B6CA68
+0x80B22BA0	daEnWaterPakkun_c::create	slot +0x8 of the vtable at 0x80B6C9E0
+0x80A92450	daEnJugem_c::initializeState_EntryBlock	state table record next to the StateID name
+0x80A925C0	daEnJugem_c::executeState_EntryBlock	state table record next to the StateID name
+0x80A92710	daEnJugem_c::initializeState_EntryJugem	state table record next to the StateID name
+0x80A92800	daEnJugem_c::executeState_EntryJugem	state table record next to the StateID name
+0x80A929B0	daEnJugem_c::initializeState_Move	state table record next to the StateID name
+0x80A92A50	daEnJugem_c::executeState_Move	state table record next to the StateID name
+0x80A92BC0	daEnJugem_c::executeState_Escape	state table record next to the StateID name
+0x80A92CA0	daEnJugem_c::executeState_CloudWait	state table record next to the StateID name
+0x80A92E10	daEnJugem_c::initializeState_CloudMove	state table record next to the StateID name
+0x80A92ED0	daEnJugem_c::finalizeState_CloudMove	state table record next to the StateID name
+0x80A92F40	daEnJugem_c::executeState_CloudMove	state table record next to the StateID name
+0x80A91640	daEnJugem_c::postDraw	slot +0x34 of the vtable at 0x80B5089C
+0x80A91B40	daEnJugem_c::doDelete	slot +0x14 of the vtable at 0x80B50938
+0x80A91EA0	daEnJugem_c::Normal_VsPlHitCheck	slot +0xF8 of the vtable at 0x80B50938
+0x80A91EC0	daEnJugem_c::Normal_VsYoshiHitCheck	slot +0xFC of the vtable at 0x80B50938
+0x80A93990	daEnJugem_c::create	slot +0x8 of the vtable at 0x80B50D60
+0x80A93AB0	daEnJugem_c::draw	slot +0x2C of the vtable at 0x80B50D60
+0x80A93AE0	daEnJugem_c::preDraw	slot +0x30 of the vtable at 0x80B50D60

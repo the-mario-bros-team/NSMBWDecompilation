@@ -1,0 +1,13 @@
+{
+  "name": "JugemPlayerSlot_c",
+  "size": 944,
+  "fields": [
+    {
+      "offset": 44,
+      "size": 4,
+      "type": "u32",
+      "name": "live",
+      "note": "read in fn_80a92450 from the player table entry; zero makes the player pointer null"
+    }
+  ]
+}
