@@ -1,0 +1,50 @@
+{
+  "name": "ModelPlayBoard",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 176,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_b0"
+    },
+    {
+      "offset": 2680,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_a78"
+    },
+    {
+      "offset": 2696,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_a88"
+    },
+    {
+      "offset": 2700,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_a8c"
+    },
+    {
+      "offset": 2704,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_a90"
+    },
+    {
+      "offset": 2736,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_ab0"
+    },
+    {
+      "offset": 2744,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_ab8"
+    }
+  ]
+}

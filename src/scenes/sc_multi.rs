@@ -9,6 +9,7 @@ use crate::game::bases::*;
 use crate::game::layouts::{DScMulti, DScene};
 use crate::game::layouts::{GXRenderModeObj};
 use crate::game::layouts::{DYesNoWindow};
+use crate::game::layouts::{ScMultiHolder};
 
 
 /// Constructs a `dScMulti_c` screen in place.
@@ -187,12 +188,13 @@ pub unsafe fn fn_807ad1b0(object: usize, free: i32) -> usize {
 pub unsafe fn sc_multi_initialize_state_fade_in_end_wait(scene: usize) {
     let screen = platform::read_u32(0x8042_9F7C) as usize;
     let holder = platform::read_u32(scene + 0xBC) as usize;
-    let saved = platform::read_u32(holder + 0x500);
+    let holder_view = ScMultiHolder::at(holder);
+    let saved = holder_view.unk_500();
 
     for row in 0..10usize {
         let base = screen + row * 0x50;
         for col in 0..10usize {
-            platform::write_u32(holder + 0x500, row as u32);
+            holder_view.set_unk_500(row as u32);
             // inferred: the export declares `local_28` before `local_27[39]`,
             // so byte 0 is local_28 and byte 1 is local_27[0].
             let mut out = crate::platform::GuestLocal::new( [0u8; 40]);
@@ -214,7 +216,7 @@ pub unsafe fn sc_multi_initialize_state_fade_in_end_wait(scene: usize) {
         }
     }
 
-    platform::write_u32(holder + 0x500, saved);
+    holder_view.set_unk_500(saved);
 }
 
 /// Queues the exit page when the course-setup confirm is pressed.
@@ -436,18 +438,19 @@ pub unsafe fn fn_807ad210(state: usize, free: i32) -> usize {
 pub unsafe fn sc_multi_execute_state_select_course(this: usize) {
     let multi = DScMulti::at(this);
     let holder = multi.holder() as usize;
+    let holder_view = ScMultiHolder::at(holder);
 
-    if platform::read_u8(holder + 0x510) != 0 {
+    if holder_view.unk_510() != 0 {
         multi.set_unk_d4(0);
         vmethod1(this + 0x74, 0x18, crate::platform::rel(0x8083_3920));
-    } else if platform::read_u8(holder + 0x50F) != 0 {
+    } else if holder_view.unk_50f() != 0 {
         let mut bytes = crate::platform::GuestLocal::new( [0u8; 2]);
         abi_call4!(
             crate::platform::rel(0x8062_ED90),
             holder,
             (bytes.as_mut_ptr() as usize + 1) as u32,
             bytes.as_ptr() as u32,
-            platform::read_u32(holder + 0x4F4)
+            holder_view.unk_4f4()
         );
         let first = bytes[1];
         let second = bytes[0];

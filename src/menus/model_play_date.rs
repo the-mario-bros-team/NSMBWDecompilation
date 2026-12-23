@@ -8,6 +8,7 @@
 use crate::game::bases::*;
 use crate::game::layouts::{DModelPlayDate};
 use crate::game::layouts::LytPane;
+use crate::game::layouts::{ModelPlayDateChild};
 
 
 /// Constructs a `dModelPlayBase_c` screen in place.
@@ -335,11 +336,12 @@ pub unsafe fn fn_80626db0(this: usize) {
         pane_selected(a, true);
         platform::write_u8(a + 0xB8, 0xFF);
         let b = model_play_date.unk_270() as usize;
+        let child_view = ModelPlayDateChild::at(b);
         pane_selected(b, true);
         let one = platform::read_f32(crate::platform::rel(0x807C_6FC8)); // 1.0
-        platform::write_f32(b + 0x44, one);
-        platform::write_f32(b + 0x48, one);
-        platform::write_u8(b + 0xB8, 0xFF);
+        child_view.set_unk_44(one);
+        child_view.set_unk_48(one);
+        child_view.set_unk_b8(0xFF);
     }
 
     // Coin message: ids {4, 1, 3, 2} at 0x807C6FB8.

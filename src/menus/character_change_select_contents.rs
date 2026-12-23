@@ -8,6 +8,7 @@
 use crate::game::bases::*;
 use crate::game::layouts::{DCharacterChangeSelectContents, FBase};
 use crate::game::layouts::LytPane;
+use crate::game::layouts::{CharacterSelectContents};
 
 
 /// Constructs a `dCharacterChangeSelectBase_c` screen in place.
@@ -613,15 +614,17 @@ pub unsafe fn fn_806060a0(screen: usize) {
 
     let row = character_change_select_contents.unk_288() as i32;
     let inner = ptr_at(screen + 0x208);
-    platform::write_u32(inner + 0x23C, row as u32);
-    platform::write_u32(inner + 0x248, 3);
+    let inner_view = CharacterSelectContents::at(inner);
+    inner_view.set_unk_23c(row as u32);
+    inner_view.set_unk_248(3);
     let pane = ptr_at(elem(inner + 0x20C, row, 4));
     LytPane::at(pane as usize).set_flags_bb((LytPane::at(pane as usize).flags_bb() & 0xFE) | 1);
 
     let setting = character_change_select_contents.unk_2b4();
     let inner = ptr_at(screen + 0x208);
-    platform::write_u32(inner + 0x24C, 2);
-    platform::write_u32(inner + 0x234, setting);
+    let inner_view_2 = CharacterSelectContents::at(inner);
+    inner_view_2.set_unk_24c(2);
+    inner_view_2.set_unk_234(setting);
 }
 
 /// Resets the contents layout and clears the transition flags.

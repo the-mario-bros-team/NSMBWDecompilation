@@ -1,0 +1,26 @@
+{
+  "name": "ModelPlayDateChild",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 68,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_44"
+    },
+    {
+      "offset": 72,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_48"
+    },
+    {
+      "offset": 184,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_b8"
+    }
+  ]
+}

@@ -10,6 +10,10 @@ use crate::game::layouts::{DModelPlayManager};
 use crate::game::layouts::LytPane;
 use crate::game::layouts::{ModelPlayCell};
 use crate::game::layouts::{ModelPlayBase};
+use crate::game::layouts::{ModelPlayDestination};
+use crate::game::layouts::{ModelPlayPane};
+use crate::game::layouts::{ModelPlayActor};
+use crate::game::layouts::{ModelPlayBoard};
 
 
 /// Constructs the large screen whose interface context is `0x80825AA0`.
@@ -131,7 +135,8 @@ pub unsafe fn fn_80628740(this: usize) {
     let model_play_manager = DModelPlayManager::at(this);
     platform::write_u32(ptr_at(this + 0xB0) + 0x284, 3);
     let cell = ptr_at(this + (model_play_manager.unk_a90() as i32) as usize * 4 + 0xB4);
-    platform::write_u32(cell + 0x280, 3);
+    let actor_view = ModelPlayActor::at(cell);
+    actor_view.set_unk_280(3);
     model_play_manager.set_unk_a98(((model_play_manager.unk_a98() as i32) - 1) as u32);
 }
 
@@ -235,7 +240,8 @@ pub unsafe fn model_play_manager_initialize_state_coin_pay_out_anime_end_wait(th
     let model_play_manager = DModelPlayManager::at(this);
     abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0xA9, 1);
     let cell = ptr_at(this + (model_play_manager.unk_a90() as i32) as usize * 4 + 0xB4);
-    platform::write_u32(cell + 0x280, 4);
+    let actor_view = ModelPlayActor::at(cell);
+    actor_view.set_unk_280(4);
 }
 
 /// Marks the active board cell as resolved.
@@ -288,7 +294,8 @@ pub unsafe fn model_play_manager_finalize_state_coin_pay_out_anime_end_wait(this
 pub unsafe fn model_play_manager_initialize_state_key_wait(this: usize) {
     let model_play_manager = DModelPlayManager::at(this);
     let cell = ptr_at(this + (model_play_manager.unk_a90() as i32) as usize * 4 + 0xB4);
-    abi_call3!(0x800B_44D0, platform::read_u32(cell + 0x25C), 0, 0);
+    let actor_view = ModelPlayActor::at(cell);
+    abi_call3!(0x800B_44D0, actor_view.unk_25c(), 0, 0);
     model_play_manager.set_unk_a81(1);
 }
 
@@ -482,7 +489,8 @@ pub unsafe fn fn_80628790(this: usize) {
 pub unsafe fn model_play_manager_initialize_state_succession_key_wait(this: usize) {
     let model_play_manager = DModelPlayManager::at(this);
     let cell = ptr_at(this + (model_play_manager.unk_a90() as i32) as usize * 4 + 0xB4);
-    abi_call3!(0x800B_44D0, platform::read_u32(cell + 0x25C), 0, 0);
+    let actor_view = ModelPlayActor::at(cell);
+    abi_call3!(0x800B_44D0, actor_view.unk_25c(), 0, 0);
     model_play_manager.set_unk_a81(1);
 }
 
@@ -560,7 +568,8 @@ pub unsafe fn model_play_manager_initialize_state_exit_end_wait(this: usize) {
     let model_play_manager = DModelPlayManager::at(this);
     platform::write_u32(model_play_manager.unk_b0() as usize + 0x284, 4);
     let cell = ptr_at(this + (model_play_manager.unk_a90() as i32) as usize * 4 + 0xB4);
-    platform::write_u32(cell + 0x280, 5);
+    let actor_view = ModelPlayActor::at(cell);
+    actor_view.set_unk_280(5);
 
     abi_call2!(0x8010_C780, platform::read_u32(0x8042_A2C8), 0);
     abi_call1!(0x8019_CC70, platform::read_u32(0x8042_A4A8));
@@ -629,18 +638,18 @@ pub unsafe fn model_play_manager_finalize_state_fade_in_end_wait(this: usize) {
         }
         let key_b = platform::read_i32(entry + 4);
         platform::write_i32(destination, key_a);
-        platform::write_i32(destination + 4, key_b);
-        platform::write_i32(destination + 8, platform::read_i32(entry + 8));
-        platform::write_i32(destination + 0x0C, platform::read_i32(entry + 0x0C));
-        platform::write_i32(destination + 0x10, platform::read_i32(entry + 0x10));
-        platform::write_i32(destination + 0x14, platform::read_i32(entry + 0x14));
+        ModelPlayDestination::at(destination).set_unk_4(key_b);
+        ModelPlayDestination::at(destination).set_unk_8(platform::read_i32(entry + 8));
+        ModelPlayDestination::at(destination).set_unk_c(platform::read_i32(entry + 0x0C));
+        ModelPlayDestination::at(destination).set_unk_10(platform::read_i32(entry + 0x10));
+        ModelPlayDestination::at(destination).set_unk_14(platform::read_i32(entry + 0x14));
         let weight = platform::read_i32(entry + 0x18);
-        platform::write_i32(destination + 0x18, weight);
-        platform::write_i32(destination + 0x1C, 1);
+        ModelPlayDestination::at(destination).set_unk_18(weight);
+        ModelPlayDestination::at(destination).set_unk_1c(1);
 
         if abi_call2!(0x800C_E160, record as u32, index as u32) != 0 {
             // observed: already-collected entry - state 3 and weight accumulation.
-            platform::write_i32(destination + 0x1C, 3);
+            ModelPlayDestination::at(destination).set_unk_1c(3);
             total += weight;
         } else if abi_call4!(
             0x800C_E3C0,
@@ -665,7 +674,7 @@ pub unsafe fn model_play_manager_finalize_state_fade_in_end_wait(this: usize) {
                 _ => true,
             };
             if available {
-                platform::write_i32(destination + 0x1C, 2);
+                ModelPlayDestination::at(destination).set_unk_1c(2);
             }
         }
 
@@ -737,29 +746,30 @@ pub unsafe fn model_play_manager_finalize_state_fade_in_end_wait(this: usize) {
 /// third argument of `0x80628940` is `r5`, which still holds the input nibble at
 /// the call site `0x80629030` even though the export prints two arguments.
 pub unsafe fn model_play_manager_execute_state_key_wait(board: usize) {
+    let board_view = ModelPlayBoard::at(board);
     // observed: `*(int *)(_DAT_80429f50 + 4)` is the current pad record.
     let pad = platform::read_u32(platform::read_u32(0x8042_9F50) as usize + 4) as usize;
     let bits = platform::read_u32(pad + 0x1C) & 0xF;
-    platform::write_u32(board + 0xAB8, bits);
+    board_view.set_unk_ab8(bits);
 
-    if bits == 4 && platform::read_i32(board + 0xA88) < platform::read_i32(board + 0xAB0) - 1 {
-        platform::write_i32(board + 0xA8C, platform::read_i32(board + 0xA88) + 1);
-        platform::write_u32(board + 0xA78, 1);
+    if bits == 4 && board_view.unk_a88() < board_view.unk_ab0() - 1 {
+        board_view.set_unk_a8c(board_view.unk_a88() + 1);
+        board_view.set_unk_a78(1);
         vmethod1(board + 0x74, 0x18, crate::platform::rel(0x8082_5E60));
         return;
     }
 
-    if bits == 8 && platform::read_i32(board + 0xA88) > 0 {
-        platform::write_i32(board + 0xA8C, platform::read_i32(board + 0xA88) - 1);
-        platform::write_u32(board + 0xA78, 2);
+    if bits == 8 && board_view.unk_a88() > 0 {
+        board_view.set_unk_a8c(board_view.unk_a88() - 1);
+        board_view.set_unk_a78(2);
         vmethod1(board + 0x74, 0x18, crate::platform::rel(0x8082_5E60));
         return;
     }
 
-    let row = fn_80628940(board, platform::read_i32(board + 0xA90), bits as i32);
+    let row = fn_80628940(board, board_view.unk_a90(), bits as i32);
 
-    if row != platform::read_i32(board + 0xA90) {
-        platform::write_i32(board + 0xA90, row);
+    if row != board_view.unk_a90() {
+        board_view.set_unk_a90(row);
         abi_call3!(
             0x8019_5380,
             platform::read_u32(0x8042_A488),
@@ -794,7 +804,7 @@ pub unsafe fn model_play_manager_execute_state_key_wait(board: usize) {
         );
     } else if kind == 2 {
         if platform::read_i32(
-            platform::read_u32(board + 0xB0) as usize + 0x288,
+            board_view.unk_b0() as usize + 0x288,
         ) < (cell_view.unk_1d0() as i32)
         {
             abi_call3!(
@@ -1329,11 +1339,12 @@ pub unsafe fn fn_80628610(this: usize) {
     for _ in 0..2usize {
         for offset in [0xB4usize, 0xB8, 0xBC, 0xC0, 0xC4] {
             let pane = platform::read_u32(base + offset) as usize;
-            platform::write_u32(pane + 0x13C, transform.words[0]);
-            platform::write_u32(pane + 0x140, transform.words[1]);
-            platform::write_u32(pane + 0x144, transform.words[2]);
-            platform::write_u32(pane + 0x148, transform.words[3]);
-            platform::write_u8(pane + 0x14C, transform.tail);
+            let pane_view = ModelPlayPane::at(pane);
+            pane_view.set_unk_13c(transform.words[0]);
+            pane_view.set_unk_140(transform.words[1]);
+            pane_view.set_unk_144(transform.words[2]);
+            pane_view.set_unk_148(transform.words[3]);
+            pane_view.set_unk_14c(transform.tail);
         }
         base += 0x14;
     }

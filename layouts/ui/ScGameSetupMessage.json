@@ -1,0 +1,32 @@
+{
+  "name": "ScGameSetupMessage",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 676,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2a4"
+    },
+    {
+      "offset": 729,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_2d9"
+    },
+    {
+      "offset": 731,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_2db"
+    },
+    {
+      "offset": 732,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_2dc"
+    }
+  ]
+}

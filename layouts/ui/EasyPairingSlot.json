@@ -1,0 +1,38 @@
+{
+  "name": "EasyPairingSlot",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 584,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_248"
+    },
+    {
+      "offset": 616,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_268"
+    },
+    {
+      "offset": 636,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_27c"
+    },
+    {
+      "offset": 652,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_28c"
+    },
+    {
+      "offset": 668,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_29c"
+    }
+  ]
+}

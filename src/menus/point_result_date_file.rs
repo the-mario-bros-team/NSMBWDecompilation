@@ -10,6 +10,9 @@ use crate::game::layouts::{DPointResultDateFile};
 use crate::game::layouts::LytPane;
 use crate::game::layouts::{PointResultFileRow};
 use crate::game::layouts::{PointResultLaneRow};
+use crate::game::layouts::{PointResultNode};
+use crate::game::layouts::{PointResultPanel};
+use crate::game::layouts::{PointResultEntry};
 
 
 /// Constructs a `dOtehonClear_c` screen in place.
@@ -225,28 +228,29 @@ pub unsafe fn fn_80637050(screen: usize) {
             *stars = 999;
         }
         let panel = screen + platform::read_i32(record + 0x7E0) as usize * 4;
+        let panel_view = PointResultPanel::at(panel);
         abi_call3!(
             0x800B_3BE0,
             scores.as_mut_ptr() as u32,
-            platform::read_u32(panel + 0x70C),
+            panel_view.unk_70c(),
             1
         );
         abi_call3!(
             0x800B_3BE0,
             scores.as_mut_ptr() as u32,
-            platform::read_u32(panel + 0x71C),
+            panel_view.unk_71c(),
             1
         );
         abi_call3!(
             0x800B_3BE0,
             (stars.as_mut_ptr() as *mut i32) as u32,
-            platform::read_u32(panel + 0x72C),
+            panel_view.unk_72c(),
             0
         );
         abi_call3!(
             0x800B_3BE0,
             destination as u32,
-            platform::read_u32(panel + 0x73C),
+            panel_view.unk_73c(),
             1
         );
         destination += 0x3C;
@@ -930,6 +934,7 @@ pub unsafe fn point_result_date_file_execute_state_initial(this: usize) {
         let lane_row = PointResultLaneRow::at(record);
         let slot = platform::read_u32(0x8035_4E60 + lane * 4) as usize;
         let entry = base + lane * 4;
+        let entry_view = PointResultEntry::at(entry);
 
         lane_row.set_unk_20(lane as u32);
         lane_row.set_unk_24(slot as u32);
@@ -946,15 +951,15 @@ pub unsafe fn point_result_date_file_execute_state_initial(this: usize) {
             lane_row.set_unk_1c(0);
         } else {
             lane_row.set_unk_29(1);
-            let word = platform::read_u32(entry + 0x48);
+            let word = entry_view.unk_48();
             lane_row.set_unk_14(word);
             lane_row.set_unk_4(word);
             lane_row.set_unk_8(word);
             lane_row.set_unk_0(platform::read_u8(base + slot + 0x58));
-            let word = platform::read_u32(entry + 0x28);
+            let word = entry_view.unk_28();
             lane_row.set_unk_c(word);
             lane_row.set_unk_10(word);
-            let word = platform::read_u32(entry + 0x08);
+            let word = entry_view.unk_8();
             lane_row.set_unk_18(word);
             lane_row.set_unk_1c(word);
         }
@@ -1993,11 +1998,12 @@ pub unsafe fn fn_80636f30(this: usize) {
         abi_call3!(getter, (second.as_mut_ptr() as *mut u32) as u32, source, 2);
 
         let node = platform::read_u32(this + 0x75C + slot * 4) as usize;
-        let x = platform::read_f32(node + 0x2C);
-        let z = platform::read_f32(node + 0x34);
-        platform::write_f32(node + 0x2C, x);
-        platform::write_f32(node + 0x30, 11.0);
-        platform::write_f32(node + 0x34, z);
+        let node_view = PointResultNode::at(node);
+        let x = node_view.unk_2c();
+        let z = node_view.unk_34();
+        node_view.set_unk_2c(x);
+        node_view.set_unk_30(11.0);
+        node_view.set_unk_34(z);
 
         let mut vector_zero = crate::platform::GuestLocal::new( [*first, *second, *first]);
         let mut vector_two = crate::platform::GuestLocal::new( [*second, *first, *second]);
