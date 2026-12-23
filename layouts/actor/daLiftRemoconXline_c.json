@@ -11,6 +11,13 @@
       "name": "vtable"
     },
     {
+      "offset": 992,
+      "size": 4,
+      "type": "u32",
+      "name": "child_list",
+      "note": "fn_806d3680 walks the rider child list from +0x3E0 (node+4 = child actor, node+0xC = next)"
+    },
+    {
       "offset": 1050,
       "size": 1,
       "type": "u8",
@@ -41,16 +48,118 @@
       "name": "unk_43c"
     },
     {
+      "offset": 1108,
+      "size": 4,
+      "type": "u32",
+      "name": "shared_table",
+      "note": "fn_806d2870 stores the 0x807FAD20 table word here; fn_806d31b0 passes its address to 0x8016A000 for the model binding"
+    },
+    {
+      "offset": 1112,
+      "size": 4,
+      "type": "u32",
+      "name": "self_pointer",
+      "note": "fn_806d2870 stores the actor's own address here"
+    },
+    {
       "offset": 1148,
       "size": 4,
       "type": "u32",
       "name": "unk_47c"
     },
     {
+      "offset": 1216,
+      "size": 4,
+      "type": "u32",
+      "name": "clip",
+      "note": "fn_806d2870 initialises it (0x80168D10) and stores a vtable word at its start; fn_806d31b0 binds the clip to the model"
+    },
+    {
+      "offset": 1268,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_4f4"
+    },
+    {
       "offset": 1272,
       "size": 4,
       "type": "u32",
       "name": "unk_4f8"
+    },
+    {
+      "offset": 1276,
+      "size": 4,
+      "type": "u32",
+      "name": "animation",
+      "note": "fn_806d2870 stores a vtable word at its start; fn_806d31b0 passes its address to 0x80166830, 0x80166BD0 and 0x80166EF0 and vmethod slot 0x18"
+    },
+    {
+      "offset": 1280,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_500"
+    },
+    {
+      "offset": 1284,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_504"
+    },
+    {
+      "offset": 1316,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_524"
+    },
+    {
+      "offset": 1320,
+      "size": 4,
+      "type": "u32",
+      "name": "spark_effect",
+      "note": "fn_806d2870 initialises it (0x802D7AA0) and stores a vtable word; fn_806d3510 calls its virtual slot +0xA0 with the spark name and the +0x650 block"
+    },
+    {
+      "offset": 1596,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_63c"
+    },
+    {
+      "offset": 1600,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_640"
+    },
+    {
+      "offset": 1604,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_644"
+    },
+    {
+      "offset": 1605,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_645"
+    },
+    {
+      "offset": 1608,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_648"
+    },
+    {
+      "offset": 1612,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_64c"
+    },
+    {
+      "offset": 1616,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "spark_position",
+      "note": "fn_806d2f80 stores the sampled translation words here; fn_806d3510 passes its address to the spark effect"
     },
     {
       "offset": 1864,
@@ -65,10 +174,31 @@
       "name": "unk_750"
     },
     {
+      "offset": 1876,
+      "size": 4,
+      "type": "u32",
+      "name": "transition",
+      "note": "fn_806d3540 sets it to 1 on mount and 2 on dismount, and clears it when the clip finishes"
+    },
+    {
+      "offset": 1880,
+      "size": 4,
+      "type": "i32",
+      "name": "achievement_ticks",
+      "note": "fn_806d3a60 increments it per tick, and after the second tick pins it at 2; fn_806d3900 clears it"
+    },
+    {
       "offset": 1884,
       "size": 4,
       "type": "u32",
       "name": "unk_75c"
+    },
+    {
+      "offset": 1888,
+      "size": 1,
+      "type": "i8",
+      "name": "previous_rider_count",
+      "note": "fn_806d3540 compares the derived rider count against it and stores the new count each frame"
     },
     {
       "offset": 1890,

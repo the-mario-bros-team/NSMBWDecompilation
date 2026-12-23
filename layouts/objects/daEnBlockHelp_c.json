@@ -1,0 +1,43 @@
+{
+  "name": "daEnBlockHelp_c",
+  "base": "daEnBlockMain_c",
+  "size": 1936,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1716,
+      "size": 4,
+      "type": "u32",
+      "name": "model_handle",
+      "note": "fn_80b20f80 stores the 0x800DF180 model result there"
+    },
+    {
+      "offset": 1720,
+      "size": 4,
+      "type": "u32",
+      "name": "model_node",
+      "note": "fn_80b20e90 attaches the matrix to it via 0x8016A170; fn_80b20f80 binds it via 0x80169D90"
+    },
+    {
+      "offset": 1872,
+      "size": 4,
+      "type": "u32",
+      "name": "one_shot_latch",
+      "note": "fn_80b210d0 returns early while it is nonzero and never clears it in this file"
+    },
+    {
+      "offset": 1876,
+      "size": 4,
+      "type": "u32",
+      "name": "carried_match",
+      "note": "fn_80b210d0 clears it, then sets it to 1 when the carried object is 0x26 or 0x27"
+    },
+    {
+      "offset": 1908,
+      "size": 4,
+      "type": "u32",
+      "name": "pose_sub",
+      "note": "fn_80b209e0 sets its vtable; fn_80b20e90 calls the sub-object vtable slot +0x10"
+    }
+  ]
+}

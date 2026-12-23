@@ -1,0 +1,28 @@
+{
+  "name": "daEnBlockSwich_c",
+  "base": "daEnBlockMain_c",
+  "size": 1792,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 860,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_35c"
+    },
+    {
+      "offset": 1724,
+      "size": 4,
+      "type": "u32",
+      "name": "child",
+      "note": "fn_80a23850 looks up a render request from it through 0x80078520 when it is non-zero; fn_80a23300 clears it"
+    },
+    {
+      "offset": 1784,
+      "size": 4,
+      "type": "u32",
+      "name": "variant",
+      "note": "fn_80a238b0 indexes the effect id table 0x80B2B7F0 with it"
+    }
+  ]
+}

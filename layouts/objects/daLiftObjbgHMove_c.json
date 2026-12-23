@@ -1,0 +1,31 @@
+{
+  "name": "daLiftObjbgHMove_c",
+  "base": "",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 860,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_35c"
+    },
+    {
+      "offset": 39696,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_9b10"
+    },
+    {
+      "offset": 39704,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_9b18"
+    },
+    {
+      "offset": 39728,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_9b30"
+    }
+  ]
+}
