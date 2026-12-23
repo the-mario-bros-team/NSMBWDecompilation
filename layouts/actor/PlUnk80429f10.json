@@ -2,10 +2,22 @@
   "name": "PlUnk80429f10",
   "fields": [
     {
+      "offset": 312,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_138"
+    },
+    {
       "offset": 348,
       "size": 4,
       "type": "u32",
       "name": "unk_15c"
+    },
+    {
+      "offset": 356,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_164"
     }
   ]
 }
