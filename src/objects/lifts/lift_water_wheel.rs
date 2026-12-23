@@ -8,6 +8,7 @@
 use crate::game::bases::*;
 use crate::game::layouts::{DActor, DBase, DBaseActor};
 use crate::game::layouts::{DaLiftWaterWheel};
+use crate::game::layouts::{DaLiftWaterWheelBlock, DaLiftWaterWheelNode, DaLiftWaterWheelPlank};
 
 
 /// Restores the `lift_suisha` spawn position, clears the tilt and re-binds the
@@ -341,9 +342,9 @@ pub unsafe fn fn_806e3480(block: usize) {
         crate::platform::rel(0x807F_CBCCu32),
         crate::platform::rel(0x807F_CBB4u32)
     );
-    platform::write_u32(block + 0x1C, resource);
+    DaLiftWaterWheelBlock::at(block).set_unk_1c(resource);
 
-    let model = abi_call2!(0x8023_9E30, block + 0x1C, crate::platform::rel(0x807F_CC04u32));
+    let model = abi_call2!(0x8023_9E30, block + DaLiftWaterWheelBlock::OFFSET_UNK_1C, crate::platform::rel(0x807F_CC04u32));
     let mut model_slot = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
         0x8016_9D90,
@@ -386,7 +387,7 @@ pub unsafe fn fn_806e3480(block: usize) {
 /// high - three `lfs`/`stfs` pairs; Ghidra prints the operands as `undefined4`,
 /// but the raw words are float loads and stores.
 pub unsafe fn fn_806e3380(this: usize, src: usize) {
-    platform::write_f32(this + 0x60, platform::read_f32(src));
+    DaLiftWaterWheelPlank::at(this).set_unk_60(platform::read_f32(src));
     platform::write_f32(this + DBase::OFFSET_OWNER_SET, platform::read_f32(src + 4));
     platform::write_f32(this + DBase::OFFSET_KIND_STRING, platform::read_f32(src + 8));
 }
@@ -448,7 +449,7 @@ pub unsafe fn fn_806e33a0(this: usize) {
     let mut transform = crate::platform::GuestLocal::new( [0u32; 15]);
     call_f32x3_u32(
         0x801C_0BD0,
-        platform::read_f32(this + 0x60),
+        DaLiftWaterWheelPlank::at(this).unk_60(),
         platform::read_f32(this + DBase::OFFSET_OWNER_SET),
         platform::read_f32(this + DBase::OFFSET_KIND_STRING),
         transform.as_mut_ptr() as u32,
@@ -673,7 +674,7 @@ pub unsafe fn fn_806e20b0(plank: usize) -> usize {
     // observed: `func_0x80069020();` loses its `this`; every other call to that
     // address in this file passes the object pointer.
     abi_call1!(0x8006_9020, plank);
-    platform::write_u32(plank + 0x1C, 0);
+    DaLiftWaterWheelPlank::at(plank).set_unk_1c(0);
     abi_call1!(0x8016_9CD0, plank + 0x20);
     abi_call1!(0x800D_B130, plank + 0x6C);
     plank
@@ -857,7 +858,7 @@ pub unsafe fn fn_806e2430(_actor: usize, point: usize) -> u32 {
 pub unsafe fn fn_806e2460(actor: usize) {
     let mut plank = actor + 0x430;
     loop {
-        platform::write_u8(plank + 0xB6, platform::read_u8(0x8042_9D28));
+        DaLiftWaterWheelPlank::at(plank as usize).set_unk_b6(platform::read_u8(0x8042_9D28));
         // unknown: 0x800DB180 installs a collision box from five floats and
         // five words; the export does not name the operation.
         call_f64x5_u32x5(
@@ -876,11 +877,11 @@ pub unsafe fn fn_806e2460(actor: usize) {
 
         let y = DBaseActor::at(actor).pos().y().to_bits();
         let x = DBaseActor::at(actor).pos().x().to_bits();
-        platform::write_u32(plank + 0xCC, x);
-        platform::write_u32(plank + 0xD0, y);
-        platform::write_u32(plank + 0xD4, x);
-        platform::write_u32(plank + 0xD8, y);
-        platform::write_u16(plank + 0xDC, 0);
+        DaLiftWaterWheelPlank::at(plank as usize).set_unk_cc(f32::from_bits(x));
+        DaLiftWaterWheelPlank::at(plank as usize).set_unk_d0(f32::from_bits(y));
+        DaLiftWaterWheelPlank::at(plank as usize).set_unk_d4(x);
+        DaLiftWaterWheelPlank::at(plank as usize).set_unk_d8(y);
+        DaLiftWaterWheelPlank::at(plank as usize).set_unk_dc(0);
 
         plank += 0xE0;
         if plank >= actor + DaLiftWaterWheel::OFFSET_UNK_7B0 {
@@ -949,8 +950,8 @@ pub unsafe fn fn_806e2560(actor: usize) {
     let mut plank = actor + 0x430;
     loop {
         let mut offset = crate::platform::GuestLocal::new( [
-            platform::read_u32(plank + 0xCC),
-            platform::read_u32(plank + 0xD0),
+            DaLiftWaterWheelPlank::at(plank as usize).unk_cc().to_bits(),
+            DaLiftWaterWheelPlank::at(plank as usize).unk_d0().to_bits(),
             DBaseActor::at(actor).pos().z().to_bits(),
         ]);
         abi_call2!(crate::platform::rel(0x806E_3380), plank, offset.as_mut_ptr());
@@ -988,8 +989,8 @@ pub unsafe fn fn_806e25d0(actor: usize) {
     loop {
         vmethod0(plank + 0x6C, 0x0C);
         let mut offset = crate::platform::GuestLocal::new( [
-            platform::read_u32(plank + 0xCC),
-            platform::read_u32(plank + 0xD0),
+            DaLiftWaterWheelPlank::at(plank as usize).unk_cc().to_bits(),
+            DaLiftWaterWheelPlank::at(plank as usize).unk_d0().to_bits(),
             DBaseActor::at(actor).pos().z().to_bits(),
         ]);
         abi_call2!(crate::platform::rel(0x806E_3380), plank, offset.as_mut_ptr());
@@ -1056,8 +1057,8 @@ pub unsafe fn fn_806e2660(actor: usize) {
 pub unsafe fn fn_806e27a0(actor: usize) {
     let mut plank = actor + 0x430;
     loop {
-        platform::write_u32(plank + 0xD4, platform::read_u32(plank + 0xCC));
-        platform::write_u32(plank + 0xD8, platform::read_u32(plank + 0xD0));
+        platform::write_u32(plank + DaLiftWaterWheelPlank::OFFSET_UNK_D4, DaLiftWaterWheelPlank::at(plank as usize).unk_cc().to_bits());
+        platform::write_u32(plank + DaLiftWaterWheelPlank::OFFSET_UNK_D8, DaLiftWaterWheelPlank::at(plank as usize).unk_d0().to_bits());
         plank += 0xE0;
         if plank >= actor + DaLiftWaterWheel::OFFSET_UNK_7B0 {
             break;
@@ -1215,8 +1216,8 @@ pub unsafe fn fn_806e2b10(actor: usize) -> u32 {
     let mut plank = actor + 0x430;
     loop {
         let mut probe = crate::platform::GuestLocal::new( [
-            platform::read_f32(plank + 0xCC) - low,
-            platform::read_f32(plank + 0xD0),
+            DaLiftWaterWheelPlank::at(plank as usize).unk_cc() - low,
+            DaLiftWaterWheelPlank::at(plank as usize).unk_d0(),
         ]);
         if crate::platform::in_frame(crate::platform::rel(0x806E_2430u32), || fn_806e2430(actor, probe.as_mut_ptr() as usize)) != 0 {
             return 1;
@@ -1438,12 +1439,12 @@ pub unsafe fn fn_806e2950(actor: usize, out: usize) -> u32 {
     let mut slot = 0usize;
     while slot < 4 {
         let plank = actor + 0x430 + slot * 0xE0;
-        let mut node = platform::read_u32(plank + 0x7C) as usize;
+        let mut node = DaLiftWaterWheelPlank::at(plank as usize).unk_7c() as usize;
         while node != 0 {
             let owner = platform::read_u32(node + 4) as usize;
-            let kind = platform::read_u8(owner + 0x38C);
+            let kind = DActor::at(owner).kind();
             if kind == 1 || kind == 2 {
-                angles[slot] = platform::read_u16(plank + 0xDC);
+                angles[slot] = DaLiftWaterWheelPlank::at(plank as usize).unk_dc();
                 occupied[slot] = 1;
                 signs[slot] = fn_806e27d0(actor, angles[slot] as u32) as u8;
             }
@@ -1526,17 +1527,17 @@ pub unsafe fn fn_806e26b0(this: usize) {
     while node < end {
         let radians = angle as f32 * 0.00390625;
         let cosine = f32_of_f32(0x8023_7C40, radians) * 48.0;
-        platform::write_f32(node + 0xCC, cosine);
+        DaLiftWaterWheelNode::at(node as usize).set_unk_cc(cosine);
         let sine = f32_of_f32(0x8023_7BD0, radians) * 48.0;
-        platform::write_f32(node + 0xD0, sine);
-        platform::write_f32(node + 0xB8, platform::read_f32(node + 0xCC));
-        platform::write_f32(node + 0xBC, sine);
+        DaLiftWaterWheelNode::at(node as usize).set_unk_d0(sine);
+        platform::write_f32(node + DaLiftWaterWheelNode::OFFSET_UNK_B8, DaLiftWaterWheelNode::at(node as usize).unk_cc());
+        DaLiftWaterWheelNode::at(node as usize).set_unk_bc(sine);
         platform::write_f32(
-            node + 0xCC,
-            platform::read_f32(node + 0xCC) + DBaseActor::at(this).pos().x(),
+            node + DaLiftWaterWheelNode::OFFSET_UNK_CC,
+            DaLiftWaterWheelNode::at(node as usize).unk_cc() + DBaseActor::at(this).pos().x(),
         );
-        platform::write_f32(node + 0xD0, sine + DBaseActor::at(this).pos().y());
-        platform::write_u16(node + 0xDC, angle);
+        DaLiftWaterWheelNode::at(node as usize).set_unk_d0(sine + DBaseActor::at(this).pos().y());
+        DaLiftWaterWheelNode::at(node as usize).set_unk_dc(angle);
         node += 0xE0;
         angle = angle.wrapping_add(0x4000);
     }
