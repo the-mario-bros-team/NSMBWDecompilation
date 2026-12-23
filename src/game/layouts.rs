@@ -13429,33 +13429,33 @@ impl DaPeachForAirshipDemo {
     /// The view of the object at `addr`.
     #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
     #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
-    pub const OFFSET_UNK_524: usize = 0x524;
-    #[inline] pub fn unk_524_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_524 as u32 }
-    pub const OFFSET_UNK_540: usize = 0x540;
-    #[inline] pub unsafe fn unk_540(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_540) }
-    #[inline] pub unsafe fn set_unk_540(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_540, v) }
-    pub const OFFSET_UNK_544: usize = 0x544;
-    #[inline] pub fn unk_544_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_544 as u32 }
-    pub const OFFSET_UNK_584: usize = 0x584;
-    #[inline] pub unsafe fn unk_584(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_584) }
-    #[inline] pub unsafe fn set_unk_584(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_584, v) }
+    pub const OFFSET_ALLOCATOR_524: usize = 0x524;
+    #[inline] pub fn allocator_524_addr(&self) -> u32 { self.addr + Self::OFFSET_ALLOCATOR_524 as u32 }
+    pub const OFFSET_RES_FILE: usize = 0x540;
+    #[inline] pub unsafe fn res_file(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_RES_FILE) }
+    #[inline] pub unsafe fn set_res_file(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_RES_FILE, v) }
+    pub const OFFSET_MODEL: usize = 0x544;
+    #[inline] pub fn model_addr(&self) -> u32 { self.addr + Self::OFFSET_MODEL as u32 }
+    pub const OFFSET_CHR_ANIM: usize = 0x584;
+    #[inline] pub unsafe fn chr_anim(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_CHR_ANIM) }
+    #[inline] pub unsafe fn set_chr_anim(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_CHR_ANIM, v) }
     pub const OFFSET_UNK_5B8: usize = 0x5b8;
     #[inline] pub unsafe fn unk_5b8(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_5B8) }
     #[inline] pub unsafe fn set_unk_5b8(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_5B8, v) }
     pub const OFFSET_UNK_5BC: usize = 0x5bc;
     #[inline] pub unsafe fn unk_5bc(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_5BC) }
     #[inline] pub unsafe fn set_unk_5bc(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_5BC, v) }
-    pub const OFFSET_UNK_5C0: usize = 0x5c0;
-    #[inline] pub unsafe fn unk_5c0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_5C0) }
-    #[inline] pub unsafe fn set_unk_5c0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_5C0, v) }
+    pub const OFFSET_TEX_PAT_ANIM: usize = 0x5c0;
+    #[inline] pub unsafe fn tex_pat_anim(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_TEX_PAT_ANIM) }
+    #[inline] pub unsafe fn set_tex_pat_anim(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_TEX_PAT_ANIM, v) }
     pub const OFFSET_UNK_5C4: usize = 0x5c4;
     #[inline] pub unsafe fn unk_5c4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_5C4) }
     #[inline] pub unsafe fn set_unk_5c4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_5C4, v) }
     pub const OFFSET_UNK_5C8: usize = 0x5c8;
     #[inline] pub unsafe fn unk_5c8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_5C8) }
     #[inline] pub unsafe fn set_unk_5c8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_5C8, v) }
-    pub const OFFSET_UNK_5CC: usize = 0x5cc;
-    #[inline] pub fn unk_5cc_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_5CC as u32 }
+    pub const OFFSET_ALLOCATOR_5CC: usize = 0x5cc;
+    #[inline] pub fn allocator_5cc_addr(&self) -> u32 { self.addr + Self::OFFSET_ALLOCATOR_5CC as u32 }
     pub const OFFSET_UNK_5E8: usize = 0x5e8;
     #[inline] pub unsafe fn unk_5e8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_5E8) }
     #[inline] pub unsafe fn set_unk_5e8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_5E8, v) }
@@ -23873,16 +23873,16 @@ mod tests {
 
     #[test]
     fn da_peach_for_airship_demo_c_layout() {
-        assert_eq!(DaPeachForAirshipDemo::OFFSET_UNK_524, 0x524);
-        assert_eq!(DaPeachForAirshipDemo::OFFSET_UNK_540, 0x540);
-        assert_eq!(DaPeachForAirshipDemo::OFFSET_UNK_544, 0x544);
-        assert_eq!(DaPeachForAirshipDemo::OFFSET_UNK_584, 0x584);
+        assert_eq!(DaPeachForAirshipDemo::OFFSET_ALLOCATOR_524, 0x524);
+        assert_eq!(DaPeachForAirshipDemo::OFFSET_RES_FILE, 0x540);
+        assert_eq!(DaPeachForAirshipDemo::OFFSET_MODEL, 0x544);
+        assert_eq!(DaPeachForAirshipDemo::OFFSET_CHR_ANIM, 0x584);
         assert_eq!(DaPeachForAirshipDemo::OFFSET_UNK_5B8, 0x5b8);
         assert_eq!(DaPeachForAirshipDemo::OFFSET_UNK_5BC, 0x5bc);
-        assert_eq!(DaPeachForAirshipDemo::OFFSET_UNK_5C0, 0x5c0);
+        assert_eq!(DaPeachForAirshipDemo::OFFSET_TEX_PAT_ANIM, 0x5c0);
         assert_eq!(DaPeachForAirshipDemo::OFFSET_UNK_5C4, 0x5c4);
         assert_eq!(DaPeachForAirshipDemo::OFFSET_UNK_5C8, 0x5c8);
-        assert_eq!(DaPeachForAirshipDemo::OFFSET_UNK_5CC, 0x5cc);
+        assert_eq!(DaPeachForAirshipDemo::OFFSET_ALLOCATOR_5CC, 0x5cc);
         assert_eq!(DaPeachForAirshipDemo::OFFSET_UNK_5E8, 0x5e8);
         assert_eq!(DaPeachForAirshipDemo::OFFSET_UNK_604, 0x604);
         assert_eq!(DaPeachForAirshipDemo::OFFSET_UNK_606, 0x606);
