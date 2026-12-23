@@ -11,6 +11,7 @@ use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DActorMultiState};
 use crate::game::layouts::{DaEnCoinAngle};
 use crate::game::layouts::{DaEnCoinAngleBase, DaEnCoinAngleCurrent, DaEnCoinAngleInner};
+use crate::game::layouts::{FBase};
 
 
 /// Retargets the coin and switches to the tracked state.
@@ -306,7 +307,7 @@ pub unsafe fn fn_80a42300(actor: usize) -> u32 {
     DaEnCoinAngle::at(actor).set_unk_710(0);
     DaEnCoinAngle::at(actor).set_unk_ae4(0);
     // observed: the character id is the low byte of the flag word at +0x04.
-    platform::write_u8(actor + DaEnCoinAngle::OFFSET_UNK_AF4, platform::read_u8(actor + 0x07));
+    platform::write_u8(actor + DaEnCoinAngle::OFFSET_UNK_AF4, platform::read_u8(actor + FBase::OFFSET_PARAMS + 3));
 
     let speed_lo = platform::read_u32(crate::platform::rel(0x80B2_C6D4));
     DBaseActor::at(actor).scale().set_x(f32::from_bits(speed_lo));
@@ -348,7 +349,7 @@ pub unsafe fn fn_80a42300(actor: usize) -> u32 {
     }
 
     let model_handle = call2(0x8007_8520, DaEnCoinAngle::at(actor).unk_ac4(), 0);
-    call2(0x8001_4820, model_handle, (actor + 0x698) as u32);
+    call2(0x8001_4820, model_handle, (actor + DaEnCoinAngle::OFFSET_UNK_698) as u32);
     DaEnCoinAngle::at(actor).set_unk_6a0(0x1E);
 
     call4_f64x3(
@@ -356,7 +357,7 @@ pub unsafe fn fn_80a42300(actor: usize) -> u32 {
         (DBaseActor::at(actor).pos().x() - offset) as f64,
         -(offset + DBaseActor::at(actor).pos().y()) as f64,
         DBaseActor::at(actor).pos().z() as f64,
-        (actor + 0x698) as u32,
+        (actor + DaEnCoinAngle::OFFSET_UNK_698) as u32,
     );
 
     let target = crate::platform::in_frame(crate::platform::rel(0x80A4_2810u32), || fn_80a42810(actor));
