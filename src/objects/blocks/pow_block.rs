@@ -10,6 +10,7 @@ use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
 use crate::game::layouts::{DActorState, DaPowBlock};
 use crate::game::layouts::{DaPowBlockChild, DaPowBlockEvent};
+use crate::game::layouts::{DaPowBlockNode, DaPowBlockOut};
 
 
 // ---------------------------------------------------------------------------
@@ -1270,7 +1271,7 @@ pub unsafe fn fn_80724580(owner: usize, flagged: usize) -> u32 {
     let mut found = 0u32;
     let mut node = DaPowBlock::at(owner).child_list() as usize;
     while node != 0 {
-        let child = platform::read_u32(node + 4) as usize;
+        let child = DaPowBlockNode::at(node).unk_4() as usize;
         if child != 0 {
             let kind = DaPowBlockChild::at(child).unk_38c();
             if kind == 1 || kind == 2 {
@@ -1280,7 +1281,7 @@ pub unsafe fn fn_80724580(owner: usize, flagged: usize) -> u32 {
                 found = 1;
             }
         }
-        node = platform::read_u32(node + 0x6C) as usize;
+        node = DaPowBlockNode::at(node).unk_6c() as usize;
     }
     found
 }
@@ -1511,8 +1512,8 @@ pub unsafe fn fn_80724460(out: *mut f32, this: usize) {
     let player = abi_call1!(0x8005_F900, slot);
     if abi_call2!(0x8005_6CF0, player, 4) != 0 {
         platform::write_f32(out as usize, crate::game::layouts::DBaseActor::at(this as usize).pos().x());
-        platform::write_f32(out as usize + 4, crate::game::layouts::DBaseActor::at(this as usize).pos().y());
-        platform::write_f32(out as usize + 8, crate::game::layouts::DBaseActor::at(this as usize).pos().z());
+        DaPowBlockOut::at(out as usize).set_unk_4(crate::game::layouts::DBaseActor::at(this as usize).pos().y());
+        DaPowBlockOut::at(out as usize).set_unk_8(crate::game::layouts::DBaseActor::at(this as usize).pos().z());
         return;
     }
 
@@ -1560,14 +1561,8 @@ pub unsafe fn fn_80724460(out: *mut f32, this: usize) {
         result.as_mut_ptr() as u32
     );
     platform::write_f32(out as usize, platform::read_f32(result.as_ptr() as usize));
-    platform::write_f32(
-        out as usize + 4,
-        platform::read_f32(result.as_ptr() as usize + 4),
-    );
-    platform::write_f32(
-        out as usize + 8,
-        platform::read_f32(result.as_ptr() as usize + 8),
-    );
+    DaPowBlockOut::at(out as usize).set_unk_4(platform::read_f32(result.as_ptr() as usize + 4));
+    DaPowBlockOut::at(out as usize).set_unk_8(platform::read_f32(result.as_ptr() as usize + 8));
 }
 
 /// Initialises a two-axis emitter pair and starts a ten-argument effect.
