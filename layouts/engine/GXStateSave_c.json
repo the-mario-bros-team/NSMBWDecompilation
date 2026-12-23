@@ -1,0 +1,126 @@
+{
+  "name": "GXStateSave_c",
+  "base": null,
+  "size": 728,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "saved",
+      "note": "one bit per state group saved, 0x80014380"
+    },
+    {
+      "offset": 4,
+      "size": 432,
+      "type": "u8[432]",
+      "name": "vtx_desc",
+      "note": "group 0x2"
+    },
+    {
+      "offset": 436,
+      "size": 216,
+      "type": "u8[216]",
+      "name": "vtx_attr",
+      "note": "group 0x1"
+    },
+    {
+      "offset": 652,
+      "size": 28,
+      "type": "u8[28]",
+      "name": "unk_28c",
+      "note": "group 0x4"
+    },
+    {
+      "offset": 680,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_2a8",
+      "note": "group 0x8: six floats restored together"
+    },
+    {
+      "offset": 684,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_2ac"
+    },
+    {
+      "offset": 688,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_2b0"
+    },
+    {
+      "offset": 692,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_2b4"
+    },
+    {
+      "offset": 696,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_2b8"
+    },
+    {
+      "offset": 700,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_2bc"
+    },
+    {
+      "offset": 704,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2c0",
+      "note": "group 0x20: four words"
+    },
+    {
+      "offset": 708,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2c4"
+    },
+    {
+      "offset": 712,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2c8"
+    },
+    {
+      "offset": 716,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2cc"
+    },
+    {
+      "offset": 720,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2d0",
+      "note": "group 0x10"
+    },
+    {
+      "offset": 724,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_2d4",
+      "note": "group 0x40"
+    },
+    {
+      "offset": 725,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_2d5",
+      "note": "group 0x80"
+    },
+    {
+      "offset": 726,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_2d6",
+      "note": "group 0x100"
+    }
+  ]
+}

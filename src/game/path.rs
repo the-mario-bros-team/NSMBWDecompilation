@@ -57,6 +57,7 @@
 //! container; its concrete type is not recovered. `+0x3C` is a relative offset
 //! from an element to its node payload (0 = absent). See `docs/GLOSSARY.md`.
 
+use crate::game::layouts::{RtexLine, Unk8000EFC0};
 pub(crate) use crate::platform;
 pub(crate) use crate::platform::{call1, call2, call3, call4, call5, call6};
 pub(crate) use crate::render::geometry::vec2_differs_from;
@@ -485,16 +486,17 @@ pub(crate) unsafe fn vslot_call2(obj: u32, slot: usize, arg: u32) -> u32 {
 /// statement by statement; Ghidra's `undefined8` return from `0x802DCD6C` was
 /// a prologue-save artefact, not a real call.
 pub unsafe fn fn_8000df60(this: usize, first: usize, end: usize) {
+    let line = RtexLine::at(this);
     // observed 0x8000DF78: `sth r0,0xC34(r3)` - clear the encoded count.
-    platform::write_u16(this + 0xC34, 0);
+    line.set_point_count_enc(0);
 
     // observed 0x8000DF84..0x8000DFAC: copy the anchor point.
-    write_f32(this + 0x30, read_f32(first));
-    write_f32(this + 0x34, read_f32(first + 4));
-    platform::write_u16(this + 0x38, platform::read_u16(first + 8));
+    line.set_anchor_x(read_f32(first));
+    line.set_anchor_y(read_f32(first + 4));
+    line.set_anchor_z(platform::read_u16(first + 8));
 
-    let buffer_end = this + 0xC30;
-    let mut out = this + 0x3C;
+    let mut out = line.points_addr() as usize;
+    let buffer_end = out + 255 * 12;
     let mut count: i32 = 0;
     let mut accepted = first;
     let mut cursor = first + 12;
@@ -517,7 +519,7 @@ pub unsafe fn fn_8000df60(this: usize, first: usize, end: usize) {
 
     // observed 0x8000E000..0x8000E00C: `if (count != 0) *(+0xC34) = count+2`.
     if count != 0 {
-        platform::write_u16(this + 0xC34, (count + 2) as u16);
+        line.set_point_count_enc((count + 2) as u16);
     }
 }
 
@@ -572,28 +574,22 @@ pub unsafe fn fn_8000df60(this: usize, first: usize, end: usize) {
 /// high - the body is a straight-line sequence of stores; only the four seed
 /// field roles are unknown.
 pub unsafe fn fn_8000efc0(record: usize, b0: u8, b1: u8, h2: u16, h4: u16) {
-    platform::write_u8(record, b0);
-    platform::write_u8(record + 1, b1);
-    platform::write_u16(record + 2, h2);
-    platform::write_u16(record + 4, h4);
-    platform::write_u16(record + 6, 0);
-    platform::write_u8(record + 8, 0);
-    platform::write_u8(record + 9, 0);
-    platform::write_u16(record + 0x0A, 0);
-    platform::write_u32(record + 0x0C, 0);
+    let rec = Unk8000EFC0::at(record);
+    rec.set_unk_00(b0);
+    rec.set_unk_01(b1);
+    rec.set_unk_02(h2);
+    rec.set_unk_04(h4);
+    rec.set_unk_06(0);
+    rec.set_unk_08(0);
+    rec.set_unk_09(0);
+    rec.set_unk_0a(0);
+    rec.set_unk_0c(0);
     // observed: ten individual byte stores at +0x10..+0x19.
-    platform::write_u8(record + 0x10, 0);
-    platform::write_u8(record + 0x11, 0);
-    platform::write_u8(record + 0x12, 0);
-    platform::write_u8(record + 0x13, 0);
-    platform::write_u8(record + 0x14, 0);
-    platform::write_u8(record + 0x15, 0);
-    platform::write_u8(record + 0x16, 0);
-    platform::write_u8(record + 0x17, 0);
-    platform::write_u8(record + 0x18, 0);
-    platform::write_u8(record + 0x19, 0);
-    platform::write_u16(record + 0x1A, 0);
-    platform::write_u32(record + 0x1C, 0x20);
+    for i in 0..10 {
+        platform::write_u8(rec.unk_10_addr() as usize + i, 0);
+    }
+    rec.set_unk_1a(0);
+    rec.set_unk_1c(0x20);
 }
 
 /// Deleting destructor that first releases the sub-object at `+0x18`.

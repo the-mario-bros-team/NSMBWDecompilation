@@ -1,0 +1,27 @@
+{
+  "name": "m2dAnmResV2_c",
+  "base": null,
+  "size": 28,
+  "vptr": 0,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 16,
+      "type": "u8[16]",
+      "name": "res_block",
+      "note": "cleared by the constructor"
+    },
+    {
+      "offset": 20,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_14"
+    },
+    {
+      "offset": 24,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_18"
+    }
+  ]
+}

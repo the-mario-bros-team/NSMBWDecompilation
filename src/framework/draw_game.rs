@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DDrawGame, LytPane};
 use crate::game::bases::*;
 
 
@@ -36,25 +37,26 @@ use crate::game::bases::*;
 /// the adjacent `dDemoMessage_c` table.
 pub unsafe fn fn_80611e00(actor: usize) -> usize {
     // observed: Ghidra drops the `this` argument of 0x8006C420.
+    let screen = DDrawGame::at(actor);
     abi_call1!(0x8006_C420, actor);
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x807D_51F8));
-    abi_call1!(0x800C_8950, actor + 0x70);
-    platform::write_u32(actor + 0x208, crate::platform::rel(0x807D_5278));
-    platform::write_u32(actor + 0x20C, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + 0x210, crate::platform::rel(0x807D_52A8));
-    platform::write_u32(actor + 0x214, crate::platform::rel(0x807D_52C0));
-    platform::write_u32(actor + 0x218, actor as u32);
-    platform::write_u32(actor + 0x21C, 0);
+    platform::write_u32(actor + DDrawGame::OFFSET_VPTR, crate::platform::rel(0x807D_51F8));
+    abi_call1!(0x800C_8950, screen.layout_addr() as usize);
+    platform::write_u32(actor + DDrawGame::OFFSET_STATE_MGR_VTABLE, crate::platform::rel(0x807D_5278));
+    screen.set_state_check_vtable(crate::platform::rel(0x807D_1018));
+    screen.set_state_factory_vtable(crate::platform::rel(0x807D_52A8));
+    screen.set_state_method_vtable(crate::platform::rel(0x807D_52C0));
+    screen.set_state_owner(actor as u32);
+    screen.set_unk_21c(0);
     // unknown: 0x8015FC90 builds the NW4R interface wrapper.
     abi_call4!(
         0x8015_FC90,
-        actor + 0x220,
-        actor + 0x20C,
-        actor + 0x210,
+        actor + 0x220, // embedded state method
+        actor + DDrawGame::OFFSET_STATE_CHECK_VTABLE,
+        actor + DDrawGame::OFFSET_STATE_FACTORY_VTABLE,
         crate::platform::rel(0x8082_3C30u32)
     );
-    platform::write_u8(actor + 0x24C, 0);
-    platform::write_u32(actor + 0x208, crate::platform::rel(0x807D_5248));
+    screen.set_unk_24c(0);
+    platform::write_u32(actor + DDrawGame::OFFSET_STATE_MGR_VTABLE, crate::platform::rel(0x807D_5248));
     actor
 }
 
@@ -216,18 +218,20 @@ pub unsafe fn fn_80611f90(element: usize, free: i32) -> usize {
 /// # Confidence
 /// high - every string, count, table and store is literal.
 pub unsafe fn fn_80612130(screen: usize) -> bool {
-    let loaded = abi_call3!(0x800C_8CB0, screen + 0x70, crate::platform::rel(0x807D_51D8u32), 0);
+    let this = DDrawGame::at(screen);
+    let layout = this.layout_addr() as usize;
+    let loaded = abi_call3!(0x800C_8CB0, layout, crate::platform::rel(0x807D_51D8u32), 0);
     if loaded != 0 {
-        let load_layout = ptr_at(ptr_at(screen + 0x78) + 0x14);
-        abi_call3!(load_layout, screen + 0x70, crate::platform::rel(0x807D_51E8u32), 0);
-        abi_call3!(0x800C_8FB0, screen + 0x70, crate::platform::rel(0x807D_5180u32), 3);
-        abi_call4!(0x800C_90F0, screen + 0x70, crate::platform::rel(0x807D_5198u32), crate::platform::rel(0x807C_6A60u32), 3);
-        let animation = abi_call1!(0x8000_7220, screen + 0x70);
-        platform::write_u32(screen + 0x244, animation);
-        abi_call4!(0x800C_8D60, screen + 0x70, crate::platform::rel(0x807D_51B0u32), screen + 0x248, 1);
+        let load_layout = ptr_at(this.layout_vtable() as usize + 0x14);
+        abi_call3!(load_layout, layout, crate::platform::rel(0x807D_51E8u32), 0);
+        abi_call3!(0x800C_8FB0, layout, crate::platform::rel(0x807D_5180u32), 3);
+        abi_call4!(0x800C_90F0, layout, crate::platform::rel(0x807D_5198u32), crate::platform::rel(0x807C_6A60u32), 3);
+        let animation = abi_call1!(0x8000_7220, layout);
+        this.set_root_pane(animation);
+        abi_call4!(0x800C_8D60, layout, crate::platform::rel(0x807D_51B0u32), this.unk_248_addr() as usize, 1);
         abi_call5!(
             0x800C_8F20,
-            screen + 0x70,
+            layout,
             crate::platform::rel(0x807D_51D0u32),
             crate::platform::rel(0x807C_6A70u32),
             0x66,
@@ -293,7 +297,7 @@ pub unsafe fn fn_80612310(screen: usize) {
     // observed: Ghidra spells the test `countLeadingZeros(value - 1) >> 5`,
     // which is true only when `value == 1`.
     if value.wrapping_sub(1).leading_zeros() >> 5 != 0 {
-        vmethod1(screen + 0x208, 0x18, crate::platform::rel(0x8082_3C70));
+        vmethod1(screen + DDrawGame::OFFSET_STATE_MGR_VTABLE, 0x18, crate::platform::rel(0x8082_3C70));
     }
 }
 
@@ -319,9 +323,9 @@ pub unsafe fn fn_80612310(screen: usize) {
 /// # Confidence
 /// high - the call and the bit set are literal.
 pub unsafe fn fn_806123a0(screen: usize) {
-    abi_call3!(0x800C_92F0, screen + 0x70, 0, 0);
-    let pane = platform::read_u32(screen + 0x244) as usize;
-    platform::write_u8(pane + 0xBB, platform::read_u8(pane + 0xBB) | 1);
+    abi_call3!(0x800C_92F0, DDrawGame::at(screen).layout_addr() as usize, 0, 0);
+    let pane = LytPane::at(DDrawGame::at(screen).root_pane() as usize);
+    pane.set_flags_bb(pane.flags_bb() | 1);
 }
 
 /// Advances the draw screen when its layout is idle.
@@ -347,8 +351,8 @@ pub unsafe fn fn_806123a0(screen: usize) {
 /// # Confidence
 /// high - the guard, slot and descriptor are literal.
 pub unsafe fn fn_806123f0(screen: usize) {
-    if abi_call2!(0x800C_9610, screen + 0x70, 0xFFFF_FFFF) == 0 {
-        vmethod1(screen + 0x208, 0x18, crate::platform::rel(0x8082_3CB0));
+    if abi_call2!(0x800C_9610, DDrawGame::at(screen).layout_addr() as usize, 0xFFFF_FFFF) == 0 {
+        vmethod1(screen + DDrawGame::OFFSET_STATE_MGR_VTABLE, 0x18, crate::platform::rel(0x8082_3CB0));
     }
 }
 
@@ -375,8 +379,8 @@ pub unsafe fn fn_806123f0(screen: usize) {
 /// high - the call and the store are literal; the `+0x250` role is
 /// `// unknown:`.
 pub unsafe fn fn_80612460(screen: usize) {
-    abi_call2!(0x800C_9380, screen + 0x70, 1);
-    platform::write_u32(screen + 0x250, 0);
+    abi_call2!(0x800C_9380, DDrawGame::at(screen).layout_addr() as usize, 1);
+    DDrawGame::at(screen).set_unk_250(0);
 }
 
 /// Advances the draw screen and raises both of its flags.
@@ -403,10 +407,10 @@ pub unsafe fn fn_80612460(screen: usize) {
 /// # Confidence
 /// high - the guard, descriptor and both stores are literal.
 pub unsafe fn fn_806124f0(screen: usize) {
-    if abi_call2!(0x800C_9610, screen + 0x70, 0xFFFF_FFFF) == 0 {
-        vmethod1(screen + 0x208, 0x18, crate::platform::rel(0x8082_3C70));
-        platform::write_u8(screen + 0x24D, 1);
-        platform::write_u8(screen + 0x24E, 0);
+    if abi_call2!(0x800C_9610, DDrawGame::at(screen).layout_addr() as usize, 0xFFFF_FFFF) == 0 {
+        vmethod1(screen + DDrawGame::OFFSET_STATE_MGR_VTABLE, 0x18, crate::platform::rel(0x8082_3C70));
+        DDrawGame::at(screen).set_exit_done(1);
+        DDrawGame::at(screen).set_visible(0);
     }
 }
 

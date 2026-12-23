@@ -1,0 +1,40 @@
+{
+  "name": "dfukidashiInfo_c",
+  "base": null,
+  "size": 900,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 872,
+      "size": 4,
+      "type": "i32",
+      "name": "kind",
+      "note": "kind the slot shows"
+    },
+    {
+      "offset": 876,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_36c",
+      "note": "copied from +0x370 when the slot is re-triggered"
+    },
+    {
+      "offset": 880,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_370"
+    },
+    {
+      "offset": 892,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_37c"
+    },
+    {
+      "offset": 897,
+      "size": 1,
+      "type": "u8",
+      "name": "active"
+    }
+  ]
+}

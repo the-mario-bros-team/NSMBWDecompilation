@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DHbmManage, DResetManage, EGGCoreController};
 use crate::game::worldmap::*;
 
 
@@ -35,26 +36,44 @@ use crate::game::worldmap::*;
 /// medium - every store and call is literal; the meaning of `arg` and of the
 /// six `0x8008F140` records is inferred from the loader in [`fn_80109480`].
 pub unsafe fn fn_80109350(object: usize, arg: u32) -> usize {
-    platform::write_u32(object, arg);
-    for offset in [0x04usize, 0x18, 0x2C, 0x40, 0x54, 0x68] {
+    let hbm = DHbmManage::at(object);
+    hbm.set_heap(arg);
+    for offset in [
+        DHbmManage::OFFSET_ARC_REQUEST,
+        DHbmManage::OFFSET_SPEAKER_REQUEST,
+        DHbmManage::OFFSET_MESSAGE_REQUEST,
+        DHbmManage::OFFSET_CONFIG_REQUEST,
+        DHbmManage::OFFSET_ICON_REQUEST,
+        DHbmManage::OFFSET_SOUND_REQUEST,
+    ] {
         platform::call1(FUN_8008F140, (object + offset) as u32);
     }
     let initial_timer = platform::read_u32(R2_5E00_ZERO);
-    for offset in [0x7Cusize, 0x80, 0x84, 0x88, 0x8C, 0x90, 0x94, 0x98, 0x9C] {
+    for offset in [
+        DHbmManage::OFFSET_ICON_RESOURCE,
+        DHbmManage::OFFSET_SOUND_DATA,
+        DHbmManage::OFFSET_SOUND_BUFFER,
+        DHbmManage::OFFSET_ARC_PATH,
+        DHbmManage::OFFSET_SPEAKER_PATH,
+        DHbmManage::OFFSET_MESSAGE_PATH,
+        DHbmManage::OFFSET_CONFIG_PATH,
+        DHbmManage::OFFSET_ICON_PATH,
+        DHbmManage::OFFSET_SOUND_PATH,
+    ] {
         platform::write_u32(object + offset, 0);
     }
-    platform::write_u32(object + 0x1D0, 0);
-    platform::write_u32(object + 0x1D4, 0);
-    platform::write_u32(object + 0x1D8, 8);
-    platform::write_u32(object + 0x1DC, 0);
-    platform::write_u32(object + 0x1E0, initial_timer);
-    platform::write_u32(object + 0x1E4, 0);
-    platform::write_u32(object + 0x1E8, 0);
-    platform::write_u32(object + 0x1EC, 0);
-    platform::write_u32(object + 0x1F0, 0);
+    hbm.set_state(0);
+    hbm.set_reset_request(0);
+    hbm.set_forbid_flags(8);
+    hbm.set_icon_start_tick(0);
+    hbm.set_icon_alpha(f32::from_bits(initial_timer));
+    hbm.set_open_callback(0);
+    hbm.set_return_callback(0);
+    hbm.set_reset_callback(0);
+    hbm.set_saved_audio_state(0);
     crate::platform::in_frame(0x8010_9950, || fn_80109950(object));
     fn_80109a40(object);
-    platform::call3(FUN_800046B4, (object + 0x120) as u32, 0, 0xB0);
+    platform::call3(FUN_800046B4, hbm.idle_kpad_addr(), 0, 0xB0);
     crate::platform::in_frame(0x8010_9A50, || fn_80109a50(object));
     fn_80109ad0(object);
     fn_80109ae0(object);
@@ -62,7 +81,7 @@ pub unsafe fn fn_80109350(object: usize, arg: u32) -> usize {
     fn_80109b00(object);
     fn_80109b10(object);
     let allocation = platform::call3(FUN_802B9270, 0x18700, arg, 0x20);
-    platform::write_u32(object + 0x84, allocation);
+    hbm.set_sound_buffer(allocation);
     object
 }
 
@@ -92,99 +111,95 @@ pub unsafe fn fn_80109350(object: usize, arg: u32) -> usize {
 /// medium - the handles and the guard are literal; the `+0x1F` slot is the only
 /// one that goes through the render-object builder, so its role is inferred.
 pub unsafe fn fn_80109480(object: usize) -> u32 {
-    if platform::read_u32(object + 0xA0) == 0 {
-        platform::write_u32(
-            object + 0xA0,
+    let hbm = DHbmManage::at(object);
+    if hbm.info_arc() == 0 {
+        hbm.set_info_arc(
             platform::call4(
                 FUN_8008F1B0,
-                (object + 0x04) as u32,
-                platform::read_u32(object + 0x88),
+                hbm.arc_request_addr(),
+                hbm.arc_path(),
                 0,
-                platform::read_u32(object),
+                hbm.heap(),
             ),
         );
     }
-    if platform::read_u32(object + 0xA4) == 0 {
-        platform::write_u32(
-            object + 0xA4,
+    if hbm.info_speaker_data() == 0 {
+        hbm.set_info_speaker_data(
             platform::call4(
                 FUN_8008F1B0,
-                (object + 0x18) as u32,
-                platform::read_u32(object + 0x8C),
+                hbm.speaker_request_addr(),
+                hbm.speaker_path(),
                 0,
-                platform::read_u32(object),
+                hbm.heap(),
             ),
         );
     }
-    if platform::read_u32(object + 0xA8) == 0 {
-        platform::write_u32(
-            object + 0xA8,
+    if hbm.info_message_data() == 0 {
+        hbm.set_info_message_data(
             platform::call4(
                 FUN_8008F1B0,
-                (object + 0x2C) as u32,
-                platform::read_u32(object + 0x90),
+                hbm.message_request_addr(),
+                hbm.message_path(),
                 0,
-                platform::read_u32(object),
+                hbm.heap(),
             ),
         );
     }
-    if platform::read_u32(object + 0xAC) == 0 {
-        platform::write_u32(
-            object + 0xAC,
+    if hbm.info_config_data() == 0 {
+        hbm.set_info_config_data(
             platform::call4(
                 FUN_8008F1B0,
-                (object + 0x40) as u32,
-                platform::read_u32(object + 0x94),
+                (object + DHbmManage::OFFSET_CONFIG_REQUEST) as u32,
+                hbm.config_path(),
                 0,
-                platform::read_u32(object),
+                hbm.heap(),
             ),
         );
-        platform::write_u32(object + 0xC8, platform::read_u32(object + 0x44));
+        hbm.set_info_config_size(hbm.config_file_size());
     }
-    if platform::read_u32(object + 0x7C) == 0 {
+    if hbm.icon_resource() == 0 {
         let loaded = platform::call4(
             FUN_8008F1B0,
-            (object + 0x54) as u32,
-            platform::read_u32(object + 0x98),
+            hbm.icon_request_addr(),
+            hbm.icon_path(),
             0,
-            platform::read_u32(object),
+            hbm.heap(),
         );
         if loaded != 0 {
             let mut record = crate::platform::GuestLocal::new( [0u32; 2]);
             record[0] = loaded;
             let handle = platform::call2(FUN_8023A010, record.as_mut_ptr() as u32, 0);
-            platform::write_u32(object + 0x7C, handle);
-            platform::call1(FUN_8023ECE0, (object + 0x7C) as u32);
+            hbm.set_icon_resource(handle);
+            platform::call1(FUN_8023ECE0, (object + DHbmManage::OFFSET_ICON_RESOURCE) as u32);
         }
     }
-    if platform::read_u32(object + 0x80) == 0 {
-        platform::write_u32(
-            object + 0x80,
+    if hbm.sound_data() == 0 {
+        hbm.set_sound_data(
             platform::call4(
                 FUN_8008F1B0,
-                (object + 0x68) as u32,
-                platform::read_u32(object + 0x9C),
+                hbm.sound_request_addr(),
+                hbm.sound_path(),
                 0,
-                platform::read_u32(object),
+                hbm.heap(),
             ),
         );
     }
     let mut ready = false;
-    if platform::read_u32(object + 0xA0) != 0
-        && platform::read_u32(object + 0xA4) != 0
-        && platform::read_u32(object + 0xA8) != 0
-        && platform::read_u32(object + 0xAC) != 0
-        && platform::read_u32(object + 0x7C) != 0
-        && platform::read_u32(object + 0x80) != 0
+    if hbm.info_arc() != 0
+        && hbm.info_speaker_data() != 0
+        && hbm.info_message_data() != 0
+        && hbm.info_config_data() != 0
+        && hbm.icon_resource() != 0
+        && hbm.sound_data() != 0
     {
         ready = true;
     }
     if ready {
-        platform::call1(FUN_80174E10, (object + 0xA0) as u32);
+        platform::call1(FUN_80174E10, (object + DHbmManage::OFFSET_INFO_ARC) as u32);
         platform::call3(
             FUN_801750E0,
-            platform::read_u32(object + 0x80),
-            platform::read_u32(object + 0x84),
+            hbm.sound_data(),
+            hbm.sound_buffer(),
             0x18700,
         );
         platform::call1(FUN_80174FD0, 1);
@@ -195,7 +210,7 @@ pub unsafe fn fn_80109480(object: usize) -> u32 {
             platform::read_u8(SDA_53D7_MODE_B) as u32,
             platform::read_u8(SDA_53D6_MODE_C) as u32,
         );
-        platform::write_u32(object + 0x1D0, 1);
+        hbm.set_state(1);
     }
     if ready {
         1
@@ -230,22 +245,23 @@ pub unsafe fn fn_80109480(object: usize) -> u32 {
 /// its `r3` is used as a boolean, and `0x80109B20`/`0x80109C80` are printed
 /// without the actor argument they still receive in `r3`.
 pub unsafe fn fn_80109660(object: usize) {
-    if platform::read_i32(object + 0x1D0) == 3 {
+    let hbm = DHbmManage::at(object);
+    if hbm.state() == 3 {
         crate::platform::in_frame(0x8010_9C80, || fn_80109c80(object));
     }
-    if platform::read_i32(object + 0x1D0) == 1 {
+    if hbm.state() == 1 {
         crate::platform::in_frame(0x8010_A0F0, || fn_8010a0f0(object));
         if crate::platform::in_frame(0x8010_9C00, || fn_80109c00()) != 0 {
-            let flags = platform::read_u32(object + 0x1D8);
+            let flags = hbm.forbid_flags();
             if flags == 0 {
                 fn_8010a010(object);
-                platform::write_u32(object + 0x1D0, 3);
+                hbm.set_state(3);
             } else if flags & 0xD == 0 {
                 crate::platform::in_frame(0x8010_9E70, || fn_80109e70(object));
             }
         }
     }
-    if platform::read_i32(object + 0x1D0) == 2
+    if hbm.state() == 2
         && platform::call1(FUN_80107850, platform::read_u32(SDA_53E8_LOAD_STATE)) == 0
     {
         crate::platform::in_frame(0x8010_9B20, || fn_80109b20(object as u32));
@@ -278,7 +294,8 @@ pub unsafe fn fn_80109660(object: usize) {
 /// high - the state guard, the block initialisation and the three calls are
 /// literal.
 pub unsafe fn fn_80109730(object: usize) {
-    if platform::read_i32(object + 0x1D0) == 2 {
+    let hbm = DHbmManage::at(object);
+    if hbm.state() == 2 {
         let mut command = crate::platform::GuestLocal::new( [0u32; 5]);
         command[0] = 0xFFFF_FFFF;
         platform::call1(FUN_801092E0, command.as_mut_ptr() as u32);
@@ -313,35 +330,36 @@ pub unsafe fn fn_80109730(object: usize) {
 /// medium - every store is literal; the region table layout (six halfwords per
 /// entry at `0x803504E0`, selected by the `r13 - 0x4778` index) is inferred.
 pub unsafe fn fn_80109950(object: usize) {
-    platform::call3(FUN_800046B4, (object + 0xA0) as u32, 0, 0x40);
-    platform::write_u32(object + 0xA0, 0);
-    platform::write_u32(object + 0xA4, 0);
-    platform::write_u32(object + 0xA8, 0);
-    platform::write_u32(object + 0xAC, 0);
-    let allocation = platform::call3(FUN_802B9270, 0x80000, platform::read_u32(object), 4);
+    let hbm = DHbmManage::at(object);
+    platform::call3(FUN_800046B4, (object + DHbmManage::OFFSET_INFO_ARC) as u32, 0, 0x40);
+    hbm.set_info_arc(0);
+    hbm.set_info_speaker_data(0);
+    hbm.set_info_message_data(0);
+    hbm.set_info_config_data(0);
+    let allocation = platform::call3(FUN_802B9270, 0x80000, hbm.heap(), 4);
     let one = platform::read_u32(R2_5DFC_ONE);
-    platform::write_u32(object + 0xB0, allocation);
-    platform::write_u32(object + 0xCC, 0x80000);
-    platform::write_u32(object + 0xDC, 0);
-    platform::write_u32(object + 0xB4, 0);
-    platform::write_u32(object + 0x1E4, 0);
-    platform::write_u32(object + 0x1E8, 0);
-    platform::write_u32(object + 0x1EC, 0);
-    platform::write_u32(object + 0xB8, 0);
-    platform::write_u32(object + 0xBC, 0);
-    platform::write_u32(object + 0xC0, 0);
-    platform::write_u32(object + 0xC4, 0);
-    platform::write_u32(object + 0xC8, 0);
-    platform::write_u32(object + 0xD0, one);
+    hbm.set_info_work_mem(allocation);
+    hbm.set_info_work_mem_size(0x80000);
+    hbm.set_info_unk_3c(0);
+    hbm.set_info_unk_14(0);
+    hbm.set_open_callback(0);
+    hbm.set_return_callback(0);
+    hbm.set_reset_callback(0);
+    hbm.set_info_unk_18(0);
+    hbm.set_info_language(0);
+    hbm.set_info_unk_20(0);
+    hbm.set_info_unk_24(0);
+    hbm.set_info_config_size(0);
+    hbm.set_info_unk_30(one);
     // observed 0x801099F4: `mulli r5,r6,12` + `lhzx r0,r3,r5` - the region
     // index is scaled in 32 bits, so truncate before widening.
     let region = platform::read_i32(SDA_4778_REGION) as u32 as usize;
     let total = platform::read_u16(G_803504E0_REGION_TABLE) as u32;
     let current = platform::read_u16(G_803504E0_REGION_TABLE + region * 12) as u32;
-    platform::write_u32(object + 0xD8, one);
+    hbm.set_info_unk_38(one);
     let fraction = (u32_as_double(current, R2_5DF8_TWO52) as f32)
         / (u32_as_double(total, R2_5DF8_TWO52) as f32);
-    write_f32(object + 0xD4, fraction);
+    hbm.set_info_unk_34(fraction);
 }
 
 /// Copies one status word to `+0xBC` and posts the message-bank request.
@@ -369,8 +387,9 @@ pub unsafe fn fn_80109950(object: usize) {
 /// Ghidra's signed rendering of `0x802F4AC8`, and the five-byte stride is
 /// inferred from the `* 4 + index` arithmetic.
 pub unsafe fn fn_80109a50(object: usize) {
+    let hbm = DHbmManage::at(object);
     let bank = call0_u32(FUN_800B4610) & 0xFF;
-    platform::write_u32(object + 0xBC, bank);
+    hbm.set_info_language(bank);
     platform::call5(
         FUN_802E16E8,
         G_80374_950 as u32,
@@ -379,7 +398,7 @@ pub unsafe fn fn_80109a50(object: usize) {
         4,
         bank * 4 + bank + TABLE_802F4AC8 as u32,
     );
-    platform::write_u32(object + 0x88, G_80374_950 as u32);
+    hbm.set_arc_path(G_80374_950 as u32);
 }
 
 /// Clears the `0x40`-byte scratch block at `+0xE0`.
@@ -403,7 +422,7 @@ pub unsafe fn fn_80109a50(object: usize) {
 /// # Confidence
 /// high - the memset call is the whole body.
 pub unsafe fn fn_80109a40(object: usize) {
-    platform::call3(FUN_800046B4, (object + 0xE0) as u32, 0, 0x40);
+    platform::call3(FUN_800046B4, DHbmManage::at(object).controller_data_addr(), 0, 0x40);
 }
 
 /// Stores the `HomeButton2_SpeakerSe.arc` name pointer at `+0x8C`.
@@ -427,7 +446,7 @@ pub unsafe fn fn_80109a40(object: usize) {
 /// # Confidence
 /// high - the string address is the only statement.
 pub unsafe fn fn_80109ad0(object: usize) {
-    platform::write_u32(object + 0x8C, STR_80322230_SPEAKER_SE as u32);
+    DHbmManage::at(object).set_speaker_path(STR_80322230_SPEAKER_SE as u32);
 }
 
 /// Stores the `HomeButton2_home.csv` name pointer at `+0x90`.
@@ -439,7 +458,7 @@ pub unsafe fn fn_80109ad0(object: usize) {
 /// # Confidence
 /// high - the string address is the only statement.
 pub unsafe fn fn_80109ae0(object: usize) {
-    platform::write_u32(object + 0x90, STR_8032224C_HOME_CSV as u32);
+    DHbmManage::at(object).set_message_path(STR_8032224C_HOME_CSV as u32);
 }
 
 /// Stores the `HomeButton2_config.txt` name pointer at `+0x94`.
@@ -451,7 +470,7 @@ pub unsafe fn fn_80109ae0(object: usize) {
 /// # Confidence
 /// high - the string address is the only statement.
 pub unsafe fn fn_80109af0(object: usize) {
-    platform::write_u32(object + 0x94, STR_80322264_CONFIG_TXT as u32);
+    DHbmManage::at(object).set_config_path(STR_80322264_CONFIG_TXT as u32);
 }
 
 /// Stores the `HomeButton2_HomeBtnIcon.brtex` pointer at `+0x98`.
@@ -463,7 +482,7 @@ pub unsafe fn fn_80109af0(object: usize) {
 /// # Confidence
 /// high - the string address is the only statement.
 pub unsafe fn fn_80109b00(object: usize) {
-    platform::write_u32(object + 0x98, STR_8032227C_BTN_ICON as u32);
+    DHbmManage::at(object).set_icon_path(STR_8032227C_BTN_ICON as u32);
 }
 
 /// Stores the `HomeButton2_HomeButtonSe.arc` pointer at `+0x9C`.
@@ -475,7 +494,7 @@ pub unsafe fn fn_80109b00(object: usize) {
 /// # Confidence
 /// high - the string address is the only statement.
 pub unsafe fn fn_80109b10(object: usize) {
-    platform::write_u32(object + 0x9C, STR_8032229C_BUTTON_SE as u32);
+    DHbmManage::at(object).set_sound_path(STR_8032229C_BUTTON_SE as u32);
 }
 
 /// Refreshes the four status entries from the `0x80377C88` table.
@@ -508,23 +527,24 @@ pub unsafe fn fn_80109b10(object: usize) {
 pub unsafe fn fn_80109b20(param_1: u32) {
     let base = param_1 as usize;
     for index in 0..4usize {
-        let entry = base + index * 0x10;
+        // One `{kpad, x, y, device}` record of the controller data.
+        let entry = base + DHbmManage::OFFSET_CONTROLLER_DATA + index * 0x10;
         let mut state = crate::platform::GuestLocal::new( [0u32; 2]);
         let handle = platform::call2(FUN_801E0F40, index as u32, state.as_mut_ptr() as u32);
-        platform::write_u32(entry + 0xEC, if state[0] == 2 { 0 } else { state[0] });
+        platform::write_u32(entry + 0xC, if state[0] == 2 { 0 } else { state[0] });
         if handle == 0xFFFF_FFFF {
-            platform::write_u32(entry + 0xE0, 0);
+            platform::write_u32(entry, 0);
         } else {
             let slot = platform::read_u32(
                 G_80377C88_SLOT_TABLE + index * 4,
             ) as usize;
-            if platform::read_i32(slot + 0xB18) < 1 {
-                platform::write_u32(entry + 0xE0, (base + 0x120) as u32);
+            if EGGCoreController::at(slot).status_count() < 1 {
+                platform::write_u32(entry, DHbmManage::at(base).idle_kpad_addr());
             } else {
-                platform::write_u32(entry + 0xE0, (slot + 0x18) as u32);
-                if platform::read_u8(slot + 0x76) as i8 > 0 {
-                    platform::write_u32(entry + 0xE4, platform::read_u32(slot + 0x38));
-                    platform::write_u32(entry + 0xE8, platform::read_u32(slot + 0x3C));
+                platform::write_u32(entry, EGGCoreController::at(slot).status_addr());
+                if EGGCoreController::at(slot).status_dpd_valid() as i8 > 0 {
+                    platform::write_u32(entry + 4, EGGCoreController::at(slot).status_pos_x());
+                    platform::write_u32(entry + 8, EGGCoreController::at(slot).status_pos_y());
                 }
             }
         }
@@ -593,9 +613,10 @@ pub unsafe fn fn_80109c00() -> u32 {
 /// medium - the callback test is printed as a bare `code **` call; the order
 /// and every argument are literal.
 pub unsafe fn fn_80109c80(object: usize) {
+    let hbm = DHbmManage::at(object);
     platform::call0(FUN_80174F30);
     crate::platform::in_frame(0x8010_A030, || fn_8010a030());
-    let callback = platform::read_u32(object + 0x1E4);
+    let callback = hbm.open_callback();
     if callback != 0 {
         platform::call0(callback as usize);
     }
@@ -604,10 +625,10 @@ pub unsafe fn fn_80109c80(object: usize) {
     }
     fn_8010a010(object);
     platform::call0(FUN_80109260);
-    platform::write_u32(object + 0x1F0, call0_u32(FUN_8016F660));
+    hbm.set_saved_audio_state(call0_u32(FUN_8016F660));
     platform::call1(FUN_8016F640, 0);
     platform::call1(FUN_801BE2F0, 1);
-    platform::write_u32(object + 0x1D0, 2);
+    hbm.set_state(2);
 }
 
 /// Polls the animation bank and raises the load-step completion callbacks.
@@ -638,16 +659,17 @@ pub unsafe fn fn_80109c80(object: usize) {
 /// medium - every branch and store is literal; the `+0x1D4` branch kinds and
 /// the `+0x209` flag are not named by the export.
 pub unsafe fn fn_80109d10(object: usize) {
+    let hbm = DHbmManage::at(object);
     platform::call0(FUN_80175140);
-    let progress = platform::call1(FUN_80174F60, (object + 0xE0) as u32) as i32;
+    let progress = platform::call1(FUN_80174F60, hbm.controller_data_addr()) as i32;
     if progress < 0 {
         return;
     }
     let mut completed = false;
-    if platform::read_i32(object + 0x1D4) == 0 {
+    if hbm.reset_request() == 0 {
         if progress == 0 {
             completed = true;
-            let callback = platform::read_u32(object + 0x1E8);
+            let callback = hbm.return_callback();
             if callback != 0 {
                 platform::call0(callback as usize);
             }
@@ -656,7 +678,7 @@ pub unsafe fn fn_80109d10(object: usize) {
             let hbm = crate::platform::guest_fn!(FUN_80107F10, fn() -> u32)();
             platform::call1(FUN_80108380, hbm);
             completed = true;
-            let callback = platform::read_u32(object + 0x1EC);
+            let callback = DHbmManage::at(object).reset_callback();
             if callback != 0 {
                 platform::call0(callback as usize);
             }
@@ -665,7 +687,7 @@ pub unsafe fn fn_80109d10(object: usize) {
             let hbm = crate::platform::guest_fn!(FUN_80107F10, fn() -> u32)();
             platform::call1(FUN_80108390, hbm);
             completed = true;
-            let callback = platform::read_u32(object + 0x1EC);
+            let callback = DHbmManage::at(object).reset_callback();
             if callback != 0 {
                 platform::call0(callback as usize);
             }
@@ -678,7 +700,7 @@ pub unsafe fn fn_80109d10(object: usize) {
             }
         }
     } else {
-        if platform::read_i32(object + 0x1D4) == 1 {
+        if hbm.reset_request() == 1 {
             // observed: the instance 0x80107F10 returns is still in r3 for the setter.
             let hbm = crate::platform::guest_fn!(FUN_80107F10, fn() -> u32)();
             platform::call1(FUN_801083A0, hbm);
@@ -687,7 +709,7 @@ pub unsafe fn fn_80109d10(object: usize) {
             let hbm = crate::platform::guest_fn!(FUN_80107F10, fn() -> u32)();
             platform::call1(FUN_801083B0, hbm);
         }
-        platform::write_u32(object + 0x1D4, 0);
+        hbm.set_reset_request(0);
         completed = true;
     }
     if completed {
@@ -695,8 +717,8 @@ pub unsafe fn fn_80109d10(object: usize) {
             platform::call1(FUN_801EE150, index);
         }
         platform::call0(FUN_801092A0);
-        platform::call1(FUN_8016F640, platform::read_u32(object + 0x1F0));
-        platform::write_u32(object + 0x1D0, 1);
+        platform::call1(FUN_8016F640, hbm.saved_audio_state());
+        hbm.set_state(1);
     }
 }
 
@@ -723,9 +745,10 @@ pub unsafe fn fn_80109d10(object: usize) {
 /// # Confidence
 /// high - the guard, the timer read and the constant store are literal.
 pub unsafe fn fn_80109e70(object: usize) {
-    if platform::read_u32(object + 0x1DC) == 0 {
-        platform::write_u32(object + 0x1DC, call0_u32(FUN_801B5FA0));
-        platform::write_u32(object + 0x1E0, platform::read_u32(R2_5E00_ZERO));
+    let hbm = DHbmManage::at(object);
+    if hbm.icon_start_tick() == 0 {
+        hbm.set_icon_start_tick(call0_u32(FUN_801B5FA0));
+        hbm.set_icon_alpha(f32::from_bits(platform::read_u32(R2_5E00_ZERO)));
     }
 }
 
@@ -756,11 +779,12 @@ pub unsafe fn fn_80109e70(object: usize) {
 /// medium - the branch ladder and the clamps are literal; the constant roles
 /// are read from `main.elf`, and the curve is described rather than named.
 pub unsafe fn fn_80109ec0(object: usize) {
-    if platform::read_u32(object + 0x1DC) == 0 {
+    let hbm = DHbmManage::at(object);
+    if hbm.icon_start_tick() == 0 {
         return;
     }
     let now = call0_u32(FUN_801B5FA0);
-    let elapsed = now.wrapping_sub(platform::read_u32(object + 0x1DC));
+    let elapsed = now.wrapping_sub(hbm.icon_start_tick());
     let ticks = elapsed / (platform::read_u32(BUS_CLOCK_HZ) / 4000);
     let zero = read_f32(R2_5E00_ZERO);
     let one = read_f32(R2_5DFC_ONE);
@@ -773,7 +797,7 @@ pub unsafe fn fn_80109ec0(object: usize) {
                     finished = true;
                 } else {
                     let value = one - read_f32(R2_5DC8_0_004) * (step_time - read_f32(R2_5DC4_1250));
-                    write_f32(object + 0x1E0, value);
+                    hbm.set_icon_alpha(value);
                     let mut clamped = zero;
                     if zero <= value {
                         clamped = value;
@@ -781,14 +805,14 @@ pub unsafe fn fn_80109ec0(object: usize) {
                             clamped = one;
                         }
                     }
-                    write_f32(object + 0x1E0, clamped);
+                    hbm.set_icon_alpha(clamped);
                 }
             } else {
-                write_f32(object + 0x1E0, one);
+                hbm.set_icon_alpha(one);
             }
         } else {
             let value = read_f32(R2_5DC8_0_004) * step_time;
-            write_f32(object + 0x1E0, value);
+            hbm.set_icon_alpha(value);
             let mut clamped = zero;
             if zero <= value {
                 clamped = value;
@@ -796,7 +820,7 @@ pub unsafe fn fn_80109ec0(object: usize) {
                     clamped = one;
                 }
             }
-            write_f32(object + 0x1E0, clamped);
+            hbm.set_icon_alpha(clamped);
         }
     } else {
         finished = true;
@@ -827,8 +851,9 @@ pub unsafe fn fn_80109ec0(object: usize) {
 /// # Confidence
 /// high - both stores are literal.
 pub unsafe fn fn_8010a010(object: usize) {
-    platform::write_u32(object + 0x1DC, 0);
-    platform::write_u32(object + 0x1E0, platform::read_u32(R2_5E00_ZERO));
+    let hbm = DHbmManage::at(object);
+    hbm.set_icon_start_tick(0);
+    hbm.set_icon_alpha(f32::from_bits(platform::read_u32(R2_5E00_ZERO)));
 }
 
 /// Releases the four status entries.
@@ -895,20 +920,20 @@ pub unsafe fn fn_8010a0f0(object: usize) {
             active = true;
         }
     }
-    update_state_bit(object, 0x1D8, 1, active);
+    update_state_bit(object, DHbmManage::OFFSET_FORBID_FLAGS, 1, active);
     let step = platform::call1(FUN_80107850, platform::read_u32(SDA_53E8_LOAD_STATE));
-    update_state_bit(object, 0x1D8, 2, step != 0);
+    update_state_bit(object, DHbmManage::OFFSET_FORBID_FLAGS, 2, step != 0);
     let display = call0_u32(FUN_80107F10) as usize;
-    let first = platform::read_i32(display + 0xC);
-    let second = platform::read_i32(display + 0x8);
+    let first = DResetManage::at(display).unk_0c();
+    let second = DResetManage::at(display).unk_08();
     let visible = first == 1 || second == 1 || first == 5 || second == 5;
-    update_state_bit(object, 0x1D8, 4, visible);
+    update_state_bit(object, DHbmManage::OFFSET_FORBID_FLAGS, 4, visible);
     let manager = platform::read_u32(SDA_5240_MANAGER) as usize;
     let slot_value = vcall0(manager, 0x10);
-    update_state_bit(object, 0x1D8, 0x10, slot_value != 1);
+    update_state_bit(object, DHbmManage::OFFSET_FORBID_FLAGS, 0x10, slot_value != 1);
     let mode = platform::read_u16(SDA_6F4E_MODE);
     let mode7 = mode == 7 && platform::read_u32(G_80315B98_MODE7) != 0;
-    update_state_bit(object, 0x1D8, 0x80, mode == 6 || mode7);
+    update_state_bit(object, DHbmManage::OFFSET_FORBID_FLAGS, 0x80, mode == 6 || mode7);
 }
 
 /// Fills and submits a scratch render record.
@@ -988,7 +1013,7 @@ pub unsafe fn fn_80109780() {
 /// `0xFFFFFF00 | alpha` value used here.
 pub unsafe fn fn_801097f0(this: usize) {
     let inset = read_f32(W103_R2_5E00);
-    let fade = read_f32(this + 0x1E0);
+    let fade = DHbmManage::at(this).icon_alpha();
     if inset < fade {
         let alpha = w100_call_f64(
             W100_FUN_802DCC4C,
@@ -1024,7 +1049,7 @@ pub unsafe fn fn_801097f0(this: usize) {
 
         platform::call3(W111_FUN_802C17E0, 0, 1, 0);
 
-        descriptor[1] = platform::read_u32(this + 0x7C);
+        descriptor[1] = DHbmManage::at(this).icon_resource();
         platform::call2(
             W111_FUN_802C2300,
             descriptor.as_mut_ptr().add(1) as u32,

@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DDylDynamicNameT, MDvdToMainRam};
 use crate::game::stage::*;
 
 
@@ -62,7 +63,7 @@ pub unsafe fn ddyl_slot_finish() -> u32 {
     if handle == 0 {
         return 1;
     }
-    if read_u8(handle as usize + 8) == 0 {
+    if MDvdToMainRam::at(handle as usize).done() == 0 {
         return 0;
     }
     platform::call1(DDYL_LOADER_RELEASE, handle);
@@ -138,8 +139,9 @@ pub unsafe fn ddyl_resource_table_build(count: u32, entries: usize, extra: u32, 
     let extra_count = extra as i32;
     while index < extra_count {
         let descriptor = entries + index as usize * 8;
-        let id = read_u16(descriptor) as usize;
-        let name = read_u32(descriptor + 4);
+        let entry = DDylDynamicNameT::at(descriptor);
+        let id = entry.profile() as usize;
+        let name = entry.name();
         if name != 0 {
             let mut probe = 0i32;
             while probe < count as i32 {

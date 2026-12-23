@@ -1,0 +1,15 @@
+{
+  "name": "m2dAnmGroup_c",
+  "base": null,
+  "size": 40,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "frame_ctrl",
+      "note": "m2d::FrameCtrl_c driving the group"
+    }
+  ]
+}

@@ -10,6 +10,7 @@ pub use from_actor::*;
 /// The functions that came from `src/game/actor.rs`.
 mod from_actor {
     use crate::game::actor::*;
+    use crate::game::layouts::{TexQuadBubble, TexQuadSparks};
 
 
 // ===========================================================================
@@ -62,6 +63,7 @@ pub unsafe fn init_150_node_array(
     arg_b: u32,
 ) -> u32 {
     // observed 0x80008474: `bl 0x80007510`, a 4-byte thunk to 0x80164FD0.
+    let quads = TexQuadSparks::at(this);
     let mut local = crate::platform::GuestLocal::new( [0u32; 2]);
     if call3(FN_80164FD0, this as u32, arg_b, 0) == 0 {
         return 0;
@@ -70,7 +72,7 @@ pub unsafe fn init_150_node_array(
     // observed 0x80008488..0x80008498: load *point, then
     // `0x802C7C70(this+8, &local, 0, 0, 1, 1)`.
     local[0] = platform::read_u32(point);
-    call6(FN_802C7C70, (this + 8) as u32, local.as_mut_ptr() as u32, 0, 0, 1, 1);
+    call6(FN_802C7C70, quads.tex_obj_addr(), local.as_mut_ptr() as u32, 0, 0, 1, 1);
 
     // observed 0x800084E8: branch on the signed pose index.
     if pose < 0 {
@@ -83,17 +85,18 @@ pub unsafe fn init_150_node_array(
 
     // observed 0x80008478..0x800084B4: the zero word comes from 0x8042B0A0.
     let zero = read_f32(ZERO_F32_A);
-
-    // The compiled loop body is unrolled 8x (`iVar2 += 0x60`, `iVar4 += 0x20`,
-    // `iVar6 += 8`) with a six-entry peeled tail after the 18 iterations.
+    let vectors = quads.unk_580_addr() as usize;
+    let floats_328 = quads.unk_328_addr() as usize;
+    let floats_d0 = quads.unk_d0_addr() as usize;
+    let bytes_38 = quads.unk_38_addr() as usize;
     let mut i = 0;
     while i < 150 {
-        write_f32(this + 0x580 + i * 12, zero);
-        write_f32(this + 0x584 + i * 12, zero);
-        write_f32(this + 0x588 + i * 12, zero);
-        write_f32(this + 0x328 + i * 4, zero);
-        write_f32(this + 0xd0 + i * 4, zero);
-        platform::write_u8(this + 0x38 + i, 0);
+        write_f32(vectors + i * 12, zero);
+        write_f32(vectors + i * 12 + 4, zero);
+        write_f32(vectors + i * 12 + 8, zero);
+        write_f32(floats_328 + i * 4, zero);
+        write_f32(floats_d0 + i * 4, zero);
+        platform::write_u8(bytes_38 + i, 0);
         i += 1;
     }
 
@@ -154,13 +157,14 @@ pub unsafe fn init_500_node_array(
     arg_b: u32,
 ) -> u32 {
     // observed 0x800099FC: `bl 0x80007510` (thunk to 0x80164FD0).
+    let quads = TexQuadBubble::at(this);
     let mut local = crate::platform::GuestLocal::new( [0u32; 2]);
     if call3(FN_80164FD0, this as u32, arg_b, 0) == 0 {
         return 0;
     }
 
     local[0] = platform::read_u32(point);
-    call6(FN_802C7C70, (this + 8) as u32, local.as_mut_ptr() as u32, 0, 0, 1, 1);
+    call6(FN_802C7C70, quads.tex_obj_addr(), local.as_mut_ptr() as u32, 0, 0, 1, 1);
 
     if pose < 0 {
         call3(FN_8016A2A0, this as u32, 0, arg_a);
@@ -172,22 +176,29 @@ pub unsafe fn init_500_node_array(
 
     let zero = read_f32(ZERO_F32_A);
     let colour = platform::read_u32(NODE_COLOR_U32);
-
+    let vectors = quads.unk_4678_addr() as usize;
+    let floats_3ea8 = quads.unk_3ea8_addr() as usize;
+    let floats_36d8 = quads.unk_36d8_addr() as usize;
+    let floats_1f68 = quads.unk_1f68_addr() as usize;
+    let floats_fc8 = quads.unk_fc8_addr() as usize;
+    let colours_a = quads.color_a_addr() as usize;
+    let colours_b = quads.color_b_addr() as usize;
+    let halves_5de8 = quads.unk_5de8_addr() as usize;
+    let bytes_61d0 = quads.unk_61d0_addr() as usize;
     let mut i = 0;
     while i < 500 {
-        write_f32(this + 0x4678 + i * 12, zero);
-        write_f32(this + 0x467C + i * 12, zero);
-        write_f32(this + 0x4680 + i * 12, zero);
-        write_f32(this + 0x3EA8 + i * 4, zero);
-        write_f32(this + 0x36D8 + i * 4, zero);
-        write_f32(this + 0x1F68 + i * 4, zero);
-        // A VEC2 per quad: `stfs` at +0xFC8 and +0xFCC, stride 8 (0x80009AD8).
-        write_f32(this + 0x0FC8 + i * 8, zero);
-        write_f32(this + 0x0FCC + i * 8, zero);
-        platform::write_u32(this + 0x2738 + i * 4, colour);
-        platform::write_u32(this + 0x2F08 + i * 4, colour);
-        platform::write_u16(this + 0x5DE8 + i * 2, 0);
-        platform::write_u8(this + 0x61D0 + i, 0);
+        write_f32(vectors + i * 12, zero);
+        write_f32(vectors + i * 12 + 4, zero);
+        write_f32(vectors + i * 12 + 8, zero);
+        write_f32(floats_3ea8 + i * 4, zero);
+        write_f32(floats_36d8 + i * 4, zero);
+        write_f32(floats_1f68 + i * 4, zero);
+        write_f32(floats_fc8 + i * 8, zero);
+        write_f32(floats_fc8 + i * 8 + 4, zero);
+        platform::write_u32(colours_a + i * 4, colour);
+        platform::write_u32(colours_b + i * 4, colour);
+        platform::write_u16(halves_5de8 + i * 2, 0);
+        platform::write_u8(bytes_61d0 + i, 0);
         i += 1;
     }
 
@@ -200,6 +211,7 @@ pub use from_path::*;
 /// The functions that came from `src/game/path.rs`.
 mod from_path {
     use crate::game::path::*;
+    use crate::game::layouts::{Bmdl, RtexKinokoKuki, RtexLine, RtexMovePipe};
 
 
 // ===========================================================================
@@ -238,7 +250,7 @@ mod from_path {
 /// medium - control flow and argument order are exact; the node API's meaning
 /// comes from its own pseudocode.
 pub unsafe fn fn_8000d190(this: usize, key: u32, value: u32) {
-    let manager = platform::read_u32(this + 4);
+    let manager = Bmdl::at(this).scn_obj();
 
     // observed 0x8000D1B8..0x8000D1F0: cast manager, keep it only if the
     // virtual "is instance" slot returns non-zero.
@@ -296,7 +308,7 @@ pub unsafe fn fn_8000d260(this: usize, param_2: u32, param_3: u32) {
     // observed 0x8000D288: `bl 0x80168400` with r3 still holding `this`.
     let mut collection = crate::platform::GuestLocal::new( call1(FN_80168400, this as u32));
 
-    let manager = platform::read_u32(this + 4);
+    let manager = Bmdl::at(this).scn_obj();
     let mut cast_ok = false;
     if manager != 0 && is_instance_of(manager, TYPE_DESCRIPTOR_802F8FF0) != 0 {
         cast_ok = true;
@@ -369,7 +381,7 @@ pub unsafe fn fn_8000d260(this: usize, param_2: u32, param_3: u32) {
 pub unsafe fn fn_8000d3b0(this: usize, param_2: u32, param_3: u32) {
     let mut collection = crate::platform::GuestLocal::new( call1(FN_80168400, this as u32));
 
-    let manager = platform::read_u32(this + 4);
+    let manager = Bmdl::at(this).scn_obj();
     let mut cast_ok = false;
     if manager != 0 && is_instance_of(manager, TYPE_DESCRIPTOR_802F8FF0) != 0 {
         cast_ok = true;
@@ -480,7 +492,7 @@ pub unsafe fn fn_8000d5b0(out: usize, context: u32, key: u32, param_4: u32) -> u
 /// # Confidence
 /// medium - exact control flow; the selector's consumer is opaque.
 pub unsafe fn fn_8000d660(this: usize, param_2: u32, param_3: i32) {
-    let manager = platform::read_u32(this + 4);
+    let manager = Bmdl::at(this).scn_obj();
     let mut cast_ok = false;
     if manager != 0 && is_instance_of(manager, TYPE_DESCRIPTOR_802F8FF0) != 0 {
         cast_ok = true;
@@ -536,8 +548,9 @@ pub unsafe fn fn_8000de70(
     arg_b: u32,
 ) -> u32 {
     // observed 0x8000DEA8/0x8000DEAC.
-    write_f32(this + 0xC30, speed);
-    platform::write_u16(this + 0xC34, 0);
+    let line = RtexLine::at(this);
+    line.set_speed(speed);
+    line.set_point_count_enc(0);
 
     // observed 0x8000DEB0: `bl 0x80007510` (thunk to 0x80164FD0).
     let mut local = crate::platform::GuestLocal::new( [0u32; 2]);
@@ -547,7 +560,7 @@ pub unsafe fn fn_8000de70(
 
     // observed 0x8000DEC4..0x8000DEE4: `0x802C7C70(this+8, &local, 1, 0, 1, 1)`.
     local[0] = platform::read_u32(point);
-    call6(FN_802C7C70, (this + 8) as u32, local.as_mut_ptr() as u32, 1, 0, 1, 1);
+    call6(FN_802C7C70, line.tex_obj_addr(), local.as_mut_ptr() as u32, 1, 0, 1, 1);
 
     // observed 0x8000DEE8: `cmpwi r5,0; blt` - signed pose.
     if pose < 0 {
@@ -595,14 +608,15 @@ pub unsafe fn fn_8000e840(
     arg_b: u32,
 ) -> u32 {
     // observed 0x8000E878: `stb r0,0x38(r3)`.
-    platform::write_u8(this + 0x38, 0);
+    let pipe = RtexMovePipe::at(this);
+    pipe.set_segment_count(0);
 
     if call3(FN_80164FD0, this as u32, arg_b, 0) == 0 {
         return 0;
     }
 
     // observed 0x8000E894..0x8000E898: `0x802C7B70(this+8, path)`.
-    call2(FN_802C7B70, (this + 8) as u32, path);
+    call2(FN_802C7B70, pipe.tex_obj_addr(), path);
 
     if pose < 0 {
         call3(FN_8016A2A0, this as u32, 0, arg_a);
@@ -642,8 +656,9 @@ pub unsafe fn fn_8000e840(
 /// called from `0x8000F950`, which is a next target, not from the translated
 /// set here).
 pub unsafe fn fn_8000e030(this: usize) -> f32 {
-    let count = platform::read_u8(this + 0x38) as usize;
-    let base = platform::read_u32(this + 0x30) as usize;
+    let pipe = RtexMovePipe::at(this);
+    let count = pipe.segment_count() as usize;
+    let base = pipe.segments() as usize;
     let mut sum = read_f32(ZERO_F32_C); // observed: `lfs f1,-0x7F80(r2)` = 0.0f
     let end = base + count * 8;
     let mut p = base;
@@ -814,8 +829,9 @@ pub unsafe fn fn_8000d7e0(
 ) {
     // observed 0x8000D7F0..0x8000D814: both fields receive the same zero word.
     let zero = platform::read_u32(U32_ZERO_8042B0E4);
-    platform::write_u32(this + 0xD14, zero);
-    platform::write_u32(this + 0xD18, zero);
+    let stalk = RtexKinokoKuki::at(this);
+    stalk.set_unk_d14(zero);
+    stalk.set_unk_d18(zero);
 
     // observed 0x8000D81C..0x8000D830: copy one word, then `bl 0x8000DE70`
     // with f1 = 8.0f and r3/r4 as below.

@@ -1,0 +1,137 @@
+{
+  "name": "dCaptureMng_c",
+  "base": null,
+  "size": 156,
+  "vptr": 0,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "vptr",
+      "name": "vtable"
+    },
+    {
+      "offset": 4,
+      "size": 28,
+      "type": "mAllocator_c",
+      "name": "allocator"
+    },
+    {
+      "offset": 32,
+      "size": 4,
+      "type": "u32",
+      "name": "draw_proc_model",
+      "note": "0x10-byte d3d proc"
+    },
+    {
+      "offset": 36,
+      "size": 4,
+      "type": "u32",
+      "name": "draw_proc_map"
+    },
+    {
+      "offset": 40,
+      "size": 4,
+      "type": "u32",
+      "name": "draw_proc_map_2"
+    },
+    {
+      "offset": 44,
+      "size": 8,
+      "type": "u32[2]",
+      "name": "block_procs"
+    },
+    {
+      "offset": 52,
+      "size": 4,
+      "type": "u32",
+      "name": "capture_draw_proc"
+    },
+    {
+      "offset": 56,
+      "size": 4,
+      "type": "u32",
+      "name": "capture_draw_proc_2"
+    },
+    {
+      "offset": 60,
+      "size": 4,
+      "type": "u32",
+      "name": "capture_effect",
+      "note": "0x90-byte object"
+    },
+    {
+      "offset": 64,
+      "size": 48,
+      "type": "u32[12]",
+      "name": "effect_procs"
+    },
+    {
+      "offset": 112,
+      "size": 4,
+      "type": "u32",
+      "name": "scene_group"
+    },
+    {
+      "offset": 116,
+      "size": 4,
+      "type": "u32",
+      "name": "scene_group_2"
+    },
+    {
+      "offset": 120,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_78"
+    },
+    {
+      "offset": 124,
+      "size": 4,
+      "type": "u32",
+      "name": "share_proc"
+    },
+    {
+      "offset": 128,
+      "size": 4,
+      "type": "u32",
+      "name": "special_proc_80",
+      "note": "0x80..0x98 are only built when 0x94 is set"
+    },
+    {
+      "offset": 132,
+      "size": 4,
+      "type": "u32",
+      "name": "special_proc_84"
+    },
+    {
+      "offset": 136,
+      "size": 4,
+      "type": "u32",
+      "name": "special_proc_88"
+    },
+    {
+      "offset": 140,
+      "size": 4,
+      "type": "u32",
+      "name": "special_proc_8c"
+    },
+    {
+      "offset": 144,
+      "size": 4,
+      "type": "u32",
+      "name": "special_proc_90"
+    },
+    {
+      "offset": 148,
+      "size": 1,
+      "type": "u8",
+      "name": "has_special"
+    },
+    {
+      "offset": 152,
+      "size": 4,
+      "type": "u32",
+      "name": "special_proc_98"
+    }
+  ]
+}

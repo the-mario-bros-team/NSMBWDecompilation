@@ -1,0 +1,43 @@
+{
+  "name": "LangLoc",
+  "base": null,
+  "size": 20,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "column_set",
+      "note": "written by 0x80107c90; picks the strings row in 0x801079b0"
+    },
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "language",
+      "note": "0x80107c90"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "locale",
+      "note": "the eLocale argument of 0x80107c90"
+    },
+    {
+      "offset": 12,
+      "size": 1,
+      "type": "u8",
+      "name": "ready",
+      "note": "0x80107c90"
+    },
+    {
+      "offset": 16,
+      "size": 4,
+      "type": "u32",
+      "name": "strings",
+      "note": "the LangLocString pointer passed to 0x80107c90"
+    }
+  ]
+}
