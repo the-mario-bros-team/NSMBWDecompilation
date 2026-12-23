@@ -1,0 +1,14 @@
+{
+  "name": "RecDaFarBgGetCameraPosObject",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 888,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_370",
+      "evidence": "accessed as u32 in far_bg.rs"
+    }
+  ]
+}

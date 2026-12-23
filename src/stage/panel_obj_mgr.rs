@@ -42,16 +42,16 @@ mod from_actor {
 /// high - the branches and link updates are explicit.
 pub unsafe fn d_panel_obj_mgr_add_panel_obj_list(list: usize, node: usize) {
     let panel_obj_list = DPanelObjList::at(list);
-    let tail = platform::read_u32(list + DPanelObjList::OFFSET_UNK_8) as usize;
+    let tail = crate::game::layouts::RecDPanelObjMgrAddPanelObjListList::at(list as usize).unk_8() as usize;
     if tail == 0 {
         // observed 0x80014830..0x80014840: empty list, node is both ends.
-        platform::write_u32(list + DPanelObjList::OFFSET_UNK_8, node as u32);
+        crate::game::layouts::RecDPanelObjMgrAddPanelObjListList::at(list as usize).set_unk_8( node as u32);
         DPanelObjList::at(list).set_unk_4(node as u32);
     } else {
         // observed 0x80014844..0x80014858.
         DPanelObjList::at(node).set_unk_0(tail as u32);
         DPanelObjList::at(tail as usize).set_unk_4(node as u32);
-        platform::write_u32(list + DPanelObjList::OFFSET_UNK_8, node as u32);
+        crate::game::layouts::RecDPanelObjMgrAddPanelObjListList::at(list as usize).set_unk_8( node as u32);
     }
     // observed 0x8001485C..0x80014868.
     let count = panel_obj_list.unk_0();
@@ -99,7 +99,7 @@ pub unsafe fn d_panel_obj_mgr_remove_panel_obj_list(list: usize, node: usize) {
 
     if prev == 0 {
         // observed 0x8001489C: removing the tail.
-        platform::write_u32(list + DPanelObjList::OFFSET_UNK_8, next as u32);
+        crate::game::layouts::RecDPanelObjMgrRemovePanelObjListList::at(list as usize).set_unk_8( next as u32);
     } else {
         DPanelObjList::at(prev).set_unk_0(next as u32);
         panel_obj_list.set_unk_4(0);
@@ -136,7 +136,7 @@ pub unsafe fn d_panel_obj_mgr_remove_panel_obj_list(list: usize, node: usize) {
 pub unsafe fn d_panel_obj_mgr_remove_all_panel_obj_list(list: usize) {
     loop {
         // observed 0x800148D0..0x800148D8: load tail and test it.
-        let tail = platform::read_u32(list + DPanelObjList::OFFSET_UNK_8) as usize;
+        let tail = crate::game::layouts::RecDPanelObjMgrRemoveAllPanelObjListList::at(list as usize).unk_8() as usize;
         if tail == 0 {
             break;
         }

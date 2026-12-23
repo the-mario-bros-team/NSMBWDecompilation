@@ -413,17 +413,17 @@ pub unsafe fn rot_cannon_start_overshoot(actor: usize) -> u32 {
     let one = platform::read_f32(crate::platform::rel(0x807C_D5B0));
 
     // 0x807CD590 holds the eight yaw steps 0x0000, 0x2000..0xE000.
-    crate::game::layouts::DaRotCannon::at(actor as usize).set_unk_934(platform::read_u16(crate::platform::rel(0x807C_D590) + (flags & 7) as usize * 2));
+    crate::game::layouts::DaRotCannon::at(actor as usize).set_unk_934(crate::game::layouts::RecRotCannonStartOvershootBlock::at(crate::platform::rel(0x807C_D590)).unk_0((flags & 7) as usize));
     crate::game::layouts::DaRotCannon::at(actor as usize).set_unk_92c((flags >> 4) & 1);
     crate::game::layouts::DActor::at(actor as usize).set_facing(((flags >> 8) & 1) as u8);
 
     for slot in 0..10 {
-        platform::write_f32(actor + DaRotCannon::OFFSET_UNK_8AC + slot * 4, one);
+        crate::game::layouts::RecRotCannonStartOvershootActor::at(actor as usize).set_unk_8ac(slot, one);
     }
 
     // 0x807CD5A0 = { 0x8000, 0x0000 } and 0x807CD5A8 = { 8.0f, -24.0f }.
-    crate::game::layouts::DBaseActor::at(actor as usize).angle().set_z((platform::read_u16(crate::platform::rel(0x807C_D5A0) + ((flags >> 3) & 2) as usize)) as i16);
-    let tilt = platform::read_f32(crate::platform::rel(0x807C_D5A8) + ((flags >> 2) & 4) as usize);
+    crate::game::layouts::DBaseActor::at(actor as usize).angle().set_z((crate::game::layouts::RecRotCannonStartOvershootBlock::at(crate::platform::rel(0x807C_D5A0)).unk_0_x1(((flags >> 3) & 2) as usize)) as i16);
+    let tilt = crate::game::layouts::RecRotCannonStartOvershootBlock::at(crate::platform::rel(0x807C_D5A8)).unk_0_x1_f32_arr(((flags >> 2) & 4) as usize);
     crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(crate::game::layouts::DBaseActor::at(actor as usize).pos().y() + tilt);
 
     crate::platform::in_frame(crate::platform::rel(0x8072_E460u32), || rot_cannon_load_model(actor));
@@ -776,7 +776,7 @@ pub unsafe fn rot_cannon_run_arm_tween(this: usize) {
                     crate::game::layouts::DaRotCannon::at(this as usize).set_unk_954(0);
                     let one = platform::read_f32(crate::platform::rel(0x807C_D5B0));
                     for slot in 0..10 {
-                        platform::write_f32(this + DaRotCannon::OFFSET_UNK_8AC + slot * 4, one);
+                        crate::game::layouts::RecRotCannonRunArmTweenThis::at(this as usize).set_unk_8ac(slot, one);
                     }
                     return;
                 }
@@ -786,12 +786,11 @@ pub unsafe fn rot_cannon_run_arm_tween(this: usize) {
         let first = crate::game::layouts::DaRotCannon::at(this as usize).unk_910();
         crate::game::layouts::DaRotCannon::at(this as usize).set_unk_8ac(first);
         let index = crate::game::layouts::DaRotCannon::at(this as usize).unk_956() as usize;
-        platform::write_u32(
-            this + DaRotCannon::OFFSET_UNK_918 + index * 4,
+        crate::game::layouts::RecRotCannonRunArmTweenThis::at(this as usize).set_unk_918(index,
             crate::game::layouts::DaRotCannon::at(this as usize).unk_914().to_bits(),
         );
         let previous = (crate::game::layouts::DaRotCannon::at(this as usize).unk_956().wrapping_sub(2) & 3) as usize;
-        let second = platform::read_u32(this + DaRotCannon::OFFSET_UNK_918 + previous * 4);
+        let second = crate::game::layouts::RecRotCannonRunArmTweenThis::at(this as usize).unk_918(previous);
         crate::game::layouts::DaRotCannon::at(this as usize).set_unk_8b0(second);
         crate::game::layouts::DaRotCannon::at(this as usize).set_unk_956(crate::game::layouts::DaRotCannon::at(this as usize).unk_956().wrapping_add(1) & 3);
 
@@ -920,9 +919,9 @@ pub unsafe fn rot_cannon_emit_arm_burst(this: usize) {
             // observed 0x8072E680/0x8072E68C: `lwz 0(r30)` / `lwz 0(r29)` with
             // `r30`/`r29` advanced by 4 each pass - the id table is indexed.
             let id = if quarter {
-                platform::read_u32(crate::platform::rel(0x807C_D5F8) + index * 4)
+                crate::game::layouts::RecRotCannonEmitArmBurstBlock::at(crate::platform::rel(0x807C_D5F8)).unk_0(index)
             } else {
-                platform::read_u32(crate::platform::rel(0x807C_D5E8) + index * 4)
+                crate::game::layouts::RecRotCannonEmitArmBurstBlock::at(crate::platform::rel(0x807C_D5E8)).unk_0(index)
             };
             let mut record = crate::platform::GuestLocal::new( [0u32; 2]);
             abi_call5!(
@@ -952,7 +951,7 @@ pub unsafe fn rot_cannon_emit_arm_burst(this: usize) {
 
     // observed: the mask byte index is `(u16)+0x934 >> 13`.
     let index = (crate::game::layouts::DaRotCannon::at(this as usize).unk_934() >> 13) as usize;
-    let mask = platform::read_u8(crate::platform::rel(0x807C_D608) + index);
+    let mask = crate::game::layouts::RecRotCannonEmitArmBurstBlock::at(crate::platform::rel(0x807C_D608)).unk_0_u8(index);
     let lifetime = platform::read_f32(crate::platform::rel(0x807C_D618));
     let mut bit = 8u8;
     for slot in 0..4usize {

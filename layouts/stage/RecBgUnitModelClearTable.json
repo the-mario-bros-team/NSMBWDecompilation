@@ -1,0 +1,15 @@
+{
+  "name": "RecBgUnitModelClearTable",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 32,
+      "type": "RecBgUnitModelClearTableElem0x20",
+      "name": "unk_0",
+      "evidence": "accessed as RecBgUnitModelClearTableElem0x20 in bg_unit.rs",
+      "stride": 32
+    }
+  ]
+}

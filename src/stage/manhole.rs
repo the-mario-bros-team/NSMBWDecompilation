@@ -42,7 +42,7 @@ pub unsafe fn da_manhole_execute_state_move(this: usize) {
     if limit <= base_actor.pos().z() {
         base_actor.pos().set_z(limit);
     }
-    platform::write_u16(this + DBaseActor::OFFSET_ANGLE + 4, (base_actor.angle().z() as u16).wrapping_add(0x800));
+    crate::game::layouts::RecDaManholeExecuteStateMoveThis::at(this as usize).set_angle( (base_actor.angle().z() as u16).wrapping_add(0x800));
 }
 
 /// Caches the current position in `+0x448` and resets the motion fields.
@@ -73,9 +73,9 @@ pub unsafe fn da_manhole_execute_state_move(this: usize) {
 pub unsafe fn da_manhole_initialize_state_move(this: usize) {
     let manhole = DaManhole::at(this);
     let base_actor = DBaseActor::at(this);
-    manhole.set_unk_448(platform::read_u32(this + DBaseActor::OFFSET_POS));
-    manhole.set_unk_44c(platform::read_u32(this + DBaseActor::OFFSET_POS + 4));
-    manhole.set_unk_450(platform::read_u32(this + DBaseActor::OFFSET_POS + 8));
+    manhole.set_unk_448(crate::game::layouts::RecDaManholeInitializeStateMoveThis::at(this as usize).pos());
+    manhole.set_unk_44c(crate::game::layouts::RecDaManholeInitializeStateMoveThis::at(this as usize).unk_b0());
+    manhole.set_unk_450(crate::game::layouts::RecDaManholeInitializeStateMoveThis::at(this as usize).unk_b4());
 
     let dx = manhole.unk_438() - base_actor.pos().x();
     let dy = manhole.unk_43c() - base_actor.pos().y();

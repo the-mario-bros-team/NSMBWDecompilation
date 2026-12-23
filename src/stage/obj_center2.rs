@@ -54,7 +54,7 @@ pub unsafe fn da_obj_center2_execute_state_go_aim(this: usize) {
     let base_actor = DBaseActor::at(this);
     let f_base = FBase::at(this);
     let inputs = platform::read_u32(0x8042_A078) as usize;
-    let mask_b = SSelectionRecordS::at(inputs).unk_0() & platform::read_u32(this + DActor::OFFSET_UNK_358);
+    let mask_b = SSelectionRecordS::at(inputs).unk_0() & crate::game::layouts::RecDaObjCenter2ExecuteStateGoAimThis::at(this as usize).unk_358();
     let mask_a = SSelectionRecordS::at(inputs as usize).hi() & obj_center2.unk_35c();
     let any = mask_b != 0 || mask_a != 0;
 
@@ -65,7 +65,7 @@ pub unsafe fn da_obj_center2_execute_state_go_aim(this: usize) {
         }
     } else if obj_center2.unk_3dc() == (base_actor.angle().z() as u16) && any {
         let index = obj_center2.unk_3e1() as usize;
-        let table = platform::read_u8(0x8042_C1A0 + index) as i8 as i32;
+        let table = crate::game::layouts::GlbAt8042c1a0::at(0x8042_C1A0).unk_0(index) as i8 as i32;
         let scale = ((f_base.params() >> 12) & 0xF000) as i32;
         let current = obj_center2.unk_3da() as i16 as i32;
         obj_center2.set_unk_3da(current.wrapping_add(table.wrapping_mul(scale)) as u16);
@@ -81,13 +81,13 @@ pub unsafe fn da_obj_center2_execute_state_go_aim(this: usize) {
     let step = obj_center2.unk_3d0();
     let next = ((base_actor.angle().z() as u16) as i16 as i32)
         .wrapping_add(step as i16 as i32);
-    platform::write_u16(this + DBaseActor::OFFSET_ANGLE + 4, next as u16);
+    crate::game::layouts::RecDaObjCenter2ExecuteStateGoAimThis::at(this as usize).set_angle( next as u16);
     let current = (base_actor.angle().z() as u16) as i16 as i32;
 
     let bound = abi_call1!(0x802D_E524, step as u32) as i32;
     let remaining = abi_call1!(0x802D_E514, current.wrapping_sub(destination) as u32) as i32;
     if remaining < bound {
-        platform::write_u16(this + DBaseActor::OFFSET_ANGLE + 4, destination as u16);
+        crate::game::layouts::RecDaObjCenter2ExecuteStateGoAimThis::at(this as usize).set_angle( destination as u16);
         abi_call4!(
             0x8008_DDB0,
             platform::read_u32(0x8042_9E70),
@@ -132,7 +132,7 @@ pub unsafe fn da_obj_center2_execute_state_return_home(this: usize) {
     let obj_center2 = DaObjCenter2::at(this);
     let base_actor = DBaseActor::at(this);
     let inputs = platform::read_u32(0x8042_A078) as usize;
-    let any = (SSelectionRecordS::at(inputs).unk_0() & platform::read_u32(this + DActor::OFFSET_UNK_358)) != 0
+    let any = (SSelectionRecordS::at(inputs).unk_0() & crate::game::layouts::RecDaObjCenter2ExecuteStateReturnHomeThis::at(this as usize).unk_358()) != 0
         || (SSelectionRecordS::at(inputs as usize).hi() & obj_center2.unk_35c()) != 0;
 
     if any {
@@ -143,8 +143,7 @@ pub unsafe fn da_obj_center2_execute_state_return_home(this: usize) {
     if obj_center2.unk_3dc() != (base_actor.angle().z() as u16) {
         let step = obj_center2.unk_3d0();
         let current = (base_actor.angle().z() as u16) as i16 as i32;
-        platform::write_u16(
-            this + DBaseActor::OFFSET_ANGLE + 4,
+        crate::game::layouts::RecDaObjCenter2ExecuteStateReturnHomeThis::at(this as usize).set_angle(
             current.wrapping_add(step as i16 as i32) as u16,
         );
 
@@ -153,7 +152,7 @@ pub unsafe fn da_obj_center2_execute_state_return_home(this: usize) {
         let next = (base_actor.angle().z() as u16) as i16 as i32;
         let remaining = abi_call1!(0x802D_E514, next.wrapping_sub(destination) as u32) as i32;
         if remaining < bound {
-            platform::write_u16(this + DBaseActor::OFFSET_ANGLE + 4, destination as u16);
+            crate::game::layouts::RecDaObjCenter2ExecuteStateReturnHomeThis::at(this as usize).set_angle( destination as u16);
             if (FBase::at(this).params() >> 8) & 1 != 0 {
                 abi_call5!(0x800D_8C60, platform::read_u32(0x8042_A008), 0, 3, 0, 0);
             }
@@ -189,7 +188,7 @@ pub unsafe fn da_obj_center2_execute_state_return_home(this: usize) {
 pub unsafe fn da_obj_center2_execute_state_move(this: usize) {
     let obj_center2 = DaObjCenter2::at(this);
     let inputs = platform::read_u32(0x8042_A078) as usize;
-    let any = (SSelectionRecordS::at(inputs).unk_0() & platform::read_u32(this + DActor::OFFSET_UNK_358)) != 0
+    let any = (SSelectionRecordS::at(inputs).unk_0() & crate::game::layouts::RecDaObjCenter2ExecuteStateMoveThis::at(this as usize).unk_358()) != 0
         || (SSelectionRecordS::at(inputs as usize).hi() & obj_center2.unk_35c()) != 0;
 
     let amplitude = obj_center2.unk_3d8() as i16 as i32;
@@ -216,8 +215,7 @@ pub unsafe fn da_obj_center2_execute_state_move(this: usize) {
 
     let current = (DBaseActor::at(this).angle().z() as u16) as i16 as i32;
     let advanced = obj_center2.unk_3d0() >> 12;
-    platform::write_u16(
-        this + DBaseActor::OFFSET_ANGLE + 4,
+    crate::game::layouts::RecDaObjCenter2ExecuteStateMoveThis::at(this as usize).set_angle(
         current.wrapping_add(advanced as i16 as i32) as u16,
     );
 }
@@ -488,7 +486,7 @@ pub unsafe fn obj_center2_latch_byte_fire_once(owner: usize) {
 /// source word) and the `extsb`/`extsh` pair is decoded from the raw words.
 pub unsafe fn obj_center2_scale_signed_byte(this: usize) -> i32 {
     let index = DaObjCenter2::at(this).unk_3e1() as usize;
-    let scale = (platform::read_u8(0x8042_C1A0 + index) as i8) as i32;
+    let scale = (crate::game::layouts::GlbAt8042c1a0::at(0x8042_C1A0).unk_0(index) as i8) as i32;
     let word = FBase::at(this).params();
     let factor = (((word >> 28) & 0xF) << 12) as i32;
     let product = scale

@@ -68,7 +68,7 @@ pub unsafe fn da_mask_is_calc_dark_mask_size(object: usize) -> u32 {
 /// results are used; the `0x80123740` call site confirms `0x8005F900(index)`
 /// returns the player actor, and `0x8005FB70` indexes the same kind of table.
 pub unsafe fn da_mask_get_player_p(object: usize) -> u32 {
-    let index = platform::read_u8(object + DActor::OFFSET_UNK_392) as u32;
+    let index = crate::game::layouts::RecDaMaskGetPlayerPObject::at(object as usize).unk_392() as u32;
     if index < 4 {
         platform::call1(FUN_8005F900, index)
     } else if index < 8 {
@@ -131,7 +131,7 @@ pub unsafe fn da_mask_check_wall_sub(object: usize, probe_a: u32, probe_b: u32) 
     if hit == 0 {
         return 1;
     }
-    if *record == 0 || platform::read_u16(*record as usize + 8) != 0x19C {
+    if *record == 0 || crate::game::layouts::RecDaMaskCheckWallSubRecord::at(*record as usize).unk_8() != 0x19C {
         0
     } else {
         1
@@ -250,9 +250,9 @@ pub unsafe fn da_mask_calculate(object: usize) {
     if pad != 1 && (pad != 0 || mode != 0) {
         let target = crate::platform::in_frame(0x8012_5F10, || da_mask_get_player_p(object)) as usize;
         if target != 0 {
-            mask.set_unk_394(platform::read_u32(target + DBaseActor::OFFSET_POS));
-            platform::write_u32(object + DaMask::OFFSET_UNK_398, platform::read_u32(target + DBaseActor::OFFSET_POS + 4));
-            mask.set_unk_39c(platform::read_u32(target + DBaseActor::OFFSET_POS + 8));
+            mask.set_unk_394(crate::game::layouts::RecDaMaskCalculateTarget::at(target as usize).pos());
+            crate::game::layouts::RecDaMaskCalculateObject::at(object as usize).set_unk_398( crate::game::layouts::RecDaMaskCalculateTarget::at(target as usize).unk_b0());
+            mask.set_unk_39c(crate::game::layouts::RecDaMaskCalculateTarget::at(target as usize).unk_b4());
             let pred = platform::call1(W91_FUN_80125F70, object as u32);
             let use_linked = pred == 0
                 && platform::call2(FUN_80056CF0, target as u32, 0x4B) != 0;
@@ -261,19 +261,17 @@ pub unsafe fn da_mask_calculate(object: usize) {
                     FUN_80162D00,
                     DaPlBase::at(target as usize).unk_1008(),
                 ) as usize;
-                if linked == 0 || read_i16(linked + FBase::OFFSET_PROFILE_NAME) != 0xE {
+                if linked == 0 || crate::game::layouts::RecDaMaskCalculateLinked::at(linked as usize).profile_name() != 0xE {
                     mask.set_unk_3a0(mask.unk_394());
                     mask.set_unk_3a8(mask.unk_39c());
-                    write_f32(
-                        object + DaMask::OFFSET_UNK_3A4,
+                    crate::game::layouts::RecDaMaskCalculateObject::at(object as usize).set_unk_3a4(
                         mask.unk_398()
                             + read_f32(W91_R2_5988_HALF) * DaPlBase::at(target as usize).unk_1030(),
                     );
                 } else {
-                    mask.set_unk_3a0(platform::read_u32(linked + DBaseActor::OFFSET_POS));
-                    mask.set_unk_3a8(platform::read_u32(linked + DBaseActor::OFFSET_POS + 8));
-                    write_f32(
-                        object + DaMask::OFFSET_UNK_3A4,
+                    mask.set_unk_3a0(crate::game::layouts::RecDaMaskCalculateLinked::at(linked as usize).pos());
+                    mask.set_unk_3a8(crate::game::layouts::RecDaMaskCalculateLinked::at(linked as usize).unk_b4());
+                    crate::game::layouts::RecDaMaskCalculateObject::at(object as usize).set_unk_3a4(
                         DBaseActor::at(linked as usize).pos().y()
                             + read_f32(W91_R2_5988_HALF) * DaPlBase::at(linked as usize).unk_1030(),
                     );
@@ -285,8 +283,7 @@ pub unsafe fn da_mask_calculate(object: usize) {
                 }
                 mask.set_unk_3a0(mask.unk_394());
                 mask.set_unk_3a8(mask.unk_39c());
-                write_f32(
-                    object + DaMask::OFFSET_UNK_3A4,
+                crate::game::layouts::RecDaMaskCalculateObject::at(object as usize).set_unk_3a4(
                     mask.unk_398() + read_f32(W91_R2_5988_HALF) * height,
                 );
             }
@@ -295,7 +292,7 @@ pub unsafe fn da_mask_calculate(object: usize) {
                 if DActor::at(target as usize).facing() == 1 {
                     shift = -shift;
                 }
-                write_f32(object + DaMask::OFFSET_UNK_3A0, read_f32(object + DaMask::OFFSET_UNK_3A0) + shift);
+                crate::game::layouts::RecDaMaskCalculateObject::at(object as usize).set_unk_3a0( crate::game::layouts::RecDaMaskCalculateObject::at(object as usize).unk_3a0() + shift);
             }
             platform::call1(W91_FUN_80125670, object as u32);
             if read_f32(W91_R2_599C_EPS) < mask.unk_3ac().abs() {
@@ -751,8 +748,8 @@ pub unsafe fn da_mask_calc_dark_size(object: usize) {
     let in_water = call0_u32(W102_FUN_80125CC0);
     if in_water == 0 {
         let zero = platform::read_u32(W102_R2_59A0);
-        platform::write_u32(object + DaMask::OFFSET_UNK_3BC, zero);
-        platform::write_u32(object + DaMask::OFFSET_UNK_3C0, zero);
+        crate::game::layouts::RecDaMaskCalcDarkSizeObject::at(object as usize).set_unk_3bc( zero);
+        crate::game::layouts::RecDaMaskCalcDarkSizeObject::at(object as usize).set_unk_3c0( zero);
     } else {
         let owner = platform::call1(W102_FUN_80125F10, object as u32) as usize;
         let analog = call0_u32(W102_FUN_800CD240) & 0xFF;
@@ -843,7 +840,7 @@ pub unsafe fn da_mask_calc_dark_size(object: usize) {
 /// low - the instruction sequence is certain, but the export gives only the
 /// branch-free bit trick without naming the predicate.
 pub unsafe fn da_mask_is_yoshi(object: usize) -> u32 {
-    let slot = (platform::read_u8(object + DActor::OFFSET_UNK_392) as u32).wrapping_add(0xFC) & 0xFF;
+    let slot = (crate::game::layouts::RecDaMaskIsYoshiObject::at(object as usize).unk_392() as u32).wrapping_add(0xFC) & 0xFF;
     let value = (!slot | 3).wrapping_sub((3u32.wrapping_sub(slot)) >> 1);
     // observed 0x80125F90: `rlwinm r3,r0,1,31,31` keeps only bit 31 of the
     // rotate, i.e. bit 0 (the sign bit) of `value`, not bit 30.
@@ -903,7 +900,7 @@ pub unsafe fn da_mask_calc_dark_hand_light(object: usize) {
     let player = platform::call1(W108_FUN_80125F10, object as u32) as usize;
     let pose = platform::call1(
         W108_FUN_800B5C50,
-        platform::read_u32(table + platform::read_u8(object + DActor::OFFSET_UNK_392) as usize * 4 + 4),
+        crate::game::layouts::RecDaMaskCalcDarkHandLightTable::at(table as usize).unk_4(crate::game::layouts::RecDaMaskCalcDarkHandLightObject::at(object as usize).unk_392() as usize),
     );
     let target = if DActor::at(player as usize).facing() == 0 {
         0
@@ -1090,7 +1087,7 @@ pub unsafe fn da_mask_calc_player_dark_mask(actor: usize, pose: usize, out_x: us
     // observed 0x8012633C `bl 0x80125F10` runs first, before the record read at
     // 0x80126348 and the distance probe.
     let player = platform::call1(W108_FUN_80125F10, actor as u32) as usize;
-    let record = platform::call1(W108_FUN_8005FB90, platform::read_u8(actor + DActor::OFFSET_UNK_392) as u32) as usize;
+    let record = platform::call1(W108_FUN_8005FB90, crate::game::layouts::RecDaMaskCalcPlayerDarkMaskActor::at(actor as usize).unk_392() as u32) as usize;
     let distance = call_u32_f64(W102_FUN_801C14C0, (record + 0x1038) as u32) as f32;
     if distance.abs() <= read_f32(W102_R2_599C) {
         if mask.unk_3c8() > 0 {
@@ -1101,9 +1098,9 @@ pub unsafe fn da_mask_calc_player_dark_mask(actor: usize, pose: usize, out_x: us
             };
             mask.set_unk_3bc((mask.unk_3bc() as f64 * factor) as f32);
             let count = mask.unk_3c8() - 1;
-            platform::write_u32(actor + DaMask::OFFSET_UNK_3C8, count as u32);
+            crate::game::layouts::RecDaMaskCalcPlayerDarkMaskActor::at(actor as usize).set_unk_3c8( count as u32);
             if count == 0 {
-                platform::write_u32(actor + DaMask::OFFSET_UNK_3CC, 0);
+                crate::game::layouts::RecDaMaskCalcPlayerDarkMaskActor::at(actor as usize).set_unk_3cc( 0);
             }
         }
     } else {
@@ -1112,7 +1109,7 @@ pub unsafe fn da_mask_calc_player_dark_mask(actor: usize, pose: usize, out_x: us
         if speed <= limit {
             if mask.unk_3cc() > 0 {
                 let count = mask.unk_3cc() - 1;
-                platform::write_u32(actor + DaMask::OFFSET_UNK_3CC, count as u32);
+                crate::game::layouts::RecDaMaskCalcPlayerDarkMaskActor::at(actor as usize).set_unk_3cc( count as u32);
             }
             let factor = if mask.unk_3cc() == 0 {
                 w102_call_f64_0(W108_FUN_800CD360)
@@ -1123,10 +1120,10 @@ pub unsafe fn da_mask_calc_player_dark_mask(actor: usize, pose: usize, out_x: us
         } else {
             let factor = w102_call_f64_0(W108_FUN_800CD370);
             mask.set_unk_3bc((mask.unk_3bc() as f64 * factor) as f32);
-            platform::write_u32(actor + DaMask::OFFSET_UNK_3CC, 0x3C);
+            crate::game::layouts::RecDaMaskCalcPlayerDarkMaskActor::at(actor as usize).set_unk_3cc( 0x3C);
         }
         let count = call0_u32(W108_FUN_800CD380);
-        platform::write_u32(actor + DaMask::OFFSET_UNK_3C8, count);
+        crate::game::layouts::RecDaMaskCalcPlayerDarkMaskActor::at(actor as usize).set_unk_3c8( count);
         platform::write_u32(pose, platform::read_u32(W108_R2_5930));
         platform::write_u32(out_x, platform::read_u32(W108_R2_592C));
         platform::write_u32(out_z, platform::read_u32(W102_R2_598C));

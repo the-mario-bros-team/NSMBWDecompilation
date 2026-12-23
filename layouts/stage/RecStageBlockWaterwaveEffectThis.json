@@ -1,0 +1,21 @@
+{
+  "name": "RecStageBlockWaterwaveEffectThis",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_8",
+      "evidence": "accessed as u32 in eff_water_splash.rs"
+    },
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_60",
+      "evidence": "accessed as u32 in eff_water_splash.rs"
+    }
+  ]
+}

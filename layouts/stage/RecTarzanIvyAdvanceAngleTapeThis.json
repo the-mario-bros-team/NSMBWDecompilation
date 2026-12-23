@@ -1,0 +1,31 @@
+{
+  "name": "RecTarzanIvyAdvanceAngleTapeThis",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 1812,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_714",
+      "evidence": "accessed as u32 in tarzan_ivy.rs",
+      "stride": 4
+    },
+    {
+      "offset": 2016,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_7e0",
+      "evidence": "accessed as u16 in tarzan_ivy.rs",
+      "stride": 2
+    },
+    {
+      "offset": 2048,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_800",
+      "evidence": "accessed as u16 in tarzan_ivy.rs",
+      "stride": 2
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "name": "GlbC269F32TableAt802f1080",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 128,
+      "size": 1,
+      "type": "f32",
+      "name": "unk_80",
+      "evidence": "accessed as f32 in stage.rs",
+      "stride": 1
+    },
+    {
+      "offset": 144,
+      "size": 1,
+      "type": "f32",
+      "name": "unk_90",
+      "evidence": "accessed as f32 in stage.rs",
+      "stride": 1
+    },
+    {
+      "offset": 160,
+      "size": 1,
+      "type": "f32",
+      "name": "unk_a0",
+      "evidence": "accessed as f32 in stage.rs",
+      "stride": 1
+    },
+    {
+      "offset": 176,
+      "size": 1,
+      "type": "f32",
+      "name": "unk_b0",
+      "evidence": "accessed as f32 in stage.rs",
+      "stride": 1
+    },
+    {
+      "offset": 192,
+      "size": 1,
+      "type": "f32",
+      "name": "unk_c0",
+      "evidence": "accessed as f32 in stage.rs",
+      "stride": 1
+    }
+  ]
+}

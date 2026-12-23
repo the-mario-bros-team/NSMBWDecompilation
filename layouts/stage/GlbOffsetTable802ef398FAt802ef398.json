@@ -1,0 +1,15 @@
+{
+  "name": "GlbOffsetTable802ef398FAt802ef398",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_0",
+      "evidence": "accessed as f32 in attention.rs",
+      "stride": 4
+    }
+  ]
+}

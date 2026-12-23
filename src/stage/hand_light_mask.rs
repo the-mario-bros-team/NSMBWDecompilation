@@ -46,8 +46,8 @@ pub unsafe fn d_hand_light_mask_construct(this: usize) {
     let hand_light_mask = DHandLightMask::at(this);
     hand_light_mask.set_unk_0(W85_VT_80317830 as u32);
     let a = read_u32(W85_ROW_DESCRIPTOR);
-    let b = read_u32(W85_ROW_DESCRIPTOR + 4);
-    let c = read_u32(W85_ROW_DESCRIPTOR + 8);
+    let b = crate::game::layouts::GlbW85RowDescriptorAt80377dc8::at(W85_ROW_DESCRIPTOR as usize).unk_4();
+    let c = crate::game::layouts::GlbW85RowDescriptorAt80377dc8::at(W85_ROW_DESCRIPTOR as usize).unk_8();
     hand_light_mask.set_unk_4(a);
     hand_light_mask.set_unk_8(b);
     hand_light_mask.set_unk_c(c);

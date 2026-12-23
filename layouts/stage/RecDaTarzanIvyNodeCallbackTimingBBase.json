@@ -1,0 +1,15 @@
+{
+  "name": "RecDaTarzanIvyNodeCallbackTimingBBase",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 2016,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_7e0",
+      "evidence": "accessed as u16 in tarzan_ivy.rs",
+      "stride": 2
+    }
+  ]
+}

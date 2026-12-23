@@ -1,0 +1,21 @@
+{
+  "name": "RecDaFooBallExecuteStateFallActor",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 258,
+      "size": 2,
+      "type": "u16",
+      "name": "angle",
+      "evidence": "accessed as u16 in foo_ball.rs"
+    },
+    {
+      "offset": 260,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_104",
+      "evidence": "accessed as u16 in foo_ball.rs"
+    }
+  ]
+}

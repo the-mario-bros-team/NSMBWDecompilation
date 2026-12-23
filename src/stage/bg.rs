@@ -380,11 +380,11 @@ pub unsafe fn d_bg_check_exist_layer(_this: u32, kind: i32) -> u32 {
 pub unsafe fn d_bg_set_water_in_wave(x: f64, y: f64, owner: usize, tag: u8) {
     let used = owner + DBg::OFFSET_WAVE_USED;
     for slot in 0..0x14usize {
-        if read_u8(used + slot) == 0 {
-            write_u8(used + slot, 1);
-            write_f32(owner + DBg::OFFSET_WAVE_X + slot * 4, x as f32);
-            write_f32(owner + DBg::OFFSET_WAVE_Y + slot * 4, y as f32);
-            write_u8(owner + DBg::OFFSET_WAVE_KIND + slot, tag);
+        if crate::game::layouts::RecDBgSetWaterInWaveUsed::at(used as usize).unk_0(slot) == 0 {
+            crate::game::layouts::RecDBgSetWaterInWaveUsed::at(used as usize).set_unk_0(slot, 1);
+            crate::game::layouts::RecDBgSetWaterInWaveOwner::at(owner as usize).set_wave_x(slot, x as f32);
+            crate::game::layouts::RecDBgSetWaterInWaveOwner::at(owner as usize).set_wave_y(slot, y as f32);
+            crate::game::layouts::RecDBgSetWaterInWaveOwner::at(owner as usize).set_wave_kind(slot, tag);
             return;
         }
     }
@@ -665,8 +665,8 @@ pub unsafe fn d_bg_init_auto_scroll(this: usize) {
     let info = read_u32(G_STAGE_INFO) as usize;
     let zero = read_u32(W70_F_ZERO);
     bg.set_auto_scroll_active(0);
-    bg.set_auto_scroll_x(f32::from_bits(read_u32(scene + DBg::OFFSET_UNK_38)));
-    bg.set_auto_scroll_y(f32::from_bits(read_u32(scene + DBg::OFFSET_UNK_3C)));
+    bg.set_auto_scroll_x(f32::from_bits(crate::game::layouts::RecDBgInitAutoScrollScene::at(scene as usize).unk_38()));
+    bg.set_auto_scroll_y(f32::from_bits(crate::game::layouts::RecDBgInitAutoScrollScene::at(scene as usize).unk_3c()));
     bg.set_auto_scroll_speed(f32::from_bits(zero));
     bg.set_unk_900bc(zero);
     bg.set_auto_scroll_rail(0);
@@ -829,7 +829,7 @@ pub unsafe fn d_bg_entry_waku_coin(this: usize, kind: i32, x: u32, y: u32, value
     // it anyway.
     let mut slot = 0usize;
     for index in 0..0x100usize {
-        if read_i32(this + index * 0x10 + DBg::OFFSET_UNK_80) == 0 {
+        if crate::game::layouts::RecDBgEntryWakuCoinThis::at(this as usize).unk_80(index) == 0 {
             slot = this + index * 0x10 + 0x78;
             break;
         }
@@ -910,7 +910,7 @@ pub unsafe fn d_bg_is_wm_switch_pushed(this: usize) -> u8 {
 /// high - the scale, the offset and the `+0x38` bias are literal. The `0x38`
 /// header size is inferred from the constant alone.
 pub unsafe fn d_bg_get_panel_obj_mgr(this: usize, index: u32) -> usize {
-    read_u32(this + DBg::OFFSET_BG_TEX_0 + index as usize * 4) as usize + 0x38
+    crate::game::layouts::RecDBgGetPanelObjMgrThis::at(this as usize).bg_tex_0(index as usize) as usize + 0x38
 }
 
 // ---------------------------------------------------------------------------
@@ -1344,28 +1344,28 @@ pub unsafe fn d_bg_construct(this: usize) -> usize {
     // The two 0x20-byte draw blocks at +0x909D8 and +0x90A0C: four `0.0f`
     // slots, then four literal zero words.
     for offset in [DBg::OFFSET_BOUNDS_MIN_X, DBg::OFFSET_BOUNDS_MAX_Z, DBg::OFFSET_BOUNDS_MAX_X, DBg::OFFSET_BOUNDS_MIN_Z] {
-        write_u32(this + offset, zero);
+        crate::game::layouts::RecDBgConstructThis::at(this as usize).set_unk_0(offset, zero);
     }
     for offset in [DBg::OFFSET_UNK_909E8, DBg::OFFSET_UNK_909EC, DBg::OFFSET_UNK_909F0, DBg::OFFSET_UNK_909F4] {
-        write_u32(this + offset, 0);
+        crate::game::layouts::RecDBgConstructThis::at(this as usize).set_unk_0(offset, 0);
     }
     for offset in [DBg::OFFSET_SAMPLE_MIN_X, DBg::OFFSET_SAMPLE_MAX_Z, DBg::OFFSET_SAMPLE_MAX_X, DBg::OFFSET_SAMPLE_MIN_Z] {
-        write_u32(this + offset, zero);
+        crate::game::layouts::RecDBgConstructThis::at(this as usize).set_unk_0(offset, zero);
     }
     for offset in [DBg::OFFSET_UNK_90A1C, DBg::OFFSET_UNK_90A20, DBg::OFFSET_UNK_90A24, DBg::OFFSET_UNK_90A28] {
-        write_u32(this + offset, 0);
+        crate::game::layouts::RecDBgConstructThis::at(this as usize).set_unk_0(offset, 0);
     }
     stage_tex_manager_construct(this + DBg::OFFSET_TEX_MNG);
     write_u32(G_CAMERA_OWNER, this as u32);
     bg.set_cell_table(0);
     for offset in [DBg::OFFSET_LOOKAT_OFFS_X, DBg::OFFSET_LOOKAT_OFFS_Y, DBg::OFFSET_LOOKAT_LIMIT_RIGHT, DBg::OFFSET_LOOKAT_LIMIT_LEFT, DBg::OFFSET_LOOKAT_EDGE_UPPER, DBg::OFFSET_LOOKAT_EDGE_LOWER, DBg::OFFSET_UNK_8FE5C, DBg::OFFSET_UNK_8FE74, DBg::OFFSET_SCREEN_WIDTH, DBg::OFFSET_SCREEN_HEIGHT, DBg::OFFSET_UNK_8FE80, DBg::OFFSET_UNK_8FE84, DBg::OFFSET_UNK_8FE88, DBg::OFFSET_UNK_8FE8C, DBg::OFFSET_UNK_8FE90, DBg::OFFSET_UNK_8FE94, DBg::OFFSET_UNK_8FE98, DBg::OFFSET_UNK_8FE9C, DBg::OFFSET_MAX_SCREEN_WIDTH, DBg::OFFSET_MAX_SCREEN_HEIGHT, DBg::OFFSET_UNK_8FEA8, DBg::OFFSET_UNK_8FEAC, DBg::OFFSET_UNK_8FEB4, DBg::OFFSET_UNK_8FEB8, DBg::OFFSET_UNK_8FEBC, DBg::OFFSET_UNK_8FEC0, DBg::OFFSET_UNK_8FEC4, DBg::OFFSET_UNK_8FEC8] {
-        write_u32(this + offset, zero);
+        crate::game::layouts::RecDBgConstructThis::at(this as usize).set_unk_0(offset, zero);
     }
     // Two 40-word rows of the "no limit" sentinel, 0xA0 bytes apart.
     for row in 0..2usize {
         let base = this + DBg::OFFSET_NO_LIMIT_ROWS + row * 0xa0;
         for word in 0..40usize {
-            write_u32(base + word * 4, no_limit);
+            crate::game::layouts::RecDBgConstructBase::at(base as usize).set_unk_0(word, no_limit);
         }
     }
     bg.set_zoom_rate(f32::from_bits(one));
@@ -1379,7 +1379,7 @@ pub unsafe fn d_bg_construct(this: usize) -> usize {
     bg.set_unk_90022(0);
     bg.set_unk_9002c(0);
     for offset in [DBg::OFFSET_LEFT_LIMIT_ALT, DBg::OFFSET_RIGHT_LIMIT_ALT, DBg::OFFSET_UNK_90038, DBg::OFFSET_UNK_9003C, DBg::OFFSET_LEFT_LIMIT_SINGLE, DBg::OFFSET_UNK_90044, DBg::OFFSET_UNK_90048, DBg::OFFSET_UNK_9004C, DBg::OFFSET_LEFT_LIMIT_MULTI, DBg::OFFSET_UNK_90054, DBg::OFFSET_UNK_90058, DBg::OFFSET_UNK_9005C] {
-        write_u32(this + offset, zero);
+        crate::game::layouts::RecDBgConstructThis::at(this as usize).set_unk_0(offset, zero);
     }
     bg.set_unk_90078(0);
     bg.set_unk_90079(0);
@@ -1409,7 +1409,7 @@ pub unsafe fn d_bg_construct(this: usize) -> usize {
     bg.set_multi_scroll_vtable_index(read_u32(W91_WORD_8030F3E4));
     bg.set_multi_scroll_function(read_u32(W91_FNPTR_8030F3E8));
     for offset in [DBg::OFFSET_BG_TEX_0, DBg::OFFSET_BG_TEX_1, DBg::OFFSET_BG_TEX_2, DBg::OFFSET_BG_TEX_NODE] {
-        write_u32(this + offset, 0);
+        crate::game::layouts::RecDBgConstructThis::at(this as usize).set_unk_0(offset, 0);
     }
     d_bg_init_auto_scroll(this);
     bg.set_unk_909cc(0);
@@ -1727,7 +1727,7 @@ pub unsafe fn d_bg_get_zoom_target_min_common(this: usize) -> f64 {
     } else {
         W91_TBL_A2
     };
-    read_f32(table + index * 4) as f64
+    crate::game::layouts::RecDBgGetZoomTargetMinCommonTable::at(table as usize).unk_0(index) as f64
 }
 
 // ---------------------------------------------------------------------------
@@ -1766,9 +1766,9 @@ pub unsafe fn d_bg_get_zoom_target_mid_common(this: usize) -> f64 {
     let mode = bg.scroll_mode();
     let index = bg.scroll_table_index() as usize;
     if mode < 2 || mode.wrapping_sub(6) < 2 {
-        read_f32(W91_TBL_B + index * 4) as f64
+        crate::game::layouts::GlbW91TblBAt802ef6d0::at(W91_TBL_B as usize).unk_0(index) as f64
     } else if mode == 2 {
-        read_f32(W91_TBL_B2 + index * 4) as f64
+        crate::game::layouts::GlbW91TblB2At802ef700::at(W91_TBL_B2 as usize).unk_0(index) as f64
     } else {
         crate::platform::in_frame(0x8007_8D00, || d_bg_get_zoom_target_min_common(this))
     }
@@ -1813,9 +1813,9 @@ pub unsafe fn d_bg_get_zoom_target_max_common(this: usize) -> f64 {
     let mode = bg.scroll_mode();
     let index = bg.scroll_table_index() as usize;
     let mut ratio = if mode < 2 || mode.wrapping_sub(6) < 2 {
-        read_f32(W91_TBL_C + index * 4) as f64
+        crate::game::layouts::GlbW91TblCAt802ef720::at(W91_TBL_C as usize).unk_0(index) as f64
     } else if mode == 2 {
-        read_f32(W91_TBL_C2 + index * 4) as f64
+        crate::game::layouts::GlbW91TblC2At802ef750::at(W91_TBL_C2 as usize).unk_0(index) as f64
     } else {
         crate::platform::in_frame(0x8007_8D00, || d_bg_get_zoom_target_min_common(this))
     };
@@ -1913,9 +1913,9 @@ pub unsafe fn d_bg_get_zoom_spread_line(this: usize) -> f64 {
     let index = bg.scroll_table_index() as usize;
     let mut value = read_f32(W91_F_ZERO_ALT) as f64;
     if mode < 2 || mode.wrapping_sub(6) < 2 {
-        value = read_f32(W91_TBL_D + index * 4) as f64;
+        value = crate::game::layouts::GlbW91TblDAt802ef770::at(W91_TBL_D as usize).unk_0(index) as f64;
     } else if mode == 2 {
-        value = read_f32(W91_TBL_D2 + index * 4) as f64;
+        value = crate::game::layouts::GlbW91TblD2At802ef7a0::at(W91_TBL_D2 as usize).unk_0(index) as f64;
     }
     value
 }
@@ -1954,9 +1954,9 @@ pub unsafe fn d_bg_get_zoom_spread_line2(this: usize) -> f64 {
     let index = bg.scroll_table_index() as usize;
     let mut value = read_f32(W91_F_ZERO_ALT) as f64;
     if mode < 2 || mode.wrapping_sub(6) < 2 {
-        value = read_f32(W91_TBL_E + index * 4) as f64;
+        value = crate::game::layouts::GlbW91TblEAt802ef7c0::at(W91_TBL_E as usize).unk_0(index) as f64;
     } else if mode == 2 {
-        value = read_f32(W91_TBL_E2 + index * 4) as f64;
+        value = crate::game::layouts::GlbW91TblE2At802ef7f0::at(W91_TBL_E2 as usize).unk_0(index) as f64;
     }
     value
 }
@@ -1995,9 +1995,9 @@ pub unsafe fn d_bg_get_zoom_shrink_line(this: usize) -> f64 {
     let index = bg.scroll_table_index() as usize;
     let mut value = read_f32(W91_F_ZERO_ALT) as f64;
     if mode < 2 || mode.wrapping_sub(6) < 2 {
-        value = read_f32(W91_TBL_F + index * 4) as f64;
+        value = crate::game::layouts::GlbW91TblFAt802ef810::at(W91_TBL_F as usize).unk_0(index) as f64;
     } else if mode == 2 {
-        value = read_f32(W91_TBL_F2 + index * 4) as f64;
+        value = crate::game::layouts::GlbW91TblF2At802ef840::at(W91_TBL_F2 as usize).unk_0(index) as f64;
     }
     value
 }
@@ -2038,9 +2038,9 @@ pub unsafe fn d_bg_get_zoom_shrink_line2(this: usize) -> f64 {
     let index = bg.scroll_table_index() as usize;
     let mut value = read_f32(W91_F_ZERO_ALT) as f64;
     if mode < 2 || mode.wrapping_sub(6) < 2 {
-        value = read_f32(W91_TBL_G + index * 4) as f64;
+        value = crate::game::layouts::GlbW91TblGAt802ef860::at(W91_TBL_G as usize).unk_0(index) as f64;
     } else if mode == 2 {
-        value = read_f32(W91_TBL_G2 + index * 4) as f64;
+        value = crate::game::layouts::GlbW91TblG2At802ef890::at(W91_TBL_G2 as usize).unk_0(index) as f64;
     }
     value
 }
@@ -2353,7 +2353,7 @@ pub unsafe fn d_bg_calc_lookat_offs_limit(this: usize) {
         let record = platform::call2(0x8008_E310, stage_obj as u32, area) as usize;
         upper += SScrollAreaRecordS::at(record).unk_0() as f32;
         let record = platform::call2(0x8008_E310, stage_obj as u32, area) as usize;
-        lower -= read_i32(record + SScrollAreaRecordS::OFFSET_COUNT) as f32;
+        lower -= crate::game::layouts::RecDBgCalcLookatOffsLimitRecord::at(record as usize).count() as f32;
     }
     if bg.unk_90024() != 0 && bg.auto_scroll_active() == 0 {
         let record = platform::call2(0x8008_E310, stage_obj as u32, area) as usize;
@@ -2425,8 +2425,8 @@ pub unsafe fn d_bg_calc_loop_auto_scroll(this: usize) {
     let mut local_x = bg.auto_scroll_x();
     let mut local_y = DBg::at(scene as usize).unk_44() + bg.unk_9003c();
     let mut local_w = bg.unk_900b4();
-    bg.set_unk_8fea8(read_u32(scene + DBg::OFFSET_UNK_38));
-    bg.set_unk_8feac(read_u32(scene + DBg::OFFSET_UNK_3C));
+    bg.set_unk_8fea8(crate::game::layouts::RecDBgCalcLoopAutoScrollScene::at(scene as usize).unk_38());
+    bg.set_unk_8feac(crate::game::layouts::RecDBgCalcLoopAutoScrollScene::at(scene as usize).unk_3c());
     if limit == 1 {
         if read_f32(W96_F_BG_LEFT_1) < DBg::at(scene as usize).unk_38() {
             local_x -= bg.max_screen_width();
@@ -2596,8 +2596,8 @@ pub unsafe fn d_bg_init_scroll(this: usize) {
     let scene = read_u32(G_BG_SCENE) as usize;
     bg.set_unk_8fe94(f32::from_bits(bg.unk_8fe8c().to_bits()));
     bg.set_unk_8fe90(f32::from_bits(bg.unk_8fe88().to_bits()));
-    write_u32(scene + DBg::OFFSET_UNK_38, bg.unk_8fe88().to_bits());
-    write_u32(scene + DBg::OFFSET_UNK_3C, bg.unk_8fe8c().to_bits());
+    crate::game::layouts::RecDBgInitScrollScene::at(scene as usize).set_unk_38( bg.unk_8fe88().to_bits());
+    crate::game::layouts::RecDBgInitScrollScene::at(scene as usize).set_unk_3c( bg.unk_8fe8c().to_bits());
     let width = bg.screen_width();
     bg.set_unk_909d0(f32::from_bits(bg.unk_8fe8c().to_bits()));
     bg.set_unk_8fe84(f32::from_bits(bg.screen_height().to_bits()));
@@ -2626,8 +2626,8 @@ pub unsafe fn d_bg_init_scroll(this: usize) {
     bg.set_zoom_eased(f32::from_bits(one));
     bg.set_zoom_previous_target(f32::from_bits(one));
     bg.set_unk_900a8(f32::from_bits(zero));
-    bg.set_unk_8fea8(read_u32(scene + DBg::OFFSET_UNK_38));
-    bg.set_unk_8feac(read_u32(scene + DBg::OFFSET_UNK_3C));
+    bg.set_unk_8fea8(crate::game::layouts::RecDBgInitScrollScene::at(scene as usize).unk_38());
+    bg.set_unk_8feac(crate::game::layouts::RecDBgInitScrollScene::at(scene as usize).unk_3c());
 
     for outer in 0..0x40usize {
         for middle in 0..8usize {
@@ -2635,11 +2635,11 @@ pub unsafe fn d_bg_init_scroll(this: usize) {
             for inner in 0..8usize {
                 let cell = base + inner * 0x88;
                 for off in (0x1078..0x10b8).step_by(4) {
-                    write_u32(cell + off, zero);
+                    crate::game::layouts::RecDBgInitScrollCell::at(cell as usize).set_unk_0(off, zero);
                 }
                 SBgGridCellS::at(cell as usize).set_unk_10b8(0);
                 for off in (0x10bc..0x10fc).step_by(4) {
-                    write_u32(cell + off, zero);
+                    crate::game::layouts::RecDBgInitScrollCell::at(cell as usize).set_unk_0(off, zero);
                 }
                 SBgGridCellS::at(cell as usize).set_unk_10fc(0);
             }
@@ -2652,7 +2652,7 @@ pub unsafe fn d_bg_init_scroll(this: usize) {
             for group in 0..5usize {
                 let cell = base + group * 0x14;
                 for off in 0..4usize {
-                    write_u32(cell + SBgGridCellS::OFFSET_UNK_89078 + off * 4, zero);
+                    crate::game::layouts::RecDBgInitScrollCell::at(cell as usize).set_unk_89078(off, zero);
                 }
                 SBgGridCellS::at(cell as usize).set_unk_89088(99);
                 SBgGridCellS::at(cell as usize).set_unk_89089(0);
@@ -2678,7 +2678,7 @@ pub unsafe fn d_bg_init_scroll(this: usize) {
         let base = this + 0x8f900 + group * 0xc;
         FBase::at(base).set_id(zero);
         FBase::at(base as usize).set_params(zero);
-        write_u8(base + FBase::OFFSET_PROFILE_NAME, 0xff);
+        crate::game::layouts::RecDBgInitScrollBase::at(base as usize).set_profile_name( 0xff);
     }
     for block in 0..6usize {
         let row = this + block * 0xc0;
@@ -2693,7 +2693,7 @@ pub unsafe fn d_bg_init_scroll(this: usize) {
         let base = this + 0x8fdb0 + group * 0xc;
         FBase::at(base).set_id(zero);
         FBase::at(base as usize).set_params(zero);
-        write_u8(base + FBase::OFFSET_PROFILE_NAME, 0xff);
+        crate::game::layouts::RecDBgInitScrollBase::at(base as usize).set_profile_name( 0xff);
     }
     bg.set_unk_90110(zero);
     bg.set_unk_90114(0);
@@ -2710,22 +2710,22 @@ pub unsafe fn d_bg_init_scroll(this: usize) {
         // observed 0x8007C620..0x8007C6C0: four halves of five `stfs`, so ten
         // words per `0x28` pair.
         for off in 0..10usize {
-            write_u32(base + DBg::OFFSET_WAVE_X + off * 4, zero);
+            crate::game::layouts::RecDBgInitScrollBase::at(base as usize).set_wave_x(off, zero);
         }
         for off in 0..5usize {
-            write_u8(this + pair * 10 + DBg::OFFSET_WAVE_KIND + off, 0);
-            write_u8(this + pair * 10 + DBg::OFFSET_WAVE_USED + off, 0);
-            write_u8(this + pair * 10 + 5 + DBg::OFFSET_WAVE_KIND + off, 0);
-            write_u8(this + pair * 10 + 5 + DBg::OFFSET_WAVE_USED + off, 0);
+            crate::game::layouts::RecDBgInitScrollThis::at(this as usize).unk_901d0(pair).set_wave_kind(off, 0);
+            crate::game::layouts::RecDBgInitScrollThis::at(this as usize).unk_901e4(pair).set_wave_used(off, 0);
+            crate::game::layouts::RecDBgInitScrollThis::at(this as usize).unk_901d5(pair).set_wave_kind(off, 0);
+            crate::game::layouts::RecDBgInitScrollThis::at(this as usize).unk_901e9(pair).set_wave_used(off, 0);
         }
     }
     for row in 0..0x19usize {
         let base = this + row * 0x20;
         for off in 0..8usize {
-            write_u32(base + DBg::OFFSET_UNK_901F8 + off * 4, zero);
-            write_u32(base + DBg::OFFSET_UNK_90518 + off * 4, zero);
-            write_u8(this + row * 8 + DBg::OFFSET_UNK_90838 + off, 0);
-            write_u8(this + row * 8 + DBg::OFFSET_UNK_90900 + off, 0);
+            crate::game::layouts::RecDBgInitScrollBase::at(base as usize).set_unk_901f8(off, zero);
+            crate::game::layouts::RecDBgInitScrollBase::at(base as usize).set_unk_90518(off, zero);
+            crate::game::layouts::RecDBgInitScrollThis::at(this as usize).unk_90838(row).set_unk_90838(off, 0);
+            crate::game::layouts::RecDBgInitScrollThis::at(this as usize).unk_90900(row).set_unk_90900(off, 0);
         }
     }
     bg.set_limit_selector(0);
@@ -3074,7 +3074,7 @@ pub unsafe fn d_bg_c_update_player_scroll_extents(this: usize, table: usize, sel
                     if slots[outer] == 0 {
                         slots.swap(outer, inner);
                     } else {
-                        let compare = read_u32(W101_SELECT_TABLE + (selector & 0xff) as usize * 4)
+                        let compare = crate::game::layouts::GlbW101SelectTableAt802ef8b0::at(W101_SELECT_TABLE as usize).unk_0((selector & 0xff) as usize)
                             as usize;
                         // observed 0x8007cb9c..0x8007cbcc: comparator receives the
                         // pointer values `(slots[inner], slots[outer])` in r3, r4.
@@ -3138,24 +3138,24 @@ pub unsafe fn d_bg_c_update_player_scroll_extents(this: usize, table: usize, sel
             1 => {
                 if head != 0 {
                     s_player_scroll_table_s.set_head_ptr(head);
-                    s_player_scroll_table_s.set_head_x(read_f32(head as usize + DAcPy::OFFSET_UNK_1530));
+                    s_player_scroll_table_s.set_head_x(crate::game::layouts::RecDBgCUpdatePlayerScrollExtentsHead::at(head as usize).unk_1530());
                     s_player_scroll_table_s.set_head_pl_14d4b(DaPlBase::at(head as usize).unk_14d4());
                 }
                 if tail != 0 {
                     s_player_scroll_table_s.set_tail_ptr(tail);
-                    s_player_scroll_table_s.set_tail_x(read_f32(tail as usize + DAcPy::OFFSET_UNK_1530));
+                    s_player_scroll_table_s.set_tail_x(crate::game::layouts::RecDBgCUpdatePlayerScrollExtentsTail::at(tail as usize).unk_1530());
                     s_player_scroll_table_s.set_tail_pl_14d4b(DaPlBase::at(tail as usize).unk_14d4());
                 }
             }
             3 => {
                 if tail != 0 {
                     s_player_scroll_table_s.set_head_ptr(tail);
-                    s_player_scroll_table_s.set_head_x(read_f32(tail as usize + DAcPy::OFFSET_UNK_1530));
+                    s_player_scroll_table_s.set_head_x(crate::game::layouts::RecDBgCUpdatePlayerScrollExtentsTail::at(tail as usize).unk_1530());
                     s_player_scroll_table_s.set_head_pl_14d4b(DaPlBase::at(tail as usize).unk_14d4());
                 }
                 if head != 0 {
                     s_player_scroll_table_s.set_tail_ptr(head);
-                    s_player_scroll_table_s.set_tail_x(read_f32(head as usize + DAcPy::OFFSET_UNK_1530));
+                    s_player_scroll_table_s.set_tail_x(crate::game::layouts::RecDBgCUpdatePlayerScrollExtentsHead::at(head as usize).unk_1530());
                     s_player_scroll_table_s.set_tail_pl_14d4b(DaPlBase::at(head as usize).unk_14d4());
                 }
             }
@@ -3213,9 +3213,9 @@ pub unsafe fn d_bg_set_waku_coin(this: usize) {
     let mut entry = this + 0x78;
     let mut index = 0usize;
     while index < 0x100 {
-        let countdown = read_i32(entry + SWakuCoinS::OFFSET_COUNTDOWN);
+        let countdown = crate::game::layouts::RecDBgSetWakuCoinEntry::at(entry as usize).countdown();
         if countdown != 0 {
-            platform::write_i32(entry + SWakuCoinS::OFFSET_COUNTDOWN, countdown - 1);
+            crate::game::layouts::RecDBgSetWakuCoinEntry::at(entry as usize).set_countdown( countdown - 1);
             if countdown - 1 == 0 {
                 crate::platform::in_frame(0x8007_7860, || d_bg_bg_unit_change(
                     this,
@@ -3313,7 +3313,7 @@ pub unsafe fn d_bg_d_bg_is_cloud_fly_player_multi(this: usize) -> u32 {
             index += 1;
             continue;
         }
-        let height = read_f32(player + DAcPy::OFFSET_UNK_1530) as f64;
+        let height = crate::game::layouts::RecDBgDBgIsCloudFlyPlayerMultiPlayer::at(player as usize).unk_1530() as f64;
         if camera_z - high < height && scale < split {
             result = 1;
         } else if scale >= split && camera_z - low < height {
@@ -3405,7 +3405,7 @@ pub unsafe fn d_bg_bg_unit_change(this: usize, token: u32, param_3: u32, param_4
         // `0x80083380` stores it (`sthx r6`).
         platform::call4(
             W101_TILE_STORE,
-            read_u32(this + param_4 as usize * 4 + DBg::OFFSET_BG_TEX_0),
+            crate::game::layouts::RecDBgBgUnitChangeThis::at(this as usize).bg_tex_0(param_4 as usize),
             token >> 4 & 0xfff,
             param_3 >> 4 & 0xfff,
             id as u32,
@@ -3764,7 +3764,7 @@ pub unsafe fn d_bg_calc_scroll(scene: usize, point: usize, param_3: u32) {
     if DBg::at(camera_init).unk_909ca() == 0 {
         // observed 0x8007a748: passes `camera` (`*(r13-0x58b0)`), not `scene`.
         platform::call1(W109_CALL_800791D0, camera_init as u32);
-        let zoom = read_f32(scene + DBg::OFFSET_UNK_90010);
+        let zoom = crate::game::layouts::RecDBgCalcScrollScene::at(scene as usize).unk_90010();
         if read_f32(W91_F_ZERO_ALT) < zoom {
             let mgr = read_u32(G_BG_SCENE) as usize;
             let camera = read_u32(G_CAMERA_OWNER);
@@ -3793,12 +3793,12 @@ pub unsafe fn d_bg_calc_scroll(scene: usize, point: usize, param_3: u32) {
         let mut vertical = true;
         let bottom = span_z + bg.unk_9003c();
         let left = call1_f32(W109_CALL_800789A0, scene as u32);
-        bg.set_unk_8fea8(read_u32(manager + DBg::OFFSET_UNK_38));
+        bg.set_unk_8fea8(crate::game::layouts::RecDBgCalcScrollManager::at(manager as usize).unk_38());
         let span_z_cur = bg.screen_height();
         let point_y = MVec3::at(point).y();
         let point_x = MVec3::at(point).x();
         let camera_x = bg.lookat_offs_x();
-        bg.set_unk_8feac(read_u32(manager + DBg::OFFSET_UNK_3C));
+        bg.set_unk_8feac(crate::game::layouts::RecDBgCalcScrollManager::at(manager as usize).unk_3c());
         let camera_z = bg.lookat_offs_y();
         bg.set_lookat_base_height(point_y);
         let probe_z = (point_y + half * span_z_cur) - camera_z;
@@ -3877,30 +3877,26 @@ pub unsafe fn d_bg_calc_scroll(scene: usize, point: usize, param_3: u32) {
         }
         let mode = bg.scroll_mode();
         if mode == 1 || mode == 4 {
-            write_f32(
-                scene + DBg::OFFSET_UNK_8FE88,
+            crate::game::layouts::RecDBgCalcScrollScene::at(scene as usize).set_unk_8fe88(
                 (left + half * bg.max_screen_width()) - half * bg.screen_width(),
             );
         }
         if bg.scroll_mode() == 6 {
-            write_f32(
-                scene + DBg::OFFSET_UNK_8FE8C,
+            crate::game::layouts::RecDBgCalcScrollScene::at(scene as usize).set_unk_8fe8c(
                 bg.area_bottom() + bg.screen_height(),
             );
         }
         bg.set_lookat_offs_x(camera_x);
         bg.set_lookat_offs_y(camera_z);
         if bg.auto_scroll_active() == 0 {
-            write_u32(scene + DBg::OFFSET_AUTO_SCROLL_X, read_u32(scene + DBg::OFFSET_UNK_8FE88));
-            write_u32(scene + DBg::OFFSET_AUTO_SCROLL_Y, read_u32(scene + DBg::OFFSET_UNK_8FE8C));
+            crate::game::layouts::RecDBgCalcScrollScene::at(scene as usize).set_auto_scroll_x( crate::game::layouts::RecDBgCalcScrollScene::at(scene as usize).unk_8fe88_u32());
+            crate::game::layouts::RecDBgCalcScrollScene::at(scene as usize).set_auto_scroll_y( crate::game::layouts::RecDBgCalcScrollScene::at(scene as usize).unk_8fe8c_u32());
         }
         if bg.unk_90117() != 0 {
-            write_f32(
-                scene + DBg::OFFSET_UNK_8FE88,
+            crate::game::layouts::RecDBgCalcScrollScene::at(scene as usize).set_unk_8fe88(
                 bg.unk_9011c() - half * bg.screen_width(),
             );
-            write_f32(
-                scene + DBg::OFFSET_UNK_8FE8C,
+            crate::game::layouts::RecDBgCalcScrollScene::at(scene as usize).set_unk_8fe8c(
                 bg.unk_90120() + bg.screen_height(),
             );
         }
@@ -4001,7 +3997,7 @@ pub unsafe fn d_bg_calc_auto_scroll(scene: usize) {
                 for _ in 0..3 {
                     if bg.unk_90079() == 0 {
                         let index = bg.auto_scroll_point() as usize;
-                        let raw = read_u16(tile + index * 0x10) as i16 as i32 as u32;
+                        let raw = crate::game::layouts::RecDBgCalcAutoScrollTile::at(tile as usize).unk_0(index) as i16 as i32 as u32;
                         if (bg.auto_scroll_x() as f64) <= w101_bias(raw as u32) {
                             break 'advance;
                         }
@@ -4020,8 +4016,8 @@ pub unsafe fn d_bg_calc_auto_scroll(scene: usize) {
         bg.set_auto_scroll_advance(0);
         if bg.auto_scroll_section() < 999 {
             let index = bg.auto_scroll_point() as usize * 0x10;
-            let cell_x = w101_bias(read_u16(tile + index) as i16 as i32 as u32) as f32;
-            let cell_z = -(w101_bias(read_u16(tile + index + 2) as i16 as i32 as u32) as f32);
+            let cell_x = w101_bias(crate::game::layouts::RecDBgCalcAutoScrollTile::at(tile as usize).unk_0_x1(index) as i16 as i32 as u32) as f32;
+            let cell_z = -(w101_bias(crate::game::layouts::RecDBgCalcAutoScrollTile::at(tile as usize).unk_2(index) as i16 as i32 as u32) as f32);
             let mut previous_x = saved_x;
             let mut previous_z = saved_z;
             if bg.auto_scroll_point() > 0 {
@@ -4091,19 +4087,17 @@ pub unsafe fn d_bg_calc_auto_scroll(scene: usize) {
             let step_z = (cos_first2 * cos_second) as f32;
             call4_f64_ptr(
                 W109_CALL_8015F140,
-                read_f32(tile + index + 4) as f64,
+                crate::game::layouts::RecDBgCalcAutoScrollTile::at(tile as usize).unk_4(index) as f64,
                 read_f32(W91_F_ONE_ALT) as f64,
-                read_f32(tile + index + 8) as f64,
+                crate::game::layouts::RecDBgCalcAutoScrollTile::at(tile as usize).unk_8(index) as f64,
                 read_f32(W109_F_0_0001) as f64,
                 (scene + DBg::OFFSET_AUTO_SCROLL_SPEED) as u32,
             );
             bg.set_unk_900b4(read_u32(W91_F_ZERO_ALT));
-            write_f32(
-                scene + DBg::OFFSET_AUTO_SCROLL_X,
+            crate::game::layouts::RecDBgCalcAutoScrollScene::at(scene as usize).set_auto_scroll_x(
                 bg.auto_scroll_x() + step_x * bg.auto_scroll_speed(),
             );
-            write_f32(
-                scene + DBg::OFFSET_AUTO_SCROLL_Y,
+            crate::game::layouts::RecDBgCalcAutoScrollScene::at(scene as usize).set_auto_scroll_y(
                 bg.auto_scroll_y() + sin_first * bg.auto_scroll_speed(),
             );
             let mut probe = crate::platform::GuestLocal::new( [cell_x, cell_z, 0.0f32]);
@@ -4141,14 +4135,12 @@ pub unsafe fn d_bg_calc_auto_scroll(scene: usize) {
                         0 => d_bg_auto_scroll_stop(scene),
                         1 => {
                             bg.set_auto_scroll_point(bg.auto_scroll_restart_index() as u32);
-                            write_u32(
-                                scene + DBg::OFFSET_AUTO_SCROLL_SECTION,
+                            crate::game::layouts::RecDBgCalcAutoScrollScene::at(scene as usize).set_auto_scroll_section(
                                 bg.auto_scroll_section() + 1,
                             );
                         }
                         _ => {
-                            write_u32(
-                                scene + DBg::OFFSET_AUTO_SCROLL_POINT,
+                            crate::game::layouts::RecDBgCalcAutoScrollScene::at(scene as usize).set_auto_scroll_point(
                                 SScrollAreaRecordS::at(record as usize).count() as u32 - 1,
                             );
                             bg.set_auto_scroll_section(999);
@@ -4159,9 +4151,9 @@ pub unsafe fn d_bg_calc_auto_scroll(scene: usize) {
             }
             if !finished {
                 let mut window_x = bg.auto_scroll_x();
-                bg.set_unk_8fea8(read_u32(manager + DBg::OFFSET_UNK_38));
+                bg.set_unk_8fea8(crate::game::layouts::RecDBgCalcAutoScrollManager::at(manager as usize).unk_38());
                 let mut window_z = bg.auto_scroll_y();
-                bg.set_unk_8feac(read_u32(manager + DBg::OFFSET_UNK_3C));
+                bg.set_unk_8feac(crate::game::layouts::RecDBgCalcAutoScrollManager::at(manager as usize).unk_3c());
                 if left <= window_x as f64 {
                     if right < window_x as f64 {
                         window_x = right as f32;
@@ -4209,12 +4201,10 @@ pub unsafe fn d_bg_calc_auto_scroll(scene: usize) {
                 let reciprocal = (one / scale) as f32;
                 bg.set_zoom_rate(reciprocal);
                 let inv = (one / reciprocal as f64) as f32 as f64;
-                write_f32(
-                    scene + DBg::OFFSET_SCREEN_WIDTH,
+                crate::game::layouts::RecDBgCalcAutoScrollScene::at(scene as usize).set_screen_width(
                     (read_f32(G_BG_COL_A) as f64 * inv) as f32,
                 );
-                write_f32(
-                    scene + DBg::OFFSET_SCREEN_HEIGHT,
+                crate::game::layouts::RecDBgCalcAutoScrollScene::at(scene as usize).set_screen_height(
                     (read_f32(G_BG_COL_B) as f64 * inv) as f32,
                 );
             }
@@ -4282,7 +4272,7 @@ pub unsafe fn d_bg_c_smooth_scroll_bounds(scene: usize, dst: usize, src: usize, 
         // observed 0x8007ce58..0x8007ce7c: copies all five words 0x20..=0x30.
         if mode != 0 || read_u32(W109_G_FRAME_COUNTER) < 10 {
             for index in 8..=12usize {
-                write_u32(dst + index * 4, read_u32(src + index * 4));
+                crate::game::layouts::RecDBgCSmoothScrollBoundsDst::at(dst as usize).set_unk_0(index, crate::game::layouts::RecDBgCSmoothScrollBoundsSrc::at(src as usize).unk_0(index));
             }
         }
         if s_bg_scroll_bounds_s.key_mode() != s_bg_scroll_bounds_s_view.key_mode()
@@ -4295,7 +4285,7 @@ pub unsafe fn d_bg_c_smooth_scroll_bounds(scene: usize, dst: usize, src: usize, 
         }
         let mut edge = false;
         for index in 8..=12usize {
-            write_u32(dst + index * 4, read_u32(src + index * 4));
+            crate::game::layouts::RecDBgCSmoothScrollBoundsDst::at(dst as usize).set_unk_0(index, crate::game::layouts::RecDBgCSmoothScrollBoundsSrc::at(src as usize).unk_0(index));
         }
         let manager = read_u32(G_BG_SCENE) as usize;
         let x0 = s_bg_scroll_bounds_s.unk_0();
@@ -4396,7 +4386,7 @@ pub unsafe fn d_bg_c_smooth_scroll_bounds(scene: usize, dst: usize, src: usize, 
                 step_slow as f64,
                 (scene + DBg::OFFSET_UNK_90068) as u32,
             );
-            let f = read_f32(scene + DBg::OFFSET_UNK_90068);
+            let f = crate::game::layouts::RecDBgCSmoothScrollBoundsScene::at(scene as usize).unk_90068();
             call4_f64_ptr(
                 W109_CALL_8015F140,
                 x_min as f64,
@@ -4416,7 +4406,7 @@ pub unsafe fn d_bg_c_smooth_scroll_bounds(scene: usize, dst: usize, src: usize, 
                 step_slow as f64,
                 (scene + DBg::OFFSET_UNK_9006C) as u32,
             );
-            let f = read_f32(scene + DBg::OFFSET_UNK_9006C);
+            let f = crate::game::layouts::RecDBgCSmoothScrollBoundsScene::at(scene as usize).unk_9006c();
             call4_f64_ptr(
                 W109_CALL_8015F140,
                 y_min as f64,
@@ -4436,7 +4426,7 @@ pub unsafe fn d_bg_c_smooth_scroll_bounds(scene: usize, dst: usize, src: usize, 
                 step_slow as f64,
                 (scene + DBg::OFFSET_UNK_90070) as u32,
             );
-            let f = read_f32(scene + DBg::OFFSET_UNK_90070);
+            let f = crate::game::layouts::RecDBgCSmoothScrollBoundsScene::at(scene as usize).unk_90070();
             call4_f64_ptr(
                 W109_CALL_8015F140,
                 x_max as f64,
@@ -4456,7 +4446,7 @@ pub unsafe fn d_bg_c_smooth_scroll_bounds(scene: usize, dst: usize, src: usize, 
                 step_slow as f64,
                 (scene + DBg::OFFSET_UNK_90074) as u32,
             );
-            let f = read_f32(scene + DBg::OFFSET_UNK_90074);
+            let f = crate::game::layouts::RecDBgCSmoothScrollBoundsScene::at(scene as usize).unk_90074();
             call4_f64_ptr(
                 W109_CALL_8015F140,
                 y_max as f64,
@@ -4484,7 +4474,7 @@ pub unsafe fn d_bg_c_smooth_scroll_bounds(scene: usize, dst: usize, src: usize, 
         if left_ok {
             DBg::at(camera).set_unk_90128(read_u32(W91_F_ZERO_ALT));
         } else {
-            write_f32(camera + DBg::OFFSET_UNK_90128, out_x - centre_x);
+            crate::game::layouts::RecDBgCSmoothScrollBoundsCamera::at(camera as usize).set_unk_90128( out_x - centre_x);
         }
         let camera = read_u32(G_CAMERA_OWNER) as usize;
         if DBg::at(camera).unk_90038() <= right_bound
@@ -4492,7 +4482,7 @@ pub unsafe fn d_bg_c_smooth_scroll_bounds(scene: usize, dst: usize, src: usize, 
         {
             DBg::at(camera).set_unk_9012c(read_u32(W91_F_ZERO_ALT));
         } else {
-            write_f32(camera + DBg::OFFSET_UNK_9012C, out_z - centre_z);
+            crate::game::layouts::RecDBgCSmoothScrollBoundsCamera::at(camera as usize).set_unk_9012c( out_z - centre_z);
         }
     }
 }

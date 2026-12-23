@@ -163,9 +163,9 @@ pub unsafe fn md_camera_seed_info_panes(offset: f32, object: usize) {
     md_camera.set_unk_278(x);
     md_camera.set_unk_27c(y);
     md_camera.set_unk_280(depth);
-    platform::write_f32(object + DMdCamera::OFFSET_UNK_26C, x);
-    platform::write_f32(object + DMdCamera::OFFSET_UNK_270, y);
-    platform::write_f32(object + DMdCamera::OFFSET_UNK_274, lifted);
+    crate::game::layouts::RecMdCameraSeedInfoPanesObject::at(object as usize).set_unk_26c( x);
+    crate::game::layouts::RecMdCameraSeedInfoPanesObject::at(object as usize).set_unk_270( y);
+    crate::game::layouts::RecMdCameraSeedInfoPanesObject::at(object as usize).set_unk_274( lifted);
     md_camera.set_unk_290(depth);
     md_camera.set_unk_294(depth);
     md_camera.set_unk_298(lifted);
@@ -217,8 +217,8 @@ pub unsafe fn md_camera_rebuild_help_backdrop(this: usize) {
 
     // observed: nine words +0x26C..+0x28C copied verbatim to +0x15C..+0x17C.
     for index in 0..9usize {
-        let word = platform::read_u32(this + DMdCamera::OFFSET_UNK_26C + index * 4);
-        platform::write_u32(this + DMdCamera::OFFSET_UNK_15C + index * 4, word);
+        let word = crate::game::layouts::RecMdCameraRebuildHelpBackdropThis::at(this as usize).unk_26c(index);
+        crate::game::layouts::RecMdCameraRebuildHelpBackdropThis::at(this as usize).set_unk_15c(index, word);
     }
 
     // observed: the +0xF8 owner is ticked before the new extents are published.
@@ -285,15 +285,14 @@ pub unsafe fn md_camera_rebuild_help_backdrop(this: usize) {
     }
 
     for index in 0..5usize {
-        platform::write_f32(this + DMdCamera::OFFSET_UNK_244 + index * 4, zero);
+        crate::game::layouts::RecMdCameraRebuildHelpBackdropThis::at(this as usize).set_unk_244(index, zero);
     }
-    platform::write_f32(
-        this + DMdCamera::OFFSET_UNK_258,
+    crate::game::layouts::RecMdCameraRebuildHelpBackdropThis::at(this as usize).set_unk_258(
         zero - platform::read_f32(crate::platform::rel(0x807D_06A4)), // 0.0 - 100.0
     );
     for index in 0..3usize {
-        let word = platform::read_u32(this + DMdCamera::OFFSET_UNK_284 + index * 4);
-        platform::write_u32(this + DMdCamera::OFFSET_UNK_25C + index * 4, word);
+        let word = crate::game::layouts::RecMdCameraRebuildHelpBackdropThis::at(this as usize).unk_284(index);
+        crate::game::layouts::RecMdCameraRebuildHelpBackdropThis::at(this as usize).set_unk_25c(index, word);
     }
 
     // observed: the +0x1E0 owner is ticked last, with the object as `r3`.

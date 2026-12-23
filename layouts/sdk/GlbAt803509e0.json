@@ -1,0 +1,14 @@
+{
+  "name": "GlbAt803509e0",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 36,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_24",
+      "evidence": "accessed as u32 in cpp.rs"
+    }
+  ]
+}

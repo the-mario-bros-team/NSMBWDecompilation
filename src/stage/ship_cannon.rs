@@ -99,11 +99,11 @@ pub unsafe fn da_ship_cannon_execute_state_return_rotation_move(this: usize) {
         & 0x1FE) as usize;
 
     let tilt = (crate::game::layouts::DaShipCannon::at(this as usize).unk_644() as i16)
-        .wrapping_add(platform::read_u16(crate::platform::rel(0x807C_D890) + index) as i16);
+        .wrapping_add(crate::game::layouts::RecDaShipCannonExecuteStateReturnRotationMoveBlock::at(crate::platform::rel(0x807C_D890)).unk_0(index) as i16);
     crate::game::layouts::DaShipCannon::at(this as usize).set_unk_644(tilt as u16);
 
     if (-0x2000..=0x2000).contains(&tilt) {
-        crate::game::layouts::DaShipCannon::at(this as usize).set_unk_644(platform::read_u16(crate::platform::rel(0x807C_D7E0) + index));
+        crate::game::layouts::DaShipCannon::at(this as usize).set_unk_644(crate::game::layouts::RecDaShipCannonExecuteStateReturnRotationMoveBlock::at(crate::platform::rel(0x807C_D7E0)).unk_0(index));
         vmethod1(this + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8083_0E60));
     }
 
@@ -161,13 +161,13 @@ pub unsafe fn da_ship_cannon_execute_state_rotation_move(this: usize) {
         let mode = crate::game::layouts::DaShipCannon::at(this as usize).unk_634() as i32;
         let slot = ((mode * 2 + crate::game::layouts::DActor::at(this as usize).facing() as i32) * 2 & 0x1FE) as usize;
 
-        let step = platform::read_u16(crate::platform::rel(0x807C_D880) + slot) as i16 as i32;
+        let step = crate::game::layouts::RecDaShipCannonExecuteStateRotationMoveBlock::at(crate::platform::rel(0x807C_D880)).unk_0(slot) as i16 as i32;
         let sum = (crate::game::layouts::DaShipCannon::at(this as usize).unk_644() as i16 as i32 + step) as u16;
         crate::game::layouts::DaShipCannon::at(this as usize).set_unk_644(sum);
 
         let tilt = sum as i16 as i32;
         if tilt > 0x25FF || tilt < -0x25FF {
-            crate::game::layouts::DaShipCannon::at(this as usize).set_unk_644(platform::read_u16(crate::platform::rel(0x807C_D888) + slot));
+            crate::game::layouts::DaShipCannon::at(this as usize).set_unk_644(crate::game::layouts::RecDaShipCannonExecuteStateRotationMoveBlock::at(crate::platform::rel(0x807C_D888)).unk_0(slot));
             vmethod1(this + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8083_0EE0));
         }
 
@@ -438,7 +438,7 @@ pub unsafe fn ship_cannon_start_sloped_pedestal(actor: usize) -> u32 {
     crate::game::layouts::DaShipCannon::at(actor as usize).set_unk_62c(one);
 
     // observed: 0x807CD7E8 is `s16[2] = {0x8000, 0x0000}` indexed by mode.
-    let facing = platform::read_u16(crate::platform::rel(0x807C_D7E8) + mode as usize * 2);
+    let facing = crate::game::layouts::RecShipCannonStartSlopedPedestalBlock::at(crate::platform::rel(0x807C_D7E8)).unk_0(mode as usize);
     crate::game::layouts::DBaseActor::at(actor as usize).angle().set_z((facing) as i16);
     if mode == 1 {
         let y = crate::game::layouts::DBaseActor::at(actor as usize).pos().y() + platform::read_f32(crate::platform::rel(0x807C_D7F0));
@@ -640,13 +640,13 @@ pub unsafe fn ship_cannon_spawn_burst_entry(this: usize) {
         .wrapping_add(crate::game::layouts::DActor::at(this as usize).facing() as u32) as usize;
 
     let mut position = crate::platform::GuestLocal::at_frame(0x1C, [0f32; 3]);
-    position[0] = crate::game::layouts::DBaseActor::at(this as usize).pos().x() + platform::read_f32(crate::platform::rel(0x807C_D820) + index * 4);
+    position[0] = crate::game::layouts::DBaseActor::at(this as usize).pos().x() + crate::game::layouts::RecShipCannonSpawnBurstEntryBlock::at(crate::platform::rel(0x807C_D820)).unk_0(index);
     position[1] = crate::game::layouts::DBaseActor::at(this as usize).pos().y()
-        + (platform::read_f32(crate::platform::rel(0x807C_D830) + index * 4) - platform::read_f32(crate::platform::rel(0x807C_D7FC)));
+        + (crate::game::layouts::RecShipCannonSpawnBurstEntryBlock::at(crate::platform::rel(0x807C_D830)).unk_0(index) - platform::read_f32(crate::platform::rel(0x807C_D7FC)));
     position[2] = platform::read_f32(crate::platform::rel(0x807C_D80C));
 
     let variant = ((crate::game::layouts::DaShipCannon::at(this as usize).unk_640() as u32) == 2) as u32;
-    let parameter = platform::read_u32(crate::platform::rel(0x807C_D858) + index * 4);
+    let parameter = crate::game::layouts::RecShipCannonSpawnBurstEntryBlock::at(crate::platform::rel(0x807C_D858)).unk_0_u32(index);
     abi_call5!(
         0x8006_4610,
         0x85,
@@ -787,8 +787,7 @@ pub unsafe fn ship_cannon_run_highlight_fade(this: usize) {
 
     crate::game::layouts::DaShipCannon::at(this as usize).set_unk_600(crate::game::layouts::DaShipCannon::at(this as usize).unk_618());
     let cursor = crate::game::layouts::DaShipCannon::at(this as usize).unk_65d() as usize;
-    platform::write_f32(
-        this + cursor * 4 + DaShipCannon::OFFSET_UNK_620,
+    crate::game::layouts::RecShipCannonRunHighlightFadeThis::at(this as usize).set_unk_620(cursor,
         crate::game::layouts::DaShipCannon::at(this as usize).unk_61c(),
     );
     // observed: the `rlwinm r3,r3,2,28,29` on `cursor - 2` keeps bits 2..3 of
@@ -978,12 +977,12 @@ pub unsafe fn ship_cannon_spawn_muzzle_burst(this: usize) {
         + crate::game::layouts::DActor::at(this as usize).facing() as usize;
 
     let position = crate::platform::GuestLocal::at_frame(0x1C, [
-        crate::game::layouts::DBaseActor::at(this as usize).pos().x() + platform::read_f32(crate::platform::rel(0x807C_D820) + index * 4),
-        crate::game::layouts::DBaseActor::at(this as usize).pos().y() + platform::read_f32(crate::platform::rel(0x807C_D830) + index * 4),
+        crate::game::layouts::DBaseActor::at(this as usize).pos().x() + crate::game::layouts::RecShipCannonSpawnMuzzleBurstBlock::at(crate::platform::rel(0x807C_D820)).unk_0(index),
+        crate::game::layouts::DBaseActor::at(this as usize).pos().y() + crate::game::layouts::RecShipCannonSpawnMuzzleBurstBlock::at(crate::platform::rel(0x807C_D830)).unk_0(index),
         platform::read_f32(crate::platform::rel(0x807C_D80C)),
     ]);
 
-    let resource = (platform::read_u32(crate::platform::rel(0x807C_D840) + index * 4) << 4)
+    let resource = (crate::game::layouts::RecShipCannonSpawnMuzzleBurstBlock::at(crate::platform::rel(0x807C_D840)).unk_0_u32(index) << 4)
         | (FBase::at(this).params() & 0x30_0000);
     abi_call5!(
         0x8006_4610,
@@ -1066,7 +1065,7 @@ pub unsafe fn ship_cannon_spawn_muzzle_burst(this: usize) {
 pub unsafe fn ship_cannon_rewrite_gun_joints(this: usize, _param_2: u32, joint: usize, resource: u32) {
     let f_base = FBase::at(this);
     let entry = abi_call1!(0x8023_B300, resource) as usize;
-    let name_offset = platform::read_i32(entry + SResDictNodeS::OFFSET_NAME_OFFSET);
+    let name_offset = crate::game::layouts::RecShipCannonRewriteGunJointsEntry::at(entry as usize).name_offset();
     let name = if name_offset == 0 {
         0
     } else {
@@ -1075,7 +1074,7 @@ pub unsafe fn ship_cannon_rewrite_gun_joints(this: usize, _param_2: u32, joint: 
 
     if abi_call2!(0x802E_1AB4, name, crate::platform::rel(0x8080_D5C4u32)) == 0 {
         let raw =
-            platform::read_u16(f_base.params() as usize + 0x644) as i16 as i32;
+            crate::game::layouts::RecShipCannonRewriteGunJointsParams::at(f_base.params() as usize).unk_644() as i16 as i32;
         let degrees = raw.wrapping_mul(-0x5A) / 0x4000;
 
         let mut rotation = crate::platform::GuestLocal::new( [0f32; 3]);
@@ -1085,7 +1084,7 @@ pub unsafe fn ship_cannon_rewrite_gun_joints(this: usize, _param_2: u32, joint: 
         return;
     }
 
-    let name_offset = platform::read_i32(entry + SResDictNodeS::OFFSET_NAME_OFFSET);
+    let name_offset = crate::game::layouts::RecShipCannonRewriteGunJointsEntry::at(entry as usize).name_offset();
     let name = if name_offset == 0 {
         0
     } else {

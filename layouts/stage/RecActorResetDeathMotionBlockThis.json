@@ -1,0 +1,22 @@
+{
+  "name": "RecActorResetDeathMotionBlockThis",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 1,
+      "type": "f32",
+      "name": "unk_0",
+      "evidence": "accessed as f32 in stage.rs",
+      "stride": 1
+    },
+    {
+      "offset": 258,
+      "size": 2,
+      "type": "u16",
+      "name": "angle",
+      "evidence": "accessed as u16 in stage.rs"
+    }
+  ]
+}

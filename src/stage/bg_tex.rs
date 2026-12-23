@@ -190,10 +190,10 @@ pub unsafe fn bg_tilemap_release(tilemap: usize) {
         return;
     }
     for offset in [TilemapClass::OFFSET_UNK_28, TilemapClass::OFFSET_UNK_2C] {
-        let pointer = read_u32(tilemap + offset);
+        let pointer = crate::game::layouts::TilemapClass::at(tilemap as usize).unk_0_x1(offset);
         if pointer != 0 {
             platform::call2(DELETE_IMPL, pointer, 0);
-            write_u32(tilemap + offset, 0);
+            crate::game::layouts::TilemapClass::at(tilemap as usize).set_unk_0_x1(offset, 0);
         }
     }
     platform::call1(BUFFER_OWNER_RELEASE, tilemap as u32);
@@ -228,7 +228,7 @@ pub unsafe fn bg_tilemap_set(tilemap: usize, x: i32, y: i32, value: u16) {
     // observed: the original mixes signed x/y with an unsigned row stride, so
     // the index is a wrapping 32-bit value before it is used as a byte offset.
     let index = (x as u32).wrapping_add((y as u32).wrapping_mul(width));
-    write_u16(data + index as usize * 2, value);
+    crate::game::layouts::RecBgTilemapSetData::at(data as usize).set_unk_0(index as usize, value);
 }
 
 // ---------------------------------------------------------------------------
@@ -445,17 +445,17 @@ pub unsafe fn bg_tex_draw_buffer(record: usize, tiles: usize) {
     let half = read_f32(W108_F_HALF);
     let mut block = crate::platform::GuestLocal::new( [0u32; 12]);
     block[0] = read_u32(W108_TBL_COLOURS);
-    block[1] = read_u32(W108_TBL_COLOURS + 0x04);
-    block[2] = read_u32(W108_TBL_COLOURS + 0x08);
+    block[1] = crate::game::layouts::GlbW108TblColoursAt802ef968::at(W108_TBL_COLOURS as usize).unk_4();
+    block[2] = crate::game::layouts::GlbW108TblColoursAt802ef968::at(W108_TBL_COLOURS as usize).unk_8();
     block[3] = ((half as f64 * -(DBg::at(scene as usize).unk_40() as f64)) as f32).to_bits();
-    block[4] = read_u32(W108_TBL_COLOURS + 0x10);
-    block[5] = read_u32(W108_TBL_COLOURS + 0x14);
-    block[6] = read_u32(W108_TBL_COLOURS + 0x18);
+    block[4] = crate::game::layouts::GlbW108TblColoursAt802ef968::at(W108_TBL_COLOURS as usize).unk_10();
+    block[5] = crate::game::layouts::GlbW108TblColoursAt802ef968::at(W108_TBL_COLOURS as usize).unk_14();
+    block[6] = crate::game::layouts::GlbW108TblColoursAt802ef968::at(W108_TBL_COLOURS as usize).unk_18();
     block[7] = ((half as f64 * -(DBg::at(scene as usize).unk_44() as f64)) as f32).to_bits();
-    block[8] = read_u32(W108_TBL_COLOURS + 0x20);
-    block[9] = read_u32(W108_TBL_COLOURS + 0x24);
-    block[10] = read_u32(W108_TBL_COLOURS + 0x28);
-    block[11] = read_u32(W108_TBL_COLOURS + 0x2c);
+    block[8] = crate::game::layouts::GlbW108TblColoursAt802ef968::at(W108_TBL_COLOURS as usize).unk_20();
+    block[9] = crate::game::layouts::GlbW108TblColoursAt802ef968::at(W108_TBL_COLOURS as usize).unk_24();
+    block[10] = crate::game::layouts::GlbW108TblColoursAt802ef968::at(W108_TBL_COLOURS as usize).unk_28();
+    block[11] = crate::game::layouts::GlbW108TblColoursAt802ef968::at(W108_TBL_COLOURS as usize).unk_2c();
     let block_ptr = block.as_mut_ptr() as u32;
     w108_call_2f64_u32(W108_CALL_801C9A60, half as f64, z_span as f64, 0x1b);
     let render = read_u32(W108_G_RENDER) as usize;

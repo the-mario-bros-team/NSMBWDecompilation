@@ -1,0 +1,21 @@
+{
+  "name": "RecDBgCSmoothScrollBoundsCamera",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 590120,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_90128",
+      "evidence": "accessed as f32 in bg.rs"
+    },
+    {
+      "offset": 590124,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_9012c",
+      "evidence": "accessed as f32 in bg.rs"
+    }
+  ]
+}

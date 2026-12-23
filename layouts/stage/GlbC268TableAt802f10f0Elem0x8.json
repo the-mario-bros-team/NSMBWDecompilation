@@ -1,0 +1,23 @@
+{
+  "name": "GlbC268TableAt802f10f0Elem0x8",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_0",
+      "evidence": "accessed as u32 in stage.rs",
+      "stride": 4
+    },
+    {
+      "offset": 0,
+      "size": 1,
+      "type": "u32",
+      "name": "unk_0_x1",
+      "evidence": "accessed as u32 in stage.rs",
+      "stride": 1
+    }
+  ]
+}

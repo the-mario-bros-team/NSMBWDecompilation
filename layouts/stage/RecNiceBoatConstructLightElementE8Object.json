@@ -1,0 +1,35 @@
+{
+  "name": "RecNiceBoatConstructLightElementE8Object",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 180,
+      "size": 4,
+      "type": "u32",
+      "name": "pos",
+      "evidence": "accessed as u32 in nice_boat.rs"
+    },
+    {
+      "offset": 184,
+      "size": 4,
+      "type": "u32",
+      "name": "prev_pos",
+      "evidence": "accessed as u32 in nice_boat.rs"
+    },
+    {
+      "offset": 188,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_bc",
+      "evidence": "accessed as u32 in nice_boat.rs"
+    },
+    {
+      "offset": 220,
+      "size": 4,
+      "type": "u32",
+      "name": "scale",
+      "evidence": "accessed as u32 in nice_boat.rs"
+    }
+  ]
+}

@@ -85,16 +85,16 @@ pub unsafe fn da_foo_ball_execute_state_rise(actor: usize) {
 
     let base = foo_ball.unk_578();
     let level = base_actor.pos().y();
-    platform::write_u16(actor + DBaseActor::OFFSET_ANGLE + 2, (base_actor.angle().y() as u16).wrapping_add(0x400));
-    platform::write_u16(actor + DBaseActor::OFFSET_ANGLE + 4, (base_actor.angle().z() as u16).wrapping_add(0x400));
+    crate::game::layouts::RecDaFooBallExecuteStateRiseActor::at(actor as usize).set_angle( (base_actor.angle().y() as u16).wrapping_add(0x400));
+    crate::game::layouts::RecDaFooBallExecuteStateRiseActor::at(actor as usize).set_unk_104( (base_actor.angle().z() as u16).wrapping_add(0x400));
 
     if level < platform::read_f32(crate::platform::rel(0x807C_99D4)) + base {
         if level < platform::read_f32(crate::platform::rel(0x807C_99D8)) + base {
             if platform::read_f32(crate::platform::rel(0x807C_99E0)) + base <= level {
-                platform::write_u32(actor + DBaseActor::OFFSET_SPEED_TARGET + 4, platform::read_u32(crate::platform::rel(0x807C_99E4)));
+                crate::game::layouts::RecDaFooBallExecuteStateRiseActor::at(actor as usize).set_speed_target( platform::read_u32(crate::platform::rel(0x807C_99E4)));
             }
         } else {
-            platform::write_u32(actor + DBaseActor::OFFSET_SPEED_TARGET + 4, platform::read_u32(crate::platform::rel(0x807C_99DC)));
+            crate::game::layouts::RecDaFooBallExecuteStateRiseActor::at(actor as usize).set_speed_target( platform::read_u32(crate::platform::rel(0x807C_99DC)));
         }
     } else {
         actor_method1(actor, 0xD4, crate::platform::rel(0x8082_A9F0));
@@ -132,8 +132,8 @@ pub unsafe fn da_foo_ball_execute_state_fall(actor: usize) {
     abi_call1!(0x8009_55F0, actor);
     crate::platform::in_frame(crate::platform::rel(0x8068_8920u32), || foo_ball_copy_position_x(actor));
 
-    platform::write_u16(actor + DBaseActor::OFFSET_ANGLE + 2, (base_actor.angle().y() as u16).wrapping_add(0x400));
-    platform::write_u16(actor + DBaseActor::OFFSET_ANGLE + 4, (base_actor.angle().z() as u16).wrapping_add(0x400));
+    crate::game::layouts::RecDaFooBallExecuteStateFallActor::at(actor as usize).set_angle( (base_actor.angle().y() as u16).wrapping_add(0x400));
+    crate::game::layouts::RecDaFooBallExecuteStateFallActor::at(actor as usize).set_unk_104( (base_actor.angle().z() as u16).wrapping_add(0x400));
 
     if base_actor.pos().y() <= DaFooBall::at(actor).unk_578() {
         actor_method1(actor, 0xD4, crate::platform::rel(0x8082_AA70));
@@ -168,11 +168,11 @@ pub unsafe fn da_foo_ball_execute_state_fall(actor: usize) {
 pub unsafe fn da_foo_ball_initialize_state_drop(actor: usize) {
     actor_method0(actor, 0x98);
 
-    platform::write_u32(actor + DBaseActor::OFFSET_SPEED_TARGET, platform::read_u32(crate::platform::rel(0x807C_9998)));
-    platform::write_u32(actor + DBaseActor::OFFSET_SPEED_TARGET + 4, platform::read_u32(crate::platform::rel(0x807C_99FC)));
-    platform::write_u32(actor + DBaseActor::OFFSET_SPEED_TARGET + 8, platform::read_u32(crate::platform::rel(0x807C_9998)));
-    platform::write_u32(actor + DaFooBall::OFFSET_UNK_560, platform::read_u32(crate::platform::rel(0x807C_9A00)));
-    platform::write_u32(actor + DBaseActor::OFFSET_POS + 8, platform::read_u32(crate::platform::rel(0x807C_9A04)));
+    crate::game::layouts::RecDaFooBallInitializeStateDropActor::at(actor as usize).set_speed_target( platform::read_u32(crate::platform::rel(0x807C_9998)));
+    crate::game::layouts::RecDaFooBallInitializeStateDropActor::at(actor as usize).set_unk_f8( platform::read_u32(crate::platform::rel(0x807C_99FC)));
+    crate::game::layouts::RecDaFooBallInitializeStateDropActor::at(actor as usize).set_unk_fc( platform::read_u32(crate::platform::rel(0x807C_9998)));
+    crate::game::layouts::RecDaFooBallInitializeStateDropActor::at(actor as usize).set_unk_560( platform::read_u32(crate::platform::rel(0x807C_9A00)));
+    crate::game::layouts::RecDaFooBallInitializeStateDropActor::at(actor as usize).set_pos( platform::read_u32(crate::platform::rel(0x807C_9A04)));
 }
 
 /// Per-frame ground probe: turns toward the player and latches the drop.
@@ -211,8 +211,8 @@ pub unsafe fn da_foo_ball_execute_state_drop(actor: usize) {
     abi_call1!(0x8009_55F0, actor);
 
     let step = if foo_ball.unk_56c() == 0 { 0x400 } else { 0x280 };
-    platform::write_u16(actor + DBaseActor::OFFSET_ANGLE + 2, (base_actor.angle().y() as u16).wrapping_add(step));
-    platform::write_u16(actor + DBaseActor::OFFSET_ANGLE + 4, (base_actor.angle().z() as u16).wrapping_add(step));
+    crate::game::layouts::RecDaFooBallExecuteStateDropActor::at(actor as usize).set_angle( (base_actor.angle().y() as u16).wrapping_add(step));
+    crate::game::layouts::RecDaFooBallExecuteStateDropActor::at(actor as usize).set_unk_104( (base_actor.angle().z() as u16).wrapping_add(step));
 
     call_f32_u32x2(
         0x8009_7170,
@@ -269,9 +269,9 @@ pub unsafe fn da_foo_ball_execute_state_drop(actor: usize) {
 /// the meaning of `2` and `3` stays `// unknown:`.
 pub unsafe fn da_foo_ball_initialize_state_break(actor: usize) {
     let mut point = crate::platform::GuestLocal::new( [
-        platform::read_u32(actor + DBaseActor::OFFSET_POS),
-        platform::read_u32(actor + DBaseActor::OFFSET_POS + 4),
-        platform::read_u32(actor + DBaseActor::OFFSET_POS + 8),
+        crate::game::layouts::RecDaFooBallInitializeStateBreakActor::at(actor as usize).pos(),
+        crate::game::layouts::RecDaFooBallInitializeStateBreakActor::at(actor as usize).unk_b0(),
+        crate::game::layouts::RecDaFooBallInitializeStateBreakActor::at(actor as usize).unk_b4(),
     ]);
     abi_call4!(
         0x8009_25F0,
@@ -337,12 +337,10 @@ pub unsafe fn da_foo_ball_execute_state_rise_wait(this: usize) {
     let lateral_sine = f32_of_f32(0x8023_7BD0, lateral_angle as f32 * inverse256);
     let lateral = base_actor.pos().x() + one_and_quarter * lateral_sine;
     base_actor.pos().set_x(lateral);
-    platform::write_u16(
-        this + DBaseActor::OFFSET_ANGLE + 2,
+    crate::game::layouts::RecDaFooBallExecuteStateRiseWaitThis::at(this as usize).set_angle(
         (base_actor.angle().y() as u16).wrapping_add(0x400),
     );
-    platform::write_u16(
-        this + DBaseActor::OFFSET_ANGLE + 4,
+    crate::game::layouts::RecDaFooBallExecuteStateRiseWaitThis::at(this as usize).set_unk_104(
         (base_actor.angle().z() as u16).wrapping_add(0x400),
     );
 
@@ -406,12 +404,10 @@ pub unsafe fn da_foo_ball_execute_state_fall_wait(this: usize) {
     let lateral_sine = f32_of_f32(0x8023_7BD0, lateral_angle as f32 * inverse256);
     let lateral = base_actor.pos().x() + one_and_quarter * lateral_sine;
     base_actor.pos().set_x(lateral);
-    platform::write_u16(
-        this + DBaseActor::OFFSET_ANGLE + 2,
+    crate::game::layouts::RecDaFooBallExecuteStateFallWaitThis::at(this as usize).set_angle(
         (base_actor.angle().y() as u16).wrapping_add(0x400),
     );
-    platform::write_u16(
-        this + DBaseActor::OFFSET_ANGLE + 4,
+    crate::game::layouts::RecDaFooBallExecuteStateFallWaitThis::at(this as usize).set_unk_104(
         (base_actor.angle().z() as u16).wrapping_add(0x400),
     );
 
@@ -824,7 +820,7 @@ pub unsafe fn foo_ball_step_field_to_target(actor: usize) {
 /// high - the guard, the resolution and the single-word copy are literal.
 pub unsafe fn foo_ball_copy_position_x(actor: usize) {
     let target = abi_call1!(0x8016_2D00, DaFooBall::at(actor).unk_570()) as usize;
-    if target != 0 && platform::read_u8(target + DActor::OFFSET_UNK_390) == 0 {
-        platform::write_u32(actor + DBaseActor::OFFSET_POS, platform::read_u32(target + DBaseActor::OFFSET_POS));
+    if target != 0 && crate::game::layouts::RecFooBallCopyPositionXTarget::at(target as usize).unk_390() == 0 {
+        crate::game::layouts::RecFooBallCopyPositionXActor::at(actor as usize).set_pos( crate::game::layouts::RecFooBallCopyPositionXTarget::at(target as usize).pos());
     }
 }

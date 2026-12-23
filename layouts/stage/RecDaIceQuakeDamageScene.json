@@ -1,0 +1,14 @@
+{
+  "name": "RecDaIceQuakeDamageScene",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 340,
+      "size": 4,
+      "type": "i32",
+      "name": "index",
+      "evidence": "accessed as i32 in ice.rs"
+    }
+  ]
+}

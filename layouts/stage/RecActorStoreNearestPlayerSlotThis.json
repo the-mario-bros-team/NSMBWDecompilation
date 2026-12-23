@@ -1,0 +1,14 @@
+{
+  "name": "RecActorStoreNearestPlayerSlotThis",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 3344,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_d10",
+      "evidence": "accessed as u32 in stage.rs"
+    }
+  ]
+}

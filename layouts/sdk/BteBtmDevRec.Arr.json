@@ -1,0 +1,15 @@
+{
+  "name": "BteBtmDevRec",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 16,
+      "size": 1,
+      "type": "u32",
+      "name": "dev_link_ctx_a",
+      "evidence": "accessed as u32 in bt.rs",
+      "stride": 1
+    }
+  ]
+}

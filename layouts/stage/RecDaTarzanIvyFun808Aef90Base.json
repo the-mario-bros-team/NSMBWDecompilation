@@ -1,0 +1,14 @@
+{
+  "name": "RecDaTarzanIvyFun808Aef90Base",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_0",
+      "evidence": "accessed as i32 in tarzan_ivy.rs"
+    }
+  ]
+}

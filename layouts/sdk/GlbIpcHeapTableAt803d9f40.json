@@ -1,0 +1,23 @@
+{
+  "name": "GlbIpcHeapTableAt803d9f40",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 16,
+      "type": "u32",
+      "name": "unk_0",
+      "evidence": "accessed as u32 in bt.rs",
+      "stride": 16
+    },
+    {
+      "offset": 12,
+      "size": 16,
+      "type": "u32",
+      "name": "heap_free",
+      "evidence": "accessed as u32 in bt.rs",
+      "stride": 16
+    }
+  ]
+}

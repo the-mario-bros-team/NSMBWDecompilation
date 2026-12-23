@@ -1,0 +1,28 @@
+{
+  "name": "RecDaMaskCalculateObject",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 920,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_398",
+      "evidence": "accessed as u32 in da_mask.rs"
+    },
+    {
+      "offset": 928,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_3a0",
+      "evidence": "accessed as f32 in da_mask.rs"
+    },
+    {
+      "offset": 932,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_3a4",
+      "evidence": "accessed as f32 in da_mask.rs"
+    }
+  ]
+}

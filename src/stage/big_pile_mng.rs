@@ -127,7 +127,7 @@ pub unsafe fn big_pile_mng_remove(this: usize, value: u32) {
 pub unsafe fn big_pile_mng_wait(this: usize) {
     let mut index = 0usize;
     while index < 0xC {
-        let slot = platform::read_u32(this + BigPileMng::OFFSET_UNK_C + index * 4) as usize;
+        let slot = crate::game::layouts::RecBigPileMngWaitThis::at(this as usize).unk_c(index) as usize;
         if slot != 0 {
             let probe = vtable_method(slot, 0x60, 0x280);
             // observed: r3 = the slot's object at the `bctrl`.
@@ -170,7 +170,7 @@ pub unsafe fn big_pile_mng_wait(this: usize) {
 pub unsafe fn big_pile_mng_move(this: usize) {
     let mut index = 0usize;
     while index < 0xC {
-        let scene = platform::read_u32(this + BigPileMng::OFFSET_UNK_C + index * 4) as usize;
+        let scene = crate::game::layouts::RecBigPileMngMoveThis::at(this as usize).unk_c(index) as usize;
         if scene != 0 {
             platform::call1(FN_80020100, p32(scene));
         }

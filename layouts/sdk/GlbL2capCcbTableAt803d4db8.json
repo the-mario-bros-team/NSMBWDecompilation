@@ -1,0 +1,15 @@
+{
+  "name": "GlbL2capCcbTableAt803d4db8",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 8,
+      "size": 124,
+      "type": "u32",
+      "name": "ccb_next",
+      "evidence": "accessed as u32 in bt.rs",
+      "stride": 124
+    }
+  ]
+}

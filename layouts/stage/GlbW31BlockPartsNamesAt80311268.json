@@ -1,0 +1,15 @@
+{
+  "name": "GlbW31BlockPartsNamesAt80311268",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 16,
+      "type": "GlbW31BlockPartsNamesAt80311268Elem0x10",
+      "name": "unk_0",
+      "evidence": "accessed as GlbW31BlockPartsNamesAt80311268Elem0x10 in eff_big_block_frag.rs",
+      "stride": 16
+    }
+  ]
+}

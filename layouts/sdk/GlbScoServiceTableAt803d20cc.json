@@ -1,0 +1,30 @@
+{
+  "name": "GlbScoServiceTableAt803d20cc",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 8,
+      "type": "u32",
+      "name": "sco_service_callback",
+      "evidence": "accessed as u32 in bt.rs",
+      "stride": 8
+    },
+    {
+      "offset": 4,
+      "size": 8,
+      "type": "u8",
+      "name": "sco_service_flags",
+      "evidence": "accessed as u8 in bt.rs",
+      "stride": 8
+    },
+    {
+      "offset": 4,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_4",
+      "evidence": "accessed as u8 in bt.rs"
+    }
+  ]
+}

@@ -344,8 +344,8 @@ pub unsafe fn d_wipe_circle_center_pos_set(this: usize) {
     let position;
     if wipe_circle.unk_1c2() != 0 {
         position = [
-            platform::read_f32(this + DWipeCircle::OFFSET_UNK_1B4),
-            platform::read_f32(this + DWipeCircle::OFFSET_UNK_1B8),
+            crate::game::layouts::RecDWipeCircleCenterPosSetThis::at(this as usize).unk_1b4(),
+            crate::game::layouts::RecDWipeCircleCenterPosSetThis::at(this as usize).unk_1b8(),
         ];
         wipe_circle.set_unk_1c2(0);
     } else {
@@ -372,25 +372,22 @@ pub unsafe fn d_wipe_circle_center_pos_set(this: usize) {
         if platform::read_u8(G_SDA_5A4C) == 0 {
             let mut word = 0usize;
             while word < 14 {
-                platform::write_u32(
-                    TABLE_WIPE_CIRCLE_FOLLOW + word * 4,
+                crate::game::layouts::GlbTableWipeCircleFollowAt803525e8::at(TABLE_WIPE_CIRCLE_FOLLOW as usize).set_unk_0(word,
                     platform::read_u32(WIPE_CIRCLE_FOLLOW_SRC_A + word * 8),
                 );
                 word += 1;
             }
             let mut word = 0usize;
             while word < 7 {
-                platform::write_u32(
-                    TABLE_WIPE_CIRCLE_FOLLOW + 0x38 + word * 4,
+                crate::game::layouts::GlbTableWipeCircleFollowAt803525e8::at(TABLE_WIPE_CIRCLE_FOLLOW as usize).set_unk_38(word,
                     platform::read_u32(WIPE_CIRCLE_FOLLOW_SRC_B + word * 8),
                 );
                 word += 1;
             }
             let mut word = 0usize;
             while word < 7 {
-                platform::write_u32(
-                    TABLE_WIPE_CIRCLE_FOLLOW + 0x54 + word * 4,
-                    platform::read_u32(TABLE_WIPE_CIRCLE_FOLLOW + 0x38 + word * 4),
+                crate::game::layouts::GlbTableWipeCircleFollowAt803525e8::at(TABLE_WIPE_CIRCLE_FOLLOW as usize).set_unk_54(word,
+                    crate::game::layouts::GlbTableWipeCircleFollowAt803525e8::at(TABLE_WIPE_CIRCLE_FOLLOW as usize).unk_38(word),
                 );
                 word += 1;
             }
@@ -399,8 +396,8 @@ pub unsafe fn d_wipe_circle_center_pos_set(this: usize) {
 
         // observed: `row = [0x80354E60][player]` and
         // `column = [0x80354E70][row]`, with no bounds check.
-        let row = platform::read_i32(TABLE_WIPE_CIRCLE_ROWS + player as usize * 4);
-        let column = platform::read_i32(TABLE_WIPE_CIRCLE_COLUMNS + row as usize * 4);
+        let row = crate::game::layouts::GlbTableWipeCircleRowsAt80354e60::at(TABLE_WIPE_CIRCLE_ROWS as usize).unk_0(player as usize);
+        let column = crate::game::layouts::GlbTableWipeCircleColumnsAt80354e70::at(TABLE_WIPE_CIRCLE_COLUMNS as usize).unk_0(row as usize);
         let lift = platform::read_f32(
             TABLE_WIPE_CIRCLE_FOLLOW + (row * 7 + column) as usize * 4,
         );
@@ -417,7 +414,7 @@ pub unsafe fn d_wipe_circle_center_pos_set(this: usize) {
     }
 
     let pane = wipe_circle.unk_1ac() as usize;
-    platform::write_f32(pane + SLytPaneS::OFFSET_POS_X, position[0]);
-    platform::write_f32(pane + SLytPaneS::OFFSET_POS_Y, position[1]);
+    crate::game::layouts::RecDWipeCircleCenterPosSetPane::at(pane as usize).set_pos_x( position[0]);
+    crate::game::layouts::RecDWipeCircleCenterPosSetPane::at(pane as usize).set_pos_y( position[1]);
     SLytPaneS::at(pane as usize).set_pos_z(zero);
 }

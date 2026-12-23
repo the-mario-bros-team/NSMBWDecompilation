@@ -1,0 +1,14 @@
+{
+  "name": "RecNiceBoatUpdatePlayerSoundRecordsOwner",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 3588,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_e04",
+      "evidence": "accessed as u16 in nice_boat.rs"
+    }
+  ]
+}

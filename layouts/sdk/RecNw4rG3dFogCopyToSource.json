@@ -1,0 +1,23 @@
+{
+  "name": "RecNw4rG3dFogCopyToSource",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 8,
+      "type": "u32",
+      "name": "unk_0",
+      "evidence": "accessed as u32 in bt.rs",
+      "stride": 8
+    },
+    {
+      "offset": 4,
+      "size": 8,
+      "type": "u32",
+      "name": "unk_4",
+      "evidence": "accessed as u32 in bt.rs",
+      "stride": 8
+    }
+  ]
+}

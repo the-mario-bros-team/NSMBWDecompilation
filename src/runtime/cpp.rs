@@ -2243,9 +2243,8 @@ pub unsafe fn copy_longs_aligned(dst: usize, src: usize, len: u32) {
     while blocks != 0 {
         let mut word = 0;
         while word < 8 {
-            platform::write_u32(
-                destination + word * 4,
-                platform::read_u32(source + word * 4),
+            crate::game::layouts::RecCopyLongsAlignedDestination::at(destination as usize).set_unk_0(word,
+                crate::game::layouts::RecCopyLongsAlignedSource::at(source as usize).unk_0(word),
             );
             word += 1;
         }
@@ -2409,7 +2408,7 @@ pub unsafe fn copy_longs_unaligned(dst: usize, src: usize, len: u32) {
         let base = source & !3usize;
         let shift = ((source as u32) & 3) * 8;
         let word = (platform::read_u32(base) << shift)
-            | (platform::read_u32(base + 4) >> (32 - shift));
+            | (crate::game::layouts::RecCopyLongsUnalignedBase::at(base as usize).unk_4() >> (32 - shift));
         platform::write_u32(destination, word);
         destination += 4;
         source += 4;
@@ -2482,7 +2481,7 @@ pub unsafe fn copy_longs_rev_unaligned(dst: usize, src: usize, len: u32) {
         let word = if shift == 0 {
             platform::read_u32(x)
         } else {
-            (platform::read_u32(base) << shift) | (platform::read_u32(base + 4) >> (32 - shift))
+            (platform::read_u32(base) << shift) | (crate::game::layouts::RecCopyLongsRevUnalignedBase::at(base as usize).unk_4() >> (32 - shift))
         };
         platform::write_u32(destination, word);
         words -= 1;
@@ -2623,7 +2622,7 @@ pub unsafe fn egg_screen_construct(param_1: usize) -> usize {
     let mut size = crate::platform::GuestLocal::at_frame(
         8,
         [
-            widen_u16(platform::read_u16(record + TvModeSize::OFFSET_UNK_0)),
+            widen_u16(crate::game::layouts::TvModeSize::at(record as usize).unk_0_u16()),
             widen_u16(TvModeSize::at(record).unk_2()),
         ],
     );
@@ -2807,7 +2806,7 @@ pub unsafe fn egg_screen_set_tv_mode(selector: u32) {
 
     if object != 0 {
         let record = UI_SCALE_TABLE + selector as usize * 12;
-        let first = widen_u16(platform::read_u16(record + TvModeSize::OFFSET_UNK_0));
+        let first = widen_u16(crate::game::layouts::TvModeSize::at(record as usize).unk_0_u16());
         EGGScreen::at(object).set_unk_34(EGGScreen::at(object).unk_34() | 1);
         EGGScreen::at(object).set_unk_8(first);
 
@@ -2909,7 +2908,7 @@ pub unsafe fn egg_screen_convert_to_efb(
     let record = UI_SCALE_TABLE + selector as usize * 12;
 
     let high_num = widen_u16(platform::read_u16(SDA1_BASE - 0x4748));
-    let high_den = widen_u16(platform::read_u16(record + TvModeSize::OFFSET_UNK_0));
+    let high_den = widen_u16(crate::game::layouts::TvModeSize::at(record as usize).unk_0_u16());
     platform::write_f32(param_4 as usize, (platform::read_f32(param_4 as usize) + local_28) * high_num / high_den);
 
     let low_num = widen_u16(platform::read_u16(SDA1_BASE - 0x4746));
@@ -2957,12 +2956,12 @@ pub unsafe fn egg_state_efb_clean() {
     platform::write_u32(SDA1_BASE - 0x5AFC, 0xFFFF_FFFF);
     platform::write_u32(SDA1_BASE - 0x4750, 0);
     for off in [0x08usize, 0x14, 0x20, 0x2C] {
-        platform::write_u32(TABLE + off, 0);
+        crate::game::layouts::GlbTableAt80424820::at(TABLE as usize).set_unk_0(off, 0);
     }
     for off in [
         0x30usize, 0x34, 0x38, 0x3C, 0x40, 0x44, 0x48, 0x4C, 0x50, 0x54, 0x58, 0x5C,
     ] {
-        platform::write_f32(TABLE + off, fill);
+        crate::game::layouts::GlbTableAt80424820::at(TABLE as usize).set_unk_0_x1(off, fill);
     }
 }
 
@@ -2984,13 +2983,13 @@ pub unsafe fn egg_state_efb_release_efb(param_1: i32, param_2: i32) -> u32 {
     // `lwzx r3,r30,r29` and 0x802D2230 `bl 0x802D3370` with that node in r3.
     let off = (param_1 as u32).wrapping_mul(0xc) as usize;
     let entry = base + off;
-    if platform::read_u32(entry) == 0 || platform::read_u32(entry + 4) != param_2 as u32 {
+    if platform::read_u32(entry) == 0 || crate::game::layouts::RecEggStateEfbReleaseEfbEntry::at(entry as usize).unk_4() != param_2 as u32 {
         return 0;
     }
     platform::in_frame(0x802D_3370, || egg_texture_buffer_free(platform::read_u32(entry) as usize));
     platform::write_u32(entry, 0);
-    platform::write_u32(entry + 4, 0);
-    platform::write_u32(entry + 8, 0);
+    crate::game::layouts::RecEggStateEfbReleaseEfbEntry::at(entry as usize).set_unk_4( 0);
+    crate::game::layouts::RecEggStateEfbReleaseEfbEntry::at(entry as usize).set_unk_8( 0);
     1
 }
 
@@ -3218,27 +3217,27 @@ pub unsafe fn egg_state_gx_get_scissor_safe_param(param_1: *const f32, param_2: 
     let x = if x >= zero { x } else { zero };
     platform::write_u32(out, to_unsigned(x as f64));
 
-    let y = platform::read_f32(src + 4);
+    let y = crate::game::layouts::RecEggStateGxGetScissorSafeParamSrc::at(src as usize).unk_4();
     let y = if y >= zero { y } else { zero };
-    platform::write_u32(out + 4, to_unsigned(y as f64));
+    crate::game::layouts::RecEggStateGxGetScissorSafeParamOut::at(out as usize).set_unk_4( to_unsigned(y as f64));
 
     let left = platform::read_u32(out);
-    let width = platform::read_f32(src + 8);
+    let width = crate::game::layouts::RecEggStateGxGetScissorSafeParamSrc::at(src as usize).unk_8();
     let width = if left as f32 + width > platform::read_f32(0x8042_F5D0) {
         640u32.wrapping_sub(left) as f32
     } else {
         width
     };
-    platform::write_u32(out + 8, to_unsigned(width as f64));
+    crate::game::layouts::RecEggStateGxGetScissorSafeParamOut::at(out as usize).set_unk_8( to_unsigned(width as f64));
 
-    let top = platform::read_u32(out + 4);
-    let height = platform::read_f32(src + 0xC);
+    let top = crate::game::layouts::RecEggStateGxGetScissorSafeParamOut::at(out as usize).unk_4();
+    let height = crate::game::layouts::RecEggStateGxGetScissorSafeParamSrc::at(src as usize).unk_c();
     let height = if top as f32 + height > platform::read_f32(0x8042_F5D4) {
         528u32.wrapping_sub(top) as f32
     } else {
         height
     };
-    platform::write_u32(out + 0xC, to_unsigned(height as f64));
+    crate::game::layouts::RecEggStateGxGetScissorSafeParamOut::at(out as usize).set_unk_c( to_unsigned(height as f64));
 }
 
 // ---------------------------------------------------------------------------
@@ -3256,10 +3255,10 @@ pub unsafe fn egg_state_gx_get_scissor_safe_param(param_1: *const f32, param_2: 
 pub unsafe fn egg_texture_buffer_construct(param_1: *mut u32) -> *mut u32 {
     platform::call1(0x802C_0A30, param_1 as usize as u32);
     EGGTextureBuffer::at(param_1 as usize).set_unk_0(0x8035_0528);
-    platform::write_u32(param_1 as usize + (0xb) * 4, 0);
-    platform::write_u32(param_1 as usize + (0xc) * 4, 0);
-    platform::write_u32(param_1 as usize + (0xd) * 4, 0);
-    platform::write_u32(param_1 as usize + (0xe) * 4, 0);
+    crate::game::layouts::EGGTextureBuffer::at(param_1 as usize).set_unk_0_u32((0xb), 0);
+    crate::game::layouts::EGGTextureBuffer::at(param_1 as usize).set_unk_0_u32((0xc), 0);
+    crate::game::layouts::EGGTextureBuffer::at(param_1 as usize).set_unk_0_u32((0xd), 0);
+    crate::game::layouts::EGGTextureBuffer::at(param_1 as usize).set_unk_0_u32((0xe), 0);
     param_1
 }
 
@@ -4471,12 +4470,10 @@ pub unsafe fn sub_block_merge_next(block: usize, bin: usize) {
     if platform::read_u32(bin) == successor as u32 {
         platform::write_u32(bin, 0);
     }
-    platform::write_u32(
-        MemSubBlock::at(successor).unk_c() as usize + 8,
+    crate::game::layouts::RecSubBlockMergeNextUnkC::at(MemSubBlock::at(successor).unk_c() as usize).set_unk_8(
         MemSubBlock::at(successor).unk_8(),
     );
-    platform::write_u32(
-        MemSubBlock::at(successor).unk_8() as usize + 0xC,
+    crate::game::layouts::RecSubBlockMergeNextUnk8::at(MemSubBlock::at(successor).unk_8() as usize).set_unk_c(
         MemSubBlock::at(successor).unk_c(),
     );
 }
@@ -4520,7 +4517,7 @@ pub unsafe fn sub_block_merge_next(block: usize, bin: usize) {
 pub unsafe fn deallocate_from_fixed_pools(pool: usize, pointer: usize, size: u32) {
     // observed: the first limit at or above the size chooses the class.
     let mut class: u32 = 0;
-    while platform::read_u32(SMALL_BLOCK_LIMITS + class as usize * 4) < size {
+    while crate::game::layouts::GlbSmallBlockLimitsAt802fd3c0::at(SMALL_BLOCK_LIMITS as usize).unk_0(class as usize) < size {
         class += 1;
     }
     let node = platform::read_u32(pointer.wrapping_sub(4)) as usize;
@@ -4537,8 +4534,7 @@ pub unsafe fn deallocate_from_fixed_pools(pool: usize, pointer: usize, size: u32
                 platform::write_u32(head_slot, SdkPoolBlockHeader::at(node).unk_0());
             } else {
                 // observed: ordinary doubly linked ring removal.
-                platform::write_u32(
-                    SdkPoolBlockHeader::at(node).unk_0() as usize + 4,
+                crate::game::layouts::RecDeallocateFromFixedPoolsUnk0::at(SdkPoolBlockHeader::at(node).unk_0() as usize).set_unk_4(
                     SdkPoolBlockHeader::at(node).unk_4(),
                 );
                 platform::write_u32(
@@ -4549,7 +4545,7 @@ pub unsafe fn deallocate_from_fixed_pools(pool: usize, pointer: usize, size: u32
                 SdkPoolBlockHeader::at(node).set_unk_4(tail);
                 let next = platform::read_u32(tail as usize);
                 SdkPoolBlockHeader::at(node).set_unk_0(next);
-                platform::write_u32(next as usize + 4, node as u32);
+                crate::game::layouts::RecDeallocateFromFixedPoolsNext::at(next as usize).set_unk_4( node as u32);
                 platform::write_u32(SdkPoolBlockHeader::at(node).unk_4() as usize, node as u32);
                 platform::write_u32(tail_slot, node as u32);
             }
@@ -4572,8 +4568,7 @@ pub unsafe fn deallocate_from_fixed_pools(pool: usize, pointer: usize, size: u32
     if platform::read_u32(head_slot) == node as u32 {
         platform::write_u32(head_slot, SdkPoolBlockHeader::at(node).unk_0());
     }
-    platform::write_u32(
-        SdkPoolBlockHeader::at(node).unk_0() as usize + 4,
+    crate::game::layouts::RecDeallocateFromFixedPoolsUnk0::at(SdkPoolBlockHeader::at(node).unk_0() as usize).set_unk_4(
         SdkPoolBlockHeader::at(node).unk_4(),
     );
     platform::write_u32(
@@ -4972,7 +4967,7 @@ pub unsafe fn two_exp(result: usize, exponent: u32) {
                 let mut saved = crate::platform::GuestLocal::new( [0u8; 48]);
                 let mut offset = 0usize;
                 while offset < 42 {
-                    saved[offset] = platform::read_u8(result + offset);
+                    saved[offset] = crate::game::layouts::RecTwoExpResult::at(result as usize).unk_0(offset);
                     offset += 1;
                 }
                 let (text, exp) = if (exponent as i32) < 1 {
@@ -5387,7 +5382,7 @@ pub unsafe fn mbstowcs_802dedfc(out: usize, input: usize, limit: u32) -> i32 {
         }
         // observed: the locale table and slot are reloaded per character.
         let locale = platform::read_u32(LOCALE_TABLE) as usize;
-        let converter = platform::read_u32(locale + 0x20) as usize;
+        let converter = crate::game::layouts::RecMbstowcs802dedfcLocale::at(locale as usize).unk_20() as usize;
         let consumed = platform::call3(
             converter,
             destination as u32,
@@ -5453,7 +5448,7 @@ pub unsafe fn wcstombs_802deebc(out: usize, input: usize, limit: u32) -> u32 {
         source = source.wrapping_add(2);
         // observed: the locale table and slot are reloaded per character.
         let locale = platform::read_u32(LOCALE_TABLE) as usize;
-        let converter = platform::read_u32(locale + 0x24) as usize;
+        let converter = crate::game::layouts::RecWcstombs802deebcLocale::at(locale as usize).unk_24() as usize;
         let mut scratch = crate::platform::GuestLocal::new( [0u8; 16]);
         let produced = platform::call3(
             converter,
@@ -5649,7 +5644,7 @@ pub unsafe fn long2str_802dfa74(value: u32, end: usize, spec: usize) -> usize {
         // (0x802E0E38, 0x802E0F94) store that same `r0` to `spec + 0xC`
         // right before the `bl`; 0x802E018C always passes 'd'. The base is
         // therefore taken as `spec + 0xC`, as in `long2str_802e278c`.
-        base = platform::read_u32(spec + PrintFormat::OFFSET_UNK_C);
+        base = crate::game::layouts::RecLong2str802dfa74Spec::at(spec as usize).unk_c();
     }
 
     let mut digits: u32 = 0;
@@ -5680,8 +5675,8 @@ pub unsafe fn long2str_802dfa74(value: u32, end: usize, spec: usize) -> usize {
         digits += 1;
     }
 
-    if platform::read_u8(spec + PrintFormat::OFFSET_UNK_0) == 2 {
-        let mut width = platform::read_i32(spec + PrintFormat::OFFSET_UNK_8);
+    if crate::game::layouts::RecLong2str802dfa74Spec::at(spec as usize).unk_0() == 2 {
+        let mut width = crate::game::layouts::RecLong2str802dfa74Spec::at(spec as usize).unk_8();
         if negative || print_format.unk_1() != 0 {
             width = width.wrapping_sub(1);
         }
@@ -5818,8 +5813,8 @@ pub unsafe fn longlong2str_802dfcb4(value: u64, end: usize, spec: usize) -> usiz
         digits += 1;
     }
 
-    if platform::read_u8(spec + PrintFormat::OFFSET_UNK_0) == 2 {
-        let mut width = platform::read_i32(spec + PrintFormat::OFFSET_UNK_8);
+    if crate::game::layouts::RecLonglong2str802dfcb4Spec::at(spec as usize).unk_0() == 2 {
+        let mut width = crate::game::layouts::RecLonglong2str802dfcb4Spec::at(spec as usize).unk_8();
         if negative || print_format.unk_1() != 0 {
             width = width.wrapping_sub(1);
         }
@@ -6115,7 +6110,7 @@ pub unsafe fn egg_effect_manager_construct(object: usize, width: u32, height: u3
     let mut offset: usize = 0;
     let mut index: u32 = 0;
     while index < egg_effect_manager.unk_0() {
-        platform::write_u32(pointers as usize + offset, 0);
+        crate::game::layouts::RecEggEffectManagerConstructPointers::at(pointers as usize).set_unk_0(offset, 0);
         offset += 4;
         index = index.wrapping_add(1);
     }
@@ -6618,7 +6613,7 @@ pub unsafe fn egg_ex_emitter_set_emitter_size(object: usize, source: usize, clea
     match mode {
         0 => {
             egg_ex_emitter.set_unk_4c(platform::read_u32(source));
-            egg_ex_emitter.set_unk_5c(platform::read_u32(source + 8));
+            egg_ex_emitter.set_unk_5c(crate::game::layouts::RecEggExEmitterSetEmitterSizeSource::at(source as usize).unk_8());
             copied = true;
         }
         1 => {
@@ -6627,14 +6622,14 @@ pub unsafe fn egg_ex_emitter_set_emitter_size(object: usize, source: usize, clea
         }
         5 => {
             egg_ex_emitter.set_unk_4c(platform::read_u32(source));
-            egg_ex_emitter.set_unk_50(platform::read_u32(source + 4));
-            egg_ex_emitter.set_unk_54(platform::read_u32(source + 8));
+            egg_ex_emitter.set_unk_50(crate::game::layouts::RecEggExEmitterSetEmitterSizeSource::at(source as usize).unk_4());
+            egg_ex_emitter.set_unk_54(crate::game::layouts::RecEggExEmitterSetEmitterSizeSource::at(source as usize).unk_8());
             copied = true;
         }
         7 | 8 | 10 => {
             egg_ex_emitter.set_unk_4c(platform::read_u32(source));
-            egg_ex_emitter.set_unk_5c(platform::read_u32(source + 4));
-            egg_ex_emitter.set_unk_60(platform::read_u32(source + 8));
+            egg_ex_emitter.set_unk_5c(crate::game::layouts::RecEggExEmitterSetEmitterSizeSource::at(source as usize).unk_4());
+            egg_ex_emitter.set_unk_60(crate::game::layouts::RecEggExEmitterSetEmitterSizeSource::at(source as usize).unk_8());
             copied = true;
         }
         _ => {}
@@ -6865,7 +6860,7 @@ pub unsafe fn egg_ex_effect_param_construct(object: usize) -> usize {
     egg_ex_effect_param.set_unk_4(0);
     // observed 0x802DBBA8..0x802DBBC4: `(0xF - 8) >> 2 == 1`, one zero word.
     egg_ex_effect_param.set_unk_8(0);
-    platform::write_u32(object + EGGExEffectParam::OFFSET_UNK_44, 0xFFFF_FFFF);
+    crate::game::layouts::EGGExEffectParam::at(object as usize).set_unk_44_u32( 0xFFFF_FFFF);
     platform::in_frame(0x802D_C9A0, || construct_array(object + 0x48, 0x802A_D910, 0x8000_75D0, 4, 4));
     let vtable = platform::read_u32(object) as usize;
     let initialise = platform::read_u32(vtable + 0x0C) as usize;
@@ -6943,9 +6938,9 @@ pub unsafe fn egg_ex_effect_param_set_color(object: usize, source: usize, mode: 
     let egg_ex_effect_param = EGGExEffectParam::at(object);
     egg_ex_effect_param_set_flag(object, 0x1000, mode);
     let b0 = platform::read_u8(source);
-    let b1 = platform::read_u8(source + 1);
-    let b2 = platform::read_u8(source + 2);
-    let b3 = platform::read_u8(source + 3);
+    let b1 = crate::game::layouts::RecEggExEffectParamSetColorSource::at(source as usize).unk_1();
+    let b2 = crate::game::layouts::RecEggExEffectParamSetColorSource::at(source as usize).unk_2();
+    let b3 = crate::game::layouts::RecEggExEffectParamSetColorSource::at(source as usize).unk_3();
     egg_ex_effect_param.set_unk_44(b0);
     egg_ex_effect_param.set_unk_45(b1);
     egg_ex_effect_param.set_unk_46(b2);
@@ -7101,7 +7096,7 @@ pub unsafe fn ull2dec(out: usize, value: u64) {
 /// [`mbtowc_noconv_802ded94`], which has the same ABI.
 pub unsafe fn mbtowc(out: usize, input: usize, length: i32) -> i32 {
     let locale = platform::read_u32(LOCALE_TABLE) as usize;
-    let convert = platform::read_u32(locale + 0x20) as usize;
+    let convert = crate::game::layouts::RecMbtowcLocale::at(locale as usize).unk_20() as usize;
     platform::call3(convert, out as u32, input as u32, length as u32) as i32
 }
 
@@ -7160,7 +7155,7 @@ pub unsafe fn parse_format_802df4b8(format: usize, arguments: usize, spec: usize
     // (length) and `r1+0xD` (conversion) are ever stored (`stb`): its low
     // half is whatever the stack held at `r1+0xE..0xF`.
     let slot = crate::platform::GuestLocal::at_frame_unwritten(0xC, [0u8; 4]);
-    let leftover = platform::read_u16(slot.as_ptr() as usize + 2) as u32;
+    let leftover = crate::game::layouts::RecParseFormat802df4b8AsPtr::at(slot.as_ptr() as usize).unk_2() as u32;
 
     let mut cursor = format + 1;
     let mut ch = platform::read_u8(cursor) as u32;
@@ -7171,7 +7166,7 @@ pub unsafe fn parse_format_802df4b8(format: usize, arguments: usize, spec: usize
         print_format.set_unk_0(0x0100_0000);
         print_format.set_unk_4(((b'%' as u32) << 16) | leftover);
         print_format.set_unk_8(0);
-        platform::write_u32(spec + PrintFormat::OFFSET_UNK_C, 0);
+        crate::game::layouts::RecParseFormat802df4b8Spec::at(spec as usize).set_unk_c( 0);
         return format + 2;
     }
 
@@ -7225,7 +7220,7 @@ pub unsafe fn parse_format_802df4b8(format: usize, arguments: usize, spec: usize
         // invalid conversion with no precision.
         print_format.set_unk_0(pack_flags(flag_zero, flag_sign, flag_precision, flag_alternate));
         print_format.set_unk_4(0x00FF_0000 | leftover);
-        platform::write_i32(spec + PrintFormat::OFFSET_UNK_8, width);
+        crate::game::layouts::RecParseFormat802df4b8Spec::at(spec as usize).set_unk_8( width);
         print_format.set_unk_c(0);
         return cursor + 1;
     }
@@ -7261,13 +7256,13 @@ pub unsafe fn parse_format_802df4b8(format: usize, arguments: usize, spec: usize
     let mut handled = true;
     if ch == b'h' as u32 {
         length = 2;
-        if platform::read_u8(scan + 1) == b'h' {
+        if crate::game::layouts::RecParseFormat802df4b8Scan::at(scan as usize).unk_1() == b'h' {
             length = 1;
             scan += 1;
         }
     } else if ch == b'l' as u32 {
         length = 3;
-        if platform::read_u8(scan + 1) == b'l' {
+        if crate::game::layouts::RecParseFormat802df4b8Scan::at(scan as usize).unk_1() == b'l' {
             length = 4;
             scan += 1;
         }
@@ -7387,7 +7382,7 @@ pub unsafe fn parse_format_802df4b8(format: usize, arguments: usize, spec: usize
 
     print_format.set_unk_0(pack_flags(flag_zero, flag_sign, flag_precision, flag_alternate));
     print_format.set_unk_4(((length as u32) << 24) | ((conversion as u32) << 16) | leftover);
-    platform::write_i32(spec + PrintFormat::OFFSET_UNK_8, width);
+    crate::game::layouts::RecParseFormat802df4b8Spec::at(spec as usize).set_unk_8( width);
     print_format.set_unk_c(precision);
 
     scan + 1
@@ -7424,9 +7419,9 @@ unsafe fn is_decimal_digit(ch: u32) -> bool {
         return false;
     }
     let locale = platform::read_u32(LOCALE_TABLE) as usize;
-    let classes = platform::read_u32(locale + 8) as usize;
+    let classes = crate::game::layouts::RecIsDecimalDigitLocale::at(locale as usize).unk_8() as usize;
     // observed 0x802DF650/0x802DF654: `rlwinm r0,r6,1` then `lhzx`.
-    platform::read_u16(classes + ch as usize * 2) & 8 != 0
+    crate::game::layouts::RecIsDecimalDigitClasses::at(classes as usize).unk_0(ch as usize) & 8 != 0
 }
 
 // ===========================================================================
@@ -7897,8 +7892,8 @@ pub unsafe fn egg_ex_effect_param_set_vel_spec_dir(object: usize, source: usize,
     // `stfs f2,0x2c(r30)`; `stfs f1,0x30(r30)`; `stfs f0,0x34(r30)`.
     egg_ex_effect_param_set_flag(object, 0x200, mode);
     let x = platform::read_f32(source);
-    let y = platform::read_f32(source + 4);
-    let z = platform::read_f32(source + 8);
+    let y = crate::game::layouts::RecEggExEffectParamSetVelSpecDirSource::at(source as usize).unk_4();
+    let z = crate::game::layouts::RecEggExEffectParamSetVelSpecDirSource::at(source as usize).unk_8();
     egg_ex_effect_param.set_unk_2c(x);
     egg_ex_effect_param.set_unk_30(y);
     egg_ex_effect_param.set_unk_34(z);
@@ -7939,8 +7934,8 @@ pub unsafe fn egg_ex_effect_param_set_vel_spec_dir_add(object: usize, source: us
     // three `lfs` and `stfs` at 0x38/0x3c/0x40.
     egg_ex_effect_param_set_flag(object, 0x400, mode);
     let x = platform::read_f32(source);
-    let y = platform::read_f32(source + 4);
-    let z = platform::read_f32(source + 8);
+    let y = crate::game::layouts::RecEggExEffectParamSetVelSpecDirAddSource::at(source as usize).unk_4();
+    let z = crate::game::layouts::RecEggExEffectParamSetVelSpecDirAddSource::at(source as usize).unk_8();
     egg_ex_effect_param.set_unk_38(x);
     egg_ex_effect_param.set_unk_3c(y);
     egg_ex_effect_param.set_unk_40(z);
@@ -8051,15 +8046,15 @@ pub unsafe fn egg_ex_effect_param_set_register_color(
     let base = object + index as usize * 8;
 
     let b0 = platform::read_u8(first);
-    let b1 = platform::read_u8(first + 1);
+    let b1 = crate::game::layouts::RecEggExEffectParamSetRegisterColorFirst::at(first as usize).unk_1();
     EGGExEffectParam::at(base).set_unk_48(b0);
-    let b2 = platform::read_u8(first + 2);
+    let b2 = crate::game::layouts::RecEggExEffectParamSetRegisterColorFirst::at(first as usize).unk_2();
     EGGExEffectParam::at(base).set_unk_49(b1);
     let c0 = platform::read_u8(second);
     EGGExEffectParam::at(base).set_unk_4a(b2);
-    let c1 = platform::read_u8(second + 1);
+    let c1 = crate::game::layouts::RecEggExEffectParamSetRegisterColorSecond::at(second as usize).unk_1();
     EGGExEffectParam::at(base).set_unk_4c(c0);
-    let c2 = platform::read_u8(second + 2);
+    let c2 = crate::game::layouts::RecEggExEffectParamSetRegisterColorSecond::at(second as usize).unk_2();
     EGGExEffectParam::at(base).set_unk_4d(c1);
     EGGExEffectParam::at(base).set_unk_4e(c2);
 }
@@ -8091,7 +8086,7 @@ pub unsafe fn egg_ex_effect_param_set_register_color(
 pub unsafe fn egg_ex_effect_param_get_register_alpha(object: usize, element: u32, group: u32) -> u8 {
     // observed 0x802DC1B0: the same two shifts and adds as 0x802DC0F0,
     // then `lbz r3,0x4b(r3)`.
-    platform::read_u8(object + group as usize * 8 + element as usize * 4 + EGGExEffectParam::OFFSET_UNK_4B)
+    crate::game::layouts::RecEggExEffectParamGetRegisterAlphaObject::at(object as usize).unk_4b(group as usize).unk_4b(element as usize)
 }
 
 // ---------------------------------------------------------------------------
@@ -8283,7 +8278,7 @@ pub unsafe fn egg_ex_effect_param_reset(object: usize) {
     egg_ex_effect_param.set_unk_18(0);
     let mut offset = 0x44;
     while offset <= 0x57 {
-        platform::write_u8(object + offset, 0);
+        crate::game::layouts::EGGExEffectParam::at(object as usize).set_unk_0_u8(offset, 0);
         offset += 1;
     }
     egg_ex_effect_param.set_unk_58(default);
@@ -9232,8 +9227,8 @@ pub unsafe fn egg_effect_manager_change_texture(manager: usize, table: usize, de
         let target = *target_word as usize;
         if target != 0 {
             SdkEffectTextureTarget::at(target).set_unk_c(platform::read_u8(descriptor));
-            SdkEffectTextureTarget::at(target).set_unk_4(platform::read_u16(descriptor + 2));
-            SdkEffectTextureTarget::at(target).set_unk_6(platform::read_u16(descriptor + 4));
+            SdkEffectTextureTarget::at(target).set_unk_4(crate::game::layouts::RecEggEffectManagerChangeTextureDescriptor::at(descriptor as usize).unk_2());
+            SdkEffectTextureTarget::at(target).set_unk_6(crate::game::layouts::RecEggEffectManagerChangeTextureDescriptor::at(descriptor as usize).unk_4());
             SdkEffectTextureTarget::at(target).set_unk_1c(table as u32);
         }
     }
@@ -9757,7 +9752,7 @@ unsafe fn build_element_list(
     let mut element = first;
     let mut index: u32 = 0;
     while index < count {
-        platform::write_u32(element + 8, index);
+        crate::game::layouts::RecBuildElementListElement::at(element as usize).set_unk_8( index);
         platform::call2(0x8022_8DF0, (list + 4) as u32, element as u32);
         element += stride as usize;
         index += 1;
@@ -9772,7 +9767,7 @@ unsafe fn build_element_list(
 /// doubles as two big-endian words, so the high word is read first.
 unsafe fn read_f64_be(addr: usize) -> f64 {
     let high = platform::read_u32(addr) as u64;
-    let low = platform::read_u32(addr + 4) as u64;
+    let low = crate::game::layouts::RecReadF64BeAddr::at(addr as usize).unk_4() as u64;
     f64::from_bits((high << 32) | low)
 }
 
@@ -10323,18 +10318,18 @@ pub unsafe fn egg_simple_audio_mgr_close_archive(object: usize) {
 pub unsafe fn egg_audio_rmt_speaker_mgr_setup_callback(pad: u32, mode: i32) {
     if mode == 0 {
         let head = platform::read_u32(AX_TASK_HEAD) as usize;
-        let callback = platform::read_u32(AX_TASK_TABLE + head * 12 + 8) as usize;
+        let callback = crate::game::layouts::GlbAxTaskTableAt80424be8::at(AX_TASK_TABLE as usize).unk_8(head) as usize;
         if callback != 0 {
             platform::call0(callback);
         }
         platform::write_u8(AX_PAD_PENDING, platform::call1(0x801E_3420, 0) as u8);
     } else {
         let head = platform::read_u32(AX_TASK_HEAD) as usize;
-        let callback = platform::read_u32(AX_TASK_TABLE + head * 12 + 8) as u32;
+        let callback = crate::game::layouts::GlbAxTaskTableAt80424be8::at(AX_TASK_TABLE as usize).unk_8(head) as u32;
         platform::in_frame(0x802D_6A60, || egg_audio_rmt_speaker_mgr_setup(pad, callback as usize));
     }
     let head = platform::read_u32(AX_TASK_HEAD) as usize;
-    platform::write_u8(AX_TASK_TABLE + head * 12 + 1, 1);
+    crate::game::layouts::GlbAxTaskTableAt80424be8::at(AX_TASK_TABLE as usize).set_unk_1(head, 1);
 }
 
 // ---------------------------------------------------------------------------
@@ -10368,17 +10363,17 @@ pub unsafe fn egg_audio_rmt_speaker_mgr_setup_callback(pad: u32, mode: i32) {
 pub unsafe fn egg_audio_rmt_speaker_mgr_shutdown_callback(pad: u32, state: i32) {
     if (state as u32).wrapping_add(1) < 2 {
         let head = platform::read_u32(AX_TASK_HEAD) as usize;
-        let callback = platform::read_u32(AX_TASK_TABLE + head * 12 + 8) as usize;
+        let callback = crate::game::layouts::GlbAxTaskTableAt80424be8::at(AX_TASK_TABLE as usize).unk_8(head) as usize;
         if callback != 0 {
             platform::call0(callback);
         }
     } else {
         let head = platform::read_u32(AX_TASK_HEAD) as usize;
-        let callback = platform::read_u32(AX_TASK_TABLE + head * 12 + 8) as u32;
+        let callback = crate::game::layouts::GlbAxTaskTableAt80424be8::at(AX_TASK_TABLE as usize).unk_8(head) as u32;
         platform::in_frame(0x802D_6AC0, || egg_audio_rmt_speaker_mgr_shutdown(pad, callback as usize));
     }
     let head = platform::read_u32(AX_TASK_HEAD) as usize;
-    platform::write_u8(AX_TASK_TABLE + head * 12 + 1, 1);
+    crate::game::layouts::GlbAxTaskTableAt80424be8::at(AX_TASK_TABLE as usize).set_unk_1(head, 1);
 }
 
 // ---------------------------------------------------------------------------
@@ -10419,10 +10414,10 @@ pub unsafe fn egg_audio_rmt_speaker_mgr_add_task(pad: u32, callback: usize, flag
     let offset = slot as usize * 12;
     let next = slot.wrapping_add(1);
     platform::write_u32(AX_TASK_TAIL, next);
-    platform::write_u32(AX_TASK_TABLE + offset + 4, pad);
-    platform::write_u8(AX_TASK_TABLE + offset, flag);
-    platform::write_u32(AX_TASK_TABLE + offset + 8, callback as u32);
-    platform::write_u8(AX_TASK_TABLE + offset + 1, 0);
+    crate::game::layouts::GlbAxTaskTableAt80424be8::at(AX_TASK_TABLE as usize).set_unk_4(offset, pad);
+    crate::game::layouts::GlbAxTaskTableAt80424be8::at(AX_TASK_TABLE as usize).set_unk_0(offset, flag);
+    crate::game::layouts::GlbAxTaskTableAt80424be8::at(AX_TASK_TABLE as usize).set_unk_8_x1(offset, callback as u32);
+    crate::game::layouts::GlbAxTaskTableAt80424be8::at(AX_TASK_TABLE as usize).set_unk_1_u8(offset, 0);
     if next > 0x13 {
         platform::write_u32(AX_TASK_TAIL, 0);
     }
@@ -10465,7 +10460,7 @@ pub unsafe fn egg_audio_rmt_speaker_mgr_do_setup(pad: u32, callback: usize) {
     if found == 0 {
         platform::in_frame(0x802D_67D0, || egg_audio_rmt_speaker_mgr_add_task(pad, callback, 1));
         let tail = platform::read_u32(AX_TASK_TAIL) as usize;
-        platform::write_u8(AX_TASK_TABLE + tail * 12 + 1, 1);
+        crate::game::layouts::GlbAxTaskTableAt80424be8::at(AX_TASK_TABLE as usize).set_unk_1(tail, 1);
     }
 }
 
@@ -10534,15 +10529,15 @@ pub unsafe fn egg_audio_rmt_speaker_mgr_calc() {
         if platform::read_u32(AX_TASK_TAIL) != platform::read_u32(AX_TASK_HEAD) {
             let head = platform::read_u32(AX_TASK_HEAD) as usize;
             let offset = head * 12;
-            let pad = platform::read_u32(AX_TASK_TABLE + offset + 4);
-            if platform::read_u8(AX_TASK_TABLE + offset) == 0 {
+            let pad = crate::game::layouts::GlbAxTaskTableAt80424be8::at(AX_TASK_TABLE as usize).unk_4(offset);
+            if crate::game::layouts::GlbAxTaskTableAt80424be8::at(AX_TASK_TABLE as usize).unk_0(offset) == 0 {
                 platform::in_frame(0x802D_68E0, || egg_audio_rmt_speaker_mgr_do_shutdown(pad, 0x802D_6740));
             } else {
                 platform::in_frame(0x802D_6860, || egg_audio_rmt_speaker_mgr_do_setup(pad, 0x802D_66B0));
             }
             platform::write_u8(AX_TASK_BUSY, 1);
         }
-    } else if platform::read_u8(AX_TASK_TABLE + platform::read_u32(AX_TASK_HEAD) as usize * 12 + 1) != 0 {
+    } else if crate::game::layouts::GlbAxTaskTableAt80424be8::at(AX_TASK_TABLE as usize).unk_1(platform::read_u32(AX_TASK_HEAD) as usize) != 0 {
         let next = platform::read_u32(AX_TASK_HEAD).wrapping_add(1);
         platform::write_u8(AX_TASK_BUSY, 0);
         platform::write_u32(AX_TASK_HEAD, next);
@@ -10748,7 +10743,7 @@ pub unsafe fn egg_audio_rmt_speaker_mgr_disconnect_all_by_force() {
         platform::call2(0x801E_0F40, pad, probe_addr as u32);
         let ctx = platform::call1(0x8027_0AD0, 0);
         let ctx = platform::call2(0x8027_0B70, ctx, pad);
-        if platform::read_u32(ctx as usize + 8) == 4 {
+        if crate::game::layouts::RecEggAudioRmtSpeakerMgrDisconnectAllByForceCtx::at(ctx as usize).unk_8() == 4 {
             platform::in_frame(0x802D_68E0, || egg_audio_rmt_speaker_mgr_do_shutdown(pad, 0x802D_6A40));
         }
         pad = pad.wrapping_add(1);
@@ -11098,7 +11093,7 @@ pub unsafe fn egg_arc_player_load_group_3f60(object: usize, arg: u32, mode: i32,
     }
     let mut mode = mode;
     if mode == 0 {
-        mode = platform::read_i32(object + EGGArcPlayer::OFFSET_UNK_4C8);
+        mode = crate::game::layouts::EGGArcPlayer::at(object as usize).unk_4c8_i32();
     }
     if egg_arc_player.unk_4() != 0 {
         return 0;
@@ -11151,7 +11146,7 @@ pub unsafe fn egg_arc_player_load_group_4030(object: usize, arg: u32, mode: i32,
     }
     let mut mode = mode;
     if mode == 0 {
-        mode = platform::read_i32(object + EGGArcPlayer::OFFSET_UNK_4C8);
+        mode = crate::game::layouts::EGGArcPlayer::at(object as usize).unk_4c8_i32();
     }
     if egg_arc_player.unk_4() != 0 {
         return 0;
@@ -11203,7 +11198,7 @@ pub unsafe fn egg_arc_player_load_group_4100(object: usize, arg: u32, mode: i32,
     }
     let mut mode = mode;
     if mode == 0 {
-        mode = platform::read_i32(object + EGGArcPlayer::OFFSET_UNK_4C8);
+        mode = crate::game::layouts::EGGArcPlayer::at(object as usize).unk_4c8_i32();
     }
     if egg_arc_player.unk_4() != 0 {
         return 0;
@@ -11279,7 +11274,7 @@ pub unsafe fn egg_arc_player_calc(object: usize) {
 pub unsafe fn egg_arc_player_stop_all_sound(object: usize) {
     let egg_arc_player = EGGArcPlayer::at(object);
     let mut index: u32 = 0;
-    while index < platform::read_u32(egg_arc_player.unk_4c4() as usize + 0x3C) {
+    while index < crate::game::layouts::RecEggArcPlayerStopAllSoundUnk4c4::at(egg_arc_player.unk_4c4() as usize).unk_3c() {
         let entry = platform::call2(0x8027_8780, egg_arc_player.unk_4c4(), index);
         platform::call2(0x8027_A7D0, entry, 0);
         index += 1;
@@ -11314,7 +11309,7 @@ pub unsafe fn egg_arc_player_stop_all_sound(object: usize) {
 pub unsafe fn egg_arc_player_stop_all_sound_4250(object: usize, state: u32) {
     let egg_arc_player = EGGArcPlayer::at(object);
     let mut index: u32 = 0;
-    while index < platform::read_u32(egg_arc_player.unk_4c4() as usize + 0x3C) {
+    while index < crate::game::layouts::RecEggArcPlayerStopAllSound4250Unk4c4::at(egg_arc_player.unk_4c4() as usize).unk_3c() {
         let entry = platform::call2(0x8027_8780, egg_arc_player.unk_4c4(), index);
         platform::call2(0x8027_A7D0, entry, state);
         index += 1;
@@ -11853,19 +11848,19 @@ pub unsafe fn egg_msg_res_analyze_data_blk_kind(unused: usize, tag: u32) -> u32 
     if tag == platform::read_u32(BRRES_TAG_TABLE) {
         return 0;
     }
-    if tag == platform::read_u32(BRRES_TAG_TABLE + 4) {
+    if tag == crate::game::layouts::GlbBrresTagTableAt802fd2d0::at(BRRES_TAG_TABLE as usize).unk_4() {
         return 1;
     }
-    if tag == platform::read_u32(BRRES_TAG_TABLE + 8) {
+    if tag == crate::game::layouts::GlbBrresTagTableAt802fd2d0::at(BRRES_TAG_TABLE as usize).unk_8() {
         return 2;
     }
-    if tag == platform::read_u32(BRRES_TAG_TABLE + 0xC) {
+    if tag == crate::game::layouts::GlbBrresTagTableAt802fd2d0::at(BRRES_TAG_TABLE as usize).unk_c() {
         return 3;
     }
-    if tag == platform::read_u32(BRRES_TAG_TABLE + 0x10) {
+    if tag == crate::game::layouts::GlbBrresTagTableAt802fd2d0::at(BRRES_TAG_TABLE as usize).unk_10() {
         return 4;
     }
-    if tag == platform::read_u32(BRRES_TAG_TABLE + 0x14) {
+    if tag == crate::game::layouts::GlbBrresTagTableAt802fd2d0::at(BRRES_TAG_TABLE as usize).unk_14() {
         return 5;
     }
     6
@@ -11899,7 +11894,7 @@ pub unsafe fn egg_msg_res_analyze_data_blk_kind(unused: usize, tag: u32) -> u32 
 /// high - the `& 0xFFFF` mask and scaled offset are literal.
 pub unsafe fn egg_msg_res_get_msg_id(object: usize, index: u32) -> u32 {
     let table = EGGMsgRes::at(object).unk_10() as usize;
-    platform::read_u32(table + (index & 0xFFFF) as usize * 4 + 0x10)
+    crate::game::layouts::RecEggMsgResGetMsgIdTable::at(table as usize).unk_10((index & 0xFFFF) as usize)
 }
 
 // ---------------------------------------------------------------------------
@@ -12221,13 +12216,13 @@ pub unsafe fn egg_screen_construct_0e50(this: usize, source: usize) -> usize {
     // would otherwise differ if `this == source`.
     let mut offset = 0x40;
     while offset <= 0x80 {
-        let low = platform::read_u32(source + offset);
-        let high = platform::read_u32(source + offset + 4);
-        platform::write_u32(this + offset + 4, high);
-        platform::write_u32(this + offset, low);
+        let low = crate::game::layouts::RecEggScreenConstruct0e50Source::at(source as usize).unk_0(offset);
+        let high = crate::game::layouts::RecEggScreenConstruct0e50Source::at(source as usize).unk_4(offset);
+        crate::game::layouts::EGGScreen::at(this as usize).set_unk_4_x1(offset, high);
+        crate::game::layouts::EGGScreen::at(this as usize).set_unk_0_x1(offset, low);
         offset += 8;
     }
-    egg_screen_set_parent(this, platform::read_i32(source + EGGScreen::OFFSET_UNK_3C));
+    egg_screen_set_parent(this, crate::game::layouts::RecEggScreenConstruct0e50Source::at(source as usize).unk_3c());
     this
 }
 
@@ -12266,21 +12261,21 @@ pub unsafe fn egg_screen_copy_from_another(this: usize, source: usize) {
     // observed: six straight word copies at +0x40..+0x54.
     let mut offset = 0x40;
     while offset <= 0x54 {
-        platform::write_u32(this + offset, platform::read_u32(source + offset));
+        crate::game::layouts::EGGScreen::at(this as usize).set_unk_0_x1(offset, crate::game::layouts::EGGScreen::at(source as usize).unk_0_x1(offset));
         offset += 4;
     }
     // observed: three pairs through a temporary at +0x58..+0x6C.
     let mut offset = 0x58;
     while offset <= 0x68 {
-        let low = platform::read_u32(source + offset);
-        platform::write_u32(this + offset + 4, platform::read_u32(source + offset + 4));
-        platform::write_u32(this + offset, low);
+        let low = crate::game::layouts::EGGScreen::at(source as usize).unk_0_x1(offset);
+        crate::game::layouts::EGGScreen::at(this as usize).set_unk_4_x1(offset, crate::game::layouts::EGGScreen::at(source as usize).unk_4_x1(offset));
+        crate::game::layouts::EGGScreen::at(this as usize).set_unk_0_x1(offset, low);
         offset += 8;
     }
     // observed: six straight word copies at +0x70..+0x84.
     let mut offset = 0x70;
     while offset <= 0x84 {
-        platform::write_u32(this + offset, platform::read_u32(source + offset));
+        crate::game::layouts::EGGScreen::at(this as usize).set_unk_0_x1(offset, crate::game::layouts::EGGScreen::at(source as usize).unk_0_x1(offset));
         offset += 4;
     }
     EGGScreen::at(this).set_unk_3c(EGGScreen::at(source).unk_3c());
@@ -12314,9 +12309,9 @@ pub unsafe fn egg_screen_copy_from_another(this: usize, source: usize) {
 pub unsafe fn egg_screen_get_canvas_scale_offset(out_x: usize, out_y: usize, out_z: usize, out_w: usize) {
     // observed: r13-0x4768 .. r13-0x475C, one word each.
     platform::write_u32(out_x, platform::read_u32(SDA_FLOAT_QUAD));
-    platform::write_u32(out_y, platform::read_u32(SDA_FLOAT_QUAD + 4));
-    platform::write_u32(out_z, platform::read_u32(SDA_FLOAT_QUAD + 8));
-    platform::write_u32(out_w, platform::read_u32(SDA_FLOAT_QUAD + 0xC));
+    platform::write_u32(out_y, crate::game::layouts::GlbSdaFloatQuadAt8042af18::at(SDA_FLOAT_QUAD as usize).unk_4());
+    platform::write_u32(out_z, crate::game::layouts::GlbSdaFloatQuadAt8042af18::at(SDA_FLOAT_QUAD as usize).unk_8());
+    platform::write_u32(out_w, crate::game::layouts::GlbSdaFloatQuadAt8042af18::at(SDA_FLOAT_QUAD as usize).unk_c());
 }
 
 // ---------------------------------------------------------------------------
@@ -12395,7 +12390,7 @@ pub unsafe fn egg_screen_get_data_efb(this: usize) -> usize {
         platform::call1(0x802D_12E0, this as u32);
         // observed: `uVar1 = *(r2-0x3B10); *(+0x68) = *(r2-0x3B0C);
         //           *(+0x6C) = uVar1;` -- the pair is stored swapped.
-        let low = platform::read_u32(SDA_TRANSFORM_SCRATCH + 4);
+        let low = crate::game::layouts::GlbSdaTransformScratchAt8042f570::at(SDA_TRANSFORM_SCRATCH as usize).unk_4();
         egg_screen.set_unk_68(low);
         egg_screen.set_unk_6c(platform::read_u32(SDA_TRANSFORM_SCRATCH));
         egg_screen.set_unk_34(egg_screen.unk_34() & 0xFFFE);
@@ -12827,7 +12822,7 @@ pub unsafe fn egg_arc_player_load_group(this: usize, argument: u32, mode: i32, a
     }
     let mut mode = mode;
     if mode == 0 {
-        mode = platform::read_i32(this + EGGArcPlayer::OFFSET_UNK_4C8);
+        mode = crate::game::layouts::EGGArcPlayer::at(this as usize).unk_4c8_i32();
     }
     if egg_arc_player.unk_4() != 0 {
         return 0;
@@ -13017,7 +13012,7 @@ pub unsafe fn egg_audio_fx_destroy(this: usize, argument: u32) -> u32 {
     platform::call3(0x8026_14E0, system, egg_audio_fx.unk_8(), argument);
     let mut record = egg_audio_fx.unk_0() as usize;
     while record != 0 {
-        let kind = platform::read_u32(record + 8);
+        let kind = crate::game::layouts::RecEggAudioFxDestroyRecord::at(record as usize).unk_8();
         // observed: cases 1..=8 all run the same release slot; anything else
         // falls through without a call.
         if kind >= 1 && kind <= 8 {
@@ -13026,7 +13021,7 @@ pub unsafe fn egg_audio_fx_destroy(this: usize, argument: u32) -> u32 {
             let release = platform::read_u32(vtable + 0x20);
             let _ = platform::call1(release as usize, object as u32);
         }
-        record = platform::read_u32(record + 4) as usize;
+        record = crate::game::layouts::RecEggAudioFxDestroyRecord::at(record as usize).unk_4() as usize;
     }
     if egg_audio_fx.unk_c() != 0 {
         // observed: r3 is the `+0xC` word just tested (`lwz r3,0xc(r29)`).
@@ -13380,9 +13375,9 @@ pub unsafe fn egg_state_gx_frame_init() {
         let object = platform::call1(slot, device as u32) as usize;
         let mode = EGGStateGX::at(object).unk_14();
         platform::write_u8(AX_MODE_BYTES, (mode >> 24) as u8);
-        platform::write_u8(AX_MODE_BYTES + 1, (mode >> 16) as u8);
-        platform::write_u8(AX_MODE_BYTES + 2, (mode >> 8) as u8);
-        platform::write_u8(AX_MODE_BYTES + 3, mode as u8);
+        crate::game::layouts::GlbAxModeBytesAt8042af4c::at(AX_MODE_BYTES as usize).set_unk_1( (mode >> 16) as u8);
+        crate::game::layouts::GlbAxModeBytesAt8042af4c::at(AX_MODE_BYTES as usize).set_unk_2( (mode >> 8) as u8);
+        crate::game::layouts::GlbAxModeBytesAt8042af4c::at(AX_MODE_BYTES as usize).set_unk_3( mode as u8);
     }
 
     platform::call0(0x801C_47C0);
@@ -14017,18 +14012,18 @@ pub unsafe fn egg_arc_player_for_each_sound(
             node = next;
         }
     } else {
-        let head = platform::read_u32(list + 4) as usize;
+        let head = crate::game::layouts::RecEggArcPlayerForEachSoundList::at(list as usize).unk_4() as usize;
         let mut node = list + 4;
         while node != head {
             let mut item = crate::platform::GuestLocal::<u32>::new( 0u32);
             platform::call2(
                 0x8027_A160,
                 ((item.as_mut_ptr() as *mut u32)) as u32,
-                (platform::read_u32(node + 4) as usize).wrapping_sub(0xF8) as u32,
+                (crate::game::layouts::RecEggArcPlayerForEachSoundNode::at(node as usize).unk_4() as usize).wrapping_sub(0xF8) as u32,
             );
             egg_for_each_sound(((item.as_mut_ptr() as *mut u32)) as usize);
             if *item != 0 {
-                node = platform::read_u32(node + 4) as usize;
+                node = crate::game::layouts::RecEggArcPlayerForEachSoundNode::at(node as usize).unk_4() as usize;
             }
             platform::call1(0x8027_A200, ((item.as_mut_ptr() as *mut u32)) as u32);
         }
@@ -14071,8 +14066,8 @@ pub unsafe fn egg_exp_audio_mgr_exp_audio_mgr_arg_construct(this: usize) -> usiz
     platform::in_frame(0x802D_61C0, || egg_simple_audio_mgr_simple_audio_mgr_arg_construct(this));
 
     let first = platform::read_u32(SDA2_TRIPLET);
-    let second = platform::read_u32(SDA2_TRIPLET + 4);
-    let fill = platform::read_u32(SDA2_TRIPLET + 8);
+    let second = crate::game::layouts::GlbSda2TripletAt8042f5e0::at(SDA2_TRIPLET as usize).unk_4();
+    let fill = crate::game::layouts::GlbSda2TripletAt8042f5e0::at(SDA2_TRIPLET as usize).unk_8();
 
     egg_exp_audio_mgr_exp_audio_mgr_arg.set_unk_24(0x20);
     egg_exp_audio_mgr_exp_audio_mgr_arg.set_unk_58(first);
@@ -14801,9 +14796,9 @@ const TIME_THRESHOLD: usize = 0x8042_F670;
 pub unsafe fn egg_screen_initialize(primary: usize, secondary: usize, record: usize) {
     // observed: `lhz`/`sth` pairs, dimensions first.
     let primary_width = platform::read_u16(primary);
-    let primary_height = platform::read_u16(primary + 2);
+    let primary_height = crate::game::layouts::RecEggScreenInitializePrimary::at(primary as usize).unk_2();
     let secondary_width = platform::read_u16(secondary);
-    let secondary_height = platform::read_u16(secondary + 2);
+    let secondary_height = crate::game::layouts::RecEggScreenInitializeSecondary::at(secondary as usize).unk_2();
     let max_x = platform::read_u16(PANEL_MAX_X);
     let max_y = platform::read_u16(PANEL_MAX_Y);
     // The original reads these through a 0x43300000/2^52 `CONCAT44` idiom,
@@ -14812,43 +14807,43 @@ pub unsafe fn egg_screen_initialize(primary: usize, secondary: usize, record: us
     let max_y_f = max_y as f32;
 
     platform::write_u16(LAYOUT_TABLE, primary_width);
-    platform::write_u16(LAYOUT_TABLE + 0x0C, primary_height);
-    platform::write_u16(LAYOUT_TABLE + 0x18, max_x);
-    platform::write_u16(LAYOUT_TABLE + 0x1A, max_y);
+    crate::game::layouts::GlbLayoutTableAt803504e0::at(LAYOUT_TABLE as usize).set_unk_c( primary_height);
+    crate::game::layouts::GlbLayoutTableAt803504e0::at(LAYOUT_TABLE as usize).set_unk_18( max_x);
+    crate::game::layouts::GlbLayoutTableAt803504e0::at(LAYOUT_TABLE as usize).set_unk_1a( max_y);
     // observed: the two `1.0f` words are copied from `r2-0x3B10`.
-    platform::write_u32(LAYOUT_TABLE + 0x1C, 0x3F80_0000);
-    platform::write_u16(LAYOUT_TABLE + 2, secondary_width);
-    platform::write_u16(LAYOUT_TABLE + 0x0E, secondary_height);
+    crate::game::layouts::GlbLayoutTableAt803504e0::at(LAYOUT_TABLE as usize).set_unk_1c( 0x3F80_0000);
+    crate::game::layouts::GlbLayoutTableAt803504e0::at(LAYOUT_TABLE as usize).set_unk_2( secondary_width);
+    crate::game::layouts::GlbLayoutTableAt803504e0::at(LAYOUT_TABLE as usize).set_unk_e( secondary_height);
     // inferred: scale factors for the two panels against the outer size.
-    platform::write_f32(LAYOUT_TABLE + 4, max_x_f / primary_width as f32);
-    platform::write_f32(LAYOUT_TABLE + 8, max_y_f / secondary_width as f32);
+    crate::game::layouts::GlbLayoutTableAt803504e0::at(LAYOUT_TABLE as usize).set_unk_4( max_x_f / primary_width as f32);
+    crate::game::layouts::GlbLayoutTableAt803504e0::at(LAYOUT_TABLE as usize).set_unk_8( max_y_f / secondary_width as f32);
     // observed 0x802D0BA8: `fdivs f3,f4,f3` where f4 is the max_x conversion
     // (f1 loaded from slot 0x10(r1) at 0x802D0B70, whose low word holds max_x
     // from 0x802D0B5C) and f3 is the primary-height conversion (0x802D0B84).
-    platform::write_f32(LAYOUT_TABLE + 0x10, max_x_f / primary_height as f32);
-    platform::write_f32(LAYOUT_TABLE + 0x14, max_y_f / secondary_height as f32);
-    platform::write_u32(LAYOUT_TABLE + 0x20, 0x3F80_0000);
+    crate::game::layouts::GlbLayoutTableAt803504e0::at(LAYOUT_TABLE as usize).set_unk_10( max_x_f / primary_height as f32);
+    crate::game::layouts::GlbLayoutTableAt803504e0::at(LAYOUT_TABLE as usize).set_unk_14( max_y_f / secondary_height as f32);
+    crate::game::layouts::GlbLayoutTableAt803504e0::at(LAYOUT_TABLE as usize).set_unk_20( 0x3F80_0000);
 
     if platform::read_u8(DRAW_RECORD_INITIALISED) == 0 {
         platform::call1(0x802D_0CC0, DRAW_RECORD as u32);
         platform::write_u8(DRAW_RECORD_INITIALISED, 1);
     }
     platform::write_u32(DRAW_RECORD, 0);
-    if platform::read_u32(DRAW_RECORD + 4) != 1 {
-        platform::write_u32(DRAW_RECORD + 4, 1);
+    if crate::game::layouts::GlbDrawRecordAt80424710::at(DRAW_RECORD as usize).unk_4() != 1 {
+        crate::game::layouts::GlbDrawRecordAt80424710::at(DRAW_RECORD as usize).set_unk_4( 1);
         // observed: `lhz`/`ori 1`/`sth`: a halfword flag field.
-        let flags = platform::read_u16(DRAW_RECORD + 0x34);
-        platform::write_u16(DRAW_RECORD + 0x34, flags | 1);
+        let flags = crate::game::layouts::GlbDrawRecordAt80424710::at(DRAW_RECORD as usize).unk_34();
+        crate::game::layouts::GlbDrawRecordAt80424710::at(DRAW_RECORD as usize).set_unk_34( flags | 1);
     }
     // observed: `0.0f` then `1.0f`, both loaded from `r2-0x3B0C`/`r2-0x3B10`.
-    platform::write_u32(DRAW_RECORD + 0x18, 0x0000_0000);
-    let flags = platform::read_u16(DRAW_RECORD + 0x34);
-    platform::write_u16(DRAW_RECORD + 0x34, flags | 1);
-    platform::write_u32(DRAW_RECORD + 0x1C, 0x3F80_0000);
+    crate::game::layouts::GlbDrawRecordAt80424710::at(DRAW_RECORD as usize).set_unk_18( 0x0000_0000);
+    let flags = crate::game::layouts::GlbDrawRecordAt80424710::at(DRAW_RECORD as usize).unk_34();
+    crate::game::layouts::GlbDrawRecordAt80424710::at(DRAW_RECORD as usize).set_unk_34( flags | 1);
+    crate::game::layouts::GlbDrawRecordAt80424710::at(DRAW_RECORD as usize).set_unk_1c( 0x3F80_0000);
     let index = platform::read_u32(LAYOUT_INDEX) as usize;
     let entry = LAYOUT_TABLE + index * 0x18;
-    platform::write_f32(DRAW_RECORD + 8, platform::read_u16(entry) as f32);
-    platform::write_f32(DRAW_RECORD + 0x0C, platform::read_u16(entry + 2) as f32);
+    crate::game::layouts::GlbDrawRecordAt80424710::at(DRAW_RECORD as usize).set_unk_8( platform::read_u16(entry) as f32);
+    crate::game::layouts::GlbDrawRecordAt80424710::at(DRAW_RECORD as usize).set_unk_c( crate::game::layouts::RecEggScreenInitializeEntry::at(entry as usize).unk_2() as f32);
 
     let target = if record == 0 { DRAW_RECORD } else { record };
     platform::write_u32(LAYOUT_ROOT, target as u32);
@@ -14892,9 +14887,9 @@ pub unsafe fn egg_texture_buffer_configure(this: usize) {
     // observed: `bl 0x802C0240` with r3 still holding `this`.
     platform::call1(0x802C_0240, this as u32);
     egg_texture_buffer.set_unk_19(platform::read_u8(WIDGET_ATTRIBUTES));
-    egg_texture_buffer.set_unk_1a(platform::read_u8(WIDGET_ATTRIBUTES + 1));
-    egg_texture_buffer.set_unk_1b(platform::read_u8(WIDGET_ATTRIBUTES + 2));
-    egg_texture_buffer.set_unk_1c(platform::read_u8(WIDGET_ATTRIBUTES + 3));
+    egg_texture_buffer.set_unk_1a(crate::game::layouts::GlbWidgetAttributesAt8042af4c::at(WIDGET_ATTRIBUTES as usize).unk_1());
+    egg_texture_buffer.set_unk_1b(crate::game::layouts::GlbWidgetAttributesAt8042af4c::at(WIDGET_ATTRIBUTES as usize).unk_2());
+    egg_texture_buffer.set_unk_1c(crate::game::layouts::GlbWidgetAttributesAt8042af4c::at(WIDGET_ATTRIBUTES as usize).unk_3());
     egg_texture_buffer.set_unk_a(0);
     egg_texture_buffer.set_unk_b(0);
     egg_texture_buffer.set_unk_c(1);
@@ -15113,11 +15108,11 @@ pub unsafe fn egg_exception_exception_callback(view: usize, sequence: usize) -> 
     let mut input = crate::platform::GuestLocal::new( [0u32; 2]);
     if sequence != 0 {
         let mut position: u32 = 0;
-        while platform::read_u16(sequence + position as usize * 2) != 0 {
+        while crate::game::layouts::RecEggExceptionExceptionCallbackSequence::at(sequence as usize).unk_0(position as usize) != 0 {
             platform::call3(0x801E_D3A0, 0, input.as_mut_ptr() as u32, 1);
             platform::in_frame(0x802D_7170, || egg_exception_exception_wait_time(0x32));
             if input[1] != 0 {
-                let key = platform::read_u16(sequence + position as usize * 2) as u32;
+                let key = crate::game::layouts::RecEggExceptionExceptionCallbackSequence::at(sequence as usize).unk_0(position as usize) as u32;
                 let matched = input[1] & key;
                 // observed: `addi`/`neg`/`srawi`/`and` pair - advance on a
                 // match, restart the sequence otherwise.
@@ -15322,7 +15317,7 @@ pub unsafe fn egg_ex_one_emitter_construct(this: usize, argument: u32) -> usize 
     let egg_ex_one_emitter = EGGExOneEmitter::at(this);
     egg_ex_one_emitter.set_unk_4(argument);
     egg_ex_one_emitter.set_unk_0(0x8035_09E0);
-    let slot = platform::read_u32(0x8035_09E0 + 0x24) as usize;
+    let slot = crate::game::layouts::GlbAt803509e0::at(0x8035_09E0).unk_24() as usize;
     platform::call2(slot, this as u32, argument);
     this
 }
@@ -15437,8 +15432,8 @@ pub unsafe fn egg_ex_one_emitter_set_pos(this: usize, values: usize) {
         platform::call2(slot, object as u32, values as u32);
     } else if phase == 2 {
         egg_ex_one_emitter.set_unk_14(platform::read_f32(values));
-        egg_ex_one_emitter.set_unk_18(platform::read_f32(values + 4));
-        egg_ex_one_emitter.set_unk_1c(platform::read_f32(values + 8));
+        egg_ex_one_emitter.set_unk_18(crate::game::layouts::RecEggExOneEmitterSetPosValues::at(values as usize).unk_4());
+        egg_ex_one_emitter.set_unk_1c(crate::game::layouts::RecEggExOneEmitterSetPosValues::at(values as usize).unk_8());
     }
 }
 
@@ -15640,7 +15635,7 @@ pub unsafe fn egg_screen_construct_0d90(
     let initialise = crate::platform::guest_fn!(0x802C_6A30usize, fn(f32, f32, usize, u32, *mut f32, u32));
     initialise(
         platform::read_f32(SDA2_CULL_RANGE),
-        platform::read_f32(SDA2_CULL_RANGE + 4),
+        crate::game::layouts::GlbSda2CullRangeAt8042f580::at(SDA2_CULL_RANGE as usize).unk_4(),
         this,
         1,
         pair.as_mut_ptr(),
@@ -15714,9 +15709,9 @@ pub unsafe fn egg_screen_set_projection_gx(this: usize) {
         call_f32x4(
             0x802C_6DD0,
             platform::read_f32(SDA_FLOAT_QUAD),
-            platform::read_f32(SDA_FLOAT_QUAD + 4),
-            platform::read_f32(SDA_FLOAT_QUAD + 8),
-            platform::read_f32(SDA_FLOAT_QUAD + 12),
+            crate::game::layouts::GlbSdaFloatQuadAt8042af18::at(SDA_FLOAT_QUAD as usize).unk_4_f32(),
+            crate::game::layouts::GlbSdaFloatQuadAt8042af18::at(SDA_FLOAT_QUAD as usize).unk_8_f32(),
+            crate::game::layouts::GlbSdaFloatQuadAt8042af18::at(SDA_FLOAT_QUAD as usize).unk_c_f32(),
         );
         platform::call1(0x802C_6D60, this as u32);
         call_f32x4(0x802C_6DD0, saved[0], saved[1], saved[2], saved[3]);
@@ -15800,9 +15795,9 @@ pub unsafe fn egg_screen_copy_to_g3_d(this: usize, out: usize) {
         call_f32x4(
             0x802C_6DD0,
             platform::read_f32(SDA_FLOAT_QUAD),
-            platform::read_f32(SDA_FLOAT_QUAD + 4),
-            platform::read_f32(SDA_FLOAT_QUAD + 8),
-            platform::read_f32(SDA_FLOAT_QUAD + 12),
+            crate::game::layouts::GlbSdaFloatQuadAt8042af18::at(SDA_FLOAT_QUAD as usize).unk_4_f32(),
+            crate::game::layouts::GlbSdaFloatQuadAt8042af18::at(SDA_FLOAT_QUAD as usize).unk_8_f32(),
+            crate::game::layouts::GlbSdaFloatQuadAt8042af18::at(SDA_FLOAT_QUAD as usize).unk_c_f32(),
         );
         platform::call2(
             0x802C_6D80,
@@ -15892,14 +15887,14 @@ pub unsafe fn egg_screen_calc_matrix_for_draw_quad(f0: f32, f1: f32, f2: f32, f3
         platform::read_f32(SDA_TRANSFORM_SCRATCH),
         target,
     );
-    platform::write_f32(target + 0x0C, f0);
+    crate::game::layouts::RecEggScreenCalcMatrixForDrawQuadTarget::at(target as usize).set_unk_c( f0);
     let second = if EGGScreen::at(parent).unk_4() == 0 {
         f1 - f3
     } else {
         f1
     };
-    platform::write_f32(target + 0x1C, second);
-    platform::write_f32(target + 0x2C, platform::read_f32(SDA2_FLOAT_ZERO));
+    crate::game::layouts::RecEggScreenCalcMatrixForDrawQuadTarget::at(target as usize).set_unk_1c( second);
+    crate::game::layouts::RecEggScreenCalcMatrixForDrawQuadTarget::at(target as usize).set_unk_2c( platform::read_f32(SDA2_FLOAT_ZERO));
 }
 
 // ---------------------------------------------------------------------------
@@ -15967,9 +15962,9 @@ pub unsafe fn egg_screen_fill_buffer_gx(this: usize, mode: u32, descriptor: usiz
     if egg_screen.unk_34() & 8 != 0 {
         platform::call1(0x802D_12B0, record as u32);
     }
-    platform::write_f32(base + 0x50, platform::read_f32(SDA2_FLOAT_ZERO));
-    platform::write_f32(base + 0x54, platform::read_f32(SDA_TRANSFORM_SCRATCH));
-    platform::write_u16(base + 0x6C, platform::read_u16(base + 0x6C) | 0x40);
+    crate::game::layouts::RecEggScreenFillBufferGxBase::at(base as usize).set_unk_50( platform::read_f32(SDA2_FLOAT_ZERO));
+    crate::game::layouts::RecEggScreenFillBufferGxBase::at(base as usize).set_unk_54( platform::read_f32(SDA_TRANSFORM_SCRATCH));
+    crate::game::layouts::RecEggScreenFillBufferGxBase::at(base as usize).set_unk_6c( crate::game::layouts::RecEggScreenFillBufferGxBase::at(base as usize).unk_6c() | 0x40);
     TvModeSize::at(record).set_unk_0(0);
 
     platform::in_frame(0x802D_0F40, || egg_screen_set_projection_gx(record));
@@ -16039,9 +16034,8 @@ pub unsafe fn egg_state_gx_initialize(width: u16, height: u16, attributes: usize
     platform::write_u16(PANEL_MAX_X, width);
     platform::write_u16(PANEL_MAX_Y, height);
     for index in 0..4 {
-        platform::write_u8(
-            WIDGET_ATTRIBUTES + index,
-            platform::read_u8(attributes + index),
+        crate::game::layouts::GlbWidgetAttributesAt8042af4c::at(WIDGET_ATTRIBUTES as usize).set_unk_0(index,
+            crate::game::layouts::RecEggStateGxInitializeAttributes::at(attributes as usize).unk_0(index),
         );
     }
     platform::write_u32(AX_MODE_WORD, widget_word);
@@ -16125,18 +16119,18 @@ pub unsafe fn egg_exp_audio_mgr_initialize(owner: usize, record: usize) {
     if egg_exp_audio_mgr_sdk_fields.unk_4() != 0 {
         let matrix = if record != 0 { record + 0x24 } else { record };
         egg_exp_audio_mgr_sdk_fields.set_unk_6e4(platform::read_u32(matrix));
-        egg_exp_audio_mgr_sdk_fields.set_unk_6e8(platform::read_f32(matrix + 0x34));
-        egg_exp_audio_mgr_sdk_fields.set_unk_6ec(platform::read_f32(matrix + 0x38));
+        egg_exp_audio_mgr_sdk_fields.set_unk_6e8(crate::game::layouts::RecEggExpAudioMgrInitializeMatrix::at(matrix as usize).unk_34());
+        egg_exp_audio_mgr_sdk_fields.set_unk_6ec(crate::game::layouts::RecEggExpAudioMgrInitializeMatrix::at(matrix as usize).unk_38());
 
         let mut source = matrix;
         let mut destination = owner + 0x6F4;
         for _ in 0..4 {
             let set_x = crate::platform::guest_fn!(0x8027_50C0usize, fn(f32, usize));
-            set_x(platform::read_f32(source + 4), destination);
+            set_x(crate::game::layouts::RecEggExpAudioMgrInitializeSource::at(source as usize).unk_4(), destination);
             let set_y = crate::platform::guest_fn!(0x8027_50D0usize, fn(f32, usize));
-            set_y(platform::read_f32(source + 0x14), destination);
+            set_y(crate::game::layouts::RecEggExpAudioMgrInitializeSource::at(source as usize).unk_14(), destination);
             let set_z = crate::platform::guest_fn!(0x8027_50E0usize, fn(f32, usize));
-            set_z(platform::read_f32(source + 0x24), destination);
+            set_z(crate::game::layouts::RecEggExpAudioMgrInitializeSource::at(source as usize).unk_24(), destination);
             source += 4;
             destination += 0x6C;
         }
@@ -16196,9 +16190,9 @@ pub fn hash_9_f5_c44_ee_e6_a21_ea9(index: i32) -> f64 {
     // words are combined explicitly (big-endian: high word first).
     let factor = f64::from_bits(
         ((unsafe { platform::read_u32(SDA2_RATIO_BASE) } as u64) << 32)
-            | unsafe { platform::read_u32(SDA2_RATIO_BASE + 4) } as u64,
+            | unsafe { crate::game::layouts::GlbSda2RatioBaseAt8042f620::at(SDA2_RATIO_BASE as usize).unk_4() } as u64,
     );
-    let scale = unsafe { platform::read_f32(PITCH_RATIO_TABLE + (remainder as usize) * 4) };
+    let scale = unsafe { crate::game::layouts::GlbPitchRatioTableAt802fd2a0::at(PITCH_RATIO_TABLE as usize).unk_0((remainder as usize)) };
     let value = (power(factor, quotient as f64) as f32) * scale;
     if index < 1 {
         (neutral as f32 / value) as f64
@@ -16325,7 +16319,7 @@ pub unsafe fn egg_effect_manager_calc_group(
     let count = egg_effect_manager.unk_0();
     let mut index = 0u32;
     while index < count {
-        let entry = platform::read_u32(array + (index as usize) * 4) as usize;
+        let entry = crate::game::layouts::RecEggEffectManagerCalcGroupArray::at(array as usize).unk_0((index as usize)) as usize;
         if entry != 0 {
             let vtable = platform::read_u32(entry) as usize;
             let slot = platform::read_u32(vtable + 0x18) as usize;
@@ -16571,7 +16565,7 @@ pub unsafe fn egg_screen_get_pos_size_in_efb(this: usize) {
 
     if egg_screen.unk_3c() == 0 {
         egg_screen.set_unk_58(egg_screen.unk_40() * platform::read_f32(SDA_FLOAT_QUAD));
-        egg_screen.set_unk_5c(egg_screen.unk_44() * platform::read_f32(SDA_FLOAT_QUAD + 4));
+        egg_screen.set_unk_5c(egg_screen.unk_44() * crate::game::layouts::GlbSdaFloatQuadAt8042af18::at(SDA_FLOAT_QUAD as usize).unk_4_f32());
     } else {
         // observed: f1/f2 = the two scales, r3 = mode, r4/r5 = the two output
         // floats (0x802D1340..0x802D1354).
@@ -16590,7 +16584,7 @@ pub unsafe fn egg_screen_get_pos_size_in_efb(this: usize) {
     let width = platform::read_u16(SDA_RENDER_WIDTH) as f32;
     let height = platform::read_u16(SDA_RENDER_HEIGHT) as f32;
     let cell_width = platform::read_u16(cell) as f32;
-    let cell_height = platform::read_u16(cell + 2) as f32;
+    let cell_height = crate::game::layouts::RecEggScreenGetPosSizeInEfbCell::at(cell as usize).unk_2() as f32;
 
     let mut x = egg_screen.unk_58();
     let mut y = egg_screen.unk_5c();
@@ -16693,22 +16687,22 @@ pub unsafe fn egg_state_efb_shift_work_space_viewport_gx() -> usize {
     let record = platform::in_frame(0x802D_17C0, || egg_screen_get_data_efb(platform::read_u32(PANEL_ROOT) as usize));
 
     platform::write_f32(PANEL_QUAD, platform::read_f32(PANEL_RECT));
-    platform::write_f32(PANEL_QUAD + 4, platform::read_f32(PANEL_RECT + 4));
-    platform::write_f32(PANEL_QUAD + 8, EGGScreenData::at(record).unk_8());
-    platform::write_f32(PANEL_QUAD + 0xC, EGGScreenData::at(record).unk_c());
-    platform::write_f32(PANEL_QUAD + 0x10, EGGScreenData::at(record).unk_10());
-    platform::write_f32(PANEL_QUAD + 0x14, EGGScreenData::at(record).unk_14());
+    crate::game::layouts::GlbPanelQuadAt80424880::at(PANEL_QUAD as usize).set_unk_4( crate::game::layouts::GlbPanelRectAt80424850::at(PANEL_RECT as usize).unk_4());
+    crate::game::layouts::GlbPanelQuadAt80424880::at(PANEL_QUAD as usize).set_unk_8( EGGScreenData::at(record).unk_8());
+    crate::game::layouts::GlbPanelQuadAt80424880::at(PANEL_QUAD as usize).set_unk_c( EGGScreenData::at(record).unk_c());
+    crate::game::layouts::GlbPanelQuadAt80424880::at(PANEL_QUAD as usize).set_unk_10( EGGScreenData::at(record).unk_10());
+    crate::game::layouts::GlbPanelQuadAt80424880::at(PANEL_QUAD as usize).set_unk_14( EGGScreenData::at(record).unk_14());
 
     // observed: f1..f6 are the six `lfs` above; the sink is the same one
     // [`egg_screen_set_projection_gx`] calls through a transmuted six-float signature.
     let submit = crate::platform::guest_fn!(0x802D_3200usize, fn(f32, f32, f32, f32, f32, f32));
     submit(
         platform::read_f32(PANEL_QUAD),
-        platform::read_f32(PANEL_QUAD + 4),
-        platform::read_f32(PANEL_QUAD + 8),
-        platform::read_f32(PANEL_QUAD + 0xC),
-        platform::read_f32(PANEL_QUAD + 0x10),
-        platform::read_f32(PANEL_QUAD + 0x14),
+        crate::game::layouts::GlbPanelQuadAt80424880::at(PANEL_QUAD as usize).unk_4(),
+        crate::game::layouts::GlbPanelQuadAt80424880::at(PANEL_QUAD as usize).unk_8(),
+        crate::game::layouts::GlbPanelQuadAt80424880::at(PANEL_QUAD as usize).unk_c(),
+        crate::game::layouts::GlbPanelQuadAt80424880::at(PANEL_QUAD as usize).unk_10(),
+        crate::game::layouts::GlbPanelQuadAt80424880::at(PANEL_QUAD as usize).unk_14(),
     );
 
     let mut clip = crate::platform::GuestLocal::new( [0i32; 4]);
@@ -16768,9 +16762,9 @@ pub unsafe fn egg_msg_res_get_msg_entry(container: usize, key: u32, mask: u32) -
     let egg_msg_res = EGGMsgRes::at(container);
     let section = egg_msg_res.unk_10() as usize;
     let tag = SdkBmgInfoSection::at(section).unk_b() as usize;
-    let shift = 32 - platform::read_u32(SECTION_FIELD_TABLE + tag * 4);
-    let high_mask = platform::read_u32(SECTION_MASK_TABLE + tag * 8);
-    let low_mask = platform::read_u32(SECTION_MASK_TABLE + tag * 8 + 4);
+    let shift = 32 - crate::game::layouts::GlbSectionFieldTableAt802fd2e8::at(SECTION_FIELD_TABLE as usize).unk_0(tag);
+    let high_mask = crate::game::layouts::GlbSectionMaskTableAt802fd300::at(SECTION_MASK_TABLE as usize).unk_0(tag);
+    let low_mask = crate::game::layouts::GlbSectionMaskTableAt802fd300::at(SECTION_MASK_TABLE as usize).unk_4(tag);
     let count = SdkBmgInfoSection::at(section).unk_8();
 
     let mut index = 0u16;
@@ -16782,7 +16776,7 @@ pub unsafe fn egg_msg_res_get_msg_entry(container: usize, key: u32, mask: u32) -
         let field = ((identifier & high_mask) as u64 >> shift) as u32;
         if field == key && (identifier & low_mask) == mask {
             let entries = egg_msg_res.unk_4() as usize;
-            let stride = platform::read_u16(entries + 10) as usize;
+            let stride = crate::game::layouts::RecEggMsgResGetMsgEntryEntries::at(entries as usize).unk_a() as usize;
             return entries + (index as usize) * stride + 0x10;
         }
         index = index.wrapping_add(1);
@@ -16956,15 +16950,15 @@ pub unsafe fn egg_state_efb_capture_efb(index: u32, active: u32, token: u32) -> 
         let width = snap_even(panel_width * scale);
         let height = snap_even(panel_height * scale);
         let span = if width > height { width } else { height };
-        platform::write_f32(PANEL_RECT + 8, span);
-        platform::write_f32(PANEL_RECT + 0xC, span);
+        crate::game::layouts::GlbPanelRectAt80424850::at(PANEL_RECT as usize).set_unk_8( span);
+        crate::game::layouts::GlbPanelRectAt80424850::at(PANEL_RECT as usize).set_unk_c( span);
 
         let origin_x = platform::read_f32(SDA2_PANEL_ORIGIN_X) - span;
         let origin_y = platform::read_f32(SDA2_PANEL_ORIGIN_Y) - span;
         platform::write_f32(PANEL_RECT, origin_x);
-        platform::write_f32(PANEL_RECT + 4, origin_y);
+        crate::game::layouts::GlbPanelRectAt80424850::at(PANEL_RECT as usize).set_unk_4( origin_y);
         platform::write_f32(PANEL_EDGES, origin_x);
-        platform::write_f32(PANEL_EDGES + 4, origin_y);
+        crate::game::layouts::GlbPanelEdgesAt80424868::at(PANEL_EDGES as usize).set_unk_4( origin_y);
 
         // observed: `max - (f32)(0x280 - width)`, i.e. the panel span plus the
         // left/top letterbox margin; the export prints the inner subtraction
@@ -16979,7 +16973,7 @@ pub unsafe fn egg_state_efb_capture_efb(index: u32, active: u32, token: u32) -> 
             top = floor;
         }
         platform::write_f32(PANEL_SPANS, left);
-        platform::write_f32(PANEL_SPANS + 4, top);
+        crate::game::layouts::GlbPanelSpansAt80424870::at(PANEL_SPANS as usize).set_unk_4( top);
         // observed 0x802D2020/2028: the published origin, loaded before the call.
         x = origin_x;
         y = origin_y;
@@ -17022,7 +17016,7 @@ pub unsafe fn egg_state_efb_capture_efb(index: u32, active: u32, token: u32) -> 
     }
 
     if platform::read_u32(slot) != 0 {
-        platform::write_u32(slot + 4, token);
+        crate::game::layouts::RecEggStateEfbCaptureEfbSlot::at(slot as usize).set_unk_4( token);
         if active != 0 {
             let handle = platform::read_u32(slot) as usize;
             SdkEfbTexture::at(handle).set_unk_18(SdkEfbTexture::at(handle).unk_18() | 2);
@@ -17111,7 +17105,7 @@ pub unsafe fn egg_state_efb_pop_work_buffer(inactive: u32, token: u32) {
         -1
     };
     let slot = PANEL_SLOTS.wrapping_add((index as isize * PANEL_SLOT_STRIDE as isize) as usize);
-    if token != platform::read_u32(slot + 4) {
+    if token != crate::game::layouts::RecEggStateEfbPopWorkBufferSlot::at(slot as usize).unk_4() {
         return;
     }
 
@@ -17150,18 +17144,18 @@ pub unsafe fn egg_state_efb_pop_work_buffer(inactive: u32, token: u32) {
         let six = crate::platform::guest_fn!(0x802D_3200usize, fn(f32, f32, f32, f32, f32, f32));
         six(
             platform::read_f32(PANEL_EDGES),
-            platform::read_f32(PANEL_EDGES + 4),
-            platform::read_f32(PANEL_EDGES + 8),
-            platform::read_f32(PANEL_EDGES + 0xC),
+            crate::game::layouts::GlbPanelEdgesAt80424868::at(PANEL_EDGES as usize).unk_4(),
+            crate::game::layouts::GlbPanelEdgesAt80424868::at(PANEL_EDGES as usize).unk_8(),
+            crate::game::layouts::GlbPanelEdgesAt80424868::at(PANEL_EDGES as usize).unk_c(),
             floor,
             fill,
         );
         platform::call4(
             0x802D_3230,
             cvt_fp2unsigned(platform::read_f32(PANEL_EDGES) as f64) as u32,
-            cvt_fp2unsigned(platform::read_f32(PANEL_EDGES + 4) as f64) as u32,
-            cvt_fp2unsigned(platform::read_f32(PANEL_EDGES + 8) as f64) as u32,
-            cvt_fp2unsigned(platform::read_f32(PANEL_EDGES + 0xC) as f64) as u32,
+            cvt_fp2unsigned(crate::game::layouts::GlbPanelEdgesAt80424868::at(PANEL_EDGES as usize).unk_4() as f64) as u32,
+            cvt_fp2unsigned(crate::game::layouts::GlbPanelEdgesAt80424868::at(PANEL_EDGES as usize).unk_8() as f64) as u32,
+            cvt_fp2unsigned(crate::game::layouts::GlbPanelEdgesAt80424868::at(PANEL_EDGES as usize).unk_c() as f64) as u32,
         );
         platform::call2(0x802D_3270, 0, 0);
 
@@ -17200,7 +17194,7 @@ pub unsafe fn egg_state_efb_pop_work_buffer(inactive: u32, token: u32) {
         platform::in_frame(0x802D_2F20, || egg_state_gx_gx_set_color_update(saved_a));
     }
 
-    platform::in_frame(0x802D_21F0, || egg_state_efb_release_efb(index, platform::read_u32(slot + 4) as i32));
+    platform::in_frame(0x802D_21F0, || egg_state_efb_release_efb(index, crate::game::layouts::RecEggStateEfbPopWorkBufferSlot::at(slot as usize).unk_4() as i32));
     platform::write_u32(PENDING_PANEL_SLOT, 0xFFFF_FFFF);
     platform::write_u32(
         PANEL_COMMIT_COUNT,
@@ -17447,7 +17441,7 @@ pub unsafe fn ptmf_scall_target(this: usize, pmf: Descriptor) -> (usize, usize) 
     // observed: the descriptor is read before `r3` is adjusted.
     let pmf = pmf.address();
     let this_delta = Ptmf::at(pmf).unk_0() as usize;
-    let vtable_index = platform::read_i32(pmf + Ptmf::OFFSET_UNK_4);
+    let vtable_index = crate::game::layouts::Ptmf::at(pmf as usize).unk_4_i32();
     let mut target = Ptmf::at(pmf).unk_8();
     // The original is a 32-bit `add r3,r3,r12`: a negative `this` adjustment
     // (0xFFFFFFxx) must wrap, not widen into a 64-bit host address.
@@ -17566,8 +17560,8 @@ pub unsafe fn egg_ex_emitter_set_vel_spec_dir_add(this: usize) {
     // observed: the `ps_add` pair plus the two `W=1` single loads add the three
     // source components into the aim vector.
     aim[0] += platform::read_f32(source);
-    aim[1] += platform::read_f32(source + 4);
-    aim[2] += platform::read_f32(source + 8);
+    aim[1] += crate::game::layouts::RecEggExEmitterSetVelSpecDirAddSource::at(source as usize).unk_4();
+    aim[2] += crate::game::layouts::RecEggExEmitterSetVelSpecDirAddSource::at(source as usize).unk_8();
 
     crate::runtime::dvd::psvec_normalize(aim_ptr, aim_ptr);
 
@@ -17577,11 +17571,11 @@ pub unsafe fn egg_ex_emitter_set_vel_spec_dir_add(this: usize) {
     if crate::runtime::dvd::psmtx_inverse(object_ptr, inverse_ptr) != 0 {
         crate::runtime::dvd::psmtx_mult_vec(inverse_ptr, aim_ptr, vector_ptr);
         let acos =
-            crate::engine::main_loop::ieee754_acos(platform::read_f32(vector_ptr + 4) as f64) as f32;
+            crate::engine::main_loop::ieee754_acos(crate::game::layouts::RecEggExEmitterSetVelSpecDirAddVectorPtr::at(vector_ptr as usize).unk_4() as f64) as f32;
         egg_ex_emitter.set_unk_84(acos);
         let atan2 = crate::engine::main_loop::ieee754_atan2(
             platform::read_f32(vector_ptr) as f64,
-            platform::read_f32(vector_ptr + 8) as f64,
+            crate::game::layouts::RecEggExEmitterSetVelSpecDirAddVectorPtr::at(vector_ptr as usize).unk_8() as f64,
         ) as f32;
         egg_ex_emitter.set_unk_8c(axis_x);
         egg_ex_emitter.set_unk_88(atan2);
@@ -17678,7 +17672,7 @@ pub unsafe fn double2hex_802dff64(buf: usize, spec: usize, value: f64) -> usize 
         };
         let start = buf.wrapping_sub(text.len());
         for (index, byte) in text.iter().enumerate() {
-            platform::write_u8(start + index, *byte);
+            crate::game::layouts::RecDouble2hex802dff64Start::at(start as usize).set_unk_0(index, *byte);
         }
         return start;
     }
@@ -17686,7 +17680,7 @@ pub unsafe fn double2hex_802dff64(buf: usize, spec: usize, value: f64) -> usize 
     if kind == b'0' {
         // observed: `sth r0,0x3a(r1)` clears the record's exponent field for a
         // zero value before the digit path runs.
-        platform::write_u8(record_ptr + Decimal::OFFSET_UNK_2, 0);
+        crate::game::layouts::RecDouble2hex802dff64RecordPtr::at(record_ptr as usize).set_unk_2( 0);
         Decimal::at(record_ptr).set_unk_3(0);
     }
 
@@ -17846,7 +17840,7 @@ unsafe fn save_fpr_run(frame: usize, first_slot: usize, regs: &[f64]) {
         let addr = frame.wrapping_sub(first_slot).wrapping_add(i * 8);
         let bits = regs[i].to_bits();
         platform::write_u32(addr, (bits >> 32) as u32);
-        platform::write_u32(addr + 4, bits as u32);
+        crate::game::layouts::RecSaveFprRunAddr::at(addr as usize).set_unk_4( bits as u32);
         i += 1;
     }
 }
@@ -17863,7 +17857,7 @@ unsafe fn load_fpr_run(frame: usize, first_slot: usize, out: &mut [f64]) {
     while i < out.len() {
         let addr = frame.wrapping_sub(first_slot).wrapping_add(i * 8);
         let hi = platform::read_u32(addr) as u64;
-        let lo = platform::read_u32(addr + 4) as u64;
+        let lo = crate::game::layouts::RecLoadFprRunAddr::at(addr as usize).unk_4() as u64;
         out[i] = f64::from_bits((hi << 32) | lo);
         i += 1;
     }
@@ -19091,8 +19085,8 @@ pub unsafe fn set_effect_param_vector_68_802dc310(object: usize, source: usize, 
     let egg_ex_effect_param = EGGExEffectParam::at(object);
     crate::runtime::cpp::egg_ex_effect_param_set_flag(object, 0x0008_0000, mode);
     let x = platform::read_f32(source);
-    let y = platform::read_f32(source + 4);
-    let z = platform::read_f32(source + 8);
+    let y = crate::game::layouts::RecSetEffectParamVector68802dc310Source::at(source as usize).unk_4();
+    let z = crate::game::layouts::RecSetEffectParamVector68802dc310Source::at(source as usize).unk_8();
     egg_ex_effect_param.set_unk_68(x);
     egg_ex_effect_param.set_unk_6c(y);
     egg_ex_effect_param.set_unk_70(z);
@@ -19137,8 +19131,8 @@ pub unsafe fn set_effect_param_vector_74_802dc380(object: usize, source: usize, 
     let egg_ex_effect_param = EGGExEffectParam::at(object);
     crate::runtime::cpp::egg_ex_effect_param_set_flag(object, 0x0010_0000, mode);
     let x = platform::read_f32(source);
-    let y = platform::read_f32(source + 4);
-    let z = platform::read_f32(source + 8);
+    let y = crate::game::layouts::RecSetEffectParamVector74802dc380Source::at(source as usize).unk_4();
+    let z = crate::game::layouts::RecSetEffectParamVector74802dc380Source::at(source as usize).unk_8();
     egg_ex_effect_param.set_unk_74(x);
     egg_ex_effect_param.set_unk_78(y);
     egg_ex_effect_param.set_unk_7c(z);
@@ -19184,8 +19178,8 @@ pub unsafe fn set_effect_param_vector_8c_802dc490(object: usize, source: usize, 
     let egg_ex_effect_param = EGGExEffectParam::at(object);
     crate::runtime::cpp::egg_ex_effect_param_set_flag(object, 0x4000_0000, mode);
     let x = platform::read_f32(source);
-    let y = platform::read_f32(source + 4);
-    let z = platform::read_f32(source + 8);
+    let y = crate::game::layouts::RecSetEffectParamVector8c802dc490Source::at(source as usize).unk_4();
+    let z = crate::game::layouts::RecSetEffectParamVector8c802dc490Source::at(source as usize).unk_8();
     egg_ex_effect_param.set_unk_8c(x);
     egg_ex_effect_param.set_unk_90(y);
     egg_ex_effect_param.set_unk_94(z);

@@ -184,7 +184,7 @@ pub unsafe fn d_kinoko_kasa_draw_draw(offset_y: f32, this: usize, source: usize)
         let mut base = [0u32; 12];
         base[0] = first;
         for index in 1..12 {
-            base[index] = read_u32(source + index * 4);
+            base[index] = crate::game::layouts::RecDKinokoKasaDrawDrawSource::at(source as usize).unk_0(index);
         }
         let mut matrix = crate::platform::GuestLocal::new( base);
         let mut translation = crate::platform::GuestLocal::new( [0u32; 12]);

@@ -1,0 +1,14 @@
+{
+  "name": "RecSceneFitRatioInterpolateThis",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 590096,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_90110",
+      "evidence": "accessed as f32 in stage.rs"
+    }
+  ]
+}

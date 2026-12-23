@@ -1,0 +1,21 @@
+{
+  "name": "RecDBgCalcScrollManager",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 56,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_38",
+      "evidence": "accessed as u32 in bg.rs"
+    },
+    {
+      "offset": 60,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3c",
+      "evidence": "accessed as u32 in bg.rs"
+    }
+  ]
+}

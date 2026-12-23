@@ -193,9 +193,9 @@ pub unsafe fn stage_block_six_segment_reset(this: usize) {
     let z = read_u32(W29_F_SEGMENT_Z);
     let mut cursor = this + DEffWanChain::OFFSET_UNK_C8;
     for _ in 0..6 {
-        write_u32(cursor + MVec3::OFFSET_X, x);
-        write_u32(cursor + MVec3::OFFSET_Y, y);
-        write_u32(cursor + MVec3::OFFSET_Z, z);
+        crate::game::layouts::RecStageBlockSixSegmentResetCursor::at(cursor as usize).set_x( x);
+        crate::game::layouts::RecStageBlockSixSegmentResetCursor::at(cursor as usize).set_y( y);
+        crate::game::layouts::RecStageBlockSixSegmentResetCursor::at(cursor as usize).set_z( z);
         cursor += 0x0C;
     }
 }
@@ -230,37 +230,37 @@ pub unsafe fn stage_block_six_segment_motion_init(this: usize) {
     let eff_wan_chain = DEffWanChain::at(this);
     if read_u8(W29_F6_TABLE_INIT) == 0 {
         write_u32(W29_F6_MOTION_TABLE, read_u32(W29_F_MOTION_0));
-        write_u32(W29_F6_MOTION_TABLE + 4, read_u32(W29_F_MOTION_1));
-        write_u32(W29_F6_MOTION_TABLE + 0x0C, read_u32(W29_F_MOTION_3));
-        write_u32(W29_F6_MOTION_TABLE + 0x14, read_u32(W29_F_MOTION_5));
-        write_u32(W29_F6_MOTION_TABLE + 8, read_u32(W29_F_MOTION_2));
-        write_u32(W29_F6_MOTION_TABLE + 0x10, read_u32(W29_F_MOTION_4));
-        write_u32(W29_F6_MOTION_TABLE + 0x18, read_u32(W29_F_MOTION_6));
-        write_u32(W29_F6_MOTION_TABLE + 0x20, read_u32(W29_F_MOTION_7));
-        write_u32(W29_F6_MOTION_TABLE + 0x28, read_u32(W29_F_MOTION_8));
-        write_u32(W29_F6_MOTION_TABLE + 0x1C, read_u32(W29_F_MOTION_3));
-        write_u32(W29_F6_MOTION_TABLE + 0x24, read_u32(W29_F_MOTION_1));
-        write_u32(W29_F6_MOTION_TABLE + 0x2C, read_u32(W29_F_MOTION_5));
+        crate::game::layouts::GlbW29F6MotionTableAt803560a0::at(W29_F6_MOTION_TABLE as usize).set_unk_4( read_u32(W29_F_MOTION_1));
+        crate::game::layouts::GlbW29F6MotionTableAt803560a0::at(W29_F6_MOTION_TABLE as usize).set_unk_c( read_u32(W29_F_MOTION_3));
+        crate::game::layouts::GlbW29F6MotionTableAt803560a0::at(W29_F6_MOTION_TABLE as usize).set_unk_14( read_u32(W29_F_MOTION_5));
+        crate::game::layouts::GlbW29F6MotionTableAt803560a0::at(W29_F6_MOTION_TABLE as usize).set_unk_8( read_u32(W29_F_MOTION_2));
+        crate::game::layouts::GlbW29F6MotionTableAt803560a0::at(W29_F6_MOTION_TABLE as usize).set_unk_10( read_u32(W29_F_MOTION_4));
+        crate::game::layouts::GlbW29F6MotionTableAt803560a0::at(W29_F6_MOTION_TABLE as usize).set_unk_18( read_u32(W29_F_MOTION_6));
+        crate::game::layouts::GlbW29F6MotionTableAt803560a0::at(W29_F6_MOTION_TABLE as usize).set_unk_20( read_u32(W29_F_MOTION_7));
+        crate::game::layouts::GlbW29F6MotionTableAt803560a0::at(W29_F6_MOTION_TABLE as usize).set_unk_28( read_u32(W29_F_MOTION_8));
+        crate::game::layouts::GlbW29F6MotionTableAt803560a0::at(W29_F6_MOTION_TABLE as usize).set_unk_1c( read_u32(W29_F_MOTION_3));
+        crate::game::layouts::GlbW29F6MotionTableAt803560a0::at(W29_F6_MOTION_TABLE as usize).set_unk_24( read_u32(W29_F_MOTION_1));
+        crate::game::layouts::GlbW29F6MotionTableAt803560a0::at(W29_F6_MOTION_TABLE as usize).set_unk_2c( read_u32(W29_F_MOTION_5));
         write_u8(W29_F6_TABLE_INIT, 1);
     }
     let two = read_u32(W29_F_MOTION_STRIDE);
     eff_wan_chain.set_unk_110(read_u32(W29_F6_MOTION_TABLE));
-    eff_wan_chain.set_unk_114(read_u32(W29_F6_MOTION_TABLE + 4));
+    eff_wan_chain.set_unk_114(crate::game::layouts::GlbW29F6MotionTableAt803560a0::at(W29_F6_MOTION_TABLE as usize).unk_4());
     eff_wan_chain.set_unk_118(two);
-    eff_wan_chain.set_unk_11c(read_u32(W29_F6_MOTION_TABLE + 8));
-    eff_wan_chain.set_unk_120(read_u32(W29_F6_MOTION_TABLE + 0x0C));
+    eff_wan_chain.set_unk_11c(crate::game::layouts::GlbW29F6MotionTableAt803560a0::at(W29_F6_MOTION_TABLE as usize).unk_8());
+    eff_wan_chain.set_unk_120(crate::game::layouts::GlbW29F6MotionTableAt803560a0::at(W29_F6_MOTION_TABLE as usize).unk_c());
     eff_wan_chain.set_unk_124(two);
-    eff_wan_chain.set_unk_128(read_u32(W29_F6_MOTION_TABLE + 0x10));
-    eff_wan_chain.set_unk_12c(read_u32(W29_F6_MOTION_TABLE + 0x14));
+    eff_wan_chain.set_unk_128(crate::game::layouts::GlbW29F6MotionTableAt803560a0::at(W29_F6_MOTION_TABLE as usize).unk_10());
+    eff_wan_chain.set_unk_12c(crate::game::layouts::GlbW29F6MotionTableAt803560a0::at(W29_F6_MOTION_TABLE as usize).unk_14());
     eff_wan_chain.set_unk_130(two);
-    eff_wan_chain.set_unk_134(read_u32(W29_F6_MOTION_TABLE + 0x18));
-    eff_wan_chain.set_unk_138(read_u32(W29_F6_MOTION_TABLE + 0x1C));
+    eff_wan_chain.set_unk_134(crate::game::layouts::GlbW29F6MotionTableAt803560a0::at(W29_F6_MOTION_TABLE as usize).unk_18());
+    eff_wan_chain.set_unk_138(crate::game::layouts::GlbW29F6MotionTableAt803560a0::at(W29_F6_MOTION_TABLE as usize).unk_1c());
     eff_wan_chain.set_unk_13c(two);
-    eff_wan_chain.set_unk_140(read_u32(W29_F6_MOTION_TABLE + 0x20));
-    eff_wan_chain.set_unk_144(read_u32(W29_F6_MOTION_TABLE + 0x24));
+    eff_wan_chain.set_unk_140(crate::game::layouts::GlbW29F6MotionTableAt803560a0::at(W29_F6_MOTION_TABLE as usize).unk_20());
+    eff_wan_chain.set_unk_144(crate::game::layouts::GlbW29F6MotionTableAt803560a0::at(W29_F6_MOTION_TABLE as usize).unk_24());
     eff_wan_chain.set_unk_148(two);
-    eff_wan_chain.set_unk_14c(read_u32(W29_F6_MOTION_TABLE + 0x28));
-    eff_wan_chain.set_unk_150(read_u32(W29_F6_MOTION_TABLE + 0x2C));
+    eff_wan_chain.set_unk_14c(crate::game::layouts::GlbW29F6MotionTableAt803560a0::at(W29_F6_MOTION_TABLE as usize).unk_28());
+    eff_wan_chain.set_unk_150(crate::game::layouts::GlbW29F6MotionTableAt803560a0::at(W29_F6_MOTION_TABLE as usize).unk_2c());
     eff_wan_chain.set_unk_154(two);
 }
 

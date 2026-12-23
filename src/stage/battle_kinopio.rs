@@ -277,8 +277,8 @@ pub unsafe fn battle_kinopio_copy_transform_to_panes(this: usize) {
 /// literal; the table is `// inferred:` as `{name, companion word}` pairs from
 /// the neighbouring `KB_trs_open` loader.
 pub unsafe fn battle_kinopio_select_trs_clip(this: usize, choice: usize) {
-    let name = platform::read_u32(crate::platform::rel(0x807C_85F0) + choice * 8) as usize;
-    let companion = platform::read_u32(crate::platform::rel(0x807C_85F4) + choice * 8);
+    let name = crate::game::layouts::RecBattleKinopioSelectTrsClipBlock::at(crate::platform::rel(0x807C_85F0)).unk_0(choice) as usize;
+    let companion = crate::game::layouts::RecBattleKinopioSelectTrsClipBlock::at(crate::platform::rel(0x807C_85F4)).unk_0(choice);
     let mut model = crate::platform::GuestLocal::new( abi_call2!(0x8023_A0B0, this + DaBattleKinopio::OFFSET_UNK_3B0, name));
     abi_call4!(
         0x8016_51F0,

@@ -45,14 +45,14 @@ pub unsafe fn da_belt_needle_execute_state_move_attach(this: usize) {
     let belt_needle = DaBeltNeedle::at(this);
     let base_actor = DBaseActor::at(this);
     let layer = DActor::at(this).facing() as usize;
-    let index = belt_needle.unk_3fc() + platform::read_i32(crate::platform::rel(0x807C_86E8) + layer * 4);
+    let index = belt_needle.unk_3fc() + crate::game::layouts::RecDaBeltNeedleExecuteStateMoveAttachBlock::at(crate::platform::rel(0x807C_86E8)).unk_0(layer);
     let index = belt_needle_wrap_index(this, index);
     belt_needle.set_unk_3fc(index);
 
     let array = belt_needle.unk_410() as usize;
     let current = array + index as usize * 8;
     base_actor.pos().set_x(MVec2::at(current).x());
-    let step = platform::read_i32(crate::platform::rel(0x807C_86F0) + belt_needle.unk_400() as usize * 4);
+    let step = crate::game::layouts::RecDaBeltNeedleExecuteStateMoveAttachBlock::at(crate::platform::rel(0x807C_86F0)).unk_0(belt_needle.unk_400() as usize);
     base_actor.pos().set_y(MVec2::at(current as usize).y());
 
     let next = belt_needle_wrap_index(this, index + step) as usize;
@@ -61,7 +61,7 @@ pub unsafe fn da_belt_needle_execute_state_move_attach(this: usize) {
     let behind = array + previous * 8;
     let dy = MVec2::at(ahead as usize).y() - MVec2::at(behind as usize).y();
     let dx = MVec2::at(ahead).x() - MVec2::at(behind).x();
-    platform::write_u16(this + DBaseActor::OFFSET_ANGLE + 4, call_f32x2(0x8016_11C0, dy, dx) as u16);
+    crate::game::layouts::RecDaBeltNeedleExecuteStateMoveAttachThis::at(this as usize).set_angle( call_f32x2(0x8016_11C0, dy, dx) as u16);
 }
 
 
@@ -235,7 +235,7 @@ pub unsafe fn da_belt_needle_c_class_init() -> usize {
 pub unsafe fn belt_needle_recompute_grid_extents(this: usize, record: usize) {
     let s_belt_needle_record_s = SBeltNeedleRecordS::at(record);
     let belt_needle = DaBeltNeedle::at(this);
-    let index = platform::read_i32(record + SBeltNeedleRecordS::OFFSET_INDEX);
+    let index = crate::game::layouts::RecBeltNeedleRecomputeGridExtentsRecord::at(record as usize).index();
     // observed: `0x807C8678` is `{0.5f, 1.0f}`; the binary does no range check.
     let table = crate::platform::rel(0x807C_8678u32).wrapping_add((index as u32).wrapping_mul(4)) as usize;
     let step = platform::read_f32(table);
@@ -337,7 +337,7 @@ pub unsafe fn belt_needle_build_grid_outline(this: usize, record: usize) {
     belt_needle.set_unk_410(array);
 
     let step = platform::read_f32(
-        crate::platform::rel(0x807C_8678u32).wrapping_add((platform::read_i32(record + SBeltNeedleRecordS::OFFSET_INDEX) as u32).wrapping_mul(4)) as usize,
+        crate::platform::rel(0x807C_8678u32).wrapping_add((crate::game::layouts::RecBeltNeedleBuildGridOutlineRecord::at(record as usize).index() as u32).wrapping_mul(4)) as usize,
     );
     let zero = platform::read_f32(crate::platform::rel(0x807C_86A8)); // observed: 0.0f
     let columns = belt_needle.unk_404();
@@ -501,14 +501,14 @@ pub unsafe fn belt_needle_probe_cardinal_offsets(this: usize, out: usize) -> i32
     }
 
     for i in 0..4 {
-        let x = base_actor.pos().x() + platform::read_f32(crate::platform::rel(0x8082_81C8) + i * 8);
-        let y = base_actor.pos().y() + platform::read_f32(crate::platform::rel(0x8082_81C8) + i * 8 + 4);
+        let x = base_actor.pos().x() + crate::game::layouts::RecBeltNeedleProbeCardinalOffsetsBlock::at(crate::platform::rel(0x8082_81C8)).unk_0(i);
+        let y = base_actor.pos().y() + crate::game::layouts::RecBeltNeedleProbeCardinalOffsetsBlock::at(crate::platform::rel(0x8082_81C8)).unk_4(i);
         let layer = DActor::at(this).layer() as u32;
         let kind = call_f32x2_u32(0x8007_0BF0, x, y, layer);
         let ty = (kind >> 16) & 0xFF;
         if ty == 4 || ty == 5 {
-            SBeltNeedleRecordS::at(out).set_unk_0(platform::read_u32(crate::platform::rel(0x807C_86B8) + ((kind & 2) * 2) as usize));
-            SBeltNeedleRecordS::at(out).set_index(platform::read_u32(crate::platform::rel(0x807C_86C0) + ((kind & 1) * 4) as usize));
+            SBeltNeedleRecordS::at(out).set_unk_0(crate::game::layouts::RecBeltNeedleProbeCardinalOffsetsBlock::at(crate::platform::rel(0x807C_86B8)).unk_0_x1(((kind & 2) * 2) as usize));
+            SBeltNeedleRecordS::at(out).set_index(crate::game::layouts::RecBeltNeedleProbeCardinalOffsetsBlock::at(crate::platform::rel(0x807C_86C0)).unk_0_x1(((kind & 1) * 4) as usize));
             let source = crate::platform::GuestLocal::new( [x, y]);
             crate::platform::in_frame(crate::platform::rel(0x8064_DCC0u32), || belt_needle_find_surface_span_endpoints(this, out + SBeltNeedleRecordS::OFFSET_POINT_A_X, out + SBeltNeedleRecordS::OFFSET_POINT_B_X, source.as_ptr() as usize));
             return i as i32;
@@ -636,7 +636,7 @@ pub unsafe fn belt_needle_init_path_actor(this: usize) -> bool {
     // significant byte of the record's first word.
     actor.set_facing(SBeltNeedleRecordS::at(out as usize).facing());
     let word = SBeltNeedleRecordS::at(out as usize).index();
-    platform::write_u32(this + DaBeltNeedle::OFFSET_UNK_400, word);
+    crate::game::layouts::RecBeltNeedleInitPathActorThis::at(this as usize).set_unk_400( word);
     base_actor.pos().set_z(f32::from_bits(word));
 
     abi_call3!(0x8008_C3E0, this + DActor::OFFSET_CC, this, crate::platform::rel(0x807C_8680u32));

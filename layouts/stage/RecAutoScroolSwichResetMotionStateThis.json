@@ -1,0 +1,21 @@
+{
+  "name": "RecAutoScroolSwichResetMotionStateThis",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 1912,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_778",
+      "evidence": "accessed as i32 in auto_scrool_swich.rs"
+    },
+    {
+      "offset": 1916,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_77c",
+      "evidence": "accessed as i32 in auto_scrool_swich.rs"
+    }
+  ]
+}

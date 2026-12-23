@@ -38,12 +38,12 @@ pub unsafe fn da_far_bg_hio_construct(record: usize) {
     let far_bghio = DaFarBGHIO::at(record);
     FBase::at(record).set_id(platform::read_u32(W89_R2_5C20_ONE));
     FBase::at(record).set_params(platform::read_u32(W89_R2_5C20_ONE));
-    platform::write_u32(record + FBase::OFFSET_PROFILE_NAME, platform::read_u32(W89_R2_5C20_ONE));
-    platform::write_u32(record + FBase::OFFSET_UPDATE_REQUEST, platform::read_u32(W89_R2_5C1C_ZERO));
-    platform::write_u32(record + FBase::OFFSET_MANAGER, platform::read_u32(W89_R2_5C1C_ZERO));
+    crate::game::layouts::RecDaFarBgHioConstructRecord::at(record as usize).set_profile_name( platform::read_u32(W89_R2_5C20_ONE));
+    crate::game::layouts::RecDaFarBgHioConstructRecord::at(record as usize).set_update_request( platform::read_u32(W89_R2_5C1C_ZERO));
+    crate::game::layouts::RecDaFarBgHioConstructRecord::at(record as usize).set_manager( platform::read_u32(W89_R2_5C1C_ZERO));
     far_bghio.set_unk_14(platform::read_u32(W89_R2_5C20_ONE));
     for offset in 0x18..0x24 {
-        platform::write_u8(record + offset, 0);
+        crate::game::layouts::RecDaFarBgHioConstructRecord::at(record as usize).set_unk_0(offset, 0);
     }
     far_bghio.set_unk_24(0xFFFF);
     far_bghio.set_unk_26(0);
@@ -59,7 +59,7 @@ pub unsafe fn da_far_bg_hio_construct(record: usize) {
     far_bghio.set_unk_3e(0);
     for block in 0..2 {
         for index in 0..0x20 {
-            platform::write_u8(record + DaFarBGHIO::OFFSET_UNK_3F + block * 0x20 + index, 1);
+            crate::game::layouts::RecDaFarBgHioConstructRecord::at(record as usize).unk_3f(block).set_unk_3f(index, 1);
         }
     }
 }

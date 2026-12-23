@@ -1,0 +1,28 @@
+{
+  "name": "RecWireRemoconInitActorActor",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 260,
+      "size": 2,
+      "type": "u16",
+      "name": "angle",
+      "evidence": "accessed as u16 in wire_remocon.rs"
+    },
+    {
+      "offset": 916,
+      "size": 4,
+      "type": "u32",
+      "name": "state_mgr",
+      "evidence": "accessed as u32 in wire_remocon.rs"
+    },
+    {
+      "offset": 1564,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_61c",
+      "evidence": "accessed as i32 in wire_remocon.rs"
+    }
+  ]
+}
