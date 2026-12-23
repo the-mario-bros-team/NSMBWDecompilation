@@ -116,11 +116,59 @@
       "note": "vtable words written in fn_80af77b0; create (0x80166830), setAnm (0x80166BD0), setFrame (0x80166EF0) and setRate (0x80166F10) in fn_80af7ca0; setFrame in fn_80af8150; frame read through 0x80166EE0 in fn_80af8000; size 0x2C as tex_srt below, inferred"
     },
     {
+      "offset": 1856,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_740"
+    },
+    {
+      "offset": 1860,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_744"
+    },
+    {
+      "offset": 1864,
+      "size": 1,
+      "type": "sub",
+      "name": "unk_748"
+    },
+    {
+      "offset": 1892,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_764"
+    },
+    {
       "offset": 1896,
       "size": 4,
       "type": "anmTexSrt_c:0x2C",
       "name": "glass_tex",
       "note": "vtable words written in fn_80af77b0; create (0x80167420) and setAnm (0x80167800) in fn_80af7ca0; passed as the animation to mdl setAnm (0x80169F80) in fn_80af7ca0; size inferred from the tex_pat object before it"
+    },
+    {
+      "offset": 1900,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_76c"
+    },
+    {
+      "offset": 1904,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_770"
+    },
+    {
+      "offset": 1908,
+      "size": 1,
+      "type": "sub",
+      "name": "unk_774"
+    },
+    {
+      "offset": 1936,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_790"
     },
     {
       "offset": 1980,

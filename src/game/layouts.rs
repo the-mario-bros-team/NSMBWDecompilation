@@ -25186,8 +25186,30 @@ impl DaEnRouletBlock {
     #[inline] pub unsafe fn set_pat_res(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_PAT_RES, v) }
     pub const OFFSET_TEX_PAT: usize = 0x73c;
     #[inline] pub fn tex_pat_addr(&self) -> u32 { self.addr + Self::OFFSET_TEX_PAT as u32 }
+    pub const OFFSET_UNK_740: usize = 0x740;
+    #[inline] pub unsafe fn unk_740(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_740) }
+    #[inline] pub unsafe fn set_unk_740(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_740, v) }
+    pub const OFFSET_UNK_744: usize = 0x744;
+    #[inline] pub unsafe fn unk_744(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_744) }
+    #[inline] pub unsafe fn set_unk_744(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_744, v) }
+    pub const OFFSET_UNK_748: usize = 0x748;
+    #[inline] pub fn unk_748_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_748 as u32 }
+    pub const OFFSET_UNK_764: usize = 0x764;
+    #[inline] pub unsafe fn unk_764(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_764) }
+    #[inline] pub unsafe fn set_unk_764(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_764, v) }
     pub const OFFSET_GLASS_TEX: usize = 0x768;
     #[inline] pub fn glass_tex_addr(&self) -> u32 { self.addr + Self::OFFSET_GLASS_TEX as u32 }
+    pub const OFFSET_UNK_76C: usize = 0x76c;
+    #[inline] pub unsafe fn unk_76c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_76C) }
+    #[inline] pub unsafe fn set_unk_76c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_76C, v) }
+    pub const OFFSET_UNK_770: usize = 0x770;
+    #[inline] pub unsafe fn unk_770(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_770) }
+    #[inline] pub unsafe fn set_unk_770(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_770, v) }
+    pub const OFFSET_UNK_774: usize = 0x774;
+    #[inline] pub fn unk_774_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_774 as u32 }
+    pub const OFFSET_UNK_790: usize = 0x790;
+    #[inline] pub unsafe fn unk_790(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_790) }
+    #[inline] pub unsafe fn set_unk_790(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_790, v) }
     pub const OFFSET_UNK_7BC: usize = 0x7bc;
     #[inline] pub unsafe fn unk_7bc(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_7BC) }
     #[inline] pub unsafe fn set_unk_7bc(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_7BC, v) }
@@ -124227,7 +124249,15 @@ mod tests {
         assert_eq!(DaEnRouletBlock::OFFSET_EMPTY_MDL, 0x6f8);
         assert_eq!(DaEnRouletBlock::OFFSET_PAT_RES, 0x738);
         assert_eq!(DaEnRouletBlock::OFFSET_TEX_PAT, 0x73c);
+        assert_eq!(DaEnRouletBlock::OFFSET_UNK_740, 0x740);
+        assert_eq!(DaEnRouletBlock::OFFSET_UNK_744, 0x744);
+        assert_eq!(DaEnRouletBlock::OFFSET_UNK_748, 0x748);
+        assert_eq!(DaEnRouletBlock::OFFSET_UNK_764, 0x764);
         assert_eq!(DaEnRouletBlock::OFFSET_GLASS_TEX, 0x768);
+        assert_eq!(DaEnRouletBlock::OFFSET_UNK_76C, 0x76c);
+        assert_eq!(DaEnRouletBlock::OFFSET_UNK_770, 0x770);
+        assert_eq!(DaEnRouletBlock::OFFSET_UNK_774, 0x774);
+        assert_eq!(DaEnRouletBlock::OFFSET_UNK_790, 0x790);
         assert_eq!(DaEnRouletBlock::OFFSET_UNK_7BC, 0x7bc);
         assert_eq!(DaEnRouletBlock::OFFSET_UNK_7C0, 0x7c0);
         assert_eq!(DaEnRouletBlock::OFFSET_FRAME_GROUP, 0x7c8);
