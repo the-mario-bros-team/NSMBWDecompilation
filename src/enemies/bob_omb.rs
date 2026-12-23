@@ -440,7 +440,7 @@ pub unsafe fn fn_80a28980(this: usize) {
     let bomhei = DaEnBomhei::at(this);
     let clip = call2(
         RES_FILE_GET_RES_ANM_CHR,
-        (this + 0x544) as u32,
+        (this + DaEnBomhei::OFFSET_MODEL) as u32,
         crate::platform::rel(STR_STOP) as u32,
     );
     let list = crate::platform::GuestLocal::new( [clip]);
@@ -640,7 +640,7 @@ pub unsafe fn fn_80a28f20(this: usize) {
     let bomhei = DaEnBomhei::at(this);
     let clip = call2(
         RES_FILE_GET_RES_ANM_CHR,
-        (this + 0x544) as u32,
+        (this + DaEnBomhei::OFFSET_MODEL) as u32,
         crate::platform::rel(STR_STOP) as u32,
     );
     let list = crate::platform::GuestLocal::new( [clip]);
@@ -1127,7 +1127,7 @@ pub unsafe fn fn_80a296e0(actor: usize) {
     let body = DBaseActor::at(actor);
     let bomhei = DaEnBomhei::at(actor);
     let fbase = FBase::at(actor);
-    let mut clip = crate::platform::GuestLocal::new( [call2(RES_FILE_GET_RES_ANM_CHR, (actor + 0x544) as u32, crate::platform::rel(STR_WALK_AEA8) as u32)]);
+    let mut clip = crate::platform::GuestLocal::new( [call2(RES_FILE_GET_RES_ANM_CHR, (actor + DaEnBomhei::OFFSET_MODEL) as u32, crate::platform::rel(STR_WALK_AEA8) as u32)]);
     call4(
         ANM_CHR_SET_ANM,
         bomhei.anim_clip_addr(),
@@ -1233,7 +1233,7 @@ pub unsafe fn fn_80a298a0(actor: usize) {
     let act = DActor::at(actor);
     let bomhei = DaEnBomhei::at(actor);
     let fbase = FBase::at(actor);
-    let mut clip = crate::platform::GuestLocal::new( [call2(RES_FILE_GET_RES_ANM_CHR, (actor + 0x544) as u32, crate::platform::rel(STR_WALK_AEA8) as u32)]);
+    let mut clip = crate::platform::GuestLocal::new( [call2(RES_FILE_GET_RES_ANM_CHR, (actor + DaEnBomhei::OFFSET_MODEL) as u32, crate::platform::rel(STR_WALK_AEA8) as u32)]);
     call4(
         ANM_CHR_SET_ANM,
         bomhei.anim_clip_addr(),
@@ -1372,7 +1372,7 @@ pub unsafe fn fn_80a299b0(actor: usize) {
 pub unsafe fn fn_80a29af0(actor: usize) {
     let act = DActor::at(actor);
     let bomhei = DaEnBomhei::at(actor);
-    let mut clip = crate::platform::GuestLocal::new( [call2(RES_FILE_GET_RES_ANM_CHR, (actor + 0x544) as u32, crate::platform::rel(STR_WALK_AEA8) as u32)]);
+    let mut clip = crate::platform::GuestLocal::new( [call2(RES_FILE_GET_RES_ANM_CHR, (actor + DaEnBomhei::OFFSET_MODEL) as u32, crate::platform::rel(STR_WALK_AEA8) as u32)]);
     call4(
         ANM_CHR_SET_ANM,
         bomhei.anim_clip_addr(),
@@ -1557,7 +1557,7 @@ pub unsafe fn fn_80a29d90(actor: usize) {
 
     if crate::game::layouts::DActor::at(actor as usize).action_state() == 1 {
         if call1(D_BC_CHECK_FOOT_ENM, act.bc().addr) != 0 {
-            let mut clip = crate::platform::GuestLocal::new( [call2(RES_FILE_GET_RES_ANM_CHR, (actor + 0x544) as u32, crate::platform::rel(STR_WALK_AEA8) as u32)]);
+            let mut clip = crate::platform::GuestLocal::new( [call2(RES_FILE_GET_RES_ANM_CHR, (actor + DaEnBomhei::OFFSET_MODEL) as u32, crate::platform::rel(STR_WALK_AEA8) as u32)]);
             call4(
                 ANM_CHR_SET_ANM,
                 bomhei.anim_clip_addr(),
@@ -1591,7 +1591,7 @@ pub unsafe fn fn_80a29d90(actor: usize) {
         }
         let side = crate::game::layouts::DActor::at(actor as usize).facing() as usize;
         let target = platform::read_u16(TBL_8042C1A4 + side * 2) as i16 as u32;
-        if call3(S_LIB_CHASE_ANGLE, (actor + 0x102) as u32, target, 0x400) != 0 {
+        if call3(S_LIB_CHASE_ANGLE, (actor + DBaseActor::OFFSET_ANGLE + 2) as u32, target, 0x400) != 0 {
             call2(
                 vmethod(actor, VPTR, 0xD4),
                 actor as u32,
@@ -2164,7 +2164,7 @@ pub unsafe fn fn_80a263c0(this: usize) {
 
     let animation = crate::platform::GuestLocal::new( call2(
         RES_FILE_GET_RES_MDL,
-        (this + 0x544) as u32,
+        (this + DaEnBomhei::OFFSET_MODEL) as u32,
         crate::platform::rel(STR_BOMBHEI) as u32,
     ));
     call6(
@@ -2178,7 +2178,7 @@ pub unsafe fn fn_80a263c0(this: usize) {
     );
     call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, bomhei.anim_holder_addr());
 
-    let clip = call2(RES_FILE_GET_RES_ANM_CHR, (this + 0x544) as u32, crate::platform::rel(STR_WALK) as u32);
+    let clip = call2(RES_FILE_GET_RES_ANM_CHR, (this + DaEnBomhei::OFFSET_MODEL) as u32, crate::platform::rel(STR_WALK) as u32);
     // observed: 0x801650D0 takes the two words as two adjacent pointers, so the
     // pair is materialised in one array and passed as `&pair[0]`, `&pair[1]`.
     let pair = crate::platform::GuestLocal::new( [*animation, clip]);
@@ -2193,7 +2193,7 @@ pub unsafe fn fn_80a263c0(this: usize) {
 
     let damage = call2(
         RES_FILE_GET_RES_ANM_CLR,
-        (this + 0x544) as u32,
+        (this + DaEnBomhei::OFFSET_MODEL) as u32,
         crate::platform::rel(STR_BOMBHEI) as u32,
     );
     let second = crate::platform::GuestLocal::new( [*animation, damage]);
