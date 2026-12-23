@@ -359,14 +359,15 @@ pub unsafe fn fn_80b21cf0(actor: usize) {
 /// # Confidence
 /// high - every release call, its sentinel and the mode test are literal.
 pub unsafe fn fn_80b21eb0(actor: usize, mode: i32) -> usize {
+    let water_bubble_bullet = DaEnWaterBubbleBullet::at(actor);
     if actor != 0 {
         // observed: the export tests `actor + 0x584 != 0`, which is only false
         // when the actor is null; the check is kept for shape.
-        if actor + 0x584 != 0 {
-            call2(FANM_DT, (actor + 0x584) as u32, 0);
+        if actor + DaEnWaterBubbleBullet::OFFSET_UNK_584 != 0 {
+            call2(FANM_DT, (actor + DaEnWaterBubbleBullet::OFFSET_UNK_584) as u32, 0);
         }
-        call2(MDL_DT, (actor + 0x544) as u32, 0xFFFF_FFFF);
-        call2(D_HEAP_ALLOCATOR_DT, (actor + 0x524) as u32, 0xFFFF_FFFF);
+        call2(MDL_DT, (actor + DaEnWaterBubbleBullet::OFFSET_UNK_544) as u32, 0xFFFF_FFFF);
+        call2(D_HEAP_ALLOCATOR_DT, water_bubble_bullet.unk_524_addr(), 0xFFFF_FFFF);
         call2(D_EN_DT, actor as u32, 0);
         if mode > 0 {
             call1(F_BASE_DL, actor as u32);
