@@ -1,11 +1,21 @@
-//! `daWmKinokoStar_c`: 1 function.
+//! `daWmKinokoStar_c`: the Star Toad House, a thin class over
+//! `daWmKinokoBase_c`, 1 function.
 //!
-//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! Start at [`fn_8076c090`] (its only function). The fields are typed by the
+//! [`DaWmKinokoStar`] view of guest memory
+//! (`layouts/worldmap/daWmKinokoStar_c.json`); engine calls are named in
+//! [`super::engine`].
+//!
+//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); helpers shared with it are
+//! `use`d below.
 
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DaWmKinokoStar};
+
+/// `daWmKinokoStar_c`'s vtable.
+const VTABLE: u32 = 0x8081_67E8;
 
 
 /// Constructs one actor subclass on top of the shared `0x8076B3F0` base.
@@ -37,8 +47,9 @@ use crate::game::bases::*;
 /// high - the base call, the vtable word and the two stores are literal; the
 /// shape is byte-for-byte the sibling [`fn_8076b210`] with a different vtable.
 pub unsafe fn fn_8076c090(actor: usize) -> usize {
+    let kinoko_star = DaWmKinokoStar::at(actor);
     crate::platform::in_frame(crate::platform::rel(0x8076_B3F0u32), || fn_8076b3f0(actor));
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x8081_67E8));
-    platform::write_u32(actor + 0x290, 0);
+    platform::write_u32(actor + DaWmKinokoStar::OFFSET_VPTR, crate::platform::rel(VTABLE));
+    kinoko_star.set_unk_290(0);
     actor
 }

@@ -1,11 +1,32 @@
-//! `daWmKoopaJr_c`: 10 functions.
+//! `daWmKoopaJr_c`: Bowser Jr. on the world map (`koopaJr` model), 10
+//! functions.
 //!
-//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! Start at [`fn_8076d680`] (it loads the model resources). The fields are
+//! typed by the [`DaWmKoopaJr`] view of guest memory
+//! (`layouts/worldmap/daWmKoopaJr_c.json`); engine calls are named in
+//! [`super::engine`].
+//!
+//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); helpers shared with it are
+//! `use`d below.
 
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use super::engine::*;
+use crate::game::layouts::{DBaseActor, DaWmKoopaJr};
+
+/// `"koopaJr_all_root"`
+const STR_KOOPAJR_ALL_ROOT: usize = 0x8081_6AB0;
+/// `"koopaJr"`
+const STR_KOOPAJR: usize = 0x8081_6A80;
+/// `"g3d/koopaJr.brres"`
+const STR_G3D_KOOPAJR_BRRES: usize = 0x8081_6A68;
+/// `"mask"`
+const STR_MASK: usize = 0x8081_6A88;
+/// `"character_SV"`
+const STR_CHARACTER_SV: usize = 0x8081_6A90;
+/// `"g3d/model.brres"`
+const STR_G3D_MODEL_BRRES: usize = 0x8081_6AA0;
 
 
 /// Constructs a second actor subclass on the shared base constructor.
@@ -40,13 +61,14 @@ use crate::game::bases::*;
 /// high - every displacement, the `0x38` stride and the count `6` are read from
 /// the raw words, and the layout matches the already-translated [`fn_8076b3f0`].
 pub unsafe fn fn_8076d3b0(this: usize) -> usize {
-    abi_call1!(0x800F_5FD0, this);
-    platform::write_u32(this + 0x60, crate::platform::rel(0x8081_6B08));
-    abi_call1!(0x8006_9020, this + 0x188);
-    platform::write_u32(this + 0x1A4, 0);
-    abi_call1!(0x8016_9CD0, this + 0x1A8);
+    let koopa_jr = DaWmKoopaJr::at(this);
+    abi_call1!(D_WM_DEMO_ACTOR_CT, this);
+    platform::write_u32(this + DaWmKoopaJr::OFFSET_VPTR, crate::platform::rel(0x8081_6B08));
+    abi_call1!(D_HEAP_ALLOCATOR_CT, this + 0x188);
+    koopa_jr.set_unk_1a4(0);
+    abi_call1!(MDL_CT, this + 0x1A8);
     abi_call5!(
-        0x802D_C9A0,
+        CONSTRUCT_ARRAY,
         this + 0x1E8,
         crate::platform::rel(0x806F_0060u32),
         crate::platform::rel(0x8064_B270u32),
@@ -93,14 +115,16 @@ pub unsafe fn fn_8076d3b0(this: usize) -> usize {
 /// `0x8006C500(0x284,0)` lookup are `main.dol` interfaces named by shape, and
 /// `0x8042DCDC` is the external speed scale.
 pub unsafe fn fn_8076da30(this: usize) -> u32 {
+    let koopa_jr = DaWmKoopaJr::at(this);
+    let body = DBaseActor::at(this);
     // observed: the entry loads; the r3 receiver survives the f31 spill.
     let player = platform::read_u32(0x8042_A1A0) as usize;
     let world = platform::read_u32(0x8042_A27C) as usize;
     let manager = platform::read_u32(0x8042_A26C) as usize;
-    let state = platform::read_i32(this + 0x340);
+    let state = koopa_jr.unk_340();
 
     // observed: `vcall(+0x60, 0x68)(this)` closes most states.
-    let exit = ptr_at(ptr_at(this + 0x60) + 0x68);
+    let exit = ptr_at(ptr_at(this + DaWmKoopaJr::OFFSET_VPTR) + 0x68);
 
     match state {
         0 => {
@@ -111,9 +135,9 @@ pub unsafe fn fn_8076da30(this: usize) -> u32 {
                 platform::read_u32(0x8042_A18C),
                 platform::read_u32(player + 0x22C)
             );
-            platform::write_f32(this + 0x344, target[0]);
-            platform::write_f32(this + 0x348, target[1]);
-            platform::write_f32(this + 0x34C, target[2]);
+            koopa_jr.set_unk_344(target[0]);
+            koopa_jr.set_unk_348(target[1]);
+            koopa_jr.set_unk_34c(target[2]);
 
             crate::platform::guest_fn!(crate::platform::rel(0x8076_E490usize), fn(f32, f32, f32, u32, u32) -> u32)(5.0, 1.0, 0.0, this as u32, 3);
             // observed: 10.0, 0.2 * 2.5, 1.0 * 2.5, the vector, 0, 0x3C.
@@ -129,91 +153,88 @@ pub unsafe fn fn_8076da30(this: usize) -> u32 {
                 0x8037_7DE0,
             );
 
-            platform::write_i32(this + 0x340, 1);
-            platform::write_i32(this + 0x350, 0x1E);
+            koopa_jr.set_unk_340(1);
+            koopa_jr.set_unk_350(0x1E);
         }
         1 => {
-            let timer = platform::read_i32(this + 0x350) - 1;
-            platform::write_i32(this + 0x350, timer);
+            let timer = koopa_jr.unk_350() - 1;
+            koopa_jr.set_unk_350(timer);
             if timer == 0 {
                 call_f32x2(crate::platform::rel(0x8075_F9E0), 1.0, 0.0);
-                abi_call4!(0x8010_5240, world, 0x3F, this + 0xAC, 1);
+                abi_call4!(D_WM_SE_MANAGER_PLAY_SOUND, world, 0x3F, body.pos().addr, 1);
             }
-            if abi_call1!(0x800F_6AB0, this) != 0 {
-                abi_call4!(0x8010_5240, world, 0x40, this + 0xAC, 1);
-                abi_call5!(0x8010_3390, manager, 0xC, this + 0xAC, 0, 0);
+            if abi_call1!(D_WM_DEMO_ACTOR_PROC_DEMO_JUMP_BASE, this) != 0 {
+                abi_call4!(D_WM_SE_MANAGER_PLAY_SOUND, world, 0x40, body.pos().addr, 1);
+                abi_call5!(D_WM_EFFECT_MANAGER_PLAY_EFFECT, manager, 0xC, body.pos().addr, 0, 0);
                 crate::platform::guest_fn!(crate::platform::rel(0x8076_E490usize), fn(f32, f32, f32, u32, u32) -> u32)(5.0, 0.5, 0.0, this as u32, 4);
-                platform::write_i32(this + 0x340, 2);
+                koopa_jr.set_unk_340(2);
             }
         }
         2 => {
-            if abi_call1!(0x8016_9020, this + 0x2C8) != 0 {
-                platform::write_i32(this + 0x350, 0x2D);
+            if abi_call1!(FANM_IS_STOP, this + 0x2C8) != 0 {
+                koopa_jr.set_unk_350(0x2D);
                 crate::platform::guest_fn!(crate::platform::rel(0x8076_E490usize), fn(f32, f32, f32, u32, u32) -> u32)(5.0, 1.5, 0.0, this as u32, 1);
-                platform::write_f32(this + 0x10C, platform::read_f32(crate::platform::rel(0x807C_F1D0)));
+                body.set_forward_speed(platform::read_f32(crate::platform::rel(0x807C_F1D0)));
                 let up = crate::platform::GuestLocal::new( [1.0f32, 0.0, 0.0]);
                 abi_call2!(0x800F_6410, this, up.as_ptr() as u32);
-                platform::write_u32(
-                    this + 0x35C,
-                    abi_call6!(
+                koopa_jr.set_unk_35c((abi_call6!(
                         0x8010_3410,
                         manager,
                         2,
                         this + 0x1A8,
-                        crate::platform::rel(0x8081_6AB0u32),
+                        crate::platform::rel(STR_KOOPAJR_ALL_ROOT),
                         0,
                         0
-                    ),
-                );
-                platform::write_i32(this + 0x340, 3);
+                    )) as i32);
+                koopa_jr.set_unk_340(3);
             }
         }
         3 => {
-            let timer = platform::read_i32(this + 0x350);
+            let timer = koopa_jr.unk_350();
             if timer < 0xB {
                 if timer < 1 {
                     crate::platform::guest_fn!(crate::platform::rel(0x8076_E490usize), fn(f32, f32, f32, u32, u32) -> u32)(5.0, 1.0, 0.0, this as u32, 0);
-                    platform::write_i32(this + 0x340, 4);
+                    koopa_jr.set_unk_340(4);
                     abi_call1!(exit, this);
                 } else {
-                    if platform::read_i32(this + 0x35C) >= 0 {
-                        abi_call2!(0x8010_34E0, manager, platform::read_u32(this + 0x35C));
-                        platform::write_i32(this + 0x35C, -1);
+                    if koopa_jr.unk_35c() >= 0 {
+                        abi_call2!(D_WM_EFFECT_MANAGER_END_EFFECT, manager, (koopa_jr.unk_35c() as u32));
+                        koopa_jr.set_unk_35c(-1);
                     }
                     // observed: the `0x43300000` ladder converts the literal 10,
                     // so this step is `(-180.0 / 10.0) * scale`.
                     let step = platform::read_f32(crate::platform::rel(0x807C_F258))
                         / 10.0f32
                         * platform::read_f32(0x8042_DCDC);
-                    platform::write_i32(this + 0x350, timer - 1);
+                    koopa_jr.set_unk_350(timer - 1);
                     abi_call3!(0x800F_64C0, this, step as i32 as i16 as u32, 1);
-                    platform::write_f32(this + 0x10C, 0.0);
+                    body.set_forward_speed(0.0);
                 }
             } else {
-                if platform::read_i32(this + 0x354) == 1
+                if koopa_jr.unk_354() == 1
                     && (call_f32_u32(
-                        0x8016_90E0,
+                        FANM_CHECK_FRAME,
                         platform::read_f32(crate::platform::rel(0x807C_F250)),
                         (this + 0x220) as u32,
                     ) != 0
                         || call_f32_u32(
-                            0x8016_90E0,
+                            FANM_CHECK_FRAME,
                             platform::read_f32(crate::platform::rel(0x807C_F254)),
                             (this + 0x220) as u32,
                         ) != 0)
                 {
-                    abi_call4!(0x8010_5240, world, 0x41, this + 0xAC, 1);
+                    abi_call4!(D_WM_SE_MANAGER_PLAY_SOUND, world, 0x41, body.pos().addr, 1);
                 }
-                platform::write_i32(this + 0x350, timer - 1);
-                abi_call1!(0x8006_CC00, this);
-                abi_call1!(0x8006_CD40, this);
+                koopa_jr.set_unk_350(timer - 1);
+                abi_call1!(D_BASE_ACTOR_CALC_SPEED, this);
+                abi_call1!(D_BASE_ACTOR_POS_MOVE, this);
                 let probe = crate::platform::GuestLocal::new( [
-                    platform::read_f32(this + 0x344) + platform::read_f32(crate::platform::rel(0x807C_F1DC)),
-                    platform::read_f32(this + 0x348),
-                    platform::read_f32(this + 0x34C),
+                    koopa_jr.unk_344() + platform::read_f32(crate::platform::rel(0x807C_F1DC)),
+                    koopa_jr.unk_348(),
+                    koopa_jr.unk_34c(),
                 ]);
                 abi_call4!(
-                    0x800F_6CD0,
+                    D_WM_DEMO_ACTOR_ADJUST_HEIGHT_BASE,
                     this,
                     this + 0x344,
                     probe.as_ptr() as u32,
@@ -222,48 +243,45 @@ pub unsafe fn fn_8076da30(this: usize) -> u32 {
             }
         }
         4 => {
-            if platform::read_i32(this + 0x35C) < 0 {
-                platform::write_u32(
-                    this + 0x35C,
-                    abi_call6!(
+            if koopa_jr.unk_35c() < 0 {
+                koopa_jr.set_unk_35c((abi_call6!(
                         0x8010_3410,
                         manager,
                         2,
                         this + 0x1A8,
-                        crate::platform::rel(0x8081_6AB0u32),
+                        crate::platform::rel(STR_KOOPAJR_ALL_ROOT),
                         0,
                         0
-                    ),
-                );
+                    )) as i32);
             }
-            abi_call1!(0x8006_CC00, this);
-            abi_call1!(0x8006_CD40, this);
+            abi_call1!(D_BASE_ACTOR_CALC_SPEED, this);
+            abi_call1!(D_BASE_ACTOR_POS_MOVE, this);
             let probe = crate::platform::GuestLocal::new( [
-                platform::read_f32(this + 0x344) + platform::read_f32(crate::platform::rel(0x807C_F1DC)),
-                platform::read_f32(this + 0x348),
-                platform::read_f32(this + 0x34C),
+                koopa_jr.unk_344() + platform::read_f32(crate::platform::rel(0x807C_F1DC)),
+                koopa_jr.unk_348(),
+                koopa_jr.unk_34c(),
             ]);
-            abi_call4!(0x800F_6CD0, this, this + 0x344, probe.as_ptr() as u32, 5);
+            abi_call4!(D_WM_DEMO_ACTOR_ADJUST_HEIGHT_BASE, this, this + 0x344, probe.as_ptr() as u32, 5);
             // observed: 0x801C1650 returns the squared distance in f1, and
             // 0x802BE470 (a square root) takes it straight from f1.
-            let squared = call_u32x2_f32(0x801C_1650, (this + 0xAC) as u32, (this + 0x344) as u32);
+            let squared = call_u32x2_f32(0x801C_1650, body.pos().addr, (this + 0x344) as u32);
             // observed: `dVar7` is 200.0 here, so this is `200.0 < distance`.
             if f32_of_f32(0x802B_E470, squared) > platform::read_f32(crate::platform::rel(0x807C_F1DC)) {
-                if platform::read_i32(this + 0x35C) >= 0 {
-                    abi_call2!(0x8010_34E0, manager, platform::read_u32(this + 0x35C));
-                    platform::write_i32(this + 0x35C, -1);
+                if koopa_jr.unk_35c() >= 0 {
+                    abi_call2!(D_WM_EFFECT_MANAGER_END_EFFECT, manager, (koopa_jr.unk_35c() as u32));
+                    koopa_jr.set_unk_35c(-1);
                 }
                 abi_call1!(exit, this);
             }
         }
         5 => {
             crate::platform::guest_fn!(crate::platform::rel(0x8076_E490usize), fn(f32, f32, f32, u32, u32) -> u32)(5.0, 1.0, 0.0, this as u32, 0);
-            platform::write_f32(this + 0x10C, 0.0);
-            platform::write_i32(this + 0x350, 10);
-            platform::write_i32(this + 0x340, 6);
+            body.set_forward_speed(0.0);
+            koopa_jr.set_unk_350(10);
+            koopa_jr.set_unk_340(6);
         }
         6 => {
-            let timer = platform::read_i32(this + 0x350);
+            let timer = koopa_jr.unk_350();
             if (timer as u32).wrapping_sub(1) < 10 {
                 let step = platform::read_f32(crate::platform::rel(0x807C_F258))
                     / 10.0f32
@@ -273,72 +291,69 @@ pub unsafe fn fn_8076da30(this: usize) -> u32 {
                 let tilt = crate::platform::GuestLocal::new( [-1.0f32, 0.0, 0.0]);
                 abi_call2!(0x800F_6410, this, tilt.as_ptr() as u32);
                 abi_call1!(exit, this);
-                platform::write_i32(this + 0x350, timer + 1);
+                koopa_jr.set_unk_350(timer + 1);
             }
-            platform::write_i32(this + 0x350, platform::read_i32(this + 0x350) - 1);
+            koopa_jr.set_unk_350(koopa_jr.unk_350() - 1);
         }
         7 => {
             crate::platform::guest_fn!(crate::platform::rel(0x8076_E490usize), fn(f32, f32, f32, u32, u32) -> u32)(5.0, 1.0, 0.0, this as u32, 5);
-            abi_call4!(0x8010_5240, world, 0x42, this + 0xAC, 1);
-            abi_call4!(0x8010_5240, world, 0x43, this + 0xAC, 1);
-            platform::write_f32(this + 0x344, platform::read_f32(this + 0xAC));
-            platform::write_f32(this + 0x348, platform::read_f32(this + 0xB0));
-            platform::write_f32(this + 0x34C, platform::read_f32(this + 0xB4));
+            abi_call4!(D_WM_SE_MANAGER_PLAY_SOUND, world, 0x42, body.pos().addr, 1);
+            abi_call4!(D_WM_SE_MANAGER_PLAY_SOUND, world, 0x43, body.pos().addr, 1);
+            koopa_jr.set_unk_344(body.pos().x());
+            koopa_jr.set_unk_348(body.pos().y());
+            koopa_jr.set_unk_34c(body.pos().z());
             let tilt = crate::platform::GuestLocal::new( [-1.0f32, 0.0, 0.0]);
             abi_call2!(0x800F_6410, this, tilt.as_ptr() as u32);
-            platform::write_i32(this + 0x340, 8);
+            koopa_jr.set_unk_340(8);
         }
         8 => {
             if call_f32_u32(
-                0x8016_90E0,
+                FANM_CHECK_FRAME,
                 platform::read_f32(crate::platform::rel(0x807C_F260)),
                 (this + 0x300) as u32,
             ) != 0
                 || call_f32_u32(
-                    0x8016_90E0,
+                    FANM_CHECK_FRAME,
                     platform::read_f32(crate::platform::rel(0x807C_F264)),
                     (this + 0x300) as u32,
                 ) != 0
             {
-                abi_call5!(0x8010_3390, manager, 0xC, this + 0xAC, 0, 0);
-                abi_call4!(0x8010_5240, world, 0x40, this + 0xAC, 1);
+                abi_call5!(D_WM_EFFECT_MANAGER_PLAY_EFFECT, manager, 0xC, body.pos().addr, 0, 0);
+                abi_call4!(D_WM_SE_MANAGER_PLAY_SOUND, world, 0x40, body.pos().addr, 1);
             }
-            if abi_call1!(0x8016_9020, this + 0x300) != 0 {
-                platform::write_i32(this + 0x340, 9);
-                platform::write_i32(this + 0x350, 4);
+            if abi_call1!(FANM_IS_STOP, this + 0x300) != 0 {
+                koopa_jr.set_unk_340(9);
+                koopa_jr.set_unk_350(4);
                 crate::platform::guest_fn!(crate::platform::rel(0x8076_E490usize), fn(f32, f32, f32, u32, u32) -> u32)(5.0, 2.0, 0.0, this as u32, 1);
             }
         }
         9 => {
-            let timer = platform::read_i32(this + 0x350);
+            let timer = koopa_jr.unk_350();
             if timer < 1 {
-                if platform::read_i32(this + 0x35C) < 0 {
-                    platform::write_u32(
-                        this + 0x35C,
-                        abi_call6!(
+                if koopa_jr.unk_35c() < 0 {
+                    koopa_jr.set_unk_35c((abi_call6!(
                             0x8010_3410,
                             manager,
                             2,
                             this + 0x1A8,
-                            crate::platform::rel(0x8081_6AB0u32),
+                            crate::platform::rel(STR_KOOPAJR_ALL_ROOT),
                             0,
                             0
-                        ),
-                    );
+                        )) as i32);
                 }
-                platform::write_f32(this + 0x10C, platform::read_f32(crate::platform::rel(0x807C_F1D0)));
+                body.set_forward_speed(platform::read_f32(crate::platform::rel(0x807C_F1D0)));
                 let up = crate::platform::GuestLocal::new( [1.0f32, 0.0, 0.0]);
                 abi_call2!(0x800F_6410, this, up.as_ptr() as u32);
-                abi_call1!(0x8006_CC00, this);
-                abi_call1!(0x8006_CD40, this);
-                let t = abi_call2!(0x8006_C500, 0x284, 0) as usize;
+                abi_call1!(D_BASE_ACTOR_CALC_SPEED, this);
+                abi_call1!(D_BASE_ACTOR_POS_MOVE, this);
+                let t = abi_call2!(D_BASE_SEARCH_BASE_BY_PROF_NAME, 0x284, 0) as usize;
                 let probe = crate::platform::GuestLocal::new( [
                     platform::read_f32(t + 0xAC),
-                    platform::read_f32(this + 0x348),
-                    platform::read_f32(this + 0x34C),
+                    koopa_jr.unk_348(),
+                    koopa_jr.unk_34c(),
                 ]);
                 abi_call4!(
-                    0x800F_6CD0,
+                    D_WM_DEMO_ACTOR_ADJUST_HEIGHT_BASE,
                     this,
                     this + 0x344,
                     probe.as_ptr() as u32,
@@ -354,67 +369,64 @@ pub unsafe fn fn_8076da30(this: usize) -> u32 {
                 let step = platform::read_f32(crate::platform::rel(0x807C_F26C))
                     / 4.0f32
                     * platform::read_f32(0x8042_DCDC);
-                platform::write_i32(this + 0x350, timer - 1);
+                koopa_jr.set_unk_350(timer - 1);
                 abi_call3!(0x800F_64C0, this, step as i32 as i16 as u32, 1);
             }
         }
         0xA => {
-            platform::write_f32(
-                this + 0x10C,
-                platform::read_f32(crate::platform::rel(0x807C_F268)) + platform::read_f32(crate::platform::rel(0x807C_F1D0)),
-            );
+            body.set_forward_speed(platform::read_f32(crate::platform::rel(0x807C_F268)) + platform::read_f32(crate::platform::rel(0x807C_F1D0)));
             let up = crate::platform::GuestLocal::new( [1.0f32, 0.0, 0.0]);
             abi_call2!(0x800F_6410, this, up.as_ptr() as u32);
-            platform::write_i32(this + 0x340, 0xB);
-            platform::write_f32(this + 0x344, platform::read_f32(this + 0xAC));
-            platform::write_f32(this + 0x348, platform::read_f32(this + 0xB0));
-            platform::write_f32(this + 0x34C, platform::read_f32(this + 0xB4));
+            koopa_jr.set_unk_340(0xB);
+            koopa_jr.set_unk_344(body.pos().x());
+            koopa_jr.set_unk_348(body.pos().y());
+            koopa_jr.set_unk_34c(body.pos().z());
         }
         0xB => {
-            if platform::read_i32(this + 0x354) == 1
+            if koopa_jr.unk_354() == 1
                 && (call_f32_u32(
-                    0x8016_90E0,
+                    FANM_CHECK_FRAME,
                     platform::read_f32(crate::platform::rel(0x807C_F250)),
                     (this + 0x220) as u32,
                 ) != 0
                     || call_f32_u32(
-                        0x8016_90E0,
+                        FANM_CHECK_FRAME,
                         platform::read_f32(crate::platform::rel(0x807C_F254)),
                         (this + 0x220) as u32,
                     ) != 0)
             {
-                abi_call4!(0x8010_5240, world, 0x41, this + 0xAC, 1);
+                abi_call4!(D_WM_SE_MANAGER_PLAY_SOUND, world, 0x41, body.pos().addr, 1);
             }
-            abi_call1!(0x8006_CC00, this);
-            abi_call1!(0x8006_CD40, this);
-            let t = abi_call2!(0x8006_C500, 0x284, 0) as usize;
+            abi_call1!(D_BASE_ACTOR_CALC_SPEED, this);
+            abi_call1!(D_BASE_ACTOR_POS_MOVE, this);
+            let t = abi_call2!(D_BASE_SEARCH_BASE_BY_PROF_NAME, 0x284, 0) as usize;
             let probe = crate::platform::GuestLocal::new( [
                 platform::read_f32(t + 0xAC),
-                platform::read_f32(this + 0x348),
-                platform::read_f32(this + 0x34C),
+                koopa_jr.unk_348(),
+                koopa_jr.unk_34c(),
             ]);
-            abi_call4!(0x800F_6CD0, this, this + 0x344, probe.as_ptr() as u32, 5);
-            if platform::read_f32(t + 0xAC) < platform::read_f32(this + 0xAC) {
-                platform::write_f32(this + 0xAC, platform::read_f32(t + 0xAC));
-                platform::write_f32(this + 0x10C, 0.0);
-                platform::write_i32(this + 0x340, 0xC);
-                if platform::read_i32(this + 0x35C) >= 0 {
-                    abi_call2!(0x8010_34E0, manager, platform::read_u32(this + 0x35C));
-                    platform::write_i32(this + 0x35C, -1);
+            abi_call4!(D_WM_DEMO_ACTOR_ADJUST_HEIGHT_BASE, this, this + 0x344, probe.as_ptr() as u32, 5);
+            if platform::read_f32(t + 0xAC) < body.pos().x() {
+                body.pos().set_x(platform::read_f32(t + 0xAC));
+                body.set_forward_speed(0.0);
+                koopa_jr.set_unk_340(0xC);
+                if koopa_jr.unk_35c() >= 0 {
+                    abi_call2!(D_WM_EFFECT_MANAGER_END_EFFECT, manager, (koopa_jr.unk_35c() as u32));
+                    koopa_jr.set_unk_35c(-1);
                 }
             }
         }
         0xC => {
             crate::platform::guest_fn!(crate::platform::rel(0x8076_E490usize), fn(f32, f32, f32, u32, u32) -> u32)(5.0, 1.0, 0.0, this as u32, 2);
-            platform::write_i32(this + 0x340, 0xD);
+            koopa_jr.set_unk_340(0xD);
         }
         0xD => {
             let step = platform::read_f32(crate::platform::rel(0x807C_F270))
-                / platform::read_f32(this + 0x280)
+                / koopa_jr.unk_280()
                 * platform::read_f32(0x8042_DCDC);
             abi_call3!(0x800F_64C0, this, step as i32 as i16 as u32, 1);
-            if abi_call1!(0x8016_9020, this + 0x258) != 0 {
-                let t = abi_call2!(0x8006_C500, 0x284, 0) as usize;
+            if abi_call1!(FANM_IS_STOP, this + 0x258) != 0 {
+                let t = abi_call2!(D_BASE_SEARCH_BASE_BY_PROF_NAME, 0x284, 0) as usize;
                 crate::platform::guest_fn!(crate::platform::rel(0x8076_E490usize), fn(f32, f32, f32, u32, u32) -> u32)(5.0, 1.0, 0.0, this as u32, 3);
                 let target = crate::platform::GuestLocal::new( [
                     platform::read_f32(t + 0xAC),
@@ -433,15 +445,15 @@ pub unsafe fn fn_8076da30(this: usize) -> u32 {
                     0x3C,
                     tilt.as_ptr() as u32,
                 );
-                platform::write_i32(this + 0x340, 0xE);
-                abi_call4!(0x8010_5240, world, 0x44, this + 0xAC, 1);
-                abi_call4!(0x8010_5240, world, 0x45, this + 0xAC, 1);
+                koopa_jr.set_unk_340(0xE);
+                abi_call4!(D_WM_SE_MANAGER_PLAY_SOUND, world, 0x44, body.pos().addr, 1);
+                abi_call4!(D_WM_SE_MANAGER_PLAY_SOUND, world, 0x45, body.pos().addr, 1);
             }
         }
         0xE => {
-            if abi_call1!(0x800F_6AB0, this) != 0 {
+            if abi_call1!(D_WM_DEMO_ACTOR_PROC_DEMO_JUMP_BASE, this) != 0 {
                 abi_call1!(crate::platform::rel(0x8077_0AA0), 0);
-                platform::write_i32(this + 0x340, 0xF);
+                koopa_jr.set_unk_340(0xF);
             }
         }
         0xF => {
@@ -475,11 +487,13 @@ pub unsafe fn fn_8076da30(this: usize) -> u32 {
 /// # Confidence
 /// high - `lis r4,0x807D; lfs f0,-0xDCC(r4)` resolves to `0x807CF234 = 0.01`.
 pub unsafe fn fn_8076d8b0(this: usize) {
+    let koopa_jr = DaWmKoopaJr::at(this);
+    let body = DBaseActor::at(this);
     let scale = platform::read_f32(crate::platform::rel(0x807C_F234)); // 0.01
-    platform::write_u32(this + 0x33C, 0);
-    platform::write_f32(this + 0xDC, scale);
-    platform::write_f32(this + 0xE0, scale);
-    platform::write_f32(this + 0xE4, scale);
+    koopa_jr.set_unk_33c(0);
+    body.scale().set_x(scale);
+    body.scale().set_y(scale);
+    body.scale().set_z(scale);
 }
 
 /// Stores one entry of the `0x807CF238` mode table at `+0x340`.
@@ -506,8 +520,9 @@ pub unsafe fn fn_8076d8b0(this: usize) {
 /// high - the base `0x807CF238` and the `lwzx` are literal; the first four
 /// entries read `0, 5, 7, 0xB`.
 pub unsafe fn fn_8076da10(this: usize, index: u32) {
+    let koopa_jr = DaWmKoopaJr::at(this);
     let value = platform::read_u32(crate::platform::rel(0x807C_F238) + index as usize * 4);
-    platform::write_u32(this + 0x340, value);
+    koopa_jr.set_unk_340((value) as i32);
 }
 
 /// Invalidates the `+0x35C` handle and falls through to [`fn_8076d8b0`].
@@ -533,7 +548,8 @@ pub unsafe fn fn_8076da10(this: usize, index: u32) {
 /// high - `li r0,-1; stw r0,0x35C(r3)` then `b 0x8076D8B0`, which is the body
 /// just above.
 pub unsafe fn fn_8076d8a0(this: usize) {
-    platform::write_u32(this + 0x35C, 0xFFFF_FFFF);
+    let koopa_jr = DaWmKoopaJr::at(this);
+    koopa_jr.set_unk_35c(-1);
     // observed: tail branch (b 0x8076D8B0), same receiver in r3.
     fn_8076d8b0(this);
 }
@@ -560,9 +576,10 @@ pub unsafe fn fn_8076d8a0(this: usize) {
 /// # Confidence
 /// high - the call, the literal `1` and the `stw` are literal.
 pub unsafe fn fn_8076d8e0(this: usize, index: u32) {
+    let koopa_jr = DaWmKoopaJr::at(this);
     // observed: `r4` (the index) passes straight through to 0x8076DA10.
     abi_call2!(crate::platform::rel(0x8076_DA10), this, index);
-    platform::write_u32(this + 0x33C, 1);
+    koopa_jr.set_unk_33c(1);
 }
 
 /// Loads the `koopaJr` model and binds its six animation clips.
@@ -595,32 +612,30 @@ pub unsafe fn fn_8076d8e0(this: usize, index: u32) {
 /// high - the same call sequence as [`fn_807a1610`], with the six clip names
 /// read out of the relocated pointer table and `0x807CF1A0` a six-byte zero run.
 pub unsafe fn fn_8076d680(this: usize) {
-    // unknown: 0x800690C0 builds the BRRES accessor; 0x80377C48 is the arena
+    let koopa_jr = DaWmKoopaJr::at(this);
+    // unknown: 0x800690C0 builds the BRRES accessor; G_GAME_HEAP is the arena
     // handle and 0x20 the alignment.
     abi_call5!(
-        0x8006_90C0,
+        D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
         this + 0x188,
         0xFFFF_FFFF,
-        platform::read_u32(0x8037_7C48),
+        platform::read_u32(G_GAME_HEAP),
         0,
         0x20
     );
     // unknown: 0x800DF180 loads a BRRES from the current stage archive.
-    platform::write_u32(
-        this + 0x1A4,
-        abi_call3!(
-            0x800D_F180,
-            platform::read_u32(0x8042_A038) + 4,
-            crate::platform::rel(0x8081_6A80u32), // observed: "koopaJr"
-            crate::platform::rel(0x8081_6A68u32), // observed: "g3d/koopaJr.brres"
-        ),
-    );
+    koopa_jr.set_unk_1a4(abi_call3!(
+            D_RES_GET_RES,
+            platform::read_u32(G_RES_MNG) + 4,
+            crate::platform::rel(STR_KOOPAJR),
+            crate::platform::rel(STR_G3D_KOOPAJR_BRRES),
+        ));
     // unknown: 0x80239E30 resolves one named model inside the BRRES.
-    let mut model = crate::platform::GuestLocal::new( abi_call2!(0x8023_9E30, this + 0x1A4, crate::platform::rel(0x8081_6A80u32)));
+    let mut model = crate::platform::GuestLocal::new( abi_call2!(RES_FILE_GET_RES_MDL, this + 0x1A4, crate::platform::rel(STR_KOOPAJR)));
     // unknown: 0x80169D90 constructs one model-part adapter (0x20 = part size,
     // 1 = initially visible).
     abi_call6!(
-        0x8016_9D90,
+        MDL_CREATE,
         this + 0x1A8,
         (model.as_mut_ptr() as *mut u32) as u32,
         this + 0x188,
@@ -632,7 +647,7 @@ pub unsafe fn fn_8076d680(this: usize) {
     for slot in 0..6usize {
         // observed: 0x80816A50 is the relocated clip-name pointer table.
         let clip = abi_call2!(
-            0x8023_A0B0,
+            RES_FILE_GET_RES_ANM_CHR,
             this + 0x1A4,
             platform::read_u32(crate::platform::rel(0x8081_6A50) + slot * 4)
         );
@@ -641,7 +656,7 @@ pub unsafe fn fn_8076d680(this: usize) {
         let record = this + 0x1E8 + slot * 0x38;
         // unknown: 0x801650D0 binds one clip to one animation slot.
         abi_call5!(
-            0x8016_50D0,
+            ANM_CHR_CREATE,
             record,
             binding.as_mut_ptr() as u32,
             source.as_mut_ptr() as u32,
@@ -654,12 +669,12 @@ pub unsafe fn fn_8076d680(this: usize) {
             platform::read_u8(crate::platform::rel(0x807C_F1A0) + slot),
         );
         // observed: 0x807CF230 is 0.0f.
-        call_f32_u32(0x8016_80E0, platform::read_f32(crate::platform::rel(0x807C_F230)), record as u32);
-        call_f32_u32(0x8016_8FE0, platform::read_f32(crate::platform::rel(0x807C_F230)), record as u32);
+        call_f32_u32(BANM_SET_RATE, platform::read_f32(crate::platform::rel(0x807C_F230)), record as u32);
+        call_f32_u32(FANM_SET_FRAME, platform::read_f32(crate::platform::rel(0x807C_F230)), record as u32);
     }
 
     // observed: the "mask" node's +0x14 word has bit 8 cleared.
-    let mask = abi_call2!(0x8023_B200, (model.as_mut_ptr() as *mut u32) as u32, crate::platform::rel(0x8081_6A88u32));
+    let mask = abi_call2!(RES_MDL_GET_RES_NODE, (model.as_mut_ptr() as *mut u32) as u32, crate::platform::rel(STR_MASK));
     if mask != 0 {
         let flags = platform::read_u32(mask as usize + 0x14);
         platform::write_u32(mask as usize + 0x14, flags & 0xFFFF_FEFF);
@@ -667,13 +682,13 @@ pub unsafe fn fn_8076d680(this: usize) {
 
     // unknown: 0x800F2A40 releases the animation object.
     abi_call1!(0x800F_2A40, this + 0x1A8);
-    abi_call1!(0x8006_90E0, this + 0x188);
+    abi_call1!(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, this + 0x188);
     abi_call5!(
         0x800F_6710,
         this,
-        crate::platform::rel(0x8081_6A90u32), // observed: "character_SV"
-        crate::platform::rel(0x8081_6AA0u32), // observed: "g3d/model.brres"
-        crate::platform::rel(0x8081_6A90u32),
+        crate::platform::rel(STR_CHARACTER_SV),
+        crate::platform::rel(STR_G3D_MODEL_BRRES),
+        crate::platform::rel(STR_CHARACTER_SV),
         1
     );
 }
@@ -747,18 +762,19 @@ pub unsafe fn fn_8076d620(this: usize) -> u32 {
 /// read out of the raw words; only the engine role of `0x8016EF50` is
 /// unnamed.
 pub unsafe fn fn_8076d7f0(this: usize) {
-    let source_x = platform::read_u16(this + 0x100);
-    let source_y = platform::read_u16(this + 0x102);
-    let source_z = platform::read_u16(this + 0x104);
+    let body = DBaseActor::at(this);
+    let source_x = body.angle().x() as u16;
+    let source_y = body.angle().y() as u16;
+    let source_z = body.angle().z() as u16;
 
     // observed: the three float locals in the C body are the position
     // arguments of 0x801C0BD0; Ghidra printed only the matrix pointer.
     call_f32x3_u32(
-        0x801C_0BD0,
-        platform::read_f32(this + 0xAC),
-        platform::read_f32(this + 0xB0),
-        platform::read_f32(this + 0xB4),
-        (this + 0x7C) as u32,
+        PSMTX_TRANS,
+        body.pos().x(),
+        body.pos().y(),
+        body.pos().z(),
+        body.matrix_addr(),
     );
 
     // observed: each local is a two-halfword slot; the C sets only element 0.
@@ -769,16 +785,16 @@ pub unsafe fn fn_8076d7f0(this: usize) {
     y[0] = source_y;
     z[0] = source_z;
     abi_call4!(
-        0x8016_EF50,
-        this + 0x7C,
+        M_MTX_ZX_YROT_M,
+        body.matrix_addr(),
         x.as_mut_ptr() as u32,
         y.as_mut_ptr() as u32,
         z.as_mut_ptr() as u32
     );
 
-    abi_call2!(0x8016_A170, this + 0x1A8, this + 0x7C);
-    abi_call2!(0x8016_A150, this + 0x1A8, this + 0xDC);
-    abi_call2!(0x8016_A1A0, this + 0x1A8, 0);
+    abi_call2!(SCN_LEAF_SET_LOCAL_MTX, this + 0x1A8, body.matrix_addr());
+    abi_call2!(SCN_LEAF_SET_SCALE, this + 0x1A8, body.scale().addr);
+    abi_call2!(SCN_LEAF_CALC, this + 0x1A8, 0);
 }
 
 /// Re-points one of the six animation bindings when the selected index changes.
@@ -811,24 +827,25 @@ pub unsafe fn fn_8076d7f0(this: usize) {
 /// high - the guard, the three table reads, the `0x38` stride and the mixed
 /// float/integer register use are literal.
 pub unsafe fn fn_8076e490(this: usize, index: usize, f1: f32, f2: f32, f3: f32) {
-    if platform::read_u32(this + 0x354) != index as u32 {
+    let koopa_jr = DaWmKoopaJr::at(this);
+    if (koopa_jr.unk_354() as u32) != index as u32 {
         let mut binding = crate::platform::GuestLocal::new( [0u32; 4]);
         binding[0] = abi_call2!(
-            0x8023_A0B0,
+            RES_FILE_GET_RES_ANM_CHR,
             this + 0x1A4,
             platform::read_u32(crate::platform::rel(0x8081_6A50) + index * 4)
         );
         let slot = this + index * 0x38 + 0x1E8;
         abi_call4!(
-            0x8016_51F0,
+            ANM_CHR_SET_ANM,
             slot,
             this + 0x1A8,
             binding.as_mut_ptr() as u32,
             platform::read_u32(crate::platform::rel(0x807C_F1A0) + index * 4)
         );
-        call_f32_u32x2(0x8016_9F80, f1, (this + 0x1A8) as u32, slot as u32);
-        call_f32_u32(0x8016_80E0, f2, slot as u32);
-        call_f32_u32(0x8016_8FE0, f3, slot as u32);
-        platform::write_u32(this + 0x354, index as u32);
+        call_f32_u32x2(MDL_SET_ANM, f1, (this + 0x1A8) as u32, slot as u32);
+        call_f32_u32(BANM_SET_RATE, f2, slot as u32);
+        call_f32_u32(FANM_SET_FRAME, f3, slot as u32);
+        koopa_jr.set_unk_354((index as u32) as i32);
     }
 }

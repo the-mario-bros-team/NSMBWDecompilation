@@ -1,0 +1,80 @@
+{
+  "name": "daWmKinopio_c",
+  "base": "dWmDemoActor_c",
+  "size": 444,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 392,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_188"
+    },
+    {
+      "offset": 400,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_190"
+    },
+    {
+      "offset": 404,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_194"
+    },
+    {
+      "offset": 408,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_198"
+    },
+    {
+      "offset": 412,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_19c"
+    },
+    {
+      "offset": 416,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_1a0"
+    },
+    {
+      "offset": 420,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_1a4"
+    },
+    {
+      "offset": 424,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_1a8"
+    },
+    {
+      "offset": 428,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_1ac"
+    },
+    {
+      "offset": 432,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1b0"
+    },
+    {
+      "offset": 436,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_1b4"
+    },
+    {
+      "offset": 440,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_1b8"
+    }
+  ]
+}
