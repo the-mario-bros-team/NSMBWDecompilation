@@ -1,0 +1,15 @@
+{
+  "name": "SnakeBlockHead_c",
+  "base": "SnakeBlockSegment_c",
+  "size": 444,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 440,
+      "size": 4,
+      "type": "u32",
+      "name": "scale_index",
+      "note": "selects the scale in table 0x80B31A84 (fn_80b04680); head class only"
+    }
+  ]
+}

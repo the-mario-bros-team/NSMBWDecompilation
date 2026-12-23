@@ -67,3 +67,16 @@
 0x80ACF910	daEnNoko_c::create	slot +0x8 of the vtable at 0x80B5B440
 0x80ACF950	daEnNoko_c::create	slot +0x8 of the vtable at 0x80B5B10C
 0x80ACFE60	daEnNoko_c::preExecute	slot +0x24 of the vtable at 0x80B5B10C
+0x80B05DF0	daEnSnakeBlock_c::executeState_Collapse1	state table record next to the StateID name
+0x80B05F00	daEnSnakeBlock_c::executeState_Collapse2	state table record next to the StateID name
+0x80B06120	daEnSnakeBlock_c::executeState_Collapse3	state table record next to the StateID name
+0x80B058A0	daEnSnakeBlock_c::executeState_Move	state table record next to the StateID name
+0x80B05740	daEnSnakeBlock_c::initializeState_Move	state table record next to the StateID name
+0x80B05A80	daEnSnakeBlock_c::initializeState_Shake	state table record next to the StateID name
+0x80B05B80	daEnSnakeBlock_c::initializeState_Stop	state table record next to the StateID name
+0x80B04880	daEnSnakeBlock_c::execute	slot +0x20 of the vtable at 0x80B66498
+0x80B03D80	daEnSnakeBlock_c::create	slot +0x8 of the vtable at 0x80B66724
+0x80B03E20	daEnSnakeBlock_c::create	slot +0x8 of the vtable at 0x80B66718
+0x80B068D0	daEnSnakeBlock_c::create	slot +0x8 of the vtable at 0x80B6691C
+0x80B069F0	daEnSnakeBlock_c::draw	slot +0x2C of the vtable at 0x80B6691C
+0x80B06A20	daEnSnakeBlock_c::preDraw	slot +0x30 of the vtable at 0x80B6691C
