@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{Rec80c43860Slot, Rec80c46640Current, RecDEnTorideKokoopaEffectNames};
 use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEn, DEnBoss, DEnTorideKokoopa, DaEnBossMorton};
 use crate::game::bosses::*;
 
@@ -429,12 +430,12 @@ pub unsafe fn emit_speed_based_effects_80c43d10(actor: usize, flag: i32) {
 
     // `fcmpo` / `ble`: an unordered speed takes this arm too.
     if !(speed > threshold) {
-        if speed < threshold && platform::read_i32(table + 0x28) != 0 {
+        if speed < threshold && RecDEnTorideKokoopaEffectNames::at(table).unk_28() != 0 {
             vcall6(
                 actor + DaEnBossMorton::OFFSET_UNK_C1C,
                 0xA0,
                 (actor + DaEnBossMorton::OFFSET_UNK_C1C) as u32,
-                platform::read_u32(table + 0x2C),
+                RecDEnTorideKokoopaEffectNames::at(table).unk_2c(),
                 0,
                 (actor + DEnTorideKokoopa::OFFSET_SHELL_JOINT_POS) as u32,
                 0,
@@ -442,7 +443,7 @@ pub unsafe fn emit_speed_based_effects_80c43d10(actor: usize, flag: i32) {
             );
         }
     } else {
-        let effect = platform::read_i32(table + 0x28);
+        let effect = RecDEnTorideKokoopaEffectNames::at(table).unk_28();
         if effect != 0 {
             vcall6(
                 actor + DaEnBossMorton::OFFSET_UNK_C1C,
@@ -458,13 +459,13 @@ pub unsafe fn emit_speed_based_effects_80c43d10(actor: usize, flag: i32) {
     }
 
     if flag != 0 {
-        let sound = platform::read_i32(table + 0x30);
+        let sound = RecDEnTorideKokoopaEffectNames::at(table).unk_30();
         // `cror eq,gt,eq` / `bne`: anything not `>=` (unordered too) takes `+0x34`.
         if !(DBaseActor::at(actor).speed_target().x() >= threshold) {
             if sound != 0 {
                 platform::call5(
                     0x8016_C890,
-                    platform::read_u32(table + 0x34),
+                    RecDEnTorideKokoopaEffectNames::at(table).unk_34(),
                     0,
                     (actor + DEnTorideKokoopa::OFFSET_SHELL_JOINT_POS) as u32,
                     0,
@@ -483,7 +484,7 @@ pub unsafe fn emit_speed_based_effects_80c43d10(actor: usize, flag: i32) {
         }
     }
 
-    let effect = platform::read_i32(table + 0x38);
+    let effect = RecDEnTorideKokoopaEffectNames::at(table).unk_38();
     if effect != 0 {
         vcall6(
             actor + DaEnBossMorton::OFFSET_UNK_D44,
@@ -635,7 +636,7 @@ pub unsafe fn init_morton_actor_80c42d70(actor: usize) -> u32 {
     platform::call0(0x800B_30C0);
 
     platform::write_u32(actor + DEnTorideKokoopa::OFFSET_MOVE_LIMIT, platform::read_u32(crate::platform::rel(0x80C5_8B0C)));
-    platform::write_u32(actor + DEnTorideKokoopa::OFFSET_MOVE_LIMIT + 0x4, platform::read_u32(crate::platform::rel(0x80C5_8B10)));
+    DBaseActor::at(actor).set_unk_844(f32::from_bits(platform::read_u32(crate::platform::rel(0x80C5_8B10))));
     DaEnBossMorton::at(actor).set_unk_750(crate::platform::rel(0x80C6_8510)); // &PTR_DAT_80c68510
     DEnTorideKokoopa::at(actor).set_unk_754(crate::platform::rel(0x80C6_8540)); // &PTR_s_jump_st_80c68540
     DEnTorideKokoopa::at(actor).set_unk_758(crate::platform::rel(0x80C6_85B4)); // &PTR_s_throw_st_80c685b4
@@ -693,7 +694,7 @@ pub unsafe fn init_morton_actor_80c42d70(actor: usize) -> u32 {
 pub unsafe fn relay_stomp_to_players_80c43860(base: usize) {
     for index in 0..4u32 {
         let slot = base + index as usize * 4;
-        platform::write_u32(slot + 0xE80, 0);
+        Rec80c43860Slot::at(slot).set_unk_e80(0);
         let other = platform::call1(0x8005_F900, index) as usize;
         if other != 0
             && platform::call1(0x8007_0CB0, (other + DActor::OFFSET_BC) as u32) != 0
@@ -701,7 +702,7 @@ pub unsafe fn relay_stomp_to_players_80c43860(base: usize) {
         {
             platform::call2(0x8013_7510, other as u32, 1);
             DaEnBossMorton::at(base).set_countdown(100);
-            platform::write_u32(slot + 0xE80, 1);
+            Rec80c43860Slot::at(slot).set_unk_e80(1);
         }
     }
 }
@@ -807,12 +808,12 @@ pub unsafe fn set_collider_offset_and_size_80c43490(actor: usize) {
     let bias = read_f64(crate::platform::rel(0x80C5_8B20)); // 2^52 + 2^31
     let side = platform::read_u8(0x8042_C1A0 + DActor::at(actor).facing() as usize) as i8;
 
-    platform::write_u32(actor + DActor::OFFSET_CC + 0x20, platform::read_u32(crate::platform::rel(0x80C5_8AE4))); // 12.0
+    DBaseActor::at(actor).set_unk_168(f32::from_bits(platform::read_u32(crate::platform::rel(0x80C5_8AE4)))); // 12.0
     let angle = (int_to_double(side as i32 as u32, bias) as f32)
         * platform::read_f32(crate::platform::rel(0x80C5_8AE0)); // 0.0
-    platform::write_u32(actor + DActor::OFFSET_CC + 0x24, platform::read_u32(crate::platform::rel(0x80C5_8AE8))); // 19.0
-    platform::write_u32(actor + DActor::OFFSET_CC + 0x28, platform::read_u32(crate::platform::rel(0x80C5_8AEC))); // 12.0
-    platform::write_f32(actor + DActor::OFFSET_CC + 0x1c, angle);
+    DBaseActor::at(actor).set_unk_16c(f32::from_bits(platform::read_u32(crate::platform::rel(0x80C5_8AE8)))); // 19.0
+    DActor::at(actor).set_unk_170_u32(platform::read_u32(crate::platform::rel(0x80C5_8AEC))); // 12.0
+    DBaseActor::at(actor).set_unk_164(angle);
 }
 
 /// Runs the per-player radius hook for four consecutive `+0xE80` slots.
@@ -962,13 +963,13 @@ pub unsafe fn find_pending_chain_node_80c46640(node: usize) -> usize {
         if chain_probe(current) != 0 {
             return current;
         }
-        current = platform::read_u32(current + 0x30) as usize;
+        current = Rec80c46640Current::at(current).unk_30() as usize;
         probes += 1;
     }
     if chain_probe(current) != 0 {
         current
     } else {
-        platform::in_frame(crate::platform::rel(0x80C4_6640u32), || find_pending_chain_node_80c46640(platform::read_u32(current + 0x30) as usize))
+        platform::in_frame(crate::platform::rel(0x80C4_6640u32), || find_pending_chain_node_80c46640(Rec80c46640Current::at(current).unk_30() as usize))
     }
 }
 
@@ -1031,7 +1032,7 @@ pub unsafe fn adjust_x_speed_for_terrain_80c43b20(target: f32, actor: usize) {
     let first_sample =
         (platform::read_f32(actor + DEnTorideKokoopa::OFFSET_MOVE_LIMIT) + call_f32_0(0x800B_30C0)) as f64;
     let second_sample =
-        (platform::read_f32(actor + DEnTorideKokoopa::OFFSET_MOVE_LIMIT + 0x4) + call_f32_0(0x800B_30C0)) as f64;
+        (DBaseActor::at(actor).unk_844() + call_f32_0(0x800B_30C0)) as f64;
 
     let inside = if DActor::at(actor).facing() == 0 {
         first_sample <= high

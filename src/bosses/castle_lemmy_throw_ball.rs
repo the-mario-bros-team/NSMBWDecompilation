@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{Rec806730d0Interface, Rec80673170Interface, Rec80673210Interface, Rec80673ba0Current};
 use crate::bosses::boss::{actor_method, object_method};
 use crate::game::layouts::{DActor};
 use crate::game::layouts::{DBaseActor, DaCastleLemmyThrowBall};
@@ -214,10 +215,10 @@ pub unsafe fn handle_player_event_806730d0(this: usize, player: usize) {
     if state == 1 {
         abi_call2!(crate::platform::rel(0x806B_4A10), this, player);
     } else if state == 3 {
-        let interface = platform::read_u32(player + 0x394) as usize;
+        let interface = (DBaseActor::at(player).unk_394() as u32) as usize;
         let target = abi_call1!(
-            platform::read_u32(interface + 0x28) as usize,
-            player + 0x394
+            Rec806730d0Interface::at(interface).unk_28() as usize,
+            player + DBaseActor::OFFSET_UNK_394
         ) as usize;
         if abi_call2!(
             object_method(target, 0x14),
@@ -264,10 +265,10 @@ pub unsafe fn handle_player_event_80673170(this: usize, player: usize) {
     if state == 1 {
         abi_call2!(crate::platform::rel(0x806B_4B20), this, player);
     } else if state == 3 {
-        let interface = platform::read_u32(player + 0x394) as usize;
+        let interface = (DBaseActor::at(player).unk_394() as u32) as usize;
         let target = abi_call1!(
-            platform::read_u32(interface + 0x28) as usize,
-            player + 0x394
+            Rec80673170Interface::at(interface).unk_28() as usize,
+            player + DBaseActor::OFFSET_UNK_394
         ) as usize;
         if abi_call2!(
             object_method(target, 0x14),
@@ -314,10 +315,10 @@ pub unsafe fn handle_player_event_80673210(this: usize, player: usize) {
     if state == 1 {
         abi_call2!(crate::platform::rel(0x806B_4BA0), this, player);
     } else if state == 3 {
-        let interface = platform::read_u32(player + 0x394) as usize;
+        let interface = (DBaseActor::at(player).unk_394() as u32) as usize;
         let target = abi_call1!(
-            platform::read_u32(interface + 0x28) as usize,
-            player + 0x394
+            Rec80673210Interface::at(interface).unk_28() as usize,
+            player + DBaseActor::OFFSET_UNK_394
         ) as usize;
         if abi_call2!(
             object_method(target, 0x14),
@@ -433,7 +434,7 @@ pub unsafe fn find_ancestor_with_child_80673ba0(node: usize) -> usize {
     let mut current = node;
     // observed: five unrolled probe/advance steps, then the self-recursive tail.
     for _ in 0..5 {
-        let child = platform::read_u32(current + 0x30) as usize;
+        let child = Rec80673ba0Current::at(current).unk_30() as usize;
         if vmethod0(child, 0xC) != 0 {
             return current;
         }

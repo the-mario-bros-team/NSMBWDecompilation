@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{Rec80c050d0Actor};
+use crate::game::layouts::{Rec80c04ef0Record, Rec80c04ef0TickTable, Rec80c05200Manager, Rec80c06980Current, RecGlobal80429e00};
 use crate::bosses::boss::object_method;
 use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEnBoss, DEnTorideKokoopa, DaEnBossCastleLarry};
 use crate::game::bosses::*;
@@ -373,7 +375,7 @@ pub unsafe fn count_fall_steps_80c050d0(actor: usize, list: usize) -> i32 {
         if !keep_going {
             let ground = call_f32_2(
                 crate::platform::rel(0x8071_31C0),
-                platform::read_u32(actor + list * 4 + 0xE98),
+                Rec80c050d0Actor::at(actor).unk_e98_list(list),
                 steps as u32,
             ) as f64;
             keep_going = ground <= height as f64;
@@ -420,7 +422,7 @@ pub unsafe fn count_fall_steps_80c050d0(actor: usize, list: usize) -> i32 {
 /// # Confidence
 /// medium - the candidate set, the `FLT_MAX` seed and the comparison are exact.
 pub unsafe fn select_closest_route_node_80c05200(manager: usize) -> u32 {
-    let current = platform::read_u32(manager + 0xEAC);
+    let current = Rec80c05200Manager::at(manager).unk_eac();
     let deltas = [
         platform::read_i32(crate::platform::rel(0x80C5_7300)), // -1
         platform::read_i32(crate::platform::rel(0x80C5_7304)), // 1
@@ -494,7 +496,7 @@ pub unsafe fn select_closest_route_node_80c05200(manager: usize) -> u32 {
 /// in/out argument split is reconstructed from the stack layout.
 pub unsafe fn probe_slots_and_tick_80c04ef0(actor: usize) -> u32 {
     let tick_table = platform::read_u32(actor + DActorMultiState::OFFSET_STATE_MGR) as usize;
-    let tick = platform::read_u32(tick_table + 0x10) as usize;
+    let tick = Rec80c04ef0TickTable::at(tick_table).unk_10() as usize;
     platform::call1(tick, (actor + DActorMultiState::OFFSET_STATE_MGR) as u32);
 
     let probe_height = platform::read_f32(crate::platform::rel(0x80C5_72F8)); // 1500.0
@@ -506,12 +508,12 @@ pub unsafe fn probe_slots_and_tick_80c04ef0(actor: usize) -> u32 {
 
     for _ in 0..2 {
         let mut input = crate::platform::GuestLocal::new( [
-            platform::read_u32(record + 0x10E8),
-            platform::read_u32(manager + 0x3C),
+            Rec80c04ef0Record::at(record).unk_10e8(),
+            RecGlobal80429e00::at(manager).unk_3c().to_bits(),
             probe_height.to_bits(),
         ]);
         let mut output = crate::platform::GuestLocal::new( [
-            platform::read_u32(record + 0x10EC),
+            Rec80c04ef0Record::at(record).unk_10ec(),
             input[0],
             input[1],
             input[2],
@@ -526,7 +528,7 @@ pub unsafe fn probe_slots_and_tick_80c04ef0(actor: usize) -> u32 {
             0xFFFF_FFFF,
         );
 
-        platform::write_u32(record + 0x10EC, output[0]);
+        Rec80c04ef0Record::at(record).set_unk_10ec(output[0]);
         vcall4(owner, 0xB0, owner as u32, position as u32, 0, 0);
 
         position += 0x0C;
@@ -577,13 +579,13 @@ pub unsafe fn find_pending_chain_node_80c06980(node: usize) -> usize {
         if chain_probe(current) != 0 {
             return current;
         }
-        current = platform::read_u32(current + 0x30) as usize;
+        current = Rec80c06980Current::at(current).unk_30() as usize;
         probes += 1;
     }
     if chain_probe(current) != 0 {
         current
     } else {
-        platform::in_frame(crate::platform::rel(0x80C0_6980u32), || find_pending_chain_node_80c06980(platform::read_u32(current + 0x30) as usize))
+        platform::in_frame(crate::platform::rel(0x80C0_6980u32), || find_pending_chain_node_80c06980(Rec80c06980Current::at(current).unk_30() as usize))
     }
 }
 

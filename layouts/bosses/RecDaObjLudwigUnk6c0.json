@@ -1,0 +1,9 @@
+{
+  "name": "RecDaObjLudwigUnk6c0",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":20,"size":4,"type":"f32","name":"unk_14"}
+  ]
+}

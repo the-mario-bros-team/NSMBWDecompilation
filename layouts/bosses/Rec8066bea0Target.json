@@ -1,0 +1,10 @@
+{
+  "name": "Rec8066bea0Target",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":1108,"size":4,"type":"u32","name":"unk_454"},
+    {"offset":1112,"size":4,"type":"u32","name":"unk_458"}
+  ]
+}

@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{Rec80c37ab0Current};
 use crate::bosses::boss::object_method;
 use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEn, DEnBoss, DEnTorideKokoopa, DaEnBossLarry};
 use crate::game::bosses::*;
@@ -482,7 +483,7 @@ pub unsafe fn init_larry_actor_80c34d90(actor: usize) -> u32 {
     platform::call0(0x800B_30C0);
 
     platform::write_u32(actor + DEnTorideKokoopa::OFFSET_MOVE_LIMIT, platform::read_u32(crate::platform::rel(0x80C5_8358)));
-    platform::write_u32(actor + DEnTorideKokoopa::OFFSET_MOVE_LIMIT + 0x4, platform::read_u32(crate::platform::rel(0x80C5_835C)));
+    DBaseActor::at(actor).set_unk_844(f32::from_bits(platform::read_u32(crate::platform::rel(0x80C5_835C))));
     DaEnBossLarry::at(actor).set_unk_750(crate::platform::rel(0x80C6_5080)); // &PTR_DAT_80c65080
     DEnTorideKokoopa::at(actor).set_unk_754(crate::platform::rel(0x80C6_50A8)); // &PTR_s_jump_st_80c650a8
     DEnTorideKokoopa::at(actor).set_unk_758(crate::platform::rel(0x80C6_511C)); // &PTR_s_throw_st_80c6511c
@@ -499,10 +500,10 @@ pub unsafe fn init_larry_actor_80c34d90(actor: usize) -> u32 {
         actor as u32,
         crate::platform::rel(0x80C5_82D4),
     );
-    platform::write_u32(actor + DActor::OFFSET_CC + 0x1c, platform::read_u32(crate::platform::rel(0x80C6_5468)));
-    platform::write_u32(actor + DActor::OFFSET_CC + 0x20, platform::read_u32(crate::platform::rel(0x80C6_546C)));
-    platform::write_u32(actor + DActor::OFFSET_CC + 0x24, platform::read_u32(crate::platform::rel(0x80C6_5470)));
-    platform::write_u32(actor + DActor::OFFSET_CC + 0x28, platform::read_u32(crate::platform::rel(0x80C6_5474)));
+    DBaseActor::at(actor).set_unk_164(f32::from_bits(platform::read_u32(crate::platform::rel(0x80C6_5468))));
+    DBaseActor::at(actor).set_unk_168(f32::from_bits(platform::read_u32(crate::platform::rel(0x80C6_546C))));
+    DBaseActor::at(actor).set_unk_16c(f32::from_bits(platform::read_u32(crate::platform::rel(0x80C6_5470))));
+    DActor::at(actor).set_unk_170_u32(platform::read_u32(crate::platform::rel(0x80C6_5474)));
     platform::call1(0x8008_C330, (actor + DActor::OFFSET_CC) as u32);
 
     platform::call5(
@@ -774,13 +775,13 @@ pub unsafe fn find_chain_node_80c37ab0(node: usize) -> usize {
         if chain_probe(current) != 0 {
             return current;
         }
-        current = platform::read_u32(current + 0x30) as usize;
+        current = Rec80c37ab0Current::at(current).unk_30() as usize;
         probes += 1;
     }
     if chain_probe(current) != 0 {
         current
     } else {
-        platform::in_frame(crate::platform::rel(0x80C3_7AB0u32), || find_chain_node_80c37ab0(platform::read_u32(current + 0x30) as usize))
+        platform::in_frame(crate::platform::rel(0x80C3_7AB0u32), || find_chain_node_80c37ab0(Rec80c37ab0Current::at(current).unk_30() as usize))
     }
 }
 

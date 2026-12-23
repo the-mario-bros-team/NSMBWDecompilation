@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{Rec8066d800Table, Rec8066f500Current, RecDaCastleKokoopaDemo1stCalcBattleStDemoControlModel, RecDaCastleKokoopaDemo1stCalcBattleStDemoControlNeighbour, RecDaCastleKokoopaDemo1stLeftActor, RecResultOf80162d50CastleKokoopaDemo1st};
 use crate::bosses::boss::actor_method;
 use crate::game::layouts::{DaPlBase};
 use crate::game::layouts::{DActor};
@@ -124,8 +125,8 @@ pub unsafe fn get_height_offset_8066e350(actor: usize) -> f32 {
 pub unsafe fn da_castle_kokoopa_demo1st_kill_player_fireball() {
     let mut current = abi_call2!(0x8016_2D50, 0x69, 0) as usize;
     while current != 0 {
-        if platform::read_i32(current + 0x408) == 0
-            && abi_call1!(0x8007_0CB0, current + 0x1EC) != 0
+        if RecResultOf80162d50CastleKokoopaDemo1st::at(current).unk_408() == 0
+            && abi_call1!(0x8007_0CB0, current + RecResultOf80162d50CastleKokoopaDemo1st::OFFSET_UNK_1EC) != 0
         {
             abi_call1!(0x8004_0EC0, current);
         }
@@ -134,11 +135,11 @@ pub unsafe fn da_castle_kokoopa_demo1st_kill_player_fireball() {
 
     let mut current = abi_call2!(0x8016_2D50, 0x68, 0) as usize;
     while current != 0 {
-        if platform::read_i32(current + 0x3D4) == 0
-            && abi_call1!(0x8007_0CB0, current + 0x1EC) != 0
+        if RecResultOf80162d50CastleKokoopaDemo1st::at(current).unk_3d4() == 0
+            && abi_call1!(0x8007_0CB0, current + RecResultOf80162d50CastleKokoopaDemo1st::OFFSET_UNK_1EC) != 0
         {
             abi_call1!(0x8012_3A00, current);
-            platform::write_u32(current + 0x3D4, 1);
+            RecResultOf80162d50CastleKokoopaDemo1st::at(current).set_unk_3d4(1);
         }
         current = abi_call2!(0x8016_2D50, 0x68, current) as usize;
     }
@@ -195,7 +196,7 @@ pub unsafe fn da_castle_kokoopa_demo1st_calc_battle_st_demo_control(this: usize)
     while slot < slots {
         let player = platform::read_u32(this + DaCastleKokoopaDemo1st::OFFSET_SLOT_PLAYER + slot * 4) as usize;
         let model = platform::read_u32(player + DActor::OFFSET_VPTR) as usize;
-        let character = abi_call1!(platform::read_u32(model + 0x6C) as usize, player) as usize;
+        let character = abi_call1!(RecDaCastleKokoopaDemo1stCalcBattleStDemoControlModel::at(model).unk_6c() as usize, player) as usize;
         let id = platform::read_u8(character) as i8;
         let state = this + DaCastleKokoopaDemo1st::OFFSET_SLOT_STATE + slot * 4;
         // observed: `stfsu f0,0x3F0(r22)` leaves `r22` on the per-character
@@ -205,7 +206,7 @@ pub unsafe fn da_castle_kokoopa_demo1st_calc_battle_st_demo_control(this: usize)
         match platform::read_i32(state) {
             1 => {
                 platform::write_f32(cell, step * (slot + 1) as f32 + base);
-                if (platform::read_u32(player + 0x10D4) & 1) != 0 {
+                if (DBaseActor::at(player).unk_10d4() & 1) != 0 {
                     let mut value = crate::platform::GuestLocal::new( DBaseActor::at(player).speed().x());
                     // observed: `fcmpo`/`fneg` pair, i.e. `if x <= 0.0 { -x }`.
                     if *value <= 0.0 {
@@ -228,7 +229,7 @@ pub unsafe fn da_castle_kokoopa_demo1st_calc_battle_st_demo_control(this: usize)
                         }
                     } else {
                         let neighbour = platform::read_u32(this + DaCastleKokoopaDemo1st::OFFSET_SLOT_NEIGHBOUR + slot * 4) as usize;
-                        if platform::read_f32(neighbour + 0xAC)
+                        if RecDaCastleKokoopaDemo1stCalcBattleStDemoControlNeighbour::at(neighbour).unk_ac()
                             - DBaseActor::at(player).pos().x()
                             <= near
                         {
@@ -671,10 +672,10 @@ pub unsafe fn init_demo_and_spawn_actors_8066d800(actor: usize) {
     let base_x = DBaseActor::at(actor as usize).pos().x();
     let base_y = DBaseActor::at(actor as usize).pos().y();
 
-    let center = base_x + step * (bias + platform::read_f32(table)) * scale;
+    let center = base_x + step * (bias + Rec8066d800Table::at(table).unk_0()) * scale;
     DaCastleKokoopaDemo1st::at(actor as usize).set_center_x(center);
 
-    let depth = platform::read_f32(table + 0x0C);
+    let depth = Rec8066d800Table::at(table).unk_c();
     DaCastleKokoopaDemo1st::at(actor as usize).set_unk_3f0(three);
     DaCastleKokoopaDemo1st::at(actor as usize).set_unk_3f4(three);
     DaCastleKokoopaDemo1st::at(actor as usize).set_unk_3f8(three);
@@ -691,8 +692,8 @@ pub unsafe fn init_demo_and_spawn_actors_8066d800(actor: usize) {
     DaCastleKokoopaDemo1st::at(actor as usize).set_unk_45c(0);
     DaCastleKokoopaDemo1st::at(actor as usize).set_unk_3e4(0);
 
-    let lane_a = base_y + step * platform::read_f32(table + 0x14);
-    let half_gap = step * (near + platform::read_f32(table) * scale);
+    let lane_a = base_y + step * Rec8066d800Table::at(table).unk_14();
+    let half_gap = step * (near + Rec8066d800Table::at(table).unk_0() * scale);
     let left_x = center - half_gap;
     let right_x = center + half_gap;
 
@@ -753,7 +754,7 @@ pub unsafe fn init_demo_and_spawn_actors_8066d800(actor: usize) {
 
     let mut low = crate::platform::GuestLocal::at_frame(8, [
         DaCastleKokoopaDemo1st::at(actor as usize).center_x().to_bits(),
-        (base_y + step * platform::read_f32(table + 0x10)).to_bits(),
+        (base_y + step * Rec8066d800Table::at(table).unk_10()).to_bits(),
         pad,
     ]);
     let fourth = abi_call6!(
@@ -842,7 +843,7 @@ pub unsafe fn send_variant_id_value_8066dcf0(actor: usize) {
 
     let clock = call0_f32(0x800B_30C0) as f64;
     let first = DaCastleKokoopaDemo1st::at(actor).left_actor() as usize;
-    let origin = platform::read_f32(first + 0xAC) as f64;
+    let origin = RecDaCastleKokoopaDemo1stLeftActor::at(first).unk_ac() as f64;
     // observed 0x8066DD5C `fsubs f0,f1,f0` then 0x8066DD6C `fctiwz`: the difference is
     // rounded to single before the truncation.
     let value = (clock as f32 - origin as f32) as i32;
@@ -921,7 +922,7 @@ pub unsafe fn find_ancestor_with_child_8066f500(node: usize) -> usize {
     let mut current = node;
     // observed: five unrolled probe/advance steps, then the self-recursive tail.
     for _ in 0..5 {
-        let child = platform::read_u32(current + 0x30) as usize;
+        let child = Rec8066f500Current::at(current).unk_30() as usize;
         if vmethod0(child, 0xC) != 0 {
             return current;
         }

@@ -1,0 +1,10 @@
+{
+  "name": "RecDaEnBossCastleLemmyExecuteStateDemoAwakeEndSub",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":2205,"size":1,"type":"u8","name":"unk_89d"},
+    {"offset":2208,"size":4,"type":"f32","name":"unk_8a0"}
+  ]
+}

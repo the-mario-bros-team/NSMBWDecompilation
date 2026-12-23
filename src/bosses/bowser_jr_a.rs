@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{Rec80c2ebe0Slot, Rec80c2feb0Current};
 use crate::game::layouts::{DActor, DBaseActor, DEnBoss, DEnBossKoopaJrBase, DaEnBossKoopaJrA};
 use crate::game::bosses::*;
 
@@ -555,7 +556,7 @@ pub unsafe fn spawn_companion_object_80c2e8d0(actor: usize) {
         0,
     ) as usize;
     DEnBossKoopaJrBase::at(actor).set_partner(partner as u32);
-    platform::write_u32(partner + 0x738, actor as u32);
+    DBaseActor::at(partner).set_unk_738(actor as u32);
 
     let owner = class_call1(actor, 0x3F4, actor as u32) as usize;
     // observed: slot +0x314 returns f32 and is called without a printed
@@ -850,7 +851,7 @@ pub unsafe fn notify_seven_spawned_actors_80c2ebe0(manager: usize) {
     loop {
         platform::call3(
             crate::platform::rel(0x8068_3870),
-            platform::read_u32(slot + 0xD78),
+            Rec80c2ebe0Slot::at(slot).unk_d78(),
             progress,
             parity,
         );
@@ -929,13 +930,13 @@ pub unsafe fn resolve_chain_probe_80c2feb0(node: usize) -> usize {
         if chain_probe(current) != 0 {
             return current;
         }
-        current = platform::read_u32(current + 0x30) as usize;
+        current = Rec80c2feb0Current::at(current).unk_30() as usize;
         probes += 1;
     }
     if chain_probe(current) != 0 {
         current
     } else {
-        platform::in_frame(crate::platform::rel(0x80C2_FEB0u32), || resolve_chain_probe_80c2feb0(platform::read_u32(current + 0x30) as usize))
+        platform::in_frame(crate::platform::rel(0x80C2_FEB0u32), || resolve_chain_probe_80c2feb0(Rec80c2feb0Current::at(current).unk_30() as usize))
     }
 }
 

@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{Rec806abbc0Interface, Rec806adf30Object};
 use crate::bosses::boss::{actor_method, object_method};
 use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DaKameckForCastleDemo};
 use crate::game::bases::*;
@@ -420,7 +421,7 @@ pub unsafe fn destroy_object_via_8027a200_806ab8e0(obj: usize, free: i32) -> usi
 pub unsafe fn compare_state_id_806abbc0(this: usize) {
     let interface = platform::read_u32(this + DActorMultiState::OFFSET_STATE_MGR) as usize;
     let target = abi_call1!(
-        platform::read_u32(interface + 0x28) as usize,
+        Rec806abbc0Interface::at(interface).unk_28() as usize,
         this + DActorMultiState::OFFSET_STATE_MGR
     ) as usize;
     vmethod1(target, 0x14, crate::platform::rel(0x8082_BD04));
@@ -530,7 +531,7 @@ pub unsafe fn compare_name_suffix_806ae010(this: usize, mut name: u32) -> bool {
 pub unsafe fn find_ancestor_with_child_806adf30(mut object: usize) -> usize {
     let mut level = 0;
     while level < 5 {
-        let child = platform::read_u32(object + 0x30) as usize;
+        let child = Rec806adf30Object::at(object).unk_30() as usize;
         if vmethod0(child, 0xC) != 0 {
             return object;
         }

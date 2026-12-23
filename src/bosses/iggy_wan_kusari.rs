@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{RecDIggyWanKusariSourceActor};
 use crate::bosses::boss::object_method;
 use crate::game::layouts::{DIggyWanKusari, DIggyWanKusariPiece};
 use crate::game::stage::*;
@@ -218,7 +219,7 @@ pub unsafe fn d_iggy_wan_kusari_init(this: usize) {
     let mut node = DIggyWanKusari::at(this).head_node() as usize;
     let mut index = 0i32;
     while index < count {
-        DIggyWanKusariPiece::at(node).set_angle_y(read_u16(source + 0x102) as i16);
+        DIggyWanKusariPiece::at(node).set_angle_y(RecDIggyWanKusariSourceActor::at(source).unk_102() as i16);
         node = DIggyWanKusariPiece::at(node).next_piece() as usize;
         index += 1;
     }
@@ -309,9 +310,9 @@ pub unsafe fn d_iggy_wan_kusari_execute_state_ready(this: usize) {
     let source = DIggyWanKusari::at(this).source_actor() as usize;
     let mut vector = crate::platform::GuestLocal::new( [0u32;
  3]);
-    vector[0] = read_u32(source + 0x638);
-    vector[1] = read_u32(source + 0x63c);
-    vector[2] = read_u32(source + 0x640);
+    vector[0] = RecDIggyWanKusariSourceActor::at(source).unk_638().to_bits();
+    vector[1] = RecDIggyWanKusariSourceActor::at(source).unk_63c().to_bits();
+    vector[2] = RecDIggyWanKusariSourceActor::at(source).unk_640().to_bits();
     let length = call1_f32(W88_VEC_LENGTH, vector.as_ptr() as u32) as f64;
     if (read_f32(W88_F_69F4) as f64) < length {
         platform::call1(W88_ELEMENT_REFRESH, this as u32);
@@ -397,7 +398,7 @@ pub unsafe fn d_iggy_wan_kusari_execute_state_normal(this: usize) {
 /// high - the comparison, the two offsets and the flip are literal.
 pub unsafe fn d_iggy_wan_kusari_initialize_state_collapse(this: usize) {
     let source = DIggyWanKusari::at(this).source_actor() as usize;
-    let mut side = read_f32(source + 0x62c) <= read_f32(source + 0x638);
+    let mut side = RecDIggyWanKusariSourceActor::at(source).unk_62c() <= RecDIggyWanKusariSourceActor::at(source).unk_638();
     let mut node = DIggyWanKusari::at(this).head_node() as usize;
     let count = DIggyWanKusari::at(this).node_count() as i32;
     let mut index = 0;
@@ -698,8 +699,8 @@ pub unsafe fn d_iggy_wan_kusari_make_kusari(this: usize) {
 pub unsafe fn d_iggy_wan_kusari_calc_tight_rate(this: usize) -> f32 {
     let source = DIggyWanKusari::at(this).source_actor() as usize;
     let mut vector = crate::platform::GuestLocal::new( [
-        read_f32(source + 0x638) - read_f32(source + 0x62c),
-        read_f32(source + 0x63c) - read_f32(source + 0x630),
+        RecDIggyWanKusariSourceActor::at(source).unk_638() - RecDIggyWanKusariSourceActor::at(source).unk_62c(),
+        RecDIggyWanKusariSourceActor::at(source).unk_63c() - RecDIggyWanKusariSourceActor::at(source).unk_630(),
         read_f32(W100_F_69F4),
     ]);
     let length = call1_f32(W88_VEC_LENGTH, vector.as_mut_ptr() as u32);
@@ -755,9 +756,9 @@ pub unsafe fn d_iggy_wan_kusari_release(this: usize) {
     // is reloaded from the `+0xBC`/`+0xC0`/`+0xC4` frame slots at the top of
     // every iteration, and those are rewritten with this node's end point
     // (0x800B9D9C..0x800B9DD4), so it walks along the chain.
-    let mut source_x = read_f32(source_record + 0x638);
-    let mut source_y = read_f32(source_record + 0x63c);
-    let mut source_z = read_f32(source_record + 0x640);
+    let mut source_x = RecDIggyWanKusariSourceActor::at(source_record).unk_638();
+    let mut source_y = RecDIggyWanKusariSourceActor::at(source_record).unk_63c();
+    let mut source_z = RecDIggyWanKusariSourceActor::at(source_record).unk_640();
     let pull = read_f32(W100_F_69C8);
     let target = read_f32(W100_F_69B8);
     let count = DIggyWanKusari::at(this).node_count() as i32;
@@ -839,7 +840,7 @@ pub unsafe fn d_iggy_wan_kusari_release(this: usize) {
 pub unsafe fn d_iggy_wan_kusari_normal(this: usize) {
     let source = DIggyWanKusari::at(this).source_actor() as usize;
     let count = DIggyWanKusari::at(this).node_count() as i32;
-    let clamp_y = (read_f32(W110_F_69D4) + read_f32(source + 0x78c)) as f64;
+    let clamp_y = (read_f32(W110_F_69D4) + RecDIggyWanKusariSourceActor::at(source).unk_78c()) as f64;
     let ratio = platform::in_frame(0x800B_95E0u32, || d_iggy_wan_kusari_calc_tight_rate(this)) as f64;
     let ceiling = read_f32(W100_F_69E8);
     // observed: the `CONCAT44(0x43300000,count^0x80000000) - [r2-0x69f0]`
@@ -853,12 +854,12 @@ pub unsafe fn d_iggy_wan_kusari_normal(this: usize) {
     let y_offset = read_f32(W110_F_69CC) as f64;
     let z_clamp = read_f32(W110_F_69E0) as f64;
     let target = read_f32(W100_F_69B8) as f64;
-    let anchor_x = read_f32(source + 0x62c);
-    let anchor_y = read_f32(source + 0x630);
+    let anchor_x = RecDIggyWanKusariSourceActor::at(source).unk_62c();
+    let anchor_y = RecDIggyWanKusariSourceActor::at(source).unk_630();
     let anchor_z = read_f32(W110_F_69E0);
-    let mut start_x = read_f32(source + 0x638);
-    let mut start_y = read_f32(source + 0x63c);
-    let mut start_z = read_f32(source + 0x640);
+    let mut start_x = RecDIggyWanKusariSourceActor::at(source).unk_638();
+    let mut start_y = RecDIggyWanKusariSourceActor::at(source).unk_63c();
+    let mut start_z = RecDIggyWanKusariSourceActor::at(source).unk_640();
     let mut node = DIggyWanKusari::at(this).head_node() as usize;
     // observed: `(int)(count - uVar1)`, i.e. a wrapping unsigned difference.
     let tail_start = (count as u32).wrapping_sub(steps) as i32;
@@ -974,10 +975,10 @@ pub unsafe fn d_iggy_wan_kusari_ready(this: usize) {
     let source = DIggyWanKusari::at(this).source_actor() as usize;
     // observed: `lfs f27,-27104(r2)` = the z written to every node.
     let plane_z = read_f32(W110_F_69E0);
-    let anchor_x = read_f32(source + 0x62c);
-    let anchor_y = read_f32(source + 0x630);
-    let end_x = read_f32(source + 0x638);
-    let end_y = read_f32(source + 0x63c);
+    let anchor_x = RecDIggyWanKusariSourceActor::at(source).unk_62c();
+    let anchor_y = RecDIggyWanKusariSourceActor::at(source).unk_630();
+    let end_x = RecDIggyWanKusariSourceActor::at(source).unk_638();
+    let end_y = RecDIggyWanKusariSourceActor::at(source).unk_63c();
     // observed: `local_164 = *(undefined4 *)(iVar10 + 0x634);` is stored and
     // never read, so the anchor z is not tracked here.
     // observed 0x800B9704 `fcmpo cr0,end_x,anchor_x` / 0x800B972C `cror 2,1,2` /

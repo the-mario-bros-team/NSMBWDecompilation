@@ -1,0 +1,12 @@
+{
+  "name": "RecDaJrClownForPlayerRider",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":96,"size":4,"type":"u32","name":"unk_60"},
+    {"offset":176,"size":4,"type":"f32","name":"unk_b0"},
+    {"offset":258,"size":2,"type":"u16","name":"unk_102"},
+    {"offset":3560,"size":4,"type":"u32","name":"unk_de8"}
+  ]
+}

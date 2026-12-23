@@ -1,0 +1,15 @@
+{
+  "name": "Rec807160b0Effect",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":96,"size":4,"type":"u32","name":"unk_60"},
+    {"offset":916,"size":null,"type":"object","name":"unk_394"},
+    {"offset":1648,"size":4,"type":"f32","name":"unk_670"},
+    {"offset":1668,"size":4,"type":"u32","name":"unk_684"},
+    {"offset":1672,"size":4,"type":"u32","name":"unk_688"},
+    {"offset":1676,"size":4,"type":"u32","name":"unk_68c"},
+    {"offset":1680,"size":4,"type":"f32","name":"unk_690"}
+  ]
+}

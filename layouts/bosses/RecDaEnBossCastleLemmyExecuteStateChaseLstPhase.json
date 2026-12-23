@@ -1,0 +1,11 @@
+{
+  "name": "RecDaEnBossCastleLemmyExecuteStateChaseLstPhase",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":96,"size":null,"type":"object","name":"unk_60"},
+    {"offset":2216,"size":2,"type":"u16","name":"unk_8a8"},
+    {"offset":2228,"size":1,"type":"u8","name":"unk_8b4"}
+  ]
+}

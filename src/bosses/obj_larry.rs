@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{Rec80714290Current, RecDaObjLarryUnk6d0, RecResultOf8023b760ObjLarry};
 use crate::game::layouts::{DBaseActor, DaObjLarry};
 use crate::bosses::boss::actor_method;
 use crate::game::bases::*;
@@ -244,7 +245,7 @@ pub unsafe fn da_obj_larry_execute_state_brake(this: usize) {
 /// is the BSS `f32` at the `0x8082_F8C0` workspace and is read, not folded.
 pub unsafe fn da_obj_larry_initialize_state_stop(this: usize) {
     let source = DaObjLarry::at(this).unk_6d0() as usize;
-    let angle = platform::read_u16(source + 0xC) as i16;
+    let angle = RecDaObjLarryUnk6d0::at(source).unk_c() as i16;
     DaObjLarry::at(this).set_unk_6d4(angle as u16);
     DaObjLarry::at(this).set_unk_6d6(angle as u16);
 
@@ -331,7 +332,7 @@ pub unsafe fn find_chain_node_80714290(node: usize) -> usize {
     let mut current = node;
     let mut level = 0;
     while level < 5 {
-        let child = platform::read_u32(current + 0x30) as usize;
+        let child = Rec80714290Current::at(current).unk_30() as usize;
         if vmethod0(child, 0x0C) != 0 {
             return current;
         }
@@ -575,7 +576,7 @@ pub unsafe fn load_larry_block_model_80712b90(actor: usize) {
     };
     let mut pane_slot = crate::platform::GuestLocal::new( [pane]);
     let entry = abi_call2!(0x8023_B760, pane_slot.as_mut_ptr() as u32, mt_pane);
-    DaObjLarry::at(actor).set_unk_6e0(platform::read_u32(entry as usize + 0xC) as u8);
+    DaObjLarry::at(actor).set_unk_6e0(RecResultOf8023b760ObjLarry::at(entry as usize).unk_c() as u8);
     abi_call1!(0x8006_90E0, actor + DaObjLarry::OFFSET_ALLOCATOR);
 }
 

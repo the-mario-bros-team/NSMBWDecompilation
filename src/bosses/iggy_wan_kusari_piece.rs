@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{RecDIggyWanKusariPieceCalcForDemoInterface, RecGlobalGBgScene};
 use crate::bosses::boss::object_method;
 use crate::game::layouts::DIggyWanKusariPiece;
 use crate::game::stage::*;
@@ -126,7 +127,7 @@ pub unsafe fn d_iggy_wan_kusari_piece_collapse_move(this: usize) -> u32 {
     DIggyWanKusariPiece::at(this).set_angle_x(((DIggyWanKusariPiece::at(this).angle_x() as u16).wrapping_add(0x800)) as i16);
     DIggyWanKusariPiece::at(this).set_angle_z(((DIggyWanKusariPiece::at(this).angle_z() as u16).wrapping_add(0x400)) as i16);
     let scene = read_u32(G_BG_SCENE) as usize;
-    let bottom = (read_f32(scene + 0x3c) - read_f32(scene + 0x44)) - margin;
+    let bottom = (RecGlobalGBgScene::at(scene).unk_3c() - RecGlobalGBgScene::at(scene).unk_44()) - margin;
     if y < bottom {
         DIggyWanKusariPiece::at(this).set_fallen(1);
         return 1;
@@ -378,9 +379,9 @@ pub unsafe fn d_iggy_wan_kusari_piece_calc_mdl(this: usize) {
 /// medium - the slot is literal; the one-argument arity is proven by
 /// `0x800BA2E0`, which calls `FUN_800bae50(iVar2)` for every list node.
 pub unsafe fn d_iggy_wan_kusari_piece_calc_for_demo(this: usize) {
-    let interface = read_u32(this + 0x14) as usize;
+    let interface = DIggyWanKusariPiece::at(this).unk_14_u32() as usize;
     // observed: `lwzu r12,0x14(r3)`: r3 = this + 0x14 at the `bctr`.
-    platform::call1(read_u32(interface + 0x14) as usize, DIggyWanKusariPiece::at(this).anim_addr());
+    platform::call1(RecDIggyWanKusariPieceCalcForDemoInterface::at(interface).unk_14() as usize, DIggyWanKusariPiece::at(this).anim_addr());
 }
 
 // ---------------------------------------------------------------------------

@@ -1,0 +1,9 @@
+{
+  "name": "RecGlobal80429d48",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":3018,"size":1,"type":"u8","name":"unk_bca"}
+  ]
+}

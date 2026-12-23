@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{Rec80686240Accepted, Rec80686240State, Rec80686350Record, RecDaFloorJrCMgrExecuteStateIdleElement, RecDaFloorJrCMgrExecuteStateIdlePlayerObject};
 use crate::bosses::boss::object_method;
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DActor, DaFloorJrCMgr};
@@ -363,16 +364,13 @@ pub unsafe fn da_floor_jr_c_mgr_execute_state_idle(this: usize) {
             let element = platform::read_u32(array + 8) as usize + current as usize * 0x14;
             // observed 0x806866D8 / 0x80686958: `lwz r0,0x8(r22)` then `lbzx` off
             // 0x8042C1A0 - the field is a raw table index word, not a float.
-            let weight_index = platform::read_u32(element + 8) as usize;
+            let weight_index = RecDaFloorJrCMgrExecuteStateIdleElement::at(element).unk_8() as usize;
             // observed: 0x8042C1A0 is a signed byte table in main.dol.
             let weight = platform::read_u8(0x8042_C1A0 + weight_index) as i8 as f32;
-            platform::write_f32(
-                element,
-                platform::read_f32(element) + weight * five,
-            );
+            RecDaFloorJrCMgrExecuteStateIdleElement::at(element).set_unk_0(RecDaFloorJrCMgrExecuteStateIdleElement::at(element).unk_0() + weight * five);
             current = advance_collision_flags(array, current);
-            if platform::read_f32(element) < DaFloorJrCMgr::at(this as usize).unk_4f4()
-                || DaFloorJrCMgr::at(this as usize).unk_4f0() < platform::read_f32(element)
+            if RecDaFloorJrCMgrExecuteStateIdleElement::at(element).unk_0() < DaFloorJrCMgr::at(this as usize).unk_4f4()
+                || DaFloorJrCMgr::at(this as usize).unk_4f0() < RecDaFloorJrCMgrExecuteStateIdleElement::at(element).unk_0()
             {
                 let notify = ptr_at(DaFloorJrCMgr::at(this as usize).unk_4d4() as usize + 0x24);
                 abi_call2!(notify, this + DaFloorJrCMgr::OFFSET_UNK_4D4, element);
@@ -394,13 +392,13 @@ pub unsafe fn da_floor_jr_c_mgr_execute_state_idle(this: usize) {
                 let resume = scan_collision_flags(array, DaFloorJrCMgr::at(this as usize).unk_4d8());
                 if inner != resume {
                     let element = platform::read_u32(array + 8) as usize + inner as usize * 0x14;
-                    let anchor = platform::read_f32(player_object + 0xAC);
+                    let anchor = RecDaFloorJrCMgrExecuteStateIdlePlayerObject::at(player_object).unk_ac();
                     // observed 0x806866D8 / 0x80686958: `lwz r0,0x8(r22)` then `lbzx` off
             // 0x8042C1A0 - the field is a raw table index word, not a float.
-            let weight_index = platform::read_u32(element + 8) as usize;
+            let weight_index = RecDaFloorJrCMgrExecuteStateIdleElement::at(element).unk_8() as usize;
                     let weight = platform::read_u8(0x8042_C1A0 + weight_index) as i8 as f32;
-                    if 0.0 <= weight * (anchor - platform::read_f32(element + 4)) {
-                        let delta = weight * (platform::read_f32(element) - anchor);
+                    if 0.0 <= weight * (anchor - RecDaFloorJrCMgrExecuteStateIdleElement::at(element).unk_4()) {
+                        let delta = weight * (RecDaFloorJrCMgrExecuteStateIdleElement::at(element).unk_0() - anchor);
                         // observed: the callee returns a float in f1
                         // (`fadds f25,f25,f1`), not in r3.
                         let gain = call_f32_ret_u32(
@@ -410,17 +408,17 @@ pub unsafe fn da_floor_jr_c_mgr_execute_state_idle(this: usize) {
                         );
                         height += gain;
                         if (close - band) < delta && delta < (close + band) {
-                            let hit = platform::read_u8(element + 0x0C);
-                            platform::write_u8(player_object + 0x68E, 1);
-                            platform::write_u8(player_object + 0x38D, hit);
+                            let hit = RecDaFloorJrCMgrExecuteStateIdleElement::at(element).unk_c();
+                            RecDaFloorJrCMgrExecuteStateIdlePlayerObject::at(player_object).set_unk_68e(1);
+                            RecDaFloorJrCMgrExecuteStateIdlePlayerObject::at(player_object).set_unk_38d(hit);
                         }
                         if abi_call3!(crate::platform::rel(0x8068_6240), this, player_object, element) != 0 {
-                            let id = platform::read_u32(player_object + 0x668);
+                            let id = RecDaFloorJrCMgrExecuteStateIdlePlayerObject::at(player_object).unk_668();
                             let mut context = crate::platform::GuestLocal::new( [0u32; 2]);
                             abi_call2!(
                                 0x8006_A4B0,
                                 context.as_mut_ptr() as u32,
-                                player_object + 0xAC
+                                player_object + RecDaFloorJrCMgrExecuteStateIdlePlayerObject::OFFSET_UNK_AC
                             );
                             abi_call5!(
                                 0x8019_8FC0,
@@ -651,11 +649,11 @@ pub unsafe fn fill_provided_record_80686350(this: usize, value: f32, owner: u32,
     if record == 0 {
         return false;
     }
-    platform::write_f32(record, value);
-    platform::write_f32(record + 4, value);
-    platform::write_u32(record + 8, index);
-    platform::write_u8(record + 0xC, flag);
-    platform::write_u32(record + 0x10, owner);
+    Rec80686350Record::at(record).set_unk_0(value);
+    Rec80686350Record::at(record).set_unk_4(value);
+    Rec80686350Record::at(record).set_unk_8(index);
+    Rec80686350Record::at(record).set_unk_c(flag);
+    Rec80686350Record::at(record).set_unk_10(owner);
     true
 }
 
@@ -694,22 +692,22 @@ pub unsafe fn fill_provided_record_80686350(this: usize, value: f32, owner: u32,
 /// `lwz r0,0x668(r30)` force `other = r4`, and `stw r30,0x10(r31)` stores
 /// `other`, not `this`.
 pub unsafe fn replace_record_actor_if_adjacent_80686240(this: usize, other: usize, state: usize) -> u32 {
-    if platform::read_u32(state + 0x10) == 0 {
+    if Rec80686240State::at(state).unk_10() == 0 {
         return 0;
     }
 
-    let index = platform::read_u32(state + 0x8) as usize;
+    let index = Rec80686240State::at(state).unk_8() as usize;
     let variant = platform::read_u8(0x8042_C1A0 + index) as i8;
 
-    let dx = DBaseActor::at(other).pos().x() - platform::read_f32(state + 0x4);
+    let dx = DBaseActor::at(other).pos().x() - Rec80686240State::at(state).unk_4();
     if 0.0 <= variant as f32 * dx {
         let previous = offset_x_by_facing_sign_806861e0(this, state);
         if 0.0 <= variant as f32 * (previous - DBaseActor::at(other).pos().x()) {
-            let accepted = platform::read_u32(state + 0x10) as usize;
-            let delta = platform::read_u32(other + 0x668)
-                .wrapping_sub(platform::read_u32(accepted + 0x668));
+            let accepted = Rec80686240State::at(state).unk_10() as usize;
+            let delta = DBaseActor::at(other).unk_668()
+                .wrapping_sub(Rec80686240Accepted::at(accepted).unk_668());
             if (variant as i32).wrapping_mul(delta as i32) == 1 {
-                platform::write_u32(state + 0x10, other as u32);
+                Rec80686240State::at(state).set_unk_10(other as u32);
                 return 1;
             }
         }

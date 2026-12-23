@@ -1,0 +1,9 @@
+{
+  "name": "Rec80c46640Current",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":48,"size":4,"type":"u32","name":"unk_30"}
+  ]
+}

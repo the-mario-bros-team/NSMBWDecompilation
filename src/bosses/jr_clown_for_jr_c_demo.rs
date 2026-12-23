@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{Rec806a2090Current};
 use crate::bosses::boss::object_method;
 use crate::game::layouts::{DActor, DBaseActor, DaJrClownForJrCDemo};
 use crate::game::bases::*;
@@ -215,7 +216,7 @@ pub unsafe fn find_ancestor_with_child_806a2090(node: usize) -> usize {
     let mut current = node;
     let mut level = 0;
     while level < 5 {
-        let child = platform::read_u32(current + 0x30) as usize;
+        let child = Rec806a2090Current::at(current).unk_30() as usize;
         if abi_call1!(object_method(child, 0x0C), child) != 0 {
             return current;
         }

@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{Rec806be930Current, RecResultOf80162d50KoopaJrForCastleDemo};
 use crate::bosses::boss::{actor_method, object_method};
 use crate::game::layouts::{DActor, DBaseActor, DaKoopaJrForCastleDemo};
 use crate::game::bases::*;
@@ -75,7 +76,7 @@ pub unsafe fn copy_ship_jr_bone_matrix_806bca10(actor: usize) {
         while word < 12 {
             platform::write_u32(
                 actor + DBaseActor::OFFSET_MATRIX + word * 4,
-                platform::read_u32(player as usize + 0x910 + word * 4),
+                platform::read_u32(player as usize + RecResultOf80162d50KoopaJrForCastleDemo::OFFSET_UNK_910 + word * 4),
             );
             word += 1;
         }
@@ -317,7 +318,7 @@ pub unsafe fn da_koopa_jr_for_castle_demo_execute_state_jump_on_ship(actor: usiz
             while word < 12 {
                 platform::write_u32(
                     actor + DBaseActor::OFFSET_MATRIX + word * 4,
-                    platform::read_u32(player as usize + 0x910 + word * 4),
+                    platform::read_u32(player as usize + RecResultOf80162d50KoopaJrForCastleDemo::OFFSET_UNK_910 + word * 4),
                 );
                 word += 1;
             }
@@ -369,7 +370,7 @@ pub unsafe fn da_koopa_jr_for_castle_demo_execute_state_jump_on_ship(actor: usiz
             while word < 12 {
                 platform::write_u32(
                     actor + DBaseActor::OFFSET_MATRIX + word * 4,
-                    platform::read_u32(player as usize + 0x910 + word * 4),
+                    platform::read_u32(player as usize + RecResultOf80162d50KoopaJrForCastleDemo::OFFSET_UNK_910 + word * 4),
                 );
                 word += 1;
             }
@@ -1104,7 +1105,7 @@ pub unsafe fn find_chain_node_806be930(node: usize) -> usize {
     let mut current = node;
     let mut level = 0;
     while level < 5 {
-        let child = platform::read_u32(current + 0x30) as usize;
+        let child = Rec806be930Current::at(current).unk_30() as usize;
         // observed: Ghidra prints `(**(code **)(*child + 0xc))()` with no
         // arguments; the receiver is the child itself.
         if abi_call1!(object_method(child, 0x0C), child) != 0 {

@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{Rec806a6450Event, Rec806a6450Interface, Rec806a6450Record, Rec806a6b10Interface, Rec806a6b10This, Rec806a7cc0This, Rec806a8360Current};
 use crate::bosses::boss::{actor_method, object_method};
 use crate::game::layouts::{DActor, DBaseActor, DaJrFire};
 use crate::game::bases::*;
@@ -342,8 +343,8 @@ pub unsafe fn call_80065660_if_model_query_zero_806a6980(actor: usize) {
 /// the actor on both records is inferred from the two dereferences and from
 /// [`react_floor_fire_collision_806a8b90`], which is the same body with a different state name.
 pub unsafe fn handle_collision_owner_806a6450(record: usize, event: usize) {
-    let other = platform::read_u32(event + 4) as usize;
-    let owner = platform::read_u32(record + 4) as usize;
+    let other = Rec806a6450Event::at(event).unk_4() as usize;
+    let owner = Rec806a6450Record::at(record).unk_4() as usize;
 
     if DActor::at(other).kind() == 1 {
         abi_call3!(
@@ -353,9 +354,9 @@ pub unsafe fn handle_collision_owner_806a6450(record: usize, event: usize) {
             0
         );
 
-        let interface = platform::read_u32(owner + 0x394) as usize;
+        let interface = (DBaseActor::at(owner).unk_394() as u32) as usize;
         let machine =
-            abi_call1!(platform::read_u32(interface + 0x28) as usize, owner + 0x394) as usize;
+            abi_call1!(Rec806a6450Interface::at(interface).unk_28() as usize, owner + DBaseActor::OFFSET_UNK_394) as usize;
         let matched = abi_call2!(
             object_method(machine, 0x18),
             machine,
@@ -368,8 +369,8 @@ pub unsafe fn handle_collision_owner_806a6450(record: usize, event: usize) {
         if matched != 0 {
             abi_call1!(platform::read_u32(owner_vtable + 0x12C) as usize, owner);
         }
-    } else if platform::read_u8(event + 0x2D) == 2 {
-        platform::write_u8(record + 0xA1, platform::read_u8(record + 0xA1) | 2);
+    } else if Rec806a6450Event::at(event).unk_2d() == 2 {
+        Rec806a6450Record::at(record).set_unk_a1(Rec806a6450Record::at(record).unk_a1() | 2);
         abi_call1!(crate::platform::rel(0x806C_2140), owner);
     }
 }
@@ -406,16 +407,16 @@ pub unsafe fn handle_collision_owner_806a6450(record: usize, event: usize) {
 /// literal; the meaning of the `+0x18` virtual calls (a bounds/grow notification)
 /// is inferred from the three identical guards.
 pub unsafe fn take_first_free_slot_806a6b10(this: usize) -> usize {
-    let interface = platform::read_u32(this + 0x0C) as usize;
-    let grow = platform::read_u32(interface + 0x18) as usize;
-    let count = platform::read_i32(this + 4);
-    let capacity = platform::read_i32(this + 0x10);
-    let bits = platform::read_u32(this + 0x14) as usize;
+    let interface = Rec806a6b10This::at(this).unk_c() as usize;
+    let grow = Rec806a6b10Interface::at(interface).unk_18() as usize;
+    let count = Rec806a6b10This::at(this).unk_4();
+    let capacity = Rec806a6b10This::at(this).unk_10();
+    let bits = Rec806a6b10This::at(this).unk_14() as usize;
 
     let mut index: i32 = 0;
     while index < count {
         if !(index >= 0 && index < capacity) {
-            abi_call1!(grow, this + 0x0C);
+            abi_call1!(grow, this + Rec806a6b10This::OFFSET_UNK_C);
         }
         if platform::read_u8(bits + index as usize) & 1 == 0 {
             break;
@@ -427,14 +428,14 @@ pub unsafe fn take_first_free_slot_806a6b10(this: usize) -> usize {
     }
 
     if !(index >= 0 && index < capacity) {
-        abi_call1!(grow, this + 0x0C);
+        abi_call1!(grow, this + Rec806a6b10This::OFFSET_UNK_C);
     }
     platform::write_u8(bits + index as usize, platform::read_u8(bits + index as usize) | 1);
-    platform::write_i32(this + 0x18, platform::read_i32(this + 0x18) + 1);
+    Rec806a6b10This::at(this).set_unk_18(Rec806a6b10This::at(this).unk_18() + 1);
     if !(index >= 0 && index < count) {
         abi_call1!(object_method(this, 0x18), this);
     }
-    platform::read_u32(this + 8) as usize + index as usize * 4
+    Rec806a6b10This::at(this).unk_8() as usize + index as usize * 4
 }
 
 /// Reports whether the `+0x730` word is zero.
@@ -558,23 +559,23 @@ pub unsafe fn react_to_bg_collision_806a72e0(actor: usize) -> u32 {
 /// medium - every offset, guard and store is literal; the role of `value` and of
 /// the `+0x18` notification stays `// unknown:`.
 pub unsafe fn clear_slot_occupancy_806a7cc0(this: usize, value: u32) {
-    let vtable = platform::read_u32(this + 0x0C) as usize;
+    let vtable = Rec806a7cc0This::at(this).unk_c() as usize;
     abi_call4!(
         platform::read_u32(vtable + 0x10) as usize,
-        this + 0x0C,
-        platform::read_u32(this + 4),
+        this + Rec806a7cc0This::OFFSET_UNK_C,
+        (Rec806a7cc0This::at(this).unk_4() as u32),
         value,
         0
     );
-    platform::write_u32(this + 0x18, 0);
+    Rec806a7cc0This::at(this).set_unk_18(0);
 
-    let count = platform::read_i32(this + 4);
-    let capacity = platform::read_i32(this + 0x10);
-    let bits = platform::read_u32(this + 0x14) as usize;
+    let count = Rec806a7cc0This::at(this).unk_4();
+    let capacity = Rec806a7cc0This::at(this).unk_10();
+    let bits = Rec806a7cc0This::at(this).unk_14() as usize;
     let mut index: i32 = 0;
     while index < count {
         if !(index >= 0 && index < capacity) {
-            abi_call1!(platform::read_u32(vtable + 0x18) as usize, this + 0x0C);
+            abi_call1!(platform::read_u32(vtable + 0x18) as usize, this + Rec806a7cc0This::OFFSET_UNK_C);
         }
         platform::write_u8(
             bits + index as usize,
@@ -655,7 +656,7 @@ pub unsafe fn find_ancestor_with_child_806a8360(node: usize) -> usize {
     let mut current = node;
     let mut level = 0;
     while level < 5 {
-        let child = platform::read_u32(current + 0x30) as usize;
+        let child = Rec806a8360Current::at(current).unk_30() as usize;
         if abi_call1!(object_method(child, 0x0C), child) != 0 {
             return current;
         }

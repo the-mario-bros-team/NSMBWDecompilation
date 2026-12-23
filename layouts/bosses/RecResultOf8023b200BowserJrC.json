@@ -1,0 +1,9 @@
+{
+  "name": "RecResultOf8023b200BowserJrC",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":20,"size":4,"type":"u32","name":"unk_14"}
+  ]
+}

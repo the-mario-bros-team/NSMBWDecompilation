@@ -9,6 +9,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{RecW224ReactionParamsA224};
+use crate::game::layouts::{RecDEnTorideKokoopaEffectNames, RecDEnTorideKokoopaUnk754, RecSFStateVirtualIdDEnTorideKokoopaSuperIdNode};
 use crate::bosses::boss::object_method;
 use crate::game::layouts::{DActorMultiState};
 use crate::bosses::boss::actor_method;
@@ -200,7 +202,7 @@ unsafe fn start_knock_off(this: usize) {
 unsafe fn create_jump_effect(this: usize) {
     let base = DBaseActor::at(this);
     let names = DEnTorideKokoopa::at(this).effect_names() as usize;
-    let effect = read_u32(names + 0x04);
+    let effect = RecDEnTorideKokoopaEffectNames::at(names).unk_4();
     if effect != 0 {
         let position = crate::platform::GuestLocal::new([base.pos().x(), base.pos().y(), read_f32(EFFECT_Z)]);
         platform::call5(call::CREATE_EFFECT, effect, 0, position.as_ptr() as u32, 0, 0);
@@ -298,7 +300,7 @@ pub unsafe fn s_f_state_virtual_id_d_en_toride_kokoopa_super_id(this: usize) -> 
     let mut node = this;
     let mut link = 0;
     while link < 5 {
-        let next = read_u32(node + 0x30) as usize;
+        let next = RecSFStateVirtualIdDEnTorideKokoopaSuperIdNode::at(node).unk_30() as usize;
         if platform::call1(object_method(next, 0x0C), next as u32) != 0 {
             return node;
         }
@@ -510,12 +512,12 @@ pub unsafe fn d_en_toride_kokoopa_set_fire_dead(this: usize, other: usize) {
 
     // The death motion record: speed x and y, fall limit, gravity, state and two more words.
     let speed_x = read_u32(W224_REACTION_PARAMS_A224);
-    let speed_y = read_u32(W224_REACTION_PARAMS_A224 + 0x04);
-    let fall_limit = read_u32(W224_REACTION_PARAMS_A224 + 0x08);
-    let accel = read_u32(W224_REACTION_PARAMS_A224 + 0x0C);
-    let death_state = read_u32(W224_REACTION_PARAMS_A224 + 0x10);
-    let word_428 = read_u32(W224_REACTION_PARAMS_A224 + 0x14);
-    let word_42c = read_u32(W224_REACTION_PARAMS_A224 + 0x18);
+    let speed_y = RecW224ReactionParamsA224::at(W224_REACTION_PARAMS_A224).unk_4();
+    let fall_limit = RecW224ReactionParamsA224::at(W224_REACTION_PARAMS_A224).unk_8();
+    let accel = RecW224ReactionParamsA224::at(W224_REACTION_PARAMS_A224).unk_c();
+    let death_state = RecW224ReactionParamsA224::at(W224_REACTION_PARAMS_A224).unk_10();
+    let word_428 = RecW224ReactionParamsA224::at(W224_REACTION_PARAMS_A224).unk_14();
+    let word_42c = RecW224ReactionParamsA224::at(W224_REACTION_PARAMS_A224).unk_18();
 
     let killer_slot = player_no(other);
 
@@ -1976,7 +1978,7 @@ pub unsafe fn d_en_toride_kokoopa_initialize_state_big_jump_st(this: usize) {
 /// body and [`d_en_toride_kokoopa_initialize_state_big_jump_st`] is inferred.
 pub unsafe fn d_en_toride_kokoopa_initialize_state_land_on(this: usize) {
     let names = DEnTorideKokoopa::at(this).unk_754() as usize;
-    let name = read_u32(names + 0x10);
+    let name = RecDEnTorideKokoopaUnk754::at(names).unk_10();
     if name != 0 {
         start_anim(this, name, 1, this + DEnTorideKokoopa::OFFSET_ANIM_RATE);
     }

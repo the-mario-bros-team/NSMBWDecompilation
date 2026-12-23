@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{RecResultOf8023b760ObjRoy};
 use crate::bosses::boss::actor_method;
 use crate::game::layouts::{DActor, DBaseActor, DaObjRoy};
 use crate::game::bases::*;
@@ -406,7 +407,7 @@ pub unsafe fn load_roy_model_80718e80(actor: usize) {
 
     let mut pane_slot = crate::platform::GuestLocal::new( [model]);
     let entry = abi_call2!(0x8023_B760, pane_slot.as_mut_ptr() as u32, crate::platform::rel(0x8080_8380u32));
-    DaObjRoy::at(actor).set_unk_a04(platform::read_u32(entry as usize + 0xC) as u8);
+    DaObjRoy::at(actor).set_unk_a04(RecResultOf8023b760ObjRoy::at(entry as usize).unk_c() as u8);
     abi_call1!(0x8006_90E0, actor + DaObjRoy::OFFSET_ALLOCATOR);
 }
 

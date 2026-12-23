@@ -1,0 +1,10 @@
+{
+  "name": "RecResultOf80162d00BossKoopaJrDemo",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":96,"size":4,"type":"u32","name":"unk_60"},
+    {"offset":864,"size":4,"type":"i32","name":"unk_360"}
+  ]
+}

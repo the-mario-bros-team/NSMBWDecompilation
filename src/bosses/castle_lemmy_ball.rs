@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{Rec80672e20Current, RecResultOf8023b200CastleLemmyBall};
 use crate::bosses::boss::object_method;
 use crate::game::layouts::{DActor, DBaseActor, DaCastleLemmyBall};
 use crate::bosses::boss::actor_method;
@@ -59,7 +60,7 @@ pub unsafe fn da_castle_lemmy_ball_execute_state_fill_air(this: usize) {
         resource[0] = abi_call1!(0x8016_8400, this + DaCastleLemmyBall::OFFSET_MODEL);
         let entry = abi_call2!(0x8023_B200, resource.as_mut_ptr() as usize, crate::platform::rel(0x807E_9EE0u32));
         let value = if entry != 0 {
-            platform::read_u32(entry as usize + 0x0C)
+            RecResultOf8023b200CastleLemmyBall::at(entry as usize).unk_c()
         } else {
             0
         };
@@ -207,7 +208,7 @@ pub unsafe fn da_castle_lemmy_ball_execute_state_fill_air_on_damage(this: usize)
         resource[0] = abi_call1!(0x8016_8400, this + DaCastleLemmyBall::OFFSET_MODEL);
         let entry = abi_call2!(0x8023_B200, resource.as_mut_ptr() as usize, crate::platform::rel(0x807E_9EE0u32));
         let value = if entry != 0 {
-            platform::read_u32(entry as usize + 0x0C)
+            RecResultOf8023b200CastleLemmyBall::at(entry as usize).unk_c()
         } else {
             0
         };
@@ -1301,7 +1302,7 @@ pub unsafe fn find_ancestor_with_child_80672e20(node: usize) -> usize {
     let mut current = node;
     let mut level = 0;
     while level < 5 {
-        let child = platform::read_u32(current + 0x30) as usize;
+        let child = Rec80672e20Current::at(current).unk_30() as usize;
         // observed: Ghidra prints `(**(code **)(*child + 0xc))()` with no
         // arguments; the receiver is the child itself.
         if abi_call1!(object_method(child, 0x0C), child) != 0 {

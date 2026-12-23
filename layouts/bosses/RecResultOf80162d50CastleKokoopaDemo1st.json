@@ -1,0 +1,11 @@
+{
+  "name": "RecResultOf80162d50CastleKokoopaDemo1st",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":492,"size":null,"type":"object","name":"unk_1ec"},
+    {"offset":980,"size":4,"type":"i32","name":"unk_3d4"},
+    {"offset":1032,"size":4,"type":"i32","name":"unk_408"}
+  ]
+}

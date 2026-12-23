@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{Rec806bc410Current};
 use crate::game::layouts::{DActor, DActorState, DBaseActor, DaKoopaFire};
 use crate::game::bases::*;
 
@@ -437,7 +438,7 @@ pub unsafe fn find_ancestor_with_child_806bc410(object: usize) -> usize {
     let mut current = object;
     let mut depth = 0;
     while depth < 5 {
-        let child = platform::read_u32(current + 0x30) as usize;
+        let child = Rec806bc410Current::at(current).unk_30() as usize;
         if vmethod0(child, 0x0C) != 0 {
             return current;
         }

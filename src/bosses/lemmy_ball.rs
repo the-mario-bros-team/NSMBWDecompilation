@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{Rec806c5b80Current, RecGlobal80429e00};
 use crate::bosses::boss::object_method;
 use crate::bosses::boss::actor_method;
 use crate::game::layouts::{DActor, DBaseActor, DaLemmyBall};
@@ -403,8 +404,8 @@ pub unsafe fn da_lemmy_ball_execute_state_fall(actor: usize) {
 
     let height = platform::read_f32(crate::platform::rel(0x807C_B06C)) + DBaseActor::at(actor as usize).pos().y();
     let scene = platform::read_u32(0x8042_9E00) as usize;
-    let floor = platform::read_f32(scene + 0x3C)
-        - platform::read_f32(scene + 0x44);
+    let floor = RecGlobal80429e00::at(scene).unk_3c()
+        - RecGlobal80429e00::at(scene).unk_44();
     if height < floor {
         abi_call1!(0x8016_2510, actor);
     }
@@ -530,7 +531,7 @@ pub unsafe fn get_static_8082c43c_806c5a90() -> u32 {
 pub unsafe fn find_chain_node_806c5b80(node: usize) -> usize {
     let mut current = node;
     loop {
-        let child = platform::read_u32(current + 0x30) as usize;
+        let child = Rec806c5b80Current::at(current).unk_30() as usize;
         if vmethod0(child, 0x0C) != 0 {
             return current;
         }

@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{Rec80c1d430Slot, Rec80c1d550Slot, Rec80c213c0Current, RecDEnTorideKokoopaUnk6a4, RecResultOf80162d50Kamek};
 use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEnBoss, DEnTorideKokoopa, DaEnBossKameck};
 use crate::game::bosses::*;
 
@@ -410,11 +411,11 @@ pub unsafe fn da_en_boss_kameck_execute_state_disappear(actor: usize) {
 
     if DaEnBossKameck::at(actor).phase() == platform::read_i32(crate::platform::rel(0x80C6_011C)) {
         let table = DEnTorideKokoopa::at(actor).unk_6a4() as usize;
-        if platform::read_u32(table + 0x04) != 0 {
+        if RecDEnTorideKokoopaUnk6a4::at(table).unk_4() != 0 {
             DEnBoss::at(actor).set_hit_timer(0);
             platform::call2(0x8016_6110, (actor + DEnTorideKokoopa::OFFSET_MAT_CLR_ANIM) as u32, 0);
         }
-        if platform::read_u32(table + 0x3C) != 0 {
+        if RecDEnTorideKokoopaUnk6a4::at(table).unk_3c() != 0 {
             platform::call2(0x8016_6110, (actor + DEnTorideKokoopa::OFFSET_MAT_CLR_ANIM) as u32, 1);
         }
     }
@@ -553,7 +554,7 @@ pub unsafe fn check_no_nearby_actor_above_point_80c1d350(_unused: u32, point: us
 
         let mut position = crate::platform::GuestLocal::new( [0u32; 2]);
         let mut reject = false;
-        if ((platform::read_f32(cursor + 0xAC) - platform::read_f32(point)) as f64).abs()
+        if ((RecResultOf80162d50Kamek::at(cursor).unk_ac() - platform::read_f32(point)) as f64).abs()
             < radius
         {
             platform::call2(
@@ -612,12 +613,12 @@ pub unsafe fn scan_slots_for_class_x_range_80c1d430(actor: usize, point: usize) 
     let result;
     loop {
         let slot = platform::read_u32(actor + DaEnBossKameck::OFFSET_UNK_E80 + index as usize * 4) as usize;
-        let list = vcall1(slot + 0x394, 0x28, (slot + 0x394) as u32) as usize;
+        let list = vcall1(slot + Rec80c1d430Slot::OFFSET_UNK_394, 0x28, (slot + Rec80c1d430Slot::OFFSET_UNK_394) as u32) as usize;
         let tag = vcall2(list, 0x14, list as u32, crate::platform::rel(0x8082_F7C8));
         if tag != 0
-            && platform::read_f32(slot + 0xAC) <= platform::read_f32(point)
+            && Rec80c1d430Slot::at(slot).unk_ac() <= platform::read_f32(point)
             && platform::read_f32(point)
-                <= platform::read_f32(slot + 0xAC)
+                <= Rec80c1d430Slot::at(slot).unk_ac()
                     + platform::read_f32(crate::platform::rel(0x80C5_7BFC))
                         * platform::call1(crate::platform::rel(0x8071_00C0), slot as u32) as i32 as f32
         {
@@ -680,19 +681,19 @@ pub unsafe fn scan_slots_for_class_box_80c1d550(actor: usize, point: usize) -> u
     let result;
     loop {
         let slot = platform::read_u32(actor + DaEnBossKameck::OFFSET_UNK_E80 + index as usize * 4) as usize;
-        let list = vcall1(slot + 0x394, 0x28, (slot + 0x394) as u32) as usize;
+        let list = vcall1(slot + Rec80c1d550Slot::OFFSET_UNK_394, 0x28, (slot + Rec80c1d550Slot::OFFSET_UNK_394) as u32) as usize;
         let tag = vcall2(list, 0x14, list as u32, crate::platform::rel(0x8082_F788));
         if tag != 0
-            && platform::read_f32(slot + 0xAC) < high_x
+            && Rec80c1d550Slot::at(slot).unk_ac() < high_x
             && low_x
-                < platform::read_f32(slot + 0xAC)
+                < Rec80c1d550Slot::at(slot).unk_ac()
                     + platform::read_f32(crate::platform::rel(0x80C5_7BFC))
                         * platform::call1(crate::platform::rel(0x8071_00C0), slot as u32) as i32 as f32
-            && platform::read_f32(slot + 0xB0)
+            && Rec80c1d550Slot::at(slot).unk_b0()
                 - (platform::read_f32(crate::platform::rel(0x80C5_7BFC))
                     * platform::call1(crate::platform::rel(0x8071_00F0), slot as u32) as i32 as f32)
                 < high_y
-            && low_y < platform::read_f32(slot + 0xB0)
+            && low_y < Rec80c1d550Slot::at(slot).unk_b0()
         {
             result = 0;
             break;
@@ -793,13 +794,13 @@ pub unsafe fn resolve_chain_probe_80c213c0(node: usize) -> usize {
         if chain_probe(current) != 0 {
             return current;
         }
-        current = platform::read_u32(current + 0x30) as usize;
+        current = Rec80c213c0Current::at(current).unk_30() as usize;
         probes += 1;
     }
     if chain_probe(current) != 0 {
         current
     } else {
-        platform::in_frame(crate::platform::rel(0x80C2_13C0u32), || resolve_chain_probe_80c213c0(platform::read_u32(current + 0x30) as usize))
+        platform::in_frame(crate::platform::rel(0x80C2_13C0u32), || resolve_chain_probe_80c213c0(Rec80c213c0Current::at(current).unk_30() as usize))
     }
 }
 

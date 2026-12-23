@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{Rec80c00500This, Rec80c04930Node, RecDaEnBossCastleIggyUnkE80, RecDaEnBossCastleIggyUnkE84, RecResultOf80064610IggyCastle};
 use crate::bosses::boss::object_method;
 use crate::game::layouts::{DActor, DBaseActor, DEn, DEnBoss, DEnTorideKokoopa, DaEnBossCastleIggy};
 use crate::game::bosses::*;
@@ -47,7 +48,7 @@ use crate::game::bosses::*;
 /// internal meaning is inferred.
 pub unsafe fn follow_spawned_actor_with_y_offset_80c00d50(actor: usize) {
     let rider = DaEnBossCastleIggy::at(actor).unk_e80() as usize;
-    DBaseActor::at(actor as usize).pos().set_x(f32::from_bits(platform::read_u32(rider + 0x6E4)));
+    DBaseActor::at(actor as usize).pos().set_x(f32::from_bits(RecDaEnBossCastleIggyUnkE80::at(rider).unk_6e4()));
 
     platform::call1(0x800E_81E0, (actor + DaEnBossCastleIggy::OFFSET_UNK_F5C) as u32);
     let offset = call_f64_f64_u32(
@@ -56,7 +57,7 @@ pub unsafe fn follow_spawned_actor_with_y_offset_80c00d50(actor: usize) {
         (actor + DaEnBossCastleIggy::OFFSET_UNK_EB0) as u32,
     );
 
-    let rider_y = platform::read_f32(rider + 0x6E8);
+    let rider_y = RecDaEnBossCastleIggyUnkE80::at(rider).unk_6e8();
     DBaseActor::at(actor as usize).pos().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(0x80C5_7228))));
     DBaseActor::at(actor as usize).pos().set_y((rider_y as f64 + offset) as f32);
 }
@@ -343,7 +344,7 @@ pub unsafe fn da_en_boss_castle_iggy_execute_state_driving_st(actor: usize) {
     platform::in_frame(crate::platform::rel(0x80C0_0D50u32), || follow_spawned_actor_with_y_offset_80c00d50(actor));
 
     let rider = DaEnBossCastleIggy::at(actor).unk_e80() as usize;
-    if platform::read_u8(rider + 0x6F8) != 0 {
+    if RecDaEnBossCastleIggyUnkE80::at(rider).unk_6f8() != 0 {
         platform::in_frame(crate::platform::rel(0x80C0_0EA0u32), || restart_offset_anim_and_play_sound_566_80c00ea0(actor));
     }
 }
@@ -432,7 +433,7 @@ pub unsafe fn da_en_boss_castle_iggy_execute_state_driving(actor: usize) {
     platform::in_frame(crate::platform::rel(0x80C0_0D50u32), || follow_spawned_actor_with_y_offset_80c00d50(actor));
 
     let rider = DaEnBossCastleIggy::at(actor).unk_e80() as usize;
-    if platform::read_u8(rider + 0x6F8) != 0 {
+    if RecDaEnBossCastleIggyUnkE80::at(rider).unk_6f8() != 0 {
         platform::in_frame(crate::platform::rel(0x80C0_0EA0u32), || restart_offset_anim_and_play_sound_566_80c00ea0(actor));
         vcall2(actor + DaEnBossCastleIggy::OFFSET_VPTR, 0xD4, actor as u32, crate::platform::rel(0x80C6_C9D8));
     }
@@ -562,7 +563,7 @@ pub unsafe fn da_en_boss_castle_iggy_execute_state_funny_action(actor: usize) {
     platform::in_frame(crate::platform::rel(0x80C0_0D50u32), || follow_spawned_actor_with_y_offset_80c00d50(actor));
 
     let rider = DaEnBossCastleIggy::at(actor).unk_e80() as usize;
-    if platform::read_u8(rider + 0x6F8) != 0 {
+    if RecDaEnBossCastleIggyUnkE80::at(rider).unk_6f8() != 0 {
         platform::in_frame(crate::platform::rel(0x80C0_0EA0u32), || restart_offset_anim_and_play_sound_566_80c00ea0(actor));
     }
 
@@ -662,7 +663,7 @@ pub unsafe fn da_en_boss_castle_iggy_execute_state_topple(actor: usize) {
     platform::in_frame(crate::platform::rel(0x80C0_0D50u32), || follow_spawned_actor_with_y_offset_80c00d50(actor));
 
     let rider = DaEnBossCastleIggy::at(actor).unk_e80() as usize;
-    if platform::read_u8(rider + 0x6F8) != 0 {
+    if RecDaEnBossCastleIggyUnkE80::at(rider).unk_6f8() != 0 {
         platform::in_frame(crate::platform::rel(0x80C0_0EA0u32), || restart_offset_anim_and_play_sound_566_80c00ea0(actor));
     }
 
@@ -726,10 +727,10 @@ pub unsafe fn da_en_boss_castle_iggy_initialize_state_upside_down(actor: usize) 
     );
 
     let rider = DaEnBossCastleIggy::at(actor).unk_e84() as usize;
-    platform::write_u8(rider + 0x6EC, 1);
+    RecDaEnBossCastleIggyUnkE84::at(rider).set_unk_6ec(1);
 
     if vcall0(DEnBoss::at(actor).hit_points() as usize, 0x14) != 0 {
-        platform::write_u8(rider + 0x6ED, 1);
+        RecDaEnBossCastleIggyUnkE84::at(rider).set_unk_6ed(1);
     }
 
     DActor::at(actor as usize).set_action_state(1);
@@ -767,7 +768,7 @@ pub unsafe fn da_en_boss_castle_iggy_execute_state_upside_down(actor: usize) {
     platform::in_frame(crate::platform::rel(0x80C0_0D50u32), || follow_spawned_actor_with_y_offset_80c00d50(actor));
 
     let rider = DaEnBossCastleIggy::at(actor).unk_e80() as usize;
-    if platform::read_u8(rider + 0x6F8) != 0 {
+    if RecDaEnBossCastleIggyUnkE80::at(rider).unk_6f8() != 0 {
         platform::in_frame(crate::platform::rel(0x80C0_0EA0u32), || restart_offset_anim_and_play_sound_566_80c00ea0(actor));
     }
 
@@ -800,7 +801,7 @@ pub unsafe fn da_en_boss_castle_iggy_execute_state_upside_down(actor: usize) {
         2 => {
             platform::in_frame(crate::platform::rel(0x80C0_0FF0u32), || spawn_dizzy_effect_80c00ff0(actor));
             let rider2 = DaEnBossCastleIggy::at(actor).unk_e84() as usize;
-            if platform::read_u8(rider2 + 0x791) == 0
+            if RecDaEnBossCastleIggyUnkE84::at(rider2).unk_791() == 0
                 && DEn::at(actor).timer_0() == 0
             {
                 let mut clip = crate::platform::GuestLocal::new(
@@ -908,7 +909,7 @@ pub unsafe fn da_en_boss_castle_iggy_execute_state_demo_awake_end(actor: usize) 
 
             let rider = DaEnBossCastleIggy::at(actor).unk_e84() as usize;
             // observed: `lwzu r12,0x394(r3)`: the object is embedded at `+0x394`.
-            let holder = rider + 0x394;
+            let holder = rider + RecDaEnBossCastleIggyUnkE84::OFFSET_UNK_394;
             let linked = vcall0(holder, 0x28) as usize;
 
             let function = object_method(linked, 0x18);
@@ -918,13 +919,13 @@ pub unsafe fn da_en_boss_castle_iggy_execute_state_demo_awake_end(actor: usize) 
         }
         2 => {
             let rider = DaEnBossCastleIggy::at(actor).unk_e84() as usize;
-            let current = u32_to_f64(platform::read_u8(rider + 0x61C) as u32, crate::platform::rel(0x80C5_7240));
+            let current = u32_to_f64(RecDaEnBossCastleIggyUnkE84::at(rider).unk_61c() as u32, crate::platform::rel(0x80C5_7240));
             let scaled = platform::read_f32(crate::platform::rel(0x80C5_7268)) * (current as f32);
             // `fctiwz` + `lwz`: a signed 32-bit conversion.
             let value = scaled as i32 as u32;
 
-            platform::write_u8(rider + 0x61C, value as u8);
-            platform::call2(0x800B_95B0, (rider + 0x674) as u32, value & 0xFF);
+            RecDaEnBossCastleIggyUnkE84::at(rider).set_unk_61c(value as u8);
+            platform::call2(0x800B_95B0, (rider + RecDaEnBossCastleIggyUnkE84::OFFSET_UNK_674) as u32, value & 0xFF);
         }
         _ => {}
     }
@@ -1002,8 +1003,8 @@ pub unsafe fn da_en_boss_castle_iggy_fun_80_b1_d450(actor: usize) -> u32 {
     let relative_x = best_x - DBaseActor::at(actor as usize).pos().x();
 
     let inside;
-    if platform::read_i32(owner + 0x6DC) == 0 {
-        let mode = platform::read_u32(owner + 0x6E0);
+    if RecDaEnBossCastleIggyUnkE84::at(owner).unk_6dc() == 0 {
+        let mode = RecDaEnBossCastleIggyUnkE84::at(owner).unk_6e0();
         if mode.wrapping_sub(2) < 2 {
             inside = platform::read_f32(crate::platform::rel(0x80C5_7220)) < relative_y
                 && relative_x < platform::read_f32(crate::platform::rel(0x80C5_71F8));
@@ -1014,7 +1015,7 @@ pub unsafe fn da_en_boss_castle_iggy_fun_80_b1_d450(actor: usize) -> u32 {
             inside = false;
         }
     } else {
-        let mode = platform::read_u32(owner + 0x6E0);
+        let mode = RecDaEnBossCastleIggyUnkE84::at(owner).unk_6e0();
         if mode == 0 || mode == 5 {
             inside = platform::read_f32(crate::platform::rel(0x80C5_7220)) < relative_y
                 && platform::read_f32(crate::platform::rel(0x80C5_71F8)) < relative_x;
@@ -1264,19 +1265,19 @@ pub unsafe fn resolve_chain_probe_80c04930(this: usize) -> usize {
     let mut node = this;
     let mut probe = chain_probe(node);
     if probe == 0 {
-        node = platform::read_u32(node + 0x30) as usize;
+        node = Rec80c04930Node::at(node).unk_30() as usize;
         probe = chain_probe(node);
         if probe == 0 {
-            node = platform::read_u32(node + 0x30) as usize;
+            node = Rec80c04930Node::at(node).unk_30() as usize;
             probe = chain_probe(node);
             if probe == 0 {
-                node = platform::read_u32(node + 0x30) as usize;
+                node = Rec80c04930Node::at(node).unk_30() as usize;
                 probe = chain_probe(node);
                 if probe == 0 {
-                    node = platform::read_u32(node + 0x30) as usize;
+                    node = Rec80c04930Node::at(node).unk_30() as usize;
                     probe = chain_probe(node);
                     if probe == 0 {
-                        node = platform::in_frame(crate::platform::rel(0x80C0_4930u32), || resolve_chain_probe_80c04930(platform::read_u32(node + 0x30) as usize));
+                        node = platform::in_frame(crate::platform::rel(0x80C0_4930u32), || resolve_chain_probe_80c04930(Rec80c04930Node::at(node).unk_30() as usize));
                     }
                 }
             }
@@ -1411,10 +1412,10 @@ pub unsafe fn free_when_flagged_80c00380(this: usize, free_it: i32) -> usize {
 /// # Confidence
 /// high - the three stores and the sub-object call are literal.
 pub unsafe fn init_controller_element_80c00500(this: usize) -> usize {
-    platform::write_u32(this + 0x04, 0);
-    platform::write_u32(this + 0x08, 0);
-    platform::write_u32(this, crate::platform::rel(0x80C5_9B90));
-    platform::call1(0x800E_8300, (this + 0x0C) as u32);
+    Rec80c00500This::at(this).set_unk_4(0);
+    Rec80c00500This::at(this).set_unk_8(0);
+    Rec80c00500This::at(this).set_unk_0(crate::platform::rel(0x80C5_9B90));
+    platform::call1(0x800E_8300, (this + Rec80c00500This::OFFSET_UNK_C) as u32);
     this
 }
 
@@ -1523,9 +1524,9 @@ pub unsafe fn spawn_actor_10d_80c00900(actor: usize) {
     let effect =
         platform::call5(0x8006_4610, 0x10D, 0, pos.as_mut_ptr() as u32, 0, 0) as usize;
     DaEnBossCastleIggy::at(actor).set_unk_e84(effect as u32);
-    platform::write_u32(effect + 0x62C, pos[0]);
-    platform::write_u32(effect + 0x630, pos[1]);
-    platform::write_u32(effect + 0x634, pos[2]);
+    RecResultOf80064610IggyCastle::at(effect).set_unk_62c(pos[0]);
+    RecResultOf80064610IggyCastle::at(effect).set_unk_630(pos[1]);
+    RecResultOf80064610IggyCastle::at(effect).set_unk_634(pos[2]);
 }
 
 /// Spawns effect id `0x10C` at the stored position `+0xE94..+0xE9C` and keeps

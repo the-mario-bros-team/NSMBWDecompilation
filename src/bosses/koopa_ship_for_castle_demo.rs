@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{Rec806c0970Current, RecResultOf8023b200KoopaShipForCastleDemo};
 use crate::bosses::boss::object_method;
 use crate::game::layouts::{DBaseActor, DaKoopaShipForCastleDemo};
 use crate::game::bases::*;
@@ -318,7 +319,7 @@ pub unsafe fn copy_peach_bone_matrix_806bfdf0(actor: usize) {
     let value = if bone == 0 {
         0
     } else {
-        platform::read_u32(bone as usize + 0xC)
+        RecResultOf8023b200KoopaShipForCastleDemo::at(bone as usize).unk_c()
     };
     abi_call3!(0x8016_8180, actor + DaKoopaShipForCastleDemo::OFFSET_MODEL, value, actor + DaKoopaShipForCastleDemo::OFFSET_BONE_MTX_A);
 }
@@ -614,7 +615,7 @@ pub unsafe fn destroy_state_object_806c0830(state: usize, free: i32) -> usize {
 pub unsafe fn find_chain_node_806c0970(node: usize) -> usize {
     let mut current = node;
     loop {
-        let child = platform::read_u32(current + 0x30) as usize;
+        let child = Rec806c0970Current::at(current).unk_30() as usize;
         if vmethod0(child, 0x0C) != 0 {
             return current;
         }
@@ -765,7 +766,7 @@ pub unsafe fn copy_jr_bone_matrix_806bfe60(actor: usize) {
     let value = if bone == 0 {
         0
     } else {
-        platform::read_u32(bone as usize + 0xC)
+        RecResultOf8023b200KoopaShipForCastleDemo::at(bone as usize).unk_c()
     };
     abi_call3!(0x8016_8180, actor + DaKoopaShipForCastleDemo::OFFSET_MODEL, value, actor + DaKoopaShipForCastleDemo::OFFSET_BONE_MTX_B);
 }

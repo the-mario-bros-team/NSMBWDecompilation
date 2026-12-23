@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{Rec806aefb0Object};
 use crate::bosses::boss::object_method;
 use crate::game::layouts::{DaKameckMagic};
 use crate::game::bases::*;
@@ -374,7 +375,7 @@ pub unsafe fn compare_name_suffix_806af090(this: usize, mut name: u32) -> bool {
 pub unsafe fn find_ancestor_with_child_806aefb0(mut object: usize) -> usize {
     let mut level = 0;
     while level < 5 {
-        let child = platform::read_u32(object + 0x30) as usize;
+        let child = Rec806aefb0Object::at(object).unk_30() as usize;
         if vmethod0(child, 0xC) != 0 {
             return object;
         }

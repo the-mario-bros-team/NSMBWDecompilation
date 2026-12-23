@@ -1,0 +1,10 @@
+{
+  "name": "RecJuniorClownCarBSlot2dc",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":1528,"size":4,"type":"u32","name":"unk_5f8"},
+    {"offset":1956,"size":4,"type":"i32","name":"unk_7a4"}
+  ]
+}

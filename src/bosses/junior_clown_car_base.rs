@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{RecDEnJrClownBaseInitializeStateFireOwner, RecSFStateVirtualIdDEnJrClownBaseSuperIdParent};
 use crate::bosses::boss::{actor_method, object_method};
 use crate::game::layouts::{DActor, DBaseActor, DEnJrClownBase};
 use crate::game::stage::*;
@@ -480,13 +481,13 @@ pub unsafe fn d_en_jr_clown_base_start_poyon_anim(this: usize) {
 pub unsafe fn s_f_state_virtual_id_d_en_jr_clown_base_super_id(node: usize) -> usize {
     let mut parent = node;
     for _ in 0..4 {
-        let child = read_u32(parent + 0x30) as usize;
+        let child = RecSFStateVirtualIdDEnJrClownBaseSuperIdParent::at(parent).unk_30() as usize;
         if platform::call1(object_method(child, 0x0C), child as u32) != 0 {
             return parent;
         }
         parent = child;
     }
-    let child = read_u32(parent + 0x30) as usize;
+    let child = RecSFStateVirtualIdDEnJrClownBaseSuperIdParent::at(parent).unk_30() as usize;
     if platform::call1(object_method(child, 0x0C), child as u32) == 0 {
         return platform::in_frame(0x800A_7250u32, || s_f_state_virtual_id_d_en_jr_clown_base_super_id(child));
     }
@@ -973,7 +974,7 @@ pub unsafe fn d_en_jr_clown_base_initialize_state_fire(this: usize) {
     DBaseActor::at(this as usize).set_accel(read_f32(W223B_F_ZERO));
 
     let owner = platform::call1(actor_method(this, 0x2DC), this as u32) as usize;
-    let child = read_u32(owner + 0x5F8) as usize;
+    let child = RecDEnJrClownBaseInitializeStateFireOwner::at(owner).unk_5f8() as usize;
     let child_state = platform::call1(object_method(child, 0x14), child as u32);
 
     let set_state = actor_method(this, 0x378);
