@@ -8,6 +8,9 @@
 use crate::game::bases::*;
 
 
+use super::common_ag::*;
+use crate::game::layouts::{DaEndingMain};
+
 /// Ticks the `daYoshiEgg_c` exit timer and dispatches when it reaches zero.
 ///
 /// Decrements `+0x3FC` when non-zero. At exactly 8 it calls `0x800B5150`; at
@@ -278,30 +281,31 @@ pub unsafe fn fn_807a5830(actor: usize, position: usize) {
 /// # Confidence
 /// high - the state ladder, bit masks and helper addresses are explicit.
 pub unsafe fn fn_807a5a00(actor: usize) {
-    let state = platform::read_u32(actor + 0x410);
+    let ding_main = DaEndingMain::at(actor);
+    let state = ding_main.unk_410();
 
     if state == 0 {
         if call0_ret(0x8006_A220) & 1 != 0 {
-            platform::write_u32(actor + 0x410, 1);
+            ding_main.set_unk_410(1);
         }
     } else if state == 1 {
         if call0_ret(0x8006_A220) & 2 != 0 {
             platform::call0(0x800B_51C0);
-            platform::write_u32(actor + 0x410, 2);
+            ding_main.set_unk_410(2);
         }
     } else if state == 2 {
         if call0_ret(0x8006_A220) & 4 != 0 {
             platform::call0(0x800B_51F0);
-            platform::write_u32(actor + 0x410, 3);
+            ding_main.set_unk_410(3);
         }
     } else if state == 3 {
         if call0_ret(0x8006_A220) & 8 != 0 {
             platform::call0(0x800B_5220);
-            platform::write_u32(actor + 0x410, 4);
+            ding_main.set_unk_410(4);
         }
     } else if state == 4 && call0_ret(0x8006_A220) & 0x10 != 0 {
         platform::call0(0x800B_5250);
-        platform::write_u32(actor + 0x410, 5);
+        ding_main.set_unk_410(5);
     }
 }
 
@@ -376,7 +380,7 @@ pub unsafe fn fn_807a57f0(this: usize) -> u32 {
     if flags & 0x10 == 0 {
         return info;
     }
-    platform::call4(0x8010_2260, 8, 3, 2, 1)
+    platform::call4(D_SC_STAGE_SET_NEXT_SCENE, 8, 3, 2, 1)
 }
 
 /// Spawns the next group of course objects from the cursor at `+0x3E8`.
