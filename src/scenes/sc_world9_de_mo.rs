@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DScWorld9DeMo, DScene};
 
 
 /// Constructs the object whose class vtable is `0x8081E718`.
@@ -33,16 +34,18 @@ use crate::game::bases::*;
 /// high - every call and store is explicit; the class identity is
 /// `// unknown:`.
 pub unsafe fn fn_807af9c0(actor: usize) -> usize {
+    let world9_de_mo = DScWorld9DeMo::at(actor);
+    let scene_base = DScene::at(actor);
     // inferred: Ghidra renders the base-constructor call 0x800E19B0 without
     // its `this`; the new object is passed here.
     abi_call1!(0x800E_19B0, actor);
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x8081_E718));
-    platform::write_u32(actor + 0x74, crate::platform::rel(0x8081_E798));
-    platform::write_u32(actor + 0x78, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + 0x7C, crate::platform::rel(0x8081_E7C8));
-    platform::write_u32(actor + 0x80, crate::platform::rel(0x8081_E7E0));
-    platform::write_u32(actor + 0x84, actor as u32);
-    platform::write_u32(actor + 0x88, 0);
+    platform::write_u32(actor + DScene::OFFSET_VPTR, crate::platform::rel(0x8081_E718));
+    world9_de_mo.set_unk_74(crate::platform::rel(0x8081_E798));
+    world9_de_mo.set_unk_78(crate::platform::rel(0x807D_1018));
+    world9_de_mo.set_unk_7c(crate::platform::rel(0x8081_E7C8));
+    world9_de_mo.set_unk_80(crate::platform::rel(0x8081_E7E0));
+    world9_de_mo.set_unk_84(actor as u32);
+    world9_de_mo.set_unk_88(0);
     abi_call4!(
         0x8015_FC90,
         actor + 0x8C,
@@ -50,7 +53,7 @@ pub unsafe fn fn_807af9c0(actor: usize) -> usize {
         actor + 0x7C,
         crate::platform::rel(0x8083_3A20u32)
     );
-    platform::write_u32(actor + 0x74, crate::platform::rel(0x8081_E768));
+    world9_de_mo.set_unk_74(crate::platform::rel(0x8081_E768));
     // unknown: 0x8015F600 constructs a fixed callback table at +0xB0.
     abi_call3!(0x8015_F600, actor + 0xB0, crate::platform::rel(0x8081_E680u32), 10);
     // unknown: 0x802BF3D0 constructs the sub-object at +0xD4.
@@ -59,22 +62,22 @@ pub unsafe fn fn_807af9c0(actor: usize) -> usize {
     let third = platform::read_u32(crate::platform::rel(0x807D_07C8));
     let second = platform::read_u32(crate::platform::rel(0x807D_07C4));
     let first = platform::read_u32(crate::platform::rel(0x807D_07C0));
-    platform::write_u32(actor + 0x134, 0x8035_0078);
-    platform::write_u32(actor + 0x198, first);
-    platform::write_u32(actor + 0x19C, second);
-    platform::write_u32(actor + 0x1A0, first);
-    platform::write_u32(actor + 0x1A4, first);
-    platform::write_u32(actor + 0x1A8, first);
-    platform::write_u32(actor + 0x1AC, first);
-    platform::write_u32(actor + 0x1B0, first);
-    platform::write_u32(actor + 0x1B4, third);
-    platform::write_u32(actor + 0x1B8, first);
+    world9_de_mo.set_unk_134(0x8035_0078);
+    world9_de_mo.set_unk_198(f32::from_bits(first));
+    world9_de_mo.set_unk_19c(f32::from_bits(second));
+    world9_de_mo.set_unk_1a0(f32::from_bits(first));
+    world9_de_mo.set_unk_1a4(f32::from_bits(first));
+    world9_de_mo.set_unk_1a8(f32::from_bits(first));
+    world9_de_mo.set_unk_1ac(f32::from_bits(first));
+    world9_de_mo.set_unk_1b0(f32::from_bits(first));
+    world9_de_mo.set_unk_1b4(f32::from_bits(third));
+    world9_de_mo.set_unk_1b8(f32::from_bits(first));
     // unknown: 0x802BFF30 constructs the sub-object at +0x1BC.
     abi_call1!(0x802B_FF30, actor + 0x1BC);
     let fourth = platform::read_u32(crate::platform::rel(0x807D_07D0));
-    platform::write_u32(actor + 0x11C, platform::read_u32(crate::platform::rel(0x807D_07CC)));
-    platform::write_u32(actor + 0x120, fourth);
-    platform::write_u32(actor + 0x70, (actor + 0xB0) as u32);
+    world9_de_mo.set_unk_11c(f32::from_bits(platform::read_u32(crate::platform::rel(0x807D_07CC))));
+    world9_de_mo.set_unk_120(f32::from_bits(fourth));
+    scene_base.set_unk_70((actor + 0xB0) as u32);
     platform::write_u32(crate::platform::rel(0x8083_3A10), actor as u32);
     actor
 }
@@ -139,6 +142,7 @@ pub unsafe fn fn_807b0280() {
 /// medium - both names, the gate and the vtable slot are literal; the meaning
 /// of the `+0x78` word is inferred from the two layout strings.
 pub unsafe fn fn_807b02d0(this: usize) {
+    let world9_de_mo = DScWorld9DeMo::at(this);
     let manager = platform::read_u32(0x8042_A040);
     if abi_call1!(0x800E_0450, manager) != 0 {
         return;
@@ -149,7 +153,7 @@ pub unsafe fn fn_807b02d0(this: usize) {
     } else {
         crate::platform::rel(0x8083_3C20u32)
     };
-    let vtable = platform::read_u32(this + 0x74) as usize;
+    let vtable = world9_de_mo.unk_74() as usize;
     let method = platform::read_u32(vtable + 0x18) as usize;
     abi_call2!(method, (this + 0x74) as u32, name);
 }
@@ -185,7 +189,8 @@ pub unsafe fn fn_807b02d0(this: usize) {
 /// medium - the mask, both gates and all five calls are literal; the object
 /// roles are inferred from the surrounding screen code.
 pub unsafe fn fn_807b03b0(this: usize) {
-    let source = platform::read_u32(this + 0xC0) as usize;
+    let world9_de_mo = DScWorld9DeMo::at(this);
+    let source = world9_de_mo.unk_c0() as usize;
     if platform::read_u8(source + 0x297) != 0 {
         return;
     }
@@ -202,7 +207,7 @@ pub unsafe fn fn_807b03b0(this: usize) {
     let vtable = platform::read_u32(manager) as usize;
     let method = platform::read_u32(vtable + 0x20) as usize;
     if abi_call2!(method, manager as u32, 0x900) != 0 {
-        let vtable = platform::read_u32(this + 0x74) as usize;
+        let vtable = world9_de_mo.unk_74() as usize;
         let show = platform::read_u32(vtable + 0x18) as usize;
         abi_call2!(show, (this + 0x74) as u32, crate::platform::rel(0x8083_3BE0u32));
     }
@@ -303,7 +308,8 @@ pub unsafe fn fn_807afb30(this: usize, count: u32) -> usize {
 /// high - the `0x8`/`0x4` flag tests, the `0x900` request and the
 /// `0x800B53A0` fallback are literal, mirroring the Wave 168 state twins.
 pub unsafe fn fn_807b00c0(this: usize) {
-    let state = platform::read_u32(this + 0xC0) as usize;
+    let world9_de_mo = DScWorld9DeMo::at(this);
+    let state = world9_de_mo.unk_c0() as usize;
     if platform::read_u8(state + 0x297) != 0 {
         return;
     }
@@ -492,13 +498,14 @@ pub unsafe fn fn_807afef0(this: usize) {
 /// the `+0x74`-relative vtable call follows the established
 /// [`fn_807b02d0`] pattern.
 pub unsafe fn fn_807aff90(this: usize) {
-    let gate_owner = platform::read_u32(this + 0xB8) as usize;
+    let world9_de_mo = DScWorld9DeMo::at(this);
+    let gate_owner = world9_de_mo.unk_b8() as usize;
     if platform::read_u8(gate_owner + 0x2B8) != 0 {
         return;
     }
 
-    if platform::read_u8(this + 0xD0) != 0 {
-        let vtable = platform::read_u32(this + 0x74) as usize;
+    if world9_de_mo.unk_d0() != 0 {
+        let vtable = world9_de_mo.unk_74() as usize;
         let method = platform::read_u32(vtable + 0x18) as usize;
         abi_call2!(method, (this + 0x74) as u32, crate::platform::rel(0x8083_3AA0u32));
         return;
@@ -512,7 +519,7 @@ pub unsafe fn fn_807aff90(this: usize) {
     let system = call0_ret(0x8010_7F10);
     abi_call2!(0x8010_8160, system, 1);
 
-    let vtable = platform::read_u32(this + 0x74) as usize;
+    let vtable = world9_de_mo.unk_74() as usize;
     let method = platform::read_u32(vtable + 0x18) as usize;
     abi_call2!(method, (this + 0x74) as u32, crate::platform::rel(0x8083_3B60u32));
 }
@@ -897,6 +904,7 @@ pub unsafe fn fn_807b13f0(state: usize, free: i32) -> usize {
 /// medium - the dimensions, both rect calls, the nine stores and both virtual
 /// slots are literal; `0x800B54B0`'s result is only tested for non-zero.
 pub unsafe fn fn_807b08b0(this: usize) {
+    let world9_de_mo = DScWorld9DeMo::at(this);
     let mut record = crate::platform::GuestLocal::new( [0u32; 2]); // observed: `undefined4 local_48[2]`
     record[0] = abi_call1!(0x8016_4B20, 1);
 
@@ -926,20 +934,20 @@ pub unsafe fn fn_807b08b0(this: usize) {
     );
 
     let zero = platform::read_f32(crate::platform::rel(0x807D_07C0));
-    platform::write_f32(this + 0x198, zero);
-    platform::write_f32(this + 0x19C, zero);
-    platform::write_u32(this + 0x1A0, platform::read_u32(crate::platform::rel(0x807D_07D4)));
-    platform::write_f32(this + 0x1A4, zero);
-    platform::write_f32(this + 0x1A8, zero);
-    platform::write_f32(this + 0x1AC, zero);
-    platform::write_f32(this + 0x1B0, zero);
-    platform::write_f32(this + 0x1B4, platform::read_f32(crate::platform::rel(0x807D_07C8)));
-    platform::write_f32(this + 0x1B8, zero);
+    world9_de_mo.set_unk_198(zero);
+    world9_de_mo.set_unk_19c(zero);
+    world9_de_mo.set_unk_1a0(f32::from_bits(platform::read_u32(crate::platform::rel(0x807D_07D4))));
+    world9_de_mo.set_unk_1a4(zero);
+    world9_de_mo.set_unk_1a8(zero);
+    world9_de_mo.set_unk_1ac(zero);
+    world9_de_mo.set_unk_1b0(zero);
+    world9_de_mo.set_unk_1b4(platform::read_f32(crate::platform::rel(0x807D_07C8)));
+    world9_de_mo.set_unk_1b8(zero);
 
     abi_call2!(0x802C_0150, this + 0x1BC, record.as_mut_ptr());
-    let vtable = platform::read_u32(this + 0xD4) as usize;
+    let vtable = world9_de_mo.unk_d4() as usize;
     abi_call2!(ptr_at(vtable + 0x28), this + 0xD4, record.as_mut_ptr());
-    let vtable = platform::read_u32(this + 0x134) as usize;
+    let vtable = world9_de_mo.unk_134() as usize;
     abi_call1!(ptr_at(vtable + 0x14), this + 0x134);
     abi_call2!(0x802B_E880, this + 0x134, record.as_mut_ptr());
 }
