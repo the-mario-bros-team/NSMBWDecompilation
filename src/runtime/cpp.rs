@@ -16898,6 +16898,10 @@ pub unsafe fn fn_802d1e20(index: u32, active: u32, token: u32) {
         return;
     }
 
+    // observed 0x802D1E88/1E8C: f31/f30 are the panel words at `+0`/`+4`,
+    // loaded before any store; the 0/1 arm replaces them below.
+    let mut x = platform::read_f32(panel);
+    let mut y = platform::read_f32(panel + 4);
     let panel_width = platform::read_f32(panel + 8);
     let panel_height = platform::read_f32(panel + 0xC);
     let mut submit = 1u32;
@@ -16938,6 +16942,9 @@ pub unsafe fn fn_802d1e20(index: u32, active: u32, token: u32) {
         }
         platform::write_f32(PANEL_SPANS, left);
         platform::write_f32(PANEL_SPANS + 4, top);
+        // observed 0x802D2020/2028: the published origin, loaded before the call.
+        x = origin_x;
+        y = origin_y;
 
         let handle = platform::call3(
             0x802D_3700,
@@ -16986,12 +16993,7 @@ pub unsafe fn fn_802d1e20(index: u32, active: u32, token: u32) {
             platform::write_u8(handle + 0x1B, 0);
             platform::write_u8(handle + 0x1C, 0);
         }
-        // observed 0x802D1E88/1E8C: the two clamped values are the panel words
-        // at `panel + 0` / `panel + 4` (loaded into f31/f30 before the branch),
-        // not the published rectangle.
         let floor = platform::read_f32(SDA2_EDGE_MIN);
-        let mut x = platform::read_f32(panel);
-        let mut y = platform::read_f32(panel + 4);
         if x < floor {
             x = floor;
         }
