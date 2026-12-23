@@ -265,6 +265,7 @@
 //! are `r13 + <negative offset>` in the Ghidra output and appear there as
 //! `unaff_r13`. The concrete value is recovered below.
 
+use crate::game::layouts::{OSAlarm, OSExiControl, OSMessageQueue, OSMutexS, OSPowerCallback, OSThread};
 use crate::platform:: {
     call0, call1, call2, call3, call4, call5, call6, call7, call_u64, read_f32, read_i32, read_u8, read_u16, read_u32, write_f32, write_u8, write_u16, write_u32,
 };
@@ -1509,42 +1510,6 @@ pub unsafe fn exit_runtime() -> !{
 // structures themselves have no symbol in the DOL, so the names are
 // descriptive. All word fields are big-endian 32-bit values and all 64-bit
 // fields are big-endian pairs (high word first).
-/// Thread state (`u16` at `thread + 0x2c8`).
-const THREAD_STATE: usize = 0x2c8;
-/// Thread attribute bits (`u16` at `thread + 0x2ca`); bit 0 means detached.
-const THREAD_ATTR: usize = 0x2ca;
-/// Suspend counter (`i32` at `thread + 0x2cc`).
-const THREAD_SUSPEND: usize = 0x2cc;
-/// Effective priority (`i32` at `thread + 0x2d0`), 0 = highest.
-const THREAD_PRIORITY: usize = 0x2d0;
-/// Base priority (`i32` at `thread + 0x2d4`) requested by the creator.
-const THREAD_BASE_PRIORITY: usize = 0x2d4;
-/// Exit value (`u32` at `thread + 0x2d8`).
-const THREAD_RETVAL: usize = 0x2d8;
-/// Current wait queue (`thread + 0x2dc`): a `{head, tail}` pair.
-const THREAD_QUEUE: usize = 0x2dc;
-/// Queue link to the next thread (`thread + 0x2e0`).
-const THREAD_LINK_NEXT: usize = 0x2e0;
-/// Queue link to the previous thread (`thread + 0x2e4`).
-const THREAD_LINK_PREV: usize = 0x2e4;
-/// Join queue head (`thread + 0x2e8`); the tail lives at `+0x2ec`.
-const THREAD_JOIN_HEAD: usize = 0x2e8;
-/// Join queue tail (`thread + 0x2ec`).
-const THREAD_JOIN_TAIL: usize = 0x2ec;
-/// Mutex this thread is blocked on (`thread + 0x2f0`), 0 when not blocked.
-const THREAD_WAIT_MUTEX: usize = 0x2f0;
-/// Head of the mutexes owned by this thread (`thread + 0x2f4`).
-const THREAD_MUTEX_HEAD: usize = 0x2f4;
-/// Tail of the mutexes owned by this thread (`thread + 0x2f8`).
-const THREAD_MUTEX_TAIL: usize = 0x2f8;
-/// Next thread in the active-thread list (`thread + 0x2fc`).
-const THREAD_ACTIVE_NEXT: usize = 0x2fc;
-/// Previous thread in the active-thread list (`thread + 0x300`).
-const THREAD_ACTIVE_PREV: usize = 0x300;
-/// Stack top recorded by [`create_thread`] (`thread + 0x304`).
-const THREAD_STACK_TOP: usize = 0x304;
-/// Stack base recorded by [`create_thread`] (`thread + 0x308`).
-const THREAD_STACK_BASE: usize = 0x308;
 /// Thread is not running and owns no OS resources (state value 0).
 const STATE_DEAD: u16 = 0;
 /// Thread is ready and sits in a run queue (state value 1).
@@ -1555,40 +1520,16 @@ const STATE_RUNNING: u16 = 2;
 const STATE_WAITING: u16 = 4;
 /// Thread has exited but its control block is still joinable (state value 8).
 const STATE_MORIBUND: u16 = 8;
-/// Alarm callback (`u32` at `alarm + 0x00`); 0 means "not armed".
-const ALARM_HANDLER: usize = 0x00;
 /// Absolute deadline (`u64` at `alarm + 0x08`).
 const ALARM_DEADLINE: usize = 0x08;
-/// Previous alarm (`alarm + 0x10`).
-const ALARM_PREV: usize = 0x10;
-/// Next alarm (`alarm + 0x14`).
-const ALARM_NEXT: usize = 0x14;
 /// Period in ticks (`u64` at `alarm + 0x18`); 0 means one-shot.
 const ALARM_PERIOD: usize = 0x18;
 /// Reference start time for a periodic alarm (`u64` at `alarm + 0x20`).
 const ALARM_START: usize = 0x20;
-/// Wait queue of threads blocked on the mutex (`mutex + 0x00`).
-const MUTEX_QUEUE: usize = 0x00;
-/// Owning thread (`mutex + 0x08`), 0 when free.
-const MUTEX_OWNER: usize = 0x08;
-/// Recursive acquisition count (`mutex + 0x0c`).
-const MUTEX_COUNT: usize = 0x0c;
-/// Next mutex in the owner's owned-list (`mutex + 0x10`).
-const MUTEX_NEXT: usize = 0x10;
-/// Previous mutex in the owner's owned-list (`mutex + 0x14`).
-const MUTEX_PREV: usize = 0x14;
 /// Queue of threads waiting to send (`queue + 0x00`).
 const MQ_SEND_QUEUE: usize = 0x00;
 /// Queue of threads waiting to receive (`queue + 0x08`).
 const MQ_RECEIVE_QUEUE: usize = 0x08;
-/// Ring buffer base (`queue + 0x10`).
-const MQ_BUFFER: usize = 0x10;
-/// Ring capacity in messages (`queue + 0x14`).
-const MQ_CAPACITY: usize = 0x14;
-/// Index of the oldest message (`queue + 0x18`).
-const MQ_FIRST: usize = 0x18;
-/// Number of queued messages (`queue + 0x1c`).
-const MQ_USED: usize = 0x1c;
 /// Address of the currently running thread, `0` when the idle context runs.
 const CURRENT_THREAD: usize = 0x8000_00e4;
 /// Head of the doubly linked list of all live threads.
@@ -1674,18 +1615,18 @@ unsafe fn write_u64(addr: usize, value: u64) {
 /// # Safety
 /// `thread` must be linked into a valid queue and its links must be coherent.
 unsafe fn queue_unlink_raw(thread: usize) {
-    let queue = read_u32(thread + THREAD_QUEUE) as usize;
-    let next = read_u32(thread + THREAD_LINK_NEXT) as usize;
-    let prev = read_u32(thread + THREAD_LINK_PREV) as usize;
+    let queue = OSThread::at(thread).queue() as usize;
+    let next = OSThread::at(thread).link_next() as usize;
+    let prev = OSThread::at(thread).link_prev() as usize;
     if next == 0 {
         write_u32(queue + 4, prev as u32);
     } else {
-        write_u32(next + THREAD_LINK_PREV, prev as u32);
+        OSThread::at(next).set_link_prev(prev as u32);
     }
     if prev == 0 {
         write_u32(queue, next as u32);
     } else {
-        write_u32(prev + THREAD_LINK_NEXT, next as u32);
+        OSThread::at(prev).set_link_next(next as u32);
     }
 }
 
@@ -1703,10 +1644,10 @@ unsafe fn queue_push_tail(queue: usize, thread: usize) {
     if tail == 0 {
         write_u32(queue, thread as u32);
     } else {
-        write_u32(tail + THREAD_LINK_NEXT, thread as u32);
+        OSThread::at(tail).set_link_next(thread as u32);
     }
-    write_u32(thread + THREAD_LINK_PREV, tail as u32);
-    write_u32(thread + THREAD_LINK_NEXT, 0);
+    OSThread::at(thread).set_link_prev(tail as u32);
+    OSThread::at(thread).set_link_next(0);
     write_u32(queue + 4, thread as u32);
 }
 
@@ -1721,23 +1662,23 @@ unsafe fn queue_push_tail(queue: usize, thread: usize) {
 /// `queue` must be a valid `{head, tail}` pair and `thread` must not already
 /// be linked.
 unsafe fn queue_insert_desc(queue: usize, thread: usize) {
-    let priority = read_i32(thread + THREAD_PRIORITY);
+    let priority = OSThread::at(thread).priority();
     let mut cursor = read_u32(queue) as usize;
-    while cursor != 0 && read_i32(cursor + THREAD_PRIORITY) <= priority {
-        cursor = read_u32(cursor + THREAD_LINK_NEXT) as usize;
+    while cursor != 0 && OSThread::at(cursor).priority() <= priority {
+        cursor = OSThread::at(cursor).link_next() as usize;
     }
     if cursor == 0 {
         queue_push_tail(queue, thread);
         return;
     }
-    let prev = read_u32(cursor + THREAD_LINK_PREV) as usize;
-    write_u32(thread + THREAD_LINK_NEXT, cursor as u32);
-    write_u32(thread + THREAD_LINK_PREV, prev as u32);
-    write_u32(cursor + THREAD_LINK_PREV, thread as u32);
+    let prev = OSThread::at(cursor).link_prev() as usize;
+    OSThread::at(thread).set_link_next(cursor as u32);
+    OSThread::at(thread).set_link_prev(prev as u32);
+    OSThread::at(cursor).set_link_prev(thread as u32);
     if prev == 0 {
         write_u32(queue, thread as u32);
     } else {
-        write_u32(prev + THREAD_LINK_NEXT, thread as u32);
+        OSThread::at(prev).set_link_next(thread as u32);
     }
 }
 
@@ -1752,14 +1693,14 @@ unsafe fn queue_insert_desc(queue: usize, thread: usize) {
 unsafe fn active_list_append(thread: usize) {
     let tail = read_u32(ACTIVE_THREAD_TAIL) as usize;
     let head = if tail != 0 {
-        write_u32(tail + THREAD_ACTIVE_NEXT, thread as u32);
+        OSThread::at(tail).set_active_next(thread as u32);
         read_u32(ACTIVE_THREAD_HEAD)
     } else {
         thread as u32
     };
     write_u32(ACTIVE_THREAD_HEAD, head);
-    write_u32(thread + THREAD_ACTIVE_PREV, tail as u32);
-    write_u32(thread + THREAD_ACTIVE_NEXT, 0);
+    OSThread::at(thread).set_active_prev(tail as u32);
+    OSThread::at(thread).set_active_next(0);
     write_u32(ACTIVE_THREAD_TAIL, thread as u32);
 }
 
@@ -1772,17 +1713,17 @@ unsafe fn active_list_append(thread: usize) {
 /// # Safety
 /// `thread` must currently be linked into the active-thread list.
 unsafe fn active_list_remove(thread: usize) {
-    let next = read_u32(thread + THREAD_ACTIVE_NEXT) as usize;
-    let prev = read_u32(thread + THREAD_ACTIVE_PREV) as usize;
+    let next = OSThread::at(thread).active_next() as usize;
+    let prev = OSThread::at(thread).active_prev() as usize;
     let tail = if next != 0 {
-        write_u32(next + THREAD_ACTIVE_PREV, prev as u32);
+        OSThread::at(next).set_active_prev(prev as u32);
         read_u32(ACTIVE_THREAD_TAIL)
     } else {
         prev as u32
     };
     write_u32(ACTIVE_THREAD_TAIL, tail);
     let head = if prev != 0 {
-        write_u32(prev + THREAD_ACTIVE_NEXT, next as u32);
+        OSThread::at(prev).set_active_next(next as u32);
         read_u32(ACTIVE_THREAD_HEAD)
     } else {
         next as u32
@@ -1869,38 +1810,38 @@ pub unsafe fn insert_alarm(alarm: usize, deadline: u64, handler: usize) {
             deadline = start.wrapping_add(period.wrapping_mul(elapsed_periods.wrapping_add(1)));
         }
     }
-    write_u32(alarm + ALARM_HANDLER, handler as u32);
+    OSAlarm::at(alarm).set_handler(handler as u32);
     write_u64(alarm + ALARM_DEADLINE, deadline);
     let mut cursor = read_u32(sda(ALARM_HEAD)) as usize;
     loop {
         if cursor == 0 {
-            write_u32(alarm + ALARM_NEXT, 0);
+            OSAlarm::at(alarm).set_next(0);
             let tail = read_u32(sda(ALARM_TAIL)) as usize;
             write_u32(sda(ALARM_TAIL), alarm as u32);
-            write_u32(alarm + ALARM_PREV, tail as u32);
+            OSAlarm::at(alarm).set_prev(tail as u32);
             if tail == 0 {
                 write_u32(sda(ALARM_TAIL), alarm as u32);
                 write_u32(sda(ALARM_HEAD), alarm as u32);
                 arm_decrementer(deadline);
             } else {
-                write_u32(tail + ALARM_NEXT, alarm as u32);
+                OSAlarm::at(tail).set_next(alarm as u32);
             }
             return;
         }
         if deadline < read_u64(cursor + ALARM_DEADLINE) {
-            let prev = read_u32(cursor + ALARM_PREV) as usize;
-            write_u32(alarm + ALARM_PREV, prev as u32);
-            write_u32(cursor + ALARM_PREV, alarm as u32);
-            write_u32(alarm + ALARM_NEXT, cursor as u32);
+            let prev = OSAlarm::at(cursor).prev() as usize;
+            OSAlarm::at(alarm).set_prev(prev as u32);
+            OSAlarm::at(cursor).set_prev(alarm as u32);
+            OSAlarm::at(alarm).set_next(cursor as u32);
             if prev == 0 {
                 write_u32(sda(ALARM_HEAD), alarm as u32);
                 arm_decrementer(deadline);
             } else {
-                write_u32(prev + ALARM_NEXT, alarm as u32);
+                OSAlarm::at(prev).set_next(alarm as u32);
             }
             return;
         }
-        cursor = read_u32(cursor + ALARM_NEXT) as usize;
+        cursor = OSAlarm::at(cursor).next() as usize;
     }
 }
 
@@ -1967,16 +1908,16 @@ pub unsafe fn set_alarm(alarm: usize, duration: u64, handler: usize) {
 /// high for the unlink and re-arm; medium for the name.
 pub unsafe fn cancel_alarm(alarm: usize) {
     let was_enabled = disable_interrupts();
-    if read_u32(alarm + ALARM_HANDLER) == 0 {
+    if OSAlarm::at(alarm).handler() == 0 {
         restore_interrupts(was_enabled);
         return;
     }
-    let prev = read_u32(alarm + ALARM_PREV) as usize;
-    let next = read_u32(alarm + ALARM_NEXT) as usize;
+    let prev = OSAlarm::at(alarm).prev() as usize;
+    let next = OSAlarm::at(alarm).next() as usize;
     if next == 0 {
         write_u32(sda(ALARM_TAIL), prev as u32);
     } else {
-        write_u32(next + ALARM_PREV, prev as u32);
+        OSAlarm::at(next).set_prev(prev as u32);
     }
     if prev == 0 {
         write_u32(sda(ALARM_HEAD), next as u32);
@@ -1984,9 +1925,9 @@ pub unsafe fn cancel_alarm(alarm: usize) {
             arm_decrementer(read_u64(next + ALARM_DEADLINE));
         }
     } else {
-        write_u32(prev + ALARM_NEXT, next as u32);
+        OSAlarm::at(prev).set_next(next as u32);
     }
-    write_u32(alarm + ALARM_HANDLER, 0);
+    OSAlarm::at(alarm).set_handler(0);
     restore_interrupts(was_enabled);
 }
 
@@ -2019,10 +1960,10 @@ pub unsafe fn cancel_alarm(alarm: usize) {
 pub unsafe fn init_message_queue(queue: usize, buffer: usize, capacity: u32) {
     init_thread_queue(queue + MQ_SEND_QUEUE);
     init_thread_queue(queue + MQ_RECEIVE_QUEUE);
-    write_u32(queue + MQ_BUFFER, buffer as u32);
-    write_u32(queue + MQ_CAPACITY, capacity);
-    write_u32(queue + MQ_FIRST, 0);
-    write_u32(queue + MQ_USED, 0);
+    OSMessageQueue::at(queue).set_buffer(buffer as u32);
+    OSMessageQueue::at(queue).set_capacity(capacity);
+    OSMessageQueue::at(queue).set_first(0);
+    OSMessageQueue::at(queue).set_used(0);
 }
 
 /// Enqueues one message, optionally blocking while the ring is full.
@@ -2057,13 +1998,13 @@ pub unsafe fn init_message_queue(queue: usize, buffer: usize, capacity: u32) {
 pub unsafe fn jam_message(queue: usize, message: u32, flags: u32) -> u32 {
     let was_enabled = disable_interrupts();
     loop {
-        let capacity = read_u32(queue + MQ_CAPACITY);
-        let used = read_u32(queue + MQ_USED);
+        let capacity = OSMessageQueue::at(queue).capacity();
+        let used = OSMessageQueue::at(queue).used();
         if used < capacity {
-            let slot = read_u32(queue + MQ_FIRST).wrapping_add(used) % capacity;
-            let buffer = read_u32(queue + MQ_BUFFER) as usize;
+            let slot = OSMessageQueue::at(queue).first().wrapping_add(used) % capacity;
+            let buffer = OSMessageQueue::at(queue).buffer() as usize;
             write_u32(buffer + slot as usize * 4, message);
-            write_u32(queue + MQ_USED, used + 1);
+            OSMessageQueue::at(queue).set_used(used + 1);
             wake_all(queue + MQ_RECEIVE_QUEUE);
             restore_interrupts(was_enabled);
             return 1;
@@ -2107,22 +2048,22 @@ pub unsafe fn jam_message(queue: usize, message: u32, flags: u32) -> u32 {
 pub unsafe fn receive_message(queue: usize, out: usize, flags: u32) -> u32 {
     let was_enabled = disable_interrupts();
     loop {
-        let used = read_u32(queue + MQ_USED);
+        let used = OSMessageQueue::at(queue).used();
         if used != 0 {
-            let first = read_u32(queue + MQ_FIRST);
-            let buffer = read_u32(queue + MQ_BUFFER) as usize;
+            let first = OSMessageQueue::at(queue).first();
+            let buffer = OSMessageQueue::at(queue).buffer() as usize;
             if out != 0 {
                 write_u32(out, read_u32(buffer + first as usize * 4));
             }
-            let capacity = read_u32(queue + MQ_CAPACITY);
-            write_u32(queue + MQ_USED, used - 1);
+            let capacity = OSMessageQueue::at(queue).capacity();
+            OSMessageQueue::at(queue).set_used(used - 1);
             // observed: signed `divw`/`mullw`/`subf`; `divw` by zero gives -1
             // for a negative dividend, 0 otherwise (no trap).
             let next = (first as i32).wrapping_add(1);
             let quotient = next
                 .checked_div(capacity as i32)
                 .unwrap_or(if next < 0 { -1 } else { 0 });
-            write_u32(queue + MQ_FIRST, next.wrapping_sub(quotient.wrapping_mul(capacity as i32)) as u32);
+            OSMessageQueue::at(queue).set_first(next.wrapping_sub(quotient.wrapping_mul(capacity as i32)) as u32);
             wake_all(queue + MQ_SEND_QUEUE);
             restore_interrupts(was_enabled);
             return 1;
@@ -2161,9 +2102,9 @@ pub unsafe fn receive_message(queue: usize, out: usize, flags: u32) -> u32 {
 /// # Confidence
 /// high.
 pub unsafe fn init_mutex(mutex: usize) {
-    init_thread_queue(mutex + MUTEX_QUEUE);
-    write_u32(mutex + MUTEX_OWNER, 0);
-    write_u32(mutex + MUTEX_COUNT, 0);
+    init_thread_queue(mutex + OSMutexS::OFFSET_QUEUE);
+    OSMutexS::at(mutex).set_owner(0);
+    OSMutexS::at(mutex).set_count(0);
 }
 
 /// Acquires a mutex, blocking while another thread owns it.
@@ -2197,31 +2138,31 @@ pub unsafe fn lock_mutex(mutex: usize) {
     let was_enabled = disable_interrupts();
     let thread = current_thread();
     loop {
-        let owner = read_u32(mutex + MUTEX_OWNER);
+        let owner = OSMutexS::at(mutex).owner();
         if owner == 0 {
-            write_u32(mutex + MUTEX_OWNER, thread as u32);
-            write_u32(mutex + MUTEX_COUNT, read_u32(mutex + MUTEX_COUNT) + 1);
-            let tail = read_u32(thread + THREAD_MUTEX_TAIL) as usize;
+            OSMutexS::at(mutex).set_owner(thread as u32);
+            OSMutexS::at(mutex).set_count(OSMutexS::at(mutex).count() + 1);
+            let tail = OSThread::at(thread as usize).mutex_tail() as usize;
             if tail == 0 {
-                write_u32(thread + THREAD_MUTEX_HEAD, mutex as u32);
+                OSThread::at(thread as usize).set_mutex_head(mutex as u32);
             } else {
-                write_u32(tail + MUTEX_NEXT, mutex as u32);
+                OSMutexS::at(tail).set_next(mutex as u32);
             }
-            write_u32(mutex + MUTEX_PREV, tail as u32);
-            write_u32(mutex + MUTEX_NEXT, 0);
-            write_u32(thread + THREAD_MUTEX_TAIL, mutex as u32);
+            OSMutexS::at(mutex).set_prev(tail as u32);
+            OSMutexS::at(mutex).set_next(0);
+            OSThread::at(thread as usize).set_mutex_tail(mutex as u32);
             restore_interrupts(was_enabled);
             return;
         }
         if owner == thread as u32 {
-            write_u32(mutex + MUTEX_COUNT, read_u32(mutex + MUTEX_COUNT) + 1);
+            OSMutexS::at(mutex).set_count(OSMutexS::at(mutex).count() + 1);
             restore_interrupts(was_enabled);
             return;
         }
-        write_u32(thread + THREAD_WAIT_MUTEX, mutex as u32);
-        lower_thread_priority(owner as usize, read_i32(thread + THREAD_PRIORITY));
-        sleep_thread(mutex + MUTEX_QUEUE);
-        write_u32(thread + THREAD_WAIT_MUTEX, 0);
+        OSThread::at(thread as usize).set_wait_mutex(mutex as u32);
+        lower_thread_priority(owner as usize, OSThread::at(thread as usize).priority());
+        sleep_thread(mutex + OSMutexS::OFFSET_QUEUE);
+        OSThread::at(thread as usize).set_wait_mutex(0);
     }
 }
 
@@ -2255,28 +2196,28 @@ pub unsafe fn lock_mutex(mutex: usize) {
 pub unsafe fn unlock_mutex(mutex: usize) {
     let was_enabled = disable_interrupts();
     let thread = current_thread();
-    if read_u32(mutex + MUTEX_OWNER) == thread as u32 {
-        let count = read_u32(mutex + MUTEX_COUNT).wrapping_sub(1);
-        write_u32(mutex + MUTEX_COUNT, count);
+    if OSMutexS::at(mutex).owner() == thread as u32 {
+        let count = OSMutexS::at(mutex).count().wrapping_sub(1);
+        OSMutexS::at(mutex).set_count(count);
         if count == 0 {
-            let next = read_u32(mutex + MUTEX_NEXT) as usize;
-            let prev = read_u32(mutex + MUTEX_PREV) as usize;
+            let next = OSMutexS::at(mutex).next() as usize;
+            let prev = OSMutexS::at(mutex).prev() as usize;
             if next == 0 {
-                write_u32(thread + THREAD_MUTEX_TAIL, prev as u32);
+                OSThread::at(thread as usize).set_mutex_tail(prev as u32);
             } else {
-                write_u32(next + MUTEX_PREV, prev as u32);
+                OSMutexS::at(next).set_prev(prev as u32);
             }
             if prev == 0 {
-                write_u32(thread + THREAD_MUTEX_HEAD, next as u32);
+                OSThread::at(thread as usize).set_mutex_head(next as u32);
             } else {
-                write_u32(prev + MUTEX_NEXT, next as u32);
+                OSMutexS::at(prev).set_next(next as u32);
             }
-            write_u32(mutex + MUTEX_OWNER, 0);
-            if read_i32(thread + THREAD_PRIORITY) < read_i32(thread + THREAD_BASE_PRIORITY) {
+            OSMutexS::at(mutex).set_owner(0);
+            if OSThread::at(thread as usize).priority() < OSThread::at(thread as usize).base_priority() {
                 let priority = priority_from_mutexes(thread);
-                write_u32(thread + THREAD_PRIORITY, priority as u32);
+                OSThread::at(thread as usize).set_priority((priority as u32) as i32);
             }
-            wake_all(mutex + MUTEX_QUEUE);
+            wake_all(mutex + OSMutexS::OFFSET_QUEUE);
         }
     }
     restore_interrupts(was_enabled);
@@ -2307,22 +2248,22 @@ pub unsafe fn try_lock_mutex(mutex: usize) -> u32 {
     let was_enabled = disable_interrupts();
     let thread = current_thread();
     let mut result = 0;
-    let owner = read_u32(mutex + MUTEX_OWNER);
+    let owner = OSMutexS::at(mutex).owner();
     if owner == 0 {
-        write_u32(mutex + MUTEX_OWNER, thread as u32);
-        write_u32(mutex + MUTEX_COUNT, read_u32(mutex + MUTEX_COUNT) + 1);
-        let tail = read_u32(thread + THREAD_MUTEX_TAIL) as usize;
+        OSMutexS::at(mutex).set_owner(thread as u32);
+        OSMutexS::at(mutex).set_count(OSMutexS::at(mutex).count() + 1);
+        let tail = OSThread::at(thread as usize).mutex_tail() as usize;
         if tail == 0 {
-            write_u32(thread + THREAD_MUTEX_HEAD, mutex as u32);
+            OSThread::at(thread as usize).set_mutex_head(mutex as u32);
         } else {
-            write_u32(tail + MUTEX_NEXT, mutex as u32);
+            OSMutexS::at(tail).set_next(mutex as u32);
         }
-        write_u32(mutex + MUTEX_PREV, tail as u32);
-        write_u32(mutex + MUTEX_NEXT, 0);
-        write_u32(thread + THREAD_MUTEX_TAIL, mutex as u32);
+        OSMutexS::at(mutex).set_prev(tail as u32);
+        OSMutexS::at(mutex).set_next(0);
+        OSThread::at(thread as usize).set_mutex_tail(mutex as u32);
         result = 1;
     } else if owner == thread as u32 {
-        write_u32(mutex + MUTEX_COUNT, read_u32(mutex + MUTEX_COUNT) + 1);
+        OSMutexS::at(mutex).set_count(OSMutexS::at(mutex).count() + 1);
         result = 1;
     }
     restore_interrupts(was_enabled);
@@ -2362,32 +2303,32 @@ pub unsafe fn try_lock_mutex(mutex: usize) -> u32 {
 pub unsafe fn wait_condition(condition: usize, mutex: usize) {
     let was_enabled = disable_interrupts();
     let thread = current_thread();
-    if read_u32(mutex + MUTEX_OWNER) == thread as u32 {
-        let next = read_u32(mutex + MUTEX_NEXT) as usize;
-        let count = read_u32(mutex + MUTEX_COUNT);
-        let prev = read_u32(mutex + MUTEX_PREV) as usize;
-        write_u32(mutex + MUTEX_COUNT, 0);
+    if OSMutexS::at(mutex).owner() == thread as u32 {
+        let next = OSMutexS::at(mutex).next() as usize;
+        let count = OSMutexS::at(mutex).count();
+        let prev = OSMutexS::at(mutex).prev() as usize;
+        OSMutexS::at(mutex).set_count(0);
         if next == 0 {
-            write_u32(thread + THREAD_MUTEX_TAIL, prev as u32);
+            OSThread::at(thread as usize).set_mutex_tail(prev as u32);
         } else {
-            write_u32(next + MUTEX_PREV, prev as u32);
+            OSMutexS::at(next).set_prev(prev as u32);
         }
         if prev == 0 {
-            write_u32(thread + THREAD_MUTEX_HEAD, next as u32);
+            OSThread::at(thread as usize).set_mutex_head(next as u32);
         } else {
-            write_u32(prev + MUTEX_NEXT, next as u32);
+            OSMutexS::at(prev).set_next(next as u32);
         }
-        write_u32(mutex + MUTEX_OWNER, 0);
-        if read_i32(thread + THREAD_PRIORITY) < read_i32(thread + THREAD_BASE_PRIORITY) {
+        OSMutexS::at(mutex).set_owner(0);
+        if OSThread::at(thread as usize).priority() < OSThread::at(thread as usize).base_priority() {
             let priority = priority_from_mutexes(thread);
-            write_u32(thread + THREAD_PRIORITY, priority as u32);
+            OSThread::at(thread as usize).set_priority((priority as u32) as i32);
         }
         scheduler_lock();
-        wake_all(mutex + MUTEX_QUEUE);
+        wake_all(mutex + OSMutexS::OFFSET_QUEUE);
         scheduler_unlock();
         sleep_thread(condition);
         lock_mutex(mutex);
-        write_u32(mutex + MUTEX_COUNT, count);
+        OSMutexS::at(mutex).set_count(count);
     }
     restore_interrupts(was_enabled);
 }
@@ -2510,14 +2451,14 @@ pub unsafe fn scheduler_unlock() -> u32 {
 /// # Confidence
 /// high.
 pub unsafe fn run_queue_remove(thread: usize) {
-    let queue = read_u32(thread + THREAD_QUEUE) as usize;
+    let queue = OSThread::at(thread).queue() as usize;
     queue_unlink_raw(thread);
     if read_u32(queue) == 0 {
-        let priority = read_i32(thread + THREAD_PRIORITY) as u32;
+        let priority = OSThread::at(thread).priority() as u32;
         let mask = read_u32(sda(READY_MASK));
         write_u32(sda(READY_MASK), mask & !(1u32 << (31 - priority)));
     }
-    write_u32(thread + THREAD_QUEUE, 0);
+    OSThread::at(thread).set_queue(0);
 }
 
 /// Recomputes a thread's effective priority from its owned mutexes.
@@ -2543,17 +2484,17 @@ pub unsafe fn run_queue_remove(thread: usize) {
 /// # Confidence
 /// high.
 pub unsafe fn priority_from_mutexes(thread: usize) -> i32 {
-    let mut best = read_i32(thread + THREAD_BASE_PRIORITY);
-    let mut mutex = read_u32(thread + THREAD_MUTEX_HEAD) as usize;
+    let mut best = OSThread::at(thread).base_priority();
+    let mut mutex = OSThread::at(thread).mutex_head() as usize;
     while mutex != 0 {
-        let waiter = read_u32(mutex + MUTEX_QUEUE) as usize;
+        let waiter = OSMutexS::at(mutex).queue() as usize;
         if waiter != 0 {
-            let priority = read_i32(waiter + THREAD_PRIORITY);
+            let priority = OSThread::at(waiter).priority();
             if priority < best {
                 best = priority;
             }
         }
-        mutex = read_u32(mutex + MUTEX_NEXT) as usize;
+        mutex = OSMutexS::at(mutex).next() as usize;
     }
     best
 }
@@ -2587,12 +2528,12 @@ pub unsafe fn priority_from_mutexes(thread: usize) -> i32 {
 /// # Confidence
 /// high for the three state branches; medium for the return-value role.
 pub unsafe fn change_thread_priority(thread: usize, priority: i32) -> usize {
-    match read_u16(thread + THREAD_STATE) {
+    match OSThread::at(thread).state() {
         STATE_READY => {
             run_queue_remove(thread);
-            write_u32(thread + THREAD_PRIORITY, priority as u32);
+            OSThread::at(thread).set_priority((priority as u32) as i32);
             let queue = run_queue(priority as u32);
-            write_u32(thread + THREAD_QUEUE, queue as u32);
+            OSThread::at(thread).set_queue(queue as u32);
             queue_push_tail(queue, thread);
             ready_set(priority as u32);
             write_u32(sda(RESCHEDULE_FLAG), 1);
@@ -2600,19 +2541,19 @@ pub unsafe fn change_thread_priority(thread: usize, priority: i32) -> usize {
         }
         STATE_WAITING => {
             queue_unlink_raw(thread);
-            write_u32(thread + THREAD_PRIORITY, priority as u32);
-            let queue = read_u32(thread + THREAD_QUEUE) as usize;
+            OSThread::at(thread).set_priority((priority as u32) as i32);
+            let queue = OSThread::at(thread).queue() as usize;
             queue_insert_desc(queue, thread);
-            let wait_mutex = read_u32(thread + THREAD_WAIT_MUTEX) as usize;
+            let wait_mutex = OSThread::at(thread).wait_mutex() as usize;
             if wait_mutex != 0 {
-                read_u32(wait_mutex + MUTEX_OWNER) as usize
+                OSMutexS::at(wait_mutex).owner() as usize
             } else {
                 0
             }
         }
         STATE_RUNNING => {
             write_u32(sda(RESCHEDULE_FLAG), 1);
-            write_u32(thread + THREAD_PRIORITY, priority as u32);
+            OSThread::at(thread).set_priority((priority as u32) as i32);
             0
         }
         _ => 0,
@@ -2644,10 +2585,10 @@ pub unsafe fn change_thread_priority(thread: usize, priority: i32) -> usize {
 /// high.
 pub unsafe fn lower_thread_priority(mut thread: usize, priority: i32) {
     loop {
-        if read_i32(thread + THREAD_SUSPEND) > 0 {
+        if OSThread::at(thread).suspend() > 0 {
             return;
         }
-        if read_i32(thread + THREAD_PRIORITY) <= priority {
+        if OSThread::at(thread).priority() <= priority {
             return;
         }
         thread = change_thread_priority(thread, priority);
@@ -2700,20 +2641,20 @@ pub unsafe fn dispatch_threads(force: u32) -> usize {
         return 0;
     }
     if current != 0 {
-        if read_u16(current + THREAD_STATE) == STATE_RUNNING {
+        if OSThread::at(current as usize).state() == STATE_RUNNING {
             let mask = read_u32(sda(READY_MASK));
-            if force == 0 && read_i32(current + THREAD_PRIORITY) <= mask.leading_zeros() as i32 {
+            if force == 0 && OSThread::at(current as usize).priority() <= mask.leading_zeros() as i32 {
                 return 0;
             }
-            write_u16(current + THREAD_STATE, STATE_READY);
-            let priority = read_i32(current + THREAD_PRIORITY);
+            OSThread::at(current as usize).set_state(STATE_READY);
+            let priority = OSThread::at(current as usize).priority();
             let queue = run_queue(priority as u32);
-            write_u32(current + THREAD_QUEUE, queue as u32);
+            OSThread::at(current as usize).set_queue(queue as u32);
             queue_push_tail(queue, current);
             ready_set(priority as u32);
             write_u32(sda(RESCHEDULE_FLAG), 1);
         }
-        if read_u16(current + 0x1a2) & 2 == 0
+        if OSThread::at(current as usize).unk_1a2() & 2 == 0
 // unknown: `0x801acdb0` vetoes a switch for a non-preemptible thread.
         && call1(0x801a_cdb0, current as u32) != 0 {
             return 0;
@@ -2742,19 +2683,19 @@ pub unsafe fn dispatch_threads(force: u32) -> usize {
     let mask = read_u32(sda(READY_MASK));
     let priority = mask.leading_zeros();
     let next = read_u32(run_queue(priority)) as usize;
-    let new_head = read_u32(next + THREAD_LINK_NEXT) as usize;
+    let new_head = OSThread::at(next).link_next() as usize;
     if new_head == 0 {
         write_u32(run_queue(priority) + 4, 0);
     } else {
-        write_u32(new_head + THREAD_LINK_PREV, 0);
+        OSThread::at(new_head).set_link_prev(0);
     }
     write_u32(run_queue(priority), new_head as u32);
     if new_head == 0 {
         let cleared = mask & !(1u32 << (31 - priority));
         write_u32(sda(READY_MASK), cleared);
     }
-    write_u32(next + THREAD_QUEUE, 0);
-    write_u16(next + THREAD_STATE, STATE_RUNNING);
+    OSThread::at(next).set_queue(0);
+    OSThread::at(next).set_state(STATE_RUNNING);
     let handler = read_u32(sda(SWITCH_HANDLER)) as usize;
     call2(handler, read_u32(CURRENT_THREAD), next as u32);
     write_u32(CURRENT_THREAD, next as u32);
@@ -2810,34 +2751,34 @@ pub unsafe fn create_thread(thread: usize, entry: usize, arg: u32, stack_top: us
         return 0;
     }
     let stack = stack_top & !7usize;
-    write_u16(thread + THREAD_STATE, STATE_READY);
-    write_u16(thread + THREAD_ATTR, (attr & 1) as u16);
-    write_u32(thread + THREAD_BASE_PRIORITY, priority as u32);
-    write_u32(thread + THREAD_PRIORITY, priority as u32);
-    write_u32(thread + THREAD_SUSPEND, 1);
-    write_u32(thread + THREAD_RETVAL, 0xffff_ffff);
-    write_u32(thread + THREAD_WAIT_MUTEX, 0);
-    write_u32(thread + THREAD_JOIN_TAIL, 0);
-    write_u32(thread + THREAD_JOIN_HEAD, 0);
-    write_u32(thread + THREAD_MUTEX_TAIL, 0);
-    write_u32(thread + THREAD_MUTEX_HEAD, 0);
+    OSThread::at(thread).set_state(STATE_READY);
+    OSThread::at(thread).set_attr((attr & 1) as u16);
+    OSThread::at(thread).set_base_priority((priority as u32) as i32);
+    OSThread::at(thread).set_priority((priority as u32) as i32);
+    OSThread::at(thread).set_suspend(1);
+    OSThread::at(thread).set_retval(0xffff_ffff);
+    OSThread::at(thread).set_wait_mutex(0);
+    OSThread::at(thread).set_join_tail(0);
+    OSThread::at(thread).set_join_head(0);
+    OSThread::at(thread).set_mutex_tail(0);
+    OSThread::at(thread).set_mutex_head(0);
     write_u32(stack - 8, 0);
     write_u32(stack - 4, 0);
 // unknown: `0x801acfb0` builds the initial saved register context.
     call3(0x801a_cfb0, thread as u32, entry as u32, (stack - 8) as u32);
-    write_u32(thread + 0x84, 0x801b_53a0);
-    write_u32(thread + 0x0c, arg);
-    write_u32(thread + THREAD_STACK_TOP, stack_top as u32);
-    write_u32(thread + THREAD_STACK_BASE, (stack_top - stack_size as usize) as u32, );
+    OSThread::at(thread).set_unk_84(0x801b_53a0);
+    OSThread::at(thread).set_unk_c(arg);
+    OSThread::at(thread).set_stack_end(stack_top as u32);
+    OSThread::at(thread).set_stack_start((stack_top - stack_size as usize) as u32);
     write_u32(stack_top - stack_size as usize, 0xdead_babe);
-    write_u32(thread + 0x30c, 0);
-    write_u32(thread + 0x310, 0);
-    write_u32(thread + 0x314, 0);
+    OSThread::at(thread).set_unk_30c(0);
+    OSThread::at(thread).set_unk_310(0);
+    OSThread::at(thread).set_unk_314(0);
     let was_enabled = disable_interrupts();
     if read_u32(FPU_CONTEXT_ENABLED) != 0 {
-        write_u32(thread + 0x19c, read_u32(thread + 0x19c) | 0x900);
-        write_u16(thread + 0x1a2, read_u16(thread + 0x1a2) | 1);
-        write_u32(thread + 0x194, (read_u32(sda(CONTEXT_STATUS_TEMPLATE)) & 0xf8) | 4, );
+        write_u32(thread + OSThread::OFFSET_UNK_19C, OSThread::at(thread).unk_19c() | 0x900);
+        write_u16(thread + OSThread::OFFSET_UNK_1A2, OSThread::at(thread).unk_1a2() | 1);
+        OSThread::at(thread).set_unk_194((read_u32(sda(CONTEXT_STATUS_TEMPLATE)) & 0xf8) | 4);
         for index in 0..64 {
             write_u32(thread + 0x90 + index * 4, 0xffff_ffff);
             write_u32(thread + 0x1c8 + index * 4, 0xffff_ffff);
@@ -2880,16 +2821,16 @@ pub unsafe fn thread_exit(retval: u32) {
     let thread = current_thread();
 // unknown: `0x801acf80` snapshots the exiting thread's registers.
     call1(0x801a_cf80, thread as u32);
-    if read_u16(thread + THREAD_ATTR) & 1 == 0 {
-        write_u16(thread + THREAD_STATE, STATE_MORIBUND);
-        write_u32(thread + THREAD_RETVAL, retval);
+    if OSThread::at(thread as usize).attr() & 1 == 0 {
+        OSThread::at(thread as usize).set_state(STATE_MORIBUND);
+        OSThread::at(thread as usize).set_retval(retval);
     } else {
         active_list_remove(thread);
-        write_u16(thread + THREAD_STATE, STATE_DEAD);
+        OSThread::at(thread as usize).set_state(STATE_DEAD);
     }
 // unknown: `0x801b3010` releases every mutex the thread still owns.
     call1(0x801b_3010, thread as u32);
-    wake_all(thread + THREAD_JOIN_HEAD);
+    wake_all(thread + OSThread::OFFSET_JOIN_HEAD);
     write_u32(sda(RESCHEDULE_FLAG), 1);
     if read_u32(sda(RESCHEDULE_FLAG)) != 0 {
         dispatch_threads(0);
@@ -2930,23 +2871,23 @@ pub unsafe fn cancel_thread(thread: usize) {
     let was_enabled = disable_interrupts();
 // unknown: `0x801aba90` cancels alarms bound to this thread.
     call1(0x801a_ba90, thread as u32);
-    let state = read_u16(thread + THREAD_STATE);
+    let state = OSThread::at(thread).state();
     if state == STATE_READY {
-        if read_i32(thread + THREAD_SUSPEND) < 1 {
+        if OSThread::at(thread).suspend() < 1 {
             run_queue_remove(thread);
         }
     } else if state == STATE_RUNNING {
         write_u32(sda(RESCHEDULE_FLAG), 1);
     } else if state == STATE_WAITING {
         queue_unlink_raw(thread);
-        write_u32(thread + THREAD_QUEUE, 0);
-        if read_i32(thread + THREAD_SUSPEND) < 1 {
-            let wait_mutex = read_u32(thread + THREAD_WAIT_MUTEX) as usize;
+        OSThread::at(thread).set_queue(0);
+        if OSThread::at(thread).suspend() < 1 {
+            let wait_mutex = OSThread::at(thread).wait_mutex() as usize;
             if wait_mutex != 0 {
-                let mut owner = read_u32(wait_mutex + MUTEX_OWNER) as usize;
-                while read_i32(owner + THREAD_SUSPEND) < 1 {
+                let mut owner = OSMutexS::at(wait_mutex).owner() as usize;
+                while OSThread::at(owner).suspend() < 1 {
                     let priority = priority_from_mutexes(owner);
-                    if read_i32(owner + THREAD_PRIORITY) == priority {
+                    if OSThread::at(owner).priority() == priority {
                         break;
                     }
                     owner = change_thread_priority(owner, priority);
@@ -2962,15 +2903,15 @@ pub unsafe fn cancel_thread(thread: usize) {
     }
 // unknown: `0x801acf80` snapshots the canceling thread's registers.
     call1(0x801a_cf80, thread as u32);
-    if read_u16(thread + THREAD_ATTR) & 1 == 0 {
-        write_u16(thread + THREAD_STATE, STATE_MORIBUND);
+    if OSThread::at(thread).attr() & 1 == 0 {
+        OSThread::at(thread).set_state(STATE_MORIBUND);
     } else {
         active_list_remove(thread);
-        write_u16(thread + THREAD_STATE, STATE_DEAD);
+        OSThread::at(thread).set_state(STATE_DEAD);
     }
 // unknown: `0x801b3010` releases every mutex the thread still owns.
     call1(0x801b_3010, thread as u32);
-    wake_all(thread + THREAD_JOIN_HEAD);
+    wake_all(thread + OSThread::OFFSET_JOIN_HEAD);
     if read_u32(sda(RESCHEDULE_FLAG)) != 0 {
         dispatch_threads(0);
     }
@@ -3007,9 +2948,9 @@ pub unsafe fn cancel_thread(thread: usize) {
 /// high.
 pub unsafe fn join_thread(thread: usize, out_retval: usize) -> u32 {
     let was_enabled = disable_interrupts();
-    if read_u16(thread + THREAD_ATTR) & 1 == 0 && read_u16(thread + THREAD_STATE) != STATE_MORIBUND && read_u32(thread + THREAD_JOIN_HEAD) == 0 {
-        sleep_thread(thread + THREAD_JOIN_HEAD);
-        let still_active = if read_u16(thread + THREAD_STATE) == STATE_DEAD {
+    if OSThread::at(thread).attr() & 1 == 0 && OSThread::at(thread).state() != STATE_MORIBUND && OSThread::at(thread).join_head() == 0 {
+        sleep_thread(thread + OSThread::OFFSET_JOIN_HEAD);
+        let still_active = if OSThread::at(thread).state() == STATE_DEAD {
             false
         } else {
             let mut cursor = read_u32(ACTIVE_THREAD_HEAD) as usize;
@@ -3019,7 +2960,7 @@ pub unsafe fn join_thread(thread: usize, out_retval: usize) -> u32 {
                     found = true;
                     break;
                 }
-                cursor = read_u32(cursor + THREAD_ACTIVE_NEXT) as usize;
+                cursor = OSThread::at(cursor).active_next() as usize;
             }
             found
         };
@@ -3028,12 +2969,12 @@ pub unsafe fn join_thread(thread: usize, out_retval: usize) -> u32 {
             return 0;
         }
     }
-    if read_u16(thread + THREAD_STATE) == STATE_MORIBUND {
+    if OSThread::at(thread).state() == STATE_MORIBUND {
         if out_retval != 0 {
-            write_u32(out_retval, read_u32(thread + THREAD_RETVAL));
+            write_u32(out_retval, OSThread::at(thread).retval());
         }
         active_list_remove(thread);
-        write_u16(thread + THREAD_STATE, STATE_DEAD);
+        OSThread::at(thread).set_state(STATE_DEAD);
         restore_interrupts(was_enabled);
         return 1;
     }
@@ -3064,12 +3005,12 @@ pub unsafe fn join_thread(thread: usize, out_retval: usize) -> u32 {
 /// high.
 pub unsafe fn detach_thread(thread: usize) {
     let was_enabled = disable_interrupts();
-    write_u16(thread + THREAD_ATTR, read_u16(thread + THREAD_ATTR) | 1);
-    if read_u16(thread + THREAD_STATE) == STATE_MORIBUND {
+    OSThread::at(thread).set_attr(OSThread::at(thread).attr() | 1);
+    if OSThread::at(thread).state() == STATE_MORIBUND {
         active_list_remove(thread);
-        write_u16(thread + THREAD_STATE, STATE_DEAD);
+        OSThread::at(thread).set_state(STATE_DEAD);
     }
-    wake_all(thread + THREAD_JOIN_HEAD);
+    wake_all(thread + OSThread::OFFSET_JOIN_HEAD);
     restore_interrupts(was_enabled);
 }
 
@@ -3101,33 +3042,33 @@ pub unsafe fn detach_thread(thread: usize) {
 /// high.
 pub unsafe fn resume_thread(thread: usize) -> i32 {
     let was_enabled = disable_interrupts();
-    let previous = read_i32(thread + THREAD_SUSPEND);
+    let previous = OSThread::at(thread).suspend();
     let count = previous - 1;
-    write_u32(thread + THREAD_SUSPEND, count as u32);
+    OSThread::at(thread).set_suspend((count as u32) as i32);
     if count < 0 {
-        write_u32(thread + THREAD_SUSPEND, 0);
+        OSThread::at(thread).set_suspend(0);
     } else if count == 0 {
-        let state = read_u16(thread + THREAD_STATE);
+        let state = OSThread::at(thread).state();
         if state == STATE_READY {
             let priority = priority_from_mutexes(thread);
-            write_u32(thread + THREAD_PRIORITY, priority as u32);
+            OSThread::at(thread).set_priority((priority as u32) as i32);
             let queue = run_queue(priority as u32);
-            write_u32(thread + THREAD_QUEUE, queue as u32);
+            OSThread::at(thread).set_queue(queue as u32);
             queue_push_tail(queue, thread);
             ready_set(priority as u32);
             write_u32(sda(RESCHEDULE_FLAG), 1);
         } else if state == STATE_WAITING {
             queue_unlink_raw(thread);
             let priority = priority_from_mutexes(thread);
-            write_u32(thread + THREAD_PRIORITY, priority as u32);
-            let queue = read_u32(thread + THREAD_QUEUE) as usize;
+            OSThread::at(thread).set_priority((priority as u32) as i32);
+            let queue = OSThread::at(thread).queue() as usize;
             queue_insert_desc(queue, thread);
-            let wait_mutex = read_u32(thread + THREAD_WAIT_MUTEX) as usize;
+            let wait_mutex = OSThread::at(thread).wait_mutex() as usize;
             if wait_mutex != 0 {
-                let mut owner = read_u32(wait_mutex + MUTEX_OWNER) as usize;
-                while read_i32(owner + THREAD_SUSPEND) < 1 {
+                let mut owner = OSMutexS::at(wait_mutex).owner() as usize;
+                while OSThread::at(owner).suspend() < 1 {
                     let owner_priority = priority_from_mutexes(owner);
-                    if read_i32(owner + THREAD_PRIORITY) == owner_priority {
+                    if OSThread::at(owner).priority() == owner_priority {
                         break;
                     }
                     owner = change_thread_priority(owner, owner_priority);
@@ -3173,26 +3114,26 @@ pub unsafe fn resume_thread(thread: usize) -> i32 {
 /// high.
 pub unsafe fn suspend_thread(thread: usize) -> i32 {
     let was_enabled = disable_interrupts();
-    let previous = read_i32(thread + THREAD_SUSPEND);
-    write_u32(thread + THREAD_SUSPEND, (previous + 1) as u32);
+    let previous = OSThread::at(thread).suspend();
+    OSThread::at(thread).set_suspend(((previous + 1) as u32) as i32);
     if previous == 0 {
-        let state = read_u16(thread + THREAD_STATE);
+        let state = OSThread::at(thread).state();
         if state == STATE_RUNNING {
             write_u32(sda(RESCHEDULE_FLAG), 1);
-            write_u16(thread + THREAD_STATE, STATE_READY);
+            OSThread::at(thread).set_state(STATE_READY);
         } else if state == STATE_READY {
             run_queue_remove(thread);
         } else if state == STATE_WAITING {
             queue_unlink_raw(thread);
-            write_u32(thread + THREAD_PRIORITY, 32);
-            let queue = read_u32(thread + THREAD_QUEUE) as usize;
+            OSThread::at(thread).set_priority(32);
+            let queue = OSThread::at(thread).queue() as usize;
             queue_push_tail(queue, thread);
-            let wait_mutex = read_u32(thread + THREAD_WAIT_MUTEX) as usize;
+            let wait_mutex = OSThread::at(thread).wait_mutex() as usize;
             if wait_mutex != 0 {
-                let mut owner = read_u32(wait_mutex + MUTEX_OWNER) as usize;
-                while read_i32(owner + THREAD_SUSPEND) < 1 {
+                let mut owner = OSMutexS::at(wait_mutex).owner() as usize;
+                while OSThread::at(owner).suspend() < 1 {
                     let owner_priority = priority_from_mutexes(owner);
-                    if read_i32(owner + THREAD_PRIORITY) == owner_priority {
+                    if OSThread::at(owner).priority() == owner_priority {
                         break;
                     }
                     owner = change_thread_priority(owner, owner_priority);
@@ -3235,8 +3176,8 @@ pub unsafe fn suspend_thread(thread: usize) -> i32 {
 pub unsafe fn sleep_thread(queue: usize) {
     let was_enabled = disable_interrupts();
     let thread = current_thread();
-    write_u16(thread + THREAD_STATE, STATE_WAITING);
-    write_u32(thread + THREAD_QUEUE, queue as u32);
+    OSThread::at(thread as usize).set_state(STATE_WAITING);
+    OSThread::at(thread as usize).set_queue(queue as u32);
     queue_insert_desc(queue, thread);
     write_u32(sda(RESCHEDULE_FLAG), 1);
     if read_u32(sda(RESCHEDULE_FLAG)) != 0 {
@@ -3278,18 +3219,18 @@ pub unsafe fn wake_all(queue: usize) {
         if thread == 0 {
             break;
         }
-        let next = read_u32(thread + THREAD_LINK_NEXT) as usize;
+        let next = OSThread::at(thread).link_next() as usize;
         if next == 0 {
             write_u32(queue + 4, 0);
         } else {
-            write_u32(next + THREAD_LINK_PREV, 0);
+            OSThread::at(next).set_link_prev(0);
         }
         write_u32(queue, next as u32);
-        write_u16(thread + THREAD_STATE, STATE_READY);
-        if read_i32(thread + THREAD_SUSPEND) < 1 {
-            let priority = read_i32(thread + THREAD_PRIORITY) as u32;
+        OSThread::at(thread).set_state(STATE_READY);
+        if OSThread::at(thread).suspend() < 1 {
+            let priority = OSThread::at(thread).priority() as u32;
             let target = run_queue(priority);
-            write_u32(thread + THREAD_QUEUE, target as u32);
+            OSThread::at(thread).set_queue(target as u32);
             queue_push_tail(target, thread);
             ready_set(priority);
             write_u32(sda(RESCHEDULE_FLAG), 1);
@@ -3332,12 +3273,12 @@ pub unsafe fn set_thread_priority(thread: usize, priority: i32) -> u32 {
         return 0;
     }
     let was_enabled = disable_interrupts();
-    if read_i32(thread + THREAD_BASE_PRIORITY) != priority {
-        write_u32(thread + THREAD_BASE_PRIORITY, priority as u32);
+    if OSThread::at(thread).base_priority() != priority {
+        OSThread::at(thread).set_base_priority((priority as u32) as i32);
         let mut cursor = thread;
-        while read_i32(cursor + THREAD_SUSPEND) < 1 {
+        while OSThread::at(cursor as usize).suspend() < 1 {
             let effective = priority_from_mutexes(cursor);
-            if read_i32(cursor + THREAD_PRIORITY) == effective {
+            if OSThread::at(cursor as usize).priority() == effective {
                 break;
             }
             cursor = change_thread_priority(cursor, effective);
@@ -4093,14 +4034,6 @@ pub unsafe fn install_fpu_unavailable_handler() {
 const POWER_CALLBACK_HEAD: isize = -0x4f88;
 /// Tail of the power/reset callback list (`r13 - 0x4f84`).
 const POWER_CALLBACK_TAIL: isize = -0x4f84;
-/// Callback function (`node + 0x00`).
-const POWER_CALLBACK_FN: usize = 0x00;
-/// Callback ordering key (`node + 0x04`).
-const POWER_CALLBACK_KEY: usize = 0x04;
-/// Next callback (`node + 0x08`).
-const POWER_CALLBACK_NEXT: usize = 0x08;
-/// Previous callback (`node + 0x0c`).
-const POWER_CALLBACK_PREV: usize = 0x0c;
 /// Inserts a node into the key-sorted power/reset callback list.
 ///
 /// # Original
@@ -4121,31 +4054,31 @@ const POWER_CALLBACK_PREV: usize = 0x0c;
 /// # Confidence
 /// high.
 pub unsafe fn insert_power_callback(callback: usize) {
-    let key = read_u32(callback + POWER_CALLBACK_KEY);
+    let key = OSPowerCallback::at(callback).key();
     let mut cursor = read_u32(sda(POWER_CALLBACK_HEAD)) as usize;
-    while cursor != 0 && read_u32(cursor + POWER_CALLBACK_KEY) <= key {
-        cursor = read_u32(cursor + POWER_CALLBACK_NEXT) as usize;
+    while cursor != 0 && OSPowerCallback::at(cursor).key() <= key {
+        cursor = OSPowerCallback::at(cursor).next() as usize;
     }
     if cursor == 0 {
         let tail = read_u32(sda(POWER_CALLBACK_TAIL)) as usize;
         if tail == 0 {
             write_u32(sda(POWER_CALLBACK_HEAD), callback as u32);
         } else {
-            write_u32(tail + POWER_CALLBACK_NEXT, callback as u32);
+            OSPowerCallback::at(tail).set_next(callback as u32);
         }
-        write_u32(callback + POWER_CALLBACK_PREV, tail as u32);
-        write_u32(callback + POWER_CALLBACK_NEXT, 0);
+        OSPowerCallback::at(callback).set_prev(tail as u32);
+        OSPowerCallback::at(callback).set_next(0);
         write_u32(sda(POWER_CALLBACK_TAIL), callback as u32);
         return;
     }
-    write_u32(callback + POWER_CALLBACK_NEXT, cursor as u32);
-    let prev = read_u32(cursor + POWER_CALLBACK_PREV) as usize;
-    write_u32(cursor + POWER_CALLBACK_PREV, callback as u32);
-    write_u32(callback + POWER_CALLBACK_PREV, prev as u32);
+    OSPowerCallback::at(callback).set_next(cursor as u32);
+    let prev = OSPowerCallback::at(cursor).prev() as usize;
+    OSPowerCallback::at(cursor).set_prev(callback as u32);
+    OSPowerCallback::at(callback).set_prev(prev as u32);
     if prev == 0 {
         write_u32(sda(POWER_CALLBACK_HEAD), callback as u32);
     } else {
-        write_u32(prev + POWER_CALLBACK_NEXT, callback as u32);
+        OSPowerCallback::at(prev).set_next(callback as u32);
     }
 }
 
@@ -4174,12 +4107,12 @@ pub unsafe fn run_power_callbacks(a: u32, b: u32) -> u32 {
     let mut any: u32 = 0;
     let mut key: u32 = 0;
     let mut node = read_u32(sda(POWER_CALLBACK_HEAD)) as usize;
-    while node != 0 && (any == 0 || key == read_u32(node + POWER_CALLBACK_KEY)) {
-        let function = read_u32(node + POWER_CALLBACK_FN) as usize;
+    while node != 0 && (any == 0 || key == OSPowerCallback::at(node).key()) {
+        let function = OSPowerCallback::at(node).fn_field() as usize;
         let result = call2(function, a, b);
         any |= result.leading_zeros() >> 5;
-        key = read_u32(node + POWER_CALLBACK_KEY);
-        node = read_u32(node + POWER_CALLBACK_NEXT) as usize;
+        key = OSPowerCallback::at(node).key();
+        node = OSPowerCallback::at(node).next() as usize;
     }
     let status = call0_ret(0x801b_4300);
     (any | (status.leading_zeros() >> 5)).leading_zeros() >> 5
@@ -16001,8 +15934,8 @@ pub unsafe fn fn_801b3410(reason: u32) {
         thread = read_u32(0x8000_00dc) as usize;
     }
     while thread != 0 {
-        let state = read_u16(thread + THREAD_STATE);
-        thread = read_u32(thread + THREAD_ACTIVE_NEXT) as usize;
+        let state = OSThread::at(thread).state();
+        thread = OSThread::at(thread).active_next() as usize;
         if state == STATE_READY || state == 4 {
             call1(0x801b_5490, thread as u32);
         }
@@ -17093,7 +17026,7 @@ pub unsafe fn fn_801b8250() {
     if read_u32(hook) == 0 {
         while thread != 0 {
             call1(0x801b_5b00, thread as u32);
-            thread = read_u32(thread + THREAD_ACTIVE_NEXT) as usize;
+            thread = OSThread::at(thread).active_next() as usize;
         }
         let base = read_u32(0x8000_3128).wrapping_sub(0x1320);
         let created = call7(0x801b_5130, base, 0x801b_8160, 0, read_u32(0x8000_3128), 0x1000, 0, 0,
@@ -22344,16 +22277,16 @@ pub unsafe fn fn_801b98b0(_arg0: u32, _arg1: u32) {
     call1(0x801b_1510, 0x8000_0000u32 >> channel);
     let csr = exi_reg(group as u32, EXI_CSR);
     write_u32(csr, (read_u32(csr) & 0x7f5) | 8);
-    let callback = read_u32(record + EXI_DMA_CB) as usize;
+    let callback = OSExiControl::at(record as usize).mar() as usize;
     if callback == 0 {
         return;
     }
-    write_u32(record + EXI_DMA_CB, 0);
-    if read_u32(record + EXI_FLAGS) & 3 != 0 {
-        if read_u32(record + EXI_FLAGS) & 2 != 0 {
-            let length = read_u32(record + EXI_PENDING_LEN) as i32;
+    OSExiControl::at(record as usize).set_mar(0);
+    if OSExiControl::at(record as usize).cr() & 3 != 0 {
+        if OSExiControl::at(record as usize).cr() & 2 != 0 {
+            let length = OSExiControl::at(record as usize).data();
             if length != 0 {
-                let buffer = read_u32(record + EXI_PENDING_BUF) as usize;
+                let buffer = OSExiControl::at(record as usize).pending_buf() as usize;
                 let word = read_u32(exi_reg(group as u32, EXI_DATA));
                 let mut index = 0u32;
                 while (index as i32) < length && index < 4 {
@@ -22362,7 +22295,7 @@ pub unsafe fn fn_801b98b0(_arg0: u32, _arg1: u32) {
                 }
             }
         }
-        write_u32(record + EXI_FLAGS, read_u32(record + EXI_FLAGS) & !3);
+        OSExiControl::at(record as usize).set_cr(OSExiControl::at(record as usize).cr() & !3);
     }
     let mut context = crate::platform::GuestLocal::new( [0u32; 186]);
     call1(0x801a_cf80, context.as_mut_ptr() as u32);
@@ -22410,15 +22343,15 @@ pub unsafe fn fn_801b9d70(raw_0x0: u32, raw_0x4: u32, callback: u32) -> u32 {
     let record = exi_control(channel, 0);
     let mask = call0_ret(0x801b_1140);
     let result;
-    if read_u32(record + EXI_FLAGS) & 0x10 == 0 {
-        write_u32(record + EXI_FLAGS, read_u32(record + EXI_FLAGS) | 0x10);
-        write_u32(record + EXI_DEVICE, id);
+    if OSExiControl::at(record as usize).cr() & 0x10 == 0 {
+        OSExiControl::at(record as usize).set_cr(OSExiControl::at(record as usize).cr() | 0x10);
+        OSExiControl::at(record as usize).set_device(id);
         crate::platform::in_frame(0x801B_8A30, || fn_801b8a30(channel, record));
         call1(0x801b_1180, mask);
         result = 1;
     } else {
         if callback != 0 {
-            let count = read_u32(record + EXI_LOCK_COUNT) as i32;
+            let count = OSExiControl::at(record as usize).lock_count();
             let mut cursor = record;
             let mut remaining = count;
             while remaining > 0 {
@@ -22431,7 +22364,7 @@ pub unsafe fn fn_801b9d70(raw_0x0: u32, raw_0x4: u32, callback: u32) -> u32 {
             }
             write_u32(record + count as usize * 8 + 0x2c, callback);
             write_u32(record + count as usize * 8 + 0x28, id);
-            write_u32(record + EXI_LOCK_COUNT, count as u32 + 1);
+            OSExiControl::at(record as usize).set_lock_count((count as u32 + 1) as i32);
         }
         call1(0x801b_1180, mask);
         result = 0;
@@ -22487,18 +22420,18 @@ pub unsafe fn fn_801b9f80(raw_0x0: u32, raw_0x4: u32, answer: usize) -> u32 {
         if crate::platform::in_frame(0x801B_9260, || fn_801b9260(channel)) == 0 {
             return 0;
         }
-        if read_u32(record + EXI_BUSY) == read_u32(W98_SI_COUNTER + channel as usize * 4) {
-            write_u32(answer, read_u32(record + 0x1c));
-            let busy = read_u32(record + EXI_BUSY);
+        if OSExiControl::at(record as usize).busy() == read_u32(W98_SI_COUNTER + channel as usize * 4) {
+            write_u32(answer, OSExiControl::at(record as usize).unk_1c());
+            let busy = OSExiControl::at(record as usize).busy();
             return busy;
         }
         let mask = call0_ret(0x801b_1140);
-        let started = if read_u32(record + EXI_FLAGS) & 8 == 0 && crate::platform::in_frame(0x801B_9260, || fn_801b9260(channel)) != 0 {
+        let started = if OSExiControl::at(record as usize).cr() & 8 == 0 && crate::platform::in_frame(0x801B_9260, || fn_801b9260(channel)) != 0 {
             let csr = exi_reg(channel, EXI_CSR);
             write_u32(csr, (read_u32(csr) & 0x7f5) | 2);
-            write_u32(record + EXI_IMM_CB, 0);
+            OSExiControl::at(record as usize).set_length(0);
             call1(0x801b_1590, 0x0010_0000u32 >> (channel * 3));
-            write_u32(record + EXI_FLAGS, read_u32(record + EXI_FLAGS) | 8);
+            OSExiControl::at(record as usize).set_cr(OSExiControl::at(record as usize).cr() | 8);
             call1(0x801b_1180, mask);
             true
         } else {
@@ -22531,16 +22464,16 @@ pub unsafe fn fn_801b9f80(raw_0x0: u32, raw_0x4: u32, answer: usize) -> u32 {
             fail = (count_leading_zeros(a) | count_leading_zeros(b) | count_leading_zeros(c) | count_leading_zeros(d) | count_leading_zeros(e)) >> 5 != 0;
         }
         let teardown = call0_ret(0x801b_1140);
-        if read_u32(record + EXI_FLAGS) & 0x10 == 0 {
+        if OSExiControl::at(record as usize).cr() & 0x10 == 0 {
             call1(0x801b_1180, teardown);
         } else {
-            write_u32(record + EXI_FLAGS, read_u32(record + EXI_FLAGS) & !0x10);
+            OSExiControl::at(record as usize).set_cr(OSExiControl::at(record as usize).cr() & !0x10);
             crate::platform::in_frame(0x801B_8A30, || fn_801b8a30(channel, record));
-            let count = read_u32(record + EXI_LOCK_COUNT) as i32;
+            let count = OSExiControl::at(record as usize).lock_count();
             if count > 0 {
-                let callback = read_u32(record + 0x2c) as usize;
+                let callback = OSExiControl::at(record as usize).unk_2c() as usize;
                 let remaining = count - 1;
-                write_u32(record + EXI_LOCK_COUNT, remaining as u32);
+                OSExiControl::at(record as usize).set_lock_count((remaining as u32) as i32);
                 if remaining > 0 {
                     call3(0x802d_ef74, (record + EXI_LOCK_QUEUE) as u32, (record + EXI_LOCK_QUEUE + 8) as u32,
                         (remaining as u32) << 3, );
@@ -22553,10 +22486,10 @@ pub unsafe fn fn_801b9f80(raw_0x0: u32, raw_0x4: u32, answer: usize) -> u32 {
     call1(0x801b_1180, outer);
     if pair < 0x2_0000_0000 && low == 0 {
         let mask = call0_ret(0x801b_1140);
-        if read_u32(record + EXI_FLAGS) & 8 == 0 {
+        if OSExiControl::at(record as usize).cr() & 8 == 0 {
             call1(0x801b_1180, mask);
-        } else if read_u32(record + EXI_FLAGS) & 0x10 == 0 || read_u32(record + EXI_DEVICE) != 0 {
-            write_u32(record + EXI_FLAGS, read_u32(record + EXI_FLAGS) & !8);
+        } else if OSExiControl::at(record as usize).cr() & 0x10 == 0 || OSExiControl::at(record as usize).device() != 0 {
+            OSExiControl::at(record as usize).set_cr(OSExiControl::at(record as usize).cr() & !8);
             call1(0x801b_1510, 0x0050_0000u32 >> (channel * 3));
             call1(0x801b_1180, mask);
         } else {
@@ -22566,13 +22499,13 @@ pub unsafe fn fn_801b9f80(raw_0x0: u32, raw_0x4: u32, answer: usize) -> u32 {
         let current = read_u32(W98_SI_COUNTER + channel as usize * 4);
         let diff = current.wrapping_sub(saved) | saved.wrapping_sub(current);
         if !fail && (diff as i32) >= 0 {
-            write_u32(record + 0x1c, read_u32(answer));
-            write_u32(record + EXI_BUSY, saved);
+            OSExiControl::at(record as usize).set_unk_1c(read_u32(answer));
+            OSExiControl::at(record as usize).set_busy(saved);
         }
         // observed 0x801BA2EC: `r3` is still the level from 0x801BA2B4.
         call1(0x801b_1180, level);
         let result = if !fail && (diff as i32) >= 0 {
-            read_u32(record + EXI_BUSY)
+            OSExiControl::at(record as usize).busy()
         } else {
             0
         };
@@ -42086,4 +42019,544 @@ pub unsafe fn fn_80259360(this: usize) {
         call2(handler, slot as u32, (this + 0xec) as u32);
     }
     call1(0x8024_d5e0, 4);
+}
+
+// ---------------------------------------------------------------------------
+// Functions the earlier passes left without a body (found by walking the listing).
+// ---------------------------------------------------------------------------
+/// External-interrupt handler for the memory interface: clears the status register, calls the handler installed for exception 15, then the unhandled-exception report.
+///
+/// # Original
+/// - `0x801B2620` (72 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// medium - the trailing argument registers pass through the handler call.
+pub unsafe fn fn_801b2620(_exception: u32, context: u32) {
+    const MI: usize = 0xCC00_0000;
+    const HANDLER_TABLE: usize = 0x8039_0000 - 0x1A70;
+    let cause = crate::platform::read_u16(MI + 0x401E) as u32;
+    let high = crate::platform::read_u16(MI + 0x4024) as u32;
+    let low = crate::platform::read_u16(MI + 0x4022) as u32;
+    let address = (low & 0xFC00_FFFF) | ((high << 16) & 0x03FF_0000);
+    crate::platform::write_u16(MI + 0x4020, 0);
+    let handler = crate::platform::read_u32(HANDLER_TABLE + 0x3C) as usize;
+    if handler != 0 {
+        crate::platform::call5(handler, 15, context, cause, address, high);
+    }
+    crate::platform::call5(0x801A_D8A0, 15, context, cause, address, high);
+}
+
+/// Clears the word at `r13-0x4F54` and returns 0.
+///
+/// # Original
+/// - `0x801B6BC0` (16 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_801b6bc0() -> u32 {
+    crate::platform::write_u32(crate::runtime::os::sda(-0x4F54), 0);
+    0
+}
+
+/// Calls the event hook at `0x801B6D60` with event 0.
+///
+/// # Original
+/// - `0x801B6D50` (12 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_801b6d50() {
+    crate::platform::call2(0x801B_6D60, 0, 0);
+}
+
+/// Hands back `value` through `out` when given and clears the word at `r13-0x4F1C`.
+///
+/// # Original
+/// - `0x801B7C10` (28 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_801b7c10(value: u32, out: usize) -> u32 {
+    if out != 0 {
+        crate::platform::write_u32(out, value);
+    }
+    crate::platform::write_u32(crate::runtime::os::sda(-0x4F1C), 0);
+    0
+}
+
+/// Runs the twenty-step loop of `0x801B6A40` calls with a 0x494-byte work area, then shuts that work down again.
+///
+/// # Original
+/// - `0x801B8160` (236 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// medium - the work area is a stack buffer in the original; its guest address differs here.
+pub unsafe fn fn_801b8160() -> u32 {
+    const WORK_SIZE: usize = 1172;
+    let mut work = crate::platform::GuestLocal::new([0u8; WORK_SIZE]);
+    let work_slot = crate::runtime::os::sda(-0x4F10);
+    let address = work.as_mut_ptr() as u32;
+    crate::platform::write_u32(work_slot, address);
+    crate::platform::call3(0x8000_46B4, address, 0, WORK_SIZE as u32);
+    let handle = crate::platform::call1(0x8019_F0B0, 0x801B_7E60);
+    let current = crate::platform::read_u32(work_slot) as usize;
+    crate::platform::write_u32(current + 0x490, handle);
+    for step in 0..0x14u32 {
+        let level = (step / 5 + 1).min(7);
+        crate::platform::call0(0x801B_CCF0);
+        crate::platform::call3(0x801B_6A40, 1, level, level);
+    }
+    crate::platform::call1(0x8019_F0B0, 0);
+    crate::platform::call1(0x801B_DE50, 1);
+    crate::platform::call0(0x801B_DCB0);
+    let token = crate::runtime::os::disable_interrupts();
+    if crate::platform::read_u32(crate::runtime::os::sda(-0x4F0C)) != 0 {
+        crate::platform::call0(0x801B_8020);
+    }
+    crate::runtime::os::restore_interrupts(token);
+    crate::platform::call0(0x801B_3B00);
+    0
+}
+
+/// Tells whether the type word at `type_info` is one of this class or its bases.
+///
+/// # Original
+/// - `0x802447B0` (80 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_802447b0(_this: usize, type_info: usize) -> bool {
+    if crate::platform::read_u32(type_info) == 0x802F8558 {
+        return true;
+    }
+    let id = crate::platform::read_u32(type_info);
+    id == 0x802F8700 || id == 0x802F86F0
+}
+
+/// Tells whether the type word at `type_info` is one of this class or its bases.
+///
+/// # Original
+/// - `0x80244910` (104 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_80244910(_this: usize, type_info: usize) -> bool {
+    if crate::platform::read_u32(type_info) == 0x802F8570 {
+        return true;
+    }
+    if crate::platform::read_u32(type_info) == 0x802F8558 {
+        return true;
+    }
+    let id = crate::platform::read_u32(type_info);
+    id == 0x802F8700 || id == 0x802F86F0
+}
+
+/// Tells whether the type word at `type_info` is one of this class or its bases.
+///
+/// # Original
+/// - `0x80245DB0` (80 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_80245db0(_this: usize, type_info: usize) -> bool {
+    if crate::platform::read_u32(type_info) == 0x802F85C0 {
+        return true;
+    }
+    let id = crate::platform::read_u32(type_info);
+    id == 0x802F8700 || id == 0x802F86F0
+}
+
+/// Tells whether the type word at `type_info` is one of this class or its bases.
+///
+/// # Original
+/// - `0x80245F10` (104 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_80245f10(_this: usize, type_info: usize) -> bool {
+    if crate::platform::read_u32(type_info) == 0x802F85D8 {
+        return true;
+    }
+    if crate::platform::read_u32(type_info) == 0x802F85C0 {
+        return true;
+    }
+    let id = crate::platform::read_u32(type_info);
+    id == 0x802F8700 || id == 0x802F86F0
+}
+
+/// Tells whether the type word at `type_info` is one of this class or its bases.
+///
+/// # Original
+/// - `0x80247560` (104 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_80247560(_this: usize, type_info: usize) -> bool {
+    if crate::platform::read_u32(type_info) == 0x802F8640 {
+        return true;
+    }
+    if crate::platform::read_u32(type_info) == 0x802F8628 {
+        return true;
+    }
+    let id = crate::platform::read_u32(type_info);
+    id == 0x802F8700 || id == 0x802F86F0
+}
+
+/// Tells whether the type word at `type_info` is one of this class or its bases.
+///
+/// # Original
+/// - `0x80249420` (80 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_80249420(_this: usize, type_info: usize) -> bool {
+    if crate::platform::read_u32(type_info) == 0x802F8690 {
+        return true;
+    }
+    let id = crate::platform::read_u32(type_info);
+    id == 0x802F8700 || id == 0x802F86F0
+}
+
+/// Tells whether the type word at `type_info` is one of this class or its bases.
+///
+/// # Original
+/// - `0x80249580` (104 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_80249580(_this: usize, type_info: usize) -> bool {
+    if crate::platform::read_u32(type_info) == 0x802F86A0 {
+        return true;
+    }
+    if crate::platform::read_u32(type_info) == 0x802F8690 {
+        return true;
+    }
+    let id = crate::platform::read_u32(type_info);
+    id == 0x802F8700 || id == 0x802F86F0
+}
+
+/// Returns entry `index` of the 16-byte table at `0x803DEE00`, or 0 past the count at `r13-0x49DC`.
+///
+/// # Original
+/// - `0x8024A3A0` (40 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_8024a3a0(index: u32) -> u32 {
+    if index < crate::platform::read_u32(crate::runtime::os::sda(-0x49DC)) {
+        0x803D_EE00u32.wrapping_add(index << 4)
+    } else {
+        0
+    }
+}
+
+/// Sets a matrix to identity unless the pointer is null.
+///
+/// # Original
+/// - `0x8024B010` (12 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_8024b010(matrix: usize) {
+    if matrix != 0 {
+        crate::platform::call1(0x801C_04D0, matrix as u32);
+    }
+}
+
+/// Clears the word at `out`.
+///
+/// # Original
+/// - `0x8024B0D0` (12 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_8024b0d0(out: usize) {
+    crate::platform::write_u32(out, 0);
+}
+
+/// Orders two sort records by the halfword at `+4`, then descending by the float at `+0`.
+///
+/// # Original
+/// - `0x80252940` (60 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_80252940(a: usize, b: usize) -> bool {
+    let key_b = crate::platform::read_u16(b + 4);
+    let key_a = crate::platform::read_u16(a + 4);
+    if key_a != key_b {
+        return key_a < key_b;
+    }
+    let value_a = crate::platform::read_f32(a);
+    let value_b = crate::platform::read_f32(b);
+    value_a > value_b
+}
+
+/// Orders two sort records by the halfword at `+4`, the float at `+0` and then the halfword at `+8`.
+///
+/// # Original
+/// - `0x80252980` (100 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_80252980(a: usize, b: usize) -> bool {
+    let key_b = crate::platform::read_u16(b + 4);
+    let key_a = crate::platform::read_u16(a + 4);
+    if key_a != key_b {
+        return key_a < key_b;
+    }
+    let value_a = crate::platform::read_f32(a);
+    let value_b = crate::platform::read_f32(b);
+    if value_a < value_b {
+        return true;
+    }
+    if value_a != value_b {
+        return false;
+    }
+    let tie_a = crate::platform::read_u16(a + 8);
+    let tie_b = crate::platform::read_u16(b + 8);
+    tie_a < tie_b
+}
+
+/// Copies a three-float vector into the held object at `+0x74` and clears bit 3 of its flag word `+0x70`.
+///
+/// # Original
+/// - `0x80253950` (52 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_80253950(holder: usize, vector: usize) {
+    let object = crate::platform::read_u32(holder) as usize;
+    if object == 0 {
+        return;
+    }
+    let value = crate::platform::read_f32(vector + 0x0);
+    crate::platform::write_f32(object + 0x74, value);
+    let value = crate::platform::read_f32(vector + 0x4);
+    crate::platform::write_f32(object + 0x78, value);
+    let value = crate::platform::read_f32(vector + 0x8);
+    crate::platform::write_f32(object + 0x7C, value);
+    let flags = crate::platform::read_u32(object + 0x70);
+    crate::platform::write_u32(object + 0x70, flags & !8);
+}
+
+/// Updates one of three parameter groups of the held object from a tagged record, marking the group valid in the flag word `+0x70`; does nothing when the values are already current.
+///
+/// # Original
+/// - `0x802539C0` (540 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_802539c0(holder: usize, params: usize) {
+    const FLAGS: usize = 0x70;
+    const UPDATE_BITS: u32 = 7;
+    const STALE: u32 = 8;
+    let object = crate::platform::read_u32(holder) as usize;
+    if object == 0 {
+        return;
+    }
+    // does the float at `source` differ from the one stored at `field`?
+    let differs = |source: usize, field: usize| {
+        let new = crate::platform::read_f32(params + source);
+        let old = crate::platform::read_f32(object + field);
+        new != old
+    };
+    let load = |source: usize| crate::platform::read_f32(params + source);
+    let store = |field: usize, value: f32| crate::platform::write_f32(object + field, value);
+    match crate::platform::read_u32(params) {
+        0 => {
+            if crate::platform::read_u32(object + FLAGS) & 1 != 0
+                && !(differs(4, 0x80) || differs(8, 0x84) || differs(0xC, 0x88))
+                && !(differs(0x10, 0x8C) || differs(0x14, 0x90) || differs(0x18, 0x94))
+            {
+                return;
+            }
+            let flags = crate::platform::read_u32(object + FLAGS);
+            let a = load(4);
+            let b = load(8);
+            let flags = (flags & !UPDATE_BITS) | 1;
+            crate::platform::write_u32(object + FLAGS, flags);
+            let c = load(0xC);
+            store(0x80, a);
+            let d = load(0x10);
+            store(0x84, b);
+            let e = load(0x14);
+            store(0x88, c);
+            let g = load(0x18);
+            store(0x8C, d);
+            store(0x90, e);
+            store(0x94, g);
+            crate::platform::write_u32(object + FLAGS, flags & !STALE);
+        }
+        1 => {
+            if crate::platform::read_u32(object + FLAGS) & 2 != 0
+                && !(differs(0x1C, 0x98) || differs(0x20, 0x9C) || differs(0x24, 0xA0))
+            {
+                return;
+            }
+            let flags = crate::platform::read_u32(object + FLAGS);
+            let a = load(0x1C);
+            let b = load(0x20);
+            let flags = (flags & !UPDATE_BITS) | 2;
+            crate::platform::write_u32(object + FLAGS, flags);
+            let c = load(0x24);
+            store(0x98, a);
+            store(0x9C, b);
+            store(0xA0, c);
+            crate::platform::write_u32(object + FLAGS, flags & !STALE);
+        }
+        2 => {
+            if crate::platform::read_u32(object + FLAGS) & 4 != 0
+                && !(differs(0x10, 0x8C) || differs(0x14, 0x90) || differs(0x18, 0x94))
+                && !differs(0x28, 0xA4)
+            {
+                return;
+            }
+            let flags = crate::platform::read_u32(object + FLAGS);
+            let a = load(0x10);
+            let b = load(0x14);
+            let flags = (flags & !UPDATE_BITS) | 4;
+            crate::platform::write_u32(object + FLAGS, flags);
+            let c = load(0x18);
+            store(0x8C, a);
+            let d = load(0x28);
+            store(0x90, b);
+            store(0x94, c);
+            store(0xA4, d);
+            crate::platform::write_u32(object + FLAGS, flags & !STALE);
+        }
+        _ => {}
+    }
+}
+
+/// Sets or clears bit `0x100` of the held object's flag word.
+///
+/// # Original
+/// - `0x80253E20` (52 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_80253e20(holder: usize, enable: u32) {
+    let object = crate::platform::read_u32(holder) as usize;
+    if object == 0 {
+        return;
+    }
+    let flags = crate::platform::read_u32(object + 0x70);
+    let flags = if enable == 1 { flags | 0x100 } else { flags & !0x100 };
+    crate::platform::write_u32(object + 0x70, flags);
+}
+
+/// Empty function.
+///
+/// # Original
+/// - `0x802577C0` (4 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_802577c0() {
+}
+
+/// Orders two records by byte `+0xD0`, then descending by the float at `+0x98`.
+///
+/// # Original
+/// - `0x802596E0` (64 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_802596e0(a: usize, b: usize) -> bool {
+    let key_a = crate::platform::read_u8(a + 0xD0);
+    let key_b = crate::platform::read_u8(b + 0xD0);
+    if key_a != key_b {
+        return key_a < key_b;
+    }
+    let depth_a = crate::platform::read_f32(a + 0x98);
+    let depth_b = crate::platform::read_f32(b + 0x98);
+    depth_a > depth_b
+}
+
+/// Orders two records by byte `+0xD1`, then by the float at `+0x98`.
+///
+/// # Original
+/// - `0x80259720` (64 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_80259720(a: usize, b: usize) -> bool {
+    let key_a = crate::platform::read_u8(a + 0xD1);
+    let key_b = crate::platform::read_u8(b + 0xD1);
+    if key_a != key_b {
+        return key_a < key_b;
+    }
+    let depth_a = crate::platform::read_f32(a + 0x98);
+    let depth_b = crate::platform::read_f32(b + 0x98);
+    depth_a < depth_b
 }

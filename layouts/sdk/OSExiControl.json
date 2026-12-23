@@ -1,0 +1,68 @@
+{
+  "name": "OSExiControl",
+  "base": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "mar"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "length"
+    },
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "u32",
+      "name": "cr"
+    },
+    {
+      "offset": 16,
+      "size": 4,
+      "type": "i32",
+      "name": "data"
+    },
+    {
+      "offset": 20,
+      "size": 4,
+      "type": "u32",
+      "name": "pending_buf"
+    },
+    {
+      "offset": 24,
+      "size": 4,
+      "type": "u32",
+      "name": "device"
+    },
+    {
+      "offset": 28,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1c"
+    },
+    {
+      "offset": 32,
+      "size": 4,
+      "type": "u32",
+      "name": "busy"
+    },
+    {
+      "offset": 36,
+      "size": 4,
+      "type": "i32",
+      "name": "lock_count"
+    },
+    {
+      "offset": 44,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2c"
+    }
+  ],
+  "note": "SDK structure; names describe what the code does with each field (src/runtime/os.rs)."
+}

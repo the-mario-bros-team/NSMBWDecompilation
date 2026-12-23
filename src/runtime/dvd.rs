@@ -33303,3 +33303,336 @@ pub unsafe fn fn_801d47e0(heap: usize) -> u32 {
     }
     total
 }
+
+// ---------------------------------------------------------------------------
+// Functions the earlier passes left without a body (found by walking the listing).
+// ---------------------------------------------------------------------------
+/// Returns entry `index` of the 16-byte array at `+0x3D8` of the object behind `r2-0x4EF8`, or 0 from index 20 on.
+///
+/// # Original
+/// - `0x801C1AE0` (36 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_801c1ae0(index: u32) -> u32 {
+    if index >= 0x14 {
+        return 0;
+    }
+    let base = crate::platform::read_u32(crate::runtime::os::sda2(-0x4EF8));
+    base.wrapping_add(index << 4).wrapping_add(0x3D8)
+}
+
+/// Calls a command block's callback at `+0x38`, if it has one, with the two arguments unchanged.
+///
+/// # Original
+/// - `0x801CAB00` (20 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_801cab00(result: u32, block: usize) {
+    let callback = crate::platform::read_u32(block + 0x38) as usize;
+    if callback != 0 {
+        crate::platform::call2(callback, result, block as u32);
+    }
+}
+
+/// Calls `0x801B5D80` on the small-data object at `r13-0x4D88`.
+///
+/// # Original
+/// - `0x801CAC50` (8 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_801cac50() {
+    crate::platform::call1(0x801B_5D80, crate::runtime::os::sda(-0x4D88) as u32);
+}
+
+/// Forwards to the error reporter call at `0x801D0950`.
+///
+/// # Original
+/// - `0x801CB1A0` (4 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_801cb1a0() {
+    crate::platform::call0(0x801D_0950);
+}
+
+/// Stops the drive motor with the completion callback at `0x801CB1B0`.
+///
+/// # Original
+/// - `0x801CB2C0` (20 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_801cb2c0() {
+    crate::platform::call3(0x801D_22D0, 0, 0, 0x801C_B1B0);
+}
+
+/// Prepares the cover registers once, guarded by the flag at `r13-0x4D2C`.
+///
+/// # Original
+/// - `0x801CD9E0` (32 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_801cd9e0() {
+    if crate::platform::read_u32(crate::runtime::os::sda(-0x4D2C)) != 0 {
+        return;
+    }
+    crate::platform::write_u32(crate::runtime::os::sda(-0x4D2C), 1);
+    crate::platform::call1(0x801D_3280, 0x801C_D850);
+}
+
+/// Calls `0x801B5D80` on the small-data object at `r13-0x4D88`.
+///
+/// # Original
+/// - `0x801CF490` (8 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_801cf490() {
+    crate::platform::call1(0x801B_5D80, crate::runtime::os::sda(-0x4D88) as u32);
+}
+
+/// Stores the word at `r13-0x4D20`.
+///
+/// # Original
+/// - `0x801CF4A0` (8 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_801cf4a0(value: u32) {
+    crate::platform::write_u32(crate::runtime::os::sda(-0x4D20), value);
+}
+
+/// Sets the flag at `r13-0x4D1C`.
+///
+/// # Original
+/// - `0x801CF8E0` (12 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_801cf8e0() {
+    crate::platform::write_u32(crate::runtime::os::sda(-0x4D1C), 1);
+}
+
+/// Calls the hook at `r13-0x4CC0`, if set, with 1 for a zero result and 2 otherwise.
+///
+/// # Original
+/// - `0x801CFCF0` (40 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_801cfcf0(result: u32) {
+    let hook = crate::platform::read_u32(crate::runtime::os::sda(-0x4CC0)) as usize;
+    if hook != 0 {
+        crate::platform::call2(hook, if result == 0 { 1 } else { 2 }, 0);
+    }
+}
+
+/// Stores a word at `r13-0x4CB0` and sets the flag at `r13-0x6048`.
+///
+/// # Original
+/// - `0x801D0970` (16 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_801d0970(value: u32) {
+    crate::platform::write_u32(crate::runtime::os::sda(-0x4CB0), value);
+    crate::platform::write_u32(crate::runtime::os::sda(-0x6048), 1);
+}
+
+/// Forwards to `0x801D0F20`.
+///
+/// # Original
+/// - `0x801D0C00` (4 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_801d0c00() {
+    crate::platform::call0(0x801D_0F20);
+}
+
+/// Stores a word at `r13-0x4CA8` and sets the flag at `r13-0x6040`.
+///
+/// # Original
+/// - `0x801D0C10` (16 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_801d0c10(value: u32) {
+    crate::platform::write_u32(crate::runtime::os::sda(-0x4CA8), value);
+    crate::platform::write_u32(crate::runtime::os::sda(-0x6040), 1);
+}
+
+/// Sets the flag at `r13-0x603C`.
+///
+/// # Original
+/// - `0x801D0C20` (12 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_801d0c20() {
+    crate::platform::write_u32(crate::runtime::os::sda(-0x603C), 1);
+}
+
+/// Allocates from the heap an allocator wraps (`+4`) with its direction word (`+8`), through `0x801D4460`.
+///
+/// # Original
+/// - `0x801D54D0` (16 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_801d54d0(allocator: usize, size: i32) -> usize {
+    let heap = crate::platform::read_u32(allocator + 4);
+    let direction = crate::platform::read_u32(allocator + 8);
+    crate::platform::call3(0x801D_4460, heap, size as u32, direction) as usize
+}
+
+/// Frees `block` to the heap an allocator wraps (`+4`), through `0x801D4710`.
+///
+/// # Original
+/// - `0x801D54E0` (8 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_801d54e0(allocator: usize, block: usize) {
+    let heap = crate::platform::read_u32(allocator + 4);
+    crate::platform::call2(0x801D_4710, heap, block as u32);
+}
+
+/// Allocates from the heap an allocator wraps (`+4`) with its direction word (`+8`), through `0x801D4C40`.
+///
+/// # Original
+/// - `0x801D54F0` (16 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_801d54f0(allocator: usize, size: i32) -> usize {
+    let heap = crate::platform::read_u32(allocator + 4);
+    let direction = crate::platform::read_u32(allocator + 8);
+    crate::platform::call3(0x801D_4C40, heap, size as u32, direction) as usize
+}
+
+/// Frees `block` to the heap an allocator wraps (`+4`), through `0x801D53B0`.
+///
+/// # Original
+/// - `0x801D5530` (8 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_801d5530(allocator: usize, block: usize) {
+    let heap = crate::platform::read_u32(allocator + 4);
+    crate::platform::call2(0x801D_53B0, heap, block as u32);
+}
+
+/// Writes 1 through the second argument.
+///
+/// # Original
+/// - `0x801DAA60` (12 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_801daa60(_unused: u32, out: usize) {
+    crate::platform::write_u32(out, 1);
+}
+
+/// Forwards to `0x801DBD70`.
+///
+/// # Original
+/// - `0x801DBEA0` (4 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_801dbea0() {
+    crate::platform::call0(0x801D_BD70);
+}
+
+/// Returns 0.
+///
+/// # Original
+/// - `0x801DDA30` (8 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_801dda30() -> u32 {
+    0
+}
+
+/// Returns 0.
+///
+/// # Original
+/// - `0x801DDA40` (8 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_801dda40() -> u32 {
+    0
+}
