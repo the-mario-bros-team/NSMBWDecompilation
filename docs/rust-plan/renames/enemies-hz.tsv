@@ -150,3 +150,20 @@
 0x80A2DC00	daEnBubble_c::Normal_VsPlHitCheck	slot +0xF8 of the vtable at 0x80B3C388
 0x80A2DC30	daEnBubble_c::Normal_VsYoshiHitCheck	slot +0xFC of the vtable at 0x80B3C388
 0x80A2DCC0	daEnBubble_c::hitCallback_Ice	slot +0x134 of the vtable at 0x80B3C388
+0x80AFDCA0	daEnSanboEl_c::initializeState_Vacume	state table record next to the StateID name
+0x80AFDCF0	daEnSanboEl_c::executeState_Vacume	state table record next to the StateID name
+0x80AFDE80	daEnSanboEl_c::initializeState_DamageFall	state table record next to the StateID name
+0x80AFDF20	daEnSanboEl_c::initializeState_CriticalFall	state table record next to the StateID name
+0x80AFDFB0	daEnSanboEl_c::executeState_CriticalFall	state table record next to the StateID name
+0x80AFE1D0	daEnSanboEl_c::initializeState_FreezeFall	state table record next to the StateID name
+0x80AFE2C0	daEnSanboEl_c::executeState_FreezeFall	state table record next to the StateID name
+0x80AFDAC0	daEnSanboEl_c::executeState_DamageJump	state table record next to the StateID name
+0x80AFD910	daEnSanboEl_c::executeState_Move	state table record next to the StateID name
+0x80AFDD50	daEnSanboEl_c::executeState_DamageJump_Fin	state table record next to the StateID name
+0x80AFC990	daEnSanboEl_c::postDraw	slot +0x34 of the vtable at 0x80B65084
+0x80AFCC50	daEnSanboEl_c::execute	slot +0x20 of the vtable at 0x80B65138
+0x80AFEEB0	daEnSanboEl_c::postDelete	slot +0x1C of the vtable at 0x80B655E8
+0x80AFEC20	daEnSanboEl_c::create	slot +0x8 of the vtable at 0x80B6561C
+0x80AFEC80	daEnSanboEl_c::create	slot +0x8 of the vtable at 0x80B655E8
+0x80AFEF70	daEnSanboEl_c::draw	slot +0x2C of the vtable at 0x80B655E8
+0x80AFEFA0	daEnSanboEl_c::preDraw	slot +0x30 of the vtable at 0x80B655E8
