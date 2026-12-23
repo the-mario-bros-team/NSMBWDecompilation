@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::{DActor, DBaseActor};
+use crate::game::layouts::{DaCannonPipe};
 
 
 // ---------------------------------------------------------------------------
@@ -52,12 +53,12 @@ pub unsafe fn fn_8066a040(actor: usize) {
     // observed: 0x80669530 selects the sprite record from the low nibble of
     // actor+4 and stores it at actor+0x760; the C drops the argument.
     abi_call1!(crate::platform::rel(0x8066_9530), actor);
-    let angle = platform::read_u16(platform::read_u32(actor + 0x760) as usize + 4);
-    platform::write_u16(actor + 0x44C, angle);
+    let angle = platform::read_u16(DaCannonPipe::at(actor).unk_760() as usize + 4);
+    DaCannonPipe::at(actor).set_unk_44c((angle) as i16);
     if angle < 0x4000 {
-        platform::write_u8(actor + 0x768, 1);
+        DaCannonPipe::at(actor).set_unk_768(1);
     } else {
-        platform::write_u8(actor + 0x768, 0);
+        DaCannonPipe::at(actor).set_unk_768(0);
     }
 }
 
@@ -101,18 +102,18 @@ pub unsafe fn fn_8066a0b0(actor: usize) {
     // argument is the signed halfword at +0x44C and its third is the size 0x100.
     let name_result = abi_call3!(
         0x8015_F4F0,
-        actor + 0x44E,
-        platform::read_u16(actor + 0x44C) as i16 as i32 as u32,
+        actor + DaCannonPipe::OFFSET_UNK_44E,
+        DaCannonPipe::at(actor).unk_44c() as i32 as u32,
         0x100
     );
     abi_call1!(0x8004_4550, actor);
     abi_call1!(crate::platform::rel(0x8066_9560), actor);
 
-    if platform::read_u8(actor + 0x766) < 4 {
+    if (DaCannonPipe::at(actor).unk_766() as u8) < 4 {
         // observed: r3 still holds the sign-extended byte at +0x766 when the
         // call to 0x80069530 is made.
         let sound_context =
-            abi_call1!(0x8006_9530, platform::read_u8(actor + 0x766) as u32);
+            abi_call1!(0x8006_9530, DaCannonPipe::at(actor).unk_766() as u8 as u32);
         // unknown: 0x8006A4B0 copies a three-float vector from actor+0xAC into
         // the 40-byte stack buffer consumed by the sound call.
         let mut sample = crate::platform::GuestLocal::new( [0u8; 40]);
@@ -164,8 +165,8 @@ pub unsafe fn fn_8066a0b0(actor: usize) {
 pub unsafe fn fn_8066a2c0(actor: usize) {
     let name_result = abi_call3!(
         0x8015_F4F0,
-        actor + 0x44E,
-        platform::read_u16(actor + 0x44C) as i16 as i32 as u32,
+        actor + DaCannonPipe::OFFSET_UNK_44E,
+        DaCannonPipe::at(actor).unk_44c() as i32 as u32,
         0x100
     );
     abi_call1!(0x8004_4550, actor);
@@ -436,7 +437,7 @@ pub unsafe fn fn_8066a7f0(interface: usize, object: u32) -> u32 {
 /// medium - the guard, the mask test and the invalid-slot write are literal;
 /// `0x8005F900` is the player fetch modelled by [`player_actor`].
 pub unsafe fn fn_80669230(actor: usize) -> usize {
-    let slot = platform::read_u8(actor + 0x766) as i8;
+    let slot = DaCannonPipe::at(actor).unk_766();
     if slot >= 0 && slot < 4 {
         let player = platform::call1(0x8005_F900, slot as u32) as usize;
         if player != 0
@@ -444,7 +445,7 @@ pub unsafe fn fn_80669230(actor: usize) -> usize {
         {
             return player;
         }
-        platform::write_u8(actor + 0x766, 0xFF);
+        DaCannonPipe::at(actor).set_unk_766((0xFF as u8) as i8);
     }
     0
 }
@@ -479,7 +480,7 @@ pub unsafe fn fn_806692b0(actor: usize, other: usize) -> u32 {
         return 0;
     }
 
-    if platform::read_u8(actor + 0x766) != 0xFF {
+    if DaCannonPipe::at(actor).unk_766() as u8 != 0xFF {
         return 0;
     }
 
@@ -521,10 +522,10 @@ pub unsafe fn fn_806692b0(actor: usize, other: usize) -> u32 {
 /// # Confidence
 /// high - one guard and one store, both literal.
 pub unsafe fn fn_806693d0(actor: usize, slot: u8) {
-    if platform::read_u8(actor + 0x766) != 0xFF {
+    if DaCannonPipe::at(actor).unk_766() as u8 != 0xFF {
         return;
     }
-    platform::write_u8(actor + 0x766, slot);
+    DaCannonPipe::at(actor).set_unk_766((slot) as i8);
 }
 
 /// Activates the two embedded `0x60`-byte objects.
@@ -550,13 +551,13 @@ pub unsafe fn fn_806693d0(actor: usize, slot: u8) {
 /// # Confidence
 /// high - the guard, the stride and the flag write are literal.
 pub unsafe fn fn_806693f0(actor: usize) {
-    if platform::read_u8(actor + 0x764) == 0 {
+    if DaCannonPipe::at(actor).unk_764() == 0 {
         let mut element = actor + 0x69C;
         while element < actor + 0x75C {
             abi_call1!(0x800D_AE80, element);
             element += 0x60;
         }
-        platform::write_u8(actor + 0x764, 1);
+        DaCannonPipe::at(actor).set_unk_764(1);
     }
 }
 
@@ -584,7 +585,7 @@ pub unsafe fn fn_806693f0(actor: usize) {
 /// medium - the loop and the dispatch are literal; the virtual slot `+0x0C` is
 /// `// inferred:` as the element destructor.
 pub unsafe fn fn_80669460(actor: usize) {
-    if platform::read_u8(actor + 0x764) == 0 {
+    if DaCannonPipe::at(actor).unk_764() == 0 {
         return;
     }
     let mut element = actor + 0x69C;
@@ -616,7 +617,7 @@ pub unsafe fn fn_80669460(actor: usize) {
 /// # Confidence
 /// high - the guard, the loop, the call and the flag clear are literal.
 pub unsafe fn fn_806694c0(actor: usize) {
-    if platform::read_u8(actor + 0x764) == 0 {
+    if DaCannonPipe::at(actor).unk_764() == 0 {
         return;
     }
     let mut element = actor + 0x69C;
@@ -624,7 +625,7 @@ pub unsafe fn fn_806694c0(actor: usize) {
         abi_call1!(0x800D_AED0, element);
         element += 0x60;
     }
-    platform::write_u8(actor + 0x764, 0);
+    DaCannonPipe::at(actor).set_unk_764(0);
 }
 
 /// Publishes the per-variant table pointer for the actor.
@@ -657,7 +658,7 @@ pub unsafe fn fn_80669530(actor: usize) {
     } else {
         crate::platform::rel(0x807C_8DC0)
     };
-    platform::write_u32(actor + 0x760, table as u32);
+    DaCannonPipe::at(actor).set_unk_760(table as u32);
 }
 
 /// Tests whether the rider may still claim a seat on the board.
@@ -709,15 +710,15 @@ pub unsafe fn fn_80669dc0(actor: usize, other: usize) {
     }
 
     let mut point = crate::platform::GuestLocal::new( [
-        DBaseActor::at(actor).pos().x() + platform::read_f32(actor + 0x394),
-        DBaseActor::at(actor).pos().y() + platform::read_f32(actor + 0x398),
-        DBaseActor::at(actor).pos().z() + platform::read_f32(actor + 0x39C),
+        DBaseActor::at(actor).pos().x() + DaCannonPipe::at(actor).unk_394(),
+        DBaseActor::at(actor).pos().y() + DaCannonPipe::at(actor).unk_398(),
+        DBaseActor::at(actor).pos().z() + DaCannonPipe::at(actor).unk_39c(),
     ]);
     let inside = abi_call3!(
         0x8013_F9E0,
         other,
         point.as_mut_ptr() as u32,
-        (platform::read_u8(actor + 0x765) != 0) as u32
+        (DaCannonPipe::at(actor).unk_765() != 0) as u32
     );
     if inside != 0 {
         fn_806693d0(actor, slot);
@@ -758,9 +759,9 @@ pub unsafe fn fn_80669dc0(actor: usize, other: usize) {
 /// `docs/REL_ELF_MAPPING.md`, type 5 unsigned 16-bit, scale 0) and the meaning of
 /// the two `0x80237xxx` table interpolators.
 pub unsafe fn fn_80669560(this: usize) {
-    let angle = platform::read_u16(this + 0x44E);
-    let origin_x = platform::read_f32(this + 0x3A0);
-    let origin_z = platform::read_f32(this + 0x3A4);
+    let angle = DaCannonPipe::at(this).unk_44e();
+    let origin_x = DaCannonPipe::at(this).unk_3a0();
+    let origin_z = DaCannonPipe::at(this).unk_3a4();
     let one_over_256 = platform::read_f32(crate::platform::rel(0x807C_8E1C)); // 0.00390625
     let half = platform::read_f32(crate::platform::rel(0x807C_8E20)); // 16.0
     let full = platform::read_f32(crate::platform::rel(0x807C_8E24)); // 32.0
@@ -771,7 +772,7 @@ pub unsafe fn fn_80669560(this: usize) {
     let extent_b;
     let extent_c;
 
-    if platform::read_u8(this + 0x768) == 1 {
+    if DaCannonPipe::at(this).unk_768() == 1 {
         // observed: mirrored geometry, angle biased by -0x4000.
         let biased = angle.wrapping_sub(0x4000) as i16;
         let radians = biased as u16 as f32 * one_over_256;
