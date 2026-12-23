@@ -1228,7 +1228,7 @@ pub unsafe fn fn_807b8a90(this: usize) {
 /// only different if `0x8008E6B0` returns an index >= 23; `0x802C8840` takes
 /// `r3`/`f1`/`r4..r6`, so a mixed integer/float signature is needed. The
 /// `0x802DCD6C`/`0x802DCDB8` prologue helpers are not emitted.
-pub unsafe fn fn_807b8cb0(parent: usize) {
+pub unsafe fn fn_807b8cb0(_screen: usize, parent: usize) {
     let archive = platform::read_u32(0x8042_A038) as usize;
     let course = platform::read_u32(0x8042_A1C8) as usize;
     let stage_table = platform::read_u32(0x8042_9E98) as usize;

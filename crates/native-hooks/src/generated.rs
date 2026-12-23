@@ -90893,7 +90893,7 @@ unsafe fn n_807b8cb0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::scenes::sc_stage::fn_807b8cb0(gprs[3] as usize);
+        nsmbw::scenes::sc_stage::fn_807b8cb0(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
