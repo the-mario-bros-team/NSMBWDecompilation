@@ -16171,6 +16171,29 @@ impl DaEnDokanPakkunUp {
     #[inline] pub unsafe fn set_unk_6dc(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_6DC, v) }
 }
 
+/// `daEnEatJugem_c` : `dEn_c`
+#[derive(Clone, Copy)]
+pub struct DaEnEatJugem { pub addr: u32 }
+impl DaEnEatJugem {
+    pub const SIZE: usize = 0x5f0;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
+    pub const OFFSET_MODEL_HOLDER: usize = 0x524;
+    #[inline] pub fn model_holder_addr(&self) -> u32 { self.addr + Self::OFFSET_MODEL_HOLDER as u32 }
+    pub const OFFSET_RESOURCE: usize = 0x540;
+    #[inline] pub unsafe fn resource(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_RESOURCE) }
+    #[inline] pub unsafe fn set_resource(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_RESOURCE, v) }
+    pub const OFFSET_MODEL_RECORD: usize = 0x544;
+    #[inline] pub fn model_record_addr(&self) -> u32 { self.addr + Self::OFFSET_MODEL_RECORD as u32 }
+    pub const OFFSET_ANIM_HOLDER: usize = 0x584;
+    #[inline] pub fn anim_holder_addr(&self) -> u32 { self.addr + Self::OFFSET_ANIM_HOLDER as u32 }
+    pub const OFFSET_SCRATCH_MATRIX: usize = 0x5bc;
+    #[inline] pub fn scratch_matrix_addr(&self) -> u32 { self.addr + Self::OFFSET_SCRATCH_MATRIX as u32 }
+}
+
 /// `daEnFireBar_c` : `dEn_c`
 #[derive(Clone, Copy)]
 pub struct DaEnFireBar { pub addr: u32 }
@@ -19538,6 +19561,19 @@ impl GuraYukaRiderList {
     pub const OFFSET_HEAD: usize = 0xc;
     #[inline] pub unsafe fn head(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_HEAD) }
     #[inline] pub unsafe fn set_head(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_HEAD, v) }
+}
+
+/// `jugemModelRecord_c`
+#[derive(Clone, Copy)]
+pub struct JugemModelRecord { pub addr: u32 }
+impl JugemModelRecord {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_14: usize = 0x14;
+    #[inline] pub unsafe fn unk_14(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_14) }
+    #[inline] pub unsafe fn set_unk_14(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_14, v) }
 }
 
 /// `jumpPukuContact_c`
@@ -53217,6 +53253,16 @@ mod tests {
     }
 
     #[test]
+    fn da_en_eat_jugem_c_layout() {
+        assert_eq!(DaEnEatJugem::SIZE, 0x5f0);
+        assert_eq!(DaEnEatJugem::OFFSET_MODEL_HOLDER, 0x524);
+        assert_eq!(DaEnEatJugem::OFFSET_RESOURCE, 0x540);
+        assert_eq!(DaEnEatJugem::OFFSET_MODEL_RECORD, 0x544);
+        assert_eq!(DaEnEatJugem::OFFSET_ANIM_HOLDER, 0x584);
+        assert_eq!(DaEnEatJugem::OFFSET_SCRATCH_MATRIX, 0x5bc);
+    }
+
+    #[test]
     fn da_en_fire_bar_c_layout() {
         assert_eq!(DaEnFireBar::OFFSET_MODEL_SUB, 0x524);
         assert_eq!(DaEnFireBar::OFFSET_MODEL, 0x540);
@@ -54444,6 +54490,11 @@ mod tests {
     #[test]
     fn gura_yuka_rider_list_c_layout() {
         assert_eq!(GuraYukaRiderList::OFFSET_HEAD, 0xc);
+    }
+
+    #[test]
+    fn jugem_model_record_c_layout() {
+        assert_eq!(JugemModelRecord::OFFSET_UNK_14, 0x14);
     }
 
     #[test]

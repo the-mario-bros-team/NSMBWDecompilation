@@ -6,6 +6,23 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use super::common_ag::*;
+use crate::game::layouts::{AgOwnerChainNode, DBaseActor, DaEnEatJugem, JugemModelRecord};
+
+/// Vtable of daEnEatJugem_c, stored at +0x60 by the constructor.
+const CLASS_VTABLE: usize = 0x80B4_5B20;
+/// Vtable written into the +0x584 animation holder by the constructor.
+const BLEND_HOLDER_VTABLE: usize = 0x80B3_30E0;
+/// The float 1.0 used as the blend weight of the throw clip (fn_80a55220).
+const ONE: usize = 0x80B2_CE60;
+/// Fixed state descriptor returned by fn_80a555b0; not listed in states.txt.
+const FIXED_STATE_DESCRIPTOR: usize = 0x8035_8104;
+/// Module data at `0x80B4_5B10`.
+const STR_JUGEM: usize = 0x80B4_5B10;
+/// Module data at `0x80B4_5B00`.
+const STR_G3D_JUGEM_BRRES: usize = 0x80B4_5B00;
+/// Module data at `0x80B4_5B18`.
+const STR_THROW: usize = 0x80B4_5B18;
 
 
 /// Allocates and constructs the `0x5F0`-byte `jugem` actor.
@@ -35,15 +52,16 @@ use crate::game::enemies::*;
 /// medium - the size, every store and the call order are literal; the base
 /// constructor's receiver is only implicit in `r3`.
 pub unsafe fn fn_80a54fc0() -> usize {
-    let actor = call1(FN_801628C0, 0x5F0) as usize;
+    let actor = call1(F_BASE_NW, 0x5F0) as usize;
+    let jugem = DaEnEatJugem::at(actor as usize);
     if actor != 0 {
-        call1(FN_80094E80, actor as u32);
-        platform::write_u32(actor + 0x60, crate::platform::rel(W91_VT_80B45B20));
-        call1(FN_80069020, (actor + 0x524) as u32);
-        platform::write_u32(actor + 0x540, 0);
-        call1(FN_80169CD0, (actor + 0x544) as u32);
-        call1(FN_80168D10, (actor + 0x584) as u32);
-        platform::write_u32(actor + 0x584, crate::platform::rel(W77_VT_80B330E0));
+        call1(D_EN_CT, actor as u32);
+        platform::write_u32(actor + VPTR, crate::platform::rel(CLASS_VTABLE as u32));
+        call1(D_HEAP_ALLOCATOR_CT, jugem.model_holder_addr());
+        jugem.set_resource(0);
+        call1(MDL_CT, jugem.model_record_addr());
+        call1(FANM_CT, jugem.anim_holder_addr());
+        platform::write_u32(jugem.anim_holder_addr() as usize, crate::platform::rel(BLEND_HOLDER_VTABLE as u32));
     }
     actor
 }
@@ -82,45 +100,48 @@ pub unsafe fn fn_80a54fc0() -> usize {
 /// commit are literal; the position arguments reach `0x801C0BD0` in `f1`-`f3`,
 /// as in [`fn_80aa6fc0`].
 pub unsafe fn fn_80a550f0(actor: usize) -> u32 {
+    let body = DBaseActor::at(actor);
+    let jugem = DaEnEatJugem::at(actor);
     let position = [
-        read_f32(actor + 0xAC),
-        read_f32(actor + 0xB0),
-        read_f32(actor + 0xB4),
+        body.pos().x(),
+        body.pos().y(),
+        body.pos().z(),
     ];
     let mut scale = crate::platform::GuestLocal::new( [
-        platform::read_u32(actor + 0xDC),
-        platform::read_u32(actor + 0xE0),
-        platform::read_u32(actor + 0xE4),
+        body.scale().x().to_bits(),
+        body.scale().y().to_bits(),
+        body.scale().z().to_bits(),
     ]);
-    let angle_x = platform::read_u16(actor + 0x100);
-    let angle_y = platform::read_u16(actor + 0x102);
-    let angle_z = platform::read_u16(actor + 0x104);
+    let angle_x = (body.angle().x() as u16);
+    let angle_y = (body.angle().y() as u16);
+    let angle_z = (body.angle().z() as u16);
 
     call4_f64x3(
-        FN_801C0BD0,
+        PSMTX_TRANS,
         position[0] as f64,
         position[1] as f64,
         position[2] as f64,
-        (actor + 0x5BC) as u32,
+        jugem.scratch_matrix_addr(),
     );
 
     let mut value = crate::platform::GuestLocal::new( [angle_y]);
-    call2(FN_8016EDD0, (actor + 0x5BC) as u32, value.as_mut_ptr() as u32);
+    call2(M_MTX_YROT_M, jugem.scratch_matrix_addr(), value.as_mut_ptr() as u32);
     value[0] = angle_x;
-    call2(FN_8016ECB0, (actor + 0x5BC) as u32, value.as_mut_ptr() as u32);
+    call2(M_MTX_XROT_M, jugem.scratch_matrix_addr(), value.as_mut_ptr() as u32);
     value[0] = angle_z;
-    call2(FN_8016EEF0, (actor + 0x5BC) as u32, value.as_mut_ptr() as u32);
+    call2(M_MTX_ZROT_M, jugem.scratch_matrix_addr(), value.as_mut_ptr() as u32);
 
-    call2(FN_8016A170, (actor + 0x544) as u32, (actor + 0x5BC) as u32);
+    call2(SCN_LEAF_SET_LOCAL_MTX, jugem.model_record_addr(), jugem.scratch_matrix_addr());
     call2(
-        FN_8016A150,
-        (actor + 0x544) as u32,
+        SCN_LEAF_SET_SCALE,
+        jugem.model_record_addr(),
         scale.as_mut_ptr() as u32,
     );
-    call2(FN_8016A1A0, (actor + 0x544) as u32, 0);
+    call2(SCN_LEAF_CALC, jugem.model_record_addr(), 0);
 
-    let record = platform::read_u32(actor + 0x544) as usize;
-    call1(platform::read_u32(record + 0x14) as usize, (actor + 0x544) as u32);
+    let record = platform::read_u32(jugem.model_record_addr() as usize) as usize;
+    let rec = JugemModelRecord::at(record as usize);
+    call1(rec.unk_14() as usize, jugem.model_record_addr());
     1
 }
 
@@ -149,9 +170,10 @@ pub unsafe fn fn_80a550f0(actor: usize) -> u32 {
 /// # Confidence
 /// high - the three names, the two holder calls and every store are literal.
 pub unsafe fn fn_80a55220(actor: usize) {
+    let jugem = DaEnEatJugem::at(actor);
     call5(
-        FN_800690C0,
-        (actor + 0x524) as u32,
+        D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
+        jugem.model_holder_addr(),
         0xFFFF_FFFF,
         platform::read_u32(0x8037_7C48),
         0,
@@ -159,59 +181,59 @@ pub unsafe fn fn_80a55220(actor: usize) {
     );
 
     let resource = call3(
-        FN_800DF180,
+        D_RES_GET_RES,
         platform::read_u32(DAT_8042A038) + 4,
-        crate::platform::rel(W91_STR_JUGEM) as u32,
-        crate::platform::rel(W91_STR_G3D_JUGEM_BRRES) as u32,
+        crate::platform::rel(STR_JUGEM) as u32,
+        crate::platform::rel(STR_G3D_JUGEM_BRRES) as u32,
     );
-    platform::write_u32(actor + 0x540, resource);
+    jugem.set_resource(resource);
 
     let model = crate::platform::GuestLocal::new( call2(
-        FN_80239E30,
-        (actor + 0x540) as u32,
-        crate::platform::rel(W91_STR_JUGEM) as u32,
+        RES_FILE_GET_RES_MDL,
+        (actor + DaEnEatJugem::OFFSET_RESOURCE) as u32,
+        crate::platform::rel(STR_JUGEM) as u32,
     ));
     call6(
-        FN_80169D90,
-        (actor + 0x544) as u32,
+        MDL_CREATE,
+        jugem.model_record_addr(),
         ((model.as_ptr() as *const u32)) as u32,
-        (actor + 0x524) as u32,
+        jugem.model_holder_addr(),
         0x20,
         1,
         0,
     );
-    call1(FN_80064BD0, (actor + 0x544) as u32);
+    call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, jugem.model_record_addr());
 
     let anim = call2(
-        FN_8023A0B0,
-        (actor + 0x540) as u32,
-        crate::platform::rel(W91_STR_THROW) as u32,
+        RES_FILE_GET_RES_ANM_CHR,
+        (actor + DaEnEatJugem::OFFSET_RESOURCE) as u32,
+        crate::platform::rel(STR_THROW) as u32,
     );
 
     let mut pair = crate::platform::GuestLocal::new( [anim, *model]);
     call5(
-        FN_801650D0,
-        (actor + 0x584) as u32,
+        ANM_CHR_CREATE,
+        jugem.anim_holder_addr(),
         pair.as_mut_ptr().add(1) as u32,
         pair.as_mut_ptr() as u32,
-        (actor + 0x524) as u32,
+        jugem.model_holder_addr(),
         0,
     );
 
     let mut clip = crate::platform::GuestLocal::new( [anim]);
     call4(
-        FN_801651F0,
-        (actor + 0x584) as u32,
-        (actor + 0x544) as u32,
+        ANM_CHR_SET_ANM,
+        jugem.anim_holder_addr(),
+        jugem.model_record_addr(),
         clip.as_mut_ptr() as u32,
         1,
     );
 
     w91_call_f64_2(
-        FN_80169F80,
-        read_f32(crate::platform::rel(W91_DAT_80B2CE60)) as f64,
-        (actor + 0x544) as u32,
-        (actor + 0x584) as u32,
+        MDL_SET_ANM,
+        read_f32(crate::platform::rel(ONE)) as f64,
+        jugem.model_record_addr(),
+        jugem.anim_holder_addr(),
     );
 }
 
@@ -240,9 +262,9 @@ pub unsafe fn fn_80a55220(actor: usize) {
 /// high - the null guard, both calls and the mode test are literal.
 pub unsafe fn fn_80a55550(object: usize, mode: i32) -> usize {
     if object != 0 {
-        call2(FN_8015F800, object as u32, 0);
+        call2(S_STATE_ID_DT, object as u32, 0);
         if mode > 0 {
-            call1(FN_802B9280, object as u32);
+            call1(DL, object as u32);
         }
     }
     object
@@ -269,7 +291,7 @@ pub unsafe fn fn_80a55550(object: usize, mode: i32) -> usize {
 /// # Confidence
 /// high - the return value is the whole body.
 pub unsafe fn fn_80a555b0() -> u32 {
-    W106_STATE_80358104 as u32
+    FIXED_STATE_DESCRIPTOR as u32
 }
 
 /// Walks the `+0x30` owner chain and returns the object that stops it.
@@ -302,7 +324,7 @@ pub unsafe fn fn_80a556a0(object: usize) -> usize {
     let mut current = object;
     let mut step = 0;
     while step < 5 {
-        let owner = platform::read_u32(current + 0x30) as usize;
+        let owner = AgOwnerChainNode::at(current as usize).owner() as usize;
         let vtable = platform::read_u32(owner) as usize;
         // inferred: the +0xC slot takes the owner in r3.
         if call1(platform::read_u32(vtable + 0xC) as usize, owner as u32) != 0 {
@@ -339,16 +361,16 @@ pub unsafe fn fn_80a556a0(object: usize) -> usize {
 /// medium - the shape is literal; the callee roles are inferred.
 pub unsafe fn fn_80a55780(object: usize, name: usize) -> bool {
     let mut suffix = name;
-    let colon = call2(FN_802E1C40, name as u32, 0x3A);
+    let colon = call2(STRRCHR, name as u32, 0x3A);
     if colon != 0 {
         suffix = colon as usize + 1;
     }
 
     let vtable = platform::read_u32(object) as usize;
     let own = call1(platform::read_u32(vtable + 0x20) as usize, object as u32) as usize;
-    let colon = call2(FN_802E1C40, own as u32, 0x3A);
+    let colon = call2(STRRCHR, own as u32, 0x3A);
 
-    call2(FN_802E1AB4, colon.wrapping_add(1), suffix as u32) == 0
+    call2(STRCMP, colon.wrapping_add(1), suffix as u32) == 0
 }
 
 /// First argument-swapping forwarder of the seventh shell.

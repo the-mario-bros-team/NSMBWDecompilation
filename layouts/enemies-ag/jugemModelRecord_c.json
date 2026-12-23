@@ -1,0 +1,12 @@
+{
+  "name": "jugemModelRecord_c",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 20,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_14"
+    }
+  ]
+}
