@@ -3593,21 +3593,6 @@ impl DaEnSuperBigPile {
     #[inline] pub unsafe fn set_unk_694(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_694, v) }
 }
 
-/// `daEnWaterPaipo_c` : `dEn_c`
-#[derive(Clone, Copy)]
-pub struct DaEnWaterPaipo { pub addr: u32 }
-impl DaEnWaterPaipo {
-    pub const SIZE: usize = 0x558;
-    pub const OFFSET_VPTR: usize = 0x60;
-    #[inline] pub fn addr(&self) -> u32 { self.addr }
-    /// The view of the object at `addr`.
-    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
-    #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
-    pub const OFFSET_UNK_550: usize = 0x550;
-    #[inline] pub unsafe fn unk_550(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_550) }
-    #[inline] pub unsafe fn set_unk_550(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_550, v) }
-}
-
 /// `daFarBG_c` : `dActor_c`
 #[derive(Clone, Copy)]
 pub struct DaFarBG { pub addr: u32 }
@@ -20551,6 +20536,28 @@ impl DaEnWaterBubbleBullet {
     pub const OFFSET_UNK_5F8: usize = 0x5f8;
     #[inline] pub unsafe fn unk_5f8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_5F8) }
     #[inline] pub unsafe fn set_unk_5f8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_5F8, v) }
+}
+
+/// `daEnWaterPaipo_c` : `dEn_c`
+#[derive(Clone, Copy)]
+pub struct DaEnWaterPaipo { pub addr: u32 }
+impl DaEnWaterPaipo {
+    pub const SIZE: usize = 0x558;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
+    pub const OFFSET_UNK_524: usize = 0x524;
+    #[inline] pub fn unk_524_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_524 as u32 }
+    pub const OFFSET_UNK_540: usize = 0x540;
+    #[inline] pub unsafe fn unk_540(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_540) }
+    #[inline] pub unsafe fn set_unk_540(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_540, v) }
+    pub const OFFSET_UNK_544: usize = 0x544;
+    #[inline] pub fn unk_544_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_544 as u32 }
+    pub const OFFSET_UNK_550: usize = 0x550;
+    #[inline] pub unsafe fn unk_550(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_550) }
+    #[inline] pub unsafe fn set_unk_550(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_550, v) }
 }
 
 /// `daEndingMain_c` : `dActorState_c`
@@ -116649,12 +116656,6 @@ mod tests {
     }
 
     #[test]
-    fn da_en_water_paipo_c_layout() {
-        assert_eq!(DaEnWaterPaipo::SIZE, 0x558);
-        assert_eq!(DaEnWaterPaipo::OFFSET_UNK_550, 0x550);
-    }
-
-    #[test]
     fn da_far_bg_c_layout() {
         assert_eq!(DaFarBG::SIZE, 0x720);
         assert_eq!(DaFarBG::OFFSET_UNK_12, 0x12);
@@ -122770,6 +122771,15 @@ mod tests {
         assert_eq!(DaEnWaterBubbleBullet::OFFSET_UNK_5E8, 0x5e8);
         assert_eq!(DaEnWaterBubbleBullet::OFFSET_UNK_5F4, 0x5f4);
         assert_eq!(DaEnWaterBubbleBullet::OFFSET_UNK_5F8, 0x5f8);
+    }
+
+    #[test]
+    fn da_en_water_paipo_c_layout() {
+        assert_eq!(DaEnWaterPaipo::SIZE, 0x558);
+        assert_eq!(DaEnWaterPaipo::OFFSET_UNK_524, 0x524);
+        assert_eq!(DaEnWaterPaipo::OFFSET_UNK_540, 0x540);
+        assert_eq!(DaEnWaterPaipo::OFFSET_UNK_544, 0x544);
+        assert_eq!(DaEnWaterPaipo::OFFSET_UNK_550, 0x550);
     }
 
     #[test]
