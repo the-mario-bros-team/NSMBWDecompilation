@@ -72,9 +72,10 @@ pub unsafe fn fn_80a746e0(actor: usize) {
     }
 
     let contact = call2(FN_8006FA40, (actor + 0x1EC) as u32, 0);
+    // NaN keeps the sign: the listing flips only on `>=`.
     let inside_tolerance = contact == 0
-        && (crate::game::layouts::DBaseActor::at(actor as usize).pos().x() - read_f32(actor + 0x6D4)).abs()
-            < read_f32(crate::platform::rel(DAT_80B2DCB4));
+        && !((crate::game::layouts::DBaseActor::at(actor as usize).pos().x() - read_f32(actor + 0x6D4)).abs()
+            >= read_f32(crate::platform::rel(DAT_80B2DCB4)));
     if !inside_tolerance {
         crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(-crate::game::layouts::DBaseActor::at(actor as usize).speed().x());
     }
@@ -102,8 +103,8 @@ pub unsafe fn fn_80a746e0(actor: usize) {
         }
     }
 
-    let direction = call2(FN_80096240, actor as u32, (actor + 0xAC) as u32) as u8;
-    if crate::game::layouts::DActor::at(actor as usize).facing() == direction {
+    let direction = call2(FN_80096240, actor as u32, (actor + 0xAC) as u32);
+    if u32::from(crate::game::layouts::DActor::at(actor as usize).facing()) == direction {
         if fn_80a73e20(actor) != 0 {
             let remaining = platform::read_i32(actor + 0x67C) - 1;
             platform::write_i32(actor + 0x67C, remaining);
