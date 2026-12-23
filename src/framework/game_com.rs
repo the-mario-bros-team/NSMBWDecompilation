@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{GameStopOwner, GxColorS10, Point2, SpriteRange};
 use crate::game::layouts::{
     Bmdl, DBgParameter, DHbmManage, DInfo, DProfile2b9, DRemoconMng, DRemoconMngDConnect, DSaveMng,
     DfukidashiInfo, DfukidashiManager, GXRenderModeObj, LytMaterial,
@@ -56,38 +57,42 @@ pub unsafe fn fn_800b3100(
     a_second: usize,
     b_first: usize,
     b_second: usize,) -> u32 {
+    let a_first_view = Point2::at(a_first);
+    let a_second_view = Point2::at(a_second);
+    let b_first_view = Point2::at(b_first);
+    let b_second_view = Point2::at(b_second);
     // observed: each axis is reduced to min/max with two compares.
-    let mut a_x_min = read_f32(a_second);
-    if read_f32(a_first) < read_f32(a_second) {
-        a_x_min = read_f32(a_first);
+    let mut a_x_min = a_second_view.x();
+    if a_first_view.x() < a_second_view.x() {
+        a_x_min = a_first_view.x();
     }
-    let mut a_x_max = read_f32(a_second);
-    if read_f32(a_second) < read_f32(a_first) {
-        a_x_max = read_f32(a_first);
+    let mut a_x_max = a_second_view.x();
+    if a_second_view.x() < a_first_view.x() {
+        a_x_max = a_first_view.x();
     }
-    let mut a_y_min = read_f32(a_second + 4);
-    if read_f32(a_first + 4) < read_f32(a_second + 4) {
-        a_y_min = read_f32(a_first + 4);
+    let mut a_y_min = a_second_view.y();
+    if a_first_view.y() < a_second_view.y() {
+        a_y_min = a_first_view.y();
     }
-    let mut a_y_max = read_f32(a_second + 4);
-    if read_f32(a_second + 4) < read_f32(a_first + 4) {
-        a_y_max = read_f32(a_first + 4);
+    let mut a_y_max = a_second_view.y();
+    if a_second_view.y() < a_first_view.y() {
+        a_y_max = a_first_view.y();
     }
-    let mut b_x_min = read_f32(b_second);
-    if read_f32(b_first) < read_f32(b_second) {
-        b_x_min = read_f32(b_first);
+    let mut b_x_min = b_second_view.x();
+    if b_first_view.x() < b_second_view.x() {
+        b_x_min = b_first_view.x();
     }
-    let mut b_x_max = read_f32(b_second);
-    if read_f32(b_second) < read_f32(b_first) {
-        b_x_max = read_f32(b_first);
+    let mut b_x_max = b_second_view.x();
+    if b_second_view.x() < b_first_view.x() {
+        b_x_max = b_first_view.x();
     }
-    let mut b_y_min = read_f32(b_second + 4);
-    if read_f32(b_first + 4) < read_f32(b_second + 4) {
-        b_y_min = read_f32(b_first + 4);
+    let mut b_y_min = b_second_view.y();
+    if b_first_view.y() < b_second_view.y() {
+        b_y_min = b_first_view.y();
     }
-    let mut b_y_max = read_f32(b_second + 4);
-    if read_f32(b_second + 4) < read_f32(b_first + 4) {
-        b_y_max = read_f32(b_first + 4);
+    let mut b_y_max = b_second_view.y();
+    if b_second_view.y() < b_first_view.y() {
+        b_y_max = b_first_view.y();
     }
     // observed: the x test, kept as the shipped nested condition.
     let x_overlap = if b_x_min <= a_x_max {
@@ -790,7 +795,8 @@ pub unsafe fn fn_800b3a30() {
     }
     if read_u32(W62_READY_OWNER) != 0 {
         let owner = read_u32(W62_READY_OWNER) as usize;
-        if read_u8(owner + 0xB8) != 0 {
+        let owner_view = GameStopOwner::at(owner);
+        if owner_view.unk_b8() != 0 {
             flags |= 4;
         }
     }
@@ -1640,15 +1646,17 @@ pub unsafe fn fn_800b3c50(this: usize, index: u32) {
     let base = index as usize * 4;
     let material = LytMaterial::at(record);
     let color_0 = material.tev_color_0_addr() as usize;
+    let color_0_view = GxColorS10::at(color_0);
     let color_1 = material.tev_color_1_addr() as usize;
-    write_u16(color_0, read_u8(W75_COLOR_TABLE_A + base) as u16);
-    write_u16(color_0 + 2, read_u8(W75_COLOR_TABLE_A + base + 1) as u16);
-    write_u16(color_0 + 4, read_u8(W75_COLOR_TABLE_A + base + 2) as u16);
-    write_u16(color_0 + 6, read_u8(W75_COLOR_TABLE_A + base + 3) as u16);
-    write_u16(color_1, read_u8(W75_COLOR_TABLE_B + base) as u16);
-    write_u16(color_1 + 2, read_u8(W75_COLOR_TABLE_B + base + 1) as u16);
-    write_u16(color_1 + 4, read_u8(W75_COLOR_TABLE_B + base + 2) as u16);
-    write_u16(color_1 + 6, read_u8(W75_COLOR_TABLE_B + base + 3) as u16);
+    let color_1_view = GxColorS10::at(color_1);
+    color_0_view.set_r(read_u8(W75_COLOR_TABLE_A + base) as u16);
+    color_0_view.set_g(read_u8(W75_COLOR_TABLE_A + base + 1) as u16);
+    color_0_view.set_b(read_u8(W75_COLOR_TABLE_A + base + 2) as u16);
+    color_0_view.set_a(read_u8(W75_COLOR_TABLE_A + base + 3) as u16);
+    color_1_view.set_r(read_u8(W75_COLOR_TABLE_B + base) as u16);
+    color_1_view.set_g(read_u8(W75_COLOR_TABLE_B + base + 1) as u16);
+    color_1_view.set_b(read_u8(W75_COLOR_TABLE_B + base + 2) as u16);
+    color_1_view.set_a(read_u8(W75_COLOR_TABLE_B + base + 3) as u16);
 }
 
 // ---------------------------------------------------------------------------
@@ -1985,20 +1993,22 @@ pub unsafe fn fn_800b54c0(bytes: usize, len: i32) {
 /// medium - the arithmetic and both reject arms are literal; the export drops
 /// the float argument of `0x80082240`, so the sum is passed there by inference.
 pub unsafe fn fn_800b55f0(point: usize, rect: usize) -> u32 {
+    let rect_view = SpriteRange::at(rect);
+    let point_view = Point2::at(point);
     let scene = read_u32(G_BG_SCENE) as usize;
     let camera = DBgParameter::at(scene);
-    let sum_x = (read_f32(point) + read_f32(rect)) - read_f32(rect + 8);
+    let sum_x = (point_view.x() + rect_view.unk_0()) - rect_view.unk_8();
     // observed: `0x80082240` receives the raw point x (`f1` is still the
     // `lfs` of `point`), not the summed coordinate.
-    let x = sum_x - bg_scene_wrap_x(read_f32(point), scene);
-    let z = (read_f32(rect + 0xc) + (read_f32(point + 4) + read_f32(rect + 4)))
+    let x = sum_x - bg_scene_wrap_x(point_view.x(), scene);
+    let z = (rect_view.unk_c() + (point_view.y() + rect_view.unk_4()))
         - camera.y();
-    if x + read_f32(W94_F_SPRITE_MARGIN) * read_f32(rect + 8) < read_f32(W94_F_SCREEN_X)
+    if x + read_f32(W94_F_SPRITE_MARGIN) * rect_view.unk_8() < read_f32(W94_F_SCREEN_X)
         || camera.width() < x
     {
         return 1;
     }
-    if read_f32(W94_F_SCREEN_X) < z - read_f32(W94_F_SPRITE_MARGIN) * read_f32(rect + 0xc)
+    if read_f32(W94_F_SCREEN_X) < z - read_f32(W94_F_SPRITE_MARGIN) * rect_view.unk_c()
         || z < -camera.height()
     {
         return 1;
@@ -2042,6 +2052,7 @@ pub unsafe fn fn_800b55f0(point: usize, rect: usize) -> u32 {
 /// medium - the divisions and the branch are literal; the flag returned by
 /// `0x801DD1D0` and the unit of the four divisors are inferred.
 pub unsafe fn fn_800b37e0(point: usize, mode: i32) {
+    let point_view = Point2::at(point);
     let wide = call0_ret(0x801D_D1D0) as u8;
     let (scale_x, scale_y) = if wide == 0 {
         let y = if mode == 0 {
@@ -2058,8 +2069,8 @@ pub unsafe fn fn_800b37e0(point: usize, mode: i32) {
         let y = GXRenderModeObj::at(display).efb_height() as f32 / read_f32(W94_F_ASPECT_D);
         (read_f32(W94_F_6AF8) / read_f32(W94_F_ASPECT_C), y)
     };
-    write_f32(point, read_f32(point) / scale_x);
-    write_f32(point + 4, read_f32(point + 4) / scale_y);
+    point_view.set_x(point_view.x() / scale_x);
+    point_view.set_y(point_view.y() / scale_y);
 }
 
 // ---------------------------------------------------------------------------
@@ -2382,11 +2393,12 @@ pub unsafe fn fn_800b3000(first: f64, second: f64, out: usize, angle: i16) {
 /// medium - every division and both branches are literal; the display pair and
 /// the role of `0x801DD1D0` are the same as in [`fn_800b37e0`].
 pub unsafe fn fn_800b33d0(point: usize) {
+    let point_view = Point2::at(point);
     let owner = read_u32(W104_G_SCREEN_OWNER) as usize;
     let camera = DBgParameter::at(owner);
     let scale_x = camera.width() / read_f32(W94_F_6AF8);
-    write_f32(point, (read_f32(point) as f64 - fn_800b30c0()) as f32);
-    write_f32(point + 4, (read_f32(point + 4) as f64 - fn_800b30e0()) as f32);
+    point_view.set_x((point_view.x() as f64 - fn_800b30c0()) as f32);
+    point_view.set_y((point_view.y() as f64 - fn_800b30e0()) as f32);
     let wide = call0_ret(0x801D_D1D0) as u8;
     // The render mode is one level down: `lwz r3,-0x5200(r13); lwz r3,0(r3)`.
     let display = read_u32(read_u32(W94_G_DISPLAY_INFO) as usize) as usize;
@@ -2395,6 +2407,6 @@ pub unsafe fn fn_800b33d0(point: usize) {
     } else {
         camera.height() / GXRenderModeObj::at(display).efb_height() as f32
     };
-    write_f32(point, read_f32(point) / scale_x);
-    write_f32(point + 4, read_f32(point + 4) / scale_y);
+    point_view.set_x(point_view.x() / scale_x);
+    point_view.set_y(point_view.y() / scale_y);
 }

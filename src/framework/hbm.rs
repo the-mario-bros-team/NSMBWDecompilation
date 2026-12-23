@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{HbmContData, HbmForbidSystem, HbmMenuChild, HbmMenuOwner};
 use crate::game::layouts::{DHbmManage, DResetManage, EGGCoreController};
 use crate::game::worldmap::*;
 
@@ -529,22 +530,23 @@ pub unsafe fn fn_80109b20(param_1: u32) {
     for index in 0..4usize {
         // One `{kpad, x, y, device}` record of the controller data.
         let entry = base + DHbmManage::OFFSET_CONTROLLER_DATA + index * 0x10;
+        let entry_view = HbmContData::at(entry);
         let mut state = crate::platform::GuestLocal::new( [0u32; 2]);
         let handle = platform::call2(FUN_801E0F40, index as u32, state.as_mut_ptr() as u32);
-        platform::write_u32(entry + 0xC, if state[0] == 2 { 0 } else { state[0] });
+        entry_view.set_unk_c(if state[0] == 2 { 0 } else { state[0] });
         if handle == 0xFFFF_FFFF {
-            platform::write_u32(entry, 0);
+            entry_view.set_unk_0(0);
         } else {
             let slot = platform::read_u32(
                 G_80377C88_SLOT_TABLE + index * 4,
             ) as usize;
             if EGGCoreController::at(slot).status_count() < 1 {
-                platform::write_u32(entry, DHbmManage::at(base).idle_kpad_addr());
+                entry_view.set_unk_0(DHbmManage::at(base).idle_kpad_addr());
             } else {
-                platform::write_u32(entry, EGGCoreController::at(slot).status_addr());
+                entry_view.set_unk_0(EGGCoreController::at(slot).status_addr());
                 if EGGCoreController::at(slot).status_dpd_valid() as i8 > 0 {
-                    platform::write_u32(entry + 4, EGGCoreController::at(slot).status_pos_x());
-                    platform::write_u32(entry + 8, EGGCoreController::at(slot).status_pos_y());
+                    entry_view.set_unk_4(EGGCoreController::at(slot).status_pos_x());
+                    entry_view.set_unk_8(EGGCoreController::at(slot).status_pos_y());
                 }
             }
         }
@@ -693,9 +695,11 @@ pub unsafe fn fn_80109d10(object: usize) {
             }
             if platform::read_u16(SDA_6F4E_MODE) == 0 {
                 let owner = platform::read_u32(SDA_5340_OBJECT) as usize;
-                let child = platform::read_u32(owner + 0xFC) as usize;
-                if child != 0 && platform::read_u8(child + 0x209) != 0 {
-                    platform::write_u8(child + 0x209, 0);
+                let owner_view = HbmMenuOwner::at(owner);
+                let child = owner_view.child() as usize;
+                let child_view = HbmMenuChild::at(child);
+                if child != 0 && child_view.unk_209() != 0 {
+                    child_view.set_unk_209(0);
                 }
             }
         }
@@ -913,9 +917,10 @@ pub unsafe fn fn_8010a030() {
 /// system words and the manager slot are unnamed in the export.
 pub unsafe fn fn_8010a0f0(object: usize) {
     let system = platform::read_u32(SDA_56C8_SYSTEM) as usize;
+    let system_view = HbmForbidSystem::at(system);
     let mut active = false;
-    if platform::read_i32(system + 0x74) == 0 {
-        let kind = platform::read_i32(system + 0x78);
+    if system_view.unk_74() == 0 {
+        let kind = system_view.unk_78();
         if kind == 1 || kind == 5 {
             active = true;
         }

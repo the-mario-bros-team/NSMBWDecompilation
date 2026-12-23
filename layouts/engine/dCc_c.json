@@ -1,0 +1,20 @@
+{
+  "name": "dCc_c",
+  "base": null,
+  "size": 152,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 144,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_90"
+    },
+    {
+      "offset": 148,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_94"
+    }
+  ]
+}

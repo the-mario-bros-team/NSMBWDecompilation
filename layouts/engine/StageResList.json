@@ -1,0 +1,26 @@
+{
+  "name": "StageResList",
+  "base": null,
+  "size": 8,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 2,
+      "type": "u16",
+      "name": "kind"
+    },
+    {
+      "offset": 2,
+      "size": 2,
+      "type": "u16",
+      "name": "id_count"
+    },
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "ids"
+    }
+  ]
+}

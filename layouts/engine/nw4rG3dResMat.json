@@ -1,7 +1,7 @@
 {
   "name": "nw4rG3dResMat",
   "base": null,
-  "size": 16,
+  "size": 64,
   "vptr": null,
   "fields": [
     {
@@ -9,6 +9,12 @@
       "size": 4,
       "type": "u32",
       "name": "unk_c"
+    },
+    {
+      "offset": 60,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3c"
     }
   ]
 }

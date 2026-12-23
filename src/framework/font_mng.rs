@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{FontDataSlot};
 use crate::game::layouts::DFontMng;
 use crate::game::stage::*;
 
@@ -58,10 +59,11 @@ pub unsafe fn fn_800b11d0(this: usize) -> usize {
         4,
     );
     let font_data = DFontMng::at(this).font_data_addr() as usize;
-    write_u32(font_data, 0);
-    write_u32(font_data + 4, 0);
-    write_u32(font_data + 8, 0);
-    write_u32(font_data + 0xC, 0);
+    let font_data_view = FontDataSlot::at(font_data);
+    font_data_view.set_unk_0(0);
+    font_data_view.set_unk_4(0);
+    font_data_view.set_unk_8(0);
+    font_data_view.set_unk_c(0);
     this
 }
 

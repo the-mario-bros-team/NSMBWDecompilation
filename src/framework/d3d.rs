@@ -211,7 +211,7 @@ pub use from_path::*;
 /// The functions that came from `src/game/path.rs`.
 mod from_path {
     use crate::game::path::*;
-    use crate::game::layouts::{Bmdl, RtexKinokoKuki, RtexLine, RtexMovePipe};
+    use crate::game::layouts::{Bmdl, Nw4rG3dResMat, RtexKinokoKuki, RtexLine, RtexMovePipe};
 
 
 // ===========================================================================
@@ -328,7 +328,8 @@ pub unsafe fn fn_8000d260(this: usize, param_2: u32, param_3: u32) {
             // observed 0x8000D2F8..0x8000D31C: resolve the element, follow its
             // `+0x3C` relative offset, then advance by the 0x20-byte header.
             let element = call2(FN_8023B860, (collection.as_mut_ptr() as *mut u32) as u32, index);
-            let rel = platform::read_u32(element as usize + 0x3C);
+            let element_view = Nw4rG3dResMat::at(element as usize);
+            let rel = element_view.unk_3c();
             let mut node = crate::platform::GuestLocal::new( if rel != 0 { element + rel } else { 0 });
             *node += 0x20;
 
@@ -397,7 +398,8 @@ pub unsafe fn fn_8000d3b0(this: usize, param_2: u32, param_3: u32) {
             }
 
             let element = call2(FN_8023B860, (collection.as_mut_ptr() as *mut u32) as u32, index);
-            let rel = platform::read_u32(element as usize + 0x3C);
+            let element_view = Nw4rG3dResMat::at(element as usize);
+            let rel = element_view.unk_3c();
             let mut node = crate::platform::GuestLocal::new( if rel != 0 { element + rel } else { 0 });
             *node += 0x20;
 
@@ -449,7 +451,8 @@ pub unsafe fn fn_8000d5b0(out: usize, context: u32, key: u32, param_4: u32) -> u
     // observed 0x8000D5EC..0x8000D608: find by key, follow the relative
     // offset at +0x3C, then add the 0x20-byte header.
     let element = call2(FN_8023B800, (collection.as_mut_ptr() as *mut u32) as u32, key);
-    let rel = platform::read_u32(element as usize + 0x3C);
+    let element_view = Nw4rG3dResMat::at(element as usize);
+    let rel = element_view.unk_3c();
     let node = if rel != 0 { element + rel } else { 0 };
     let mut node = crate::platform::GuestLocal::new( node + 0x20);
 

@@ -148,6 +148,7 @@
 //! * **synthetic base** - the fixed analysis address chosen for a REL, here
 //!   `0x80500000`.
 
+use crate::game::layouts::{LytPane, StateListNode};
 pub(crate) use crate::game::bases::interface_call;
 pub(crate) use crate::platform::{
     call0, call1, call2, call3, call4, call5, read_i32, read_u8, read_u32, write_u8, write_u32,
@@ -240,9 +241,10 @@ pub(crate) const CONTROLLER_HIT_TABLE: usize = 0x8050_3384;
 #[inline]
 pub(crate) unsafe fn set_pane_bit0(obj: usize, field_offset: usize, on: bool) {
     let pane = read_u32(obj + field_offset) as usize;
-    let flags = read_u8(pane + 0xbb);
+    let pane_view = LytPane::at(pane);
+    let flags = pane_view.flags_bb();
     let value = (flags & 0xfe) | u8::from(on);
-    write_u8(pane + 0xbb, value);
+    pane_view.set_flags_bb(value);
 }
 
 /// Changes the dialog state through the state-manager vtable at `obj + 0x208`.
@@ -403,9 +405,10 @@ pub unsafe fn clear_profile_descriptor() {
 /// # Confidence
 /// high - all four stores are observed.
 pub unsafe fn register_state_descriptor(descriptor: usize, cleanup: usize, node: usize) {
-    write_u32(node, read_u32(crate::platform::rel(STATE_LIST_HEAD)));
-    write_u32(node + 0x04, cleanup as u32);
-    write_u32(node + 0x08, descriptor as u32);
+    let node_view = StateListNode::at(node);
+    node_view.set_next(read_u32(crate::platform::rel(STATE_LIST_HEAD)));
+    node_view.set_cleanup(cleanup as u32);
+    node_view.set_descriptor(descriptor as u32);
     write_u32(crate::platform::rel(STATE_LIST_HEAD), node as u32);
 }
 
@@ -439,9 +442,10 @@ pub unsafe fn register_state_descriptor(descriptor: usize, cleanup: usize, node:
 pub unsafe fn unregister_all_states() {
     while read_u32(crate::platform::rel(STATE_LIST_HEAD)) != 0 {
         let node = read_u32(crate::platform::rel(STATE_LIST_HEAD)) as usize;
-        let next = read_u32(node);
-        let cleanup = read_u32(node + 0x04) as usize;
-        let descriptor = read_u32(node + 0x08);
+        let node_view = StateListNode::at(node);
+        let next = node_view.next();
+        let cleanup = node_view.cleanup() as usize;
+        let descriptor = node_view.descriptor();
         write_u32(crate::platform::rel(STATE_LIST_HEAD), next);
         call2(cleanup, descriptor, 0xffff_ffff);
     }

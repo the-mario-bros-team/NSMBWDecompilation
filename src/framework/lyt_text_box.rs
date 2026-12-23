@@ -353,14 +353,15 @@ pub unsafe fn fn_800c9b50(
 
     write_u8(W116_LAST_FONT_ID, id);
     let state = read_u32(W116_G_MESSAGE_STATE) as usize;
-    write_u8(state + 0x3da, 0);
+    let state_view = DInfo::at(state);
+    state_view.set_unk_3da(0);
 
     if (platform::call1(W116_CALL_802AC460, this as u32) & 0xFFFF) != 0 {
         platform::call1(W116_CALL_800C9B00, this as u32);
     }
 
-    write_u32(state + 0x3d0, start);
-    write_u32(state + 0x3d4, end);
+    state_view.set_unk_3d0(start);
+    state_view.set_unk_3d4(end);
 
     let text = platform::call3(W116_CALL_802D7860, message, start, end);
     crate::platform::in_frame(0x800C_9E80, || fn_800c9e80(this, text, arg5, arg6, message));

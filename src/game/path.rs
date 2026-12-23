@@ -57,6 +57,7 @@
 //! container; its concrete type is not recovered. `+0x3C` is a relative offset
 //! from an element to its node payload (0 = absent). See `docs/GLOSSARY.md`.
 
+use crate::game::layouts::{PathVertex};
 use crate::game::layouts::{RtexLine, Unk8000EFC0};
 pub(crate) use crate::platform;
 pub(crate) use crate::platform::{call1, call2, call3, call4, call5, call6};
@@ -375,6 +376,7 @@ pub(crate) unsafe fn write_f32(addr: usize, value: f32) {
 pub(crate) struct Scratch64(crate::platform::GuestLocal<[u8; 64]>);
 
 impl Scratch64 {
+    /// Reserves the zeroed guest scratch buffer.
     #[inline]
     pub(crate) fn new() -> Self {
         Self(crate::platform::GuestLocal::new([0u8; 64]))
@@ -486,14 +488,15 @@ pub(crate) unsafe fn vslot_call2(obj: u32, slot: usize, arg: u32) -> u32 {
 /// statement by statement; Ghidra's `undefined8` return from `0x802DCD6C` was
 /// a prologue-save artefact, not a real call.
 pub unsafe fn fn_8000df60(this: usize, first: usize, end: usize) {
+    let first_view = PathVertex::at(first);
     let line = RtexLine::at(this);
     // observed 0x8000DF78: `sth r0,0xC34(r3)` - clear the encoded count.
     line.set_point_count_enc(0);
 
     // observed 0x8000DF84..0x8000DFAC: copy the anchor point.
-    line.set_anchor_x(read_f32(first));
-    line.set_anchor_y(read_f32(first + 4));
-    line.set_anchor_z(platform::read_u16(first + 8));
+    line.set_anchor_x(first_view.x());
+    line.set_anchor_y(first_view.y());
+    line.set_anchor_z(first_view.z());
 
     let mut out = line.points_addr() as usize;
     let buffer_end = out + 255 * 12;
@@ -503,9 +506,9 @@ pub unsafe fn fn_8000df60(this: usize, first: usize, end: usize) {
 
     while cursor < end {
         if vec2_differs_from(accepted, cursor) {
-            write_f32(out, read_f32(cursor));
-            write_f32(out + 4, read_f32(cursor + 4));
-            platform::write_u16(out + 8, platform::read_u16(cursor + 8));
+            write_f32(out, PathVertex::at(cursor).x());
+            write_f32(out + 4, PathVertex::at(cursor).y());
+            platform::write_u16(out + 8, PathVertex::at(cursor).z());
             accepted = cursor;
             count += 2;
             out += 12;
