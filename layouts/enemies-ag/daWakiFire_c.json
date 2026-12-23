@@ -1,0 +1,50 @@
+{
+  "name": "daWakiFire_c",
+  "base": "dActorState_c",
+  "size": 1008,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4"
+    },
+    {
+      "offset": 976,
+      "size": 4,
+      "type": "i32",
+      "name": "wait_timer"
+    },
+    {
+      "offset": 980,
+      "size": 4,
+      "type": "u32",
+      "name": "player_slot"
+    },
+    {
+      "offset": 984,
+      "size": 4,
+      "type": "f32",
+      "name": "rect_left"
+    },
+    {
+      "offset": 988,
+      "size": 4,
+      "type": "f32",
+      "name": "rect_top"
+    },
+    {
+      "offset": 992,
+      "size": 4,
+      "type": "f32",
+      "name": "rect_right"
+    },
+    {
+      "offset": 996,
+      "size": 4,
+      "type": "f32",
+      "name": "rect_bottom"
+    }
+  ]
+}

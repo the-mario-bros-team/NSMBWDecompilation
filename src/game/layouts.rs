@@ -21368,6 +21368,39 @@ impl DaFireBlitz {
     #[inline] pub unsafe fn set_unk_538(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_538, v) }
 }
 
+/// `daWakiFire_c` : `dActorState_c`
+#[derive(Clone, Copy)]
+pub struct DaWakiFire { pub addr: u32 }
+impl DaWakiFire {
+    pub const SIZE: usize = 0x3f0;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor_state(&self) -> DActorState { DActorState { addr: self.addr } }
+    pub const OFFSET_UNK_4: usize = 0x4;
+    #[inline] pub unsafe fn unk_4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_4) }
+    #[inline] pub unsafe fn set_unk_4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_4, v) }
+    pub const OFFSET_WAIT_TIMER: usize = 0x3d0;
+    #[inline] pub unsafe fn wait_timer(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_WAIT_TIMER) }
+    #[inline] pub unsafe fn set_wait_timer(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_WAIT_TIMER, v) }
+    pub const OFFSET_PLAYER_SLOT: usize = 0x3d4;
+    #[inline] pub unsafe fn player_slot(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_PLAYER_SLOT) }
+    #[inline] pub unsafe fn set_player_slot(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_PLAYER_SLOT, v) }
+    pub const OFFSET_RECT_LEFT: usize = 0x3d8;
+    #[inline] pub unsafe fn rect_left(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_RECT_LEFT) }
+    #[inline] pub unsafe fn set_rect_left(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_RECT_LEFT, v) }
+    pub const OFFSET_RECT_TOP: usize = 0x3dc;
+    #[inline] pub unsafe fn rect_top(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_RECT_TOP) }
+    #[inline] pub unsafe fn set_rect_top(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_RECT_TOP, v) }
+    pub const OFFSET_RECT_RIGHT: usize = 0x3e0;
+    #[inline] pub unsafe fn rect_right(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_RECT_RIGHT) }
+    #[inline] pub unsafe fn set_rect_right(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_RECT_RIGHT, v) }
+    pub const OFFSET_RECT_BOTTOM: usize = 0x3e4;
+    #[inline] pub unsafe fn rect_bottom(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_RECT_BOTTOM) }
+    #[inline] pub unsafe fn set_rect_bottom(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_RECT_BOTTOM, v) }
+}
+
 /// `daWakiKiller_c` : `dActor_c`
 #[derive(Clone, Copy)]
 pub struct DaWakiKiller { pub addr: u32 }
@@ -22257,6 +22290,32 @@ impl TogetekkyuContact {
     pub const OFFSET_OTHER: usize = 0x4;
     #[inline] pub unsafe fn other(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_OTHER) }
     #[inline] pub unsafe fn set_other(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_OTHER, v) }
+}
+
+/// `wakiFireMgr_c`
+#[derive(Clone, Copy)]
+pub struct WakiFireMgr { pub addr: u32 }
+impl WakiFireMgr {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_STEP_LENGTH: usize = 0x40;
+    #[inline] pub unsafe fn step_length(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_STEP_LENGTH) }
+    #[inline] pub unsafe fn set_step_length(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_STEP_LENGTH, v) }
+}
+
+/// `wakiFirePoint_c`
+#[derive(Clone, Copy)]
+pub struct WakiFirePoint { pub addr: u32 }
+impl WakiFirePoint {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_Y: usize = 0x4;
+    #[inline] pub unsafe fn y(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_Y) }
+    #[inline] pub unsafe fn set_y(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_Y, v) }
 }
 
 /// `BeansKuriboHit_c`
@@ -123780,6 +123839,18 @@ mod tests {
     }
 
     #[test]
+    fn da_waki_fire_c_layout() {
+        assert_eq!(DaWakiFire::SIZE, 0x3f0);
+        assert_eq!(DaWakiFire::OFFSET_UNK_4, 0x4);
+        assert_eq!(DaWakiFire::OFFSET_WAIT_TIMER, 0x3d0);
+        assert_eq!(DaWakiFire::OFFSET_PLAYER_SLOT, 0x3d4);
+        assert_eq!(DaWakiFire::OFFSET_RECT_LEFT, 0x3d8);
+        assert_eq!(DaWakiFire::OFFSET_RECT_TOP, 0x3dc);
+        assert_eq!(DaWakiFire::OFFSET_RECT_RIGHT, 0x3e0);
+        assert_eq!(DaWakiFire::OFFSET_RECT_BOTTOM, 0x3e4);
+    }
+
+    #[test]
     fn da_waki_killer_c_layout() {
         assert_eq!(DaWakiKiller::OFFSET_CUE_HEIGHT, 0x3d4);
         assert_eq!(DaWakiKiller::OFFSET_NEAREST_HEIGHT, 0x3d8);
@@ -124111,6 +124182,16 @@ mod tests {
     #[test]
     fn togetekkyu_contact_c_layout() {
         assert_eq!(TogetekkyuContact::OFFSET_OTHER, 0x4);
+    }
+
+    #[test]
+    fn waki_fire_mgr_c_layout() {
+        assert_eq!(WakiFireMgr::OFFSET_STEP_LENGTH, 0x40);
+    }
+
+    #[test]
+    fn waki_fire_point_c_layout() {
+        assert_eq!(WakiFirePoint::OFFSET_Y, 0x4);
     }
 
     #[test]
