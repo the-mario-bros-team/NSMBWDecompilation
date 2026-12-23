@@ -14254,6 +14254,18 @@ impl ChikuwaPoint {
     #[inline] pub unsafe fn set_y(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_Y, v) }
 }
 
+/// `chorobonHolder_c`
+#[derive(Clone, Copy)]
+pub struct ChorobonHolder { pub addr: u32 }
+impl ChorobonHolder {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_28: usize = 0x28;
+    #[inline] pub unsafe fn unk_28(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_28) }
+    #[inline] pub unsafe fn set_unk_28(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_28, v) }
+}
+
 /// `cliffChikuwaOwner_c` : `dActor_c`
 #[derive(Clone, Copy)]
 pub struct CliffChikuwaOwner { pub addr: u32 }
@@ -53281,6 +53293,11 @@ mod tests {
     fn chikuwa_point_c_layout() {
         assert_eq!(ChikuwaPoint::OFFSET_X, 0x0);
         assert_eq!(ChikuwaPoint::OFFSET_Y, 0x4);
+    }
+
+    #[test]
+    fn chorobon_holder_c_layout() {
+        assert_eq!(ChorobonHolder::OFFSET_UNK_28, 0x28);
     }
 
     #[test]
