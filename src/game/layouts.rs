@@ -15681,25 +15681,37 @@ impl DSimpleCapture {
 #[derive(Clone, Copy)]
 pub struct DfukidashiInfo { pub addr: u32 }
 impl DfukidashiInfo {
-    pub const SIZE: usize = 0x384;
+    pub const SIZE: usize = 0x23c;
     #[inline] pub fn addr(&self) -> u32 { self.addr }
     /// The view of the object at `addr`.
     #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
-    pub const OFFSET_KIND: usize = 0x368;
+    pub const OFFSET_KIND: usize = 0x220;
     #[inline] pub unsafe fn kind(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_KIND) }
     #[inline] pub unsafe fn set_kind(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_KIND, v) }
-    pub const OFFSET_UNK_36C: usize = 0x36c;
-    #[inline] pub unsafe fn unk_36c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_36C) }
-    #[inline] pub unsafe fn set_unk_36c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_36C, v) }
-    pub const OFFSET_UNK_370: usize = 0x370;
-    #[inline] pub unsafe fn unk_370(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_370) }
-    #[inline] pub unsafe fn set_unk_370(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_370, v) }
-    pub const OFFSET_UNK_37C: usize = 0x37c;
-    #[inline] pub unsafe fn unk_37c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_37C) }
-    #[inline] pub unsafe fn set_unk_37c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_37C, v) }
-    pub const OFFSET_ACTIVE: usize = 0x381;
+    pub const OFFSET_UNK_224: usize = 0x224;
+    #[inline] pub unsafe fn unk_224(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_224) }
+    #[inline] pub unsafe fn set_unk_224(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_224, v) }
+    pub const OFFSET_UNK_228: usize = 0x228;
+    #[inline] pub unsafe fn unk_228(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_228) }
+    #[inline] pub unsafe fn set_unk_228(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_228, v) }
+    pub const OFFSET_UNK_234: usize = 0x234;
+    #[inline] pub unsafe fn unk_234(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_234) }
+    #[inline] pub unsafe fn set_unk_234(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_234, v) }
+    pub const OFFSET_ACTIVE: usize = 0x239;
     #[inline] pub unsafe fn active(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_ACTIVE) }
     #[inline] pub unsafe fn set_active(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_ACTIVE, v) }
+}
+
+/// `dfukidashiManager_c`
+#[derive(Clone, Copy)]
+pub struct DfukidashiManager { pub addr: u32 }
+impl DfukidashiManager {
+    pub const SIZE: usize = 0xa38;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_INFOS: usize = 0x148;
+    #[inline] pub fn infos_addr(&self) -> u32 { self.addr + Self::OFFSET_INFOS as u32 }
 }
 
 /// `fLiNdBaPr_c` : `fLiNdBa_c`
@@ -24973,12 +24985,18 @@ mod tests {
 
     #[test]
     fn dfukidashi_info_c_layout() {
-        assert_eq!(DfukidashiInfo::SIZE, 0x384);
-        assert_eq!(DfukidashiInfo::OFFSET_KIND, 0x368);
-        assert_eq!(DfukidashiInfo::OFFSET_UNK_36C, 0x36c);
-        assert_eq!(DfukidashiInfo::OFFSET_UNK_370, 0x370);
-        assert_eq!(DfukidashiInfo::OFFSET_UNK_37C, 0x37c);
-        assert_eq!(DfukidashiInfo::OFFSET_ACTIVE, 0x381);
+        assert_eq!(DfukidashiInfo::SIZE, 0x23c);
+        assert_eq!(DfukidashiInfo::OFFSET_KIND, 0x220);
+        assert_eq!(DfukidashiInfo::OFFSET_UNK_224, 0x224);
+        assert_eq!(DfukidashiInfo::OFFSET_UNK_228, 0x228);
+        assert_eq!(DfukidashiInfo::OFFSET_UNK_234, 0x234);
+        assert_eq!(DfukidashiInfo::OFFSET_ACTIVE, 0x239);
+    }
+
+    #[test]
+    fn dfukidashi_manager_c_layout() {
+        assert_eq!(DfukidashiManager::SIZE, 0xa38);
+        assert_eq!(DfukidashiManager::OFFSET_INFOS, 0x148);
     }
 
     #[test]

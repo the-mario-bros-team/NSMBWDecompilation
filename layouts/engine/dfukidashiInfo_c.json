@@ -1,37 +1,37 @@
 {
   "name": "dfukidashiInfo_c",
   "base": null,
-  "size": 900,
+  "size": 572,
   "vptr": null,
   "fields": [
     {
-      "offset": 872,
+      "offset": 544,
       "size": 4,
       "type": "i32",
       "name": "kind",
       "note": "kind the slot shows"
     },
     {
-      "offset": 876,
+      "offset": 548,
       "size": 4,
       "type": "u32",
-      "name": "unk_36c",
-      "note": "copied from +0x370 when the slot is re-triggered"
+      "name": "unk_224",
+      "note": "copied from +0x228 when the slot is re-triggered"
     },
     {
-      "offset": 880,
+      "offset": 552,
       "size": 4,
       "type": "u32",
-      "name": "unk_370"
+      "name": "unk_228"
     },
     {
-      "offset": 892,
+      "offset": 564,
       "size": 4,
       "type": "u32",
-      "name": "unk_37c"
+      "name": "unk_234"
     },
     {
-      "offset": 897,
+      "offset": 569,
       "size": 1,
       "type": "u8",
       "name": "active"
