@@ -21493,6 +21493,29 @@ impl DaWakiIceAshiba {
     #[inline] pub fn as_d_actor(&self) -> DActor { DActor { addr: self.addr } }
 }
 
+/// `daWakiKeronpa_c` : `dActor_c`
+#[derive(Clone, Copy)]
+pub struct DaWakiKeronpa { pub addr: u32 }
+impl DaWakiKeronpa {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor(&self) -> DActor { DActor { addr: self.addr } }
+    pub const OFFSET_PLAYER_INDEX: usize = 0x394;
+    #[inline] pub unsafe fn player_index(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_PLAYER_INDEX) }
+    #[inline] pub unsafe fn set_player_index(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_PLAYER_INDEX, v) }
+    pub const OFFSET_CHILD_HANDLE: usize = 0x398;
+    #[inline] pub unsafe fn child_handle(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_CHILD_HANDLE) }
+    #[inline] pub unsafe fn set_child_handle(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_CHILD_HANDLE, v) }
+    pub const OFFSET_COUNTDOWN: usize = 0x39c;
+    #[inline] pub unsafe fn countdown(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_COUNTDOWN) }
+    #[inline] pub unsafe fn set_countdown(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_COUNTDOWN, v) }
+    pub const OFFSET_COUNTDOWN_RELOAD: usize = 0x39e;
+    #[inline] pub unsafe fn countdown_reload(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_COUNTDOWN_RELOAD) }
+    #[inline] pub unsafe fn set_countdown_reload(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_COUNTDOWN_RELOAD, v) }
+}
+
 /// `daWakiKiller_c` : `dActor_c`
 #[derive(Clone, Copy)]
 pub struct DaWakiKiller { pub addr: u32 }
@@ -22414,6 +22437,61 @@ impl WakiFirePoint {
 #[derive(Clone, Copy)]
 pub struct WakiIgaPukuWindowRec { pub addr: u32 }
 impl WakiIgaPukuWindowRec {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_2C: usize = 0x2c;
+    #[inline] pub unsafe fn unk_2c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_2C) }
+    #[inline] pub unsafe fn set_unk_2c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_2C, v) }
+}
+
+/// `wakiKeronpaChild_c`
+#[derive(Clone, Copy)]
+pub struct WakiKeronpaChild { pub addr: u32 }
+impl WakiKeronpaChild {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_RETIRE_FLAG: usize = 0x438;
+    #[inline] pub unsafe fn retire_flag(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_RETIRE_FLAG) }
+    #[inline] pub unsafe fn set_retire_flag(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_RETIRE_FLAG, v) }
+}
+
+/// `wakiKeronpaModeMgr_c`
+#[derive(Clone, Copy)]
+pub struct WakiKeronpaModeMgr { pub addr: u32 }
+impl WakiKeronpaModeMgr {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_120E: usize = 0x120e;
+    #[inline] pub unsafe fn unk_120e(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_120E) }
+    #[inline] pub unsafe fn set_unk_120e(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_120E, v) }
+}
+
+/// `wakiKeronpaSceneMgr_c`
+#[derive(Clone, Copy)]
+pub struct WakiKeronpaSceneMgr { pub addr: u32 }
+impl WakiKeronpaSceneMgr {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_38: usize = 0x38;
+    #[inline] pub unsafe fn unk_38(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_38) }
+    #[inline] pub unsafe fn set_unk_38(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_38, v) }
+    pub const OFFSET_STEP_LENGTH: usize = 0x40;
+    #[inline] pub unsafe fn step_length(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_STEP_LENGTH) }
+    #[inline] pub unsafe fn set_step_length(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_STEP_LENGTH, v) }
+}
+
+/// `wakiKeronpaStageRec_c`
+#[derive(Clone, Copy)]
+pub struct WakiKeronpaStageRec { pub addr: u32 }
+impl WakiKeronpaStageRec {
     pub const OFFSET_VPTR: usize = 0x60;
     #[inline] pub fn addr(&self) -> u32 { self.addr }
     /// The view of the object at `addr`.
@@ -123989,6 +124067,14 @@ mod tests {
     }
 
     #[test]
+    fn da_waki_keronpa_c_layout() {
+        assert_eq!(DaWakiKeronpa::OFFSET_PLAYER_INDEX, 0x394);
+        assert_eq!(DaWakiKeronpa::OFFSET_CHILD_HANDLE, 0x398);
+        assert_eq!(DaWakiKeronpa::OFFSET_COUNTDOWN, 0x39c);
+        assert_eq!(DaWakiKeronpa::OFFSET_COUNTDOWN_RELOAD, 0x39e);
+    }
+
+    #[test]
     fn da_waki_killer_c_layout() {
         assert_eq!(DaWakiKiller::OFFSET_CUE_HEIGHT, 0x3d4);
         assert_eq!(DaWakiKiller::OFFSET_NEAREST_HEIGHT, 0x3d8);
@@ -124335,6 +124421,27 @@ mod tests {
     #[test]
     fn waki_iga_puku_window_rec_c_layout() {
         assert_eq!(WakiIgaPukuWindowRec::OFFSET_UNK_2C, 0x2c);
+    }
+
+    #[test]
+    fn waki_keronpa_child_c_layout() {
+        assert_eq!(WakiKeronpaChild::OFFSET_RETIRE_FLAG, 0x438);
+    }
+
+    #[test]
+    fn waki_keronpa_mode_mgr_c_layout() {
+        assert_eq!(WakiKeronpaModeMgr::OFFSET_UNK_120E, 0x120e);
+    }
+
+    #[test]
+    fn waki_keronpa_scene_mgr_c_layout() {
+        assert_eq!(WakiKeronpaSceneMgr::OFFSET_UNK_38, 0x38);
+        assert_eq!(WakiKeronpaSceneMgr::OFFSET_STEP_LENGTH, 0x40);
+    }
+
+    #[test]
+    fn waki_keronpa_stage_rec_c_layout() {
+        assert_eq!(WakiKeronpaStageRec::OFFSET_UNK_2C, 0x2c);
     }
 
     #[test]

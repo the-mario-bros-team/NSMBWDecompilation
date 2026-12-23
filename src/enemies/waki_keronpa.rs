@@ -8,6 +8,8 @@
 use crate::game::bases::*;
 
 
+use crate::game::layouts::{DActor, DBaseActor, DaWakiKeronpa, WakiKeronpaChild, WakiKeronpaModeMgr, WakiKeronpaSceneMgr, WakiKeronpaStageRec};
+
 /// Routes the frame update to the per-player handler or to the release path.
 ///
 /// When `0x807486E0` finds a player with the same character byte the two-slot
@@ -76,33 +78,34 @@ pub unsafe fn fn_807484c0(actor: usize) {
 /// are dropped by the export and are restored from that body, which reads the
 /// rectangle owner and the player position (`// inferred:`).
 pub unsafe fn fn_80748510(actor: usize, player: usize) {
+    let keronpa = DaWakiKeronpa::at(actor);
     let inside = abi_call2!(crate::platform::rel(0x8074_85D0), actor, player);
-    let child = platform::read_u32(actor + 0x398) as usize;
+    let child = keronpa.child_handle() as usize;
 
     if inside == 0 {
         if child != 0 {
             let live = abi_call1!(0x8016_2D00, child) as usize;
             if live == 0 {
-                platform::write_u32(actor + 0x398, 0);
-                platform::write_u16(actor + 0x39C, platform::read_u16(actor + 0x39E));
+                keronpa.set_child_handle(0);
+                keronpa.set_countdown(keronpa.countdown_reload());
             } else {
-                platform::write_u16(live + 0x438, 1);
+                WakiKeronpaChild::at(live as usize).set_retire_flag(1);
             }
         }
     } else if child == 0 {
         // observed 0x80748544: `bc 4,1` branches to the spawn when NOT `r3 > 0`,
         // i.e. spawn while the count is <= 0.
-        if (platform::read_u16(actor + 0x39C) as i16) < 1 {
+        if (keronpa.countdown() as i16) < 1 {
             let spawned = crate::platform::in_frame(crate::platform::rel(0x8074_8750u32), || fn_80748750(actor));
-            platform::write_u32(actor + 0x398, spawned);
+            keronpa.set_child_handle(spawned);
         } else {
-            platform::write_u16(actor + 0x39C, platform::read_u16(actor + 0x39C).wrapping_sub(1));
+            keronpa.set_countdown(keronpa.countdown().wrapping_sub(1));
         }
     } else {
         let live = abi_call1!(0x8016_2D00, child) as usize;
         if live == 0 {
-            platform::write_u32(actor + 0x398, 0);
-            platform::write_u16(actor + 0x39C, platform::read_u16(actor + 0x39E));
+            keronpa.set_child_handle(0);
+            keronpa.set_countdown(keronpa.countdown_reload());
         }
     }
 }
@@ -129,7 +132,8 @@ pub unsafe fn fn_80748510(actor: usize, player: usize) {
 /// # Confidence
 /// high - the loop bound, the signed-byte compare and both exits are literal.
 pub unsafe fn fn_807486e0(actor: usize) -> u32 {
-    let character = platform::read_u8(actor + 0x349) as i8;
+    let act = DActor::at(actor);
+    let character = act.unk_349() as i8;
     let mut index = 0u32;
     loop {
         let player = abi_call1!(0x8005_F900, index) as usize;
@@ -175,8 +179,10 @@ pub unsafe fn fn_807486e0(actor: usize) -> u32 {
 /// signed-byte-to-double construction, so it is written as the equivalent
 /// bit pattern, and the spawn record's role is inferred from its use.
 pub unsafe fn fn_80748750(actor: usize) -> u32 {
+    let body = DBaseActor::at(actor);
     let scene = platform::read_u32(0x8042_9E00) as usize;
-    let relative = platform::read_f32(scene + 0x38)
+    let smgr = WakiKeronpaSceneMgr::at(scene as usize);
+    let relative = smgr.unk_38()
         - platform::read_f32(platform::read_u32(0x8042_9DD0) as usize + 0x8FEA8);
     // observed: `countLeadingZeros(a <= b) >> 5` is the negated comparison.
     let side = if platform::read_f32(crate::platform::rel(0x807C_E4A0)) <= relative {
@@ -184,7 +190,7 @@ pub unsafe fn fn_80748750(actor: usize) -> u32 {
     } else {
         1
     };
-    let spread = platform::read_f32(crate::platform::rel(0x807C_E4A8)) * platform::read_f32(scene + 0x40);
+    let spread = platform::read_f32(crate::platform::rel(0x807C_E4A8)) * smgr.step_length();
     let facing = platform::read_u8(0x8042_C1A0 + side) as i8 as i32;
     // observed: `(double)CONCAT44(0x43300000, facing ^ 0x80000000)` minus the
     // double at 0x807CE4B8 is the signed-byte-to-double construction.
@@ -194,10 +200,10 @@ pub unsafe fn fn_80748750(actor: usize) -> u32 {
 
     // `addi r6,r1,8`: 0x80064680 keeps this slot's address in `0x80429D98`.
     let mut position = crate::platform::GuestLocal::at_frame(8, [
-        platform::read_f32(scene + 0x38)
+        smgr.unk_38()
             + spread
             + converted as f32 * (platform::read_f32(crate::platform::rel(0x807C_E4AC)) + spread),
-        platform::read_f32(actor + 0xB0),
+        body.pos().y(),
         platform::read_f32(crate::platform::rel(0x807C_E4B0)),
     ]);
     let spawned = abi_call6!(
@@ -285,10 +291,13 @@ pub unsafe fn fn_80748840(state: usize, free: i32) -> usize {
 /// are literal; the rectangle's component meaning is inferred, so it stays
 /// `// unknown:`.
 pub unsafe fn fn_807485d0(this: usize, other: usize) -> u32 {
+    let keronpa = DaWakiKeronpa::at(this);
+    let other_body = DBaseActor::at(other);
     let stage = platform::read_u32(0x8042_A1C8) as usize;
+    let mode = WakiKeronpaModeMgr::at(stage as usize);
     let table = platform::read_u32(0x8042_9E98) as usize;
-    let mut record = table + 944 * platform::read_u8(stage + 0x120E) as usize;
-    if platform::read_u32(record + 0x2C) == 0 {
+    let mut record = table + 944 * mode.unk_120e() as usize;
+    if WakiKeronpaStageRec::at(record as usize).unk_2c() == 0 {
         record = 0;
     }
 
@@ -297,7 +306,7 @@ pub unsafe fn fn_807485d0(this: usize, other: usize) -> u32 {
     abi_call3!(
         0x8008_E890,
         record,
-        platform::read_u32(this + 0x394) & 0xFF,
+        keronpa.player_index() & 0xFF,
         rect.as_mut_ptr() as u32
     );
 
@@ -305,8 +314,8 @@ pub unsafe fn fn_807485d0(this: usize, other: usize) -> u32 {
     let y0 = rect[1];
     let x1 = x0 + rect[2];
     let y1 = y0 - rect[3];
-    let x = f32_of_f32(0x8010_1AA0, platform::read_f32(other + 0xAC));
-    let y = platform::read_f32(other + 0xB0);
+    let x = f32_of_f32(0x8010_1AA0, other_body.pos().x());
+    let y = other_body.pos().y();
     if x0 <= x && x <= x1 && y0 >= y && y >= y1 {
         1
     } else {
