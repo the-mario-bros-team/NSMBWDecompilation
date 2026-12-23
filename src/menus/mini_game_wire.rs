@@ -8,6 +8,8 @@
 use crate::game::bases::*;
 use crate::game::layouts::{DMiniGameWire};
 use crate::game::layouts::LytPane;
+use crate::game::layouts::{MiniGameIcon};
+use crate::game::layouts::{MiniGameCounter};
 
 
 /// Constructs a `dMiniGameCannon_c` screen in place.
@@ -396,7 +398,8 @@ pub unsafe fn fn_80620d70(this: usize) {
     }
 
     let counter = mini_game_wire.unk_2c4() as usize;
-    platform::write_u8(counter + 0xB8, 0xFF);
+    let counter_view = MiniGameCounter::at(counter);
+    counter_view.set_unk_b8(0xFF);
     abi_call1!(0x800C_9500, this + DMiniGameWire::OFFSET_LAYOUT);
     abi_call3!(0x800C_92F0, this + DMiniGameWire::OFFSET_LAYOUT, 0x11, 0);
     mini_game_wire.set_unk_37d(1);
@@ -828,7 +831,8 @@ pub unsafe fn fn_80621870(this: usize) {
     }
 
     let counter = mini_game_wire.unk_2c4() as usize;
-    platform::write_u8(counter + 0xB8, 0xFF);
+    let counter_view = MiniGameCounter::at(counter);
+    counter_view.set_unk_b8(0xFF);
     abi_call3!(0x800C_92F0, this + DMiniGameWire::OFFSET_LAYOUT, 0x14, 0);
     mini_game_wire.set_unk_37e(0);
     mini_game_wire.set_unk_37d(1);
@@ -1191,9 +1195,10 @@ pub unsafe fn fn_80621dc0(this: usize) {
     let mini_game_wire = DMiniGameWire::at(this);
     let word = platform::read_u32(crate::platform::rel(0x807C_6EEC));
     let counter = mini_game_wire.unk_2c4() as usize;
-    platform::write_u32(counter + 0x2C, word);
-    platform::write_u32(counter + 0x30, word);
-    platform::write_u32(counter + 0x34, word);
+    let counter_view = MiniGameCounter::at(counter);
+    counter_view.set_unk_2c(word);
+    counter_view.set_unk_30(word);
+    counter_view.set_unk_34(word);
 
     // observed: vtable word is at +0x78 while `this` is +0x70.
     let vtable = mini_game_wire.layout().sub_vtable() as usize;
@@ -1261,21 +1266,22 @@ pub unsafe fn fn_80620a00(this: usize) {
         counter += 1;
 
         let source = platform::read_u32(this + slot as usize * 4 + 0x248) as usize;
+        let icon = MiniGameIcon::at(source);
         let pane = platform::read_u32(base + 0x2CC) as usize;
 
-        LytPane::at(pane as usize).translate().set_x(platform::read_f32(source + 0x90));
-        LytPane::at(pane as usize).translate().set_y(platform::read_f32(source + 0xA0));
+        LytPane::at(pane as usize).translate().set_x(icon.unk_90());
+        LytPane::at(pane as usize).translate().set_y(icon.unk_a0());
         LytPane::at(pane as usize).translate().set_z(zero);
         platform::write_u8(
             platform::read_u32(base + 0x30C) as usize + 0xB8,
-            platform::read_u8(source + 0xB9),
+            icon.unk_b9(),
         );
 
-        LytPane::at(pane as usize).scale().set_x(platform::read_f32(source + 0x90));
-        LytPane::at(pane as usize).scale().set_y(platform::read_f32(source + 0x98));
+        LytPane::at(pane as usize).scale().set_x(icon.unk_90());
+        LytPane::at(pane as usize).scale().set_y(icon.unk_98());
         platform::write_u8(
             platform::read_u32(base + 0x2E8) as usize + 0xB8,
-            platform::read_u8(source + 0xB9),
+            icon.unk_b9(),
         );
     }
 }

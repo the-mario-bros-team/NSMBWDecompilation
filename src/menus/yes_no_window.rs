@@ -7,6 +7,7 @@
 
 use crate::game::profile::*;
 use crate::game::layouts::{DYesNoWindow};
+use crate::game::layouts::{MenuStateDescriptor};
 
 
 // ---------------------------------------------------------------------------
@@ -178,32 +179,34 @@ pub unsafe fn register_yes_no_states() {
     for (i, name) in STATE_NAMES.iter().enumerate() {
         let node = crate::platform::rel(STATE_RECORD_BASE) + i * STATE_RECORD_STRIDE;
         let descriptor = node + 0x10;
+        let state_entry = MenuStateDescriptor::at(descriptor);
         let seed = crate::platform::rel(STATE_SEED_TABLE) + i * STATE_SEED_STRIDE;
+        let state_entry_2 = MenuStateDescriptor::at(seed);
 
         let s0 = read_u32(seed);
-        let s1 = read_u32(seed + 0x04);
-        let s2 = read_u32(seed + 0x08);
-        let s3 = read_u32(seed + 0x0c);
-        let s4 = read_u32(seed + 0x10);
-        let s5 = read_u32(seed + 0x14);
-        let s6 = read_u32(seed + 0x18);
-        let s7 = read_u32(seed + 0x1c);
-        let s8 = read_u32(seed + 0x20);
+        let s1 = state_entry_2.unk_4();
+        let s2 = state_entry_2.unk_8();
+        let s3 = state_entry_2.unk_c();
+        let s4 = state_entry_2.unk_10();
+        let s5 = state_entry_2.unk_14();
+        let s6 = state_entry_2.unk_18();
+        let s7 = state_entry_2.unk_1c();
+        let s8 = state_entry_2.unk_20();
 
         // observed: dStateBase_ctor (0x8015F7C0) writes a vtable, stores the
         // name pointer and assigns a state id. This REL replaces the vtable.
         call2(0x8015_F7C0, descriptor as u32, crate::platform::rel(*name) as u32);
 
         write_u32(descriptor, crate::platform::rel(STATE_DESCRIPTOR_VTABLE));
-        write_u32(descriptor + 0x0c, s6);
-        write_u32(descriptor + 0x10, s7);
-        write_u32(descriptor + 0x14, s8);
-        write_u32(descriptor + 0x18, s3);
-        write_u32(descriptor + 0x1c, s4);
-        write_u32(descriptor + 0x20, s5);
-        write_u32(descriptor + 0x24, s0);
-        write_u32(descriptor + 0x28, s1);
-        write_u32(descriptor + 0x2c, s2);
+        state_entry.set_unk_c(s6);
+        state_entry.set_unk_10(s7);
+        state_entry.set_unk_14(s8);
+        state_entry.set_unk_18(s3);
+        state_entry.set_unk_1c(s4);
+        state_entry.set_unk_20(s5);
+        state_entry.set_unk_24(s0);
+        state_entry.set_unk_28(s1);
+        state_entry.set_unk_2c(s2);
 
         register_state_descriptor(descriptor, crate::platform::rel(0x8050_1FB0), node);
     }

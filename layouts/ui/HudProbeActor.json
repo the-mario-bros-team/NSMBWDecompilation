@@ -1,0 +1,26 @@
+{
+  "name": "HudProbeActor",
+  "base": "dEn_c",
+  "size": null,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1536,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_600"
+    },
+    {
+      "offset": 1553,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_611"
+    },
+    {
+      "offset": 1554,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_612"
+    }
+  ]
+}

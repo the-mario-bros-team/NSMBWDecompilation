@@ -8,6 +8,8 @@
 use crate::game::bases::*;
 use crate::game::layouts::{DModelPlayManager};
 use crate::game::layouts::LytPane;
+use crate::game::layouts::{ModelPlayCell};
+use crate::game::layouts::{ModelPlayBase};
 
 
 /// Constructs the large screen whose interface context is `0x80825AA0`.
@@ -511,18 +513,23 @@ pub unsafe fn fn_806291f0(this: usize) {
 pub unsafe fn fn_80629460(this: usize) {
     let model_play_manager = DModelPlayManager::at(this);
     let owner = model_play_manager.unk_e0() as usize;
-    platform::write_u8(owner + 0x295, 1);
+    let owner_view = ModelPlayBase::at(owner);
+    owner_view.set_unk_295(1);
 
     let row = fn_80628770(this) as u32;
     let entry = this + row.wrapping_mul(0x20) as usize;
-    if platform::read_u32(entry + 0x1D4) == 2 {
+    let cell_view = ModelPlayCell::at(entry);
+    if cell_view.unk_1d4() == 2 {
         let owner = model_play_manager.unk_e0() as usize;
-        platform::write_u32(owner + 0x28C, 6);
+        let owner_view_2 = ModelPlayBase::at(owner);
+        owner_view_2.set_unk_28c(6);
         let owner = model_play_manager.unk_e0() as usize;
-        platform::write_u32(owner + 0x290, platform::read_u32(entry + 0x1D0));
+        let owner_view_3 = ModelPlayBase::at(owner);
+        owner_view_3.set_unk_290(cell_view.unk_1d0());
     } else {
         let owner = model_play_manager.unk_e0() as usize;
-        platform::write_u32(owner + 0x28C, 4);
+        let owner_view_4 = ModelPlayBase::at(owner);
+        owner_view_4.set_unk_28c(4);
     }
 }
 
@@ -684,9 +691,10 @@ pub unsafe fn fn_80628a00(this: usize) {
     // observed: the weight is debited exactly once.
     if model_play_manager.unk_abc() == 0 {
         let owner = model_play_manager.unk_b0() as usize;
-        platform::write_u8(owner + 0x280, 1);
-        let remaining = platform::read_i32(owner + 0x288) - total;
-        platform::write_i32(owner + 0x288, remaining);
+        let owner_view = ModelPlayBase::at(owner);
+        owner_view.set_unk_280(1);
+        let remaining = owner_view.unk_288() - total;
+        owner_view.set_unk_288(remaining);
         model_play_manager.set_unk_abc(1);
     }
 }
@@ -775,7 +783,8 @@ pub unsafe fn fn_80628f70(board: usize) {
     }
 
     let cell = board + fn_80628770(board) as u32 as usize * 0x20;
-    let kind = platform::read_i32(cell + 0x1D4);
+    let cell_view = ModelPlayCell::at(cell);
+    let kind = cell_view.unk_1d4() as i32;
     if kind == 1 {
         abi_call3!(
             0x8019_5380,
@@ -786,7 +795,7 @@ pub unsafe fn fn_80628f70(board: usize) {
     } else if kind == 2 {
         if platform::read_i32(
             platform::read_u32(board + 0xB0) as usize + 0x288,
-        ) < platform::read_i32(cell + 0x1D0)
+        ) < (cell_view.unk_1d0() as i32)
         {
             abi_call3!(
                 0x8019_5380,
@@ -841,7 +850,8 @@ pub unsafe fn fn_80628f70(board: usize) {
 pub unsafe fn fn_80629530(this: usize) {
     let model_play_manager = DModelPlayManager::at(this);
     let state = model_play_manager.unk_e0() as usize;
-    if platform::read_u8(state + 0x297) != 0 {
+    let owner_view = ModelPlayBase::at(state);
+    if owner_view.unk_297() != 0 {
         return;
     }
     let current = model_play_manager.unk_a9c() as i32;
@@ -859,18 +869,18 @@ pub unsafe fn fn_80629530(this: usize) {
         let allocator = platform::read_u32(0x8042_A468) as usize;
         if vmethod1(allocator, 0x20, 0x900) == 0 {
             if abi_call1!(0x800B_53A0, 0) != 0 {
-                platform::write_u8(state + 0x299, 1);
-                platform::write_u32(state + 0x284, 1);
+                owner_view.set_unk_299(1);
+                owner_view.set_unk_284(1);
                 model_play_manager.set_unk_a9c(1);
                 vmethod1(this + DModelPlayManager::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_5C60));
             }
         } else {
-            platform::write_u8(state + 0x296, 1);
+            owner_view.set_unk_296(1);
             vmethod1(this + DModelPlayManager::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_5C60));
         }
     } else {
         model_play_manager.set_unk_a9c(next as u32);
-        platform::write_u32(state + 0x284, next as u32);
+        owner_view.set_unk_284(next as u32);
     }
 }
 
@@ -1238,13 +1248,14 @@ pub unsafe fn fn_80629a30(this: usize) {
     let model_play_manager = DModelPlayManager::at(this);
     let row = fn_80628770(this);
     let cell = this + (row as u32).wrapping_mul(0x20) as usize;
+    let cell_view = ModelPlayCell::at(cell);
 
-    let field_1b8 = platform::read_u32(cell + 0x1B8);
-    let field_1bc = platform::read_u32(cell + 0x1BC);
-    let field_1c0 = platform::read_u32(cell + 0x1C0);
-    let field_1c4 = platform::read_u32(cell + 0x1C4);
-    let field_1c8 = platform::read_u32(cell + 0x1C8);
-    let field_1cc = platform::read_u32(cell + 0x1CC);
+    let field_1b8 = cell_view.unk_1b8();
+    let field_1bc = cell_view.unk_1bc();
+    let field_1c0 = cell_view.unk_1c0();
+    let field_1c4 = cell_view.unk_1c4();
+    let field_1c8 = cell_view.unk_1c8();
+    let field_1cc = cell_view.unk_1cc();
 
     platform::write_u8(0x8042_A1B0, 1);
     platform::write_u32(0x8037_3D60, field_1c8);
@@ -1305,11 +1316,12 @@ pub unsafe fn fn_80628610(this: usize) {
         tail: 0,
     });
     let source = model_play_manager.unk_b0() as usize;
+    let owner_view = ModelPlayBase::at(source);
     // unknown: 0x800C9680 reads an NW4R pane transform into a caller buffer.
     abi_call3!(
         0x800C_9680,
         source + 0xAC,
-        platform::read_u32(source + 0x278),
+        owner_view.unk_278(),
         (transform.as_mut_ptr() as *mut LayoutTransform) as u32,
     );
 

@@ -1,0 +1,38 @@
+{
+  "name": "HbmAnimNode",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 1048,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_418"
+    },
+    {
+      "offset": 11804,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_2e1c"
+    },
+    {
+      "offset": 11808,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2e20"
+    },
+    {
+      "offset": 11812,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2e24"
+    },
+    {
+      "offset": 11816,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_2e28"
+    }
+  ]
+}
