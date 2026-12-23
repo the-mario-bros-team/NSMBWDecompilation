@@ -427,7 +427,7 @@ pub unsafe fn fn_8069e880(actor: usize) {
         } else {
             DaJrClownC::at(actor).set_unk_768(f32::from_bits(DBaseActor::at(other).pos().x().to_bits()));
         }
-        DEnJrClownBase::at(actor).set_unk_76c(DEnJrClownBase::at(actor).unk_754() + platform::read_f32(crate::platform::rel(0x807C_A1A0)));
+        DEnJrClownBase::at(actor).set_target_y(DEnJrClownBase::at(actor).init_y() + platform::read_f32(crate::platform::rel(0x807C_A1A0)));
     }
 
     let mut value = platform::read_f32(crate::platform::rel(0x807C_A220));
@@ -582,7 +582,7 @@ pub unsafe fn fn_8069ea30(actor: usize, value: u32) -> bool {
 /// `0x800A4E60` is identified only as a zero/non-zero predicate.
 pub unsafe fn fn_8069eae0(actor: usize) {
     if platform::call1(0x800A_4E60, actor as u32) == 0 {
-        let far = DBaseActor::at(actor as usize).pos().x() < DEnJrClownBase::at(actor).unk_750();
+        let far = DBaseActor::at(actor as usize).pos().x() < DEnJrClownBase::at(actor).init_x();
         let source = if far { actor + DaJrClownC::OFFSET_UNK_77C } else { actor + DaJrClownC::OFFSET_UNK_778 };
         call_f32x2_u32(
             0x8015_F470,
@@ -726,7 +726,7 @@ pub unsafe fn fn_8069f640(this: usize) {
 
     let gate_b = call_f32x2_u32(
         0x8015_F470,
-        DEnJrClownBase::at(this).unk_754() + platform::read_f32(crate::platform::rel(0x807C_A1C4)),
+        DEnJrClownBase::at(this).init_y() + platform::read_f32(crate::platform::rel(0x807C_A1C4)),
         platform::read_f32(crate::platform::rel(0x807C_A1C8)),
         (this + DBaseActor::OFFSET_POS + 0x4) as u32,
     );
@@ -738,7 +738,7 @@ pub unsafe fn fn_8069f640(this: usize) {
         0x8015_F470,
         height,
         platform::read_f32(crate::platform::rel(0x807C_A240)),
-        (this + DEnJrClownBase::OFFSET_UNK_740) as u32,
+        (this + DEnJrClownBase::OFFSET_PROPELLER_SPEED) as u32,
     );
     actor_method0(this, 0x33C);
 
@@ -850,7 +850,7 @@ pub unsafe fn fn_8069fab0(this: usize) {
     vmethod0(this + DEnJrClownBase::OFFSET_MODEL, 0x1C);
     abi_call2!(0x8016_6280, this + DEnJrClownBase::OFFSET_MAT_CLR_ANIM, 0);
 
-    if DBaseActor::at(this as usize).pos().y() < DEnJrClownBase::at(this).unk_76c()
+    if DBaseActor::at(this as usize).pos().y() < DEnJrClownBase::at(this).target_y()
         && DBaseActor::at(this as usize).speed().y() < platform::read_f32(crate::platform::rel(0x807C_A194))
         && DaJrClownC::at(this).unk_748() == 0
     {
@@ -872,7 +872,7 @@ pub unsafe fn fn_8069fab0(this: usize) {
 
     let gate_b = call_f32x2_u32(
         0x8015_F470,
-        DEnJrClownBase::at(this).unk_754() + platform::read_f32(crate::platform::rel(0x807C_A1C4)),
+        DEnJrClownBase::at(this).init_y() + platform::read_f32(crate::platform::rel(0x807C_A1C4)),
         platform::read_f32(crate::platform::rel(0x807C_A1C8)),
         (this + DBaseActor::OFFSET_POS + 0x4) as u32,
     );
@@ -882,7 +882,7 @@ pub unsafe fn fn_8069fab0(this: usize) {
         0x8015_F470,
         height,
         platform::read_f32(crate::platform::rel(0x807C_A240)),
-        (this + DEnJrClownBase::OFFSET_UNK_740) as u32,
+        (this + DEnJrClownBase::OFFSET_PROPELLER_SPEED) as u32,
     );
     actor_method0(this, 0x33C);
 
@@ -997,7 +997,7 @@ pub unsafe fn fn_806a0290(this: usize) {
         0x8015_F470,
         height,
         platform::read_f32(crate::platform::rel(0x807C_A240)),
-        (this + DEnJrClownBase::OFFSET_UNK_740) as u32,
+        (this + DEnJrClownBase::OFFSET_PROPELLER_SPEED) as u32,
     );
     actor_method0(this, 0x33C);
 
@@ -1264,7 +1264,7 @@ pub unsafe fn fn_8069ff00(this: usize) {
         0x8015_F470,
         height,
         platform::read_f32(crate::platform::rel(0x807C_A240)), // 5.0
-        (this + DEnJrClownBase::OFFSET_UNK_740) as u32,
+        (this + DEnJrClownBase::OFFSET_PROPELLER_SPEED) as u32,
     );
     actor_method0(this, 0x33C);
 
