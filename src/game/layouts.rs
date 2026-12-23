@@ -13772,6 +13772,41 @@ impl BounceBallSupport {
     #[inline] pub fn member_sub_addr(&self) -> u32 { self.addr + Self::OFFSET_MEMBER_SUB as u32 }
 }
 
+/// `cheepCameraView_c`
+#[derive(Clone, Copy)]
+pub struct CheepCameraView { pub addr: u32 }
+impl CheepCameraView {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_38: usize = 0x38;
+    #[inline] pub unsafe fn unk_38(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_38) }
+    #[inline] pub unsafe fn set_unk_38(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_38, v) }
+    pub const OFFSET_UNK_3C: usize = 0x3c;
+    #[inline] pub unsafe fn unk_3c(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_3C) }
+    #[inline] pub unsafe fn set_unk_3c(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_3C, v) }
+    pub const OFFSET_UNK_40: usize = 0x40;
+    #[inline] pub unsafe fn unk_40(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_40) }
+    #[inline] pub unsafe fn set_unk_40(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_40, v) }
+    pub const OFFSET_UNK_44: usize = 0x44;
+    #[inline] pub unsafe fn unk_44(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_44) }
+    #[inline] pub unsafe fn set_unk_44(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_44, v) }
+}
+
+/// `cheepCeiling_c`
+#[derive(Clone, Copy)]
+pub struct CheepCeiling { pub addr: u32 }
+impl CheepCeiling {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_CEILING: usize = 0x44;
+    #[inline] pub unsafe fn ceiling(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_CEILING) }
+    #[inline] pub unsafe fn set_ceiling(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_CEILING, v) }
+}
+
 /// `cheepCheepPointSource_c`
 #[derive(Clone, Copy)]
 pub struct CheepCheepPointSource { pub addr: u32 }
@@ -19216,6 +19251,29 @@ impl DaWakiPukuPuku {
     pub const OFFSET_PLAYER_INDEX: usize = 0x433;
     #[inline] pub unsafe fn player_index(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_PLAYER_INDEX) }
     #[inline] pub unsafe fn set_player_index(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_PLAYER_INDEX, v) }
+}
+
+/// `daWakiTobiPuku_c` : `dActor_c`
+#[derive(Clone, Copy)]
+pub struct DaWakiTobiPuku { pub addr: u32 }
+impl DaWakiTobiPuku {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor(&self) -> DActor { DActor { addr: self.addr } }
+    pub const OFFSET_CYCLE: usize = 0x3d0;
+    #[inline] pub unsafe fn cycle(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_CYCLE) }
+    #[inline] pub unsafe fn set_cycle(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_CYCLE, v) }
+    pub const OFFSET_COUNTDOWN: usize = 0x3d4;
+    #[inline] pub unsafe fn countdown(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_COUNTDOWN) }
+    #[inline] pub unsafe fn set_countdown(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_COUNTDOWN, v) }
+    pub const OFFSET_CHAIN_INDEX: usize = 0x3d8;
+    #[inline] pub unsafe fn chain_index(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_CHAIN_INDEX) }
+    #[inline] pub unsafe fn set_chain_index(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_CHAIN_INDEX, v) }
+    pub const OFFSET_VIEW_INDEX: usize = 0x3dc;
+    #[inline] pub unsafe fn view_index(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_VIEW_INDEX) }
+    #[inline] pub unsafe fn set_view_index(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_VIEW_INDEX, v) }
 }
 
 /// `fireBlitzWorldRecord_c`
@@ -52231,6 +52289,19 @@ mod tests {
     }
 
     #[test]
+    fn cheep_camera_view_c_layout() {
+        assert_eq!(CheepCameraView::OFFSET_UNK_38, 0x38);
+        assert_eq!(CheepCameraView::OFFSET_UNK_3C, 0x3c);
+        assert_eq!(CheepCameraView::OFFSET_UNK_40, 0x40);
+        assert_eq!(CheepCameraView::OFFSET_UNK_44, 0x44);
+    }
+
+    #[test]
+    fn cheep_ceiling_c_layout() {
+        assert_eq!(CheepCeiling::OFFSET_CEILING, 0x44);
+    }
+
+    #[test]
     fn cheep_cheep_point_source_c_layout() {
         assert_eq!(CheepCheepPointSource::OFFSET_UNK_90, 0x90);
         assert_eq!(CheepCheepPointSource::OFFSET_UNK_94, 0x94);
@@ -54220,6 +54291,14 @@ mod tests {
         assert_eq!(DaWakiPukuPuku::OFFSET_ARMED, 0x430);
         assert_eq!(DaWakiPukuPuku::OFFSET_MODE, 0x431);
         assert_eq!(DaWakiPukuPuku::OFFSET_PLAYER_INDEX, 0x433);
+    }
+
+    #[test]
+    fn da_waki_tobi_puku_c_layout() {
+        assert_eq!(DaWakiTobiPuku::OFFSET_CYCLE, 0x3d0);
+        assert_eq!(DaWakiTobiPuku::OFFSET_COUNTDOWN, 0x3d4);
+        assert_eq!(DaWakiTobiPuku::OFFSET_CHAIN_INDEX, 0x3d8);
+        assert_eq!(DaWakiTobiPuku::OFFSET_VIEW_INDEX, 0x3dc);
     }
 
     #[test]

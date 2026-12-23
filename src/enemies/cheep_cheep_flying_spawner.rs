@@ -8,6 +8,22 @@
 use crate::game::bases::*;
 
 
+use super::common_ag::*;
+use crate::game::layouts::{CheepCameraView, CheepCeiling, DActor, DBaseActor, DaWakiTobiPuku};
+
+/// The float 4500.0 that the cycle height starts from before the step is subtracted (fn_8074db30).
+const CYCLE_BASE: usize = 0x807C_E668;
+/// The float 16.0: the cycle step factor and the y offset of the sprite (fn_8074db30, fn_8074dba0).
+const SIXTEEN: usize = 0x807C_E66C;
+/// The float 0.5 that scales the camera half-height in the sprite x (fn_8074dba0).
+const HALF: usize = 0x807C_E67C;
+/// The float 1.0 that the camera-relative height is compared against (fn_8074dba0).
+const ONE: usize = 0x807C_E680;
+/// The float -8000.0 compared with the ceiling height to detect no ceiling (fn_8074dba0).
+const CEILING_SENTINEL: usize = 0x807C_E684;
+/// The float 128.0 subtracted from the ceiling height before the x comparison (fn_8074dba0).
+const CEILING_MARGIN: usize = 0x807C_E688;
+
 /// Runs the `+0x3D4` countdown and, when it expires, counts overlapping players
 /// before advancing the `+0x3D8` chain.
 ///
@@ -38,11 +54,12 @@ use crate::game::bases::*;
 /// `uVar5` return from `fn_8074da00` is the decompiler mis-typing a plain `r3`
 /// word (the body returns `0`/`1`).
 pub unsafe fn fn_8074dd30(this: usize) {
-    let timer = platform::read_i32(this + 0x3D4);
+    let spawner = DaWakiTobiPuku::at(this);
+    let timer = spawner.countdown();
     if timer != 0 {
-        platform::write_i32(this + 0x3D4, timer - 1);
+        spawner.set_countdown(timer - 1);
     }
-    if platform::read_i32(this + 0x3D4) != 0 {
+    if spawner.countdown() != 0 {
         return;
     }
 
@@ -64,13 +81,13 @@ pub unsafe fn fn_8074dd30(this: usize) {
     }
 
     platform::in_frame(crate::platform::rel(0x8074_DBA0u32), || fn_8074dba0(this));
-    let count = platform::read_i32(this + 0x3D8) + 1;
-    platform::write_i32(this + 0x3D8, count);
+    let count = spawner.chain_index() + 1;
+    spawner.set_chain_index(count);
     if count < 5 {
-        platform::write_i32(this + 0x3D4, 0x50);
+        spawner.set_countdown(0x50);
     } else {
-        platform::write_i32(this + 0x3D8, 0);
-        platform::write_i32(this + 0x3D4, 0xB4);
+        spawner.set_chain_index(0);
+        spawner.set_countdown(0xB4);
     }
 }
 
@@ -239,11 +256,13 @@ pub unsafe fn fn_8074e0f0(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - byte-identical to [`fn_8074c1f0`].
 pub unsafe fn fn_8074d940(actor: usize) {
-    let character = platform::read_u8(actor + 0x349);
+    let act = DActor::at(actor);
+    let character = act.unk_349();
     let mut duplicate = false;
     for index in 0..4u32 {
         let other = abi_call1!(0x8005_F900, index) as usize;
-        if other != 0 && platform::read_u8(other + 0x349) == character {
+        let other_act = DActor::at(other as usize);
+        if other != 0 && other_act.unk_349() == character {
             duplicate = true;
         }
     }
@@ -310,16 +329,18 @@ pub unsafe fn fn_8074d9d0() -> f64 {
 /// medium - all four comparisons are literal; the rectangle field roles are
 /// inferred from the twin bodies.
 pub unsafe fn fn_8074da00(actor: usize, player: usize) -> u32 {
+    let player_body = DBaseActor::at(player);
+    let spawner = DaWakiTobiPuku::at(actor);
     let mut rect = crate::platform::GuestLocal::new( [0f32; 4]);
     abi_call3!(
         0x8008_E890,
         stage_view(),
-        platform::read_u8(actor + 0x3DC) as u32,
+        spawner.view_index() as u32,
         rect.as_mut_ptr() as u32
     );
 
-    let x = platform::read_f32(player + 0xAC);
-    let y = platform::read_f32(player + 0xB0);
+    let x = player_body.pos().x();
+    let y = player_body.pos().y();
     if x < rect[0] || rect[0] + rect[2] < x || y < rect[1] - rect[3] || rect[1] < y {
         0
     } else {
@@ -351,10 +372,11 @@ pub unsafe fn fn_8074da00(actor: usize, player: usize) -> u32 {
 /// # Confidence
 /// high - the increment, the bound and the reset are literal.
 pub unsafe fn fn_8074db10(actor: usize) {
-    let next = platform::read_i32(actor + 0x3D0) + 1;
-    platform::write_i32(actor + 0x3D0, next);
+    let spawner = DaWakiTobiPuku::at(actor);
+    let next = spawner.cycle() + 1;
+    spawner.set_cycle(next);
     if next >= 8 {
-        platform::write_u32(actor + 0x3D0, 0);
+        spawner.set_cycle(0);
     }
 }
 
@@ -422,32 +444,34 @@ pub unsafe fn fn_8074dad0(this: usize) -> u32 {
 /// returns the depth in `f1`) are address-only.
 pub unsafe fn fn_8074dba0(actor: usize) {
     let camera = platform::read_u32(0x8042_9E00) as usize;
+    let cam = CheepCameraView::at(camera as usize);
 
     // observed: `fmuls f31,f0,f1` with A-form `FRC = f1` = cam[+0x40], `FRA =
     // 0.5`; the value lives in non-volatile `f31` across the 0x8074D9D0 call.
-    let half = platform::read_f32(crate::platform::rel(0x807C_E67C)) * platform::read_f32(camera + 0x40);
-    let y = (platform::read_f32(camera + 0x3C) - platform::read_f32(camera + 0x44))
-        - platform::read_f32(crate::platform::rel(0x807C_E66C));
-    let mut x = platform::read_f32(camera + 0x38) + half;
+    let half = platform::read_f32(crate::platform::rel(HALF)) * cam.unk_40();
+    let y = (cam.unk_3c() - cam.unk_44())
+        - platform::read_f32(crate::platform::rel(SIXTEEN));
+    let mut x = cam.unk_38() + half;
 
     let mut variant = 0u32;
-    if call_f32_0(crate::platform::rel(0x8074_D9D0)) <= platform::read_f32(crate::platform::rel(0x807C_E680)) {
+    if call_f32_0(crate::platform::rel(0x8074_D9D0)) <= platform::read_f32(crate::platform::rel(ONE)) {
         variant = abi_call1!(0x800B_2EE0, 2u32);
     }
     if variant == 0 {
-        x = x + platform::read_f32(crate::platform::rel(0x807C_E67C)) * half;
+        x = x + platform::read_f32(crate::platform::rel(HALF)) * half;
     } else {
-        x = x - platform::read_f32(crate::platform::rel(0x807C_E67C)) * half;
+        x = x - platform::read_f32(crate::platform::rel(HALF)) * half;
     }
 
     let bound = platform::read_u32(0x8042_9D40) as usize;
-    let height = platform::read_f32(bound + 0x44);
-    let use_slot_row = height != platform::read_f32(crate::platform::rel(0x807C_E684))
-        && (height - platform::read_f32(crate::platform::rel(0x807C_E688))) <= x;
+    let ceiling = CheepCeiling::at(bound as usize);
+    let height = ceiling.ceiling();
+    let use_slot_row = height != platform::read_f32(crate::platform::rel(CEILING_SENTINEL))
+        && (height - platform::read_f32(crate::platform::rel(CEILING_MARGIN))) <= x;
     let depth = if use_slot_row {
         call_f32_1(crate::platform::rel(0x8074_DB30), actor as u32)
     } else {
-        call_f32_1(0x8006_8BC0, platform::read_u32(0x8042_9D48))
+        call_f32_1(D_ACTOR_CREATE_MNG_ADD_ZPOS_COUNT, platform::read_u32(0x8042_9D48))
     };
 
     // `addi r5,r1,8`: 0x80064610 keeps this slot's address in `0x80429D98`.
@@ -493,9 +517,10 @@ pub unsafe fn fn_8074dba0(actor: usize) {
 /// `16.0` and `0x807C_E668` is `4500.0`. This is the value
 /// [`fn_8074dba0`] consumes via `call_f32_1`.
 pub unsafe fn fn_8074db30(this: usize) -> f32 {
-    let step = platform::read_u32(this + 0x3D0) as i32 as f32;
-    let scaled = platform::read_f32(crate::platform::rel(0x807C_E66C)) * step;
-    let result = platform::read_f32(crate::platform::rel(0x807C_E668)) - scaled;
+    let spawner = DaWakiTobiPuku::at(this);
+    let step = spawner.cycle() as f32;
+    let scaled = platform::read_f32(crate::platform::rel(SIXTEEN)) * step;
+    let result = platform::read_f32(crate::platform::rel(CYCLE_BASE)) - scaled;
     fn_8074db10(this);
     result
 }
