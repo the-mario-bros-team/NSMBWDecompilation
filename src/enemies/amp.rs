@@ -232,7 +232,7 @@ pub unsafe fn fn_80a19850() -> usize {
     let amp = DaEnBirikyu::at(base);
     if base != 0 {
         call1(D_EN_CT, base as u32);
-        platform::write_u32(base + 0x60, crate::platform::rel(VTABLE) as u32);
+        platform::write_u32(base + VPTR, crate::platform::rel(VTABLE) as u32);
         call1(D_HEAP_ALLOCATOR_CT, amp.heap_allocator_addr());
         platform::write_u32(amp.res_file_addr() as usize, 0);
         call1(MDL_CT, amp.model_addr());

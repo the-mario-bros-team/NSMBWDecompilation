@@ -307,11 +307,12 @@ pub unsafe fn fn_80b204a0(actor: usize) {
 /// high - every release call, its sentinel argument and the mode test are
 /// literal.
 pub unsafe fn fn_80b20610(actor: usize, mode: i32) -> usize {
+    let wan_pile = DaEnWanPile::at(actor);
     if actor != 0 {
-        call2(D_BG_CTR_DT, (actor + 0x56C) as u32, 0xFFFF_FFFF);
-        call2(SMDL_DT, (actor + 0x550) as u32, 0xFFFF_FFFF);
-        call2(SMDL_DT, (actor + 0x544) as u32, 0xFFFF_FFFF);
-        call2(D_HEAP_ALLOCATOR_DT, (actor + 0x524) as u32, 0xFFFF_FFFF);
+        call2(D_BG_CTR_DT, wan_pile.unk_56c_addr(), 0xFFFF_FFFF);
+        call2(SMDL_DT, wan_pile.unk_550_addr(), 0xFFFF_FFFF);
+        call2(SMDL_DT, wan_pile.unk_544_addr(), 0xFFFF_FFFF);
+        call2(D_HEAP_ALLOCATOR_DT, wan_pile.unk_524_addr(), 0xFFFF_FFFF);
         call2(D_EN_DT, actor as u32, 0);
         if mode > 0 {
             call1(F_BASE_DL, actor as u32);

@@ -191,7 +191,7 @@ pub unsafe fn fn_80b01e70(actor: usize) {
 pub unsafe fn fn_80b01f20(actor: usize) {
     let penguin = DaEnSlipPenguin2::at(actor);
     call1(
-        vmethod(actor + 0x548, 0, 0x1C),
+        vmethod(penguin.model_addr() as usize, 0, 0x1C),
         penguin.model_addr(),
     );
     call1(D_EN_POS_MOVE, actor as u32);
@@ -299,7 +299,7 @@ pub unsafe fn fn_80b02040(actor: usize) {
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
     call1(
-        vmethod(actor + 0x548, 0, 0x1C),
+        vmethod(penguin.model_addr() as usize, 0, 0x1C),
         penguin.model_addr(),
     );
 
@@ -344,7 +344,7 @@ pub unsafe fn fn_80b02040(actor: usize) {
     call1(D_EN_POS_MOVE, actor as u32);
 
     // observed: 0x80072BC0 returns the "airborne/grounded" word for +0x1EC.
-    let grounded = call1(D_BC_CHECK_FOOT_ENM, (actor + 0x1EC) as u32);
+    let grounded = call1(D_BC_CHECK_FOOT_ENM, act.bc().addr);
     let moving = (grounded != 0) as u32;
     platform::in_frame(crate::platform::rel(0x80B0_0D70u32), || fn_80b00d70(actor, moving as i32));
 
@@ -409,7 +409,7 @@ pub unsafe fn fn_80b02040(actor: usize) {
         penguin.set_cooldown(0);
     }
 
-    let contact = call2(D_BC_CHECK_WALL, (actor + 0x1EC) as u32, 0);
+    let contact = call2(D_BC_CHECK_WALL, act.bc().addr, 0);
 
     if penguin.dive_commit() == 0 {
         let mut turn = (contact != 0) as u32;
@@ -440,7 +440,7 @@ pub unsafe fn fn_80b02040(actor: usize) {
         // (table entry 1 at 0x80B318F0 is 0xC000 = -0x4000).
         let pitch = platform::read_u16(crate::platform::rel(FACING_ANGLE) + direction * 2)
             as i16 as i32 as u32;
-        if call3(S_LIB_CHASE_ANGLE, (actor + 0x102) as u32, pitch as u32, 0x556) == 0 {
+        if call3(S_LIB_CHASE_ANGLE, (actor + DBaseActor::OFFSET_ANGLE + 2) as u32, pitch as u32, 0x556) == 0 {
             if contact != 0 {
                 body.speed().set_x(read_f32(crate::platform::rel(ZERO)));
             }
@@ -528,7 +528,7 @@ pub unsafe fn fn_80b02430(actor: usize) {
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
     call1(
-        vmethod(actor + 0x548, 0, 0x1C),
+        vmethod(penguin.model_addr() as usize, 0, 0x1C),
         penguin.model_addr(),
     );
 
@@ -551,7 +551,7 @@ pub unsafe fn fn_80b02430(actor: usize) {
     call1(D_BASE_ACTOR_CALC_SPEED_Y, actor as u32);
     call1(D_EN_POS_MOVE, actor as u32);
 
-    let grounded = call1(D_BC_CHECK_FOOT_ENM, (actor + 0x1EC) as u32);
+    let grounded = call1(D_BC_CHECK_FOOT_ENM, act.bc().addr);
     let moving = (grounded != 0) as i32;
     platform::in_frame(crate::platform::rel(0x80B0_0D70u32), || fn_80b00d70(actor, moving));
     if moving != 0 {
@@ -559,7 +559,7 @@ pub unsafe fn fn_80b02430(actor: usize) {
     }
 
     if penguin.dive_commit() == 0 {
-        let contact = call2(D_BC_CHECK_WALL, (actor + 0x1EC) as u32, 0);
+        let contact = call2(D_BC_CHECK_WALL, act.bc().addr, 0);
         if contact != 0 {
             penguin.set_dive_commit(1);
             body.speed().set_x(read_f32(crate::platform::rel(ZERO)));
@@ -572,7 +572,7 @@ pub unsafe fn fn_80b02430(actor: usize) {
         // (table entry 1 at 0x80B318F0 is 0xC000 = -0x4000).
         let pitch = platform::read_u16(crate::platform::rel(FACING_ANGLE) + direction * 2)
             as i16 as i32 as u32;
-        if call3(S_LIB_CHASE_ANGLE, (actor + 0x102) as u32, pitch as u32, 0x556) != 0 {
+        if call3(S_LIB_CHASE_ANGLE, (actor + DBaseActor::OFFSET_ANGLE + 2) as u32, pitch as u32, 0x556) != 0 {
             penguin.set_dive_commit(0);
         }
     }
@@ -678,27 +678,28 @@ pub unsafe fn fn_80b02630(actor: usize) {
 /// # Confidence
 /// high - the branches, the two literals and the switch call are explicit.
 pub unsafe fn fn_80b026c0(actor: usize) {
+    let act = DActor::at(actor);
     let penguin = DaEnSlipPenguin2::at(actor);
     let body = DBaseActor::at(actor);
     call1(
-        vmethod(actor + 0x548, 0, 0x1C),
+        vmethod(penguin.model_addr() as usize, 0, 0x1C),
         penguin.model_addr(),
     );
     call1(D_BASE_ACTOR_CALC_SPEED_Y, actor as u32);
     call1(D_EN_POS_MOVE, actor as u32);
 
-    let grounded = call1(D_BC_CHECK_FOOT_ENM, (actor + 0x1EC) as u32);
+    let grounded = call1(D_BC_CHECK_FOOT_ENM, act.bc().addr);
     if grounded != 0 {
         body.speed().set_y(read_f32(crate::platform::rel(ZERO)));
         platform::in_frame(crate::platform::rel(0x80B0_0FC0u32), || fn_80b00fc0(actor));
     }
 
-    let contact = call2(D_BC_CHECK_WALL, (actor + 0x1EC) as u32, 0);
+    let contact = call2(D_BC_CHECK_WALL, act.bc().addr, 0);
     if contact == 0 {
         if penguin.ice().phase() == 0 {
             call3(
                 D_CC_SET,
-                (actor + 0x148) as u32,
+                act.cc().addr,
                 actor as u32,
                 crate::platform::rel(CC_DATA as u32),
             );
@@ -779,10 +780,11 @@ pub unsafe fn fn_80b027d0(actor: usize) {
 /// # Confidence
 /// high - every branch and store is explicit.
 pub unsafe fn fn_80b02860(actor: usize) {
+    let act = DActor::at(actor);
     let penguin = DaEnSlipPenguin2::at(actor);
     let body = DBaseActor::at(actor);
     call1(
-        vmethod(actor + 0x548, 0, 0x1C),
+        vmethod(penguin.model_addr() as usize, 0, 0x1C),
         penguin.model_addr(),
     );
 
@@ -791,7 +793,7 @@ pub unsafe fn fn_80b02860(actor: usize) {
     }
     call1(D_EN_POS_MOVE, actor as u32);
 
-    let grounded = call1(D_BC_CHECK_FOOT_ENM, (actor + 0x1EC) as u32);
+    let grounded = call1(D_BC_CHECK_FOOT_ENM, act.bc().addr);
     if grounded != 0 {
         body.speed().set_y(read_f32(crate::platform::rel(ZERO)));
         penguin.set_cooldown(0);
@@ -805,7 +807,7 @@ pub unsafe fn fn_80b02860(actor: usize) {
         penguin.set_cooldown(5);
     }
 
-    let contact = call2(D_BC_CHECK_WALL, (actor + 0x1EC) as u32, 0);
+    let contact = call2(D_BC_CHECK_WALL, act.bc().addr, 0);
     if contact == 0 {
         if grounded != 0 {
             platform::in_frame(crate::platform::rel(0x80B0_0FC0u32), || fn_80b00fc0(actor));
@@ -813,7 +815,7 @@ pub unsafe fn fn_80b02860(actor: usize) {
         if penguin.ice().phase() == 0 {
             call3(
                 D_CC_SET,
-                (actor + 0x148) as u32,
+                act.cc().addr,
                 actor as u32,
                 crate::platform::rel(CC_DATA as u32),
             );
@@ -1243,10 +1245,11 @@ pub unsafe fn fn_80b000c0(actor: usize, other: usize) -> u32 {
 /// # Confidence
 /// high - the event id, sub-object offset and call are explicit.
 pub unsafe fn fn_80b00140(actor: usize, event: usize) -> bool {
+    let slip_penguin2 = DaEnSlipPenguin2::at(actor);
     let event_obj = CooliganEvent::at(event);
     let matches = event_obj.unk_8() == 0x69;
     if matches {
-        fn_80b00090(actor + 0x5C4);
+        fn_80b00090(slip_penguin2.ice().addr as usize);
     }
     matches
 }
@@ -1412,7 +1415,7 @@ pub unsafe fn fn_80b002d0(actor: usize) {
         0,
     );
 
-    call2(crate::platform::rel(0x80AF_FAF0), (actor + 0x5C4) as u32, penguin.heap_allocator_addr());
+    call2(crate::platform::rel(0x80AF_FAF0), penguin.ice().addr, penguin.heap_allocator_addr());
     call1(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, penguin.heap_allocator_addr());
 }
 
@@ -1658,9 +1661,9 @@ pub unsafe fn fn_80b00730(actor: usize) {
         let mut attack = 0xFFFF_FFFFu32;
         let kind = act.owner_player() as u8;
         if kind < 4 {
-            attack = call1(D_EN_COMBO_GET_DAMAGE_SCORE, (actor + 0x510) as u32);
+            attack = call1(D_EN_COMBO_GET_DAMAGE_SCORE, (actor + DEn::OFFSET_UNK_510) as u32);
         } else if kind == 0x32 {
-            attack = call1(D_EN_COMBO_GET_DAMAGE_SCORE, (actor + 0x510) as u32);
+            attack = call1(D_EN_COMBO_GET_DAMAGE_SCORE, (actor + DEn::OFFSET_UNK_510) as u32);
         }
 
         let facing = (read_f32(crate::platform::rel(ZERO)) <= -body.speed().x()) as u32;
@@ -1716,7 +1719,7 @@ pub unsafe fn fn_80b00880(actor: usize, other: usize) {
     penguin.set_hit_marked(1);
 
     let hit_source = call1(D_EN_COMBO_CALC_PL_STAR_CNT, other as u32);
-    let hit_id = call2(D_EN_COMBO_GET_COMBO_SCORE, (actor + 0x510) as u32, hit_source);
+    let hit_id = call2(D_EN_COMBO_GET_COMBO_SCORE, (actor + DEn::OFFSET_UNK_510) as u32, hit_source);
     if hit_id > 7 {
         call1(D_MULTI_MNG_SET_CLAP_SE, platform::read_u32(0x8042_9FB0));
     }
@@ -1937,7 +1940,7 @@ pub unsafe fn fn_80b00d70(actor: usize, align: i32) {
     let value = if align == 0 {
         0
     } else {
-        let heading = call2(D_BC_GET_SAKA_ANGLE, (actor + 0x1EC) as u32, act.facing() as u32) as i16;
+        let heading = call2(D_BC_GET_SAKA_ANGLE, act.bc().addr, act.facing() as u32) as i16;
         (-(heading as i32)) >> 1
     };
     call3(S_LIB_CHASE_ANGLE, body.angle().addr, value as u32, 0x100);
@@ -2237,7 +2240,8 @@ pub unsafe fn fn_80b010b0(actor: usize) {
 /// # Confidence
 /// high - both calls and the state descriptor are explicit.
 pub unsafe fn fn_80b01290(actor: usize) {
-    call1(D_CC_ENTRY, (actor + 0x148) as u32);
+    let act = DActor::at(actor);
+    call1(D_CC_ENTRY, act.cc().addr);
     call2(
         vmethod(actor, 0x60, 0xD4),
         actor as u32,
@@ -2299,18 +2303,18 @@ pub unsafe fn fn_80b01350(actor: usize) -> u32 {
 
     call5(
         D_BC_SET,
-        (actor + 0x1EC) as u32,
+        act.bc().addr,
         actor as u32,
         crate::platform::rel(0x80B3_1950),
         0,
         crate::platform::rel(0x80B3_195C),
     );
-    call3(D_CC_SET, (actor + 0x148) as u32, actor as u32, crate::platform::rel(CC_DATA as u32));
+    call3(D_CC_SET, act.cc().addr, actor as u32, crate::platform::rel(CC_DATA as u32));
     penguin.set_ice_effect(0);
 
     let mut position = crate::platform::GuestLocal::new( [0u32; 4]);
     fn_80b00ef0(position.as_mut_ptr() as usize, actor);
-    call2(crate::platform::rel(0x80AF_FBF0), (actor + 0x5C4) as u32, position.as_ptr() as u32);
+    call2(crate::platform::rel(0x80AF_FBF0), penguin.ice().addr, position.as_ptr() as u32);
     platform::in_frame(crate::platform::rel(0x80B0_0F20u32), || fn_80b00f20(actor));
 
     let spawn = sub.params();
@@ -2508,7 +2512,7 @@ pub unsafe fn fn_80b012e0(actor: usize) {
     );
 
     call6(
-        vmethod(actor + 0xF8C, 0, 0xA0),
+        vmethod(penguin.sweat_effect_addr() as usize, 0, 0xA0),
         penguin.sweat_effect_addr(),
         // "Wm_en_sweat"
         crate::platform::rel(0x80B6_5CD0),

@@ -6,6 +6,67 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+
+/// Module data at `0x80B2_C330`.
+const F32_80B2C330: usize = 0x80B2_C330;
+/// Module data at `0x80B2_C338`.
+const F32_80B2C338: usize = 0x80B2_C338;
+/// Module data at `0x80B2_C2A8`.
+const F32_80B2C2A8: usize = 0x80B2_C2A8;
+/// Module data at `0x80B2_C33C`.
+const F32_80B2C33C: usize = 0x80B2_C33C;
+/// Module data at `0x80B2_C340`.
+const F32_80B2C340: usize = 0x80B2_C340;
+/// Module data at `0x80B2_C314`.
+const F32_80B2C314: usize = 0x80B2_C314;
+/// Module data at `0x80B2_C344`.
+const F32_80B2C344: usize = 0x80B2_C344;
+/// Module data at `0x80B2_C2AC`.
+const F32_80B2C2AC: usize = 0x80B2_C2AC;
+/// Module data at `0x80B2_C348`.
+const F32_80B2C348: usize = 0x80B2_C348;
+/// Module data at `0x80B2_C34C`.
+const F32_80B2C34C: usize = 0x80B2_C34C;
+/// Module data at `0x80B2_C350`.
+const F32_80B2C350: usize = 0x80B2_C350;
+/// Module data at `0x80B2_C2BC`.
+const F32_80B2C2BC: usize = 0x80B2_C2BC;
+/// Module data at `0x80B2_C2C0`.
+const F32_80B2C2C0: usize = 0x80B2_C2C0;
+/// Module data at `0x80B2_C358`.
+const F32_80B2C358: usize = 0x80B2_C358;
+/// Module data at `0x80B2_C2F0`.
+const F32_80B2C2F0: usize = 0x80B2_C2F0;
+/// Module data at `0x80B2_C360`.
+const F32_80B2C360: usize = 0x80B2_C360;
+/// Module data at `0x80B2_C35C`.
+const F32_80B2C35C: usize = 0x80B2_C35C;
+/// Module data at `0x80B2_C364`.
+const F32_80B2C364: usize = 0x80B2_C364;
+/// Module data at `0x80B2_C2C4`.
+const F32_80B2C2C4: usize = 0x80B2_C2C4;
+/// Module data at `0x80B2_C370`.
+const F32_80B2C370: usize = 0x80B2_C370;
+/// Module data at `0x80B2_C374`.
+const F32_80B2C374: usize = 0x80B2_C374;
+/// Module data at `0x80B2_C2F4`.
+const F32_80B2C2F4: usize = 0x80B2_C2F4;
+/// Module data at `0x80B2_C378`.
+const F32_80B2C378: usize = 0x80B2_C378;
+/// Module data at `0x80B2_C37C`.
+const F32_80B2C37C: usize = 0x80B2_C37C;
+/// Module data at `0x80B2_C380`.
+const F32_80B2C380: usize = 0x80B2_C380;
+/// Module data at `0x80B2_C384`.
+const F32_80B2C384: usize = 0x80B2_C384;
+/// Module data at `0x80B2_C388`.
+const F32_80B2C388: usize = 0x80B2_C388;
+/// Module data at `0x80B2_C38C`.
+const F32_80B2C38C: usize = 0x80B2_C38C;
+/// Module data at `0x80B2_C394`.
+const F32_80B2C394: usize = 0x80B2_C394;
+/// Module data at `0x80B2_C398`.
+const F32_80B2C398: usize = 0x80B2_C398;
 use super::common_ag::*;
 use crate::game::layouts::{CliffChikuwaOwner, CliffVec3, DBaseActor, DaEnCloud};
 
@@ -412,30 +473,30 @@ pub unsafe fn fn_80a3a4a0(actor: usize) {
             // observed: 1.0 / 0.25 / 0.1 / 0x80B2C33C.
             call5_f64x4(
                 S_LIB_ADD_CALC,
-                read_f32(crate::platform::rel(W157_F32_80B2C330)) as f64,
-                read_f32(crate::platform::rel(W157_F32_80B2C338)) as f64,
-                read_f32(crate::platform::rel(W157_F32_80B2C2A8)) as f64,
-                read_f32(crate::platform::rel(W157_F32_80B2C33C)) as f64,
+                read_f32(crate::platform::rel(F32_80B2C330)) as f64,
+                read_f32(crate::platform::rel(F32_80B2C338)) as f64,
+                read_f32(crate::platform::rel(F32_80B2C2A8)) as f64,
+                read_f32(crate::platform::rel(F32_80B2C33C)) as f64,
                 dst,
             );
         } else if riding {
             // observed: 0.6 / 0.25 / 0.1 / 0x80B2C33C.
             call5_f64x4(
                 S_LIB_ADD_CALC,
-                read_f32(crate::platform::rel(W157_F32_80B2C340)) as f64,
-                read_f32(crate::platform::rel(W157_F32_80B2C338)) as f64,
-                read_f32(crate::platform::rel(W157_F32_80B2C2A8)) as f64,
-                read_f32(crate::platform::rel(W157_F32_80B2C33C)) as f64,
+                read_f32(crate::platform::rel(F32_80B2C340)) as f64,
+                read_f32(crate::platform::rel(F32_80B2C338)) as f64,
+                read_f32(crate::platform::rel(F32_80B2C2A8)) as f64,
+                read_f32(crate::platform::rel(F32_80B2C33C)) as f64,
                 dst,
             );
         } else {
             // observed: 0.0 / 0.1 / 0.1 / 0x80B2C348.
             call5_f64x4(
                 S_LIB_ADD_CALC,
-                read_f32(crate::platform::rel(W157_F32_80B2C314)) as f64,
-                read_f32(crate::platform::rel(W157_F32_80B2C344)) as f64,
-                read_f32(crate::platform::rel(W157_F32_80B2C2AC)) as f64,
-                read_f32(crate::platform::rel(W157_F32_80B2C348)) as f64,
+                read_f32(crate::platform::rel(F32_80B2C314)) as f64,
+                read_f32(crate::platform::rel(F32_80B2C344)) as f64,
+                read_f32(crate::platform::rel(F32_80B2C2AC)) as f64,
+                read_f32(crate::platform::rel(F32_80B2C348)) as f64,
                 dst,
             );
         }
@@ -455,12 +516,12 @@ pub unsafe fn fn_80a3a4a0(actor: usize) {
     // `f16`: starts at 1.0 (`lfs f16,0x88(r28)`), is reloaded from `+0x7B00`
     // by the player scan of a built segment and multiplied by `f15` in every
     // segment's tail, so it carries over from one segment to the next.
-    let mut level = read_f32(crate::platform::rel(W157_F32_80B2C330));
+    let mut level = read_f32(crate::platform::rel(F32_80B2C330));
 
     for index in 0..150usize {
         // `f15`: segment speed factor, reset to 1.0 at the top of every pass
         // (`lfs f15,0x88(r28)` at `0x80A3A744`).
-        let mut speed = read_f32(crate::platform::rel(W157_F32_80B2C330));
+        let mut speed = read_f32(crate::platform::rel(F32_80B2C330));
         // `r26`/`iVar13`: the 4-byte per-segment record (`+0x2CC0` state).
         let seg = actor + index * 4;
         // `r24`/`iVar19`: the 2-byte per-segment record (`+0x7310` angle).
@@ -475,7 +536,7 @@ pub unsafe fn fn_80a3a4a0(actor: usize) {
 
         if state == 0 {
             // observed: `lfs f15,0x6C(r28)` (0.0) and the two guards.
-            speed = read_f32(crate::platform::rel(W157_F32_80B2C314));
+            speed = read_f32(crate::platform::rel(F32_80B2C314));
             if owner != 0
                 && parent.force_state3() == 0
                 // `cmp r17,r0; bgt` skips: the segment wakes while
@@ -487,13 +548,13 @@ pub unsafe fn fn_80a3a4a0(actor: usize) {
         } else if state == 1 {
             // observed: `lfs f1,0x98(r28)` (0.6) / `bl 0x800B2F10`.
             let random = call1_f64_ret_f32(D_GAME_COM_RND_F, 0.6f32 as f64);
-            let length = read_f32(crate::platform::rel(W157_F32_80B2C34C)) + random;
+            let length = read_f32(crate::platform::rel(F32_80B2C34C)) + random;
             // observed: `fmuls f1,f19,f16` (0.5 * length) at `+0x3490`.
-            write_f32(seg + DaEnCloud::OFFSET_UNK_3490, read_f32(crate::platform::rel(W157_F32_80B2C350)) * length);
+            write_f32(seg + DaEnCloud::OFFSET_UNK_3490, read_f32(crate::platform::rel(F32_80B2C350)) * length);
             // observed: `fmuls f0,f16,f20` / `fadds f0,f21,f0` (4.5 + 1.5*len).
             write_f32(
                 seg + DaEnCloud::OFFSET_UNK_3C60,
-                read_f32(crate::platform::rel(W157_F32_80B2C2BC)) + length * read_f32(crate::platform::rel(W157_F32_80B2C2C0)),
+                read_f32(crate::platform::rel(F32_80B2C2BC)) + length * read_f32(crate::platform::rel(F32_80B2C2C0)),
             );
             w157_copy_position(actor, vec + 0x4430);
             // observed: `lis r3,0x10000` / `bl 0x800B2EE0` - random halfword.
@@ -507,21 +568,21 @@ pub unsafe fn fn_80a3a4a0(actor: usize) {
             platform::write_u32(seg + DaEnCloud::OFFSET_UNK_24F0, 0x0000_00FF);
             platform::write_u32(seg + DaEnCloud::OFFSET_UNK_1550, 0x96);
             // observed: `fmuls f0,f22,f23` / `fdivs f15,f0,f23`.
-            let seed = read_f32(crate::platform::rel(W157_F32_80B2C358)) * read_f32(crate::platform::rel(W157_F32_80B2C2F0));
+            let seed = read_f32(crate::platform::rel(F32_80B2C358)) * read_f32(crate::platform::rel(F32_80B2C2F0));
             write_f32(lane + DaEnCloud::OFFSET_UNK_5B0, seed);
             write_f32(lane + DaEnCloud::OFFSET_UNK_5B4, seed);
-            speed = seed / read_f32(crate::platform::rel(W157_F32_80B2C2F0));
+            speed = seed / read_f32(crate::platform::rel(F32_80B2C2F0));
             platform::write_u16(half + DaEnCloud::OFFSET_UNK_7B0A, 0);
             platform::write_u16(half + DaEnCloud::OFFSET_UNK_7EF2, 0);
-            write_f32(vec + DaEnCloud::OFFSET_UNK_82DC, read_f32(crate::platform::rel(W157_F32_80B2C314)));
-            write_f32(vec + DaEnCloud::OFFSET_UNK_82E0, read_f32(crate::platform::rel(W157_F32_80B2C314)));
-            write_f32(vec + DaEnCloud::OFFSET_UNK_82E4, read_f32(crate::platform::rel(W157_F32_80B2C314)));
+            write_f32(vec + DaEnCloud::OFFSET_UNK_82DC, read_f32(crate::platform::rel(F32_80B2C314)));
+            write_f32(vec + DaEnCloud::OFFSET_UNK_82E0, read_f32(crate::platform::rel(F32_80B2C314)));
+            write_f32(vec + DaEnCloud::OFFSET_UNK_82E4, read_f32(crate::platform::rel(F32_80B2C314)));
             if owner != 0 {
                 // observed: `lha r0,0x102` / `xoris 0x8000` / `lfd` / `fsubs` /
                 // `fdivs 8192.0` / `fneg` / `fmuls 26.0` / `fsubs` from `+0x5F8`.
                 let yaw = owner_body.angle().y() as f32;
-                let offset = read_f32(crate::platform::rel(W157_F32_80B2C360))
-                    * -(yaw / read_f32(crate::platform::rel(W157_F32_80B2C35C)));
+                let offset = read_f32(crate::platform::rel(F32_80B2C360))
+                    * -(yaw / read_f32(crate::platform::rel(F32_80B2C35C)));
                 write_f32(vec + DaEnCloud::OFFSET_UNK_4430, parent.anchor_x() - offset);
                 platform::write_u32(vec + DaEnCloud::OFFSET_UNK_4434, parent.anchor_y().to_bits());
                 write_f32(vec + DaEnCloud::OFFSET_UNK_4438, length);
@@ -540,7 +601,7 @@ pub unsafe fn fn_80a3a4a0(actor: usize) {
             // `sth 0x76F8`.
             platform::write_u16(
                 half + DaEnCloud::OFFSET_UNK_76F8,
-                (read_f32(crate::platform::rel(W157_F32_80B2C364)) * read_f32(seg + DaEnCloud::OFFSET_UNK_3C60)) as i32 as u16,
+                (read_f32(crate::platform::rel(F32_80B2C364)) * read_f32(seg + DaEnCloud::OFFSET_UNK_3C60)) as i32 as u16,
             );
             platform::write_u32(seg + DaEnCloud::OFFSET_UNK_2CC0, state + 1);
             build = true;
@@ -558,7 +619,7 @@ pub unsafe fn fn_80a3a4a0(actor: usize) {
             let mut angle = platform::read_u16(half + DaEnCloud::OFFSET_UNK_7310);
             let sine = w157_sin(angle as f32);
             // observed: 25.0 * `+0x3C60`, truncated and clamped into the halfword.
-            let advance = (read_f32(crate::platform::rel(W157_F32_80B2C2C4)) * read_f32(seg + DaEnCloud::OFFSET_UNK_3C60)) as i32;
+            let advance = (read_f32(crate::platform::rel(F32_80B2C2C4)) * read_f32(seg + DaEnCloud::OFFSET_UNK_3C60)) as i32;
             platform::write_u16(half + DaEnCloud::OFFSET_UNK_7310, angle.wrapping_add(advance as u16));
             // observed: `li r0,1200` / `fmuls f1,f2,f1` - 1200.0 * sin.
             let step = (1200.0f32 * sine) as i32;
@@ -581,16 +642,16 @@ pub unsafe fn fn_80a3a4a0(actor: usize) {
             point[0] += combo * length;
             // `fadds f5,f2,f3` then `fadds f0,f5,f0`: left to right.
             point[1] = (point[1] + sin_third * length)
-                + read_f32(crate::platform::rel(W157_F32_80B2C370)) * length;
+                + read_f32(crate::platform::rel(F32_80B2C370)) * length;
             write_f32(out.as_mut_ptr() as usize + 4, point[0]);
             write_f32(out.as_mut_ptr() as usize + 8, point[1]);
             // observed: 0.2 / 0.1 / 0.025 / 0.0001.
             call5_f64x4(
                 S_LIB_ADD_CALC,
-                read_f32(crate::platform::rel(W157_F32_80B2C374)) as f64,
-                read_f32(crate::platform::rel(W157_F32_80B2C344)) as f64,
-                read_f32(crate::platform::rel(W157_F32_80B2C2F4)) as f64,
-                read_f32(crate::platform::rel(W157_F32_80B2C378)) as f64,
+                read_f32(crate::platform::rel(F32_80B2C374)) as f64,
+                read_f32(crate::platform::rel(F32_80B2C344)) as f64,
+                read_f32(crate::platform::rel(F32_80B2C2F4)) as f64,
+                read_f32(crate::platform::rel(F32_80B2C378)) as f64,
                 out.as_mut_ptr() as u32,
             );
             write_f32(seg + DaEnCloud::OFFSET_UNK_3C60, f32::from_bits(out[0]));
@@ -609,10 +670,10 @@ pub unsafe fn fn_80a3a4a0(actor: usize) {
                 // observed: 60.0 / 0.025 / 0.5 / 0.01 applied to `+0x5B0`.
                 call5_f64x4(
                     S_LIB_ADD_CALC,
-                    read_f32(crate::platform::rel(W157_F32_80B2C2F0)) as f64,
-                    read_f32(crate::platform::rel(W157_F32_80B2C37C)) as f64,
-                    read_f32(crate::platform::rel(W157_F32_80B2C350)) as f64,
-                    read_f32(crate::platform::rel(W157_F32_80B2C380)) as f64,
+                    read_f32(crate::platform::rel(F32_80B2C2F0)) as f64,
+                    read_f32(crate::platform::rel(F32_80B2C37C)) as f64,
+                    read_f32(crate::platform::rel(F32_80B2C350)) as f64,
+                    read_f32(crate::platform::rel(F32_80B2C380)) as f64,
                     (lane + 0x5B0) as u32,
                 );
                 let shrunk = read_f32(lane + DaEnCloud::OFFSET_UNK_5B0);
@@ -636,7 +697,7 @@ pub unsafe fn fn_80a3a4a0(actor: usize) {
                     }
                     platform::write_u32(seg + DaEnCloud::OFFSET_UNK_1550, timer.wrapping_sub(1) as u32);
                 }
-                speed = adjusted as f32 / read_f32(crate::platform::rel(W157_F32_80B2C384));
+                speed = adjusted as f32 / read_f32(crate::platform::rel(F32_80B2C384));
             }
 
             // observed: `cmpi r27,0` (beq) and `lwz r0,0x5F4` (beq) - a live
@@ -662,7 +723,7 @@ pub unsafe fn fn_80a3a4a0(actor: usize) {
                 write_f32(probe.as_mut_ptr() as usize, DBaseActor::at(found as usize).pos().x());
                 write_f32(
                     probe.as_mut_ptr() as usize + 4,
-                    DBaseActor::at(found as usize).pos().y() + read_f32(crate::platform::rel(W157_F32_80B2C388)),
+                    DBaseActor::at(found as usize).pos().y() + read_f32(crate::platform::rel(F32_80B2C388)),
                 );
                 write_f32(probe.as_mut_ptr() as usize + 8, point[2]);
                 // observed: 0x801C1650 returns the squared distance in f1, and
@@ -683,8 +744,8 @@ pub unsafe fn fn_80a3a4a0(actor: usize) {
                 let mut offset = crate::platform::GuestLocal::new( [0u32; 3]);
                 platform::in_frame(crate::platform::rel(0x80A3_A0A0u32), || fn_80a3a0a0(vec + 0x4430, vec + 0x82DC, offset.as_mut_ptr() as usize));
                 // observed: `fmuls f1,f31,f1` / `fsubs` against `+0x5BA0`.
-                let dx = read_f32(crate::platform::rel(W157_F32_80B2C38C)) * f32::from_bits(offset[0]);
-                let dy = read_f32(crate::platform::rel(W157_F32_80B2C38C)) * f32::from_bits(offset[1]);
+                let dx = read_f32(crate::platform::rel(F32_80B2C38C)) * f32::from_bits(offset[0]);
+                let dy = read_f32(crate::platform::rel(F32_80B2C38C)) * f32::from_bits(offset[1]);
                 write_f32(vec + DaEnCloud::OFFSET_UNK_5BA0, read_f32(vec + DaEnCloud::OFFSET_UNK_5BA0) - dx);
                 write_f32(vec + DaEnCloud::OFFSET_UNK_5BA4, read_f32(vec + DaEnCloud::OFFSET_UNK_5BA4) - dy);
                 write_f32(vec + DaEnCloud::OFFSET_UNK_5BA8, read_f32(vec + DaEnCloud::OFFSET_UNK_5BA8));
@@ -695,7 +756,7 @@ pub unsafe fn fn_80a3a4a0(actor: usize) {
                 platform::write_u8(seg + DaEnCloud::OFFSET_UNK_24F0 + 1, platform::read_u8(seg + DaEnCloud::OFFSET_UNK_24F0 + 1));
                 platform::write_u8(seg + DaEnCloud::OFFSET_UNK_24F0 + 2, platform::read_u8(seg + DaEnCloud::OFFSET_UNK_24F0 + 2));
                 platform::write_u8(seg + DaEnCloud::OFFSET_UNK_24F0 + 3, adjusted);
-                speed = adjusted as f32 / read_f32(crate::platform::rel(W157_F32_80B2C384));
+                speed = adjusted as f32 / read_f32(crate::platform::rel(F32_80B2C384));
                 if adjusted == 0 {
                     platform::write_u32(seg + DaEnCloud::OFFSET_UNK_2CC0, 3);
                 }
@@ -714,7 +775,7 @@ pub unsafe fn fn_80a3a4a0(actor: usize) {
             (0xFFu8, 0xFFu8)
         };
         // observed: `lfd 163.0` / `fmuls f0,f0,f16` / `fctiwz` / `stb`.
-        let alpha = (read_f32(crate::platform::rel(W157_F32_80B2C394)) * level) as i32 as u8;
+        let alpha = (read_f32(crate::platform::rel(F32_80B2C394)) * level) as i32 as u8;
         platform::write_u8(seg + DaEnCloud::OFFSET_UNK_1D20, red);
         platform::write_u8(seg + DaEnCloud::OFFSET_UNK_1D21, green);
         platform::write_u8(seg + DaEnCloud::OFFSET_UNK_1D22, 0xFF);
@@ -730,8 +791,8 @@ pub unsafe fn fn_80a3a4a0(actor: usize) {
     // observed: the tail commit of the 150-segment body.
     call4_f64x3(
         PSMTX_TRANS,
-        read_f32(crate::platform::rel(W157_F32_80B2C314)) as f64,
-        read_f32(crate::platform::rel(W157_F32_80B2C314)) as f64,
+        read_f32(crate::platform::rel(F32_80B2C314)) as f64,
+        read_f32(crate::platform::rel(F32_80B2C314)) as f64,
         chikuwa.scale_z() as f64,
         body.matrix_addr(),
     );
@@ -740,10 +801,10 @@ pub unsafe fn fn_80a3a4a0(actor: usize) {
     // (`lfs f4,0xF0(r28)` is 0x80B2C398, not 0x80B2C390).
     call5_f64x4(
         S_LIB_ADD_CALC,
-        read_f32(crate::platform::rel(W157_F32_80B2C330)) as f64,
-        read_f32(crate::platform::rel(W157_F32_80B2C338)) as f64,
-        read_f32(crate::platform::rel(W157_F32_80B2C344)) as f64,
-        read_f32(crate::platform::rel(W157_F32_80B2C398)) as f64,
+        read_f32(crate::platform::rel(F32_80B2C330)) as f64,
+        read_f32(crate::platform::rel(F32_80B2C338)) as f64,
+        read_f32(crate::platform::rel(F32_80B2C344)) as f64,
+        read_f32(crate::platform::rel(F32_80B2C398)) as f64,
         (actor + DaEnCloud::OFFSET_ALPHA_LEVEL) as u32,
     );
 }

@@ -7,7 +7,7 @@
 
 use crate::game::enemies::*;
 use super::common_ag::*;
-use crate::game::layouts::{AgOwnerChainNode, CrowberHolder, CrowberScene, DBaseActor, DaEnCrow};
+use crate::game::layouts::{AgOwnerChainNode, CrowberHolder, CrowberReference, CrowberScene, DBaseActor, DaEnCrow};
 
 /// Module data at `0x80B2_C9FC`.
 const DATA_80B2C9FC: usize = 0x80B2_C9FC;
@@ -133,15 +133,16 @@ pub unsafe fn fn_80a4b2b0(actor: usize) {
     let holder_obj = CrowberHolder::at(holder as usize);
     call1(
         holder_obj.unk_1c() as usize,
-        (actor + 0x544) as u32,
+        (actor + DaEnCrow::OFFSET_UNK_544) as u32,
     );
     call1(D_BASE_ACTOR_POS_MOVE, actor as u32);
 
     let scene = platform::read_u32(DAT_80429E00) as usize;
     let scene_obj = CrowberScene::at(scene as usize);
     let reference = platform::read_u32(DAT_80429DD0) as usize;
+    let reference_obj = CrowberReference::at(reference as usize);
     crate::game::layouts::DBaseActor::at(actor as usize).pos().set_x(crate::game::layouts::DBaseActor::at(actor as usize).pos().x()
-            + (scene_obj.unk_38() - read_f32(reference + 0x8FEA8)));
+            + (scene_obj.unk_38() - reference_obj.unk_8fea8()));
 
     let height = call0_ret_f32(D_GAME_COM_GET_DISP_CENTER_X) as f64;
     let margin = read_f32(crate::platform::rel(DATA_80B2CA38)) as f64;
@@ -235,6 +236,7 @@ pub unsafe fn fn_80a4b3b0(actor: usize) {
 /// # Confidence
 /// high - the clamp bounds, the request id and every store are literal.
 pub unsafe fn fn_80a4b650(actor: usize) {
+    let body = DBaseActor::at(actor);
     call4_f64(
         crate::platform::rel(W126_FN_80A4B0B0),
         read_f32(crate::platform::rel(DATA_80B2C9FC)) as f64,
@@ -259,7 +261,7 @@ pub unsafe fn fn_80a4b650(actor: usize) {
     call2(
         D_AUDIO_CVT_SND_OBJCT_POS,
         position.as_mut_ptr() as u32,
-        (actor + 0xAC) as u32,
+        body.pos().addr,
     );
     call4(
         SND_OBJCT_CMN_EMY_START_SOUND,
@@ -339,19 +341,21 @@ pub unsafe fn fn_80a4b9a0(actor: usize) {
 /// medium - every store and limit is literal; the angle helper's output is a
 /// signed short and the side table's role is inferred from its sign.
 pub unsafe fn fn_80a4ba20(actor: usize) {
+    let body = DBaseActor::at(actor);
     let holder = crate::game::layouts::DaEnCrow::at(actor as usize).unk_544() as usize;
     let holder_obj = CrowberHolder::at(holder as usize);
     call1(
         holder_obj.unk_1c() as usize,
-        (actor + 0x544) as u32,
+        (actor + DaEnCrow::OFFSET_UNK_544) as u32,
     );
     call1(D_BASE_ACTOR_POS_MOVE, actor as u32);
 
     let scene = platform::read_u32(DAT_80429E00) as usize;
     let scene_obj = CrowberScene::at(scene as usize);
     let reference = platform::read_u32(DAT_80429DD0) as usize;
+    let reference_obj = CrowberReference::at(reference as usize);
     crate::game::layouts::DBaseActor::at(actor as usize).pos().set_x(crate::game::layouts::DBaseActor::at(actor as usize).pos().x()
-            + (scene_obj.unk_38() - read_f32(reference + 0x8FEA8)));
+            + (scene_obj.unk_38() - reference_obj.unk_8fea8()));
 
     call1(D_BASE_ACTOR_CALC_SPEED_X, actor as u32);
     call1(D_BASE_ACTOR_CALC_FALL_SPEED, actor as u32);
@@ -366,16 +370,16 @@ pub unsafe fn fn_80a4ba20(actor: usize) {
         (crate::game::layouts::DBaseActor::at(actor as usize).speed().x() * side) as f64,
     );
     let step = step as u16 as i16 as i32 as u32;
-    call4(FN_8015F2E0, (actor + 0x100) as u32, step, 8, 0x400);
+    call4(FN_8015F2E0, body.angle().addr, step, 8, 0x400);
 
     let target = platform::read_u16(crate::platform::rel(DATA_80B2C9F0) + face * 2) as i16 as i32 as u32;
     // observed 0x80A4BB04/0x80A4BB0C: `lha` and `lhax` both sign-extend, then a
     // signed `cmp`, so the current yaw must not be widened as `u16`.
     if target != crate::game::layouts::DBaseActor::at(actor as usize).angle().y() as i32 as u32 {
-        call4(FN_8015F2E0, (actor + 0x102) as u32, target, 0x10, 0x400);
+        call4(FN_8015F2E0, (actor + DBaseActor::OFFSET_ANGLE + 2) as u32, target, 0x10, 0x400);
     }
     if (crate::game::layouts::DBaseActor::at(actor as usize).angle().z() as u16) != 0 {
-        call4(FN_8015F2E0, (actor + 0x104) as u32, 0, 0x10, 0x400);
+        call4(FN_8015F2E0, (actor + DBaseActor::OFFSET_ANGLE + 4) as u32, 0, 0x10, 0x400);
     }
 }
 
@@ -478,7 +482,7 @@ pub unsafe fn fn_80a4bd70(actor: usize) {
     let holder_obj = CrowberHolder::at(holder as usize);
     call1(
         holder_obj.unk_1c() as usize,
-        (actor + 0x544) as u32,
+        (actor + DaEnCrow::OFFSET_UNK_544) as u32,
     );
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(crate::game::layouts::DBaseActor::at(actor as usize).forward_speed().to_bits()));
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(read_f32(crate::platform::rel(DATA_80B2C9FC)));
@@ -487,11 +491,12 @@ pub unsafe fn fn_80a4bd70(actor: usize) {
     let scene = platform::read_u32(DAT_80429E00) as usize;
     let scene_obj = CrowberScene::at(scene as usize);
     let reference = platform::read_u32(DAT_80429DD0) as usize;
+    let reference_obj = CrowberReference::at(reference as usize);
     crate::game::layouts::DBaseActor::at(actor as usize).pos().set_x(crate::game::layouts::DBaseActor::at(actor as usize).pos().x()
-            + (scene_obj.unk_38() - read_f32(reference + 0x8FEA8)));
+            + (scene_obj.unk_38() - reference_obj.unk_8fea8()));
 
     if (crate::game::layouts::DBaseActor::at(actor as usize).angle().z() as u16) != 0 {
-        call4(FN_8015F2E0, (actor + 0x104) as u32, 0, 0x10, 0x400);
+        call4(FN_8015F2E0, (actor + DBaseActor::OFFSET_ANGLE + 4) as u32, 0, 0x10, 0x400);
     }
 }
 
@@ -536,7 +541,8 @@ pub unsafe fn fn_80a4bd70(actor: usize) {
 /// `0x8000000`, the sine argument comes from `+0x5C0` (only the cosine uses
 /// `+0x5BC`), and the two `i16` side tables run `{+, -}` not `{-, +}`.
 pub unsafe fn fn_80a4b740(this: usize) {
-    let _ = w141_vcall0((this + 0x544) as u32, 0x1C);
+    let body = DBaseActor::at(this);
+    let _ = w141_vcall0((this + DaEnCrow::OFFSET_UNK_544) as u32, 0x1C);
     let idx = crate::game::layouts::DaEnCrow::at(this as usize).unk_5c8() as usize;
 
     // 1. phase accumulators (top 16 bits are the turn units).
@@ -561,9 +567,9 @@ pub unsafe fn fn_80a4b740(this: usize) {
         crate::game::layouts::DBaseActor::at(this as usize).angle().set_z((crate::game::layouts::DBaseActor::at(this as usize).angle().z().wrapping_sub(0x800) as u16) as i16);
     } else {
         let roll = read_i16(crate::platform::rel(TABLE_80B2C9B0) + 0xA4 + 2 * side) as i32;
-        let _ = call3(S_LIB_CHASE_ANGLE, (this + 0x104) as u32, roll as u32, 0x200);
+        let _ = call3(S_LIB_CHASE_ANGLE, (this + DBaseActor::OFFSET_ANGLE + 4) as u32, roll as u32, 0x200);
         let pitch = read_i16(crate::platform::rel(TABLE_80B2C9B0) + 0xA8 + 2 * side) as i32;
-        let _ = call3(S_LIB_CHASE_ANGLE, (this + 0x102) as u32, pitch as u32, 0x400);
+        let _ = call3(S_LIB_CHASE_ANGLE, (this + DBaseActor::OFFSET_ANGLE + 2) as u32, pitch as u32, 0x400);
     }
 
     // 3. velocity from the two phases.
@@ -585,7 +591,7 @@ pub unsafe fn fn_80a4b740(this: usize) {
         -crate::game::layouts::DBaseActor::at(this as usize).speed().y() as f64,
         (crate::game::layouts::DBaseActor::at(this as usize).speed().x() * kv) as f64,
     );
-    let _ = call3(S_LIB_CHASE_ANGLE, (this + 0x100) as u32, ang as i32 as u32, 0x200);
+    let _ = call3(S_LIB_CHASE_ANGLE, body.angle().addr, ang as i32 as u32, 0x200);
 
     // 6. lateral give-up test.
     let player = call1(
@@ -643,13 +649,13 @@ pub unsafe fn fn_80a4b740(this: usize) {
 /// corrected from the stream: the landing gate is `+0x5BC > 0xBFFFFFF`
 /// (`0xC000` turn units), not `0xC00`.
 pub unsafe fn fn_80a4b420(this: usize) {
-    let _ = w141_vcall0((this + 0x544) as u32, 0x1C);
+    let _ = w141_vcall0((this + DaEnCrow::OFFSET_UNK_544) as u32, 0x1C);
     let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
 
     // 1. speed toward the side target.
     let target = read_f32(crate::platform::rel(TABLE_80B2C9B0) + 0x30 + 4 * side);
     let step = read_f32(crate::platform::rel(TABLE_80B2C9B0) + 0x90);
-    let _ = w142_step_f32(target as f64, step as f64, (this + 0x10C) as u32);
+    let _ = w142_step_f32(target as f64, step as f64, (this + DBaseActor::OFFSET_FORWARD_SPEED) as u32);
 
     // 2. phase and yaw.
     let phase = crate::game::layouts::DaEnCrow::at(this as usize).unk_5bc().wrapping_add(0x0A_0000);
@@ -733,7 +739,7 @@ pub unsafe fn fn_80a4b420(this: usize) {
 /// roll step are literal. One specification detail was corrected: the clamp is
 /// `0x10000000`, not `0x1000`.
 pub unsafe fn fn_80a4bbd0(this: usize) {
-    let _ = w141_vcall0((this + 0x544) as u32, 0x1C);
+    let _ = w141_vcall0((this + DaEnCrow::OFFSET_UNK_544) as u32, 0x1C);
 
     let mut phase = crate::game::layouts::DaEnCrow::at(this as usize).unk_5bc().wrapping_add(0x10_0000);
     if phase > 0x1000_0000 {
@@ -755,7 +761,7 @@ pub unsafe fn fn_80a4bbd0(this: usize) {
     crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(crate::game::layouts::DBaseActor::at(this as usize).pos().x() + (gy - refh));
 
     if crate::game::layouts::DBaseActor::at(this as usize).angle().z() != 0 {
-        call4(FN_8015F2E0, (this + 0x104) as u32, 0, 0x10, 0x400);
+        call4(FN_8015F2E0, (this + DBaseActor::OFFSET_ANGLE + 4) as u32, 0, 0x10, 0x400);
     }
 }
 
@@ -1175,17 +1181,18 @@ pub unsafe fn fn_80a4a8d0(actor: usize) {
 /// medium - both calls and the 52-byte scratch are literal; the record's
 /// internal layout is not printed.
 pub unsafe fn fn_80a4ac00(actor: usize) {
+    let crow = DaEnCrow::at(actor);
     let mut record = crate::platform::GuestLocal::new( [0u32; 13]);
     call3(
         BMDL_GET_NODE_WORLD_MTX,
-        (actor + 0x544) as u32,
+        (actor + DaEnCrow::OFFSET_UNK_544) as u32,
         0,
         record.as_mut_ptr() as u32,
     );
     call2(
         M_MTX_MULT_VEC_ZERO,
         record.as_mut_ptr() as u32,
-        (actor + 0x5E0) as u32,
+        crow.unk_5e0_addr(),
     );
 }
 
@@ -1227,12 +1234,12 @@ pub unsafe fn fn_80a4b010(actor: usize) {
     call2_f64(
         FANM_SET_FRAME,
         read_f32(crate::platform::rel(DATA_80B2C9FC)) as f64,
-        (actor + 0x584) as u32,
+        (actor + DaEnCrow::OFFSET_UNK_584) as u32,
     );
     call2_f64(
         BANM_SET_RATE,
         read_f32(crate::platform::rel(DATA_80B2C9FC)) as f64,
-        (actor + 0x584) as u32,
+        (actor + DaEnCrow::OFFSET_UNK_584) as u32,
     );
 
     crate::game::layouts::DBaseActor::at(actor as usize).angle().set_x((0) as i16);
@@ -1346,24 +1353,24 @@ pub unsafe fn fn_80a4b140(this: usize) -> usize {
 /// high - the three calls, the `1.0` frame and the shared-holder layout are
 /// literal; the untranslated sibling row is `0x80A4B140`.
 pub unsafe fn fn_80a4b0b0(this: usize, name: u32, mode: u32, blend: f32) {
-    let mut clip = call2(RES_FILE_GET_RES_ANM_CHR, (this + 0x540) as u32, name);
+    let mut clip = call2(RES_FILE_GET_RES_ANM_CHR, (this + DaEnCrow::OFFSET_UNK_540) as u32, name);
     let mut clip_ref = crate::platform::GuestLocal::new( [clip]);
     call4(
         ANM_CHR_SET_ANM,
-        (this + 0x584) as u32,
-        (this + 0x544) as u32,
+        (this + DaEnCrow::OFFSET_UNK_584) as u32,
+        (this + DaEnCrow::OFFSET_UNK_544) as u32,
         clip_ref.as_mut_ptr() as u32,
         mode,
     );
     call3_f64(
         MDL_SET_ANM,
         blend as f64,
-        (this + 0x544) as u32,
-        (this + 0x584) as u32,
+        (this + DaEnCrow::OFFSET_UNK_544) as u32,
+        (this + DaEnCrow::OFFSET_UNK_584) as u32,
     );
     call2_f64(
         BANM_SET_RATE,
         read_f32(crate::platform::rel(F32_80B2C9F8)) as f64,
-        (this + 0x584) as u32,
+        (this + DaEnCrow::OFFSET_UNK_584) as u32,
     );
 }

@@ -7,7 +7,7 @@
 
 use crate::game::enemies::*;
 use super::common_ag::*;
-use crate::game::layouts::{DaEnBigMet};
+use crate::game::layouts::{DBaseActor, DaEnBigMet};
 
 
 /// Per-frame tail of the unnamed `g3d/met` actor: runs the base frame hooks,
@@ -38,6 +38,7 @@ use crate::game::layouts::{DaEnBigMet};
 /// medium - the flag test, the descriptor pointer and both virtual slots are
 /// literal; the semantic name of `0x80096E60`'s bit 2 is inferred.
 pub unsafe fn fn_80a14090(this: usize) {
+    let big_met = DaEnBigMet::at(this);
     call1(D_BASE_ACTOR_CALC_SPEED_Y, this as u32);
     call1(D_BASE_ACTOR_POS_MOVE, this as u32);
     let flags = call1(D_EN_EN_BG_CHECK, this as u32);
@@ -49,7 +50,7 @@ pub unsafe fn fn_80a14090(this: usize) {
         );
     }
 
-    let holder = this + 0x544;
+    let holder = big_met.unk_544_addr() as usize;
     let vtable = platform::read_u32(holder) as usize;
     call1(platform::read_u32(vtable + 0x1C) as usize, holder as u32);
 }
@@ -82,6 +83,7 @@ pub unsafe fn fn_80a14090(this: usize) {
 /// medium - the angle pair, the hit test and the reflection are literal; the
 /// meaning of `0x8042C1A4` is inferred from its use as a hit query.
 pub unsafe fn fn_80a14140(this: usize) {
+    let big_met = DaEnBigMet::at(this);
     call1(D_BASE_ACTOR_CALC_SPEED_Y, this as u32);
     call1(D_BASE_ACTOR_POS_MOVE, this as u32);
     let _ = call1(D_EN_EN_BG_CHECK, this as u32);
@@ -107,7 +109,7 @@ pub unsafe fn fn_80a14140(this: usize) {
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(-rate);
     }
 
-    let holder = this + 0x544;
+    let holder = big_met.unk_544_addr() as usize;
     let vtable = platform::read_u32(holder) as usize;
     call1(platform::read_u32(vtable + 0x1C) as usize, holder as u32);
 }
@@ -196,6 +198,8 @@ pub unsafe fn fn_80a13950() -> usize {
 /// medium - every call, angle offset and store is literal; the exact matrix
 /// convention of `0x80064AF0` is inferred from the three-angle call sequence.
 pub unsafe fn fn_80a13cf0(this: usize) -> u32 {
+    let big_met = DaEnBigMet::at(this);
+    let body = DBaseActor::at(this);
     let mut position = crate::platform::GuestLocal::new( [
         crate::game::layouts::DBaseActor::at(this as usize).pos().x(),
         crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
@@ -218,17 +222,17 @@ pub unsafe fn fn_80a13cf0(this: usize) -> u32 {
         position[0] as f64,
         position[1] as f64,
         position[2] as f64,
-        (this + 0x7C) as u32,
+        body.matrix_addr(),
     );
 
     let mut pitch = crate::platform::GuestLocal::new( [angles[1]]);
-    call2(M_MTX_YROT_M, (this + 0x7C) as u32, pitch.as_mut_ptr() as u32);
+    call2(M_MTX_YROT_M, body.matrix_addr(), pitch.as_mut_ptr() as u32);
     let mut yaw = crate::platform::GuestLocal::new( [angles[0]]);
-    call2(M_MTX_XROT_M, (this + 0x7C) as u32, yaw.as_mut_ptr() as u32);
+    call2(M_MTX_XROT_M, body.matrix_addr(), yaw.as_mut_ptr() as u32);
     let mut roll = crate::platform::GuestLocal::new( [angles[2]]);
-    call2(M_MTX_ZROT_M, (this + 0x7C) as u32, roll.as_mut_ptr() as u32);
+    call2(M_MTX_ZROT_M, body.matrix_addr(), roll.as_mut_ptr() as u32);
 
-    call2(SCN_LEAF_SET_LOCAL_MTX, (this + 0x544) as u32, (this + 0x7C) as u32);
+    call2(SCN_LEAF_SET_LOCAL_MTX, big_met.unk_544_addr(), body.matrix_addr());
 
     let mut translation = crate::platform::GuestLocal::new( [
         crate::game::layouts::DEn::at(this as usize).boyo_scale().x(),
@@ -237,12 +241,12 @@ pub unsafe fn fn_80a13cf0(this: usize) -> u32 {
     ]);
     call2(
         SCN_LEAF_SET_SCALE,
-        (this + 0x544) as u32,
+        big_met.unk_544_addr(),
         translation.as_mut_ptr() as u32,
     );
-    call2(SCN_LEAF_CALC, (this + 0x544) as u32, 0);
+    call2(SCN_LEAF_CALC, big_met.unk_544_addr(), 0);
 
-    let holder = this + 0x544;
+    let holder = big_met.unk_544_addr() as usize;
     let vtable = platform::read_u32(holder) as usize;
     call1(platform::read_u32(vtable + 0x14) as usize, holder as u32);
     1
@@ -278,9 +282,10 @@ pub unsafe fn fn_80a13cf0(this: usize) -> u32 {
 /// `+0x584` two-model holder is inferred from the `0x801650D0`/`0x801651F0`
 /// pair, which is the same binder shape used by the other actors in this file.
 pub unsafe fn fn_80a13e60(this: usize) {
+    let big_met = DaEnBigMet::at(this);
     call5(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
-        (this + 0x524) as u32,
+        big_met.unk_524_addr(),
         0xFFFF_FFFF,
         platform::read_u32(DAT_80377C48 as usize),
         0,
@@ -294,36 +299,36 @@ pub unsafe fn fn_80a13e60(this: usize) {
     );
     crate::game::layouts::DaEnBigMet::at(this as usize).set_unk_540(model);
 
-    let body = call2(RES_FILE_GET_RES_MDL, (this + 0x540) as u32, crate::platform::rel(STR_80B35C74) as u32);
+    let body = call2(RES_FILE_GET_RES_MDL, (this + DaEnBigMet::OFFSET_UNK_540) as u32, crate::platform::rel(STR_80B35C74) as u32);
     let mut body_slot = crate::platform::GuestLocal::new( [body]);
     call6(
         MDL_CREATE,
-        (this + 0x544) as u32,
+        big_met.unk_544_addr(),
         body_slot.as_mut_ptr() as u32,
-        (this + 0x524) as u32,
+        big_met.unk_524_addr(),
         0x20,
         1,
         0,
     );
-    call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, (this + 0x544) as u32);
+    call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, big_met.unk_544_addr());
 
-    let mut clip = call2(RES_FILE_GET_RES_ANM_CHR, (this + 0x540) as u32, crate::platform::rel(STR_80B35C78) as u32);
+    let mut clip = call2(RES_FILE_GET_RES_ANM_CHR, (this + DaEnBigMet::OFFSET_UNK_540) as u32, crate::platform::rel(STR_80B35C78) as u32);
     // observed: `0x80A13F10 stw r30,0xC(r1)` passes the `0x80239E30` node, not the
     // `0x800DF180` archive word stored at `+0x540`.
     let mut model_slot = crate::platform::GuestLocal::new( [body]);
     let mut clip_slot = crate::platform::GuestLocal::new( [clip]);
     call5(
         ANM_CHR_CREATE,
-        (this + 0x584) as u32,
+        (this + DaEnBigMet::OFFSET_UNK_584) as u32,
         model_slot.as_mut_ptr() as u32,
         clip_slot.as_mut_ptr() as u32,
-        (this + 0x524) as u32,
+        big_met.unk_524_addr(),
         0,
     );
     call4(
         ANM_CHR_SET_ANM,
-        (this + 0x584) as u32,
-        (this + 0x544) as u32,
+        (this + DaEnBigMet::OFFSET_UNK_584) as u32,
+        big_met.unk_544_addr(),
         clip_slot.as_mut_ptr() as u32,
         0,
     );
@@ -331,15 +336,15 @@ pub unsafe fn fn_80a13e60(this: usize) {
     call2_f64(
         BANM_SET_RATE,
         crate::game::layouts::DaEnBigMet::at(this as usize).unk_790().abs() as f64,
-        (this + 0x584) as u32,
+        (this + DaEnBigMet::OFFSET_UNK_584) as u32,
     );
     call3_f64(
         MDL_SET_ANM,
         read_f32(crate::platform::rel(DAT_80B2B060)) as f64,
-        (this + 0x544) as u32,
-        (this + 0x584) as u32,
+        big_met.unk_544_addr(),
+        (this + DaEnBigMet::OFFSET_UNK_584) as u32,
     );
-    call1(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, (this + 0x524) as u32);
+    call1(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, big_met.unk_524_addr());
 }
 
 /// Normalises a state/name descriptor: builds its name object and, for a

@@ -9,7 +9,7 @@ use crate::ui::hud::*;
 
 
 use super::common_ag::*;
-use crate::game::layouts::{BroBaseObject, DBaseActor};
+use crate::game::layouts::{BroBaseObject, DActor, DBaseActor, DEn, DaEnBrosBase};
 
 /// Builds the `bros` model and its two animation records.
 ///
@@ -44,9 +44,10 @@ use crate::game::layouts::{BroBaseObject, DBaseActor};
 /// `0x23` flag word are identified only from their call shape and the adjacent
 /// `.sdata` strings, not from recovered types.
 pub unsafe fn fn_80023f80(this: usize) {
+    let bros_base = DaEnBrosBase::at(this);
     platform::call5(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
-        p32(this + 0x524),
+        p32(bros_base.unk_524_addr() as usize),
         0xFFFF_FFFF,
         platform::read_u32(DAT_80377C48 as usize),
         0,
@@ -60,47 +61,47 @@ pub unsafe fn fn_80023f80(this: usize) {
     );
     crate::game::layouts::DaEnBrosBase::at(this as usize).set_unk_540(archive);
 
-    let mut model = crate::platform::GuestLocal::new(platform::call2(RES_FILE_GET_RES_MDL, p32(this + 0x540), p32(S_BROS)));
+    let mut model = crate::platform::GuestLocal::new(platform::call2(RES_FILE_GET_RES_MDL, p32(this + DaEnBrosBase::OFFSET_UNK_540), p32(S_BROS)));
     platform::call6(
         MDL_CREATE,
-        p32(this + 0x544),
+        p32(bros_base.unk_544_addr() as usize),
         p32(model.as_mut_ptr() as usize),
-        p32(this + 0x524),
+        p32(bros_base.unk_524_addr() as usize),
         0x23,
         1,
         0,
     );
-    platform::call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, p32(this + 0x544));
+    platform::call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, p32(bros_base.unk_544_addr() as usize));
 
-    let mut animation = crate::platform::GuestLocal::new(platform::call2(RES_FILE_GET_RES_ANM_CHR, p32(this + 0x540), p32(S_WALK)));
+    let mut animation = crate::platform::GuestLocal::new(platform::call2(RES_FILE_GET_RES_ANM_CHR, p32(this + DaEnBrosBase::OFFSET_UNK_540), p32(S_WALK)));
     platform::call5(
         ANM_CHR_CREATE,
-        p32(this + 0x584),
+        p32(bros_base.unk_584_addr() as usize),
         p32(model.as_mut_ptr() as usize),
         p32(animation.as_mut_ptr() as usize),
-        p32(this + 0x524),
+        p32(bros_base.unk_524_addr() as usize),
         0,
     );
 
-    let mut second = crate::platform::GuestLocal::new(platform::call2(RES_FILE_GET_RES_ANM_TEX_PAT, p32(this + 0x540), p32(S_BROS)));
+    let mut second = crate::platform::GuestLocal::new(platform::call2(RES_FILE_GET_RES_ANM_TEX_PAT, p32(this + DaEnBrosBase::OFFSET_UNK_540), p32(S_BROS)));
     crate::game::layouts::DaEnBrosBase::at(this as usize).set_unk_5bc(*second);
     platform::call6(
         ANM_TEX_PAT_CREATE,
-        p32(this + 0x5C0),
+        p32(bros_base.unk_5c0_addr() as usize),
         p32(model.as_mut_ptr() as usize),
         p32(second.as_mut_ptr() as usize),
-        p32(this + 0x524),
+        p32(bros_base.unk_524_addr() as usize),
         0,
         1,
     );
-    platform::call1(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, p32(this + 0x524));
+    platform::call1(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, p32(bros_base.unk_524_addr() as usize));
 
     // observed: the handle is re-read from `+0x5BC`, not taken from the local.
     let mut handle = crate::platform::GuestLocal::new(crate::game::layouts::DaEnBrosBase::at(this as usize).unk_5bc());
     platform::call5(
         ANM_TEX_PAT_SET_ANM,
-        p32(this + 0x5C0),
-        p32(this + 0x544),
+        p32(bros_base.unk_5c0_addr() as usize),
+        p32(bros_base.unk_544_addr() as usize),
         p32(handle.as_mut_ptr() as usize),
         0,
         1,
@@ -171,6 +172,8 @@ pub unsafe fn fn_80024150(this: usize) -> u32 {
 /// medium - the transform order, the two `+0xD4` matrices and every call are
 /// literal; the NW4R helper roles are inferred from their call shapes.
 pub unsafe fn fn_80024190(this: usize) {
+    let body = DBaseActor::at(this);
+    let bros_base = DaEnBrosBase::at(this);
     let mut position = crate::platform::GuestLocal::new([
         crate::game::layouts::DBaseActor::at(this as usize).pos().x(),
         crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
@@ -190,7 +193,7 @@ pub unsafe fn fn_80024190(this: usize) {
         position[0],
         position[1],
         position[2],
-        p32(this + 0x7C),
+        p32(body.matrix_addr() as usize),
     );
 
     // observed: the second angle is written before the first/last vertical
@@ -198,7 +201,7 @@ pub unsafe fn fn_80024190(this: usize) {
     let mut second = crate::platform::GuestLocal::new([angles[1]]);
     platform::call2(
         M_MTX_YROT_M,
-        p32(this + 0x7C),
+        p32(body.matrix_addr() as usize),
         p32(second.as_mut_ptr() as usize),
     );
 
@@ -214,15 +217,15 @@ pub unsafe fn fn_80024190(this: usize) {
     );
     platform::call3(
         PSMTX_CONCAT,
-        p32(this + 0x7C),
+        p32(body.matrix_addr() as usize),
         p32(up.as_mut_ptr() as usize),
-        p32(this + 0x7C),
+        p32(body.matrix_addr() as usize),
     );
 
     let mut first = crate::platform::GuestLocal::new([angles[0]]);
     platform::call2(
         M_MTX_XROT_M,
-        p32(this + 0x7C),
+        p32(body.matrix_addr() as usize),
         p32(first.as_mut_ptr() as usize),
     );
 
@@ -236,21 +239,21 @@ pub unsafe fn fn_80024190(this: usize) {
     );
     platform::call3(
         PSMTX_CONCAT,
-        p32(this + 0x7C),
+        p32(body.matrix_addr() as usize),
         p32(down.as_mut_ptr() as usize),
-        p32(this + 0x7C),
+        p32(body.matrix_addr() as usize),
     );
 
     let mut third = crate::platform::GuestLocal::new([angles[2]]);
     platform::call2(
         M_MTX_ZROT_M,
-        p32(this + 0x7C),
+        p32(body.matrix_addr() as usize),
         p32(third.as_mut_ptr() as usize),
     );
 
-    platform::call2(SCN_LEAF_SET_LOCAL_MTX, p32(this + 0x544), p32(this + 0x7C));
-    platform::call2(SCN_LEAF_SET_SCALE, p32(this + 0x544), p32(this + 0xDC));
-    platform::call2(SCN_LEAF_CALC, p32(this + 0x544), 0);
+    platform::call2(SCN_LEAF_SET_LOCAL_MTX, p32(bros_base.unk_544_addr() as usize), p32(body.matrix_addr() as usize));
+    platform::call2(SCN_LEAF_SET_SCALE, p32(bros_base.unk_544_addr() as usize), p32(body.scale().addr as usize));
+    platform::call2(SCN_LEAF_CALC, p32(bros_base.unk_544_addr() as usize), 0);
 }
 
 /// Binds the five animation records of the HUD emitter.
@@ -277,11 +280,12 @@ pub unsafe fn fn_80024190(this: usize) {
 /// # Confidence
 /// high - every id and destination offset is literal.
 pub unsafe fn fn_800242c0(this: usize) {
-    platform::call3(BMDL_GET_NODE_WORLD_MTX, p32(this + 0x544), 6, p32(this + 0x5EC));
-    platform::call3(BMDL_GET_NODE_WORLD_MTX, p32(this + 0x544), 4, p32(this + 0x61C));
-    platform::call3(BMDL_GET_NODE_WORLD_MTX, p32(this + 0x544), 0, p32(this + 0x64C));
-    platform::call3(BMDL_GET_NODE_WORLD_MTX, p32(this + 0x544), 0xE, p32(this + 0x67C));
-    platform::call3(BMDL_GET_NODE_WORLD_MTX, p32(this + 0x544), 0xB, p32(this + 0x6AC));
+    let bros_base = DaEnBrosBase::at(this);
+    platform::call3(BMDL_GET_NODE_WORLD_MTX, p32(bros_base.unk_544_addr() as usize), 6, p32(bros_base.unk_5ec_addr() as usize));
+    platform::call3(BMDL_GET_NODE_WORLD_MTX, p32(bros_base.unk_544_addr() as usize), 4, p32(bros_base.unk_61c_addr() as usize));
+    platform::call3(BMDL_GET_NODE_WORLD_MTX, p32(bros_base.unk_544_addr() as usize), 0, p32(bros_base.unk_64c_addr() as usize));
+    platform::call3(BMDL_GET_NODE_WORLD_MTX, p32(bros_base.unk_544_addr() as usize), 0xE, p32(bros_base.unk_67c_addr() as usize));
+    platform::call3(BMDL_GET_NODE_WORLD_MTX, p32(bros_base.unk_544_addr() as usize), 0xB, p32(bros_base.unk_6ac_addr() as usize));
 }
 
 /// Plays the "hard hit" reaction against the player record and stores the
@@ -349,7 +353,7 @@ pub unsafe fn fn_80024720(this: usize, _arg: u32, target: usize) -> u32 {
     let colour = platform::read_f32(TABLE_HIT_COLOURS + side as usize * 4);
     let shared_424 = platform::read_u32(DAT_802EE420);
     let key = platform::call1(D_EN_COMBO_CALC_PL_FUMI_CNT, p32(player));
-    let resolved = platform::call2(D_EN_COMBO_GET_COMBO_SCORE, p32(this + 0x510), key);
+    let resolved = platform::call2(D_EN_COMBO_GET_COMBO_SCORE, p32(this + DEn::OFFSET_UNK_510), key);
     let shared_42c = platform::read_u32(DAT_802EE428);
 
     let digit_slot = vtable_method(player, 0x60, 0x6C);
@@ -441,13 +445,14 @@ pub unsafe fn fn_80024c60(this: usize) -> bool {
 /// # Confidence
 /// high - both strings, the `0xC` selector and the two vectors are literal.
 pub unsafe fn fn_80024de0(this: usize) {
+    let act = DActor::at(this);
     let mut zero = crate::platform::GuestLocal::new([platform::read_f32(F32_SDA2_7D54); 3]);
     let mut position = crate::platform::GuestLocal::new([
         crate::game::layouts::DBaseActor::at(this as usize).pos().x(),
         crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
         platform::read_f32(F32_SDA2_7D58),
     ]);
-    let kind = platform::call1(D_BC_GET_FOOT_ATTR, p32(this + 0x1EC)) & 0xFFFF;
+    let kind = platform::call1(D_BC_GET_FOOT_ATTR, p32(act.bc().addr as usize)) & 0xFFFF;
     let name = if kind == 0xC {
         S_WM_EN_SNDLANDSMK_S
     } else {
@@ -497,19 +502,20 @@ pub unsafe fn fn_80024de0(this: usize) {
 /// `0x8023A0B0`; it is visible in the raw `r4` at `0x80024EAC` and restored
 /// here. The flag role is inferred.
 pub unsafe fn fn_80024e80(this: usize, name: usize, flag: u32, scale: f32) {
-    let mut animation = crate::platform::GuestLocal::new(platform::call2(RES_FILE_GET_RES_ANM_CHR, p32(this + 0x540), p32(name)));
+    let bros_base = DaEnBrosBase::at(this);
+    let mut animation = crate::platform::GuestLocal::new(platform::call2(RES_FILE_GET_RES_ANM_CHR, p32(this + DaEnBrosBase::OFFSET_UNK_540), p32(name)));
     platform::call4(
         FN_801651F0_A,
-        p32(this + 0x584),
-        p32(this + 0x544),
+        p32(bros_base.unk_584_addr() as usize),
+        p32(bros_base.unk_544_addr() as usize),
         p32(animation.as_mut_ptr() as usize),
         flag,
     );
-    call_f32_2u(MDL_SET_ANM, scale, p32(this + 0x544), p32(this + 0x584));
+    call_f32_2u(MDL_SET_ANM, scale, p32(bros_base.unk_544_addr() as usize), p32(bros_base.unk_584_addr() as usize));
     call_f32_u32(
         BANM_SET_RATE,
         platform::read_f32(F32_SDA2_7D78),
-        p32(this + 0x584),
+        p32(bros_base.unk_584_addr() as usize),
     );
 }
 
@@ -681,21 +687,23 @@ pub unsafe fn fn_80024f60(this: usize) {
 /// phases (arming, hold, decrement, release) is inferred from the surrounding
 /// course-select bodies.
 pub unsafe fn fn_80025800(this: usize) {
-    let _ = call_u32_f32(BANM_GET_FRAME, p32(this + 0x584));
-    platform::call1(vtable_method(this + 0x544, 0, 0x1C), p32(this + 0x544));
+    let act = DActor::at(this);
+    let bros_base = DaEnBrosBase::at(this);
+    let _ = call_u32_f32(BANM_GET_FRAME, p32(bros_base.unk_584_addr() as usize));
+    platform::call1(vtable_method(bros_base.unk_544_addr() as usize, 0, 0x1C), p32(bros_base.unk_544_addr() as usize));
     platform::call1(D_BASE_ACTOR_CALC_SPEED_Y, p32(this));
     platform::call1(D_EN_POS_MOVE, p32(this));
 
     let mut walked = false;
     if platform::call1(vtable_method(this, 0x60, 0x300), p32(this)) == 0 {
-        walked = platform::call1(D_BC_CHECK_FOOT_ENM, p32(this + 0x1EC)) != 0;
+        walked = platform::call1(D_BC_CHECK_FOOT_ENM, p32(act.bc().addr as usize)) != 0;
         if walked {
             let zero = read_f32(F32_SDA2_7D80);
             crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(zero);
             crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(zero);
             crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(zero);
         }
-        if platform::call2(D_BC_CHECK_WALL, p32(this + 0x1EC), 0) != 0 {
+        if platform::call2(D_BC_CHECK_WALL, p32(act.bc().addr as usize), 0) != 0 {
             crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(read_f32(F32_SDA2_7D80));
         }
     }
@@ -703,7 +711,7 @@ pub unsafe fn fn_80025800(this: usize) {
     match crate::game::layouts::DActor::at(this as usize).action_state() as i32 {
         1 => {
             let limit = call_u32_f32(vtable_method(this, 0x60, 0x2C8), p32(this));
-            let elapsed = call_u32_f32(BANM_GET_FRAME, p32(this + 0x584));
+            let elapsed = call_u32_f32(BANM_GET_FRAME, p32(bros_base.unk_584_addr() as usize));
             if limit <= elapsed {
                 platform::call1(vtable_method(this, 0x60, 0x2EC), p32(this));
                 crate::game::layouts::DActor::at(this as usize).set_action_state(2);
@@ -711,12 +719,12 @@ pub unsafe fn fn_80025800(this: usize) {
         }
         2 => {
             let limit = call_u32_f32(vtable_method(this, 0x60, 0x2CC), p32(this));
-            if call_f32_arg_u32(FANM_CHECK_FRAME, limit, p32(this + 0x584)) != 0 {
+            if call_f32_arg_u32(FANM_CHECK_FRAME, limit, p32(bros_base.unk_584_addr() as usize)) != 0 {
                 platform::call1(vtable_method(this, 0x60, 0x2F0), p32(this));
             } else {
-                let elapsed = call_u32_f32(BANM_GET_FRAME, p32(this + 0x584));
+                let elapsed = call_u32_f32(BANM_GET_FRAME, p32(bros_base.unk_584_addr() as usize));
                 if limit <= elapsed {
-                    if platform::call1(FANM_IS_STOP, p32(this + 0x584)) != 0 {
+                    if platform::call1(FANM_IS_STOP, p32(bros_base.unk_584_addr() as usize)) != 0 {
                         let left = crate::game::layouts::DaEnBrosBase::at(this as usize).unk_6f0() - 1;
                         crate::game::layouts::DaEnBrosBase::at(this as usize).set_unk_6f0(left);
                         if left < 1 {

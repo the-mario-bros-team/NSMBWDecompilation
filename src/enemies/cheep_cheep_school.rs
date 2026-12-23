@@ -506,7 +506,7 @@ pub unsafe fn fn_80aeb330(actor: usize) {
     let slots = puku.slot_count() as u32;
     let mut retired = 0u32;
     for i in 0..slots as usize {
-        let handle = platform::read_u32(actor + 0x3D0 + i * 4);
+        let handle = platform::read_u32(actor + DaEnPukuPukuParent::OFFSET_CHILD_IDS + i * 4);
         if handle != 0 && call1(F_MANAGER_SEARCH_BASE_BY_ID, handle) == 0 {
             retired += 1;
         }

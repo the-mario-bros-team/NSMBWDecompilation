@@ -7,7 +7,7 @@
 
 use crate::game::enemies::*;
 use super::common_ag::*;
-use crate::game::layouts::{DaEnLkuriboBase, DaEnMiddleKuribo, FBase};
+use crate::game::layouts::{DActor, DBaseActor, DaEnLkuriboBase, DaEnMiddleKuribo, FBase};
 
 /// Module data at `0x80B7_5E08`.
 const SPLIT_READY: usize = 0x80B7_5E08;
@@ -157,30 +157,32 @@ pub unsafe fn fn_80ac7790(this: usize) {
 /// medium - every call and store is literal; the sub-state roles are inferred
 /// from the branch guards.
 pub unsafe fn fn_80ac7900(this: usize) {
-    let holder = this + 0x544;
+    let act = DActor::at(this);
+    let middle_kuribo = DaEnMiddleKuribo::at(this);
+    let holder = middle_kuribo.unk_544_addr() as usize;
     let holder_vtable = platform::read_u32(holder) as usize;
     call1(platform::read_u32(holder_vtable + 0x1C) as usize, holder as u32);
     call1(D_BASE_ACTOR_CALC_SPEED_X, this as u32);
     call1(D_BASE_ACTOR_CALC_SPEED_Y, this as u32);
     call1(D_EN_POS_MOVE, this as u32);
 
-    if call2(D_BC_CHECK_HEAD, (this + 0x1EC) as u32, 0) != 0 {
+    if call2(D_BC_CHECK_HEAD, act.bc().addr, 0) != 0 {
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(-crate::game::layouts::DBaseActor::at(this as usize).speed().y());
     }
-    if call2(D_BC_CHECK_WALL, (this + 0x1EC) as u32, 0) != 0 {
+    if call2(D_BC_CHECK_WALL, act.bc().addr, 0) != 0 {
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(read_f32(crate::platform::rel(DATA_80B30470)));
     }
 
     match crate::game::layouts::DActor::at(this as usize).action_state() {
         1 => {
             if crate::game::layouts::DBaseActor::at(this as usize).speed().y() < read_f32(crate::platform::rel(DATA_80B30470))
-                && call1(D_BC_CHECK_FOOT_ENM, (this + 0x1EC) as u32) != 0
+                && call1(D_BC_CHECK_FOOT_ENM, act.bc().addr) != 0
             {
                 call1(vmethod(this, VPTR, 0x9C), this as u32);
                 call2_f64(
                     BANM_SET_RATE,
                     read_f32(crate::platform::rel(DATA_80B304E4)) as f64,
-                    (this + 0x584) as u32,
+                    (this + DaEnMiddleKuribo::OFFSET_UNK_584) as u32,
                 );
                 let scale = read_f32(crate::platform::rel(DATA_80B304E8));
                 crate::game::layouts::DActor::at(this as usize).set_action_state(2);
@@ -188,11 +190,11 @@ pub unsafe fn fn_80ac7900(this: usize) {
             }
         }
         2 => {
-            if call1(D_BC_CHECK_FOOT_ENM, (this + 0x1EC) as u32) != 0 {
+            if call1(D_BC_CHECK_FOOT_ENM, act.bc().addr) != 0 {
                 call2_f64(
                     BANM_SET_RATE,
                     read_f32(crate::platform::rel(DATA_80B304A8)) as f64,
-                    (this + 0x584) as u32,
+                    (this + DaEnMiddleKuribo::OFFSET_UNK_584) as u32,
                 );
                 let zero = read_f32(crate::platform::rel(DATA_80B30470));
                 crate::game::layouts::DActor::at(this as usize).cc().set_unk_30(crate::game::layouts::DActor::at(this as usize).cc().unk_30() | 7);
@@ -204,7 +206,7 @@ pub unsafe fn fn_80ac7900(this: usize) {
             }
         }
         3 => {
-            if call1(D_BC_CHECK_FOOT_ENM, (this + 0x1EC) as u32) != 0 {
+            if call1(D_BC_CHECK_FOOT_ENM, act.bc().addr) != 0 {
                 crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(crate::platform::rel(DATA_80B30470)));
             }
             if crate::game::layouts::DEn::at(this as usize).timer_0() == 0 {
@@ -309,10 +311,11 @@ pub unsafe fn fn_80ac6f80() -> usize {
 /// # Confidence
 /// high - the position copy, the id and the call are literal.
 pub unsafe fn fn_80ac7b70(this: usize) {
+    let body = DBaseActor::at(this);
     // observed: `bl 0x8006A4B0` with `r1 + 8` and `this + 0xAC`: the effect
     // gets the 8-byte projected record, not the actor's 3-float position.
     let mut position = crate::platform::GuestLocal::new( [0u32; 2]);
-    call2(D_AUDIO_CVT_SND_OBJCT_POS, position.as_mut_ptr() as u32, (this + 0xAC) as u32);
+    call2(D_AUDIO_CVT_SND_OBJCT_POS, position.as_mut_ptr() as u32, body.pos().addr);
     call4(
         SND_OBJCT_CMN_EMY_START_SOUND,
         platform::read_u32(DATA_80429D5C),
@@ -341,10 +344,11 @@ pub unsafe fn fn_80ac7b70(this: usize) {
 /// # Confidence
 /// high - byte for byte identical to [`fn_80ac7b70`] except for the id.
 pub unsafe fn fn_80ac7bc0(this: usize) {
+    let body = DBaseActor::at(this);
     // observed: `bl 0x8006A4B0` with `r1 + 8` and `this + 0xAC`: the effect
     // gets the 8-byte projected record, not the actor's 3-float position.
     let mut position = crate::platform::GuestLocal::new( [0u32; 2]);
-    call2(D_AUDIO_CVT_SND_OBJCT_POS, position.as_mut_ptr() as u32, (this + 0xAC) as u32);
+    call2(D_AUDIO_CVT_SND_OBJCT_POS, position.as_mut_ptr() as u32, body.pos().addr);
     call4(
         SND_OBJCT_CMN_EMY_START_SOUND,
         platform::read_u32(DATA_80429D5C),

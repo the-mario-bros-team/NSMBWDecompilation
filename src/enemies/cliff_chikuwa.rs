@@ -68,13 +68,14 @@ const DATA_80B2C26C: usize = 0x80B2_C26C;
 /// high - the `fcmpo`/`cror 2,1,2`/`bne` idiom is `>=` (and unordered is
 /// skipped), and the two trailing stores reload `+0xDC` after the merge.
 pub unsafe fn fn_80a398c0(this: usize) {
+    let cliff_chikuwa = DaEnCliffChikuwa::at(this);
     let ceiling = read_f32(crate::platform::rel(DATA_80B2C268));
     let value = crate::game::layouts::DBaseActor::at(this as usize).scale().x() + read_f32(crate::platform::rel(DATA_80B2C2A0));
     crate::game::layouts::DBaseActor::at(this as usize).scale().set_x(value);
 
     if ceiling <= value {
         crate::game::layouts::DBaseActor::at(this as usize).scale().set_x(ceiling);
-        let _ = call1(W136_FN_800DAE80, (this + 0x5B0) as u32);
+        let _ = call1(W136_FN_800DAE80, cliff_chikuwa.unk_5b0_addr());
         let _ = call2(
             vmethod(this, VPTR, 0xD4),
             this as u32,
@@ -129,7 +130,7 @@ pub unsafe fn fn_80a39650(this: usize) {
         call3_f64(
             ANM_TEX_PAT_SET_FRAME,
             read_f32(crate::platform::rel(F32_80B2C26C)) as f64,
-            (this + 0x584) as u32,
+            (this + DaEnCliffChikuwa::OFFSET_UNK_584) as u32,
             0,
         );
         return;
@@ -138,7 +139,7 @@ pub unsafe fn fn_80a39650(this: usize) {
     call3_f64(
         ANM_TEX_PAT_SET_FRAME,
         read_f32(crate::platform::rel(F32_80B2C268)) as f64,
-        (this + 0x584) as u32,
+        (this + DaEnCliffChikuwa::OFFSET_UNK_584) as u32,
         0,
     );
 
@@ -200,6 +201,7 @@ pub unsafe fn fn_80a39650(this: usize) {
 /// medium - every store and call is literal; the role of `0x80097170`'s radius
 /// is inferred from its `1.2` argument and the sibling respawn steps.
 pub unsafe fn fn_80a397b0(this: usize) {
+    let cliff_chikuwa = DaEnCliffChikuwa::at(this);
     call1(D_BASE_ACTOR_CALC_SPEED_Y, this as u32);
     call1(D_EN_POS_MOVE, this as u32);
 
@@ -225,8 +227,8 @@ pub unsafe fn fn_80a397b0(this: usize) {
         crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(f32::from_bits(crate::game::layouts::DaEnCliffChikuwa::at(this as usize).unk_610()));
         crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(f32::from_bits(crate::game::layouts::DaEnCliffChikuwa::at(this as usize).unk_614()));
         crate::game::layouts::DBaseActor::at(this as usize).pos().set_z(f32::from_bits(crate::game::layouts::DaEnCliffChikuwa::at(this as usize).unk_618()));
-        call1(D_RIDE_CTR_RELEASE, (this + 0x5B0) as u32);
-        call3_f64(ANM_TEX_PAT_SET_FRAME, reset as f64, (this + 0x584) as u32, 0);
+        call1(D_RIDE_CTR_RELEASE, cliff_chikuwa.unk_5b0_addr());
+        call3_f64(ANM_TEX_PAT_SET_FRAME, reset as f64, (this + DaEnCliffChikuwa::OFFSET_UNK_584) as u32, 0);
         switch_state(this, crate::platform::rel(STATE_80B70698));
     }
 }
@@ -528,9 +530,10 @@ pub unsafe fn fn_80a39db0(param_1: u32, param_2: u32) {
 /// medium - every call and argument is literal; the argument roles of
 /// `0x80166830`/`0x80166BD0` are inferred from the identical wave-130 binder.
 pub unsafe fn fn_80a39410(this: usize) {
+    let cliff_chikuwa = DaEnCliffChikuwa::at(this);
     call5(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
-        (this + 0x524) as u32,
+        cliff_chikuwa.unk_524_addr(),
         0xFFFF_FFFF,
         platform::read_u32(WORD_80377C48),
         0,
@@ -547,50 +550,50 @@ pub unsafe fn fn_80a39410(this: usize) {
 
     let mut node = crate::platform::GuestLocal::new( call2(
         RES_FILE_GET_RES_MDL,
-        (this + 0x540) as u32,
+        (this + DaEnCliffChikuwa::OFFSET_UNK_540) as u32,
         crate::platform::rel(STR_LIFT_RAKKA_ASHIBA),
     ));
     call6(
         MDL_CREATE,
-        (this + 0x544) as u32,
+        cliff_chikuwa.unk_544_addr(),
         ((node.as_ptr() as *const u32)) as u32,
-        (this + 0x524) as u32,
+        cliff_chikuwa.unk_524_addr(),
         0x23,
         1,
         0,
     );
-    call1(D_ACTOR_SET_SOFT_LIGHT_MAP_OBJ, (this + 0x544) as u32);
+    call1(D_ACTOR_SET_SOFT_LIGHT_MAP_OBJ, cliff_chikuwa.unk_544_addr());
 
     let mut damage = crate::platform::GuestLocal::new( call2(
         RES_FILE_GET_RES_ANM_TEX_PAT,
-        (this + 0x540) as u32,
+        (this + DaEnCliffChikuwa::OFFSET_UNK_540) as u32,
         crate::platform::rel(STR_LIFT_RAKKA_ASHIBA),
     ));
     call6(
         ANM_TEX_PAT_CREATE,
-        (this + 0x584) as u32,
+        (this + DaEnCliffChikuwa::OFFSET_UNK_584) as u32,
         ((node.as_ptr() as *const u32)) as u32,
         ((damage.as_ptr() as *const u32)) as u32,
-        (this + 0x524) as u32,
+        cliff_chikuwa.unk_524_addr(),
         0,
         1,
     );
     call5(
         ANM_TEX_PAT_SET_ANM,
-        (this + 0x584) as u32,
-        (this + 0x544) as u32,
+        (this + DaEnCliffChikuwa::OFFSET_UNK_584) as u32,
+        cliff_chikuwa.unk_544_addr(),
         ((damage.as_ptr() as *const u32)) as u32,
         0,
         1,
     );
 
     // 0x80A39508: record vtable `+0x18` with `r3 = +0x544`, `r4 = +0x584`.
-    w131_vt1(this + 0x544, 0x18, (this + 0x584) as u32);
+    w131_vt1(cliff_chikuwa.unk_544_addr() as usize, 0x18, (this + DaEnCliffChikuwa::OFFSET_UNK_584) as u32);
 
     let zero = read_f32(crate::platform::rel(DATA_80B2C26C));
-    call3_f64(ANM_TEX_PAT_SET_FRAME, zero as f64, (this + 0x584) as u32, 0);
-    call3_f64(ANM_TEX_PAT_SET_RATE, zero as f64, (this + 0x584) as u32, 0);
-    call1(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, (this + 0x524) as u32);
+    call3_f64(ANM_TEX_PAT_SET_FRAME, zero as f64, (this + DaEnCliffChikuwa::OFFSET_UNK_584) as u32, 0);
+    call3_f64(ANM_TEX_PAT_SET_RATE, zero as f64, (this + DaEnCliffChikuwa::OFFSET_UNK_584) as u32, 0);
+    call1(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, cliff_chikuwa.unk_524_addr());
 }
 
 // --- 132b.20 `0x80A390F0` eight-band state initialiser ----------------------
@@ -634,6 +637,7 @@ pub unsafe fn fn_80a39410(this: usize) {
 /// positions, and the `0x800DB180` record is the same ten-argument shape the
 /// wave-101 lane documented.
 pub unsafe fn fn_80a390f0(this: usize) -> u32 {
+    let cliff_chikuwa = DaEnCliffChikuwa::at(this);
     platform::in_frame(crate::platform::rel(0x80A3_9410u32), || fn_80a39410(this));
 
     let x = crate::game::layouts::DBaseActor::at(this as usize).pos().x().to_bits();
@@ -658,7 +662,7 @@ pub unsafe fn fn_80a390f0(this: usize) -> u32 {
         read_f32(crate::platform::rel(0x80B2_C270)) as f64,
         read_f32(crate::platform::rel(0x80B2_C274)) as f64,
         read_f32(crate::platform::rel(0x80B2_C278)) as f64,
-        (this + 0x5B0) as u32,
+        cliff_chikuwa.unk_5b0_addr(),
         this as u32,
         0,
         1,
@@ -670,7 +674,7 @@ pub unsafe fn fn_80a390f0(this: usize) -> u32 {
     crate::game::layouts::DaEnCliffChikuwa::at(this as usize).set_unk_5f7(8);
     let flags = crate::game::layouts::DaEnCliffChikuwa::at(this as usize).unk_5ec() | 0x4000;
     crate::game::layouts::DaEnCliffChikuwa::at(this as usize).set_unk_5ec(flags);
-    call1(W90_FN_800DAE80, (this + 0x5B0) as u32);
+    call1(W90_FN_800DAE80, cliff_chikuwa.unk_5b0_addr());
 
     crate::game::layouts::DaEnCliffChikuwa::at(this as usize).set_unk_62c(0xFF);
     crate::game::layouts::DaEnCliffChikuwa::at(this as usize).set_unk_62d(0xFF);

@@ -297,7 +297,7 @@ pub unsafe fn fn_80aaf6f0(actor: usize) {
         king.effect_addr(),
         crate::platform::rel(NAME_80B54504) as u32,
         0,
-        (actor + 0x17F4) as u32,
+        (actor + DaEnKingKiller::OFFSET_TAIL_X) as u32,
         king.unk_1800_addr(),
         0,
     );
@@ -306,7 +306,7 @@ pub unsafe fn fn_80aaf6f0(actor: usize) {
     call2(
         D_AUDIO_CVT_SND_OBJCT_POS,
         position.as_mut_ptr() as u32,
-        (actor + 0x17F4) as u32,
+        (actor + DaEnKingKiller::OFFSET_TAIL_X) as u32,
     );
     call5(
         SND_OBJCT_CMN_EMY_HOLD_SOUND,
@@ -695,7 +695,7 @@ pub unsafe fn fn_80aaf050(actor: usize) {
         crate::platform::rel(PATH_80B544CC) as u32,
     );
     king.set_brres(model);
-    let node = call2(RES_FILE_GET_RES_MDL, (actor + 0x548) as u32, crate::platform::rel(NAME_80B544E4) as u32);
+    let node = call2(RES_FILE_GET_RES_MDL, (actor + DaEnKingKiller::OFFSET_BRRES) as u32, crate::platform::rel(NAME_80B544E4) as u32);
     let mut record = crate::platform::GuestLocal::new( [node]);
     call6(
         MDL_CREATE,
@@ -709,7 +709,7 @@ pub unsafe fn fn_80aaf050(actor: usize) {
     call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, king.pose_node_addr());
     call2(MDL_SET_CALLBACK, king.pose_node_addr(), king.owner_interface_addr());
 
-    let anim = call2(RES_FILE_GET_RES_ANM_CLR, (actor + 0x548) as u32, crate::platform::rel(NAME_80B544E4) as u32);
+    let anim = call2(RES_FILE_GET_RES_ANM_CLR, (actor + DaEnKingKiller::OFFSET_BRRES) as u32, crate::platform::rel(NAME_80B544E4) as u32);
     // observed: the callee receives the node and the animation as one
     // contiguous pair, node first.
     let mut pair = crate::platform::GuestLocal::new( [node, anim]);
@@ -1162,7 +1162,7 @@ pub unsafe fn fn_80aae520(this: usize) -> u32 {
             D_BC_SET,
             act.bc().addr,
             this as u32,
-            (this + 0x17D0) as u32,
+            (this + DaEnKingKiller::OFFSET_UNK_17D0) as u32,
             0,
             0,
         );
@@ -1208,7 +1208,7 @@ pub unsafe fn fn_80aae520(this: usize) -> u32 {
             act.bc().addr,
             this as u32,
             0,
-            (this + 0x17D0) as u32,
+            (this + DaEnKingKiller::OFFSET_UNK_17D0) as u32,
             0,
         );
     }

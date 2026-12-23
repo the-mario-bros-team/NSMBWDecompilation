@@ -83,10 +83,11 @@ const F32_80B30788_0788: usize = 0x80B3_0788;
 /// # Confidence
 /// high - both calls and the state pointer are literal.
 pub unsafe fn fn_80acecb0(this: usize) {
-    let holder = this + 0x548;
+    let net_noko_u_d = DaEnNetNokoUD::at(this);
+    let holder = net_noko_u_d.unk_548_addr() as usize;
     let vtable = platform::read_u32(holder) as usize;
     call1(platform::read_u32(vtable + 0x1C) as usize, holder as u32);
-    if call1(FANM_IS_STOP, (this + 0x588) as u32) != 0 {
+    if call1(FANM_IS_STOP, (this + DaEnNetNokoUD::OFFSET_UNK_588) as u32) != 0 {
         call2(
             vmethod(this, VPTR, 0xD4),
             this as u32,
@@ -226,15 +227,15 @@ pub unsafe fn fn_80aceb70(this: usize) {
 /// high - the three probes, the bind, the `2.2` store and the `0.0` rate are
 /// literal.
 pub unsafe fn fn_80aced20(this: usize) {
-    let sub = w133_vt0_ret(this + 0x394, 0x2C) as usize;
+    let sub = w133_vt0_ret(this + STATE_MGR, 0x2C) as usize;
     if w133_vt1_ret(sub, 0x14, TOKEN_8035418C) != 0 {
         return;
     }
-    let sub = w133_vt0_ret(this + 0x394, 0x2C) as usize;
+    let sub = w133_vt0_ret(this + STATE_MGR, 0x2C) as usize;
     if w133_vt1_ret(sub, 0x14, crate::platform::rel(TOKEN_80B7632C)) != 0 {
         return;
     }
-    let sub = w133_vt0_ret(this + 0x394, 0x2C) as usize;
+    let sub = w133_vt0_ret(this + STATE_MGR, 0x2C) as usize;
     if w133_vt1_ret(sub, 0x14, crate::platform::rel(TOKEN_80B762B0)) == 0 {
         return;
     }
@@ -250,7 +251,7 @@ pub unsafe fn fn_80aced20(this: usize) {
     let _ = call2_f64(
         BANM_SET_RATE,
         read_f32(crate::platform::rel(DATA_80B307A8)) as f64,
-        (this + 0x588) as u32,
+        (this + DaEnNetNokoUD::OFFSET_UNK_588) as u32,
     );
 }
 

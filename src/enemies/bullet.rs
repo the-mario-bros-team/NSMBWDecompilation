@@ -17,7 +17,7 @@ mod from_actor {
 // ===========================================================================
 
 use crate::enemies::common_ag::*;
-use crate::game::layouts::{BulletFirst, BulletHit, BulletObject, BulletOther, BulletSecond};
+use crate::game::layouts::{BulletFirst, BulletHit, BulletObject, BulletOther, BulletSecond, DaBullet};
 
 /// Accepts a hit when the hit record has kind `3` and the actor's virtual
 /// slot `+0x158` reports success.
@@ -363,7 +363,7 @@ pub use from_hud::*;
 mod from_hud {
     use crate::ui::hud::*;
     use crate::enemies::common_ag::*;
-    use crate::game::layouts::BulletObject;
+    use crate::game::layouts::{BulletObject, DaBullet};
 
 
 /// Clears the transition buffer and detaches it.
@@ -391,9 +391,10 @@ mod from_hud {
 /// medium - all calls and operands are literal; the buffer's role and the
 /// `DAT_80377C48` argument are unnamed.
 pub unsafe fn fn_8001db30(this: usize) {
+    let bullet = DaBullet::at(this);
     platform::call5(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
-        p32(this + 0x3D0),
+        p32(bullet.unk_3d0_addr() as usize),
         0xFFFF_FFFF,
         platform::read_u32(DAT_80377C48 as usize),
         0,
@@ -401,7 +402,7 @@ pub unsafe fn fn_8001db30(this: usize) {
     );
     let detach = vtable_method(this, 0x60, 0x140);
     platform::call1(detach, p32(this));
-    platform::call1(THUNK_8016A8E0, p32(this + 0x3D0));
+    platform::call1(THUNK_8016A8E0, p32(bullet.unk_3d0_addr() as usize));
 }
 
 /// Notifies the scene's `+0x394` member object.

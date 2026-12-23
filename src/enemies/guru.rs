@@ -46,22 +46,22 @@ pub unsafe fn fn_80a6e930(actor: usize) {
     // observed: only word 0 of the five-word slot is initialised before the
     // attach call; the rest is stack padding in the original frame.
     let mut clip_slot = crate::platform::GuestLocal::new( [0u32; 5]);
-    clip_slot[0] = call2(RES_FILE_GET_RES_ANM_CHR, (actor + 0x540) as u32, crate::platform::rel(STR_ROTATE) as u32);
+    clip_slot[0] = call2(RES_FILE_GET_RES_ANM_CHR, (actor + DaEnGuru::OFFSET_UNK_540) as u32, crate::platform::rel(STR_ROTATE) as u32);
 
     call4(
         ANM_CHR_SET_ANM,
-        (actor + 0x584) as u32,
-        (actor + 0x544) as u32,
+        (actor + DaEnGuru::OFFSET_UNK_584) as u32,
+        (actor + DaEnGuru::OFFSET_UNK_544) as u32,
         clip_slot.as_mut_ptr() as u32,
         0,
     );
     call3_f64(
         MDL_SET_ANM,
         read_f32(crate::platform::rel(DAT_80B2DA1C)) as f64,
-        (actor + 0x544) as u32,
-        (actor + 0x584) as u32,
+        (actor + DaEnGuru::OFFSET_UNK_544) as u32,
+        (actor + DaEnGuru::OFFSET_UNK_584) as u32,
     );
-    call2_f64(BANM_SET_RATE, read_f32(crate::platform::rel(DAT_80B2DA0C)) as f64, (actor + 0x584) as u32);
+    call2_f64(BANM_SET_RATE, read_f32(crate::platform::rel(DAT_80B2DA0C)) as f64, (actor + DaEnGuru::OFFSET_UNK_584) as u32);
 }
 
 /// `daEnGuru_c` per-frame step: advance the rotate animation and the angle.

@@ -556,7 +556,7 @@ pub unsafe fn fn_80a02210(actor: usize) {
     let akoya = DaEnAkoya::at(actor);
     platform::in_frame(crate::platform::rel(0x80A0_1600u32), || fn_80a01600(actor, 0));
     // "Wm_shellopen" effect at `+0x8EC`.
-    call5(M_EF_CREATE_EFFECT, crate::platform::rel(EFFECT_SHELLOPEN as u32), 0, (actor + 0x8EC) as u32, 0, 0);
+    call5(M_EF_CREATE_EFFECT, crate::platform::rel(EFFECT_SHELLOPEN as u32), 0, (actor + DaEnAkoya::OFFSET_EFFECT_X) as u32, 0, 0);
 
     akoya.set_release_done(0);
     akoya.set_slots_cleared(0);
@@ -1454,7 +1454,7 @@ pub unsafe fn fn_80a00eb0(actor: usize) {
     );
     akoya.set_model(model);
 
-    let body = call2(RES_FILE_GET_RES_MDL, (actor + 0x540) as u32, crate::platform::rel(SHELL_MODEL_NAME as u32));
+    let body = call2(RES_FILE_GET_RES_MDL, (actor + DaEnAkoya::OFFSET_MODEL) as u32, crate::platform::rel(SHELL_MODEL_NAME as u32));
     let mut body_slot = crate::platform::GuestLocal::new( [body]);
     call6(
         MDL_CREATE,
@@ -1468,7 +1468,7 @@ pub unsafe fn fn_80a00eb0(actor: usize) {
     call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, akoya.body_addr());
 
     // "close"
-    let close = call2(RES_FILE_GET_RES_ANM_CHR, (actor + 0x540) as u32, crate::platform::rel(CLIP_CLOSE as u32));
+    let close = call2(RES_FILE_GET_RES_ANM_CHR, (actor + DaEnAkoya::OFFSET_MODEL) as u32, crate::platform::rel(CLIP_CLOSE as u32));
     let mut body_ref = crate::platform::GuestLocal::new( [body]);
     let mut close_slot = crate::platform::GuestLocal::new( [close]);
     call5(
@@ -1494,7 +1494,7 @@ pub unsafe fn fn_80a00eb0(actor: usize) {
         akoya.clip_addr(),
     );
 
-    let clip = call2(RES_FILE_GET_RES_ANM_TEX_SRT, (actor + 0x540) as u32, crate::platform::rel(SHELL_MODEL_NAME as u32));
+    let clip = call2(RES_FILE_GET_RES_ANM_TEX_SRT, (actor + DaEnAkoya::OFFSET_MODEL) as u32, crate::platform::rel(SHELL_MODEL_NAME as u32));
     let mut body_ref = crate::platform::GuestLocal::new( [body]);
     let mut clip_slot = crate::platform::GuestLocal::new( [clip]);
     call6(
@@ -1995,7 +1995,7 @@ pub unsafe fn fn_80a01600(actor: usize, index: usize) {
     let akoya = DaEnAkoya::at(actor);
     // observed: `PTR_DAT_80b32e30` is a four-entry array of clip-name pointers.
     let mut clip = call2(RES_FILE_GET_RES_ANM_CHR,
-        (actor + 0x540) as u32,
+        (actor + DaEnAkoya::OFFSET_MODEL) as u32,
         platform::read_u32(crate::platform::rel(CLIP_NAMES) + index * 4),
     );
     let mut record = crate::platform::GuestLocal::new( [clip]);

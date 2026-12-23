@@ -6,6 +6,29 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+
+/// Module data at `0x80B7_89C8`.
+const TOKEN_80B789C8: u32 = 0x80B7_89C8;
+/// Module data at `0x80B7_8988`.
+const KEY_80B78988: u32 = 0x80B7_8988;
+/// Module data at `0x80B7_89C8`.
+const KEY_80B789C8: u32 = 0x80B7_89C8;
+/// Module data at `0x80B3_1E50`.
+const F32_80B31E50: usize = 0x80B3_1E50;
+/// Module data at `0x80B3_1E54`.
+const F32_80B31E54: usize = 0x80B3_1E54;
+/// Module data at `0x80B3_1E58`.
+const F32_80B31E58: usize = 0x80B3_1E58;
+/// Module data at `0x80B3_1E88`.
+const F32_80B31E88: usize = 0x80B3_1E88;
+/// Module data at `0x80B3_1E34`.
+const F32_80B31E34: usize = 0x80B3_1E34;
+/// Module data at `0x80B3_1E68`.
+const TABLE_80B31E68: usize = 0x80B3_1E68;
+/// Module data at `0x80B3_1E38`.
+const F32_80B31E38: usize = 0x80B3_1E38;
+/// Module data at `0x80B3_1E5C`.
+const F32_80B31E5C: usize = 0x80B3_1E5C;
 use super::common_ag::*;
 use crate::game::layouts::{DActor, DBaseActor, DEn, DaEnTeresa, TeresaCarrier, TeresaTargetPoint};
 
@@ -102,7 +125,7 @@ pub unsafe fn fn_80b0dc40(this: usize) {
             true
         };
         if dispatch {
-            w130_state_call(this, crate::platform::rel(W132_TOKEN_80B789C8));
+            w130_state_call(this, crate::platform::rel(TOKEN_80B789C8));
         }
     }
 
@@ -728,16 +751,16 @@ pub unsafe fn fn_80b0c540(this: usize) {
 
     // 1. two "does this sub-animation exist" probes through the node handle.
     let handle = w141_vcall0(node as u32, 0x28);
-    if w141_vcall1(handle, 0x14, crate::platform::rel(W142_KEY_80B78988)) == 0 {
+    if w141_vcall1(handle, 0x14, crate::platform::rel(KEY_80B78988)) == 0 {
         let handle = w141_vcall0(node as u32, 0x28);
-        if w141_vcall1(handle, 0x14, crate::platform::rel(W142_KEY_80B789C8)) == 0 {
+        if w141_vcall1(handle, 0x14, crate::platform::rel(KEY_80B789C8)) == 0 {
             teresa.set_bob_angle((teresa.bob_angle() as i16).wrapping_add(0x400) as u16);
         }
     }
 
     // 2. lift the y and build the effective position.
-    let a = w142_qr3_u16(this + 0x9DC) * read_f32(crate::platform::rel(W142_F32_80B31E50));
-    pos[1] += read_f32(crate::platform::rel(W142_F32_80B31E54)) * w141_sin16(a);
+    let a = w142_qr3_u16(this + DaEnTeresa::OFFSET_BOB_ANGLE) * read_f32(crate::platform::rel(F32_80B31E50));
+    pos[1] += read_f32(crate::platform::rel(F32_80B31E54)) * w141_sin16(a);
     call3(D_ACTOR_CHANGE_POS_ANGLE, pos.as_mut_ptr() as u32, angles.as_mut_ptr() as u32, 1);
 
     // 3. primary node.
@@ -795,9 +818,9 @@ pub unsafe fn fn_80b0c540(this: usize) {
         teresa.triad_z(),
     ]);
     let drop = if teresa.unk_9d0() == 1 {
-        read_f32(crate::platform::rel(W142_F32_80B31E58)) * body.scale().z()
+        read_f32(crate::platform::rel(F32_80B31E58)) * body.scale().z()
     } else {
-        read_f32(crate::platform::rel(W142_F32_80B31E58))
+        read_f32(crate::platform::rel(F32_80B31E58))
     };
     triad[2] -= drop;
     let mut flat = crate::platform::GuestLocal::new( [0i16; 3]);
@@ -856,7 +879,7 @@ pub unsafe fn fn_80b0d380(this: usize) -> usize {
     let body = DBaseActor::at(this);
     let teresa = DaEnTeresa::at(this);
     let mut best = 0usize;
-    let mut best_d = read_f32(crate::platform::rel(W142_F32_80B31E88));
+    let mut best_d = read_f32(crate::platform::rel(F32_80B31E88));
     // `lbz r4,0x80429CA8`: the player mask is a byte.
     let mask = platform::read_u8(DATA_80429CA8) as u32;
     let side = act.facing();
@@ -872,10 +895,10 @@ pub unsafe fn fn_80b0d380(this: usize) -> usize {
             let d = px - (player_body.pos().x() + player_body.center_offset().x());
             let mut keep = false;
             if side == 0 {
-                if d < read_f32(crate::platform::rel(W142_F32_80B31E34)) {
+                if d < read_f32(crate::platform::rel(F32_80B31E34)) {
                     keep = true;
                 }
-            } else if d > read_f32(crate::platform::rel(W142_F32_80B31E34)) {
+            } else if d > read_f32(crate::platform::rel(F32_80B31E34)) {
                 keep = true;
             }
             if keep {
@@ -939,16 +962,16 @@ pub unsafe fn fn_80b0d2a0(this: usize, out: usize) -> f32 {
     let teresa = DaEnTeresa::at(this);
     let target = platform::in_frame(crate::platform::rel(0x80B0_D380u32), || fn_80b0d380(this));
     let target_body = DBaseActor::at(target as usize);
-    let mut delta = read_f32(crate::platform::rel(W142_F32_80B31E34));
+    let mut delta = read_f32(crate::platform::rel(F32_80B31E34));
     if target != 0 {
         let ty = target_body.pos().y();
         let bias = target_body.center_offset().y();
         write_f32(out, target_body.pos().x());
         if teresa.unk_9d0() == 0 {
             let idx = teresa.table_index() as usize;
-            aim.set_point_y(ty + bias + read_f32(crate::platform::rel(W142_TABLE_80B31E68) + 4 * idx));
+            aim.set_point_y(ty + bias + read_f32(crate::platform::rel(TABLE_80B31E68) + 4 * idx));
         } else {
-            aim.set_point_y((ty + bias) - read_f32(crate::platform::rel(W142_F32_80B31E38)));
+            aim.set_point_y((ty + bias) - read_f32(crate::platform::rel(F32_80B31E38)));
         }
         delta = read_f32(out) - body.pos().x();
     }
@@ -998,14 +1021,14 @@ pub unsafe fn fn_80b0d9a0(this: usize) {
         return;
     }
     let tx = target_body.pos().x();
-    if tx - body.pos().x() == read_f32(crate::platform::rel(W142_F32_80B31E34)) {
+    if tx - body.pos().x() == read_f32(crate::platform::rel(F32_80B31E34)) {
         arrived = true;
     } else if call1(crate::platform::rel(W142_FN_80B0D6E0), this as u32) == 0 {
         let object = teresa.effect_emitter_addr();
         let vtable = platform::read_u32(object as usize) as usize;
         let entry = platform::read_u32(vtable + 0xA0) as usize;
         let f = crate::platform::guest_fn!(entry, fn(u32, u32, u32, u32, u32, u32));
-        f(object, crate::platform::rel(STR_80B68030), 0, (this + 0x988) as u32, 0, 0);
+        f(object, crate::platform::rel(STR_80B68030), 0, (this + DaEnTeresa::OFFSET_TRIAD_X) as u32, 0, 0);
 
         call1(D_BASE_ACTOR_POS_MOVE, this as u32);
         if teresa.substate() == 1 {
@@ -1025,7 +1048,7 @@ pub unsafe fn fn_80b0d9a0(this: usize) {
     }
 
     if arrived {
-        let zero = read_f32(crate::platform::rel(W142_F32_80B31E34));
+        let zero = read_f32(crate::platform::rel(F32_80B31E34));
         body.speed().set_x(zero);
         body.speed().set_y(zero);
         en.set_timer_0(4);
@@ -1035,7 +1058,7 @@ pub unsafe fn fn_80b0d9a0(this: usize) {
         call2(
             vmethod(this, VPTR, 0xD4),
             this as u32,
-            crate::platform::rel(W142_KEY_80B78988),
+            crate::platform::rel(KEY_80B78988),
         );
     }
     let _ = platform::in_frame(crate::platform::rel(0x80B0_C890u32), || fn_80b0c890(this));
@@ -1092,7 +1115,7 @@ pub unsafe fn fn_80b0c900(this: usize) {
     teresa.set_brres(brres);
 
     // --- set A ---
-    let mut chr_a = crate::platform::GuestLocal::new( [call2(RES_FILE_GET_RES_MDL, (this + 0x544) as u32, crate::platform::rel(STR_80B67F78))]);
+    let mut chr_a = crate::platform::GuestLocal::new( [call2(RES_FILE_GET_RES_MDL, (this + DaEnTeresa::OFFSET_BRRES) as u32, crate::platform::rel(STR_80B67F78))]);
     call6(
         MDL_CREATE,
         teresa.matrix_node_addr(),
@@ -1104,7 +1127,7 @@ pub unsafe fn fn_80b0c900(this: usize) {
     );
     call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, teresa.matrix_node_addr());
 
-    let mut pat_a = crate::platform::GuestLocal::new( [call2(RES_FILE_GET_RES_ANM_CHR, (this + 0x544) as u32, crate::platform::rel(STR_80B67F80))]);
+    let mut pat_a = crate::platform::GuestLocal::new( [call2(RES_FILE_GET_RES_ANM_CHR, (this + DaEnTeresa::OFFSET_BRRES) as u32, crate::platform::rel(STR_80B67F80))]);
     call5(
         ANM_CHR_CREATE,
         teresa.pattern_a_addr(),
@@ -1122,17 +1145,17 @@ pub unsafe fn fn_80b0c900(this: usize) {
     );
     call3_f64(
         MDL_SET_ANM,
-        read_f32(crate::platform::rel(W145_F32_80B31E5C)) as f64,
+        read_f32(crate::platform::rel(F32_80B31E5C)) as f64,
         teresa.matrix_node_addr(),
         teresa.pattern_a_addr(),
     );
     call2_f64(
         BANM_SET_RATE,
-        read_f32(crate::platform::rel(W145_F32_80B31E5C)) as f64,
+        read_f32(crate::platform::rel(F32_80B31E5C)) as f64,
         teresa.pattern_a_addr(),
     );
 
-    let mut srt_a = crate::platform::GuestLocal::new( [call2(RES_FILE_GET_RES_ANM_TEX_PAT, (this + 0x544) as u32, crate::platform::rel(STR_80B67F88))]);
+    let mut srt_a = crate::platform::GuestLocal::new( [call2(RES_FILE_GET_RES_ANM_TEX_PAT, (this + DaEnTeresa::OFFSET_BRRES) as u32, crate::platform::rel(STR_80B67F88))]);
     call6(
         ANM_TEX_PAT_CREATE,
         teresa.srt_a_addr(),
@@ -1159,13 +1182,13 @@ pub unsafe fn fn_80b0c900(this: usize) {
     );
     call3_f64(
         ANM_TEX_PAT_SET_RATE,
-        read_f32(crate::platform::rel(W145_F32_80B31E5C)) as f64,
+        read_f32(crate::platform::rel(F32_80B31E5C)) as f64,
         teresa.srt_a_addr(),
         0,
     );
     call2(ANM_TEX_PAT_RELEASE_ANM, teresa.srt_a_addr(), 0);
 
-    let mut vis_a = crate::platform::GuestLocal::new( [call2(RES_FILE_GET_RES_ANM_VIS, (this + 0x544) as u32, crate::platform::rel(STR_80B67F88))]);
+    let mut vis_a = crate::platform::GuestLocal::new( [call2(RES_FILE_GET_RES_ANM_VIS, (this + DaEnTeresa::OFFSET_BRRES) as u32, crate::platform::rel(STR_80B67F88))]);
     call5(
         ANM_VIS_CREATE,
         teresa.vis_a_addr(),
@@ -1183,18 +1206,18 @@ pub unsafe fn fn_80b0c900(this: usize) {
     );
     call3_f64(
         MDL_SET_ANM,
-        read_f32(crate::platform::rel(W145_F32_80B31E5C)) as f64,
+        read_f32(crate::platform::rel(F32_80B31E5C)) as f64,
         teresa.matrix_node_addr(),
         teresa.vis_a_addr(),
     );
     call2_f64(
         BANM_SET_RATE,
-        read_f32(crate::platform::rel(W145_F32_80B31E5C)) as f64,
+        read_f32(crate::platform::rel(F32_80B31E5C)) as f64,
         teresa.vis_a_addr(),
     );
 
     // --- set B ---
-    let mut chr_b = crate::platform::GuestLocal::new( [call2(RES_FILE_GET_RES_MDL, (this + 0x544) as u32, crate::platform::rel(STR_80B67F98))]);
+    let mut chr_b = crate::platform::GuestLocal::new( [call2(RES_FILE_GET_RES_MDL, (this + DaEnTeresa::OFFSET_BRRES) as u32, crate::platform::rel(STR_80B67F98))]);
     call6(
         MDL_CREATE,
         teresa.matrix_node_b_addr(),
@@ -1206,7 +1229,7 @@ pub unsafe fn fn_80b0c900(this: usize) {
     );
     call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, teresa.matrix_node_b_addr());
 
-    let mut pat_b = crate::platform::GuestLocal::new( [call2(RES_FILE_GET_RES_ANM_CHR, (this + 0x544) as u32, crate::platform::rel(STR_80B67FA0))]);
+    let mut pat_b = crate::platform::GuestLocal::new( [call2(RES_FILE_GET_RES_ANM_CHR, (this + DaEnTeresa::OFFSET_BRRES) as u32, crate::platform::rel(STR_80B67FA0))]);
     call5(
         ANM_CHR_CREATE,
         teresa.pattern_b_addr(),
@@ -1224,17 +1247,17 @@ pub unsafe fn fn_80b0c900(this: usize) {
     );
     call3_f64(
         MDL_SET_ANM,
-        read_f32(crate::platform::rel(W145_F32_80B31E5C)) as f64,
+        read_f32(crate::platform::rel(F32_80B31E5C)) as f64,
         teresa.matrix_node_b_addr(),
         teresa.pattern_b_addr(),
     );
     call2_f64(
         BANM_SET_RATE,
-        read_f32(crate::platform::rel(W145_F32_80B31E5C)) as f64,
+        read_f32(crate::platform::rel(F32_80B31E5C)) as f64,
         teresa.pattern_b_addr(),
     );
 
-    let mut srt_b = crate::platform::GuestLocal::new( [call2(RES_FILE_GET_RES_ANM_TEX_PAT, (this + 0x544) as u32, crate::platform::rel(STR_80B67FA0))]);
+    let mut srt_b = crate::platform::GuestLocal::new( [call2(RES_FILE_GET_RES_ANM_TEX_PAT, (this + DaEnTeresa::OFFSET_BRRES) as u32, crate::platform::rel(STR_80B67FA0))]);
     call6(
         ANM_TEX_PAT_CREATE,
         teresa.srt_b_addr(),
@@ -1261,12 +1284,12 @@ pub unsafe fn fn_80b0c900(this: usize) {
     );
     call3_f64(
         ANM_TEX_PAT_SET_RATE,
-        read_f32(crate::platform::rel(W145_F32_80B31E5C)) as f64,
+        read_f32(crate::platform::rel(F32_80B31E5C)) as f64,
         teresa.srt_b_addr(),
         0,
     );
 
-    let mut vis_b = crate::platform::GuestLocal::new( [call2(RES_FILE_GET_RES_ANM_VIS, (this + 0x544) as u32, crate::platform::rel(STR_80B67FA0))]);
+    let mut vis_b = crate::platform::GuestLocal::new( [call2(RES_FILE_GET_RES_ANM_VIS, (this + DaEnTeresa::OFFSET_BRRES) as u32, crate::platform::rel(STR_80B67FA0))]);
     call5(
         ANM_VIS_CREATE,
         teresa.vis_b_addr(),
@@ -1284,18 +1307,18 @@ pub unsafe fn fn_80b0c900(this: usize) {
     );
     call3_f64(
         MDL_SET_ANM,
-        read_f32(crate::platform::rel(W145_F32_80B31E5C)) as f64,
+        read_f32(crate::platform::rel(F32_80B31E5C)) as f64,
         teresa.matrix_node_b_addr(),
         teresa.vis_b_addr(),
     );
     call2_f64(
         BANM_SET_RATE,
-        read_f32(crate::platform::rel(W145_F32_80B31E5C)) as f64,
+        read_f32(crate::platform::rel(F32_80B31E5C)) as f64,
         teresa.vis_b_addr(),
     );
 
     // --- fog set ---
-    let mut fog = crate::platform::GuestLocal::new( [call2(RES_FILE_GET_RES_MDL, (this + 0x544) as u32, crate::platform::rel(STR_80B67FB0))]);
+    let mut fog = crate::platform::GuestLocal::new( [call2(RES_FILE_GET_RES_MDL, (this + DaEnTeresa::OFFSET_BRRES) as u32, crate::platform::rel(STR_80B67FB0))]);
     call6(
         MDL_CREATE,
         teresa.fog_node_addr(),
@@ -1307,7 +1330,7 @@ pub unsafe fn fn_80b0c900(this: usize) {
     );
     call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, teresa.fog_node_addr());
 
-    let mut fog_pat = crate::platform::GuestLocal::new( [call2(RES_FILE_GET_RES_ANM_CHR, (this + 0x544) as u32, crate::platform::rel(STR_80B67FB0))]);
+    let mut fog_pat = crate::platform::GuestLocal::new( [call2(RES_FILE_GET_RES_ANM_CHR, (this + DaEnTeresa::OFFSET_BRRES) as u32, crate::platform::rel(STR_80B67FB0))]);
     call5(
         ANM_CHR_CREATE,
         teresa.fog_pattern_addr(),
@@ -1325,17 +1348,17 @@ pub unsafe fn fn_80b0c900(this: usize) {
     );
     call3_f64(
         MDL_SET_ANM,
-        read_f32(crate::platform::rel(W145_F32_80B31E5C)) as f64,
+        read_f32(crate::platform::rel(F32_80B31E5C)) as f64,
         teresa.fog_node_addr(),
         teresa.fog_pattern_addr(),
     );
     call2_f64(
         BANM_SET_RATE,
-        read_f32(crate::platform::rel(W145_F32_80B31E5C)) as f64,
+        read_f32(crate::platform::rel(F32_80B31E5C)) as f64,
         teresa.fog_pattern_addr(),
     );
 
-    let mut fog_srt = crate::platform::GuestLocal::new( [call2(RES_FILE_GET_RES_ANM_TEX_SRT, (this + 0x544) as u32, crate::platform::rel(STR_80B67FB0))]);
+    let mut fog_srt = crate::platform::GuestLocal::new( [call2(RES_FILE_GET_RES_ANM_TEX_SRT, (this + DaEnTeresa::OFFSET_BRRES) as u32, crate::platform::rel(STR_80B67FB0))]);
     call6(
         ANM_TEX_SRT_CREATE,
         teresa.fog_srt_addr(),
@@ -1355,7 +1378,7 @@ pub unsafe fn fn_80b0c900(this: usize) {
     );
     call3_f64(
         MDL_SET_ANM,
-        read_f32(crate::platform::rel(W145_F32_80B31E5C)) as f64,
+        read_f32(crate::platform::rel(F32_80B31E5C)) as f64,
         teresa.fog_node_addr(),
         teresa.fog_srt_addr(),
     );
@@ -1625,7 +1648,7 @@ pub unsafe fn fn_80b0cd80(this: usize, variant: u32) {
     let teresa = DaEnTeresa::at(this);
     let name = platform::read_u32(crate::platform::rel(0x80B6_7FD0) + variant as usize * 4);
     let flag = platform::read_u32(crate::platform::rel(0x80B3_1E60) + variant as usize * 4);
-    let node = call2(RES_FILE_GET_RES_ANM_CHR, (this + 0x544) as u32, name);
+    let node = call2(RES_FILE_GET_RES_ANM_CHR, (this + DaEnTeresa::OFFSET_BRRES) as u32, name);
     let mut descriptor = crate::platform::GuestLocal::new( [node]);
     call4(
         ANM_CHR_SET_ANM,
@@ -1644,7 +1667,7 @@ pub unsafe fn fn_80b0cd80(this: usize, variant: u32) {
     call2_f64(FANM_SET_FRAME, read_f32(crate::platform::rel(ZERO)) as f64, teresa.pattern_a_addr());
 
     if variant == 1 {
-        let second_node = call2(RES_FILE_GET_RES_ANM_TEX_PAT, (this + 0x544) as u32, name);
+        let second_node = call2(RES_FILE_GET_RES_ANM_TEX_PAT, (this + DaEnTeresa::OFFSET_BRRES) as u32, name);
         let mut second = crate::platform::GuestLocal::new( [second_node]);
         call5(
             ANM_TEX_PAT_SET_ANM,
@@ -1706,7 +1729,7 @@ pub unsafe fn fn_80b0cd80(this: usize, variant: u32) {
 pub unsafe fn fn_80b0ceb0(this: usize, variant: u32) {
     let teresa = DaEnTeresa::at(this);
     let name = platform::read_u32(crate::platform::rel(0x80B6_8000) + variant as usize * 4);
-    let node = call2(RES_FILE_GET_RES_ANM_CHR, (this + 0x544) as u32, name);
+    let node = call2(RES_FILE_GET_RES_ANM_CHR, (this + DaEnTeresa::OFFSET_BRRES) as u32, name);
     let mut descriptor = crate::platform::GuestLocal::new( [node]);
     call4(
         ANM_CHR_SET_ANM,
@@ -1718,7 +1741,7 @@ pub unsafe fn fn_80b0ceb0(this: usize, variant: u32) {
     call3_f64(MDL_SET_ANM, 1.0, teresa.matrix_node_b_addr(), teresa.pattern_b_addr());
     call2_f64(BANM_SET_RATE, 1.0, teresa.pattern_b_addr());
 
-    let second_node = call2(RES_FILE_GET_RES_ANM_TEX_PAT, (this + 0x544) as u32, name);
+    let second_node = call2(RES_FILE_GET_RES_ANM_TEX_PAT, (this + DaEnTeresa::OFFSET_BRRES) as u32, name);
     let mut second = crate::platform::GuestLocal::new( [second_node]);
     call5(
         ANM_TEX_PAT_SET_ANM,

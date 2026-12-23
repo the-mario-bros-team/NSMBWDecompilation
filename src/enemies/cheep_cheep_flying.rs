@@ -7,7 +7,7 @@
 
 use crate::game::enemies::*;
 use super::common_ag::*;
-use crate::game::layouts::{CheepCheepFlyingObject};
+use crate::game::layouts::{CheepCheepFlyingObject, CheepCheepFlyingStage, DBaseActor, DaEnTobiPuku};
 
 /// Module data at `0x80B3_1F98`.
 const DATA_80B31F98: usize = 0x80B3_1F98;
@@ -125,11 +125,12 @@ pub unsafe fn fn_80b0f760(this: usize) {
 /// `+0x5FC` sum (the `fadds` writes `f0`, and only `f0` is stored).
 pub unsafe fn fn_80b0f800(this: usize) {
     let stage = platform::read_u32(PTR_80429DD0) as usize;
+    let stage_obj = CheepCheepFlyingStage::at(stage as usize);
 
     if crate::game::layouts::DaEnTobiPuku::at(this as usize).unk_5f0() != 0 {
         // 0x80B0F828: tick the countdown and keep the slot glued to the surface.
         crate::game::layouts::DaEnTobiPuku::at(this as usize).set_unk_5f0(crate::game::layouts::DaEnTobiPuku::at(this as usize).unk_5f0() - 1);
-        let surface = read_f32(stage + 0x8FEC4);
+        let surface = stage_obj.unk_8fec4();
         crate::game::layouts::DaEnTobiPuku::at(this as usize).set_unk_5fc(read_f32(crate::platform::rel(DATA_80B31FB0)) + surface);
         let vtable = crate::game::layouts::DaEnTobiPuku::at(this as usize).unk_604() as usize;
         // observed: `lwzu r12,0x604(r3)`: r3 = this + 0x604, then r4 = this +
@@ -138,7 +139,7 @@ pub unsafe fn fn_80b0f800(this: usize) {
             platform::read_u32(vtable + 0xB0) as usize,
             fn(u32, f64, u32, u32, u32) -> u32
         );
-        let _ = slot_b0((this + 0x604) as u32, surface as f64, (this + 0x5F8) as u32, 0, 0);
+        let _ = slot_b0((this + DaEnTobiPuku::OFFSET_UNK_604) as u32, surface as f64, (this + DaEnTobiPuku::OFFSET_UNK_5F8) as u32, 0, 0);
     }
 
     call1(D_BASE_ACTOR_CALC_SPEED_Y, this as u32);
@@ -148,13 +149,13 @@ pub unsafe fn fn_80b0f800(this: usize) {
     let mut event = 0u32;
     let state = crate::game::layouts::DaEnTobiPuku::at(this as usize).unk_5ec() as i32;
     if state == 0 {
-        if read_f32(crate::platform::rel(DATA_80B31FB4)) + crate::game::layouts::DBaseActor::at(this as usize).pos().y() <= read_f32(stage + 0x8FEC4) {
+        if read_f32(crate::platform::rel(DATA_80B31FB4)) + crate::game::layouts::DBaseActor::at(this as usize).pos().y() <= stage_obj.unk_8fec4() {
             crate::game::layouts::DaEnTobiPuku::at(this as usize).set_unk_5ec(1);
             event = 1;
         }
     } else if state == 1
         && crate::game::layouts::DBaseActor::at(this as usize).speed().y() < read_f32(crate::platform::rel(DATA_80B31F80_1F80))
-        && read_f32(crate::platform::rel(DATA_80B31FB8)) + crate::game::layouts::DBaseActor::at(this as usize).pos().y() < read_f32(stage + 0x8FEC4)
+        && read_f32(crate::platform::rel(DATA_80B31FB8)) + crate::game::layouts::DBaseActor::at(this as usize).pos().y() < stage_obj.unk_8fec4()
     {
         crate::game::layouts::DaEnTobiPuku::at(this as usize).set_unk_5ec(2);
         event = 2;
@@ -163,17 +164,17 @@ pub unsafe fn fn_80b0f800(this: usize) {
     if event != 0 {
         // 0x80B0F914: arm the effect record and pick the sound/water arm.
         crate::game::layouts::DaEnTobiPuku::at(this as usize).set_unk_5f0(0x50);
-        let surface = read_f32(stage + 0x8FEC4);
+        let surface = stage_obj.unk_8fec4();
         crate::game::layouts::DaEnTobiPuku::at(this as usize).set_unk_5f8(f32::from_bits(crate::game::layouts::DBaseActor::at(this as usize).pos().x().to_bits()));
         crate::game::layouts::DaEnTobiPuku::at(this as usize).set_unk_5fc(read_f32(crate::platform::rel(DATA_80B31FB0)) + surface);
         crate::game::layouts::DaEnTobiPuku::at(this as usize).set_unk_600(platform::read_u32(crate::platform::rel(DATA_80B31FBC)));
         let vtable = crate::game::layouts::DaEnTobiPuku::at(this as usize).unk_604() as usize;
         let _ = call6(
             platform::read_u32(vtable + 0xA0) as usize,
-            (this + 0x604) as u32,
+            (this + DaEnTobiPuku::OFFSET_UNK_604) as u32,
             crate::platform::rel(STR_WM_EN_WATERWAVE_IN),
             0,
-            (this + 0x5F8) as u32,
+            (this + DaEnTobiPuku::OFFSET_UNK_5F8) as u32,
             0,
             0,
         );
@@ -182,7 +183,7 @@ pub unsafe fn fn_80b0f800(this: usize) {
         let (slot, id, mode) = if event == 1 { (0, 0x1DB, 7) } else { (1, 0x1DC, 6) };
         crate::game::layouts::DaEnTobiPuku::at(this as usize).set_unk_5f4(slot);
         let mut record = crate::platform::GuestLocal::new( [0u32; 2]);
-        call2(D_AUDIO_CVT_SND_OBJCT_POS, record.as_mut_ptr() as u32, (this + 0x5F8) as u32);
+        call2(D_AUDIO_CVT_SND_OBJCT_POS, record.as_mut_ptr() as u32, (this + DaEnTobiPuku::OFFSET_UNK_5F8) as u32);
         call4(SND_OBJCT_CMN_EMY_START_SOUND, sound, id, record.as_ptr() as u32, 0);
         let _ = call2_f64_2u32(
             D_BG_SET_WATER_IN_WAVE,
@@ -268,6 +269,8 @@ pub unsafe fn fn_80b0eef0() -> usize {
 /// # Confidence
 /// high - every call, offset and component is literal.
 pub unsafe fn fn_80b0f4a0(this: usize) {
+    let body = DBaseActor::at(this);
+    let tobi_puku = DaEnTobiPuku::at(this);
     let mut position = crate::platform::GuestLocal::new( [
         crate::game::layouts::DBaseActor::at(this as usize).pos().x(),
         crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
@@ -289,15 +292,15 @@ pub unsafe fn fn_80b0f4a0(this: usize) {
         position[0] as f64,
         position[1] as f64,
         position[2] as f64,
-        (this + 0x7C) as u32,
+        body.matrix_addr(),
     );
     let mut yaw = crate::platform::GuestLocal::new( [facing[1]]);
-    call2(M_MTX_YROT_M, (this + 0x7C) as u32, yaw.as_mut_ptr() as u32);
+    call2(M_MTX_YROT_M, body.matrix_addr(), yaw.as_mut_ptr() as u32);
     let mut pitch = crate::platform::GuestLocal::new( [facing[0]]);
-    call2(M_MTX_XROT_M, (this + 0x7C) as u32, pitch.as_mut_ptr() as u32);
+    call2(M_MTX_XROT_M, body.matrix_addr(), pitch.as_mut_ptr() as u32);
     let mut roll = crate::platform::GuestLocal::new( [facing[2]]);
-    call2(M_MTX_ZROT_M, (this + 0x7C) as u32, roll.as_mut_ptr() as u32);
-    call2(SCN_LEAF_SET_LOCAL_MTX, (this + 0x544) as u32, (this + 0x7C) as u32);
+    call2(M_MTX_ZROT_M, body.matrix_addr(), roll.as_mut_ptr() as u32);
+    call2(SCN_LEAF_SET_LOCAL_MTX, tobi_puku.unk_544_addr(), body.matrix_addr());
     let mut offset = crate::platform::GuestLocal::new( [
         crate::game::layouts::DEn::at(this as usize).boyo_scale().x().to_bits(),
         crate::game::layouts::DEn::at(this as usize).boyo_scale().y().to_bits(),
@@ -305,10 +308,10 @@ pub unsafe fn fn_80b0f4a0(this: usize) {
     ]);
     call2(
         SCN_LEAF_SET_SCALE,
-        (this + 0x544) as u32,
+        tobi_puku.unk_544_addr(),
         offset.as_mut_ptr() as u32,
     );
-    call2(SCN_LEAF_CALC, (this + 0x544) as u32, 0);
+    call2(SCN_LEAF_CALC, tobi_puku.unk_544_addr(), 0);
 }
 
 /// Destructor of the `0x7F8`-byte `met_toge` actor.
@@ -338,16 +341,17 @@ pub unsafe fn fn_80b0f4a0(this: usize) {
 /// # Confidence
 /// high - every release and the two guards are literal.
 pub unsafe fn fn_80b0fa30(this: usize, mode: i32) -> usize {
+    let tobi_puku = DaEnTobiPuku::at(this);
     if this != 0 {
-        if this + 0x604 != 0 {
-            call2(EFFECT_DT, (this + 0x604) as u32, 0);
+        if this + DaEnTobiPuku::OFFSET_UNK_604 != 0 {
+            call2(EFFECT_DT, (this + DaEnTobiPuku::OFFSET_UNK_604) as u32, 0);
         }
-        call2(ANM_TEX_PAT_DT, (this + 0x5C0) as u32, 0xFFFF_FFFF);
-        if this + 0x584 != 0 {
-            call2(FANM_DT, (this + 0x584) as u32, 0);
+        call2(ANM_TEX_PAT_DT, tobi_puku.unk_5c0_addr(), 0xFFFF_FFFF);
+        if tobi_puku.unk_584_addr() as usize != 0 {
+            call2(FANM_DT, tobi_puku.unk_584_addr(), 0);
         }
-        call2(MDL_DT, (this + 0x544) as u32, 0xFFFF_FFFF);
-        call2(D_HEAP_ALLOCATOR_DT, (this + 0x524) as u32, 0xFFFF_FFFF);
+        call2(MDL_DT, tobi_puku.unk_544_addr(), 0xFFFF_FFFF);
+        call2(D_HEAP_ALLOCATOR_DT, tobi_puku.unk_524_addr(), 0xFFFF_FFFF);
         call2(D_EN_DT, this as u32, 0);
         if mode > 0 {
             call1(F_BASE_DL, this as u32);
@@ -469,9 +473,10 @@ pub unsafe fn fn_80b0fd40(param_1: u32, param_2: u32) {
 /// high - every call argument is literal; the `r1+0x08..0x20` duplicates are
 /// reproduced as the exact stack slots the four pointer calls read.
 pub unsafe fn fn_80b0f5a0(this: usize) {
+    let tobi_puku = DaEnTobiPuku::at(this);
     call5(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
-        (this + 0x524) as u32,
+        tobi_puku.unk_524_addr(),
         0xFFFF_FFFF,
         platform::read_u32(WORD_80377C48),
         0,
@@ -486,88 +491,88 @@ pub unsafe fn fn_80b0f5a0(this: usize) {
     );
     crate::game::layouts::DaEnTobiPuku::at(this as usize).set_unk_540(model_record);
 
-    let model = call2(RES_FILE_GET_RES_MDL, (this + 0x540) as u32, crate::platform::rel(STR_PUKUPUKU));
+    let model = call2(RES_FILE_GET_RES_MDL, (this + DaEnTobiPuku::OFFSET_UNK_540) as u32, crate::platform::rel(STR_PUKUPUKU));
     let mut node = crate::platform::GuestLocal::new( [model]);
     call6(
         MDL_CREATE,
-        (this + 0x544) as u32,
+        tobi_puku.unk_544_addr(),
         node.as_ptr() as u32,
-        (this + 0x524) as u32,
+        tobi_puku.unk_524_addr(),
         0x23,
         1,
         0,
     );
-    call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, (this + 0x544) as u32);
+    call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, tobi_puku.unk_544_addr());
 
-    let anim = call2(RES_FILE_GET_RES_ANM_CHR, (this + 0x540) as u32, crate::platform::rel(STR_FLY));
+    let anim = call2(RES_FILE_GET_RES_ANM_CHR, (this + DaEnTobiPuku::OFFSET_UNK_540) as u32, crate::platform::rel(STR_FLY));
     let mut model_pair = crate::platform::GuestLocal::new( [model]);
     let mut anim_pair = crate::platform::GuestLocal::new( [anim]);
     call5(
         ANM_CHR_CREATE,
-        (this + 0x584) as u32,
+        tobi_puku.unk_584_addr(),
         model_pair.as_ptr() as u32,
         anim_pair.as_ptr() as u32,
-        (this + 0x524) as u32,
+        tobi_puku.unk_524_addr(),
         0,
     );
     let mut anim_attach = crate::platform::GuestLocal::new( [anim]);
     call4(
         ANM_CHR_SET_ANM,
-        (this + 0x584) as u32,
-        (this + 0x544) as u32,
+        tobi_puku.unk_584_addr(),
+        tobi_puku.unk_544_addr(),
         anim_attach.as_ptr() as u32,
         0,
     );
     call3_f64(
         MDL_SET_ANM,
         read_f32(crate::platform::rel(DATA_80B31F94)) as f64,
-        (this + 0x544) as u32,
-        (this + 0x584) as u32,
+        tobi_puku.unk_544_addr(),
+        tobi_puku.unk_584_addr(),
     );
     call2_f64(
         BANM_SET_RATE,
         read_f32(crate::platform::rel(DATA_80B31F94)) as f64,
-        (this + 0x584) as u32,
+        tobi_puku.unk_584_addr(),
     );
 
-    let damage = call2(RES_FILE_GET_RES_ANM_TEX_PAT, (this + 0x540) as u32, crate::platform::rel(STR_PUKUPUKU));
+    let damage = call2(RES_FILE_GET_RES_ANM_TEX_PAT, (this + DaEnTobiPuku::OFFSET_UNK_540) as u32, crate::platform::rel(STR_PUKUPUKU));
     crate::game::layouts::DaEnTobiPuku::at(this as usize).set_unk_5bc(damage);
 
     let mut damage_model = crate::platform::GuestLocal::new( [model]);
     let mut damage_handle = crate::platform::GuestLocal::new( [damage]);
     call6(
         ANM_TEX_PAT_CREATE,
-        (this + 0x5C0) as u32,
+        tobi_puku.unk_5c0_addr(),
         damage_model.as_ptr() as u32,
         damage_handle.as_ptr() as u32,
-        (this + 0x524) as u32,
+        tobi_puku.unk_524_addr(),
         0,
         1,
     );
     let mut damage_attach = crate::platform::GuestLocal::new( [crate::game::layouts::DaEnTobiPuku::at(this as usize).unk_5bc()]);
     call5(
         ANM_TEX_PAT_SET_ANM,
-        (this + 0x5C0) as u32,
-        (this + 0x544) as u32,
+        tobi_puku.unk_5c0_addr(),
+        tobi_puku.unk_544_addr(),
         damage_attach.as_ptr() as u32,
         0,
         1,
     );
 
     // 0x80B0F708: the node holder's slot `+0x18` takes the damage holder.
-    w131_vt1(this + 0x544, 0x18, (this + 0x5C0) as u32);
+    w131_vt1(tobi_puku.unk_544_addr() as usize, 0x18, tobi_puku.unk_5c0_addr());
 
     call3_f64(
         ANM_TEX_PAT_SET_FRAME,
         read_f32(crate::platform::rel(DATA_80B31F80_1F80)) as f64,
-        (this + 0x5C0) as u32,
+        tobi_puku.unk_5c0_addr(),
         0,
     );
     call3_f64(
         ANM_TEX_PAT_SET_RATE,
         read_f32(crate::platform::rel(DATA_80B31F80_1F80)) as f64,
-        (this + 0x5C0) as u32,
+        tobi_puku.unk_5c0_addr(),
         0,
     );
-    call1(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, (this + 0x524) as u32);
+    call1(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, tobi_puku.unk_524_addr());
 }

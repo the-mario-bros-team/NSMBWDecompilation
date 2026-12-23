@@ -5,6 +5,13 @@
   "vptr": 96,
   "fields": [
     {
+      "offset": 976,
+      "size": 4,
+      "type": "u32",
+      "name": "child_ids",
+      "note": "first of the child actor id array, 4 bytes each"
+    },
+    {
       "offset": 2000,
       "size": 4,
       "type": "f32",

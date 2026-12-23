@@ -66,7 +66,8 @@ const DATA_80A0B5A0: u32 = 0x80A0_B5A0;
 /// medium - the two calls are literal; the second callee is named only by
 /// address.
 pub unsafe fn fn_80a35470(this: usize) {
-    invoke_slot(this + 0x544, 0x1C);
+    let chorobon = DaEnChorobon::at(this);
+    invoke_slot(chorobon.unk_544_addr() as usize, 0x1C);
     call1(crate::platform::rel(W99_FN_80A35170), this as u32);
 }
 
@@ -94,26 +95,27 @@ pub unsafe fn fn_80a35470(this: usize) {
 /// magic sequence are literal; the `0x800B2ED0(10)` value is used as a `0..9`
 /// count because only its range is provable.
 pub unsafe fn fn_80a35370(this: usize) {
+    let chorobon = DaEnChorobon::at(this);
     let mut clip = crate::platform::GuestLocal::new( [0u32; 1]);
-    clip[0] = call2(RES_FILE_GET_RES_ANM_CHR, (this + 0x540) as u32, crate::platform::rel(STR_RUN));
+    clip[0] = call2(RES_FILE_GET_RES_ANM_CHR, (this + DaEnChorobon::OFFSET_UNK_540) as u32, crate::platform::rel(STR_RUN));
 
     call4(
         ANM_CHR_SET_ANM,
-        (this + 0x584) as u32,
-        (this + 0x544) as u32,
+        (this + DaEnChorobon::OFFSET_UNK_584) as u32,
+        chorobon.unk_544_addr(),
         clip.as_mut_ptr() as u32,
         0,
     );
     call2_f64(
         BANM_SET_RATE,
         read_f32(crate::platform::rel(DATA_80B2C090)) as f64,
-        (this + 0x584) as u32,
+        (this + DaEnChorobon::OFFSET_UNK_584) as u32,
     );
     call3_f64(
         MDL_SET_ANM,
         read_f32(crate::platform::rel(DATA_80B2C090)) as f64,
-        (this + 0x544) as u32,
-        (this + 0x584) as u32,
+        chorobon.unk_544_addr(),
+        (this + DaEnChorobon::OFFSET_UNK_584) as u32,
     );
 
     let jitter = call1(D_GAME_COM_GET_RANDOM, 10);
@@ -122,7 +124,7 @@ pub unsafe fn fn_80a35370(this: usize) {
     let frames = crate::game::layouts::DaEnChorobon::at(this as usize).unk_5ac() as i32;
     let quotient = frames / 10;
     let offset = (quotient as f32) * (jitter as i32 as f32);
-    call2_f64(FANM_SET_FRAME, offset as f64, (this + 0x584) as u32);
+    call2_f64(FANM_SET_FRAME, offset as f64, (this + DaEnChorobon::OFFSET_UNK_584) as u32);
 }
 
 
@@ -445,9 +447,10 @@ pub unsafe fn fn_80a34a40() -> usize {
 /// # Confidence
 /// high - the three strings, the two lookups and every offset are literal.
 pub unsafe fn fn_80a34c40(this: usize) {
+    let chorobon = DaEnChorobon::at(this);
     call5(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
-        (this + 0x524) as u32,
+        chorobon.unk_524_addr(),
         0xFFFF_FFFF,
         platform::read_u32(DAT_80377C48),
         0,
@@ -462,30 +465,30 @@ pub unsafe fn fn_80a34c40(this: usize) {
     );
     crate::game::layouts::DaEnChorobon::at(this as usize).set_unk_540(model);
 
-    let mut node = crate::platform::GuestLocal::new( call2(RES_FILE_GET_RES_MDL, (this + 0x540) as u32, crate::platform::rel(STR_80B3D988) as u32));
+    let mut node = crate::platform::GuestLocal::new( call2(RES_FILE_GET_RES_MDL, (this + DaEnChorobon::OFFSET_UNK_540) as u32, crate::platform::rel(STR_80B3D988) as u32));
     call6(
         MDL_CREATE,
-        (this + 0x544) as u32,
+        chorobon.unk_544_addr(),
         ((node.as_mut_ptr() as *mut u32)) as usize as u32,
-        (this + 0x524) as u32,
+        chorobon.unk_524_addr(),
         0x20,
         1,
         0,
     );
-    call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, (this + 0x544) as u32);
+    call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, chorobon.unk_544_addr());
 
-    let mut clip = call2(RES_FILE_GET_RES_ANM_CHR, (this + 0x540) as u32, crate::platform::rel(STR_80B3D994) as u32);
+    let mut clip = call2(RES_FILE_GET_RES_ANM_CHR, (this + DaEnChorobon::OFFSET_UNK_540) as u32, crate::platform::rel(STR_80B3D994) as u32);
     let mut node_arg = crate::platform::GuestLocal::new( *node);
     let mut clip_arg = crate::platform::GuestLocal::new( clip);
     call5(
         ANM_CHR_CREATE,
-        (this + 0x584) as u32,
+        (this + DaEnChorobon::OFFSET_UNK_584) as u32,
         ((node_arg.as_mut_ptr() as *mut u32)) as usize as u32,
         ((clip_arg.as_mut_ptr() as *mut u32)) as usize as u32,
-        (this + 0x524) as u32,
+        chorobon.unk_524_addr(),
         0,
     );
-    call1(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, (this + 0x524) as u32);
+    call1(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, chorobon.unk_524_addr());
 }
 
 /// Rebinds the `chorobon` animation when the `+0x538` view word changes.
@@ -512,10 +515,11 @@ pub unsafe fn fn_80a34c40(this: usize) {
 /// medium - the comparison and the two slots are literal; `0x8016A5D0` is
 /// identified only as a global accessor.
 pub unsafe fn fn_80a34f00(this: usize) -> u32 {
+    let chorobon = DaEnChorobon::at(this);
     let current = call0_ret_u32(M_ALLOCATOR_DUMMY_HEAP_GET_INSTANCE);
     if crate::game::layouts::DaEnChorobon::at(this as usize).unk_538() != current {
-        invoke_slot(this + 0x584, 0x10);
-        invoke_slot(this + 0x544, 0x10);
+        invoke_slot(this + DaEnChorobon::OFFSET_UNK_584, 0x10);
+        invoke_slot(chorobon.unk_544_addr() as usize, 0x10);
     }
     1
 }
