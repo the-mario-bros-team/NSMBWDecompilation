@@ -869,9 +869,9 @@ pub unsafe fn fn_80c18590() -> usize {
     let this = platform::call1(0x8016_28C0, 0xE80) as usize;
     if this != 0 {
         platform::call1(0x800A_88A0, this as u32);
-        platform::write_u32(this + 0x60, crate::platform::rel(0x80C5_F218));
-        platform::write_u32(this + 0xE74, crate::platform::rel(0x80C5_F838));
-        platform::write_u32(this + 0xE78, this as u32);
+        platform::write_u32(this + DaEnBossIggy::OFFSET_VPTR, crate::platform::rel(0x80C5_F218));
+        platform::write_u32(this + DaEnBossIggy::OFFSET_UNK_E74, crate::platform::rel(0x80C5_F838));
+        DaEnBossIggy::at(this).set_unk_e78(this as u32);
     }
     this
 }
