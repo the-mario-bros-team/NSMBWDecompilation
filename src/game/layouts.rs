@@ -9496,18 +9496,18 @@ impl DaEnBossKoopaDemoCage {
     /// The view of the object at `addr`.
     #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
     #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
-    pub const OFFSET_UNK_524: usize = 0x524;
-    #[inline] pub fn unk_524_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_524 as u32 }
+    pub const OFFSET_ALLOCATOR: usize = 0x524;
+    #[inline] pub fn allocator_addr(&self) -> u32 { self.addr + Self::OFFSET_ALLOCATOR as u32 }
     pub const OFFSET_UNK_544: usize = 0x544;
     #[inline] pub unsafe fn unk_544(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_544) }
     #[inline] pub unsafe fn set_unk_544(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_544, v) }
-    pub const OFFSET_UNK_548: usize = 0x548;
-    #[inline] pub fn unk_548_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_548 as u32 }
-    pub const OFFSET_UNK_588: usize = 0x588;
-    #[inline] pub unsafe fn unk_588(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_588) }
-    #[inline] pub unsafe fn set_unk_588(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_588, v) }
-    pub const OFFSET_UNK_5C4: usize = 0x5c4;
-    #[inline] pub fn unk_5c4_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_5C4 as u32 }
+    pub const OFFSET_MODEL: usize = 0x548;
+    #[inline] pub fn model_addr(&self) -> u32 { self.addr + Self::OFFSET_MODEL as u32 }
+    pub const OFFSET_ANIM: usize = 0x588;
+    #[inline] pub unsafe fn anim(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_ANIM) }
+    #[inline] pub unsafe fn set_anim(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_ANIM, v) }
+    pub const OFFSET_BG_COLLISION: usize = 0x5c4;
+    #[inline] pub fn bg_collision_addr(&self) -> u32 { self.addr + Self::OFFSET_BG_COLLISION as u32 }
 }
 
 /// `daEnBossKoopaDemoKameck_c` : `dEn_c`
@@ -22464,11 +22464,11 @@ mod tests {
 
     #[test]
     fn da_en_boss_koopa_demo_cage_c_layout() {
-        assert_eq!(DaEnBossKoopaDemoCage::OFFSET_UNK_524, 0x524);
+        assert_eq!(DaEnBossKoopaDemoCage::OFFSET_ALLOCATOR, 0x524);
         assert_eq!(DaEnBossKoopaDemoCage::OFFSET_UNK_544, 0x544);
-        assert_eq!(DaEnBossKoopaDemoCage::OFFSET_UNK_548, 0x548);
-        assert_eq!(DaEnBossKoopaDemoCage::OFFSET_UNK_588, 0x588);
-        assert_eq!(DaEnBossKoopaDemoCage::OFFSET_UNK_5C4, 0x5c4);
+        assert_eq!(DaEnBossKoopaDemoCage::OFFSET_MODEL, 0x548);
+        assert_eq!(DaEnBossKoopaDemoCage::OFFSET_ANIM, 0x588);
+        assert_eq!(DaEnBossKoopaDemoCage::OFFSET_BG_COLLISION, 0x5c4);
     }
 
     #[test]
